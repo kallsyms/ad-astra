@@ -1,0 +1,285 @@
+{
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--name",
+    "d1-source-chain377-cpu",
+    "--network",
+    "none",
+    "--read-only",
+    "--cap-drop",
+    "ALL",
+    "--memory",
+    "512m",
+    "--cpus",
+    "1",
+    "--tmpfs",
+    "/tmp:rw,nosuid,nodev,size=32m",
+    "--workdir",
+    "/run/observers/actors/object-source275",
+    "-e",
+    "DISPLAY=:99",
+    "-e",
+    "PYTHONPATH=/run/tools:/run/observers/actors/object-source275",
+    "-e",
+    "QT_QPA_PLATFORM_PLUGIN_PATH=/usr/plugins/platforms",
+    "-e",
+    "RPCS3_BIN=/run/rpcs3",
+    "-e",
+    "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+    "-e",
+    "XDG_CONFIG_HOME=/run/client",
+    "-e",
+    "XDG_RUNTIME_DIR=/tmp/runtime-root",
+    "--mount",
+    "type=bind,src=/dev/shm/d1-object-source375-252/tools,dst=/run/tools,readonly",
+    "--mount",
+    "type=bind,src=/dev/shm/d1-object-source375-252/observers,dst=/run/observers,readonly",
+    "--mount",
+    "type=bind,src=/dev/shm/d1-object-source375-252/native/EBOOT.1.24.ca.elf,dst=/run/native.elf,readonly",
+    "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+    "python3",
+    "-c",
+    "\nimport hashlib,json,subprocess\nbase='/run/observers/actors/object-source275'\ncommands=[\n ('reader',['python3',base+'/read_source284.py','prepare','--tools','/run/tools','--pid','43','--start','1','--guardian','1','--character','2000000021f35ec8','--binding','/run/observations/binding289.json','--output','/run/observations/prepare289.json','--help']),\n ('journal_replay',['python3',base+'/replay_source286.py','--tools','/run/tools','--sample','/run/observations/prepare289.json','--binding','/run/observations/binding289.json','--output','/run/observations/replay289.json','--help']),\n ('sampler',['python3',base+'/sample_source287.py','--binding','/run/observations/binding289.json','--output','/run/observations/source-actualsource377/samples.jsonl','--seconds','88','--help']),\n ('view',['python3',base+'/capture_view291.py','--proof','/run/observations/proof289.json','--label','own','--help']),\n ('caller',['python3',base+'/call_source288.py','--root','/run/host-root','--proof','/run/observations/proof289.json','--views','/run/observations/reviewed-views.json','--tools','/run/tools','--run-id','actualsource377','--help']),\n ('camera',['python3','/run/tools/rpcs3ctl.py','memory','actor','--expect-angles','0','0','--angles','1','0','--output','/run/observations/camera.json','--help']),\n ('known_floor',['python3','/run/tools/rpcs3ctl.py','memory','actor','--physics-component','auto','--expect','-686.636474609375','806.1567993164062','-1134.5277099609375','--expect-angles','0','0','--position','-608.0421752929688','788.9767456054688','-1132.689453125','--output','/run/observations/floor.json','--help']),\n ('ordinary_digital',['python3','/run/tools/rpcs3ctl.py','pad','press','triangle','--duration','.12','--help']),\n ('ordinary_analog',['python3','/run/tools/rpcs3ctl.py','pad','stick','right','--x','.08','--y','0','--duration','.12','--help']),\n ('original',['python3','/run/tools/rpcs3ctl.py','screenshot','/run/observations/source-original.png','--full-screen','--help']),\n ('recorder_encoder',['ffmpeg','-hide_banner','-h','encoder=libx264']),\n]\nrecords=[]\nfor label,argv in commands:\n result=subprocess.run(argv,cwd=base,capture_output=True,text=True,timeout=10)\n records.append(dict(label=label,command=argv,returncode=result.returncode,stdout=result.stdout,stderr=result.stderr))\n if result.returncode:\n  print(json.dumps(dict(status='FAIL',checks=records)))\n  raise SystemExit(1)\nimport bounded_recording077 as recorder\nfrom call_source288 import STOP_SAMPLER\nfor label,source in [('recorder_start',recorder.START_SCRIPT),('recorder_stop',recorder.STOP_SCRIPT),('sampler_stop',STOP_SAMPLER)]:\n compile(source,label,'exec')\n records.append(dict(label=label,status='compile_only_no_execution',sha256=hashlib.sha256(source.encode()).hexdigest()))\nfrom decode_source285 import RecordDecoder\nRecordDecoder('/run/native.elf')\nrecords.append(dict(label='actual_namespace_native_decoder',status='canonical_ELF_preload_PASS'))\nprint(json.dumps(dict(status='PASS',checks=records,limits='CLI/import/encoder/syntax/ELF only; no profile/game/display/PINE/network/GPU/request supplied. PID/start/guardian placeholders exercise syntax only; fresh actual values are required later.')))\n"
+  ],
+  "started_unix": 1793675403.6839302,
+  "finished_unix": 1793675405.0516367,
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "status": "PASS",
+    "checks": [
+      {
+        "label": "reader",
+        "command": [
+          "python3",
+          "/run/observers/actors/object-source275/read_source284.py",
+          "prepare",
+          "--tools",
+          "/run/tools",
+          "--pid",
+          "43",
+          "--start",
+          "1",
+          "--guardian",
+          "1",
+          "--character",
+          "2000000021f35ec8",
+          "--binding",
+          "/run/observations/binding289.json",
+          "--output",
+          "/run/observations/prepare289.json",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: read_source284.py [-h] --tools TOOLS --pid PID --start START --guardian\n                         GUARDIAN --character CHARACTER --binding BINDING\n                         --output OUTPUT\n                         {prepare,sample}\n\nRead only the two declared Crota objects and the owned player's identity.\nSaved registry slots and full resource handles are re-resolved every time. The\nsource prop's creation may change; the glyph and player may not be replaced.\nEvery actual PINE read/reread is retained in order, including on refusal.\n\npositional arguments:\n  {prepare,sample}\n\noptions:\n  -h, --help            show this help message and exit\n  --tools TOOLS\n  --pid PID\n  --start START\n  --guardian GUARDIAN\n  --character CHARACTER\n  --binding BINDING\n  --output OUTPUT\n",
+        "stderr": ""
+      },
+      {
+        "label": "journal_replay",
+        "command": [
+          "python3",
+          "/run/observers/actors/object-source275/replay_source286.py",
+          "--tools",
+          "/run/tools",
+          "--sample",
+          "/run/observations/prepare289.json",
+          "--binding",
+          "/run/observations/binding289.json",
+          "--output",
+          "/run/observations/replay289.json",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: replay_source286.py [-h] --sample SAMPLE --binding BINDING --tools\n                           TOOLS --output OUTPUT\n\nReplay actual ordered controller/prop substages; no synthetic missing values.\n\noptions:\n  -h, --help         show this help message and exit\n  --sample SAMPLE\n  --binding BINDING\n  --tools TOOLS\n  --output OUTPUT\n",
+        "stderr": ""
+      },
+      {
+        "label": "sampler",
+        "command": [
+          "python3",
+          "/run/observers/actors/object-source275/sample_source287.py",
+          "--binding",
+          "/run/observations/binding289.json",
+          "--output",
+          "/run/observations/source-actualsource377/samples.jsonl",
+          "--seconds",
+          "88",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: sample_source287.py [-h] --binding BINDING --output OUTPUT\n                           [--seconds SECONDS]\n\nOne bounded read-only sampler; all reads, including refusals, stay ordered.\n\noptions:\n  -h, --help         show this help message and exit\n  --binding BINDING\n  --output OUTPUT\n  --seconds SECONDS\n",
+        "stderr": ""
+      },
+      {
+        "label": "view",
+        "command": [
+          "python3",
+          "/run/observers/actors/object-source275/capture_view291.py",
+          "--proof",
+          "/run/observations/proof289.json",
+          "--label",
+          "own",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: capture_view291.py [-h] --proof PROOF --label {own,glyph}\n\nBracket one original and create an unreviewed Source70 view draft. The\ncontroller owner must establish a measured safe player floor, identify the\nneighborhood/model in the original, and then affirm the existing review\nfields. Native coordinates do not create those assertions automatically.\n\noptions:\n  -h, --help           show this help message and exit\n  --proof PROOF\n  --label {own,glyph}\n",
+        "stderr": ""
+      },
+      {
+        "label": "caller",
+        "command": [
+          "python3",
+          "/run/observers/actors/object-source275/call_source288.py",
+          "--root",
+          "/run/host-root",
+          "--proof",
+          "/run/observations/proof289.json",
+          "--views",
+          "/run/observations/reviewed-views.json",
+          "--tools",
+          "/run/tools",
+          "--run-id",
+          "actualsource377",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: call_source288.py [-h] --root ROOT --proof PROOF --views VIEWS --tools\n                         TOOLS --run-id RUN_ID\n\nOne SourceNULL\u2192glyph creation contrast, with matching fresh generations. The\ncontroller owner reviews the two baseline neighborhoods before this block. The\ncaller preserves original images and full native brackets, never assigns a\nvisible-result grade. Prop coordinates are never used as player landing\npoints.\n\noptions:\n  -h, --help       show this help message and exit\n  --root ROOT\n  --proof PROOF\n  --views VIEWS\n  --tools TOOLS\n  --run-id RUN_ID\n",
+        "stderr": ""
+      },
+      {
+        "label": "camera",
+        "command": [
+          "python3",
+          "/run/tools/rpcs3ctl.py",
+          "memory",
+          "actor",
+          "--expect-angles",
+          "0",
+          "0",
+          "--angles",
+          "1",
+          "0",
+          "--output",
+          "/run/observations/camera.json",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: rpcs3ctl.py memory actor [-h] [--address ADDRESS] [--ipc-port IPC_PORT]\n                                [--physics-component PHYSICS_COMPONENT]\n                                [--position POSITION POSITION POSITION]\n                                [--allow-unverified-position]\n                                [--expect EXPECT EXPECT EXPECT]\n                                [--angles YAW PITCH]\n                                [--expect-angles YAW PITCH] [--output OUTPUT]\n\noptions:\n  -h, --help            show this help message and exit\n  --address ADDRESS     Discover the current local-player allocation, or use\n                        an explicit address with ownership checks\n  --ipc-port IPC_PORT\n  --physics-component PHYSICS_COMPONENT\n                        Use auto on Linux to discover the live player\n                        component, or an explicit observed address; ownership\n                        is validated\n  --position POSITION POSITION POSITION\n  --allow-unverified-position\n                        RE probes only: this transform write is overwritten by\n                        movement\n  --expect EXPECT EXPECT EXPECT\n  --angles YAW PITCH    Camera input angles in radians; positive pitch looks\n                        down\n  --expect-angles YAW PITCH\n  --output OUTPUT\n",
+        "stderr": ""
+      },
+      {
+        "label": "known_floor",
+        "command": [
+          "python3",
+          "/run/tools/rpcs3ctl.py",
+          "memory",
+          "actor",
+          "--physics-component",
+          "auto",
+          "--expect",
+          "-686.636474609375",
+          "806.1567993164062",
+          "-1134.5277099609375",
+          "--expect-angles",
+          "0",
+          "0",
+          "--position",
+          "-608.0421752929688",
+          "788.9767456054688",
+          "-1132.689453125",
+          "--output",
+          "/run/observations/floor.json",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: rpcs3ctl.py memory actor [-h] [--address ADDRESS] [--ipc-port IPC_PORT]\n                                [--physics-component PHYSICS_COMPONENT]\n                                [--position POSITION POSITION POSITION]\n                                [--allow-unverified-position]\n                                [--expect EXPECT EXPECT EXPECT]\n                                [--angles YAW PITCH]\n                                [--expect-angles YAW PITCH] [--output OUTPUT]\n\noptions:\n  -h, --help            show this help message and exit\n  --address ADDRESS     Discover the current local-player allocation, or use\n                        an explicit address with ownership checks\n  --ipc-port IPC_PORT\n  --physics-component PHYSICS_COMPONENT\n                        Use auto on Linux to discover the live player\n                        component, or an explicit observed address; ownership\n                        is validated\n  --position POSITION POSITION POSITION\n  --allow-unverified-position\n                        RE probes only: this transform write is overwritten by\n                        movement\n  --expect EXPECT EXPECT EXPECT\n  --angles YAW PITCH    Camera input angles in radians; positive pitch looks\n                        down\n  --expect-angles YAW PITCH\n  --output OUTPUT\n",
+        "stderr": ""
+      },
+      {
+        "label": "ordinary_digital",
+        "command": [
+          "python3",
+          "/run/tools/rpcs3ctl.py",
+          "pad",
+          "press",
+          "triangle",
+          "--duration",
+          ".12",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: rpcs3ctl.py pad press [-h] [--port PORT] [--duration DURATION]\n                             buttons [buttons ...]\n\npositional arguments:\n  buttons\n\noptions:\n  -h, --help           show this help message and exit\n  --port PORT\n  --duration DURATION\n",
+        "stderr": ""
+      },
+      {
+        "label": "ordinary_analog",
+        "command": [
+          "python3",
+          "/run/tools/rpcs3ctl.py",
+          "pad",
+          "stick",
+          "right",
+          "--x",
+          ".08",
+          "--y",
+          "0",
+          "--duration",
+          ".12",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: rpcs3ctl.py pad stick [-h] --x X --y Y [--port PORT]\n                             [--duration DURATION]\n                             {left,right}\n\npositional arguments:\n  {left,right}\n\noptions:\n  -h, --help           show this help message and exit\n  --x X\n  --y Y\n  --port PORT\n  --duration DURATION\n",
+        "stderr": ""
+      },
+      {
+        "label": "original",
+        "command": [
+          "python3",
+          "/run/tools/rpcs3ctl.py",
+          "screenshot",
+          "/run/observations/source-original.png",
+          "--full-screen",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: rpcs3ctl.py screenshot [-h] [--full-screen] [--native]\n                              [--ipc-port IPC_PORT] [--pid PID]\n                              [path]\n\npositional arguments:\n  path\n\noptions:\n  -h, --help           show this help message and exit\n  --full-screen\n  --native             Trigger the custom RPCS3 in-renderer screenshot through\n                       PINE.\n  --ipc-port IPC_PORT\n  --pid PID\n",
+        "stderr": ""
+      },
+      {
+        "label": "recorder_encoder",
+        "command": [
+          "ffmpeg",
+          "-hide_banner",
+          "-h",
+          "encoder=libx264"
+        ],
+        "returncode": 0,
+        "stdout": "Encoder libx264 [libx264 H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10]:\n    General capabilities: dr1 delay threads \n    Threading capabilities: other\n    Supported pixel formats: yuv420p yuvj420p yuv422p yuvj422p yuv444p yuvj444p nv12 nv16 nv21 yuv420p10le yuv422p10le yuv444p10le nv20le gray gray10le\nlibx264 AVOptions:\n  -preset            <string>     E..V....... Set the encoding preset (cf. x264 --fullhelp) (default \"medium\")\n  -tune              <string>     E..V....... Tune the encoding params (cf. x264 --fullhelp)\n  -profile           <string>     E..V....... Set profile restrictions (cf. x264 --fullhelp)\n  -fastfirstpass     <boolean>    E..V....... Use fast settings when encoding first pass (default true)\n  -level             <string>     E..V....... Specify level (as defined by Annex A)\n  -passlogfile       <string>     E..V....... Filename for 2 pass stats\n  -wpredp            <string>     E..V....... Weighted prediction for P-frames\n  -a53cc             <boolean>    E..V....... Use A53 Closed Captions (if available) (default true)\n  -x264opts          <string>     E..V....... x264 options\n  -crf               <float>      E..V....... Select the quality for constant quality mode (from -1 to FLT_MAX) (default -1)\n  -crf_max           <float>      E..V....... In CRF mode, prevents VBV from lowering quality beyond this point. (from -1 to FLT_MAX) (default -1)\n  -qp                <int>        E..V....... Constant quantization parameter rate control method (from -1 to INT_MAX) (default -1)\n  -aq-mode           <int>        E..V....... AQ method (from -1 to INT_MAX) (default -1)\n     none            0            E..V.......\n     variance        1            E..V....... Variance AQ (complexity mask)\n     autovariance    2            E..V....... Auto-variance AQ\n     autovariance-biased 3            E..V....... Auto-variance AQ with bias to dark scenes\n  -aq-strength       <float>      E..V....... AQ strength. Reduces blocking and blurring in flat and textured areas. (from -1 to FLT_MAX) (default -1)\n  -psy               <boolean>    E..V....... Use psychovisual optimizations. (default auto)\n  -psy-rd            <string>     E..V....... Strength of psychovisual optimization, in <psy-rd>:<psy-trellis> format.\n  -rc-lookahead      <int>        E..V....... Number of frames to look ahead for frametype and ratecontrol (from -1 to INT_MAX) (default -1)\n  -weightb           <boolean>    E..V....... Weighted prediction for B-frames. (default auto)\n  -weightp           <int>        E..V....... Weighted prediction analysis method. (from -1 to INT_MAX) (default -1)\n     none            0            E..V.......\n     simple          1            E..V.......\n     smart           2            E..V.......\n  -ssim              <boolean>    E..V....... Calculate and print SSIM stats. (default auto)\n  -intra-refresh     <boolean>    E..V....... Use Periodic Intra Refresh instead of IDR frames. (default auto)\n  -bluray-compat     <boolean>    E..V....... Bluray compatibility workarounds. (default auto)\n  -b-bias            <int>        E..V....... Influences how often B-frames are used (from INT_MIN to INT_MAX) (default INT_MIN)\n  -b-pyramid         <int>        E..V....... Keep some B-frames as references. (from -1 to INT_MAX) (default -1)\n     none            0            E..V.......\n     strict          1            E..V....... Strictly hierarchical pyramid\n     normal          2            E..V....... Non-strict (not Blu-ray compatible)\n  -mixed-refs        <boolean>    E..V....... One reference per partition, as opposed to one reference per macroblock (default auto)\n  -8x8dct            <boolean>    E..V....... High profile 8x8 transform. (default auto)\n  -fast-pskip        <boolean>    E..V....... (default auto)\n  -aud               <boolean>    E..V....... Use access unit delimiters. (default auto)\n  -mbtree            <boolean>    E..V....... Use macroblock tree ratecontrol. (default auto)\n  -deblock           <string>     E..V....... Loop filter parameters, in <alpha:beta> form.\n  -cplxblur          <float>      E..V....... Reduce fluctuations in QP (before curve compression) (from -1 to FLT_MAX) (default -1)\n  -partitions        <string>     E..V....... A comma-separated list of partitions to consider. Possible values: p8x8, p4x4, b8x8, i8x8, i4x4, none, all\n  -direct-pred       <int>        E..V....... Direct MV prediction mode (from -1 to INT_MAX) (default -1)\n     none            0            E..V.......\n     spatial         1            E..V.......\n     temporal        2            E..V.......\n     auto            3            E..V.......\n  -slice-max-size    <int>        E..V....... Limit the size of each slice in bytes (from -1 to INT_MAX) (default -1)\n  -stats             <string>     E..V....... Filename for 2 pass stats\n  -nal-hrd           <int>        E..V....... Signal HRD information (requires vbv-bufsize; cbr not allowed in .mp4) (from -1 to INT_MAX) (default -1)\n     none            0            E..V.......\n     vbr             1            E..V.......\n     cbr             2            E..V.......\n  -avcintra-class    <int>        E..V....... AVC-Intra class 50/100/200/300/480 (from -1 to 480) (default -1)\n  -me_method         <int>        E..V....... Set motion estimation method (from -1 to 4) (default -1)\n     dia             0            E..V.......\n     hex             1            E..V.......\n     umh             2            E..V.......\n     esa             3            E..V.......\n     tesa            4            E..V.......\n  -motion-est        <int>        E..V....... Set motion estimation method (from -1 to 4) (default -1)\n     dia             0            E..V.......\n     hex             1            E..V.......\n     umh             2            E..V.......\n     esa             3            E..V.......\n     tesa            4            E..V.......\n  -forced-idr        <boolean>    E..V....... If forcing keyframes, force them as IDR frames. (default false)\n  -coder             <int>        E..V....... Coder type (from -1 to 1) (default default)\n     default         -1           E..V.......\n     cavlc           0            E..V.......\n     cabac           1            E..V.......\n     vlc             0            E..V.......\n     ac              1            E..V.......\n  -b_strategy        <int>        E..V....... Strategy to choose between I/P/B-frames (from -1 to 2) (default -1)\n  -chromaoffset      <int>        E..V....... QP difference between chroma and luma (from INT_MIN to INT_MAX) (default 0)\n  -sc_threshold      <int>        E..V....... Scene change threshold (from INT_MIN to INT_MAX) (default -1)\n  -noise_reduction   <int>        E..V....... Noise reduction (from INT_MIN to INT_MAX) (default -1)\n  -udu_sei           <boolean>    E..V....... Use user data unregistered SEI if available (default false)\n  -x264-params       <dictionary> E..V....... Override the x264 configuration using a :-separated list of key=value parameters\n  -mb_info           <boolean>    E..V....... Set mb_info data through AVSideData, only useful when used from the API (default false)\n\n\nExiting with exit code 0\n",
+        "stderr": ""
+      },
+      {
+        "label": "recorder_start",
+        "status": "compile_only_no_execution",
+        "sha256": "31110929e63838fcc3eee60a662ca364c19c5663a06b740886b7414fae774984"
+      },
+      {
+        "label": "recorder_stop",
+        "status": "compile_only_no_execution",
+        "sha256": "3cbdd0fe1c1a760186b523a47d98904d9b25ad6f116a3a655aa2d72c5c6878c2"
+      },
+      {
+        "label": "sampler_stop",
+        "status": "compile_only_no_execution",
+        "sha256": "bd23db154b54dc02655a9bb83245f65751c84c20adb6eac6b5f6cf2c14a1d55e"
+      },
+      {
+        "label": "actual_namespace_native_decoder",
+        "status": "canonical_ELF_preload_PASS"
+      }
+    ],
+    "limits": "CLI/import/encoder/syntax/ELF only; no profile/game/display/PINE/network/GPU/request supplied. PID/start/guardian placeholders exercise syntax only; fresh actual values are required later."
+  },
+  "source_sha256": "720ea1e84bcc7409339c9a09044ec266891703513e5cafcd0a9be19667530892"
+}

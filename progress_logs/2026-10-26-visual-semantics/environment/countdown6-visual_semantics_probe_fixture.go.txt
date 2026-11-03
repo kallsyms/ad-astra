@@ -1,0 +1,553 @@
+package bap
+
+// Private experiment source, installed only into a disposable source copy by
+// tools/visual_semantics_probe.py. This file is not a production Go package.
+// Every mutation goes through an existing typed codec and story projector.
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"time"
+)
+
+const visualProbeRequestPath = "/run/server/environment-probe-request.json"
+const visualProbeReceiptPath = "/run/evidence/environment-live-v3/server/probe-receipts.jsonl"
+const visualProbeSourceDigest = "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659"
+
+var errVisualProbePending = errors.New("qualified primary is not ready")
+
+// Capture selects one established controller. Setup establishes a disclosed
+// typed display fixture and is never counted as one-field acceptance. Publish
+// patches one existing JSON-pointer field of that captured baseline. Restore
+// republishes it. Case IDs are unique for this server lifetime.
+type visualSemanticsProbeRequest struct {
+	CaseID            string          `json:"case_id"`
+	Action            string          `json:"action"`
+	Scope             string          `json:"scope"`
+	Domain            string          `json:"domain"`
+	ExpectedSessionID string          `json:"expected_session_id"`
+	Catalog           string          `json:"catalog"`
+	Registry          uint32          `json:"registry"`
+	Family            int             `json:"family"`
+	SensorName        string          `json:"sensor_name"`
+	BaselineID        string          `json:"baseline_id"`
+	Field             string          `json:"field"`
+	Value             json.RawMessage `json:"value"`
+	SetupState        json.RawMessage `json:"setup_state"`
+	Parameters        json.RawMessage `json:"parameters"`
+	DeadlineUnixMilli int64           `json:"deadline_unix_milli"`
+}
+
+// A lane may add a private, domain-specific typed main-session adapter. There
+// are no default main mutations and no reflection or raw-memory write path.
+type visualSemanticsMainHandler func(context.Context, *Session, visualSemanticsProbeRequest) (any, error)
+
+var visualSemanticsMainHandlers = map[string]visualSemanticsMainHandler{}
+
+type visualProbeBaseline struct {
+	Session             *Session
+	Core                *selectedAccountCore
+	Activity            *activityInstance
+	Generation          uint64
+	Occurrence          uint64
+	Epoch               byte
+	Current             bubbleReference
+	Key                 StorySensorKey
+	Domain              string
+	State               json.RawMessage
+	CinematicActivation *int32
+}
+
+// Recheck the captured admission at the actual writer boundary. The activity
+// lock alone does not establish that a queued row still belongs to Current.
+type visualProbePublicationGuard struct{ Baseline visualProbeBaseline }
+
+func (guard visualProbePublicationGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	baseline := guard.Baseline
+	if session == nil || core == nil || session != baseline.Session || core != baseline.Core || session.selectedCore != core ||
+		session.activity != baseline.Activity || session.resourceJoinGeneration != baseline.Generation ||
+		session.closed.Load() || core.PeerWithdrawn || !core.Published || (baseline.Domain != "cinematic" && !core.ClientSceneInitialized) ||
+		core.PhaseScenes.occurrence != baseline.Occurrence {
+		return errStoryPublicationScope
+	}
+	wire := session.restorationWire()
+	if wire.current == nil || *wire.current != baseline.Current || wire.sensorEpoch != baseline.Epoch ||
+		wire.pendingScene != nil || wire.handoff && !wire.purgeReceived {
+		return errStoryPublicationScope
+	}
+	if baseline.Domain == "cinematic" {
+		if _, err := environmentGuardianMovieScope(session, core); err != nil || baseline.CinematicActivation == nil ||
+			core.Guardian.MovieKeys[0] != baseline.Key {
+			return errStoryPublicationScope
+		}
+		movie, ok := core.MissionAuthority[baseline.Key].(CinematicSensorState)
+		if !ok || movie.Unknown00 != *baseline.CinematicActivation {
+			return errStoryPublicationScope
+		}
+	}
+	return nil
+}
+
+type visualProbeFixture struct {
+	Registry                  *Registry
+	Baselines                 map[string]visualProbeBaseline
+	Seen                      map[string]string
+	BinarySHA                 string
+	RequestSHA                string
+	TowerPerformanceBaselines map[string]environmentTowerPerformanceBaseline
+}
+
+func startVisualSemanticsProbe(registry *Registry) {
+	fixture := &visualProbeFixture{Registry: registry, Baselines: map[string]visualProbeBaseline{}, Seen: map[string]string{}}
+	if path, err := os.Executable(); err == nil {
+		if blob, err := os.ReadFile(path); err == nil {
+			sum := sha256.Sum256(blob)
+			fixture.BinarySHA = hex.EncodeToString(sum[:])
+		}
+	}
+	go func() {
+		ticker := time.NewTicker(250 * time.Millisecond)
+		defer ticker.Stop()
+		var lastDigest string
+		for range ticker.C {
+			blob, err := os.ReadFile(visualProbeRequestPath)
+			if err != nil || len(blob) > 256*1024 {
+				continue
+			}
+			sum := sha256.Sum256(blob)
+			digest := hex.EncodeToString(sum[:])
+			if digest == lastDigest {
+				continue
+			}
+			var request visualSemanticsProbeRequest
+			if err := visualProbeDecode(blob, &request); err != nil {
+				fixture.receipt(map[string]any{"status": "rejected", "request_sha256": digest, "error": err.Error()})
+				lastDigest = digest
+				continue
+			}
+			if prior, exists := fixture.Seen[request.CaseID]; exists {
+				fixture.receipt(map[string]any{"status": "rejected", "case_id": request.CaseID, "request_sha256": digest,
+					"error": "case ID already consumed", "original_request_sha256": prior})
+				lastDigest = digest
+				continue
+			}
+			started := time.Now()
+			fixture.RequestSHA = digest
+			result, err := fixture.apply(request)
+			if errors.Is(err, errVisualProbePending) && request.DeadlineUnixMilli > time.Now().UnixMilli() {
+				continue
+			}
+			fixture.Seen[request.CaseID] = digest
+			lastDigest = digest
+			receipt := map[string]any{"case_id": request.CaseID, "request": request, "request_sha256": digest,
+				"started_unix_milli": started.UnixMilli(), "finished_unix_milli": time.Now().UnixMilli(), "result": result, "status": "written"}
+			if request.Action == "inspect" || request.Action == "capture" {
+				receipt["status"] = "observed"
+			}
+			if err != nil {
+				receipt["status"], receipt["error"] = "rejected", err.Error()
+				if result != nil {
+					receipt["status"] = "publication_error_state_may_be_uncertain"
+				}
+			}
+			fixture.receipt(receipt)
+		}
+	}()
+}
+
+func (fixture *visualProbeFixture) receipt(record map[string]any) {
+	record["source_digest"], record["binary_sha256"] = visualProbeSourceDigest, fixture.BinarySHA
+	if err := os.MkdirAll(filepath.Dir(visualProbeReceiptPath), 0755); err != nil {
+		return
+	}
+	file, err := os.OpenFile(visualProbeReceiptPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
+	if err != nil {
+		return
+	}
+	defer file.Close()
+	_ = json.NewEncoder(file).Encode(record)
+}
+
+func visualProbeDecode(blob []byte, value any) error {
+	decoder := json.NewDecoder(bytes.NewReader(blob))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(value); err != nil {
+		return err
+	}
+	if err := decoder.Decode(new(any)); err != io.EOF {
+		return fmt.Errorf("expected one complete JSON value")
+	}
+	return nil
+}
+
+func visualProbeTypedState(domain string, blob []byte) (missionSensorState, error) {
+	var state missionSensorState
+	switch domain {
+	case "objective":
+		state = &PlayerObjectiveState{}
+	case "timer":
+		var timer ActivityTimerState
+		if err := visualProbeDecode(blob, &timer); err != nil {
+			return nil, err
+		}
+		return missionTimerState{timer}, nil
+	case "sequence":
+		state = &SequenceSensorState{}
+	case "music":
+		state = &MusicSensorState{}
+	case "hard_wipe":
+		state = &HardWipeState{}
+	case "scoreboard":
+		state = &ActivityScoreboard{}
+	case "new_user":
+		state = &NewUserExperienceState{}
+	case "cinematic":
+		state = &CinematicSensorState{}
+	case "lifetime":
+		state = &ActivityLifetimeState{}
+	case "performance":
+		state = &PerformanceSensorState{}
+	case "object":
+		state = &ObjectInitialState{}
+	default:
+		return nil, fmt.Errorf("unsupported typed probe domain %q", domain)
+	}
+	if err := visualProbeDecode(blob, state); err != nil {
+		return nil, err
+	}
+	// Projectors dispatch on value types. Return the same native model used by
+	// production commands, retaining its codec's independent bounds checks.
+	switch value := state.(type) {
+	case *PlayerObjectiveState:
+		return *value, nil
+	case *SequenceSensorState:
+		return *value, nil
+	case *MusicSensorState:
+		return *value, nil
+	case *HardWipeState:
+		return *value, nil
+	case *ActivityScoreboard:
+		return *value, nil
+	case *NewUserExperienceState:
+		return *value, nil
+	case *CinematicSensorState:
+		return *value, nil
+	case *ActivityLifetimeState:
+		return *value, nil
+	case *PerformanceSensorState:
+		return *value, nil
+	case *ObjectInitialState:
+		return *value, nil
+	}
+	return nil, fmt.Errorf("unsupported typed state")
+}
+
+func visualProbePatch(blob []byte, pointer string, value json.RawMessage) ([]byte, error) {
+	if !strings.HasPrefix(pointer, "/") || pointer == "/" || len(value) == 0 {
+		return nil, fmt.Errorf("publish needs one existing JSON-pointer field and value")
+	}
+	decoder := json.NewDecoder(bytes.NewReader(blob))
+	decoder.UseNumber()
+	var root any
+	if err := decoder.Decode(&root); err != nil {
+		return nil, err
+	}
+	var replacement any
+	decoder = json.NewDecoder(bytes.NewReader(value))
+	decoder.UseNumber()
+	if err := decoder.Decode(&replacement); err != nil {
+		return nil, err
+	}
+	parts := strings.Split(pointer[1:], "/")
+	current := root
+	for index, encoded := range parts {
+		part := strings.NewReplacer("~1", "/", "~0", "~").Replace(encoded)
+		last := index == len(parts)-1
+		switch node := current.(type) {
+		case map[string]any:
+			child, exists := node[part]
+			if !exists {
+				return nil, fmt.Errorf("JSON-pointer field does not exist: %s", part)
+			}
+			if last {
+				node[part] = replacement
+			} else {
+				current = child
+			}
+		case []any:
+			position, err := strconv.Atoi(part)
+			if err != nil || position < 0 || position >= len(node) {
+				return nil, fmt.Errorf("JSON-pointer array position out of bounds")
+			}
+			if last {
+				node[position] = replacement
+			} else {
+				current = node[position]
+			}
+		default:
+			return nil, fmt.Errorf("JSON-pointer crosses absent or scalar parent")
+		}
+	}
+	return json.Marshal(root)
+}
+
+func visualProbeReady(session *Session, core *selectedAccountCore) bool {
+	if session.closed.Load() || core == nil || core.Role != SelectedAccountPrimaryStream || !core.Published ||
+		!core.ClientSceneInitialized || core.PeerWithdrawn || core.MissionPublishing {
+		return false
+	}
+	wire := session.restorationWire()
+	if wire.current == nil || wire.current.Index < 0 || wire.current.Ordinal < 0 || wire.pendingScene != nil || wire.handoff && !wire.purgeReceived {
+		return false
+	}
+	player := core.Senses[core.primaryPlayerSensorKey()]
+	if player.Sequence == 0 || player.LoadEpoch != wire.sensorEpoch || player.PlayerState == nil ||
+		player.PlayerState.Core.ContentOrdinal != wire.current.Index>>3 || !player.PlayerState.Core.Ready() || !player.PlayerState.Core.Started() {
+		return false
+	}
+	clock, world := core.publicationGameplayClock()
+	return clock.started && !clock.stopped && world != 0 && clock.worldID == world
+}
+
+func (fixture *visualProbeFixture) apply(request visualSemanticsProbeRequest) (any, error) {
+	if request.CaseID == "" || len(request.CaseID) > 128 || request.DeadlineUnixMilli <= time.Now().UnixMilli() {
+		return nil, fmt.Errorf("case ID and unexpired explicit request deadline required")
+	}
+	if request.Scope == "owned_activity" && request.Domain == "tower_performance" && request.ExpectedSessionID != "" {
+		for _, session := range fixture.Registry.sessionsForRole("activity") {
+			if session.id == request.ExpectedSessionID && !session.closed.Load() {
+				return fixture.applyEnvironmentTowerPerformance(request, session)
+			}
+		}
+		return nil, errVisualProbePending
+	}
+	if request.Scope == "owned_activity" && request.Domain == "global_time" && request.ExpectedSessionID != "" {
+		for _, session := range fixture.Registry.sessionsForRole("activity") {
+			if session.id == request.ExpectedSessionID && !session.closed.Load() {
+				session.mu.Lock()
+				scripted := session.activity != nil
+				session.mu.Unlock()
+				if scripted {
+					return nil, fmt.Errorf("scripted activities require their activity-lock scope")
+				}
+				return fixture.applyEnvironmentGlobal(request, nil, session)
+			}
+		}
+		return nil, errVisualProbePending
+	}
+	if request.Scope == "main" {
+		handler := visualSemanticsMainHandlers[request.Domain]
+		if handler == nil || request.ExpectedSessionID == "" {
+			return nil, fmt.Errorf("no typed main-session handler or explicit session guard")
+		}
+		for _, session := range fixture.Registry.sessionsForRole("main") {
+			if session.id == request.ExpectedSessionID && !session.closed.Load() {
+				ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+				defer cancel()
+				return handler(ctx, session, request)
+			}
+		}
+		return nil, errVisualProbePending
+	}
+	if request.Scope != "activity" {
+		return nil, fmt.Errorf("scope must be activity or registered typed main domain")
+	}
+	for _, session := range fixture.Registry.sessionsForRole("activity") {
+		if request.ExpectedSessionID != "" && session.id != request.ExpectedSessionID {
+			continue
+		}
+		activity := session.missionInstance()
+		if activity == nil {
+			continue
+		}
+		activity.mu.Lock()
+		result, err := fixture.applyActivity(request, activity, session)
+		activity.mu.Unlock()
+		if !errors.Is(err, errVisualProbePending) {
+			return result, err
+		}
+	}
+	return nil, errVisualProbePending
+}
+
+func (fixture *visualProbeFixture) applyActivity(request visualSemanticsProbeRequest, activity *activityInstance, session *Session) (any, error) {
+	if request.Domain == "global_time" {
+		return fixture.applyEnvironmentGlobal(request, activity, session)
+	}
+	session.mu.Lock()
+	core, wire := session.selectedCore, session.restorationWire()
+	if request.Domain == "cinematic" {
+		if request.ExpectedSessionID != session.id || request.Catalog != "guardian" {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("first-movie probe requires exact session and Guardian catalog")
+		}
+		context, err := environmentGuardianMovieScope(session, core)
+		context["primary_socket"] = activity.sockets[0] == session
+		context["activity_retired"] = activity.retired
+		if request.Action == "inspect" {
+			context["qualified"] = err == nil && activity.sockets[0] == session && !activity.retired && !core.MissionPublishing
+			session.mu.Unlock()
+			return context, nil
+		}
+		if err != nil {
+			session.mu.Unlock()
+			return context, err
+		}
+		if core.MissionPublishing {
+			session.mu.Unlock()
+			return context, fmt.Errorf("first-movie publication already pending")
+		}
+	}
+	if activity.retired || activity.sockets[0] != session || core == nil || request.Catalog != "" && core.Catalog != request.Catalog ||
+		request.Domain != "cinematic" && !visualProbeReady(session, core) {
+		session.mu.Unlock()
+		return nil, errVisualProbePending
+	}
+	contextRecord := map[string]any{"session_id": session.id, "catalog": core.Catalog, "activity": activity.id,
+		"selection": core.Selection, "generation": session.resourceJoinGeneration, "occurrence": core.PhaseScenes.occurrence,
+		"epoch": wire.sensorEpoch, "current": *wire.current, "sensor_sequence": wire.sensorSequence,
+		"response_context": wire.responseContext, "character_key": fmt.Sprintf("%016x", core.Join.Identity.CharacterKey),
+		"sensor_clock": wire.sensorClock(), "tick_interval_milliseconds": core.World.TickIntervalMilliseconds}
+	if request.Action == "inspect" {
+		states := map[string]any{}
+		for key, state := range core.MissionAuthority {
+			states[fmt.Sprintf("%08x:%d:%d", key.Key, key.Variant, key.Index)] = state
+		}
+		contextRecord["states"] = states
+		session.mu.Unlock()
+		return contextRecord, nil
+	}
+	if request.ExpectedSessionID == "" || request.BaselineID == "" {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("mutation/capture requires exact session ID and baseline ID")
+	}
+	command := storySensorCommand{Role: 1, Registry: request.Registry, Name: request.SensorName, Family: request.Family}
+	key, err := command.sensorKey(core.Catalog)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	if request.Domain == "cinematic" && key != core.Guardian.MovieKeys[0] {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("only the exact first authored Guardian movie is supported")
+	}
+	current := core.MissionAuthority[key]
+	if current == nil {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("controller lacks established typed authority")
+	}
+	currentJSON, err := json.Marshal(current)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	if _, err := visualProbeTypedState(request.Domain, currentJSON); err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	if request.Action == "capture" {
+		if _, exists := fixture.Baselines[request.BaselineID]; exists {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("baseline ID already exists")
+		}
+		captured := visualProbeBaseline{Session: session, Core: core, Activity: activity,
+			Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence, Epoch: wire.sensorEpoch,
+			Current: *wire.current, Key: key, Domain: request.Domain, State: currentJSON}
+		if request.Domain == "cinematic" {
+			captured.CinematicActivation = resourcePointer(current.(CinematicSensorState).Unknown00)
+		}
+		fixture.Baselines[request.BaselineID] = captured
+		contextRecord["baseline"] = json.RawMessage(currentJSON)
+		session.mu.Unlock()
+		return contextRecord, nil
+	}
+	baseline, exists := fixture.Baselines[request.BaselineID]
+	if !exists || baseline.Session != session || baseline.Core != core || baseline.Activity != activity ||
+		baseline.Generation != session.resourceJoinGeneration || baseline.Occurrence != core.PhaseScenes.occurrence ||
+		baseline.Epoch != wire.sensorEpoch || baseline.Current != *wire.current || baseline.Key != key || baseline.Domain != request.Domain {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("baseline no longer owns exact admission/current/controller")
+	}
+	session.mu.Unlock()
+	var desired []byte
+	switch request.Action {
+	case "setup":
+		if len(request.SetupState) == 0 {
+			return nil, fmt.Errorf("setup requires explicit typed state")
+		}
+		desired = request.SetupState
+		contextRecord["qualification_only"] = true
+	case "publish":
+		// A prior experiment on another field must first restore its baseline.
+		// The independent projector may still normalize clocks/generations; the
+		// receipt records the actual committed result, not just this intent.
+		currentControl, currentErr := visualProbePatch(currentJSON, request.Field, json.RawMessage("null"))
+		baselineControl, baselineErr := visualProbePatch(baseline.State, request.Field, json.RawMessage("null"))
+		if currentErr != nil || baselineErr != nil || !bytes.Equal(currentControl, baselineControl) {
+			return nil, fmt.Errorf("uncontrolled field changed; restore or capture a newly qualified baseline")
+		}
+		desired, err = visualProbePatch(baseline.State, request.Field, request.Value)
+	case "restore":
+		desired = baseline.State
+	default:
+		return nil, fmt.Errorf("unsupported action")
+	}
+	if err != nil {
+		return nil, err
+	}
+	command.State, err = visualProbeTypedState(request.Domain, desired)
+	if err != nil {
+		return nil, err
+	}
+	if request.Domain == "cinematic" {
+		if err := environmentGuardianMovieRequest(request, current.(CinematicSensorState), command.State.(CinematicSensorState)); err != nil {
+			return nil, err
+		}
+	}
+	if _, err := command.State.record(false); err != nil {
+		return nil, fmt.Errorf("typed codec rejected request: %w", err)
+	}
+	command.PublicationGuard = visualProbePublicationGuard{Baseline: baseline}
+	commands, err := environmentCountdown6Commands(request, baseline, command)
+	if err != nil {
+		return nil, err
+	}
+	if request.CaseID == environmentCountdown6Prefix+"setup" {
+		contextRecord["countdown6_disclosed_prerequisite"] = environmentCountdown6Timer()
+	}
+	contextRecord["before"] = json.RawMessage(currentJSON)
+	contextRecord["captured_baseline"] = baseline.State
+	contextRecord["requested"] = json.RawMessage(desired)
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned",
+		"request_sha256": fixture.RequestSHA, "planned_unix_milli": time.Now().UnixMilli(), "request": request,
+		"result": contextRecord})
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, commands); err != nil {
+		return contextRecord, err
+	}
+	session.mu.Lock()
+	defer session.mu.Unlock()
+	committed := core.MissionAuthority[key]
+	contextRecord["committed"] = committed
+	contextRecord["sensor_sequence_after"] = wire.sensorSequence
+	contextRecord["response_context_after"] = wire.responseContext
+	if committed != nil {
+		if record, err := committed.record(false); err == nil {
+			contextRecord["committed_record_bits"] = record.Bits
+			contextRecord["committed_record_hex"] = hex.EncodeToString(record.Data)
+			contextRecord["committed_record_evidence"] = "re-encoded retained authority; original S05 trace is independent required evidence"
+		}
+	}
+	return contextRecord, nil
+}

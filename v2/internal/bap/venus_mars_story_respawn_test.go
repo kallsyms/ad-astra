@@ -731,7 +731,7 @@ func TestQueensRansomCitadelColdResetAndActualTransition(t *testing.T) {
 			t.Fatal(err)
 		}
 		life, err := readActivityLifetimeRecord(records[StorySensorKey{storyCommonRegistry, 16, 3}])
-		if err != nil || life.MapBubble != 4 || life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
+		if err != nil || life.MapBubble != 4 || life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
 			t.Fatal("Citadel reset chose a destination map or invented a spawn", life, err)
 		}
 	}

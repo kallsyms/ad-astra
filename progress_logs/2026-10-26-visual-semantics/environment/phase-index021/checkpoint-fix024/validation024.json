@@ -1,0 +1,103 @@
+{
+  "status": "PASS: current-production ordinary-death regression/fix; actual fixed native baseline pending",
+  "source": "/tmp/d1-crota-entrance-death024/source024",
+  "base_manifest_sha256": "593c0b1affe526316e7c17bb38e1b56517a13d831d8beb976bf0d279fd5f5af5",
+  "source_manifest_sha256": "d757a16760b85320764ff28a42f2e1938223fddebc37b0039b3b58dd0be4163f",
+  "source_file_count": 2571,
+  "exact_delta": [
+    "v2/internal/bap/mission_checkpoint_hooks.go",
+    "v2/internal/bap/crotas_end_personal_death_test.go",
+    "v2/internal/bap/testdata/crota-entrance-personal-death023.json"
+  ],
+  "private_serving_hooks": false,
+  "checks": {
+    "before": "Actual unmodified214B C12 through normal handler fails unsupported checkpoint encounter; interrupted control passes.",
+    "after": "5top5pass, including3captured-party controls",
+    "race": "2top2pass; CGO_ENABLED=1",
+    "staticcheck": {
+      "argv": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "cwd": "/tmp/d1-crota-entrance-death024/source024",
+      "GOMAXPROCS": 2,
+      "CGO_ENABLED": 0,
+      "start": 1793569476.910639,
+      "end": 1793569602.6456144,
+      "exit": 0
+    },
+    "build": {
+      "argv": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/tmp/d1-crota-entrance-death024/bin/d1-v2-server024",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "cwd": "/tmp/d1-crota-entrance-death024/source024",
+      "GOMAXPROCS": 2,
+      "CGO_ENABLED": 0,
+      "start": 1793569602.6463716,
+      "end": 1793569618.5932212,
+      "exit": 0
+    },
+    "format": "gofmt onexacttwoGo files; scopedgitdiffcheckpassed"
+  },
+  "binary": {
+    "path": "/tmp/d1-crota-entrance-death024/bin/d1-v2-server024",
+    "bytes": 162637089,
+    "sha256": "6aff877574db2b6fbebb4f613ebec9d06fe368a4e060f42da51303ba39547f13",
+    "build_info": "/tmp/d1-crota-entrance-death024/bin/d1-v2-server024: go1.26.3"
+  },
+  "artifacts": [
+    {
+      "name": "after024.jsonl",
+      "bytes": 8411,
+      "sha256": "ac82e6101299db633b1f43fba462bf357c945e3fd877e85eff2236d71566f2a7"
+    },
+    {
+      "name": "before024.jsonl",
+      "bytes": 2622,
+      "sha256": "d639c2927b88a3b6f30480229d04b43563feb6248831cb6a0dc852a82ff19d03"
+    },
+    {
+      "name": "build024.json",
+      "bytes": 325,
+      "sha256": "d2ed06fe120a26b7d425e5735d5834c144dfac0bf7ba695202e311db6d22377e"
+    },
+    {
+      "name": "build024.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "race024.jsonl",
+      "bytes": 2334,
+      "sha256": "a675b203e18709e5a17918c639012a7e2d71e1512876e045a416b3731c51d2ef"
+    },
+    {
+      "name": "source024.json",
+      "bytes": 463611,
+      "sha256": "d757a16760b85320764ff28a42f2e1938223fddebc37b0039b3b58dd0be4163f"
+    },
+    {
+      "name": "staticcheck024.json",
+      "bytes": 279,
+      "sha256": "0b67bb9fc610732786bb7b0a3607fed529b9ceeceed6b6839083fe634fcf9f47"
+    },
+    {
+      "name": "staticcheck024.log",
+      "bytes": 76,
+      "sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+    }
+  ],
+  "limits": [
+    "Unit harness supplies generated admission/Current/readiness and declared Abyss cutoff; no native respawn proof.",
+    "Party branch remains before new uninterrupted-solo no-op; defensive prepareArm validation unchanged.",
+    "No production runtime, commit/push or full-suite claim."
+  ]
+}

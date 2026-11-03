@@ -1,0 +1,62 @@
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+
+out = Path('progress_logs/2026-10-23-reconstruction-convergence/exclusion-zone')
+prior = Path('progress_logs/2026-10-22-story-av-pass/exclusion-zone')
+second = Path('progress_logs/2026-10-23-mission-second-pass/exclusion-zone')
+sha = lambda raw: hashlib.sha256(raw).hexdigest()
+segment = json.load(gzip.open(prior / 'original-connection20.json.gz'))['segments'][0]
+for row in segment['original_outputs']:
+    assert sha(bytes.fromhex(row['inner_hex'])) == row['inner_sha256']
+music = []
+last = {}
+for row in segment['anchors']:
+    ref, state = row['resource'], row['authority']
+    if ref['registry'] != '11b7a83e' or ref['index'] > 4:
+        continue
+    signature = (state['start_tick'], state['marker'], tuple(state['arguments']))
+    if last.get(ref['index']) == signature:
+        continue
+    last[ref['index']] = signature
+    music.append({'frame': row['frame_order'], 'index': ref['index'], 'authority': state})
+for index in (1, 2):
+    rows = [row for row in music if row['index'] == index and row['authority']['marker'] == 0]
+    initial = rows[:3]
+    assert [row['authority']['arguments'] for row in initial] == [[1], [3], [7]]
+    assert len({row['authority']['start_tick'] for row in initial}) == 1
+banks = json.load(gzip.open(prior / 'music-native-semantics.json.gz'))
+bank_actions = {}
+for tag in ['80d003c9', '80d003d2']:
+    actions = banks[tag]['events_and_actions']
+    selected = {key: value for key, value in actions.items()
+                if value['type'] in ['CAkActionSetState', 'CAkActionSetSwitch', 'CAkActionStop']}
+    assert {row['type'] for row in selected.values()} == {'CAkActionSetState', 'CAkActionSetSwitch', 'CAkActionStop'}
+    bank_actions[tag] = selected
+paths = [Path(name) for name in subprocess.check_output(
+    ['git', 'ls-tree', '-r', '--name-only', '321cf163'], text=True).splitlines()
+    if name.startswith('v2/') and ('exclusion_zone' in name or 'exclusion-zone' in name)]
+paths += [Path('v2/internal/bap/sensor_object_initialization.go'), Path('tools/package_sensor_catalog.py')]
+pins = []
+for path in sorted(set(paths)):
+    baseline = subprocess.check_output(['git', 'show', f'321cf163:{path}'])
+    assert path.read_bytes() == baseline, path
+    pins.append({'path': str(path), 'sha256': sha(baseline)})
+evidence = [prior / 'original-population-authority.json.gz', prior / 'original-connection20.json.gz',
+    prior / 'music-native-semantics.json.gz', second / 'terminal-order.json',
+    second / 'monitor-authority-native-decode.json', second / 'source-review.json.gz',
+    second / 'context/boss.jpg', second / 'context/terminal.jpg',
+    second / 'viewing-manifest.json.gz', second / 'comparison.json',
+    Path('progress_logs/2026-10-23-mission-second-pass/integration-final/tested-source-manifest.json.gz')]
+result = {'baseline': '321cf163', 'source_pins': pins, 'source_equals_committed_baseline': True,
+    'original_complete_S05_hashes_rechecked': len(segment['original_outputs']),
+    'music_changes': music, 'reused_bank_actions': bank_actions,
+    'evidence_pins': [{'path': str(path), 'sha256': sha(path.read_bytes())} for path in evidence],
+    'validation': 'No production/test/note change; inherits pinned combined baseline Go/build/staticcheck. No Go invocation or private source copy.',
+    'limits': ['Same original capture/source and previously extracted31frames were re-read; this is not another independent recording or native test.',
+        'Rehashed existing inner bodies and reused typed fields/action graphs; no new decoder, package extraction, waveform onset or callback recovered.',
+        'Monitor target echo remains a reply to authority, not an independent command producer; music masks remain allowed sets, not forced State.']}
+(out / 'audit.json').write_text(json.dumps(result, indent=2) + '\n')
+print('baseline pins', len(pins), 'original output hashes', len(segment['original_outputs']))

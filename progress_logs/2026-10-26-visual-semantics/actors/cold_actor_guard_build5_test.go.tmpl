@@ -1,0 +1,56 @@
+package bap
+
+import (
+	"encoding/json"
+	"testing"
+)
+
+func TestVisualProbeColdActorRequestOwnsExactStagedAuthority(t *testing.T) {
+	actorKey := StorySensorKey{Key: 0x4c63792c, Variant: 2, Index: 28}
+	parentKey := StorySensorKey{Key: 0x4c63792c, Variant: 1, Index: 27}
+	parent := SquadSensorState{DesiredMemberCounts: resourcePointer([]int16{0, 0, 0, 0})}
+	actor := ActorSensorState{Generation: resourcePointer(uint32(1))}
+	parentJSON, _ := json.Marshal(parent)
+	actorJSON, _ := json.Marshal(actor)
+	guard := &visualProbeColdActorPublicationGuard{
+		Baseline: visualProbeBaseline{Key: actorKey}, ParentKey: parentKey,
+		ParentState: parentJSON, ExpectedActorState: actorJSON,
+	}
+	core := &selectedAccountCore{MissionAuthority: map[StorySensorKey]missionSensorState{parentKey: parent}}
+	if err := guard.validateAuthority(core); err != nil {
+		t.Fatalf("absent preparation: %v", err)
+	}
+	if err := guard.validateAuthority(core); err == nil {
+		t.Fatal("writer accepted absent staged authority")
+	}
+	core.MissionAuthority[actorKey] = actor
+	if err := guard.validateAuthority(core); err != nil {
+		t.Fatalf("exact staged authority: %v", err)
+	}
+	changed := actor
+	changed.Generation = resourcePointer(uint32(2))
+	core.MissionAuthority[actorKey] = changed
+	if err := guard.validateAuthority(core); err == nil {
+		t.Fatal("writer accepted another generation")
+	}
+	core.MissionAuthority[actorKey] = actor
+	changed = actor
+	changed.Enabled = true
+	core.MissionAuthority[actorKey] = changed
+	if err := guard.validateAuthority(core); err == nil {
+		t.Fatal("writer accepted changed enablement")
+	}
+	core.MissionAuthority[actorKey] = actor
+	core.MissionAuthority[parentKey] = SquadSensorState{DesiredMemberCounts: resourcePointer([]int16{1, 0, 0, 0})}
+	if err := guard.validateAuthority(core); err == nil {
+		t.Fatal("writer accepted changed parent quota")
+	}
+	core.MissionAuthority[parentKey] = parent
+	newRequest := &visualProbeColdActorPublicationGuard{
+		Baseline: visualProbeBaseline{Key: actorKey}, ParentKey: parentKey,
+		ParentState: parentJSON, ExpectedActorState: actorJSON,
+	}
+	if err := newRequest.validateAuthority(core); err == nil {
+		t.Fatal("new request accepted another request's already staged authority")
+	}
+}

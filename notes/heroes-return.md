@@ -49,3 +49,29 @@ there are no authored population, F5, F11 or F40 producers in this activity.
 Current admission, retirement and failed-write checks pass. Shared active-film
 readmission work is tracked separately by the coordinating integration; this
 audit does not claim a new native replacement trial.
+
+The later [bounded interface review](../progress_logs/2026-10-26-visual-semantics/environment/cinematic-interface-fixup-review004.json)
+binds this exact film's placed export to provider `80802b63` and metadata
+`80aa9a07`. The actual metadata loader selects method9 (`0042ae44`) for the
+request wrapper and method11 (`0042c530`) for its active/pending predicate;
+the earlier unqualified method8/12 arithmetic is superseded. The request
+clears the provider's active row and pending fields. These internal changes
+do not establish when rendered picture or child audio stops.
+
+The F6 authority callback first requires a changed `Revision` (legacy JSON
+`Phase`), then compares `Unknown08` with its retained local flag. A false edge
+can reach that request. The [Dreadnaught048 comparison](../progress_logs/2026-10-26-visual-semantics/environment/cinematic-revision048/result048.json)
+held activation and every other wire sibling: word2/true stayed inactive,
+whereas changing only word2 to3 started the native provider and visibly added
+the dustoff ship. The word is an equality-gated change token, with no proved
+numeric playback mode or monotonic rule.
+
+Server playback lifecycle and explicit start/stop/clear publication intent are
+separate from that wire word. Ended feedback requests a changed revision with
+`Unknown08=false`; it is accepted for the active local command even when its
+wire revision is3. Whole-write receipts still own dependent transitions. The
+prior HeroReturn paired word/flag stop and named-value associations remain
+historical bounded observations. `Unknown09` retains its separate conditional
+cleanup path. No new audio, full-screen-camera or universal-cinematic claim is
+made. The incident tail is not used as an activation/revision authorization
+token; see the [finite source follow-up](../progress_logs/2026-10-26-visual-semantics/environment/cinematic-revision048/incident-tail-followup048.json).

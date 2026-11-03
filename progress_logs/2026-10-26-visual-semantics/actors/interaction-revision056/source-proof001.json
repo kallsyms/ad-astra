@@ -1,0 +1,158 @@
+{
+  "id": "interaction-revision056-native-source001",
+  "status": "qualified source/cache contract; native visual pending",
+  "canonical_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "source_windows": [
+    {
+      "start": "00c82424",
+      "end_exclusive": "00c82594",
+      "role": "Activation path changes Active according to authored mode and updates other receipt fields; no direct+1c8 increment in this shown body.",
+      "bytes": 368,
+      "sha256": "8102df4818af0c8fb02db11ae4a0d4ddbf4fa208e836bb70378a20009481492b",
+      "raw_hex": "7c0802a6481165f9f821ff61f80100b0607f00003c600189809f000080636d507c856e70548404fe54a674be60c603ff806300007cc5283854a530327c63281480bf00047863002080c300307c8431d680c30010806300347c8620147886002080c600087cc318387c6320107fc328147bde0020887e01cc7c6307742c8300022f0300012f83ffff2c0300004181000c409d00384800000c409900204185002c887f01c62c0300004082002038600001987f01c648000014887f01c67c6300345463dffe987f01c63c60811c809e01d060639dc57c6320102c030000418200286085000030610084309f01d490a1007c4bf6bc7580a1008463e300003081007c4b8f31a53ca001a230610080309f01d480a507c090a100784bf6bc4d80a1008063e30000308100784b8f317d887e01cc7c6307743063fffe2c0300004082001038800000807f001c4b4ac231807f01d0809f001c907f01cc2c04ffff4182000c807f00144b564da5382100a0481164f4"
+    },
+    {
+      "start": "00c82594",
+      "end_exclusive": "00c8261c",
+      "role": "Real interaction entry checks acceptance, increments separate+1d0 and may call the Active update path.",
+      "bytes": 136,
+      "sha256": "b028c5d9081a5be9bee962c9e0587753906652dc9a6b69f56e9ed3c6c26a1169",
+      "raw_hex": "7c0802a648116489f821ff71f80100a0607e0000609f00004bfffd852c0300004182006080be01d03061007063e4000030a5000190be01d04bf6bacd807e001c3c8001a280a10070546606fe3084113880e100745463edba90be01d438a0000190fe01d87ca530307c64182e7c6328382c0300004182000c63c300004bfffe15382100904811646c"
+    },
+    {
+      "start": "00c8261c",
+      "end_exclusive": "00c8273c",
+      "role": "Updater scans authority80802140 and supplied sensed80802021 banks. Newer sensed revision first updates cached+1c8/+1c6; a strictly newer authority revision then overrides them.",
+      "bytes": 288,
+      "sha256": "5226a0372d3a52b4a121efa712bed15bd242d842bcbdc338ea9b02ba7d2ead13",
+      "raw_hex": "f821ff917c0802a6f80100803cc001a28103001c38e0000130c61138550aedba550906fe2c88ffff7ce748307cc6502e7cc638382c060000418200d83d00018f394000008124000060860000614700002c09000081081e4c408100b880860010816800007c8b20102c0400004082001c60e900008086002c3d00018f88c6003060a7000048000018314a000130c600407c0a48004180ffc848000078814500007c0950004080004081481e5081670010814a00007d4a58102c0a00004082001c88a7002080e70024810301c87c083800418000184800001c30e70040312900014bffffbc4800000c90e301c898a301c680a301c87c0428004081000c98c301c6908301c84186000c806300144b564c05e80100807c0803a6382100704e800020"
+    },
+    {
+      "start": "00c8273c",
+      "end_exclusive": "00c8288c",
+      "role": "When authority80802140 is present, getter copies runtimeActive+1c6 and accepted revision+1c8 into emitted80802021 fields0/4.",
+      "bytes": 336,
+      "sha256": "755cc78782625cf4f2f4992c41195689cd42de3f7f22e42393ee4a3f498aa716",
+      "raw_hex": "f821ff817c0802a6f80100903ce0018f3920000081040000612600002c08000080e71e4c4081011c81440010816700007d4b50102c0a0000408200283ce0018f890301c660a40000806301c880e71e509901007090610074806700004800001831290001308400407c0940004180ffbc480000d080e500007c06380040800020810400107d0340102c080000418200103084004030c600014bffffdc7c0638004082001c38c0ffff2c0700034080001060e6000030860001908500002c06ffff4182008078c436643cc001897c8520147c656e707887002054a874be610803ff9067001080c66d507d052838546304fe54a530323084001080c60000788400207ca6281478a5002080c500307c6331d680c5001080a500347cc618143064001078c70020808700087c8428387c843010788500203081007080a500104bd1bb09e80100907c0803a6382100804e800020"
+    }
+  ],
+  "native_schemas": {
+    "80802140": [
+      {
+        "index": 0,
+        "type_id": 3,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 1,
+        "bit_width": 2,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 0,
+        "bit_or_hash": 0,
+        "tag": 0
+      },
+      {
+        "index": 1,
+        "type_id": 1,
+        "has_presence": false,
+        "nested_handle": 2155873457,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 4,
+        "bit_or_hash": 4,
+        "tag": 0
+      },
+      {
+        "index": 2,
+        "type_id": 5,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 2147483648,
+        "bit_width": 32,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 12,
+        "bit_or_hash": 12,
+        "tag": 0
+      },
+      {
+        "index": 3,
+        "type_id": 2,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 16,
+        "bit_or_hash": 16,
+        "tag": 0
+      }
+    ],
+    "80802021": [
+      {
+        "index": 0,
+        "type_id": 2,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 0,
+        "bit_or_hash": 0,
+        "tag": 0
+      },
+      {
+        "index": 1,
+        "type_id": 5,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 2147483648,
+        "bit_width": 32,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 4,
+        "bit_or_hash": 4,
+        "tag": 0
+      }
+    ]
+  },
+  "contract": [
+    "ObjectInteractionSenseState.Revision is the cached accepted interaction-state revision at runtime+0x1c8, emitted by 00c8273c as 80802021 native+4. It is not the separate interaction receipt word at+0x1d0.",
+    "In 00c8261c, a strictly newer supplied 80802021 entry can update the cache first. A strictly newer 80802140 authority entry then overrides cached Active and Revision. Both comparisons use signed cmpw; equal or older values do not apply in this function.",
+    "If supplied sensed and authority revisions tie above the old cache, the sensed branch applies first and the equal authority branch does not overwrite it. This is a source branch property, not a dynamic or network-origin test.",
+    "The real 00c82594 interaction increments+0x1d0 and may change Active through 00c82424 without a direct+0x1c8 increment in the shown path. The retained real interaction reports Active true at held Revision 2."
+  ],
+  "input_bank_origin_limit": "This source walk identifies the bank schemas and local update ordering. It does not establish the upstream network, peer or lifecycle origin of the supplied sensed bank, or that every S05 initial-sense payload follows this exact call.",
+  "current_producer_boundary": "Typed ObjectInitialState.record uses encodeSensorState, which writes false for sensed initialization. This is a current encoder boundary only, not proof the native supplied sensed bank is always empty.",
+  "current_consumers": [
+    {
+      "file": "v2/internal/bap/authored_strike_input.go",
+      "role": "Exports observed interactionRevision/Active and the sole current authority Field2/Field3 into the authored-strike object event."
+    },
+    {
+      "file": "v2/internal/game/scripts/authored_strike.js",
+      "role": "Clears observations unless authority is an integer revision armed with Active=false. Changing the authority revision clears old observations; matching sensed Revision with Active=true qualifies only after the object observation fences."
+    },
+    {
+      "file": "v2/internal/bap/public_events.go",
+      "role": "A fresh retained own spawner report must have an enabled/live generation-matched object and Revision==Occurrence; an earlier inactive witness is required before Active can start Defend."
+    },
+    {
+      "file": "v2/internal/bap/restoration_presentation.go",
+      "role": "Network-target acknowledgement also checks interaction Revision 0 plus exact native object/argument markers. It is not a generic player-action test."
+    }
+  ],
+  "capture_join": "actors/interaction-revision056/retained-native-decode001.json",
+  "name_correction": "Keep Revision; refine its description from authority-only echo to accepted interaction-state revision. Matching revision alone is not evidence of player input.",
+  "limits": [
+    "No new Revision causal/observational visual result, comparator/rollover test, interaction-count meaning or generic interaction-mode grade.",
+    "No upstream sensed-bank origin, remote-authority takeover, supplied-sense network path or production bug claim is established.",
+    "No grades for raw ObjectFilterArgument.Field2/Field3, Active, mode or parent arguments are added.",
+    "Existing root167 Active result, historical assists and covarying cleanup limits remain unchanged.",
+    "No Go/UI/runtime, native memory/call/write, source behavior or inventory change."
+  ]
+}

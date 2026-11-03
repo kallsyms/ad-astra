@@ -1,0 +1,36 @@
+{
+  "id": "actor-filter-source-owner-integration001",
+  "review_id": "root-actor-filter-recipient001",
+  "owner_path": "progress_logs/2026-10-26-visual-semantics/actors/inventory.json",
+  "only_changed_pointer": "/fields/157",
+  "before_sha256": "4249fc627f3a5a63407b5b8b6bbf28247a67643e0ebc2c3c0a87785eac0a2ee4",
+  "after_sha256": "ea69983b292d58a7f3c211af9e3594dd717cddb06f91953124b27288bfa2b1ce",
+  "prior_exact_row": {
+    "id": "go.bap.ActorFilterPredicate.Actor",
+    "source": {
+      "path": "v2/internal/bap/mission_control_sensors.go",
+      "line": 162
+    },
+    "type": "ActorFilterPredicate",
+    "field": "Actor",
+    "go_type": "SensorReference",
+    "group": "filters_and_holders",
+    "schema": "8080091d",
+    "native_visual_status": "not_run_current_task",
+    "source_claim_status": "reviewed_production_name",
+    "claimed_meaning": "AI actor reference, distinct from player enumeration or player-sensor reference.",
+    "scenario": "filter_actor",
+    "effect_kind": "behavioral",
+    "units": "sensor reference",
+    "lifetime": "current allocation",
+    "consumer": "native8080091d consumer; mission_control_sensors.go",
+    "ast_id": "sym_87af127e8d1e0af43189d764"
+  },
+  "native_visual_status": "not_run_current_task",
+  "deep_comparison": "Every other field and section is equal, including root349 Toggle fields32/33 and enum6.",
+  "evidence": "actors/actor-filter-recipient001/source-proof001.json",
+  "no_other_changes": [
+    "No runtime or production source behavior",
+    "No wrappers, root ledger, master or source/case IDs"
+  ]
+}

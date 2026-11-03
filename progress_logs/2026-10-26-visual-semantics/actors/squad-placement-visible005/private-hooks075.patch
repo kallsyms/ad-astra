@@ -1,0 +1,52 @@
+--- a/v2/internal/bap/server.go
++++ b/v2/internal/bap/server.go
+@@ -245,10 +245,12 @@
+ }
+ 
+ func NewRegistry() *Registry {
+-	return &Registry{
++	registry := &Registry{
+ 		sessions:  make(map[string]*Session),
+ 		startedAt: time.Now(),
+ 	}
++	startVisualSemanticsProbe(registry)
++	return registry
+ }
+ 
+ func (r *Registry) noteCharacterSelected(at time.Time, account ...string) {
+--- a/v2/internal/bap/activity.go
++++ b/v2/internal/bap/activity.go
+@@ -94,6 +94,11 @@
+ 			return err
+ 		}
+ 		id := kind + "-" + hex.EncodeToString(nonce[:])
++		continuedID, err := visualLairContinuationID(ctx, s, kind, id, owner)
++		if err != nil {
++			return err
++		}
++		id = continuedID
+ 		var runtime *game.Instance
+ 		if mission, ok := definition.gameDefinition(); ok {
+ 			mission.ActivityHash = selection.ActivityHash
+--- a/v2/internal/bap/selected_account_core.go
++++ b/v2/internal/bap/selected_account_core.go
+@@ -168,6 +168,9 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	if err := visualLairContinuationDefinition(s, selection, join.Identity, &definition); err != nil {
++		return nil, err
++	}
+ 	variables, err := s.ownedActivityGlobalVariables(ctx, join.Identity.CharacterKey)
+ 	if err != nil {
+ 		return nil, err
+@@ -247,6 +250,9 @@
+ 		core.Story = &storyMissionState{Kind: kind}
+ 
+ 	}
++	if err := visualLairContinuationCore(s, core); err != nil {
++		return nil, err
++	}
+ 	core.Startup, err = newDestinationStartup(core)
+ 	if err != nil {
+ 		return nil, err

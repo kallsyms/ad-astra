@@ -1,0 +1,91 @@
+package bap
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"testing"
+)
+
+// Report-only overlay. Decode every C06/C12 in the frozen warbase window;
+// retain all decoded records, exclusions and errors before selecting pilots.
+func TestGardensSpireConvergencePilotInspection(t *testing.T) {
+	const root = "/mnt/nas/srv/tmp/d1-reconstruction-convergence-20261023/mission_taken/gardens-spire/"
+	var input struct {
+		Rows []struct {
+			Frame int    `json:"frame"`
+			Time  int64  `json:"capture_time_us"`
+			Kind  int    `json:"kind"`
+			Hex   string `json:"schema_hex"`
+		} `json:"rows"`
+	}
+	raw, err := os.ReadFile(root + "pilot-inputs.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &input); err != nil {
+		t.Fatal(err)
+	}
+	var decoded, pilots, failures []map[string]any
+	recordsBySensor := map[string]int{}
+	kinds := map[int]int{}
+	nonPilotRecords := 0
+	for _, row := range input.Rows {
+		kinds[row.Kind]++
+		body, err := hex.DecodeString(row.Hex)
+		if err != nil {
+			t.Fatal(err)
+		}
+		item := map[string]any{"frame": row.Frame, "capture_time_us": row.Time, "kind": row.Kind}
+		switch row.Kind {
+		case 6:
+			update, err := DecodeStorySense(body)
+			if err != nil {
+				item["error"] = err.Error()
+				failures = append(failures, item)
+				continue
+			}
+			item["sense"] = update
+			for _, record := range update.Records {
+				key := fmt.Sprintf("%08x:%d:%d", record.Sensor.Key, record.Sensor.Variant, record.Sensor.Index)
+				recordsBySensor[key]++
+				if record.Sensor.Key == gardensSpireWarbase && record.Sensor.Variant == 2 &&
+					(record.Sensor.Index == 32 || record.Sensor.Index == 34 || record.Sensor.Index == 36) {
+					pilots = append(pilots, map[string]any{"frame": row.Frame, "capture_time_us": row.Time, "record": record})
+				} else {
+					nonPilotRecords++
+				}
+			}
+		case 18:
+			incident, err := DecodeStoryIncident(body)
+			if err != nil {
+				item["error"] = err.Error()
+				failures = append(failures, item)
+				continue
+			}
+			item["incident"] = incident
+			if trigger, err := DecodeTriggerIncident(incident); err == nil {
+				item["trigger"] = trigger
+			}
+			if interaction, err := DecodeInteractionIncident(incident); err == nil {
+				item["interaction"] = interaction
+			}
+		default:
+			t.Fatalf("extractor supplied unrequested kind %d", row.Kind)
+		}
+		decoded = append(decoded, item)
+	}
+	result := map[string]any{"input_rows": len(input.Rows), "kinds": kinds,
+		"decoded": decoded, "pilot_records": pilots, "sensor_record_counts": recordsBySensor,
+		"non_pilot_records_retained": nonPilotRecords, "malformed_messages": failures,
+		"limits": []string{"Diagnostic decoder run, not a gameplay or serving test", "No native event cause or current-life ownership inferred solely from record order"}}
+	encoded, err := json.MarshalIndent(result, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(root+"pilot-inspection-decoded.json", append(encoded, '\n'), 0644); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("input rows=%d pilots=%d excluded non-pilot records retained=%d malformed=%d", len(input.Rows), len(pilots), nonPilotRecords, len(failures))
+}

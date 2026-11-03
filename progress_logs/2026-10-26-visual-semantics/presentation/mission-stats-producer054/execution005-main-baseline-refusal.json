@@ -1,0 +1,22 @@
+{
+  "base": "/tmp/d1-presentation-resource-details032/production073",
+  "argv": [
+    "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-mission-stats054/overlay005.json",
+    "./v2/internal/bap",
+    "-run",
+    "^TestMissionStatsSource054$",
+    "-count=1",
+    "-v"
+  ],
+  "started": 1793522534.055271,
+  "finished": 1793522579.4025135,
+  "returncode": 1,
+  "overlay_sha256": "8d9939bcc18aae74ddd2ff9b3f3075ebf21ac4182d62cc8363cf43baa7d02b71",
+  "stdout": "=== RUN   TestMissionStatsSource054\n2026/11/01 08:42:57 INFO mission instance created instance_id=warmind-720edf6f8d6e7c015bb66828140aaa7a owner=rpcn-1ab12a2ce41c2f4c4ffc9f6c0b8c0b9f/character-200000000ef38648\n2026/11/01 08:42:59 WARN v2 bap typed resource sequence persistence failed session_id=stats-source054 parent_type=4 parent_key=0x4c4ad7db3ae9d424 err=\"constraint failed: FOREIGN KEY constraint failed (787)\"\n    mission_stats_source054_test.go:207: actual mission input/projector/writer 56828 mission progression world level baseline unavailable\n--- FAIL: TestMissionStatsSource054 (1.46s)\nFAIL\nFAIL\tgithub.com/kallsyms/ad-astra/v2/internal/bap\t1.837s\nFAIL\n",
+  "scope": "Exact sealed production073; only isolated witness test added. No production source overlay or serving claim."
+}

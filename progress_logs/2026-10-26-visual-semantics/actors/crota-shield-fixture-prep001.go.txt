@@ -1,0 +1,125 @@
+// Offline, disclosed checkpoint preparation for the existing Count loadout.
+// Run through the recorded Go overlay; this is not a serving initializer.
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+const sourceSHA = "4b0d60b39a72729e12aada31a8bc142db349e82944f31b88c4d5d839d23191bd"
+const accountID = "pair-leader"
+const characterID = "pair-leader:generated-destination:titan-light8"
+const characterKey = "2000000021f35ec8"
+const thunderlordKey = "60000019e757b33c"
+
+func main() {
+	path := flag.String("db", "", "exclusive stopped disposable copy")
+	journal := flag.String("journal", "", "exclusive preparation journal")
+	flag.Parse()
+	expectedPath, err := filepath.Abs(".d1/actors-shield-prep001/checkpoint5-fixture001.sqlite")
+	must(err)
+	actualPath, err := filepath.Abs(*path)
+	must(err)
+	if actualPath != expectedPath || *journal == "" || digest(*path) != sourceSHA {
+		panic("exact audited offline copy and exclusive journal required")
+	}
+	out, err := os.OpenFile(*journal, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	must(err)
+	defer out.Close()
+	encoder := json.NewEncoder(out)
+	log := func(value any) { must(encoder.Encode(value)); must(out.Sync()) }
+	log(map[string]any{"phase": "before-open", "db_sha256": sourceSHA, "earned_progression": false})
+	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
+	defer cancel()
+	store, err := db.Open(ctx, *path, "none")
+	must(err)
+	defer store.Close()
+	var accounts, checkpoints int
+	must(store.DB().QueryRowContext(ctx, "SELECT count(*) FROM accounts").Scan(&accounts))
+	must(store.DB().QueryRowContext(ctx, "SELECT count(*) FROM activity_checkpoints").Scan(&checkpoints))
+	if accounts != 1 || checkpoints != 0 {
+		panic("audited single-account copy with no checkpoint required")
+	}
+	scoped, err := store.WithAccount(ctx, accountID)
+	must(err)
+	account, err := scoped.CurrentAccount(ctx)
+	must(err)
+	character, err := scoped.Character(ctx, characterID)
+	must(err)
+	if account.ID != accountID || account.SelectedCharacterID != characterID || character.RuntimeKeyHex != characterKey || character.Level != 40 || character.Light != 300 || character.Power != 300 {
+		panic("preserved account or Count character changed")
+	}
+	offers, err := scoped.AccountOffers(ctx)
+	must(err)
+	history, err := investment.StoredCharacterHistory(character.ProgressionJSON)
+	must(err)
+	if len(offers) <= 222 || offers[222] != 3 || len(history) <= 296 || history[296] != investment.HistoryTrue {
+		panic("existing discovery296 and offer222 required; no access mutation")
+	}
+	var raw, publicHash, level, count int
+	var container, stateJSON string
+	must(store.DB().QueryRowContext(ctx, `SELECT i.raw_bap_kind,i.public_hash,i.power_level,i.stack_count,i.container,t.state_json
+FROM items i JOIN item_talent_state t ON t.item_id=i.id
+WHERE i.runtime_key_hex=? AND i.owner_account_id=? AND i.character_id=? AND i.bucket='heavy'`, thunderlordKey, accountID, characterID).Scan(&raw, &publicHash, &level, &count, &container, &stateJSON))
+	var talents investment.TalentState
+	must(json.Unmarshal([]byte(stateJSON), &talents))
+	definition, found := investment.APIItemByRawKind(uint16(raw))
+	grid, gridFound := investment.TalentGridByHash(definition.TalentGridHash)
+	if raw != 0x93e0 || publicHash != 57660787 || level != 290 || count != 1 || container != "equipped" || !found || definition.Hash != uint32(publicHash) || !gridFound || grid.Index != 950 || grid.Progression != 214 || talents.Grid != grid.Index || talents.Progression != grid.Progression || talents.ItemLevel != 290 || talents.Nodes[8] != 1 {
+		panic("existing installed Thunderlord tuple changed")
+	}
+	log(map[string]any{"phase": "preserved-context", "account": accountID, "character": characterID, "runtime_key": characterKey, "level": character.Level, "light": character.Light, "discovery296": history[296], "offer222": offers[222], "heavy_key": thunderlordKey, "raw_kind": raw, "public_hash": publicHash, "talents": talents, "inventory_calls": 0, "earned_progression": false})
+	const instance = "actors-crota-shield-checkpoint5-disclosed001"
+	previous, err := scoped.LoadGameState(ctx, instance)
+	must(err)
+	if previous != nil {
+		panic("fixture instance already exists")
+	}
+	state, err := json.Marshal(map[string]string{"owner": accountID + "/" + characterID, "activity": "crotas-end"})
+	must(err)
+	must(scoped.CommitGameState(ctx, instance, 0, state, []byte(`{"type":"disclosed-crota-shield-checkpoint5-fixture"}`)))
+	at := time.Now()
+	for index, mutation := range []db.CheckpointMutation{
+		{Operation: db.CheckpointAdmit, Ordinal: -1, LaunchStartedAtUnixNano: at.UnixNano()},
+		{Operation: db.CheckpointAdvance, Ordinal: 5},
+	} {
+		receipt, fresh, err := scoped.ApplyActivityAward(ctx, db.ActivityAward{InstanceID: instance, EventID: fmt.Sprintf("shield-checkpoint-fixture-%d", index), AccountID: accountID, CharacterID: characterID, CompletedAtUnixMilli: at.UnixMilli(), Checkpoint: &mutation})
+		must(err)
+		if !fresh || receipt.Checkpoint == nil || !receipt.Checkpoint.Applied || receipt.Checkpoint.Ordinal != mutation.Ordinal || len(receipt.Items) != 0 || len(receipt.CompletedHistory) != 0 || len(receipt.Progressions) != 0 {
+			panic("unexpected checkpoint-only receipt")
+		}
+		log(map[string]any{"phase": "typed-checkpoint", "receipt": receipt, "earned_progression": false})
+	}
+	var ordinal int
+	var period int64
+	must(store.DB().QueryRowContext(ctx, "SELECT ordinal,period_start FROM activity_checkpoints WHERE character_id=? AND activity='crotas-end'", characterID).Scan(&ordinal, &period))
+	if ordinal != 5 || period != db.DestinyWeeklyReset(at).Unix() {
+		panic("unexpected current-week checkpoint")
+	}
+	must(store.Close())
+	log(map[string]any{"phase": "closed", "db_sha256": digest(*path), "checkpoint_ordinal": ordinal, "checkpoint_period": period, "inventory_calls": 0, "earned_progression": false})
+}
+
+func digest(path string) string {
+	data, err := os.ReadFile(path)
+	must(err)
+	sum := sha256.Sum256(data)
+	return hex.EncodeToString(sum[:])
+}
+
+func must(err error) {
+	if err != nil {
+		panic(err)
+	}
+}

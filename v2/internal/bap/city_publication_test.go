@@ -29,7 +29,8 @@ func TestCityPhaseAnnouncementReceiptAndRecovery(t *testing.T) {
 			}
 			core := s.selectedCore
 			core.City.Lifetime.Phase = ActivityLifetimeCinematic
-			core.City.Movies[0].Phase = CinematicStopping
+			core.City.Movies[0].Revision = cinematicStopRevision
+			core.setCinematicLifecycle(core.City.Keys[0], cinematicStopping)
 			core.City.Started[0] = true
 			core.MissionAuthority[core.City.Keys[0]] = core.City.Movies[0]
 			lifeKey := StorySensorKey{0x4786c0e0, 16, 3}
@@ -152,13 +153,14 @@ func citySecondScenePrior(t *testing.T, core *selectedAccountCore) {
 	city.selectPhase(1)
 	city.Lifetime.Phase = ActivityLifetimeCinematic
 	city.CompletionPublished = true
-	city.Movies[0] = CinematicSensorState{Phase: CinematicRetired, Source: nullSensorReference(), Team: -1}
+	city.Movies[0] = CinematicSensorState{Revision: cinematicClearRevision, Source: nullSensorReference(), Team: -1}
+	core.setCinematicLifecycle(city.Keys[0], cinematicRetired)
 	core.MissionAuthority[city.Keys[0]] = city.Movies[0]
 	core.MissionAuthority[StorySensorKey{0x4786c0e0, 16, 3}] = city.Lifetime
 	core.Load.Goal = WorldLoadReference{Unknown00: 2, Index: 26, Hash: EmptyDefinitionHash}
 	core.Load.GoalPhase = 2
 	core.Membership.Load = core.Load.Marshal()
-	core.Globals.InsertionPoint = 26
+	core.Globals.ReferenceIndex = 26
 	if _, err := core.destinationSensorSnapshot(26, true); err != nil {
 		t.Fatal(err)
 	}
@@ -198,7 +200,7 @@ func TestCitySecondMovieUsesAppliedLoadAcknowledgement(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			if core.City.Movies[1].Phase != CinematicIdle {
+			if core.City.Movies[1].Revision != cinematicInitialRevision {
 				t.Fatal("unrelated/stale/future acknowledgment started fly-in")
 			}
 			for len(written) > 0 {
@@ -242,7 +244,7 @@ func TestCitySecondMovieUsesAppliedLoadAcknowledgement(t *testing.T) {
 			if err := s.handleSelectedAccount(ctx, Plaintext{Payload: cityAcknowledgement(req, revision).Marshal()}); err != nil {
 				t.Fatal(err)
 			}
-			if core.City.Movies[1].Phase != CinematicIdle || core.City.loadRevision != 0 {
+			if core.City.Movies[1].Revision != cinematicInitialRevision || core.City.loadRevision != 0 {
 				t.Fatal("acknowledgment overtook pending load write")
 			}
 			if mode == "late_success" {
@@ -293,7 +295,7 @@ func TestCitySecondMovieUsesAppliedLoadAcknowledgement(t *testing.T) {
 							if err != nil {
 								t.Fatal(err)
 							}
-							if movie.Phase == CinematicPlaying {
+							if movie.Revision == cinematicStartRevision {
 								if len(stream.Records) != 1 || movie.Unknown00 != int32(sequence-1) {
 									t.Fatal("fly-in was not a separately bound singleton", sequence, movie.Unknown00)
 								}
@@ -362,7 +364,7 @@ func TestCitySecondMovieUsesAppliedLoadAcknowledgement(t *testing.T) {
 							if err != nil {
 								t.Fatal(err)
 							}
-							if movie.Phase == CinematicRetired {
+							if movie.Revision == cinematicClearRevision {
 								if len(stream.Records) != 1 {
 									t.Fatal("retirement combined with successor")
 								}
@@ -440,7 +442,7 @@ func TestCityReplacementRebindsCompletedLoad(t *testing.T) {
 	if err := replacement.handleSelectedAccount(ctx, Plaintext{Payload: cityAcknowledgement(nextReq, frozenRevision).Marshal()}); err != nil {
 		t.Fatal(err)
 	}
-	if core.City.Movies[1].Phase != CinematicIdle || core.City.loadRevision != 0 {
+	if core.City.Movies[1].Revision != cinematicInitialRevision || core.City.loadRevision != 0 {
 		t.Fatal("failed replacement baseline released fly-in")
 	}
 	// A later membership change cannot redefine which revision the frozen
@@ -472,7 +474,7 @@ func TestCityReplacementRebindsCompletedLoad(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			playing = movie.Phase == CinematicPlaying && movie.Unknown00 == int32(sequence-1)
+			playing = movie.Revision == cinematicStartRevision && movie.Unknown00 == int32(sequence-1)
 		}
 	}
 	if !playing {
@@ -522,7 +524,7 @@ func TestCityPendingEndedMovieSurvivesReplacement(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				if movie.Phase != CinematicPlaying || movie.Unknown00 != int32(sequence-1) {
+				if movie.Revision != cinematicStartRevision || movie.Unknown00 != int32(sequence-1) {
 					t.Fatal("unbound pending activation")
 				}
 				activation = movie.Unknown00
@@ -552,7 +554,7 @@ func TestCityPendingEndedMovieSurvivesReplacement(t *testing.T) {
 	if core.City.Started[0] || core.City.LastIncident[0] != nil || core.City.StartAcknowledged {
 		t.Fatal("replacement inherited manager incident ownership")
 	}
-	if core.MissionAuthority[first].(CinematicSensorState).Phase != CinematicIdle || core.City.observed[first].state.(CinematicSensorState).Phase != CinematicStopping {
+	if core.MissionAuthority[first].(CinematicSensorState).Revision != cinematicInitialRevision || core.City.observed[first].state.(CinematicSensorState).Revision != cinematicStopRevision {
 		t.Fatal("replacement lost published/observed separation")
 	}
 	if _, err := replacement.publishSelectedAccountCore(nextReq); err != nil {
@@ -579,7 +581,7 @@ func TestCityPendingEndedMovieSurvivesReplacement(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				stopping = movie.Phase == CinematicStopping && movie.Unknown00 == activation
+				stopping = movie.Revision == cinematicStopRevision && movie.Unknown00 == activation
 			}
 		}
 	}
@@ -592,7 +594,7 @@ func TestCityPendingEndedMovieSurvivesReplacement(t *testing.T) {
 	if err := waitStartupDelivery(t, ctx, done); err != nil {
 		t.Fatal(err)
 	}
-	if core.MissionAuthority[first].(CinematicSensorState).Phase != CinematicStopping || len(core.City.observed) != 0 {
+	if core.MissionAuthority[first].(CinematicSensorState).Revision != cinematicStopRevision || len(core.City.observed) != 0 {
 		t.Fatal("replacement did not commit observed Ended")
 	}
 	replacement.mu.Lock()

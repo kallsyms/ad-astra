@@ -1,0 +1,289 @@
+--- a/rpcs3/Emu/RSX/VK/VKDraw.cpp
++++ b/rpcs3/Emu/RSX/VK/VKDraw.cpp
+@@ -2,6 +2,10 @@
+ #include "../Common/BufferUtils.h"
+ #include "../Program/GLSLCommon.h"
+ #include "../rsx_methods.h"
++#include "../Capture/rsx_replay.h"
++#include "Emu/IdManager.h"
++#include <cstdlib>
++#include <string_view>
+ 
+ #include "VKAsyncScheduler.h"
+ #include "VKGSRender.h"
+@@ -1268,6 +1272,183 @@
+ 	load_program_env();
+ 	m_frame_stats.setup_time += m_profiler.duration();
+ 
++	// Private replay diagnostic: capture one exact aggregate hair draw, never a game.
++	struct hair_attachment_readback
++	{
++		std::string phase;
++		std::string name;
++		vk::render_target* surface = nullptr;
++		vk::image* image = nullptr;
++		VkImageAspectFlags aspect = 0;
++		u32 bpp = 0;
++		usz bytes = 0;
++		std::unique_ptr<vk::buffer> buffer;
++	};
++
++	static bool hair_attachment_probe_finished = false;
++	const char* hair_probe_dir = std::getenv("D1_RPCS3_HAIR_ATTACHMENTS_DIR");
++	const char* hair_probe_arm = std::getenv("D1_RPCS3_HAIR_ATTACHMENTS_ARM");
++	const bool hair_probe_selected = !hair_attachment_probe_finished &&
++		hair_probe_dir && *hair_probe_dir && hair_probe_arm && *hair_probe_arm &&
++		fs::is_dir(hair_probe_dir) && fs::is_file(hair_probe_arm) &&
++		g_fxo->try_get<named_thread<rsx::rsx_replay_thread>>() &&
++		(rsx::method_registers.registers[gcm::NV4097_SET_SHADER_PROGRAM] & 0x7fffffff) == 0x0dd6a1c1 &&
++		rsx::method_registers.index_array_address() == 0x05aa494e &&
++		rsx::method_registers.registers[gcm::NV4097_SET_INDEX_ARRAY_DMA] == 0x10 &&
++		rsx::method_registers.registers[gcm::NV4097_SET_VERTEX_ATTRIB_INPUT_MASK] == 0x410d &&
++		rsx::method_registers.registers[gcm::NV4097_SET_VERTEX_DATA_ARRAY_FORMAT + 0] == 0x0c16 &&
++		rsx::method_registers.registers[gcm::NV4097_SET_VERTEX_DATA_ARRAY_FORMAT + 2] == 0x1016 &&
++		rsx::method_registers.registers[gcm::NV4097_SET_VERTEX_DATA_ARRAY_FORMAT + 3] == 0x1044 &&
++		rsx::method_registers.registers[gcm::NV4097_SET_VERTEX_DATA_ARRAY_FORMAT + 8] == 0x0c41 &&
++		rsx::method_registers.registers[gcm::NV4097_SET_VERTEX_DATA_ARRAY_FORMAT + 14] == 0x1041 &&
++		rsx::method_registers.restart_index_enabled() && rsx::method_registers.restart_index() == 65535 &&
++		rsx::method_registers.current_draw_clause.primitive == rsx::primitive_type::triangle_strip &&
++		rsx::method_registers.current_draw_clause.get_elements_count() == 721;
++
++	bool hair_probe_queued = false;
++	usz hair_probe_total_bytes = 0;
++	std::vector<hair_attachment_readback> hair_readbacks;
++	fs::file hair_probe_metadata;
++
++	bool hair_probe_buffers_retired = false;
++	auto hair_probe_retire = [&]()
++	{
++		if (!hair_probe_buffers_retired && !hair_readbacks.empty())
++		{
++			flush_command_queue(true);
++			hair_probe_buffers_retired = true;
++		}
++	};
++	struct hair_attachment_retirement_guard
++	{
++		decltype(hair_probe_retire)& retire;
++		~hair_attachment_retirement_guard() { retire(); }
++	} hair_retirement_guard{hair_probe_retire};
++
++	auto hair_probe_record = [&](const std::string& line)
++	{
++		if (hair_probe_metadata)
++		{
++			hair_probe_metadata.write(line.data(), line.size());
++		}
++	};
++
++	auto hair_probe_queue_aspect = [&](const char* phase, const char* name,
++		vk::render_target* surface, VkImageAspectFlags aspect, u32 bpp)
++	{
++		if (!surface)
++		{
++			hair_probe_record(fmt::format("refusal\t%s\t%s\tabsent_surface\n", phase, name));
++			return false;
++		}
++
++		surface->memory_barrier(*m_current_command_buffer, rsx::surface_access::transfer_read);
++		auto* image = surface->get_surface(rsx::surface_access::transfer_read);
++		if (!image || image->width() != 1024 || image->height() != 624 ||
++			image->depth() != 1 || image->layers() != 1 || image->samples() != 1 ||
++			!(image->aspect() & aspect) || !bpp || bpp > 16)
++		{
++			hair_probe_record(fmt::format("refusal\t%s\t%s\timage_extent_format_or_samples\n", phase, name));
++			return false;
++		}
++
++		if (aspect == VK_IMAGE_ASPECT_COLOR_BIT && bpp != vk::get_format_texel_width(image->format()))
++		{
++			hair_probe_record(fmt::format("refusal\t%s\t%s\tcolor_format_byte_width\n", phase, name));
++			return false;
++		}
++
++		if (aspect == VK_IMAGE_ASPECT_DEPTH_BIT &&
++			image->format() != VK_FORMAT_D32_SFLOAT_S8_UINT &&
++			image->format() != VK_FORMAT_D24_UNORM_S8_UINT)
++		{
++			hair_probe_record(fmt::format("refusal\t%s\t%s\tunsupported_depth_format\n", phase, name));
++			return false;
++		}
++
++		const usz bytes = static_cast<usz>(image->width()) * image->height() * bpp;
++		if (hair_probe_total_bytes + utils::align(bytes, 0x100000) > 64 * 1024 * 1024)
++		{
++			hair_probe_record("refusal\treadback_allocation_cap\n");
++			return false;
++		}
++
++		if (std::string_view(phase) == "post")
++		{
++			const auto prior = std::find_if(hair_readbacks.begin(), hair_readbacks.end(),
++				[&](const auto& row) { return row.phase == "pre" && row.name == name; });
++			if (prior == hair_readbacks.end() || prior->surface != surface ||
++				prior->image != image || prior->aspect != aspect || prior->bpp != bpp)
++			{
++				hair_probe_record(fmt::format("refusal\tpost\t%s\tattachment_identity_changed\n", name));
++				return false;
++			}
++		}
++
++		hair_attachment_readback row;
++		row.phase = phase;
++		row.name = name;
++		row.surface = surface;
++		row.image = image;
++		row.aspect = aspect;
++		row.bpp = bpp;
++		row.bytes = bytes;
++		row.buffer = std::make_unique<vk::buffer>(*m_device, utils::align(bytes, 0x100000),
++			m_device->get_memory_mapping().host_visible_coherent,
++			VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
++			VK_BUFFER_USAGE_TRANSFER_DST_BIT, 0, VMM_ALLOCATION_POOL_UNDEFINED);
++
++		// Own the buffer before any GPU command can reference it. The outer
++		// retirement guard also runs if later allocation or draw work throws.
++		hair_readbacks.emplace_back(std::move(row));
++		auto& queued = hair_readbacks.back();
++
++		VkBufferImageCopy region{};
++		region.bufferRowLength = image->width();
++		region.imageSubresource = {aspect, 0, 0, 1};
++		region.imageExtent = {image->width(), image->height(), 1};
++		image->push_layout(*m_current_command_buffer, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
++		if (aspect == VK_IMAGE_ASPECT_COLOR_BIT)
++		{
++			vk::copy_image_to_buffer(*m_current_command_buffer, image, queued.buffer.get(), region);
++		}
++		else
++		{
++			// Preserve native aspect bytes; do not repack them into the RSX memory layout.
++			vkCmdCopyImageToBuffer(*m_current_command_buffer, image->value, image->current_layout,
++				queued.buffer->value, 1, &region);
++		}
++		image->pop_layout(*m_current_command_buffer);
++		hair_probe_total_bytes += utils::align(bytes, 0x100000);
++		hair_probe_record(fmt::format(
++			"aspect\t%s\t%s\taddress=0x%x\timage_object=0x%llx\tformat=%u\taspect=%u\twidth=%u\theight=%u\trow_length=%u\trsx_pitch=%u\tbpp=%u\tbytes=%u\n",
++			phase, name, surface->base_addr, reinterpret_cast<usz>(image),
++			static_cast<u32>(image->format()), aspect, image->width(), image->height(),
++			image->width(), surface->rsx_pitch, bpp, static_cast<u32>(bytes)));
++		return true;
++	};
++
++	auto hair_probe_queue_phase = [&](const char* phase)
++	{
++		if (vk::is_renderpass_open(*m_current_command_buffer))
++		{
++			close_render_pass();
++		}
++		auto* color_a = m_rtts.m_bound_render_targets[0].second;
++		auto* color_b = m_rtts.m_bound_render_targets[1].second;
++		auto* depth = m_rtts.m_bound_depth_stencil.second;
++		if (!color_a || !color_b || !depth || color_a->base_addr != 0xce8e0000 ||
++			color_b->base_addr != 0xcde10000 || depth->base_addr != 0xcf400000)
++		{
++			hair_probe_record(fmt::format("refusal\t%s\tattachment_addresses\n", phase));
++			return false;
++		}
++		return hair_probe_queue_aspect(phase, "color-a", color_a, VK_IMAGE_ASPECT_COLOR_BIT, color_a->get_bpp()) &&
++			hair_probe_queue_aspect(phase, "color-b", color_b, VK_IMAGE_ASPECT_COLOR_BIT, color_b->get_bpp()) &&
++			hair_probe_queue_aspect(phase, "depth", depth, VK_IMAGE_ASPECT_DEPTH_BIT, 4) &&
++			hair_probe_queue_aspect(phase, "stencil", depth, VK_IMAGE_ASPECT_STENCIL_BIT, 1);
++	};
++
+ 	// Apply write memory barriers
+ 	if (auto ds = std::get<1>(m_rtts.m_bound_depth_stencil))
+ 	{
+@@ -1291,6 +1472,61 @@
+ 		if (auto surface = std::get<1>(rtt))
+ 		{
+ 			surface->write_barrier(*m_current_command_buffer);
++		}
++	}
++
++	if (hair_probe_selected)
++	{
++		hair_attachment_probe_finished = true;
++		hair_probe_metadata = fs::file(fmt::format("%s/metadata.tsv", hair_probe_dir), fs::rewrite);
++		const auto& colors = m_framebuffer_layout.color_addresses;
++		if (hair_probe_metadata && m_framebuffer_layout.width == 1024 &&
++			m_framebuffer_layout.height == 624 && colors[0] == 0xce8e0000 &&
++			colors[1] == 0xcde10000 && m_framebuffer_layout.zeta_address == 0xcf400000 &&
++			rsx::method_registers.registers[gcm::NV4097_SET_SURFACE_COLOR_TARGET] == 0x13 &&
++			current_fragment_program.get_data() && current_fragment_program.ucode_length == 2016)
++		{
++			hair_probe_record(fmt::format(
++				"selected\tdraw=%u\tfp=0x%x\tucode_bytes=%u\tindex=0x%x\tcount=%u\twidth=%u\theight=%u\n",
++				m_frame_stats.draw_calls, current_fragment_program.offset,
++				current_fragment_program.ucode_length, rsx::method_registers.index_array_address(),
++				rsx::method_registers.current_draw_clause.get_elements_count(),
++				m_framebuffer_layout.width, m_framebuffer_layout.height));
++			for (const u32 method : {0x200u, 0x204u, 0x208u, 0x210u, 0x214u, 0x218u,
++				0x220u, 0x324u, 0x328u, 0x32cu, 0x330u, 0x334u, 0x338u, 0x348u,
++				0x34cu, 0x350u, 0x354u, 0x358u, 0x370u, 0xa6cu, 0xa70u, 0xa74u, 0x1d60u})
++			{
++				hair_probe_record(fmt::format("state\t0x%x\t0x%x\n", method,
++					rsx::method_registers.registers[method / 4]));
++			}
++			fs::file program_file(fmt::format("%s/program.fp", hair_probe_dir), fs::rewrite);
++			if (program_file && program_file.write(current_fragment_program.get_data(),
++				current_fragment_program.ucode_length) == current_fragment_program.ucode_length)
++			{
++				hair_probe_queued = hair_probe_queue_phase("pre");
++			}
++			else
++			{
++				hair_probe_record("refusal\tprogram_output\n");
++			}
++
++			// The queued transfer finishes before the following draw. Restore its
++			// normal attachment access without submitting or resetting the buffer.
++			if (auto* depth = m_rtts.m_bound_depth_stencil.second)
++			{
++				depth->write_barrier(*m_current_command_buffer);
++			}
++			for (auto& target : m_rtts.m_bound_render_targets)
++			{
++				if (auto* surface = target.second)
++				{
++					surface->write_barrier(*m_current_command_buffer);
++				}
++			}
++		}
++		else
++		{
++			hair_probe_record("refusal\tselected_draw_extent_targets_or_program\n");
+ 		}
+ 	}
+ 
+@@ -1364,5 +1600,29 @@
+ 
+ 	m_rtts.on_write(m_framebuffer_layout.color_write_enabled, m_framebuffer_layout.zeta_write_enabled);
+ 
++	if (!hair_readbacks.empty())
++	{
++		bool complete = hair_probe_queued && hair_probe_queue_phase("post");
++		// Also retire partially queued copies after a refusal before releasing
++		// their buffers. There is deliberately no pre-draw flush.
++		hair_probe_retire();
++		for (auto& row : hair_readbacks)
++		{
++			const auto* data = static_cast<const u8*>(row.buffer->map(0, row.bytes));
++			fs::file output(fmt::format("%s/%s-%s.raw", hair_probe_dir, row.phase, row.name), fs::rewrite);
++			if (!output || output.write(data, row.bytes) != row.bytes)
++			{
++				complete = false;
++				hair_probe_record(fmt::format("refusal\t%s\t%s\toutput_write\n", row.phase, row.name));
++			}
++			row.buffer->unmap();
++		}
++		complete &= hair_readbacks.size() == 8;
++		hair_probe_record(fmt::format("complete\t%u\taspects=%u\tallocated_bytes=%u\n",
++			complete ? 1u : 0u, static_cast<u32>(hair_readbacks.size()), static_cast<u32>(hair_probe_total_bytes)));
++		rsx_log.notice("D1 selected hair attachments: complete=%u draw=%u aspects=%u bytes=%u",
++			complete ? 1u : 0u, m_frame_stats.draw_calls, static_cast<u32>(hair_readbacks.size()), static_cast<u32>(hair_probe_total_bytes));
++	}
++
+ 	rsx::thread::end();
+ }

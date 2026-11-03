@@ -1,0 +1,77 @@
+"""Run only the root-authorized focused checks, using one reserved2CPU slot."""
+
+import hashlib
+import json
+import os
+import subprocess
+import time
+from pathlib import Path
+
+
+SOURCE = Path("/tmp/d1-visual-semantics-20261026/environment-cinematic203-source")
+OUTPUT = Path("/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-build008-inputs")
+GO = Path("/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go")
+EXPECTED_SOURCE = "5af7cc69fd1dc69e0a087deef0eaf3c8c46b5354ee7bad4c64df1619b0eb561f"
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def verify_source():
+    manifest = OUTPUT / "source-after.json"
+    assert digest(manifest) == EXPECTED_SOURCE
+    rows = json.loads(manifest.read_text())
+    expected = {row["path"] for row in rows}
+    actual = set()
+    for path in SOURCE.rglob("*"):
+        assert not path.is_symlink()
+        if path.is_file():
+            actual.add(path.relative_to(SOURCE).as_posix())
+    assert actual == expected
+    for row in rows:
+        assert digest(SOURCE / row["path"]) == row["sha256"], row["path"]
+
+
+def main():
+    assert not (OUTPUT / "checks008.json").exists()
+    verify_source()
+    environment = os.environ.copy()
+    environment.update(GOMAXPROCS="2", GOTOOLCHAIN="go1.26.3", GOCACHE="/home/nickgregory/.cache/go-build")
+    temporary = Path("/tmp/d1-visual-semantics-20261026/environment-cinematic203-go-tmp")
+    temporary.mkdir(exist_ok=True)
+    environment["TMPDIR"] = str(temporary)
+    touched = [
+        "v2/internal/bap/server.go", "v2/internal/bap/visual_semantics_probe_fixture.go",
+        "v2/internal/bap/environment_hero_return_stop.go", "v2/internal/bap/environment_hero_return_entry.go",
+        "v2/internal/bap/environment_hero_return_stop_test.go", "v2/internal/bap/environment_hero_return_entry_test.go",
+    ]
+    formatted = subprocess.check_output([str(GO.parent / "gofmt"), "-l", *touched], cwd=SOURCE, text=True)
+    assert not formatted, formatted
+    result = {"source_manifest_sha256": EXPECTED_SOURCE, "GOMAXPROCS": 2, "Go": str(GO), "checks": [], "build": False, "runtime": False}
+    checks = [
+        ("focused008", "^TestEnvironmentHeroReturn"),
+        ("unchanged-hero-return", "^TestHeroReturn"),
+    ]
+    for name, regex in checks:
+        command = [str(GO), "test", "-p", "2", "-count=1", "-timeout", "180s", "-json", "-run", regex, "./v2/internal/bap"]
+        started = time.time()
+        with (OUTPUT / f"{name}.jsonl").open("x") as stdout, (OUTPUT / f"{name}.stderr").open("x") as stderr:
+            completed = subprocess.run(command, cwd=SOURCE, env=environment, stdout=stdout, stderr=stderr)
+        row = {"name": name, "command": command, "started": started, "finished": time.time(), "exit_code": completed.returncode,
+               "stdout_sha256": digest(OUTPUT / f"{name}.jsonl"), "stderr_sha256": digest(OUTPUT / f"{name}.stderr")}
+        result["checks"].append(row)
+        print(json.dumps(row), flush=True)
+        if completed.returncode:
+            break
+    verify_source()
+    result["source_unchanged"] = True
+    result["passed"] = len(result["checks"]) == len(checks) and all(row["exit_code"] == 0 for row in result["checks"])
+    with (OUTPUT / "checks008.json").open("x") as stream:
+        json.dump(result, stream, indent=2)
+        stream.write("\n")
+    raise SystemExit(0 if result["passed"] else 1)
+
+
+if __name__ == "__main__":
+    main()

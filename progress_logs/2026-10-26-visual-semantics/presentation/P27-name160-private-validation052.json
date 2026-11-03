@@ -1,0 +1,38 @@
+{
+  "id": "P27-private-name052-validation",
+  "input": "P27-name160-private-input052.json",
+  "checks": [
+    {
+      "label": "private-smoke052",
+      "command": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "TestP27Resource6SubjectLiteralAndOrdinaryNamesHeld|TestPeerDetailsUnavailableAndForeignTargets|TestPeerDetailsExplicitBindingAndLegacyMetricsIdentity",
+        "-count=1",
+        "-json"
+      ],
+      "exit_code": 0,
+      "log_sha256": "9481195fa521118fc90e96410fb4511fe27fcf0f582e7cdc659ff58d52416104"
+    },
+    {
+      "label": "private-build052",
+      "command": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/tmp/d1-presentation-resource-details032/d1-v2-server-name160-052",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "time_unix": 1793519590.5370047,
+  "binary_sha256": "8e07bf0b33f8e4e41b902367bce1c8089569317b94faeade8fbd156de223fde0"
+}

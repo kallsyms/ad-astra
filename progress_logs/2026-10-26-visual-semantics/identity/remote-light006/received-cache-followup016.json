@@ -1,0 +1,36 @@
+{
+  "id": "identity.light.remote_compact.received-cache-source016",
+  "status": "bounded source candidate qualified; no live cache read or tooltip alias acceptance",
+  "canonical_case": "identity::identity.light",
+  "source_id": "sym_7d9ab826db6a80c07deb8fbd",
+  "evidence": {
+    "current": "received-cache-source016.json",
+    "sha256": "5673985c89f4f6439bf4dda0d8e3369d6eaea4ff90cfd93d895a357137abb5c3",
+    "remote_query": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-remote-light-cache016/query001.txt",
+    "prior_compact_reader": "identity/re-compact-class-002/profile-reader-direct-callers-002.json",
+    "prior_compact_reader_sha256": "3d10fc5632f6c77f5de086f7775282d8e7a13b27ac336f0bb5cb17c6eca8f48e",
+    "prior_separate_profile_reader": "identity/re-compact-class-002/explicit-compact-reader-003.json",
+    "prior_separate_profile_reader_sha256": "d64f917c891e57bcd3240eccbca4c880385316a3e245cfd2a0616d8067f39a6e"
+  },
+  "native_cache_candidate": {
+    "manager_getter": "0047c1a0: lis r3,01ad; addic r3,r3,5fa0; lwz r3,4(r3); blr \u2192 global01ad5fa4",
+    "lookup": "0047e3cc(manager,type,class,keyptr): descriptor=manager+49398+(type&07ffffff)*60+class*10; if relativeoffset!=-1, rows=manager+40a0+relativeoffset. Native loop uses signedlow16 descriptorword+4 as count, word+8 stride, matches rowu64==*keyptr.",
+    "class_getters": "000a6220 returns1;0007ddb0 returns0.",
+    "exact_existing_call": "007a69d4/007a6a00 gets manager, class1 and type2 using character-key pointer;007a6a10 reads returned+8 as activityindex.",
+    "schema": "Native80801810 stride30hex/key+0/activity+8/class+a/display+c. Native808016f8.Light+4 means compactrow+10hex. Wirebiased scalar8/42 becomes ordinary native signed32 after decoding.",
+    "limit": "No actual live descriptor/schema/key row from the observer has been read. Current tools/resolve_bap7b_descriptors.py dump_descriptor_table uses older globals/layout and is not a safe ready-made1.24 cache reader."
+  },
+  "bounded_future_read_contract": {
+    "mechanism": "Reuse existing standardPineClient.read only; no GDB, native calls, memory writes or new debugger framework. Future owner/handoff required.",
+    "identity": "Exact pinned customruntime/PIDstart/NPUB31202/version/UUID of the actual observer, unchanged across read.",
+    "scope": "Read one manager pointer and one type2/class1 descriptor; require coherent before/after manager/descriptor and valid bounded48byte stride, positivecount<=64. Scan at most64 key-prefixed rows (<=3072bytes), require exactly one key200000000ef35ec8, preserve its raw48bytes and decoded+10 scalar. Refuse unsupported layout/count, missing/duplicatekey or changedprefix rather than widening scan.",
+    "first_sample_limit": "Descriptor/schema association must qualify against actual row and original publication; pointer alignment/offset alone is not acceptance.",
+    "comparison": "Sample this same received row before/after sole outgoingLight8/42/8 near qualifiedremotePNG; a cache42 observation would separate delivery/application from tooltip source. No effect inferred from outgoingpacket alone."
+  },
+  "other_source_candidate": {
+    "input": "Retained00772ab0 performs type1/class1 lookup; this is distinct from the type2/class0 clan-link lookup at00772ae8.",
+    "flow": "The type1/class1 result survives inr30;00772c80 lfs result+b6c then00772c88 stfs UI-modelr22+c0. Nearby code reads result+b60 level and two progression getters.",
+    "limit": "This is a separate profile-like UI-model candidate, not an established remote GAME tooltip or wireP0 alias.00772a80 has no existingfunction in the read-onlyproject; retained rawinstructions remain usable and no missing-consumer conclusion follows."
+  },
+  "work_boundary": "Four-address readOnly/noanalysis/max2CPU query exited0 and lockreleased. Both pairleases handedback; no newruntime/build/input/read oflivegame. Adaptive ordinaryrehover remains planned after ownersfinish."
+}

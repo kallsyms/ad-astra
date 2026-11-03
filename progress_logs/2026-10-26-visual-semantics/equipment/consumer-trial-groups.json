@@ -1,0 +1,124 @@
+{
+  "status": "Remaining scenarios grouped by distinct consumer; not a fixed coverage denominator or a completion claim.",
+  "accepted_results": "runtime-semantic-cases.json and root result reviews retain their exact scoped acceptance.",
+  "groups": [
+    {
+      "id": "equipment-visible-slot-selection",
+      "native_consumer": "Equipped key tables and world equipment records, followed by their actual native UI or world surface.",
+      "pending": "Distinct subclass/artifact routes where an actual grounded consumer/precondition exists; per-instance dyes still lack a responsive menu context. Additional eligibility policy is not implied by held class controls.",
+      "source_files": [
+        "v2/internal/bap/equipment_record.go",
+        "v2/internal/bap/roster_equipment.go",
+        "v2/internal/bap/equipment_projection.go",
+        "v2/internal/db/equip_eligibility.go"
+      ],
+      "fixtures": "Valid installed definitions and actual native Equip/reversion. Existing carried Point provides an emote control. Cosmetic discovery or intrinsic level prerequisites are prepared separately and held.",
+      "limits": "Shader and primary selection do not qualify unrelated slots or model/material fields. Instance dyes need a different renderer/peer context; repeated unchanged-menu trials stopped.",
+      "current": "Root-reviewed native selections include primary, shader, emblem, ship, vehicle, Ghost, emote, horn, all five armor slots, Special and Heavy. Installed named subtype/rarity observations retain their exact scopes."
+    },
+    {
+      "id": "equipment-character-display-and-participation",
+      "native_consumer": "World CharacterDisplay, broad selected metadata, compact character display and participation self-member roster.",
+      "source_files": [
+        "v2/internal/bap/resource_lifecycle.go",
+        "v2/internal/bap/stored_metadata.go",
+        "v2/internal/bap/participation_state.go",
+        "internal/bapwire/resource_lifecycle.go"
+      ],
+      "current": "Emblem native selection has original world and participation publication witnesses. Broad/compact routes are source-defined but not automatically promoted.",
+      "limits": "Shared codec is a reason to share setup; distinct consumer routes still need evidence."
+    },
+    {
+      "id": "equipment-talent-build",
+      "native_consumer": "Runtime talent state, actionable native upgrade editor, active world ability/passive build and actual gameplay.",
+      "source_files": [
+        "v2/internal/investment/talents.go",
+        "v2/internal/db/talent_upgrades.go",
+        "v2/internal/bap/stored_metadata.go"
+      ],
+      "pending": "XP channels 1/2, grid and progression selectors, rolls, acquired steps beyond scoped joint purchase witnesses, individual selected-ability members, passive stat effects and gameplay ability effects.",
+      "fixtures": "Source-qualified valid node/grid/material context; actual native purchase or selection. Keep menu availability, acquired/selected co-changes and actual gameplay effects separate.",
+      "limits": "XP0 Lift prompt, native Lift purchase and historical native111 menu acquisition do not qualify each co-changing member or all ability effects."
+    },
+    {
+      "id": "equipment-quest-objectives-and-inventory",
+      "native_consumer": "Runtime item objective selectors/counters, native quest journal, selected references and exact quest predicates.",
+      "source_files": [
+        "v2/internal/bap/quest_inventory.go",
+        "v2/internal/db/quest_progress.go",
+        "v2/internal/db/quest_native_values.go",
+        "v2/internal/db/quest_reconcile.go"
+      ],
+      "pending": "Each named selector/counter and policy field with an actual native reader. Automatic Early Days transition during rank preparation is disclosed context, not a general quest-field pass.",
+      "limits": "API tracked state currently has no reviewed BAP reader; do not mutate another native flag as a proxy."
+    },
+    {
+      "id": "equipment-vendor-reward-policy",
+      "native_consumer": "Actual native vendor sale/request/response and resulting item, balance, progression or quest UI.",
+      "source_files": [
+        "v2/internal/db/quest_vendor_actions.go",
+        "v2/internal/db/quest_rewards.go",
+        "v2/internal/db/quest_purchases.go",
+        "v2/internal/db/relic_turn_ins.go"
+      ],
+      "pending": "Only distinct named transaction/widget consumers with a concrete source and recipient. Additional business-policy branches or sale content examples are not automatic trial gates.",
+      "fixtures": "Correct native vendor and sale context. Use actual purchase or turn-in, verify committed inventory/currency and native response; distinguish producer policy from visible result fields.",
+      "limits": "Receipt envelopes, deduplication identities, timestamps and transaction wrappers are source aliases or nonvisual exclusions rather than fresh native fields.",
+      "current": "Root194 accepts the exact ordinary Rahool Sale 113 request/visible cost/committed native exchange association. Vendor 17 and CostKind are held supporting context, not extra visual field results."
+    },
+    {
+      "id": "equipment-history-and-checkpoint-policy",
+      "native_consumer": "Named character-history predicate and its actual inventory, quest, cinematic or re-entry consumer.",
+      "source_files": [
+        "v2/internal/investment/character_history.go",
+        "v2/internal/db/activity_checkpoints.go",
+        "v2/internal/db/quest_native_flags.go",
+        "v2/internal/investment/inventory_unlocks.go"
+      ],
+      "current": "Shader609, Vehicle613, Heavy614 and Special616 legacy7/3/7/native3/1/3 are qualified only in their individual slot-lock/message consumers. Identity source615/673 cases are cross-linked. Special A2 crosses the documented native stream reconnect.",
+      "pending": "Unknown0, undeclared native2, other named policy consumers and specialized checkpoint/relic history routes.",
+      "limits": "Global RuntimeUnlockFlag.Status is a separate environment service-schedule domain. No all-history or earned-completion promotion."
+    },
+    {
+      "id": "equipment-currency-and-shared-reference",
+      "native_consumer": "Account shared singleton references and the native currency counter/icon surface.",
+      "source_files": [
+        "v2/internal/bap/import_account.go",
+        "v2/internal/db/import_account.go",
+        "v2/internal/identity/client.go"
+      ],
+      "current": "Glimmer Value and Glimmer/Legendary Marks Hash selection have independent native controls.",
+      "pending": "Other named currency identities, caps, earning/spending and weekly/daily policy constraints.",
+      "limits": "Public Hash is a selector into installed kind/layout, not an independent raw hash wire field. Import flow and external DTOs remain separately scoped."
+    },
+    {
+      "id": "equipment-physical-grant-and-collection",
+      "native_consumer": "Actual physical actor/drop/pickup followed by inventory or quest progress.",
+      "source_files": [
+        "v2/internal/db/activity_awards.go"
+      ],
+      "current": "Historical native4 Shiplink case is a root-reviewed joint observation; actor lane owns allocation/pickup controls.",
+      "pending": "Other named loot contents, quantities and specialized collectible/reward policies with actual current producers.",
+      "limits": "No physical pickup proof from an unearned direct grant or a synthetic completion counter."
+    },
+    {
+      "id": "equipment-external-api-domain",
+      "native_consumer": null,
+      "current": "Root reviewed 142 exact API output occurrences as external-domain only. They are not native trial workload.",
+      "source_files": [
+        "v2/internal/destinyapi/projection.go",
+        "v2/internal/db/api.go"
+      ],
+      "examples": "SetQuestTrackedState persists api_item_state.tracked; APIItemTracked is read by destinyapi projection. Current BAP code has no reader of that saved tracked flag.",
+      "limits": "Do not treat successful external API writes as native visual proof, and do not kind-swap unrelated native state to fabricate a consumer."
+    }
+  ],
+  "type_rarity_value_queue": "type-rarity-observation-queue.json",
+  "elemental_scope_boundary": {
+    "source": "v2/internal/destinyapi/projection.go:163",
+    "named_property": "damageType",
+    "serving_value": 0,
+    "scope": "External API placeholder; no named mutable native damage-type enum exists in the reviewed production Go/APIItemDefinition. Retail catalog elements remain separately inventoried and are not additional native audit obligations."
+  },
+  "last_updated_utc": "2026-10-27T07:35:39.060690+00:00"
+}

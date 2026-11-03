@@ -1,0 +1,104 @@
+package bap
+
+import (
+	"encoding/json"
+	"testing"
+	"time"
+)
+
+func sourceProbeRequest(action, baseline string) visualSemanticsProbeRequest {
+	return visualSemanticsProbeRequest{CaseID: action + "/" + baseline, Action: action,
+		Scope: "activity", Domain: "sequence", Catalog: "dark-within", Registry: 0x41d61614,
+		Family: 5, SensorName: "seq_hive_wave_announce", BaselineID: baseline,
+		DeadlineUnixMilli: time.Now().Add(5 * time.Second).UnixMilli()}
+}
+
+func TestVisualSourceScopeRefusesForeignRecipientsAndChoices(t *testing.T) {
+	control := sourceProbeRequest("publish", "stopped")
+	control.Field, control.Value = "/Source", json.RawMessage(`{"Registry":1104549396,"Family":44,"Index":104}`)
+	if err := visualSourceRequest(control); err != nil {
+		t.Fatal("exact Source104 control refused", err)
+	}
+	changes := map[string]func(*visualSemanticsProbeRequest){
+		"foreign catalog": func(r *visualSemanticsProbeRequest) { r.Catalog = "buried-city" },
+		"foreign controller": func(r *visualSemanticsProbeRequest) { r.SensorName = "seq_m_cue1" },
+		"foreign namespace": func(r *visualSemanticsProbeRequest) { r.Registry++ },
+		"main session": func(r *visualSemanticsProbeRequest) { r.Scope = "main" },
+		"arbitrary setup": func(r *visualSemanticsProbeRequest) { r.Action = "setup" },
+		"different Source": func(r *visualSemanticsProbeRequest) { r.Value = json.RawMessage(`{"Registry":1104549396,"Family":44,"Index":103}`) },
+		"zero tuple": func(r *visualSemanticsProbeRequest) { r.Value = json.RawMessage(`{"Registry":0,"Family":0,"Index":0}`) },
+		"arguments": func(r *visualSemanticsProbeRequest) { r.Field = "/Arguments"; r.Value = json.RawMessage("[]") },
+	}
+	for name, change := range changes {
+		t.Run(name, func(t *testing.T) {
+			request := control
+			change(&request)
+			if err := visualSourceRequest(request); err == nil {
+				t.Fatal("unqualified mutation accepted")
+			}
+		})
+	}
+}
+
+func TestVisualSourceUsesOrdinaryWholeWriterAndFreshStartClock(t *testing.T) {
+		trial, _ := darkWithinAVCompletionTrial(t, "combat")
+		session := trial.sessions[1]
+		key := StorySensorKey{0x41d61614, 5, 45}
+		fixture := visualProbeFixture{Registry: &Registry{sessions: map[string]*Session{session.id: session}},
+			Baselines: map[string]visualProbeBaseline{}}
+		session.mu.Lock()
+		delete(session.selectedCore.MissionAuthority, key)
+		session.mu.Unlock()
+		apply := func(request visualSemanticsProbeRequest) {
+			t.Helper()
+			request.ExpectedSessionID = session.id
+			if _, err := fixture.apply(request); err != nil {
+				t.Fatal(request.Action, request.BaselineID, err)
+			}
+		}
+		capture := func(id string) { apply(sourceProbeRequest("capture", id)) }
+		publish := func(id, field, value string) {
+			request := sourceProbeRequest("publish", id)
+			request.Field, request.Value = field, json.RawMessage(value)
+			apply(request)
+		}
+		mark := trial.Mark()
+		apply(sourceProbeRequest("prime", "prime"))
+		capture("original")
+		publish("original", "/Source", `{"Registry":1104549396,"Family":44,"Index":104}`)
+		capture("stopped104")
+		publish("stopped104", "/Marker", "0")
+		capture("active104")
+		publish("active104", "/Marker", "255")
+		capture("stopped104-again")
+		publish("stopped104-again", "/Source", `{"Registry":2166136261,"Family":-1,"Index":-1}`)
+		capture("stopped-null")
+		publish("stopped-null", "/Marker", "0")
+		capture("active-null")
+		publish("active-null", "/Marker", "255")
+		apply(sourceProbeRequest("restore", "original"))
+		var rows []retailPresentationObservation
+		for _, row := range trial.Observations()[mark:] {
+			if row.Role == 1 && row.Key == key && !row.Refresh {
+				rows = append(rows, row)
+			}
+		}
+		if len(rows) != 8 {
+			t.Fatal("ordinary writer did not emit prime/choice/start/stop/restore", len(rows))
+		}
+		for index, row := range rows {
+			state := row.State
+			wantSource := nullSensorReference()
+			if 1 <= index && index <= 3 {
+				wantSource = SensorReference{Registry: 0x41d61614, Family: 44, Index: 104}
+			}
+			if state.Source != wantSource || len(state.Arguments) != 0 {
+				t.Fatal("ordinary writer changed Source/held arguments", index, state)
+			}
+			active := index == 2 || index == 5
+			if active && (state.Marker != 0 || state.StartTick != int32(row.Header-1)) ||
+				!active && (state.Marker != 255 || state.StartTick != -1) {
+				t.Fatal("ordinary activation/stop clock was bypassed", index, state)
+			}
+		}
+}

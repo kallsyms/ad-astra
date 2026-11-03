@@ -1,0 +1,74 @@
+{
+  "id": "infrastructure.resume_handoff324",
+  "created_utc": "2026-11-01T01:44:22.984178+00:00",
+  "accepted_checkpoint": 324,
+  "root_review_statuses": {
+    "verified-causal": 153,
+    "verified-observational": 139,
+    "inconclusive": 32
+  },
+  "effective_review_statuses": {
+    "verified-causal": 153,
+    "verified-observational": 138,
+    "inconclusive": 32
+  },
+  "priorities": "infrastructure/next-consumer-priorities-324.json",
+  "runtime_and_lease_authority": "../resume-handoff-current.json",
+  "new_reviewed_results": [
+    {
+      "root_review": 322,
+      "review_id": "root-capture-feedback-wrapper001",
+      "status": "verified-observational",
+      "case_ids": [
+        "actors::go.bap.publicEventCaptureProgress.FractionCode",
+        "presentation::publicEventCaptureProgress.FractionCode",
+        "actors::go.bap.publicEventCaptureProgress.OwnerTeam",
+        "presentation::publicEventCaptureProgress.OwnerTeam"
+      ],
+      "covered_source_ids": [
+        "sym_6e2239202be55977aeda5270",
+        "sym_873c40d313bd3a2f11514814"
+      ],
+      "effective": true,
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-324.jsonl#line322"
+    },
+    {
+      "root_review": 323,
+      "review_id": "root-talent-grid-public-hashes001",
+      "status": "verified-observational",
+      "case_ids": [
+        "equipment::sym_a4e3523b354ec2b34ded5dd5",
+        "equipment::sym_f40b753a6552f00cd36fc2b4"
+      ],
+      "covered_source_ids": [
+        "sym_a4e3523b354ec2b34ded5dd5",
+        "sym_f40b753a6552f00cd36fc2b4"
+      ],
+      "effective": true,
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-324.jsonl#line323"
+    },
+    {
+      "root_review": 324,
+      "review_id": "root-cinematic-source-eligibility042",
+      "status": "verified-observational",
+      "case_ids": [
+        "environment::ENV.FIELD.CinematicSensorState.Source"
+      ],
+      "covered_source_ids": [
+        "sym_329a79ba833ad715389e22a7"
+      ],
+      "effective": true,
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-324.jsonl#line324"
+    }
+  ],
+  "limits": [
+    "Scoped names only; broader behaviors and inconclusive contexts remain separate.",
+    "115/338 register positives and393/8599 explicit primary Go IDs are separate units, not completion percentages.",
+    "Review311 remains superseded history;314 Account64084f and316 OnlineID1eec scopes remain separate. Sessionb265 source support does not acquire a native visual pass.",
+    "322 retains raw quantized FractionCode/OwnerTeam reports with164/249 endpoint limits; FractionCode does not drive the HUD, and180-second native capture differs from240-second wall maximum. ResetRevision wrapper is source-only received bookkeeping.",
+    "323 binds public grid/progression hashes to actual nonzeroXP5000 import and the prior Lift context. Wrong hashes skip items while character import succeeds; no new purchase, curve effect or earned XP.",
+    "324 cinematic Source qualifies conditional local-player membership eligibility in the disclosed diagnostic setup, with intermediate phase and activation coeffects; no sole-leaf ABA/full authority restoration.",
+    "Existing failed/inconclusive contexts and distinct named recipients remain active. No frozen8599 or338 expansion.",
+    "Post-frozen0196 remains separate; no media rehash or full-Go CI claim."
+  ]
+}

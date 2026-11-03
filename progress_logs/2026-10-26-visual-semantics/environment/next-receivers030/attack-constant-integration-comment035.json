@@ -1,0 +1,124 @@
+{
+  "id": "attack-constant-source-owner-integration035",
+  "created_unix": 1793579380,
+  "root_review": "root-attack-constant-member-bridge034",
+  "root_review_location": "inventory/root-scope-adjudications.jsonl:2591",
+  "root_review_raw_line_sha256": "4e0aaf9b3a5bf30683fb143ceed526ed758586114188d01a87d08bd01072b707",
+  "metadata_changes": [
+    {
+      "path": "equipment/inventory.json",
+      "changed_path": "/declarations/1608/source_contract_attack_member034",
+      "before_sha256": "7a1b33c22034f3eb52ae6ccf9c31b8fb0d78587e19cc3cc4f2975ec3ba137a5c",
+      "after_sha256": "96fb5d5e3b19a759695dd3fe7d5bac38cfc972b42f1d88080612126d499c090b",
+      "original_row": {
+        "id": "sym_4862a155f727049fb7c7572a",
+        "language": "go",
+        "kind": "constant",
+        "location": {
+          "file": "v2/internal/investment/weapon_stats.go",
+          "line": 11,
+          "column": 2,
+          "end_line": 11
+        },
+        "package": "investment",
+        "owner": "",
+        "name": "NativeStatAttack",
+        "type": "int8",
+        "expression": "11",
+        "value": "11",
+        "value_kind": "Int",
+        "evaluation": "go/types",
+        "comment": "Native gameplay indices, distinct from public stat hashes and display bars.",
+        "test": false,
+        "status": "unreviewed",
+        "lane": "equipment",
+        "semantic_group": "weapon",
+        "assessment_status": "unverified",
+        "visual_scope": "candidate_native_or_indirect",
+        "claimed_meaning": "Native gameplay indices, distinct from public stat hashes and display bars.",
+        "source_review": "enumerated_pending_individual_contract",
+        "type_value": {
+          "go_type": "int8",
+          "constant_value": "11",
+          "expression": "11"
+        },
+        "wire_width_scale_units": "Unresolved; Go storage is not wire width or gameplay units",
+        "producer_consumer_ref": "groups.weapon",
+        "source_evidence": [
+          "v2/internal/investment/weapon_stats.go:11"
+        ],
+        "controlled_experiment": {
+          "manipulated_symbol": "sym_4862a155f727049fb7c7572a",
+          "group_ref": "groups.weapon"
+        },
+        "required_current_evidence": [
+          "exact source/fixture manifest",
+          "before screenshot",
+          "changed-variable wire or DB evidence",
+          "actual native action and result screenshot",
+          "negative/control screenshot and state",
+          "restoration screenshot and state"
+        ],
+        "current_run": {
+          "status": "not_started",
+          "evidence": []
+        },
+        "limits": [
+          "Semantic review and observable hypothesis remain incomplete; do not treat a group assignment as proof"
+        ],
+        "ownership": {
+          "status": "accepted",
+          "lane": "equipment"
+        }
+      }
+    },
+    {
+      "path": "equipment/runtime-semantic-cases.json",
+      "changed_path": "/cases/61/current_obligation_relation",
+      "before_sha256": "b374c5f0cef0bc5f680ddf81cf8a735194abfa237c8a26e7f4c3baae05b3f56b",
+      "after_sha256": "b9bf998ae2bf793e907e2f1222b0207cdead379c61db93aade9d67aa1bfa1749",
+      "original_row": {
+        "id": "equipment.native.world.attack_index_association",
+        "source_ids": [
+          "sym_4862a155f727049fb7c7572a"
+        ],
+        "result": "qualified_observational_association",
+        "claim": "The named NativeStatAttack constant 11 joins the installed Attack definition and the value-controlled native damage consumer. Generic NativeStat.Index remains held and source-only.",
+        "limit": "Only this installed Primary Attack value consumer and held Marshal versus level-8 Shank context. No universal formula, linear scaling, all values, other stats/weapons/targets/ranges, critical hits or PvP claim. Attack index 11 is held and source-qualified. This is not an arbitrary Index mutation or all-index proof. No causal saved PowerLevel, Light, creation/required level, quality, tooltip Attack, persistence policy or public API claim. Each leg uses a fresh native target lifetime; ownership must hold within a leg. No same-process health rewind or whole-stream byte equality is claimed.",
+        "experiment_id": "eq-world-attack-native-001",
+        "evidence": "eq-world-attack-native-001-result.json",
+        "root_review_status": "Independently accepted scoped causal Value; held-index association only.",
+        "root_review": 181,
+        "root_review_evidence": "world-attack-root-independent-review001.json",
+        "source_only_context_ids": [
+          "sym_59512c22bbdc830d1c547b71"
+        ]
+      }
+    }
+  ],
+  "comment_correction": {
+    "path": "v2/internal/investment/weapon_stats.go",
+    "before_sha256": "e93e0b31fd6ddbab29d66ca4c08a5f1746e6a15972317d42c4ae61cf8299d4fc",
+    "after_sha256": "7d8934eef2f85bfbba27456cee9529cdeb51028ea1cfed5b793f29ec50c64dfe",
+    "old_comment": "// Raw Attack points, before the client's rating conversion.",
+    "new_comment": "// Native stat index for Attack/STAT_DAMAGE.",
+    "preimage": "environment/next-receivers030/attack-constant-comment-before035.go.txt",
+    "diff": "environment/next-receivers030/attack-constant-comment035.diff",
+    "diff_sha256": "316ebfa1bd67d49880b6eb82977cf5d628ead3098b6b4e463f001c5b04fbaa56",
+    "only_comment_changed": true,
+    "code_and_values_unchanged": true
+  },
+  "original034_proposal_sha256_preserved": "3f1f9f153ff16146369ffcfb5e2d871f4b1d22cfb81a37a7463acf021b737a16",
+  "checks": {
+    "all_original_decl1608_properties_and_statuses_preserved": true,
+    "all_original_runtime61_properties_and_status_preserved": true,
+    "all_siblings_and_top_sections_deep_equal": true,
+    "all_IDs_and_counts_held": true,
+    "native1608N_held": true,
+    "native_grades_changed": 0,
+    "new_experiments": 0,
+    "new_cases": 0,
+    "tests_not_rerun_for_comment_and_metadata_only_change": true
+  },
+  "lease": "Equipment exact1608/runtime61/comment-only leases confirmed and now released; no further owner write pending."
+}

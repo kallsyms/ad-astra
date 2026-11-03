@@ -1,0 +1,17 @@
+{
+  "reviewed_utc": "2026-10-27T10:26:27.077876+00:00",
+  "root_authorization": "Comment/doc clarification approved after native reader and namespace evidence. Preserve values/behavior; do not imply root5 drives journal.",
+  "source_files": {
+    "v2/internal/bap/stored_inventory.go": "b026343a88bab276be3dde5d0e6299e71c1b39c31943f0475203d6bf35ac783c",
+    "tools/generate_quest_selectors.py": "ea1725389537b0bf320a5ab258457ffcb8e8dbaf504ddcdde55416d4f78b3edd",
+    "notes/director-unlock-tables.md": "b2d4a4a7ed70ae21828f359f0ab93247f699a993dad083673bfaf6588e8f7e75"
+  },
+  "change": "Clarify installed objective value selectors at +0x28 versus objective-definition references at +0x10; native counter access is positional root6; transmitted root5 consumer unresolved.",
+  "validation": [
+    "git diff --check on affected files passed",
+    "Python compilation of both source reader and generator passed"
+  ],
+  "limits": [
+    "Comment/doc-only; no runtime behavior, emitted values, current serving source or binary changed. No unchanged-code Go suite rerun."
+  ]
+}

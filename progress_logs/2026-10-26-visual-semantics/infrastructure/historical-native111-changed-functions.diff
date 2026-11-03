@@ -1,0 +1,223 @@
+--- native111/v2/internal/bap/talent_upgrade.go:ParseTalentNodeUpgradeRequest
++++ c3fa/v2/internal/bap/talent_upgrade.go:ParseTalentNodeUpgradeRequest
+@@ -1,7 +1,3 @@
+ func ParseTalentNodeUpgradeRequest(payload []byte) (TalentNodeUpgradeRequest, bool) {
+-	if len(payload) != 12 || binary.BigEndian.Uint16(payload[:2]) != GeneratedTokenTalentNodeUpgrade || payload[11] != 0 {
+-		return TalentNodeUpgradeRequest{}, false
+-	}
+-	request := TalentNodeUpgradeRequest{ItemKey: binary.BigEndian.Uint64(payload[2:10]), NodeIndex: int(payload[10]) - 128}
+-	return request, request.ItemKey>>60 == 6 && request.NodeIndex >= 0
++	return parseTalentNodeRequest(payload, GeneratedTokenTalentNodeUpgrade)
+ }--- native111/v2/internal/bap/talent_upgrade.go:handleTalentNodeUpgrade
++++ c3fa/v2/internal/bap/talent_upgrade.go:handleTalentNodeUpgrade
+@@ -1,9 +1,13 @@
+ func (s *Session) handleTalentNodeUpgrade(ctx context.Context, plain Plaintext) error {
++	token := GeneratedTokenTalentNodeUpgrade
++	if len(plain.Payload) >= 2 && binary.BigEndian.Uint16(plain.Payload[:2]) == GeneratedTokenTalentNodeSwitch {
++		token = GeneratedTokenTalentNodeSwitch
++	}
+ 	reject := func(reason string) error {
+ 		slog.Info("talent node upgrade rejected", "reason", reason)
+-		return s.sendEncrypted(ctx, MsgGeneratedResponse, plain.Context, buildGeneratedFailure(GeneratedTokenTalentNodeUpgrade))
++		return s.sendEncrypted(ctx, MsgGeneratedResponse, plain.Context, buildGeneratedFailure(token))
+ 	}
+-	request, valid := ParseTalentNodeUpgradeRequest(plain.Payload)
++	request, valid := parseTalentNodeRequest(plain.Payload, token)
+ 	if !valid || s.role != "main" || s.server == nil || s.server.Store == nil {
+ 		return reject("invalid selected-character upgrade request")
+ 	}
+@@ -11,11 +15,29 @@
+ 	if err != nil || character.ID == "" {
+ 		return reject("no owned selected character")
+ 	}
+-	if _, _, err := s.server.Store.UpgradeItemTalent(ctx, db.TalentNodeUpgradeRequest{
++	result, _, err := s.server.Store.UpgradeItemTalent(ctx, db.TalentNodeUpgradeRequest{
+ 		AccountID: account.ID, CharacterID: character.ID, RequestID: fmt.Sprintf("%s/%d", s.id, plain.Context),
+ 		ItemKey: fmt.Sprintf("%016x", request.ItemKey), NodeIndex: request.NodeIndex,
+-	}); err != nil {
++		SwitchOnly: token == GeneratedTokenTalentNodeSwitch,
++	})
++	if err != nil {
+ 		return reject(err.Error())
++	}
++	if len(result.RetiredKeys) != 0 {
++		s.questSyncMu.Lock()
++		defer s.questSyncMu.Unlock()
++		sequence, err := s.nextResourceSeq(ctx)
++		if err != nil {
++			return err
++		}
++		payload, err := BuildQuestInventoryUpdate(ctx, s.server.Store, character.ID, sequence, result.RetiredKeys, result.NativeValuesUpdated)
++		if err != nil {
++			return err
++		}
++		return s.enqueueBatchAndWait(ctx, []outboundMessage{
++			outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), payload),
++			outboundEncryptedMessage(MsgGeneratedResponse, plain.Context, NewGeneratedStatus(token, s.nextGeneratedSequence()).Marshal()),
++		})
+ 	}
+ 	// The common current inventory projection includes the persisted item talent
+ 	// build, gameplay abilities and any qualified current quest changes. A retry
+@@ -26,5 +48,5 @@
+ 	}
+ 	// Actual hardware completions1838/54814 use the normal changing generated
+ 	// sequence, unlike the claim-style zero completion used by0388.
+-	return s.sendEncrypted(ctx, MsgGeneratedResponse, plain.Context, NewGeneratedStatus(GeneratedTokenTalentNodeUpgrade, s.nextGeneratedSequence()).Marshal())
++	return s.sendEncrypted(ctx, MsgGeneratedResponse, plain.Context, NewGeneratedStatus(token, s.nextGeneratedSequence()).Marshal())
+ }--- native111/v2/internal/bap/talent_upgrade.go:parseTalentNodeRequest
++++ c3fa/v2/internal/bap/talent_upgrade.go:parseTalentNodeRequest
+@@ -0,0 +1,7 @@
++func parseTalentNodeRequest(payload []byte, token uint16) (TalentNodeUpgradeRequest, bool) {
++	if len(payload) != 12 || binary.BigEndian.Uint16(payload[:2]) != token || payload[11] != 0 {
++		return TalentNodeUpgradeRequest{}, false
++	}
++	request := TalentNodeUpgradeRequest{ItemKey: binary.BigEndian.Uint64(payload[2:10]), NodeIndex: int(payload[10]) - 128}
++	return request, request.ItemKey>>60 == 6 && request.NodeIndex >= 0
++}--- native111/v2/internal/bap/bounties.go:handlePatrolBountyIncident
++++ c3fa/v2/internal/bap/bounties.go:handlePatrolBountyIncident
+@@ -10,21 +10,21 @@
+ 	if event == "" {
+ 		return nil
+ 	}
+-	parts := strings.SplitN(a.owner, "/", 2)
+-	if len(parts) != 2 {
++	ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
++	if !ownerKnown {
+ 		return fmt.Errorf("invalid activity owner")
+ 	}
+-	character, err := s.server.Store.Character(ctx, parts[1])
++	character, err := s.server.Store.Character(ctx, ownerCharacter)
+ 	if err != nil {
+ 		return err
+ 	}
+ 	// The reporting character key is present at bit 35 in all 348 kill and
+ 	// four death reports in the reference. Do not credit another character.
+ 	reportKey := fmt.Sprintf("%016x", readMSBUintBits(in.Payload, 35, 64))
+-	if character.AccountID != parts[0] || reportKey != character.RuntimeKeyHex {
++	if character.AccountID != ownerAccount || reportKey != character.RuntimeKeyHex {
+ 		return nil
+ 	}
+-	states, err := s.server.Store.ListQuestProgress(ctx, parts[1])
++	states, err := s.server.Store.ListQuestProgress(ctx, ownerCharacter)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -36,13 +36,13 @@
+ 		if event == "death" {
+ 			mode, value = "set", 0
+ 		}
+-		p, applied, e := s.server.Store.ApplyQuestProgress(ctx, db.QuestProgressMutation{CharacterID: parts[1], RuntimeKeyHex: state.RuntimeKeyHex, EventID: "patrol:" + a.id + ":" + event + ":" + serial, Mode: mode, Objectives: []db.QuestObjectiveChange{{Hash: 1730759188, Value: value}}})
++		p, applied, e := s.server.Store.ApplyQuestProgress(ctx, db.QuestProgressMutation{CharacterID: ownerCharacter, RuntimeKeyHex: state.RuntimeKeyHex, EventID: "patrol:" + a.id + ":" + event + ":" + serial, Mode: mode, Objectives: []db.QuestObjectiveChange{{Hash: 1730759188, Value: value}}})
+ 		if e != nil {
+ 			return e
+ 		}
+ 		slog.Info("bounty combat incident", "event", event, "serial", serial, "applied", applied, "progress", p.Values[0])
+ 		// Even a duplicate can retry a previously failed delivery.
+-		data, _ := json.Marshal(map[string]string{"character_id": parts[1]})
++		data, _ := json.Marshal(map[string]string{"character_id": ownerCharacter})
+ 		for _, main := range s.server.Registry.sessionsForRole("main") {
+ 			if main.registryAccountID() != s.registryAccountID() {
+ 				continue
+--- native111/v2/internal/bap/bounties.go:handleRewardPackageUse
++++ c3fa/v2/internal/bap/bounties.go:handleRewardPackageUse
+@@ -5,6 +5,11 @@
+ 	}
+ 	if s.role != "main" || s.server == nil || s.server.Store == nil || !r.HasKey || r.PackageKey == 0 || r.Count != 1 {
+ 		return s.sendBountyRejection(ctx, plain.Context)
++	}
++	// Native Square dismantling uses this same0192 schema. The exact typed
++	// item definition distinguishes it from bounty/package consumption.
++	if definition, known := investment.APIItemByRawKind(r.RawKind); known && definition.ItemType == 3 {
++		return s.handleWeaponDismantle(ctx, plain, r)
+ 	}
+ 	s.questSyncMu.Lock()
+ 	defer s.questSyncMu.Unlock()
+--- native111/v2/internal/db/talent_upgrades.go:UpgradeItemTalent
++++ c3fa/v2/internal/db/talent_upgrades.go:UpgradeItemTalent
+@@ -32,15 +32,35 @@
+ 		if !errors.Is(err, sql.ErrNoRows) {
+ 			return fail(err)
+ 		}
+-		var itemID string
++		var itemID, bucket string
+ 		var kind uint16
+ 		var hash uint32
+-		if err := tx.QueryRowContext(ctx, `SELECT i.id,i.raw_bap_kind,i.public_hash,t.state_json FROM items i JOIN item_talent_state t ON t.item_id=i.id WHERE i.runtime_key_hex=? AND i.owner_account_id=? AND i.character_id=? AND i.bucket IN ('subclass','class_ability') AND i.container IN ('inventory','backpack','equipped')`, request.ItemKey, request.AccountID, request.CharacterID).Scan(&itemID, &kind, &hash, &raw); err != nil {
+-			return fail(fmt.Errorf("current owned subclass talent state required: %w", err))
++		if err := tx.QueryRowContext(ctx, `SELECT i.id,i.raw_bap_kind,i.public_hash,i.bucket,t.state_json FROM items i JOIN item_talent_state t ON t.item_id=i.id WHERE i.runtime_key_hex=? AND i.owner_account_id=? AND i.character_id=? AND i.container IN ('inventory','backpack','equipped')`, request.ItemKey, request.AccountID, request.CharacterID).Scan(&itemID, &kind, &hash, &bucket, &raw); err != nil {
++			return fail(fmt.Errorf("current owned item talent state required: %w", err))
+ 		}
+ 		definition, known := investment.APIItemByRawKind(kind)
+-		if !known || definition.Hash != hash || definition.ClassType < 0 || definition.ClassType > 2 || []string{"titan", "hunter", "warlock"}[definition.ClassType] != character.Class {
++		if !known || definition.Hash != hash {
+ 			return fail(fmt.Errorf("owned talent item source identity mismatch"))
++		}
++		var state investment.TalentState
++		if err := json.Unmarshal([]byte(raw), &state); err != nil {
++			return fail(err)
++		}
++		if relic, supported := investment.RelicTalentPolicyByKind(kind); supported {
++			if bucket != investment.BucketName(definition.BucketHash) {
++				return fail(fmt.Errorf("owned relic bucket does not match its definition"))
++			}
++			decision, changed, err := upgradeRelicTalentTx(ctx, tx, request, character, itemID, state, relic)
++			if err != nil {
++				return fail(err)
++			}
++			return finishTalentUpgradeTx(ctx, tx, request, encodedRequest, decision, changed)
++		}
++		if request.SwitchOnly {
++			return fail(fmt.Errorf("talent switching is not qualified for this item"))
++		}
++		if bucket != "subclass" && bucket != "class_ability" || definition.ClassType < 0 || definition.ClassType > 2 || []string{"titan", "hunter", "warlock"}[definition.ClassType] != character.Class {
++			return fail(fmt.Errorf("owned subclass talent source identity mismatch"))
+ 		}
+ 		policy, supported := investment.TalentNodeUpgradePolicyByGridNode(definition.TalentGridHash, request.NodeIndex)
+ 		grid, gridKnown := investment.TalentGridByHash(definition.TalentGridHash)
+@@ -54,10 +74,6 @@
+ 		step := node.Steps[0]
+ 		if step.Step != policy.NativeStep || step.Property != 0 || step.PropertyCount != 1 {
+ 			return fail(fmt.Errorf("talent step source identity mismatch"))
+-		}
+-		var state investment.TalentState
+-		if err := json.Unmarshal([]byte(raw), &state); err != nil {
+-			return fail(err)
+ 		}
+ 		if state.Grid != grid.Index || state.Progression != grid.Progression || int(state.Nodes[request.NodeIndex]) > node.StepCount {
+ 			return fail(fmt.Errorf("materialized talent grid or acquired step mismatch"))
+@@ -87,16 +103,6 @@
+ 			mergeQuestChanges(&decision.Result, changes)
+ 			changed = true
+ 		}
+-		encoded, _ := json.Marshal(decision)
+-		if _, err := tx.ExecContext(ctx, `INSERT INTO item_talent_upgrades(account_id,request_id,character_id,request_json,receipt_json) VALUES(?,?,?,?,?)`, request.AccountID, request.RequestID, request.CharacterID, string(encodedRequest), string(encoded)); err != nil {
+-			return fail(err)
+-		}
+-		if err := tx.Commit(); err != nil {
+-			return fail(err)
+-		}
+-		if decision.Rejection != "" {
+-			return fail(fmt.Errorf("%s", decision.Rejection))
+-		}
+-		return decision.Result, changed, nil
++		return finishTalentUpgradeTx(ctx, tx, request, encodedRequest, decision, changed)
+ 	})
+ }--- native111/v2/internal/db/talent_upgrades.go:finishTalentUpgradeTx
++++ c3fa/v2/internal/db/talent_upgrades.go:finishTalentUpgradeTx
+@@ -0,0 +1,16 @@
++func finishTalentUpgradeTx(ctx context.Context, tx *transaction, request TalentNodeUpgradeRequest, encodedRequest []byte, decision talentUpgradeDecision, changed bool) (QuestVendorActionResult, bool, error) {
++	encoded, err := json.Marshal(decision)
++	if err != nil {
++		return QuestVendorActionResult{}, false, err
++	}
++	if _, err := tx.ExecContext(ctx, `INSERT INTO item_talent_upgrades(account_id,request_id,character_id,request_json,receipt_json) VALUES(?,?,?,?,?)`, request.AccountID, request.RequestID, request.CharacterID, string(encodedRequest), string(encoded)); err != nil {
++		return QuestVendorActionResult{}, false, err
++	}
++	if err := tx.Commit(); err != nil {
++		return QuestVendorActionResult{}, false, err
++	}
++	if decision.Rejection != "" {
++		return QuestVendorActionResult{}, false, fmt.Errorf("%s", decision.Rejection)
++	}
++	return decision.Result, changed, nil
++}

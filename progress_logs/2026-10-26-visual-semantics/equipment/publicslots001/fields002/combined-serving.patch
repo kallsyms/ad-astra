@@ -1,0 +1,136 @@
+--- HTTP-only/v2/internal/bap/server.go
++++ PRIVATE/v2/internal/bap/server.go
+@@ -61,6 +61,8 @@
+ }
+ 
+ type outboundMessage struct {
++	remoteBlockingFlags         *remoteBlockingFlagsAttempt // Fixed private control; nil for ordinary output.
++	remoteFriendSlots           *remoteFriendSlotsAttempt   // Separate fixed private control.
+ 	missionMembershipForwarded  bool
+ 	missionMembershipOrigin     missionMembershipOrigin
+ 	activityCompletion          *activityCompletionReceipt
+@@ -242,10 +244,13 @@
+ }
+ 
+ func NewRegistry() *Registry {
+-	return &Registry{
++	registry := &Registry{
+ 		sessions:  make(map[string]*Session),
+ 		startedAt: time.Now(),
+ 	}
++	startRemoteBlockingFlagsFixture(registry)
++	startRemoteFriendSlotsFixture(registry)
++	return registry
+ }
+ 
+ func (r *Registry) noteCharacterSelected(at time.Time, account ...string) {
+@@ -762,6 +767,27 @@
+ 	if len(messages) == 0 {
+ 		return nil
+ 	}
++	for _, message := range messages {
++		if message.remoteBlockingFlags != nil && message.remoteFriendSlots != nil {
++			return fmt.Errorf("two fixed private attempts cannot share a publication")
++		}
++		if message.remoteBlockingFlags != nil {
++			if len(messages) != 1 {
++				return fmt.Errorf("fixed private output requires one message")
++			}
++			if err := message.remoteBlockingFlags.validateMessage(s, message); err != nil {
++				return err
++			}
++		}
++		if message.remoteFriendSlots != nil {
++			if len(messages) != 1 {
++				return fmt.Errorf("fixed private output requires one message")
++			}
++			if err := message.remoteFriendSlots.validateMessage(s, message); err != nil {
++				return err
++			}
++		}
++	}
+ 	var groupRows []SelectedAccountResponse
+ 	var groupRowIndices []int
+ 	for index := range messages {
+@@ -846,10 +872,34 @@
+ 		return err
+ 	}
+ 	defer s.conn.SetWriteDeadline(time.Time{})
++	for _, message := range messages {
++		if message.remoteBlockingFlags != nil {
++			if err := message.remoteBlockingFlags.validateMessage(s, message); err != nil {
++				return err
++			}
++		}
++		if message.remoteFriendSlots != nil {
++			if err := message.remoteFriendSlots.validateMessage(s, message); err != nil {
++				return err
++			}
++		}
++	}
+ 	if _, err := io.Copy(s.conn, bytes.NewReader(transportPayload)); err != nil {
+ 		return err
+ 	}
+ 	committed = true
++	for _, message := range messages {
++		if message.remoteBlockingFlags != nil {
++			if err := message.remoteBlockingFlags.completed(s, message); err != nil {
++				return err
++			}
++		}
++		if message.remoteFriendSlots != nil {
++			if err := message.remoteFriendSlots.completed(s, message); err != nil {
++				return err
++			}
++		}
++	}
+ 	s.commitMissionMembershipWireRows(groupCore, groupRows)
+ 	s.commitMissionJoinWireRows(missionJoin, groupRows)
+ 	for _, msg := range messages {
+--- HTTP-only/v2/internal/bap/public_peers.go
++++ PRIVATE/v2/internal/bap/public_peers.go
+@@ -196,6 +196,23 @@
+ 	if len(payload) == 0 {
+ 		return false, nil
+ 	}
++	p, flagsAttempt, err := remoteBlockingFlagsPrepare(ctx, s, peer, typ, key, characterKeyHex, p)
++	if err != nil {
++		return true, err
++	}
++	p, friendAttempt, err := remoteFriendSlotsPrepare(ctx, s, peer, typ, key, characterKeyHex, p)
++	if err != nil {
++		return true, err
++	}
++	if flagsAttempt != nil && friendAttempt != nil {
++		return true, fmt.Errorf("two fixed private attempts cannot share a publication")
++	}
++	if flagsAttempt != nil || friendAttempt != nil {
++		payload, err = (ResourceList{Parents: []ResourceParent{p}}).MarshalPayload()
++		if err != nil {
++			return true, err
++		}
++	}
+ 	if liveCompact {
+ 		s.mu.Lock()
+ 		if s.publicPeerSubscriptions == nil {
+@@ -218,7 +235,19 @@
+ 			return false, err
+ 		}
+ 	}
+-	err = s.enqueueBatchAndWait(ctx, []outboundMessage{{frameKind: FrameKindEncrypted, msgID: MsgResourceList, context: s.nextAppSeq(ctx), payload: payload, publicPeerResource: true}})
++	message := outboundMessage{frameKind: FrameKindEncrypted, msgID: MsgResourceList, context: s.nextAppSeq(ctx), payload: payload, publicPeerResource: true,
++		remoteBlockingFlags: flagsAttempt, remoteFriendSlots: friendAttempt}
++	if flagsAttempt != nil {
++		if err := flagsAttempt.plan(s, message); err != nil {
++			return true, err
++		}
++	}
++	if friendAttempt != nil {
++		if err := friendAttempt.plan(s, message); err != nil {
++			return true, err
++		}
++	}
++	err = s.enqueueBatchAndWait(ctx, []outboundMessage{message})
+ 	if err == nil && peer == s {
+ 		// Self subscriptions still participate in initial character loading.
+ 		// Serving a cache hit must not bypass that existing acknowledgement.

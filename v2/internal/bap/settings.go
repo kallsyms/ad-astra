@@ -152,7 +152,7 @@ func (s *Session) handleSettingsWrite(ctx context.Context, plain Plaintext) erro
 }
 
 // settings.1.1.8 is independently located by the May 29 helmet-toggle deltas:
-// account 05403000000000 (always) versus 05402800000000 (hide in social).
+// account 05403000000000 (always) versus 05402800000000 (off in non-combat zones).
 func settingsHelmetMode(body []byte) ([]uint8, error) {
 	r := newBubbleReader(body)
 	handle := SchemaAccountPreferences
@@ -172,7 +172,7 @@ func settingsHelmetMode(body []byte) ([]uint8, error) {
 		}
 		if depth == 2 {
 			mode := uint8(r.u(f.Width))
-			if mode != investment.HelmetHideInSocial && mode != investment.HelmetAlwaysOn {
+			if mode != investment.HelmetOffInNonCombat && mode != investment.HelmetAlwaysOn {
 				return nil, fmt.Errorf("unsupported helmet mode %d", mode)
 			}
 			return []uint8{mode}, r.err

@@ -1,0 +1,18 @@
+{
+  "id": "player-monitor-predicates055-classification-correction002",
+  "before_proposal_sha256": "7745ea0d17f24811271bd1c248c5b929c4c96e37cbc4c766b1b10313830a6bc1",
+  "after_proposal_sha256": "786976c3e5a02a8db7d5795eb24b62b0017b3bc00770e01d404d64c08da18568",
+  "correction": "These are actual gameplay fields, unlike an encoder hint. Keep overall lane classification, native not-run status and visual eligibility. Qualify only source-contract metadata; Any/All still require a partial-versus-full selected-player witness.",
+  "no_proof_rerun": true,
+  "no_native_or_visual_promotion": true,
+  "case_ids": [
+    "actors::go.bap.PlayerMonitorState.Filter",
+    "actors::go.bap.PlayerMonitorSense.AnyMatched",
+    "actors::go.bap.PlayerMonitorSense.AllMatched"
+  ],
+  "source_ids": [
+    "sym_41a1cdbfd0dc13e3d8abc22d",
+    "sym_58515ad6765a822bd2bbad12",
+    "sym_72e9a20b40180dc6d3987e5e"
+  ]
+}

@@ -1,0 +1,412 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"io"
+	"net"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+type environmentPairCaptureConn struct{ bytes.Buffer }
+
+func (c *environmentPairCaptureConn) Read([]byte) (int, error)         { return 0, io.EOF }
+func (c *environmentPairCaptureConn) Close() error                     { return nil }
+func (c *environmentPairCaptureConn) LocalAddr() net.Addr              { return nil }
+func (c *environmentPairCaptureConn) RemoteAddr() net.Addr             { return nil }
+func (c *environmentPairCaptureConn) SetDeadline(time.Time) error      { return nil }
+func (c *environmentPairCaptureConn) SetReadDeadline(time.Time) error  { return nil }
+func (c *environmentPairCaptureConn) SetWriteDeadline(time.Time) error { return nil }
+
+func environmentPairTestFixture(t *testing.T) (*visualProbeFixture, *environmentPairScope, environmentPairParameters) {
+	t.Helper()
+	data, err := os.ReadFile(os.Getenv("ENVIRONMENT_SHARED_FIXTURE_DB"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(data)
+	if hex.EncodeToString(sum[:]) != "fc56c67fe53ab50756db628797a362516576c0cff0424a78650b597a3438b844" {
+		t.Fatal("immutable pair fixture changed")
+	}
+	path := filepath.Join(t.TempDir(), "pair.sqlite")
+	if err := os.WriteFile(path, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	store, err := db.Open(context.Background(), path, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { store.Close() })
+	r := &Registry{sessions: map[string]*Session{}, mainSessions: map[string]map[string]*Session{}}
+	a := &towerInstance{members: map[*Session]bool{}, streams: map[*Session]int{}, admissions: map[*Session]SelectedAccountJoin{}, bootstrapReady: true}
+	mask := uint32(3)
+	a.state.Counters[0] = &mask
+	var mains, activities [2]*Session
+	for slot, account := range []string{"presentation-shared", "local-account"} {
+		view, err := store.WithAccount(context.Background(), account)
+		if err != nil {
+			t.Fatal(err)
+		}
+		accountState, character, err := view.SelectedAccount(context.Background())
+		if err != nil {
+			t.Fatal(err)
+		}
+		ak, err := parseHexUint64(accountState.ParentKeyHex)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ck, err := parseHexUint64(character.RuntimeKeyHex)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ip := "172.30.236.21"
+		name := "RPCS3_7KCJ0UIUcU"
+		if slot == 1 {
+			ip = "172.30.236.20"
+			name = "RPCS3_vzMFq3fIFZ"
+		}
+		server := &Server{SharedTower: true, Store: view, Registry: r}
+		main := &Session{id: "main-" + account, role: "main", remote: ip + ":40000", server: server, metricsAccountID: account, localOnlineName: name, cryptoReady: true}
+		main.resourceActivity = activityResourceState{Selection: towerActivity, Generation: 1, ParticipationInitialized: true}
+		join := &SelectedAccountJoin{ServiceToken: uint64(slot + 100), Identity: SelectedAccountJoinIdentity{AccountKey: ak, CharacterKey: ck}}
+		activity := &Session{id: "activity-" + account, role: "activity", remote: ip + ":40001", server: server, metricsAccountID: account,
+			resourceJoin: join, resourceJoinGeneration: 1, resourceJoinRole: SelectedAccountPrimaryStream, selectedCoreOwned: true, cryptoReady: true}
+		binary.BigEndian.PutUint64(activity.serviceToken[:], join.ServiceToken)
+		main.activityServiceLeases = map[string]activityServiceLease{activity.id: {Session: activity, Generation: 1, Role: SelectedAccountPrimaryStream, Token: activity.serviceToken}}
+		activity.towerBubble.current = &bubbleReference{Ordinal: 24, Index: 24}
+		activity.towerBubble.active = true
+		main.sharedTower = a
+		activity.sharedTower = a
+		activity.sharedTowerMain = main
+		r.sessions[main.id] = main
+		r.sessions[activity.id] = activity
+		r.mainSessions[main.mainBindingKey()] = map[string]*Session{main.id: main}
+		a.members[main] = true
+		a.streams[activity] = slot
+		identity := make([]byte, 40)
+		binary.BigEndian.PutUint64(identity[24:32], ck)
+		a.state.Slots[slot].Identity = identity
+		a.playerSense[slot] = &towerPlayerSense{Sequence: 5, State: PlayerSensorState{Core: PlayerCore{Unknown08: true, Unknown09: true}, Level: 2}}
+		if slot != 0 {
+			a.admissions[activity] = *join
+		}
+		mains[slot], activities[slot] = main, activity
+	}
+	a.host, a.world = mains[0], activities[0]
+	p := environmentPairParameters{SubjectActivity: activities[0].id, ObserverMain: mains[1].id, ObserverActivity: activities[1].id,
+		AccountKey: "4000000107bad13f", CharacterKey: "200000010ef35ec8"}
+	scope, err := environmentPairCaptureScope(r, mains[0], p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return &visualProbeFixture{Registry: r, ReceiptPath: filepath.Join(t.TempDir(), "receipts.jsonl")}, scope, p
+}
+
+func environmentPairTestRequest(scope *environmentPairScope, p environmentPairParameters, domain, action string) visualSemanticsProbeRequest {
+	encoded, _ := json.Marshal(p)
+	return visualSemanticsProbeRequest{CaseID: domain + "-" + action, Scope: "main", Domain: domain, Action: action,
+		ExpectedSessionID: scope.Subject.Main.id, BaselineID: domain + "-baseline", Parameters: encoded, DeadlineUnixMilli: time.Now().Add(time.Minute).UnixMilli()}
+}
+
+func TestEnvironmentPairNameActualBatchAndNativeRoster(t *testing.T) {
+	fixture, scope, p := environmentPairTestFixture(t)
+	request := environmentPairTestRequest(scope, p, "pair_name", "capture")
+	if _, err := fixture.apply(request); err != nil {
+		t.Fatal(err)
+	}
+	main := scope.Subject.Main
+	main.outbound = make(chan outboundBatch, 1)
+	main.crypto = newSessionCryptoFromPlaintext(sessionPlaintext())
+	conn := &environmentPairCaptureConn{}
+	main.conn = conn
+	main.connIndex = -1
+	name := "RPCS3_7KCJ0UIUcU"
+	p.ExpectedName = &name
+	request = environmentPairTestRequest(scope, p, "pair_name", "publish")
+	request.Field = "/DisplayName"
+	request.Value = json.RawMessage(`"P06 ALPHA"`)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	type result struct{ err error }
+	finished := make(chan result, 1)
+	go func() { _, err := fixture.apply(request); finished <- result{err: err} }()
+	batch := nextStoryBatch(t, ctx, main)
+	if err := finishStoryBatch(main, batch); err != nil {
+		t.Fatal(err)
+	}
+	if done := <-finished; done.err != nil {
+		t.Fatal(done.err)
+	}
+	frame, err := ReadFrame(bytes.NewReader(conn.Bytes()), defaultMaxBody)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client := newTestClientCrypto()
+	plain, err := client.openClientFrame(frame.Body[:bapGCMTagSize], frame.Body[bapGCMTagSize:])
+	if err != nil {
+		t.Fatal(err)
+	}
+	message, err := ParsePlaintext(plain)
+	if err != nil || message.ID != MsgResourceList {
+		t.Fatal(err)
+	}
+	list, err := ParseResourceListPayload(message.Payload)
+	if err != nil || len(list.Parents) != 1 {
+		t.Fatal(err)
+	}
+	parent := list.Parents[0]
+	if parent.Type != ResourceParentInvestment || parent.Key != scope.Subject.Account || len(parent.Children) != 1 {
+		t.Fatal("foreign resource projection")
+	}
+	child := parent.Children[0]
+	if child.Key != scope.Subject.Character || child.Token != BAP7BTokenSelectedActivity {
+		t.Fatal("wrong selected child")
+	}
+	spans, err := schemaFieldSpans(child.Body, SchemaSelectedCharacter)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for index, span := range spans {
+		if span.Present && index != 7 {
+			t.Fatalf("unrequested selected field%d", index)
+		}
+	}
+	reader := newBubbleReader(child.Body)
+	reader.Position = spans[7].Start + 1
+	participation := readOpaqueBits(reader, spans[7].End-reader.Position)
+	roster, err := decodeParticipationRoster(participation, bapwire.ParticipationRoster{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if roster.Members == nil || roster.Members[0].DisplayName == nil || *roster.Members[0].DisplayName != participationDisplayName("P06 ALPHA") {
+		t.Fatal("native roster did not decode intended UTF16 name")
+	}
+	baseline := fixture.PairBaselines[request.BaselineID]
+	roster.Members[0].DisplayName = baseline.Roster.Members[0].DisplayName
+	got, _ := json.Marshal(roster)
+	want, _ := json.Marshal(baseline.Roster)
+	if !bytes.Equal(got, want) {
+		t.Fatal("non-name roster field changed")
+	}
+	if main.localOnlineName != "RPCS3_7KCJ0UIUcU" {
+		t.Fatal("fixture changed the underlying online identity")
+	}
+}
+
+func TestEnvironmentPairNameQueuedScopeRefusal(t *testing.T) {
+	changes := map[string]func(*environmentPairScope){
+		"current":            func(s *environmentPairScope) { s.Observer.Activity.towerBubble.current.Index++ },
+		"epoch":              func(s *environmentPairScope) { s.Subject.Activity.towerBubble.sensorEpoch++ },
+		"service_generation": func(s *environmentPairScope) { s.Subject.Main.resourceActivity.Generation++ },
+		"slot_identity":      func(s *environmentPairScope) { s.Room.state.Slots[s.Subject.Slot].Identity[24] ^= 1 },
+		"readiness":          func(s *environmentPairScope) { s.Room.playerSense[s.Observer.Slot].State.Core.Unknown09 = false },
+		"closed_subject":     func(s *environmentPairScope) { s.Subject.Activity.closed.Store(true) },
+	}
+	for name, change := range changes {
+		t.Run(name, func(t *testing.T) {
+			fixture, scope, p := environmentPairTestFixture(t)
+			if _, err := fixture.apply(environmentPairTestRequest(scope, p, "pair_name", "capture")); err != nil {
+				t.Fatal(err)
+			}
+			main := scope.Subject.Main
+			main.outbound = make(chan outboundBatch, 1)
+			main.crypto = newSessionCryptoFromPlaintext(sessionPlaintext())
+			main.connIndex = -1
+			conn := &environmentPairCaptureConn{}
+			main.conn = conn
+			previous := "RPCS3_7KCJ0UIUcU"
+			p.ExpectedName = &previous
+			request := environmentPairTestRequest(scope, p, "pair_name", "publish")
+			request.Field = "/DisplayName"
+			request.Value = json.RawMessage(`"P06 BETA"`)
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			finished := make(chan error, 1)
+			go func() { _, err := fixture.apply(request); finished <- err }()
+			batch := nextStoryBatch(t, ctx, main)
+			change(scope)
+			if err := finishStoryBatch(main, batch); err == nil {
+				t.Fatal("queued stale scope was accepted")
+			}
+			if err := <-finished; err == nil {
+				t.Fatal("fixture reported stale write success")
+			}
+			if conn.Len() != 0 {
+				t.Fatal("stale batch reached transport")
+			}
+		})
+	}
+}
+
+func TestEnvironmentPairTeamProjectionPreservesEveryOtherField(t *testing.T) {
+	fixture, scope, p := environmentPairTestFixture(t)
+	if _, err := fixture.apply(environmentPairTestRequest(scope, p, "pair_team", "capture")); err != nil {
+		t.Fatal(err)
+	}
+	baseline := fixture.PairBaselines["pair_team-baseline"]
+	initial, err := towerBubbleSensorSnapshot(24)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := scope.Room.playerScene(initial, scope.Subject.Slot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseline.Team.Store(1)
+	fixture.Registry.environmentPairTeam.Store(baseline)
+	after, err := scope.Room.playerScene(initial, scope.Subject.Slot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if team, err := environmentPairReadTeam(after, scope.Subject.Slot, scope.Subject.Character); err != nil || team != 1 {
+		t.Fatal(team, err)
+	}
+	parsed, err := parseSensorInitializationRecords(after)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range parsed.Records {
+		record := &parsed.Records[i]
+		if record.Key != (StorySensorKey{0x40aebf90, 12, scope.Subject.Slot + 4}) {
+			continue
+		}
+		player, err := parsePlayerSensorRecord(record.initialSensorRecord)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if player.Reset || player.Sense != nil {
+			t.Fatal("authority refresh reset/replaced sense state")
+		}
+		player.Authority.Team = 0
+		record.initialSensorRecord, err = player.marshal()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	normalized, err := marshalSensorStream(parsed.Header, parsed.Records)
+	if err != nil || !bytes.Equal(normalized, before) {
+		t.Fatal("Team changed another record/field", err)
+	}
+	if scope.Room.playerSense[scope.Subject.Slot].State.Team != 0 {
+		t.Fatal("cached sensed team changed")
+	}
+	// A later ordinary playerScene refresh must retain the same scoped override.
+	second, err := scope.Room.playerScene(initial, scope.Subject.Slot)
+	if err != nil || !bytes.Equal(second, after) {
+		t.Fatal("ordinary re-projection lost Team override", err)
+	}
+	baseline.Team.Store(0)
+	restored, err := scope.Room.playerScene(initial, scope.Subject.Slot)
+	if err != nil || !bytes.Equal(restored, before) {
+		t.Fatal("original Team record did not restore", err)
+	}
+}
+
+func TestEnvironmentPairTeamWriterScopeAndReceipt(t *testing.T) {
+	fixture, scope, parameters := environmentPairTestFixture(t)
+	if _, err := fixture.apply(environmentPairTestRequest(scope, parameters, "pair_team", "capture")); err != nil {
+		t.Fatal(err)
+	}
+	baseline := fixture.PairBaselines["pair_team-baseline"]
+	baseline.Team.Store(1)
+	fixture.Registry.environmentPairTeam.Store(baseline)
+	attempt := &environmentPairTeamAttempt{CaseID: "team-wire", Team: 1, Writes: map[string]environmentPairTeamWrite{}}
+	baseline.Attempt.Store(attempt)
+	body, err := towerBubbleSensorSnapshot(24)
+	if err == nil {
+		body, err = scope.Room.playerScene(body, scope.Subject.Slot)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	session := scope.Subject.Activity
+	session.crypto = newSessionCryptoFromPlaintext(sessionPlaintext())
+	session.connIndex = -1
+	conn := &environmentPairCaptureConn{}
+	session.conn = conn
+	row := session.towerBubble.sensorResponse(session.serviceToken, body)
+	messages := selectedAccountResponseBatch([]SelectedAccountResponse{row})
+	if err := session.writeMessages(messages); err != nil {
+		t.Fatal(err)
+	}
+	if conn.Len() == 0 || len(attempt.Writes) != 1 || attempt.Writes[session.id].PayloadSHA256 == "" {
+		t.Fatal("actual Team writer did not receipt its completed transport")
+	}
+	frame, err := ReadFrame(bytes.NewReader(conn.Bytes()), defaultMaxBody)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client := newTestClientCrypto()
+	plain, err := client.openClientFrame(frame.Body[:bapGCMTagSize], frame.Body[bapGCMTagSize:])
+	if err != nil {
+		t.Fatal(err)
+	}
+	message, err := ParsePlaintext(plain)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := ParseSelectedAccountResponse(message.Payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if team, err := environmentPairReadTeam(decoded.Body, scope.Subject.Slot, scope.Subject.Character); err != nil || team != 1 {
+		t.Fatal("actual encrypted Team packet did not retain its typed value", team, err)
+	}
+	conn.Reset()
+	scope.Observer.Activity.towerBubble.epoch++
+	if err := session.writeMessages(messages); err == nil || conn.Len() != 0 {
+		t.Fatal("queued Team survived changed observer epoch")
+	}
+	scope.Observer.Activity.towerBubble.epoch--
+	baseline.Active.Store(false)
+	if err := session.writeMessages(messages); err == nil || conn.Len() != 0 {
+		t.Fatal("disabled override leaked an already queued controlled Team packet")
+	}
+}
+
+func TestEnvironmentPairNameRequiresDurablePlanBeforeQueue(t *testing.T) {
+	fixture, scope, parameters := environmentPairTestFixture(t)
+	if _, err := fixture.apply(environmentPairTestRequest(scope, parameters, "pair_name", "capture")); err != nil {
+		t.Fatal(err)
+	}
+	block := filepath.Join(t.TempDir(), "regular-file")
+	if err := os.WriteFile(block, []byte("block"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	fixture.ReceiptPath = filepath.Join(block, "cannot-create", "receipts.jsonl")
+	main := scope.Subject.Main
+	main.outbound = make(chan outboundBatch, 1)
+	previous := "RPCS3_7KCJ0UIUcU"
+	parameters.ExpectedName = &previous
+	request := environmentPairTestRequest(scope, parameters, "pair_name", "publish")
+	request.Field, request.Value = "/DisplayName", json.RawMessage(`"P06 ALPHA"`)
+	if _, err := fixture.apply(request); err == nil || len(main.outbound) != 0 {
+		t.Fatal("field publication queued without its durable planned journal")
+	}
+}
+
+func TestEnvironmentPairOnlyTwoExplicitDomains(t *testing.T) {
+	fixture := visualProbeFixture{}
+	for _, request := range []visualSemanticsProbeRequest{
+		{CaseID: "unsupported", Scope: "activity", Domain: "objective", ExpectedSessionID: "foreign", DeadlineUnixMilli: time.Now().Add(time.Minute).UnixMilli()},
+		{CaseID: "expired", Scope: "main", Domain: "pair_name", ExpectedSessionID: "foreign", DeadlineUnixMilli: time.Now().Add(-time.Minute).UnixMilli()},
+	} {
+		if _, err := fixture.apply(request); err == nil {
+			t.Fatal("unsupported or expired request reached a registry")
+		}
+	}
+	var parameters environmentPairParameters
+	if err := visualProbeDecode([]byte(`{"subject_activity":"x","imaginary_authority":true}`), &parameters); err == nil {
+		t.Fatal("unknown scope parameter accepted")
+	}
+}

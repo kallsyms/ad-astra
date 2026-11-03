@@ -1,0 +1,77 @@
+{
+  "review_id": "environment-worldtime-cold-root-accepted-001",
+  "created_utc": "2026-10-27T16:35:50.152747+00:00",
+  "owner": "environment",
+  "executor": "environment",
+  "policy": "Acceptance companion only; sealed result and57-file bundle remain byte-identical. Canonical source IDs/case counts are unchanged.",
+  "root_review_id": "root-environment-worldtime-cold001",
+  "root_review_ordinal": 154,
+  "root_independent_receipt": "worldtime-cold-root-independent-review001.json",
+  "root_independent_receipt_sha256": "3b82ff7afd7a46fd69278def4d0979356ff0b423ce0426751d02da6b661a4cf8",
+  "sealed_bundle": "worldtime-cold-root-review-bundle-001.json",
+  "sealed_bundle_sha256": "106e0cb3e58d3a5a04e42f3c0bebba43045fa6fd1e188d4a9cc930e70436a66d",
+  "sealed_result": "worldtime-cold-observation-result-001.json",
+  "sealed_result_sha256": "0338514bfce8d4a019902d5ab9d3142fdcbe1659b45c079ba20a86443d6ba4a2",
+  "cases": [
+    {
+      "id": "environment::ENV.FIELD.GlobalActivityState.WorldServerTime",
+      "source_ids": [
+        "sym_84a28a5c78c27d1ccbdb05b4"
+      ],
+      "dynamic_status": "verified-observational",
+      "scope": "Cold Tower WorldServerTime A/B/A2 produces the predicted quarter-cycle native phase displacement and visible day/night/day correspondence. Natural scene seeds differ; held-seed causal design failed.",
+      "root_review_ids": [
+        "root-environment-worldtime-cold001"
+      ],
+      "runtime_result_ids": [
+        "environment::runtime.WorldServerTime.cold_tower_phase.001",
+        "environment::runtime.WorldServerTime.cold_tower_lighting_observation.001"
+      ],
+      "remaining": "Qualified ordinary Tower clock and these three cold admissions only; final renderer/solar ownership and seed influence remain unresolved."
+    }
+  ],
+  "runtime_results": [
+    {
+      "runtime_id": "environment::runtime.WorldServerTime.cold_tower_phase.001",
+      "canonical_case_id": "environment::ENV.FIELD.GlobalActivityState.WorldServerTime",
+      "source_ids": [
+        "sym_84a28a5c78c27d1ccbdb05b4"
+      ],
+      "root_review_id": "root-environment-worldtime-cold001",
+      "root_review_ordinal": 154,
+      "status": "verified-observational",
+      "scope": "Cold Tower WorldServerTime A/B/A2 produces the predicted quarter-cycle native phase displacement and visible day/night/day correspondence. Natural scene seeds differ; held-seed causal design failed.",
+      "limit": "Qualified ordinary Tower clock and these three cold admissions only; final renderer/solar ownership and seed influence remain unresolved.",
+      "evidence": [
+        "worldtime-cold-root-review-bundle-001.json",
+        "worldtime-cold-root-independent-review001.json"
+      ]
+    },
+    {
+      "runtime_id": "environment::runtime.WorldServerTime.cold_tower_lighting_observation.001",
+      "canonical_case_id": "environment::ENV.FIELD.GlobalActivityState.WorldServerTime",
+      "source_ids": [
+        "sym_84a28a5c78c27d1ccbdb05b4"
+      ],
+      "root_review_id": "root-environment-worldtime-cold001",
+      "root_review_ordinal": 154,
+      "status": "verified-observational",
+      "scope": "Cold Tower WorldServerTime A/B/A2 produces the predicted quarter-cycle native phase displacement and visible day/night/day correspondence. Natural scene seeds differ; held-seed causal design failed.",
+      "limit": "Qualified ordinary Tower clock and these three cold admissions only; final renderer/solar ownership and seed influence remain unresolved.",
+      "evidence": [
+        "worldtime-cold-root-review-bundle-001.json",
+        "worldtime-cold-root-independent-review001.json"
+      ]
+    }
+  ],
+  "failed_control": {
+    "runtime_id": "environment::runtime.WorldServerTime.cold_tower_held_seed.001",
+    "status": "inconclusive",
+    "reason": "Native current seeds differ in all three lifetimes; no held-seed causal lighting acceptance."
+  },
+  "preserved_limits": [
+    "Seeds3072576437/994213552/981140430 differ. This is not held-seed causal lighting proof.",
+    "No arbitrary epoch field semantics, universal7200period, final solar/render accessor or authored-definition identity.",
+    "No new gameplay completion, reward or progression pass."
+  ]
+}

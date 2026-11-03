@@ -45,7 +45,8 @@ type selectedAccountCore struct {
 	City                        *cityArrivalState
 	Guardian                    *guardianMissionState
 	MissionAuthority            map[StorySensorKey]missionSensorState
-	checkpointObjectGenerations map[StorySensorKey]int32 // Committed reset allocations; never copied to a new admission.
+	cinematicLifecycle          map[StorySensorKey]cinematicLifecycle // Local requested lifecycle; never decoded from a wire revision.
+	checkpointObjectGenerations map[StorySensorKey]int32              // Committed reset allocations; never copied to a new admission.
 	MissionClock                uint32
 	Startup                     *destinationStartup
 	Catalog                     string
@@ -712,7 +713,7 @@ func (s *Session) handleSelectedAccountCoreWithAuthorityPublication(ctx context.
 			b.active = false
 		}
 		if authority.Current != nil && authority.Current.Index >= 0 && (core.Role == SelectedAccountPrimaryStream || ownsCurrent) {
-			core.Globals.InsertionPoint, core.Globals.SpawnHash = authority.Current.Index, authority.Current.Hash
+			core.Globals.ReferenceIndex, core.Globals.ReferenceHash = authority.Current.Index, authority.Current.Hash
 			var err error
 			b.global, err = core.Globals.Marshal()
 			if err != nil {

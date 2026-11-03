@@ -1,0 +1,79 @@
+--- a/v2/internal/bap/public_events.go
++++ b/v2/internal/bap/public_events.go
+@@ -164,6 +164,7 @@
+ 	retainedPhase       publicEventPhase
+ 	retainedWave        int
+ 	publication         *publicEventPublication
++	maskProbe           *visualGroupMaskProbe // Private isolated field experiment; never checkpointed.
+ }
+ 
+ type publicEventCaptureProgress struct {
+@@ -762,7 +763,14 @@
+ 	return event.Pending
+ }
+ 
+-func (a *activityInstance) publishPublicEvent(ctx context.Context, source *Session, request SelectedAccountRequest, core *selectedAccountCore, index int32, event *patrolPublicEvent, site publicEventSite, now time.Time) error {
++func (a *activityInstance) publishPublicEvent(ctx context.Context, source *Session, request SelectedAccountRequest, core *selectedAccountCore, index int32, event *patrolPublicEvent, site publicEventSite, now time.Time) (publicationErr error) {
++	var maskAttempt *visualGroupMaskAttempt
++	var maskRows []SelectedAccountResponse
++	defer func() {
++		if maskAttempt != nil {
++			publicationErr = maskAttempt.finish(maskRows, publicationErr)
++		}
++	}()
+ 	unlock, err := source.lockDestinationAdmission(request)
+ 	if err != nil {
+ 		return err
+@@ -789,6 +797,15 @@
+ 		event.queuedMonitor = nil
+ 		event.clearCaptureObservations()
+ 	}
++	var maskProbe *visualGroupMaskProbe
++	forceMask := false
++	if site.id() == visualGroupMaskSite || event.maskProbe != nil {
++		maskProbe, forceMask, err = event.prepareVisualGroupMask(a, source, core, index, site, now, visualGroupMaskDirectory)
++		if err != nil {
++			unlock()
++			return err
++		}
++	}
+ 	if publication := event.publication; publication != nil && publication.source == source && publication.core == core {
+ 		rows := publication.rows
+ 		unlock()
+@@ -798,13 +815,24 @@
+ 	if event.Phase == publicEventDeploy || event.Phase == publicEventDefend {
+ 		players = core.localObjectivePlayerMask()
+ 	}
+-	if !event.Pending && event.published == core && event.publishedPlayers == players {
++	if maskProbe != nil {
++		players = maskProbe.mask
++	}
++	if !forceMask && !event.Pending && event.published == core && event.publishedPlayers == players {
+ 		unlock()
+ 		return nil
+ 	}
+ 	source.towerBubble.advanceSensorClock(now)
+ 	clock := source.towerBubble.sensorSequence
+ 	commands := site.commands(event, core, clock, now, event.published != core || event.publishedPhase != event.Phase || event.publishedWave != event.Wave, event.retainedPhase != event.Phase || event.retainedWave != event.Wave)
++	if maskProbe != nil {
++		maskAttempt, err = maskProbe.plan(commands, core)
++		if err != nil {
++			maskProbe.blocked = true
++			unlock()
++			return err
++		}
++	}
+ 	preparation := core.prepareMissionCommands()
+ 	changed := map[StorySensorKey]int32{}
+ 	for _, command := range commands {
+@@ -838,6 +866,10 @@
+ 	}
+ 	world.mu.Unlock()
+ 	rows, err := source.destinationFeedbackRowsLocked(request.ServiceToken, changed, false)
++	maskRows = rows
++	if err == nil && maskAttempt != nil {
++		err = maskAttempt.bind(rows)
++	}
+ 	if err == nil {
+ 		event.retainedPhase, event.retainedWave = event.Phase, event.Wave
+ 		event.publication = &publicEventPublication{source: source, core: core, rows: rows, players: players}

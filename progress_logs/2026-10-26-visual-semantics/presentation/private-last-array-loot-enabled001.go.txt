@@ -1,0 +1,212 @@
+package bap
+
+// Private exact-case F35 control. Production never loads this file. Genuine
+// source kills, physical drops and walking pickup are separate host gates.
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"sync/atomic"
+	"time"
+)
+
+const visualLastArrayLootDomain = "last_array_loot_enabled"
+const visualLastArrayLootName = "cosmo_m4_phase00_array.obj_m4_o1b._loot"
+
+var visualLastArrayLootKey = StorySensorKey{Key: lastArrayMission, Variant: 35, Index: 6}
+
+type visualLastArrayLootSnapshot struct {
+	Retained  PlayerSensorState `json:"retained"`
+	Effective PlayerSensorState `json:"effective"`
+	Loot      LootSensorState   `json:"loot"`
+	Lifetime  json.RawMessage   `json:"lifetime"`
+	Objective json.RawMessage   `json:"objective"`
+}
+
+func visualLastArrayLootCurrent(core *selectedAccountCore, key StorySensorKey) (visualLastArrayLootSnapshot, error) {
+	var snapshot visualLastArrayLootSnapshot
+	if core.Catalog != "last-array" || core.Selection != lastArraySelection || core.Role != SelectedAccountPrimaryStream ||
+		key != visualLastArrayLootKey || core.Join.Identity.CharacterKey == 0 {
+		return snapshot, fmt.Errorf("loot Enabled requires the exact owned Last Array primary")
+	}
+	playerKey := core.primaryPlayerSensorKey()
+	player, ok := core.MissionAuthority[playerKey].(missionPlayerState)
+	if !ok || playerKey.Key != storyCommonRegistry || playerKey.Variant != 12 || player.CharacterKey != core.Join.Identity.CharacterKey {
+		return snapshot, fmt.Errorf("loot Enabled lost its full owned player authority")
+	}
+	snapshot.Retained, snapshot.Effective = player.PlayerSensorState, core.currentMissionPlayer(playerKey)
+	if snapshot.Effective.CharacterKey != player.CharacterKey {
+		return snapshot, fmt.Errorf("loot Enabled effective player changed")
+	}
+	lifetime, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	if !ok || lifetime.Phase != ActivityLifetimePlaying || lifetime.PhaseIndex != 0 || lifetime.MapBubble != 0 ||
+		lifetime.PhaseHash != authoredNameHash("cosmo_m4_phase00_array") {
+		return snapshot, fmt.Errorf("loot Enabled requires playing Skywatch recovery")
+	}
+	objectiveKey, err := (storySensorCommand{Registry: lastArrayMission, Family: 32,
+		Name: "cosmo_m4_phase00_array.obj_m4_o1b._player_objective"}).sensorKey("last-array")
+	if err != nil {
+		return snapshot, err
+	}
+	objective, ok := core.MissionAuthority[objectiveKey].(PlayerObjectiveState)
+	if !ok || objective.Phase != 3 {
+		return snapshot, fmt.Errorf("loot Enabled requires the actual recovery objective")
+	}
+	loot, ok := core.MissionAuthority[key].(LootSensorState)
+	if !ok || loot.Source != nullSensorReference() || loot.Unknown0C != 0 {
+		return snapshot, fmt.Errorf("loot Enabled changed the held Source or unknown word")
+	}
+	snapshot.Loot = loot
+	snapshot.Lifetime, err = json.Marshal(lifetime)
+	if err != nil {
+		return snapshot, err
+	}
+	snapshot.Objective, err = json.Marshal(objective)
+	return snapshot, err
+}
+
+func visualLastArrayLootCommand(request visualSemanticsProbeRequest, baseline visualProbeBaseline, current visualLastArrayLootSnapshot) (storySensorCommand, error) {
+	if request.Domain != visualLastArrayLootDomain || baseline.Domain != request.Domain || baseline.Key != visualLastArrayLootKey {
+		return storySensorCommand{}, fmt.Errorf("loot Enabled requires its captured exact domain")
+	}
+	var captured visualLastArrayLootSnapshot
+	if err := visualProbeDecode(baseline.State, &captured); err != nil {
+		return storySensorCommand{}, err
+	}
+	held := current
+	held.Loot.Enabled = true
+	if !captured.Loot.Enabled || captured.Loot.Source != nullSensorReference() || captured.Loot.Unknown0C != 0 ||
+		!reflect.DeepEqual(held, captured) || len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+		return storySensorCommand{}, fmt.Errorf("loot Enabled drifted from complete captured siblings")
+	}
+	desired := captured.Loot
+	switch request.Action {
+	case "publish":
+		var enabled *bool
+		if request.Field != "/Enabled" || visualProbeDecode(request.Value, &enabled) != nil || enabled == nil {
+			return storySensorCommand{}, fmt.Errorf("loot publish accepts only /Enabled Boolean")
+		}
+		desired.Enabled = *enabled
+	case "restore":
+		if request.Field != "" || len(request.Value) != 0 {
+			return storySensorCommand{}, fmt.Errorf("loot restore accepts only the full captured original")
+		}
+	default:
+		return storySensorCommand{}, fmt.Errorf("loot Enabled supports publish and captured restore")
+	}
+	before := current
+	before.Retained, before.Effective = captured.Retained, captured.Effective
+	before.Lifetime = append(json.RawMessage(nil), current.Lifetime...)
+	before.Objective = append(json.RawMessage(nil), current.Objective...)
+	after := before
+	after.Loot = desired
+	permit := &atomic.Bool{}
+	permit.Store(true)
+	return storySensorCommand{Role: 1, Registry: lastArrayMission, Name: visualLastArrayLootName, Family: 35,
+		State: desired, PublicationGuard: &visualLastArrayLootGuard{Baseline: baseline, Before: before, After: after,
+			Deadline: request.DeadlineUnixMilli, Permit: permit}}, nil
+}
+
+type visualLastArrayLootGuard struct {
+	Baseline      visualProbeBaseline
+	Before, After visualLastArrayLootSnapshot
+	Deadline      int64
+	BeforeChecked bool
+	Permit        *atomic.Bool
+}
+
+func (guard *visualLastArrayLootGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if guard.Permit == nil || !guard.Permit.Load() {
+		return errStoryPublicationScope
+	}
+	if err := (visualProbePublicationGuard{Baseline: guard.Baseline}).validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	if time.Now().UnixMilli() >= guard.Deadline {
+		return fmt.Errorf("loot Enabled publication expired")
+	}
+	current, err := visualLastArrayLootCurrent(core, guard.Baseline.Key)
+	if err != nil {
+		return err
+	}
+	expected := guard.Before
+	if guard.BeforeChecked {
+		expected = guard.After
+	}
+	if !reflect.DeepEqual(current, expected) {
+		return fmt.Errorf("loot Enabled queued transition drifted")
+	}
+	guard.BeforeChecked = true
+	return nil
+}
+
+// Caller holds activity.mu and Session.mu. Every return releases Session.mu.
+func (fixture *visualProbeFixture) applyLastArrayLootLocked(request visualSemanticsProbeRequest, activity *activityInstance, session *Session, core *selectedAccountCore, metadata map[string]any) (any, error) {
+	wire := session.restorationWire()
+	key, err := (storySensorCommand{Registry: request.Registry, Name: request.SensorName, Family: request.Family}).sensorKey(core.Catalog)
+	if err != nil || activity.kind != "last-array" || request.Scope != "activity" || request.Domain != visualLastArrayLootDomain ||
+		request.Catalog != "last-array" || request.Registry != lastArrayMission || request.Family != 35 ||
+		request.SensorName != visualLastArrayLootName || key != visualLastArrayLootKey || request.ExpectedSessionID != session.id ||
+		wire.current == nil || wire.current.Index != 0 {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("loot Enabled requires exact Current0 primary F35:6")
+	}
+	current, err := visualLastArrayLootCurrent(core, key)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	if request.Action == "capture" {
+		_, exists := fixture.Baselines[request.BaselineID]
+		if exists || !current.Loot.Enabled || request.Field != "" || len(request.Value) != 0 ||
+			len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("loot capture requires the enabled original and unused baseline")
+		}
+		state, err := json.Marshal(current)
+		if err != nil {
+			session.mu.Unlock()
+			return nil, err
+		}
+		fixture.Baselines[request.BaselineID] = visualProbeBaseline{Session: session, Core: core, Activity: activity,
+			Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence, Epoch: wire.sensorEpoch,
+			Current: *wire.current, Key: key, Domain: request.Domain, State: state}
+		metadata["baseline"] = current
+		session.mu.Unlock()
+		return metadata, nil
+	}
+	baseline, exists := fixture.Baselines[request.BaselineID]
+	if !exists || baseline.Key != key || baseline.Domain != request.Domain || baseline.Activity != activity ||
+		(visualProbePublicationGuard{Baseline: baseline}).validateStoryPublication(session, core) != nil {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("loot Enabled baseline lost its original admission")
+	}
+	command, err := visualLastArrayLootCommand(request, baseline, current)
+	session.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	metadata["before"], metadata["captured_original"], metadata["requested_loot"] = current, baseline.State, command.State
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "request_sha256": fixture.RequestSHA,
+		"request": request, "result": metadata})
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, []storySensorCommand{command}); err != nil {
+		command.PublicationGuard.(*visualLastArrayLootGuard).Permit.Store(false)
+		delete(fixture.Baselines, request.BaselineID)
+		metadata["publication_uncertain"], metadata["baseline_retired"] = true, true
+		return metadata, err
+	}
+	session.mu.Lock()
+	defer session.mu.Unlock()
+	metadata["committed"] = core.MissionAuthority[key]
+	metadata["sensor_sequence_after"], metadata["response_context_after"] = wire.sensorSequence, wire.responseContext
+	if record, err := core.MissionAuthority[key].record(false); err == nil {
+		metadata["retained_record_bits"], metadata["retained_record_hex"] = record.Bits, hex.EncodeToString(record.Data)
+		metadata["retained_record_reset"] = false
+		metadata["record_limit"] = "Re-encoded retained state only; original whole S05 and physical source/drop/pickup evidence remain required."
+	}
+	return metadata, nil
+}

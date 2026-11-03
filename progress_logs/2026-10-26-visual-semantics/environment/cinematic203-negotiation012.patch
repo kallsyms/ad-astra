@@ -1,0 +1,5 @@
+--- a/v2/internal/bap/server.go
++++ b/v2/internal/bap/server.go
+@@ -1855,7 +1855,7 @@
+-		payload = BuildDirectorSelectionStatus(req, selection)
++		payload = environmentHeroReturnDirectorStatus(req, selection)

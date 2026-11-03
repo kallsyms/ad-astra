@@ -1,0 +1,13 @@
+--- progress_logs/2026-10-26-visual-semantics/environment/ownerteam-corridor-pulses003.py.txt
++++ progress_logs/2026-10-26-visual-semantics/actors/ownerteam_corridor_pulses_actor004.py
+@@ -56,8 +56,8 @@
+             try:
+                 call('bounded-stick-pulse-%02d' % step,
+                      docker + ['python3', control, 'pad', 'stick', 'left',
+-                               '--x', str(magnitude * right / distance),
+-                               '--y', str(-magnitude * forward / distance),
++                               '--x=' + str(magnitude * right / distance),
++                               '--y=' + str(-magnitude * forward / distance),
+                                '--duration', '0.18'])
+             finally:
+                 # Never leave a held stick while the caller reads or handles

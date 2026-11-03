@@ -1,0 +1,158 @@
+package bap
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"os"
+	"reflect"
+	"testing"
+)
+
+func crotaToggleCoreForTest(t *testing.T) (*selectedAccountCore, StorySensorKey, ActorSensorState) {
+	t.Helper()
+	core := &selectedAccountCore{Catalog: "crotas-end", Published: true, ClientSceneInitialized: true,
+		Admission: &ActivityAdmissionLayout{Registry: crotasEndCommonRegistry, Lifetime: 3}}
+	key := StorySensorKey{crotasEndFinaleRegistry, 2, 10}
+	command := crotasEndCrotaActorCommand(true, true)
+	if actual, err := command.sensorKey(core.Catalog); err != nil || actual != key {
+		t.Fatal("ordinary command no longer names the exact Crota controller", actual, err)
+	}
+	_, application, err := core.applyMissionSensorCommand(key, command.State, true, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state := application.Retained.(ActorSensorState)
+	core.MissionAuthority[core.lifetimeSensorKey()] = ActivityLifetimeState{
+		Phase: ActivityLifetimePlaying, PhaseIndex: 5,
+		PhaseHash: authoredNameHash("raid1_lens_finale_phase"), MapBubble: 4}
+	return core, key, state
+}
+
+func TestPrivateCrotaToggleOrdinaryProducerRoundTrip(t *testing.T) {
+	core, key, original := crotaToggleCoreForTest(t)
+	var records []map[string]any
+	for index, enabled := range []bool{true, false, true} {
+		state := core.MissionAuthority[key].(ActorSensorState)
+		blob, err := json.Marshal(state)
+		if err != nil {
+			t.Fatal(err)
+		}
+		decoded, err := visualProbeCrotaToggleState(blob)
+		if err != nil || !reflect.DeepEqual(decoded, state) {
+			t.Fatal("strict adapter changed the ordinary retained state", err)
+		}
+		if index != 0 {
+			desired := decoded.(ActorSensorState)
+			desired.Commands = &ActorCommandChanges{StartingCursor: 0, Entries: []*ActorCommand{{
+				Key:   ActorToggleCommand{NameHash: crotasEndCrotaShieldStunTemper, Enabled: enabled},
+				Value: ActorEmptyValue{Schema: 0x808007b3},
+			}}}
+			_, applied, err := core.applyMissionSensorCommand(key, desired, false, uint32(100+index))
+			if err != nil {
+				t.Fatal(err)
+			}
+			publication := applied.Publication.(ActorSensorState)
+			if publication.Generation != nil {
+				t.Fatal("toggle publication changed allocation generation")
+			}
+			state = applied.Retained.(ActorSensorState)
+			if !state.Enabled || *state.Generation != *original.Generation ||
+				state.Unknown04 != original.Unknown04 || state.Unknown05 != original.Unknown05 ||
+				state.Route != nil || state.Passengers != nil || state.Commands.Revision != uint32(index+1) {
+				t.Fatal("ordinary command update changed a held actor field", state)
+			}
+			if got := state.Commands.Entries[0].Key; got != (ActorToggleCommand{NameHash: crotasEndCrotaShieldStunTemper, Enabled: enabled}) {
+				t.Fatal("toggle name/value did not survive the ordinary producer", got)
+			}
+			decoded = publication
+		}
+		record, err := decoded.record(false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		records = append(records, map[string]any{"enabled": enabled,
+			"revision": state.Commands.Revision, "payload_hex": hex.EncodeToString(record.Data), "bits": record.Bits})
+	}
+	if path := os.Getenv("CROTA_TOGGLE_NATIVE_OUTPUT"); path != "" {
+		blob, err := json.MarshalIndent(records, "", "  ")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, append(blob, '\n'), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestPrivateCrotaToggleStrictShapeRefusals(t *testing.T) {
+	_, _, state := crotaToggleCoreForTest(t)
+	blob, _ := json.Marshal(state)
+	for name, patch := range map[string]struct{ field, value string }{
+		"outer_disabled":     {"/Enabled", "false"},
+		"missing_generation": {"/Generation", "null"},
+		"other_name":         {"/Commands/Entries/0/Key/NameHash", "1"},
+		"other_value":        {"/Commands/Entries/0/Value/Schema", "2155873716"},
+		"other_cursor":       {"/Commands/StartingCursor", "1"},
+		"empty_vector":       {"/Commands/Entries", "[]"},
+		"omitted_slot":       {"/Commands/Entries", "[null]"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			changed, err := visualProbePatch(blob, patch.field, json.RawMessage(patch.value))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := visualProbeCrotaToggleState(changed); err == nil {
+				t.Fatal("out-of-scope actor shape was accepted")
+			}
+		})
+	}
+}
+
+func TestPrivateCrotaToggleWriterPinsSourceAndActorLifetime(t *testing.T) {
+	changes := map[string]func(*Session, *selectedAccountCore, StorySensorKey){
+		"new_actor_generation": func(_ *Session, core *selectedAccountCore, key StorySensorKey) {
+			state := core.MissionAuthority[key].(ActorSensorState)
+			state.Generation = resourcePointer(uint32(2))
+			core.MissionAuthority[key] = state
+		},
+		"foreign_command": func(_ *Session, core *selectedAccountCore, key StorySensorKey) {
+			state := core.MissionAuthority[key].(ActorSensorState)
+			command := *state.Commands
+			command.Revision++
+			state.Commands = &command
+			core.MissionAuthority[key] = state
+		},
+		"new_current": func(session *Session, _ *selectedAccountCore, _ StorySensorKey) {
+			session.towerBubble.current.Index = 24
+		},
+		"loading": func(_ *Session, core *selectedAccountCore, _ StorySensorKey) { core.Load.GoalPhase = 2 },
+		"wrong_lifetime": func(_ *Session, core *selectedAccountCore, _ StorySensorKey) {
+			life := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+			life.PhaseIndex = 4
+			core.MissionAuthority[core.lifetimeSensorKey()] = life
+		},
+	}
+	for name, change := range changes {
+		t.Run(name, func(t *testing.T) {
+			core, key, state := crotaToggleCoreForTest(t)
+			activity := &activityInstance{}
+			session := &Session{activity: activity, selectedCore: core}
+			session.towerBubble.current = &bubbleReference{Ordinal: 32, Index: 32}
+			blob, _ := json.Marshal(state)
+			guard := visualProbeCrotaToggleGuard{
+				Baseline: visualProbeBaseline{Session: session, Core: core, Activity: activity,
+					Current: *session.towerBubble.current, Key: key, State: blob},
+				ExpectedActorSHA: sha256.Sum256(blob),
+			}
+			if err := guard.validateStoryPublication(session, core); err != nil {
+				t.Fatal("unchanged source scope was refused", err)
+			}
+			change(session, core, key)
+			if !errors.Is(guard.validateStoryPublication(session, core), errStoryPublicationScope) {
+				t.Fatal("changed source/lifetime survived the queued writer guard")
+			}
+		})
+	}
+}

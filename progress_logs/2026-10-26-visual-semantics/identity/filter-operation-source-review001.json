@@ -1,0 +1,82 @@
+{
+  "date": "2026-10-27",
+  "case_id": "identity.filter-operation.source001",
+  "status": "qualified_source_lineage; native loaded Player selector/cache qualification remains a mandatory fresh-run gate",
+  "assigned_cases": [
+    {
+      "case": "actors::go.bap.PlayerFilterPredicate.Operation",
+      "source_id": "sym_01e4a75f4012b3e7f7b2c23b"
+    },
+    {
+      "case": "actors::enum.ObjectFilterOperation.0",
+      "source_id": "sym_dd48224d7597479810005cf0",
+      "value": 0,
+      "label": "ObjectFilterInclude"
+    },
+    {
+      "case": "actors::enum.ObjectFilterOperation.1",
+      "source_id": "sym_53df8f68d36dee94b28dcd81",
+      "value": 1,
+      "label": "ObjectFilterExclude"
+    }
+  ],
+  "native_windows": "filter-operation-qualified-native-windows001.json",
+  "native_windows_sha256": "93048bc0a85c642eb9c1d84476dc06909c4bb963c53b3a93d4fc76540479c063",
+  "independent_fixtures": "filter-operation-independent-schema-fixtures001.json",
+  "current_source_hashes": "filter-operation-source-hashes001.json",
+  "remote_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/filter-operation-source-001",
+  "lineage": [
+    "005749e0 arm00574dc8..00574e84 validates the held F4 Reference,002106c0\u219200155c50 resolves its exact resource-handle/offset pair; native signed bank at01896d50 supplies the concrete pointer passed to002161c4.",
+    "002161c4 resolves the activating native player row through01a1d728/stride01a1d72c and uses its+54 unit/guardian; no transform-row or F12-component alias.",
+    "002160ac clears a local set count, walks cached predicate count+110 and48-byte slots at+120, calls00286778 in order, then checks the activating guardian against resulting nonempty IDs.",
+    "00286778 compares each tagged slot schema with the registered selector list at01aa4858 and invokes its exact registered callback. Initial query0028676c was an earlier tail; raw BL confirms actual entry00286778.",
+    "Player808008f2 callback002868d8 iterates manager01a1d720 native player rows, takes row+54 guardian and signed operation byte+10, then calls002867f4.",
+    "002867f4 op0 preserves existing match, reuses a tombstone or appends up to32 IDs; op1 replaces a matching existing ID withffffffff and does not enumerate a complement.",
+    "Go PlayerFilterPredicate.writeFilter uses808008f2 and operation+1 in2bits. ELF schema0115e5dc independently confirms that scalar; F33 root80800750\u2192808042e0/808043f9 independently confirms4-bit count, capacity8 and48-byte tagged slots."
+  ],
+  "root177_reuse": {
+    "result": "../actors/player-tokens-result002.json",
+    "original_bundle": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/bundles/f12-player-tokens002-final001",
+    "claim_reused": "Readable Deploy Ghost for exact Lair F4 external-filter context with originalHashInclude0/token1c450a3d; the token contrast does not verify PlayerOperation.",
+    "fixed_context": {
+      "F4": [
+        "4c63792c",
+        4,
+        66
+      ],
+      "F33": [
+        "4c63792c",
+        33,
+        67
+      ],
+      "F12": [
+        "4786c0e0",
+        12,
+        5
+      ],
+      "config": "80cb9304",
+      "template": "80ccb628",
+      "generic_component": "80aad784/runtime808028db/definition8080298a",
+      "native_Current": 152,
+      "native_map_slice": 19,
+      "F4_require_external": 1,
+      "F4_revision": 0,
+      "F4_active": false,
+      "token": "1c450a3d"
+    }
+  },
+  "remaining_runtime_qualification": [
+    "Fresh process/UUID/version/customruntime/LLVM/Vulkan and native ordinary-input liveness.",
+    "Correct owner/player pool row+18 CharacterKey/+54 guardian plus original F12 token provider; no transform row aliases.",
+    "F4 exact component/header/reference/RequireExternal/revision/active and loaded F33 key/cache header before/after; no F33 offsets borrowed from F4/F12.",
+    "Exact registered Player schema selector808008f2 and registeredOPD01852698\u2192002868d8; Hash selector80800952/OPD018526a0\u21920028696c.",
+    "Original native F33 count1/tagHash/op0/hash1c450a3d, then disclosed scaffold count2/tagHash0 followedPlayer0. The candidate includes the actual owned guardian; fresh set lineage/cache readbacks are a gate, not assumed from source."
+  ],
+  "limits": [
+    "No source rename or production behavior edit. No native Operation pass or enum promotion yet.",
+    "No proof of every predicate subtype, complement, multi-player policy, token semantics, mission progression or interaction completion.",
+    "Ghidra readonly query exited/released; compiler-save-helper truncation retained; exact seven pristine/boot-identical windows are authoritative."
+  ],
+  "native_player_manager_followup": "filter-operation-player-manager-source001.json",
+  "manager_limit": "01a1d720 iterator and01a1d714 ownerlookup remain distinct; fresh independent descriptor/pool/stride/bitmap/capacity/owned row equality mandatory."
+}

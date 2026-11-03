@@ -1,0 +1,234 @@
+{
+  "id": "identity.object-timer-clock-domain-proof001",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "method": "Four exact function bodies read with existing read-only Capstone; actual ELF section mapping and independent local raw-byte match. No Ghidra/live process/native call or broad callgraph.",
+  "conclusion": "kind20 current-tick and seconds-to-ticks wrappers use the same *01ab6710 object and +c/+4 fields as the planned read-only clock. Integer6/10 seconds at observed stableHz use this exact simulation domain; no wall/render substitution.",
+  "windows": [
+    {
+      "start": "0012fc8c",
+      "bytes": 32,
+      "sha256": "a8baa3aa382960fb6d2fb67b756fff1c5195d146985aaf1b56a95584e5418b2d",
+      "raw": "f821ff917c0802a6f80100804818a151e80100807c0803a6382100704e800020",
+      "instructions": [
+        {
+          "address": "0012fc8c",
+          "raw": "f821ff91",
+          "instruction": "stdu r1, -0x70(r1)"
+        },
+        {
+          "address": "0012fc90",
+          "raw": "7c0802a6",
+          "instruction": "mflr r0"
+        },
+        {
+          "address": "0012fc94",
+          "raw": "f8010080",
+          "instruction": "std r0, 0x80(r1)"
+        },
+        {
+          "address": "0012fc98",
+          "raw": "4818a151",
+          "instruction": "bl 0x2b9de8"
+        },
+        {
+          "address": "0012fc9c",
+          "raw": "e8010080",
+          "instruction": "ld r0, 0x80(r1)"
+        },
+        {
+          "address": "0012fca0",
+          "raw": "7c0803a6",
+          "instruction": "mtlr r0"
+        },
+        {
+          "address": "0012fca4",
+          "raw": "38210070",
+          "instruction": "addi r1, r1, 0x70"
+        },
+        {
+          "address": "0012fca8",
+          "raw": "4e800020",
+          "instruction": "blr "
+        }
+      ],
+      "independent_local_section_match": true
+    },
+    {
+      "start": "0012fccc",
+      "bytes": 32,
+      "sha256": "beaabdd35939e3833b3698fb79dcd00b95f504208def63dd29ca75c9e2656223",
+      "raw": "f821ff917c0802a6f80100804818a8c1e80100807c0803a6382100704e800020",
+      "instructions": [
+        {
+          "address": "0012fccc",
+          "raw": "f821ff91",
+          "instruction": "stdu r1, -0x70(r1)"
+        },
+        {
+          "address": "0012fcd0",
+          "raw": "7c0802a6",
+          "instruction": "mflr r0"
+        },
+        {
+          "address": "0012fcd4",
+          "raw": "f8010080",
+          "instruction": "std r0, 0x80(r1)"
+        },
+        {
+          "address": "0012fcd8",
+          "raw": "4818a8c1",
+          "instruction": "bl 0x2ba598"
+        },
+        {
+          "address": "0012fcdc",
+          "raw": "e8010080",
+          "instruction": "ld r0, 0x80(r1)"
+        },
+        {
+          "address": "0012fce0",
+          "raw": "7c0803a6",
+          "instruction": "mtlr r0"
+        },
+        {
+          "address": "0012fce4",
+          "raw": "38210070",
+          "instruction": "addi r1, r1, 0x70"
+        },
+        {
+          "address": "0012fce8",
+          "raw": "4e800020",
+          "instruction": "blr "
+        }
+      ],
+      "independent_local_section_match": true
+    },
+    {
+      "start": "002b9de8",
+      "bytes": 20,
+      "sha256": "58ace06f47fda2df7c5f8c6ef9deb797ac4a7098f23f4597da509568222ee000",
+      "raw": "3c6001ab806367108063000c7c6307b44e800020",
+      "instructions": [
+        {
+          "address": "002b9de8",
+          "raw": "3c6001ab",
+          "instruction": "lis r3, 0x1ab"
+        },
+        {
+          "address": "002b9dec",
+          "raw": "80636710",
+          "instruction": "lwz r3, 0x6710(r3)"
+        },
+        {
+          "address": "002b9df0",
+          "raw": "8063000c",
+          "instruction": "lwz r3, 0xc(r3)"
+        },
+        {
+          "address": "002b9df4",
+          "raw": "7c6307b4",
+          "instruction": "extsw r3, r3"
+        },
+        {
+          "address": "002b9df8",
+          "raw": "4e800020",
+          "instruction": "blr "
+        }
+      ],
+      "independent_local_section_match": true
+    },
+    {
+      "start": "002ba598",
+      "bytes": 68,
+      "sha256": "2705bf6f21ccc60dbfbd83208f569d472a43504599b6022a5e170f936c0e39ee",
+      "raw": "f821ffc13c6001ab80636710806300047c6307b4f861fff0c841fff0fc40169cfc401018ec2100b2fc20081cd8210030e86100305463003e7c6307b4382100404e800020",
+      "instructions": [
+        {
+          "address": "002ba598",
+          "raw": "f821ffc1",
+          "instruction": "stdu r1, -0x40(r1)"
+        },
+        {
+          "address": "002ba59c",
+          "raw": "3c6001ab",
+          "instruction": "lis r3, 0x1ab"
+        },
+        {
+          "address": "002ba5a0",
+          "raw": "80636710",
+          "instruction": "lwz r3, 0x6710(r3)"
+        },
+        {
+          "address": "002ba5a4",
+          "raw": "80630004",
+          "instruction": "lwz r3, 4(r3)"
+        },
+        {
+          "address": "002ba5a8",
+          "raw": "7c6307b4",
+          "instruction": "extsw r3, r3"
+        },
+        {
+          "address": "002ba5ac",
+          "raw": "f861fff0",
+          "instruction": "std r3, -0x10(r1)"
+        },
+        {
+          "address": "002ba5b0",
+          "raw": "c841fff0",
+          "instruction": "lfd f2, -0x10(r1)"
+        },
+        {
+          "address": "002ba5b4",
+          "raw": "fc40169c",
+          "instruction": "fcfid f2, f2"
+        },
+        {
+          "address": "002ba5b8",
+          "raw": "fc401018",
+          "instruction": "frsp f2, f2"
+        },
+        {
+          "address": "002ba5bc",
+          "raw": "ec2100b2",
+          "instruction": "fmuls f1, f1, f2"
+        },
+        {
+          "address": "002ba5c0",
+          "raw": "fc20081c",
+          "instruction": "fctiw f1, f1"
+        },
+        {
+          "address": "002ba5c4",
+          "raw": "d8210030",
+          "instruction": "stfd f1, 0x30(r1)"
+        },
+        {
+          "address": "002ba5c8",
+          "raw": "e8610030",
+          "instruction": "ld r3, 0x30(r1)"
+        },
+        {
+          "address": "002ba5cc",
+          "raw": "5463003e",
+          "instruction": "slwi r3, r3, 0"
+        },
+        {
+          "address": "002ba5d0",
+          "raw": "7c6307b4",
+          "instruction": "extsw r3, r3"
+        },
+        {
+          "address": "002ba5d4",
+          "raw": "38210040",
+          "instruction": "addi r1, r1, 0x40"
+        },
+        {
+          "address": "002ba5d8",
+          "raw": "4e800020",
+          "instruction": "blr "
+        }
+      ],
+      "independent_local_section_match": true
+    }
+  ]
+}

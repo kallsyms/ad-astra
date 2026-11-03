@@ -1,0 +1,71 @@
+{
+  "time": 1793412617.2937098,
+  "old_name": "d1-visual-semantics-environment-cold013-client-ownerteam002-closed-before-explicit011",
+  "old_id": "1253537d62790b8c562c377b31be69e644e6f8ce52c1ac137e27d350e5fab1de",
+  "new_name": "d1-visual-semantics-environment-cold013-client-ownerteam002-closed",
+  "new_id": "b88882f0ac1902b55621072f8e8e30fbb365fc6d25482fedc70270e39a7d3344",
+  "image": "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+  "equal_settings": {
+    "Image": true,
+    "Path": true,
+    "Args": true,
+    "Config.User": true,
+    "Config.Entrypoint": true,
+    "Config.Cmd": true,
+    "Config.WorkingDir": true,
+    "HostConfig.Runtime": true,
+    "HostConfig.DeviceRequests": true,
+    "HostConfig.Privileged": true,
+    "HostConfig.CapAdd": true,
+    "HostConfig.CapDrop": true,
+    "HostConfig.SecurityOpt": true,
+    "HostConfig.CgroupnsMode": true,
+    "HostConfig.NetworkMode": true,
+    "HostConfig.CpusetCpus": true,
+    "HostConfig.Memory": true,
+    "HostConfig.MemorySwap": true,
+    "HostConfig.Dns": true,
+    "HostConfig.ExtraHosts": true,
+    "HostConfig.IpcMode": true,
+    "HostConfig.ShmSize": true,
+    "HostConfig.Ulimits": true,
+    "HostConfig.Init": true,
+    "effective_mounts": true,
+    "effective_environment": true
+  },
+  "raw_environment_order_held": false,
+  "environment_order_limit": "Docker create reordered25 unique environment keys; every effective key/value is identical, no duplicates",
+  "devices": [
+    {
+      "path": "/dev/nvidia0",
+      "major": 195,
+      "minor": 0
+    },
+    {
+      "path": "/dev/nvidiactl",
+      "major": 195,
+      "minor": 255
+    },
+    {
+      "path": "/dev/nvidia-modeset",
+      "major": 195,
+      "minor": 254
+    },
+    {
+      "path": "/dev/nvidia-uvm",
+      "major": 511,
+      "minor": 0
+    },
+    {
+      "path": "/dev/nvidia-uvm-tools",
+      "major": 511,
+      "minor": 1
+    }
+  ],
+  "environment_sha256": "640bcd3dd3e8f90b799b17365be4ba0535adf53da48b7b6294420e182d70d3cd",
+  "started": false,
+  "old_stopped_preserved": true,
+  "network": "d1-visual-semantics-environment-cold013",
+  "ip": "172.30.234.20",
+  "scope": "Only explicit actual NVIDIA device bindings added; same image/effective environment/mounts, LLVM/Vulkan profile, identity and network. No host changes."
+}

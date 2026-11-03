@@ -1,0 +1,136 @@
+{
+  "id": "P43-current-presentation-obligations1612",
+  "unix": 1793646854.5587578,
+  "status": "finite_source_and_metadata_proposal_only",
+  "inventory_mutation": false,
+  "current_queue": {
+    "master_path": "inventory/master-cases.jsonl",
+    "master_sha256": "1fb678e559ad2c9f8d7a16202fb860374322ebf2b622ce6662c606c13ea4f818",
+    "raw_eligible_pending_presentation": 18,
+    "categories": {
+      "existing_current_relation": 8,
+      "existing_unlabelled_numeric_domain_limits": 3,
+      "missing_P05_history_relation": 1,
+      "remaining_named_claim_rows": 6
+    },
+    "correction": "Earlier progress message overcounted historical links as 10; exact current script yields 8. Accepted 134 is no longer pending in this refreshed master.",
+    "named_claims": [
+      "MissionCommon.presentation.ownership=scene",
+      "MissionCommon.presentation.ownership=activity",
+      "ActivityScoreboardPlayer.Statistics[11]",
+      "ActivityScoreboardPlayer.Statistics[20]",
+      "P-POLICY-startup-presentation",
+      "P-POLICY-presentation-source-ownership"
+    ],
+    "no_mutation": "No master or existing451/294 relation rewrite; no acceptance/status transfer."
+  },
+  "P05_relation_only": {
+    "pointer": "presentation/runtime-semantic-cases.json#/cases/7",
+    "prior_row_sha256": "12374bfce9a9aa9c6a44438e2ae25e30c7aaa714d6a20228f54520ae77c8c533",
+    "proposed_append": {
+      "current_obligation_relation": {
+        "case_id": "presentation::P05-PRIMARY-001",
+        "canonical_case": "presentation::ActivityScoreboardPlayer.Statistics[10]",
+        "canonical_location": "presentation/inventory.json#/statistic_slots/10",
+        "relation": "historical_insensitive_surface_for_accepted_current_role",
+        "scope": "Root161 preserved the first missing Primary widget prerequisite. Root168 later qualifies the same slot10 field with the actual compatible Mission Summary category,23-row descriptor,seed0/nonzero selection weights and visible Primary Weapon Kills6\u21923\u21926.",
+        "remaining": "No repeat trial is required merely for the older missing-widget attempt ID. Its original not-run result stays; ordinary default selection, earned combat, ratio 11 and slot 20 meanings are not inherited.",
+        "historical_status_preserved": "not-run",
+        "no_status_transfer": true,
+        "review_basis": "root-presentation-primary001/root-presentation-primary002"
+      }
+    },
+    "hold": "Every existing field/status/result/history/sibling stays byte-semantically held."
+  },
+  "slot20_source_disposition": {
+    "pointer": "presentation/inventory.json#/statistic_slots/20",
+    "prior": {
+      "id": "ActivityScoreboardPlayer.Statistics[20]",
+      "slot": 20,
+      "width": "optional IEEE754 float32",
+      "claimed_meaning": "solo death counter",
+      "producer": "missionStatisticValues in v2/internal/bap/mission_stats.go",
+      "dynamic_result": "inconclusive",
+      "required_evidence": "exact Results column/widget definition and independently changed value",
+      "evidence": [
+        "presentation/P03-reentry013-review-index.json",
+        "presentation/P03-reentry013-root-review.json"
+      ],
+      "scope": "Main Deaths label insensitive to20; primary labels absent for10/11. No broader no-effect claim.",
+      "root_review": "accepted in root result ledger124"
+    },
+    "finding": "The server mirrors its stored Deaths count to slots 20 and 22; that is producer policy, not independent native death-counter semantics for slot 20. Default descriptor 20 has a nonempty label hash absent from the qualified current 320-entry English bank, group 255; no current basic[0,18,22] or featured groups1/2 recipient selects it. Prior root124 Main Deaths was insensitive to slot 20.",
+    "proposed_claimed_meaning": "Native slot 20 meaning and recipient remain unresolved; current server policy mirrors its stored Deaths count here. No second native solo-death-counter claim.",
+    "proposed_classification": "unknown",
+    "dynamic_result_held": "inconclusive",
+    "current_disposition": "Do not repeat the old Main Deaths or unselected-default hypothesis solely to complete a raw slot. Reopen only for an independently source-qualified named recipient or native producer meaning; do not transfer slot 22 or ratio 11 grades.",
+    "not_inferred": [
+      "No effect/nonvisual/absent everywhere is not established.",
+      "Missing label in this exact bank is not proof no other installed bank/definition names slot 20.",
+      "Group255 exclusion is limited to the qualified current default; other definitions may change slot domains."
+    ]
+  },
+  "installed_default": {
+    "definition": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P05-summary-recipient-source003/definitions/80aa3d87_ref-8080099c_type-10_subtype-00.bin",
+    "definition_sha256": "f1fd664a62157517a98d480fabaf40b26ea1e27211a9a746ad9957d0ab5093c3",
+    "slot20_offset": 1008,
+    "slot20_raw": "66d62ad4811c9dc5811c9dc500ff0500811c9dc5",
+    "label_hash": "66d62ad4",
+    "format_raw": 0,
+    "group_raw": 255,
+    "current_English_lookup": null,
+    "slot22_control": {
+      "hash": "cfc7f8d0",
+      "label": "Deaths",
+      "format_raw": 0,
+      "group_raw": 0
+    },
+    "bank_container_sha256": "3515f61ec568bd9a17c6f62257e74bf5c2f3ea99fc1c6d1450ef7627107e0e5b",
+    "English_sha256": "749970ebe43457afd5b779042aa5ffbd4e9df4a1df98f1ede7d064c2aecad580",
+    "decoder": "tools/client_error_catalog.py::decode_bank",
+    "reuse_limit": "Identity424 checked all12header/23known-row fields against actualP05 native snapshot; trailing row bytes/config bodies not sampled live. This is source/recipient disposition, no native-result promotion."
+  },
+  "comment_correction": {
+    "path": "v2/internal/bap/mission_stats.go",
+    "scope": "Comment-only current producer/native distinction; executable source unchanged.",
+    "before_sha256": "7489b089010ad14f8735c771f473526d89b40cdaca843ccb2eea2b454f13604a",
+    "after_sha256": "2469dc2a7903f4ccd2dcaa8052fd1f8dbea231e2a94e1b5092386795a9f874b1",
+    "inverse_reconstructs_exact_prior424_source": true,
+    "diff": "presentation/P43-slot20-comment1613.diff",
+    "diff_sha256": "e4af33574783731447d025adef3386b43db8e2df511f65905b88e267dafcc566",
+    "checks": "Exact inverse/format/diff review only; no Go build/test for this comment-only edit. Existing runtime435 and its validations remain frozen."
+  },
+  "next_source_work": "Retained mission presentationCues+command identity must establish an actual MissionCommon.presentation endpoint. DarkWithin first-wave45 is generic encounter.activate, not this helper; startup keeps separate captured native source. No false reuse or new gameplay until a genuinely sensitive current policy endpoint exists.",
+  "evidence_pins": [
+    {
+      "path": "presentation/P05-primary001-result.json",
+      "sha256": "9c50f5f33bacdb6ed6f3903184dc63ca882c7fc2fc3d89fbe697aff9fd8ed431",
+      "bytes": 7479
+    },
+    {
+      "path": "presentation/P05-primary002-result.json",
+      "sha256": "cb2a2052593b926778b652726e3ec1c01d1f2f8d4465eb0d45e5d29ad2c86093",
+      "bytes": 18850
+    },
+    {
+      "path": "presentation/P03-reentry013-root-review.json",
+      "sha256": "7d89fcfe0e2644efac06c35e8e5965782c0be767f407448679be6c0a2a17d359",
+      "bytes": 4846
+    },
+    {
+      "path": "presentation/P37-current-obligation-reconciliation451.json",
+      "sha256": "47d3a74629875cc6b3473ea117c8476300e7266bb6c2ce7297ef336a20cdfa1d",
+      "bytes": 15581
+    },
+    {
+      "path": "identity/statistic11-consumer-disposition424.json",
+      "sha256": "e96fe6525f7ca4442aae41081c2e67fc2e4a55dd824e1d1eb43458f4ec4af0ee",
+      "bytes": 6186
+    },
+    {
+      "path": "identity/statistic11-installed-source424.json",
+      "sha256": "c3cc33a361499e188c2e2249fe5f4db09f227bbc81aa99b4bc9eb9f78c08a047",
+      "bytes": 2864
+    }
+  ]
+}

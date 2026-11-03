@@ -1,0 +1,36 @@
+{
+  "module_sha256": "dc7a44fcd38cddb1250a2badcb0ad65e95c24b1f0161b5c73cb3821a1f7996d5",
+  "cases": [
+    {
+      "case": "coherent-19s",
+      "outcome": "pass",
+      "remaining": 96600
+    },
+    {
+      "case": "coherent-179s",
+      "outcome": "pass",
+      "remaining": 600
+    },
+    {
+      "case": "coherent-180s",
+      "outcome": "pass",
+      "remaining": 0
+    },
+    {
+      "case": "remaining-over-configured",
+      "outcome": "refused",
+      "reason": "capture exceeded the bounded native elapsed interval"
+    },
+    {
+      "case": "remaining-negative-signed",
+      "outcome": "refused",
+      "reason": "capture exceeded the bounded native elapsed interval"
+    },
+    {
+      "case": "owner-drift",
+      "outcome": "refused",
+      "reason": "wrong capture receiver class/definition/full owner"
+    }
+  ],
+  "scope": "Existing complete fixture; native ownership/source/coherence unchanged, no runtime proof"
+}

@@ -25,7 +25,7 @@ func grantQuestRelicTx(ctx context.Context, tx *transaction, account, character 
 		OwnerAccountID: account, CharacterID: character, RuntimeKeyHex: runtimeKey,
 		PublicHash: int64(definition.Hash), RawBAPKind: int(kind), Name: definition.Name,
 		Bucket: investment.BucketName(definition.BucketHash), Container: "backpack", StackCount: 1,
-	}, time.Now().UTC().Format(time.RFC3339Nano), true, false)
+	}, time.Now().UTC().Format(time.RFC3339Nano), true, false, grantDeliveryImmediate)
 	return runtimeKey, err
 }
 

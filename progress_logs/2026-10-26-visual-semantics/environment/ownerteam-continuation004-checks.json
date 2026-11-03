@@ -1,0 +1,21 @@
+{
+  "status": "source-only actor callback continuation; offline checks PASS; no live calls or actor-file edits",
+  "created_utc": "2026-10-29T09:34:29.277405+00:00",
+  "source": "ownerteam-continuation004.py.txt",
+  "source_sha256": "3fa6b8dc10811bba6d0f5d518f00dcdc8a353dffdba721999fe0277c66d17bac",
+  "unchanged_observer": "ownerteam-terminal-observer003.py.txt",
+  "unchanged_observer_sha256": "7102015c394354b1acefe8c3d58a9b518ca864992ccd091e185dee54ab754772",
+  "test": "ownerteam-continuation004-test.py.txt",
+  "test_sha256": "fd4c081356507531b29430c59f336ca2cb5165182c7622fc388246041e21d7da",
+  "test_exit": 0,
+  "test_methods": 4,
+  "checks": [
+    "one actor-owned input loop/helper starts and exact stop",
+    "identity drift refuses replacement and stops helper",
+    "original deadline mismatch before helper/input",
+    "empty-message helper-stop exception remains failure"
+  ],
+  "test_stderr_sha256": "84f445da802b013c0ab2a3171bf0f97b08deed7c27be6715937896cf6402a591",
+  "contract": "Actor solely supplies/executes guard, screenshot, bounded_action, start_helper and stop_helper. Guard stable identity excludes volatile combat fields. No native receiver guard/input after terminal trigger; screenshot process brackets remain actor-owned.",
+  "publication_or_controller_by_ENV": false
+}

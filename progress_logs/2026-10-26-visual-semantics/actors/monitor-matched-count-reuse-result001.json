@@ -1,0 +1,27 @@
+{
+  "format_version": 1,
+  "status": "root_reviewed_scoped_observational_reuse",
+  "root_review": 223,
+  "canonical_case": "actors::go.bap.PlayerMonitorSense.MatchedCount",
+  "covered_source_ids": [
+    "sym_4384a78fa9b479c743210aac"
+  ],
+  "review_receipt": "monitor-matched-count-root-independent-review001.json",
+  "review_receipt_sha256": "261f0216e4eb6afd3b4e12df6da53d418382812e12d3c2e99eba688797791748",
+  "scope": "Root223 observational reuse only: historical solo Warsat ring crossings report MatchedCount0/1/0/1 beside visible GuardiansLinked0/1/0/1; the negative run also reports MatchedCount1 while Linked0. This associates sensed filtered count with the crossing context, not a HUD setter or causal widget dependency. AnyMatched/AllMatched, empty-filter, multiplayer and Unknown08 remain unverified. No new runtime.",
+  "evidence": [
+    "../equipment/actors-f28-existing-evidence-candidate001.json",
+    "captures/rpcs3/analysis/20261015-warsat-linked-players/counter-native-positive.json",
+    "captures/rpcs3/analysis/20261015-warsat-linked-players/counter-publication-negative.json",
+    "captures/ps3/analysis/20261015-guardians-linked/native-evidence.json"
+  ],
+  "new_runtime_case": false,
+  "not_promoted": [
+    "PlayerMonitorSense.AnyMatched",
+    "PlayerMonitorSense.AllMatched",
+    "PlayerMonitorState.Unknown08",
+    "causal GuardiansLinked setter",
+    "empty-filter truth",
+    "multiplayer cardinality"
+  ]
+}

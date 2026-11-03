@@ -1,0 +1,162 @@
+{
+  "id": "tower-public-host-discovery-policy014",
+  "time_unix": 1793535974.9403148,
+  "status": "Focused behavior/race and pinned BAP staticcheck passed; no native validation claimed for this policy.",
+  "problem": "Public discovery advertised a host's peer record before that host had an admitted, bootstrapped, loaded world; a native peer could legitimately fall back to self-hosting.",
+  "change": "Only NEW public-room candidates require a live room host/world, registered world slot and 40-byte identity, completed initial bootstrap/scoreboard, and nonnegative retained Current. Existing-bound polls retain their generation. Capacity/peer-record/name checks continue unchanged.",
+  "classification": "Conservative server discovery policy; no decoded retail readiness flag or guaranteed shared mesh.",
+  "base": {
+    "source_manifest_sha256": "feef6494cea58a80c7f741363d1358d212068287bc2580e01bf1886a1b1907cb",
+    "source": "/tmp/d1-tower-native-fallback130/plain005",
+    "validated_runtime": "normal005 phase1 self-host coherence + subsequent native guest shared room",
+    "runtime_reviews": [
+      "parallel-runtime-review011.json",
+      "sequential-runtime-review013.json"
+    ]
+  },
+  "source": {
+    "root": "/tmp/d1-tower-public-host-policy014/plain014",
+    "files": 2559,
+    "manifest_remote": "/tmp/d1-tower-public-host-policy014/effective-source014.json",
+    "manifest_sha256": "3074828ce2711e083b4ddd6e0e2cf404e4a3b1e3daac3a1443d1a17b4cb25263",
+    "post_validation_all_pins": "PASS",
+    "selected": [
+      {
+        "path": "v2/internal/bap/tower_instance.go",
+        "bytes": 16221,
+        "sha256": "66e22cb3625036809222ed781d4877b132e11c47f479273c015c2056c7ac6871"
+      },
+      {
+        "path": "v2/internal/bap/world_capacity_test.go",
+        "bytes": 8446,
+        "sha256": "cf8f8b6ff51ac579361aa92f2436c1d68733d12d03fb503028ffa968813daf3e"
+      },
+      {
+        "path": "v2/internal/bap/tower_public_discovery_test.go",
+        "bytes": 4579,
+        "sha256": "6cb1ed006c74596c997324ba2f671cec28f99469d585bebf85472ccf63c73d4e"
+      },
+      {
+        "path": "v2/internal/bap/public_peer_details_test.go",
+        "bytes": 29366,
+        "sha256": "66b2479abf66fb25d72b0e65895e48179fa2d36ed2cd343d26b834024ad446ed"
+      }
+    ]
+  },
+  "validation": {
+    "baseline014": {
+      "command": [
+        "go",
+        "test",
+        "-overlay",
+        "/tmp/d1-tower-public-host-policy014/baseline-overlay014.json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestTowerPublicDiscovery",
+        "-count=1",
+        "-json"
+      ],
+      "rc": 1,
+      "started_unix": 1793535590.673619,
+      "finished_unix": 1793535637.2560277,
+      "log_sha256": "55996eb60f6512770c3e91f0e5fa5ffb1332c1d6ddcca9f4403f6250b4adc4b5",
+      "top_pass": 0,
+      "including_subtests": 2,
+      "failed": [
+        "TestTowerPublicDiscoveryWaitsForActualHostBootstrapAndCurrent",
+        "TestTowerPublicDiscoveryExcludesDeadRetiredAndUnadmittedHosts/world-closed",
+        "TestTowerPublicDiscoveryExcludesDeadRetiredAndUnadmittedHosts/missing-stream",
+        "TestTowerPublicDiscoveryExcludesDeadRetiredAndUnadmittedHosts/missing-identity",
+        "TestTowerPublicDiscoveryExcludesDeadRetiredAndUnadmittedHosts/missing-current",
+        "TestTowerPublicDiscoveryExcludesDeadRetiredAndUnadmittedHosts/negative-current",
+        "TestTowerPublicDiscoveryExcludesDeadRetiredAndUnadmittedHosts/host-not-member",
+        "TestTowerPublicDiscoveryExcludesDeadRetiredAndUnadmittedHosts",
+        ""
+      ],
+      "expected_failure": true
+    },
+    "focused014": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^Test(TowerPublicDiscovery|TowerCapacity|PeerDetails|SharedTower(SimultaneousNativeHosts|PublicGuestMust|DirectReservationDoes|GuestPreserves|AdmittedGuest|GuestFirstC03|GuestAdmissionWait|PublicReservation))",
+        "-count=1",
+        "-json"
+      ],
+      "rc": 0,
+      "started_unix": 1793535637.2563574,
+      "finished_unix": 1793535686.2720506,
+      "log_sha256": "ecdc674262996306546e1c6299f0611af24eb0af07958c54e2f04907755cedd3",
+      "top_pass": 31,
+      "including_subtests": 58,
+      "failed": [],
+      "expected_failure": false
+    },
+    "race014": {
+      "command": [
+        "go",
+        "test",
+        "-race",
+        "./v2/internal/bap",
+        "-run",
+        "^Test(TowerPublicDiscovery|TowerCapacity|PeerDetailsDelayedDeparture|SharedTowerSimultaneous)",
+        "-count=1",
+        "-json"
+      ],
+      "rc": 0,
+      "started_unix": 1793535720.0423055,
+      "finished_unix": 1793535806.1281703,
+      "log_sha256": "718097e1c7236ad22498f84a6946e7067d17a988e6cc1b16375f86a733210e30",
+      "top_pass": 8,
+      "including_subtests": 16,
+      "failed": []
+    },
+    "staticcheck014": {
+      "command": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "rc": 0,
+      "started_unix": 1793535806.1285236,
+      "finished_unix": 1793535892.7997897,
+      "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60",
+      "top_pass": 0,
+      "including_subtests": 0,
+      "failed": []
+    }
+  },
+  "limits": [
+    "No native PeerSetup phase or UnknownAC meaning assigned.",
+    "Direct-fireteam admission, native host fallback, incoming profiles and existing-bound poll behavior unchanged.",
+    "Existing capacity tests now explicitly seed loaded hosts; the new separate test exercises actual C03, initial bootstrap publication and normal Current feedback before offering the same host.",
+    "One synthetic resource6 reentry fixture gained only explicit bootstrap/scoreboard prerequisites; production resource6 logic unchanged.",
+    "No server build or further paired replay for014; prior normal005 binary/source/runtime remain immutable.",
+    "No audit grade, frozen denominator, source census, inventory or master refresh."
+  ],
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/public-host-input014.json",
+      "sha256": "49d6df8810344fb71ea89b72751d7ec451eff4fee412bc2d168da91173b50cb9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/public-host-policy014.patch",
+      "sha256": "7d41d3c70aadbad0427d7e55091c97c056b28573c28b77d454a0f819ef1e66d0"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/public-host-diff014.json",
+      "sha256": "e360fa644d8a364e1a6dfb6c016bb2ad8ff4154546068529d25dfb0df1888bff"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/parallel-runtime-review011.json",
+      "sha256": "7cb6a1b5094d68665fc62e91e949cc49f3a0c7fdd0eb15d08bbaec904181b074"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/sequential-runtime-review013.json",
+      "sha256": "a0a640d7020b40e876a12b41e5cf994fc3ee42cb1f16011411f2ed01304af92c"
+    }
+  ]
+}

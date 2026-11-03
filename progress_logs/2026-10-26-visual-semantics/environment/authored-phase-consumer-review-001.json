@@ -1,0 +1,76 @@
+{
+  "time": 1793139322.335222,
+  "status": "bounded read-only source finding; no runtime/build/mutation",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "artifacts": [
+    {
+      "path": "lifetime-getter-window.txt",
+      "bytes": 8825,
+      "sha256": "36df4abc4ff3c3877dbc30fda519b52dadcdd3a7cb54826501cf3bd51d5be1af"
+    },
+    {
+      "path": "phase-hash-caller-3724f4.txt",
+      "bytes": 3800,
+      "sha256": "4bb9262d35ca2b6ec2dbf30799ced12495d180a0c9b6c11d4835c524846e6f8b"
+    },
+    {
+      "path": "phase-hash-getter-refs.json",
+      "bytes": 293,
+      "sha256": "df156ee711ac32048e8f654229cce0a64fccd5ff1b43d6b788ea9068452be466"
+    },
+    {
+      "path": "phase-hash-immediate-caller.txt",
+      "bytes": 1680,
+      "sha256": "3408423592ab45abca107db79e05e694b1c24d9472aa6788a5749835682c8c36"
+    },
+    {
+      "path": "phase-hash-wrapper-refs.json",
+      "bytes": 97,
+      "sha256": "cc8befdbf77453193d0560ecbef5ae844fdae6e3fe29227676b98dadfd644bb7"
+    },
+    {
+      "path": "phase002-outgoing-incidents.json",
+      "bytes": 557,
+      "sha256": "e96513cea1b4b4a21154a8bf7bccf21a58be4df9b89247588d8ba764b9d91299"
+    }
+  ],
+  "total_bytes": 15252,
+  "findings": [
+    "00c07fbc resolves component type16 through00155cb4 and copies component+110 to output, using811c9dc5 default. This maps to F16 authority+8 PhaseHash.",
+    "The only direct caller found is002e355c in002e3544, which copies that output to its own output. The next direct caller003724f4 stores it in a large record at+b1b8. Adjacent code reads+628 from001da240's result and copies a512-byte string. The record's final consumer/role is unresolved; no renderer/UI binding established.",
+    "The adjacent00c08078 getter copies component+114, a separate MapBubble field. No +10c PhaseIndex read was found in this bounded getter window; no global absence claim.",
+    "ActivityPhaseIncident2938 is a server->client SAIncident copied from selected activity index/current-or-next PhaseHash at committed scene entry or City phase announcement. This is distinct from the F16 Phase enum.",
+    "Closed accepted Phase002 emitted only one outgoing incident2426 and zero2938. PhaseHash remained EmptyDefinitionHash and PhaseIndex3 during its measured block; no independent effect for either follows."
+  ],
+  "source_case_ids": [
+    "ENV.FIELD.ActivityLifetimeState.PhaseIndex",
+    "ENV.FIELD.ActivityLifetimeState.PhaseHash",
+    "ENV.FIELD.ActivityPhaseIncident.ActivityIndex",
+    "ENV.FIELD.ActivityPhaseIncident.PhaseHash"
+  ],
+  "source_ids": [
+    "sym_e4e375dda2f7963e625dbf65",
+    "sym_5a750d33d5acfdb07d265819",
+    "sym_a3e8c63276edf1ba96573d89",
+    "sym_7a77e9b4a54aad01ef721423"
+  ],
+  "remaining_boundary": "Need direct PhaseHash/PhaseIndex authored-condition or incident2938 native receiver joined to a reversible visible behavior. Getter/copy and server event scheduling are insufficient. No trial proposed.",
+  "classification": "All four named consumers remain pending; this is supporting source evidence, not nonvisual exclusion or a new case.",
+  "native_receipt": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/authored-phase-consumer-001/receipt.json",
+  "native_receipt_sha256": "a7dd0dc5fe561d55a6dafbf9a44a33fcc6324096860f49bc18eea24847eb3615",
+  "go_sources": [
+    {
+      "path": "v2/internal/bap/activity_incident.go",
+      "sha256": "554b7d9d46ba7cc0c0610bf8acc1486694be149e6b288cfc918f366fa0d8c5cf"
+    },
+    {
+      "path": "v2/internal/bap/activity_phase_scene.go",
+      "sha256": "fca487eff1daa9475786a5deffcbb34a3ab4cafdae67fbdfc2368067354bdbbb"
+    },
+    {
+      "path": "v2/internal/bap/city_publication.go",
+      "sha256": "92fa0db0a540dfe88a0cadef84bb37e3f21cf26bcf8855e9605fd0b024733003"
+    }
+  ],
+  "accepted_phase_scope": "environment/lifetime-phase-accepted-002.json; held authored identity fields are not promoted"
+}

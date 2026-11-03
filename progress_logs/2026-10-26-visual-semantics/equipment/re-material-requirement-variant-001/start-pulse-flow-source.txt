@@ -1,0 +1,105 @@
+tools/rpcs3ctl.py lines 77..98
+77: D1_PAD_BUTTON_BITS = {
+78:     "dpad_up": 0,
+79:     "up": 0,
+80:     "dpad_down": 1,
+81:     "down": 1,
+82:     "dpad_left": 2,
+83:     "left": 2,
+84:     "dpad_right": 3,
+85:     "right": 3,
+86:     "start": 4,
+87:     "select": 5,
+88:     "ps": 6,
+89:     "cross": 7,
+90:     "square": 8,
+91:     "circle": 9,
+92:     "triangle": 10,
+93:     "l1": 11,
+94:     "r1": 12,
+95:     "l3": 13,
+96:     "r3": 14,
+97:     "l2": 15,
+98:     "r2": 16,
+tools/rpcs3ctl.py lines 610..638
+610:     def d1_pad_set(
+611:         self,
+612:         *,
+613:         port: int = 0,
+614:         enabled: bool = True,
+615:         connected: bool = True,
+616:         buttons: int = 0,
+617:         lx: int = 128,
+618:         ly: int = 128,
+619:         rx: int = 128,
+620:         ry: int = 128,
+621:         l2: int = 0,
+622:         r2: int = 0,
+623:         ttl_ms: int = 1000,
+624:         sequence: int | None = None,
+625:     ) -> None:
+626:         if sequence is None:
+627:             sequence = next_pad_sequence()
+628:         values = (port, int(enabled), int(connected), buttons, lx, ly, rx, ry, l2, r2, ttl_ms, sequence)
+629:         self._request(bytes([D1_PAD_OP_SET]) + struct.pack("<BBBIBBBBBBHI", *values))
+630: 
+631:     def d1_pad_clear(self, port: int = 0) -> None:
+632:         self._request(bytes([D1_PAD_OP_CLEAR]) + struct.pack("<B", port))
+633: 
+634:     def d1_pad_get(self, port: int = 0) -> dict[str, Any]:
+635:         payload = self._request(bytes([D1_PAD_OP_GET]) + struct.pack("<B", port))
+636:         if len(payload) < 22:
+637:             raise RuntimeError("invalid D1 pad get response")
+638:         enabled, connected, buttons, lx, ly, rx, ry, l2, r2, ttl_ms, sequence, age_ms = struct.unpack(
+tools/rpcs3ctl.py lines 2147..2161
+2147:     def save_review_screenshot(self, index: int, label: str, source: Path | None = None) -> str | None:
+2148:         if self.output_dir is None or self.args.dry_run:
+2149:             return None
+2150:         self.output_dir.mkdir(parents=True, exist_ok=True)
+2151:         destination = self.output_dir / f"{index:03d}-{flow_safe_label(label)}.png"
+2152:         if source and source.is_file():
+2153:             shutil.copy2(source, destination)
+2154:         else:
+2155:             screenshot(destination, self.args.full_screen, self.args.pid, require_window=not self.args.full_screen)
+2156:         return str(destination)
+2157: 
+2158:     def ensure_pad_client(self) -> PineClient:
+2159:         if self.pad_client is None:
+2160:             self.pad_client = PineClient(self.args.ipc_port)
+2161:         return self.pad_client
+tools/rpcs3ctl.py lines 2437..2471
+2437: 
+2438:     def execute_press(self, action: str, spec: Any) -> dict[str, Any]:
+2439:         if isinstance(spec, dict):
+2440:             buttons = flow_button_names(spec.get("buttons", spec.get("button")))
+2441:             duration = flow_seconds(spec.get("duration"), 0.08 if action == "press" else 0.25)
+2442:             port = int(spec.get("port", self.args.port))
+2443:             preconnect = flow_seconds(spec.get("preconnect"), 0.10)
+2444:             neutral_ttl_ms = int(spec.get("neutral_ttl_ms", self.default("pad_neutral_ttl_ms", 30000)))
+2445:         else:
+2446:             buttons = flow_button_names(spec)
+2447:             duration = 0.08 if action == "press" else 0.25
+2448:             port = self.args.port
+2449:             preconnect = 0.10
+2450:             neutral_ttl_ms = int(self.default("pad_neutral_ttl_ms", 30000))
+2451:         if not buttons:
+2452:             raise ValueError(f"{action} expects a button or buttons")
+2453:         if self.args.dry_run:
+2454:             return {"buttons": buttons, "duration": duration, "port": port, "preconnect": preconnect}
+2455:         mask = pad_button_mask(buttons)
+2456:         client = self.ensure_pad_client()
+2457:         client.d1_pad_set(port=port, ttl_ms=max(int(preconnect * 1000) + neutral_ttl_ms, 500))
+2458:         if preconnect > 0:
+2459:             time.sleep(preconnect)
+2460:         client.d1_pad_set(
+2461:             port=port,
+2462:             buttons=mask,
+2463:             l2=255 if mask & (1 << D1_PAD_BUTTON_BITS["l2"]) else 0,
+2464:             r2=255 if mask & (1 << D1_PAD_BUTTON_BITS["r2"]) else 0,
+2465:             ttl_ms=max(int(duration * 1000) + 500, 500),
+2466:         )
+2467:         try:
+2468:             time.sleep(duration)
+2469:         finally:
+2470:             client.d1_pad_set(port=port, ttl_ms=max(neutral_ttl_ms, 500))
+2471:         return {"buttons": buttons, "duration": duration, "port": port, "preconnect": preconnect}

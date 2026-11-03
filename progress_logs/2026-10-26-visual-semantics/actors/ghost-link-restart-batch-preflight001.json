@@ -1,0 +1,277 @@
+{
+  "status": "offline exact batch passed",
+  "actual_writer_input": "/tmp/actors-ghost-restart-writer.json",
+  "success": {
+    "calls": [
+      [
+        "inspect",
+        "initial",
+        {}
+      ],
+      [
+        "square",
+        "S1"
+      ],
+      [
+        "inspect",
+        "S1-policy",
+        {}
+      ],
+      [
+        "capture",
+        "completed-baseline",
+        {
+          "baseline_id": "GRESTART001-completed"
+        }
+      ],
+      [
+        "publish",
+        "equal-R1",
+        {
+          "baseline_id": "GRESTART001-completed",
+          "field": "/RestartRevision",
+          "value": 1
+        }
+      ],
+      [
+        "inspect",
+        "equal-policy",
+        {}
+      ],
+      [
+        "publish",
+        "newer-R2",
+        {
+          "baseline_id": "GRESTART001-completed",
+          "field": "/RestartRevision",
+          "value": 2
+        }
+      ],
+      [
+        "inspect",
+        "newer-policy",
+        {}
+      ],
+      [
+        "square",
+        "S2"
+      ],
+      [
+        "inspect",
+        "S2-policy",
+        {}
+      ],
+      [
+        "inspect",
+        "cleanup-policy",
+        {}
+      ],
+      [
+        "capture",
+        "cleanup-baseline",
+        {
+          "baseline_id": "GRESTART001-cleanup"
+        }
+      ],
+      [
+        "publish",
+        "cleanup-disabled",
+        {
+          "baseline_id": "GRESTART001-cleanup",
+          "field": "/Enabled",
+          "value": false
+        }
+      ]
+    ],
+    "pictures": [
+      [
+        "S1-armed",
+        1,
+        "armed",
+        false
+      ],
+      [
+        "S1-completed",
+        1,
+        "complete",
+        false
+      ],
+      [
+        "A-completed-baseline",
+        1,
+        "complete",
+        true
+      ],
+      [
+        "N-equal-R1",
+        1,
+        "complete",
+        true
+      ],
+      [
+        "B-newer-R2-rearmed",
+        2,
+        "armed",
+        true
+      ],
+      [
+        "S2-armed",
+        2,
+        "armed",
+        false
+      ],
+      [
+        "S2-completed",
+        2,
+        "complete",
+        false
+      ],
+      [
+        "Z-disabled-monotonic",
+        2,
+        "disabled",
+        false
+      ]
+    ],
+    "cleanup": {
+      "publication_uncertain": false,
+      "wrote": true,
+      "monotonic_revision": 2,
+      "result": {
+        "activity": "",
+        "before": {
+          "RestartRevision": 2,
+          "Enabled": true
+        },
+        "captured_baseline": {
+          "RestartRevision": 2,
+          "Enabled": true
+        },
+        "catalog": "fallen-saber",
+        "character_key": "200000000ef35ec8",
+        "committed": {
+          "RestartRevision": 2,
+          "Enabled": false
+        },
+        "committed_record_bits": 36,
+        "committed_record_evidence": "re-encoded retained authority; original S05 trace is independent required evidence",
+        "committed_record_hex": "6000000080",
+        "current": {
+          "Ordinal": 120,
+          "Hash": 305419896,
+          "Index": 120,
+          "Kind": 0,
+          "Mode": 0
+        },
+        "epoch": 0,
+        "generation": 7,
+        "occurrence": 2,
+        "requested": {
+          "Enabled": false,
+          "RestartRevision": 2
+        },
+        "response_context": 3,
+        "response_context_after": 4,
+        "selection": {
+          "ActivityHash": 0,
+          "ActivityType": 0
+        },
+        "sensor_clock": {
+          "Sequence": 3,
+          "At": "0001-01-01T00:00:00Z",
+          "Frame": 0
+        },
+        "sensor_sequence": 3,
+        "sensor_sequence_after": 4,
+        "session_id": "owned-token-session",
+        "tick_interval_milliseconds": 0
+      }
+    }
+  },
+  "uncertain_write": {
+    "calls": [
+      [
+        "inspect",
+        "initial",
+        {}
+      ],
+      [
+        "square",
+        "S1"
+      ],
+      [
+        "inspect",
+        "S1-policy",
+        {}
+      ],
+      [
+        "capture",
+        "completed-baseline",
+        {
+          "baseline_id": "GRESTART001-completed"
+        }
+      ],
+      [
+        "publish",
+        "equal-R1",
+        {
+          "baseline_id": "GRESTART001-completed",
+          "field": "/RestartRevision",
+          "value": 1
+        }
+      ],
+      [
+        "inspect",
+        "equal-policy",
+        {}
+      ],
+      [
+        "publish",
+        "newer-R2",
+        {
+          "baseline_id": "GRESTART001-completed",
+          "field": "/RestartRevision",
+          "value": 2
+        }
+      ]
+    ],
+    "pictures": [
+      [
+        "S1-armed",
+        1,
+        "armed",
+        false
+      ],
+      [
+        "S1-completed",
+        1,
+        "complete",
+        false
+      ],
+      [
+        "A-completed-baseline",
+        1,
+        "complete",
+        true
+      ],
+      [
+        "N-equal-R1",
+        1,
+        "complete",
+        true
+      ]
+    ],
+    "cleanup": {
+      "publication_uncertain": true,
+      "wrote": false,
+      "monotonic_revision": 1
+    }
+  },
+  "native_phase_checks": [
+    "complete",
+    "not armed",
+    "incoherent unready",
+    "prior acknowledgement unready"
+  ],
+  "limits": "No PINE, controller, live prompt or scan is qualified by this offline rehearsal."
+}

@@ -1,0 +1,215 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"reflect"
+	"testing"
+	"time"
+)
+
+// Existing admitted-world fixture, ordinary source command producer, then the
+// real queued writer and complete S05 reparse. This is an offline publisher
+// test, not evidence that a live receiver applied a Boolean or revision.
+func visualPublicCaptureTrial(t *testing.T) (*visualProbeFixture, *activityInstance, *Session, visualSemanticsProbeRequest) {
+	t.Helper()
+	main, source, site, event, _ := warsatCaptureTrial(t)
+	core := source.selectedCore
+	for _, command := range site.commands(event, core, 100, time.Now(), true, true) {
+		if command.controller == site.Spawner {
+			state := command.state.(ObjectInitialState)
+			state.Generation = 9
+			command.state = state
+		}
+		core.retainMissionSensorState(command.controller.key(), command.state)
+	}
+	event.published, event.publishedPhase, event.publishedWave = core, publicEventDefend, 0
+	event.NativeCapture = &publicEventCaptureProgress{FractionCode: 1, OwnerTeam: -2, ResetRevision: 3, ObservedAt: time.Now().UnixMilli()}
+	core.Senses[site.Spawner.key()] = warsatCaptureRecord(site, 1, -2, 1)
+	source.outbound = make(chan outboundBatch, 8)
+	source.conn = &storyPartialWriteConn{}
+	source.cryptoReady, source.crypto = true, newSessionCryptoFromPlaintext(sessionPlaintext())
+	fixture := &visualProbeFixture{}
+	request := visualSemanticsProbeRequest{CaseID: "capture-A", Action: "capture", Scope: "activity", Domain: "public_capture",
+		ExpectedSessionID: source.id, Catalog: "moon_world", Registry: site.Spawner.key().Key, Family: 4,
+		SensorName: site.Spawner.Name, BaselineID: "moon-capture", DeadlineUnixMilli: time.Now().Add(30 * time.Second).UnixMilli()}
+	request.Parameters = visualCaptureParameters(t, 3, false)
+	return fixture, main.activity, source, request
+}
+
+func visualCaptureParameters(t *testing.T, revision int32, held bool) json.RawMessage {
+	t.Helper()
+	blob, err := json.Marshal(visualPublicCaptureParameters{Occurrence: 1, ObjectGeneration: 9,
+		ExpectedResetRevision: &revision, ExpectedHoldReset: &held})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return blob
+}
+
+func visualCaptureApply(t *testing.T, fixture *visualProbeFixture, activity *activityInstance, source *Session, request visualSemanticsProbeRequest) (any, error) {
+	t.Helper()
+	activity.mu.Lock()
+	defer activity.mu.Unlock()
+	source.mu.Lock()
+	return fixture.applyPublicCaptureLocked(request, activity, source, source.mu.Unlock)
+}
+
+func TestVisualPublicCaptureActualWriterPreservesSingleFieldAndMonotonicCleanup(t *testing.T) {
+	fixture, activity, source, request := visualPublicCaptureTrial(t)
+	if _, err := visualCaptureApply(t, fixture, activity, source, request); err != nil {
+		t.Fatal(err)
+	}
+	before := source.selectedCore.MissionAuthority[visualPublicCaptureKey].(ObjectInitialState)
+	otherAuthorities := map[StorySensorKey]missionSensorState{}
+	for key, state := range source.selectedCore.MissionAuthority {
+		if key != visualPublicCaptureKey {
+			otherAuthorities[key] = state
+		}
+	}
+	steps := []struct {
+		id       string
+		field    string
+		value    string
+		revision int32
+		held     bool
+	}{
+		{"N", "/ResetRevision", "4", 4, false},
+		{"B", "/HoldReset", "true", 4, true},
+		{"C", "/ResetRevision", "5", 5, true},
+		{"D", "/HoldReset", "false", 5, false},
+		{"E", "/ResetRevision", "6", 6, false},
+	}
+	previousRevision, previousHeld := int32(3), false
+	for _, step := range steps {
+		t.Run(step.id, func(t *testing.T) {
+			request.CaseID, request.Action = "capture-"+step.id, "publish"
+			request.Field, request.Value = step.field, json.RawMessage(step.value)
+			request.Parameters = visualCaptureParameters(t, previousRevision, previousHeld)
+			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+			defer cancel()
+			done := make(chan error, 1)
+			go func() {
+				_, err := visualCaptureApply(t, fixture, activity, source, request)
+				done <- err
+			}()
+			batch := nextStoryBatch(t, ctx, source)
+			rows := feedbackBatchRows(t, batch)
+			records := feedbackRecordKeys(t, rows)
+			if len(rows) != 1 || len(records) != 1 || records[visualPublicCaptureKey].Bits == 0 {
+				t.Fatal("writer did not contain exactly the selected F4", len(rows), len(records))
+			}
+			// The standard parser reaches the complete original record. Native
+			// schema decoding is a separate prebuild check, not a retained-state echo.
+			parsed, err := parseSensorInitializationRecords(rows[0].Body)
+			if err != nil || len(parsed.Records) != 1 || parsed.Records[0].Key != visualPublicCaptureKey {
+				t.Fatal("actual S05 body did not reparse completely", err)
+			}
+			t.Logf("PUBLIC_CAPTURE_WIRE leg=%s body_hex=%x record_bits=%d record_hex=%x", step.id,
+				rows[0].Body, records[visualPublicCaptureKey].Bits, records[visualPublicCaptureKey].Data)
+			if err := finishStoryBatch(source, batch); err != nil {
+				t.Fatal(err)
+			}
+			if err := <-done; err != nil {
+				t.Fatal(err)
+			}
+			current := source.selectedCore.MissionAuthority[visualPublicCaptureKey].(ObjectInitialState)
+			argument, err := visualPublicCaptureArgument(&current)
+			if err != nil || argument.ResetRevision != step.revision || argument.HoldReset != step.held {
+				t.Fatal("one-field authority did not commit", argument, err)
+			}
+			expectedBlob, _ := json.Marshal(before)
+			var expected ObjectInitialState
+			_ = json.Unmarshal(expectedBlob, &expected)
+			expectedArgument, _ := visualPublicCaptureArgument(&expected)
+			expectedArgument.ResetRevision, expectedArgument.HoldReset = step.revision, step.held
+			if !reflect.DeepEqual(current, expected) {
+				t.Fatal("ordinary preparation changed an unrelated object field")
+			}
+			for key, state := range otherAuthorities {
+				if !reflect.DeepEqual(source.selectedCore.MissionAuthority[key], state) {
+					t.Fatal("capture adapter changed another controller", key)
+				}
+			}
+			world := source.selectedCore.PublicWorld.Scenes[8].Authority[visualPublicCaptureKey]
+			if !reflect.DeepEqual(world, current) {
+				t.Fatal("successful whole write did not commit the same replacement authority")
+			}
+			previousRevision, previousHeld = step.revision, step.held
+		})
+	}
+	last := source.selectedCore.MissionAuthority[visualPublicCaptureKey].(ObjectInitialState)
+	lastArgument, _ := visualPublicCaptureArgument(&last)
+	if lastArgument.HoldReset || lastArgument.ResetRevision != 6 {
+		t.Fatal("cleanup lowered revision or failed to restore the authored Boolean")
+	}
+}
+
+func TestVisualPublicCaptureRefusesExpiredOrChangedQueuedOwner(t *testing.T) {
+	for _, change := range []string{"expiry", "wave", "owner", "filter", "generation", "progress_source"} {
+		t.Run(change, func(t *testing.T) {
+			fixture, activity, source, request := visualPublicCaptureTrial(t)
+			if _, err := visualCaptureApply(t, fixture, activity, source, request); err != nil {
+				t.Fatal(err)
+			}
+			request.CaseID, request.Action = "queued-"+change, "publish"
+			request.Field, request.Value = "/ResetRevision", json.RawMessage("4")
+			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+			defer cancel()
+			done := make(chan error, 1)
+			go func() {
+				_, err := visualCaptureApply(t, fixture, activity, source, request)
+				done <- err
+			}()
+			batch := nextStoryBatch(t, ctx, source)
+			source.mu.Lock()
+			switch change {
+			case "expiry":
+				fixture.PublicCaptures[request.BaselineID].CapturedAt = time.Now().Add(-46 * time.Second).UnixMilli()
+			case "wave":
+				activity.publicEvents.Events[8].Wave = 1
+			case "owner":
+				source.selectedCore.PeerWithdrawn = true
+			case "filter":
+				source.selectedCore.MissionAuthority[StorySensorKey{0x25211add, 33, 222}] = ObjectFilterState{}
+			case "generation":
+				source.resourceJoinGeneration++
+			case "progress_source":
+				key := StorySensorKey{0x25211add, 32, 0}
+				state := source.selectedCore.MissionAuthority[key].(PlayerObjectiveState)
+				state.ProgressSource = nil
+				source.selectedCore.MissionAuthority[key] = state
+			}
+			source.mu.Unlock()
+			if err := finishStoryBatch(source, batch); !errors.Is(err, errStoryStreamPending) {
+				t.Fatal("changed queued scope was written", change, err)
+			}
+			if err := <-done; err == nil {
+				t.Fatal("changed queued scope was accepted")
+			}
+			if batch.messages[0].missionPublication.written.Load() {
+				t.Fatal("refused writer committed a world receipt")
+			}
+		})
+	}
+}
+
+func TestVisualPublicCaptureRejectsUnsupportedFieldsAndDownwardRestore(t *testing.T) {
+	for _, field := range []string{"/Revision", "/Unknown0C", "/Filter", "/ResetRevision", "/HoldReset"} {
+		fixture, activity, source, request := visualPublicCaptureTrial(t)
+		if _, err := visualCaptureApply(t, fixture, activity, source, request); err != nil {
+			t.Fatal(err)
+		}
+		before, _ := json.Marshal(source.selectedCore.MissionAuthority[visualPublicCaptureKey])
+		request.Action, request.Field, request.Value = "publish", field, json.RawMessage("null")
+		if _, err := visualCaptureApply(t, fixture, activity, source, request); err == nil {
+			t.Fatal("unsupported/null field accepted", field)
+		}
+		after, _ := json.Marshal(source.selectedCore.MissionAuthority[visualPublicCaptureKey])
+		if !bytes.Equal(before, after) || len(source.outbound) != 0 {
+			t.Fatal("refusal changed authority or queued bytes")
+		}
+	}
+}

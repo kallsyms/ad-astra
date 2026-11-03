@@ -1,0 +1,17 @@
+--- a/v2/internal/bap/mission_stats.go
++++ b/v2/internal/bap/mission_stats.go
+@@ -262,9 +262,11 @@
+ }
+ 
+ // 808008d0 -> player[0] 808006e0 -> sparse real32[23]. This delta only
+-// changes validated counters: kills, primary/precision fractions and counts, and the
+-// two native solo death counters. The record's enclosing stream supplies its
+-// epoch and sequence; no capture clock or another player's stats are copied.
++// changes validated counter projections: kills, primary/precision fractions and
++// counts, and the stored Deaths value in slots 20 and 22. Slot 20's native meaning
++// and recipient remain unqualified; slot 22's default Results Deaths column is
++// separately observed. The enclosing stream supplies epoch and sequence;
++// no capture clock or another player's stats are copied.
+ func buildMissionStatsSensorState(key StorySensorKey, stats missionStats, initialize bool) ([]byte, error) {
+ 	if key.Variant != 15 {
+ 		return nil, fmt.Errorf("statistics require a scoreboard sensor")

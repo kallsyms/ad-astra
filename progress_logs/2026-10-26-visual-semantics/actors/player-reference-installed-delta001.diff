@@ -1,0 +1,548 @@
+--- build11/v2/internal/bap/mission_control_sensors.go
++++ player-reference/v2/internal/bap/mission_control_sensors.go
+@@ -114,7 +114,9 @@
+ }
+ 
+ func (p PlayerSensorReferenceFilterPredicate) writeFilter(w *SchemaBitWriter) error {
+-	if p.Player.Family != 12 || p.Player.Index < 0 || p.Player.Registry == EmptyDefinitionHash {
++	// Private diagnostic copy: the exact canonical null is a native lookup no-op.
++	if p.Player != nullSensorReference() &&
++		(p.Player.Family != 12 || p.Player.Index < 0 || p.Player.Registry == EmptyDefinitionHash) {
+ 		return fmt.Errorf("player filter requires an allocated family12 reference")
+ 	}
+ 	if err := writeObjectFilterHeader(w, 0x808005f2, p.Operation); err != nil {
+--- build11/v2/internal/bap/visual_semantics_player_reference_fixture.go
++++ player-reference/v2/internal/bap/visual_semantics_player_reference_fixture.go
+@@ -0,0 +1,246 @@
++package bap
++
++// Private disposable experiment only. Production source never loads this file.
++// The original Hash predicate is retained. A fixed Exclude1 predicate changes
++// only between canonical null and the exact owned player reference. Final
++// restoration removes that separately disclosed setup predicate.
++
++import (
++	"bytes"
++	"context"
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"reflect"
++	"time"
++)
++
++const visualPlayerReferenceToken uint32 = 0x1c450a3d
++const visualPlayerReferenceName = "sp_placement_array._object_filter"
++
++var visualPlayerReferenceKey = StorySensorKey{Key: 0x4c63792c, Variant: 33, Index: 67}
++var visualPlayerReferenceOwned = SensorReference{Registry: 0x4786c0e0, Family: 12, Index: 5}
++
++type visualPlayerReferenceSnapshot struct {
++	Retained  PlayerSensorState `json:"retained"`
++	Effective PlayerSensorState `json:"effective"`
++	Console   json.RawMessage   `json:"console"`
++	Filter    json.RawMessage   `json:"filter"`
++	Original  bool              `json:"original"`
++	Player    SensorReference   `json:"player"`
++}
++
++func visualPlayerReferenceState(original bool, player SensorReference) ObjectFilterState {
++	predicates := []ObjectFilterPredicate{HashFilterPredicate{Unknown00: 0, Hash: visualPlayerReferenceToken}}
++	if !original {
++		predicates = append(predicates, PlayerSensorReferenceFilterPredicate{Operation: ObjectFilterExclude, Player: player})
++	}
++	return ObjectFilterState{Predicates: predicates}
++}
++
++func visualPlayerReferenceCurrent(core *selectedAccountCore, key StorySensorKey) (visualPlayerReferenceSnapshot, error) {
++	snapshot := visualPlayerReferenceSnapshot{Player: nullSensorReference()}
++	if core.Catalog != "devils-lair" || key != visualPlayerReferenceKey ||
++		core.primaryPlayerSensorKey() != (StorySensorKey{Key: 0x4786c0e0, Variant: 12, Index: 5}) ||
++		core.Join.Identity.CharacterKey == 0 {
++		return snapshot, fmt.Errorf("player reference requires the exact owned Lair controller")
++	}
++	player, ok := core.MissionAuthority[core.primaryPlayerSensorKey()].(missionPlayerState)
++	if !ok || player.CharacterKey != core.Join.Identity.CharacterKey {
++		return snapshot, fmt.Errorf("owned player authority is missing")
++	}
++	snapshot.Retained, snapshot.Effective = player.PlayerSensorState, core.currentMissionPlayer(core.primaryPlayerSensorKey())
++	if snapshot.Effective.CharacterKey != player.CharacterKey ||
++		!reflect.DeepEqual(snapshot.Retained.ObjectTokens, []uint32{visualPlayerReferenceToken}) ||
++		!reflect.DeepEqual(snapshot.Effective.ObjectTokens, snapshot.Retained.ObjectTokens) {
++		return snapshot, fmt.Errorf("exact held player token or character changed")
++	}
++	console, ok := core.MissionAuthority[StorySensorKey{Key: 0x4c63792c, Variant: 4, Index: 66}].(ObjectInitialState)
++	if !ok || !console.Enabled || console.Generation <= 0 {
++		return snapshot, fmt.Errorf("qualified Lair console is not retained")
++	}
++	filters := 0
++	for _, argument := range console.Arguments {
++		if filter := argument.Filter; filter != nil {
++			filters++
++			if filter.Field0 != ObjectFilterRequireExternal || filter.Field2 != 0 || filter.Field3 ||
++				filter.Reference == nil || *filter.Reference != visualPlayerReferenceKey {
++				return snapshot, fmt.Errorf("held console requirement/reference changed")
++			}
++		}
++	}
++	filter, ok := core.MissionAuthority[key].(ObjectFilterState)
++	if !ok || filters != 1 || len(filter.Predicates) < 1 || len(filter.Predicates) > 2 {
++		return snapshot, fmt.Errorf("filter is outside original or qualified scaffold")
++	}
++	hash, ok := filter.Predicates[0].(HashFilterPredicate)
++	if !ok || hash.Unknown00 != 0 || hash.Hash != visualPlayerReferenceToken {
++		return snapshot, fmt.Errorf("original first Hash predicate changed")
++	}
++	snapshot.Original = len(filter.Predicates) == 1
++	if !snapshot.Original {
++		player, ok := filter.Predicates[1].(PlayerSensorReferenceFilterPredicate)
++		if !ok || player.Operation != ObjectFilterExclude ||
++			player.Player != nullSensorReference() && player.Player != visualPlayerReferenceOwned {
++			return snapshot, fmt.Errorf("second predicate is not the fixed Exclude player-reference scaffold")
++		}
++		snapshot.Player = player.Player
++	}
++	var err error
++	snapshot.Console, err = json.Marshal(console)
++	if err == nil {
++		snapshot.Filter, err = json.Marshal(filter)
++	}
++	return snapshot, err
++}
++
++func visualPlayerReferenceCommand(request visualSemanticsProbeRequest, baseline visualProbeBaseline, current visualPlayerReferenceSnapshot) (storySensorCommand, error) {
++	if request.Domain != "player_filter_reference" || baseline.Domain != request.Domain || baseline.Key != visualPlayerReferenceKey {
++		return storySensorCommand{}, fmt.Errorf("player reference command requires its exact captured domain and F33")
++	}
++	var captured visualPlayerReferenceSnapshot
++	if err := visualProbeDecode(baseline.State, &captured); err != nil {
++		return storySensorCommand{}, err
++	}
++	if !captured.Original || !bytes.Equal(current.Console, captured.Console) ||
++		!reflect.DeepEqual(current.Retained, captured.Retained) || !reflect.DeepEqual(current.Effective, captured.Effective) ||
++		len(request.SetupState) != 0 || len(request.Parameters) != 0 {
++		return storySensorCommand{}, fmt.Errorf("held original, console or player changed")
++	}
++	original, player := false, nullSensorReference()
++	switch request.Action {
++	case "setup":
++		if !current.Original || request.Field != "" || len(request.Value) != 0 {
++			return storySensorCommand{}, fmt.Errorf("setup appends Exclude with canonical null only to the captured original")
++		}
++	case "publish":
++		var useOwned *bool
++		if current.Original || request.Field != "/UseOwnedPlayer" ||
++			visualProbeDecode(request.Value, &useOwned) != nil || useOwned == nil {
++			return storySensorCommand{}, fmt.Errorf("publish selects only canonical null or the exact owned player")
++		}
++		if *useOwned {
++			player = visualPlayerReferenceOwned
++		}
++	case "restore":
++		if request.Field != "" || len(request.Value) != 0 {
++			return storySensorCommand{}, fmt.Errorf("restore accepts only the full captured original")
++		}
++		original = true
++	default:
++		return storySensorCommand{}, fmt.Errorf("player reference supports setup, publish and original restore")
++	}
++	state := visualPlayerReferenceState(original, player)
++	// The decoded capture owns independent player slices. Do not retain aliases
++	// into a live authority while the command waits for the final writer lock.
++	before := current
++	before.Retained, before.Effective = captured.Retained, captured.Effective
++	before.Console = append(json.RawMessage(nil), current.Console...)
++	before.Filter = append(json.RawMessage(nil), current.Filter...)
++	after := before
++	after.Original, after.Player = original, player
++	var err error
++	after.Filter, err = json.Marshal(state)
++	if err != nil {
++		return storySensorCommand{}, err
++	}
++	return storySensorCommand{Role: 1, Registry: baseline.Key.Key, Name: visualPlayerReferenceName, Family: 33,
++		State: state, PublicationGuard: &visualPlayerReferencePublicationGuard{
++			Baseline: baseline, Before: before, After: after, Deadline: request.DeadlineUnixMilli}}, nil
++}
++
++type visualPlayerReferencePublicationGuard struct {
++	Baseline      visualProbeBaseline
++	Before, After visualPlayerReferenceSnapshot
++	Deadline      int64
++	BeforeChecked bool
++}
++
++func (guard *visualPlayerReferencePublicationGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
++	if err := (visualProbePublicationGuard{Baseline: guard.Baseline}).validateStoryPublication(session, core); err != nil {
++		return err
++	}
++	if time.Now().UnixMilli() >= guard.Deadline {
++		return fmt.Errorf("player reference publication deadline expired")
++	}
++	current, err := visualPlayerReferenceCurrent(core, guard.Baseline.Key)
++	if err != nil {
++		return err
++	}
++	expected := guard.Before
++	if guard.BeforeChecked {
++		expected = guard.After
++	}
++	if !reflect.DeepEqual(current, expected) {
++		return fmt.Errorf("player reference publication drifted from the exact planned transition")
++	}
++	guard.BeforeChecked = true
++	return nil
++}
++
++// The caller holds Session.mu and activity.mu. Every return releases Session.mu.
++func (fixture *visualProbeFixture) applyPlayerReferenceLocked(request visualSemanticsProbeRequest, activity *activityInstance, session *Session, core *selectedAccountCore, contextRecord map[string]any) (any, error) {
++	wire := session.restorationWire()
++	command := storySensorCommand{Role: 1, Registry: request.Registry, Name: request.SensorName, Family: request.Family}
++	key, err := command.sensorKey(core.Catalog)
++	if err != nil || request.Scope != "activity" || request.Domain != "player_filter_reference" ||
++		request.Catalog != "devils-lair" || request.Registry != visualPlayerReferenceKey.Key ||
++		request.Family != 33 || request.SensorName != visualPlayerReferenceName || key != visualPlayerReferenceKey ||
++		request.ExpectedSessionID != session.id || wire.current == nil || wire.current.Index != 152 {
++		session.mu.Unlock()
++		return nil, fmt.Errorf("player reference requires the exact owned Current152 F33")
++	}
++	current, err := visualPlayerReferenceCurrent(core, key)
++	if err != nil {
++		session.mu.Unlock()
++		return nil, err
++	}
++	if request.Action == "capture" {
++		_, exists := fixture.Baselines[request.BaselineID]
++		if exists || !current.Original || request.Field != "" || len(request.Value) != 0 ||
++			len(request.SetupState) != 0 || len(request.Parameters) != 0 {
++			session.mu.Unlock()
++			return nil, fmt.Errorf("capture requires the untouched original and an unused baseline")
++		}
++		state, err := json.Marshal(current)
++		if err != nil {
++			session.mu.Unlock()
++			return nil, err
++		}
++		fixture.Baselines[request.BaselineID] = visualProbeBaseline{Session: session, Core: core, Activity: activity,
++			Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence, Epoch: wire.sensorEpoch,
++			Current: *wire.current, Key: key, Domain: request.Domain, State: state}
++		contextRecord["baseline"] = current
++		session.mu.Unlock()
++		return contextRecord, nil
++	}
++	baseline, exists := fixture.Baselines[request.BaselineID]
++	if !exists || baseline.Key != key || baseline.Domain != request.Domain || baseline.Activity != activity ||
++		(visualProbePublicationGuard{Baseline: baseline}).validateStoryPublication(session, core) != nil {
++		session.mu.Unlock()
++		return nil, fmt.Errorf("filter baseline no longer owns the exact admission")
++	}
++	command, err = visualPlayerReferenceCommand(request, baseline, current)
++	session.mu.Unlock()
++	if err != nil {
++		return nil, err
++	}
++	contextRecord["before"], contextRecord["captured_original"] = current, baseline.State
++	contextRecord["requested_filter"] = command.State
++	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "request_sha256": fixture.RequestSHA,
++		"request": request, "result": contextRecord})
++	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++	defer cancel()
++	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, []storySensorCommand{command}); err != nil {
++		return contextRecord, err
++	}
++	session.mu.Lock()
++	defer session.mu.Unlock()
++	contextRecord["committed"] = core.MissionAuthority[key]
++	contextRecord["sensor_sequence_after"], contextRecord["response_context_after"] = wire.sensorSequence, wire.responseContext
++	if record, err := core.MissionAuthority[key].record(true); err == nil {
++		contextRecord["retained_record_bits"], contextRecord["retained_record_hex"] = record.Bits, hex.EncodeToString(record.Data)
++		contextRecord["record_limit"] = "Re-encoded retained state only; original outgoingS05 and native cache required independently."
++	}
++	return contextRecord, nil
++}
+--- build11/v2/internal/bap/visual_semantics_player_reference_fixture_test.go
++++ player-reference/v2/internal/bap/visual_semantics_player_reference_fixture_test.go
+@@ -0,0 +1,271 @@
++package bap
++
++import (
++	"context"
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"reflect"
++	"testing"
++	"time"
++)
++
++func visualPlayerReferenceTestInput(t *testing.T) (visualSemanticsProbeRequest, visualProbeBaseline, visualPlayerReferenceSnapshot) {
++	t.Helper()
++	request, baseline, _ := visualPlayerTokensTestInput(t, []uint32{visualPlayerReferenceToken})
++	baseline.Key, baseline.Domain = visualPlayerReferenceKey, "player_filter_reference"
++	current, err := visualPlayerReferenceCurrent(baseline.Core, baseline.Key)
++	if err != nil {
++		t.Fatal(err)
++	}
++	baseline.State, err = json.Marshal(current)
++	if err != nil {
++		t.Fatal(err)
++	}
++	request.Action, request.Domain = "setup", baseline.Domain
++	request.Registry, request.Family, request.SensorName = baseline.Key.Key, 33, visualPlayerReferenceName
++	request.Field, request.Value = "", nil
++	return request, baseline, current
++}
++
++func visualPlayerReferenceWrite(t *testing.T, baseline visualProbeBaseline, command storySensorCommand, stage, expectedHex string, expectedBits int) {
++	t.Helper()
++	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
++	defer cancel()
++	done := make(chan error, 1)
++	go func() { done <- baseline.Activity.projectStoryCommands(ctx, stage, []storySensorCommand{command}) }()
++	batch := nextStoryBatch(t, ctx, baseline.Session)
++	rows := feedbackBatchRows(t, batch)
++	if len(rows) != 1 || rows[0].RowKind != SASensorAuthUpdate {
++		t.Fatal("filter command did not emit one complete S05 response")
++	}
++	parsed, err := parseSensorInitializationRecords(rows[0].Body)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var target *initialSensorRecord
++	for _, row := range parsed.Records {
++		if row.Key == baseline.Key {
++			if target != nil {
++				t.Fatal("duplicate filter publication")
++			}
++			record := row.initialSensorRecord
++			target = &record
++		} else if row.Key.Variant != 15 {
++			t.Fatalf("filter update emitted an uncontrolled record: %+v", row.Key)
++		}
++	}
++	// These bytes come from the separately retained ELF NativeSchemaReader
++	// fixtures, not a second invocation of the Go encoder under test.
++	if target == nil || target.Bits != expectedBits || hex.EncodeToString(target.Data) != expectedHex {
++		t.Fatalf("actual outgoing filter differs from native fixture: %+v", target)
++	}
++	guard := command.PublicationGuard.(*visualPlayerReferencePublicationGuard)
++	if !guard.BeforeChecked {
++		t.Fatal("projector omitted the precommit guard")
++	}
++	connection := baseline.Session.conn.(*storyPartialWriteConn)
++	writes := connection.writes
++	if err := finishStoryBatch(baseline.Session, batch); err != nil {
++		t.Fatal(err)
++	}
++	if err := <-done; err != nil || connection.writes <= writes || !baseline.Activity.storyApplied[stage] {
++		t.Fatal("guarded whole-write acknowledgement missing", err)
++	}
++	if err := command.PublicationGuard.validateStoryPublication(baseline.Session, baseline.Core); err != nil {
++		t.Fatal("post-write guard rejected the exact committed filter", err)
++	}
++	if !reflect.DeepEqual(baseline.Core.MissionAuthority[baseline.Key], command.State) {
++		t.Fatal("retained filter differs from actual written state")
++	}
++	t.Logf("PLAYER_REFERENCE_WRITER stage=%s body_hex=%s record_hex=%s bits=%d actual_writes=%d",
++		stage, hex.EncodeToString(rows[0].Body), expectedHex, expectedBits, connection.writes-writes)
++}
++
++func TestVisualPlayerReferenceActualWriterNativeFixturesAndOriginalRestore(t *testing.T) {
++	request, baseline, current := visualPlayerReferenceTestInput(t)
++	originalPlayer := current.Retained
++	originalConsole := append(json.RawMessage(nil), current.Console...)
++	for index, leg := range []struct {
++		action, field, value, expected string
++		bits                           int
++	}{
++		{"setup", "", "", "cb010012a48e22851ee020017ca811c9dc500fffe0", 163},
++		{"publish", "/UseOwnedPlayer", "false", "cb010012a48e22851ee020017ca811c9dc500fffe0", 163},
++		{"publish", "/UseOwnedPlayer", "true", "cb010012a48e22851ee020017ca4786c0e01b000a0", 163},
++		{"publish", "/UseOwnedPlayer", "false", "cb010012a48e22851ee020017ca811c9dc500fffe0", 163},
++		{"restore", "", "", "c7010012a48e22851e80", 73},
++	} {
++		var err error
++		current, err = visualPlayerReferenceCurrent(baseline.Core, baseline.Key)
++		if err != nil {
++			t.Fatal(err)
++		}
++		request.Action, request.Field, request.Value = leg.action, leg.field, json.RawMessage(leg.value)
++		command, err := visualPlayerReferenceCommand(request, baseline, current)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if command.Family != 33 || command.PlayerTokens != nil || command.Restart || command.ActorArguments != nil || command.DeviceTargets != nil {
++			t.Fatal("adapter crossed its typed F33-only scope")
++		}
++		visualPlayerReferenceWrite(t, baseline, command, fmt.Sprintf("operation-leg-%d", index), leg.expected, leg.bits)
++		after, err := visualPlayerReferenceCurrent(baseline.Core, baseline.Key)
++		if err != nil || !reflect.DeepEqual(after.Retained, originalPlayer) || !reflect.DeepEqual(after.Console, originalConsole) {
++			t.Fatal("F33 publication changed the held player or console", err)
++		}
++	}
++}
++
++func TestVisualPlayerReferenceRejectsUncontrolledTransitions(t *testing.T) {
++	for _, edit := range []func(*visualSemanticsProbeRequest, *visualPlayerReferenceSnapshot){
++		func(r *visualSemanticsProbeRequest, _ *visualPlayerReferenceSnapshot) {
++			r.Parameters = json.RawMessage("{}")
++		},
++		func(r *visualSemanticsProbeRequest, _ *visualPlayerReferenceSnapshot) {
++			r.SetupState = json.RawMessage("{}")
++		},
++		func(r *visualSemanticsProbeRequest, _ *visualPlayerReferenceSnapshot) {
++			r.Action, r.Field, r.Value = "publish", "/UseOwnedPlayer", json.RawMessage("false")
++		},
++		func(_ *visualSemanticsProbeRequest, s *visualPlayerReferenceSnapshot) { s.Effective.Team++ },
++		func(_ *visualSemanticsProbeRequest, s *visualPlayerReferenceSnapshot) {
++			s.Console = json.RawMessage("{}")
++		},
++	} {
++		request, baseline, current := visualPlayerReferenceTestInput(t)
++		edit(&request, &current)
++		if _, err := visualPlayerReferenceCommand(request, baseline, current); err == nil {
++			t.Fatal("uncontrolled setup/player/console transition accepted")
++		}
++	}
++	for _, value := range []string{"-1", "0", "1", "2", "null", "{}", "[0]", "false true", `"owned"`} {
++		request, baseline, current := visualPlayerReferenceTestInput(t)
++		current.Original, current.Player = false, nullSensorReference()
++		current.Filter, _ = json.Marshal(visualPlayerReferenceState(false, nullSensorReference()))
++		request.Action, request.Field, request.Value = "publish", "/UseOwnedPlayer", json.RawMessage(value)
++		if _, err := visualPlayerReferenceCommand(request, baseline, current); err == nil {
++			t.Fatal("unqualified reference selection accepted", value)
++		}
++	}
++}
++
++func TestVisualPlayerReferenceQueuedGuardRejectsInPlacePlayerDrift(t *testing.T) {
++	request, baseline, current := visualPlayerReferenceTestInput(t)
++	command, err := visualPlayerReferenceCommand(request, baseline, current)
++	if err != nil {
++		t.Fatal(err)
++	}
++	guard := command.PublicationGuard.(*visualPlayerReferencePublicationGuard)
++	if err := guard.validateStoryPublication(baseline.Session, baseline.Core); err != nil {
++		t.Fatal(err)
++	}
++	baseline.Core.MissionAuthority[baseline.Key] = command.State
++	if err := guard.validateStoryPublication(baseline.Session, baseline.Core); err != nil {
++		t.Fatal(err)
++	}
++	playerKey := baseline.Core.primaryPlayerSensorKey()
++	player := baseline.Core.MissionAuthority[playerKey].(missionPlayerState)
++	player.ObjectTokens[0] ^= 1
++	if err := guard.validateStoryPublication(baseline.Session, baseline.Core); err == nil {
++		t.Fatal("queued writer accepted an in-place held token mutation")
++	}
++	player.ObjectTokens[0] ^= 1
++	baseline.Core.MissionAuthority[baseline.Key] = visualPlayerReferenceState(false, visualPlayerReferenceOwned)
++	if err := guard.validateStoryPublication(baseline.Session, baseline.Core); err == nil {
++		t.Fatal("queued writer accepted another player reference")
++	}
++	baseline.Core.MissionAuthority[baseline.Key] = command.State
++	guard.Deadline = time.Now().UnixMilli() - 1
++	if err := guard.validateStoryPublication(baseline.Session, baseline.Core); err == nil {
++		t.Fatal("queued writer accepted expired request")
++	}
++}
++
++func TestVisualPlayerReferenceQueuedScopeFailureRetainsUncertainResult(t *testing.T) {
++	request, baseline, _ := visualPlayerReferenceTestInput(t)
++	request.CaseID, request.BaselineID = "queued-scope-refusal", "original-filter"
++	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{request.BaselineID: baseline}}
++	type outcome struct {
++		result any
++		err    error
++	}
++	done := make(chan outcome, 1)
++	baseline.Activity.mu.Lock()
++	defer baseline.Activity.mu.Unlock()
++	baseline.Session.mu.Lock()
++	go func() {
++		result, err := fixture.applyPlayerReferenceLocked(request, baseline.Activity, baseline.Session, baseline.Core, map[string]any{})
++		done <- outcome{result, err}
++	}()
++	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
++	defer cancel()
++	batch := nextStoryBatch(t, ctx, baseline.Session)
++	connection := baseline.Session.conn.(*storyPartialWriteConn)
++	writes := connection.writes
++	baseline.Session.mu.Lock()
++	baseline.Session.resourceJoinGeneration++
++	baseline.Session.mu.Unlock()
++	if err := finishStoryBatch(baseline.Session, batch); err == nil {
++		t.Fatal("actual queued writer accepted changed admission ownership")
++	}
++	result := <-done
++	if result.err == nil || result.result == nil || connection.writes != writes {
++		t.Fatal("queued failure lost uncertainty or wrote stale bytes", result.err)
++	}
++	if !reflect.DeepEqual(baseline.Core.MissionAuthority[baseline.Key], visualPlayerReferenceState(false, nullSensorReference())) {
++		t.Fatal("fixture no longer exercises the already-committed uncertain-state case")
++	}
++	t.Log("PLAYER_REFERENCE_QUEUED_REFUSAL no_bytes=true state_committed=true result_non_nil=true; inspect before recovery")
++}
++
++func TestVisualPlayerReferenceCurrentRejectsOtherReferenceAndOperation(t *testing.T) {
++	for _, state := range []ObjectFilterState{
++		visualPlayerReferenceState(false, SensorReference{Registry: 0x4786c0e0, Family: 12, Index: 6}),
++		{Predicates: []ObjectFilterPredicate{
++			HashFilterPredicate{Unknown00: 0, Hash: visualPlayerReferenceToken},
++			PlayerSensorReferenceFilterPredicate{Operation: ObjectFilterInclude, Player: visualPlayerReferenceOwned},
++		}},
++	} {
++		_, baseline, _ := visualPlayerReferenceTestInput(t)
++		baseline.Core.MissionAuthority[baseline.Key] = state
++		if _, err := visualPlayerReferenceCurrent(baseline.Core, baseline.Key); err == nil {
++			t.Fatal("unqualified reference or changed fixed operation accepted")
++		}
++	}
++}
++
++func TestVisualPlayerReferencePartialWriteRetainsUncertainStaging(t *testing.T) {
++	request, baseline, _ := visualPlayerReferenceTestInput(t)
++	request.CaseID, request.BaselineID = "partial-reference", "original-filter"
++	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{request.BaselineID: baseline}}
++	type outcome struct {
++		result any
++		err    error
++	}
++	done := make(chan outcome, 1)
++	baseline.Activity.mu.Lock()
++	defer baseline.Activity.mu.Unlock()
++	baseline.Session.mu.Lock()
++	go func() {
++		result, err := fixture.applyPlayerReferenceLocked(request, baseline.Activity, baseline.Session, baseline.Core, map[string]any{})
++		done <- outcome{result, err}
++	}()
++	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
++	defer cancel()
++	batch := nextStoryBatch(t, ctx, baseline.Session)
++	connection := baseline.Session.conn.(*storyPartialWriteConn)
++	connection.fail = true
++	writes := connection.writes
++	if err := finishStoryBatch(baseline.Session, batch); err == nil {
++		t.Fatal("partial socket write was reported successful")
++	}
++	result := <-done
++	if result.err == nil || result.result == nil || connection.writes <= writes || baseline.Activity.storyApplied["visual-probe/"+request.CaseID] {
++		t.Fatal("partial write lost uncertainty or gained success receipt", result.err)
++	}
++	if !reflect.DeepEqual(baseline.Core.MissionAuthority[baseline.Key], visualPlayerReferenceState(false, nullSensorReference())) {
++		t.Fatal("test no longer exercises ordinary committed core staging")
++	}
++	t.Log("PLAYER_REFERENCE_PARTIAL_REFUSAL state_staged=true successful_receipt=false result_non_nil=true; no blind retry")
++}
+--- build11/v2/internal/bap/visual_semantics_probe_fixture.go
++++ player-reference/v2/internal/bap/visual_semantics_probe_fixture.go
+@@ -399,6 +399,9 @@
+ 		session.mu.Unlock()
+ 		return nil, fmt.Errorf("mutation/capture requires exact session ID and baseline ID")
+ 	}
++	if request.Domain == "player_filter_reference" {
++		return fixture.applyPlayerReferenceLocked(request, activity, session, core, contextRecord)
++	}
+ 	if request.Domain == "player_tokens" {
+ 		return fixture.applyPlayerTokensLocked(request, activity, session, core, contextRecord)
+ 	}

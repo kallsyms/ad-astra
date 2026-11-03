@@ -1,0 +1,40 @@
+{
+  "format_version": 1,
+  "status": "complete",
+  "root_review": 231,
+  "canonical_case": "actors::go.bap.PlayerEffectFilterPredicate.Operation",
+  "covered_source_ids": [
+    "sym_f722c4cd8d543881bbb1a171"
+  ],
+  "inventory_exact_changed_field_index": 151,
+  "all_other_inventory_rows_and_keys_unchanged": true,
+  "all_prior_runtime_cases_unchanged": true,
+  "runtime_case": "actors::runtime.f33.effect_operation_shielded",
+  "result": "effect-operation-result001.json",
+  "immutable_sealed_result_sha256": "9bb298762252f3a07ac1f258ff75d1d6da9d10bec375053de2de5688035c372f",
+  "sealed_result_not_rewritten": true,
+  "review_receipt": "effect-operation-root-independent-review001.json",
+  "review_sha256": "ffb36f7b51d2e7526ea058301d2437407f4b74c5600900f46bb5a548bd24687d",
+  "independent_original_review": "../equipment/effect-operation-original-independent-review001.json",
+  "source_comment_only": {
+    "path": "v2/internal/bap/mission_control_sensors.go",
+    "before_sha256": "0341e7d644572be16980429bc26b733f0866af1ab0ad98a200c566428b9d47ae",
+    "after_sha256": "137dbf24665b3021eae257e07351c539ea1ec84f535683b8be18caf491886457",
+    "exact_added_comment": "// With Identifier e40065e2 fixed, Include/Exclude/Include reverses that label\n// for the same recipient; this does not cover other predicates or a shared enum.\n",
+    "behavior_changed": false,
+    "frozen_build18_unchanged": true
+  },
+  "before": {
+    "inventory": "ca31f30cea3903a0cf8cdbc4fd5efe76655aa7ae7dcd2337edce0bdf2582a3f4",
+    "runtime": "6c434052df6a8e55b651a582f91f1218a55418c67b0207388b500c7f7891dadd",
+    "remaining": "bea0f861c3773236b23e69f6852fa7ecbe4efbb02e3a2da8a4b388bcbca1e277"
+  },
+  "after": {
+    "inventory": "119ef7af70c4e6f7036ae89fe940e7978dcbe7d1876ad403b3cc26f54134fa39",
+    "runtime": "d1a01105d53c3ddcdfd66150bff2e4512bba40f8a16c229ffc765d7e4bf2ae04",
+    "remaining": "442d32e45c2854b2b5b3d04c065c05dee8f764f3ca63ea9bb98573dce351bfe5"
+  },
+  "no_enum_Identifier_count_or_other_predicate_promotion": true,
+  "runtime_stopped_and_restored": true,
+  "no_new_runtime": true
+}

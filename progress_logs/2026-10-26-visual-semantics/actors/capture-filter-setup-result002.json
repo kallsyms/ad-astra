@@ -1,0 +1,106 @@
+{
+  "status": "setup_only_no_semantic_requests",
+  "case": "CAPTURE_FILTER002",
+  "closed": 1793270722.868274,
+  "instance": "moon-patrol-ad40fe8c3cd422ad9f152dd7c5e75e4f",
+  "session": "activity-e11331f4-8f83-4873-ae2f-ed90574a98aa",
+  "private_requests": 0,
+  "assistance": false,
+  "travel": false,
+  "Ghost": false,
+  "Filter_result": "not tested",
+  "OwnerTeam_result": "not observed",
+  "failure": {
+    "stage": "filter-context-rejected",
+    "time": 1793269985.8284767,
+    "refusal": "Moon Filter source/full reference changed",
+    "sample": {
+      "registry": {
+        "index": 147,
+        "offset": 32,
+        "stride": 256,
+        "address": 869677312
+      },
+      "span": [
+        376,
+        687,
+        622926557
+      ],
+      "entries": [],
+      "bindings": {
+        "222": {
+          "pair": [
+            1794777493,
+            0,
+            2155874076
+          ],
+          "allocation": {
+            "handle": 1794777493,
+            "bank": 977,
+            "descriptor": 808314176,
+            "storage": 1619496192,
+            "stride": 12,
+            "mask": 4294967295,
+            "slot": 1619501052,
+            "displacement": 534620,
+            "address": 1618966432
+          },
+          "receiver": 1618966432,
+          "header": [
+            2161500968,
+            740,
+            2155873950
+          ],
+          "sensor_handle": 301195444,
+          "linked": {
+            "handle": 301195444,
+            "bank": 927,
+            "descriptor": 808310976,
+            "storage": 1621864576,
+            "stride": 72,
+            "mask": 0,
+            "slot": 1621877536,
+            "displacement": 0,
+            "address": 1621877536
+          },
+          "sensor_header": [
+            622926557,
+            553648350,
+            4294967295,
+            2155874128
+          ],
+          "pending": [
+            0,
+            0
+          ],
+          "map_slice": 4294967295
+        }
+      }
+    }
+  },
+  "actual_global_maps": {
+    "222": 4294967295,
+    "226": 4294967295
+  },
+  "source_correction": "Unsupported synthetic80802750 assertion; actual A resource descriptor [80d5e328,2e4,8080069e], runtime controller schema80800750. B descriptor/cache not observed in failed sample.",
+  "original_journal_sha256": "6081997915981fdd0b8e1d37ad5c064a93ed5d8b2883f2fea1011993edc670a7",
+  "format_limit": "Literal backslash-n between JSON objects; original preserved. Later reader correction uses real newline.",
+  "containers": [
+    {
+      "name": "d1-visual-semantics-actors-20261026-client",
+      "status": "exited",
+      "pid": 0
+    },
+    {
+      "name": "d1-visual-semantics-actors-20261026-server",
+      "status": "exited",
+      "pid": 0
+    }
+  ],
+  "request_absent": true,
+  "receipts_bytes": 0,
+  "closure": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/capture-filter002/automatic-closure.json",
+  "trace": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/server/traces-capture-filter002/decrypted_bap.jsonl",
+  "video": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/client/capture-filter002-original.mp4",
+  "limits": "No field negative, allocation absence, timing or UI conclusion; exact early refused source values retained."
+}

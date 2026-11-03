@@ -1,0 +1,88 @@
+{
+  "date": "2026-10-28",
+  "status": "source_only_exact_metadata_accessor_bound_visible_recipient_unqualified",
+  "case_ids": [
+    "presentation::ObjectTimerArgument.Enabled",
+    "presentation::ObjectTimerArgument.Timer",
+    "presentation::ObjectTimerArgument.Unknown20"
+  ],
+  "source_ids": [
+    "sym_7e146f1814e670d2b9e43837",
+    "sym_cea0879dec09aac3a548d71d",
+    "sym_0102957c62a92329f104493b"
+  ],
+  "previous_boundary": "P02-object-timer-source-readiness001.json",
+  "pristine_native_source": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf",
+    "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "method": "Read-only file windows, Capstone5.0.3 PPC32 big endian, and existing package_native_types.py index decoder. No process access, Ghidra project, package extraction or serving build."
+  },
+  "sealed_source_capsule": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P02-object-timer-source001",
+    "manifest": "P02-object-timer-source-manifest002.json",
+    "manifest_sha256": "788961d4c2e189617bee1279223eaa915d9ce38a08caf2104bcb1bd6ba1963b0",
+    "files": 13,
+    "bytes": 316147,
+    "mode": "files0444; directory0555"
+  },
+  "durable_native_binding": {
+    "path": "P02-object-timer-native-binding002.json",
+    "sha256": "dd66e46622b60b76d5880d909264d9e942a79562c73461031c3da867a451ae77",
+    "bytes": 26780,
+    "contains": "Exact type/index/GUID joins, registration-base lifetime check, class stores, complete11-row timer method table, abstract single-method row and full00c830a0 accessor raw bytes/instructions."
+  },
+  "exact_accessor": {
+    "runtime_class": "8080215b",
+    "runtime_guid": "7a7afb71",
+    "registry_row": "018c0a68",
+    "method_table": "0136e150",
+    "method_count": 11,
+    "method_index": 5,
+    "method_row": "0136e1a0",
+    "signature": "8e449b11",
+    "flags": "02000001",
+    "opd": "018856c0",
+    "code": "00c830a0",
+    "gates": "Returns false unless runtime+20 Enabled and runtime+40 Unknown20 are both nonzero. Runtime+40 is argument808027e9+20; it is outside the28-byte timer core.",
+    "source_resolution": "Resolves definition/config from the receiver's full handle and offset at+0/+4 using the native pool formula.",
+    "record": {
+      "output+0": "definition+114 byte",
+      "output+8": "Initializedffffffff; may receive definition+110 after optional-value checks and00107b34 type validation against global018ded64. The definition+10c relative string path is also checked. No authored label/icon meaning is assigned.",
+      "output+c": "definition+108 word"
+    },
+    "numeric_limit": "This accessor does not read the timer's+e8 fraction or+ec seconds. Separate reflected methods7/8 return those scalar outputs, but no final numeric HUD reader is joined."
+  },
+  "abstract_interface_join": {
+    "schema": "808022e1",
+    "guid": "85b84712",
+    "parent": "8080065b",
+    "native_size": 24,
+    "type_global": "018f1894",
+    "type_object": "01bcdf08",
+    "static_pointer_guid_pair": "0137fde0",
+    "registry_row": "018c0300",
+    "table": "01368100",
+    "method_count": 1,
+    "method": "NullOPD, signature8e449b11, flags02000003",
+    "registration_proof": "0097148c establishes registrybase018bfe14. The checked initialization body retains r3.00971b00 loads the exact type pointer;00971b1c dereferences it;00971b28 stores it atbase+4ec. The timer class store00972508 similarly binds its exact type through global018f1e48.",
+    "boundary": "An exact abstract metadata-query interface, without an authored export/configured caller or visible widget binding."
+  },
+  "immediate_caller_check": {
+    "shared_signature": "Capture receiver method18 at0136ee70 uses00398dc8 with signature8e449b11. Other exact implementations are00c90be8 and00503fdc. Shared signature is not a shared visible recipient.",
+    "known_positive_progress_path": "The already-qualified F32 ProgressSource consumer003a72a4 requests80802183/GUIDd868ec81 and calls wrapper002918e0. Exact Warsat metadata80aaaa6d selects method19, row0136ee80/OPD01856908/code00399120 with signature22a235e1; this is distinct from metadata-query00398dc8.",
+    "existing_proof": "captures/ps3/analysis/20261015-guardians-linked/progress-source-native.json",
+    "reference_limit": "No direct branch to00c830a0 was found in the exact branch/absolute lookup. The OPD is referenced by its method row. Bounded exact type-global/object/GUID address-construction checks found the registry initializer only. Virtual/configured caller absence is not claimed."
+  },
+  "shared_loader_reuse": {
+    "receipt": "../environment/cinematic-interface-fixup-review004.json",
+    "qualified_shape": "8080058a count+c, relative+10, row0=base+relative+20, stride16;0019a630/0012acc8 fix up OPD/adjustment atrow+8/+c.",
+    "limit": "The loader shape supplies no ObjectTimer method selection by itself. No cinematic or palette ordinal is substituted."
+  },
+  "next_gate": "Recover one exact authored/exported808022e1 metadata-query binding and its actual timer-bearing UI recipient, or a retained original with that owned receiver and distinct readable countdown. Known Oversoul attack/expiry and the separate F32/F34 displays do not satisfy this gate.",
+  "conditional_contrast": "Only after that positive recipient exists: capture the complete same-owner ObjectTimer argument, then Enabledtrue/false/capturedtrue with outer controller state, generation, core, Unknown20, lifetime and pose held. Alternatively isolate a timer-core child only after its legal display range is grounded. No raid boot or guessed gate/name/control is proposed now.",
+  "runtime": false,
+  "serving_build": false,
+  "canonical_status_changes": false,
+  "visual_or_numeric_semantic_promotion": false
+}

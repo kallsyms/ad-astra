@@ -1,0 +1,35 @@
+"""Read actual deployed paths/config and prove owned UID output access."""
+from pathlib import Path
+import hashlib,json,os,subprocess
+import yaml
+ROOT=Path('/run')
+paths=['/run/start-game.sh','/run/prepare-client.sh','/run/trigger-reader.py','/run/trigger-request.py','/run/tools/rpcs3ctl.py','/run/tools/rpcs3_memory.py','/run/tools/rpcs3_assist_probe.py','/run/tools/rpcs3_transition_state.py','/run/tools/rpcs3_ammo_pickups.py','/run/tools/rpcs3_sensor_catalog.py','/run/tools/rpcs3_mission_route.py','/run/tools/input_examples/routes/last_array_console_return.json','/run/bin/rpcn34/rpcs3','/run/client/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf','/run/client/rpcs3/config.yml','/run/client/rpcs3/rpcn.yml']
+def sha(path):
+ digest=hashlib.sha256()
+ with Path(path).open('rb') as stream:
+  for chunk in iter(lambda:stream.read(1024*1024),b''):digest.update(chunk)
+ return digest.hexdigest()
+rows=[]
+for name in paths:
+ p=Path(name);assert p.is_file() and os.access(p,os.R_OK),name;rows.append({'path':name,'bytes':p.stat().st_size,'sha256':sha(p)})
+assert sha('/run/bin/rpcn34/rpcs3')=='fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a'
+assert sha(paths[13])=='81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c'
+assert sha('/run/tools/rpcs3_ammo_pickups.py')=='4155eeb00af10ca51a4d85ddcc47a8edea122d0efce08c72f383b496dc0db3bb'
+assert sha('/run/trigger-reader.py')=='157525c212df31dad978a9eeea1314fb9ebf3e7a4df408fb51e8cf85ec31350f'
+config=yaml.safe_load(Path('/run/client/rpcs3/config.yml').read_text())
+assert config['Core']['PPU Decoder']=='Recompiler (LLVM)' and config['Core']['SPU Decoder']=='Recompiler (LLVM)'
+assert config['Video']['Renderer']=='Vulkan' and config['Video']['Vulkan']['Adapter']=='NVIDIA GeForce RTX 3060 Ti'
+assert config['Net']['DNS Address']=='172.30.235.10'
+cap=int(next(line.split()[1] for line in Path('/proc/self/status').read_text().splitlines() if line.startswith('CapEff:')),16)
+assert cap&(1<<19),'required owned-read SYS_PTRACE capability absent'
+proof=[]
+for name in ['/run/shots','/run/evidence/native','/run/evidence/client','/run/evidence/server','/run/server','/run/tmp','/run/.d1']:
+ p=Path(name);assert p.is_dir();f=p/'trigger-uid-canary001';assert not f.exists();f.write_bytes(b'owned-trigger-preflight\n');assert f.read_bytes()==b'owned-trigger-preflight\n';proof.append({'directory':name,'uid':os.geteuid(),'write_read':True});f.unlink()
+for name in ['/run/server/visual-trigger-finish-request.json','/run/server/admission.json','/run/evidence/native/false-contact.json','/run/evidence/native/after-arm.json']:
+ assert not Path(name).exists(),'exclusive generated input/output already exists: '+name
+for command in [['python3','/run/trigger-reader.py','--help'],['python3','/run/trigger-request.py','--rehearse','/run/evidence/actual-envelopes003.json']]:
+ p=subprocess.run(command,capture_output=True,text=True,env=dict(os.environ,PYTHONPATH='/run/tools',PYTHONDONTWRITEBYTECODE='1'));assert p.returncode==0,{'command':command,'error':p.stderr};proof.append({'command':command,'exit':p.returncode,'stdout_sha256':hashlib.sha256(p.stdout.encode()).hexdigest()})
+assert subprocess.run(['pgrep','-x','rpcs3'],capture_output=True).returncode==1
+result={'status':'PASS','uid':os.geteuid(),'actual_paths':rows,'proof':proof,'native_running':False,'requested_fields':False,'expected_llvm':True,'NVIDIA':True,'SYS_PTRACE_effective':True}
+with Path('/run/evidence/client/deployed-preflight001.json').open('x') as out:json.dump(result,out,indent=2);out.write('\n')
+print(json.dumps({'status':'PASS','actual_input_paths':len(rows),'uid':os.geteuid(),'directory_write_read_proofs':7,'native_running':False}))

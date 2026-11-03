@@ -1,0 +1,296 @@
+{
+  "id": "actors-filter-program062",
+  "status": "offline typed publisher built and checked; reader/sequence controls pass; no runtime/visual result",
+  "cases": [
+    {
+      "case_id": "actors::go.bap.ObjectFilterState.Predicates",
+      "source_id": "sym_0f941f08049fea3c776944a6",
+      "owner_pointer": "actors/inventory.json#/fields/147",
+      "native_status": "not_run_current_task held",
+      "classification": "lane held",
+      "meaning": "Ordered tagged program evaluated against an initially empty bounded entity-ID set; final membership/iteration uses surviving non-tombstone IDs.",
+      "native": "215f28 copies190B authority into receiver+110.215fc4/216014/2160ac traverse count+110, first+120, stride30 in increasing order through286778;2160ac compares surviving IDs.2161c4 resolves the activating player row+54 before that membership test.",
+      "limit": "2867f4 is only the individual entity-set operation, not the complete program traversal. Order has a real sensitive recipient; no administrative exclusion or inherited grade."
+    },
+    {
+      "case_id": "actors::go.bap.VolumeFilterPredicate.Operation",
+      "source_id": "sym_e2f6fcc864cce5b9d5965ee5",
+      "owner_pointer": "actors/inventory.json#/fields/153",
+      "native_status": "not_run_current_task held",
+      "classification": "lane held",
+      "source_contract": "root-volume-filter058-operation; preserve exact previously accepted scope"
+    },
+    {
+      "case_id": "actors::go.bap.VolumeFilterPredicate.Volume",
+      "source_id": "sym_9f435cf41ddade90a2068ef8",
+      "owner_pointer": "actors/inventory.json#/fields/155",
+      "native_status": "not_run_current_task held",
+      "classification": "lane held",
+      "source_contract": "root-volume-filter058-volume; preserve actual alternate physical/contact domain"
+    }
+  ],
+  "recipient": {
+    "catalog": "crotas-end",
+    "Current": 0,
+    "phase_index": 1,
+    "phase_hash": "raid1_abyss_maze_phase",
+    "map_bubble": 0,
+    "filter": "f72adf7f:33:94",
+    "holder": "f72adf7f:24:54",
+    "player": "24c67333:12:4",
+    "volume": "446cbbee:58:7",
+    "effect": "8108e13a / modifier8108e13b",
+    "visible": "Shielded label on the one owned living player"
+  },
+  "blocks": [
+    {
+      "field": "Predicates147",
+      "held": "Same two complete PlayerInclude0/VolumeExclude1/Inside=true/valid-reference leaves, count2, all companions/source/member/pose.",
+      "sequence": [
+        "[Player,Volume]",
+        "[Volume,Player]",
+        "[Player,Volume]"
+      ],
+      "predicted_Shielded": [
+        "absent",
+        "present",
+        "absent"
+      ],
+      "reason": "The first Volume Exclude sees an empty candidate set; the later Player Include then adds the owned entity."
+    },
+    {
+      "field": "Operation153",
+      "held": "Player first, Volume second, Inside=true, actual valid reference and member=true.",
+      "sequence": [
+        1,
+        0,
+        1
+      ],
+      "predicted_Shielded": [
+        "absent",
+        "present",
+        "absent"
+      ],
+      "reason": "Exclude removes the already included member; Include enumerates current occupants and retains/adds that member. Other admitted entities are outside this owned-player claim."
+    },
+    {
+      "field": "Volume155",
+      "held": "Player first, Volume second, OperationExclude1, Inside=true, initialized original volume/member independently bracketed.",
+      "sequence": [
+        "446cbbee:58:7",
+        "811c9dc5:-1:-1",
+        "446cbbee:58:7"
+      ],
+      "predicted_Shielded": [
+        "absent",
+        "present",
+        "absent"
+      ],
+      "reason": "The canonical unresolved reference returns without changing the existing set. This is distinct from a resolved volume lacking a physical handle."
+    }
+  ],
+  "setup": [
+    "Keep root218 authored PlayerInclude0 + VolumeExclude1 + Inside=false + valid reference as the captured original, with readable Shielded and owned member=true.",
+    "Disclose a separate Inside=true setup publication; it is not a new Inside result.",
+    "Freeze each measured block on the actual safe floor. Between preparation gaps use bounded ordinary movement with confirmed displacement under one controller, then freshly requalify.",
+    "Each of the three blocks has its own same-value A control, sole-field B and exact A2 restoration. Restore the authored Inside=false original separately at closure."
+  ],
+  "fixture": {
+    "source": "a3950x:/home/nickgregory/d1-visual-semantics-20261026/actors/server/server.sqlite",
+    "sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab",
+    "bytes": 1433600,
+    "read_only_rehashed": true,
+    "policy": "Reuse root218 disclosed typed checkpoint1/Abyss fixture preparation in a new disposable DB, with current period and only exact reviewed identity mapping. No earned descent/progression claim.",
+    "history": "root218 operative preparation is NAS fixture/volume-inside004/fixture-preparation001.json SHA757f74aec14124d8d2c4093804ce0d1491774d18f79f4890b520150d0890c163; historical current DB903bf0e7 is mutated and is not relabeled its original5d8154ff snapshot."
+  },
+  "publisher": {
+    "base": "epyc2:/tmp/d1-crota-entrance-death024/source024",
+    "base_manifest_sha256": "d757a16760b85320764ff28a42f2e1938223fddebc37b0039b3b58dd0be4163f",
+    "private": "epyc2:/tmp/d1-filter-program062/source062",
+    "manifest_sha256": "5048ab1767d76de658b295c1a29ac2ca8729823d4404b1d3c150308653b184c0",
+    "validation": "validation062.json",
+    "binary": {
+      "path": "/tmp/d1-filter-program062/bin/d1-v2-server062",
+      "bytes": 162727460,
+      "sha256": "efbac5a1428d9d9ed9a55774ebb66d8e95ae9642d2863ed99d8daeda9887f889"
+    },
+    "scope": "Exact five-path delta; explicitly decoded PlayerFilterPredicate and VolumeFilterPredicate only. Five allowed native-model states; no reflection/generic unknown predicate decode, production edit or mission authority bypass.",
+    "guards": "Existing canonical activity/current/core/generation/occurrence/epoch ownership plus complete retained/effective F12, holder and lifetime. Exact before/after snapshots at staging and queued writer, immutable absolute request deadline; use runtime TTL<=3s and initially absent request path."
+  },
+  "reader": {
+    "path": "read_filter062.py",
+    "cli": "PYTHONPATH=/run/tools:/run/observer python3 /run/observer/read_filter062.py --pid ACTUAL --start-ticks ACTUAL --guardian FULL_CURRENT_OWNER --character FULL_SELECTED_KEY --state original|ready|order|include|null --output NEW.json",
+    "basis": "Retains root218 source/contact comparison-key membership, full original fixed reference/physical-source checks, solo active candidate/player/F12 source binding and registered callbacks. Reads cached tagged slots from the actual190B snapshot. Fresh final owner/candidate/Current equality and completion timestamp.",
+    "controls": "Nine methods local/e88 pass. One original cache is exact root218 actual words, four other cache states are disclosed synthetic edits. This is not a full-main/mock native success or live runtime qualification."
+  },
+  "caller": {
+    "path": "sequence062.py",
+    "scope": "Finite host-independent sequence. The allocated-runtime wrapper supplies existing once-only request archives/full Go echo and source/binary receipts, read-only samples, original frames and continuous recorder finally cleanup.",
+    "remaining": "Bind that existing transport/recorder wrapper to the next explicitly handed-off compatible client/server/profile namespace. No live CLI/session or host is guessed now.",
+    "limits": "Use completed native sample <=2s before request and <=3s request TTL, unique case IDs and no resend after rejected/uncertain/absent terminal receipt. Known successful writes may restore only after fresh exact guards; no blind uncertain cleanup. No automatic healthy-client teardown on ordinary setup ambiguity."
+  },
+  "held_existing_cases": [
+    {
+      "field": "ObjectFilterArgument.Reference106",
+      "root": 170,
+      "status": "existing C scope retained; no replay or new grade",
+      "native": "5755e0 copies matching Reference without the separate Active/Revision gate;5749e0 validity+2161c4 tests the activating player at held RequireExternal1."
+    },
+    {
+      "field": "HolderSensorState.Filter145",
+      "root": 221,
+      "status": "existing C scope retained",
+      "native": "C11ef0 selects resolved filter iterator; canonical null selects the tagged Targets collection. No implicit all-player fallback."
+    },
+    {
+      "field": "HolderSensorState.Targets146",
+      "root": 225,
+      "status": "existing C scope retained",
+      "native": "C742d0 player collection enumerates20 participant slots;C73b1c/C73a70 resolve live entities and skip missing avatars."
+    },
+    {
+      "field": "HashFilterPredicate.Hash159",
+      "root": 203,
+      "status": "existing C scope retained",
+      "native": "28696c\u2192158110\u2192158358 exact counted identifier equality; no special zero/wildcard branch."
+    },
+    {
+      "field": "ActorFilterPredicate.Actor157",
+      "root": "root-actor-filter-recipient001",
+      "status": "source-qualified lane/N remains; distinct sensitive visible effect not ready",
+      "native": "286c5c resolves F2 controller+174\u2192actor+30 entity then2867f4. Hardware Guardian Ghost95/F24holder101/F33filter124 is joint context, not isolated light/immunity/holder visibility."
+    }
+  ],
+  "limits": [
+    "No new dynamic grade, case ID, inventory/root-ledger/master edit or status transfer.",
+    "Old root218 Inside C and root170/203/221/225 accepted leaves are held context only.",
+    "No claim all players, all volumes, arbitrary reference families, outside complement, damage protection, mission earning or universal filter semantics.",
+    "Native instance/body/source/membership and readable UI must freshly qualify after ordinary admission. A missing recipient is inconclusive, not a field failure."
+  ],
+  "pins": [
+    {
+      "path": "actors/volume-inside-result004.json",
+      "sha256": "0324e1ae9f7fce716caa491cc164437cf67cd080eda0540c2633f850354a366e"
+    },
+    {
+      "path": "actors/volume-inside-root-independent-review004.json",
+      "sha256": "68e181dc0f0fbe4bf0a85f8fa774cace4fe1c1b4d492acbc535222fb6f2feeae"
+    },
+    {
+      "path": "actors/volume-filter058/proposal001.json",
+      "sha256": "119b2806a4976adef17b9838188102f361733de26c83915e02ef8464aae18183"
+    },
+    {
+      "path": "actors/actor-filter-recipient001/source-proof001.json",
+      "sha256": "cfbd50cece10549897a6e42bcefb52bdeee02a71abadba00069593357f9b2ac5"
+    },
+    {
+      "path": "actors/hash-filter-root-independent-review001.json",
+      "sha256": "73fc9c91889183051b63b50875012dffcea47cc6df3ab3d30134b9d37d901617"
+    },
+    {
+      "path": "actors/holder-filter-root-independent-review001.json",
+      "sha256": "c24263abfcc39cb82dda990628a847c05406b0b6a8c6cb3737f00f0230a63bcb"
+    },
+    {
+      "path": "actors/holder-targets-root-independent-review001.json",
+      "sha256": "930077e00c31153af597a18d6104d2f1034fd01eb7695da7af80e8b6a3dd0dfc"
+    },
+    {
+      "path": "actors/filter-reference-root-independent-review001.json",
+      "sha256": "c292e6d681c3bc6c9ea132db6d6b97ea3a74f59f15ff5759b00e89d9d49258f7"
+    },
+    {
+      "path": "identity/filter-operation-source-review001.json",
+      "sha256": "d2eaa4b336a402a248c8cd1742cbf152dbd1c000e50b0ef57a36179fa5957ebf"
+    },
+    {
+      "path": "identity/filter-operation-qualified-native-windows001.json",
+      "sha256": "93048bc0a85c642eb9c1d84476dc06909c4bb963c53b3a93d4fc76540479c063"
+    },
+    {
+      "path": "actors/filter-program062/actual-writer062.json",
+      "sha256": "52e05d0a944ca5b3955d8d7c0ea1864782d14cac4be049093483885ecb3ebe53"
+    },
+    {
+      "path": "actors/filter-program062/build062.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "actors/filter-program062/decode_writer062.py",
+      "sha256": "e673403f0c1c82124cff19893d1becfe63f8241c8b6726ec36f861af77501409"
+    },
+    {
+      "path": "actors/filter-program062/focused062.jsonl",
+      "sha256": "0c5a9daacca90e79ec2d60c9150883ef3c372e9ee0c7b0fd77e9e666f6dc3666"
+    },
+    {
+      "path": "actors/filter-program062/native-proof062.json",
+      "sha256": "7727a2476ed2d1228f8f2660df3526e0e847fdd25adb7c6c847f711b47a86740"
+    },
+    {
+      "path": "actors/filter-program062/prepare062.py",
+      "sha256": "e36c89d32be6e68a0da60454a5b541be3d6a8c005bafb4f8b07c1555c07fbec0"
+    },
+    {
+      "path": "actors/filter-program062/private-filter062-test.go.txt",
+      "sha256": "18effad457527263498e4dd1c8f4c4be1a50008529b51d1b7ba3abd9e1082ee0"
+    },
+    {
+      "path": "actors/filter-program062/private-filter062.go.txt",
+      "sha256": "b0019f359a1ef3919ec3f92d10c38bfbbc73c98449703252f95f64ef5ab41d64"
+    },
+    {
+      "path": "actors/filter-program062/python-controls062.log",
+      "sha256": "48789400f62dbbd815d5c5e5789ae72426f64f5a9b789c5b8a8a08d48292f709"
+    },
+    {
+      "path": "actors/filter-program062/python-help062.log",
+      "sha256": "ffa231225c923a621b66709cdf6a2fec48393e897ed17b9b2106de54a8b5f47b"
+    },
+    {
+      "path": "actors/filter-program062/python-validation062.json",
+      "sha256": "71733f314d854682a75c03022cf620d9aa28c6dba210a3dc37de0debb0a71e94"
+    },
+    {
+      "path": "actors/filter-program062/race062.jsonl",
+      "sha256": "466e86f0377350feb9e46c9a8e3d192543c8b45e0fa392e204cb08277f6f5c77"
+    },
+    {
+      "path": "actors/filter-program062/read_filter062.py",
+      "sha256": "a676ff42c02020583cb50e13a6aa4612753c601252aa1fc1684db8412ec06bd9"
+    },
+    {
+      "path": "actors/filter-program062/retained-cache062.json",
+      "sha256": "ead38f0cd24259c4ad3c279f27af60fde3610da50c62c676ff826088e328c1d8"
+    },
+    {
+      "path": "actors/filter-program062/sequence062.py",
+      "sha256": "736d80c454b0b750e811c1ec3862bab36f1e969b29ab97734e97291244d148d7"
+    },
+    {
+      "path": "actors/filter-program062/source062.json",
+      "sha256": "5048ab1767d76de658b295c1a29ac2ca8729823d4404b1d3c150308653b184c0"
+    },
+    {
+      "path": "actors/filter-program062/source062.py",
+      "sha256": "c4c3640eccb22f2b8c8db7147aff0ae3af6ca0119ee9eeb6832ed47b09e40161"
+    },
+    {
+      "path": "actors/filter-program062/states062.py",
+      "sha256": "c2b5027fb9b8bc637210b6274eab559262e50334da802bed3aad7b3df735f6df"
+    },
+    {
+      "path": "actors/filter-program062/staticcheck062.log",
+      "sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+    },
+    {
+      "path": "actors/filter-program062/test062.py",
+      "sha256": "655b8f2cc977e75fbf605e95daf8b3a242437ff5dd0f3f5ba80b04eab012b175"
+    },
+    {
+      "path": "actors/filter-program062/validation062.json",
+      "sha256": "f634207f83892f19f3c9e1166c0a95432db9a02875dded5cfa385a5c9aaeba60"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+
+.d1/ps3-capture/EBOOT.1.24.ca.elf:	file format elf64-powerpc
+
+Disassembly of section :
+
+0000000000010230 <>:
+  1df950: 2c 9a 00 00  	cmpwi 1, 26, 0
+  1df954: 2c 1b 00 00  	cmpwi	27, 0
+  1df958: 41 82 fd 44  	bt	2, 0x1df69c <+0x1cf46c>
+  1df95c: 41 86 fd 40  	bt	6, 0x1df69c <+0x1cf46c>
+  1df960: 88 7e 00 15  	lbz 3, 21(30)
+  1df964: 9a de 00 42  	stb 22, 66(30)
+  1df968: 2c 9f 00 00  	cmpwi 1, 31, 0
+  1df96c: 9b be 00 16  	stb 29, 22(30)
+  1df970: 2c 03 00 00  	cmpwi	3, 0
+  1df974: 41 82 fd 28  	bt	2, 0x1df69c <+0x1cf46c>
+  1df978: 9a be 00 15  	stb 21, 21(30)
+  1df97c: 80 78 06 18  	lwz 3, 1560(24)
+  1df980: 30 63 ff ff  	addic 3, 3, -1
+  1df984: 90 78 06 18  	stw 3, 1560(24)
+  1df988: 40 86 fd 1c  	bf	6, 0x1df6a4 <+0x1cf474>
+  1df98c: 48 00 04 bc  	b 0x1dfe48 <+0x1cfc18>

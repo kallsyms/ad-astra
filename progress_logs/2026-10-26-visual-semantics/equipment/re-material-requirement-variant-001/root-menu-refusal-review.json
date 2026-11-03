@@ -1,0 +1,26 @@
+{
+  "status": "setup failure, no MaterialVariant experiment or coverage promotion",
+  "originals_verified_and_viewed": [
+    {
+      "path": "continuous-flow/001-press.png",
+      "sha256": "a0d335654c3f7376ab98bf77ad91feec8fb56eaf0f79915a170ae09de9b87f0e",
+      "root_visual": "Character menu"
+    },
+    {
+      "path": "continuous-flow/002-wait.png",
+      "sha256": "ec3bd655480d52ef302d7769082b559fd1b7c74277435bebf46d383122a63de9",
+      "root_visual": "Orbit"
+    }
+  ],
+  "observation": "Same centered cursor; first original shows Character, second Orbit after3.765s, before later stick/triangle. Exact flow has single Start0.25s then wait3.",
+  "source_review": "execute_press sends explicit neutral before and finally after Start using same FlowRunner pad client. Source does not prove actual guest edges.",
+  "open_causes": [
+    "Guest input edge/other controller source not captured",
+    "Possible lifecycle/resource update closing menu requires trace comparison"
+  ],
+  "no_claims": [
+    "No selector negative",
+    "No confirmed input-tool defect",
+    "No native stall"
+  ]
+}

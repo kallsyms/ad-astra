@@ -1,0 +1,60 @@
+{
+  "id": "mission-stats-source-owner-repair118-121001",
+  "purpose": "Reconcile exact already accepted source-to-native-leaf mappings; no new tests, acceptance or visual status.",
+  "changed_owner_rows": [
+    412,
+    413,
+    414
+  ],
+  "source_ids": [
+    "sym_71470cda8e926cc676743cea",
+    "sym_76f88046ec91753684f1e699",
+    "sym_d65668347bf91e2b1f9cad96"
+  ],
+  "inventory_before_sha256": "e48ed1ee3e094bd6582a4aaaa31972e62f0990e0c06b1be430bce797dabb7d3b",
+  "inventory_after_sha256": "91e39abc0299d44eed54c2e5c8e8023ba0ce8b03ce110b30623238e5a0ded166",
+  "current_source": {
+    "path": "v2/internal/bap/mission_stats.go",
+    "sha256": "7489b089010ad14f8735c771f473526d89b40cdaca843ccb2eea2b454f13604a",
+    "missionStatisticValues_source": "func missionStatisticValues(stats missionStats, initialize bool) ([]*float32, error) {\n\tif stats.Kills < 0 || stats.Precision < 0 || stats.Deaths < 0 || stats.Precision > stats.Kills || stats.Primary < 0 || stats.Primary > stats.Kills || stats.Kills > 1<<24 || stats.Deaths > 1<<24 {\n\t\treturn nil, fmt.Errorf(\"invalid mission statistics\")\n\t}\n\tvalues := map[int]float32{0: float32(stats.Kills), 4: 0, 10: float32(stats.Primary), 11: 0, 18: float32(stats.Precision), 20: float32(stats.Deaths), 22: float32(stats.Deaths)}\n\tif initialize {\n\t\tfor i := 0; i < 23; i++ {\n\t\t\tif _, exists := values[i]; !exists {\n\t\t\t\tvalues[i] = 0\n\t\t\t}\n\t\t}\n\t}\n\tif stats.Kills != 0 {\n\t\tvalues[4] = float32(stats.Precision) / float32(stats.Kills)\n\t\tvalues[11] = float32(stats.Primary) / float32(stats.Kills)\n\t}\n\tvector := make([]*float32, 23)\n\tfor index, value := range values {\n\t\tvector[index] = resourcePointer(value)\n\t}\n\treturn vector, nil\n}\n"
+  },
+  "mappings": [
+    {
+      "row": 412,
+      "source_id": "sym_71470cda8e926cc676743cea",
+      "original_reviews": [
+        118,
+        121
+      ],
+      "scope": "Kills maps to statistic0; Kills is also the denominator used by the separate statistic4 precision fraction."
+    },
+    {
+      "row": 413,
+      "source_id": "sym_76f88046ec91753684f1e699",
+      "original_reviews": [
+        120,
+        121
+      ],
+      "scope": "Precision maps to statistic18 and supplies the numerator for the separate statistic4 precision fraction."
+    },
+    {
+      "row": 414,
+      "source_id": "sym_d65668347bf91e2b1f9cad96",
+      "original_reviews": [
+        119
+      ],
+      "scope": "Deaths maps to statistic22 in the accepted main Deaths recipient; statistic20 is a distinct emitted duplicate with an inconclusive main-widget result."
+    }
+  ],
+  "all_other_rows_sections_unchanged": true,
+  "all_three_dynamic_results_still_not_run": true,
+  "new_visual_experiments": 0,
+  "new_source_acceptances": 0,
+  "limits": [
+    "Original118\u2013121 causal grades belong to isolated native statistic-leaf controls, not independently manipulated missionStats producer variables.",
+    "Actual earned kill/death/precision classification, persistent combat credit and source-producer execution remain untested by these diagnostic Results values.",
+    "Statistic4 follows its supplied float; client recomputation from the displayed counts is not claimed.",
+    "Root122 statistic20 is inconclusive in the main Deaths widget; the positive Deaths mapping reuses statistic22 only.",
+    "Prior012 open-page result and ordinary Results re-entry/page/clock controls remain their original scoped observations. No new experiment or source acceptance."
+  ]
+}

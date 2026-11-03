@@ -78,7 +78,7 @@ func ParseWorldSliceTransitionState(body []byte) (WorldSliceTransitionState, err
 
 func ParseMembershipLoadState(body []byte) (MembershipLoadState, error) {
 	r := newBubbleReader(body)
-	s := MembershipLoadState{Epoch: byte(r.u(8)), Phase: int8(r.u(3)) - 1, Counter: int32(uint32(r.u(32)) ^ 0x80000000), GoalPhase: int8(r.u(3)) - 1}
+	s := MembershipLoadState{Epoch: byte(r.u(8)), Phase: int8(r.u(3)) - 1, Unknown04: int32(uint32(r.u(32)) ^ 0x80000000), GoalPhase: int8(r.u(3)) - 1}
 	s.Goal = WorldLoadReference{Unknown00: byte(r.u(8)), Index: int32(r.u(10)) - 1, Hash: uint32(r.u(32))}
 	if !r.padding() {
 		return MembershipLoadState{}, fmt.Errorf("invalid membership load state")
@@ -89,9 +89,12 @@ func ParseMembershipLoadState(body []byte) (MembershipLoadState, error) {
 // MembershipLoadState contains 80800c93 followed by 80800bf9. The second tuple
 // produces the activity load event consumed by the world controller.
 type MembershipLoadState struct {
-	Epoch     byte
-	Phase     int8
-	Counter   int32
+	Epoch byte
+	Phase int8
+	// The server copies publicationClock into this required 80800c93+04 word.
+	// Its native recipient and units remain unresolved; it is distinct from
+	// the separately sampled native feedback StartTick.
+	Unknown04 int32 `json:"Counter"`
 	GoalPhase int8
 	Goal      WorldLoadReference
 }
@@ -99,7 +102,7 @@ type MembershipLoadState struct {
 func (s MembershipLoadState) write(w *SchemaBitWriter) {
 	w.WriteUint(uint64(s.Epoch), 8)
 	w.WriteUint(uint64(s.Phase+1), 3)
-	w.WriteUint(uint64(uint32(s.Counter)^0x80000000), 32)
+	w.WriteUint(uint64(uint32(s.Unknown04)^0x80000000), 32)
 	w.WriteUint(uint64(s.GoalPhase+1), 3)
 	s.Goal.write(w)
 }

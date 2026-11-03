@@ -1,0 +1,100 @@
+{
+  "id": "environment.talent_rolls_source_reuse001",
+  "created_utc": "2026-10-29T11:31:01.019076+00:00",
+  "disposition": "Named Rolls field already covered by Root128; different item/perk content is optional extension, not required coverage or a proposed runtime.",
+  "target": {
+    "canonical": "equipment::sym_ef6b6d3adf8667c4f5f3a483",
+    "source_id": "sym_ef6b6d3adf8667c4f5f3a483",
+    "field": "investment.TalentState.Rolls"
+  },
+  "accepted_existing_result": {
+    "root_ledger_row": 128,
+    "result": "../equipment/eq-talent-rolls-001-result.json",
+    "result_sha256": "3ec199778dd561c9fa8e79ecb745e552dde6d492000db360e41ef1ba2d82e447",
+    "contract": "../equipment/talent-rolls-source-contract.json",
+    "contract_sha256": "de036ae45eca00631ab7f4233bf83040c71bc6c72651e6f20a985e8ac0a220b1",
+    "runtime_association": "equipment.native.talent.roll_property",
+    "exact_scope": "Unwilling Soul-09 raw882d/public1265320643/grid338/progression232, acquired node6/Variable0/PropertyCount5. Rolls[0]0->1->0 reverses actual Upgrade sight text RED DOT-OES->RED DOT-ORS->OES. Only original item first roll byte changes; A2 exact.",
+    "limits": "Other roll bytes/content/grids and numeric stat/gameplay effects remain unqualified. Variable and PropertyCount were held source context, not separately controlled fields. No new trial needed for this already-positive named field."
+  },
+  "bounded_optional_source_lead": {
+    "item": "Same known Unwilling Soul-09 definition; no other item/grid scanned",
+    "grid": 338,
+    "grid_hash": 267493576,
+    "node_index": 2,
+    "node_hash": 2,
+    "native_step": 0,
+    "required_active_node_byte": 1,
+    "current_accepted_fixture_node_byte": 0,
+    "variable": 6,
+    "property_count": 3,
+    "legal_roll_limit": 2,
+    "A": {
+      "roll": 0,
+      "property": 0,
+      "passive_indices": [
+        390
+      ]
+    },
+    "B": {
+      "roll": 1,
+      "property": 1,
+      "passive_indices": [
+        389
+      ]
+    },
+    "catalog_sha256": "53a732ad581f33fd7c4c379705150b86baf971a130fb8a5ece2130600f9c7ac5",
+    "source_legality": "0/1 are legal authored alternatives under same variable/count/limit. The retained fixture does not have this node active; no activation, XP, grant or progression change was made or proposed."
+  },
+  "actual_widget_route": {
+    "source_receipt": "../equipment/re-passive-perks277-001/presentation-widget-followup003.json",
+    "source_receipt_sha256": "4944e32dfaf9abbb737104b07832198024cfadc0b31d56c5443768d60f7f5974",
+    "join": "007b7c78 item+48 Grid/item+28 TalentState ->005b1914/005b19c8 modular property -> selected signed16 PassivePerks via002a6954 ->00826a10 perk-info -> registered c_investment_item_widget data22/model11 ->model+53c list.",
+    "distinction": "The accepted sight node6 has empty passive lists for BOTH properties. Root128 is a sight-tooltip result; Passive277 widget-list source is a distinct optional consumer branch, not a reason to repeat Rolls naming validation."
+  },
+  "retained_table_read": {
+    "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/re-passive-perks277-source001/raw/80a5f22e_ref-80803483_type-10_subtype-00.bin",
+    "sha256_before_after": "086b1918ecea019a8f78989af039c45b83d9ff7fd9c26ea768e80ed3322b368e",
+    "bytes": 24912,
+    "source_provenance": "../equipment/re-passive-perks277-001/installed-perk277-table001.json",
+    "bound": "Existing verified table only; count977, rows start48/stride8; two candidate rows plus known277 control. No new extraction or package sweep.",
+    "control277": {
+      "row": 2264,
+      "relative": 9236,
+      "inline": 11504,
+      "title_bank": 128,
+      "title_hash": "153b0846",
+      "description_bank": 128,
+      "description_hash": "e1a96759",
+      "existing_native_english": "Quite a Handful / Carry an additional grenade."
+    },
+    "candidate_rows": [
+      {
+        "index": 389,
+        "row": 3160,
+        "row_hex": "a0a9046a00001274",
+        "inline": 7888
+      },
+      {
+        "index": 390,
+        "row": 3168,
+        "row_hex": "e116f33b0000126c",
+        "inline": 7888
+      }
+    ],
+    "shared_inline32_hex": "ffff0000811c9dc5ffff0000811c9dc500000000ffffffff811c9dc5811c9dc5",
+    "shared_title_bank_raw": "ffff",
+    "shared_title_hash": "811c9dc5",
+    "shared_description_bank_raw": "ffff",
+    "shared_description_hash": "811c9dc5",
+    "icon_raw": "ffffffff",
+    "finding": "Both candidate rows resolve the SAME empty presentation descriptor. These inspected item-perk descriptors provide no distinct title pair; no fallback title/gameplay meaning is inferred from the different raw first words."
+  },
+  "conclusion": "Stop this optional content lead. The requested already-positive field stays covered by Root128. Node2 is inactive in the retained fixture and the chosen pair has no distinct title through the inspected descriptor route, so no new runnable item-widget plan is established or required.",
+  "not_claimed": [
+    "No field/status/owner/ledger/master edit, runtime/control/build, grant/talent activation or equipment live Passive277 interference.",
+    "No claim that all properties have empty titles, that a fallback cannot exist, or that the shared empty descriptor proves no gameplay effect.",
+    "No new units/domain claim for generic Rolls, no independent Variable/PropertyCount/PassivePerks acceptance, no exhaustive item-content obligation."
+  ],
+  "coordination": "Equipment/identity source pointers used. Parent correction sent to identity: exclude already-positive fields from next candidates unless specific name-correctness doubt remains. Equipment retains live277 ownership."
+}

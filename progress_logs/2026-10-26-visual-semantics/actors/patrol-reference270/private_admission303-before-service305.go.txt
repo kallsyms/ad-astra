@@ -1,0 +1,268 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"os"
+	"path/filepath"
+	"reflect"
+	"sync"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func patrol303Admitted(t *testing.T) (*Session, *patrol303Writer) {
+	t.Helper()
+	// Load the installed catalog before starting timed admission writers.
+	// Race-instrumented first-use loading is setup, not a transport deadline.
+	if _, err := destinationPackageScene("patrol", 56); err != nil {
+		t.Fatal(err)
+	}
+	// This closed, hash-pinned DB has the actual account/character keys used by
+	// the private guard. The test does not rewrite a core after admission.
+	path := os.Getenv("PATROL_REFERENCE303_FIXTURE_DB")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal("closed source fixture required", err)
+	}
+	sum := sha256.Sum256(data)
+	if hex.EncodeToString(sum[:]) != "b4dcaa6f43e7d8ac6bc472b40b959150f03153ddc97b065faafcd976fb301ef4" {
+		t.Fatal("source fixture hash changed")
+	}
+	copyPath := filepath.Join(t.TempDir(), "private.sqlite")
+	if err := os.WriteFile(copyPath, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	root, err := db.Open(t.Context(), copyPath, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = root.Close() })
+	store, err := root.WithAccount(t.Context(), "pair-leader")
+	if err != nil {
+		t.Fatal(err)
+	}
+	account, err := store.CurrentAccount(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, role := range []string{"main", "primary"} {
+		kind := "main"
+		if role == "primary" {
+			kind = "activity"
+		}
+		if _, err := store.UpsertActivitySession(t.Context(), db.ActivitySessionInput{
+			ID: "objective-reference-" + role, AccountID: account.ID,
+			CharacterID: account.SelectedCharacterID, Kind: kind,
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	registry := NewRegistry()
+	server := &Server{Registry: registry, Store: store,
+		LocalAccountBindings: map[string]string{"172.30.185.20": "pair-leader"}}
+	main := &Session{id: "objective-reference-main", role: "main", server: server,
+		remote: "172.30.185.20:10000", metricsAccountID: account.ID, outbound: make(chan outboundBatch, 8)}
+	registry.register(main)
+	patrol303StartWriter(t, main)
+	if _, err := main.resourceActivity.selectActivity(cosmodromePatrolActivity); err != nil {
+		t.Fatal(err)
+	}
+	if err := main.selectMissionInstance(t.Context(), true, 1, cosmodromePatrolActivity); err != nil {
+		t.Fatal(err)
+	}
+	primary := &Session{id: "objective-reference-primary", role: "activity", server: server,
+		remote: "172.30.185.20:10001", metricsAccountID: account.ID, outbound: make(chan outboundBatch, 8)}
+	registry.register(primary)
+	transport := patrol303StartWriter(t, primary)
+	resume, err := ParseServiceSelectRequest(capturedServiceSelectForTest(t, 3, 5))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := primary.issueActivityServiceLease(&resume); err != nil {
+		t.Fatal(err)
+	}
+	token := primary.currentServiceToken()
+	join := SelectedAccountJoin{ServiceToken: binary.BigEndian.Uint64(token[:]),
+		Identity: SelectedAccountJoinIdentity{AccountKey: 0x400000001abad13f, CharacterKey: 0x2000000021f35ec8,
+			HardwareID: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}, ConnectionIdentity: 285}}
+	body, err := join.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := NewSelectedAccountRequest(token, SAJoinRequest, body, 0)
+	if err := primary.observeResourceJoin(t.Context(), request.Marshal()); err != nil {
+		t.Fatal(err)
+	}
+	runTriggerAdmissionRequest(t, primary, request)
+	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(token, SASendClientHeartbeat, []byte{0}, 0))
+	core := primary.selectedCore
+	initial := core.Definition.InitialInsertion
+	var writer SchemaBitWriter
+	writer.WriteBit(true)
+	writeWorldDelta(&writer, worldAuthority{Current: &worldReference{bubbleReference: phaseSceneReferenceForTest(t, core.Catalog, initial)}})
+	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(token, SAClientAuthoritativeDataUpdate, writer.Bytes(), 0))
+	key := core.primaryPlayerSensorKey()
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, request, key, initial>>3, 1, true, false))
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, request, key, initial>>3, 2, true, true))
+	if core.Join.Identity != join.Identity || core.PlayerCharacterKey != join.Identity.CharacterKey || len(core.PlayerSenseOwners) != 0 {
+		t.Fatal("normal primary admission changed its owner or fabricated an ambient owner map")
+	}
+	if !core.Story.Started {
+		t.Fatalf("ordinary initial Ready/Started did not start story: initial=%d current=%+v load=%+v", initial, primary.restorationWire().current, core.Load)
+	}
+	clock, world := core.publicationGameplayClock()
+	if !clock.started || clock.stopped || world == 0 || clock.worldID != world || !visualProbeReady(primary, core) {
+		t.Fatal("normal Ready/Started did not queue the Playing handshake and start its clock")
+	}
+	if _, err := patrolReferenceScope(primary, core); err != nil {
+		t.Fatalf("private patrol303 scope refused: %v; current=%+v load=%+v lifetime=%+v state=%+v ready=%t admission=%+v", err, primary.restorationWire().current, core.Load, core.MissionAuthority[core.lifetimeSensorKey()], core.MissionAuthority[patrolReferenceKey], visualProbeReady(primary, core), core.Admission)
+	}
+	return primary, transport
+}
+
+type patrol303Writer struct {
+	mu      sync.Mutex
+	batches []outboundBatch
+}
+
+func patrol303StartWriter(t *testing.T, session *Session) *patrol303Writer {
+	t.Helper()
+	writer := &patrol303Writer{}
+	ctx, cancel := context.WithCancel(t.Context())
+	session.lifetime = ctx
+	session.conn = &storyPartialWriteConn{}
+	session.cryptoReady, session.crypto = true, newSessionCryptoFromPlaintext(sessionPlaintext())
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case batch := <-session.outbound:
+				writer.mu.Lock()
+				err := session.writeMessages(batch.messages)
+				copyBatch := batch
+				copyBatch.messages = append([]outboundMessage(nil), batch.messages...)
+				for index := range copyBatch.messages {
+					copyBatch.messages[index].payload = bytes.Clone(copyBatch.messages[index].payload)
+				}
+				writer.batches = append(writer.batches, copyBatch)
+				writer.mu.Unlock()
+				if batch.done != nil {
+					batch.done <- err
+				}
+			}
+		}
+	}()
+	t.Cleanup(func() {
+		cancel()
+		<-done
+		session.retireSelectedAccountCore()
+	})
+	return writer
+}
+
+func patrol303ProtectedBootstrap(t *testing.T, store *db.Store) map[string]any {
+	t.Helper()
+	const characterID = "pair-leader:generated-destination:titan-light8"
+	quests, err := store.ListQuestProgress(t.Context(), characterID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	items, err := store.ItemsForCharacter(t.Context(), characterID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	claims, err := store.ListQuestRewardClaims(t.Context(), characterID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	acquisitions, err := store.ListQuestAcquisitions(t.Context(), characterID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	character, err := store.Character(t.Context(), characterID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	previousGame, err := store.LoadGameState(t.Context(), "crotas-end-23729b5cf88429085b7c38b46ed5da6e")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return map[string]any{"quests": quests, "items": items, "claims": claims,
+		"acquisitions": acquisitions, "character": character, "previous_game": string(previousGame)}
+}
+
+func TestPatrolReference303ActualSelectCharacterAndOwnBootstrapStable(t *testing.T) {
+	input, err := os.ReadFile(os.Getenv("PATROL_REFERENCE303_FIXTURE_DB"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sum := sha256.Sum256(input); hex.EncodeToString(sum[:]) != "b4dcaa6f43e7d8ac6bc472b40b959150f03153ddc97b065faafcd976fb301ef4" {
+		t.Fatal("closed source DB changed")
+	}
+	path := filepath.Join(t.TempDir(), "bootstrap.sqlite")
+	if err := os.WriteFile(path, input, 0600); err != nil {
+		t.Fatal(err)
+	}
+	root, err := db.Open(t.Context(), path, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = root.Close() })
+	store, err := root.WithAccount(t.Context(), "pair-leader")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.UpsertActivitySession(t.Context(), db.ActivitySessionInput{
+		ID: "patrol303-bootstrap", AccountID: "pair-leader",
+		CharacterID: "pair-leader:generated-destination:titan-light8", Kind: "main",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	registry := NewRegistry()
+	server := &Server{Store: store, Registry: registry, SharedTower: true,
+		LocalAccountBindings: map[string]string{"172.30.185.20": "pair-leader"}}
+	main := &Session{id: "patrol303-bootstrap", role: "main", server: server,
+		remote: "172.30.185.20:10000", metricsAccountID: "pair-leader", outbound: make(chan outboundBatch, 64)}
+	registry.register(main)
+	writer := patrol303StartWriter(t, main)
+	before := patrol303ProtectedBootstrap(t, store)
+	request := binary.BigEndian.AppendUint16(nil, GeneratedTokenSelectCharacter)
+	request = binary.BigEndian.AppendUint64(request, 0x2000000021f35ec8)
+	if err := main.handleGenerated(t.Context(), Plaintext{ID: MsgGeneratedRequest, Context: 101, Payload: append(request, 0)}); err != nil {
+		t.Fatal("actual C01f8 refused closed fixture", err)
+	}
+	for _, kind := range []byte{0, 2} {
+		payload := append([]byte{kind}, binary.BigEndian.AppendUint64(nil, 0x400000001abad13f)...)
+		if err := main.handleBootstrapResourceGate(t.Context(), Plaintext{ID: 0x0c, Context: uint32(102 + kind), Payload: payload}); err != nil {
+			t.Fatal("actual own resource bootstrap", kind, err)
+		}
+	}
+	for index, token := range []uint16{GeneratedTokenCharacterRoster, GeneratedTokenSummary} {
+		if err := main.handleGenerated(t.Context(), Plaintext{ID: MsgGeneratedRequest, Context: uint32(110 + index),
+			Payload: binary.BigEndian.AppendUint16(nil, token)}); err != nil {
+			t.Fatal("ordinary roster/summary builder", token, err)
+		}
+	}
+	done := make(chan error, 1)
+	main.outbound <- outboundBatch{done: done}
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	if after := patrol303ProtectedBootstrap(t, store); !reflect.DeepEqual(before, after) {
+		t.Fatal("ordinary bootstrap mutated protected character/quest/item/award/Game state")
+	}
+	writer.mu.Lock()
+	written := main.conn.(*storyPartialWriteConn).writes
+	writer.mu.Unlock()
+	if written == 0 {
+		t.Fatal("bootstrap never reached the real serialized writer")
+	}
+}

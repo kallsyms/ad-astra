@@ -1,0 +1,177 @@
+{
+  "experiment_id": "eq-talent-rolls-001",
+  "result": "qualified_acquired_sight_roll_control",
+  "semantic_cases": [
+    {
+      "id": "equipment.native.talent.roll_property",
+      "source_ids": [
+        "sym_ef6b6d3adf8667c4f5f3a483"
+      ],
+      "result": "qualified_causal_consumer_scoped",
+      "claim": "With the exact carried Unwilling Soul-09 definition and acquired sight node 6 held, changing TalentState.Rolls[0] from 0 to 1 and restoring 0 changes the native Upgrade sight tooltip from RED DOT-OES to RED DOT-ORS and back. Each state is published by actual same-character selection. The original runtime item bodies change only the first roll byte and restore exactly.",
+      "limit": "Specific randomized acquired sight property on installed grid 338. Other seven roll bytes, other grids/nodes, numeric stat modifiers, firing/zoom/range/damage effects and all roll values remain unqualified. Variable and PropertyCount mapping are held source context rather than independent scalar causal proofs. No item grant, purchase, equip or earned progression occurs in this control.",
+      "experiment_id": "eq-talent-rolls-001",
+      "evidence": "eq-talent-rolls-001-result.json"
+    }
+  ],
+  "source_ids": [
+    "sym_ef6b6d3adf8667c4f5f3a483"
+  ],
+  "context": {
+    "character": "titan-light8",
+    "character_key": "200000000ef35ec8",
+    "level": 20,
+    "light": 1,
+    "client_pid": 188892,
+    "main_session": "main-fbe47cf1-348f-4c57-9dfb-1298ae800b93",
+    "connection_index": 8,
+    "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "server_sha256": "f40c003a0daf440e32fcbfad958cab11d549bf76e6755e0f4b7ddf81a8fc0333",
+    "configuration": "Same custom RPCS3, Vulkan, LLVM PPU/SPU and verified quoted string Null audio throughout. Client stopped intentionally after the completed healthy return leg."
+  },
+  "item": {
+    "id": "60000019d457b339",
+    "owner_account_id": "local-account",
+    "character_id": "titan-light8",
+    "container": "backpack",
+    "raw_kind": 34861,
+    "public_hash": 1265320643,
+    "name": "Unwilling Soul-09"
+  },
+  "source_contract": {
+    "file": "talent-rolls-source-contract.json",
+    "native_grid": 338,
+    "public_grid_hash": 267493576,
+    "progression": 232,
+    "acquired_node": 6,
+    "variable": 0,
+    "property_count": 5,
+    "legal_limit": 4,
+    "A": {
+      "roll": 0,
+      "property": 0,
+      "public_step_index": 0,
+      "node_step_hash": 3975020101,
+      "name": "Red Dot-OES",
+      "description": "Agile sight. For smooth engagement in close quarters."
+    },
+    "B": {
+      "roll": 1,
+      "property": 1,
+      "public_step_index": 1,
+      "node_step_hash": 3842144658,
+      "name": "Red Dot-ORS",
+      "description": "Accurized sight. For precise fire."
+    },
+    "mapping_method": "tools/generate_import_talent_catalog.py:23\u201350 enumerates installed step/property tuples and zips them to equal-length public steps in exact stepIndex order. ImportTalents resolves exported step index through that same ordered list and variable modulus. Public truePropertyIndex metadata is not substituted for this installed mapping.",
+    "wire": "TalentState.Rolls is eight unsigned unbiased bytes. Native 80801732 field /4/4/0/0 is the first roll byte."
+  },
+  "observations": [
+    "Original 736 independently shows the acquired node tooltip RED DOT-OES and its Agile sight description before mutation.",
+    "Original 755 shows RED DOT-ORS and its Accurized sight description after only Rolls[0] becomes 1 and actual same-Titan reselection.",
+    "Original 778 restores RED DOT-OES and its original description after exact original state_json restoration and actual same-Titan reselection."
+  ],
+  "native_control": {
+    "runtime_frames": [
+      7787,
+      7922,
+      8035
+    ],
+    "runtime_body_bytes": 155,
+    "comparisons": [
+      {
+        "before_frame": 7787,
+        "after_frame": 7922,
+        "encoded_changes": [
+          {
+            "path": "/4/4/0/0",
+            "before": 0,
+            "after": 1
+          }
+        ],
+        "changed_body_bits": [
+          786
+        ]
+      },
+      {
+        "before_frame": 7922,
+        "after_frame": 8035,
+        "encoded_changes": [
+          {
+            "path": "/4/4/0/0",
+            "before": 1,
+            "after": 0
+          }
+        ],
+        "changed_body_bits": [
+          786
+        ]
+      }
+    ],
+    "runtime_A2_equals_A": true,
+    "selected_frames": [
+      7787,
+      7922,
+      8035
+    ],
+    "selected_all_exact_equal": true,
+    "world_frames": [
+      7805,
+      7942,
+      8053
+    ],
+    "world_all_exact_equal": true,
+    "native_selection_requests": [
+      7786,
+      7921,
+      8034
+    ],
+    "native_selection_successes": [
+      7788,
+      7923,
+      8036
+    ]
+  },
+  "database_control": {
+    "A_state_sha256": "21ea84e8060d43f4f0603d272018422dd557ec7f245700ac7a96dbbc879923f2",
+    "B_state_sha256": "45ad83bb1cff8cc718dc487b17b584ed87402f661366691255ffad476858efc2",
+    "A2_state_sha256": "21ea84e8060d43f4f0603d272018422dd557ec7f245700ac7a96dbbc879923f2",
+    "only_state_change": "One item_talent_state row has Rolls[0] 0 to 1; nodes, XP, abilities, base, quality, required level, all other rolls and all unrelated snapshot state are held. Raw character progression and appearance are exact compare-and-set guards in the fixture receipt.",
+    "A2_equals_A": true
+  },
+  "publication_lifecycle": "Fixture receipts label DB commit separately and native_publication_completed=false. Original native selection requests, runtime publications, success contexts and independent visible Upgrade tooltips establish publication and observation; a DB write alone is not treated as visual proof.",
+  "restoration": "Exact original talent state_json, full runtime body, full selected/world bodies and complete inventory snapshot state restore. All prior disclosed prepared rank/history/gear remain at their pre-control baseline.",
+  "evidence": {
+    "NAS": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/talent-rolls-001",
+    "manifest": "cases/eq-talent-rolls-001/manifest.json",
+    "files_verified": 235,
+    "original_pngs": 110,
+    "frozen_trace": {
+      "path": "/run/evidence/cases/eq-talent-rolls-001/decrypted_bap.frozen.jsonl",
+      "bytes": 8482398,
+      "sha256": "076634e2a16072f3f308017147cd6e8852f17b9d907e75750521991fa2870906"
+    },
+    "wire_evidence": "eq-talent-rolls-001-wire-evidence.json",
+    "main_screenshots": [
+      {
+        "path": "client/736-roll-sight-baseline-hover/002-wait.png",
+        "sha256": "712d5dd0ccccddbdcbb5aaeb3def5927f9d56b234df446b30f4ab846c55a23b9"
+      },
+      {
+        "path": "client/755-roll-B-sight-hover/002-wait.png",
+        "sha256": "2773ec7d25d557a7133ae3d17522ef102dee5456a27b328f1e8e65f6acdb7e39"
+      },
+      {
+        "path": "client/778-roll-A2-sight-hover/002-wait.png",
+        "sha256": "3b7b359c2764ac3ba8b7cb6e7d1ecf230f68e5bb0e03e47831a41448efc03961"
+      }
+    ],
+    "database_backup": "Owned a7950x only; pretrial-server.sqlite is excluded from NAS media."
+  },
+  "limits": [
+    "Specific randomized acquired sight property on installed grid 338. Other seven roll bytes, other grids/nodes, numeric stat modifiers, firing/zoom/range/damage effects and all roll values remain unqualified. Variable and PropertyCount mapping are held source context rather than independent scalar causal proofs. No item grant, purchase, equip or earned progression occurs in this control.",
+    "Public step stat identities have no recovered numerical modifier values. No numerical stat claim is made. The visible weapon model is context only.",
+    "Full selected and world records are exact equal across all three legs; this is not a claim that a carried sight roll changes equipped world statistics."
+  ],
+  "review_status": "Independently accepted in root review128. Root also observed visible sight-model variation; the canonical claim remains the scoped sight-property selector without independent numeric-stat proof."
+}

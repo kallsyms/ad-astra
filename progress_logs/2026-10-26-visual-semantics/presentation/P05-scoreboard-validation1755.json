@@ -1,0 +1,55 @@
+{
+  "prior_validation": "validation1752.json",
+  "broad_missing_fixtures_preserved": true,
+  "checks": [
+    {
+      "name": "race",
+      "argv": [
+        "taskset",
+        "-c",
+        "30,31",
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p=2",
+        "-race",
+        "./v2/internal/bap",
+        "-run",
+        "Test(Crotas|MissionStatisticLayout|MissionStats|MissionParticipantCompletion|GuardianCommonRecord)",
+        "-count=1"
+      ],
+      "exit": 0,
+      "elapsed": 98.81679916381836
+    },
+    {
+      "name": "staticcheck",
+      "argv": [
+        "taskset",
+        "-c",
+        "30,31",
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "run",
+        "-p=2",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "elapsed": 61.25993800163269
+    },
+    {
+      "name": "build",
+      "argv": [
+        "taskset",
+        "-c",
+        "30,31",
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-p=2",
+        "-o",
+        "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/crota-scoreboard1752/server1752",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit": 0,
+      "elapsed": 5.930815935134888
+    }
+  ]
+}

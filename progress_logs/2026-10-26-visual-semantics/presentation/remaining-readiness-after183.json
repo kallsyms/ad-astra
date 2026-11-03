@@ -1,0 +1,27 @@
+{
+  "as_of_root_review": 183,
+  "update_scope": "Existing canonical Quantity leaf accepted through equipment executor; no second canonical field or generic parent promotion.",
+  "canonical_case_id": "presentation::missionRewardItem.Quantity",
+  "source_ids": [
+    "sym_3876702d5c71fc64b9a2ebe1"
+  ],
+  "runtime_case": "equipment.native.results.outer_quantity",
+  "owner_lane": "presentation",
+  "executor_lane": "equipment",
+  "dynamic_result": "verified-causal",
+  "evidence": "../equipment/eq-results-quantity-001-result.json",
+  "review_evidence": "../equipment/results-quantity-root-independent-review001.json",
+  "scope": "Root 183: in one owned Weapon Parts Results tile, outer Quantity 2 to 3 to 2 changes the readable tile count, with complete embedded State, Kind and owned inventory stack 3 held. Symmetric page refresh and ordinary clock ticks remain covariates. No grant, delivery, inventory StackCount, other item/value/category, Kind/State or final CUI getter claim.",
+  "accepted_do_not_repeat": [
+    "Root160 supplied Rewards vector envelope",
+    "Root183 outer Quantity positive 2/3/2 material tile count"
+  ],
+  "remaining_limits": [
+    "Reward Kind and complete embedded State held, not independently qualified by183.",
+    "Owned inventory StackCount 3 held, not a stack semantics or delivery/persistence test.",
+    "Other values/categories/items and final CUI accessor remain unqualified."
+  ],
+  "other_gaps": "remaining-readiness-after-position008.json retains the prior unrelated consumer prerequisites; this update changes Quantity only.",
+  "new_runtime_or_build": false,
+  "runtime": "Presentation remains stopped with normal baseline restored; equipment closure/restoration receipts remain executor-owned."
+}

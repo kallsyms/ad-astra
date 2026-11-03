@@ -1,0 +1,71 @@
+{
+  "id": "squad-assignment-owner-integration425098",
+  "review_id": "root-squad-objective-assignment095",
+  "root_result_review": "inventory/root-result-reviews.jsonl:425",
+  "changed_field_indices": [
+    57
+  ],
+  "changed_source_ids": [
+    "sym_fba8a5afbb74f212805840cd"
+  ],
+  "before_sha256": "a06880cba25a0aaba016ce5bd09bdab11c13bedb1a36292cb6a73f13aa189e15",
+  "after_sha256": "5c6f354d921356a8183b5b313f0f037a917ed2b64fde024e6000da20acb80374",
+  "prior_row": {
+    "id": "go.bap.SquadSensorState.ObjectiveAttachment",
+    "source": {
+      "path": "v2/internal/bap/squad_sensor_state.go",
+      "line": 27
+    },
+    "type": "SquadSensorState",
+    "field": "ObjectiveAttachment",
+    "go_type": "*int32",
+    "group": "f1.population",
+    "schema": "8080071e",
+    "native_visual_status": "inconclusive",
+    "source_claim_status": "reviewed_production_name",
+    "claimed_meaning": "Selects an authored AI-objective policy-row attachment; -1 detaches. It is independent of selector/hash slot.",
+    "scenario": "squad_routing",
+    "effect_kind": "behavioral",
+    "units": "biased5 signed ordinal",
+    "lifetime": "retained sparse authority",
+    "consumer": "native 0020b7a4; public_world_state.go",
+    "ast_id": "sym_fba8a5afbb74f212805840cd",
+    "attachment_runtime_result001": {
+      "review_id": "root-objective-attachment-visible001",
+      "status": "inconclusive",
+      "prior_native_visual_status": "not_run_current_task",
+      "structural_scope": "Same exact squad membership is removed from objective row4 at\u22121 and restored at4, with the other authority fields and cohort held. This qualifies native linkage only.",
+      "visible_scope": "Already-attacking shooters continue firing in the original A/B/A2 images. No obvious reversible behavior difference or visible-name upgrade.",
+      "evidence": [
+        "actors/objective-attachment001/result001.json",
+        "actors/objective-attachment001/result-addendum002.json",
+        "actors/objective-attachment001/wire-native002.json"
+      ],
+      "remaining_witnesses": [
+        "Follow the downstream objective membership-to-goal/navigation consumer.",
+        "Qualify a context where membership gates a new goal assignment before another trial."
+      ],
+      "not_claimed": [
+        "No global AI enable/cancel, policy-row meaning, timer units, NPC death or exhaustive behavior claim."
+      ]
+    }
+  },
+  "all_other_rows_sections_statuses_and_ids_deep_held": true,
+  "prior_root298_inconclusive_record_preserved": true,
+  "runtime_case_registry_unchanged": true,
+  "canonical_case": "actors::go.bap.SquadSensorState.ObjectiveAttachment",
+  "evidence": [
+    {
+      "path": "actors/squad-objective-assignment002/proposal095.json",
+      "sha256": "ad40f7cf40d2939245a4e3a0937fd0811a07e9ddaecf92b317b055961abc858e"
+    },
+    {
+      "path": "actors/squad-objective-assignment002/actual093.json",
+      "sha256": "82d87e40a1ed0b39d72f8995b741e0206ff049e4af1cc6ae4db37d6737116940"
+    },
+    {
+      "path": "actors/squad-objective-assignment002/wire094.json",
+      "sha256": "2dd51907561ef4c115d61bd6f87f01a7dde05a85ce4b4659dfbf980850bd6dfb"
+    }
+  ]
+}

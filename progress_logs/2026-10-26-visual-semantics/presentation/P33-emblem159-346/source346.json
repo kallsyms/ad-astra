@@ -1,0 +1,331 @@
+{
+  "id": "P33-roster-emblem-source346",
+  "created_unix": 1793554182.410086,
+  "status": "Source/retained input association; final native UI-root texture lookup unresolved",
+  "owner_pointer": "presentation/inventory.json#/fields/159",
+  "source_id": "sym_d552d99726490fb11eb0a819",
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "current_producer_pins": [
+    {
+      "path": "v2/internal/bap/resource_lifecycle.go",
+      "bytes": 4438,
+      "sha256": "d394014588dcc152e9e6fd33f6483a92780f8f4fad31cf00999b9aadc2046ca5"
+    },
+    {
+      "path": "v2/internal/bap/participation_state.go",
+      "bytes": 4032,
+      "sha256": "f481f60fe7733198e76701c01e18d13645a2a930e560d71e55b629fac0db268e"
+    },
+    {
+      "path": "v2/internal/bap/public_peer_details.go",
+      "bytes": 19141,
+      "sha256": "b4d90908da6940470c499ae9e6caf02a56524103f161e82ea28970d092e7988b"
+    },
+    {
+      "path": "internal/bapwire/resource_lifecycle.go",
+      "bytes": 12314,
+      "sha256": "d349bddeeded4d78e85bbe17560dc704589723f6caf4bcc7694e1082f7a0ec18"
+    }
+  ],
+  "source_bridge": [
+    "storedCharacterDisplay selects equipped emblem and converts rawBAPKind^0x8000 to signed16. ownedParticipationRoster supplies self.Emblem; publicDetailsRoster minimizes the authorized subject row retaining this field. Frozen P27 projection changes only DisplayName.",
+    "Member808016d7 optional+8 is signed16/bias0x8000.7a6864..68 copies it to temporary row+64; persistent collection copyf25338..3c retains the halfword.",
+    "Authored row property1 transfers a structured payload at row+38, containing the emblem cell+2c. It is not a standalone scalar-to-widget binding. Native inherited payload export/copy and widget setter retain that cell.",
+    "Widget143 UID8e65b4b320e8adbb to factoryf45300/constructor7c2118. Setterf57344 copies input to widget+f0 (cell+11c). Normal update to7ba104/8208b8: kind0 copies input+2c to mini-index0/display+24;7ba1ec..a200 passes mini-index to85a5c4."
+  ],
+  "authored": {
+    "program_tag": "80830029",
+    "program_bytes": 23220,
+    "program_sha256": "4e1cc8aeefb539227110d7be75e0929ca6aa5437a142add4d69ee391b44c4269",
+    "component143": {
+      "local_index": 62,
+      "offset": 1248,
+      "class_uid": "8e65b4b320e8adbb",
+      "name_hash": "4f44280c",
+      "raw_hex": "8e65b4b320e8adbb4f44280c00000000"
+    },
+    "binding89": {
+      "source": "row141:0804.0001",
+      "destination": "widget143:0400.0005",
+      "raw_offset": 18768,
+      "raw_hex": "008d0000ffffbf7c00010000008f0000ffffbf50000500000000000000000000"
+    },
+    "context": "Accepted Name160 source joins model149/list140/row141. Sibling Name0 to text144 is independent of structured input to image widget143. No runtime binding-instance pointer or new transform evaluator."
+  },
+  "wire": {
+    "frame_order": 5565,
+    "whole_packet_sha256": "35f5ae1626140232b3d59f34eb3ed88b9fe738a62df3ba60104f325b9b08a457",
+    "parent_type": 6,
+    "parent_key": "4000000007bad13f",
+    "child_token": "cd35804d",
+    "child_key": "200000000ef35ec8",
+    "body_bytes": 64,
+    "body_sha256": "8260dd84ead84171506df8a1a3c771974682391e2a1290029d7e870f6515d882",
+    "decoded_bits": 505,
+    "zero_padding_bits": 7,
+    "member0_raw16": 33594,
+    "member0_signed16": 826
+  },
+  "native179": {
+    "path": "presentation/P27-character-key-native179.json",
+    "pid": 849,
+    "start_ticks": 506422256,
+    "start_time_unix": 1793531924.443177,
+    "end_time_unix": 1793531924.4477816,
+    "member0_emblem": 826,
+    "details_row_cell_offset": 16
+  },
+  "installed_definition_binding": {
+    "table_tag": "80a5f241",
+    "table_bytes": 78716,
+    "table_sha256": "e1de9b27f654a87ba2b7b74384d375f1b73f2dcd5aefef61d0cc877c777ea415",
+    "row_index": 826,
+    "row_file_offset": 9944,
+    "raw_row_hex": "66c088f10000000080a6111e",
+    "public_hash": 1723894001,
+    "investment_tag": "80a6111e",
+    "registered_view": "a3950x:/tmp/d1-power-origin001/registered-view001",
+    "view_manifest_sha256": "71b93e17069eeaa6288da7ceb4abc12a295fe5dea887dd33d8de1a875d3203c0",
+    "extract_receipts": [
+      "presentation/P33-emblem159-346/extract346.json",
+      "presentation/P33-emblem159-346/extract-next347.json"
+    ],
+    "qualified_item_definition_bytes": 248,
+    "qualified_item_definition_sha256": "e03722a33fb37dd6a599697a3b564ba2abbbafdb629bcac17c44470b0bdfa176"
+  },
+  "independent_public_icon": {
+    "public_sqlite": {
+      "path": ".d1/recovered-public-manifest-20261014/world_sql_content_39adcbfdc2021172e8ccf4720ca76023.content",
+      "bytes": 58973184,
+      "sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262"
+    },
+    "query": "SELECT json FROM DestinyInventoryItemDefinition WHERE id=1723894001",
+    "record_sha256": "dfe538ced22e64613f27458318e170fdcaed6b5aac7ba8619edaf878645dcc1f",
+    "selected_fields": {
+      "itemHash": 1723894001,
+      "itemName": "Officer Crest",
+      "itemTypeName": "Emblem",
+      "icon": "/common/destiny_content/icons/9b31c79b6c0a7111d4abed8f8462b57d.jpg"
+    },
+    "image": {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P33-emblem159-346/officer-crest-public347.jpg",
+      "bytes": 3532,
+      "sha256": "2ac1433256c542d091d6704e753148f53bd487ff6b9701e2831c40b4843b22b5"
+    },
+    "dimensions": [
+      96,
+      96
+    ],
+    "url": "https://www.bungie.net/common/destiny_content/icons/9b31c79b6c0a7111d4abed8f8462b57d.jpg",
+    "download_receipt": "presentation/P33-emblem159-346/download347.json",
+    "scope": "Independent public image reference; these JPEG bytes are not asserted to be the installed native texture or running-widget payload."
+  },
+  "native_spans": [
+    {
+      "label": "row initialization; member+8 to row+64",
+      "start": "007a6840",
+      "end_exclusive": "007a686c",
+      "file_offset": 7956544,
+      "bytes": 44,
+      "sha256": "8f43e0543506e74fb346c5ebc54261878482cef45ce9acc6dbac5959c66aaf23",
+      "raw_hex": "307a003892fa0034786300204801a2c5e87c000032bc000af87a000862a4000062c30000a0bc0008b0ba0064"
+    },
+    {
+      "label": "row property/type UIDs",
+      "start": "007a6c68",
+      "end_exclusive": "007a6c80",
+      "file_offset": 7957608,
+      "bytes": 24,
+      "sha256": "ead828a6c73a73d32dc6c6895274e7e8bf776265389c772b92ecaa194a84d46f",
+      "raw_hex": "e925a1a6c5e789924bb15c58f37f70826a37bab7c8fd87ef"
+    },
+    {
+      "label": "two row properties; second type1c63ef0",
+      "start": "007a6d54",
+      "end_exclusive": "007a6dd0",
+      "file_offset": 7957844,
+      "bytes": 124,
+      "sha256": "d965a7aa7cc615367f34cd6cbdc8279a212b9b0603aef09593c8c5eede057b03",
+      "raw_hex": "3bc00000e8bf00003ba000023b80ffff906600083361007093c6000c3c6001c693a600103ce0018bf8a4f60030633ef09386001430e797e493c6001839000002e89f000893c6002c9066002893a600303c6001c6f88600209386003430631c3893c6003838800000e8bf00109bc10079f8a10070636500004808a67d"
+    },
+    {
+      "label": "row inherited payload export at+38",
+      "start": "00f235c0",
+      "end_exclusive": "00f2361c",
+      "file_offset": 15807936,
+      "bytes": 92,
+      "sha256": "a39a6e9ba27922984be0ae66ddb060f1e49fa894eecb629e1258d359bcd14a7a",
+      "raw_hex": "38a000004086005830dc0004a0fc0002810400047ce7073490c10070308300389101007460a300007c8640002c070000408200284086001463e300004bf8cb613860000148000014608300003081007063e500004bf8cca960650000"
+    },
+    {
+      "label": "whole payload copy includes cell+2c",
+      "start": "00eb0194",
+      "end_exclusive": "00eb0220",
+      "file_offset": 15335828,
+      "bytes": 140,
+      "sha256": "8d17c9e174b8d9e80464bf9d352578b0033845c6b2f481d4fd204246b922bca8",
+      "raw_hex": "e8df0000e89f0008e8bf001088ff0018811f0020813f0024a15f0028a17f002aa19f002ca3bf002e8b9f0034837f00308b5f00358b3f00368bff0037f8c10070f8810078f8a100803081007898e1008838a000119101009091210094b1410098b161009ab181009cb3a1009e9b8100a4936100a09b4100a59b2100a69be100a7f8de00184baee169a0610098"
+    },
+    {
+      "label": "widget143 UID and factory",
+      "start": "018e70d0",
+      "end_exclusive": "018e70e8",
+      "file_offset": 26046672,
+      "bytes": 24,
+      "sha256": "456cc25cb41c7637a7a4d6628d572d3a3803b07e70638ba7554ce1c0e0a81788",
+      "raw_hex": "8e65b4b320e8adbb00001a460186bdf00186372000000000"
+    },
+    {
+      "label": "widget143 factory OPD",
+      "start": "0186bdf0",
+      "end_exclusive": "0186bdf8",
+      "file_offset": 25542128,
+      "bytes": 8,
+      "sha256": "d90a3786fd0f9ddfe5f05ce2fbfd821462796e63ca8aea2a302a584d727f9e2e",
+      "raw_hex": "00f4530001891798"
+    },
+    {
+      "label": "widget/default-data construction",
+      "start": "007c2118",
+      "end_exclusive": "007c218c",
+      "file_offset": 8069400,
+      "bytes": 116,
+      "sha256": "71965d9a55ffd418d8218a2954cb7f3ef7d007a22364245d6cd43821d9756612",
+      "raw_hex": "7c0802a6485d68f9f821ff61f80100b03c80007c3ca0018e3bc421103ce001c6607f0000308570c83cc0004030a725c84bf905a93c60013f3c80013f30c34ac830bf009830844b383ba0000090df00003b80ffff90bf0098307f00b8909f004c90bf009cfbbf00a0fbbf00a89b9f00b04bffe989"
+    },
+    {
+      "label": "structured setter member pair",
+      "start": "018aa498",
+      "end_exclusive": "018aa4a0",
+      "file_offset": 25797784,
+      "bytes": 8,
+      "sha256": "b1adec397cb46ed56a26774041504637b663d443866aa4390985cc4bb8386e8f",
+      "raw_hex": "0186c10800000000"
+    },
+    {
+      "label": "structured setter OPD",
+      "start": "0186c108",
+      "end_exclusive": "0186c110",
+      "file_offset": 25542920,
+      "bytes": 8,
+      "sha256": "0a82b623d4c5954038555ee9c4d00fed54cfd4f5f0f4adb931f0fb8153b83abb",
+      "raw_hex": "00f5734401891798"
+    },
+    {
+      "label": "whole payload setter; cell+2c to widget+11c",
+      "start": "00f57354",
+      "end_exclusive": "00f57464",
+      "file_offset": 16020308,
+      "bytes": 272,
+      "sha256": "22c2e2eaf1b478796c184b34b8daff004df80731a3ac216d7b5a6537f5737fd3",
+      "raw_hex": "609d0000607f000030810070e87d0000e8bd0008e8dd0010e8fd0018f8610070f8a10078f8c10080307f00f0f8e10088e8bd0020e8dd0028e8fd0030f8a10090f8c10098f8e100a04b869b6933df00402c030000408200c0e8dd0000e8fd0008307f00f8e91d0010308100b0e93d001838a00011f8c100a8f8e100b0f90100b8f92100c0e8fd0020e91d0028e93d0030f8e100c8f90100d0f92100d8f8df00f04ba46f8d806100c8808100cca0a100d0a0c100d2a0e100d4a10100d6907f0110812100d8909f0114894100dc886100dd3c800001b0bf0118b0df011a987f0125b0ff011c88a100de63c30000b11f011e913f012098bf0126995f012488a100df98bf01274b813abd63e3000038800001"
+    },
+    {
+      "label": "update input widget+f0",
+      "start": "007c3d8c",
+      "end_exclusive": "007c3da0",
+      "file_offset": 8076684,
+      "bytes": 20,
+      "sha256": "93ff706ce0afa8ca26194a6087b74821238d9cfd961119fb65564ead117b7f05",
+      "raw_hex": "329f00f063ae00007a94002061d9000062830000"
+    },
+    {
+      "label": "normal update to7ba104",
+      "start": "007c47e0",
+      "end_exclusive": "007c47fc",
+      "file_offset": 8079328,
+      "bytes": 28,
+      "sha256": "8d2cd4bb3095b069e1f0185cc784d3bc7c32ea288fac427904c57ec9ada72ae7",
+      "raw_hex": "60a60000307f014030a101947863002098df0632628400004bff590d"
+    },
+    {
+      "label": "8208b8 then mini-index0 to85a5c4",
+      "start": "007ba150",
+      "end_exclusive": "007ba1e4",
+      "file_offset": 8036688,
+      "bytes": 148,
+      "sha256": "327e2285b4bb70fb67a72e6669b90033551ea579b008de915319371df58da5de",
+      "raw_hex": "88ba00376343000098b60030889a00346325000098960031a0da002862e4000080fa0024b0d6003880da003090f6003c90d60034480667353b000001809605009bc1032839e0ffff2c0400009b1605649b1602789b1602e89b1603209b1603309b16038c9b1604609b1604b49b1604fc418200089b04000c4bae8769607e00004ba14b69808300008084004c808400007c8903a6"
+    },
+    {
+      "label": "kind0 input+2c to mini-index0/display+24",
+      "start": "00820b40",
+      "end_exclusive": "00820b88",
+      "file_offset": 8457024,
+      "bytes": 72,
+      "sha256": "5699330afa564a83272d1fd4a944f0ff39c5f70c076e84695fc83889fa49c2c0",
+      "raw_hex": "a394002ca074002a2c130000b381017cb381007093a10080b0610178fb01015841820024b3930000e861007893b30010f8730008806100849073001480610088907300182c120000"
+    },
+    {
+      "label": "default UI-root key6f7125cb; tag unresolved",
+      "start": "002a7450",
+      "end_exclusive": "002a746c",
+      "file_offset": 2716752,
+      "bytes": 28,
+      "sha256": "09cccb0f5ce4f64916792e860775bca69e28c2a45f5dc4be362b5c039f392d2e",
+      "raw_hex": "3c8001ab3ca06f716063ffff3cc001ab60a525cbb064522890a6514c"
+    }
+  ],
+  "original": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-target-key-fix130/character-key-details178.png",
+    "bytes": 503267,
+    "sha256": "d891bdf3b529eee20afe9a59749b64d8928ec0654b12de944fe8f4ef4feacdc6"
+  },
+  "visible_glyph_roi_observed_xyxy": [
+    599,
+    385,
+    625,
+    411
+  ],
+  "visible_original_dimensions": [
+    1280,
+    720
+  ],
+  "layout_limit": "Authored component/binding and sibling Name-row context qualified. ROI is observed in original178, not a sampled native widget rectangle.",
+  "bounded_refusals": [
+    "Local mixed0130_5/_4 compressed block failed SHA1 before extraction; qualified3950 manifest view passed.",
+    "Old base public-index ordinal856/stringtag80a5ca21 is a different index/revision. Current view resolves80a5ca21 to rawbuffer, so not used as icon container.",
+    "Public JSON index0 is not native826."
+  ],
+  "unresolved_native_image_lookup": "823a58/8238a4 uses2a2930/2a725c(current UI-root+1b0), six-byte item entries. Default selector6f7125cb retained; exact installed UI-root key/tag/texture table not joined.",
+  "prior_proofs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-participation-name-authored-recipient021.json",
+      "bytes": 9462,
+      "sha256": "f67fab5e6fe16a4e5d0a82b587d7379c2daa26fb23de3d57781beb83f27ccc56"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-participation-name-recipient-source029.json",
+      "bytes": 7133,
+      "sha256": "7e76fc55da0390ccbc4202acfb431cf202190825822238a4f35ab4bc2c7afd29"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-character-key-wire-native182.json",
+      "bytes": 31450,
+      "sha256": "13d074d0068fcdbdca41dc3c761848050fc12244f867364e9c7ea5dc74974137"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-character-key-native179.json",
+      "bytes": 2935,
+      "sha256": "7e1f24fee5653216022f61f5b2ca84659bd6362144645e01575e2badfc0be26a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-target-key-result185.json",
+      "bytes": 6835,
+      "sha256": "f8f32dc98c4b0009b93104ad94a942d2e41360d8b4fa9bdc974d0ecb1e1f0ff3"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/emblem-source-contract.json",
+      "bytes": 3814,
+      "sha256": "524520dee8f32059844bfc1a1e8b4262e9ad3ba7cc7397e237e08eb77e6078f0"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/emblem-display-prior-evidence001.json",
+      "bytes": 4916,
+      "sha256": "c8a2e2dc406c17c49f50b33511f62e81323cca9bd68e5349b8be5fc99112c686"
+    }
+  ],
+  "runtime": false,
+  "new_experiments": 0
+}

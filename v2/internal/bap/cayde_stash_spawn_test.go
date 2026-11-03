@@ -71,7 +71,7 @@ func TestCaydeStashRecoveryUsesIndependentEarnedSpawnGroups(t *testing.T) {
 			}
 			decoded, err := readActivityLifetimeRecord(wire)
 			if err != nil || decoded.SpawnOverrideSlice != fixture.ResidentCurrent ||
-				decoded.SpawnPointName != groups[tc.group] || decoded.MapBubble != 1 || decoded.Phase != ActivityLifetimePlaying {
+				decoded.SpawnGroupName != groups[tc.group] || decoded.MapBubble != 1 || decoded.Phase != ActivityLifetimePlaying {
 				t.Fatalf("%s checkpoint=%v recovered at a future group: %+v %v", tc.objective, tc.checkpoint, decoded, err)
 			}
 		}
@@ -86,7 +86,7 @@ func TestCaydeStashRecoveryUsesIndependentEarnedSpawnGroups(t *testing.T) {
 	for _, command := range commands {
 		if command.Family == 16 {
 			life := command.State.(ActivityLifetimeState)
-			if life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash || life.MapBubble != 2 {
+			if life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash || life.MapBubble != 2 {
 				t.Fatal("working Blast startup acquired a Spire spawn")
 			}
 		}
@@ -171,7 +171,7 @@ func TestCaydeStashSpawnOverrideWaitsForActualSpireAdmission(t *testing.T) {
 	life := lastLifetime()
 	if state["phase"] != "spire" || state["scene"] != "blast" ||
 		life.PhaseIndex != 1 || life.PhaseHash != 0x80aefcb4 || life.MapBubble != 1 ||
-		life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
+		life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
 		t.Fatal("ordinary Blast goto-ship applied a foreign Spire spawn", state, life)
 	}
 	count := len(projected)
@@ -187,7 +187,7 @@ func TestCaydeStashSpawnOverrideWaitsForActualSpireAdmission(t *testing.T) {
 	admit(8)
 	life = lastLifetime()
 	if runtime.Snapshot().State["scene"] != "spire" || life.SpawnOverrideSlice != 8 ||
-		life.SpawnPointName != 0xbc803900 || life.PhaseIndex != 1 || life.MapBubble != 1 {
+		life.SpawnGroupName != 0xbc803900 || life.PhaseIndex != 1 || life.MapBubble != 1 {
 		t.Fatal("actual Spire admission lost its earned lower-entry spawn", life)
 	}
 	count = len(projected)

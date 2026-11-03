@@ -1,0 +1,45 @@
+{
+  "id": "actors.count_defend_GhostACK_independent_review001",
+  "created_utc": "2026-10-29T19:34:41.617095+00:00",
+  "decision": "clear_focused_final_caller_delta",
+  "scope": "Only ordinary Ghost acknowledgement read-only wait and exact held-to-released source/owner gating. Identity retains broader plan/helper/reader/caller review. No GPU/runtime approval.",
+  "files": [
+    {
+      "path": "presentation/P09-count-defend-entry001.py",
+      "sha256": "93b25e3bd4d8a1d20950779307382060cb6e1476903af05de00fc78f92685c3f"
+    },
+    {
+      "path": "presentation/P09-count-read-outside001.py",
+      "sha256": "b602d29f3d1f8a0629894fe688e5ea5be35723e90d648c012c5ee771be3bcb40"
+    }
+  ],
+  "reviewed_delta": [
+    "Exactly one ordinary Square precedes the new wait. Every wait command invokes the reader with --released-only; no controller action, field publication or uncertain-write retry is in this wait.",
+    "Source-qualified capture reader retains exact held component handle, full target handle/generation, configuration/source/filter and owning guardian/Current/process brackets. Its hard owner/source/type refusals do not become retryable acknowledgement.",
+    "Only coherent previous reset/held pair or exact ordinary next reset/released pair is supported. Prior held and explicitly discarded/pending samples return acknowledgement false; unrelated latch pairs refuse. Exit movement is reachable only after ordinary_release_applied is true.",
+    "ReadRace/Unready retries remain read-only and max3 per observation; any throwing owner/Current/process revalidator is hard failure. Immediate discarded raw journaling now precedes those calls.",
+    "The caller bounds retry progression with its four-second wall budget after bounded child reads; this is not an exact four-second aggregate child timeout or semantic client latency claim. Existing18-native-second reader domain and60/240/180 policy are unchanged.",
+    "Prior source8e9 is preserved. No new source admission, source-layout assumption or full-list/pose equality is introduced by this review."
+  ],
+  "material_finding_closed": {
+    "before_reader_sha256": "8e9f907d7b96c572b6d612fd29cd918abff0f69fe014f1793666bc7c6b25fca0",
+    "finding": "Throwing revalidator could erase the original discarded native sample.",
+    "fix": "Append immutable stage/error/fullsample immediately, then separately append successful revalidation details; hard exceptions still propagate without another attempt.",
+    "final_reader_sha256": "b602d29f3d1f8a0629894fe688e5ea5be35723e90d648c012c5ee771be3bcb40"
+  },
+  "focused_checks": [
+    {
+      "path": "actors/count-defend-GhostACK-focused-check001.json",
+      "sha256": "b4f175f78041ffcb473822c6aa7be3a87cf32fef7e0f39824a0b5a519ff21f08",
+      "scope": "10 actual AST latch/wait cases: exact pairs, pending false, hold-to-release, timeout and hard refusal; all issued wait commands are reads."
+    },
+    {
+      "path": "actors/count-defend-GhostACK-journal-check002.json",
+      "sha256": "f758a5a024de5889574b297ce9b83808fa970633073cf7ba24f9da4ce9e9c5b6",
+      "scope": "Original loss reproduced; corrected owner/Current/process throws each retain exactly one discarded sample and propagate on attempt0. No resample/input."
+    }
+  ],
+  "syntax_checks": "Final two Python files compile. The unchanged wait/latch logic was checked on prior8e9; final delta adds only the immediate raw append. No broad test suite or framework added.",
+  "live_limits": "Fresh grounding/owner/source, real Ghost acknowledgement, actual empty contact/rate, stable outside confirmation, F32 target scope and visible positive gate remain executor conditions. Root retains final runtime scheduling and approval.",
+  "actions": "Read-only source inspection and focused offline AST checks; no live PINE, controller, GPU, serving build or source edits by actors."
+}

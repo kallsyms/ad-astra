@@ -1,0 +1,112 @@
+{
+  "scope": "One explicit progression table and hash-qualified row232 only; no runtime/XP write or rank eligibility claim.",
+  "root": {
+    "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-inner-globals-001/80a58001_ref-80801750_type-10_subtype-00.bin",
+    "offset": "0x18c",
+    "tag": "80a60da5"
+  },
+  "registered_view": "/tmp/d1-visual-semantics-20261026/equipment-progression232-packages-001",
+  "package_bindings": [
+    {
+      "source": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202/USRDIR/a0000001/packages/ps3_investment_globals_0130_1.pkg",
+      "registration": {
+        "namespace": 2684354561,
+        "name": "ps3_investment_globals_0130_1.pkg",
+        "id": 304,
+        "header_id": 7614649207677573651
+      }
+    },
+    {
+      "source": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202/USRDIR/a0000001/packages/ps3_investment_globals_0130_2.pkg",
+      "registration": {
+        "namespace": 2684354561,
+        "name": "ps3_investment_globals_0130_2.pkg",
+        "id": 304,
+        "header_id": 11161737809863381314
+      }
+    },
+    {
+      "source": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202/USRDIR/a0000001/packages/ps3_investment_globals_0130_3.pkg",
+      "registration": {
+        "namespace": 2684354561,
+        "name": "ps3_investment_globals_0130_3.pkg",
+        "id": 304,
+        "header_id": 11745696926425542008
+      }
+    },
+    {
+      "source": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202/USRDIR/a0000001/packages/ps3_investment_globals_0130_4.pkg",
+      "registration": {
+        "namespace": 2684354561,
+        "name": "ps3_investment_globals_0130_4.pkg",
+        "id": 304,
+        "header_id": 14978856447086511108
+      }
+    }
+  ],
+  "excluded_unregistered_revision": "0130_5",
+  "block_integrity": {
+    "tags": 1,
+    "blocks": 1,
+    "issues": []
+  },
+  "command": [
+    "/home/nickgregory/d1-destination-core-20260926/tool/target/debug/examples/tag_meta",
+    "/tmp/d1-visual-semantics-20261026/equipment-progression232-packages-001",
+    "80a60da5",
+    "-v",
+    "d1_ttk",
+    "-p",
+    "ps3",
+    "--extract-dir",
+    "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-progression232-001"
+  ],
+  "table": {
+    "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-progression232-001/80a60da5_ref-80801779_type-10_subtype-00.bin",
+    "bytes": 64160,
+    "sha256": "5e923583d06bbbdecb7e2bcb663469a805ebc6182a079726c53b05175f759157",
+    "row_count": 246
+  },
+  "progression": {
+    "index": 232,
+    "public_hash": 2958601622,
+    "row_offset": 7456,
+    "row_hex": "b058ad9602010000000000030000ba94000000070000babc00000000ffff0000",
+    "byte4_raw": 2,
+    "bytes4_7_hex": "02010000",
+    "steps": [
+      {
+        "offset": 55248,
+        "raw_hex": "00000000ffff0000",
+        "amount": 0,
+        "runtime_flag": -1,
+        "reserved": 0
+      },
+      {
+        "offset": 55256,
+        "raw_hex": "00000df20b1c0000",
+        "amount": 3570,
+        "runtime_flag": 2844,
+        "reserved": 0
+      },
+      {
+        "offset": 55264,
+        "raw_hex": "000010bcffff0000",
+        "amount": 4284,
+        "runtime_flag": -1,
+        "reserved": 0
+      }
+    ],
+    "step_amounts": [
+      0,
+      3570,
+      4284
+    ]
+  },
+  "repeat_limit": "Raw native row flags retained without interpreting byte4 as a Boolean. Equipment must bind its native repeat/rank branch before a derived rank4 threshold is called qualified.",
+  "source_parser": "Pinned package_sensor_catalog.array validates808016e3 stride32 and808017fa stride8.",
+  "limits": [
+    "Only row232 decoded after exact native/public hash2958601622 equality. No other progression/content asset extracted.",
+    "Native step amounts and flags are source facts; public repeatLastStep is not substituted for the native repeat branch."
+  ]
+}

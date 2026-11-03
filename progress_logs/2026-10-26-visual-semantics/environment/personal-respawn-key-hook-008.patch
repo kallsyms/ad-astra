@@ -1,0 +1,20 @@
+--- a/v2/internal/bap/visual_semantics_probe_fixture.go
++++ b/v2/internal/bap/visual_semantics_probe_fixture.go
+@@ -105,6 +105,7 @@
+ 	BinarySHA                 string
+ 	RequestSHA                string
+ 	TowerPerformanceBaselines map[string]environmentTowerPerformanceBaseline
++	PersonalRespawnBaselines  map[string]*environmentPersonalRespawnBaseline
+ }
+ 
+ func startVisualSemanticsProbe(registry *Registry) {
+@@ -381,6 +382,9 @@
+ }
+ 
+ func (fixture *visualProbeFixture) applyActivity(request visualSemanticsProbeRequest, activity *activityInstance, session *Session) (any, error) {
++	if request.Domain == "personal_respawn" {
++		return fixture.applyEnvironmentPersonalRespawn(request, activity, session)
++	}
+ 	if request.Domain == "global_time" {
+ 		return fixture.applyEnvironmentGlobal(request, activity, session)
+ 	}

@@ -24,20 +24,24 @@ func (s SensorReference) write(w *SchemaBitWriter) error {
 	return nil
 }
 
-type CinematicPhase uint32
+// CinematicRevision is the F6 authority change word. Native00580a98 compares
+// equality before reconsidering the playback flags and recipient eligibility.
+// There is no demonstrated numeric playback mode or ordering in this word.
+type CinematicRevision uint32
 
 const (
-	CinematicIdle     CinematicPhase = 1
-	CinematicPlaying  CinematicPhase = 2
-	CinematicStopping CinematicPhase = 3
-	CinematicRetired  CinematicPhase = 4
+	// First-cycle values are a serving convention, not native playback enums.
+	cinematicInitialRevision CinematicRevision = 1
+	cinematicStartRevision   CinematicRevision = 2
+	cinematicStopRevision    CinematicRevision = 3
+	cinematicClearRevision   CinematicRevision = 4
 )
 
 // CinematicSensorState is 8080254d. The native optional participant arrays are
 // bounded16/6. These controllers are separate from destination-local scenes.
 type CinematicSensorState struct {
 	Unknown00            int32
-	Phase                CinematicPhase
+	Revision             CinematicRevision `json:"Phase"` // Preserve stored and authored JSON.
 	Unknown08, Unknown09 bool
 	Source               SensorReference
 	Team                 int8
@@ -54,7 +58,7 @@ func (s CinematicSensorState) record(reset bool) (initialSensorRecord, error) {
 	w.WriteBit(reset)
 	w.WriteBit(true)
 	w.WriteUint(uint64(uint32(s.Unknown00)^0x80000000), 32)
-	w.WriteUint(uint64(s.Phase), 32)
+	w.WriteUint(uint64(s.Revision), 32)
 	w.WriteBit(s.Unknown08)
 	w.WriteBit(s.Unknown09)
 	if err := s.Source.write(&w); err != nil {
@@ -79,7 +83,7 @@ func readCinematicSensorRecord(record initialSensorRecord) (CinematicSensorState
 	if !r.bit() {
 		return CinematicSensorState{}, fmt.Errorf("cinematic authority absent")
 	}
-	s := CinematicSensorState{Unknown00: int32(uint32(r.u(32)) ^ 0x80000000), Phase: CinematicPhase(r.u(32)), Unknown08: r.bit(), Unknown09: r.bit()}
+	s := CinematicSensorState{Unknown00: int32(uint32(r.u(32)) ^ 0x80000000), Revision: CinematicRevision(r.u(32)), Unknown08: r.bit(), Unknown09: r.bit()}
 	s.Source = readSensorReference(r)
 	s.Team = int8(r.u(6)) - 3
 	n := int(r.u(5))
@@ -103,13 +107,19 @@ func readCinematicSensorRecord(record initialSensorRecord) (CinematicSensorState
 	return s, nil
 }
 
-// ActivityTimerState is80800725, containing80800ab3 at native+00.
+// ActivityTimerState is 80800725, containing 80800ab3 at native +00.
 // The clock/countdown helpers share this native representation. Native
-// 00c15080/00c15198 clamps ElapsedTicks + ceil((now-SampleTick)*Rate) to
-// [MinElapsedTicks, MaxElapsedTicks] and subtracts that advance from
-// RemainingTicks. All five integers are scene-clock ticks, not milliseconds.
-// A stopped timer retains its sampled values. The +1c/+20 extension belongs
-// to80800725 and is not part of the shared80800ab3 core.
+// 00c15080/00c15198 sample a running timer as:
+//
+//	currentElapsed = clamp(
+//	    ElapsedTicks + ceil((now - SampleTick) * Rate),
+//	    MinElapsedTicks, MaxElapsedTicks)
+//	remaining = RemainingTicks - (currentElapsed - ElapsedTicks)
+//
+// All five integers are scene-clock ticks, not milliseconds. When Running is
+// false, the timer returns stored RemainingTicks without advancing or clamping.
+// The +1c/+20 extension belongs to 80800725 and is not part of the shared
+// 80800ab3 core.
 type ActivityTimerState struct {
 	Running         bool
 	MinElapsedTicks int32
@@ -164,6 +174,9 @@ func readActivityTimerRecord(record initialSensorRecord) (ActivityTimerState, er
 	return s, nil
 }
 
+// Initial0 and Ready1 name observed server startup stages. Their distinct
+// native numeric meanings remain unqualified; packet/feedback ordering does
+// not establish an isolated phase effect.
 type ActivityLifetimePhase int8
 
 const (
@@ -187,10 +200,12 @@ type ActivityLifetimeState struct {
 	MapBubble  int32
 	Parameters []ActivityLifetimeParameter
 	Unknown4C4 int32
-	// Native00c0849c/003a9718 constrain ordinary spawning to a named group in
-	// this slice. -1/EmptyDefinitionHash leave the activity default in effect.
+	// Native00c0849c/003a9718 apply SpawnGroupName only when this full slice
+	// matches the current slice. This is an override eligibility guard, not a
+	// spawn-table selector. A -1 slice or EmptyDefinitionHash disables the
+	// override; a mismatch also uses the per-player group at native +580.
 	SpawnOverrideSlice int32
-	SpawnPointName     uint32
+	SpawnGroupName     uint32 `json:"SpawnPointName"`
 	Unknown4D0         bool
 	Unknown4D4         float32
 	Unknown4D8         int32
@@ -205,7 +220,7 @@ func initialActivityLifetimeState(phase ActivityLifetimePhase) ActivityLifetimeS
 	return ActivityLifetimeState{
 		Phase: phase, Unknown01: -1, Unknown02: true,
 		PhaseIndex: -1, PhaseHash: EmptyDefinitionHash, MapBubble: -1,
-		SpawnOverrideSlice: -1, SpawnPointName: EmptyDefinitionHash, Unknown4D8: -1,
+		SpawnOverrideSlice: -1, SpawnGroupName: EmptyDefinitionHash, Unknown4D8: -1,
 		Source: nullSensorReference(), Unknown4E4: EmptyDefinitionHash,
 	}
 }
@@ -245,7 +260,7 @@ func (s ActivityLifetimeState) record(reset bool) (initialSensorRecord, error) {
 	}
 	w.WriteUint(uint64(uint32(s.Unknown4C4)^0x80000000), 32)
 	w.WriteUint(uint64(s.SpawnOverrideSlice+1), 10)
-	w.WriteUint(uint64(s.SpawnPointName), 32)
+	w.WriteUint(uint64(s.SpawnGroupName), 32)
 	w.WriteBit(s.Unknown4D0)
 	w.WriteUint(uint64(math.Float32bits(s.Unknown4D4)), 32)
 	w.WriteUint(uint64(uint32(s.Unknown4D8)^0x80000000), 32)
@@ -271,6 +286,9 @@ type NewUserExperienceState struct {
 }
 type NewUserExperienceEntry struct {
 	Unknown00, Unknown01 int8
+	// Sequence-bearing commands resolve this public ID through native
+	// 002be1cc's first-match registered NUX catalog. Source proof:
+	// progress_logs/2026-10-26-visual-semantics/presentation/P13-definition-hash-visible010-proposal.json.
 	DefinitionHash       uint32
 	Unknown08, Unknown0C uint8
 	Unknown10            int8
@@ -352,7 +370,7 @@ func readActivityLifetimeRecord(record initialSensorRecord) (ActivityLifetimeSta
 	}
 	s.Unknown4C4 = int32(uint32(r.u(32)) ^ 0x80000000)
 	s.SpawnOverrideSlice = int32(r.u(10)) - 1
-	s.SpawnPointName = uint32(r.u(32))
+	s.SpawnGroupName = uint32(r.u(32))
 	s.Unknown4D0 = r.bit()
 	s.Unknown4D4 = math.Float32frombits(uint32(r.u(32)))
 	s.Unknown4D8 = int32(uint32(r.u(32)) ^ 0x80000000)

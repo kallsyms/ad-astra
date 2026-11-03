@@ -1,0 +1,145 @@
+{
+  "id": "material-instance-ui-stage-followup019",
+  "date": "2026-11-01",
+  "status": "ui_resource_lifecycle_qualified_render_actor_selection_pending",
+  "prior_source": "material-instance-owner-source018.json",
+  "prior_source_sha256": "7606ccf6991c5dc0b15fa79ad58db5a4caae93cda89ea55d28023a217786d0f0",
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "canonical_patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "facts": [
+    "The world-controller ui-stage manager is distinct from the cinematics manager.003402b0 selects the former;003592d8 forwards its selected+80 scalar into00856d70. This is a stage selector, not an entity token.",
+    "The renderer-side stage state is rooted by00856e54 at aligned01b558f0 while byte+e8 is nonzero. Its11 group names are the exact table018b7608 below.",
+    "00856690 materializes required groups: table string ->000e659c ->0085a258 with class argument2, retaining24B records at align4(state+17). Records contain group index+0, resource identifier+4, provider+8, lifetime pointer+c and loaded identifier+10.",
+    "00856640 copies provider+10 to stage-record+10.008566f8..6724 checks CUI manager readiness00755658, gets manager007555dc and passes the loaded identifier to0075692c during stage removal. This is a concrete screen/resource lifecycle join.",
+    "008561e4 selects the first retained group's+10 resource, resolves it through01896d50 and returns that resource+4; when no group exists it can instead use state+d8, the fallback resource populated by00855f58 via00208c24. Neither returned word is independently identified as a gear component/entity.",
+    "The current Character rendered actor cannot be inferred from the stage selector, group name ui_menus, a loaded screen identifier, or the separate generic cinematics+80 film token."
+  ],
+  "group_names": [
+    {
+      "index": 0,
+      "pointer": "01345268",
+      "name": "ui_startup_unpatchable"
+    },
+    {
+      "index": 1,
+      "pointer": "01345280",
+      "name": "ui_core"
+    },
+    {
+      "index": 2,
+      "pointer": "01345288",
+      "name": "ui_bootflow_unpatchable"
+    },
+    {
+      "index": 3,
+      "pointer": "013452a0",
+      "name": "ui_cinematics"
+    },
+    {
+      "index": 4,
+      "pointer": "013452b0",
+      "name": "ui_login"
+    },
+    {
+      "index": 5,
+      "pointer": "013452c0",
+      "name": "ui_menus"
+    },
+    {
+      "index": 6,
+      "pointer": "013452d0",
+      "name": "ui_mock"
+    },
+    {
+      "index": 7,
+      "pointer": "013452d8",
+      "name": "ui_orbit"
+    },
+    {
+      "index": 8,
+      "pointer": "013452e8",
+      "name": "ui_pve"
+    },
+    {
+      "index": 9,
+      "pointer": "013452f0",
+      "name": "ui_pvp"
+    },
+    {
+      "index": 10,
+      "pointer": "013452f8",
+      "name": "ui_social"
+    }
+  ],
+  "exact_missing_edge": "Actual Character-menu actor/entity selection or owning render component must be joined to the type0 player-gear component from018; only then can its material-interface and all five applied palette handles be checked. This UI-stage lifecycle provides no such typed actor link in the retained direct bodies.",
+  "limits": [
+    "Only exact lifecycle/resource callees were followed. No arbitrary UID factory, broader program sweep, guest reads/writes, boot, palette intervention or status promotion.",
+    "This bounds the inspected direct bodies, not all downstream callees or universal absence of UI/avatar behavior.",
+    "The failed named015 read and116/46 authored-name mapping stay diagnostic, without an absence claim."
+  ],
+  "raw_spans": [
+    {
+      "name": "group_name_pointer_table",
+      "address": "018b7608",
+      "bytes": 44,
+      "raw_hex": "013452680134528001345288013452a0013452b0013452c0013452d0013452d8013452e8013452f0013452f8",
+      "sha256": "c6a0031e61ceaa0c3793eb75df9728b978b34a3d4c5c8e944a40b574483a08a0"
+    },
+    {
+      "name": "group_names",
+      "address": "01345268",
+      "bytes": 160,
+      "raw_hex": "75695f737461727475705f756e706174636861626c65000075695f636f72650075695f626f6f74666c6f775f756e706174636861626c650075695f63696e656d617469637300000075695f6c6f67696e000000000000000075695f6d656e7573000000000000000075695f6d6f636b0075695f6f72626974000000000000000075695f707665000075695f707670000075695f736f6369616c00000000000000",
+      "sha256": "2d1357a29643585d53f1d671865ef61a662a490d69eb4dd2f3c38c5e71dbaebd"
+    },
+    {
+      "name": "ui_stage_scalar_to_renderer_delegate",
+      "address": "003592d8",
+      "bytes": 44,
+      "raw_hex": "f821ff917c0802a6f80100804bfe6fcd806300807c6307b4484fda81e80100807c0803a6382100704e800020",
+      "sha256": "e466efa97af58cd8d25d22f8efc5a3d8dda3bc490c6868ec484bad29efae05e2"
+    },
+    {
+      "name": "guarded_static_stage_root",
+      "address": "00856e54",
+      "bytes": 36,
+      "raw_hex": "3c8001b538600000308458f088a400e82c0500004182000c306400035463003a4e800020",
+      "sha256": "39d2f42076d967bfed4dc9982d0ebb6545277a56d1a3fe7945d7311c9d38c1b9"
+    },
+    {
+      "name": "resource_plus4_selector_and_fallback",
+      "address": "008561e4",
+      "bytes": 236,
+      "raw_hex": "3ca0018980e4008c38c0ffff2c87000080a56d504186007030e4001754e7003a80e70010310700012c080000418200587ce46e7080a50000548674be60c603ff7cc4203854e604fe548430327c8520147884002080a400307ca629d680c40010808400347ca6281478a6002080c600087cc420387c8428107884002080c400044800006440860060808400d82c04ffff418200547c866e7080a50000548404fe54c774be60e703ff7ce6303854c630327ca5301478a5002080c500307c8431d680c5001080a500347c8620147886002080c600087cc528387c8520107884002080c4000490c300004e800020",
+      "sha256": "7823dcac4b7a74dce445ac2f8f59fce1ef568542fd1951641c50895f84632cf6"
+    },
+    {
+      "name": "required_group_teardown_and_creation",
+      "address": "00856690",
+      "bytes": 532,
+      "raw_hex": "7c0802a64854236df821ff31f80100e0607a00003f60018b33da0093339a001757de003a337b7608579c003a3ba000013be0ffff809a008c807a00ac7c041840408100b478831f247c8318147c6320147c7c1814786300208063fff8306300012c030000418200344befef612c030000418200284befeed9809a008c78841f247ca420147c8428147c9c2014788400208084fff84bf00209807a008ca0fa00ba78641f243063ffff7ca4201478661f247c8428147ca630147c9c20147ca62814788400207cbc28148084ffe8907a008c7fa3203078a400207ce31878b07a00ba8064000c2c0300004182ff4c484c76854bffff44831a008c807a00a47c181840408000f05703103a7c7e18147878002030610070831800005704103a7c8407b47c9b202e4b88fde9832100702c19ffff4182004c306100746324000038a0000238c0000038e0000148003a818061007882e100742c03000041820010808300043084000190830004607600002c16000041820014484c75fd4800000c3ae0000062f60000807a008c2c96000078641f24306300017ca420147c842814907a008c7c9c2014788400202c04000041820030930400009324000492e4000892c4000c418600108076000430630001907600043860000093e40010986400142c1600004182ff1462c30000484c75894bffff083c6001b593ba00b0306354fc4bff570d4bef83a193e321189ba3211c382100d0485421b0",
+      "sha256": "a1677ba92f113275b0c7fc85a04f53cd150b47d42b86f457100987f7266bc47b"
+    },
+    {
+      "name": "loaded_identifier_copy_to_record",
+      "address": "0085661c",
+      "bytes": 116,
+      "raw_hex": "2c1800004182006880be00ac78a31f247c0520407cc318147c6330147fa3e814408000447ba7002080c700082c060000418200108066001090670010809e008c80670000a0de00ba30a500017fe3183033bd00187cc31b787c052040b07e00ba4180ffc438600002907e00b0382100c0485423c8",
+      "sha256": "176421a341be5f426ba44f7061de56f657b703de5f15a7b67bf2d345f8f78444"
+    },
+    {
+      "name": "resource_provider_loader",
+      "address": "0085a258",
+      "bytes": 168,
+      "raw_hex": "7c0802a64853e7c9f821ff81f8010090607f00003c6001b63920000060e8000060c7000060a60000913f0000886364e460850000913f00042c030000418200643c8001b53061007030845af8308400035484003a4bffe9e98061007480a10070809f00042c0300004182001080c3000430c6000190c3000490bf00002c040000907f00044182001060830000484c3b1d806100742c03000041820008484c3b0d382100804853e78c",
+      "sha256": "b1b1d2dca8b480b415d88b48044cbb9b9a712c9c2ecfea20d4dab87080708772"
+    },
+    {
+      "name": "fallback_resource_setup",
+      "address": "00855f58",
+      "bytes": 92,
+      "raw_hex": "7c0802a648542ac9f821ff81f8010090607f0000807f008c2c030000408200384b9b27553cc001b53ce0018f606400003061007430a1007080c658dc80e72bac90c1007080c700004b9b2c8580610074907f00d83821008048542ad8",
+      "sha256": "38f02bb7a0232c83f227c7c8331fd4e1a4a9562787a34be06575b7d5ce75dfc6"
+    }
+  ]
+}

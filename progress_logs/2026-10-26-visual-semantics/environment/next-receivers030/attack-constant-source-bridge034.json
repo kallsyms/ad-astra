@@ -1,0 +1,170 @@
+{
+  "id": "native-attack-constant-accepted-member-bridge034",
+  "created_unix": 1793579167,
+  "status": "proposed_source_only_exact_declaration_association_no_native_grade",
+  "purpose": "Join one frozen Go named constant to the exact already accepted manual native enum member; resolve the duplicate source/name question without another gameplay experiment or automatic alias/status propagation.",
+  "exact_targets": {
+    "constant_location": "equipment/inventory.json#/declarations/1608",
+    "constant_source_id": "sym_4862a155f727049fb7c7572a",
+    "source_case": "equipment::sym_4862a155f727049fb7c7572a",
+    "accepted_manual_member": "equipment::eqenum_73f50b69d5bb2f5ff013",
+    "manual_member_location": "equipment/inventory.json#/supplement (id=eqenum_73f50b69d5bb2f5ff013)",
+    "historical_runtime_case": "equipment::equipment.native.world.attack_index_association",
+    "historical_runtime_location": "equipment/runtime-semantic-cases.json#/cases/61"
+  },
+  "finding": "NativeStatAttack is the compile-time signed8 code11 for the same NativeStat.Index/Attack member already accepted under manual enum eqenum_73f50b69d5bb2f5ff013. It is not a second scalar quantity or independent visible parameter. The source selector, transmitted field/code, installed native stat identity and retained accepted consumer are joined explicitly below.",
+  "source_chain": [
+    {
+      "stage": "Frozen/current declaration",
+      "evidence": "Frozen declaration1608 is investment.NativeStatAttack int8=11 at weapon_stats.go:11. Current source has exactly that typed literal; original source review already includes sym_4862a155f727049fb7c7572a.",
+      "frozen_declaration_object_sha256": "9cb6de4846d27f0d67840385d7c22a6330a50e96b28b7df4ecd97a18625a4549"
+    },
+    {
+      "stage": "Current production producer",
+      "evidence": "BaseWeaponStats walks embedded package stats; stat.Index==NativeStatAttack substitutes the provided attack into Value without changing Index. storedWorld metadata calls it for equipped primary/special/heavy and writes each Index+128 as8bits, Value xor80000000 as32bits, padding unused entries with Index-1. No new producer execution is claimed."
+    },
+    {
+      "stage": "Independent selected source/output join",
+      "evidence": "Embedded Marshal raw8e17 has an Index11 placeholder and12 non-Light entries. The retained independently decoded producer original has first(11,2), all other11 authored pairs identical and4 empty entries; diagnostic A/A2 has(11,100), B(-1,100). Exact1616B whole outputs and their only Index delta remain in producer-native-proof013.",
+      "marshal_kind": 36375,
+      "marshal_definition_tag": 2158369771,
+      "marshal_selected_row_sha256": "38a5d094b27df01e899ad8996601553b9e69313e4dc689b23eea85d8145b3ef0",
+      "original_world_sha256": "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9",
+      "A_world_sha256": "e610aff4e8f9effd14a93389ce83e30ff2855d50f5d8e4847310a688986aacca",
+      "B_world_sha256": "ece08a98795541c420f0502b181dd43500a18a758bba07c6e88e464db22e6a36"
+    },
+    {
+      "stage": "Installed native name binding",
+      "evidence": "Retained qualified investment root80a58001 references stat table80a5e209. Its12B record11 at raw+a4 has public hash15f5c563(368428387); retained public definition names Attack/STAT_DAMAGE. Global stat selector80a5f237 raw+cc is also11. This is a concrete table/name join, not inference from the Go spelling.",
+      "record": {
+        "index": 11,
+        "raw_offset": 164,
+        "words": [
+          368428387,
+          33554432,
+          1892
+        ]
+      },
+      "public_name": "Attack",
+      "public_identifier": "STAT_DAMAGE",
+      "installed_artifact_pins": [
+        {
+          "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-inner-globals-001/80a58001_ref-80801750_type-10_subtype-00.bin",
+          "bytes": 696,
+          "sha256": "ceedf8ac2e084ab103791cf37fcfd617c534c48aa706f99fafc9dc82a5be91df"
+        },
+        {
+          "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-inner-globals-001/80a5e209_ref-808017ec_type-10_subtype-00.bin",
+          "bytes": 2224,
+          "sha256": "0349bfc70a63977d9ef9faa2de902a7a192cf54ad4f41ef6b42a6c743ed52f39"
+        },
+        {
+          "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-inner-globals-001/80a5f237_ref-80801950_type-10_subtype-00.bin",
+          "bytes": 1568,
+          "sha256": "f33adbe9174f9ee9f6c0365db53582cfbdc8c4f51ee6e2d98d474c6bf2a50c22"
+        }
+      ]
+    },
+    {
+      "stage": "Already accepted exact native effects",
+      "evidence": "Root181 accepts the installed manualAttack11 member in the held-Marshal rawValue5/100/5 ordinary-damage21/66/21 context. Root342 separately accepts sole NativeStat.Index11/-1/11 at heldValue100 with native materialized rating20/minimum/20 and damage66/21/66. The new bridge uses their existing scopes; it does not rerun them or add a visible claim."
+    }
+  ],
+  "source_revision_qualification": {
+    "weapon_stats_current_sha256": "e93e0b31fd6ddbab29d66ca4c08a5f1746e6a15972317d42c4ae61cf8299d4fc",
+    "weapon_stats_reviewed_preimage_sha256": "372bf9a0e1696806cdc7c5523390d05de324274635775cb6b8b43c248c7e4fcb",
+    "reviewed_preimage_locator": "git HEAD:v2/internal/investment/weapon_stats.go exactly matches source-review.json current_source_sha256 entry",
+    "all_noncomment_code_lines_equal": true,
+    "go_embed_directive_equal": true,
+    "weapon_stats_json_current_sha256": "f6a1d9313d2d6d522ecbc9cfdf022ece69835617359bac9ac4e0159bb16f89d3",
+    "stored_metadata_current_and_reviewed_sha256": "4c8e6a4cc78f82ef0452ede52db6384d174d7264ba465fb3d8ed89068a0c0dd1",
+    "limits": "Current whole-file weapon_stats.go bytes differ in comments only. Current core writer bytes equal that source review. No current whole-server/binary identity to181/342 is asserted; only these finite declaration/producer paths and retained selected output joins."
+  },
+  "proposed_adjudication": {
+    "source_only_role": "Exact Go declaration/reference for the already accepted named native Attack11 enum member; no independently variable display quantity.",
+    "suggested_classification": "supporting-accepted-enum-declaration",
+    "retain_native_status": "Current1608N and historical61 result remain unchanged by this source-only proposal; no automatic C/O inheritance.",
+    "current_obligation": "equipment::eqenum_73f50b69d5bb2f5ff013",
+    "historical_relation": "historical_source_association_for_accepted_attack_member",
+    "covered_current_role": "Native code11 in this weapon-stat vector is the installed Attack/STAT_DAMAGE selector, matching the already accepted manual member. The constant names that same member rather than creating another required native experiment.",
+    "integration_if_accepted": "Under equipment owner lease add only exact1608 source-contract/current-obligation metadata and exactruntime61 current_obligation_relation\u2192existing manualAttack member. Preserve all old properties, source IDs, currentN and runtime61 grade/evidence; no generic Index/Value/Power/Light sibling promotion. Root decides source-scope/classification and aggregate handling; loader inputs are not extended by this proposal."
+  },
+  "limits": [
+    "The constant11 is an index code, not11 raw Attack points. The Value payload and native float rating are distinct.",
+    "No all-index/all-weapon/all-palette domain, universal Attack formula or linear damage rule.",
+    "No DBPowerLevel, aggregate Light, creation/required/quality level, public-hash display tooltip, API/persistence or item grant policy promotion.",
+    "No name/behavior inference for NativeStatLight0 or other stats.",
+    "No new runtime, original-image review, build, Go job, tests, owner-file edit, experiment or new case. Retained root181/342 acceptance is the native authority."
+  ],
+  "input_pins": [
+    {
+      "path": "equipment/re-world-stats-001/source-review.json",
+      "sha256": "23d6f09b4f39a07c5c0479a4d499168adf303e9fd39e32d78eb40198749bd8f5"
+    },
+    {
+      "path": "equipment/re-world-stats-001/root-source-review.json",
+      "sha256": "6a9e9ad83e79fbf06ab610530a0e9f4f79d2c12f6ffd31654befa526641e5488"
+    },
+    {
+      "path": "equipment/re-world-stats-001/installed-stat-source.json",
+      "sha256": "553285f4fa9955f109e1acb1a8dd37924b420a0f1ee8128a75181f5d9cef2555"
+    },
+    {
+      "path": "equipment/eq-world-attack-native-001-result.json",
+      "sha256": "701cfc861d606d93077e4258ea3c7bf64e786fa51e3f48c6393ae25681cbe503"
+    },
+    {
+      "path": "equipment/world-attack-root-independent-review001.json",
+      "sha256": "409e02a74cf054f5aae8ba38329bbb61a37783214ab3083ae5f14d8d262ea035"
+    },
+    {
+      "path": "equipment/native-stat-index012/producer-native-proof013.json",
+      "sha256": "f3ef61a1216b3e17c183103dae956ba6491a225d698e85cfd53e2992847cc2ab"
+    },
+    {
+      "path": "equipment/native-stat-index012/result016.json",
+      "sha256": "ebd636d165851342c8a49fd6112837a6a03de4a799be486de18c4fe42d558dbf"
+    }
+  ],
+  "selected_object_pins": [
+    {
+      "path": "equipment/inventory.json#/declarations/1608",
+      "canonical_sorted_json_sha256": "9cb6de4846d27f0d67840385d7c22a6330a50e96b28b7df4ecd97a18625a4549"
+    },
+    {
+      "path": "equipment/inventory.json#/declarations/1610",
+      "canonical_sorted_json_sha256": "f0f16d922b6bc6cf3d40d036b81812dd29d7739a1dedebaa7310efc003e556b6"
+    },
+    {
+      "path": "equipment/inventory.json#/supplement (eqenum_73f50b69d5bb2f5ff013)",
+      "canonical_sorted_json_sha256": "f6ea73b36c56ab53997e664defb662dbd7c66e4566ce36748a6928e1a7e5c9fd"
+    },
+    {
+      "path": "equipment/runtime-semantic-cases.json#/cases/61",
+      "canonical_sorted_json_sha256": "fc78048c953675cf1a9cbb3c3ee62b6bb13f385cc45f0dabf58ba20610174d5e"
+    }
+  ],
+  "root_review_line_pins": [
+    {
+      "path": "inventory/root-result-reviews.jsonl:181",
+      "review_id": "root-equipment-world-attack-cohort001",
+      "raw_line_without_newline_sha256": "17629124d4dc5784a6b1ac7ce3febbadd33f06f4db4a71b551abc70422ec3089"
+    },
+    {
+      "path": "inventory/root-result-reviews.jsonl:342",
+      "review_id": "root-native-stat-index012",
+      "raw_line_without_newline_sha256": "8c334be17eb50c06c0a2fd3a6b440e451aa97d0c933df0608846925fe7d4860f"
+    }
+  ],
+  "validation": {
+    "constant_and_manual_member_exact_type_dimension_value_join": true,
+    "source_review_explicit_frozen_constant_ID_checked": true,
+    "installed_stat_hash_name_identity_checked": true,
+    "current_producer_code_and_original_reviewed_preimage_checked": true,
+    "selected_Marshal_authored_vs_retained_decoded_output_pairs_checked": true,
+    "exact_existing181_342_scopes_checked": true,
+    "owner_files_changed": false,
+    "new_runtime": false,
+    "new_tests": false
+  }
+}

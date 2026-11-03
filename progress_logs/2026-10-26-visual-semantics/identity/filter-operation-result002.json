@@ -1,0 +1,225 @@
+{
+  "date": "2026-10-27",
+  "case_id": "identity.filter-operation.002",
+  "canonical_cases": [
+    "actors::go.bap.PlayerFilterPredicate.Operation",
+    "actors::enum.ObjectFilterOperation.0",
+    "actors::enum.ObjectFilterOperation.1"
+  ],
+  "exact_source_ids": [
+    "sym_01e4a75f4012b3e7f7b2c23b",
+    "sym_dd48224d7597479810005cf0",
+    "sym_53df8f68d36dee94b28dcd81"
+  ],
+  "status": "verified-causal; root179 accepted exact canonical PlayerOperation andInclude0/Exclude1 cases",
+  "claim": "In the qualified Lair external-filter context, appending PlayerInclude to the retained authored Hash yields Deploy Ghost; changing only that appended Player operation0\u21921 removes the prompt, and restoring0 returns it. Native source identifies ordered include/removal of matching player IDs; exclusion is not a complement.",
+  "authoring_scope": "Existing originalHashInclude remains first. Two-predicate scaffold is explicit fixture setup, not claimed retail authored Player predicate. MeasuredA2 restores scaffold; separate cleanup restores full originalone-predicate state.",
+  "source_contract": "filter-operation-source-contract-plan001.json",
+  "source_preparation": "filter-operation-source-review001.json",
+  "validation": "filter-operation-validation001.json",
+  "reader_correction": "filter-operation-selector-correction002.json",
+  "frozen": {
+    "root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/trial-001/cases/filter-operation-002",
+    "manifest": "manifest.json",
+    "manifest_sha256": "b18bdf2dfe740f048d6772f0b2baecd0f7b43bbc1f7399ca915e7fca7c6341d0",
+    "files": 78,
+    "full_trace": "original-trace.jsonl",
+    "full_trace_sha256": "0f3b84167115810274afae90721b2cfe250b1e6c75c3daac37217696e7e12c77",
+    "trace_bytes": 700035
+  },
+  "analysis": {
+    "root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/filter-operation-analysis002",
+    "manifest": "manifest.json",
+    "manifest_sha256": "90ff60479cbae5e054af6df9cbbe7207f43ff55f0978233f392df7b479de5990",
+    "artifacts": [
+      {
+        "file": "all-original-F33-publications.json",
+        "bytes": 296447,
+        "sha256": "1c6b545417a53f6637c7e924fe013262dcc3e4eba6a0ac4751a441f371c58d2f"
+      },
+      {
+        "file": "native-bracket-summary.json",
+        "bytes": 4758,
+        "sha256": "b7c5f17d661ce17fee1a23bc33ad1c8e97fa944cc9cc9fb2229c7b5ecae646a4"
+      },
+      {
+        "file": "original-wire-native-joins.json",
+        "bytes": 20709,
+        "sha256": "0c4a98de734212fa0e8cc5ab8aa4b1b060b7a264d88bd2e4dd569b10b9659d8b"
+      }
+    ],
+    "reproducer": "filter-operation-freeze-wire002.py"
+  },
+  "native_and_wire": {
+    "F4": "4c63792c:4:66",
+    "F33": "4c63792c:33:67",
+    "F12": "4786c0e0:12:5",
+    "Current": 152,
+    "map_slice": 19,
+    "process": [
+      47,
+      467908902
+    ],
+    "owned_guardian": 939229189,
+    "character": "200000000ef35ec8",
+    "activity": "activity-d9b33d0b-5665-47ca-9830-5234743c78af",
+    "token": "1c450a3d",
+    "connection": 1,
+    "frames": {
+      "setup": 910,
+      "A": 916,
+      "B": 925,
+      "A2": 929,
+      "authored_cleanup": 935
+    },
+    "initial_matching_original_frames": [
+      184,
+      291,
+      305,
+      735,
+      744
+    ],
+    "sequences": [
+      2323,
+      2365,
+      2410,
+      2453,
+      2495
+    ],
+    "epoch": 0,
+    "operations": [
+      0,
+      0,
+      1,
+      0,
+      null
+    ],
+    "body_bits": [
+      108,
+      108,
+      108,
+      108,
+      73
+    ],
+    "A_hex": "cb010012a48e22851ee020023c90",
+    "B_hex": "cb010012a48e22851ee020023ca0",
+    "original_hex": "c7010012a48e22851e80",
+    "sole_measured_changed_bits": [
+      106,
+      107
+    ],
+    "full_scaffold_body_restore": true,
+    "full_original_body_restore": true,
+    "packet_decoder": "BAP id9/subtype5: sensor_records(packet[17:],True), target4c63792c/33/67. ReadReset1/authority1;NativeSchemaReader80800750 /0nested808042e0 /10entries /30tagged808043f9 ->Player808008f2 /0 bias+1. FirstHash80800952 /0=1,/4=1c450a3d.",
+    "exact_record_consumption": true,
+    "other_published_records": "Only ordinaryF15clockcompanions; noF4/F12mutation records in these5publisher packets."
+  },
+  "held_native": {
+    "observations": 36,
+    "filter_observations": 12,
+    "pose_brackets": "All before/after position/angles/quaternion exact across6phases",
+    "F4": "Same controller/header/component/generation/enabled/RequireExternal1/reference/revision0/Activefalse",
+    "F12": "Whole native provider/cache words, tokenlist,CharacterKey,resource/handle/offset/sensor lifetime exact",
+    "Player_predicate": "Independent01a1d720iterator and01a1d714owner lookup/pool/stride/bitmap/capacity/rowCharacterKey/fullguardian agree; candidate list exactly ownedguardian",
+    "selectors": "LoadedPlayer808008f2 andHash80800952, exact13rowregistry/OPD/code binding stable",
+    "sole_cache_word_index": 20,
+    "cache_A": 0,
+    "cache_B": 16777216,
+    "cache_interpretation": "Big-endian firstbyte atresource+160 isPlayeroperation0/1",
+    "exact_scaffold_cache_restore": true,
+    "full_authored_cache_restore": true
+  },
+  "images": [
+    {
+      "label": "Q-original",
+      "image": "case001/Q-original/original.png",
+      "image_sha256": "e55e92aceef599d709f54aaac2e119728f50662eaddd12612e732e0221c7134a",
+      "count": 1,
+      "operation": null,
+      "bytes": 776650
+    },
+    {
+      "label": "S-setup-include",
+      "image": "case001/S-setup-include/original.png",
+      "image_sha256": "7e9d4eb3f4e0f73d2a8685b596f1a46b1956b26db6cc1734c97ad0cb164eddc9",
+      "count": 2,
+      "operation": 0,
+      "bytes": 777217
+    },
+    {
+      "label": "A-include",
+      "image": "case001/A-include/original.png",
+      "image_sha256": "be909e814be0e6b9774fbb6952f8629eff8dd3fe80aece385e1c00ff658a2fa4",
+      "count": 2,
+      "operation": 0,
+      "bytes": 778898
+    },
+    {
+      "label": "B-remove",
+      "image": "case001/B-remove/original.png",
+      "image_sha256": "db92ae4d3819cfd063089d6de7b191f864684bf586c662bad5d4074f757013fa",
+      "count": 2,
+      "operation": 1,
+      "bytes": 946848
+    },
+    {
+      "label": "A2-include",
+      "image": "case001/A2-include/original.png",
+      "image_sha256": "2de289bfe1d89d2844544dc76fdb2a8bff009e28c2fd13dc2bea399f969d9774",
+      "count": 2,
+      "operation": 0,
+      "bytes": 778660
+    },
+    {
+      "label": "Z-authored-original",
+      "image": "case001/Z-authored-original/original.png",
+      "image_sha256": "fb992508f1ee2d7a0b4926890d6a19d7855bcb5cdea59b233a206e4d1295752f",
+      "count": 1,
+      "operation": null,
+      "bytes": 779235
+    }
+  ],
+  "visual_observation": {
+    "A": "Deploy Ghost present",
+    "B": "Deploy Ghost absent",
+    "A2": "Deploy Ghost present",
+    "not_claimed": "Whole image equality; animation, fire particles and dynamic lighting may differ. B contains an unrelated right-side rectangular rendering artifact; the prompt ROI remains legible and separate.",
+    "native_prompt_roi": "x586..741,y531..559 at1280x720"
+  },
+  "runtime": {
+    "custom_RPCN34_SHA": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "server_SHA": "92bcab5a12b902a5fc1704f9a1025590b1a6515518c8bf015ffef6e61cf677bf",
+    "PPU": "LLVM",
+    "SPU": "LLVM",
+    "renderer": "Vulkan RTX2060SUPER",
+    "audio": "Null",
+    "fixture_DB_SHA": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab",
+    "fixture_disclosure": "LegacyLevel40/Light335 gear; readinessonly, no retailstat/Attack/earnedprogress claim. Ownrow1profile only.",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "assists": "Guarded known-floor route teleports +ordinaryboundarymovement. No vitality/super/inactivity assist, no completion/scan/interaction."
+  },
+  "closure": {
+    "own_game_server_client_stopped": true,
+    "full_authored_original_restored_before_stop": true,
+    "original_launcher_SHA": "bd48d99d8efa4bfba869d58b7eba163913a2d229068d3e305c932f2defd6198f",
+    "original_DB_SHA": "ee3e42157298d5c38fd13dec36fdbd66ba2fcc7a7f46901ad55edd440368104b",
+    "profile_config_SHA": "63640aefaa31a6b08acbce9eacbe7e6716ae5d6030200104eb87134b86d2ca6b",
+    "live_request_retired": true,
+    "owned_directory_modes": "No baseline directory modes changed. New trial/control paths retained0755; oldsource/profile/launchermodes preserved.",
+    "receipt": "closure-receipt002.json"
+  },
+  "limits": [
+    "One solo-ownedPlayer ordered-set eligibility consumer. No multi-player/complement/allpredicate/missionpolicy generalization.",
+    "TheHash predicate andObjectTokens were held; root177 token contrast is prior oracle qualification, not borrowed proof for Operation.",
+    "No literal transient local set-builder output was invoked/read: source callback/candidate lineages, actual cache and visible prompt provide joined evidence.",
+    "Earlier run001 zero-mutation pointer-guard refusal remains immutable history; exactdescriptor correction accepted separately.",
+    "No production behavior/name change required: currentInclude/Exclude names match the observed scoped effect."
+  ],
+  "review_state": "Root independently verified all78files/fulltrace, viewed3fulloriginals, native-decoded5F33+5sparseF15records and exactcache/pose/bracket invariants. No broader promotion.",
+  "root_review": {
+    "file": "filter-operation-root-independent-review002.json",
+    "review_id": "root-actors-player-filter-operation002",
+    "root_ledger_entry": 179,
+    "sha256": "51466b8a876edd41779c0c3beb66ed8b0571049259d00061cccade17d025c4e6"
+  }
+}

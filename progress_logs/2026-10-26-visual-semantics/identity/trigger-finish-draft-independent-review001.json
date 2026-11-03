@@ -1,0 +1,58 @@
+{
+  "id": "identity.trigger-finish-draft-independent-review001",
+  "created_utc": "2026-10-29T08:55:15.279215+00:00",
+  "decision": "two_narrow_publication_safety_points_pending",
+  "artifacts": [
+    {
+      "path": "presentation/P07-trigger-enabled-source-plan001.json",
+      "sha256": "9da72b868799b70b34633bf244ae461300e0bb95d83afd2bcd94f60db1b45217"
+    },
+    {
+      "path": "presentation/P07-trigger-earned-restore001.go.txt",
+      "sha256": "673cdbb1740de0738fae37204cd969a127cf4f0abef5f4be98ea93030cfa5be0"
+    },
+    {
+      "path": "presentation/P07-trigger-earned-restore001-test.go.txt",
+      "sha256": "3e8f071e70da8a8f5a75b818ac5bb700a5def6dfdda1caf7d961f88aa5fec9a8"
+    },
+    {
+      "path": "presentation/P07-trigger-paired-helper001.go.txt",
+      "sha256": "483c9f4eead73c34488eab5682cec7a153c9a6186378c002dba2d11e54ce62ac"
+    },
+    {
+      "path": "presentation/P07-trigger-install001.py.txt",
+      "sha256": "2b5a11e7ee5bdb179015624ac0c3c88ab523e8a8a967fcb587925c19afa16c20"
+    },
+    {
+      "path": "presentation/P07-trigger-native-source001/source-join001.json",
+      "sha256": "0213298e0f9009b91871ba1ae9043f33f11573a09a3e98253cabb23ea01b419a"
+    }
+  ],
+  "sound_scope": [
+    "Exact saved instance/owner/authenticated account/character, original snapshot digest, selected current-script/capability digests and original event/receipt counts gate the earned continuation. Migration forwards only capability metadata and ordinary script reload; no new pickup/kill/completion/reward history is fabricated.",
+    "Constructor prepares exact earned finish objective and false F29:23, with disclosed cold resident Array admission. Ordinary finish interception resolves each command and requires exactly one expected true/nonrestart F29 arm before substituting false. Other effects use the ordinary projector.",
+    "Native authority and source gate distinguish Enabled from signed lastSample<ActivationTick and F58 contact. The planned false to ordinary true+newstamp is explicitly paired, terminal, with real native2665 and actual Mission End required; no sole-Enabled/clock-unit/visualABA claim.",
+    "Per-launch policy copy drops only opening StartupPresentation; source plan preserves earned prefix and requires live source/ownership/contact/latch readiness."
+  ],
+  "findings": [
+    {
+      "id": "snapshot-under-session-lock",
+      "location": "applyTriggerFinishLocked -> activity.game.Snapshot",
+      "problem": "The new ingress obtains Instance.mu via Snapshot while holding Session.mu. The existing game Drain/project callback path uses Instance.mu then session locks, so preserve the established order rather than introduce the reverse path.",
+      "correction": "While retaining outer activity.mu, release Session.mu before Snapshot, then reacquire and revalidate exact session/core/activity/current/context before capture or publication. No blocking Instance lock in queued writer guards.",
+      "source": "v2/internal/game/runtime.go Snapshot and Drain; prior identity/lifetime-map-independent-review001/002."
+    },
+    {
+      "id": "unwritten-armed-trigger-in-shared-core",
+      "location": "applyTriggerFinishLocked -> projectStoryCommands error path",
+      "problem": "Ordinary story preparation stages changed core authority before transport. Revoking the private Permit and deleting the baseline retires that explicit plan, but does not prove an armed retained F29 cannot enter an independent ordinary full snapshot while pending or after timeout/partial failure.",
+      "correction": "Exercise the actual ordinary destination snapshot path while the arm is queued and after failures, and keep source Before until whole-write commit via the already-reviewed detached preparation/receipt.commitStates pattern or an equally narrow demonstrated isolation. Do not treat re-encoding retained state as delivery proof.",
+      "source": "Prior identity/capture-filter-implementation-review001/002 and actual destinationCoreSensorSnapshotLocked path."
+    }
+  ],
+  "review_limits": [
+    "Draft review only; paired-helper actual-writer tests and native reader capsule are not final.",
+    "No new runtime/build/GPU/RE lease or production edits.",
+    "No unrelated codec/framework re-audit requested."
+  ]
+}

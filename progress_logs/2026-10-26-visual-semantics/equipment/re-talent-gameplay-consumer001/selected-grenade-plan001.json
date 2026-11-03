@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "status": "Root reviewed source and approved exact publish-guard002 private variant, deployment and the bounded gameplay trial after normal fixture checks.",
+  "candidate_case_id": "equipment.native.talent.selected_grenade",
+  "canonical_source": "equipment::sym_dd38f0cc1e4b13bc093f2d00",
+  "supporting_sources_only": [
+    "sym_0dfe23e5ae17686eb79763c3",
+    "sym_22b8a5d4bb3a0b02f49e31d2",
+    "sym_ba1afcd801035ca2de7149c2"
+  ],
+  "question": "Does the received selected grenade binding choose a different actual grenade while acquired nodes, item XP and all other inputs remain fixed?",
+  "correction": "The initial tentative Lightning label was wrong. The pinned manifest identifies node 16 / pattern 23 as Pulse Grenade. Node 15 / pattern 32 is Flashbang Grenade. The public name does not by itself prove a loaded projectile or an observed effect.",
+  "prior_evidence_review": [
+    {
+      "path": "eq-talent-Lift-fresh-002-result.json",
+      "limit": "The normal purchase co-changed Nodes[0], Abilities[3] and derived World pattern 9. Root accepted purchase/menu state only, not independent arrays or gameplay Lift."
+    },
+    {
+      "path": "eq-talent-Lift-001-result.json",
+      "limit": "XP prompt visibility is independent from purchase and gameplay. Old stalled purchase attempts are not a failed ability experiment."
+    },
+    {
+      "path": "eq-talent-rolls-001-result.json",
+      "limit": "Accepted sight property/model control does not qualify a grenade or numeric stat."
+    },
+    {
+      "path": "../identity/subclass-slot-result003.json",
+      "limit": "Root 182 proves slot 0 selection, including Striker identity, with its disclosed account Level15 source prerequisite. It does not prove a subclass ability."
+    },
+    {
+      "path": "progress_logs/2026-09-15-server-state-audit.md",
+      "limit": "Earlier World-vector omission/admission experiments were confounded and superseded. They are not gameplay pattern controls."
+    }
+  ],
+  "fixture_preparation_before_measured_A": {
+    "owned_host": "a7950x",
+    "owned_row": 2,
+    "source_database": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/server/variant2-run002-final-closed-20261027/server.sqlite",
+    "source_database_sha256": "bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39",
+    "identity": {
+      "account": "local-account",
+      "character": "titan-light8",
+      "character_key": "200000000ef35ec8",
+      "subclass_key": "60000019d42416a9",
+      "raw_kind": "82c6",
+      "grid": 132,
+      "grid_hash": 4027063972,
+      "progression": 109
+    },
+    "minimal_disclosed_changes": [
+      "Use a fresh stopped disposable copy; preserve the original source database and compare schema plus all semantic rows.",
+      "Prepare this item's XP[0] from 5000 to exactly 31000 and Nodes[16] from 0 to acquired step count 1. Keep Nodes[15] = 1, all other Nodes, all eight Rolls and all other ability triples unchanged. Keep selected Abilities[0] = [15,0,0] for A.",
+      "31000 is the already source-qualified deterministic node 16 XP threshold in talent_node_upgrades.json and its native prerequisite receipt. It is prepared item XP, not earned XP or character level.",
+      "If ordinary Lair access is needed, reuse the exact already-qualified history source 71 preparation, recorded separately and held throughout all phases. No encounter, target, health or AI state change is needed for a grenade thrown at an empty foreground surface."
+    ],
+    "settlement": "Load the exact character and item through ordinary publication/admission, settle any preparation notifications, then require a readable current grenade icon and full native grenade readiness before A. Confirm actual Striker slot 0 and exact selected item membership."
+  },
+  "primary_proposed_treatment": {
+    "scope": "Only the full owned RuntimeItemState talent binding is overridden in a private typed item publisher. The DB and the ordinary World pattern vector remain held at the prepared A state.",
+    "A": "Abilities[0] = [15,0,0]",
+    "B": "Abilities[0] = [16,0,0]",
+    "A2": "Abilities[0] = [15,0,0]",
+    "native_item_leaf": "80801732 root 4 / 80801846 field 1, slot 0, triple component 0; native item +0x38",
+    "expected_full_item_diff": "Exactly the selected node byte 15 -> 16 -> 15. Full original item body A2 must equal A.",
+    "held_World_companion": "808017fd build field 4 slot 0 remains pattern 32 on the wire, as do all five pattern records, modifier hashes and global perks. This explicitly tests the item-selection route rather than silently changing both representations.",
+    "readiness_gate_before_B_action": "Revalidate exact current owner, character/item key, schema/layout, generation and ordinary item publication. Read both owned assembled pattern (player +0x1258 for slot 0) and materialized pattern (player +0x21dc for slot 0) through the already source-bound player pool. Preserve all source-domain guards. If B does not reach a stable source-consistent active pattern 23, do not throw or call that an ability failure.",
+    "publisher_constraints": "Reuse the existing narrow typed full-item fixture/publisher and acknowledged-write receipts; no reflective endpoint, raw byte edit, production flag, purchase or 0322 subclass switch. Exact delta and focused checks need review before a build."
+  },
+  "separate_fallback_if_item_route_is_overwritten_or_insufficient": {
+    "not_a_second_automatic_runtime_authorization": false,
+    "treatment": "Hold the complete item and all DB state at A. In the existing typed World producer, change only build field 4 slot 0 pattern 32 -> 23 -> 32; retain all 16 modifier hashes and every other field. Decode complete original World bodies independently before use.",
+    "scope": "A positive direct World result would qualify the actual World pattern selector consumer. It would not independently qualify received TalentState.Abilities. Any later consistent item-plus-World experiment would be labelled as that joint projection route, not as a sole wire-field contrast.",
+    "root_authorization": "Separately labelled direct World 32/23/32 fallback is preauthorized in the same owned trial after exact item A restoration; no new permission round."
+  },
+  "ordinary_gameplay_oracle": {
+    "action": "One ordinary L1 grenade action per qualified phase, with full readiness, same owner, same location and camera facing a visible unobstructed empty foreground surface. No energy refill, enemy write, super or damage claim.",
+    "A_positive_requirement": "Retain original pre-action view and an uninterrupted short video covering the actual throw, explosion and post-action interval. Require a real grenade leaving the hand, readiness consumption and a readable Flashbang explosion before B is allowed.",
+    "B_expected_distinction": "The installed Pulse candidate should produce a visibly persistent periodic grenade field after the actual throw. Judge original video and frames, not the selected menu name or a cached pattern alone.",
+    "restore": "Wait for ordinary full readiness, restore the exact selected byte and require the Flashbang behavior again with item body A2 = A. Keep the camera/source/readiness conditions consistent; no cooldown scalar mutation.",
+    "failure_limits": "Unreadable/occluded throw, failed input, missing native readiness or overwritten item route makes that phase unqualified. Do not infer a misnamed field from no visible effect, sweep other nodes or substitute a purchase."
+  },
+  "required_evidence": [
+    "Exact source baseline, narrow delta, focused-check and binary receipts if a variant is later approved.",
+    "Preparation DB old/new cell receipt and complete held item/character/inventory/reference comparison.",
+    "Original full item and World publications, actual acknowledged writes and independent pristine-schema diffs for every phase.",
+    "Exact current owned player generation/key/type/cache guards before publication, before input and after action.",
+    "Original input receipt, continuous throw video and readable pre/post images for A, B and A2.",
+    "Explicit restoration/cleanup, stopped owned processes and preserved unchanged source database."
+  ],
+  "current_gates": [
+    "Actual live source, original item/World packet and current owner/pattern guards.",
+    "Readable full grenade readiness, unobstructed foreground and a real positive Flashbang A throw before B.",
+    "Natural recharge, exact item restoration before a separately labelled World fallback, and complete restoration/cleanup."
+  ],
+  "private_variant": {
+    "binary_sha256": "c6c432a1351fe1f4cc74086e5907d4482a640594d208cc20310fede12180d173",
+    "helper_sha256": "b13a16311f1ef3166b864118a0bc0e59c3e8dca55b34d3d7757688d2839b8525",
+    "overlay_sha256": "cf17d2ac24e66911da24b37c8fac7f845d1a313ee9655aea8b848da1700ffd79",
+    "focused_top_level_tests": 10,
+    "independent_native_outputs": "independent-native-outputs002.json"
+  },
+  "2026-10-28_runtime_addendum": {
+    "status": "Completed, restored and awaiting independent root review.",
+    "result": "../eq-selected-grenade-001-result.json",
+    "ordinary_input_correction": "PS3 L2 throws grenades; the initial L1 aim pulse is preserved as setup-only.",
+    "address_correction": "Owned assembled pattern is player +(0x840+0x418)=+0xc58; +0x1258 in the initial plan was arithmetic error.",
+    "scope": "Item-only B did not change active pattern and received no throw. Separately labelled World control produced Flashbang/Pulse/Flashbang; no named item-field causal promotion."
+  }
+}

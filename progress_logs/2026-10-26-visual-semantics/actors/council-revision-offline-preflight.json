@@ -1,0 +1,69 @@
+{
+  "native_access": false,
+  "writes": false,
+  "cases": [
+    {
+      "case": "five-phase-success",
+      "request_calls": 9,
+      "measured": [
+        "A-baseline",
+        "B-equal-hide",
+        "C-newer-hide",
+        "D-equal-show",
+        "E-newer-show"
+      ],
+      "passed": true
+    },
+    {
+      "case": "wrong-equal-applied",
+      "request_calls": 3,
+      "measured": [
+        "A-baseline"
+      ],
+      "passed": true
+    },
+    {
+      "case": "wrong-admission",
+      "request_calls": 2,
+      "measured": [
+        "A-baseline"
+      ],
+      "passed": true
+    },
+    {
+      "case": "uncertain-publication",
+      "request_calls": 3,
+      "measured": [
+        "A-baseline"
+      ],
+      "passed": true
+    },
+    {
+      "case": "unrelated-commit",
+      "request_calls": 3,
+      "measured": [
+        "A-baseline"
+      ],
+      "passed": true
+    }
+  ],
+  "input_sha256": "dfc843441ea3374c0cb490cea7b2ccfdc5f6b3827241f1176e972632c8cb89ab",
+  "files": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/run_council_revision.py",
+      "sha256": "80ecf3a484c31e827edfbd49f2cb145df71e73961c655103de4ca71d2a5f706e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/council_revision_observer.py",
+      "sha256": "ebf7cef63cbd3130f7ad88fa0e543f0c9d9d81f9a53e4da9f6f6c2f5605cdcff"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/preflight_council_revision.py",
+      "sha256": "acb8720259285ee30fed06303fc4f75d64ecb8a9491c2211a493333e95c825a2"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/council-revision-preflight-input.json",
+      "sha256": "dfc843441ea3374c0cb490cea7b2ccfdc5f6b3827241f1176e972632c8cb89ab"
+    }
+  ]
+}

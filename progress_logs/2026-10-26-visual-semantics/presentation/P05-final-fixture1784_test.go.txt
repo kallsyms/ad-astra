@@ -1,0 +1,53 @@
+package bap
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func TestCrotaResultsFinalFixtureBootstrap(t *testing.T) {
+	path := os.Getenv("D1_CROTA_FINAL_FIXTURE")
+	if path == "" {
+		t.Skip("explicit closed disposable fixture required")
+	}
+	blob, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	copyPath := filepath.Join(t.TempDir(), "fixture.sqlite")
+	if err := os.WriteFile(copyPath, blob, 0600); err != nil {
+		t.Fatal(err)
+	}
+	root, err := db.Open(t.Context(), copyPath, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	store, err := root.WithAccount(t.Context(), "pair-leader")
+	if err != nil {
+		t.Fatal(err)
+	}
+	main := &Session{role: "main", authenticatedAccountID: "pair-leader",
+		server: &Server{Store: store, Registry: &Registry{sessions: map[string]*Session{}}}}
+	// Exercise the actual C01f8 selection/reconciliation, followed by its
+	// initialize=true investment projection, rather than checking raw tables.
+	if err := main.selectCharacterByRuntimeKey(t.Context(), 0x2000000021f35ec8); err != nil {
+		t.Fatal(err)
+	}
+	account, character, err := main.accountProjectionState(t.Context())
+	if err != nil || account.ParentKeyHex != "400000001abad13f" || character.RuntimeKeyHex != "2000000021f35ec8" {
+		t.Fatal("final fixture selected a different account/character", err)
+	}
+	payload, err := BuildCharacterInvestmentResources(t.Context(), store, character.ID, 1, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := ParseResourceListPayload(payload)
+	if err != nil || list.ChildCount() < 22 {
+		t.Fatal("final fixture did not produce a complete selected-character bootstrap", err)
+	}
+	t.Log("actual C01f8 selection/reconciliation and complete initial projection passed; names remain private")
+}

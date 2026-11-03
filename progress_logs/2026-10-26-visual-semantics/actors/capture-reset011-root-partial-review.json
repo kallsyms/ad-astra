@@ -1,0 +1,71 @@
+{
+  "status": "partial independently reviewed; complementary release still required, no new ledger acceptance",
+  "reviewer": "root",
+  "canonical_pending_fields": [
+    "CaptureArgumentFields.HoldReset",
+    "CaptureArgumentFields.ResetRevision"
+  ],
+  "manifest": "actors/capture-reset011-partial-manifest.json",
+  "manifest_sha256": "524970e34210360d424cb8eb733421229c104e270cd2da15c2841b89e504f349",
+  "original_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001",
+  "all132_files_hash_verified": true,
+  "root_viewed_originals": [
+    "A-positive.png",
+    "N-control.png",
+    "B-equal-continues.png",
+    "C-newer-reset.png",
+    "D-equal-held.png"
+  ],
+  "visible_observations": "A and N display Transmitting count1; B displays3; C and D have no Transmitting label/count. Ordinary top event deadline continues. Bright rendering artifact and LevelUp overlay are not assigned field causality. D lacks a successful final post-image pose bracket.",
+  "native_decode": {
+    "pristine_schema_authority": "808007d9",
+    "capture_argument_schema": "808029fe",
+    "sense_schema": "80800387",
+    "exact_records_fully_decoded": 8,
+    "record": "25211add:4:41",
+    "connection": 2,
+    "measured_frames": [
+      561,
+      570,
+      582,
+      595,
+      604
+    ],
+    "bits_each": 401,
+    "changes": [
+      "ResetRevision3 to4 only",
+      "HoldReset false to true only",
+      "ResetRevision4 to5 only",
+      "HoldReset true to false only"
+    ],
+    "held": "Capture Revision1, OwnerReset0, filter25211add:33:222; all other authority/sensed values held for measured steps.",
+    "padding": "Exact bit consumption and zero final byte padding checked."
+  },
+  "native_brackets": {
+    "count": 47,
+    "independently_checked_held": [
+      "process",
+      "guardian",
+      "position",
+      "angles",
+      "quaternion",
+      "eligible contact masks1",
+      "contested0",
+      "component/header",
+      "controller/header",
+      "asset/bank",
+      "source duration180",
+      "rate definitions",
+      "scene conversion object30ticks/s"
+    ],
+    "observed": "N newer false continued decreasing remaining time; B equal-revision true retained applied4/false and progress; C applied5/true reset to108000; D equal-revision false retained5/true/108000.",
+    "failed_read": "Pose equality failed after D image. Exact rejected tuple and health pools were not retained; do not infer knockback, harmless jitter or successful post-D bracket."
+  },
+  "limits": [
+    "No E publication or resumed-progress claim; no complete restore.",
+    "No retrospective guard relaxation or field failure inferred from absent rejected values.",
+    "Full original video hash verified, but root inspected selected original images rather than watching every video frame.",
+    "No earned completion/reward, timer-policy or renderer claim."
+  ],
+  "next": "Short complementary positive/hold/newer-false-release trial under unchanged source/contact/pose guards."
+}

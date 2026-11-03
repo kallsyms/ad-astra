@@ -11,8 +11,8 @@ import (
 const (
 	MsgAnnouncementRequest  uint16 = 0x20
 	MsgAnnouncementResponse uint16 = 0x21
-	// Packaged blue flame/fist/wrench notice; this is the dialog record ID.
-	announcementTemplateBlueFlame uint64 = 0xbdd0284e
+	// Packaged flame/fist/wrench notice; this is the dialog record ID.
+	announcementTemplateFlameFistWrench uint64 = 0xbdd0284e
 )
 
 type announcementState struct {
@@ -78,5 +78,5 @@ func (s *Session) announcementPayload(ctx context.Context) []byte {
 	s.announcement.previous = previous
 	s.announcement.pending = s.server.Changelog.Revision()
 	slog.Info("changelog offered", "session_id", s.id, "revision", s.announcement.pending, "previous", previous)
-	return (AnnouncementStatus{Body: body, Title: "Welcome to Ad Astra", Template: announcementTemplateBlueFlame}).Marshal()
+	return (AnnouncementStatus{Body: body, Title: "Welcome to Ad Astra", Template: announcementTemplateFlameFistWrench}).Marshal()
 }

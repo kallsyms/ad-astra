@@ -1,0 +1,78 @@
+{
+  "id": "reference-index-name034-result-and-source-proposal",
+  "owner_row": 6,
+  "frozen_case_id": "environment::ENV.FIELD.GlobalActivityState.InsertionPoint",
+  "frozen_source_id": "sym_9feff15915097de4ccfe8c79",
+  "current_source_symbol": "GlobalActivityState.ReferenceIndex",
+  "legacy_json_name": "InsertionPoint",
+  "proposed_classification": "lane",
+  "dynamic_status": null,
+  "native_status_held": "N",
+  "source_contract_status": "qualified_reference_operand_name",
+  "change": "Replace the spatial insertion-point Go label with ReferenceIndex in the exact field and typed callers/local aliases, retaining legacy JSON InsertionPoint and all wire/default/boundary behavior.",
+  "native_semantics": "S01+54 seeds a world-controller reference operand. Native352138 bootstrap writes it to both reference+0 and+8; later production server echo uses Current.Index. No general Ordinal==Index or spatial insertion-point semantics is inferred.",
+  "dormant_branch": "CurrentReference.Ordinal assignment in ActivityGlobalDefinition.State is intentionally preserved, with no behavior correction or equivalence claim. Policy InitialInsertion names/values are unchanged.",
+  "validation": {
+    "existing_go_files": 28,
+    "new_compatibility_test_files": 1,
+    "all_28_immediate_preimages_recovered_byte_exact": true,
+    "focused_top_level_pass": 10,
+    "focused_including_subtests_pass": 37,
+    "failed": 0,
+    "pinned_staticcheck": "v0.8.1 ./v2/internal/bap PASS",
+    "gofmt_diffcheck": "PASS",
+    "exact_physical_source_files": 2569,
+    "source_bytes_held_before_and_after": true,
+    "source_manifest_sha256": "593c0b1affe526316e7c17bb38e1b56517a13d831d8beb976bf0d279fd5f5af5",
+    "server_build": false,
+    "runtime_replay": false
+  },
+  "compatibility_scope": "Retained generated-server Council003 S01 with independent native descriptor: target bits611..620 only for original value,-1 sentinel and maximum1022. These offline codec bounds are not proposed live playable choices. JSON InsertionPoint input/output held; companions and all other bodybits exact.",
+  "retained_observation": "Root379 cold Tower24\u2192C15Requested Ordinal/Index24 is cited only as prior observation. No separate boundedO or new runtime/experiment/grade is proposed here.",
+  "notes": "notes/global-activity-state.md documents current ReferenceIndex/ReferenceHash roles, historical JSON and the dormant API/general member distinction.",
+  "proposed_owner_metadata": {
+    "classification": "lane",
+    "current_symbol": "GlobalActivityState.ReferenceIndex",
+    "current_field": "ReferenceIndex",
+    "legacy_json_name": "InsertionPoint",
+    "historical_ids_types_runtime_status_disposition_counts": "held",
+    "source_role": "world-controller reference operand; exact bootstrap duplication and later Current.Index echo",
+    "no_new_visual_acceptance": true
+  },
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/reference-index-name034/native-role034.json",
+      "sha256": "87d583fc6ff9215be7c41db0e11aff40d3cb3edf1698999271043238191de594"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/reference-index-name034/reference-index034.patch",
+      "sha256": "35f06042fb7a689854ab5ebf0f30e1ee1cff787f268996d9ee8664299fbac61a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/reference-index-name034/mechanical-equivalence034.json",
+      "sha256": "33b5fc2715cb8cfb1e2599e7fc8fb2544d2d70f6169e08a34a6181e301d89700"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/reference-index-name034/source-input034.json",
+      "sha256": "593c0b1affe526316e7c17bb38e1b56517a13d831d8beb976bf0d279fd5f5af5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/reference-index-name034/staging034.json",
+      "sha256": "57086d54d7b64a5dd5fba3a9c8c711da65b7d3d4661df257ed61656cc1b9955e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/reference-index-name034/validation034.json",
+      "sha256": "79354adf746cff77589faa95f09669a05de55e166164b35065405390cbedfeaf"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/reference-index-name034/focused034.log",
+      "sha256": "5613c4ffeb8541f915aec7d5a972426f1e1777ac4f152c87b8139f618979b0dd"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/reference-index-name034/staticcheck034.log",
+      "sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+    }
+  ],
+  "no_inventory_ledger_master_write": true,
+  "no_commit_or_push": true
+}

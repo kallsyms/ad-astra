@@ -1,0 +1,494 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"fmt"
+	"io"
+	"net"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/internal/bitstream"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+type remoteBlockingFlagsCaptureConn struct {
+	bytes.Buffer
+	deadlineHook func()
+}
+
+func (c *remoteBlockingFlagsCaptureConn) Read([]byte) (int, error)        { return 0, io.EOF }
+func (c *remoteBlockingFlagsCaptureConn) Close() error                    { return nil }
+func (c *remoteBlockingFlagsCaptureConn) LocalAddr() net.Addr             { return nil }
+func (c *remoteBlockingFlagsCaptureConn) RemoteAddr() net.Addr            { return nil }
+func (c *remoteBlockingFlagsCaptureConn) SetDeadline(time.Time) error     { return nil }
+func (c *remoteBlockingFlagsCaptureConn) SetReadDeadline(time.Time) error { return nil }
+func (c *remoteBlockingFlagsCaptureConn) SetWriteDeadline(at time.Time) error {
+	if !at.IsZero() && c.deadlineHook != nil {
+		c.deadlineHook()
+	}
+	return nil
+}
+
+func remoteBlockingFlagsTestFixture(t *testing.T) (*remoteBlockingFlagsFixture, *remoteBlockingFlagsScope, remoteBlockingFlagsRequest) {
+	t.Helper()
+	data, err := os.ReadFile(os.Getenv("PUBLIC_SLOTS_SOURCE_DB"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(data)
+	if hex.EncodeToString(sum[:]) != "fc56c67fe53ab50756db628797a362516576c0cff0424a78650b597a3438b844" {
+		t.Fatal("immutable pair fixture changed")
+	}
+	path := filepath.Join(t.TempDir(), "pair.sqlite")
+	if err := os.WriteFile(path, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	store, err := db.Open(context.Background(), path, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { store.Close() })
+	r := &Registry{sessions: map[string]*Session{}, mainSessions: map[string]map[string]*Session{}}
+	a := &towerInstance{members: map[*Session]bool{}, streams: map[*Session]int{}, admissions: map[*Session]SelectedAccountJoin{}, bootstrapReady: true}
+	mask := uint32(3)
+	a.state.Counters[0] = &mask
+	var mains, activities [2]*Session
+	for slot, account := range []string{"local-account", "presentation-shared"} {
+		view, err := store.WithAccount(context.Background(), account)
+		if err != nil {
+			t.Fatal(err)
+		}
+		accountState, character, err := view.SelectedAccount(context.Background())
+		if err != nil {
+			t.Fatal(err)
+		}
+		ak, err := parseHexUint64(accountState.ParentKeyHex)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ck, err := parseHexUint64(character.RuntimeKeyHex)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ip := "172.30.252.20"
+		name := "RPCS3_7KCJ0UIUcU"
+		if slot == 1 {
+			ip = "172.30.252.21"
+			name = "RPCS3_vzMFq3fIFZ"
+		}
+		server := &Server{SharedTower: true, Store: view, Registry: r}
+		main := &Session{id: "main-" + account, role: "main", remote: ip + ":40000", server: server, metricsAccountID: account, localOnlineName: name, cryptoReady: true}
+		main.resourceActivity = activityResourceState{Selection: towerActivity, Generation: 1, ParticipationInitialized: true}
+		join := &SelectedAccountJoin{ServiceToken: uint64(slot + 100), Identity: SelectedAccountJoinIdentity{AccountKey: ak, CharacterKey: ck, ConnectionIdentity: uint64(slot + 1000)}}
+		activity := &Session{id: "activity-" + account, role: "activity", remote: ip + ":40001", server: server, metricsAccountID: account,
+			resourceJoin: join, resourceJoinGeneration: 1, resourceJoinRole: SelectedAccountPrimaryStream, selectedCoreOwned: true, cryptoReady: true}
+		binary.BigEndian.PutUint64(activity.serviceToken[:], join.ServiceToken)
+		// Actual shared Tower uses retained C03 admission, not a generated mission lease.
+		main.resourceActivity.AdmissionToken = join.ServiceToken
+		main.resourceActivity.AdmissionConnection = join.Identity.ConnectionIdentity
+		activity.towerBubble.current = &bubbleReference{Ordinal: 24, Index: 24}
+		activity.towerBubble.active = true
+		main.sharedTower = a
+		activity.sharedTower = a
+		activity.sharedTowerMain = main
+		r.sessions[main.id] = main
+		r.sessions[activity.id] = activity
+		r.mainSessions[main.mainBindingKey()] = map[string]*Session{main.id: main}
+		a.members[main] = true
+		a.streams[activity] = slot
+		identity := make([]byte, 40)
+		binary.BigEndian.PutUint64(identity[24:32], ck)
+		a.state.Slots[slot].Identity = identity
+		a.playerSense[slot] = &towerPlayerSense{Sequence: 5, State: PlayerSensorState{Core: PlayerCore{Unknown08: true, Unknown09: true}, Level: 2}}
+		if slot != 0 {
+			a.admissions[activity] = *join
+		}
+		mains[slot], activities[slot] = main, activity
+	}
+	a.host, a.world = mains[0], activities[0]
+	p := remoteBlockingFlagsRequest{SubjectMain: mains[0].id, SubjectActivity: activities[0].id, ObserverMain: mains[1].id, ObserverActivity: activities[1].id,
+		AccountKey: "4000000007bad13f", CharacterKey: "200000000ef35ec8"}
+	scope, err := remoteBlockingFlagsCaptureScope(r, mains[0], p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, main := range mains {
+		account, character, err := main.accountProjectionState(context.Background())
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = account
+		policy := bapwire.JoinPolicy{PublicSlots: 5, FriendSlots: 5, Privacy: 0}
+		companion04, companion08 := int32(179957596), int8(1)
+		join := bapwire.PublicJoinState{Policy: &policy, Unknown04: &companion04, Unknown08: &companion08}
+		resources, err := BuildCharacterSessionResources(context.Background(), main.server.Store, character.ID, CharacterSessionState{ActivityIndex: 193, Join: join})
+		if err != nil {
+			t.Fatal(err)
+		}
+		payload, err := resources.MarshalPayload()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := main.observePublicResources(payload); err != nil {
+			t.Fatal(err)
+		}
+		var writer bitstream.SchemaBitWriter
+		if err := join.WriteTo(&writer); err != nil {
+			t.Fatal(err)
+		}
+		main.publicJoinState = writer.Bytes()
+	}
+	observer := mains[1]
+	observer.publicPeerSubscriptions = map[publicResourceKey]bool{{ResourceParentCompactActivity, scope.Subject.Account}: true}
+	observer.outbound = make(chan outboundBatch, 1)
+	observer.crypto = newSessionCryptoFromPlaintext(sessionPlaintext())
+	observer.conn = &remoteBlockingFlagsCaptureConn{}
+	observer.connIndex = -1
+	receipt := filepath.Join(t.TempDir(), "receipts.jsonl")
+	if err := os.WriteFile(receipt, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	p.CaseID, p.Action, p.BaselineID = "blockingflags002-capture", "capture", "blockingflags002-baseline"
+	p.DeadlineUnixMilli = time.Now().Add(time.Minute).UnixMilli()
+	expected := int32(0)
+	p.ExpectedBlockingFlags = &expected
+	fixture := &remoteBlockingFlagsFixture{Registry: r, ReceiptPath: receipt, Seen: map[string]bool{}}
+	if _, err := fixture.apply(p); err != nil {
+		t.Fatal(err)
+	}
+	return fixture, scope, p
+}
+
+func remoteBlockingFlagsRequestFor(original remoteBlockingFlagsRequest, stage string, before, after int32) remoteBlockingFlagsRequest {
+	request := original
+	request.CaseID = "blockingflags002-" + stage
+	request.Action = "publish"
+	request.ExpectedBlockingFlags = &before
+	request.BlockingFlags = &after
+	return request
+}
+
+func TestRemoteBlockingFlagsEncryptedRoundTrip(t *testing.T) {
+	fixture, scope, capture := remoteBlockingFlagsTestFixture(t)
+	baseline := fixture.Baselines[capture.BaselineID]
+	observer := scope.Observer.Main
+	conn := observer.conn.(*remoteBlockingFlagsCaptureConn)
+	client := newTestClientCrypto()
+	var previousSequence uint32
+	haveSequence := false
+	observerWorld, observerCompact, observerJoin, _, err := remoteBlockingFlagsSourceSnapshot(observer, scope.Observer.Account, scope.Observer.Character)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var firstBody []byte
+	last := int32(0)
+	for _, step := range []struct {
+		name  string
+		value int32
+	}{{"A", 0}, {"B", 1}, {"A2", 0}, {"original-cleanup", 0}} {
+		request := remoteBlockingFlagsRequestFor(capture, step.name, last, step.value)
+		if step.name == "original-cleanup" {
+			request.Action, request.BlockingFlags = "restore", nil
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		result := make(chan error, 1)
+		go func() { _, err := fixture.apply(request); result <- err }()
+		batch := nextStoryBatch(t, ctx, observer)
+		if len(batch.messages) != 1 || !batch.messages[0].publicPeerResource || batch.messages[0].remoteBlockingFlags == nil {
+			t.Fatal("not one private-tagged ordinary foreign resource snapshot")
+		}
+		start := conn.Len()
+		if err := finishStoryBatch(observer, batch); err != nil {
+			t.Fatal(err)
+		}
+		if err := <-result; err != nil {
+			t.Fatal(err)
+		}
+		cancel()
+		frame, err := ReadFrame(bytes.NewReader(conn.Bytes()[start:]), defaultMaxBody)
+		if err != nil {
+			t.Fatal(err)
+		}
+		plain, err := client.openClientFrame(frame.Body[:bapGCMTagSize], frame.Body[bapGCMTagSize:])
+		if err != nil {
+			t.Fatal(err)
+		}
+		message, err := ParsePlaintext(plain)
+		if err != nil || message.ID != MsgResourceList {
+			t.Fatal(err)
+		}
+		list, err := ParseResourceListPayload(message.Payload)
+		if err != nil || len(list.Parents) != 1 {
+			t.Fatal(err)
+		}
+		parent := list.Parents[0]
+		if parent.Type != ResourceParentCompactActivity || parent.Key != scope.Subject.Account || len(parent.Children) != len(baseline.Compact.Children)+1 || haveSequence && parent.Sequence <= previousSequence {
+			t.Fatal("wrong parent, companion count or recipient sequence")
+		}
+		previousSequence = parent.Sequence
+		haveSequence = true
+		full := len(parent.Children) - 1
+		body := parent.Children[full].Body
+		reader := newBubbleReader(body)
+		spans, err := scanSelectedSchemaState(reader, 0x80801810, -1, 0, true)
+		if err != nil || storyPadding(reader, len(body)) != nil || len(spans) != 5 ||
+			!spans[4].Present || len(spans[4].Children) != 3 {
+			t.Fatal("complete final compact Join required", err)
+		}
+		joinFields := spans[4].Children
+		if !joinFields[0].Present || len(joinFields[0].Children) != 4 ||
+			!joinFields[1].Present || !joinFields[2].Present {
+			t.Fatal("complete Join companions required")
+		}
+		policyFields := joinFields[0].Children
+		if policyFields[0].Value != 133 || policyFields[1].Value != 133 ||
+			policyFields[2].Value != 1 || int32(policyFields[3].Value) != step.value ||
+			joinFields[1].Value != 2327441244 || joinFields[2].Value != 129 {
+			t.Fatal("wrong BlockingFlags or changed Join companion")
+		}
+		if step.name == "A" {
+			firstBody = append([]byte(nil), body...)
+		}
+		if step.value == 0 && !bytes.Equal(body, firstBody) {
+			t.Fatal("final live Join did not restore exactly")
+		}
+		// Restore only the projected final companion, then compare the whole parent.
+		originalJoin, err := publicJoinStateChild(scope.Subject.Character, baseline.Join)
+		if err != nil {
+			t.Fatal(err)
+		}
+		parent.Children[full].Body = originalJoin.Body
+		join, err := publicJoinStateChild(scope.Subject.Character, baseline.Join)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := remoteBlockingFlagsClone(baseline.Compact)
+		want.Children = append(want.Children, join)
+		gotBytes, err := remoteBlockingFlagsParentBytes(parent)
+		if err != nil {
+			t.Fatal(err)
+		}
+		wantBytes, err := remoteBlockingFlagsParentBytes(want)
+		if err != nil || !bytes.Equal(gotBytes, wantBytes) {
+			t.Fatal("another compact/link/Join field changed", err)
+		}
+		world, compact, sourceJoin, _, err := remoteBlockingFlagsSourceSnapshot(scope.Subject.Main, scope.Subject.Account, scope.Subject.Character)
+		if err != nil {
+			t.Fatal(err)
+		}
+		currentObserverWorld, currentObserverCompact, currentObserverJoin, _, err := remoteBlockingFlagsSourceSnapshot(observer, scope.Observer.Account, scope.Observer.Character)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, pair := range [][2]ResourceParent{{world, baseline.World}, {compact, baseline.Compact}, {currentObserverWorld, observerWorld}, {currentObserverCompact, observerCompact}} {
+			left, _ := remoteBlockingFlagsParentBytes(pair[0])
+			right, _ := remoteBlockingFlagsParentBytes(pair[1])
+			if !bytes.Equal(left, right) {
+				t.Fatal("recipient-only fixture changed source public pages")
+			}
+		}
+		if !bytes.Equal(sourceJoin, baseline.Join) || !bytes.Equal(currentObserverJoin, observerJoin) {
+			t.Fatal("source or observer Join changed")
+		}
+		t.Logf("BLOCKING_FLAGS_OUTPUT stage=%s value=%d payload_hex=%x full_body_hex=%x", step.name, step.value, message.Payload, body)
+		last = step.value
+	}
+	if baseline.Active.Load() {
+		t.Fatal("original cleanup left fixture active")
+	}
+	rows, err := os.ReadFile(fixture.ReceiptPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Count(rows, []byte(`"status":"whole_write_completed"`)) != 4 {
+		t.Fatal("missing completed writer receipts")
+	}
+}
+
+func TestRemoteBlockingFlagsQueuedAndFinalRefusals(t *testing.T) {
+	for _, name := range []string{"closed-subject", "subscription", "source", "predecessor", "payload", "context", "final-deadline-boundary"} {
+		t.Run(name, func(t *testing.T) {
+			fixture, scope, capture := remoteBlockingFlagsTestFixture(t)
+			observer := scope.Observer.Main
+			conn := observer.conn.(*remoteBlockingFlagsCaptureConn)
+			baseline := fixture.Baselines[capture.BaselineID]
+			request := remoteBlockingFlagsRequestFor(capture, "refuse-"+name, 0, 1)
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			finished := make(chan error, 1)
+			go func() { _, err := fixture.apply(request); finished <- err }()
+			batch := nextStoryBatch(t, ctx, observer)
+			switch name {
+			case "closed-subject":
+				scope.Subject.Activity.closed.Store(true)
+			case "subscription":
+				delete(observer.publicPeerSubscriptions, publicResourceKey{2, scope.Subject.Account})
+			case "source":
+				parent := remoteBlockingFlagsClone(scope.Subject.Main.publicResources[publicResourceKey{2, scope.Subject.Account}])
+				parent.Children[0].Body = []byte{0}
+				scope.Subject.Main.publicResources[publicResourceKey{2, scope.Subject.Account}] = parent
+			case "predecessor":
+				baseline.LastBlockingFlags.Store(42)
+			case "payload":
+				batch.messages[0].payload = append([]byte(nil), batch.messages[0].payload...)
+				batch.messages[0].payload[len(batch.messages[0].payload)-1] ^= 1
+			case "context":
+				batch.messages[0].context++
+			case "final-deadline-boundary":
+				conn.deadlineHook = func() { baseline.LastBlockingFlags.Store(42) }
+			}
+			writeErr := finishStoryBatch(observer, batch)
+			if writeErr == nil || <-finished == nil || conn.Len() != 0 || baseline.Active.Load() {
+				t.Fatal("stale queued request wrote or remained reusable")
+			}
+		})
+	}
+}
+
+func TestRemoteBlockingFlagsPlannedReceiptRequired(t *testing.T) {
+	fixture, scope, capture := remoteBlockingFlagsTestFixture(t)
+	fixture.ReceiptPath = t.TempDir() // Opening a directory fails for the actual receipt writer, including when run as root.
+	request := remoteBlockingFlagsRequestFor(capture, "bad-receipt", 0, 1)
+	result, err := fixture.apply(request)
+	if err == nil || result == nil || len(scope.Observer.Main.outbound) != 0 || scope.Observer.Main.conn.(*remoteBlockingFlagsCaptureConn).Len() != 0 {
+		t.Fatal("publication queued without a durable planned receipt")
+	}
+	if fixture.Baselines[capture.BaselineID].Active.Load() {
+		t.Fatal("failed attempt reusable")
+	}
+}
+
+func TestRemoteBlockingFlagsRequestAndScopeRefusals(t *testing.T) {
+	for _, text := range []string{`{"unknown":1}`, `{} {}`, `[]`} {
+		var request remoteBlockingFlagsRequest
+		if err := remoteBlockingFlagsDecode([]byte(text), &request); err == nil {
+			t.Fatal("invalid control input accepted", text)
+		}
+	}
+	fixture, scope, capture := remoteBlockingFlagsTestFixture(t)
+	for _, mutate := range []func(*remoteBlockingFlagsRequest){
+		func(r *remoteBlockingFlagsRequest) { r.BaselineID = "" },
+		func(r *remoteBlockingFlagsRequest) { r.ObserverMain = r.SubjectMain },
+		func(r *remoteBlockingFlagsRequest) { r.DeadlineUnixMilli = 1 },
+		func(r *remoteBlockingFlagsRequest) { value := int32(43); r.BlockingFlags = &value },
+		func(r *remoteBlockingFlagsRequest) { r.SubjectActivity = "wrong" },
+	} {
+		request := remoteBlockingFlagsRequestFor(capture, "invalid", 0, 1)
+		mutate(&request)
+		if _, err := fixture.apply(request); err == nil {
+			t.Fatal("invalid scope/value accepted")
+		}
+	}
+	if len(scope.Observer.Main.outbound) != 0 {
+		t.Fatal("refused input queued output")
+	}
+	if fixture.Baselines[capture.BaselineID].LastBlockingFlags.Load() != 0 {
+		t.Fatal("refused input advanced recipient value")
+	}
+	if err := fixture.receipt(map[string]any{"status": "io-roundtrip"}); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(fixture.ReceiptPath)
+	if err != nil || !bytes.Contains(data, []byte(`"status":"io-roundtrip"`)) {
+		t.Fatal("actual receipt IO failed", err)
+	}
+	fmt.Println("BLOCKING_FLAGS_REFUSALS all_zero_write=true")
+}
+
+// Exercise the real Tower ownership branch; the encrypted asynchronous round
+// trip above now also uses these lease-absent C03 admissions throughout.
+func TestRemoteBlockingFlagsLegacyAdmission(t *testing.T) {
+	_, scope, _ := remoteBlockingFlagsTestFixture(t)
+	peer := scope.Subject
+	checkRejected := func(label string, change, restore func()) {
+		t.Helper()
+		change()
+		if err := scope.validate(); err == nil {
+			t.Errorf("%s accepted", label)
+		}
+		restore()
+		if err := scope.validate(); err != nil {
+			t.Fatalf("%s restoration: %v", label, err)
+		}
+	}
+	token := peer.Main.resourceActivity.AdmissionToken
+	connection := peer.Main.resourceActivity.AdmissionConnection
+	service := peer.Activity.serviceToken
+	checkRejected("retained admission token", func() { peer.Main.resourceActivity.AdmissionToken++ }, func() { peer.Main.resourceActivity.AdmissionToken = token })
+	checkRejected("retained admission connection", func() { peer.Main.resourceActivity.AdmissionConnection++ }, func() { peer.Main.resourceActivity.AdmissionConnection = connection })
+	checkRejected("current service token", func() { peer.Activity.serviceToken[7]++ }, func() { peer.Activity.serviceToken = service })
+	checkRejected("generated ownership without lease", func() { peer.Activity.resourceServiceOwned = true }, func() { peer.Activity.resourceServiceOwned = false })
+	checkRejected("C03 character", func() { peer.Activity.resourceJoin.Identity.CharacterKey++ }, func() { peer.Activity.resourceJoin.Identity.CharacterKey-- })
+	checkRejected("join generation", func() { peer.Activity.resourceJoinGeneration++ }, func() { peer.Activity.resourceJoinGeneration-- })
+	for _, p := range []remoteBlockingFlagsPeer{scope.Subject, scope.Observer} {
+		p.Main.activityServiceLeases = map[string]activityServiceLease{p.Activity.id: {Session: p.Activity, Generation: p.Generation, Role: SelectedAccountPrimaryStream, Token: p.Activity.serviceToken}}
+		p.Activity.resourceServiceOwned = true
+	}
+	if err := scope.validate(); err != nil {
+		t.Fatalf("valid generated branch rejected: %v", err)
+	}
+	lease := peer.Main.activityServiceLeases[peer.Activity.id]
+	checkRejected("changed generated lease", func() { bad := lease; bad.Generation++; peer.Main.activityServiceLeases[peer.Activity.id] = bad }, func() { peer.Main.activityServiceLeases[peer.Activity.id] = lease })
+}
+
+// Check the fixed control boundary independently of the encrypted round trip.
+func TestRemoteBlockingFlagsHeldPolicyAndValueRefusals(t *testing.T) {
+	for _, change := range []func(*bapwire.JoinPolicy){
+		func(p *bapwire.JoinPolicy) { p.PublicSlots = 0 },
+		func(p *bapwire.JoinPolicy) { p.FriendSlots = 0 },
+		func(p *bapwire.JoinPolicy) { p.Privacy = 1 },
+	} {
+		policy := bapwire.JoinPolicy{PublicSlots: 5, FriendSlots: 5, Privacy: 0}
+		change(&policy)
+		companion04, companion08 := int32(179957596), int8(1)
+		state := bapwire.PublicJoinState{Policy: &policy, Unknown04: &companion04, Unknown08: &companion08}
+		var writer bitstream.SchemaBitWriter
+		if err := state.WriteTo(&writer); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := remoteBlockingFlagsValue(writer.Bytes()); err == nil {
+			t.Fatal("changed held policy companion accepted")
+		}
+	}
+	policy := bapwire.JoinPolicy{PublicSlots: 5, FriendSlots: 5, Privacy: 0}
+	companion04, companion08 := int32(179957596), int8(1)
+	for _, state := range []bapwire.PublicJoinState{
+		{Unknown04: &companion04, Unknown08: &companion08},
+		{Policy: &policy, Unknown08: &companion08},
+		{Policy: &policy, Unknown04: &companion04},
+	} {
+		var writer bitstream.SchemaBitWriter
+		if err := state.WriteTo(&writer); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := remoteBlockingFlagsValue(writer.Bytes()); err == nil {
+			t.Fatal("incomplete live Join accepted")
+		}
+	}
+	fixture, scope, capture := remoteBlockingFlagsTestFixture(t)
+	for _, value := range []int32{-1, 2, 256} {
+		request := remoteBlockingFlagsRequestFor(capture, "invalid-value", 0, value)
+		if _, err := fixture.apply(request); err == nil {
+			t.Fatalf("unsupported value %d accepted", value)
+		}
+	}
+	request := remoteBlockingFlagsRequestFor(capture, "invalid-restore", 0, 1)
+	request.Action = "restore"
+	if _, err := fixture.apply(request); err == nil {
+		t.Fatal("restore accepted a replacement value")
+	}
+	if len(scope.Observer.Main.outbound) != 0 || scope.Observer.Main.conn.(*remoteBlockingFlagsCaptureConn).Len() != 0 {
+		t.Fatal("refused fixed-field input queued or wrote output")
+	}
+	if fixture.Baselines[capture.BaselineID].LastBlockingFlags.Load() != 0 {
+		t.Fatal("refused fixed-field input advanced the predecessor")
+	}
+}

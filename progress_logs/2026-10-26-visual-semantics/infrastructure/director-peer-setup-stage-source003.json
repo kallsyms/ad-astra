@@ -1,0 +1,292 @@
+{
+  "id": "director-peer-setup-stage-source003",
+  "created_utc": "2026-10-31T23:32:38.339305+00:00",
+  "status": "root-review-proposal-source-only-naming-correction",
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "contracts": [
+    {
+      "owner_pointer": "presentation/inventory.json#/enum_values/145",
+      "source_id": "sym_cc73215465b747a1da13694e",
+      "value": 1,
+      "current_symbol": "DirectorActivitySubtypePeerReservation",
+      "role": "Reservation request/status stage. Native4912dc accepts the matching transaction, stores the candidate reservation at owner+24, marks present+20 and sets state2. Actual private pair has no candidates and reports400; no candidate-name widget is inherited."
+    },
+    {
+      "owner_pointer": "presentation/inventory.json#/enum_values/146",
+      "source_id": "sym_89110cb466ba7bf2e491c8e7",
+      "value": 2,
+      "current_symbol": "DirectorActivitySubtypePeerSetup",
+      "role": "Peer setup/update stage. Nonzero desired state selects sender48f0e4. Matching response2 stores its returned field5 handle at owner+230; actual private refresh preserves that handle."
+    },
+    {
+      "owner_pointer": "presentation/inventory.json#/enum_values/147",
+      "source_id": "sym_689d80e1db5f4b09338195ee",
+      "value": 3,
+      "historical_symbol": "DirectorActivitySubtypeLaunchGate",
+      "current_symbol": "DirectorActivitySubtypePeerSetupRelease",
+      "role": "Release an existing peer setup. API5b4df8 selects a setup slot and clears desired state through48f6ac. Update48f2dc selects release sender48ef40 when desired21c==0 differs from acknowledged238. Sender needs nonzero existing handle230, emits subtype3 with that handle; matched response3 clears it. No UI launch predicate is established."
+    },
+    {
+      "owner_pointer": "presentation/inventory.json#/fields/109",
+      "source_id": "sym_b11aa407203ab6aa47cf9764",
+      "historical_symbol": "DirectorLaunchGate.Handle",
+      "current_symbol": "DirectorPeerSetupStatus.Handle",
+      "role": "Optional handle in shared field5 status. Present on subtype2 setup result; absent on subtype3 release acknowledgement. Current type, fields and JSON field name are unchanged except the containing Go type spelling."
+    }
+  ],
+  "type_name_association": {
+    "frozen_source_id": "sym_175534259b8c92288f27040a",
+    "historical": "DirectorLaunchGate",
+    "current": "DirectorPeerSetupStatus"
+  },
+  "native_dispatch_limit": "005b5358 routes using its explicit request-context selector; the status handlers separately read decoded wire subtype+4. The routing context is not conflated with the payload field or a UI state.",
+  "raw_spans": [
+    {
+      "label": "native stage dispatch",
+      "start": "005b5358",
+      "end_exclusive": "005b5400",
+      "raw_hex": "f821ff917c0802a6f801008080c500002c8600042f0600032f8600002c0600014181000c409d00744800004c4099000c408500604800006480c500142c86000a2c0600004c4023424182005078c6366478c71f247cc638147c63301430630008786300202c030000418200304beda5194800002880c500101cc61cf07c63301430631688786300204bedbefd4800000c306350884bedb645e80100807c0803a6382100704e800020"
+    },
+    {
+      "label": "exact transaction match",
+      "start": "0048fb18",
+      "end_exclusive": "0048fb50",
+      "raw_hex": "606600003860000138a00000e8c600002c26000041820014e88400087c262000408200104800001060a300004800000860a300004e800020"
+    },
+    {
+      "label": "reservation acceptance copy",
+      "start": "004913f4",
+      "end_exclusive": "0049142c",
+      "raw_hex": "38c00001309d001c307c002438a01b6498dc00204850cf793880000263c30000909c00004bc81381307c1b90632400006345000038c00001"
+    },
+    {
+      "label": "explicit clear API",
+      "start": "005b4df8",
+      "end_exclusive": "005b4e48",
+      "raw_hex": "f821ff917c0802a6f80100802c84000a2c0400004c40234238a000004182001c7884366478851f247c8428147c63201430a3000878a5002060a300004beda879e80100807c0803a6382100704e800020"
+    },
+    {
+      "label": "clear desired state",
+      "start": "0048f6ac",
+      "end_exclusive": "0048f6b8",
+      "raw_hex": "388000009083021c4e800020"
+    },
+    {
+      "label": "update state select setup or release",
+      "start": "0048f368",
+      "end_exclusive": "0048f3cc",
+      "raw_hex": "63e300004bd4b59d2c0300004082005063e30000480007252c03000040820040307f0018480008292c03000041820030809f021c807f02387c041800418200202c0400004182001063e300004bfffd314800000c63e300004bfffb8138210090489096a0"
+    },
+    {
+      "label": "release requires existing handle",
+      "start": "0048ef50",
+      "end_exclusive": "0048ef70",
+      "raw_hex": "607f00003b800000e87f02302c2300004082000c939f02384800017433a10078"
+    },
+    {
+      "label": "release request subtype and handle",
+      "start": "0048f018",
+      "end_exclusive": "0048f080",
+      "raw_hex": "3bc00001807f021c3880000238a00003907f022c9bc100c863e30000908100cc9bc100e8809f00349bc100f0908100ec809f02189bc100d0908100f490a100d49bc100d84bb857c9f86100e09bc104703c80ffff9bc10478306104b0e8bf02306084fffff8a10480"
+    },
+    {
+      "label": "setup response stores or release clears handle",
+      "start": "0048f938",
+      "end_exclusive": "0048f984",
+      "raw_hex": "807e022c907e0238807f00042c8300032f0300012c0300024181000c409900244800000c4085001448000018e87f1fa8f87e02304800000c38600000f87e023063c300004bc82e1d307e0018"
+    }
+  ],
+  "actual_pairs": {
+    "pairs": [
+      {
+        "label": "accepted-private-reservation",
+        "source": ".d1/runlogs/publicslots001/session004/trace-snapshot004.jsonl",
+        "subtype": 1,
+        "request_frame": 250,
+        "response_frame": 251,
+        "context": 57,
+        "token_echo_exact": true,
+        "request_payload_sha256": "85d880ccfc23f24404d968c698d86b6efa9348d62a2b495fca776e92ab5f9286",
+        "response_payload_sha256": "9a7705b3e278963d0810de5809c59bb9018fd3887b482153d5a658fef71b0fd3",
+        "minimized_request_hex": "0802100118f587f9e4c1f7b0ca23200028fbf5a0f90d",
+        "status_hex": "00c8080110f587f9e4c1f7b0ca231a03109003",
+        "request_field_numbers": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          11
+        ],
+        "status_field_numbers": [
+          1,
+          2,
+          3
+        ],
+        "minimization": "Preserved actual scalar field bytes plus handle-only setup/release envelope; omitted opaque peer/name/member material. Status is complete and contains no peer records."
+      },
+      {
+        "label": "accepted-private-setup-refresh",
+        "source": ".d1/runlogs/publicslots001/session004/trace-snapshot004.jsonl",
+        "subtype": 2,
+        "request_frame": 377,
+        "response_frame": 378,
+        "context": 68,
+        "token_echo_exact": true,
+        "request_payload_sha256": "bd0607531982ba986097f73aca0bb8f0581456364524eda94edbc0c25106bda5",
+        "response_payload_sha256": "6d1c9dcbb4d4faf46d91760f46880f443fe34dc2ecc6eb4e3f227426509065b2",
+        "minimized_request_hex": "0802100218c9b1aad2eab88eb5dc01200028fbf5a0f90d420b08b5e4d5131894fae7d50f",
+        "status_hex": "00c8080210c9b1aad2eab88eb5dc012a0508b5e4d513",
+        "request_field_numbers": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          8,
+          11
+        ],
+        "status_field_numbers": [
+          1,
+          2,
+          5
+        ],
+        "minimization": "Preserved actual scalar field bytes plus handle-only setup/release envelope; omitted opaque peer/name/member material. Status is complete and contains no peer records."
+      },
+      {
+        "label": "retail-setup-release",
+        "source": "captures/ps3/traffic/20260608-231701/decrypted/decrypted_bap.jsonl",
+        "subtype": 3,
+        "request_frame": 516,
+        "response_frame": 517,
+        "context": 45,
+        "token_echo_exact": true,
+        "request_payload_sha256": "b848ebde25696afb0e7cd607745ef0305da18acba5079d8350eb43072faed9c4",
+        "response_payload_sha256": "a49371814e7aefbd0119951e29b31595233117fbb31388a36a1dbc1ed70e895b",
+        "minimized_request_hex": "0802100318caf3eca293dbe0a39601200028fbf5a0f90d4a050898b6c40f",
+        "status_hex": "00c8080310caf3eca293dbe0a396012a00",
+        "request_field_numbers": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          9
+        ],
+        "status_field_numbers": [
+          1,
+          2,
+          5
+        ],
+        "minimization": "Preserved actual scalar field bytes plus handle-only setup/release envelope; omitted opaque peer/name/member material. Status is complete and contains no peer records."
+      }
+    ],
+    "private_snapshot_sha256": "edd286ea67d02c18f38ad35b8b589a50954e3ee7fa40b0e50b4e445dab434f5d",
+    "retail_trace_sha256": "c46d2e2aa526471ed259c535bafef757ac1b529a396ee397ce797ff7c590cc33",
+    "accepted_private_context": "equipment/publicslots001/session004/result004.json; root270; actual subject Tower and observer Orbit, not a new trial.",
+    "limits": [
+      "Private004 has no subtype3. Retail3 is a separate historical protocol witness, not private visual acceptance.",
+      "Source-only stage semantics; no UI gate, causal launch, name widget or admission behavior result."
+    ],
+    "retail_handle_chain": {
+      "setup_status_line": 62,
+      "setup_status_frame": 229,
+      "release_request_line": 108,
+      "release_request_frame": 516,
+      "setup_returned_handle_equals_release_handle": true,
+      "handle": 32578328,
+      "setup_status_hex": "00c808021088968dddf0b8d6dd262a050898b6c40f"
+    }
+  },
+  "name_changes": {
+    "constant3": "DirectorActivitySubtypePeerSetupRelease=3",
+    "shared_status_type": "DirectorPeerSetupStatus",
+    "release_builder": "BuildPeerSetupReleaseDirectorStatus",
+    "server_comment": "Acknowledges handle release; removed unsupported negotiated-fireteam/launch-barrier wording."
+  },
+  "source_files": [
+    {
+      "path": "v2/internal/bap/packets.go",
+      "sha256": "44b5082f7fc04094c9013f7d5e496ab7cca2d8c6932024e39d3ac14da946026b"
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "sha256": "019bbd0b1ddeb9973014dedc38fd9f79a6f173f52ae0e67a0d3f39ab443fb8f5"
+    },
+    {
+      "path": "v2/internal/bap/packets_test.go",
+      "sha256": "e8b5601518d5f840fc711e0a4c3057b6992bd0feb36c5b0903ff21bb14f2fbac"
+    }
+  ],
+  "before_source_sha256": {
+    "v2/internal/bap/packets.go": "b174b8cd07b43af934155acd589532422fb1b06d6090ee5657b66a605aebbda8",
+    "v2/internal/bap/server.go": "14068dbd33f5b224ddce27ac930be39a4f63ae32524b463d9b13d0522e5a19a3",
+    "v2/internal/bap/packets_test.go": "fa71a9690391c35828cacb28c2da22e4f2a9fcdceedbdbb326c8d5f289fee900"
+  },
+  "executable_change_guard": {
+    "exact_original_bytes_reconstructed_by_reverse_identifiers_and_comment_then_gofmt": [
+      "v2/internal/bap/packets.go",
+      "v2/internal/bap/server.go"
+    ],
+    "values_fields_and_wire_bytes_held": true
+  },
+  "validation": {
+    "command": [
+      "/usr/bin/go",
+      "test",
+      "-overlay",
+      "/tmp/d1-director-stage003/overlay.json",
+      "-json",
+      "-count=1",
+      "-p",
+      "2",
+      "./v2/internal/bap",
+      "-run",
+      "TestDirector(StatusCanonicalizesTokenVarint|PeerSetupStageNativeFixtures|PeerSetupStatusLegacyJSON)$|TestRewriteDirectorActivityStatusToken$",
+      "-timeout",
+      "120s"
+    ],
+    "source_base": "/tmp/d1-player-level035/source",
+    "overlay": "/tmp/d1-director-stage003/overlay.json",
+    "overlay_sha256": "98e17b954ef7d9fc7e9fcf99502945562777c819e30ad21114edfd1edf737b0d",
+    "current_Go_listed_source_files": 1902,
+    "current_Go_manifest_sha256": "e1de19174dd5f7c03e0272614ae96ad9d62739ab815b908f769187656d15de80",
+    "exact_current_changed_paths": [
+      "v2/internal/bap/packets.go",
+      "v2/internal/bap/packets_test.go",
+      "v2/internal/bap/server.go"
+    ],
+    "unchanged_embed_and_runtime_fixture_seed": "identity/player-level035 source-manifest002; retained2149-file verified base, no whole-current-tree claim",
+    "returncode": 0,
+    "seconds": 44.964,
+    "GOMAXPROCS": 2,
+    "top_level_tests_passed": 4,
+    "tests_including_subtests_passed": 7,
+    "test_names": [
+      "TestDirectorStatusCanonicalizesTokenVarint",
+      "TestDirectorPeerSetupStageNativeFixtures/private-reservation",
+      "TestDirectorPeerSetupStageNativeFixtures/private-setup-refresh",
+      "TestDirectorPeerSetupStageNativeFixtures/retail-setup-release",
+      "TestDirectorPeerSetupStageNativeFixtures",
+      "TestDirectorPeerSetupStatusLegacyJSON",
+      "TestRewriteDirectorActivityStatusToken"
+    ],
+    "test_log_sha256": "282285ac459c363f191a0dda942236223abf5ad8f9b5d6375075dbbf3efcd555",
+    "post_run_unrelated_source_deltas": [
+      {
+        "path": "v2/internal/bap/selected_account_departure_ack.go",
+        "tested_sha256": "0d3812738b336fd1aa7523cfba4cf402e1c2f9da3a75582738ec1d59f12a9ae5",
+        "current_sha256": "02841d586afa40b67839b115cc66ab7038ae3da577f5c925dec37740398e8a3f"
+      }
+    ],
+    "scope_note": "Exact1902-file Go input snapshot at test start plus the pinned base embeds/fixtures. Other owners may update source after the test; the three renamed files remain byte-identical to tested inputs."
+  },
+  "limits": [
+    "No visual enum pass, new gameplay experiment, census/source ID or content asset acceptance.",
+    "Private actual1/2 and historical retail3 are separate contexts. Their message stage contracts are not three new widgets.",
+    "PeerSetupPhase, peer membership/identity material, reserved scores, candidate labels and rendered ParticipationMember names remain separate obligations.",
+    "No server admission/release policy, search timing, RPCN, bootstrap or runtime binary was changed."
+  ]
+}

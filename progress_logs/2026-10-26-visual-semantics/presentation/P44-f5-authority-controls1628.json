@@ -1,0 +1,49 @@
+{
+  "id": "P44-f5-authority-controls1628",
+  "status": "pass",
+  "controls": [
+    {
+      "name": "actual401-prefix",
+      "accepted": true,
+      "error": null
+    },
+    {
+      "name": "wrong-runtime-class",
+      "accepted": false,
+      "error": "source does not bind the typed sequence-controller class"
+    },
+    {
+      "name": "wrong-sensor-key",
+      "accepted": false,
+      "error": "exact F5 key/index/schema differs"
+    },
+    {
+      "name": "pending-source",
+      "accepted": false,
+      "error": "F5 source is not initialized and settled"
+    },
+    {
+      "name": "foreign-map",
+      "accepted": false,
+      "error": "F5 source belongs to another map"
+    },
+    {
+      "name": "invalid-argument-count",
+      "accepted": false,
+      "error": "native sequence argument count exceeds fixed capacity"
+    },
+    {
+      "name": "late-authority-drift",
+      "accepted": false,
+      "error": "native metadata changed during final reread"
+    },
+    {
+      "name": "late-source-handle-drift",
+      "accepted": false,
+      "error": "native metadata changed during final reread"
+    }
+  ],
+  "original401_sha256": "38a85a9d0bde4a04cf463a2ae76404e931d3a3c57e83dc8b0e1991c1697460dc",
+  "observer_sha256": "0a82a46aa9998167449dbf0ed9d1a4e25ca88b5c10700f2c23fc09292ec99854",
+  "limits": "Actual268-word first-value journal replay of the existing F5:14 core, not ordered rereads, current lifetime, F5:0/9 live proof or full CLI/PINE execution. Inherited owner/CLI guards remain separately required."
+}

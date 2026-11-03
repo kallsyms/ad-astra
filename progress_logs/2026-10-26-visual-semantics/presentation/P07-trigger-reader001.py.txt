@@ -1,0 +1,179 @@
+"""Read the exact Last Array finish trigger and its F58 player bit; no writes.
+
+The caller supplies its existing full process/Current/owner/character/HID
+qualifier as owner_reader. Numeric addresses alone are never qualification.
+F58 words0/4 are retained opaque; this does not borrow Crota contact offsets.
+"""
+from rpcs3_ammo_pickups import checked_pointer
+
+KEY = 0xEAD551EB
+UUID = 'PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a'
+CODE = {0x00C13B54: 0x887C010C, 0x00C13B60: 0x807C0108,
+        0x00C13B64: 0x809C0110, 0x00C13F20: 0x80630008,
+        0x00C13F24: 0x7C632038}
+
+
+def words(client, address, count):
+    checked_pointer(address, count * 4)
+    return client.read_many([('read32', address + 4 * index) for index in range(count)])
+
+
+def resource(client, handle):
+    if not isinstance(handle, int) or not 0 <= handle < 0xFFFFFFFF:
+        raise RuntimeError('invalid full resource handle')
+    signed = handle if handle < 0x80000000 else handle - 0x100000000
+    shifted = signed >> 13
+    bank = shifted & (((shifted & 0xFFFFFFFF) >> 18) | 0x3FF)
+    root = checked_pointer(client.read('read32', 0x01896D50))
+    tables = checked_pointer(client.read('read32', root))
+    descriptor = checked_pointer(tables + bank * 64, 64)
+    storage = checked_pointer(client.read('read32', descriptor + 0x10))
+    stride, mask = words(client, descriptor + 0x30, 2)
+    if not 0 < stride <= 1 << 20:
+        raise RuntimeError('unsupported resource stride')
+    slot = checked_pointer((storage + (handle & 0x1FFF) * stride) & 0xFFFFFFFF, 12)
+    indirection = client.read('read32', slot + 8)
+    address = checked_pointer((slot - (indirection & mask)) & 0xFFFFFFFF)
+    return dict(handle=handle, root=root, tables=tables, descriptor=descriptor,
+                storage=storage, stride=stride, mask=mask, slot=slot,
+                indirection=indirection, address=address)
+
+
+def source_pair(client, registry, index, static):
+    count = client.read('read32', checked_pointer(registry + 4))
+    if not 0 < count <= 64:
+        raise RuntimeError('unsupported registry count')
+    matches = []
+    for ordinal in range(count):
+        size, start, key = words(client, registry + ordinal * 20 + 8, 3)
+        if key == KEY:
+            matches.append((size, start))
+    if len(matches) != 1:
+        raise RuntimeError('missing/ambiguous exact source namespace')
+    size, start = matches[0]
+    if not 0 <= index < size <= 8192 or start + size > 16384:
+        raise RuntimeError('source outside registered span')
+    address = checked_pointer(registry + 0x510 + 28 * (start + index) + (12 if static else 0), 12)
+    triplet = words(client, address, 3)
+    allocation = resource(client, triplet[0])
+    receiver = checked_pointer((allocation['address'] + triplet[1]) & 0xFFFFFFFF)
+    return dict(pair_address=address, pair=triplet, allocation=allocation, receiver=receiver)
+
+
+def signed32(word):
+    return word if word < 0x80000000 else word - 0x100000000
+
+
+def observe(client, catalog, owner_reader, result):
+    """Always retain raw evidence and complete the final owner read on refusal."""
+    result['qualified'] = False
+    before_owner = owner_reader()
+    result['owner_before'] = before_owner
+    try:
+        if before_owner['current'] != 72 or before_owner['character_key_hex'] != '2000000011f35ec8':
+            raise RuntimeError('not the exact owned earned-finish world')
+        if client.query_string('uuid') != UUID or client.status()['status'] != 'running':
+            raise RuntimeError('wrong executable/liveness')
+        actual_code = client.read_many([('read32', address) for address in CODE])
+        result['code_words'] = actual_code
+        if actual_code != list(CODE.values()):
+            raise RuntimeError('pristine trigger reader code differs')
+        entries = [entry for entry in catalog['sensors']
+                   if (entry['key'], entry['variant'], entry['index']) == ('ead551eb', 29, 23)]
+        if len(entries) != 1 or entries[0]['auth_schema'] != '80800463' or entries[0]['sense_schema'] is not None:
+            raise RuntimeError('not one exact F29 authority')
+        entry = entries[0]
+        registry = checked_pointer(catalog['registry_address'])
+        result['registry'] = registry
+
+        def context_root():
+            index = client.read('read16', 0x01A1DEC0)
+            roots = words(client, 0x01917100, 3)
+            if not 0 < index <= 1024 or not 0 < roots[2] <= 4096:
+                raise RuntimeError('invalid activity-context roots')
+            pointer = client.read('read32', checked_pointer(0x01917100 + roots[0] + index * roots[2] + 0x30))
+            return dict(index=index, roots=roots, registry=pointer)
+
+        result['context_before'] = context_root()
+        if result['context_before']['index'] != catalog['activity_registry'] or result['context_before']['registry'] != registry:
+            raise RuntimeError('loaded registry no longer belongs to the current context')
+
+        def sample():
+            raw = {}
+            result.setdefault('samples', []).append(raw)
+            regular = source_pair(client, registry, 23, False)
+            raw['regular'] = regular
+            if regular['pair'][0] != entry['resource_handle'] or regular['receiver'] != entry['resource_address']:
+                raise RuntimeError('F29/context source mismatch')
+            receiver = checked_pointer(regular['receiver'], 0x114)
+            raw['header'] = words(client, receiver, 3)
+            if raw['header'] != [0x80CB8C41, 340, 0x808007E8]:
+                raise RuntimeError('wrong exact trigger definition/class')
+            sensor = checked_pointer(entry['sensor_address'], 0x46)
+            raw['sensor_header'] = words(client, sensor, 4)
+            raw['sensor_context'] = client.read('read32', sensor + 0x3C)
+            raw['sensor_handle'] = client.read('read32', receiver + 0x104)
+            raw['pending'] = [client.read('read8', sensor + off) for off in (0x15, 0x42)]
+            raw['latch_authority'] = words(client, receiver + 0x108, 3)
+            if raw['sensor_header'] != [KEY, 0x1D000017, 0xFFFFFFFF, 0x80800463] or raw['pending'] != [0, 0] or raw['sensor_context'] != 9:
+                raise RuntimeError('trigger identity/barrier changed')
+            if resource(client, raw['sensor_handle'])['address'] != sensor:
+                raise RuntimeError('trigger sensor handle moved')
+            definition_asset = resource(client, raw['header'][0])
+            checked_pointer(definition_asset['address'], 609)
+            definition = definition_asset['address'] + raw['header'][1]
+            count, relative = words(client, definition + 0x44, 2)
+            raw['definition_asset'] = definition_asset
+            raw['source_table'] = [count, relative]
+            if count != 1 or relative > 609 or raw['header'][1] + relative + 0x60 > 609:
+                raise RuntimeError('unexpected authored trigger source span')
+            raw['source_reference'] = words(client, definition + relative + 0x58, 2)
+            if raw['source_reference'] != [KEY, 0x3A000021]:
+                raise RuntimeError('actual trigger does not name F58:33')
+            volume = source_pair(client, registry, 33, True)
+            raw['volume'] = volume
+            raw['volume_words'] = words(client, volume['receiver'], 3)
+            datum = before_owner['player_datum']
+            roots = words(client, 0x01A1D720, 4)
+            raw['player_pool_words'] = roots
+            rows, stride = roots[2:4]
+            if datum == 0xFFFFFFFF or stride != 0x1B0:
+                raise RuntimeError('wrong full local player pool/datum')
+            row = checked_pointer(rows + (datum & 0x1FFF) * stride, stride)
+            raw['player_row'] = row
+            raw['player_slot'] = client.read('read32', row + 0x44)
+            raw['player_datum_recheck'] = client.read('read32', row + 0x4C)
+            raw['hardware'] = client.read('read64', row + 8)
+            raw['character'] = client.read('read64', row + 0x18)
+            if (row != before_owner['player_row'] or raw['player_datum_recheck'] != datum
+                    or raw['character'] != int(before_owner['character_key_hex'], 16)
+                    or not 0 <= raw['player_slot'] < 32):
+                raise RuntimeError('owned player slot/source mismatch')
+            import hashlib
+            if hashlib.sha256(raw['hardware'].to_bytes(8, 'big')).hexdigest() != before_owner['hardware_sha256']:
+                raise RuntimeError('owned hardware drift')
+            enabled_word = raw['latch_authority'][1]
+            if enabled_word >> 24 not in (0, 1):
+                raise RuntimeError('unsupported trigger Boolean byte')
+            raw['enabled'] = bool(enabled_word >> 24)
+            raw['last_sample'] = signed32(raw['latch_authority'][0])
+            raw['activation_tick'] = signed32(raw['latch_authority'][2])
+            raw['clock_gate'] = raw['last_sample'] < raw['activation_tick']
+            raw['contact_bit'] = bool(raw['volume_words'][2] & (1 << raw['player_slot']))
+            return raw
+
+        first = sample()
+        second = sample()
+        if first != second:
+            raise RuntimeError('trigger/source/player changed within bounded read')
+        result['context_after'] = context_root()
+        if result['context_before'] != result['context_after']:
+            raise RuntimeError('activity registry roots changed')
+        result['source_predicted_report_eligible'] = second['enabled'] and second['clock_gate'] and second['contact_bit']
+        result['qualified'] = True
+    finally:
+        after_owner = owner_reader()
+        result['owner_after'] = after_owner
+        if before_owner != after_owner:
+            result['qualified'] = False
+            raise RuntimeError('final full owner/current qualification changed')

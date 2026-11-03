@@ -1,0 +1,116 @@
+"""Export bounded pristine native windows for the selected film interface.
+
+Run with the existing qualified EPYC Capstone environment. This never attaches
+to a guest, invokes guest code, mutates an asset, or touches a Ghidra project.
+"""
+
+import hashlib
+import json
+import struct
+import sys
+from pathlib import Path
+
+from capstone import CS_ARCH_PPC, CS_MODE_64, CS_MODE_BIG_ENDIAN, Cs
+
+sys.path.insert(0, "/tmp/d1-visual-semantics-20261026/source/tools")
+from elf_ppc_refs import parse_sections
+
+
+ROOT = Path(
+    "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/"
+    "cinematic-interface-fixup-004"
+)
+ELF = Path(
+    "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/"
+    "re-source/EBOOT.1.24.ca.elf"
+)
+EXPECTED_ELF = "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8"
+WINDOWS = [
+    ("metadata-type-global-294270", 0x00294270, 0x00294280),
+    ("metadata-callback-registration-c27690", 0x00C27690, 0x00C276D0),
+    ("selected-stop-clear-full-428e38", 0x00428E38, 0x00429028),
+    ("selected-stop-segment-dispose-429028", 0x00429028, 0x00429290),
+    ("selected-pending-42c530", 0x0042C530, 0x0042C57C),
+]
+
+
+def main():
+    data = ELF.read_bytes()
+    assert hashlib.sha256(data).hexdigest() == EXPECTED_ELF
+    sections = parse_sections(data)
+    decoder = Cs(CS_ARCH_PPC, CS_MODE_64 | CS_MODE_BIG_ENDIAN)
+
+    def read(address, length):
+        section = next(
+            entry
+            for entry in sections
+            if entry.addr <= address
+            and address + length <= entry.addr + entry.size
+            and entry.offset + address - entry.addr + length <= len(data)
+        )
+        offset = section.offset + address - section.addr
+        return data[offset : offset + length]
+
+    records = []
+    for label, start, end in WINDOWS:
+        raw = read(start, end - start)
+        output = ROOT / f"{label}.txt"
+        with output.open("x") as stream:
+            stream.write(f"pristine_sha256={EXPECTED_ELF}\n")
+            stream.write(f"range={start:08x}..{end:08x} (end exclusive)\n")
+            for instruction in decoder.disasm(raw, start):
+                stream.write(
+                    f"{instruction.address:08x}: {instruction.bytes.hex()} "
+                    f"{instruction.mnemonic} {instruction.op_str}\n"
+                )
+        records.append(
+            {
+                "file": output.name,
+                "start": f"{start:08x}",
+                "end_exclusive": f"{end:08x}",
+                "native_bytes": len(raw),
+                "native_sha256": hashlib.sha256(raw).hexdigest(),
+                "text_sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
+            }
+        )
+
+    # Independently retain the concrete type, OPD and method-table words. The
+    # type8080058a loader is shared with identity's independently bound receipt;
+    # provider80802b63 and its selected ordinals are qualified separately here.
+    word_ranges = [
+        ("type8080058a-registration", 0x012EC1E0, 12),
+        ("metadata-loader-OPD", 0x018841C0, 8),
+        ("provider-method9", 0x01366920, 16),
+        ("provider-method11", 0x01366940, 16),
+        ("method9-OPD", 0x01857C20, 8),
+        ("method11-OPD", 0x01857C58, 8),
+    ]
+    words = []
+    for label, address, length in word_ranges:
+        raw = read(address, length)
+        words.append(
+            {
+                "label": label,
+                "address": f"{address:08x}",
+                "raw_hex": raw.hex(),
+                "be32": [
+                    f"{word:08x}"
+                    for word in struct.unpack(f">{length // 4}I", raw)
+                ],
+            }
+        )
+    assert words[1]["be32"][0] == "00c27990"
+    assert words[4]["be32"][0] == "0042ae44"
+    assert words[5]["be32"][0] == "0042c530"
+    with (ROOT / "final-native-proof.json").open("x") as stream:
+        json.dump(
+            {"elf_sha256": EXPECTED_ELF, "windows": records, "words": words},
+            stream,
+            indent=2,
+        )
+        stream.write("\n")
+    print(json.dumps({"windows": len(records), "word_groups": len(words)}))
+
+
+if __name__ == "__main__":
+    main()

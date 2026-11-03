@@ -1,0 +1,26 @@
+{
+  "source_db": "/home/nickgregory/d1-visual-semantics-20261026/environment/server/server-environment-live-v3.sqlite",
+  "source_db_sha256": "44cb55252fbd4804fd12327acbd141451cf5fbdd3da32ed188fd5015b035548c",
+  "guardian_db": "/home/nickgregory/d1-visual-semantics-20261026/environment/server/server-environment-guardian-001.sqlite",
+  "guardian_db_sha256": "4b3f6bb97e2aa18ba328514b85e00ce0c478481f0daeeda5f61c674a0221d522",
+  "copy_method": "SQLite backup API after owned game/server stopped",
+  "fixture": "unearned continuation of tower-solo-gold; two explicit startup-context flags changed, not a semantic treatment",
+  "character": "titan-light8",
+  "setup_before": {
+    "guardian_intro": null,
+    "first_run_cinematics_played": true
+  },
+  "setup_after": {
+    "guardian_intro": true,
+    "first_run_cinematics_played": false
+  },
+  "other_progression_native_values_history_inventory": "preserved",
+  "profile": "same owned row3 profile",
+  "server_binary": "d1-v2-server-environment-live-v3",
+  "server_binary_sha256": "d772ef466fecb00ed890a629d07701190bdf06ceacc84c6cc7567a8a44fe504f",
+  "private_probe_receipts": "central trial-001/environment-live-v3/server/probe-receipts.jsonl; guardian case/session records will be exported into this run",
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "ffmpeg": "installed only in owned client writable layer for silent cinematic clips; original custom runtime/game/firmware unchanged",
+  "guardian_db_main_hash_before_checkpoint": "44cb55252fbd4804fd12327acbd141451cf5fbdd3da32ed188fd5015b035548c",
+  "snapshot_note": "Explicitly closed Python connections and checkpointed WAL after stopping owned server, before any native login; original pre-checkpoint main-file hash alone omitted two setup writes in WAL."
+}

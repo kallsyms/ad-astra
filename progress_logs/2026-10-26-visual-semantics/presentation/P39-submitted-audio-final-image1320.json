@@ -1,0 +1,88 @@
+{
+  "id": "P39-submitted-audio-final-image1320",
+  "status": "PASS",
+  "results": [
+    {
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--cpus",
+        "1",
+        "--memory",
+        "512m",
+        "--entrypoint",
+        "python3",
+        "-e",
+        "PYTHONPATH=/run/tools",
+        "-v",
+        "/run/user/1000/d1-source-submission1317-cpu/inputs:/new:ro",
+        "-v",
+        "/run/user/1000/d1-source-submission1317-cpu/out:/out",
+        "-v",
+        "/run/user/1000/d1-health-full1266-234/private/P12-direct-wrapper-read192.py:/base192.py:ro",
+        "-v",
+        "/run/user/1000/d1-health-full1266-234/tools:/run/tools:ro",
+        "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+        "/new/P39-submitted-audio-controls1318.py",
+        "--reader",
+        "/new/P39-submitted-audio-reader1317.py",
+        "--base-reader",
+        "/base192.py",
+        "--output",
+        "/out/core1320.json"
+      ],
+      "started_unix": 1793618802.9972198,
+      "finished_unix": 1793618803.172514,
+      "returncode": 0,
+      "stdout": "PASS 25 typed audio core controls\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--cpus",
+        "1",
+        "--memory",
+        "512m",
+        "--entrypoint",
+        "python3",
+        "-e",
+        "PYTHONPATH=/run/tools",
+        "-v",
+        "/run/user/1000/d1-source-submission1317-cpu/inputs:/new:ro",
+        "-v",
+        "/run/user/1000/d1-source-submission1317-cpu/out:/out",
+        "-v",
+        "/run/user/1000/d1-health-full1266-234/private/P12-direct-wrapper-read192.py:/base192.py:ro",
+        "-v",
+        "/run/user/1000/d1-health-full1266-234/tools:/run/tools:ro",
+        "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+        "/new/P39-submitted-audio-reader1317.py",
+        "--help"
+      ],
+      "started_unix": 1793618803.1725233,
+      "finished_unix": 1793618803.3546855,
+      "returncode": 0,
+      "stdout": "usage: P39-submitted-audio-reader1317.py [-h] --ready-reader READY_READER\n                                         --base-reader BASE_READER\n                                         --binding-reader BINDING_READER\n                                         --utility-reader UTILITY_READER\n                                         --source SOURCE --gates GATES\n                                         --list-source LIST_SOURCE\n                                         --armed-output ARMED_OUTPUT --output\n                                         OUTPUT --pid PID --start-ticks\n                                         START_TICKS --guardian GUARDIAN\n                                         --character CHARACTER\n                                         [--seconds SECONDS]\n\nRead the exact typed audio lists and queued event445ab4f9 records. No guest\nfunction calls or writes. A nonzero command ID is not audible playback. The\ncaller owns the fixed media window and all controller actions.\n\noptions:\n  -h, --help            show this help message and exit\n  --ready-reader READY_READER\n  --base-reader BASE_READER\n  --binding-reader BINDING_READER\n  --utility-reader UTILITY_READER\n  --source SOURCE\n  --gates GATES\n  --list-source LIST_SOURCE\n  --armed-output ARMED_OUTPUT\n  --output OUTPUT\n  --pid PID\n  --start-ticks START_TICKS\n  --guardian GUARDIAN\n  --character CHARACTER\n  --seconds SECONDS\n",
+      "stderr": ""
+    }
+  ],
+  "inputs": [
+    {
+      "path": "/run/user/1000/d1-source-submission1317-cpu/inputs/P39-submitted-audio-controls1318.py",
+      "sha256": "2bf50ff6c498e4118eae920490e7ee84e08a923731e7da521316a518fc468c2f"
+    },
+    {
+      "path": "/run/user/1000/d1-source-submission1317-cpu/inputs/P39-submitted-audio-reader1317.py",
+      "sha256": "71327e76be81915656ba51361f600642c21995a840fc73ddce3c19ac69110ca6"
+    }
+  ],
+  "scope": "Final25 actual-core controls plus actual95d8 tool import/CLI parse; no native readiness main/game/media/Source result."
+}

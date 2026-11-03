@@ -33,6 +33,7 @@ func towerAdmissionStream(t *testing.T, main *Session, name string, join Selecte
 		lifetime: ctx, outbound: make(chan outboundBatch, 32), conn: &storyPartialWriteConn{}, cryptoReady: true,
 		crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
 	main.server.Registry.register(stream)
+	requestTowerServiceForTest(t, stream)
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
@@ -49,9 +50,6 @@ func towerAdmissionStream(t *testing.T, main *Session, name string, join Selecte
 		}
 	}()
 	t.Cleanup(func() { stream.closed.Store(true); cancel(); <-done })
-	if err := stream.issueActivityServiceLease(nil); err != nil {
-		t.Fatal(err)
-	}
 	token := stream.currentServiceToken()
 	join.ServiceToken = binary.BigEndian.Uint64(token[:])
 	body, err := join.Marshal()
@@ -93,7 +91,8 @@ func TestSharedTowerGuestFirstC03SeparatesPublicDirectorAndFireteamAdmission(t *
 			if !public {
 				delete(room.directorMembers, follower)
 			}
-			guestJoin := missionGroupJoinIdentity(t, follower, template, 2)
+			hostJoin := missionGroupJoinIdentity(t, leader, template, 1)
+			guestJoin := towerNativeGuestJoinForTest(t, follower, template, 2, hostJoin.Identity.HardwareID)
 			guest, guestReq := towerAdmissionStream(t, follower, "guest-first", guestJoin)
 			if handled, err := guest.handleSharedTower(t.Context(), guestReq, 1, 0); !handled || err != nil {
 				t.Fatal("guest C03 did not defer without blocking its reader", err)
@@ -117,7 +116,7 @@ func TestSharedTowerGuestFirstC03SeparatesPublicDirectorAndFireteamAdmission(t *
 			if handled, err := guest.handleSharedTower(t.Context(), guestReq, 2, 0); !handled || err != nil {
 				t.Fatal("pending retransmission did not retain the same admission", err)
 			}
-			host, hostReq := towerAdmissionStream(t, leader, "original-host", missionGroupJoinIdentity(t, leader, template, 1))
+			host, hostReq := towerAdmissionStream(t, leader, "original-host", hostJoin)
 			if handled, err := host.handleSharedTower(t.Context(), hostReq, 1, 0); handled || err != nil {
 				t.Fatal("original host did not retain solo bootstrap", err)
 			}
@@ -166,7 +165,9 @@ func TestSharedTowerGuestAdmissionWaitCancelsAndRetires(t *testing.T) {
 	for _, reason := range []string{"cancel", "retire", "selection-exit", "concurrent-departure"} {
 		t.Run(reason, func(t *testing.T) {
 			room, leader, follower, template, _ := towerGuestFirstTrial(t)
-			guest, req := towerAdmissionStream(t, follower, "waiting-guest", missionGroupJoinIdentity(t, follower, template, 2))
+			hostJoin := missionGroupJoinIdentity(t, leader, template, 1)
+			guestJoin := towerNativeGuestJoinForTest(t, follower, template, 2, hostJoin.Identity.HardwareID)
+			guest, req := towerAdmissionStream(t, follower, "waiting-guest", guestJoin)
 			ctx, cancel := context.WithCancel(t.Context())
 			defer cancel()
 			if handled, err := guest.handleSharedTower(ctx, req, 1, 0); !handled || err != nil {
@@ -205,7 +206,8 @@ func TestSharedTowerGuestAdmissionWaitCancelsAndRetires(t *testing.T) {
 
 func TestSharedTowerPublicReservationRequiresHostWriteReceipt(t *testing.T) {
 	room, leader, follower, template, _ := towerGuestFirstTrial(t)
-	host, hostReq := towerAdmissionStream(t, leader, "original-host", missionGroupJoinIdentity(t, leader, template, 1))
+	hostJoin := missionGroupJoinIdentity(t, leader, template, 1)
+	host, hostReq := towerAdmissionStream(t, leader, "original-host", hostJoin)
 	host.bindTowerStream()
 	if handled, err := host.handleSelectedAccountCore(t.Context(), hostReq); !handled || err != nil {
 		t.Fatal(err)
@@ -217,7 +219,7 @@ func TestSharedTowerPublicReservationRequiresHostWriteReceipt(t *testing.T) {
 	if err := host.sendGeneratedAccountResponses(t.Context(), rows); err != nil {
 		t.Fatal(err)
 	}
-	guestJoin := missionGroupJoinIdentity(t, follower, template, 2)
+	guestJoin := towerNativeGuestJoinForTest(t, follower, template, 2, hostJoin.Identity.HardwareID)
 	guest, req := towerAdmissionStream(t, follower, "public-guest", guestJoin)
 	guest.bindTowerStream()
 	cancelled, cancel := context.WithCancel(t.Context())

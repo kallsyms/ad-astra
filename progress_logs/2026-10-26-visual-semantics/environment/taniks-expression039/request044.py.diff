@@ -1,0 +1,11 @@
+--- request043.py
++++ request044.py
+@@ -46,7 +46,7 @@
+ def native_context(ui, controller, binding, config, now, expected_revision, ui_required):
+     require(controller["qualified"] and controller["expected_revision"] == expected_revision
+             and controller["target"]["owner"] == binding["target_owner"]
+-            and controller["target"]["definition"] == 0x80D547D3
++            and controller["target"]["definition"] == 0x80D54778
+             and controller["player"]["body_owner"] == binding["player_owner"]
+             and binding["player"]["character_key_hex"] == config["character_key_hex"]
+             and binding["current_index"] == 64 and binding["process"] == config["process"],

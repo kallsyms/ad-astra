@@ -1,0 +1,140 @@
+{
+  "status": "root201_restart_causal_and_root202_feedback_observational_accepted",
+  "attempt": "ghost-link-restart003",
+  "authority": {
+    "case": "actors::go.bap.GhostLinkState.RestartRevision",
+    "source_id": "sym_d81757ca28280a3d47d5aafb",
+    "runtime_case": "actors::runtime.f63.completed_scan_restart_rearm",
+    "proposed_strength": "scoped causal",
+    "claim": "After a genuine completed revision 1 scan, an equal revision 1 retained completed progress and absent Scan. Changing only RestartRevision to 2 cleared progress and restored Scan; a second ordinary scan completed.",
+    "limits": "Positive revisions 1 and 2 in this bound scanner only. No lower, negative, wrapping, mid-scan cancellation or global comparator claim.",
+    "accepted_strength": "qualified_partial_causal",
+    "root_review": 201,
+    "review_receipt": "ghost-link-restart-root-independent-review003.json"
+  },
+  "feedback": [
+    {
+      "case": "actors::go.bap.GhostLinkSense.Scanning",
+      "source_id": "sym_8e6a68a395ea2fa89b384435"
+    },
+    {
+      "case": "actors::go.bap.GhostLinkSense.NormalizedProgress",
+      "source_id": "sym_1527a73929ba49a3b56b9275"
+    },
+    {
+      "case": "actors::go.bap.GhostLinkSense.RestartRevision",
+      "source_id": "sym_cc0d8867d865f3724bd5b83a"
+    }
+  ],
+  "feedback_scope": {
+    "runtime_case": "actors::runtime.f63.scan_feedback_observation",
+    "proposed_strength": "scoped observational",
+    "claim": "Two ordinary input-driven scans report Scanning, progress divided by the configured 3.0-second duration, and accepted revision 1 or 2. Completion clears Scanning; final fraction 1.0111106634 corresponds to physical progress 3.0333318710 / 3.0.",
+    "limits": "Client-owned feedback association, with no sensed setter, generic percentage UI, mission completion or broad item/Ghost behavior claim.",
+    "accepted_strength": "qualified_partial_observation",
+    "root_review": 202,
+    "review_receipt": "ghost-link-feedback-root-independent-review003.json"
+  },
+  "binding": {
+    "catalog": "fallen-saber",
+    "key": "cb4a0b0c:63:9",
+    "name": "goto_hiveshore_phase_reliquary.gl_hive_door_r",
+    "current": 120,
+    "map_slice_set": 15,
+    "config": "80cc24f5",
+    "entity": "80ce416a",
+    "physical_component": "809a4805",
+    "owner": 1660649973,
+    "guardian": 217808905
+  },
+  "fixture": {
+    "source": "server/saber-access001.sqlite",
+    "sha256": "bb05533366fba805a36bbafce78fd1c70d28e57dbfa5a5d54a5120919eb2bc0f",
+    "copy": "server/ghost-link-restart003.sqlite",
+    "logical_tables_equal": 59,
+    "seed": "none",
+    "binary": "build13",
+    "binary_sha256": "034ea798a1eca206ac0755d90418115bcf809eb705004574d3db90b8ae5166d0",
+    "disclosure": "Existing opaque 40/335 loadout and activity access retained. Only diagnostic F63 R1/Enabled true arming was added after ordinary admission and known floor travel. Business phase remained warsat_await_ghost with zero earned download and no shore-scan completion flag. No mission phase or completion policy was changed."
+  },
+  "wire": {
+    "trace": "server/traces-ghost-link-restart003/decrypted_bap.jsonl",
+    "sha256": "65f5f99fce6dc881567e96d428768b2d5f43ed670a4a686d8b82e2ed912da969",
+    "F63_S05_frames": [
+      699,
+      841,
+      967,
+      973,
+      1029
+    ],
+    "native_authority_schema": "808030cc",
+    "native_sense_schema": "8080315e",
+    "target_bits": 36,
+    "reset": true,
+    "sense_absent": true,
+    "measured_C06_batches": 64,
+    "measured_C06_sequences": [
+      2,
+      65
+    ],
+    "initial_arming_C06": "Sequence 1 precedes the measured scan window; original trace retained.",
+    "source_sibling_hold": "All received authority outside F63 was held except ordinary F15 clock ticks. No measured F4/F12/F22 publication. Five measured streams independently parsed; F15 native decode contains only clock ticks."
+  },
+  "native": {
+    "samples": 43,
+    "coherent_samples": 43,
+    "full_held_allocation_source_owner_hatch": true,
+    "six_measured_pose_brackets_identical": true,
+    "storage_relocation": "Raw addresses retained. Only cross-sample component addresses were excluded after root reviewed actual same-allocation relocation. Every sample re-resolves and brackets source, full handle, marker and owner."
+  },
+  "photos": {
+    "A-completed-baseline": {
+      "path": "probe/ghost-link-restart003/case001/A-completed-baseline.png",
+      "sha256": "45d71e4b5b26123eef182cd4d554e093faf3d67546c3943b01df1ec3b27ce52d"
+    },
+    "N-equal-R1": {
+      "path": "probe/ghost-link-restart003/case001/N-equal-R1.png",
+      "sha256": "bed9b6a41aea71cad535f2f13aa2b02be7a6f0d8309141b6e1007675be3208bb"
+    },
+    "B-newer-R2-rearmed": {
+      "path": "probe/ghost-link-restart003/case001/B-newer-R2-rearmed.png",
+      "sha256": "83477fcce0e4b6929e20a00d931c26d0051084d36ab3611bc3e20b06072ac15f"
+    }
+  },
+  "video": "client/ghost-link-restart003-original.mp4",
+  "cleanup": {
+    "field_authority": {
+      "RestartRevision": 2,
+      "Enabled": false
+    },
+    "scope": "Enabled false restored with monotonic revision 2. This does not rewind original revision 0 or erase native completed progress.",
+    "closure": "probe/ghost-link-restart003/automatic-closure.json",
+    "teardown_codes": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "baseline_db_sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab"
+  },
+  "previous_attempts": {
+    "001": "Sealed setup-only transient prompt/reload; no equal/newer request.",
+    "002": "Sealed setup-only same-allocation storage movement refusal; Ghost deployment began but no observed completion. No equal/newer request."
+  },
+  "receipt_counts": {
+    "requests": 14,
+    "original_journal_lines": 18
+  },
+  "limits": [
+    "No new mission earning or completion acceptance.",
+    "No hatch motion, collision, Shield, Enabled or broad Ghost deployment identity promotion.",
+    "Rendering discoloration and Level Up icon animation are unrelated held presentation limits."
+  ],
+  "sealed_original": {
+    "host_evidence_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001",
+    "path": "probe/ghost-link-restart003/result.json",
+    "sha256": "e0c91e376ab812aa2a414f2a9d9bf941746328a791d1ed5831b90a90d8c32fcc",
+    "local_copy_role": "Derived review-status sidecar; the sealed remote result and ledger remain unchanged."
+  },
+  "receipt_framing_limit": "The completed-write receipts re-encode reset=false; the actual original packets have reset=true. Only original trace/native/UI joins establish application. The authority contents agree."
+}

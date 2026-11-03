@@ -1,0 +1,450 @@
+{
+  "root": "/home/nickgregory/d1-visual-semantics-20261026/equipment/passive277001/runtime001",
+  "source_stopped_runtime": "/home/nickgregory/d1-visual-semantics-20261026/equipment/quest-choicehash001/runtime001",
+  "client": "d1-visual-semantics-equipment-passive237-client",
+  "server": "d1-visual-semantics-equipment-passive237-server",
+  "network": "d1-visual-semantics-equipment-choice237",
+  "commands": {
+    "client": [
+      "docker",
+      "create",
+      "--name",
+      "d1-visual-semantics-equipment-passive237-client",
+      "--network",
+      "d1-visual-semantics-equipment-choice237",
+      "--entrypoint",
+      "/bin/bash",
+      "--shm-size",
+      "2g",
+      "-v",
+      "/home/nickgregory/d1-visual-semantics-20261026/equipment/passive277001/runtime001:/run",
+      "-v",
+      "/home/nickgregory/d1-visual-semantics-20261026/presentation/bin/rpcn34:/run/bin/rpcn34:ro",
+      "-v",
+      "/tmp/d1-visual-semantics-20261026/source/tools:/run/tools:ro",
+      "-v",
+      "/home/nickgregory/d1-visual-semantics-20261026/presentation/certs:/run/certs:ro",
+      "--ip",
+      "172.30.237.20",
+      "--device",
+      "/dev/dri",
+      "--cap-add",
+      "SYS_PTRACE",
+      "--security-opt",
+      "seccomp=unconfined",
+      "-v",
+      "/home/nickgregory/d1-visual-semantics-20261026/equipment/passive277001/runtime001/client/rpcs3:/run/client/rpcs3",
+      "-v",
+      "/home/nickgregory/d1-visual-semantics-20261026/equipment/passive277001/runtime001/cache:/root/.cache/rpcs3",
+      "-v",
+      "/home/nickgregory/d1-strikes-20261008/game/dev_hdd0/game/NPUB31202:/run/game-source:ro",
+      "-v",
+      "/home/nickgregory/d1-visual-semantics-20261026/equipment/passive277001/runtime001/game-view001/NPUB31202:/run/client/rpcs3/dev_hdd0/game/NPUB31202:ro",
+      "-v",
+      "/home/nickgregory/d1-strikes-20261008/game/dev_flash:/run/client/rpcs3/dev_flash:ro",
+      "-v",
+      "/home/nickgregory/d1-presentation-pass-20261017/strikes/native-nexus/client/profile/dev_hdd0/home/00000001/exdata:/run/client/rpcs3/dev_hdd0/home/00000001/exdata:ro",
+      "-v",
+      "/home/nickgregory/d1-visual-semantics-20261026/equipment/quest-choicehash001/runtime001/bin/d1-v2-server:/run/bin/d1-v2-server:ro",
+      "-v",
+      "/home/nickgregory/d1-visual-semantics-20261026/equipment/quest-choicehash001/runtime001/client/rpcs3/cache:/run/client/rpcs3/cache",
+      "-v",
+      "/home/nickgregory/d1-visual-semantics-20261026/equipment/quest-choicehash001/runtime001/client/rpcs3/dev_hdd1:/run/client/rpcs3/dev_hdd1",
+      "d1-rpcs3-runtime-amd:20261008",
+      "/run/prepare-client.sh"
+    ],
+    "server": [
+      "docker",
+      "create",
+      "--name",
+      "d1-visual-semantics-equipment-passive237-server",
+      "--network",
+      "d1-visual-semantics-equipment-choice237",
+      "--entrypoint",
+      "/bin/bash",
+      "--shm-size",
+      "2g",
+      "-v",
+      "/home/nickgregory/d1-visual-semantics-20261026/equipment/passive277001/runtime001:/run",
+      "-v",
+      "/home/nickgregory/d1-visual-semantics-20261026/presentation/bin/rpcn34:/run/bin/rpcn34:ro",
+      "-v",
+      "/tmp/d1-visual-semantics-20261026/source/tools:/run/tools:ro",
+      "-v",
+      "/home/nickgregory/d1-presentation-pass-20261017/strikes/native-nexus/certs:/run/certs:ro",
+      "--ip",
+      "172.30.237.10",
+      "--cap-add",
+      "NET_ADMIN",
+      "-v",
+      "/home/nickgregory/d1-visual-semantics-20261026/equipment/quest-choicehash001/runtime001/bin/d1-v2-server:/run/bin/d1-v2-server:ro",
+      "d1-rpcs3-runtime-amd:20261008",
+      "/run/start-server.sh"
+    ]
+  },
+  "thin_profile_files": [
+    {
+      "path": "GuiConfigs/CurrentSettings.ini",
+      "sha256": "dd4fc0a79e4eef171e309ddff46c50018a803c63b914341d9a6d5e300514d2b8",
+      "bytes": 74
+    },
+    {
+      "path": "GuiConfigs/persistent_settings.dat",
+      "sha256": "ce404007ae4fa9aeeb13522ead137acec9bbdefb7a1d9344f463be897aa34fb6",
+      "bytes": 74
+    },
+    {
+      "path": "config.yml",
+      "sha256": "49cf595d51bceba7832a91e3ec84fa6712c3d3c8b2cdced11a518f0a29ac9568",
+      "bytes": 8809
+    },
+    {
+      "path": "dev_hdd0/home/00000001/localusername",
+      "sha256": "b512d97e7cbf97c273e4db073bbb547aa65a84589227f8f3d9e4a72b9372a24d",
+      "bytes": 4
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/GR001.PNG",
+      "sha256": "bde67798dd9cea1a2f215087e7cad692d1ffcce909e3fbc8d0a79fe870a54572",
+      "bytes": 171945
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/ICON0.PNG",
+      "sha256": "52d609b2cbf8250e75b2ccafd4be866bf21a0e330c6f5531df61dc42aa0afc25",
+      "bytes": 4777
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP000.PNG",
+      "sha256": "3c6272e3bbbf43535d9f0dc92cf47adc30505b7a4be8ab57e60fe60a3317cbf0",
+      "bytes": 86723
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP001.PNG",
+      "sha256": "e18f4a581fe1eaeb49fbb6366bbd6059bfa8bcf153510cf70cf2330773b422b1",
+      "bytes": 22343
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP002.PNG",
+      "sha256": "27a4f622214f0cac572258cb1899340b43e198d3cc1a27735e85ea9ea1473868",
+      "bytes": 20712
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP003.PNG",
+      "sha256": "c8f2f1b64ea97e7ee8573e8fdfa660bfe5d6abcf0293a76cc82e1ca01f6f8165",
+      "bytes": 28571
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP004.PNG",
+      "sha256": "dbd86302c88e3f4551dbb5d5bf38ff09bf97d7d22955dfb7469f30f33de3ba22",
+      "bytes": 24935
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP005.PNG",
+      "sha256": "fb2f0c5a497148e175ddc1e968f8850d2e6d30f37592a75cfc62994f9d57dee0",
+      "bytes": 16065
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP006.PNG",
+      "sha256": "c40ea95ef4ecd470aca81bd03e7dd82b9a6fe02005b7fed0a58db2a0297c0656",
+      "bytes": 31686
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP007.PNG",
+      "sha256": "08fa187e96e1d3da6d180b41c01e70eee187c7bd2f6eeabf7e6431ed1e4fa7f0",
+      "bytes": 39522
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP008.PNG",
+      "sha256": "1ae2af19dee74ccf52b9cd2b3227f0e450c43f1e83727ea6018ba46b596b7e85",
+      "bytes": 38948
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP009.PNG",
+      "sha256": "3dd5b6a863047331164983f1eefd12ddb35d236508dadb52b15592906d3cf552",
+      "bytes": 32060
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP010.PNG",
+      "sha256": "0c8c5261cdc44434bd72302ada2d87106b56bf6558d82d61aca70eee17b8b20e",
+      "bytes": 29722
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP011.PNG",
+      "sha256": "ffd0d7f5001c3534bf6cef8f5ea93cf4e396b6a97d39c7c6c7139cf63b8c0a7b",
+      "bytes": 26052
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP012.PNG",
+      "sha256": "214dcb4278c65151de467d32db158ed2bd00665bfbba649c336819c3980162c0",
+      "bytes": 24226
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP013.PNG",
+      "sha256": "a037a84b47c19356812253170c07b588b7f485829b6082e01289040c013a5217",
+      "bytes": 31020
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP014.PNG",
+      "sha256": "1024c53dbba5b51bc6856155ab13d363dd7a41db1e11ebb2997f22898ee14ded",
+      "bytes": 19221
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP015.PNG",
+      "sha256": "6eb70f5fcbb6c59df452f792b74a60e1fa076de3e269fb35de9b24904cb44983",
+      "bytes": 61363
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP016.PNG",
+      "sha256": "913dc1e0726e91661a0d17eeb55f2d4fc54eb6c83553a9c8105fd0b1135f00ee",
+      "bytes": 29058
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP017.PNG",
+      "sha256": "dd14eb492bae13c8b9348af997afcf3342edd6c81218233ae0103343406718ea",
+      "bytes": 17408
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP018.PNG",
+      "sha256": "c00331bb22d87190fb23abfffe3131890c07f9c5032af7202150424b93e61b7a",
+      "bytes": 34451
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP019.PNG",
+      "sha256": "d717b8190352cd336579ed78fc99aaff3137d875c98eb6220ec7a76bf50fed08",
+      "bytes": 15736
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP020.PNG",
+      "sha256": "b05f58e3d0b0d8c6cbc29408611ceedab3e668ed57e31a35853ec52cc906252f",
+      "bytes": 17179
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP021.PNG",
+      "sha256": "e11c2c0740cf5d43cf801c6e77a76395d637e885034a308d9e94990207e71211",
+      "bytes": 15545
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP022.PNG",
+      "sha256": "1d26d0c266d913dbcce598c577fc894826cc5aaa5029709b19888eac1b7a1297",
+      "bytes": 19613
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP023.PNG",
+      "sha256": "eed482ee6b533a237fc2380c637afe412947c4c4ba8294fda118311e3921087c",
+      "bytes": 21957
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP024.PNG",
+      "sha256": "d5453adfc981828299c2a661fe71759d4eb3e964f4c743e4d2690f0a760705e8",
+      "bytes": 17398
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP025.PNG",
+      "sha256": "a8b8c228dbeafdfca3e0429134f069704ad5aa7cd65eb1d590a5816733de6661",
+      "bytes": 32516
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP026.PNG",
+      "sha256": "a7012c71dd959a97e331fb03a7a8a92220fd1a9eef21883492c8e0150dbb2d95",
+      "bytes": 26488
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP027.PNG",
+      "sha256": "d930c03ca31004d3ce5ea7444fb63e718fc01156c664352fec988cb8bb1fb51c",
+      "bytes": 33528
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP028.PNG",
+      "sha256": "adf8563e3a4800b990425579982d3a1d89911e938c134d6b55bb750361c2bc19",
+      "bytes": 18906
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP029.PNG",
+      "sha256": "0707bdfd4dd5f7d5df385ae22b33562160b001db470244eb207bc74022862641",
+      "bytes": 21473
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP030.PNG",
+      "sha256": "dabc5f7c13d1a5a4e07f2a58f3da6e19a3f64b843452486b0ea8b94913f1fa09",
+      "bytes": 30207
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP031.PNG",
+      "sha256": "3d0ce52366c61a5145cce4442c2713ae64ce4c3de1afa0c6c644fe7644bf8336",
+      "bytes": 24087
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP032.PNG",
+      "sha256": "f80a0b55d8c19b7f76d329cf03c33f98c9e20fd5f94b725c8f095e5f067a5512",
+      "bytes": 20139
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP033.PNG",
+      "sha256": "c825b7b04f7adb060332447ef22f778a88c64a75b759285362489125c8025b9a",
+      "bytes": 18466
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP034.PNG",
+      "sha256": "8249de52cde82d0a48e66ce5fdf4d6b2af8f9ce75d891a0e6b2dfe4a166de794",
+      "bytes": 22614
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP035.PNG",
+      "sha256": "f0a4980d515bca9fc463b5d518627d6a508445ae62c4aadee6f0a04e9e89c1b2",
+      "bytes": 36457
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP036.PNG",
+      "sha256": "38f11b84d8c2dd114b73ea8166e4901f60736f60fc1792e84b8b61fd75ad24a1",
+      "bytes": 38223
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP037.PNG",
+      "sha256": "f17d787f47898b15d48183222c6386017245d7f6b801979b13561faa4d1426dd",
+      "bytes": 32258
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP038.PNG",
+      "sha256": "def448cab2072431192da6b6696d9e5c39282d2bf27ffd0863d8c73a9057a249",
+      "bytes": 36689
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP039.PNG",
+      "sha256": "cb14722cf32979db0a68c8b205ccaca8b6263b2e2da945345a30491674cd6706",
+      "bytes": 30244
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP040.PNG",
+      "sha256": "940a33e30202925c947b4f82bb056926dd2cb33a77054dae8b2a08ed559fef8c",
+      "bytes": 13045
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP041.PNG",
+      "sha256": "176728cae480a2c7be9564825e163dcc4c5dd25910b1f31f1a073a4b5f75517d",
+      "bytes": 25800
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP042.PNG",
+      "sha256": "18b2ae2da87fb4a945d671092456b656b4d06c9cbc76f4c6c61e6750cd2e4061",
+      "bytes": 25168
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP043.PNG",
+      "sha256": "48df159daf68420a8867070ad8b609631c1d30341c0f6503f8ab19cceb24a1e5",
+      "bytes": 37834
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP044.PNG",
+      "sha256": "0dab515aa78146e2da69abf2b2fa5dd412e994ff1cd77000056b555a80af801e",
+      "bytes": 19703
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP045.PNG",
+      "sha256": "5261a429c179edbb423f10704260e8452bc46ebd565992237445a55e671ec798",
+      "bytes": 36228
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP046.PNG",
+      "sha256": "7a60fc0f067fb7386d5caf49880917c271b4ccd44115cda2a1d0a34eb172af0c",
+      "bytes": 34182
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP047.PNG",
+      "sha256": "ccaa6e9cbcf0cf5409c3bb232e6071c53411a7a9d4a2b3cea00e34846fcef7d9",
+      "bytes": 17401
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP048.PNG",
+      "sha256": "2322f08e577b75c4eae2135bccf23e1932d2d056f73f074633badc8b0a7b0842",
+      "bytes": 24825
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP049.PNG",
+      "sha256": "4aebeb5c8615f7ad1ef902b947e1cec0b303217f8822c96ee5ff894cfb502943",
+      "bytes": 30216
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP050.PNG",
+      "sha256": "ccc7446720ff6106342ecc044650c7787e6f934a79f27eddc8733a6c0ec21c70",
+      "bytes": 21918
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROP051.PNG",
+      "sha256": "b8a78eb2e235e910bd7400cbb7e74623cd94a419b7c99af2ab7c76a5b495cf11",
+      "bytes": 33781
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROPCONF.SFM",
+      "sha256": "6530812e0e58ff1d175deb2a4ea1c3337c183c412274e023f3583463ee8eeb74",
+      "bytes": 8675
+    },
+    {
+      "path": "dev_hdd0/home/00000001/trophy/NPWR04936_00/TROPUSR.DAT",
+      "sha256": "b0d6ec93b049795c070501951da653caf91d2bd74da79c52fae0d1999a20d471",
+      "bytes": 10928
+    },
+    {
+      "path": "games.yml",
+      "sha256": "df7bd38af91919e0bc4dc96fd6decdd49a8f8c91d512ab1e04c5974e70487a08",
+      "bytes": 52
+    },
+    {
+      "path": "games/Disc Games Can Be Put Here For Automatic Detection.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "gem.yml",
+      "sha256": "e3ae2f123a8179b8b41825ed78ebf02aed881ce6d6f45b88e3f733a445bb37a6",
+      "bytes": 2911
+    },
+    {
+      "path": "gem_mouse.yml",
+      "sha256": "f4f330f0a3cd39701c691bbf17e9450be2e9508947495f73f1eef4cf3873fa0f",
+      "bytes": 5495
+    },
+    {
+      "path": "gem_real.yml",
+      "sha256": "1966aeb9d8bd5c541cb3953f9a632a2b02890e8e18c8420ec4313a667590ea90",
+      "bytes": 523
+    },
+    {
+      "path": "input_configs/global/Default.yml",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "ipc.yml",
+      "sha256": "57de55dd11761ffb941713168e8a0a8cf2eddccd79b588c72ef03691bd7865fb",
+      "bytes": 41
+    },
+    {
+      "path": "players_history.yml",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "recording.yml",
+      "sha256": "57b19830e42b374697e617ae19cfb79c654b5d6065e7f1881bb5bf7a2a8e585f",
+      "bytes": 243
+    },
+    {
+      "path": "rpcn.yml",
+      "sha256": "a073792d0509c7138fb1a1459e560a43d2c9c1df2322fad1ce84ad313c61f02f",
+      "bytes": 226
+    },
+    {
+      "path": "uuid",
+      "sha256": "9e28cbfaccd1383139fb7d427e92a0a788a229205606ffc0798cb94abbbd0e31",
+      "bytes": 38
+    }
+  ],
+  "rpcn_row": 1,
+  "credential_contents_recorded": false,
+  "cache_reuse_only": [
+    "/home/nickgregory/d1-visual-semantics-20261026/equipment/quest-choicehash001/runtime001/client/rpcs3/cache",
+    "/home/nickgregory/d1-visual-semantics-20261026/equipment/quest-choicehash001/runtime001/client/rpcs3/dev_hdd1"
+  ],
+  "no_game_or_cache_copy": true,
+  "no_native_started": true
+}

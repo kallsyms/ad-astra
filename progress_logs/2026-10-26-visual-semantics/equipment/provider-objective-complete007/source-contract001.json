@@ -1,0 +1,122 @@
+{
+  "status": "source_only_provider_completion_policy_proposed",
+  "source_id": "sym_9a94c701bf7ac037b19d5dc9",
+  "owner": "equipment/inventory.json#/declarations/950",
+  "symbol": "identity.ItemObjective.Complete",
+  "classification": "supporting-provider-input",
+  "native_status": "N",
+  "contract": "Provider json:isComplete is a completion assertion used by quest import to reconstruct/validate numeric counters. With no Progress, true maps the hash-matched objective to its declared Target; false refuses missing progress. With numeric Progress, the bounded value is retained, but true below Target refuses inconsistent completion. This import path persists numeric values, not the Complete Boolean.",
+  "branches": [
+    {
+      "input": "Progress=nil, Complete=true",
+      "result": "values[n]=definition.Objectives[n].Target",
+      "executed_control": "TestImportedObjectivesRejectMissingConflictingAndForeignCounters maps exact EssentialElements two-objective fixture to[10,500]; TestImportFailureRollsBackCharacterItemsAndReceipt imports a true-only one-item successor after a rolled-back capacity attempt."
+    },
+    {
+      "input": "Progress!=nil, Complete=true, bounded numeric value<Target",
+      "result": "refuse inconsistent objective completion",
+      "executed_control": "Same focused test rejects numeric0 markedComplete true."
+    },
+    {
+      "input": "Progress=nil, Complete=false (including omitted bool default)",
+      "result": "refuse unknown counter; do not initialize zero",
+      "coverage": "Exact source branch; no new isolated runtime witness claimed."
+    },
+    {
+      "input": "Progress numeric at target, Complete=true",
+      "result": "accept bounded numeric counter",
+      "executed_control": "TestImportedQuestAndRollSurviveRestartAndFurtherProgress uses500/true and9/false, persists/reopens, and applies real typed later increment."
+    }
+  ],
+  "source_chain": [
+    "identity/client.go ItemObjective.Complete bool json:isComplete",
+    "db/import_quests.go importedQuestProgress matches exact objective hashes; reconstructs/checks [8]int32",
+    "db/import.go ordinary quest import calls importedQuestProgress before storing, reports incompatible items",
+    "db/import_quests.go importQuestTx stores definition_json/values_json in quest_progress; no completion Boolean column here"
+  ],
+  "pins": [
+    {
+      "path": "v2/internal/identity/client.go",
+      "current_sha256": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860",
+      "executed_stage_sha256": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860"
+    },
+    {
+      "path": "v2/internal/db/import_quests.go",
+      "current_sha256": "fe0d369f138762e6618cdf2ed1d4753ace7ac04c1dbd88cb0bd208c25ade6938",
+      "executed_stage_sha256": "fe0d369f138762e6618cdf2ed1d4753ace7ac04c1dbd88cb0bd208c25ade6938"
+    },
+    {
+      "path": "v2/internal/db/import_fidelity_test.go",
+      "current_sha256": "3e699370bef67b60cf47c399283c5ef7b64316a89f5785a27b0531d528de132f",
+      "executed_stage_sha256": "3e699370bef67b60cf47c399283c5ef7b64316a89f5785a27b0531d528de132f"
+    },
+    {
+      "path": "v2/internal/db/import.go",
+      "current_sha256": "a6a3902202121cf1b5d67f13e3a0c0d3daa94113e3559e50396194d5c7139d7e",
+      "executed_stage_sha256": "a6a3902202121cf1b5d67f13e3a0c0d3daa94113e3559e50396194d5c7139d7e"
+    }
+  ],
+  "execution": {
+    "log": "/tmp/d1-member-unknown20-name001/full003.jsonl",
+    "sha256": "47579ec4dc8a9565e364c97ef09289f583d7bb1df4a3b7b8c2bac170ca1fa78a",
+    "events": [
+      {
+        "line": 2207,
+        "Action": "run",
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/db",
+        "Test": "TestImportedQuestAndRollSurviveRestartAndFurtherProgress",
+        "Elapsed": null
+      },
+      {
+        "line": 2214,
+        "Action": "pass",
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/db",
+        "Test": "TestImportedQuestAndRollSurviveRestartAndFurtherProgress",
+        "Elapsed": 0.04
+      },
+      {
+        "line": 2215,
+        "Action": "run",
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/db",
+        "Test": "TestImportedObjectivesRejectMissingConflictingAndForeignCounters",
+        "Elapsed": null
+      },
+      {
+        "line": 2218,
+        "Action": "pass",
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/db",
+        "Test": "TestImportedObjectivesRejectMissingConflictingAndForeignCounters",
+        "Elapsed": 0
+      },
+      {
+        "line": 2223,
+        "Action": "run",
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/db",
+        "Test": "TestImportFailureRollsBackCharacterItemsAndReceipt",
+        "Elapsed": null
+      },
+      {
+        "line": 2232,
+        "Action": "pass",
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/db",
+        "Test": "TestImportFailureRollsBackCharacterItemsAndReceipt",
+        "Elapsed": 0.1
+      }
+    ]
+  },
+  "execution_provenance": {
+    "source_stage": "/tmp/d1-member-unknown20-name001/plain001",
+    "manifest_sha256": "85f281959902f6de3cf318618c77f992f4775b1f6e76614dd4a15c0c91a2db63",
+    "receipt": "infrastructure/member-unknown20-name001/full-and-targeted-result004.json",
+    "archive": "infrastructure/member-unknown20-name001/archive007.json",
+    "verified_nas_log": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/member-unknown20-name001/final006/full003.jsonl",
+    "scope": "Read exact three run/pass events and matched all4 source pins. No rerun or full-CI pass claim; original full suite had unrelated failures/retries documented by infrastructure."
+  },
+  "limits": [
+    "Source-only importer policy, no new native visual association or Boolean forwarding claim.",
+    "No reuse of Hash948/Progress949 or parentObjectives926 visual grade; existing root136 historical UI does not prove Complete=true display or completion.",
+    "RuntimeItem.ValueSelectors/root5 remains separate; no earned objective, quest completion, reward or action eligibility claim.",
+    "False does not independently assert incompletion when numeric progress reaches Target; absent JSON and false share bool default.",
+    "No production source/test changes or GPU action."
+  ]
+}

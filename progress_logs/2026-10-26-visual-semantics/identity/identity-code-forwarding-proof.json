@@ -1,0 +1,291 @@
+{
+  "status": "explicit source forwarding proof offered for coordinator review; no route or distinct-consumer auto-promotion",
+  "canonical_cases": {
+    "identity.race": {
+      "ast_ids": [
+        "sym_077b1f73e116d8a4b5a86ba8",
+        "sym_286e0755d712a8d2c8319a84",
+        "sym_86318dc231cde4c70c745d8e"
+      ],
+      "native_identity_field": 0,
+      "names_and_codes": {
+        "human": 0,
+        "awoken": 1,
+        "exo": 2
+      }
+    },
+    "identity.gender": {
+      "ast_ids": [
+        "sym_662df9efd4ac6e8240672881",
+        "sym_ad1521e7c80961725c7b2351",
+        "sym_e247c1b099960e60bfadfffb"
+      ],
+      "native_identity_field": 1,
+      "names_and_codes": {
+        "masculine": 0,
+        "feminine": 1
+      }
+    },
+    "identity.class": {
+      "ast_ids": [
+        "sym_6962e5cd1027c2a3b663e104",
+        "sym_6cad1dc0e5a79f72fd1a0bef",
+        "sym_b367b14652fc0428d4a78968"
+      ],
+      "native_identity_field": 2,
+      "names_and_codes": {
+        "titan": 0,
+        "hunter": 1,
+        "warlock": 2
+      }
+    }
+  },
+  "create_case": {
+    "id": "identity.create.identity",
+    "ast_ids": [
+      "sym_2db72bf3dc460cddf1a0db06"
+    ]
+  },
+  "native_code_encoding": {
+    "C01f5_body": "Three presence-tagged uint8s at value bits1,10,19, bias128; race/gender/class order",
+    "full_keyed_character_prefix": "key presence+64bits, identity presence, then three presence-tagged uint8 values at bits67,76,85, bias128; race/gender/class order"
+  },
+  "exact_forwarding": [
+    "C01f5 parser reads each independently, range-checks playable values, and calls investment enum.String to produce req.Race/Gender/Class.",
+    "handleCreateCharacter assigns these three strings independently to db.CreateCharacterInput.",
+    "createCharacterTx inserts input.Class/input.Race/input.Gender directly into the corresponding stored columns; compatible starter equipment is a separate initialization.",
+    "Roster parses those same stored enum strings, then emits the same three native enum codes in race/gender/class order.",
+    "Selected P4 and world P0 both call writeCharacterIdentity -> characterIdentity -> the same enum Parse functions; no code permutation or ordinal remapping."
+  ],
+  "source_anchors": [
+    {
+      "file": "v2/internal/bap/generated.go",
+      "line": 73,
+      "match": "func ParseCreateCharacterRequest",
+      "sha256": "f38ab0571d1cb99013085bdb0798b73d9f6d6a1de0b85dc0f5596aff826b63ad"
+    },
+    {
+      "file": "v2/internal/bap/generated.go",
+      "line": 98,
+      "match": "Class:   classFromCreateCode",
+      "sha256": "f38ab0571d1cb99013085bdb0798b73d9f6d6a1de0b85dc0f5596aff826b63ad"
+    },
+    {
+      "file": "v2/internal/bap/server.go",
+      "line": 1311,
+      "match": "func (s *Session) handleCreateCharacter",
+      "sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8"
+    },
+    {
+      "file": "v2/internal/bap/server.go",
+      "line": 1321,
+      "match": "Class:          req.Class",
+      "sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8"
+    },
+    {
+      "file": "v2/internal/db/store.go",
+      "line": 815,
+      "match": "func (s *Store) createCharacterTx",
+      "sha256": "0d9131df78088d1c4ba3f6bbe83713f2677a827704cd40b8c242adf42fa7521f"
+    },
+    {
+      "file": "v2/internal/db/store.go",
+      "line": 879,
+      "match": "characterID, accountID, runtimeKeyHex, input.Class, input.Race, input.Gender",
+      "sha256": "0d9131df78088d1c4ba3f6bbe83713f2677a827704cd40b8c242adf42fa7521f"
+    },
+    {
+      "file": "v2/internal/investment/character.go",
+      "line": 62,
+      "match": "func ParseClass",
+      "sha256": "0da1860e93ccb8ead2055f71d921f6676467c8b27242ca52638f74a33aff4444"
+    },
+    {
+      "file": "v2/internal/bap/appearance.go",
+      "line": 8,
+      "match": "func characterIdentity",
+      "sha256": "16154f7355e58f76be4e0badd50271b4e7dc4e2d9fcb66167c2c4702527d4c2e"
+    },
+    {
+      "file": "v2/internal/bap/resource_state.go",
+      "line": 139,
+      "match": "func writeCharacterIdentity",
+      "sha256": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319"
+    },
+    {
+      "file": "v2/internal/bap/roster.go",
+      "line": 115,
+      "match": "for _, value := range []uint64{uint64(race), uint64(gender), uint64(class)}",
+      "sha256": "9a92416b983fb2a8b60cfae77a29edbb44f29d6cc9a239d29ec3f2e9e98d8c22"
+    }
+  ],
+  "actual_native_paths": {
+    "hunter": {
+      "receipt": "hunter-human-creation-receipt.json",
+      "request_frame": 1780,
+      "request_codes": [
+        0,
+        0,
+        1
+      ],
+      "matching_original_publications": [
+        {
+          "frame": 1782,
+          "parent_type": 4,
+          "token": "eb4b8439",
+          "key": "200000000ef38648",
+          "embedded_key": "200000000ef38648",
+          "race_gender_class": [
+            0,
+            0,
+            1
+          ],
+          "appearance_hex": "8248808080892d893f888b896c896d896e7fff7fff89518912811c9dc540",
+          "body_sha256": "5998b9fe48c711a6f4686d975eab0e2661d05da3452ca838b4c6faf899ff20d9"
+        },
+        {
+          "frame": 1784,
+          "parent_type": 3,
+          "token": "7d473c17",
+          "key": "200000000ef38648",
+          "embedded_key": "200000000ef38648",
+          "race_gender_class": [
+            0,
+            0,
+            1
+          ],
+          "appearance_hex": "8248808080892d893f888b896c896d896e7fff7fff89518912811c9dc540",
+          "body_sha256": "53e64074cbac51177d39ee50a781b1187c334fec0f80bf864d1b67f1389b1ec7",
+          "build_first_four": [
+            1,
+            1.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "frame": 1839,
+          "parent_type": 0,
+          "token": "30d274d2",
+          "key": "200000000ef38648",
+          "embedded_key": "200000000ef38648",
+          "race_gender_class": [
+            0,
+            0,
+            1
+          ],
+          "appearance_hex": "8248808080892d893f888b896c896d896e7fff7fff89518912811c9dc540",
+          "body_sha256": "e811dfaa7dbe2811ae96f88fe9ad93fc3d115f82ebe0738efbf99c43c889eb34"
+        },
+        {
+          "frame": 2560,
+          "parent_type": 3,
+          "token": "7d473c17",
+          "key": "200000000ef38648",
+          "embedded_key": "200000000ef38648",
+          "race_gender_class": [
+            0,
+            0,
+            1
+          ],
+          "appearance_hex": "8248808080892d893f888b896c896d896e7fff7fff89518912811c9dc540",
+          "body_sha256": "53e64074cbac51177d39ee50a781b1187c334fec0f80bf864d1b67f1389b1ec7",
+          "build_first_four": [
+            1,
+            1.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "frame": 2749,
+          "parent_type": 3,
+          "token": "7d473c17",
+          "key": "200000000ef38648",
+          "embedded_key": "200000000ef38648",
+          "race_gender_class": [
+            0,
+            0,
+            1
+          ],
+          "appearance_hex": "8248808080892d893f888b896c896d896e7fff7fff89518912811c9dc540",
+          "body_sha256": "1fc3f623d8ca51dc6108265fcd244c0ddea35bf6460252053002fc1414914423",
+          "build_first_four": [
+            1,
+            1.0,
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "stored_strings": {
+        "id": "character-200000000ef38648",
+        "runtime_key_hex": "200000000ef38648",
+        "class": "hunter",
+        "race": "human",
+        "gender": "masculine"
+      }
+    },
+    "warlock": {
+      "receipt": "warlock-awoken-creation-receipt.json",
+      "request_frame": 2921,
+      "request_codes": [
+        1,
+        1,
+        2
+      ],
+      "matching_original_publications": [
+        {
+          "frame": 2923,
+          "parent_type": 4,
+          "token": "eb4b8439",
+          "key": "200000000ef38748",
+          "embedded_key": "200000000ef38748",
+          "race_gender_class": [
+            1,
+            1,
+            2
+          ],
+          "appearance_hex": "822681808186678679867086a886a986aa7fff7fff868b864c811c9dc540",
+          "body_sha256": "f00f3a37f60a7e4dfd7fa9b27f05ecb6609b00865d59795313a5e47cba49a716"
+        },
+        {
+          "frame": 2925,
+          "parent_type": 3,
+          "token": "7d473c17",
+          "key": "200000000ef38748",
+          "embedded_key": "200000000ef38748",
+          "race_gender_class": [
+            1,
+            1,
+            2
+          ],
+          "appearance_hex": "822681808186678679867086a886a986aa7fff7fff868b864c811c9dc540",
+          "body_sha256": "6a4488843dc7c6606ef196f1cf0b33238ae8abc588b0765386ab001d1a12dbbc",
+          "build_first_four": [
+            1,
+            1.0,
+            1.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "titan": {
+      "receipt": "titan-roster-ordinal-evidence.json",
+      "original_roster_frame": 11,
+      "codes": [
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  "scope": [
+    "Already root-reviewed native named picker/card associations for all eight playable values.",
+    "This joins the spelled request/DB fields to the qualified native roster identity consumer; it does not turn multi-field creation into isolated single-variable class/race/gender causality.",
+    "P4/P0 original publication values are path witnesses; distinct in-world body/peer semantics remain unqualified.",
+    "Compact P2 signed8, provider import/public API and peer paths are explicitly outside this forwarding proof.",
+    "No ClassAny character or wire claim."
+  ]
+}

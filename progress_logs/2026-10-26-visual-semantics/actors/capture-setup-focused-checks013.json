@@ -1,0 +1,62 @@
+{
+  "runtime_started": false,
+  "serving_changes": false,
+  "cases": [
+    {
+      "case": "motion_during_discovery",
+      "disposition": "accepted post-discovery eligible stable read; discovery motion retained",
+      "retained": 5,
+      "elapsed": 3
+    },
+    {
+      "case": "brief_motion",
+      "disposition": "accepted post-discovery eligible stable read; discovery motion retained",
+      "retained": 7,
+      "elapsed": 3.05
+    },
+    {
+      "case": "pending_settles",
+      "disposition": "accepted post-discovery eligible stable read; discovery motion retained",
+      "retained": 15,
+      "elapsed": 3.249999999999999
+    },
+    {
+      "case": "persistent_motion",
+      "disposition": "post-discovery pose readiness deadline expired",
+      "retained": 87,
+      "elapsed": 5.049999999999993
+    },
+    {
+      "case": "owner_change",
+      "disposition": "discovery changed process or owned player",
+      "retained": 3,
+      "elapsed": 3
+    },
+    {
+      "case": "contact_loss",
+      "disposition": "capture no longer has the same one eligible contact",
+      "retained": 5,
+      "elapsed": 3
+    },
+    {
+      "case": "scene_change",
+      "disposition": "post-discovery owner/scene changed",
+      "retained": 4,
+      "elapsed": 3
+    },
+    {
+      "case": "permanent_pending",
+      "disposition": "post-discovery source readiness deadline expired",
+      "retained": 87,
+      "elapsed": 5.049999999999993
+    }
+  ],
+  "files": {
+    "qualify_moon_capture.py": "63217e4ab6365843a8bf13218903671221c01972f4fbff6aeae5c4b63168bf68",
+    "preflight_moon_capture_reader.py": "c8e2f93cd066a26533deb67ee3a10eab9138b958b002d3d5986d4bb079426559",
+    "read_moon_capture.py": "b62e41c796f90d7b86ad5e838c06a3fec2d4782deeedfddd11b729c60d3805e5",
+    "stdout.json": "46ad8a8f9ec4365e8f04240b234770ab7789d70638a09cedeec35fed6b0d8955",
+    "stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "preflight_moon_capture_setup.py": "7914ed3b11d5c671b981660579d51d337dc015e66eb665ccc0a2b1945fd33c78"
+  }
+}

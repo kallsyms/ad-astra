@@ -261,7 +261,7 @@ func (core *selectedAccountCore) buildDestinationSensorSnapshot(index int32, res
 	}
 	if live, ok := core.Senses[core.primaryPlayerSensorKey()]; core.Role == SelectedAccountPrimaryStream && ok && live.PlayerState != nil {
 		authority := core.currentMissionPlayer(live.Sensor)
-		authority.Core, authority.Adjustments, authority.Level = live.PlayerState.Core, live.PlayerState.Adjustments, live.PlayerState.Level
+		authority.Core, authority.Adjustments, authority.LevelMetric = live.PlayerState.Core, live.PlayerState.Adjustments, live.PlayerState.LevelMetric
 		authority.Unknown38, authority.Unknown39, authority.Unknown3A = live.PlayerState.Unknown38, live.PlayerState.Unknown39, live.PlayerState.Unknown3A
 		// Opening a newly committed stream does not rewind a previously
 		// initialized player's sensed buffer.

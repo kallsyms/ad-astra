@@ -1,0 +1,471 @@
+{
+  "experiment_id": "eq-horn-selection-001",
+  "result": "qualified_native_horn_menu_selection",
+  "semantic_cases": [
+    {
+      "id": "equipment.native.horn.equipped_key",
+      "source_ids": [
+        "sym_67d90697646fa775d59b6407",
+        "sym_41ea5fcad9374958d6da491a",
+        "sym_2babb6e7cd76cc453aba458e",
+        "eqenum_6cc12171b93a5c77fb37",
+        "eqenum_a8917471e7ba742bc5c9"
+      ],
+      "result": "qualified_causal_joint_selection",
+      "claim": "Actual native Equip selects the owned Basic Horn in slot 15, then actual native Equip restores Happy Horn. Refreshed Sparrow Horn icons and tooltips agree with exact native requests/success, selected/world equipment keys and DB membership.",
+      "limit": "Owned menu selection and installed bucket/slot association only. Audio is Null; no sound, in-world Sparrow/horn use, independent raw kind/BucketHash mutation, public API delivery or arbitrary horn catalog claim.",
+      "experiment_id": "eq-horn-selection-001",
+      "evidence": "eq-horn-selection-001-result.json"
+    }
+  ],
+  "source_ids": [
+    "sym_67d90697646fa775d59b6407",
+    "sym_41ea5fcad9374958d6da491a",
+    "sym_2babb6e7cd76cc453aba458e",
+    "eqenum_6cc12171b93a5c77fb37",
+    "eqenum_a8917471e7ba742bc5c9"
+  ],
+  "context": {
+    "character": "titan-light8",
+    "class": "Titan",
+    "level": 20,
+    "light": 1,
+    "client_pid": 182966,
+    "main_session": "main-b051cdb4-6ecf-4ac7-9972-38b4c7cd2d90",
+    "connection_index": 5,
+    "effective_audio": "Quoted Null held; actual Backend: Null verified after unchanged-client restart. Vulkan and LLVM PPU/SPU held. No audio claim.",
+    "prepared_fixture": "One disclosed carried Basic Horn grant at creation level 1 precedes A. Happy Horn remains initially equipped. Four armor grants and other settled preparation remain unchanged.",
+    "held_profile_sha256": "2fae7f81a48d0c8b71fc7ad30e93789eb35323a026fcae7a3b5d0fdb58b82e9a"
+  },
+  "source_contract": "horn-source-contract.json",
+  "native_actions": [
+    {
+      "request_frame": 6607,
+      "context": 46,
+      "payload_hex": "019360000019d457b34100",
+      "success_frame": 6610,
+      "publications": [
+        {
+          "frame_order": 6608,
+          "token": "30d274d2",
+          "parent_type": 0,
+          "parent_key": "4000000007bad13f",
+          "key": "200000000ef35ec8",
+          "sequence": 3,
+          "flags": 0,
+          "body_bytes": 1576,
+          "body_sha256": "33a74afa11d39d0dad58c129e91fbe5a50a73c516f3e66206705be8313929dbb"
+        },
+        {
+          "frame_order": 6609,
+          "token": "eb4b8439",
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "key": "200000000ef35ec8",
+          "sequence": 63,
+          "flags": 0,
+          "body_bytes": 7247,
+          "body_sha256": "8816cc4d020da3c492d3170a537d56dd52b72c4afb9b86eaf59f85fb484b9a18"
+        },
+        {
+          "frame_order": 6609,
+          "token": "eb4b8439",
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "key": "200000000ef35ec8",
+          "sequence": 63,
+          "flags": 0,
+          "body_bytes": 163,
+          "body_sha256": "6557e167ea0c0600795dd5eee1605c120002efa5219c7a392e63305bb43a3c5a"
+        },
+        {
+          "frame_order": 6609,
+          "token": "eb4b8439",
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "key": "200000000ef35ec8",
+          "sequence": 63,
+          "flags": 0,
+          "body_bytes": 771,
+          "body_sha256": "1e29dffe785afd0fa55c401962631aaf5407b9fb0bb6e397dfc87b4d860dce9a"
+        },
+        {
+          "frame_order": 6609,
+          "token": "eb4b8439",
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "key": "200000000ef35ec8",
+          "sequence": 63,
+          "flags": 0,
+          "body_bytes": 4099,
+          "body_sha256": "889e4330bcf9598200277aa8efb33daadb5a987b4e40a043a771f7f29af01484"
+        }
+      ]
+    },
+    {
+      "request_frame": 6635,
+      "context": 59,
+      "payload_hex": "019360000019d424127f00",
+      "success_frame": 6638,
+      "publications": [
+        {
+          "frame_order": 6636,
+          "token": "30d274d2",
+          "parent_type": 0,
+          "parent_key": "4000000007bad13f",
+          "key": "200000000ef35ec8",
+          "sequence": 4,
+          "flags": 0,
+          "body_bytes": 1576,
+          "body_sha256": "4b86d30e231cd27c6e8708ef05ddc6a8cafbfb8390e96fdf36a976cb5019e8c9"
+        },
+        {
+          "frame_order": 6637,
+          "token": "eb4b8439",
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "key": "200000000ef35ec8",
+          "sequence": 64,
+          "flags": 0,
+          "body_bytes": 7247,
+          "body_sha256": "8816cc4d020da3c492d3170a537d56dd52b72c4afb9b86eaf59f85fb484b9a18"
+        },
+        {
+          "frame_order": 6637,
+          "token": "eb4b8439",
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "key": "200000000ef35ec8",
+          "sequence": 64,
+          "flags": 0,
+          "body_bytes": 163,
+          "body_sha256": "dce92faa2cd10eb6b36790a18d18ff4a60e8ded41f13bf986bf6b58206eda3b8"
+        },
+        {
+          "frame_order": 6637,
+          "token": "eb4b8439",
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "key": "200000000ef35ec8",
+          "sequence": 64,
+          "flags": 0,
+          "body_bytes": 771,
+          "body_sha256": "1e29dffe785afd0fa55c401962631aaf5407b9fb0bb6e397dfc87b4d860dce9a"
+        },
+        {
+          "frame_order": 6637,
+          "token": "eb4b8439",
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "key": "200000000ef35ec8",
+          "sequence": 64,
+          "flags": 0,
+          "body_bytes": 4099,
+          "body_sha256": "889e4330bcf9598200277aa8efb33daadb5a987b4e40a043a771f7f29af01484"
+        }
+      ]
+    }
+  ],
+  "native_restoration": {
+    "baseline_frames": {
+      "selected": 6576,
+      "world": 6575
+    },
+    "world_equipment_A_to_B": [
+      {
+        "path": "/15/0/0",
+        "before": 6917529138574398079,
+        "after": 6917529138577781569
+      },
+      {
+        "path": "/15/0/1",
+        "before": 38133,
+        "after": 38130
+      }
+    ],
+    "world_equipment_A_equals_A2": true,
+    "world_full_body_A_equals_A2": true,
+    "selected_equipment_A_to_B": [
+      {
+        "path": "/15/0",
+        "before": 6917529138574398079,
+        "after": 6917529138577781569
+      }
+    ],
+    "selected_equipment_A_equals_A2": true,
+    "selected_full_body_A_equals_A2": true,
+    "world_original_A_and_A2_sha256": "4b86d30e231cd27c6e8708ef05ddc6a8cafbfb8390e96fdf36a976cb5019e8c9",
+    "selected_original_equipment_fragment_A_and_A2_sha256": "dce92faa2cd10eb6b36790a18d18ff4a60e8ded41f13bf986bf6b58206eda3b8",
+    "scope": "Complete resource bodies restore exactly; normal enclosing context/sequence differ. Selected slot 15 changes only its key, and world slot 15 changes only key and raw kind. Pattern/arrangement -1 and all unused dyes remain held."
+  },
+  "database_A_to_B": [
+    {
+      "path": "/character_equipment/12/item_id",
+      "before": "60000019d424127f",
+      "after": "60000019d457b341"
+    },
+    {
+      "path": "/character_equipment/12/updated_at",
+      "before": "2026-10-26T23:51:46.610866144Z",
+      "after": "2026-10-27T07:38:35.420985316Z"
+    },
+    {
+      "path": "/items/17/container",
+      "before": "equipped",
+      "after": "backpack"
+    },
+    {
+      "path": "/items/17/updated_at",
+      "before": "2026-10-26T23:51:46.610866144Z",
+      "after": "2026-10-27T07:38:35.420985316Z"
+    },
+    {
+      "path": "/items/36/container",
+      "before": "backpack",
+      "after": "equipped"
+    },
+    {
+      "path": "/items/36/updated_at",
+      "before": "2026-10-27T07:37:23.769717165Z",
+      "after": "2026-10-27T07:38:35.420985316Z"
+    }
+  ],
+  "database_A_to_A2": [
+    {
+      "path": "/character_equipment/12/updated_at",
+      "before": "2026-10-26T23:51:46.610866144Z",
+      "after": "2026-10-27T07:39:32.020875597Z"
+    },
+    {
+      "path": "/items/17/updated_at",
+      "before": "2026-10-26T23:51:46.610866144Z",
+      "after": "2026-10-27T07:39:32.020875597Z"
+    },
+    {
+      "path": "/items/36/updated_at",
+      "before": "2026-10-27T07:37:23.769717165Z",
+      "after": "2026-10-27T07:39:32.020875597Z"
+    }
+  ],
+  "visible_originals": {
+    "A": "client/585-horn-Happy-equipped-hover/002-wait.png",
+    "B_carried": "client/586-horn-Basic-carried-hover/002-wait.png",
+    "B_equipped": "client/591-horn-Basic-equipped-hover/002-wait.png",
+    "A_carried": "client/592-horn-Happy-carried-hover/002-wait.png",
+    "A2": "client/597-horn-Happy-restored-hover/002-wait.png"
+  },
+  "input_limits": [
+    "Each carried tooltip visually qualifies Equip before Cross. Refreshed equipped tooltips independently follow both native actions.",
+    "The initial 583 Equipment flow file had a literal backslash-n suffix and was rejected by YAML parse before input. Fresh flow 584 uses valid JSON with an actual newline; its retained controls open Equipment normally.",
+    "No Detail/preview/audio action or in-world horn invocation was performed."
+  ],
+  "native_evidence": {
+    "path": "cases/eq-horn-selection-001/horn-evidence.json",
+    "frozen_trace": {
+      "path": "/run/evidence/cases/eq-horn-selection-001/frozen-bap.jsonl",
+      "bytes": 6779150,
+      "sha256": "ee87411f74e68741d1685a2a5a92a7969cab9e33ef0fed9abfb8f34d9e5660f5"
+    },
+    "schema_sha256": "ae40cb9034cbc7bcf0681d298704136a0e824e86af3de5064cb553dfae0f4fd0"
+  },
+  "screenshots": [
+    {
+      "path": "client/582-horn-A-Character/001-press.png",
+      "sha256": "73a7b2b3df84c3b15b470745204d7c266eaae5516dc2987db2445e6b3e97e492"
+    },
+    {
+      "path": "client/582-horn-A-Character/002-wait.png",
+      "sha256": "3411c61175d7bee48124c014fe37c5fab41c5426e5636fbc58a51d54e405021a"
+    },
+    {
+      "path": "client/584-horn-A-Equipment-open-valid/001-stick.png",
+      "sha256": "fb7c94fd3275f1a99ceb4331fc619ac2c815a700afdecd88bfa080935467bf89"
+    },
+    {
+      "path": "client/584-horn-A-Equipment-open-valid/002-wait.png",
+      "sha256": "c9963f58bf25f8e71b2b25581905104407478945ff9e1f5556283ac905bbc9bc"
+    },
+    {
+      "path": "client/584-horn-A-Equipment-open-valid/003-stick.png",
+      "sha256": "12aa73486d6bcd153d98e28dc51bccee7d86c393788688901158ff0fe24afa1e"
+    },
+    {
+      "path": "client/584-horn-A-Equipment-open-valid/004-wait.png",
+      "sha256": "cd9167fa222cc30b7f2425fbd1e2b3888148f5c57dc57cc937859612de266430"
+    },
+    {
+      "path": "client/584-horn-A-Equipment-open-valid/005-stick.png",
+      "sha256": "5e2061cc896428947e2a28cc1a758ab9a8fc66ece52acfc3fbab51975849f4e2"
+    },
+    {
+      "path": "client/584-horn-A-Equipment-open-valid/006-wait.png",
+      "sha256": "2fb115689817e4642edbfd9e6b09956f8990695e0488aa59da08b56d5b005467"
+    },
+    {
+      "path": "client/584-horn-A-Equipment-open-valid/007-press.png",
+      "sha256": "6e111bc6ab7ac76173b2e2cff2e3546b2ac188bd2270213ad107c3f40fe7b0ff"
+    },
+    {
+      "path": "client/584-horn-A-Equipment-open-valid/008-wait.png",
+      "sha256": "d095da44c47320389ed4008f7e34dc239b37a84b749e21bc9ab241e77707e3e6"
+    },
+    {
+      "path": "client/585-horn-Happy-equipped-hover/001-stick.png",
+      "sha256": "b24f64bf96ce95aa1f681170836b467e3c50c4f3b7ee509870c8a7cabc50fffc"
+    },
+    {
+      "path": "client/585-horn-Happy-equipped-hover/002-wait.png",
+      "sha256": "dae9e9774c19594c66c336b5f090dca0c93f020060b98de0ee954fca116e2269"
+    },
+    {
+      "path": "client/586-horn-Basic-carried-hover/001-stick.png",
+      "sha256": "14ad5a6cee5e985568a0063d797022505c227c735d47a45a0ee0e9955044bb9d"
+    },
+    {
+      "path": "client/586-horn-Basic-carried-hover/002-wait.png",
+      "sha256": "f4fe0d2e7e48ef87753d0aa1323906110211961712d517ec9202d444686fb1f1"
+    },
+    {
+      "path": "client/587-horn-Basic-native-equip/001-press.png",
+      "sha256": "510ba3a62b602d2f727ec2e288e029fb06790562d2b8bce1ee8efe7930bfc37c"
+    },
+    {
+      "path": "client/587-horn-Basic-native-equip/002-wait.png",
+      "sha256": "78bbe336d4d8ef98a1d9cf793c0894b52e886069127b1517b5dd5e5f9eaa9e54"
+    },
+    {
+      "path": "client/588-horn-B-orbit/001-press.png",
+      "sha256": "772e421f97199c1053009fadf6411f24115994737d1a88ad1117c16646e6249b"
+    },
+    {
+      "path": "client/588-horn-B-orbit/002-wait.png",
+      "sha256": "7a454a6e7eb91c000f9a59392bc37c16fd4d07a9c23c810714b13c3a49c0ad91"
+    },
+    {
+      "path": "client/589-horn-B-Character/001-press.png",
+      "sha256": "3b31db26322b447e7d0455dd9c49970435b7119c91545b441569d82e6f52fbdd"
+    },
+    {
+      "path": "client/589-horn-B-Character/002-wait.png",
+      "sha256": "84efb202e1f02f2036cbbf9580d37eb4caa2ae0124691cee4a4bdaf10b07153c"
+    },
+    {
+      "path": "client/590-horn-B-Equipment-open/001-stick.png",
+      "sha256": "c113e77bd1f5de465db2378d43e771808b3e1a1a76710ad35d00307d7ab38764"
+    },
+    {
+      "path": "client/590-horn-B-Equipment-open/002-wait.png",
+      "sha256": "037444ce252e5a35cc4779cd1e74db179827e2bb9ab35b4f6d452b9c7ec350be"
+    },
+    {
+      "path": "client/590-horn-B-Equipment-open/003-stick.png",
+      "sha256": "3d15a3f0a06ab883f84527ee101b0f98239cac44ee117fb6cc8e4680f4273fd6"
+    },
+    {
+      "path": "client/590-horn-B-Equipment-open/004-wait.png",
+      "sha256": "d1a99c03f9034b2985c1f445c1646deee0b25c68e12ecc367c75c1b60aff0017"
+    },
+    {
+      "path": "client/590-horn-B-Equipment-open/005-stick.png",
+      "sha256": "0d3bb9b5632f8a7ec9532efe7641dd17bdb5c63aa06d23214c3fc88ff788ad05"
+    },
+    {
+      "path": "client/590-horn-B-Equipment-open/006-wait.png",
+      "sha256": "3e6f28ffc0a67cb88826a8c5c30b11190ffb8689b49b79250ea807514f111d10"
+    },
+    {
+      "path": "client/590-horn-B-Equipment-open/007-press.png",
+      "sha256": "fb64bc3a222fe76c279a35dd128d19d7a8e7c223b61ebee5ea7dc155fc83e219"
+    },
+    {
+      "path": "client/590-horn-B-Equipment-open/008-wait.png",
+      "sha256": "0630f72f7f7c332eadc4dbb6734269a0cbc6bc12a670e6bd18a59fcffa1e5db2"
+    },
+    {
+      "path": "client/591-horn-Basic-equipped-hover/001-stick.png",
+      "sha256": "83708786c0fac55d04da64eab26e78d22e36538b885afe96065ea053fba03e50"
+    },
+    {
+      "path": "client/591-horn-Basic-equipped-hover/002-wait.png",
+      "sha256": "1827468afc8004f10ef946dbe87a4841338c8887b9cd4c8cabcf13e0b7e7433b"
+    },
+    {
+      "path": "client/592-horn-Happy-carried-hover/001-stick.png",
+      "sha256": "a967e8e78ed623f39b8f31baa251b26f207da51d20931f81d8a7c87cdc708ece"
+    },
+    {
+      "path": "client/592-horn-Happy-carried-hover/002-wait.png",
+      "sha256": "fff07e85817d96096f93cf534027683e9fd615b8eb2229157bca6e68b541988f"
+    },
+    {
+      "path": "client/593-horn-Happy-native-reversion/001-press.png",
+      "sha256": "90688d58dad0ef4dc6d8d005040ece5db82e93a44a01e9d533afb2b620efca1c"
+    },
+    {
+      "path": "client/593-horn-Happy-native-reversion/002-wait.png",
+      "sha256": "84fbbf0d8b646ea2b79f51c34094415efb7d552e90550502c10c081d44217581"
+    },
+    {
+      "path": "client/594-horn-A2-orbit/001-press.png",
+      "sha256": "01fdd399b5c19f923b8c462c5ef9b92bd8d5ecb7ae0d43aeb6500ec4584f8df3"
+    },
+    {
+      "path": "client/594-horn-A2-orbit/002-wait.png",
+      "sha256": "c0164ea231c877d684d6e3c09316de52e3299685531233291c6c1f3ca8754b3c"
+    },
+    {
+      "path": "client/595-horn-A2-Character/001-press.png",
+      "sha256": "81006bc1b16bbed6014c78c8a32ecb124a12b39693494616b8f9b2d20d556b76"
+    },
+    {
+      "path": "client/595-horn-A2-Character/002-wait.png",
+      "sha256": "f17167a8f512343f9562023242c8b59b798c94eedec5ab62c88f566fc5f88271"
+    },
+    {
+      "path": "client/596-horn-A2-Equipment-open/001-stick.png",
+      "sha256": "9e64c4031581cfa940dfd76021059702340fab2d21acd64bc3c60193664f3244"
+    },
+    {
+      "path": "client/596-horn-A2-Equipment-open/002-wait.png",
+      "sha256": "8dbe3d009e26961bdf61f9be52a66cf8d106a50e0564e73d6edeac43a2b8e4ae"
+    },
+    {
+      "path": "client/596-horn-A2-Equipment-open/003-stick.png",
+      "sha256": "751d2ccc2d734b2e7fb3649a848101b1c573c75e96f65c6a78da8566a79ee204"
+    },
+    {
+      "path": "client/596-horn-A2-Equipment-open/004-wait.png",
+      "sha256": "b3ac67c159f068587e3c6cef4582cacf0477fa290012099e2b211910ed4ba452"
+    },
+    {
+      "path": "client/596-horn-A2-Equipment-open/005-stick.png",
+      "sha256": "7a46a6d4776f3cc0816e5d97fff00de9407249e5e769d05376f4258ab4e76875"
+    },
+    {
+      "path": "client/596-horn-A2-Equipment-open/006-wait.png",
+      "sha256": "dee9eed9fc288cd6e0b4b11f528f99ecde8ce3d89c23d0759ee8124533a9be17"
+    },
+    {
+      "path": "client/596-horn-A2-Equipment-open/007-press.png",
+      "sha256": "7ee36e5312652009c98aa88caf849d3404d35e0d022795bb4e0167913d3997bf"
+    },
+    {
+      "path": "client/596-horn-A2-Equipment-open/008-wait.png",
+      "sha256": "8cfc04bdf53b9ccce2dde1f3dad0be7f844e97ab0d3681bf941db34ded28b9d5"
+    },
+    {
+      "path": "client/597-horn-Happy-restored-hover/001-stick.png",
+      "sha256": "0b091236f8c378356d8335bb66c35fee851ff6d68918d327f5e7806cfec210aa"
+    },
+    {
+      "path": "client/597-horn-Happy-restored-hover/002-wait.png",
+      "sha256": "df3619acc9d5f18542e93ae07bdf419f0f90c2e439a513a5ae62cc4baabeaccb"
+    }
+  ],
+  "limits": [
+    "The two definitions have the same tier 5, ClassAny 3 and talent grid; those held values receive no new causal proof.",
+    "Instance ownership/container and equipment reference move together in ordinary Equip; no isolated ownership scalar is claimed.",
+    "DB restoration leaves only three expected UpdatedAt values changed. No profile/rank/currency/talent mutation was requested.",
+    "The preceding post-armor failed lifetime is preserved separately in eq-horn-preflight-001-result.json and is not an item-field result."
+  ]
+}

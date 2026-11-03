@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""One disposable, owned Moon window using the already reviewed helpers."""
+import argparse
+from datetime import datetime
+import json
+from pathlib import Path
+import re
+import subprocess
+import time
+from PIL import Image
+
+ROOT = Path('/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001')
+CLIENT = 'd1-visual-semantics-actors-20261026-client'
+SERVER = 'd1-visual-semantics-actors-20261026-server'
+BINARY = '937112b0c5f59f23b5abe56d7dd27ccbe14504ab428b592f33da2d237c5c557f'
+GUEST = '/run/evidence/probe/capture-reset005'
+CONTROL = '/run/tools/rpcs3ctl.py'
+DOCKER = ['docker', 'exec', '-e', 'DISPLAY=:99', '-e', 'XDG_CONFIG_HOME=/run/client',
+          '-e', 'RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log',
+          '-e', 'PYTHONPATH=/run/evidence/tools:/run/tools', CLIENT]
+
+
+def execute(args, invoke=subprocess.run, now=time.time, sleep=time.sleep):
+    args.output.mkdir(exist_ok=False)
+    journal = []
+    phase = 'preflight'
+
+    def call(label, command, tolerate_absent=False, timeout=45):
+        nonlocal phase
+        phase = label
+        start = now()
+        result = invoke(command, capture_output=True, text=True, timeout=timeout)
+        (args.output / (label + '.stdout')).write_text(result.stdout)
+        (args.output / (label + '.stderr')).write_text(result.stderr)
+        journal.append(dict(phase=label, command=command, start=start, end=now(),
+                            returncode=result.returncode))
+        (args.output / 'commands.json').write_text(json.dumps(journal, indent=2) + '\n')
+        if result.returncode and not (tolerate_absent and 'interaction has no entity' in result.stderr):
+            raise RuntimeError(label + ' refused; no dependent input follows')
+        return result
+
+    guard = DOCKER + ['python3', '-c',
+        'import json; import read_moon_capture as r; c=r.PineClient(28012); '
+        f'assert r.process_identity()==({args.pid},{args.start_ticks}); r.verify_peer(28012,{args.pid}); '
+        'assert c.query_string("uuid")==r.UUID; '
+        'assert c.read("read32",c.read("read32",0x01abc8ac)+0x90)==8; '
+        'p,g=r.player_snapshot(c); print(json.dumps(dict(player=p,guardian=g)))']
+    target = DOCKER + ['python3', '/run/tools/rpcs3_interaction_target.py',
+        '--key', '25211add', '--index', '41', '--expected-config', '0x80d5e3bc', '--pid', str(args.pid)]
+    try:
+        if call('execution-user', DOCKER + ['id', '-u']).stdout.strip() != '0':
+            raise RuntimeError('unexpected execution user')
+        original_player = json.loads(call('spawn-owner', guard).stdout)
+        deadline = now() + 120
+        deploy = None
+        pattern = re.compile(r'time=(\S+).*msg="public event deploy" instance=' +
+                             re.escape(args.instance) + r' site=moon_world/1/25211add/pf_event_countdown_dropship\[0\] occurrence=(\d+)')
+        poll = 0
+        while now() < deadline:
+            logs = call('deploy-poll-%03d' % poll,
+                        ['docker', 'logs', '--since', '3m', '--tail', '120', SERVER])
+            matches = pattern.findall(logs.stdout + logs.stderr)
+            if matches:
+                if len(matches) != 1 or int(matches[0][1]) <= 0:
+                    raise RuntimeError('ambiguous ordinary deployment')
+                deploy = datetime.fromisoformat(matches[0][0].replace('Z', '+00:00')).timestamp()
+                break
+            poll += 1
+            sleep(1)
+        if deploy is None or now() > deploy + 38:
+            raise RuntimeError('deployment missing or already too late for this sequence')
+        # The source-bound entity must also exist at the measured ground pose.
+        # Wait at the admitted spawn, outside the landing region, during descent.
+        sleep(max(0, deploy + 33 - now()))
+        call('ground-owner', guard)
+        first = None
+        for index in range(5):
+            if now() > deploy + 38:
+                break
+            result = call('ground-target-%02d' % index, target, tolerate_absent=True)
+            if not result.returncode:
+                first = json.loads(result.stdout)
+                break
+            sleep(1)
+        if first is None:
+            raise RuntimeError('no exact grounded entity within the bounded window')
+        sleep(1)
+        second = json.loads(call('ground-target-confirm', target).stdout)
+        for value in (first, second):
+            if not value['sensed_has_live_entity'] or any(abs(a-b) > 0.0001 for a, b in
+                    zip(value['position'], [-297.29290771484375, -359.6213073730469, -0.5])):
+                raise RuntimeError('source entity is not at the measured ground position')
+        for key in ('entity_handle', 'entity_address', 'sensed_generation', 'position'):
+            if first[key] != second[key]:
+                raise RuntimeError('grounded entity changed; do not follow replacement')
+        if now() > deploy + 40:
+            raise RuntimeError('grounding left insufficient ordinary deployment time')
+        call('route', ['python3', str(ROOT / 'tools/route_local_docker.py'), 'replay',
+            str(ROOT / 'tools/moon_patrol_warsat_approach_after_ground.json'),
+            '--host', 'a3950x', '--container', CLIENT, '--control', CONTROL, '--display', ':99',
+            '--trace', str(ROOT / 'server/traces-build11-capture-reset003/decrypted_bap.jsonl'),
+            '--output-dir', str(ROOT / 'probe/capture-reset005/approach011')])
+        # Cross the ring normally from the supported outer floor. A hop into
+        # the ring alone did not qualify its native contact mask in run003.
+        goal = [-296.6849060058594, -352.5979309082031]
+        call('neutral-preconnect', DOCKER + ['python3', CONTROL, 'pad', 'set', '--ttl-ms', '1500'])
+        sleep(0.2)
+        walk_started = now()
+        arrived = False
+        try:
+            call('continuous-forward', DOCKER + ['python3', CONTROL, 'pad', 'set', '--ly', '0', '--ttl-ms', '1200'])
+            for step in range(12):
+                observed = json.loads(call('walk-pose-%02d' % step, guard).stdout)
+                if (observed['guardian'] != original_player['guardian'] or
+                        observed['player']['address'] != original_player['player']['address']):
+                    raise RuntimeError('ordinary approach changed the owned player')
+                position = observed['player']['position']
+                delta = [goal[i] - position[i] for i in range(2)]
+                if sum(value * value for value in delta) <= 0.65 ** 2:
+                    arrived = True
+                    break
+                if delta[0] * -0.08229564 + delta[1] * -0.99660796 <= 0 or now() - walk_started >= 3:
+                    break
+                call('renew-forward-%02d' % step, DOCKER + ['python3', CONTROL, 'pad', 'set', '--ly', '0', '--ttl-ms', '1200'])
+        finally:
+            call('clear-owned-input', DOCKER + ['python3', CONTROL, 'pad', 'clear', '--all'])
+        if not arrived:
+            raise RuntimeError('continuous ordinary approach did not reach its feedback threshold')
+        sleep(0.5)
+        call('held-qualification', DOCKER + ['python3', '/run/evidence/tools/qualify_moon_capture.py',
+                                           '--output-dir', GUEST + '/held007'])
+        prompt = args.output / 'prompt-before-Ghost-original.png'
+        guest_prompt = '/run/evidence/' + str(prompt.relative_to(ROOT))
+        call('prompt-original', DOCKER + ['python3', CONTROL, 'screenshot', guest_prompt, '--full-screen'])
+        derived = args.output / 'prompt-OCR-derived.png'
+        Image.open(prompt).crop((595, 527, 780, 567)).resize((740, 160)).save(derived)
+        text = call('prompt-OCR', ['tesseract', str(derived), 'stdout', '--psm', '7'], timeout=5).stdout
+        # This font's D is read as B in one human-reviewed positive original.
+        # The complete remaining label and its fixed region are still required.
+        if not re.search(r'\b[bd]eploy\s+ghost\b', text, re.IGNORECASE):
+            raise RuntimeError('visible Deploy Ghost prompt was not recognized; no Square follows')
+        call('ordinary-Ghost', DOCKER + ['python3', CONTROL, 'pad', 'press', 'square', '--duration', '2'])
+        call('measured-batch', DOCKER + ['python3', '/run/evidence/tools/run_moon_capture_batch003.py',
+            '--qualification', GUEST + '/held007/qualification.json',
+            '--binding', GUEST + '/held007/binding.json',
+            '--held-baseline', GUEST + '/held007/held-native.json',
+            '--recording', GUEST + '/recording006.json', '--session', args.session,
+            '--binary-sha', BINARY, '--output', GUEST + '/case005'], timeout=55)
+        (args.output / 'completed.json').write_text(json.dumps(dict(deploy=deploy,
+            finished=now(), limit='Await original video, wire and native review.'), indent=2) + '\n')
+    except BaseException as error:
+        (args.output / 'failure.json').write_text(json.dumps(dict(phase=phase, time=now(),
+            error=repr(error), limit='No automatic retry or uncertain restoration.'), indent=2) + '\n')
+        raise
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--pid', type=int, required=True)
+    parser.add_argument('--start-ticks', type=int, required=True)
+    parser.add_argument('--instance', required=True)
+    parser.add_argument('--session', required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    execute(parser.parse_args())

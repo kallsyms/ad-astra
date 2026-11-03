@@ -1,0 +1,103 @@
+"""Reuse stopped owned3950A; stage one disclosed203 disposable lifetime."""
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import stat
+import sqlite3
+import subprocess
+import time
+
+BASE = Path('/home/nickgregory/d1-visual-semantics-20261026/environment/nvidia-cold013')
+PARENT = Path('/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/trial-001')
+ROOT = PARENT / 'cinematic203-runtime024'
+CLIENT = 'd1-visual-semantics-environment-cold013-client'
+SERVER = 'd1-visual-semantics-environment-cold013-server'
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def write_new(path, value):
+    with path.open('x') as output:
+        json.dump(value, output, indent=2)
+        output.write('\n')
+
+
+for name in (CLIENT, SERVER):
+    state = json.loads(subprocess.check_output(['docker', 'inspect', name, '--format', '{{json .State}}'], text=True))
+    assert not state['Running'] and state['Pid'] == 0
+assert not ROOT.exists()
+for name in ('environment-probe-request.json', 'environment-cinematic203-entry.json',
+             'environment-personal-respawn-initial.json', 'environment-world-time.json'):
+    assert not (BASE / 'server' / name).exists()
+for name in ('start-game.sh', 'start-server.sh'):
+    assert not (BASE / name).exists()
+old_master = BASE / 'server/source-master.sqlite'
+assert sha(old_master) == '0da8f963a9fe91550864d4299ca02343c323946e66ccacaac8ac170e8bdb3c0d'
+master = BASE / 'server/hero-return-earned023-master.sqlite'
+current = PARENT / 'cinematic203-earned023/current-master023.sqlite'
+assert sha(current) == '29d61aaef835971bb0a0824c8574ac90a7ee420fcceaf47306efa860cc178cad'
+assert not master.exists()
+shutil.copyfile(current, master)
+master.chmod(0o600)
+assert sha(master) == '29d61aaef835971bb0a0824c8574ac90a7ee420fcceaf47306efa860cc178cad'
+assert not any(Path(str(master) + suffix).exists() for suffix in ('-wal', '-shm'))
+binary = BASE / 'bin/d1-v2-server-environment-cinematic203-v019'
+assert sha(binary) == '2773efba1221045bd3c011db53648f58d66378ed438e9dcbd0a4e5ed21d38e6e'
+config = BASE / 'client/rpcs3/config.yml'
+assert sha(config) == 'a2619d4a7d1ef095c972aed2da553934beb7e3c4aa962a13d90b790f52325dcc'
+assert sha(BASE / 'client/rpcs3/rpcn.yml') == 'd3e560a28084162c6829aee6c129c1a783ca201dbe5ba3e39dcbcb1d29900f51'
+for path in (ROOT, ROOT / 'setup', ROOT / 'client', ROOT / 'native', ROOT / 'server'):
+    path.mkdir()
+    path.chmod(0o777)
+shutil.copyfile(config, ROOT / 'setup/original-config.yml')
+text = config.read_text()
+assert text.count('Adapter: AMD Radeon Graphics (RADV GFX1201)') == 1
+config.write_text(text.replace('Adapter: AMD Radeon Graphics (RADV GFX1201)', 'Adapter: NVIDIA GeForce RTX 2060 SUPER'))
+assert sha(config) == '6d1e99c504eab697151ee9dde1b19778f76a2857cc81b16d707932d6217d1aca'
+db = BASE / 'server/cinematic203-runtime024.sqlite'
+assert not db.exists()
+shutil.copyfile(master, db)
+db.chmod(0o666)
+assert sha(db) == sha(master)
+with sqlite3.connect(f'file:{db}?mode=ro&immutable=1', uri=True) as connection:
+    assert connection.execute('pragma integrity_check').fetchone()[0] == 'ok'
+    assert not connection.execute('pragma foreign_key_check').fetchall()
+    rows = connection.execute('select id,parent_key_hex from accounts').fetchall()
+    assert rows == [('generated-destination', '400000000abad13f')]
+    selected=connection.execute('select selected_character_id from accounts where id=?', ('generated-destination',)).fetchone()[0]
+    assert selected == 'generated-destination:titan-light8'
+    assert connection.execute('select runtime_key_hex,level,light from characters where id=?', (selected,)).fetchone() == ('2000000011f35ec8',40,300)
+game = (BASE / 'setup/completed-013-start-game.sh').read_text().replace('personal-respawn-cold013-A2', 'cinematic203-runtime024')
+server = (BASE / 'setup/completed-013-start-server.sh').read_text()
+server = server.replace('personal-respawn-cold013-A2', 'cinematic203-runtime024')
+server = server.replace('cold013-A2.sqlite', 'cinematic203-runtime024.sqlite')
+server = server.replace('d1-v2-server-environment-personal-respawn012', 'd1-v2-server-environment-cinematic203-v019')
+binding=BASE / 'server/environment-cinematic203-bindings.json'
+assert not binding.exists()
+binding.write_text(json.dumps({'172.30.234.20':'generated-destination'})+'\n')
+server=server.replace('serve -insecure-local-auth', 'serve -insecure-local-auth -local-account-bindings /run/server/environment-cinematic203-bindings.json')
+assert server.count('-local-account-bindings') == 1
+server = server.rstrip() + ' > /run/evidence/cinematic203-runtime024/server/stdout.log 2>&1\n'
+for name, content in [('start-game.sh', game), ('start-server.sh', server)]:
+    (BASE / name).write_text(content)
+    subprocess.run(['bash', '-n', str(BASE / name)], check=True)
+    shutil.copyfile(BASE / name, ROOT / 'setup' / name)
+journal = PARENT / 'environment-live-v3/server/probe-receipts.jsonl'
+journal_mode = stat.S_IMODE(journal.stat().st_mode)
+# Only this owned nonsecret append journal needs NFS-anonymous write permission.
+# Preserve the frozen byte prefix and restore this exact mode at closure.
+journal.chmod(journal_mode | 0o002)
+write_new(ROOT / 'setup/preparation.json', {
+    'status': 'stopped fresh disposable fixture prepared; no runtime', 'time': time.time(),
+    'old_Level2_master_unchanged_sha256': sha(old_master), 'binding': str(binding), 'binding_sha256': sha(binding), 'source_master': str(master), 'source_master_sha256': sha(master), 'DB': str(db), 'DB_sha256': sha(db),
+    'binary_sha256': sha(binary), 'original_config_sha256': sha(ROOT / 'setup/original-config.yml'),
+    'NVIDIA_adapter_only_config_sha256': sha(config), 'RPCN_sha256': sha(BASE / 'client/rpcs3/rpcn.yml'),
+    'accounts': rows, 'integrity': 'ok', 'foreign_key_violations': 0,
+    'journal_historical_backup_sha256': sha(journal.with_name('probe-receipts.frozen-before013.jsonl')), 'journal': str(journal), 'journal_original_mode': journal_mode, 'journal_prefix_bytes': journal.stat().st_size, 'journal_prefix_sha256': sha(journal),
+    'auth': 'explicit isolated -insecure-local-auth plus singleton IP→generated-destination binding; not platform authentication; production behavior unchanged',
+    'setup': 'Tower menu only enters authored203 diagnostic fixture; no earned/Director claim',
+})
+print(json.dumps({'status': 'prepared; native/server stopped', 'root': str(ROOT)}))

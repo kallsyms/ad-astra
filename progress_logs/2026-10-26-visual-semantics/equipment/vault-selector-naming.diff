@@ -1,0 +1,42 @@
+diff --git a/v2/internal/bap/inventory_actions.go b/v2/internal/bap/inventory_actions.go
+index 367ec580..f57b557c 100644
+--- a/v2/internal/bap/inventory_actions.go
++++ b/v2/internal/bap/inventory_actions.go
+@@ -10,16 +10,18 @@ import (
+ 	"github.com/kallsyms/ad-astra/v2/internal/db"
+ )
+ 
+-// Definition action selectors observed in the June 9 vault round trip. These
+-// are not item kinds, and deposit/withdraw must not be inferred by toggling the
+-// current location: retrying a deposit is never a withdrawal.
++// Definition action selectors observed in native Primary weapon and Chest Armor
++// vault round trips. These names describe those bucket contexts, not generic
++// weapon/armor operations: Special weapon Store sends the distinct, currently
++// unsupported selector 0x9a83. These are not item kinds. Deposit/withdraw must
++// not be inferred by toggling location: retrying a deposit is never a withdrawal.
+ type InventoryAction uint16
+ 
+ const (
+-	InventoryDepositWeapon  InventoryAction = 0x9a82
+-	InventoryDepositArmor   InventoryAction = 0x9a89
+-	InventoryWithdrawArmor  InventoryAction = 0x9a96
+-	InventoryWithdrawWeapon InventoryAction = 0x9a98
++	InventoryDepositPrimaryWeapon  InventoryAction = 0x9a82
++	InventoryDepositChestArmor     InventoryAction = 0x9a89
++	InventoryWithdrawChestArmor    InventoryAction = 0x9a96
++	InventoryWithdrawPrimaryWeapon InventoryAction = 0x9a98
+ )
+ 
+ func (s *Session) handleInventoryAction(ctx context.Context, plain Plaintext, token uint16) error {
+@@ -52,9 +54,9 @@ func (s *Session) handleInventoryAction(ctx context.Context, plain Plaintext, to
+ 			return failure("unsupported container action")
+ 		}
+ 		switch InventoryAction(req.Operation) {
+-		case InventoryDepositWeapon, InventoryDepositArmor:
++		case InventoryDepositPrimaryWeapon, InventoryDepositChestArmor:
+ 			mutation.ToVault = true
+-		case InventoryWithdrawWeapon, InventoryWithdrawArmor:
++		case InventoryWithdrawPrimaryWeapon, InventoryWithdrawChestArmor:
+ 			mutation.ToVault = false
+ 		default:
+ 			return failure("unmapped container action selector")

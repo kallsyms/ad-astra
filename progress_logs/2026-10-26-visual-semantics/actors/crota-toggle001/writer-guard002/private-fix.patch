@@ -1,0 +1,73 @@
+--- before/visual_crota_toggle_fixture.go
++++ after/visual_crota_toggle_fixture.go
+@@ -111,8 +111,32 @@
+ // Admission and the complete expected retained actor are both checked at the
+ // actual queued writer boundary. A foreign command is not an accepted retry.
+ type visualProbeCrotaToggleGuard struct {
+-	Baseline         visualProbeBaseline
+-	ExpectedActorSHA [32]byte
++	Baseline             visualProbeBaseline
++	ExpectedActorSHA     [32]byte
++	PreparedActorSHA     [32]byte
++	predecessorValidated *bool
++}
++
++// One guard belongs to one exact command. The projector checks its predecessor
++// before committing prepared authority, then the queue/writer checks only that
++// same normalized authority. A later request cannot borrow either state.
++func newVisualProbeCrotaToggleGuard(baseline visualProbeBaseline, beforeJSON []byte, desired missionSensorState) (visualProbeCrotaToggleGuard, error) {
++	before, err := visualProbeCrotaToggleState(beforeJSON)
++	if err != nil {
++		return visualProbeCrotaToggleGuard{}, err
++	}
++	scratch := selectedAccountCore{Catalog: "crotas-end", MissionAuthority: map[StorySensorKey]missionSensorState{baseline.Key: before}}
++	_, prepared, err := scratch.applyMissionSensorCommand(baseline.Key, desired, false, 0)
++	if err != nil {
++		return visualProbeCrotaToggleGuard{}, err
++	}
++	normalized, err := json.Marshal(prepared.Retained)
++	if err != nil {
++		return visualProbeCrotaToggleGuard{}, err
++	}
++	validated := false
++	return visualProbeCrotaToggleGuard{Baseline: baseline, ExpectedActorSHA: sha256.Sum256(beforeJSON),
++		PreparedActorSHA: sha256.Sum256(normalized), predecessorValidated: &validated}, nil
+ }
+ 
+ func (guard visualProbeCrotaToggleGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+@@ -126,7 +150,11 @@
+ 		return err
+ 	}
+ 	current, err := json.Marshal(core.MissionAuthority[guard.Baseline.Key])
+-	if err != nil || sha256.Sum256(current) != guard.ExpectedActorSHA {
++	expected := guard.ExpectedActorSHA
++	if guard.predecessorValidated != nil && *guard.predecessorValidated {
++		expected = guard.PreparedActorSHA
++	}
++	if err != nil || sha256.Sum256(current) != expected {
+ 		return errStoryPublicationScope
+ 	}
+ 	currentControl, currentErr := visualProbePatch(current, "/Commands", json.RawMessage("null"))
+@@ -134,5 +162,8 @@
+ 	if currentErr != nil || baselineErr != nil || !bytes.Equal(currentControl, baselineControl) {
+ 		return errStoryPublicationScope
+ 	}
++	if guard.predecessorValidated != nil {
++		*guard.predecessorValidated = true
++	}
+ 	return nil
+ }
+--- before/visual_semantics_probe_fixture.go
++++ after/visual_semantics_probe_fixture.go
+@@ -450,8 +450,9 @@
+ 	}
+ 	command.PublicationGuard = visualProbePublicationGuard{Baseline: baseline}
+ 	if request.Domain == visualProbeCrotaToggleDomain {
+-		command.PublicationGuard = visualProbeCrotaToggleGuard{
+-			Baseline: baseline, ExpectedActorSHA: sha256.Sum256(currentJSON),
++		command.PublicationGuard, err = newVisualProbeCrotaToggleGuard(baseline, currentJSON, command.State)
++		if err != nil {
++			return nil, err
+ 		}
+ 	}
+ 	contextRecord["before"] = json.RawMessage(currentJSON)

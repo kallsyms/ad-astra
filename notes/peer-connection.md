@@ -130,6 +130,14 @@ pump commits application preparation only after a successful write; failed
 writes still consume their bdDTLS sequence to prevent nonce reuse. Admission
 cancellation stops work, and a different owner context allocates a new transport.
 
+`ConnectClosed.Reason` occupies five bits, but native reader `008c9290` accepts
+only values0..13. The codec now rejects14..31 when writing or parsing. Parsing
+rejects the whole linked packet before any earlier message can alter peer
+state; [literal boundary and handler checks](../progress_logs/2026-10-26-visual-semantics/infrastructure/connect-closed-reason-bound001.json)
+cover that distinction. This is a transport disposition code, with no recovered
+localized error label or shared enum namespace inferred from the other refusal
+messages.
+
 Provenance, native excerpts and per-path pre-removal/current gaps are in
 `captures/ps3/analysis/peer-parity-20260929/`. This corpus remains one independent
 retail run, despite two neighborhoods/both directions.

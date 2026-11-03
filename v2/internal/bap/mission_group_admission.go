@@ -10,8 +10,11 @@ import (
 
 func (a *activityInstance) playerLimit() int {
 	definition, ok := a.activityDefinition()
-	if ok && definition.StoryProtocol && a.selection.ActivityType == directorActivityTypeStory {
-		return 3
+	if ok && definition.StoryProtocol {
+		switch a.selection.ActivityType {
+		case directorActivityTypeStory, directorActivityTypePatrol:
+			return 3
+		}
 	}
 	return 1
 }
@@ -167,6 +170,14 @@ func (s *Session) prepareMissionGroupAdmission(ctx context.Context, main *Sessio
 		room.admissionToken = core.Join.ServiceToken
 	}
 	if core.Role == SelectedAccountPrimaryStream {
+		if !g.admitted[a] {
+			for participant, admitted := range g.admitted {
+				if admitted && !participant.retired && participant.owner != a.owner {
+					g.publicEventJoinEpoch++
+					break
+				}
+			}
+		}
 		g.admitted[a] = true
 	}
 	core.MissionGroupSlot = slot

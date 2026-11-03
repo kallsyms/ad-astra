@@ -1,0 +1,85 @@
+{
+  "status": "focused_actual_writer_and_native_checks_passed_pending_exact_source_review",
+  "source": "/tmp/d1-visual-semantics-20261026/presentation-position-source010",
+  "baseline_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "baseline_files_checked": 3489,
+  "changed_baseline_files": [
+    "v2/internal/bap/server.go"
+  ],
+  "private_files": {
+    "v2/internal/bap/visual_semantics_probe_fixture.go": {
+      "bytes": 18108,
+      "sha256": "632db697c61411a480053a28ca83dba5fabb211b4e6f46e5c6cb03b971425e8b"
+    },
+    "v2/internal/bap/visual_semantics_probe_fixture_test.go": {
+      "bytes": 4970,
+      "sha256": "e0d3e9ff87a3abdb5a6283d3ddd3fc6554526ce32cf0205a5461d1d99eb85249"
+    },
+    "v2/internal/bap/visual_semantics_public_map_fixture.go": {
+      "bytes": 15519,
+      "sha256": "2e22205db7b1a6cd8d38ab2ed851b9c5b739fff366981fe2f8aa1cf3a62d04f3"
+    },
+    "v2/internal/bap/visual_semantics_public_map_fixture_test.go": {
+      "bytes": 11582,
+      "sha256": "a7e2515bd2737a2da0e2fc9587fe248a92394dcbb4fdc96c8877ac766a26b299"
+    },
+    "v2/internal/bap/visual_semantics_public_position_fixture.go": {
+      "bytes": 8254,
+      "sha256": "f4264b5258b2ac1c8febec6dfb4c8b867c3e553eb37a8dc99d02f82ee8244b0f"
+    },
+    "v2/internal/bap/visual_semantics_public_position_fixture_test.go": {
+      "bytes": 10290,
+      "sha256": "a7e047bf32c332af53ab6d2d133b9fd74f66c84ef70e86c6fed39eb4bd0e317c"
+    }
+  },
+  "source_manifest": {
+    "bytes": 555541,
+    "sha256": "b554dbce8e292cbed23f787430b5330cd19c21734dc439af998a7b243585b820"
+  },
+  "artifacts": {
+    "focused-tests010-final.log": {
+      "bytes": 26170,
+      "sha256": "c2b48df1d11f8d9d619d56b186f71b39e58d1a38d62a1c00f1e5aedb38c5cfed"
+    },
+    "native-writer-records010.json": {
+      "bytes": 180175,
+      "sha256": "59b9bc1668ddf2851b0d5f875e1661b68071e762e34ac6a1e5225968c267257d"
+    },
+    "P01-decode-position-writer010.py": {
+      "bytes": 5124,
+      "sha256": "8671440dcd353d0f588ed6f86e98d6e71680c0d68e8c9cd2b0ce6916f5939e2c"
+    },
+    "P01-read-position010.py": {
+      "bytes": 18419,
+      "sha256": "172bbba138610515373ae68dd4b50c375a5f0a44c1a8209717e584230c786867"
+    },
+    "P01-position-reader-offline010.py": {
+      "bytes": 5101,
+      "sha256": "5cfa083e4f8aa63ec81d0e9544b2b979ff314ad3d2bb9eb9705732641530b79a"
+    },
+    "reader-checks010.json": {
+      "bytes": 2368,
+      "sha256": "69b6cf9d2c37f8895607ef7751a00bacf11d47e00ba1d25405cae155566e45b8"
+    },
+    "delta010.patch": {
+      "bytes": 25037,
+      "sha256": "29f7350e627d04310bca7aad42440f9b6f847ef2eec57215aa53ad660cdb0a86"
+    },
+    "complete-overlay010.patch": {
+      "bytes": 71328,
+      "sha256": "d57eb45d8133be1692528bd51f1e22d92a34290c12a2316c35c8af32682e27b6"
+    },
+    "source-manifest010.json": {
+      "bytes": 555541,
+      "sha256": "b554dbce8e292cbed23f787430b5330cd19c21734dc439af998a7b243585b820"
+    }
+  },
+  "old_mode3_source_five_hashes_unchanged": true,
+  "old_binary_sha256": "82abe741606d3a9380db8e356a400d1e8ed33a97cc67cc630a24482ac7239a21",
+  "go": "go1.26.3 linux/amd64",
+  "GOMAXPROCS": 2,
+  "p": 2,
+  "serving_build": false,
+  "runtime_started": false,
+  "readiness": "Live noentity/positive fallback remains mandatory; reader/offline proves guards only. Original F32 restored exactly; F4 original demand restored through newer generationg+2, not byte-rewound."
+}

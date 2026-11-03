@@ -1,0 +1,192 @@
+{
+  "id": "item-received-kind-count-forwarding-execution001-proposal",
+  "status": "root_review_requested",
+  "proposed_seven_observational_source_roles": [
+    {
+      "source_id": "sym_27c91bea99a9027e971e458b",
+      "symbol": "itemReceivedRequest.RawBAPKind",
+      "existing_owner_pointer": "equipment/inventory.json#/declarations/762",
+      "proposed_exact_case_id": "equipment::sym_27c91bea99a9027e971e458b",
+      "verified_scope": "Supplied compact installed item kind reaches GrantItemInput.RawBAPKind, persisted Item.RawBAPKind, native selected-reference Kind and RuntimeItemState.RawKind. Tested34372 only; no public-hash or plug-hash interpretation.",
+      "proposed_strength": "verified-observational",
+      "source_review_required": "explicit_contract"
+    },
+    {
+      "source_id": "sym_1504ad9cf680748852d3acb0",
+      "symbol": "itemReceivedRequest.CompactItemKind",
+      "existing_owner_pointer": "equipment/inventory.json#/declarations/763",
+      "proposed_exact_case_id": "equipment::sym_1504ad9cf680748852d3acb0",
+      "verified_scope": "Alias of RawBAPKind for tested34372; same actual HTTP-to-native whole payload. Conflicting explicit aliases refuse before mutation.",
+      "proposed_strength": "verified-observational",
+      "source_review_required": "explicit_contract"
+    },
+    {
+      "source_id": "sym_8d75fa9bdca0c1748747d9f6",
+      "symbol": "itemReceivedRequest.Quantity",
+      "existing_owner_pointer": "equipment/inventory.json#/declarations/768",
+      "proposed_exact_case_id": "equipment::sym_8d75fa9bdca0c1748747d9f6",
+      "verified_scope": "Fallback stack quantity when StackCount is zero/absent. Quantity2 reaches the native selected-reference biased count2 at material array index0; same bytes as StackCount2.",
+      "proposed_strength": "verified-observational",
+      "source_review_required": "explicit_contract"
+    },
+    {
+      "source_id": "sym_895a64d7b5baab567eaa93e5",
+      "symbol": "itemReceivedRequest.StackCount",
+      "existing_owner_pointer": "equipment/inventory.json#/declarations/769",
+      "proposed_exact_case_id": "equipment::sym_895a64d7b5baab567eaa93e5",
+      "verified_scope": "Nonzero StackCount overrides Quantity: StackCount3 with Quantity2 persists3 and changes only the selected-reference count in the three complete retained native bodies.",
+      "proposed_strength": "verified-observational",
+      "source_review_required": "explicit_contract"
+    },
+    {
+      "source_id": "sym_09dc2370e139eae6b65a37cf",
+      "symbol": "GrantItemInput.RawBAPKind",
+      "existing_owner_pointer": "equipment/inventory.json#/declarations/658",
+      "proposed_exact_case_id": "equipment::sym_09dc2370e139eae6b65a37cf",
+      "verified_scope": "Actual HTTP producer passes34372 through this input into the persisted item and both native compact-kind leaves; no producer-wide or all-kind causality claim.",
+      "proposed_strength": "verified-observational",
+      "source_review_required": "explicit_contract"
+    },
+    {
+      "source_id": "sym_c945339e40f3eaab28359b07",
+      "symbol": "GrantItemInput.StackCount",
+      "existing_owner_pointer": "equipment/inventory.json#/declarations/663",
+      "proposed_exact_case_id": "equipment::sym_c945339e40f3eaab28359b07",
+      "verified_scope": "Actual grant input carries2/3 into Item.StackCount and the selected-reference biased count, with runtime item body and selected equipment body held.",
+      "proposed_strength": "verified-observational",
+      "source_review_required": "explicit_contract"
+    },
+    {
+      "source_id": "sym_75ea3ab8dc714e2eb1712aa2",
+      "symbol": "Item.RawBAPKind",
+      "existing_owner_pointer": "equipment/inventory.json#/declarations/623",
+      "proposed_exact_case_id": "equipment::sym_75ea3ab8dc714e2eb1712aa2",
+      "verified_scope": "Persisted34372 is independently decoded in native selected-reference Kind and RuntimeItemState.RawKind after actual ordinary inventory projection.",
+      "proposed_strength": "verified-observational",
+      "source_review_required": "explicit_contract"
+    }
+  ],
+  "source_only_metadata_findings": [
+    {
+      "source_id": "sym_99aef00b7ae07a277dc66e6d",
+      "symbol": "itemReceivedRequest.Name",
+      "owner_pointer": "equipment/inventory.json#/declarations/764",
+      "source_finding": "Actual request Name metadata-A persists through the grant; changing only persisted Name to metadata-B leaves the entire ordinary native inventory payload byte-identical. A Name-only WEAPON PARTS request without kind refuses before mutation.",
+      "proposed_scope": "Provider/debug storage metadata in this checked producer; no native item-display-name authority asserted.",
+      "dynamic_status": null,
+      "not_claimed": "No broad exclusion of all HTTP, search, import or quest-name resolution uses."
+    },
+    {
+      "source_id": "sym_d400e87de9cdc2c3ce6c67e6",
+      "symbol": "GrantItemInput.Name",
+      "owner_pointer": "equipment/inventory.json#/declarations/659",
+      "source_finding": "Actual request Name metadata-A persists through the grant; changing only persisted Name to metadata-B leaves the entire ordinary native inventory payload byte-identical. A Name-only WEAPON PARTS request without kind refuses before mutation.",
+      "proposed_scope": "Provider/debug storage metadata in this checked producer; no native item-display-name authority asserted.",
+      "dynamic_status": null,
+      "not_claimed": "No broad exclusion of all HTTP, search, import or quest-name resolution uses."
+    },
+    {
+      "source_id": "sym_9480000e0911ca94fc0836d4",
+      "symbol": "Item.Name",
+      "owner_pointer": "equipment/inventory.json#/declarations/624",
+      "source_finding": "Actual request Name metadata-A persists through the grant; changing only persisted Name to metadata-B leaves the entire ordinary native inventory payload byte-identical. A Name-only WEAPON PARTS request without kind refuses before mutation.",
+      "proposed_scope": "Provider/debug storage metadata in this checked producer; no native item-display-name authority asserted.",
+      "dynamic_status": null,
+      "not_claimed": "No broad exclusion of all HTTP, search, import or quest-name resolution uses."
+    }
+  ],
+  "actual_execution": {
+    "host": "epyc2",
+    "source_root": "/tmp/d1-general-vault-take001/combined-source003",
+    "production_manifest": "equipment/categories001/general-combined-source-manifest003.json",
+    "production_manifest_sha256": "58f5818f6439d02e34f76afee946f9983c52f61b0200065788742983015b6b6a",
+    "baseline_scope": "2521 exact current production module inputs, independently verified by equipment/callers; no private serving delta.",
+    "test_only_overlay": "/tmp/d1-item-received-forwarding001/overlay001.json",
+    "test_input": "/tmp/d1-item-received-forwarding001/input/producer_witness001_test.go",
+    "go": "go1.26.3 linux/amd64",
+    "cpu": "GOMAXPROCS=2; go test -p2",
+    "command": "go test -p 2 -overlay /tmp/d1-item-received-forwarding001/overlay001.json ./v2/internal/debugapi -run ^TestItemReceivedForwardingWitness001$ -count=1 -v",
+    "result": "PASS; four accepted HTTP request subtests plus two pre-mutation refusal guards; package0.687s; stderr empty.",
+    "remote_final_output": "/tmp/d1-item-received-forwarding001/output/actual-records004.jsonl",
+    "go_slot": "Released; no further Go process active."
+  },
+  "actual_path": [
+    "POST /Sandbox/item_received through production operation dispatcher",
+    "prepareItemReceivedInput",
+    "Store.GrantItem / grantItemWithPoliciesTx / reference rebuild",
+    "persisted Item",
+    "BuildAPIInventoryUpdate / ordinary ProjectCharacterInventory",
+    "native80801714 selected references and equipment;80801732 target runtime item"
+  ],
+  "native_result": {
+    "proof": "native-decode001.json",
+    "complete_bodies": 12,
+    "schemas": [
+      "80801714",
+      "80801732"
+    ],
+    "raw_kind": 34372,
+    "target_key": "600000000000a711",
+    "actual_reference_index": 0,
+    "counts": [
+      2,
+      2,
+      2,
+      3
+    ],
+    "count_leaf": "selected-reference +0x10 (biased i32)",
+    "only_count2_to_count3_changed_path_in_retained_bodies": "root/0/3/value/1/value/0/0/value/2/value",
+    "raw_compact_quantity_alias_whole_payloads": "byte-identical",
+    "name_only_ordinary_native_payloads": "byte-identical before/after in all four actual DBs"
+  },
+  "prior_visible_endpoint_reuse": {
+    "root_review": 26,
+    "review_id": "root-equipment-material-stack-001",
+    "result": "equipment/eq-material-count-001-result.json",
+    "scope": "Exact native Weapon Parts34372 stack-count2/5/2 visible tooltip. This proposal adds actual producer forwarding, not another gameplay trial or new all-kind/category claim.",
+    "originals": "Use existing result screenshot hashes and retained NAS originals; no media rehash performed.",
+    "already_accepted_source_not_reaccepted": "sym_e8a6b8f64543eacb2cdc9e46 (Item.StackCount)"
+  },
+  "source_chain_pins_matched_to_current": [
+    {
+      "path": "v2/internal/debugapi/server.go",
+      "sha256": "ace74e018c415a7dc4a428ce7f3b5ed3b27110b86135e4bf7d2a6a6e1827bf51"
+    },
+    {
+      "path": "v2/internal/db/store.go",
+      "sha256": "ce8b07c15430f1b8fc3df39aed3866f5320a25784c5af16be139617ed2136daa"
+    },
+    {
+      "path": "v2/internal/db/import_references.go",
+      "sha256": "ee8882d5d87463f03c3ce34beaf7537ac1ea908f59df40e1bce744b53b2223a4"
+    },
+    {
+      "path": "v2/internal/bap/api_inventory.go",
+      "sha256": "be10f93a6b2fd43a8d64235378006d7cbb2e3a6ac0804ab5751d809e3d0781c3"
+    },
+    {
+      "path": "v2/internal/bap/resource_state.go",
+      "sha256": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319"
+    },
+    {
+      "path": "v2/internal/investment/import_buckets.json",
+      "sha256": "4a12130a906ea5871cc0a91788ad0749ec02158148c84906b4a6f2c261652ed3"
+    }
+  ],
+  "preflight_boundary": "An initial helper requested selected_slot20; ordinary rebuild normalized it to material layout index5/start0/cap20. Final helper fixes valid slot0. The initial assertion at20 was a fixture error, not a production/native failure; remote outputs001\u2013003 remain ignored history. No SelectedSlot behavior acceptance is proposed.",
+  "limits": [
+    "No new runtime, renderer, controller, server deployment or visible experiment.",
+    "Root review must accept only the seven exact actual forwarding roles; no automatic alias or whole-domain propagation.",
+    "Kind association tested only34372, with prior visible Weapon Parts endpoint; no isolated kind treatment in this offline witness.",
+    "No PublicHash, Bucket, Container, SelectedSlot, NextItemOrder, Locked, Plugs or quest-name acceptance.",
+    "Only retained selected membership/equipment/target item bodies independently compared across2/3; other children not independently decoded.",
+    "No owner inventory, ledger, adjudication, production code or master builder mutation by this proposal."
+  ],
+  "artifacts_sha256": {
+    "producer-witness001_test.go.txt": "4be1bb6f25c87369f1ad404afdf0345e50ae18c22866eb4fff45337aebd434e7",
+    "actual-records001.jsonl": "e9e8747f5a71839ac5fd5634576aef5a6e1c1d232ffee53de557b311441914ea",
+    "go-test001.stdout.txt": "8198527fefc050cb8255e29b8aca78cfc48ddae8688d738797e9d08e6546741e",
+    "decode_native001.py": "e2abab9a6386ad2261a10623c9d82773f748305cf398d33df27f750906ede49a",
+    "native-decode001.json": "451ca62f4453d46845a3c2553da046cd1ec52715cb9b0ce09101ace80c190810"
+  }
+}

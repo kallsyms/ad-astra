@@ -1,0 +1,106 @@
+{
+  "id": "joining-player-npid-source-proposal001",
+  "created_utc": "2026-10-31T23:02:34.368490+00:00",
+  "status": "proposal-source-contract-and-name-correction-only",
+  "canonical": "presentation::JoiningPlayer.Name",
+  "frozen_source_id": "sym_40036386047c73553fd44832",
+  "owner_pointer": "presentation/inventory.json#/fields/185",
+  "current_field": "internal/worldwire/connection.go:JoiningPlayer.Name [36]byte",
+  "finding": "The field encodes the36B NP network identity, not a rendered display-name string. No display-name visual pass is proposed.",
+  "native_contract": {
+    "writer": "008cc100 uses player count+434; each row starts+438 ID64, and +440 passes to dedicated00118ec4 which emits exactly288bits.",
+    "reader": "008cc904..91c reads ID64 at+438 and calls00118e18 for+440. That reads288bits into36B, copies the identity and materializes a cached hash at+28 in the larger native48B wrapper. Cached hash is not a wire field.",
+    "identity_type": "00118da4 copies36B from each operand and passes them to imported sceNpUtilCmpNpIdInOrder. Dedicated reader/writer and this comparator are the same contiguous identity helper family; the SDK identity layout is independently36B.",
+    "comparison_limit": "NP-ID identity comparison does not imply full-byte equality, nor a rendered remote/self name source. Actual comparator ignores or normalizes some reserved/platform bytes."
+  },
+  "exact_import_binding": {
+    "library": "sceNp",
+    "library_record": "010a73a0",
+    "function_count": 26,
+    "function_index": 19,
+    "NID": "f5ff5f31",
+    "NID_address": "010a6f2c",
+    "function_slot": "018492f4",
+    "stub": "010a31ac",
+    "header_raw_hex": "2c0000010009001a0000000000000000010a6c78010a6ee0018492a800000000000000000000000000000000",
+    "name_NID_derivation": "Local RPCS3 PPUModule.cpp ppu_generate_id: SHA1(symbol+6759659904250490566427499489741a), first4bytes little-endian.",
+    "type_layout": "Local RPCS3 sceNp.h:SceNpId has20B handle,8B opt,8B reserved; no printable-value or credentials output."
+  },
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "raw_spans": [
+    {
+      "label": "join typed identity write",
+      "start": "008cc484",
+      "end_exclusive": "008cc4b4",
+      "raw_hex": "807a04342c0300004081015c635f0000309f04386363000038a0004038c000004832240963640000307f04404b84ca15"
+    },
+    {
+      "label": "join typed identity read",
+      "start": "008cc904",
+      "end_exclusive": "008cc920",
+      "raw_hex": "63830000309d043838a0004048323109307d0440638400004b84c4fd"
+    },
+    {
+      "label": "identity writer",
+      "start": "00118ec4",
+      "end_exclusive": "00118f10",
+      "raw_hex": "7c0802a648c7fb59f821ff81f8010090609e00006064000063c300003be0000038a0012038c0000048ad59c163c3000048ad53752c030000408200083be0000163e300003821008048c7fb78"
+    },
+    {
+      "label": "identity reader",
+      "start": "00118e18",
+      "end_exclusive": "00118ebc",
+      "raw_hex": "7c0802a648c7fbfdf821ff01f8010110609c0000607f00003ba0000048d0874d33c100706383000063c4000038a0012048ad6bd16383000048ad54192c0300004082006063e3000063c4000038a0002448885519306100b863e4000038a0002448885509886100b82c0300004182002833c1009463e4000063c3000038a00024488854e963c3000048a12485f87f00284800000c38600000f87f00283ba0000163a30000"
+    },
+    {
+      "label": "identity comparator",
+      "start": "00118da4",
+      "end_exclusive": "00118e18",
+      "raw_hex": "7c0802a648c7fc71f821ff21f80100f0609f0000606400003bc000012c1f00004182004833a1007438a0002463a30000488855ad3381009863e400006383000038a000244888559963a3000030a100706384000048f8a3b52c0300004082000c83c100707fde07b463c30000382100e048c7fc54"
+    },
+    {
+      "label": "Np comparator import stub",
+      "start": "010a31ac",
+      "end_exclusive": "010a31dc",
+      "raw_hex": "39800000658c0185818c92f4f84100287c0802a6f8010020800c0000804c00047c0903a64e800421e80100207c0803a6"
+    }
+  ],
+  "current_source_pins": [
+    {
+      "path": "internal/worldwire/connection.go",
+      "sha256": "b211b318bbc5678cf620ca334532eb95a7d486007165730ea362dbfc8a460617"
+    },
+    {
+      "path": "internal/worldwire/control.go",
+      "sha256": "8a16095267f7ef0f4943971ec1196f74f79be2797146f562b1ae151373c866ef"
+    },
+    {
+      "path": ".d1/rpcs3-src/rpcs3/Emu/Cell/Modules/sceNp.h",
+      "sha256": "66bcbf67335ebfd65393c7735a67d915306395fb772db366ee0c8771919267a6"
+    },
+    {
+      "path": ".d1/rpcs3-src/rpcs3/Emu/Cell/Modules/sceNp.cpp",
+      "sha256": "232b3e1684951718eb5ad91efd1a8bb1e39542e4eb4b496d7e285c6cadd323c9"
+    },
+    {
+      "path": ".d1/rpcs3-src/rpcs3/Emu/Cell/PPUModule.cpp",
+      "sha256": "e2d9d06b67571b32b02afd4437f53179044acc287b7a806e75d126da3206715d"
+    }
+  ],
+  "proposed_edit": {
+    "field": "JoiningPlayer.NPID [36]byte `json:\"Name\"`",
+    "source_paths": [
+      "internal/worldwire/connection.go",
+      "internal/worldwire/control.go"
+    ],
+    "reference_audit": "Current Go references are only struct/type usage and the encoder/decoder access. No JoiningPlayer construction outside decoder, no current typed test literals or runtime consumers depend on Name. Global Name fields belonging to other types stay unchanged.",
+    "compatibility": "Keep historical exported JSON keyName explicitly; no second field, wire encoding/width/ordering, raw identity or receipts change.",
+    "focused_test": "Nonzero36B legacy JSON decode/emitted oldkey plus independently shaped native288-bit identity field fixture; only relevant worldwire tests, remote2CPU/-p2."
+  },
+  "scope_limits": [
+    "Source naming correction/supporting network identity only; no new visual result, source universe expansion or gameplay trial.",
+    "No claimed Account.DisplayName/DirectorPeer.Name/compact widget source binding, or NPID semantics for other same-size buffers.",
+    "Current source fields and JSON compatibility must be reviewed/tested before edit; this receipt changes none."
+  ]
+}

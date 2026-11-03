@@ -139,7 +139,7 @@ func TestAStrangersCallInstalledIdentityVariablesAndMovieBindings(t *testing.T) 
 	startup, err := newDestinationStartup(core)
 	if err != nil || startup == nil || startup.Complete || startup.InitialLoadComplete ||
 		startup.CinematicKey == nil || *startup.CinematicKey != (StorySensorKey{strangerMission, 6, 0}) ||
-		startup.Cinematic.Phase != CinematicIdle || startup.Playable.Index != 160 ||
+		startup.Cinematic.Revision != cinematicInitialRevision || startup.Playable.Index != 160 ||
 		startup.ObjectiveKey != (StorySensorKey{strangerMission, 32, 1}) {
 		t.Fatal("named intro profile bypassed the pending native handshake", startup, err)
 	}

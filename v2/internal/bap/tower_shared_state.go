@@ -166,8 +166,26 @@ func (s *Session) handleSharedTower(ctx context.Context, req SelectedAccountRequ
 		return false, nil
 	}
 	if req.Kind == SAJoinRequest {
+		_, join, err := ParseSelectedAccountJoinRequest(req.Marshal())
+		if err != nil {
+			return true, err
+		}
+		a, err = s.honorTowerNativeHostFallback(a, join)
+		if err != nil {
+			return true, err
+		}
 		if deferred, err := s.deferTowerHostAdmission(ctx, a, req); deferred || err != nil {
 			return true, err
+		}
+	}
+	if req.Kind == SAPeerLeaveRequest {
+		s.mu.Lock()
+		admitted := s.selectedCore != nil
+		s.mu.Unlock()
+		if admitted {
+			// The core handler drains owned publications and records the
+			// completed leave. It must run without the room event lock.
+			return false, nil
 		}
 	}
 	a.events.Lock()
@@ -568,9 +586,31 @@ func (s *Session) joinSharedTowerForMain(ctx context.Context, a *towerInstance, 
 	if err != nil {
 		return true, err
 	}
+	a.mu.Lock()
+	admittedJoin, alreadyAdmitted := a.admissions[s]
+	if alreadyAdmitted && (admittedJoin.Identity != join.Identity || admittedJoin.ServiceToken != join.ServiceToken) {
+		a.mu.Unlock()
+		return true, fmt.Errorf("shared Tower stream already has another admitted identity")
+	}
+	if alreadyAdmitted {
+		var original, repeated SchemaBitWriter
+		admittedJoin.Profile.write(&original)
+		join.Profile.write(&repeated)
+		if !bytes.Equal(original.Bytes(), repeated.Bytes()) {
+			a.mu.Unlock()
+			return true, fmt.Errorf("shared Tower repeated join changed its native profile")
+		}
+	}
+	joinedNativeHost := alreadyAdmitted || a.nativeGuestAdmissionMatchesHostLocked(main, join)
+	a.mu.Unlock()
+	if !joinedNativeHost {
+		return true, fmt.Errorf("tower guest did not join the offered native host")
+	}
 	if err := s.reserveDirectorTowerGuest(ctx, a, main, join); err != nil {
 		return true, err
 	}
+	// The native guest already selected its host. Preserve its sparse profile
+	// instead of manufacturing a connected profile for a fallback host.
 	local := newSelectedAccountGroup(join)
 	a.mu.Lock()
 	if a.scoreboard == nil {
@@ -607,6 +647,13 @@ func (s *Session) joinSharedTowerForMain(ctx context.Context, a *towerInstance, 
 		s.mu.Unlock()
 		return true, s.sendSelectedAccountResponsesAndWait(ctx, rows)
 	}
+	// Host retirement/migration can race the reservation's writer. Recheck
+	// under the same lock that installs a new guest; an existing admission's
+	// idempotent C03 above retains its original native join profile.
+	if !a.nativeGuestAdmissionMatchesHostLocked(main, join) {
+		a.mu.Unlock()
+		return true, fmt.Errorf("tower native host changed before guest admission")
+	}
 	slot := -1
 	for i, g := range a.state.Slots {
 		if i < worldPlayerLimit("tower") && i != a.streams[a.world] && len(g.Identity) == 40 && bytes.Equal(g.Identity[:32], local.Identity[:32]) {
@@ -618,7 +665,6 @@ func (s *Session) joinSharedTowerForMain(ctx context.Context, a *towerInstance, 
 		a.mu.Unlock()
 		return true, fmt.Errorf("tower join has no peer reservation")
 	}
-	local = newConnectedSelectedAccountGroup(join, a.state.Owner)
 	a.state.Slots[slot] = local
 	a.heldReservations &^= 1 << slot
 	a.playerSense[slot] = nil

@@ -1,0 +1,416 @@
+{
+  "records": {
+    "pyc_3894bb2146a5dda9c2d75630": {
+      "id": "pyc_3894bb2146a5dda9c2d75630",
+      "namespace": "python_named_syntax_review_group",
+      "file": "tools/rpcs3_vitals.py",
+      "kind": "binding",
+      "binding": "snapshot.health",
+      "name": "health",
+      "occurrences": 1,
+      "source_occurrences": [
+        {
+          "id": "sym_2553b2b37c231315ae3afb79",
+          "line": 24,
+          "column": 5
+        }
+      ],
+      "classification": "pending_tool_scope_and_consumer_review",
+      "review_owner": "root",
+      "owner_basis": "Coordinator triage; runtime diagnostic vs offline tool scope unresolved",
+      "scoped_case_source_links": [],
+      "limit": "Repeated syntax in one function is a review group, not a proven shared semantic field or a live experiment.",
+      "source_file_sha256": "14a7aa0cded5518574d4bda649d83aeae2fdcea76349420d22e6d82d7dfeb83a",
+      "source_review": {
+        "proposal_id": "presentation-vitals-alias-health",
+        "namespace": "python_named_syntax_review_group",
+        "source_ids": [
+          "pyc_3894bb2146a5dda9c2d75630"
+        ],
+        "source_file": "tools/rpcs3_vitals.py",
+        "proposed_classification": "source_alias",
+        "review_owner": "presentation",
+        "reason": "This exact variable is one of four big-endian float32 reads from the observed HUD cache and is returned unchanged under the same snapshot field. It aliases the existing named cache case, not authoritative actor vitality.",
+        "go_source_ids": [],
+        "semantic_case_ids": [
+          "presentation::rpcs3_vitals.snapshot.health"
+        ],
+        "source_evidence": [
+          "tools/rpcs3_vitals.py:21-30 read/decode/range guards",
+          "tools/rpcs3_vitals.py:31-33 same-name snapshot output"
+        ],
+        "source_sha256": {
+          "tools/rpcs3_vitals.py": "14a7aa0cded5518574d4bda649d83aeae2fdcea76349420d22e6d82d7dfeb83a"
+        },
+        "evidence_kind": "source-review-only",
+        "dynamic_status": null,
+        "review_status": "accepted-source-only",
+        "limits": [
+          "Current source only reads memory; historical write observations in the module docstring are not a new native pass.",
+          "Each named HUD cache value remains not-run under P12; no actual health/death or invulnerability claim."
+        ],
+        "reviewer": "root",
+        "acceptance": "Root read both complete tools. Waypoint parser reads retained frames and emits derived reports; vitals tool performs guarded live PINE reads only. Four named cache scalars retain their own pending semantic cases; parser/inspector support is not additional visual controls. No dynamic promotion."
+      },
+      "inventory_file": "presentation/tool-supplement-reviewed-groups.json",
+      "policy": "Exact accepted source alias only; no visual status or authoritative-vitality claim."
+    },
+    "sym_2553b2b37c231315ae3afb79": {
+      "id": "sym_2553b2b37c231315ae3afb79",
+      "namespace": "python-source-supplement",
+      "kind": "binding",
+      "owner": "snapshot",
+      "name": "health",
+      "location": {
+        "file": "tools/rpcs3_vitals.py",
+        "line": 24,
+        "column": 5
+      },
+      "source_file_sha256": "14a7aa0cded5518574d4bda649d83aeae2fdcea76349420d22e6d82d7dfeb83a",
+      "group_id": "pyc_3894bb2146a5dda9c2d75630",
+      "source_review": {
+        "proposal_id": "presentation-vitals-alias-health",
+        "namespace": "python_named_syntax_review_group",
+        "source_ids": [
+          "pyc_3894bb2146a5dda9c2d75630"
+        ],
+        "source_file": "tools/rpcs3_vitals.py",
+        "proposed_classification": "source_alias",
+        "review_owner": "presentation",
+        "reason": "This exact variable is one of four big-endian float32 reads from the observed HUD cache and is returned unchanged under the same snapshot field. It aliases the existing named cache case, not authoritative actor vitality.",
+        "go_source_ids": [],
+        "semantic_case_ids": [
+          "presentation::rpcs3_vitals.snapshot.health"
+        ],
+        "source_evidence": [
+          "tools/rpcs3_vitals.py:21-30 read/decode/range guards",
+          "tools/rpcs3_vitals.py:31-33 same-name snapshot output"
+        ],
+        "source_sha256": {
+          "tools/rpcs3_vitals.py": "14a7aa0cded5518574d4bda649d83aeae2fdcea76349420d22e6d82d7dfeb83a"
+        },
+        "evidence_kind": "source-review-only",
+        "dynamic_status": null,
+        "review_status": "accepted-source-only",
+        "limits": [
+          "Current source only reads memory; historical write observations in the module docstring are not a new native pass.",
+          "Each named HUD cache value remains not-run under P12; no actual health/death or invulnerability claim."
+        ],
+        "reviewer": "root",
+        "acceptance": "Root read both complete tools. Waypoint parser reads retained frames and emits derived reports; vitals tool performs guarded live PINE reads only. Four named cache scalars retain their own pending semantic cases; parser/inspector support is not additional visual controls. No dynamic promotion."
+      },
+      "inventory_file": "presentation/tool-supplement-reviewed-groups.json",
+      "policy": "Original syntax occurrence ID, independently checked against current AST and unchanged file hash; no Go declaration or visual result."
+    },
+    "pyc_587116d81b00dc319b312831": {
+      "id": "pyc_587116d81b00dc319b312831",
+      "namespace": "python_named_syntax_review_group",
+      "file": "tools/rpcs3_vitals.py",
+      "kind": "binding",
+      "binding": "snapshot.maximum_health",
+      "name": "maximum_health",
+      "occurrences": 1,
+      "source_occurrences": [
+        {
+          "id": "sym_39f9833eceed33da13d7e666",
+          "line": 24,
+          "column": 13
+        }
+      ],
+      "classification": "pending_tool_scope_and_consumer_review",
+      "review_owner": "root",
+      "owner_basis": "Coordinator triage; runtime diagnostic vs offline tool scope unresolved",
+      "scoped_case_source_links": [],
+      "limit": "Repeated syntax in one function is a review group, not a proven shared semantic field or a live experiment.",
+      "source_file_sha256": "14a7aa0cded5518574d4bda649d83aeae2fdcea76349420d22e6d82d7dfeb83a",
+      "source_review": {
+        "proposal_id": "presentation-vitals-alias-maximum_health",
+        "namespace": "python_named_syntax_review_group",
+        "source_ids": [
+          "pyc_587116d81b00dc319b312831"
+        ],
+        "source_file": "tools/rpcs3_vitals.py",
+        "proposed_classification": "source_alias",
+        "review_owner": "presentation",
+        "reason": "This exact variable is one of four big-endian float32 reads from the observed HUD cache and is returned unchanged under the same snapshot field. It aliases the existing named cache case, not authoritative actor vitality.",
+        "go_source_ids": [],
+        "semantic_case_ids": [
+          "presentation::rpcs3_vitals.snapshot.maximum_health"
+        ],
+        "source_evidence": [
+          "tools/rpcs3_vitals.py:21-30 read/decode/range guards",
+          "tools/rpcs3_vitals.py:31-33 same-name snapshot output"
+        ],
+        "source_sha256": {
+          "tools/rpcs3_vitals.py": "14a7aa0cded5518574d4bda649d83aeae2fdcea76349420d22e6d82d7dfeb83a"
+        },
+        "evidence_kind": "source-review-only",
+        "dynamic_status": null,
+        "review_status": "accepted-source-only",
+        "limits": [
+          "Current source only reads memory; historical write observations in the module docstring are not a new native pass.",
+          "Each named HUD cache value remains not-run under P12; no actual health/death or invulnerability claim."
+        ],
+        "reviewer": "root",
+        "acceptance": "Root read both complete tools. Waypoint parser reads retained frames and emits derived reports; vitals tool performs guarded live PINE reads only. Four named cache scalars retain their own pending semantic cases; parser/inspector support is not additional visual controls. No dynamic promotion."
+      },
+      "inventory_file": "presentation/tool-supplement-reviewed-groups.json",
+      "policy": "Exact accepted source alias only; no visual status or authoritative-vitality claim."
+    },
+    "sym_39f9833eceed33da13d7e666": {
+      "id": "sym_39f9833eceed33da13d7e666",
+      "namespace": "python-source-supplement",
+      "kind": "binding",
+      "owner": "snapshot",
+      "name": "maximum_health",
+      "location": {
+        "file": "tools/rpcs3_vitals.py",
+        "line": 24,
+        "column": 13
+      },
+      "source_file_sha256": "14a7aa0cded5518574d4bda649d83aeae2fdcea76349420d22e6d82d7dfeb83a",
+      "group_id": "pyc_587116d81b00dc319b312831",
+      "source_review": {
+        "proposal_id": "presentation-vitals-alias-maximum_health",
+        "namespace": "python_named_syntax_review_group",
+        "source_ids": [
+          "pyc_587116d81b00dc319b312831"
+        ],
+        "source_file": "tools/rpcs3_vitals.py",
+        "proposed_classification": "source_alias",
+        "review_owner": "presentation",
+        "reason": "This exact variable is one of four big-endian float32 reads from the observed HUD cache and is returned unchanged under the same snapshot field. It aliases the existing named cache case, not authoritative actor vitality.",
+        "go_source_ids": [],
+        "semantic_case_ids": [
+          "presentation::rpcs3_vitals.snapshot.maximum_health"
+        ],
+        "source_evidence": [
+          "tools/rpcs3_vitals.py:21-30 read/decode/range guards",
+          "tools/rpcs3_vitals.py:31-33 same-name snapshot output"
+        ],
+        "source_sha256": {
+          "tools/rpcs3_vitals.py": "14a7aa0cded5518574d4bda649d83aeae2fdcea76349420d22e6d82d7dfeb83a"
+        },
+        "evidence_kind": "source-review-only",
+        "dynamic_status": null,
+        "review_status": "accepted-source-only",
+        "limits": [
+          "Current source only reads memory; historical write observations in the module docstring are not a new native pass.",
+          "Each named HUD cache value remains not-run under P12; no actual health/death or invulnerability claim."
+        ],
+        "reviewer": "root",
+        "acceptance": "Root read both complete tools. Waypoint parser reads retained frames and emits derived reports; vitals tool performs guarded live PINE reads only. Four named cache scalars retain their own pending semantic cases; parser/inspector support is not additional visual controls. No dynamic promotion."
+      },
+      "inventory_file": "presentation/tool-supplement-reviewed-groups.json",
+      "policy": "Original syntax occurrence ID, independently checked against current AST and unchanged file hash; no Go declaration or visual result."
+    },
+    "pyc_a60c83a5b71c2c11983be4ac": {
+      "id": "pyc_a60c83a5b71c2c11983be4ac",
+      "namespace": "python_named_syntax_review_group",
+      "file": "tools/rpcs3_vitals.py",
+      "kind": "binding",
+      "binding": "snapshot.maximum_shield",
+      "name": "maximum_shield",
+      "occurrences": 1,
+      "source_occurrences": [
+        {
+          "id": "sym_8f1159166574ab2743ebad11",
+          "line": 24,
+          "column": 37
+        }
+      ],
+      "classification": "pending_tool_scope_and_consumer_review",
+      "review_owner": "root",
+      "owner_basis": "Coordinator triage; runtime diagnostic vs offline tool scope unresolved",
+      "scoped_case_source_links": [],
+      "limit": "Repeated syntax in one function is a review group, not a proven shared semantic field or a live experiment.",
+      "source_file_sha256": "14a7aa0cded5518574d4bda649d83aeae2fdcea76349420d22e6d82d7dfeb83a",
+      "source_review": {
+        "proposal_id": "presentation-vitals-alias-maximum_shield",
+        "namespace": "python_named_syntax_review_group",
+        "source_ids": [
+          "pyc_a60c83a5b71c2c11983be4ac"
+        ],
+        "source_file": "tools/rpcs3_vitals.py",
+        "proposed_classification": "source_alias",
+        "review_owner": "presentation",
+        "reason": "This exact variable is one of four big-endian float32 reads from the observed HUD cache and is returned unchanged under the same snapshot field. It aliases the existing named cache case, not authoritative actor vitality.",
+        "go_source_ids": [],
+        "semantic_case_ids": [
+          "presentation::rpcs3_vitals.snapshot.maximum_shield"
+        ],
+        "source_evidence": [
+          "tools/rpcs3_vitals.py:21-30 read/decode/range guards",
+          "tools/rpcs3_vitals.py:31-33 same-name snapshot output"
+        ],
+        "source_sha256": {
+          "tools/rpcs3_vitals.py": "14a7aa0cded5518574d4bda649d83aeae2fdcea76349420d22e6d82d7dfeb83a"
+        },
+        "evidence_kind": "source-review-only",
+        "dynamic_status": null,
+        "review_status": "accepted-source-only",
+        "limits": [
+          "Current source only reads memory; historical write observations in the module docstring are not a new native pass.",
+          "Each named HUD cache value remains not-run under P12; no actual health/death or invulnerability claim."
+        ],
+        "reviewer": "root",
+        "acceptance": "Root read both complete tools. Waypoint parser reads retained frames and emits derived reports; vitals tool performs guarded live PINE reads only. Four named cache scalars retain their own pending semantic cases; parser/inspector support is not additional visual controls. No dynamic promotion."
+      },
+      "inventory_file": "presentation/tool-supplement-reviewed-groups.json",
+      "policy": "Exact accepted source alias only; no visual status or authoritative-vitality claim."
+    },
+    "sym_8f1159166574ab2743ebad11": {
+      "id": "sym_8f1159166574ab2743ebad11",
+      "namespace": "python-source-supplement",
+      "kind": "binding",
+      "owner": "snapshot",
+      "name": "maximum_shield",
+      "location": {
+        "file": "tools/rpcs3_vitals.py",
+        "line": 24,
+        "column": 37
+      },
+      "source_file_sha256": "14a7aa0cded5518574d4bda649d83aeae2fdcea76349420d22e6d82d7dfeb83a",
+      "group_id": "pyc_a60c83a5b71c2c11983be4ac",
+      "source_review": {
+        "proposal_id": "presentation-vitals-alias-maximum_shield",
+        "namespace": "python_named_syntax_review_group",
+        "source_ids": [
+          "pyc_a60c83a5b71c2c11983be4ac"
+        ],
+        "source_file": "tools/rpcs3_vitals.py",
+        "proposed_classification": "source_alias",
+        "review_owner": "presentation",
+        "reason": "This exact variable is one of four big-endian float32 reads from the observed HUD cache and is returned unchanged under the same snapshot field. It aliases the existing named cache case, not authoritative actor vitality.",
+        "go_source_ids": [],
+        "semantic_case_ids": [
+          "presentation::rpcs3_vitals.snapshot.maximum_shield"
+        ],
+        "source_evidence": [
+          "tools/rpcs3_vitals.py:21-30 read/decode/range guards",
+          "tools/rpcs3_vitals.py:31-33 same-name snapshot output"
+        ],
+        "source_sha256": {
+          "tools/rpcs3_vitals.py": "14a7aa0cded5518574d4bda649d83aeae2fdcea76349420d22e6d82d7dfeb83a"
+        },
+        "evidence_kind": "source-review-only",
+        "dynamic_status": null,
+        "review_status": "accepted-source-only",
+        "limits": [
+          "Current source only reads memory; historical write observations in the module docstring are not a new native pass.",
+          "Each named HUD cache value remains not-run under P12; no actual health/death or invulnerability claim."
+        ],
+        "reviewer": "root",
+        "acceptance": "Root read both complete tools. Waypoint parser reads retained frames and emits derived reports; vitals tool performs guarded live PINE reads only. Four named cache scalars retain their own pending semantic cases; parser/inspector support is not additional visual controls. No dynamic promotion."
+      },
+      "inventory_file": "presentation/tool-supplement-reviewed-groups.json",
+      "policy": "Original syntax occurrence ID, independently checked against current AST and unchanged file hash; no Go declaration or visual result."
+    },
+    "pyc_8199ce851a47664c1ccb653c": {
+      "id": "pyc_8199ce851a47664c1ccb653c",
+      "namespace": "python_named_syntax_review_group",
+      "file": "tools/rpcs3_vitals.py",
+      "kind": "binding",
+      "binding": "snapshot.shield",
+      "name": "shield",
+      "occurrences": 1,
+      "source_occurrences": [
+        {
+          "id": "sym_f51a40368b3e4bb5960dcf6d",
+          "line": 24,
+          "column": 29
+        }
+      ],
+      "classification": "pending_tool_scope_and_consumer_review",
+      "review_owner": "root",
+      "owner_basis": "Coordinator triage; runtime diagnostic vs offline tool scope unresolved",
+      "scoped_case_source_links": [],
+      "limit": "Repeated syntax in one function is a review group, not a proven shared semantic field or a live experiment.",
+      "source_file_sha256": "14a7aa0cded5518574d4bda649d83aeae2fdcea76349420d22e6d82d7dfeb83a",
+      "source_review": {
+        "proposal_id": "presentation-vitals-alias-shield",
+        "namespace": "python_named_syntax_review_group",
+        "source_ids": [
+          "pyc_8199ce851a47664c1ccb653c"
+        ],
+        "source_file": "tools/rpcs3_vitals.py",
+        "proposed_classification": "source_alias",
+        "review_owner": "presentation",
+        "reason": "This exact variable is one of four big-endian float32 reads from the observed HUD cache and is returned unchanged under the same snapshot field. It aliases the existing named cache case, not authoritative actor vitality.",
+        "go_source_ids": [],
+        "semantic_case_ids": [
+          "presentation::rpcs3_vitals.snapshot.shield"
+        ],
+        "source_evidence": [
+          "tools/rpcs3_vitals.py:21-30 read/decode/range guards",
+          "tools/rpcs3_vitals.py:31-33 same-name snapshot output"
+        ],
+        "source_sha256": {
+          "tools/rpcs3_vitals.py": "14a7aa0cded5518574d4bda649d83aeae2fdcea76349420d22e6d82d7dfeb83a"
+        },
+        "evidence_kind": "source-review-only",
+        "dynamic_status": null,
+        "review_status": "accepted-source-only",
+        "limits": [
+          "Current source only reads memory; historical write observations in the module docstring are not a new native pass.",
+          "Each named HUD cache value remains not-run under P12; no actual health/death or invulnerability claim."
+        ],
+        "reviewer": "root",
+        "acceptance": "Root read both complete tools. Waypoint parser reads retained frames and emits derived reports; vitals tool performs guarded live PINE reads only. Four named cache scalars retain their own pending semantic cases; parser/inspector support is not additional visual controls. No dynamic promotion."
+      },
+      "inventory_file": "presentation/tool-supplement-reviewed-groups.json",
+      "policy": "Exact accepted source alias only; no visual status or authoritative-vitality claim."
+    },
+    "sym_f51a40368b3e4bb5960dcf6d": {
+      "id": "sym_f51a40368b3e4bb5960dcf6d",
+      "namespace": "python-source-supplement",
+      "kind": "binding",
+      "owner": "snapshot",
+      "name": "shield",
+      "location": {
+        "file": "tools/rpcs3_vitals.py",
+        "line": 24,
+        "column": 29
+      },
+      "source_file_sha256": "14a7aa0cded5518574d4bda649d83aeae2fdcea76349420d22e6d82d7dfeb83a",
+      "group_id": "pyc_8199ce851a47664c1ccb653c",
+      "source_review": {
+        "proposal_id": "presentation-vitals-alias-shield",
+        "namespace": "python_named_syntax_review_group",
+        "source_ids": [
+          "pyc_8199ce851a47664c1ccb653c"
+        ],
+        "source_file": "tools/rpcs3_vitals.py",
+        "proposed_classification": "source_alias",
+        "review_owner": "presentation",
+        "reason": "This exact variable is one of four big-endian float32 reads from the observed HUD cache and is returned unchanged under the same snapshot field. It aliases the existing named cache case, not authoritative actor vitality.",
+        "go_source_ids": [],
+        "semantic_case_ids": [
+          "presentation::rpcs3_vitals.snapshot.shield"
+        ],
+        "source_evidence": [
+          "tools/rpcs3_vitals.py:21-30 read/decode/range guards",
+          "tools/rpcs3_vitals.py:31-33 same-name snapshot output"
+        ],
+        "source_sha256": {
+          "tools/rpcs3_vitals.py": "14a7aa0cded5518574d4bda649d83aeae2fdcea76349420d22e6d82d7dfeb83a"
+        },
+        "evidence_kind": "source-review-only",
+        "dynamic_status": null,
+        "review_status": "accepted-source-only",
+        "limits": [
+          "Current source only reads memory; historical write observations in the module docstring are not a new native pass.",
+          "Each named HUD cache value remains not-run under P12; no actual health/death or invulnerability claim."
+        ],
+        "reviewer": "root",
+        "acceptance": "Root read both complete tools. Waypoint parser reads retained frames and emits derived reports; vitals tool performs guarded live PINE reads only. Four named cache scalars retain their own pending semantic cases; parser/inspector support is not additional visual controls. No dynamic promotion."
+      },
+      "inventory_file": "presentation/tool-supplement-reviewed-groups.json",
+      "policy": "Original syntax occurrence ID, independently checked against current AST and unchanged file hash; no Go declaration or visual result."
+    }
+  },
+  "groups": "presentation/tool-supplement-reviewed-groups.json",
+  "groups_sha256": "b386d3114a4de0eb95f8f7dc12cf77f29c35b458cf3f1ea6eb7bb0dee30ad160",
+  "root_ledger_sha256": "7ca29dbffd94fe23f38a5bfa0341f4a77f3a837664d2b4418cbec299956e6ee8",
+  "visual_status_change": false
+}

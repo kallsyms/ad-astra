@@ -1,0 +1,76 @@
+{
+  "cold": {
+    "image": "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+    "host_config": {
+      "CapAdd": [
+        "CAP_SYS_PTRACE"
+      ],
+      "SecurityOpt": null,
+      "Ulimits": [],
+      "ShmSize": 2147483648,
+      "IpcMode": "private",
+      "Privileged": false,
+      "NanoCpus": 8000000000,
+      "Memory": 0,
+      "MemorySwap": 0,
+      "PidsLimit": null,
+      "Sysctls": null,
+      "Runtime": "runc"
+    },
+    "env": {
+      "NVIDIA_DRIVER_CAPABILITIES": "all",
+      "XDG_CONFIG_HOME": "/run/client",
+      "DISPLAY": ":99",
+      "RPCS3_BIN": "/run/bin/rpcn34/rpcs3",
+      "RPCS3_RUNTIME_LOG": "/run/client/rpcs3/RPCS3.log",
+      "QT_QPA_PLATFORM_PLUGIN_PATH": "/usr/plugins/platforms",
+      "PULSE_SERVER": "unix:/run/pulse/native"
+    },
+    "working_dir": "",
+    "entrypoint": [
+      "/bin/bash"
+    ],
+    "cmd": [
+      "/run/prepare-client.sh"
+    ]
+  },
+  "bounty": {
+    "image": "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+    "host_config": {
+      "CapAdd": [
+        "CAP_SYS_PTRACE"
+      ],
+      "SecurityOpt": [
+        "seccomp=unconfined"
+      ],
+      "Ulimits": [],
+      "ShmSize": 2147483648,
+      "IpcMode": "private",
+      "Privileged": false,
+      "NanoCpus": 0,
+      "Memory": 0,
+      "MemorySwap": 0,
+      "PidsLimit": null,
+      "Sysctls": null,
+      "Runtime": "runc"
+    },
+    "env": {
+      "RPCS3_RUNTIME_LOG": "/run/client/rpcs3/RPCS3.log",
+      "DISPLAY": ":99",
+      "PULSE_SERVER": "unix:/run/world-clock019/pulse020/native",
+      "XDG_RUNTIME_DIR": "/tmp/runtime-root",
+      "NVIDIA_VISIBLE_DEVICES": "all",
+      "NVIDIA_DRIVER_CAPABILITIES": "all",
+      "XDG_CONFIG_HOME": "/run/client",
+      "QT_QPA_PLATFORM_PLUGIN_PATH": "/usr/plugins/platforms",
+      "RPCS3_BIN": "/run/bin/rpcn34/rpcs3"
+    },
+    "working_dir": "",
+    "entrypoint": [
+      "/bin/bash"
+    ],
+    "cmd": [
+      "/run/prepare-client006.sh"
+    ]
+  }
+}

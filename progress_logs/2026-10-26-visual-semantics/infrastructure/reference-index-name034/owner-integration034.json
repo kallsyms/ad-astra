@@ -1,0 +1,87 @@
+{
+  "id": "environment-reference-index-owner-integration034",
+  "review_id": "root-reference-index-name034",
+  "scope_line": 2569,
+  "owner_inventory": "progress_logs/2026-10-26-visual-semantics/environment/inventory.json",
+  "before_sha256": "af5462d2028e35b51740b6fea24ad8c8e1912a111ae919fae16252a9082fc1a4",
+  "after_sha256": "7016aa4b41146b19fc7a4b259abf13ca75b7e6a4912149f9cd604814d8c7fda9",
+  "only_changed_production_field_index": 6,
+  "all_siblings_and_top_sections_deep_equal": true,
+  "historical_ids_types_runtime_grade_lane_disposition_counts_held": true,
+  "before_row": {
+    "id": "ENV.FIELD.GlobalActivityState.InsertionPoint",
+    "source": "v2/internal/bap/global_activity_state.go",
+    "line": 120,
+    "type": "GlobalActivityState",
+    "field": "InsertionPoint",
+    "go_type": "int32",
+    "group": "ENV-G03",
+    "disposition": "visual-candidate",
+    "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+    "encoding_units_null": "required u10, native -1..1022, +1 bias",
+    "claim": "Authored activity/bubble selection and initial insertion/spawn; content-dependent world or objective behavior.",
+    "experiment": "ENV-G03",
+    "runtime_status": "not-run",
+    "consumer_evidence": [
+      "notes/global-activity-state.md:104",
+      "native001d8470 validates count, accepts selector-1/0, rejects positive selectors",
+      "native00c3d6fc checkpoint ordinal resolution",
+      "v2/internal/bap/activity_global_definition.go:42"
+    ],
+    "ast_id": "sym_9feff15915097de4ccfe8c79"
+  },
+  "after_row": {
+    "id": "ENV.FIELD.GlobalActivityState.InsertionPoint",
+    "source": "v2/internal/bap/global_activity_state.go",
+    "line": 120,
+    "type": "GlobalActivityState",
+    "field": "InsertionPoint",
+    "go_type": "int32",
+    "group": "ENV-G03",
+    "disposition": "visual-candidate",
+    "reason": "Use the established world-controller reference operand role instead of the spatial insertion-point interpretation. Frozen identity, nativeN/lane, visual-candidate disposition and operation behavior are held.",
+    "encoding_units_null": "required u10, native -1..1022, +1 bias",
+    "claim": "Required10-bit biased reference operand at native S01+54. Native bootstrap copies the supplied value into pending reference+0 and+8; later production echoes Current.Index. Current Go ReferenceIndex retains JSON InsertionPoint. General Ordinal/Index equivalence and spatial insertion effects are not established; dormant CurrentReference.Ordinal behavior remains unchanged.",
+    "experiment": "ENV-G03",
+    "runtime_status": "not-run",
+    "consumer_evidence": [
+      "infrastructure/reference-index-name034/native-role034.json:exact bootstrap stores, later Current.Index echo and original naming provenance",
+      "infrastructure/reference-index-name034/result-proposal034.json:28-file exact mechanical recovery and full S01/legacy JSON compatibility",
+      "notes/global-activity-state.md:current ReferenceIndex role and explicit general Ordinal/Index distinction"
+    ],
+    "ast_id": "sym_9feff15915097de4ccfe8c79",
+    "prior_source_assessment_before_reference_index034": {
+      "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+      "claim": "Authored activity/bubble selection and initial insertion/spawn; content-dependent world or objective behavior.",
+      "consumer_evidence": [
+        "notes/global-activity-state.md:104",
+        "native001d8470 validates count, accepts selector-1/0, rejects positive selectors",
+        "native00c3d6fc checkpoint ordinal resolution",
+        "v2/internal/bap/activity_global_definition.go:42"
+      ]
+    },
+    "current_symbol": "GlobalActivityState.ReferenceIndex",
+    "current_field": "ReferenceIndex",
+    "legacy_json_name": "InsertionPoint",
+    "source_contract_reference_index034": {
+      "review_id": "root-reference-index-name034",
+      "root_scope_adjudication_line": 2569,
+      "review_status": "accepted-source-only",
+      "classification": "lane",
+      "source_contract_status": "qualified_reference_operand_name",
+      "scope": "S01+54 seeds the world-controller reference operand; exact bootstrap duplicates it to reference+0/+8 and later server feedback echoes Current.Index. This does not establish a spatial insertion point.",
+      "evidence": "infrastructure/reference-index-name034/result-proposal034.json",
+      "evidence_sha256": "a049c6f2e698322a7239e6e92c254447021b19dd035a3d53c4c7e1f09ef8c0f5",
+      "limits": [
+        "Historical frozen label/case/source IDs retained; no recensus.",
+        "Legacy JSON InsertionPoint, type/default/width/bounds/wire held.",
+        "Policy InitialInsertion and dormant CurrentReference.Ordinal assignment are unchanged.",
+        "General C15 Ordinal and Index remain distinct.",
+        "NativeN/lane/disposition/counts held; retained Tower reference24 observation gives no new visual grade or experiment."
+      ],
+      "no_new_visual_acceptance": true
+    }
+  },
+  "new_native_cases_or_grade": false,
+  "source_runtime_ledger_master_edits": false
+}

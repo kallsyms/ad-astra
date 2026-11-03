@@ -1,0 +1,295 @@
+package bap
+
+// Private adapter for one first-Warrens Taniks expression input. Ordinary
+// mission admission, combat, authority normalization and queued writes remain
+// unchanged. No guest memory write or mission-state fixture is installed.
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"math"
+	"strings"
+	"time"
+)
+
+const taniksArgumentName uint32 = 0xddb0f48b
+
+var taniksArgumentActor = StorySensorKey{0xb4046ff3, 2, 9}
+
+type taniksArgumentCapture struct {
+	// These are the actual retained native float words from reader041. They
+	// qualify the caller's observation, not a server-derived default value.
+	OriginalBits   []uint32 `json:"original_bits"`
+	NativeProofSHA string   `json:"native_proof_sha256"`
+}
+
+type taniksArgumentBaseline struct {
+	Base    visualProbeBaseline
+	Actor   ActorSensorState
+	Held    [32]byte
+	Capture taniksArgumentCapture
+	Step    uint8
+	Blocked bool
+}
+
+func taniksArgumentBits(bits []uint32) ([4]float32, error) {
+	var values [4]float32
+	if len(bits) != len(values) {
+		return values, fmt.Errorf("exactly four retained float words required")
+	}
+	for i, word := range bits {
+		values[i] = math.Float32frombits(word)
+		if math.IsNaN(float64(values[i])) || math.IsInf(float64(values[i]), 0) {
+			return values, fmt.Errorf("nonfinite captured expression input")
+		}
+	}
+	return values, nil
+}
+
+func taniksArgumentRequest(request visualSemanticsProbeRequest) error {
+	if !strings.HasPrefix(request.CaseID, "TANIKS-UI042-") || request.Scope != "activity" ||
+		request.Domain != "taniks_argument" || request.Catalog != "shadow-thief" ||
+		request.Registry != taniksArgumentActor.Key || request.Family != 2 ||
+		request.SensorName != "sq_boss__boss" || len(request.SetupState) != 0 ||
+		request.DeadlineUnixMilli > time.Now().Add(3*time.Second).UnixMilli() {
+		return fmt.Errorf("exact bounded first-Taniks private request required")
+	}
+	switch request.Action {
+	case "inspect", "restore":
+		if request.Field != "" || len(request.Value) != 0 || len(request.Parameters) != 0 {
+			return fmt.Errorf("read or restoration cannot supply replacement fields")
+		}
+	case "capture":
+		var capture taniksArgumentCapture
+		if request.Field != "" || len(request.Value) != 0 || visualProbeDecode(request.Parameters, &capture) != nil {
+			return fmt.Errorf("capture requires only actual native original float words")
+		}
+		proof, err := hex.DecodeString(capture.NativeProofSHA)
+		if err != nil || len(proof) != sha256.Size {
+			return fmt.Errorf("native proof SHA256 required")
+		}
+		_, err = taniksArgumentBits(capture.OriginalBits)
+		return err
+	case "publish":
+		if request.Field != "/Commands/Entries/0/Key/Values" || len(request.Parameters) != 0 {
+			return fmt.Errorf("only the captured named-input vector can change")
+		}
+		var bits []uint32
+		if err := visualProbeDecode(request.Value, &bits); err != nil {
+			return err
+		}
+		_, err := taniksArgumentBits(bits)
+		return err
+	default:
+		return fmt.Errorf("only inspect, capture, one contrast and one restoration are supported")
+	}
+	return nil
+}
+
+// Called only while the existing Session.mu is held, including by the actual
+// queued writer. Core identity and the first-boss mission context stay live.
+func taniksArgumentScope(session *Session, core *selectedAccountCore) ([32]byte, error) {
+	if session == nil || core == nil || session.selectedCore != core || !session.selectedCoreOwned ||
+		core.Catalog != "shadow-thief" || core.Selection != installedStrikeActivities[305].Selection ||
+		core.Role != SelectedAccountPrimaryStream || session.resourceJoinRole != SelectedAccountPrimaryStream ||
+		session.resourceJoinGeneration == 0 || session.resourceJoin == nil ||
+		session.resourceJoin.Identity != core.Join.Identity || session.resourceJoin.ServiceToken != core.Join.ServiceToken ||
+		core.PlayerCharacterKey != core.Join.Identity.CharacterKey || core.Story == nil || !core.Story.Started {
+		return [32]byte{}, errStoryPublicationScope
+	}
+	wire := session.restorationWire()
+	playerKey := core.primaryPlayerSensorKey()
+	player := core.Senses[playerKey]
+	if wire.current == nil || wire.current.Index != 64 || wire.pendingScene != nil ||
+		wire.handoff && !wire.purgeReceived || player.Sensor != playerKey || player.Sequence == 0 ||
+		player.LoadEpoch != wire.sensorEpoch || player.PlayerState == nil ||
+		player.PlayerState.Core.ContentOrdinal != 8 || !player.PlayerState.Core.Ready() || !player.PlayerState.Core.Started() {
+		return [32]byte{}, errStoryPublicationScope
+	}
+	actor, ok := core.MissionAuthority[taniksArgumentActor].(ActorSensorState)
+	if !ok || !actor.Enabled || actor.Generation == nil || *actor.Generation == 0 || actor.Route != nil || actor.Passengers != nil {
+		return [32]byte{}, errStoryPublicationScope
+	}
+	life, hasLife := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	squad, hasSquad := core.MissionAuthority[StorySensorKey{taniksArgumentActor.Key, 1, 8}].(SquadSensorState)
+	if !hasLife || !hasSquad || squad.Generation == nil || *squad.Generation == 0 {
+		return [32]byte{}, errStoryPublicationScope
+	}
+	held, err := json.Marshal([]any{core.Join.Identity, core.Selection, life, squad})
+	return sha256.Sum256(held), err
+}
+
+func taniksArgumentState(baseline taniksArgumentBaseline, step uint8) (ActorSensorState, error) {
+	if step > 2 {
+		return ActorSensorState{}, fmt.Errorf("completed Taniks input sequence")
+	}
+	bits := append([]uint32(nil), baseline.Capture.OriginalBits...)
+	if step == 1 {
+		bits[0] = 0
+		if math.Float32frombits(baseline.Capture.OriginalBits[0]) == 0 {
+			bits[0] = math.Float32bits(0.5)
+		}
+	}
+	values, err := taniksArgumentBits(bits)
+	if err != nil {
+		return ActorSensorState{}, err
+	}
+	state := baseline.Actor
+	if step == 0 {
+		return state, nil
+	}
+	state.Commands = &ActorCommandChanges{Revision: uint32(step), StartingCursor: 0,
+		Entries: []*ActorCommand{{Key: ActorArgumentCommand{Name: taniksArgumentName, Values: values},
+			Value: ActorEmptyValue{Schema: 0x808007b3}}}}
+	return state, nil
+}
+
+type taniksArgumentGuard struct {
+	Base             visualProbePublicationGuard
+	Held             [32]byte
+	Before, Prepared [32]byte
+	preparedPassed   *bool
+}
+
+func (guard taniksArgumentGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if err := guard.Base.validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	held, err := taniksArgumentScope(session, core)
+	if err != nil || held != guard.Held {
+		return errStoryPublicationScope
+	}
+	current, err := json.Marshal(core.MissionAuthority[taniksArgumentActor])
+	if err != nil {
+		return err
+	}
+	digest := sha256.Sum256(current)
+	if !*guard.preparedPassed && digest == guard.Before {
+		return nil
+	}
+	if digest == guard.Prepared {
+		*guard.preparedPassed = true
+		return nil
+	}
+	return errStoryPublicationScope
+}
+
+// The canonical activity adapter enters with Session.mu locked. This helper
+// releases that lock on every path and reuses the ordinary deferred projector.
+func (fixture *visualProbeFixture) applyTaniksArgumentLocked(request visualSemanticsProbeRequest, activity *activityInstance, session *Session) (any, error) {
+	core, wire := session.selectedCore, session.restorationWire()
+	unlockError := func(err error) (any, error) { session.mu.Unlock(); return nil, err }
+	if err := taniksArgumentRequest(request); err != nil {
+		return unlockError(err)
+	}
+	held, err := taniksArgumentScope(session, core)
+	if err != nil {
+		return unlockError(err)
+	}
+	actor := core.MissionAuthority[taniksArgumentActor].(ActorSensorState)
+	current, err := json.Marshal(actor)
+	if err != nil {
+		return unlockError(err)
+	}
+	contextRecord := map[string]any{"session_id": session.id, "catalog": core.Catalog, "selection": core.Selection,
+		"activity": activity.id, "generation": session.resourceJoinGeneration, "occurrence": core.PhaseScenes.occurrence,
+		"epoch": wire.sensorEpoch, "current": *wire.current, "character_key": fmt.Sprintf("%016x", core.Join.Identity.CharacterKey),
+		"actor": json.RawMessage(current), "sensor_sequence": wire.sensorSequence, "response_context": wire.responseContext}
+	if request.Action == "inspect" {
+		session.mu.Unlock()
+		return contextRecord, nil
+	}
+	if request.ExpectedSessionID != session.id || request.BaselineID == "" {
+		return unlockError(fmt.Errorf("exact inspected session and baseline ID required"))
+	}
+	if fixture.TaniksBaselines == nil {
+		fixture.TaniksBaselines = map[string]taniksArgumentBaseline{}
+	}
+	if request.Action == "capture" {
+		if _, exists := fixture.TaniksBaselines[request.BaselineID]; exists || actor.Commands != nil {
+			return unlockError(fmt.Errorf("fresh baseline with no authored command vector required"))
+		}
+		var frozen ActorSensorState
+		// Initial Commands is nil, so this is ordinary struct decoding, not an
+		// invented JSON representation of the ActorCommandKey/Value unions.
+		if err := visualProbeDecode(current, &frozen); err != nil {
+			return unlockError(err)
+		}
+		var capture taniksArgumentCapture
+		_ = visualProbeDecode(request.Parameters, &capture) // validated above
+		baseline := taniksArgumentBaseline{Base: visualProbeBaseline{Session: session, Core: core, Activity: activity,
+			Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence, Epoch: wire.sensorEpoch,
+			Current: *wire.current, Key: taniksArgumentActor, Domain: request.Domain, State: current}, Actor: frozen, Held: held, Capture: capture}
+		fixture.TaniksBaselines[request.BaselineID] = baseline
+		contextRecord["captured_native"] = capture
+		session.mu.Unlock()
+		return contextRecord, nil
+	}
+	baseline, exists := fixture.TaniksBaselines[request.BaselineID]
+	if !exists || baseline.Blocked || baseline.Step >= 2 || baseline.Held != held {
+		return unlockError(fmt.Errorf("capture absent, completed, changed or uncertain; no resend"))
+	}
+	baseGuard := visualProbePublicationGuard{Baseline: baseline.Base, DeadlineUnixMilli: request.DeadlineUnixMilli}
+	if err := baseGuard.validateStoryPublication(session, core); err != nil {
+		return unlockError(err)
+	}
+	expected, err := taniksArgumentState(baseline, baseline.Step)
+	if err != nil {
+		return unlockError(err)
+	}
+	expectedJSON, _ := json.Marshal(expected)
+	if string(expectedJSON) != string(current) || baseline.Step == 0 && request.Action != "publish" || baseline.Step == 1 && request.Action != "restore" {
+		return unlockError(fmt.Errorf("exact command predecessor or ordered operation changed"))
+	}
+	desired, err := taniksArgumentState(baseline, baseline.Step+1)
+	if err != nil {
+		return unlockError(err)
+	}
+	if request.Action == "publish" {
+		var supplied []uint32
+		_ = visualProbeDecode(request.Value, &supplied)
+		values := desired.Commands.Entries[0].Key.(ActorArgumentCommand).Values
+		for i, value := range values {
+			if math.Float32bits(value) != supplied[i] {
+				return unlockError(fmt.Errorf("only the predetermined x contrast with original y/z/w is permitted"))
+			}
+		}
+	}
+	prepared, _ := json.Marshal(desired)
+	guard := taniksArgumentGuard{Base: baseGuard, Held: held, Before: sha256.Sum256(current),
+		Prepared: sha256.Sum256(prepared), preparedPassed: new(bool)}
+	command := storySensorCommand{Role: 1, Registry: taniksArgumentActor.Key, Name: "sq_boss__boss", Family: 2,
+		State: desired, PublicationGuard: guard}
+	contextRecord["before"], contextRecord["requested"] = json.RawMessage(current), json.RawMessage(prepared)
+	contextRecord["captured_native"], contextRecord["step"] = baseline.Capture, baseline.Step+1
+	// Block before releasing the session and entering any uncertain writer path.
+	baseline.Blocked = true
+	fixture.TaniksBaselines[request.BaselineID] = baseline
+	session.mu.Unlock()
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "request": request,
+		"request_sha256": fixture.RequestSHA, "planned_unix_milli": time.Now().UnixMilli(), "result": contextRecord})
+	ctx, cancel := visualProbeRequestContext(request)
+	defer cancel()
+	if err := activity.projectStoryCommands(ctx, "taniks-input/"+request.CaseID, []storySensorCommand{command}); err != nil {
+		return contextRecord, err
+	}
+	session.mu.Lock()
+	defer session.mu.Unlock()
+	committed := core.MissionAuthority[taniksArgumentActor]
+	actual, err := json.Marshal(committed)
+	contextRecord["committed"] = committed
+	contextRecord["sensor_sequence_after"], contextRecord["response_context_after"] = wire.sensorSequence, wire.responseContext
+	if err != nil || sha256.Sum256(actual) != guard.Prepared {
+		return contextRecord, fmt.Errorf("whole writer returned without exact expected authority; no resend")
+	}
+	baseline.Step++
+	baseline.Blocked = false
+	fixture.TaniksBaselines[request.BaselineID] = baseline
+	if record, err := committed.record(false); err == nil {
+		contextRecord["committed_record_bits"], contextRecord["committed_record_hex"] = record.Bits, hex.EncodeToString(record.Data)
+		contextRecord["committed_record_evidence"] = "re-encoded retained authority; original S05 trace required independently"
+	}
+	return contextRecord, nil
+}

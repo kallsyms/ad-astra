@@ -1,0 +1,353 @@
+package bap
+
+// This exact-instance recovery leaf exists only in the explicitly authorized
+// disposable earned-Scout build. Normal production has no restore selector or
+// runtime test flag. All fresh ownership/admission and remaining mechanics stay
+// in the ordinary mission adapter.
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"sync"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+const earnedDreadPatrolInstanceID = "dread-patrol-c26771dedb6ecb4b5e69e2190eca030f"
+const earnedDreadPatrolOwner = "generated-destination/generated-destination:titan-light8"
+const earnedDreadPatrolSnapshotSHA = "6e50d1b055cfc8d1c222d6c207b797a3a1edfcce1f17789535748d4f44e99e39"
+const earnedDreadPatrolOriginalScriptSHA = "bd374ad118b49964d84573befaac7ba63bd19d3f9eec2b0e937b0e87e764739d"
+const earnedDreadPatrolScriptSHA = "bd374ad118b49964d84573befaac7ba63bd19d3f9eec2b0e937b0e87e764739d"
+const earnedDreadPatrolDefinitionSHA = "f66e06cbf943234e487107ce063418cf78a036bc4562b7b28ef3a1b86bc303f7"
+
+var earnedDreadPatrolClaim struct {
+	sync.Mutex
+	main *Session
+}
+
+// Only the launch selector is substituted here. The explicit fixture migration
+// was prepared offline from current reducer replay; all original67 events and25
+// receipts remain unchanged. No claim is made that offline outputs reached RPCS3.
+func (s *Session) earnedDreadPatrolLaunchID(ctx context.Context, selection DirectorSelection, owner, ordinaryID string) (string, error) {
+	definition, known := activityDefinitions[selection]
+	if !known || definition.Kind != "dread-patrol" {
+		return ordinaryID, nil
+	}
+	if selection != dreadPatrolSelection || owner != earnedDreadPatrolOwner || s.server == nil || s.server.Store == nil ||
+		!s.server.RequireAuthentication || s.authenticatedAccountID != "generated-destination" {
+		return "", fmt.Errorf("disposable Dread Patrol selection or authenticated owner mismatch")
+	}
+	account, character, err := s.accountProjectionState(ctx)
+	if err != nil {
+		return "", err
+	}
+	if account.ID != "generated-destination" || character.ID != "generated-destination:titan-light8" || character.RuntimeKeyHex != "2000000011f35ec8" {
+		return "", fmt.Errorf("disposable Dread Patrol character mismatch")
+	}
+	data, err := s.server.Store.LoadGameState(ctx, earnedDreadPatrolInstanceID)
+	if err != nil {
+		return "", err
+	}
+	if fmt.Sprintf("%x", sha256.Sum256(data)) != earnedDreadPatrolSnapshotSHA {
+		return "", fmt.Errorf("disposable Dread Patrol prepared current-reducer earned snapshot changed or is absent")
+	}
+	var saved game.Snapshot
+	if err := json.Unmarshal(data, &saved); err != nil {
+		return "", err
+	}
+	beacons, ok := saved.State["beacons"].([]any)
+	if saved.ID != earnedDreadPatrolInstanceID || saved.Owner != owner || saved.Activity != "dread-patrol" ||
+		saved.ActivityHash != selection.ActivityHash || saved.Revision != 68 || saved.ScriptHash != earnedDreadPatrolOriginalScriptSHA ||
+		saved.DefinitionHash != earnedDreadPatrolDefinitionSHA || len(saved.Pending) != 0 || saved.State["phase"] != "race" ||
+		saved.State["scene"] != "mausoleum" || saved.State["sceneEpoch"] != float64(2) || saved.State["observationEpoch"] != float64(1) ||
+		!ok || len(beacons) != 3 || beacons[0] != true || beacons[1] != true || beacons[2] != false ||
+		saved.State["scoutComplete"] != true || saved.State["raceComplete"] != false || saved.State["raceArmed"] != true ||
+		saved.State["huntGroup"] != float64(0) || saved.State["completed"] != false || saved.State["interrupted"] != false || saved.State["needsRestore"] != false {
+		return "", fmt.Errorf("disposable Dread Patrol is not the explicit migrated beacon0/1 and Scout continuation")
+	}
+	mission, ok := definition.gameDefinition()
+	if !ok || fmt.Sprintf("%x", sha256.Sum256([]byte(mission.Source))) != earnedDreadPatrolScriptSHA {
+		return "", fmt.Errorf("disposable Dread Patrol script mismatch")
+	}
+	mission.ActivityHash = selection.ActivityHash
+	probe, err := game.OpenDefinition(ctx, "disposable-dread-patrol-capabilities", owner, mission, nil)
+	if err != nil || probe.Snapshot().DefinitionHash != earnedDreadPatrolDefinitionSHA {
+		return "", fmt.Errorf("disposable Dread Patrol capabilities mismatch: %v", err)
+	}
+	for _, id := range []string{"created", "dread-patrol/scout/1/0/1/2/1", "dread-patrol/scout/1/0/1/2/2", "dread-patrol/timer/1/0/4/1792041164645", "dread-patrol/timer/2/1/10/1792048881266", "dread-patrol/timer/2/1/11/1792048882266", "dread-patrol/timer/2/1/12/1792048883266", "dread-patrol/timer/2/1/13/1792048884266", "dread-patrol/timer/2/1/14/1792048885266", "dread-patrol/timer/2/1/15/1792048886266", "dread-patrol/timer/2/1/16/1792048887266", "dread-patrol/timer/2/1/17/1792048888266", "dread-patrol/timer/2/1/18/1792048889266", "dread-patrol/timer/2/1/9/1792048880266", "opening-ready", "strike/0/0/1/8/scene.ready/hull", "strike/1/0/1/8/object/beacon0/1/1", "strike/1/0/1/8/object/beacon0/1/2", "strike/1/1/1/152/scene.ready/mausoleum", "strike/1/1/1/8/scene.ready/hull", "strike/2/1/1/152/object/beacon1/1/1", "strike/2/1/1/152/object/beacon1/1/2", "strike/2/1/1/152/object/beacon1/2/3", "strike/observation/restart/activity-47ed8be5-b24f-4984-b2b6-55aa7926eed0", "strike/trigger-report/2000000011f35ec8/2fe3797f/29/66/958502281"} {
+
+		seen, err := s.server.Store.GameEventSeen(ctx, earnedDreadPatrolInstanceID, id, saved.Revision)
+		if err != nil || !seen {
+			return "", fmt.Errorf("disposable Dread Patrol missing durable %s receipt: %v", id, err)
+		}
+	}
+	for _, check := range []struct {
+		table string
+		count int
+	}{
+		{"game_events", 68}, {"game_event_receipts", 25}, {"activity_awards", 0}, {"activity_pending_rewards", 0}, {"activity_pending_stack_awards", 0},
+	} {
+		var count int
+		if err := s.server.Store.DB().QueryRowContext(ctx, "SELECT count(*) FROM "+check.table+" WHERE instance_id=?", earnedDreadPatrolInstanceID).Scan(&count); err != nil || count != check.count {
+			return "", fmt.Errorf("disposable Dread Patrol history or reward count mismatch for %s: %v", check.table, err)
+		}
+	}
+	for _, original := range []struct {
+		revision uint64
+		sha256   string
+	}{
+		{1, "287ab920e60633abe390c3852889a7974da99b2111f00133c92f56ae2521951b"},
+		{2, "3a3696fbe7bf3fe2511a7726942f31b49b9affb2e9216f68ef27abd9bdf05598"},
+		{3, "c4389c343efff8ea96584bc6eb5a8c5583e2f39cd53e1a825169c1d4182d614b"},
+		{4, "2d8b6e79becd88fc4cf9ad66c1f204f42da291365b0a056b16ec9a3362843c48"},
+		{5, "6d3fd91cc56d3c433c4e390954e2450b0175416cb27ed83cfe5910fd30f490e7"},
+		{6, "ef23909810b3f750151d077056e9941170b11816980766d43f8f9862c80afa5e"},
+		{7, "caec86320aaa03922104609440546cb143ca3778fdfcce8beb1267fe9c10930f"},
+		{8, "a304c6f59329d093e8f9450bae7cb160246a2be9287dae831558a4d41eba0a10"},
+		{9, "bde1975d82b813b64aa63f92d4979eb0e9d17d51d592d8d1a111e05796169fab"},
+		{10, "0b2850d03be2992369300cadb0850aa20e8350ae4e62ebf339a0bfe4c69b6cbf"},
+		{11, "34d325a36d42c7a40a6e7861aa4536e4ae5263de7de57636473cce4d087a42ac"},
+		{12, "6231623aabb5588e54e3a2bc5531939e45e3728e512c1b1aa9f0d2c6fd1c4f81"},
+		{13, "226f69b86bf5e4c1108204939274e863db562d96341a0dede4b3ed06d31d935c"},
+		{14, "944b1831429fe25758628860dac791136e40dadb743095ea9068148903396400"},
+		{15, "9eceabb109347ea4d4d89cc0420c86464aa888b98d71f45b5e7e01f6a8bd7bda"},
+		{16, "f9dd8f9fe17c3f2a471a99375c6a16cae2be0d77ceed23d8d88f9998e007fdf7"},
+		{17, "e7c03bba8f8c068a0432db82e97112cd461020f44cc6510a129bb8784483f4fc"},
+		{18, "f010f697fc96e2389d041e216ac473833d57ccacc43ad69c15304277463c161d"},
+		{19, "8934e2a3397f9d8d4c1c11b3c5cc001bab05a44dd3d81b565dfd1ab5b48d82bb"},
+		{20, "bfc5f1bcc1e9f66f7a5b35beff1f2cf75a50a975cc7d3a8d44db85c3107176ab"},
+		{21, "db6cc47e6734d2f81123e377fd1fcfa536ebe609203e0ccf0a2f537b4f05427a"},
+		{22, "8224bea4dfc3f93831a3b867b441839e9947735e6d51fbc4b8b611b304255dea"},
+		{23, "ed58c0f7f12c2dcf1b14b0eb93c17ba2960e759fa2d62b539dcd4e5edf81de66"},
+		{24, "117e073682060fb0674c344642522d2388573bd52e8a9f68c6f43285faf676a8"},
+		{25, "0a5c54dbeb5e93b95714ae0af587b5db32318366f7588d473f2e82b5bd6b1cc6"},
+		{26, "c78af57fcf6b646bcbf73bf4db6faad27edb22220745f45c5a6191c3e01df44c"},
+		{27, "dd6d9db532818d35cadc886cca4c0fda10d8e8c6a52378c74beee710b5a74064"},
+		{28, "f6d4353d52c4aa397dee037cf81bd2af73ecddc1d3ec10489c0081ea0218e82d"},
+		{29, "510128e6114d7fbe8ca73c2871dbd205a03f2beda2da199d5dba6c3148208105"},
+		{30, "054556d9b620d22e441aaa7ef6b3d79ddcda1f5778d61925d76adddca586b1cf"},
+		{31, "851abc2b89eced0527e84b93f5946f02ec186413347532f55b9319d148653a10"},
+		{32, "e0b0b1b2ea03cdec9a3e3fe29eedb0a454b1e9c7b4bd3208a0dc587d61c37ec9"},
+		{33, "f37bcd113d5910251c7025ff0772a07b99281b43443b6b489bf3b2f69457e1cf"},
+		{34, "c36757d287115623d6642c4576b07467c5499c5bd719122f2fb8f16b48e0ffc8"},
+		{35, "cfe9259149c43f6910679a2d4b76c09df82b21d9ce38fd9378b4d5be328a5039"},
+		{36, "0fa508d1d4788087558c65189afffee008be58777dd49ef395fd93d29b609f99"},
+		{37, "319089f9bfb2e3f23132b771ad6b93f5804efd252ecea9b04421dd6e64d6e125"},
+		{38, "907e4f462b33987d1613f18e996a0cfa355070ab236adb8c01a4f453d7796882"},
+		{39, "77a5d6f6ba2703e7aa4cdb6b6552f624ab522535d9d8bdb518c2229d3ee7afa1"},
+		{40, "ff5f1617edf186bd172187aa36b5434d60c00048d10e9d237e55170e37617327"},
+		{41, "2c18679e9d6064c2714b3eed104b4a5b54c6c1d6daa21f0e221c6f106a516882"},
+		{42, "e54c77cfece971167373012edf9fa56c89330eea580528dc77306eb623617ead"},
+		{43, "879266d971c442e8671df3b655eb09baf0a2e6c2c851a2ceda222bf276566ca0"},
+		{44, "cd4bc8ee4111a445871eb20f76acfa98a3dabcdbf7e9c598b0d00e40a81ee40e"},
+		{45, "e37eec0afb41bec774bb0ad7c439a9eb44b29998a28475929705515aacb61f5e"},
+		{46, "7ac06845d999783b0a068596e9db4fb7f77236517aad26b574013a07bf4bd59c"},
+		{47, "2fcd9ddacdfb01a59011aecb1b373d77a7d974c762b28ac1f5a89298ad0f2e1e"},
+		{48, "f85b850493ed754dad1d45a8eb159b55bdd0863f2a9d2fa26c8134647a020bd3"},
+		{49, "82ca7d6680ec93156634b58ede2f4bc2ba7513d782cd6c147a7b3a3db207f7dd"},
+		{50, "358a43287b3cc112e93ddd7ae8a12460a1316720ffe5d3ba67b3f51680641c4a"},
+		{51, "322f0ee395e21979e5c28c443f653eaed210d68ac1747a05c5d91a5c04209f98"},
+		{52, "3834aa950a6172c67d6eb0d1be12590b66fbfeb98e82e8a4a9a2bf4bbf24f2c9"},
+		{53, "7a05932d3c28624754a9334c7b935c0077bef7f785622f9fff91f205fcd9a493"},
+		{54, "2a3e34782e38253a0270ff72b82a163913dc8ddaf34ba1f7eea83e47b87f838c"},
+		{55, "8c1a6c801470fb8a8556ddd2b0395072639a4697b96a2a00bfea53b0d18595ee"},
+		{56, "1f0bc52f62ae22c19ec8cf9cefd4c499d4f0d650f5ff64507af5c44ac591b392"},
+		{57, "f2de97bbdbfaa19dc6edbce7c18699de052e7458c457849ae3fdd56e1871d91d"},
+		{58, "9d93c312e5d9e1f224682a622e95fa497542814d5dbcbfa288e6b4a779d95d0c"},
+		{59, "7b8a6b6fdf1aca0643d1315146d4acac781d89a7e85cf87c43f61f8fd14c9b3a"},
+		{60, "6aa7ed932c64bc6f82e3e54a700f859986db547f9b1d2b5a2b84c62778ec91b3"},
+		{61, "aef157e8c5aed5fe1fd54b9dd697ddb3faa9ccef8ea990e1cc0f0045270b66dd"},
+		{62, "1b13f441b598c9151bf9128c1132e2be9acf49d5df0f0d3f9d7e87b16afe46c7"},
+		{63, "df2bcd957a5c34d279bef42f3ef26669751477c8b199ae06a1c3193cdd7148bb"},
+		{64, "09f371d9af5c1439cd11d6076a79d337c0a467db3e0eca7c8e7ded352ba94fc6"},
+		{65, "3273ce934dc0adfca89cc04bc6d0aca0656072768c1a73f6fad5e90015eb8d43"},
+		{66, "4471a0e20279611b7716ef90a562bd6923809685396eb4c6647e265aebf30c84"},
+		{67, "75984e1b22809ca1f89fa6db1f75ffdee9a7f396841d4c3d7dc2fee89398720c"},
+		{68, "2fc95506b891d861441e1f196cd8d1d8e7a8b4e700472e520d883a3cba9d527f"},
+	} {
+		var event string
+		if err := s.server.Store.DB().QueryRowContext(ctx, "SELECT event_json FROM game_events WHERE instance_id=? AND revision=?", earnedDreadPatrolInstanceID, original.revision).Scan(&event); err != nil {
+			return "", err
+		}
+		if fmt.Sprintf("%x", sha256.Sum256([]byte(event))) != original.sha256 {
+			return "", fmt.Errorf("disposable Dread Patrol original earned journal changed at %d", original.revision)
+		}
+	}
+	earnedDreadPatrolClaim.Lock()
+	defer earnedDreadPatrolClaim.Unlock()
+	if earnedDreadPatrolClaim.main != nil {
+		return "", fmt.Errorf("disposable Dread Patrol launch already claimed")
+	}
+	earnedDreadPatrolClaim.main = s
+	return earnedDreadPatrolInstanceID, nil
+}
+
+// A fresh leased C03 creates a new manager and ordinary source avatar. No
+// retired native core, authority, allocation, clock or transport is copied.
+func (s *Session) earnedDreadPatrolAdmission(selection DirectorSelection, definition *ActivityGlobalDefinition) (bool, missionStats, error) {
+	if selection != dreadPatrolSelection || s.selectedAccountStreamRole() != SelectedAccountPrimaryStream {
+		return false, missionStats{}, nil
+	}
+	main := s.associatedMain()
+	s.mu.Lock()
+	leased := s.resourceServiceOwned
+	s.mu.Unlock()
+	if main == nil || !leased {
+		return false, missionStats{}, fmt.Errorf("disposable Dread Patrol admission has no authenticated main lease")
+	}
+	earnedDreadPatrolClaim.Lock()
+	claimed := earnedDreadPatrolClaim.main == main
+	earnedDreadPatrolClaim.Unlock()
+	activity := main.missionInstance()
+	if !claimed || activity == nil {
+		return false, missionStats{}, fmt.Errorf("disposable Dread Patrol admission does not own the saved launch")
+	}
+	activity.mu.Lock()
+	defer activity.mu.Unlock()
+	if activity.id != earnedDreadPatrolInstanceID || activity.owner != earnedDreadPatrolOwner ||
+		activity.selection != selection || activity.retired {
+		return false, missionStats{}, fmt.Errorf("disposable Dread Patrol admission does not own the saved launch")
+	}
+	if activity.game == nil {
+		return false, missionStats{}, fmt.Errorf("disposable Dread Patrol has no saved runtime")
+	}
+	var stats missionStats
+	rawStats, err := json.Marshal(activity.game.Snapshot().State["stats"])
+	if err != nil {
+		return false, missionStats{}, err
+	}
+	if err := json.Unmarshal(rawStats, &stats); err != nil {
+		return false, missionStats{}, err
+	}
+	definition.InitialLoad = InitialActivityLoadIdle
+	definition.InitialInsertion = 152
+	definition.InitialSpawnHash = EmptyDefinitionHash // Unchanged source Maus152 checkpoint default spawn; fresh physics still required.
+	return true, stats, nil
+}
+
+func earnedDreadPatrolAdapter(adapter *missionAdapter) *missionAdapter {
+	copy := *adapter
+	copy.Definition = dreadPolicy086Definition
+	copy.Input = func(ctx context.Context, activity *activityInstance, session *Session, request SelectedAccountRequest) error {
+		err := adapter.Input(ctx, activity, session, request)
+		// This exact checkpoint has no pending outbox. Preserve every ordinary
+		// ingress refusal before the inherited cold-Ready publication.
+		if err != nil {
+			return err
+		}
+		return activity.publishEarnedDreadPatrolColdReady(ctx, session)
+	}
+	copy.Startup = nil // Beacon0/1 and actual timed Scout stay earned; fresh race rearm/race/beacon2/hunt remain required.
+	copy.InitializeScene = func(core *selectedAccountCore, scene packageSceneDefinition) error {
+		if err := adapter.InitializeScene(core, scene); err != nil {
+			return err
+		}
+		if !core.earnedDreadPatrolRestore || scene.MapBubble != 19 || core.earnedDreadPatrolInitialized {
+			return nil
+		}
+		prepared := core.prepareMissionCommands()
+		// The exact saved scoreboard is earned state. Preserve the
+		// fresh admitted roster, clock and all unrelated scoreboard fields;
+		// fresh admission must not reset any of the earned statistics.
+		key := core.scoreboardSensorKey()
+		board := prepared.core.admissionScoreboard(key).(ActivityScoreboard)
+		if board.Players == nil || len(*board.Players) == 0 || (*board.Players)[0].CharacterKey == nil ||
+			*(*board.Players)[0].CharacterKey != core.Join.Identity.CharacterKey {
+			return fmt.Errorf("disposable Dread Patrol scoreboard lacks the fresh owned player")
+		}
+		values, err := missionStatisticValues(core.earnedDreadPatrolStats, true)
+		if err != nil {
+			return err
+		}
+		players := append([]ActivityScoreboardPlayer(nil), (*board.Players)...)
+		players[0].Statistics = &values
+		board.Players = &players
+		prepared.retain(key, board)
+		life := dreadPatrolLifetime(1)
+		// Preserve the fresh core's cold lifetime and exact saved scoreboard.
+		// Normal Resume invalidates old observations; beacons0/1 and earned Scout
+		// survive; remaining beacon/race/hunt projection remains ordinary.
+		life.MapBubble = scene.MapBubble
+		life.Phase = ActivityLifetimeInitial
+		prepared.retain(core.lifetimeSensorKey(), life)
+		prepared.commit(core)
+		// This mission already completed its original opening handshake. Use
+		// the normal player-readmission path for this newly admitted core so
+		// the retained outbox waits for fresh Started before scene restoration.
+		core.Story.PlayerReadmission = true
+		core.ResumedScene = 152
+		core.earnedDreadPatrolInitialized = true
+		return nil
+	}
+	return &copy
+}
+
+// A fresh cold lifetime needs its actual Ready publication before the client
+// can report Started. The normal reconnect path acknowledges only the player:
+// it assumes the previous mission lifetime is already playing. Keep that
+// readmission path and the retained outbox, but publish the missing cold phase
+// through the ordinary frozen lifetime/roster writer, without a game event.
+// Caller holds activity.mu after ordinary authenticated sensor ingress.
+func (a *activityInstance) publishEarnedDreadPatrolColdReady(ctx context.Context, session *Session) error {
+	const operation = "disposable-dread-patrol-cold-ready"
+	if session == nil || a.retired || a.id != earnedDreadPatrolInstanceID || a.sockets[0] != session {
+		return nil
+	}
+	session.mu.Lock()
+	core := session.selectedCore
+	current := session.towerBubble.current
+	plan := a.storyPending[operation]
+	samePlan := false
+	if plan != nil {
+		owner := plan.owners[1]
+		samePlan = owner != nil && owner.target == session && owner.core == core && owner.generation == session.resourceJoinGeneration
+	}
+	qualified := session.activity == a && session.restorationSocket == 1 && session.selectedCoreOwned && session.resourceServiceOwned &&
+		!session.closed.Load() && core != nil && core.earnedDreadPatrolRestore && core.Role == SelectedAccountPrimaryStream &&
+		core.Selection == dreadPatrolSelection && core.Published && core.ClientSceneInitialized && !core.PeerWithdrawn &&
+		(!core.MissionPublishing || samePlan) && core.PendingMissionSceneLoad == nil && core.Load.GoalPhase == 0 && !core.Publication.loadPending() &&
+		core.Story != nil && core.Story.PlayerReadmission && !core.Story.Ready && !core.Story.Started &&
+		current != nil && current.Index == 152 && current.Ordinal == 152 && session.resourceJoin != nil && session.resourceJoin.Identity == core.Join.Identity &&
+		core.PlayerCharacterKey == core.Join.Identity.CharacterKey
+	var lifetime ActivityLifetimeState
+	if qualified {
+		sensed, exists := core.Senses[core.primaryPlayerSensorKey()]
+		retained, typed := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+		qualified = exists && sensed.PlayerState != nil && sensed.PlayerState.Core.ContentOrdinal == 19 && sensed.PlayerState.Core.Ready() && !sensed.PlayerState.Core.Started() &&
+			typed && (retained.Phase == ActivityLifetimeInitial || samePlan && retained.Phase == ActivityLifetimeReady)
+		lifetime = retained
+	}
+	session.mu.Unlock()
+	if !qualified {
+		return nil
+	}
+	lifetime.Phase = ActivityLifetimeReady
+	if err := a.projectStoryCommands(ctx, operation, []storySensorCommand{{Role: 1, Registry: core.lifetimeSensorKey().Key,
+		Name: "lifetime", Family: 16, State: lifetime}}); err != nil {
+		return err
+	}
+	session.mu.Lock()
+	defer session.mu.Unlock()
+	if a.retired || a.sockets[0] != session || session.selectedCore != core || session.closed.Load() {
+		return errStoryStreamPending
+	}
+	core.Story.Ready = true
+	return nil
+}
+
+// Caller holds activity.mu and the normal admission/publication lock. The
+// ordinary durable Resume event invalidates old observations before attachment.
+func (s *Session) restartEarnedDreadPatrolObservations(activity *activityInstance, core *selectedAccountCore) error {
+	if !core.earnedDreadPatrolRestore || activity.id != earnedDreadPatrolInstanceID {
+		return nil
+	}
+	if s.lifetime == nil {
+		return fmt.Errorf("disposable Dread Patrol requires a live transport context")
+	}
+	if err := s.lifetime.Err(); err != nil {
+		return err
+	}
+	return activity.missionAdapter().Resume(s.lifetime, activity, s.id)
+}

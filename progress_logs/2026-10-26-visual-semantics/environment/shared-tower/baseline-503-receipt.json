@@ -1,0 +1,21 @@
+{
+  "closed_utc": "2026-10-27T04:34:22.251841+00:00",
+  "server_stopped": true,
+  "owned_row3_rpcS3_stopped": true,
+  "presentation_state": "Owner reports title only, no SignOn or BAP attempt",
+  "observed_boundary": "First SignOn POST returned503; no BAP; no unchanged retries",
+  "source_chain": "app/server.go352 unscoped Store.IssueLocalLogin -> db/auth.go49 CurrentAccount -> ErrAmbiguousAccount for two-account DB",
+  "classification": "Baseline local harness callback scoping limitation; not a native identity/name failure",
+  "trace": "/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/server/closed-run-001/decrypted_bap.jsonl",
+  "trace_bytes": 0,
+  "trace_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "db_snapshot": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/server/signon-503-closed.sqlite",
+  "db_sha256": "fa9643ce3f245088840405196ca3afa6d8c5639e620ee0bdcedf9a753cc5be77",
+  "counts": {
+    "accounts": 2,
+    "characters": 2,
+    "login_sessions": 0,
+    "activity_sessions": 0
+  },
+  "logs": "/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/server/closed-run-001/server-info.log"
+}

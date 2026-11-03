@@ -1,0 +1,11 @@
+# The Speaker164 convergence review
+
+No production or test change. Two decisions are corroborated and one remains unresolved; no new correction, reversal or oscillation. The [initial reading](initial-reading.json) predates comparison of the October22 and October23 reports; [decisions](decisions.json) records their stable boundaries.
+
+The declared five-scene closure still contains one placed movie796b3b8c:F6:0. Four relevant retained raw files were freshly rehashed remotely, and the previous complete typed census was reread. Nested F59/F60 declarations are not extra audio owners. No separate F1/F2/F5/F11/F40 owner is supplied by that closure, so no population/waves or competing VO/music commands are added. This is source ownership, not a new soundtrack identity claim.
+
+Original hardware result61603 precedes Started61607, Ended61638 and Retired61643. Result credit therefore remains before playback; retirement does not replace its producer. Insertion8/map1 remains distinct from film1/map0 and initial lifetime phaseb2b6296f. Existing Speaker-specific selected-writer tests distinguish failed result from failed Playing and preserve the committed result/frozen retry. Shared Hangar/Awoken repeated-C03 coverage remains separate from Speaker native playhead continuity.
+
+Two existing recording contact pages were viewed directly: explicit THE SPEAKER Level2 launch, then Tower195–197, Earth/cloud198–204 and black205–206. No responsive Orbit/Director appears before cutoff. The original11.444s Started→Ended interval is an early ending of unknown cause, not a natural-duration timer. Historical custom-server Orbit and THE DARK BEYOND acceptance remains separately scoped; generic postgame8 and precise original natural return remain qualified. See [evidence review](evidence-review.json).
+
+[Validation](validation.json) pins the activity and declared helper to321cf163. No unchanged-code tests/build were repeated; [combined checks](../../2026-10-23-mission-second-pass/integration-final/README.md) are inherited with their test-parser successor limits. Existing source/footage rereview is not independent new corroboration. The next useful discriminator is an original full natural retirement plus responsive destination, or Speaker-specific native replacement continuity if that claim is needed.

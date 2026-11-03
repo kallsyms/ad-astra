@@ -1,0 +1,51 @@
+{
+  "files": [
+    {
+      "path": "v2/internal/bap/world_load_state.go",
+      "before_path": "progress_logs/2026-10-26-visual-semantics/environment/membership-control-name105/world_load_state.go.before105.txt",
+      "before_sha256": "cb38276ba19bb151028f6a36492c65230bf5c796499ce92c2e892052ba273bc8",
+      "after_sha256": "b81172452bdbd457592597a58b8a205ef49c8802c57771ad2375ac566285d515",
+      "inverse_exact_before": true,
+      "after_path": "progress_logs/2026-10-26-visual-semantics/environment/membership-control-name105/world_load_state.go.after105b.txt"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint.go",
+      "before_path": "progress_logs/2026-10-26-visual-semantics/environment/membership-control-name105/checkpoint.go.before105.txt",
+      "before_sha256": "955285a6308f23392d9cc0b2f876f783781b95feecacaa116d1afa7a5d96dcd5",
+      "after_sha256": "9cc6fc0ede130316e414e036a3eb41d4f5189da67f30812fb636093b66ca91a8",
+      "inverse_exact_before": true,
+      "after_path": "progress_logs/2026-10-26-visual-semantics/environment/membership-control-name105/checkpoint.go.after105b.txt"
+    },
+    {
+      "path": "v2/internal/bap/activity_service_reconnect_test.go",
+      "before_path": "progress_logs/2026-10-26-visual-semantics/environment/membership-control-name105/activity_service_reconnect_test.go.before105.txt",
+      "before_sha256": "edf7ceeabe1db1b2c0a39155662b4dcc1682a36a7aeb4c944c47230ecf81a1cd",
+      "after_sha256": "5cfa98b99876c148042f306a9d41f6ba3343eec386f3231fc39dad30c949830b",
+      "inverse_exact_before": true,
+      "after_path": "progress_logs/2026-10-26-visual-semantics/environment/membership-control-name105/activity_service_reconnect_test.go.after105b.txt"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_acquisition_state_test.go",
+      "before_path": "progress_logs/2026-10-26-visual-semantics/environment/membership-control-name105/checkpoint_acquisition_state_test.go.before105b.txt",
+      "before_sha256": "954b6b190dc193c0872def815da3a1f1363c5ce0731765bcbb8c6939bb183c52",
+      "after_sha256": "d3048d637d4d8715a652ea990002a450503b121a2c360dbc6d2e3d150d75601b",
+      "inverse_exact_before": true,
+      "after_path": "progress_logs/2026-10-26-visual-semantics/environment/membership-control-name105/checkpoint_acquisition_state_test.go.after105b.txt"
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_global_lifetime_test.go",
+      "before_path": "progress_logs/2026-10-26-visual-semantics/environment/membership-control-name105/devils_lair_global_lifetime_test.go.before105b.txt",
+      "before_sha256": "2302974f3cf340a9ce1bd8e696fdf1f3eaad74e7c06765609cc516cd595d9e3a",
+      "after_sha256": "2826b0bd4b4285f1538ef4da91a7a783a566fb61f203ddfdd48e641f86c51032",
+      "inverse_exact_before": true,
+      "after_path": "progress_logs/2026-10-26-visual-semantics/environment/membership-control-name105/devils_lair_global_lifetime_test.go.after105b.txt"
+    }
+  ],
+  "scope": "Mechanical wire Unknown04 rename plus legacy JSON Counter and native-meaning caveat only; internal publicationClock, codec bias/order/defaults, behavior and frozen source/case IDs held.",
+  "new_tests": false,
+  "runtime": false,
+  "initial_check_failure": {
+    "snapshot": "/tmp/d1-membership-control-name105",
+    "cause": "Two additional existing test callers retained old Counter field references; production/JSON/wire compatibility passed. Corrected only those mechanical test references in105b."
+  }
+}

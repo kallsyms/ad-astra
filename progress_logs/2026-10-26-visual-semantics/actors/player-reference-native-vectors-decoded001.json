@@ -1,0 +1,247 @@
+{
+  "ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "vectors": [
+    {
+      "input": {
+        "name": "original",
+        "hex": "c7010012a48e22851e80",
+        "bits": 73
+      },
+      "reset": 1,
+      "authority_present": 1,
+      "fields": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "10",
+              "present": true,
+              "value": [
+                [
+                  {
+                    "offset": "30",
+                    "present": true,
+                    "value": {
+                      "selector_present": true,
+                      "handle": "80800952",
+                      "fields": [
+                        {
+                          "offset": "0",
+                          "present": true,
+                          "value": 1
+                        },
+                        {
+                          "offset": "4",
+                          "present": true,
+                          "value": 474286653
+                        }
+                      ]
+                    }
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "consumed_bits": 73,
+      "padding": 7
+    },
+    {
+      "input": {
+        "name": "null",
+        "hex": "cb010012a48e22851ee020017ca811c9dc500fffe0",
+        "bits": 163,
+        "player": {
+          "Registry": 2166136261,
+          "Family": -1,
+          "Index": -1
+        }
+      },
+      "reset": 1,
+      "authority_present": 1,
+      "fields": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2
+            },
+            {
+              "offset": "10",
+              "present": true,
+              "value": [
+                [
+                  {
+                    "offset": "30",
+                    "present": true,
+                    "value": {
+                      "selector_present": true,
+                      "handle": "80800952",
+                      "fields": [
+                        {
+                          "offset": "0",
+                          "present": true,
+                          "value": 1
+                        },
+                        {
+                          "offset": "4",
+                          "present": true,
+                          "value": 474286653
+                        }
+                      ]
+                    }
+                  }
+                ],
+                [
+                  {
+                    "offset": "30",
+                    "present": true,
+                    "value": {
+                      "selector_present": true,
+                      "handle": "808005f2",
+                      "fields": [
+                        {
+                          "offset": "0",
+                          "present": true,
+                          "value": 2
+                        },
+                        {
+                          "offset": "4",
+                          "present": true,
+                          "value": [
+                            {
+                              "offset": "0",
+                              "present": true,
+                              "value": 2166136261
+                            },
+                            {
+                              "offset": "4",
+                              "present": true,
+                              "value": 0
+                            },
+                            {
+                              "offset": "6",
+                              "present": true,
+                              "value": 32767
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "consumed_bits": 163,
+      "padding": 5
+    },
+    {
+      "input": {
+        "name": "owned",
+        "hex": "cb010012a48e22851ee020017ca4786c0e01b000a0",
+        "bits": 163,
+        "player": {
+          "Registry": 1200013536,
+          "Family": 12,
+          "Index": 5
+        }
+      },
+      "reset": 1,
+      "authority_present": 1,
+      "fields": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2
+            },
+            {
+              "offset": "10",
+              "present": true,
+              "value": [
+                [
+                  {
+                    "offset": "30",
+                    "present": true,
+                    "value": {
+                      "selector_present": true,
+                      "handle": "80800952",
+                      "fields": [
+                        {
+                          "offset": "0",
+                          "present": true,
+                          "value": 1
+                        },
+                        {
+                          "offset": "4",
+                          "present": true,
+                          "value": 474286653
+                        }
+                      ]
+                    }
+                  }
+                ],
+                [
+                  {
+                    "offset": "30",
+                    "present": true,
+                    "value": {
+                      "selector_present": true,
+                      "handle": "808005f2",
+                      "fields": [
+                        {
+                          "offset": "0",
+                          "present": true,
+                          "value": 2
+                        },
+                        {
+                          "offset": "4",
+                          "present": true,
+                          "value": [
+                            {
+                              "offset": "0",
+                              "present": true,
+                              "value": 1200013536
+                            },
+                            {
+                              "offset": "4",
+                              "present": true,
+                              "value": 13
+                            },
+                            {
+                              "offset": "6",
+                              "present": true,
+                              "value": 32773
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "consumed_bits": 163,
+      "padding": 5
+    }
+  ]
+}

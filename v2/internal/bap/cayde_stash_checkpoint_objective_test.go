@@ -165,7 +165,7 @@ func TestCaydeStashCheckpointObjectiveRestoresOnlyAfterFreshAdmission(t *testing
 	state = runtime.Snapshot().State
 	if !found || objective.Phase != 3 || state["phase"] != "climb" || state["bridgePowered"] != true ||
 		state["climbCheckpoint"] == true || state["selectedLift"] != "b" ||
-		life.SpawnOverrideSlice != 8 || life.SpawnPointName != 0x4fbe0667 {
+		life.SpawnOverrideSlice != 8 || life.SpawnGroupName != 0x4fbe0667 {
 		t.Fatal("fresh climb reentry lost the earned cue or advanced recovery", state, objective, life)
 	}
 	send("strike.trigger", map[string]any{"name": "checkpoint", "epoch": oldEpoch, "observationEpoch": oldObservation})

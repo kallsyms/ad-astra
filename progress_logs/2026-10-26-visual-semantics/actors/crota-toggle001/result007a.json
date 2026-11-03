@@ -1,0 +1,440 @@
+{
+  "id": "actors.crota_toggle_actual007a",
+  "status": "bounded_observational_A_B_with_native_input_restoration",
+  "proposed_result": "verified-observational",
+  "scope": "For this same Crota allocation and temper_shield_stun name, Toggle true admits the named input/row41 and shield-zero lowered upper-body posture; false removes it/row41 while Crota remains visibly upright at shield zero. No full A/B/A2 causal pass is claimed.",
+  "candidate_owner_rows": [
+    {
+      "case_id": "go.bap.ActorToggleCommand.NameHash",
+      "source_id": "sym_26658cdff28c7a23d38e6c33",
+      "owner_pointer": "actors/inventory.json#/fields/32",
+      "verified_scope": "Fixed1702f77d binds the installed named AI input and its qualified Crota recipient; hash was held."
+    },
+    {
+      "case_id": "go.bap.ActorToggleCommand.Enabled",
+      "source_id": "sym_19d82bc8fab9983d3e1f4b9d",
+      "owner_pointer": "actors/inventory.json#/fields/33",
+      "verified_scope": "Sole Boolean true/false removes/restores the retained named input and merged row41 mask; visible shield-zero posture differs in A/B."
+    },
+    {
+      "case_id": "enum.ActorCommandKeySchema.6",
+      "owner_pointer": "actors/inventory.json#/enums/6/values/6",
+      "verified_scope": "Actual Toggle command role in this named Crota input context; not13 independent union action meanings."
+    }
+  ],
+  "encoding_namespace": {
+    "native_zero_based_key_selector": 6,
+    "four_bit_wire_selector": 7,
+    "key_schema": "8080079f",
+    "empty_value_schema": "808007b3",
+    "name_hash": "1702f77d",
+    "name_preimage": "temper_shield_stun"
+  },
+  "runtime": {
+    "binary_sha256": "6a10a3e3ab1d75b89645b963da6a42eb3b6c58aff02373354ecada60e2180e14",
+    "source_digest": "6e14707c3df8916d61e05472adf1521b83969013da33a4cdd1f8f4326c60893e",
+    "server_container": "d1-visual-semantics-crota-toggle007-server",
+    "client_container": "d1-visual-semantics-crota-toggle005-client",
+    "namespace": 233,
+    "RPCN_row": 2,
+    "pid": 132,
+    "start_ticks": 1117681370,
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "game_version": "01.24",
+    "rpcs3_binary_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "guardian": 1140555776,
+    "source_files": {
+      "aim_fire012.py": "058f5d8e48c25df5f8d24a8934ded5a73bd26df918793d077f47b859dcf42bac",
+      "run_toggle023.py": "79c6d756a7e12cde8c22f3724db90bdc7b1dfeebdbeed43c02350ebbdd9efa91",
+      "wait_firing_readiness004.py": "77820bb3a5841f8936431cc59574b7d4d212b0b7672c729cc6531a5bf935d070",
+      "compare_when_ready009.py": "94e8548bcf9264b6bf34c3a335e7c9744c8aed2934d12b1bc739abdfa3834aba",
+      "clock_window002.py": "8c65b55dc954311fc37e5a88563e1bc38f3937d6df5904265aee1e66112d42ee",
+      "dose_contract001.py": "70b19f206ff0b6042cc230fb81cefde918a0ba1552beec6a65cf762f343b374f",
+      "fire_sequence005.py": "9a67be360f21f5a9dede31988d13e9ac6a4b5c71d766cde98891421661bc4f13",
+      "aim_fire009.py": "1f1cc028aa40e0fc2d3a46d7f39deb22a68d5408e443c09cfb5579769499a6dd",
+      "run_toggle020.py": "714bd9c6d325babb1acfec3b10af22905bdf13b1b7cd4ed5be6594c1eabca9e4",
+      "compare_when_ready007.py": "11f9b8f249b9f3fa9094d74764e0150fa5afbb38e774501cf14b7b244f0c080c",
+      "read_crota_toggle005.py": "496e9b7abc751e44af7a91291a01445d1b10befac2be9a3e63fbed730bd22156",
+      "selected_registry001.py": "77885beaaa9587320a24f2af789a2d429ac5b97fc61600b94e747b53dfefbd4f",
+      "wait_firing_readiness002.py": "2c77b8c1435778ec735cd1d3fcfdc1a899c84092725298a68e9ab228438ab707",
+      "toggle_contract001.py": "0934fcce61bc118212810575240e6cbff5405c825701e2d20fea354b2ac43b6d",
+      "aim_fire013.py": "f90f7966de6f8b5923ea21853d87f97290eade4624d1052f2db10ee6f04eef96",
+      "run_toggle024.py": "ba79232d4ed5cfe7101b499ede662bf092ab03a8f0f24bf69bc76e5892ee3854",
+      "wait_firing_readiness005.py": "7e4b1f76e8cd8dcab32d15b00fae493598aa9daecd0362701fbbbf5be62fb2b8",
+      "compare_when_ready010.py": "0f2ef9ce693a9c55f770df057c0992cd895398bf81dc9f632ecc4a4b682c656c",
+      "read_crota_toggle006.py": "3d280bb980a8c6161d824634af4ca42b58cce1be5de52fb6be1f0c0e57e1584a",
+      "unit_reference001.py": "736d63701b343eb50c68c1ec51c2111eb2a33df2a80cebabb87f9b56bcd68ed1",
+      "read_toggle_words001.py": "b9d01be0fb031b8dc7470260d226141cea9f153a3687e61dca6ef6500f5a05b8"
+    },
+    "source_compatibility": {
+      "parent_binary_sha256": "b66b5b20bf37436ae3077ae3592bfd72cbf1375edb53d7a3de51b24d973954f0",
+      "parent_source_digest": "be13883e2b5f3d6624f6c90223df42175df08e28e1351490141cb0636b97d0ff",
+      "binary_sha256": "6a10a3e3ab1d75b89645b963da6a42eb3b6c58aff02373354ecada60e2180e14",
+      "source_digest": "6e14707c3df8916d61e05472adf1521b83969013da33a4cdd1f8f4326c60893e",
+      "crota_encoded_commands_equal": true,
+      "private_fixture": "non_crota_population_zero"
+    },
+    "predeclared_comparison": {
+      "wall_cap": 150,
+      "heavy_rounds": 33,
+      "primary_ticks": 120,
+      "elapsed_and_pacing_relative_tolerance": 0.1,
+      "ammo_round_tolerance": 1
+    }
+  },
+  "static_consumer": {
+    "preparation": "progress_logs/2026-10-26-visual-semantics/actors/actor-toggle-crota-next-source-preparation001.json",
+    "installed_contract": "captures/ps3/analysis/20261007-encounter-workflow/crota-shield-stun-ai-contract.json",
+    "dispatch": "002892bc: key+4 chooses retained-set insert/remove for key+0 hash",
+    "mask": "00237718 resolves names against interface8108e51c; ordinal41 drives merged mask bit41",
+    "expected_graph": "00233b98 admits compiled graph96 from row41; authored Shield0 entry and Shield>0 recovery predicates. Active graph/task/status labels were not sampled."
+  },
+  "intervention": {
+    "actor": "cbf226c5:2:10",
+    "actor_generation": 1,
+    "outer_enabled": true,
+    "command_revisions": [
+      2,
+      3,
+      4
+    ],
+    "enabled_values": [
+      true,
+      false,
+      true
+    ],
+    "wire": "progress_logs/2026-10-26-visual-semantics/actors/crota-toggle001/actual007a/actual-wire.json",
+    "whole_B_and_restore_S05_companions": "Only target F2 and normal24c67333:15:0 gameplay-clock companion",
+    "native_initial_names_held_empty": true,
+    "retained_and_mask": "A count1/name1702f77d/mask0000020000000000 -> B count0/no active name/mask0 -> cleanup count1/name1702f77d/mask0000020000000000. Inactive raw tail is preserved."
+  },
+  "native_zero": {
+    "A-true": {
+      "controller_start": 1793512418.8999133,
+      "controller_end": 1793512430.233351,
+      "native_rows": 41,
+      "minimum_shield": 0.0,
+      "body_held": true,
+      "zero_count": 16,
+      "first_round_observed_ticks": [
+        0,
+        7
+      ],
+      "remaining_heavy_ticks_after_observed_first_round": [
+        157,
+        164
+      ],
+      "angle_bounds": [
+        [
+          0.15137074650697124,
+          0.1675897647550741
+        ],
+        [
+          -0.3624126868795487,
+          -0.35694596703820497
+        ]
+      ]
+    },
+    "B-false": {
+      "controller_start": 1793512439.0133264,
+      "controller_end": 1793512451.0710442,
+      "native_rows": 43,
+      "minimum_shield": 0.0,
+      "body_held": true,
+      "zero_count": 15,
+      "first_round_observed_ticks": [
+        32,
+        38
+      ],
+      "remaining_heavy_ticks_after_observed_first_round": [
+        158,
+        164
+      ],
+      "angle_bounds": [
+        [
+          0.15089397138765034,
+          0.15296851011899557
+        ],
+        [
+          -0.35518760132618954,
+          -0.35465960753213915
+        ]
+      ]
+    }
+  },
+  "actual_post_release_dose": {
+    "A": {
+      "time": 1793512430.4466643,
+      "loaded": {
+        "0": 11,
+        "1": 3,
+        "2": 16
+      },
+      "heavy_rounds": 33,
+      "primary_rounds": 61,
+      "source": "actual007a/joined-originals.json#/post_release_ammo"
+    },
+    "B": {
+      "time": 1793512451.6676471,
+      "loaded": {
+        "0": 12,
+        "1": 3,
+        "2": 15
+      },
+      "heavy_rounds": 34,
+      "primary_rounds": 60,
+      "source": "actual007a/joined-originals.json#/post_release_ammo"
+    }
+  },
+  "reported_threshold_dose": {
+    "A": {
+      "heavy": {
+        "slot": 2,
+        "rounds": 33,
+        "ticks": 164,
+        "wall_seconds": 5.656731367111206,
+        "pacing_hz": 28.99200781453264,
+        "clock_identity": [
+          1610636544,
+          30,
+          1023969417
+        ],
+        "first_tick": 3805,
+        "last_tick": 3969
+      },
+      "primary": {
+        "slot": 0,
+        "rounds": 59,
+        "ticks": 125,
+        "wall_seconds": 4.2309699058532715,
+        "pacing_hz": 29.544053203278672,
+        "clock_identity": [
+          1610636544,
+          30,
+          1023969417
+        ],
+        "first_tick": 3993,
+        "last_tick": 4118
+      }
+    },
+    "B": {
+      "heavy": {
+        "slot": 2,
+        "rounds": 33,
+        "ticks": 196,
+        "wall_seconds": 6.618219375610352,
+        "pacing_hz": 29.6152165524015,
+        "clock_identity": [
+          1610636544,
+          30,
+          1023969417
+        ],
+        "first_tick": 4375,
+        "last_tick": 4571
+      },
+      "primary": {
+        "slot": 0,
+        "rounds": 59,
+        "ticks": 122,
+        "wall_seconds": 4.117150068283081,
+        "pacing_hz": 29.632147960755773,
+        "clock_identity": [
+          1610636544,
+          30,
+          1023969417
+        ],
+        "first_tick": 4597,
+        "last_tick": 4719
+      }
+    },
+    "limit": "Reports end at the threshold sample before controller clear; final native ammo observations above account for release latency."
+  },
+  "original_timing_failure": {
+    "preserved": true,
+    "criterion": "Each segment total native elapsed and pacing within10% of A",
+    "heavy_total_ticks": [
+      164,
+      196
+    ],
+    "failed_total_ratio": 1.1951219512195121,
+    "interpretation": "A observed first round0..7ticks; B32..38ticks. Onset-aligned remaining intervals overlap157..164 vs158..164ticks; the extra32ticks are explained by weapon-ready latency. Actual ammunition differs by one round in each slot, within the declared match. Pacing stayed within~2.2%.",
+    "not_claimed": "Original automated comparison passed, changed preregistration retroactively, or full causal A/B/A2."
+  },
+  "originals": [
+    {
+      "path": "captures/rpcs3/analysis/20261101-crota-toggle007a/A-switch-zero-frame118.png",
+      "sha256": "3f594371f8e6d15f4e8adab1d5e652717f2ffd7e06874fbeec52bd9669ad81a2"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261101-crota-toggle007a/B-switch-zero-frame434.png",
+      "sha256": "23a7654f8d87f675a0089b5f5d340d41361822fd92c93276f971335fc98ec7b4"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261101-crota-toggle007a/A-heavy-zero-frame103.png",
+      "sha256": "8bac13a46c673db59a63861c98174a8c79da15be8052f9882047dc45199cca0d"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261101-crota-toggle007a/B-heavy-zero-frame418.png",
+      "sha256": "c0b12e20e39167db1be4856e66857ca9c3be0020ef438442d7e7263d2ecb62ba"
+    }
+  ],
+  "visual_event_anchor": {
+    "switch_journals": [
+      {
+        "leg": "A-true",
+        "triangle_finished": 1793512425.1304758,
+        "primary_hold_started": 1793512425.70413,
+        "indices": [
+          117,
+          118,
+          119
+        ],
+        "relative": [
+          7.8,
+          7.866666666666666,
+          7.933333333333334
+        ]
+      },
+      {
+        "leg": "B-false",
+        "triangle_finished": 1793512446.222733,
+        "primary_hold_started": 1793512446.693577,
+        "indices": [
+          433,
+          434,
+          435
+        ],
+        "relative": [
+          28.866666666666667,
+          28.933333333333334,
+          29.0
+        ]
+      }
+    ],
+    "scope": "One heavy-to-primary switch per leg; each entire logged switch window lies inside continuous complete native Shield0/Body1 observations. Selected unzoomed originals show that switch without ADS/muzzle-flash obstruction.",
+    "frame_time_limit": "Nominal MP4 PTS is recorder-process anchored, not an independently measured absolute first-frame timestamp. No frame-exact absolute native join claimed.",
+    "visible": "A upper torso/head is lower near platform; B is upright/higher with raised sword. Lower legs remain occluded."
+  },
+  "timeline": [
+    {
+      "kind": "ordinary_fire_finished",
+      "unix": 1793512431.7564237,
+      "monotonic": 11177902.1816324,
+      "label": "A-true",
+      "shield_zero": true,
+      "zero_sample_time": 1793512424.0079842,
+      "sustained_seconds": 22,
+      "native_rows": 44,
+      "minimum_shield": 0.0
+    },
+    {
+      "kind": "request_published",
+      "unix": 1793512431.8596268,
+      "monotonic": 11177902.28483593,
+      "label": "B-false",
+      "action": "publish",
+      "request_sha256": "297df6ba236c3935dcc5978758ec041ec40c8990b7342d488558895cdc65af4c"
+    },
+    {
+      "kind": "receipt",
+      "unix": 1793512431.9626844,
+      "monotonic": 11177902.387893572,
+      "label": "B-false",
+      "status": "written"
+    },
+    {
+      "kind": "native_applied",
+      "unix": 1793512432.166455,
+      "monotonic": 11177902.591663986,
+      "label": "B-false",
+      "pair": [
+        false,
+        false
+      ],
+      "sample_time": 1793512432.1495662
+    },
+    {
+      "kind": "known_action_failure",
+      "unix": 1793512452.6535118,
+      "monotonic": 11177923.078720504,
+      "error": "RuntimeError('comparison native elapsed or pacing differs by more than 10%')",
+      "last_written": false
+    },
+    {
+      "kind": "request_published",
+      "unix": 1793512452.8100848,
+      "monotonic": 11177923.235294044,
+      "label": "failure-restore",
+      "action": "restore",
+      "request_sha256": "ea8f976b99c703ac4748f975d3083cfb816e673c9bb299de268c541e5a9e2ace"
+    },
+    {
+      "kind": "receipt",
+      "unix": 1793512452.9650922,
+      "monotonic": 11177923.390301121,
+      "label": "failure-restore",
+      "status": "written"
+    },
+    {
+      "kind": "native_applied",
+      "unix": 1793512453.1239665,
+      "monotonic": 11177923.54917551,
+      "label": "failure-restore",
+      "pair": [
+        true,
+        true
+      ],
+      "sample_time": 1793512453.0847588
+    },
+    {
+      "kind": "guarded_cleanup_written",
+      "unix": 1793512453.1240876,
+      "monotonic": 11177923.549296236,
+      "positive_A2_claim": false
+    },
+    {
+      "kind": "trial_closed",
+      "unix": 1793512458.5454803,
+      "monotonic": 11177928.970689088,
+      "field_attempted": true,
+      "last_written": true,
+      "elapsed_bound_overrun": 0
+    }
+  ],
+  "cleanup": {
+    "written": true,
+    "native_true_observed": 1793512453.0847588,
+    "A2_firing": false,
+    "no_visual_restoration_effect_claim": true,
+    "owned_runtime_closed": true
+  },
+  "setup": {
+    "disclosed_synthetic_checkpoint": 5,
+    "private_non_crota_populations_omitted": true,
+    "crota_constructor_and_routing_unchanged": "actors/crota-toggle001/quiet-fixture001/source-equality.json",
+    "player_health_scale": 100,
+    "ammo_assistance": "Bounded reserve-only refill; loaded magazines were not written.",
+    "diagnostic_loadout": "Same installed weapon definitions/capacities and disclosed synthetic Attack700 source fixture, held across A/B.",
+    "no_enemy_health_or_shield_writes": true,
+    "no_earned_progress_or_reward_claim": true
+  },
+  "remaining_obligations": [
+    "Other input names/actors, all six slots and multiple sources/cohorts are not tested.",
+    "No definitive kneeling, animation/task identifier, duration, sword eligibility, or raid-completion claim.",
+    "No A2 firing/visible restoration was obtained; cleanup proves only written and native input restoration.",
+    "ActorSensorState.Enabled/Generation, generic Commands vectors, Performance and other type38 meanings stay separate."
+  ],
+  "raw_originals": {
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/crota-toggle001/evidence/toggle-compare007a/original.mp4",
+    "bytes": 18567524,
+    "sha256": "5fb6f348330008b5baac3a87b42f9ce14e80f4313ed255c1c59238208b1057cc"
+  },
+  "supporting_evidence": "progress_logs/2026-10-26-visual-semantics/actors/crota-toggle001/actual007a/",
+  "private_writer_fix": "progress_logs/2026-10-26-visual-semantics/actors/crota-toggle001/writer-guard002/review.json",
+  "prior_attempts_preserved": [
+    "quiet006-occluded-baseline006t.json",
+    "positive-A006u.json",
+    "writer-guard002/before002.stdout"
+  ]
+}

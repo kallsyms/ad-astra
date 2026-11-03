@@ -1,0 +1,23 @@
+{
+  "status": "stopped partial A/B; no semantic acceptance or retrospective membership proof",
+  "host": "a3950x",
+  "owner": "actors B / RPCN row5",
+  "containers": [
+    "d1-visual-semantics-actors-20261026-client",
+    "d1-visual-semantics-actors-20261026-server"
+  ],
+  "remote_root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/volume-inside003",
+  "binary_sha256": "d9d724b649b9e618a19c5c1c8e0dc4738aa914f27654e9235178f907ed18108d",
+  "fixture_sha256": "eda97518ed25303b09ad2f0c541c1e96f31976d3336710aaf86568ebf87fc8c9",
+  "approved_correction": "volume-inside-setup-boundary003.diff",
+  "rehearsal": "volume-inside-setup-boundary-preflight003.json",
+  "wrapper_sha256": "8865f44e75334af60e7667b3963b16c66656367796691b3561d5a3a6f3a54824",
+  "prior_attempts": {
+    "001": "setup-only, no request, EOF; sealed-setup-only-manifest.json",
+    "002": "setup-only, no request, pre-baseline contact count change; sealed-setup-only-manifest.json"
+  },
+  "runtime_warning": "Inspect existing process/controller before resuming; do not duplicate input or restart. Pre-treatment SetupNotReady now preserves healthy owned runtime; use same life with a fresh caseNNN namespace. Measured drift/uncertain publication still stops.",
+  "time": 1793222643.281868,
+  "sealed_manifest": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/volume-inside003/sealed-partial-manifest.json",
+  "sealed_manifest_sha256": "090df1fdb456864f6ec29a80f06c5c654cd4ef625d7ccb2b43c918517ec30041"
+}

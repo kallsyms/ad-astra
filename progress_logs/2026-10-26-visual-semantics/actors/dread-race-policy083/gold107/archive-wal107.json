@@ -1,0 +1,49 @@
+{
+  "scope": "Consistent SQLite backup includes closed102 WAL; no game/server/native restarted.",
+  "files": [
+    {
+      "source": "/home/nickgregory/d1-visual-semantics-20261026/actors/dread-race-policy083/server/working-goldApproach102.sqlite",
+      "bytes": 116391936,
+      "sha256": "90801257ea78817b3802d09f5574e76b770dd9fe311972ae3d9437b52995c1e9"
+    },
+    {
+      "source": "/home/nickgregory/d1-visual-semantics-20261026/actors/dread-race-policy083/server/working-goldApproach102.sqlite-wal",
+      "bytes": 1067112,
+      "sha256": "d70af00c7207ad7a3cfaca7830c8c7d213903f59a5dc333758b37d7e6e801185"
+    },
+    {
+      "source": "/home/nickgregory/d1-visual-semantics-20261026/actors/dread-race-policy083/server/working-goldApproach102.sqlite-shm",
+      "bytes": 32768,
+      "sha256": "51ab2590b62adcb077ff8eca8759621a7c105df20998811c3929992c12d27cba"
+    },
+    {
+      "source": "/dev/shm/d1-dread-policy083b-254/closedGold102-consistent.sqlite",
+      "bytes": 116408320,
+      "sha256": "66628a45c55380f0d90dce2898c0b209dd43f0e3d564774964ad904244bcec8e"
+    }
+  ],
+  "consistent_integrity": "ok",
+  "logical_revision": 76,
+  "logical_snapshot_sha256": "aae142f1c7b4e12047801b1dcfdcd58562ca77f54610b6d40d966f4e0c65268c",
+  "prior_refusal": "Raw clone stopped before creation on nonzero WAL. First readonly backup succeeded but strict3file equality refused because SQLite read-only WAL access can update SHM readmarks; no source SQL write was executed. No pre-backup SHM byte equality is claimed.",
+  "prepared_main_file_archive_is_not_final_logicalDB": true,
+  "source_cleanup": false,
+  "verified_NAS_targets": [
+    {
+      "destination": "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/dread-race-policy083/goldApproach102/final.sqlite-wal",
+      "bytes": 1067112,
+      "sha256": "d70af00c7207ad7a3cfaca7830c8c7d213903f59a5dc333758b37d7e6e801185"
+    },
+    {
+      "destination": "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/dread-race-policy083/goldApproach102/final.sqlite-shm",
+      "bytes": 32768,
+      "sha256": "51ab2590b62adcb077ff8eca8759621a7c105df20998811c3929992c12d27cba"
+    },
+    {
+      "destination": "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/dread-race-policy083/goldApproach102/consistent-final.sqlite",
+      "bytes": 116408320,
+      "sha256": "66628a45c55380f0d90dce2898c0b209dd43f0e3d564774964ad904244bcec8e"
+    }
+  ],
+  "prior_main_archive_scope": "final.sqlite alone is the raw prepared main file; use consistent-final.sqlite for logical final state, or restore all raw sqlite/WAL/SHM together."
+}

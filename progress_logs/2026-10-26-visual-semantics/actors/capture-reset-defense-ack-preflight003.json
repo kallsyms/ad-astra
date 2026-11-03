@@ -1,0 +1,382 @@
+{
+  "id": "actors::source.capture_ordinary_Ghost_ack_preflight003",
+  "source_sha256": "4af5b3da03e20758b42966a8f513afa66a8db65fa529d0912fa3fe0d4725b3e6",
+  "cases": [
+    {
+      "case": "success",
+      "kind": "success",
+      "requests": [
+        "CAPTURE001-A-capture",
+        "CAPTURE001-N-newer-same-false",
+        "CAPTURE001-B-equal-true",
+        "CAPTURE001-C-newer-true",
+        "CAPTURE001-D-equal-false",
+        "CAPTURE001-E-newer-false"
+      ],
+      "samples": 65,
+      "screenshots": 6,
+      "elapsed": 13.879999999999999,
+      "final_reset": 6,
+      "final_held": false
+    },
+    {
+      "case": "post_Ghost_view_success",
+      "kind": "success",
+      "requests": [
+        "CAPTURE001-A-capture",
+        "CAPTURE001-N-newer-same-false",
+        "CAPTURE001-B-equal-true",
+        "CAPTURE001-C-newer-true",
+        "CAPTURE001-D-equal-false",
+        "CAPTURE001-E-newer-false"
+      ],
+      "samples": 65,
+      "screenshots": 6,
+      "elapsed": 13.879999999999999,
+      "final_reset": 6,
+      "final_held": false
+    },
+    {
+      "case": "post_Ghost_delayed_success",
+      "kind": "success",
+      "requests": [
+        "CAPTURE001-A-capture",
+        "CAPTURE001-N-newer-same-false",
+        "CAPTURE001-B-equal-true",
+        "CAPTURE001-C-newer-true",
+        "CAPTURE001-D-equal-false",
+        "CAPTURE001-E-newer-false"
+      ],
+      "samples": 65,
+      "screenshots": 6,
+      "elapsed": 14.08,
+      "final_reset": 6,
+      "final_held": false
+    },
+    {
+      "case": "post_Ghost_missing_ack",
+      "kind": "refusal",
+      "error": "ordinary Ghost defense was not acknowledged within the setup bound",
+      "requests": [],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 3,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 4.000000000000002
+    },
+    {
+      "case": "post_Ghost_unstable",
+      "kind": "refusal",
+      "error": "owned fixed player pose/view changed",
+      "requests": [],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 3,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 0.6000000000000001
+    },
+    {
+      "case": "post_Ghost_owner_change",
+      "kind": "refusal",
+      "error": "wrong capture receiver class/definition/full owner",
+      "requests": [],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 3,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 0.4
+    },
+    {
+      "case": "wrong_receipt_session",
+      "kind": "refusal",
+      "error": "typed receipt does not match the qualified admission",
+      "requests": [
+        "CAPTURE001-A-capture"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 3,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 0.7000000000000001
+    },
+    {
+      "case": "wrong_binary",
+      "kind": "refusal",
+      "error": "publication refused/uncertain or binary changed",
+      "requests": [
+        "CAPTURE001-A-capture"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 3,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 0.7000000000000001
+    },
+    {
+      "case": "uncertain_writer",
+      "kind": "refusal",
+      "error": "publication refused/uncertain or binary changed",
+      "requests": [
+        "CAPTURE001-A-capture",
+        "CAPTURE001-N-newer-same-false"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 1.3800000000000003
+    },
+    {
+      "case": "contact_loss",
+      "kind": "refusal",
+      "error": "capture no longer has the same one eligible contact",
+      "requests": [
+        "CAPTURE001-A-capture",
+        "CAPTURE001-N-newer-same-false",
+        "CAPTURE001-B-equal-true"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": true,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 2.7600000000000002
+    },
+    {
+      "case": "elapsed_bound",
+      "kind": "refusal",
+      "error": "capture exceeded the bounded native elapsed interval",
+      "requests": [
+        "CAPTURE001-A-capture",
+        "CAPTURE001-N-newer-same-false"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 1.3800000000000003
+    },
+    {
+      "case": "owner_change",
+      "kind": "refusal",
+      "error": "wrong capture receiver class/definition/full owner",
+      "requests": [
+        "CAPTURE001-A-capture",
+        "CAPTURE001-N-newer-same-false"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 1.3800000000000003
+    },
+    {
+      "case": "pose_change",
+      "kind": "refusal",
+      "error": "owned fixed player pose/view changed",
+      "requests": [
+        "CAPTURE001-A-capture",
+        "CAPTURE001-N-newer-same-false"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 1.3800000000000003
+    },
+    {
+      "case": "scene_change",
+      "kind": "refusal",
+      "error": "owned Moon scene changed",
+      "requests": [
+        "CAPTURE001-A-capture",
+        "CAPTURE001-N-newer-same-false"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 1.3800000000000003
+    },
+    {
+      "case": "process_change",
+      "kind": "refusal",
+      "error": "owned process lifetime changed",
+      "requests": [
+        "CAPTURE001-A-capture",
+        "CAPTURE001-N-newer-same-false"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 1.3800000000000003
+    },
+    {
+      "case": "recorder_stops",
+      "kind": "refusal",
+      "error": "owned continuous original recorder is not active",
+      "requests": [
+        "CAPTURE001-A-capture",
+        "CAPTURE001-N-newer-same-false"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 1.3800000000000003
+    },
+    {
+      "case": "newer_control_resets",
+      "kind": "refusal",
+      "error": "same-false newer control unexpectedly reset elapsed progress",
+      "requests": [
+        "CAPTURE001-A-capture",
+        "CAPTURE001-N-newer-same-false"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 2.66
+    },
+    {
+      "case": "frozen_clock",
+      "kind": "refusal",
+      "error": "sensitive ordinary progress did not advance",
+      "requests": [
+        "CAPTURE001-A-capture"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 3,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 1.2800000000000002
+    },
+    {
+      "case": "wrong_container",
+      "kind": "recorder_refusal",
+      "error": "owned continuous original recorder is not active"
+    },
+    {
+      "case": "wrong_pid_command",
+      "kind": "recorder_refusal",
+      "error": "owned continuous original recorder is not active"
+    },
+    {
+      "case": "empty_video",
+      "kind": "recorder_refusal",
+      "error": "owned continuous original recorder is not active"
+    },
+    {
+      "case": "other_directory",
+      "kind": "recorder_refusal",
+      "error": "owned continuous original recorder is not active"
+    }
+  ],
+  "limit": "Read-only ordinary setup allows only the exact held deployment or expected positive defense latch. No forced acknowledgement or field publication on timeout. Existing within-block pose guards remain unchanged."
+}

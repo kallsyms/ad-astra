@@ -1,0 +1,254 @@
+{
+  "status": "passed",
+  "scenarios": [
+    {
+      "mode": "success",
+      "status": "passed",
+      "requests": [
+        {
+          "action": "capture",
+          "case_id": "P07-MASK-017-capture",
+          "expect": {
+            "activity_id": "moon-patrol-7e39094aba977873d9e1ac730f7e74be",
+            "character_key_hex": "2000000021f35ec8",
+            "current_hash_hex": "811c9dc5",
+            "deadline": 1793098082515,
+            "epoch": 0,
+            "expires_unix_milli": 1793098046365,
+            "generation": 1,
+            "group": 0,
+            "hardware_sha256": "4f8901fe62c2c338d8bc7bb017982378f2b4feaca70ace89f5380b66a49e28cd",
+            "occurrence": 1,
+            "previous_mask": 1,
+            "session_id": "activity-16cbab77-6a3c-43a0-b7b3-c623c8821b7f"
+          },
+          "mask": 1
+        },
+        {
+          "action": "publish",
+          "case_id": "P07-MASK-017-A-control",
+          "expect": {
+            "activity_id": "moon-patrol-7e39094aba977873d9e1ac730f7e74be",
+            "character_key_hex": "2000000021f35ec8",
+            "current_hash_hex": "811c9dc5",
+            "deadline": 1793098082515,
+            "epoch": 0,
+            "expires_unix_milli": 1793098046465,
+            "generation": 1,
+            "group": 0,
+            "hardware_sha256": "4f8901fe62c2c338d8bc7bb017982378f2b4feaca70ace89f5380b66a49e28cd",
+            "occurrence": 1,
+            "previous_mask": 1,
+            "session_id": "activity-16cbab77-6a3c-43a0-b7b3-c623c8821b7f"
+          },
+          "mask": 1
+        },
+        {
+          "action": "publish",
+          "case_id": "P07-MASK-017-B-zero",
+          "expect": {
+            "activity_id": "moon-patrol-7e39094aba977873d9e1ac730f7e74be",
+            "character_key_hex": "2000000021f35ec8",
+            "current_hash_hex": "811c9dc5",
+            "deadline": 1793098082515,
+            "epoch": 0,
+            "expires_unix_milli": 1793098047165,
+            "generation": 1,
+            "group": 0,
+            "hardware_sha256": "4f8901fe62c2c338d8bc7bb017982378f2b4feaca70ace89f5380b66a49e28cd",
+            "occurrence": 1,
+            "previous_mask": 1,
+            "session_id": "activity-16cbab77-6a3c-43a0-b7b3-c623c8821b7f"
+          },
+          "mask": 0
+        },
+        {
+          "action": "restore",
+          "case_id": "P07-MASK-017-A-restore",
+          "expect": {
+            "activity_id": "moon-patrol-7e39094aba977873d9e1ac730f7e74be",
+            "character_key_hex": "2000000021f35ec8",
+            "current_hash_hex": "811c9dc5",
+            "deadline": 1793098082515,
+            "epoch": 0,
+            "expires_unix_milli": 1793098047865,
+            "generation": 1,
+            "group": 0,
+            "hardware_sha256": "4f8901fe62c2c338d8bc7bb017982378f2b4feaca70ace89f5380b66a49e28cd",
+            "occurrence": 1,
+            "previous_mask": 0,
+            "session_id": "activity-16cbab77-6a3c-43a0-b7b3-c623c8821b7f"
+          },
+          "mask": 1
+        }
+      ],
+      "final_mask": 1,
+      "batch_status": "completed_for_offline_review",
+      "explicit_restore": true,
+      "output": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/P07-offline-hostflow-check-002/success",
+      "synthetic_offline_only": true
+    },
+    {
+      "mode": "capture_failure_after_B",
+      "status": "passed",
+      "requests": [
+        {
+          "action": "capture",
+          "case_id": "P07-MASK-017-capture",
+          "expect": {
+            "activity_id": "moon-patrol-7e39094aba977873d9e1ac730f7e74be",
+            "character_key_hex": "2000000021f35ec8",
+            "current_hash_hex": "811c9dc5",
+            "deadline": 1793098082515,
+            "epoch": 0,
+            "expires_unix_milli": 1793098046365,
+            "generation": 1,
+            "group": 0,
+            "hardware_sha256": "4f8901fe62c2c338d8bc7bb017982378f2b4feaca70ace89f5380b66a49e28cd",
+            "occurrence": 1,
+            "previous_mask": 1,
+            "session_id": "activity-16cbab77-6a3c-43a0-b7b3-c623c8821b7f"
+          },
+          "mask": 1
+        },
+        {
+          "action": "publish",
+          "case_id": "P07-MASK-017-A-control",
+          "expect": {
+            "activity_id": "moon-patrol-7e39094aba977873d9e1ac730f7e74be",
+            "character_key_hex": "2000000021f35ec8",
+            "current_hash_hex": "811c9dc5",
+            "deadline": 1793098082515,
+            "epoch": 0,
+            "expires_unix_milli": 1793098046465,
+            "generation": 1,
+            "group": 0,
+            "hardware_sha256": "4f8901fe62c2c338d8bc7bb017982378f2b4feaca70ace89f5380b66a49e28cd",
+            "occurrence": 1,
+            "previous_mask": 1,
+            "session_id": "activity-16cbab77-6a3c-43a0-b7b3-c623c8821b7f"
+          },
+          "mask": 1
+        },
+        {
+          "action": "publish",
+          "case_id": "P07-MASK-017-B-zero",
+          "expect": {
+            "activity_id": "moon-patrol-7e39094aba977873d9e1ac730f7e74be",
+            "character_key_hex": "2000000021f35ec8",
+            "current_hash_hex": "811c9dc5",
+            "deadline": 1793098082515,
+            "epoch": 0,
+            "expires_unix_milli": 1793098047165,
+            "generation": 1,
+            "group": 0,
+            "hardware_sha256": "4f8901fe62c2c338d8bc7bb017982378f2b4feaca70ace89f5380b66a49e28cd",
+            "occurrence": 1,
+            "previous_mask": 1,
+            "session_id": "activity-16cbab77-6a3c-43a0-b7b3-c623c8821b7f"
+          },
+          "mask": 0
+        },
+        {
+          "action": "restore",
+          "case_id": "P07-MASK-017-A-cleanup",
+          "expect": {
+            "activity_id": "moon-patrol-7e39094aba977873d9e1ac730f7e74be",
+            "character_key_hex": "2000000021f35ec8",
+            "current_hash_hex": "811c9dc5",
+            "deadline": 1793098082515,
+            "epoch": 0,
+            "expires_unix_milli": 1793098047465,
+            "generation": 1,
+            "group": 0,
+            "hardware_sha256": "4f8901fe62c2c338d8bc7bb017982378f2b4feaca70ace89f5380b66a49e28cd",
+            "occurrence": 1,
+            "previous_mask": 0,
+            "session_id": "activity-16cbab77-6a3c-43a0-b7b3-c623c8821b7f"
+          },
+          "mask": 1
+        }
+      ],
+      "final_mask": 1,
+      "batch_status": "failed_or_partial",
+      "explicit_restore": true,
+      "output": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/P07-offline-hostflow-check-002/capture_failure_after_B",
+      "synthetic_offline_only": true
+    },
+    {
+      "mode": "uncertain_B",
+      "status": "passed",
+      "requests": [
+        {
+          "action": "capture",
+          "case_id": "P07-MASK-017-capture",
+          "expect": {
+            "activity_id": "moon-patrol-7e39094aba977873d9e1ac730f7e74be",
+            "character_key_hex": "2000000021f35ec8",
+            "current_hash_hex": "811c9dc5",
+            "deadline": 1793098082515,
+            "epoch": 0,
+            "expires_unix_milli": 1793098046365,
+            "generation": 1,
+            "group": 0,
+            "hardware_sha256": "4f8901fe62c2c338d8bc7bb017982378f2b4feaca70ace89f5380b66a49e28cd",
+            "occurrence": 1,
+            "previous_mask": 1,
+            "session_id": "activity-16cbab77-6a3c-43a0-b7b3-c623c8821b7f"
+          },
+          "mask": 1
+        },
+        {
+          "action": "publish",
+          "case_id": "P07-MASK-017-A-control",
+          "expect": {
+            "activity_id": "moon-patrol-7e39094aba977873d9e1ac730f7e74be",
+            "character_key_hex": "2000000021f35ec8",
+            "current_hash_hex": "811c9dc5",
+            "deadline": 1793098082515,
+            "epoch": 0,
+            "expires_unix_milli": 1793098046465,
+            "generation": 1,
+            "group": 0,
+            "hardware_sha256": "4f8901fe62c2c338d8bc7bb017982378f2b4feaca70ace89f5380b66a49e28cd",
+            "occurrence": 1,
+            "previous_mask": 1,
+            "session_id": "activity-16cbab77-6a3c-43a0-b7b3-c623c8821b7f"
+          },
+          "mask": 1
+        },
+        {
+          "action": "publish",
+          "case_id": "P07-MASK-017-B-zero",
+          "expect": {
+            "activity_id": "moon-patrol-7e39094aba977873d9e1ac730f7e74be",
+            "character_key_hex": "2000000021f35ec8",
+            "current_hash_hex": "811c9dc5",
+            "deadline": 1793098082515,
+            "epoch": 0,
+            "expires_unix_milli": 1793098047165,
+            "generation": 1,
+            "group": 0,
+            "hardware_sha256": "4f8901fe62c2c338d8bc7bb017982378f2b4feaca70ace89f5380b66a49e28cd",
+            "occurrence": 1,
+            "previous_mask": 1,
+            "session_id": "activity-16cbab77-6a3c-43a0-b7b3-c623c8821b7f"
+          },
+          "mask": 0
+        }
+      ],
+      "final_mask": 0,
+      "batch_status": "failed_or_partial",
+      "explicit_restore": false,
+      "output": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/P07-offline-hostflow-check-002/uncertain_B",
+      "synthetic_offline_only": true
+    }
+  ],
+  "source_files": {
+    "P07-run017-r2.py": "32639b11778ab46b0e8bde439879d330b67b28418271b7c6d58db59dbf05c379",
+    "P07-scope.py": "b418b6d57a1ae24180f4d87ab0c566be6de6b704ba410b6efbb37aa7c12a1772",
+    "P07-send.py": "27215bce4b5d371fc7cdc3aa6d6765e868a2d6edda487751cc03498eb40663a2"
+  },
+  "frozen_inputs": "closed016 originals and qualified pre-refusal PNG/native data",
+  "limit": "Control-flow and payload-shape check only. Stubbed receipts/native values/PNGs are not wire, native or visual evidence."
+}

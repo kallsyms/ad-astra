@@ -1,0 +1,134 @@
+"""Seal the closed ENV028 original evidence; root acceptance stays separate."""
+import hashlib
+import json
+from pathlib import Path
+
+ROOT = Path('/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-runtime028')
+
+
+def read(relative):
+    return json.loads((ROOT / relative).read_text())
+
+
+def digest(path):
+    hasher = hashlib.sha256()
+    with path.open('rb') as source:
+        while block := source.read(1024 * 1024):
+            hasher.update(block)
+    return hasher.hexdigest()
+
+
+closure = read('setup/closure.json')
+assert all(not state['running'] and state['pid'] == 0 for state in closure['containers'].values())
+assert closure['config_restored'] and closure['source_DB_unchanged']
+assert closure['disabled_private_entry_and_launchers']
+block = read('setup/block-result.json')
+assert block['experimental_stop_written'] and block['recorder_exit'] == 255
+assert block['status'] == 'bounded block closed; visual interpretation pending original review'
+proof = read('native/pristine-native-review028.json')
+clock = read('native/clock-companion028.json')
+metadata = read('client/original-video-metadata.json')
+assert len(metadata['streams']) == 1 and metadata['streams'][0]['codec_type'] == 'video'
+
+files = []
+for path in sorted(ROOT.rglob('*')):
+    assert not path.is_symlink()
+    if path.is_file():
+        files.append({'path': str(path.relative_to(ROOT)), 'bytes': path.stat().st_size,
+                      'sha256': digest(path)})
+manifest = {'status': 'sealed closed originals and bounded derived analyses; no semantic acceptance',
+            'root': 'a3950x:' + str(ROOT), 'files': files, 'file_count': len(files),
+            'bytes': sum(row['bytes'] for row in files),
+            'limit': 'Result and this manifest are created afterward. Remote originals remain unchanged.'}
+manifest_path = ROOT / 'setup/sealed-manifest028.json'
+with manifest_path.open('x') as output:
+    json.dump(manifest, output, indent=2)
+    output.write('\n')
+
+visuals = []
+for name, observation in [
+    ('A-playing-before-control', 'Dark early film image; changing-image gate later passes.'),
+    ('A-identical-control', 'Visible film sky and subtitle after identical control.'),
+    ('B-stop-quarter', 'Black image after the joint terminal write.'),
+    ('B-stop-one', 'Loading image with a purple renderer artifact.'),
+    ('B-stop-fifteen', 'Orbit ship and owned40/300 header.'),
+]:
+    timing = read('client/' + name + '.json')
+    visuals.append({'path': 'client/' + name + '.png', 'observed': observation,
+                    'capture_before': timing['before'], 'capture_after': timing['after']})
+
+result = {
+    'status': 'completed joint terminal contrast; root independent review and classification pending',
+    'root': 'a3950x:' + str(ROOT),
+    'canonical_candidates': [
+        {'case_id': 'ENV.ENUM.CinematicPhase.CinematicStopping', 'source_id': 'sym_206a4c8ed8ec727b8fdd9182'},
+        {'case_id': 'ENV.FIELD.CinematicSensorState.Phase', 'source_id': 'sym_af98ef02db303ee152b98662'},
+        {'case_id': 'ENV.FIELD.CinematicSensorState.Unknown08', 'source_id': 'sym_26cf74f1230175a765f73203'},
+    ],
+    'scope': 'Exact authored HeroReturn203/F6 5c6751f4:6:0 joint Phase2/Unknown08true to Phase3/Unknown08false. No individual-field stop claim.',
+    'setup': {
+        'binary_sha256': '2773efba1221045bd3c011db53648f58d66378ed438e9dcbd0a4e5ed21d38e6e',
+        'frozen_source_manifest_sha256': 'bed25145c7e9deb9a0e4b17ef1d13aa0238529c75c061c40051933ab3d9ee07e',
+        'master023_sha256': '29d61aaef835971bb0a0824c8574ac90a7ee420fcceaf47306efa860cc178cad',
+        'earned_fixture': 'Original d177 retained immutable. Disposable one-account current projection and exact owned DisplayName adaptation; no access flags/auth/ack policy change.',
+        'entry': 'Ordinary Tower menu exposes earned native203 preview. No private entry receipt in journal; no remapped Director/category claim.',
+        'participant_vector': 'Disclosed prebaseline setup adds only owned character2000000011f35ec8 to Unknown18. It is held for control and stop.',
+        'receiver': 'Reviewed reader015 resolves live datum plus entry+18 and completes exact source/class/self/metadata/OPD/activation/current identity rechecks before treatment.',
+        'startup_failure': 'Initial stale display caused recorder failure; caller incorrectly invoked launcher. Qt exited before game/BAP. Failure retained; private launcher missing-receipt negative control and repaired153-frame preflight precede actual native176.',
+    },
+    'requests': {action: {'receipt': 'setup/ack-' + action + '.json', 'status': block[action]['status'],
+                          'finished_unix_milli': block[action]['finished_unix_milli']}
+                 for action in ('setup', 'capture', 'control', 'stop')},
+    'wire': {
+        'primary_connection': proof['primary'],
+        'parsed_S05_streams': proof['parsed_streams'],
+        'native_record_counts': {'F6': 15, 'F15': 18, 'F16': 13, 'F17': 9},
+        'controlled_records': {action: {'frame': row['frame'], 'time': row['time'],
+                                        'bits': row['record']['bits'], 'sequence': row['sequence']}
+                               for action, row in proof['selected_actions'].items()},
+        'setup_control_equal': True,
+        'control_stop_changed_F6_bits': proof['control_stop_changed_bits'],
+        'control_stop_field_differences': proof['control_stop_field_differences'],
+        'F16_F17_during_setup_to_stop': 'Neither family was published in this interval. Initial and later full records are decoded; ordinary retirement remains separate.',
+        'ordinary_companion': 'Every controlled S05 also carries sparse41-bit F15 clock progression (normalized ticks53/70/80). Envelope/stream counters also advance. No whole-message equality or clock-semantic promotion.',
+    },
+    'native': {
+        'samples': proof['samples'],
+        'process': block['process'],
+        'source_checked_activation': 171,
+        'pre_stop': 'Phase2/Unknown08true/Unknown09false/localtrue; provider active0,status2,pending0,mode0,definition flagbyte0.',
+        'first_Phase3_sample': [1793244639.8542302, 1793244639.8545449],
+        'last_prior_Phase2_sample_after': 1793244639.8340313,
+        'first_provider_cleared_sample': [1793244639.9974105, 1793244639.997743],
+        'last_prior_active_sample_after': 1793244639.977248,
+        'first_observed_retired_sample': [1793244640.3655071, 1793244640.3657675],
+        'interpretation': 'Sampled phase/local-flag transition precedes provider active-handle/status clear, then ordinary Retired4. Fixed-address samples after retirement/manager change do not extend the completed owner bracket.',
+        'branch': 'Mode0/flag0 predicts configured transition00424c40, not direct004257b0 invocation. No method9 execution trace or pending/drain duration claim.',
+    },
+    'visuals': visuals,
+    'video': {'path': 'client/normal-original.mkv', 'frames': len(metadata['frames']),
+              'first_absolute_PTS': metadata['frames'][0]['best_effort_timestamp_time'],
+              'last_absolute_PTS': metadata['frames'][-1]['best_effort_timestamp_time'],
+              'elapsed_PTS_seconds': float(metadata['frames'][-1]['best_effort_timestamp_time']) - float(metadata['frames'][0]['best_effort_timestamp_time']),
+              'format_limit': 'ffprobe format duration is absolute PTS metadata, not elapsed lifetime.60fps capture can duplicate renderer frames; no exact display-latency claim.',
+              'audio': 'No audio stream was recorded.'},
+    'cleanup': {'receipt': 'setup/stopped-gpu-handback.json', 'closure': 'setup/closure.json',
+                'status': 'Own native/server/display stopped, recorder finished, original config/RPCN/source masters restored or held, private requests and launchers disabled.',
+                'disposable_DB': 'Ordinary first-login and terminal lifecycle changes retained in closed DB and table-difference receipt. Original earned/current masters unchanged.'},
+    'manifest': {'path': str(manifest_path.relative_to(ROOT)), 'sha256': digest(manifest_path),
+                 'files': len(files), 'bytes': manifest['bytes'], 'includes_full_video_hash': True},
+    'limits': [
+        'Joint Phase/Unknown08 recipient only; generic enum label, individual fields, Unknown09, Source, Team, IdleMovie and participant-vector meaning stay separate.',
+        'Terminal contrast has no A2 replay/forced reentry. No earned campaign completion or reward claim.',
+        'Native input/body identity and raw-state changes are source-qualified; direct callback invocation and audio drain are not demonstrated.',
+        'Original A begins in a dark film fade, control is visibly playing, B includes loading/renderer artifacts. No pixel-perfect rendering or exact latency claim.',
+        'No canonical status, runtime alias or ledger row is added here. Prior Guardian phase-only inconclusive result and all readiness refusals remain intact.',
+    ],
+}
+result_path = ROOT / 'setup/result028.json'
+with result_path.open('x') as output:
+    json.dump(result, output, indent=2)
+    output.write('\n')
+print(json.dumps({'result_sha256': digest(result_path), 'manifest_sha256': digest(manifest_path),
+                  'files': len(files), 'bytes': manifest['bytes'],
+                  'video_bytes': (ROOT / 'client/normal-original.mkv').stat().st_size}))

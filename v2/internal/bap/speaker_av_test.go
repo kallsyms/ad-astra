@@ -97,7 +97,7 @@ func speakerAVFailBoundary(t *testing.T, s *Session, request SelectedAccountRequ
 			}
 			if boundary == "activation" {
 				for _, movie := range speakerAVMovies(t, []outboundBatch{batch}) {
-					match = match || movie.Phase == CinematicPlaying
+					match = match || movie.Revision == cinematicStartRevision
 				}
 			}
 			if match {
@@ -159,7 +159,7 @@ func TestSpeakerAVActualWriterFrozenResultAndActivation(t *testing.T) {
 			movies := speakerAVMovies(t, retried)
 			playing := 0
 			for _, movie := range movies {
-				if movie.Phase == CinematicPlaying {
+				if movie.Revision == cinematicStartRevision {
 					playing++
 				}
 			}

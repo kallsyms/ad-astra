@@ -1,0 +1,52 @@
+{
+  "input_sha256": "727b8540631ac2211279896aa216283e6895053df245103c740c351cee8a135e",
+  "steps": [
+    {
+      "name": "focused",
+      "argv": [
+        "go",
+        "test",
+        "-p=2",
+        "-count=1",
+        "-json",
+        "-run=^TestRuntimeUnlockStatus021",
+        "./v2/internal/bap"
+      ],
+      "cwd": "/tmp/d1-runtime-unlock-status020/source021",
+      "started_unix": 1793558360.352086,
+      "finished_unix": 1793558408.8593442,
+      "exit_code": 0,
+      "log_sha256": "f6143d8a56479edc180722a67cf82456c599c6c5534e1e51fe89f5d21e40bebd"
+    },
+    {
+      "name": "staticcheck",
+      "argv": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "cwd": "/tmp/d1-runtime-unlock-status020/source021",
+      "started_unix": 1793558408.860656,
+      "finished_unix": 1793558468.4747202,
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "build",
+      "argv": [
+        "go",
+        "build",
+        "-p=2",
+        "-o",
+        "/tmp/d1-runtime-unlock-status020/server021",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "cwd": "/tmp/d1-runtime-unlock-status020/source021",
+      "started_unix": 1793558468.4759736,
+      "finished_unix": 1793558471.7824812,
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

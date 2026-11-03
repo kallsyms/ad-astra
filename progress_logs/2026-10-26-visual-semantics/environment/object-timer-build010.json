@@ -1,0 +1,50 @@
+{
+  "start": 1793413909.9246542,
+  "source": "/tmp/d1-visual-semantics-20261026/environment-object-timer-source",
+  "helper_digest": "f513b2c43986c16375f2d2cae6f7b5f257fb0746d944f8bdfcd8e9bcacb71009",
+  "private_files": {
+    "v2/internal/bap/visual_semantics_object_timer006.go": "f513b2c43986c16375f2d2cae6f7b5f257fb0746d944f8bdfcd8e9bcacb71009",
+    "v2/internal/bap/visual_semantics_probe_fixture.go": "09287fd5d37af359d9165987e39e5b6c89b504a82389e3ec2c56d959ecb78110",
+    "v2/internal/bap/visual_semantics_object_timer_diagnostic013_test.go": "fbc0b697d476026ec74b49c005c875c42df2d76b7b7779be4f11cfc5cb865294"
+  },
+  "operations": [
+    {
+      "label": "focused-tests",
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "-count=1",
+        "-run",
+        "^TestEnvironmentObjectTimer",
+        "./v2/internal/bap"
+      ],
+      "start": 1793413909.9249663,
+      "end": 1793413972.9202948,
+      "exit_code": 0,
+      "stdout": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t18.447s\n",
+      "stderr": ""
+    },
+    {
+      "label": "build",
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/object-timer-build010/d1-v2-server-object-timer010",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "start": 1793413972.9203002,
+      "end": 1793413991.1611195,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "end": 1793413991.161127,
+  "all_passed": true,
+  "binary_sha256": "c66129725c2072a41885626e6e7912f3f17795429596dfecbc32602a9e0a1595"
+}

@@ -1,0 +1,70 @@
+{
+  "case_id": "P04-REWARDS-envelope-001",
+  "status": "fixture_qualified_private_source_staged_awaiting_review_no_serving_build_or_runtime",
+  "canonical_case_id": "presentation::ActivityScoreboardPlayer.Rewards",
+  "source_ids": [
+    "sym_d96a2df7c2b708580815f739"
+  ],
+  "source_only_alias": {
+    "case_id": "presentation::ActivityScoreboardPlayer.ClearRewards",
+    "source_ids": [
+      "sym_0ea6f98b0fef838bebc733ee"
+    ],
+    "meaning": "publication policy for absent versus present-empty native Rewards vector; no independent native Boolean"
+  },
+  "fixtures": {
+    "source_sha256": "8783f53888509fa19ac01ffb461db6f1116a314351a4f08ffb80fb259e5fdff3",
+    "extracted_sha256": "104740600dab098306e29893cdf3d123a89fd0898dec311d3791a908731b6daa",
+    "qualified_current_sha256": "b3a0734e75ef43a1b3518833d3b7dd6e97379b281a260ccdbe53301038a9cd54",
+    "account": "generated-destination",
+    "character": "generated-destination:titan-light8",
+    "items": 41,
+    "historical_awards_retained": 18,
+    "retained_instances": 2,
+    "retained_game_events": 5866,
+    "retained_game_receipts": 5532,
+    "old_rows_all_preserved": true,
+    "current_store_additions": "Six equipment aliases referencing already-equipped owned items; schema migrations16-22; blank quest_progress.policy_version; ten empty tables. No new award/quest/item/history/gameplay event."
+  },
+  "private_source": "/tmp/d1-visual-semantics-20261026/presentation-rewards-source",
+  "semantic_patch_sha256": "496e8af8d1e6ebda677ec10bdadff603193711df285e4ce5ffccb1ac2d1d7e8f",
+  "helper_operations": {
+    "capture": "Existing framework stores exact current/owner/epoch/generation/occurrence/F15 baseline in canonical Results lifetime.",
+    "setup": "Empty fresh replay board to exact two owned snapshots derived from ordinary ProjectCharacterInventory and original delivered receipt. Disclosed qualification only.",
+    "publish": "Requires captured and actual exact owned vector; writes present empty zero-count vector.",
+    "restore": "Requires current present empty and captured exact owned vector; restores those same item snapshots.",
+    "cleanup": "After measured restore, an explicit empty publication through the same checked transition can remove HUD-only fixture before owned teardown."
+  },
+  "guards": [
+    "Exact account/character/runtime keys, solo primary, Restoration Current56/epoch0, matching core/session/activity/generation/occurrence.",
+    "Canonical F16 Results fixture and terminal F17; real primary ready/started and world clock.",
+    "No item body/payload accepted from request; exact already-owned projected snapshot hashes, kinds, quantities, selected slots and original committed receipt; no pending deliveries.",
+    "At queued writer: all existing admission guards plus actual typed F15 prior vector and all other fields; only monotonic clock ticks in same exact world allowed.",
+    "Durable planned/final framework receipts; original S05 and original item resource admission remain independent wire requirements."
+  ],
+  "focused_checks_proposed": [
+    "GOMAXPROCS=2 go test -p 2 ./v2/internal/bap -run 'TestVisual(Rewards|Results|Probe)|TestMissionRewardEncodingMatchesHardware' -count=1",
+    "Existing Results/scoreboard/reward-focused regression tests after narrow tests; isolated server build only after review."
+  ],
+  "native_preconditions": [
+    "Ordinary Director replay must establish fresh Restoration instance, with old completed instance and ledger unchanged.",
+    "Actual main S7B must admit both exact current item bodies and selected-reference slots before reward vector send.",
+    "Existing HUD-only F17/F16 Results route; no completion/award function or natural earned-completion claim.",
+    "First current nonempty Results page must visibly show both tiles; otherwise stop as insensitive fixture.",
+    "Use identical qualified Results-to-Playing-to-Results refresh for baseline, empty, restore; record all F16/F15 and ordinary clocks."
+  ],
+  "runtime": "not_started",
+  "serving_build": "not_started",
+  "focused_package_tests": "staged_not_run",
+  "artifact_hashes": {
+    "P04-extraction-receipt001.json": "b507d9fc480ca871dcf6f93c7dfce2914d957523985cec995691dc7ef9ec43c7",
+    "P04-current-qualification-audit001.json": "d1927a502403c426b78b65734c624f617318c981541de10ab2e9aa6dadfe37b1",
+    "P04-current-projection001.json": "cd3ec9ed2b75c2a8c7dca8e03d3615b98efc8597e89bf60d33710ed2d1e2dd31",
+    "P04-current-migration-additions001.json": "48cce48899fc5361dd2442e1373638789749c409902a7987755dd89ec104df2f",
+    "P04-projection-build-receipt002.json": "6c8a80df3685674ae4a09d725ef2cd5a6f4ec68d1df2367d22bbc3f25638a2bd",
+    "P04-rewards-private-source-receipt001.json": "687072ff9d808b8e42f7cbab33fcfc7a50dbe28123dc27ac3273f71b31e436a3",
+    "P04-rewards-semantic-delta001.patch": "496e8af8d1e6ebda677ec10bdadff603193711df285e4ce5ffccb1ac2d1d7e8f",
+    "P04-rewards-vector.go.tmpl": "a571d356bfe949eafafb6c9dd2a983207a383aded9ad19123e9ef701e88eb5c9",
+    "P04-rewards-vector-test.go.tmpl": "571f5533c147f7f6dd85b3b4f8ba24b7740998db847dfe601c3f3ef7de705b51"
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "status": "concrete authored Performance State hash predicate; source only",
+  "predecessor": "progress_logs/2026-10-26-visual-semantics/environment/performance-receiver054/native-source054.json",
+  "original_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "assets": [
+    {
+      "tag": "80fe78dc",
+      "bytes": 28260,
+      "sha256": "a3426599f35ddaaf73af5bfd844819492554d3d56f09bc5f8220a39a5a394942"
+    },
+    {
+      "tag": "816e246c",
+      "bytes": 1884,
+      "sha256": "bb57cea4d4f237650dfba4585b004710d2f62df7ae1e3d5184062acd7130aa27"
+    },
+    {
+      "tag": "816e2479",
+      "bytes": 1840,
+      "sha256": "db0d4d4aa72c24ef5e2b952903b179058d1740f0c596414f446eb64bfeac3bc9"
+    },
+    {
+      "tag": "809de51f",
+      "bytes": 192,
+      "sha256": "8fa1ffc8932490c18af14ee203ffe8ea512d4d3533bc620e3b794eb5efa85130"
+    }
+  ],
+  "category_child": {
+    "category_index": 3,
+    "source_row_offset": 1804,
+    "interface": "808023e6",
+    "GUID": "88a3e818",
+    "export": {
+      "guid": "88a3e818",
+      "hash_bucket": 373,
+      "export_index": 250,
+      "offset": 18520,
+      "unknown_00": 0,
+      "runtime_offset": 0,
+      "unknown_08": 0,
+      "native_class_reference": "80802b1f",
+      "component_resource": "816e2479",
+      "definition_view_offset": 1188,
+      "interface_metadata": "809de51f"
+    },
+    "layout": {
+      "initial_state": {
+        "offset": 60,
+        "schema": "8080080f",
+        "inheritance": [
+          "8080080f",
+          "808008f7"
+        ],
+        "native_size": 8
+      },
+      "runtime": {
+        "offset": 80,
+        "schema": "80802b1f",
+        "inheritance": [
+          "80802b1f",
+          "808014d8",
+          "8080040a",
+          "8080083d",
+          "8080039b"
+        ],
+        "native_size": 64
+      },
+      "definition": {
+        "offset": 1140,
+        "schema": "808027e5",
+        "inheritance": [
+          "808027e5",
+          "8080133f",
+          "80800912",
+          "8080038f",
+          "80800480"
+        ],
+        "native_size": 92
+      },
+      "interfaces": []
+    }
+  },
+  "State_method": {
+    "metadata_row": 5,
+    "row_offset": 128,
+    "pair_offset": 136,
+    "native_ordinal": 8,
+    "method_table": "0136bf10",
+    "OPD": "01886290",
+    "code": "00cac0d0"
+  },
+  "data_spans": [
+    {
+      "address": "018f1bf8",
+      "bytes": 4,
+      "raw_hex": "01bd08e8",
+      "boot_equal": true
+    },
+    {
+      "address": "01382e28",
+      "bytes": 8,
+      "raw_hex": "01bd08e8c4266227",
+      "boot_equal": true
+    },
+    {
+      "address": "018c07b0",
+      "bytes": 12,
+      "raw_hex": "000000000136bf100000000c",
+      "boot_equal": true
+    },
+    {
+      "address": "0136bf90",
+      "bytes": 16,
+      "raw_hex": "018862900000000047a1b49202000001",
+      "boot_equal": true
+    },
+    {
+      "address": "01886290",
+      "bytes": 8,
+      "raw_hex": "00cac0d001891798",
+      "boot_equal": true
+    },
+    {
+      "address": "0136bfb0",
+      "bytes": 16,
+      "raw_hex": "018862a0000000005abd241202000000",
+      "boot_equal": true
+    },
+    {
+      "address": "018862a0",
+      "bytes": 8,
+      "raw_hex": "00cac15801891798",
+      "boot_equal": true
+    }
+  ],
+  "spans": [
+    {
+      "role": "category_child_selection",
+      "start": "003b35cc",
+      "stop_exclusive": "003b361c",
+      "bytes": 80,
+      "raw_hex": "78a62ea478a51f247ca6281480c402b07c8430147c8428147884002080a402d080c402d480e402d8810402dc812402e0808402e490a3000090c3000490e300089103000c91230010908300144e800020",
+      "sha256": "27e6c354e64f3d1e47a8957daa374085ba07568be83bbb99fcb78024bf5cc748",
+      "boot_equal": true
+    },
+    {
+      "role": "parent_State_fallback",
+      "start": "003b908c",
+      "stop_exclusive": "003b9200",
+      "bytes": 372,
+      "raw_hex": "309c00017c8600342c04000054dcdffe6b9c0001408201543c800189806300007c666e7054c774be80846d5060e703ff7ce630388084000054c630327c843014546604fe788400203061007480e400307cc639d680e40010808400347cc7301478c7002080e700087ce420387c843010788400204bffa4cd80610080308300012c040000418200e4606400003c60018980a1007c9be100a07ca66e7054a504fe54c774be80636d5060e703ff7ce6303880e3000054c630327cc730147c886e7078c60020550974be612903ff80e600307ca539d680e6001080c600347ca7281478a7002080e700087ce63038548704fe7ca628107d26403890a1008c54c53032806300007c63281480a100847863002080c300307cc731d680e300107cc7301480e3003478c80020812100883061008c81080008908100947d07383890a100987c8730109121009c7cc4281430a1007063a4000090c1009080de000090c10070485a3f1d607c000063830000382100d0489df86c",
+      "sha256": "b6c7efd19b3ae78c41170a2c63dc52f9f1b129aceca35a76a4e864118aec8188",
+      "boot_equal": true
+    },
+    {
+      "role": "child_State_dispatch",
+      "start": "0095d108",
+      "stop_exclusive": "0095d184",
+      "bytes": 124,
+      "raw_hex": "f821ff817c0802a6f801009080c300008063000480a5000080e600107cc6381478c7002080c7007880e7007c54c807fe7c6338142c080000786300204182001880e300007cc7301478c6002030c6ffff80c6000060a7000030a1007090e1007080c600007cc903a64e9e0421e80100907c0803a6382100804e800020",
+      "sha256": "8229fb1ab49ffceeb9db506a0c69386fef60a7becc054da3542d0ca23916021c",
+      "boot_equal": true
+    },
+    {
+      "role": "child_class_registration",
+      "start": "00972120",
+      "stop_exclusive": "0097216c",
+      "bytes": 76,
+      "raw_hex": "80e81bec3d00018f9083096c8086000080c91bf43d20018f908309788087000080e81bf83d00018f908309848086000080c91c003d20018f908309908087000080e81c043d00018f9083099c",
+      "sha256": "78fb7edee4c6ea08e72ef8d9226d1c4558d788ec5c98f79e7aa48fcdc5e994d1",
+      "boot_equal": true
+    },
+    {
+      "role": "child_State_predicate",
+      "start": "00cac0d0",
+      "stop_exclusive": "00cac158",
+      "bytes": 136,
+      "raw_hex": "38e00000810300282c04ffff4082000860e4000078862ea478841f247c6340147c8620147d03201460e3000079060020310800388886005c548407fe2c0400004182004460e300007908002060640000812600487c0448004080002c812800148145000060e300007c095000408200083860000131080004308400012c0300004182ffd04e800020",
+      "sha256": "05cd9a909e1413decf21e0212499fab690e0d4d412f7c40061f8cbb5a3bd9b7b",
+      "boot_equal": true
+    },
+    {
+      "role": "child_status_list_copy",
+      "start": "00cac158",
+      "stop_exclusive": "00cac1b4",
+      "bytes": 92,
+      "raw_hex": "80c500002c04ffff80e30028408200083880000078882ea478841f247c6338147c882014390000047c63201460a7000078640020306300387d0903a690c40048786600208067000430e700049066001430c600044200fff04e800020",
+      "sha256": "cf62386cd01deea28469ba7f86ed2260ad7df146db10d9197d841a9d530ea2e5",
+      "boot_equal": true
+    }
+  ],
+  "no_runtime_or_mutation": true,
+  "no_visual_acceptance": true,
+  "contract": "For this resolved task, State is a requested status hash: the fallback checks the task entry's active bit and membership in its supplied status list. Task-1 selects entry0 in this predicate.",
+  "limits": "No readable State hash name, universal setter, all-category contract, rendered behavior or completion callback is inferred. Status-list origin and task execution are outside this finite receipt."
+}

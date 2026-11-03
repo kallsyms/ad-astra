@@ -8,17 +8,24 @@ import (
 	"log/slog"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
-// Definition action selectors observed in the June 9 vault round trip. These
-// are not item kinds, and deposit/withdraw must not be inferred by toggling the
-// current location: retrying a deposit is never a withdrawal.
+// Definition action selectors observed in native Primary weapon and Chest Armor
+// round trips, General Vault Store/Take requests, and Special weapon Store. These describe bucket
+// contexts, not generic weapon/armor operations or item kinds. Unobserved selectors
+// are not inferred. Deposit/withdraw must not be inferred by toggling location:
+// retrying a deposit is never a withdrawal.
 type InventoryAction uint16
 
 const (
-	InventoryDepositWeapon  InventoryAction = 0x9a82
-	InventoryDepositArmor   InventoryAction = 0x9a89
-	InventoryWithdrawArmor  InventoryAction = 0x9a96
+	InventoryDepositPrimaryWeapon InventoryAction = 0x9a82
+	InventoryDepositSpecialWeapon InventoryAction = 0x9a83
+	InventoryDepositGeneral       InventoryAction = 0x9a85
+	InventoryDepositChestArmor    InventoryAction = 0x9a89
+	InventoryWithdrawChestArmor   InventoryAction = 0x9a96
+	InventoryWithdrawGeneral      InventoryAction = 0x9a97
+	// Observed for both Primary and Special weapons; no other subtype claim.
 	InventoryWithdrawWeapon InventoryAction = 0x9a98
 )
 
@@ -52,9 +59,9 @@ func (s *Session) handleInventoryAction(ctx context.Context, plain Plaintext, to
 			return failure("unsupported container action")
 		}
 		switch InventoryAction(req.Operation) {
-		case InventoryDepositWeapon, InventoryDepositArmor:
+		case InventoryDepositPrimaryWeapon, InventoryDepositSpecialWeapon, InventoryDepositChestArmor, InventoryDepositGeneral:
 			mutation.ToVault = true
-		case InventoryWithdrawWeapon, InventoryWithdrawArmor:
+		case InventoryWithdrawWeapon, InventoryWithdrawChestArmor, InventoryWithdrawGeneral:
 			mutation.ToVault = false
 		default:
 			return failure("unmapped container action selector")
@@ -65,6 +72,13 @@ func (s *Session) handleInventoryAction(ctx context.Context, plain Plaintext, to
 		}
 		if int(binary.BigEndian.Uint16(req.Tail[:2])) != item.RawBAPKind {
 			return failure("item kind mismatch")
+		}
+		if InventoryAction(req.Operation) == InventoryDepositSpecialWeapon && item.Bucket != "special" {
+			return failure("item is not a Special weapon")
+		}
+		if (InventoryAction(req.Operation) == InventoryDepositGeneral || InventoryAction(req.Operation) == InventoryWithdrawGeneral) &&
+			investment.VaultBucketHash(item.Bucket) != investment.GeneralVaultBucketHash {
+			return failure("item is not in the General Vault category")
 		}
 		mutation.Action = "TransferItem"
 		mutation.ItemKey = item.RuntimeKeyHex

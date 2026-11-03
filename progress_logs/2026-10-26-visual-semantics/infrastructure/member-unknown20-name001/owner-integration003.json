@@ -1,0 +1,36 @@
+{
+  "root_review_id": "root-member-unknown20-name003",
+  "root_scope_adjudication_line": 2508,
+  "exact_row": 67,
+  "inventory": "environment/inventory.json",
+  "source_id": "sym_fb34711ff04f6b3913831c30",
+  "before_sha256": "b233a724d7d8e3266583922d29e3f420b1f9893a160d527ab3ac995b3135e80c",
+  "after_sha256": "dce4dd72f70861be23ff077be45849f933fa4de28acdcdae08ed3823b004a314",
+  "prior_row": {
+    "id": "ENV.FIELD.bubbleMember.Count",
+    "source": "v2/internal/bap/bubble.go",
+    "line": 139,
+    "type": "bubbleMember",
+    "field": "Count",
+    "go_type": "uint32",
+    "group": "ENV-G04",
+    "disposition": "supporting-state",
+    "reason": "Membership identity/version/opaque data; no independently proven visible meaning. Included to avoid treating name or storage width as visual proof.",
+    "encoding_units_null": "u20 membership group bitmask, not numeric count",
+    "claim": "Load, crossing, reset and ready state changes may replace visible scene or avatar. Identity/transport scalars have no direct-render claim.",
+    "experiment": "ENV-G04",
+    "runtime_status": "not-run",
+    "consumer_evidence": [
+      "notes/bubble-transitions.md:191",
+      "v2/internal/bap/bubble.go:331 worldMemberReadyAtStage",
+      "v2/internal/bap/world_authority.go:75 readWorldDelta",
+      "native003adf8c uses slice-transition phases",
+      "native00391100 reset machine"
+    ],
+    "ast_id": "sym_fb34711ff04f6b3913831c30"
+  },
+  "all_other_rows_and_sections_deep_equal": true,
+  "all_frozen_metadata_grades_and_counts_held": true,
+  "runtime_or_wrapper_changes": false,
+  "ownership_released": true
+}

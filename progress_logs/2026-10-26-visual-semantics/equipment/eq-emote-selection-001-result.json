@@ -1,0 +1,157 @@
+{
+  "experiment_id": "eq-emote-selection-001",
+  "result": "qualified_native_selection_and_named_menu_gesture_association",
+  "semantic_cases": [
+    {
+      "id": "equipment.native.emote.equipped_key",
+      "source_ids": [
+        "sym_67d90697646fa775d59b6407",
+        "sym_41ea5fcad9374958d6da491a",
+        "sym_2babb6e7cd76cc453aba458e",
+        "eqenum_301a5f3ef62bb1f0fb04",
+        "eqenum_119c6e608e9bb750ffbd"
+      ],
+      "result": "qualified_causal_joint_selection",
+      "claim": "Actual native Equip selects the owned Point emote in slot 14, then actual native Equip restores the owned I Do Not Know emote. Refreshed equipped icons and tooltips agree with the exact native request/success, selected/world keys and DB membership.",
+      "limit": "Qualified owned emote selection in this menu context. No in-world D-pad gesture, interaction, all-emote catalog or public API delivery claim.",
+      "experiment_id": "eq-emote-selection-001",
+      "evidence": "eq-emote-selection-001-result.json"
+    },
+    {
+      "id": "equipment.definition.emote.arrangement_animation_association",
+      "source_ids": [
+        "sym_5532dba3d31f795521876a39",
+        "sym_2838e1a7c5a57cc3037f922d",
+        "sym_a9644bc9023f9397f446d986"
+      ],
+      "result": "qualified_observational_association",
+      "claim": "Exact classHash 0 arrangement entries resolve to 3793 for I Do Not Know and 2706 for Point. Original world emote records carry those indices and return exactly. In the named native Preview, matched D-pad-left playback flows show a two-arm shrug, forward point and restored shrug, followed by idle poses.",
+      "limit": "Definition-derived arrangement/gesture association. Key, kind and arrangement co-vary; this does not independently prove the arrangement scalar or that Preview consumes the mutable world record. The scalar ArtArrangement fallback is bypassed. ClassHash and WeaponPattern are held; no animation-duration or in-world gesture claim.",
+      "experiment_id": "eq-emote-selection-001",
+      "evidence": "eq-emote-selection-001-result.json"
+    }
+  ],
+  "source_ids": [
+    "eqenum_119c6e608e9bb750ffbd",
+    "eqenum_301a5f3ef62bb1f0fb04",
+    "sym_2838e1a7c5a57cc3037f922d",
+    "sym_2babb6e7cd76cc453aba458e",
+    "sym_41ea5fcad9374958d6da491a",
+    "sym_5532dba3d31f795521876a39",
+    "sym_67d90697646fa775d59b6407",
+    "sym_a9644bc9023f9397f446d986"
+  ],
+  "context": {
+    "character": "titan-light8",
+    "level": 20,
+    "light": 1,
+    "client_pid": 178433,
+    "main_session": "main-251dc361-c453-4252-9971-8234f2fb0b8e",
+    "connection_index": 4,
+    "effective_audio": "Verified Null; same custom binary, Vulkan and LLVM PPU/SPU. Audio is not evidence for this gesture case.",
+    "equipped_slot": 14,
+    "bucket_hash": 3054419239,
+    "A": {
+      "name": "I Don't Know",
+      "key": "60000019d457b32e",
+      "raw_kind": 38330,
+      "public_hash": 1849251730,
+      "arrangement": 3793
+    },
+    "B": {
+      "name": "Point",
+      "key": "60000019d42416af",
+      "raw_kind": 37238,
+      "public_hash": 2878029263,
+      "arrangement": 2706
+    },
+    "common_definition_context": "Both definitions have tier 4, ClassAny 3, talent grid 521135891, one classHash 0 arrangement entry, WeaponPattern -1 and no real dyes. Other definition metadata can differ and is not asserted independently controlled.",
+    "held_state": "Same Titan appearance, armor, shader, weapon/talents, Generalist Ghost, S-10, Officer Crest, Arcadia, rank/progressions, balances and settled profile/quest context."
+  },
+  "source_contract": "emote-source-contract.json",
+  "native_actions": [
+    {
+      "phase": "B",
+      "request_frame": 5407,
+      "context": 282,
+      "payload_hex": "019360000019d42416af00",
+      "world_frame": 5408,
+      "selected_frame": 5409,
+      "success_frame": 5410
+    },
+    {
+      "phase": "A2",
+      "request_frame": 5501,
+      "context": 328,
+      "payload_hex": "019360000019d457b32e00",
+      "world_frame": 5502,
+      "selected_frame": 5503,
+      "success_frame": 5504
+    }
+  ],
+  "native_restoration": {
+    "selected_baseline_frame": 4993,
+    "selected_path": "80801714 /5/14/0",
+    "selected_full_equipped_table_A_equals_A2": true,
+    "world_baseline_frame": 4992,
+    "world_path": "808017fd /3/6/14/0",
+    "sole_world_body_changes": [
+      "Emote key",
+      "Compact kind 38330/37238",
+      "Biased arrangement 36561/35474"
+    ],
+    "world_full_body_A_equals_A2": true,
+    "world_A_A2_body_sha256": "4b86d30e231cd27c6e8708ef05ddc6a8cafbfb8390e96fdf36a976cb5019e8c9",
+    "scope": "The A world baseline is the preceding ordinary Ghost-restoration delta body with the same fixed emote A. This exact resource body and its entire equipment table return; the containing envelopes have their normal changing sequence/context."
+  },
+  "wire_contract": "World arrangement is a signed 16-bit index with 0x8000 bias: logical 3793/2706/3793 encodes as 36561/35474/36561. WeaponPattern -1 remains encoded as 32767; all six dye pairs remain unused. These are asset indices, not angle, position or time units.",
+  "native_preview_control": {
+    "surface": "Triangle opens a named emote Preview that is initially blank and explicitly prompts D-pad-left Preview Emote.",
+    "matched_flows": [
+      "client/489-emote-IDontKnow-preview-play",
+      "client/498-emote-Point-preview-play",
+      "client/507-emote-IDontKnow-restored-play"
+    ],
+    "requested_steps": "Identical defaults and steps: Left for 0.25 seconds, then three separate 1-second waits, with an original screenshot after every step.",
+    "observed_step2": "Original phase A shows both arms spread in a shrug. Phase B shows one arm pointing forward. Restored A2 again shows both arms spread.",
+    "later_control": "Step 4 shows an idle pose after each one-shot gesture.",
+    "timing_limit": "Requested input and waits match. Actual flow step/capture overhead varies, so no exact native animation duration or emulated-time unit is inferred.",
+    "evidence": "preview-flow-review.json"
+  },
+  "observations": {
+    "A": "Original487 names the equipped I Do Not Know emote. Original488 qualifies its Preview prompt; original489 captures the actual played shrug.",
+    "B": "Original491 qualifies carried Point before native Equip492. Original496 names equipped Point, original497 qualifies the same Preview prompt and original498 captures the played pointing gesture.",
+    "reversion": "Original500 qualifies carried I Do Not Know before actual native Equip501. Original505 names it equipped again; original506 qualifies its Preview and507 captures the restored shrug.",
+    "navigation_limit": "The first Equipment navigation483 remained on Character. No dependent emote action followed until original484 qualified the Equipment arrow and actual Cross485 opened it. The bounded correction is retained; a helper success receipt alone was not counted as navigation."
+  },
+  "database_control": {
+    "A_to_B": "Only emote equipment key and the two containers change, with ordinary update timestamps.",
+    "A_to_A2": "Only three ordinary update timestamps differ; original emote key and containers return.",
+    "A2_equals_A2_after_preview": true,
+    "exact_profile_held": true,
+    "profile_sha256": "2fae7f81a48d0c8b71fc7ad30e93789eb35323a026fcae7a3b5d0fdb58b82e9a",
+    "scope": "No profile, progression, quest, talent, balance, grant, lock or discard operation is requested during this block."
+  },
+  "assistance": [
+    "No new grant or flag mutation. The two already owned emotes are used; the earlier I Do Not Know fixture remains disclosed and is not an earned reward claim.",
+    "All measured Equip and playback inputs use standard RPCS3 YAML flows on the owned client. The private adapter does not select the measured outcomes.",
+    "The current level 20, settled profile and earlier cosmetic preparation remain fixed. No memory-assist or animation-state write is used."
+  ],
+  "restoration": "Actual native I Do Not Know Equip restores the original selection and matched native playback returns to a shrug. Existing carried Point remains. Final consistent DB cleanup will restore the wider pretrial context, as already recorded.",
+  "evidence": {
+    "case_dir": "cases/eq-emote-selection-001",
+    "collector": "collect_emote_case.py",
+    "native_evidence": "emote-evidence.json",
+    "selected_review": "selected-equipment-review.json",
+    "preview_review": "preview-flow-review.json",
+    "profile_review": "profile-and-preview-held.json",
+    "NAS": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/emote-selection-001",
+    "frozen_trace_bytes": 5236837,
+    "frozen_trace_sha256": "0229c0fa2406bfec535fe86cd21c8667fb47821798cdddb92deb49a00ad930b7"
+  },
+  "limits": [
+    "Menu playback is a distinct surface from in-world emote execution.",
+    "The animation association is observational, while the equipped selector is a joint causal control.",
+    "No scalar ArtArrangement fallback, class eligibility, stack-rule/Stow behavior, timing, damage or arbitrary emote catalog claim."
+  ]
+}

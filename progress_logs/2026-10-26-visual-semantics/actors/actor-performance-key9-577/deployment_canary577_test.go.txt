@@ -1,0 +1,419 @@
+package bap
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/internal/wire"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func TestPerformance577DeploymentBootstrapAndAdmission(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 90*time.Second)
+	defer cancel()
+	beforePath := os.Getenv("D1_PERFORMANCE577_BEFORE")
+	workingPath := os.Getenv("D1_PERFORMANCE577_WORKING")
+	outputPath := os.Getenv("D1_PERFORMANCE577_OUTPUT")
+	if beforePath == "" || workingPath == "" || outputPath == "" {
+		t.Fatal("explicit isolated fixture paths required")
+	}
+	if _, err := os.Stat(workingPath); !os.IsNotExist(err) {
+		t.Fatal("preserve prior canary DB", err)
+	}
+	raw, err := os.ReadFile(beforePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	beforeSHA := fmt.Sprintf("%x", sha256.Sum256(raw))
+	if beforeSHA != "033df8dadeeb64bd882b904867c66c6886bacd2b99f7904d2eaa604bd197d80b" {
+		t.Fatal("wrong immutable baseline")
+	}
+	if err := os.WriteFile(workingPath, raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	store, err := db.Open(ctx, workingPath, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	result := map[string]any{"before_sha256": beforeSHA, "working_path": workingPath, "native_or_network": false, "serving_identity_mode": "insecure local auth plus explicit IP/account bindings; authenticatedAccountID empty"}
+	var rows []map[string]any
+	defer func() {
+		result["characters"] = rows
+		result["failed"] = t.Failed()
+		_, _ = store.DB().ExecContext(context.Background(), "PRAGMA wal_checkpoint(TRUNCATE)")
+		_, _ = store.DB().ExecContext(context.Background(), "PRAGMA journal_mode=DELETE")
+		_ = store.Close()
+		after, e := os.ReadFile(workingPath)
+		if e == nil {
+			result["after_sha256"] = fmt.Sprintf("%x", sha256.Sum256(after))
+		}
+		data, e := json.MarshalIndent(result, "", "  ")
+		if e != nil {
+			t.Error(e)
+			return
+		}
+		if e := os.WriteFile(outputPath, append(data, '\n'), 0600); e != nil {
+			t.Error(e)
+		}
+	}()
+	registry := NewRegistry()
+	for _, fixture := range []struct{ account, parent, character string }{
+		{"local-account", "4000000007bad13f", "200000000ef35ec8"},
+	} {
+		view, e := store.WithAccount(ctx, fixture.account)
+		if e != nil {
+			t.Fatal(e)
+		}
+		account, character, e := view.SelectedAccount(ctx)
+		if e != nil || account.ParentKeyHex != fixture.parent || character.RuntimeKeyHex != fixture.character {
+			t.Fatal("exact leased fixture selection", fixture.account, e)
+		}
+		if _, e := view.UpsertActivitySession(ctx, db.ActivitySessionInput{
+			ID: "performance577-" + fixture.account, AccountID: account.ID,
+			CharacterID: character.ID, Kind: "main", TowerPhase: "boot",
+			ActivityEndpoint: "172.31.197.10:30001", NextAppSequence: 1,
+		}); e != nil {
+			t.Fatal("normal persisted main session", e)
+		}
+		parent := mustHexKey(t, fixture.parent)
+		key := mustHexKey(t, fixture.character)
+		s := &Session{id: "performance577-" + fixture.account, role: "main", metricsAccountID: account.ID, remote: "172.31.197.20:10000",
+			server:   &Server{Store: view, Registry: registry, SharedTower: false, RequireAuthentication: false, LocalAccountBindings: map[string]string{"172.31.197.20": "local-account"}},
+			outbound: make(chan outboundBatch, 32), conn: &storyPartialWriteConn{}, connIndex: -1,
+			cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+		s.localOnlineName = account.DisplayName
+		registry.register(s)
+		writerContext, stop := context.WithCancel(ctx)
+		writerDone := make(chan struct{})
+		var guard sync.Mutex
+		var captured []outboundMessage
+		var writerError error
+		go func() {
+			defer close(writerDone)
+			for {
+				select {
+				case <-writerContext.Done():
+					return
+				case batch := <-s.outbound:
+					e := s.writeMessages(batch.messages)
+					guard.Lock()
+					captured = append(captured, batch.messages...)
+					if e != nil {
+						writerError = e
+					}
+					guard.Unlock()
+					if batch.done != nil {
+						batch.done <- e
+					}
+				}
+			}
+		}()
+		func() {
+			defer func() { stop(); <-writerDone }()
+			payload := binary.BigEndian.AppendUint16(nil, GeneratedTokenSelectCharacter)
+			payload = binary.BigEndian.AppendUint64(payload, key)
+			payload = append(payload, 0)
+			if e := s.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 101, Payload: payload}); e != nil {
+				t.Fatalf("%s actual C01f8: %v", fixture.account, e)
+			}
+			if e := s.handleEncrypted(ctx, Plaintext{ID: MsgIdentityLookupReq, Context: 103, Payload: identityLookupRequest(account.DisplayName)}); e != nil {
+				t.Fatal("actual C17 self lookup", e)
+			}
+			participation := binary.BigEndian.AppendUint16(nil, GeneratedTokenActivityParticipation)
+			participation = append(participation, 0) // supported absent-field participation delta
+			if e := s.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 102, Payload: participation}); e != nil {
+				t.Fatalf("%s actual C02be: %v", fixture.account, e)
+			}
+			for _, kind := range []uint8{0, 2} {
+				request := (ResourceSubscriptionRequest{ParentKind: kind, ParentKey: parent}).Marshal()
+				if e := s.handleBootstrapResourceGate(ctx, Plaintext{ID: 0x0c, Context: 200 + uint32(kind), Payload: request}); e != nil {
+					t.Fatalf("%s actual C0c%d: %v", fixture.account, kind, e)
+				}
+			}
+		}()
+		performance577ActualStartup(t, s)
+		guard.Lock()
+		messages := append([]outboundMessage(nil), captured...)
+		e = writerError
+		guard.Unlock()
+		if e != nil {
+			t.Fatal("actual queued writer", e)
+		}
+		parentCounts := map[uint32]int{}
+		childCount := 0
+		var envelopes []string
+		for _, message := range messages {
+			if message.msgID != MsgResourceList {
+				continue
+			}
+			list, e := ParseResourceListPayload(message.payload)
+			if e != nil {
+				t.Fatal("whole resource envelope", e)
+			}
+			envelopes = append(envelopes, hex.EncodeToString(message.payload))
+			for _, p := range list.Parents {
+				if p.Key != parent {
+					t.Fatal("foreign owned account parent", p.Type, p.Key)
+				}
+				parentCounts[p.Type]++
+				for _, child := range p.Children {
+					if len(child.Body) == 0 {
+						continue
+					}
+					var schema uint32
+					switch child.Token {
+					case BAP7BTokenAccountContainer:
+						schema = SchemaAccountInvestment
+					case BAP7BTokenSelectedActivity:
+						schema = SchemaSelectedCharacter
+					case BAP7BTokenRuntimeItem:
+						schema = 0x80801732
+					case BAP7BTokenType0Link:
+						schema = 0x80801921
+					case BAP7BTokenCharacterState:
+						schema = SchemaWorldCharacter
+					case BAP7BTokenType2Link:
+						schema = 0x808018b7
+					case BAP7BTokenCompactActivity:
+						schema = 0x80801810
+					case BAP7BTokenProfileLink:
+						schema = 0x8080191c
+					case BAP7BTokenPlayerProfile:
+						schema = 0x808017a5
+					default:
+						t.Fatalf("unqualified bootstrap token %08x", child.Token)
+					}
+					fields, e := schemaFieldSpans(child.Body, schema)
+					if e != nil || len(fields) == 0 {
+						t.Fatal("complete typed child decode", schema, e)
+					}
+					if child.Token == BAP7BTokenProfileLink {
+						if child.Key != parent || len(fields) != 3 || !fields[0].Present || fields[0].Value != parent || !fields[1].Present || fields[1].Value != key || fields[2].Present {
+							t.Fatal("actual profile link parent/target/unknown field differs")
+						}
+					}
+					if child.Token == BAP7BTokenCharacterState || child.Token == BAP7BTokenCompactActivity || child.Token == BAP7BTokenPlayerProfile {
+						if child.Key != key || !fields[0].Present || fields[0].Value != key {
+							t.Fatal("wrong actual selected-character row", child.Token)
+						}
+					}
+					childCount++
+				}
+			}
+		}
+		for _, kind := range []uint32{0, 2, 4} {
+			if parentCounts[kind] == 0 {
+				t.Fatal("missing actual owned bootstrap parent", fixture.account, kind)
+			}
+		}
+		// This is the actual single-client SharedTower=false policy. Whole own
+		// pages above are required; the shared-peer cache is deliberately absent.
+		if len(s.publicResources) != 0 {
+			t.Fatal("single-client canary unexpectedly enabled the shared-peer cache")
+		}
+		persisted, e := view.ActivitySession(ctx, s.id)
+		if e != nil || persisted.NextAppSequence <= 1 {
+			t.Fatal("actual writer sequence persistence", persisted.NextAppSequence, e)
+		}
+		rows = append(rows, map[string]any{"account": fixture.account, "character_key": fixture.character, "level": character.Level, "light": character.Light, "parent_counts": parentCounts, "complete_nonempty_children": childCount, "resource_envelopes_hex": envelopes, "actual_C01f8": true, "actual_C02be_empty_delta": true, "actual_C0c_own0_2": true, "queued_writer": true, "actual_generic_probe_inspect_capture_setup_retire": true})
+	}
+	if e := os.MkdirAll(filepath.Dir(outputPath), 0700); e != nil {
+		t.Fatal(e)
+	}
+}
+
+func performance577AdmitReporter(t *testing.T, main *Session, name string, connection uint64) (*Session, SelectedAccountRequest) {
+	t.Helper()
+	account, character, err := main.accountProjectionState(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	accountKey, err := parseHexUint64(account.ParentKeyHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	characterKey, err := parseHexUint64(character.RuntimeKeyHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	session := &Session{id: name, role: "activity", server: main.server,
+		authenticatedAccountID: main.authenticatedAccountID, metricsAccountID: main.registryAccountID(), remote: main.remote, lifetime: t.Context(), outbound: make(chan outboundBatch, 8)}
+	startTriggerAdmissionWriter(t, session)
+	main.server.Registry.register(session)
+	if err := session.issueActivityServiceLease(nil); err != nil {
+		t.Fatal(err)
+	}
+	token := session.currentServiceToken()
+	join := SelectedAccountJoin{ServiceToken: binary.BigEndian.Uint64(token[:]), Identity: SelectedAccountJoinIdentity{
+		AccountKey: accountKey, CharacterKey: characterKey, HardwareID: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}, ConnectionIdentity: connection,
+	}}
+	body, err := join.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := NewSelectedAccountRequest(token, SAJoinRequest, body, 0)
+	if err := session.observeResourceJoin(t.Context(), request.Marshal()); err != nil {
+		t.Fatal(err)
+	}
+	performance577AdmissionRequest(t, session, request)
+	if session.selectedCore == nil || !session.selectedCoreOwned {
+		t.Fatal("normal C03 did not construct an owned selected core")
+	}
+	return session, request
+}
+
+func performance577ActualStartup(t *testing.T, main *Session) {
+	startTriggerAdmissionWriter(t, main)
+	request := wire.NewEncoder()
+	request.Varint(1, 2)
+	request.Varint(2, 4)
+	request.Bytes(11, marsExclusionZoneActivity.Marshal())
+	if err := main.handleDirector(t.Context(), Plaintext{ID: MsgDirectorActivityReq, Context: 577, Payload: request.BytesValue()}); err != nil {
+		t.Fatal("actual C2a selection", err)
+	}
+	activity := main.missionInstance()
+	primary, join := performance577AdmitReporter(t, main, "exclusion-primary", 1931)
+	advance := func(request SelectedAccountRequest) {
+		t.Helper()
+		performance577AdmissionRequest(t, primary, request)
+		// Observations become demand at the ordinary publication boundary.
+		// A completed handler alone does not commit the dependent load write.
+		if err := primary.flushSelectedAccountPublication(t.Context(), primary.selectedCore); err != nil {
+			t.Fatal(err)
+		}
+	}
+	advance(NewSelectedAccountRequest(primary.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
+	core := primary.selectedCore
+	if core.Catalog != "exclusion-zone" || core.Startup == nil || core.Startup.CinematicKey == nil {
+		t.Fatal("ordinary C03 did not construct the canonical193 adapter")
+	}
+	assertUnplayed := func() {
+		t.Helper()
+		state := activity.game.Snapshot().State
+		if state["phase"] != "loading" || state["ventOpened"] == true || state["controlHacked"] == true || state["assaultComplete"] == true {
+			t.Fatal("movie/readiness shortcut advanced the mission", state)
+		}
+	}
+	current := func(index int32, hash uint32, ordinal int32) {
+		t.Helper()
+		var body SchemaBitWriter
+		body.WriteBit(true)
+		writeWorldDelta(&body, worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{
+			Index: index, Hash: hash, Ordinal: ordinal, Kind: 1, Mode: 0,
+		}}})
+		advance(NewSelectedAccountRequest(primary.serviceToken, SAClientAuthoritativeDataUpdate, body.Bytes(), 0))
+	}
+	assertUnplayed()
+	current(145, EmptyDefinitionHash, 18)
+	advance(startupLoadRequest(join, 3, core.Load.Goal))
+	advance(startupLoadRequest(join, 0, core.Load.Goal))
+	player := core.primaryPlayerSensorKey()
+	advance(startupPlayerSensorRequest(t, join, player, 18, 1, true, false))
+	assertUnplayed()
+	if core.Startup.Cinematic.Revision != cinematicInitialRevision || !core.Startup.InitialLoadComplete {
+		t.Fatal("intro Ready-only lost the completed load or started the film")
+	}
+	advance(startupPlayerSensorRequest(t, join, player, 18, 2, true, true))
+	assertUnplayed()
+	if core.Startup.Cinematic.Revision != cinematicStartRevision || core.Story.Started {
+		t.Fatal("intro Started did not start only its natural movie")
+	}
+	key := *core.Startup.CinematicKey
+	advance(cinematicRequest(t, join, IncidentCinematicStarted, 10, core.Join.Identity.CharacterKey, key))
+	advance(cinematicRequest(t, join, IncidentCinematicRetired, 11, core.Join.Identity.CharacterKey, key))
+	if !core.Startup.PlayableRequested || core.Startup.Playable.Index != 144 {
+		t.Fatal("actual owned retirement did not request the playable scene")
+	}
+	assertUnplayed()
+	current(144, 0x4398aad3, 18)
+	if _, found := core.Senses[player]; found {
+		t.Fatal("same-map intro readiness survived the playable scene reset")
+	}
+	advance(startupLoadRequest(join, 3, core.Startup.Playable))
+	advance(startupLoadRequest(join, 0, core.Startup.Playable))
+	advance(startupPlayerSensorRequest(t, join, player, 18, 1, true, false))
+	if activity.game.Snapshot().State["scene"] == "bunker" {
+		t.Fatal("Ready-only allocated the playable bunker mission")
+	}
+	advance(startupPlayerSensorRequest(t, join, player, 18, 2, true, true))
+	snapshot := activity.game.Snapshot()
+	if !core.Published || !core.ClientSceneInitialized || !core.Story.Started || !core.Startup.Complete ||
+		snapshot.State["scene"] != "bunker" || snapshot.State["phase"] != "vent" || len(snapshot.Pending) != 0 {
+		t.Fatal("separate playable Started failed to expose only the first actual vent interaction", snapshot)
+	}
+	if _, err := performance577Current(activity, core); err != nil {
+		t.Fatal("private fixture quiet-source feasibility", err)
+	}
+	if _, err := performance577Setup(core); err != nil {
+		t.Fatal("ordinary fresh pilot allocation unavailable", err)
+	}
+	advance(startupPlayerSensorRequest(t, join, player, 18, 3, true, true))
+	if !reflect.DeepEqual(snapshot.State, activity.game.Snapshot().State) {
+		t.Fatal("duplicate Started changed mission progress")
+	}
+	// Exercise the same generic registry/ready/domain dispatcher as the actual
+	// request poller. Direct performanceCurrent/Setup calls alone cannot prove
+	// this entrypoint can find and qualify the real admitted primary.
+	fixture := &visualProbeFixture{Registry: main.server.Registry, Baselines: map[string]visualProbeBaseline{}}
+	probe := visualSemanticsProbeRequest{CaseID: "deployment577-inspect", Action: "inspect",
+		Scope: "activity", Domain: performance577Domain, Catalog: "exclusion-zone",
+		Registry: performance577Actor.Key, Family: 2, SensorName: "sq_dropship_base__pilot",
+		BaselineID: "deployment577-baseline", DeadlineUnixMilli: time.Now().Add(3 * time.Second).UnixMilli()}
+	observed, err := fixture.apply(probe)
+	if err != nil {
+		t.Fatal("generic fixture inspect after actual normal admission", err)
+	}
+	metadata, ok := observed.(map[string]any)
+	if !ok || metadata["session_id"] != primary.id || metadata["character_key"] != fmt.Sprintf("%016x", core.Join.Identity.CharacterKey) {
+		t.Fatal("generic fixture selected another admission", observed)
+	}
+	probe.ExpectedSessionID = primary.id
+	for _, action := range []string{"capture", "setup", "restore"} {
+		probe.Action, probe.CaseID = action, "deployment577-"+action
+		probe.DeadlineUnixMilli = time.Now().Add(3 * time.Second).UnixMilli()
+		value, err := fixture.apply(probe)
+		if err != nil {
+			t.Fatal("generic fixture actual entrypoint", action, err)
+		}
+		if action != "capture" {
+			row, ok := value.(map[string]any)
+			if !ok || !reflect.DeepEqual(row["requested"], row["committed"]) {
+				t.Fatal("generic fixture queued snapshot did not commit", action, value)
+			}
+		}
+	}
+	actor := core.MissionAuthority[performance577Actor].(ActorSensorState)
+	if actor.Enabled || actor.Generation == nil || *actor.Generation != 2 || actor.Commands != nil ||
+		!reflect.DeepEqual(snapshot.State, activity.game.Snapshot().State) || len(activity.game.Snapshot().Pending) != 0 {
+		t.Fatal("generic canary failed typed retirement or changed earned progression")
+	}
+}
+
+// Race instrumentation makes the first installed-definition construction slower
+// than the shared10s helper. This private CPU canary has a bounded45s wait;
+// production admission, request deadlines, and runtime timing are unchanged.
+func performance577AdmissionRequest(t *testing.T, session *Session, request SelectedAccountRequest) {
+	t.Helper()
+	wait, cancel := context.WithTimeout(t.Context(), 45*time.Second)
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- session.handleGeneratedStory(session.lifetime, request) }()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-wait.Done():
+		t.Fatal("bounded577 admission canary did not finish", wait.Err())
+	}
+}

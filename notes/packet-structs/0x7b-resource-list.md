@@ -150,12 +150,17 @@ root `0x011c99b0` in `.d1/ps3-capture/EBOOT.1.24.elf`. Resolver output reports
 
 | Field | Row offset | Type | Nested handle | Current role |
 | --- | --- | --- | --- | --- |
-| `0` | `0x08` | `u64` | - | Visible race/species enum in row-mutation notes. |
-| `1` | `0x0c` | nested | `0x808017fc` | Three byte-sized header fields. |
-| `2` | `0x30` | nested | `0x8080181a` | Compact appearance/customization-like block. |
-| `3` | `0x68` | nested | `0x80801755` | First nested u32 is visible level in row-mutation notes. |
-| `4` | `0x930` | nested | `0x80801855` | Large equipment/resource-like nested block. |
-| `5` | `0x84` | nested/ref | `0x80801923` | Generated/repeated-like ref metadata. |
+| `0` | `0x00` | `u64` | - | Character key. |
+| `1` | `0x08` | nested | `0x808017fc` | Identity byte fields. |
+| `2` | `0x0c` | nested | `0x8080181a` | Appearance/customization block. |
+| `3` | `0x30` | nested | `0x80801755` | Optional resource scalars; native meanings unqualified. |
+| `4` | `0x68` | nested | `0x80801855` | Build with level/effective-rank/Light prefix. |
+| `5` | `0x930` | nested | `0x80801923` | Separate trailing metadata. |
+
+The [exact descriptor correction](../../progress_logs/2026-10-26-visual-semantics/environment/activity-times-source020/source-path020.json)
+supersedes the earlier row-offset/role association. `80801755` is also selected
+`80801714.field9/+3b98`; current server elapsed/Unix producers do not establish
+its native units, playtime/history, level or visible role.
 
 ## High-Value Child Tokens
 
@@ -266,7 +271,7 @@ Structurally useful decoded prefix against `0x80801954`:
 | `root.0` | optional `u64` | Decoder output reads selected-character key `0x200000000ef35ec8`; Ghidra key validation requires decoded key/header key coherence for keyed rows. |
 | `root.1` | nested `0x808017fc` | Decoder reads three small byte-like values `2`, `0`, `0` in the inspected body. |
 | `root.2` | nested `0x8080181a` | Decoder reads appearance/customization-like scalar prefix values before the large opaque portion. |
-| `root.3` | nested `0x80801755` | Decoder enters the progression-like block; row-mutation notes tie this schema family to visible level. |
+| `root.3` | nested `0x80801755` | Optional resource scalars; the earlier visible-level association was a build-field mixup, not a qualified meaning for this block. |
 | `root.4`, `root.5` | nested/ref fields | Absent in the inspected 1954-byte prefix decode; the body still contains a large opaque tail. |
 
 ### `0x0eb6ac38` Runtime Item Row
@@ -366,33 +371,18 @@ only plug/socket state, because the item name, magazine, and normal card all
 change when the runtime row and selected-character `eb4b8439` reference are
 updated together.
 
-The current raw-RE resolver model is deliberately narrower than earlier notes:
-item-card/details code around `0x0046bae8` and the separate
-`0x002a2fcc -> 0x002a3174` path materialize package descriptors from fields
-already present on the item object, then call generic descriptor/UI helpers. By
-those late paths, the BAP `root.3` value has already been selected and
-normalized for the client's item tables. This explains why coherent packet
-rewrites from `0x8e17` to `0x8e0e` change the actual weapon identity, but it
-does not explain how a public hash/name becomes a compact kind.
-The later item-card table readers do not index by raw `0x8e0e`/`0x8e17`.
-`0x002a2ee4` caches the static package row `0x80a58003` from the
-`0x80a58000` root, and `0x002a2fc8` calls a package-manager vfunc at `+0x188`
-before resolving a chosen slot from that row. The static row alternates zero and
-metadata-tag words; Khvostov's metadata tag `0x80a58086` is at selector slot
-`0x39`, and Marshal-A's `0x80a58088` is at selector slot `0x3d`. The unresolved
-bridge is the earlier normalization path from BAP raw kind to that small
-selector. Runtime table dumps are UI-state sensitive: after the client
-disconnects and unloads the inventory UI, `DAT_01ab5150`/metadata cache slots
-can be zero even though the static table model is valid.
-
-Static package extraction identifies `0x80a58000` (`investment_globals`,
-ref/class `0x8106014c`) as the manager-like row matching the runtime helper
-offsets. Confirmed child sources include offset `0x20` -> `0x80a58003`,
-`0x48` -> `0x80a58008`, `0x170` -> `0x80a5802e`, `0x188` ->
-`0x80a58030`, and `0x190` -> `0x80a58031`; there is also a sibling table source
-at `+0x178`. These rows are resolved through the package manager and cached
-under `DAT_01ab5150`. Simple searches of their payloads still do not reveal a
-direct public/investment to raw compact-kind bridge.
+The item-card code around `0x0046bae8` materializes package descriptors from
+fields already present on an item object. The former normalized-item
+interpretation of `0x002a2fc8` is withdrawn. Its active 1.24 service at
+`[0x01897cf0]`, vtable `0x013e6478`, pairs a signed Activity-node selector in
+`0x80a60d9f` with the 338-entry Activity UI table `0x80a5f21a`, reached through
+`0x80a58000 +0x20`. `0x002a3354` selects the Activity-type row in `0x80a5f21c`.
+Selector 260 resolves First Firewall (`0x3bf1dac0`), and independent public
+Activity definitions confirm the table namespace. Historical base-package
+child tags and item metadata co-occurrence do not qualify this function as a
+compact-item reader. The distinct item/card tuple path below retains its own
+scope. See
+`progress_logs/2026-10-26-visual-semantics/equipment/re-account-offers-001/active-recipient008.json`.
 
 The immediate static trail for that normalization is now the item/card tuple
 builder, not the package-manager table cache. `0x0046ed4c`/`0x0046f4bc` read
@@ -664,6 +654,15 @@ references. An audit of 240 full rows across accounts found 196 empty arrays
 and named clans including non-ASCII text. Local accounts have no clan model,
 so generated links deliberately use empty arrays instead of a captured clan.
 
+A private fixed-account control changed the shared ClanName array from empty
+to `VISUAL AUDIT` and back. The owned Orbit header displayed that exact line
+and removed it on restoration, with full profile/selected/World/compact
+companions held. Both link copies changed together; this does not identify an
+independent P0/P2 or remote recipient. ClanTag `QZ7` with Name empty reached
+both native records but supplied no qualified visible Tag oracle. See the
+[Name review](../../progress_logs/2026-10-26-visual-semantics/identity/clan-name-root-independent-review001.json)
+and [Tag review](../../progress_logs/2026-10-26-visual-semantics/identity/clan-tag-root-independent-review001.json).
+
 Compact `80801810` is key +0, activity index +8, class +0xa, level/light/display
 +0xc (`808016f8`), and public joinability +0x20 (`808018db`). Its display reuses
 `80801923` already used by owned character snapshots. Public joinability is
@@ -676,7 +675,15 @@ capacity and blocking flags with a loading state machine.
 
 Roster `80801927` has 20 members (`808016d7`, stride 0x30), followed by
 u64s +0x3c0/+0x3c8, signed32 +0x3d0/+0x3d4 and signed8 +0x3d8/+0x3d9.
-The final byte is readiness. Member fields are account key +0, emblem +8,
+The final byte is `ParticipationRoster.Unknown3D9`, with legacy JSON `Ready`.
+Its exact native producer and meaning remain unresolved. The diagnostic
+participation report retains only its supported0/1 projection under the same
+neutral field name; that bool does not establish a native Boolean or readiness.
+The [bounded reader trace](../../progress_logs/2026-10-26-visual-semantics/infrastructure/peer-reader001/participation-ready-precision-correction004.json)
+qualifies cache copies and the outgoing report carrier. The
+[naming audit](../../progress_logs/2026-10-26-visual-semantics/infrastructure/participation-final-byte006/source-name-assessment006.json)
+distinguishes the original temporal correlation from an assigning predicate.
+Member fields are account key +0, emblem +8,
 17 UTF-16 units of display name +0xa, and unresolved four-bit flags +0x2c.
 Native `007a6644` copies those 17 units into the menu. Generated names allow
 16 units plus NUL and never truncate a surrogate pair.
@@ -691,14 +698,20 @@ a present empty descriptor revokes it; other lengths are rejected.
 
 Selected `808017b9` has activity index +0, unknown signed16 +2, unknown
 signed32 +4, authored mission level +8, service token +0x10 and activation
-boolean +0x18. `0047f8b8` responds to the activation false-to-true edge by
-resolving and installing the current activity descriptor through `0048269c`.
-The authored relative link at definition+0x54 supplies the successor descriptor;
-`004801c0` is the callsite and the copied descriptor is52 bytes. Captured Guardian,
+Boolean +0x18, retained under the legacy name `Activated`. `0047f8b8` compares
+the old/new broad-row bytes at +0x29b8. A false-to-true edge, matching local
+activity short and authored eligibility checks permit the definition+0x54
+relative successor link to supply a descriptor. `004801c0` is the callsite to
+`0048269c`, which copies fields of that52-byte descriptor into the manager from
+`00482708`; world path `0037062c` can consume it at `003706c0`. The
+[direct consumer proof](../../progress_logs/2026-10-26-visual-semantics/presentation/P05-activated-consumer-source001.json)
+does not establish a general gameplay-active/readiness Boolean. Falling edges
+and repeated true values skip this successor branch. Captured Guardian,
 Restoration, Dark Within, Warmind and Ishtar keep this flag false through readiness
 and set it at completion. The generated readiness trigger was incorrect and has
 been removed; completion retains the edge only after an exact-admission whole
-write. Native automatic-follow-on validation remains pending. See
+write. Historical follow-on continuations remain separate from isolated flag
+causality and universal successor timing. See
 `progress_logs/2026-09-29-activity-completion-edge.md`.
 The historical Mars stream's 190/12 and 192/13 tuples are other activities,
 not mandatory activation stages, and the authored level is not completion.

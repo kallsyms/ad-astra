@@ -1,0 +1,1361 @@
+{
+  "status": "source audit only; no production edits",
+  "files": [
+    {
+      "path": "v2/internal/bap/a_key_awaits_test.go",
+      "sha256": "222daf56dc4d5ec5c58e70445ab9248b16d45926de1ec7bab5b744a10a6c17e2",
+      "test": true,
+      "uses": [
+        {
+          "line": 180,
+          "text": "if !ok || movie.Phase != CinematicIdle || movie.Source != nullSensorReference() || movie.Team != -1 {"
+        },
+        {
+          "line": 322,
+          "text": "if !state.playing || state.movie.Phase != CinematicPlaying || state.key != (StorySensorKey{keyAwaitsMovie, 6, 0}) ||"
+        },
+        {
+          "line": 345,
+          "text": "cinematicRequest(t, join, IncidentCinematicRetired, 10, state.owner+1, state.key),"
+        },
+        {
+          "line": 346,
+          "text": "cinematicRequest(t, join, IncidentCinematicRetired, 10, state.owner, StorySensorKey{keyAwaitsMovie, 6, 1}),"
+        },
+        {
+          "line": 354,
+          "text": "advanceLaterMovieRequest(t, s, cinematicRequest(t, join, IncidentCinematicRetired, 19, state.owner, state.key))"
+        },
+        {
+          "line": 355,
+          "text": "if state.completed || state.movie.Phase != CinematicPlaying {"
+        },
+        {
+          "line": 358,
+          "text": "retirement := cinematicRequest(t, join, IncidentCinematicRetired, 21, state.owner, state.key)"
+        },
+        {
+          "line": 374,
+          "text": "request := cinematicRequest(t, join, IncidentCinematicRetired, 30, state.owner, state.key)"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/a_strangers_call_test.go",
+      "sha256": "0c214b94af2041a2f46f3734cf417c6b36636d145d5208a2ed5138151f02a656",
+      "test": true,
+      "uses": [
+        {
+          "line": 142,
+          "text": "startup.Cinematic.Phase != CinematicIdle || startup.Playable.Index != 160 ||"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/activity_admission_state.go",
+      "sha256": "bdae6ce7160e80d834399c81fe48987158ba88bf78b4676e94c1be83c3306858",
+      "test": false,
+      "uses": [
+        {
+          "line": 27,
+          "text": "// CinematicPhase labels the serving lifecycle. Native 00580a98 uses a change"
+        },
+        {
+          "line": 30,
+          "text": "type CinematicPhase uint32"
+        },
+        {
+          "line": 33,
+          "text": "CinematicIdle     CinematicPhase = 1"
+        },
+        {
+          "line": 34,
+          "text": "CinematicPlaying  CinematicPhase = 2"
+        },
+        {
+          "line": 35,
+          "text": "CinematicStopping CinematicPhase = 3"
+        },
+        {
+          "line": 36,
+          "text": "CinematicRetired  CinematicPhase = 4"
+        },
+        {
+          "line": 43,
+          "text": "Phase                CinematicPhase"
+        },
+        {
+          "line": 85,
+          "text": "s := CinematicSensorState{Unknown00: int32(uint32(r.u(32)) ^ 0x80000000), Phase: CinematicPhase(r.u(32)), Unknown08: r.bit(), Unknown09: r.bit()}"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/awoken.go",
+      "sha256": "7fea60e87fdadedbc22d64202014ba192440ec9cfd7cf7588829650d7ac08323",
+      "test": false,
+      "uses": [
+        {
+          "line": 89,
+          "text": "State: CinematicSensorState{Phase: CinematicIdle, Source: nullSensorReference(), Team: -1}})"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/awoken_av_test.go",
+      "sha256": "26375a15c5dbd27941e59624c29ec249d2df6d079215348f2b34b35ded10b45e",
+      "test": true,
+      "uses": [
+        {
+          "line": 35,
+          "text": "request := cinematicRequest(t, join, IncidentCinematicRetired, 30, first.owner, first.key)"
+        },
+        {
+          "line": 130,
+          "text": "if movie.Phase == CinematicPlaying {"
+        },
+        {
+          "line": 139,
+          "text": "advanceLaterMovieRequest(t, s, cinematicRequest(t, join, IncidentCinematicRetired, 31, second.owner, second.key))"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/awoken_test.go",
+      "sha256": "0da3da9b4c679eb4f0b0b0b00812772cbc1cd9f1d3ede2008c5b511e275f8f60",
+      "test": true,
+      "uses": [
+        {
+          "line": 115,
+          "text": "advanceLaterMovieRequest(t, s, cinematicRequest(t, join, IncidentCinematicRetired, 30, first.owner, first.key))"
+        },
+        {
+          "line": 129,
+          "text": "advanceLaterMovieRequest(t, s, cinematicRequest(t, join, IncidentCinematicRetired, 31, second.owner, first.key))"
+        },
+        {
+          "line": 133,
+          "text": "advanceLaterMovieRequest(t, s, cinematicRequest(t, join, IncidentCinematicRetired, 32, second.owner, second.key))"
+        },
+        {
+          "line": 139,
+          "text": "advanceLaterMovieRequest(t, s, cinematicRequest(t, join, IncidentCinematicRetired, 32, second.owner, second.key))"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/chamber_night_av_test.go",
+      "sha256": "e881dbaeba03160eec145fc6718e1ae8ca0d80a304073e86057e4e4cab2a0072",
+      "test": true,
+      "uses": [
+        {
+          "line": 180,
+          "text": "if !state.playing || state.movie.Phase != CinematicPlaying {"
+        },
+        {
+          "line": 183,
+          "text": "trial.native(t, cinematicRequest(t, join, IncidentCinematicRetired, 31, state.owner, state.key))"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/chamber_night_cinematic_test.go",
+      "sha256": "316df9314eb15ffe81e4ad5edc71ee28316307b5230dde18557ca0594b80371b",
+      "test": true,
+      "uses": [
+        {
+          "line": 127,
+          "text": "if !state.playing || state.movie.Phase != CinematicPlaying {"
+        },
+        {
+          "line": 138,
+          "text": "for i, event := range []uint16{IncidentCinematicStarted, IncidentCinematicEnded, IncidentCinematicRetired} {"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/cinematic_lifecycle.go",
+      "sha256": "88ce0ba0a9a9a7a961f95bd69d9459f0b397d1a7c9ffa81c9a621f700b85e896",
+      "test": false,
+      "uses": [
+        {
+          "line": 17,
+          "text": "if movie.Phase != CinematicPlaying && movie.Phase != CinematicStopping {"
+        },
+        {
+          "line": 27,
+          "text": "if (requireStarted && !feedback.Started) || movie.Phase != CinematicPlaying {"
+        },
+        {
+          "line": 30,
+          "text": "movie.Phase = CinematicStopping"
+        },
+        {
+          "line": 33,
+          "text": "case IncidentCinematicRetired:"
+        },
+        {
+          "line": 37,
+          "text": "*movie = CinematicSensorState{Phase: CinematicRetired, Source: nullSensorReference(), Team: -1}"
+        },
+        {
+          "line": 52,
+          "text": "movie.Phase = CinematicPlaying"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/city_arrival.go",
+      "sha256": "eae6da8d501f77b66ec2c3b7ee8527b61dd0bb9c268d863fa239a1f05e4e946b",
+      "test": false,
+      "uses": [
+        {
+          "line": 47,
+          "text": "state.Movies[i] = CinematicSensorState{Phase: CinematicIdle, Source: nullSensorReference(), Team: -1}"
+        },
+        {
+          "line": 141,
+          "text": "if movie.Phase != CinematicIdle {"
+        },
+        {
+          "line": 241,
+          "text": "if len(in.Events) == 1 && (in.Events[0] == IncidentCinematicStarted || in.Events[0] == IncidentCinematicEnded || in.Events[0] == IncidentCinematicRetired) {"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/city_arrival_av_test.go",
+      "sha256": "8a61e13023a311adde6ce1b390ffe8abf6b385699eb73f876f205be9e5df2ace",
+      "test": true,
+      "uses": [
+        {
+          "line": 55,
+          "text": "if movie.Phase == CinematicPlaying {"
+        },
+        {
+          "line": 71,
+          "text": "if count, _ := playing(); count != 0 || core.City.Movies[1].Phase != CinematicIdle {"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/city_arrival_test.go",
+      "sha256": "a9e2f52aebaec8fb1075826c02e68d54b101af83bc238692b2eef1404b03d19a",
+      "test": true,
+      "uses": [
+        {
+          "line": 29,
+          "text": "if changed, _ := state.incident(core, IncidentCinematicRetired, event); changed {"
+        },
+        {
+          "line": 32,
+          "text": "state.Movies[0].Phase = CinematicPlaying"
+        },
+        {
+          "line": 33,
+          "text": "if changed, _ := state.incident(core, IncidentCinematicRetired, event); changed {"
+        },
+        {
+          "line": 52,
+          "text": "if changed, _ := state.incident(core, IncidentCinematicRetired, event); changed {"
+        },
+        {
+          "line": 56,
+          "text": "if changed, err := state.incident(core, IncidentCinematicRetired, event); err != nil || !changed {"
+        },
+        {
+          "line": 68,
+          "text": "if changed, _ := state.incident(core, IncidentCinematicRetired, event); changed {"
+        },
+        {
+          "line": 86,
+          "text": "if state.Movies[1].Phase != CinematicIdle {"
+        },
+        {
+          "line": 98,
+          "text": "if state.Movies[1].Phase != CinematicPlaying {"
+        },
+        {
+          "line": 104,
+          "text": "if state.Movies[1].Phase != CinematicPlaying {"
+        },
+        {
+          "line": 110,
+          "text": "state.incident(core, IncidentCinematicRetired, event)"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/city_publication.go",
+      "sha256": "92fa0db0a540dfe88a0cadef84bb37e3f21cf26bcf8855e9605fd0b024733003",
+      "test": false,
+      "uses": [
+        {
+          "line": 35,
+          "text": "(movie.Phase == CinematicPlaying || movie.Phase == CinematicStopping) && !previous.activationKnown {"
+        },
+        {
+          "line": 43,
+          "text": "if movie, ok := state.(CinematicSensorState); ok && movie.Phase == CinematicStopping {"
+        },
+        {
+          "line": 61,
+          "text": "if movie, ok := observed.state.(CinematicSensorState); ok && movie.Phase == CinematicRetired {"
+        },
+        {
+          "line": 90,
+          "text": "if movie.Phase == CinematicPlaying || movie.Phase == CinematicStopping {"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/city_publication_test.go",
+      "sha256": "7fc0546fc2fa63bd6cbea7d94b9d65335bb5e24bdce99e88ef8b0f795c5e3717",
+      "test": true,
+      "uses": [
+        {
+          "line": 32,
+          "text": "core.City.Movies[0].Phase = CinematicStopping"
+        },
+        {
+          "line": 45,
+          "text": "request := cinematicRequest(t, req, IncidentCinematicRetired, 20, core.Join.Identity.CharacterKey, core.City.Keys[0])"
+        },
+        {
+          "line": 155,
+          "text": "city.Movies[0] = CinematicSensorState{Phase: CinematicRetired, Source: nullSensorReference(), Team: -1}"
+        },
+        {
+          "line": 201,
+          "text": "if core.City.Movies[1].Phase != CinematicIdle {"
+        },
+        {
+          "line": 245,
+          "text": "if core.City.Movies[1].Phase != CinematicIdle || core.City.loadRevision != 0 {"
+        },
+        {
+          "line": 296,
+          "text": "if movie.Phase == CinematicPlaying {"
+        },
+        {
+          "line": 321,
+          "text": "for _, event := range []uint16{IncidentCinematicStarted, IncidentCinematicRetired} {"
+        },
+        {
+          "line": 322,
+          "text": "if event == IncidentCinematicRetired {"
+        },
+        {
+          "line": 328,
+          "text": "if event == IncidentCinematicRetired {"
+        },
+        {
+          "line": 332,
+          "text": "if event == IncidentCinematicRetired {"
+        },
+        {
+          "line": 365,
+          "text": "if movie.Phase == CinematicRetired {"
+        },
+        {
+          "line": 443,
+          "text": "if core.City.Movies[1].Phase != CinematicIdle || core.City.loadRevision != 0 {"
+        },
+        {
+          "line": 475,
+          "text": "playing = movie.Phase == CinematicPlaying && movie.Unknown00 == int32(sequence-1)"
+        },
+        {
+          "line": 525,
+          "text": "if movie.Phase != CinematicPlaying || movie.Unknown00 != int32(sequence-1) {"
+        },
+        {
+          "line": 555,
+          "text": "if core.MissionAuthority[first].(CinematicSensorState).Phase != CinematicIdle || core.City.observed[first].state.(CinematicSensorState).Phase != CinematicStopping {"
+        },
+        {
+          "line": 582,
+          "text": "stopping = movie.Phase == CinematicStopping && movie.Unknown00 == activation"
+        },
+        {
+          "line": 595,
+          "text": "if core.MissionAuthority[first].(CinematicSensorState).Phase != CinematicStopping || len(core.City.observed) != 0 {"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/coming_war_test.go",
+      "sha256": "e01a860c270cf8319a7615c0aa43b58048b590dcda8756610520f4c6a614f4e2",
+      "test": true,
+      "uses": [
+        {
+          "line": 171,
+          "text": "if err != nil || startup.Complete || startup.InitialLoadComplete || startup.Cinematic.Phase != CinematicIdle ||"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/compound_load_startup_test.go",
+      "sha256": "5bfb51063298705e28e87503920898a4c323ab3eda17657b9520effe94fc393e",
+      "test": true,
+      "uses": [
+        {
+          "line": 73,
+          "text": "if published.Phase != CinematicIdle || frozen.Phase != CinematicPlaying {"
+        },
+        {
+          "line": 78,
+          "text": "for i, event := range []uint16{IncidentCinematicStarted, IncidentCinematicRetired} {"
+        },
+        {
+          "line": 112,
+          "text": "var firstPhases, secondPhases []CinematicPhase"
+        },
+        {
+          "line": 141,
+          "text": "if len(firstPhases) != 2 || firstPhases[0] != CinematicPlaying || firstPhases[1] != CinematicRetired || len(secondPhases) != 1 || secondPhases[0] != CinematicPlaying {"
+        },
+        {
+          "line": 168,
+          "text": "if !pending || published.Phase != CinematicIdle || len(written) != 0 {"
+        },
+        {
+          "line": 221,
+          "text": "for _, event := range []uint16{IncidentCinematicEnded, IncidentCinematicRetired} {"
+        },
+        {
+          "line": 223,
+          "text": "if event == IncidentCinematicRetired {"
+        },
+        {
+          "line": 273,
+          "text": "if core.MissionAuthority[first].(CinematicSensorState).Phase != CinematicIdle {"
+        },
+        {
+          "line": 287,
+          "text": "want := CinematicStopping"
+        },
+        {
+          "line": 288,
+          "text": "if event == IncidentCinematicRetired {"
+        },
+        {
+          "line": 289,
+          "text": "want = CinematicRetired"
+        },
+        {
+          "line": 291,
+          "text": "if core.MissionAuthority[first].(CinematicSensorState).Phase != CinematicIdle || core.guardianObservedState(first).(CinematicSensorState).Phase != want || core.Load.GoalPhase != 3 {"
+        },
+        {
+          "line": 335,
+          "text": "if event == IncidentCinematicRetired {"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/dark_beyond_av_test.go",
+      "sha256": "3a40ee92ee01d0f7e666d075bcfc5cd19dd5943da6dd625383bdf7164579417e",
+      "test": true,
+      "uses": [
+        {
+          "line": 292,
+          "text": "if !state.playing || state.movie.Phase != CinematicPlaying {"
+        },
+        {
+          "line": 295,
+          "text": "trial.native(t, cinematicRequest(t, join, IncidentCinematicRetired, 31, state.owner, state.key))"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/destination_startup.go",
+      "sha256": "cc3dd8d3655add35d276fe89f024f6ce7ac1a4080a32b162508bdba558b2c46e",
+      "test": false,
+      "uses": [
+        {
+          "line": 122,
+          "text": "startup.Cinematic = CinematicSensorState{Phase: CinematicIdle, Source: nullSensorReference(), Team: -1}"
+        },
+        {
+          "line": 230,
+          "text": "if startup.Cinematic.Phase == CinematicStopping {"
+        },
+        {
+          "line": 285,
+          "text": "case IncidentCinematicStarted, IncidentCinematicEnded, IncidentCinematicRetired:"
+        },
+        {
+          "line": 320,
+          "text": "if loadChanged && pending && valid && movie.Phase == CinematicRetired && !startup.PlayableRequested {"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/destination_startup_definition_test.go",
+      "sha256": "d69238a5b54252c461280b1a6974f1e5da3c06de0aa05b3accb7a23c01e4b26b",
+      "test": true,
+      "uses": [
+        {
+          "line": 16,
+          "text": "if startup == nil || startup.definition == nil || startup.Complete || startup.Cinematic.Phase != CinematicIdle {"
+        },
+        {
+          "line": 20,
+          "text": "if startup.Cinematic.Phase != CinematicIdle {"
+        },
+        {
+          "line": 27,
+          "text": "if startup.Cinematic.Phase != CinematicPlaying || startup.Complete {"
+        },
+        {
+          "line": 30,
+          "text": "if _, err := session.destinationCoreIncident(cinematicRequest(t, request, IncidentCinematicRetired, 3,"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/destination_startup_delivery_test.go",
+      "sha256": "4250676119c8d9d450b9fc8a9e0cac6b530f628f0af9b87a3e43e4089f0e7276",
+      "test": true,
+      "uses": [
+        {
+          "line": 264,
+          "text": "retired := cinematicRequest(t, req, IncidentCinematicRetired, 11, join.Identity.CharacterKey, *core.Startup.CinematicKey)"
+        },
+        {
+          "line": 294,
+          "text": "sawRetired = sawRetired || CinematicPhase(reader.u(32)) == CinematicRetired"
+        },
+        {
+          "line": 332,
+          "text": "retired := cinematicRequest(t, req, IncidentCinematicRetired, 11, 42, key)"
+        },
+        {
+          "line": 336,
+          "text": "if core.Startup.PlayableRequested || core.Load != beforeLoad || !reflect.DeepEqual(core.Globals, beforeGlobals) || core.MissionAuthority[key].(CinematicSensorState).Phase != CinematicPlaying {"
+        },
+        {
+          "line": 360,
+          "text": "if !batch.receipt.written.Load() || !core.Startup.PlayableRequested || core.Load.GoalPhase != 2 || core.Load.Goal != core.Startup.Playable || core.Globals.InsertionPoint != core.Startup.Playable.Index || core.Membership.Revision != beforeRevision+1 || core.MissionAuthority[key].(CinematicSensorState).Phase != CinematicRetired || core.MissionPublishing {"
+        },
+        {
+          "line": 396,
+          "text": "if _, err := s.handleSelectedAccountCore(ctx, cinematicRequest(t, req, IncidentCinematicRetired, 11, 42, key)); err != nil {"
+        },
+        {
+          "line": 403,
+          "text": "if core.Startup.PlayableRequested || core.MissionAuthority[key].(CinematicSensorState).Phase != CinematicPlaying {"
+        },
+        {
+          "line": 410,
+          "text": "if !core.Startup.PlayableRequested || core.MissionAuthority[key].(CinematicSensorState).Phase != CinematicRetired || len(core.Startup.observed) != 0 || len(s.activity.storyPending) != 0 {"
+        },
+        {
+          "line": 430,
+          "text": "_, err := s.handleSelectedAccountCore(ctx, cinematicRequest(t, req, IncidentCinematicRetired, 11, 42, *core.Startup.CinematicKey))"
+        },
+        {
+          "line": 489,
+          "text": "retired := cinematicRequest(t, req, IncidentCinematicRetired, 11, core.Join.Identity.CharacterKey, key)"
+        },
+        {
+          "line": 496,
+          "text": "if core.Startup.PlayableRequested || core.Startup.LastIncident != nil || core.MissionAuthority[key].(CinematicSensorState).Phase != CinematicPlaying || len(core.Startup.observed) != 1 {"
+        },
+        {
+          "line": 506,
+          "text": "if !core.Startup.PlayableRequested || core.Load.Goal != core.Startup.Playable || core.Load.GoalPhase != 2 || core.MissionAuthority[key].(CinematicSensorState).Phase != CinematicRetired || len(core.Startup.observed) != 0 || core.MissionPublishing || len(a.storyPending) != 0 {"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/destination_startup_test.go",
+      "sha256": "0a9607b1373892ff019d8d186f1f70f6ee857e32c2f1b74e2ada734008a8604a",
+      "test": true,
+      "uses": [
+        {
+          "line": 181,
+          "text": "if startup.Lifetime.Phase != ActivityLifetimeReady || startup.Cinematic.Phase != CinematicIdle {"
+        },
+        {
+          "line": 198,
+          "text": "if startup.Lifetime.Phase != ActivityLifetimeCinematic || startup.Cinematic.Phase != CinematicPlaying {"
+        },
+        {
+          "line": 212,
+          "text": "for _, request := range []SelectedAccountRequest{cinematicRequest(t, req, IncidentCinematicRetired, 7, 22, key), cinematicRequest(t, req, IncidentCinematicRetired, 8, core.Join.Identity.CharacterKey, wrong)} {"
+        },
+        {
+          "line": 224,
+          "text": "if changed, err := s.destinationCoreIncident(cinematicRequest(t, req, IncidentCinematicRetired, 9, core.Join.Identity.CharacterKey, key)); err != nil || changed {"
+        },
+        {
+          "line": 227,
+          "text": "retired := cinematicRequest(t, req, IncidentCinematicRetired, 11, core.Join.Identity.CharacterKey, key)"
+        },
+        {
+          "line": 294,
+          "text": "request := cinematicRequest(t, req, IncidentCinematicRetired, 1, core.Join.Identity.CharacterKey, *core.Startup.CinematicKey)"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/earth_moon_retail_presentation_test.go",
+      "sha256": "be184282caab08cbe23ab0bcd191b42322627870a04555081c8e5ab2143f867c",
+      "test": true,
+      "uses": [
+        {
+          "line": 46,
+          "text": "retired := earthMoonRetailIncident(t, segment, 488, IncidentCinematicRetired)"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/exclusion_zone_startup_test.go",
+      "sha256": "321c1cbe64cbb0d68fc614a2c11612062da83ba9bf46079f7511c50e0161d1a8",
+      "test": true,
+      "uses": [
+        {
+          "line": 60,
+          "text": "if core.Startup.Cinematic.Phase != CinematicIdle || !core.Startup.InitialLoadComplete {"
+        },
+        {
+          "line": 65,
+          "text": "if core.Startup.Cinematic.Phase != CinematicPlaying || core.Story.Started {"
+        },
+        {
+          "line": 70,
+          "text": "advance(cinematicRequest(t, join, IncidentCinematicRetired, 11, core.Join.Identity.CharacterKey, key))"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/generated_mission_binding_test.go",
+      "sha256": "ab39ef02a015c0876fa37c53afebe0a2b327ed307ecc15a6969ff5ea76b6198b",
+      "test": true,
+      "uses": [
+        {
+          "line": 268,
+          "text": "if !core.City.completionPending || core.City.CompletionPublished || len(primary.outbound) != 0 || core.MissionAuthority[core.City.Keys[1]].(CinematicSensorState).Phase != CinematicIdle {"
+        },
+        {
+          "line": 286,
+          "text": "if core.City.completionPending || !core.City.CompletionPublished || core.MissionAuthority[core.City.Keys[1]].(CinematicSensorState).Phase != CinematicPlaying {"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/guardian_command_state.go",
+      "sha256": "7fcadb1eb97b6a61251dd45c7c05da4cd6c540486afdc5d58c62aa8512709fd6",
+      "test": false,
+      "uses": [
+        {
+          "line": 173,
+          "text": "if next.Phase == CinematicPlaying {"
+        },
+        {
+          "line": 174,
+          "text": "if old.Phase == CinematicPlaying {"
+        },
+        {
+          "line": 180,
+          "text": "if next.Phase == CinematicStopping {"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/guardian_completion_delivery_test.go",
+      "sha256": "858f8ceae6df55eaef29413ecbdd3b86e8aab5e3fcd97ebb3785a7b40543b6fe",
+      "test": true,
+      "uses": [
+        {
+          "line": 97,
+          "text": "core.MissionAuthority[movieKey] = CinematicSensorState{Unknown00: 450, Phase: CinematicPlaying, Unknown08: true, Source: nullSensorReference(), Team: -1}"
+        },
+        {
+          "line": 121,
+          "text": "retired := cinematicRequest(t, req, IncidentCinematicRetired, 2, core.Join.Identity.CharacterKey, movieKey)"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "sha256": "324b43f21bf8751a334567e5aef2a594fb6f0b87dd49ad33a6342be6e6ee79aa",
+      "test": false,
+      "uses": [
+        {
+          "line": 1392,
+          "text": "State: CinematicSensorState{Phase: CinematicPhase(2),"
+        },
+        {
+          "line": 2138,
+          "text": "State: CinematicSensorState{Phase: CinematicPhase(2),"
+        },
+        {
+          "line": 2165,
+          "text": "State: CinematicSensorState{Phase: CinematicPhase(3),"
+        },
+        {
+          "line": 2179,
+          "text": "State: CinematicSensorState{Phase: CinematicPhase(4),"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/guardian_final_test.go",
+      "sha256": "c87d021399915e98038da14da148e8909f8027c8a227883685dd478d45c59078",
+      "test": true,
+      "uses": [
+        {
+          "line": 76,
+          "text": "if movie.Phase != CinematicPlaying {"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/guardian_generation.go",
+      "sha256": "6b5737121becdea7ad198313388c8fddacfb4bb4752d172b5464d5f4a9e53a09",
+      "test": false,
+      "uses": [
+        {
+          "line": 41,
+          "text": "if movie, ok := core.MissionAuthority[key].(CinematicSensorState); ok && (movie.Phase == CinematicPlaying || movie.Phase == CinematicStopping) && !previous.activationKnown {"
+        },
+        {
+          "line": 49,
+          "text": "if movie, ok := state.(CinematicSensorState); ok && movie.Phase == CinematicStopping {"
+        },
+        {
+          "line": 65,
+          "text": "if retired && movie.Phase == CinematicRetired && idle && next.Phase == CinematicIdle {"
+        },
+        {
+          "line": 69,
+          "text": "next.Phase, next.Unknown08 = CinematicPlaying, true"
+        },
+        {
+          "line": 77,
+          "text": "if movie, ok := core.Guardian.observed[key].state.(CinematicSensorState); ok && movie.Phase == CinematicRetired {"
+        },
+        {
+          "line": 95,
+          "text": "core.MissionAuthority[key] = CinematicSensorState{Phase: CinematicIdle, Source: nullSensorReference(), Team: -1}"
+        },
+        {
+          "line": 170,
+          "text": "if event == IncidentCinematicRetired {"
+        },
+        {
+          "line": 213,
+          "text": "if len(in.Events) == 1 && (in.Events[0] == IncidentCinematicStarted || in.Events[0] == IncidentCinematicEnded || in.Events[0] == IncidentCinematicRetired) {"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/guardian_generation_test.go",
+      "sha256": "f33e2ec9b126c031dfb121ff3201175ca4279bb899d155ba6377c83a42b72e9b",
+      "test": true,
+      "uses": [
+        {
+          "line": 90,
+          "text": "if changed, _ := core.observeGuardianCinematic(IncidentCinematicRetired, event); changed {"
+        },
+        {
+          "line": 101,
+          "text": "if changed, err := core.observeGuardianCinematic(IncidentCinematicRetired, event); err != nil || !changed {"
+        },
+        {
+          "line": 107,
+          "text": "if changed, _ := core.observeGuardianCinematic(IncidentCinematicRetired, event); changed {"
+        },
+        {
+          "line": 111,
+          "text": "if core.guardianObservedState(second).(CinematicSensorState).Phase != CinematicIdle {"
+        },
+        {
+          "line": 116,
+          "text": "core.MissionAuthority[second] = CinematicSensorState{Phase: CinematicPlaying, Unknown08: true, Source: nullSensorReference(), Team: -1}"
+        },
+        {
+          "line": 121,
+          "text": "core.observeGuardianCinematic(IncidentCinematicRetired, event)"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/guardian_startup_publication.go",
+      "sha256": "71579cdde7ee653fe7875867cb7e078eeaece309328153936996fe7953aec9d5",
+      "test": false,
+      "uses": [
+        {
+          "line": 22,
+          "text": "demand.destinationLoad = demand.destinationLoad || core.Startup.Cinematic.Phase == CinematicRetired"
+        },
+        {
+          "line": 268,
+          "text": "if movie, ok := observed.state.(CinematicSensorState); ok && (movie.Phase == CinematicPlaying || movie.Phase == CinematicStopping) {"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/guardian_startup_publication_test.go",
+      "sha256": "7b1c1b26f405b5b4d31c90492d34308bf4e852be78e64ed4687d7dd5f0f8fa70",
+      "test": true,
+      "uses": [
+        {
+          "line": 78,
+          "text": "event, wantPhase := uint16(IncidentCinematicRetired), CinematicRetired"
+        },
+        {
+          "line": 80,
+          "text": "event, wantPhase = IncidentCinematicEnded, CinematicStopping"
+        },
+        {
+          "line": 96,
+          "text": "wantBaseline = CinematicPlaying"
+        },
+        {
+          "line": 153,
+          "text": "secondPlaying = secondPlaying || record.Key == second && state.Phase == CinematicPlaying"
+        },
+        {
+          "line": 182,
+          "text": "secondPlaying = state.Phase == CinematicPlaying"
+        },
+        {
+          "line": 347,
+          "text": "incident(IncidentCinematicRetired, 11, first)"
+        },
+        {
+          "line": 348,
+          "text": "if len(written) != 0 || core.MissionAuthority[first].(CinematicSensorState).Phase != CinematicPlaying || core.guardianObservedState(first).(CinematicSensorState).Phase != CinematicRetired {"
+        },
+        {
+          "line": 357,
+          "text": "var firstStates, secondStates []CinematicPhase"
+        },
+        {
+          "line": 373,
+          "text": "phase := CinematicPhase(r.u(32))"
+        },
+        {
+          "line": 376,
+          "text": "if phase == CinematicRetired {"
+        },
+        {
+          "line": 380,
+          "text": "if phase == CinematicPlaying {"
+        },
+        {
+          "line": 391,
+          "text": "if !reflect.DeepEqual(firstStates, []CinematicPhase{CinematicPlaying, CinematicRetired}) || !reflect.DeepEqual(secondStates, []CinematicPhase{CinematicPlaying}) || len(core.Guardian.observed) != 0 {"
+        },
+        {
+          "line": 395,
+          "text": "incident(IncidentCinematicRetired, 2, second)"
+        },
+        {
+          "line": 413,
+          "text": "retired = CinematicPhase(r.u(32)) == CinematicRetired"
+        },
+        {
+          "line": 476,
+          "text": "_, err := s.guardianGeneratedInput(operation, cinematicRequest(t, req, IncidentCinematicRetired, 2, core.Join.Identity.CharacterKey, first))"
+        },
+        {
+          "line": 497,
+          "text": "if next.Phase != CinematicIdle || len(written) != 0 {"
+        },
+        {
+          "line": 534,
+          "text": "if index == 0 && (record.Key != first || state.Phase != CinematicRetired) || index == 1 && (record.Key != second || state.Phase != CinematicPlaying) {"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/hangar_stakes_test.go",
+      "sha256": "c7747d82a7ed8936c6dd31687dffaea3a4021be2edb3a6274aab982310992ae5",
+      "test": true,
+      "uses": [
+        {
+          "line": 126,
+          "text": "if !ok || movie.Phase != CinematicIdle || movie.Source != nullSensorReference() || movie.Team != -1 {"
+        },
+        {
+          "line": 263,
+          "text": "if !state.playing || state.movie.Phase != CinematicPlaying || state.key != (StorySensorKey{hangarStakesMovie, 6, 0}) ||"
+        },
+        {
+          "line": 275,
+          "text": "cinematicRequest(t, join, IncidentCinematicRetired, 10, state.owner+1, state.key),"
+        },
+        {
+          "line": 276,
+          "text": "cinematicRequest(t, join, IncidentCinematicRetired, 10, state.owner, StorySensorKey{hangarStakesMovie, 6, 1}),"
+        },
+        {
+          "line": 284,
+          "text": "advanceLaterMovieRequest(t, s, cinematicRequest(t, join, IncidentCinematicRetired, 19, state.owner, state.key))"
+        },
+        {
+          "line": 285,
+          "text": "if state.completed || state.movie.Phase != CinematicPlaying {"
+        },
+        {
+          "line": 288,
+          "text": "retirement := cinematicRequest(t, join, IncidentCinematicRetired, 21, state.owner, state.key)"
+        },
+        {
+          "line": 304,
+          "text": "request := cinematicRequest(t, join, IncidentCinematicRetired, 30, state.owner, state.key)"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/hero_return_test.go",
+      "sha256": "04184308990eaf7fdb01c8bb7d724fae06686a288749e90dbe4ddaa2c964dc05",
+      "test": true,
+      "uses": [
+        {
+          "line": 212,
+          "text": "if !ok || movie.Phase != CinematicIdle || movie.Source != nullSensorReference() || movie.Team != -1 {"
+        },
+        {
+          "line": 359,
+          "text": "if !state.playing || state.movie.Phase != CinematicPlaying || state.key != (StorySensorKey{heroReturnMovie, 6, 0}) ||"
+        },
+        {
+          "line": 382,
+          "text": "cinematicRequest(t, join, IncidentCinematicRetired, 10, state.owner+1, state.key),"
+        },
+        {
+          "line": 383,
+          "text": "cinematicRequest(t, join, IncidentCinematicRetired, 10, state.owner, StorySensorKey{heroReturnMovie, 6, 1}),"
+        },
+        {
+          "line": 391,
+          "text": "advanceLaterMovieRequest(t, s, cinematicRequest(t, join, IncidentCinematicRetired, 19, state.owner, state.key))"
+        },
+        {
+          "line": 392,
+          "text": "if state.completed || state.movie.Phase != CinematicPlaying {"
+        },
+        {
+          "line": 395,
+          "text": "retirement := cinematicRequest(t, join, IncidentCinematicRetired, 21, state.owner, state.key)"
+        },
+        {
+          "line": 411,
+          "text": "request := cinematicRequest(t, join, IncidentCinematicRetired, 30, state.owner, state.key)"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/mission_cinematic.go",
+      "sha256": "95787a30e846db0b945dd52da7a00ccbdfaee6f3bfc967633addc911c394ae59",
+      "test": false,
+      "uses": [
+        {
+          "line": 150,
+          "text": "owner: core.Join.Identity.CharacterKey, movie: CinematicSensorState{Phase: CinematicIdle, Source: nullSensorReference(), Team: -1}}"
+        },
+        {
+          "line": 222,
+          "text": "if state.movie.Phase == CinematicIdle {"
+        },
+        {
+          "line": 227,
+          "text": "if movie, ok := state.core.MissionAuthority[state.key].(CinematicSensorState); ok && movie.Phase == CinematicPlaying {"
+        },
+        {
+          "line": 242,
+          "text": "case IncidentCinematicStarted, IncidentCinematicEnded, IncidentCinematicRetired:"
+        },
+        {
+          "line": 305,
+          "text": "if state.movie.Phase != CinematicRetired || state.delivered == nil {"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/mission_cinematic_readmission_test.go",
+      "sha256": "8e055e4229227d8bc8906f47042f1dd5aaa786d65410e91bd82294b6033b1318",
+      "test": true,
+      "uses": [
+        {
+          "line": 141,
+          "text": "advanceLaterMovieRequest(t, previous, cinematicRequest(t, join, IncidentCinematicRetired, 30, first.owner, first.key))"
+        },
+        {
+          "line": 174,
+          "text": "cinematicRequest(t, join, IncidentCinematicRetired, 40, movie.owner+1, movie.key),"
+        },
+        {
+          "line": 175,
+          "text": "cinematicRequest(t, join, IncidentCinematicRetired, 40, movie.owner, StorySensorKey{movie.key.Key, 6, movie.key.Index + 1}),"
+        },
+        {
+          "line": 182,
+          "text": "retired := cinematicRequest(t, join, IncidentCinematicRetired, 41, movie.owner, movie.key)"
+        },
+        {
+          "line": 229,
+          "text": "wrong.Phase = CinematicIdle"
+        },
+        {
+          "line": 255,
+          "text": "advanceLaterMovieRequest(t, replacement, cinematicRequest(t, join, IncidentCinematicRetired, 40, movie.owner, movie.key))"
+        },
+        {
+          "line": 271,
+          "text": "advanceLaterMovieRequest(t, previous, cinematicRequest(t, join, IncidentCinematicRetired, 30, movie.owner, movie.key))"
+        },
+        {
+          "line": 323,
+          "text": "advanceLaterMovieRequest(t, second, cinematicRequest(t, join, IncidentCinematicRetired, 40, movie.owner, movie.key))"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/mission_cinematic_result.go",
+      "sha256": "6fd43e0084dffd46030fa8afd303ac457214b2e4495b72c03481560d17815756",
+      "test": false,
+      "uses": [
+        {
+          "line": 57,
+          "text": "if movie.playing || movie.movie.Phase != CinematicIdle {"
+        },
+        {
+          "line": 61,
+          "text": "if !movie.playing || movie.movie.Phase != CinematicRetired || movie.delivered == nil {"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/mission_cinematic_result_test.go",
+      "sha256": "be7b55576e26060b18b34152484a4e760877b58c02c5e1233565eb6e46b959f2",
+      "test": true,
+      "uses": [
+        {
+          "line": 54,
+          "text": "request := cinematicRequest(t, join, IncidentCinematicRetired, 31, state.owner, state.key)"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/mission_cinematic_test.go",
+      "sha256": "7584a913e364ff5e2eac7c608bb4d41d4a6be08b006f3026dbe4f7b00d29960e",
+      "test": true,
+      "uses": [
+        {
+          "line": 110,
+          "text": "if !state.playing || state.movie.Phase != CinematicPlaying || s.selectedCore.Senses[s.selectedCore.primaryPlayerSensorKey()].Sequence != 1 {"
+        },
+        {
+          "line": 121,
+          "text": "wrong := cinematicRequest(t, join, IncidentCinematicRetired, 10, state.owner+1, state.key)"
+        },
+        {
+          "line": 126,
+          "text": "correct := cinematicRequest(t, join, IncidentCinematicRetired, 11, state.owner, state.key)"
+        },
+        {
+          "line": 158,
+          "text": "retire := cinematicRequest(t, join, IncidentCinematicRetired, 21, state.owner, state.key)"
+        },
+        {
+          "line": 231,
+          "text": "retirement := cinematicRequest(t, join, IncidentCinematicRetired, 31, state.owner, state.key)"
+        },
+        {
+          "line": 235,
+          "text": "if state.movie.Phase != CinematicRetired || state.feedback.LastSerial == nil || state.completed {"
+        },
+        {
+          "line": 269,
+          "text": "advanceLaterMovieRequest(t, s, cinematicRequest(t, join, IncidentCinematicRetired, 41, state.owner, state.key))"
+        },
+        {
+          "line": 270,
+          "text": "if state.movie.Phase != CinematicPlaying || state.feedback.LastSerial != nil || state.completed {"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/mission_world_publication.go",
+      "sha256": "f296839377efa9cebfc06982fdf60127d54902137e5efbd9611dcbf5096d97c8",
+      "test": false,
+      "uses": [
+        {
+          "line": 38,
+          "text": "case CinematicPlaying:"
+        },
+        {
+          "line": 39,
+          "text": "if exists && old.Phase == CinematicPlaying {"
+        },
+        {
+          "line": 44,
+          "text": "case CinematicStopping:"
+        },
+        {
+          "line": 45,
+          "text": "if exists && (old.Phase == CinematicPlaying || old.Phase == CinematicStopping) {"
+        },
+        {
+          "line": 52,
+          "text": "case CinematicRetired:"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/offline_city_phase_event_test.go",
+      "sha256": "8ad822f243b5f23d396770ae64f69d1e9e17865bfa105fb44ec21f5850ddcec9",
+      "test": true,
+      "uses": [
+        {
+          "line": 238,
+          "text": "activeMovie := core.City.Phase < len(core.City.Movies) && core.City.Movies[core.City.Phase].Phase != CinematicIdle"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/offline_city_startup_audit_test.go",
+      "sha256": "7ac8f7c8683dedd737a6a86c654f5587832b012406b43c5b0c28b036e2c7b3e3",
+      "test": true,
+      "uses": [
+        {
+          "line": 114,
+          "text": "if movie.Phase == CinematicPlaying {"
+        },
+        {
+          "line": 117,
+          "text": "if movie.Phase == CinematicRetired {"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/offline_gameplay_clock_lifecycle_test.go",
+      "sha256": "cbebabe3bfeeb0be051b22807474d677636b2452ce71949f56b4be60ee0f2141",
+      "test": true,
+      "uses": [
+        {
+          "line": 27,
+          "text": "phase  CinematicPhase"
+        },
+        {
+          "line": 56,
+          "text": "value := cinematicPrefix{sample: int32(uint32(r.u(32)) ^ 0x80000000), phase: CinematicPhase(r.u(32))}"
+        },
+        {
+          "line": 59,
+          "text": "if value.phase == CinematicPlaying && (!exists || previous.phase != CinematicPlaying) {"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/offline_guardian_encounter_test.go",
+      "sha256": "305e6c01928d9d3b2245dd107a73ed10d667dcd5e8e8f0ef916d9a1f8bb2027e",
+      "test": true,
+      "uses": [
+        {
+          "line": 210,
+          "text": "if first.Phase != CinematicRetired || second.Phase != CinematicRetired || core.Load.Goal.Index != 112 {"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/regicide_av_test.go",
+      "sha256": "2f2698c12402a4e8b236b32a45a4ef4200b5bd2e17f848662335c0d045a83fee",
+      "test": true,
+      "uses": [
+        {
+          "line": 297,
+          "text": "trial.selected(cinematicRequest(t, join, IncidentCinematicRetired, 20002, cinematic.owner, cinematic.key))"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/sensor_incident.go",
+      "sha256": "d422a69178862be27b1f48a9071b42edc2ebbf0fb71cb395b5e1c86f8df06b00",
+      "test": false,
+      "uses": [
+        {
+          "line": 75,
+          "text": "IncidentCinematicRetired uint16 = 734"
+        },
+        {
+          "line": 134,
+          "text": "case IncidentCinematicStarted, IncidentCinematicEnded, IncidentCinematicRetired:"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/single_film_cinematic.go",
+      "sha256": "d6f9c835b64c2b67a5d0950abc7b6b37d1fe53e13f249a70e33cc6a95ab53b22",
+      "test": false,
+      "uses": [
+        {
+          "line": 107,
+          "text": "State: CinematicSensorState{Phase: CinematicIdle, Source: nullSensorReference(), Team: -1}})"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/speaker_av_test.go",
+      "sha256": "b78abce5f14566fc18107f5ec99c9ad9fe036f8e745c1623375bda0cf63caf7c",
+      "test": true,
+      "uses": [
+        {
+          "line": 100,
+          "text": "match = match || movie.Phase == CinematicPlaying"
+        },
+        {
+          "line": 162,
+          "text": "if movie.Phase == CinematicPlaying {"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/speaker_test.go",
+      "sha256": "aca1ced8bc93b5f1af18da8ee5d583e3c177df0217f5117fd046a8dc69ca559a",
+      "test": true,
+      "uses": [
+        {
+          "line": 154,
+          "text": "!state.playing || state.movie.Phase != CinematicPlaying || !s.selectedCore.ActivityEvents.written[\"native-activity-result/speaker\"] {"
+        },
+        {
+          "line": 157,
+          "text": "advanceLaterMovieRequest(t, s, cinematicRequest(t, join, IncidentCinematicRetired, 10, state.owner+1, state.key))"
+        },
+        {
+          "line": 161,
+          "text": "advanceLaterMovieRequest(t, s, cinematicRequest(t, join, IncidentCinematicRetired, 11, state.owner, state.key))"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/startup_load_publication_test.go",
+      "sha256": "c54dab4a87a83f03332362bc26ea6ad6823d225de83c3372c37f327f689da3f9",
+      "test": true,
+      "uses": [
+        {
+          "line": 163,
+          "text": "if cinematic.Phase == CinematicPlaying {"
+        },
+        {
+          "line": 349,
+          "text": "playing = state.Phase == CinematicPlaying"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/story_cinematic_startup_test.go",
+      "sha256": "b63c756b70dee62e5d975b68f6bb1f130127edee3c4e371ad36b6a9e5360e784",
+      "test": true,
+      "uses": [
+        {
+          "line": 259,
+          "text": "if core.Startup.Cinematic.Phase != CinematicPlaying || core.Story.Ready || core.Story.Started || session.activity.game.Snapshot().State[\"starts\"] != float64(0) {"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/the_dreadnaught_av_test.go",
+      "sha256": "41ac084a2cb1a7d1fb3628d6ba45993149522ce54e2f97d6b737c74b8c095fcd",
+      "test": true,
+      "uses": [
+        {
+          "line": 420,
+          "text": "trial.input(t, cinematicRequest(t, join, IncidentCinematicRetired, 3001, movie.owner+1, movie.key))"
+        },
+        {
+          "line": 425,
+          "text": "trial.input(t, cinematicRequest(t, join, IncidentCinematicRetired, 3003, movie.owner, movie.key))"
+        },
+        {
+          "line": 427,
+          "text": "trial.input(t, cinematicRequest(t, join, IncidentCinematicRetired, 3004, movie.owner, movie.key))"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/the_dreadnaught_startup_test.go",
+      "sha256": "da6a8237ccb6271f4c1751722441c85577052adef9fe30d5c2e2df0164506587",
+      "test": true,
+      "uses": [
+        {
+          "line": 119,
+          "text": "if startup.Cinematic.Phase != CinematicIdle || startup.PlayableRequested {"
+        },
+        {
+          "line": 124,
+          "text": "if startup.Cinematic.Phase != CinematicPlaying || core.Story.Started {"
+        },
+        {
+          "line": 129,
+          "text": "advanceLaterMovieRequest(t, s, cinematicRequest(t, request, IncidentCinematicRetired, 11, characterKey, *startup.CinematicKey))"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/the_dreadnaught_test.go",
+      "sha256": "91235e50e837aea664d7e0d507af10d80ae81ec266f31b3fd33ac62c08744a42",
+      "test": true,
+      "uses": [
+        {
+          "line": 142,
+          "text": "if err != nil || startup.Complete || startup.InitialLoadComplete || startup.Cinematic.Phase != CinematicIdle ||"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/tower_admission.go",
+      "sha256": "746ed24baaeb021b7db58ffed08c68364aef8e65d8f50cca954e4fe81667257b",
+      "test": false,
+      "uses": [
+        {
+          "line": 32,
+          "text": "cinematic := CinematicSensorState{Phase: CinematicIdle, Source: nullSensorReference(), Team: -1}"
+        }
+      ]
+    }
+  ],
+  "classifications": {
+    "wire_word_and_codec": [
+      "activity_admission_state.go"
+    ],
+    "generic_numeric_wire_input_adapter": [
+      "sensor_initialization.go"
+    ],
+    "server_lifecycle_policy": [
+      "cinematic_lifecycle.go",
+      "mission_cinematic.go",
+      "mission_cinematic_result.go",
+      "city_arrival.go",
+      "guardian_generation.go",
+      "guardian_startup_publication.go"
+    ],
+    "numeric_tag_dependent_activation_and_participant_policy": [
+      "guardian_command_state.go",
+      "guardian_generation.go",
+      "city_publication.go",
+      "guardian_startup_publication.go"
+    ],
+    "authored_default_literals": [
+      "guardian_effect_commands.go",
+      "story_effect_commands.go",
+      "single_film_cinematic.go",
+      "awoken.go",
+      "tower_admission.go"
+    ]
+  },
+  "actual_model_risk": [
+    "applyCinematicIncident accepts only numeric2/3 and accepts Ended only at2, although known native update does not give those numbers playback-mode meaning. A valid changed word3 withtrue flag is therefore a targeted counterexample to the server label, not yet a live bug claim.",
+    "Generic guardian command retention branches on word2 to retain/resample activation and word3 to force participant normalization. Those are server policy conventions, not a proved arbitrary native word domain.",
+    "Current one-cycle1/2/3/4 server sequence may remain operational because its flags co-vary consistently. No existing paired trial or retained movie positive is invalidated solely by this source finding."
+  ],
+  "compatibility_boundary": "Old JSON keys and historical captures must remain readable. No mass source-ID or enum-row promotion; original case strengths and paired flag limits remain."
+}

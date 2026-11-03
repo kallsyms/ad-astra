@@ -1,0 +1,65 @@
+{
+  "date": "2026-10-30",
+  "time": 1793411062.5210974,
+  "status": "offline-ready-queued-explicit-ENV234-handback",
+  "host": "a3950x",
+  "network": 252,
+  "RPCN_row": 1,
+  "profile_checks": {
+    "source": {
+      "files": 71,
+      "mismatches": [],
+      "held": true
+    },
+    "target": {
+      "files": 71,
+      "mismatches": [],
+      "held": true
+    }
+  },
+  "hashes": {
+    "scripts/rahool_context_reader002.py": {
+      "sha256": "eb5a2c5c17ac5e7876a310821f208531a3f9f86e50c9303b86ebea3bb8df2d8a",
+      "bytes": 16663
+    },
+    "scripts/rahool-context-native-contract002.json": {
+      "sha256": "f62c48fb3278cf2b7b363b7642bb3b99968fbbeab251b917c70878385ac0f0b2",
+      "bytes": 4774
+    },
+    "scripts/run_rahool_context_reader002.sh": {
+      "sha256": "5c57fc75d2f09fae051ce88ed5ccc739443598d158e13dd12f8d12cf7f90bb99",
+      "bytes": 922
+    },
+    "server/server.sqlite": {
+      "sha256": "6762ee1710c54678f686e49597f51c41cdc142c2209fc3772710ca7d3979cd25",
+      "bytes": 1470464
+    }
+  },
+  "containers": [
+    {
+      "name": "d1-equipment-rahool-context002-client",
+      "status": "created",
+      "running": false,
+      "pid": 0,
+      "image": "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+      "network": "d1-equipment-rahool-context001",
+      "cpuset": ""
+    },
+    {
+      "name": "d1-equipment-rahool-context002-server",
+      "status": "created",
+      "running": false,
+      "pid": 0,
+      "image": "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+      "network": "d1-equipment-rahool-context001",
+      "cpuset": ""
+    }
+  ],
+  "network_allocations": {},
+  "source_DB_sha256": "6762ee1710c54678f686e49597f51c41cdc142c2209fc3772710ca7d3979cd25",
+  "runtime_started": false,
+  "guest_access": false,
+  "mutation_scope": "New preflight receipt only; no profile, DB, container, game or field change.",
+  "queue": "ENV234 still running; awaiting explicit owned native/server/helpers/recorder closure and GPU handback.",
+  "CPU_note": "No cpuset assigned in staged recipe; sole GPU session queued. Parent will coordinate host CPU ownership at handback."
+}

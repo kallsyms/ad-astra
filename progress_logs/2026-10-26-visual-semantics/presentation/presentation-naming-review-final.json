@@ -1,0 +1,23 @@
+{
+  "test_argv": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "./v2/internal/bap",
+    "-run",
+    "TestAnnouncementDeliveryAcknowledgementAndReconnect|TestActivityTimer|TestObjectiveTimer|TestTimerCore",
+    "-count=1"
+  ],
+  "environment": {
+    "GOMAXPROCS": "2"
+  },
+  "test_result": "passed; see presentation-naming-review.json for exact tested file hashes",
+  "post_test_change": "ActivityTimerState GoDoc formatting only, per root review; no behavioral test rerun required",
+  "private_hooks_absent": true,
+  "final_file_sha256": {
+    "announcements.go": "9ac409e20d831c36b0997fb4b7e52fa5c38ab16fb1a65a28065464ac39dfebb7",
+    "activity_admission_state.go": "d5d56988347617a5e9d4997f97391543a4de1d5b7e475bab1f9a017a09bbdb58"
+  },
+  "isolated_diff_sha256": "ba507e4a001a6d3a708ccbe4122e6dbc3e0b063370b981fb95059ad1ef40b420"
+}

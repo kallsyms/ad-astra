@@ -1,0 +1,125 @@
+"""Read-only, independent durable-row audit of the disclosed spawn fixture."""
+from pathlib import Path
+import base64
+import hashlib
+import json
+import sqlite3
+
+ROOT = Path("/home/nickgregory/d1-visual-semantics-20261026/environment/server")
+BASE = ROOT / "server-environment-live-v3.sqlite"
+FIXTURE = ROOT / "server-environment-spawn-fixture.sqlite"
+OUTPUT = Path("/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-fixture-001/independent-audit.json")
+ACCOUNT = "local-account"
+CHARACTER = "titan-light8"
+INSTANCE = "environment-spawn-council-offline-fixture"
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def read(path):
+    connection = sqlite3.connect("file:" + str(path) + "?mode=ro", uri=True)
+    names = [row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")]
+    tables = {}
+    for name in names:
+        quoted = '"' + name.replace('"', '""') + '"'
+        columns = [row[1] for row in connection.execute("PRAGMA table_info(" + quoted + ")")]
+        values = [dict(zip(columns, row)) for row in connection.execute("SELECT * FROM " + quoted)]
+        tables[name] = values
+    return connection, tables
+
+
+def canonical(rows):
+    def encoded(value):
+        if isinstance(value, bytes):
+            return {"bytes_hex": value.hex()}
+        raise TypeError(type(value))
+    return sorted(json.dumps(row, sort_keys=True, default=encoded) for row in rows)
+
+
+def history(profile):
+    value = profile["native_history"]
+    return list(base64.b64decode(value)) if isinstance(value, str) else value
+
+
+assert sha(BASE) == "44cb55252fbd4804fd12327acbd141451cf5fbdd3da32ed188fd5015b035548c"
+before_connection, before = read(BASE)
+after_connection, after = read(FIXTURE)
+assert before.keys() == after.keys()
+assert after_connection.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+foreign_keys = after_connection.execute("PRAGMA foreign_key_check").fetchall()
+assert foreign_keys == [], foreign_keys
+
+allowed_tables = {"characters", "reward_progressions", "account_offers", "activity_checkpoints", "game_instances", "game_events", "activity_awards", "sqlite_sequence"}
+table_results = []
+for name in before:
+    same = canonical(before[name]) == canonical(after[name])
+    if name not in allowed_tables:
+        assert same, ("unexpected changed table", name)
+    table_results.append(dict(table=name, before_rows=len(before[name]), after_rows=len(after[name]),
+        equal=same, before_sha256=hashlib.sha256("\n".join(canonical(before[name])).encode()).hexdigest(),
+        after_sha256=hashlib.sha256("\n".join(canonical(after[name])).encode()).hexdigest()))
+
+old_character = next(row for row in before["characters"] if row["id"] == CHARACTER)
+new_character = next(row for row in after["characters"] if row["id"] == CHARACTER)
+assert canonical([row for row in before["characters"] if row["id"] != CHARACTER]) == canonical([row for row in after["characters"] if row["id"] != CHARACTER])
+assert {key: value for key, value in old_character.items() if key not in ("level", "progression_json", "updated_at")} == {key: value for key, value in new_character.items() if key not in ("level", "progression_json", "updated_at")}
+assert old_character["account_id"] == new_character["account_id"] == ACCOUNT
+assert new_character["level"] == 40 and new_character["light"] == 8 and new_character["power"] == 8
+old_profile, new_profile = json.loads(old_character["progression_json"]), json.loads(new_character["progression_json"])
+assert old_profile.keys() == new_profile.keys()
+for key in old_profile:
+    if key not in ("native_history", "initial_progressions", "unlock_flags"):
+        assert old_profile[key] == new_profile[key], key
+old_history, new_history = history(old_profile), history(new_profile)
+assert len(old_history) == len(new_history) == 2048
+history_changes = {index: [a, b] for index, (a, b) in enumerate(zip(old_history, new_history)) if a != b}
+assert history_changes == {296: [1, 3], 481: [1, 3]}, history_changes
+expected_initial = json.loads(json.dumps(old_profile["initial_progressions"]))
+expected_initial[5][0] = 346000
+assert new_profile["initial_progressions"] == expected_initial
+expected_legacy = dict(old_profile["unlock_flags"])
+expected_legacy.update({str(slot): 7 if slot == 481 else 3 for slot in range(477, 483)})
+assert new_profile["unlock_flags"] == expected_legacy
+
+old_offers = next(row for row in before["account_offers"] if row["account_id"] == ACCOUNT)
+new_offers = next(row for row in after["account_offers"] if row["account_id"] == ACCOUNT)
+assert canonical([row for row in before["account_offers"] if row["account_id"] != ACCOUNT]) == canonical([row for row in after["account_offers"] if row["account_id"] != ACCOUNT])
+offer_changes = {index: [a, b] for index, (a, b) in enumerate(zip(bytes.fromhex(old_offers["state_hex"]), bytes.fromhex(new_offers["state_hex"]))) if a != b}
+assert offer_changes == {222: [2, 3]}, offer_changes
+for table, key in (("reward_progressions", "character_id"), ("activity_checkpoints", "character_id")):
+    assert canonical([row for row in before[table] if row[key] != CHARACTER]) == canonical([row for row in after[table] if row[key] != CHARACTER])
+old_progressions = [row for row in before["reward_progressions"] if not (row["character_id"] == CHARACTER and row["slot"] == 5)]
+new_progressions = [row for row in after["reward_progressions"] if not (row["character_id"] == CHARACTER and row["slot"] == 5)]
+assert canonical(old_progressions) == canonical(new_progressions)
+level = next(row for row in after["reward_progressions"] if row["character_id"] == CHARACTER and row["slot"] == 5)
+assert [level["value0"], level["value1"], level["value2"]] == [346000, 0, 0]
+checkpoint = [row for row in after["activity_checkpoints"] if row["character_id"] == CHARACTER]
+assert len(checkpoint) == 1 and checkpoint[0]["activity"] == "crotas-end" and checkpoint[0]["ordinal"] == 4 and checkpoint[0]["instance_id"] == INSTANCE
+for table, key, count in (("game_instances", "id", 1), ("game_events", "instance_id", 1), ("activity_awards", "instance_id", 2)):
+    assert canonical([row for row in before[table] if row[key] != INSTANCE]) == canonical([row for row in after[table] if row[key] != INSTANCE])
+    assert not [row for row in before[table] if row[key] == INSTANCE]
+    assert len([row for row in after[table] if row[key] == INSTANCE]) == count
+for row in after["activity_awards"]:
+    if row["instance_id"] != INSTANCE:
+        continue
+    receipt = json.loads(row["receipt_json"])
+    assert receipt["account_id"] == ACCOUNT and receipt["character_id"] == CHARACTER
+    assert receipt["checkpoint"]["operation"] in ("admit", "advance")
+    for name in ("items", "progressions", "stacks", "weekly", "account_weekly", "completed_history", "glimmer"):
+        assert not receipt.get(name), (name, receipt)
+if "sqlite_sequence" in before:
+    old_sequence = {row["name"]: row["seq"] for row in before["sqlite_sequence"]}
+    new_sequence = {row["name"]: row["seq"] for row in after["sqlite_sequence"]}
+    assert {key: value for key, value in old_sequence.items() if key != "game_events"} == {key: value for key, value in new_sequence.items() if key != "game_events"}
+
+gear = [row for row in table_results if row["table"] == "items" or "equipment" in row["table"] or "talent" in row["table"] or row["table"].startswith("item_")]
+assert gear and all(row["equal"] for row in gear)
+receipt = dict(status="passed", baseline_sha256=sha(BASE), fixture_sha256=sha(FIXTURE),
+    foreign_key_violations=foreign_keys, integrity_check="ok", all_equipment_item_talent_tables=gear,
+    equipment_changed_measured=False, native_history_changes=history_changes, account_offer_changes=offer_changes,
+    level_total_xp=346000, checkpoint=checkpoint[0], all_tables=table_results,
+    limit="Offline unearned fixture only; no native gameplay, completion or reward claim.")
+OUTPUT.open("x").write(json.dumps(receipt, indent=2) + "\n")
+print(json.dumps({"status": "passed", "output": str(OUTPUT), "fixture_sha256": receipt["fixture_sha256"], "tables": len(table_results), "gear_tables": [row["table"] for row in gear], "foreign_key_violations": 0}))

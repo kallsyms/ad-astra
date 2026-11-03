@@ -1,0 +1,124 @@
+package destinyapi
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+// This is a source-contract witness. No browser, native client or automatic
+// acquisition writer is inferred for the legacy lost_items storage spelling.
+func TestContainerAliasProjectionWitness001(t *testing.T) {
+	dir := os.Getenv("D1_CONTAINER_ALIAS_DIR")
+	if dir == "" {
+		t.Skip("explicit output directory required")
+	}
+	server, character, _ := apiSetup(t)
+	ctx := context.Background()
+	store, err := server.Store.WithAccount(ctx, character.AccountID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	account, err := server.Store.Account(ctx, character.AccountID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := "/D1/Platform/Destiny/2/Account/" + id(account.ParentKeyHex) +
+		"/Character/" + id(character.RuntimeKeyHex) + "/Inventory/Summary/?definitions=true"
+	var results []map[string]any
+	for _, pair := range []struct {
+		alias, reference string
+		location         int
+	}{
+		{"inventory", "backpack", 1},
+		{"lost_items", "postmaster", 4},
+	} {
+		t.Run(pair.alias, func(t *testing.T) {
+			input := db.GrantItemInput{CharacterID: character.ID, PublicHash: 1898539128,
+				RawBAPKind: 34372, Name: "Weapon Parts", Bucket: "material",
+				Container: pair.alias, StackCount: 2}
+			item, err := store.GrantItem(ctx, input)
+			if err != nil {
+				t.Fatal(err)
+			}
+			input.RuntimeKeyHex = item.RuntimeKeyHex
+			var originals [][]byte
+			var rows []db.Item
+			var projected []map[string]any
+			for _, container := range []string{pair.alias, pair.reference, pair.alias} {
+				input.Container = container
+				if _, err := store.GrantItem(ctx, input); err != nil {
+					t.Fatal(err)
+				}
+				stored, err := store.ItemByRuntimeKey(ctx, item.RuntimeKeyHex)
+				if err != nil || stored.Container != container {
+					t.Fatal("stored literal does not match fixture", stored, err)
+				}
+				response := call(server, "GET", path, "", "")
+				if response.Code != 200 {
+					t.Fatal(response.Code, response.Body.String())
+				}
+				var envelope struct {
+					Response struct {
+						Data struct {
+							Items []map[string]any `json:"items"`
+						} `json:"data"`
+					} `json:"Response"`
+				}
+				if err := json.Unmarshal(response.Body.Bytes(), &envelope); err != nil {
+					t.Fatal(err)
+				}
+				var selected map[string]any
+				for _, candidate := range envelope.Response.Data.Items {
+					if candidate["itemInstanceId"] == id(item.RuntimeKeyHex) {
+						if selected != nil {
+							t.Fatal("duplicate selected instance")
+						}
+						selected = candidate
+					}
+				}
+				if selected == nil || selected["location"] != float64(pair.location) || selected["isEquipped"] != false {
+					t.Fatal("wrong projected location/equipped state", selected)
+				}
+				originals = append(originals, append([]byte(nil), response.Body.Bytes()...))
+				rows = append(rows, stored)
+				projected = append(projected, selected)
+			}
+			if !bytes.Equal(originals[0], originals[1]) || !bytes.Equal(originals[0], originals[2]) {
+				t.Fatal("alias changed the actual complete inventory summary response")
+			}
+			normalized := append([]db.Item(nil), rows...)
+			for i := range normalized {
+				normalized[i].Container = ""
+				normalized[i].UpdatedAt = ""
+			}
+			if !reflect.DeepEqual(normalized[0], normalized[1]) || !reflect.DeepEqual(normalized[0], normalized[2]) {
+				t.Fatal("fixture changed another item payload field")
+			}
+			results = append(results, map[string]any{
+				"alias": pair.alias, "reference": pair.reference, "source_only": true,
+				"actual_http_path": path, "stored_rows": rows, "projected_items": projected,
+				"actual_summary_responses":      []json.RawMessage{originals[0], originals[1], originals[2]},
+				"complete_response_bytes_equal": true, "fixture_restored_alias": true,
+			})
+		})
+	}
+	if len(results) != 2 {
+		t.Fatal("both exact aliases must qualify")
+	}
+	// The two namespaces are deliberately different despite each own alias
+	// being equivalent: inventory is1, postmaster is4 in the actual response.
+	raw, err := json.MarshalIndent(map[string]any{"passed": true, "scope": "source-only exact current API storage aliases", "cases": results}, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "output001.json"), append(raw, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

@@ -1,0 +1,154 @@
+{
+  "format_version": 1,
+  "date": "2026-10-27",
+  "owner": "actors",
+  "case_id": "actors::go.bap.ObjectArgumentFields.Channel2Revision",
+  "source_ids": [
+    "sym_e07208678159394cd9dfb299"
+  ],
+  "status": "source-only clarification linked to root137; no new runtime or dynamic acceptance",
+  "question": "Does Channel2Revision have a distinct geometry effect, or gate application of the existing channel target?",
+  "finding": "It is a signed 32-bit application revision. The authority consumer invokes the channel 2 target setter only when the received revision is strictly greater than the retained revision. It is neither a separate geometry quantity nor a transport sequence or actor restart command.",
+  "native_source": {
+    "schema": "8080279a",
+    "consumer": "005bbea4",
+    "retained_revision_offset": "3f0",
+    "comparison": "signed cmpw; equal or lower branches past the retained-revision store and target setter",
+    "instructions": [
+      {
+        "address": "005bc028",
+        "word": "807903f0",
+        "instruction": "lwz r3,0x3f0(r25)"
+      },
+      {
+        "address": "005bc030",
+        "word": "7c1d1800",
+        "instruction": "cmpw r29,r3"
+      },
+      {
+        "address": "005bc034",
+        "word": "40810038",
+        "instruction": "ble 005bc06c"
+      },
+      {
+        "address": "005bc03c",
+        "word": "93b903f0",
+        "instruction": "stw r29,0x3f0(r25)"
+      },
+      {
+        "address": "005bc048",
+        "word": "4bffe3c1",
+        "instruction": "bl 005ba408"
+      }
+    ],
+    "separate_immediate_revision": "Incoming immediate revision is compared with retained +3f4 at 005bc010..005bc020. Hold it and all earlier channel revisions fixed; earlier channel changes can affect the later setter immediate flag. No Immediate result is claimed here.",
+    "source_guard": "The argument consumer is under its existing native entity-authority predicate. This check does not identify that predicate with wire SIM ownership.",
+    "window": {
+      "start": "005bbea4",
+      "end_exclusive": "005bc0a4",
+      "bytes": 512,
+      "sha256": "3cf3ae69224a8753cc120669e0c5fbb2a276416414740662802200d8b7c4c266",
+      "local_pristine_window_rechecked": true
+    },
+    "elf_provenance": "Existing code-range-verification.json independently records this full window identical in pristine, CA analysis and signed-manifest runtime ELFs. The Council trial also checked the unchanged 504-byte consumer prefix against its actual runtime.",
+    "pristine_ca_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "runtime_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json"
+  },
+  "wire_representation": {
+    "go_type": "int32",
+    "json_key": "field6",
+    "encoding": "32 bits of uint32(value) XOR 0x80000000",
+    "source": "v2/internal/bap/sensor_object_initialization.go:126,255-257",
+    "limit": "Signed numerical comparison, not serial-number arithmetic. No wraparound or reset behavior was tested."
+  },
+  "existing_accepted_evidence": {
+    "root_review": 137,
+    "runtime_case_id": "actors::runtime.f4.council_channel2_target_appearance",
+    "accepted_source_ids": [
+      "sym_76edc63dfa412c995d5b4903"
+    ],
+    "revision_supporting_source_ids": [
+      "sym_e07208678159394cd9dfb299"
+    ],
+    "binding": "Council Current 32/map 4; f8b8a075:4:8 barriers.o_side_barrier; physical definition 810b107d",
+    "sequence": [
+      {
+        "revision": 1,
+        "target": 1
+      },
+      {
+        "revision": 2,
+        "target": 1
+      },
+      {
+        "revision": 3,
+        "target": 0
+      },
+      {
+        "revision": 4,
+        "target": 1
+      }
+    ],
+    "original_s05_frames": [
+      272,
+      1174,
+      1240,
+      1313
+    ],
+    "original_c06_frames": [
+      276,
+      1176,
+      1243,
+      1314
+    ],
+    "trace_sha256": "73b7953cf72bca945f28cafa8f0e293f13131acd517a5ae64bf280ded4b7da0e",
+    "supports": "Newer positive revisions were applied. A same-target increment preserved appearance, and newer opposite/restored targets removed/restored the visible panes under matched controls.",
+    "does_not_support": "No equal- or lower-revision opposite-target publication exists in this trial. Rejection at equal/lower revision is source-qualified, not dynamically verified. Sensed target/revision echoes do not replace the physical current or visual witness."
+  },
+  "minimal_distinguishing_contrast_if_later_needed": {
+    "status": "source-grounded optional follow-up; not a launch request or new mandatory trial",
+    "sequence": [
+      "Establish the same exact warm shield at physical target/current 1 and revision 1.",
+      "Receive target 0 at equal revision 1 while holding all other fields fixed. Preserve original wire receipt and observe whether physical target/current and panes stay at 1.",
+      "Hold the received target at 0 and change only revision 1 to 2. Observe the setter application, physical target/current 0 and pane removal.",
+      "Restore target 1 with a fresh revision 3 and verify the same binding and visible panes."
+    ],
+    "held": "Channel 0/1 triples, all ImmediateRevision values, Generation, Enabled, parent/source/placement, Current/lifetime, physical owner and player/camera pose.",
+    "tool_limit": "The old publish_council_target.py hardcodes its closed session and always increments revision. It must not be replayed as-is. The existing guarded typed object publisher can express the contrast without a serving hook; a small fresh-session host batch would require offline preflight.",
+    "exclusions": "No lower-revision sweep, F4 Immediate, channel 0/1 effect, global polarity, collision, actor lifecycle or F22 promotion."
+  },
+  "decision": "Keep the exact newer-only source join alongside root137. Equal/lower suppression remains unverified dynamically. This distinction is sufficient for the current readiness inventory; owned runtime stays stopped.",
+  "references": [
+    {
+      "path": "v2/internal/bap/sensor_object_initialization.go",
+      "bytes": 10077,
+      "sha256": "14153515bcfc532dbf97df29c6b21cd96d71af1e95c79c51b6bd607ae07620d0"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/private24-door-consumer/native-evidence.txt",
+      "bytes": 42904,
+      "sha256": "85bd92943cac147f6d9d099d6897f4e37bcbffa37e2edf71c8e16618c6aafb8d"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/private24-door-consumer/code-range-verification.json",
+      "bytes": 3030,
+      "sha256": "e2e758554e8a863cf7cbb58655ea9cbc1ac1c7757030107b019bc3b8515f0c32"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/council-shield-native-window-identity.json",
+      "bytes": 1470,
+      "sha256": "5d8d20700193065ce2f8693453e39a2819b15097f731384c20a61a7209f4347b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-council-shield-manifest.json",
+      "bytes": 5120,
+      "sha256": "ffea8f15eb135dfc56da0779a09a02d1d905fcc7ebbf757452020e3ae59d209c"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/council-shield-native-s05-decode.json",
+      "bytes": 15822,
+      "sha256": "7071d9c481418c292ff6672785d020a1dbb34b0c80b942dd4df350f4dcb846e9"
+    }
+  ]
+}

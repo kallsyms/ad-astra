@@ -1,0 +1,371 @@
+{
+  "scope": "Read-only original Vault request/publication join. Numerical allocator association, not an independent header-only causal visual effect.",
+  "trace": {
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-vault-roundtrip-001/decrypted_bap.frozen.jsonl",
+    "sha256": "bc4fb2f0aae7cf12e20f3dfd214dc07e72458d26cdc68c9dbcf1b5540ddd8b1c",
+    "bytes": 9682679
+  },
+  "elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "native_schema": "80801714 (direct wrapper 80801743)",
+  "canonical_case_id": "equipment::sym_3ec6b26e7cffdd22e0ce76ac",
+  "source_ids": [
+    "sym_3ec6b26e7cffdd22e0ce76ac"
+  ],
+  "joins": [
+    {
+      "name": "primary_take",
+      "request": {
+        "frame_order": 9443,
+        "direction": "client_to_server",
+        "id": 10,
+        "context": 125,
+        "payload_hex": "01959a9860000019d45793728e0e8000000100"
+      },
+      "response": {
+        "frame_order": 9446,
+        "direction": "server_to_client",
+        "id": 11,
+        "context": 125,
+        "payload_hex": "00c801951800000480"
+      },
+      "before": {
+        "next_item_order": 57,
+        "header_frame": 9383,
+        "entries": {
+          "63": {
+            "raw_kind": 32968,
+            "key": "60000019d42416a6",
+            "count": 1,
+            "item_order": 22,
+            "meta2": 0
+          },
+          "93": {
+            "raw_kind": 32767,
+            "key": "0000000000000000",
+            "count": 0,
+            "item_order": 0,
+            "meta2": 0
+          }
+        },
+        "entries_frame": 9383
+      },
+      "publication": {
+        "frame_order": 9445,
+        "body_bytes": 7247,
+        "body_sha256": "32814a652e7523afab5dc0fb2e1f7a3d6b9d239da27aba121dafbf9a73e111c8",
+        "parent_type": 4,
+        "parent_key": "4000000007bad13f",
+        "sequence": 69,
+        "fields_present": [
+          3
+        ],
+        "next_item_order": 58,
+        "entries": {
+          "63": {
+            "raw_kind": 32968,
+            "key": "60000019d42416a6",
+            "count": 1,
+            "item_order": 22,
+            "meta2": 0
+          },
+          "93": {
+            "raw_kind": 36366,
+            "key": "60000019d4579372",
+            "count": 1,
+            "item_order": 57,
+            "meta2": 0
+          }
+        }
+      },
+      "same_prior_header_assigned_to_returned_reference": true,
+      "header_incremented_once": true
+    },
+    {
+      "name": "chest_take",
+      "request": {
+        "frame_order": 9622,
+        "direction": "client_to_server",
+        "id": 10,
+        "context": 155,
+        "payload_hex": "01959a9660000019d42416a680c88000000100"
+      },
+      "response": {
+        "frame_order": 9625,
+        "direction": "server_to_client",
+        "id": 11,
+        "context": 155,
+        "payload_hex": "00c8019518000004e0"
+      },
+      "before": {
+        "next_item_order": 58,
+        "header_frame": 9548,
+        "entries": {
+          "63": {
+            "raw_kind": 32767,
+            "key": "0000000000000000",
+            "count": 0,
+            "item_order": 0,
+            "meta2": 0
+          },
+          "93": {
+            "raw_kind": 36366,
+            "key": "60000019d4579372",
+            "count": 1,
+            "item_order": 57,
+            "meta2": 0
+          }
+        },
+        "entries_frame": 9548
+      },
+      "publication": {
+        "frame_order": 9624,
+        "body_bytes": 7247,
+        "body_sha256": "8aa1e0a785aaf9fd1c667cf169b14e6b13322a73136a376b82c7c6083d5573fd",
+        "parent_type": 4,
+        "parent_key": "4000000007bad13f",
+        "sequence": 71,
+        "fields_present": [
+          3
+        ],
+        "next_item_order": 59,
+        "entries": {
+          "63": {
+            "raw_kind": 32968,
+            "key": "60000019d42416a6",
+            "count": 1,
+            "item_order": 58,
+            "meta2": 0
+          },
+          "93": {
+            "raw_kind": 36366,
+            "key": "60000019d4579372",
+            "count": 1,
+            "item_order": 57,
+            "meta2": 0
+          }
+        }
+      },
+      "same_prior_header_assigned_to_returned_reference": true,
+      "header_incremented_once": true
+    }
+  ],
+  "db_snapshots": {
+    "primary": [
+      {
+        "phase": "A",
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-vault-roundtrip-001/primary-A.json",
+        "sha256": "5a4549f20920b74bdd0f20a46079110a1ef185f4c0095e82b2f73896286ad0f5",
+        "character_inventory_state": [
+          {
+            "character_id": "titan-light8",
+            "next_item_order": 57
+          }
+        ],
+        "target_references": [
+          {
+            "character_id": "titan-light8",
+            "runtime_key_hex": "60000019d42416a6",
+            "raw_bap_kind": 32968,
+            "slot": 63,
+            "selected_count": 0,
+            "meta0": 1,
+            "meta1": 22,
+            "meta2": 0,
+            "source": "explicit-demo-seed",
+            "created_at": "2026-10-27T07:43:58.019553481Z",
+            "updated_at": "2026-10-27T07:43:58.019553481Z"
+          },
+          {
+            "character_id": "titan-light8",
+            "runtime_key_hex": "60000019d4579372",
+            "raw_bap_kind": 36366,
+            "slot": 93,
+            "selected_count": 0,
+            "meta0": 1,
+            "meta1": 30,
+            "meta2": 0,
+            "source": "explicit-demo-seed",
+            "created_at": "2026-10-27T07:43:58.019553481Z",
+            "updated_at": "2026-10-27T07:43:58.019553481Z"
+          }
+        ]
+      },
+      {
+        "phase": "B",
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-vault-roundtrip-001/primary-B.json",
+        "sha256": "ae748abf7b99d2e46abcb12de8dbd4d86d6651e9639f5e954cf67814a19d7003",
+        "character_inventory_state": [
+          {
+            "character_id": "titan-light8",
+            "next_item_order": 57
+          }
+        ],
+        "target_references": [
+          {
+            "character_id": "titan-light8",
+            "runtime_key_hex": "60000019d42416a6",
+            "raw_bap_kind": 32968,
+            "slot": 63,
+            "selected_count": 0,
+            "meta0": 1,
+            "meta1": 22,
+            "meta2": 0,
+            "source": "explicit-demo-seed",
+            "created_at": "2026-10-27T09:30:01.919776392Z",
+            "updated_at": "2026-10-27T09:30:01.919776392Z"
+          }
+        ]
+      },
+      {
+        "phase": "A2",
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-vault-roundtrip-001/primary-A2.json",
+        "sha256": "686e730334b268c39cf101c5deb45aa72f3e8095fe4c64daed495b398deb2806",
+        "character_inventory_state": [
+          {
+            "character_id": "titan-light8",
+            "next_item_order": 58
+          }
+        ],
+        "target_references": [
+          {
+            "character_id": "titan-light8",
+            "runtime_key_hex": "60000019d42416a6",
+            "raw_bap_kind": 32968,
+            "slot": 63,
+            "selected_count": 0,
+            "meta0": 1,
+            "meta1": 22,
+            "meta2": 0,
+            "source": "explicit-demo-seed",
+            "created_at": "2026-10-27T09:30:45.756633682Z",
+            "updated_at": "2026-10-27T09:30:45.756633682Z"
+          },
+          {
+            "character_id": "titan-light8",
+            "runtime_key_hex": "60000019d4579372",
+            "raw_bap_kind": 36366,
+            "slot": 93,
+            "selected_count": 0,
+            "meta0": 1,
+            "meta1": 57,
+            "meta2": 0,
+            "source": "stored-inventory",
+            "created_at": "2026-10-27T09:30:45.756633682Z",
+            "updated_at": "2026-10-27T09:30:45.756633682Z"
+          }
+        ]
+      }
+    ],
+    "chest": [
+      {
+        "phase": "A",
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-vault-roundtrip-001/chest-A.json",
+        "sha256": "5e3b334ebd469d8e30ba0094dedfdeac58610c949014862846aef2cbd7b7035f",
+        "character_inventory_state": [
+          {
+            "character_id": "titan-light8",
+            "next_item_order": 58
+          }
+        ],
+        "target_references": [
+          {
+            "character_id": "titan-light8",
+            "runtime_key_hex": "60000019d42416a6",
+            "raw_bap_kind": 32968,
+            "slot": 63,
+            "selected_count": 0,
+            "meta0": 1,
+            "meta1": 22,
+            "meta2": 0,
+            "source": "explicit-demo-seed",
+            "created_at": "2026-10-27T09:30:45.756633682Z",
+            "updated_at": "2026-10-27T09:30:45.756633682Z"
+          },
+          {
+            "character_id": "titan-light8",
+            "runtime_key_hex": "60000019d4579372",
+            "raw_bap_kind": 36366,
+            "slot": 93,
+            "selected_count": 0,
+            "meta0": 1,
+            "meta1": 57,
+            "meta2": 0,
+            "source": "stored-inventory",
+            "created_at": "2026-10-27T09:30:45.756633682Z",
+            "updated_at": "2026-10-27T09:30:45.756633682Z"
+          }
+        ]
+      },
+      {
+        "phase": "B",
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-vault-roundtrip-001/chest-B.json",
+        "sha256": "ff529af114c4af38ee338b9128be06427176e36915fbb84916b8e5e2a7e16843",
+        "character_inventory_state": [
+          {
+            "character_id": "titan-light8",
+            "next_item_order": 58
+          }
+        ],
+        "target_references": [
+          {
+            "character_id": "titan-light8",
+            "runtime_key_hex": "60000019d4579372",
+            "raw_bap_kind": 36366,
+            "slot": 93,
+            "selected_count": 0,
+            "meta0": 1,
+            "meta1": 57,
+            "meta2": 0,
+            "source": "stored-inventory",
+            "created_at": "2026-10-27T09:32:05.203778483Z",
+            "updated_at": "2026-10-27T09:32:05.203778483Z"
+          }
+        ]
+      },
+      {
+        "phase": "A2",
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-vault-roundtrip-001/chest-A2.json",
+        "sha256": "186f3c90b0afb16bbf3faccb11518ac1157f8d32f794aa547618b1b616c7e745",
+        "character_inventory_state": [
+          {
+            "character_id": "titan-light8",
+            "next_item_order": 59
+          }
+        ],
+        "target_references": [
+          {
+            "character_id": "titan-light8",
+            "runtime_key_hex": "60000019d42416a6",
+            "raw_bap_kind": 32968,
+            "slot": 63,
+            "selected_count": 0,
+            "meta0": 1,
+            "meta1": 58,
+            "meta2": 0,
+            "source": "stored-inventory",
+            "created_at": "2026-10-27T09:33:01.871321691Z",
+            "updated_at": "2026-10-27T09:33:01.871321691Z"
+          },
+          {
+            "character_id": "titan-light8",
+            "runtime_key_hex": "60000019d4579372",
+            "raw_bap_kind": 36366,
+            "slot": 93,
+            "selected_count": 0,
+            "meta0": 1,
+            "meta1": 57,
+            "meta2": 0,
+            "source": "stored-inventory",
+            "created_at": "2026-10-27T09:33:01.871321691Z",
+            "updated_at": "2026-10-27T09:33:01.871321691Z"
+          }
+        ]
+      }
+    ]
+  },
+  "limits": [
+    "Header is not capacity or membership count.",
+    "Membership, references and header co-change under actual native Take. No independent controlled header input or counter-derived drawer comparison occurs.",
+    "No new transaction, runtime, grant, purchase or DB mutation. Existing original screenshots qualify returned item membership only."
+  ]
+}

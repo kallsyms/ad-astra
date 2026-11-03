@@ -1,0 +1,50 @@
+{
+  "review_id": "P10-objective-count-package-source002",
+  "status": "bounded_source_pass_no_authored_label",
+  "case_id": "presentation::PlayerObjectiveState.ObjectiveCount",
+  "source_ids": [
+    "sym_087d009e7fe49471c96da1e0"
+  ],
+  "dynamic_result": "not_run",
+  "prior_owner_join": "P10-objective-count-source-review001.json",
+  "advertised_candidate_set": {
+    "manifest": "internal/manifest/content/ps3-51273.json",
+    "ui_core": "000a patches0\u20133",
+    "ui_pve": "002d patches0\u20133",
+    "referenced_globals": "0151 patches0\u20134",
+    "proof": "Each selected namespace/header ID plus entry/block/named-table SHA1 validated; every extracted tag compressed-block SHA1 verified.",
+    "limit": "Advertised set is not proof of the native loaded revision. Previous unrestricted metadata used installed ui_core patch5; its exception cause remains unassigned."
+  },
+  "extraction": {
+    "failed_root001": "NAS symlink view/current working directory aborted134 with Rust foreign-exception message; no payload trusted.",
+    "qualified_invocation": "Fresh native/tmp view, cwd with existing qualified oo2core_3_win64.dll symlink, explicit LD_LIBRARY_PATH to qualified tool directory; requested root extraction succeeded. Joint invocation change, not isolated exception diagnosis.",
+    "root_ui_core": {
+      "tag": "80814000",
+      "reference": "810636bc",
+      "bytes": 1576,
+      "sha256": "f9cfa43bf97eb435ed0ef93d08cca6f2865283bc84affdbc3a1c72cd29c70aea"
+    },
+    "root_ui_pve": {
+      "tag": "8085a000",
+      "reference": "810636d1",
+      "bytes": 776,
+      "sha256": "d609d03f8c433a1ed6871a62c952c830f461df5e1aade3f00c7e2cbab3f630cd"
+    }
+  },
+  "actual_scope": [
+    "Named ui_core root plus immediate39974-byte child80814001 (contains font filenames).",
+    "Named ui_pve root has17 key/optional-array records and19 further resource references. Empty arrays/null references preserved explicitly.",
+    "Fourteen nonnull further resources in globals0151 total9476 bytes and have native class8080035a; their array/key and language-tag structure identifies localization-bank scope, not the ObjectiveCount widget. Four other-package resources remain outside reviewed metadata.",
+    "Seven nonempty in-package key-mapped resources8080241d and four direct root dependencies extracted only after block verification. Their final semantic class names remain unresolved. No invented view/layout names from filenames.",
+    "Exact known64-bit property token and its first32-bit word were absent in inspected payloads. This limited source search is not a global absence or nonvisual result."
+  ],
+  "failures_preserved": [
+    "First root transport abort.",
+    "Zero-length optional-array parser assumption refused before result; corrected parser records empty arrays.",
+    "First dependency subprocess lacked explicit LD_LIBRARY_PATH and failed dlopen; unchanged original failure retained, next output uses qualified invocation."
+  ],
+  "missing_join": "Actual authored CUI use/label for property93d7d8134e000359 on the qualified c_thud_objective_display_widget owner; native loaded revision remains independently unjoined.",
+  "artifacts": "P10-package-source-artifacts002.json",
+  "bulk_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/P10-registered-ui00{2,3,4}/",
+  "next": "Stop package expansion. Proceed to separately source-qualified Target A/native-null/A with an already legible opening marker; no ObjectiveCount runtime."
+}

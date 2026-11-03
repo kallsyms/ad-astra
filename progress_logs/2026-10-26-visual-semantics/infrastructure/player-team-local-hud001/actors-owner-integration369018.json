@@ -1,0 +1,107 @@
+{
+  "id": "actors-player-team-canonical-owner-integration369018",
+  "root_review": 369,
+  "original_review": 368,
+  "pointer": "actors/inventory.json#/fields/259",
+  "source_id": "sym_d74058205844689aad102bdb",
+  "proposal_sha256": "6d7cc43179cb3ebbc6338647d825d8634ceb2dc306db202c1386d8759b9c7356",
+  "inventory_before_sha256": "bf7ae35c587fc289b44d9200547a8df458f90847fa2d6770f0dc52e1b2fd996f",
+  "inventory_after_sha256": "e5011557330dbe6120d811cd998b5b5c2b5990b92186670e5b3b68424c73390b",
+  "prior_row": {
+    "id": "go.bap.PlayerSensorState.Team",
+    "source": {
+      "path": "v2/internal/bap/player_sensor_state.go",
+      "line": 30
+    },
+    "type": "PlayerSensorState",
+    "field": "Team",
+    "go_type": "int8",
+    "group": "f12.player",
+    "schema": "808022a5|80802c30",
+    "native_visual_status": "not_run_current_task",
+    "source_claim_status": "reviewed_production_name",
+    "claimed_meaning": "Native team code with bias3; does not by itself establish faction/allegiance labels.",
+    "scenario": "player_team",
+    "effect_kind": "unresolved_named",
+    "units": null,
+    "lifetime": null,
+    "consumer": "player_sensor_state.go; native005755e0 for ObjectTokens",
+    "ast_id": "sym_d74058205844689aad102bdb"
+  },
+  "current_row": {
+    "id": "go.bap.PlayerSensorState.Team",
+    "source": {
+      "path": "v2/internal/bap/player_sensor_state.go",
+      "line": 30
+    },
+    "type": "PlayerSensorState",
+    "field": "Team",
+    "go_type": "int8",
+    "group": "f12.player",
+    "schema": "808022a5|80802c30",
+    "native_visual_status": "verified-causal",
+    "source_claim_status": "reviewed_production_name",
+    "claimed_meaning": "Native team code with bias3; does not by itself establish faction/allegiance labels.",
+    "scenario": "player_team",
+    "effect_kind": "behavioral",
+    "units": null,
+    "lifetime": null,
+    "consumer": "Native F12+45 selects the local HUD bonus perspective in the qualified Anomaly/Salvage context; no other Team mapping inferred.",
+    "ast_id": "sym_d74058205844689aad102bdb",
+    "prior_unlinked_canonical_status": {
+      "id": "go.bap.PlayerSensorState.Team",
+      "source": {
+        "path": "v2/internal/bap/player_sensor_state.go",
+        "line": 30
+      },
+      "type": "PlayerSensorState",
+      "field": "Team",
+      "go_type": "int8",
+      "group": "f12.player",
+      "schema": "808022a5|80802c30",
+      "native_visual_status": "not_run_current_task",
+      "source_claim_status": "reviewed_production_name",
+      "claimed_meaning": "Native team code with bias3; does not by itself establish faction/allegiance labels.",
+      "scenario": "player_team",
+      "effect_kind": "unresolved_named",
+      "units": null,
+      "lifetime": null,
+      "consumer": "player_sensor_state.go; native005755e0 for ObjectTokens",
+      "ast_id": "sym_d74058205844689aad102bdb"
+    },
+    "coordinator_status": "verified-causal",
+    "result": "verified-causal",
+    "coordinator_review_id": "root-player-team-canonical-reuse017",
+    "current_trial_status": "root_accepted_scoped",
+    "current_trial_evidence": "infrastructure/player-team-local-hud001/completed-proposal015.json",
+    "accepted_scope": "Local PlayerSensorState.Team selects HUD bonus perspective against an unchanged scoreboard Entry.Team16: actual Team16/17/16 yields Salvage Bonus! / Enemy has Salvage Bonus! / Salvage Bonus! in the disclosed Anomaly/Salvage fixture.",
+    "current_trial_limit": "No global Team enum, faction/combat/fireteam/nameplate/color mapping. Synthetic disclosed entry and cold activity fixture; no production Salvage admission, earned bonus, score, completion or rewards. Earlier remote Tower P06 inconclusive history remains independently valid. Actors259 same-AST case requires explicit canonical evidence link; no automatic neighboring source promotion. No full C15 decode or arbitrary reset framing semantics claim.",
+    "canonical_result_link": {
+      "canonical_case_id": "actors::go.bap.PlayerSensorState.Team",
+      "existing_accepted_case_id": "presentation::PlayerSensorState.Team",
+      "original_root_review": 368,
+      "explicit_link_root_review": 369,
+      "source_id": "sym_d74058205844689aad102bdb",
+      "new_visual_experiments": 0,
+      "new_source_coverage": 0,
+      "evidence": [
+        {
+          "path": "infrastructure/player-team-local-hud001/completed-proposal015.json",
+          "sha256": "21703dd6de96d7bbbcd6f930992fac0c39d2474a2ce19fe35f0b69547409b5fa"
+        },
+        {
+          "path": "infrastructure/player-team-local-hud001/wire-native-proof014.json",
+          "sha256": "ceb72a99fdf00516f2b3480898894635061bf1ea506f8e7de2fc381735ff5edb"
+        },
+        {
+          "path": "infrastructure/player-team-local-hud001/presentation-owner-integration368016.json",
+          "sha256": "e6469dc66647f82cd0681853bbcdb3e04dd57fa079da50bb9a2511b8de650032"
+        }
+      ]
+    }
+  },
+  "all_siblings_and_sections_deep_held": true,
+  "runtime_wrapper_or_source_changes": false,
+  "new_experiments": 0,
+  "new_source_coverage": 0
+}

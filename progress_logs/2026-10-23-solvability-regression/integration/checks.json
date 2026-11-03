@@ -1,0 +1,97 @@
+[
+  {
+    "command": [
+      "gofmt",
+      "-l",
+      "<all snapshot Go files>"
+    ],
+    "exit_code": 0,
+    "go_files": 2018,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "name": "formatting",
+    "passed": true,
+    "seconds": 1.104,
+    "started_at": "2026-10-23T19:58:14.132304+00:00"
+  },
+  {
+    "command": [
+      "go",
+      "test",
+      "./...",
+      "-count=1",
+      "-json"
+    ],
+    "exit_code": 0,
+    "log_sha256": "710893e9ee5dc03f16643c4f182ad6f085a4f824b1b1f1f46ce49801edb3839a",
+    "name": "go-tests",
+    "passed": true,
+    "seconds": 487.25,
+    "started_at": "2026-10-23T19:58:15.281647+00:00"
+  },
+  {
+    "command": [
+      "go",
+      "build",
+      "-o",
+      "/tmp/d1-solvability-20261023/integration/d1-v2-server",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit_code": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "name": "server-build",
+    "passed": true,
+    "seconds": 2.024,
+    "started_at": "2026-10-23T20:06:23.054924+00:00"
+  },
+  {
+    "command": [
+      "go",
+      "run",
+      "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+      "./..."
+    ],
+    "exit_code": 0,
+    "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60",
+    "name": "staticcheck",
+    "passed": true,
+    "seconds": 91.794,
+    "started_at": "2026-10-23T20:06:25.129987+00:00"
+  },
+  {
+    "command": [
+      "/usr/bin/python3",
+      "-c",
+      "import numpy,PIL,pathlib; assert numpy.__version__==\"2.5.3\" and PIL.__version__==\"12.3.0\"; assert pathlib.Path(numpy.__file__).is_relative_to(pathlib.Path('/tmp/d1-story-av-20261022/integration-25/python-libs')); assert pathlib.Path(PIL.__file__).is_relative_to(pathlib.Path('/tmp/d1-story-av-20261022/integration-25/python-libs')); print(numpy.__version__,PIL.__version__)"
+    ],
+    "exit_code": 0,
+    "log_sha256": "947b9caa72cf19dae1861c3decfa0bb52eeeee535a92a732b1ac06dfd2cb489d",
+    "name": "python-version",
+    "passed": true,
+    "seconds": 0.11,
+    "started_at": "2026-10-23T20:07:56.982068+00:00"
+  },
+  {
+    "command": [
+      "/usr/bin/python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools/tests",
+      "-v"
+    ],
+    "exit_code": 0,
+    "log_sha256": "06be1d9ecd1b073c4cdc0ace2cd979fe0b6de859be5403c980cb9d5c45854378",
+    "name": "python-tests",
+    "passed": true,
+    "seconds": 3.708,
+    "started_at": "2026-10-23T20:07:57.123734+00:00",
+    "unittest_summary": [
+      "pad state buttons=128 lx=128 ly=0 rx=128 ry=128 l2=0 r2=0 ttl_ms=1700",
+      "wait 0.12",
+      "pad state buttons=0 lx=128 ly=0 rx=128 ry=128 l2=0 r2=0 ttl_ms=1700",
+      "wait 0.84",
+      "pad clear port=255"
+    ]
+  }
+]

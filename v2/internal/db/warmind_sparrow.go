@@ -113,6 +113,13 @@ func (s *Store) grantWarmindSparrowAttempt(ctx context.Context, instanceID, acco
 		}
 		receipt.Items = []GrantItemInput{item}
 	}
+	// Preserve bucket discovery and any other fields updated by the grant.
+	if err := tx.QueryRowContext(ctx, `SELECT progression_json FROM characters WHERE id=?`, characterID).Scan(&raw); err != nil {
+		return false, err
+	}
+	if err := json.Unmarshal([]byte(raw), &profile); err != nil {
+		return false, err
+	}
 	profile["warmind_sparrow_granted"] = json.RawMessage(`true`)
 	data, err := json.Marshal(profile)
 	if err != nil {

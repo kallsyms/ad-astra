@@ -1,0 +1,110 @@
+{
+  "created_utc": "2026-10-27T14:54:23.045204+00:00",
+  "status": "proposal_not_launched",
+  "experiment_id": "eq-item-dye-channel-roster-001",
+  "target_source_ids": [
+    "sym_641f471225a8d6e8d370a0e0"
+  ],
+  "claim_to_test": "Does changing only the saved instance Channel from 0 to 1 and back, with Color 3805 held, route that palette to a different native gear cache slot and restore the accepted upper-plate appearance in the same fresh-roster Scoutmail context?",
+  "preferred_control": "Use the ordinary DB-to-roster producer and three stopped disposable clones. No new serving build or private projection handler is needed. This is a causal DB Channel routing input through its disclosed joint projection, not an isolated raw native Channel-byte control.",
+  "held_context": {
+    "source_db": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/server/variant2-run002-final-closed-20261027/server.sqlite",
+    "source_db_sha256": "bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39",
+    "character": "titan-light8 / 200000000ef35ec8, Titan Exo Male, level 20 / Light 1",
+    "chest": "Scoutmail 60000019d457a789 / raw 32979 / public 248874959, arrangement 197",
+    "shader": "Default Shader remains equipped; no shader selection or grant.",
+    "palette": 3805,
+    "palette_resource": "b9394816 \u2192 wrapper 80a731ee \u2192 palette 80a731ef / schema 80801af4",
+    "source_basis": "The same exact palette on Channel 0 already made this upper plate visibly white in root 139. The same native lookup and palette type accept it independently of Channel; final Channel 1 material behavior is the measured question."
+  },
+  "inputs": [
+    {
+      "leg": "A",
+      "instance_dyes": [
+        {
+          "channel": 0,
+          "color": 3805
+        }
+      ],
+      "expected_resolved_dyes": [
+        [
+          0,
+          3805
+        ],
+        [
+          1,
+          568
+        ],
+        [
+          2,
+          569
+        ]
+      ]
+    },
+    {
+      "leg": "B",
+      "instance_dyes": [
+        {
+          "channel": 1,
+          "color": 3805
+        }
+      ],
+      "expected_resolved_dyes": [
+        [
+          0,
+          567
+        ],
+        [
+          1,
+          3805
+        ],
+        [
+          2,
+          569
+        ]
+      ]
+    },
+    {
+      "leg": "A2",
+      "instance_dyes": [
+        {
+          "channel": 0,
+          "color": 3805
+        }
+      ],
+      "expected_resolved_dyes": [
+        [
+          0,
+          3805
+        ],
+        [
+          1,
+          568
+        ],
+        [
+          2,
+          569
+        ]
+      ]
+    }
+  ],
+  "expected_wire_contract": "The input JSON differs only in the override Channel. The production resolver retains native Channel ordinals 0,1,2 and changes two resolved Color leaves: 3805\u2192567 for Channel 0 and 568\u21923805 for Channel 1, then restores both exactly. Decode the complete original 80801954 cards and explicitly report both changes. A raw Channel-byte case would need a separate reviewed typed projection and is not claimed here.",
+  "procedure": [
+    "Before mutation, verify both owned containers stopped, exact source DB hash/integrity, item owner/key/kind/equipped Chest slot, Default Shader, model arrangement, all talents, appearance, history and rank. Record the absence of an original instance override.",
+    "Create exclusive A/B/A2 clones from the same closed source. Prepare the same single Color 3805 override in each; only Channel differs. Compare all preboot table hashes and exact JSON. Preserve the global original DB/profile/launcher/request untouched or backed up for exact stopped restoration.",
+    "Use the existing serving binary, exact custom RPCS3, identical Vulkan and LLVM PPU/SPU settings, and the already qualified quoted Null audio setup across three fresh clients. Give each phase an exclusive trace/DB path and disable the unrelated expired fixture request. Perform full display, warning-dialog and pad-owner preflight before input.",
+    "Use the standard title \u2192 roster \u2192 same-Titan hover flow. No Orbit login, Start menu, equip, purchase or gameplay action is needed. The first A must show the expected clean white Scoutmail upper plate. Stop if A is blank, corrupted, hidden or insensitive.",
+    "Capture original same-view A/B/A2 roster images and actual 00ce response cards. Verify exact key/model and all other card leaves held. Compare the upper plate and any separately visible region. Require full card A2 restoration, exact visual-override restoration and the white upper plate returning.",
+    "Stop both owned containers and restore original DB/config/launchers/expired request hashes. Preserve immutable originals, native traces, input receipts and DB hash comparisons."
+  ],
+  "interpretation": [
+    "If A is visibly white, B restores the default dark upper plate or moves the appearance to another visible region, and A2 restores white with the expected sole DB Channel change, accept the scoped DB Channel routing meaning. Name a cloth region only if the original native image independently supports it.",
+    "The two co-changing resolved Color leaves are required effects of the ordinary producer and must be disclosed. They do not establish independent raw native Channel-byte causality.",
+    "If the encoded route changes but the native image is insensitive, record an inconclusive qualified-surface result and stop. Do not sweep palettes, channels, armor pieces or shader settings."
+  ],
+  "limits": [
+    "Lookup-domain validity is supported by the same typed palette schema and channel-independent native lookup, rather than by a retail-authored cross-channel pair. The unexplained palette raw +8 value remains outside the claim.",
+    "No additional all-channel, all-palette, appearance-material, shader precedence, import/API, peer/world, purchase or persistence-policy claim.",
+    "No runtime or build is authorized by this source proposal alone; root reviews the concrete plan first."
+  ]
+}

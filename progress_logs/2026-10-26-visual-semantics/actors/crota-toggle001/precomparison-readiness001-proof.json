@@ -1,0 +1,24 @@
+{
+  "status": "qualified_offline_readiness_orchestration",
+  "comparison_wall_seconds": 100,
+  "readiness_cap_seconds": 90,
+  "readiness_is_read_only": true,
+  "patrol_period": "not measured;90s is an explicit diagnostic cap, not a claimed authored period",
+  "accepted_window_source": "baseline008 original successful camera first 1.0 seconds,13 planned samples",
+  "files": {
+    "wait_firing_readiness001.py": "dd34e90d39e092a3b553540e9fe4cfafbfe25c192b78596c04c79672bdcfa367",
+    "compare_when_ready001.py": "eaf3066c00ea826006537f32200f8891b12e8b0a8260da614f4d5e172b124b3a",
+    "test_readiness001.py": "d3585d2020c40ae4423c9f9d67f2ff6a3e9335e3a18e81e9444bdb5600f9d962",
+    "test_readiness_cli001.py": "4ae24f96aef1f8b8c8e8cc6a5d5a61a1ef6b61a8fc2dc8053c89372d01523a4b"
+  },
+  "actual_image_tests": "runtime004-closed/readiness001-actual-image-tests.json",
+  "passed": 6,
+  "contract": [
+    "Fresh complete source observation precedes read-only wait.",
+    "Exact owned floor and actual target allocation are rechecked after reads.",
+    "First-second008 bounds and increasing XY choose the earlier clear-lane leg.",
+    "Readiness hands directly into the100-second caller without a model turn.",
+    "Private inspect/capture and baseline creation occur only in that fresh caller.",
+    "Fresh A must reproduce Shield0 before any B; uncertain-write/source-loss handling is unchanged."
+  ]
+}

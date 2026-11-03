@@ -1,0 +1,60 @@
+{
+  "id": "checkpoint447-reviewed-role-and-XP-refresh001",
+  "created_utc": "2026-11-02T17:00:59.894333+00:00",
+  "root_reviews": [
+    443,
+    444,
+    445,
+    446,
+    447
+  ],
+  "changes": [
+    {
+      "case_id": "environment::ENV.FIELD.bubbleReference.Hash",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "environment::ENV.FIELD.bubbleDelta.State",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "actors::go.bap.SquadInitialState.AIObjective",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "presentation::publicEventPhase=deploy",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "presentation::P-POLICY-combat-awardXP",
+      "before": "not-run",
+      "after": "verified-causal"
+    }
+  ],
+  "source_only_scope": "root-stream-sequence094-scope: synchronization role, N held",
+  "counts": {
+    "verified-observational": 456,
+    "verified-causal": 275,
+    "not-run": 2486,
+    "inconclusive": 18,
+    "eligible_pending_rows": 105
+  },
+  "refresh_checks": {
+    "case_ids_held": 3235,
+    "frozen_declarations": 8599,
+    "master_input_hashes": 61,
+    "historical_overlays": 20,
+    "loader_tests": 3,
+    "diff_check": "PASS"
+  },
+  "limits": [
+    "Feedback roles are not new isolated pixel/control effects.",
+    "InitialAIObjective uses qualified builder forwarding, not new cold gameplay.",
+    "Moondeploy only; other lifecycle states remain pending.",
+    "105 pending rows are obligations, not105 necessarily independent new trials."
+  ]
+}

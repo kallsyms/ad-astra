@@ -1,0 +1,70 @@
+{
+  "id": "public-profile-assembly-source491",
+  "state": "CPU-only; live pair closure still pending host SSH recovery; no production link change yet",
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "spans": [
+    {
+      "role": "kind1_link_required",
+      "start": "0046f840",
+      "stop_exclusive": "0046f8f8",
+      "file_offset": 4585536,
+      "segment_flags": 4194309,
+      "bytes": 184,
+      "sha256": "68f10a0f04199dbfacd57d436fc4b054cd390e1d8e7e958b850f2aa79ba35371",
+      "raw_hex": "4800c961e8810080607c00002c240000418201d8638300004bc0e559606500006383000030c1008063a400004800eb61607c00002c1c0000418201b0e87c00082c230000418201a44800c919e89c0008607b00002c24000041820190636300004bc36981606500006363000030dc000863a400004800eb192c0300004182016c3121009030c3000830e3000c6065000031030b6038600001f921007063840000fbe1007839200000394000004bfff461607e000048000134"
+    },
+    {
+      "role": "preview_two_key_projection",
+      "start": "0046ed4c",
+      "stop_exclusive": "0046ed94",
+      "file_offset": 4582732,
+      "segment_flags": 4194309,
+      "bytes": 72,
+      "sha256": "dbd9c1ef7705e952d6d3a7464efa816cb41de791758af01389b4220801a55473",
+      "raw_hex": "7c0802a648929c91f821fec1f80101503d40000038600000613400006115000083c101bc60fa000083e101b460db0000f87e0000f87e0008e8640000f87e0000e8650000f87e0008"
+    },
+    {
+      "role": "preview_caller_keys_kind",
+      "start": "00836930",
+      "stop_exclusive": "0083695c",
+      "file_offset": 8546608,
+      "segment_flags": 4194309,
+      "bytes": 44,
+      "sha256": "1060bcb4ab0e374ea985040112f798a2c23a91aec1f0bf845dc0c6cf86e61fb0",
+      "raw_hex": "887300a830e100e0e8930098636800007c630774e8b300a04bc38e892c0300004182003038600001987300b0"
+    },
+    {
+      "role": "second_preview_caller_keys_kind",
+      "start": "008379f4",
+      "stop_exclusive": "00837a14",
+      "file_offset": 8550900,
+      "segment_flags": 4194309,
+      "bytes": 32,
+      "sha256": "775db8397533699b79b8fda88306f9efa91a15d68f9a76d4b4aafe2c28db6f78",
+      "raw_hex": "887300a8e8930098311300b8e8b300a030e100b07c63077480c100904bc37dc1"
+    },
+    {
+      "role": "direct_profile_text_path",
+      "start": "00772a80",
+      "stop_exclusive": "00772ab8",
+      "file_offset": 7744128,
+      "segment_flags": 4194309,
+      "bytes": 56,
+      "sha256": "fafc073446100a5c90ddd043ab593efac191ffe1be7100ffef3d0dea2314ba8f",
+      "raw_hex": "4bd09721e8950008607a0000629e00002c24000041820024634300004b933785606500006343000038800001632600004bd0b91d607e0000"
+    }
+  ],
+  "qualified_edges": [
+    "Kind1 first-key lookup uses class0; null record or zero record+8 returns failure before preview materialization.",
+    "The exact nonzero class0+8 value is the subsequent class1 lookup key.",
+    "46ed4c copies class0+0 to assembled output+0 and class1+0 to output+8; class0 field2 is not otherwise read in that complete helper.",
+    "Both retained preview callers supply row+98/row+a0/signed row+a8 as the firstkey/secondkey/kind arguments.",
+    "The direct numeric text path772a80 uses the selected character key directly, so its success does not prove link-driven preview readiness."
+  ],
+  "limits": [
+    "Actual current Inspect row first-key source remains to be joined to request/model source before assigning a native account label.",
+    "489 registered counts do not prove initialized keyed link/item payloads.",
+    "No spinner cause, renderer success, grade, omitted field necessity beyond this exact link branch, or global absence is claimed."
+  ],
+  "prior_source": "progress_logs/2026-10-26-visual-semantics/identity/peer-profile-type1-native-source433.json"
+}

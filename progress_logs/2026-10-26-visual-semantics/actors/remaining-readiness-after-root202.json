@@ -1,0 +1,40 @@
+{
+  "format_version": 1,
+  "status": "root201_202_accepted_stopped_next_source_only",
+  "accepted_scope": {
+    "canonical_cases": [
+      "actors::go.bap.GhostLinkState.RestartRevision",
+      "actors::go.bap.GhostLinkSense.Scanning",
+      "actors::go.bap.GhostLinkSense.NormalizedProgress",
+      "actors::go.bap.GhostLinkSense.RestartRevision"
+    ],
+    "source_ids": [
+      "sym_d81757ca28280a3d47d5aafb",
+      "sym_8e6a68a395ea2fa89b384435",
+      "sym_1527a73929ba49a3b56b9275",
+      "sym_cc0d8867d865f3724bd5b83a"
+    ],
+    "runtime_cases": [
+      "actors::runtime.f63.completed_scan_restart_rearm",
+      "actors::runtime.f63.scan_feedback_observation"
+    ],
+    "result": "ghost-link-restart-result003.json",
+    "review_receipts": [
+      "ghost-link-restart-root-independent-review003.json",
+      "ghost-link-feedback-root-independent-review003.json"
+    ],
+    "authority_scope": "Root201: one bound SABER right hatch scanner after a genuine completed revision 1 scan, with Enabled true and authored duration 3.0 held. Equal revision 1 retains completion and absent Scan; revision 2 resets progress and restores Scan. Positive revisions 1 and 2 only; no lower, negative, wrapping, mid-scan cancellation or global comparator claim. Ordinary reset=true framing is held, sensed authority is absent, and ordinary F15 clock ticks are covariates. Diagnostic arming occurred in warsat_await_ghost without earned mission progression. Cleanup disables at monotonic revision 2 rather than rewinding progress/revision.",
+    "feedback_scope": "Root202: client-owned feedback from two ordinary input-driven scans of the same bound SABER scanner. Scanning clears on completion; normalized feedback reaches 1.0111106634 for physical progress 3.0333318710 / configured duration 3.0; accepted revision is 1 or 2. No writable sensed setter, independent percentage HUD, every intermediate tick ratio, general comparator, hatch motion or mission-completion claim.",
+    "runtime": "Stopped/restored; no repeat scan runtime queued."
+  },
+  "runtime": "Actors slot B is stopped/restored. No controller, recorder, Go or RE lease held. All four automatic teardown operations succeeded; original launcher hashes and baseline DB are preserved.",
+  "preserved_failures": "Ghost restart 001 and 002 remain setup-only, with no equal/newer field conclusion. Storage relocation is excluded only across samples after source-qualified review; within-sample identity/coherence remains required.",
+  "remaining_scope": "The larger actor/device inventory remains source-only or blocked where specified in remaining-native-consumers-001.json. This acceptance does not complete a parent family, named enum domain, mission earning, hatch motion or generic Ghost behavior. No new runtime is queued.",
+  "next_source_candidate": {
+    "canonical_case": "actors::go.bap.HashFilterPredicate.Hash",
+    "source_id": "sym_564dd18d95e3c665e411a3bf",
+    "plan": "hash-filter-token-plan001.json",
+    "status": "Source-qualified exact-token comparison; minimal private whitelist and actual-writer/reader rehearsal remain before build/runtime.",
+    "ready_for_runtime": false
+  }
+}

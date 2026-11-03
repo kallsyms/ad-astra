@@ -1,0 +1,326 @@
+{
+  "armed_unix": 1793084899.4303489,
+  "deadline_unix": 1793085199.4303489,
+  "phase3_requested": true,
+  "session": "activity-9d00dcfd-4768-4416-ac31-16b471f05df2",
+  "qualified_receipt": {
+    "binary_sha256": "b742a082ef237b651ba70f407040b03b0f84c484802cdeecd93bdbda932567ac",
+    "case_id": "CINE006-watch-011",
+    "finished_unix_milli": 1793085176621,
+    "request": {
+      "case_id": "CINE006-watch-011",
+      "action": "inspect",
+      "scope": "activity",
+      "domain": "cinematic",
+      "expected_session_id": "activity-9d00dcfd-4768-4416-ac31-16b471f05df2",
+      "catalog": "guardian",
+      "registry": 2569778289,
+      "family": 6,
+      "sensor_name": "cosmo_m0_phase00_highway_intro.pf_104_res._cinematic",
+      "baseline_id": "",
+      "field": "",
+      "value": null,
+      "setup_state": null,
+      "parameters": null,
+      "deadline_unix_milli": 1793085188438
+    },
+    "request_sha256": "7565ea2dab94ec8640eb179b0a8cae150b400815b55e70043d8bb8ecbeca63d0",
+    "result": {
+      "activation": 96,
+      "activity_retired": false,
+      "catalog": "guardian",
+      "character": "200000000ef35ec8",
+      "client_scene_initialized": true,
+      "core": true,
+      "current": {
+        "Ordinal": 113,
+        "Hash": 3941344053,
+        "Index": 113,
+        "Kind": 0,
+        "Mode": 0
+      },
+      "epoch": 0,
+      "generation": 1,
+      "guardian": true,
+      "join_matches": true,
+      "key": {
+        "key": 2569778289,
+        "variant": 6,
+        "index": 1
+      },
+      "lifetime_phase": 4,
+      "mission_publishing": false,
+      "movie_index": 0,
+      "pending_observations": 0,
+      "phase": 2,
+      "primary_socket": true,
+      "published": true,
+      "qualified": true,
+      "role": 0,
+      "selection": {
+        "ActivityHash": 1846390409,
+        "ActivityType": 1686739444
+      },
+      "service_token_matches": true,
+      "session": "activity-9d00dcfd-4768-4416-ac31-16b471f05df2",
+      "settled_initial_scene": true,
+      "started": true,
+      "typed_lifetime": true,
+      "typed_movie": true
+    },
+    "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "started_unix_milli": 1793085176621,
+    "status": "observed"
+  },
+  "qualified_unix": 1793085176.6849947,
+  "video": {
+    "pid": 113016,
+    "start": 1793085176.9397154,
+    "start_ticks": "1075064736",
+    "args": [
+      "ffmpeg",
+      "-nostdin",
+      "-n",
+      "-hide_banner",
+      "-loglevel",
+      "warning",
+      "-f",
+      "x11grab",
+      "-draw_mouse",
+      "0",
+      "-framerate",
+      "15",
+      "-video_size",
+      "1280x720",
+      "-i",
+      ":99",
+      "-t",
+      "60",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "ultrafast",
+      "-crf",
+      "25",
+      "-pix_fmt",
+      "yuv420p",
+      "-an",
+      "/run/evidence/guardian-006/client/first-movie-contrast.mp4"
+    ],
+    "audio": false
+  },
+  "precontrol": {
+    "returncode": 0,
+    "stdout": "CINE006-02-capture-original observed 1793085177621\nCINE006-03-setup-normalization written 1793085178891\nCINE006-04-capture-held observed 1793085182372\nCINE006-05-playing-control written 1793085182649\nPRECONTROL_COMPLETE; Phase3 is not sent by this script\n",
+    "stderr": ""
+  },
+  "treatment_send_unix": 1793085185.4587793,
+  "treatment_returncode": 0,
+  "treatment_receipt": {
+    "binary_sha256": "b742a082ef237b651ba70f407040b03b0f84c484802cdeecd93bdbda932567ac",
+    "case_id": "CINE006-06-stopping",
+    "finished_unix_milli": 1793085185646,
+    "request": {
+      "case_id": "CINE006-06-stopping",
+      "action": "publish",
+      "scope": "activity",
+      "domain": "cinematic",
+      "expected_session_id": "activity-9d00dcfd-4768-4416-ac31-16b471f05df2",
+      "catalog": "guardian",
+      "registry": 2569778289,
+      "family": 6,
+      "sensor_name": "cosmo_m0_phase00_highway_intro.pf_104_res._cinematic",
+      "baseline_id": "CINE006-held",
+      "field": "/Phase",
+      "value": 3,
+      "setup_state": null,
+      "parameters": null,
+      "deadline_unix_milli": 1793085197494
+    },
+    "request_sha256": "dbb998a5036d16f59cf23e5048dff04e72f3889e1c9b70afa1a23bf96e32f226",
+    "result": {
+      "activity": "guardian-intro-1d3b08eb9d697246abd879cd71e82dbc",
+      "before": {
+        "Unknown00": 96,
+        "Phase": 2,
+        "Unknown08": true,
+        "Unknown09": false,
+        "Source": {
+          "Registry": 2166136261,
+          "Family": -1,
+          "Index": -1
+        },
+        "Team": -1,
+        "Unknown18": [
+          2305843009464524488
+        ],
+        "Unknown9C": null,
+        "UnknownD0": 0
+      },
+      "captured_baseline": {
+        "Unknown00": 96,
+        "Phase": 2,
+        "Unknown08": true,
+        "Unknown09": false,
+        "Source": {
+          "Registry": 2166136261,
+          "Family": -1,
+          "Index": -1
+        },
+        "Team": -1,
+        "Unknown18": [
+          2305843009464524488
+        ],
+        "Unknown9C": null,
+        "UnknownD0": 0
+      },
+      "catalog": "guardian",
+      "character_key": "200000000ef35ec8",
+      "committed": {
+        "Unknown00": 96,
+        "Phase": 3,
+        "Unknown08": true,
+        "Unknown09": false,
+        "Source": {
+          "Registry": 2166136261,
+          "Family": -1,
+          "Index": -1
+        },
+        "Team": -1,
+        "Unknown18": [
+          2305843009464524488
+        ],
+        "Unknown9C": null,
+        "UnknownD0": 0
+      },
+      "committed_record_bits": 233,
+      "committed_record_evidence": "re-encoded retained authority; original S05 trace is independent required evidence",
+      "committed_record_hex": "6000001800000000e811c9dc500fffe104800000003bcd7b200000000000",
+      "current": {
+        "Ordinal": 113,
+        "Hash": 3941344053,
+        "Index": 113,
+        "Kind": 0,
+        "Mode": 0
+      },
+      "epoch": 0,
+      "generation": 1,
+      "occurrence": 2,
+      "requested": {
+        "Phase": 3,
+        "Source": {
+          "Family": -1,
+          "Index": -1,
+          "Registry": 2166136261
+        },
+        "Team": -1,
+        "Unknown00": 96,
+        "Unknown08": true,
+        "Unknown09": false,
+        "Unknown18": [
+          2305843009464524488
+        ],
+        "Unknown9C": null,
+        "UnknownD0": 0
+      },
+      "response_context": 46,
+      "response_context_after": 47,
+      "selection": {
+        "ActivityHash": 1846390409,
+        "ActivityType": 1686739444
+      },
+      "sensor_clock": {
+        "Sequence": 179,
+        "At": "2026-10-27T07:12:46.57092303Z",
+        "Frame": 0
+      },
+      "sensor_sequence": 179,
+      "sensor_sequence_after": 191,
+      "session_id": "activity-9d00dcfd-4768-4416-ac31-16b471f05df2",
+      "tick_interval_milliseconds": 100
+    },
+    "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "started_unix_milli": 1793085185622,
+    "status": "written"
+  },
+  "post_inspect": {
+    "returncode": 0,
+    "receipt": {
+      "binary_sha256": "b742a082ef237b651ba70f407040b03b0f84c484802cdeecd93bdbda932567ac",
+      "case_id": "CINE006-07-post-inspect",
+      "finished_unix_milli": 1793085194372,
+      "request": {
+        "case_id": "CINE006-07-post-inspect",
+        "action": "inspect",
+        "scope": "activity",
+        "domain": "cinematic",
+        "expected_session_id": "activity-9d00dcfd-4768-4416-ac31-16b471f05df2",
+        "catalog": "guardian",
+        "registry": 2569778289,
+        "family": 6,
+        "sensor_name": "cosmo_m0_phase00_highway_intro.pf_104_res._cinematic",
+        "baseline_id": "",
+        "field": "",
+        "value": null,
+        "setup_state": null,
+        "parameters": null,
+        "deadline_unix_milli": 1793085206114
+      },
+      "request_sha256": "a8369779a520c87b695a5c936741df4596fdfcfaa1cdd7dbc1962eb0fd10ee80",
+      "result": {
+        "activation": 96,
+        "activity_retired": false,
+        "catalog": "guardian",
+        "character": "200000000ef35ec8",
+        "client_scene_initialized": true,
+        "core": true,
+        "current": {
+          "Ordinal": 113,
+          "Hash": 3941344053,
+          "Index": 113,
+          "Kind": 0,
+          "Mode": 0
+        },
+        "epoch": 0,
+        "generation": 1,
+        "guardian": true,
+        "join_matches": true,
+        "key": {
+          "key": 2569778289,
+          "variant": 6,
+          "index": 1
+        },
+        "lifetime_phase": 4,
+        "mission_publishing": false,
+        "movie_index": 0,
+        "pending_observations": 0,
+        "phase": 3,
+        "primary_socket": true,
+        "published": true,
+        "qualified": true,
+        "role": 0,
+        "selection": {
+          "ActivityHash": 1846390409,
+          "ActivityType": 1686739444
+        },
+        "service_token_matches": true,
+        "session": "activity-9d00dcfd-4768-4416-ac31-16b471f05df2",
+        "settled_initial_scene": true,
+        "started": true,
+        "typed_lifetime": true,
+        "typed_movie": true
+      },
+      "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+      "started_unix_milli": 1793085194372,
+      "status": "observed"
+    }
+  },
+  "status": "block_complete_pending_native_wire_and_visual_review",
+  "video_stop_returncode": 0,
+  "client_stop": {
+    "returncode": 0,
+    "stdout": "stopped RPCS3 pids=[110401]\n",
+    "stderr": ""
+  },
+  "finished_unix": 1793085194.8274405
+}

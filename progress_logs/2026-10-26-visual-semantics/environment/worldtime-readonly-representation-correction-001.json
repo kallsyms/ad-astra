@@ -1,0 +1,19 @@
+{
+  "correction_id": "worldtime-readonly-S01-insertion-bias-001",
+  "scope": "Representation clarification only; clock observations and timestamp proof unchanged.",
+  "original_bundle": "worldtime-tower-readonly-root-bundle-001.json",
+  "original_bundle_sha256": "ec8c0568b4d6017006f11ceb063ff4585a58ec48d9c4aa290cc26fb3a418ce4d",
+  "original_result_field": "native_wire.S01_insertion=25",
+  "correction": "25 is the raw schema-reader/wire code at root.6/native offset54. The serving Go/model semantic InsertionPoint is24, because Marshal writes InsertionPoint+1 and ParseGlobalActivityState subtracts1.",
+  "proof": [
+    "v2/internal/bap/global_activity_state.go:Marshal writes uint64(s.InsertionPoint+1),10",
+    "v2/internal/bap/global_activity_state.go:ParseGlobalActivityState sets int32(r.u(10))-1"
+  ],
+  "cold_adapter_guard": "Use semantic InsertionPoint24 and normalized raw-body SHA8286ef00905a143d8624f9209908a9ef109b0092fcf8ad388368ead937c21c76.",
+  "unaltered": [
+    "Original sealed artifacts/hashes",
+    "Actual S01 u64 timestamp1793114254 at bit1055,width64",
+    "7200f32 period, raw-word samples, Current24 and phase derivatives"
+  ],
+  "policy": "Append-only correction; do not rewrite sealed baseline evidence."
+}

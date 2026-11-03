@@ -1,0 +1,25 @@
+diff --git a/notes/gardens-spire-mission.md b/notes/gardens-spire-mission.md
+index 4617d893..3ba7ff5c 100644
+--- a/notes/gardens-spire-mission.md
++++ b/notes/gardens-spire-mission.md
+@@ -17,8 +17,18 @@ nine literal phase rows and29 full scenes with4524 registrations. The independen
+ fixture currently retains188 full resource identities and787 literal spans,
+ 35 private squads and16 source-fixed actors, of which13 are allocated in this
+ ordinary reconstruction. Three dropship pilots and their passenger lifecycle
+-stay inactive and are not story gates. Serving candidate tiers normalize to
+-alternatives without deriving population counts. Every cold constructor uses
++stay inactive and are not story gates. The full original connection24 stream now
++positively joins pilots32/36/34 to passenger squads16 `sq_lastline_top_a` /
++29 `sq_boss_wave_a` /30 `sq_boss_wave_b`; passenger generation1 owns F1 generation0
++vectors `[1]` / `[3,1]` / `[3,1]`. Their source enter/exit paths are117/118
++`cps_colossus_*`,119/120 `cps_boss_a_*`,121/122 `cps_boss_b_*`. The earlier filtered
++export omitted those attachments. Ordered path/passenger acknowledgments are
++recovered, but field6's return2→1 has no proven unload/departure callback or
++recovery meaning, and separate S05 applications share a transport write batch.
++The [third-pass evidence and deferred proposal](../progress_logs/2026-10-23-reconstruction-convergence/gardens-spire/pilot-proposal.md)
++therefore correct the inventory without enabling incomplete choreography.
++Serving candidate tiers normalize to alternatives without deriving population
++counts. Every cold constructor uses
+ its own declared Initial map; Playing phase maps and actual readiness remain
+ separate. Barrens18/default insertion144 follows the retail opening.
+ 

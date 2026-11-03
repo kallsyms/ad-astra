@@ -1,0 +1,54 @@
+{
+  "experiment_id": "eq-zavala-vendor-event-001",
+  "primary_canonical": "equipment::sym_f44f049ab314074489210451",
+  "source_id": "sym_f44f049ab314074489210451",
+  "symbol": "investment.QuestVendorBinding.EventIndex",
+  "result_goal": "Observational local selector / actual native action association, not isolated causal mutation.",
+  "source_db": "a7950x equipment/evidence/server/variant2-run002-final-closed-20261027/server.sqlite",
+  "source_db_sha256": "bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39",
+  "existing_quest": {
+    "key": "60000019d457b332",
+    "raw_kind": 38772,
+    "public_hash": 4119986712,
+    "name": "Talk to Zavala",
+    "selected_slot": 279,
+    "meta0": 1,
+    "meta1": 37,
+    "profile_native_value36": 200,
+    "history1541": 1,
+    "prior_claim_for_step": false
+  },
+  "native_binding": {
+    "Vendor": 9,
+    "Event": 28,
+    "Action": 0,
+    "Sale": 113,
+    "ChoiceHash": 0
+  },
+  "source_route": [
+    "ParseQuestVendorRequest decodes ordinary 0388 signed vendor/event/action/sale.",
+    "handleQuestVendorReward forwards exact operands to Store.ApplyQuestVendorActionRequest.",
+    "matchingQuestVendorBinding matches all four local indices. Existing step policy has successor 2159896293 and reward Mark of Lost Charge, raw 33124 / hash 1599594921 / creation level 4.",
+    "Normal transaction retires the current step, grants the successor/reward, updates current native value 36 to 300, and sends ordinary inventory/native-state updates plus completion."
+  ],
+  "readiness": [
+    "Fixed-path offline inspector calls ListQuestVendorActions on a separate row/schema-verified copy. No quest/item mutation methods.",
+    "Require exact existing step/reference and unique eligible tuple before boot. Preserve all DB migration differences separately.",
+    "Use normal serving binary with no private hook. Fresh measured clone of unchanged source; no new grant or history/progression fixture."
+  ],
+  "positive_UI_gate": "Original visible Commander Zavala identity plus the actual eligible quest/reward dialog. Capture quest/reward tooltip and cost before one ordinary action; stop if route or actual action differs.",
+  "actual_action_gate": "Capture original request/ack and full committed inventory/state before/after. If the native action does not carry the expected Event 28, do not infer it from a Sale-only request or synthesize another request.",
+  "post_UI": "Show retired old step, correct successor journal entry and uniquely granted Mark of Lost Charge tooltip where readable.",
+  "excluded": [
+    "No causal Event isolation, every binding/content ID, ChoiceHash, reward probability, earned quest progress, other scalar/tuple promotion, production routing change or UI surrogate."
+  ],
+  "host": "Owned a7950x row 2 only; no other lane control.",
+  "source_hashes": {
+    "v2/internal/bap/quest_rewards.go": "cf875e2c1bb534ce8f113717d07bbcf5f51403f1a0a917df186448fbc904fd3c",
+    "v2/internal/db/quest_vendor_actions.go": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50",
+    "v2/internal/investment/reward_policies.go": "d3d7f04d9198aac4c4019e231c4bb7969021daae47f922205515fad7ebb50d49",
+    "v2/internal/investment/quest_progression_policies.json": "83dec757ca2221fae160340a06efa07cdbe853222bf26f49170f2d11a378c0b2",
+    "v2/internal/investment/api_items.json": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96"
+  },
+  "runtime_started": false
+}

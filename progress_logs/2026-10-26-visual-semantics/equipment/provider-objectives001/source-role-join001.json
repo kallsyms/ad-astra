@@ -1,0 +1,121 @@
+{
+  "date": "2026-11-01",
+  "source_role": "Provider identity.Item.Objectives[] objective-hash progress records are matched to the installed quest definition and persisted as its ordered native counter vector.",
+  "target_case": "equipment::sym_ec3b942027ad082320bbe0c9",
+  "owner_pointer": "equipment/inventory.json#/declarations/926",
+  "frozen_current_symbol_join": {
+    "sym_26da0141fb4d8a47a9041dbd": {
+      "record": {
+        "id": "sym_26da0141fb4d8a47a9041dbd",
+        "language": "go",
+        "kind": "struct_field",
+        "location": {
+          "file": "v2/internal/bap/item_state.go",
+          "line": 19,
+          "column": 2,
+          "end_line": 19
+        },
+        "package": "bap",
+        "owner": "RuntimeItemState",
+        "name": "Objectives",
+        "type": "[8]int32",
+        "tag": "`json:\"objectives\"`",
+        "test": false,
+        "status": "unreviewed"
+      },
+      "raw_record_sha256": "f912939611f040ebbe5f6460c07f0cf5ea524fe16170f17e4aa8e9020d47f988"
+    },
+    "sym_ec3b942027ad082320bbe0c9": {
+      "record": {
+        "id": "sym_ec3b942027ad082320bbe0c9",
+        "language": "go",
+        "kind": "struct_field",
+        "location": {
+          "file": "v2/internal/identity/client.go",
+          "line": 156,
+          "column": 2,
+          "end_line": 156
+        },
+        "package": "identity",
+        "owner": "Item",
+        "name": "Objectives",
+        "type": "[]ItemObjective",
+        "tag": "`json:\"objectives,omitempty\"`",
+        "test": false,
+        "status": "unreviewed"
+      },
+      "raw_record_sha256": "a3db5fe360253fea9a3c5b7474ccb5a8c1446b95f8600a46c2f615a0a3485841"
+    }
+  },
+  "current_field_signature_equal": true,
+  "executed_current_sources": [
+    {
+      "path": "v2/internal/identity/client.go",
+      "sha256": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860",
+      "executed_equals_current": true
+    },
+    {
+      "path": "v2/internal/db/import.go",
+      "sha256": "a6a3902202121cf1b5d67f13e3a0c0d3daa94113e3559e50396194d5c7139d7e",
+      "executed_equals_current": true
+    },
+    {
+      "path": "v2/internal/db/import_quests.go",
+      "sha256": "fe0d369f138762e6618cdf2ed1d4753ace7ac04c1dbd88cb0bd208c25ade6938",
+      "executed_equals_current": true
+    },
+    {
+      "path": "v2/internal/db/quest_progress.go",
+      "sha256": "371a18a5289914e852d19f73ec21414e3459e88f4dc79cfc562db7df265c29af",
+      "executed_equals_current": true
+    },
+    {
+      "path": "v2/internal/bap/stored_inventory.go",
+      "sha256": "1c28e5484e76e17e31c6c206695f80663fc3a2ac063b5cff6816c4ef839e869a",
+      "executed_equals_current": true
+    },
+    {
+      "path": "v2/internal/bap/item_state.go",
+      "sha256": "62f6556d4b94d5156717ae1276e03bd175e500bef6b736f02d80e67ced663099",
+      "executed_equals_current": true
+    },
+    {
+      "path": "v2/internal/bap/api_inventory.go",
+      "sha256": "6561047513624c20a675a90784f16268dc90b43fef89bc88aefe37f6d0e7a204",
+      "executed_equals_current": true
+    },
+    {
+      "path": "v2/internal/investment/quest_objectives.json",
+      "sha256": "3a55de686295e546fdcea059bb7f5622f8acd68b2aa700c5381a91044d5e3a4e",
+      "executed_equals_current": true
+    }
+  ],
+  "producer_chain": [
+    "Provider JSON unmarshals identity.Item.Objectives (objectiveHash/progress/isComplete).",
+    "ImportBungieCharacter\u2192importItemsTx\u2192installed APIItemByHash/QuestByRawKind identity check\u2192importedQuestProgress matches objective hashes, not input order.",
+    "importQuestTx stores8 ordered values in quest_progress; ListQuestProgress reloads them.",
+    "stored_inventory.go loads quest_progress and assigns RuntimeItemState.Objectives=q.Values for the same owned runtime key.",
+    "BuildAPIInventoryUpdate keeps the ordinary runtimeItem child; RuntimeItemState.write emits root6 as eight signed32 values biased0x80000000."
+  ],
+  "exact_definition": {
+    "raw_kind": 38712,
+    "public_hash": 1670349057,
+    "name": "Essential Elements",
+    "objectives": [
+      {
+        "hash": 2634200877,
+        "target": 10,
+        "selector": 447
+      },
+      {
+        "hash": 2392690548,
+        "target": 500,
+        "selector": 448
+      }
+    ]
+  },
+  "historical_definition_hashes_targets_selectors_equal": true,
+  "historical_case": "equipment::equipment.native.quest.objective_counters_historical",
+  "historical_review": "root-equipment-quest-counter-historical001",
+  "scope_limit": "Identity926 input role only; root6 recipient is separately accepted historical136. Current fullwire body and measured historical root6 bits match, but no current imported item was displayed in a new native session. No earned event, arbitrary definitions, completion/reward, root5 ValueSelectors or new causal alias."
+}

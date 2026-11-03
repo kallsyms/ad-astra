@@ -1,0 +1,11 @@
+--- scope002
++++ scope003
+@@ -63,7 +63,7 @@
+ instances=instances[-1:]
+ event=event_source['event']
+ assert event['site']=='moon_world/1/25211add/pf_event_countdown_dropship[0]'
+-assert event['phase']=='deploy' and event['wave']==-1 and event['percent']==0 and event['progress_millis']==0 and not event['participated'] and not event['rewarded']
++assert event['phase']=='defend' and event['wave']>=0 and 0<=event['percent']<100 and event['progress_millis']>=0 and event['participated'] and not event['rewarded'] and event['completed_at']==0
+ member=a.input/'membership.json';assert not member.exists()
+ child_command=[sys.executable,str(Path(__file__).with_name('P07-decode-membership.py')),'--trace',str(trace),'--elf',str(elf),'--conn-index',str(conn),'--character','2000000021f35ec8','--output',str(member)]
+ child_env=dict(os.environ,PYTHONPATH='/tmp/d1-visual-semantics-20261026/source/tools'+os.pathsep+os.environ.get('PYTHONPATH',''))

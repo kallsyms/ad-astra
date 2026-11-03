@@ -1,0 +1,179 @@
+{
+  "case_id": "equipment.native.talent.xp0.select_visibility",
+  "experiment_id": "eq-talent-Lift-001",
+  "result": "verified_qualified_native_Select_visibility;purchase_and_ring_reversion_unresolved",
+  "semantic_cases": [
+    {
+      "id": "equipment.native.talent.xp0.select_visibility",
+      "source_ids": [
+        "sym_9c73a57cd89b9fe0e777b371"
+      ],
+      "result": "qualified_partial_causal",
+      "claim": "At exact Strikergrid132/progression109 with Flashbang15 acquired/Lift0 unacquired,changing onlyXP0 from3210to4999to5000 enables nativeLift XSelect at5000;restore3210 removes XSelect",
+      "limit": "Only currentXP element0 and namedLift availability context;daily/weekly counters,ring decrease/fullpurchase/gameplayLift remainunverified"
+    }
+  ],
+  "source_ids": [
+    "sym_9c73a57cd89b9fe0e777b371"
+  ],
+  "values": [
+    3210,
+    4999,
+    5000,
+    3210
+  ],
+  "character": {
+    "id": "titan-light8",
+    "level": 2,
+    "light": 1
+  },
+  "item": {
+    "runtime_key": "60000019d42416a9",
+    "raw_kind": 33478,
+    "public_hash": 21395672,
+    "grid": 132,
+    "progression": 109,
+    "xp1": 0,
+    "xp2": 0,
+    "node0": 0,
+    "node15": 1,
+    "ability3": [
+      -1,
+      -1,
+      -1
+    ]
+  },
+  "assists": [
+    "Disclosed private XP prerequisite mutation;not earnedXP",
+    "RequestedunquotedNull invalid;effectiveCubebfixed;noaudio/recoverycauseclaim"
+  ],
+  "private_binary_sha256": "f40c003a0daf440e32fcbfad958cab11d549bf76e6755e0f4b7ddf81a8fc0333",
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "input_changes": [
+    {
+      "path": "/xp/0",
+      "before": 3210,
+      "after": 5000
+    }
+  ],
+  "native_publications": [
+    {
+      "frame_order": 445,
+      "context": 209,
+      "frame_ts": 1793065874.2109134,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 70,
+      "flags": 0,
+      "token": "0eb6ac38",
+      "key": "60000019d42416a9",
+      "body_sha256": "3cb31ce132eb64d1970586686e3732dea916bcde0a62c06f215f014fd24719a8",
+      "bits_consumed": 1238,
+      "body_bits": 1240,
+      "levels": {
+        "base": 0,
+        "required": 0,
+        "quality": 0
+      },
+      "case_id": "eq-lift-001-publish-B1-4999",
+      "encoded_changes_from_previous": [
+        {
+          "path": "/4/0/0",
+          "before": 2147486858,
+          "after": 2147488647
+        }
+      ]
+    },
+    {
+      "frame_order": 449,
+      "context": 211,
+      "frame_ts": 1793065876.7096384,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 71,
+      "flags": 0,
+      "token": "0eb6ac38",
+      "key": "60000019d42416a9",
+      "body_sha256": "3adf1bb557d967f87e990ab17584eeebb9b394c572685e96f5e124748d87a3f7",
+      "bits_consumed": 1238,
+      "body_bits": 1240,
+      "levels": {
+        "base": 0,
+        "required": 0,
+        "quality": 0
+      },
+      "case_id": "eq-lift-001-publish-B2-5000",
+      "encoded_changes_from_previous": [
+        {
+          "path": "/4/0/0",
+          "before": 2147488647,
+          "after": 2147488648
+        }
+      ]
+    },
+    {
+      "frame_order": 485,
+      "context": 227,
+      "frame_ts": 1793065956.7115147,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 72,
+      "flags": 0,
+      "token": "0eb6ac38",
+      "key": "60000019d42416a9",
+      "body_sha256": "1ee0dd22171b23661131362f4a351f4f9e2d632a98b05d66e21e9785e66ea2f9",
+      "bits_consumed": 1238,
+      "body_bits": 1240,
+      "levels": {
+        "base": 0,
+        "required": 0,
+        "quality": 0
+      },
+      "case_id": "eq-lift-001-restore-A2",
+      "encoded_changes_from_previous": [
+        {
+          "path": "/4/0/0",
+          "before": 2147488648,
+          "after": 2147486858
+        }
+      ]
+    }
+  ],
+  "complete_investment_A_equals_A2": true,
+  "negative_control": {
+    "nativeCross4999_DB_unchanged": true,
+    "purchase_requests_in4999interval": [],
+    "limit": "Digital input connection is not independently established for this negative;the XSelect visibility contrast and exactfield/publication changes carry current causal qualification"
+  },
+  "screenshots": [
+    {
+      "path": "client/86-Lift-A-hover-target.png",
+      "sha256": "5b1b1b0791d6a26fd6fffb5576d3c66b7725860556a3f72ef09b058ed89fa4a8"
+    },
+    {
+      "path": "client/87-Lift-B1-XP4999.png",
+      "sha256": "678dc31ce62ebdfa9916bfb782896b7a44d5367a95bfb394a1cecdd695e506be"
+    },
+    {
+      "path": "client/88-Lift-B2-XP5000.png",
+      "sha256": "ef97804e53ba7bdabd69f933f31d9c2c9539267db9602fb876d77cf691cbd7fe"
+    },
+    {
+      "path": "client/89-Lift-A2-XP3210-restored.png",
+      "sha256": "719f9941891bb8be88c91c73c27bd2c72779396b1b55919f699f099970e75bb9"
+    }
+  ],
+  "frozen_trace": {
+    "path": "cases/eq-talent-Lift-001/frozen-bap.jsonl",
+    "sha256": "2d8675f5b91f038e793413bc4e3b3a5f7fc67ce830ec4cae8762e330397c9855"
+  },
+  "limits": [
+    "The green progressring retainsfilled presentation immediatelyafter decrease,so ring reversion is unresolved",
+    "Nativepurchase attempts afterthisfrozencontrast encounteredexactUIstall,no0321/0322 or acquirednode/abilitychange;separate stallreceipt preserved",
+    "No automatic node grant or acquired-Lift/gameplay ability proof",
+    "NativeUItext XSelect visibility is narrower than successful nativepurchase eligibility"
+  ],
+  "provenance_addenda": [
+    "audio-provenance-correction-2026-10-26.json"
+  ]
+}

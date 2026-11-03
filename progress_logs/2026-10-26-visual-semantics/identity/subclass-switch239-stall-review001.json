@@ -1,0 +1,104 @@
+{
+  "id": "identity-subclass-switch239-stall-review001",
+  "created_utc": "2026-10-29T12:55:12.885866+00:00",
+  "reviewer": "identity",
+  "scope": "Bounded offline completed239 original packet/source/DB/liveness review. No live control, source patch, new RE or emulator build.",
+  "disposition": "No malformed-publication or handler regression established; post-forward native UI liveness failure is real and causation unresolved. Source patch review remains clear; live uninterrupted roundtrip remains open.",
+  "originals": {
+    "worker_result": "presentation/ability-patterns-switch-runtime001-result.json",
+    "worker_result_sha256": "476b9b96b3c03119c178614b4414e203f2d0fcaf05e51f09bff02a85161b7d52",
+    "archive": {
+      "NAS": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/ability-patterns-switch239-runtime001",
+      "manifest": "archive-manifest001.json",
+      "manifest_sha256": "918c4c7e00b9fb21584db46fa5cb2db90605b5123d6704586506ac055048228b",
+      "files": 79,
+      "bytes": 28595649,
+      "critical": [
+        "evidence/server/traces/decrypted_bap.jsonl",
+        "evidence/native/complete-original-decode001/receipt.json",
+        "evidence/client/case001/controller-actions001.jsonl",
+        "evidence/native/A-before-swap.sqlite",
+        "evidence/native/B-selected.sqlite",
+        "evidence/native/closed-before-stop.sqlite",
+        "evidence/client/RPCS3.log",
+        "evidence/closure001.json"
+      ],
+      "trace_sha256": "8f6d230f25975f94fa126f4b6afe10724d1ba7fad0a25e377814acab83149d31",
+      "pristine_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8"
+    },
+    "host_original_root": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/presentation/ordinary-subclass-switch001",
+    "native_decoder_receipt_sha256": "64cf5c4677fdea280052f5fbe5668031fbe2b267099428d6346eeefafcdae11b",
+    "host_task_pair_sha256": "c15bdcb129fc9d888cff6544b0937d3f3de18d4bf4022bee51669b02484f0eee"
+  },
+  "packet_findings": {
+    "independent_envelope_receipt": "identity/subclass-switch239-native-envelope-review001.json",
+    "independent_envelope_receipt_sha256": "bd615e06b498302b118efb72216f2f6f7cb5471e57bfaa4bf9474b379bc46df1",
+    "request": "One exact032260000019d42416a99000 at frame138/context64/time1793277574.3421593 selects owned node16. Standard generated success141/context64 follows World139 and item/inventory140.",
+    "complete_decode": "Independently parsed complete normal139/140 envelope extents and pristine-native decoded all50nonempty children (1World+49inventory), consuming each body with at most7zero padding bits; no decoder refusal.",
+    "item": "Before32/after140 are complete155B1238-bit bodies+2zero. Complete native delta is Abilities[0].node15\u219216, Nodes15:1\u21920, Nodes16:0\u21921. All other item fields held.",
+    "world": "Before50 is initial1616B12927bits+1zero, after139 is1576B12602bits+6zero. Pattern vector32,-1,7,9,13\u219223,-1,7,9,13. Global perk208 removed; remaining codes shift left and end with-1. Initial root0/1/2 present versus subsequent absent are sparse-update presence changes, not erase operations.",
+    "full_inventory_companions": "Frame32 initial parent has44children; normal140 has49. Token/key/occurrence join gives41byte-identical common children, target item change, account/selected projection shape changes plus5additional page siblings. Do not equate different same-key page ordinals to one record. All49after records fully decode, but these companions are not claimed byte-identical to initial snapshot.",
+    "retail_shape_limit": "The two retained retail0322 examples return item-only38B301-bit sparse Nodes deltas. The current unchanged ordinary handler emits full item/inventory plus World before success. Their semantics and complete syntax are compared; differing shape is not a source-derived proof of equivalence or a demonstrated fault."
+  },
+  "DB_findings": {
+    "A_before_sha256": "8124aa3e35bbe4eb271ab1702be38bfb7c87191f7ab747551c910284d8e5c8f9",
+    "B_selected_sha256": "7c9d377d7233bd0b697c443a806aeb21b9c45719611dfc5db8e7638eb00ea70e",
+    "checks": "Independently opened both existing backups read-only immutable; quick_checkok/foreign_key_checkempty. Only activity_sessions,resource_sequences,item_talent_state,item_talent_upgrades change. New stored receipt is SwitchOnlytrue/node16,owned item60000019d42416a9,outcome talent-node-selected, no rejection. No reverse request exists."
+  },
+  "onset_bracket": {
+    "ACK": 1793277574.3913002,
+    "first_positive_after_image": [
+      1793277575.0523765,
+      1793277575.6651094
+    ],
+    "post_ACK_CFA": [
+      1793277579.4088886,
+      1793277584.4421117,
+      1793277589.4754717
+    ],
+    "last_CFA_after_ACK_seconds": 15.0841715,
+    "settled_image": [
+      1793277619.3543825,
+      1793277619.9595828
+    ],
+    "first_reverse_cursor_input": [
+      1793277620.3333197,
+      1793277620.9012976
+    ],
+    "first_reverse_after_ACK_seconds": 45.9420195,
+    "subsequent_same_images": "033-pulse-settled/035-flashbang-offer/038-flashbang-offer/040-dismiss-result are byte-identical SHA d93d119f3dd7a10ae9fbbef023fc96802c932bbefdd409f316f90523a27d8bb0 despite later stick/Circle commands.",
+    "limit": "No purposeful input brackets actual CFA cessation between+15s and next expected heartbeat. Forty-four-second gap from initial positive image to settled capture prevents immediate-switch\u2192stall attribution or exoneration."
+  },
+  "host_task_pair": {
+    "times": [
+      1793277719.7657988,
+      1793277720.76975
+    ],
+    "same_process": "PID680/start_ticks145301445",
+    "interval_seconds": 1.003951311,
+    "main_PPU": "Host tid748/PPU1000000:0user/0system tick delta,futex_wait_multiple in both samples.",
+    "SPUs": "Six existing SPU threads862..867 each accumulate100user ticks.",
+    "RSX": "tid745 accumulates24user+77system ticks and remains running.",
+    "interpretation": "Host/native process is alive with substantial RSX/SPU work while mainPPU waits; this is not evidence of advancing gameplay/UI. Host samples do not provide guestPC/stack or identify why it waits."
+  },
+  "preexisting_comparator": {
+    "source": "equipment/eq-passive-perks277-001-result.json setup_only_history.NVIDIA238case001",
+    "archive": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-033/passive-perks277001/raw/runtime002/evidence/preflight",
+    "liveness_file": "case001-ui-liveness-refusal.json",
+    "liveness_sha256": "bd56d3a5015593b1032949722a1dccce25c3c1474edc652152681edc08021ea0",
+    "closure_sha256": "8a9f7919560c53e5c2a4f620181ef068617ef1a0a9a2b1005a1b4e9abdcb7f5c",
+    "observed": "Already-staged Character view had4identical originals despite ordinary stick/Circle and keyboardC, before any item action; PINErunning/window29.74FPS did not establish liveness. LastCFA1793273617.9489162; Character-open command1793273427.2091112.",
+    "limits": "Different session/fixture and unbracketed onset; wrong cursor-gain caller and later diskfull backup are disclosed, disk-exhaustion onset unknown. No comparable guestPC/thread pair retained. Establishes prior symptom before switch code, not identity of cause or proof this switch is harmless."
+  },
+  "next_discriminating_check": {
+    "ordinary_continuation": "Root-authorized exact reachedB backup continuation, same source/binary/profile; Pulse baseline must show actual responsive cursor. Use immediate post-action input+original image, then bounded delayed10/20s input/CFA checks without analysis gaps. Record actual reverse0322/current final native state if emitted; no synthetic reset or publisher suppression.",
+    "on_repeated_stall": "Keep owned process briefly for a bounded guestPPU read before teardown, while preserving pre-attach status/timing. Existing Remote client supports qfThreadInfo,Hg<tid>,p40(PC),p43(LR),p1(SP),optional guarded m<SP>,80,D. At most3PPUs/two asynchronous samples within3s; no breakpoint/write/step/continue. Pin PID/start/UUID/owned socket, actual no-pause env/log first, D/close in finally and recheck ownership/status.",
+    "source": "tools/rpcs3_rsp_probe.py:Remote; .d1/rpcs3-src/rpcs3/Emu/GDB.cpp get_reg/select_thread/cmd_thread_info/cmd_set_thread_ops/cmd_detach; tools/README.md2824 documents RPCS3_D1_GDB_NO_PAUSE_ON_ATTACH=1. Hg/select_thread does not pause. Existing stub enumeratesPPUs only; no SPUPC claim.",
+    "limits": "Do not attach if owned endpoint/no-pause provenance is absent; no lifecycle guess or new emulator instrumentation. Async register/stack samples are not a coherent stopped backtrace."
+  },
+  "claims_unchanged": [
+    "No conclusion that stall is unrelated, caused by a hardware vendor, or caused by malformed output.",
+    "No live full roundtrip or visual AbilityPatterns field acceptance from this review.",
+    "Existing source review056dafb7 remainsclear; dynamic continuity is a separate unfinished obligation."
+  ]
+}

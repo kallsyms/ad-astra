@@ -1,0 +1,380 @@
+{
+  "id": "P32-selected-resource-carriers344",
+  "created_unix": 1793552134.554023,
+  "status": "source-only five-row proposal; no canonical or source edits",
+  "owner_rows": {
+    "121": {
+      "symbol": "SelectedActivityDelta.Activity",
+      "source_id": "sym_af323b4ffb0077e80dc4b11b",
+      "proposed_classification": "supporting-typed-payload",
+      "scope": "Optional complete activity-selection payload at selected field6/native+29a0\u2192808017b9; delegates to ActivitySelection.WriteTo. Selection/preparation/completion source callers remain separate from any index, level, token or activation meaning.",
+      "dynamic_result_held": "not_run"
+    },
+    "122": {
+      "symbol": "SelectedActivityDelta.Join",
+      "source_id": "sym_f4885d8abca7b6b76cc4ec63",
+      "proposed_classification": "supporting-container",
+      "scope": "Optional PublicJoinState at selected field7\u21928080193c network+20\u2192808018dd child0\u2192808018db. Current producer parses session publicJoinState and delegates to the same typed model used by compact publications; no joinability/privacy/capacity leaf or UI meaning follows.",
+      "dynamic_result_held": "not_run"
+    },
+    "123": {
+      "symbol": "SelectedActivityDelta.Roster",
+      "source_id": "sym_5bc1393b414591debceec0c2",
+      "proposed_classification": "supporting-container",
+      "scope": "Optional ParticipationRoster at selected field7 network808018dd child1/native+10\u219280801927. Current ownedParticipationRoster supplies the authoritative self row and source-controlled sparse fields; this wrapper does not inherit the distinct resource6 FireteamMembers name recipient or roster scalar meanings.",
+      "dynamic_result_held": "not_run"
+    },
+    "124": {
+      "symbol": "SelectedActivityDelta.Target",
+      "source_id": "sym_007a161ad649a282a28d4a93",
+      "proposed_classification": "supporting-typed-payload",
+      "scope": "Optional ParticipationTarget at selected field7 network808018dd child2/native+3f0\u2192808018fe. Current producer snapshots fireteamTarget.Descriptor/Stamp and sets Clear when no descriptor; this wrapper delegates to the typed target writer without qualifying child stamp/descriptor meaning or actual joining/rendering.",
+      "dynamic_result_held": "not_run"
+    },
+    "125": {
+      "symbol": "SelectedActivityDelta.Times",
+      "source_id": "sym_4c6f8b86bbcdf1899323da36",
+      "proposed_classification": "supporting-container",
+      "scope": "Optional ActivityTimes payload at selected field9/native+3b98\u219280801755. resourceClockDelta supplies server/selected counters and a uint32 Unix sample through the existing typed codec; this wrapper is distinct from WallTime field14 and has no visible timer/clock grade.",
+      "dynamic_result_held": "not_run"
+    }
+  },
+  "source_contract_status": "qualified_selected_resource_typed_carriers",
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "native_descriptor_chain": [
+    {
+      "schema": "80801743",
+      "root": "01189e10",
+      "field": {
+        "index": 0,
+        "type_id": 1,
+        "has_presence": false,
+        "nested_handle": 2155878164,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 0,
+        "bit_or_hash": 0,
+        "tag": 0
+      },
+      "raw": {
+        "start": "01189e24",
+        "end_exclusive": "01189e4c",
+        "file_offset": 18325028,
+        "bytes": 40,
+        "sha256": "728aafdb3e9ca37f35652888eb380692e987a05cfcedbd1f4e777ee134bcf98e",
+        "raw_hex": "0000000000000000000000003f000000010000008080171400000000000000000000000000000000"
+      }
+    },
+    {
+      "schema": "80801714",
+      "root": "011d7d7c",
+      "field": {
+        "index": 6,
+        "type_id": 1,
+        "has_presence": true,
+        "nested_handle": 2155878329,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 10656,
+        "bit_or_hash": 10648,
+        "tag": 1678
+      },
+      "raw": {
+        "start": "011d7e80",
+        "end_exclusive": "011d7ea8",
+        "file_offset": 18644608,
+        "bytes": 40,
+        "sha256": "4a814c841769334b58a33c11c01ff0e1c6a4e4a2e08019d21cdd83743b0eee5e",
+        "raw_hex": "000029a0000029980000068e3f00000001010000808017b900000000000000000000000000000000"
+      }
+    },
+    {
+      "schema": "80801714",
+      "root": "011d7d7c",
+      "field": {
+        "index": 7,
+        "type_id": 1,
+        "has_presence": true,
+        "nested_handle": 2155878716,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 10688,
+        "bit_or_hash": 10680,
+        "tag": 1679
+      },
+      "raw": {
+        "start": "011d7ea8",
+        "end_exclusive": "011d7ed0",
+        "file_offset": 18644648,
+        "bytes": 40,
+        "sha256": "b4ee93d4f352f5ec7643ed1f4c7c4901d8b1c30907d1d0d29a74a93144b4fd85",
+        "raw_hex": "000029c0000029b80000068f3f000000010100008080193c00000000000000000000000000000000"
+      }
+    },
+    {
+      "schema": "8080193c",
+      "root": "011a8730",
+      "field": {
+        "index": 1,
+        "type_id": 1,
+        "has_presence": true,
+        "nested_handle": 2155878621,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 32,
+        "bit_or_hash": 32,
+        "tag": 7
+      },
+      "raw": {
+        "start": "011a876c",
+        "end_exclusive": "011a8794",
+        "file_offset": 18450284,
+        "bytes": 40,
+        "sha256": "81f4f2882a104b1d4325c4c8f9f4a2fa2d74a461cf2024e215601f692f714b8e",
+        "raw_hex": "0000002000000020000000073f00000001010000808018dd00000000000000000000000000000000"
+      }
+    },
+    {
+      "schema": "808018dd",
+      "root": "011697bc",
+      "field": {
+        "index": 0,
+        "type_id": 1,
+        "has_presence": true,
+        "nested_handle": 2155878619,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 0,
+        "bit_or_hash": 0,
+        "tag": 0
+      },
+      "raw": {
+        "start": "011697d0",
+        "end_exclusive": "011697f8",
+        "file_offset": 18192336,
+        "bytes": 40,
+        "sha256": "1e10dfff608bade747e1ba3be1436c38a5d1a138201c7dc405ef068515c7d9cb",
+        "raw_hex": "0000000000000000000000003f00000001010000808018db00000000000000000000000000000000"
+      }
+    },
+    {
+      "schema": "808018dd",
+      "root": "011697bc",
+      "field": {
+        "index": 1,
+        "type_id": 1,
+        "has_presence": true,
+        "nested_handle": 2155878695,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 16,
+        "bit_or_hash": 16,
+        "tag": 4
+      },
+      "raw": {
+        "start": "011697f8",
+        "end_exclusive": "01169820",
+        "file_offset": 18192376,
+        "bytes": 40,
+        "sha256": "044342bfeb4f657426eefdd06343bbd22bd5208987fc231eead8b06389e2574a",
+        "raw_hex": "0000001000000010000000043f000000010100008080192700000000000000000000000000000000"
+      }
+    },
+    {
+      "schema": "808018dd",
+      "root": "011697bc",
+      "field": {
+        "index": 2,
+        "type_id": 1,
+        "has_presence": true,
+        "nested_handle": 2155878654,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 1008,
+        "bit_or_hash": 1008,
+        "tag": 94
+      },
+      "raw": {
+        "start": "01169820",
+        "end_exclusive": "01169848",
+        "file_offset": 18192416,
+        "bytes": 40,
+        "sha256": "520effa90de52ffc3ce9ea2ed3ab9d9f8379c97e7880a6ee3a596e3d25c4922d",
+        "raw_hex": "000003f0000003f00000005e3f00000001010000808018fe00000000000000000000000000000000"
+      }
+    },
+    {
+      "schema": "80801714",
+      "root": "011d7d7c",
+      "field": {
+        "index": 9,
+        "type_id": 1,
+        "has_presence": true,
+        "nested_handle": 2155878229,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 15256,
+        "bit_or_hash": 15248,
+        "tag": 2299
+      },
+      "raw": {
+        "start": "011d7ef8",
+        "end_exclusive": "011d7f20",
+        "file_offset": 18644728,
+        "bytes": 40,
+        "sha256": "d89830a810dd558f601b9404f31577d6547aed456022cc62a589910311012e0c",
+        "raw_hex": "00003b9800003b90000008fb3f000000010100008080175500000000000000000000000000000000"
+      }
+    }
+  ],
+  "current_source_pins": [
+    {
+      "path": "internal/bapwire/resource_lifecycle.go",
+      "bytes": 12314,
+      "sha256": "d349bddeeded4d78e85bbe17560dc704589723f6caf4bcc7694e1082f7a0ec18"
+    },
+    {
+      "path": "v2/internal/bap/activity_resource_state.go",
+      "bytes": 16670,
+      "sha256": "db8c01fa5a3832fca8f7fd0d558931f58662fd8a28e3b1641d50ebb457e99976"
+    },
+    {
+      "path": "v2/internal/bap/participation_state.go",
+      "bytes": 4032,
+      "sha256": "f481f60fe7733198e76701c01e18d13645a2a930e560d71e55b629fac0db268e"
+    },
+    {
+      "path": "v2/internal/bap/resource_lifecycle.go",
+      "bytes": 4438,
+      "sha256": "d394014588dcc152e9e6fd33f6483a92780f8f4fad31cf00999b9aadc2046ca5"
+    }
+  ],
+  "shared_source_facts": [
+    "SelectedActivityDelta.Marshal has18 top-level optional positions. Activity is emitted at6; the session/network wrapper at7 only when Join/Roster/Target is nonnil; Times at9 and separate WallTime at14. Other positions remain absent in this writer. The outer80801743\u219280801714 wrapper is nonoptional; these selected children are independently optional.",
+    "A present field7 writes absent transform, present network, then independent Join/Roster/Target presence with each nonnil typed payload; two ancillary network fields remain absent. Nil fields omit deltas rather than asserting cache erasure or a default object.",
+    "selectedSessionResourceMessages wraps this selected body as investment parent4/account key, selected tokeneb4b8439/selected-character key, then ordinary ownedResourceMessages. Compact publication separately projects only ActivityIndex and Join into80801810; no body-key/child-key equivalence is inferred.",
+    "publishResourceSelection and prepareResourceServiceMessages supply Activity; resourceClockDelta supplies Times. participationResourceDelta supplies ownedRoster, parsed publicJoinState and snapshotted fireteam target, then publishParticipationResources suppresses unchanged encoded state. These remain distinct source policy owners."
+  ],
+  "retained_structural_decode": {
+    "source": {
+      "path": "captures/ps3/analysis/guardian-intro/reassembled-through-first-weapon.jsonl",
+      "bytes": 1057862,
+      "sha256": "d0ef76eb2a093d904de50c3171dca463738286b8fd60bbe0b4f74ca2607a842c"
+    },
+    "snapshots": [
+      {
+        "frame_order": 403,
+        "whole_packet_sha256": "525288587663ff17d7520771bd18e58dcc0a346b3b7b22a39b6db9d3ad07b62a",
+        "selected_body_bytes": 20416,
+        "selected_body_sha256": "193098268ce19eb0fa207ef01852721697f461f5cc4e5fb2b394e4c3bc71faa2",
+        "complete_decoded_body_bits": 163324,
+        "zero_padding_bits": 4,
+        "outer_presence": {
+          "Activity": true,
+          "Session": true,
+          "Times": true
+        },
+        "network_presence": {
+          "Join": true,
+          "Roster": true,
+          "Target": true
+        }
+      },
+      {
+        "frame_order": 441,
+        "whole_packet_sha256": "e49c409bbf97daaea6bcd3ba31ded69221194e41ba636518920c18955597a7b4",
+        "selected_body_bytes": 48,
+        "selected_body_sha256": "699b80b0838262e5a8e3c107f194dabd080ad7be41adc51347d9f3f0c8ae5572",
+        "complete_decoded_body_bits": 381,
+        "zero_padding_bits": 3,
+        "outer_presence": {
+          "Activity": true,
+          "Session": false,
+          "Times": true
+        },
+        "network_presence": {}
+      },
+      {
+        "frame_order": 520,
+        "whole_packet_sha256": "ffc6f0379a6c049ea26badb191e749febc460efc627b6ad542dd42e0c3248a26",
+        "selected_body_bytes": 48,
+        "selected_body_sha256": "0de2d3611ec8f11ba50587f5c10aa45208167387f7d9f99083ea06262b964b5b",
+        "complete_decoded_body_bits": 381,
+        "zero_padding_bits": 3,
+        "outer_presence": {
+          "Activity": true,
+          "Session": false,
+          "Times": true
+        },
+        "network_presence": {}
+      }
+    ],
+    "reuse_limit": "Three retained selected bodies already fully decoded for accepted WallTime126; this bounded reinspection records only exact carrier presence, no exported field names/values, native/runtime experiment or child meaning."
+  },
+  "prior_proofs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/selected-wall-clock001/proposal001.json",
+      "bytes": 7926,
+      "sha256": "6a2b36ef4ecad67e5e6457f46d093751372ba036414126372bb28c1fb238fd76"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/selected-wall-clock001/native-and-retained001.json",
+      "bytes": 6143,
+      "sha256": "35fc130925d3b44611d46c2ab9c285c9bd2e6d62fa532f11652c4b796d9f23d7"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P30-member-carriers-source241.json",
+      "bytes": 9056,
+      "sha256": "06284c85565da41d8ab9fac9e2fff9fbb5b638cd3a760a7332b304359be1a289"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P28-compact-character-key-source236.json",
+      "bytes": 5685,
+      "sha256": "4adee2589c507161703f24c881bafacd7eb216c49e9dba92daf700158bb2b916"
+    }
+  ],
+  "inspector_pins": [
+    {
+      "path": "tools/offline_schema_record.py",
+      "bytes": 3678,
+      "sha256": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb"
+    },
+    {
+      "path": "tools/resolve_bap7b_descriptors.py",
+      "bytes": 34771,
+      "sha256": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5"
+    },
+    {
+      "path": "tools/decode_bap_schema_bits.py",
+      "bytes": 42111,
+      "sha256": "b8f5bc2a7f3701f8cc2cde7ce2a2172d552c30e09ba7ecc2a273e435c48cf3ad"
+    }
+  ],
+  "limits": [
+    "Exact source transport/container roles only. All five dynamic not_run/source IDs held; no new visual/causal/native grade or experiment.",
+    "No inherited ActivityIndex117, WallTime126, resource6 DisplayName160, account key158, member vector162, privacy/capacity, authentication/admission success, clock-domain or child scalar/enum acceptance.",
+    "Sparse optional omission is not a general clear/delete contract. Target Clear is delegated to its existing typed writer, not a new lifecycle result.",
+    "Raw descriptor spans use PT_LOAD mapping, checked against the existing static-client address facade; no runtime pointer, heap scan or whole-name export."
+  ],
+  "new_experiments": 0,
+  "production_source_changed": false,
+  "owner_or_ledger_changed": false,
+  "runtime": false
+}

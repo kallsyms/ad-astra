@@ -1,0 +1,34 @@
+{
+  "id": "root-private-probe-deadline-review001",
+  "status": "accepted-tooling-fix",
+  "scope": "Absolute request expiry checked at publication guard admission and retained by frozen retry; caller wait capped at five seconds. Already admitted writer processing may finish later.",
+  "evidence": [
+    "presentation/P36-probe-deadline-source446.json",
+    "presentation/P36-probe-deadline-validation447.json",
+    "presentation/P36-deadline-doc-precision450.json",
+    "identity/probe-deadline-independent-review088.json"
+  ],
+  "review": [
+    "Root inspected exact446diff and meaningful queued/frozen-expiry test.",
+    "Current two template hashes match executed447 source. Independent088 checks installed source/actual logs and reverse preimages.",
+    "No new productionprotocol behavior or retroactive validation of prior private366 trial."
+  ],
+  "pins": [
+    {
+      "path": "presentation/P36-probe-deadline-source446.json",
+      "sha256": "136e5910348016cd6d05128d6c837430a7ec77a717de75080a97659ae97ef657"
+    },
+    {
+      "path": "presentation/P36-probe-deadline-validation447.json",
+      "sha256": "55db4af31e574698ddd256be7e8cf35d36dd8bba7d2fdbee579b50f009a49eb0"
+    },
+    {
+      "path": "presentation/P36-deadline-doc-precision450.json",
+      "sha256": "3b33c30d37327a8bf875d014a91da2056ea27202ca0ce6375e18ed881808e7f9"
+    },
+    {
+      "path": "identity/probe-deadline-independent-review088.json",
+      "sha256": "29bad61b1a7691f54fe208a41201716f29171f7153ac5e84bbb1c738890feb95"
+    }
+  ]
+}

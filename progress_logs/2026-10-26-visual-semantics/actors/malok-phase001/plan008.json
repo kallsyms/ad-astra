@@ -1,0 +1,304 @@
+{
+  "format_version": 1,
+  "scope": "Synthetic isolated Malok phase1 visible enum trial, no raid/strike completion or reward claim.",
+  "case_id": "enum.malokAttackPhase.1",
+  "status": "prepared_not_executed",
+  "created_unix": 1793570871.9661949,
+  "runtime_root": "a3950x:/home/nickgregory/d1-visual-semantics-20261026/actors/malok-phase001",
+  "lease": "namespace233/RPCNrow2; sole actor controller; independent from performance252",
+  "private_fixture": "Ordinary node335/admission Current72, exact authored fixed boss F1:5/F2:6; F16 boss phase6 held; mission startup/schedule/completion/reward/project policy disabled. No boss health or native precondition writes.",
+  "eligibility": {
+    "returncode": 0,
+    "receipt": {
+      "raw_kind": 39320,
+      "objective_hash": 3017066024,
+      "runtime_key_hex": "60000021f00091f7",
+      "item_granted": true,
+      "initial_state_created": true,
+      "authored_questline_starting_state": {
+        "native_value_slot": 119,
+        "before": 0,
+        "after": 400,
+        "changed": true
+      }
+    },
+    "before_sha256": "d87aaaa28a47f3ebda2b60d6d00ef089643f119f69d530f300168e0b63aaa93b",
+    "after_sha256": "d83f4b47080ea289a66e34dc053a39f5b72f55132d519ab54d4e35fba08d16b7",
+    "helper_sha256": "5daaa7e8ed18c191bfdd662e2dbc15f156e5ed4dd514248ad1dfd62bc076a6f8"
+  },
+  "normal_publication": {
+    "history939": 1,
+    "incomplete39320_zero": true,
+    "inventory_sha256": "dbd05a5a9eb0c8e7da32021828a876b7e4e34983a94dbf54823ccddff5bcb42a",
+    "level": 40,
+    "light": 300,
+    "native_values_count": 1024,
+    "no_native_launch_claim": true,
+    "selected_sha256": "c1e07b4f8d3f531ecd6d41aecad6b3a6038223f50566996c91621e8903ff3eae",
+    "selected_source0_field15_absent": true,
+    "source119": 400,
+    "world_sha256": "182ee295207e60e955086a4cc01bccfbcdc4596b87536fcf2f2e2a73d1faf44e"
+  },
+  "comparison": {
+    "baseline": {
+      "value": 0,
+      "seconds": 20
+    },
+    "treatment": {
+      "value": 1,
+      "seconds": 20
+    },
+    "restoration": {
+      "value": "captured0",
+      "seconds": 20
+    },
+    "whole_caller_cap_seconds": 150,
+    "whole_sampler_cap_seconds": 150,
+    "assist_cap_seconds": 180,
+    "once_only": "Capture -> control0 -> unused1 -> captured restoration; ambiguous write blocks resend/restore.",
+    "expected_screen_effect": "Phase1 fire-breath attack after phase-two transition, compared with actual normal attacks in baseline.",
+    "preconditions": [
+      "Actual whole-boss view and ordinary attack at owned player observed",
+      "Full current owner/process/source/token/generation/typed scalar/header gates",
+      "Actual scalar0 and positive coherent incoming/applied route marker",
+      "boss body1 held; no player attack or boss damage",
+      "fresh ordinary digital/walk input then floor/view recheck"
+    ],
+    "sampling": "Exact actual whole S05 decoded marker/vector joins committed state and native incoming/applied each hold; coherent advancing native ticks, no arbitrary rate floor.",
+    "transient_handling": "Only exact failed final entity/resource bracket discarded; eight consecutive misses cap; independent ownership/generation/transport errors stop.",
+    "restoration_limit": "Input0 restoration does not imply resetting a latched sequence or matched visualABA."
+  },
+  "assistance": "Existing exact owned-player bounded vitality scaling/refresh only if needed; record original and restore; no super, enemy or clock writes.",
+  "tests": {
+    "focused003": {
+      "id": "focused003",
+      "argv": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "-json",
+        "-count=1",
+        "-timeout=5m",
+        "./v2/internal/bap",
+        "-run",
+        "^TestMalokPhase"
+      ],
+      "cwd": "/tmp/d1-actor-malok-phase001/plain003",
+      "start_unix": 1793570045.8380253,
+      "end_unix": 1793570097.5764391,
+      "exit_code": 0,
+      "affinity": [
+        4,
+        5
+      ],
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOFLAGS": "-p=2",
+        "GOMEMLIMIT": "3GiB",
+        "MALOK_PHASE_FIXTURE_DB": "/home/nickgregory/d1-visual-semantics-20261026/actors/crota-toggle001/server/frozen-name-aligned007.sqlite"
+      },
+      "source_manifest_sha256": "39409fc945d6df8bb688a5aee2d1bd53348033fa6fe55c8abcd8713ec5079c5c",
+      "log_sha256": "5ef150932cbfbed61ce3f4ccc806a48eaba7c88b2933ce5c2af9da9ef5d03382"
+    },
+    "race003": {
+      "id": "race003",
+      "argv": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "-race",
+        "-json",
+        "-count=1",
+        "-timeout=5m",
+        "./v2/internal/bap",
+        "-run",
+        "^TestMalokPhase"
+      ],
+      "cwd": "/tmp/d1-actor-malok-phase001/plain003",
+      "start_unix": 1793570097.577547,
+      "end_unix": 1793570195.2962866,
+      "exit_code": 0,
+      "affinity": [
+        4,
+        5
+      ],
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOFLAGS": "-p=2",
+        "GOMEMLIMIT": "3GiB",
+        "MALOK_PHASE_FIXTURE_DB": "/home/nickgregory/d1-visual-semantics-20261026/actors/crota-toggle001/server/frozen-name-aligned007.sqlite"
+      },
+      "source_manifest_sha256": "39409fc945d6df8bb688a5aee2d1bd53348033fa6fe55c8abcd8713ec5079c5c",
+      "log_sha256": "0a949b66e7d9a2b2642564cad90bc377db4d2ac80e7873d8b803ef977b6d4dfa"
+    },
+    "staticcheck003": {
+      "id": "staticcheck003",
+      "argv": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./..."
+      ],
+      "cwd": "/tmp/d1-actor-malok-phase001/plain003",
+      "start_unix": 1793570195.297235,
+      "end_unix": 1793570342.3596408,
+      "exit_code": 0,
+      "affinity": [
+        4,
+        5
+      ],
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOFLAGS": "-p=2",
+        "GOMEMLIMIT": "3GiB",
+        "MALOK_PHASE_FIXTURE_DB": "/home/nickgregory/d1-visual-semantics-20261026/actors/crota-toggle001/server/frozen-name-aligned007.sqlite"
+      },
+      "source_manifest_sha256": "39409fc945d6df8bb688a5aee2d1bd53348033fa6fe55c8abcd8713ec5079c5c",
+      "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+    },
+    "build003": {
+      "id": "build003",
+      "argv": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/tmp/d1-actor-malok-phase001/d1-v2-server-malok-phase003",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "cwd": "/tmp/d1-actor-malok-phase001/plain003",
+      "start_unix": 1793570342.3603356,
+      "end_unix": 1793570358.3784173,
+      "exit_code": 0,
+      "affinity": [
+        4,
+        5
+      ],
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOFLAGS": "-p=2",
+        "GOMEMLIMIT": "3GiB",
+        "MALOK_PHASE_FIXTURE_DB": "/home/nickgregory/d1-visual-semantics-20261026/actors/crota-toggle001/server/frozen-name-aligned007.sqlite"
+      },
+      "source_manifest_sha256": "39409fc945d6df8bb688a5aee2d1bd53348033fa6fe55c8abcd8713ec5079c5c",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "binary_sha256": "b5485e589b4046dcd5cf0b572b8e2386978ba393967040306abe556adb34e3c1"
+    }
+  },
+  "python_controls": {
+    "local": 22,
+    "actual_e88_image": 22,
+    "actual_image_receipt": {
+      "path": ".d1/malok-phase001/go-results003/offline-controls006.command.json",
+      "size": 2039,
+      "sha256": "1b1938246715ef868719573639ef1a480354985ded48e86d8983e3c82fa5bdab"
+    },
+    "synthetic_disclosure": "Six retained SABER authority bodies are unchanged; only decoder fixture recipient metadata and synthetic CLI recipient header are retargeted. No Malok actual-wire claim."
+  },
+  "source": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/malok-phase001/source008.json",
+    "size": 2970,
+    "sha256": "16fd2c0eda323d4353c935c3e659f3e69366e77e954a2edb5aa2fa3555de2d83"
+  },
+  "frozen_helpers": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/malok-phase001/call_phase001.py",
+      "size": 11792,
+      "sha256": "54906ad75e75ee824ed7fd3fd70b11f07b47992cf1be40941f9ad139eda9126b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/malok-phase001/call_scalar_support001.py",
+      "size": 4647,
+      "sha256": "d563f0e1190ddbeef12e723a6e625f9381592dd50d4e289dff57817b6382b407"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/malok-phase001/decode_phase_record001.py",
+      "size": 2942,
+      "sha256": "da06b9544ed327b4ef991146292e50761fe8dc563df77c5713b43c5023f2dd11"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/malok-phase001/fixture001.go.txt",
+      "size": 5288,
+      "sha256": "68712565815050c169b78b4f7f0e48c226ee8b4fc90db3e96009626e3f9cded8"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/malok-phase001/fixture002.go.txt",
+      "size": 5568,
+      "sha256": "966a49dfe52c9810cd1e61c1f2c9fac6c33990e9f33d8836d8c141e265988cb6"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/malok-phase001/fixture003.go.txt",
+      "size": 5566,
+      "sha256": "023a08f98bd28d59b8a3bad78c7dc6cb28da66de1d38b895c190dc876a0ee9cb"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/malok-phase001/fixture_test001.go.txt",
+      "size": 14637,
+      "sha256": "bcf45752e37b9919e9c824676901c8290d4c86748336c8dca62ebb997f4fa8ba"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/malok-phase001/native-decoder-fixture001.json",
+      "size": 3659,
+      "sha256": "7e00731f060914e97dbfcd860e3ce7af916e1e62689ade8e3a626e621d021961"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/malok-phase001/native_reader001.py",
+      "size": 15906,
+      "sha256": "1393407083f893421bcebd60a3da15d3b150873e1d3fc35d4e04ffa0c27ad1f3"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/malok-phase001/probe001.go.txt",
+      "size": 17110,
+      "sha256": "2572f6be48d6d0e133f237a6d543e2c476fe366b964f6a87e35fde7c3a010d42"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/malok-phase001/publisher001.go.txt",
+      "size": 9997,
+      "sha256": "b809a954b9d1e608e6ee0b10dc24b7375c319d35034738b306359e495eb14fac"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/malok-phase001/read_buffer001.py",
+      "size": 11041,
+      "sha256": "32fc1e929662f1a443ef85dad9ede684ae07d4c1d01c3c74bea5f1f613c782e3"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/malok-phase001/read_scalar001.py",
+      "size": 4747,
+      "sha256": "46e1aeee55b7534962f685bef111bfc40e4c6e5d19c0f347f61811c0b1c15f92"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/malok-phase001/test_call_phase001.py",
+      "size": 9442,
+      "sha256": "1c8f48e65e4ec484d3e3a61548b5868489bb9b5e6ba79edf00cf65598bde4e4c"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/malok-phase001/test_native_reader001.py",
+      "size": 6998,
+      "sha256": "5e2f21a1c26d8a94b55616f18edced3793a1beec14672c9589b5c0a0b53fd5f4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/malok-phase001/test_pipeline001.py",
+      "size": 6072,
+      "sha256": "811d46fd576d7e8e99e831d7ccfcfdc588ddb5e6a4c420dd969658a47007acd2"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/malok-phase001/test_scalar001.py",
+      "size": 4651,
+      "sha256": "9b6ea1545306de5753b749125a551edf0e63ddd03392f352da3695bbe404b8ed"
+    }
+  ],
+  "staged_helper_pins": {
+    "path": ".d1/malok-phase001/go-results003/helper-pins008.json",
+    "size": 1503,
+    "sha256": "5fc8a2138047ca8e299a3cb9be2d75f7310106d365f7d1bea366386417526d9e"
+  },
+  "runtime_canaries": {
+    "path": ".d1/malok-phase001/go-results003/runtime-canaries007.command.json",
+    "size": 795,
+    "sha256": "64deac45c3fa00040447e6eb56329e07f53606478d7f5cc4b0e4135c0a450485"
+  },
+  "cleanup": "Restore exact owned vitality/template, stop owned sampler/recorder, clear owned pad and standard stop only owned native/server/container; keep original profiles/evidence separate."
+}

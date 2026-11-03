@@ -1,0 +1,195 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"sync/atomic"
+	"time"
+)
+
+type visualRestrictionParameters struct {
+	ExpectedRestricted *bool  `json:"expected_restricted"`
+	DesiredRestricted  *bool  `json:"desired_restricted"`
+	LifetimeSHA256     string `json:"expected_lifetime_sha256"`
+	HoldMilliseconds   int64  `json:"hold_milliseconds"`
+}
+
+type visualRestrictionOverride struct {
+	Baseline      visualProbeBaseline
+	Lifetime      []byte
+	Before        []byte
+	After         []byte
+	Desired       bool
+	RestoreNormal bool
+	Deadline      int64
+}
+
+var visualRestrictionDesired atomic.Pointer[visualRestrictionOverride]
+
+// The caller holds the selected session lock. Both allowed F34 states are the
+// exact journaled before and planned after state, never arbitrary authority.
+func (scope *visualRestrictionOverride) matches(activity *activityInstance, core *selectedAccountCore, wire *towerBubbleState) bool {
+	if scope == nil || time.Now().UnixMilli() >= scope.Deadline || activity != scope.Baseline.Activity ||
+		core != scope.Baseline.Core || scope.Baseline.Session == nil || wire != scope.Baseline.Session.restorationWire() ||
+		(visualProbePublicationGuard{Baseline: scope.Baseline}).validateStoryPublication(scope.Baseline.Session, core) != nil {
+		return false
+	}
+	life, err := json.Marshal(core.MissionAuthority[core.lifetimeSensorKey()])
+	if err != nil || !bytes.Equal(life, scope.Lifetime) {
+		return false
+	}
+	wipe, err := json.Marshal(core.MissionAuthority[scope.Baseline.Key])
+	return err == nil && (bytes.Equal(wipe, scope.Before) || bytes.Equal(wipe, scope.After))
+}
+
+// This private hook is reached only after the ordinary eligibility, readiness,
+// checkpoint and matching lifetime checks already computed normal=true.
+func visualProbeRestrictionDecision(activity *activityInstance, core *selectedAccountCore, wire *towerBubbleState, normal bool) (bool, *visualRestrictionOverride) {
+	scope := visualRestrictionDesired.Load()
+	if !normal || !scope.matches(activity, core, wire) {
+		return normal, nil
+	}
+	if scope.RestoreNormal {
+		return normal, nil
+	}
+	return scope.Desired, scope
+}
+
+// Attach the exact lifetime/state/request guard to the ordinary writer receipt.
+// A newer request or expiry invalidates an older queued diagnostic publication.
+type visualRestrictionCommitGuard struct{ Scope *visualRestrictionOverride }
+
+func (guard visualRestrictionCommitGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	scope := guard.Scope
+	if scope == nil || visualRestrictionDesired.Load() != scope || session != scope.Baseline.Session ||
+		!scope.matches(scope.Baseline.Activity, core, session.restorationWire()) {
+		return errStoryPublicationScope
+	}
+	return nil
+}
+
+func visualProbeRestrictionWriteGuard(chosen *visualRestrictionOverride) storyPublicationGuard {
+	if chosen == nil {
+		return nil
+	}
+	// Do not reselect or discard provenance here: expiry after the decision
+	// must fail at the writer, rather than become an unguarded diagnostic write.
+	return visualRestrictionCommitGuard{Scope: chosen}
+}
+
+// Retire a queued diagnostic decision even when its Boolean equals the later
+// ordinary policy. Otherwise an expired true decision could block restoration.
+func visualProbeRestrictionPendingStale(pending *missionRespawnRestrictionPublication, session *Session, core *selectedAccountCore) bool {
+	if pending == nil || pending.batch == nil || pending.batch.receipt == nil {
+		return false
+	}
+	for _, guard := range pending.batch.receipt.guards {
+		if private, ok := guard.(visualRestrictionCommitGuard); ok && private.validateStoryPublication(session, core) != nil {
+			return true
+		}
+	}
+	return false
+}
+
+func visualRestrictionPlan(request visualSemanticsProbeRequest, baseline visualProbeBaseline, currentJSON, lifetimeJSON []byte, eligible bool) (*visualRestrictionOverride, error) {
+	key := StorySensorKey{Key: 0x4786c0e0, Variant: 34, Index: 1}
+	if (request.Action != "set_restriction" && request.Action != "clear_restriction") ||
+		request.Scope != "activity" || request.Domain != "hard_wipe" || request.Catalog != "devils-lair" ||
+		request.Registry != key.Key || request.Family != key.Variant || request.SensorName != "hard_wipe_globals" ||
+		baseline.Key != key || baseline.Current.Index != 152 || baseline.Session == nil ||
+		(visualProbePublicationGuard{Baseline: baseline}).validateStoryPublication(baseline.Session, baseline.Core) != nil ||
+		request.ExpectedSessionID != baseline.Session.id || request.Field != "" || len(request.Value) != 0 ||
+		len(request.SetupState) != 0 || !bytes.Equal(currentJSON, baseline.State) || !eligible {
+		return nil, fmt.Errorf("restriction requires the exact eligible owned Lair baseline without field/setup changes")
+	}
+	var parameters visualRestrictionParameters
+	if err := visualProbeDecode(request.Parameters, &parameters); err != nil {
+		return nil, err
+	}
+	var current HardWipeState
+	var lifetime ActivityLifetimeState
+	if err := visualProbeDecode(currentJSON, &current); err != nil {
+		return nil, err
+	}
+	if err := visualProbeDecode(lifetimeJSON, &lifetime); err != nil {
+		return nil, err
+	}
+	digest := sha256.Sum256(lifetimeJSON)
+	if parameters.ExpectedRestricted == nil || parameters.DesiredRestricted == nil ||
+		*parameters.ExpectedRestricted != current.RespawnRestricted || lifetime.Phase != ActivityLifetimePlaying ||
+		lifetime.MapBubble != 19 || parameters.LifetimeSHA256 != hex.EncodeToString(digest[:]) ||
+		request.Action == "set_restriction" && (parameters.HoldMilliseconds < 1000 || parameters.HoldMilliseconds > 30000) ||
+		request.Action == "clear_restriction" && (parameters.HoldMilliseconds != 0 || !*parameters.DesiredRestricted) {
+		return nil, fmt.Errorf("restriction flag, exact lifetime hash or bounded hold differs")
+	}
+	after, err := json.Marshal(current.withRespawnRestriction(*parameters.DesiredRestricted))
+	if err != nil {
+		return nil, err
+	}
+	hold := parameters.HoldMilliseconds
+	if request.Action == "clear_restriction" {
+		hold = 30000 // Bound the cleared metadata; ordinary policy and its existing guards own restoration.
+	}
+	return &visualRestrictionOverride{Baseline: baseline, Lifetime: bytes.Clone(lifetimeJSON),
+		Before: bytes.Clone(currentJSON), After: after, Desired: *parameters.DesiredRestricted, RestoreNormal: request.Action == "clear_restriction",
+		Deadline: time.Now().UnixMilli() + hold}, nil
+}
+
+func (fixture *visualProbeFixture) applyRestrictionLocked(request visualSemanticsProbeRequest, activity *activityInstance, session *Session, core *selectedAccountCore, baseline visualProbeBaseline, currentJSON []byte, contextRecord map[string]any) (any, error) {
+	// applyActivity already holds the activity event lock and the session lock.
+	if activity.game == nil {
+		session.mu.Unlock()
+		return contextRecord, fmt.Errorf("restriction fixture requires an owned live game snapshot")
+	}
+	state := activity.game.Snapshot().State
+	definition, _ := activity.activityDefinition()
+	eligible := false
+	if definition.RespawnRestriction != nil && definition.RespawnRestriction.Evaluate != nil {
+		index, restricted := definition.RespawnRestriction.Evaluate(missionRespawnRestrictionContext{State: state, SceneIndex: baseline.Current.Index})
+		eligible = index == 152 && restricted && respawnRestrictionPlayerReady(core, session.restorationWire())
+	}
+	lifetimeJSON, err := json.Marshal(core.MissionAuthority[core.lifetimeSensorKey()])
+	if err != nil {
+		session.mu.Unlock()
+		return contextRecord, err
+	}
+	planned, err := visualRestrictionPlan(request, baseline, currentJSON, lifetimeJSON, eligible)
+	previous := visualRestrictionDesired.Load()
+	if err == nil && previous != nil && time.Now().UnixMilli() < previous.Deadline && !previous.matches(activity, core, session.restorationWire()) {
+		err = fmt.Errorf("another exact restriction override owns this live interval")
+	}
+	if err == nil && request.Action == "clear_restriction" && (previous == nil || previous.RestoreNormal || !previous.matches(activity, core, session.restorationWire())) {
+		err = fmt.Errorf("clear requires the same current owned override")
+	}
+	if err != nil {
+		session.mu.Unlock()
+		return contextRecord, err
+	}
+	if !visualRestrictionDesired.CompareAndSwap(previous, planned) {
+		session.mu.Unlock()
+		return contextRecord, fmt.Errorf("restriction override changed concurrently")
+	}
+	contextRecord["before"], contextRecord["requested"] = json.RawMessage(currentJSON), json.RawMessage(planned.After)
+	contextRecord["held_lifetime"] = json.RawMessage(lifetimeJSON)
+	contextRecord["override_deadline_unix_milli"], contextRecord["override_cleared"] = planned.Deadline, planned.RestoreNormal
+	session.mu.Unlock()
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "request": request,
+		"request_sha256": fixture.RequestSHA, "planned_unix_milli": time.Now().UnixMilli(), "result": contextRecord})
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := activity.reconcileRespawnRestriction(ctx, state, true); err != nil {
+		return contextRecord, err
+	}
+	session.mu.Lock()
+	defer session.mu.Unlock()
+	contextRecord["committed"] = core.MissionAuthority[baseline.Key]
+	contextRecord["lifetime_after"] = core.MissionAuthority[core.lifetimeSensorKey()]
+	wire := session.restorationWire()
+	contextRecord["sensor_sequence_after"], contextRecord["response_context_after"] = wire.sensorSequence, wire.responseContext
+	contextRecord["scope_limit"] = "Ordinary restriction boundary publisher. Original wire and actual native/HUD effects remain required; no field or timer writer is added."
+	return contextRecord, nil
+}

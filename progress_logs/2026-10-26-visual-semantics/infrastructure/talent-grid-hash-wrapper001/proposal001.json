@@ -1,0 +1,122 @@
+{
+  "id": "talent-grid-hash-wrapper001-proposal",
+  "created_utc": "2026-11-01T01:22:05.153868+00:00",
+  "status": "root review pending; exact two current producer/source-role joins to existing recipient",
+  "mappings": [
+    {
+      "source_id": "sym_a4e3523b354ec2b34ded5dd5",
+      "symbol": "TalentGrid.Hash",
+      "case_ids": [
+        "equipment::sym_a4e3523b354ec2b34ded5dd5"
+      ],
+      "owner_pointer": "equipment/inventory.json#/declarations/1561",
+      "proposed_status": "verified-observational",
+      "verified_scope": "The installed public grid identity is the actual package-map key out[g.Hash]. Real API export/import resolves Hash4027063972 to the Striker grid record and emits its native Grid132/Progression109/XP5000 tuple, matching the exact selected grid/curve/XP context of the already qualified Lift recipient. A different installed grid hash specifically skips the Striker item as incompatible. This qualifies the public lookup-key role; Hash is not the native compact index or an independent widget.",
+      "not_claimed": [
+        "No direct public-hash wire field, whole-payload identity equivalence, node acquisition/history, new native purchase or in-world Lift effect.",
+        "No change to prior279 supporting326/228 context or automatic acceptance of every hash/graph."
+      ]
+    },
+    {
+      "source_id": "sym_f40b753a6552f00cd36fc2b4",
+      "symbol": "TalentGrid.ProgressionHash",
+      "case_ids": [
+        "equipment::sym_f40b753a6552f00cd36fc2b4"
+      ],
+      "owner_pointer": "equipment/inventory.json#/declarations/1564",
+      "proposed_status": "verified-observational",
+      "verified_scope": "The selected grid record carries public item-progression identity1235322459. The actual import requires the exported item Progression.Hash to match it before copying nonzero Current5000; that stored value reaches native XP[5000,0,0] with Grid132/Progression109, matching the held tuple in the existing Lift recipient. A wrong progression hash specifically skips the item with invalid-item-progression warning. This is the exact public identity/validation role, distinct from compact native Progression109.",
+      "not_claimed": [
+        "No new progression curve behavior, purchase threshold/availability, earned XP or Daily/Weekly semantic acceptance.",
+        "Do not borrow205 Progression232/214 curve effects or25 purchase causality into this hash field."
+      ]
+    }
+  ],
+  "actual_execution": {
+    "command": "GOMAXPROCS=2 go test -overlay /tmp/d1-talent-grid-hash-wrapper001/overlay001.json -p 2 ./v2/internal/destinyapi -run ^TestTalentGridHashImportWitness001$ -count=1 -v",
+    "helper": {
+      "path": "infrastructure/talent-grid-hash-wrapper001/import_witness001_test.go.txt",
+      "bytes": 6084,
+      "sha256": "f9651eb0438faf01431dc271d89eca117b40242dd8e02b7b50fc99076229377b"
+    },
+    "log": {
+      "path": "infrastructure/talent-grid-hash-wrapper001/test001.log",
+      "bytes": 601,
+      "sha256": "609197cea217dfce2595b53f1051c7c34d91093c113a587d12b01dd95f5af688"
+    },
+    "record": {
+      "path": "infrastructure/talent-grid-hash-wrapper001/producer-output001.json",
+      "bytes": 110396,
+      "sha256": "a13f6f33271e6998480b99d3503dd8fcef954a42e4fdd355f42f31a916102ba6"
+    },
+    "one_test_three_subcases": "matching hashes; different installed grid; wrong progression hash",
+    "positive_chain": "Actual Destiny Inventory/Summary export \u2192 disclosed item Current5000 preparation \u2192 Store.ImportBungieCharacter/importTalents \u2192 stored ItemTalents \u2192 BuildAPIInventoryUpdate \u2192 complete resource/native bodies.",
+    "negative_behavior": "The character import succeeds with warning and zero imported items. These are item skips, not whole-import rejection. Each case uses a fresh standard fake-account DB fixture.",
+    "source_inputs": {
+      "path": "infrastructure/talent-grid-hash-wrapper001/source-pins001.json",
+      "bytes": 3248,
+      "sha256": "05d85ee53902dc95d98b7225abfdc9d8938d75d9d440b00c75beac1e41d1a184"
+    },
+    "new_visual_experiments": 0,
+    "runtime_actions": 0
+  },
+  "independent_native_decode": {
+    "path": "infrastructure/talent-grid-hash-wrapper001/native-decode001.json",
+    "bytes": 2881,
+    "sha256": "407bc2d52654dcdbe1ea30cf86bc56be0845a50084c3ea7df21d0fe91be71499"
+  },
+  "installed_original_grid_row": {
+    "path": "infrastructure/talent-grid-hash-wrapper001/installed-grid-row001.json",
+    "bytes": 13927,
+    "sha256": "c2cb7a6fbf540c433d625f9105dd85ee9aaaf380fe40f511d9199a314754bf57"
+  },
+  "retained_visible_recipient": {
+    "review_number": 25,
+    "review_id": "root-equipment-native-lift-purchase-002",
+    "evidence": {
+      "path": "equipment/eq-talent-Lift-fresh-002-result.json",
+      "bytes": 7824,
+      "sha256": "e936922fe4499fbb173cc01f5ca533b1ca3396099a722fab80ff6a608574af0e"
+    },
+    "context": {
+      "session_id": "main-c9ebbfaa-9286-400f-9fd1-66e1320484ea",
+      "client_pid": 66446,
+      "character_id": "titan-light8",
+      "character_level": 2,
+      "runtime_key": "60000019d42416a9",
+      "raw_kind": 33478,
+      "grid": 132,
+      "progression": 109,
+      "xp": [
+        5000,
+        0,
+        0
+      ],
+      "acquired_grenade_node": 15
+    },
+    "original_images": [
+      {
+        "path": "client/114-restart-Lift-hover/002-wait.png",
+        "sha256": "c96734c5be9a5e51b930b06f306cfb804e8bd966ead53beb41649af26dbedfe1"
+      },
+      {
+        "path": "client/115-fresh-Lift-native-select/002-wait.png",
+        "sha256": "2e759e9ddebecda6ece71023e8f1d79fd07efb77f32ec4dd15114ded57f56a06"
+      }
+    ],
+    "reused_scope": "Same Striker33478 native grid132/progression109 and held itemXP5000 selected in the qualified native Upgrade editor/Lift observation. New execution binds these two public identity fields to that tuple only.",
+    "limits": "No new purchase or curve causality, equal node history/abilities, same entity key or whole-payload match. Original25 acquisition/selection limits remain intact. Grid206/curve205 witnesses are not new effects of either hash."
+  },
+  "source_flow": {
+    "Hash": "investment.talents.go package init indexes the decoded installed record by g.Hash; TalentGridByHash uses that map. db.importTalents resolves item.TalentGridHash and compares it to the PS3 definition hash before projecting grid.Index/Progression.",
+    "ProgressionHash": "db.importTalents compares item.Progression.Hash against grid.ProgressionHash, then copies Current/Daily/Weekly into stored XP. Only Current5000 is an explicit nonzero witness here; native full-body decode independently extracts XP[5000,0,0]."
+  },
+  "limits": [
+    "Disclosed itemXP5000 is not earned. Character-level progression remains independently0 in the fixture; no native Level/Light/progression-bar acceptance.",
+    "Current native record has a new identity and original exported initial node states; only exact selector/XP tuple is joined, no whole-body invariance or Lift acquisition copied.",
+    "Wrong installed-grid and progression-hash controls prove specific validation/item-skip behavior, not all failure domains.",
+    "Both exact existing source IDs were supporting contracts under279; retain those records and scopes alongside this new bounded producer/recipient binding. No new source/case/content-ID universe expansion.",
+    "No production source, root ledger, inventory, GPU/controller or master-builder edit by this proposal."
+  ],
+  "artifact_archive": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/talent-grid-hash-wrapper001"
+}

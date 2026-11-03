@@ -1,0 +1,82 @@
+{
+  "status": "all_seven_exact_Toggle_producer_codec_blocks_equal",
+  "executed_build": "actors/crota-toggle001/writer-guard002/build.json",
+  "files": {
+    "v2/internal/bap/actor_sensor_state.go": {
+      "current_sha256": "4cd7501f3c7b9ed325e07faf02366a82d8e89eb2e070678cbe551c0d8ccde483",
+      "executed_sha256": "8a532d57a4512ce27102b13f0d314586784f797588f74c022de099cbeb08b23b",
+      "executed_path": "/tmp/d1-general-vault-take001/combined-source003/v2/internal/bap/actor_sensor_state.go"
+    },
+    "v2/internal/bap/crotas_end_finale.go": {
+      "current_sha256": "c705b909471e21cada4ebab530f59133ee58a0b4c4b2cd4f76ce6fe259d8186e",
+      "executed_sha256": "c89bf8e4284c81621bdd08d2d8a7854cf7dcf3142ed2f4ba9ce381e6c5344fb6",
+      "executed_path": "/tmp/d1-crota-toggle001/quiet001/crotas_end_finale.go"
+    },
+    "v2/internal/bap/guardian_command_state.go": {
+      "current_sha256": "ebad9713f5ed84ba7100760d6034d13be003fbaa6178f2dd29301e89180fb657",
+      "executed_sha256": "7fcadb1eb97b6a61251dd45c7c05da4cd6c540486afdc5d58c62aa8512709fd6",
+      "executed_path": "/tmp/d1-general-vault-take001/combined-source003/v2/internal/bap/guardian_command_state.go"
+    }
+  },
+  "blocks": {
+    "fields": {
+      "equal": true,
+      "current_sha256": "691985b1afd7b21d61ba6e854ef2c438e3e2afb46a2cebabca01ca155c192323",
+      "executed_sha256": "691985b1afd7b21d61ba6e854ef2c438e3e2afb46a2cebabca01ca155c192323",
+      "snippet": "type ActorToggleCommand struct {\n\tNameHash uint32\n\tEnabled  bool\n}\n"
+    },
+    "selector": {
+      "equal": true,
+      "current_sha256": "6cc8db076c0b6b510cc5d114f43c64def7d2e78081e81682969551923e4edd0c",
+      "executed_sha256": "6cc8db076c0b6b510cc5d114f43c64def7d2e78081e81682969551923e4edd0c",
+      "snippet": "func (ActorToggleCommand) actorCommandKey(w *SchemaBitWriter) error   { w.WriteUint(7, 4); return nil }\n"
+    },
+    "toggle_body": {
+      "equal": true,
+      "current_sha256": "8791dd9831601c89cb5cb83f2fd15b2fb23726c3fd369bc128bebb6393256f8f",
+      "executed_sha256": "8791dd9831601c89cb5cb83f2fd15b2fb23726c3fd369bc128bebb6393256f8f",
+      "snippet": "\tcase ActorToggleCommand:\n\t\tw.WriteUint(uint64(k.NameHash), 32)\n\t\tw.WriteBit(k.Enabled)\n"
+    },
+    "crota_name": {
+      "equal": true,
+      "current_sha256": "07267c496bb57006a303e8e22c09f6597645815a20fa7d10f6b331cf3a7149e6",
+      "executed_sha256": "07267c496bb57006a303e8e22c09f6597645815a20fa7d10f6b331cf3a7149e6",
+      "snippet": "const crotasEndCrotaShieldStunTemper uint32 = 0x1702f77d\n"
+    },
+    "crota_constructor": {
+      "equal": true,
+      "current_sha256": "a838613e3abb2daf050c2fa74023e8712fef2708e29cb8cd115980e437a471e4",
+      "executed_sha256": "a838613e3abb2daf050c2fa74023e8712fef2708e29cb8cd115980e437a471e4",
+      "snippet": "func crotasEndCrotaActorCommand(enabled, restart bool) storySensorCommand {\n\treturn storySensorCommand{Role: 1, Registry: crotasEndFinaleRegistry,\n\t\tName: \"sq_ultra_knight__boss\", Family: 2, Restart: restart,\n\t\tState: ActorSensorState{Enabled: enabled, Commands: &ActorCommandChanges{\n\t\t\tEntries: []*ActorCommand{{\n\t\t\t\tKey:   ActorToggleCommand{NameHash: crotasEndCrotaShieldStunTemper, Enabled: enabled},\n\t\t\t\tValue: ActorEmptyValue{Schema: 0x808007b3},\n\t\t\t}},\n\t\t}}}\n}\n"
+    },
+    "crota_spawn9": {
+      "equal": true,
+      "current_sha256": "2ea8da923b9960a80a0d74651ae5a405f5275ee4ff2ce95fa0b65d0104f56c6b",
+      "executed_sha256": "2ea8da923b9960a80a0d74651ae5a405f5275ee4ff2ce95fa0b65d0104f56c6b",
+      "snippet": "if name == \"finale-spawn-9\" {\n\t\t// Named actor allocation and squad quota are independent. Routing a\n\t\t// fixed actor with positive demand would create a second Crota.\n\t\treturn []storySensorCommand{\n\t\t\t{Role: 1, Registry: crotasEndFinaleRegistry, Name: \"sq_ultra_knight\", Family: 1, Restart: true,\n\t\t\t\tState: fixedActorSquadState(SensorReference{crotasEndFinaleRegistry, 3, 2}, 5, 4)},\n\t\t\tcrotasEndCrotaActorCommand(true, true),\n\t\t}, true\n\t}\n"
+    },
+    "ordinary_revision": {
+      "equal": true,
+      "current_sha256": "14653e22d209ebe100e5a328c463f3d206770e673155ab891996f3801e9fdf8c",
+      "executed_sha256": "14653e22d209ebe100e5a328c463f3d206770e673155ab891996f3801e9fdf8c",
+      "snippet": "if next.Commands != nil {\n\t\t\tcommands := *next.Commands\n\t\t\tcommands.Revision = 1\n\t\t\tif old.Commands != nil {\n\t\t\t\tcommands.Revision = old.Commands.Revision + 1\n\t\t\t}\n\t\t\tnext.Commands = &commands\n\t\t}\n"
+    }
+  },
+  "source_ids": {
+    "NameHash": "sym_26658cdff28c7a23d38e6c33",
+    "Enabled": "sym_19d82bc8fab9983d3e1f4b9d"
+  },
+  "enum": {
+    "case_id": "actors::enum.ActorCommandKeySchema.6",
+    "ast_ids": [],
+    "source_reference_ids": [],
+    "source": "tools/offline_actor_record.py:65; v2/internal/bap/actor_sensor_state.go:96",
+    "source_id_exists": false,
+    "limit": "Existing enum case has no AST/source-reference ID; no synthetic source ID is assigned."
+  },
+  "whole_file_difference_scope": [
+    "Current actor_sensor_state.go contains the separately approved ActorRouteState.ParameterIndex naming/comment change; Toggle blocks are byte-identical.",
+    "Executed crotas_end_finale.go has the disclosed private omission of other populations; Crota constructor, spawn9 and input constant blocks are byte-identical."
+  ],
+  "no_other_type38_or_outer_Actor_Enabled_promotion": true
+}

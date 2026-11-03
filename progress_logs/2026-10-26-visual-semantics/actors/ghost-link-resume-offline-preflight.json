@@ -1,0 +1,241 @@
+{
+  "status": "offline full-path preflight passed",
+  "requests": [
+    {
+      "domain": "ghost_link",
+      "registry": 3410627340,
+      "family": 63,
+      "sensor_name": "goto_hiveshore_phase_reliquary.gl_hive_door_r",
+      "scope": "activity",
+      "catalog": "fallen-saber",
+      "expected_session_id": "offline",
+      "action": "inspect",
+      "case_id": "F63R2-AUTHORITY-BEFORE-001"
+    },
+    {
+      "domain": "device",
+      "registry": 1043763869,
+      "family": 22,
+      "sensor_name": "device_hive_shore_door",
+      "scope": "activity",
+      "catalog": "fallen-saber",
+      "expected_session_id": "offline",
+      "action": "capture",
+      "case_id": "F63R2-HATCH-CAPTURE-001",
+      "baseline_id": "F63R2-HATCH-CLOSED"
+    },
+    {
+      "domain": "ghost_link",
+      "registry": 3410627340,
+      "family": 63,
+      "sensor_name": "goto_hiveshore_phase_reliquary.gl_hive_door_r",
+      "scope": "activity",
+      "catalog": "fallen-saber",
+      "expected_session_id": "offline",
+      "action": "capture",
+      "case_id": "F63R2-GHOST-CAPTURE-001",
+      "baseline_id": "F63R2-GHOST-DISABLED"
+    },
+    {
+      "domain": "ghost_link",
+      "registry": 3410627340,
+      "family": 63,
+      "sensor_name": "goto_hiveshore_phase_reliquary.gl_hive_door_r",
+      "scope": "activity",
+      "catalog": "fallen-saber",
+      "expected_session_id": "offline",
+      "action": "publish",
+      "case_id": "F63R2-GHOST-ENABLED-001",
+      "baseline_id": "F63R2-GHOST-DISABLED",
+      "field": "/Enabled",
+      "value": true
+    },
+    {
+      "domain": "ghost_link",
+      "registry": 3410627340,
+      "family": 63,
+      "sensor_name": "goto_hiveshore_phase_reliquary.gl_hive_door_r",
+      "scope": "activity",
+      "catalog": "fallen-saber",
+      "expected_session_id": "offline",
+      "action": "restore",
+      "case_id": "F63R2-GHOST-RESTORED-001",
+      "baseline_id": "F63R2-GHOST-DISABLED"
+    },
+    {
+      "domain": "device",
+      "registry": 1043763869,
+      "family": 22,
+      "sensor_name": "device_hive_shore_door",
+      "scope": "activity",
+      "catalog": "fallen-saber",
+      "expected_session_id": "offline",
+      "action": "setup",
+      "case_id": "F63R2-HATCH-PHYSICAL-RESTORE-001",
+      "baseline_id": "F63R2-HATCH-CLOSED",
+      "setup_state": {
+        "Channels": [
+          {
+            "Target": 0,
+            "Revision": 2,
+            "Immediate": false
+          },
+          {
+            "Target": 0,
+            "Revision": 0,
+            "Immediate": false
+          },
+          {
+            "Target": 0,
+            "Revision": 0,
+            "Immediate": false
+          }
+        ]
+      }
+    },
+    {
+      "domain": "ghost_link",
+      "registry": 3410627340,
+      "family": 63,
+      "sensor_name": "goto_hiveshore_phase_reliquary.gl_hive_door_r",
+      "scope": "activity",
+      "catalog": "fallen-saber",
+      "expected_session_id": "offline",
+      "action": "inspect",
+      "case_id": "F63R2-AUTHORITY-AFTER-001"
+    }
+  ],
+  "tape_commands": [
+    [
+      "docker",
+      "exec",
+      "-e",
+      "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+      "-e",
+      "XDG_CONFIG_HOME=/run/client",
+      "d1-visual-semantics-actors-20261026-client",
+      "python3",
+      "/run/evidence/tools/read_saber_ghost.py",
+      "--pid",
+      "1",
+      "--guardian",
+      "2",
+      "--enabled",
+      "0",
+      "--hatch-target",
+      "1",
+      "--frames",
+      "4",
+      "--output",
+      "/run/evidence/probe/f63-saber-enabled002/A-disabled"
+    ],
+    [
+      "docker",
+      "exec",
+      "-e",
+      "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+      "-e",
+      "XDG_CONFIG_HOME=/run/client",
+      "d1-visual-semantics-actors-20261026-client",
+      "python3",
+      "/run/evidence/tools/read_saber_ghost.py",
+      "--pid",
+      "1",
+      "--guardian",
+      "2",
+      "--enabled",
+      "1",
+      "--hatch-target",
+      "1",
+      "--frames",
+      "4",
+      "--output",
+      "/run/evidence/probe/f63-saber-enabled002/B-enabled"
+    ],
+    [
+      "docker",
+      "exec",
+      "-e",
+      "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+      "-e",
+      "XDG_CONFIG_HOME=/run/client",
+      "d1-visual-semantics-actors-20261026-client",
+      "python3",
+      "/run/evidence/tools/read_saber_ghost.py",
+      "--pid",
+      "1",
+      "--guardian",
+      "2",
+      "--enabled",
+      "0",
+      "--hatch-target",
+      "1",
+      "--frames",
+      "4",
+      "--output",
+      "/run/evidence/probe/f63-saber-enabled002/C-restored-disabled"
+    ],
+    [
+      "docker",
+      "exec",
+      "-e",
+      "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+      "-e",
+      "XDG_CONFIG_HOME=/run/client",
+      "d1-visual-semantics-actors-20261026-client",
+      "python3",
+      "/run/evidence/tools/read_saber_ghost.py",
+      "--pid",
+      "1",
+      "--guardian",
+      "2",
+      "--enabled",
+      "0",
+      "--hatch-target",
+      "0",
+      "--frames",
+      "1",
+      "--output",
+      "/run/evidence/probe/f63-saber-enabled002/R-physical-endpoint-restored"
+    ]
+  ],
+  "guard_refusals": [
+    "marker",
+    "header",
+    "handle",
+    "revision",
+    "progress",
+    "owner"
+  ],
+  "original_F63_record": {
+    "connection": 1,
+    "frame": 1106,
+    "sequence": 2596,
+    "record": {
+      "key": "cb4a0b0c",
+      "variant": 63,
+      "index": 9,
+      "bits": 36,
+      "sha256": "83eafc118ee2ef9073ef3ce2a22a49fe47a950df022806a23ab07bb889db1d6f",
+      "payload_hex": "e000000000"
+    }
+  },
+  "native_decoded_fields": [
+    {
+      "offset": "0",
+      "present": true,
+      "value": 2147483648
+    },
+    {
+      "offset": "4",
+      "present": true,
+      "value": 0
+    }
+  ],
+  "route_validation": "both unchanged routes passed",
+  "source_hashes": {
+    "read_saber_ghost.py": "af1d04488e9b2a34d8cdc37763b45c94655e4aaa026f16acc06fd1360bc5d56e",
+    "run_saber_ghost_enabled_resume.py": "b4c6239d530820e779f16e08f57cf81a0c5e5d6f2dc808ff44daad5ab1990b71"
+  },
+  "limits": "Request/screenshot/clock/PINE/world interfaces were stubbed. The scanner-specific synthetic header/state uses an independently retained allocation resolver fixture. This executes all code paths without qualifying a live binding, prompt or effect."
+}

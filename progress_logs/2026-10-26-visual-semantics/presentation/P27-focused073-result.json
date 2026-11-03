@@ -1,0 +1,31 @@
+{
+  "label": "focused073",
+  "argv": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "-timeout",
+    "30m",
+    "./v2/internal/http",
+    "./v2/internal/app",
+    "./v2/internal/db",
+    "./v2/internal/bap",
+    "./internal/bapwire",
+    "-run",
+    "Test.*SignOn|Test.*Login|TestAuthenticationConfigurationFailsClosed|TestUnscopedAccountSelectionRejectsAmbiguity|TestAccountViewsSelectIndependently|TestPeerDetails|TestResourceDetailsNativeFixtures",
+    "-count=1",
+    "-json"
+  ],
+  "cwd": "/tmp/d1-presentation-resource-details032/production073",
+  "env": {
+    "GOMAXPROCS": "2",
+    "GOFLAGS": "-p=2"
+  },
+  "start_time_unix": 1793521833.379236,
+  "end_time_unix": 1793521897.8123832,
+  "exit_code": 0,
+  "log_sha256": "833f4b13f0a89e4a2330e9e46cedb377c039d3f0769354d15ee4ce7bc4a682c6",
+  "top_level_passes": 33,
+  "failures": []
+}

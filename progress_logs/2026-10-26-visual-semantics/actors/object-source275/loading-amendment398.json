@@ -1,0 +1,60 @@
+{
+  "id": "actors.normal-load-amendment398",
+  "status": "offline_controls_pass_no_runtime",
+  "cause": "Current32 was published while the normal camera was not playable; the historical Source386 adapter incorrectly began a five-second readiness settle there.",
+  "change": "Shared read-only load gate allows up to120 seconds before short preparation/experiment deadlines. Existing process_identity and pose_snapshot supply observations; bounded own ordinary BAP trace tail must advance and be recent at admission.",
+  "pins": [
+    {
+      "path": "tools/rpcs3_load_gate.py",
+      "sha256": "060c3b8d96be533f5daf75a4f7caff05f30115e11ed896f6db6444ac3d223a17",
+      "bytes": 6381
+    },
+    {
+      "path": "tools/tests/test_load_gate.py",
+      "sha256": "52fa9cd1ae239486d19f2494d89f8cdcf0c9002571f970be408d3e7e9530d039",
+      "bytes": 3943
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/object-source275/prepare_boundary397.py",
+      "sha256": "b1fd821a41200a2397f40a63c91f4488fcb3569cb1feff2c61a7be9a21df663b",
+      "bytes": 6155
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/object-source275/actual375/closure395.json",
+      "sha256": "0f81e3c239d8fb5caa28b71debcc5ee6cb277a17515079ef788d145307a75ae8",
+      "bytes": 1858
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/object-source275/actual375/prepare_boundary386-deployed.py.txt",
+      "sha256": "fd3b5246f9bc3da57963c6cd2d3b588aa3a6f29c73a8fe0676180c841c0d3bd0",
+      "bytes": 5787
+    }
+  ],
+  "controls": {
+    "local": "python3 -m unittest discover -s tools/tests -p test_load_gate.py -v",
+    "local_result": "8 PASS",
+    "actual_e88": "8 PASS; network none, no GPU, cap-drop ALL, own small read-only scripts only",
+    "cases": [
+      "Current32 at t0 with camera playable at75s succeeds before experiment starts",
+      "camera not playable by120s refuses",
+      "PID/start change while loading is terminal",
+      "executable UUID change while loading is terminal",
+      "other local player slot is terminal",
+      "playable camera with stale traffic does not admit",
+      "actual CLI main retains exact process refusal",
+      "exact anonymous guest observer compiles before PINE execution"
+    ]
+  },
+  "entrypoint_policy": {
+    "Source": "New prepare_boundary397 calls the gate before inspect/full prepare289; historical386 preserved, not reused. Full owner/source errors afterward propagate once and trigger owned closure.",
+    "Candidate": "Future deployment must invoke this gate before existing enter_ready155/prepare249 and assists; historical353/318 remains immutable. No candidate field deadline starts during normal loading.",
+    "Patrol": "Invoke this gate before strict prepare314. Its five-second inspect request admission TTL starts only after full native qualification; it is not a loading timeout. No five-second prebinding settle exists in314.",
+    "scope": "No frozen field reader/publisher/caller, source/binary, status or native semantics changed."
+  },
+  "limits": [
+    "Controls prove scheduling and refusal behavior, not actual successful Source admission.",
+    "Normal load admission is not recipient/owner/source qualification.",
+    "A missed ordinary event window remains separate from loading; no automatic event/field attempt follows.",
+    "No GPU runtime or new boot executed for these checks."
+  ]
+}

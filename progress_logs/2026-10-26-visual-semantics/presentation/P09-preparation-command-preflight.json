@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "script": "/tmp/d1-visual-semantics-20261026/presentation-progress-batch-020/P09-prepare020.py",
+  "sha256": "83cb696b0a93111db552f0aab42c05674d64f003366597098406dade3a6f8805",
+  "scenarios": [
+    {
+      "mode": "success",
+      "status": "passed",
+      "world_read_attempts": 3,
+      "route_calls": 1,
+      "cleanup_calls": 0,
+      "world_ready_to_route_seconds": 0.0,
+      "synthetic_offline_only": true
+    },
+    {
+      "mode": "route_refusal",
+      "status": "passed",
+      "world_read_attempts": 3,
+      "route_calls": 1,
+      "cleanup_calls": 1,
+      "world_ready_to_route_seconds": 0.0,
+      "synthetic_offline_only": true
+    }
+  ],
+  "scope": "Exact command/path scheduling and refusal cleanup only. Actual owned /run/shots exclusive create/write/fsync/read/unlink passed separately. No native operation performed."
+}

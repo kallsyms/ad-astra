@@ -1,0 +1,49 @@
+{
+  "id": "shared-authored-starter-creation011",
+  "status": "focused-offline-validated-not-deployed",
+  "problem": "Actual CreateCharacter starter templates omitted native creation parameters; fresh armor/Ghost became0/0/0 despite independent retail create bodies showing armor1/1/0 andGhost1/0/0.",
+  "change": "Each existing authored starter template carries typed NativeCreation parameters into the existing shared grant initializer. Five armor roles1/1/0,Ghost1/0/0,other roles0/0/0. StoredPowerLevel remains0 and class-specific itemIDs remain in their existing mapping. No class-specific creation-level conditional.",
+  "patch": "production011.patch",
+  "patch_sha256": "151b31db8e2c3fadc0fbaa8860a8f89876d6bb40f05cbed32a95f4eea6976b50",
+  "source_after": "source-after011.json",
+  "source_manifest": "current-production-manifest011.json",
+  "effective_stage": {
+    "base": "epyc2:/tmp/d1-general-vault-take001/combined-private-source004",
+    "overlay": "epyc2:/tmp/d1-starter-creation011/overlay011.json",
+    "files": 2540,
+    "differences_from010": [
+      "v2/internal/db/store.go",
+      "v2/internal/db/starter_creation_test.go",
+      "v2/internal/bap/starter_creation_test.go",
+      "v2/internal/bap/testdata/starter-native-creation-retail.json"
+    ]
+  },
+  "independent_retail": {
+    "fixture": "v2/internal/bap/testdata/starter-native-creation-retail.json",
+    "fixture_sha256": "fce0b14528421334af768fbd10c4ae5215e8fa70e0086e1ce8d974f2de8edbd6",
+    "source_receipts": [
+      "../power-origin001/retail-warlock-create-preflight005.json",
+      "../power-origin001/retail-titan-create-preflight007.json"
+    ],
+    "complete_native_bodies": 12,
+    "normalization": "Only64-bit runtime item identity; allother native body bits remain equal.",
+    "hunter": "Shared authored armor/Ghost role policy inferred from independent Titan+Warlock agreement; no retained retail Hunter create burst.",
+    "public_definition_boundary": "Public itemLevels[0] was not used to infer the native recipe."
+  },
+  "validation": {
+    "receipt": "execution011.json",
+    "result": 0,
+    "top_level": 11,
+    "including_subtests": 19,
+    "all3class_actual_CreateCharacter_roles": "pass",
+    "complete_Titan_Warlock_native_body_comparisons": "12/12pass",
+    "unrelated_native_creation_and_Guardian_retry_behavior": "pass"
+  },
+  "runtime": "No011serverbuild/deployment/nativeintervention. Existing discovery010 native15462/start502552689 retained at character selection after ordinaryLeaveGame.",
+  "limits": [
+    "Hunter retail initial parameters remain an explicit inference, not a captured confirmation",
+    "No blanket arbitrary-grant default or API storedPower/native-level formula",
+    "SQLite focused tests only; PostgreSQL service not run",
+    "No fullCI/push or new frozen inventorycase promotion"
+  ]
+}

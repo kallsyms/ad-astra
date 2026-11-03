@@ -1,0 +1,2354 @@
+{
+  "id": "P17-entry-codec-defect001",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "native_schema_chain": [
+    {
+      "handle": "808042d5",
+      "descriptor_address": 18281688,
+      "raw_prefix_hex": "808042d5000000240000002100000006000000000000000000000000000000003f00000005000000ffffffff000000000000000200000000000000000000000400000004000000003f00000001000000808041d901000000000000000000000000000000000000ac6ec4b0d70084508cffffffff000005b0100000000000060000003d90000000000000000000000000000a5160000000148080001d808001a9",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 5,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 2,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155889113,
+          "aux0": 16777216,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 4,
+          "bit_or_hash": 4,
+          "tag": 0
+        }
+      ],
+      "array": null
+    },
+    {
+      "handle": "808041d9",
+      "descriptor_address": 18363248,
+      "raw_prefix_hex": "808041d9000000200000001d00000006000000020000001000000010000000033f000000010000008080099a00000000000000000000000000000000000000cccbdc764c00000000ffffffff00000014040000000000040000103c1000000000000000000010c0dc0009eb800000000c",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155874714,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 16,
+          "bit_or_hash": 16,
+          "tag": 3
+        }
+      ],
+      "array": {
+        "capacity": 2,
+        "child_handle": 2155874714,
+        "child_stride": 16,
+        "child_field_count": 3,
+        "scalar_field": null
+      }
+    },
+    {
+      "handle": "8080099a",
+      "descriptor_address": 18298692,
+      "raw_prefix_hex": "8080099a000000100000000d00000003000000000000000000000000000000003f00000009010000ffffffff000000000000002000000000000000000000000400000004000000013f00000023010000ffffffff000000000000000000000000000000000000000c0000000c000000023f00000003010000ffffffff000000030000000600000000000000000000010c8244df23000000008080065b00000018040002700004040000043c13000000000000001800119400000c317400000000808000508080010d0000003300000000",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 9,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 35,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 4,
+          "bit_or_hash": 4,
+          "tag": 1
+        },
+        {
+          "index": 2,
+          "type_id": 3,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 3,
+          "bit_width": 6,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 12,
+          "bit_or_hash": 12,
+          "tag": 2
+        }
+      ],
+      "array": null
+    }
+  ],
+  "key_type": "type9 raw32, presence, aux0=0; no signed bias",
+  "actual_failure": "Go requested1333f055; full actual wire and native contain9333f055; authored lookup1333f055 fails",
+  "full_writes": [
+    {
+      "case_id": "P17-ENTRY-001-A-setup",
+      "receipt": {
+        "binary_sha256": "03b95d59038db91ab099273b6c791ae3298667a7f64caf54ca5d4c2fdfd4f22a",
+        "case_id": "P17-ENTRY-001-A-setup",
+        "finished_unix_milli": 1793497424046,
+        "request": {
+          "case_id": "P17-ENTRY-001-A-setup",
+          "action": "setup",
+          "scope": "activity",
+          "domain": "scoreboard",
+          "expected_session_id": "activity-9ee45e5c-40fc-4f01-b03f-2ad66c8a81b7",
+          "catalog": "pvp_anomaly",
+          "registry": 3269118711,
+          "family": 15,
+          "sensor_name": "scoreboard",
+          "baseline_id": "P17-ENTRY-001-original",
+          "field": "/Unknown4438/0/Team",
+          "value": null,
+          "setup_state": {
+            "Players": [
+              {
+                "CharacterKey": 2305843009783291592,
+                "Unknown08": false,
+                "Statistics": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "Rewards": null,
+                "ClearRewards": true
+              }
+            ],
+            "Teams": [
+              {
+                "Team": 0,
+                "Statistics": []
+              }
+            ],
+            "Totals": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "Unknown4438": [
+              {
+                "Unknown00": 322170965,
+                "Unknown08": 0,
+                "Team": 16
+              }
+            ],
+            "DefinitionHash": 2166136261,
+            "ClockReference": {
+              "Ticks": 1148,
+              "WorldID": 11820136970224575283
+            }
+          },
+          "parameters": null,
+          "deadline_unix_milli": 1793497438891
+        },
+        "request_sha256": "5db3b8d4bf8d47d8694195a488212fb69a84446015012c34e3c668855e72d113",
+        "result": {
+          "activity": "anomaly-results-fixture-80c0d9402a5d484632e59fb55161c95c",
+          "before": {
+            "Players": [
+              {
+                "CharacterKey": 2305843009783291592,
+                "Unknown08": false,
+                "Statistics": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "Rewards": null,
+                "ClearRewards": true
+              }
+            ],
+            "Teams": [
+              {
+                "Team": 0,
+                "Statistics": []
+              }
+            ],
+            "Totals": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "Unknown4438": [],
+            "DefinitionHash": 2166136261,
+            "ClockReference": {
+              "Ticks": 1148,
+              "WorldID": 11820136970224575283
+            }
+          },
+          "captured_baseline": {
+            "Players": [
+              {
+                "CharacterKey": 2305843009783291592,
+                "Unknown08": false,
+                "Statistics": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "Rewards": null,
+                "ClearRewards": true
+              }
+            ],
+            "Teams": [
+              {
+                "Team": 0,
+                "Statistics": []
+              }
+            ],
+            "Totals": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "Unknown4438": [],
+            "DefinitionHash": 2166136261,
+            "ClockReference": {
+              "Ticks": 1148,
+              "WorldID": 11820136970224575283
+            }
+          },
+          "catalog": "pvp_anomaly",
+          "character_key": "2000000021f35ec8",
+          "committed": {
+            "Players": [
+              {
+                "CharacterKey": 2305843009783291592,
+                "Unknown08": false,
+                "Statistics": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "Rewards": null,
+                "ClearRewards": true
+              }
+            ],
+            "Teams": [
+              {
+                "Team": 0,
+                "Statistics": []
+              }
+            ],
+            "Totals": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "Unknown4438": [
+              {
+                "Unknown00": 322170965,
+                "Unknown08": 0,
+                "Team": 16
+              }
+            ],
+            "DefinitionHash": 2166136261,
+            "ClockReference": {
+              "Ticks": 1172,
+              "WorldID": 11820136970224575283
+            }
+          },
+          "committed_record_bits": 1767,
+          "committed_record_evidence": "re-encoded retained authority; original S05 trace is independent required evidence",
+          "committed_record_hex": "619000000010f9af6425e0000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004461c34800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000b9333f055800000000000000053c08e4ee2e0000125348131fe5b5654666",
+          "current": {
+            "Ordinal": 0,
+            "Hash": 2166136261,
+            "Index": 0,
+            "Kind": 0,
+            "Mode": 0
+          },
+          "epoch": 0,
+          "generation": 1,
+          "occurrence": 1,
+          "qualification_only": true,
+          "requested": {
+            "Players": [
+              {
+                "CharacterKey": 2305843009783291592,
+                "Unknown08": false,
+                "Statistics": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "Rewards": null,
+                "ClearRewards": true
+              }
+            ],
+            "Teams": [
+              {
+                "Team": 0,
+                "Statistics": []
+              }
+            ],
+            "Totals": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "Unknown4438": [
+              {
+                "Unknown00": 322170965,
+                "Unknown08": 0,
+                "Team": 16
+              }
+            ],
+            "DefinitionHash": 2166136261,
+            "ClockReference": {
+              "Ticks": 1148,
+              "WorldID": 11820136970224575283
+            }
+          },
+          "response_context": 60,
+          "response_context_after": 61,
+          "selection": {
+            "ActivityHash": 3120351939,
+            "ActivityType": 1686739444
+          },
+          "sensor_clock": {
+            "Sequence": 1151,
+            "At": "2026-11-01T01:41:46.574518101Z",
+            "Frame": 0
+          },
+          "sensor_sequence": 1151,
+          "sensor_sequence_after": 1175,
+          "session_id": "activity-9ee45e5c-40fc-4f01-b03f-2ad66c8a81b7",
+          "tick_interval_milliseconds": 100
+        },
+        "source_digest": "665681c61aee75ac35c3793f83657f6e447ae65be439905c29dd7af1f2a9896f",
+        "started_unix_milli": 1793497424044,
+        "status": "written"
+      },
+      "whole_wire_record": {
+        "connection": 1,
+        "frame": 607,
+        "context": 61,
+        "time_unix": 1793497424.046315,
+        "sequence": 1175,
+        "epoch": 0,
+        "record": {
+          "key": "c2dacaf7",
+          "variant": 15,
+          "index": 1,
+          "bits": 1767,
+          "sha256": "9393ce96b24e40f7ae90567610b6b972ede88b438bd96b8c18d2da9efae2bd6e",
+          "payload_hex": "619000000010f9af6425e0000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004461c34800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000b9333f055800000000000000053c08e4ee2e0000125348131fe5b5654666"
+        },
+        "decoded": {
+          "flags": [
+            0,
+            1
+          ],
+          "fields": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 1
+                },
+                {
+                  "offset": "10",
+                  "present": true,
+                  "value": [
+                    [
+                      {
+                        "offset": "420",
+                        "present": true,
+                        "value": [
+                          {
+                            "offset": "0",
+                            "present": true,
+                            "value": 2305843009783291592
+                          },
+                          {
+                            "offset": "8",
+                            "present": true,
+                            "value": 0
+                          },
+                          {
+                            "offset": "c",
+                            "present": true,
+                            "value": [
+                              {
+                                "offset": "0",
+                                "present": true,
+                                "value": 23
+                              },
+                              {
+                                "offset": "4",
+                                "present": true,
+                                "value": [
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ]
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "offset": "110",
+                            "present": true,
+                            "value": [
+                              {
+                                "offset": "0",
+                                "present": true,
+                                "value": 0
+                              },
+                              {
+                                "offset": "10",
+                                "present": true,
+                                "value": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "offset": "4210",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 1
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": [
+                    [
+                      {
+                        "offset": "38",
+                        "present": true,
+                        "value": [
+                          {
+                            "offset": "0",
+                            "present": true,
+                            "value": 3
+                          },
+                          {
+                            "offset": "4",
+                            "present": true,
+                            "value": [
+                              {
+                                "offset": "0",
+                                "present": true,
+                                "value": 0
+                              },
+                              {
+                                "offset": "4",
+                                "present": true,
+                                "value": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "offset": "43d4",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 20
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": [
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "offset": "4438",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 1
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": [
+                    [
+                      {
+                        "offset": "10",
+                        "present": true,
+                        "value": [
+                          {
+                            "offset": "0",
+                            "present": true,
+                            "value": 2469654613
+                          },
+                          {
+                            "offset": "4",
+                            "present": true,
+                            "value": 0
+                          },
+                          {
+                            "offset": "c",
+                            "present": true,
+                            "value": 19
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "offset": "445c",
+              "present": true,
+              "value": 2166136261
+            },
+            {
+              "offset": "4460",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 2147484820
+                },
+                {
+                  "offset": "8",
+                  "present": true,
+                  "value": 11820136970224575283
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "P17-ENTRY-001-cleanup-explicit-clear001",
+      "receipt": {
+        "binary_sha256": "03b95d59038db91ab099273b6c791ae3298667a7f64caf54ca5d4c2fdfd4f22a",
+        "case_id": "P17-ENTRY-001-cleanup-explicit-clear001",
+        "finished_unix_milli": 1793497594797,
+        "request": {
+          "case_id": "P17-ENTRY-001-cleanup-explicit-clear001",
+          "action": "setup",
+          "scope": "activity",
+          "domain": "scoreboard",
+          "expected_session_id": "activity-9ee45e5c-40fc-4f01-b03f-2ad66c8a81b7",
+          "catalog": "pvp_anomaly",
+          "registry": 3269118711,
+          "family": 15,
+          "sensor_name": "scoreboard",
+          "baseline_id": "P17-ENTRY-001-original",
+          "field": "/Unknown4438/0/Team",
+          "value": null,
+          "setup_state": {
+            "Players": [
+              {
+                "CharacterKey": 2305843009783291592,
+                "Unknown08": false,
+                "Statistics": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "Rewards": null,
+                "ClearRewards": true
+              }
+            ],
+            "Teams": [
+              {
+                "Team": 0,
+                "Statistics": []
+              }
+            ],
+            "Totals": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "Unknown4438": [],
+            "DefinitionHash": 2166136261,
+            "ClockReference": {
+              "Ticks": 1148,
+              "WorldID": 11820136970224575283
+            }
+          },
+          "parameters": null,
+          "deadline_unix_milli": 1793497609668
+        },
+        "request_sha256": "b41b66cab7c01de517512433243714a3a923f1efe668668dd7523343b05313ef",
+        "result": {
+          "activity": "anomaly-results-fixture-80c0d9402a5d484632e59fb55161c95c",
+          "before": {
+            "Players": [
+              {
+                "CharacterKey": 2305843009783291592,
+                "Unknown08": false,
+                "Statistics": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "Rewards": null,
+                "ClearRewards": true
+              }
+            ],
+            "Teams": [
+              {
+                "Team": 0,
+                "Statistics": []
+              }
+            ],
+            "Totals": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "Unknown4438": [
+              {
+                "Unknown00": 322170965,
+                "Unknown08": 0,
+                "Team": 16
+              }
+            ],
+            "DefinitionHash": 2166136261,
+            "ClockReference": {
+              "Ticks": 2852,
+              "WorldID": 11820136970224575283
+            }
+          },
+          "captured_baseline": {
+            "Players": [
+              {
+                "CharacterKey": 2305843009783291592,
+                "Unknown08": false,
+                "Statistics": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "Rewards": null,
+                "ClearRewards": true
+              }
+            ],
+            "Teams": [
+              {
+                "Team": 0,
+                "Statistics": []
+              }
+            ],
+            "Totals": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "Unknown4438": [],
+            "DefinitionHash": 2166136261,
+            "ClockReference": {
+              "Ticks": 1148,
+              "WorldID": 11820136970224575283
+            }
+          },
+          "catalog": "pvp_anomaly",
+          "character_key": "2000000021f35ec8",
+          "committed": {
+            "Players": [
+              {
+                "CharacterKey": 2305843009783291592,
+                "Unknown08": false,
+                "Statistics": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "Rewards": null,
+                "ClearRewards": true
+              }
+            ],
+            "Teams": [
+              {
+                "Team": 0,
+                "Statistics": []
+              }
+            ],
+            "Totals": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "Unknown4438": [],
+            "DefinitionHash": 2166136261,
+            "ClockReference": {
+              "Ticks": 2880,
+              "WorldID": 11820136970224575283
+            }
+          },
+          "committed_record_bits": 1662,
+          "committed_record_evidence": "re-encoded retained authority; original S05 trace is independent required evidence",
+          "committed_record_hex": "619000000010f9af6425e0000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004461c348000000040000000200000001000000008000000040000000200000001000000008000000040000000200000001000000008000000040000000200000001000000008000000040000000200000001000000009811c9dc5c00005a0690263fcb6aca8ccc",
+          "current": {
+            "Ordinal": 0,
+            "Hash": 2166136261,
+            "Index": 0,
+            "Kind": 0,
+            "Mode": 0
+          },
+          "epoch": 0,
+          "generation": 1,
+          "occurrence": 1,
+          "qualification_only": true,
+          "requested": {
+            "Players": [
+              {
+                "CharacterKey": 2305843009783291592,
+                "Unknown08": false,
+                "Statistics": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "Rewards": null,
+                "ClearRewards": true
+              }
+            ],
+            "Teams": [
+              {
+                "Team": 0,
+                "Statistics": []
+              }
+            ],
+            "Totals": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "Unknown4438": [],
+            "DefinitionHash": 2166136261,
+            "ClockReference": {
+              "Ticks": 1148,
+              "WorldID": 11820136970224575283
+            }
+          },
+          "response_context": 117,
+          "response_context_after": 118,
+          "selection": {
+            "ActivityHash": 3120351939,
+            "ActivityType": 1686739444
+          },
+          "sensor_clock": {
+            "Sequence": 2855,
+            "At": "2026-11-01T01:41:46.574518101Z",
+            "Frame": 0
+          },
+          "sensor_sequence": 2855,
+          "sensor_sequence_after": 2883,
+          "session_id": "activity-9ee45e5c-40fc-4f01-b03f-2ad66c8a81b7",
+          "tick_interval_milliseconds": 100
+        },
+        "source_digest": "665681c61aee75ac35c3793f83657f6e447ae65be439905c29dd7af1f2a9896f",
+        "started_unix_milli": 1793497594793,
+        "status": "written"
+      },
+      "whole_wire_record": {
+        "connection": 1,
+        "frame": 825,
+        "context": 118,
+        "time_unix": 1793497594.7974846,
+        "sequence": 2883,
+        "epoch": 0,
+        "record": {
+          "key": "c2dacaf7",
+          "variant": 15,
+          "index": 1,
+          "bits": 1662,
+          "sha256": "f4b8ef19eef0f75694446e8b8c14093fab2abe8dad57a60a4bd9685eafde0a2a",
+          "payload_hex": "619000000010f9af6425e0000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004000000020000000100000000800000004461c348000000040000000200000001000000008000000040000000200000001000000008000000040000000200000001000000008000000040000000200000001000000008000000040000000200000001000000009811c9dc5c00005a0690263fcb6aca8ccc"
+        },
+        "decoded": {
+          "flags": [
+            0,
+            1
+          ],
+          "fields": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 1
+                },
+                {
+                  "offset": "10",
+                  "present": true,
+                  "value": [
+                    [
+                      {
+                        "offset": "420",
+                        "present": true,
+                        "value": [
+                          {
+                            "offset": "0",
+                            "present": true,
+                            "value": 2305843009783291592
+                          },
+                          {
+                            "offset": "8",
+                            "present": true,
+                            "value": 0
+                          },
+                          {
+                            "offset": "c",
+                            "present": true,
+                            "value": [
+                              {
+                                "offset": "0",
+                                "present": true,
+                                "value": 23
+                              },
+                              {
+                                "offset": "4",
+                                "present": true,
+                                "value": [
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 0
+                                    }
+                                  ]
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "offset": "110",
+                            "present": true,
+                            "value": [
+                              {
+                                "offset": "0",
+                                "present": true,
+                                "value": 0
+                              },
+                              {
+                                "offset": "10",
+                                "present": true,
+                                "value": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "offset": "4210",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 1
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": [
+                    [
+                      {
+                        "offset": "38",
+                        "present": true,
+                        "value": [
+                          {
+                            "offset": "0",
+                            "present": true,
+                            "value": 3
+                          },
+                          {
+                            "offset": "4",
+                            "present": true,
+                            "value": [
+                              {
+                                "offset": "0",
+                                "present": true,
+                                "value": 0
+                              },
+                              {
+                                "offset": "4",
+                                "present": true,
+                                "value": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "offset": "43d4",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 20
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": [
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 0
+                      }
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "offset": "4438",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": []
+                }
+              ]
+            },
+            {
+              "offset": "445c",
+              "present": true,
+              "value": 2166136261
+            },
+            {
+              "offset": "4460",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 2147486528
+                },
+                {
+                  "offset": "8",
+                  "present": true,
+                  "value": 11820136970224575283
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "native": [
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/entry-team001/runtime001/native/A-01.json",
+      "sha256": "5600e4c6928e24bf0c358ba62e37795ae2a363e14e6d83939a200229e85a711b",
+      "pid": 71,
+      "process_start_ticks": 502926229,
+      "entries": [
+        {
+          "Unknown00": -1825312683,
+          "Unknown08": 0,
+          "Team": 16
+        }
+      ],
+      "hud_bonus_rows": [],
+      "F15_native_hex": "0000000000000000000000010000000000000000000000002000000021f35ec800000000000000170000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000019333f055000000000000000010000000811c9dc5000000000000000000000000811c9dc50000049400000000a4098ff2dab2a33380aa3d91",
+      "configuration": {
+        "simulation_root": 1610612896,
+        "simulation_state": 1610612904,
+        "indices": [
+          128,
+          96,
+          0,
+          128
+        ],
+        "configuration_handle": "80b1a06d",
+        "configuration_resource": 1882372192,
+        "configuration_offset": 2912,
+        "configuration_address": 1882375104,
+        "configuration_raw_hex": "5acde7cf80aac4842608854bda6b5b0416000000400000000000000040e000000000000000020e1080aa3db30202040000020e4480aa3d910000000000000000ffffffff00020bf480aae2490002093c80aae24100020c2580aa3d8c00000000ffffffff0000000800007f480000000400007f800000000100007f98000000010000000000000001000000000000001100007fb00000000b00007fd800000001000000000000000100000000000000040000809000000096000080d880aaf843",
+        "override_words": [
+          782826392,
+          2166136261
+        ]
+      },
+      "actual_local_metadata_Team": 16
+    },
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/entry-team001/runtime001/native/cleanup-explicit-clear001-01.json",
+      "sha256": "93a522ed96e42615146cf2afedef25b5e311192232c429b091b6c0b1bb81d2f9",
+      "pid": 71,
+      "process_start_ticks": 502926229,
+      "entries": [],
+      "hud_bonus_rows": [],
+      "F15_native_hex": "0000000000000000000000010000000000000000000000002000000021f35ec800000000000000170000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000009333f055000000000000000010000000811c9dc5000000000000000000000000811c9dc500000b4000000000a4098ff2dab2a33380aa3d91",
+      "configuration": {
+        "simulation_root": 1610612896,
+        "simulation_state": 1610612904,
+        "indices": [
+          128,
+          96,
+          0,
+          128
+        ],
+        "configuration_handle": "80b1a06d",
+        "configuration_resource": 1882372192,
+        "configuration_offset": 2912,
+        "configuration_address": 1882375104,
+        "configuration_raw_hex": "5acde7cf80aac4842608854bda6b5b0416000000400000000000000040e000000000000000020e1080aa3db30202040000020e4480aa3d910000000000000000ffffffff00020bf480aae2490002093c80aae24100020c2580aa3d8c00000000ffffffff0000000800007f480000000400007f800000000100007f98000000010000000000000001000000000000001100007fb00000000b00007fd800000001000000000000000100000000000000040000809000000096000080d880aaf843",
+        "override_words": [
+          782826392,
+          2166136261
+        ]
+      },
+      "actual_local_metadata_Team": 16
+    }
+  ],
+  "fixtures": [
+    {
+      "raw_key": 0,
+      "raw_key_hex": "00000000",
+      "bits": 115,
+      "record_hex": "458000000040000000000000002980",
+      "native_decoded": {
+        "flags": [
+          0,
+          1
+        ],
+        "fields": [
+          {
+            "offset": "0",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4210",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "43d4",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4438",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 1
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": [
+                  [
+                    {
+                      "offset": "10",
+                      "present": true,
+                      "value": [
+                        {
+                          "offset": "0",
+                          "present": true,
+                          "value": 0
+                        },
+                        {
+                          "offset": "4",
+                          "present": true,
+                          "value": 0
+                        },
+                        {
+                          "offset": "c",
+                          "present": true,
+                          "value": 19
+                        }
+                      ]
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "offset": "445c",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4460",
+            "present": false,
+            "value": null
+          }
+        ]
+      }
+    },
+    {
+      "raw_key": 322170965,
+      "raw_key_hex": "1333f055",
+      "bits": 115,
+      "record_hex": "458999f82ac0000000000000002980",
+      "native_decoded": {
+        "flags": [
+          0,
+          1
+        ],
+        "fields": [
+          {
+            "offset": "0",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4210",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "43d4",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4438",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 1
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": [
+                  [
+                    {
+                      "offset": "10",
+                      "present": true,
+                      "value": [
+                        {
+                          "offset": "0",
+                          "present": true,
+                          "value": 322170965
+                        },
+                        {
+                          "offset": "4",
+                          "present": true,
+                          "value": 0
+                        },
+                        {
+                          "offset": "c",
+                          "present": true,
+                          "value": 19
+                        }
+                      ]
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "offset": "445c",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4460",
+            "present": false,
+            "value": null
+          }
+        ]
+      }
+    },
+    {
+      "raw_key": 2147483648,
+      "raw_key_hex": "80000000",
+      "bits": 115,
+      "record_hex": "45c000000040000000000000002980",
+      "native_decoded": {
+        "flags": [
+          0,
+          1
+        ],
+        "fields": [
+          {
+            "offset": "0",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4210",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "43d4",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4438",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 1
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": [
+                  [
+                    {
+                      "offset": "10",
+                      "present": true,
+                      "value": [
+                        {
+                          "offset": "0",
+                          "present": true,
+                          "value": 2147483648
+                        },
+                        {
+                          "offset": "4",
+                          "present": true,
+                          "value": 0
+                        },
+                        {
+                          "offset": "c",
+                          "present": true,
+                          "value": 19
+                        }
+                      ]
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "offset": "445c",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4460",
+            "present": false,
+            "value": null
+          }
+        ]
+      }
+    },
+    {
+      "raw_key": 4294967295,
+      "raw_key_hex": "ffffffff",
+      "bits": 115,
+      "record_hex": "45ffffffffc0000000000000002980",
+      "native_decoded": {
+        "flags": [
+          0,
+          1
+        ],
+        "fields": [
+          {
+            "offset": "0",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4210",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "43d4",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4438",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 1
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": [
+                  [
+                    {
+                      "offset": "10",
+                      "present": true,
+                      "value": [
+                        {
+                          "offset": "0",
+                          "present": true,
+                          "value": 4294967295
+                        },
+                        {
+                          "offset": "4",
+                          "present": true,
+                          "value": 0
+                        },
+                        {
+                          "offset": "c",
+                          "present": true,
+                          "value": 19
+                        }
+                      ]
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "offset": "445c",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4460",
+            "present": false,
+            "value": null
+          }
+        ]
+      }
+    }
+  ],
+  "prefix": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/entry-team001/runtime001/server/failed-A-through-clear001.jsonl",
+  "prefix_sha256": "6ba4826a8a5e3c6ea50beed1bcf46e2a911749ddc9d119e287217d67d4d1e8cd",
+  "status": "codec_defect_source_wire_native; no B/A2 or visible Team result",
+  "cleanup": "original explicit empty Entries restored natively"
+}

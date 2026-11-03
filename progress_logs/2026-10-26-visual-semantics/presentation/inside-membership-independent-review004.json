@@ -1,0 +1,206 @@
+{
+  "date": "2026-10-28",
+  "status": "independent_source_and_readonly_guard_review_passed",
+  "canonical_case": "actors::go.bap.VolumeFilterPredicate.Inside",
+  "source_id": "sym_d03b78b84a988536a237f69f",
+  "review_owner": "presentation; support to actors; no actor file edits",
+  "runtime": false,
+  "native_calls_or_writes": false,
+  "serving_build": false,
+  "new_semantic_result": false,
+  "native_source": {
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "source_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/source",
+    "independently_matched_pristine_bytes": [
+      {
+        "file": "volume-filter-inside001/pristine-windows001.json",
+        "sha256": "9fe76dbe14c18288877bdf6563bd4ddd0acde98dd9c26f190e11d347ff125b33",
+        "membership_window": "00156460/352bytes/95a26bcbe69ecb0af38b304711e5f4b160873b9c0e35673538a6a6a7b0369746"
+      },
+      {
+        "file": "volume-filter-inside003/native-contact-conversion-windows001.json",
+        "sha256": "b55b9d8250772ca89c35f7d23454b426efc03358903359678f02ed40d812bb6f"
+      },
+      {
+        "file": "volume-filter-inside003/native-contact-short-lookup-window001.json",
+        "sha256": "fc12727376d6d7ad98ec96317f485352cfba80151410d545897779712975f95a"
+      },
+      {
+        "file": "volume-filter-inside003/native-contact-index-lookup-window001.json",
+        "sha256": "fefc54c0ed33f69d0156ae93b2b64336430c2c8316fca6a65ae96d92753c43bf"
+      }
+    ]
+  },
+  "native_contract": {
+    "membership": "00156460 converts one candidate with001b3ddc; invalidffffffff returnsfalse. It walks cached contact POINTERS and converts each with001c0a8c, returningtrue at the first equal comparisonkey. Whole-list equality, exactlyone matchingcontact and rawGuardian-ID equality are not native prerequisites.",
+    "candidate": "001b3ddc uses full ownedcandidate low13 to read01a203e4 mapping. Resolve mappedkey through01a21cb0+8 data/+c stride/+24 mask. Return fullmappedkey only if resolved+14c!=ffffffff; otherwise follow entityparent+2c and repeat. +14c itself is not thecomparisonkey.",
+    "contact": "At contactpointer+c, packed32 has high16 lookupindex, middlelowbyte type=(word>>8)&ff at bigendian byte+e, separatelowbyte at+f. Type!=0 returnsffffffff. Type0 calls001b3e9c/001c2de0/001c2d18; finalrow is01a204a0+8 storage plus(index&1fff)*(+c stride), and rowword0 is thecomparisonkey.",
+    "sentinel": "Indexffff does not directly returnffffffff: native selects reserved low13 row8191 thenreads rowword0. The diagnostic refuses this unqualified sentinel path and type0 indices>1fff rather than inventingnativefalse or assuming full16 metadata bounds.",
+    "independent_bit_checks": "Six packedword examples used existing PPC rotl32/ppc_mask to verify type/index byte extraction; five candidate values checked exact native low13*4 mapping-address mask."
+  },
+  "reviewed_files": [
+    {
+      "path": "../actors/read_crota_volume_membership.py",
+      "bytes": 10560,
+      "sha256": "4450fc985f29fe4fe63b0c55aef4f58133107f14b306ed21197c886834f9ba27"
+    },
+    {
+      "path": "../actors/read_crota_volume_source.py",
+      "bytes": 7648,
+      "sha256": "d4065038ad9c046420505b188caf55ec36168e5739554bf9cedf550cb99ade3e"
+    },
+    {
+      "path": "../actors/read_crota_volume_inside.py",
+      "bytes": 13889,
+      "sha256": "428330a7029fce6ab33f8c16ef35588136cdb5278eba2f6174011ba0da120a31"
+    },
+    {
+      "path": "../actors/preflight_volume_membership004.py",
+      "bytes": 11054,
+      "sha256": "c44e73276baa89d702a93fe8b76e118dd73b3e71229f58556e1376b0f3819836"
+    },
+    {
+      "path": "../actors/volume-membership-preflight004.json",
+      "bytes": 2711,
+      "sha256": "5dca816297a8e937678425d1f1aca43804e45177eae7f9c02b9f90209f42d211"
+    }
+  ],
+  "guard_review": [
+    "Same full ownedGuardian/character/soloPlayer candidate is derived by unchanged existing owner reader and checked through member_context before/after conversion. Current0/director/PID-start identity remain mandatory.",
+    "Fullentity row+c generation matches each candidate/parent. Atmost8 parents, cycle detection, pointer/stride bounds, pool and mapping/path readbacks fail closed. Parent is not relabeled as ownedGuardian.",
+    "Two fresh coherent vectors are read; each has metadata/raw readback. First-match conversion stops before later unsupported/unvisited entries; allrawentries remain recorded.",
+    "Unrelated listorder/count/storage or duplicate contacts may differ between coherent reads. The held proof substitutes sameownedcandidate path/key and membership, not the rawlist.",
+    "The optional callback runs inside EACH source.observe snapshot. Metadata-only calls retain old strict rawlist comparison; no global source guard is weakened without derivedmembership.",
+    "CLI readiness requires all four internal proofs qualified/membertrue and stable, along with unchanged F33/cache/source/owner controls. Measured host held_observation retains exact derivedkey/path/member rather than masking it.",
+    "Final pool/source/repeatedcandidate/context checks run in finally after mappingrefusal. All rawobservations and refusaldetails remain in result. These limits are a boundedreader domain, not new native predicate meanings."
+  ],
+  "actual_test_execution": {
+    "command": "python3 progress_logs/2026-10-26-visual-semantics/actors/preflight_volume_membership004.py <exclusive-output>",
+    "unchanged_actor_report_sha256": "5dca816297a8e937678425d1f1aca43804e45177eae7f9c02b9f90209f42d211",
+    "actor_cases": [
+      {
+        "case": "big-endian-middle-type-byte-and-upper16-index",
+        "outcome": "member true"
+      },
+      {
+        "case": "unrelated-before",
+        "outcome": "same owned membership/key/path"
+      },
+      {
+        "case": "unrelated-after",
+        "outcome": "same owned membership/key/path"
+      },
+      {
+        "case": "duplicates",
+        "outcome": "same owned membership/key/path"
+      },
+      {
+        "case": "reordered",
+        "outcome": "same owned membership/key/path"
+      },
+      {
+        "case": "owned-first-later-unsupported",
+        "outcome": "same owned membership/key/path"
+      },
+      {
+        "case": "owned-match-removed",
+        "outcome": "valid false; held-positive guard rejects"
+      },
+      {
+        "case": "candidate-key-change-even-if-member-true",
+        "outcome": "held candidate guard rejects"
+      },
+      {
+        "case": "parent-fallback-mapffff",
+        "outcome": "correct full parent key; parent is not relabeled owned"
+      },
+      {
+        "case": "parent-fallback-gateffff",
+        "outcome": "correct full parent key; parent is not relabeled owned"
+      },
+      {
+        "case": "unrelated-addition-and-storage-between-coherent-lists",
+        "outcome": "same membership"
+      },
+      {
+        "case": "actual-inner-observe-integration",
+        "outcome": "unrelated list accepted; owned removal changes held state"
+      },
+      {
+        "case": "unsupported-before-match",
+        "refusal": "type0/indexffff reserved-row behavior is outside this positive guard domain",
+        "final_rechecks_retained": true
+      },
+      {
+        "case": "high-full16-index",
+        "refusal": "contact index exceeds narrow guard domain; native full16 metadata bounds are unqualified",
+        "final_rechecks_retained": true
+      },
+      {
+        "case": "invalid-candidate-never-matches-invalid",
+        "refusal": "missing or cyclic candidate parent chain",
+        "final_rechecks_retained": true
+      },
+      {
+        "case": "parent-cycle",
+        "refusal": "missing or cyclic candidate parent chain",
+        "final_rechecks_retained": true
+      },
+      {
+        "case": "parent-generation-mismatch",
+        "refusal": "full candidate/parent entity generation changed",
+        "final_rechecks_retained": true
+      },
+      {
+        "case": "bounded-parent-depth",
+        "outcome": "refused"
+      },
+      {
+        "case": "guardian-drift",
+        "outcome": "final context refuses"
+      },
+      {
+        "case": "current-drift",
+        "outcome": "final context refuses"
+      }
+    ],
+    "additional_actual_helper_tail_cases": [
+      {
+        "case": "owned-mapping-drift",
+        "refusal": "membership final owner/current/source/pool recheck refused: candidate_after changed",
+        "qualified": false,
+        "final_context_retained": true,
+        "raw_lists_retained": 2,
+        "rechecks": [
+          "candidate_after changed"
+        ]
+      },
+      {
+        "case": "candidate-pool-drift",
+        "refusal": "membership final owner/current/source/pool recheck refused: pools_after changed",
+        "qualified": false,
+        "final_context_retained": true,
+        "raw_lists_retained": 2,
+        "rechecks": [
+          "pools_after changed"
+        ]
+      },
+      {
+        "case": "physical-handle-drift",
+        "refusal": "membership final owner/current/source/pool recheck refused: source_after: RuntimeError('fixed volume physical handle changed before resolution')",
+        "qualified": false,
+        "final_context_retained": true,
+        "raw_lists_retained": 2,
+        "rechecks": [
+          "source_after: RuntimeError('fixed volume physical handle changed before resolution')"
+        ]
+      }
+    ],
+    "tail_report_sha256": "2632cd0906b696ebe6fbf8efa2c7be8eb937f89570b945077bc61c3463158b69",
+    "total_cases": 23,
+    "scope": "Synthetic memory fixtures through actual reviewed helper and actual inner source.observe callback; no retrospective003 membership, liveowner, packet or visibleShielded proof."
+  },
+  "execution_prerequisites": "Actors must use existing thin deployed actualUID/mount import/hash check for newread_crota_volume_membership.py and its unchanged source/CLI dependencies. Fresh sameownedcandidate/source membership and actual readable Shielded baseline still gate the existing authorized contrast. No new serving build/framework required by this review.",
+  "canonical_status_changes": false,
+  "inventory_edits": false
+}

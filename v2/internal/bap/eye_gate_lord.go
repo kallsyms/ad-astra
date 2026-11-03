@@ -60,8 +60,8 @@ func eyeGateLordDefinition() activityDefinition {
 		},
 	}
 	definition.Checkpoints = spec.checkpointPolicy(eyeGateLordSelection, map[string]checkpointEncounter{
-		"campus": {Scene: checkpointScenePolicy{Index: 168, Registry: storyCommonRegistry, EntryPhaseIndex: 1, SpawnPointName: gateLordCheckpointSpawn}, Phases: []string{"clear-campus", "find-steps"}},
-		"steps":  {Scene: checkpointScenePolicy{Index: 104, Registry: storyCommonRegistry, EntryPhaseIndex: 2, SpawnPointName: gateLordCheckpointSpawn}, Phases: []string{"ascend-steps", "summon", "kill-gate-lord"}},
+		"campus": {Scene: checkpointScenePolicy{Index: 168, Registry: storyCommonRegistry, EntryPhaseIndex: 1, SpawnGroupName: gateLordCheckpointSpawn}, Phases: []string{"clear-campus", "find-steps"}},
+		"steps":  {Scene: checkpointScenePolicy{Index: 104, Registry: storyCommonRegistry, EntryPhaseIndex: 2, SpawnGroupName: gateLordCheckpointSpawn}, Phases: []string{"ascend-steps", "summon", "kill-gate-lord"}},
 	}, 4*time.Second, gateLordLifetime)
 	return definition
 }
@@ -242,7 +242,7 @@ func gateLordApplyCheckpointSpawn(life *ActivityLifetimeState, state map[string]
 		}
 	}
 	if index >= 0 && life.MapBubble == index>>3 {
-		checkpointScenePolicy{Index: index, SpawnPointName: gateLordCheckpointSpawn}.applySpawnOverride(life)
+		checkpointScenePolicy{Index: index, SpawnGroupName: gateLordCheckpointSpawn}.applySpawnOverride(life)
 	}
 }
 

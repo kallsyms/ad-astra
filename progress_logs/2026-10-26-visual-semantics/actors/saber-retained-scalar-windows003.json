@@ -1,0 +1,76 @@
+{
+  "ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "windows": [
+    {
+      "start": "00c6d4a0",
+      "bytes": 8,
+      "role": "setter SIMD lower and upper bounds",
+      "sha256": "c5bf50b6b87fe89e8e9dcb7319120bf9d063fdb55ad1d06c35b72c7eee024ad5",
+      "raw_hex": "c2c8000042c80000"
+    },
+    {
+      "start": "01884e48",
+      "bytes": 32,
+      "role": "scalar callback OPDs",
+      "sha256": "25730cd77ed132c546b22c49d9b8da56e687557e3af110f33aa60ad6314a1b12",
+      "raw_hex": "00c6d3e80189179800c6d4a80189179800c6d6280189179800c6d76401891798"
+    },
+    {
+      "start": "0028fd30",
+      "bytes": 160,
+      "role": "registry property initializer window",
+      "sha256": "96766d773abe4953e52aaed52810a641f1f74a6a3668bab396c0dd6ecf303990",
+      "raw_hex": "80a7f3103ce0018e908807748086000080c9f3183d20018e908807808085000080a7f31c3ce0018e9088078c8086000080c9f3203d20018e908807988085000080a7f3243ce0018e908807a48086000080c9f3283d20018e908807b08085000080a7f3343ce0018e908807bc8086000080c9f33c3d20018e908807c88085000080a7f3443ce0018e908807d48086000080c9f34c3d20018e908807e080850000",
+      "instructions": [
+        "0028fd30 lwz       r5, -0xcf0(r7)",
+        "0028fd34 lis       r7, 0x18e",
+        "0028fd38 stw       r4, 0x774(r8)",
+        "0028fd3c lwz       r4, 0(r6)",
+        "0028fd40 lwz       r6, -0xce8(r9)",
+        "0028fd44 lis       r9, 0x18e",
+        "0028fd48 stw       r4, 0x780(r8)",
+        "0028fd4c lwz       r4, 0(r5)",
+        "0028fd50 lwz       r5, -0xce4(r7)",
+        "0028fd54 lis       r7, 0x18e",
+        "0028fd58 stw       r4, 0x78c(r8)",
+        "0028fd5c lwz       r4, 0(r6)",
+        "0028fd60 lwz       r6, -0xce0(r9)",
+        "0028fd64 lis       r9, 0x18e",
+        "0028fd68 stw       r4, 0x798(r8)",
+        "0028fd6c lwz       r4, 0(r5)",
+        "0028fd70 lwz       r5, -0xcdc(r7)",
+        "0028fd74 lis       r7, 0x18e",
+        "0028fd78 stw       r4, 0x7a4(r8)",
+        "0028fd7c lwz       r4, 0(r6)",
+        "0028fd80 lwz       r6, -0xcd8(r9)",
+        "0028fd84 lis       r9, 0x18e",
+        "0028fd88 stw       r4, 0x7b0(r8)",
+        "0028fd8c lwz       r4, 0(r5)",
+        "0028fd90 lwz       r5, -0xccc(r7)",
+        "0028fd94 lis       r7, 0x18e",
+        "0028fd98 stw       r4, 0x7bc(r8)",
+        "0028fd9c lwz       r4, 0(r6)",
+        "0028fda0 lwz       r6, -0xcc4(r9)",
+        "0028fda4 lis       r9, 0x18e",
+        "0028fda8 stw       r4, 0x7c8(r8)",
+        "0028fdac lwz       r4, 0(r5)",
+        "0028fdb0 lwz       r5, -0xcbc(r7)",
+        "0028fdb4 lis       r7, 0x18e",
+        "0028fdb8 stw       r4, 0x7d4(r8)",
+        "0028fdbc lwz       r4, 0(r6)",
+        "0028fdc0 lwz       r6, -0xcb4(r9)",
+        "0028fdc4 lis       r9, 0x18e",
+        "0028fdc8 stw       r4, 0x7e0(r8)",
+        "0028fdcc lwz       r4, 0(r5)"
+      ]
+    }
+  ],
+  "unmapped_BSS": {
+    "address": "01ab2e90",
+    "limit": "Registry wrapper storage is not file-backed; no current installed root pointer is inferred."
+  },
+  "preserved_offline_read_limits": [
+    "Initial ELF32 assumption refused before windows were written; corrected to ELF64.",
+    "BSS raw read refused; no zero or installed runtime metadata is invented."
+  ]
+}

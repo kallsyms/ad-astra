@@ -1,0 +1,256 @@
+{
+  "id": "source1-scalar013-independent-readiness108",
+  "status": "PASS finite source/whole-output readiness review; native scalar use and visible result pending",
+  "review_owner": "identity",
+  "worker_owner": "equipment; sole future runtime controller",
+  "scope": "Source1 RuntimeUnlockValue.Value at fixedID433,200/0/200 only. No ID experiment, source37 meaning, Source7 equivalence or native/result grade.",
+  "canonical_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "independently_verified_supplied_spans": [
+    {
+      "name": "source1_dispatch",
+      "VA": "013c2ec4",
+      "bytes": 4,
+      "PT_LOAD_file_offset": 20655812,
+      "sha256": "52eb8b21a52dc38b9337818cc5c94639cff85b2de6747542b03bf77c405becf8"
+    },
+    {
+      "name": "source1_scalar_copy",
+      "VA": "00c5b914",
+      "bytes": 124,
+      "PT_LOAD_file_offset": 12892436,
+      "sha256": "42d1129866415890df30a0b68ebd958ec92e2039156ef40007c5930b9d12b181"
+    },
+    {
+      "name": "default_order",
+      "VA": "00c5b9d0",
+      "bytes": 120,
+      "PT_LOAD_file_offset": 12892624,
+      "sha256": "9b1a326b54c7c1336aada71c49a1992e8a284e3dab0c670ef8bb6a24971b8bed"
+    },
+    {
+      "name": "case0_scalar_overrides",
+      "VA": "00c5b49c",
+      "bytes": 152,
+      "PT_LOAD_file_offset": 12891292,
+      "sha256": "41864e3665d7797bfa94bd8bc6a505cc2cb4ac5a9dc76187f8f76dd92ae798f5"
+    },
+    {
+      "name": "compact_present_pairs",
+      "VA": "00c5bd44",
+      "bytes": 144,
+      "PT_LOAD_file_offset": 12893508,
+      "sha256": "badec30e172606b4f0615ddbff85d532f7fbc0090fb54f9747b49a95478b3d41"
+    },
+    {
+      "name": "scalar_lookup",
+      "VA": "00c5c014",
+      "bytes": 40,
+      "PT_LOAD_file_offset": 12894228,
+      "sha256": "3ec5fab99c2dcf93aec3fcdd1721655eb215024dfc131016fa613f5d795d7953"
+    },
+    {
+      "name": "opcode10",
+      "VA": "00c5cc8c",
+      "bytes": 108,
+      "PT_LOAD_file_offset": 12897420,
+      "sha256": "6da29fcf6434955271c259ffa353bab4b6e03ab8c64001d5e2d3f123b4fe97eb"
+    }
+  ],
+  "additional_bounded_mapped_windows": [
+    {
+      "name": "dispatch_guard_and_table_base",
+      "start": "00c5b0c0",
+      "stop": "00c5b0fc",
+      "PT_LOAD_file_offset": 12890304,
+      "sha256": "e2dffe4dcc6968993665a5adac4f23df58bbc6e0483d4f9a3a8e7bc16e8c9b81"
+    },
+    {
+      "name": "source_table0_through12",
+      "start": "013c2ec0",
+      "stop": "013c2ef4",
+      "PT_LOAD_file_offset": 20655808,
+      "sha256": "6d1762bb7fc081ef59b3793604f37c03a6dbd958d7ae06450b7c1eeff5342dc6"
+    },
+    {
+      "name": "default_order_storage",
+      "start": "00c5b9ec",
+      "stop": "00c5ba48",
+      "PT_LOAD_file_offset": 12892652,
+      "sha256": "7109ba3236768633fb49d85bf6eb9c3f1c628587ce0c8304b9df832b801ff3a4"
+    },
+    {
+      "name": "default_source_call",
+      "start": "00c5bb58",
+      "stop": "00c5bb98",
+      "PT_LOAD_file_offset": 12893016,
+      "sha256": "a6652ff5de83e231783b4c7c3b8bf0e590638afa06296a49ea56e6f2ce2654d2"
+    },
+    {
+      "name": "source12_derived_scalar_write",
+      "start": "00c5b534",
+      "stop": "00c5b618",
+      "PT_LOAD_file_offset": 12891444,
+      "sha256": "22d3d9ba65ffa0b7ddd0d4aa4d6d6d9954b952a2ef9428c3543f0974a648b144"
+    },
+    {
+      "name": "special_source3_flag_merge",
+      "start": "00c5bca4",
+      "stop": "00c5bd44",
+      "PT_LOAD_file_offset": 12893348,
+      "sha256": "0552a1e20f9376a08fc244ed64966a68589cdce2f2127757e03202a74b944b9b"
+    },
+    {
+      "name": "vendor_condition_evaluator_call",
+      "start": "00c5f1dc",
+      "stop": "00c5f240",
+      "PT_LOAD_file_offset": 12906972,
+      "sha256": "2637ef2527222622621a713fb460523fe66313d1932c2f5c055e64273ee7b47b"
+    },
+    {
+      "name": "predicate_to_current_compact_state",
+      "start": "00c5cfd0",
+      "stop": "00c5d008",
+      "PT_LOAD_file_offset": 12898256,
+      "sha256": "0e23a4e31f07b8e153cdaeefb575242ac8246c922af3f779aa59f45b712c7176"
+    }
+  ],
+  "native_source_findings": [
+    "The actual c5b068 dispatcher checks source<=12, loads13c2ec0+4*source and branches to that word. Its exact entries are0:c5b49c,1:c5b914,3:c5b11c,4:c5b0fc,7:c5b2d8,12:c5b534. Source1 is not a label inferred from a nearby offset or source0/4 history name.",
+    "Pristine80801941 field4 is at object+108. Its counted wrapper80804ee0 has6-bit count and array80805bc4 capacity50,stride8,child80801a3c; child signed16 ID at0 and signed32 Value at4 with presence/bias metadata. This agrees with source1 count+108,ID+10c,Value+110 and stride8; current37/2 plus433 use legal bounded runtime IDs.",
+    "c5b95c..98c sign-extends the explicit runtime ID, writes presence1 at temporary+2000+8*ID and the exact32-bit Value at+2004+8*ID. Value0 is still present and overwrites an earlier value; it is not omission. General invalid/out-of-range native-write safety is not claimed.",
+    "c5b9d0 actually stores and iterates12/3/1/0.12 can compute earlier scalar values through source definitions;3 has its own special two-flag merge. Neither is equated with Source7.1 applies after them;0 can subsequently overwrite IDs from selected explicit+6ae8/+6aec/+6af0.",
+    "The final compactor copies present temporary pairs to the distinct evaluated scalar array+2000+4*runtime. Opcode10 sign-extends the low16 operand, calls c5c014 and reads only unsigned runtime<2048, returning0 outside that domain.",
+    "The retained raw vendor80a633ba row was independently rehashed and its actual event0 array/expression decoded again: scalar433==200 AND(scalar435==0 AND NOTflag5931). Vendor event selection calls c5cfd0, which obtains the current compact state via c3467c+4 and invokes the same opcode evaluator. This does not establish the live current selected object/cache or other vendor branches."
+  ],
+  "raw_Xander_row": {
+    "path": ".d1/automatic-quest-vendor-20261014-sol/tags/80a633ba_ref-8080171c_type-10_subtype-00.bin",
+    "bytes": 55960,
+    "sha256": "7575324ad231043c01cb66495cf39a8dc88b7768ae92a0cf21628137d06123ad",
+    "event0_expression_offset": 55616,
+    "steps": [
+      [
+        10,
+        433
+      ],
+      [
+        11,
+        200
+      ],
+      [
+        8,
+        4294967295
+      ],
+      [
+        10,
+        435
+      ],
+      [
+        11,
+        0
+      ],
+      [
+        8,
+        4294967295
+      ],
+      [
+        1,
+        5931
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        4,
+        4294967295
+      ],
+      [
+        4,
+        4294967295
+      ]
+    ],
+    "durable_prior_proof": "equipment/native-values-input008/source-proof001.json"
+  },
+  "independent_whole_output_check": {
+    "actual_producer_oracle_sha256": "af1d6d4512e3b38934b861975a003312e93a681034bb279b67a32ce9e2a58d0b",
+    "schema_source": "Pristine NativeSchemaReader, no Go serializer used for decoding",
+    "generated_replies": 6,
+    "selected_companions": 126,
+    "asserted_phases_and_values": [
+      "A:200",
+      "B:0",
+      "A2:200"
+    ],
+    "summary_schema": "80801827",
+    "profile_schema": "80801825",
+    "exact_companions": "Original37/2, fixed disclosed1793567000 clock and every other decoded reply leaf held; A bytes equalA2. Complete selected bodies byte-identical across all phases, exact selectedkey2000000021f35ec8, source25=200/history1530raw1; selected explicit override field15 absent on wire.",
+    "sole_AB_leaf": "Second Source1 pair433 Value; full generated and all selected records consumed with zero padding.",
+    "scope": "Real typed builder output and guards offline; no claim of actual socket/native delivery or native override-cache count."
+  },
+  "private_adapter_review": [
+    "Only summary/profile use the fixed cold helper; phase absent preserves ordinary generation. Fixed A/A2=200,B=0 atID433; unknown phase/clock refuses. Original37/2 is checked before append.",
+    "The existing response request path passes its context. Per-message guard retains original deadline (min request,5s), exact Session pointer/closed/role/account/selected target, full identity/active972d/source25/history baseline and validates again before encryption. Bootstrap intentionally permits the preselected DB target before01f8; normal native readiness still required.",
+    "Inspected focused actual expired/frozen-message, changed underlying source25 and foreign/retired stream controls; zero transport/encryption on those refusals. The5s bound is guard-admission timing, not a recall guarantee after bytes leave; no durable server-state mutation is part of this private projection."
+  ],
+  "blocking_findings": [],
+  "open_boundaries_not_new_gates": [
+    "Actual Xander A sensitivity plus qualified normal own account/selected character and active972d must precede B interpretation. Runtime435 has no recovered source mapping; raw flag5931 maps character_history1530 in the retained context, distinct from Source1 flag statuses.",
+    "Whole-wire selected field15 absence is not a native cache read or proof of zero explicit Source0 override count. Preserve that limitation and diagnose a non-effect rather than widening/guessing namespaces or mutating caches.",
+    "The current proof does not independently exercise ID semantics. Switching433\u2192737 at fixedValue200 can be insensitive when another earlier path supplies433=200; any future ID contrast needs its own meaningful baseline. Owner currently defers ID.",
+    "No Source1/7 identity, source37 meaning, scalar435 source, all-ID units, cold-to-hot behavior or final native visibility is inherited from this review."
+  ],
+  "reviewed_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/source-prerequisites001.json",
+      "bytes": 8921,
+      "sha256": "32f966a091b7ab77a05c6da671c6977498bece5bfd98579bbaa6bb57078d1d71"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/validation003.json",
+      "bytes": 1853,
+      "sha256": "d56072a063e62590a8479e8fac449f2799ee9988876fae882b54762516f00854"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/native-oracle002.json",
+      "bytes": 37626,
+      "sha256": "bf3d5ff783b1f632f366a332b53dfcac44273a9f0512953f55acf74daf8d5726"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/oracle001.json",
+      "bytes": 119714,
+      "sha256": "af1d6d4512e3b38934b861975a003312e93a681034bb279b67a32ce9e2a58d0b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/decode_oracle002.py",
+      "bytes": 5212,
+      "sha256": "65156ef7f4a44f7234145b747552283e2e458313d5c2497f372d47918616b703"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/private-adapter001.patch",
+      "bytes": 3092,
+      "sha256": "fb3ad7a1aee669b5be733ac357c4ffde57d2811a787a6201e566c3d1ffc7c384"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/source1_scalar013.go.txt",
+      "bytes": 4854,
+      "sha256": "ecc3db8ae712b24e7f3e82dab5349587cdfe43ddbba7795961c0248c0212526b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/source1_scalar013_test.go.txt",
+      "bytes": 6266,
+      "sha256": "8b94b97e6c6cea643530334dc154b6596a74849b64e007c38d73fef4ad9b6573"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/generated_responses.go.private.txt",
+      "bytes": 2674,
+      "sha256": "a81e02ed788518ce2eb3e3f64c2261e28ab272fe237f47d5341e6b1f00da506d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/server.go.private.txt",
+      "bytes": 76095,
+      "sha256": "ec1830653053d119d3f296fbd80708eec09ebd9e1b5550a01215a57258c46c02"
+    }
+  ],
+  "validation": "Independently mapped/hashed all7 provided spans from canonical PT_LOADs; decoded relevant additional PPC windows, verified actual schema descriptors and raw vendor expression; separately decoded all6 actual returned messages and126 selected companions, exact leaf difference and before/restore equality. Existing focused/staticcheck/build receipt inspected; no Go rerun, runtime/control/project ownership or source/owner/ledger mutation.",
+  "grade_change": false
+}

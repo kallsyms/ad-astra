@@ -1,0 +1,53 @@
+{
+  "experiment_id": "eq-weapon-slots-post-block-stall-001",
+  "semantic_cases": [],
+  "result": "native_ui_stall_after_frozen_weapon_pairs_before_new_discovery_control",
+  "client_pid": 182966,
+  "main_session": "main-b051cdb4-6ecf-4ac7-9972-38b4c7cd2d90",
+  "effective_audio": "Verified Null, unchanged",
+  "last_settled_result": "eq-weapon-slots-001; native request/success and original restored tooltips 639/640 frozen independently",
+  "failed_controls": [
+    {
+      "label": "641-discovery-baseline-orbit",
+      "action": "Circle",
+      "sha256": "51aaff8deb6c15387982f38d726749d10cc90c1d1dd9f8fdebd98933d13de41a"
+    },
+    {
+      "label": "642-discovery-baseline-Character",
+      "action": "Start",
+      "sha256": "51aaff8deb6c15387982f38d726749d10cc90c1d1dd9f8fdebd98933d13de41a"
+    },
+    {
+      "label": "643-discovery-baseline-Inventory",
+      "action": "R1",
+      "sha256": "51aaff8deb6c15387982f38d726749d10cc90c1d1dd9f8fdebd98933d13de41a"
+    },
+    {
+      "label": "644-discovery-baseline-Settings",
+      "action": "R1",
+      "sha256": "51aaff8deb6c15387982f38d726749d10cc90c1d1dd9f8fdebd98933d13de41a"
+    }
+  ],
+  "observations": [
+    "All four bounded control captures have identical PNG bytes and remain on Calcutta tooltip. Original 640 precedes them and has a different hash, so it is not claimed identical.",
+    "PINE still reports running, the owned game window is focused, no dialog exists and no other control helper remains.",
+    "No new discovery capture or 7/3/7 mutation has started. Source 614/616 prepared legacy 7 and current equipment remain unchanged."
+  ],
+  "owned_closed_log": {
+    "path": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/client/pid182966-closed/RPCS3.log",
+    "bytes": 23140822,
+    "sha256": "011d3a9ed683012b907252c46f3ecd47d0f0e872650c2d5e509ba2d91ebb382b"
+  },
+  "owned_DB_backup": {
+    "path": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-weapon-slots-post-block-stall-001/pre-restart-server.sqlite",
+    "bytes": 589824,
+    "sha256": "c1e0fd0e04166682db41e55ae3148158a215e492a53c9f2f6b76cbd539518ff2"
+  },
+  "config_sha256": "921091eb545a0591cebe45580df57d7fd52bb351b9217daa084b901ea0c0425c",
+  "teardown": "Standard rpcs3ctl stopped only PID 182966, then status verified no RPCS3 process. Closed log/config/stdout preserved on owned host. Server/DB retained.",
+  "limits": [
+    "No cause attributed to audio, input lifecycle, idle policy, fixture grants or item fields.",
+    "Completed Special/Heavy A/B/A evidence remains separate.",
+    "Fresh full-history baseline and discovery contrasts remain pending."
+  ]
+}

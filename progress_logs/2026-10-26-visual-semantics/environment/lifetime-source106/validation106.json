@@ -1,0 +1,37 @@
+{
+  "status": "PASS offline controls only",
+  "methods": 10,
+  "actual_cli_temp_files": true,
+  "wrong_process_zero_PINE": true,
+  "source_proof_regeneration_byte_identical": true,
+  "canonical_boot_equal_spans": 34,
+  "source_guard_words": 99,
+  "valid_outside_fixture_budget": {
+    "calls": 430,
+    "scalar_values": 866
+  },
+  "limits": {
+    "seconds": 5,
+    "calls": 1800,
+    "scalar_values": 6000,
+    "retries": 0
+  },
+  "runtime": false,
+  "writes": 0,
+  "guest_calls": 0,
+  "pins": {
+    "environment/lifetime-source106/read_source106.py": "7f10ae9c2ed3cb3625ea580688946697e0121e0f18f7f4f4825a9fc07848d40f",
+    "environment/lifetime-source106/test_source106.py": "2aadc15587bb62b7ce7c602a9fa5fd980ed645fe3c8ca0837766d43d410d7137",
+    "environment/lifetime-source106/seal_source106.py": "f05c6c55a59ac9a1de6effa394657cf01387862dbdfe9d439814e2cae4c11552",
+    "environment/lifetime-source106/source106.json": "d4aa40d87acf19d27fa80afe16ad75d8ce4a9886455ac5086b4186ed0413877d",
+    "environment/lifetime-source106/controls106.log": "b80d9f5d28197e4edbfb7193a8d825f7423f4f724b78d697f604cf557b780b66",
+    "actors/volume-filter-source-review001.json": "a36470144049cc0194ac791f84b877f741a66e3c6e4b5b73aca078cf78ce9853",
+    "actors/volume-filter-native-windows001.json": "9fe76dbe14c18288877bdf6563bd4ddd0acde98dd9c26f190e11d347ff125b33",
+    "actors/volume-inside-native-summary004.json": "378f449c1ad124c607c9e0773e27eebc64dfb1af9b8b4e16314685789fd422ce",
+    "actors/preflight_volume_membership004.py": "c44e73276baa89d702a93fe8b76e118dd73b3e71229f58556e1376b0f3819836",
+    "actors/preflight_crota_volume_source001.py": "0147834e36d7735952b464e71b47bf0fac67455edd7a9730f4191f146352f2f1",
+    "environment/lifetime-consumers049/consumer-review049.json": "94ea7e911c26ae3e7a850b85a49b7d6e18aee4471195778199132be3afc521b5",
+    "environment/lifetime-consumers049/native-source049.json": "8d35ec22479aab2190f28a9e9c54b7c9454f56b574dedba51d89cbd73ac858d1"
+  },
+  "failures_preserved": "Initial synthetic fixture omitted F16 header word0; one test-edit placement briefly misplaced deadline assertions. Both were corrected before final10method run; no native calls or artifacts depended on the failed controls."
+}

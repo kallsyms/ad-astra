@@ -1,0 +1,109 @@
+{
+  "date": "2026-10-27",
+  "status": "source-review-proposals-no-dynamic-promotion",
+  "evidence": [
+    "spawn-slice-native-review.md",
+    "spawn-slice-native-receipt.json",
+    "spawn-group-rename.patch",
+    "spawn-group-rename-files.json"
+  ],
+  "rows": [
+    {
+      "source_id": "sym_3f61b0d3b373e06869d07ac6",
+      "semantic_case_id": "ENV.FIELD.ActivityLifetimeState.SpawnOverrideSlice",
+      "classification": "source-supported-native-applicability-guard",
+      "dynamic_status": "not-run",
+      "scope": "A nonempty F16 group override applies only for an explicit slice equal to native Current. The scalar is not passed as a table selector; absent, -1 or mismatched override uses per-player group +580. Independent visible effect remains unverified.",
+      "native_addresses": [
+        "00c0849c",
+        "00c08540",
+        "003a9c00",
+        "0014dce4",
+        "000dfa98",
+        "003a9c44"
+      ],
+      "limits": [
+        "No slice mismatch trial or field promotion.",
+        "Actual per-player fallback value in a fresh Council admission remains unqualified.",
+        "Fixed slice32 in the accepted group trial is supporting context only."
+      ]
+    },
+    {
+      "source_id": "sym_1a1a2fbc002a4d14e881091a",
+      "semantic_case_id": "ENV.FIELD.ActivityLifetimeState.SpawnPointName",
+      "current_source_name": "ActivityLifetimeState.SpawnGroupName",
+      "classification": "current-source-name-alias",
+      "dynamic_status_preserved": true,
+      "scope": "Hash equality filters a group of authored candidate rows, not a unique point. Existing scoped Council/Hall causal result retains its original case/source IDs.",
+      "native_addresses": [
+        "00c16b04",
+        "00c168c0",
+        "00c168cc"
+      ],
+      "limits": [
+        "Preserve legacy JSON key SpawnPointName.",
+        "No change to original result scope or wire values."
+      ]
+    },
+    {
+      "source_id": "sym_319041163ae50b7172618fed",
+      "semantic_case_id": "ENV.FIELD.ActivityLifetimeState.SpawnPointName",
+      "current_source_name": "checkpointScenePolicy.SpawnGroupName",
+      "classification": "current-source-name-alias",
+      "dynamic_status_preserved": true,
+      "scope": "Checkpoint producer copies the named group and full slice into lifetime state. Existing JSON key preserved.",
+      "native_addresses": [],
+      "limits": [
+        "Typed forwarding does not qualify every checkpoint policy or group."
+      ]
+    },
+    {
+      "source_id": "sym_9feff15915097de4ccfe8c79",
+      "semantic_case_id": "ENV.FIELD.GlobalActivityState.InsertionPoint",
+      "classification": "source-supported-paired-initial-controller-baseline",
+      "dynamic_status": "not-run",
+      "scope": "Global+54 index is read with +58 key by bootstrap at00352678/7c. Controller/launch intent can replace the pair; setter00352138 stores effective index+130 and key+134.",
+      "native_addresses": [
+        "00352678",
+        "00352680",
+        "003526c4",
+        "003526fc",
+        "00352294"
+      ],
+      "limits": [
+        "No current isolated visual result.",
+        "Not equivalent to F16 SpawnOverrideSlice, current loaded-map feedback or package table index."
+      ]
+    },
+    {
+      "source_id": "sym_a16087601c82c78495326255",
+      "semantic_case_id": "ENV.FIELD.GlobalActivityState.SpawnHash",
+      "classification": "source-supported-paired-initial-controller-baseline",
+      "dynamic_status": "not-run",
+      "scope": "Global+58 key follows the same bootstrap pair, possible override and setter to controller+134. Immediate role is paired startup key; actual native spawn-group binding remains unresolved.",
+      "native_addresses": [
+        "0035267c",
+        "003526c4",
+        "003526e4",
+        "003522dc"
+      ],
+      "limits": [
+        "No native group/position meaning inferred from its Go name.",
+        "No established equivalence to per-player+580, F16 group hash or load Current.Hash."
+      ]
+    }
+  ],
+  "table_scope": {
+    "file": "captures/ps3/analysis/20261008-strike-inventory/map-80d6e002-spawns.json",
+    "sha256": "0c8843eb5ee70133839ba06246b67fac6601748fd342a49500098753f881f9c3",
+    "map": 4,
+    "full_slice": 32,
+    "nonempty_base_table": "80d6f19b",
+    "base_point_count": 28,
+    "empty_table": "80d77385",
+    "empty_bindings": 5,
+    "accepted_registered_raid_table": "810b0724",
+    "registered_raid_point_count": 45,
+    "limit": "Destination membership does not establish active layers or that the separate registered raid table can be selected with the F16 slice scalar."
+  }
+}

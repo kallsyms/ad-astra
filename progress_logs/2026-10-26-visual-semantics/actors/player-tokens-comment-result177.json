@@ -1,0 +1,11 @@
+{
+  "id": "actors::source.object_tokens_comment177",
+  "scope": "Comment/formatting only; no behavior or rename. Existing unrelated Level comment is preserved.",
+  "source": "v2/internal/bap/player_sensor_state.go",
+  "before_sha256": "99324ff4bdde35f01c1e924213873177cd9c486616b9a30a74bac3ddc027f4ed",
+  "after_sha256": "f90442a238c8a7d088474008fd6d05b09cc4ac34f1174726cce53591832b5045",
+  "wording": "\t// ObjectTokens is a counted identifier list. Native Hash predicates test\n\t// membership; in the qualified Lair console this gates Deploy Ghost.\n\t// Other token uses remain context-specific. See notes/mission-player-interaction-state.md.\n",
+  "evidence": "player-tokens-result002.json",
+  "root_review": "player-tokens-root-independent-review002.json",
+  "before_reconstruction": "Reverse only the three added comment lines and gofmt the remaining existing field group. The semantic field/type/method text is unchanged."
+}

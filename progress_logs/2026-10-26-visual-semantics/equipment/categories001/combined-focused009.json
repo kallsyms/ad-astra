@@ -1,0 +1,32 @@
+{
+  "started": 1793478385.210111,
+  "source": "/tmp/d1-general-vault-take001/combined-private-source004",
+  "overlay": "/tmp/d1-general-vault-take001/final009/overlay009.json",
+  "overlay_sha256": "b722d34d5402288be571689b6d7c1bf52dd5a01749051505af26303216a38fdf",
+  "build_args": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "-c",
+    "-overlay",
+    "/tmp/d1-general-vault-take001/final009/overlay009.json",
+    "-o",
+    "/tmp/d1-general-vault-take001/final009/bap-tests009",
+    "./v2/internal/bap"
+  ],
+  "build_exit": 0,
+  "test_args": [
+    "/tmp/d1-general-vault-take001/final009/bap-tests009",
+    "-test.parallel=1",
+    "-test.count=1",
+    "-test.timeout=90s",
+    "-test.v",
+    "-test.run=TestNativeTowerServiceSelect|TestSharedTower|TestTowerGracefulLeave|TestTowerHostMigration|TestActivityReconnect|TestMissionReconnect|TestChangeCharacter|TestDeparted|TestLeave|TestOrdinaryStoryWorld|TestOrdinaryPublicManager|TestServiceSelect|TestServiceLease|TestNative(General|Special)Vault"
+  ],
+  "test_exit": 0,
+  "passed_top": 77,
+  "passed_with_subtests": 314,
+  "failures": [],
+  "finished": 1793478445.8204772
+}

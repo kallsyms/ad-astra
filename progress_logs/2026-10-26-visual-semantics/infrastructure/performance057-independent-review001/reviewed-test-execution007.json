@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-env-performance057/overlay007.json",
+    "./v2/internal/bap",
+    "-run",
+    "^TestPerformance057",
+    "-count=1",
+    "-timeout",
+    "3m",
+    "-json"
+  ],
+  "cwd": "/home/nickgregory/d1-env-cinematic-revision048-migration",
+  "environment": {
+    "GOMAXPROCS": "2",
+    "GOTOOLCHAIN": "go1.26.3",
+    "GOFLAGS": "-p=2"
+  },
+  "manifest_sha256": "7bd30e1af19e43fbad9b7c5414a344c301e7694eb88507e6d5f1721f94fae9d8",
+  "overlay_sha256": "9323c3c69463185c4cf8662dc990c405a3d31e33c24dc779ae267137d9078d8b",
+  "verified_source_files": 2556,
+  "begin": 1793515758.6482687,
+  "end": 1793515806.8245962,
+  "returncode": 0,
+  "output_sha256": "d9ad1afb22dcc0d405f5d629633d702cb1f0d3bd972978e545f2f1826caab5ad"
+}

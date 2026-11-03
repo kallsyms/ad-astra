@@ -1,0 +1,47 @@
+{
+  "status": "confirmed initial caller rejects actual Go-shaped receipt on all three actions",
+  "initial_caller": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-fixture057/once057-initial.py.txt",
+    "sha256": "458e5465f2c9a79e0da827f5189de396b88a4c03afca68df2db02f0adf59e5b6"
+  },
+  "source_request_struct": "CaseID            string          `json:\"case_id\"`\n\tAction            string          `json:\"action\"`\n\tScope             string          `json:\"scope\"`\n\tDomain            string          `json:\"domain\"`\n\tExpectedSessionID string          `json:\"expected_session_id\"`\n\tCatalog           string          `json:\"catalog\"`\n\tRegistry          uint32          `json:\"registry\"`\n\tFamily            int             `json:\"family\"`\n\tSensorName        string          `json:\"sensor_name\"`\n\tBaselineID        string          `json:\"baseline_id\"`\n\tField             string          `json:\"field\"`\n\tValue             json.RawMessage `json:\"value\"`\n\tSetupState        json.RawMessage `json:\"setup_state\"`\n\tParameters        json.RawMessage `json:\"parameters\"`\n\tDeadlineUnixMilli int64           `json:\"deadline_unix_milli\"`",
+  "template_sha256": "b1d3689ca5100a993a5c4a62202ad72f68a972e7962de2873e23d8a0cd340a43",
+  "results": [
+    {
+      "action": "inspect",
+      "handoffs": 1,
+      "error": "receipt request/source/binary pairing differs",
+      "missing_from_transmitted_request": {
+        "field": "",
+        "value": null,
+        "setup_state": null,
+        "parameters": null
+      },
+      "no_runtime": true
+    },
+    {
+      "action": "capture",
+      "handoffs": 1,
+      "error": "receipt request/source/binary pairing differs",
+      "missing_from_transmitted_request": {
+        "field": "",
+        "value": null,
+        "setup_state": null,
+        "parameters": null
+      },
+      "no_runtime": true
+    },
+    {
+      "action": "publish",
+      "handoffs": 1,
+      "error": "receipt request/source/binary pairing differs",
+      "missing_from_transmitted_request": {
+        "setup_state": null,
+        "parameters": null
+      },
+      "no_runtime": true
+    }
+  ],
+  "scope": "Actual initial Once.request method with temporary queue/journal and mocked clock only; no Docker/native/Go run. Echo follows all15 no-omitempty fields of the actual shared Go request struct.",
+  "agreed_fix": "Normalize expected receipt echo only; keep transmitted setup_state/parameters omitted because explicit null is nonempty json.RawMessage."
+}

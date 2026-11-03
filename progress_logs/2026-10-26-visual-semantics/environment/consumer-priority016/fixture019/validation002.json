@@ -1,0 +1,88 @@
+{
+  "source_digest": "e04f6356851eadac825d9833ff7f80662a5bfb4e935e9de6e72a56fc1eb13de5",
+  "start": 1793552226.9861403,
+  "checks": [
+    {
+      "check": "race",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^TestSpawn019FrozenPreparationDoesNotReadLiveSession$",
+        "-count=1",
+        "-timeout",
+        "120s",
+        "-v"
+      ],
+      "returncode": 0,
+      "seconds": 82.53591060638428,
+      "log": "/home/nickgregory/d1-visual-semantics-20261026/environment/spawn-slice019/sealed002/race019.log",
+      "log_sha256": "c88d10c67cab624c259fbab3e3ba2a1c56f310fd7e6da371800ee0d65c53539a"
+    },
+    {
+      "check": "staticcheck",
+      "argv": [
+        "/home/nickgregory/d1-visual-semantics-20261026/environment/spawn-slice019/tools/staticcheck-v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "returncode": 0,
+      "seconds": 18.45189905166626,
+      "log": "/home/nickgregory/d1-visual-semantics-20261026/environment/spawn-slice019/sealed002/staticcheck019.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "focused",
+      "argv": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestSpawn019|TestEarnedCaydeStash|TestCaydeStash|TestStoryDelivery|TestStoryReplacement|TestDecodeStorySense)",
+        "-count=1",
+        "-timeout",
+        "180s",
+        "-v"
+      ],
+      "returncode": 0,
+      "seconds": 6.324677228927612,
+      "log": "/home/nickgregory/d1-visual-semantics-20261026/environment/spawn-slice019/sealed002/focused019.log",
+      "log_sha256": "8ff27d5a84d692acc3c61203983a3319849fd5e2affcc00d7e4a008230f31d38"
+    },
+    {
+      "check": "build",
+      "argv": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/home/nickgregory/d1-visual-semantics-20261026/environment/spawn-slice019/bin/d1-v2-server-spawn-slice019-002",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "returncode": 0,
+      "seconds": 2.337832450866699,
+      "log": "/home/nickgregory/d1-visual-semantics-20261026/environment/spawn-slice019/sealed002/build019.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "environment": {
+    "GOMAXPROCS": "2",
+    "GOTOOLCHAIN": "go1.26.3",
+    "GOFLAGS": "",
+    "GOWORK": "off",
+    "CGO_ENABLED": "0"
+  },
+  "binary": {
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/environment/spawn-slice019/bin/d1-v2-server-spawn-slice019-002",
+    "bytes": 121828270,
+    "sha256": "8b3eedd288af4b1e450365b79f36c0ed61d61205be9794d46300d3d46fc73462"
+  },
+  "source_unchanged": true,
+  "end": 1793552338.4558105
+}

@@ -1,0 +1,60 @@
+{
+  "source_base": "/tmp/d1-cooperative-patrol123/source127",
+  "inputs": {
+    "mission_stats.go": {
+      "sha256": "9f865ec5e564a0fa539fe7a0c06ff475145cea2c8a75c6792724de3c8738dbb7",
+      "bytes": 18613
+    },
+    "mission_player_initial.go": {
+      "sha256": "a3e2e0451f7ea939dac7f6f806654089e0e6a3e640dfdfe4e380463a81184172",
+      "bytes": 2143
+    },
+    "checkpoint_player.go": {
+      "sha256": "1dc7972af0295bf02d6817128c717b8666e3f82f3fab374189f8e1f716892516",
+      "bytes": 9190
+    },
+    "mission_stats_layout_test.go": {
+      "sha256": "52ad0feb6a53cf88bd79f2c482df3c5a191805738f5436f60ff732a7782142a7",
+      "bytes": 7407
+    },
+    "testdata/crotas_end_scoreboard.json": {
+      "sha256": "2058353befb58409136f76b1e7d64b781acdd6fb514749ea136e3d38887b1f2b",
+      "bytes": 4327
+    }
+  },
+  "checks": [
+    {
+      "name": "focused",
+      "argv": [
+        "taskset",
+        "-c",
+        "30,31",
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p=2",
+        "./v2/internal/bap",
+        "-run",
+        "Test(Crotas|MissionStatisticLayout|MissionStats|MissionParticipantCompletion|GuardianCommonRecord)",
+        "-count=1",
+        "-v"
+      ],
+      "exit": 0,
+      "elapsed": 50.06418061256409
+    },
+    {
+      "name": "bap",
+      "argv": [
+        "taskset",
+        "-c",
+        "30,31",
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p=2",
+        "./v2/internal/bap",
+        "-count=1"
+      ],
+      "exit": 1,
+      "elapsed": 395.24423384666443
+    }
+  ]
+}

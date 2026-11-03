@@ -1,0 +1,58 @@
+{
+  "id": "checkpoint-personal-death-independent-source-review035",
+  "verdict": "No source blocker found for the exact six-line guard; owner validation remains separate.",
+  "read_only_review": true,
+  "production_scope": {
+    "single_path": "v2/internal/bap/mission_checkpoint_hooks.go",
+    "pure034_preimage_sha256": "cc74d02ec4886e556dc8144c71578f97ac57bf0cc509670be660e86b2a607454",
+    "exact_six_line_deletion_recovers_preimage": true,
+    "new_locks_timers_writers_or_native_effects": false
+  },
+  "findings": [
+    "Guard runs after the existing group.checkpointAttempt branch, so party barrier/preflight and partial-countdown retry paths remain ahead of the new solo no-op.",
+    "Solo checkpointSession.prepareArm already requires interrupted=true. The new early return handles the uninterrupted ordinary-death case at the caller instead of returning unsupported checkpoint encounter from the lower coordinator.",
+    "Existing scope/admission/socket/policy support checks remain before the guard; solo/forced/respawn-restriction checks and coordinator ownership checks are unchanged for interrupted=true.",
+    "mission_stats dispatches and drains the ordinary death before calling armMissionCheckpoint; the no-op does not discard the real statistic. The player-lifecycle completion path can finish without a pending checkpoint.",
+    "The new entrance test uses the exact retained214B C12 body (service header omitted and rebuilt from the test admission), real script/normal handler, verifies one death and unchanged scene/phase/epoch/core/socket, no checkpoint and duplicate-idempotence.",
+    "The positive control uses a disclosed Abyss starting-state cutoff and test simulator-owner binding, then the same unmodified C12/real script; it asserts interrupted=true and a published checkpoint countdown. This is a unit scenario, not new native Abyss evidence."
+  ],
+  "test_harness_limits": "The reused harness performs generated mission admission and declares prior Current/scene readiness. It is an offline handler regression; it does not reproduce a full RPCS3 launch or prove final native respawn pixels.",
+  "fixture_body_bytes": 214,
+  "fixture_body_sha256": "f6b19070cb525f426b2837a6309621b4159912457552d6b9c10f5455a07306a7",
+  "pins": [
+    {
+      "path": "v2/internal/bap/mission_checkpoint_hooks.go",
+      "sha256": "ef223fbaeb1c64ab40b9808db01ff5dd8bb7089ae9ace370e82faec2162deee0"
+    },
+    {
+      "path": "v2/internal/bap/crotas_end_personal_death_test.go",
+      "sha256": "cf4a856382ba8ce3b7925de3311beb96b217d42cb8ff8096c45daa55af6b4b19"
+    },
+    {
+      "path": "v2/internal/bap/testdata/crota-entrance-personal-death023.json",
+      "sha256": "48e4666635cc4abc041c219365adb45ef901ce20b05c7a6f7be2e4c51e217599"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_session.go",
+      "sha256": "f3f2a242a035002189c902cc0ea1e0213c0eafe0525fb8f9a7aeb4a8f51b02f1"
+    },
+    {
+      "path": "v2/internal/bap/mission_checkpoint_party.go",
+      "sha256": "ce2b71aaaa26e4d21e2c1c5563ac82d313740278cb607c57ae9e396e9b513b7b"
+    },
+    {
+      "path": "v2/internal/bap/mission_stats.go",
+      "sha256": "7489b089010ad14f8735c771f473526d89b40cdaca843ccb2eea2b454f13604a"
+    },
+    {
+      "path": "v2/internal/bap/mission_player_lifecycle.go",
+      "sha256": "612d8e8a10df015dcbfb8b4492debbc7581aa3fe9bad702aee402297004297d0"
+    },
+    {
+      "path": "v2/internal/bap/retail_presentation_harness_test.go",
+      "sha256": "c120cbe6d35adc1bc6aee9506496e52867be3ce5484944f42ee3e73115edd7fd"
+    }
+  ],
+  "tests_builds_or_runtime_run_by_reviewer": false,
+  "source_or_owner_ledger_master_edits_by_reviewer": false
+}

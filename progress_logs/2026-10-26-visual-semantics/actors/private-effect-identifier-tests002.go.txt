@@ -1,0 +1,329 @@
+package bap
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"testing"
+	"time"
+)
+
+func visualEffectIdentifierTestInput(t *testing.T) (visualSemanticsProbeRequest, visualProbeBaseline, visualEffectIdentifierSnapshot) {
+	t.Helper()
+	r, b, _ := visualVolumeInsideTestInput(t)
+	b.Domain, r.Domain = visualEffectIdentifierDomain, visualEffectIdentifierDomain
+	r.Field, r.Value = "", nil
+	b.Core.MissionAuthority[visualEffectDarknessHolderKey] = HolderSensorState{
+		Filter: SensorReference{Registry: 0xf72adf7f, Family: 33, Index: 93},
+	}
+	b.Core.MissionAuthority[visualEffectDarknessFilterKey] = ObjectFilterState{Predicates: []ObjectFilterPredicate{
+		PlayerFilterPredicate{Operation: ObjectFilterInclude},
+	}}
+	snapshot, err := visualEffectIdentifierCurrent(b.Core, b.Key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b.State, err = json.Marshal(snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return r, b, snapshot
+}
+
+func TestVisualEffectIdentifierActualWriterAndAPIJSON(t *testing.T) {
+	r, b, original := visualEffectIdentifierTestInput(t)
+	r.BaselineID = "effect-authored"
+	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{r.BaselineID: b}}
+	for index, leg := range []struct {
+		action       string
+		identifier   uint32
+		appendEffect bool
+	}{
+		{"setup", 0, true}, {"publish", 0, true}, {"publish", visualEffectDarknessIdentifier, true},
+		{"publish", 0, true}, {"restore", 0, false},
+	} {
+		r.CaseID, r.Action, r.Field, r.Value = fmt.Sprintf("effect-api-%d", index), leg.action, "", nil
+		if leg.action == "publish" {
+			r.Field = "/Identifier"
+			r.Value, _ = json.Marshal(leg.identifier)
+		}
+		type outcome struct {
+			result any
+			err    error
+		}
+		done := make(chan outcome, 1)
+		b.Activity.mu.Lock()
+		b.Session.mu.Lock()
+		go func() {
+			result, err := fixture.applyEffectIdentifierLocked(r, b.Activity, b.Session, b.Core, map[string]any{})
+			done <- outcome{result, err}
+		}()
+		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+		batch := nextStoryBatch(t, ctx, b.Session)
+		rows := feedbackBatchRows(t, batch)
+		if len(rows) != 1 || rows[0].RowKind != SASensorAuthUpdate {
+			t.Fatal("missing complete selected S05")
+		}
+		parsed, err := parseSensorInitializationRecords(rows[0].Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		expected, err := visualEffectIdentifierState(leg.appendEffect, leg.identifier).record(true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		targets := 0
+		for _, row := range parsed.Records {
+			if row.Key == b.Key {
+				targets++
+				if row.Bits != expected.Bits || !reflect.DeepEqual(row.Data, expected.Data) {
+					t.Fatal("actual writer differs from selected typed state")
+				}
+			} else if row.Key.Variant != 15 {
+				t.Fatalf("extra controller record %+v", row.Key)
+			}
+		}
+		if targets != 1 {
+			t.Fatal("missing or duplicate F33")
+		}
+		if err := finishStoryBatch(b.Session, batch); err != nil {
+			t.Fatal(err)
+		}
+		result := <-done
+		cancel()
+		b.Activity.mu.Unlock()
+		if result.err != nil || !b.Activity.storyApplied["visual-probe/"+r.CaseID] {
+			t.Fatal("whole write not acknowledged", result.err)
+		}
+		current, err := visualEffectIdentifierCurrent(b.Core, b.Key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if current.HasEffect != leg.appendEffect || current.Identifier != leg.identifier {
+			t.Fatal("wrong selected state")
+		}
+		current.Filter, current.HasEffect, current.Identifier = original.Filter, false, 0
+		if !reflect.DeepEqual(current, original) {
+			t.Fatal("held complete siblings changed")
+		}
+		blob, err := json.Marshal(map[string]any{"case_id": r.CaseID, "status": "written", "result": result.result, "body_hex": hex.EncodeToString(rows[0].Body)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("EFFECT_IDENTIFIER_ACTUAL_JSON %s", blob)
+	}
+}
+
+func TestVisualEffectIdentifierRejectsUnlistedRequestsAndHeldDrift(t *testing.T) {
+	for _, value := range []string{"null", "false", "-1", "1", "4294967296", `{"Identifier":0}`} {
+		r, b, _ := visualEffectIdentifierTestInput(t)
+		b.Core.MissionAuthority[b.Key] = visualEffectIdentifierState(true, 0)
+		c, err := visualEffectIdentifierCurrent(b.Core, b.Key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r.Action, r.Field, r.Value = "publish", "/Identifier", json.RawMessage(value)
+		if _, err := visualEffectIdentifierCommand(r, b, c); err == nil {
+			t.Fatal("unlisted Identifier accepted", value)
+		}
+	}
+	for _, edit := range []func(*visualSemanticsProbeRequest, *visualProbeBaseline, *visualEffectIdentifierSnapshot){
+		func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline, _ *visualEffectIdentifierSnapshot) {
+			r.SetupState = json.RawMessage("{}")
+		},
+		func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline, _ *visualEffectIdentifierSnapshot) {
+			r.Parameters = json.RawMessage("{}")
+		},
+		func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline, _ *visualEffectIdentifierSnapshot) {
+			r.Field = "/Operation"
+		},
+		func(_ *visualSemanticsProbeRequest, _ *visualProbeBaseline, c *visualEffectIdentifierSnapshot) {
+			c.Effective.Team++
+		},
+		func(_ *visualSemanticsProbeRequest, _ *visualProbeBaseline, c *visualEffectIdentifierSnapshot) {
+			c.DarknessHolder.Unknown04++
+		},
+		func(_ *visualSemanticsProbeRequest, _ *visualProbeBaseline, c *visualEffectIdentifierSnapshot) {
+			c.DarknessFilter = json.RawMessage("{}")
+		},
+		func(_ *visualSemanticsProbeRequest, _ *visualProbeBaseline, c *visualEffectIdentifierSnapshot) {
+			c.Holder.Targets = AllPlayerHolderTargets{}
+		},
+		func(_ *visualSemanticsProbeRequest, _ *visualProbeBaseline, c *visualEffectIdentifierSnapshot) {
+			c.Lifetime = json.RawMessage("{}")
+		},
+	} {
+		r, b, c := visualEffectIdentifierTestInput(t)
+		r.Action = "setup"
+		edit(&r, &b, &c)
+		if _, err := visualEffectIdentifierCommand(r, b, c); err == nil {
+			t.Fatal("uncontrolled sibling/request accepted")
+		}
+	}
+	r, b, c := visualEffectIdentifierTestInput(t)
+	r.Action, r.Field, r.Value = "publish", "/Identifier", json.RawMessage("0")
+	if _, err := visualEffectIdentifierCommand(r, b, c); err == nil {
+		t.Fatal("publish before disclosed setup accepted")
+	}
+}
+
+func TestVisualEffectIdentifierQueuedAndOriginalGuards(t *testing.T) {
+	r, b, c := visualEffectIdentifierTestInput(t)
+	r.Action = "setup"
+	command, err := visualEffectIdentifierCommand(r, b, c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	guard := command.PublicationGuard.(*visualEffectIdentifierGuard)
+	if err := guard.validateStoryPublication(b.Session, b.Core); err != nil || !guard.BeforeChecked {
+		t.Fatal("before check failed", err)
+	}
+	b.Core.MissionAuthority[b.Key] = command.State
+	if err := guard.validateStoryPublication(b.Session, b.Core); err != nil {
+		t.Fatal("staged state refused", err)
+	}
+	player := b.Core.MissionAuthority[b.Core.primaryPlayerSensorKey()].(missionPlayerState)
+	player.ObjectTokens[0] ^= 1
+	if err := guard.validateStoryPublication(b.Session, b.Core); err == nil {
+		t.Fatal("queued in-place ObjectTokens drift accepted")
+	}
+	player.ObjectTokens[0] ^= 1
+	player.Adjustments[0].Unknown04++
+	if err := guard.validateStoryPublication(b.Session, b.Core); err == nil {
+		t.Fatal("queued in-place Adjustments drift accepted")
+	}
+	player.Adjustments[0].Unknown04--
+	changed := b.Core.MissionAuthority[visualEffectDarknessHolderKey].(HolderSensorState)
+	changed.Unknown04 = 1
+	b.Core.MissionAuthority[visualEffectDarknessHolderKey] = changed
+	if err := guard.validateStoryPublication(b.Session, b.Core); err == nil {
+		t.Fatal("queued independent source drift accepted")
+	}
+	changed.Unknown04 = 0
+	b.Core.MissionAuthority[visualEffectDarknessHolderKey] = changed
+	guard.Permit.Store(false)
+	if err := guard.validateStoryPublication(b.Session, b.Core); err != errStoryPublicationScope {
+		t.Fatal("revoked permit accepted", err)
+	}
+	_, b, _ = visualEffectIdentifierTestInput(t)
+	bad := visualEffectIdentifierState(true, 0)
+	bad.Predicates[2] = PlayerEffectFilterPredicate{Operation: ObjectFilterInclude, Identifier: 0}
+	b.Core.MissionAuthority[b.Key] = bad
+	if _, err := visualEffectIdentifierCurrent(b.Core, b.Key); err == nil {
+		t.Fatal("different effect Operation accepted")
+	}
+	_, b, _ = visualEffectIdentifierTestInput(t)
+	b.Core.MissionAuthority[b.Key] = visualVolumeInsideState(true)
+	if _, err := visualEffectIdentifierCurrent(b.Core, b.Key); err == nil {
+		t.Fatal("different Inside accepted")
+	}
+}
+
+func TestVisualEffectIdentifierPartialWriteRetiresBaseline(t *testing.T) {
+	r, b, _ := visualEffectIdentifierTestInput(t)
+	r.Action, r.Field, r.Value = "setup", "", nil
+	r.CaseID, r.BaselineID = "effect-partial", "effect-authored"
+	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{r.BaselineID: b}}
+	type outcome struct {
+		result any
+		err    error
+	}
+	done := make(chan outcome, 1)
+	b.Activity.mu.Lock()
+	defer b.Activity.mu.Unlock()
+	b.Session.mu.Lock()
+	go func() {
+		result, err := fixture.applyEffectIdentifierLocked(r, b.Activity, b.Session, b.Core, map[string]any{})
+		done <- outcome{result, err}
+	}()
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	batch := nextStoryBatch(t, ctx, b.Session)
+	b.Session.conn.(*storyPartialWriteConn).fail = true
+	if err := finishStoryBatch(b.Session, batch); err == nil {
+		t.Fatal("partial write reported success")
+	}
+	result := <-done
+	metadata, ok := result.result.(map[string]any)
+	_, retained := fixture.Baselines[r.BaselineID]
+	if result.err == nil || !ok || metadata["publication_uncertain"] != true || metadata["baseline_retired"] != true ||
+		retained || b.Activity.storyApplied["visual-probe/"+r.CaseID] {
+		t.Fatal("partial write lost uncertainty or allowed baseline reuse", result.err)
+	}
+	if !reflect.DeepEqual(b.Core.MissionAuthority[b.Key], visualEffectIdentifierState(true, 0)) {
+		t.Fatal("ordinary core staging was not exercised")
+	}
+	b.Activity.mu.Unlock()
+	resumeErr := b.Session.resumePendingMissionPublications(t.Context())
+	b.Activity.mu.Lock()
+	if resumeErr != nil {
+		t.Fatal(resumeErr)
+	}
+	select {
+	case <-b.Session.outbound:
+		t.Fatal("partial-write effect plan was enqueued again")
+	default:
+	}
+	t.Log("EFFECT_IDENTIFIER_PARTIAL_WRITE staged=fixed-third0 success=false uncertain=true baseline_retired=true")
+}
+
+func TestVisualEffectIdentifierTimeoutRevokesQueuedAndUnqueuedPlans(t *testing.T) {
+	for _, queued := range []bool{false, true} {
+		t.Run(map[bool]string{false: "before-enqueue", true: "queued-late-writer"}[queued], func(t *testing.T) {
+			r, b, _ := visualEffectIdentifierTestInput(t)
+			r.Action, r.Field, r.Value = "setup", "", nil
+			r.CaseID, r.BaselineID = "effect-timeout", "effect-authored"
+			r.DeadlineUnixMilli = time.Now().Add(time.Minute).UnixMilli()
+			fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{r.BaselineID: b}}
+			if !queued {
+				b.Session.outbound = make(chan outboundBatch)
+			}
+			done := make(chan error, 1)
+			go func() {
+				b.Activity.mu.Lock()
+				defer b.Activity.mu.Unlock()
+				b.Session.mu.Lock()
+				_, err := fixture.applyEffectIdentifierLocked(r, b.Activity, b.Session, b.Core, map[string]any{})
+				done <- err
+			}()
+			var batch outboundBatch
+			if queued {
+				ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+				defer cancel()
+				batch = nextStoryBatch(t, ctx, b.Session)
+			}
+			select {
+			case err := <-done:
+				_, retained := fixture.Baselines[r.BaselineID]
+				if err == nil || retained {
+					t.Fatal("unacknowledged effect action retained its baseline", err)
+				}
+			case <-time.After(7 * time.Second):
+				t.Fatal("bounded projector timeout did not return")
+			}
+			// Match ENV203's retained-plan test: wait for the activity unlock so
+			// ordinary resume cannot skip the plan solely due to TryLock.
+			b.Activity.mu.Lock()
+			b.Activity.mu.Unlock()
+			b.Session.outbound = make(chan outboundBatch, 4)
+			if err := b.Session.resumePendingMissionPublications(t.Context()); err != nil {
+				t.Fatal(err)
+			}
+			select {
+			case <-b.Session.outbound:
+				t.Fatal("revoked effect timeout plan was enqueued again")
+			default:
+			}
+			if queued {
+				if err := finishStoryBatch(b.Session, batch); err == nil {
+					t.Fatal("late queued effect write acquired authority after revocation")
+				}
+			}
+			if b.Session.conn.(*storyPartialWriteConn).writes != 0 {
+				t.Fatal("revoked effect plan reached the transport")
+			}
+		})
+	}
+}

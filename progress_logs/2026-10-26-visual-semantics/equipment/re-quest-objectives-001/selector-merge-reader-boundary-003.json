@@ -1,0 +1,169 @@
+{
+  "reviewed_utc": "2026-10-27T17:54:02.237461+00:00",
+  "status": "source-only exact merge-helper direct-call boundary; no transmitted root5 reader or visible oracle recovered",
+  "source_ids": [
+    "sym_50c78ad58f59ea5207e005e3"
+  ],
+  "canonical_case_id": "equipment::sym_50c78ad58f59ea5207e005e3",
+  "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "boot_comparison": {
+    "all_window_instruction_bytes_match": true,
+    "windows": 5,
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c"
+  },
+  "windows": [
+    {
+      "path": "c5a0f4-native-value-merger.txt",
+      "native_start": 12951796,
+      "native_end": 12952016,
+      "file_offset": 12886260,
+      "instruction_bytes": 220,
+      "instruction_sha256": "ae2135e7a467f5bb69c3bc156af570f2c174281219a3c37eb7b38596e3256e5a",
+      "text_sha256": "503a1726d03991382558f60ab70c03ddac381e6a8975a561cdba76be5a46b049"
+    },
+    {
+      "path": "c5a6a0-installed-selector-item-counter-merge.txt",
+      "native_start": 12953248,
+      "native_end": 12953532,
+      "file_offset": 12887712,
+      "instruction_bytes": 284,
+      "instruction_sha256": "d0fea0a4a9f5e88e02052187d6efee207dbe06d62379e62b434ed4040d00c04d",
+      "text_sha256": "b2e3d47a179749a7f2b1b45db425b0c1f2851e05b91324820acd71475685fb37"
+    },
+    {
+      "path": "c5aac8-installed-selector-item-counter-merge.txt",
+      "native_start": 12954312,
+      "native_end": 12954424,
+      "file_offset": 12888776,
+      "instruction_bytes": 112,
+      "instruction_sha256": "b4f1223c3fef26fd965d7e78cbe132e25705231f484d2518d212cc9e0ab23c32",
+      "text_sha256": "33818dd8929e65e9eb66df701d5ec3f0960838cc54a667f323eaa35ad108d0a0"
+    },
+    {
+      "path": "c5afac-definition-derived-one-value-merge.txt",
+      "native_start": 12955564,
+      "native_end": 12955744,
+      "file_offset": 12890028,
+      "instruction_bytes": 180,
+      "instruction_sha256": "0957d4d71477aac44aaa8982650211ce75ddd0e4dfc59e94008fe8ea07cbfd6c",
+      "text_sha256": "86f673cdf2bc04c477cee676b297fd5a75ac89619c016978b11d13d5236b548e"
+    },
+    {
+      "path": "c5d5c8-computed-value-merge.txt",
+      "native_start": 12965320,
+      "native_end": 12965412,
+      "file_offset": 12899784,
+      "instruction_bytes": 92,
+      "instruction_sha256": "d6d6e863f4f15ac68a288e195e2fe2c035372fa83c9dc5d8004c341346605a54",
+      "text_sha256": "0d80be2f473cad66ba46759d06412ff59a8ea674996ddebba449b216e8321f07"
+    }
+  ],
+  "direct_branch_scan": {
+    "elf_executable_sections": [
+      {
+        "virtual_start": 66048,
+        "file_offset": 512,
+        "bytes": 44
+      },
+      {
+        "virtual_start": 66096,
+        "file_offset": 560,
+        "bytes": 17375536
+      },
+      {
+        "virtual_start": 17441632,
+        "file_offset": 17376096,
+        "bytes": 36
+      },
+      {
+        "virtual_start": 17441696,
+        "file_offset": 17376160,
+        "bytes": 0
+      },
+      {
+        "virtual_start": 17441696,
+        "file_offset": 17376160,
+        "bytes": 0
+      },
+      {
+        "virtual_start": 17441696,
+        "file_offset": 17376160,
+        "bytes": 68
+      },
+      {
+        "virtual_start": 17441764,
+        "file_offset": 17376228,
+        "bytes": 18256
+      },
+      {
+        "virtual_start": 17460032,
+        "file_offset": 17394496,
+        "bytes": 108
+      },
+      {
+        "virtual_start": 17460160,
+        "file_offset": 17394624,
+        "bytes": 0
+      },
+      {
+        "virtual_start": 17460160,
+        "file_offset": 17394624,
+        "bytes": 0
+      },
+      {
+        "virtual_start": 17460160,
+        "file_offset": 17394624,
+        "bytes": 100
+      }
+    ],
+    "target": "00c5a0f4",
+    "direct_callers": [
+      {
+        "address": 12953488,
+        "word": "4bfff965",
+        "link": true
+      },
+      {
+        "address": 12954404,
+        "word": "4bfff5d1",
+        "link": true
+      },
+      {
+        "address": 12955728,
+        "word": "4bfff0a5",
+        "link": true
+      },
+      {
+        "address": 12965392,
+        "word": "4bffcae5",
+        "link": true
+      }
+    ],
+    "method": "Decode every aligned executable-section PPC opcode-18 branch displacement and AA/LK bits; verify each direct target, then inspect original caller instructions. This does not resolve indirect calls."
+  },
+  "callers": [
+    {
+      "call": "00c5a790",
+      "role": "The routine beginning 00c5a6a0 takes the installed +0x28 component, reads each selector at component entry +0x14, and pairs it with runtime +0x88 counters at successive indices. Destination table is its supplied context +0x2000. It does not source selectors from runtime +0x78 in this inspected path."
+    },
+    {
+      "call": "00c5ab24",
+      "role": "Again resolves installed +0x28 and reads selector +0x14 while pairing runtime +0x88 values, then merges into the supplied context +0x2000. No transmitted +0x78 read appears in this loop."
+    },
+    {
+      "call": "00c5b050",
+      "role": "Reads a definition-derived selector at +6 and supplies a local constant signed32 value 1; no runtime selector vector is passed."
+    },
+    {
+      "call": "00c5d610",
+      "role": "Supplies a signed16 argument selector and a locally computed value from 00c5cbcc. This window does not bind a runtime +0x78 vector; deeper indirect computation remains unqualified."
+    }
+  ],
+  "helper_role": "00c5a0f4 receives a signed16 selector, value pointer and supplied eight-byte-entry destination table. It merges according to manager definition +0x284 record byte +5. This receipt does not assign human meanings to those modes or identify a new rendered widget.",
+  "boundary": "The strongest direct merge-helper lead reuses installed selector lists and runtime root6 counters. It does not recover a transmitted root5 visible consumer. Existing root136 positional counter acceptance is not expanded or repeated.",
+  "limits": [
+    "No global absence or unused-field proof. Indirect callers, alias-computed fields and other helper families remain outside this bounded check.",
+    "No new runtime, build, Ghidra project change, item/DB mutation or controlled root5 publication.",
+    "No new visual count or field rename."
+  ]
+}

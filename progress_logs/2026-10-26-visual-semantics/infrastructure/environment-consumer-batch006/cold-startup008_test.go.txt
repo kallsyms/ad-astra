@@ -1,0 +1,126 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestColdTowerState008StartupAndWholeWriter(t *testing.T) {
+	var control []byte
+	var controlTime uint64
+	for _, phase := range []string{"A", "B", "A2"} {
+		t.Run(phase, func(t *testing.T) {
+			baseline := activityDefinitions[towerActivity]
+			err := configureColdTower008(phase)
+			if err != nil {
+				t.Fatal(err)
+			}
+			// This test's finite definition substitution ends only after its
+			// normal stream writer has stopped. Production files are unchanged.
+			t.Cleanup(func() { activityDefinitions[towerActivity] = baseline })
+			_, main, _, template, _ := towerGuestFirstTrial(t)
+			join := towerNativeHostJoinForTest(t, main, template, 1)
+			stream, req := towerAdmissionStream(t, main, "cold-state-"+phase, join)
+			capture := &missionMembershipCaptureConn{key: bytes.Clone(stream.crypto.key), nonce: bytes.Clone(stream.crypto.txNonce)}
+			stream.conn = capture
+			if handled, err := stream.handleSharedTower(t.Context(), req, 1, 0); handled || err != nil {
+				t.Fatal("native self-host did not keep normal host admission", handled, err)
+			}
+			if handled, err := stream.handleSelectedAccountCore(t.Context(), req); !handled || err != nil {
+				t.Fatal("normal selected-account C03 admission failed", handled, err)
+			}
+			rows, err := stream.publishSelectedAccountCore(NewSelectedAccountRequest(stream.serviceToken, SASendClientHeartbeat, nil, 0))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := stream.sendGeneratedAccountResponses(t.Context(), rows); err != nil {
+				t.Fatal("normal queued whole write failed", err)
+			}
+			capture.mu.Lock()
+			responses := append([]SelectedAccountResponse(nil), capture.responses...)
+			capture.mu.Unlock()
+			var body []byte
+			for _, row := range responses {
+				if row.RowKind == SAGlobalActivityState {
+					if body != nil {
+						t.Fatal("more than one cold global publication")
+					}
+					body = bytes.Clone(row.Body)
+				}
+			}
+			if body == nil {
+				t.Fatal("actual encrypted writer did not deliver S01")
+			}
+			global, err := ParseGlobalActivityState(body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if global.ActiveActivityIndex != 1 || global.BubbleCount != 5 || global.InsertionPoint != 24 ||
+				global.ResourceChecksum != 0xdf967705 || global.BubbleStates[3] != 0 {
+				t.Fatal("cold global changed activity/map3/compatibility companions")
+			}
+			want := int8(0)
+			if phase == "B" {
+				want = -1
+			}
+			if global.BubbleStates[2] != want {
+				t.Fatal("normal cold producer did not apply only map2 selector", global.BubbleStates)
+			}
+			actualTime := global.WorldServerTime
+			if phase == "A" {
+				controlTime = actualTime
+			}
+			// Separate cold lifetimes legitimately have distinct Unix start
+			// seconds. Normalize only this known source field for the comparison;
+			// preserve the actual emitted body and timestamp in the export.
+			global.WorldServerTime = controlTime
+			normalized, err := global.Marshal()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if phase == "A" {
+				control = bytes.Clone(normalized)
+			} else {
+				if len(control) != len(normalized) {
+					t.Fatal("cold selector changed the global length")
+				}
+				for bit := 0; bit < len(control)*8; bit++ {
+					a := (control[bit/8] >> (7 - bit%8)) & 1
+					b := (normalized[bit/8] >> (7 - bit%8)) & 1
+					// Native S01: 3 flags+64 bits+32-bit count; map2
+					// then occupies bits[115,123). 0/-1 flip all8 bits.
+					if phase == "B" && bit >= 115 && bit < 123 {
+						if a == b {
+							t.Fatalf("map2 native selector bit%d did not change", bit)
+						}
+					} else if a != b {
+						t.Fatalf("unrelated cold global bit%d changed", bit)
+					}
+				}
+			}
+			if output := os.Getenv("D1_COLD_STATE_OUTPUT"); output != "" {
+				data, err := json.MarshalIndent(map[string]any{"phase": phase, "S01_hex": hex.EncodeToString(body),
+					"WorldServerTime": actualTime, "normalized_hex": hex.EncodeToString(normalized), "parsed": global,
+					"scope": "generated model C03 through normal handler/queued encrypted writer; not a native gameplay observation"}, "", "  ")
+				if err != nil {
+					t.Fatal(err)
+				}
+				file, err := os.OpenFile(filepath.Join(output, phase+".json"), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := file.Write(append(data, '\n')); err != nil {
+					_ = file.Close()
+					t.Fatal(err)
+				}
+				if err := file.Close(); err != nil {
+					t.Fatal(err)
+				}
+			}
+		})
+	}
+}

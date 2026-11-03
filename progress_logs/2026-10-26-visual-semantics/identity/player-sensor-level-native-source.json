@@ -1,0 +1,99 @@
+{
+  "source_id": "sym_42106f13fb8a958a6c0fedf0",
+  "canonical_case": "identity.sensor.level",
+  "symbol": "bap.PlayerSensorState.Level",
+  "evidence_kind": "Bounded static/native producer plus existing original packet correspondence; no new live trial",
+  "native_binding": {
+    "authority": "808022a5.child1/80802619.field1",
+    "sense": "80802c30.child1/80802619.field1",
+    "native_state_offset": "0x10+0x24=0x34",
+    "wire_type": "IEEE754float32",
+    "native_state_bytes": 116
+  },
+  "existing_original_pairs": [
+    {
+      "label": "Light335",
+      "source_trace": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/bundles/b6-f2-enabled-body-early002/trace-snapshot.jsonl",
+      "source_trace_sha256": "545e07bb9bab95f129decb1cd39c87a9f5e01a794b6013e94fd5921330dfb8e2",
+      "world_frame": 52,
+      "world_frame_ts": 1793077781.3228447,
+      "world_character_key": "200000000ef35ec8",
+      "world_parent_key": "4000000007bad13f",
+      "world_build": [
+        40,
+        40.0,
+        53.5,
+        335.0
+      ],
+      "world_body_sha256": "4b9477086b4b3c11b34fe9140448c7f4ff38db90f677ffe18bd9671b2ea423c5",
+      "sensor_frame": 374,
+      "sensor_frame_ts": 1793078132.586612,
+      "sensor_key": "4786c0e0:12:5",
+      "native_schema": "80802c30 child1.field1 (80802619.+24)",
+      "native_raw_u32": 1112932352,
+      "native_float": 53.5,
+      "original_frame_sha256": "2f7fe09647b861ad6c6b52b1cd686e43c065dd3f45c8984f89ed74766d61119a"
+    },
+    {
+      "label": "Light1",
+      "source_trace": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/bundles/b6c-body-hit001/trace-snapshot.jsonl",
+      "source_trace_sha256": "931d8478c4996d34f36e7bf19120ce71b93d324e02635efd08360aeb36c6a7fb",
+      "world_frame": 52,
+      "world_frame_ts": 1793082014.7097614,
+      "world_character_key": "200000000ef35ec8",
+      "world_parent_key": "4000000007bad13f",
+      "world_build": [
+        40,
+        40.0,
+        40.0,
+        1.0
+      ],
+      "world_body_sha256": "aa3afc61d3670117782e84f40dce594b336beea3b430d051a9bafe9943121b87",
+      "sensor_frame": 1265,
+      "sensor_frame_ts": 1793082670.899106,
+      "sensor_key": "4786c0e0:12:5",
+      "native_schema": "80802c30 child1.field1 (80802619.+24)",
+      "native_raw_u32": 1109393408,
+      "native_float": 40,
+      "original_frame_sha256": "4b2d0a917a4f58f31e952e024d2f43897248b1250e7119864afbbdfa4602615d"
+    }
+  ],
+  "native_setter": {
+    "function": "00581f90",
+    "read": "0058203c: lfs f1,0x151c(r30)",
+    "write": "00582040: stfs f1,0x1ec(r29)",
+    "state_base": "005823e8/005824d8/005826b4 form sensed-state pointer +0x1b8; +0x1ec therefore maps native-state+0x34",
+    "lookup": "00581fcc..0058202c resolves a loaded player resource through global01b29450, stride0x2930",
+    "source_qualification": "Slot+0x151c is first of four cached float scalars. The cache upstream transform is not fully recovered; do not assign a world field solely from equal offsets.",
+    "raw_output": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-appearance/player-method-tail-015.txt"
+  },
+  "native_authority_application": {
+    "function": "00581d64",
+    "copy": "00581e50..00581e58 copies0x74bytes into self+0x144",
+    "field_destination": "self+0x178 by exact schemaoffset+0x34",
+    "limit": "Legitimate full-state application, not proof of a downstream visual/combat reader of this float."
+  },
+  "world_difficulty_context": {
+    "prior_case": "identity.display.effective_rank",
+    "receipt": "effective-rank-case-receipt.json",
+    "observed": "Independent prior field80801855.2 rank40/50/40 changes FirstFirewall difficulty Impossible/Hard/Impossible.",
+    "limit": "That accepted world-field visual witness does not become independent F12 visual causality or establish a Light formula."
+  },
+  "no_superseding_world_value": "world-rank-publication-audit.json checks every prior nonempty world-character update in each frozen trace; each has exactly one rank publication, frame52.",
+  "source_comment_change": {
+    "file": "v2/internal/bap/player_sensor_state.go",
+    "frozen_AST_declaration_line": 26,
+    "before_sha256": "1d977640a1ae3834a3752da47caf980662de4dde026c8662036ae3bc27e7673e",
+    "after_sha256": "99324ff4bdde35f01c1e924213873177cd9c486616b9a30a74bac3ddc027f4ed",
+    "change": "Comment records observed53.5 at displayed40/Light335 matching world rank; no field rename, value, formula, serializer or server initialization change.",
+    "validation": "Remote gofmt output exact; focused git diff --check passed. Comment-only; no new mirror test or local Go build."
+  },
+  "limits": [
+    "Existing two contexts differ in Light/equipment; this is numerical correspondence, not a controlled isolated F12 treatment.",
+    "Native sensed CharacterKey is0 in these packets; owned primary stream/slot/context provides the binding, not a fabricated packet key.",
+    "Current server initializers still use integer+storedXPfraction; this follow-up does not change that behavior or prove it correct for authoritative remote players.",
+    "No downstream F12 visual/combat effect, naming rename, relative-damage formula, admission rule or all-actor claim.",
+    "No emulator restart, guest-memory write, protocol mutation or new mission progress.",
+    "Direct original packet decodes corroborate effective-rank correspondence independently of the current formula helper."
+  ]
+}

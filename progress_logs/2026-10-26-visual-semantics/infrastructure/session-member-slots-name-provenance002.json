@@ -1,0 +1,17 @@
+{
+  "id": "infrastructure.session_member_slots_name_provenance002",
+  "created_utc": "2026-10-31T06:25:54.878444+00:00",
+  "addendum_to": "infrastructure/session-member-slots-name-provenance001.json",
+  "change": "Use nonzero legacy FriendSlots3 in the JoinPolicy JSON decode/emission check; an ignored field can no longer pass through a zero default. The report check remains nonzero5.",
+  "current_test_file": "v2/internal/bap/resource_lifecycle_test.go",
+  "current_test_sha256": "10e5652914f57410c74dc96375c77044953624072d33067a14497be9011249e0",
+  "validation": {
+    "host": "epyc2",
+    "source": "/tmp/d1-visual-semantics-20261026/session-member-slots-rename001-source",
+    "command": "GOMAXPROCS=2 go test -p 2 ./v2/internal/bap -run ^TestSessionMemberSlotsPreserveLegacyJSON$ -count=1",
+    "exit_code": 0,
+    "result": "ok github.com/kallsyms/ad-astra/v2/internal/bap 0.366s",
+    "gofmt_and_diff_check": "passed"
+  },
+  "limits": "Test-only edit. Prior codec/fullbapwire checks and source-name associations remain valid; no new experiment/source acceptance."
+}

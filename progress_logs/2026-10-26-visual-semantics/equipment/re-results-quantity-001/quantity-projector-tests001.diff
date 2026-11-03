@@ -1,0 +1,64 @@
+--- qualified-P04/visual_semantics_rewards_projector_test.go
++++ private-quantity/visual_semantics_rewards_projector_test.go
+@@ -11,7 +11,7 @@
+ 
+ // Reuse the ordinary story delivery harness: prepare/commit speculatively,
+ // enqueue an actual outbound batch, then invoke the real serialized writer.
+-func TestVisualRewardsOrdinaryProjectorWriterLifecycle(t *testing.T) {
++func TestVisualQuantityOrdinaryProjectorWriterLifecycle(t *testing.T) {
+ 	for _, change := range []string{"owned", "unrelated_pending_at_ingress", "unrelated_authority", "not_in_flight", "replaced_core", "current", "owner", "partial_write"} {
+ 		t.Run(change, func(t *testing.T) {
+ 			definition := activityDefinitions[restorationActivity]
+@@ -89,10 +89,10 @@
+ 				t.Fatal("ordinary projector did not establish its real in-flight marker")
+ 			}
+ 			staged := core.MissionAuthority[activityScoreboardKey].(ActivityScoreboard)
+-			if (*staged.Players)[0].Rewards == nil || len(*(*staged.Players)[0].Rewards) != 2 {
++			if (*staged.Players)[0].Rewards == nil || len(*(*staged.Players)[0].Rewards) != 1 {
+ 				t.Fatal("ordinary projector did not speculatively retain the requested vector")
+ 			}
+-			t.Log("real projector enqueued with MissionPublishing=true and requested two-item authority already staged")
++			t.Log("real projector enqueued with MissionPublishing=true and requested one-material authority already staged")
+ 			session.mu.Lock()
+ 			switch change {
+ 			case "unrelated_authority":
+@@ -138,14 +138,14 @@
+ 						rewards = len(*(*decoded.Players)[0].Rewards)
+ 					}
+ 				}
+-				if rewards != 2 {
++				if rewards != 1 {
+ 					t.Fatal("actual serialized S05 vector count differs", rewards)
+ 				}
+-				t.Log("real whole writer succeeded; emitted S05 decodes exactly two rewards")
++				t.Log("real whole writer succeeded; emitted S05 decodes exactly one material row")
+ 				for _, step := range []struct {
+-					action string
+-					count  int
+-				}{{"publish", 0}, {"restore", 2}} {
++					action   string
++					quantity uint32
++				}{{"publish", visualRewardsTreatmentQuantity}, {"restore", visualRewardsBaselineQuantity}} {
+ 					current := core.MissionAuthority[activityScoreboardKey].(ActivityScoreboard)
+ 					desired, err := visualRewardsTransition(step.action, after, current, owned)
+ 					if err != nil {
+@@ -185,15 +185,16 @@
+ 						} else if !player.ClearRewards {
+ 							t.Fatal("native rewards field absent instead of explicit empty")
+ 						}
+-						if count != step.count {
+-							t.Fatal("actual vector differs", step.action, count)
++						if count != 1 || (*player.Rewards)[0].Quantity != step.quantity ||
++							(*player.Rewards)[0].Kind != owned[0].Kind || (*player.Rewards)[0].State != owned[0].State {
++							t.Fatal("actual quantity, kind or inner item differs", step.action, count)
+ 						}
+ 						found = true
+ 					}
+ 					if !found {
+ 						t.Fatal("missing actual transition S05")
+ 					}
+-					t.Logf("real projector/writer %s emitted native reward count%d", step.action, step.count)
++					t.Logf("real projector/writer %s emitted one unchanged material with quantity %d", step.action, step.quantity)
+ 				}
+ 			} else if change == "partial_write" {
+ 				if !errors.Is(writeErr, io.ErrClosedPipe) || !errors.Is(projectErr, io.ErrClosedPipe) || activity.storyApplied["private-rewards-projector-lifecycle"] {

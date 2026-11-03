@@ -1,0 +1,51 @@
+{
+  "started": 1793544853.2727344,
+  "steps": [
+    {
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-o",
+        "/tmp/d1-bounty-live006/server006",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "cwd": "/tmp/d1-member-unknown20-name001/plain006",
+      "exit_code": 0,
+      "elapsed": 18.477217435836792
+    },
+    {
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "./v2/internal/db",
+        "-run",
+        "^TestBountyRank004ActualPolicy$",
+        "-count=1",
+        "-parallel=1",
+        "-timeout=120s",
+        "-json"
+      ],
+      "cwd": "/tmp/d1-bounty-live006/fixture-source",
+      "exit_code": 0,
+      "elapsed": 6.5372700691223145
+    },
+    {
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestBountyRank004OrdinaryPublication$",
+        "-count=1",
+        "-parallel=1",
+        "-timeout=120s",
+        "-json"
+      ],
+      "cwd": "/tmp/d1-bounty-live006/fixture-source",
+      "exit_code": 0,
+      "elapsed": 46.54994201660156
+    }
+  ],
+  "server_sha256": "a2368af0c9b5839ccb623a119e41ce1b21f0bec82b938036497f4a67d92e2130",
+  "finished": 1793544925.098884
+}

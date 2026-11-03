@@ -1,0 +1,21 @@
+{
+  "created_utc": "2026-10-31T04:01:19.884926+00:00",
+  "wire_reproduction_byte_identical": true,
+  "wire_sha256": "2c5283dbd93b66cb852ddbf98fdfd22f4d94f358b72f35c9bc3fbbaf8d446f2e",
+  "checks": [
+    "All owned JSON parsed",
+    "Owned Python AST parsed",
+    "All owned files passed git diff --no-index --check",
+    "Full native instruction words matched ELF64 section bytes",
+    "Independent reviewer reproduced wire byte-identically and checked native spans"
+  ],
+  "decoder_tool_sha256": {
+    "tools/analyze_bap7b_capture.py": "a6beb23c5854e4cbf62b63df536bc20e522612abd7b4dc2568c90271fccbf310",
+    "tools/decode_bap_schema_bits.py": "b8f5bc2a7f3701f8cc2cde7ce2a2172d552c30e09ba7ecc2a273e435c48cf3ad",
+    "tools/offline_schema_record.py": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb",
+    "tools/resolve_bap7b_descriptors.py": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5"
+  },
+  "runtime_started": false,
+  "production_edits": false,
+  "commit_push": false
+}

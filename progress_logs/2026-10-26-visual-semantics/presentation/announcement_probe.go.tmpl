@@ -1,0 +1,165 @@
+package bap
+
+// Private, request-driven experiment only. This file is installed into the
+// presentation source copy; production announcement handling is unchanged.
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"sync"
+	"time"
+)
+
+const visualAnnouncementControlPath = "/run/server/visual-probe/announcement-control.json"
+const visualAnnouncementJournalPath = "/run/server/visual-probe/announcement-receipts.jsonl"
+
+type visualAnnouncementControl struct {
+	CaseID             string `json:"case_id"`
+	ExpectedSessionID  string `json:"expected_session_id"`
+	ExpectedPreviousID string `json:"expected_previous_id"`
+	DeadlineUnixMilli  int64  `json:"deadline_unix_milli"`
+}
+
+type visualAnnouncementExperiment struct {
+	sync.Mutex
+	Session *Session
+	CaseID  string
+}
+
+var visualAnnouncementTrial visualAnnouncementExperiment
+
+func visualAnnouncementValue(caseID string) (AnnouncementStatus, error) {
+	baseline := AnnouncementStatus{
+		Title:    "P07 ALPHA TITLE",
+		Body:     "Alpha notice body.\nThe second line stays fixed during the title contrast.",
+		Template: announcementTemplateBlueFlame,
+	}
+	switch caseID {
+	case "P07-notice-A1-010", "P07-notice-AafterTitle-010", "P07-notice-AafterBody-010":
+		return baseline, nil
+	case "P07-notice-TitleB-010":
+		baseline.Title = "P07 BETA TITLE"
+		return baseline, nil
+	case "P07-notice-BodyB-010":
+		baseline.Body = "Beta notice body.\nA deliberately different second line verifies the body binding."
+		return baseline, nil
+	default:
+		return AnnouncementStatus{}, fmt.Errorf("case is outside the typed announcement allowlist")
+	}
+}
+
+func visualAnnouncementPrevious(caseID string) string {
+	switch caseID {
+	case "P07-notice-TitleB-010":
+		return "P07-notice-A1-010"
+	case "P07-notice-AafterTitle-010":
+		return "P07-notice-TitleB-010"
+	case "P07-notice-BodyB-010":
+		return "P07-notice-AafterTitle-010"
+	case "P07-notice-AafterBody-010":
+		return "P07-notice-BodyB-010"
+	}
+	return ""
+}
+
+func visualAnnouncementValidate(control visualAnnouncementControl, boundSession, currentCase, actualSession string, now int64) error {
+	if control.DeadlineUnixMilli <= now || actualSession == "" {
+		return fmt.Errorf("live session and unexpired control required")
+	}
+	if _, err := visualAnnouncementValue(control.CaseID); err != nil {
+		return err
+	}
+	if boundSession == "" {
+		if control.CaseID != "P07-notice-A1-010" || control.ExpectedSessionID != "" || control.ExpectedPreviousID != "" {
+			return fmt.Errorf("only initial baseline may bind the owned main session")
+		}
+		return nil
+	}
+	if actualSession != boundSession || control.ExpectedSessionID != actualSession {
+		if actualSession == boundSession && currentCase == "P07-notice-A1-010" && control.CaseID == currentCase && control.ExpectedSessionID == "" {
+			return nil
+		}
+		return fmt.Errorf("exact bound main session changed")
+	}
+	if currentCase == control.CaseID {
+		return nil
+	}
+	previous := visualAnnouncementPrevious(control.CaseID)
+	if previous == "" || control.ExpectedPreviousID != previous || currentCase != previous {
+		return fmt.Errorf("expected case predecessor changed")
+	}
+	return nil
+}
+
+func visualAnnouncementReceipt(row map[string]any) error {
+	row["time_unix_milli"] = time.Now().UnixMilli()
+	row["source_digest"] = visualProbeSourceDigest
+	encoded, err := json.Marshal(row)
+	if err != nil {
+		return err
+	}
+	output, err := os.OpenFile(visualAnnouncementJournalPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
+	if err != nil {
+		return err
+	}
+	defer output.Close()
+	if _, err := output.Write(append(encoded, '\n')); err != nil {
+		return err
+	}
+	return output.Sync()
+}
+
+// The caller retains the ordinary S20 deferral and S21 writer. This function
+// only supplies a typed constructor value for an actual native request. A
+// prepared receipt is not evidence that the queued message reached the client.
+func visualAnnouncementPayload(ctx context.Context, session *Session, requestContext uint32) []byte {
+	if session == nil {
+		return (AnnouncementStatus{}).Marshal()
+	}
+	if session.role != "main" || session.closed.Load() || session.registryAccountID() != "local-account" {
+		return session.announcementPayload(ctx)
+	}
+	blob, err := os.ReadFile(visualAnnouncementControlPath)
+	if err != nil {
+		return session.announcementPayload(ctx)
+	}
+	var control visualAnnouncementControl
+	if len(blob) > 4096 || visualProbeDecode(blob, &control) != nil {
+		return session.announcementPayload(ctx)
+	}
+	visualAnnouncementTrial.Lock()
+	defer visualAnnouncementTrial.Unlock()
+	trial := &visualAnnouncementTrial
+	boundID := ""
+	if trial.Session != nil {
+		boundID = trial.Session.id
+	}
+	if err := visualAnnouncementValidate(control, boundID, trial.CaseID, session.id, time.Now().UnixMilli()); err != nil {
+		_ = visualAnnouncementReceipt(map[string]any{"status": "rejected", "case_id": control.CaseID, "session_id": session.id, "error": err.Error()})
+		return session.announcementPayload(ctx)
+	}
+	account, character, err := session.server.selectedAccount(ctx)
+	if err != nil || account.ID != "local-account" || character.ID != "titan-light8" || character.RuntimeKeyHex != "200000000ef35ec8" {
+		_ = visualAnnouncementReceipt(map[string]any{"status": "rejected", "case_id": control.CaseID, "error": "owned account/selected-character guard failed"})
+		return session.announcementPayload(ctx)
+	}
+	value, _ := visualAnnouncementValue(control.CaseID)
+	requestSum := sha256.Sum256(blob)
+	row := map[string]any{"status": "planned", "case_id": control.CaseID, "session_id": session.id, "request_context": requestContext,
+		"request_sha256": hex.EncodeToString(requestSum[:]), "expected_previous_id": control.ExpectedPreviousID, "announcement": value}
+	if err := visualAnnouncementReceipt(row); err != nil {
+		return session.announcementPayload(ctx)
+	}
+	payload := value.Marshal()
+	sum := sha256.Sum256(payload)
+	row["status"], row["payload_hex"], row["payload_sha256"] = "prepared_for_ordinary_s21_writer", hex.EncodeToString(payload), hex.EncodeToString(sum[:])
+	if err := visualAnnouncementReceipt(row); err != nil {
+		return session.announcementPayload(ctx)
+	}
+	trial.Session, trial.CaseID = session, control.CaseID
+	return payload
+}

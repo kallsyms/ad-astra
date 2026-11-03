@@ -1,0 +1,92 @@
+{
+  "id": "performance057-independent-primary-guard-review009",
+  "created_utc": "2026-11-01T08:32:02.456479+00:00",
+  "status": "independent source/test/caller provenance review passed; no remaining009 correction blocker",
+  "previous_review_gap": "Earlier writer fixture fabricated PlayerSenseOwners, so it passed a guard unsupported by the actual primary path. The earlier independent review missed that fixture assumption.009 replaces it with real admitted-character ownership and a normal C03/C06 test with the ambient map absent.",
+  "production_source_contract": [
+    "selected_account_core.go assigns PlayerCharacterKey from the validated C03 Join.Identity.CharacterKey before retaining the primary core.",
+    "destination_sensors.go validates incoming C06 epoch, exact primary authored player registry/index and nonnil PlayerState before retaining the sensed record.",
+    "PlayerSenseOwners is populated only when record family12 is received on a nonprimary stream. Its absence on the primary is expected, not a missing publication."
+  ],
+  "reviewed_private_fix": {
+    "guard_source": {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-fixture057/publisher057.go.txt",
+      "bytes": 8050,
+      "sha256": "1d5f8d19fdd843f5913fedf818b7622e1609b8ff0cd24f88066c474423b35123"
+    },
+    "guard_tests": {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-fixture057/publisher057_test.go.txt",
+      "bytes": 8545,
+      "sha256": "ac553ce5b757d0777119d26026cb493687cd48833dc5a2ec816b34d458d2661a"
+    },
+    "diff": {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-fixture057/guard-correction009.patch",
+      "bytes": 4723,
+      "sha256": "49aa36015f83de2238a7f74189f93568c054ecd2d63b916a68fe08bba41342ed"
+    },
+    "all_other_guard_bytes_preserved": true,
+    "comparison": "Reverse only the admitted-character predicate/comment and exact retained Sensor==primary key check; resulting source is byte-identical to preserved publisher008.go.txt.",
+    "ownership": "Private scope now requires core.PlayerCharacterKey == core.Join.Identity.CharacterKey, with existing hardcoded account/character/session/join-role/source ownership checks unchanged.",
+    "readiness": "Retained record.Sensor must equal the exact primary key, in addition to positive sequence, matching load epoch, nonnil state, content24 and Ready/Started. Wrong sensed key is not authorized merely because it occupies the expected map entry.",
+    "normal_fixture": "TestPerformance057PrimaryOwnerUsesNormalAdmittedPlayer invokes the existing ordinary admission/readiness helper and asserts admitted character, actual retained C06 key/epoch/readiness and no ambient map. The separate scoped writer fixture still discloses constructed fixed account/native seed inputs.",
+    "negatives": "Wrong primary PlayerCharacterKey and wrong retained sensed key are explicit refusal controls; previous owner/Current/epoch/admission/native-seed/actor and partial-write controls remain."
+  },
+  "selected_production_pins": [
+    {
+      "path": "v2/internal/bap/selected_account_core.go",
+      "bytes": 44955,
+      "sha256": "78a90899bed440b0c07b82a2f0724ea7d0c343523e76b4e09ba1630e3eb92391"
+    },
+    {
+      "path": "v2/internal/bap/destination_sensors.go",
+      "bytes": 21436,
+      "sha256": "d835ebf21da312b19a1621ffdb7ed5af96521187dca4559e66a869d9b711971c"
+    }
+  ],
+  "validation_receipt": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-fixture057/validation009.json",
+    "bytes": 9171,
+    "sha256": "bb6e5b3471f3bcab36c37e6171fb53e00b7c0dc16b0b8f1c7a27166511f394d2"
+  },
+  "independent_execution_log_reads": {
+    "old_guard_with_new_controls": {
+      "path": "epyc2:/tmp/d1-env-performance057/baseline009.log",
+      "sha256": "b8e3084ab331ab8f70bc490c943aeac0fac2011b22f7a86fa764837fe2bdd76e",
+      "failed_exactly": [
+        "TestPerformance057PrimaryOwnerUsesNormalAdmittedPlayer",
+        "TestPerformance057WriterAcceptsOnlyItsPreparedCommand"
+      ]
+    },
+    "corrected009b": {
+      "path": "epyc2:/tmp/d1-env-performance057/fixture-tests009b.log",
+      "sha256": "a7ccaeca362487af68f36ad85e8d27994320a23ee5bee181eb98b4c653ac4d27",
+      "top_level_passes": 10,
+      "including_subtests": 17,
+      "failures": 0
+    },
+    "staticcheck": "Pinned v0.8.1 return0 on verified009 plain source; receipt reviewed, not rerun.",
+    "server_build": "Return0, exact009 binary f969b1376f77f2544b4d6b40e3f44595b2b0686b62f886e8dfcbd8d55b89f8fe; receipt reviewed, not rerun.",
+    "historical_missing_fixture": "First materialized-CWD009 attempt lacked the719B external Vandal fixture. Same source2556 reran successfully with original fixture CWD/overlay. No code regression or blanket fixture bypass is claimed.",
+    "external_fixture_rechecked": {
+      "bytes": 719,
+      "sha256": "8390c62e70aa5839418ea9bb2aadbf1664ca7c1c6014fe3abf045005eed9b56c"
+    }
+  },
+  "caller": {
+    "bundle": {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-fixture057/caller-review009057.json",
+      "bytes": 1974,
+      "sha256": "e6601c26b8f13afb61c3e86384a470a5e42b8d702d719b032f52b021597a2eda"
+    },
+    "all8pins_verified": true,
+    "only_SOURCE_BINARY_and_binary_path_literals_changed": true,
+    "mechanical_check": "Replacing009 source/binary/path literals with008 values exactly recovers the previously reviewed corrected caller SHA74d03ccf760e683eb1272935f1d0acf2aca6570a60667df75111ef80c1a89090.",
+    "same24offline_preflight_controls": "Owner retained passing24 controls; no behavior changed or duplicate preflight run by reviewer.",
+    "fresh_lifetime": "Owner reports fresh probe directory and old sole inspect refusal preserved as probe008-refused/on NAS. No old source/binary baseline may authorize009."
+  },
+  "limits": [
+    "Private guard correction only; no production behavioral or source-universe change.",
+    "No native callback/field effect or visual acceptance follows from this code review. Root owns continuation under the already reviewed one-command/normal-admission/physics/receipt/teardown plan.",
+    "Reviewer performed no Go tests/build, native controls or runtime requests; only source comparisons and exact completed log/fixture reads."
+  ]
+}

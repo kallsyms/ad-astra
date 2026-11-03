@@ -1,0 +1,90 @@
+{
+  "date": "2026-10-30",
+  "status": "retained_source_packet_visible_policy_association_for_root_review",
+  "candidates": [
+    {"case_id": "environment::ENV.FIELD.ActivityGlobalDefinition.InitialLoad", "source_id": "sym_8c87c303311dd517b39fd0f0"},
+    {"case_id": "environment::ENV.ENUM.InitialActivityLoad.InitialActivityLoadIdle", "source_id": "sym_0345a38d98ffa6e90f4eaf61", "value": 0},
+    {"case_id": "environment::ENV.ENUM.InitialActivityLoad.InitialActivityLoadCinematic", "source_id": "sym_6fe7123ba6e7f078b0d60591", "value": 1}
+  ],
+  "finding": "The named server construction policy selects whether a primary admission begins with a cinematic load request. In the retained HeroReturn203 admission, Cinematic1 produces the initial complete GoalPhase2/reference17 request, then actual Current17 and visible film. In the retained ordinary Crota15 admission, Idle0 leaves GoalPhase0/reference-1 while the client reaches Current32 and a visible playable room. These are two exact ordinary source-policy associations, not an isolated same-fixture policy contrast.",
+  "semantic_boundary": "InitialLoad and its0/1 declarations are server construction policy, not an independently serialized native enum. Cinematic1 maps to the distinct protocol GoalPhase2; those numbers are not equated. Only the exact named policy/field endpoints above are proposed; no new wire-field or companion promotion.",
+  "source_contract": {
+    "declaration": "activity_global_definition.go: InitialActivityLoadIdle=iota0, InitialActivityLoadCinematic1; ActivityGlobalDefinition.InitialLoad holds this policy.",
+    "producer": "single_film_cinematic.go definition() explicitly assigns InitialActivityLoadCinematic; hero_return.go binds that definition to activity203, entry17 and film5c6751f4. crotas_end.go Global omits InitialLoad, giving the explicitly declared Idle0 default.",
+    "constructor": "selected_account_core.go initializes Load.Goal toIndex-1/hash811c9dc5. Only the primary stream with InitialLoadCinematic sets GoalPhase2 and Goal{Unknown00:1,Index:InitialInsertion,Hash:InitialSpawnHash}, then marshals Load into Membership. InitialLoadIdle leaves the initialized request absent.",
+    "frozen_source_proof": "Five exact producer/constructor files match both serving frozen manifests for203-build019 and Timer-build009, and remain unchanged after the offline decoder. This uses the actual retained source, not blanket binary/current-main equivalence.",
+    "current_source_comparison": "Current activity_global_definition.go, selected_account_core.go and hero_return.go are byte-identical to the retained files. Current single_film_cinematic.go differs only in the already-reviewed phase8 comment; current crotas_end.go differs only in the separate SpawnPointName-to-SpawnGroupName source/JSON alias. The InitialLoad definition/constructor/initializer blocks are unchanged.",
+    "native_consumer_reuse": "The requested load protocol and subsequent complete C15/Current17 transition already have independently reviewed native consumption in goalphase-accepted001.json and world-slice-transition-root-existing-review028.json. This proposal adds the exact InitialLoad construction-policy binding; it does not re-promote their fields."
+  },
+  "actual_complete_membership_decode": {
+    "method": "Existing complete ParseSelectedAccountResponse, decodeTowerMembership and ParseMembershipLoadState, including membership framing/padding. Sparse Members omission is skipped, never decoded as zero. All full Load rows are retained.",
+    "evidence": "initial-load-retained016/decoded-loads016.json",
+    "sha256": "d0bad75e60abf04771a475087b9408014ac97b9355337f6b2a6339bd1952bb7f",
+    "cinematic203": {
+      "trace": "cinematic203-runtime028/server/traces-run-001/connection-001.bap.jsonl",
+      "trace_bytes": 166208,
+      "trace_sha256": "de009b5b1715de5b8137235a128d361825b1ac4c0859e006a8e3f85a15fc0013",
+      "full_load_rows": 12,
+      "first_full_frame": 164,
+      "first_full_frame_time": 1793244616.2745316,
+      "first_context": 4,
+      "first_membership_revision": 1,
+      "initial_load": {"Epoch": 0, "Phase": 0, "Counter": 0, "GoalPhase": 2, "Goal": {"Unknown00": 1, "Index": 17, "Hash": "811c9dc5"}},
+      "initial_load_raw_hex": "00300000000c0412811c9dc5",
+      "later_actual_current": "Full frame216 at1793244630.0848415 carries Current17/Ordinal17 while GoalPhase2/reference17 is retained. Later completed phase0 still retains reference17; a settled Goal need not equal-1."
+    },
+    "ordinary_crota15": {
+      "trace": "object-timer006/server/traces-run-004/connection-001.bap.jsonl",
+      "trace_bytes": 144836,
+      "trace_sha256": "a14baffd624766cab0694d34daf14cab1c70ae68b2223c169df4cdd8499fd9a5",
+      "full_load_rows": 4,
+      "first_full_frame": 170,
+      "first_full_frame_time": 1793416468.9339638,
+      "first_context": 4,
+      "first_membership_revision": 1,
+      "initial_load": {"Epoch": 0, "Phase": 0, "Counter": 0, "GoalPhase": 0, "Goal": {"Unknown00": 0, "Index": -1, "Hash": "811c9dc5"}},
+      "initial_load_raw_hex": "0030000000040000811c9dc5",
+      "later_actual_current": "Full frame213 at1793416480.8561177 carries Current32/Ordinal32, with the same GoalPhase0/reference-1. Native admission liveness later independently confirms Current32 and responsive same-owned player."
+    }
+  },
+  "original_visible_endpoints": [
+    {
+      "fixture": "cinematic203",
+      "path": "captures/rpcs3/analysis/20261030-initial-load016/cinematic203-playing016.png",
+      "sha256": "a363a220b36a26c81acc3a3af358430ad311e5d1f7ff337ecd321a56157284f3",
+      "original_path": "cinematic203-runtime028/client/A-identical-control.png",
+      "capture_unix": [1793244638.7747598, 1793244639.424704],
+      "observation": "Actual letterboxed film sky and yellow subtitle; no playable first-person HUD.",
+      "original_verification": "Matches the exact191224-byte file in already-root-reviewed sealed-manifest028.json SHA c60c7049f42048c2279a8c2de71927e44ee43730d6516a5b84d26189b4ba113c."
+    },
+    {
+      "fixture": "ordinary_crota15",
+      "path": "captures/rpcs3/analysis/20261030-initial-load016/ordinary-crota-before-probe016.png",
+      "sha256": "bd730c39521cebda116e80f357871ae636b1c67c8ad94c3f43fbfe62c4e1d78a",
+      "original_frame_index": 0,
+      "original_pts_unix": 1793416493.667,
+      "observation": "Actual first-person room/weapon/HUD and OversoulThrone/DefeatCrota labels, before the first inspect request and all Timer preparation.",
+      "frame_proof": "initial-load-retained016/ordinary-frame-extraction016.json",
+      "recording": "Original movie SHA8258972a50008379252ffdc4240582c80548ec035bf8dce594505eadfd8b8584 was previously hashed once. This pass decodes its first original frame without color alteration, interpolation, retiming or another bulk-media hash."
+    }
+  ],
+  "fixture_and_assistance_limits": [
+    "Different installed activities, characters and scenes are compared observationally. No same-content InitialLoad-only A/B/revert intervention, universal mode effect, or proof of policy-alone sufficiency.",
+    "HeroReturn203 uses the already-disclosed earned-source projection and owned participant-vector normalization before the retained visible film/control. The initial cinematic request and actual Current17 precede that private normalization; its contribution to playback eligibility remains disclosed.",
+    "Crota15 uses a synthetic checkpoint5/access fixture and disclosed guarded travel/100x vitality assistance before the extracted pre-probe frame. No earned raid progress, natural survival, or initial-placement scalar is promoted.",
+    "Idle means this construction path did not request the initial cinematic load; it does not forbid later cinematics or prove the absence of every cinematic producer.",
+    "No F6 CinematicIdle1, F16 Ready1/Initial0/Cinematic4, native GoalPhase value, per-value transition meaning, timing units, alias, reward or other field promotion. Prior Ready black-frame and other closed negative scopes remain intact."
+  ],
+  "validation": {
+    "receipt": "initial-load-retained016/decode-receipt016.json",
+    "test": "initial-load-retained016-test.go.txt",
+    "run_script": "initial-load-retained016-run.py",
+    "focused_offline_codec_test": "PASS;0.551s package test after43.978s total bounded overlay compilation/execution, GOMAXPROCS2/-p2 onEPYC2.",
+    "production_source_created_or_changed": false,
+    "serving_binary_builds": 0,
+    "new_emulator_or_controller_actions": 0,
+    "gpu_lease_consumed": false,
+    "canonical_or_ledger_changes": false
+  },
+  "next": "Root may review these exact three existing candidate IDs for scoped observational construction-policy coverage. ENV234/row3 remains closed/free; no further bootstrap or source graph is required for this retained proposal."
+}

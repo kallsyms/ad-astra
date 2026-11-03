@@ -1,0 +1,14 @@
+{
+  "cause": "Requested Interpreter (fast) is invalid for current custom build; effective decoder fell back to LLVM, which rejects arbitrary-PC tracepoints.",
+  "native_source": "system_config_types.cpp:526 supports Interpreter (static); PPUThread.cpp:1238 rejects LLVM.",
+  "actual_lines": [
+    "\u00b7E 0:00:00.067375 CFG: cfg::try_to_enum_value('Interpreter (fast)', 'PPU Decoder'): invalid enum or integer",
+    "\u00b7E 0:00:00.084577 CFG: cfg::try_to_enum_value('Interpreter (fast)', 'PPU Decoder'): invalid enum or integer",
+    "  PPU Decoder: Recompiler (LLVM)",
+    "  SPU Decoder: Recompiler (LLVM)"
+  ],
+  "no_qualified_selection": true,
+  "accidental_launch_control": "control-1793537645368445757.json",
+  "native_stopped": "control-1793537685381063514.json",
+  "corrected_diagnostic_profile_sha256": "b562c5d450d220764692c5ea9809b23e42586910dab56ef4735977886e234591"
+}

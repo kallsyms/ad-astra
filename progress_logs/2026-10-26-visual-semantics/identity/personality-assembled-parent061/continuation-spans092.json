@@ -1,0 +1,164 @@
+{
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "method": "PT_LOAD-mapped canonical bytes; directed opcode18 branch decoding with sign-extended26-bit displacement; Capstone PPC disassembly, no runtime/project mutation",
+  "segments": [
+    {
+      "file_offset": 0,
+      "va": 65536,
+      "file_bytes": 25350520,
+      "flags": 4194309
+    },
+    {
+      "file_offset": 25362432,
+      "va": 25427968,
+      "file_bytes": 791460,
+      "flags": 6291462
+    },
+    {
+      "file_offset": 26153892,
+      "va": 0,
+      "file_bytes": 0,
+      "flags": 4
+    },
+    {
+      "file_offset": 26153892,
+      "va": 0,
+      "file_bytes": 0,
+      "flags": 6
+    },
+    {
+      "file_offset": 26153892,
+      "va": 0,
+      "file_bytes": 0,
+      "flags": 106954758
+    }
+  ],
+  "spans": [
+    {
+      "label": "assembled output and appearance argument retained",
+      "va": "0046ed64",
+      "stop_exclusive": "0046ed84",
+      "file_offset": 4582756,
+      "bytes": 32,
+      "raw_hex": "613400006115000083c101bc60fa000083e101b460db0000f87e0000f87e0008",
+      "sha256": "d07d9dfc1c7c80243d66948b4cf3e58c03c027aaf20badd1125dcb08915365c0"
+    },
+    {
+      "label": "builder forwards supplied appearance word",
+      "va": "0046ee50",
+      "stop_exclusive": "0046ee70",
+      "file_offset": 4582992,
+      "bytes": 32,
+      "raw_hex": "8101007c636300006344000063a5000090de001c63270000610600004bfff915",
+      "sha256": "ca74c2597770add92a749ef8931a36b1c2ca7d98ba54e21e1d6de4bc0c395eda"
+    },
+    {
+      "label": "source word copy inside materializer",
+      "va": "0046e7a4",
+      "stop_exclusive": "0046e7b4",
+      "file_offset": 4581284,
+      "bytes": 16,
+      "raw_hex": "809e001c60d8000060dd0000909c0004",
+      "sha256": "19d18b69ced16f5c90e67ce8493f7dbe457ecb4e775488155a14a97a78c146c5"
+    },
+    {
+      "label": "other assembled call output and args",
+      "va": "0046f318",
+      "stop_exclusive": "0046f344",
+      "file_offset": 4584216,
+      "bytes": 44,
+      "raw_hex": "38600004fa61007030fe000cfa41007863c50000313e29a0622600003101009063e40000638a00004bfffa0d",
+      "sha256": "de542ef042c77df3c89542d954a04c106d318a76b8f0be5f66ec5635028d6112"
+    },
+    {
+      "label": "resolved mode1 builder call",
+      "va": "0046f8c0",
+      "stop_exclusive": "0046f8f4",
+      "file_offset": 4585664,
+      "bytes": 52,
+      "raw_hex": "3121009030c3000830e3000c6065000031030b6038600001f921007063840000fbe1007839200000394000004bfff461607e0000",
+      "sha256": "2c9a65832c294a192a8b8fb781fe879290f7fd14d7d1f264c50662484e8c2814"
+    },
+    {
+      "label": "resolved mode3 builder call",
+      "va": "0046f974",
+      "stop_exclusive": "0046f9b4",
+      "file_offset": 4585844,
+      "bytes": 64,
+      "raw_hex": "60650000314100903105000c30c50008386000033165006879070020f941007063840000fbe1007878c600203920000079680020394000004bfff3a1607e0000",
+      "sha256": "7034f4553895674b6e29fc68b6d182ddbd6df8d1f8c88648d073d4539e51ee77"
+    },
+    {
+      "label": "shared wrapper output retained",
+      "va": "0046f7d0",
+      "stop_exclusive": "0046f7fc",
+      "file_offset": 4585424,
+      "bytes": 44,
+      "raw_hex": "7c0802a648929241f821ff31f80100e0f8810080611f0000f8a1008860fc000060db0000607d00003bc00000",
+      "sha256": "1bd2809065cf1f5393cdfe73d9682c105c60f0770009dfc07e62e492effe25df"
+    },
+    {
+      "label": "first exact row output",
+      "va": "00836930",
+      "stop_exclusive": "0083694c",
+      "file_offset": 8546608,
+      "bytes": 28,
+      "raw_hex": "887300a830e100e0e8930098636800007c630774e8b300a04bc38e89",
+      "sha256": "4b5265419b8e63dde93624f3fe4a44591aa5118b99be30f15002ec8f274f5bae"
+    },
+    {
+      "label": "second exact row output",
+      "va": "008379f4",
+      "stop_exclusive": "00837a14",
+      "file_offset": 8550900,
+      "bytes": 32,
+      "raw_hex": "887300a8e8930098311300b8e8b300a030e100b07c63077480c100904bc37dc1",
+      "sha256": "775db8397533699b79b8fda88306f9efa91a15d68f9a76d4b4aafe2c28db6f78"
+    },
+    {
+      "label": "row descriptor and assembled pointer selected",
+      "va": "00837a84",
+      "stop_exclusive": "00837ae0",
+      "file_offset": 8551044,
+      "bytes": 92,
+      "raw_hex": "30bcffff629c00002c8500012c0500004180004c629c0000408400441c650d087c781814334300987b5a0020307a00204bc37f81629c00002c03000041820020339a0020306100986344000038a00011481668ad48000008629c0000",
+      "sha256": "dc288e2aa0a5f7c08cd6051cc40fb6180bdb1ba385d29509de9a0572fdbba636"
+    },
+    {
+      "label": "render preparation reads assembled identity byte",
+      "va": "00837bb4",
+      "stop_exclusive": "00837bc0",
+      "file_offset": 8551348,
+      "bytes": 12,
+      "raw_hex": "887c001180e11b087c630774",
+      "sha256": "9542971ed494db49df8cc90e9f72183de9d2692300252367ad5e295a2d8f228c"
+    },
+    {
+      "label": "post old span render call arguments",
+      "va": "0083863c",
+      "stop_exclusive": "0083868c",
+      "file_offset": 8554044,
+      "bytes": 80,
+      "raw_hex": "48024b693ca00187c0380ed4308112ccc0580ed83105221080e11b08317810f033e4fffff8e1007057ff003af901007860640000f961008063c500003061023862e9000063a6000063ea000048022779",
+      "sha256": "db9f77840fdc541ccd9c3b4a1f07d82e0f37ca9a90cd521214ebdf88ba381133"
+    },
+    {
+      "label": "f12 selected child sensed and received target setup",
+      "va": "00581ba8",
+      "stop_exclusive": "00581ca4",
+      "file_offset": 5708712,
+      "bytes": 252,
+      "raw_hex": "7ca6281478a6002080c600087cc318387c6328107ca3f81030a501c8480000d83061008063e400004bc8d89980a100803fc001897ca36e70546474be80de6d50608403ff7c83183854a404fe80c60000546330327c6618147863002080c300307c8431d680c3001080e300347cc6201463e4000078c80020306100848108000890bf01347d0738387cc730107ca6f81030a5014490bf01384bc8d8298081008480be6d507c836e70546674be60c603ff80a500007cc31838546330327c651814548504fe7863002080c300307ca531d680c30010806300347ca6281478a6002080c600087cc318387c6328107ca3f81030a50154909f022c90bf0230",
+      "sha256": "900aa4b214f700009fbc20d2889d669d9d6f15b1ffe537fbc5ef60ba9c3fe103"
+    },
+    {
+      "label": "f12 child copy to sensed buffer",
+      "va": "005825c4",
+      "stop_exclusive": "0058263c",
+      "file_offset": 5711300,
+      "bytes": 120,
+      "raw_hex": "80bf022c307d01c8388000002c05ffff418200603cc001897ca46e7054a504fe548774be80c66d5060e703ff7ce420385484303280c600007c86201480df02307884002080e400307ca539d680e40010808400347ca7281478a7002080e700087ce420387c8428107c8430147884002038a0002c4841bd49",
+      "sha256": "2984508bdd1aaab6b514b275e478e9b0d20175cacf76113afe1a18cb32630f46"
+    }
+  ]
+}

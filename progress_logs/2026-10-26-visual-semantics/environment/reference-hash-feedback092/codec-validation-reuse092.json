@@ -1,0 +1,60 @@
+{
+  "log_sha256": "419385063ab0fa74b3509c09ab3bcbe79ce3ca4c102ef2a207fcdfdfaef5abae",
+  "events": [
+    {
+      "Time": "2026-11-02T05:29:33.756399406Z",
+      "Action": "run",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestWorldAuthorityHardwareReferences"
+    },
+    {
+      "Time": "2026-11-02T05:29:33.945854061Z",
+      "Action": "pass",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestWorldAuthorityHardwareReferences",
+      "Elapsed": 0.19
+    }
+  ],
+  "input_manifest_sha256": "b1ebed525da6634fa11191fb93d576d34e14969bdc600ba51105e8050d732338",
+  "fixture_sha256": "f2c98a8cb8e38ae4b87e1236e587d40cf514a71d3223fce2994ede1d78e52099",
+  "source": {
+    "v2/internal/bap/world_authority.go": {
+      "071b": "78f2db9bd07fc6ae4c71234390b0877cf2a0dafac127da27ee327ef6d13a81c8",
+      "434b": "78f2db9bd07fc6ae4c71234390b0877cf2a0dafac127da27ee327ef6d13a81c8",
+      "current": "78f2db9bd07fc6ae4c71234390b0877cf2a0dafac127da27ee327ef6d13a81c8"
+    },
+    "v2/internal/bap/bubble.go": {
+      "071b": "82824bbc2ca65e84de590dea568463bd2bbf1e66a2ed2da5249ca95fc5979081",
+      "434b": "82824bbc2ca65e84de590dea568463bd2bbf1e66a2ed2da5249ca95fc5979081",
+      "current": "82824bbc2ca65e84de590dea568463bd2bbf1e66a2ed2da5249ca95fc5979081"
+    },
+    "v2/internal/bap/schema_bits.go": {
+      "071b": "941440348e056ad51de8bc68da6c2714f806ea657274e0e7aaeccc9de9c1e53d",
+      "434b": "941440348e056ad51de8bc68da6c2714f806ea657274e0e7aaeccc9de9c1e53d",
+      "current": "941440348e056ad51de8bc68da6c2714f806ea657274e0e7aaeccc9de9c1e53d"
+    },
+    "v2/internal/bap/world_authority_test.go": {
+      "071b": "9f9f7d2154ee121197eddaf4af783d08623e110a847364fcef861da62b9c8f87",
+      "434b": "9f9f7d2154ee121197eddaf4af783d08623e110a847364fcef861da62b9c8f87",
+      "current": "9f9f7d2154ee121197eddaf4af783d08623e110a847364fcef861da62b9c8f87"
+    },
+    "v2/internal/bap/lair_capture_registry_test.go": {
+      "071b": "eccd75a066ab2cfeb75f2f0c74b8706bc6409867c0e057555720e485b05f084b",
+      "434b": "eccd75a066ab2cfeb75f2f0c74b8706bc6409867c0e057555720e485b05f084b",
+      "current": "eccd75a066ab2cfeb75f2f0c74b8706bc6409867c0e057555720e485b05f084b"
+    },
+    "v2/internal/bap/capture_fixture_reader_test.go": {
+      "071b": "aa5d605c8ecc0af520059dce2f936be661f17bc826949cdd8b7ca16b1747dc96",
+      "434b": "aa5d605c8ecc0af520059dce2f936be661f17bc826949cdd8b7ca16b1747dc96",
+      "current": "aa5d605c8ecc0af520059dce2f936be661f17bc826949cdd8b7ca16b1747dc96"
+    }
+  },
+  "scope": "Reuse actual existing TestWorldAuthorityHardwareReferences execution, with exact relevant codec/field/test/fixture equality. No new Go job.",
+  "prior_execution": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/full-execution071.json",
+  "prior_execution_sha256": "2ef9d5b4adf9bbf15f032bebcbc945830f6ea146f5071fa9657c62d5c8dacaa2",
+  "limits": [
+    "Only relevant source equality is claimed; this is not a full current-tree Go/staticcheck execution or blanket071/434 equivalence.",
+    "The existing test validates nonempty reference decoding/roundtrip and malformed extent refusal, not a renderer or incoming-control effect.",
+    "Target public13-byte native anchor45012 has no private identity or peer subtrees."
+  ]
+}

@@ -1,0 +1,464 @@
+package bap
+
+// Disposable recipient-only compact Light experiment. No production flag,
+// HTTP route, DB mutation or generic field editor is installed by this file.
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+)
+
+const contactCompactControlDir = "/run/evidence/server/contact030-control"
+const contactCompactSource = "db36fb7595c74ac16a15fa7f941e71a8544e831e63f6d59182ec913acf001e2b"
+
+type contactCompactRequest struct {
+	CaseID            string `json:"case_id"`
+	Action            string `json:"action"`
+	BaselineID        string `json:"baseline_id"`
+	SubjectMain       string `json:"subject_main"`
+	SubjectActivity   string `json:"subject_activity"`
+	ObserverMain      string `json:"observer_main"`
+	ObserverActivity  string `json:"observer_activity"`
+	AccountKey        string `json:"account_key"`
+	CharacterKey      string `json:"character_key"`
+	ExpectedValue     *int32 `json:"expected_value"`
+	Value             *int32 `json:"value,omitempty"`
+	Field             string `json:"field"`
+	DeadlineUnixMilli int64  `json:"deadline_unix_milli"`
+}
+
+type contactCompactBaseline struct {
+	Scope          *contactCompactScope
+	Request        contactCompactRequest
+	World, Compact ResourceParent
+	Join           []byte
+	OriginalBody   []byte
+	OriginalValue  int32
+	LastValue      atomic.Int32
+	Version        atomic.Uint64
+	Active         atomic.Bool
+}
+
+type contactCompactFixture struct {
+	ReceiptMu            sync.Mutex
+	FilterUntilUnixMilli int64
+	Registry             *Registry
+	Baselines            map[string]*contactCompactBaseline
+	Seen                 map[string]bool
+	ReceiptPath          string
+	BinarySHA            string
+}
+
+type contactCompactAttempt struct {
+	Fixture  *contactCompactFixture
+	Baseline *contactCompactBaseline
+	Request  contactCompactRequest
+	Version  uint64
+	Desired  int32
+	Payload  []byte
+	Context  uint32
+	Prepared atomic.Bool
+	Written  atomic.Bool
+}
+
+type contactCompactContextKey struct{}
+
+func contactCompactDecode(blob []byte, value any) error {
+	decoder := json.NewDecoder(bytes.NewReader(blob))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(value); err != nil {
+		return err
+	}
+	if err := decoder.Decode(new(any)); err != io.EOF {
+		return fmt.Errorf("one complete JSON value required")
+	}
+	return nil
+}
+
+func startContactCompactFixture(registry *Registry) {
+	info, err := os.Lstat(contactCompactControlDir)
+	if os.IsNotExist(err) {
+		return
+	}
+	if err != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
+		panic("private compact display control directory is invalid")
+	}
+	requestPath := filepath.Join(contactCompactControlDir, "request.json")
+	if _, err := os.Lstat(requestPath); !os.IsNotExist(err) {
+		panic("private compact display startup refuses an existing request")
+	}
+	receiptPath := filepath.Join(contactCompactControlDir, "receipts.jsonl")
+	file, err := os.OpenFile(receiptPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0644)
+	if err != nil {
+		panic(err)
+	}
+	if err := file.Close(); err != nil {
+		panic(err)
+	}
+	fixture := &contactCompactFixture{Registry: registry, Baselines: map[string]*contactCompactBaseline{}, Seen: map[string]bool{}, ReceiptPath: receiptPath}
+	path, err := os.Executable()
+	if err != nil {
+		panic(err)
+	}
+	binary, err := os.Open(path)
+	if err != nil {
+		panic(err)
+	}
+	hash := sha256.New()
+	_, copyErr := io.Copy(hash, binary)
+	closeErr := binary.Close()
+	if copyErr != nil || closeErr != nil {
+		panic("private compact display binary hash failed")
+	}
+	fixture.BinarySHA = hex.EncodeToString(hash.Sum(nil))
+	if err := fixture.receipt(map[string]any{"status": "armed", "control_directory": contactCompactControlDir}); err != nil {
+		panic(err)
+	}
+	if err := fixture.armFilter(); err != nil {
+		panic(err)
+	}
+	go func() {
+		ticker := time.NewTicker(250 * time.Millisecond)
+		defer ticker.Stop()
+		lastHash := ""
+		for range ticker.C {
+			info, err := os.Lstat(requestPath)
+			if err != nil || !info.Mode().IsRegular() || info.Size() > 16*1024 {
+				continue
+			}
+			blob, err := os.ReadFile(requestPath)
+			if err != nil || len(blob) > 16*1024 {
+				continue
+			}
+			digest := fmt.Sprintf("%x", sha256.Sum256(blob))
+			if digest == lastHash {
+				continue
+			}
+			lastHash = digest
+			var request contactCompactRequest
+			if err := contactCompactDecode(blob, &request); err != nil {
+				if fixture.receipt(map[string]any{"status": "rejected", "request_sha256": digest, "error": err.Error()}) != nil {
+					return
+				}
+				continue
+			}
+			if fixture.Seen[request.CaseID] {
+				if fixture.receipt(map[string]any{"status": "rejected", "case_id": request.CaseID, "error": "case ID consumed"}) != nil {
+					return
+				}
+				continue
+			}
+			fixture.Seen[request.CaseID] = true
+			result, applyErr := fixture.apply(request)
+			status := "written"
+			if request.Action == "capture" {
+				status = "observed"
+			}
+			record := map[string]any{"case_id": request.CaseID, "status": status, "request": request, "request_sha256": digest, "result": result}
+			if applyErr != nil {
+				record["status"], record["error"] = "rejected", applyErr.Error()
+				if result != nil {
+					record["status"] = "publication_error_state_may_be_uncertain"
+				}
+			}
+			if fixture.receipt(record) != nil {
+				return
+			}
+		}
+	}()
+}
+
+func (fixture *contactCompactFixture) receipt(record map[string]any) error {
+	fixture.ReceiptMu.Lock()
+	defer fixture.ReceiptMu.Unlock()
+	record["source_digest"] = contactCompactSource
+	record["binary_sha256"] = fixture.BinarySHA
+	record["at_unix_milli"] = time.Now().UnixMilli()
+	file, err := os.OpenFile(fixture.ReceiptPath, os.O_WRONLY|os.O_APPEND, 0644)
+	if err != nil {
+		return err
+	}
+	if err := json.NewEncoder(file).Encode(record); err != nil {
+		file.Close()
+		return err
+	}
+	if err := file.Sync(); err != nil {
+		file.Close()
+		return err
+	}
+	return file.Close()
+}
+
+func contactCompactClone(parent ResourceParent) ResourceParent {
+	parent.Children = append([]ResourceChild(nil), parent.Children...)
+	for i := range parent.Children {
+		parent.Children[i].Body = append([]byte(nil), parent.Children[i].Body...)
+	}
+	return parent
+}
+
+func contactCompactParentBytes(parent ResourceParent) ([]byte, error) {
+	parent.Sequence = 0 // Sequence advances ordinarily; the retained source fields must not.
+	return (ResourceList{Parents: []ResourceParent{parent}}).MarshalPayload()
+}
+
+func contactCompactValue(body []byte, field string) (int32, error) {
+	index := 1
+	if field == "level" {
+		index = 0
+	} else if field != "light" {
+		return 0, fmt.Errorf("unsupported compact display field")
+	}
+
+	reader := newBubbleReader(body)
+	spans, err := scanSelectedSchemaState(reader, 0x80801810, -1, 0, true)
+	if err == nil {
+		err = storyPadding(reader, len(body))
+	}
+	if err != nil || len(spans) != 5 || !spans[3].Present || len(spans[3].Children) != 3 || !spans[3].Children[index].Present {
+		return 0, fmt.Errorf("full compact display leaf required: %v", err)
+	}
+	return int32(uint32(spans[3].Children[index].Value) ^ 0x80000000), nil
+}
+
+func contactCompactSourceSnapshot(subject *Session, account, character uint64) (ResourceParent, ResourceParent, []byte, []byte, error) {
+	subject.mu.Lock()
+	defer subject.mu.Unlock()
+	world, worldOK := subject.publicResources[publicResourceKey{ResourceParentWorld, account}]
+	compact, compactOK := subject.publicResources[publicResourceKey{ResourceParentCompactActivity, account}]
+	if !worldOK || !compactOK || world.Key != account || compact.Key != account {
+		return world, compact, nil, nil, fmt.Errorf("subject public source pages absent")
+	}
+	var body []byte
+	count := 0
+	for _, child := range compact.Children {
+		if child.Token == BAP7BTokenCompactActivity && child.Key == character {
+			count++
+			body = append([]byte(nil), child.Body...)
+		}
+	}
+	if count != 1 || len(subject.publicJoinState) == 0 {
+		return world, compact, nil, nil, fmt.Errorf("one full cached compact child and live Join state required")
+	}
+	return contactCompactClone(world), contactCompactClone(compact), append([]byte(nil), subject.publicJoinState...), body, nil
+}
+
+func (baseline *contactCompactBaseline) validate() error {
+	if !baseline.Active.Load() {
+		return fmt.Errorf("private compact baseline inactive")
+	}
+	if err := baseline.Scope.validate(); err != nil {
+		return err
+	}
+	scope := baseline.Scope
+	world, compact, join, _, err := contactCompactSourceSnapshot(scope.Subject.Main, scope.Subject.Account, scope.Subject.Character)
+	if err != nil {
+		return err
+	}
+	for _, pair := range [][2]ResourceParent{{world, baseline.World}, {compact, baseline.Compact}} {
+		current, err := contactCompactParentBytes(pair[0])
+		if err != nil {
+			return err
+		}
+		original, err := contactCompactParentBytes(pair[1])
+		if err != nil || !bytes.Equal(current, original) {
+			return fmt.Errorf("subject public source changed: %v", err)
+		}
+	}
+	if !bytes.Equal(join, baseline.Join) {
+		return fmt.Errorf("subject public Join state changed")
+	}
+	scope.Observer.Main.mu.Lock()
+	subscribed := scope.Observer.Main.publicPeerSubscriptions[publicResourceKey{ResourceParentCompactActivity, scope.Subject.Account}]
+	scope.Observer.Main.mu.Unlock()
+	if !subscribed {
+		return fmt.Errorf("exact observer compact subscription absent")
+	}
+	return nil
+}
+
+func (fixture *contactCompactFixture) apply(request contactCompactRequest) (any, error) {
+	if fixture.Registry == nil || request.BaselineID == "" || request.CaseID == "" || len(request.CaseID) > 128 || !strings.HasPrefix(request.CaseID, "contact030-") ||
+		request.DeadlineUnixMilli <= time.Now().UnixMilli() || request.SubjectMain == "" || request.SubjectActivity == "" || request.ObserverMain == "" || request.ObserverActivity == "" || request.ExpectedValue == nil || (request.Field != "light" && request.Field != "level") {
+		return nil, fmt.Errorf("exact scope, baseline, case, expected value and deadline required")
+	}
+	main, err := contactCompactSession(fixture.Registry, "main", request.SubjectMain)
+	if err != nil {
+		return nil, err
+	}
+	scope, err := contactCompactCaptureScope(fixture.Registry, main, request)
+	if err != nil {
+		return nil, err
+	}
+	if request.Action == "capture" {
+		if fixture.Baselines == nil {
+			fixture.Baselines = map[string]*contactCompactBaseline{}
+		}
+		if len(fixture.Baselines) >= 2 || fixture.Baselines[request.BaselineID] != nil || request.Value != nil || *request.ExpectedValue != contactCompactOriginal(request.Field) {
+			return nil, fmt.Errorf("fresh original field-specific capture required")
+		}
+		world, compact, join, body, err := contactCompactSourceSnapshot(main, scope.Subject.Account, scope.Subject.Character)
+		if err != nil {
+			return nil, err
+		}
+		original, err := contactCompactValue(body, request.Field)
+		if err != nil || original != contactCompactOriginal(request.Field) {
+			return nil, fmt.Errorf("source compact display value differs: %v", err)
+		}
+		baseline := &contactCompactBaseline{Scope: scope, Request: request, World: world, Compact: compact, Join: join, OriginalBody: body, OriginalValue: original}
+		baseline.LastValue.Store(original)
+		baseline.Active.Store(true)
+		if err := baseline.validate(); err != nil {
+			return nil, err
+		}
+		fixture.Baselines[request.BaselineID] = baseline
+		return map[string]any{"scope": scope.describe(), "original_value": original, "source_compact_body_hex": fmt.Sprintf("%x", body)}, nil
+	}
+	baseline := fixture.Baselines[request.BaselineID]
+	if baseline == nil || baseline.Scope.Subject.Main != main || request.SubjectActivity != baseline.Request.SubjectActivity ||
+		request.ObserverMain != baseline.Request.ObserverMain || request.ObserverActivity != baseline.Request.ObserverActivity ||
+		request.Field != baseline.Request.Field || request.AccountKey != baseline.Request.AccountKey || request.CharacterKey != baseline.Request.CharacterKey || *request.ExpectedValue != baseline.LastValue.Load() {
+		return nil, fmt.Errorf("exact captured lifetime and preceding recipient Light required")
+	}
+	desired := baseline.OriginalValue
+	switch request.Action {
+	case "publish":
+		if request.Value == nil || !contactCompactLegal(request.Field, *request.Value) {
+			return nil, fmt.Errorf("only the field-specific2/17 or8/42 tuple is supported")
+		}
+		desired = *request.Value
+	case "restore":
+		if request.Value != nil {
+			return nil, fmt.Errorf("original restore takes no replacement value")
+		}
+	default:
+		return nil, fmt.Errorf("unsupported private action")
+	}
+	attempt := &contactCompactAttempt{Fixture: fixture, Baseline: baseline, Request: request, Version: baseline.Version.Load(), Desired: desired}
+	if err := attempt.validate(baseline.Scope.Observer.Main); err != nil {
+		return nil, err
+	}
+	ctx, cancel := context.WithDeadline(context.Background(), time.UnixMilli(request.DeadlineUnixMilli))
+	defer cancel()
+	ctx = context.WithValue(ctx, contactCompactContextKey{}, attempt)
+	sent, err := baseline.Scope.Observer.Main.sendPublicPeerResource(ctx, main, ResourceParentCompactActivity, scope.Subject.Account, fmt.Sprintf("%016x", scope.Subject.Character))
+	result := map[string]any{"scope": scope.describe(), "source_value": baseline.OriginalValue, "preceding_recipient_value": *request.ExpectedValue, "desired_value": desired, "payload_hex": fmt.Sprintf("%x", attempt.Payload), "whole_write_completed": attempt.Written.Load()}
+	if err != nil || !sent || !attempt.Written.Load() {
+		baseline.Active.Store(false)
+		return result, fmt.Errorf("publication incomplete; baseline invalidated; no blind retry: sent=%v written=%v err=%v", sent, attempt.Written.Load(), err)
+	}
+	baseline.LastValue.Store(desired)
+	baseline.Version.Add(1)
+	if request.Action == "restore" {
+		baseline.Active.Store(false)
+	}
+	return result, nil
+}
+
+func (attempt *contactCompactAttempt) validate(sender *Session) error {
+	baseline := attempt.Baseline
+	if sender != baseline.Scope.Observer.Main || baseline.Version.Load() != attempt.Version ||
+		time.Now().UnixMilli() > attempt.Request.DeadlineUnixMilli || baseline.LastValue.Load() != *attempt.Request.ExpectedValue {
+		return fmt.Errorf("private compact writer lost exact predecessor or recipient")
+	}
+	return baseline.validate()
+}
+
+func contactCompactPrepare(ctx context.Context, recipient, subject *Session, typ uint32, key uint64, character string, parent ResourceParent) (ResourceParent, *contactCompactAttempt, error) {
+	attempt, _ := ctx.Value(contactCompactContextKey{}).(*contactCompactAttempt)
+	if attempt == nil {
+		return parent, nil, nil
+	}
+	baseline := attempt.Baseline
+	if !attempt.Prepared.CompareAndSwap(false, true) || subject != baseline.Scope.Subject.Main || typ != ResourceParentCompactActivity || key != baseline.Scope.Subject.Account || character != fmt.Sprintf("%016x", baseline.Scope.Subject.Character) {
+		return parent, nil, fmt.Errorf("private compact preparation scope changed or reused")
+	}
+	if err := attempt.validate(recipient); err != nil {
+		return parent, nil, err
+	}
+	parent = contactCompactClone(parent)
+	delta, err := contactCompactDelta(baseline.Request.Field, attempt.Desired)
+	if err != nil {
+		return parent, nil, err
+	}
+	changed := 0
+	for i := range parent.Children {
+		child := &parent.Children[i]
+		if child.Token != BAP7BTokenCompactActivity || child.Key != baseline.Scope.Subject.Character || !bytes.Equal(child.Body, baseline.OriginalBody) {
+			continue
+		}
+		child.Body, err = mergeSparseSchema(child.Body, delta, 0x80801810)
+		if err != nil {
+			return parent, nil, err
+		}
+		changed++
+	}
+	if changed != 1 {
+		return parent, nil, fmt.Errorf("one captured full compact child must match; Join companion is separate")
+	}
+	return parent, attempt, nil
+}
+
+func (attempt *contactCompactAttempt) plan(sender *Session, message outboundMessage) error {
+	if err := attempt.validate(sender); err != nil {
+		return err
+	}
+	if message.msgID != MsgResourceList || message.frameKind != FrameKindEncrypted || !message.publicPeerResource || len(attempt.Payload) != 0 {
+		return fmt.Errorf("one ordinary foreign resource publication required")
+	}
+	attempt.Payload = append([]byte(nil), message.payload...)
+	attempt.Context = message.context
+	return attempt.Fixture.receipt(map[string]any{"case_id": attempt.Request.CaseID, "status": "planned", "request": attempt.Request, "context": message.context, "source_value": attempt.Baseline.OriginalValue, "desired_value": attempt.Desired, "payload_hex": fmt.Sprintf("%x", message.payload)})
+}
+
+func (attempt *contactCompactAttempt) validateMessage(sender *Session, message outboundMessage) error {
+	if !message.publicPeerResource || message.frameKind != FrameKindEncrypted || message.msgID != MsgResourceList || message.context != attempt.Context || !bytes.Equal(message.payload, attempt.Payload) || attempt.Written.Load() {
+		return fmt.Errorf("private compact queued payload changed or replayed")
+	}
+	return attempt.validate(sender)
+}
+
+func (attempt *contactCompactAttempt) completed(sender *Session, message outboundMessage) error {
+	attempt.Written.Store(true) // Every transport byte was written; never describe a later receipt failure as rollback.
+	return attempt.Fixture.receipt(map[string]any{"case_id": attempt.Request.CaseID, "status": "whole_write_completed", "session": sender.id, "context": message.context, "payload_sha256": fmt.Sprintf("%x", sha256.Sum256(message.payload))})
+}
+
+func contactCompactOriginal(field string) int32 {
+	if field == "level" {
+		return 2
+	}
+	return 8
+}
+
+func contactCompactLegal(field string, value int32) bool {
+	if field == "level" {
+		return value == 2 || value == 17
+	}
+	return field == "light" && (value == 8 || value == 42)
+}
+
+func contactCompactDelta(field string, value int32) ([]byte, error) {
+	display := &bapwire.CharacterLevelDisplay{}
+	switch field {
+	case "level":
+		display.Level = &value
+	case "light":
+		display.Light = &value
+	default:
+		return nil, fmt.Errorf("unsupported compact display field")
+	}
+	return (bapwire.CompactCharacterActivity{Display: display}).Marshal()
+}

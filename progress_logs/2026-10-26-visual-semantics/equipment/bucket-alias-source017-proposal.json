@@ -1,0 +1,83 @@
+{
+  "id": "bucket-alias-source017",
+  "status": "three_existing_manual_source_role_contracts_for_root_review",
+  "semantic_case_ids": [
+    "equipment::eqenum_fbcb7debdffb6d2df2cc",
+    "equipment::eqenum_01fc634d987d560bf905",
+    "equipment::eqenum_c9e7dd495b3b96d54ca1"
+  ],
+  "classification": "structural_type_or_source_policy",
+  "cases": [
+    {
+      "semantic_case_id": "equipment::eqenum_fbcb7debdffb6d2df2cc",
+      "inventory_location": "equipment/inventory.json#/supplement/96",
+      "dimension": "BucketAlias",
+      "source_spelling": "materials",
+      "canonical_bucket": "material",
+      "public_bucket_hash": 3865314626,
+      "classification": "structural_type_or_source_policy",
+      "source_role": "supporting-compatibility-input-alias",
+      "native_status": "N held",
+      "scope": "Legacy plural input spelling to BucketHash resolves to canonical material and hash3865314626. The canonical BucketHashes map contains only singular material; BucketName reverse resolution therefore does not emit a duplicate plural alias."
+    },
+    {
+      "semantic_case_id": "equipment::eqenum_01fc634d987d560bf905",
+      "inventory_location": "equipment/inventory.json#/supplement/97",
+      "dimension": "BucketAlias",
+      "source_spelling": "consumables",
+      "canonical_bucket": "consumable",
+      "public_bucket_hash": 1469714392,
+      "classification": "structural_type_or_source_policy",
+      "source_role": "supporting-compatibility-input-alias",
+      "native_status": "N held",
+      "scope": "Legacy plural input spelling to BucketHash resolves to canonical consumable and hash1469714392. The canonical BucketHashes map contains only singular consumable; BucketName reverse resolution therefore does not emit a duplicate plural alias."
+    },
+    {
+      "semantic_case_id": "equipment::eqenum_c9e7dd495b3b96d54ca1",
+      "inventory_location": "equipment/inventory.json#/supplement/98",
+      "dimension": "BucketAlias",
+      "source_spelling": "class_ability",
+      "canonical_bucket": "subclass",
+      "public_bucket_hash": 3284755031,
+      "classification": "structural_type_or_source_policy",
+      "source_role": "supporting-storage-and-input-alias",
+      "native_status": "N held",
+      "scope": "Internal alternate-subclass storage alias. BucketHash(class_ability) and characterReferenceBucket map to the canonical subclass bucket hash. Starter templates actively retain the alternate subclass under this internal bucket. Normal DB EquipItem/EquipItems conditionally converts it only when resolved installed definition is a known subclass, and clears both subclass/class_ability old equipment entries. Roster equipment has only subclass slot0, no second class_ability slot."
+    }
+  ],
+  "source_only": true,
+  "native_status_current_run_assessment_claimed_meaning_limits_names_values_IDs_held": true,
+  "pins": [
+    {
+      "path": "v2/internal/investment/api_items.go",
+      "sha256": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1"
+    },
+    {
+      "path": "v2/internal/db/api.go",
+      "sha256": "c5114ce7e3b11fb38bedf325f2c723bff8b4df4005e42660866e451c4d8c6310"
+    },
+    {
+      "path": "v2/internal/db/import_references.go",
+      "sha256": "ee8882d5d87463f03c3ce34beaf7537ac1ea908f59df40e1bce744b53b2223a4"
+    },
+    {
+      "path": "v2/internal/db/starter_loadout.go",
+      "sha256": "32f6cfe96b6b9e1dbe5344ba1b111e5d5df7a0b155f0c053d68430c058b01b33"
+    },
+    {
+      "path": "v2/internal/bap/roster_equipment.go",
+      "sha256": "bc250f23d2adb9f4a50f9d9d80cea2304fe7122f37784bc8adaf2f8b3f74c6dc"
+    }
+  ],
+  "compatible_root_shape": "Existing root-scope manual precedent: semantic_case_ids with exact supplement identities; no fabricated AST/source IDs. Proposed source_contract metadata only; all visual N/current_run/assessment and existing native obligations retained.",
+  "why_source_role": "These are compatibility/storage spellings normalized by named Go consumers. A dedicated native item label or bucket enum alternative is not serialized for the alias string; canonical bucket/item consumers remain independent. This classification qualifies the alias role, without borrowing canonical item UI or executing extra permission branches.",
+  "limits": [
+    "No new tests/build/runtime/native observation or O/C grade.",
+    "Plural materials/consumables normalization is only at explicit BucketHash consumers; no claim that every arbitrary stored bucket string is rewritten or every map indexing caller accepts aliases.",
+    "class_ability is actively used internal storage, not universally unused. DB equip normalization requires known resolved subclass definition; no unknown/conflicting definition eligibility assumption.",
+    "No second active ability build/subclass slot; no new talent purchase/ability/native world/Roster rendering claim.",
+    "No sibling bucket/category, item-class Any3, source1 scalar, quest matcher or completion policy inheritance.",
+    "Only existing manual supplement96\u201398; frozen3235case universe and8599source universe unchanged."
+  ],
+  "no_owner_source_or_ledger_edits_yet": true
+}

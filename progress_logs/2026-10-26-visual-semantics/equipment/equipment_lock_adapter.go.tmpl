@@ -1,0 +1,171 @@
+package bap
+
+// Private source-copy adapter for tools/visual_semantics_probe.py.
+// This template is not compiled into the production server. It exposes only
+// the existing SetLockState mutation for one exactly captured owned weapon.
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+type visualEquipmentLockParameters struct {
+	CharacterID   string `json:"character_id"`
+	RuntimeKeyHex string `json:"runtime_key_hex"`
+}
+
+type visualEquipmentLockBaseline struct {
+	Session       *Session
+	CharacterID   string
+	Item          db.Item
+	Talents       investment.TalentState
+	CurrentLocked bool
+}
+
+var visualEquipmentLockBaselines = map[string]visualEquipmentLockBaseline{}
+
+func init() {
+	visualSemanticsMainHandlers["equipment_lock"] = visualEquipmentLock
+}
+
+func visualEquipmentSameItem(current, original db.Item) bool {
+	if current.ID != original.ID || current.OwnerAccountID != original.OwnerAccountID ||
+		current.CharacterID != original.CharacterID || current.RuntimeKeyHex != original.RuntimeKeyHex ||
+		current.PublicHash != original.PublicHash || current.RawBAPKind != original.RawBAPKind ||
+		current.Name != original.Name || current.Bucket != original.Bucket ||
+		current.Container != original.Container || current.PowerLevel != original.PowerLevel ||
+		current.StackCount != original.StackCount || current.CreatedAt != original.CreatedAt ||
+		len(current.Dyes) != len(original.Dyes) {
+		return false
+	}
+	for index, dye := range current.Dyes {
+		if dye != original.Dyes[index] {
+			return false
+		}
+	}
+	// Locked is the sole requested mutable member; UpdatedAt is its ordinary
+	// persistence consequence. Both are recorded in the before/after receipt.
+	return true
+}
+
+func visualEquipmentLock(ctx context.Context, session *Session, request visualSemanticsProbeRequest) (any, error) {
+	if session.role != "main" || session.server == nil || session.server.Store == nil ||
+		request.ExpectedSessionID != session.id || request.Scope != "main" ||
+		request.Domain != "equipment_lock" {
+		return nil, fmt.Errorf("exact owned main session required")
+	}
+	if request.Catalog != "" || request.Registry != 0 || request.Family != 0 || request.SensorName != "" || len(request.SetupState) != 0 {
+		return nil, fmt.Errorf("story sensor and setup arguments are not supported by equipment_lock")
+	}
+	var parameters visualEquipmentLockParameters
+	if err := visualProbeDecode(request.Parameters, &parameters); err != nil {
+		return nil, err
+	}
+	account, character, err := session.accountProjectionState(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if parameters.CharacterID == "" || parameters.CharacterID != character.ID || parameters.RuntimeKeyHex == "" {
+		return nil, fmt.Errorf("exact selected character and runtime item required")
+	}
+	store, err := session.server.Store.WithAccount(ctx, account.ID)
+	if err != nil {
+		return nil, err
+	}
+	item, err := store.ItemByRuntimeKey(ctx, parameters.RuntimeKeyHex)
+	if err != nil {
+		return nil, err
+	}
+	definition, known := investment.APIItemByRawKind(uint16(item.RawBAPKind))
+	if !known || item.RawBAPKind < 0x8000 || item.RawBAPKind > 0xffff ||
+		item.OwnerAccountID != account.ID || item.CharacterID != character.ID ||
+		uint32(item.PublicHash) != definition.Hash || definition.ItemType != investment.ItemTypeWeapon ||
+		(item.Container != "backpack" && item.Container != "inventory") || item.StackCount != 1 {
+		return nil, fmt.Errorf("exact carried unequipped owned weapon definition required")
+	}
+	talents, err := store.ItemTalents(ctx, item.ID)
+	if err != nil {
+		return nil, err
+	}
+	result := map[string]any{
+		"session_id": session.id, "character_id": character.ID,
+		"definition_hash": definition.Hash, "definition_kind": definition.RawKind,
+		"before": item, "before_talents": talents, "db_committed": false,
+		"whole_inventory_write_completed": false,
+		"operation":                       "existing db.APIMutation SetLockState + Session.pushAPIInventory",
+	}
+	if request.Action == "inspect" {
+		return result, nil
+	}
+	if request.BaselineID == "" {
+		return result, fmt.Errorf("explicit baseline ID required")
+	}
+	if request.Action == "capture" {
+		if request.Field != "" || len(request.Value) != 0 {
+			return result, fmt.Errorf("capture does not accept a field mutation")
+		}
+		if _, exists := visualEquipmentLockBaselines[request.BaselineID]; exists {
+			return result, fmt.Errorf("equipment baseline ID already exists")
+		}
+		item.Dyes = append([]db.ItemDye(nil), item.Dyes...)
+		visualEquipmentLockBaselines[request.BaselineID] = visualEquipmentLockBaseline{
+			Session: session, CharacterID: character.ID, Item: item,
+			Talents: talents, CurrentLocked: item.Locked,
+		}
+		result["baseline_id"] = request.BaselineID
+		return result, nil
+	}
+	baseline, exists := visualEquipmentLockBaselines[request.BaselineID]
+	if !exists || baseline.Session != session || baseline.CharacterID != character.ID ||
+		!visualEquipmentSameItem(item, baseline.Item) || talents != baseline.Talents ||
+		item.Locked != baseline.CurrentLocked {
+		return result, fmt.Errorf("baseline no longer owns the exact unchanged item/talent context")
+	}
+	var desired bool
+	switch request.Action {
+	case "publish":
+		if request.Field != "/Locked" {
+			return result, fmt.Errorf("equipment_lock changes only /Locked")
+		}
+		if err := visualProbeDecode(request.Value, &desired); err != nil {
+			return result, err
+		}
+	case "restore":
+		if request.Field != "" || len(request.Value) != 0 {
+			return result, fmt.Errorf("restore uses captured baseline without overrides")
+		}
+		desired = baseline.Item.Locked
+	default:
+		return result, fmt.Errorf("unsupported equipment_lock action")
+	}
+	if err := store.APIMutate(ctx, db.APIMutation{
+		Action: "SetLockState", CharacterID: character.ID,
+		ItemKey: item.RuntimeKeyHex, State: desired,
+	}); err != nil {
+		return result, err
+	}
+	result["db_committed"] = true
+	baseline.CurrentLocked = desired
+	visualEquipmentLockBaselines[request.BaselineID] = baseline
+	after, err := store.ItemByRuntimeKey(ctx, item.RuntimeKeyHex)
+	if err != nil {
+		return result, err
+	}
+	result["after"] = after
+	if !visualEquipmentSameItem(after, item) || after.Locked != desired {
+		return result, fmt.Errorf("committed state differs from the single requested lock change")
+	}
+	payload, err := json.Marshal(map[string]string{"character_id": character.ID})
+	if err != nil {
+		return result, err
+	}
+	if err := session.pushAPIInventory(ctx, DebugEvent{Type: "api_inventory_sync", Payload: payload}); err != nil {
+		return result, fmt.Errorf("lock committed but ordinary inventory publication failed: %w", err)
+	}
+	result["whole_inventory_write_completed"] = true
+	return result, nil
+}

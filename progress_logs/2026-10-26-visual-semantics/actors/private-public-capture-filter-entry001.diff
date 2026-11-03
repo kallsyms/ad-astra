@@ -1,0 +1,7 @@
+--- a/v2/internal/bap/visual_semantics_probe_fixture.go (frozen build18)
++++ b/v2/internal/bap/visual_semantics_probe_fixture.go (exclusive CaptureFilter clone)
+@@
+-	if request.Domain == "public_capture" {
++	if request.Domain == "public_capture" || request.Domain == visualCaptureFilterDomain {
+ 		return fixture.applyPublicCapture(request)
+ 	}

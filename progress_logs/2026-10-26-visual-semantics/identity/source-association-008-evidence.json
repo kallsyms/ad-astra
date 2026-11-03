@@ -1,0 +1,1776 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "canonical_domain": "equipment",
+  "status": "proposed-source-only; root integration pending; no native/owner status changes",
+  "assignment": "inventory/identity-source-association-review-008.json",
+  "assignment_sha256": "0518b08e0e45ea833ac038be1b4be54dffe9c97b3bf4fe269b2840ebd5468b6d",
+  "source_id_count": 51,
+  "source_ids": [
+    "sym_6beb42b621efac971673cf27",
+    "sym_217448cc9ecd7b969f02cbdb",
+    "sym_4d4680322bd777198fcaf1df",
+    "sym_f50d584a6748359ac256c341",
+    "sym_44ce067cae0a854e53585300",
+    "sym_a810911302efc49821c22d7d",
+    "sym_321072095f60370e63d083c8",
+    "sym_8c1f4a6b40b3ba2a3e7e4d9d",
+    "sym_bd84c920bafc8e4571056cee",
+    "sym_957617c0c65aa62a6da3883d",
+    "sym_ffc6cbd7021cb31ea0ce1876",
+    "sym_871e439c62596f28ba665d14",
+    "sym_ba37aec824f388f3341f68eb",
+    "sym_98410cb9787b1440ef58e989",
+    "sym_4989635c80c363a23c954cad",
+    "sym_762447aa9a8e70e93110fb9b",
+    "sym_61edb43fae67ddf94a0af5b9",
+    "sym_44847d89df57ab9c50e5851e",
+    "sym_40096dde66a2f268145dc451",
+    "sym_2413931abaee1a71080fcfab",
+    "sym_e9d7dec4f90fc772e4f000be",
+    "sym_f85c941e500538eb9f2dc7b0",
+    "sym_30bb8635ff15cc9ffaad1190",
+    "sym_caa912e8c53e75746619cab8",
+    "sym_73ff66d30875a3ed246df13c",
+    "sym_c8eea2ac3ed0e27a27f54aca",
+    "sym_9a94c701bf7ac037b19d5dc9",
+    "sym_ee2463530ee5931fa3d45afb",
+    "sym_cc4af0c585e7869b38f4ab33",
+    "sym_79499ccc9e4cbe5b2f90a638",
+    "sym_780fd802ea64b300758ff65d",
+    "sym_c84406b74b84f8ea9ab14d74",
+    "sym_ccfe80c019c98d9c0fc5953a",
+    "sym_08229fccf34ac8786305a4b9",
+    "sym_e2755b833568d86e55c9c664",
+    "sym_a3aa969b879da71a0581da4a",
+    "sym_a37ae2df8a2c472e95bb9870",
+    "sym_e2c8fba66d3398a9a921f95c",
+    "sym_26727d91d9af979672910ee8",
+    "sym_806b3a7f2881094159fb1e0f",
+    "sym_75dd388a00f952dc6b9c2d50",
+    "sym_fdf380c080d3d23f36e691d4",
+    "sym_474ecca9ce18ce74ceb952fc",
+    "sym_8690a15f01a8f3e00c556411",
+    "sym_96f5f119f619c20d041821a2",
+    "sym_fc66188aa6b8063c8a8753de",
+    "sym_105baede93d1a5752a3188fe",
+    "sym_7f414354a04cac57762d9230",
+    "sym_e09fc49b4faa0594c9d49a31",
+    "sym_38e7f964a67a48f2f2096740",
+    "sym_bc1cc48ec561c09c061b89b0"
+  ],
+  "declaring_file_count": 10,
+  "consumer_group_count": 26,
+  "source_files": [
+    {
+      "file": "v2/internal/db/equip_eligibility.go",
+      "sha256": "4d5baf039e25a29ca4d5b7efd2a6b574d16afcbcb5e3437584c29e4aba10744f",
+      "bytes": 4942,
+      "lines": 148,
+      "frozen_sha256": "4d5baf039e25a29ca4d5b7efd2a6b574d16afcbcb5e3437584c29e4aba10744f",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/quest_progress.go",
+      "sha256": "371a18a5289914e852d19f73ec21414e3459e88f4dc79cfc562db7df265c29af",
+      "bytes": 12717,
+      "lines": 291,
+      "frozen_sha256": "371a18a5289914e852d19f73ec21414e3459e88f4dc79cfc562db7df265c29af",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/quest_vendor_actions.go",
+      "sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50",
+      "bytes": 24678,
+      "lines": 605,
+      "frozen_sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/stack_awards.go",
+      "sha256": "60c4247cb0630c9d19e68966cf0aea05d2bf3cfa246759f239c26592cb3f3e21",
+      "bytes": 3003,
+      "lines": 82,
+      "frozen_sha256": "60c4247cb0630c9d19e68966cf0aea05d2bf3cfa246759f239c26592cb3f3e21",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/identity/client.go",
+      "sha256": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860",
+      "bytes": 7546,
+      "lines": 232,
+      "frozen_sha256": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/investment/bounties.go",
+      "sha256": "7b59da22631d15629ced88ce928ee635eb3eb03dbca1dec0564c434fed09afff",
+      "bytes": 2404,
+      "lines": 74,
+      "frozen_sha256": "7b59da22631d15629ced88ce928ee635eb3eb03dbca1dec0564c434fed09afff",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/investment/import_buckets.go",
+      "sha256": "cdd337396b16580a1960558267d6556db2edd370b9ba11089605c1ebb05e2ace",
+      "bytes": 1381,
+      "lines": 57,
+      "frozen_sha256": "cdd337396b16580a1960558267d6556db2edd370b9ba11089605c1ebb05e2ace",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/investment/quest_objectives.go",
+      "sha256": "b4c0b3789354e5cbd3e80bf33d6f8d5d092b599cc4c411784dbd70c60d21b6c6",
+      "bytes": 1536,
+      "lines": 56,
+      "frozen_sha256": "b4c0b3789354e5cbd3e80bf33d6f8d5d092b599cc4c411784dbd70c60d21b6c6",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/investment/quest_purchases.go",
+      "sha256": "963833ece6bc10d9edace06fe053b5f32f63c5d82c1bc43df2aada7603596855",
+      "bytes": 2797,
+      "lines": 69,
+      "frozen_sha256": "963833ece6bc10d9edace06fe053b5f32f63c5d82c1bc43df2aada7603596855",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/investment/weapon_stats.go",
+      "sha256": "372bf9a0e1696806cdc7c5523390d05de324274635775cb6b8b43c248c7e4fcb",
+      "bytes": 1252,
+      "lines": 53,
+      "frozen_sha256": "372bf9a0e1696806cdc7c5523390d05de324274635775cb6b8b43c248c7e4fcb",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/import.go",
+      "sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab",
+      "bytes": 15285,
+      "lines": 377,
+      "frozen_sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/import_account.go",
+      "sha256": "e0acd1fe2682e631db89b8af6cbfbd4be377a04b5ad51ef56bf03640d5851098",
+      "bytes": 5791,
+      "lines": 163,
+      "frozen_sha256": "e0acd1fe2682e631db89b8af6cbfbd4be377a04b5ad51ef56bf03640d5851098",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/import_quests.go",
+      "sha256": "fe0d369f138762e6618cdf2ed1d4753ace7ac04c1dbd88cb0bd208c25ade6938",
+      "bytes": 2000,
+      "lines": 57,
+      "frozen_sha256": "fe0d369f138762e6618cdf2ed1d4753ace7ac04c1dbd88cb0bd208c25ade6938",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/store.go",
+      "sha256": "ce8b07c15430f1b8fc3df39aed3866f5320a25784c5af16be139617ed2136daa",
+      "bytes": 60323,
+      "lines": 1610,
+      "frozen_sha256": "0d9131df78088d1c4ba3f6bbe83713f2677a827704cd40b8c242adf42fa7521f",
+      "matches_frozen": false,
+      "head_sha256": "0d9131df78088d1c4ba3f6bbe83713f2677a827704cd40b8c242adf42fa7521f",
+      "changed_context": "Existing ItemDye.Color palette-index comment only; reviewed stack/item initialization code matches frozen."
+    },
+    {
+      "file": "v2/internal/db/api.go",
+      "sha256": "c318c5d4a252a542e38376502d02e9f7500b21028886be7657ad1d442f87f131",
+      "bytes": 9292,
+      "lines": 254,
+      "frozen_sha256": "c318c5d4a252a542e38376502d02e9f7500b21028886be7657ad1d442f87f131",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/pending_stack_awards.go",
+      "sha256": "f97661e4049839ab4382c0adc1f1701eda99b80a5f4faf44fd88c483cde2ff85",
+      "bytes": 4513,
+      "lines": 125,
+      "frozen_sha256": "f97661e4049839ab4382c0adc1f1701eda99b80a5f4faf44fd88c483cde2ff85",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/quest_purchases.go",
+      "sha256": "97d318746d8d6cf32170483400902adf9add8ef416fae49d3ebd2ddd3b1eece5",
+      "bytes": 9526,
+      "lines": 229,
+      "frozen_sha256": "97d318746d8d6cf32170483400902adf9add8ef416fae49d3ebd2ddd3b1eece5",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/bounties.go",
+      "sha256": "172de6e327a368301d99d5912b36fa32e8fc3a21f0e6d50f7c34fb5087ad309f",
+      "bytes": 9569,
+      "lines": 232,
+      "frozen_sha256": "172de6e327a368301d99d5912b36fa32e8fc3a21f0e6d50f7c34fb5087ad309f",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/stored_inventory.go",
+      "sha256": "b026343a88bab276be3dde5d0e6299e71c1b39c31943f0475203d6bf35ac783c",
+      "bytes": 2168,
+      "lines": 72,
+      "frozen_sha256": "205eab8eef1ad9a0796a11bb1e3a265a71c7f5e75e56cc4dbac36321da186bc2",
+      "matches_frozen": false,
+      "head_sha256": "205eab8eef1ad9a0796a11bb1e3a265a71c7f5e75e56cc4dbac36321da186bc2",
+      "changed_context": "Existing comment separates installed objective references, transmitted root5 selector and actual root6 counter reader; executable code unchanged."
+    },
+    {
+      "file": "v2/internal/bap/item_state.go",
+      "sha256": "ea2d07a3c01292bf5f48fe7d6acc3307d7c654f45f7c271eb7663d39becf8fc0",
+      "bytes": 3896,
+      "lines": 128,
+      "frozen_sha256": "b5dbbb05006f438ff92289854994b0c90f343e52f06389f91372f89d2f50f78c",
+      "matches_frozen": false,
+      "head_sha256": "b5dbbb05006f438ff92289854994b0c90f343e52f06389f91372f89d2f50f78c",
+      "changed_context": "Existing MaterialVariant requirement-set comment only; serializers unchanged."
+    },
+    {
+      "file": "v2/internal/bap/import_account.go",
+      "sha256": "dbde591b94c83f14f71f0483f96c2028a1731005915a12ef0b64f1f23c01eac8",
+      "bytes": 3607,
+      "lines": 102,
+      "frozen_sha256": "dbde591b94c83f14f71f0483f96c2028a1731005915a12ef0b64f1f23c01eac8",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/api_inventory.go",
+      "sha256": "be10f93a6b2fd43a8d64235378006d7cbb2e3a6ac0804ab5751d809e3d0781c3",
+      "bytes": 7231,
+      "lines": 231,
+      "frozen_sha256": "be10f93a6b2fd43a8d64235378006d7cbb2e3a6ac0804ab5751d809e3d0781c3",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/stored_metadata.go",
+      "sha256": "4c8e6a4cc78f82ef0452ede52db6384d174d7264ba465fb3d8ed89068a0c0dd1",
+      "bytes": 5493,
+      "lines": 193,
+      "frozen_sha256": "4c8e6a4cc78f82ef0452ede52db6384d174d7264ba465fb3d8ed89068a0c0dd1",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/quest_inventory.go",
+      "sha256": "a461b9b7a8c63a422897e9b34dbf47fa5bab0baf4f0d3f4d1785adc78d847dc3",
+      "bytes": 4548,
+      "lines": 141,
+      "frozen_sha256": "a461b9b7a8c63a422897e9b34dbf47fa5bab0baf4f0d3f4d1785adc78d847dc3",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/destinyapi/item_state.go",
+      "sha256": "d20f32818ad3b88e1e1bc3ef3ae55a4085a3c95fec16dd34006ca8fd847674b4",
+      "bytes": 3375,
+      "lines": 89,
+      "frozen_sha256": "d20f32818ad3b88e1e1bc3ef3ae55a4085a3c95fec16dd34006ca8fd847674b4",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/destinyapi/definitions.go",
+      "sha256": "2ed63fdd5062f3e4d70b2efc1ac47d439c1a55502610f6156b751007e9cd7938",
+      "bytes": 1483,
+      "lines": 42,
+      "frozen_sha256": "2ed63fdd5062f3e4d70b2efc1ac47d439c1a55502610f6156b751007e9cd7938",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/destinyapi/projection.go",
+      "sha256": "92692f182fecbfee7609896a90e4d7d518bfdfdec12833b947e288a7bb1d6ebf",
+      "bytes": 11818,
+      "lines": 366,
+      "frozen_sha256": "92692f182fecbfee7609896a90e4d7d518bfdfdec12833b947e288a7bb1d6ebf",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/debugapi/quest_vendors.go",
+      "sha256": "7792a5133a7acb0f7188f2e643277c505e641880c649d5df32930f6676488d82",
+      "bytes": 988,
+      "lines": 28,
+      "frozen_sha256": "7792a5133a7acb0f7188f2e643277c505e641880c649d5df32930f6676488d82",
+      "matches_frozen": true
+    }
+  ],
+  "frozen_baseline": {
+    "host": "epyc2",
+    "path": "/tmp/d1-visual-semantics-20261026/helmet-check-source",
+    "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "check": "Read-only SHA256 comparison for all28 cited sources. All10 declaring files match assignment/frozen.25/28 current sources match frozen; three existing comments have HEAD hashes equal frozen and code unchanged. No source mutation."
+  },
+  "prior_accepted_source_batches": [
+    {
+      "artifact": "identity/source-association-002-evidence.json",
+      "reuse": "Public/compact/runtime-key/quantity/origin-dependent PowerLevel and current reference output distinctions."
+    },
+    {
+      "artifact": "identity/source-association-004-evidence.json",
+      "reuse": "Provider/item/account import, objective containers and authoritative catalog/layout distinctions."
+    },
+    {
+      "artifact": "identity/source-association-005-evidence.json",
+      "reuse": "Exact hash\u2192ordered runtime root6 counter,0388 versus0385 selector routes and current state publisher."
+    },
+    {
+      "artifact": "identity/source-association-006-evidence.json",
+      "reuse": "Typed bounty/reward/progression/history and reward item child input forwarding."
+    }
+  ],
+  "accepted_output_evidence": [
+    {
+      "case_id": "equipment::equipment.native.item.required_level",
+      "receipt": "equipment/eq-required-001-result.json",
+      "reuse": "Same saved TalentState.RequiredLevel leaf; shared predicate/API read is proven separately by source.",
+      "limits": "No new native equip failure or same-spelling wrapper promotion."
+    },
+    {
+      "case_id": "equipment::equipment.native.material.stack_count",
+      "receipt": "equipment/eq-material-count-001-result.json",
+      "reuse": "Same current per-instance StackCount/referenceMeta0 leaf.",
+      "limits": "Total award delta/merge/split/overflow/earning/Results behavior not verified by that leaf."
+    },
+    {
+      "case_id": "equipment::equipment.native.quest.objective_counters_historical",
+      "receipt": "equipment/eq-quest-counters-history-20260911-001-result.json",
+      "reuse": "Same ordered signed32 runtime root6 counter leaf naming only.",
+      "limits": "No provider import/current mutation/purchase policy, root5 selector or all objective target/mode semantics."
+    }
+  ],
+  "groups": [
+    {
+      "id": "equip-status-and-message",
+      "source_ids": [
+        "sym_6beb42b621efac971673cf27",
+        "sym_4d4680322bd777198fcaf1df"
+      ],
+      "symbols": [
+        "EquipEligibility.Reason",
+        "EquipEligibility.message"
+      ],
+      "disposition": "source-only-api-status-and-server-error-summary",
+      "claim": "Reason accumulates declared Equip* flags, with zero success. message retains the first rejection text and Err returns it only when Reason is nonzero. The external API exposes canEquip/cannotEquipReason; shared mutation code uses Err to reject. Neither the integer mask nor private text is shown to be a native BAP reason/string field.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/equip_eligibility.go",
+          "line": 25,
+          "end_line": 36,
+          "fact": "Exact result and Err boundary.",
+          "reviewed_current_sha256": "4d5baf039e25a29ca4d5b7efd2a6b574d16afcbcb5e3437584c29e4aba10744f"
+        },
+        {
+          "file": "v2/internal/db/equip_eligibility.go",
+          "line": 60,
+          "end_line": 85,
+          "fact": "OR reason bits and preserve first message.",
+          "reviewed_current_sha256": "4d5baf039e25a29ca4d5b7efd2a6b574d16afcbcb5e3437584c29e4aba10744f"
+        },
+        {
+          "file": "v2/internal/db/equip_eligibility.go",
+          "line": 139,
+          "end_line": 147,
+          "fact": "Merge resulting-loadout exotic reason and first text.",
+          "reviewed_current_sha256": "4d5baf039e25a29ca4d5b7efd2a6b574d16afcbcb5e3437584c29e4aba10744f"
+        },
+        {
+          "file": "v2/internal/db/api.go",
+          "line": 68,
+          "end_line": 76,
+          "fact": "Mutation consumes Err, not native reason serialization.",
+          "reviewed_current_sha256": "c318c5d4a252a542e38376502d02e9f7500b21028886be7657ad1d442f87f131"
+        },
+        {
+          "file": "v2/internal/destinyapi/item_state.go",
+          "line": 23,
+          "end_line": 29,
+          "fact": "External canEquip/reason view; lookup error yields NotLoaded.",
+          "reviewed_current_sha256": "d20f32818ad3b88e1e1bc3ef3ae55a4085a3c95fec16dd34006ca8fd847674b4"
+        }
+      ],
+      "target_cases": [],
+      "limits": "Source API/error roles only; preserve existing individual Equip* enum obligations without native flag/UI/error wording or all eligibility policy promotion.",
+      "target_cases_by_symbol": {
+        "EquipEligibility.Reason": [],
+        "EquipEligibility.message": []
+      },
+      "alias_graph_scope": "Only per-symbol target lists define native aliases; diagnostic/provenance/output-only members have none. Source references retain role/context only.",
+      "association_kind": "source-role/context only; no native visual alias"
+    },
+    {
+      "id": "equip-required-level",
+      "source_ids": [
+        "sym_217448cc9ecd7b969f02cbdb"
+      ],
+      "symbols": [
+        "EquipEligibility.RequiredLevel"
+      ],
+      "disposition": "source-only-materialized-item-threshold-reader",
+      "claim": "RequiredLevel copies saved TalentState.RequiredLevel, defaulting to zero if no saved talent row. The shared eligibility compares current character.Level against that threshold; the external item view separately reads the same saved talent field. It is distinct from mixed-origin stored PowerLevel or quality/base attributes.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/equip_eligibility.go",
+          "line": 45,
+          "end_line": 66,
+          "fact": "Read saved talent and compare integer character level.",
+          "reviewed_current_sha256": "4d5baf039e25a29ca4d5b7efd2a6b574d16afcbcb5e3437584c29e4aba10744f"
+        },
+        {
+          "file": "v2/internal/destinyapi/item_state.go",
+          "line": 47,
+          "end_line": 53,
+          "fact": "External required-level field reads saved talent separately.",
+          "reviewed_current_sha256": "d20f32818ad3b88e1e1bc3ef3ae55a4085a3c95fec16dd34006ca8fd847674b4"
+        }
+      ],
+      "target_cases": [
+        "equipment::sym_71b9b6cf2797df663e359f62",
+        "equipment::equipment.native.item.required_level"
+      ],
+      "limits": "Unchanged native required-level leaf meaning may share accepted evidence; this server predicate/API wrapper is not newly proven by native equip success or a forced rejection."
+    },
+    {
+      "id": "objective-mutation-hash-and-value",
+      "source_ids": [
+        "sym_f50d584a6748359ac256c341",
+        "sym_44ce067cae0a854e53585300"
+      ],
+      "symbols": [
+        "QuestObjectiveChange.Hash",
+        "QuestObjectiveChange.Value"
+      ],
+      "disposition": "source-only-public-objective-to-ordered-counter-transform",
+      "claim": "Hash is an explicit public objective identity; Value is an explicit signed32 requested absolute value or increment selected by separate Mode. Strict JSON presence distinguishes zero from omitted. The common mutation matches hash to the installed definition order, validates nonnegative input, applies set/increment and bounds by Target before current Values reach runtime root6.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/quest_progress.go",
+          "line": 19,
+          "end_line": 38,
+          "fact": "Presence-aware hash/value decode, not optional-zero default.",
+          "reviewed_current_sha256": "371a18a5289914e852d19f73ec21414e3459e88f4dc79cfc562db7df265c29af"
+        },
+        {
+          "file": "v2/internal/db/quest_progress.go",
+          "line": 154,
+          "end_line": 164,
+          "fact": "Validate explicit unique changes.",
+          "reviewed_current_sha256": "371a18a5289914e852d19f73ec21414e3459e88f4dc79cfc562db7df265c29af"
+        },
+        {
+          "file": "v2/internal/db/quest_progress.go",
+          "line": 244,
+          "end_line": 273,
+          "fact": "Hash\u2192counter slot and mode/target conversion.",
+          "reviewed_current_sha256": "371a18a5289914e852d19f73ec21414e3459e88f4dc79cfc562db7df265c29af"
+        },
+        {
+          "file": "v2/internal/bap/stored_inventory.go",
+          "line": 60,
+          "end_line": 70,
+          "fact": "Current counter vector joins exact runtime item.",
+          "reviewed_current_sha256": "b026343a88bab276be3dde5d0e6299e71c1b39c31943f0475203d6bf35ac783c"
+        },
+        {
+          "file": "v2/internal/bap/item_state.go",
+          "line": 123,
+          "end_line": 127,
+          "fact": "Actual native signed32 counter writer.",
+          "reviewed_current_sha256": "ea2d07a3c01292bf5f48fe7d6acc3307d7c654f45f7c271eb7663d39becf8fc0"
+        }
+      ],
+      "target_cases": [
+        "equipment::sym_26da0141fb4d8a47a9041dbd",
+        "equipment::equipment.native.quest.objective_counters_historical"
+      ],
+      "limits": "Only exact counter leaf naming shared; public hash is not encoded selector. Full native signed width versus this mutation's nonnegative policy remain distinct; no current route/policy/all-objective promotion.",
+      "prior_source_proofs": [
+        "identity/source-association-005-evidence.json#progress-objective-changes"
+      ]
+    },
+    {
+      "id": "vendor-eligibility-diagnostic-identity-and-kind",
+      "source_ids": [
+        "sym_a810911302efc49821c22d7d",
+        "sym_321072095f60370e63d083c8"
+      ],
+      "symbols": [
+        "QuestVendorActionEligibility.PolicyID",
+        "QuestVendorActionEligibility.Kind"
+      ],
+      "disposition": "source-only-read-only-diagnostic-operation-labels",
+      "claim": "PolicyID is a diagnostic provenance label with branch-specific origin: relic-turn-in/kind text, transition DefinitionVersion, or acquisition/purchase policy.ID. Kind classifies the current inspection result as acquire/advance/redeem/purchase. The sole production consumer is read-only debug JSON; these are not native policy IDs or an operation enum sent to the game.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/quest_vendor_actions.go",
+          "line": 502,
+          "end_line": 525,
+          "fact": "Read-only scoped query and relic label.",
+          "reviewed_current_sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+        },
+        {
+          "file": "v2/internal/db/quest_vendor_actions.go",
+          "line": 531,
+          "end_line": 550,
+          "fact": "Transition uses DefinitionVersion and advance/redeem categories.",
+          "reviewed_current_sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+        },
+        {
+          "file": "v2/internal/db/quest_vendor_actions.go",
+          "line": 552,
+          "end_line": 581,
+          "fact": "Acquisition/purchase use policy.ID with separate categories.",
+          "reviewed_current_sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+        },
+        {
+          "file": "v2/internal/debugapi/quest_vendors.go",
+          "line": 9,
+          "end_line": 27,
+          "fact": "Sole API view serializes inspected actions.",
+          "reviewed_current_sha256": "7792a5133a7acb0f7188f2e643277c505e641880c649d5df32930f6676488d82"
+        }
+      ],
+      "target_cases": [],
+      "limits": "Diagnostic labels source-qualified, not globally stable IDs, native widgets or policy correctness. Underlying concrete selector/identity obligations remain separate.",
+      "values": [
+        {
+          "value": "acquire",
+          "origin": "acquisition policy inspection"
+        },
+        {
+          "value": "advance",
+          "origin": "vendor transition without Reward"
+        },
+        {
+          "value": "redeem",
+          "origin": "reward-bearing transition or relic turn-in inspection"
+        },
+        {
+          "value": "purchase",
+          "origin": "quest purchase policy inspection"
+        }
+      ],
+      "target_cases_by_symbol": {
+        "QuestVendorActionEligibility.PolicyID": [],
+        "QuestVendorActionEligibility.Kind": []
+      },
+      "alias_graph_scope": "Only per-symbol target lists define native aliases; diagnostic/provenance/output-only members have none. Source references retain role/context only.",
+      "association_kind": "source-role/context only; no native visual alias"
+    },
+    {
+      "id": "vendor-eligibility-diagnostic-content-context",
+      "source_ids": [
+        "sym_8c1f4a6b40b3ba2a3e7e4d9d",
+        "sym_bd84c920bafc8e4571056cee",
+        "sym_957617c0c65aa62a6da3883d"
+      ],
+      "symbols": [
+        "QuestVendorActionEligibility.QuestHash",
+        "QuestVendorActionEligibility.StepHash",
+        "QuestVendorActionEligibility.RawKind"
+      ],
+      "disposition": "source-only-branch-specific-content-summary",
+      "claim": "QuestHash/StepHash summarize the public parent/current step for transition or acquisition inspections. RawKind is context-dependent: transition/acquisition quest step, relic turn-in item, or purchased output item. Relic/purchase entries do not populate parent/step fields, leaving zero. These are diagnostic copies of existing typed content identities, not independently published native fields.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/quest_vendor_actions.go",
+          "line": 518,
+          "end_line": 525,
+          "fact": "Relic compact identity; no parent/step assignment.",
+          "reviewed_current_sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+        },
+        {
+          "file": "v2/internal/db/quest_vendor_actions.go",
+          "line": 531,
+          "end_line": 550,
+          "fact": "Transition parent/current/compact identity.",
+          "reviewed_current_sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+        },
+        {
+          "file": "v2/internal/db/quest_vendor_actions.go",
+          "line": 552,
+          "end_line": 581,
+          "fact": "Acquisition current step versus purchase output compact identity.",
+          "reviewed_current_sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+        }
+      ],
+      "target_cases": [],
+      "limits": "Source summary associations only. No blanket same-RawKind/current-step alias for purchase/relic contexts or per-content/native UI promotion.",
+      "target_cases_by_symbol": {
+        "QuestVendorActionEligibility.QuestHash": [],
+        "QuestVendorActionEligibility.StepHash": [],
+        "QuestVendorActionEligibility.RawKind": []
+      },
+      "alias_graph_scope": "Only per-symbol target lists define native aliases; diagnostic/provenance/output-only members have none. Source references retain role/context only.",
+      "association_kind": "source-role/context only; no native visual alias"
+    },
+    {
+      "id": "vendor-eligibility-diagnostic-selectors",
+      "source_ids": [
+        "sym_ffc6cbd7021cb31ea0ce1876",
+        "sym_871e439c62596f28ba665d14",
+        "sym_ba37aec824f388f3341f68eb",
+        "sym_98410cb9787b1440ef58e989"
+      ],
+      "symbols": [
+        "QuestVendorActionEligibility.Vendor",
+        "QuestVendorActionEligibility.Event",
+        "QuestVendorActionEligibility.Action",
+        "QuestVendorActionEligibility.Sale"
+      ],
+      "disposition": "source-only-native-operation-selector-summary-with-sentinels",
+      "claim": "Vendor/Event/Action/Sale summarize the inspected native operation. Vendor is the queried index; transition/acquisition carry0388 binding indices, relic uses its event/action0/sale, and purchase uses its0385 sale with Event=Action=-1 diagnostic sentinels. A shared int summary does not merge the0388 signed32 Sale and0385 signed16 Sale encodings.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/quest_vendor_actions.go",
+          "line": 518,
+          "end_line": 525,
+          "fact": "Relic event/action/sale summary.",
+          "reviewed_current_sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+        },
+        {
+          "file": "v2/internal/db/quest_vendor_actions.go",
+          "line": 531,
+          "end_line": 550,
+          "fact": "Transition exact binding selectors.",
+          "reviewed_current_sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+        },
+        {
+          "file": "v2/internal/db/quest_vendor_actions.go",
+          "line": 552,
+          "end_line": 581,
+          "fact": "Acquisition selectors and purchase -1 diagnostic fields.",
+          "reviewed_current_sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+        },
+        {
+          "file": "v2/internal/debugapi/quest_vendors.go",
+          "line": 17,
+          "end_line": 27,
+          "fact": "Query index domain and external JSON only.",
+          "reviewed_current_sha256": "7792a5133a7acb0f7188f2e643277c505e641880c649d5df32930f6676488d82"
+        }
+      ],
+      "target_cases": [],
+      "limits": "Reuse accepted source005 distinct operation paths; diagnostic copies do not require replay or promote each tuple/native vendor behavior.",
+      "prior_source_proofs": [
+        "identity/source-association-005-evidence.json#native-vendor-action-tuple",
+        "identity/source-association-005-evidence.json#native-purchase-selectors"
+      ],
+      "target_cases_by_symbol": {
+        "QuestVendorActionEligibility.Vendor": [],
+        "QuestVendorActionEligibility.Event": [],
+        "QuestVendorActionEligibility.Action": [],
+        "QuestVendorActionEligibility.Sale": []
+      },
+      "alias_graph_scope": "Only per-symbol target lists define native aliases; diagnostic/provenance/output-only members have none. Source references retain role/context only.",
+      "association_kind": "source-role/context only; no native visual alias"
+    },
+    {
+      "id": "vendor-eligibility-diagnostic-result",
+      "source_ids": [
+        "sym_4989635c80c363a23c954cad",
+        "sym_762447aa9a8e70e93110fb9b"
+      ],
+      "symbols": [
+        "QuestVendorActionEligibility.Eligible",
+        "QuestVendorActionEligibility.Reason"
+      ],
+      "disposition": "source-only-current-predicate-result-and-reason",
+      "claim": "Eligible/Reason retain the current common predicate result/text for this potential new inspected action. The acquisition branch explicitly does not replay a receipt. Actual mutations re-evaluate their own common transaction predicate; this view does not reserve or perform an action and has no native boolean/text publisher.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/quest_vendor_actions.go",
+          "line": 518,
+          "end_line": 525,
+          "fact": "Relic current predicate outputs.",
+          "reviewed_current_sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+        },
+        {
+          "file": "v2/internal/db/quest_vendor_actions.go",
+          "line": 538,
+          "end_line": 550,
+          "fact": "Transition current predicate result.",
+          "reviewed_current_sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+        },
+        {
+          "file": "v2/internal/db/quest_vendor_actions.go",
+          "line": 558,
+          "end_line": 580,
+          "fact": "Potential new acquisition and purchase decisions.",
+          "reviewed_current_sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+        },
+        {
+          "file": "v2/internal/debugapi/quest_vendors.go",
+          "line": 9,
+          "end_line": 27,
+          "fact": "Read-only JSON consumer.",
+          "reviewed_current_sha256": "7792a5133a7acb0f7188f2e643277c505e641880c649d5df32930f6676488d82"
+        }
+      ],
+      "target_cases": [],
+      "limits": "Supporting diagnostic output only; no native availability/string or full eligibility/policy proof. Concrete predicate children remain real obligations.",
+      "target_cases_by_symbol": {
+        "QuestVendorActionEligibility.Eligible": [],
+        "QuestVendorActionEligibility.Reason": []
+      },
+      "alias_graph_scope": "Only per-symbol target lists define native aliases; diagnostic/provenance/output-only members have none. Source references retain role/context only.",
+      "association_kind": "source-role/context only; no native visual alias"
+    },
+    {
+      "id": "stack-award-public-identity",
+      "source_ids": [
+        "sym_61edb43fae67ddf94a0af5b9"
+      ],
+      "symbols": [
+        "StackAward.ItemHash"
+      ],
+      "disposition": "source-only-public-definition-to-owned-compact-instance",
+      "claim": "ItemHash resolves a public installed definition. The stack helper matches existing carried stacks using that public hash plus exact compact kind and ownership; newly allocated items take compact/public/name/bucket from the resolved definition with a separate fresh runtime key. It is not the native item key or compact kind.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/stack_awards.go",
+          "line": 21,
+          "end_line": 35,
+          "fact": "Definition lookup and exact merge identity.",
+          "reviewed_current_sha256": "60c4247cb0630c9d19e68966cf0aea05d2bf3cfa246759f239c26592cb3f3e21"
+        },
+        {
+          "file": "v2/internal/db/stack_awards.go",
+          "line": 66,
+          "end_line": 78,
+          "fact": "New runtime identity and definition-derived grant input.",
+          "reviewed_current_sha256": "60c4247cb0630c9d19e68966cf0aea05d2bf3cfa246759f239c26592cb3f3e21"
+        }
+      ],
+      "target_cases": [
+        "equipment::sym_66c57852b6e8b04deab69325",
+        "equipment::sym_75ea3ab8dc714e2eb1712aa2",
+        "equipment::sym_1a9b92637f47a2998f79b9af"
+      ],
+      "limits": "Exact source identity chain only; no every stack reward/asset, earned policy or Results envelope promotion."
+    },
+    {
+      "id": "stack-award-quantity",
+      "source_ids": [
+        "sym_44847d89df57ab9c50e5851e"
+      ],
+      "symbols": [
+        "StackAward.Quantity"
+      ],
+      "disposition": "source-only-total-stack-delta-with-merge-and-split",
+      "claim": "Quantity is total requested count, validated1..10000. The helper fills compatible carried stacks up to definition.MaxStack, then allocates remaining bounded stacks; it rebuilds current references once. Thus Quantity differs from number of new instances/reference entries, per-stack count and next item order.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/stack_awards.go",
+          "line": 21,
+          "end_line": 35,
+          "fact": "Validate total count and select merge candidates, excluding pending result items.",
+          "reviewed_current_sha256": "60c4247cb0630c9d19e68966cf0aea05d2bf3cfa246759f239c26592cb3f3e21"
+        },
+        {
+          "file": "v2/internal/db/stack_awards.go",
+          "line": 55,
+          "end_line": 81,
+          "fact": "Merge/split count and rebuild current references.",
+          "reviewed_current_sha256": "60c4247cb0630c9d19e68966cf0aea05d2bf3cfa246759f239c26592cb3f3e21"
+        },
+        {
+          "file": "v2/internal/db/pending_stack_awards.go",
+          "line": 23,
+          "end_line": 31,
+          "fact": "Existing activity helper invokes same typed grant; no envelope semantics inferred.",
+          "reviewed_current_sha256": "f97661e4049839ab4382c0adc1f1701eda99b80a5f4faf44fd88c483cde2ff85"
+        }
+      ],
+      "target_cases": [
+        "equipment::sym_e8a6b8f64543eacb2cdc9e46",
+        "equipment::equipment.native.material.stack_count"
+      ],
+      "limits": "Share current item-count/referenceMeta0 leaf naming only; no native total-award count field, all max-stack/overflow/receipt policy or Results validation.",
+      "prior_source_proofs": [
+        "identity/source-association-002-evidence.json#quantity"
+      ]
+    },
+    {
+      "id": "stack-award-power-origin",
+      "source_ids": [
+        "sym_40096dde66a2f268145dc451"
+      ],
+      "symbols": [
+        "StackAward.PowerLevel"
+      ],
+      "disposition": "source-only-merge-partition-and-new-item-origin-input",
+      "claim": "PowerLevel is an exact stored input used to partition compatible existing stacks. It is copied to newly granted item's stored PowerLevel, whose normal initializer sets TalentState.ItemLevel; merging only changes stack count and preserves existing talent state. No global Attack/Light/base-level unit equality follows from this origin-specific role.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/stack_awards.go",
+          "line": 24,
+          "end_line": 35,
+          "fact": "Nonnegative source input and exact power_level merge predicate.",
+          "reviewed_current_sha256": "60c4247cb0630c9d19e68966cf0aea05d2bf3cfa246759f239c26592cb3f3e21"
+        },
+        {
+          "file": "v2/internal/db/stack_awards.go",
+          "line": 60,
+          "end_line": 78,
+          "fact": "Existing count-only update versus new item input.",
+          "reviewed_current_sha256": "60c4247cb0630c9d19e68966cf0aea05d2bf3cfa246759f239c26592cb3f3e21"
+        },
+        {
+          "file": "v2/internal/db/store.go",
+          "line": 1181,
+          "end_line": 1198,
+          "fact": "Normal initializer uses stored input, existing materialized state preserved.",
+          "reviewed_current_sha256": "ce8b07c15430f1b8fc3df39aed3866f5320a25784c5af16be139617ed2136daa"
+        }
+      ],
+      "target_cases": [
+        "equipment::sym_ac79febbcd4254c1c49d749c"
+      ],
+      "limits": "Origin/compatibility source association only; no raw world stat11, tooltip Attack, every material power effect or global PowerLevel rename.",
+      "prior_source_proofs": [
+        "identity/source-association-002-evidence.json#power-origin"
+      ]
+    },
+    {
+      "id": "provider-inventory-and-item-containers",
+      "source_ids": [
+        "sym_2413931abaee1a71080fcfab",
+        "sym_30bb8635ff15cc9ffaad1190"
+      ],
+      "symbols": [
+        "Inventory.Buckets",
+        "Bucket.Items"
+      ],
+      "disposition": "supporting-provider-category-and-item-containers",
+      "claim": "Inventory.Buckets groups provider buckets under fixed recognized import category strings Equippable/Item/Invisible/Currency. Bucket.Items carries typed provider items through common character/account/vault importer; individual hash/instance/level/count/talent/objective/dye children keep their own transforms. Other category keys may remain archived provenance but are not consumed by this fixed importer loop.",
+      "source_refs": [
+        {
+          "file": "v2/internal/identity/client.go",
+          "line": 141,
+          "end_line": 148,
+          "fact": "Typed provider containers.",
+          "reviewed_current_sha256": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860"
+        },
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 157,
+          "end_line": 184,
+          "fact": "Fixed category iteration and provider item identity handling.",
+          "reviewed_current_sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab"
+        },
+        {
+          "file": "v2/internal/db/import_account.go",
+          "line": 112,
+          "end_line": 119,
+          "fact": "Shared account/vault occurrences call the same item importer.",
+          "reviewed_current_sha256": "e0acd1fe2682e631db89b8af6cbfbd4be377a04b5ad51ef56bf03640d5851098"
+        }
+      ],
+      "target_cases": [
+        "equipment::sym_66c57852b6e8b04deab69325",
+        "equipment::sym_75ea3ab8dc714e2eb1712aa2",
+        "equipment::sym_e8a6b8f64543eacb2cdc9e46"
+      ],
+      "limits": "Containers preserve all real child obligations; no whole import policy/native route or every provider category acceptance.",
+      "category_values": [
+        {
+          "value": "Equippable",
+          "consumer": "fixed importer category iteration"
+        },
+        {
+          "value": "Item",
+          "consumer": "fixed importer category iteration; vault wrapper uses this group"
+        },
+        {
+          "value": "Invisible",
+          "consumer": "fixed importer category iteration"
+        },
+        {
+          "value": "Currency",
+          "consumer": "fixed importer item iteration; separate account Currencies field handles balances"
+        }
+      ],
+      "prior_source_proofs": [
+        "identity/source-association-004-evidence.json#account-inventory-and-vault"
+      ]
+    },
+    {
+      "id": "provider-currency-container",
+      "source_ids": [
+        "sym_e9d7dec4f90fc772e4f000be"
+      ],
+      "symbols": [
+        "Inventory.Currencies"
+      ],
+      "disposition": "supporting-account-currency-list-with-context-limit",
+      "claim": "Inventory.Currencies is actively imported from snapshot.Account.Inventory.Currencies: each public hash/value is checked and stored in account_currencies, with existing local balance retained. The same reusable type at character snapshot.Inventory.Currencies has no direct balance importer here; account and character occurrences must not be silently merged. Current account projection resolves public identity to compact/layout and encodes the balance.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/import_account.go",
+          "line": 39,
+          "end_line": 69,
+          "fact": "Actual account-context currency list reader/storage.",
+          "reviewed_current_sha256": "e0acd1fe2682e631db89b8af6cbfbd4be377a04b5ad51ef56bf03640d5851098"
+        },
+        {
+          "file": "v2/internal/bap/import_account.go",
+          "line": 37,
+          "end_line": 49,
+          "fact": "Native account compact/layout and current balance reference.",
+          "reviewed_current_sha256": "dbde591b94c83f14f71f0483f96c2028a1731005915a12ef0b64f1f23c01eac8"
+        },
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 157,
+          "end_line": 166,
+          "fact": "Character/shared item importer iterates Buckets, not this currency list.",
+          "reviewed_current_sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab"
+        }
+      ],
+      "target_cases": [
+        "equipment::sym_21246358733778327eb33601",
+        "equipment::sym_06c2ea83c4974e510058361b",
+        "equipment::equipment.native.currency.glimmer_balance"
+      ],
+      "limits": "Exact account-context child source association only; no character-list import, every currency, merge/cap/earning policy or import-route native promotion."
+    },
+    {
+      "id": "provider-bucket-hash",
+      "source_ids": [
+        "sym_f85c941e500538eb9f2dc7b0"
+      ],
+      "symbols": [
+        "Bucket.Hash"
+      ],
+      "disposition": "source-only-lost-items-container-override-not-general-layout-selector",
+      "claim": "Bucket.Hash is the provider bucket identity. The item importer uses it specifically for BucketLostItems\u2192postmaster override; ordinary bucket name/layout derives from the resolved installed item's def.BucketHash. Shared grouping and native reference slots are computed separately. It is not a direct alias of the authoritative item-definition bucket or native slot.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 184,
+          "end_line": 194,
+          "fact": "Resolve ordinary item category from installed definition.",
+          "reviewed_current_sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab"
+        },
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 225,
+          "end_line": 241,
+          "fact": "Shared layout handling and exact LostItems override.",
+          "reviewed_current_sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab"
+        },
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 263,
+          "end_line": 281,
+          "fact": "Current installed/postmaster layout determines native reference position.",
+          "reviewed_current_sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab"
+        }
+      ],
+      "target_cases": [
+        "equipment::sym_65b7b8086ea9a72a4980462a"
+      ],
+      "limits": "Provider provenance/special container effect only; no generic source bucket\u2192slot or native ordinal alias. Authoritative definition/layout/slot children remain separate.",
+      "prior_source_proofs": [
+        "identity/source-association-004-evidence.json#definition-bucket"
+      ]
+    },
+    {
+      "id": "provider-primary-stat-value",
+      "source_ids": [
+        "sym_caa912e8c53e75746619cab8"
+      ],
+      "symbols": [
+        "Item.PrimaryStat.Value"
+      ],
+      "disposition": "source-only-primary-stat-origin-stored-power-with-native-boundaries",
+      "claim": "PrimaryStat.Value, when present, seeds stored PowerLevel in the provider import; light-contributing item definitions cap that source at MaxLightTakenKing. Imported materialized talent ItemLevel/Required/Quality remain separate and override runtime creation fallback. The API may emit stored value as public primaryStat, and world weapon vectors use it for stat11; none implies equality with native tooltip Attack or global base-level units.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 250,
+          "end_line": 262,
+          "fact": "Exact optional value/default0/cap and stored input.",
+          "reviewed_current_sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab"
+        },
+        {
+          "file": "v2/internal/destinyapi/item_state.go",
+          "line": 40,
+          "end_line": 52,
+          "fact": "External primaryStat uses stored input, talent levels are separate.",
+          "reviewed_current_sha256": "d20f32818ad3b88e1e1bc3ef3ae55a4085a3c95fec16dd34006ca8fd847674b4"
+        },
+        {
+          "file": "v2/internal/bap/stored_inventory.go",
+          "line": 28,
+          "end_line": 30,
+          "fact": "Initial fallback uses stored PowerLevel.",
+          "reviewed_current_sha256": "b026343a88bab276be3dde5d0e6299e71c1b39c31943f0475203d6bf35ac783c"
+        },
+        {
+          "file": "v2/internal/bap/stored_inventory.go",
+          "line": 49,
+          "end_line": 58,
+          "fact": "Materialized talent state supersedes fallback.",
+          "reviewed_current_sha256": "b026343a88bab276be3dde5d0e6299e71c1b39c31943f0475203d6bf35ac783c"
+        },
+        {
+          "file": "v2/internal/bap/stored_metadata.go",
+          "line": 115,
+          "end_line": 123,
+          "fact": "World per-weapon stat builder receives stored input.",
+          "reviewed_current_sha256": "4c8e6a4cc78f82ef0452ede52db6384d174d7264ba465fb3d8ed89068a0c0dd1"
+        }
+      ],
+      "target_cases": [
+        "equipment::sym_ac79febbcd4254c1c49d749c",
+        "equipment::sym_740f0587d487b8f58b0bee47"
+      ],
+      "limits": "Retain origin-dependent units and per-weapon world reader/precedence gap; no storedPower\u2192Light/Attack/base global alias or new import/native stat visual claim.",
+      "prior_source_proofs": [
+        "identity/source-association-004-evidence.json#provider-primary-stat"
+      ]
+    },
+    {
+      "id": "provider-objective-values",
+      "source_ids": [
+        "sym_73ff66d30875a3ed246df13c",
+        "sym_c8eea2ac3ed0e27a27f54aca",
+        "sym_9a94c701bf7ac037b19d5dc9"
+      ],
+      "symbols": [
+        "ItemObjective.Hash",
+        "ItemObjective.Progress",
+        "ItemObjective.Complete"
+      ],
+      "disposition": "source-only-hash-joined-presence-aware-objective-import",
+      "claim": "Hash joins provider objective records to installed definition order. Progress nil is unknown unless Complete is true, then Target is used. Explicit Progress, includingzero, must be nonnegative and is capped by Target; Complete=true with a lower explicit value is rejected. Complete is an import consistency assertion, not a separately published native bool. Ordered counters are persisted and later feed runtime root6.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/import_quests.go",
+          "line": 14,
+          "end_line": 49,
+          "fact": "Hash join, explicit pointer presence and completion/target consistency.",
+          "reviewed_current_sha256": "fe0d369f138762e6618cdf2ed1d4753ace7ac04c1dbd88cb0bd208c25ade6938"
+        },
+        {
+          "file": "v2/internal/db/import_quests.go",
+          "line": 52,
+          "end_line": 57,
+          "fact": "Persist typed definition plus ordered counters.",
+          "reviewed_current_sha256": "fe0d369f138762e6618cdf2ed1d4753ace7ac04c1dbd88cb0bd208c25ade6938"
+        },
+        {
+          "file": "v2/internal/bap/stored_inventory.go",
+          "line": 60,
+          "end_line": 70,
+          "fact": "Current counter writer joins exact runtime key.",
+          "reviewed_current_sha256": "b026343a88bab276be3dde5d0e6299e71c1b39c31943f0475203d6bf35ac783c"
+        }
+      ],
+      "target_cases": [
+        "equipment::sym_a3aa969b879da71a0581da4a",
+        "equipment::sym_26da0141fb4d8a47a9041dbd",
+        "equipment::equipment.native.quest.objective_counters_historical"
+      ],
+      "limits": "Source import transform/shared counter naming only; no missing-counter/complete policy/native import route or separate Complete flag promotion.",
+      "prior_source_proofs": [
+        "identity/source-association-004-evidence.json#provider-objective-counters"
+      ],
+      "field_roles": {
+        "Hash": "public objective identity, not native selector",
+        "Progress": "explicit optional signed32 provider current count; nil distinct from0",
+        "Complete": "provider completion consistency assertion/fallback only"
+      }
+    },
+    {
+      "id": "bounty-reward-progression-children",
+      "source_ids": [
+        "sym_ee2463530ee5931fa3d45afb",
+        "sym_cc4af0c585e7869b38f4ab33",
+        "sym_79499ccc9e4cbe5b2f90a638"
+      ],
+      "symbols": [
+        "BountyReward.Hash",
+        "BountyReward.Amount",
+        "BountyReward.ProgressionSlot"
+      ],
+      "disposition": "source-only-public-reward-to-progression-delta",
+      "claim": "Hash retains the authored public reward identity. Supported adapter maps known Experience/VanguardReputation identities into a separate public progression lookup and its source ProgressionSlot. Amount is a positive progression delta; Experience also credits both character XP progressions and equipped subclass XP through existing distinct helpers. This is not a generic item stack or account currency amount.",
+      "source_refs": [
+        {
+          "file": "v2/internal/investment/bounties.go",
+          "line": 54,
+          "end_line": 73,
+          "fact": "Exact supported reward\u2192public progression\u2192source slot conversion.",
+          "reviewed_current_sha256": "7b59da22631d15629ced88ce928ee635eb3eb03dbca1dec0564c434fed09afff"
+        },
+        {
+          "file": "v2/internal/db/bounties.go",
+          "line": 175,
+          "end_line": 195,
+          "fact": "Experience special character/subclass paths versus other progression slot.",
+          "reviewed_current_sha256": "172de6e327a368301d99d5912b36fa32e8fc3a21f0e6d50f7c34fb5087ad309f"
+        },
+        {
+          "file": "v2/internal/bap/quest_inventory.go",
+          "line": 56,
+          "end_line": 66,
+          "fact": "Current progression values use existing native delta writer.",
+          "reviewed_current_sha256": "a461b9b7a8c63a422897e9b34dbf47fa5bab0baf4f0d3f4d1785adc78d847dc3"
+        }
+      ],
+      "target_cases": [
+        "equipment::sym_8d3165d6550d4f47ecfa3957",
+        "equipment::sym_9c73a57cd89b9fe0e777b371"
+      ],
+      "limits": "Source006 exact reward/counter association only; no independent progression windows, every bounty reward/earned policy or Results envelope.",
+      "prior_source_proofs": [
+        "identity/source-association-006-evidence.json#package-reward-component",
+        "identity/source-association-006-evidence.json#reward-progression-values"
+      ]
+    },
+    {
+      "id": "bounty-definition-children",
+      "source_ids": [
+        "sym_780fd802ea64b300758ff65d",
+        "sym_c84406b74b84f8ea9ab14d74",
+        "sym_ccfe80c019c98d9c0fc5953a"
+      ],
+      "symbols": [
+        "BountyDefinition.RawKind",
+        "BountyDefinition.HistoryIndex",
+        "BountyDefinition.Rewards"
+      ],
+      "disposition": "source-only-compact-bounty-history-position-and-reward-list",
+      "claim": "RawKind is the supported bounty compact identity. HistoryIndex is a generated character-history source position resolved independently from specific public completion hashes; it is not the compact kind or runtime flag ID. Rewards preserves typed public reward/delta/progression children. Claim completes that history entry and retains the definition for later current projection.",
+      "source_refs": [
+        {
+          "file": "v2/internal/investment/bounties.go",
+          "line": 31,
+          "end_line": 53,
+          "fact": "Supported compact identity and independent public flag\u2192source position.",
+          "reviewed_current_sha256": "7b59da22631d15629ced88ce928ee635eb3eb03dbca1dec0564c434fed09afff"
+        },
+        {
+          "file": "v2/internal/investment/bounties.go",
+          "line": 54,
+          "end_line": 73,
+          "fact": "Typed reward children retain distinct progression mapping.",
+          "reviewed_current_sha256": "7b59da22631d15629ced88ce928ee635eb3eb03dbca1dec0564c434fed09afff"
+        },
+        {
+          "file": "v2/internal/db/bounties.go",
+          "line": 199,
+          "end_line": 207,
+          "fact": "Complete exact history index and retain definition.",
+          "reviewed_current_sha256": "172de6e327a368301d99d5912b36fa32e8fc3a21f0e6d50f7c34fb5087ad309f"
+        }
+      ],
+      "target_cases": [
+        "equipment::sym_5a651b4de1828a1e5afa246a",
+        "equipment::sym_ee2463530ee5931fa3d45afb",
+        "equipment::sym_cc4af0c585e7869b38f4ab33",
+        "equipment::sym_79499ccc9e4cbe5b2f90a638"
+      ],
+      "limits": "Exact source006 typed-definition child proof, not every bounty history/eligibility policy/native redemption.",
+      "prior_source_proofs": [
+        "identity/source-association-006-evidence.json#bounty-claim-definition",
+        "identity/source-association-006-evidence.json#bounty-catalog-identity-and-rewards"
+      ]
+    },
+    {
+      "id": "vault-public-category-and-api-label",
+      "source_ids": [
+        "sym_08229fccf34ac8786305a4b9",
+        "sym_e2755b833568d86e55c9c664"
+      ],
+      "symbols": [
+        "VaultBucket.Hash",
+        "VaultBucket.Name"
+      ],
+      "disposition": "source-only-public-vault-category-and-internal-metadata-name",
+      "claim": "Hash is one of three public vault grouping identities, selected by internal item bucket: weapons\u2192first, armor\u2192second, default other\u2192third. It resolves shared native InventoryLayout/start and API bucket grouping. Name is the representative internal label primary/helmet/material emitted only in definitions=true bucketName metadata; it is not the client's English category label or a native name string.",
+      "source_refs": [
+        {
+          "file": "v2/internal/investment/import_buckets.go",
+          "line": 35,
+          "end_line": 57,
+          "fact": "Three public groups, internal representative labels and mapping.",
+          "reviewed_current_sha256": "cdd337396b16580a1960558267d6556db2edd370b9ba11089605c1ebb05e2ace"
+        },
+        {
+          "file": "v2/internal/bap/import_account.go",
+          "line": 24,
+          "end_line": 36,
+          "fact": "Native shared references use public category layout and independent item key/count.",
+          "reviewed_current_sha256": "dbde591b94c83f14f71f0483f96c2028a1731005915a12ef0b64f1f23c01eac8"
+        },
+        {
+          "file": "v2/internal/destinyapi/projection.go",
+          "line": 265,
+          "end_line": 275,
+          "fact": "External vault response groups by public identity.",
+          "reviewed_current_sha256": "92692f182fecbfee7609896a90e4d7d518bfdfdec12833b947e288a7bb1d6ebf"
+        },
+        {
+          "file": "v2/internal/destinyapi/definitions.go",
+          "line": 36,
+          "end_line": 40,
+          "fact": "External definitions metadata emits internal Name.",
+          "reviewed_current_sha256": "2ed63fdd5062f3e4d70b2efc1ac47d439c1a55502610f6156b751007e9cd7938"
+        }
+      ],
+      "target_cases": [
+        "equipment::sym_bf26daf01c98e1b1458f0634",
+        "equipment::sym_b94a3c5359a82f3c31a8e88a"
+      ],
+      "limits": "Source public grouping/native layout association and external label only; no each vault category/transfer native proof or Name\u2192native widget alias.",
+      "prior_source_proofs": [
+        "identity/source-association-004-evidence.json#bucket-layout-active-roles"
+      ],
+      "category_values": [
+        {
+          "hash": 4046403665,
+          "name": "primary",
+          "domain": "primary/special/heavy"
+        },
+        {
+          "hash": 3003523923,
+          "name": "helmet",
+          "domain": "helmet/gauntlets/chest/legs/class_item/artifact"
+        },
+        {
+          "hash": 138197802,
+          "name": "material",
+          "domain": "default other"
+        }
+      ],
+      "target_cases_by_symbol": {
+        "VaultBucket.Hash": [
+          "equipment::sym_bf26daf01c98e1b1458f0634",
+          "equipment::sym_b94a3c5359a82f3c31a8e88a"
+        ],
+        "VaultBucket.Name": []
+      },
+      "alias_graph_scope": "Only per-symbol target lists define native aliases; diagnostic/provenance/output-only members have none. Source references retain role/context only."
+    },
+    {
+      "id": "objective-definition-identities-and-order",
+      "source_ids": [
+        "sym_a3aa969b879da71a0581da4a",
+        "sym_26727d91d9af979672910ee8",
+        "sym_806b3a7f2881094159fb1e0f",
+        "sym_fdf380c080d3d23f36e691d4"
+      ],
+      "symbols": [
+        "QuestObjective.Hash",
+        "QuestDefinition.RawKind",
+        "QuestDefinition.PublicHash",
+        "QuestDefinition.Objectives"
+      ],
+      "disposition": "source-only-public-compact-objective-order-definition",
+      "claim": "QuestDefinition.RawKind/PublicHash bind compact/current public item identity. Objectives is an ordered typed list of up to8 public objective Hash/Target/Selector children. Hash selects the public objective within that list; positional root6 counters are separate from both the public hash and transmitted selector vector.",
+      "source_refs": [
+        {
+          "file": "v2/internal/investment/quest_objectives.go",
+          "line": 8,
+          "end_line": 20,
+          "fact": "Typed distinct item/objective children.",
+          "reviewed_current_sha256": "b4c0b3789354e5cbd3e80bf33d6f8d5d092b599cc4c411784dbd70c60d21b6c6"
+        },
+        {
+          "file": "v2/internal/investment/quest_objectives.go",
+          "line": 31,
+          "end_line": 47,
+          "fact": "Unique compact definitions and ordered1..8 validated objective list.",
+          "reviewed_current_sha256": "b4c0b3789354e5cbd3e80bf33d6f8d5d092b599cc4c411784dbd70c60d21b6c6"
+        },
+        {
+          "file": "v2/internal/db/quest_progress.go",
+          "line": 204,
+          "end_line": 215,
+          "fact": "Current owned compact/public definition association.",
+          "reviewed_current_sha256": "371a18a5289914e852d19f73ec21414e3459e88f4dc79cfc562db7df265c29af"
+        },
+        {
+          "file": "v2/internal/db/quest_progress.go",
+          "line": 244,
+          "end_line": 264,
+          "fact": "Hash resolves into exact ordered counter slot.",
+          "reviewed_current_sha256": "371a18a5289914e852d19f73ec21414e3459e88f4dc79cfc562db7df265c29af"
+        }
+      ],
+      "target_cases": [
+        "equipment::sym_26da0141fb4d8a47a9041dbd",
+        "equipment::sym_50c78ad58f59ea5207e005e3"
+      ],
+      "limits": "Container preserves actual target/selector/identity children. Only root6 counter naming is qualified historically; no public-hash wire field, root5 consumer or all objectives.",
+      "prior_source_proofs": [
+        "identity/source-association-005-evidence.json#progress-definition-container"
+      ]
+    },
+    {
+      "id": "objective-target",
+      "source_ids": [
+        "sym_a37ae2df8a2c472e95bb9870"
+      ],
+      "symbols": [
+        "QuestObjective.Target"
+      ],
+      "disposition": "source-only-authored-target-and-server-counter-bound",
+      "claim": "Target is the positive signed32 authored completion threshold in the current catalog. Current server mutation caps the addressed counter at Target and evaluate uses Values>=Target. Existing native reader evidence preserves its separate installed threshold/mode predicate, including nonzero-mode behavior; this field/source review does not claim all native completion modes equal the server rule.",
+      "source_refs": [
+        {
+          "file": "v2/internal/investment/quest_objectives.go",
+          "line": 40,
+          "end_line": 44,
+          "fact": "Positive authored target.",
+          "reviewed_current_sha256": "b4c0b3789354e5cbd3e80bf33d6f8d5d092b599cc4c411784dbd70c60d21b6c6"
+        },
+        {
+          "file": "v2/internal/db/quest_progress.go",
+          "line": 63,
+          "end_line": 67,
+          "fact": "Current server completion comparison.",
+          "reviewed_current_sha256": "371a18a5289914e852d19f73ec21414e3459e88f4dc79cfc562db7df265c29af"
+        },
+        {
+          "file": "v2/internal/db/quest_progress.go",
+          "line": 258,
+          "end_line": 264,
+          "fact": "Current mutation bounds counter to target.",
+          "reviewed_current_sha256": "371a18a5289914e852d19f73ec21414e3459e88f4dc79cfc562db7df265c29af"
+        }
+      ],
+      "target_cases": [
+        "equipment::sym_a37ae2df8a2c472e95bb9870",
+        "equipment::sym_26da0141fb4d8a47a9041dbd"
+      ],
+      "limits": "Exact server/source threshold semantics, not all objective units/native predicate modes or policy correctness. Existing native contract is retained separately, not silently aliased.",
+      "native_reader_evidence": "equipment/re-quest-objectives-001/native-reader-contract.json",
+      "native_mode_limit": "00c44018 mode0: current>=threshold; nonzero: current!=0 && current<=threshold. No new native RE query."
+    },
+    {
+      "id": "objective-selector",
+      "source_ids": [
+        "sym_e2c8fba66d3398a9a921f95c"
+      ],
+      "symbols": [
+        "QuestObjective.Selector"
+      ],
+      "disposition": "source-only-installed-value-selector-to-unqualified-transmitted-vector",
+      "claim": "Selector is the installed signed16 objective value selector copied into runtime root5; unused positions stay-1. Native journal evidence reads installed objective references and installed value selector to find the positional root6 counter, rather than consulting transmitted root5. Root5's distinct visible consumer remains unresolved.",
+      "source_refs": [
+        {
+          "file": "v2/internal/bap/stored_inventory.go",
+          "line": 31,
+          "end_line": 47,
+          "fact": "Populate transmitted value-selector vector from catalog.",
+          "reviewed_current_sha256": "b026343a88bab276be3dde5d0e6299e71c1b39c31943f0475203d6bf35ac783c"
+        },
+        {
+          "file": "v2/internal/bap/item_state.go",
+          "line": 118,
+          "end_line": 127,
+          "fact": "Separate signed16 root5 and signed32 root6 writers.",
+          "reviewed_current_sha256": "ea2d07a3c01292bf5f48fe7d6acc3307d7c654f45f7c271eb7663d39becf8fc0"
+        }
+      ],
+      "target_cases": [
+        "equipment::sym_50c78ad58f59ea5207e005e3"
+      ],
+      "limits": "Known installed selector/source encoding only; no root5 visual effect or alias to public objective hash/installed definition reference/counter value.",
+      "native_reader_evidence": "equipment/re-quest-objectives-001/native-reader-contract.json"
+    },
+    {
+      "id": "objective-definition-label",
+      "source_ids": [
+        "sym_75dd388a00f952dc6b9c2d50"
+      ],
+      "symbols": [
+        "QuestDefinition.Name"
+      ],
+      "disposition": "source-only-catalog-error-and-admin-label",
+      "claim": "Name is the current catalog's public objective-bearing item label; current mutation uses it in an error when an objective is not a member. Native item/journal display derives installed content from compact identity, not this mutable Go string.",
+      "source_refs": [
+        {
+          "file": "v2/internal/investment/quest_objectives.go",
+          "line": 15,
+          "end_line": 20,
+          "fact": "Catalog label separate from compact/public identities.",
+          "reviewed_current_sha256": "b4c0b3789354e5cbd3e80bf33d6f8d5d092b599cc4c411784dbd70c60d21b6c6"
+        },
+        {
+          "file": "v2/internal/db/quest_progress.go",
+          "line": 245,
+          "end_line": 257,
+          "fact": "Actual current label reader is error formatting.",
+          "reviewed_current_sha256": "371a18a5289914e852d19f73ec21414e3459e88f4dc79cfc562db7df265c29af"
+        }
+      ],
+      "target_cases": [],
+      "limits": "Source label role only; no native string/name widget or per-content label promotion.",
+      "target_cases_by_symbol": {
+        "QuestDefinition.Name": []
+      },
+      "alias_graph_scope": "Only per-symbol target lists define native aliases; diagnostic/provenance/output-only members have none. Source references retain role/context only.",
+      "association_kind": "source-role/context only; no native visual alias"
+    },
+    {
+      "id": "purchase-objective-binding",
+      "source_ids": [
+        "sym_474ecca9ce18ce74ceb952fc",
+        "sym_8690a15f01a8f3e00c556411",
+        "sym_38e7f964a67a48f2f2096740"
+      ],
+      "symbols": [
+        "QuestPurchaseObjective.RawKind",
+        "QuestPurchaseObjective.ObjectiveHash",
+        "QuestVendorPurchasePolicy.Objectives"
+      ],
+      "disposition": "source-only-owned-quest-side-effect-target",
+      "claim": "QuestPurchaseObjective.RawKind selects an originally owned quest step, while ObjectiveHash selects an objective inside its installed definition. Purchase policy Objectives is the typed side-effect binding list. The current purchase path sets matched counters to their Target through the ordinary set mutation; these identities are distinct from the newly purchased Item's compact/public identity.",
+      "source_refs": [
+        {
+          "file": "v2/internal/investment/quest_purchases.go",
+          "line": 31,
+          "end_line": 42,
+          "fact": "Validate exact compact/objective pair.",
+          "reviewed_current_sha256": "963833ece6bc10d9edace06fe053b5f32f63c5d82c1bc43df2aada7603596855"
+        },
+        {
+          "file": "v2/internal/db/quest_purchases.go",
+          "line": 176,
+          "end_line": 194,
+          "fact": "Match owned item kind and public objective, choose authored target.",
+          "reviewed_current_sha256": "97d318746d8d6cf32170483400902adf9add8ef416fae49d3ebd2ddd3b1eece5"
+        },
+        {
+          "file": "v2/internal/db/quest_purchases.go",
+          "line": 199,
+          "end_line": 213,
+          "fact": "Apply normal set mutation to original owned instance.",
+          "reviewed_current_sha256": "97d318746d8d6cf32170483400902adf9add8ef416fae49d3ebd2ddd3b1eece5"
+        }
+      ],
+      "target_cases": [
+        "equipment::sym_26727d91d9af979672910ee8",
+        "equipment::sym_a3aa969b879da71a0581da4a",
+        "equipment::sym_26da0141fb4d8a47a9041dbd"
+      ],
+      "limits": "Share exact normal counter transform only; no purchase policy/all original-owned set/earned credit/native purchase or Results acceptance.",
+      "prior_source_proofs": [
+        "identity/source-association-005-evidence.json#progress-objective-changes"
+      ]
+    },
+    {
+      "id": "purchase-policy-label-and-native-pair",
+      "source_ids": [
+        "sym_96f5f119f619c20d041821a2",
+        "sym_fc66188aa6b8063c8a8753de",
+        "sym_105baede93d1a5752a3188fe"
+      ],
+      "symbols": [
+        "QuestVendorPurchasePolicy.ID",
+        "QuestVendorPurchasePolicy.VendorIndex",
+        "QuestVendorPurchasePolicy.SaleIndex"
+      ],
+      "disposition": "source-only-purchase-provenance-and-distinct-native-selector-pair",
+      "claim": "ID is internal source-policy/receipt provenance. VendorIndex/SaleIndex are the exact native0385 signed8/signed16 pair used to select that policy. They are independent from public vendor/item hashes, request identity and the0388 action tuple/signed32 Sale.",
+      "source_refs": [
+        {
+          "file": "v2/internal/investment/quest_purchases.go",
+          "line": 21,
+          "end_line": 27,
+          "fact": "Unique source ID and native selector pair.",
+          "reviewed_current_sha256": "963833ece6bc10d9edace06fe053b5f32f63c5d82c1bc43df2aada7603596855"
+        },
+        {
+          "file": "v2/internal/investment/quest_purchases.go",
+          "line": 46,
+          "end_line": 52,
+          "fact": "Actual exact-pair lookup.",
+          "reviewed_current_sha256": "963833ece6bc10d9edace06fe053b5f32f63c5d82c1bc43df2aada7603596855"
+        },
+        {
+          "file": "v2/internal/db/quest_purchases.go",
+          "line": 95,
+          "end_line": 101,
+          "fact": "Current DB request resolves the pair.",
+          "reviewed_current_sha256": "97d318746d8d6cf32170483400902adf9add8ef416fae49d3ebd2ddd3b1eece5"
+        },
+        {
+          "file": "v2/internal/db/quest_purchases.go",
+          "line": 143,
+          "end_line": 149,
+          "fact": "Decision retains policy.ID provenance.",
+          "reviewed_current_sha256": "97d318746d8d6cf32170483400902adf9add8ef416fae49d3ebd2ddd3b1eece5"
+        }
+      ],
+      "target_cases": [
+        "equipment::sym_99c8a30153dfd74bd55e9bd9",
+        "equipment::sym_2c6bf0d1412ba199e3f08e1f"
+      ],
+      "limits": "Source005 native-purchase pair association only; no new native sale/each policy, ID\u2192widget or0388 alias.",
+      "prior_source_proofs": [
+        "identity/source-association-005-evidence.json#native-purchase-selectors"
+      ],
+      "target_cases_by_symbol": {
+        "QuestVendorPurchasePolicy.ID": [],
+        "QuestVendorPurchasePolicy.VendorIndex": [
+          "equipment::sym_99c8a30153dfd74bd55e9bd9"
+        ],
+        "QuestVendorPurchasePolicy.SaleIndex": [
+          "equipment::sym_2c6bf0d1412ba199e3f08e1f"
+        ]
+      },
+      "alias_graph_scope": "Only per-symbol target lists define native aliases; diagnostic/provenance/output-only members have none. Source references retain role/context only."
+    },
+    {
+      "id": "purchase-policy-typed-prerequisite-and-output",
+      "source_ids": [
+        "sym_7f414354a04cac57762d9230",
+        "sym_e09fc49b4faa0594c9d49a31"
+      ],
+      "symbols": [
+        "QuestVendorPurchasePolicy.Eligibility",
+        "QuestVendorPurchasePolicy.Item"
+      ],
+      "disposition": "supporting-typed-prerequisite-and-reward-item-with-children",
+      "claim": "Eligibility is the common typed persisted predicate; Item is the distinct purchased output/cost/level/count definition. Current code evaluates prerequisite, resolves public/compact identity/class/cost balance, inserts the item and applies optional talent attributes. Neither container is an independent native blob or reward envelope.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/quest_purchases.go",
+          "line": 42,
+          "end_line": 76,
+          "fact": "Common prerequisite, output identity and typed costs.",
+          "reviewed_current_sha256": "97d318746d8d6cf32170483400902adf9add8ef416fae49d3ebd2ddd3b1eece5"
+        },
+        {
+          "file": "v2/internal/db/quest_purchases.go",
+          "line": 149,
+          "end_line": 174,
+          "fact": "Current output/cost/item grant and attribute path.",
+          "reviewed_current_sha256": "97d318746d8d6cf32170483400902adf9add8ef416fae49d3ebd2ddd3b1eece5"
+        },
+        {
+          "file": "v2/internal/investment/quest_purchases.go",
+          "line": 29,
+          "end_line": 30,
+          "fact": "Shared child validation.",
+          "reviewed_current_sha256": "963833ece6bc10d9edace06fe053b5f32f63c5d82c1bc43df2aada7603596855"
+        }
+      ],
+      "target_cases": [
+        "equipment::sym_cc155011eacc958368772247",
+        "equipment::sym_31fbfbb3cf1201b8cc8b873e",
+        "equipment::sym_9db84bd868a98ceb8acca706",
+        "equipment::sym_c1f2ae70009d97818dfdf6ae",
+        "equipment::sym_08a497cc47891eba432a8ac1",
+        "equipment::sym_0f8463425f38d973f534de3c",
+        "equipment::sym_29f8f4020adb19ae864a1e9c"
+      ],
+      "limits": "Typed child source associations reuse006; no all predicate/cost/purchase business policy or native Results promotion.",
+      "prior_source_proofs": [
+        "identity/source-association-006-evidence.json#quest-reward-talent-inputs",
+        "identity/source-association-006-evidence.json#quest-reward-item-identity",
+        "identity/source-association-006-evidence.json#quest-reward-cost-list"
+      ]
+    },
+    {
+      "id": "native-stat-light-index",
+      "source_ids": [
+        "sym_bc1cc48ec561c09c061b89b0"
+      ],
+      "symbols": [
+        ".NativeStatLight"
+      ],
+      "disposition": "source-only-installed-native-stat-index-name-and-filter",
+      "claim": "NativeStatLight is the individual native signed8 index0. Existing qualified installed table lookup maps ordinal0 to record hash2391494160, then public statHash identity to Light/STAT_LIGHT; this is not an inference from public manifest index metadata. BaseWeaponStats explicitly removes index0 from per-weapon vectors. Aggregate Character.Light/native0 and visible identity Light remain separate routes; no per-weapon Light effect is proved.",
+      "source_refs": [
+        {
+          "file": "v2/internal/investment/weapon_stats.go",
+          "line": 8,
+          "end_line": 12,
+          "fact": "Exact individual native constant value/type.",
+          "reviewed_current_sha256": "372bf9a0e1696806cdc7c5523390d05de324274635775cb6b8b43c248c7e4fcb"
+        },
+        {
+          "file": "v2/internal/investment/weapon_stats.go",
+          "line": 41,
+          "end_line": 51,
+          "fact": "Actual index0 exclusion from weapon vector.",
+          "reviewed_current_sha256": "372bf9a0e1696806cdc7c5523390d05de324274635775cb6b8b43c248c7e4fcb"
+        },
+        {
+          "file": "v2/internal/bap/stored_metadata.go",
+          "line": 115,
+          "end_line": 123,
+          "fact": "Per-weapon current builder uses BaseWeaponStats.",
+          "reviewed_current_sha256": "4c8e6a4cc78f82ef0452ede52db6384d174d7264ba465fb3d8ed89068a0c0dd1"
+        },
+        {
+          "file": "v2/internal/bap/stored_metadata.go",
+          "line": 153,
+          "end_line": 167,
+          "fact": "Actual native vector index/value encoding after filtering.",
+          "reviewed_current_sha256": "4c8e6a4cc78f82ef0452ede52db6384d174d7264ba465fb3d8ed89068a0c0dd1"
+        }
+      ],
+      "target_cases": [
+        "equipment::sym_bc1cc48ec561c09c061b89b0"
+      ],
+      "limits": "Installed index label association only; retain named enum value obligation scope. No aggregate Light/roster/stat0 per-weapon visual/damage/value-unit promotion, and no inference from equal0 alone.",
+      "constant": {
+        "symbol": "investment.NativeStatLight",
+        "go_type": "int8",
+        "value": 0
+      },
+      "existing_native_source": [
+        "equipment/re-world-stats-001/installed-stat-source.json",
+        "equipment/re-world-stats-001/source-review.json"
+      ],
+      "native_identity_join": {
+        "manager_getter": "manager+0x24c native001cd374 indexes inner-root+0x20c tag80a5e209/schema808017ec",
+        "record": {
+          "index": 0,
+          "raw_offset": 32,
+          "stride": 12,
+          "first_word_public_hash": 2391494160
+        },
+        "public_manifest_match": {
+          "statHash": 2391494160,
+          "name": "Light",
+          "identifier": "STAT_LIGHT"
+        },
+        "limits": "Other row words/public manifest index metadata and final per-weapon consumer are not promoted."
+      }
+    }
+  ],
+  "native_stat_light_existing_source": {
+    "artifacts": [
+      "equipment/re-world-stats-001/installed-stat-source.json",
+      "equipment/re-world-stats-001/source-review.json"
+    ],
+    "status": "existing source-qualified stat-index label association reused; no new native query/visual result",
+    "index": 0,
+    "go_type": "int8",
+    "public_hash": 2391494160,
+    "name": "Light",
+    "identifier": "STAT_LIGHT",
+    "exact_join": "Existing qualified manager+0x24c getter indexes the inner-root+0x20c table80a5e209/schema808017ec,36records/stride12/first raw0x20. Record ordinal0 firstword2391494160 joins public statHash to Light/STAT_LIGHT.",
+    "source_data_hashes": {
+      "inner_root": "ceedf8ac2e084ab103791cf37fcfd617c534c48aa706f99fafc9dc82a5be91df",
+      "stat_table": "0349bfc70a63977d9ef9faa2de902a7a192cf54ad4f41ef6b42a6c743ed52f39",
+      "public_manifest": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262"
+    },
+    "limits": [
+      "Public manifest index metadata is not used as native ordinal proof.",
+      "Only existing installed row and public stat identity/name are reused; other row words/native value formula/final widget are not promoted.",
+      "BaseWeaponStats removes index0. Aggregate Character.Light, visible roster Light and per-weapon stat0 are distinct consumers, regardless of equal index spelling/value.",
+      "No new extraction/native read/runtime, palette/actor work or root ledger mutation."
+    ]
+  },
+  "retained_distinct_or_unqualified_roles": [
+    "EquipEligibility.Reason is an external API flag mask and mutation error summary; message is first private error text. Existing Equip* enum obligations are not silently native-qualified. RequiredLevel reads saved talent, separate from Power/quality/base.",
+    "QuestVendorActionEligibility is read-only debug output. PolicyID has branch-specific origin, Kind has acquire/advance/redeem/purchase categories, RawKind/parent/step and native selectors are context-dependent; purchase Event/Action -1 are diagnostic sentinels.",
+    "StackAward.Quantity is total delta split/merged into current bounded stacks, distinct from new instance count/Meta0/order. PowerLevel partitions merge candidates and seeds new-item origin state; no global base/Attack/Light units.",
+    "Provider Inventory/Bucket/Items wrappers retain all real children. Fixed importer category keys are separate from item definition bucket and source bucketHash's LostItems override.",
+    "Inventory.Currencies is actively imported in account context; character snapshot.Currencies is not implicitly the same balance route.",
+    "Provider PrimaryStat.Value is an import-origin stored input/cap; materialized item levels, native tooltip derivation, world stat11 and aggregate Light remain separate.",
+    "Provider objective Hash/Progress/Complete retains explicit nil versus0 and consistency rules. Complete is not a separately published native flag.",
+    "Bounty reward public identity, progression slot/delta, compact bounty/history source position and native/legacy history remain distinct.",
+    "VaultBucket.Hash is public grouping/layout identity; Name is representative internal API metadata, not a native English category label or native item category scalar.",
+    "QuestObjective.Target's current server cap/>= completion role does not erase separately qualified native completion modes. Public objective hash, installed references, signed16 value selector/transmitted root5 and signed32 root6 counter remain distinct; root5 consumer unresolved.",
+    "Purchase output Item and owned-quest Objectives side effects are distinct typed controls;0385 indices remain separate from0388.",
+    "NativeStatLight0 has existing installed index/name proof; current per-weapon producer filters it, so no gameplay/aggregate/roster route is auto-promoted.",
+    "No Results envelope, every policy/content branch or whole activity replay is claimed or required."
+  ],
+  "production_reader_scope": [
+    "Actual equip eligibility\u2192Err/API view and read-only vendor inspector\u2192debug JSON consumers reviewed.",
+    "Actual stack merge/new-instance/reference rebuilding inputs reviewed; existing Results/pending wrapper only establishes its common grant call.",
+    "Character/shared/account/vault import contexts, public-definition category selection, LostItems override and optional primary/objective transforms reviewed.",
+    "Actual bounty adapter/claim, quest numeric definition/mutation, purchased output and original-owned objective target paths reviewed.",
+    "NativeStatLight constant/filter and current vector publisher source checked; prior qualified native index-table/name receipt reused without new RE."
+  ],
+  "global_limits": [
+    "Exactly51 assigned original-tail IDs; only identity sidecars written. Source/assignment/owner/root status/runtime state remains untouched.",
+    "Actual forwarding/transform can share existing scoped leaf naming; no spelling-only alias, distinct encodings/consumers/units remain separate.",
+    "Known authored/public metadata is retained even where serving role is only external/provenance; not-served alone is not used to erase real retail controls.",
+    "No business-policy completeness, all import/stack/cost/cap/receipt branches, per-content-ID replay or native Results promotion.",
+    "No new screenshots/native RE/package query/build/DB operation/emulator run."
+  ],
+  "existing_artifact_hashes": [
+    {
+      "artifact": "identity/source-association-002-evidence.json",
+      "sha256": "f21415ccc3aeb977a1039d722168b202e67478b800f0d48b71c7c7f7556555c3",
+      "bytes": 46943
+    },
+    {
+      "artifact": "identity/source-association-004-evidence.json",
+      "sha256": "1198cefe121b0b2f476a7d175802d712254451c32d87348e93aa72ef4249c074",
+      "bytes": 52494
+    },
+    {
+      "artifact": "identity/source-association-005-evidence.json",
+      "sha256": "af0c4a5bfbf50991b19553052000d7d0a9c21c1106047aa3f1216c1d68a67649",
+      "bytes": 73440
+    },
+    {
+      "artifact": "identity/source-association-006-evidence.json",
+      "sha256": "46982fd5ca406b6ae427cce1555a7a009409889da83ac83379ebff10a8608a8d",
+      "bytes": 99313
+    },
+    {
+      "artifact": "equipment/re-world-stats-001/installed-stat-source.json",
+      "sha256": "553285f4fa9955f109e1acb1a8dd37924b420a0f1ee8128a75181f5d9cef2555",
+      "bytes": 5105
+    },
+    {
+      "artifact": "equipment/re-world-stats-001/source-review.json",
+      "sha256": "23d6f09b4f39a07c5c0479a4d499168adf303e9fd39e32d78eb40198749bd8f5",
+      "bytes": 9378
+    },
+    {
+      "artifact": "equipment/re-quest-objectives-001/native-reader-contract.json",
+      "sha256": "d4c01d6e66a879bf95dbb34f2fd12ad0e2f07d6dba7eed243ab00f68a5c7368a",
+      "bytes": 5532
+    },
+    {
+      "artifact": "equipment/eq-quest-counters-history-20260911-001-result.json",
+      "sha256": "b2e206f7808944af5582757111c96bb56f6f301acb0d678b2eba0d6b4602aa15",
+      "bytes": 13064
+    },
+    {
+      "artifact": "equipment/eq-required-001-result.json",
+      "sha256": "a37da8e56cd8a4b6fbf5d6d864cb1aebffadb934bd096e5c764bb7cf5b9a216d",
+      "bytes": 6551
+    },
+    {
+      "artifact": "equipment/eq-material-count-001-result.json",
+      "sha256": "d3d3c30121eab7e7ba5535bdcce69f67c0bc03f932c8c1f1e53165ae747677a6",
+      "bytes": 6120
+    }
+  ],
+  "validation": {
+    "expected_unique_ids": 51,
+    "consumer_groups": 26,
+    "current_frozen_source_hashes": 28,
+    "source_refs_line_bounds_checked": true,
+    "native_status_changes": 0,
+    "cited_refs": 87,
+    "artifact_hashes_checked": 10,
+    "prior_source_anchors_checked": true,
+    "target_case_ids_checked": true,
+    "assigned_case_family_bindings_preserved": true,
+    "json_parse": "passed",
+    "git_diff_check": "passed",
+    "alias_graph_correction": "Pure output/provenance native targets removed; mixed group targets explicit per symbol; pending NativeStatLight unchanged."
+  },
+  "graph_correction": {
+    "receipt": "identity/source-association-008-graph-correction.json",
+    "reason": "Root review distinguished diagnostic/provenance copies from actual forwarding into client publication. Remove pure output native aliases; retain source roles and references. NativeStatLight own-case remains pending with installed-table source association.",
+    "cleared_source_count": 16,
+    "narrowed_selector_source_count": 2
+  }
+}

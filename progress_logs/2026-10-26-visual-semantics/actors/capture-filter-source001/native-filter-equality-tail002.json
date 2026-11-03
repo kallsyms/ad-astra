@@ -1,0 +1,59 @@
+{
+  "address": "00156010",
+  "file_offset": 1335312,
+  "sha256": "658c9cd472d02782c9858a1723d964277249035f8cb421a532ec61a8d83cfcb7",
+  "raw_hex": "7c6307347c8407347c0320004082000860c5000060a300004e8000207c0802a648c429f5f821ff61",
+  "instructions": [
+    {
+      "address": "00156010",
+      "mnemonic": "extsh",
+      "operands": "r3, r3"
+    },
+    {
+      "address": "00156014",
+      "mnemonic": "extsh",
+      "operands": "r4, r4"
+    },
+    {
+      "address": "00156018",
+      "mnemonic": "cmpw",
+      "operands": "r3, r4"
+    },
+    {
+      "address": "0015601c",
+      "mnemonic": "bne",
+      "operands": "0x156024"
+    },
+    {
+      "address": "00156020",
+      "mnemonic": "ori",
+      "operands": "r5, r6, 0"
+    },
+    {
+      "address": "00156024",
+      "mnemonic": "ori",
+      "operands": "r3, r5, 0"
+    },
+    {
+      "address": "00156028",
+      "mnemonic": "blr",
+      "operands": ""
+    },
+    {
+      "address": "0015602c",
+      "mnemonic": "mflr",
+      "operands": "r0"
+    },
+    {
+      "address": "00156030",
+      "mnemonic": "bl",
+      "operands": "0xd98a24"
+    },
+    {
+      "address": "00156034",
+      "mnemonic": "stdu",
+      "operands": "r1, -0xa0(r1)"
+    }
+  ],
+  "mapping": "Continuation of same previously PT_LOAD-qualified code segment; pristine hash unchanged."
+}

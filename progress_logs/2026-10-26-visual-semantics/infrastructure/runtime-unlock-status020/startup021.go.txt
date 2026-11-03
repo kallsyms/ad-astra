@@ -1,0 +1,52 @@
+package bap
+
+import (
+	"fmt"
+	"os"
+	"time"
+)
+
+// This private cold fixture changes only the normal Crota service-availability
+// policy consumed by activityAvailabilityFlags. It does not change a game clock,
+// character history, another availability flag or any live session.
+func configureCrotaAvailability021(phase string) error {
+	if phase != "A" && phase != "B" && phase != "A2" {
+		return fmt.Errorf("unsupported cold Crota availability phase %q", phase)
+	}
+	var key DirectorSelection
+	var original activityDefinition
+	found := false
+	for selection, definition := range activityDefinitions {
+		if definition.Availability == nil || definition.Availability.Flag != 0x00e9 {
+			continue
+		}
+		if found {
+			return fmt.Errorf("duplicate normal Crota availability policy")
+		}
+		key, original, found = selection, definition, true
+	}
+	if !found || original.Kind != "crotas-end" {
+		return fmt.Errorf("qualified normal Crota availability policy is absent")
+	}
+	if phase == "B" {
+		definition := original
+		availability := *original.Availability
+		// Current legitimate server time remains unchanged. The ordinary policy
+		// emits status1 before From and status2 at/after From. No other consumer
+		// reads this field in the pinned production source.
+		availability.From = time.Unix(4102444800, 0).UTC()
+		definition.Availability = &availability
+		activityDefinitions[key] = definition
+	}
+	return nil
+}
+
+func init() {
+	phase, present := os.LookupEnv("D1_CROTA_AVAILABILITY_PHASE")
+	if !present {
+		return
+	}
+	if err := configureCrotaAvailability021(phase); err != nil {
+		panic(err)
+	}
+}

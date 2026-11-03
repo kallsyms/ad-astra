@@ -1,0 +1,60 @@
+{
+  "time": 1793172014.4796422,
+  "status": "offline-reporting-fix-only",
+  "deployed": false,
+  "native_actions": 0,
+  "original_executed_source": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/council-normal-observer-005.py",
+    "sha256": "9c009580da59b440344826d1ce69c8b876cd3da323403914f62b8893c9410849"
+  },
+  "corrected_source": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/council-normal-observer-reporting-fix-006.py",
+    "sha256": "08ad3642e1ccdeaa89bf50053d84570e3bc787b64f82f70155a47a94a8deeef0"
+  },
+  "patch": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/council-normal-reporting-fix-006.patch",
+    "sha256": "92415a0b05c48bd9d841a20b51f715ea3689595a5941eba1c449ed48de8c7369"
+  },
+  "reason": "An unnamed AssertionError has an empty message. Testing truthiness of str(error) wrongly returned success despite a failure file. Existing controller checked file existence and prevented all requests.",
+  "checks": [
+    {
+      "case": "empty_assertion",
+      "returncode": 1,
+      "expected_returncode": 1,
+      "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import importlib.util; s=importlib.util.spec_from_file_location('m','/Users/nickgregory/dev/d1/progress_logs/2026-10-26-visual-semantics/environment/council-normal-observer-reporting-fix-006.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); m.raise_sample_failure(m.exception_details(AssertionError()))\n                                                                                                                                                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/nickgregory/dev/d1/progress_logs/2026-10-26-visual-semantics/environment/council-normal-observer-reporting-fix-006.py\", line 34, in raise_sample_failure\n    raise RuntimeError(f\"{failure['exception_type']}: {failure['representation']}\")\nRuntimeError: AssertionError: AssertionError()\n"
+    },
+    {
+      "case": "nonempty_error",
+      "returncode": 1,
+      "expected_returncode": 1,
+      "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n    import importlib.util; s=importlib.util.spec_from_file_location('m','/Users/nickgregory/dev/d1/progress_logs/2026-10-26-visual-semantics/environment/council-normal-observer-reporting-fix-006.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); m.raise_sample_failure(m.exception_details(RuntimeError('recorder exited')))\n                                                                                                                                                                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/nickgregory/dev/d1/progress_logs/2026-10-26-visual-semantics/environment/council-normal-observer-reporting-fix-006.py\", line 34, in raise_sample_failure\n    raise RuntimeError(f\"{failure['exception_type']}: {failure['representation']}\")\nRuntimeError: RuntimeError: RuntimeError('recorder exited')\n"
+    },
+    {
+      "case": "no_exception",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "stderr": ""
+    }
+  ],
+  "empty_assertion_details": {
+    "exception_type": "AssertionError",
+    "message": "",
+    "representation": "AssertionError()"
+  },
+  "existing_offline_guard_checks": {
+    "passed": true,
+    "drift_rejections": [
+      "owner_after",
+      "handle",
+      "header1",
+      "current32",
+      "immediate",
+      "revision",
+      "pending_delay",
+      "held0_2",
+      "current"
+    ],
+    "transitional_counter_target_retained": true
+  },
+  "no_change_to_executed_005": true
+}

@@ -1,0 +1,135 @@
+{
+  "date": "2026-10-27",
+  "case_id": "identity.appearance.HairColor[2]",
+  "canonical_source_id": "sym_bb25ac508ef8024caa4f3c2b",
+  "status": "source_only; legitimate native material-input consumer, sensitive visible region unqualified",
+  "scope": "Bounded independent HairColor2 follow-up after root176 HairColor1 inconclusive. No runtime, memory read/write, client control, builds, behavior change or renames.",
+  "raw_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/re-hair2-decal-001",
+  "manifest": "hair2-decal-source-manifest-001.json",
+  "manifest_sha256": "54b745797330fef08dfb65dee5252fa8cbc50bf2dd5e4d79195fa13036338339",
+  "preexisting_proofs": [
+    "hair-material-source-followup-002.json",
+    "hair-material-source-followup-006.json",
+    "hair-material-source-followup-008.json"
+  ],
+  "authored_context": {
+    "Race": "Human",
+    "Gender": "Masculine",
+    "Face": 584,
+    "HairIndex": 1,
+    "legal_pair": [
+      2414,
+      2417
+    ],
+    "other_channels_held": [
+      2412,
+      2413
+    ],
+    "parts": [
+      {
+        "hash": "d0af3ebf",
+        "wrapper": "80a6e76d",
+        "entity": "809f9519",
+        "component": "809f951a",
+        "model": "809f951b"
+      },
+      {
+        "hash": "e1daf0f1",
+        "wrapper": "80a736f1",
+        "entity": "80a05694",
+        "component": "80a05695",
+        "model": "80a05696"
+      }
+    ],
+    "limit": "Installed authored supported-part associations, not a live selected-instance/drawmask sample."
+  },
+  "exact_material_input": {
+    "native_callback": "00e8c590;category3 arm00e8c858..00e8caa0",
+    "dispatch": "decal-dispatch-source-009.json",
+    "dispatch_sha256": "484b341b4a57427aa1cba0954f640cdcf9f52585e4d5b0a218577de18a17f8ab",
+    "dispatch_window_sha256": "38e189cd9221de04b6063f6a829c367bedcdd917b0507decad6435bcb3e93406",
+    "cache_index": "Part byte6 ->quotient3 ->byteoffset12 ->internal palette slot3; upstream public HairColor[2] authored palette category byte3 stores that slot. Public array index and cache category are distinct.",
+    "tint": "palette+80 ->group30vec7 -> materialoutput3, fullRGBA copied",
+    "material_programs": [
+      "80a07a2a",
+      "80a07a2b",
+      "80a07aea"
+    ],
+    "program_prefix": "3f1e0046203f1e0c46213f1e0d46223d1e0542003d1e0442013d1e0642023d1e0742033d1e0242043d1f004205",
+    "paletteA": {
+      "selector": 2414,
+      "tag": "80a72ece",
+      "rgba": [
+        0.45909929275512695,
+        0.39694198966026306,
+        0.3119935989379883,
+        1.0
+      ]
+    },
+    "paletteB": {
+      "selector": 2417,
+      "tag": "80a6f813",
+      "rgba": [
+        0.6600000262260437,
+        0.3100000023841858,
+        0.17000000178813934,
+        1.0
+      ]
+    },
+    "texture_words_held": {
+      "raw10": "80a73bf7",
+      "raw50": "80a73bf8",
+      "raw54": "80a73ce6"
+    },
+    "texture_native_binding": "raw10 ->group30word0 ->texture binding0x20; raw50/+54 ->words12/13 ->bindings0x21/0x22",
+    "limits": "TFX/material inputs qualified; final pixel shader sampling/component/UV and actual visible-region sensitivity remain separate."
+  },
+  "texture_inspection": {
+    "primary_header": "80a73bf7/ref80a06daa,type20/sub1,88B,SHA45c2999c8200e4c335a4852178d9892d4a8fd8aedbd7f32062ee23dcb03cc4c7",
+    "primary_payload": "80a06daa/ref80a093ee,type41/sub1,21872B,SHAe83ca36f0fad82e89108bf6f07e12eac16744cd1907b3afb106f080bbfdeb08a",
+    "inspection": "Pillow10.2.0 standard DDS/DXT5; lower128x128 plus8mip byte sum21872; native QuickTag PS3 loader precedent retained; declared full256x256 large80a093ee not extracted.",
+    "rgba_png_sha256": "89b1f66c3e31d0ce5276add61a893595497771fcd51ea5b4207a706bad85d28c",
+    "alpha_png_sha256": "fcf060809e83cc3acba2832df2f34edbb05c3ce024a7dce81195d496d4fa561f",
+    "observer": "Decoded image resembles iris/pupil/sclera plus a narrow bottom strip. This is an asset observation only, not a HairColor2-to-eye mapping.",
+    "other_headers": "80a73bf8 BC1 full32/lower16;80a73ce6 format85 full2x4/lower1x2; both refs identical across pair.",
+    "all_extractions": "All requested tags had exact compressed-block SHA1 validation;0issues; registered0139 and00fc/0103 coherent view reused unchanged. Only explicit refs followed."
+  },
+  "model_section": {
+    "native_model_schema": "80801ab5;mesh80801bbf stride144;part80801aef stride36",
+    "prior_exact_part_receipt": "re-hair-material-001/hair-material-extract-029/correct-model-parts.json",
+    "example": "model809f951b mesh0 startsraw80, highest-detail comparative part row724 material80a07a2a, raw indexoffset95/count508, partbyte+1e6. Both supported models retain3category3 meshes and separate category4 fourthmesh.",
+    "explicit_buffer_headers": {
+      "raw30": "809f951c/ref809f9522,type20/sub4,12B,000009300000000cbeefcafe",
+      "raw34": "809f951d/ref809f9523,type20/sub4,12B,00000c4000000010beefcafe",
+      "raw40": "809f9f22/ref809f9f23,type20/sub6,12B,01000000000004b6deadcafe"
+    },
+    "payloads": "Explicit child extents2352/3136/1206B match declarations; all3block-verified.",
+    "comparative_layout": "Charm ROI EntityStructs.cs/VertexBuffer.cs supply leads only; ROI meshstride160 differs TTK144. Two bounded BE/LE signed16 position hypotheses produced no qualified geometry/UV; preserved separately as hypotheses, not accepted native format. No further numeric format sweep.",
+    "remaining_gap": "Installed TTK vertex-input format/actual selected draw-part or UV-to-region join. The atlas may be shared or unused in a stage; cannot call it eye/scalp geometry merely from texture pixels."
+  },
+  "next": {
+    "target": "Exact supported mesh0 buffer/vertex input descriptor, including common vertex-program resource80a07aef/80a07af0 if its layout is identifiable; otherwise a qualified selected material-instance/draw-part sample on a future justified owned run.",
+    "trial_gate": "No HairColor2 trial until actual readable sensitive face/eye/scalp region is grounded. If an eye consumer is truly bound, compare that region with same legal2414/2417 pair; do not insist on scalp from authored filename.",
+    "forbidden_inference": "No HairColor2 rename, global unusedness, eyes mapping, HairColor1 promotion or new broad palette trial."
+  },
+  "tool_limits": [
+    "System Capstone unavailable on epyc2/a3950x/local and epyc2 uv absent; used existing/usr/bin/llvm-objdump for exact retained native windows, no tool install.",
+    "LLVM shows unknown on some VMX opcodes; interpreted only directly relevant address/load/store/vector-copy operations; exact pristine/boot-identical035 bytes retained."
+  ],
+  "bounded_static_check_addendum": {
+    "coordinator": "Root accepted bounded source-only conclusion after176; no visual promotion",
+    "common_vertex_header": {
+      "tag": "80a07aef",
+      "bytes": 106,
+      "sha256": "e501862d0ce6ee8e2cbbf9a41ede37dc7397957fc270b0c7741242498eaa1ce6"
+    },
+    "common_vertex_program": {
+      "tag": "80a07af0",
+      "bytes": 1040,
+      "sha256": "773c8a533e801b519e2c928263f7417a8bb5ce6d227bb3703f08b1a70fd94d25"
+    },
+    "shortest_static_join": "Known supported HairIndex1 model809f951b mesh0/part724 reaches80a07a2a; both authored models reach the same3category3materials. This establishes installed section/material association, not active drawpart/UV/physical region.",
+    "stop_reason": "No independent TTK vertex-input/active drawpart mapping qualified; shared atlas cannot establish eyes or scalp. No full renderer/vertex decoder, no further palette trial.",
+    "next_lane_action": "Coordinator selecting another feasible native consumer; identity palette work remains stopped."
+  }
+}

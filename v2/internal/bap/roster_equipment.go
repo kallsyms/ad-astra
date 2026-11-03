@@ -68,7 +68,7 @@ func writeEquipmentDyes(w *SchemaBitWriter, dyes []db.ItemDye) {
 	for n := range 6 {
 		channel, color := -1, -1
 		if n < len(dyes) {
-			channel, color = dyes[n].Channel, dyes[n].Color
+			channel, color = dyes[n].PaletteLookupIndex, dyes[n].Color
 		}
 		w.WriteBit(true)
 		w.WriteUint(uint64(channel+128), 8)

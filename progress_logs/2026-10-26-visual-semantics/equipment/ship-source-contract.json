@@ -1,0 +1,107 @@
+{
+  "case_id": "equipment.native.ship.selection",
+  "status": "Source reviewed; runtime pending.",
+  "source_ids": {
+    "ship_slot": "eqenum_122dd0b739de1b3908b5",
+    "ship_bucket": "eqenum_00ddcb0d9ca107343153",
+    "equipment_record_arrangement": "sym_a9644bc9023f9397f446d986",
+    "definition_arrangements": "sym_5532dba3d31f795521876a39",
+    "arrangement_index": "sym_2838e1a7c5a57cc3037f922d"
+  },
+  "definitions": [
+    {
+      "itemHash": 1068518404,
+      "itemName": "Kestrel Class AX0",
+      "icon": "/common/destiny_content/icons/5e00b1e0ee3b066f80383a04257df690.jpg",
+      "itemTypeName": "Ship",
+      "bucketTypeHash": 284967655,
+      "classType": 3,
+      "equippable": true,
+      "nonTransferrable": false,
+      "maxStackSize": 1,
+      "tierType": 2,
+      "itemType": 0,
+      "itemSubType": 0,
+      "talentGridHash": 521135891,
+      "objectiveHashes": [],
+      "questlineItemHash": 0,
+      "visualDefinition": {
+        "weaponSandboxPatternIndex": 18,
+        "gearArtArrangementIndex": 2308,
+        "arrangements": [
+          {
+            "classHash": 0,
+            "gearArtArrangementIndex": 2308
+          }
+        ],
+        "defaultDyes": [],
+        "lockedDyes": [
+          {
+            "channelHash": 284967655,
+            "dyeHash": 3878854802
+          }
+        ],
+        "customDyes": []
+      },
+      "rawBAPKind": 36264
+    },
+    {
+      "itemHash": 2390487994,
+      "itemName": "Arcadia Class Jumpship",
+      "icon": "/common/destiny_content/icons/ab85d0a036af9e43baa53ce5ee48a91f.jpg",
+      "itemTypeName": "Ship",
+      "bucketTypeHash": 284967655,
+      "classType": 3,
+      "equippable": true,
+      "nonTransferrable": false,
+      "maxStackSize": 1,
+      "tierType": 2,
+      "itemType": 0,
+      "itemSubType": 0,
+      "talentGridHash": 521135891,
+      "objectiveHashes": [],
+      "questlineItemHash": 0,
+      "visualDefinition": {
+        "weaponSandboxPatternIndex": 18,
+        "gearArtArrangementIndex": 2321,
+        "arrangements": [
+          {
+            "classHash": 0,
+            "gearArtArrangementIndex": 2321
+          }
+        ],
+        "defaultDyes": [],
+        "lockedDyes": [
+          {
+            "channelHash": 284967655,
+            "dyeHash": 2750312582
+          }
+        ],
+        "customDyes": []
+      },
+      "rawBAPKind": 36285
+    }
+  ],
+  "catalog_sha256": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96",
+  "producer_consumer": "Actual native Equip selects an owned ship. APIMutate updates equipment and containers; pushAPIInventory publishes selected equipped key slot 9 and world equipment slot 9. equipmentRecordForItem resolves ArrangementForClass from the installed definition.",
+  "arrangement_binding": "Both ships use a classHash 0 entry in Arrangements. ArrangementForClass returns that entry Index: Arcadia 2321, Kestrel AX0 2308. The scalar ArtArrangement fallback is bypassed here and remains unqualified. WeaponPattern 18 is held.",
+  "native_wire": "World schema 808017fd /3/6/9/0 includes key, compact kind, biased signed 16-bit pattern/arrangement and resolved locked palettes. Selected schema 80801714 /5/9/0 binds the owned key.",
+  "experiment": "Prepare a disclosed carried Kestrel AX0 before the measured baseline. Actual native Equip selects Kestrel, then Arcadia. Observe the menu names/equipped icon and the actual Orbit ship model in A/B/A. Independently bind publications, definition identity and DB state.",
+  "held_context": "Same Titan, level 20, Light 1, Power 1, armor, weapon/talents, shader, emblem, currencies and settled quest/history prerequisites.",
+  "negative_and_restoration": "Actual native Arcadia reversion; compare complete equipment/container state and full native ship slot, with publisher timestamps separate. Final consistent DB cleanup removes unearned grants.",
+  "limits": [
+    "Joint ship selection and source-qualified model/arrangement association only.",
+    "Kind, arrangement and locked palettes change together. Independent causal meanings of arrangement and individual palette fields require separate controls.",
+    "The display must actually respond in Orbit before the association is qualified. A private write or successful Equip receipt alone is insufficient.",
+    "No ship flight behavior, all-ship catalog, WeaponPattern meaning or unused ArtArrangement fallback claim."
+  ],
+  "current_run_addendum": {
+    "evidence": "eq-ship-002-result.json",
+    "cases": [
+      "equipment.native.ship.equipped_key",
+      "equipment.definition.ship.arrangement_model_association"
+    ],
+    "refresh_limit": "Actual native Equip updates equipped keys/icons; this run retained the old Orbit model until actual same-character reselection. B and A2 inventory snapshots are each held across reselection.",
+    "pending": "Independent arrangement/palette causality, held pattern and unused scalar fallback."
+  }
+}

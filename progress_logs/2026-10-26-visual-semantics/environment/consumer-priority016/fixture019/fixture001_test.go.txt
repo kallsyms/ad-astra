@@ -1,0 +1,399 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"encoding/binary"
+	"encoding/json"
+	"errors"
+	"io"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+func spawn019TestSource(t *testing.T) (*Session, *spawn019Scope, ActivityLifetimeState) {
+	t.Helper()
+	t.Setenv("D1_SPAWN_SLICE019", "1")
+	life := caydeStashLifetime(2)
+	life.SpawnOverrideSlice, life.SpawnPointName = 8, spawn019LowerGroup
+	core := &selectedAccountCore{Catalog: "cayde-stash", Selection: caydeStashSelection,
+		earnedCaydeStashRestore: true, Role: SelectedAccountPrimaryStream,
+		Published: true, ClientSceneInitialized: true, Story: &storyMissionState{Started: true},
+		PlayerCharacterKey: 0x2000000011f35ec8,
+		Join:               SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: 0x2000000011f35ec8}}}
+	core.MissionAuthority = map[StorySensorKey]missionSensorState{core.lifetimeSensorKey(): life}
+	player := initialPlayerSensorState(core.PlayerCharacterKey)
+	player.Core = PlayerCore{ContentOrdinal: 1, Unknown08: true, Unknown09: true}
+	key := core.primaryPlayerSensorKey()
+	core.Senses = map[StorySensorKey]StorySenseRecord{key: {Sensor: key, Sequence: 1, PlayerState: &player}}
+	s := &Session{id: "spawn019-control", selectedCore: core, selectedCoreOwned: true,
+		restorationSocket: 1, resourceJoinGeneration: 3, outbound: make(chan outboundBatch, 1),
+		conn: &storyPartialWriteConn{}, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	s.towerBubble.current = &bubbleReference{Index: 8, Ordinal: 1, Hash: EmptyDefinitionHash}
+	a := &activityInstance{id: earnedCaydeStashInstanceID, kind: "cayde-stash", sockets: [4]*Session{s}}
+	s.activity = a
+	scope := &spawn019Scope{Session: s, Core: core, Activity: a, Generation: 3, Current: *s.towerBubble.current}
+	core.spawn019 = scope
+	if !scope.owns(s, core) {
+		t.Fatal("control source is not qualified")
+	}
+	return s, scope, life
+}
+
+func spawn019TestBatch(t *testing.T, s *Session, scope *spawn019Scope, before ActivityLifetimeState, slice int32) (*storyDeliveryBatch, *spawn019Operation) {
+	t.Helper()
+	after := before
+	after.SpawnPointName, after.SpawnOverrideSlice = spawn019ExplicitGroup, slice
+	b, err := json.Marshal(before)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, err := json.Marshal(after)
+	if err != nil {
+		t.Fatal(err)
+	}
+	op := &spawn019Operation{Scope: scope, Before: b, After: a, Slice: slice,
+		WriteDeadline: time.Now().Add(5 * time.Second).UnixMilli(), HoldDeadline: time.Now().Add(time.Minute).UnixMilli(), Permit: true}
+	scope.Pending = op
+	record, err := after.record(false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stage := missionPublicationStage{commands: 1, records: []orderedInitialSensorRecord{{Key: s.selectedCore.lifetimeSensorKey(), initialSensorRecord: record}}}
+	stage.body, err = marshalOrderedSensorRecords(stage.records, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	row, clock, _, err := stage.responseWithWorldState(s.restorationWire(), s.serviceToken, gameplayClockState{}, 0, s.selectedCore.MissionAuthority)
+	if err != nil {
+		t.Fatal(err)
+	}
+	receipt := &missionPublicationReceipt{core: s.selectedCore, generation: scope.Generation, clock: clock,
+		commitStates: map[StorySensorKey]missionSensorState{s.selectedCore.lifetimeSensorKey(): after}, spawn019: op}
+	row.missionPublication = receipt
+	return &storyDeliveryBatch{rows: []SelectedAccountResponse{row}, receipt: receipt}, op
+}
+
+func TestSpawn019RealWriterCommitsAfterWholeWrite(t *testing.T) {
+	for _, slice := range []int32{8, -1} {
+		t.Run(map[int32]string{8: "matched", -1: "disabled"}[slice], func(t *testing.T) {
+			s, scope, before := spawn019TestSource(t)
+			batch, op := spawn019TestBatch(t, s, scope, before, slice)
+			done := make(chan error, 1)
+			go func() { done <- s.sendFrozenStoryBatch(t.Context(), batch) }()
+			queued := nextStoryBatch(t, t.Context(), s)
+			if scope.Staged || !reflect.DeepEqual(s.selectedCore.MissionAuthority[s.selectedCore.lifetimeSensorKey()], before) {
+				t.Fatal("queued request committed before the writer")
+			}
+			if err := finishStoryBatch(s, queued); err != nil {
+				t.Fatal(err)
+			}
+			if err := <-done; err != nil {
+				t.Fatal(err)
+			}
+			after, _ := json.Marshal(s.selectedCore.MissionAuthority[s.selectedCore.lifetimeSensorKey()])
+			if !batch.receipt.written.Load() || !scope.Staged || scope.Slice != slice || !bytes.Equal(after, op.After) {
+				t.Fatal("whole writer did not commit exact staged authority")
+			}
+		})
+	}
+}
+
+func TestSpawn019QueuedRefusalsAndPartialWrite(t *testing.T) {
+	for _, name := range []string{"epoch", "before", "permit", "character", "partial"} {
+		t.Run(name, func(t *testing.T) {
+			s, scope, before := spawn019TestSource(t)
+			batch, op := spawn019TestBatch(t, s, scope, before, -1)
+			done := make(chan error, 1)
+			go func() { done <- s.sendFrozenStoryBatch(t.Context(), batch) }()
+			queued := nextStoryBatch(t, t.Context(), s)
+			switch name {
+			case "epoch":
+				s.towerBubble.sensorEpoch++
+			case "before":
+				changed := before
+				changed.MapBubble = 2
+				s.selectedCore.MissionAuthority[s.selectedCore.lifetimeSensorKey()] = changed
+			case "permit":
+				op.Permit = false
+			case "character":
+				s.selectedCore.PlayerCharacterKey++
+			case "partial":
+				s.conn.(*storyPartialWriteConn).fail = true
+			}
+			err := finishStoryBatch(s, queued)
+			if err == nil || <-done == nil || scope.Staged || batch.receipt.written.Load() {
+				t.Fatal("failed transport committed comparison")
+			}
+			writes := s.conn.(*storyPartialWriteConn).writes
+			if name == "partial" {
+				if writes == 0 || !errors.Is(err, io.ErrClosedPipe) {
+					t.Fatal("real partial writer was not exercised", err)
+				}
+			} else if writes != 0 {
+				t.Fatal("source refusal reached transport")
+			}
+			if op.Scope.Pending != op {
+				t.Fatal("uncertain pending operation disappeared")
+			}
+		})
+	}
+}
+
+func TestSpawn019NormalCaydeF16PublicationRetainsSliceOnRealWire(t *testing.T) {
+	s, scope, _ := spawn019TestSource(t)
+	scope.Staged, scope.Slice, scope.Deadline = true, -1, time.Now().Add(time.Minute).UnixMilli()
+	state := map[string]any{"scene": "spire", "phase": "climb", "bridgePowered": true, "liftArrived": true,
+		"stats": map[string]any{"kills": 7, "deaths": 6, "primary": 0, "precision": 0}}
+	if !spawn019Mission(state, true) || spawn019Mission(state, false) {
+		t.Fatal("real one-death transition was frozen or unbounded")
+	}
+	commands, err := caydeStashObjective("climb", state)
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := 0
+	for _, command := range commands {
+		if command.Family != 16 {
+			continue
+		}
+		seen++
+		key, err := command.sensorKey("cayde-stash")
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, applied, err := s.selectedCore.applyMissionSensorCommand(key, command.State, false, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		record, err := applied.Publication.record(false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		decoded, err := readActivityLifetimeRecord(record)
+		if err != nil {
+			t.Fatal(err)
+		}
+		retained := applied.Retained.(ActivityLifetimeState)
+		if decoded.SpawnOverrideSlice != -1 || decoded.SpawnPointName != spawn019ExplicitGroup || !reflect.DeepEqual(decoded, retained) {
+			t.Fatal("ordinary real F16 publication/retained state silently restored matched slice", decoded, retained)
+		}
+	}
+	if seen != 1 {
+		t.Fatal("ordinary Cayde recovery lacked one lifetime")
+	}
+	state["stats"].(map[string]any)["deaths"] = 7
+	if spawn019Mission(state, true) {
+		t.Fatal("second death escaped bounded scope")
+	}
+}
+
+func spawn019EarnedPrimary(t *testing.T) (*Session, *Session) {
+	t.Helper()
+	t.Setenv("D1_SPAWN_SLICE019", "1")
+	oldDirectory := spawn019Directory
+	spawn019Directory = t.TempDir()
+	t.Cleanup(func() { spawn019Directory = oldDirectory })
+	main := restoredCaydeStashMain(t)
+	if _, err := main.resourceActivity.selectActivity(caydeStashSelection); err != nil {
+		t.Fatal(err)
+	}
+	if err := main.selectMissionInstance(t.Context(), true, 4321, caydeStashSelection); err != nil {
+		t.Fatal(err)
+	}
+	primary, join := freshRestoredCaydeStashPrimary(t, main)
+	core := primary.selectedCore
+	if core.Definition.InitialSpawnHash != spawn019LowerGroup || !core.earnedCaydeStashRestore {
+		t.Fatal("cold location setup bypassed normal earned admission")
+	}
+	runCheckpointExpiryRequest(t, primary, NewSelectedAccountRequest(join.ServiceToken, SASendClientHeartbeat, []byte{0}, 0))
+	current := worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{Ordinal: 0, Index: 8, Hash: spawn019LowerGroup, Kind: 1}}, State: resourcePointer(int8(5))}
+	runCheckpointExpiryRequest(t, primary, postResetPreloadRequest(primary, current))
+	life := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	if life.SpawnPointName != spawn019LowerGroup || life.SpawnOverrideSlice != 8 || life.Phase != ActivityLifetimeInitial {
+		t.Fatal("cold F16 did not match typed initial group", life)
+	}
+	runCheckpointExpiryRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 1, 1, true, true))
+	if !spawn019Source(primary, core) {
+		t.Fatal("normal current/readiness did not establish actual source", core.Senses[core.primaryPlayerSensorKey()].LoadEpoch, primary.restorationWire().sensorEpoch)
+	}
+	return main, primary
+}
+
+func TestSpawn019OncePublisherAndRealDeathJournal(t *testing.T) {
+	for _, partial := range []bool{false, true} {
+		t.Run(map[bool]string{false: "written-real-death", true: "partial-no-retry"}[partial], func(t *testing.T) {
+			main, primary := spawn019EarnedPrimary(t)
+			core := primary.selectedCore
+			activity := main.missionInstance()
+			before, err := json.Marshal(core.MissionAuthority[core.lifetimeSensorKey()])
+			if err != nil {
+				t.Fatal(err)
+			}
+			request := spawn019Request{CaseID: "ENV-SPAWN019-control", SessionID: primary.id, BeforeSHA: spawn019SHA(before), Slice: -1, Deadline: time.Now().Add(5 * time.Second).UnixMilli(), HoldMilliseconds: 30000}
+			blob, err := json.Marshal(request)
+			if err != nil {
+				t.Fatal(err)
+			}
+			path := filepath.Join(spawn019Directory, "request.json")
+			if err := os.WriteFile(path, blob, 0600); err != nil {
+				t.Fatal(err)
+			}
+			conn := &storyPartialWriteConn{fail: partial}
+			primary.conn = conn
+			primary.cryptoReady, primary.crypto = true, newSessionCryptoFromPlaintext(sessionPlaintext())
+			ctx, cancel := context.WithTimeout(t.Context(), 4*time.Second)
+			defer cancel()
+			done := make(chan error, 1)
+			go func() { activity.mu.Lock(); defer activity.mu.Unlock(); done <- spawn019Poll(ctx, activity, primary) }()
+			queued := nextStoryBatch(t, ctx, primary)
+			if !bytes.Equal(before, core.spawn019.Pending.Before) || core.spawn019.Staged {
+				t.Fatal("real publisher precommitted authority")
+			}
+			writeErr := finishStoryBatch(primary, queued)
+			if err := <-done; err != nil {
+				t.Fatal(err)
+			}
+			journal, err := os.ReadFile(filepath.Join(spawn019Directory, "receipts.jsonl"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			lines := bytes.Split(bytes.TrimSpace(journal), []byte{'\n'})
+			if len(lines) != 2 {
+				t.Fatal("planned/terminal receipts missing", len(lines))
+			}
+			var terminal map[string]any
+			if json.Unmarshal(lines[1], &terminal) != nil {
+				t.Fatal("terminal JSON invalid")
+			}
+			if partial {
+				if writeErr == nil || terminal["uncertain_result"] != true || terminal["do_not_retry"] != true || core.spawn019.Staged || core.spawn019.Pending == nil || core.spawn019.Pending.Permit {
+					t.Fatal("real partial write lost uncertainty", terminal)
+				}
+			} else {
+				if writeErr != nil || terminal["status"] != "written" || terminal["whole_write_confirmed"] != true || !core.spawn019.Staged {
+					t.Fatal("whole receipt not confirmed", terminal, writeErr)
+				}
+				runtime := activity.game
+				prior := runtime.Snapshot()
+				if err := runtime.Dispatch(t.Context(), game.Event{ID: "spawn019-real-death-control", Type: "combat.report", Data: map[string]any{"kind": "death", "solo": true}}); err != nil {
+					t.Fatal(err)
+				}
+				after := runtime.Snapshot()
+				if after.Revision <= prior.Revision || after.State["phase"] != "climb" || after.State["stats"].(map[string]any)["deaths"] != float64(6) || !spawn019Mission(after.State, true) {
+					t.Fatal("ordinary journal/death processing frozen", after.State)
+				}
+				seen, err := main.server.Store.GameEventSeen(t.Context(), earnedCaydeStashInstanceID, "spawn019-real-death-control", after.Revision)
+				if err != nil || !seen {
+					t.Fatal("real death journal receipt missing", seen, err)
+				}
+				persistedRaw, err := main.server.Store.LoadGameState(t.Context(), earnedCaydeStashInstanceID)
+				if err != nil {
+					t.Fatal(err)
+				}
+				var persisted game.Snapshot
+				if json.Unmarshal(persistedRaw, &persisted) != nil || persisted.State["stats"].(map[string]any)["deaths"] != float64(6) {
+					t.Fatal("real death was not persisted")
+				}
+				commands, err := caydeStashObjective("climb", after.State)
+				if err != nil {
+					t.Fatal(err)
+				}
+				var lifetimeCommand storySensorCommand
+				for _, command := range commands {
+					if command.Family == 16 {
+						lifetimeCommand = command
+					}
+				}
+				if lifetimeCommand.State == nil {
+					t.Fatal("ordinary recovery lifetime absent")
+				}
+				normalDone := make(chan error, 1)
+				go func() {
+					activity.mu.Lock()
+					defer activity.mu.Unlock()
+					normalDone <- activity.projectStoryCommands(ctx, "spawn019-post-death-normal", []storySensorCommand{lifetimeCommand})
+				}()
+				normalBatch := nextStoryBatch(t, ctx, primary)
+				found := 0
+				for _, message := range normalBatch.messages {
+					if len(message.payload) < 17 || binary.BigEndian.Uint32(message.payload[9:13]) != 5 {
+						continue
+					}
+					parsed, err := parseSensorInitializationRecords(message.payload[17:])
+					if err != nil {
+						t.Fatal(err)
+					}
+					for _, record := range parsed.Records {
+						if record.Key != core.lifetimeSensorKey() {
+							continue
+						}
+						found++
+						decoded, err := readActivityLifetimeRecord(record.initialSensorRecord)
+						if err != nil || decoded.SpawnOverrideSlice != -1 || decoded.SpawnPointName != spawn019ExplicitGroup {
+							t.Fatal("real prepared projector/wire overwrote comparison", decoded, err)
+						}
+					}
+				}
+				if found != 1 {
+					t.Fatal("normal projector did not queue exactly one F16", found)
+				}
+				if err := finishStoryBatch(primary, normalBatch); err != nil {
+					t.Fatal(err)
+				}
+				if err := <-normalDone; err != nil {
+					t.Fatal(err)
+				}
+				if core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState).SpawnOverrideSlice != -1 {
+					t.Fatal("normal projector retained a different slice")
+				}
+
+			}
+			// Even a different case/request after whole success or uncertainty cannot
+			// enter the publisher again on this exact lifetime.
+			request.CaseID = "ENV-SPAWN019-second"
+			blob, _ = json.Marshal(request)
+			if err := os.WriteFile(path, blob, 0600); err != nil {
+				t.Fatal(err)
+			}
+			activity.mu.Lock()
+			err = spawn019Poll(t.Context(), activity, primary)
+			activity.mu.Unlock()
+			again, _ := os.ReadFile(filepath.Join(spawn019Directory, "receipts.jsonl"))
+			if err != nil || !bytes.Equal(again, journal) || len(primary.outbound) != 0 {
+				t.Fatal("consumed operation allowed a second publication", err)
+			}
+		})
+	}
+}
+
+func TestSpawn019ProjectionRefusesDriftAndOtherMission(t *testing.T) {
+	for _, name := range []string{"expired", "current", "generation", "other-phase", "other-group"} {
+		t.Run(name, func(t *testing.T) {
+			s, scope, _ := spawn019TestSource(t)
+			scope.Staged, scope.Slice, scope.Deadline = true, -1, time.Now().Add(time.Minute).UnixMilli()
+			next := caydeStashLifetime(2)
+			next.SpawnOverrideSlice, next.SpawnPointName = 8, spawn019ExplicitGroup
+			switch name {
+			case "expired":
+				scope.Deadline = 0
+			case "current":
+				scope.Current.Index = 16
+			case "generation":
+				scope.Generation++
+			case "other-phase":
+				next.PhaseIndex = 3
+			case "other-group":
+				next.SpawnPointName = 0xc591b3d6
+			}
+			if got := spawn019Lifetime(s.selectedCore, s.selectedCore.lifetimeSensorKey(), next); !reflect.DeepEqual(got, next) {
+				t.Fatal("projection crossed source/phase/group boundary")
+			}
+		})
+	}
+}

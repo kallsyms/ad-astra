@@ -1,0 +1,156 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "case": "qualified-pinned-map-ffffffff",
+      "qualified": true
+    },
+    {
+      "case": "changed-eligible-map-ffffffff",
+      "qualified": false
+    },
+    {
+      "case": "qualified-pinned-map-00000001",
+      "qualified": true
+    },
+    {
+      "case": "changed-eligible-map-00000001",
+      "qualified": false
+    },
+    {
+      "case": "qualified-pinned-map-00000080",
+      "qualified": true
+    },
+    {
+      "case": "changed-eligible-map-00000080",
+      "qualified": false
+    },
+    {
+      "case": "ineligible-map-00000000",
+      "qualified": false
+    },
+    {
+      "case": "ineligible-map-00000002",
+      "qualified": false
+    },
+    {
+      "case": "ineligible-map-0000007f",
+      "qualified": false
+    },
+    {
+      "case": "same-handles-coherent-relocation",
+      "qualified": true
+    },
+    {
+      "case": "namespace",
+      "qualified": false,
+      "refusal": "current Moon registry/source span changed"
+    },
+    {
+      "case": "source-span",
+      "qualified": false,
+      "refusal": "current Moon registry/source span changed"
+    },
+    {
+      "case": "source-full-handle",
+      "qualified": false,
+      "refusal": "Moon Filter full source pair changed; no replacement traversal"
+    },
+    {
+      "case": "source-adjustment",
+      "qualified": false,
+      "refusal": "Moon Filter full source pair changed; no replacement traversal"
+    },
+    {
+      "case": "controller-full-handle",
+      "qualified": false,
+      "refusal": "Moon Filter controller handle changed; no replacement traversal"
+    },
+    {
+      "case": "resource-class",
+      "qualified": false,
+      "refusal": "Moon Filter source/full reference changed"
+    },
+    {
+      "case": "sensor-schema",
+      "qualified": false,
+      "refusal": "Moon Filter source/full reference changed"
+    },
+    {
+      "case": "map-slice",
+      "qualified": false,
+      "refusal": "Moon Filter source/full reference changed"
+    },
+    {
+      "case": "absent-B-refuses-before-resolve",
+      "qualified": false
+    },
+    {
+      "case": "sensor-schema-after-read",
+      "qualified": false,
+      "actual_rejected_tail": {
+        "pair": [
+          1073741858,
+          0,
+          0
+        ],
+        "allocation": {
+          "address": 1646264320,
+          "handle": 1073741858
+        },
+        "linked": {
+          "address": 1663041536,
+          "handle": 1342177314
+        },
+        "header": [
+          2161500386,
+          512,
+          2155882320
+        ],
+        "sensor_handle": 1342177314,
+        "sensor_header": [
+          622926557,
+          553648354,
+          4294967295,
+          2155874129
+        ],
+        "map_slice": 1
+      }
+    },
+    {
+      "case": "map-after-read",
+      "qualified": false,
+      "actual_rejected_tail": {
+        "pair": [
+          1073741858,
+          0,
+          0
+        ],
+        "allocation": {
+          "address": 1646264320,
+          "handle": 1073741858
+        },
+        "linked": {
+          "address": 1663041536,
+          "handle": 1342177314
+        },
+        "header": [
+          2161500386,
+          512,
+          2155882320
+        ],
+        "sensor_handle": 1342177314,
+        "sensor_header": [
+          622926557,
+          553648354,
+          4294967295,
+          2155874128
+        ],
+        "map_slice": 2
+      }
+    }
+  ],
+  "context_sha256": "e38ef5b261f7b3d8d0a228bc09c453794a5c4be8f6ab25049649efadf4b21581",
+  "test_sha256": "359763106e09768a4b3965a037958d58c39342f151f669577d9db68a590c1c1f",
+  "limit": "Offline native registry/resource integration only; no new live allocation or eligibility claim."
+}

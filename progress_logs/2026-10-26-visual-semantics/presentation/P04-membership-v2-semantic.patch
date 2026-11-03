@@ -1,0 +1,97 @@
+--- approved001/v2/internal/bap/visual_semantics_rewards_fixture.go
++++ corrected/v2/internal/bap/visual_semantics_rewards_fixture.go
+@@ -55,17 +55,28 @@
+ 		!visualProbeReady(session, core) {
+ 		return fmt.Errorf("Rewards trial requires its exact solo Restoration owner/current")
+ 	}
+-	for _, peer := range baseline.Activity.sockets[1:] {
+-		if peer != nil {
+-			return fmt.Errorf("Rewards trial does not admit another participant")
+-		}
++	// Four sockets are this account's replication roles. Solo admission is
++	// defined by the primary's committed membership and exact native identity,
++	// using the same source as admittedCheckpointSolo, under Session.mu.
++	membership := core.Membership
++	bit := uint32(1) << core.MissionGroupSlot
++	if membership.Counters[0] == nil || *membership.Counters[0] != bit ||
++		membership.Counters[1] == nil || *membership.Counters[1] != bit ||
++		membership.Counters[2] != nil && *membership.Counters[2]&^bit != 0 {
++		return fmt.Errorf("Rewards trial requires exactly its admitted/reserved primary member")
++	}
++	member := membership.Slots[core.MissionGroupSlot]
++	identity, err := ParseSelectedAccountJoinIdentity(member.Identity)
++	if err != nil || identity != core.Join.Identity ||
++		member.DisconnectReason != nil && *member.DisconnectReason != towerDisconnectNone {
++		return fmt.Errorf("Rewards membership no longer owns the exact admitted character identity")
+ 	}
+ 	lifetime, lifeOK := core.MissionAuthority[StorySensorKey{storyCommonRegistry, 16, 3}].(ActivityLifetimeState)
+ 	timer, timerOK := core.MissionAuthority[StorySensorKey{storyCommonRegistry, 17, 2}].(missionTimerState)
+ 	if !lifeOK || !reflect.DeepEqual(lifetime, visualResultsLifetimeFixture()) || !timerOK {
+ 		return fmt.Errorf("Rewards trial requires its canonical Results lifetime/countdown")
+ 	}
+-	_, err := terminalMissionCountdown(timer.ActivityTimerState)
++	_, err = terminalMissionCountdown(timer.ActivityTimerState)
+ 	return err
+ }
+ 
+--- approved001/v2/internal/bap/visual_semantics_rewards_fixture_test.go
++++ corrected/v2/internal/bap/visual_semantics_rewards_fixture_test.go
+@@ -146,7 +146,7 @@
+ }
+ 
+ func TestVisualRewardsWriterRechecksExactCurrentAndPriorVector(t *testing.T) {
+-	for _, change := range []string{"none", "current", "epoch", "owner", "participant", "playing", "timer", "counter", "rewards"} {
++	for _, change := range []string{"none", "same_owner_roles", "current", "epoch", "owner", "participant", "reserved_peer", "unknown_membership", "member_identity", "playing", "timer", "counter", "rewards"} {
+ 		t.Run(change, func(t *testing.T) {
+ 			owned := visualRewardsTestOwned()
+ 			board := visualRewardsTestBoard(t, &owned)
+@@ -157,6 +157,7 @@
+ 					{storyCommonRegistry, 16, 3}: visualResultsLifetimeFixture(),
+ 					{storyCommonRegistry, 17, 2}: missionTimerState{missionCountdownState(0, 200)}}, Senses: map[StorySensorKey]StorySenseRecord{}}
+ 			core.Join.Identity.AccountKey, core.Join.Identity.CharacterKey = visualRewardsAccountKey, visualRewardsCharacterKey
++			core.Membership = initialSelectedAccountMembership(core.Join)
+ 			core.Senses[core.primaryPlayerSensorKey()] = StorySenseRecord{Sequence: 1, PlayerState: &PlayerSensorState{
+ 				Core: PlayerCore{ContentOrdinal: 7, Unknown08: true, Unknown09: true}}}
+ 			session := &Session{activity: activity, selectedCore: core, selectedCoreOwned: true}
+@@ -165,6 +166,11 @@
+ 			guard := visualRewardsPublicationGuard{Baseline: visualProbeBaseline{Session: session, Core: core, Activity: activity,
+ 				Current: *session.towerBubble.current, Key: activityScoreboardKey}, Before: board}
+ 			switch change {
++			case "same_owner_roles":
++				for role := 1; role < len(activity.sockets); role++ {
++					activity.sockets[role] = &Session{activity: activity, restorationSocket: role + 1,
++						selectedCore: &selectedAccountCore{Join: core.Join}}
++				}
+ 			case "current":
+ 				session.towerBubble.current.Index++
+ 			case "epoch":
+@@ -172,7 +178,18 @@
+ 			case "owner":
+ 				core.Join.Identity.CharacterKey++
+ 			case "participant":
+-				activity.sockets[1] = &Session{}
++				other := core.Join.Identity
++				other.CharacterKey++
++				core.Membership.Slots[1].Identity = other.Marshal()
++				core.Membership.Counters[0], core.Membership.Counters[1] = resourcePointer(uint32(3)), resourcePointer(uint32(3))
++			case "reserved_peer":
++				core.Membership.Counters[1] = resourcePointer(uint32(3))
++			case "unknown_membership":
++				core.Membership.Counters[0] = nil
++			case "member_identity":
++				other := core.Join.Identity
++				other.CharacterKey++
++				core.Membership.Slots[0].Identity = other.Marshal()
+ 			case "playing":
+ 				core.MissionAuthority[StorySensorKey{storyCommonRegistry, 16, 3}] = initialActivityLifetimeState(ActivityLifetimePlaying)
+ 			case "timer":
+@@ -189,7 +206,8 @@
+ 				core.MissionAuthority[activityScoreboardKey] = board
+ 			}
+ 			err := guard.validateStoryPublication(session, core)
+-			if change == "none" && err != nil || change != "none" && err == nil {
++			want := change == "none" || change == "same_owner_roles"
++			if want && err != nil || !want && err == nil {
+ 				t.Fatalf("queued writer check for %s returned %v", change, err)
+ 			}
+ 		})

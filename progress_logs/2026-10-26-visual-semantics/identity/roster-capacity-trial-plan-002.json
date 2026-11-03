@@ -1,0 +1,134 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "case_id": "identity.roster.capacity",
+  "status": "prepared_for_root_review_before_boot",
+  "no_client_or_server_boot_performed": true,
+  "source_ids": {
+    "field": "sym_ee405677a244a0ad542abcc4",
+    "separate_policy": "sym_8af17f6b06498497cd593614"
+  },
+  "native_field": {
+    "handle": "808018c7",
+    "wrapper": "80801803",
+    "field": 2,
+    "native_offset": "0x60",
+    "type": "optional unsigned32, zero bias",
+    "domain": "Probe only2 and3, both at least the fixed membership count2 and no greater than the current separate DBlimit3. The descriptor itself does not declare those semantic bounds; no arbitrary numeric sweep.",
+    "native_descriptor_span": "roster-capacity-native-source-proposal-001.json:011e3c3c..011e3c64"
+  },
+  "fixture": {
+    "retained_original": "a3950x:/home/nickgregory/d1-visual-semantics-20261026/identity/server/server.sqlite",
+    "original_sha256": "ee3e42157298d5c38fd13dec36fdbd66ba2fcc7a7f46901ad55edd440368104b",
+    "working_copy": "/run/server/capacity-two-character-001.sqlite",
+    "working_sha256": "89326a5039d42648058d139b7c4244460485905b26aaad5c822007ee20681c54",
+    "prepared_readonly_snapshot": "/run/server/capacity-two-character-001.prepared.sqlite",
+    "retained_keys": [
+      "200000000ef38648",
+      "200000000ef35ec8"
+    ],
+    "stored_selected_character": "titan-light8",
+    "published_roster_selected_key": 0,
+    "disclosed_setup": "Removed only native-created unselected Warlock200000000ef38748 and14non-vault owned items in the copy. Existing Store.DeleteItemByRuntimeKey reused; a private guarded Store setup method supplies the absent character-delete operation. Foreign-key cascades delete dependent rows, and three past activity-session references become NULL. No native deletion/earned progression claim.",
+    "checks": "All59-table schema/columns retained; zero FK violations; quick_checkOK; no unexpected changed rows; retained character rows and all account rows exact; baseline exact SHA unchanged. Partial setup failure invalidates its clone and cannot resume.",
+    "receipt": "capacity-preparation/fixture-retained-row-diff-002.json"
+  },
+  "private_build": {
+    "baseline_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "compiler": "go1.26.3; GOMAXPROCS=2; go build -p2 with isolated overlays; base unchanged",
+    "setup_binary_sha256": "40c98a96869943d319ac3bebcccf9c74757c83f4b7e9e37475996221ce0f79dd",
+    "server_binary": "/run/bin/capacity-only-001/capacity-server",
+    "server_sha256": "c3bdbedf697238790d2095ca66ca1554a19f7b2fb9056124ca32b91286e328d9",
+    "packet_dryrun_sha256": "dbf13fee6fe07cb4a926850339568fe5838ffff7395e49c9d6abe00ef4976b61",
+    "scope": "Server overlay changes only loadAccountInvestmentState's capacity after exact owned account/two-key guards. Control accepts only a single capacity2/3 JSON field. No roster, rank, fraction, shader, grant, progression or generic experiment adapters composed.",
+    "control_file": "/run/experiment/capacity-fixture.json",
+    "control_staged_value": 2,
+    "control_path_resolution": "Two levels above executable directory to experiment/, identical host/container layout.",
+    "focused_check": "Existing TestRuntimeKeysSurviveDeletionAndReopen passed once on exact setup overlay (0.345s). Negative no-action guard exited2 before DB open. Setup compilation and both server/dump compilation passed.",
+    "source_templates": [
+      "capacity_fixture_store.go.tmpl",
+      "capacity_fixture_main.go.tmpl",
+      "capacity_fixture_account.go.tmpl",
+      "capacity_fixture_packet_main.go.tmpl"
+    ],
+    "receipts": [
+      "capacity-preparation/build-setup-build-receipt.json",
+      "capacity-preparation/build-capacity-build-receipt.json"
+    ]
+  },
+  "packet_route": {
+    "native_request": "C0c resource subscription: parent kind4/account key4000000007bad13f, payload044000000007bad13f.",
+    "actual_serving_path": "Session.handleBootstrapResourceGate→BuildAccountInvestmentResources(account,selected0)→loadAccountInvestmentState→AccountInvestmentState.Marshal→P4/b5df2907 Msg7b. Acknowledges C0d; first matching bootstrap subscription per main session.",
+    "membership_hold": "The same two keys remain in complete P4field1 and independently generated P3C00ce roster. No DB membership mutation during2/3/2.",
+    "offline_qualified": "Native ELF descriptor reader parsed full9566-byte account bodies:2/3/2, fixed membership2/selected0; sole decoded change root[0].value[2].value, sole changed bit230. Full A body restores exactly. P3 roster payloads all identical. Original/copied DB files unchanged by dry-run.",
+    "offline_body_sha256": [
+      "750823dba722602a686565b079657e750df32b3ad0e4b63818af83ab2f1f7da7",
+      "ed9d78eb122af9695ac9b75076e7170c9f5cb7c75553e043af4ee4629c722d67",
+      "750823dba722602a686565b079657e750df32b3ad0e4b63818af83ab2f1f7da7"
+    ],
+    "roster_payload_sha256": "30e0085922814d3e084ce3bfb8c0957714c766cc74757a228ccc7c996c7e6539",
+    "receipt": "capacity-preparation/offline-publication-002-native-field-isolation-receipt.json",
+    "limit": "Offline builder evidence only; original native wire publications must still be captured and independently joined."
+  },
+  "surface_review": {
+    "existing_image": "hunter-roster.png",
+    "sha256": "8ca29587d9d803f450b781bc6928b7c477a867461d180729980550788d4bf680",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "reviewed_surface": "Existing original shows Hunter/Titan rows and a lower empty '+' tile at x749..1065/y406..452 (center907,429). This is prior Create surface qualification, not a capacity contrast.",
+    "live_observer": "Capture full original roster, then the empty-slot focus/hover label/tooltip and enabled state when present. Optionally open its native class picker with one bounded Cross, capture, then stop game without any further wizard input. No final Create/Finish action; require zero native01f5 requests and exactly two DB characters.",
+    "privacy": "Originals stay remote; a lossless right-hand UI crop may be retained for review without the public self-name area."
+  },
+  "trial": {
+    "lease": "Existing a3950x slotA/accountrow1; own isolated containers/profile/DB/ports. Coordinate actor slotB before boot.",
+    "runtime": "Same custom RPCN34 SHAfe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a via /run/bin/rpcn34/rpcs3; LLVM PPU/SPU, Vulkan, same profile/graphics/cache and patched ELF SHA81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c.",
+    "legs": [
+      {
+        "label": "A1",
+        "capacity": 2
+      },
+      {
+        "label": "B1",
+        "capacity": 3
+      },
+      {
+        "label": "A2",
+        "capacity": 2
+      }
+    ],
+    "reload": "One server process, fresh owned RPCS3 process/login per leg to clear native account cache. Change the owned control file only between client processes; capture actual first C0c→P4 snapshot each time. Server uses copied DB and seednone.",
+    "input": "Standard rpcs3ctl status/PINE preflight, title Cross only at qualified prompt, then roster screenshot. Visually qualify current empty-slot rectangle before bounded cursor movement (standard cursor move --x/--y). If present, focus/hover; one Cross may enter class picker, with no subsequent wizard inputs. Stop through standard tracked-process helper before next leg.",
+    "native_evidence": "Original C0c requests, P4b5df2907 bodies, P3 roster/account/card bodies, control files, full original PNGs, process/runtime hashes and bounded input liveness. Require sole field2 delta and exact A restoration; compare only actual full account/card bodies, not sequence envelopes.",
+    "failure_limits": "If admission/value publication fails or a wrong UI appears, stop and preserve the precise failure; no unchanged-login loop. Any01f5 creation, membership change or unrelated body change invalidates isolation. No capacity1 or numeric sweep.",
+    "interpretation": "Changed Create surface that restores supports this field's role in this context. An unchanged surface is scoped negative/inconclusive evidence, not proof of global unusedness or a hard-coded client limit. No fourth-character creation/policy test."
+  },
+  "staged_launcher": {
+    "path": "a3950x:/home/nickgregory/d1-visual-semantics-20261026/identity/start-server.capacity-proposed-001.sh",
+    "sha256": "19ae542ebd13eb7262c14d759b38fdd353e0ec1b48c62db1a050d03904a84374",
+    "active_launcher_unchanged_sha256": "bd48d99d8efa4bfba869d58b7eba163913a2d229068d3e305c932f2defd6198f",
+    "trace": "/run/evidence/server/identity-capacity-001 (fresh atomicmkdir)",
+    "changes": "Only proposed binary/DB/trace and ordinary seednone; isolated network/ports unchanged; invalid-clone/readable-prepared-copy guards. Not activated.",
+    "receipt": "capacity-preparation/staged-launcher-review.json"
+  },
+  "preflight_fix": {
+    "scope": "Initial offline control-file creation failed before invoking the dump binary because owned experiment directory wasroot0755. Changed only that owned directory inode to uid/gid1000, mode/files unchanged, to allow atomic control updates; preserve failure receipt. No failed native leg or DB mutation.",
+    "restore": "After case disable new control and restore directory ownership0:0. Existing file ownerships/mode unchanged.",
+    "receipt": "capacity-preparation/experiment-directory-ownership.json"
+  },
+  "cleanup": "Stop only own RPCS3/server, restore active baseline launcher byte-for-byte, disable capacity control, restore experiment-directory owner0:0, verify original3-character DB exact SHA stillee3e4215…. Preserve two-character prepared copy and immutable case evidence. No other lane touched.",
+  "review_gate": "Root explicitly requested fixture diff + narrow packet/UI trial plan review before boot. Preparation complete; no approval inferred from elapsed time.",
+  "evidence_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/trial-002-capacity",
+  "existing_container_evidence_bind": "Existing containers retain their accepted trial-001 bind. Live trace will be trial-001/server/identity-capacity-001 and UI snapshots a fresh trial-001/cases/capacity-002 directory; the completed immutable case window will be sealed under trial-002-capacity. No old trace path is reused or renamed.",
+  "artifact_hashes": {
+    "fixture-copy-001.json": "c6c4667e540d5593e5e18edf32e2965d9c83bcf54aa27c87a634c3efe774a8c6",
+    "fixture-retained-row-diff-002.json": "0551eaae67cd6fc43290533e049e801dedd3ca13c975fd962533148dcd62933b",
+    "build/setup-build-receipt.json": "8ce0af3deddd5056f6261f1ebe1f45b7c99329ee7b5aff25c8ebe49a7a78e581",
+    "build/capacity-build-receipt.json": "12de81977d73e817a37cf054bb849c1955d823012233029a2f435600019cdea2",
+    "staged-launcher-review.json": "7cab4317d2094fa106b5f75f0d6059bdae02996732fa6674e49d767317253506",
+    "offline-publication-002/execution-receipt.json": "60527c4aaa6166ef4ced7d27bbe4a4f83a2ac7db12ddbc7f12ec41c9d2a9dcd3",
+    "offline-publication-002/native-field-isolation-receipt.json": "3fcf347506454bad9dce260cf853a3e81d6e8fe96506edbe6de39647c7e4001e",
+    "experiment-directory-ownership.json": "6124e27879212e701bbb9fb183798548d9b64ed97c42075069ea3ea4cce337f4"
+  }
+}

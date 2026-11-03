@@ -7,8 +7,8 @@ import (
 
 // PlayerObjectiveState encodes owned presentation and progress fields of 80802a1b.
 // Other optional fields are absent, preserving the authored/native state. Phase
-// 1 and 2 are observed activation modes; 3 presents the supplied waypoint list.
-// Their broader gameplay distinction is not established, so retain numbers.
+// values 1 and 2 remain raw numbers; 3 presents the supplied waypoint list.
+// The distinct native meanings of 1 and 2 are unqualified; retain numbers.
 type PlayerObjectiveState struct {
 	Phase     int8
 	OmitPhase bool
@@ -25,8 +25,10 @@ type PlayerObjectiveState struct {
 	// independently of Timer.Running. Phase and owning-scene gates still apply.
 	// Retain the legacy JSON key for previously serialized objective states.
 	ShowTimer  *bool                `json:"Unknown2C"`
-	PlayerMask *ObjectivePlayerMask `json:"Unknown2C0"` // native +2c0
-	// Native widget +184 consumes this independent typed integer HUD value.
+	PlayerMask *ObjectivePlayerMask `json:"Unknown2C0"` // native +2c0; reserved GROUP bits
+	// Native widget +184 consumes this independent integer HUD value.
+	// The Category1 Moon Warsat HUD uses it as a tier-row selector; other
+	// category consumers remain unqualified.
 	ObjectiveCount *int32 `json:"Unknown2C4"` // native +2c4; preserve legacy JSON
 	Unknown2C8     *float32
 	Unknown2CC     *uint64
@@ -35,9 +37,11 @@ type PlayerObjectiveState struct {
 	Unknown2E0     *uint32
 }
 
-// ObjectiveWaypoint is 8080293c, the fixed ten-entry 80804fa3 child. Kind 3 is
-// the authored area marker used by the Venus opening objective. Other known
-// route/area kinds are used by mission policy, not selected by the codec.
+// ObjectiveWaypoint is 8080293c, the fixed ten-entry 80804fa3 child.
+// Native 00811390 selects marker styles from Kind. The verified 3/9 glyph
+// contrast is scoped to the Restoration opening HUD, not a universal area type.
+// Native 003a6ca8 replaces each effective Source from parent Unknown04 before
+// registration; the child wire field remains part of the native layout.
 type ObjectiveWaypoint struct {
 	Kind, Unknown01 int8
 	Source          SensorReference

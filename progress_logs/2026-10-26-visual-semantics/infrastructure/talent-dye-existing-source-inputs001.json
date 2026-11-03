@@ -1,0 +1,253 @@
+{
+  "proposal_sha256": "f5a42e039423e439c26e0339f760d74da91e92ca80a8ddea5b937a5e256cad56",
+  "current_source_sha256": {
+    "v2/internal/bap/talent_upgrade.go": "243bbb1efa97d7e2789ee11eafdae6c38cf632aece726e40e8ee76a8709fb06d",
+    "v2/internal/db/talent_upgrades.go": "93de91e42f92d7d60e73b6c59866d6da023103b81793a53f62995242ef5f86c1",
+    "v2/internal/investment/talents.go": "9ed93ce1448cfaf6f12a533a69a5970bbae07f241d0f210ef6b67721e94966d6",
+    "v2/internal/bap/item_state.go": "800ff91ddf59248c8de78c67f0020c2359373afb8d378b40d21a361aa984c4b4",
+    "v2/internal/bap/stored_metadata.go": "4c8e6a4cc78f82ef0452ede52db6384d174d7264ba465fb3d8ed89068a0c0dd1",
+    "v2/internal/bap/equipment_dyes.go": "076898ceb3705154432ab01feb65df9ac26df290723bc746035d7b783f5b06b4",
+    "v2/internal/bap/equipment_record.go": "e0d92f5f031e3d01b0a671e54c5b505bfb2c8b0f918194cea5fd8d123c8cea3e",
+    "v2/internal/bap/roster_equipment.go": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506",
+    "v2/internal/investment/api_items.go": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1",
+    "v2/internal/investment/api_items.json": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96",
+    "v2/internal/investment/customization.go": "a4d5932f057182be1876702d0c40db4accf57ad367b5e2f3378c3a046972e135",
+    "v2/internal/investment/customization.json": "4d7acad8520e70363f230db7854b0779c4fd1966cee3e123d08d7d59d810bb32"
+  },
+  "matches_frozen_compiled_manifest": true,
+  "frozen_declarations": [
+    {
+      "id": "sym_fc61281288eecbc7acd77db3",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/db/talent_upgrades.go",
+        "line": 28,
+        "column": 2,
+        "end_line": 28
+      },
+      "package": "db",
+      "owner": "TalentNodeUpgradeRequest",
+      "name": "SwitchOnly",
+      "type": "bool",
+      "tag": "`json:\"switch_only,omitempty\"`",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_b1399e5a905b7bf45ec82dfc",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/investment/api_items.go",
+        "line": 34,
+        "column": 2,
+        "end_line": 34
+      },
+      "package": "investment",
+      "owner": "ItemVisualDefinition",
+      "name": "DefaultDyes",
+      "type": "[]DefinitionDye",
+      "tag": "`json:\"defaultDyes\"`",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_dd38f0cc1e4b13bc093f2d00",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/investment/talents.go",
+        "line": 44,
+        "column": 2,
+        "end_line": 44
+      },
+      "package": "investment",
+      "owner": "TalentState",
+      "name": "Abilities",
+      "type": "[5][3]int8",
+      "tag": "`json:\"abilities\"`",
+      "test": false,
+      "status": "unreviewed"
+    }
+  ],
+  "definitions": [
+    {
+      "itemHash": 248874959,
+      "itemName": "Scoutmail",
+      "icon": "/common/destiny_content/icons/c7838d4cecccd44980700d3e220845c9.jpg",
+      "itemTypeName": "Chest Armor",
+      "bucketTypeHash": 14239492,
+      "classType": 0,
+      "equippable": true,
+      "nonTransferrable": false,
+      "maxStackSize": 1,
+      "tierType": 2,
+      "itemType": 2,
+      "itemSubType": 0,
+      "talentGridHash": 4060377586,
+      "objectiveHashes": [],
+      "questlineItemHash": 0,
+      "visualDefinition": {
+        "weaponSandboxPatternIndex": -1,
+        "gearArtArrangementIndex": 197,
+        "arrangements": [
+          {
+            "classHash": 0,
+            "gearArtArrangementIndex": 197
+          }
+        ],
+        "defaultDyes": [
+          {
+            "channelHash": 662199250,
+            "dyeHash": 2549587629
+          },
+          {
+            "channelHash": 1367384683,
+            "dyeHash": 1494434220
+          },
+          {
+            "channelHash": 218592586,
+            "dyeHash": 2209987377
+          }
+        ],
+        "lockedDyes": [],
+        "customDyes": []
+      },
+      "rawBAPKind": 32979
+    },
+    {
+      "itemHash": 1759332261,
+      "itemName": "Chatterwhite",
+      "icon": "/common/destiny_content/icons/d9b385b5c7ad27ab9dc26731165de446.jpg",
+      "itemTypeName": "Armor Shader",
+      "bucketTypeHash": 2973005342,
+      "classType": 3,
+      "equippable": true,
+      "nonTransferrable": false,
+      "maxStackSize": 1,
+      "tierType": 5,
+      "itemType": 0,
+      "itemSubType": 0,
+      "talentGridHash": 1245368945,
+      "objectiveHashes": [],
+      "questlineItemHash": 0,
+      "visualDefinition": {
+        "weaponSandboxPatternIndex": -1,
+        "gearArtArrangementIndex": -1,
+        "arrangements": [],
+        "defaultDyes": [],
+        "lockedDyes": [],
+        "customDyes": [
+          {
+            "channelHash": 662199250,
+            "dyeHash": 4233363990
+          },
+          {
+            "channelHash": 218592586,
+            "dyeHash": 1020178902
+          },
+          {
+            "channelHash": 1367384683,
+            "dyeHash": 108574167
+          }
+        ]
+      },
+      "rawBAPKind": 34586
+    },
+    {
+      "itemHash": 4248210736,
+      "itemName": "Default Shader",
+      "icon": "/common/destiny_content/icons/2ab920f8c8a071217227a821dfe9d0ea.jpg",
+      "itemTypeName": "Restore Defaults",
+      "bucketTypeHash": 2973005342,
+      "classType": 3,
+      "equippable": true,
+      "nonTransferrable": true,
+      "maxStackSize": 1,
+      "tierType": 2,
+      "itemType": 0,
+      "itemSubType": 0,
+      "talentGridHash": 521135891,
+      "objectiveHashes": [],
+      "questlineItemHash": 0,
+      "visualDefinition": {
+        "weaponSandboxPatternIndex": -1,
+        "gearArtArrangementIndex": -1,
+        "arrangements": [],
+        "defaultDyes": [],
+        "lockedDyes": [],
+        "customDyes": []
+      },
+      "rawBAPKind": 36208
+    }
+  ],
+  "channel_indices": {
+    "662199250": 0,
+    "1367384683": 1,
+    "218592586": 2
+  },
+  "palette_indices": {
+    "2549587629": 567,
+    "1494434220": 568,
+    "2209987377": 569,
+    "4233363990": 3805,
+    "1020178902": 3807,
+    "108574167": 3806
+  },
+  "Striker_grid132": {
+    "index": 132,
+    "hash": 4027063972,
+    "progression": 109,
+    "nodes": {
+      "15": {
+        "hash": 15,
+        "variable": -1,
+        "stepCount": 1,
+        "steps": [
+          {
+            "step": 0,
+            "property": 0,
+            "propertyCount": 1,
+            "abilities": [
+              [
+                0,
+                0
+              ]
+            ],
+            "abilityPatterns": [
+              32
+            ],
+            "passivePerks": [
+              208
+            ],
+            "initiallyUnlocked": false
+          }
+        ]
+      },
+      "16": {
+        "hash": 16,
+        "variable": -1,
+        "stepCount": 1,
+        "steps": [
+          {
+            "step": 0,
+            "property": 0,
+            "propertyCount": 1,
+            "abilities": [
+              [
+                0,
+                0
+              ]
+            ],
+            "abilityPatterns": [
+              23
+            ],
+            "passivePerks": [],
+            "initiallyUnlocked": false
+          }
+        ]
+      }
+    }
+  }
+}

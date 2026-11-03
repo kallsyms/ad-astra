@@ -1,0 +1,610 @@
+{
+  "id": "environment.world_reset_genuine_lair_observation001",
+  "created_utc": "2026-10-29T14:35:37.637423+00:00",
+  "status": "Completed observational evidence; root acceptance pending. No canonical/status/ledger edits.",
+  "primary_id": "environment::ENV.FIELD.WorldResetState.Phase",
+  "source_id": "sym_5262748384d26aa80b95d471",
+  "proposal": "Exact named Phase as client checkpoint-reset feedback associated with actual wipe and responsive scene/player reconstruction. No isolated per-value causality or new enum aliases.",
+  "original_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/world-reset001/runtime001",
+  "live_host_closed_root": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/environment/world-reset001",
+  "originals": {
+    "manifest": "sealed-manifest001.json",
+    "manifest_sha256": "e5bc1f9256ee975f19a7e63abb9ebaf7a8d1116018851ae4befa640511a414a3",
+    "file_count": 88,
+    "total_bytes": 119588954,
+    "owner_copy_hash_verified": true,
+    "trace": "evidence/server/traces/decrypted_bap.jsonl",
+    "trace_sha256": "6643f4365bfde57e999df191c95fd7da732e557569d3a43db2e1fbd07305ffa2",
+    "trace_bytes": 1001997,
+    "video": "evidence/client/reset-original.mkv",
+    "video_sha256": "3afdf60a89e257546486e2a7232d15c49646f67a7ff9848f56f6ec1907fa795a",
+    "video_bytes": 64897314,
+    "video_duration_seconds": 388.7,
+    "video_format": "1280x720 original x11grab10fps H264; no audio"
+  },
+  "fixture": {
+    "source_actor_db_sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab",
+    "disposable_name_master_sha256": "fc6b04239733f668f58a389164eb5718b36cb9b035b9ed73bfb73f066971eab9",
+    "adaptation": "Only accounts.display_name to actual owned RPCN1 RPCS3_zW1vui6EYA; all58 original user tables compared, keys/progression/equipment/history preserved. Explicit successful WAL checkpoint; immutable main read and no sidecars before deployment. Source main/emptyWAL/SHM untouched.",
+    "account": "local-account",
+    "character": "200000000ef35ec8",
+    "role": "Ordinary level8 Devils Lair, living40/335 character. Known guarded route; actual Ghost and enemy damage, no fabricated checkpoint/death or phase injection."
+  },
+  "serving": {
+    "binary_sha256": "b742a082ef237b651ba70f407040b03b0f84c484802cdeecd93bdbda932567ac",
+    "frozen_v5_manifest_sha256": "5c8f46943dca718b1cf15c5f64c350ab27526015f6bde6a0dd4cf486826b7bcc",
+    "private_requests": 0,
+    "normal_wipe_seconds": 4,
+    "assists_used": false,
+    "byte_identical_current_reset_consumer_files": [
+      {
+        "path": "v2/internal/bap/world_load_state.go",
+        "sha256": "cb38276ba19bb151028f6a36492c65230bf5c796499ce92c2e892052ba273bc8"
+      },
+      {
+        "path": "v2/internal/bap/world_authority.go",
+        "sha256": "78f2db9bd07fc6ae4c71234390b0877cf2a0dafac127da27ee327ef6d13a81c8"
+      },
+      {
+        "path": "v2/internal/bap/checkpoint.go",
+        "sha256": "955285a6308f23392d9cc0b2f876f783781b95feecacaa116d1afa7a5d96dcd5"
+      },
+      {
+        "path": "v2/internal/bap/checkpoint_session.go",
+        "sha256": "f3f2a242a035002189c902cc0ea1e0213c0eafe0525fb8f9a7aeb4a8f51b02f1"
+      },
+      {
+        "path": "v2/internal/bap/mission_checkpoint_hooks.go",
+        "sha256": "cc74d02ec4886e556dc8144c71578f97ac57bf0cc509670be660e86b2a607454"
+      },
+      {
+        "path": "v2/internal/bap/mission_checkpoint_transport.go",
+        "sha256": "8aa8e3573a4b525a15df2d71ba140b41e1b3142859bad9c92b1ea4140cba6ba0"
+      },
+      {
+        "path": "v2/internal/bap/story_generation.go",
+        "sha256": "2decb8258bc311424cefb428c64b3aeb948fecb0b6e3bc686f5cf88b206925b8"
+      }
+    ],
+    "compatibility_limit": "Frozen ownedv5 baseline, not current-main binary. Exact listed reset codec/planner/session/transport files match current source; checkpoint_definition differs only SpawnPointName\u2192SpawnGroupName member rename retaining JSON name and apply semantics. No blanket assertion that every upstream current source file is identical.",
+    "source_role": "environment/world-reset-production-scope-review002.json"
+  },
+  "complete_native": {
+    "path": "derived/complete-native-decode002.json",
+    "sha256": "d36dcea14467dcfeb401f0b48b971ad67740acd3b59dea057dcb2dc869560026",
+    "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "counts": {
+      "C15": 38,
+      "S0B": 44,
+      "F12": 231
+    },
+    "padding": "All complete record bodies consumed; original zero padding checked. F12 includes its trailing sense wrapper.",
+    "reset": [
+      {
+        "frame": 1194,
+        "time": 1793283494.2194896,
+        "connection": 1,
+        "service_token": "deb0444de6eeab54",
+        "phase": 2,
+        "unknown01": 1,
+        "start_tick": 6996,
+        "requested": {
+          "ordinal": 152,
+          "hash": 998176502,
+          "index": 152,
+          "kind": 0,
+          "mode": 0
+        },
+        "current": null
+      },
+      {
+        "frame": 1213,
+        "time": 1793283495.104886,
+        "connection": 1,
+        "service_token": "deb0444de6eeab54",
+        "phase": 3,
+        "unknown01": 1,
+        "start_tick": 6996,
+        "requested": null,
+        "current": null
+      },
+      {
+        "frame": 1224,
+        "time": 1793283496.8993015,
+        "connection": 1,
+        "service_token": "deb0444de6eeab54",
+        "phase": 4,
+        "unknown01": 1,
+        "start_tick": 6996,
+        "requested": null,
+        "current": null
+      },
+      {
+        "frame": 1228,
+        "time": 1793283497.2356398,
+        "connection": 1,
+        "service_token": "deb0444de6eeab54",
+        "phase": 0,
+        "unknown01": 1,
+        "start_tick": 6996,
+        "requested": null,
+        "current": null
+      }
+    ],
+    "ordered_memberships": [
+      {
+        "frame": 1184,
+        "time": 1793283493.7348504,
+        "connection": 1,
+        "service_token": "deb0444de6eeab54",
+        "load": {
+          "epoch": 1,
+          "phase": 1,
+          "counter": 2454,
+          "goal_phase": 0,
+          "reference": {
+            "unknown00": 0,
+            "index": -1,
+            "hash": 2166136261
+          }
+        },
+        "echo_reset": null,
+        "authority_path": "root+8[0]+250+28"
+      },
+      {
+        "frame": 1186,
+        "time": 1793283493.7349443,
+        "connection": 1,
+        "service_token": "deb0444de6eeab54",
+        "load": {
+          "epoch": 1,
+          "phase": 2,
+          "counter": 2454,
+          "goal_phase": 2,
+          "reference": {
+            "unknown00": 1,
+            "index": 152,
+            "hash": 998176502
+          }
+        },
+        "echo_reset": null,
+        "authority_path": "root+8[0]+250+28"
+      },
+      {
+        "frame": 1196,
+        "time": 1793283494.2212837,
+        "connection": 1,
+        "service_token": "deb0444de6eeab54",
+        "load": {
+          "epoch": 1,
+          "phase": 2,
+          "counter": 2454,
+          "goal_phase": 2,
+          "reference": {
+            "unknown00": 0,
+            "index": -1,
+            "hash": 2166136261
+          }
+        },
+        "echo_reset": {
+          "phase": 2,
+          "unknown01": 1,
+          "start_tick": 6996
+        },
+        "authority_path": "root+8[0]+250+28"
+      },
+      {
+        "frame": 1202,
+        "time": 1793283494.222997,
+        "connection": 1,
+        "service_token": "deb0444de6eeab54",
+        "load": {
+          "epoch": 1,
+          "phase": 2,
+          "counter": 2454,
+          "goal_phase": 3,
+          "reference": {
+            "unknown00": 1,
+            "index": 152,
+            "hash": 998176502
+          }
+        },
+        "echo_reset": {
+          "phase": 2,
+          "unknown01": 1,
+          "start_tick": 6996
+        },
+        "authority_path": "root+8[0]+250+28"
+      },
+      {
+        "frame": 1207,
+        "time": 1793283494.576434,
+        "connection": 1,
+        "service_token": "deb0444de6eeab54",
+        "load": {
+          "epoch": 1,
+          "phase": 2,
+          "counter": 2454,
+          "goal_phase": 3,
+          "reference": {
+            "unknown00": 1,
+            "index": 152,
+            "hash": 998176502
+          }
+        },
+        "echo_reset": {
+          "phase": 2,
+          "unknown01": 1,
+          "start_tick": 6996
+        },
+        "authority_path": "root+8[0]+250+28"
+      },
+      {
+        "frame": 1214,
+        "time": 1793283495.1103604,
+        "connection": 1,
+        "service_token": "deb0444de6eeab54",
+        "load": {
+          "epoch": 1,
+          "phase": 2,
+          "counter": 2454,
+          "goal_phase": 0,
+          "reference": {
+            "unknown00": 1,
+            "index": 152,
+            "hash": 998176502
+          }
+        },
+        "echo_reset": {
+          "phase": 3,
+          "unknown01": 1,
+          "start_tick": 6996
+        },
+        "authority_path": "root+8[0]+250+28"
+      },
+      {
+        "frame": 1215,
+        "time": 1793283495.1103973,
+        "connection": 1,
+        "service_token": "deb0444de6eeab54",
+        "load": {
+          "epoch": 1,
+          "phase": 3,
+          "counter": 2454,
+          "goal_phase": 0,
+          "reference": {
+            "unknown00": 1,
+            "index": 152,
+            "hash": 998176502
+          }
+        },
+        "echo_reset": null,
+        "authority_path": "root+8[0]+250+28"
+      },
+      {
+        "frame": 1225,
+        "time": 1793283496.9018607,
+        "connection": 1,
+        "service_token": "deb0444de6eeab54",
+        "load": {
+          "epoch": 1,
+          "phase": 4,
+          "counter": 2454,
+          "goal_phase": 0,
+          "reference": {
+            "unknown00": 1,
+            "index": 152,
+            "hash": 998176502
+          }
+        },
+        "echo_reset": {
+          "phase": 4,
+          "unknown01": 1,
+          "start_tick": 6996
+        },
+        "authority_path": "root+8[0]+250+28"
+      },
+      {
+        "frame": 1229,
+        "time": 1793283497.2375426,
+        "connection": 1,
+        "service_token": "deb0444de6eeab54",
+        "load": {
+          "epoch": 1,
+          "phase": 0,
+          "counter": 2454,
+          "goal_phase": 0,
+          "reference": {
+            "unknown00": 1,
+            "index": 152,
+            "hash": 998176502
+          }
+        },
+        "echo_reset": {
+          "phase": 0,
+          "unknown01": 1,
+          "start_tick": 6996
+        },
+        "authority_path": "root+8[0]+250+28"
+      },
+      {
+        "frame": 1240,
+        "time": 1793283499.7199867,
+        "connection": 1,
+        "service_token": "deb0444de6eeab54",
+        "load": {
+          "epoch": 1,
+          "phase": 0,
+          "counter": 2454,
+          "goal_phase": 0,
+          "reference": {
+            "unknown00": 1,
+            "index": 152,
+            "hash": 998176502
+          }
+        },
+        "echo_reset": null,
+        "authority_path": "root+8[0]+250+28"
+      }
+    ],
+    "full_profile_anchors": [
+      {
+        "frame": 282,
+        "time": 1793283248.4018645,
+        "connection": 1,
+        "service_token": "deb0444de6eeab54",
+        "member_array_index": 0,
+        "character": "200000000ef35ec8"
+      },
+      {
+        "frame": 399,
+        "time": 1793283268.643085,
+        "connection": 1,
+        "service_token": "deb0444de6eeab54",
+        "member_array_index": 0,
+        "character": "200000000ef35ec8"
+      },
+      {
+        "frame": 886,
+        "time": 1793283414.722508,
+        "connection": 1,
+        "service_token": "deb0444de6eeab54",
+        "member_array_index": 0,
+        "character": "200000000ef35ec8"
+      },
+      {
+        "frame": 897,
+        "time": 1793283414.756128,
+        "connection": 1,
+        "service_token": "deb0444de6eeab54",
+        "member_array_index": 0,
+        "character": "200000000ef35ec8"
+      }
+    ],
+    "same_operation": "Primaryconn1/token deb0444de6eeab54, Unknown01=1, StartTick6996; first reset report requests actual Current/ordinal152 hash998176502. Later sparse reset-only reports retain absence; they are not cleared references.",
+    "owned_F12_records": 21,
+    "ordered_join": "derived/ordered-reset-join002.json",
+    "ordered_join_sha256": "43995df8323bb823d3c7cab8a585ecd1666c41684d7b981de689405a9edafcc4",
+    "header_label_correction": "Pre-review derived001 used packet[:8] for server prefix label. Corrected002 strips the leading server stream byte for the actual8byte token; full body decodes unchanged.001 is superseded, originals unchanged.",
+    "retry_source_join": "Load3 at1215 follows same-operation Phase3 and re-created owned F12; source checkpoint.go345\u2013381 couples this publication to the retry event. Actual post-reset HACK MESH GENERATOR/player reconstruction independently observed; no separate retry log receipt is claimed."
+  },
+  "native_lifecycle": {
+    "path": "evidence/client/native-reset.jsonl",
+    "sample_count": 2587,
+    "process": [
+      635,
+      145840629
+    ],
+    "groups": [
+      {
+        "signature": [
+          4,
+          1945862870,
+          null
+        ],
+        "first": 1793283322.030639,
+        "last": 1793283385.5465438,
+        "count": 624,
+        "first_tick": 1910,
+        "last_tick": 3789
+      },
+      {
+        "signature": [
+          null,
+          null,
+          "AssistReadRace"
+        ],
+        "first": 1793283385.6489708,
+        "last": 1793283385.6489708,
+        "count": 1,
+        "first_tick": null,
+        "last_tick": null
+      },
+      {
+        "signature": [
+          4,
+          1945862870,
+          null
+        ],
+        "first": 1793283385.7501986,
+        "last": 1793283392.0704436,
+        "count": 63,
+        "first_tick": 3791,
+        "last_tick": 3981
+      },
+      {
+        "signature": [
+          null,
+          null,
+          "AssistReadRace"
+        ],
+        "first": 1793283392.1722593,
+        "last": 1793283392.1722593,
+        "count": 1,
+        "first_tick": null,
+        "last_tick": null
+      },
+      {
+        "signature": [
+          4,
+          1945862870,
+          null
+        ],
+        "first": 1793283392.273668,
+        "last": 1793283489.2767315,
+        "count": 953,
+        "first_tick": 3987,
+        "last_tick": 6875
+      },
+      {
+        "signature": [
+          5,
+          null,
+          null
+        ],
+        "first": 1793283489.378631,
+        "last": 1793283490.6936038,
+        "count": 14,
+        "first_tick": 6878,
+        "last_tick": 6904
+      },
+      {
+        "signature": [
+          1,
+          null,
+          null
+        ],
+        "first": 1793283490.7944837,
+        "last": 1793283493.9251356,
+        "count": 32,
+        "first_tick": 6907,
+        "last_tick": 6998
+      },
+      {
+        "signature": [
+          5,
+          null,
+          null
+        ],
+        "first": 1793283494.0259686,
+        "last": 1793283497.255559,
+        "count": 33,
+        "first_tick": 7001,
+        "last_tick": 7097
+      },
+      {
+        "signature": [
+          0,
+          null,
+          null
+        ],
+        "first": 1793283497.3564913,
+        "last": 1793283498.8712382,
+        "count": 16,
+        "first_tick": 7100,
+        "last_tick": 7144
+      },
+      {
+        "signature": [
+          4,
+          1895530506,
+          null
+        ],
+        "first": 1793283498.9722764,
+        "last": 1793283585.5078151,
+        "count": 850,
+        "first_tick": 7146,
+        "last_tick": 9742
+      }
+    ],
+    "owner_before": 1945862870,
+    "owner_after": 1895530506,
+    "same_character": "200000000ef35ec8",
+    "living_owner_guard": "Local0/camera4, exact process+UUID, agreeing full owner caches/generation, unique native-player row/owner and character; rechecked across each living sample. No fixed old-owner adoption after reset.",
+    "HID_limit": "Small watcher did not independently sample HID; full original membership/profile and F12 plus native owner\u2192player-row\u2192character join retained.",
+    "non_atomic": true,
+    "read_refusals": "Two transient AssistReadRace observations retained explicitly; no write/retry followed from them.",
+    "restriction_before": "evidence/client/refinery-restriction-before.jsonl: actual restrictedtrue, normal timer_total4.0",
+    "performance": {
+      "clock_first240_samples": "727ticks at30Hz /24.383496wall =0.9938416 native/wall",
+      "window_title_fps": 29.98,
+      "config": "derived/retained-performance-config001.json",
+      "config_sha256": "c8bcb3fd96ba8a300e50d3a3ecbad3c348ece9653c86a67b9254b95144e1db41"
+    }
+  },
+  "original_visuals": {
+    "transition_frames": [
+      {
+        "frame_index_zero_based": 2910,
+        "pts": 291.0,
+        "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/world-reset001/runtime001/derived/transition-frames/frame-01.png",
+        "bytes": 450722,
+        "sha256": "8513288990cc6d2e2e6efe374662bdfa4b6512869e186c4b29c9cacc4225a9b6",
+        "rough_wall_unix": 1793283488.2226145
+      },
+      {
+        "frame_index_zero_based": 2948,
+        "pts": 294.8,
+        "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/world-reset001/runtime001/derived/transition-frames/frame-02.png",
+        "bytes": 298745,
+        "sha256": "1e6d730792c151140e3d405ff61b5d6201c773422419d959bade5acba03ede0f",
+        "rough_wall_unix": 1793283492.0226145
+      },
+      {
+        "frame_index_zero_based": 2980,
+        "pts": 298.0,
+        "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/world-reset001/runtime001/derived/transition-frames/frame-03.png",
+        "bytes": 185100,
+        "sha256": "77b6e9f06a1235d3dcbc2c3047087a589a75ad1a715806e702a3cb155f65f3f1",
+        "rough_wall_unix": 1793283495.2226145
+      },
+      {
+        "frame_index_zero_based": 3030,
+        "pts": 303.0,
+        "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/world-reset001/runtime001/derived/transition-frames/frame-04.png",
+        "bytes": 354576,
+        "sha256": "d8815bc956f3bcc94306fa77013b8d1ecb4c7406e7fb86eb38a33615a33eedd0",
+        "rough_wall_unix": 1793283500.2226145
+      }
+    ],
+    "viewed": "All4 untouched PNGs individually viewed: actual Fallen damage/mesh0of3, GUARDIAN DOWN0:02, THE DARKNESS CONSUMED YOU/Restarting From Last Checkpoint, rebuilt Refinery/HACK MESH GENERATOR.",
+    "responsive_original": "evidence/client/reconstructed-responsive.png",
+    "responsive_sha256": "bec5a249b219b10a3024e4303908bd692ecdc1213b2d42ee2edf1132130adad8",
+    "post_input": "evidence/client/post-reset-input-proof.json",
+    "post_input_sha256": "bb0c32b06d8d275d47ad4859e20e3f71bae32cef647420ec6a1179a1c5bcdd45",
+    "movement_m": 0.33344407600238973,
+    "input_wall": [
+      1793283542.3831449,
+      1793283542.851155
+    ],
+    "clock_ticks": [
+      8449,
+      8463
+    ],
+    "timing_limit": "Exact original decoded frame indices/PTS verified with ffprobe. Wall mapping uses recorder Popen bracket; no exact instantaneous pixel/feedback-phase latency claimed. Persistent lower LevelUp banner and death-background renderer corruption retained; readable major lifecycle cues remain visible."
+  },
+  "cleanup": {
+    "path": "evidence/stopped-gpu-handback001.json",
+    "sha256": "c40e29f017bb5eacd1ba037bbf66e6499e4cf52b1e42b6e4c75f3e3b3a97b759",
+    "native_stopped": true,
+    "recorder_sampler_stopped": true,
+    "container_pids_zero": true,
+    "host_live_rpcs3": [],
+    "source_71_profile_hashes_unchanged": true,
+    "original_launchers_untouched": true,
+    "gpu_rpcn1_released_to_equipment": true,
+    "container_exit_limit": "Server exit0; client sleep-container exit137 after Docker10s stop timeout, with native already cleanly stopped through rpcs3ctl and PINE statusempty."
+  },
+  "setup_history": [
+    "Two unbooted owned client dependency layers removed after optional apt-file Contents downloads exhausted headroom; final packages-only install succeeded after removing only disposable Contents configuration. Source profiles/game/cache untouched.",
+    "Ordinary menu/cursor corrections stayed in same healthy life. Initial ffmpeg duration .4 rejected; corrected0.4 preflight/recorder succeeded after Launch before world.",
+    "Seven-hop route physically reached true Ghost/mesh0of3. Final OCR expected transient SECURE THE REFINERY label and refused on the later mesh label; actual real encounter retained and original screenshots/video prove admission."
+  ],
+  "limits": [
+    "Observational feedback-role association for one genuine checkpoint reset; no independent numeric phase visual meanings or phase1 emission claimed.",
+    "Native WorldResetState.Phase is feedback; separate MembershipLoadState.Phase is server control. No setter/command equivalence.",
+    "Earlier ordinary personal respawn36/36 reset-child absence remains valid for that different path.",
+    "No earned completion/reward/mission pass, timer units, other fields or aliases promoted.",
+    "No additional trial proposed."
+  ]
+}

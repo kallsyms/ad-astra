@@ -1,0 +1,2797 @@
+{
+  "purpose": "Inventory raw catalog values separately from named enum obligations. Representative content examples do not become required per-row gameplay trials.",
+  "elemental_boundary": {
+    "source": "v2/internal/destinyapi/projection.go:163",
+    "named_property": "damageType",
+    "serving_value": 0,
+    "scope": "External API placeholder; no named mutable native damage-type enum exists in the reviewed production Go/APIItemDefinition. Retail catalog elements remain separately inventoried and are not additional native audit obligations."
+  },
+  "values": [
+    {
+      "source_id": "eqenum_51d9d92441279b22e599",
+      "dimension": "TierType",
+      "name": "Unknown",
+      "value": 0,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 683,
+      "native_type_labels": {
+        "null": 157,
+        "Quest Step": 526
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 2600170646,
+          "itemName": "The Votes Are In",
+          "itemTypeName": null,
+          "rawBAPKind": 34622,
+          "bucketTypeHash": 1469714392,
+          "tierType": 0,
+          "itemType": 0,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 2150920964,
+          "itemName": "The Votes Are In",
+          "itemTypeName": null,
+          "rawBAPKind": 34625,
+          "bucketTypeHash": 1469714392,
+          "tierType": 0,
+          "itemType": 0,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 2531420421,
+          "itemName": "The Votes Are In",
+          "itemTypeName": null,
+          "rawBAPKind": 34629,
+          "bucketTypeHash": 1469714392,
+          "tierType": 0,
+          "itemType": 0,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 3960349989,
+          "itemName": "Faction Vote",
+          "itemTypeName": null,
+          "rawBAPKind": 34758,
+          "bucketTypeHash": 375726501,
+          "tierType": 0,
+          "itemType": 0,
+          "itemSubType": 0
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "Explicit rarityNames labels in the external inventory model; Exotic also has the production TierExotic constant.",
+      "runtime_obligation": "Review the named label and shared TierType field against its actual consumer. Native observation requires an installed visible definition; unsupported or external-only contexts stay explicit.",
+      "raw_catalog_value_only": false
+    },
+    {
+      "source_id": "eqenum_3d6f3f8054d70b293127",
+      "dimension": "TierType",
+      "name": "Basic",
+      "value": 1,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 23,
+      "native_type_labels": {
+        "Currency": 5,
+        "Mission Reward": 18
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 3159615086,
+          "itemName": "Glimmer",
+          "itemTypeName": "Currency",
+          "rawBAPKind": 33637,
+          "bucketTypeHash": 2689798308,
+          "tierType": 1,
+          "itemType": 1,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 1415355173,
+          "itemName": "Vanguard Marks",
+          "itemTypeName": "Currency",
+          "rawBAPKind": 33638,
+          "bucketTypeHash": 2689798309,
+          "tierType": 1,
+          "itemType": 1,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 1415355184,
+          "itemName": "Crucible Marks",
+          "itemTypeName": "Currency",
+          "rawBAPKind": 33639,
+          "bucketTypeHash": 2689798310,
+          "tierType": 1,
+          "itemType": 1,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 2749350776,
+          "itemName": "Silver",
+          "itemTypeName": "Currency",
+          "rawBAPKind": 33641,
+          "bucketTypeHash": 2689798311,
+          "tierType": 1,
+          "itemType": 1,
+          "itemSubType": 0
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "Explicit rarityNames labels in the external inventory model; Exotic also has the production TierExotic constant.",
+      "runtime_obligation": "Review the named label and shared TierType field against its actual consumer. Native observation requires an installed visible definition; unsupported or external-only contexts stay explicit.",
+      "raw_catalog_value_only": false
+    },
+    {
+      "source_id": "eqenum_775fbfd7bc368b71c584",
+      "dimension": "TierType",
+      "name": "Common",
+      "value": 2,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 1451,
+      "native_type_labels": {
+        "null": 207,
+        "Gauntlets": 54,
+        "Chest Armor": 33,
+        "Hunter Cloak": 14,
+        "Helmet": 54,
+        "Leg Armor": 42,
+        "Titan Mark": 14,
+        "Warlock Bond": 14,
+        "Completed Crucible Bounty": 28,
+        "Bounty Reward": 110,
+        "Completed Vanguard Bounty": 42,
+        "Hunter Subclass": 4,
+        "Titan Subclass": 4,
+        "Warlock Subclass": 4,
+        "Consumable": 58,
+        "Vehicle Upgrade": 1,
+        "": 2,
+        "Emblem": 9,
+        "Ghost Shell": 3,
+        "Material": 54,
+        "Message from Special Orders": 4,
+        "Message from Bungie": 2,
+        "Daily Reward": 3,
+        "Message from Zavala": 1,
+        "Message from Cayde-6": 1,
+        "Message from Ikora Rey": 1,
+        "Completed Iron Banner Bounty": 12,
+        "Completed Reef Bounty": 20,
+        "Package": 51,
+        "Gauntlet Engram": 8,
+        "Body Armor Engram": 8,
+        "Class Item Engram": 8,
+        "Helmet Engram": 8,
+        "Leg Armor Engram": 8,
+        "Heavy Weapon Engram": 8,
+        "Primary Weapon Engram": 8,
+        "Special Weapon Engram": 8,
+        "Material Exchange": 46,
+        "Buff": 1,
+        "Queen's Orders": 1,
+        "Commendation": 2,
+        "Auto Rifle": 24,
+        "Shotgun": 19,
+        "Machine Gun": 18,
+        "Hand Cannon": 23,
+        "Rocket Launcher": 20,
+        "Fusion Rifle": 18,
+        "Sniper Rifle": 21,
+        "Pulse Rifle": 21,
+        "Scout Rifle": 19,
+        "Camera": 1,
+        "Equipment": 3,
+        "Restore Defaults": 1,
+        "Ship Schematics": 19,
+        "Ship": 20,
+        "Invitation": 4,
+        "Vehicle": 2,
+        "Junk": 2,
+        "Candy": 1,
+        "Curio": 9,
+        "Bribe": 1,
+        "Quest Step": 1,
+        "Summoning Rune": 1,
+        "Mission Reward": 3,
+        "Reef Bounty": 10,
+        "Crucible Bounty": 131,
+        "Vanguard Bounty": 77,
+        "Racing Bounty": 12,
+        "Weekly Bounty": 10
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 3342897547,
+          "itemName": null,
+          "itemTypeName": null,
+          "rawBAPKind": 32772,
+          "bucketTypeHash": 3551918588,
+          "tierType": 2,
+          "itemType": 0,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 4203631429,
+          "itemName": null,
+          "itemTypeName": null,
+          "rawBAPKind": 32773,
+          "bucketTypeHash": 14239492,
+          "tierType": 2,
+          "itemType": 0,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 3325580440,
+          "itemName": null,
+          "itemTypeName": null,
+          "rawBAPKind": 32774,
+          "bucketTypeHash": 1585787867,
+          "tierType": 2,
+          "itemType": 0,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 4003356322,
+          "itemName": null,
+          "itemTypeName": null,
+          "rawBAPKind": 32775,
+          "bucketTypeHash": 3448274439,
+          "tierType": 2,
+          "itemType": 0,
+          "itemSubType": 0
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "Explicit rarityNames labels in the external inventory model; Exotic also has the production TierExotic constant.",
+      "runtime_obligation": "Review the named label and shared TierType field against its actual consumer. Native observation requires an installed visible definition; unsupported or external-only contexts stay explicit.",
+      "raw_catalog_value_only": false
+    },
+    {
+      "source_id": "eqenum_b3ada191abda166a5fca",
+      "dimension": "TierType",
+      "name": "Uncommon",
+      "value": 3,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 554,
+      "native_type_labels": {
+        "Gauntlets": 63,
+        "Chest Armor": 39,
+        "Hunter Cloak": 17,
+        "Helmet": 66,
+        "Leg Armor": 51,
+        "Titan Mark": 17,
+        "Warlock Bond": 17,
+        "null": 16,
+        "Emblem": 67,
+        "Engram": 4,
+        "Gauntlet Engram": 8,
+        "Body Armor Engram": 8,
+        "Class Item Engram": 8,
+        "Helmet Engram": 8,
+        "Leg Armor Engram": 8,
+        "Heavy Weapon Engram": 8,
+        "Primary Weapon Engram": 8,
+        "Special Weapon Engram": 8,
+        "Treasure Map": 12,
+        "Material": 1,
+        "Auto Rifle": 9,
+        "Hand Cannon": 8,
+        "Pulse Rifle": 10,
+        "Scout Rifle": 10,
+        "Fusion Rifle": 8,
+        "Shotgun": 8,
+        "Sniper Rifle": 8,
+        "Machine Gun": 8,
+        "Rocket Launcher": 8,
+        "Ship": 9,
+        "Ship Schematics": 9,
+        "Vehicle": 10,
+        "Ghost Shell": 8,
+        "Curio": 2,
+        "Package": 1,
+        "Sidearm": 4
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 2988284298,
+          "itemName": "Sinaa Jaguar 2.1",
+          "itemTypeName": "Gauntlets",
+          "rawBAPKind": 32896,
+          "bucketTypeHash": 3551918588,
+          "tierType": 3,
+          "itemType": 2,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 2988284299,
+          "itemName": "Sinaa Jaguar 2.1c",
+          "itemTypeName": "Gauntlets",
+          "rawBAPKind": 32897,
+          "bucketTypeHash": 3551918588,
+          "tierType": 3,
+          "itemType": 2,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 2988284296,
+          "itemName": "Sinaa Jaguar 2.1.1",
+          "itemTypeName": "Gauntlets",
+          "rawBAPKind": 32898,
+          "bucketTypeHash": 3551918588,
+          "tierType": 3,
+          "itemType": 2,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 2988284297,
+          "itemName": "Sinaa Jaguar 2.1r2",
+          "itemTypeName": "Gauntlets",
+          "rawBAPKind": 32899,
+          "bucketTypeHash": 3551918588,
+          "tierType": 3,
+          "itemType": 2,
+          "itemSubType": 0
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "Explicit rarityNames labels in the external inventory model; Exotic also has the production TierExotic constant.",
+      "runtime_obligation": "Review the named label and shared TierType field against its actual consumer. Native observation requires an installed visible definition; unsupported or external-only contexts stay explicit.",
+      "raw_catalog_value_only": false
+    },
+    {
+      "source_id": "eqenum_fbf89d0348e347ba2f23",
+      "dimension": "TierType",
+      "name": "Rare",
+      "value": 4,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 1094,
+      "native_type_labels": {
+        "Trials Reward": 4,
+        "Gauntlets": 111,
+        "Chest Armor": 90,
+        "Hunter Cloak": 25,
+        "Helmet": 108,
+        "Leg Armor": 78,
+        "Titan Mark": 25,
+        "Warlock Bond": 25,
+        "null": 28,
+        "Currency": 2,
+        "Material": 2,
+        "Consumable": 6,
+        "Emblem": 49,
+        "Package": 10,
+        "Gauntlet Engram": 10,
+        "Body Armor Engram": 10,
+        "Class Item Engram": 10,
+        "Helmet Engram": 10,
+        "Leg Armor Engram": 10,
+        "Heavy Weapon Engram": 10,
+        "Primary Weapon Engram": 10,
+        "Special Weapon Engram": 10,
+        "Armor Shader": 32,
+        "Ship": 18,
+        "Ship Schematics": 18,
+        "Auto Rifle": 29,
+        "Hand Cannon": 27,
+        "Pulse Rifle": 30,
+        "Scout Rifle": 30,
+        "Fusion Rifle": 28,
+        "Shotgun": 24,
+        "Sniper Rifle": 29,
+        "Machine Gun": 25,
+        "Rocket Launcher": 27,
+        "Vehicle": 6,
+        "Hunter Artifact": 9,
+        "Titan Artifact": 9,
+        "Warlock Artifact": 9,
+        "Mystery Bag": 6,
+        "Candy Satchel": 2,
+        "Emote": 62,
+        "Ghost Shell": 9,
+        "Vex Technology": 1,
+        "Emote Bundle": 2,
+        "Incomplete Engrams": 7,
+        "Summoning Rune": 3,
+        "Sidearm": 8,
+        "Book": 1
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 507689221,
+          "itemName": "Cryptid 4.6",
+          "itemTypeName": "Gauntlets",
+          "rawBAPKind": 32852,
+          "bucketTypeHash": 3551918588,
+          "tierType": 4,
+          "itemType": 2,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 507689220,
+          "itemName": "Cryptid 4.6.2",
+          "itemTypeName": "Gauntlets",
+          "rawBAPKind": 32853,
+          "bucketTypeHash": 3551918588,
+          "tierType": 4,
+          "itemType": 2,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 507689223,
+          "itemName": "Cryptid 4.6c",
+          "itemTypeName": "Gauntlets",
+          "rawBAPKind": 32854,
+          "bucketTypeHash": 3551918588,
+          "tierType": 4,
+          "itemType": 2,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 507689222,
+          "itemName": "Cryptid 4.6d",
+          "itemTypeName": "Gauntlets",
+          "rawBAPKind": 32855,
+          "bucketTypeHash": 3551918588,
+          "tierType": 4,
+          "itemType": 2,
+          "itemSubType": 0
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "Explicit rarityNames labels in the external inventory model; Exotic also has the production TierExotic constant.",
+      "runtime_obligation": "Review the named label and shared TierType field against its actual consumer. Native observation requires an installed visible definition; unsupported or external-only contexts stay explicit.",
+      "raw_catalog_value_only": false
+    },
+    {
+      "source_id": "eqenum_7a765fecbabd90bda34f",
+      "dimension": "TierType",
+      "name": "Legendary",
+      "value": 5,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 2324,
+      "native_type_labels": {
+        "Trials Reward": 4,
+        "Vehicle Upgrade": 5,
+        "null": 37,
+        "Ghost Shell": 14,
+        "Gauntlets": 219,
+        "Chest Armor": 208,
+        "Hunter Cloak": 109,
+        "Helmet": 233,
+        "Leg Armor": 208,
+        "Titan Mark": 98,
+        "Warlock Bond": 98,
+        "Emblem": 99,
+        "Material": 21,
+        "Package": 37,
+        "Gauntlet Engram": 10,
+        "Body Armor Engram": 10,
+        "Class Item Engram": 10,
+        "Helmet Engram": 10,
+        "Leg Armor Engram": 10,
+        "Heavy Weapon Engram": 8,
+        "Primary Weapon Engram": 8,
+        "Special Weapon Engram": 8,
+        "Armor Shader": 77,
+        "Ship": 64,
+        "Ship Schematics": 2,
+        "Treasure Map": 12,
+        "Trials of Osiris": 4,
+        "Vehicle": 49,
+        "Auto Rifle": 52,
+        "Fusion Rifle": 41,
+        "Machine Gun": 40,
+        "Rocket Launcher": 41,
+        "Shotgun": 44,
+        "Sniper Rifle": 43,
+        "Hand Cannon": 49,
+        "Scout Rifle": 51,
+        "Pulse Rifle": 45,
+        "Currency": 11,
+        "Invitation": 2,
+        "Consumable": 24,
+        "Sidearm": 7,
+        "Mask": 17,
+        "Hunter Artifact": 15,
+        "Titan Artifact": 15,
+        "Warlock Artifact": 15,
+        "Mystery Bag": 11,
+        "Emote": 36,
+        "Relic": 13,
+        "Vex Technology": 1,
+        "Book": 1,
+        "Armsday Order": 25,
+        "Refer-a-Friend Package": 2,
+        "Corrupted Engrams": 10,
+        "Incomplete Engrams": 8,
+        "": 1,
+        "Faction Badge": 3,
+        "Summoning Rune": 2,
+        "Sword": 7,
+        "Horn": 17,
+        "Scorecard": 1,
+        "Weapons Package": 1,
+        "Armor Package": 1
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 1040215532,
+          "itemName": "Frontier Shell",
+          "itemTypeName": "Ghost Shell",
+          "rawBAPKind": 33631,
+          "bucketTypeHash": 4023194814,
+          "tierType": 5,
+          "itemType": 2,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 3615941479,
+          "itemName": "Sojourn Grips",
+          "itemTypeName": "Gauntlets",
+          "rawBAPKind": 33673,
+          "bucketTypeHash": 3551918588,
+          "tierType": 5,
+          "itemType": 2,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 3615941478,
+          "itemName": "Exodus Grips",
+          "itemTypeName": "Gauntlets",
+          "rawBAPKind": 33674,
+          "bucketTypeHash": 3551918588,
+          "tierType": 5,
+          "itemType": 2,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 1012671121,
+          "itemName": "Sojourn Vest",
+          "itemTypeName": "Chest Armor",
+          "rawBAPKind": 33675,
+          "bucketTypeHash": 14239492,
+          "tierType": 5,
+          "itemType": 2,
+          "itemSubType": 0
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "Explicit rarityNames labels in the external inventory model; Exotic also has the production TierExotic constant.",
+      "runtime_obligation": "Review the named label and shared TierType field against its actual consumer. Native observation requires an installed visible definition; unsupported or external-only contexts stay explicit.",
+      "raw_catalog_value_only": false
+    },
+    {
+      "source_id": "eqenum_c074f308faec8940f36b",
+      "dimension": "TierType",
+      "name": "Exotic",
+      "value": 6,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 360,
+      "native_type_labels": {
+        "null": 7,
+        "Material": 6,
+        "Gauntlets": 24,
+        "Chest Armor": 19,
+        "Helmet": 36,
+        "Hunter Cloak": 7,
+        "Titan Mark": 7,
+        "Warlock Bond": 7,
+        "Exotic Weapon Bounty": 43,
+        "Emblem": 2,
+        "Gauntlet Engram": 13,
+        "Body Armor Engram": 13,
+        "Class Item Engram": 11,
+        "Helmet Engram": 13,
+        "Leg Armor Engram": 13,
+        "Heavy Weapon Engram": 13,
+        "Primary Weapon Engram": 13,
+        "Special Weapon Engram": 13,
+        "Treasure Map": 12,
+        "Auto Rifle": 9,
+        "Fusion Rifle": 8,
+        "Hand Cannon": 7,
+        "Machine Gun": 7,
+        "Pulse Rifle": 5,
+        "Rocket Launcher": 5,
+        "Scout Rifle": 7,
+        "Shotgun": 9,
+        "Sniper Rifle": 8,
+        "Leg Armor": 11,
+        "Sidearm": 2,
+        "Ship": 1,
+        "Ship Schematics": 1,
+        "Consumable": 1,
+        "Relic": 4,
+        "Sword": 3
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 78421062,
+          "itemName": "Young Ahamkara's Spine",
+          "itemTypeName": "Gauntlets",
+          "rawBAPKind": 33667,
+          "bucketTypeHash": 3551918588,
+          "tierType": 6,
+          "itemType": 2,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 499191786,
+          "itemName": "Crest of Alpha Lupi",
+          "itemTypeName": "Chest Armor",
+          "rawBAPKind": 33668,
+          "bucketTypeHash": 14239492,
+          "tierType": 6,
+          "itemType": 2,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 499191787,
+          "itemName": "Lucky Raspberry",
+          "itemTypeName": "Chest Armor",
+          "rawBAPKind": 33669,
+          "bucketTypeHash": 14239492,
+          "tierType": 6,
+          "itemType": 2,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 144553855,
+          "itemName": "Knucklehead Radar",
+          "itemTypeName": "Helmet",
+          "rawBAPKind": 33670,
+          "bucketTypeHash": 3448274439,
+          "tierType": 6,
+          "itemType": 2,
+          "itemSubType": 0
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "Explicit rarityNames labels in the external inventory model; Exotic also has the production TierExotic constant.",
+      "runtime_obligation": "Review the named label and shared TierType field against its actual consumer. Native observation requires an installed visible definition; unsupported or external-only contexts stay explicit.",
+      "raw_catalog_value_only": false,
+      "named_go_source_ids": [
+        "sym_3259afc88b22e9960412db73"
+      ]
+    },
+    {
+      "source_id": "eqenum_05b984c3c76a611de10e",
+      "dimension": "itemType",
+      "name": "raw_0",
+      "value": 0,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 1344,
+      "native_type_labels": {
+        "Trials Reward": 8,
+        "null": 452,
+        "Hunter Subclass": 4,
+        "Titan Subclass": 4,
+        "Warlock Subclass": 4,
+        "Vehicle Upgrade": 6,
+        "": 2,
+        "Material": 84,
+        "Daily Reward": 3,
+        "Package": 99,
+        "Bounty Reward": 8,
+        "Buff": 1,
+        "Armor Shader": 109,
+        "Ship": 112,
+        "Ship Schematics": 49,
+        "Queen's Orders": 1,
+        "Treasure Map": 36,
+        "Trials of Osiris": 4,
+        "Commendation": 2,
+        "Vehicle": 67,
+        "Invitation": 6,
+        "Equipment": 3,
+        "Restore Defaults": 1,
+        "Mask": 17,
+        "Junk": 2,
+        "Mystery Bag": 17,
+        "Candy Satchel": 2,
+        "Candy": 1,
+        "Emote": 98,
+        "Relic": 17,
+        "Curio": 11,
+        "Bribe": 1,
+        "Vex Technology": 2,
+        "Ghost Shell": 2,
+        "Book": 2,
+        "Armsday Order": 25,
+        "Consumable": 2,
+        "Refer-a-Friend Package": 2,
+        "Emote Bundle": 2,
+        "Corrupted Engrams": 10,
+        "Incomplete Engrams": 15,
+        "Faction Badge": 3,
+        "Summoning Rune": 6,
+        "Horn": 17,
+        "Scorecard": 1,
+        "Weapons Package": 1,
+        "Armor Package": 1,
+        "Reef Bounty": 10,
+        "Racing Bounty": 12
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 3342897547,
+          "itemName": null,
+          "itemTypeName": null,
+          "rawBAPKind": 32772,
+          "bucketTypeHash": 3551918588,
+          "tierType": 2,
+          "itemType": 0,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 4203631429,
+          "itemName": null,
+          "itemTypeName": null,
+          "rawBAPKind": 32773,
+          "bucketTypeHash": 14239492,
+          "tierType": 2,
+          "itemType": 0,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 3325580440,
+          "itemName": null,
+          "itemTypeName": null,
+          "rawBAPKind": 32774,
+          "bucketTypeHash": 1585787867,
+          "tierType": 2,
+          "itemType": 0,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 4003356322,
+          "itemName": null,
+          "itemTypeName": null,
+          "rawBAPKind": 32775,
+          "bucketTypeHash": 3448274439,
+          "tierType": 2,
+          "itemType": 0,
+          "itemSubType": 0
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_f07f8dd3feb648dd610e",
+      "dimension": "itemType",
+      "name": "raw_1",
+      "value": 1,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 18,
+      "native_type_labels": {
+        "Currency": 18
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 3159615086,
+          "itemName": "Glimmer",
+          "itemTypeName": "Currency",
+          "rawBAPKind": 33637,
+          "bucketTypeHash": 2689798308,
+          "tierType": 1,
+          "itemType": 1,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 1415355173,
+          "itemName": "Vanguard Marks",
+          "itemTypeName": "Currency",
+          "rawBAPKind": 33638,
+          "bucketTypeHash": 2689798309,
+          "tierType": 1,
+          "itemType": 1,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 1415355184,
+          "itemName": "Crucible Marks",
+          "itemTypeName": "Currency",
+          "rawBAPKind": 33639,
+          "bucketTypeHash": 2689798310,
+          "tierType": 1,
+          "itemType": 1,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 1738186005,
+          "itemName": "Strange Coin",
+          "itemTypeName": "Currency",
+          "rawBAPKind": 33640,
+          "bucketTypeHash": 3865314626,
+          "tierType": 4,
+          "itemType": 1,
+          "itemSubType": 0
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_6dbb4ef352c101944269",
+      "dimension": "itemType",
+      "name": "raw_2",
+      "value": 2,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 2345,
+      "native_type_labels": {
+        "Gauntlets": 471,
+        "Chest Armor": 389,
+        "Hunter Cloak": 172,
+        "Helmet": 497,
+        "Leg Armor": 390,
+        "Titan Mark": 161,
+        "Warlock Bond": 161,
+        "Ghost Shell": 32,
+        "Hunter Artifact": 24,
+        "Titan Artifact": 24,
+        "Warlock Artifact": 24
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 4205889715,
+          "itemName": "Prototype 0.9b",
+          "itemTypeName": "Gauntlets",
+          "rawBAPKind": 32777,
+          "bucketTypeHash": 3551918588,
+          "tierType": 2,
+          "itemType": 2,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 3544127854,
+          "itemName": "Prototype 0.9b",
+          "itemTypeName": "Gauntlets",
+          "rawBAPKind": 32778,
+          "bucketTypeHash": 3551918588,
+          "tierType": 2,
+          "itemType": 2,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 830705927,
+          "itemName": "Prototype 0.9r3",
+          "itemTypeName": "Chest Armor",
+          "rawBAPKind": 32779,
+          "bucketTypeHash": 14239492,
+          "tierType": 2,
+          "itemType": 2,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 271923586,
+          "itemName": "Prototype 0.9r3",
+          "itemTypeName": "Chest Armor",
+          "rawBAPKind": 32780,
+          "bucketTypeHash": 14239492,
+          "tierType": 2,
+          "itemType": 2,
+          "itemSubType": 0
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "ItemTypeArmor",
+      "named_go_source_ids": [
+        "sym_1237a838e0d1d28e5569dbf0"
+      ],
+      "raw_catalog_value_only": false,
+      "runtime_obligation": "Named constant and shared item-type field; representative installed native definition/tooltip association may qualify the scoped meaning."
+    },
+    {
+      "source_id": "eqenum_6e2dcdf7db19d152e6de",
+      "dimension": "itemType",
+      "name": "raw_3",
+      "value": 3,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 1012,
+      "native_type_labels": {
+        "Auto Rifle": 123,
+        "Shotgun": 104,
+        "Machine Gun": 98,
+        "Hand Cannon": 114,
+        "Rocket Launcher": 101,
+        "Fusion Rifle": 103,
+        "Sniper Rifle": 109,
+        "Pulse Rifle": 111,
+        "Scout Rifle": 117,
+        "Camera": 1,
+        "Sidearm": 21,
+        "Sword": 10
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 1752411804,
+          "itemName": "Marshal-A",
+          "itemTypeName": "Auto Rifle",
+          "rawBAPKind": 34785,
+          "bucketTypeHash": 1498876634,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 6
+        },
+        {
+          "itemHash": 3402998204,
+          "itemName": "Preacher Mk. 11",
+          "itemTypeName": "Shotgun",
+          "rawBAPKind": 34786,
+          "bucketTypeHash": 2465295065,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 7
+        },
+        {
+          "itemHash": 2840351675,
+          "itemName": "Sargon-A",
+          "itemTypeName": "Machine Gun",
+          "rawBAPKind": 34787,
+          "bucketTypeHash": 953998645,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 8
+        },
+        {
+          "itemHash": 3927585417,
+          "itemName": "Duke Mk. 10",
+          "itemTypeName": "Hand Cannon",
+          "rawBAPKind": 34788,
+          "bucketTypeHash": 1498876634,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 9
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "ItemTypeWeapon",
+      "named_go_source_ids": [
+        "sym_c27eb15b08ae781b178fff35"
+      ],
+      "raw_catalog_value_only": false,
+      "runtime_obligation": "Named constant and shared item-type field; representative installed native definition/tooltip association may qualify the scoped meaning."
+    },
+    {
+      "source_id": "eqenum_58b2edd5b376c73022eb",
+      "dimension": "itemType",
+      "name": "raw_4",
+      "value": 4,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 261,
+      "native_type_labels": {
+        "Exotic Weapon Bounty": 43,
+        "Crucible Bounty": 131,
+        "Vanguard Bounty": 77,
+        "Weekly Bounty": 10
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 625154755,
+          "itemName": "Stabilized Prototype",
+          "itemTypeName": "Exotic Weapon Bounty",
+          "rawBAPKind": 34156,
+          "bucketTypeHash": 2197472680,
+          "tierType": 6,
+          "itemType": 4,
+          "itemSubType": 5
+        },
+        {
+          "itemHash": 625154754,
+          "itemName": "Stabilized Prototype",
+          "itemTypeName": "Exotic Weapon Bounty",
+          "rawBAPKind": 34157,
+          "bucketTypeHash": 2197472680,
+          "tierType": 6,
+          "itemType": 4,
+          "itemSubType": 5
+        },
+        {
+          "itemHash": 625154753,
+          "itemName": "Stabilized Prototype",
+          "itemTypeName": "Exotic Weapon Bounty",
+          "rawBAPKind": 34158,
+          "bucketTypeHash": 2197472680,
+          "tierType": 6,
+          "itemType": 4,
+          "itemSubType": 5
+        },
+        {
+          "itemHash": 625154752,
+          "itemName": "Stabilized Prototype",
+          "itemTypeName": "Exotic Weapon Bounty",
+          "rawBAPKind": 34159,
+          "bucketTypeHash": 2197472680,
+          "tierType": 6,
+          "itemType": 4,
+          "itemSubType": 5
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_53d7e71f9900519159ec",
+      "dimension": "itemType",
+      "name": "raw_5",
+      "value": 5,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 102,
+      "native_type_labels": {
+        "Completed Crucible Bounty": 28,
+        "Completed Vanguard Bounty": 42,
+        "Completed Iron Banner Bounty": 12,
+        "Completed Reef Bounty": 20
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 4151852820,
+          "itemName": "Shake the Pillars",
+          "itemTypeName": "Completed Crucible Bounty",
+          "rawBAPKind": 33336,
+          "bucketTypeHash": 2197472680,
+          "tierType": 2,
+          "itemType": 5,
+          "itemSubType": 1
+        },
+        {
+          "itemHash": 1918822095,
+          "itemName": "The Wild Hunt",
+          "itemTypeName": "Completed Crucible Bounty",
+          "rawBAPKind": 33337,
+          "bucketTypeHash": 2197472680,
+          "tierType": 2,
+          "itemType": 5,
+          "itemSubType": 1
+        },
+        {
+          "itemHash": 3526049002,
+          "itemName": "Broken Scholar",
+          "itemTypeName": "Completed Crucible Bounty",
+          "rawBAPKind": 33338,
+          "bucketTypeHash": 2197472680,
+          "tierType": 2,
+          "itemType": 5,
+          "itemSubType": 1
+        },
+        {
+          "itemHash": 3885901861,
+          "itemName": "First Blood",
+          "itemTypeName": "Completed Crucible Bounty",
+          "rawBAPKind": 33339,
+          "bucketTypeHash": 2197472680,
+          "tierType": 2,
+          "itemType": 5,
+          "itemSubType": 1
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_2497018bdf72eee04f11",
+      "dimension": "itemType",
+      "name": "raw_6",
+      "value": 6,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 102,
+      "native_type_labels": {
+        "Bounty Reward": 102
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 923658040,
+          "itemName": "Shake the Pillars",
+          "itemTypeName": "Bounty Reward",
+          "rawBAPKind": 33364,
+          "bucketTypeHash": 2422292810,
+          "tierType": 2,
+          "itemType": 6,
+          "itemSubType": 1
+        },
+        {
+          "itemHash": 3224339315,
+          "itemName": "The Wild Hunt",
+          "itemTypeName": "Bounty Reward",
+          "rawBAPKind": 33365,
+          "bucketTypeHash": 2422292810,
+          "tierType": 2,
+          "itemType": 6,
+          "itemSubType": 1
+        },
+        {
+          "itemHash": 2220354906,
+          "itemName": "Broken Scholar",
+          "itemTypeName": "Bounty Reward",
+          "rawBAPKind": 33366,
+          "bucketTypeHash": 2422292810,
+          "tierType": 2,
+          "itemType": 6,
+          "itemSubType": 1
+        },
+        {
+          "itemHash": 580107253,
+          "itemName": "First Blood",
+          "itemTypeName": "Bounty Reward",
+          "rawBAPKind": 33367,
+          "bucketTypeHash": 2422292810,
+          "tierType": 2,
+          "itemType": 6,
+          "itemSubType": 1
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_623c30cb0e30da5ed6b3",
+      "dimension": "itemType",
+      "name": "raw_7",
+      "value": 7,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 9,
+      "native_type_labels": {
+        "Message from Special Orders": 4,
+        "Message from Bungie": 2,
+        "Message from Zavala": 1,
+        "Message from Cayde-6": 1,
+        "Message from Ikora Rey": 1
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 483542685,
+          "itemName": "Welcome!",
+          "itemTypeName": "Message from Special Orders",
+          "rawBAPKind": 33658,
+          "bucketTypeHash": 375726501,
+          "tierType": 2,
+          "itemType": 7,
+          "itemSubType": 16
+        },
+        {
+          "itemHash": 1629657407,
+          "itemName": "Welcome!",
+          "itemTypeName": "Message from Bungie",
+          "rawBAPKind": 33659,
+          "bucketTypeHash": 375726501,
+          "tierType": 2,
+          "itemType": 7,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 1394184711,
+          "itemName": "Welcome, Titan",
+          "itemTypeName": "Message from Zavala",
+          "rawBAPKind": 33661,
+          "bucketTypeHash": 375726501,
+          "tierType": 2,
+          "itemType": 7,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 1784187307,
+          "itemName": "Welcome, Hunter",
+          "itemTypeName": "Message from Cayde-6",
+          "rawBAPKind": 33662,
+          "bucketTypeHash": 375726501,
+          "tierType": 2,
+          "itemType": 7,
+          "itemSubType": 0
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_2cddaf79e9458e624d28",
+      "dimension": "itemType",
+      "name": "raw_8",
+      "value": 8,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 389,
+      "native_type_labels": {
+        "Engram": 4,
+        "Gauntlet Engram": 49,
+        "Body Armor Engram": 49,
+        "Class Item Engram": 47,
+        "Helmet Engram": 49,
+        "Leg Armor Engram": 49,
+        "Heavy Weapon Engram": 47,
+        "Primary Weapon Engram": 47,
+        "Special Weapon Engram": 47,
+        "": 1
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 3887668221,
+          "itemName": "Encrypted Engram",
+          "itemTypeName": "Engram",
+          "rawBAPKind": 33642,
+          "bucketTypeHash": 3865314626,
+          "tierType": 3,
+          "itemType": 8,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 2448634621,
+          "itemName": "Titan Engram",
+          "itemTypeName": "Engram",
+          "rawBAPKind": 34365,
+          "bucketTypeHash": 3865314626,
+          "tierType": 3,
+          "itemType": 8,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 1682402747,
+          "itemName": "Hunter Engram",
+          "itemTypeName": "Engram",
+          "rawBAPKind": 34366,
+          "bucketTypeHash": 3865314626,
+          "tierType": 3,
+          "itemType": 8,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 4030362776,
+          "itemName": "Warlock Engram",
+          "itemTypeName": "Engram",
+          "rawBAPKind": 34367,
+          "bucketTypeHash": 3865314626,
+          "tierType": 3,
+          "itemType": 8,
+          "itemSubType": 0
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_3cca6204fd8fee8c18cd",
+      "dimension": "itemType",
+      "name": "raw_9",
+      "value": 9,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 87,
+      "native_type_labels": {
+        "Consumable": 87
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 211861343,
+          "itemName": "Heavy Ammo Synthesis",
+          "itemTypeName": "Consumable",
+          "rawBAPKind": 33482,
+          "bucketTypeHash": 1469714392,
+          "tierType": 2,
+          "itemType": 9,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 778892992,
+          "itemName": "Heavy Ammo Synthesis",
+          "itemTypeName": "Consumable",
+          "rawBAPKind": 33483,
+          "bucketTypeHash": 2422292810,
+          "tierType": 2,
+          "itemType": 9,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 2180254632,
+          "itemName": "Ammo Synthesis",
+          "itemTypeName": "Consumable",
+          "rawBAPKind": 33484,
+          "bucketTypeHash": 1469714392,
+          "tierType": 2,
+          "itemType": 9,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 2644665689,
+          "itemName": "Ammo Synthesis",
+          "itemTypeName": "Consumable",
+          "rawBAPKind": 33485,
+          "bucketTypeHash": 2422292810,
+          "tierType": 2,
+          "itemType": 9,
+          "itemSubType": 0
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_a9e63553117f877ab470",
+      "dimension": "itemType",
+      "name": "raw_10",
+      "value": 10,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 46,
+      "native_type_labels": {
+        "Material Exchange": 46
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 2067330032,
+          "itemName": "Glimmer",
+          "itemTypeName": "Material Exchange",
+          "rawBAPKind": 34537,
+          "bucketTypeHash": 2422292810,
+          "tierType": 2,
+          "itemType": 10,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 1916275366,
+          "itemName": "Spinmetal",
+          "itemTypeName": "Material Exchange",
+          "rawBAPKind": 34538,
+          "bucketTypeHash": 2422292810,
+          "tierType": 2,
+          "itemType": 10,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 580340335,
+          "itemName": "Relic Iron",
+          "itemTypeName": "Material Exchange",
+          "rawBAPKind": 34539,
+          "bucketTypeHash": 2422292810,
+          "tierType": 2,
+          "itemType": 10,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 737943027,
+          "itemName": "Helium Filaments",
+          "itemTypeName": "Material Exchange",
+          "rawBAPKind": 34540,
+          "bucketTypeHash": 2422292810,
+          "tierType": 2,
+          "itemType": 10,
+          "itemSubType": 0
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_617409fdadb49cd87fde",
+      "dimension": "itemType",
+      "name": "raw_11",
+      "value": 11,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 21,
+      "native_type_labels": {
+        "Mission Reward": 21
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 1455055448,
+          "itemName": "Warping Claws",
+          "itemTypeName": "Mission Reward",
+          "rawBAPKind": 34761,
+          "bucketTypeHash": 375726501,
+          "tierType": 1,
+          "itemType": 11,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 1455055453,
+          "itemName": "Ancient Recording",
+          "itemTypeName": "Mission Reward",
+          "rawBAPKind": 34762,
+          "bucketTypeHash": 375726501,
+          "tierType": 1,
+          "itemType": 11,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 3813849666,
+          "itemName": "Dead Ghost",
+          "itemTypeName": "Mission Reward",
+          "rawBAPKind": 34763,
+          "bucketTypeHash": 375726501,
+          "tierType": 1,
+          "itemType": 11,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 1233219281,
+          "itemName": "Speaker's Writ",
+          "itemTypeName": "Mission Reward",
+          "rawBAPKind": 34764,
+          "bucketTypeHash": 375726501,
+          "tierType": 1,
+          "itemType": 11,
+          "itemSubType": 0
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_3b8dd6b5c5b1f693393e",
+      "dimension": "itemType",
+      "name": "raw_12",
+      "value": 12,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 527,
+      "native_type_labels": {
+        "Quest Step": 527
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 2948141800,
+          "itemName": "Taken Chronoshards",
+          "itemTypeName": "Quest Step",
+          "rawBAPKind": 37393,
+          "bucketTypeHash": 2422292810,
+          "tierType": 2,
+          "itemType": 12,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 1656880294,
+          "itemName": "Complete a Bounty",
+          "itemTypeName": "Quest Step",
+          "rawBAPKind": 38700,
+          "bucketTypeHash": 1801258597,
+          "tierType": 0,
+          "itemType": 12,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 2186866175,
+          "itemName": "Talk to Xander 99-40",
+          "itemTypeName": "Quest Step",
+          "rawBAPKind": 38701,
+          "bucketTypeHash": 1801258597,
+          "tierType": 0,
+          "itemType": 12,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 573162235,
+          "itemName": "Shard of Darkness",
+          "itemTypeName": "Quest Step",
+          "rawBAPKind": 38703,
+          "bucketTypeHash": 1801258597,
+          "tierType": 0,
+          "itemType": 12,
+          "itemSubType": 0
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_27e9215cc1f0809eec2c",
+      "dimension": "itemType",
+      "name": "raw_14",
+      "value": 14,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 226,
+      "native_type_labels": {
+        "Emblem": 226
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 855333071,
+          "itemName": "Aspect of Blood",
+          "itemTypeName": "Emblem",
+          "rawBAPKind": 33591,
+          "bucketTypeHash": 4274335291,
+          "tierType": 2,
+          "itemType": 14,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 855333070,
+          "itemName": "Aspect of Dust",
+          "itemTypeName": "Emblem",
+          "rawBAPKind": 33592,
+          "bucketTypeHash": 4274335291,
+          "tierType": 2,
+          "itemType": 14,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 855333069,
+          "itemName": "Aspect of Shadow",
+          "itemTypeName": "Emblem",
+          "rawBAPKind": 33593,
+          "bucketTypeHash": 4274335291,
+          "tierType": 2,
+          "itemType": 14,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 1723894001,
+          "itemName": "Officer Crest",
+          "itemTypeName": "Emblem",
+          "rawBAPKind": 33594,
+          "bucketTypeHash": 4274335291,
+          "tierType": 2,
+          "itemType": 14,
+          "itemSubType": 0
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_dc27e9fa9b57b8cecaaf",
+      "dimension": "itemSubType",
+      "name": "raw_0",
+      "value": 0,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 4996,
+      "native_type_labels": {
+        "Trials Reward": 8,
+        "null": 452,
+        "Gauntlets": 471,
+        "Chest Armor": 389,
+        "Hunter Cloak": 172,
+        "Helmet": 497,
+        "Leg Armor": 390,
+        "Titan Mark": 161,
+        "Warlock Bond": 161,
+        "Hunter Subclass": 4,
+        "Titan Subclass": 4,
+        "Warlock Subclass": 4,
+        "Consumable": 89,
+        "Vehicle Upgrade": 6,
+        "": 3,
+        "Emblem": 226,
+        "Ghost Shell": 34,
+        "Currency": 18,
+        "Engram": 4,
+        "Material": 84,
+        "Message from Bungie": 2,
+        "Daily Reward": 3,
+        "Message from Zavala": 1,
+        "Message from Cayde-6": 1,
+        "Message from Ikora Rey": 1,
+        "Package": 99,
+        "Gauntlet Engram": 49,
+        "Body Armor Engram": 49,
+        "Class Item Engram": 47,
+        "Helmet Engram": 49,
+        "Leg Armor Engram": 49,
+        "Heavy Weapon Engram": 47,
+        "Primary Weapon Engram": 47,
+        "Special Weapon Engram": 47,
+        "Material Exchange": 46,
+        "Bounty Reward": 8,
+        "Buff": 1,
+        "Armor Shader": 109,
+        "Ship": 112,
+        "Ship Schematics": 49,
+        "Treasure Map": 36,
+        "Commendation": 2,
+        "Mission Reward": 21,
+        "Vehicle": 67,
+        "Invitation": 6,
+        "Equipment": 3,
+        "Restore Defaults": 1,
+        "Hunter Artifact": 24,
+        "Titan Artifact": 24,
+        "Warlock Artifact": 24,
+        "Junk": 2,
+        "Mystery Bag": 17,
+        "Candy Satchel": 2,
+        "Candy": 1,
+        "Emote": 98,
+        "Relic": 17,
+        "Curio": 11,
+        "Bribe": 1,
+        "Vex Technology": 2,
+        "Quest Step": 527,
+        "Book": 2,
+        "Armsday Order": 25,
+        "Refer-a-Friend Package": 2,
+        "Emote Bundle": 2,
+        "Corrupted Engrams": 10,
+        "Incomplete Engrams": 15,
+        "Faction Badge": 3,
+        "Summoning Rune": 6,
+        "Horn": 17,
+        "Scorecard": 1,
+        "Weapons Package": 1,
+        "Armor Package": 1,
+        "Reef Bounty": 10,
+        "Racing Bounty": 12,
+        "Weekly Bounty": 10
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 3342897547,
+          "itemName": null,
+          "itemTypeName": null,
+          "rawBAPKind": 32772,
+          "bucketTypeHash": 3551918588,
+          "tierType": 2,
+          "itemType": 0,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 4203631429,
+          "itemName": null,
+          "itemTypeName": null,
+          "rawBAPKind": 32773,
+          "bucketTypeHash": 14239492,
+          "tierType": 2,
+          "itemType": 0,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 3325580440,
+          "itemName": null,
+          "itemTypeName": null,
+          "rawBAPKind": 32774,
+          "bucketTypeHash": 1585787867,
+          "tierType": 2,
+          "itemType": 0,
+          "itemSubType": 0
+        },
+        {
+          "itemHash": 4003356322,
+          "itemName": null,
+          "itemTypeName": null,
+          "rawBAPKind": 32775,
+          "bucketTypeHash": 3448274439,
+          "tierType": 2,
+          "itemType": 0,
+          "itemSubType": 0
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_41d7cae1304877129364",
+      "dimension": "itemSubType",
+      "name": "raw_1",
+      "value": 1,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 191,
+      "native_type_labels": {
+        "Completed Crucible Bounty": 28,
+        "Bounty Reward": 28,
+        "Trials of Osiris": 4,
+        "Crucible Bounty": 131
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 4151852820,
+          "itemName": "Shake the Pillars",
+          "itemTypeName": "Completed Crucible Bounty",
+          "rawBAPKind": 33336,
+          "bucketTypeHash": 2197472680,
+          "tierType": 2,
+          "itemType": 5,
+          "itemSubType": 1
+        },
+        {
+          "itemHash": 1918822095,
+          "itemName": "The Wild Hunt",
+          "itemTypeName": "Completed Crucible Bounty",
+          "rawBAPKind": 33337,
+          "bucketTypeHash": 2197472680,
+          "tierType": 2,
+          "itemType": 5,
+          "itemSubType": 1
+        },
+        {
+          "itemHash": 3526049002,
+          "itemName": "Broken Scholar",
+          "itemTypeName": "Completed Crucible Bounty",
+          "rawBAPKind": 33338,
+          "bucketTypeHash": 2197472680,
+          "tierType": 2,
+          "itemType": 5,
+          "itemSubType": 1
+        },
+        {
+          "itemHash": 3885901861,
+          "itemName": "First Blood",
+          "itemTypeName": "Completed Crucible Bounty",
+          "rawBAPKind": 33339,
+          "bucketTypeHash": 2197472680,
+          "tierType": 2,
+          "itemType": 5,
+          "itemSubType": 1
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_d46c999364cfc8eaa318",
+      "dimension": "itemSubType",
+      "name": "raw_2",
+      "value": 2,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 161,
+      "native_type_labels": {
+        "Completed Vanguard Bounty": 42,
+        "Bounty Reward": 42,
+        "Vanguard Bounty": 77
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 169988218,
+          "itemName": "Sepiks Prime",
+          "itemTypeName": "Completed Vanguard Bounty",
+          "rawBAPKind": 33392,
+          "bucketTypeHash": 2197472680,
+          "tierType": 2,
+          "itemType": 5,
+          "itemSubType": 2
+        },
+        {
+          "itemHash": 1912058677,
+          "itemName": "Aksor, Archon Priest",
+          "itemTypeName": "Completed Vanguard Bounty",
+          "rawBAPKind": 33393,
+          "bucketTypeHash": 2197472680,
+          "tierType": 2,
+          "itemType": 5,
+          "itemSubType": 2
+        },
+        {
+          "itemHash": 3720762084,
+          "itemName": "Valus Ta'aurc",
+          "itemTypeName": "Completed Vanguard Bounty",
+          "rawBAPKind": 33394,
+          "bucketTypeHash": 2197472680,
+          "tierType": 2,
+          "itemType": 5,
+          "itemSubType": 2
+        },
+        {
+          "itemHash": 1922514783,
+          "itemName": "Phogoth",
+          "itemTypeName": "Completed Vanguard Bounty",
+          "rawBAPKind": 33395,
+          "bucketTypeHash": 2197472680,
+          "tierType": 2,
+          "itemType": 5,
+          "itemSubType": 2
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_efc7c0c643cbe364c2a4",
+      "dimension": "itemSubType",
+      "name": "raw_3",
+      "value": 3,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 24,
+      "native_type_labels": {
+        "Completed Iron Banner Bounty": 12,
+        "Bounty Reward": 12
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 398090372,
+          "itemName": "Of Iron Made",
+          "itemTypeName": "Completed Iron Banner Bounty",
+          "rawBAPKind": 34198,
+          "bucketTypeHash": 2197472680,
+          "tierType": 2,
+          "itemType": 5,
+          "itemSubType": 3
+        },
+        {
+          "itemHash": 818000511,
+          "itemName": "A Shared Fate",
+          "itemTypeName": "Completed Iron Banner Bounty",
+          "rawBAPKind": 34199,
+          "bucketTypeHash": 2197472680,
+          "tierType": 2,
+          "itemType": 5,
+          "itemSubType": 3
+        },
+        {
+          "itemHash": 1302359194,
+          "itemName": "Hard Forged",
+          "itemTypeName": "Completed Iron Banner Bounty",
+          "rawBAPKind": 34200,
+          "bucketTypeHash": 2197472680,
+          "tierType": 2,
+          "itemType": 5,
+          "itemSubType": 3
+        },
+        {
+          "itemHash": 2096536021,
+          "itemName": "Iron Embrace",
+          "itemTypeName": "Completed Iron Banner Bounty",
+          "rawBAPKind": 34201,
+          "bucketTypeHash": 2197472680,
+          "tierType": 2,
+          "itemType": 5,
+          "itemSubType": 3
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_0dd4199d1a7b72b9d5b8",
+      "dimension": "itemSubType",
+      "name": "raw_4",
+      "value": 4,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 41,
+      "native_type_labels": {
+        "Completed Reef Bounty": 20,
+        "Bounty Reward": 20,
+        "Queen's Orders": 1
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 3346044483,
+          "itemName": "For Her Honor",
+          "itemTypeName": "Completed Reef Bounty",
+          "rawBAPKind": 34222,
+          "bucketTypeHash": 2197472680,
+          "tierType": 2,
+          "itemType": 5,
+          "itemSubType": 4
+        },
+        {
+          "itemHash": 3629909016,
+          "itemName": "Warrior of the Reef",
+          "itemTypeName": "Completed Reef Bounty",
+          "rawBAPKind": 34223,
+          "bucketTypeHash": 2197472680,
+          "tierType": 2,
+          "itemType": 5,
+          "itemSubType": 4
+        },
+        {
+          "itemHash": 443167977,
+          "itemName": "Off With Their Heads",
+          "itemTypeName": "Completed Reef Bounty",
+          "rawBAPKind": 34224,
+          "bucketTypeHash": 2197472680,
+          "tierType": 2,
+          "itemType": 5,
+          "itemSubType": 4
+        },
+        {
+          "itemHash": 556367198,
+          "itemName": "Her Willful Gaze",
+          "itemTypeName": "Completed Reef Bounty",
+          "rawBAPKind": 34225,
+          "bucketTypeHash": 2197472680,
+          "tierType": 2,
+          "itemType": 5,
+          "itemSubType": 4
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_9d614bc29024db069425",
+      "dimension": "itemSubType",
+      "name": "raw_5",
+      "value": 5,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 43,
+      "native_type_labels": {
+        "Exotic Weapon Bounty": 43
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 625154755,
+          "itemName": "Stabilized Prototype",
+          "itemTypeName": "Exotic Weapon Bounty",
+          "rawBAPKind": 34156,
+          "bucketTypeHash": 2197472680,
+          "tierType": 6,
+          "itemType": 4,
+          "itemSubType": 5
+        },
+        {
+          "itemHash": 625154754,
+          "itemName": "Stabilized Prototype",
+          "itemTypeName": "Exotic Weapon Bounty",
+          "rawBAPKind": 34157,
+          "bucketTypeHash": 2197472680,
+          "tierType": 6,
+          "itemType": 4,
+          "itemSubType": 5
+        },
+        {
+          "itemHash": 625154753,
+          "itemName": "Stabilized Prototype",
+          "itemTypeName": "Exotic Weapon Bounty",
+          "rawBAPKind": 34158,
+          "bucketTypeHash": 2197472680,
+          "tierType": 6,
+          "itemType": 4,
+          "itemSubType": 5
+        },
+        {
+          "itemHash": 625154752,
+          "itemName": "Stabilized Prototype",
+          "itemTypeName": "Exotic Weapon Bounty",
+          "rawBAPKind": 34159,
+          "bucketTypeHash": 2197472680,
+          "tierType": 6,
+          "itemType": 4,
+          "itemSubType": 5
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_2d328ca474b92c572dbe",
+      "dimension": "itemSubType",
+      "name": "raw_6",
+      "value": 6,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 123,
+      "native_type_labels": {
+        "Auto Rifle": 123
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 1752411804,
+          "itemName": "Marshal-A",
+          "itemTypeName": "Auto Rifle",
+          "rawBAPKind": 34785,
+          "bucketTypeHash": 1498876634,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 6
+        },
+        {
+          "itemHash": 1417767009,
+          "itemName": "Marshal-A1",
+          "itemTypeName": "Auto Rifle",
+          "rawBAPKind": 34794,
+          "bucketTypeHash": 1498876634,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 6
+        },
+        {
+          "itemHash": 3205043114,
+          "itemName": "Cydonia-AR2",
+          "itemTypeName": "Auto Rifle",
+          "rawBAPKind": 34803,
+          "bucketTypeHash": 1498876634,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 6
+        },
+        {
+          "itemHash": 3205043115,
+          "itemName": "Galahad-B",
+          "itemTypeName": "Auto Rifle",
+          "rawBAPKind": 34804,
+          "bucketTypeHash": 1498876634,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 6
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_ce35164ce86d836f8e98",
+      "dimension": "itemSubType",
+      "name": "raw_7",
+      "value": 7,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 104,
+      "native_type_labels": {
+        "Shotgun": 104
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 3402998204,
+          "itemName": "Preacher Mk. 11",
+          "itemTypeName": "Shotgun",
+          "rawBAPKind": 34786,
+          "bucketTypeHash": 2465295065,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 7
+        },
+        {
+          "itemHash": 648756287,
+          "itemName": "Preacher Mk. 22",
+          "itemTypeName": "Shotgun",
+          "rawBAPKind": 34795,
+          "bucketTypeHash": 2465295065,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 7
+        },
+        {
+          "itemHash": 1427724958,
+          "itemName": "SUROS MKB-21",
+          "itemTypeName": "Shotgun",
+          "rawBAPKind": 34823,
+          "bucketTypeHash": 2465295065,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 7
+        },
+        {
+          "itemHash": 1427724959,
+          "itemName": "Graviton ESe",
+          "itemTypeName": "Shotgun",
+          "rawBAPKind": 34824,
+          "bucketTypeHash": 2465295065,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 7
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_a3e5f13d06ab36b88ca3",
+      "dimension": "itemSubType",
+      "name": "raw_8",
+      "value": 8,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 98,
+      "native_type_labels": {
+        "Machine Gun": 98
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 2840351675,
+          "itemName": "Sargon-A",
+          "itemTypeName": "Machine Gun",
+          "rawBAPKind": 34787,
+          "bucketTypeHash": 953998645,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 8
+        },
+        {
+          "itemHash": 687225130,
+          "itemName": "Sargon-B1",
+          "itemTypeName": "Machine Gun",
+          "rawBAPKind": 34797,
+          "bucketTypeHash": 953998645,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 8
+        },
+        {
+          "itemHash": 327458265,
+          "itemName": "Sargon-B2",
+          "itemTypeName": "Machine Gun",
+          "rawBAPKind": 34831,
+          "bucketTypeHash": 953998645,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 8
+        },
+        {
+          "itemHash": 327458264,
+          "itemName": "Darius-B",
+          "itemTypeName": "Machine Gun",
+          "rawBAPKind": 34832,
+          "bucketTypeHash": 953998645,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 8
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_9cf48d432d4bf750b0a1",
+      "dimension": "itemSubType",
+      "name": "raw_9",
+      "value": 9,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 114,
+      "native_type_labels": {
+        "Hand Cannon": 114
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 3927585417,
+          "itemName": "Duke Mk. 10",
+          "itemTypeName": "Hand Cannon",
+          "rawBAPKind": 34788,
+          "bucketTypeHash": 1498876634,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 9
+        },
+        {
+          "itemHash": 1496298834,
+          "itemName": "Duke Mk. 21",
+          "itemTypeName": "Hand Cannon",
+          "rawBAPKind": 34798,
+          "bucketTypeHash": 1498876634,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 9
+        },
+        {
+          "itemHash": 3676456343,
+          "itemName": "Maverick Mk. 20",
+          "itemTypeName": "Hand Cannon",
+          "rawBAPKind": 34806,
+          "bucketTypeHash": 1498876634,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 9
+        },
+        {
+          "itemHash": 3676456342,
+          "itemName": "Searcher Mk. 20",
+          "itemTypeName": "Hand Cannon",
+          "rawBAPKind": 34807,
+          "bucketTypeHash": 1498876634,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 9
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_57c278dfda1c2fde9aec",
+      "dimension": "itemSubType",
+      "name": "raw_10",
+      "value": 10,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 101,
+      "native_type_labels": {
+        "Rocket Launcher": 101
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 517625051,
+          "itemName": "Baron RS/1",
+          "itemTypeName": "Rocket Launcher",
+          "rawBAPKind": 34789,
+          "bucketTypeHash": 953998645,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 10
+        },
+        {
+          "itemHash": 272343900,
+          "itemName": "Baron RS/2a",
+          "itemTypeName": "Rocket Launcher",
+          "rawBAPKind": 34799,
+          "bucketTypeHash": 953998645,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 10
+        },
+        {
+          "itemHash": 3167958229,
+          "itemName": "Jester SA/2",
+          "itemTypeName": "Rocket Launcher",
+          "rawBAPKind": 34835,
+          "bucketTypeHash": 953998645,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 10
+        },
+        {
+          "itemHash": 3167958228,
+          "itemName": "Deacon RS/2",
+          "itemTypeName": "Rocket Launcher",
+          "rawBAPKind": 34836,
+          "bucketTypeHash": 953998645,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 10
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_b8fd240cce4b47047729",
+      "dimension": "itemSubType",
+      "name": "raw_11",
+      "value": 11,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 103,
+      "native_type_labels": {
+        "Fusion Rifle": 103
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 797518015,
+          "itemName": "Tengoku FR1",
+          "itemTypeName": "Fusion Rifle",
+          "rawBAPKind": 34790,
+          "bucketTypeHash": 2465295065,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 11
+        },
+        {
+          "itemHash": 2653094058,
+          "itemName": "Tengoku FR2a",
+          "itemTypeName": "Fusion Rifle",
+          "rawBAPKind": 34800,
+          "bucketTypeHash": 2465295065,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 11
+        },
+        {
+          "itemHash": 3158406137,
+          "itemName": "Nox Cantor II",
+          "itemTypeName": "Fusion Rifle",
+          "rawBAPKind": 34819,
+          "bucketTypeHash": 2465295065,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 11
+        },
+        {
+          "itemHash": 3158406136,
+          "itemName": "Prost FR2",
+          "itemTypeName": "Fusion Rifle",
+          "rawBAPKind": 34820,
+          "bucketTypeHash": 2465295065,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 11
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_d3090d6cfc830dd506c3",
+      "dimension": "itemSubType",
+      "name": "raw_12",
+      "value": 12,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 109,
+      "native_type_labels": {
+        "Sniper Rifle": 109
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 3282979744,
+          "itemName": "Calcutta-LR1",
+          "itemTypeName": "Sniper Rifle",
+          "rawBAPKind": 34791,
+          "bucketTypeHash": 2465295065,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 12
+        },
+        {
+          "itemHash": 1850920321,
+          "itemName": "Calcutta-LR2a",
+          "itemTypeName": "Sniper Rifle",
+          "rawBAPKind": 34796,
+          "bucketTypeHash": 2465295065,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 12
+        },
+        {
+          "itemHash": 1013852374,
+          "itemName": "Trajan-B",
+          "itemTypeName": "Sniper Rifle",
+          "rawBAPKind": 34827,
+          "bucketTypeHash": 2465295065,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 12
+        },
+        {
+          "itemHash": 1013852375,
+          "itemName": "Hieracon-LR2",
+          "itemTypeName": "Sniper Rifle",
+          "rawBAPKind": 34828,
+          "bucketTypeHash": 2465295065,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 12
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_895a4ce819f4176ff88c",
+      "dimension": "itemSubType",
+      "name": "raw_13",
+      "value": 13,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 111,
+      "native_type_labels": {
+        "Pulse Rifle": 111
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 2563222798,
+          "itemName": "Psi Umbra I",
+          "itemTypeName": "Pulse Rifle",
+          "rawBAPKind": 34792,
+          "bucketTypeHash": 1498876634,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 13
+        },
+        {
+          "itemHash": 626593973,
+          "itemName": "Psi Umbra II-A",
+          "itemTypeName": "Pulse Rifle",
+          "rawBAPKind": 34802,
+          "bucketTypeHash": 1498876634,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 13
+        },
+        {
+          "itemHash": 1284289560,
+          "itemName": "Psi Tempus II",
+          "itemTypeName": "Pulse Rifle",
+          "rawBAPKind": 34810,
+          "bucketTypeHash": 1498876634,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 13
+        },
+        {
+          "itemHash": 1284289561,
+          "itemName": "Pulsar MSe",
+          "itemTypeName": "Pulse Rifle",
+          "rawBAPKind": 34811,
+          "bucketTypeHash": 1498876634,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 13
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_809f381dbc802baef120",
+      "dimension": "itemSubType",
+      "name": "raw_14",
+      "value": 14,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 117,
+      "native_type_labels": {
+        "Scout Rifle": 117
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 27863601,
+          "itemName": "Trax Callum I",
+          "itemTypeName": "Scout Rifle",
+          "rawBAPKind": 34793,
+          "bucketTypeHash": 1498876634,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 14
+        },
+        {
+          "itemHash": 1932990362,
+          "itemName": "Trax Callum II-A",
+          "itemTypeName": "Scout Rifle",
+          "rawBAPKind": 34801,
+          "bucketTypeHash": 1498876634,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 14
+        },
+        {
+          "itemHash": 3824439363,
+          "itemName": "Trax Mallus II",
+          "itemTypeName": "Scout Rifle",
+          "rawBAPKind": 34814,
+          "bucketTypeHash": 1498876634,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 14
+        },
+        {
+          "itemHash": 3824439362,
+          "itemName": "Jigoku SR2",
+          "itemTypeName": "Scout Rifle",
+          "rawBAPKind": 34815,
+          "bucketTypeHash": 1498876634,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 14
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_1dfe6c46580b745207c2",
+      "dimension": "itemSubType",
+      "name": "raw_15",
+      "value": 15,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 1,
+      "native_type_labels": {
+        "Camera": 1
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 839696362,
+          "itemName": "Antique Camera",
+          "itemTypeName": "Camera",
+          "rawBAPKind": 34839,
+          "bucketTypeHash": 953998645,
+          "tierType": 2,
+          "itemType": 3,
+          "itemSubType": 15
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_156972530457a6be618d",
+      "dimension": "itemSubType",
+      "name": "raw_16",
+      "value": 16,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 4,
+      "native_type_labels": {
+        "Message from Special Orders": 4
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 483542685,
+          "itemName": "Welcome!",
+          "itemTypeName": "Message from Special Orders",
+          "rawBAPKind": 33658,
+          "bucketTypeHash": 375726501,
+          "tierType": 2,
+          "itemType": 7,
+          "itemSubType": 16
+        },
+        {
+          "itemHash": 295124230,
+          "itemName": "Special Delivery",
+          "itemTypeName": "Message from Special Orders",
+          "rawBAPKind": 33664,
+          "bucketTypeHash": 4023194814,
+          "tierType": 2,
+          "itemType": 7,
+          "itemSubType": 16
+        },
+        {
+          "itemHash": 3329664607,
+          "itemName": "Special Requisition",
+          "itemTypeName": "Message from Special Orders",
+          "rawBAPKind": 33665,
+          "bucketTypeHash": 2025709351,
+          "tierType": 2,
+          "itemType": 7,
+          "itemSubType": 16
+        },
+        {
+          "itemHash": 3311034942,
+          "itemName": "Special Delivery",
+          "itemTypeName": "Message from Special Orders",
+          "rawBAPKind": 33666,
+          "bucketTypeHash": 4023194814,
+          "tierType": 2,
+          "itemType": 7,
+          "itemSubType": 16
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_3ac375b775a1d32f23ba",
+      "dimension": "itemSubType",
+      "name": "raw_17",
+      "value": 17,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 21,
+      "native_type_labels": {
+        "Sidearm": 21
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 1557422751,
+          "itemName": "Dreg's Promise",
+          "itemTypeName": "Sidearm",
+          "rawBAPKind": 36031,
+          "bucketTypeHash": 2465295065,
+          "tierType": 6,
+          "itemType": 3,
+          "itemSubType": 17
+        },
+        {
+          "itemHash": 713097484,
+          "itemName": "Vestian Dynasty",
+          "itemTypeName": "Sidearm",
+          "rawBAPKind": 36130,
+          "bucketTypeHash": 2465295065,
+          "tierType": 5,
+          "itemType": 3,
+          "itemSubType": 17
+        },
+        {
+          "itemHash": 2402082523,
+          "itemName": "Chilonis-A",
+          "itemTypeName": "Sidearm",
+          "rawBAPKind": 37792,
+          "bucketTypeHash": 2465295065,
+          "tierType": 3,
+          "itemType": 3,
+          "itemSubType": 17
+        },
+        {
+          "itemHash": 2402082522,
+          "itemName": "Lamorak-A",
+          "itemTypeName": "Sidearm",
+          "rawBAPKind": 37793,
+          "bucketTypeHash": 2465295065,
+          "tierType": 3,
+          "itemType": 3,
+          "itemSubType": 17
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_2d16182814eee37801fb",
+      "dimension": "itemSubType",
+      "name": "raw_18",
+      "value": 18,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 10,
+      "native_type_labels": {
+        "Sword": 10
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 4100639361,
+          "itemName": "Arc Edge",
+          "itemTypeName": "Sword",
+          "rawBAPKind": 37917,
+          "bucketTypeHash": 953998645,
+          "tierType": 5,
+          "itemType": 3,
+          "itemSubType": 18
+        },
+        {
+          "itemHash": 4100639360,
+          "itemName": "Sol Edge",
+          "itemTypeName": "Sword",
+          "rawBAPKind": 37918,
+          "bucketTypeHash": 953998645,
+          "tierType": 5,
+          "itemType": 3,
+          "itemSubType": 18
+        },
+        {
+          "itemHash": 4100639363,
+          "itemName": "Void Edge",
+          "itemTypeName": "Sword",
+          "rawBAPKind": 37919,
+          "bucketTypeHash": 953998645,
+          "tierType": 5,
+          "itemType": 3,
+          "itemSubType": 18
+        },
+        {
+          "itemHash": 4100639362,
+          "itemName": "Bolt-Caster",
+          "itemTypeName": "Sword",
+          "rawBAPKind": 37920,
+          "bucketTypeHash": 953998645,
+          "tierType": 6,
+          "itemType": 3,
+          "itemSubType": 18
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    },
+    {
+      "source_id": "eqenum_4e0d8cec840c74a2a5a9",
+      "dimension": "itemSubType",
+      "name": "raw_19",
+      "value": 19,
+      "status": "Unverified; definition associations need exact native tooltip/surface witnesses.",
+      "catalog_rows": 17,
+      "native_type_labels": {
+        "Mask": 17
+      },
+      "candidate_examples": [
+        {
+          "itemHash": 571199368,
+          "itemName": "Speaker Mask",
+          "itemTypeName": "Mask",
+          "rawBAPKind": 36457,
+          "bucketTypeHash": 3448274439,
+          "tierType": 5,
+          "itemType": 0,
+          "itemSubType": 19
+        },
+        {
+          "itemHash": 2136544541,
+          "itemName": "Cryptarch Mask",
+          "itemTypeName": "Mask",
+          "rawBAPKind": 36458,
+          "bucketTypeHash": 3448274439,
+          "tierType": 5,
+          "itemType": 0,
+          "itemSubType": 19
+        },
+        {
+          "itemHash": 3813534254,
+          "itemName": "X\u00fbr Mask",
+          "itemTypeName": "Mask",
+          "rawBAPKind": 36459,
+          "bucketTypeHash": 3448274439,
+          "tierType": 5,
+          "itemType": 0,
+          "itemSubType": 19
+        },
+        {
+          "itemHash": 177212690,
+          "itemName": "Traveler Mask",
+          "itemTypeName": "Mask",
+          "rawBAPKind": 36460,
+          "bucketTypeHash": 3448274439,
+          "tierType": 5,
+          "itemType": 0,
+          "itemSubType": 19
+        }
+      ],
+      "evidence_kind": "Source inventory only; no mutable native enum inferred.",
+      "limits": "A repeated catalog label does not establish native semantics. Numeric raw labels stay unresolved until exact source/consumer mapping and native observation qualify them.",
+      "source_naming": "No explicit named enum label in the reviewed production model; this is an inventoried raw catalog number.",
+      "raw_catalog_value_only": true,
+      "runtime_obligation": "No additional per-number live test required solely from JSON occurrence. Preserve unclassified value and representative examples. Shared ItemType/ItemSubType field semantics remain a separate obligation."
+    }
+  ],
+  "shared_named_field_obligations": [
+    {
+      "field": "APIItemDefinition.ItemType",
+      "source_id": "sym_93460294cb905d9eb43b01b7",
+      "scope": "Source-qualified type classification and native association for representative installed definitions, separate from external labels and each raw catalog number."
+    },
+    {
+      "field": "APIItemDefinition.ItemSubType",
+      "source_id": "sym_42b1e5611afaa52c0c8bcb2e",
+      "scope": "Source-qualified subtype classification and native association for representative installed definitions; unknown numeric values remain inventoried without extra live obligations."
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "trial": "director-types-003",
+  "canonical_case_id": "presentation::DirectorSelection.ActivityType=575572995",
+  "parent_case_id": "presentation::DirectorSelection.ActivityType",
+  "source_ids": [
+    "sym_59af3bf9ce26a60f1a6eb68f",
+    "sym_7ff2802b92be047360ba495a"
+  ],
+  "runtime_case_id": "ENV.DirectorSelection.Nightfall.NativeCardSelection.003",
+  "status": "proposed-verified-observational",
+  "claim": "The ordinary unlocked WEEKLY NIGHTFALL STRIKE / Level42VeryHard / RecommendedLight320 card and green VANGUARD NIGHTFALL Launch are followed by exact original client C2A200 category224e8c03 paired with native parent hash6841edf8. Scoped native category/card correspondence, not functional Nightfall admission.",
+  "native_selection": {
+    "frame": 200,
+    "connection": 0,
+    "context": 94,
+    "frame_ts": 1793123255.168024,
+    "outer_payload_bytes": 28,
+    "outer_payload_sha256": "ae59452171e17f67fda4ba745d7cb1ce305f3a8200840b45cc63feafeb203731",
+    "subtype": 4,
+    "selection_raw_hex": "08f8db87c206108398ba9202",
+    "ActivityHash": 1749151224,
+    "ActivityHash_hex": "6841edf8",
+    "ActivityType": 575572995,
+    "ActivityType_hex": "224e8c03",
+    "matching_response": null
+  },
+  "native_request_context": "main-83946d21-fdc9-482e-861c-4a5996796637; conn0/context94; row3 client172.30.234.20",
+  "visual_sequence": [
+    "roster-001.png: own row3 RPCN identity ExoTitan40/300",
+    "nightfall-hover-002.png: WEEKLY NIGHTFALL STRIKE / Level42Strike / VeryHard / RecommendedLight320 / Select; no displayed lock requirement",
+    "nightfall-card-001.png: VANGUARD NIGHTFALL / StrikePlaylist, green Launch",
+    "nightfall-launch-hover-001.png: actual Launch hover",
+    "nightfall-launch-result-001.png: native SearchingIn0:01 after sole normal Launch",
+    "nightfall-launch-result-002.png: actual Weasel"
+  ],
+  "source_fixture": "Read-only stopped presentation rewards-stabilized-002.sqlite SHA5950a336ad0b952764c0c2dce0e19f1954e40a6a865b8b37783fc61be1a4e480 copied byte-identically to owned director-types-002.sqlite. All prior reconciled quest replacement,42items and18activity awards retained; no claim of clean or newly earned state.",
+  "runtime": {
+    "ppu": "Recompiler (LLVM)",
+    "spu": "Recompiler (LLVM)",
+    "renderer": "Vulkan",
+    "profile_same_before_after": true,
+    "server_binary_sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+    "custom_rpcs3_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "actual_boot_pid": 161994,
+    "log": "RPCS3.closed.log",
+    "log_sha256": "f3d9368c9bf9b6edf703d92b9001e842d1c0d6bb1a29cd6de7ea97d40b47999d",
+    "account": "generated-destination",
+    "character": "generated-destination:titan-light8",
+    "character_key": "2000000011f35ec8",
+    "owned_rpcn_row": 3,
+    "only_controller": "environment"
+  },
+  "separate_functional_bug": {
+    "id": "ENV.BUG.NightfallParentAdmission.003",
+    "summary": "Valid native Vanguard Nightfall parent rejected before concrete child/admission profile selection.",
+    "actual_error": "unsupported strike activity 1749151224: world admission profile unavailable",
+    "source_boundary": "Same Session.handleDirector exact-selection/Catalog/Mission guard before matchmaking rejects this ordinary Vanguard Nightfall parent; no matching-context C2B or child/world admission. No particular failed predicate member instrumented.",
+    "response": "No matching-context C2B; native Weasel. No mission/world admission.",
+    "no_fix_or_retry": true
+  },
+  "limits": [
+    "No ActivityType-only causal contrast; native parent ActivityHash6841edf8 covaries with category.",
+    "Card recommends320 while this existing fixture is300; native Select and green Launch were allowed. No general minimum-Light/eligibility threshold inferred.",
+    "Displayed frontend subtitle StrikePlaylist is distinct from exact native field2=224e8c03.",
+    "No child strike choice, rotating challenge, modifiers, matchmaking, rewards, Nightfall completion or loop success established."
+  ],
+  "cleanup": "Owned emulator161994 and server stopped. Original launcher/profile/RPCN bytes and original fixture unchanged; raw closed trace/images/logs preserved. No runtime retry, source patch or direct guest-memory/model write.",
+  "artifacts": [
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-003/server/traces-run-001/decrypted_bap.jsonl",
+      "relative_path": "server/traces-run-001/decrypted_bap.jsonl",
+      "bytes": 172533,
+      "sha256": "6dc9382ffc0f38cb1b28017e285d3297e1dfcc0bf5516370ee4164ec43f2e82e"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-003/server/native-selections-closed.json",
+      "relative_path": "server/native-selections-closed.json",
+      "bytes": 903,
+      "sha256": "0e115b72fd417cbfae1021fa7ad7a5545444a45b8bf551ac2c3026c24b5642cf"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-003/server/server-stdout-closed.log",
+      "relative_path": "server/server-stdout-closed.log",
+      "bytes": 3805,
+      "sha256": "eeb4da159e20d3d11fc9f11fba0d191e43299bf8325c8d19aa0f9226e4f75e9e"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-003/server/parent-refusal-source-review.json",
+      "relative_path": "server/parent-refusal-source-review.json",
+      "bytes": 749,
+      "sha256": "2cec53031ba3d3e800334f64a0e7906c775a3e28d6308528040d7ee36cb21a1b"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-003/setup/receipt.json",
+      "relative_path": "setup/receipt.json",
+      "bytes": 2744,
+      "sha256": "93e83fa684a54c6ab756c2e49dc5da1191dd06fde0311f901fd393fb9fae392f"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-003/setup/closed-receipt.json",
+      "relative_path": "setup/closed-receipt.json",
+      "bytes": 1071,
+      "sha256": "9d3b6caf1253294b68ff9cc56ed2fa4c6fbd0ae561c199dc0eed999f1dbff6cd"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-003/client/runtime-qualification-closed.json",
+      "relative_path": "client/runtime-qualification-closed.json",
+      "bytes": 844,
+      "sha256": "c83ce50a54f9ad9c86d6f1ca9c277ed5189232e072161592f1cfc6e1a699f5bd"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-003/client/roster-001.png",
+      "relative_path": "client/roster-001.png",
+      "bytes": 718912,
+      "sha256": "f8ef07bbb1a17ec87df68ff89ba69666374f55c58437cdf9ece65f24c033fef5"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-003/client/nightfall-hover-002.png",
+      "relative_path": "client/nightfall-hover-002.png",
+      "bytes": 1177714,
+      "sha256": "cfa5ae06ac0c44d44276f4f66611be93d298bbcb82fe78cccbf34ce490e7805d"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-003/client/nightfall-card-001.png",
+      "relative_path": "client/nightfall-card-001.png",
+      "bytes": 947085,
+      "sha256": "e53ef6d92ae2d2a981ec39ffc615fef9b57e3fe97648a17bc50cebfd9016130c"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-003/client/nightfall-launch-hover-001.png",
+      "relative_path": "client/nightfall-launch-hover-001.png",
+      "bytes": 925594,
+      "sha256": "de2fe0dd62798d8d406a834b100ada7b5ba24ea43bdd166909df1f48df2b6c3c"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-003/client/nightfall-launch-result-001.png",
+      "relative_path": "client/nightfall-launch-result-001.png",
+      "bytes": 912068,
+      "sha256": "145deb2eaf010c321dac167099acd8efa8e87ff4999784b75040eaee12a3c637"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-003/client/nightfall-launch-result-002.png",
+      "relative_path": "client/nightfall-launch-result-002.png",
+      "bytes": 37707,
+      "sha256": "3677830e820a359db586c14709d7754807779295be0438f1571e2ad48ddf2064"
+    }
+  ]
+}

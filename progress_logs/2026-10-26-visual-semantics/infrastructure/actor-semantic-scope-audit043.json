@@ -1,0 +1,315 @@
+{
+  "id": "actor-current-semantic-scope-audit043",
+  "review_owner": "actors",
+  "scope": "Exact PlayerCore family_0d5d4da9eb431b79 plus concrete remaining internal publication adapters; no broad unknown-value sweep.",
+  "family_dispositions": [
+    {
+      "owner_row": 242,
+      "case_id": "actors::go.bap.PlayerCore.ContentOrdinal",
+      "source_id": "sym_1cfa76772e4bfc48dff7c128",
+      "symbol": "PlayerCore.ContentOrdinal",
+      "current_classification": "lane",
+      "recommended_classification": "lane",
+      "runtime_status": "not-run",
+      "decision": "Retain lane: ContentOrdinal has an explicit loaded-content role and current packed-Current>>3/epoch/Ready/Started validation. It is not a Director activity ID or general world-reference ordinal."
+    },
+    {
+      "owner_row": 243,
+      "case_id": "actors::go.bap.PlayerCore.DefinitionHash",
+      "source_id": "sym_0ab58f5c2a101ed069b57d0c",
+      "symbol": "PlayerCore.DefinitionHash",
+      "current_classification": "lane",
+      "recommended_classification": "lane",
+      "runtime_status": "not-run",
+      "decision": "Retain lane: a current named definition-reference claim and explicit root2212 decision remain. A concrete field+4 native reader/meaning is still unresolved;091 full-state pointer/copy evidence does not supply one. Do not erase that claim or manufacture a hash-domain trial."
+    },
+    {
+      "owner_row": 244,
+      "case_id": "actors::go.bap.PlayerCore.Unknown08",
+      "source_id": "sym_3b4ac4dd2e895b814e63d916",
+      "symbol": "PlayerCore.Unknown08",
+      "current_classification": "lane",
+      "recommended_classification": "lane",
+      "runtime_status": "not-run",
+      "decision": "Retain lane: current Ready() returns Unknown08 and primary readiness/lifecycle/admission consumers use it. Offset spelling does not erase this claimed role. Ready staying true during death limits its meaning; no generic alive flag."
+    },
+    {
+      "owner_row": 245,
+      "case_id": "actors::go.bap.PlayerCore.Unknown09",
+      "source_id": "sym_a2661588816471856d067068",
+      "symbol": "PlayerCore.Unknown09",
+      "current_classification": "lane",
+      "recommended_classification": "lane",
+      "runtime_status": "not-run",
+      "decision": "Retain lane: current Started() returns Unknown09 with concrete readiness/lifecycle consumers. Offset spelling does not erase the claim or supply a new visual result."
+    },
+    {
+      "owner_row": 246,
+      "case_id": "actors::go.bap.PlayerCore.Unknown0A",
+      "source_id": "sym_13945569b08336c797eb42af",
+      "symbol": "PlayerCore.Unknown0A",
+      "current_classification": "lane",
+      "recommended_classification": "lane",
+      "runtime_status": "not-run",
+      "decision": "Retain lane: exact original hardware death/respawn-correlated+0a is used by current incident/owner/Current/sequence-qualified lifecycle logic. It is corroboration, not a universal dead getter. Existing owner numeric-name exclusion is stale against root19; effective current case is already lane."
+    }
+  ],
+  "prior_exact_scope_records": [
+    {
+      "line": 19,
+      "record_sha256": "7262d707eeae00b5c56a664ae3b7ff8b3f44fe17fd2e5271c893e1aaf26523b5",
+      "source_id": "sym_13945569b08336c797eb42af",
+      "symbol": "PlayerCore.Unknown0A",
+      "classification": "lane",
+      "reason": "mission_player_lifecycle.go explicitly uses raw0A to corroborate death in the admitted current life. Retain contextual death correlation; do not invent a universal dead getter."
+    },
+    {
+      "line": 20,
+      "record_sha256": "6d7d23f0d35bf18de81b39f30b2de78caee865e0ba7c8aaa76674b4b08b7a469",
+      "source_id": "sym_3b4ac4dd2e895b814e63d916",
+      "symbol": "PlayerCore.Unknown08",
+      "classification": "lane",
+      "reason": "Ready()/Started() below the codec explicitly name these admission bits; Unknown storage spelling does not remove the named lifecycle claim. Link to admission/lifecycle scenario, not color/model mutation."
+    },
+    {
+      "line": 21,
+      "record_sha256": "aeeac605df57c3ea17c12074137e01c10f07d7caab7723fda316952f0810cb75",
+      "source_id": "sym_a2661588816471856d067068",
+      "symbol": "PlayerCore.Unknown09",
+      "classification": "lane",
+      "reason": "Ready()/Started() below the codec explicitly name these admission bits; Unknown storage spelling does not remove the named lifecycle claim. Link to admission/lifecycle scenario, not color/model mutation."
+    },
+    {
+      "line": 2211,
+      "record_sha256": "5610a8d7f1973694f833381ae6e9220c170fc84a8e0c6ba797f0469bbd4de6f8",
+      "source_id": "sym_1cfa76772e4bfc48dff7c128",
+      "symbol": "PlayerCore.ContentOrdinal",
+      "classification": "lane",
+      "reason": "Shared authority/sensed core encodes a signed32 loaded-content ordinal. Primary lifecycle validation requires it equal current packed slice>>3 together with Ready/Started and matching generation/epoch. This is not a Director activity short ID, world-load reference Ordinal or entity key. Source consumer is concrete; independent native visible/loaded-content meaning stays scoped/pending."
+    },
+    {
+      "line": 2212,
+      "record_sha256": "95e83ad577f1285fb28099fec567534a6dd51245490d92f11147c3e2a8b7407e",
+      "source_id": "sym_0ab58f5c2a101ed069b57d0c",
+      "symbol": "PlayerCore.DefinitionHash",
+      "classification": "lane",
+      "reason": "Shared core serializes raw32 definition hash independently of ContentOrdinal; constructors retain EmptyDefinitionHash. The decoder preserves it but inspected lifecycle consumers compare ordinal/readiness rather than this hash. Preserve the named definition-reference claim pending a concrete native reader, not an unserved exclusion or content-hash sweep."
+    }
+  ],
+  "family_limits": [
+    "No change to any five statuses/N, case/source IDs, current lane classification or native acceptance.",
+    "DefinitionHash remains a named unresolved claim;091 does not qualify its+4 consumer.",
+    "Unknown08/09 are current Ready/Started claims and Unknown0A retains only the incident-scoped correlation. No invented generic readiness/dead getter or isolated flag trial.",
+    "Unknown0B/0C remain unknown:091 copies them to other rows but establishes no independently named meaning."
+  ],
+  "exact_new_classification_proposals": [
+    {
+      "owner_row": 272,
+      "case_id": "actors::go.bap.storySensorCommand.PlayerTokens",
+      "source_id": "sym_262e4b777b5f0c51e3793f4e",
+      "symbol": "storySensorCommand.PlayerTokens",
+      "current_classification": "lane",
+      "proposed_classification": "supporting-publication-policy",
+      "role": "Internal typed F12 publication adapter. A nonnil request replaces currentMissionPlayer.ObjectTokens with a cloned explicit vector, preserving the remaining current player state; nonnil empty clears it. Nil does not select this adapter. There is no additional native PlayerTokens field or Boolean; only the existing PlayerSensorState.ObjectTokens vector is serialized.",
+      "native_leaf_case_ids": [
+        "actors::go.bap.PlayerSensorState.ObjectTokens"
+      ],
+      "source_edges": [
+        "v2/internal/bap/story_command_state.go:storySensorCommand.PlayerTokens",
+        "v2/internal/bap/story_projection.go:projectStoryCommands nonnil PlayerTokens branch and currentMissionPlayer",
+        "v2/internal/bap/player_sensor_state.go:PlayerSensorState.write ObjectTokens count+values"
+      ],
+      "existing_behavior_test_read": "TestStoryPlayerTokenUpdatePreservesCurrentPlayer",
+      "runtime_status_held": "not-run",
+      "native_leaf_scopes_held": [
+        {
+          "case_id": "actors::go.bap.PlayerSensorState.ObjectTokens",
+          "status": "verified-causal"
+        }
+      ]
+    },
+    {
+      "owner_row": 273,
+      "case_id": "actors::go.bap.storySensorCommand.ActorArguments",
+      "source_id": "sym_fd746acdb6261fcc0459e4ed",
+      "symbol": "storySensorCommand.ActorArguments",
+      "current_classification": "lane",
+      "proposed_classification": "supporting-publication-policy",
+      "role": "Internal typed F2 retained-configuration adapter. actorNamedArgumentState requires an allocated enabled actor, clones route slices, validates finite unique named arguments/capacity4 and updates named entries while retaining unrelated entries/fields. Ordinary command normalization retains allocation and advances the real route update marker when consumed inputs change. There is no additional native ActorArguments field; serialization is existing ActorRouteState.Arguments/Name/Values plus its ordinary marker.",
+      "native_leaf_case_ids": [
+        "actors::go.bap.ActorRouteState.Arguments",
+        "actors::go.bap.ActorRouteArgument.Name",
+        "actors::go.bap.ActorRouteArgument.Values"
+      ],
+      "source_edges": [
+        "v2/internal/bap/story_command_state.go:storySensorCommand.ActorArguments",
+        "v2/internal/bap/story_projection.go:projectStoryCommands exclusive ActorArguments adapter",
+        "v2/internal/bap/actor_named_arguments.go:actorNamedArgumentState",
+        "v2/internal/bap/guardian_command_state.go:ActorSensorState route normalization",
+        "v2/internal/bap/actor_route_revision.go:normalizeActorRoute"
+      ],
+      "existing_behavior_tests_read": [
+        "TestActorNamedPhasePreservesLiveAuthority",
+        "TestActorNamedArgumentsRejectInvalidOrUnownedWrites"
+      ],
+      "runtime_status_held": "not-run",
+      "native_leaf_scopes_held": [
+        {
+          "case_id": "actors::go.bap.ActorRouteState.Arguments",
+          "status": "verified-causal"
+        },
+        {
+          "case_id": "actors::go.bap.ActorRouteArgument.Name",
+          "status": "verified-observational"
+        },
+        {
+          "case_id": "actors::go.bap.ActorRouteArgument.Values",
+          "status": "verified-causal"
+        }
+      ]
+    }
+  ],
+  "owner_metadata_reconciliation_recommended": {
+    "owner_row": 246,
+    "source_id": "sym_13945569b08336c797eb42af",
+    "existing_root_scope_line": 19,
+    "reason": "The owner row still says excluded_unresolved_numeric_name/claimed_meaning null; current root scope and actual source explicitly retain the incident-corroboration claim. Reconcile only this metadata after review, preserving the complete old assessment. Effective classification/status/count already remain lane/N; no new visual claim or unknown-to-verified promotion."
+  },
+  "other_neutral_receipt_candidates_checked_held": [
+    {
+      "rows": [
+        137,
+        374
+      ],
+      "classification": "already source-binding/supporting-retained-input",
+      "reason": "AppliedCommandRevision command watermark and public capture ResetRevision receipt have exact prior source-only decisions; no repeat receipt/widget/native trial."
+    },
+    {
+      "rows": [
+        264,
+        265,
+        266,
+        267,
+        268,
+        269,
+        270,
+        271,
+        274,
+        275,
+        276,
+        277
+      ],
+      "classification": "already excluded supporting command/publication metadata",
+      "reason": "Role/registry/name/family/state, restart/resume, retained world, device adapters and timer deadline/sample annotations retain their existing source decisions; no duplicate source proposal."
+    },
+    {
+      "rows": [
+        282,
+        300,
+        316
+      ],
+      "classification": "already supporting authored binding/validation",
+      "reason": "NameHash/member identities already have exact source-only binding roles; no content-ID trial or repeated contract."
+    },
+    {
+      "owner_row": 7,
+      "source_id": "sym_f6f96d235cf23f053f29c6ce",
+      "case_id": "actors::go.bap.ActorRouteState.Unknown00",
+      "classification_held": "unknown",
+      "reason": "Current normalizeActorRoute and accepted097 establish an equality-invalidated native input marker, so spelling alone is insufficient for a blanket unknown argument. Root097 explicitly accepted producer-fix validation with no canonical case grade. Owner confirms no separate row7 name/scope adjudication; report the concrete role as an anomaly for separate root source disposition, without a new grade/rename/runtime here."
+    }
+  ],
+  "read_only_projection_only_adapters": {
+    "captured_master_sha256": "fa2420052151f5e9cbdae31d120ffab8233c8ed662535023d4dc8c38bf86f134",
+    "case_count_held": 3236,
+    "eligible_pending_before": 202,
+    "eligible_pending_after_if_only_two_adapters": 200,
+    "all_IDs_statuses_order_and_other_case_fields_held": true,
+    "no_generated_output_written": true,
+    "note": "Pending root402/403 batches remain separate; these counts describe only the pinned current master."
+  },
+  "validation": "Read actual source branches, existing meaningful tests (not run), current master/owner/root decisions, original hardware correlation, and reused091 native span bytes. No Go/runtime/source edit or new native experiment.",
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/inventory.json",
+      "sha256": "84ef826a508c3dceac981b125703eb50b1690a26157d0e7203a0f4354fb05cc2",
+      "bytes": 627825
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/inventory/master-cases.jsonl",
+      "sha256": "fa2420052151f5e9cbdae31d120ffab8233c8ed662535023d4dc8c38bf86f134",
+      "bytes": 8558175
+    },
+    {
+      "path": "v2/internal/bap/player_sensor_state.go",
+      "sha256": "443c30c5c83ace30ae42238b434f1f5c45a54e375728f26aba6ad18da2ca6de9",
+      "bytes": 6925
+    },
+    {
+      "path": "v2/internal/bap/mission_player_lifecycle.go",
+      "sha256": "612d8e8a10df015dcbfb8b4492debbc7581aa3fe9bad702aee402297004297d0",
+      "bytes": 11229
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_player.go",
+      "sha256": "6c8c62c5f4dc4ecdd84e28e5ea7f938ba5cf504f375e95be2e65a6ee177d4524",
+      "bytes": 9131
+    },
+    {
+      "path": "v2/internal/bap/story_command_state.go",
+      "sha256": "3c0f0db14a58eb89b2205482f3199b36d04eacfa5fce1418313c1793c0c90fec",
+      "bytes": 7373
+    },
+    {
+      "path": "v2/internal/bap/story_projection.go",
+      "sha256": "76bca9c14e5d36ac08b12a32f50f5dbba8cb424711846d599965081f8e161372",
+      "bytes": 17805
+    },
+    {
+      "path": "v2/internal/bap/actor_named_arguments.go",
+      "sha256": "5e8db3682ef610a6b8c20e099e2c99bc5e4d17c399cadf29721f108427ca2c09",
+      "bytes": 1973
+    },
+    {
+      "path": "v2/internal/bap/actor_route_revision.go",
+      "sha256": "9879967d72ae3bb3991e257c818c4d9fc4cfcf768f98f897af8f3fce902a5425",
+      "bytes": 1484
+    },
+    {
+      "path": "v2/internal/bap/guardian_command_state.go",
+      "sha256": "354b6a461404e0e6238c99a14c16f16d453ef5d0fe62edf24a344969e1d18712",
+      "bytes": 14679
+    },
+    {
+      "path": "v2/internal/bap/story_generation_test.go",
+      "sha256": "d8816848a4b57d75de229be0b7037e2accf6dc4d92c3803429478cc726dcee24",
+      "bytes": 10205
+    },
+    {
+      "path": "v2/internal/bap/actor_named_arguments_test.go",
+      "sha256": "998afd2ac47cd50d5e588e84e1581dedfb0d54b1ce63e22d9f035aceec140dcf",
+      "bytes": 4033
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/full-state-consumer-boundary091.json",
+      "sha256": "21c3166bd097f7193f311637525b51aa96fbea99eae1fb2459a641e23d645a8e",
+      "bytes": 7456
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/full-state-caller-spans091.json",
+      "sha256": "3e4ed3a3d3e8891ae1572b0537bdde064176cfb068cd3dcc55a9634f569bb3b7",
+      "bytes": 10915
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/shared-re/hardware-player-lifecycle-flags.json",
+      "sha256": "f8f000abb8b2fa3f0541f3760d0bff2a964bd2121ea35fb6c3bc4a404c9429c9",
+      "bytes": 7461
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/root-marker-runtime-review097.json",
+      "sha256": "171be64fbac020649de7aad9b67a42f8b1343eba8560fea3a5d943ac09fbd84c",
+      "bytes": 955
+    }
+  ],
+  "no_owner_inventory_ledger_source_builder_or_runtime_write": true
+}

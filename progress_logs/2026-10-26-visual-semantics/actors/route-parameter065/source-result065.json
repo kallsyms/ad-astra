@@ -1,0 +1,135 @@
+{
+  "id": "route-parameter065-installed-binding",
+  "status": "finite source/installed-table prerequisites qualified; all native/visual statuses held",
+  "exact_cases": [
+    "actors::go.bap.ActorRouteState.Reference",
+    "actors::go.bap.ActorRouteState.Operation"
+  ],
+  "current_name": "ActorRouteState.ParameterIndex; legacy JSON Operation",
+  "inherited_source": "infrastructure/actor-route-parameter-index001/native-source001.json; accepted naming proof reused, not a new native result",
+  "new_source_findings": [
+    "Family56 reference resolves its registered resource then reads the definition reference;212508..21250c constructs an offset ending at definition+44. That exact CPS tail supplies the indexed float table read by241814.",
+    "Exit67/config80d00374 has two float entries[0,4] and7position/quaternion controls; indices0/1 are legal for this exact table. Entry66/config80d00373 has onefloat0 and one pose; index1 is not established in-bounds there.",
+    "Position output is241864\u21922412b0. Its four-control-point cubic basis is read from canonical240900..24093f. It clamps the segment and local interpolation input; index0/1 on exit67 select distinct analytical positions separated30.957269m. These are not first/last raw control points.",
+    "F2pilot6/memberhash6dcfb1b9 and parentF1:5 resolve through direct registered definitions. Parent definition80d0042a contains that exact member with sole template80d0bf36 in each of3candidate tiers. No unrelated candidate or model is substituted.",
+    "2565fc gets actor controller+174, resolves its entity via21b200, walks entity+2c parent links via147574 and passes the resulting top-level root to147838. That recipient writes both vector slots+80/+90 and invokes the existing downstream transform update when its guard is present. Actual full-handle/body/root joins remain a future live condition."
+  ],
+  "installed_candidate": {
+    "registry": "420903e4",
+    "map": 18,
+    "Current": 144,
+    "pilot": "F2:6/sq_dropship_base__pilot",
+    "parent": "F1:5/sq_dropship_base",
+    "arrival": "F56:66/cps_dropship_base_entry/config80d00373",
+    "exit": "F56:67/cps_dropship_base_exit/config80d00374",
+    "entity_template": "80d0bf36",
+    "index_predictions": [
+      {
+        "index": 0,
+        "parameter": 0.0,
+        "analytic_position": [
+          499.1221618652344,
+          -461.207275390625,
+          15.102352142333984
+        ]
+      },
+      {
+        "index": 1,
+        "parameter": 4.0,
+        "analytic_position": [
+          472.89154052734375,
+          -475.79534912109375,
+          22.684906005859375
+        ]
+      }
+    ],
+    "predicted_separation": 30.95726916300369
+  },
+  "canonical_and_project_identity": {
+    "canonical_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "original_project_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+    "manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "all11_new_relevant_PT_LOAD_spans_byte_equal": true,
+    "catalog_source_pins_independently_matched": [
+      "80d00260",
+      "80d00348",
+      "80d00373",
+      "80d00349",
+      "80d00374",
+      "80d00355",
+      "80d0037b",
+      "80d00354",
+      "80d0045e"
+    ],
+    "catalog_path": "v2/internal/bap/content/exclusion-zone_sensor_catalog.json",
+    "catalog_sha256": "f90bd53d26503443efd6a831bdd3709b27fce2c2e2d0d7798b69eae25b89969c",
+    "ghidra": {
+      "project": ".d1/ghidra-v124-headless/destiny_v124.gpr",
+      "policy": "Existing/readOnly/noanalysis/maxCPU2,3addresses, exit0, no save/import/definition changes; lease released.",
+      "log_path": ".d1/runlogs/route-parameter065/ghidra-query001.log",
+      "log_sha256": "0d867c6c041a285a9561429a7066a536a23c482289d4c550083bd8194bbbdcc5",
+      "results": [
+        {
+          "mode": "decompile",
+          "program": "EBOOT.elf",
+          "executable_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+          "language": "PowerPC:BE:64:A2ALT-32addr",
+          "function_count": 49611,
+          "policy": "read-only query; no program mutation APIs"
+        },
+        {
+          "requested": "002123c4",
+          "resolved": "002123c4",
+          "function": "FUN_002123c4",
+          "entry": "002123c4",
+          "status": "complete",
+          "decompilation_sha256": "01dd13ae02917b8b1b1bd612883fe1de9671f36274a454ba9809bae21d62d490",
+          "limit": "Existing function boundary truncates at shared ABI save helper; no semantic or absence claim from decompilation."
+        },
+        {
+          "requested": "00241990",
+          "resolved": "00241990",
+          "function": "FUN_00241990",
+          "entry": "00241990",
+          "status": "complete",
+          "decompilation_sha256": "715078a016597c39c7a912c3b6245bf40b7cd378bae56fdcd48716864f88f0fd",
+          "limit": "Existing function boundary truncates at shared ABI save helper; no semantic or absence claim from decompilation."
+        },
+        {
+          "requested": "00147838",
+          "resolved": "00147838",
+          "function": "FUN_00147838",
+          "entry": "00147838",
+          "status": "complete",
+          "decompilation_sha256": "affcace78e136ca114e4db45254c0775b915d9b307c3a28e88f16ebc32849bdf",
+          "limit": "Existing function boundary truncates at shared ABI save helper; no semantic or absence claim from decompilation."
+        }
+      ]
+    }
+  },
+  "scope_limits": [
+    "Predictions analytically reproduce endpoint selection of the native cubic formula; they are not bit-exact live VMX output samples.",
+    "Parameter values0/4 are curve inputs, not asserted seconds, waypoints, speed or retail action labels.",
+    "Entry66 has one float0; no in-bounds index1 claim. Current approach producer is not itself an installed-domain proof.",
+    "Actor\u2192root traversal can select a parent root. A future trial must requalify full actor/entity/root handles, template, generation, current scene and actual visible ship.",
+    "No renderer/draw, safe player landing or arbitrary route/reference proof; template and engine transform are the grounded prospective recipient.",
+    "No code fix or runtime meaning from the current arrival approach index1 is accepted here; it is outside this installed singleton table and not the proposed contrast.",
+    "No native field grade, source classification/owner inventory change, live publication, new learned pose or earned mission progression.",
+    "Ordinary transport script can publish route/commands/passengers and eventually retire this body; a live isolated contrast must keep that automation separate, not silently mask a changed generation or claim its motion as the field effect."
+  ],
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/route-parameter065/next-offline-proposal001.json",
+      "sha256": "b34d53281ff33a36533b1edb177183e21a68141e74e79a861670b10e37c172c2"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/route-parameter065/investigate065.py",
+      "sha256": "43cb22edfbe2205a8a8b2477eef4dd49c56bcf92b8d6e79020de4fe3243f6469"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/route-parameter065/installed-source065.json",
+      "sha256": "e6852b5e8a1f8bac966436e9e37fcf02758512f76558279d1da9f137148a329c"
+    }
+  ],
+  "reproduce": "python3 actors/route-parameter065/investigate065.py --tag-dir EXACT_EXISTING_TAGS --extra-tag-dir TWO_EXACT_EXTRACTS --elf CANONICAL_CA --original-elf E7F_ORIGINAL --output NEW.json"
+}

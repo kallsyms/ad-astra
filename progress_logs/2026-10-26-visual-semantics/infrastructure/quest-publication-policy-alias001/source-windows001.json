@@ -1,0 +1,98 @@
+{
+  "kind": "selected-current-source-windows",
+  "whole_file_pins": [
+    {
+      "path": "v2/internal/db/quest_progress.go",
+      "sha256": "371a18a5289914e852d19f73ec21414e3459e88f4dc79cfc562db7df265c29af",
+      "size_bytes": 12717
+    },
+    {
+      "path": "v2/internal/bap/item_received.go",
+      "sha256": "3fab2b54bd3f8e023b8c351669e7ebcd7521e2b54c9a38d2ebd6d2fd3c7bb754",
+      "size_bytes": 1285
+    },
+    {
+      "path": "v2/internal/bap/inventory_mutation.go",
+      "sha256": "ce74cb820375a32dda0a028aa200ae1feeb114cae896e54850d2eb0ae99fa74e",
+      "size_bytes": 5135
+    },
+    {
+      "path": "v2/internal/debugapi/server.go",
+      "sha256": "ace74e018c415a7dc4a428ce7f3b5ed3b27110b86135e4bf7d2a6a6e1827bf51",
+      "size_bytes": 82198
+    }
+  ],
+  "windows": [
+    {
+      "path": "v2/internal/db/quest_progress.go",
+      "start_line": 41,
+      "end_line": 49,
+      "text": "// Trusted gameplay/admin input. Client incidents must first be validated by\n// their gameplay handler. An event ID names one award for one quest instance.\ntype QuestProgressMutation struct {\n\tCharacterID      string                 `json:\"character_id\"`\n\tRuntimeKeyHex    string                 `json:\"runtime_key_hex\"`\n\tEventID          string                 `json:\"event_id\"`\n\tMode             string                 `json:\"mode\"` // set or increment; unspecified objectives are preserved\n\tObjectives       []QuestObjectiveChange `json:\"objectives\"`\n\tExpectedRevision *int64                 `json:\"expected_revision,omitempty\"`\n",
+      "sha256": "b05e7d5d33e21ccac0bc534a974ac642cb4059602ab3f04fd46c0dc3a24bf63d"
+    },
+    {
+      "path": "v2/internal/db/quest_progress.go",
+      "start_line": 155,
+      "end_line": 164,
+      "text": "\t\treturn fail(fmt.Errorf(\"one to eight objective changes required\"))\n\t}\n\tinput.Objectives = append([]QuestObjectiveChange(nil), input.Objectives...)\n\tsort.Slice(input.Objectives, func(i, j int) bool { return input.Objectives[i].Hash < input.Objectives[j].Hash })\n\tfor i, o := range input.Objectives {\n\t\tif o.Hash == 0 || o.Value < 0 || (i > 0 && input.Objectives[i-1].Hash == o.Hash) {\n\t\t\treturn fail(fmt.Errorf(\"invalid or duplicate objective change\"))\n\t\t}\n\t}\n\trequest, _ := json.Marshal(input)\n",
+      "sha256": "01c2edd59ed790bf3acae4d597ba2df65c9d14382defb218b536ce796549fd3f"
+    },
+    {
+      "path": "v2/internal/db/quest_progress.go",
+      "start_line": 239,
+      "end_line": 266,
+      "text": "\t}\n\t// Legacy captured progress is not a database baseline. Require an explicit\n\t// complete starting snapshot rather than silently zeroing other objectives.\n\tif state.Revision == 0 && (input.Mode != \"set\" || len(input.Objectives) != len(def.Objectives)) {\n\t\treturn fail(fmt.Errorf(\"initialize quest with mode set and every defined objective\"))\n\t}\n\tfor _, change := range input.Objectives {\n\t\tslot := -1\n\t\tfor i, objective := range def.Objectives {\n\t\t\tif objective.Hash == change.Hash {\n\t\t\t\tslot = i\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t\tif slot < 0 {\n\t\t\treturn fail(fmt.Errorf(\"objective %d does not belong to quest %s\", change.Hash, def.Name))\n\t\t}\n\t\tvalue := int64(change.Value)\n\t\tif input.Mode == \"increment\" {\n\t\t\tvalue += int64(state.Values[slot])\n\t\t}\n\t\tif value > int64(def.Objectives[slot].Target) {\n\t\t\tvalue = int64(def.Objectives[slot].Target)\n\t\t}\n\t\tstate.Values[slot] = int32(value)\n\t}\n\tstate.Revision++\n\tstate.UpdatedAt = time.Now().UTC().Format(time.RFC3339Nano)\n",
+      "sha256": "d9d53c6066e79fe05e7c626fa13313205bc9ff85dac395b3fea51c5c02fcdc1a"
+    },
+    {
+      "path": "v2/internal/bap/item_received.go",
+      "start_line": 9,
+      "end_line": 31,
+      "text": "type ItemReceivedBundleInput struct {\n\tParentKeyHex          string\n\tSequence              uint32\n\tRuntimeKeyHex         string\n\tRawBAPKind            uint16\n\tMarker                string\n\tSelectedReferenceMode string\n\tNextItemOrder         uint32\n\tSelectedReferenceSlot *int\n}\n\nfunc normalizeItemReceivedSelectedReferenceMode(mode string) string {\n\tswitch normalizeDebugMarker(mode) {\n\tcase \"\", \"current\", \"owned\":\n\t\treturn \"current\"\n\tdefault:\n\t\treturn normalizeDebugMarker(mode)\n\t}\n}\n\nfunc NormalizeItemReceivedSelectedReferenceMode(mode string) string {\n\treturn normalizeItemReceivedSelectedReferenceMode(mode)\n}\n",
+      "sha256": "0c4cdac65cd1cf21b04ceb4e30cfe597b43fed4cc90f7bf30bc8925af68e5dc2"
+    },
+    {
+      "path": "v2/internal/bap/item_received.go",
+      "start_line": 45,
+      "end_line": 50,
+      "text": "\nfunc normalizeDebugMarker(marker string) string {\n\ttext := strings.ToLower(strings.TrimSpace(marker))\n\ttext = strings.ReplaceAll(text, \" \", \"_\")\n\ttext = strings.ReplaceAll(text, \"-\", \"_\")\n\treturn text\n",
+      "sha256": "86e7f8ef0dd83d2508b66400ec8b08a4dbdd0d5303c991171132cc1e428d1b69"
+    },
+    {
+      "path": "v2/internal/bap/inventory_mutation.go",
+      "start_line": 10,
+      "end_line": 23,
+      "text": "// InventoryMutation identifies a committed mutation. The event never supplies\n// an inventory snapshot: current references, rolls, progression and account\n// state are loaded by the same serializers used at character selection.\ntype InventoryMutation struct {\n\tCharacterID           string `json:\"character_id\"`\n\tParentKeyHex          string `json:\"parent_key_hex\"`\n\tOldRuntimeKeyHex      string `json:\"old_runtime_key_hex\"`\n\tRuntimeKeyHex         string `json:\"runtime_key_hex\"`\n\tRawBAPKind            uint16 `json:\"raw_bap_kind\"`\n\tSequence              uint32 `json:\"sequence\"`\n\tMarker                string `json:\"marker\"`\n\tSelectedReferenceMode string `json:\"selected_reference_mode\"`\n}\n\n",
+      "sha256": "5802f421660c7988caa22e769d6682eccfb91bd87a351787c553855d777d9503"
+    },
+    {
+      "path": "v2/internal/bap/inventory_mutation.go",
+      "start_line": 36,
+      "end_line": 50,
+      "text": "\tif mutation.ParentKeyHex != \"\" {\n\t\tparent, e := parseHexUint64(mutation.ParentKeyHex)\n\t\towned, e2 := parseHexUint64(account.ParentKeyHex)\n\t\tif e != nil || e2 != nil || parent != owned {\n\t\t\treturn nil, ResourceList{}, fmt.Errorf(\"mutation parent does not own character\")\n\t\t}\n\t}\n\tscoped, err := store.WithAccount(ctx, account.ID)\n\tif err != nil {\n\t\treturn nil, ResourceList{}, err\n\t}\n\tpayload, err := BuildCharacterInvestmentResources(ctx, scoped, character.ID, mutation.Sequence, false)\n\tif err != nil {\n\t\treturn nil, ResourceList{}, err\n\t}\n",
+      "sha256": "1c6f5256fdb3ded768561fe7402fa6f46c7dc63ca982b849f0188d3d14baa737"
+    },
+    {
+      "path": "v2/internal/bap/inventory_mutation.go",
+      "start_line": 107,
+      "end_line": 142,
+      "text": "\nfunc (s *Session) pushInventoryMutation(ctx context.Context, mutation InventoryMutation) error {\n\tif s.server == nil || s.server.Store == nil {\n\t\treturn fmt.Errorf(\"inventory mutation requires a database\")\n\t}\n\tif s.role == \"activity\" {\n\t\treturn nil\n\t}\n\t_, character, err := s.server.selectedAccount(ctx)\n\tif err != nil {\n\t\treturn err\n\t}\n\tif mutation.CharacterID != character.ID {\n\t\treturn fmt.Errorf(\"inventory event does not target the selected character\")\n\t}\n\tif mutation.SelectedReferenceMode != \"\" && NormalizeItemReceivedSelectedReferenceMode(mutation.SelectedReferenceMode) != \"current\" {\n\t\treturn fmt.Errorf(\"historical/sparse item-reference modes are retired; publish current owned state\")\n\t}\n\tif mutation.Sequence == 0 {\n\t\tmutation.Sequence, err = s.nextResourceSeq(ctx)\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t}\n\tif err := s.server.Store.DeliverPendingStackAwards(ctx, mutation.CharacterID); err != nil {\n\t\treturn err\n\t}\n\tpayload, _, err := BuildInventoryMutationResources(ctx, s.server.Store, mutation)\n\tif err != nil {\n\t\treturn err\n\t}\n\tmessages := []outboundMessage{outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), payload)}\n\n\treturn s.enqueueBatch(ctx, messages)\n}\n\n",
+      "sha256": "0393a473b2b18ad08b5754d778839f108581e2c048e5cf251a650893abd0c33c"
+    },
+    {
+      "path": "v2/internal/debugapi/server.go",
+      "start_line": 1039,
+      "end_line": 1054,
+      "text": "func itemReceivedBundleInput(parentKeyHex string, item db.GrantItemInput, marker string, sequence uint32, req itemReceivedRequest) bap.ItemReceivedBundleInput {\n\tinput := bap.ItemReceivedBundleInput{\n\t\tParentKeyHex:          parentKeyHex,\n\t\tSequence:              sequence,\n\t\tRuntimeKeyHex:         item.RuntimeKeyHex,\n\t\tRawBAPKind:            uint16(item.RawBAPKind),\n\t\tMarker:                marker,\n\t\tSelectedReferenceMode: req.SelectedReferenceMode,\n\t\tSelectedReferenceSlot: req.SelectedSlot,\n\t}\n\tif req.NextItemOrder.Set {\n\t\tinput.NextItemOrder = req.NextItemOrder.Value\n\t}\n\treturn input\n}\n\n",
+      "sha256": "1a4330d963cca8f02e8c3b1f644c48a1d9c1b646d9ffe985c3769e56003e3b03"
+    },
+    {
+      "path": "v2/internal/debugapi/server.go",
+      "start_line": 1076,
+      "end_line": 1095,
+      "text": "func itemReceivedPacketPlan(input bap.ItemReceivedBundleInput) (map[string]any, error) {\n\tif bap.NormalizeItemReceivedSelectedReferenceMode(input.SelectedReferenceMode) != \"current\" {\n\t\treturn nil, fmt.Errorf(\"historical and sparse selected_reference_mode values are retired; use current\")\n\t}\n\treturn inventoryMutationPacketPlan(input.ParentKeyHex, input.Sequence, \"\", input.RuntimeKeyHex), nil\n}\n\n// Mutations have not committed when a dry-run is prepared. The packet is built\n// at dispatch from current persisted state, so a precommit byte hash or length\n// would describe a different snapshot.\nfunc inventoryMutationPacketPlan(parent string, sequence uint32, removed, created string) map[string]any {\n\treturn map[string]any{\n\t\t\"supported_for_dispatch\": true, \"transport\": \"bap\", \"packet_id\": \"0x7b\",\n\t\t\"sequence\": sequence, \"constructed\": true, \"uses_runtime_capture_file\": false,\n\t\t\"embedded_fixture\": false, \"source\": \"current persisted account and character at dispatch\",\n\t\t\"parent_key_hex\": parent, \"parents\": []any{map[string]any{\"type\": 4, \"key\": parent}}, \"removed_runtime_key_hex\": removed, \"created_runtime_key_hex\": created,\n\t\t\"includes\": []string{\"owned account state\", \"owned character references and progression\", \"owned runtime item state\", \"explicit removed-item tombstones\"},\n\t}\n}\n\n",
+      "sha256": "12a35cde52534a09dec628fa99c7ea9af00a7879e62d0b31b33f5533db200008"
+    }
+  ],
+  "note": "No execution or visual claim. Exact current branches only; line ranges are captured with text and hashes."
+}

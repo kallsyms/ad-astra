@@ -1,0 +1,90 @@
+{
+  "id": "cold-tower-source008-final-archive",
+  "source_inputs_checked": 2570,
+  "source_manifest_sha256": "c3225641fa4679057aa842684017d3533268db0815ce569d6f87393518cd2986",
+  "source_base_archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/member-unknown20-name001/final006/exact-source006.tar.gz",
+  "source_storage": "Base archive plus4exactprivateGo additions pinned by fullmanifest; no mutable base or duplicated production tree.",
+  "archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/cold-tower-state008",
+  "mount": "192.168.1.8:/mnt/Tank/srv nfs    /mnt/srv",
+  "all_copied_files_reread": true,
+  "pins": [
+    {
+      "path": "input008.json",
+      "bytes": 464235,
+      "sha256": "c3225641fa4679057aa842684017d3533268db0815ce569d6f87393518cd2986"
+    },
+    {
+      "path": "validation008-build.json",
+      "bytes": 1080,
+      "sha256": "2a25dbc3d8bc0712d4571841ba2e8a4d49a7f3aad1183585e159e3dc1da8f59b"
+    },
+    {
+      "path": "server008",
+      "bytes": 162701252,
+      "sha256": "7a1819aed6db8d084015973cb57a61d0b45a424cf86dc53c4a071a39ebd5c9b5"
+    },
+    {
+      "path": "focused008.log",
+      "bytes": 12755,
+      "sha256": "5a9708c41d0a62484f9adfffd8bdd435e602b0c168fcdd863293b627fb08b2bb"
+    },
+    {
+      "path": "focused008-execution.json",
+      "bytes": 226,
+      "sha256": "066fa2ef13aef8d900a79d1743fba4075ed23efbd278bc921c50b7ad4e7d2842"
+    },
+    {
+      "path": "race008.log",
+      "bytes": 12762,
+      "sha256": "7544f13476c020e54eff82937700d44abf109422f26d2bb49c3823a75c216bb7"
+    },
+    {
+      "path": "race008-execution.json",
+      "bytes": 236,
+      "sha256": "e50c22c97e70c403c0cd3c0c12a56700678f493e3a7b804448c239c32269b94b"
+    },
+    {
+      "path": "build008.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build008-execution.json",
+      "bytes": 209,
+      "sha256": "21944d3b29c02d8c1ba2ef7b2e5a457dd0f4f1fe26477b263c00ac10e6870b74"
+    },
+    {
+      "path": "input/cold-startup008_test.go.txt",
+      "bytes": 4502,
+      "sha256": "297da45910be2e739f0baa4b45a4f8a69c0003eb30820072e0262fd477de6078"
+    },
+    {
+      "path": "input/cold-state007.go.txt",
+      "bytes": 949,
+      "sha256": "6cc25b1ff089b4b1f4b3479e5b4dd14bf103b8959526eb7a6bf0cbc378376fe7"
+    },
+    {
+      "path": "input/cold-state007_test.go.txt",
+      "bytes": 6118,
+      "sha256": "4de600bff29b5ec0115106471dc3388d694099df19aea0fdbd5d15ec666839e7"
+    },
+    {
+      "path": "input/cold-startup008.go.txt",
+      "bytes": 634,
+      "sha256": "3c65655a5b916bd6519a5d4018c226d310321ecb12e2b56d3495cc98f09a8fba"
+    }
+  ],
+  "checks": [
+    {
+      "check": "focused008",
+      "top_level_passes": 3,
+      "all_passes": 9
+    },
+    {
+      "check": "race008",
+      "top_level_passes": 3,
+      "all_passes": 9
+    }
+  ],
+  "scope": "Source/binary/test archive only; runtime profile/credentials excluded. No gameplay or visual acceptance."
+}

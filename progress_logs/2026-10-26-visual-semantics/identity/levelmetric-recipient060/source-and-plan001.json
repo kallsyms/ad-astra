@@ -1,0 +1,133 @@
+{
+  "id": "levelmetric-recipient060-source-and-observation-plan001",
+  "case_id": "identity::identity.sensor.level",
+  "source_id": "sym_42106f13fb8a958a6c0fedf0",
+  "current_name": "PlayerSensorState.LevelMetric",
+  "historical_json": "Level",
+  "status": "Source-qualified finite caller observation prepared; no runtime execution or visual acceptance",
+  "field": "808022a5/80802c30 child1, 80802619 field1; native full state +0x34",
+  "qualified_source": [
+    "00158234 resolves player metadata +0x50 to its F12 resource and follows relative pair +0x134/+0x138. Native initialization 005819e0 selects received +0x144 or local sensed +0x1b8; the observation must record the actual selection, not assume received authority.",
+    "005ae46c creates a 16-byte key context, then 00270b18 copies the supplied 8-byte key and resolves the player datum through001361f4. 00270c28 delegates to00158234 and returns the selected full-state pointer.",
+    "The exported getter is OPD0185df78 at vtable013ecee8 slot0x30. Constructor00469724 installs that vtable in the allocation whose native labels are incident client globals and Incident Game System Instance. This identifies an incident-system interface, not a displayed-level model.",
+    "The previously reviewed five-kind predicate evaluator0026a00c calls inner context slots0,4 and0xc for keys/tokens/Team. Its reviewed paths do not use full-state slot8 or qualify LevelMetric.",
+    "The retained original difficulty trace exactly matches selected frame503 but has no outer activity C08/S09 messages in frames448..959, hence no C06/S05 F12 witness in that measured range. Upstream World difficulty and the distinct XP bar cannot fill this missing recipient."
+  ],
+  "method_frame": {
+    "entry": "005ae46c",
+    "result_before_stack_restore": "005ae49c",
+    "frame_store": "005ae474 f821ff71: stdu r1,-0x90(r1)",
+    "saved_original_LR": "005ae478 f80100a0: std r0,+0xa0(r1)",
+    "context": "new r1+0x70: vtable; +0x74/+0x78: key; +0x7c: player datum handle",
+    "review_correction": "Independent review caught the initial +0x90 LR-capture mistake before staging; the caller now derives +0xa0 from the exact std encoding and guards both source words."
+  },
+  "observation": {
+    "authorization": "Root approved one five-second two-PC observation after Performance primary selection, with one controller, an exact selected-key/full-state binding and standard framework success/removal gates.",
+    "timing": "Wait for Performance explicit post-comparison handoff and fresh postspawn owned read. No extra boot, navigation or indefinite wait for a call. No repeat if no hits.",
+    "eligibility": "Actual boot Used configuration must be PPU Interpreter (static) and SPU Recompiler (LLVM), with no invalid enum error. The same process must already have RPCS3_D1_GDB_NO_PAUSE_ON_ATTACH=1 and an otherwise unused debug/trace lease.",
+    "owner_guard": "Reuse the qualified ordinal0 selector/datum-generation formula; exact character key and independently supplied guardian must bind metadata row\u2192F12 full resource handle\u2192class80802236/definition8080295e\u2192authority key and actual selected full-state buffer. Repeat fixed source/ownership words and bracket process/PINE peer. Each binding snapshot reads at most2048 bytes.",
+    "entry_conditions": "At005ae46c require this vtable013ecee8 and both words of the exact character key at r4; capture key8B. Existing engine register/LR capture identifies the actual virtual caller.",
+    "result_conditions": "At005ae49c require r3 equals the freshly qualified selected full state and both saved key words match. Capture key+datum12B at r1+74, metric4B at r3+34 and saved original LR8B at r1+a0.",
+    "existing_engine_defaults": "The qualified engine additionally snapshots up to16 readable bytes at r3/r4/r5/r29/r30/r31 per matching hit. These private raw context prefixes do not establish other typed consumers. Dump at most16 hits per selected PC.",
+    "pause_and_cleanup": "The existing non-stopping window briefly interrupts for its dump, then removes all tracepoints and resumes/detaches. Require actual framework rc0, both PC registrations, all six conditions/four captures, ready, both selected-PC count/dump responses and RemoveAll OK; partial refusal invokes same-process RemoveAll/detach cleanup. Owner verifies resumed gameplay progress afterward.",
+    "interpretation": "A successful zero-count window is bounded absence only. Positive hits identify an actual caller/selected metric, not a display, combat effect or received-authority causality. Continue through that exact caller before considering a field comparison.",
+    "controller_inputs": 0,
+    "guest_data_writes": 0,
+    "guest_function_calls": 0
+  },
+  "prior_scope": "035 conservative name/source contract and all prior dynamic grades remain unchanged; fractional059 false lead is separate.",
+  "existing_support": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/player-level-metric-name035-result.json",
+      "sha256": "5782a661f4ee49a671ee77666921f8d3bdaf194b5eff5010fb7dcb63448b22df"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/player-team-local-hud001/local_player_guard003.py",
+      "sha256": "e7226d18ef16b59f84565c0e687181826cbdbbe587d47a9c255ad9000ce6f6be"
+    },
+    {
+      "path": "tools/package_native_types.py",
+      "sha256": "3e8a93e953abc96360553ddda5993c2041de0ca2b359e4d29580ee20d226bd82"
+    }
+  ],
+  "files": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/read_binding001.py",
+      "sha256": "5ddbee24d3b6c07bb3497e8b18edf37cdbe28984d83c090d6f2e1130fb72d2cc"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/observe001.py",
+      "sha256": "966f81e89eeda8ec01062ba98d2ce854d53a7306da337645a6317dfeea73e10d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/test_guard001.py",
+      "sha256": "58c560865c121721ac853e545dea4ee955408d9dfc80b5edd1e9f943475f8f4e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/retained-binding-fixture001.json",
+      "sha256": "c731e6ae39f4647a829f9cd2bf6a3e06e016ca0f8bbf7a83b21b3ba135d8a7d3"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/native-types001.json",
+      "sha256": "37f282b4b537667ffeaa89e5afb4ec3ef2eacd0d805e4f3f09e6e7099067d979"
+    }
+  ],
+  "source_spans": [
+    {
+      "label": "selected_full_state_getter",
+      "address": "00158234",
+      "bytes": 208,
+      "raw_hex": "606600003860000080c600502c06ffff418200bc3ca001897cc46e7054c604fe548774be80a56d5060e703ff7ce420385484303280e500007c8720147884002080a400307ca629d680c40010808400347cc628146065000078c80020806800087c6320387cc3301078c60020808601342c04ffff418200547c836e70548404fe546574be60a503ff7ca3183880a60138546330327c6718147863002080c300307c8431d680c30010806300347c8620147886002080c600087cc318387c6320107ca3281478a5002060a300004e800020",
+      "sha256": "a8f697c7f516175390c2fa6692dcd0fb03c13177eda959626a10ce5c1b48a3f5"
+    },
+    {
+      "label": "key_to_player_context",
+      "address": "00270b18",
+      "bytes": 108,
+      "raw_hex": "7c0802a648b27f09f821ff81f8010090607f000088a400003061007088c4000188e400028904000398bf000498df000598ff0006991f000788a4000488c4000588e400068904000798bf000898df000998ff000a991f000b4bec568580610070907f000c3821008048b27f08",
+      "sha256": "42a2048387286f5a3d7b70b0c9e85cf6f3423b02e2e82c0f05f27a766b294e73"
+    },
+    {
+      "label": "outer_getter_and_exact_frame",
+      "address": "005ae46c",
+      "bytes": 56,
+      "raw_hex": "7c0802a6487ea5b5f821ff71f80100a03ca0013e33e1007030a570e063e3000090a100704bcc268963e300004bcc279138210090487ea5e8",
+      "sha256": "cb7a558141b05a3eabd4205a303c15a8dd739c4f3387bd4d0d717947ffc1066f"
+    },
+    {
+      "label": "outer_getter_vtable_slot",
+      "address": "013ecf18",
+      "bytes": 4,
+      "raw_hex": "0185df78",
+      "sha256": "2f4cb3d1aad47396bb4a8c3268a95ef640054e75d76d076b21838f48e8061e97"
+    },
+    {
+      "label": "outer_getter_OPD",
+      "address": "0185df78",
+      "bytes": 8,
+      "raw_hex": "005ae46c01891798",
+      "sha256": "cecd1bb82b6695c044973d05ba8edf5b01ae9f1b6662503780488ca2e445dd5b"
+    },
+    {
+      "label": "constructor_installs_incident_interface",
+      "address": "00469858",
+      "bytes": 32,
+      "raw_hex": "3ca0013f93e31f6093e344e838c0001430a5cee8606700007cc903a690a30000",
+      "sha256": "0ba8e3f6a8c20aec7dfd3e266cfefd1fe0f13ffbd5457822e25ca429177d297e"
+    },
+    {
+      "label": "incident_client_allocation_label",
+      "address": "01304170",
+      "bytes": 24,
+      "raw_hex": "696e636964656e7420636c69656e7420676c6f62616c7300",
+      "sha256": "51905eb1c2f853a3d3e4928f9d604c7d4a37a3cc69ff003a1f5ecf731eb0f4e4"
+    },
+    {
+      "label": "incident_game_system_label",
+      "address": "013041a8",
+      "bytes": 32,
+      "raw_hex": "496e636964656e742047616d652053797374656d20496e7374616e6365000000",
+      "sha256": "f8da1fdd3b3981ac0d129079db63f5d945fb8cac1a63fc83efc76ad8cd633e5d"
+    }
+  ]
+}

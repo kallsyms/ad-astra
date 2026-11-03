@@ -1,0 +1,129 @@
+{
+  "id": "P36-readiness-cli-validation362",
+  "created_unix": 1793558421.2798028,
+  "status": "PASS offline native-image guard controls only; no live read/runtime",
+  "argv": [
+    "python3",
+    "progress_logs/2026-10-26-visual-semantics/presentation/P36-readiness-cli-controls361.py"
+  ],
+  "cwd": "/Users/nickgregory/dev/d1",
+  "seconds": 0.06497383117675781,
+  "returncode": 0,
+  "tests": [
+    {
+      "case": "healthy",
+      "passed": true,
+      "qualified": true,
+      "stage": "complete",
+      "error": null,
+      "reads": 1023
+    },
+    {
+      "case": "outside_volume",
+      "passed": true,
+      "qualified": false,
+      "stage": "complete",
+      "error": null,
+      "reads": 1023
+    },
+    {
+      "case": "raw_shift32",
+      "passed": true,
+      "qualified": false,
+      "stage": "complete",
+      "error": null,
+      "reads": 1023
+    },
+    {
+      "case": "foreign_character",
+      "passed": true,
+      "qualified": false,
+      "stage": "process_and_selected_owner",
+      "error": "selected native character key differs",
+      "reads": 29
+    },
+    {
+      "case": "inactive_audio",
+      "passed": true,
+      "qualified": false,
+      "stage": "same_child_audio_event",
+      "error": "audio event is inactive or its parameter extent differs",
+      "reads": 396
+    },
+    {
+      "case": "different_parameter",
+      "passed": true,
+      "qualified": false,
+      "stage": "same_child_audio_event",
+      "error": "actual named audio parameter does not match selected authored choice",
+      "reads": 397
+    },
+    {
+      "case": "partial_vector",
+      "passed": true,
+      "qualified": false,
+      "stage": "exact_f5_binding",
+      "error": "incomplete native read",
+      "reads": 322
+    },
+    {
+      "case": "child_generation_drift",
+      "passed": true,
+      "qualified": false,
+      "stage": "final_owner_and_source_bracket",
+      "error": "native metadata changed during final reread",
+      "reads": 649
+    },
+    {
+      "case": "late_owner_drift",
+      "passed": true,
+      "qualified": false,
+      "stage": "final_owner_and_source_bracket",
+      "error": "selected physical guardian differs",
+      "reads": 680
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P36-f5-readiness360.py",
+      "bytes": 14176,
+      "sha256": "e94184da85f6b3337ece406fddc1024491fef6410d2fc82cd8a20c72daf07925"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P36-readiness-cli-controls361.py",
+      "bytes": 9898,
+      "sha256": "ad802195eeb2462c61f2a709d61f415e6b1be7b9d6c822aa2c32629f8c52074f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P36-f5-reader-entry-source359.json",
+      "bytes": 8309,
+      "sha256": "9b4064b2f3be9f27ac534ab24ae9bd8a24616d619ce05f28f06bef29137c4fc5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P36-f5-arguments-sensitive-pair357.json",
+      "bytes": 19978,
+      "sha256": "379f46cd51a419e08bb8afc79bb2c82b0b3ff2aa6129e4aa96b8f7f35749f1e7"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-direct-wrapper-read192.py",
+      "bytes": 11414,
+      "sha256": "cb4d5c38103c4608cef87a2ed0ac5f9f9b85f93a1958dd3871e36f31a30b73f4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/read_binding001.py",
+      "bytes": 6295,
+      "sha256": "5ddbee24d3b6c07bb3497e8b18edf37cdbe28984d83c090d6f2e1130fb72d2cc"
+    }
+  ],
+  "log": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P36-readiness-cli-controls362.jsonl",
+    "bytes": 1371,
+    "sha256": "6451dca83b977996417096980b8b8c016dc5a1f4d4f92ae492c417d2c55069a5"
+  },
+  "read_scope": "The actual360 main CLI, exact source/dependency hash gates and real060 selected-owner reader run against one independent fixed native image populated from actual native/source spans. No PINE/socket/process is accessed;192 process/peer guard is replaced only by an expected-PID/start control, so its existing live qualification remains separate.",
+  "fixture_correction": "Initial positive image incorrectly put the reconstructed native datum00822000 in the selected local-input field and row+4c. The unchanged060 binding refused at selected-local-player before any F5 read. Successor fixture uses selected input0/row4c0, retaining the separately reconstructed00822000 F12 datum. This test-image correction is not a native/source/parser issue or a live result.",
+  "limits": [
+    "No native source or audio/predicate/safe-floor acceptance. Actual registered context, full current owner/character/pool and audio event must still qualify on a live ordinary session.",
+    "The fixture source is not a replacement game state or native payload. It only tests exact reads/fail-closed paths; no source fields are written."
+  ]
+}

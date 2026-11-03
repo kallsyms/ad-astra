@@ -1,0 +1,140 @@
+--- passed-running-source002/v2/internal/bap/checkpoint_session.go
++++ paused-display-source003/v2/internal/bap/checkpoint_session.go
+@@ -259,6 +259,7 @@
+ 			// respawn; only the boundary publisher owns that managed Boolean.
+ 			state = state.withRespawnRestriction(restricted)
+ 		}
++		state = visualWipeTimerDisplay(a, s, c.definition, state)
+ 	}
+ 	if kind == checkpointWipeResetClear {
+ 		state = state.withRespawnRestriction(false)
+--- passed-running-source002/v2/internal/bap/visual_semantics_wipe_timer_fixture.go
++++ paused-display-source003/v2/internal/bap/visual_semantics_wipe_timer_fixture.go
+@@ -26,6 +26,20 @@
+ 	return definition
+ }
+ 
++// Disclosed display preparation, separate from the measured field. The
++// native total cap stays unchanged. Keep Running true for the existing holder
++// and stop extrapolation with Rate zero; the ordinary reset remains at30s.
++func visualWipeTimerDisplay(activity *activityInstance, session *Session, definition checkpointDefinition, state HardWipeState) HardWipeState {
++	core := session.selectedCore // Caller already holds Session.mu.
++	if activity.kind == "devils-lair" && activity.owner == visualWipeTimerAccount+"/"+visualWipeTimerCharacter &&
++		definition.Countdown == 30*time.Second && definition.Wipe == visualWipeTimerKey &&
++		core != nil && core.Join.Identity.AccountKey == visualWipeTimerAccountKey && core.Join.Identity.CharacterKey == visualWipeTimerCharacterKey {
++		state.Timer.Rate = 0
++		state.Timer.RemainingTicks = 20
++	}
++	return state
++}
++
+ // The activity event lock owns these checkpoint fields. The serialized writer
+ // uses only its frozen scope and Session.mu-protected authority, below.
+ type visualWipeTimerScope struct {
+@@ -47,8 +61,8 @@
+ 		return nil, fmt.Errorf("exact private wipe-timer request required")
+ 	}
+ 	if request.Action != "capture" && request.Action != "publish" && request.Action != "restore" ||
+-		request.Action == "publish" && (request.Field != "/Timer/RemainingTicks" || string(request.Value) != "150" && string(request.Value) != "300") {
+-		return nil, fmt.Errorf("only captured timer remaining150/300 and restoration are supported")
++		request.Action == "publish" && (request.Field != "/Timer/RemainingTicks" || string(request.Value) != "10" && string(request.Value) != "20") {
++		return nil, fmt.Errorf("only captured timer remaining10/20 and restoration are supported")
+ 	}
+ 	if activity.kind != "devils-lair" || activity.owner != visualWipeTimerAccount+"/"+visualWipeTimerCharacter ||
+ 		core.Join.Identity.AccountKey != visualWipeTimerAccountKey || core.Join.Identity.CharacterKey != visualWipeTimerCharacterKey ||
+@@ -81,10 +95,10 @@
+ 		return nil, fmt.Errorf("wipe-timer lifetime or map changed")
+ 	}
+ 	state, ok := core.MissionAuthority[visualWipeTimerKey].(HardWipeState)
+-	if !ok || !state.Timer.Running || state.Timer.Rate != 1 || state.Timer.ElapsedTicks != 0 ||
++	if !ok || !state.Timer.Running || state.Timer.Rate != 0 || state.Timer.ElapsedTicks != 0 ||
+ 		state.Timer.SampleTick < 0 || wire.sensorSequence < uint32(state.Timer.SampleTick) ||
+ 		wire.sensorSequence-uint32(state.Timer.SampleTick) > 200 ||
+-		request.Action == "capture" && (state.Timer.RemainingTicks != 300 || wire.sensorSequence-uint32(state.Timer.SampleTick) > 50) {
++		request.Action == "capture" && (state.Timer.RemainingTicks != 20 || wire.sensorSequence-uint32(state.Timer.SampleTick) > 50) {
+ 		return nil, fmt.Errorf("wipe-timer source or capture margin is not qualified")
+ 	}
+ 	owner := wire.sensorOwners[19]
+--- passed-running-source002/v2/internal/bap/visual_semantics_wipe_timer_fixture_test.go
++++ paused-display-source003/v2/internal/bap/visual_semantics_wipe_timer_fixture_test.go
+@@ -34,6 +34,31 @@
+ 		if result.Checkpoints != original.Checkpoints {
+ 			t.Fatal("another owner received private duration")
+ 		}
++	}
++}
++
++func TestVisualWipeTimerDisplayPreparationKeepsSiblings(t *testing.T) {
++	state, err := checkpointCountdownState(500, 30*time.Second)
++	if err != nil {
++		t.Fatal(err)
++	}
++	state.RespawnRestricted, state.Unknown01 = false, false
++	activity := &activityInstance{kind: "devils-lair", owner: visualWipeTimerAccount + "/" + visualWipeTimerCharacter}
++	session := &Session{selectedCore: &selectedAccountCore{Join: SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{
++		AccountKey: visualWipeTimerAccountKey, CharacterKey: visualWipeTimerCharacterKey,
++	}}}}
++	definition := checkpointDefinition{Countdown: 30 * time.Second, Wipe: visualWipeTimerKey}
++	prepared := visualWipeTimerDisplay(activity, session, definition, state)
++	if !prepared.Timer.Running || prepared.Timer.Rate != 0 || prepared.Timer.RemainingTicks != 20 {
++		t.Fatal("paused display preparation differs", prepared)
++	}
++	prepared.Timer.Rate, prepared.Timer.RemainingTicks = state.Timer.Rate, state.Timer.RemainingTicks
++	if !reflect.DeepEqual(prepared, state) {
++		t.Fatal("display preparation changed an uncontrolled sibling")
++	}
++	activity.owner = "other/owner"
++	if result := visualWipeTimerDisplay(activity, session, definition, state); !reflect.DeepEqual(result, state) {
++		t.Fatal("another owner received display preparation")
+ 	}
+ }
+ 
+@@ -92,8 +117,13 @@
+ 	if err != nil || len(records) == 0 || !c.countdownPublished || c.timer == nil {
+ 		t.Fatal("ordinary private30s countdown did not publish/schedule", err)
+ 	}
++	for _, record := range records {
++		if record.Key == visualWipeTimerKey {
++			t.Logf("INITIAL_PREP_F34 bits=%d hex=%s", record.Bits, hex.EncodeToString(record.Data))
++		}
++	}
+ 	state := core.MissionAuthority[visualWipeTimerKey].(HardWipeState)
+-	if state.Timer.RemainingTicks != 300 || state.Timer.SampleTick != int32(session.towerBubble.sensorSequence)-1 {
++	if state.Timer.RemainingTicks != 20 || state.Timer.Rate != 0 || !state.Timer.Running || state.Timer.SampleTick != int32(session.towerBubble.sensorSequence)-1 {
+ 		t.Fatal("ordinary timer lost final-header clock binding", state.Timer)
+ 	}
+ 	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{}, Seen: map[string]string{}}
+@@ -113,7 +143,7 @@
+ 	core := session.selectedCore
+ 	original := core.MissionAuthority[visualWipeTimerKey].(HardWipeState)
+ 	var payloads []initialSensorRecord
+-	for i, value := range []int32{300, 150, 300} {
++	for i, value := range []int32{20, 10, 20} {
+ 		request.CaseID = []string{"P03-WIPE-TIMER-001-A", "P03-WIPE-TIMER-001-B", "P03-WIPE-TIMER-001-A2"}[i]
+ 		request.Action, request.Field = "publish", "/Timer/RemainingTicks"
+ 		request.Value, _ = json.Marshal(value)
+@@ -159,7 +189,7 @@
+ 	for _, change := range []string{"current", "owner", "selected", "authority_clear", "not_in_flight", "partial_write"} {
+ 		t.Run(change, func(t *testing.T) {
+ 			activity, session, connection, fixture, request := visualWipeTimerTrial(t)
+-			request.CaseID, request.Action, request.Field, request.Value = "P03-WIPE-TIMER-001-B", "publish", "/Timer/RemainingTicks", json.RawMessage("150")
++			request.CaseID, request.Action, request.Field, request.Value = "P03-WIPE-TIMER-001-B", "publish", "/Timer/RemainingTicks", json.RawMessage("10")
+ 			ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
+ 			defer cancel()
+ 			done := make(chan error, 1)
+@@ -205,13 +235,13 @@
+ 	for _, change := range []string{"field", "value", "whole_setup", "late_capture", "new_checkpoint"} {
+ 		t.Run(change, func(t *testing.T) {
+ 			next := request
+-			next.Action, next.Field, next.Value = "publish", "/Timer/RemainingTicks", json.RawMessage("150")
++			next.Action, next.Field, next.Value = "publish", "/Timer/RemainingTicks", json.RawMessage("10")
+ 			originalClock, serial := session.towerBubble.sensorSequence, activity.checkpoint.serial
+ 			switch change {
+ 			case "field":
+ 				next.Field = "/RespawnRestricted"
+ 			case "value":
+-				next.Value = json.RawMessage("10")
++				next.Value = json.RawMessage("300")
+ 			case "whole_setup":
+ 				next.Action = "setup"
+ 			case "late_capture":

@@ -1,0 +1,74 @@
+{
+  "id": "personality-public-name-origin417",
+  "case": "identity::identity.appearance.Personality",
+  "source_id": "sym_a9e562c7e172ba818fa4bb38",
+  "finding": "API-derived opaque property name, not a recovered native pose/animation label. Retain the spelling for compatibility; native semantics remain pending.",
+  "origin": [
+    {
+      "commit": "849f9705fb7508aa80a650cd0c49de0aaa24701d",
+      "date": "2026-09-14",
+      "file": "v2/internal/db/import_appearance.go",
+      "file_sha256_at_commit": "bd8961e7d0b678d59fc43d2473aa593dc3c492ade35e417eda7daa395971ddec",
+      "fact": "Initial importer reads the external JSON property personality and writes it unchanged into the final32-bit appearance field. No native pose-name lookup or meaning is established by this conversion.",
+      "context": "The contemporaneous tracked fidelity log records read-only actual D1 API customization investigation. The full raw provider response is not retained as a durable independent witness here; do not manufacture one from the importer/test."
+    },
+    {
+      "commit": "00c651b1b636973afdcc721a906815ebba958c29",
+      "date": "2026-09-21",
+      "file": "internal/bapwire/appearance.go",
+      "file_sha256_at_commit": "6399b200ac87bf7b5aa3fe67cd9490a80fb776fc14cbda96267e8b68987052be",
+      "fact": "Typed Appearance.Personality member preserves that existing import spelling and32-bit order. Later public projection exports the same value as JSON personality."
+    }
+  ],
+  "external_corroboration": {
+    "primary_source": "https://bungie-net.github.io/multi/schema_Destiny-Character-DestinyCharacterCustomization.html",
+    "contract": "Destiny.Character.DestinyCharacterCustomization",
+    "property": "personality",
+    "type": "uint32",
+    "field_specific_pose_or_hash_description": false,
+    "retrieved_utc": "2026-11-02T10:49:00.018313+00:00",
+    "ignored_original_sha256": "17818f445d469832e3daa8888b3757a808e341b18eed7dfd5620971277068f7a",
+    "scope_limit": "Current/shared Destiny2 official contract corroborates property spelling/type only, not D1 native offset/behavior or a historical PS3 semantic label. D1 import/history is the primary local naming context.",
+    "d1_help": "https://www.bungie.net/d1/platform/destiny/help/HelpDetail/GET?uri=%7BmembershipType%7D%2FAccount%2F%7BdestinyMembershipId%7D%2FCharacter%2F%7BcharacterId%7D%2FComplete%2F",
+    "d1_help_limit": "Official legacy endpoint help identifies GetCharacter but its example Response isnull; it does not independently document personality or its meaning."
+  },
+  "native_boundary": "Native schema8080181a carries unsigned32 at+1c/bits200..231. Default preview source415 retains then projects away the word. Neither public spelling,0, nor common empty-definition value establishes a hash domain, pose selection or legal alternate.",
+  "approved_treatment": {
+    "name": "Keep Personality and all JSON/wire/API/codec behavior unchanged.",
+    "comment": "Personality preserves the public API's opaque personality value at native+0x1c. Default preview projections omit it; no pose or animation meaning is established.",
+    "planning": "Replace speculative pose/behavior/hash expectations with an opaque API compatibility value and a source-qualified native recipient/legitimate-value prerequisite. Preserve N/history/source IDs and actual other-context gaps.",
+    "not_for_count": "This is naming/prose clarification, not a verified semantic grade, source reclassification, new case or removal of the native consumer obligation."
+  },
+  "pins": [
+    {
+      "path": "internal/bapwire/appearance.go",
+      "bytes": 4150,
+      "sha256": "71d376c85d87aa7c15bea6c4c72ece743cbb83cc0ebc2672b7b86e8d43b3f72c"
+    },
+    {
+      "path": "v2/internal/db/import_appearance.go",
+      "bytes": 3301,
+      "sha256": "45023330566c651f6b0b87f708de5672359016ee83c45c67371661ec4397a119"
+    },
+    {
+      "path": "v2/internal/db/appearance_view.go",
+      "bytes": 1921,
+      "sha256": "291f76a1a4787e4b32e7e86e0300ad8d006ed2bc7d31d27a7884a7d5451e921d"
+    },
+    {
+      "path": "v2/internal/db/import_fidelity_test.go",
+      "bytes": 12555,
+      "sha256": "3e699370bef67b60cf47c399283c5ef7b64316a89f5785a27b0531d528de132f"
+    },
+    {
+      "path": "progress_logs/2026-09-14-bungie-import-fidelity.md",
+      "bytes": 5587,
+      "sha256": "34ef820d6c5a3f1fe254625a64cce52f9a1d1b268566276dfd288fb41333fc00"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/personality-preview-default-closure415.json",
+      "bytes": 5688,
+      "sha256": "0d10afe22f53c9f7624442fc87d7fdea949da0b5d70d7a4d18006a773b47ca9f"
+    }
+  ]
+}

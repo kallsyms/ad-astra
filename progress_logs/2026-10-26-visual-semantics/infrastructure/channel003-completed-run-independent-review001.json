@@ -1,0 +1,266 @@
+{
+  "id": "infrastructure.channel003_completed_run_independent_review001",
+  "date": "2026-10-29",
+  "primary": {
+    "canonical_id": "equipment::sym_641f471225a8d6e8d370a0e0",
+    "source_id": "sym_641f471225a8d6e8d370a0e0",
+    "field": "db.ItemDye.Channel"
+  },
+  "recommendation": "Scoped inconclusive / needs-more-evidence. Stored Channel routing and complete normal roster publication are established; client material application and a distinct regional visual response are unqualified.",
+  "originals": {
+    "root": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/passive277001/runtime002/dye-channel003",
+    "NAS": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/db-item-dye-channel003",
+    "manifest": "manifest003.json",
+    "manifest_sha256": "e83c8988a43d61c91a721ed6b0cf15028efb5828dfe82ee714f5144a6787f3f9",
+    "owner_result": "equipment/re-item-dye-channel-001/pre-root-result003.json",
+    "owner_result_sha256": "ce3da46efc4248f4156fca80f3d03e02888ead3c8518c3e0c452c535c9098c68",
+    "source_summary": "cohort-native-db-summary003.json",
+    "summary_sha256": "069e037979dff54e17c9b617e4abda5db39049c8482314e535bba396778a9319",
+    "archive_policy": "Existing120-file copy verification reused; no bulk archive/media sweep."
+  },
+  "independent_DB_checks": {
+    "databases": "Original immutable source plus3prepared and3closed SQLite databases, all quick_check/FK valid.",
+    "tables_each": 59,
+    "schema_held": true,
+    "original_source_sha256": "bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39",
+    "source_bytes_size_mtime_held_during_review": true,
+    "source_to_prepared_A_changed_tables": [
+      "accounts",
+      "item_visual_state"
+    ],
+    "prebaseline_disclosure": "Owned row1 display-name adaptation and one stopped prepared override; no earned appearance claim.",
+    "sole_prepared_A_to_B_change": {
+      "path": "/0/state/0/channel",
+      "before": 0,
+      "after": 1,
+      "Color_held": 3805
+    },
+    "prepared_A2_equals_A_bytes": true,
+    "all_other_prepared_table_rows_held": true,
+    "prepared_to_closed_changes_each": [
+      "activity_sessions",
+      "login_session_keys",
+      "login_sessions",
+      "resource_sequences"
+    ],
+    "closed_visual_rows_equal_prepared_each": true,
+    "held_item": {
+      "key": "60000019d457a789",
+      "raw_kind": 32979,
+      "public_hash": 248874959,
+      "arrangement": 197,
+      "bucket": "chest",
+      "container": "equipped",
+      "shader_kind": 36208
+    },
+    "prepared_SHA256": [
+      "17f2ea053177b88db888609dffdc32bd3fdbdfc207fc3b7148840b80bdc28756",
+      "2491225022175d876ab0b8d2464028039e129618e2fdbdb1375eca96ef3831bb",
+      "17f2ea053177b88db888609dffdc32bd3fdbdfc207fc3b7148840b80bdc28756"
+    ],
+    "closed_SHA256": [
+      "6ee8936c94f528e86e9aff391053631ff9091647f90c02dbddcd80735bb0cb1f",
+      "66cf07aa7df6e60afe6a1639229cd9764bd872e6f96817c0815fd75d22446622",
+      "245806ab0f5d557564e880c1fb296d9df1fe083bb8be4ba54e345f8a93ba4c93"
+    ]
+  },
+  "independent_complete_wire": {
+    "pristine_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "request_each": {
+      "frame": 10,
+      "connection": 0,
+      "context": 5,
+      "payload_hex": "00ce44000000007bad13f0",
+      "count_per_trace": 1
+    },
+    "response_each": {
+      "frame": 11,
+      "connection": 0,
+      "context": 5,
+      "status": 200,
+      "generated_token": "00ce",
+      "complete_resource_envelope_and_padding_checked": true,
+      "parent_key": "4000000007bad13f",
+      "sequence": 0,
+      "flags": 1,
+      "character_key": "200000000ef35ec8"
+    },
+    "complete_roster_card_each": {
+      "schema": "80801954",
+      "bytes": 950,
+      "consumed_bits": 7595,
+      "zero_padding_bits": 5
+    },
+    "traces": [
+      {
+        "phase": "A",
+        "path": "evidence/Acorrected/server/traces/decrypted_bap.jsonl",
+        "sha256": "8cfe266afdb5a8f4f24ba0b1617f98670c9af1a11aba53942125e64337dec6c3"
+      },
+      {
+        "phase": "B",
+        "path": "evidence/B/server/traces/decrypted_bap.jsonl",
+        "sha256": "5b06f9a592edf17b8c71ff7d54d8cb8de5ce7e6f042de162060f204a172ffa46"
+      },
+      {
+        "phase": "A2",
+        "path": "evidence/A2/server/traces/decrypted_bap.jsonl",
+        "sha256": "550da7a1cecc665ff6f46a6cd6a9b9e944efae1bd6602e6978fbbff83e107ec0"
+      }
+    ],
+    "full_card_SHA256": [
+      "55eee2a71b428392a5a1aad3b0183e0a20e3ea77fe1f60b829cde05a8c6effaf",
+      "6789790cb03d9b64fdabc57c3e31c0acd0bd26ee0f78b201a0dc05614d9da0b2",
+      "55eee2a71b428392a5a1aad3b0183e0a20e3ea77fe1f60b829cde05a8c6effaf"
+    ],
+    "six_pairs": {
+      "A": [
+        [
+          0,
+          3805
+        ],
+        [
+          1,
+          568
+        ],
+        [
+          2,
+          569
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1
+        ]
+      ],
+      "B": [
+        [
+          0,
+          567
+        ],
+        [
+          1,
+          3805
+        ],
+        [
+          2,
+          569
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1
+        ]
+      ],
+      "A2": [
+        [
+          0,
+          3805
+        ],
+        [
+          1,
+          568
+        ],
+        [
+          2,
+          569
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1
+        ]
+      ]
+    },
+    "exact_full_card_delta": [
+      {
+        "path": "/4/value/6/value/3/0/value/5/value/0/0/value/1/value",
+        "before": 36573,
+        "after": 33335
+      },
+      {
+        "path": "/4/value/6/value/3/0/value/5/value/1/0/value/1/value",
+        "before": 33336,
+        "after": 36573
+      }
+    ],
+    "A2_entire_card_equals_A": true,
+    "namespace_distinction": "The sole stored Channel0\u21921 change changes which default palette entry the instance override replaces. Normal resolution therefore changes TWO Color leaves. Native emitted Channel indices remain0/1/2; this is not a sole on-wire Channel scalar change."
+  },
+  "three_settled_originals": [
+    {
+      "phase": "A",
+      "path": "corrected002/evidence/A/client/009-Titan-hover.png",
+      "sha256": "c60859aa957fecf79fbe4864faed9d941984d27180d5c49a7721c00ca4cbe8d7"
+    },
+    {
+      "phase": "B",
+      "path": "corrected002/evidence/B/client/006-Titan-hover-settled.png",
+      "sha256": "e33457c51cadbed251f3dd49803138c492305d9a4df829e9eae7643878a9e7d9"
+    },
+    {
+      "phase": "A2",
+      "path": "corrected002/evidence/A2/client/007-Titan-hover-settled.png",
+      "sha256": "d3c9a18f5b7a312fd89b90d659b96b60391a0700084e72ea5fc491c6d4741c56"
+    }
+  ],
+  "independent_visual_review": "Downloaded, rehashed and viewed only these3untouched settled PNGs. All show actual Titan selection/LogIn hover and broadly white upper chest with naturally differing pose/lighting. No reliable regional recolor reversal is established; screenshots are not pixel-identical. No unused/wrong-name/no-effect conclusion.",
+  "critical_guards": {
+    "native_PIDs": [
+      700,
+      1187,
+      1573
+    ],
+    "each_snapshot_running_NPUB31202_01_24": true,
+    "each_UUID": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "each_actual_retained_startup_log": "Independently read phase-specific original gzip log through renderer initialization: Vulkan GPU found/initialized and PPU/SPU LLVM. No whole-log/media rehash.",
+    "config_sha256_each": "7f9fbad65e21e611bbfa6d2963e8d079a36a1bd864e4b483178d05cc2791167a",
+    "no_character_login_equip_use_grant": "No original01f8/0193/0321/0322/0388 request in any measured trace; durable item/equipment/talent/history tables held.",
+    "closures": "Each measured native/server stopped. Captured handback shows every owned trial container exited/PID0; native empty before container stop. Client sleep-container137 retained; no global current-host process claim after actor handback.",
+    "source_profile_limit": "Original profile held per archived handback; no credential/profile contents opened by this review.",
+    "client_material_memory_sampled": false
+  },
+  "setup_history": "Initial native2411 renderer-fallback and fresh pre-preparation Vulkan probe failure remain setup-only, separately documented. Corrected measured phases pass actual Vulkan initialization. No old-container cause or general host fix claim.",
+  "root139_protection": {
+    "root139_Color_scope": "Held channel0 Color567\u21923805\u2192567 native roster contrast remains accepted.",
+    "comparison": "CurrentA/A2entire card equals oldroot139whiteB. CurrentB has Color0=567 AND Color1=3805, so it does not reproduce the old dark baseline567/568. This failed regional Channel qualification does not contradict the earlier different Color contrast.",
+    "no_downgrade_or_transfer": true
+  },
+  "independent_proof": {
+    "root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/channel003-independent-review001",
+    "manifest_sha256": "1662ffd3feb604563624abbb5df716ba636fb1068e3b119bca7bc4dadb0e5671",
+    "gzip_sha256": "769ebfa5167ed102232f1f312028c54ac32b53a223480fb9de28b8a83465f334",
+    "decoded_bytes": 472083,
+    "decoded_sha256": "1aade7c48e5317ac1e067a35613b131c0730c70071d9deda4ddeb3f746f602ee",
+    "actual_guard_lines_sha256": "f08b40f9450ed8d1d959919405061a4710ee283dc9ac204b0550fd452bc7f00c",
+    "reader": "infrastructure/channel003-independent-reader001.py.txt",
+    "files_rehashed_at_NAS_readonly": true
+  },
+  "limits": [
+    "Stored routing/source-runtime association does not supply a positive visual field acceptance.",
+    "Palette3805 relocation is a disclosed diagnostic pair; native bounds do not establish retail material compatibility or a distinct sensitive region.",
+    "No new Color/Item.Dyes/default/shader/root139/sibling promotion, no runtime/controller/profile/source changes or master refresh."
+  ],
+  "material_exceptions": []
+}

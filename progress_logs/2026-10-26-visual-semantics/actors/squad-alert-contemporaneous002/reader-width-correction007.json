@@ -1,0 +1,51 @@
+{
+  "status": "corrected successor; executed raw logs preserved",
+  "executed_reader": {
+    "file": "progress_logs/2026-10-26-visual-semantics/actors/squad-alert-contemporaneous002/read_alert002-executed005.py",
+    "sha256": "375bf4a774d5370180ea224cd707319788f23c7b3ddeb00c33e4c99f9837d471",
+    "read": "read32 at exact F1+0x1bc"
+  },
+  "corrected_reader": {
+    "file": "progress_logs/2026-10-26-visual-semantics/actors/squad-alert-contemporaneous002/read_alert002.py",
+    "sha256": "236a48b74c76b0ffea687cfb6c02fbe00e3cffce77cebff6192f74d3388416fe",
+    "read": "read8 at exact F1+0x1bc"
+  },
+  "native_source": {
+    "store": {
+      "address": "002458ac",
+      "instruction_hex": "98bb01bc",
+      "operation": "stb"
+    },
+    "load": {
+      "address": "0020d700",
+      "instruction_hex": "8b9d01bc",
+      "operation": "lbz"
+    },
+    "source_receipt": "actors/squad-alert-retained001/source-correction001.json",
+    "receipt_sha256": "93b09064471d49d6db824d92c23f6f66a23188cbe3fa3a829f5818c1607a631c"
+  },
+  "derivation": "Select read32.to_bytes(4, big)[0]. Guest byte0b/0f is preserved at the exact source address; neighboring three bytes are outside this flag field. Original flags_enum_consistent:false values remain untouched.",
+  "observed_raw_read32": [
+    "0b000000",
+    "0f000000"
+  ],
+  "selected_bytes": [
+    "0b",
+    "0f"
+  ],
+  "native_enums": [
+    2,
+    3
+  ],
+  "focused_tests": {
+    "file": "progress_logs/2026-10-26-visual-semantics/actors/squad-alert-contemporaneous002/test_reader002.py",
+    "sha256": "5fefb7f171420805a77c5ae5466dab1730a0ba063266e1ff6eda321e864be78a",
+    "command": "python3 -m unittest discover -s progress_logs/2026-10-26-visual-semantics/actors/squad-alert-contemporaneous002 -p test_reader002.py -v",
+    "passed": 16,
+    "neighbor_guard": "0b884204 must read flags0b/native2; treating the whole word as flags would incorrectly select3"
+  },
+  "limits": [
+    "A corrected helper was not rerun against live memory. The original exact-address word read supplies the source-defined byte without another runtime.",
+    "The unfiltered maximum of all five signed actor+21d2 bytes is not the native eligible maximum. Native eligibility/exclusion gates remain explicit."
+  ]
+}

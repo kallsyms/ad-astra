@@ -1,0 +1,87 @@
+{
+  "declaration": "db.Character.Power",
+  "ast_id": "sym_c7aedb2453d113c632514928",
+  "disposition_proposal": "storage/JSON transport compatibility mirror, no active native gameplay producer dependency found",
+  "producer_read_sites": [
+    {
+      "file": "v2/internal/db/store.go",
+      "line": 46,
+      "text": "Power           int    `json:\"power\"`",
+      "sha256": "0d9131df78088d1c4ba3f6bbe83713f2677a827704cd40b8c242adf42fa7521f"
+    },
+    {
+      "file": "v2/internal/db/store.go",
+      "line": 560,
+      "text": "SELECT id, account_id, runtime_key_hex, class, race, gender, level, light, power,",
+      "sha256": "0d9131df78088d1c4ba3f6bbe83713f2677a827704cd40b8c242adf42fa7521f"
+    },
+    {
+      "file": "v2/internal/db/store.go",
+      "line": 656,
+      "text": "SELECT id, account_id, runtime_key_hex, class, race, gender, level, light, power,",
+      "sha256": "0d9131df78088d1c4ba3f6bbe83713f2677a827704cd40b8c242adf42fa7521f"
+    },
+    {
+      "file": "v2/internal/db/store.go",
+      "line": 574,
+      "text": "&character.Race, &character.Gender, &character.Level, &character.Light, &character.Power,",
+      "sha256": "0d9131df78088d1c4ba3f6bbe83713f2677a827704cd40b8c242adf42fa7521f"
+    },
+    {
+      "file": "v2/internal/db/store.go",
+      "line": 661,
+      "text": "&character.Race, &character.Gender, &character.Level, &character.Light, &character.Power,",
+      "sha256": "0d9131df78088d1c4ba3f6bbe83713f2677a827704cd40b8c242adf42fa7521f"
+    },
+    {
+      "file": "v2/internal/db/store.go",
+      "line": 879,
+      "text": "characterID, accountID, runtimeKeyHex, input.Class, input.Race, input.Gender, 1, 0, 0,",
+      "sha256": "0d9131df78088d1c4ba3f6bbe83713f2677a827704cd40b8c242adf42fa7521f"
+    },
+    {
+      "file": "v2/internal/db/api.go",
+      "line": 221,
+      "text": "if _, e = tx.ExecContext(ctx, `UPDATE characters SET light=?,power=?,updated_at=? WHERE id=?`, light, light, now, in.CharacterID); e != nil {",
+      "sha256": "c318c5d4a252a542e38376502d02e9f7500b21028886be7657ad1d442f87f131"
+    },
+    {
+      "file": "v2/internal/db/import.go",
+      "line": 114,
+      "text": "if _, e = tx.ExecContext(ctx, `UPDATE characters SET level=?,light=?,power=?,progression_json=? WHERE id=?`, c.Level, light, light, string(progression), cid); e != nil {",
+      "sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab"
+    },
+    {
+      "file": "v2/internal/db/migrations.go",
+      "line": 207,
+      "text": "power BIGINT NOT NULL DEFAULT 0,",
+      "sha256": "e5f3dcd80f5e42c9b9d580df4cb52ca3486dd29b25a624da569a9bd3e3af3edb"
+    }
+  ],
+  "complete_direct_production_Go_identifier_references": [
+    "v2/internal/db/store.go:46:\tPower           int    `json:\"power\"`",
+    "v2/internal/db/store.go:574:\t\t\t&character.Race, &character.Gender, &character.Level, &character.Light, &character.Power,",
+    "v2/internal/db/store.go:661:\t\t&character.Race, &character.Gender, &character.Level, &character.Light, &character.Power,",
+    "v2/internal/bap/first_firewall_population.go:151:\t// Power outage and restoration use the placed map devices, independently"
+  ],
+  "property_search_Go_JS_TS_files": [
+    "v2/internal/db/store.go"
+  ],
+  "source_model": [
+    "The field is declared with json:power and filled by two SELECT row scanners. Those are assignments, not downstream visual reads.",
+    "New-character INSERT initializes both light and power to0.",
+    "Ordinary native/API equipment mutation writes light and power to the same computed equipped Light.",
+    "Imported character state likewise writes the same clamped imported Light to light and power.",
+    "No direct Go field read or JS/TS property read was found outside DB scan bindings. Native roster/world writers read Character.Light.",
+    "Generic database copy/JSON record export can preserve the column; transport exposure alone is not a native visible consumer."
+  ],
+  "runtime_support": {
+    "receipt": "power-roster/receipt.json",
+    "scope": "Power8/123/8 at fixed Light8 produces byte-identical original fullP3 cards. Same observer responds to Light8/42/8. This qualified negative is roster-only."
+  },
+  "limits": [
+    "Not an assertion that every external consumer of exported JSON ignores power.",
+    "No unit equivalence with db.Item.PowerLevel, whose origin-dependent meaning belongs to equipment.",
+    "The declaration remains inventoried even if excluded from visible-gameplay work; no code rename proposed."
+  ]
+}

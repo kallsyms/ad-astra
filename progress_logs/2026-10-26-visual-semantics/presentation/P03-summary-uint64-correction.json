@@ -1,0 +1,56 @@
+{
+  "date": "2026-10-27",
+  "cause": "A local orchestration summary parsed exact Python JSON uint64 values through JavaScript Number before serialization. The original native receipts and actual requests remained Python integers.",
+  "corrections": [
+    {
+      "file": "P03-stats012-result.json",
+      "frame": 425,
+      "field": "native.joins[].clock.world_id",
+      "old_rounded_number": "6832526372301328000",
+      "exact_decimal_string": "6832526372301328845"
+    },
+    {
+      "file": "P03-stats012-result.json",
+      "frame": 521,
+      "field": "native.joins[].clock.world_id",
+      "old_rounded_number": "6832526372301328000",
+      "exact_decimal_string": "6832526372301328845"
+    },
+    {
+      "file": "P03-stats012-result.json",
+      "frame": 532,
+      "field": "native.joins[].clock.world_id",
+      "old_rounded_number": "6832526372301328000",
+      "exact_decimal_string": "6832526372301328845"
+    },
+    {
+      "file": "P03-stats011-qualification.json",
+      "field": "setup_board.clock.world_id",
+      "old_rounded_number": "8822707845357900000",
+      "exact_decimal_string": "8822707845357899670"
+    }
+  ],
+  "file_revisions": [
+    {
+      "file": "P03-stats012-result.json",
+      "before_sha256": "c3fb8cf1e8b9027a800ee1745f08706fc952ab96fa0c032f2cd554fb27fcf206",
+      "after_sha256": "699c8ca97889469429133efea05d39c6f3421c6864fdaa1641770994fc4d9f4c"
+    },
+    {
+      "file": "P03-stats011-qualification.json",
+      "before_sha256": "82d70a80f625e5a778338616f1f4dda0b573754e75efc0a65d4d31c56fb3f3b5",
+      "after_sha256": "13975a9c44d65221584247f1cacadb08d4bef6f9602cdc11f5624911abe3353e"
+    }
+  ],
+  "sources": [
+    {
+      "file": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-stats-012/native-setup-001.json",
+      "sha256": "55d7a0d8905d14a4dce6a70e839914a94f42148fb35a9bb0cb3e442f873a64c8"
+    },
+    {
+      "file": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-stats-011/native-setup-001.json",
+      "sha256": "422734fcd7329aafe7925fbbef7691fd2fd222014f1747fba2c13da46f3a5e87"
+    }
+  ],
+  "future_rule": "Serialize uint64 identifiers as exact decimal/hex strings in summaries before crossing JavaScript; do not parse them as Number."
+}

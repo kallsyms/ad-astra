@@ -1,0 +1,122 @@
+{
+  "date": "2026-11-01",
+  "stage": "dye-channel014-named-preview-qualification-only",
+  "root": "/home/nickgregory/d1-visual-semantics-20261026/equipment/dye-channel014",
+  "created": [
+    {
+      "name": "d1-equipment-dye014-server",
+      "id": "d3f457886ca1394f8cd9caf122520997c5f5967af5fa4163cd95483caa7981c1",
+      "ip": "172.30.234.10",
+      "image": "sha256:31551adaf068c1fc45797ad85a9f79e3343d13aea7401546c7d5458ba7008be7"
+    },
+    {
+      "name": "d1-equipment-dye014-client",
+      "id": "887a31d6e0654492b4350805ead5e094fa23ba2c72186ba41eb2f8dca799a602",
+      "ip": "172.30.234.20",
+      "image": "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a"
+    }
+  ],
+  "stopped_states": [
+    {
+      "name": "d1-equipment-dye014-server",
+      "status": "created",
+      "pid": 0
+    },
+    {
+      "name": "d1-equipment-dye014-client",
+      "status": "created",
+      "pid": 0
+    }
+  ],
+  "binary": {
+    "seed": "/home/nickgregory/d1-visual-semantics-20261026/identity-squad-alert002/bin/server003",
+    "sha256": "65f88d0d9e592c9ce66d40fb54fad19abb932b16ccc8643cffa28e0a0cf29fed",
+    "readonly_mount": true,
+    "EPYC_build": "/tmp/d1-alert002/build002.json",
+    "EPYC_build_sha256": "75bc5fe0e9337f93d5dd9df25ffdcb7c0b35b4029f05d5dbef7f8c385a9a199c",
+    "unrelated_resource6_WIP_disclosed": true
+  },
+  "DB": {
+    "source": "/home/nickgregory/d1-visual-semantics-20261026/identity-squad-alert002/server/server.sqlite",
+    "initial_sha256": "172b7624c69e2c6b798160d576a0e2845fc6ea74eb9ade44dcefa975ab493db2",
+    "one_account": true,
+    "actual_previous_C17_name_guard": [
+      {
+        "frame": 278,
+        "db_name_len": 16,
+        "actual_C17_exact_name_once": true
+      }
+    ],
+    "same_gameplay_fixture": true,
+    "items": [
+      {
+        "runtime_key_hex": "60000019e757a789",
+        "public_hash": 248874959,
+        "raw_bap_kind": 32979,
+        "name": "Scoutmail",
+        "bucket": "chest",
+        "container": "backpack",
+        "power_level": 3,
+        "stack_count": 1
+      },
+      {
+        "runtime_key_hex": "60000019e72416ae",
+        "public_hash": 4248210736,
+        "raw_bap_kind": 36208,
+        "name": "Default Shader",
+        "bucket": "shader",
+        "container": "equipped",
+        "power_level": 0,
+        "stack_count": 1
+      }
+    ]
+  },
+  "profile": {
+    "seed": "/home/nickgregory/d1-visual-semantics-20261026/identity-squad-alert002/client/rpcs3",
+    "private_config_copy_equal_booleans": {
+      "rpcn.yml": true,
+      "uuid": true,
+      "GuiConfigs/persistent_settings.dat": true
+    },
+    "RPCN_row": 3,
+    "namespace": 234,
+    "old_logs_excluded": true,
+    "old_profile_held": true
+  },
+  "warm_caches_exclusive_reused": [
+    "presentation/nvidia-position015/client/rpcs3/cache",
+    "presentation/nvidia-position015/cache"
+  ],
+  "devices": [
+    {
+      "path": "/dev/nvidia0",
+      "major": 195,
+      "minor": 0
+    },
+    {
+      "path": "/dev/nvidiactl",
+      "major": 195,
+      "minor": 255
+    },
+    {
+      "path": "/dev/nvidia-modeset",
+      "major": 195,
+      "minor": 254
+    },
+    {
+      "path": "/dev/nvidia-uvm",
+      "major": 508,
+      "minor": 0
+    },
+    {
+      "path": "/dev/nvidia-uvm-tools",
+      "major": 508,
+      "minor": 1
+    }
+  ],
+  "explicit_NVIDIA_devices": true,
+  "AppleDouble_new_stage_files": 0,
+  "no_boot_yet": true,
+  "palette_intervention": false,
+  "free_bytes_after": 2148716544
+}

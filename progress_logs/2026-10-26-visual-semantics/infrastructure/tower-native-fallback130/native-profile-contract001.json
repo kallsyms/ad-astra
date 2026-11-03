@@ -1,0 +1,76 @@
+{
+  "id": "tower-native-fallback-contract001",
+  "time_unix": 1793533890.686653,
+  "finding": "Public Director membership was treated as a native connection and a self-host C03 was rewritten into the offered room. Native profiles show these are distinct ownership choices.",
+  "observed_inputs": {
+    "current130": "Both complete C03 profiles are Unknown00=3 with HardwareID equal to their own required identity; UnknownAC=1 retained without general semantics.",
+    "successful127_and_independent_October4": "Host profile3/self; actual guest profiles2 with original host HardwareID, different from their own required HardwareID.",
+    "admission_and_destination": "Existing proof150 confirms tokens/Current24/two-member BAP roster;158 confirms exact offered host peer-record forwarding. Neither establishes native mesh membership.",
+    "realization": "Measured separation3.79 units, absent remote avatar and GAME self-only; passive8s UDP headers show RPCN keepalives but no current direct-peer/world channel. Late capture cannot prove startup never attempted."
+  },
+  "source_fix": {
+    "provisional_fallback": "Before any room wire reservation/admission, validated public native self-host input moves only its provisional main/unadmitted streams into a fresh room; incoming identity/profile/lease/selection remain unchanged.",
+    "new_guest": "Common public/direct guest admission requires explicit native profile2 with the admitted host HardwareID, rechecked after reservation publication. Incoming sparse profile is retained.",
+    "existing_admission": "Repeated C03 must retain identity/token and exact encoded profile; original profile is not reclassified against a later room owner.",
+    "refusals": "Admitted, pending, published or wire-reserved lifetimes cannot be split.",
+    "locking": "towerMu precedes registry snapshot, then room.mu; no Session.mu under room. New binders observe the main new pointer or are included before replacement."
+  },
+  "separate_eligibility_followup": "Director currently offers a live peer record before host world/bootstrap/Current. A live admitted world +typed bootstrap +nonnegative Current would be conservative server eligibility policy, not a decoded retail ready flag. No such new gate is included; simultaneous shared-mesh success is not claimed.",
+  "runtime_validation": "Pending normal combined005 binary: simultaneous native self-host fallback must yield coherent separate rooms or legitimate shared native guests; ordinary sequential guest must still display peers. Presentation owns controls.",
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/join-profiles161.json",
+      "sha256": "a1dda1241e9011a8443cb91fe51f9efca476fa41c4cc4609097101ac819b1c72"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/join-hardware162.json",
+      "sha256": "a2f58dcf43ff72d30ff01324f50b3add7bb7bc57869bcbfa94b93ea0ad219aa1"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/peer-forwarding158.json",
+      "sha256": "81e301d75fe3738c37df536f481e017f4696d534e543f8f1edbc011fedf4efbf"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/passive-peer157.json",
+      "sha256": "7ed50a5ce298b98b0e190834e7cea8135185062f60ab1c3a37093fd2113f4908"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/bootstrap-order160.json",
+      "sha256": "a0d26089fa28ee853eb7c456d6f0c8ed144a76bc61b43896922deef026ab0b1a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/independent-direct-guest-profiles001.json",
+      "sha256": "cf14af5f58751300bbe63ec6ea6e406db693b8a0b10be5f84ae46e688a4e069a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/effective-source005.json",
+      "sha256": "feef6494cea58a80c7f741363d1358d212068287bc2580e01bf1886a1b1907cb"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/workspace-bridge005.json",
+      "sha256": "7ffc04496e3bae6fe0a909186a3d5e1f9c9d2c3f362c236f54443bd673e50769"
+    },
+    {
+      "path": "v2/internal/bap/tower_native_fallback.go",
+      "sha256": "98ed723b51af4926455882238e9000aa75c6ddb16b8558441fe03650d2b7dd2a"
+    },
+    {
+      "path": "v2/internal/bap/tower_shared_state.go",
+      "sha256": "d8c16b29b5e6de45c6e66c08efc8f3070e6d0b22b5cb72d4f226cd6449471d2c"
+    },
+    {
+      "path": "v2/internal/bap/tower_native_fallback_test.go",
+      "sha256": "00576858a986089ec6c863476d3c09a4d8527fe61e3324a27a2b026bc750ea51"
+    },
+    {
+      "path": "v2/internal/bap/tower_admission_wait_test.go",
+      "sha256": "75f588e1b0d1e75b204ffe452ed4aebb003535f87afc85622f19f79685c30312"
+    },
+    {
+      "path": "v2/internal/bap/tower_shared_lifecycle_test.go",
+      "sha256": "febed643c2d1bb7deb545fca3c1701a8caf4375b3f5df4d7bf34cb1286541274"
+    }
+  ],
+  "visual_or_census_changes": 0,
+  "infrastructure_UI_controls": 0
+}

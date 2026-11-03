@@ -1,0 +1,70 @@
+{
+  "id": "f12-selection-context-source093",
+  "case_id": "identity::identity.sensor.level",
+  "source_id": "sym_42106f13fb8a958a6c0fedf0",
+  "name": "PlayerSensorState.LevelMetric",
+  "scope": "Exact selector predicates and context-dependent sensed producer continuation. No visible recipient, source/grade promotion, current producer change or runtime request.",
+  "selection": {
+    "function": "005819e0",
+    "predicate_P": "00158d24(resource): absentresource+130 returns0; otherwise low13-bit datum slot selects pool01a1d720; returns metadata byte+40 bit0.",
+    "predicate_Q": "0020fac0(resource): resolves its attached context through0020fac0\u219200155e28\u219200155d90; if none returns\u22121, else returns signedcontext+b70. No semantic label is assigned to that ordinal.",
+    "truth_table": [
+      {
+        "P": 0,
+        "Q": "any",
+        "selected_full": "resource+144",
+        "selected_child": "resource+154"
+      },
+      {
+        "P": 1,
+        "Q": 0,
+        "selected_full": "resource+1b8",
+        "selected_child": "resource+1c8"
+      },
+      {
+        "P": 1,
+        "Q": "nonzero including\u22121",
+        "selected_full": "resource+144",
+        "selected_child": "resource+154"
+      }
+    ],
+    "pair_encoding": "134/138 is selected full state;22c/230 is selected44B child, whose +24 is LevelMetric/fullstate+34. Pair targets are encoded relative to resolved source asset base, not as raw absolute offsets.",
+    "bit_writer": "Sole directed calls to00134f54 are0071d208 and0071d218. They set/clear row+40 bit0 according to exact loaded-player record+628 equality with global01b29458+b4 (and requireglobalb4!=-1). The words' roles are not independently named; do not translate this to local/remote/host ownership from index equality alone.",
+    "ordinal_writer": "Constructor001d8468 retains arg8 inr30 at001d84b8 and writes+b70 at001d850c; default ctor001d81bc initializes\u22121.00335fac supplies a context-loop ordinal,0033c960 supplies literal1,001d8a80 forwards the old ordinal. This supports an ordinal-sensitive distinction, not a proven player/network-role enum."
+  },
+  "sensed_producer": {
+    "entry": "00581f90",
+    "eligibility": "Resource+130 must be non-FFFFFFFF and its metadata bit0 must be set; otherwise returns without constructing this sensed result.",
+    "Q_zero": "00582004..0c chooses this branch;0058203c/40 copies loaded-player+151c to resource+1ec (sensedfull1b8+34). It finishes output binding to1b8 then branches directly to epilogue005826bc at005823f0.",
+    "Q_nonzero": "005823f4 loads metadata row+50, resolves that primaryF12 resource and calls0020fac0 on it. Only primaryQ==0 proceeds; otherwise returns.",
+    "mirror_copies": "005824d4..00582548 copies16B from primary selected134/138 into originalresource sensed1b8.005825c4..00582638 copies44B from primary selected22c/230 into originalresource sensed1c8. LevelMetric is inside this whole-child copy; no scalar-specific read/semantic calculation occurs on this branch.",
+    "returned_result": "005826a0..b8 returns the original resource's sensed1b8 binding. This sensed producer output is distinct from the public selected-full-state getter, whose own predicate may still select the received buffer.",
+    "new_discrimination": "Two different attached-context ordinals can share a metadata player binding while their sensed builder follows different source branches. An incoming wire/cache update or a valid owned row alone therefore does not prove that a later reader consumes that authority LevelMetric.",
+    "not_claimed": "No live presence of the alternate context/resource, peer-only role, all-local sensed rule, unused-authority conclusion, remote model/health/damage effect or renderer claim."
+  },
+  "next_prerequisite": {
+    "existing_optional_read": "089/060 already records the actual selected full-state pointer and whether it equals received144 or sensed1b8. That one owner-controlled natural read can discriminate the observed instance's chosen buffer; no new helper or delay is needed.",
+    "sensitive_trial": "An actual semantic scalar+34 consumer remains necessary. If that exact reader binds a different/peer context, use a qualified two-client recipient later; do not force a solo authority contrast merely from its successful publication.",
+    "scope": "Context ordinal and metadata flag are neutral source predicates until separately typed. There is no new boot or trace-attachment proposal."
+  },
+  "proof": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/selection-context-spans093.json",
+    "sha256": "98b9947bff00d4dab9b9ddeab76c0b8994f09073c3b9756b488f96145d9cf33f"
+  },
+  "prior_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/remaining-oracle-source-followup-001.json",
+      "sha256": "b0165a4f1a92a15de93efab7ac6bd13879e910b5fa27c096d23bdcad455332e1"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/full-state-consumer-boundary091.json",
+      "sha256": "21c3166bd097f7193f311637525b51aa96fbea99eae1fb2459a641e23d645a8e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/personality-assembled-parent061/continuation092.json",
+      "sha256": "4c8385774d13dfad3fe1188964f736eeece372b67da9945361f68a81569ef2d8"
+    }
+  ],
+  "preserved": "Row42 pending final native consumer, all historical receipts, current production correction007/008, separate World/fraction/Team/HUD scopes and grades unchanged.",
+  "operations": "CPU-only local canonical ELF reads; no project/GPU/Go/server/native controller or data writes; only these two new source proof JSONs."
+}

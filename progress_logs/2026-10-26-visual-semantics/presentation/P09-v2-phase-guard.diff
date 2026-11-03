@@ -1,0 +1,170 @@
+--- approved-P09/v2/internal/bap/visual_progress_source_probe.go
++++ P09-v2-deploy/v2/internal/bap/visual_progress_source_probe.go
+@@ -183,15 +183,15 @@
+ 		index != 8 || !committed || reference == nil || reference.Index != 8 || fmt.Sprintf("%08x", reference.Hash) != expect.CurrentHash ||
+ 		!admitted || group < 0 || group >= objectivePlayerGroupLimit || mask != ObjectivePlayerMask(uint32(1)<<group) ||
+ 		site.id() != visualProgressSourceSite || site.StateHash != "337a19a3" || site.Objective.key() != visualProgressSourceKey() ||
+-		event.SiteID != visualProgressSourceSite || event.Phase != publicEventDefend || event.Wave != 0 ||
+-		event.Percent < 0 || event.Percent >= 100 || event.ProgressMillis < 0 || !event.Participated || event.Rewarded ||
++		event.SiteID != visualProgressSourceSite || event.Phase != publicEventDeploy || event.Wave != -1 ||
++		event.Percent != 0 || event.ProgressMillis != 0 || event.Participated || event.Rewarded ||
+ 		!event.ringPresent || event.ringPlayers != 1 || !observed || !validMonitor ||
+ 		monitor.Sequence == 0 || monitor.Sequence != expect.MonitorSequence || !sense.AnyMatched || sense.MatchedCount != 1 || sense.Unknown08 != int32(event.Occurrence) ||
+ 		event.CompletedAt != 0 || event.owner != core || event.publication != nil ||
+-		event.published != core || event.publishedPhase != publicEventDefend ||
+-		event.publishedWave != 0 || event.retainedPhase != publicEventDefend || event.retainedWave != 0 ||
+-		event.Deadline-now.UnixMilli() < 90000 || core.PublicWorld == nil {
+-		return nil, fmt.Errorf("private progress-source capture is outside the exact stable Moon defend fixture")
++		event.published != core || event.publishedPhase != publicEventDeploy ||
++		event.publishedWave != -1 || event.retainedPhase != publicEventDeploy || event.retainedWave != -1 ||
++		event.Deadline-now.UnixMilli() < 30000 || core.PublicWorld == nil {
++		return nil, fmt.Errorf("private progress-source capture is outside the exact stable Moon deploy fixture")
+ 	}
+ 	if expect.PreviousSource == nil || *expect.PreviousSource != visualProgressSourceReference() {
+ 		return nil, fmt.Errorf("private progress-source capture expected a different baseline source")
+@@ -211,7 +211,7 @@
+ 	if !ok || state.Phase != 3 || state.PlayerMask == nil || *state.PlayerMask != mask ||
+ 		state.ShowTimer == nil || !*state.ShowTimer || state.Timer == nil || !state.Timer.Running ||
+ 		state.ProgressSource == nil || *state.ProgressSource != guard.baseSource || state.ObjectiveCount == nil || *state.ObjectiveCount != 0 {
+-		return nil, fmt.Errorf("private progress-source capture lacks the native eligible defend source baseline")
++		return nil, fmt.Errorf("private progress-source capture lacks the native eligible deploy source baseline")
+ 	}
+ 	return guard, nil
+ }
+@@ -325,10 +325,10 @@
+ 	if now.UnixMilli() >= probe.expires || now.UnixMilli() >= guard.deadline || index != 8 ||
+ 		site.id() != visualProgressSourceSite || event.SiteID != visualProgressSourceSite || event.owner != core ||
+ 		event.Occurrence != guard.occurrence || event.Deadline != guard.deadline ||
+-		event.Phase != publicEventDefend || event.Wave != 0 || event.Percent < 0 || event.Percent >= 100 ||
+-		event.ProgressMillis < 0 || !event.Participated || event.Rewarded || event.CompletedAt != 0 ||
++		event.Phase != publicEventDeploy || event.Wave != -1 || event.Percent != 0 ||
++		event.ProgressMillis != 0 || event.Participated || event.Rewarded || event.CompletedAt != 0 ||
+ 		!event.ringPresent || event.ringPlayers != 1 {
+-		return fmt.Errorf("private progress-source defend phase/deadline/occurrence/scope ended")
++		return fmt.Errorf("private progress-source deploy phase/deadline/occurrence/scope ended")
+ 	}
+ 	return guard.validateStoryPublication(s, core)
+ }
+@@ -369,14 +369,14 @@
+ 		expect.MonitorSequence != guard.monitorSequence ||
+ 		expect.ExpiresUnixMilli <= now.UnixMilli() || expect.ExpiresUnixMilli > now.Add(30*time.Second).UnixMilli() ||
+ 		expect.ExpiresUnixMilli > guard.deadline || site.id() != visualProgressSourceSite ||
+-		event.Phase != publicEventDefend || event.Wave != 0 || event.Percent < 0 || event.Percent >= 100 || event.ProgressMillis < 0 ||
+-		!event.Participated || event.Rewarded || event.CompletedAt != 0 || event.owner != core ||
++		event.Phase != publicEventDeploy || event.Wave != -1 || event.Percent != 0 || event.ProgressMillis != 0 ||
++		event.Participated || event.Rewarded || event.CompletedAt != 0 || event.owner != core ||
+ 		!event.ringPresent || event.ringPlayers != 1 ||
+-		event.publication != nil || event.published != core || event.publishedPhase != publicEventDefend ||
+-		event.publishedWave != 0 || event.retainedPhase != publicEventDefend || event.retainedWave != 0 ||
++		event.publication != nil || event.published != core || event.publishedPhase != publicEventDeploy ||
++		event.publishedWave != -1 || event.retainedPhase != publicEventDeploy || event.retainedWave != -1 ||
+ 		request.ProgressSource == nil || *request.ProgressSource != nullSensorReference() && *request.ProgressSource != guard.baseSource ||
+ 		request.Action == "restore" && *request.ProgressSource != guard.baseSource {
+-		return fmt.Errorf("private progress-source request does not match captured defend context or allowed present source references")
++		return fmt.Errorf("private progress-source request does not match captured deploy context or allowed present source references")
+ 	}
+ 	if err := guard.validateStoryPublication(s, core); err != nil {
+ 		return err
+--- approved-P09/v2/internal/bap/visual_progress_source_probe_test.go
++++ P09-v2-deploy/v2/internal/bap/visual_progress_source_probe_test.go
+@@ -57,12 +57,12 @@
+ 		t.Fatal("qualified Moon site disappeared")
+ 	}
+ 	now := time.Now()
+-	event := &patrolPublicEvent{SiteID: site.id(), Occurrence: 1, Phase: publicEventDefend,
+-		Deadline: now.Add(120 * time.Second).UnixMilli(), Wave: 0, owner: core, published: core,
+-		Percent: 5, ProgressMillis: 9000, Participated: true, lastTick: now,
++	event := &patrolPublicEvent{SiteID: site.id(), Occurrence: 1, Phase: publicEventDeploy,
++		Deadline: now.Add(45 * time.Second).UnixMilli(), Wave: -1, owner: core, published: core,
++		Percent: 0, ProgressMillis: 0, Participated: false, lastTick: now,
+ 		ringPresent: true, ringPlayers: 1, monitorOwner: core,
+-		publishedPhase: publicEventDefend, publishedWave: 0, publishedPlayers: core.localObjectivePlayerMask(),
+-		retainedPhase: publicEventDefend, retainedWave: 0}
++		publishedPhase: publicEventDeploy, publishedWave: -1, publishedPlayers: core.localObjectivePlayerMask(),
++		retainedPhase: publicEventDeploy, retainedWave: -1}
+ 	core.Senses = make(map[StorySensorKey]StorySenseRecord)
+ 	core.Senses[site.Monitor.key()] = StorySenseRecord{Sensor: site.Monitor.key(), Sequence: 12,
+ 		NativeFields: map[int]uint64{0: 1, 1: 1, 2: 0x80000001, 3: 0x80000001}}
+@@ -142,7 +142,7 @@
+ 			trial.event.Deadline = trial.now.Add(time.Second).UnixMilli()
+ 			trial.expect.Deadline = trial.event.Deadline
+ 		}},
+-		{"deploy", func(trial *visualProgressSourceTrial) { trial.event.Phase = publicEventDeploy }},
++		{"defend", func(trial *visualProgressSourceTrial) { trial.event.Phase = publicEventDefend }},
+ 		{"unpublished", func(trial *visualProgressSourceTrial) { trial.event.published = nil }},
+ 		{"no-participant", func(trial *visualProgressSourceTrial) { trial.event.ringPlayers = 0 }},
+ 		{"duplicate-hardware", func(trial *visualProgressSourceTrial) {
+@@ -252,7 +252,7 @@
+ 	if _, err := probe.plan(maintenance, trial.core); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	if *maintenance[0].state.(PlayerObjectiveState).ProgressSource != nullSensorReference() || trial.event.Deadline != trial.expect.Deadline || trial.event.Phase != publicEventDefend {
++	if *maintenance[0].state.(PlayerObjectiveState).ProgressSource != nullSensorReference() || trial.event.Deadline != trial.expect.Deadline || trial.event.Phase != publicEventDeploy {
+ 		t.Fatal("maintenance changed source policy or lost source")
+ 	}
+ }
+@@ -290,9 +290,9 @@
+ 			now := trial.now
+ 			switch change {
+ 			case "deadline":
+-				now = trial.now.Add(150 * time.Second)
++				now = trial.now.Add(60 * time.Second)
+ 			case "phase":
+-				trial.event.Phase = publicEventDeploy
++				trial.event.Phase = publicEventDefend
+ 			case "membership":
+ 				trial.core.Membership.Counters[0] = resourcePointer(uint32(0))
+ 			}
+@@ -304,10 +304,10 @@
+ 			if change == "deadline" && (trial.event.Phase != publicEventFailure || trial.event.CompletedAt != trial.expect.Deadline) {
+ 				t.Fatal("ordinary deadline was held or rewritten", trial.event.Phase, trial.event.CompletedAt)
+ 			}
+-			if change == "phase" && trial.event.Phase != publicEventDeploy {
++			if change == "phase" && trial.event.Phase != publicEventDefend {
+ 				t.Fatal("retirement rewrote natural phase")
+ 			}
+-			if trial.event.Rewarded || !trial.event.Participated {
++			if trial.event.Rewarded || trial.event.Participated {
+ 				t.Fatal("retirement changed participation or reward")
+ 			}
+ 		})
+@@ -335,7 +335,7 @@
+ 	if _, err := probe.plan(commands, trial.core); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	if !reflect.DeepEqual(commands[0].state, normal) || trial.event.Deadline != expect.Deadline || trial.event.Phase != publicEventDefend {
++	if !reflect.DeepEqual(commands[0].state, normal) || trial.event.Deadline != expect.Deadline || trial.event.Phase != publicEventDeploy {
+ 		t.Fatal("restore differs from normal source or changes policy")
+ 	}
+ }
+@@ -392,22 +392,25 @@
+ 	}
+ }
+ 
+-func TestVisualProgressSourceOrdinaryProgressRemainsACovariate(t *testing.T) {
++func TestVisualProgressSourceOrdinaryTimerRemainsACovariate(t *testing.T) {
+ 	trial := newVisualProgressSourceTrial(t, 0)
+ 	probe := &visualProgressSourceProbe{directory: t.TempDir(), lastID: "P09-test-progress", guard: trial.guard(t),
+ 		progressSource: nullSensorReference(), expires: trial.expect.ExpiresUnixMilli}
+-	trial.event.Percent, trial.event.ProgressMillis = 7, 12600
+ 	commands := trial.site.commands(trial.event, trial.core, 250, trial.now.Add(2*time.Second), false, false)
+ 	normal := commands[0].state.(PlayerObjectiveState)
+ 	if _, err := probe.plan(commands, trial.core); err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	changed := commands[0].state.(PlayerObjectiveState)
+-	if changed.Completed == nil || *changed.Completed != 7 || changed.ProgressSource == nil || *changed.ProgressSource != nullSensorReference() {
+-		t.Fatal("normal source progress lost or present-null treatment missing")
++	if changed.Completed == nil || *changed.Completed != 0 || changed.ProgressSource == nil || *changed.ProgressSource != nullSensorReference() {
++		t.Fatal("normal source progress changed or present-null treatment missing")
++	}
++	initial := trial.core.MissionAuthority[visualProgressSourceKey()].(PlayerObjectiveState)
++	if reflect.DeepEqual(initial.Timer, normal.Timer) || !reflect.DeepEqual(changed.Timer, normal.Timer) {
++		t.Fatal("ordinary timer was frozen or changed by source-reference probe")
+ 	}
+ 	changed.ProgressSource = normal.ProgressSource
+-	if !reflect.DeepEqual(changed, normal) || trial.event.Deadline != trial.expect.Deadline || trial.event.Percent != 7 || trial.event.ProgressMillis != 12600 {
++	if !reflect.DeepEqual(changed, normal) || trial.event.Deadline != trial.expect.Deadline || trial.event.Percent != 0 || trial.event.ProgressMillis != 0 {
+ 		t.Fatal("source-reference probe changed ordinary progress/timer policy")
+ 	}
+ }

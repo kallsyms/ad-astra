@@ -1,0 +1,42 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"os"
+	"time"
+)
+
+func main() {
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	s, e := db.Open(ctx, os.Args[1], "none")
+	must(e)
+	defer s.Close()
+	a, e := s.WithAccount(ctx, "generated-destination")
+	must(e)
+	c, e := a.Character(ctx, "generated-destination:titan-light8")
+	must(e)
+	if c.RuntimeKeyHex != "2000000011f35ec8" || c.Level != 40 {
+		panic("selected character differs")
+	}
+	i, e := a.ItemByRuntimeKey(ctx, "60000019d757b332")
+	must(e)
+	if i.CharacterID != c.ID || i.RawBAPKind != 34853 || i.Bucket != "heavy" {
+		panic("owned Gjallarhorn differs")
+	}
+	must(a.APIMutate(ctx, db.APIMutation{Action: "EquipItem", CharacterID: c.ID, ItemKey: i.RuntimeKeyHex}))
+	next, e := a.ItemByRuntimeKey(ctx, i.RuntimeKeyHex)
+	must(e)
+	if next.Container != "equipped" {
+		panic("typed equip not committed")
+	}
+	json.NewEncoder(os.Stdout).Encode(map[string]any{"method": "existing account-scoped APIMutate EquipItem", "character_key": c.RuntimeKeyHex, "item_key": i.RuntimeKeyHex, "name": i.Name, "before_container": i.Container, "after_container": next.Container, "item_grants": 0})
+}
+func must(e error) {
+	if e != nil {
+		panic(fmt.Sprint(e))
+	}
+}

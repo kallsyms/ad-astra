@@ -1,0 +1,88 @@
+{
+  "root": "/home/nickgregory/d1-visual-semantics-20261026/identity/item-equipped121",
+  "containers": [
+    {
+      "name": "d1-identity-item-equipped121-client",
+      "id": "7f3759cdbbbfd283b4c5ce9358f6712cba849b81417bed637cacae719bd2263e",
+      "image": "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+      "ip": "172.30.233.20"
+    },
+    {
+      "name": "d1-identity-item-equipped121-server",
+      "id": "a6c3ba0987dfa177ff1a98fbdff4ec7e2f4e5c4a7b1eaa5dbd67c5bf7a6134ec",
+      "image": "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+      "ip": "172.30.233.50"
+    }
+  ],
+  "source_containers": [
+    "9e84ab36b95e275cf10b47e872f06bbb96f034c680ca04e1726b0c42b4fda16c",
+    "f13c594e3a87c5884a5ef6186ac1f1555eafec95f89a495f6d63bf81fb8fb0d3"
+  ],
+  "donor_sha256": "4ff599cc89ec02bce2368c830305fd29a8c39a8c4b7fd87e19f62a549dfd467a",
+  "server_sha256": "a2368af0c9b5839ccb623a119e41ce1b21f0bec82b938036497f4a67d92e2130",
+  "working_DB_sha256": "013cf3a10bd0510e39df70c0a3c7799e861fcc66164142cff8a434b11ae220a7",
+  "display_alignment": {
+    "old_sha256": "79a5af714aae9e0877097c173dfb1cce99545d0b0045d8999cbeef83f9027750",
+    "new_sha256": "d98dc57ff4f5e43293788c2a8eb098d114397a282e39a6ad761dd182e17b5357",
+    "other_DB_cells_held": true
+  },
+  "files": [
+    {
+      "path": "prepare-client121.sh",
+      "sha256": "2334d5d6825395ef21333c835015d1bb25994e676cabb6051b483efaa626e60a"
+    },
+    {
+      "path": "start-server121.sh",
+      "sha256": "75bf6e5562d310b688c4af031fa8a79a81db304f21df7a84195433fb417798ec"
+    },
+    {
+      "path": "configure_addresses.py",
+      "sha256": "ab467a83e3e97a30dcccb812d266987187d74e46356dd44319f480360aa83561"
+    },
+    {
+      "path": "nvidia_icd.json",
+      "sha256": "86489060e9a0e7f9f8678a119048b41990e51554b51570a41a6eabafd9cbd0fd"
+    },
+    {
+      "path": "runtime-environment001.json",
+      "sha256": "f367a3ec87b7b9e471789ebbe8f5ee9f463ec68adf98ccba27f8e0174e36c1c5"
+    },
+    {
+      "path": "local-tools/guest_command122.py",
+      "sha256": "fb42d4ca9551464833f30ffac9968eb7154fca44a810f4a2b4e4e6a886fda6c8"
+    }
+  ],
+  "state": "corrected clientcreated/PID0; own serverrunning; no gameaction",
+  "predecessor_package_sha256": "079c0afe4a5277ac07515d7742a53c7f5d0b3d6f7e482484cfd5072d91c782a8",
+  "gpu_correction": {
+    "old_client_id": "96f898e76c47df25aa24ce9c4432ebb8ffca6ddb56ae29b69cb987fb501c2ba4",
+    "old_client_state": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 137,
+      "Error": "",
+      "StartedAt": "2026-11-01T23:48:53.042226455Z",
+      "FinishedAt": "2026-11-02T00:00:07.716721985Z"
+    },
+    "restored_exact_DeviceRequests": [
+      {
+        "Driver": "",
+        "Count": -1,
+        "DeviceIDs": null,
+        "Capabilities": [
+          [
+            "gpu"
+          ]
+        ],
+        "Options": {}
+      }
+    ],
+    "held": "image,mounts,env key-values,explicit devices,other compared host fields; profile/DB unchanged",
+    "creation_refusal": "137 created client then exact ordered-array comparison refused. Mount order and Env order differed only; complete destination-sorted mounts and Env key-values are exact. No native was started; this finalization does not recreate/resend."
+  }
+}

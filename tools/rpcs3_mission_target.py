@@ -30,7 +30,7 @@ UNIT_FLAGS = frozenset((0x9C020, 0x9C030, 0x9CC20, 0x5C020, 0x9E020, 0x9D020, 0x
 
 
 def resolve_unit_resource(client, handle):
-    """Resolve the native unit record, whose header differs from components."""
+    """Resolve entity+3c's content resource, not the engine cUnit object."""
     from rpcs3_ammo_pickups import checked_pointer
     if not isinstance(handle, int) or not 0 <= handle < 0x80000000:
         raise RuntimeError('expected a dynamic unit resource handle')
@@ -51,7 +51,14 @@ def resolve_unit_resource(client, handle):
 
 
 def current_target(client, owner, definition):
-    """Read one exact full-generation unit without adopting a recycled slot."""
+    """Read one exact entity/content binding without adopting a recycled slot.
+
+    The legacy ``unit`` key is the content-resource root resolved from entity
+    row+3c; ``unit_handle`` is that resource's full handle. Its header+4 holds
+    the entity definition and header+3c the entity owner. It is not an engine
+    cUnit THIS pointer: cUnit member offsets require a separately qualified
+    NPC binding, which this function does not provide.
+    """
     table, stride = client.read_many([('read32', a) for a in (0x01A1D9E8, 0x01A1D9EC)])
     if stride != STRIDE or not 0x60000000 <= table <= 0x68000000 - STRIDE * 8192:
         raise RuntimeError('unexpected entity table')

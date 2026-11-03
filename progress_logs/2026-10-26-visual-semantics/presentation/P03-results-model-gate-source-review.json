@@ -1,0 +1,25 @@
+{
+  "review_id": "P03-Results-bounded-native-model-gate-001",
+  "status": "source_gate_recovered_reentry_hypothesis_not_native_acceptance",
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "query": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P03-results-one-function-query-001.txt",
+    "sha256": "459decc8775fbaf2e3c697c215f08e9085244f799563fc2b6fa8aca92e446b2c",
+    "function": "003a4f10",
+    "address_lead": "003a543c caller of scoreboard clock accessor00c17200",
+    "mode": "Existing Ghidra function only; read-only/noanalysis; one function under nonblocking lease; released."
+  },
+  "facts": [
+    "Category15 accessor00c0e948 resolves authority object; component local state begins at+110.",
+    "003a4f10 reads00c07e2c state and excludes7,8,9 from its dirty-model reconstruction branch.",
+    "When the state is eligible and component+4584 is nonzero, the branch clears/builds cached model fields through helpers003a4ba8/003a4778/003a461c/003a40e8 and clears dirty+4584.",
+    "It copies scoreboard clock via00c17200 outside that reconstruction branch."
+  ],
+  "limits": [
+    "The internal semantic identity of00c07e2c is not independently recovered here; matching lifecycle values and observed Results insensitivity support a hypothesis.",
+    "This read does not prove Playing→Results exits/reconstructs the actual visible view. Fresh observed transitions/control/B/A are required.",
+    "No new RE branches, functions, imports, runtime patches or production changes."
+  ],
+  "next": "Root authorized ordinary identical F16 Playing→Results control/B/A through existing private adapter. First qualify only Kills8→12→8; stop if actual transitions or sensitivity fail."
+}

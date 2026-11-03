@@ -1,0 +1,48 @@
+{
+  "scope": "Copy exactly3 closedGold102 originals before profile reuse; no source deletion or rewrite.",
+  "source_preflight": {
+    "server_PID": 0,
+    "native_processes": [],
+    "tracked_pid": null,
+    "no_open_files": true,
+    "files": [
+      {
+        "source": "/home/nickgregory/d1-visual-semantics-20261026/actors/dread-race-policy083/server/working-goldApproach102.sqlite",
+        "destination_name": "final.sqlite",
+        "bytes": 116391936,
+        "sha256": "90801257ea78817b3802d09f5574e76b770dd9fe311972ae3d9437b52995c1e9"
+      },
+      {
+        "source": "/dev/shm/d1-dread-policy083b-254/client/rpcs3/RPCS3.log",
+        "destination_name": "native40490-RPCS3.log",
+        "bytes": 20538826,
+        "sha256": "ffb55dc112792402ed5e8c5700655929afba1b6a7ef2ab86812c9aa73e1173b9"
+      },
+      {
+        "source": "/home/nickgregory/d1-visual-semantics-20261026/actors/dread-race-policy083/active-traces102/decrypted_bap.jsonl",
+        "destination_name": "decrypted_bap.private.jsonl",
+        "bytes": 417144,
+        "sha256": "72c7bdb6674b577585c7be9df596046da2b71273888719e34792570d580a64ff"
+      }
+    ]
+  },
+  "verified_NAS_targets": [
+    {
+      "destination": "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/dread-race-policy083/goldApproach102/final.sqlite",
+      "bytes": 116391936,
+      "sha256": "90801257ea78817b3802d09f5574e76b770dd9fe311972ae3d9437b52995c1e9"
+    },
+    {
+      "destination": "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/dread-race-policy083/goldApproach102/native40490-RPCS3.log",
+      "bytes": 20538826,
+      "sha256": "ffb55dc112792402ed5e8c5700655929afba1b6a7ef2ab86812c9aa73e1173b9"
+    },
+    {
+      "destination": "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/dread-race-policy083/goldApproach102/decrypted_bap.private.jsonl",
+      "bytes": 417144,
+      "sha256": "72c7bdb6674b577585c7be9df596046da2b71273888719e34792570d580a64ff"
+    }
+  ],
+  "source_postflight_equal": true,
+  "source_cleanup": false
+}

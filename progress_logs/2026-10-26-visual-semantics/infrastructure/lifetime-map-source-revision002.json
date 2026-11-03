@@ -1,0 +1,30 @@
+{
+  "status": "corrected_private_source_for_independent_review_before_clone_or_Go",
+  "prior_source": "lifetime-map-private001.go.txt",
+  "prior_sha256": "ef324d99b649c9e8f5fa0057468fe3b19e43606076cf94b1ce51f508f4ff2a9e",
+  "active_source": "lifetime-map-private002.go.txt",
+  "active_sha256": "0848235ad24c65a0c6488c30e98c6ff214f107d78afef7ad279a9f16b8224648",
+  "active_hooks": "lifetime-map-private-hooks002.diff",
+  "active_hooks_sha256": "2922798957e74555ea71d5248e581d8fa10de4626e483bc30aec4f5c1f59ebfb",
+  "diff": "lifetime-map-lock-correction002.diff",
+  "diff_sha256": "4ca9ce3b614a9e9b3d3c99cdbe6fb1caebc3199cf3ed4fefe244cf44bf4196f9",
+  "independent_finding": "../identity/lifetime-map-independent-review001.json",
+  "correction": [
+    "Session.mu is released before the only game.Snapshot call, while outer apply retains activity.mu; after reacquiring session lock, exact session/core/activity/current are revalidated.",
+    "Writer and ownership guards do not call game.Snapshot or acquire Instance.mu. Exact semantic-state hash is checked on ingress from safe snapshot; reconcile compares its already-supplied state without acquiring another lock and atomically invalidates a changed scope.",
+    "Primary operation and After-state snapshot guard share one revocable atomic permit; both queued publication kinds and commit checks refuse after helper returns. Snapshot guard does not reuse the primary Before-only requirement.",
+    "Defer revokes permit before outer activity serialization releases on success/timeout/error. Already-entered transport exposure is not recalled: first in-flight failure remains uncertain, Pending blocks new ingress, no blind retry/restoration."
+  ],
+  "validation_done": {
+    "gofmt": true,
+    "blocking_snapshot_calls_in_ownsSource_or_write_guards": 0,
+    "Go_execution": 0,
+    "source_clone": 0,
+    "build": 0,
+    "runtime": 0
+  },
+  "source_fixture": "lifetime-map-historical-fixture001.json",
+  "source_fixture_sha256": "def3d42cd6241f34f66714fd6b7dbf0c087657458df84f35d50ac6c49b09380c",
+  "independent_native_vectors": "lifetime-map-pristine-vectors001.json",
+  "independent_native_vectors_sha256": "319760af82b61a478731a1b47b0509be9cc06f98539ae3cb1e9285ba5f2e33a2"
+}

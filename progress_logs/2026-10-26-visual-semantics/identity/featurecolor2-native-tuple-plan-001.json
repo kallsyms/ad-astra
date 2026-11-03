@@ -1,0 +1,138 @@
+{
+  "date": "2026-10-27",
+  "case_id": "identity.appearance.FeatureColor[2]",
+  "status": "grounded-short-contrast-plan; root-authorized",
+  "source_id": "sym_6395c2f10fcc1876bc019067",
+  "canonical_field": "bapwire.Appearance.FeatureColor[2]",
+  "source_review": "appearance-material-consumer-followup-002.json",
+  "native_root": {
+    "lookup_hash": "6f7125cb",
+    "name": "investment_globals",
+    "named_row_tag": "80a58000",
+    "named_row_class": "80803389",
+    "actual_root_entry_ref": "8106014c",
+    "actual_root_type": "80/00",
+    "bytes": 460,
+    "sha256": "340be30a996eb64cab73cbc9ff4f44fd4e14b4a54597d0ecc53011d25743195d",
+    "named_table_raw_hex": "80a5800080803389696e766573746d656e745f676c6f62616c73000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "named_table_sha1": "99f1c20d6716302d840cbb36e9cd7685bf165b55",
+    "manifest": "internal/manifest/content/ps3-51273.json",
+    "manifest_sha256": "f320b666edab90c257c37461c1fca974907532866a7663e089fcb65dd6c4da42",
+    "explicit_refs": {
+      "+40": "80a58006 slot config",
+      "+58": "80a5e1b9 creator rows",
+      "+170": "80a5f22b face/part rows"
+    }
+  },
+  "valid_tuple": {
+    "identity": "Human/Masculine, native codes0/0",
+    "creator_tag": "80a5e1b9",
+    "creator_sha256": "462277fb6032842d472e7af9087c2d5ff95bfe6471c33301829c088ced504576",
+    "row_offset": 32,
+    "Face": 584,
+    "FeatureIndex": 0,
+    "FeatureColor_A": [
+      -1,
+      -1,
+      2385
+    ],
+    "FeatureColor_B": [
+      -1,
+      -1,
+      2386
+    ],
+    "color_row_field": "+d0",
+    "color_rows": [
+      {
+        "ordinal": 0,
+        "offset": 4720,
+        "raw_hex": "ffffffff0951000000000000ffffffffffff0000811c9dc5ffff0000811c9dc5"
+      },
+      {
+        "ordinal": 1,
+        "offset": 4752
+      }
+    ],
+    "creator_face_options": [
+      584,
+      585,
+      586,
+      587,
+      588,
+      589,
+      590
+    ],
+    "creator_feature_options": [
+      0
+    ],
+    "slot_config_tag": "80a58006",
+    "slot_config_sha256": "2b08b728c83675df64bc3af4bece0a84937b0866d9103ba1da089528b09e1a8b",
+    "slot_payload_offset": 4,
+    "feature_variant_categories": [
+      17,
+      18
+    ],
+    "feature_color_guards": [
+      -1,
+      -1,
+      3
+    ],
+    "part_table_tag": "80a5f22b",
+    "part_table_sha256": "ecf8773223c8395bb45d7f793716da1d48e45f930bffa7cb7a3f9e2bf035c3ca",
+    "face584_feature_parts": [
+      {
+        "category": 17,
+        "record_offset": 125424,
+        "variants": 1,
+        "variant0_hash": "c73ab04c"
+      },
+      {
+        "category": 18,
+        "record_offset": 125436,
+        "variants": 1,
+        "variant0_hash": "5f0a5b8e"
+      }
+    ],
+    "existing_creation_join": "titan-human-appearance-fixture.json sourceHuman key200000000ef38648/native request1780; same Face584/FeatureIndex0/FeatureColor2=2385 retained in native-created appearance.",
+    "scope": "Authored legal values plus exact native consumer guards. No material/visible naming acceptance yet."
+  },
+  "evidence": {
+    "root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/re-appearance-followup-002",
+    "tuple_contract": "featurecolor2-tuple-contract-020.json",
+    "tuple_contract_sha256": "156cca3a549058eaac1c2e9d23f2ab3335ba772415cc47e10c075254f4b7c2fb",
+    "named_lookup": "registered-global-named-root-lookup-012.json",
+    "named_lookup_sha256": "45dfda30725e727ada96c1d267f9e6f8b80d37b4df75189ea59459cc93edb0e3",
+    "block_verification": "actual-catalog-block-verification-016.json",
+    "block_result": {
+      "tags": 4,
+      "blocks": 5,
+      "issues": []
+    }
+  },
+  "trial": {
+    "lease": "existing a3950x slotA/row1; actorsB load settled before restart",
+    "preparation": "Consistent full DB backup while own server/game stopped; prepare same previously qualified armedTitanHumanFace584 full appearance and race as disclosed combined setup, then hold fixed.",
+    "values": [
+      2385,
+      2386,
+      2385
+    ],
+    "encoding": "biased signed16, appearance bits168..183",
+    "native_publication": "Existing qualified privateP3refresh probe; baseline firstC00ce and two guarded exactappearance refreshes, fresh trace, original fullcards frozen.",
+    "server_sha256": "11a6b7670cb3c210e5128cdda9a332b7b7d4e788a3c2f02fb187813585df5134",
+    "server_container_binary": "/run/bin/d1-roster-fixture-server",
+    "baseline_server_preserved_sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+    "private_source": "private-roster-overlay-source.json",
+    "mutation_helper": "mutate_appearance_fixture.py (existing exactleaf/ownership/selected/codec guards)",
+    "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "held": "Face584,FeatureIndex0,allotherappearance,helmet1,armedseedgear,level2,Light8,renderer/profile,roster/cursor/scene; ordinary idle animation disclosed.",
+    "visible_acceptance": "One reversible visible color-region contrast in original native-resolution roster images, joined to sole-leaf fullcard diff and exactrestore. Region name only after observation.",
+    "cleanup": "Stop only own RPCS3/server, remove active experiment trigger by preserving disabled copy, restore exact original full DB snapshot and baseline launcher, leave stopped."
+  },
+  "limits": [
+    "FeatureColor0/1 are gated off by this installed slot config; no arbitrary value trials or globalunusedclaim.",
+    "Face584 FeatureIndex1 is out-of-range; ExoFace572 has0 feature variants. Preserve old no-effect trials as insensitive/inconclusive.",
+    "Two authored color tuples need no RGB equivalence assumption. Existing paired HairColor ordinals0/1 pale/orange-red proof is supporting color-family evidence only.",
+    "No Personality, imported-path, peer, world-region or other-channel promotion."
+  ]
+}

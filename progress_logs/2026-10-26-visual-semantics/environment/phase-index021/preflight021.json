@@ -1,0 +1,58 @@
+{
+  "mode": "actualimage CPU-only/networknone/noGPU/noRPCS3",
+  "results": [
+    {
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--cpus",
+        "1",
+        "-e",
+        "PYTHONPATH=/repo/tools:/repo/progress_logs/2026-10-26-visual-semantics/environment/phase-index021",
+        "-v",
+        "/tmp/d1-visual-semantics-20261026/source/tools:/repo/tools:ro",
+        "-v",
+        "/home/nickgregory/d1-visual-semantics-20261026/environment/phase-index021/tools:/repo/progress_logs/2026-10-26-visual-semantics/environment/phase-index021:ro",
+        "e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+        "python3",
+        "/repo/progress_logs/2026-10-26-visual-semantics/environment/phase-index021/read_eligibility021.py",
+        "--help"
+      ],
+      "returncode": 0,
+      "stdout": "usage: read_eligibility021.py [-h] --binding BINDING --output OUTPUT\n\nRead exact PhaseIndex spawn prerequisites; never call or change guest code.\n\noptions:\n  -h, --help         show this help message and exit\n  --binding BINDING\n  --output OUTPUT\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--cpus",
+        "1",
+        "-e",
+        "PYTHONPATH=/repo/tools:/repo/progress_logs/2026-10-26-visual-semantics/environment/phase-index021",
+        "-v",
+        "/tmp/d1-visual-semantics-20261026/source/tools:/repo/tools:ro",
+        "-v",
+        "/home/nickgregory/d1-visual-semantics-20261026/environment/phase-index021/tools:/repo/progress_logs/2026-10-26-visual-semantics/environment/phase-index021:ro",
+        "e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+        "python3",
+        "/repo/progress_logs/2026-10-26-visual-semantics/environment/phase-index021/test_eligibility021.py"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"status\": \"PASS\",\n  \"count\": 18,\n  \"controls\": [\n    \"alive subject; last matching Boolean true; avatar still present\",\n    \"same logical full-generation player after death; no retired body requirement\",\n    \"refuses wrong-generation\",\n    \"refuses wrong-character\",\n    \"refuses wrong-hardware\",\n    \"refuses changed-datum\",\n    \"refuses changed-handle\",\n    \"refuses wrong-source\",\n    \"refuses wrong-process\",\n    \"refuses wrong-peer\",\n    \"refuses wrong-uuid\",\n    \"refuses rebuilding-map\",\n    \"refuses wrong-pool-stride\",\n    \"legitimate skip: absent\",\n    \"legitimate skip: last-false\",\n    \"legitimate skip: wrong-type\",\n    \"legitimate skip: blocked\",\n    \"refusal retains exact failing schema word/stage; read-only facade\"\n  ],\n  \"guest_connections_calls_writes\": 0\n}\n",
+      "stderr": ""
+    }
+  ],
+  "pins": {
+    "read_eligibility021.py": "4122ee433096232632cec5dbbd7f15b2cef877d69320347caceb47a4a8c0be9e",
+    "test_eligibility021.py": "85e190fd19df734d535d414972fa72225c3c4767591fef9795e06c645cfe6ab1",
+    "eligibility-source021.json": "b94b4ac301ba344ec125b36dcaec28d5b431f9bb9676bfd333b6136bb4d309d0",
+    "stage021.py": "c06cefe6ff2bddffc3df1a8d7f237a69be94dbede64fd4debba74b16da6032bd"
+  }
+}

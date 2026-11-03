@@ -1,0 +1,155 @@
+{
+  "id": "checkpoint358-final-validation001",
+  "status": "passed",
+  "created_utc": "2026-11-01T07:39:42.603600+00:00",
+  "builders": [
+    {
+      "path": "infrastructure/checkpoint358-builder1.log",
+      "bytes": 11942,
+      "sha256": "c3389392f2b4e59c268741034e60b70b6c82213e055d2f765c0f0ae456d7038a"
+    },
+    {
+      "path": "infrastructure/checkpoint358-builder2.log",
+      "bytes": 2985,
+      "sha256": "727c1efd70366d2c1d8021c137bc1280172259722f3cf60b1b9f8362c5c83e48"
+    },
+    {
+      "path": "infrastructure/checkpoint358-builder3.log",
+      "bytes": 56,
+      "sha256": "3bae0b92dab2bd5441020f654ff3afcc5e7d65fb236dca890b560d84309be722"
+    },
+    {
+      "path": "infrastructure/checkpoint358-builder4.log",
+      "bytes": 641,
+      "sha256": "c0c435e0a5e09af60ff9c34861bd114b90429739ceb691953bc9869eb2538f4a"
+    }
+  ],
+  "focused_test_command": "python3 -m unittest tools.tests.test_merge_visual_semantics_inventory tools.tests.test_story_routes tools.tests.test_capture_presentation_timeline tools.tests.test_sensor_schema_arrays",
+  "focused_tests": 65,
+  "focused_test_log": {
+    "path": "infrastructure/checkpoint358-focused-tests.log",
+    "bytes": 165,
+    "sha256": "8e0ad3672858ce0f8f953b9933336f5f82c6d854d479c9da4768c25396ecd9d9"
+  },
+  "validation": {
+    "four_builders": "passed once each",
+    "focused_merger_tests": 40,
+    "focused_parser_tests": 25,
+    "source_inputs_verified": 61,
+    "prior_immutable_hashes_checked": 194,
+    "builder_inputs_verified": [
+      {
+        "path": "tools/merge_visual_semantics_inventory.py",
+        "bytes": 66228,
+        "sha256": "8ab584e1e97866a09b21e46f49bc4712685f4feac4a839ec98db867aeaf46119"
+      },
+      {
+        "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/build_trial_families.py",
+        "bytes": 8617,
+        "sha256": "a7f43f9474608e854b9e554c006d05bd6557d0936de4049f5db0ec519cca392e"
+      },
+      {
+        "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/build_next_consumer_queue.py",
+        "bytes": 23379,
+        "sha256": "019dbe4c691f0f929fd7c7957178090c4bc9495c9724751da59be559583b7951"
+      },
+      {
+        "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/build_remaining_native_consumers.py",
+        "bytes": 20868,
+        "sha256": "71be1b857c07120523947fdf614c2f0b3dc2f3edebdf1605fe6e79e8d9d07e36"
+      }
+    ],
+    "new_case_rows": 0,
+    "removed_case_rows": 0,
+    "existing_case_status_changes": [
+      [
+        "equipment::sym_325c2188a7430c19254dc0ff",
+        "not-run",
+        "verified-causal"
+      ],
+      [
+        "actors::go.bap.DeviceControllerChannel.Target",
+        "not-run",
+        "verified-causal"
+      ],
+      [
+        "actors::go.bap.DeviceControllerChannel.Revision",
+        "not-run",
+        "verified-causal"
+      ],
+      [
+        "actors::go.bap.DeviceControllerChannel.Immediate",
+        "not-run",
+        "verified-causal"
+      ],
+      [
+        "actors::enum.deviceControllerMotionChannel.0",
+        "not-run",
+        "verified-causal"
+      ],
+      [
+        "actors::go.bap.ObjectArgumentFields.Channel2Target",
+        "not-run",
+        "verified-causal"
+      ],
+      [
+        "actors::go.bap.ObjectTimerArgument.Timer",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "equipment::sym_ec3b942027ad082320bbe0c9",
+        "not-run",
+        "verified-observational"
+      ]
+    ],
+    "prior_positive_cases_and_scopes_checked": 601,
+    "scope_preservation_method": "Read-only replay of the pre350 root reducer into579 expected positive scopes, plus22 rootless positives with byte-unchanged whole-lane inputs, compared with current master; no repeated builders. The snapshot postcheck first encountered an unhashable list-valued accepted_scope, corrected by stable JSON normalization.",
+    "rootless_positive_cases_with_unchanged_lane_inputs": [
+      "environment::ENV.FIELD.ActivityClockReference.Ticks",
+      "environment::runtime.ActivityLifetimePhase.Results.presentation_stats011",
+      "environment::runtime.CinematicPhase.heroes_return203_lifecycle_associations",
+      "environment::runtime.CinematicSensorState.Phase.heroes_return203_joint_terminal",
+      "presentation::HardWipeState.RespawnRestricted=False",
+      "presentation::HardWipeState.RespawnRestricted=True",
+      "presentation::MusicSensorState.Arguments.choice_bit=0",
+      "presentation::MusicSensorState.Arguments.choice_bit=4",
+      "presentation::ObjectiveWaypoint.Kind=3",
+      "presentation::P01-KIND-009",
+      "presentation::P01-MAP-MODE3-006",
+      "presentation::P01-POSITION-X-017R3",
+      "presentation::P01-TARGET-001",
+      "presentation::P03-F34-wipe-timer-003",
+      "presentation::P04-F15-Rewards-vector-003",
+      "presentation::P05-ACTIVITY-HASH-MOON-001",
+      "presentation::P05-PRIMARY-002",
+      "presentation::P06-clan-name-001",
+      "presentation::P09-F32-progress-source-001",
+      "presentation::P11-F15-summary-clock-envelope-001",
+      "presentation::P11-F15-summary-clock-ticks-001",
+      "presentation::equipment.native.results.outer_quantity"
+    ],
+    "root311_absent_active_source_scopes": true,
+    "root314_Account_only": true,
+    "root316_OnlineID_only": true,
+    "prior_C_and_282_O_scopes_preserved": true,
+    "same338_register_and281_role_rows": true,
+    "fixed8599_and3235_held": true,
+    "six_canonical_reuses_new_coverage_and_experiments": 0,
+    "two_new_primary_source_IDs": [
+      "sym_325c2188a7430c19254dc0ff",
+      "sym_ec3b942027ad082320bbe0c9"
+    ],
+    "FeatureColor050_index_only_no_grade": true,
+    "fraction052_manual_no_ASTID_pending_N_held": true,
+    "actors19_157_source_only_N_held": true,
+    "resource6_new_declarations_outside8599": true,
+    "runtime_or_Go_execution_by_refresh": false,
+    "full_Go_CI": "Not claimed."
+  },
+  "checkpoint": {
+    "path": "infrastructure/checkpoint-refresh-358.json",
+    "bytes": 71190,
+    "sha256": "0d6da03896094b2a259251ad337826c4cd4a55b84fed68657e17d47f2064c831"
+  }
+}

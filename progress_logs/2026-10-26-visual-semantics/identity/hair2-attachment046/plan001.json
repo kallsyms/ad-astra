@@ -1,0 +1,61 @@
+{
+  "id": "identity-haircolor2-selected-attachment046-plan001",
+  "status": "CPU-only concrete plan; no new overlay build or runtime",
+  "case_id": "identity::identity.appearance.HairColor[2]",
+  "source_id": "sym_bb25ac508ef8024caa4f3c2b",
+  "question": "What native region does the exact HairColor[2]-bound draw contribute, and does its one qualified palette vector change that region under held inputs?",
+  "why_next": "HairColor[0] already has accepted causal named-color scopes. HairColor[2] remains unresolved; prior unchanged final-view trials do not identify its actual material recipient. Reuse the qualified native attachment technique rather than another live style/value sweep.",
+  "existing_exact_source": {
+    "capture": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/hair-rsx001/capture.rrc.gz",
+    "capture_sha256": "5671e979bc6834b651feb7edbc4aeaa2436f3a8de68fea4580ac5f7c235b982f",
+    "witness": "../hair-selected-draw-result001.json; ../hair2-decal-source-followup-001.json; ../../infrastructure/hair-draw001-independent-source-review.json",
+    "draw": 10284,
+    "model": "809f951b",
+    "mesh_offset": 80,
+    "part_offset": 724,
+    "material": "80a07a2a",
+    "native_category": 3,
+    "join": "Exact authored index 95 / count 508 and full 2352/3136-byte source streams already independently match captured draw. One actual palette 2414 vector at 16-byte literal index 17 follows MAD_sat at 16. Native category 3 / group 30 is distinct from Hair1 category 4 / group 28.",
+    "limit": "No eye-color label follows from the atlas RGB: this shader samples its alpha. Native region and color contribution must be observed, not inferred from texture appearance."
+  },
+  "exact_guard_successor": {
+    "registers_and_packet_proof": "capture-prerequisites001.json",
+    "proof_sha256": "03640f2ca4d578259381bc1f2b3910ecfc9931e363d51d8b8b4b1d62908f84c0",
+    "shader": "raw 0dde7f81 / local offset 0dde7f80, 1040 bytes, SHA 62abe78600471d93d7999c1448745983901c2dd6c5c2f18371cdb6072602b9c1",
+    "index": "raw 05a1cdbe, DMA 10, first 0 / count 508 / pass 1 after copied-clause.begin; 33+256+219 contiguous packets",
+    "vertex": "mask 4187; formats 0=c16,1=c44,2=1016,7=c47,8=1021,14=1041; strip 6 / restart 65535",
+    "framebuffer": "Same captured A/B/depth offsets 0e8e0000/0de10000/0f400000, local addresses ce8e0000/cde10000/cf400000, clip 1024x624 and target 13. Actual image format/extent/sample/identity still checked at runtime.",
+    "ROP": "Stencil disabled on both faces; depth test on with depth writes off; back cull. Record exact registered state. Do not reuse Hair1 stencil-bit2 eligibility claim."
+  },
+  "minimal_code_change": {
+    "files": [
+      "rpcs3/Emu/RSX/VK/VKDraw.cpp"
+    ],
+    "base": "Unchanged retained rpcn34 source, VKDraw base 40bacbe5f1df11132c62c7e78e84fa3a2fec07a1e0f11838775e04cec8972b47",
+    "method": "Make a separately retained hardcoded Hair2 successor of the proven 017 overlay; change only exact selection tuple/program extent and descriptive output. Keep replay-only/one-shot/64MiB cap, owned-clause count inspection, native aspect guards, no pre-flush and unconditional queued-buffer retirement.",
+    "no_generalization": "No arbitrary selector, renderer framework, shader rewrite, game mode, source replacement or field hook."
+  },
+  "build": {
+    "host": "epyc2",
+    "budget": "6 CPUs / 16 GiB; own warm scratch; inspect Ninja dependency scan/dry-run before actual compile",
+    "expected": "One VKDraw object and two links. Retain 017 binary/overlay/source provenance and all shared originals; no repeated lifecycle test unless changed lifecycle code requires it."
+  },
+  "prepared_before_GPU": {
+    "baseline": "Immutable original RRC; analyzer requires the exact 1040-byte program/state and actual native surface formats. Observe selected color/depth/stencil region before choosing a name.",
+    "conditional_treatment": "Prepare one immutable derivative changing only literal 17 to authored bright legal HairColor[2] selector 2486 vector (source 80a6bfd5 +0x80). Independently check encoding against already captured 2414/2417 vectors. Every other uncompressed byte unchanged, unique data-state/command binding required.",
+    "measure_only_if": "Baseline has a nonempty interpretable recipient and exact field/program/geometry binding passes. If blocked or malformed, preserve bounded negative/refusal and stop; no blind angle/style sweep.",
+    "comparison": "Same native formats, matching pre/post depth/stencil, coverage and pre-colors in measured region. Separate actual live 2414/2417 field-to-literal proof from direct literal-to-output diagnostic; no new live 2486 publication claim."
+  },
+  "runtime": {
+    "host": "epyc2, isolated offline container(s), networknone/noRPCN/account/server/game mounts",
+    "GPU": "Coordinate with callers; bounded overlap only under explicit measurement hold if root authorizes it. No controls of their client. Explicit native/container PID0 closure before CPU plots.",
+    "controls": "Standard rpcs3ctl; normal rpcs3 basename; actual used-renderer log; exact capture mounted read-only; arm absent until qualified baseline.",
+    "storage": "Remote localSSD staging and NAS originals/metadata; no bulk local copy."
+  },
+  "scope_limits": [
+    "No Hair1/Hair0 acceptance inherited by Hair2.",
+    "No original/final-frame equivalence from the black replay or corrupted original head image.",
+    "No final screen, other styles/materials or all-content values pass from a selected render-stage result."
+  ],
+  "next": "Root reviews this bounded successor before the C++ build; CPU preparation of exact files/encoding may proceed."
+}

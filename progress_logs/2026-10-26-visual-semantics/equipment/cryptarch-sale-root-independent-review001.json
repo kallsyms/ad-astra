@@ -1,0 +1,142 @@
+{
+  "review_id": "root-equipment-cryptarch-sale001",
+  "reviewer": "root",
+  "lane": "equipment",
+  "case_ids": [
+    "equipment::sym_2c6bf0d1412ba199e3f08e1f"
+  ],
+  "covered_source_ids": [
+    "sym_2c6bf0d1412ba199e3f08e1f"
+  ],
+  "status": "verified-observational",
+  "acceptance_scope": "Ordinary Rahool engram Decode corresponds to VendorPurchaseRequest.Sale113 with held Vendor17: visible eligible engram/cost1of1, actual0385 request and successful consumption/grant, followed by the unique carried AgemaType1 tooltip. Exact transaction association, not independent selector mutation.",
+  "evidence": [
+    "equipment/cryptarch-sale-root-independent-review001.json",
+    "equipment/eq-cryptarch-sale-001-result.json"
+  ],
+  "independent_review": [
+    "Rehashed all107 sealed originals (57,087,416 bytes) and exact manifest remotely;15 selected original trace/DB/packet/image files downloaded and verified.",
+    "Viewed original021 eligible EncryptedEngram/LegArmor/Uncommon cost1/1 and XDecode,023 decode section removed,026 unique AgemaType1 carried tooltip.",
+    "Independently decoded original625 request vendor17/sale113/timestamp1793193918/context148 and627 success/context148; inventory626 joins exact consumption/grant.",
+    "Decoded pristine complete input/output155byte item bodies (1238bits each) and complete selected bodies12901/12868bytes (103202/102938bits), zero padding. Slot75 changes inputkey60000019d457b346/raw87af to output347/raw814a; exact tombstone found.",
+    "Independently queried source/before/final SQLite snapshots with integrity/FK checks: outputkind absent before, unique afterward; exactly one item removed and one added, all other item rows unchanged; committed sale receipt and selectedslot75/count1/order60 match wire. Character/equipment/visual/currency tables held before/after.",
+    "Read preparation and stopped/restored baseline receipts. Disclosed one normal GrantItem fixture, ordinarydcf251 serving binary; no experimental serving hook."
+  ],
+  "not_claimed": [
+    "Vendor17 and installed CostKind/cost tuple are supporting associations; only Sale gets this scoped observational result. RewardProxyKind excluded.",
+    "No independently changed selector, all vendors/sales, loot probability, retail distribution or universal decryption-policy proof.",
+    "Prepared engram is a disclosed fixture, not earned drop. No equip, second purchase, stat-unit or cosmetic interpretation claim.",
+    "Setup-only20second video ended8.14seconds before actual input; no captured action/reward-toast/video-completion claim. Original pre/post screenshots and unique item/packet/DB joins carry evidence.",
+    "EarlierOct4 transaction provenance is retained supporting history; fresh originals supply missing UI evidence. No wholeDB equality claim."
+  ],
+  "sealed_bundle": {
+    "root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-022/cryptarch-sale001",
+    "manifest_sha256": "7c26aa6d4f065da5fb807add9e4000204ce3348a22b9105775bae22c1ae34391",
+    "files": 107,
+    "bytes": 57087416
+  },
+  "root_native_review": {
+    "request": {
+      "frame": 625,
+      "vendor": 17,
+      "sale": 113,
+      "timestamp": 1793193918,
+      "context": 148
+    },
+    "publication_frame": 626,
+    "success_frame": 627,
+    "native_records": [
+      {
+        "frame": 34,
+        "token": "0xeb4b8439",
+        "bytes": 12901,
+        "bits": 103202,
+        "slot75": [
+          34735,
+          6917529138577781574,
+          2147483649,
+          2147483707,
+          2147483648
+        ],
+        "sha256": "79034e3728943162985aa77b67eb1c1d0cc9664e826b8a891d5048941f35dd45"
+      },
+      {
+        "frame": 34,
+        "key": "0x60000019d457b346",
+        "token": "0xeb6ac38",
+        "bytes": 155,
+        "bits": 1238,
+        "kind": 34735,
+        "sha256": "30c6b19ba24158933ef3beef99a60afa57b5910f732e15f141985b6dc73cc14b"
+      },
+      {
+        "frame": 626,
+        "token": "0xeb4b8439",
+        "bytes": 12868,
+        "bits": 102938,
+        "slot75": [
+          33098,
+          6917529138577781575,
+          2147483649,
+          2147483708,
+          2147483648
+        ],
+        "sha256": "3c4e03a64dec1ce2d60797d9a0c0238378000f796b43ab0880b5302220d867a7"
+      },
+      {
+        "frame": 626,
+        "key": "0x60000019d457b347",
+        "token": "0xeb6ac38",
+        "bytes": 155,
+        "bits": 1238,
+        "kind": 33098,
+        "sha256": "5fb63b507b44ed740ff1d514b30a811293ca7e9870307513fd570421baa8a16e"
+      }
+    ],
+    "tombstones": [
+      [
+        626,
+        "0x60000019d457b346"
+      ]
+    ],
+    "committed_receipt": {
+      "character_id": "titan-light8",
+      "vendor": 17,
+      "sale": 113,
+      "has_timestamp": true,
+      "timestamp": 1793193918,
+      "consumed_key": "60000019d457b346",
+      "granted_key": "60000019d457b347",
+      "granted_kind": 33098
+    },
+    "committed_reference": {
+      "character_id": "titan-light8",
+      "runtime_key_hex": "60000019d457b347",
+      "raw_bap_kind": 33098,
+      "slot": 75,
+      "selected_count": 0,
+      "meta0": 1,
+      "meta1": 60,
+      "meta2": 0,
+      "source": "stored-inventory",
+      "created_at": "2026-10-28T13:25:19.135067219Z",
+      "updated_at": "2026-10-28T13:25:19.135067219Z"
+    },
+    "preexisting_items_unchanged": true,
+    "exactly_one_removed_one_added": true,
+    "output_kind_unique_and_absent_before": true,
+    "held_character_equipment_visual_currency_tables": true,
+    "allDB_integrity_FK_pass": true
+  },
+  "restoration": {
+    "both_owned_containers_stopped": true,
+    "all_five_global_hashes_restored": {
+      "server/server.sqlite": "7080bb5617cf4c69f7b0d225585fc02cfa285912e4e21a089061a1e5aba7febe",
+      "client/rpcs3/config.yml": "d78e67d488a75198211511011599833fafbc5a125ecb423e77ad509767d99834",
+      "start-server.sh": "eeaf8c70f85eea445fd5378019ea1768951aef676ec06bb41e3a073fa49e1872",
+      "start-game.sh": "7e1a83657d5c63bd6cb016abd467f821687d915cbc75e55e75b6fc07eed73b1e",
+      "server/visual-probe/equipment-lock-request.json": "1b14da11220fd29c0cef3c777259d71ef2b08ce39661bd07f614d2070d4ff57c"
+    },
+    "source_db_held": "bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39"
+  }
+}

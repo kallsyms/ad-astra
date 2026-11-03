@@ -10,6 +10,14 @@ Tower and Strike have distinct headers, while all nine supported story,
 Patrol, Guardian and City variants share one header. Candidate rules are
 common to all. Strike timeout uses the server matchmaker's 60-second setting.
 
+Current naming correction: subtype3 is `PeerSetupRelease`. An explicit native
+clear operation sets desired setup state to zero; the sender releases the
+existing setup handle, and its matching response clears that handle.
+`DirectorPeerSetupStatus` models the shared field5 response: subtype2 returns
+the handle, subtype3 acknowledges release with an empty body. The older
+`LaunchGate` spelling below is historical. See the
+[native dispatch, actual pairs and compatibility checks](../../progress_logs/2026-10-26-visual-semantics/infrastructure/director-peer-setup-stage-source003.json).
+
 Ghidra message getter/decoder `00477d94/00477d9c` identifies protobuf descriptor
 `01306900`; selection child `013067dd` references policy `01306628` and rules
 `013067a4`. Packed descriptor interpretation was checked at `00bfbeac` and

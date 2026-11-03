@@ -1,0 +1,66 @@
+{
+  "id": "player-core-comment-integration579",
+  "root_authorization": "root578 exact comments/source limits; no grade or scope exclusion",
+  "source": {
+    "path": "v2/internal/bap/player_sensor_state.go",
+    "bytes": 7337,
+    "sha256": "debfa5b681663cfa1f5ebe894cbe4a46f46f232d16a9ca05b80e62c0d6f8935d"
+  },
+  "before_sha256": "443c30c5c83ace30ae42238b434f1f5c45a54e375728f26aba6ad18da2ca6de9",
+  "source_proof": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/player-core-producer578.json",
+    "bytes": 11946,
+    "sha256": "6a4ff06c2fa894b1ac569428605feff45b413339ea973b0ec399b4c5f72042dd"
+  },
+  "exact_diff": "--- v2/internal/bap/player_sensor_state.go.before\n+++ v2/internal/bap/player_sensor_state.go\n@@ -6,9 +6,12 @@\n )\n \n // PlayerCore is 80800540 (native16 bytes), shared by sensed and authoritative\n-// player state. ContentOrdinal names a loaded content object; the following\n-// definition hash can remain the empty-definition hash. Remaining names are\n-// native offsets, not guesses based on a particular readiness trial.\n+// player state. ContentOrdinal names a loaded content object. The own-player\n+// sensed producer derives native+04 from the Team category13 definition's leading\n+// resource+48 presentation key; an absent lookup retains its previous value.\n+// The received+04 consumer remains unqualified. Remaining storage names are\n+// native offsets.\n+// Evidence: progress_logs/2026-10-26-visual-semantics/identity/player-core-producer578.json.\n type PlayerCore struct {\n \tContentOrdinal                  int32\n \tDefinitionHash                  uint32\n@@ -181,8 +184,12 @@\n \treturn p, nil\n }\n \n-// Ready and Started are80800540.+08/+09, used by the native activity admission handshake.\n-func (c PlayerCore) Ready() bool   { return c.Unknown08 }\n+// Ready exposes 80800540.+08 to server admission gates. The own-player sensed\n+// producer latches it after content/provider prerequisites; its complete native\n+// readiness meaning remains unqualified (player-core-producer578.json).\n+func (c PlayerCore) Ready() bool { return c.Unknown08 }\n+\n+// Started exposes the separate 80800540.+09 startup observation.\n func (c PlayerCore) Started() bool { return c.Unknown09 }\n \n // initialPlayerSensorRecord initializes the independent sensed buffer only at\n",
+  "verification": {
+    "gofmt": true,
+    "diff_check": true,
+    "all_noncomment_nonwhitespace_tokens_equal": true,
+    "tests": "not rerun for comment-only source change",
+    "frozen_577_and_other_trials": "not hot-copied or rebased"
+  },
+  "preserved": [
+    "All names, identifiers, field values, JSON keys, wire codecs and behavior",
+    "DefinitionHash/Unknown08 nativeN, root407/408 scopes and history",
+    "Ready is a genuine named claim; no unknown-only classification exemption"
+  ],
+  "current_obligations": [
+    {
+      "case": "actors::go.bap.PlayerCore.DefinitionHash",
+      "owner": "visual_identity_completion",
+      "status": "nativeN; exact own-player sensed Team-key producer source known; incoming consumer unresolved",
+      "next_action": "Trace an actual received/selected Core+4 scalar read or a legal nonempty Team-presentation-key source; do not borrow Team UI effects or mutate arbitrary hashes.",
+      "ready_for_runtime": false
+    },
+    {
+      "case": "actors::go.bap.PlayerCore.Unknown08",
+      "owner": "visual_identity_completion",
+      "status": "nativeN; Ready accessor remains a named readiness/latch claim",
+      "next_action": "Qualify concrete provider/handle states behind723f0c, then observe the ordinary first0\u21921 latch against its actual ContentOrdinal/owner/epoch prerequisites. Preserve045 constanttrue through death as a bounded earlier observation, not alive evidence.",
+      "ready_for_runtime": false
+    },
+    {
+      "case": "actors::go.bap.PlayerSensorState.Level",
+      "owner": "visual_identity_completion",
+      "status": "current LevelMetric; accepted identity408 sensed feedbackO preserved; received+34 consumerN remains separate",
+      "next_action": "Find exact scalar+34 read after the093 received-versus-sensed selector, with its concrete attached context.091 Core byte consumers and095 registration are prior closed boundaries.",
+      "ready_for_runtime": false
+    },
+    {
+      "case": "actors::go.bap.LootSensorState.Source",
+      "owner": "visual_identity_completion",
+      "status": "nativeN; optional referenced-membership production gate known from equipment043; ordinary source-null context held",
+      "next_action": "Qualify a legal nonnull authored/captured tuple and the exact referenced member-list/recipient meaning before any contrast. Enabled root234 and unrelated Source fields supply no binding.",
+      "ready_for_runtime": false
+    },
+    {
+      "case": "identity::identity.display.fractional_level",
+      "owner": "visual_identity_completion",
+      "status": "composition052/source name retained; actual World+4 final scalar recipientN",
+      "next_action": "Find typed derivative of World+4\u2192assembled+40c\u2192player+c4c, or an exact computed-cache writer connected to it. Preserve432/036 excluded UI/adjacent+8/incorrect-component paths; no repeated P3card205 or XPbar96 trial.",
+      "ready_for_runtime": false
+    }
+  ],
+  "coordination": "Performance and presentation report no active overlap; equipment confirms043/036/044 strongest with no new endpoint or active ownership. No owner inventory/case/status edit performed."
+}

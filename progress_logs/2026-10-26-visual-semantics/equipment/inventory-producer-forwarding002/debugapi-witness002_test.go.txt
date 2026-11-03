@@ -1,0 +1,259 @@
+package debugapi
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/bap"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/identity"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+func forwardingSnapshot002(t *testing.T, name string, store *db.Store, cid string, input any, keys ...string) map[string]any {
+	t.Helper()
+	payload, err := bap.BuildAPIInventoryUpdate(t.Context(), store, cid, 47)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := bap.ParseResourceListPayload(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wanted := map[string]bool{}
+	for _, key := range keys {
+		wanted[key] = true
+	}
+	var children []map[string]any
+	for _, parent := range list.Parents {
+		for _, child := range parent.Children {
+			key := fmt.Sprintf("%016x", child.Key)
+			if child.Token != 0xeb4b8439 && child.Token != 0xb5df2907 && !(child.Token == 0x0eb6ac38 && (len(wanted) == 0 || wanted[key])) {
+				continue
+			}
+			children = append(children, map[string]any{"parent_type": parent.Type, "parent_key": fmt.Sprintf("%016x", parent.Key), "sequence": parent.Sequence, "token": fmt.Sprintf("%08x", child.Token), "key": key, "body_hex": hex.EncodeToString(child.Body)})
+		}
+	}
+	items := []map[string]any{}
+	refs := []db.SelectedItemReference{}
+	for _, key := range keys {
+		item, err := store.ItemByRuntimeKey(t.Context(), key)
+		if err == nil {
+			items = append(items, map[string]any{"key": key, "kind": item.RawBAPKind, "bucket": item.Bucket, "container": item.Container, "count": item.StackCount, "locked": item.Locked, "power": item.PowerLevel})
+		}
+		ref, err := store.SelectedItemReference(t.Context(), cid, key)
+		if err == nil {
+			refs = append(refs, ref)
+		}
+	}
+	frozenBytes, err := json.Marshal(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var frozenInput any
+	if err := json.Unmarshal(frozenBytes, &frozenInput); err != nil {
+		t.Fatal(err)
+	}
+	return map[string]any{"case": name, "input": frozenInput, "cid": cid, "children": children, "items": items, "references": refs, "payload_sha256": fmt.Sprintf("%x", sha256.Sum256(payload))}
+}
+
+func forwardingPost002(t *testing.T, server *Server, operation string, input any) {
+	t.Helper()
+	body, err := json.Marshal(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/"+operation, bytes.NewReader(body)))
+	expectedStatus := http.StatusAccepted
+	if operation == "bounties" {
+		expectedStatus = http.StatusOK
+	}
+	if rec.Code != expectedStatus {
+		t.Fatalf("%s status=%d body=%s", operation, rec.Code, rec.Body.String())
+	}
+}
+
+func TestInventoryForwardingBatch002(t *testing.T) {
+	var records []map[string]any
+	fresh := func(t *testing.T) (*db.Store, *Server) {
+		t.Helper()
+		store, err := db.Open(t.Context(), filepath.Join(t.TempDir(), "synthetic.sqlite"), "tower-solo-gold")
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { store.Close() })
+		return store, sandboxServer(t, store, nil)
+	}
+	t.Run("demo_constructor_and_item_received", func(t *testing.T) {
+		store, server := fresh(t)
+		demo := investment.DemoInventory(false)
+		demoKeys := []string{}
+		for _, item := range demo.Items {
+			demoKeys = append(demoKeys, item.Key)
+		}
+		records = append(records, forwardingSnapshot002(t, "demo_constructor", store, "titan-light8", demo.Items, demoKeys...))
+		const key = "600000000000b211"
+		input := map[string]any{"runtime_key_hex": key, "public_hash": 1898539128, "raw_bap_kind": 34372, "bucket": "material", "container": "backpack", "stack_count": 2, "selected_slot": 3, "selected_reference_mode": "current", "locked": true}
+		forwardingPost002(t, server, "item_received", input)
+		records = append(records, forwardingSnapshot002(t, "received_material_locked", store, "titan-light8", input, key))
+		input["locked"] = false
+		input["selected_reference_mode"] = "owned"
+		forwardingPost002(t, server, "item_received", input)
+		records = append(records, forwardingSnapshot002(t, "received_material_unlocked", store, "titan-light8", input, key))
+		ref, err := store.SelectedItemReference(t.Context(), "titan-light8", key)
+		if err != nil || ref.Slot != 3 {
+			t.Fatalf("valid material destination not retained: %+v %v", ref, err)
+		}
+	})
+	t.Run("quest_definition_aliases_and_successor", func(t *testing.T) {
+		definition, ok := bap.KnownQuestKindByName("RETRIEVE YOUR SHIP")
+		if !ok {
+			t.Fatal("known visible quest definition missing")
+		}
+		variants := []map[string]any{{"quest": definition.Name}, {"name": definition.Name}, {"public_hash": definition.PublicHash}, {"raw_bap_kind": definition.RawBAPKind}, {"compact_item_kind": definition.RawBAPKind}, {"wire_id": definition.RawBAPKind}}
+		for index, selector := range variants {
+			store, server := fresh(t)
+			const key = "600000000000b221"
+			input := map[string]any{"action": "add", "runtime_key_hex": key, "selected_slot": 279, "meta0": 4, "meta1": 41, "meta2": 1, "dispatch": false}
+			for name, value := range selector {
+				input[name] = value
+			}
+			forwardingPost002(t, server, "quests", input)
+			records = append(records, forwardingSnapshot002(t, fmt.Sprintf("quest_alias_%d", index), store, "titan-light8", input, key))
+			if index == 0 {
+				step := map[string]any{"action": "next_step", "runtime_key_hex": key, "new_runtime_key_hex": "600000000000b222", "dispatch": false}
+				forwardingPost002(t, server, "quests", step)
+				records = append(records, forwardingSnapshot002(t, "quest_terminal_step", store, "titan-light8", step, key, "600000000000b222"))
+			}
+		}
+		store, server := fresh(t)
+		oldKey, newKey := "600000000000b223", "600000000000b224"
+		forwardingPost002(t, server, "quests", map[string]any{"action": "add", "raw_bap_kind": 0x98b9, "runtime_key_hex": oldKey, "selected_slot": 281, "dispatch": false})
+		step := map[string]any{"action": "next_step", "runtime_key_hex": oldKey, "new_runtime_key_hex": newKey, "dispatch": false}
+		forwardingPost002(t, server, "quests", step)
+		records = append(records, forwardingSnapshot002(t, "quest_declared_successor", store, "titan-light8", step, oldKey, newKey))
+		if item, err := store.ItemByRuntimeKey(t.Context(), newKey); err != nil || item.RawBAPKind != 0x98ba {
+			t.Fatal("declared successor missing", err)
+		}
+	})
+	t.Run("equip_move_remove_and_committed_identity", func(t *testing.T) {
+		store, server := fresh(t)
+		const key = "600000000000b231"
+		original := ""
+		for _, item := range investment.DemoInventory(false).Items {
+			if item.Bucket == "primary" && item.Equipped {
+				original = item.Key
+			}
+		}
+		if original == "" {
+			t.Fatal("seed primary missing")
+		}
+		grant := map[string]any{"runtime_key_hex": key, "raw_bap_kind": 36375, "bucket": "primary", "container": "backpack"}
+		forwardingPost002(t, server, "item_received", grant)
+		for _, event := range []struct {
+			name, kind string
+			payload    map[string]any
+		}{
+			{"equip", "equip_item", map[string]any{"character_id": "titan-light8", "runtime_key_hex": key, "bucket": "primary"}},
+			{"equip_original", "equip_item", map[string]any{"character_id": "titan-light8", "runtime_key_hex": original, "bucket": "primary"}},
+			{"vault", "move_item", map[string]any{"runtime_key_hex": key, "container": "vault"}},
+			{"backpack", "move_item", map[string]any{"runtime_key_hex": key, "container": "backpack"}},
+		} {
+			input := map[string]any{"type": event.kind, "payload": event.payload}
+			forwardingPost002(t, server, "events", input)
+			records = append(records, forwardingSnapshot002(t, "debug_"+event.name, store, "titan-light8", input, key))
+		}
+		const bounty = "600000000000b241"
+		_, err := store.GrantItem(t.Context(), db.GrantItemInput{OwnerAccountID: "local-account", CharacterID: "titan-light8", RuntimeKeyHex: bounty, RawBAPKind: 38439, Bucket: "bounty", Container: "backpack", StackCount: 1})
+		if err != nil {
+			t.Fatal(err)
+		}
+		records = append(records, forwardingSnapshot002(t, "bounty_before_remove", store, "titan-light8", nil, bounty))
+		remove := map[string]any{"action": "remove", "character_id": "titan-light8", "runtime_key_hex": bounty}
+		forwardingPost002(t, server, "bounties", remove)
+		records = append(records, forwardingSnapshot002(t, "bounty_removed", store, "titan-light8", remove, bounty))
+		if _, err := store.ItemByRuntimeKey(t.Context(), bounty); err == nil {
+			t.Fatal("bounty removal retained item")
+		}
+		const replacement = "600000000000b232"
+		next := db.GrantItemInput{OwnerAccountID: "local-account", CharacterID: "titan-light8", RuntimeKeyHex: replacement, RawBAPKind: 36375, Bucket: "primary", Container: "backpack", StackCount: 1}
+		if _, err := store.ReplaceDebugItem(t.Context(), "titan-light8", key, &next); err != nil {
+			t.Fatal(err)
+		}
+		mutation := bap.InventoryMutation{CharacterID: "titan-light8", OldRuntimeKeyHex: key, RuntimeKeyHex: replacement, RawBAPKind: 36375, Sequence: 47}
+		_, list, err := bap.BuildInventoryMutationResources(t.Context(), store, mutation)
+		if err != nil {
+			t.Fatal(err)
+		}
+		tombstones := []string{}
+		for _, parent := range list.Parents {
+			for _, child := range parent.Children {
+				if child.Token == 0x0eb6ac38 && len(child.Body) == 0 {
+					tombstones = append(tombstones, fmt.Sprintf("%016x", child.Key))
+				}
+			}
+		}
+		row := forwardingSnapshot002(t, "committed_identity_replacement", store, "titan-light8", mutation, replacement)
+		row["runtime_tombstones"] = tombstones
+		records = append(records, row)
+	})
+	t.Run("provider_primary_stat_and_talent_lookup", func(t *testing.T) {
+		for _, power := range []int{100, 200} {
+			root, err := db.Open(context.Background(), filepath.Join(t.TempDir(), "import.sqlite"), "none")
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { root.Close() })
+			account, err := root.ResolveRPCNAccount(t.Context(), "synthetic", "import", "Importer")
+			if err != nil {
+				t.Fatal(err)
+			}
+			store, err := root.WithAccount(t.Context(), account.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			raw, err := os.ReadFile("../db/testdata/bungie_weapon_roll.json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var item identity.Item
+			if err := json.Unmarshal(raw, &item); err != nil {
+				t.Fatal(err)
+			}
+			item.ID, item.Equipped, item.PrimaryStat.Value = "synthetic-weapon", false, power
+			snapshot := identity.Snapshot{Progression: json.RawMessage(`{"levelProgression":{"progressionHash":1716568313,"currentProgress":346000}}`), MembershipType: 1, MembershipID: "source", Character: identity.Character{Base: identity.CharacterBase{MembershipID: "source", CharacterID: "one", ClassType: 0}, Level: 40}, Inventory: identity.Inventory{Buckets: map[string][]identity.Bucket{"Equippable": {{Items: []identity.Item{item}}}}}}
+			result, err := store.ImportBungieCharacter(t.Context(), snapshot)
+			if err != nil {
+				t.Fatal(err)
+			}
+			items, err := store.ListItems(t.Context())
+			if err != nil || len(items) != 1 {
+				t.Fatal("import did not preserve one actual item", err)
+			}
+			definition, _ := investment.APIItemByHash(item.Hash)
+			grid, _ := investment.TalentGridByHash(definition.TalentGridHash)
+			row := forwardingSnapshot002(t, fmt.Sprintf("provider_primary_%d", power), store, result.CharacterID, map[string]any{"item": item, "definition_grid_hash": definition.TalentGridHash, "grid": grid}, items[0].RuntimeKeyHex)
+			records = append(records, row)
+		}
+	})
+	output, err := os.Create(filepath.Join(os.Getenv("INVENTORY_FORWARDING_OUTPUT"), "debugapi-records002.jsonl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer output.Close()
+	for _, record := range records {
+		if err := json.NewEncoder(output).Encode(record); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

@@ -1,0 +1,11 @@
+--- before061/v2/internal/bap/actor_sensor_state.go
++++ after061/v2/internal/bap/actor_sensor_state.go
+@@ -45,7 +45,7 @@
+ }
+ type ActorPassengerState struct {
+ 	Squads     []SensorReference
+-	Generation uint32 // Native+44 changes the attached cohort; clearing retains it.
++	Generation uint32 // Native+44: a different value rearms passenger processing; equality alone retains completion.
+ }
+ 
+ // ActorCommandChanges is80800512. Nil entries encode absent vector elements,

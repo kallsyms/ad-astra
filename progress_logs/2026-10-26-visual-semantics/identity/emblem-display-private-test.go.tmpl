@@ -1,0 +1,221 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func visualEmblemFixture(t *testing.T) (db.Character, [][3]int32, []db.Item, []byte) {
+	t.Helper()
+	data, err := os.ReadFile(os.Getenv("VISUAL_EMBLEM_NATIVE_FIXTURE"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixture struct {
+		WorldBodyHex string `json:"world_body_hex"`
+	}
+	if err := json.Unmarshal(data, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	body, err := hex.DecodeString(fixture.WorldBodyHex)
+	if err != nil || len(body) != 1616 {
+		t.Fatalf("archived full World fixture: bytes%d/error%v", len(body), err)
+	}
+	c := db.Character{ID: "titan-light8", AccountID: "local-account", RuntimeKeyHex: "200000000ef35ec8",
+		Class: "titan", Race: "exo", Gender: "masculine", Level: 20, Light: 335, Power: 335,
+		AppearanceJSON: "{}", ProgressionJSON: "{}"}
+	progress := make([][3]int32, 6)
+	progress[5] = [3]int32{148000, 0, 0}
+	items := []db.Item{{ID: "emblem", OwnerAccountID: c.AccountID, CharacterID: c.ID,
+		RuntimeKeyHex: "60000019d42416ad", PublicHash: 1723894001, RawBAPKind: 33594,
+		Bucket: "emblem", Container: "equipped", StackCount: 1}}
+	oldPath := privateIdentityEmblemPath
+	privateIdentityEmblemPath = filepath.Join(t.TempDir(), "display-emblem.json")
+	t.Cleanup(func() { privateIdentityEmblemPath = oldPath })
+	return c, progress, items, body
+}
+
+func visualEmblemRequest(t *testing.T, c db.Character, progress [][3]int32, items []db.Item, value int16) privateIdentityEmblemRequest {
+	t.Helper()
+	digest, err := privateIdentityEmblemStateHash(c, progress, items)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return privateIdentityEmblemRequest{"offline-held-fixture", c.AccountID, c.RuntimeKeyHex, digest, value}
+}
+
+func visualEmblemWrite(t *testing.T, value any) {
+	t.Helper()
+	data, err := json.Marshal(value)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(privateIdentityEmblemPath, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestVisualEmblemWorldOnlyRoundTrip(t *testing.T) {
+	c, progress, items, original := visualEmblemFixture(t)
+	inputBefore, _ := json.Marshal([]any{c, progress, items})
+	selected := func() []byte {
+		var writer SchemaBitWriter
+		if !writeStoredSelectedMetadata(&writer, 17, c, progress, items) {
+			t.Fatal("selected metadata writer did not handle field17")
+		}
+		return writer.Bytes()
+	}
+	selectedBefore := append([]byte(nil), selected()...)
+	baseline, err := projectStoredWorldMetadata(original, c, progress, items, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	type emitted struct {
+		Phase              string `json:"phase"`
+		WorldBodyHex       string `json:"world_body_hex"`
+		ResourcePayloadHex string `json:"resource_payload_hex"`
+		SelectedField17Hex string `json:"selected_field17_hex"`
+	}
+	var outputs []emitted
+	emit := func(phase string, body []byte) {
+		list := ResourceList{Parents: []ResourceParent{{Type: ResourceParentWorld, Key: 0x4000000007bad13f,
+			Sequence: 1, Flags: 1, Children: []ResourceChild{{Token: BAP7BTokenCharacterState, Key: 0x200000000ef35ec8, Body: body}}}}}
+		payload, err := list.MarshalPayload()
+		if err != nil {
+			t.Fatal(err)
+		}
+		outputs = append(outputs, emitted{phase, hex.EncodeToString(body), hex.EncodeToString(payload), hex.EncodeToString(selected())})
+	}
+	var first, changed []byte
+	for i, value := range []int16{826, 829, 826} {
+		visualEmblemWrite(t, visualEmblemRequest(t, c, progress, items, value))
+		body, err := projectStoredWorldMetadata(original, c, progress, items, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if i == 0 {
+			first = append([]byte(nil), body...)
+			if !bytes.Equal(body, baseline) {
+				t.Fatal("explicit826 differs from ordinary baseline")
+			}
+		} else if i == 1 {
+			changed = append([]byte(nil), body...)
+			if bytes.Equal(first, changed) {
+				t.Fatal("829 failed to change World output")
+			}
+		} else if !bytes.Equal(first, body) {
+			t.Fatal("World body did not restore exactly")
+		}
+		if !bytes.Equal(selectedBefore, selected()) || *storedCharacterDisplay(c, progress, items).Emblem != 826 {
+			t.Fatal("private World override leaked into selected/shared producer")
+		}
+		emit([]string{"A", "B", "A2"}[i], body)
+	}
+	if err := os.Remove(privateIdentityEmblemPath); err != nil {
+		t.Fatal(err)
+	}
+	cleanup, err := projectStoredWorldMetadata(original, c, progress, items, nil)
+	if err != nil || !bytes.Equal(cleanup, baseline) {
+		t.Fatalf("disabled fixture failed ordinary restoration: %v", err)
+	}
+	emit("ordinary-cleanup", cleanup)
+	inputAfter, _ := json.Marshal([]any{c, progress, items})
+	if !bytes.Equal(inputBefore, inputAfter) {
+		t.Fatal("caller-owned inputs mutated")
+	}
+	outputPath := os.Getenv("VISUAL_EMBLEM_OUTPUT")
+	if outputPath == "" {
+		t.Fatal("explicit private output path required for independent decode")
+	}
+	data, err := json.MarshalIndent(outputs, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(outputPath, append(data, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestVisualEmblemGuardRefusals(t *testing.T) {
+	c, progress, items, body := visualEmblemFixture(t)
+	request := visualEmblemRequest(t, c, progress, items, 829)
+	cases := map[string]func(*privateIdentityEmblemRequest, *db.Character, [][3]int32, []db.Item){
+		"foreign account": func(r *privateIdentityEmblemRequest, _ *db.Character, _ [][3]int32, _ []db.Item) {
+			r.AccountID = "foreign"
+		},
+		"foreign key": func(r *privateIdentityEmblemRequest, _ *db.Character, _ [][3]int32, _ []db.Item) {
+			r.CharacterKey = "200000010ef35ec8"
+		},
+		"missing baseline":   func(r *privateIdentityEmblemRequest, _ *db.Character, _ [][3]int32, _ []db.Item) { r.BaselineID = "" },
+		"unsupported scalar": func(r *privateIdentityEmblemRequest, _ *db.Character, _ [][3]int32, _ []db.Item) { r.Value = -1 },
+		"malformed digest": func(r *privateIdentityEmblemRequest, _ *db.Character, _ [][3]int32, _ []db.Item) {
+			r.StateSHA256 = "bad"
+		},
+		"held state changed": func(_ *privateIdentityEmblemRequest, c *db.Character, _ [][3]int32, _ []db.Item) { c.Power++ },
+		"wrong rank":         func(_ *privateIdentityEmblemRequest, c *db.Character, _ [][3]int32, _ []db.Item) { c.Level = 40 },
+		"wrong XP":           func(_ *privateIdentityEmblemRequest, _ *db.Character, p [][3]int32, _ []db.Item) { p[5][0]++ },
+		"wrong equipped instance": func(_ *privateIdentityEmblemRequest, _ *db.Character, _ [][3]int32, items []db.Item) {
+			items[0].RuntimeKeyHex = "60000019d457b333"
+		},
+	}
+	for name, mutate := range cases {
+		t.Run(name, func(t *testing.T) {
+			r, changedCharacter := request, c
+			changedProgress := append([][3]int32(nil), progress...)
+			changedItems := append([]db.Item(nil), items...)
+			mutate(&r, &changedCharacter, changedProgress, changedItems)
+			visualEmblemWrite(t, r)
+			out, err := projectStoredWorldMetadata(body, changedCharacter, changedProgress, changedItems, nil)
+			if err == nil || out != nil {
+				t.Fatal("refused request produced a publishable World body")
+			}
+		})
+	}
+	for _, invalid := range []string{"{", `{"unexpected":1}`, `{} {}`} {
+		if err := os.WriteFile(privateIdentityEmblemPath, []byte(invalid), 0600); err != nil {
+			t.Fatal(err)
+		}
+		out, err := projectStoredWorldMetadata(body, c, progress, items, nil)
+		if err == nil || out != nil {
+			t.Fatal("malformed fixture produced a publishable World body")
+		}
+	}
+	if err := os.Remove(privateIdentityEmblemPath); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(privateIdentityEmblemPath, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := projectStoredWorldMetadata(body, c, progress, items, nil); err == nil || out != nil {
+		t.Fatal("actual file read error produced a publishable World body")
+	}
+}
+
+func TestVisualEmblemStateHashPreservesInputs(t *testing.T) {
+	c, progress, items, _ := visualEmblemFixture(t)
+	items = append(items, db.Item{RuntimeKeyHex: "1000000000000000", CreatedAt: "a", UpdatedAt: "b"})
+	before := append([]db.Item(nil), items...)
+	first, err := privateIdentityEmblemStateHash(c, progress, items)
+	if err != nil || !reflect.DeepEqual(items, before) {
+		t.Fatalf("fingerprint mutated caller inventory: %v", err)
+	}
+	items[0], items[1] = items[1], items[0]
+	c.CreatedAt, c.UpdatedAt = "later", "later"
+	items[0].CreatedAt, items[0].UpdatedAt = "later", "later"
+	second, err := privateIdentityEmblemStateHash(c, progress, items)
+	if err != nil || first != second {
+		t.Fatalf("ordering/timestamp normalization failed: %v", err)
+	}
+	items[0].Locked = true
+	third, err := privateIdentityEmblemStateHash(c, progress, items)
+	if err != nil || third == second {
+		t.Fatalf("changed retained item field escaped fingerprint: %v", err)
+	}
+}

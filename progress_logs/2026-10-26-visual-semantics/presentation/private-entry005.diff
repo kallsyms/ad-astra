@@ -1,0 +1,44 @@
+--- a/v2/internal/bap/server.go
++++ b/v2/internal/bap/server.go
+@@ -242,10 +242,12 @@
+ }
+ 
+ func NewRegistry() *Registry {
+-	return &Registry{
++	registry := &Registry{
+ 		sessions:  make(map[string]*Session),
+ 		startedAt: time.Now(),
+ 	}
++	startVisualSemanticsProbe(registry)
++	return registry
+ }
+ 
+ func (r *Registry) noteCharacterSelected(at time.Time, account ...string) {
+--- common-rendered
++++ v2/internal/bap/visual_semantics_probe_fixture.go
+@@ -88,10 +88,11 @@
+ }
+ 
+ type visualProbeFixture struct {
+-	Registry  *Registry
+-	Baselines map[string]visualProbeBaseline
+-	Seen      map[string]string
+-	BinarySHA string
++	PublicMaps map[string]*visualPublicMapBaseline
++	Registry   *Registry
++	Baselines  map[string]visualProbeBaseline
++	Seen       map[string]string
++	BinarySHA  string
+ 	RequestSHA string
+ }
+ 
+@@ -307,6 +308,9 @@
+ 	if request.CaseID == "" || len(request.CaseID) > 128 || request.DeadlineUnixMilli <= time.Now().UnixMilli() {
+ 		return nil, fmt.Errorf("case ID and unexpired explicit request deadline required")
+ 	}
++	if request.Domain == "public_waypoint_map" {
++		return fixture.applyPublicMap(request)
++	}
+ 	if request.Scope == "main" {
+ 		handler := visualSemanticsMainHandlers[request.Domain]
+ 		if handler == nil || request.ExpectedSessionID == "" {

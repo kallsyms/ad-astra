@@ -95,11 +95,15 @@ func (s *Store) UpgradeItemTalent(ctx context.Context, request TalentNodeUpgrade
 			}
 			return finishTalentUpgradeTx(ctx, tx, request, encodedRequest, decision, changed)
 		}
-		if request.SwitchOnly {
-			return fail(fmt.Errorf("talent switching is not qualified for this item"))
-		}
 		if bucket != "subclass" && bucket != "class_ability" || definition.ClassType < 0 || definition.ClassType > 2 || []string{"titan", "hunter", "warlock"}[definition.ClassType] != character.Class {
 			return fail(fmt.Errorf("owned subclass talent source identity mismatch"))
+		}
+		if request.SwitchOnly {
+			decision, changed, err := s.switchSubclassTalentTx(ctx, tx, request, itemID, state, definition.TalentGridHash)
+			if err != nil {
+				return fail(err)
+			}
+			return finishTalentUpgradeTx(ctx, tx, request, encodedRequest, decision, changed)
 		}
 		policy, supported := investment.TalentNodeUpgradePolicyByGridNode(definition.TalentGridHash, request.NodeIndex)
 		grid, gridKnown := investment.TalentGridByHash(definition.TalentGridHash)
@@ -144,6 +148,114 @@ func (s *Store) UpgradeItemTalent(ctx context.Context, request TalentNodeUpgrade
 		}
 		return finishTalentUpgradeTx(ctx, tx, request, encodedRequest, decision, changed)
 	})
+}
+
+func (s *Store) switchSubclassTalentTx(ctx context.Context, tx *transaction, request TalentNodeUpgradeRequest, itemID string, state investment.TalentState, gridHash uint32) (talentUpgradeDecision, bool, error) {
+	policy, supported := investment.TalentNodeSwitchPolicyByGridNode(gridHash, request.NodeIndex)
+	grid, known := investment.TalentGridByHash(gridHash)
+	decision := talentUpgradeDecision{DefinitionVersion: policy.DefinitionVersion,
+		Result: QuestVendorActionResult{CharacterID: request.CharacterID, Outcome: "talent-node-selected"}}
+	deny := func(reason string) (talentUpgradeDecision, bool, error) {
+		decision.Rejection = reason
+		return decision, false, nil
+	}
+	if !supported || !known || state.Grid != grid.Index || state.Progression != grid.Progression {
+		return deny("subclass switch lacks a qualified source grid and step")
+	}
+	active := -1
+	members := map[int]bool{}
+	for _, index := range policy.SameSetNodes {
+		members[index] = true
+		if state.Nodes[index] > 1 || state.Nodes[index] != 0 && active != -1 {
+			return deny("subclass switch requires one unambiguous active same-set step")
+		}
+		if state.Nodes[index] != 0 {
+			active = index
+		}
+	}
+	previous, supported := investment.TalentNodeSwitchPolicyByGridNode(gridHash, active)
+	if active == -1 || !supported || previous.NodeSetHash != policy.NodeSetHash {
+		return deny("subclass switch requires a qualified active alternative")
+	}
+	if int64(state.XP[policy.XPIndex]) < int64(policy.MinimumXP) || !talentPrerequisitesAcquired(state, policy.TalentNodeUpgradePolicy) {
+		return deny("subclass switch target is not eligible at the owned item XP and prerequisites")
+	}
+	oldStep, newStep := grid.Nodes[active].Steps[0], grid.Nodes[request.NodeIndex].Steps[0]
+	oldAbilities, err := selectedTalentStepAbilities(oldStep)
+	if err != nil {
+		return decision, false, err
+	}
+	newAbilities, err := selectedTalentStepAbilities(newStep)
+	if err != nil {
+		return decision, false, err
+	}
+	next := state
+	// Remove only the declared selection of this set. An inconsistent selection
+	// must not be normalized into a purchase or overwrite another set's ability.
+	for slot, selection := range state.Abilities {
+		if !members[int(selection[0])] {
+			continue
+		}
+		valid := false
+		for _, ability := range oldAbilities {
+			valid = valid || selection == [3]int8{int8(active), 0, int8(ability[1])} && ability[0] == slot
+		}
+		if !valid {
+			return deny("subclass switch has inconsistent active ability selections")
+		}
+		next.Abilities[slot] = [3]int8{-1, -1, -1}
+	}
+	for _, ability := range oldAbilities {
+		if ability[0] < 0 || ability[0] >= len(state.Abilities) || ability[1] < 0 || ability[1] > 127 ||
+			state.Abilities[ability[0]] != [3]int8{int8(active), 0, int8(ability[1])} {
+			return deny("subclass switch lost the active declared ability")
+		}
+	}
+	for _, ability := range newAbilities {
+		if ability[0] < 0 || ability[0] >= len(next.Abilities) || ability[1] < 0 || ability[1] > 127 || next.Abilities[ability[0]] != [3]int8{-1, -1, -1} {
+			return deny("subclass switch would overwrite another ability selection")
+		}
+		next.Abilities[ability[0]] = [3]int8{int8(request.NodeIndex), 0, int8(ability[1])}
+	}
+	next.Nodes[active], next.Nodes[request.NodeIndex] = 0, 1
+	if next == state {
+		return decision, false, nil
+	}
+	encoded, err := json.Marshal(next)
+	if err != nil {
+		return decision, false, err
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE item_talent_state SET state_json=? WHERE item_id=?`, string(encoded), itemID); err != nil {
+		return decision, false, err
+	}
+	changes, _, err := s.reconcileQuestConditionsTx(ctx, tx, request.AccountID, request.CharacterID)
+	if err != nil {
+		return decision, false, err
+	}
+	mergeQuestChanges(&decision.Result, changes)
+	return decision, true, nil
+}
+
+func selectedTalentStepAbilities(step investment.TalentStep) ([][2]int, error) {
+	var selected [][2]int
+	seen := map[int]bool{}
+	for _, ability := range step.Abilities {
+		if ability[0] < 0 || ability[0] >= 5 || ability[1] < 0 || ability[1] >= len(step.AbilityPatterns) || ability[1] > 127 {
+			return nil, fmt.Errorf("unsupported subclass ability source")
+		}
+		// A signed -1 pattern describes no selectable active ability. The
+		// captured passive-set switches update Nodes without changing triples;
+		// native00c58168 likewise skips these records when building patterns.
+		if step.AbilityPatterns[ability[1]] < 0 {
+			continue
+		}
+		if seen[ability[0]] {
+			return nil, fmt.Errorf("ambiguous subclass ability source")
+		}
+		seen[ability[0]] = true
+		selected = append(selected, ability)
+	}
+	return selected, nil
 }
 
 func finishTalentUpgradeTx(ctx context.Context, tx *transaction, request TalentNodeUpgradeRequest, encodedRequest []byte, decision talentUpgradeDecision, changed bool) (QuestVendorActionResult, bool, error) {

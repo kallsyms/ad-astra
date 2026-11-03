@@ -1,0 +1,84 @@
+package bap
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func TestQuestProgressionNativeExport003(t *testing.T) {
+	output := os.Getenv("QP003_OUTPUT")
+	raw, err := os.ReadFile(filepath.Join(output, "db-records003.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var records []struct {
+		Case      string `json:"case"`
+		Snapshot  string `json:"snapshot_path"`
+		Account   string `json:"account_id"`
+		Character string `json:"character_id"`
+		Detail    struct {
+			Retired []string `json:"retired_keys"`
+			Created string   `json:"created_key"`
+			Kind    uint16   `json:"created_kind"`
+		} `json:"detail"`
+	}
+	if err := json.Unmarshal(raw, &records); err != nil {
+		t.Fatal(err)
+	}
+	file, err := os.Create(filepath.Join(output, "native-records003.jsonl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	for index, record := range records {
+		root, err := db.Open(t.Context(), record.Snapshot, "none")
+		if err != nil {
+			t.Fatal(err)
+		}
+		store, err := root.WithAccount(t.Context(), record.Account)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var payload []byte
+		if record.Case == "purchase-after" {
+			if len(record.Detail.Retired) != 1 {
+				t.Fatal("committed purchase consumption required")
+			}
+			payload, _, err = BuildInventoryMutationResources(t.Context(), store, InventoryMutation{
+				CharacterID: record.Character, Sequence: uint32(500 + index),
+				OldRuntimeKeyHex: record.Detail.Retired[0], RuntimeKeyHex: record.Detail.Created, RawBAPKind: record.Detail.Kind,
+			})
+		} else {
+			payload, err = BuildCharacterInvestmentResources(t.Context(), store, record.Character, uint32(500+index), false)
+		}
+		if err != nil {
+			t.Fatal(record.Case, err)
+		}
+		list, err := ParseResourceListPayload(payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		children := []map[string]any{}
+		for _, parent := range list.Parents {
+			for _, child := range parent.Children {
+				children = append(children, map[string]any{
+					"parent_type": parent.Type, "parent_key": fmt.Sprintf("%016x", parent.Key), "sequence": parent.Sequence,
+					"token": fmt.Sprintf("%08x", child.Token), "key": fmt.Sprintf("%016x", child.Key), "body_hex": hex.EncodeToString(child.Body),
+				})
+			}
+		}
+		if len(children) == 0 {
+			t.Fatal("ordinary producer emitted no native bodies")
+		}
+		if err := json.NewEncoder(file).Encode(map[string]any{"case": record.Case, "character_id": record.Character, "account_id": record.Account, "children": children}); err != nil {
+			t.Fatal(err)
+		}
+		root.Close()
+	}
+}

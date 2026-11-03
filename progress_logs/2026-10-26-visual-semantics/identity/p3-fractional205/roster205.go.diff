@@ -1,0 +1,53 @@
+--- production/roster.go
++++ private205/roster.go
+@@ -4,6 +4,7 @@
+ 	"context"
+ 	"fmt"
+ 	"math"
++	"os"
+ 	"strconv"
+ 
+ 	"github.com/kallsyms/ad-astra/v2/internal/db"
+@@ -130,7 +131,11 @@
+ 	w.WriteBit(true)  // .4 -> 80801855: visible progression/loadout.
+ 	w.WriteBit(true)
+ 	w.WriteUint(0x80000000+uint64(c.Level), 32)
+-	for _, value := range []float32{float32(c.Level), characterEffectiveRank(float32(c.Level), c.Light), float32(c.Light)} {
++	fractional, err := privateP3Fractional205(c, appearance)
++	if err != nil {
++		return nil, err
++	}
++	for _, value := range []float32{fractional, characterEffectiveRank(float32(c.Level), c.Light), float32(c.Light)} {
+ 		w.WriteBit(true)
+ 		w.WriteUint(uint64(math.Float32bits(value)), 32)
+ 	}
+@@ -208,3 +213,29 @@
+ 	}
+ 	return account, characters, nil
+ }
++
++
++// Private cold-only diagnostic input, sampled once before any session starts.
++// No request, HTTP endpoint, live file or database mutation changes this value.
++var privateP3FractionalPhase205 = os.Getenv("D1_PRIVATE_P3_FRACTIONAL205_PHASE")
++
++func privateP3Fractional205(c db.Character, appearance []byte) (float32, error) {
++	baseline := float32(c.Level)
++	if c.ID != "titan-light8" {
++		return baseline, nil
++	}
++	if c.AccountID != "local-account" || c.RuntimeKeyHex != "200000000ef35ec8" ||
++		c.Class != "titan" || c.Race != "exo" || c.Gender != "masculine" ||
++		c.Level != 20 || c.Light != 1 || c.Power != 1 ||
++		fmt.Sprintf("%x", appearance) != "823c828082882b884587d988587fff7fff7fff7fff7fff8810811c9dc540" {
++		return 0, fmt.Errorf("private P3 fractional205 held identity/profile differs")
++	}
++	switch privateP3FractionalPhase205 {
++	case "A", "A2":
++		return baseline, nil
++	case "B":
++		return 17.25, nil
++	default:
++		return 0, fmt.Errorf("private P3 fractional205 requires fixed cold phase A/B/A2")
++	}
++}

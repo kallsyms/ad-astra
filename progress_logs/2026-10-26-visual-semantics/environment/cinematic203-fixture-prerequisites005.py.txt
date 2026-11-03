@@ -1,0 +1,91 @@
+"""Inspect only the retained, closed historical ending inputs; never launch."""
+
+import hashlib
+import json
+import sqlite3
+import time
+from pathlib import Path
+
+
+ROOT = Path("/home/nickgregory/d1-black-garden201-static-20261013-mars")
+DATABASE = ROOT / "native-earned-worshipper1/completed-weasel.sqlite"
+SERVER = Path(
+    "/home/nickgregory/d1-mars-exclusion-ordinary-trial1-20261012/"
+    "bin/d1-v2-server"
+)
+INSTANCE = "black-garden-153c3276097c859c8899b9353a1cbacd"
+EXPECTED_DB = "d1774151f7fa207378e056d8b988b9e3f0b56d06d5330e31a17719a1a3db4225"
+EXPECTED_RAW = "1e42c758c1bf03516ceaf58fe9378c369cc0190183139291fec2a3ac11b53c7f"
+EXPECTED_SERVER = "9663add4d1a31c95736e3f6a296555aed24f7e130138d134634f0c1b2ab03b67"
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def main():
+    report = {
+        "time": time.time(),
+        "scope": "Read-only retained fixture/binary availability; no copy or runtime",
+        "database": {"path": str(DATABASE), "exists": DATABASE.is_file()},
+        "server": {"path": str(SERVER), "exists": SERVER.is_file()},
+    }
+    if DATABASE.is_file():
+        before = digest(DATABASE)
+        report["database"].update(
+            bytes=DATABASE.stat().st_size,
+            sha256=before,
+            matches_frozen=before == EXPECTED_DB,
+            wal_exists=Path(str(DATABASE) + "-wal").exists(),
+            shm_exists=Path(str(DATABASE) + "-shm").exists(),
+        )
+        if before == EXPECTED_DB:
+            connection = sqlite3.connect(
+                f"file:{DATABASE}?mode=ro&immutable=1", uri=True
+            )
+            revision, raw = connection.execute(
+                "SELECT revision,state_json FROM game_instances WHERE id=?",
+                (INSTANCE,),
+            ).fetchone()
+            raw_hash = hashlib.sha256(raw.encode()).hexdigest()
+            saved = json.loads(raw)
+            counts = {
+                table: connection.execute(
+                    f"SELECT count(*) FROM {table} WHERE instance_id=?", (INSTANCE,)
+                ).fetchone()[0]
+                for table in ["game_events", "game_event_receipts", "activity_awards"]
+            }
+            report["earned_fixture"] = {
+                "instance": INSTANCE,
+                "revision": revision,
+                "raw_snapshot_sha256": raw_hash,
+                "matches_exact9053": revision == 9053 and raw_hash == EXPECTED_RAW,
+                "owner": saved.get("owner"),
+                "counts": counts,
+                "pending": len(saved["pending"]),
+                "state_phase": saved["state"]["phase"],
+                "completed": saved["state"]["completed"],
+                "cleared_groups": len(saved["state"]["clearedGroups"]),
+                "cleared_actors": len(saved["state"]["clearedActors"]),
+                "integrity_check": connection.execute("PRAGMA integrity_check").fetchall(),
+                "foreign_key_check": connection.execute("PRAGMA foreign_key_check").fetchall(),
+                "table_count": connection.execute(
+                    "SELECT count(*) FROM sqlite_master WHERE type='table'"
+                ).fetchone()[0],
+            }
+            connection.close()
+            report["database"]["unchanged_after_read"] = digest(DATABASE) == before
+    if SERVER.is_file():
+        report["server"].update(
+            bytes=SERVER.stat().st_size,
+            sha256=digest(SERVER),
+        )
+        report["server"]["matches_historical_ending"] = (
+            report["server"]["sha256"] == EXPECTED_SERVER
+        )
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main()

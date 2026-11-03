@@ -1,0 +1,76 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "label": "prepare",
+      "command": [
+        "python3",
+        "/dev/shm/d1-object-source375-252/observers/actors/object-source275/prepare_source289.py",
+        "--root",
+        "/home/nickgregory/d1-visual-semantics-20261026/actors/object-source375",
+        "--client",
+        "d1-object-source375-client",
+        "--server",
+        "d1-object-source375-server",
+        "--pid",
+        "43",
+        "--start",
+        "520502502",
+        "--guardian",
+        "184254464",
+        "--character",
+        "2000000021f35ec8",
+        "--tools",
+        "/dev/shm/d1-object-source375-252/tools",
+        "--native-elf",
+        "/dev/shm/d1-object-source375-252/native/EBOOT.1.24.ca.elf",
+        "--source-receipt",
+        "/home/nickgregory/d1-visual-semantics-20261026/actors/object-source375/evidence/setup/build-ready294.json",
+        "--trace",
+        "/dev/shm/d1-object-source375-252/traces/decrypted_bap.jsonl",
+        "--host-observation",
+        "/dev/shm/d1-object-source375-252/observations",
+        "--container-observation",
+        "/run/observations",
+        "--help"
+      ],
+      "cwd": "/dev/shm/d1-object-source375-252/observers/actors/object-source275",
+      "pythonpath": "/dev/shm/d1-object-source375-252/tools:/dev/shm/d1-object-source375-252/observers/actors/object-source275",
+      "returncode": 0,
+      "stdout": "usage: prepare_source289.py [-h] --root ROOT --tools TOOLS --native-elf\n                            NATIVE_ELF --source-receipt SOURCE_RECEIPT --trace\n                            TRACE --host-observation HOST_OBSERVATION --client\n                            CLIENT --server SERVER --container-observation\n                            CONTAINER_OBSERVATION --pid PID --start START\n                            --guardian GUARDIAN --character CHARACTER\n\nRead-only deployed Source70 scope, native binding and actual-journal replay.\nNormal login/launch and measured player views remain the controller owner's\nwork. This command neither publishes a field nor creates a reviewed-view\nassertion.\n\noptions:\n  -h, --help            show this help message and exit\n  --root ROOT\n  --tools TOOLS\n  --native-elf NATIVE_ELF\n  --source-receipt SOURCE_RECEIPT\n  --trace TRACE\n  --host-observation HOST_OBSERVATION\n  --client CLIENT\n  --server SERVER\n  --container-observation CONTAINER_OBSERVATION\n  --pid PID\n  --start START\n  --guardian GUARDIAN\n  --character CHARACTER\n",
+      "stderr": ""
+    },
+    {
+      "label": "capture_view",
+      "command": [
+        "python3",
+        "/dev/shm/d1-object-source375-252/observers/actors/object-source275/capture_view291.py",
+        "--proof",
+        "/dev/shm/d1-object-source375-252/observations/proof289.json",
+        "--label",
+        "own",
+        "--help"
+      ],
+      "cwd": "/dev/shm/d1-object-source375-252/observers/actors/object-source275",
+      "pythonpath": "/dev/shm/d1-object-source375-252/tools:/dev/shm/d1-object-source375-252/observers/actors/object-source275",
+      "returncode": 0,
+      "stdout": "usage: capture_view291.py [-h] --proof PROOF --label {own,glyph}\n\nBracket one original and create an unreviewed Source70 view draft. The\ncontroller owner must establish a measured safe player floor, identify the\nneighborhood/model in the original, and then affirm the existing review\nfields. Native coordinates do not create those assertions automatically.\n\noptions:\n  -h, --help           show this help message and exit\n  --proof PROOF\n  --label {own,glyph}\n",
+      "stderr": ""
+    },
+    {
+      "label": "host_decoder",
+      "command": [
+        "python3",
+        "-c",
+        "from decode_source285 import RecordDecoder; RecordDecoder('/dev/shm/d1-object-source375-252/native/EBOOT.1.24.ca.elf'); print(\"exact host Source decoder PASS\")"
+      ],
+      "cwd": "/dev/shm/d1-object-source375-252/observers/actors/object-source275",
+      "pythonpath": "/dev/shm/d1-object-source375-252/tools:/dev/shm/d1-object-source375-252/observers/actors/object-source275",
+      "returncode": 0,
+      "stdout": "exact host Source decoder PASS\n",
+      "stderr": ""
+    }
+  ],
+  "limits": "Exact static host deployment namespace/paths; old353 numerical process values exercise CLI syntax only and will be replaced by fresh actual375 owner/process values. No helper was allowed beyond argparse except the read-only canonical ELF decoder constructor.",
+  "unix": 1793675552.6052217
+}

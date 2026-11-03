@@ -1,0 +1,54 @@
+{
+  "source_packages": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/shank-damage-source-001/registered-packages",
+  "package_bindings": [
+    {
+      "name": "ps3_cosmo_ambient_activityonl_0268_1.pkg",
+      "exists": true,
+      "source": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202/USRDIR/a0000001/packages/ps3_cosmo_ambient_activityonl_0268_1.pkg"
+    },
+    {
+      "name": "ps3_cosmo_ambient_activityonl_0268_0.pkg",
+      "exists": false,
+      "source": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202/USRDIR/a0000001/packages/ps3_cosmo_ambient_activityonl_0268_0.pkg"
+    },
+    {
+      "name": "ps3_cosmo_ambient_activityonl_0268_2.pkg",
+      "exists": true,
+      "source": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202/USRDIR/a0000001/packages/ps3_cosmo_ambient_activityonl_0268_2.pkg"
+    }
+  ],
+  "command": [
+    "/home/nickgregory/d1-destination-core-20260926/tool/target/debug/examples/tag_meta",
+    "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/shank-damage-source-001/registered-packages",
+    "80cd0482",
+    "80cd0489",
+    "-v",
+    "d1_ttk",
+    "-p",
+    "ps3",
+    "--extract-dir",
+    "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/shank-damage-source-001"
+  ],
+  "block_integrity": {
+    "tags": 2,
+    "blocks": 1,
+    "issues": []
+  },
+  "files": [
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/shank-damage-source-001/80cd0482_ref-80800734_type-10_subtype-00.bin",
+      "sha256": "d86999640e3dd77ec90d695941f2f64a90a4915d83f7c48e4adff60431e2a659",
+      "bytes": 28212
+    },
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/shank-damage-source-001/80cd0489_ref-80800861_type-10_subtype-00.bin",
+      "sha256": "8fb0c08108f74121ef22e46e954e96968f0825503af8621cc3e53e69b33e0c4f",
+      "bytes": 7084
+    }
+  ],
+  "scope": "Exact2-tag source extraction and actual package block verification only; no runtime mutation/native vitality evidence.",
+  "limits": [
+    "Task-local symlinks select the original manifest-listed 0268 variants from current read-only actor asset mount; missingbase0 was not needed for these2 verified tags.",
+    "Live registered resource/entity/component/lifetime still require the owner's ordinary guards."
+  ]
+}

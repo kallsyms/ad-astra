@@ -1,0 +1,16 @@
+{
+  "finding": "The new preflight reader incorrectly concatenated the high immediate and negative low displacement for scaling and variable-list BSS addresses. The sealed instruction bytes did not change.",
+  "corrected_addresses": {
+    "scaling_handle": "01acdb38",
+    "scaling_hash_words": "01acdb1c..01acdb34",
+    "variable_receiver": "01acc268",
+    "variable_list_pointer": "01acc260"
+  },
+  "source_arithmetic": [
+    "0x01ad0000 + (-0x24c8) = 0x01acdb38",
+    "0x01ad0000 + (-0x3da4) + 0xc = 0x01acc268",
+    "0x01ad0000 + (-0x3da4) + 4 = 0x01acc260"
+  ],
+  "preserved_initial_refusals": "Native phase-A/source/read_attack_scaling_source.py and phase-A/tower-scaling-source.log retain the original guard and failure. No writes, shots, guest calls or damage claim resulted.",
+  "scope": "Corrected read-only address derivation; source/type/layout/hash/lifetime bounds remain required."
+}

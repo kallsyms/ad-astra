@@ -1,0 +1,38 @@
+{
+  "id": "fixed-fractional-interface-resource-read005",
+  "helper_sha256": "c7d3a0b0862cc9b2c1e84f6f45758bb2907bbe2d9709e5afa2204b5b3ae4f25a",
+  "dependency": {
+    "path": "read_lookup_selector003.py",
+    "sha256": "71da531e667f8240c0b5c3f42646960737e4349940d38963ebb413cbed4432dc"
+  },
+  "captured_handle": {
+    "value": "808027f3",
+    "source": "lookup-selector-original024.json",
+    "sha256": "d983fc3ec4d40e22d798c5adc0239b9a7df2209a3a5f80560029a4c4f40c60ce"
+  },
+  "declared_type_source": "selector-handle-type004.json",
+  "fixed_read": "Accept only captured handle 0x808027f3. Reconstruct its exact bank 0x401/index 0x7f3 through source root 0x01896d50; retain three table words, three slot words and two resolved prefix words. The second prefix word is the native query word. Repeat every retained word and bracket the actual process/peer/title/version/UUID. At most 128 guest bytes and 3 seconds; no further lookup, guest call, write or input.",
+  "source_checks": {
+    "four_code_guards_equal_pristine": true,
+    "resource_root_lis_load_words": [
+      "3d400189",
+      "80ca6d50"
+    ],
+    "resource_root_effective_address": "01896d50",
+    "independent_signed_bank": 1025,
+    "source_arithmetic_and_controls_unchanged_by_parentheses_only_style_edit": true
+  },
+  "offline_controls": {
+    "positive_exact_indirection_and_budget": true,
+    "refusals": [
+      "captured handle differs",
+      "zero stride",
+      "table mask changes at final recheck",
+      "query word changes at final recheck",
+      "native identity changes"
+    ],
+    "all_pass": true,
+    "runtime_actions": 0
+  },
+  "interpretation": "The query word and resource prefix are raw observations. No GUID name, installed-tag kind, callback receiver, World-field binding, member target or visible effect is inferred."
+}

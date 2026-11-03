@@ -1,0 +1,102 @@
+{
+  "source_manifest_sha256": "89ac3d0b0469d65d768136b93bdc6964438a67130ae6d03811499cfe60159821",
+  "commands": [
+    {
+      "name": "normal60",
+      "args": [
+        "taskset",
+        "-c",
+        "26,27",
+        "go",
+        "test",
+        "-p=2",
+        "-count=1",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestDreadPolicy085CurrentAdmissionRequiresFreshReadyStartedAndBeacon$"
+      ],
+      "exit_code": 0,
+      "started_unix": 1793652604.5851023,
+      "ended_unix": 1793652609.1168723
+    },
+    {
+      "name": "decay0",
+      "args": [
+        "taskset",
+        "-c",
+        "26,27",
+        "go",
+        "test",
+        "-p=2",
+        "-count=1",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestDreadPolicy085CurrentAdmissionRequiresFreshReadyStartedAndBeacon$"
+      ],
+      "exit_code": 0,
+      "started_unix": 1793652609.1169338,
+      "ended_unix": 1793652613.5705783
+    },
+    {
+      "name": "target20",
+      "args": [
+        "taskset",
+        "-c",
+        "26,27",
+        "go",
+        "test",
+        "-p=2",
+        "-count=1",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestDreadPolicy085CurrentAdmissionRequiresFreshReadyStartedAndBeacon$"
+      ],
+      "exit_code": 0,
+      "started_unix": 1793652613.5706494,
+      "ended_unix": 1793652617.9343634
+    },
+    {
+      "name": "staticcheck",
+      "args": [
+        "taskset",
+        "-c",
+        "26,27",
+        "go",
+        "run",
+        "-p=2",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "exit_code": 0,
+      "started_unix": 1793652617.9344368,
+      "ended_unix": 1793652710.6886911
+    },
+    {
+      "name": "build",
+      "args": [
+        "taskset",
+        "-c",
+        "26,27",
+        "go",
+        "build",
+        "-p=2",
+        "-o",
+        "/tmp/d1-dread-policy085/bin/server086",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit_code": 0,
+      "started_unix": 1793652710.6887636,
+      "ended_unix": 1793652726.2239935
+    }
+  ],
+  "all_passed": true,
+  "runtime_started": false,
+  "binary": {
+    "path": "/tmp/d1-dread-policy085/bin/server086",
+    "bytes": 162772019,
+    "sha256": "a8cc4e0a4dfb083b7aff13aaf24b0e577a774773af43786d737ca4aec5954efc"
+  }
+}

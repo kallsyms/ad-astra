@@ -1,0 +1,116 @@
+package main
+
+// Fixed, disclosed fixture preparation. This is never a production command.
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
+	"reflect"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+func main() {
+	path := flag.String("db", "", "existing owned Count-compatible disposable copy")
+	flag.Parse()
+	if err := prepare(*path); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func digest(data string) string {
+	sum := sha256.Sum256([]byte(data))
+	return hex.EncodeToString(sum[:])
+}
+
+func prepare(path string) error {
+	info, err := os.Stat(path)
+	if err != nil || !info.Mode().IsRegular() || info.Size() == 0 {
+		return fmt.Errorf("existing disposable DB required")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	store, err := db.Open(ctx, path, "none")
+	if err != nil {
+		return err
+	}
+	defer store.Close()
+	owned, err := store.WithAccount(ctx, "pair-leader")
+	if err != nil {
+		return err
+	}
+	account, before, err := owned.SelectedAccount(ctx)
+	if err != nil {
+		return err
+	}
+	if account.ID != "pair-leader" || account.ParentKeyHex != "400000001abad13f" ||
+		before.ID != "pair-leader:generated-destination:titan-light8" || before.RuntimeKeyHex != "2000000021f35ec8" ||
+		before.Class != "titan" || before.Level != 40 || before.Light != 300 || before.Power != 300 {
+		return fmt.Errorf("exact Count-compatible Titan identity required")
+	}
+	offers, err := owned.AccountOffers(ctx)
+	if err != nil || len(offers) != 256 || offers[1] != 2 || offers[221] != 3 || offers[231] != 2 || offers[248] != 3 {
+		return fmt.Errorf("complete held offer prerequisites required")
+	}
+	flags, err := investment.CharacterUnlockFlags(before.ProgressionJSON)
+	if err != nil {
+		return err
+	}
+	if _, exists := flags[1077]; exists {
+		return fmt.Errorf("fixed access slot already overridden; do not repeat preparation")
+	}
+	history, err := investment.StoredCharacterHistory(before.ProgressionJSON)
+	if err != nil || len(history) != 2048 || history[1077] != 1 {
+		return fmt.Errorf("exact undiscovered access baseline required")
+	}
+	value := uint8(investment.LegacyHistoryTrue)
+	after, _, err := owned.UpdateCharacterUnlockFlag(ctx, before.ID, 1077, &value)
+	if err != nil {
+		return err
+	}
+	afterHistory, err := investment.StoredCharacterHistory(after.ProgressionJSON)
+	if err != nil || len(afterHistory) != len(history) || afterHistory[1077] != 3 {
+		return fmt.Errorf("native access projection differs")
+	}
+	for index := range history {
+		if index != 1077 && history[index] != afterHistory[index] {
+			return fmt.Errorf("unrelated native history changed")
+		}
+	}
+	var previousProfile, nextProfile map[string]any
+	if err := json.Unmarshal([]byte(before.ProgressionJSON), &previousProfile); err != nil {
+		return err
+	}
+	if err := json.Unmarshal([]byte(after.ProgressionJSON), &nextProfile); err != nil {
+		return err
+	}
+	delete(previousProfile, "native_history")
+	delete(nextProfile, "native_history")
+	delete(previousProfile, investment.UnlockFlagProgressionKey)
+	delete(nextProfile, investment.UnlockFlagProgressionKey)
+	if !reflect.DeepEqual(previousProfile, nextProfile) {
+		return fmt.Errorf("unrelated progression changed")
+	}
+	nextFlags, err := investment.CharacterUnlockFlags(after.ProgressionJSON)
+	if err != nil || nextFlags[1077] != investment.LegacyHistoryTrue {
+		return fmt.Errorf("typed access override differs")
+	}
+	delete(nextFlags, 1077)
+	if !reflect.DeepEqual(flags, nextFlags) {
+		return fmt.Errorf("unrelated override changed")
+	}
+	return json.NewEncoder(os.Stdout).Encode(map[string]any{
+		"fixture_only": true, "earned_progression_claim": false, "source_slot": 1077,
+		"old_native_value": 1, "new_native_value": 3, "legacy_override": value,
+		"other_profile_and_history_held": true, "before_profile_sha256": digest(before.ProgressionJSON),
+		"after_profile_sha256": digest(after.ProgressionJSON), "account_key": account.ParentKeyHex,
+		"character_key": after.RuntimeKeyHex, "offers_database_mutation": false,
+	})
+}

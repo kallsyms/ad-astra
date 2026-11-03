@@ -1,0 +1,283 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "status": "source-review-complete; pending-root-integration",
+  "assignment": {
+    "path": "../inventory/native-resource-review-identity-001.json",
+    "sha256": "b5345557f624599d06830c7741ff79b0ec370f871f876cf3fe289f39a13278cb",
+    "claim_index": "../inventory/native-resource-claim-index.json",
+    "claim_index_sha256": "d2cc3a6cafeb686a7768c1eb7487b54045f5c0e6a13dae814346bad5a827fa19",
+    "field_occurrences": 36,
+    "individual_enum_values": 8
+  },
+  "outputs": {
+    "proposals": "native-resource-source-proposals-001.jsonl",
+    "definitions": "native-resource-case-definitions-001.json",
+    "fixture_evidence": "native-resource-fixture-evidence-001.json"
+  },
+  "summary": {
+    "reviewed_source_ids": 44,
+    "authored_native_parameters": 26,
+    "dispatch_containers": 2,
+    "derived_mode_or_guard_views": 6,
+    "unresolved_offset_flags": 2,
+    "individually_retained_enum_values": 8,
+    "consumer_families": 10,
+    "new_visual_acceptances": 0,
+    "mandatory_per_occurrence_trials_added": 0
+  },
+  "interpretation": "Retain every real named retail parameter even without a Go publication path. Exact derived views and containers share source/consumer association; they do not each create a separately writable native field or a mandatory experiment. All eight named modes remain individually not-run. Numeric restoration flag names remain unresolved.",
+  "source_files_sha256": {
+    "tools/package_encounter_graph.py": "aafedb76215ac1fccd81b49a5bfe0d3fef41d21284ec88890f46efea30260762",
+    "tools/package_component_graph.py": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963",
+    "tools/package_expression_vm.py": "85a561fafab06f6399cb02253177a1403d3504ba2cb7541cc474da5864473861",
+    "tools/package_placement.py": "b890bbee310af839c8b9136f7764aa9a3e250320226e0c9e291774de759c6610",
+    "tools/package_squad_spatial.py": "a9762fe2b9e3885460ac39eaf2f5d43dbf0f6d9487b982cd81dc1517271271be",
+    "tools/rpcs3_enemy_vitality.py": "7d407d8c6759f021b1ae7d84fce4439451f490848bf4c6b8a1e1b32ed6313d43",
+    "tools/rpcs3_vitality_assist.py": "650189d258a0565a01bb53117e55b79f6e77482f286134de04fa3b076984011a",
+    "tools/offline_actor_record.py": "bceb0c29f8efaac2b444706802db8c44244056dfec57103fd42b7d8d9eca04e1",
+    "tools/rpcs3_squad_targets.py": "65efecc48051c8c4761a01e4d3f1f5c81a8d0aa1e87445c397bdd437502aba66",
+    "tools/rpcs3_mission_target.py": "75c1a9a80a857cd83b814d99eadc03aa44c694da0d1470e03cbe663120b48eef"
+  },
+  "frozen_comparison": {
+    "root": "epyc2:/tmp/d1-visual-semantics-20261026/helmet-check-source",
+    "baseline_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "files": 10,
+    "current_hash_mismatches": [],
+    "frozen_hash_mismatches": []
+  },
+  "exact_occurrence_checks": {
+    "python_ast_keyword_bindings": 36,
+    "source_id_function_key_line_mismatches": [],
+    "duplicate_or_missing_field_ids": [],
+    "enum_values": [
+      {
+        "domain": "damage_crossing_mode",
+        "values": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "domain": "restoration_mode",
+        "values": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "no_go_census_ids_fabricated": true
+  },
+  "source_evidence_sha256": {
+    "tools/tests/test_package_encounter_graph.py": "55dad189b1d1ff9e3c6afc334cd61cc5d63c8628e5fe15779db4998a5810cdbb",
+    "tools/tests/fixtures/encounter-patterns.json": "07c46100a706ea2d581a4a7460d886c40e73b16821121b440f35c93ad36cf182",
+    "tools/tests/fixtures/chalice-status-patterns.json": "db8732c7d20d9a80f7fa472388d70ccb898477335e98a7d8e5cdbb16fb6c4b62",
+    "tools/tests/fixtures/chalice-regeneration.json": "4432fe51ddb5d7654dfe51d932c71734256888ea204430aed606790c8ffb88c7",
+    "captures/ps3/analysis/20261007-encounter-workflow/crota-relic-damage-contract.json": "387168502911ceda792f3170be330f0360e21acb381b7ce226c00d574ba2be9a",
+    "captures/ps3/analysis/20261007-encounter-workflow/raid-damage-profiles.json": "34b27be2548e3d99fa7e5c4cb3210e9b80edb1dda69e18353bf9401672a1616d",
+    "captures/ps3/analysis/20261008-shadow-thief/authored-damage-impulses.json": "69015b6a3cdc335d254a3b63da87a281265fb584763f48f68cda63393954c46e",
+    "captures/ps3/analysis/20261008-blighted-chalice/shadow-touched-pattern-contract.json": "4e025ad9847ceec03078c3367b420f4d6f3db5a255e15aaf6940ef139226acbd",
+    "captures/ps3/analysis/20261008-blighted-chalice/regeneration-status-contract.json": "670de6869fb5353a571a99a558fb5794932a14e590bdb491f620a589d9d13832",
+    "notes/encounter-native-semantics.md": "eda2ad926c54276eba7511d2a54ed597eb5e5371b40b5b8268ae20ea522cf97a",
+    "notes/static-encounter-reconstruction.md": "21106142e6fdad1259e5a4656538a311b9ad353edb354ab57400f7572a5d8b62"
+  },
+  "preexisting_evidence_worktree_status": "?? captures/ps3/analysis/20261008-blighted-chalice/regeneration-status-contract.json\n?? captures/ps3/analysis/20261008-blighted-chalice/shadow-touched-pattern-contract.json\n?? captures/ps3/analysis/20261008-shadow-thief/authored-damage-impulses.json\n",
+  "fresh_native_decoder_check": {
+    "pristine": {
+      "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+      "range": "0043f988..0043fa58 exclusive",
+      "bytes": 208,
+      "sha256": "a8c691e21d5e169feabbad583916ee2318a78a1fc765086e79a9a86c45b30f6a"
+    },
+    "boot": {
+      "elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+      "range": "0043f988..0043fa58 exclusive",
+      "bytes": 208,
+      "sha256": "a8c691e21d5e169feabbad583916ee2318a78a1fc765086e79a9a86c45b30f6a"
+    },
+    "method": "Read-only existing Capstone helper over the qualified boot ELF; compare exact raw range to pristine ELF.",
+    "finding": "0043f9e4..0043fa00 copies Boolean bytes+1/+2 and floats+4/+8 to separate outputs.0043fa04..1c derives mode==1,0043fa1c..34 derives mode==2,0043fa38..4c derives mode==3. These are exactly the three exported Boolean aliases.",
+    "limit": "Only decoder copy/equality was independently rechecked in this bounded range. Full application semantics are grounded in the existing primary native/package contracts, not inferred from the unrelated prefix of00444a00."
+  },
+  "field_role_adjudications": [
+    {
+      "source_ids": [
+        "pyexport_4eee7459c5fa58dae16be7a9",
+        "pyexport_50424fc014460c31e5a19987"
+      ],
+      "role": "Activation/periodic are separate real dispatch containers, not float-second fields. Only periodic row.interval_seconds carries a seconds unit.",
+      "proof": "status_patterns builds activation name/pattern at root+30/+34 and periodic80802721 rows at+38. Existing native contract identifies activation00c87d28, periodic00c87ea4 and tick conversion002ba570."
+    },
+    {
+      "source_ids": [
+        "pyexport_f066968fcaf93de756cbd4a4",
+        "pyexport_f14c4824a158771c4632de1d",
+        "pyexport_ad35953a47de805860d86655"
+      ],
+      "role": "Three exact mode==1/2/3 views, with real native fullness/carry meaning; not three independent authored Booleans.",
+      "proof": "Python AST expressions and fresh208-byte native decoder equality proof agree."
+    },
+    {
+      "source_ids": [
+        "pyexport_28df4443d6021b930183cd9d",
+        "pyexport_652f569eaf704498858c0bdd"
+      ],
+      "role": "Direction and once-only are decoded views of crossing_mode, not extra native selectors.",
+      "proof": "Mode0/1 downward,2/3 upward;1/3 latch per component in0043926c. Existing source contracts retain each mode independently; exporter uses None for unknown values."
+    },
+    {
+      "source_ids": [
+        "pyexport_56516b87aefc133e37110a63"
+      ],
+      "role": "Literal True annotates a genuine native duplicate-death guard. It is not an authored field to toggle and not invulnerability.",
+      "proof": "00442468 consults004319b8; bitmap is set through0043b620/0043e020. request_death bit0 remains a separate raw action control."
+    },
+    {
+      "source_ids": [
+        "pyexport_583c50737870e617087dd235",
+        "pyexport_1545523c3f97e6a486262bfb"
+      ],
+      "role": "Two Boolean bytes at80802976+01/+02; result_flag_4/result_flag_8 are numeric labels with unresolved game consequence.",
+      "proof": "Raw bytes and decoder copies are known. The exporter's unresolved=False for a recognized mode is structural decoding success, not semantic acceptance of these flags."
+    }
+  ],
+  "consumer_families": [
+    {
+      "case_id": "identity::native.status.pattern_dispatch",
+      "source_ids": [
+        "pyexport_de82efb67c592dc445a4cd3c",
+        "pyexport_4eee7459c5fa58dae16be7a9",
+        "pyexport_50424fc014460c31e5a19987"
+      ],
+      "native_consumer": "Native00c87d28 activation and00c87ea4 periodic callbacks; interval converted through002ba570 before retained-tick modulo dispatch.",
+      "source_status": "source-qualified; native visual status not-run"
+    },
+    {
+      "case_id": "identity::native.damage.impulse.description",
+      "source_ids": [
+        "pyexport_09118d6e1208797d37030869",
+        "pyexport_73ac0041bac5b4f3af29cb17",
+        "pyexport_1e9c22d3d5cee7e640c6e637"
+      ],
+      "native_consumer": "Native00451260 event callback builds the impulse through0043e220 and invokes004320d0; section rules then consume hit category/properties.",
+      "source_status": "source-qualified; native visual status not-run"
+    },
+    {
+      "case_id": "identity::native.vitality.restoration",
+      "source_ids": [
+        "pyexport_cd5042a4a8780f0d4c0f8dbe",
+        "pyexport_f066968fcaf93de756cbd4a4",
+        "pyexport_f14c4824a158771c4632de1d",
+        "pyexport_ad35953a47de805860d86655",
+        "pyexport_583c50737870e617087dd235",
+        "pyexport_1545523c3f97e6a486262bfb",
+        "pyexport_e26548bc30546892c7663a9e",
+        "pyexport_3da2bd8eb49986cf0a9bf896",
+        "nativeenum.restoration_mode.0",
+        "nativeenum.restoration_mode.1",
+        "nativeenum.restoration_mode.2",
+        "nativeenum.restoration_mode.3"
+      ],
+      "native_consumer": "0043f988 resolves80802976 and copies bytes+1/+2/floats+4/+8, deriving mode==1/2/3 outputs.00444a00 routes body kind0 and shield kinds1/2;00444850 adds amount/effective section scale, clamps maximum and invokes native responses.",
+      "source_status": "source-qualified; native visual status not-run"
+    },
+    {
+      "case_id": "identity::native.damage.response.death_request",
+      "source_ids": [
+        "pyexport_2637e1f0863bf94e36eae403",
+        "pyexport_56516b87aefc133e37110a63"
+      ],
+      "native_consumer": "80802375 bit0 is consumed by00442468→00447678→0043b620.004319b8 guards an already-dead owner; bitmap setup is0043e020.",
+      "source_status": "source-qualified; native visual status not-run"
+    },
+    {
+      "case_id": "identity::native.damage.response.section_reduction",
+      "source_ids": [
+        "pyexport_41cc3b56bbf61f308af26c24",
+        "pyexport_90e9ab59d22a4a177c3a5ad5"
+      ],
+      "native_consumer": "00442468 consumes8080245d target section hash and percentage_points, subtracts amount/100 from current section fraction, clamps at zero and applies00442330.",
+      "source_status": "source-qualified; native visual status not-run"
+    },
+    {
+      "case_id": "identity::native.damage.rules",
+      "source_ids": [
+        "pyexport_95a1d265a01b59902c8f7631",
+        "pyexport_f19e372b2c50533460a23627",
+        "pyexport_7cb45ca759e40d8cdad2ab02",
+        "pyexport_44c8297a919f551f11f84e75",
+        "pyexport_647e5433d46b8ab561426318",
+        "pyexport_9f110886c89fbaa922cbf3aa",
+        "pyexport_18e07ef1c505ca4f999a231e",
+        "pyexport_305cb9d2a34b0f2366cb3e6d",
+        "pyexport_f0a94aa9acf0566aa8c84333",
+        "pyexport_942145932d11b46ff876c82f"
+      ],
+      "native_consumer": "005ab704 evaluates separate category/property include/exclude gates and four bypass bytes.00450d54 uses the first matching rule's+50 scale, or section+80 default if no rule matches.",
+      "source_status": "source-qualified; native visual status not-run"
+    },
+    {
+      "case_id": "identity::native.damage.response.crossing",
+      "source_ids": [
+        "pyexport_1e9299ec8aaf06bc3d238775",
+        "pyexport_bb3fa127d73a1df3e9768b2c",
+        "pyexport_28df4443d6021b930183cd9d",
+        "pyexport_652f569eaf704498858c0bdd",
+        "nativeenum.damage_crossing_mode.0",
+        "nativeenum.damage_crossing_mode.1",
+        "nativeenum.damage_crossing_mode.2",
+        "nativeenum.damage_crossing_mode.3"
+      ],
+      "native_consumer": "0043926c consumes threshold+8 and mode+0c;00443768 supplies old/new vitality. Modes0/1 decrease,2/3 increase;1/3 additionally use the response-index once-only component bit.",
+      "source_status": "source-qualified; native visual status not-run"
+    },
+    {
+      "case_id": "identity::native.damage.section.kind",
+      "source_ids": [
+        "pyexport_4c0ec20bc1f342a9d56c9523"
+      ],
+      "native_consumer": "Section kind is read by native damage/restoration section routing, including00444a00. Package metadata808029bc exposes the byte at+6c.",
+      "source_status": "source-qualified; native visual status not-run"
+    },
+    {
+      "case_id": "identity::native.damage.shield_priority",
+      "source_ids": [
+        "pyexport_4162bf59d039b969397a65f1",
+        "pyexport_8586b71367997e759f2675fa"
+      ],
+      "native_consumer": "00444730 collects80802130 rows as signed priority/local section index;00444a00 sorts descending through00106910/004498ac.",
+      "source_status": "source-qualified; native visual status not-run"
+    },
+    {
+      "case_id": "identity::native.damage.base_vitality",
+      "source_ids": [
+        "pyexport_41493aac22083886bfc666b5"
+      ],
+      "native_consumer": "Packaged type80aabd40 names base_vitality at+10c; native effective vitality/section scale paths include0044a614/0044a6e4/00444850.",
+      "source_status": "source-qualified; native visual status not-run"
+    }
+  ],
+  "primary_package_findings": [
+    "Existing untouched fixture tags were re-decoded: activation-only and0.5/1-second periodic definitions; Chalice mode0/body1/shield1; Crota mode1/body0/shield750; Crota damage component base15000 with shield row(0,1); Walker base12000 and six body-target17-point reductions.",
+    "The Crota/Walker examples also contain section kinds3/4, which remain unnamed. Raw occurrence is not an inferred enum role.",
+    "No new package extraction or catalog expansion; full raw game binaries/media were not added. The fixture-evidence sidecar contains only compact decoded metadata and hashes."
+  ],
+  "reuse_limits": [
+    "Shared decoder/source alias association can cover repeated field spellings; it cannot promote a distinct native consumer or all modes from one observed outcome.",
+    "Actor/player vitality memory snapshots or assists do not verify authored base_vitality or restoration amount units.",
+    "Damage amount pairs are not final fractions; restoration750 is not guaranteed full refill; percentage_points17 is not a17-unit HP subtraction.",
+    "Ignore flags are separate native gate bytes, not equivalent to empty sets. First-rule selection/default fall-through remain distinct.",
+    "A named response such as shield_depleted does not establish crossing direction; Crota's source mode2 is upward.",
+    "All named enum values are retained individually, not one smoke-test claim for an entire enum."
+  ],
+  "limits": [
+    "Source/RE/package review only: no emulator, runtime writes, gameplay test, source modification or business-policy completeness requirement.",
+    "Not-served alone never excludes a real named retail meaning.",
+    "No mandatory trial per unchanged source occurrence, bit ordinal, pattern reference or content asset.",
+    "Source proposals/definitions only; root integrates. Assignment, claim index and actor source inventory were left untouched."
+  ]
+}

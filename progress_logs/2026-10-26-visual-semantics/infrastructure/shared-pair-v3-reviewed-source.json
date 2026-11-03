@@ -1,0 +1,66 @@
+{
+  "source_root": "/tmp/d1-visual-semantics-20261026/shared-check-source",
+  "baseline": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "domains": [
+    "pair_name",
+    "pair_team"
+  ],
+  "files": [
+    {
+      "file": "v2/internal/app/environment_pair_login.go",
+      "before_sha256": null,
+      "after_sha256": "77965f0320f1155315d1896b4a338663d5aaf6cd2e5b69c9f4e3b6bde3c5190f"
+    },
+    {
+      "file": "v2/internal/app/environment_pair_login_test.go",
+      "before_sha256": null,
+      "after_sha256": "acb6a5395619a0f6a27e5979cc1f37ded45451011c2c46269faad6f86291161f"
+    },
+    {
+      "file": "v2/internal/app/server.go",
+      "before_sha256": "1594b0a3734a65754871fe46ef7fab497c4f65df9ca0c258a694e41883f6248b",
+      "after_sha256": "457169d0719b68a1c3c7c30c285e77d91b896ffede79967cc9ca4afbe8b4a5a8"
+    },
+    {
+      "file": "v2/internal/http/server.go",
+      "before_sha256": "6c38e046b92d51ec68381a67e85778b434d5c97dda5b51007e9320b354b9fa1f",
+      "after_sha256": "5e3e2eb97ab5ae4d7af52fd423a40f481c1cc5e3b8e76a7f0a204a4a0fc7a16b"
+    },
+    {
+      "file": "v2/internal/bap/environment_pair_controls.go",
+      "before_sha256": null,
+      "after_sha256": "ccc09a4284d4f542849adc6c183b7cc7f37c6acf687e7fecff854b9e0c3f7d68"
+    },
+    {
+      "file": "v2/internal/bap/environment_pair_controls_test.go",
+      "before_sha256": null,
+      "after_sha256": "fb17fefd90f2e09d8ac3e0777f476e4cf5c9f2500c354873d665f0f6038d50fb"
+    },
+    {
+      "file": "v2/internal/bap/environment_pair_fixture.go",
+      "before_sha256": null,
+      "after_sha256": "a4e5f8b836c1e3ea6e90c6c7d4a7233a75d4a4911a8f4aa8ed4f5afd7c6d820b"
+    },
+    {
+      "file": "v2/internal/bap/server.go",
+      "before_sha256": "652f4e67e8272882e7ff1860053aa90e4e12f877c0637455e3d9a23d467b105c",
+      "after_sha256": "a6a65911a7251ec0f414c79f27ceaffae711ec7b79dd834f39b64da5be964ee4"
+    },
+    {
+      "file": "v2/internal/bap/tower_players.go",
+      "before_sha256": "2ae1fcc034be73b04bd1d64cd4607676e7e41806e9ab2d60bf8d71e58b77c5d6",
+      "after_sha256": "6ebd74fdbb0f7785043f4f71a93f66b100ad6267e9cbaa32d8f08f75fad8a85a"
+    }
+  ],
+  "state": "format checked; not compiled or launched",
+  "scope": "preserved exact HTTP routing delta plus Name/Team only",
+  "incremental_review": {
+    "patch": "environment/shared-tower/legacy-admission-v3.patch",
+    "sha256": "7c0ef0afa0e62ebd6fefbfa62a4ca99ead25ffbd3664bb1edcd188795a29491f",
+    "approved_by": "root",
+    "changed_private_files": [
+      "environment_pair_controls.go",
+      "environment_pair_controls_test.go"
+    ]
+  }
+}

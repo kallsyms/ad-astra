@@ -1,0 +1,90 @@
+{
+  "id": "P36-private-validation367",
+  "created_unix": 1793559098.8479872,
+  "status": "PASS private focused/staticcheck/build only; no native result",
+  "base_manifest": {
+    "path": "/tmp/d1-director-peer-setup-neutral333/effective-source339.json",
+    "bytes": 464144,
+    "sha256": "788c5128051dd30b12132300765d9a8229e38132694a4cd5caf73f0dd18f3dac"
+  },
+  "source_root": "/tmp/d1-f5-arguments363/plain366",
+  "base_files_rechecked": 2566,
+  "base_mismatches": [],
+  "private_manifest": {
+    "path": "/tmp/d1-f5-arguments363/private366.json",
+    "bytes": 1611,
+    "sha256": "5bc3aef003129194f3d864875c139c880748c7b54dc51f0d4498650ab6f4ed27"
+  },
+  "focused": {
+    "argv": [
+      "go",
+      "test",
+      "-json",
+      "-timeout=5m",
+      "./v2/internal/bap",
+      "-run",
+      "^(TestVisualProbe|TestVisualF5)"
+    ],
+    "cwd": "/tmp/d1-f5-arguments363/plain366",
+    "env": {
+      "GOMAXPROCS": "2",
+      "GOFLAGS": "-p=2"
+    },
+    "exit": 0,
+    "top_pass": 8,
+    "all_test_pass": 26
+  },
+  "staticcheck": {
+    "argv": [
+      "/home/nickgregory/.cache/go-build/75/754ae9c0a4a235b017a64858b0294b30854c885ff23f739c7a1a57f619c90a6c-d/staticcheck",
+      "./v2/internal/bap"
+    ],
+    "cwd": "/tmp/d1-f5-arguments363/plain366",
+    "version": "0.8.1",
+    "exit": 0
+  },
+  "build": {
+    "argv": [
+      "go",
+      "build",
+      "-o",
+      "/tmp/d1-f5-arguments363/server366",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "cwd": "/tmp/d1-f5-arguments363/plain366",
+    "exit": 0,
+    "binary": {
+      "path": "/tmp/d1-f5-arguments363/server366",
+      "bytes": 162753326,
+      "sha256": "0167aad12990f94f1f66d666397c4dd5855ce45c3dfd21964324486893a9dba1"
+    }
+  },
+  "logs": {
+    "focused363.jsonl": {
+      "path": "/tmp/d1-f5-arguments363/logs/focused363.jsonl",
+      "bytes": 23345,
+      "sha256": "e4515bca6bdd8ae4f8ed01f3f316c865f28f10397c60542c2f12b6293c3903e9"
+    },
+    "focused366.jsonl": {
+      "path": "/tmp/d1-f5-arguments363/logs/focused366.jsonl",
+      "bytes": 23009,
+      "sha256": "6716194618dc4b871b3ef36c48b19f746581191ad07b38891af6a69c49f4a664"
+    },
+    "staticcheck366.log": {
+      "path": "/tmp/d1-f5-arguments363/logs/staticcheck366.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "build366.log": {
+      "path": "/tmp/d1-f5-arguments363/logs/build366.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "correction": "Focused363 adapted the existing missing-admission request to the restricted F5 domain but omitted its required field/value. It refused before admission.366 changes only that fixture request to Arguments[0]=1; private publisher/server bytes unchanged. Failed363 remains preserved.",
+  "source_scope": "Immutable pure production339 plus exact private NewRegistry hook, current maintained typed template and narrow F5 request/authority guards.357's three producer/catalog inputs matched. Later production comment354 is not overlaid; no all-current-tree claim.",
+  "limits": [
+    "No production behavior/schema change, runtime or named-field grade.",
+    "No full BAP rerun required for this private scope; ordinary projector/codec and writer ownership retained."
+  ]
+}

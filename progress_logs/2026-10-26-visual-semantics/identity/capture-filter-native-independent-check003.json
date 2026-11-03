@@ -1,0 +1,100 @@
+{
+  "id": "identity.capture-filter-native-independent-check003",
+  "created_utc": "2026-10-29T08:11:38.848769+00:00",
+  "input_receipt": "actors/capture-filter-native-writer002.json",
+  "input_sha256": "8469947b08be1504d8d085b50a294b091cbd6fefde21bef1b8f3bae561827c1e",
+  "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "decoder": "tools/offline_schema_record.py NativeSchemaReader using pristine ELF descriptors; reset/authority/sense framing from ordinary sensor producers",
+  "record_hash_convention": "tools/analyze_story_sensors.py hashes right-aligned numeric record bytes; payload_hex is left-aligned with zero padding",
+  "records": [
+    {
+      "leg": "setup-B",
+      "key": "25211add",
+      "family": 33,
+      "index": 226,
+      "bits": 76,
+      "reset": true,
+      "sense_schema_present": false,
+      "sense_present": false,
+      "padding": 0,
+      "authority_matches_supplied_decode": true,
+      "payload_sha256": "72fb8ca82a605deb7f9e7a9054c9dfe9d2b1d6f4e7ca51b13c09a267e2e09832",
+      "right_aligned_record_sha256": "b7799baa74394ada46318b29f48e6281804f6f0463252855a58b7e18c22304fd",
+      "player_operations_raw": [
+        1,
+        2
+      ],
+      "player_operations_logical": [
+        0,
+        1
+      ]
+    },
+    {
+      "leg": "N-control",
+      "key": "25211add",
+      "family": 4,
+      "index": 41,
+      "bits": 401,
+      "reset": false,
+      "sense_schema_present": true,
+      "sense_present": false,
+      "padding": 0,
+      "authority_matches_supplied_decode": true,
+      "payload_sha256": "e31472e0e1788f4f9d5cdb23f830a874bcf42dadc61a56198d2715a86dc6e897",
+      "right_aligned_record_sha256": "f8d471864f02263251a6220be4cdad2a5e35a0f89f6fff0573128b40b9b942a7",
+      "capture_filter": [
+        622926557,
+        33,
+        222
+      ]
+    },
+    {
+      "leg": "B-excluded",
+      "key": "25211add",
+      "family": 4,
+      "index": 41,
+      "bits": 401,
+      "reset": false,
+      "sense_schema_present": true,
+      "sense_present": false,
+      "padding": 0,
+      "authority_matches_supplied_decode": true,
+      "payload_sha256": "8c14f4f4e38c56e5929267ac4bf9e9090e27f6aef871d9c6bc1e4cdb440d95af",
+      "right_aligned_record_sha256": "1a5c5c68b009fc4e22d4d3d4de932a7eaca9d79029b9a81abd6aa67564fdce9c",
+      "capture_filter": [
+        622926557,
+        33,
+        226
+      ]
+    },
+    {
+      "leg": "C-original",
+      "key": "25211add",
+      "family": 4,
+      "index": 41,
+      "bits": 401,
+      "reset": false,
+      "sense_schema_present": true,
+      "sense_present": false,
+      "padding": 0,
+      "authority_matches_supplied_decode": true,
+      "payload_sha256": "e31472e0e1788f4f9d5cdb23f830a874bcf42dadc61a56198d2715a86dc6e897",
+      "right_aligned_record_sha256": "f8d471864f02263251a6220be4cdad2a5e35a0f89f6fff0573128b40b9b942a7",
+      "capture_filter": [
+        622926557,
+        33,
+        222
+      ]
+    }
+  ],
+  "changed_bits": [
+    394,
+    395,
+    396,
+    397
+  ],
+  "only_changed_semantic_leaf": "F4 ObjectCaptureArgument.Filter.index 222/226/222",
+  "exact_primary_restore": true,
+  "all_other_decoded_authority_held": true,
+  "scope": "Offline actual-writer records only; no fresh native allocation, eligibility application or visual result."
+}

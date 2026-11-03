@@ -1,0 +1,173 @@
+"""Private bounded F40 driver. No interpretation follows from the field name."""
+
+import json
+import math
+from pathlib import Path
+import shlex
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, '/tmp/d1-visual-semantics-20261026/source/tools')
+from analyze_story_sensors import frames, sensor_records
+
+ROOT = Path('/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/tower-f40-004')
+LANE = Path('/home/nickgregory/d1-visual-semantics-20261026/environment')
+RECEIPTS = ROOT.parent / 'environment-live-v3/server/probe-receipts.jsonl'
+TRACE = ROOT / 'server/traces-run-001/decrypted_bap.jsonl'
+CONTAINER = 'd1-visual-semantics-environment-20261026-client'
+SESSION = 'activity-b45a56dd-3ebb-41c3-9916-e83c82c706b7'
+BASELINE = 'ENV-G07-tower004-cryptarch-001'
+
+
+def control(*arguments):
+    return subprocess.run([
+        'docker', 'exec', '-e', 'RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log',
+        '-e', 'XDG_CONFIG_HOME=/run/client', CONTAINER, 'python3',
+        '/run/tools/rpcs3ctl.py', *map(str, arguments),
+    ], capture_output=True, check=True)
+
+
+def request(case, action, field=None, value=None):
+    data = {
+        'case_id': case, 'action': action, 'scope': 'owned_activity',
+        'domain': 'tower_performance', 'expected_session_id': SESSION,
+        'registry': 0x8cc31436, 'family': 40,
+        'sensor_name': 'vendor_performance_sensor_cryptarch',
+        'baseline_id': BASELINE,
+        'deadline_unix_milli': int((time.time() + 15) * 1000),
+    }
+    if field is not None:
+        data.update(field=field, value=value)
+    path = LANE / 'server/environment-probe-request.json'
+    pending = path.with_suffix('.pending')
+    pending.write_text(json.dumps(data) + '\n')
+    pending.replace(path)
+    deadline = time.monotonic() + 18
+    while time.monotonic() < deadline:
+        for line in RECEIPTS.read_text().splitlines():
+            row = json.loads(line)
+            if row.get('case_id') == case and row.get('status') != 'planned':
+                if row['status'] not in ('written', 'observed'):
+                    raise RuntimeError(row)
+                return row
+        time.sleep(0.1)
+    raise RuntimeError('No completed receipt. Do not resend this case.')
+
+
+def target_records(since=0):
+    result = []
+    for connection, row in frames(TRACE):
+        if connection != 1 or row['id'] != 9 or row['frame_ts'] < since:
+            continue
+        raw = bytes.fromhex(row['payload_hex'])
+        if int.from_bytes(raw[9:13], 'big') != 5:
+            continue
+        parsed = sensor_records(raw[17:], include_payload=True)
+        for record in parsed['records']:
+            if (record['key'], record['variant'], record['index']) == ('8cc31436', 40, 55):
+                result.append({'frame': row['frame_order'], 'time': row['frame_ts'],
+                               'context': row['context'], 'epoch': parsed['epoch'],
+                               'sequence': parsed['sequence'], 'record': record})
+    return result
+
+
+def observe(label):
+    directory = ROOT / 'cases' / label
+    directory.mkdir(exist_ok=False)
+    directory.chmod(0o777)
+    remote = f'/run/evidence/tower-f40-004/cases/{label}'
+    subprocess.run(['docker', 'exec', CONTAINER, 'python3', '/run/bin/native-clock-observer.py',
+                    '--output', remote + '/native.json'], capture_output=True, check=True)
+    native = json.loads((directory / 'native.json').read_text())
+    actor = json.loads(control('memory', 'actor', '--physics-component', 'auto').stdout)
+    control('screenshot', '--full-screen', remote + '/screen.png')
+    result = {'time': time.time(), 'actor': actor, 'native': native}
+    (directory / 'observation.json').write_text(json.dumps(result, indent=2) + '\n')
+    return result
+
+
+def start_clip(label):
+    arguments = ['ffmpeg', '-nostdin', '-nostats', '-f', 'x11grab', '-framerate', '15',
+                 '-video_size', '1280x720', '-i', ':99', '-t', '15', '-an', '-c:v',
+                 'libx264', '-preset', 'ultrafast', '-crf', '24',
+                 f'/run/evidence/tower-f40-004/clips/{label}.mp4']
+    command = 'exec ' + shlex.join(arguments) + ' > ' + shlex.quote(
+        f'/run/evidence/tower-f40-004/clips/{label}.log') + ' 2>&1'
+    before = time.time()
+    subprocess.run(['docker', 'exec', '-d', CONTAINER, 'sh', '-c', command], check=True)
+    return {'host_before': before, 'host_after': time.time(), 'command': arguments}
+
+
+def instance_signature(native):
+    fields = ('pointer', 'mode', 'native_identifier', 'activity_index',
+              'activity_nonce', 'instance_id', 'current_random_seed_u32',
+              'clock_offset_signed_ms')
+    return [{key: controller.get(key) for key in fields} for controller in native['controllers']]
+
+
+def check_same_owner(reference, current):
+    first, actor = reference['actor'], current['actor']
+    assert actor['physics']['owner'] == first['physics']['owner'], 'Actor owner changed'
+    assert actor['address'] == first['address'], 'Actor address changed'
+    assert math.dist(actor['position'], first['position']) < 0.0001, 'Actor root moved'
+    left, right = reference['native']['pose'], current['native']['pose']
+    for field in ('address', 'director', 'player_index', 'camera_mode'):
+        assert left[field] == right[field], 'Camera owner/mode changed'
+    for field in ('position', 'forward', 'up'):
+        assert math.dist(left[field], right[field]) < 0.0001, 'Actual camera moved'
+    assert instance_signature(reference['native']) == instance_signature(current['native']), 'World identity/seed/offset drift'
+
+
+capture = request('ENV-G07-tower004-capture-001', 'capture')
+(ROOT / 'capture-receipt.json').write_text(json.dumps(capture, indent=2) + '\n')
+prior = target_records()
+assert prior, 'No original target publication'
+last = prior[-1]['record']
+original = bytearray.fromhex(last['payload_hex'])
+original[0] &= 0x7f  # Initialization reset is not repeated by an ordinary update.
+assert last['bits'] == 103 and original.hex() == '7ca3ae7fbab3cb32f000000030', 'Original target differs from captured default'
+(ROOT / 'original-target-publications.json').write_text(json.dumps(prior, indent=2) + '\n')
+
+baseline_clip = start_clip('untouched-baseline')
+baseline = observe('untouched-0')
+time.sleep(6)
+second = observe('untouched-1')
+check_same_owner(baseline, second)
+time.sleep(6)
+third = observe('untouched-2')
+check_same_owner(baseline, third)
+(ROOT / 'untouched-control.json').write_text(json.dumps(
+    {'clip': baseline_clip, 'samples': [baseline, second, third]}, indent=2) + '\n')
+print('Untouched camera/root/instance control completed.', flush=True)
+
+results = []
+for case, action, field, value in [
+    ('ENV-G07-tower004-A0', 'publish', '/Command/Generation', 1),
+    ('ENV-G07-tower004-B2', 'publish', '/Command/Generation', 2),
+    ('ENV-G07-tower004-A1', 'restore', None, None),
+    ('ENV-G07-tower004-C2', 'publish', '/Command/Generation', 2),
+    ('ENV-G07-tower004-A2', 'restore', None, None),
+    ('ENV-G07-tower004-D-omit-command', 'publish', '/Command', None),
+    ('ENV-G07-tower004-A3', 'restore', None, None),
+]:
+    clip = start_clip(case)
+    receipt = request(case, action, field, value)
+    matching = target_records(receipt['started_unix_milli'] / 1000)
+    expected = receipt['result']['record_hex']
+    actual = [row for row in matching if row['record']['payload_hex'] == expected]
+    assert len(actual) == 1, 'Actual S05 target record does not uniquely match this publication'
+    samples = []
+    for index in range(3):
+        time.sleep(2)
+        sample = observe(f'{case}-{index}')
+        check_same_owner(baseline, sample)
+        samples.append(sample)
+    results.append({'case': case, 'receipt': receipt, 'actual_wire': actual[0],
+                    'clip': clip, 'samples': samples})
+    (ROOT / 'controlled-results.json').write_text(json.dumps(results, indent=2) + '\n')
+    time.sleep(max(0, 16 - (time.time() - clip['host_before'])))
+    print(json.dumps({'case': case, 'actual_frame': actual[0]['frame'],
+                      'record_bits': actual[0]['record']['bits'], 'samples': len(samples)}), flush=True)
+
+print('Explicit original-state restoration finished. Visual interpretation remains separate.', flush=True)

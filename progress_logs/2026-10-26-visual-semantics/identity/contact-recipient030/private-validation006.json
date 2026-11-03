@@ -1,0 +1,63 @@
+{
+  "source_root": "/tmp/d1-identity-contact030/source",
+  "production_manifest_sha256": "db36fb7595c74ac16a15fa7f941e71a8544e831e63f6d59182ec913acf001e2b",
+  "production_files": 2523,
+  "changed": [
+    "v2/internal/bap/public_peers.go",
+    "v2/internal/bap/server.go"
+  ],
+  "added": [
+    "v2/internal/bap/contact_filter.go",
+    "v2/internal/bap/contact_filter_test.go",
+    "v2/internal/bap/contact_fixture.go",
+    "v2/internal/bap/contact_fixture_test.go",
+    "v2/internal/bap/contact_scope.go"
+  ],
+  "private_files": {
+    "v2/internal/bap/public_peers.go": {
+      "bytes": 8808,
+      "sha256": "dcc6921283f30e8047a61acfa4b79525b156fef524a57af69e114308cd70d92c"
+    },
+    "v2/internal/bap/server.go": {
+      "bytes": 75807,
+      "sha256": "6fd1d76cf624e45187e6313825d133cf8935cf005ffc49d310ad28700f8d4e97"
+    },
+    "v2/internal/bap/contact_filter.go": {
+      "bytes": 3692,
+      "sha256": "ddc11ddd87c57990f0de8c2f6d3e3114c8269fd53f4f38fca1379474da5c3927"
+    },
+    "v2/internal/bap/contact_filter_test.go": {
+      "bytes": 3373,
+      "sha256": "b9795088f08cf7a49bb8c357ac585f45b6b0a72caf831b38dd1eb52bf3b2d71f"
+    },
+    "v2/internal/bap/contact_fixture.go": {
+      "bytes": 17941,
+      "sha256": "5be212b0c96eb04c1194f20212f98cb503d29f1df31e171d38bc66c9f76fd605"
+    },
+    "v2/internal/bap/contact_fixture_test.go": {
+      "bytes": 18857,
+      "sha256": "d66e8b4d38209065fc85dbffd2828bf8052171b31fcd7120f15697aa2fbfa105"
+    },
+    "v2/internal/bap/contact_scope.go": {
+      "bytes": 10477,
+      "sha256": "979fbbc5204cedf0ac1f41175d62d4d49b880859237baa9f1c1a12d3fad8e4a5"
+    }
+  },
+  "test_top_level_PASS": [
+    "TestContactCompactFilterEncryptedWriter",
+    "TestContactCompactFilterZeroWriteRefusals",
+    "TestContactCompactEncryptedRoundTrip",
+    "TestContactCompactQueuedAndFinalRefusals",
+    "TestContactCompactPlannedReceiptRequired",
+    "TestContactCompactRequestAndScopeRefusals",
+    "TestContactCompactLegacyAdmission"
+  ],
+  "warnings": 0,
+  "native_records": 27,
+  "namespace": 254,
+  "rows": {
+    "subject": 3,
+    "observer": 4
+  },
+  "source_contract": "All prior strict Tower generation/admission/core/slot/Ready/Started guards retained; only exact IP namespace changes. Field-specific typed Level2/17 or Light8/42. Cold observer P0-child filter applies to all its BAP connections before encryption and rechecks ownership/deadline before io.Copy. No production flag/HTTP route/DB field mutation."
+}

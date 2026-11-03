@@ -1,0 +1,95 @@
+{
+  "source_digest": "94e2403fe0081f855a6b7cbe04cdb6e7c30b0f306badd96c4cd673e38bbfad33",
+  "manifest_sha256": "10408ae40759434a7007ef051b6e032a702c5d5866d097771f35cb22e726d988",
+  "files": 2574,
+  "post_checks_pins_unchanged": true,
+  "counts": {
+    "focused005": {
+      "top": 4,
+      "including_subtests": 16,
+      "failures": 0,
+      "race_warnings": false
+    },
+    "race005": {
+      "top": 4,
+      "including_subtests": 16,
+      "failures": 0,
+      "race_warnings": false
+    }
+  },
+  "binary": {
+    "path": "/tmp/d1-squad-objective-assignment002/d1-v2-server-squad005",
+    "bytes": 162781057,
+    "sha256": "f50fa1fe7d07028403927ee2e5c8e081542c58c9c41a39bb41f1df3f52c18362"
+  },
+  "checks": [
+    {
+      "name": "focused005",
+      "command": [
+        "go",
+        "test",
+        "-p=2",
+        "-count=1",
+        "-run",
+        "^TestSquadAssignment",
+        "-json",
+        "./v2/internal/bap"
+      ],
+      "start_unix": 1793586706.7658193,
+      "end_unix": 1793586755.686887,
+      "returncode": 0,
+      "log_sha256": "78d2ba6734b71891f7809c70e1b562300a304b0e81302d87c065b255dbc22d0a",
+      "input_manifest_sha256": "10408ae40759434a7007ef051b6e032a702c5d5866d097771f35cb22e726d988"
+    },
+    {
+      "name": "race005",
+      "command": [
+        "go",
+        "test",
+        "-p=2",
+        "-race",
+        "-count=1",
+        "-run",
+        "^TestSquadAssignment",
+        "-json",
+        "./v2/internal/bap"
+      ],
+      "start_unix": 1793586755.6875262,
+      "end_unix": 1793586856.6693237,
+      "returncode": 0,
+      "log_sha256": "13abab94828a26f1701a6b30fc10ca1cdc3ed0c7996cd6593243e16e4421584b",
+      "input_manifest_sha256": "10408ae40759434a7007ef051b6e032a702c5d5866d097771f35cb22e726d988"
+    },
+    {
+      "name": "staticcheck005",
+      "command": [
+        "go",
+        "run",
+        "-p=2",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./..."
+      ],
+      "start_unix": 1793586856.6705964,
+      "end_unix": 1793587001.6296751,
+      "returncode": 0,
+      "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60",
+      "input_manifest_sha256": "10408ae40759434a7007ef051b6e032a702c5d5866d097771f35cb22e726d988"
+    },
+    {
+      "name": "build005",
+      "command": [
+        "go",
+        "build",
+        "-p=2",
+        "-o",
+        "/tmp/d1-squad-objective-assignment002/d1-v2-server-squad005",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "start_unix": 1793587001.6308815,
+      "end_unix": 1793587017.0783277,
+      "returncode": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "input_manifest_sha256": "10408ae40759434a7007ef051b6e032a702c5d5866d097771f35cb22e726d988"
+    }
+  ]
+}

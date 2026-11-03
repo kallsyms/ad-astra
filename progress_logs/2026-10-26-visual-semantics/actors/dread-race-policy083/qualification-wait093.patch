@@ -1,0 +1,81 @@
+--- run_one_contact091.py
++++ run_one_contact093.py
+@@ -51,7 +51,7 @@
+     parser.add_argument('--trace', default='/run/active-traces087/decrypted_bap.jsonl')
+     args = parser.parse_args()
+     ctl = LocalControl()
+-    evidence = Path('/run/evidence') / ('contact091-' + Path(args.database).stem)
++    evidence = Path('/run/evidence') / ('contact093-' + Path(args.database).stem)
+     evidence.mkdir()
+     output = evidence / 'timeline.jsonl'
+     trace = Path(args.trace)
+@@ -79,22 +79,38 @@
+ 
+     def qualify():
+         nonlocal connection, body
+-        status = json.loads(ctl.ctl('status').stdout)
+-        if status['tracked_pid'] != args.pid:
+-            raise RuntimeError('owned native PID changed')
+-        connection, current, actor = live_context(ctl, trace, selector, connection, since=selected_at)
+-        if current != 152 or actor['camera']['camera_mode'] != 4:
+-            raise RuntimeError('owned Current152 first-person context ended')
+-        actor = json.loads(ctl.ctl('memory', 'actor', '--physics-component', 'auto').stdout)
+-        identity = (actor['uuid'], actor['physics']['owner'])
+-        if body is None:
+-            body = identity
+-        elif identity != body:
+-            raise RuntimeError('owned body lifetime changed')
+-        value = state()
+-        if value['state']['scene'] != 'mausoleum' or value['state']['needsRestore']:
+-            raise RuntimeError('fresh ordinary scene-ready admission is absent')
+-        return actor, value
++        deadline = time.monotonic() + 2
++        while True:
++            status = json.loads(ctl.ctl('status').stdout)
++            if status['tracked_pid'] != args.pid:
++                raise RuntimeError('owned native PID changed')
++            try:
++                connection, current, actor = live_context(ctl, trace, selector, connection, since=selected_at)
++                if current != 152:
++                    raise RuntimeError('owned Current152 context ended')
++                if actor['camera']['camera_mode'] != 4:
++                    emit('read-only-camera-settling', camera_mode=actor['camera']['camera_mode'])
++                    if time.monotonic() >= deadline:
++                        raise RuntimeError('first-person camera did not return within2s')
++                    time.sleep(0.05)
++                    continue
++                actor = json.loads(ctl.ctl('memory', 'actor', '--physics-component', 'auto').stdout)
++            except subprocess.CalledProcessError as error:
++                emit('read-only-qualification-refusal', argv=error.cmd, returncode=error.returncode,
++                     stdout=error.stdout, stderr=error.stderr)
++                if time.monotonic() >= deadline:
++                    raise
++                time.sleep(0.05)
++                continue
++            identity = (actor['uuid'], actor['physics']['owner'])
++            if body is None:
++                body = identity
++            elif identity != body:
++                raise RuntimeError('owned body lifetime changed')
++            value = state()
++            if value['state']['scene'] != 'mausoleum' or value['state']['needsRestore']:
++                raise RuntimeError('fresh ordinary scene-ready admission is absent')
++            return actor, value
+ 
+     def shot(label):
+         before = qualify()
+@@ -126,8 +142,12 @@
+ 
+     def hop(label, position, yaw):
+         before, saved = qualify()
+-        if math.dist(before['camera']['velocity'], [0, 0, 0]) >= 0.1:
+-            raise RuntimeError('guarded measured-floor travel requires stationary owned body')
++        settle_deadline = time.monotonic() + 2
++        while math.dist(before['camera']['velocity'], [0, 0, 0]) >= 0.1:
++            if time.monotonic() >= settle_deadline:
++                raise RuntimeError('guarded measured-floor travel did not settle within2s')
++            time.sleep(0.05)
++            before, saved = qualify()
+         journal = evidence / (label + '-travel.json')
+         ctl.ctl('memory', 'actor', '--physics-component', before['physics']['component'],
+                 '--expect', *before['position'], '--position', *position,

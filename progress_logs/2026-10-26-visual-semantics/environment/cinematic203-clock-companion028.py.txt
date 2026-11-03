@@ -1,0 +1,30 @@
+"""Retain ordinary F15 clock covariates alongside ENV028 terminal records."""
+from pathlib import Path
+import hashlib,json,sys
+sys.path.insert(0,'/tmp/d1-visual-semantics-20261026/source/tools')
+from analyze_story_sensors import frames,sensor_records
+from decode_bap_schema_bits import ElfImageClient
+from offline_schema_record import NativeSchemaReader
+from verify_bubble_roundtrip import Bits
+root=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-runtime028')
+elf=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf')
+assert hashlib.sha256(elf.read_bytes()).hexdigest()=='c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8'
+native=NativeSchemaReader(ElfImageClient(elf,0x10000))
+binding=json.loads((root/'native/primary-session-binding.json').read_text())
+rows=[]
+for conn,row in frames(root/'server/traces-run-001/decrypted_bap.jsonl'):
+ if conn!=binding['connection'] or row['id']!=9:continue
+ data=bytes.fromhex(row['payload_hex'])
+ if len(data)<17 or int.from_bytes(data[9:13],'big')!=5:continue
+ stream=sensor_records(data[17:],include_payload=True)
+ for record in stream['records']:
+  if record['variant']!=15:continue
+  reader=Bits(bytes.fromhex(record['payload_hex']));reset,present=bool(reader.u(1)),bool(reader.u(1))
+  fields=native.read(reader,0x808008d0) if present else None
+  assert reader.pos==record['bits'],(row['frame_order'],reader.pos,record['bits'])
+  padding=len(bytes.fromhex(record['payload_hex']))*8-reader.pos
+  assert 0<=padding<=7 and reader.u(padding)==0
+  rows.append({'frame':row['frame_order'],'time':row['frame_ts'],'sequence':stream['sequence'],'record':record,'reset':reset,'present':present,'fields':fields,'padding_zero_bits':padding})
+value={'status':'pass original F15 native decode; ordinary clock companion is a covariate, not a tested recipient','schema':'808008d0','records':rows,'controlled_frames':[r for r in rows if r['frame'] in [286,290,291]],'limit':'No whole-message bit equality claim. The scoped F6 pair changes bits65/66; ordinary F15 clock ticks and envelope/stream sequence progression are retained. No new clock-field semantic claim.'}
+with (root/'native/clock-companion028.json').open('x') as output:json.dump(value,output,indent=2);output.write('\n')
+print(json.dumps({'records':len(rows),'controlled_frames':value['controlled_frames']}))

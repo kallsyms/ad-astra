@@ -1,0 +1,78 @@
+package bap
+
+import (
+	"encoding/json"
+	"fmt"
+	"strings"
+)
+
+const visualEntryTeamPrefix = "P17-ENTRY-001-"
+const visualEntryTeamField = "/Unknown4438/0/Team"
+
+func visualEntryTeamRequest(request visualSemanticsProbeRequest) bool {
+	if !strings.HasPrefix(request.CaseID, visualEntryTeamPrefix) ||
+		request.Domain != "scoreboard" || request.Catalog != "pvp_anomaly" ||
+		request.Registry != visualAnomalyRegistry || request.Family != 15 ||
+		request.SensorName != "scoreboard" || request.Field != visualEntryTeamField {
+		return false
+	}
+	var team int8
+	if err := json.Unmarshal(request.Value, &team); err != nil {
+		return false
+	}
+	return team == 16 || team == 17
+}
+
+// Only the current world's ordinary monotonic clock is a permitted covariate.
+// The complete non-target state remains compared by the existing caller, and
+// its original admission/publication guard is unchanged.
+func visualEntryTeamClockControls(request visualSemanticsProbeRequest, baseline visualProbeBaseline, currentJSON, currentControl, baselineControl []byte) ([]byte, []byte, map[string]any, error) {
+	if !visualEntryTeamRequest(request) || baseline.Key != (StorySensorKey{visualAnomalyRegistry, 15, 1}) {
+		return nil, nil, nil, fmt.Errorf("entry clock scope differs from the finite planned field")
+	}
+	var captured, current ActivityScoreboard
+	if err := visualProbeDecode(baseline.State, &captured); err != nil {
+		return nil, nil, nil, err
+	}
+	if err := visualProbeDecode(currentJSON, &current); err != nil {
+		return nil, nil, nil, err
+	}
+	if captured.Unknown4438 == nil || len(*captured.Unknown4438) != 1 {
+		return nil, nil, nil, fmt.Errorf("entry trial requires one authored bonus entry")
+	}
+	entry := (*captured.Unknown4438)[0]
+	if entry.Unknown00 == nil || *entry.Unknown00 != 0x1333f055 ||
+		entry.Unknown08 == nil || *entry.Unknown08 != 0 || entry.Team == nil ||
+		(*entry.Team != 16 && *entry.Team != 17) {
+		return nil, nil, nil, fmt.Errorf("entry baseline differs from the authored perspective fixture")
+	}
+	before, now := captured.ClockReference, current.ClockReference
+	if before == nil || now == nil || before.WorldID == nil || now.WorldID == nil ||
+		*before.WorldID == 0 || *before.WorldID != *now.WorldID || now.Ticks < before.Ticks {
+		return nil, nil, nil, fmt.Errorf("entry clock must advance monotonically in its captured world")
+	}
+	session := baseline.Session
+	if session == nil || baseline.Core == nil {
+		return nil, nil, nil, fmt.Errorf("entry clock lacks its captured owner")
+	}
+	session.mu.Lock()
+	lifetime, lifeOK := baseline.Core.MissionAuthority[StorySensorKey{visualAnomalyRegistry, 16, 3}].(ActivityLifetimeState)
+	sameCore := session.selectedCore == baseline.Core
+	session.mu.Unlock()
+	if !sameCore || !lifeOK || lifetime.Phase != ActivityLifetimePlaying {
+		return nil, nil, nil, fmt.Errorf("entry contrast requires the same ordinary Playing lifetime")
+	}
+	var err error
+	currentControl, err = visualProbePatch(currentControl, "/ClockReference/Ticks", json.RawMessage("null"))
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	baselineControl, err = visualProbePatch(baselineControl, "/ClockReference/Ticks", json.RawMessage("null"))
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	return currentControl, baselineControl, map[string]any{
+		"captured": before, "current_before_publication": now,
+		"allowance": "ordinary monotonic Ticks in the same world only; every non-target field remains compared",
+	}, nil
+}

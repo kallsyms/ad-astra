@@ -1,0 +1,68 @@
+{
+  "id": "P27-native-reader-cli-preflight131",
+  "image": "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+  "files": {
+    "reader.py": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/name160-resource6-047/observer/P27-read-native-details131.py",
+      "sha256": "d50cdf5b92186f090f896dca8111c419ada9dcca46a39ced8bfa9585aa8a5234"
+    },
+    "mock.py": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/name160-resource6-047/observer/P27-native-reader-cli-preflight131.py",
+      "sha256": "dc2c5937e438dbf4c0707c65cf35bfcc425d5b38ddbffc07bb958dc960d46bf8"
+    },
+    "source.json": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/name160-resource6-047/observer/P27-kind6-provider031.json",
+      "sha256": "25ccb8a90c81954ffd055f1b141cd190a2fc83d596327fea24cd5cbbfaa0cbab"
+    }
+  },
+  "fresh_actual_image_cli": true,
+  "network": "none",
+  "gpu": false,
+  "cases": [
+    {
+      "mode": "help",
+      "start_unix": 1793528616.8031507,
+      "end_unix": 1793528617.0253875,
+      "exit_code": 0,
+      "expectation_pass": true,
+      "stdout": "usage: reader.py [-h] --pid PID --start-ticks START_TICKS --key KEY\n                 --target-key TARGET_KEY --source SOURCE --source-sha256\n                 SOURCE_SHA256 --output OUTPUT\n\nRead exact resource6 account link and selected-character details; no calls or\nwrites.\n\noptions:\n  -h, --help            show this help message and exit\n  --pid PID\n  --start-ticks START_TICKS\n  --key KEY\n  --target-key TARGET_KEY\n  --source SOURCE\n  --source-sha256 SOURCE_SHA256\n  --output OUTPUT\n",
+      "stderr": ""
+    },
+    {
+      "mode": "good",
+      "start_unix": 1793528617.0253947,
+      "end_unix": 1793528617.2084975,
+      "exit_code": 0,
+      "expectation_pass": true,
+      "stdout": "{\"id\": \"P27-native-resource6-details131\", \"pid\": 1, \"requested_key\": \"4000000007bad13f\", \"members\": [{\"index\": 0, \"account_key\": \"4000000007bad13f\", \"name\": \"P27 ALPHA\"}], \"read_only\": true}\n",
+      "stderr": ""
+    },
+    {
+      "mode": "bad-schema",
+      "start_unix": 1793528617.208504,
+      "end_unix": 1793528617.4176497,
+      "exit_code": 1,
+      "expectation_pass": true,
+      "stdout": "",
+      "stderr": "call last):\n  File \"/proof/mock.py\", line 63, in <module>\n    runpy.run_path(reader, run_name='__main__')\n  File \"/usr/lib/python3.10/runpy.py\", line 289, in run_path\n    return _run_module_code(code, init_globals, run_name,\n  File \"/usr/lib/python3.10/runpy.py\", line 96, in _run_module_code\n    _run_code(code, mod_globals, init_globals,\n  File \"/usr/lib/python3.10/runpy.py\", line 86, in _run_code\n    exec(code, run_globals)\n  File \"/proof/reader.py\", line 98, in <module>\n    main()\n  File \"/proof/reader.py\", line 65, in main\n    assert (offset, count, stride, schema) == (expected[0], 1, expected[1], expected[2]), \"registered descriptor changed\"\nAssertionError: registered descriptor changed\n"
+    },
+    {
+      "mode": "bad-key",
+      "start_unix": 1793528617.417654,
+      "end_unix": 1793528617.5978215,
+      "exit_code": 1,
+      "expectation_pass": true,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/proof/mock.py\", line 63, in <module>\n    runpy.run_path(reader, run_name='__main__')\n  File \"/usr/lib/python3.10/runpy.py\", line 289, in run_path\n    return _run_module_code(code, init_globals, run_name,\n  File \"/usr/lib/python3.10/runpy.py\", line 96, in _run_module_code\n    _run_code(code, mod_globals, init_globals,\n  File \"/usr/lib/python3.10/runpy.py\", line 86, in _run_code\n    exec(code, run_globals)\n  File \"/proof/reader.py\", line 98, in <module>\n    main()\n  File \"/proof/reader.py\", line 70, in main\n    assert link_key == args.key and target_key == args.target_key, \"requested link not resident\"\nAssertionError: requested link not resident\n"
+    },
+    {
+      "mode": "bad-target",
+      "start_unix": 1793528617.597826,
+      "end_unix": 1793528617.7757144,
+      "exit_code": 1,
+      "expectation_pass": true,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/proof/mock.py\", line 63, in <module>\n    runpy.run_path(reader, run_name='__main__')\n  File \"/usr/lib/python3.10/runpy.py\", line 289, in run_path\n    return _run_module_code(code, init_globals, run_name,\n  File \"/usr/lib/python3.10/runpy.py\", line 96, in _run_module_code\n    _run_code(code, mod_globals, init_globals,\n  File \"/usr/lib/python3.10/runpy.py\", line 86, in _run_code\n    exec(code, run_globals)\n  File \"/proof/reader.py\", line 98, in <module>\n    main()\n  File \"/proof/reader.py\", line 70, in main\n    assert link_key == args.key and target_key == args.target_key, \"requested link not resident\"\nAssertionError: requested link not resident\n"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "id": "infrastructure.channel_A001_renderer_fallback_diagnosis001",
+  "date": "2026-10-29",
+  "scope": "Read-only exact failed native2411 ChannelA and successful ENV234 startup logs, retained argv/environment and current container metadata. No controller/profile/runtime changes.",
+  "finding": "RPCS3 requested Vulkan from the configuration but its startup supported-renderer/device-enumeration result did not offer Vulkan. It explicitly replaced Vulkan with OpenGL; OpenGL context creation then fatally failed. This is an observed device-support fallback, not a global YAML parse/default selection diagnosis.",
+  "failed": {
+    "root": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/passive277001/runtime002/dye-channel003",
+    "native_pid": 2411,
+    "log": "evidence/A/setup001-RPCS3.log.gz",
+    "argv_receipt": "evidence/A/setup001-argv-env-retained.json",
+    "argv": [
+      "/run/bin/rpcn34/rpcs3",
+      "--no-gui",
+      "--input-config",
+      "Default",
+      "/run/dye-channel003/client/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf"
+    ],
+    "observed_environment": {
+      "XDG_CONFIG_HOME": "/run/dye-channel003/client",
+      "DISPLAY": ":99",
+      "RPCS3_RUNTIME_LOG": "/run/dye-channel003/client/rpcs3/RPCS3.log"
+    },
+    "selected_actual_log": [
+      "0.031358 CFG: Setting the default renderer to OpenGl",
+      "0.046499 SYS: The video renderer Vulkan is not supported on this device and will therefore be set to OpenGL.",
+      "0.061241 SYS: The video renderer Vulkan is not supported on this device and will therefore be set to OpenGL.",
+      "0.295979 RSX fatal: Failed to create OpenGL context"
+    ],
+    "stdout": "QXcbIntegration: Cannot create platform OpenGL context, neither GLX nor EGL are enabled"
+  },
+  "successful_ENV": {
+    "root": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/environment/world-reset001",
+    "native_log": "client/rpcs3/RPCS3.log",
+    "selected_actual_log": [
+      "0.070368 Vulkan Device Enumeration Thread: Found Vulkan-compatible GPU NVIDIA GeForce RTX3060Ti, driver580.178.4.0",
+      "0.081874 CFG: Setting the default renderer to Vulkan. Default GPU NVIDIA GeForce RTX3060Ti"
+    ]
+  },
+  "same_config_selection_in_both_runs": {
+    "config_mode": "custom config",
+    "config_path": "",
+    "db_config": {
+      "set": 0,
+      "valid": 0
+    },
+    "interpretation": "These exact empty custom-path/database labels also occur in the known successful run, so they are not alone evidence of a failure or missing configDB."
+  },
+  "comparison": {
+    "no_failed_native_CLI_config_override": true,
+    "global_YAML_Vulkan_was_requested": "Proven by the explicit native renderer-rejection message; no claim that every global/per-game key was applied.",
+    "container_image_both": "sha256:31551adaf068c1fc45797ad85a9f79e3343d13aea7401546c7d5458ba7008be7",
+    "container_NVIDIA_DRIVER_CAPABILITIES_both": "all",
+    "Docker_DeviceRequests_both": "Count-1/capabilitiesgpu; runtime runc",
+    "container_GPU_loader_override_environment": "No Vulkan ICD/driver override or LD preload/path entry in the inspected Docker Config.Env allowlist. Actual failed-process retained environment covers only the supplied allowlist; no broader child-env equivalence is claimed.",
+    "different_runtime_context": "FailedA reused the equipment passive238 client with a nested private profile; ENV used its separately created reset234 client. Same image/request metadata do not prove identical initialized driver/loader state."
+  },
+  "source_corroboration": {
+    "path": ".d1/rpcs3-src/rpcs3/Emu/System.cpp:314",
+    "condition": "The exact warning tests GetSupportedRenderers().contains(configured renderer) and substitutes GetDefaultRenderer().",
+    "initialization": ".d1/rpcs3-src/rpcs3/main_application.cpp:75 sets Vulkan/default support only when render_creator reports Vulkan support and nonempty adapter list.",
+    "enumeration": ".d1/rpcs3-src/rpcs3/rpcs3qt/render_creator.cpp:37 creates a Vulkan instance and enumerates adapters; otherwise support remains false.",
+    "limit": "Existing local source corroborates the observed failure class; no new build/native patch or claim of identifying the exact loader error."
+  },
+  "correction_recommendation": [
+    "Before any input in correctedA, require original native log to enumerate the Vulkan GPU and use Vulkan. Explicit --config or copying71 files alone cannot establish that device support has recovered.",
+    "If the same old container repeats this support failure, the already-known successful ENV thin client/container recipe is a stronger next discriminator than another global YAML/layout rewrite, subject to owner/root scheduling. Preserve failed evidence; do not force OpenGL."
+  ],
+  "unresolved": "Why this failed startup had no supported Vulkan adapter: loader/driver/device-enumeration cause is not established by retained logs or matching Docker metadata. No host diagnosis, cache purge, benchmark or general profile fix is claimed.",
+  "coordination": "Exact fallback lines, matching successful config-mode labels, GPU metadata and pre-input gate sent directly to equipment and root.",
+  "actions": {
+    "profile_edits": false,
+    "controller_input": false,
+    "process_control": false,
+    "host_changes": false,
+    "game_or_cache_copies": false,
+    "builds": false,
+    "master_or_status_edits": false
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "review_id": "root-equipment-zavala-event001",
+  "reviewer": "root",
+  "lane": "equipment",
+  "case_ids": [
+    "equipment::sym_f44f049ab314074489210451"
+  ],
+  "covered_source_ids": [
+    "sym_f44f049ab314074489210451"
+  ],
+  "status": "verified-observational",
+  "acceptance_scope": "QuestVendorBinding.EventIndex28 is the observed event selector for the eligible Legend of the Titan/Talk to Zavala reward action. Actual native0388 contains Vendor9/Event28/Action0/Sale113; the matching ordinary handler commits and publishes the expected claim. Consumer-scoped source association, not an isolated EventIndex mutation.",
+  "evidence": [
+    "equipment/zavala-event-root-independent-review001.json",
+    "equipment/re-zavala-vendor-event-001/plan001.json",
+    "equipment/re-zavala-vendor-event-001/closed-target-action-result001.json",
+    "equipment/re-zavala-vendor-event-001/closed-action-review001.json",
+    "equipment/re-zavala-vendor-event-001/cleanup-source-finding001.json"
+  ],
+  "independent_review": [
+    "Root viewed original017 named Legend of the Titan/Talk to Zavala dialog,018 Mark of Lost Charge tooltip/XAcquire, and019 Pony error. Wrong earlier Cayde dialog had no quest action and is excluded.",
+    "Root independently parsed the sole original0388 request1852/context317 into signed biased9/28/0/113, including complete length/trailing0, and matched successful0388 response1854/context317. Actual publication1853 is between them.",
+    "Root independently decoded complete original item and four separate selected-account siblings at1853 with pristine native schemas and padding. Oldquest332 and ephemeral successor347 tombstone; Mark346/raw33124 and nextquest348/raw38774 publish complete155byte bodies. No assumption that same-key selected siblings collapse into one record.",
+    "Root independently compared original before/final DBs, integrity/FKs, exact item removal/additions and one stored claim. Existing items remain unchanged; rewardMark346 is owned and original332 retired. Normal level20 reconciliation advances intermediate347 to348; no extra user action is inferred.",
+    "Root independently rehashed374 frozen NAS artifacts totaling242663635bytes and selected local originals/trace/DB/receipts. Restoration receipt records owned containers stopped and five globals restored.",
+    "A later C0e/C1a cleanup rejection and Pony screenshot remain an explicit end-to-end limitation. Original transaction has a success ACK, but the initial reason for client leave is not established. Production cleanup fix and later readback are separate evidence."
+  ],
+  "not_claimed": [
+    "No causal one-field EventIndex contrast, arbitrary event numbers, all vendor bindings, or per-content-ID coverage.",
+    "No immediate reward UI success, successful complete Tower continuation, or proof that cleanup rejection initiated the client leave.",
+    "No reward probability, required-level/defense formula, or independent item identity/type enum promotion.",
+    "No repeated quest action or synthetic grant; existing eligible step was used."
+  ],
+  "archive": {
+    "host": "a3950x",
+    "root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-025/zavala-vendor-event001",
+    "manifest_sha256": "d3c6d18ce559948e39c026011992b83ac3785e3f12ab26348ed0392e2bd2b6ca",
+    "verified_files": 374,
+    "verified_bytes": 242663635,
+    "local_verified_artifacts": 9
+  },
+  "root_native_review": {
+    "request": {
+      "frame": 1852,
+      "tuple": [
+        9,
+        28,
+        0,
+        113
+      ],
+      "context": 317
+    },
+    "publication_frame": 1853,
+    "success_frame": 1854,
+    "complete_native_records": [
+      {
+        "frame": 54,
+        "key": "0x60000019d457b332",
+        "token": "0xeb6ac38",
+        "bytes": 155,
+        "bits": 1238,
+        "sha256": "97a9812e93de31d101d80e1d6b958b09fcb0e1025816fa4b860984f899daf621"
+      },
+      {
+        "frame": 1853,
+        "key": "0x200000000ef35ec8",
+        "token": "0xeb4b8439",
+        "bytes": 7247,
+        "bits": 57972,
+        "sha256": "5f5dcc159af385c74ae58bf547e4936bfa6ee4d0d627ce4030d07b2fe5414ffa"
+      },
+      {
+        "frame": 1853,
+        "key": "0x200000000ef35ec8",
+        "token": "0xeb4b8439",
+        "bytes": 163,
+        "bits": 1298,
+        "sha256": "c4bc7dd6badb78803a8685813f72de3383b0fffc7caf80651c2eeb9572697b21"
+      },
+      {
+        "frame": 1853,
+        "key": "0x60000019d457b346",
+        "token": "0xeb6ac38",
+        "bytes": 155,
+        "bits": 1238,
+        "sha256": "48a01c70caff7c91fdc29b3c8a45ef33333fbd275db99e92642ab915a9886b64"
+      },
+      {
+        "frame": 1853,
+        "key": "0x60000019d457b348",
+        "token": "0xeb6ac38",
+        "bytes": 155,
+        "bits": 1238,
+        "sha256": "b0ced47d04111f91a56c5341c27facb0f7baf6c8c5e73b2ed5dc7aa6aee94ecc"
+      },
+      {
+        "frame": 1853,
+        "key": "0x200000000ef35ec8",
+        "token": "0xeb4b8439",
+        "bytes": 771,
+        "bits": 6162,
+        "sha256": "9548fb127f7aaa30e0c5204a0828cecaf6a1bfb69bee92ff3e8ef510becdf2de"
+      },
+      {
+        "frame": 1853,
+        "key": "0x200000000ef35ec8",
+        "token": "0xeb4b8439",
+        "bytes": 4099,
+        "bits": 32786,
+        "sha256": "99ae54d5f4bbc957fba7a35be1ada703f61f73c4181eb3a073eaabba7b994ce5"
+      }
+    ],
+    "tombstones": [
+      [
+        1853,
+        "0x60000019d457b332"
+      ],
+      [
+        1853,
+        "0x60000019d457b347"
+      ]
+    ],
+    "one_claim": {
+      "completed_progress": {
+        "character_id": "titan-light8",
+        "runtime_key_hex": "60000019d457b332",
+        "definition": {
+          "raw_kind": 38772,
+          "public_hash": 4119986712,
+          "name": "Talk to Zavala",
+          "objectives": [
+            {
+              "hash": 526213266,
+              "target": 1,
+              "selector": 513
+            }
+          ]
+        },
+        "values": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "revision": 2,
+        "updated_at": "2026-10-28T17:27:23.040699524Z",
+        "definition_version": "ps3-1.24-quest-progression-v1",
+        "objectives_complete": true
+      },
+      "character_id": "titan-light8",
+      "runtime_key_hex": "60000019d457b332",
+      "step_hash": 4119986712,
+      "successor_key": "60000019d457b347",
+      "granted_items": [
+        "60000019d457b346"
+      ],
+      "retired_keys": [
+        "60000019d457b332"
+      ],
+      "claimed_at": "2026-10-28T17:27:23.041074574Z",
+      "definition_version": "ps3-1.24-quest-progression-v1",
+      "native_values_updated": true
+    },
+    "preexisting_items_held": true,
+    "removed": [
+      "60000019d457b332"
+    ],
+    "added": [
+      "60000019d457b346",
+      "60000019d457b348"
+    ],
+    "all_DB_integrity_and_FK_pass": true,
+    "limits": [
+      "Original post-action screenshot is Pony; no completed immediate reward UI pass.",
+      "Later post-leave rejection is separate from successful0388 transaction; no cause of initiating leave proved."
+    ]
+  }
+}

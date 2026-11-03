@@ -1,0 +1,174 @@
+{
+  "case_id": "equipment.native.material.stack_count",
+  "experiment_id": "eq-material-count-001",
+  "result": "qualified_joint_count_contract",
+  "semantic_cases": [
+    {
+      "id": "equipment.native.material.stack_count",
+      "source_ids": [
+        "sym_e8a6b8f64543eacb2cdc9e46",
+        "sym_111cac9b75ef6c42deb4a75e",
+        "sym_32fc43a81f2131d2798f57b9"
+      ],
+      "result": "qualified_joint_count_contract",
+      "claim": "For the same carried Weapon Parts instance, a logical stack count of 2, 5 and 2 appears as 2, 5 and 2 on its native inventory tile. Only the item count and consistent reference count copy change in storage; only native selected-reference Meta[0] changes in the complete selected body.",
+      "limit": "The storage count and native reference count were changed together to preserve the inventory invariant. This does not independently prove inconsistent-copy precedence, other Meta elements, every item type, native consumption or maximum stack behavior.",
+      "evidence": "eq-material-count-001-result.json",
+      "experiment_id": "eq-material-count-001"
+    }
+  ],
+  "source_ids": [
+    "sym_e8a6b8f64543eacb2cdc9e46",
+    "sym_111cac9b75ef6c42deb4a75e",
+    "sym_32fc43a81f2131d2798f57b9"
+  ],
+  "values": [
+    2,
+    5,
+    2
+  ],
+  "character_id": "titan-light8",
+  "item": {
+    "runtime_key": "60000019d457b32f",
+    "raw_kind": 34372,
+    "public_hash": 1898539128,
+    "name": "Weapon Parts",
+    "slot": 0,
+    "item_order": 33,
+    "native_count_encoding": "signed 32-bit integer biased by 0x80000000; units are item count in this context"
+  },
+  "assists": [
+    "A fresh stack of two Weapon Parts was granted as a disclosed prerequisite through the existing Store.GrantItem path; it was not earned.",
+    "A private typed fixture changed the logical count and matching reference copy together, with all other inputs held fixed.",
+    "Effective Cubeb audio remained fixed."
+  ],
+  "private_binary_sha256": "f40c003a0daf440e32fcbfad958cab11d549bf76e6755e0f4b7ddf81a8fc0333",
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "database_changes_A_to_B": [
+    {
+      "path": "/items/20/stack_count",
+      "before": 2,
+      "after": 5
+    },
+    {
+      "path": "/selected_item_references/20/meta0",
+      "before": 2,
+      "after": 5
+    }
+  ],
+  "native_baseline": {
+    "frame_order": 983,
+    "context": 224,
+    "frame_ts": 1793069073.2168624,
+    "parent_type": 4,
+    "parent_key": "4000000007bad13f",
+    "sequence": 62,
+    "flags": 0,
+    "token": "eb4b8439",
+    "key": "200000000ef35ec8",
+    "body_sha256": "9299c25ac2a3144c1aeb8d2e1a7b467c6f76ea7c8ed1084770c91367bddc37d2",
+    "bits_consumed": 57972,
+    "body_bits": 57976,
+    "target_reference": {
+      "0": 34372,
+      "1": 6917529138577781551,
+      "2": 2147483650,
+      "3": 2147483681,
+      "4": 2147483648
+    }
+  },
+  "native_publications": [
+    {
+      "frame_order": 1001,
+      "context": 232,
+      "frame_ts": 1793069108.7144732,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 63,
+      "flags": 0,
+      "token": "eb4b8439",
+      "key": "200000000ef35ec8",
+      "body_sha256": "3a4331a9fc4a36181697c3b191645f365487caff6a5de014c87ca261d408b555",
+      "bits_consumed": 57972,
+      "body_bits": 57976,
+      "target_reference": {
+        "0": 34372,
+        "1": 6917529138577781551,
+        "2": 2147483653,
+        "3": 2147483681,
+        "4": 2147483648
+      },
+      "case_id": "eq-count-001-publish-B5",
+      "changes_from_previous": [
+        {
+          "path": "/3/1/0/0/2",
+          "before": 2147483650,
+          "after": 2147483653
+        }
+      ]
+    },
+    {
+      "frame_order": 1009,
+      "context": 235,
+      "frame_ts": 1793069118.7114398,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 64,
+      "flags": 0,
+      "token": "eb4b8439",
+      "key": "200000000ef35ec8",
+      "body_sha256": "9299c25ac2a3144c1aeb8d2e1a7b467c6f76ea7c8ed1084770c91367bddc37d2",
+      "bits_consumed": 57972,
+      "body_bits": 57976,
+      "target_reference": {
+        "0": 34372,
+        "1": 6917529138577781551,
+        "2": 2147483650,
+        "3": 2147483681,
+        "4": 2147483648
+      },
+      "case_id": "eq-count-001-restore-A2",
+      "changes_from_previous": [
+        {
+          "path": "/3/1/0/0/2",
+          "before": 2147483653,
+          "after": 2147483650
+        }
+      ]
+    }
+  ],
+  "complete_investment_A_equals_A2": true,
+  "screenshots": [
+    {
+      "path": "client/118-material-hover-A/002-wait.png",
+      "sha256": "1a686223abae2b1bc5c8c3986d23c921b28975ea3243c6497280ec6cff3df84d"
+    },
+    {
+      "path": "client/119-material-count-B5.png",
+      "sha256": "de6b953ddb734160a37263361bffefd586e2861a0bd05d1a4f0c535433ae8ef5"
+    },
+    {
+      "path": "client/120-material-count-A2.png",
+      "sha256": "6c7b6fd46b7d57cb6c59fb5b2634952e52a0f994f6cf934ed48f42a715110cd6"
+    }
+  ],
+  "frozen_trace": {
+    "path": "cases/eq-material-count-001/frozen-bap.jsonl",
+    "bytes": 1231907,
+    "sha256": "06ce7dc6d04032ae062e6311134ac58f0eca51ca7c329fca679d604108713c64"
+  },
+  "native_evidence": "cases/eq-material-count-001/count-evidence.json",
+  "source_evidence": [
+    "v2/internal/db/store.go:69",
+    "v2/internal/db/store.go:94",
+    "v2/internal/bap/resource_state.go:226",
+    "v2/internal/bap/selected_reference.go:23",
+    "v2/internal/bap/selected_reference.go:74"
+  ],
+  "limits": [
+    "The storage count and native reference count were changed together to preserve the inventory invariant. This does not independently prove inconsistent-copy precedence, other Meta elements, every item type, native consumption or maximum stack behavior.",
+    "The transient positive-delta pickup toast in B is recorded but not qualified as a separate semantic field.",
+    "The material stack returns exactly to its measured baseline. The disclosed grant remains in this disposable DB for subsequent native action tests."
+  ],
+  "nas_snapshot": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-003/"
+}

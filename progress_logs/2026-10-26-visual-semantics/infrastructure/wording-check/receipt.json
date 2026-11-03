@@ -1,0 +1,23 @@
+{
+  "base_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "overlay": "environment/applied-projection-wording.patch; only two Go files applied to separate snapshot",
+  "host": "epyc2",
+  "source": "/tmp/d1-visual-semantics-20261026/wording-check-source",
+  "toolchain": "go1.26.3",
+  "checks": [
+    {
+      "log": "debugapi.log",
+      "sha256": "512653dc9bc9af14ac095dbabc133434ea97630478efc1c8b9c68042ccb1f73a",
+      "output": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/debugapi\t0.498s",
+      "pass": true
+    },
+    {
+      "log": "bap.log",
+      "sha256": "68d09d82f18976210e687746ac152c411aec8d1f1425ac0e50f87da806035b86",
+      "output": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t0.426s",
+      "pass": true
+    }
+  ],
+  "fixture": "../wording-check-fixture.json",
+  "limit": "Initial BAP attempt failed on omitted external capture; exact original fixture supplied, focused test rerun passed. No native baseline rebuilt/replaced."
+}

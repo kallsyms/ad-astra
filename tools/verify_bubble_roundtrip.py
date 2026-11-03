@@ -141,12 +141,16 @@ def read_activity_sessions(path, *, since=0, decode_sensor_state=True):
             continue
         c = sessions.setdefault(
             row.get("conn_index", connection_index),
-            {"transitions": [], "events": [], "last_client": 0},
+            {"transitions": [], "events": [], "context_events": [],
+             "admissions": [], "last_client": 0},
         )
         ts = row["frame_ts"]
         client = row["direction"] == "client_to_server"
         if client:
             c["last_client"] = max(ts, c["last_client"])
+            if c["admissions"]:
+                admission = c["admissions"][-1]
+                admission["last_client"] = max(ts, admission["last_client"])
         if row["id"] != (8 if client else 9):
             continue
         p = bytes.fromhex(row.get("payload_hex", ""))
@@ -158,12 +162,16 @@ def read_activity_sessions(path, *, since=0, decode_sensor_state=True):
         if not client and k == 4:
             c["admission_token"] = p[1:9].hex()
             c["admitted_at"] = ts
+            c["admissions"].append({"frame": row["frame_order"], "time": ts,
+                                     "token": c["admission_token"], "last_client": 0})
         event = {
             "time": ts,
             "frame": row["frame_order"],
             "kind": k,
             "client": client,
             "bytes": n,
+            "admission_frame": c["admissions"][-1]["frame"] if c["admissions"] else None,
+            "admission_token": c.get("admission_token"),
         }
         if client and k == 0x15:
             event["selector"] = int.from_bytes(p[17:21], "big")
@@ -179,9 +187,11 @@ def read_activity_sessions(path, *, since=0, decode_sensor_state=True):
                 if (
                     not c["transitions"]
                     or c["transitions"][-1]["index"] != cur["index"]
+                    or c["transitions"][-1]["admission_frame"] != event["admission_frame"]
                 ):
                     c["transitions"].append(
-                        {"index": cur["index"], "time": ts, "frame": row["frame_order"]}
+                        {"index": cur["index"], "time": ts, "frame": row["frame_order"],
+                         "admission_frame": event["admission_frame"]}
                     )
         if k in ((0x19, 0x1A, 0x20) if client else (0x17, 0x18)):
             b = Bits(p[21:] if client else p[17:])
@@ -215,17 +225,22 @@ def read_activity_sessions(path, *, since=0, decode_sensor_state=True):
                 event["sensor_record_count"] = len(state["records"])
             except ValueError:
                 pass
+        relevant = k in (0x15, 0x17, 0x18, 0x19, 0x1A, 0x20, 0x0E) or (
+            not client and k == 5 and (event.get("scene_initialization") or "sensor_owners" in event)
+        )
         if ts < since:
             c["transitions"] = c["transitions"][-1:]
+            if c["transitions"]:
+                c["transitions"][-1]["context_only"] = True
+            if relevant:
+                c["context_events"].append(event)
             continue
-        if k in (0x15, 0x17, 0x18, 0x19, 0x1A, 0x20, 0x0E) or (
-            not client and k == 5 and (event.get("scene_initialization") or "sensor_owners" in event)
-        ):
+        if relevant:
             c["events"].append(event)
     return sessions
 
 
-def verify_entity_exchange(events):
+def verify_entity_exchange(events, *, context=()):
     """Correlate source lifetimes and masks, then apply native epoch rules.
 
     Native 008e674c accepts current/current+1 for S17. Distinct contributions
@@ -235,7 +250,17 @@ def verify_entity_exchange(events):
     pending sources are ambiguous and fail closed, not proof of a server bug.
     C19's unknown enum is retained but not equated to S17's authority kind;
     C1a/S18's directly echoed enum is checked.
+
+    Context may seed selector/source/epoch state from before the observation
+    window, but cannot contribute the required new claims or purges. It must
+    belong to the same explicit S04 admission as every observed event.
     """
+    combined = [(event, False) for event in context] + [(event, True) for event in events]
+    if context or any("admission_frame" in event for event, _ in combined):
+        admissions = {(event.get("admission_frame"), event.get("admission_token"))
+                      for event, _ in combined}
+        if len(admissions) != 1 or next(iter(admissions))[0] is None:
+            return False
     pending, claimed = {}, {}
     current_slot = None
     selector = None
@@ -243,8 +268,10 @@ def verify_entity_exchange(events):
     purge_requests = []
     epoch = None
     claims = purges = 0
-    for event in events:
+    for event, observed in combined:
         kind, client = event["kind"], event["client"]
+        if client and kind == 0x0E:
+            return False
         current = event.get("authority", {}).get("current")
         if client and kind == 0x15 and current:
             selector = event.get("selector")
@@ -287,13 +314,13 @@ def verify_entity_exchange(events):
             pending[slot] &= ~mask
             claimed[slot] = claimed.get(slot, 0) | mask
             issued |= mask
-            claims += 1
+            claims += int(observed)
         else:
             if not purge_requests or purge_requests.pop(0) != (mask, event["mask_kind"]):
                 return False
             if epoch is None or received_epoch != (epoch + 1) % 256:
                 return False
-            purges += 1
+            purges += int(observed)
         epoch = received_epoch
     return claims >= 2 and purges >= 2 and not any(pending.values()) and not purge_requests
 
@@ -309,10 +336,19 @@ def analyze(path, dwell=60, since=0, via=16):
             a, b, end = t[i : i + 3]
             if [a["index"], b["index"], end["index"]] != [24, via, 24]:
                 continue
+            if b["time"] < since or end["time"] < since:
+                continue
+            admission_frame = a["admission_frame"]
+            if admission_frame is None or b["admission_frame"] != admission_frame or end["admission_frame"] != admission_frame:
+                continue
+            admission = next(item for item in c["admissions"] if item["frame"] == admission_frame)
             finish = end["time"] + dwell
+            start = max(a["time"], since)
             events = [
-                e for e in c["events"] if max(a["time"], since) <= e["time"] <= finish
+                e for e in c["events"] if start <= e["time"] <= finish
             ]
+            context = [e for e in c["context_events"] + c["events"]
+                       if e["time"] < start and e["admission_frame"] == admission_frame]
             claims = [e for e in events if not e["client"] and e["kind"] == 0x17]
             purges = [e for e in events if not e["client"] and e["kind"] == 0x18]
             snapshots = [
@@ -325,10 +361,13 @@ def analyze(path, dwell=60, since=0, via=16):
             ]
             checks = {
                 ("hangar_dwell" if via == 16 else "north_dwell"): end["time"] - b["time"] >= dwell,
-                "plaza_dwell": c["last_client"] - end["time"] >= dwell
+                "plaza_dwell": admission["last_client"] - end["time"] >= dwell
                 and (i + 3 >= len(t) or t[i + 3]["time"] >= finish),
+                "same_admission": all(e["admission_frame"] == admission_frame for e in events)
+                and not any(start <= item["time"] <= finish and item["frame"] != admission_frame
+                            for item in c["admissions"]),
                 "authority_replies": len(claims) >= 2 and len(purges) >= 2,
-                "fresh_epochs": verify_entity_exchange(events),
+                "fresh_epochs": verify_entity_exchange(events, context=context),
                 "destination_snapshots": any(e["time"] < end["time"] for e in snapshots)
                 and any(end["time"] <= e["time"] <= finish for e in snapshots),
                 "sensor_reacquisition": all(
@@ -350,7 +389,12 @@ def analyze(path, dwell=60, since=0, via=16):
                 connection=conn,
                 destination_dwell=end["time"] - b["time"],
                 destination=via,
-                plaza_dwell=c["last_client"] - end["time"],
+                plaza_dwell=admission["last_client"] - end["time"],
+                verification_window={"start": start, "finish": finish,
+                                     "admission_frame": admission_frame,
+                                     "context_events": len(context), "observed_events": len(events),
+                                     "initial_current_reference": a,
+                                     "observed_crossings": [b, end]},
             )
             result["hangar_dwell" if via == 16 else "north_dwell"] = end["time"] - b["time"]
             result["passed"] = all(checks.values())

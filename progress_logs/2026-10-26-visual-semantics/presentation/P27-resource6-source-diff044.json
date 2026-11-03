@@ -1,0 +1,69 @@
+{
+  "id": "P27-resource6-source-diff044",
+  "baseline": "P27-resource6-source-diff039.json pre-edit pinned preimages",
+  "all_existing_preimages_match_pre_edit_dirty_tree_pins": true,
+  "files": [
+    {
+      "path": "v2/internal/bap/server.go",
+      "before_sha256": "019bbd0b1ddeb9973014dedc38fd9f79a6f173f52ae0e67a0d3f39ab443fb8f5",
+      "after_sha256": "655d649b9bb9aefd18b91a5f7963fd4fead3fc627ef5808717390c85f9cbcab8",
+      "new": false
+    },
+    {
+      "path": "v2/internal/bap/fireteam.go",
+      "before_sha256": "64886dccaf9d62eb37994de99f425ecd09231480740d3a248996c897cfe394f8",
+      "after_sha256": "7e1a7bef7bf928f3f77df456b95a8c3845c6a4a70be1e85952dfceeef531b36a",
+      "new": false
+    },
+    {
+      "path": "v2/internal/bap/tower_instance.go",
+      "before_sha256": "09abc048953aa9ddf2f317fadf8f3c57e3637b3daeec6564ce53ed1328492be2",
+      "after_sha256": "dc2b57b7df0e96d98158b1792ce78eec90ff67ce212b4398533ec7025de9fc65",
+      "new": false
+    },
+    {
+      "path": "v2/internal/bap/character_change.go",
+      "before_sha256": "b0e8c55677196c7409ff1fcec59ec56afa3672fefa5f556a8b4d83ec132797d2",
+      "after_sha256": "18d081ed7bf880b5895f4ac572c6651f182e8731205b02dc74016233f323a6c4",
+      "new": false
+    },
+    {
+      "path": "internal/bapwire/schema.json",
+      "before_sha256": "ae40cb9034cbc7bcf0681d298704136a0e824e86af3de5064cb553dfae0f4fd0",
+      "after_sha256": "0f0374f6debf8cd08222eb68821ca2d2088bbbe6c0ad5a6304cdc24e67b8dd9d",
+      "new": false
+    },
+    {
+      "path": "internal/bapwire/resource_details.go",
+      "before_sha256": null,
+      "after_sha256": "28429e745c245356221a70b0b0e16b1f4aab14740b67e9bd9912d9243b539c9f",
+      "new": true
+    },
+    {
+      "path": "internal/bapwire/resource_details_test.go",
+      "before_sha256": null,
+      "after_sha256": "c57a02f23382bc65a78b1dbecdeb9436e22c7abbab305f12d274a633d9863949",
+      "new": true
+    },
+    {
+      "path": "internal/bapwire/testdata/resource-details-native.json",
+      "before_sha256": null,
+      "after_sha256": "9bfef0d8892e31bd8824d2a94baba0295a2cdbc4c6beddc91a7259240b18ea49",
+      "new": true
+    },
+    {
+      "path": "v2/internal/bap/public_peer_details.go",
+      "before_sha256": null,
+      "after_sha256": "cab7e97373c6d7bca32b7a6ebf808d7426686ac8be4af7966b0f9360eacb05ba",
+      "new": true
+    },
+    {
+      "path": "v2/internal/bap/public_peer_details_test.go",
+      "before_sha256": null,
+      "after_sha256": "a5423648752c8cdbadbcaaf8502aea63ce5515443b7aa6bf95e72ed6f7553730",
+      "new": true
+    }
+  ],
+  "patch_sha256": "6954eb0340e5445ad669022457ecba09561b5b7874051331de1587637b1f1c1b",
+  "supersedes039": "Captured old Tower member/character lifetime retirement protects fresh successor scopes. Two delayed-callback regressions; prior failures retained."
+}

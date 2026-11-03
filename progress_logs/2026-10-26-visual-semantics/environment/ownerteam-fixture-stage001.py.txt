@@ -1,0 +1,82 @@
+"""Prepare a disposable, metadata-only copy of the proven Moon fixture."""
+from collections import Counter
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import sqlite3
+import time
+
+SOURCE = Path('/home/nickgregory/d1-visual-semantics-20261026/actors/server/server.sqlite')
+EXPECTED = '380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab'
+BASE = Path('/home/nickgregory/d1-visual-semantics-20261026/environment/nvidia-cold013')
+ROOT = Path('/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/ownerteam-observation001')
+MASTER = BASE / 'server/ownerteam-master001.sqlite'
+SELF_NAME = 'RPCS3_vzMFq3fIFZ'
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def immutable(path):
+    return sqlite3.connect('file:' + str(path) + '?mode=ro&immutable=1', uri=True)
+
+
+assert sha(SOURCE) == EXPECTED
+wal = Path(str(SOURCE) + '-wal')
+assert not wal.exists() or wal.stat().st_size == 0
+assert not MASTER.exists() and not ROOT.exists()
+for directory in [ROOT, ROOT / 'setup', ROOT / 'client', ROOT / 'native', ROOT / 'server']:
+    directory.mkdir()
+    directory.chmod(0o777)
+shutil.copyfile(SOURCE, MASTER)
+MASTER.chmod(0o600)
+assert sha(MASTER) == EXPECTED
+assert (SOURCE.stat().st_dev, SOURCE.stat().st_ino) != (MASTER.stat().st_dev, MASTER.stat().st_ino)
+with immutable(SOURCE) as source:
+    assert source.execute('pragma integrity_check').fetchone()[0] == 'ok'
+    assert not source.execute('pragma foreign_key_check').fetchall()
+    account = source.execute('select id,parent_key_hex,selected_character_id,display_name from accounts').fetchall()
+    assert account == [('local-account', '4000000007bad13f', 'titan-light8', 'User_1')]
+    assert source.execute('select id,runtime_key_hex,level,light from characters').fetchall() == [('titan-light8', '200000000ef35ec8', 40, 335)]
+with sqlite3.connect(MASTER) as destination:
+    destination.execute('update accounts set display_name=? where id=?', (SELF_NAME, 'local-account'))
+    destination.commit()
+    assert destination.execute('pragma wal_checkpoint(TRUNCATE)').fetchone()[0] == 0
+with immutable(SOURCE) as source, immutable(MASTER) as destination:
+    assert destination.execute('pragma integrity_check').fetchone()[0] == 'ok'
+    assert not destination.execute('pragma foreign_key_check').fetchall()
+    tables = [name for (name,) in source.execute("select name from sqlite_master where type='table' order by name")]
+    assert tables == [name for (name,) in destination.execute("select name from sqlite_master where type='table' order by name")]
+    for name in tables:
+        quoted = '"' + name.replace('"', '""') + '"'
+        columns = [row[1] for row in source.execute('pragma table_info(' + quoted + ')')]
+        before = [tuple(row) for row in source.execute('select * from ' + quoted)]
+        after = [tuple(row) for row in destination.execute('select * from ' + quoted)]
+        if name == 'accounts':
+            index = columns.index('display_name')
+            expected = [tuple(SELF_NAME if offset == index else value for offset, value in enumerate(row)) for row in before]
+            assert Counter(after) == Counter(expected)
+        else:
+            assert Counter(after) == Counter(before), name
+assert sha(SOURCE) == EXPECTED
+assert not wal.exists() or wal.stat().st_size == 0
+assert not Path(str(MASTER) + '-wal').exists() or Path(str(MASTER) + '-wal').stat().st_size == 0
+value = {
+    'status': 'offline disposable fixture ready; no server/emulator/controls started',
+    'time': time.time(), 'source': str(SOURCE), 'source_sha256': EXPECTED,
+    'source_unchanged': True, 'source_WAL_zero_before_after': True,
+    'source_SHM': 'Existing32768B bookkeeping file left untouched; immutable main file was hash-qualified and WAL had zero frames.',
+    'master': str(MASTER), 'master_sha256': sha(MASTER), 'tables_compared': len(tables),
+    'account': 'local-account', 'parent_key': '4000000007bad13f', 'selected_character': 'titan-light8',
+    'character_key': '200000000ef35ec8', 'level': 40, 'light': 335,
+    'metadata_only_change': {'table': 'accounts', 'column': 'display_name', 'before': 'User_1', 'after': SELF_NAME},
+    'gameplay_equipment_progression_keys_and_other_rows_unchanged': True,
+    'self_name_basis': 'Original owned RPCN3 C17 in ENV022/024/027/028; no platform profile or credential change.',
+    'limits': 'No source/eligibility/progression mutation, new serving build or field/sensor preparation. Actual HTTP/self-profile and ordinary Moon admission remain preboot/admission gates.',
+}
+with (ROOT / 'setup/fixture-receipt.json').open('x') as output:
+    json.dump(value, output, indent=2)
+    output.write('\n')
+print(json.dumps(value))

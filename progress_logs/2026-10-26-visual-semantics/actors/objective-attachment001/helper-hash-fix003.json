@@ -1,0 +1,29 @@
+{
+  "id": "sensor-payload-sha-helper-fix003",
+  "accepted_proof_immutable": "wire-native002.json",
+  "accepted_proof_sha256": "ef31d5f6dd4f8e19471bc5903284b30f1a85b3d8e00a33376c37f296b34a681c",
+  "helper": "tools/analyze_story_sensors.py",
+  "helper_sha256": "61fd886edc3ba0b2d5abf249fda65b3b8a42287488fbb6872b4803985c2e01c7",
+  "change": "include_payload now adds payload_sha256 of exactly bytes.fromhex(payload_hex); legacy sha256 remains unchanged for all existing digest consumers.",
+  "tests": "python3 -m unittest tools.tests.test_story_routes tools.tests.test_capture_presentation_timeline tools.tests.test_sensor_schema_arrays",
+  "tests_passed": 25,
+  "new_fixture_contract": "Independent literal five-bit record produces payload b0 and legacy integer 16 with separately fixed expected SHA256 digests; byte-aligned eight-bit fixture yields equal domains.",
+  "actual_original_replay": [
+    {
+      "frame": 1909,
+      "record_bits": 220,
+      "payload_sha256": "d7c1a049ef4d0f96fbfee25849e4eaa85550c3a763707374967b05d46075eb31",
+      "legacy_right_aligned_sha256": "291d8190f15287f2f6c593fa11301484bcf88b30129379e8f58abf778f84882e",
+      "accepted002_payload_and_both_domains_match": true
+    },
+    {
+      "frame": 1920,
+      "record_bits": 220,
+      "payload_sha256": "48a8ec4e28eae3363f63f035f0a477dc5c769df4b1d49d596cac837c13e8dfc8",
+      "legacy_right_aligned_sha256": "107d6b2a6ce4b8df16dc3048d11edeaa30447c9b3d9034096c2b5eeaa6d1bef3",
+      "accepted002_payload_and_both_domains_match": true
+    }
+  ],
+  "no_runtime_or_original_evidence_changed": true,
+  "no_full_CI_claim": true
+}

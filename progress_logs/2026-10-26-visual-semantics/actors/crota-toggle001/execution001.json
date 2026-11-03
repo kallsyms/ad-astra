@@ -1,0 +1,44 @@
+{
+  "argv": [
+    "/usr/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-crota-toggle001/overlay001.json",
+    "./v2/internal/bap",
+    "-run",
+    "^(TestPrivateCrotaToggle|TestActorCommandsDistinguishOmissionClearAndInactiveSlots|TestCrotasEndFinale)",
+    "-count=1",
+    "-v"
+  ],
+  "cwd": "/tmp/d1-general-vault-take001/combined-source003",
+  "env": {
+    "GOMAXPROCS": "2",
+    "CROTA_TOGGLE_NATIVE_OUTPUT": "/tmp/d1-crota-toggle001/output001/native-records001.json"
+  },
+  "started_unix": 1793485832.3369405,
+  "finished_unix": 1793485880.6744835,
+  "exit_code": 1,
+  "production_files_verified": 2527,
+  "production_overlay_files": 28,
+  "private_files": {
+    "server.go": {
+      "sha256": "19425f71913593ebe748e810057f7695503482da01e32411572431a85556ed58",
+      "bytes": 74664
+    },
+    "visual_semantics_probe_fixture.go": {
+      "sha256": "949b8f129438fa268b10b3543581322b4b4bd8378c65b94ec9583133aad0e75b",
+      "bytes": 18330
+    },
+    "visual_crota_toggle_fixture.go": {
+      "sha256": "12154bcedf387c223b14113dfcfb55db60d6b22256390da428730b241a601de5",
+      "bytes": 5299
+    },
+    "visual_crota_toggle_fixture_test.go": {
+      "sha256": "a63c4c6a911599c677998e7673168a2a1cb6e7daa1d1df68f4299507a3001a64",
+      "bytes": 6303
+    }
+  },
+  "overlay_sha256": "33b4aff487d8998c78f7f222e6d20d5f8eb546c9ffbf274b370cb92fb2a7ea05"
+}

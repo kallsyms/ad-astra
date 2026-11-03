@@ -1,0 +1,19 @@
+{
+  "root_review": 184,
+  "source": "v2/internal/bap/sensor_object_initialization.go",
+  "before_sha256": "583990c45ffdc16d2439a0b0ea155ec92c0522cfa59adb1a9723a9a00932ac56",
+  "after_sha256": "ac7494bb6c5d23e48c541c94f367d8c38b5134083ca5eff84207c7129f0d3cbb",
+  "old_comment_tail": "// Unknown0C drives a separate owner-change\n// notification and is deliberately left zero by the patrol Warsat producer.",
+  "new_comment_tail": "// Qualified Moon Warsat controls retain the applied latch at equal revision;\n// false with a newer revision releases progress. Other capture modes and revision\n// ranges remain unverified. See notes/patrol-public-events.md.\n// Unknown0C drives a separate owner-change notification and is deliberately left\n// zero by the patrol Warsat producer.",
+  "change": "Comment only. Exact previous file is recovered by reversing this single comment replacement; all declarations and behavior unchanged.",
+  "source_and_result": "capture-reset-live-result001.json",
+  "independent_receipt": "capture-reset013-root-independent-review.json",
+  "notes": "notes/patrol-public-events.md",
+  "notes_sha256": "24e80f3f1fdb9f5999a9556eb9cb3cae1d526cf8c6413ba0f1ed5bb47452ff1b",
+  "checks": [
+    "gofmt on the single edited Go file",
+    "JSON parse of edited result, inventory, runtime and remaining sidecars",
+    "Focused documentation diff and source-comment replacement verification"
+  ],
+  "runtime": "No further runtime. Both owned containers stopped and original baseline restored."
+}

@@ -1,0 +1,62 @@
+{
+  "id": "P17-entry-build001",
+  "base": "presentation/P15-anomaly-build017.json",
+  "source_provenance": {
+    "base": "/home/nickgregory/d1-visual-semantics-20261026/presentation/build-anomaly-results013/source",
+    "source": "/home/nickgregory/d1-visual-semantics-20261026/presentation/build-entry-team001/source",
+    "changed_files": [
+      {
+        "path": "v2/internal/bap/visual_semantics_anomaly_fixture.go",
+        "base_sha256": "a61143a6acdbafa416728f4b919c7b105daf5599532abe72cb3602c1a1f590d6",
+        "sha256": "04da426f2a98a0f0ce259eee6e1a88a36d1e929b646634cf0b1cbfa2e2a6c63c"
+      },
+      {
+        "path": "v2/internal/bap/visual_semantics_anomaly_fixture_test.go",
+        "base_sha256": "e8107cd01040f9a3527034fa548c8bd8ef5707b9c86a5f19ca7ee4beec8bc8f1",
+        "sha256": "625e3ad24f15de1661c8cd7922cf1b983a02fb5c6979bb819143486f0b7661af"
+      },
+      {
+        "path": "v2/internal/bap/visual_semantics_entry_team_fixture.go",
+        "base_sha256": null,
+        "sha256": "573b8fe475be023f657f428c19553ebd6732a819bbe7c389bebae423b5031586"
+      },
+      {
+        "path": "v2/internal/bap/visual_semantics_entry_team_fixture_test.go",
+        "base_sha256": null,
+        "sha256": "5736efe396c7d7212bf85e016de9607ab57c99dc26cfc0bfb2ff7bfad2ca4bd7"
+      },
+      {
+        "path": "v2/internal/bap/visual_semantics_probe_fixture.go",
+        "base_sha256": "c0d2c4962142626c2fa9aad1763cac9c85bd2f9eec25a16c037e664a5c9d0b91",
+        "sha256": "d82e0ce01702db6318cff25595fc9c7d9549ff9efc0b86bda97d5ce9a477a443"
+      }
+    ],
+    "all_other_source_files_identical": true,
+    "no_production_changes": true
+  },
+  "offline_check": {
+    "started_unix": 1793495296.3505092,
+    "finished_unix": 1793495346.8533773,
+    "affinity": [
+      0,
+      1
+    ],
+    "returncode": 0,
+    "stdout": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t2.566s\n",
+    "stderr": ""
+  },
+  "build": {
+    "started_unix": 1793495346.853621,
+    "finished_unix": 1793495362.7305727,
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "",
+    "binary": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/build-entry-team001/d1-v2-server-entry001",
+      "bytes": 162756356,
+      "sha256": "03b95d59038db91ab099273b6c791ae3298667a7f64caf54ca5d4c2fdfd4f22a"
+    }
+  },
+  "delta_sha256": "5b2daf8d81f649fdfae8a2dac9fe776a1ad15c34859680ffd4254905e331f064",
+  "guards": "Existing admission, session/core/generation/occurrence/epoch/Current and actual publication boundary unchanged; finite clock/field scope added only in private source."
+}

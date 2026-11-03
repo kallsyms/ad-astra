@@ -158,7 +158,7 @@ func TestMissionReconnectPublishesWithoutWorldHeartbeat(t *testing.T) {
 		// but the scene stayed black because its new stream rewound epoch3 to0.
 		previous.towerBubble.sensorEpoch = 3
 		previous.towerBubble.epoch = 3
-		previous.selectedCore.Load = MembershipLoadState{Epoch: 3, Counter: 9000,
+		previous.selectedCore.Load = MembershipLoadState{Epoch: 3, Unknown04: 9000,
 			Goal: WorldLoadReference{Unknown00: 1, Index: 0, Hash: EmptyDefinitionHash}}
 		previous.towerBubble.sensorOwners[0] = bubbleSensorOwner{generation: 4}
 		previous.closed.Store(true)
@@ -183,7 +183,7 @@ func TestMissionReconnectPublishesWithoutWorldHeartbeat(t *testing.T) {
 			if row.RowKind == SAReplicateMembership {
 				membership, ok := decodeTowerMembership(row.Body)
 				load, err := ParseMembershipLoadState(membership.Load)
-				if !ok || err != nil || load.GoalPhase != 2 || load.Goal.Index != 0 || load.Epoch != 3 || load.Counter != 9000 {
+				if !ok || err != nil || load.GoalPhase != 2 || load.Goal.Index != 0 || load.Epoch != 3 || load.Unknown04 != 9000 {
 					t.Fatal("replacement did not request loading in the retained checkpoint", load, err)
 				}
 				loadRequested = true

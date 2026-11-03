@@ -1,0 +1,48 @@
+{
+  "experiment_id": "eq-material-discard-001",
+  "result": "unsupported_native_action",
+  "semantic_cases": [],
+  "claim": "Native Square hold submitted a real material Discard request. The server rejected it and the item remained unchanged.",
+  "request": {
+    "frame_order": 1078,
+    "context": 268,
+    "payload_hex": "0192b000000cea2bd997c3224000000100",
+    "token": "0192",
+    "has_key": true,
+    "runtime_key": "60000019d457b32f",
+    "raw_kind": 34372,
+    "count": 2
+  },
+  "response": {
+    "frame_order": 1079,
+    "context": 268,
+    "payload_hex": "00c801922800000000",
+    "status": "generated failure"
+  },
+  "before_snapshot": "cases/eq-material-count-001/A2.json",
+  "after_snapshot": "cases/eq-material-discard-001/B-settled.json",
+  "complete_investment_unchanged": true,
+  "frozen_trace": {
+    "path": "cases/eq-material-discard-001/frozen-bap.jsonl",
+    "bytes": 1261629,
+    "sha256": "386b46248725e72a129a615376a1a9f3aa4ea7d85a6a1e5c34d430179ca56892"
+  },
+  "input_flow": "client/122-material-native-discard/input-flow.json",
+  "screenshot": "client/122-material-native-discard/002-wait.png",
+  "source_evidence": [
+    "v2/internal/bap/generated.go:56",
+    "v2/internal/bap/bounties.go:13",
+    "v2/internal/bap/bounties.go:21",
+    "v2/internal/bap/bounties.go:36"
+  ],
+  "limits": [
+    "The observed Count=2 request hits the early r.Count!=1 rejection in handleRewardPackageUse before any bounty dispatch. A hypothetical Count=1 non-weapon request would then reach bounty handling; neither branch implements general material discard.",
+    "This does not disprove StackCount meaning or qualify native consumption. The successful count A/B/A remains separate.",
+    "The early B.json snapshot occurred while the controller flow was active. B-settled.json is the post-flow state used here."
+  ],
+  "review_addendum": {
+    "date": "2026-10-26",
+    "prior_result_sha256": "b2abe427618a98d5df473cfba038016656d4c60653aff962feed64e10dd8f8cc",
+    "correction": "Root source review distinguished the actual early count guard from the hypothetical Count=1 bounty branch. The observed failure and unchanged investment outcome are unchanged."
+  }
+}

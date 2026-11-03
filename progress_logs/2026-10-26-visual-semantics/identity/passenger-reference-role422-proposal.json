@@ -1,0 +1,96 @@
+{
+  "id": "passenger-reference-role422-proposal",
+  "cases": [
+    {
+      "case_id": "actors::go.bap.PassengerSensorState.Actor",
+      "owner": "actors/inventory.json#/fields/161",
+      "source_id": "sym_90edfe1e742665182b409d8a"
+    },
+    {
+      "case_id": "actors::go.bap.PassengerSensorSense.Actor",
+      "owner": "actors/inventory.json#/fields/164",
+      "source_id": "sym_2e32822f0e3abec3a10e6625"
+    }
+  ],
+  "conclusion": "In the qualified installed F37 path, Actor identifies the passenger actor to bind; the carrier is supplied separately by the component definition. Current generic Actor spelling can remain. The inventory description \"Carrier actor reference\" reverses these roles and should be corrected without a visual grade.",
+  "installed_binding": "80cb8eda/skiff_passenger is runtime808026e2, definition80802b4d, sensed8080228d, authority80802213. Definition+44 binds634863c2:F2:6, authored sq_dropship_tank__dropship. Current ordinary attach sends F37.Actor634863c2:F2:4, authored sq_tank__tank; ordinary release sends null. That is an intended passenger\u2192carrier relationship, not evidence of a gameplay bug.",
+  "native_join": [
+    "GUIDc941bba0\u2192runtime typeobject01bd4728/global018f1ef0\u2192registry18bfe14+d2c\u2192four-method table0136e8e0. OPDs selectC8CE48,C8CEA4,C8CF44,C8D3D8. This is the actual F37 component, separate from F2 cohort256144/256788.",
+    "Authority-typedC8CE48 passes an80802213 pointer intoC8CC58. That helper compares new state+4 with cached component+10c using full registry/family/index equality. For an old valid F2 ref it resolves that referenced actor and calls258DC0 with null. For a new valid F2 ref it resolves the NEW referenced actor, then calls258DC0 with component definition+44.",
+    "258DC0 writes that supplied carrier reference to the REFERENCED F2 actor at+a18/+a1c. Thus the received reference selects the passenger; the fixed authored definition supplies its carrier. This is a concrete cross-object binding side effect, not merely schema storage or another same-offset inference.",
+    "UpdateC8D3D8 obtains its12-byte selected input via1DE520, compares scalar0 with cached component+108 and skips an equal scalar. On a changed input it separately resolves definition+44 and authority+4, calls existing physical/actor attachment helpers, and retains/cache-copies the new scalar/ref only on its accepted branches. No universal completion/timing meaning is assigned to scalarUnknown00.",
+    "Sensed exporterC8CEA4 constructs an8080228d typed reference to this component+108. Its Actor therefore describes the cached passenger reference, with separate sensed ownership; no actual new C06 report or visual effect is claimed by this source pass."
+  ],
+  "proposed_narrow_changes": {
+    "161_claim": "Passenger actor reference selected for binding to the separate authored carrier; fixed installed F2 path qualified, visible attachment still pending.",
+    "164_claim": "Sensed cached/applied passenger actor reference from component+10c; separate from the authored carrier and received authority ownership.",
+    "comment_only": "Add the same passenger-versus-authored-carrier distinction beside the generic Actor fields in passenger_sensor_state.go. Preserve field/type/JSON/wire names and scalarUnknown00.",
+    "scope": "Only source/current-claim metadata and explanatory comments after root review; preserve existing N/pending statuses, IDs, history, classification and all siblings."
+  },
+  "next_finite_witness": "Existing Lair Walker context can observe null\u2192tank4\u2192null under ordinary fresh command scalars, holding authored carrier6 and both full F2 lifetimes. Require actual whole F37 publication, selected input/cache, same-passenger F2+a18 reference and engine parent/attachment state plus continuous original visual. This is a source-ready relationship, not an offline-ready caller or new runtime request. An Actor-only write with an unchanged scalar is not a valid sensitivity test.",
+  "limits": [
+    "Guardian joint carrier/root125 evidence concerns F2 Squads+Generation and does not observe F37 Actor. Its watch/wire/images are context only, with no inherited grade.",
+    "Performance owns F2 Generation17 rearm. Unknown00 equality here is a separate F37 serial/change gate; no name or behavior is transferred between them.",
+    "No independent invocation PC, new live sample, actualC06 feedback, final physical attachment or visible causal trial was captured here. Sensed association is source-only.",
+    "Other families accepted by generic reference resolvers, alternate component definitions or all possible carrier/passenger kinds are outside this fixed installed F2 proof. No global-unused or universal-carrier claim."
+  ],
+  "evidence_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/passenger-reference-native-source422.json",
+      "bytes": 10970,
+      "sha256": "c5bc8e2b27cd759271973f6520a7c665cdbf3ef69c7c6dccfa6979fca959b149"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/passenger-installed-binding422.json",
+      "bytes": 3466,
+      "sha256": "b0e2374f447c36ac102fc845a764f72d9ab5120244919ec343aa6ab216a0c545"
+    },
+    {
+      "path": "v2/internal/bap/passenger_sensor_state.go",
+      "bytes": 2510,
+      "sha256": "a4dfb932796f299f115155a1939b3854e8b2458b8c085f4b8643f3edd0abda6f"
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_entry_commands.go",
+      "bytes": 33551,
+      "sha256": "e6bf20adb89d00bee44f7f75232ac37079d9445a05c57728dd6fb1110387f450"
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_effect_commands.go",
+      "bytes": 68726,
+      "sha256": "14658b678a138d7a0f68baca85c2039d7bf7c8c6c45d0a01a8e05294fc75385c"
+    },
+    {
+      "path": "tools/package_sensor_catalog.py",
+      "bytes": 23644,
+      "sha256": "e7bba90054d13fd0c709e7f08c58c6c5ffe7cb0d860918488bb69b8a9ec29e3b"
+    },
+    {
+      "path": "tools/package_component_graph.py",
+      "bytes": 11219,
+      "sha256": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963"
+    },
+    {
+      "path": "tools/package_native_types.py",
+      "bytes": 3281,
+      "sha256": "3e8a93e953abc96360553ddda5993c2041de0ca2b359e4d29580ee20d226bd82"
+    },
+    {
+      "path": "progress_logs/2026-09-26-lair-generation-content.json",
+      "bytes": 21359,
+      "sha256": "cbda0793701f2e16205d01fb1871003703f404b217d2ad83525c0e296bdf03a7"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/carrier-historical-review.json",
+      "bytes": 7837,
+      "sha256": "eefb3023bca3f4c037ab22c2e3182cdd17e061a2ed7ccaea21db749247008fb9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/fractional-recipient059/receiver-correction008.json",
+      "bytes": 6937,
+      "sha256": "42ad190d816c723d096613e4fd69541218f8c691ebfc13c8bc2274eee2db0c95"
+    }
+  ],
+  "query_policy": "Three bounded existing-project Ghidra queries, refs/decompile only, readOnly/noanalysis/maxCPU2, all exited0/discarded; lease released. Save-helper truncations are not semantic evidence; canonical raw spans supply the new claims.",
+  "mutations": "Only these source-review artifacts. No production/owner/ledger/status edit, Go, GPU, native read/write/call, controller action or lease takeover."
+}

@@ -1,0 +1,163 @@
+{
+  "status": "three_actual_ordinary_producer_records_match_native_toggle_body",
+  "classification": "offline source qualification; no live application or visual claim",
+  "input_sha256": "0468baf629f5796c77a6f6abf0675f5c4d233c688ca74e4fbd555360d9de3559",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "decoder_sha256": "739b34e57897332330762c84f095f9f3c9069f05a7109d4e2a55049776e41254",
+  "records": [
+    {
+      "phase": "A-source",
+      "payload_sha256": "934985d271e5ae89c1602a7f423223016d0781353fa7744d789ef60561007236",
+      "bits": 128,
+      "generation": 1,
+      "outer_enabled": true,
+      "revision": 1,
+      "cursor": 0,
+      "count": 1,
+      "native_toggle_body": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 386070397
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": 1
+        }
+      ],
+      "native_empty_value_body": [],
+      "complete_actor": {
+        "authority_reset": false,
+        "authority_present": true,
+        "authority": {
+          "generation": 1,
+          "unknown_04": 0,
+          "unknown_05": 0,
+          "enabled": true,
+          "commands": {
+            "revision": 1,
+            "starting_cursor": 0,
+            "entries": [
+              {
+                "key_schema": "8080079f",
+                "value_schema": "808007b3",
+                "fields": {
+                  "unknown_00": 386070397,
+                  "unknown_04": true
+                },
+                "value_code": null
+              }
+            ]
+          }
+        },
+        "sensed_present": false
+      },
+      "zero_padding_bits": 0
+    },
+    {
+      "phase": "B-false",
+      "payload_sha256": "383dc87a78ac3e141df4c4447ee1a5191dc34fd438665f70211c203ab310720b",
+      "bits": 97,
+      "generation": null,
+      "outer_enabled": true,
+      "revision": 2,
+      "cursor": 0,
+      "count": 1,
+      "native_toggle_body": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 386070397
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": 0
+        }
+      ],
+      "native_empty_value_body": [],
+      "complete_actor": {
+        "authority_reset": false,
+        "authority_present": true,
+        "authority": {
+          "unknown_04": 0,
+          "unknown_05": 0,
+          "enabled": true,
+          "commands": {
+            "revision": 2,
+            "starting_cursor": 0,
+            "entries": [
+              {
+                "key_schema": "8080079f",
+                "value_schema": "808007b3",
+                "fields": {
+                  "unknown_00": 386070397,
+                  "unknown_04": false
+                },
+                "value_code": null
+              }
+            ]
+          }
+        },
+        "sensed_present": false
+      },
+      "zero_padding_bits": 7
+    },
+    {
+      "phase": "A2-true",
+      "payload_sha256": "78f4e780a88c601497ff4de5c695611687ba86f5ba6b23ec6793c0b3de53808f",
+      "bits": 97,
+      "generation": null,
+      "outer_enabled": true,
+      "revision": 3,
+      "cursor": 0,
+      "count": 1,
+      "native_toggle_body": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 386070397
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": 1
+        }
+      ],
+      "native_empty_value_body": [],
+      "complete_actor": {
+        "authority_reset": false,
+        "authority_present": true,
+        "authority": {
+          "unknown_04": 0,
+          "unknown_05": 0,
+          "enabled": true,
+          "commands": {
+            "revision": 3,
+            "starting_cursor": 0,
+            "entries": [
+              {
+                "key_schema": "8080079f",
+                "value_schema": "808007b3",
+                "fields": {
+                  "unknown_00": 386070397,
+                  "unknown_04": true
+                },
+                "value_code": null
+              }
+            ]
+          }
+        },
+        "sensed_present": false
+      },
+      "zero_padding_bits": 7
+    }
+  ],
+  "source_hashes": {
+    "tools/offline_actor_record.py": "bceb0c29f8efaac2b444706802db8c44244056dfec57103fd42b7d8d9eca04e1",
+    "tools/offline_schema_record.py": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb",
+    "tools/resolve_bap7b_descriptors.py": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5"
+  },
+  "scope": "Only Toggle Boolean and required fresh command revision differ; outer Enabled and allocation are held."
+}

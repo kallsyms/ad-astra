@@ -1,0 +1,49 @@
+{
+  "id": "infrastructure.channel_A001_renderer_readiness_addendum002",
+  "date": "2026-10-29",
+  "supersedes_scope": "Adds the corrected fresh-container preparation boundary to the retained initial fallback diagnosis; original old-container cause remains unknown.",
+  "initial_diagnosis": {
+    "path": "infrastructure/channel-A001-renderer-fallback-diagnosis001.json",
+    "sha256": "05ff37d1c9476dfab7642377c27da379f3d66b1daa7ef39371c52a04b74fca62"
+  },
+  "source_root": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/passive277001/runtime002/dye-channel003/corrected002/evidence",
+  "exact_before_after": [
+    {
+      "path": "preflight/vulkan-summary001.txt",
+      "bytes": 844,
+      "sha256": "37535d1d11a7d2646bcb97636ee0f7be281dfda9d0c1681e70e2356c43370566",
+      "mtime": 1793286545.1886334,
+      "result": "vkCreateInstance unavailable from ICD libGLX_nvidia.so.0; no drivers/ERROR_INCOMPATIBLE_DRIVER. Probe ran before dependency preparation completed."
+    },
+    {
+      "path": "client/dependencies-packages-only.log",
+      "bytes": 10533,
+      "sha256": "fe1a71cc48642f46ada667d2c3b918b3b39d4c387d98e761e78b39b8c12fbfa7",
+      "mtime": 1793286547.4976282,
+      "result": "Retained dependency preparation output completed after first probe."
+    },
+    {
+      "path": "client/preboot-status.json",
+      "bytes": 121,
+      "sha256": "338914baea704c4e2813d676db6160abc174b63c2a38fcdc961dfc18bbcb5a34",
+      "mtime": 1793286547.9356272,
+      "result": "Native-process-absent status snapshot emitted at the post-preparation boundary; this file alone is not a Vulkan-readiness proof."
+    },
+    {
+      "path": "preflight/vulkan-summary002-after-preparation.txt",
+      "bytes": 2569,
+      "sha256": "b6f9c446c3c62970c980f296c01e69a22021ad30382f7e34f53a0cce4b4b2f59",
+      "mtime": 1793286616.451537,
+      "result": "PASS: enumerates NVIDIA GeForce RTX3060Ti, driver580.178.04/API1.4.312."
+    }
+  ],
+  "owner_runtime_followup": "Equipment reports corrected native700 log independently enumerated the GPU and used Vulkan, then responsive title/Join&Conquer. No new infrastructure process/controller operation.",
+  "lesson": "Await successful dependency preparation before Vulkan enumeration/native boot. Actual enumeration plus the native used-renderer log establish graphics readiness; global YAML and nvidia-smi alone do not. A requested renderer being explicitly rejected as unsupported is device-support fallback, not proof of config parsing failure.",
+  "limits": [
+    "No specific missing library/package, system-driver mismatch or inaccessible-device cause established.",
+    "Temporal readiness failure and later success do not explain the original old-container failure.",
+    "Optional loader symbol-lookup diagnostics are not treated as fatal causes when enumeration succeeds.",
+    "No system driver install, reboot, cache/game copy, host change or further benchmark by infrastructure."
+  ],
+  "diagnostic_stopped": true
+}

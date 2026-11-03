@@ -1,0 +1,163 @@
+{
+  "id": "P38-trigger-domain-correction687",
+  "created_unix": 1793575053.6645691,
+  "status": "narrow actual-domain correction; no Marker stop result yet",
+  "supersedes_only": "623/617 required trigger2/positive counter; correct to running trigger1 and positive OR exact\u22121. F5 retained-child2 is unchanged.",
+  "prior_source": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-marker255-trigger-liveness623.json",
+    "bytes": 13256,
+    "sha256": "e18345937a5c6a6f6dcefd8d4af68fb7c388ba88f1c024ca149049157fdee610"
+  },
+  "actual_refusal": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-refusal629/block629.json",
+      "bytes": 25473,
+      "sha256": "496a06bfc87ea73d59f651b0ebfc1f31a3e0d426ae681d8463479a0bf33026e3"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-refusal629/baseline-02.json",
+      "bytes": 34348,
+      "sha256": "29b2a870131a5cadfa30b6512bb28664ee3624530a115cd9973ab521dbbc6bb5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-refusal629/active14-10.json",
+      "bytes": 29359,
+      "sha256": "30ec4180b25b3b309db1f65a044a23b165882922bd666403ec29df4416a42f01"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-refusal629/cleanup-102.json",
+      "bytes": 34351,
+      "sha256": "5177b0039410efa14209d50ecb32d0b5a3e696f6420a23e8d59dbb8d28c5cd5a"
+    }
+  ],
+  "preserved_old_reader": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-f5-stop-read617.py",
+    "bytes": 15810,
+    "sha256": "a6e18b230a979c8605951e20de7c84b8324c11ad8e30dd070d37500355dff1d4"
+  },
+  "preserved_old_controls": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-read-controls626.py",
+    "bytes": 7655,
+    "sha256": "4161a6d4b36a9b9d37f768a330ede2c889ad748170ff9a54805676524b4b45c7"
+  },
+  "native_spans": [
+    {
+      "label": "F5 starter sets retained child execution mode2",
+      "start": "001f3648",
+      "end_exclusive": "001f367c",
+      "file_offset": 1979976,
+      "bytes": 52,
+      "sha256": "8b649820480cc0f6f8b33c07fedc33596fd4563032ab620d769da5c4c1dadc32",
+      "raw_hex": "f821ff917c0802a6f801008080a3001c988301512c05ffff4182000c806300144bff3cc5e80100807c0803a6382100704e800020",
+      "mapping": "unique ELF64 BE PT_LOAD file-backed extent"
+    },
+    {
+      "label": "enclosing trigger active-list timer/cancel processing",
+      "start": "001f15a8",
+      "end_exclusive": "001f1798",
+      "file_offset": 1971624,
+      "bytes": 496,
+      "sha256": "dd9833608e46b2ace90f0b59982e805ebe30ccabed94cb05dbc6c7a6e39adc22",
+      "raw_hex": "7c0802a63181fff848ba750948ba7575f821ff31f80100e0607c00003b200000ffe0089060ba0000633f0000609b0000807c0070b33c00942c030000408101a063260000331c007832fb00b432dc004c809c007854c30bfc80bb00b47c84c0147ce5b8147c6418143be00001787e002063250000a3de001057dd103a7ce7e81478e6002080c600102c0600004182000c7ca7301430a50010807c004c78a500207ce3b0147ce7e814633d000078e6002080c600102c0600004182000c7fa7301433bd00107bbd0020887d000c7c6307742c030001408200206383000063640000fc20f89063a6000063c70000634800004bffe3b9887d00102c030000418200186383000063c4000038a000014bfff0ed4800008080dd0008306600012c8600002c0300004182006c4085002c7cda3010632700007cc3fe707c66181054630ffe2c0300004182000860c7000090fd000848000040887d000c7c6307742c030002408200146383000063c400004bffded548000020887d000f2c030000418200146383000063c4000038a000004bfff06da0dc009480fc00707c06380040800034809c007854c3083c7c9c20147c64181478630020a06300887c03f0004181001430c6000154c6043e7c0638004180ffd4b0dc00947c0638004180fe7863e30000382100d03181fff848ba73c548ba7444",
+      "mapping": "unique ELF64 BE PT_LOAD file-backed extent"
+    },
+    {
+      "label": "component completion is gated by all three independent active counts",
+      "start": "001f0f5c",
+      "end_exclusive": "001f0fa0",
+      "file_offset": 1970012,
+      "bytes": 68,
+      "sha256": "1855911d1bf8e0792662b41bc163dfb11464375df845d54e29dae0817b8665c6",
+      "raw_hex": "807f00702c0300004181001c807f007c2c03000041810010807f00882c03000040810014a07f0156546306f62c030000418201a0a0bf015654a306f62c03000040820190",
+      "mapping": "unique ELF64 BE PT_LOAD file-backed extent"
+    },
+    {
+      "label": "separate component retirement flags",
+      "start": "001f1108",
+      "end_exclusive": "001f1134",
+      "file_offset": 1970440,
+      "bytes": 44,
+      "sha256": "095579eb807fbbcf176fa116a82e9b3d236c29dcdcff341cbaea71e36a574a63",
+      "raw_hex": "a09f0156548306b42c03000041820018548306302c0300004082000c63e300004bffd481382100b048ba7938",
+      "mapping": "unique ELF64 BE PT_LOAD file-backed extent"
+    },
+    {
+      "label": "component update calls independent sustained/one-shot/trigger clocks and final retirement",
+      "start": "001f1fa8",
+      "end_exclusive": "001f24fc",
+      "file_offset": 1974184,
+      "bytes": 1364,
+      "sha256": "f021bca21c30342d2fc00b8df98b7e3adc479e9b5e5d0bb149d7d90c61afab1a",
+      "raw_hex": "7c0802a648ba6a61f821ff01f8010110607c00003c6001893f4001a2609b000080bc000080636d50335ad9e07ca66e7054a504fe54c774be60e703ff806300007ce6303854c630327c63301480dc00047863002080fc001c3be0000054e704fe810300307ca541d68103001063f900007ca82814811a000c7ce741d678a4002080630034808400087c831838809a00087c632810a0bc01567fa438147fc3301454a307bc7bde00207bbd00202c0300004082005c887e01642c03000041820050887c01507c6307743063ffff2c0300004182003c807d0038809c01107c03200041820014309e00d86383000063a500004bffed0d6383000063a400004bffeea1a07c015660630002b07c0156807c01102c03ffff4182000c307c00c04808a26d3061007063a400004bf554a580610070809a000c546304fe7c6321d6809a000888bc01527c6418147ca40774786500203064ffff2c0300004182003888de016d7cc607742c06ffff41820028886500097c0330004080001ca09c015663a3000053e40738b09c0156889e016e4bf576b980be01682c050000418200287c9e28146383000030840168788400204bffd3412c0300004182000c638300004bfffcf9a0bc015654a306f62c030000408201d454a307382c030000418201c8809b000030610080c03b0004337c002090810074d021007863640000480020918061008c306300012c030000418200e4306100b06364000048002075806100b83c8001899be100ac7c656e70546304fe54a674be80846d5060c603ff7cc5283854a5303280c400007ca6281480c100bc78a500207cc76e7054e974be810500307c6341d68105001080a50034612903ff7c6818147d27383878680020810800087d0528387c65181054e5303254c704fe90610098806400007c63281480a100c078630020810100c4808300307c8721d680e30010812300347ce720143061009878ea002030810074814a000890c100a07d49483890a100a4910100a87cc938107cc6281430a1007890c1009c4809f65180a1007463830000c021007863fd00007ca507b463c400004bfff9bd80a10074607b0000c0210078638300007ca507b463c400004bfff4d180a10074607f000063c40000c0210078638300007ca507b44bfff2c563a400002c1b0000408200142c1f00004082000c2c0300004182000838800001609f00002c1f000040820038307c009c546307be2c03000041820010933c009c933c00a04800001c38600002638400007c6903a69324009c308400044200fff8a09c0156548306f62c030000418200b883dc001c3061007c809c0014480068b9807a000c57c404fe80ba00087c8419d68061007c7c852014788400208084003c7c8418102c040000408200483c6001a2a0dc015657c5edba3063113857c406fe3be0000160c600107fe420307c63282e7c632038b0dc01562c0300004182005c63c3000048020ae53be000014800004c4bff3bd52c0300004182001863c300008081007c4bf4f14d3be000014800002ca07c01563be0000160630010b07c015648000018548306b42c0300004182000c638300004bffc18d63e300003821010048ba6634f821ff917c0802a6f80100803c80018980a300007ca66e7054a504fe54c774be80846d5060e703ff7ce630388084000054c630327c84301480c300047884002080e400307ca539d680e40010808400347ca72814a103015678a70020550806b42c08000080e700087ce420387c8428107c843014418200443ca001a280c3001c30a5d9e054c604fe80e5000c7cc639d680a500087ca5301480c3011078a5002080e500387c07300041820010308400d8788400204bffe8c538600001e80100807c0803a6382100704e8000204e800020",
+      "mapping": "unique ELF64 BE PT_LOAD file-backed extent"
+    },
+    {
+      "label": "running trigger phase1 invokes child-processing helper; kind0 sequential child dispatch",
+      "start": "001efa50",
+      "end_exclusive": "001efb98",
+      "file_offset": 1964624,
+      "bytes": 328,
+      "raw_hex": "7c0802a648ba8fc1f821ff61f80100b060dc0000607d000060bf0000887c00102c03000040820028809f002c2c0400004182001c63a300007c9f20143084002c788400204bfffa01987c00102c030000408202a8887c000f2c0300004082029c889f001c7c840774280400064181028c3c60012e788417643063d4707c63202e7c6903a64e800420887c000e2c0300004081026880bc0014388000007c632810989c000e2c030000907c00144181024c38600001987c000f4800024038600001987c000f48000234887c000e2c0300004081022838600000987c000e83df0020809c00147c04f000408000545483103a809f002438a000017c9f20147c641814786300208883003498810038a0630036b061003ae881003863a300007884002248c391b9809c00142c03000030640001907c00144182ffac480001c038600001987c000f480001b4",
+      "sha256": "5e7fd103f005cfcaf6065194b1da4b16de116b975817b357d9d6add18c82851a",
+      "mapping": "unique ELF64 BE PT_LOAD file-backed extent"
+    },
+    {
+      "label": "trigger kind0 jump table target1efb18",
+      "start": "012dd470",
+      "end_exclusive": "012dd48c",
+      "file_offset": 19715184,
+      "bytes": 28,
+      "raw_hex": "001efb18001efad8001efb98001efb0c001efad8001efad8001efbb0",
+      "sha256": "8b7e537a5eddc0a9bdefd03ced9bdca6b2e40f31e38ad7d0ccec47f9f4a30101",
+      "mapping": "unique ELF64 BE PT_LOAD file-backed extent"
+    }
+  ],
+  "selected_asset_spans": [
+    {
+      "tag": "80d0057f",
+      "label": "component definition header and all three event namespaces",
+      "offset": 832,
+      "bytes": 208,
+      "raw_hex": "80d0057f000000508080079a00000000ffffffff00000000ffffffffffffffff00000000ffffffff0000000000000000ffffffd080aad775ffa30000ffffffc480aad779fff60000ffffffb880aad77600000000ffffffac80aad77b00000000ffffffa080aad77c00000000ffffff9480aad77800000000ffffff8880aad77d00000000ffffff7c80aad77a00000000ffffff7080aad7770000000080800949ffffff6080aad77e00000000808006c000000001000000cc0000000000000000000000010000012c0000000000000000",
+      "sha256": "e000bac2fad7b6895a682c89ce6c4742834fabea8c3e5bbe27d29f3fa7b92eb8"
+    },
+    {
+      "tag": "80d0057f",
+      "label": "enclosing trigger header with separate delay/duration",
+      "offset": 1240,
+      "bytes": 40,
+      "raw_hex": "811c9dc5ff00ffff0000000000000000000000004151f7cf4151f7cf000000000000000100000014",
+      "sha256": "4971037d29ea0f12ad26f1ddbff0090ac091432609f421810b6700ecae527072"
+    },
+    {
+      "tag": "80d0057f",
+      "label": "sole audio one-shot is a different runtime namespace",
+      "offset": 1352,
+      "bytes": 60,
+      "raw_hex": "811c9dc50000000000000000000000000000000000000000000000000200000080d0058e000000000000000000000000000000000000000000000000",
+      "sha256": "bde4375a17c395492a3d312cf3b031e2022570424bc09877751d263d52946c93"
+    }
+  ],
+  "exact_domain_names": {
+    "f5_retained_state_2": "F5 retains its created child",
+    "start_attempt_latched_1": "F5+131 records an attempt; stopped setup does not reset it",
+    "trigger_phase_1": "native1f15a8 calls1efa50 to process active trigger children",
+    "trigger_phase_2": "separate stop/shutdown branch; not the live processing phase",
+    "event_execution_mode_2": "separate component byte151, set by F5 starter"
+  },
+  "source_correction": [
+    "1f15a8 invokes1efa50 only for trigger byte+c==1.1efa50 checks cancellation and completed-child flags, then dispatches authored trigger kind; kind0 table entry012dd470 is001efb18, which advances its ordered child actions.",
+    "Counter+8 ==\u22121 explicitly skips the entire native expiry/removal branch. Positive counters decrement; other negative/zero values do not qualify this prepared guard. Exact\u22121 is not a continuous lifetime guarantee: cancellation/owner retirement remain independent.",
+    "Actual14 had F5state2/attempt1/full child, trigger count1/phase1/cancel0/mode2/flags0x48. The old phase2 requirement caused the refusal. Its counter was not sampled by the old reader before that refusal; no counter value is retrospectively invented."
+  ],
+  "next_block": {
+    "setup": "Fresh same-process/full-owner/source/stopped baseline must show14 attempt1/inactive0 and15 attempt0. Reuse the actual restored14 prerequisite, not a claimed natural completion; do not replay14 merely for staging.",
+    "treatment": "fresh17 retained child2 + running trigger1/live counter \u2192 freshly pending15 \u2192 ordinary17 stop255/-1 \u2192 positive15 child/caption",
+    "restoration": "original stopped states through normal typed publisher; no direct native/cache/dirty writes"
+  },
+  "limits": [
+    "629 remains an early reader/setup refusal, not a stop no-effect or effect grade. Three restores/native cleanup passed.",
+    "Historical12/12 controls used a synthetic trigger2 image and do not validate actual trigger-phase naming; successor controls must use literal phase1 and reject2.",
+    "No production Go/template change or build is required for this reader/caller correction. No new boot or field action from this offline artifact."
+  ]
+}

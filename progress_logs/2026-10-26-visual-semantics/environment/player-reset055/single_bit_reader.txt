@@ -1,0 +1,29 @@
+
+.d1/ps3-capture/EBOOT.1.24.ca.elf:	file format elf64-powerpc
+
+Disassembly of section :
+
+0000000000010230 <>:
+  bef1e4: 7c 08 02 a6  	mflr 0
+  bef1e8: 48 1a 98 3d  	bl 0xd98a24 <+0xd887f4>
+  bef1ec: f8 21 ff c1  	stdu 1, -64(1)
+  bef1f0: f8 01 00 50  	std 0, 80(1)
+  bef1f4: 80 83 00 28  	lwz 4, 40(3)
+  bef1f8: 28 04 00 40  	cmplwi	4, 64
+  bef1fc: 40 80 00 44  	bf	0, 0xbef240 <+0xbdf010>
+  bef200: e8 a3 00 20  	ld 5, 32(3)
+  bef204: 38 c0 00 00  	li 6, 0
+  bef208: 78 a7 0f e0  	rldicl 7, 5, 1, 63
+  bef20c: 2c 27 00 00  	cmpdi	7, 0
+  bef210: 41 82 00 08  	bt	2, 0xbef218 <+0xbdefe8>
+  bef214: 38 c0 00 01  	li 6, 1
+  bef218: 60 67 00 00  	ori 7, 3, 0
+  bef21c: 78 a5 0f a4  	sldi 5, 5, 1
+  bef220: 60 c3 00 00  	ori 3, 6, 0
+  bef224: 30 84 00 01  	addic 4, 4, 1
+  bef228: 80 c7 00 1c  	lwz 6, 28(7)
+  bef22c: f8 a7 00 20  	std 5, 32(7)
+  bef230: 30 a6 00 01  	addic 5, 6, 1
+  bef234: 90 87 00 28  	stw 4, 40(7)
+  bef238: 90 a7 00 1c  	stw 5, 28(7)
+  bef23c: 48 00 00 d0  	b 0xbef30c <+0xbdf0dc>

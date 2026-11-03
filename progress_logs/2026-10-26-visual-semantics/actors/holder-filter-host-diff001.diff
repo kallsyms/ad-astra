@@ -1,0 +1,107 @@
+--- accepted218/run_crota_volume_inside.py
++++ holder/run_crota_holder_filter.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""One exact Inside control/treatment/restore using existing host transport."""
++"""One exact holder Filter control/treatment/restore using existing host transport."""
+ import argparse
+ import copy
+ import hashlib
+@@ -15,11 +15,13 @@
+ import read_crota_volume_source as volume
+ 
+ ROOT, HOST, CLIENT, SERVER = common.ROOT, common.HOST, common.CLIENT, common.SERVER
+-OUT = ROOT / 'probe/volume-inside001'
+-BINARY = 'd9d724b649b9e618a19c5c1c8e0dc4738aa914f27654e9235178f907ed18108d'
++OUT = ROOT / 'probe/holder-filter001'
++BINARY = '024f7e98daf04689fe5cfc8e8c3fc1552f3d863160ac31faae3e31cac66491d2'
+ IDENTITY = common.IDENTITY
+-ORIGINAL = dict(Predicates=[dict(Operation=0), dict(Operation=1, Inside=False,
+-                Volume=dict(Registry=0x446CBBEE, Family=58, Index=7))])
++import read_crota_holder_filter as holder
++REFERENCE = dict(Registry=0xf72adf7f, Family=33, Index=94)
++NULL = dict(Registry=0x811c9dc5, Family=-1, Index=-1)
++ORIGINAL = dict(Unknown00=False, Unknown04=0, Filter=REFERENCE, Targets=None)
+ 
+ 
+ class SetupNotReady(RuntimeError):
+@@ -32,7 +34,8 @@
+         held.pop(name, None)
+     held['volume'] = volume.stable_observation(held['volume'])
+     held['filter'] = {name: value['after']['filter'][name] for name in
+-                      ('header', 'sensor_link', 'non_inside_cache_words')}
++                      ('header', 'sensor_link', 'cache_words')}
++    held['holder'] = holder.stable_holder(held['holder'])
+     return held
+ 
+ 
+@@ -43,35 +46,35 @@
+     identity = {name: captured[name] for name in IDENTITY}
+     if identity['session_id'] != session or identity['catalog'] != 'crotas-end' or identity['current']['Index'] != 0:
+         raise RuntimeError('wrong owned Crota admission')
+-    if baseline['inside'] is not False or baseline['filter'] != ORIGINAL:
+-        raise RuntimeError('authored two-predicate Inside false baseline changed')
++    if baseline['holder'] != ORIGINAL:
++        raise RuntimeError('authored holder baseline changed')
+     expected = copy.deepcopy(ORIGINAL)
+     known_write, uncertain = False, False
+ 
+     def check(result):
+         if any(result[name] != value for name, value in identity.items()):
+             raise RuntimeError('owned admission/current/character changed')
+-        if any(result['before'][name] != baseline[name] for name in ('retained', 'effective', 'holder', 'lifetime')):
++        if any(result['before'][name] != baseline[name] for name in ('retained', 'effective', 'filter', 'lifetime')):
+             raise RuntimeError('held complete player, holder or lifetime authority changed')
+-        if result['before']['filter'] != expected:
++        if result['before']['holder'] != expected:
+             raise RuntimeError('before-filter differs from last completed write')
+ 
+     try:
+-        for label, inside in [('A-false-control', False), ('B-true', True), ('C-false-restored', False)]:
+-            guard(expected['Predicates'][1]['Inside'], True)
++        for label, inside in [('A-reference-control', False), ('B-null-filter', True), ('C-reference-restored', False)]:
++            guard(expected['Filter'] == NULL, True)
+             uncertain = True
+             result = request(label, 'publish', inside)
+             uncertain, known_write = False, True
+             check(result)
+             wanted = copy.deepcopy(ORIGINAL)
+-            wanted['Predicates'][1]['Inside'] = inside
++            wanted['Filter'] = copy.deepcopy(NULL if inside else REFERENCE)
+             if result['committed'] != wanted:
+-                raise RuntimeError('completed write changed more than Inside')
++                raise RuntimeError('completed write changed more than holder Filter')
+             expected = wanted
+             await_native(label, inside, True)
+             measure(label, inside, True)
+         return dict(identity=identity, original=ORIGINAL,
+-                    scope='Sole fixed Inside Boolean. Original wire/native/Shielded images decide result; no automatic visual acceptance.')
++                    scope='Sole fixed holder Filter reference. Original wire/native/Shielded images decide result; no automatic visual acceptance.')
+     finally:
+         cleanup = dict(required=known_write or uncertain, publication_uncertain=uncertain, wrote=False)
+         try:
+@@ -114,11 +117,11 @@
+ 
+     def request(label, action, inside=None):
+         nonlocal identity, publication_started
+-        item = dict(scope='activity', domain='volume_filter_inside', expected_session_id=args.session,
+-                    catalog='crotas-end', registry=0xF72ADF7F, family=33, sensor_name='of_cleared',
+-                    baseline_id='VOLUME001-' + args.case + '-original', case_id='VOLUME001-' + args.case + '-' + label, action=action)
++        item = dict(scope='activity', domain='holder_filter', expected_session_id=args.session,
++                    catalog='crotas-end', registry=0xF72ADF7F, family=24, sensor_name='ho_invulnerable',
++                    baseline_id='HOLDER001-' + args.case + '-original', case_id='HOLDER001-' + args.case + '-' + label, action=action)
+         if inside is not None:
+-            item.update(field='/Inside', value=inside)
++            item.update(field='/Filter', value=NULL if inside else REFERENCE)
+         path = case / (label + '-receipt.json')
+         if action in ('publish', 'restore'):
+             publication_started = True
+@@ -144,7 +147,7 @@
+         index += 1
+         directory.mkdir()
+         path = directory / 'observation.json'
+-        process = common.docker(['python3', '/run/evidence/tools/read_crota_volume_inside.py',
++        process = common.docker(['python3', '/run/evidence/tools/read_crota_holder_filter.py',
+                                  '--pid', str(qualification['pid']), '--start-ticks', str(qualification['start_ticks']),
+                                  '--guardian', str(qualification['guardian']), '--character', '0x' + qualification['character'],
+                                  '--inside', str(int(inside or False)), '--output', common.guest(path)])

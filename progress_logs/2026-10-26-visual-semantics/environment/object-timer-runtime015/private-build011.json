@@ -1,0 +1,51 @@
+{
+  "start": 1793415711.3797371,
+  "helper_digest": "5f65e4f1c28dd7540cc03defbc1e162b46a4f05329aa0cebaef8b0e2864a5eb3",
+  "private_files": {
+    "v2/internal/bap/visual_semantics_object_timer006.go": "5f65e4f1c28dd7540cc03defbc1e162b46a4f05329aa0cebaef8b0e2864a5eb3",
+    "v2/internal/bap/visual_semantics_probe_fixture.go": "57430345423c2c047a646982f54463a8ebfab31b08ecea029d58f86bae3ce6a7",
+    "v2/internal/bap/visual_semantics_object_timer_idle015_test.go": "7f19f7681f245dd1283605fe24b4fc5d731ae651f8d069c7d287abc9dc612df3"
+  },
+  "operations": [
+    {
+      "label": "focused-tests",
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "-count=1",
+        "-run",
+        "^TestEnvironmentObjectTimer",
+        "./v2/internal/bap"
+      ],
+      "start": 1793415711.3804297,
+      "end": 1793415774.8202837,
+      "exit_code": 0,
+      "stdout": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t19.696s\n",
+      "stderr": ""
+    },
+    {
+      "label": "build",
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/object-timer-build011/d1-v2-server-object-timer011",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "start": 1793415775.169878,
+      "end": 1793415793.309376,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "production_files_changed": 0,
+  "scope": "Remove only unsupported Goal.Index32 eligibility; retain settled phase/current/lifetime/publication/owner and full captured Goal pin. One exact read-only case alias, raw load observation; no mutation alias or TTL change.",
+  "all_passed": true,
+  "end": 1793415793.43754,
+  "binary_sha256": "4770e7b0ba18c51acfd2150d01bb85ffac6c73441a412dd1df54ecfd360e04c5"
+}

@@ -1,0 +1,95 @@
+{
+  "actual_image": "e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+  "network": "none",
+  "GPU": false,
+  "controls": [
+    {
+      "file": "test_request027.py",
+      "result": {
+        "status": "PASS",
+        "count": 30,
+        "controls": [
+          "A: explicit Boolean whole-stage receipt with Go null fields",
+          "A: separate Boolean stage and index request, actual Go echo/all siblings",
+          "A: zero request on wrong-map-value",
+          "A: zero request on wrong-map-type",
+          "A: zero request on live-avatar",
+          "A: zero request on blocked",
+          "A: zero request on stale",
+          "A: zero request on wrong-native-index",
+          "A: zero request on wrong-entry-value",
+          "A: zero request on wrong-entry-key",
+          "A: zero request on changed-session",
+          "A: no acceptance/resend on uncertain",
+          "A: no acceptance/resend on wrong-source",
+          "A: no acceptance/resend on sibling-change",
+          "A: no acceptance/resend on wrong-echo",
+          "B: explicit Boolean whole-stage receipt with Go null fields",
+          "B: separate Boolean stage and index request, actual Go echo/all siblings",
+          "B: zero request on wrong-map-value",
+          "B: zero request on wrong-map-type",
+          "B: zero request on live-avatar",
+          "B: zero request on blocked",
+          "B: zero request on stale",
+          "B: zero request on wrong-native-index",
+          "B: zero request on wrong-entry-value",
+          "B: zero request on wrong-entry-key",
+          "B: zero request on changed-session",
+          "B: no acceptance/resend on uncertain",
+          "B: no acceptance/resend on wrong-source",
+          "B: no acceptance/resend on sibling-change",
+          "B: no acceptance/resend on wrong-echo"
+        ],
+        "actual_connections_writes_launches": 0
+      }
+    },
+    {
+      "file": "test_sample027.py",
+      "result": {
+        "status": "PASS",
+        "count": 6,
+        "controls": [
+          "empty: exact typed observation",
+          "false: exact typed observation",
+          "true: exact typed observation",
+          "wrong-source: refusal",
+          "over-capacity: refusal",
+          "changed-entry: refusal"
+        ],
+        "native_writes_calls": 0
+      }
+    },
+    {
+      "file": "test_window027.py",
+      "result": {
+        "status": "PASS",
+        "count": 8,
+        "controls": [
+          "A/held-down: separate stage/read/death/index,0or1publication,healthyclient retained",
+          "B/recreated: separate stage/read/death/index,0or1publication,healthyclient retained",
+          "A/wrong-staged-map: separate stage/read/death/index,0or1publication,healthyclient retained",
+          "B/changed-lifecycle: separate stage/read/death/index,0or1publication,healthyclient retained",
+          "B/uncertain: separate stage/read/death/index,0or1publication,healthyclient retained",
+          "B/observer-refusal: separate stage/read/death/index,0or1publication,healthyclient retained",
+          "B/wrong-dead-map: separate stage/read/death/index,0or1publication,healthyclient retained",
+          "B/parameter-uncertain: separate stage/read/death/index,0or1publication,healthyclient retained"
+        ],
+        "actual_guest_connections_writes_launches": 0
+      }
+    }
+  ],
+  "pins": {
+    "stage027.py": "ada39cb0b9d3054ad181907c04e42ee67ea7a48d4d679180f155ebaa0511cc4b",
+    "sample027.py": "07646cf2c35a7659e18108247d81ace163be959ecce1d72881d6ac9ecb73bcb5",
+    "request027.py": "0e5f9695f579be72ccb722aa49185ce96d41c8fef1c6925c1a46b8576a7663a0",
+    "window027.py": "2f590bbf6fe54df604d0a1493a082bc5c62ba0f9ceae729d5193165666ce33a2",
+    "test_sample027.py": "18d222790521558da3fe2afa86d6b6df0adf6f2dfda68bb3e8324a2867b0589c",
+    "test_request027.py": "e93804bde8b907f0373ee031b3d748615077decf6a2e67fef5f5606b03fbe4d6",
+    "test_window027.py": "de78b107c4a15905862712d0d0c921ec489876d1dc1435308e7d0a89307587bc",
+    "request026.py": "61b04516e0a1931ccbd3af8f94fc4cc2f0d9841ecf12547fb64c02d7fe935a7e",
+    "read_eligibility023.py": "d342558ffa59d3b87ef42f6ca5fe292f73851f7562c57e0d2668439366429fdd",
+    "sample023.py": "80f114e886b72e4fa1d1c36ed81b8e00586c181947357479065be1def15935d5"
+  },
+  "runtime_or_field_requests": 0,
+  "unchanged_server_binary_sha256": "aeef9ea8c48413211eedf3ad7538b2dbdbae3d2d5cc5ab97a495acffbd815ca3"
+}

@@ -1,0 +1,14 @@
+{
+  "time_unix": 1793118577.9659994,
+  "failed_container_preserved": "d1-visual-semantics-presentation-rewards001-20261027-server",
+  "new_container": "d1-visual-semantics-presentation-rewards001a-20261027-server",
+  "id": "f8bdd0827261f4d7a2b85a6f41e772d6f80755efbc561372fc86b2d538093eb2",
+  "failure": "Address assignment refused before trace mkdir or server exec; initial clone omitted baseline CapAdd.",
+  "correction": "Clone baseline CapAdd/CapDrop and ShmSize as well as unchanged image/env/user/workdir/binds/security options; no new capability beyond existing owned baseline.",
+  "baseline_CapAdd": [
+    "CAP_NET_ADMIN"
+  ],
+  "baseline_CapDrop": null,
+  "trace_created": false,
+  "field_requests": 0
+}

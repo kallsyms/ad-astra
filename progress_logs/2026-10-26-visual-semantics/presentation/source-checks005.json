@@ -1,0 +1,87 @@
+{
+  "status": "focused_tests_passed_pending_root_build_review",
+  "baseline_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "baseline_files_checked": 3489,
+  "changed_baseline_files": [
+    "v2/internal/bap/server.go"
+  ],
+  "new_private_files": [
+    "v2/internal/bap/visual_semantics_probe_fixture.go",
+    "v2/internal/bap/visual_semantics_probe_fixture_test.go",
+    "v2/internal/bap/visual_semantics_public_map_fixture.go",
+    "v2/internal/bap/visual_semantics_public_map_fixture_test.go"
+  ],
+  "generated_decoder_pycache": {
+    "tools/__pycache__/analyze_bap7b_capture.cpython-312.pyc": {
+      "bytes": 22580,
+      "sha256": "a20022a71323396d08e8b090c4eb6af4303e3599c6e714cefdce330fba40f8d6"
+    },
+    "tools/__pycache__/analyze_story_sensors.cpython-312.pyc": {
+      "bytes": 10137,
+      "sha256": "a0a72934884d8c2fc14fb3c106f697bb0a4d5687018f19a43997819047ac8de5"
+    },
+    "tools/__pycache__/decode_bap_schema_bits.cpython-312.pyc": {
+      "bytes": 45442,
+      "sha256": "851af70bbb6caa52c3f88a31018972a87b4ce22ab82d392580384eed74f70dc4"
+    },
+    "tools/__pycache__/offline_schema_record.cpython-312.pyc": {
+      "bytes": 4389,
+      "sha256": "ba6c24c57cd0b75d4acf452e43a75b72028f9ec00fb695ed7a889f84fa5ad1c0"
+    },
+    "tools/__pycache__/resolve_bap7b_descriptors.cpython-312.pyc": {
+      "bytes": 40293,
+      "sha256": "43e0652abc1225aa2630783c82eee2542c79908dcd8678a7457a660e32535323"
+    },
+    "tools/__pycache__/rpcs3ctl.cpython-312.pyc": {
+      "bytes": 152749,
+      "sha256": "9dd4da4b3f3cf73f6f651b7d7a4d9b037985345c558fba8afc2d1f7f45f94c25"
+    },
+    "tools/__pycache__/verify_bubble_roundtrip.cpython-312.pyc": {
+      "bytes": 20257,
+      "sha256": "20d225f8b35e03c9421f5cc1270529729cf8af369baf68a66256f8f0ba11adc9"
+    }
+  },
+  "files": {
+    "v2/internal/bap/server.go": {
+      "bytes": 74022,
+      "sha256": "82a3a1308ef307d2309c20b110d40b3529c8711de83315ef014912479e8b486c"
+    },
+    "v2/internal/bap/visual_semantics_probe_fixture.go": {
+      "bytes": 18062,
+      "sha256": "9159b76fc905b7a6116d9a8fe6e552c6875fd0c0695bf6408b03830ff9ba26e3"
+    },
+    "v2/internal/bap/visual_semantics_probe_fixture_test.go": {
+      "bytes": 4970,
+      "sha256": "e0d3e9ff87a3abdb5a6283d3ddd3fc6554526ce32cf0205a5461d1d99eb85249"
+    },
+    "v2/internal/bap/visual_semantics_public_map_fixture.go": {
+      "bytes": 14298,
+      "sha256": "fcf61e065d60a235e9e4f38e687b72f4bb78228a28dff5360328e782e13b8bb9"
+    },
+    "v2/internal/bap/visual_semantics_public_map_fixture_test.go": {
+      "bytes": 11582,
+      "sha256": "a7e2515bd2737a2da0e2fc9587fe248a92394dcbb4fdc96c8877ac766a26b299"
+    }
+  },
+  "artifacts": {
+    "focused-tests001.log": {
+      "bytes": 16460,
+      "sha256": "d6213a38f3f798f82e6b6fd1f1fafea8b541e1e2c2c10d6459ee70954238a039"
+    },
+    "complete-private-overlay005.patch": {
+      "bytes": 50832,
+      "sha256": "b53adb2c133846b1ee40a6d7687c1853664a0a106a8001e7034142ce42844f5f"
+    },
+    "private-entry005.diff": {
+      "bytes": 1278,
+      "sha256": "7a1ae476804ae762f17dea1bc284e2abac17294e6aae99d4849e7683178b1e0d"
+    },
+    "native-writer-records005.json": {
+      "bytes": 153530,
+      "sha256": "0b4180099b614efdba9d72fd4570d3a354f48373535bbd61a0f77d7f029a78cb"
+    }
+  },
+  "no_server_binary_build": true,
+  "runtime_started": false,
+  "diagnostic": "Initial decoder path assertion used ordinal notation and refused before output; corrected to exact native descriptor-offset /40/0/40/c. Producer/test inputs unchanged."
+}

@@ -1,0 +1,78 @@
+{
+  "plan_id": "environment-worldtime-cold-contrast-001",
+  "status": "prepared-for-source-review; no build or runtime",
+  "canonical_case_id": "environment::ENV.FIELD.GlobalActivityState.WorldServerTime",
+  "source_ids": [
+    "sym_84a28a5c78c27d1ccbdb05b4"
+  ],
+  "hypothesis": "The source-qualified registered setup initializes the separate named time-of-day clock from the S01 absolute-time estimate. A non-aliasing cold timestamp shift should change that clock's phase; any reversible rendered lighting change must be evaluated separately.",
+  "grounding": {
+    "baseline_bundle": "worldtime-tower-readonly-root-bundle-001.json",
+    "baseline_bundle_sha256": "ec8c0568b4d6017006f11ceb063ff4585a58ec48d9c4aa290cc26fb3a418ce4d",
+    "source_receipt": "worldtime-visible-source-receipt-002.json",
+    "observed_period_seconds": 7200,
+    "observed_pause": 0,
+    "source_clock_object": "01c5a070/vtable013ee5e0/backing+4",
+    "opaque_context_selector": "80ca0afa; held raw value, not named a tag",
+    "retained_timestamp_wire_start_bit": 1055,
+    "retained_timestamp_width": 64,
+    "native_S01_cache": "Reuse unchanged native-clock-observer.py.txt selected-account resolver/opcode/process guards; no guessed core pointer."
+  },
+  "controls": [
+    {
+      "leg": "A1",
+      "world_server_time": 1793114254
+    },
+    {
+      "leg": "B",
+      "world_server_time": 1793116054
+    },
+    {
+      "leg": "A2",
+      "world_server_time": 1793114254
+    }
+  ],
+  "contrast": "B adds1800 seconds, one quarter of the observed7200-second period. A2 restores the exact original source value; no hot resend or additional offsets.",
+  "fixture": "Three fresh exact clones of stopped d366bdb5d095d19fdff525a3aeb13d881a325df3a498d3a371a79670e65d3315, same owned local-account/titan-light8 Level40/Light8. All59 tables preserved; no progression/quest/equipment changes. Same row3 profile/runtime/assets and ordinary Tower route.",
+  "private_adapter": {
+    "source": "New independent /tmp/d1-visual-semantics-20261026/environment-cold-clock-source, exact c3fa baseline. Preserve existing v5/private hot source and original baseline binary.",
+    "minimal_files": [
+      "selected_account_core.go: one private call only on fresh core, under existing Session.mu after retransmission branch and before publishing/storing selectedCore",
+      "environment_cold_clock_fixture.go: strictly parsed per-run startup fixture, typed scalar change, exact guards and append-only evidence",
+      "environment_cold_clock_fixture_test.go: independent original236-byte body/actual publication and guard tests"
+    ],
+    "reason_new_hook": "Existing final-write hot adapter requires the exact already-cached time/body. Those are unavailable before the first fresh S01. Do not guess/race that guard. Use the same typed GlobalActivityState and ordinary writer at fresh construction.",
+    "allowed_change": "Only core.Globals.WorldServerTime. Do not change InstanceTime input, clocks, seed, whole global state, renderer/audio globals, admission policy or other source fields.",
+    "guards": [
+      "Actual owned client socket IP172.30.234.20",
+      "Fresh selectedCore absent; session open; ordinary primary Tower core/empty catalog; no Ready/Started requirement before scene construction",
+      "Exact join account key4000000007bad13f and character/player key200000000ef35ec8",
+      "Service-token SHA256 df2f0196002c1448b88587f47e8547dc31f82ed09dd84f8007ed27c672057acd",
+      "ActiveActivityIndex1, semantic Insertion24(raw10-bit code25), ResourceChecksumdf967705, checkpoint-1",
+      "Canonical whole S01 body after zeroing only timestamp must hash8286ef00905a143d8624f9209908a9ef109b0092fcf8ad388368ead937c21c76",
+      "Original server snapshot must be within the per-run startup/deadline window; target displacement at most one observed period",
+      "No partial mutation on any refusal; journal original/target/body hashes and exact fresh session/join/source identity"
+    ],
+    "file": "New fixed private-only environment-cold-clock.json; previous hot request/time files remain absent. Each run gets a unique case/DB/trace/journal path and immutable fixture copy.",
+    "tests": "Original native-decoded body independently locates64 bits1055..1118. Verify only those bits can change; actual first and repeated ordinary S01 publication/reparse preserve target. Named guard failures and malformed fixture leave original typed bytes untouched. Existing focused Tower admission/publication tests remain required."
+  },
+  "native_and_visual_qualification": [
+    "Fresh custom RPCS3 process and baseline clone for each leg, with source/binary/runtime/profile hashes and ordinary native launch originals.",
+    "Unmodified native-clock-observer.py.txt reads actual selected-account cached u64, current member8 seed, instance/nonce, controller identity and separate millisecond clock; no guest calls or writes. Preserve current versus queued seed distinction.",
+    "Source service token/MissionSeed remains unchanged. Require the actual active native member8 current seed to equal A1 in B/A2 before attributing pixels to time phase. If it differs, stop and report; do not force a seed or retry until one matches.",
+    "Require period7200, paused0, exact clock/context vtables and same opaque context selector. Record three read-only phase/game-time samples per leg. Setup bypass/context gates and authored offset are not assumed; the measured phase response is itself a result.",
+    "Same qualified Plaza floor/actor pose and camera0 view(yaw1.547254,pitch0), no travel or camera-memory change. Ordinary walk/return/jump qualification then settle before captures.",
+    "Arm journals/native observer/capture batch before launch. Capture original full-frame stills and a short untouched time series at0/5/10seconds after readiness; record actual camera/root and phase for every capture.",
+    "Native S01 must decode fully; all copies carry the target. Compare timestamp-zeroed bodies across all legs, plus original full startup/lifetime packets; record fresh transport IDs instead of claiming byte-identical lifetimes.",
+    "Compare phase progression after accounting for observed native game-time. Expect roughly quarter-cycle B shift and A2 return; allow only documented finite startup timing covariates, never relabel a nonresponse as daylight disproof."
+  ],
+  "stop_conditions": [
+    "Any guard/body-digest mismatch, unknown write outcome, period/pause/selector or owner/lifetime change",
+    "Native seed unavailable/different, unqualified receiver or invalid phase data",
+    "No expected native phase contrast: seal bounded result, no offset sweep or hot retry",
+    "Raster/sky sensitivity unavailable: retain native phase result and keep visible daylight inconclusive"
+  ],
+  "interpretation": "A positive native phase contrast would qualify cold initialization separately from the old hot retained-u64 result. Reversible sky/surface/shadow changes with all controls qualified can support a scoped visual effect; the clock label, audio RTPC-like sink or unchanged frame alone cannot.",
+  "cleanup": "Stop only owned row3 emulator/server; restore launcher/profile bytes, remove private startup fixture, preserve all three closed DBs/raw traces/original frames and source/binary receipts.",
+  "approval_boundary": "Exact private diff/tests must be root-reviewed before build. No runtime for this cold contrast has started."
+}

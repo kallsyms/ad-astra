@@ -1,0 +1,94 @@
+{
+  "review_id": "root-environment-worldtime-cold001",
+  "reviewer": "root",
+  "lane": "environment",
+  "case_ids": [
+    "environment::ENV.FIELD.GlobalActivityState.WorldServerTime",
+    "environment::runtime.WorldServerTime.cold_tower_phase.001",
+    "environment::runtime.WorldServerTime.cold_tower_lighting_observation.001"
+  ],
+  "status": "verified-observational",
+  "covered_source_ids": [
+    "sym_84a28a5c78c27d1ccbdb05b4"
+  ],
+  "acceptance_scope": "Cold Tower WorldServerTime A/B/A2 produces the predicted quarter-cycle native phase displacement and visible day/night/day correspondence. Natural scene seeds differ; held-seed causal design failed.",
+  "source_coverage_limit": "Qualified ordinary Tower clock and these three cold admissions only; final renderer/solar ownership and seed influence remain unresolved.",
+  "evidence": [
+    "environment/worldtime-cold-root-review-bundle-001.json",
+    "environment/worldtime-cold-observation-result-001.json",
+    "environment/worldtime-cold-root-independent-review001.json"
+  ],
+  "independent_review": [
+    "Verified48 downloaded originals/receipts against57-file immutable manifest SHA106e0cb3e58d3a5a04e42f3c0bebba43045fa6fd1e188d4a9cc930e70436a66d; no claim of separately reviewing omitted large logs.",
+    "Viewed original A1 qualified10s, B teardown and A2 10s PNGs: warm sky/surfaces, starry blue sky/lit stairs, then warm return. Camera angles/quaternion held and positions differ by only13.6 micrometers.",
+    "Independently decoded all six original S01 bodies with pristine80800b8f,1888bits each. Only bits1108/1109/1110/1114/1115 change within WorldServerTime; A1/A2 bodies exact. Timestamps1793114254/1793116054/1793114254.",
+    "Independently recomputed phase from original native float words and game time: period7200, paused0; quarter-cycle residual0.0824394game seconds, restoration residual-0.537449seconds.",
+    "Reviewed stopped runtime and restoration receipt; master/profile unchanged and fixture requests removed."
+  ],
+  "not_claimed": [
+    "Seeds3072576437/994213552/981140430 differ. This is not held-seed causal lighting proof.",
+    "No arbitrary epoch field semantics, universal7200period, final solar/render accessor or authored-definition identity.",
+    "No new gameplay completion, reward or progression pass."
+  ],
+  "independent_computation": {
+    "decoded": {
+      "A1": [
+        {
+          "frame": 175,
+          "timestamp": 1793114254,
+          "bits": 1888,
+          "sha256": "f8e0d909fe939d9e74954b60e61bc602f012133400234102d59af5166d205586"
+        },
+        {
+          "frame": 273,
+          "timestamp": 1793114254,
+          "bits": 1888,
+          "sha256": "f8e0d909fe939d9e74954b60e61bc602f012133400234102d59af5166d205586"
+        }
+      ],
+      "B": [
+        {
+          "frame": 119,
+          "timestamp": 1793116054,
+          "bits": 1888,
+          "sha256": "3860d06a08a47685e726f826f4d2912e2efc2a18ee1d3b5429bf6efe9b0b011a"
+        },
+        {
+          "frame": 216,
+          "timestamp": 1793116054,
+          "bits": 1888,
+          "sha256": "3860d06a08a47685e726f826f4d2912e2efc2a18ee1d3b5429bf6efe9b0b011a"
+        }
+      ],
+      "A2": [
+        {
+          "frame": 119,
+          "timestamp": 1793114254,
+          "bits": 1888,
+          "sha256": "f8e0d909fe939d9e74954b60e61bc602f012133400234102d59af5166d205586"
+        },
+        {
+          "frame": 211,
+          "timestamp": 1793114254,
+          "bits": 1888,
+          "sha256": "f8e0d909fe939d9e74954b60e61bc602f012133400234102d59af5166d205586"
+        }
+      ]
+    },
+    "normalized": {
+      "A1": [
+        0.647590483294593,
+        0.6475924372673034,
+        0.6475944283273485
+      ],
+      "B": [
+        0.8976058782471551
+      ],
+      "A2": [
+        0.6475158953666686,
+        0.6475178090731303,
+        0.6475197826491462
+      ]
+    }
+  }
+}

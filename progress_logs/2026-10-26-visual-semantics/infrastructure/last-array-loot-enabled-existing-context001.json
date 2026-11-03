@@ -1,0 +1,131 @@
+{
+  "id": "infrastructure.last_array_loot_enabled_existing_context001",
+  "created_utc": "2026-10-29T00:51:15.397537+00:00",
+  "purpose": "Bounded existing-context handoff to presentation for parent-assigned offline preparation; no new runtime, build, extraction or inventory edits.",
+  "owner": "presentation private plan/source; actors canonical field ownership",
+  "source_ids": [
+    "sym_f8ef09182b8231b9710aafbd"
+  ],
+  "case_ids": [
+    "actors::go.bap.LootSensorState.Enabled"
+  ],
+  "controller": {
+    "activity": 169,
+    "key": "ead551eb:35:6",
+    "name": "cosmo_m4_phase00_array.obj_m4_o1b._loot",
+    "runtime_class": "808026c1",
+    "definition": "80cb97e9/808024d9",
+    "authority": "80802317",
+    "sense": null,
+    "drop_entity": "80cc0124",
+    "component": "80aa9b9f",
+    "callback": "80cc0301",
+    "activity_hash": "36cb8de3",
+    "pickup_target": "da728072",
+    "combatant_selector": "f0b819f4"
+  },
+  "typed_writer": {
+    "existing": "v2/internal/bap/story_command_state.go:LootSensorState.record(reset)",
+    "ordinary_producer": "v2/internal/bap/last_array.go:lastArrayLoot(enabled)",
+    "body": "reset bit, authority bit, Enabled bit, typed SensorReference, signed32 Unknown0C; native16B authority",
+    "held": "Source canonical null and captured Unknown0C0; primary stream, controller identity, source eligibility and authored phase held. Only Enabled is the proposed control.",
+    "qualification_limit": "Existing serialization is grounded. No F35Enabled private handler/domain has been built for this next trial; owner must validate its actual writer and new meaningful guards. No seven-field or generic-framework expansion."
+  },
+  "primary_chain": [
+    "Native F35 definition+48/+4c/+50 supplies entity/activity/target; c8bc8c..c8bfac constructs the physical drop.",
+    "Drop initial80802725 receives hashes at+8/+c; c89900 copies them into runtime808029e9+1c8/+1cc.",
+    "Actual consume entry c89a54 passes those hashes to d0ea24, then latches/removes the drop.",
+    "Producer resolves registered GUID421f2f2b/class80800cb6 and publishes its typed payload; callback method numbers remain uninterpreted beyond this proved consume path.",
+    "Actual world C12[2863] frame2474/time1791715492.9223871 carries complete78B inner/74B typed body, selected2000000011f35ec8, targetda728072, map0;588bits+4zero padding. This is actual pickup evidence, not a generic0259 or kill-to-credit alias."
+  ],
+  "actual_original_pickup": {
+    "frame": 2474,
+    "connection": 4,
+    "time": 1791715492.9223871,
+    "inner_bytes": 78,
+    "inner_sha256": "27d21befb092fa4eaf24582af9cf79f60e4f2cca1c7b5bbec0c48cd25945d0c1",
+    "body_sha256": "57285928646804ed1d6bd871802bb1c30942ce8b85a4c07777c9067c1fdea36c",
+    "consumed_bits": 588,
+    "zero_padding_bits": 4
+  },
+  "historical_fixture_provenance": {
+    "initial_trial_path": "epyc2:/home/nickgregory/d1-strikes-20261008/story-trials/lastarray169-normal-20261011/server.sqlite",
+    "initial_sha256": "0d77117db87ebe777b90b66bd3db3d7a8f5917ac9d2ec2a84e3779f32f56e8a2",
+    "initial_recipe": "Original baseline clone all49 tables unchanged; no mission/account/loadout edits in first-drop-build receipt.",
+    "later_earned_chain": "Native-completion independent review accepted three genuine pickups followed by combat/Ghost deployment/waves/finish, XP/history and return. Guarded travel/aim plus bounded player health/super/inactivity assistance disclosed; no enemy vitality edit.",
+    "current_fixture_status": "Exact historical pre-pickup DB freshly exists unchanged on epyc2. It may be a source for an exclusive owned clone after plan review; no current7950 source copy/profile or runtime is prepared by infrastructure.",
+    "fresh_read_only_confirmation": {
+      "host": "epyc2",
+      "path": "/home/nickgregory/d1-strikes-20261008/story-trials/lastarray169-normal-20261011/server.sqlite",
+      "bytes": 48336896,
+      "sha256": "0d77117db87ebe777b90b66bd3db3d7a8f5917ac9d2ec2a84e3779f32f56e8a2",
+      "mtime_ns": 1791702381872945551,
+      "hash_size_mtime_stable": true,
+      "mutations": []
+    }
+  },
+  "positive_gate": "Before measured Enabled treatment, actual eligible source kill must yield a visibly readable Ghost drop and genuine ordinary walking pickup with exact typed incident/selected guardian. Ordinary kill alone, no drop, or guessed counter is insufficient.",
+  "discriminating_measurement": "Only after that positive gate, compare Enabled on/off/restored with source-qualified equivalent fresh eligible opportunities, full native F35 authority readback and a stable recover_ghosts phase. Physical-drop presence is the primary oracle. Irreversible kills, pickup progress and HUD counters must be disclosed; do not label unequal cohorts or a missing drop alone causal.",
+  "stop_conditions": [
+    "No positive eligible drop/pickup: stop as setup/readiness only.",
+    "No equivalent fresh opportunity or stable phase: do not sweep enemies, force sensors or infer Enabled sensitivity.",
+    "Any uncertain private write: preserve uncertainty, stop and use existing authored cleanup; no blind retry."
+  ],
+  "do_not_research_again": [
+    "Do not reopen the earlier source-only boundary report\u2019s superseded claim that169 pickup ingress is unresolved; the later captured source-contract and accepted completion supplied that join.",
+    "First-drop-build receipt predates actual pickup acceptance; use it for fixture/source provenance, not final dynamic proof.",
+    "No universal Reaver no-drop rule, Unknown0C recovery count, capacity8 equals required pickup count, or callback-number meaning.",
+    "No Source-field/Ishtar184/catalog/parent promotion from this Enabled-only plan."
+  ],
+  "references": [
+    {
+      "path": "v2/internal/bap/story_command_state.go",
+      "sha256": "5a5fe92ea8cd485240434d49c6d0912a5b9d3dc5b309cef3d47c03d105653cf2"
+    },
+    {
+      "path": "v2/internal/bap/last_array.go",
+      "sha256": "f571ec6463e6d17f47c7cd0782efeb96b1b059dfa151af872fc5cb508df147f2"
+    },
+    {
+      "path": "v2/internal/game/scripts/last_array.js",
+      "sha256": "b8f7cf48f46da3fac44c3ae38a477578a32f11b5a5d53093eacb58e51fa65ac4"
+    },
+    {
+      "path": "captures/ps3/analysis/20261011-last-array-drop-pickup-producer/source-contract.json",
+      "sha256": "b37310f5508e3a5088ed09dabed687841f7df97d5126f55cc0e3fa13876881a1"
+    },
+    {
+      "path": "captures/ps3/analysis/20261011-story-family35-shared-boundary/native169-first-pickup-inner-envelopes.json",
+      "sha256": "1c78bcd0495154a4cbab802bc9f170057a1cabcc2436ed51a757f1a2a94b46e8"
+    },
+    {
+      "path": "captures/ps3/analysis/20261011-story-family35-shared-boundary/source-and-consumer-boundary.json",
+      "sha256": "5969a12c17fa13404cc7b663755e49cb6c03b1d4ac3f9c66c20910299ce17a61"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261011-last-array-first-drop-build/receipt.json",
+      "sha256": "224315221e187b10c9038f39761ca8646fd98d373b8c36f717f28df449320567"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261011-last-array-native-completion/independent-review.json",
+      "sha256": "7d85dad65e6b8889784b3238ac53066f5e70577a0c2dfb5fd3e67d7e193bd8f2"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/readiness-next-distinct-controls001.json",
+      "sha256": "202503bbf9a520596093304184262796bfd1e9327f187a4bc05d3f4dca1aba2e"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261011-last-array-pickup-normal-preparation/receipt.json",
+      "sha256": "14f271ced6707133b168c81b4be0846240285826560595fd22def2f95363a836"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261011-last-array-pickup-normal-preparation/independent-release.json",
+      "sha256": "0bd2e0cc03eef32b8c3550b2b28a4c0c97eee720aa9019daa9de8abe1ecadb37"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261011-last-array-pickup-normal-preparation/stopped-preparation.json",
+      "sha256": "c1b71d6d9f8af356635c34c1d4aee2cc8c1753463999dcefa0d8ef429e81f53b"
+    }
+  ],
+  "upstream_gate_still_to_qualify": "Retained c8bc8c..c8bfac spawn-state window proves downstream construction/capacity, not the upstream Enabled victim-death gate or exact victim+0c eligibility comparison. A Vandal label/regular model is insufficient. Presentation owns a bounded existing-source caller/authority/eligibility check before any negative no-drop inference."
+}

@@ -1,0 +1,246 @@
+{
+  "id": "F37-actual-carry-land-result212",
+  "cases": [
+    {
+      "case_id": "actors::go.bap.PassengerSensorState.Actor",
+      "owner": "actors/inventory.json#/fields/161",
+      "source_id": "sym_90edfe1e742665182b409d8a"
+    },
+    {
+      "case_id": "actors::go.bap.PassengerSensorSense.Actor",
+      "owner": "actors/inventory.json#/fields/164",
+      "source_id": "sym_2e32822f0e3abec3a10e6625"
+    }
+  ],
+  "proposed_grade": "O",
+  "conclusion": "In this fixed installed Lair F37 context, the ordinary authority Actor selected Walker passenger F2:4 while the separately authored carrier was Skiff F2:6; the client sensed the same passenger then null, and continuous originals show that Skiff carrying and then releasing the Walker to the road. Observational role association only.",
+  "actual_route": {
+    "registry": "634863c2",
+    "sensor": "F37:21",
+    "authority_type": "80802213",
+    "sense_type": "8080228d",
+    "component_runtime": "808026e2",
+    "component_definition": "80802b4d",
+    "authored_carrier": "634863c2:F2:6",
+    "selected_passenger": "634863c2:F2:4",
+    "source_role": [
+      "GUIDc941bba0\u2192runtime typeobject01bd4728/global018f1ef0\u2192registry18bfe14+d2c\u2192four-method table0136e8e0. OPDs selectC8CE48,C8CEA4,C8CF44,C8D3D8. This is the actual F37 component, separate from F2 cohort256144/256788.",
+      "Authority-typedC8CE48 passes an80802213 pointer intoC8CC58. That helper compares new state+4 with cached component+10c using full registry/family/index equality. For an old valid F2 ref it resolves that referenced actor and calls258DC0 with null. For a new valid F2 ref it resolves the NEW referenced actor, then calls258DC0 with component definition+44.",
+      "258DC0 writes that supplied carrier reference to the REFERENCED F2 actor at+a18/+a1c. Thus the received reference selects the passenger; the fixed authored definition supplies its carrier. This is a concrete cross-object binding side effect, not merely schema storage or another same-offset inference.",
+      "UpdateC8D3D8 obtains its12-byte selected input via1DE520, compares scalar0 with cached component+108 and skips an equal scalar. On a changed input it separately resolves definition+44 and authority+4, calls existing physical/actor attachment helpers, and retains/cache-copies the new scalar/ref only on its accepted branches. No universal completion/timing meaning is assigned to scalarUnknown00.",
+      "Sensed exporterC8CEA4 constructs an8080228d typed reference to this component+108. Its Actor therefore describes the cached passenger reference, with separate sensed ownership; no actual new C06 report or visual effect is claimed by this source pass."
+    ]
+  },
+  "fixture": {
+    "earned_prefix3152": "Original earned strike/arrival/blast/2 snapshot; normal current OpenDefinition binder metadata and reconciled character baseline067 explicitly disclosed in preparation111/baseline068; no injected live arrival, completion or reward event.",
+    "timing_control": "Private dedicated hold of the ONE original whole encounter.activate command until begin204; then ordinary implementation supplies scalar and Actor together. This is a test timing control, not an isolated Actor perturbation.",
+    "startup": "Exact cold initial16/EmptyDefinitionHash; actual localIP/account binding and ordinary Ready/Started/player clock. Source177 actual-mode controls passed; prior3151/binding122/hash154 refusals preserved.",
+    "later_earned_state": "Original later-earned40/335 character/items/129awards retained; no rewind/regrant. One actual death during observation1to2; normal live squad/Walker reports advance runtime state."
+  },
+  "request_publication": {
+    "one_begin_request": true,
+    "session": "activity-ef0c017d-8878-4527-88ce-a29f130280a9",
+    "whole_existing_authored_command": true,
+    "sequence": [
+      [
+        0,
+        {
+          "registry": "811c9dc5",
+          "family": -1,
+          "index": -1
+        }
+      ],
+      [
+        1,
+        {
+          "registry": "634863c2",
+          "family": 2,
+          "index": 4
+        }
+      ],
+      [
+        2,
+        {
+          "registry": "811c9dc5",
+          "family": -1,
+          "index": -1
+        }
+      ]
+    ],
+    "whole_S05_frames": 222,
+    "whole_F37_records": 5,
+    "all_F37_body_bits_consumed": true,
+    "write_metadata": [
+      {
+        "frame_order": 1320,
+        "frame_ts": 1793640591.8134267,
+        "context": 186,
+        "conn_index": 1
+      },
+      {
+        "frame_order": 1402,
+        "frame_ts": 1793640601.9761195,
+        "context": 191,
+        "conn_index": 1
+      }
+    ],
+    "native_C06": {
+      "complete_decoded_batches": 923,
+      "failures": [],
+      "matching_reports": 2,
+      "line1": 1326,
+      "attach_sense_time": 1793640592.293151,
+      "line2": 1409,
+      "release_sense_time": 1793640604.482825,
+      "scope": "Actual C06 full parser output retains schema fields for sensed scalar1/passenger4 and2/null; export role from422."
+    }
+  },
+  "native_reader": {
+    "qualified_preactivation_samples": 2,
+    "postactivation_limit": "44 weak full generation counter refusals; F2+2e0 pair remained0/0 despite visible instantiation. Five later camera/lifetime refusals. Partial authority/cache diagnostics are retained but did not reach final lifetime fence, so are not wholly qualified cache/entity/parent samples.",
+    "diagnostic_transition": "Sample001 authority/cache1/passenger4; sample011 authority2/null while cache1/passenger4; sample013 both2/null. Actual C06 separately confirms sensed outputs.",
+    "engine_parent_unresolved": true,
+    "no_generation_relaxation": true
+  },
+  "visual": {
+    "originals": [
+      {
+        "host": "a7950x",
+        "path": "/run/user/1000/d1-f37-walker111-234/window/window204/original-010.png",
+        "archive_member": "run/user/1000/d1-f37-walker111-234/window/window204/original-010.png",
+        "bytes": 880594,
+        "sha256": "fb9e3d9d5dd6f37eff6b8d7e0098683c9f2e2d124515522201e638f88510149a",
+        "local_review_copy": "/tmp/f37-at10.png"
+      },
+      {
+        "host": "a7950x",
+        "path": "/run/user/1000/d1-f37-walker111-234/window/window204/original-022.png",
+        "archive_member": "run/user/1000/d1-f37-walker111-234/window/window204/original-022.png",
+        "bytes": 862728,
+        "sha256": "ebefc88637d6fc7d8ed0f0ba2a6548677c5540317a6e54448d8852bf5bc7ed9e",
+        "local_review_copy": "/tmp/f37-at22.png"
+      }
+    ],
+    "continuous_clip": {
+      "path": "/run/user/1000/d1-f37-walker111-234/window/window204/continuous.mkv",
+      "archive_member": "run/user/1000/d1-f37-walker111-234/window/window204/continuous.mkv",
+      "duration_seconds": 51.433,
+      "bytes": 26005858,
+      "sha256": "034c51dbe0cbabfe8b344454549d6906f8a86962d9b18752ab56d631b251aa6f"
+    },
+    "observation": "010: Walker visibly suspended beneath carrier Skiff;022: same ordinary sequence has Walker on road. Video continuous; incoming enemy fire/death late in window."
+  },
+  "assistance": {
+    "owned_vitality": "20x limits65/65/85/85\u21921300/1300/1700/1700 with ordinary guardian guards; bounded refresh, known-floor guarded hop and verified digital+analog+combined activity probe.",
+    "closure": "After camera/lifetime loss, restore205 refused rather than writing. Standard native stop206/status207 destroyed temporary memory; both CIDs PID0/OOMfalse; no controller/assist/recorder remains."
+  },
+  "held": {
+    "characters_items_all_quest_tables_activity_awards": true,
+    "mission_completion_or_reward_recredit": false,
+    "proof": "actual-DB211.json;58-table comparison with only auth/session/resource sequences and live mission lifecycle tables changed"
+  },
+  "evidence": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/source177.json",
+      "bytes": 465718,
+      "sha256": "6299b114f5eaf70ce2d8218f88c31e1f935c74944017a58cb8b04e0d2637d90f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/preparation111.json",
+      "bytes": 29447,
+      "sha256": "aa2d56ba00b62ead789cc0a8b6107372ea8ee58560e1e6a578df8dc27f2446a6"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/baseline-audit068.json",
+      "bytes": 74513,
+      "sha256": "ba342d72505069274df0919d6c1527aad8da815a5e80e07f525ca91fceef7dbe"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/source022.json",
+      "bytes": 14386,
+      "sha256": "103c4ba94e805b61edeca27b5e1b664020749f568572cd778889132e3b52ae71"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/qualification204.json",
+      "bytes": 1049,
+      "sha256": "47445031efc445c80d2599b80cece49ea01873ea304eee18856f8c8e07c7c39f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/window204.json",
+      "bytes": 22237,
+      "sha256": "84a57c8c373f710613804c42efb0e9ce30fee92edbaa6ffdc7f43df1dc10a05e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/decode_actual209.py",
+      "bytes": 4241,
+      "sha256": "4f3aa1245c125b39a802522c453656ab8ff6230c493223ea3badde42b47b90f2"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/actual-selected209.json",
+      "bytes": 154638,
+      "sha256": "af8c9b89c60a989846657c48694d0c99c9523387d07bce5b83cf1f7bc00bf7ef"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/actual-native209.json",
+      "bytes": 214166,
+      "sha256": "25776e4b1b23ba81760857c3721015abca99784a563df88c3a368de3f364f913"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/actual-sense209.json",
+      "bytes": 3015,
+      "sha256": "826fa8a1dd392c93c20701f46bf1f6fd4c5d984f4cc446996175f7040ee591df"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/actual-DB211.json",
+      "bytes": 23283,
+      "sha256": "54c12645fd443d741e5f578833c9a3934336b80214cf4819d8af2faf3b6de37f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/closure208.json",
+      "bytes": 2952,
+      "sha256": "2af84136d3fc65b81561b0eceded48f8fd5e194d5bd79efcd0dd56de557196ec"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/archive210.json",
+      "bytes": 707,
+      "sha256": "ef5ced40377b266c310963d620a86ba87c0a33bae82d23b57ce3c06266583e91"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/passenger-reference-role422-proposal.json",
+      "bytes": 7314,
+      "sha256": "342a4a379bcedf13f9d7647961b860e828fe46b171464d49aff47881eace55f4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/passenger-reference-native-source422.json",
+      "bytes": 10970,
+      "sha256": "c5bc8e2b27cd759271973f6520a7c665cdbf3ef69c7c6dccfa6979fca959b149"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/passenger-installed-binding422.json",
+      "bytes": 3466,
+      "sha256": "b0e2374f447c36ac102fc845a764f72d9ab5120244919ec343aa6ab216a0c545"
+    }
+  ],
+  "archive": {
+    "id": "F37-essential-closed-archive210",
+    "mount": {
+      "target": "/mnt/srv",
+      "source": "192.168.1.8:/mnt/Tank/srv",
+      "fstype": "nfs"
+    },
+    "archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/equipment/lair-passenger-retained110/actual-closed210/actual-closed210.tar.gz",
+    "bytes": 119549919,
+    "sha256": "a100d705668725358952c00d7f46318318c70950ddbe480787c55300aa9d00ee",
+    "verified_members": 625,
+    "source_manifest_sha256": "7c6210bee90ddb5b03cd3c354da90b2a9ebd7e71b5e11ebe722fbdc852c11004",
+    "all_member_bytes_reread": true,
+    "scope": "Closed actual204 clip/originals/samples, actual178 trace/finalDB/closure, profile metadata and private helpers; originals retained; no deletion"
+  },
+  "limits": [
+    "Only these two existing Actor cases and fixed installed passenger/carrier role; no new case or owner edit before review.",
+    "No isolated scalar/Actor causality, alternate family/definition or universal attachment semantics.",
+    "No full engine entity lifetime/physical-parent qualification; repair receiver seam offline next.",
+    "No mission pass, earned combat, completion, reward, kill or assistance-free gameplay claim.",
+    "C06 source-native sense and original physical visual are direct observations; cache/parent diagnostic refusals do not inherit a native grade."
+  ]
+}

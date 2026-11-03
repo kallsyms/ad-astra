@@ -1,0 +1,112 @@
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+const fixturePath = "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/object-timer-build006/checkpoint5-fixture009.sqlite"
+const sourceSHA = "3a25c69555fa1cc054c916506b3ebf0871cfb4c5fca88e3c325b8fbb60dad501"
+const accountID = "local-account"
+const characterID = "titan-light8"
+
+func main() {
+	mode := flag.String("mode", "", "migrate or checkpoint, on the exact owned stopped copy")
+	path := flag.String("db", "", "exact disposable database")
+	expected := flag.String("expected-sha", "", "audited input database SHA256")
+	journal := flag.String("journal", "", "exclusive preparation journal")
+	flag.Parse()
+	if filepath.Clean(*path) != fixturePath || *journal == "" || len(*expected) != 64 || digest(*path) != *expected {
+		panic("exact owned database, audited hash and new journal required")
+	}
+	if (*mode != "migrate" && *mode != "checkpoint") || (*mode == "migrate" && *expected != sourceSHA) {
+		panic("unexpected preparation mode or preserved source")
+	}
+	out, err := os.OpenFile(*journal, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	must(err)
+	defer out.Close()
+	encoder := json.NewEncoder(out)
+	log := func(value any) { must(encoder.Encode(value)); must(out.Sync()) }
+	log(map[string]any{"phase": "before-open", "mode": *mode, "db_sha256": digest(*path), "earned_progression": false})
+	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
+	defer cancel()
+	store, err := db.Open(ctx, *path, "none")
+	must(err)
+	defer store.Close()
+	if *mode == "migrate" {
+		must(store.Close())
+		log(map[string]any{"phase": "migrated-closed", "db_sha256": digest(*path), "checkpoint_calls": 0, "inventory_calls": 0})
+		return
+	}
+	var accounts int
+	must(store.DB().QueryRowContext(ctx, "SELECT count(*) FROM accounts").Scan(&accounts))
+	if accounts != 1 {
+		panic("checkpoint preparation requires the audited single-account subset")
+	}
+	scoped, err := store.WithAccount(ctx, accountID)
+	must(err)
+	account, err := scoped.CurrentAccount(ctx)
+	must(err)
+	character, err := scoped.Character(ctx, characterID)
+	must(err)
+	if account.ID != accountID || account.SelectedCharacterID != characterID || character.RuntimeKeyHex != "200000000ef35ec8" || character.Level != 40 || character.Light != 335 || character.Power != 335 {
+		panic("preserved account, selected character or opaque fixture aggregate changed")
+	}
+	log(map[string]any{"phase": "preserved-account", "account": accountID, "character": characterID, "runtime_key": character.RuntimeKeyHex, "level": character.Level, "light": character.Light, "earned_progression": false})
+	const instance = "environment-object-timer-checkpoint5-diagnostic009"
+	previous, err := scoped.LoadGameState(ctx, instance)
+	must(err)
+	if previous != nil {
+		panic("fixture instance already exists")
+	}
+	state, err := json.Marshal(map[string]string{"owner": accountID + "/" + characterID, "activity": "crotas-end"})
+	must(err)
+	must(scoped.CommitGameState(ctx, instance, 0, state, []byte(`{"type":"disclosed-object-timer-checkpoint5-fixture"}`)))
+	at := time.Now()
+	for index, mutation := range []db.CheckpointMutation{
+		{Operation: db.CheckpointAdmit, Ordinal: -1, LaunchStartedAtUnixNano: at.UnixNano()},
+		{Operation: db.CheckpointAdvance, Ordinal: 5},
+	} {
+		receipt, fresh, err := scoped.ApplyActivityAward(ctx, db.ActivityAward{InstanceID: instance, EventID: fmt.Sprintf("timer-checkpoint-fixture-%d", index), AccountID: accountID, CharacterID: characterID, CompletedAtUnixMilli: at.UnixMilli(), Checkpoint: &mutation})
+		must(err)
+		if !fresh || receipt.Checkpoint == nil || !receipt.Checkpoint.Applied || receipt.Checkpoint.Ordinal != mutation.Ordinal || len(receipt.Items) != 0 || len(receipt.CompletedHistory) != 0 || len(receipt.Progressions) != 0 {
+			panic("unexpected checkpoint-only receipt")
+		}
+		log(map[string]any{"phase": "checkpoint-only-policy", "receipt": receipt, "earned_progression": false})
+	}
+	var ordinal int
+	var period int64
+	must(store.DB().QueryRowContext(ctx, "SELECT ordinal,period_start FROM activity_checkpoints WHERE character_id=? AND activity='crotas-end'", characterID).Scan(&ordinal, &period))
+	if ordinal != 5 || period != db.DestinyWeeklyReset(at).Unix() {
+		panic("unexpected current-week checkpoint")
+	}
+	var integrity string
+	must(store.DB().QueryRowContext(ctx, "PRAGMA integrity_check").Scan(&integrity))
+	if integrity != "ok" {
+		panic("fixture integrity failed")
+	}
+	must(store.Close())
+	log(map[string]any{"phase": "closed", "db_sha256": digest(*path), "checkpoint_ordinal": ordinal, "checkpoint_period": period, "inventory_calls": 0, "earned_progression": false})
+}
+
+func digest(path string) string {
+	data, err := os.ReadFile(path)
+	must(err)
+	sum := sha256.Sum256(data)
+	return hex.EncodeToString(sum[:])
+}
+
+func must(err error) {
+	if err != nil {
+		panic(err)
+	}
+}

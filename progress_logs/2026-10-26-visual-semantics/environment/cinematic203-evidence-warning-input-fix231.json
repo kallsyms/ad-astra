@@ -1,0 +1,35 @@
+{
+  "status": "four accepted ENV input warnings corrected for next refresh; current builders not rerun",
+  "cause": "Merger evidence_paths recognizes evidence but not runtime_evidence, so initial positive owner rows received a stale warning before root overlays.",
+  "changes": [
+    {
+      "case_id": "ENV.FIELD.CinematicSensorState.Phase",
+      "status_unchanged": "verified-causal",
+      "added_key": "evidence",
+      "warning_after": null
+    },
+    {
+      "case_id": "ENV.ENUM.CinematicPhase.CinematicPlaying",
+      "status_unchanged": "verified-observational",
+      "added_key": "evidence",
+      "warning_after": null
+    },
+    {
+      "case_id": "ENV.ENUM.CinematicPhase.CinematicStopping",
+      "status_unchanged": "verified-observational",
+      "added_key": "evidence",
+      "warning_after": null
+    },
+    {
+      "case_id": "ENV.ENUM.CinematicPhase.CinematicRetired",
+      "status_unchanged": "verified-observational",
+      "added_key": "evidence",
+      "warning_after": null
+    }
+  ],
+  "inventory_before_sha256": "d62eb71dc549755ce0d7691e1f54178c782c791910d15bc40dad626e6d014762",
+  "inventory_after_sha256": "709a6ff782f6e22e3bbdf374377691620b8fc96c81b0bdb7ea5643bb48424b4a",
+  "frozen231_sha256_unchanged": "c62390b3361f769a75c2bb62c190e3c1e8dddced91ae78d53cd53fe8424e914d",
+  "generated_master_unchanged": true,
+  "statuses_and_scopes_unchanged": true
+}

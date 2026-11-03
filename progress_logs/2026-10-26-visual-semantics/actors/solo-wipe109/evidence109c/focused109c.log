@@ -1,0 +1,39 @@
+=== RUN   TestSolo109ActualStartupRetarget
+=== RUN   TestSolo109ActualStartupRetarget/baseline-mismatched-map20
+    solo_wipe109_test.go:202: actual native Readyframe328, Startedframe429
+2026/11/03 03:06:47 INFO mission instance created instance_id=devils-lair-760355278d91ee667aa95e2a77aa04b9 owner=local-account/titan-light8
+    solo_wipe109_test.go:202: admitted socket=1 Current=&{Ordinal:16 Hash:2166136261 Index:16 Kind:0 Mode:0} pending=false handoff=false purge=false active=true
+    solo_wipe109_test.go:255: actual native Readyframe328, Startedframe429
+=== RUN   TestSolo109ActualStartupRetarget/authored-Blast-map2
+    solo_wipe109_test.go:202: actual native Readyframe328, Startedframe429
+2026/11/03 03:06:47 INFO mission instance created instance_id=devils-lair-760355278d91ee667aa95e2a77aa04b9 owner=local-account/titan-light8
+    solo_wipe109_test.go:202: admitted socket=1 Current=&{Ordinal:16 Hash:2166136261 Index:16 Kind:0 Mode:0} pending=false handoff=false purge=false active=true
+    solo_wipe109_test.go:255: actual native Readyframe328, Startedframe429
+--- PASS: TestSolo109ActualStartupRetarget (1.46s)
+    --- PASS: TestSolo109ActualStartupRetarget/baseline-mismatched-map20 (1.38s)
+    --- PASS: TestSolo109ActualStartupRetarget/authored-Blast-map2 (0.08s)
+=== RUN   TestSolo109ReadyProjectionGuards
+    solo_wipe109_test.go:275: actual native Readyframe328, Startedframe429
+2026/11/03 03:06:47 INFO mission instance created instance_id=devils-lair-760355278d91ee667aa95e2a77aa04b9 owner=local-account/titan-light8
+    solo_wipe109_test.go:275: admitted socket=1 Current=&{Ordinal:16 Hash:2166136261 Index:16 Kind:0 Mode:0} pending=false handoff=false purge=false active=true
+=== RUN   TestSolo109ReadyProjectionGuards/foreign-instance
+=== RUN   TestSolo109ReadyProjectionGuards/foreign-account-IP
+=== RUN   TestSolo109ReadyProjectionGuards/different-earned-epoch
+=== RUN   TestSolo109ReadyProjectionGuards/foreign-current-hash
+=== RUN   TestSolo109ReadyProjectionGuards/replacement-generation
+=== RUN   TestSolo109ReadyProjectionGuards/transport-readmission
+--- PASS: TestSolo109ReadyProjectionGuards (0.07s)
+    --- PASS: TestSolo109ReadyProjectionGuards/foreign-instance (0.00s)
+    --- PASS: TestSolo109ReadyProjectionGuards/foreign-account-IP (0.00s)
+    --- PASS: TestSolo109ReadyProjectionGuards/different-earned-epoch (0.00s)
+    --- PASS: TestSolo109ReadyProjectionGuards/foreign-current-hash (0.00s)
+    --- PASS: TestSolo109ReadyProjectionGuards/replacement-generation (0.00s)
+    --- PASS: TestSolo109ReadyProjectionGuards/transport-readmission (0.00s)
+=== RUN   TestF37ExactServingBindingModes
+--- PASS: TestF37ExactServingBindingModes (0.00s)
+=== RUN   TestF37ColdReferenceRejectsTravelAndForeignContext
+2026/11/03 03:06:47 INFO mission instance created instance_id=devils-lair-760355278d91ee667aa95e2a77aa04b9 owner=local-account/titan-light8
+    visual_f37_caller_test.go:376: admitted socket=1 Current=&{Ordinal:16 Hash:2166136261 Index:16 Kind:0 Mode:0} pending=false handoff=false purge=false active=true
+--- PASS: TestF37ColdReferenceRejectsTravelAndForeignContext (0.08s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	2.031s

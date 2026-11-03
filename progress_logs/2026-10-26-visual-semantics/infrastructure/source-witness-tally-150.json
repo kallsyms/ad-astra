@@ -1,0 +1,79 @@
+{
+  "root_result_reviews": 150,
+  "inputs": [
+    {
+      "path": "inventory/master-declarations.jsonl",
+      "bytes": 10957955,
+      "sha256": "3d3d441140e076eefbe4960d35be75d239c2d7073d0dc4237cbc2dfda070890b"
+    },
+    {
+      "path": "inventory/master-cases.jsonl",
+      "bytes": 6099855,
+      "sha256": "46018cdda4d57ad85c743552a5b896245536cc598bfd56790784f1a482bf62d0"
+    },
+    {
+      "path": "inventory/root-result-reviews.jsonl",
+      "bytes": 289366,
+      "sha256": "afa654778ad903395676086b966330cca84242455191bc210e26ccd94db00f53"
+    },
+    {
+      "path": "inventory/native-resource-claim-index.json",
+      "bytes": 801812,
+      "sha256": "2aa72aecd35cfbeeba9490f5dafee7e7e32d9768b377079c5fe06a0f02ee086d"
+    }
+  ],
+  "source_accounting": {
+    "production_go_declarations": 8599,
+    "remaining_required_source_classifications_or_definitions": 0,
+    "native_export_source_roles_reviewed": 127,
+    "native_export_source_roles_remaining": 0,
+    "native_export_field_occurrences": 105,
+    "native_export_named_values": 22
+  },
+  "exact_scoped_positive_citations": {
+    "all_go_ids_explicitly_cited_by_positive_root_reviews": 156,
+    "go_ids_linked_to_dynamic_eligible_candidate_cases": 1442,
+    "candidate_go_ids_with_explicit_scoped_positive_citation": 155,
+    "candidate_go_ids_without_explicit_scoped_positive_citation": 1287,
+    "without_exact_positive_by_declaration_kind": {
+      "struct_field": 1216,
+      "constant": 69,
+      "type_definition": 2
+    },
+    "by_lane": {
+      "identity": {
+        "candidate_source_ids": 100,
+        "with_explicit_scoped_positive_citation": 41,
+        "without_explicit_scoped_positive_citation": 59
+      },
+      "equipment": {
+        "candidate_source_ids": 497,
+        "with_explicit_scoped_positive_citation": 70,
+        "without_explicit_scoped_positive_citation": 427
+      },
+      "environment": {
+        "candidate_source_ids": 174,
+        "with_explicit_scoped_positive_citation": 9,
+        "without_explicit_scoped_positive_citation": 165
+      },
+      "actors": {
+        "candidate_source_ids": 200,
+        "with_explicit_scoped_positive_citation": 16,
+        "without_explicit_scoped_positive_citation": 184
+      },
+      "presentation": {
+        "candidate_source_ids": 496,
+        "with_explicit_scoped_positive_citation": 24,
+        "without_explicit_scoped_positive_citation": 472
+      }
+    }
+  },
+  "formula": "Candidate source IDs are the union of ast_ids on dynamic_eligible_candidate master cases. Positive citations are the union of covered_ast_ids/covered_source_ids explicitly listed by root reviews with a supported positive status. No alias inheritance or case-count percentage is applied.",
+  "limits": [
+    "These are exact source occurrence IDs, not distinct effects, required experiments or fully verified declarations.",
+    "A positive citation retains its particular route, subset, value, consumer and visual limitations; it does not finish a parent field.",
+    "No direct positive citation can mean a reviewed alias or repeated publication origin; it does not mandate another trial or negate accepted source associations.",
+    "Shared-lane source IDs can appear in more than one lane; the union count is authoritative.",
+    "Native exporter source-role coverage is separate from native visual evidence. All original native claims and unknown meanings remain preserved."
+  ]
+}

@@ -29,6 +29,8 @@ type CollectibleActorSnapshot struct {
 // unbiased map ordinal, not the selected-account insertion (ordinal * 8).
 // Independent Spinmetal reports are 588 bits; the actor's reference codec
 // must be recovered before accepting other wire forms.
+// Target is the authored component's interaction token. Distinct Spinmetal
+// nodes share it; it is not the actor reference or a unique node identity.
 type CollectibleIncident struct {
 	Header    SensorIncidentHeader
 	Actor     CollectibleActorSnapshot

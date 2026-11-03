@@ -1,0 +1,40 @@
+{
+  "prior_root": 139,
+  "prior_result": "progress_logs/2026-10-26-visual-semantics/equipment/eq-item-dye-roster-001-result.json",
+  "prior_result_current_sha256": "1f293d24b777984a310092be5a5ff472bd76d27d71f4f3be5b6e74f83733643e",
+  "prior_acceptance": "dye-roster-root-acceptance-20261027.json",
+  "prior_dark_card_sha256": "90c0f56aa9317ec2d7c1df2749c25fd1d7e1d58fd963ce917b04667af8b56fab",
+  "prior_white_card_sha256": "55eee2a71b428392a5a1aad3b0183e0a20e3ea77fe1f60b829cde05a8c6effaf",
+  "current_A_A2_entire_card_equals_prior_white_B": true,
+  "current_A_A2_card_sha256": "55eee2a71b428392a5a1aad3b0183e0a20e3ea77fe1f60b829cde05a8c6effaf",
+  "current_B_card_sha256": "6789790cb03d9b64fdabc57c3e31c0acd0bd26ee0f78b201a0dc05614d9da0b2",
+  "prior_dark_pairs": [
+    [
+      0,
+      567
+    ],
+    [
+      1,
+      568
+    ],
+    [
+      2,
+      569
+    ]
+  ],
+  "current_B_pairs": [
+    [
+      0,
+      567
+    ],
+    [
+      1,
+      3805
+    ],
+    [
+      2,
+      569
+    ]
+  ],
+  "scope": "CurrentB does not reproduce the prior dark control: while restoring palette567 at channel0 it also places palette3805 at channel1. No reliable visible sensitivity for this diagnostic placement is established. This does not contradict the prior held-channel Color result and does not establish cache failure, absent consumer or unsupported retail semantics. Pose and renderer artifacts are excluded."
+}

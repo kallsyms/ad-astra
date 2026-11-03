@@ -1,0 +1,65 @@
+{
+  "root_review": 236,
+  "scope": "Exact actor-owned TriggerInitialState.Enabled row and one actor runtime case only; no ActivationTick/sibling edits, aliases, counts or builders",
+  "source_id": "sym_80dd0e47380e43a52204159c",
+  "canonical": "actors::go.bap.TriggerInitialState.Enabled",
+  "runtime_case": "actors::runtime.f29.trigger_enabled_earned_finish",
+  "before_row": {
+    "id": "go.bap.TriggerInitialState.Enabled",
+    "source": {
+      "path": "v2/internal/bap/sensor_initialization.go",
+      "line": 38
+    },
+    "type": "TriggerInitialState",
+    "field": "Enabled",
+    "go_type": "bool",
+    "group": "initialization",
+    "schema": "80800463",
+    "native_visual_status": "not_run_current_task",
+    "source_claim_status": "reviewed_production_name",
+    "classification": "named_claim_pending_native_consumer",
+    "claimed_meaning": null,
+    "ast_id": "sym_80dd0e47380e43a52204159c",
+    "limit": "Family29 effect is context dependent; Go comment calls ActivationTick time-like and explicitly says nonzero behavior is unestablished. Preserve both named claims as open consumer/visual work, not structural exclusions or accepted meanings."
+  },
+  "after_row": {
+    "id": "go.bap.TriggerInitialState.Enabled",
+    "source": {
+      "path": "v2/internal/bap/sensor_initialization.go",
+      "line": 38
+    },
+    "type": "TriggerInitialState",
+    "field": "Enabled",
+    "go_type": "bool",
+    "group": "initialization",
+    "schema": "80800463",
+    "native_visual_status": "qualified_partial_causal",
+    "source_claim_status": "reviewed_production_name",
+    "claimed_meaning": "Enables this authored finish trigger only under its ordinary fresh ActivationTick arm contract at qualified owned source contact.",
+    "ast_id": "sym_80dd0e47380e43a52204159c",
+    "scenario": "trigger_completion",
+    "effect_kind": "behavioral",
+    "units": "Boolean, jointly tested with ordinary activation stamp",
+    "lifetime": "authored trigger authority and successful-report latch",
+    "consumer": "native00c13b40 Enabled/signed-stamp/source evaluation ->00c139c4 actual2665; exact LastArray F58:33 contact",
+    "current_trial_limit": "Root236: at the earned Last Array finish and exact owned F58:33 contact, held false0/latch-1 does not finish; ordinary Enabledtrue with newly stamped ActivationTick6132 emits fresh owned2665/serial2653942 and visible MissionEnd17, followed by ActivityRewards. Enabled is accepted ONLY as a member of the joint ordinary arm contract, not isolated Boolean sufficiency/necessity. Seven complete35-bit F29 records,398held-contact cache samples, preserved1734-event/1672-receipt prefix and stopped/restored closure agree. Ordinary false0 cleanup is terminal restoration evidence; no full visualABA. No independent ActivationTick units/stamp-only effect, Source/F58/other-trigger/universal collision, full-mission playthrough, reward grant or Orbit return claim. Private auth/reader setup refusals remain separate.",
+    "runtime_case_ids": [
+      "actors::runtime.f29.trigger_enabled_earned_finish"
+    ],
+    "latest_evidence": "../presentation/P07-trigger-enabled-result001.json",
+    "review_receipt": "trigger-enabled-root-independent-review001.json",
+    "root_review": 236,
+    "evidence": [
+      "trigger-enabled-root-independent-review001.json",
+      "../presentation/P07-trigger-enabled-result001.json",
+      "../infrastructure/trigger-finish001-completed-run-independent-review001.json"
+    ]
+  },
+  "inventory_sha256": "5b7c970683b5ced52c572805f07267858e70967c1f17edbe8b130957898c9da6",
+  "runtime_sha256": "a69d6b4a63ef964901df3bfe7c38776b72eac797cb852720b91df528fab7955f",
+  "all_other_inventory_and_runtime_values_equal": true,
+  "root_review_receipt": "trigger-enabled-root-independent-review001.json",
+  "root_review_sha256": "1b4a5cea41eedfee33d0aded9e711da02a5be5fda7c151207b17cb5e68576244",
+  "immutable_result_sha256": "361f725ff7abcc535536779236708e232b0fc9d874c37bf9e497fc270d062e76",
+  "created": 1793272121.1956968
+}

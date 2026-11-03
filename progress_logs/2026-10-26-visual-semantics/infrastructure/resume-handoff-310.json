@@ -1,0 +1,205 @@
+{
+  "id": "infrastructure.resume_handoff310",
+  "created_utc": "2026-10-31T22:48:05.811653+00:00",
+  "accepted_checkpoint": 310,
+  "root_review_statuses": {
+    "verified-causal": 152,
+    "verified-observational": 126,
+    "inconclusive": 32
+  },
+  "priorities": "infrastructure/next-consumer-priorities-310.json",
+  "runtime_and_lease_authority": "../resume-handoff-current.json",
+  "new_reviewed_results": [
+    {
+      "root_review": 298,
+      "review_id": "root-objective-attachment-visible001",
+      "status": "inconclusive",
+      "case_ids": [
+        "actors::go.bap.SquadSensorState.ObjectiveAttachment"
+      ],
+      "covered_source_ids": [
+        "sym_fba8a5afbb74f212805840cd"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-310.jsonl#line298"
+    },
+    {
+      "root_review": 299,
+      "review_id": "root-ghost-event-roles-retained003",
+      "status": "verified-observational",
+      "case_ids": [
+        "actors::enum.GhostInteractionEvent.2934",
+        "actors::enum.GhostInteractionEvent.2805"
+      ],
+      "covered_source_ids": [
+        "sym_cd0f163e3fd2283656e0854d",
+        "sym_86d887dc6087373ccfa2bebf"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-310.jsonl#line299"
+    },
+    {
+      "root_review": 300,
+      "review_id": "root-initial-variable-inputs036",
+      "status": "verified-observational",
+      "case_ids": [
+        "environment::ENV.FIELD.ActivityGlobalDefinition.InitialVariables",
+        "environment::ENV.FIELD.ActivityGlobalInputs.Role"
+      ],
+      "covered_source_ids": [
+        "sym_72474ef9366a6156efe396fb",
+        "sym_71acf3b41148304a25f83d4b"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-310.jsonl#line300"
+    },
+    {
+      "root_review": 301,
+      "review_id": "root-object-sensed-generation-retained004",
+      "status": "verified-observational",
+      "case_ids": [
+        "actors::go.bap.ObjectSenseState.Generation"
+      ],
+      "covered_source_ids": [
+        "sym_afe3ddc9743b8058a5d0f67e"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-310.jsonl#line301"
+    },
+    {
+      "root_review": 302,
+      "review_id": "root-single-film-authored-inputs037",
+      "status": "verified-observational",
+      "case_ids": [
+        "environment::ENV.FIELD.singleFilmCinematic.Movie",
+        "environment::ENV.FIELD.singleFilmCinematic.SensorName",
+        "environment::ENV.FIELD.singleFilmCinematic.Entry",
+        "environment::ENV.FIELD.singleFilmCinematic.FilmSlice"
+      ],
+      "covered_source_ids": [
+        "sym_f7a5f10bf380818bc94b7fbe",
+        "sym_f15fe6d8a937a0305606011d",
+        "sym_429711c688a4062f3da4784e",
+        "sym_f8f8246ee52067ae190699e0"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-310.jsonl#line302"
+    },
+    {
+      "root_review": 303,
+      "review_id": "root-object-placement-roles-retained005",
+      "status": "verified-observational",
+      "case_ids": [
+        "actors::go.bap.ObjectSenseState.SelectedPlacement",
+        "actors::go.bap.ObjectSenseState.UsedPlacements"
+      ],
+      "covered_source_ids": [
+        "sym_beb37ae7efd302e1a02ca30a",
+        "sym_9a7cc922cab0738aed32f1c7"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-310.jsonl#line303"
+    },
+    {
+      "root_review": 304,
+      "review_id": "root-load-target-compound-roles038",
+      "status": "verified-observational",
+      "case_ids": [
+        "environment::ENV.FIELD.WorldSliceTransitionState.Reference",
+        "environment::ENV.FIELD.MembershipLoadState.Goal"
+      ],
+      "covered_source_ids": [
+        "sym_3e7017d3f6ed16d410699aa3",
+        "sym_2a18bf79da43d5a6bfe045bb"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-310.jsonl#line304"
+    },
+    {
+      "root_review": 305,
+      "review_id": "root-interaction-position-retained006",
+      "status": "verified-observational",
+      "case_ids": [
+        "actors::go.bap.InteractionIncident.Position"
+      ],
+      "covered_source_ids": [
+        "sym_035f78a9c8b6f4efacc571fd"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-310.jsonl#line305"
+    },
+    {
+      "root_review": 306,
+      "review_id": "root-operation-start-tick-roles039",
+      "status": "verified-observational",
+      "case_ids": [
+        "environment::ENV.FIELD.WorldResetState.StartTick",
+        "environment::ENV.FIELD.WorldSliceTransitionState.StartTick"
+      ],
+      "covered_source_ids": [
+        "sym_2a0d75f7178418640a10954b",
+        "sym_72f3cbb2ae1eae58cb9c071c"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-310.jsonl#line306"
+    },
+    {
+      "root_review": 307,
+      "review_id": "root-native-item-tracking008",
+      "status": "verified-causal",
+      "case_ids": [
+        "equipment::sym_c1b51279a15a071bd5bb0e3d",
+        "equipment::eqenum_ecba870d1b98e5a62303",
+        "equipment::eqenum_00aa7bbb878e0bbea75e"
+      ],
+      "covered_source_ids": [
+        "sym_c1b51279a15a071bd5bb0e3d",
+        "eqenum_ecba870d1b98e5a62303",
+        "eqenum_00aa7bbb878e0bbea75e"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-310.jsonl#line307"
+    },
+    {
+      "root_review": 308,
+      "review_id": "root-native-item-lock008",
+      "status": "verified-causal",
+      "case_ids": [
+        "equipment::sym_d579d559e6ff7fcc06b4daf9",
+        "equipment::eqenum_d148390a82e9408ce026",
+        "equipment::eqenum_f505809f7084584959e7"
+      ],
+      "covered_source_ids": [
+        "sym_d579d559e6ff7fcc06b4daf9",
+        "eqenum_d148390a82e9408ce026",
+        "eqenum_f505809f7084584959e7"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-310.jsonl#line308"
+    },
+    {
+      "root_review": 309,
+      "review_id": "root-world-reference-cross-owner308",
+      "status": "verified-observational",
+      "case_ids": [
+        "presentation::ActivityClockReference.WorldID"
+      ],
+      "covered_source_ids": [
+        "sym_3b0131589f406fd84c484d14"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-310.jsonl#line309"
+    },
+    {
+      "root_review": 310,
+      "review_id": "root-compact-contact-level-light032",
+      "status": "verified-causal",
+      "case_ids": [
+        "identity::identity.level",
+        "identity::identity.light"
+      ],
+      "covered_source_ids": [
+        "sym_565f2a12ff6154ba4a8840e6",
+        "sym_7d9ab826db6a80c07deb8fbd"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-310.jsonl#line310"
+    }
+  ],
+  "limits": [
+    "One qualified scoped witness establishes a bounded name, not every operation/value/consumer.",
+    "110/338 register positives and374 strict explicitly covered primary GoIDs across8599 use separate units; neither is whole-audit completion.",
+    "Sequence.Source/Arguments remain active pending a sensitive child. Waypoint.Source is derived support in current F32, without visual promotion.",
+    "Previous causal recipients remain explicit additional scopes when later causal recipients are added; original282 source-forwarding O strength is unchanged.",
+    "Existing inconclusive attempts, semantic followups and distinct named recipients remain active.",
+    "Post-frozen0196 declarations/associations remain separate; no frozen-universe expansion or bulk media rehash.",
+    "No full-Go CI claim; historical48 capture Go snapshot packages remain a separate discovery blocker."
+  ]
+}

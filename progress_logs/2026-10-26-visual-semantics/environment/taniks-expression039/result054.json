@@ -1,0 +1,233 @@
+{
+  "id": "Taniks-authored-actor-input-UI054",
+  "status": "parent_review_requested",
+  "proposed_exact_cases": [
+    {
+      "row": 376,
+      "id": "go.bap.ActorArgumentCommand.Name",
+      "alias_ast_id": "sym_d24c30b9dbeaa99a678ad980",
+      "inherited_field_ast_id": "sym_7872f125a93b29c823a5b473",
+      "grade": "O",
+      "claim": "Held authored named-input hashddb0f48b is delivered by ActorArgumentCommand and joins the exact authored writable slot7/output26 and actual unit UI receiver; no Name counterfactual or other hash semantics."
+    },
+    {
+      "row": 377,
+      "id": "go.bap.ActorArgumentCommand.Values",
+      "alias_ast_id": "sym_d24c30b9dbeaa99a678ad980",
+      "inherited_field_ast_id": "sym_c247aac4f29e4cbf3ff1a792",
+      "grade": "C",
+      "claim": "For held name ddb0f48b on this one first-Taniks allocation, Values[0]0\u21920.5\u21920 produces retained input/output26/unit UI/live instance0\u21920.5\u21920 and adds/removes a white upper strip occupying about half of the named Taniks bar. Values[1:4] stay zero; generic float4 names retained."
+    }
+  ],
+  "experiment_count": 1,
+  "runtime": {
+    "host": "a7950x",
+    "namespace": 254,
+    "RPCN_row": 4,
+    "native_pid": 11916,
+    "start_ticks": 177878184,
+    "Current": 64,
+    "map_ordinal": 8,
+    "activity": "shadow-thief-43026a900d688fdeec79dc6706f0cdec",
+    "character": "2000000021f35ec8",
+    "player_owner": 821788680,
+    "target": {
+      "owner": 66814447,
+      "entity": 1613518400,
+      "unit": 1614870208,
+      "unit_handle": 419088008,
+      "definition": 2161461112
+    },
+    "F2_key": "b4046ff3",
+    "F2_index": 9,
+    "actor_full_handle": 1710587906,
+    "generation": 1,
+    "server_binary_sha256": "c74cada1f3dd5baad9f6faa24863f45798b38dc864ede25469a2c38a587c5cac",
+    "source_digest": "c40edaf17a9ca2be26a6738e4115fd5c7de0847c47ed5ce9ad7f4ad0305c6987"
+  },
+  "measured": {
+    "A": {
+      "sample": 1793609396.7836754,
+      "values": {
+        "retained": 0.0,
+        "expression_output": 0.0,
+        "retained_unit_UI": 0.0,
+        "unit_UI_instance": 0.0
+      },
+      "command": {
+        "acknowledged_cursor": 0,
+        "applied_revision": 0,
+        "iterator_position": 0,
+        "active_count": 0,
+        "has_current": false
+      }
+    },
+    "B": {
+      "sample": 1793609409.4038563,
+      "values": {
+        "retained": 0.5,
+        "expression_output": 0.5,
+        "retained_unit_UI": 0.5,
+        "unit_UI_instance": 0.5
+      },
+      "command": {
+        "acknowledged_cursor": 1,
+        "applied_revision": 1,
+        "iterator_position": 1,
+        "active_count": 1,
+        "has_current": false
+      }
+    },
+    "A2": {
+      "sample": 1793609411.8653495,
+      "values": {
+        "retained": 0.0,
+        "expression_output": 0.0,
+        "retained_unit_UI": 0.0,
+        "unit_UI_instance": 0.0
+      },
+      "command": {
+        "acknowledged_cursor": 1,
+        "applied_revision": 2,
+        "iterator_position": 1,
+        "active_count": 1,
+        "has_current": false
+      }
+    },
+    "written_B": 1793609397.143,
+    "written_restore": 1793609409.643,
+    "early_B_refusal": {
+      "sample": 1793609399.3908684,
+      "reason": "source, root, allocation or receiver changed during sample",
+      "changed_word": {
+        "operation": "read32",
+        "address": 28012672,
+        "original": 2,
+        "current": 1
+      }
+    },
+    "original_F2_bits": [
+      45,
+      224,
+      224
+    ],
+    "first_observed_video_frame": {
+      "observed_unix": 1793609395.186767,
+      "frame": 2
+    },
+    "recording_finished": 1793609455.4630892,
+    "clip_duration_seconds": 61.433
+  },
+  "visual_oracle": "A/A2 original named yellow bar has no white upper fill. B-original and decoded held-B video frame420 have a white upper strip across approximately the left half, with the rest yellow. Parent must inspect originals. This describes UI appearance only.",
+  "source_join": "Typed ActorArgumentCommand key selector8/native index7, key schema8080051e and empty value808007b3 \u219200289640/001fe454 named authored writable slot7 \u2192expression80d547d8/output26 \u2192actual80d54778 entity component51/UI809dd0ad input856/registered request577408 \u2192retained per-player row\u2192same keyed live CUI instance payload+28. Source040/044/045/052 retain the exact native/tag joins.",
+  "setup": "Normal305 launch; source-qualified24\u219264 guarded known travel; twelve real ordinary Fallen kills with disclosed owned-player100x vitality/damage refresh and Striker super maintenance. No enemy health/state writes. No attack or controller navigation during actual054 block, ammo72 held in originals. Fixed source042 private publisher; no production flags.",
+  "closure": "Player originals65/65/85/85 restored under same821788680 owner; bounded assists expired; native standard-stopped/processes[]trackednull and exactclient/server Exited/PID0/OOMfalse.254 handed to actor worker. Mission remains incomplete/warrens-taniks,12kills/0deaths.",
+  "limits": [
+    "No shield, health, damage, lighting or AI phase meaning is claimed from the input hash or white strip.",
+    "No F40 PerformanceSensorState.Arguments or ActorRouteArgument result transfer.",
+    "Only this name, actor allocation and first float component0/0.5 are qualified; no other components, units or ranges.",
+    "Queued B/A2 omit Generation; native full generation is held independently. Commands insertion and Revision1/2 are required sequencing bookkeeping, not independently visible scalar claims.",
+    "Exact original vector restored; original Commands absence/revision0 is not restored.",
+    "Early B UI sample refused rowcount2\u21921 and remains refused; the later12s B sample is independently qualified.",
+    "Earlier cold051/053, lookup corrections and idle/stall histories remain separate; no field was sent during them.",
+    "Target body is partly occluded and rendering has rectangular lighting artifacts; the visible named bar is the recipient."
+  ],
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/publisher-package042.json",
+      "sha256": "b9221de92b299298194c7c76f7c659bd96dbc0cb517a760c73f10e1d3862276d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/reader-state-package052.json",
+      "sha256": "b89f27290263a5d20dd5b63bde0beeceeac87d27374346ac5768943ff0736415"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/native-consumer040.json",
+      "sha256": "d2f28b510560c62217031e0d69052288b3a7889487a65afd41011eb746840e18"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/window054.py",
+      "sha256": "78bd3a80eafb12438ebe7073282589faa295ccd01ca6179f75cb9341ec9baeb2"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/request053.py",
+      "sha256": "69367d7f97121f640808893b8debd349eacb6e89a0d0947d321d18d91d184fdc"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/decode_selected054.py",
+      "sha256": "7731861570570899752772f21460d7e012f16b94da083096a5e9d62a1d5471c5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/actual054/native-wire-proof.json",
+      "sha256": "57807c9d41630a64aa0f960657d98765d1430072f72a44f9a82f52682cd1d0d8"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/actual054/selected-records.json",
+      "sha256": "3505d929cfa2e7b4108e93ab2be7c44988d5f71f8f0d805d3c90f25bf23b5803"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/actual054/requests/publish.receipt.json",
+      "sha256": "71f2c4037d8da771d6ff4be927bc7c37dc39f321a414761ff7f02637b984e591"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/actual054/requests/restore.receipt.json",
+      "sha256": "59d7be945df82187c11f601662ea0e93f33a242dc13d3a4ca5eda21160a4267d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/actual054/immediate-A-UI.json",
+      "sha256": "5cd8a753c710985886cc7c822b1d2e5ff523adea4f7b0d7cd2c40b4274782586"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/actual054/before-restore-UI.json",
+      "sha256": "5a674c584390f11865e7bfb4b43b6fcc4280dfe1faaec6f42c4d26b958d19658"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/actual054/A2-UI.json",
+      "sha256": "43d3541389665dcb502ec3dcfbad75ed634968f772dbef666ad0fd99d3627455"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/actual054/B-UI.json",
+      "sha256": "2276ae35accf52fa2a634e8bf1346eaed16c40f0ea052b90b7da5ce2ce6deb55"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/actual054/immediate-A-controller.json",
+      "sha256": "201151677d4cc86bc2b08fc630ab2622764dac2f1bc66e68ae20db9e95cc2103"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/actual054/before-restore-controller.json",
+      "sha256": "d5c20aa3a28ab5d5230f849beecf1751184a09a11f22befe5dd6133d881ebed9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/actual054/A2-controller.json",
+      "sha256": "3f5b18ff92f18894472decd8d785b9da56075e75dfdf8f2d23b076472c0ad11e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/actual054/window-result.json",
+      "sha256": "0226433b1e368254d5c0265d581ebb4d1b9cbe2f8909b0ddfae57bd6bacdbde5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/actual054/closure.json",
+      "sha256": "ab893a1079836b42d76feef04becaab7e539a50a276359ba3134afc9a9367618"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/actual054/mission-summary.json",
+      "sha256": "31daeb7e191524c6290ac5b6994b9c38cd668b74d69f0330ff61905d616e486e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/actual054/A-original.png",
+      "sha256": "f17afb4e2067480df0464ca1a24b8411ce0db6ecfc6abdbaba6ac77795cf10e9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/actual054/B-original.png",
+      "sha256": "b9512296678efafa3e351da0c7631acda86b508375ac30ce6aa1677d3fa31f21"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/actual054/B-held-frame420.png",
+      "sha256": "56195ca0feab4f0fc1d75a86acd125fe1c7aa864018e3a506721cbff4f2fbdf1"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/actual054/A2-original.png",
+      "sha256": "e315a2a49833f7a200c3c209a297f8b503391a9e1a174fe0005e25ad1d389214"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "reviewer": "visual_trial_callers",
+  "date": "2026-10-31",
+  "proposal": "import-forwarding-execution001-proposal.json",
+  "conclusion": "Supports bounded observational forwarding for the three exact import fields below; no errors found in the executed transformation or retained native-record join. Root owns adjudication.",
+  "cases": [
+    {
+      "case_id": "identity::identity.import.class",
+      "source_id": "sym_6c6bd1eca9a7b45a2226b092",
+      "mapping": "JSON classType 0/1/2 -> stored titan/hunter/warlock -> 80801954.1.2 codes 0/1/2"
+    },
+    {
+      "case_id": "identity::identity.import.racehash",
+      "source_id": "sym_ca795f39d814430b69ec065d",
+      "mapping": "JSON raceHash 3887404748/2803282938/898834093 -> RaceByHash -> stored human/awoken/exo -> 80801954.1.0 codes 0/1/2"
+    },
+    {
+      "case_id": "identity::identity.import.gender",
+      "source_id": "sym_4b7aa7d1893b73bc3bc140bb",
+      "mapping": "JSON genderType 0/1 -> stored masculine/feminine -> 80801954.1.1 codes 0/1"
+    }
+  ],
+  "independent_checks": [
+    "All ten relevant current source/go.mod/go.sum hashes match source-receipt001; helper and decoder hashes also match. Reviewed the JSON tags, importer validation/transforms, real DB close/reopen, and real BuildCharacterRoster/ParseCharacterRoster calls in main.go.txt (the byte-identical retained copy of the remote executed main.go; see artifact-path-addendum001).",
+    "execution002 records a successful fresh seven-fixture run. execution-command-addendum001 names the exact go run argv/cwd/GOMAXPROCS=2; earlier failed attempts remain separately recorded. The helper uses exclusive per-fixture directories and invokes the actual importer, without gameplay hooks.",
+    "Read all seven retained EPYC2 output002/import.sqlite databases through SQLite mode=ro. Each has exactly one character and its identity/key/level/light/power/appearance/progression columns match its retained witness after reopening.",
+    "Independently checked every provider JSON leaf against inputs.json, successful non-replayed import result, stored identity, and reopenedEqual=true.",
+    "Independently parsed each entire 754-byte roster envelope: status200, token00ce, discriminator3, exact747-byte resource body, zero envelope padding, one type3 parent with sequence1/Flags1, two complete children and no trailing bytes. The keyed7d473c17 card equals the exported609-byte card and persisted character key.",
+    "Using the pristine native ELF c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8, decoded every complete80801951 account record (648bits) and80801954 card (4865bits plus7zero padding). All three identity presence bits are set; exact128-biased values match inputs and persistence. Full card decode equals native-decode001, rather than checking only its prefix. Appearance is absent as disclosed.",
+    "Joined the same named native leaves to the retained Hunter/Human/Masculine, Warlock/Awoken/Feminine and Titan/Exo/Masculine picker/roster witnesses already reviewed by root. No new media hashes or client trial were needed for this forwarding review."
+  ],
+  "executed_native_race_gender_class": {
+    "baseline-human-titan-masculine": [0, 0, 0],
+    "class-hunter": [0, 0, 1],
+    "class-warlock": [0, 0, 2],
+    "race-awoken": [1, 0, 0],
+    "race-exo": [2, 0, 0],
+    "gender-feminine": [0, 1, 0],
+    "race-zero-fallback": [0, 0, 0]
+  },
+  "prior_visible_join": [
+    "hunter-human-creation-receipt.json: actual C01f5 frame1780 [0,0,1], persisted identity and original P3 frame1784; named Hunter/HumanMale picker/body witness.",
+    "warlock-awoken-creation-receipt.json: actual C01f5 frame2921 [1,1,2], persisted identity and original P3 frame2925; named Warlock/AwokenFemale picker/body witness.",
+    "titan-roster-ordinal-evidence.json: original P3 frame11 keyed7d473c17 [2,0,0] and retained Titan/ExoMale visible counterpart.",
+    "identity-code-forwarding-proof.json and ../inventory/root-result-reviews.jsonl review_ids root-identity-forwarding-race/gender/class preserve the already accepted source-to-named-native-leaf associations and their observational limits."
+  ],
+  "limits": [
+    "This is executed synthetic Snapshot JSON -> real importer -> reopened persistence -> real roster producer, joined to prior visible named native leaves. It is not a new imported-fixture client cold-load, a new visual contrast, or isolated visual causality for each import field.",
+    "No HTTP/OAuth ingress, remote Bungie fetch, import-operation UI, compact P2, body/peer renderer, AccountName widget, appearance/loadout, progression, combat or earned-state acceptance follows.",
+    "The seven fixtures cover every named class/race/gender value independently, not every Cartesian combination. RaceHash0 human fallback is a separately exercised fallback, not another named race. Contradictory RaceType demonstrates that it does not override the recognized hash; it does not qualify RaceType semantics.",
+    "GenderType1 is the supported feminine value and0 the tested masculine value; source fallback behavior for other integers does not qualify those integers. Unknown nonzero race hashes and unsupported classes are outside this positive execution scope.",
+    "Earlier visible creation witnesses changed several values together. Reuse preserves their observational strength and exact roster consumer context, without a blanket alias or broader field-domain upgrade."
+  ],
+  "evidence": [
+    "import-forwarding-execution001/source-receipt001.json",
+    "import-forwarding-execution001/execution002.json",
+    "import-forwarding-execution001/execution-command-addendum001.json",
+    "import-forwarding-execution001/main.go.txt",
+    "import-forwarding-execution001/artifact-path-addendum001.json",
+    "import-forwarding-execution001/inputs.json",
+    "import-forwarding-execution001/witnesses/",
+    "import-forwarding-execution001/native-decode001.json"
+  ],
+  "remote_db_root": "epyc2:/tmp/d1-visual-semantics-20261026/identity-import-forwarding-execution001/output002/",
+  "runtime_or_ledger_changes_by_reviewer": false
+}

@@ -1,0 +1,126 @@
+{
+  "status": "source and actual002 identity review; live guard unchanged; runtime stopped",
+  "source_files": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/read_saber_ghost.py",
+      "sha256": "f5abe8868f8f1076a0726bc81415e7fc7c338330c1325e8088159eea0110a693"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/read_saber_hatch.py",
+      "sha256": "ea2817f22ba72e572f61b649acd80a64e3ed9cc4b0d652728cf0ffaa59b8e88a"
+    },
+    {
+      "path": "tools/rpcs3_echo_wall_probe.py",
+      "sha256": "6ee4d73657d5f4ebaf571456e78133d6f9e542399c7e4d7a73eb690126535d72"
+    }
+  ],
+  "originals": {
+    "root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001",
+    "before": "probe/ghost-link-restart002/case001/native-0000-S1-armed-before.json",
+    "after": "probe/ghost-link-restart002/case001/native-0002-S1-progress.json",
+    "cleanup_refusal": "probe/ghost-link-restart002/case001/native-0003-cleanup-owner.json",
+    "video": "client/ghost-link-restart002-original.mp4",
+    "video_Ghost_visible": "probe/ghost-link-restart002/video-review/386.jpg",
+    "original_decode": "probe/ghost-link-restart002/native-original-decode-with-setup.json"
+  },
+  "source_contract": {
+    "path": "captures/ps3/analysis/20261009-saber-shore-scan/ghost-link-native-contract.json",
+    "sha256": "bd9b2ecca9113a95721bf6a7efca6eac49a7f72fcd3582cfa1b9b5f0a15c702b"
+  },
+  "actual_diff": {
+    "scanner_components": [
+      "0x603c9fb0",
+      "0x603c63b0"
+    ],
+    "hatch_components": [
+      "0x603c99f0",
+      "0x603c5df0"
+    ],
+    "common_byte_delta": -15360
+  },
+  "unchanged": {
+    "scanner_binding_identity": {
+      "reference": [
+        515236329,
+        1962593037
+      ],
+      "marker_address": 1614065084,
+      "resource_handle": 1962593037,
+      "header": [
+        2157594629,
+        516,
+        2155884857
+      ]
+    },
+    "hatch_binding_identity": {
+      "reference": [
+        1303246703,
+        939182865
+      ],
+      "marker_address": 1614065180,
+      "header": [
+        2157592723,
+        1204,
+        2155881955
+      ],
+      "resource_handle": 939182865
+    },
+    "owner": "0x13fb81f3",
+    "guardian": 905674753,
+    "process": [
+      52,
+      473631858
+    ],
+    "logical_resource": 1618780768,
+    "logical_sensor": 1621763632,
+    "duration": 3.0,
+    "hatch_authority": [
+      {
+        "target": 0.0,
+        "revision": 0,
+        "immediate": false
+      },
+      {
+        "target": 0.0,
+        "revision": 0,
+        "immediate": false
+      },
+      {
+        "target": 0.0,
+        "revision": 0,
+        "immediate": false
+      }
+    ],
+    "hatch_physical": {
+      "words": [
+        "3f800000",
+        "3f800000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "37facb11",
+        "13fb81f3"
+      ],
+      "power_current": 1.0,
+      "power_target": 1.0,
+      "motion_current": 0.0,
+      "motion_target": 0.0,
+      "owner": 335249907
+    }
+  },
+  "resolver_proof": [
+    "Every scanner sample re-reads the exact logical physical-reference pair. The allocation metadata checks capacity, arena, full lifetime marker and its address before resolving the physical pool slot.",
+    "The component is recomputed from the current slot and displacement: component = slot - (read32(slot + 8) & mask). The scanner then verifies the exact 809a4805 / 0x204 / 80803139 header and component + 0x14 equals the full reference handle; the hatch reader does the analogous 809a4093 / 0x4b4 / 808025e3 checks.",
+    "The scanner sample repeats header, logical sensor identity, sensor handle, reference pair, complete scanner_binding resolution and full component owner after the state read. Equality within this same sample remains mandatory.",
+    "The hatch sample repeats logical/source headers, reference pair and full Reader.binding resolution; the entity table checks full owner, and the named clip/animation source checks its own exact headers and full handles before returning. Process/start/UUID/current/player-owner checks bracket both samples."
+  ],
+  "minimal_proposal": "For cross-sample held identity only, compare reference, marker_address, resource_handle and header from each freshly resolved scanner/hatch binding; retain each actual component address in original observations. Keep all existing same-sample equality, source, owner, handle, generation, pose and expected-state checks. No generic exception handling or raw pointer reuse.",
+  "actual_replay": "preflight_saber_ghost_relocation002.py and ghost-link-restart002-relocation-replay.json: current guard refuses actual 002; proposed allocation tuple matches; 15 changed identity/source/sibling negatives refuse.",
+  "input_and_feedback": "The first prompt-backed hold visibly deployed a Ghost with a scan grid at video 386 s. The first post-hold physical sample still has Scanning false / progress 0. The closed original trace contains no C06 after the pre-press window; the last target C06 is 1162 during arming, Scanning false / progress 0/ revision 1. No completion or Restart effect is inferred.",
+  "cleanup": "No cleanup field publication because the same address-only observer refusal stopped it. All 4 owned teardown codes0; original launchers and immutable 380c DB restored. Ephemeral R1 / Enabled true authority ended with the stopped session.",
+  "limits": [
+    "Storage-address change is observed, not a claim about its allocator cause.",
+    "No equality/newer semantic result, no death/lifecycle inference and no new boot."
+  ]
+}

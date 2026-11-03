@@ -1,0 +1,73 @@
+{
+  "steps": [
+    {
+      "label": "focused042",
+      "argv": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "-count=1",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "Test(Taniks|VisualProbe)"
+      ],
+      "CGO_ENABLED": "0",
+      "exit": 0,
+      "seconds": 50.406533002853394,
+      "log": "/tmp/d1-taniks-argument042/evidence/focused042.log",
+      "log_sha256": "1205e2388067b4b5aa5870ec45719e5b14109ab16e4fa8b3350427cc042903d4"
+    },
+    {
+      "label": "race042",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-p",
+        "2",
+        "-count=1",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "TestTaniks(TypedCommandWholeWriterAndRestoration|LateQueuedExpiryBlocksTransportAndRetry)$"
+      ],
+      "CGO_ENABLED": "1",
+      "exit": 0,
+      "seconds": 81.90170454978943,
+      "log": "/tmp/d1-taniks-argument042/evidence/race042.log",
+      "log_sha256": "4a6176d879101097490acc22a748252e460d89494599a4457f34724591821f01"
+    },
+    {
+      "label": "static042",
+      "argv": [
+        "/home/nickgregory/.cache/go-build/75/754ae9c0a4a235b017a64858b0294b30854c885ff23f739c7a1a57f619c90a6c-d/staticcheck",
+        "./v2/internal/bap"
+      ],
+      "CGO_ENABLED": "0",
+      "exit": 0,
+      "seconds": 65.87946820259094,
+      "log": "/tmp/d1-taniks-argument042/evidence/static042.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "build042",
+      "argv": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/tmp/d1-taniks-argument042/bin/d1-v2-server-taniks042",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "CGO_ENABLED": "0",
+      "exit": 0,
+      "seconds": 3.3698747158050537,
+      "log": "/tmp/d1-taniks-argument042/evidence/build042.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_manifest_sha256": "22a9ca237d67161608c3bdee33c0679f13db91981cc9ed1f633dae9523e0abd6"
+}

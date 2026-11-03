@@ -1,0 +1,147 @@
+{
+  "review_id": "root-identity-haircolor1-sideview001",
+  "status": "inconclusive",
+  "verified_original_files": 20,
+  "resource_verification": {
+    "locators": [
+      {
+        "leg": "A1",
+        "frame": 11,
+        "list_start_bit": 53,
+        "list_bytes": 2781
+      },
+      {
+        "leg": "B1",
+        "frame": 11,
+        "list_start_bit": 53,
+        "list_bytes": 2781
+      },
+      {
+        "leg": "A2",
+        "frame": 11,
+        "list_start_bit": 53,
+        "list_bytes": 2781
+      }
+    ],
+    "contrasts": [
+      {
+        "parent_type": 3,
+        "bytes": 891,
+        "changed_bits": [
+          209,
+          210,
+          211,
+          213
+        ],
+        "hashes": [
+          "25dac35fc68a1fedf9459d4107a9aeddeca79d4703ae6593ac523d81d9ad7035",
+          "ba11e81fe1566b1d4e90fcdb0105c72982537b7be70e31a17ff7b92ecb738ce6",
+          "25dac35fc68a1fedf9459d4107a9aeddeca79d4703ae6593ac523d81d9ad7035"
+        ]
+      },
+      {
+        "parent_type": 4,
+        "bytes": 12901,
+        "changed_bits": [
+          209,
+          210,
+          211,
+          213
+        ],
+        "hashes": [
+          "41fd55215c482b9eaee824c764a6ce3ac109b543f459aaf78c90f681544f8c98",
+          "7262074d7561e7d33dd3c1e37c06e74748a05220ba0493105ea33bd277164211",
+          "41fd55215c482b9eaee824c764a6ce3ac109b543f459aaf78c90f681544f8c98"
+        ]
+      },
+      {
+        "parent_type": 0,
+        "bytes": 1616,
+        "changed_bits": [
+          209,
+          210,
+          211,
+          213
+        ],
+        "hashes": [
+          "7d40df5323ea0aa6e3247e9918175a8ae3c5e870cff02fb73ca4f17548c2c33b",
+          "0ee3b8f2da372aa74883328a565c8aceec907fdf7dd5bad39e276a123267a349",
+          "7d40df5323ea0aa6e3247e9918175a8ae3c5e870cff02fb73ca4f17548c2c33b"
+        ]
+      }
+    ]
+  },
+  "visual_review": "Root independently viewed three hash-verified held-full originals. Hair/scalp readable in comparable side/back view; no clear reversible color difference seen. Slight head/idle variations and other graphics artifacts retained.",
+  "values": [
+    2413,
+    2416,
+    2413
+  ],
+  "limits": [
+    "Human Face584/HairIndex1 only; comparable back-three-quarter view, slight idle/view variation and non-hair rendering artifacts.",
+    "No clear visible contrast is inconclusive/insensitive here, not proof of unused field, wrong name or global no-effect.",
+    "Exact differing material-input RGB is source/package evidence; no live palette-cache or final pixel-mask binding.",
+    "No HairColor2 or unrelated appearance semantics promoted."
+  ],
+  "closure": {
+    "utc": 1793140417.798368,
+    "native_status": {
+      "ipc_socket": "/tmp/rpcs3.sock",
+      "pine_error": "RPCS3 is not running.",
+      "processes": [],
+      "tracked_pid": null
+    },
+    "server_running": false,
+    "launcher_restored_sha256": "bd48d99d8efa4bfba869d58b7eba163913a2d229068d3e305c932f2defd6198f",
+    "launcher_mode": 493,
+    "launcher_uid": 1000,
+    "launcher_gid": 1000,
+    "original_db_sha256": "ee3e42157298d5c38fd13dec36fdbd66ba2fcc7a7f46901ad55edd440368104b",
+    "original_db_binding_restored": true,
+    "profile_sha256": "63640aefaa31a6b08acbce9eacbe7e6716ae5d6030200104eb87134b86d2ca6b",
+    "baseline_server_sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+    "scope": "Owned RPCS3/server stopped; original exact launcher/mode/owner and original DB binding restored; independent fixture clones preserved only as unearned diagnostics. No new hook/build/assists."
+  },
+  "final_containers": {
+    "utc": 1793140462.4619207,
+    "containers": {
+      "d1-visual-semantics-identity-20261026-server": "exited",
+      "d1-visual-semantics-identity-20261026-client": "exited"
+    }
+  },
+  "source_inputs": {
+    "source": "hair-material-source-followup-008.json; material80a07546 vertex segment read/output prefixes",
+    "mapping": [
+      {
+        "palette_offset": "0x80",
+        "native_group": 28,
+        "vector": 4,
+        "material_output": 4,
+        "differing_components": [
+          0,
+          1,
+          2
+        ],
+        "held_components": [
+          3
+        ]
+      },
+      {
+        "palette_offset": "0x90",
+        "native_group": 28,
+        "vector": 5,
+        "material_output": 5,
+        "differing_components": [
+          0,
+          1,
+          2
+        ],
+        "held_components": [
+          3
+        ]
+      }
+    ],
+    "proof": "00e8cba0..00e8cc40 copies palette1+80/+90 to group28 vec4/5. Installed-native-confirmed3d/42 pairs in exact material program copy full vectors to outputs4/5. Both RGB triplets differ; alpha remains1.",
+    "limit": "Material-input vectors only; no claim that a final shader/mask selects a differing RGB on the currently visible hair region; no live palette-cache sample."
+  }
+}

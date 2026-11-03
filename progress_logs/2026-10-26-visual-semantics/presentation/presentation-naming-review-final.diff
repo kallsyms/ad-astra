@@ -1,0 +1,48 @@
+--- /tmp/d1-visual-semantics-20261026/presentation-source/v2/internal/bap/announcements.go	2026-10-04 01:11:23.841795400 +0000
++++ /tmp/d1-visual-semantics-20261026/presentation-naming-overlay/v2/internal/bap/announcements.go	2026-10-27 03:55:06.584726207 +0000
+@@ -11,8 +11,8 @@
+ const (
+ 	MsgAnnouncementRequest  uint16 = 0x20
+ 	MsgAnnouncementResponse uint16 = 0x21
+-	// Packaged blue flame/fist/wrench notice; this is the dialog record ID.
+-	announcementTemplateBlueFlame uint64 = 0xbdd0284e
++	// Packaged flame/fist/wrench notice; this is the dialog record ID.
++	announcementTemplateFlameFistWrench uint64 = 0xbdd0284e
+ )
+ 
+ type announcementState struct {
+@@ -78,5 +78,5 @@
+ 	s.announcement.previous = previous
+ 	s.announcement.pending = s.server.Changelog.Revision()
+ 	slog.Info("changelog offered", "session_id", s.id, "revision", s.announcement.pending, "previous", previous)
+-	return (AnnouncementStatus{Body: body, Title: "Welcome to Ad Astra", Template: announcementTemplateBlueFlame}).Marshal()
++	return (AnnouncementStatus{Body: body, Title: "Welcome to Ad Astra", Template: announcementTemplateFlameFistWrench}).Marshal()
+ }
+--- /tmp/d1-visual-semantics-20261026/presentation-source/v2/internal/bap/activity_admission_state.go	2026-10-08 00:08:29.056409800 +0000
++++ /tmp/d1-visual-semantics-20261026/presentation-naming-overlay/v2/internal/bap/activity_admission_state.go	2026-10-27 03:59:19.705038486 +0000
+@@ -103,13 +103,19 @@
+ 	return s, nil
+ }
+ 
+-// ActivityTimerState is80800725, containing80800ab3 at native+00.
++// ActivityTimerState is 80800725, containing 80800ab3 at native +00.
+ // The clock/countdown helpers share this native representation. Native
+-// 00c15080/00c15198 clamps ElapsedTicks + ceil((now-SampleTick)*Rate) to
+-// [MinElapsedTicks, MaxElapsedTicks] and subtracts that advance from
+-// RemainingTicks. All five integers are scene-clock ticks, not milliseconds.
+-// A stopped timer retains its sampled values. The +1c/+20 extension belongs
+-// to80800725 and is not part of the shared80800ab3 core.
++// 00c15080/00c15198 sample a running timer as:
++//
++//	currentElapsed = clamp(
++//	    ElapsedTicks + ceil((now - SampleTick) * Rate),
++//	    MinElapsedTicks, MaxElapsedTicks)
++//	remaining = RemainingTicks - (currentElapsed - ElapsedTicks)
++//
++// All five integers are scene-clock ticks, not milliseconds. When Running is
++// false, the timer returns stored RemainingTicks without advancing or clamping.
++// The +1c/+20 extension belongs to 80800725 and is not part of the shared
++// 80800ab3 core.
+ type ActivityTimerState struct {
+ 	Running         bool
+ 	MinElapsedTicks int32

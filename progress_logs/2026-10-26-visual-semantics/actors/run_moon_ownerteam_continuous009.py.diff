@@ -1,0 +1,91 @@
+--- run_moon_ownerteam_continuous008.py
++++ run_moon_ownerteam_continuous009.py
+@@ -15,7 +15,7 @@
+ CLIENT = 'd1-visual-semantics-actors-20261026-client'
+ SERVER = 'd1-visual-semantics-actors-20261026-server'
+ BINARY = '74af5dc6b325979b5bfed14585de67bef08069f296fdf763a09fd2896e85c3b0'
+-GUEST = '/run/evidence/probe/ownerteam-ordinary008'
++GUEST = '/run/evidence/probe/ownerteam-ordinary009'
+ CONTROL = '/run/tools/rpcs3ctl.py'
+ DOCKER = ['docker', 'exec', '-e', 'DISPLAY=:99', '-e', 'XDG_CONFIG_HOME=/run/client',
+           '-e', 'RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log',
+@@ -45,11 +45,27 @@
+         return result
+ 
+     guard = DOCKER + ['python3', '-c',
+-        'import json; import read_moon_capture as r; c=r.PineClient(28012); '
++        'import json,time,struct,math,sys; import read_moon_capture as r; c=r.PineClient(28012); '
+         f'assert r.process_identity()==({args.pid},{args.start_ticks}); r.verify_peer(28012,{args.pid}); '
+         'assert c.query_string("uuid")==r.UUID; '
+         'assert c.read("read32",c.read("read32",0x01abc8ac)+0x90)==8; '
+-        'p,g=r.player_snapshot(c); print(json.dumps(dict(player=p,guardian=g)))']
++        'p,g=r.player_snapshot(c); clock=c.read("read32",0x01ab6710); '
++        'assert clock%4==0 and 0x10000<=clock<0x70000000-16; '
++        'began=time.monotonic(); unix=time.time(); '
++        'hz,scale,tick=c.read_many([("read32",clock+x) for x in (4,8,12)]); '
++        'ended=time.monotonic(); clock_after=c.read("read32",0x01ab6710); '
++        'observed=dict(pointer=clock,pointer_after=clock_after,hz=hz,seconds_per_tick_word=scale,'
++        'tick=tick,unix=unix,monotonic_midpoint=(began+ended)/2); '
++        'print(json.dumps(dict(player=p,guardian=g,native_clock=observed)),flush=True); '
++        'reciprocal=struct.unpack(">f",struct.pack(">I",scale))[0]; '
++        'assert clock_after==clock and hz==30 and math.isfinite(reciprocal) and abs(reciprocal-1/hz)<1e-6; '
++        'uuid_after=c.query_string("uuid"); current_after=c.read("read32",c.read("read32",0x01abc8ac)+0x90); '
++        'print(json.dumps(dict(stage="clock-tail-source",uuid=uuid_after,current=current_after)),file=sys.stderr,flush=True); '
++        'assert uuid_after==r.UUID and current_after==8; '
++        'player_after,owner_after=r.player_snapshot(c,g); '
++        'print(json.dumps(dict(stage="clock-tail-owner",player=player_after,guardian=owner_after)),file=sys.stderr,flush=True); '
++        'assert owner_after==g; '
++        f'assert r.process_identity()==({args.pid},{args.start_ticks})']
+     target = DOCKER + ['python3', '/run/tools/rpcs3_interaction_target.py',
+         '--key', '25211add', '--index', '41', '--expected-config', '0x80d5e3bc', '--pid', str(args.pid)]
+     try:
+@@ -180,12 +196,12 @@
+             lateral = math.hypot(*(relative[i]-along*segment[i] for i in range(2)))
+             if not -.04<=along<=1.04 or lateral>.35 or not -1.1<=after_hop['player']['position'][2]<=-.55:
+                 raise RuntimeError('ordinary approach left the measured supported corridor')
+-            attempt = ROOT / 'probe/ownerteam-ordinary008' / ('held-probe-%02d' % step)
++            attempt = ROOT / 'probe/ownerteam-ordinary009' / ('held-probe-%02d' % step)
+             check = call('contact-qualification-%02d' % step, DOCKER+['python3',
+                 '/run/evidence/tools/qualify_moon_capture_filter.py','--character',hex(args.character),
+                 '--output-dir','/run/evidence/'+str(attempt.relative_to(ROOT))],tolerate_contact=True)
+             if check.returncode == 0:
+-                shutil.copytree(attempt,ROOT/'probe/ownerteam-ordinary008/held001')
++                shutil.copytree(attempt,ROOT/'probe/ownerteam-ordinary009/held001')
+                 qualified = True
+                 break
+         (args.output/'navigation.json').write_text(json.dumps(dict(before=ordinary_start,after=after_hop,
+@@ -193,6 +209,25 @@
+             source='Actual002 interior floor; actual heading-derived ordinary movement and positive contact, not coordinate tolerance.'),indent=2)+'\n')
+         if not qualified:
+             raise RuntimeError('ordinary contact is not ready after bounded physical approach')
++        if after_hop['guardian'] != original_player['guardian']:
++            raise RuntimeError('ordinary arrival changed the owned player before clock qualification')
++        # Reuse the mandatory spawn wait and existing owner observations. This
++        # is the scene clock, separate from the180s capture component countdown.
++        first_clock, last_clock = original_player['native_clock'], after_hop['native_clock']
++        if any(first_clock[key] != last_clock[key] for key in ('pointer', 'hz', 'seconds_per_tick_word')):
++            raise RuntimeError('scene clock identity or scale changed during ordinary setup')
++        wall = last_clock['monotonic_midpoint'] - first_clock['monotonic_midpoint']
++        ticks = (last_clock['tick'] - first_clock['tick']) & 0xFFFFFFFF
++        if wall <= 0 or ticks >= 0x80000000:
++            raise RuntimeError('unsupported scene clock interval during ordinary setup')
++        native_per_wall = ticks / first_clock['hz'] / wall
++        (args.output / 'native-clock-qualification.json').write_text(json.dumps(dict(
++            first=first_clock, last=last_clock, native_tick_delta=ticks,
++            wall_seconds=wall, native_per_wall=native_per_wall,
++            scope='Average over this owned spawn-to-arrival setup; not proof of sustained defense rate or future deadline margin. No added warmup or deadline change.'
++        ), indent=2) + '\n')
++        if native_per_wall <= .75:
++            raise RuntimeError('current loaded scene clock is too slow for the existing180/240 timing margin; no Ghost')
+         prompt = args.output / 'prompt-before-Ghost-original.png'
+         guest_prompt = '/run/evidence/' + str(prompt.relative_to(ROOT))
+         call('prompt-original', DOCKER + ['python3', CONTROL, 'screenshot', guest_prompt, '--full-screen'])
+@@ -216,7 +251,7 @@
+             '--qualification', GUEST + '/held001/qualification.json',
+             '--binding', GUEST + '/held001/binding.json',
+             '--held-baseline', GUEST + '/held001/held-native.json',
+-            '--recording', '/run/evidence/probe/ownerteam-ordinary007/recording001.json', '--filter-context', GUEST + '/held001/filter-context.json',
++            '--recording', '/run/evidence/probe/ownerteam-ordinary009/recording001.json', '--filter-context', GUEST + '/held001/filter-context.json',
+             '--character', hex(args.character), '--session', args.session,
+             '--binary-sha', BINARY, '--output', GUEST + '/baseline001'], timeout=55)
+         (args.output / 'completed.json').write_text(json.dumps(dict(deploy=deploy,

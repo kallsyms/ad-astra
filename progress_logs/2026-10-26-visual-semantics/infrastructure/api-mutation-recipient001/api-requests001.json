@@ -1,0 +1,182 @@
+[
+  {
+    "path": "/D1/Platform/Destiny/TransferItem/",
+    "request": {
+      "characterId": "2305843009464534600",
+      "itemId": "6917810502617792538",
+      "itemReferenceHash": 34013769,
+      "membershipType": 2,
+      "stackSize": 1,
+      "transferToVault": true
+    },
+    "response": {
+      "ErrorCode": 400,
+      "ErrorStatus": "Bad Request",
+      "Message": "item hash mismatch",
+      "MessageData": {},
+      "ThrottleSeconds": 0
+    },
+    "status": 400
+  },
+  {
+    "path": "/D1/Platform/Destiny/TransferItem/",
+    "request": {
+      "membershipType": 2,
+      "itemId": "6917810502617792538",
+      "characterId": "2305843009464534600",
+      "itemReferenceHash": 34013768,
+      "stackSize": 1,
+      "transferToVault": true
+    },
+    "response": {
+      "ErrorCode": 1,
+      "ErrorStatus": "Success",
+      "Message": "Ok",
+      "MessageData": {},
+      "Response": 0,
+      "ThrottleSeconds": 0
+    },
+    "status": 200
+  },
+  {
+    "path": "/D1/Platform/Destiny/TransferItem/",
+    "request": {
+      "membershipType": 2,
+      "itemId": "6917810502617792538",
+      "characterId": "2305843009464534856",
+      "itemReferenceHash": 34013768,
+      "stackSize": 1,
+      "transferToVault": false
+    },
+    "response": {
+      "ErrorCode": 1,
+      "ErrorStatus": "Success",
+      "Message": "Ok",
+      "MessageData": {},
+      "Response": 0,
+      "ThrottleSeconds": 0
+    },
+    "status": 200
+  },
+  {
+    "path": "/D1/Platform/Destiny/TransferItem/",
+    "request": {
+      "membershipType": 2,
+      "itemId": "6917810502617792538",
+      "characterId": "2305843009464534856",
+      "itemReferenceHash": 34013768,
+      "stackSize": 1,
+      "transferToVault": true
+    },
+    "response": {
+      "ErrorCode": 1,
+      "ErrorStatus": "Success",
+      "Message": "Ok",
+      "MessageData": {},
+      "Response": 0,
+      "ThrottleSeconds": 0
+    },
+    "status": 200
+  },
+  {
+    "path": "/D1/Platform/Destiny/TransferItem/",
+    "request": {
+      "membershipType": 2,
+      "itemId": "6917810502617792538",
+      "characterId": "2305843009464534600",
+      "itemReferenceHash": 34013768,
+      "stackSize": 1,
+      "transferToVault": false
+    },
+    "response": {
+      "ErrorCode": 1,
+      "ErrorStatus": "Success",
+      "Message": "Ok",
+      "MessageData": {},
+      "Response": 0,
+      "ThrottleSeconds": 0
+    },
+    "status": 200
+  },
+  {
+    "path": "/D1/Platform/Destiny/EquipItems/",
+    "request": {
+      "characterId": "2305843009464534600",
+      "itemIds": [
+        "6917810502617792538",
+        "6917810502617792536"
+      ],
+      "membershipType": 2
+    },
+    "response": {
+      "ErrorCode": 400,
+      "ErrorStatus": "Bad Request",
+      "Message": "multiple items for one equipment slot",
+      "MessageData": {},
+      "ThrottleSeconds": 0
+    },
+    "status": 400
+  },
+  {
+    "path": "/D1/Platform/Destiny/EquipItems/",
+    "request": {
+      "characterId": "2305843009464534600",
+      "itemIds": [
+        "6917810502617792539",
+        "6917810502617792538"
+      ],
+      "membershipType": 2
+    },
+    "response": {
+      "ErrorCode": 1,
+      "ErrorStatus": "Success",
+      "Message": "Ok",
+      "MessageData": {},
+      "Response": {
+        "equipResults": [
+          {
+            "equipStatus": 1,
+            "itemInstanceId": "6917810502617792539"
+          },
+          {
+            "equipStatus": 1,
+            "itemInstanceId": "6917810502617792538"
+          }
+        ]
+      },
+      "ThrottleSeconds": 0
+    },
+    "status": 200
+  },
+  {
+    "path": "/D1/Platform/Destiny/EquipItems/",
+    "request": {
+      "characterId": "2305843009464534600",
+      "itemIds": [
+        "6917810502617792536",
+        "6917810502617792537"
+      ],
+      "membershipType": 2
+    },
+    "response": {
+      "ErrorCode": 1,
+      "ErrorStatus": "Success",
+      "Message": "Ok",
+      "MessageData": {},
+      "Response": {
+        "equipResults": [
+          {
+            "equipStatus": 1,
+            "itemInstanceId": "6917810502617792536"
+          },
+          {
+            "equipStatus": 1,
+            "itemInstanceId": "6917810502617792537"
+          }
+        ]
+      },
+      "ThrottleSeconds": 0
+    },
+    "status": 200
+  }
+]

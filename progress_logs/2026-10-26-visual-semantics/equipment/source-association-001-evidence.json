@@ -1,0 +1,673 @@
+{
+  "date": "2026-10-27",
+  "owner": "equipment",
+  "status": "proposed-source-only; independent root integration pending; no dynamic status promotion",
+  "assignment": "inventory/equipment-source-association-review-001.json",
+  "assignment_sha256": "1cd8628621ff6c5b89ce7afb8f2cf5957047563e27a92d995849ac8605ddacfc",
+  "source_id_count": 53,
+  "source_ids": [
+    "sym_118983f12c23ab3e56f290ab",
+    "sym_2c6bf0d1412ba199e3f08e1f",
+    "sym_99c8a30153dfd74bd55e9bd9",
+    "sym_5f510dc7230de6bf421c555f",
+    "sym_db066899b9a96215846c1c66",
+    "sym_351476c5ce41bb54194d9d31",
+    "sym_ea81a639c3a914213c873a02",
+    "sym_eae3546a64490e13af59b288",
+    "sym_a135713706056e5f9ffebd83",
+    "sym_1ae55e61d439960ea4028d65",
+    "sym_5b872fd190ec94c86b845866",
+    "sym_d0f38731723097b9ec4f5bae",
+    "sym_ad5afd50c46d087ddce2499b",
+    "sym_5bdcaa64f1af9eea160c7abb",
+    "sym_fc61281288eecbc7acd77db3",
+    "sym_b91fa87ba7883555edf1fd8b",
+    "sym_129cd493293bf18737f904cc",
+    "sym_967cbcf7243300f96c253c11",
+    "sym_550011f69adbda120791b2c9",
+    "sym_f9c71f5881340f0cbee9fb42",
+    "sym_7c5f1970cf625d4ea525654b",
+    "sym_1bf635adb499bf569fd2d53c",
+    "sym_fe1e72659959112b0a1f0062",
+    "sym_a9200185a86609abc192c1c0",
+    "sym_e4d2fa81580d7fa617758ff2",
+    "sym_ec37c5ac409c6f09212f46a7",
+    "sym_8aedcae05559890f5349cecf",
+    "sym_0333292bc2bc76b88b59192d",
+    "sym_a8c0b738664c1647becd56e2",
+    "sym_3073ed885c28b478389fa990",
+    "sym_6d825b85852d9bef985d8a92",
+    "sym_a888a8dc29a820a712ff93a7",
+    "sym_5aa0255e094701273f758bfd",
+    "sym_0745c181046732fd14e06616",
+    "sym_f93d08dcc46f0805e1dedd90",
+    "sym_ba77dca67ff38516aeed448a",
+    "sym_a0b36f5c45ffd0cfb2ec6e34",
+    "sym_b0199b8f2d6fc50fef4d2c88",
+    "sym_6ed820c990529149284caa9e",
+    "sym_647dc08a0044fbdd3ddef43e",
+    "sym_1e1869082e51507248e21984",
+    "sym_8670361b9b3aa6a79b5860dd",
+    "sym_84e42c5ca26a6b3d1c7dc067",
+    "sym_0ca6bcf51344c7d8f45596ae",
+    "sym_de36bd5c3d74c385a4df42c9",
+    "sym_e14826decb9f2815180f590a",
+    "sym_96f88ea8fe909261d7273a98",
+    "sym_3b934be3c8a9cb2239d986c0",
+    "sym_7957992bc22927246743021e",
+    "sym_3948ad0dd15296633d3d3a59",
+    "sym_8ee6b2a4fd8245b39d5a3be4",
+    "sym_66caba94bbc0a20621239e48",
+    "sym_acc8150d2e696afdbe538ead"
+  ],
+  "consumer_group_count": 12,
+  "declaring_file_count": 10,
+  "source_files": [
+    {
+      "file": "v2/internal/bap/bounties.go",
+      "sha256": "74af167b284d0809e0832e214df9835cf6519481058f56c2470af7ef3cb77264",
+      "bytes": 7994,
+      "lines": 237,
+      "declaring": false
+    },
+    {
+      "file": "v2/internal/bap/item_dismantles.go",
+      "sha256": "82a3ecdad0a64119f0e7599fefa9b22fe00dde663a306d87b9b98227d028f323",
+      "bytes": 1808,
+      "lines": 48,
+      "declaring": false
+    },
+    {
+      "file": "v2/internal/bap/quest_inventory.go",
+      "sha256": "a461b9b7a8c63a422897e9b34dbf47fa5bab0baf4f0d3f4d1785adc78d847dc3",
+      "bytes": 4548,
+      "lines": 141,
+      "declaring": false
+    },
+    {
+      "file": "v2/internal/bap/stored_inventory.go",
+      "sha256": "b026343a88bab276be3dde5d0e6299e71c1b39c31943f0475203d6bf35ac783c",
+      "bytes": 2168,
+      "lines": 72,
+      "declaring": false
+    },
+    {
+      "file": "v2/internal/bap/talent_upgrade.go",
+      "sha256": "243bbb1efa97d7e2789ee11eafdae6c38cf632aece726e40e8ee76a8709fb06d",
+      "bytes": 3654,
+      "lines": 89,
+      "declaring": true
+    },
+    {
+      "file": "v2/internal/bap/vendor_purchase.go",
+      "sha256": "7c09895dfff09d804bc1ebabcec5eb102fed0a2ed7237055016633c800df6245",
+      "bytes": 4781,
+      "lines": 117,
+      "declaring": true
+    },
+    {
+      "file": "v2/internal/db/activity_awards.go",
+      "sha256": "119807c912d9fe187853c8d5fd1d1b5a5b7be4257299fe1404696d2213283b1c",
+      "bytes": 23666,
+      "lines": 523,
+      "declaring": false
+    },
+    {
+      "file": "v2/internal/db/bounties.go",
+      "sha256": "172de6e327a368301d99d5912b36fa32e8fc3a21f0e6d50f7c34fb5087ad309f",
+      "bytes": 9569,
+      "lines": 232,
+      "declaring": false
+    },
+    {
+      "file": "v2/internal/db/item_dismantles.go",
+      "sha256": "aa06cb7ea9e5cd78008df3cd2d2fbabb68ba0e3ee94176e14eee4e7a07c9bab2",
+      "bytes": 8091,
+      "lines": 180,
+      "declaring": true
+    },
+    {
+      "file": "v2/internal/db/mission_quests.go",
+      "sha256": "22594528b66d44013317390162c164622c7292c3e7c123cc931889ab560de164",
+      "bytes": 10731,
+      "lines": 247,
+      "declaring": false
+    },
+    {
+      "file": "v2/internal/db/progression_baseline.go",
+      "sha256": "74b63fbd956424f54ee7234d32e1b9b0cbd4f211764350953cba9e55f2112de1",
+      "bytes": 5397,
+      "lines": 150,
+      "declaring": false
+    },
+    {
+      "file": "v2/internal/db/quest_native_flags.go",
+      "sha256": "09b1d1418141b5b5fae2cc9880d2e3c48f30a49fefbeffbe37e9a86a4b4b1d47",
+      "bytes": 5015,
+      "lines": 151,
+      "declaring": false
+    },
+    {
+      "file": "v2/internal/db/quest_vendor_actions.go",
+      "sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50",
+      "bytes": 24678,
+      "lines": 605,
+      "declaring": false
+    },
+    {
+      "file": "v2/internal/db/relic_activity_rewards.go",
+      "sha256": "fa6d0b607639d3081ff3dde60be05bb81c4910469cc5ea1df075eb6ddb16ead6",
+      "bytes": 4821,
+      "lines": 129,
+      "declaring": false
+    },
+    {
+      "file": "v2/internal/db/relic_talents.go",
+      "sha256": "b243ec212e597153d777d31c87781349c83effa5cafa1ee8c1fda6a91f976568",
+      "bytes": 3499,
+      "lines": 90,
+      "declaring": false
+    },
+    {
+      "file": "v2/internal/db/relic_turn_ins.go",
+      "sha256": "ad074c38d38c68031f4bc32f267c1904ce1d96c6bb900ec3a3251b18f2b9f08d",
+      "bytes": 6647,
+      "lines": 181,
+      "declaring": false
+    },
+    {
+      "file": "v2/internal/db/stack_awards.go",
+      "sha256": "60c4247cb0630c9d19e68966cf0aea05d2bf3cfa246759f239c26592cb3f3e21",
+      "bytes": 3003,
+      "lines": 82,
+      "declaring": false
+    },
+    {
+      "file": "v2/internal/db/subclass_xp.go",
+      "sha256": "7f85294050ef87b14c94d32ed7d27a327bfce0d6da8c21b9ce3d043d3ea211bd",
+      "bytes": 3172,
+      "lines": 84,
+      "declaring": true
+    },
+    {
+      "file": "v2/internal/db/talent_upgrades.go",
+      "sha256": "c3e6ef12d480c23549ac06bc422ae3d6329d895b5b0b08f76015c3a22612e093",
+      "bytes": 8733,
+      "lines": 184,
+      "declaring": true
+    },
+    {
+      "file": "v2/internal/db/vendor_purchases.go",
+      "sha256": "9f4712dd6207da56363495cc67fe411be4177c313211ba6ab111a6685708ff27",
+      "bytes": 5071,
+      "lines": 121,
+      "declaring": false
+    },
+    {
+      "file": "v2/internal/investment/cryptarch.go",
+      "sha256": "7066da77fc87f8f50356b5237d6b2b65cd42a33b17542bcd850fc9f9b382a7a2",
+      "bytes": 2468,
+      "lines": 75,
+      "declaring": true
+    },
+    {
+      "file": "v2/internal/investment/cryptarch_policy.json",
+      "sha256": "411bc0b2273eab09bdd6211b5caae5b7caab70cef2934833febafe5231f971e6",
+      "bytes": 146018,
+      "lines": 7421,
+      "declaring": false,
+      "catalog_metadata_only": true
+    },
+    {
+      "file": "v2/internal/investment/item_dismantle.go",
+      "sha256": "822ae4501be3e49b94afe079a51758b465f82ad82ec53e8fcc323643ada4d3dd",
+      "bytes": 6268,
+      "lines": 152,
+      "declaring": true
+    },
+    {
+      "file": "v2/internal/investment/relic_talent_policies.json",
+      "sha256": "097ad0d46db03d731601a3e39115be2b11cac146b7852a9d59495af195e0cb03",
+      "bytes": 9797,
+      "lines": 565,
+      "declaring": false,
+      "catalog_metadata_only": true
+    },
+    {
+      "file": "v2/internal/investment/relic_talents.go",
+      "sha256": "a5fd1b962cd951a7cdacf2f578088bfc2f5007474a082dbd827db5aff377eee3",
+      "bytes": 3646,
+      "lines": 97,
+      "declaring": true
+    },
+    {
+      "file": "v2/internal/investment/relic_turn_ins.go",
+      "sha256": "b16b860411bd86a3d38f7fd609bb229494ce68cb39a3b6e6a08bee43a0c43240",
+      "bytes": 2025,
+      "lines": 58,
+      "declaring": true
+    },
+    {
+      "file": "v2/internal/investment/talent_node_upgrades.json",
+      "sha256": "14fc46ba207b38cf33c497b5e53bcc83a14a17f2851626b2e9353f2815abdcac",
+      "bytes": 11694,
+      "lines": 413,
+      "declaring": false,
+      "catalog_metadata_only": true
+    },
+    {
+      "file": "v2/internal/investment/talent_upgrades.go",
+      "sha256": "8cb34466d6fb57605e3db8181353cfe5cb47ebcf79ce9bd47c9f0aa7fd525366",
+      "bytes": 3514,
+      "lines": 84,
+      "declaring": true
+    },
+    {
+      "file": "v2/internal/investment/weapon_dismantle_catalog.json",
+      "sha256": "a05be37e1a62c822ff6c01d530e11fe9ef65a7fbbb78de140575585b670aac64",
+      "bytes": 109601,
+      "lines": 5578,
+      "declaring": false,
+      "catalog_metadata_only": true
+    }
+  ],
+  "groups": {
+    "talent-item-request": {
+      "producer_dispatch": "Native 0321/0322 parser reads a u64 runtime ItemKey and biased i8 node index. The main session resolves its owned account/selected character, formats the key as 16 hex digits and calls Store.UpgradeItemTalent.",
+      "materialization": "Owned item lookup requires exact key/account/character, an allowed carried/equipped container, raw-kind/public-hash agreement and materialized talent state. The deterministic subclass path updates Nodes and Abilities; the relic path is dispatched separately. The handler publishes current inventory, with tombstones only for transformations.",
+      "limit": "Exact identity and dispatch association to the accepted Lift request/menu-state consumer. No independent account/string display, all-item operation or relic/switch visual pass.",
+      "source_readers": [
+        {
+          "file": "v2/internal/bap/talent_upgrade.go",
+          "line": 30,
+          "anchor": "func parseTalentNodeRequest"
+        },
+        {
+          "file": "v2/internal/bap/talent_upgrade.go",
+          "line": 38,
+          "anchor": "func (s *Session) handleTalentNodeUpgrade"
+        },
+        {
+          "file": "v2/internal/db/talent_upgrades.go",
+          "line": 40,
+          "anchor": "func (s *Store) UpgradeItemTalent"
+        },
+        {
+          "file": "v2/internal/bap/stored_inventory.go",
+          "line": 15,
+          "anchor": "func loadRuntimeItemStates"
+        }
+      ],
+      "shared_materialization_context_case_ids": [
+        "equipment.native.talent.Lift.purchase"
+      ],
+      "context_link_limit": "These group references explain the surrounding route. Only each proposal row's explicit target list is an association; metadata/provenance/receipt members with empty targets receive no visual alias."
+    },
+    "talent-switch-selector": {
+      "producer_dispatch": "The native 0322 method selects SwitchOnly=true; 0321 selects false. Store.UpgradeItemTalent routes a supported relic before testing SwitchOnly and rejects SwitchOnly for other items.",
+      "materialization": "upgradeRelicTalentTx permits switching only an exclusive-choice node without a successor, clears its excluded acquired nodes, selects the requested node and writes current talent state. This differs from buying a free subclass step.",
+      "limit": "Distinct typed method/policy selector with known source effect. Native 0322 interaction and relic switching are not covered by accepted Lift 0321; no new trial is required merely for every policy branch.",
+      "source_readers": [
+        {
+          "file": "v2/internal/bap/talent_upgrade.go",
+          "line": 38,
+          "anchor": "func (s *Session) handleTalentNodeUpgrade"
+        },
+        {
+          "file": "v2/internal/db/talent_upgrades.go",
+          "line": 98,
+          "anchor": "if request.SwitchOnly"
+        },
+        {
+          "file": "v2/internal/db/relic_talents.go",
+          "line": 13,
+          "anchor": "func upgradeRelicTalentTx"
+        }
+      ],
+      "target_relation": "Retain this own existing source case as pending for the distinct native 0322 route; it is not an alias of accepted Lift 0321.",
+      "pending_native_route": "Native 0322 relic switch interaction remains unqualified. Source-only association does not remove or satisfy that route.",
+      "pending_native_case_ids": [
+        "equipment::sym_fc61281288eecbc7acd77db3"
+      ],
+      "context_link_limit": "These group references explain the surrounding route. Only each proposal row's explicit target list is an association; metadata/provenance/receipt members with empty targets receive no visual alias."
+    },
+    "vendor-sale-selector": {
+      "producer_dispatch": "VendorPurchaseRequest parses biased signed8 Vendor and signed16 Sale from the native purchase method. The pair first selects supported quest-purchase policy; otherwise it reaches account-scoped PurchaseEngram/CryptarchSaleByIndex.",
+      "materialization": "PurchaseEngram consumes one exact owned unlocked cost engram and grants a reviewed ordinary equipment definition. Quest purchases have their separate transaction and publication path. Both publish current owned inventory; the sale numbers are not runtime item kinds.",
+      "limit": "Source-only sale-address dispatch and existing native membership/tombstone materialization. Dismantle evidence supports the shared leaves only; it does not establish a native Cryptarch sale, vendor UI identity or retail roll policy.",
+      "source_readers": [
+        {
+          "file": "v2/internal/bap/vendor_purchase.go",
+          "line": 22,
+          "anchor": "func ParseVendorPurchaseRequest"
+        },
+        {
+          "file": "v2/internal/bap/vendor_purchase.go",
+          "line": 35,
+          "anchor": "func (s *Session) handleVendorPurchase"
+        },
+        {
+          "file": "v2/internal/db/vendor_purchases.go",
+          "line": 43,
+          "anchor": "func (s *Store) purchaseEngramAttempt"
+        },
+        {
+          "file": "v2/internal/investment/cryptarch.go",
+          "line": 41,
+          "anchor": "func CryptarchSaleByIndex"
+        }
+      ],
+      "shared_materialization_context_case_ids": [
+        "equipment.native.item.use_dismantle_identity"
+      ],
+      "context_link_limit": "These group references explain the surrounding route. Only each proposal row's explicit target list is an association; metadata/provenance/receipt members with empty targets receive no visual alias."
+    },
+    "dismantle-request": {
+      "producer_dispatch": "Shared native 0192 Item Use requires Count=1 before weapon dispatch. The weapon handler supplies owned AccountID/CharacterID and copies the raw kind/count into DismantleWeapon.",
+      "materialization": "The transaction locks the owned character and requires an exact owned carried unlocked individual weapon with matching installed kind/hash/bucket. It deletes that identity, grants supported salvage and publishes current membership plus its exact tombstone before the normal response.",
+      "limit": "Accepted Cydonia identity/tombstone/Weapon Parts path only. Count is held at legal 1, not a scalable deletion amount; ownership guards and every salvage tier are source contracts rather than new visual passes.",
+      "source_readers": [
+        {
+          "file": "v2/internal/bap/bounties.go",
+          "line": 13,
+          "anchor": "func (s *Session) handleItemUse"
+        },
+        {
+          "file": "v2/internal/bap/item_dismantles.go",
+          "line": 11,
+          "anchor": "func (s *Session) handleWeaponDismantle"
+        },
+        {
+          "file": "v2/internal/db/item_dismantles.go",
+          "line": 47,
+          "anchor": "func (s *Store) dismantleWeaponAttempt"
+        },
+        {
+          "file": "v2/internal/db/item_dismantles.go",
+          "line": 124,
+          "anchor": "func dismantleOwnedWeaponTx"
+        }
+      ],
+      "shared_materialization_context_case_ids": [
+        "equipment.native.item.use_dismantle_identity",
+        "equipment.native.material.stack_count"
+      ],
+      "context_link_limit": "These group references explain the surrounding route. Only each proposal row's explicit target list is an association; metadata/provenance/receipt members with empty targets receive no visual alias."
+    },
+    "subclass-xp-award": {
+      "producer_dispatch": "Activity/bounty/mission-quest transactions call awardEquippedSubclassXPTx with authorized positive base XP. The helper resolves exactly one equipped subclass with class/hash/grid/progression agreement and checks signed32 bounds.",
+      "materialization": "Amount is added 1:1 to all three persisted TalentState.XP counters. ItemKey, Before and After are retained in the caller's receipt; current runtime item projection loads the persisted state, rather than replaying those receipt snapshots.",
+      "limit": "Shared persisted XP0 leaf has an accepted prompt-visibility control. The three receipt windows, award policy/modifiers/reset meanings and XP1/XP2 independent visible meanings remain separate; receipt Before/After are not native fields.",
+      "source_readers": [
+        {
+          "file": "v2/internal/db/subclass_xp.go",
+          "line": 24,
+          "anchor": "func awardEquippedSubclassXPTx"
+        },
+        {
+          "file": "v2/internal/db/activity_awards.go",
+          "line": 247,
+          "anchor": "award.SubclassXP, err = awardEquippedSubclassXPTx"
+        },
+        {
+          "file": "v2/internal/db/bounties.go",
+          "line": 193,
+          "anchor": "c.SubclassXP, err = awardEquippedSubclassXPTx"
+        },
+        {
+          "file": "v2/internal/db/mission_quests.go",
+          "line": 223,
+          "anchor": "claim.SubclassXP, err = awardEquippedSubclassXPTx"
+        },
+        {
+          "file": "v2/internal/bap/stored_inventory.go",
+          "line": 15,
+          "anchor": "func loadRuntimeItemStates"
+        }
+      ],
+      "shared_materialization_context_case_ids": [
+        "equipment.native.talent.xp0.select_visibility"
+      ],
+      "context_link_limit": "These group references explain the surrounding route. Only each proposal row's explicit target list is an association; metadata/provenance/receipt members with empty targets receive no visual alias."
+    },
+    "cryptarch-input": {
+      "producer_dispatch": "Embedded cryptarch_policy.json declares vendor/sale addresses and exact cost kinds. CryptarchSaleByIndex chooses by address; PurchaseEngram queries the matching raw kind plus public hash and exact unlocked individual engram.",
+      "materialization": "CryptarchReward retains installed tier/bucket/class and uses a deterministic preservation pool keyed by consumed identity. It does not grant RewardProxyKind. The normal grant initializes item/talent/reference state and the old key is tombstoned.",
+      "limit": "Actual source dispatch and shared materialized identity route only. Catalog proxy metadata and deliberate roll policy are distinct from a retail/native roll or new purchase trial.",
+      "source_readers": [
+        {
+          "file": "v2/internal/investment/cryptarch.go",
+          "line": 41,
+          "anchor": "func CryptarchSaleByIndex"
+        },
+        {
+          "file": "v2/internal/investment/cryptarch.go",
+          "line": 54,
+          "anchor": "func CryptarchReward"
+        },
+        {
+          "file": "v2/internal/db/vendor_purchases.go",
+          "line": 43,
+          "anchor": "func (s *Store) purchaseEngramAttempt"
+        },
+        {
+          "file": "v2/internal/bap/vendor_purchase.go",
+          "line": 65,
+          "anchor": "BuildInventoryMutationResources"
+        }
+      ],
+      "shared_materialization_context_case_ids": [
+        "equipment.native.item.use_dismantle_identity"
+      ],
+      "context_link_limit": "These group references explain the surrounding route. Only each proposal row's explicit target list is an association; metadata/provenance/receipt members with empty targets receive no visual alias."
+    },
+    "dismantle-reward": {
+      "producer_dispatch": "WeaponDismantlePolicy validates the installed kind/permission/tier and constructs minimum salvage. Active output is one Weapon Part, plus one/two Exotic Shards for the qualified Exotic XP policy.",
+      "materialization": "DismantleOwnedWeapon copies Items hashes/quantities to StackAward and grantStacksTx. Glimmer/Marks branches call capped account balances only if positive, but this policy constructs neither field nonzero.",
+      "limit": "Supported Weapon Part output and shared count projection are covered narrowly. Reserved zero Glimmer/Marks have no active positive producer, and minimum salvage is not the recovered retail random-yield table.",
+      "source_readers": [
+        {
+          "file": "v2/internal/investment/item_dismantle.go",
+          "line": 105,
+          "anchor": "func WeaponDismantlePolicy"
+        },
+        {
+          "file": "v2/internal/db/item_dismantles.go",
+          "line": 124,
+          "anchor": "func dismantleOwnedWeaponTx"
+        },
+        {
+          "file": "v2/internal/db/stack_awards.go",
+          "line": 21,
+          "anchor": "func grantStacksTx"
+        }
+      ],
+      "shared_materialization_context_case_ids": [
+        "equipment.native.item.use_dismantle_identity",
+        "equipment.native.material.stack_count"
+      ],
+      "context_link_limit": "These group references explain the surrounding route. Only each proposal row's explicit target list is an association; metadata/provenance/receipt members with empty targets receive no visual alias."
+    },
+    "dismantle-catalog-gate": {
+      "producer_dispatch": "Generated dismantle catalog is checked against exact installed kind/hash/grid/progression identities. Permissions authorize deletion; Exotic XP thresholds are separate from ordinary salvage permission.",
+      "materialization": "At runtime, the permission hash must match the requested definition. The two-Shard branch compares materialized Grid, Progression and XP[0] with GridIndex, ProgressionIndex and MinimumXP. MinimumGridRank and GridHash supply source/load validation rather than another runtime rank comparison.",
+      "limit": "Catalog identity/threshold source association only. Accepted ordinary dismantle/XP0 widgets do not establish every tier's yields, full-XP Shard branch or retail activation threshold.",
+      "source_readers": [
+        {
+          "file": "v2/internal/investment/item_dismantle.go",
+          "line": 51,
+          "anchor": "var weaponDismantleCatalog ="
+        },
+        {
+          "file": "v2/internal/investment/item_dismantle.go",
+          "line": 105,
+          "anchor": "func WeaponDismantlePolicy"
+        }
+      ],
+      "shared_materialization_context_case_ids": [
+        "equipment.native.item.use_dismantle_identity",
+        "equipment.native.talent.xp0.select_visibility"
+      ],
+      "context_link_limit": "These group references explain the surrounding route. Only each proposal row's explicit target list is an association; metadata/provenance/receipt members with empty targets receive no visual alias."
+    },
+    "relic-grid-identity": {
+      "producer_dispatch": "Embedded relic_talent_policies.json binds raw item kind to installed grid hash and source tag. Initialization validates item/grid correspondence, node cardinality and references; lookup returns independent slices.",
+      "materialization": "UpgradeItemTalent selects the relic path by raw kind, then validates materialized Grid/Progression before interpreting that node policy. SourceTag is provenance validated for length, not a rendered material or wire selector.",
+      "limit": "Shared typed item/talent serialization only. The accepted subclass menu does not prove a relic puzzle, source tag effect or every installed grid.",
+      "source_readers": [
+        {
+          "file": "v2/internal/investment/relic_talents.go",
+          "line": 32,
+          "anchor": "var relicTalentPolicies ="
+        },
+        {
+          "file": "v2/internal/investment/relic_talents.go",
+          "line": 88,
+          "anchor": "func RelicTalentPolicyByKind"
+        },
+        {
+          "file": "v2/internal/db/relic_talents.go",
+          "line": 13,
+          "anchor": "func upgradeRelicTalentTx"
+        }
+      ],
+      "shared_materialization_context_case_ids": [
+        "equipment.native.talent.Lift.purchase"
+      ],
+      "context_link_limit": "These group references explain the surrounding route. Only each proposal row's explicit target list is an association; metadata/provenance/receipt members with empty targets receive no visual alias."
+    },
+    "relic-node-policy": {
+      "producer_dispatch": "The selected node index addresses the validated relic policy. RequiredNodes must be acquired. The catalog loader restricts HistoryFlags to character_history; the DB helper still resolves each runtime ID through QuestNativeFlagDefinitionByRuntimeID and passes the exact returned Scope and SourceSlot into questNativeFlagValueTx, requiring available native value 3. It does not reuse the numeric runtime ID as a source slot. ExclusiveNodes describe symmetric choice exclusions.",
+      "materialization": "A selection sets Nodes[Index]=1 and clears excluded Nodes; a qualified SuccessorKind instead deletes the exact owned source, grants one installed successor through grantQuestRelicTx, and publishes old/new membership with a tombstone.",
+      "limit": "Existing native node and membership children are source-proven endpoints, without promotion of relic choice behavior, puzzle answers, distinct history IDs, transformation policy or SwitchOnly action.",
+      "source_readers": [
+        {
+          "file": "v2/internal/db/relic_talents.go",
+          "line": 13,
+          "anchor": "func upgradeRelicTalentTx"
+        },
+        {
+          "file": "v2/internal/db/relic_activity_rewards.go",
+          "line": 14,
+          "anchor": "func grantQuestRelicTx"
+        },
+        {
+          "file": "v2/internal/db/quest_native_flags.go",
+          "line": 55,
+          "anchor": "func applyQuestNativeFlagsTx"
+        },
+        {
+          "file": "v2/internal/bap/talent_upgrade.go",
+          "line": 70,
+          "anchor": "BuildQuestInventoryUpdate"
+        }
+      ],
+      "scope_distinction": "Character-history scope is a validated property of this loaded relic catalog. The DB flag lookup preserves the returned scoped definition; this is not a general claim that every native runtime flag is character history.",
+      "shared_materialization_context_case_ids": [
+        "equipment.native.talent.Lift.purchase",
+        "equipment.native.item.use_dismantle_identity"
+      ],
+      "context_link_limit": "These group references explain the surrounding route. Only each proposal row's explicit target list is an association; metadata/provenance/receipt members with empty targets receive no visual alias."
+    },
+    "relic-turn-in-policy": {
+      "producer_dispatch": "RelicTurnInFor requires vendor 25/action 0 and matches Event/Sale. ApplyQuestVendorAction dispatches the selected policy, which requires exactly one owned corresponding RawKind and incomplete CompletionFlag.",
+      "materialization": "The transaction consumes that relic, resolves CompletionFlag through the character-history map, writes native true 3, records the receipt and publishes current inventory/history. GunsmithReputation adds to all three native accumulation windows of character progression slot 27. WaitForDailyReset records next 09:00 UTC availability and later gates runtime flag 5080.",
+      "limit": "Source-only contextual hand-in policy. Shared retirement/history/progression endpoints do not prove this vendor sale, earned relic history, Gunsmith slot display or daily-reset availability. No new business-policy/per-asset trial is required merely for these source aliases.",
+      "source_readers": [
+        {
+          "file": "v2/internal/investment/relic_turn_ins.go",
+          "line": 26,
+          "anchor": "func RelicTurnInFor"
+        },
+        {
+          "file": "v2/internal/db/quest_vendor_actions.go",
+          "line": 319,
+          "anchor": "if policy, known := investment.RelicTurnInFor"
+        },
+        {
+          "file": "v2/internal/db/relic_turn_ins.go",
+          "line": 65,
+          "anchor": "func applyRelicTurnInTx"
+        },
+        {
+          "file": "v2/internal/db/relic_turn_ins.go",
+          "line": 172,
+          "anchor": "func relicCoreReadyTx"
+        },
+        {
+          "file": "v2/internal/db/progression_baseline.go",
+          "line": 131,
+          "anchor": "func addRewardProgressionTx"
+        },
+        {
+          "file": "v2/internal/bap/quest_inventory.go",
+          "line": 16,
+          "anchor": "func BuildQuestInventoryUpdate"
+        }
+      ],
+      "shared_materialization_context_case_ids": [
+        "equipment.native.item.use_dismantle_identity"
+      ],
+      "context_link_limit": "These group references explain the surrounding route. Only each proposal row's explicit target list is an association; metadata/provenance/receipt members with empty targets receive no visual alias."
+    },
+    "subclass-upgrade-policy": {
+      "producer_dispatch": "TalentNodeUpgradePolicyByGridNode selects by installed GridHash and requested NodeIndex. Loaded policies support only sole deterministic free NativeStep 0, XPIndex 0..2 and nonnegative MinimumXP, with explicit all-node and any-node-set prerequisites.",
+      "materialization": "UpgradeItemTalent compares owned XP[XPIndex] to MinimumXP and acquired Nodes to prerequisites, then stores Nodes[NodeIndex]=NativeStep+1 and the step's Abilities. RequiredNodeSetHash is a source binding/validation key; the runtime prerequisite check uses resolved RequiredAnyNodes.",
+      "limit": "Accepted Lift purchase and XP0 availability are exact shared leaf witnesses. No independent XP1/XP2, every prerequisite, unsupported paid/random step, gameplay ability or all-grid promotion.",
+      "source_readers": [
+        {
+          "file": "v2/internal/investment/talent_upgrades.go",
+          "line": 32,
+          "anchor": "var talentNodeUpgradePolicies ="
+        },
+        {
+          "file": "v2/internal/investment/talent_upgrades.go",
+          "line": 74,
+          "anchor": "func TalentNodeUpgradePolicyByGridNode"
+        },
+        {
+          "file": "v2/internal/db/talent_upgrades.go",
+          "line": 40,
+          "anchor": "func (s *Store) UpgradeItemTalent"
+        },
+        {
+          "file": "v2/internal/db/talent_upgrades.go",
+          "line": 169,
+          "anchor": "func talentPrerequisitesAcquired"
+        }
+      ],
+      "shared_materialization_context_case_ids": [
+        "equipment.native.talent.Lift.purchase",
+        "equipment.native.talent.xp0.select_visibility"
+      ],
+      "context_link_limit": "These group references explain the surrounding route. Only each proposal row's explicit target list is an association; metadata/provenance/receipt members with empty targets receive no visual alias."
+    }
+  },
+  "review_findings": [
+    "Cryptarch RewardProxyKind is loaded provenance and has no production behavior read; CryptarchReward grants a separately selected reviewed equipment kind.",
+    "MinimumGridRank validates source metadata; the live Exotic salvage threshold uses materialized Grid/Progression and MinimumXP directly.",
+    "Dismantle Glimmer/Marks are reserved zero output members with guarded downstream code, not an active positive reward producer.",
+    "Subclass award Before/After are receipt snapshots; the publisher reloads current TalentState.XP. Only XP0 prompt visibility has an independent field control.",
+    "Relic SourceTag is provenance checked for shape; relic node/history/turn-in/reset rules remain distinct contextual policy, with shared materialized children but no new visual promotion."
+  ],
+  "validation": {
+    "exact_ids": 53,
+    "unique_ids": 53,
+    "all_assignment_declaring_hashes_match": true,
+    "no_runtime_or_build": true,
+    "no_serving_source_changes": true,
+    "no_other_owner_files_or_statuses_changed_for_batch": true,
+    "all_targets_are_existing_runtime_or_own_pending_source_cases": true
+  },
+  "review_addendum": "Root source review requested exact scoped relic-flag resolution, the own pending 0322 case, and graph separation of supporting provenance/receipt/dormant fields. All are explicit. Group context references are not blanket visual aliases; eight non-forwarded metadata/receipt/dormant members have empty proposed target lists.",
+  "metadata_visual_alias_exclusions": {
+    "CryptarchSale.RewardProxyKind": "Unused package provenance has no production consumer and no forwarded native visual leaf.",
+    "RelicTalentPolicy.SourceTag": "Source provenance receives a length check only; it is not forwarded to any accepted native leaf.",
+    "weaponDismantleExoticXP.MinimumGridRank": "Load/source validation metadata only; live gating uses MinimumXP, so no accepted XP0 or dismantle field alias.",
+    "SubclassXPAward.ItemKey": "Receipt identity snapshot only; current native publication resolves the owned item independently rather than forwarding this receipt member.",
+    "SubclassXPAward.Before": "Receipt-only pre-state snapshot is not forwarded to native XP0.",
+    "SubclassXPAward.After": "Receipt-only post-state snapshot is not forwarded to native XP0; current persisted state is loaded independently.",
+    "WeaponDismantleReward.Glimmer": "Reserved zero output has no active positive producer. Its guarded future downstream path is account Glimmer balance, not stack count or item identity.",
+    "WeaponDismantleReward.Marks": "Reserved zero output has no active positive producer. Its guarded future downstream path is account Marks balance, not stack count or item identity."
+  }
+}

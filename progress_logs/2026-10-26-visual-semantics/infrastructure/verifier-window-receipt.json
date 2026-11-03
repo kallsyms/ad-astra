@@ -1,0 +1,80 @@
+{
+  "validated_utc": "2026-10-27T02:26:56.665945+00:00",
+  "trace": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/environment-live-v3/server/traces/decrypted_bap.jsonl",
+  "trace_sha256_before_after": "604a0cc91f89679b98b6b55279e226d61ad1b5717cf833515e216fdfdc40392d",
+  "baseline_tool_sha256": "adaec90f208c5272ff8f168c1a194677f3f3ceaf7ed08b416d640e2f08f46043",
+  "fixed_tool_sha256": "c046abe6400ed70354035ea16a1515924fe68e270a7693d1b01c98bbcfcf13c1",
+  "since": 1793066625.3998773,
+  "dwell": 60,
+  "via": 16,
+  "baseline_checks": {
+    "hangar_dwell": true,
+    "plaza_dwell": true,
+    "authority_replies": true,
+    "fresh_epochs": false,
+    "destination_snapshots": true,
+    "sensor_reacquisition": true,
+    "no_leave": true
+  },
+  "fixed_checks": {
+    "hangar_dwell": true,
+    "plaza_dwell": true,
+    "same_admission": true,
+    "authority_replies": true,
+    "fresh_epochs": true,
+    "destination_snapshots": true,
+    "sensor_reacquisition": true,
+    "no_leave": true
+  },
+  "verification_window": {
+    "start": 1793066625.3998773,
+    "finish": 1793066771.9033785,
+    "admission_frame": 205,
+    "context_events": 8,
+    "observed_events": 25,
+    "initial_current_reference": {
+      "index": 24,
+      "time": 1793065470.4052763,
+      "frame": 255,
+      "admission_frame": 205,
+      "context_only": true
+    },
+    "observed_crossings": [
+      {
+        "index": 16,
+        "time": 1793066633.6722827,
+        "frame": 1803,
+        "admission_frame": 205
+      },
+      {
+        "index": 24,
+        "time": 1793066711.9033785,
+        "frame": 1972,
+        "admission_frame": 205
+      }
+    ]
+  },
+  "new_claims": 3,
+  "new_purges": 3,
+  "limits": [
+    "Prefix events only seed same-admission selector/slot/mask/epoch state and are not counted as new claims/purges/crossings.",
+    "Existing failed evidence outputs remain untouched; raw replay results live separately here.",
+    "Offline verifier correction is not new gameplay or field semantics evidence."
+  ],
+  "focused_checks": [
+    {
+      "command": "python3 -m unittest tools.tests.test_entity_exchange tools.tests.test_bubble_window tools.tests.test_bubble_driving",
+      "tests": 28,
+      "result": "pass"
+    },
+    {
+      "command": "python3 -m unittest tools.tests.test_mission_route tools.tests.test_story_routes tools.tests.test_actor_control",
+      "tests": 30,
+      "result": "pass"
+    },
+    {
+      "command": "git diff --check",
+      "result": "pass"
+    }
+  ]
+}

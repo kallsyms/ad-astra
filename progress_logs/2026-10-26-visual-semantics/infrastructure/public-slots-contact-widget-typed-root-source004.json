@@ -1,0 +1,102 @@
+{
+  "reviewer": "visual_trial_callers",
+  "date": "2026-10-31",
+  "scope": "Finite static CUI root -> typed screen/component lists -> exact roster-contact instance path. No heap scan, guest call, pause, write, control or visual promotion.",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "class": {
+    "literal": "cui::c_roster_contact_widget",
+    "literal_address": "0133fb14",
+    "metadata": "018e7450",
+    "guid": "fae11f289bc18ba9",
+    "kind_hex": "00000106",
+    "factory_opd": "0186e070",
+    "factory_entry": "00f90c70",
+    "scope": "01c62ea8",
+    "primary_vtable": "013f6050",
+    "secondary_vtable_at_4c": "013f60c0"
+  },
+  "root_and_tree": [
+    "007555dc returns align16(01b3a660+0xf)=01b3a660, the static manager.00755658 reads initialized byte manager+0x880.",
+    "007553e4 initializes exactly two intrusive list heads manager+0x78 and manager+0xa0 (stride0x28). Empty next/prev equal the corresponding head.",
+    "00756578 selects list by index*0x28 and inserts a screen S via nodeS+0x360, whose next/prev areS+0x360/+0x364. Thus a source-list node identifies S=node-0x360; no global address scan is needed.",
+    "00750ad8 searches the typed component tree: child-list head is parent+0x28, follow its next pointer, child=node-0x20, child UID/hash at+0x14. Nodes are linked at child+0x20/+0x24. Parent ancestry is child+0x1c; constructors initialize those links explicitly.",
+    "For an exact contact R, require vtable013f6050 and metadata pointer[R+8]=018e7450. Factory00f90c70 calls the base constructor with that metadata/scope, installs primary/secondary vtables and constructs embedded recordR+0xa8.",
+    "Factory00f90d3c..48 initializes wrapperR+0x118 with recordR+0xa8; the wrapper stores its record pointer at+0.007efa94 calls0088a3cc(wrapper,signedbyteR+0xa0). Contact/account base isR+0xa8 and36-byte target identity isR+0xc8.",
+    "Descendant+0x18 context may be nested. The root screen constructor points its own context at screen+0xb8, but a blanket same-context predicate for every descendant was not proved and is not required by this source proposal."
+  ],
+  "bounded_read_contract": [
+    "Require and recheck the static initialized byte, process/start/executable and existing native session/player/owner guards.",
+    "Walk only the two source-qualified lists and their source-qualified child trees with finite screen/node/depth caps. Validate pointer alignment/range, sentinel termination, no repeated node, next/prev links and retained parent relations.",
+    "On exact contact candidates verify vtable/metadata/wrapper-pointer relationships, match the intended account and normalized native identity privately, refuse ambiguity and preserve raw bounded evidence. Do not infer target identity from widget class alone.",
+    "Read final headers/links/identity again after all other reads; discard non-atomic races as a whole under the existing bounded reader policy. Do not adopt stale pointers or call native lookup functions."
+  ],
+  "actual_supporting_read": {
+    "owner": "visual_equipment_resume",
+    "receipt": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime003/observer/client/contact-heads004.json",
+    "reported_result": "Initialized byte nonzero; first source-list empty; second head next33700150/prev337f95d0 withcount8. Only list heads read; no actual contact R was yet sampled.",
+    "owner_source_artifact": "equipment/publicslots001/session004/contact-source004.json"
+  },
+  "limits": [
+    "The source-rooted tree path does not prove a live selected target instance, final compact cache or visible Join behavior. Actual sampling remains distinct.",
+    "Owner already qualified observerOrbit capacity-domain1mode0/ctx+408=ffffffff and domain0incoming1; that forces default+20 without a target-membership comparator scan. Optional contact sampling must not become another gate before a sensitive guarded PublicSlots contrast.",
+    "Field names, UI behavior and other widget recipients receive no status change from this structural source closure."
+  ],
+  "raw_source": [
+    {
+      "name": "manager_getter",
+      "address": "007555dc",
+      "bytes": 20,
+      "sha256": "1be2157075dac9bbcf7fb2bb2ac1f57444c400292e3f4556222108d1986051e0",
+      "hex": "3c6001b43063a6603063000f546300364e800020"
+    },
+    {
+      "name": "manager_ready",
+      "address": "00755658",
+      "bytes": 16,
+      "sha256": "76b883a81609713625b252fce9ee61b5bf6ad4878f8c4c635f1141890d04ee48",
+      "hex": "3c6001b43063a660886308804e800020"
+    },
+    {
+      "name": "manager_constructor",
+      "address": "007553e4",
+      "bytes": 388,
+      "sha256": "d672300a1c2348c32ec2162123ed52b7ca37a3ff1ff2c0ab29c6c1d5a8c4aa70",
+      "hex": "7c0802a648643629f821ff61f80100b0607e00003be000003cc0018a33be000c63e4000093fe000493fe000880c6f5a02c8600004186000860c4000063e50000418600143c600002606340007ca6181478a5002063a30000485c35f53cc0018a339e003063e4000080c6f5a02c060000418200143c600002606340007c8618147884002063e500002c060000418200143c600004606380007ca6181478a5002063830000485c35a93c60811c93fe005c63db000060639dc593fe006063fa0000907e0064907e0068907e006c907e0070309b0078307b0098909b0078909b007c93fb00909bfb00944bf7e96538600000335a00012c1a0002f87b0080f87b0088337b00284180ffcc809e005c93fe01083860ffff9bfe010c5484103a93fe011093fe011493fe01187c9e201493fe011c93fe012093fe012478840020907e0128907e012c93fe01309bfe013493fe08509bfe086093fe086493fe086893fe086c93a40054807e005c68630001786317647c7e18147863002093830054382100a0486434fc"
+    },
+    {
+      "name": "screen_insert",
+      "address": "00756578",
+      "bytes": 236,
+      "sha256": "c7bea02d8d90d9f2c864dc1a74b48f0bad339a1d68469d037eec75bf693fa867",
+      "hex": "7c0802a648642499f821ff61f80100b060fd000060dc000060bb0000609f0000607e00004bf405592c030000418200103c600134e8a31ce84800000c3c600134e8a31cf06363000063a600006384000038e00000480d57bd607d00002c1d0000418200807be32ea47be41f247c6320147ffe181463a3000033df00787bde0020480045117be3002080dd026880a300787c05f0004182001c8065ff087c0618004180001080a500007c05f0004082ffec90bd036080850004307d0360909d0364808500049064000090650004e88100389861003863c30000788446204873e01963a30000382100a048642404"
+    },
+    {
+      "name": "child_walk",
+      "address": "00750ad8",
+      "bytes": 128,
+      "sha256": "4703ef8610c1f37d7d42752e1143544041bd7d986441bd657aa315f11b676a58",
+      "hex": "7c0802a648647f3df821ff61f80100b0606500003860000033850028609e0000607f000083a500287c1de0004182004c807dfff480be000063e600007c0328004082000838c00001307dffe02c06000041820008480000243081007090a100704bffffa12c0300004082001083bd00007c1de0004082ffbc382100a048647f14"
+    },
+    {
+      "name": "base_component_constructor",
+      "address": "00750b58",
+      "bytes": 412,
+      "sha256": "4037a38bc4048389932649539803d8bfc41dfac155bd74f7228dd1af7b84c695",
+      "hex": "7c0802a648647ebdf821ff71f80100a03ca0013f607f000030a57ee8307f0004609c000090bf00004bbde1113c60013f3c80811c3063f3703bc000003ca0000060849dc5907f000060a5ffff3860ffff939f0008b3df001230df0020909f0014309f0028907f000cb0bf001093df0018307f003093df001c90df002090df0024909f0028909f002c4812e64193df004493df003c93df0040807c00109bdf0048547d0528547e05ac4bfc9fa5809c0010548507bc2c05000041820010a0df001260c600014800001038a00000a0df001250a607fe5485067238e000002c05000060c5000050e507bc4182000860c50002548605ee38e000002c06000060a6000050e6077a4182000860a60004548505ac38e000002c05000060c5000050e507384182000860c500082c1d00004082000c2c1e0000408200142c0300004082000c60a60010480000103860000060a60000506606f6548304e660c500002c03000038600000506506b44182000860c50020548304a460a400002c03000038600000506406724182000860a4004060837e00b07f00123821009048647d78"
+    },
+    {
+      "name": "contact_factory_prefix",
+      "address": "00f90c70",
+      "bytes": 220,
+      "sha256": "9b9317776575279f43fdc5dcc05ebb8695fc1e4527dc614a54d1388af97eb81e",
+      "hex": "7c0802a64811151df821ff51f80100c038a0001038c002b83bc000003061007490a1007490c100783880000163df000038a000084b7d08ed80610078808100747c641810786300204bd89c292c0300004182012433c300078081007880c1007457de00387c8620109061007c30be02a87c6320142c1e000090a1008490610080418200d83c80018e3ca001c663c300003084745030a52ea84b8b51c13c60013f3c80013f30c360503ba0ffff30be00a8308460c078bc002090de00009bbe00a063830000909e004c4b85de81307e011863840000786300204b8f9571"
+    },
+    {
+      "name": "contact_update_prefix",
+      "address": "007efa94",
+      "bytes": 52,
+      "sha256": "dfd92c33e3ce74f434f7297bcab9a72800f48796620ef9566a228040b5fec5c8",
+      "hex": "7c0802a6485a8f89f821ff61f80100b0607f00004bf746c538a00000889f00a0307f01187c84077498bf02984809a90d887f0270"
+    }
+  ]
+}

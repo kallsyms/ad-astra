@@ -1,0 +1,129 @@
+--- P01-position-batch012.py
++++ P01-position-batch013.py
+@@ -13,9 +13,9 @@
+ 
+ 
+ ROOT = Path('/home/nickgregory/d1-visual-semantics-20261026/presentation')
+-BASE = ROOT / 'server/visual-probe-position-012'
++BASE = ROOT / 'server/visual-probe-position-013'
+ HELPER = ROOT / 'server/visual-probe-rewards-003/P04-rewards-batch003.py'
+-PREFIX = 'P01-POSITION-012'
++PREFIX = 'P01-POSITION-013'
+ BASELINE = PREFIX + '-original'
+ FIELD = '/Waypoints/0/Position/0'
+ CHARACTER = '2000000021f35ec8'
+@@ -92,11 +92,11 @@
+     return result
+ 
+ 
+-def native_snapshot(helper, label, expected_map, cached=None, target_state="live", offset=0):
++def native_snapshot(helper, label, expected_map, cached=None, target_state="live", offset=0, allow_vector_refusal=False):
+     destination = '/run/evidence/client/' + PREFIX + '-' + label + '-native.json'
+-    command = ['python3', '/tmp/P01-position-012-reader.py',
+-               '--admission', '/tmp/P01-position-012-admission.json',
+-               '--definition-helper', '/tmp/P01-position-012-definition.py',
++    command = ['python3', '/tmp/P01-position-013-reader.py',
++               '--admission', '/tmp/P01-position-013-admission.json',
++               '--definition-helper', '/tmp/P01-position-013-definition.py',
+                '--expected-map', str(expected_map), '--target-state', target_state,
+                '--position-x-offset', str(offset), '--output', destination]
+     if cached:
+@@ -107,7 +107,21 @@
+         helper.record('native_reader_command_failed', label=label, command=command,
+                       exit=error.returncode, stdout=(error.stdout or '')[-6000:],
+                       stderr=(error.stderr or '')[-6000:])
+-        raise RuntimeError('native reader refused: ' + (error.stderr or '')[-2000:]) from error
++        # Only the explicit vector hypothesis can settle. Native identity/source
++        # failure, malformed output or incomplete final recheck always stops.
++        try:
++            refused = json.loads(error.stdout or '')
++        except (ValueError, TypeError):
++            refused = None
++        if (not allow_vector_refusal or not isinstance(refused, dict)
++                or refused.get('status') != 'refused'
++                or refused.get('checks_passed') is not False
++                or refused.get('final_identity_recheck_completed') is not True
++                or refused.get('refusal', {}).get('predicate') != 'fallback_vector'):
++            raise RuntimeError('native reader refused: ' + (error.stderr or '')[-2000:]) from error
++        result = refused
++    if result.get('status') != 'refused' and result.get('checks_passed') is not True:
++        raise RuntimeError('native reader did not qualify all checks')
+     helper.record('native_snapshot', label=label, path=destination, result=result)
+     return destination, result
+ 
+@@ -131,6 +145,48 @@
+         assert state['this_registration_selected'] and state['ui_records'], 'owned positive marker output absent'
+     else:
+         assert match and not state['candidates'], 'same-map mode3 candidate has not retired'
++
++
++
++def settled_fallback(helper, context, original, label, cached, offset, full_rebuild=False):
++    # Exact source: entry+420 is set to30 on rebuild, then decremented once
++    # per update. Observe an actual wrap and >=30 decrements for prepared A.
++    # No source/owner or writer guard is retried or weakened.
++    started = time.monotonic()
++    limit = 8.0 if full_rebuild else 3.0
++    previous = None
++    elapsed_updates = 0
++    rebuild_seen = False
++    for index in range(32):
++        if time.monotonic() - started >= limit:
++            break
++        path, value = native_snapshot(helper, label + '-settle%02d' % index, 2, cached,
++                                      'absent', offset, allow_vector_refusal=True)
++        same_view(original, value)
++        for state in (value['before'], value['after']):
++            counter = state['candidate_rebuild_counter']
++            if type(counter) is not int or not 0 <= counter <= 30:
++                raise ValueError('candidate rebuild counter outside exact source range')
++            if previous is not None:
++                if counter <= previous:
++                    elapsed_updates += previous - counter
++                else:
++                    elapsed_updates += previous + 30 - counter
++                    rebuild_seen = True
++            previous = counter
++        helper.record('fallback_settling_observation', label=label, index=index, path=path,
++                      qualified=value['checks_passed'], elapsed_updates=elapsed_updates,
++                      rebuild_seen=rebuild_seen, elapsed_seconds=time.monotonic() - started)
++        ready = value['checks_passed'] and (not full_rebuild or rebuild_seen and elapsed_updates >= 30)
++        if ready:
++            require_polarity(value, True)
++            return path, value
++        # Keep enough original source deadline for the guarded measured block
++        # and cleanup; expiry always refuses without a Position publication.
++        if context['expect']['deadline'] - time.time() * 1000 < 18000:
++            raise ValueError('insufficient original deadline after bounded fallback settling')
++        time.sleep(.2)
++    raise ValueError('fallback prerequisites did not settle within bounded read-only window')
+ 
+ 
+ def measure(helper, context):
+@@ -163,7 +219,7 @@
+         time.sleep(.5)
+         # Strict native reference absence, false-transform contract, exact vector
+         # and selected positive UI must pass before any Position treatment.
+-        _, a = native_snapshot(helper, 'A-fallback-captured', 2, cached, 'absent', 0)
++        _, a = settled_fallback(helper, context, original, 'A-fallback-captured', cached, 0, full_rebuild=True)
+         same_view(original, a)
+         require_polarity(a, True)
+         positive = request(helper, context, 'capture-positive-fallback', 'capture_positive', 2, 1)
+@@ -175,7 +231,7 @@
+         require_position_bits(treatment['committed']['Waypoints'][0]['Position'],
+                               [-293.29290771484375, -359.6213073730469, -0.5], 'committed B Position')
+         time.sleep(.25)
+-        _, b = native_snapshot(helper, 'B-X-plus4', 2, cached, 'absent', 4)
++        _, b = settled_fallback(helper, context, original, 'B-X-plus4', cached, 4)
+         same_view(original, b)
+         require_polarity(b, True)
+         helper.screenshot('B-X-plus4')
+@@ -184,7 +240,7 @@
+         uncertain_send = False
+         assert restored['committed'] == positive['positive']
+         time.sleep(.25)
+-        _, a2 = native_snapshot(helper, 'A2-captured-Position', 2, cached, 'absent', 0)
++        _, a2 = settled_fallback(helper, context, original, 'A2-captured-Position', cached, 0)
+         same_view(original, a2)
+         require_polarity(a2, True)
+         helper.screenshot('A2-captured-Position')

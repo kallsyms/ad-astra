@@ -1,0 +1,63 @@
+{
+  "date": "2026-10-28",
+  "root_ledger_row": 225,
+  "review_id": "root-actors-holder-targets001",
+  "reviewer": "root",
+  "lane": "actors",
+  "case_ids": [
+    "actors::go.bap.HolderSensorState.Targets"
+  ],
+  "covered_source_ids": [
+    "sym_10c1fb22f4b4325ceedd90cb"
+  ],
+  "status": "verified-causal",
+  "acceptance_scope": "With Holder.Filter held at canonical null, publishing the typed player target collection shows Shielded; removing that collection clears the label; restoring it restores the label. Sole Targets-union intervention, one owned player in the disclosed Crota checkpoint1 fixture.",
+  "evidence": [
+    "actors/holder-targets-root-independent-review001.json",
+    "identity/holder-targets-independent-review001.json"
+  ],
+  "independent_review": [
+    "Root viewed the three original measured A/B/A2 PNGs. Shielded is present/absent/present. B has a scene-rendering artifact; the label region is clear. The rendering difference is disclosed and excluded from the semantic claim.",
+    "Root rehashed the complete trace3097581b045512cb4995c41593d9bdcd7195ac6cf8a8a3efc0358fc716e3d953 and independently decoded all nine F24:54 records through pristine schema8080065c with sense-presence and padding checks. Measured frames550/580/601 consume157/92/157bits, resetfalse, no sensed body. Only Targets changes; null Filter and both sibling fields hold. A2 body equals A. Setup548 and cleanup617/619 are separate.",
+    "Root independently checked all29 original native observations, hashes and owned PID705/start140895236/guardian1576763717. Every before/after native Targets/ref agrees with expected treatment, pending/dirty clear. Full F33 and F12 authority and player pose each remain one identical value across the reads. Inactive union payload bytes are not treated as meaningful state.",
+    "Root rehashed all241 NAS-sealed artifacts totaling54,754,459bytes with zero mismatches. Reviewed four successful teardown results and original73-profile-file closure. Reviewed the worker58-table DB comparison: measured item/talent/equipment/reward/character/account/offer state holds; ordinary activity session and44 raid.abyss.squad events/receipts plus instance bookkeeping vary. Root did not independently rerun the table SQL comparison."
+  ],
+  "not_claimed": [
+    "No multiplayer completeness or automatic acceptance of the AllPlayerHolderTargets type name/enum. This verifies the shared Targets selector field in one player context.",
+    "No damage immunity, combat result, universal target-collection semantics or actor/controller ownership inference.",
+    "The unearned typed checkpoint1/history/access fixture is a semantic test, not a legitimate raid completion/reward pass.",
+    "The B scene-rendering artifact is not attributed to this field and no graphics fix is claimed.",
+    "No shared production hook, permanent test flag or source behavior change."
+  ],
+  "archive": {
+    "host": "a3950x",
+    "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-031/holder-targets001",
+    "manifest_sha256": "9cb638dc0c1cf41d18f4536b70403b05db7a70c5b2faa6bc63ef9d2085660164",
+    "files": 241,
+    "bytes": 54754459
+  },
+  "private_build": {
+    "command": [
+      "go",
+      "build",
+      "-p",
+      "2",
+      "-o",
+      "/home/nickgregory/d1-visual-semantics-20261026/equipment/bin/d1-v2-holder-targets001",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit_code": 0,
+    "seconds": 7.906697750091553,
+    "source_unchanged": true,
+    "go_count": 2043,
+    "go_manifest_sha256": "26abc87aeebf1c6da5d59bc8c1ed7b74e4fdff0f536323e3c9a742d840f6264e",
+    "GOMAXPROCS": "2",
+    "GOTOOLCHAIN": "go1.26.3",
+    "preflight_active_jobs": [],
+    "binary": "/home/nickgregory/d1-visual-semantics-20261026/equipment/bin/d1-v2-holder-targets001",
+    "binary_sha256": "54b82bcc96c2c15bb49d973f6b0079b9e9df86caf132824ef95ae8159177a2ae",
+    "binary_bytes": 162801530
+  },
+  "native_summary_sha256": "e33774480efa46f811369f4af8de36337fc1644c5f6ee87a98efa01f1851e811",
+  "db_comparison_sha256": "5e05ac1bf393e871dfec2a25fd35c5073fdaf406c3fc01d922b2fe681d91a253"
+}

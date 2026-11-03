@@ -1,0 +1,42 @@
+{
+  "date": "2026-10-28",
+  "root_ledger_row": 218,
+  "review_id": "root-actors-volume-inside004",
+  "reviewer": "root",
+  "lane": "actors",
+  "case_ids": [
+    "actors::go.bap.VolumeFilterPredicate.Inside"
+  ],
+  "covered_source_ids": [
+    "sym_d03b78b84a988536a237f69f"
+  ],
+  "status": "verified-causal",
+  "acceptance_scope": "For the owned solo player inside an initialized volume, with Player Include and Volume Exclude held, Inside false retains the Shielded presentation; true removes it; false restores it. This verifies the membership predicate polarity in this concrete filter composition.",
+  "evidence": [
+    "actors/volume-inside-root-independent-review004.json",
+    "actors/volume-inside-result004.json",
+    "actors/volume-inside-manifest004.json",
+    "actors/volume-inside-artifact-hashes004.json",
+    "actors/volume-inside-native-summary004.json",
+    "presentation/inside-membership-independent-review004.json"
+  ],
+  "independent_review": [
+    "Root directly viewed three original A/B/C PNGs: Shielded present/absent/present, same scene. Radar and tutorial animation differ and are excluded.",
+    "Root fetched original trace d21fe0cb382da88f8284f24a42054f29ee5741122a2cdf82a58131b84a12c15b and independently decoded all seven F33 records through pristine80800750/dynamic808008f2 and8080046e. All consume132bits with four zero byte-padding bits; no sense schema. Frames362/373/383/395 differ only Inside, record bit76. A2 and authored cleanup equal A. No F12/F24 publication in measured interval.",
+    "Root rehashed all175 original/source artifacts,38491573bytes; ledger968fa9f47044df503752a040b057d34ed752cbe714c8b82d52d4be03438e601d. Root separately read29 original native observation sets,116 qualified owned-membership proofs, one pose tuple; PID50/start475884572, owner1878753290, converted comparison key1392166910/membertrue throughout. Inspected B actual applied predicate1 and held fields.",
+    "Independent source review establishes candidate/contact conversion and first-match predicate; raw contact lists varied ordinarily and were not mistaken for guardian IDs. Four completed whole writes and cleanup/teardown are recorded in worker receipts; GPU handback confirmed."
+  ],
+  "not_claimed": [
+    "No multiplayer or universal outside complement; no separate Reference or Operation enum acceptance.",
+    "Displayed Shielded inclusion only; no damage immunity, protection strength, completion, rewards or earned raid checkpoint pass.",
+    "Fixture uses disclosed synthetic checkpoint1/access setup, no health/enemy/contact writes. Earlier003 remains partial and is not retroactively completed."
+  ],
+  "runtime": "a3950x ownedB, private build15 d9d724b649b9e618a19c5c1c8e0dc4738aa914f27654e9235178f907ed18108d",
+  "archive_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001",
+  "original_images": {
+    "A": "a3f18a02b68a73b469314fe00ef2507dd4d6ecc3e1b810fa885792b1a5fe036c",
+    "B": "293faf9e3f544848df1c1a0e911370c16c7c252df630a2aaa2ab3263ecbecbd0",
+    "C": "db4f2a168804b5d752a9feaa554483e7b7ecc5a734a81743b25a92e4600a8093"
+  },
+  "cleanup": "Worker original authored restore and native acknowledgment; all four teardown exit codes0, original source DB/launcher restored. Root rehashed original closure evidence; no new runtime by root."
+}

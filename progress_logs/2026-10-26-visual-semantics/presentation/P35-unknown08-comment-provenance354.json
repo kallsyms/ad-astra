@@ -1,0 +1,25 @@
+{
+  "id": "P35-unknown08-comment-provenance354",
+  "created_unix": 1793555779.540084,
+  "status": "Root-requested source-comment correction; no numerical/wire/behavior change",
+  "source_path": "internal/bapwire/resource_lifecycle.go",
+  "before": {
+    "bytes": 12314,
+    "sha256": "d349bddeeded4d78e85bbe17560dc704589723f6caf4bcc7694e1082f7a0ec18"
+  },
+  "after": {
+    "bytes": 12373,
+    "sha256": "26844e035952c5c78711ae4c3cb1c1a78f5eee0cb01723b24bf32e4909c30e28"
+  },
+  "exact_old_comment": "// participation.network.field 0. Unknown04 changes alongside the client join\n// descriptor; Unknown08 is compared to a local platform selector by 0074bc84.\n",
+  "exact_new_comment": "// participation.network.field 0. Unknown04 changes alongside the client join\n// descriptor. A conditional 0074bc84 branch compares signed Unknown08 with\n// 00c36754's return; its semantic domain remains unresolved.\n",
+  "inverse_replacement_reproduces351_source_pin": true,
+  "proposal353": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P35-join-unknown08-reconciliation353.json",
+    "sha256": "8867484599f3ed13262dce887ec15dbe5ceb56b754fcfccc4855e120ec9ff942"
+  },
+  "correction_to353": "353 inaccurately characterized the prior source comment as a hypothesis/context. The prior comment assertively named a local platform selector. This exact comment delta removes that unqualified semantic claim and replaces it with the observed conditional signed-byte comparison to00c36754 return; categorical domain remains unresolved.",
+  "native_source": "353 retains actual PT_LOAD spans0074bf00..60,808018db and compact descriptor. No new native data or function semantics inferred.",
+  "scope": "Only comment wording changed. Unknown08 declaration/raw biased8 encode/decode/optional presence and all numerical behavior are byte-for-byte held after inverse comment replacement. No tests/build are needed for this root-requested comment-only correction.",
+  "owner_or_runtime_change": false
+}

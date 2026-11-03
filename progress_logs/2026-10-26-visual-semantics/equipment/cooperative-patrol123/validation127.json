@@ -1,0 +1,85 @@
+{
+  "affinity": "30,31",
+  "GOMAXPROCS": 2,
+  "GOTOOLCHAIN": "go1.26.3",
+  "GOTMPDIR": "/dev/shm/d1-cooperative-patrol126/tmp",
+  "GOCACHE": "/dev/shm/d1-cooperative-patrol126/go-cache",
+  "source_sha256": "83230d7fa85011e251ebb4c710b90ae1dcd285e55e1bff39e3f0fd4963ff428b",
+  "unchanged_bap_validation126_sha256": "6d60d2be9f0e49c5177352cd7050718081c7625209814849eb725a3bbecfc84a",
+  "results": [
+    {
+      "label": "focused127",
+      "command": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/db",
+        "-run",
+        "^Test(PublicEventCheckpoint|GameParticipant|Warsat)",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 6.724062204360962
+    },
+    {
+      "label": "postgres127",
+      "command": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/db",
+        "-run",
+        "^Test(PublicEventCheckpoint|GameParticipant|Warsat)",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 11.768704652786255
+    },
+    {
+      "label": "race127",
+      "command": [
+        "go",
+        "test",
+        "-race",
+        "-p",
+        "2",
+        "./v2/internal/db",
+        "-run",
+        "^Test(PublicEventCheckpoint|GameParticipant|Warsat)",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 26.66760754585266
+    },
+    {
+      "label": "static127",
+      "command": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./..."
+      ],
+      "exit_code": 0,
+      "seconds": 141.1003623008728
+    },
+    {
+      "label": "build127",
+      "command": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/mnt/srv/tmp/d1-visual-semantics-20261026/equipment/cooperative-patrol126/bin/server127",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit_code": 0,
+      "seconds": 19.932740688323975
+    }
+  ]
+}

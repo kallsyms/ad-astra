@@ -1,0 +1,90 @@
+{
+  "id": "P12-direct-owned-HUD-wrapper-source189",
+  "time_unix": 1793533978.003189,
+  "status": "finite CPU progress; paused for root-priority combined pair runtime",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "prior_boundary": "infrastructure/p12-readonly-source-followup-006.json",
+  "new_concrete_edge": [
+    "Native player datum from the already-qualified own player row selects unit row U = word[word[01b29450]+4] + (datum&ffff)*2930.",
+    "00733300 reads U+25bc;0073330c..40 resolves that actual handle with fixed object pool01a21cb0 base+8/stride+c/mask+24 and invokes2dbd04 on the resolved HUD wrapper.",
+    "2dbd04 rechecks wrapper+1c through723cd4\u21927334c4 before assigning the2650-byte local cache and invoking2db38c. That exact wrapper, rather than an owner-associated heap candidate, supplies+250 descriptor handle,+254 body handle,+258 viewoffset,+25c fourthword into292670.",
+    "292670 follows descriptor+10 relative interface, method/adjustment+e8/+ec and optional low-bit virtual indirection; source3c block is passed to2db0f0.",
+    "2d7df0 is a separate local-index cache accessor with six actual CUI callers; unlike prior direct2dc6a0 reader pass, this is a finite unwalked frontend route. No bar normalization is yet asserted."
+  ],
+  "required_guards": [
+    "Reuse own native player datum/local-index/entity/character/process checks, then exact unit-row/HUD token and own-pool generation; no broad heap scan.",
+    "Generic pool root and child layouts differ: apply equipment generic-object-pool-guard-source021.json full own-pool token reconstruction. Do not assume every resolved body+14 is a token or runtime+10 is a size.",
+    "After actual wrapper pair read, resolve exact method OPD/entry without calling it; only then bind its source to the current owned vitality component and precise max pair."
+  ],
+  "remaining": [
+    "Actual registered e8 implementation and source+10/+24\u2192owned vitality maximum join.",
+    "Concrete final bar/property normalization from the exact cache, with a sensitive visible context; no repeated current-value episode."
+  ],
+  "source_refs": [
+    "equipment/re-item-dye-channel-001/material-consumer004/generic-object-pool-guard-source021.json",
+    "tools/rpcs3_ammo_pickups.py",
+    "tools/rpcs3_vitality_assist.py"
+  ],
+  "raw_spans": [
+    {
+      "label": "native player HUD component locator",
+      "start": "00733300",
+      "bytes": 68,
+      "raw_hex": "839a25bc2c1cffff4182003c3c6001a2578404fe30631cb080a3000c7c8429d680a30008806300247c8520147885002080a500087ca318387c632010786300204bba89c5",
+      "sha256": "f207793331e36b59c4d9d592223eada9c9124fa9d65f4d77995b66d9a430bf32"
+    },
+    {
+      "label": "owned HUD wrapper to cache initialization",
+      "start": "002dbd14",
+      "bytes": 144,
+      "raw_hex": "607d0000807d001c48447fb9607b00002c1bffff418200a86363000048457795607c00002c1cffff418200803fc001ab3fe001ac33de6b3033ff91801c7c26507c63f014787a0020634300004bffcc5d809a0550307a056030840001909a05504bffcaf538c000006384000063a300006345000090da1b604bfff6011c9c040c63a300007c84f814788400204bffdf49",
+      "sha256": "343a7c8e740eeee5032dde6476e064c00eddb633b9549ac1aa264e3b690cb958"
+    },
+    {
+      "label": "HUD wrapper owner qualification",
+      "start": "002db39c",
+      "bytes": 80,
+      "raw_hex": "6077000060b500006096000083f7001c63e30000484489252c03ffff418209443c8001b35463043e1ca329308084945038e000048077031c30c102083ba000007ce903a6808400047fc428147bde0020",
+      "sha256": "4ba1c3d31dce115ac6f6de036f51c909f0d6e84ff7cb0f44356cad92b2853f4b"
+    },
+    {
+      "label": "actual wrapper pair to interface getter",
+      "start": "002dbae4",
+      "bytes": 268,
+      "raw_hex": "80d70254306600012c030000418200d43c600189809702509ba101687c856e70548404fe54a774be80636d5060e703ff7ce5283880e3000054a530327ca728147cc86e7078a50020550974be612903ff80e500307c8439d680e5001080a500347c8720147887002080e700087ce5283854c704fe7c8520107d2540389081015454a430328063000080b702587c63201478630020808300307c8721d680e30010810300347ce720143061015478e900203081016c8129000890c1015c7d28403890a101607cc838107ca6281490a1015880b7025c90a101644bfb6ab5480000143061016c3880000038a0003c486cb89d30751bf848186f9962e3000030a1016c63e4000062a600004bfff505",
+      "sha256": "afc6e774bcff567d0b2f9bdeb171b10f0b45b99f694638fb6d5509c3f0feef2d"
+    },
+    {
+      "label": "interface method dispatch",
+      "start": "00292670",
+      "bytes": 112,
+      "raw_hex": "f821ff917c0802a6f801008080a300008063000480c500107ca5301478a5002080c500e880a500ec54c707fe7c63281460c50000786300202c0700004182001880c300007ca6281478a5002030a5ffff80a5000080a500007ca903a64e9e0421e80100807c0803a6382100704e800020",
+      "sha256": "090bf15c172f472ab2ba38b57736eaf89f9448ef528aa771f02dadf8f9fbd0cb"
+    },
+    {
+      "label": "source maximum cache producer",
+      "start": "002db10c",
+      "bytes": 80,
+      "raw_hex": "c02500103c60002ed03f0004c0450004ec4200723bc3b0c038c0000060830000d05f0000c045000cec220072d03f0008c0250024d03f0010c0450018ec420072d05f000cc0450020ec220072d03f0014",
+      "sha256": "9bd0a15178b2da42322c78140acb2510d50af0cab2495f4cebd26868ceaf243c"
+    },
+    {
+      "label": "cache owner-index getter",
+      "start": "002dc6a0",
+      "bytes": 80,
+      "raw_hex": "7c0802a648abc381f821ff81f80100908063001c3be000004844761d2c03ffff4182002448456e012c03ffff418200181c6326503c8001ab30846b307fe418147bff002063e300003821008048abc39c",
+      "sha256": "0d8a5b43c8a8323feeb3131bafba2f64277c7b9b16aef2014d9e1cbd7c8df0c4"
+    },
+    {
+      "label": "local-index HUD cache accessor",
+      "start": "002d7df0",
+      "bytes": 188,
+      "raw_hex": "7c0802a648ac0c2df821ff81f8010090607f00003bc000004bfe1f412c0300004182009063e300004845b63d2c03ffff418200743c8001b35463043e1c63293080849450808400047c641814787e002083de25bc2c1effff4182004c3c6001a257c404fe30631cb080a3000c7ca429d680c300088063002463e400007ca6281478a6002080c600087cc318387c6328107863002048009d05607e00002c1e00004082001063e3000048009d11607e000063c300003821008048ac0bdc",
+      "sha256": "241f9ef4c5e400237ba014d9ec50228d3d8410370225e7101f2558ab1d3ad7c5"
+    }
+  ],
+  "runtime_actions": 0,
+  "memory_reads": 0,
+  "memory_writes": 0,
+  "case_status_changes": false
+}

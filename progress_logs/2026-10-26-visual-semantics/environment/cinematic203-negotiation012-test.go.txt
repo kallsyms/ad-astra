@@ -1,0 +1,90 @@
+package bap
+
+import (
+	"encoding/hex"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/internal/wire"
+)
+
+func TestEnvironmentHeroReturnPreservesNativeTowerNegotiation(t *testing.T) {
+	// Original010 client C2A4 frame118: actual social Tower selection, not a
+	// manufactured cinematic request. Context lives in the outer BAP frame.
+	raw, err := hex.DecodeString("0802100418b6fdaeec88b5d2ea0c5a0c08fbf5a0f90d10c8cb80f605")
+	if err != nil {
+		t.Fatal(err)
+	}
+	request, err := ParseDirectorActivityRequest(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	selected, err := ParseDirectorSelection(request.SelectionRaw)
+	if err != nil || selected != towerActivity {
+		t.Fatal(selected, err)
+	}
+	ordinary := BuildDirectorSelectionStatus(request, towerActivity)
+	actual := environmentHeroReturnDirectorStatus(request, heroReturnSelection)
+	if string(actual) != string(ordinary) {
+		t.Fatal("private203 content changed original Tower search policy/token")
+	}
+	if string(actual) == string(BuildDirectorSelectionStatus(request, heroReturnSelection)) {
+		t.Fatal("control failed to distinguish the prior cinematic-policy mismatch")
+	}
+	fields, err := wire.Parse(actual[2:])
+	if err != nil {
+		t.Fatal(err)
+	}
+	var token, subtype uint64
+	var policy []wire.Field
+	for _, field := range fields {
+		switch field.Number {
+		case 1:
+			subtype = field.Value
+		case 2:
+			token = field.Value
+		case 4:
+			state, err := wire.Parse(field.Bytes)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, nested := range state {
+				if nested.Number == 1 {
+					policy, err = wire.Parse(nested.Bytes)
+					if err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+		}
+	}
+	values := map[int]uint64{}
+	for _, field := range policy {
+		if field.Type == wire.TypeVarint {
+			values[field.Number] = field.Value
+		}
+	}
+	if subtype != uint64(request.Subtype) || token != request.Token || values[1] != 4206492948 || values[2] != 1 || values[3] != 15 {
+		t.Fatal("original social policy or native request token changed", subtype, token, values)
+	}
+	// Complete203 resource/global binding remains independent of the policy.
+	resource, resourceErr := activityResourceDefinition(heroReturnSelection)
+	global, globalErr := activityGlobalDefinition(heroReturnSelection)
+	if resourceErr != nil || globalErr != nil || resource.ActivityIndex != 203 || global.InitialInsertion != 17 ||
+		global.PrimaryChecksum != 0xa3198561 || global.WorldChecksum != 0xd56dca6e {
+		t.Fatal("fixture no longer selects full authored203", resource, global, resourceErr, globalErr)
+	}
+}
+
+func TestEnvironmentHeroReturnNegotiationLeavesOtherSelectionsOrdinary(t *testing.T) {
+	for _, selection := range []DirectorSelection{towerActivity, restorationActivity, heroReturnSelection, {}} {
+		encoded := wire.NewEncoder()
+		if selection != (DirectorSelection{}) {
+			encoded.Varint(1, uint64(selection.ActivityHash))
+			encoded.Varint(2, uint64(selection.ActivityType))
+		}
+		request := DirectorActivityRequest{Subtype: DirectorActivitySubtypeDirectorSelection, Token: 54321, SelectionRaw: encoded.BytesValue()}
+		if string(environmentHeroReturnDirectorStatus(request, selection)) != string(BuildDirectorSelectionStatus(request, selection)) {
+			t.Fatal("private status changed an ordinary/unrelated native selection", selection)
+		}
+	}
+}

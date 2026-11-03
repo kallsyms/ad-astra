@@ -125,6 +125,7 @@ func (s *Session) prepareCompoundLoadStartupLocked(core *selectedAccountCore, pr
 		rows[i].missionPublication = receipt
 	}
 	core.Guardian = &guardian
+	core.cinematicLifecycle = private.core.cinematicLifecycle
 	core.bindGuardianPublicationObservations(publication)
 	core.MissionPublishing = true
 	*s.restorationWire() = wire

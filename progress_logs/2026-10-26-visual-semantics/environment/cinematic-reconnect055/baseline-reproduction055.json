@@ -1,0 +1,94 @@
+{
+  "status": "four unchanged-production negative controls reproduce reconnect loss",
+  "baseline_overlay": "/tmp/d1-cinematic-reconnect055/baseline005.json",
+  "baseline_log": "/tmp/d1-cinematic-reconnect055/baseline005.jsonl",
+  "current_regression_sha256": "c9ff9e6268e58d89a36a96be11925270102813b6e199b4181ce7abeb1c6a70f4",
+  "events": [
+    {
+      "Time": "2026-11-01T05:48:49.441501852Z",
+      "Action": "output",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestMissionCinematicPartialActivationFeedbackThenReplacement/no-feedback",
+      "Output": "    cinematic_partial_replacement_test.go:68: replacement lost activation or feedback: activation=22 current={Unknown00:26 Revision:2 Unknown08:true Unknown09:false Source:{Registry:2166136261 Family:-1 Index:-1} Team:-1 Unknown18:[] Unknown9C:[] UnknownD0:0} wanted={Unknown00:22 Revision:2 Unknown08:true Unknown09:false Source:{Registry:2166136261 Family:-1 Index:-1} Team:-1 Unknown18:[] Unknown9C:[] UnknownD0:0} oldCore=true playing=false delivered=<nil> pending=0\n"
+    },
+    {
+      "Time": "2026-11-01T05:48:49.444617069Z",
+      "Action": "fail",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestMissionCinematicPartialActivationFeedbackThenReplacement/no-feedback",
+      "Elapsed": 1.42
+    },
+    {
+      "Time": "2026-11-01T05:48:49.535852278Z",
+      "Action": "output",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestMissionCinematicPartialActivationFeedbackThenReplacement/started",
+      "Output": "    cinematic_partial_replacement_test.go:68: replacement lost activation or feedback: activation=22 current={Unknown00:26 Revision:2 Unknown08:true Unknown09:false Source:{Registry:2166136261 Family:-1 Index:-1} Team:-1 Unknown18:[] Unknown9C:[] UnknownD0:0} wanted={Unknown00:22 Revision:2 Unknown08:true Unknown09:false Source:{Registry:2166136261 Family:-1 Index:-1} Team:-1 Unknown18:[] Unknown9C:[] UnknownD0:0} oldCore=true playing=false delivered=<nil> pending=0\n"
+    },
+    {
+      "Time": "2026-11-01T05:48:49.542099502Z",
+      "Action": "fail",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestMissionCinematicPartialActivationFeedbackThenReplacement/started",
+      "Elapsed": 0.1
+    },
+    {
+      "Time": "2026-11-01T05:48:49.642263007Z",
+      "Action": "output",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestMissionCinematicPartialActivationFeedbackThenReplacement/ended",
+      "Output": "    cinematic_partial_replacement_test.go:68: replacement lost activation or feedback: activation=22 current={Unknown00:26 Revision:2 Unknown08:true Unknown09:false Source:{Registry:2166136261 Family:-1 Index:-1} Team:-1 Unknown18:[] Unknown9C:[] UnknownD0:0} wanted={Unknown00:22 Revision:3 Unknown08:false Unknown09:false Source:{Registry:2166136261 Family:-1 Index:-1} Team:-1 Unknown18:[2305843009464534600] Unknown9C:[] UnknownD0:0} oldCore=true playing=false delivered=<nil> pending=0\n"
+    },
+    {
+      "Time": "2026-11-01T05:48:49.645445198Z",
+      "Action": "fail",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestMissionCinematicPartialActivationFeedbackThenReplacement/ended",
+      "Elapsed": 0.1
+    },
+    {
+      "Time": "2026-11-01T05:48:49.752162054Z",
+      "Action": "output",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestMissionCinematicPartialActivationFeedbackThenReplacement/retired",
+      "Output": "    cinematic_partial_replacement_test.go:68: replacement lost activation or feedback: activation=22 current={Unknown00:26 Revision:2 Unknown08:true Unknown09:false Source:{Registry:2166136261 Family:-1 Index:-1} Team:-1 Unknown18:[] Unknown9C:[] UnknownD0:0} wanted={Unknown00:0 Revision:4 Unknown08:false Unknown09:false Source:{Registry:2166136261 Family:-1 Index:-1} Team:-1 Unknown18:[] Unknown9C:[] UnknownD0:0} oldCore=true playing=false delivered=<nil> pending=0\n"
+    },
+    {
+      "Time": "2026-11-01T05:48:49.756363172Z",
+      "Action": "fail",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestMissionCinematicPartialActivationFeedbackThenReplacement/retired",
+      "Elapsed": 0.11
+    },
+    {
+      "Time": "2026-11-01T05:48:49.756380153Z",
+      "Action": "fail",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestMissionCinematicPartialActivationFeedbackThenReplacement",
+      "Elapsed": 1.73
+    },
+    {
+      "Time": "2026-11-01T05:48:49.77855613Z",
+      "Action": "fail",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Elapsed": 2.111
+    }
+  ],
+  "production_fix_absent": true,
+  "no_runtime_or_gameplay": true,
+  "baseline_production": [
+    {
+      "path": "guardian_startup_publication.go.txt",
+      "sha256": "d34abe9f46c736e6dfb797b1e295eaee82cff3106e28ffc39c95b603db26c76e"
+    },
+    {
+      "path": "mission_cinematic.go.txt",
+      "sha256": "f9c60f3705b04a353cb755880ed4d5a1c2b10495b2303db98a79e78700b31209"
+    },
+    {
+      "path": "mission_world_publication.go.txt",
+      "sha256": "92be4a7f8cb07832b53cfc711cbd034ac7e805232573ef587f9b237f5749569c"
+    }
+  ],
+  "independent_initial_reproduction": "progress_logs/2026-10-26-visual-semantics/infrastructure/cinematic-independent-review001/partial-replacement-reproduction001.json"
+}

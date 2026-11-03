@@ -1,0 +1,25 @@
+{
+  "command": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "./v2/internal/bap",
+    "-run",
+    "^TestSharedTower(SimultaneousNativeHosts|PublicGuestMust|DirectReservationDoes)",
+    "-count=1",
+    "-json"
+  ],
+  "overlay": "baseline002.json",
+  "started_unix": 1793532446.0900743,
+  "finished_unix": 1793532491.9054632,
+  "rc": 1,
+  "pass_top": 0,
+  "pass_including_subtests": 0,
+  "failed": [
+    "TestSharedTowerSimultaneousNativeHostsKeepIndependentRooms",
+    "TestSharedTowerPublicGuestMustNameOfferedNativeHost",
+    "TestSharedTowerDirectReservationDoesNotRewriteNativeSelfHost"
+  ],
+  "log_sha256": "1909a84268f4f49b434d64b68613bc1667f48c89a08ab532b2b9abbbc1678b87"
+}

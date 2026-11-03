@@ -67,7 +67,7 @@ func prepareMissionResourcesForTest(t *testing.T, main, primary *Session, kind s
 	main.resourceActivity.prepare(primary.resourceJoinGeneration, core.Join.ServiceToken)
 }
 
-func TestParticipationReadinessDoesNotPublishActivityCompletion(t *testing.T) {
+func TestParticipationFinalByteDoesNotPublishActivityCompletion(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, "completion-boundary")
@@ -83,8 +83,8 @@ func TestParticipationReadinessDoesNotPublishActivityCompletion(t *testing.T) {
 	main.cryptoReady = true
 	main.crypto = newSessionCryptoFromPlaintext(sessionPlaintext())
 	main.conn = &storyPartialWriteConn{}
-	ready := int8(1)
-	body, err := (bapwire.SelectedActivityDelta{Roster: &bapwire.ParticipationRoster{Ready: &ready}}).Marshal()
+	fieldValue := int8(1)
+	body, err := (bapwire.SelectedActivityDelta{Roster: &bapwire.ParticipationRoster{Unknown3D9: &fieldValue}}).Marshal()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -98,7 +98,7 @@ func TestParticipationReadinessDoesNotPublishActivityCompletion(t *testing.T) {
 	if err := main.handleGenerated(ctx, Plaintext{Payload: request, Context: 41}); err != nil {
 		t.Fatal(err)
 	}
-	var sawReady bool
+	var sawFinalByte bool
 	for len(main.outbound) > 0 {
 		batch := <-main.outbound
 		for _, message := range batch.messages {
@@ -119,7 +119,7 @@ func TestParticipationReadinessDoesNotPublishActivityCompletion(t *testing.T) {
 						t.Fatal(err)
 					}
 					if fields[6].Present {
-						t.Fatal("readiness published the activity completion edge")
+						t.Fatal("participation final byte published the activity completion edge")
 					}
 					if fields[7].Present {
 						var report SchemaBitWriter
@@ -128,7 +128,7 @@ func TestParticipationReadinessDoesNotPublishActivityCompletion(t *testing.T) {
 						if err != nil {
 							t.Fatal(err)
 						}
-						sawReady = sawReady || roster.Ready != nil && *roster.Ready == 1
+						sawFinalByte = sawFinalByte || roster.Unknown3D9 != nil && *roster.Unknown3D9 == 1
 					}
 				}
 			}
@@ -137,8 +137,8 @@ func TestParticipationReadinessDoesNotPublishActivityCompletion(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if !sawReady || main.participationRoster.Ready == nil || *main.participationRoster.Ready != 1 || main.resourceActivity.Activity.Activated {
-		t.Fatal("readiness was lost or converted into completion")
+	if !sawFinalByte || main.participationRoster.Unknown3D9 == nil || *main.participationRoster.Unknown3D9 != 1 || main.resourceActivity.Activity.Activated {
+		t.Fatal("participation final byte was lost or converted into completion")
 	}
 }
 

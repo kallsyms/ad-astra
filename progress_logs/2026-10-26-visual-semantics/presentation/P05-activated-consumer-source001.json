@@ -1,0 +1,116 @@
+{
+  "date": "2026-10-28",
+  "status": "source_qualified_conditional_successor_edge_no_new_dynamic_acceptance",
+  "canonical_case": "presentation::ActivitySelection.Activated",
+  "source_id": "sym_d80618c5468ed2ce5688167d",
+  "wire_identity": "Selected80801714 field6/schema808017b9 Boolean atnative+18, after ServiceToken. Retained broad selected-row activity tuple starts+29a0; its Boolean is+29b8.",
+  "existing_name": "Activated",
+  "rename": false,
+  "qualified_meaning": "Legacy name for a rising authored-successor selection signal in this exact client branch, correlated with completion publication. It is not a general gameplay-active or client-ready state.",
+  "existing_comment": "internal/bapwire/resource_lifecycle.go already says false-to-true resolves authored successor and observed lifecycle sets it on completion, not readiness. Comment retained unchanged.",
+  "reviewed_sources": [
+    {
+      "path": "internal/bapwire/resource_lifecycle.go",
+      "bytes": 11779,
+      "sha256": "f8563889fae83347b52a6f40177be07b12e4394d705afc1e80e650ba9b7ed8a6"
+    },
+    {
+      "path": "v2/internal/bap/activity_completion_publication.go",
+      "bytes": 2710,
+      "sha256": "55682bbe31c4588ad7256517b7f4d138f3f7020bac39d07216b263293849c3cb"
+    },
+    {
+      "path": "v2/internal/bap/activity_resource_state.go",
+      "bytes": 16535,
+      "sha256": "371662e839d52df98f67e2ab3419a1b184ed93e174fd8c1f36974ef2446dea62"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20260929-native-guardian-c/activity-edge-native.txt",
+      "bytes": 8041,
+      "sha256": "d1b03a5a17c053875456dfc9695fc6e081add1123c397ed9338afbfe15b70184"
+    },
+    {
+      "path": "progress_logs/2026-09-29-activity-completion-edge.md",
+      "bytes": 5604,
+      "sha256": "a396a200dd2cebc6a33b7b960abe5a987e95d16a57745c965f8e35441cb03fcc"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261011-cayde-completed-successor-presentation-source/findings.json",
+      "bytes": 2136,
+      "sha256": "1b594ece18f4b5cb81d063dde686e1441ceb2c9a308503f17e4533031575d429"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/activated-existing-source-join003.json",
+      "bytes": 10194,
+      "sha256": "f1441d33ccf5b3fac95f8efe538dab46dbb47f2d98427d4ec793d1e30ecc736f"
+    }
+  ],
+  "native_proof": {
+    "path": "P05-activated-native-proof001.json",
+    "sha256": "866e075843641df92280c85992a309111a17237cf11d61713838c08af323df88",
+    "bytes": 32196,
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "export_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P05-activated-consumer-source001",
+    "manifest": "P05-activated-source-manifest001.json",
+    "manifest_sha256": "662d9f17b7cc48c15e2452bc8350319e55f740fdfcf05c21a81aa9047741f498",
+    "capsule_files": 5,
+    "capsule_bytes": 141307,
+    "mode": "files0444/directory0555"
+  },
+  "direct_register_and_predicate_proof": {
+    "owner_registers": "0047f8cc setsr28=arg1,0047f8d0 setsr27=arg2. Through the edge these remain the old and updated broad rows; no new register-write inference from a field name is needed.",
+    "rising_edge": "00480064 readsoldr28+29b8;00480068 readsnewr27+29b8.0048006c/70 compareeach tozero;00480074 crorc and00480078 beq skip unless oldfalse/newtrue.",
+    "truth_table": [
+      {
+        "old_flag": false,
+        "new_flag": false,
+        "enters_successor_branch_before_other_gates": false
+      },
+      {
+        "old_flag": false,
+        "new_flag": true,
+        "enters_successor_branch_before_other_gates": true
+      },
+      {
+        "old_flag": true,
+        "new_flag": false,
+        "enters_successor_branch_before_other_gates": false
+      },
+      {
+        "old_flag": true,
+        "new_flag": true,
+        "enters_successor_branch_before_other_gates": false
+      }
+    ],
+    "activity_identity": "0048007c/80 readsnew activityshort; -1 skips.002a2fc8 resolves its definition/metadata. Metadata+c must equal811c9dc5. Localcontext from0034b9e0(0) must exist; its+858 descriptor must bevalid and itsactivityshort+2 must equal the new activityshort.",
+    "scope": "The flag does not by itself select an arbitrary successor or bypass local activity and authored eligibility."
+  },
+  "authored_successor_and_result": {
+    "lookup": "002a2930 returns lookupmanager;002a2fc8 validates the signedshort against an indexed metadata array and obtains a definition through the provider virtualslot+188. The actual current-loaded provider/table revision is not requalified by this offline check.",
+    "relative_link": "00480104 readsdefinition+54 signedrelative; zero skips.00480110/18 formsuccessor=definition+relative+54.00480174 readsits typebyte atentry+8;0048017c readsits signedshort atentry+a.",
+    "eligibility": "00c5d4fc and00c5cfd0 conditionally reject the authored entry. If available,00c3d614/00c3d6fc supply another field. No names are invented for those checks or fields.",
+    "copy": "004801c0 is a CALLSITE to0048269c. The latter copiesfields of a52-byte descriptor into the manager returned by00482708 (global01ad6050);52 is not a desired numericstate and the function is not a general activation setter.",
+    "downstream": "World0037062c, for its rawstate5/6/119 and absent/invalid localdescriptor condition, calls00482708 then0035a21c at003706c0 with that manager. This is an immediate source consumer of the prepared selection, not a direct HUD or movie-frame writer.",
+    "other_path": "ActivityIndex changes have a separate branch at00480024..00480060 through00481d4c/00481ee4; the rising Boolean branch is distinct from initial index selection.",
+    "falling_edge": "Oldtrue/newfalse and repeatedtrue skip this successor branch. No reversible active/deactive semantics or universal auto-travel timing is established."
+  },
+  "installed_row_comparison_only": {
+    "remote_artifact": "authored-successor-rows.json",
+    "sha256": "35b1a2394ad23116eb16a1ce6ebbe14b3ec44df5cc31e698db244ae3affb40b3",
+    "source": "Existing80a60d9f/80801915 table SHA9081ce0817fb51efaa5f6c8bcf2fa96bd2864e6768c704f043dc765c0c10ed48, already extracted/verified; no new package extraction.",
+    "rows": "Applying the raw+54/+8/+a formula to table node238 yieldstype1/short226, consistent with the retained Cayde\u2192Hangar source. Node162 yieldstype1/short0.",
+    "limit": "These are candidate installed-table arithmetic examples. Do not equateCity descriptor0 with selectedTower1, claim the runtimeprovider points at this copy, or promote ActivityIndex/ActivityHash/type/other tuple fields."
+  },
+  "historical_evidence_disposition": {
+    "city": "infrastructure/activated-existing-source-join003.json remains an unaccepted observational proposal: false179/202\u2192true376 precedes later movie and Tower selection. New source clarifies the mechanism but does not turn temporal association into isolated causality or validate a broad Activated name.",
+    "cayde": "Retained completed-successor findings and accepted Continue\u2192226\u2192movie\u2192Orbit continuation distinguish a completion-status publication from Results-only presentation. Their earned-state and whole-write provenance remain unchanged; this is not another mission completion or field-only experiment.",
+    "producer": "Server commits the Boolean only after exact-admission successful whole status write. That is publication policy and supports completion timing, not proof that native Bool means general active/ready.",
+    "original_proofs_changed": false
+  },
+  "bounded_disposition": "Retain the existing qualified comment and legacyname. Root may assess historical CityF as a scoped successor/lifecycle observation using this concrete consumer. No repeat runtime is needed merely to repeat the flag; no automatic rename, generic activation claim, canonical status edit or new accepted case is made here.",
+  "runtime": false,
+  "native_calls_or_writes": false,
+  "serving_build": false,
+  "inventory_status_change": false
+}

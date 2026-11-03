@@ -1,0 +1,44 @@
+{
+  "tests": [
+    {
+      "label": "private capacity adapter",
+      "last_line": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t0.508s",
+      "log_sha256": "56e77e8969dd4a4a289b835d07c6cf583f2b1963eeaa223b24493ec4ca37439f"
+    },
+    {
+      "label": "private two-account SignOn",
+      "last_line": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/app\t0.204s",
+      "log_sha256": "a5041eafd9a915dd545466e19ed983348edb2415509ebfa932c21c732813755d"
+    },
+    {
+      "label": "existing public peer/Join/fireteam/Tower",
+      "last_line": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t1.900s",
+      "log_sha256": "c84d6567a634c795032531636f421de58cea12a8857414ed3a17056f4721d788"
+    }
+  ],
+  "binary_sha256": "adb8e959f53c0ba5e15ed746698c366e8e4298a7bffdb55e35f6c2652d27d124",
+  "source_overlay": {
+    "baseline_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "before": {
+      "v2/internal/app/server.go": "1594b0a3734a65754871fe46ef7fab497c4f65df9ca0c258a694e41883f6248b",
+      "v2/internal/http/server.go": "6c38e046b92d51ec68381a67e85778b434d5c97dda5b51007e9320b354b9fa1f",
+      "v2/internal/bap/server.go": "652f4e67e8272882e7ff1860053aa90e4e12f877c0637455e3d9a23d467b105c",
+      "v2/internal/bap/public_peers.go": "5da862d226210db2b83c6248de0a25759d8489617e368edd23d45510eb19a53d"
+    },
+    "files": {
+      "v2/internal/app/server.go": "457169d0719b68a1c3c7c30c285e77d91b896ffede79967cc9ca4afbe8b4a5a8",
+      "v2/internal/http/server.go": "5e3e2eb97ab5ae4d7af52fd423a40f481c1cc5e3b8e76a7f0a204a4a0fc7a16b",
+      "v2/internal/bap/server.go": "cf93c486e263ae238b5d256cdd61c67dd17d924e64b37b200c8379904090b800",
+      "v2/internal/bap/public_peers.go": "4c5958b50fa941a1949ddb1899ae27b720377020c3d9e720702dbc1e11ab1f59",
+      "v2/internal/app/environment_pair_login.go": "c40500c16de0599410548a973f6be50b13dd9456d457cb6223ced89fe860970e",
+      "v2/internal/app/environment_pair_login_test.go": "0bb721352d2b4b8dceee7401443816f9e2ca87f9e5f9f98fea2ae5e4308e54a9",
+      "v2/internal/bap/visual_semantics_publicslots_fixture.go": "d62b085ec36e34c3f2aca7d3d4342922ae8a94757940c2bb9ac8107483258024",
+      "v2/internal/bap/visual_semantics_publicslots_scope.go": "866cfc97cdb61c6223ce003dc0076374057d9849c95d717b8a001b6716efb85a",
+      "v2/internal/bap/visual_semantics_publicslots_fixture_test.go": "929adaee1a8fa484a376b2b432704fce3f148b082b08aca2c5700e2520923f71"
+    },
+    "network": "252 subject.20 observer.21",
+    "production_workspace_changed": false,
+    "runtime_started": false
+  },
+  "initial_db_sha256": "fc56c67fe53ab50756db628797a362516576c0cff0424a78650b597a3438b844"
+}

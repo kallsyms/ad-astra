@@ -1,0 +1,345 @@
+--- actual013/read_performance057-executed.py.txt
++++ read_performance057.py
+@@ -15,6 +15,86 @@
+ F2_HEADER = [0x80FE779A, 2660, 0x80800904]
+ CHILD_HEADER = [0x816E2479, 1140, 0x808027E5]
+ TASK18_HEADER = [0x816E2479, 0x6A0, 0x80802315]
++
++
++class ComponentResolutionRefusal(RuntimeError):
++    """Keep the exact failed lookup reads without accepting that observation."""
++
++    def __init__(self, message, diagnostic):
++        super().__init__(message)
++        self.diagnostic = diagnostic
++
++
++class ComponentReadLog:
++    """Record only the reads the existing component resolver actually performs."""
++
++    def __init__(self, client):
++        self.client = client
++        self.calls = []
++
++    def read(self, operation, address):
++        call = dict(requests=[dict(operation=operation, address=address)])
++        self.calls.append(call)
++        try:
++            value = self.client.read(operation, address)
++        except RuntimeError as error:
++            call.update(status="failed", error=str(error))
++            raise
++        call.update(status="completed", values=[value])
++        return value
++
++    def read_many(self, requests):
++        requests = list(requests)
++        call = dict(requests=[dict(operation=operation, address=address)
++                              for operation, address in requests])
++        self.calls.append(call)
++        try:
++            values = self.client.read_many(requests)
++        except RuntimeError as error:
++            call.update(status="failed", error=str(error))
++            raise
++        call.update(status="completed", values=list(values))
++        return values
++
++
++def resolution_diagnostic(handle, calls):
++    # These are derived from retained reads, never additional memory queries.
++    values = {request["address"]: value
++              for call in calls if call.get("status") == "completed"
++              for request, value in zip(call["requests"], call["values"])
++              if request["operation"] == "read32"}
++    diagnostic = dict(handle=handle, calls=calls,
++                      pool_group=(handle >> 13) & 0x3ff, slot_index=handle & 0x1fff,
++                      limit="sequential PINE observations; no atomic allocator snapshot")
++    root = values.get(0x01896D50)
++    tables = values.get(root)
++    if root is not None:
++        diagnostic["root"] = root
++    if tables is None:
++        return diagnostic
++    table = tables + diagnostic["pool_group"] * 64
++    diagnostic.update(tables=tables, table=table)
++    data, stride, mask = (values.get(table + offset) for offset in (0x10, 0x30, 0x34))
++    if any(value is None for value in (data, stride, mask)):
++        return diagnostic
++    slot = data + diagnostic["slot_index"] * stride
++    diagnostic.update(data=data, stride=stride, mask=mask, slot=slot,
++                      slot_back_offset_address=slot + 8)
++    slot_word = values.get(slot + 8)
++    if slot_word is not None:
++        component = (slot - (slot_word & mask)) & 0xffffffff
++        diagnostic.update(slot_word=slot_word, computed_component=component,
++                          within_observed_arena=0x60000000 <= component < 0x68000000 - 0x20,
++                          aligned_16=component % 16 == 0)
++    return diagnostic
++
++
++def resolve_child_component(client, handle, resolve):
++    logged = ComponentReadLog(client)
++    try:
++        return resolve(logged, handle)
++    except RuntimeError as error:
++        raise ComponentResolutionRefusal(str(error), resolution_diagnostic(handle, logged.calls)) from error
+ 
+ 
+ def words(client, address, count):
+@@ -153,6 +233,9 @@
+                                actor_handle=actor_handle, actor_address=actor_address, owner=owner,
+                                generation=native_generation, child=child, child_handle=child_handle)
+ 
++    def resolve_child(handle):
++        return resolve_child_component(client, handle, resolve_component)
++
+     def registry_rows():
+         rows = catalog(client)["sensors"]
+         f2 = [row for row in rows if row["key"] == "8a595800" and row["variant"] == 2 and row["index"] == 21]
+@@ -171,7 +254,7 @@
+         observed = context()
+         target = current_target(client, owner, 0x80FE78DC)
+         first_registry = registry_rows()
+-        first_allocation = allocation_fence(client, expected_allocation, lambda handle: resolve_component(client, handle))
++        first_allocation = allocation_fence(client, expected_allocation, resolve_child)
+         f2, f40 = first_registry
+         actor_resource = f2["resource_address"]
+         if (actor_resource != binding["sensor"]["resource_address"] or words(client, actor_resource, 3) != F2_HEADER or
+@@ -185,7 +268,7 @@
+         raw = words(client, resource + 0x108, 12)
+         if raw[3] > 4:
+             raise RuntimeError("F40 argument count exceeds native capacity")
+-        resolved_child = resolve_component(client, child_handle)
++        resolved_child = resolve_child(child_handle)
+         if resolved_child != child or words(client, child, 3) != CHILD_HEADER or client.read("read32", child + 0x1C) != owner:
+             raise RuntimeError("task child allocation or owner changed")
+         status = child_status(client, child, 0x9A5F60C9)
+@@ -199,7 +282,7 @@
+                 not same_target_status(status, child_status(client, child, 0x9A5F60C9))):
+             raise RuntimeError("actor/F40 observation crossed a change")
+         if (registry_rows() != first_registry or
+-                allocation_fence(client, expected_allocation, lambda handle: resolve_component(client, handle)) != first_allocation):
++                allocation_fence(client, expected_allocation, resolve_child) != first_allocation):
+             raise RuntimeError("actor/child allocation or full registry identity changed across observation")
+         if args.baseline and (raw[0] != 0x811C9DC5 or raw[1] != 0x811C9DC5 or raw[3] != 0 or not target_idle(status)):
+             raise RuntimeError("F40 or exact target18 task/status baseline is not idle")
+@@ -212,7 +295,11 @@
+             try:
+                 record = dict(status="observed", result=observe())
+             except RuntimeError as error:
+-                output.write(json.dumps(dict(status="refused", error=str(error), no_write=True)) + "\n")
++                refusal = dict(status="refused", error=str(error), no_write=True,
++                               expected_allocation=expected_allocation)
++                if isinstance(error, ComponentResolutionRefusal):
++                    refusal["component_resolution"] = error.diagnostic
++                output.write(json.dumps(refusal) + "\n")
+                 output.flush()
+                 raise
+             output.write(json.dumps(record) + "\n")
+--- actual013/once057-executed.py.txt
++++ once057.py
+@@ -18,11 +18,11 @@
+ NAS = Path('/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/performance-fixture057')
+ SOURCE = '8d68e6e2562cba267e2c867a72700d73880e1f9321923fd58056bffbb7b5d388'
+ BINARY = 'f969b1376f77f2544b4d6b40e3f44595b2b0686b62f886e8dfcbd8d55b89f8fe'
+-READER = 'aacc9e4ea5069332b853678dc31509a890edacc4416d78b31a07844af968475b'
++READER = 'e208a83507b946954cee9871e520c0ca5d81ffb5adf5363882325de6a5819f84'
+ PREFIX = 'ENV-PERFORMANCE057-'
+ ACTOR, F40 = '8a595800:2:21', '8a595800:40:91'
+ EMPTY = 0x811c9dc5
+-SUPPORT = [825.9500122070312, -41.25, 384.0708923339844]
++SUPPORT = [830.2057385898472, -38.472635189438265, 384.22929627395297]
+ CONTAINERS = {'client': 'd1-env-performance057-client', 'server': 'd1-env-performance057-server'}
+ 
+ 
+@@ -84,10 +84,28 @@
+     return actor, performance
+ 
+ 
++def visible_recipient(proof, native):
++    require(proof['status'] == 'visually-identified-owned-skolas' and
++            proof['visible_name'] == 'Skolas, Kell of Kells' and
++            proof['target_definition'] == '80fe78dc' and proof['current'] == 192,
++            'original visible Skolas recipient qualification required')
++    state = native['result']
++    require(all(proof[key] == state[key] for key in ('pid', 'start_ticks', 'guardian')) and
++            proof['target_owner'] == state['owner'] and
++            proof['actor_handle'] == state['actor_handle'] and
++            proof['native_actor_generation'] == state['native_actor_generation'],
++            'visible recipient lifetime/actor pairing differs')
++    require(proof['placement'] in ('ordinary cold spawn; right-stick look only',
++                                   'ordinary bounded traversal and right-stick look; no pose write') and
++            proof['image']['digest'] and proof['image']['path'],
++            'original camera-only recipient image required')
++
++
+ def qualification(q):
+     require(q['status'] == 'owned-responsive192' and not q.get('offline_fixture', False),
+             'actual normal-admission owned192 physical/response qualification required')
+-    require({'native', 'physics', 'inspect', 'support', 'responsive', 'runtime_env', 'recording_preflight'} <= q['files'].keys(),
++    require({'native', 'physics', 'inspect', 'support', 'responsive', 'runtime_env', 'recording_preflight',
++             'recipient_visible', 'recipient_image'} <= q['files'].keys(),
+             'complete actual qualification originals required')
+     for item in q['tool_pins']:
+         pinned(**item)
+@@ -101,6 +119,9 @@
+     q['_inspect'] = json.loads(Path(q['files']['inspect']['path']).read_text())
+     q['_physics'] = json.loads(Path(q['files']['physics']['path']).read_text())
+     _, performance = idle(q['_inspect'], q['_native'], q['_physics'])
++    recipient = json.loads(Path(q['files']['recipient_visible']['path']).read_text())
++    visible_recipient(recipient, q['_native'])
++    require(recipient['image'] == q['files']['recipient_image'], 'visible original image pin differs')
+     require(q['idle_generation'] == performance['Command']['Generation'] and
+             q['session_id'] == q['_inspect']['result']['session_id'] and
+             all(q[key] == q['_native']['result'][key] for key in ('pid', 'start_ticks', 'guardian')),
+@@ -227,6 +248,23 @@
+                 '--start-ticks', str(self.q['start_ticks']), '--guardian', str(self.q['guardian']),
+                 '--fixed-actor-reader', '/run/evidence/tools/fixed_actor_snapshot.py', '--output', relative]
+         return args + (['--baseline'] if baseline else ['--seconds', '20'])
++
++    def complete_evidence(self, observer, recorder):
++        observation_returncode = None
++        try:
++            observation_returncode = observer.wait(timeout=23)
++        except subprocess.TimeoutExpired:
++            pass
++        finally:
++            # Refusal or timeout must not shorten the independent clip.
++            recording_returncode = recorder.wait(timeout=23)
++        save(self.output / 'evidence-processes.json', dict(
++            observation_returncode=observation_returncode,
++            observation_timed_out=observation_returncode is None,
++            recording_returncode=recording_returncode,
++            observer_refusal_does_not_end_recording=True))
++        require(observation_returncode == 0 and recording_returncode == 0,
++                'bounded native/original recording failed')
+ 
+     def physics(self, name):
+         value = json.loads(self.run('client', 'python3', '/run/tools/rpcs3ctl.py', 'memory', 'actor',
+@@ -323,8 +361,7 @@
+                 self.request('publish')
+                 self.run('client', 'python3', '/run/tools/rpcs3ctl.py', 'screenshot', '--full-screen',
+                          '/run/' + str((self.output / 'after.png').relative_to(ROOT)))
+-                require(observer.wait(timeout=23) == 0 and recorder.wait(timeout=5) == 0,
+-                        'bounded native/original recording failed')
++                self.complete_evidence(observer, recorder)
+         save(self.output / 'written057.json', dict(status='whole command written; visible/native join requires review',
+              publish_attempts=1, media=str(media), evidence_seconds=20, deadline='request-admission only'))
+ 
+--- actual013/freeze_run013-executed.py.txt
++++ freeze_run013.py
+@@ -14,7 +14,7 @@
+ import time
+ 
+ ROOT = Path('/home/nickgregory/d1-visual-semantics-20261026/environment-performance057')
+-OUT = ROOT / 'evidence/qual013-final'
++OUT = ROOT / 'evidence/qual014-visible'
+ PINE_PORT = 28012
+ SOURCE = '8d68e6e2562cba267e2c867a72700d73880e1f9321923fd58056bffbb7b5d388'
+ BINARY = 'f969b1376f77f2544b4d6b40e3f44595b2b0686b62f886e8dfcbd8d55b89f8fe'
+@@ -37,14 +37,19 @@
+ def main():
+     identity = json.loads((ROOT / "evidence/setup057/native-identity013.json").read_text())
+     pid, start = identity["pid"], identity["start_ticks"]
++    recipient_path = ROOT / 'evidence/native013/recipient-visible.json'
++    recipient = json.loads(recipient_path.read_text())
++    assert recipient['status'] == 'visually-identified-owned-skolas'
++    assert recipient['pid'] == pid and recipient['start_ticks'] == start
++    assert pin(Path(recipient['image']['path'])) == recipient['image']
+     OUT.mkdir(exist_ok=False)
+     # Purposeful normal UI response at this bounded stage, then close NavMode.
+     ctl('pad', 'press', 'select', '--duration', '0.12')
+     time.sleep(.3)
+-    ctl('screenshot', '--full-screen', '/run/evidence/qual013-final/nav-open.png')
++    ctl('screenshot', '--full-screen', '/run/evidence/qual014-visible/nav-open.png')
+     ctl('pad', 'press', 'select', '--duration', '0.12')
+     time.sleep(.3)
+-    ctl('screenshot', '--full-screen', '/run/evidence/qual013-final/nav-closed.png')
++    ctl('screenshot', '--full-screen', '/run/evidence/qual014-visible/nav-closed.png')
+     physics = json.loads(ctl('memory', 'actor', '--physics-component', 'auto', '--ipc-port', str(PINE_PORT)))
+     save(OUT / 'physics.json', physics)
+     context_code = ('import sys,json;sys.path.insert(0,"/run/tools");'
+@@ -62,13 +67,13 @@
+     subprocess.run(['docker', 'exec', 'd1-env-performance057-client', 'python3',
+                     '/run/evidence/tools/read_performance057.py', '--pid', str(pid), '--start-ticks', str(start),
+                     '--guardian', str(context['guardian']), '--fixed-actor-reader', '/run/evidence/tools/fixed_actor_snapshot.py',
+-                    '--output', '/run/evidence/qual013-final/native.jsonl', '--baseline'], check=True, timeout=20)
++                    '--output', '/run/evidence/qual014-visible/native.jsonl', '--baseline'], check=True, timeout=20)
+     native_rows = [json.loads(line) for line in (OUT / 'native.jsonl').read_text().splitlines()]
+     assert len(native_rows) == 1 and native_rows[0]['status'] == 'observed'
+     logs = subprocess.check_output(['docker', 'logs', 'd1-env-performance057-server'], stderr=subprocess.STDOUT, text=True)
+     sessions = re.findall(r'session_id=(activity-[0-9a-f-]+) role=activity remote=172\.30\.233\.20:', logs)
+     assert sessions
+-    request = dict(case_id='ENV-PERFORMANCE057-idle-013', action='inspect', scope='activity', domain='performance',
++    request = dict(case_id='ENV-PERFORMANCE057-idle-014-visible', action='inspect', scope='activity', domain='performance',
+                    expected_session_id=sessions[-1], catalog='queens-ransom', registry=0x8a595800, family=40,
+                    sensor_name='boss_capture_performance', baseline_id='ENV-PERFORMANCE057-idle',
+                    deadline_unix_milli=int(time.time() * 1000) + 5000)
+@@ -106,12 +111,13 @@
+     spec = importlib.util.spec_from_file_location('once_final013', caller)
+     module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+     module.idle(inspect, native_rows[0], physics)
++    module.visible_recipient(recipient, native_rows[0])
+     proof = ROOT / 'evidence/native013/standing-response013.json'
+     assert proof.exists()  # Supervisor retains actual controller/pose originals here.
+     save(OUT / 'standing-proof.json', dict(status='actual normal admitted cold192 physical observation',
+          physics=pin(OUT / 'physics.json'), context=pin(OUT / 'context.json'), normal_spawn=pin(proof),
+          placement='normal admitted cold192 spawn; no hop or static-polygon floor claim',
+-         actual_anchor=physics['position'], visual_occlusion_limit=True))
++         actual_anchor=physics['position'], recipient_visible=pin(recipient_path)))
+     q = dict(status='owned-responsive192', vitality_assist013=True, session_id=inspect['result']['session_id'],
+              idle_generation=inspect['result']['states']['8a595800:40:91']['Command']['Generation'],
+              **{k: context[k] for k in ('pid', 'start_ticks', 'guardian')},
+@@ -119,7 +125,9 @@
+                     inspect=OUT / 'inspect.json', support=OUT / 'standing-proof.json', responsive=proof,
+                     runtime_env=ROOT / 'runtime057.json', recording_preflight=ROOT / 'evidence/setup057/recording-preflight057.json',
+                     vitality_applied=ROOT / 'evidence/native013/vitality-applied.json',
+-                    assist_process=ROOT / 'evidence/native013/assist-process.json').items()},
++                    assist_process=ROOT / 'evidence/native013/assist-process.json',
++                    recipient_visible=recipient_path,
++                    recipient_image=Path(recipient['image']['path'])).items()},
+              tool_pins=[pin(p) for folder in ('tools', 'evidence/tools') for p in sorted((ROOT / folder).rglob('*.py'))])
+     for role in ('client', 'server'):
+         value = json.loads(subprocess.check_output(['docker', 'inspect', 'd1-env-performance057-' + role], text=True))[0]
+@@ -128,7 +136,7 @@
+     qualified = pin(OUT / 'qualification.json')
+     save(OUT / 'caller-final-pin.json', pin(caller))
+     subprocess.run(['python3', str(caller), '--qualification', qualified['path'], '--qualification-sha256', qualified['digest'],
+-                    '--output-dir', str(ROOT / 'evidence/once057-013-final')], check=True)
++                    '--output-dir', str(ROOT / 'evidence/once057-014-visible')], check=True)
+ 
+ 
+ if __name__ == '__main__':
+--- actual013/post_launch013-executed.py.txt
++++ post_launch013.py
+@@ -1,5 +1,6 @@
+ """Existing bounded player assist, guarded source70, then existing once caller."""
+ import hashlib
++import argparse
+ import json
+ from pathlib import Path
+ import shlex
+@@ -9,6 +10,10 @@
+ ROOT = '/home/nickgregory/d1-visual-semantics-20261026/environment-performance057'
+ TRACE = '.d1/performance057/live-decrypted_bap013.jsonl'
+ PINE_PORT = 28012
++parser = argparse.ArgumentParser(description=__doc__)
++parser.add_argument('--prepare-only', action='store_true',
++                    help='Apply bounded assistance, then return for ordinary camera-only recipient qualification.')
++args = parser.parse_args()
+ 
+ 
+ def remote(args, **kwargs):
+@@ -65,7 +70,10 @@
+             'p=Path("' + ROOT + '/evidence/native013/standing-response013.json");'
+             'assert not p.exists();p.write_bytes(sys.stdin.buffer.read())')
+     remote(['python3', '-c', code], input=blob)
+-    remote(['python3', ROOT + '/evidence/tools/freeze_run013.py'])
++    if args.prepare_only:
++        print('owned Current192 assistance ready; qualify visible recipient before invoking freeze_run013', flush=True)
++    else:
++        remote(['python3', ROOT + '/evidence/tools/freeze_run013.py'])
+ except BaseException:
+     # Preserve every failure and restore only the exact owned assist receipt.
+     code = ('from pathlib import Path;import subprocess;'

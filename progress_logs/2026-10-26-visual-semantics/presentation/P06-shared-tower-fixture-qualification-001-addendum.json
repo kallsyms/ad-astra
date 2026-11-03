@@ -1,0 +1,79 @@
+{
+  "addendum_id": "P06-shared-tower-fixture-001-owner-joins-and-stop",
+  "parent_receipt": "P06-shared-tower-fixture-qualification-001.json",
+  "source_join": {
+    "provider": "environment shared-server owner",
+    "prefix": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/server/preflight-prefixes/prefix-0001.jsonl",
+    "bytes": 563545,
+    "sha256": "3360590425761c77c1c788911f2118de766316a5589592c38f833701f7e17d12",
+    "actual_C01f8": [
+      {
+        "connection": 0,
+        "source_ip": "172.30.236.20",
+        "character_key": "200000000ef35ec8",
+        "tail": 0
+      },
+      {
+        "connection": 1,
+        "source_ip": "172.30.236.21",
+        "character_key": "200000010ef35ec8",
+        "tail": 0
+      }
+    ]
+  },
+  "later_frozen_prefix": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/server/preflight-prefixes/prefix-0002.jsonl",
+    "bytes": 1135559,
+    "sha256": "ba9d0d11d1170a12ba9867549c2e0dba4f3a0f95ae3190a57cb38bacc47e90da",
+    "captured_utc": "2026-10-27 04:56:41.135 UTC"
+  },
+  "reciprocal_observer": {
+    "frames": [
+      {
+        "frame": 6,
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/environment/client/P06-pair-env-peer-jump-burst-001/frame-006.png",
+        "bytes": 926276,
+        "sha256": "b828a1eb82a47711b164ece0a031958c2b62cd50eaa3ae1be0cd7aaf82986e86",
+        "capture_bracket": [
+          1793076850.3369257,
+          1793076851.6749995
+        ]
+      },
+      {
+        "frame": 7,
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/environment/client/P06-pair-env-peer-jump-burst-001/frame-007.png",
+        "bytes": 844548,
+        "sha256": "5fbf86ce0004effa9240f1f19bc0346eaf8a517cbd0bd35c15b56d520abdcb60",
+        "capture_bracket": [
+          1793076851.7845562,
+          1793076853.325016
+        ]
+      },
+      {
+        "frame": 8,
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/environment/client/P06-pair-env-peer-jump-burst-001/frame-008.png",
+        "bytes": 849544,
+        "sha256": "840c10f22587f844c483c5e7bf28cf8975b6fbd3903207e6557b011414cba2a8",
+        "capture_bracket": [
+          1793076853.4876134,
+          1793076854.997313
+        ]
+      }
+    ],
+    "observer": "environment fixed camera yaw2.727/pitch0, no input during burst",
+    "subject": "presentation exact peer name/body; owner-reported one Cross0.12 bracket1793076851.819354..1793076852.084045",
+    "limit": "Frame capture brackets are not exact presentation times; raw PNGs retained.",
+    "owner_visual_review": "Standing, early motion and landing crouch are visible, but the sparse sample does not isolate a clear airborne peak.",
+    "claim": "Peer body movement is observed; do not claim reciprocal observer jump height. Presentation's own guarded pose sampled1.44018m; presentation observer separately captured environment's clear airborne body."
+  },
+  "owned_stop": {
+    "container": "d1-visual-semantics-shared-tower-20261026-presentation-client",
+    "process": 54,
+    "observed_unix": 1793076993.9069896,
+    "receipt": "client/P06-pair-presentation-stop-001.json",
+    "verification": "No own runtime process remains; environment client/shared server were not controlled.",
+    "preserved": "profile/cache/evidence; no network or DB modification",
+    "guard_limit": "Old session IDs are historical only. Rebind all requests after future admission."
+  },
+  "dynamic_status_change": false
+}

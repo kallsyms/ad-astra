@@ -69,6 +69,7 @@ type outboundMessage struct {
 	selectedPublication         *selectedAccountPublicationReceipt
 	invalidateSelectedResources bool // native cache teardown; never rehydrate tombstones
 	publicPeerResource          bool // already projected for another account; never rewrite as self
+	peerDetailsPublication      *peerDetailsPublication
 	// Set only after a validated, committed bounty/quest claim; applied after resource generation.
 	bountyClaimKey uint64
 	frameKind      byte
@@ -120,6 +121,9 @@ type Session struct {
 	publicResources         map[publicResourceKey]ResourceParent // public pages 0/2 only, protected by mu
 	publicPeerSendMu        sync.Mutex                           // compact subscription snapshots, live deltas, and unsubscription
 	publicPeerSubscriptions map[publicResourceKey]bool           // protected by mu
+	peerDetailsSendMu       sync.Mutex                           // public profile/details snapshots, updates and withdrawals
+	peerDetails             map[uint64]*peerDetailsSubscription  // bounded, including inactive sequence owners; protected by mu
+	peerProfiles            map[uint64]*peerDetailsSubscription  // resource1, separate sequence owners; protected by mu
 	id                      string
 	role                    string
 	remote                  string
@@ -620,6 +624,7 @@ func (s *Server) handleAdmittedConn(ctx context.Context, conn net.Conn, releaseA
 		}
 		session.closeMissionCheckpoint(checkpointExpiry)
 		session.closeFireteamTarget()
+		session.revokeOwnedPeerDetails(context.Background())
 		registry.matchmaker.remove(session)
 		session.closeTowerGeneration()
 		if session.role == "main" {
@@ -797,6 +802,14 @@ func (s *Session) writeMessages(messages []outboundMessage) (writeErr error) {
 	wires := make([][]byte, 0, len(messages))
 	totalLen := 0
 	for _, msg := range messages {
+		if !s.validPeerDetailsPublication(context.Background(), msg.peerDetailsPublication) {
+			// An obsolete standalone observation is not a transport failure. No
+			// encryption or write occurred, and its receipt remains unwritten.
+			if len(messages) == 1 && msg.msgID == MsgResourceList && msg.publicPeerResource && msg.peerDetailsPublication != nil {
+				return nil
+			}
+			return fmt.Errorf("public peer page lost its owner in a compound batch")
+		}
 		if err := s.validateSelectedAccountPublication(msg.selectedPublication); err != nil {
 			return err
 		}
@@ -853,6 +866,9 @@ func (s *Session) writeMessages(messages []outboundMessage) (writeErr error) {
 	s.commitMissionMembershipWireRows(groupCore, groupRows)
 	s.commitMissionJoinWireRows(missionJoin, groupRows)
 	for _, msg := range messages {
+		if msg.peerDetailsPublication != nil {
+			msg.peerDetailsPublication.written.Store(true)
+		}
 		s.commitActivityCompletion(msg.activityCompletion)
 		s.finishSensorWrite(msg.sensorWrite, true)
 		s.commitMissionPublication(msg.missionPublication)
@@ -1078,13 +1094,17 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 	)
 	switch plain.ID {
 	case MsgServiceSelectRequest:
-		if s.role == "activity" && destinationCatalog(s.ownedActivitySelection()) != "" {
+		selection := s.ownedActivitySelection()
+		if s.role == "activity" && (selection == towerActivity || destinationCatalog(selection) != "") {
 			request, err := ParseServiceSelectRequest(plain.Payload)
 			if err != nil {
 				return err
 			}
 			if err := s.issueActivityServiceLease(&request); err != nil {
 				return err
+			}
+			if selection == towerActivity {
+				s.bindTowerStream()
 			}
 			status := NewServiceSelectStatus(s.currentServiceToken(), s.serviceSelectLocator())
 			return s.sendEncrypted(ctx, MsgServiceSelectStatus, plain.Context, status.Marshal())
@@ -1145,6 +1165,9 @@ func (s *Session) handleEncrypted(ctx context.Context, plain Plaintext) error {
 	case 0x0e:
 		s.unsubscribeFireteamTarget(plain.Payload)
 		s.unsubscribePublicPeer(plain.Payload)
+		if err := s.unsubscribePeerDetails(ctx, plain.Payload); err != nil {
+			return err
+		}
 		return s.sendEncryptedStatus(ctx, 0x0f, plain.Context, StatusOK)
 	case 0x12:
 		return s.handleClientConfig12(ctx, plain)
@@ -1173,6 +1196,12 @@ func (s *Session) handleBootstrapResourceGate(ctx context.Context, plain Plainte
 		return err
 	}
 	if handled, err := s.subscribeFireteamTarget(ctx, plain.Payload); handled || err != nil {
+		return err
+	}
+	if handled, err := s.subscribePeerDetails(ctx, plain.Payload); handled || err != nil {
+		return err
+	}
+	if handled, err := s.subscribePeerPage(ctx, plain.Payload, ResourceParentProfile); handled || err != nil {
 		return err
 	}
 	if handled, err := s.sendPublicPeerResources(ctx, plain); handled || err != nil {
@@ -1226,6 +1255,9 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 	if token == GeneratedTokenEquipItem || token == GeneratedTokenVaultTransfer {
 		return s.handleInventoryAction(ctx, plain, token)
 	}
+	if token == GeneratedTokenItemStateFlags {
+		return s.handleItemStateFlags(ctx, plain)
+	}
 	if token == GeneratedTokenSettingsWrite {
 		return s.handleSettingsWrite(ctx, plain)
 	}
@@ -1242,12 +1274,12 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 	}
 	if s.server != nil && s.server.Store != nil {
 		switch token {
-		case GeneratedTokenUseRewardPackage:
-			if req, ok := ParseUseRewardPackageRequest(plain.Payload); ok {
-				slog.Debug("v2 generated package-use request",
+		case GeneratedTokenUseItem:
+			if req, ok := ParseUseItemRequest(plain.Payload); ok {
+				slog.Debug("v2 generated item-use request",
 					"session_id", s.id,
 					"context", plain.Context,
-					"package_key", fmt.Sprintf("0x%016x", req.PackageKey),
+					"item_key", fmt.Sprintf("0x%016x", req.ItemKey),
 					"tail", fmt.Sprintf("0x%x", req.Tail))
 			}
 		case GeneratedTokenSelectCharacter:
@@ -1294,8 +1326,8 @@ func (s *Session) handleGenerated(ctx context.Context, plain Plaintext) error {
 			return nil
 		}
 		return s.sendGeneratedCompletion(ctx, token, plain.Context)
-	case GeneratedTokenUseRewardPackage:
-		return s.handleRewardPackageUse(ctx, plain)
+	case GeneratedTokenUseItem:
+		return s.handleItemUse(ctx, plain)
 	case GeneratedTokenQuestProgression:
 		return s.handleQuestVendorReward(ctx, plain)
 	case GeneratedTokenVendorPurchase:
@@ -1812,10 +1844,10 @@ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
 		handle := s.directorPeerSetupStatusHandle(req)
 		s.noteDirectorPeerSetup(req)
 		payload = BuildHandleDirectorStatus(req, handle)
-	case DirectorActivitySubtypeLaunchGate:
-		// The client decides when its negotiated fireteam is ready. The search
-		// deadline is a fallback for incomplete teams, never a launch barrier.
-		payload = BuildLaunchGateDirectorStatus(req)
+	case DirectorActivitySubtypePeerSetupRelease:
+		// Subtype3 releases the existing peer-setup handle. Its status uses
+		// an empty field5; the matching native reply clears that handle.
+		payload = BuildPeerSetupReleaseDirectorStatus(req)
 	case DirectorActivitySubtypeDirectorSelection:
 		launchSelection := len(req.SelectionRaw) > 0
 		selection, _ := ParseDirectorSelection(req.SelectionRaw)
@@ -2169,15 +2201,35 @@ func (s *Session) selectCharacterByRuntimeKey(ctx context.Context, runtimeKey ui
 	want := fmt.Sprintf("%016x", runtimeKey)
 	for _, character := range characters {
 		if strings.EqualFold(character.RuntimeKeyHex, want) {
+			var oldDetails peerDetailsCharacterLifetime
+			if s.role == "main" {
+				oldDetails = s.detailsCharacterLifetime(ctx)
+			}
 			if err := s.server.Store.SelectCharacter(ctx, character.ID); err != nil {
 				return err
 			}
 			if s.role == "main" {
+				// A successful C01f8 ends the old character's cleanup window,
+				// including when the client selects that same character again.
+				s.resourcePublishMu.Lock()
+				s.mu.Lock()
+				if s.resourceActivity.CharacterDeselected {
+					s.resourceActivity = activityResourceState{
+						Generation: s.resourceActivity.Generation + 1,
+						Activity:   bapwire.ActivitySelection{ActivityIndex: -1, Unknown02: -1},
+					}
+				}
+				s.mu.Unlock()
+				s.resourcePublishMu.Unlock()
+				newDetails := s.detailsCharacterLifetime(ctx)
 				// Reconnect evaluates persisted conditions and repairs complete steps.
 				// The following login snapshot remains a read-only projection.
 				s.questSyncMu.Lock()
 				_, _, err := s.reconcileCurrentQuestState(ctx, character.AccountID, character.ID)
 				s.questSyncMu.Unlock()
+				if oldDetails != newDetails {
+					s.revokeCharacterPeerDetails(ctx, oldDetails)
+				}
 				return err
 			}
 			return nil

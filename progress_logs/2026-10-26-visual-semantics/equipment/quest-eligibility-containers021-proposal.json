@@ -1,0 +1,104 @@
+{
+  "id": "quest-eligibility-containers021",
+  "status": "exact3_generic_field_placeholders_source_role_review",
+  "cases": [
+    {
+      "case_id": "equipment::sym_ad303670b3e759fee3181fdc",
+      "source_id": "sym_ad303670b3e759fee3181fdc",
+      "owner": "equipment/inventory.json#/declarations/1276",
+      "symbol": "QuestStepTransition.Eligibility",
+      "classification": "supporting-server-policy",
+      "scope": "Additional whole QuestEligibility predicate supplied to transition/reward/native-result validation. All430 currently authored explicit transition rows omit eligibility, so this typed field defaults to empty condition (known=true,matches=true). Exact current catalog dormancy is separate from supported programmatic nonempty conditions.",
+      "nativeN_currentrun_assessment_claims_limits_IDs_held": true,
+      "current_queue_definition_level": "generic_field_placeholder"
+    },
+    {
+      "case_id": "equipment::sym_4ce0e0be330fcb77b0954625",
+      "source_id": "sym_4ce0e0be330fcb77b0954625",
+      "owner": "equipment/inventory.json#/declarations/1345",
+      "symbol": "QuestAcquisitionPolicy.Eligibility",
+      "classification": "supporting-server-policy",
+      "scope": "Persisted acquisition prerequisites passed as one structured condition to questEligibilityTx at acquisition eligibility. Both known and matches must be true; unknown baselines reject rather than granting authority.73 current authored acquisition entries all retain eligibility,72 nonempty. Child predicates remain independently scoped.",
+      "nativeN_currentrun_assessment_claims_limits_IDs_held": true,
+      "current_queue_definition_level": "generic_field_placeholder"
+    },
+    {
+      "case_id": "equipment::sym_99e951ad2eda79edddfd256a",
+      "source_id": "sym_99e951ad2eda79edddfd256a",
+      "owner": "equipment/inventory.json#/declarations/1453",
+      "symbol": "QuestVendorBinding.Eligibility",
+      "classification": "supporting-server-policy",
+      "scope": "Optional additional whole predicate for an exact native vendor binding. Nil skips this extra predicate; present conditions must be known and matching in vendor eligibility/listing/action checks. It supplements the separately checked transition condition, and cloneQuestVendorBindings deep-copies its pointed condition. It is not a wire event/sale operand.",
+      "nativeN_currentrun_assessment_claims_limits_IDs_held": true,
+      "current_queue_definition_level": "generic_field_placeholder"
+    }
+  ],
+  "pins": [
+    {
+      "path": "v2/internal/investment/quest_progression_policy.go",
+      "sha256": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f"
+    },
+    {
+      "path": "v2/internal/investment/reward_policies.go",
+      "sha256": "d3d7f04d9198aac4c4019e231c4bb7969021daae47f922205515fad7ebb50d49"
+    },
+    {
+      "path": "v2/internal/investment/quest_progression_policies.json",
+      "sha256": "83dec757ca2221fae160340a06efa07cdbe853222bf26f49170f2d11a378c0b2"
+    },
+    {
+      "path": "v2/internal/investment/reward_policies.json",
+      "sha256": "9f8ebcb5d30d8f4f2a93b4d7e7d7cec2fa1fcaa3031c0347585e63e4eab9031c"
+    },
+    {
+      "path": "v2/internal/db/quest_eligibility.go",
+      "sha256": "3e7a3301434c1a541678d641cf0f4f0e81fbb939837c2283bc075f9d4fbb92a5"
+    },
+    {
+      "path": "v2/internal/db/quest_acquisition.go",
+      "sha256": "404dba8f0dc8032897620aa5989b7d290b80321e8c275b510e92844146f795a9"
+    },
+    {
+      "path": "v2/internal/db/quest_vendor_actions.go",
+      "sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+    },
+    {
+      "path": "v2/internal/db/quest_rewards.go",
+      "sha256": "aaed1f1e5212a44920a94364c5703d83af2cb19e2202bbab61b430a6afc4018d"
+    },
+    {
+      "path": "v2/internal/db/quest_native_results.go",
+      "sha256": "057dfb08ff395699fbbdc355ba25996c8c99c656cc5974840d57040a5ddc1bac"
+    }
+  ],
+  "actual_queue_check": "All3 exact cases are currently not-run generic_field_placeholder entries in remaining-trial-families; all3 current owner current_run not_started. No completed leaf or inactive historical question selected.",
+  "catalog_counts": {
+    "explicit_transitions": 430,
+    "transition_eligibility_present": 0,
+    "acquisitions": 73,
+    "acquisition_eligibility_nonempty": 72,
+    "vendor_bindings": {
+      "quest_progression_policies.json": {
+        "raw_binding_object_occurrences": 580,
+        "eligibility_present": 503,
+        "eligibility_nonempty": 503
+      },
+      "reward_policies.json": {
+        "raw_binding_object_occurrences": 20,
+        "eligibility_present": 0,
+        "eligibility_nonempty": 0
+      }
+    },
+    "binding_count_limit": "Raw JSON object occurrences including repeated embedded reward bindings, not unique tuples or native observations."
+  },
+  "classification_request": "supporting-server-policy source contracts only. The fields carry structured server conditions; exact leaves and native effects remain separate. No visual grade or API/native operand alias.",
+  "limits": [
+    "No tests/build/runtime/policy mutation or newO/C claim. Preserve original nativeN/current_run/assessment/claimed_meaning/limits/IDs.",
+    "All named and numeric child conditions, six availability leaves, activity/combat matchers and real native vendor/action effects retain their independent obligations.",
+    "Current430 empty transition conditions do not imply universally unused or unsupported programmatic predicates. Empty default and pointer-nil omission remain distinct representations.",
+    "No inheriting Bounty006 rank5 gate,007 claim/automatic/vendor,235 ChoiceHash or storedVendorTurnIn419 visual/input grades to these container fields.",
+    "Source-side known/matches semantics do not establish client-side schedule/history/nativeflag meanings or every policy branch.",
+    "Only exact1276/1345/1453 metadata; frozen universes unchanged."
+  ],
+  "owner_edits_pending_root_review": true
+}

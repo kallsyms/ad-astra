@@ -1,0 +1,166 @@
+
+/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf:	file format elf64-powerpc
+
+Disassembly of section :
+
+0000000000010230 <>:
+  f5dd58: 7c 08 02 a6  	mflr 0
+  f5dd5c: 48 14 44 3d  	bl 0x10a2198 <+0x1091f68>
+  f5dd60: f8 21 ff 81  	stdu 1, -128(1)
+  f5dd64: f8 01 00 90  	std 0, 144(1)
+  f5dd68: 38 60 00 c8  	li 3, 200
+  f5dd6c: 4b db cb 75  	bl 0xd1a8e0 <+0xd0a6b0>
+  f5dd70: 3b c0 00 00  	li 30, 0
+  f5dd74: 2c 03 00 00  	cmpwi	3, 0
+  f5dd78: 63 df 00 00  	ori 31, 30, 0
+  f5dd7c: 41 82 00 74  	bt	2, 0xf5ddf0 <+0xf4dbc0>
+  f5dd80: 33 c3 00 07  	addic 30, 3, 7
+  f5dd84: 57 de 00 38  	rlwinm 30, 30, 0, 0, 28
+  f5dd88: 2c 1e 00 00  	cmpwi	30, 0
+  f5dd8c: 41 82 00 64  	bt	2, 0xf5ddf0 <+0xf4dbc0>
+  f5dd90: 3c 80 01 8e  	lis 4, 398
+  f5dd94: 63 c3 00 00  	ori 3, 30, 0
+  f5dd98: 30 84 71 10  	addic 4, 4, 28944
+  f5dd9c: 4b 7f 2f 59  	bl 0x750cf4 <+0x740ac4>
+  f5dda0: 3c 60 01 3f  	lis 3, 319
+  f5dda4: 3c 80 81 1c  	lis 4, -32484
+  f5dda8: 30 c3 4c c0  	addic 6, 3, 19648
+  f5ddac: 60 84 9d c5  	ori 4, 4, 40389
+  f5ddb0: 30 be 00 54  	addic 5, 30, 84
+  f5ddb4: 90 de 00 00  	stw 6, 0(30)
+  f5ddb8: 78 a3 00 20  	clrldi	3, 5, 32
+  f5ddbc: 90 9e 00 4c  	stw 4, 76(30)
+  f5ddc0: 90 9e 00 50  	stw 4, 80(30)
+  f5ddc4: 4b 8c 92 75  	bl 0x827038 <+0x816e08>
+  f5ddc8: 30 7e 00 a8  	addic 3, 30, 168
+  f5ddcc: 93 fe 00 b0  	stw 31, 176(30)
+  f5ddd0: 38 80 ff ff  	li 4, -1
+  f5ddd4: 93 fe 00 c0  	stw 31, 192(30)
+  f5ddd8: 38 a0 00 00  	li 5, 0
+  f5dddc: 9b fe 00 c4  	stb 31, 196(30)
+  f5dde0: 90 7e 00 a8  	stw 3, 168(30)
+  f5dde4: 90 7e 00 ac  	stw 3, 172(30)
+  f5dde8: 90 9e 00 b4  	stw 4, 180(30)
+  f5ddec: f8 be 00 b8  	std 5, 184(30)
+  f5ddf0: 63 c3 00 00  	ori 3, 30, 0
+  f5ddf4: 38 21 00 80  	addi 1, 1, 128
+  f5ddf8: 48 14 44 04  	b 0x10a21fc <+0x1091fcc>
+  f5ddfc: 7c 08 02 a6  	mflr 0
+  f5de00: 48 14 43 9d  	bl 0x10a219c <+0x1091f6c>
+  f5de04: f8 21 ff 81  	stdu 1, -128(1)
+  f5de08: f8 01 00 90  	std 0, 144(1)
+  f5de0c: 60 86 00 00  	ori 6, 4, 0
+  f5de10: 60 bf 00 00  	ori 31, 5, 0
+  f5de14: 38 80 00 00  	li 4, 0
+  f5de18: 28 06 00 01  	cmplwi	6, 1
+  f5de1c: 40 80 00 98  	bf	0, 0xf5deb4 <+0xf4dc84>
+  f5de20: 3c 80 01 8b  	lis 4, 395
+  f5de24: 30 a4 aa 84  	addic 5, 4, -21884
+  f5de28: 80 c4 aa 84  	lwz 6, -21884(4)
+  f5de2c: 80 85 00 04  	lwz 4, 4(5)
+  f5de30: 54 c5 07 fe  	clrlwi	5, 6, 31
+  f5de34: 7c 83 20 14  	addc 4, 3, 4
+  f5de38: 2c 05 00 00  	cmpwi	5, 0
+  f5de3c: 78 84 00 20  	clrldi	4, 4, 32
+  f5de40: 41 82 00 18  	bt	2, 0xf5de58 <+0xf4dc28>
+  f5de44: 80 64 00 00  	lwz 3, 0(4)
+  f5de48: 7c 63 30 14  	addc 3, 3, 6
+  f5de4c: 78 63 00 20  	clrldi	3, 3, 32
+  f5de50: 30 63 ff ff  	addic 3, 3, -1
+  f5de54: 80 c3 00 00  	lwz 6, 0(3)
+  f5de58: 80 a6 00 00  	lwz 5, 0(6)
+  f5de5c: 30 61 00 70  	addic 3, 1, 112
+  f5de60: 7c a9 03 a6  	mtctr 5
+  f5de64: 4e 9e 04 21  	bcctrl	20, 30
+  f5de68: 80 61 00 74  	lwz 3, 116(1)
+  f5de6c: 80 c1 00 70  	lwz 6, 112(1)
+  f5de70: 80 9f 00 04  	lwz 4, 4(31)
+  f5de74: 2c 03 00 00  	cmpwi	3, 0
+  f5de78: 41 82 00 10  	bt	2, 0xf5de88 <+0xf4dc58>
+  f5de7c: 80 a3 00 04  	lwz 5, 4(3)
+  f5de80: 30 a5 00 01  	addic 5, 5, 1
+  f5de84: 90 a3 00 04  	stw 5, 4(3)
+  f5de88: 90 df 00 00  	stw 6, 0(31)
+  f5de8c: 2c 04 00 00  	cmpwi	4, 0
+  f5de90: 90 7f 00 04  	stw 3, 4(31)
+  f5de94: 41 82 00 10  	bt	2, 0xf5dea4 <+0xf4dc74>
+  f5de98: 60 83 00 00  	ori 3, 4, 0
+  f5de9c: 4b db ff 65  	bl 0xd1de00 <+0xd0dbd0>
+  f5dea0: 80 61 00 74  	lwz 3, 116(1)
+  f5dea4: 2c 03 00 00  	cmpwi	3, 0
+  f5dea8: 41 82 00 08  	bt	2, 0xf5deb0 <+0xf4dc80>
+  f5deac: 4b db ff 55  	bl 0xd1de00 <+0xd0dbd0>
+  f5deb0: 38 80 00 01  	li 4, 1
+  f5deb4: 60 83 00 00  	ori 3, 4, 0
+  f5deb8: 38 21 00 80  	addi 1, 1, 128
+  f5debc: 48 14 43 44  	b 0x10a2200 <+0x1091fd0>
+  f5dec0: 7c 08 02 a6  	mflr 0
+  f5dec4: 48 14 42 d9  	bl 0x10a219c <+0x1091f6c>
+  f5dec8: f8 21 ff 81  	stdu 1, -128(1)
+  f5decc: f8 01 00 90  	std 0, 144(1)
+  f5ded0: 60 86 00 00  	ori 6, 4, 0
+  f5ded4: 60 bf 00 00  	ori 31, 5, 0
+  f5ded8: 38 80 00 00  	li 4, 0
+  f5dedc: 28 06 00 01  	cmplwi	6, 1
+  f5dee0: 40 80 00 60  	bf	0, 0xf5df40 <+0xf4dd10>
+  f5dee4: 3c 80 01 8b  	lis 4, 395
+  f5dee8: 30 a4 aa 7c  	addic 5, 4, -21892
+  f5deec: 80 84 aa 7c  	lwz 4, -21892(4)
+  f5def0: 80 a5 00 04  	lwz 5, 4(5)
+  f5def4: 54 86 07 fe  	clrlwi	6, 4, 31
+  f5def8: 7c a3 28 14  	addc 5, 3, 5
+  f5defc: 60 83 00 00  	ori 3, 4, 0
+  f5df00: 2c 06 00 00  	cmpwi	6, 0
+  f5df04: 78 a4 00 20  	clrldi	4, 5, 32
+  f5df08: 41 82 00 18  	bt	2, 0xf5df20 <+0xf4dcf0>
+  f5df0c: 80 a4 00 00  	lwz 5, 0(4)
+  f5df10: 7c 65 18 14  	addc 3, 5, 3
+  f5df14: 78 63 00 20  	clrldi	3, 3, 32
+  f5df18: 30 63 ff ff  	addic 3, 3, -1
+  f5df1c: 80 63 00 00  	lwz 3, 0(3)
+  f5df20: 60 65 00 00  	ori 5, 3, 0
+  f5df24: 30 61 00 70  	addic 3, 1, 112
+  f5df28: 80 a5 00 00  	lwz 5, 0(5)
+  f5df2c: 7c a9 03 a6  	mtctr 5
+  f5df30: 4e 9e 04 21  	bcctrl	20, 30
+  f5df34: 80 61 00 70  	lwz 3, 112(1)
+  f5df38: 38 80 00 01  	li 4, 1
+  f5df3c: 90 7f 00 00  	stw 3, 0(31)
+  f5df40: 60 83 00 00  	ori 3, 4, 0
+  f5df44: 38 21 00 80  	addi 1, 1, 128
+  f5df48: 48 14 42 b8  	b 0x10a2200 <+0x1091fd0>
+  f5df4c: 7c 08 02 a6  	mflr 0
+  f5df50: 48 14 42 4d  	bl 0x10a219c <+0x1091f6c>
+  f5df54: f8 21 ff 81  	stdu 1, -128(1)
+  f5df58: f8 01 00 90  	std 0, 144(1)
+  f5df5c: 60 86 00 00  	ori 6, 4, 0
+  f5df60: 60 bf 00 00  	ori 31, 5, 0
+  f5df64: 38 80 00 00  	li 4, 0
+  f5df68: 28 06 00 01  	cmplwi	6, 1
+  f5df6c: 40 80 00 60  	bf	0, 0xf5dfcc <+0xf4dd9c>
+  f5df70: 3c 80 01 8b  	lis 4, 395
+  f5df74: 30 a4 aa 74  	addic 5, 4, -21900
+  f5df78: 80 84 aa 74  	lwz 4, -21900(4)
+  f5df7c: 80 a5 00 04  	lwz 5, 4(5)
+  f5df80: 54 86 07 fe  	clrlwi	6, 4, 31
+  f5df84: 7c a3 28 14  	addc 5, 3, 5
+  f5df88: 60 83 00 00  	ori 3, 4, 0
+  f5df8c: 2c 06 00 00  	cmpwi	6, 0
+  f5df90: 78 a4 00 20  	clrldi	4, 5, 32
+  f5df94: 41 82 00 18  	bt	2, 0xf5dfac <+0xf4dd7c>
+  f5df98: 80 a4 00 00  	lwz 5, 0(4)
+  f5df9c: 7c 65 18 14  	addc 3, 5, 3
+  f5dfa0: 78 63 00 20  	clrldi	3, 3, 32
+  f5dfa4: 30 63 ff ff  	addic 3, 3, -1
+  f5dfa8: 80 63 00 00  	lwz 3, 0(3)
+  f5dfac: 60 65 00 00  	ori 5, 3, 0
+  f5dfb0: 30 61 00 70  	addic 3, 1, 112
+  f5dfb4: 80 a5 00 00  	lwz 5, 0(5)
+  f5dfb8: 7c a9 03 a6  	mtctr 5
+  f5dfbc: 4e 9e 04 21  	bcctrl	20, 30
+  f5dfc0: 80 61 00 70  	lwz 3, 112(1)
+  f5dfc4: 38 80 00 01  	li 4, 1
+  f5dfc8: 90 7f 00 00  	stw 3, 0(31)
+  f5dfcc: 60 83 00 00  	ori 3, 4, 0
+  f5dfd0: 38 21 00 80  	addi 1, 1, 128
+  f5dfd4: 48 14 42 2c  	b 0x10a2200 <+0x1091fd0>

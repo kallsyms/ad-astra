@@ -1,0 +1,241 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"reflect"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func visualRosterArrangementFixture(t *testing.T) (db.Account, db.Character, []db.Item) {
+	t.Helper()
+	blob, err := os.ReadFile("testdata/visual_roster_arrangement_data.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixture struct {
+		Character db.Character `json:"character"`
+		Items     []db.Item    `json:"items"`
+	}
+	if err := json.Unmarshal(blob, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	return db.Account{ID: "local-account", ParentKeyHex: "4000000007bad13f",
+		SelectedCharacterID: "titan-light8"}, fixture.Character, fixture.Items
+}
+
+func visualRosterArrangementOracle(t *testing.T, name string) []byte {
+	t.Helper()
+	file := "testdata/visual_roster_arrangement_oracle.json"
+	if name == "ordinary" {
+		file = "testdata/visual_roster_arrangement_original.json"
+	}
+	blob, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixture map[string]json.RawMessage
+	if err := json.Unmarshal(blob, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	var encoded string
+	if name == "ordinary" {
+		err = json.Unmarshal(fixture["body_hex"], &encoded)
+	} else {
+		var entry struct {
+			BodyHex string `json:"body_hex"`
+		}
+		err = json.Unmarshal(fixture[name], &entry)
+		encoded = entry.BodyHex
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err := hex.DecodeString(encoded)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return body
+}
+
+func TestVisualRosterArrangementOriginalAndIndependentArrangement(t *testing.T) {
+	account, character, items := visualRosterArrangementFixture(t)
+	before, err := json.Marshal(items)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ordinary, err := buildRosterCard(character, visualRosterArrangementCharacterKey, items...)
+	if err != nil || !bytes.Equal(ordinary, visualRosterArrangementOracle(t, "ordinary")) {
+		t.Fatalf("ordinary typed card differs from accepted original: %v", err)
+	}
+	var cards [][]byte
+	for _, phase := range []string{"A", "B", "A2"} {
+		payload, detail, err := visualRosterArrangementPayload(account, []db.Character{character}, items, phase)
+		if err != nil {
+			t.Fatalf("phase %s: %v", phase, err)
+		}
+		list, err := ParseCharacterRoster(payload)
+		if err != nil || len(list.Parents) != 1 || len(list.Parents[0].Children) != 2 {
+			t.Fatalf("phase %s native envelope: %v", phase, err)
+		}
+		body := list.Parents[0].Children[1].Body
+		oracleName := "A"
+		if phase == "B" {
+			oracleName = "B"
+		}
+		if !bytes.Equal(body, visualRosterArrangementOracle(t, oracleName)) {
+			t.Fatalf("phase %s differs from prospective independent native oracle", phase)
+		}
+		if detail["item_database_commit"] != false || !reflect.DeepEqual(detail["arrangement_changed_bits"], []int{1591, 1592, 1593, 1594, 1597, 1600}) {
+			t.Fatalf("phase %s receipt: %+v", phase, detail)
+		}
+		cards = append(cards, body)
+	}
+	if !bytes.Equal(cards[0], cards[2]) || bytes.Equal(cards[0], cards[1]) {
+		t.Fatal("A/B/A2 full-card contrast/restoration missing")
+	}
+	after, err := json.Marshal(items)
+	if err != nil || !bytes.Equal(before, after) {
+		t.Fatal("typed native preparation mutated source items")
+	}
+}
+
+func TestVisualRosterArrangementRejectsChangedOwnerCharacterItemAndShader(t *testing.T) {
+	for _, label := range []string{"account", "character", "owner", "item", "shader", "phase"} {
+		t.Run(label, func(t *testing.T) {
+			account, character, items := visualRosterArrangementFixture(t)
+			phase := "B"
+			switch label {
+			case "account":
+				account.ParentKeyHex = "4000000007bad140"
+			case "character":
+				character.AppearanceJSON = "{}"
+			case "owner", "item":
+				for i := range items {
+					if items[i].RuntimeKeyHex == "60000019d457a789" {
+						if label == "owner" {
+							items[i].OwnerAccountID = "another-account"
+						} else {
+							items[i].Locked = !items[i].Locked
+						}
+					}
+				}
+			case "shader":
+				for i := range items {
+					if items[i].CharacterID == character.ID && items[i].Bucket == "shader" && items[i].Container == "equipped" {
+						items[i].RawBAPKind = 0x8d71
+					}
+				}
+			case "phase":
+				phase = "arbitrary"
+			}
+			if _, _, err := visualRosterArrangementPayload(account, []db.Character{character}, items, phase); err == nil {
+				t.Fatal("changed exact source context accepted")
+			}
+		})
+	}
+}
+
+func TestVisualRosterArrangementControlRejectsChangedNativeBaseline(t *testing.T) {
+	_, character, items := visualRosterArrangementFixture(t)
+	var item db.Item
+	for _, candidate := range items {
+		if candidate.RuntimeKeyHex == "60000019d457a789" {
+			item = candidate
+		}
+	}
+	record, err := equipmentRecordForItem(item, items, character.Class)
+	if err != nil {
+		t.Fatal(err)
+	}
+	control := &visualRosterArrangementControl{Phase: "B"}
+	for _, label := range []string{"arrangement", "key", "kind", "palette"} {
+		changed := record
+		switch label {
+		case "arrangement":
+			changed.arrangement = 189
+		case "key":
+			changed.key++
+		case "kind":
+			changed.kind++
+		case "palette":
+			changed.dyes = append([]db.ItemDye(nil), record.dyes...)
+			changed.dyes[0].Color++
+		}
+		if _, err := control.record(character, changed); err == nil {
+			t.Fatalf("changed native %s accepted", label)
+		}
+	}
+	if actual, err := (*visualRosterArrangementControl)(nil).record(character, record); err != nil || !reflect.DeepEqual(actual, record) {
+		t.Fatal("ordinary nil-control path changed")
+	}
+}
+
+func TestVisualRosterArrangementRequestBounds(t *testing.T) {
+	now := time.UnixMilli(1000000)
+	good := visualRosterArrangementRequest{CaseID: "eq-roster-arrangement-001-b", Phase: "B", DeadlineUnixMilli: 1010000}
+	if err := good.validate(now); err != nil {
+		t.Fatal(err)
+	}
+	for _, bad := range []visualRosterArrangementRequest{
+		{CaseID: good.CaseID, Phase: "arbitrary", DeadlineUnixMilli: good.DeadlineUnixMilli},
+		{CaseID: "different", Phase: good.Phase, DeadlineUnixMilli: good.DeadlineUnixMilli},
+		{CaseID: good.CaseID, Phase: good.Phase, DeadlineUnixMilli: now.UnixMilli()},
+		{CaseID: good.CaseID, Phase: good.Phase, DeadlineUnixMilli: now.Add(16 * time.Minute).UnixMilli()},
+	} {
+		if err := bad.validate(now); err == nil {
+			t.Fatal("unreviewed request accepted")
+		}
+	}
+}
+
+func TestVisualRosterArrangementPersistentJournalRefusesReplayAndTruncation(t *testing.T) {
+	const caseID = "eq-roster-arrangement-001-b"
+	journal := []byte("{\"case_id\":\"eq-roster-arrangement-001-a\",\"status\":\"written\"}\n" +
+		"{\"case_id\":\"eq-roster-arrangement-001-b\",\"status\":\"planned\"}\n")
+	prior, err := visualRosterArrangementJournalContains(journal, caseID)
+	if err != nil || !prior {
+		t.Fatalf("planned response must prevent replay across a restart: prior=%t err=%v", prior, err)
+	}
+	prior, err = visualRosterArrangementJournalContains(journal, "eq-roster-arrangement-001-a2")
+	if err != nil || prior {
+		t.Fatalf("distinct next phase should remain available: prior=%t err=%v", prior, err)
+	}
+	if _, err := visualRosterArrangementJournalContains(journal[:len(journal)-3], caseID); err == nil {
+		t.Fatal("truncated journal accepted")
+	}
+}
+
+func TestVisualRosterArrangementStrictRequestAndEmitOutputs(t *testing.T) {
+	for _, blob := range []string{
+		`{"case_id":"x","phase":"A","deadline_unix_milli":1,"value":42}`,
+		`{"case_id":"x","phase":"A","deadline_unix_milli":1} {}`,
+	} {
+		var request visualRosterArrangementRequest
+		if err := visualRosterArrangementDecode([]byte(blob), &request); err == nil {
+			t.Fatal("unreviewed request input accepted")
+		}
+	}
+	directory := os.Getenv("VISUAL_ROSTER_ARRANGEMENT_OUTPUT")
+	if directory == "" {
+		return
+	}
+	if err := os.Mkdir(directory, 0755); err != nil {
+		t.Fatal(err)
+	}
+	account, character, items := visualRosterArrangementFixture(t)
+	for _, phase := range []string{"A", "B", "A2"} {
+		payload, _, err := visualRosterArrangementPayload(account, []db.Character{character}, items, phase)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(directory+"/"+phase+".payload.bin", payload, 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

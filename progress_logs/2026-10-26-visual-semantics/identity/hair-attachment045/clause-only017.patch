@@ -1,0 +1,47 @@
+--- a/rpcs3/Emu/RSX/VK/VKDraw.cpp
++++ b/rpcs3/Emu/RSX/VK/VKDraw.cpp
+@@ -1288,6 +1288,9 @@
+ 	static bool hair_attachment_probe_finished = false;
+ 	const char* hair_probe_dir = std::getenv("D1_RPCS3_HAIR_ATTACHMENTS_DIR");
+ 	const char* hair_probe_arm = std::getenv("D1_RPCS3_HAIR_ATTACHMENTS_ARM");
++	u32 hair_probe_elements = 0;
++	u32 hair_probe_first = 0;
++	u32 hair_probe_passes = 0;
+ 	const bool hair_probe_selected = !hair_attachment_probe_finished &&
+ 		hair_probe_dir && *hair_probe_dir && hair_probe_arm && *hair_probe_arm &&
+ 		fs::is_dir(hair_probe_dir) && fs::is_file(hair_probe_arm) &&
+@@ -1303,7 +1306,21 @@
+ 		rsx::method_registers.registers[gcm::NV4097_SET_VERTEX_DATA_ARRAY_FORMAT + 14] == 0x1041 &&
+ 		rsx::method_registers.restart_index_enabled() && rsx::method_registers.restart_index() == 65535 &&
+ 		rsx::method_registers.current_draw_clause.primitive == rsx::primitive_type::triangle_strip &&
+-		rsx::method_registers.current_draw_clause.get_elements_count() == 721;
++		[&]()
++		{
++			// compile() leaves the renderer clause unbegun. Inspect an owned
++			// deep copy; begin only resets this copy's iterator and rendering flag.
++			auto clause = rsx::method_registers.current_draw_clause;
++			if (clause.empty() || clause.pass_count() != 1)
++			{
++				return false;
++			}
++			clause.begin();
++			hair_probe_elements = clause.get_elements_count();
++			hair_probe_first = clause.min_index();
++			hair_probe_passes = clause.pass_count();
++			return hair_probe_first == 0 && hair_probe_elements == 721;
++		}();
+ 
+ 	bool hair_probe_queued = false;
+ 	usz hair_probe_total_bytes = 0;
+@@ -1490,8 +1507,10 @@
+ 				"selected\tdraw=%u\tfp=0x%x\tucode_bytes=%u\tindex=0x%x\tcount=%u\twidth=%u\theight=%u\n",
+ 				m_frame_stats.draw_calls, current_fragment_program.offset,
+ 				current_fragment_program.ucode_length, rsx::method_registers.index_array_address(),
+-				rsx::method_registers.current_draw_clause.get_elements_count(),
++				hair_probe_elements,
+ 				m_framebuffer_layout.width, m_framebuffer_layout.height));
++			hair_probe_record(fmt::format("range\tfirst=%u\tcount=%u\tpasses=%u\n",
++				hair_probe_first, hair_probe_elements, hair_probe_passes));
+ 			for (const u32 method : {0x200u, 0x204u, 0x208u, 0x210u, 0x214u, 0x218u,
+ 				0x220u, 0x324u, 0x328u, 0x32cu, 0x330u, 0x334u, 0x338u, 0x348u,
+ 				0x34cu, 0x350u, 0x354u, 0x358u, 0x370u, 0xa6cu, 0xa70u, 0xa74u, 0x1d60u})

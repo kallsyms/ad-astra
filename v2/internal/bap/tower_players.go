@@ -68,7 +68,7 @@ func worldPlayerSceneWithScoreboard(body []byte, onlySlot int, characters [20]ui
 				live := sensed[slot].State
 				p.Authority.Core = live.Core
 				p.Authority.Adjustments = live.Adjustments
-				p.Authority.Level = live.Level
+				p.Authority.LevelMetric = live.LevelMetric
 				p.Authority.Unknown38 = live.Unknown38
 				p.Authority.Unknown39 = live.Unknown39
 				p.Authority.Unknown3A = live.Unknown3A

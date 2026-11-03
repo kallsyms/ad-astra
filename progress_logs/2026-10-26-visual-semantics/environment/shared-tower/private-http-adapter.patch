@@ -1,0 +1,252 @@
+--- a/v2/internal/app/environment_pair_login.go
++++ b/v2/internal/app/environment_pair_login.go
+@@ -0,0 +1,49 @@
++package app
++
++// Private shared-Tower fixture routing. Not production authentication or source.
++
++import (
++	"context"
++	"encoding/json"
++	"fmt"
++	"net"
++	"os"
++	"time"
++
++	"github.com/kallsyms/ad-astra/v2/internal/db"
++)
++
++func environmentPairLocalLogin(store *db.Store, bindingsFile string) (func(context.Context, string, time.Time) ([]byte, error), error) {
++	data, err := os.ReadFile(bindingsFile)
++	if err != nil {
++		return nil, err
++	}
++	var bindings map[string]string
++	if err := json.Unmarshal(data, &bindings); err != nil {
++		return nil, err
++	}
++	if len(bindings) != 2 || bindings["172.30.236.20"] != "local-account" ||
++		bindings["172.30.236.21"] != "presentation-shared" {
++		return nil, fmt.Errorf("private pair login requires the exact two leased account bindings")
++	}
++	for _, account := range bindings {
++		if _, err := store.WithAccount(context.Background(), account); err != nil {
++			return nil, err
++		}
++	}
++	return func(ctx context.Context, remoteAddr string, expires time.Time) ([]byte, error) {
++		host, _, err := net.SplitHostPort(remoteAddr)
++		if err != nil {
++			return nil, fmt.Errorf("private pair login requires a socket peer address: %w", err)
++		}
++		account, allowed := bindings[host]
++		if !allowed {
++			return nil, fmt.Errorf("socket peer has no private pair lease")
++		}
++		view, err := store.WithAccount(ctx, account)
++		if err != nil {
++			return nil, err
++		}
++		return view.IssueLocalLogin(ctx, expires)
++	}, nil
++}
+--- a/v2/internal/app/environment_pair_login_test.go
++++ b/v2/internal/app/environment_pair_login_test.go
+@@ -0,0 +1,153 @@
++package app
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"errors"
++	"net/http"
++	"net/http/httptest"
++	"os"
++	"path/filepath"
++	"testing"
++	"time"
++
++	"github.com/kallsyms/ad-astra/internal/wire"
++	"github.com/kallsyms/ad-astra/v2/internal/db"
++	d1http "github.com/kallsyms/ad-astra/v2/internal/http"
++)
++
++func environmentPairLoginTestStore(t *testing.T) *db.Store {
++	t.Helper()
++	fixture := os.Getenv("ENVIRONMENT_SHARED_FIXTURE_DB")
++	if fixture == "" {
++		t.Fatal("explicit immutable shared fixture required")
++	}
++	data, err := os.ReadFile(fixture)
++	if err != nil {
++		t.Fatal(err)
++	}
++	digest := sha256.Sum256(data)
++	if hex.EncodeToString(digest[:]) != "fc56c67fe53ab50756db628797a362516576c0cff0424a78650b597a3438b844" {
++		t.Fatal("shared fixture hash changed")
++	}
++	path := filepath.Join(t.TempDir(), "shared.sqlite")
++	if err := os.WriteFile(path, data, 0600); err != nil {
++		t.Fatal(err)
++	}
++	store, err := db.Open(context.Background(), path, "none")
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { store.Close() })
++	return store
++}
++
++func environmentPairSignOn(t *testing.T, handler http.Handler, remoteAddr, forwarded string) *httptest.ResponseRecorder {
++	t.Helper()
++	request := httptest.NewRequest("POST", "https://www7.signon.deadorbit.net/SignOn", nil)
++	request.RemoteAddr = remoteAddr
++	request.Header.Set("X-Forwarded-For", forwarded)
++	request.Header.Set("Forwarded", "for="+forwarded)
++	recorder := httptest.NewRecorder()
++	handler.ServeHTTP(recorder, request)
++	return recorder
++}
++
++func environmentPairResponseToken(t *testing.T, body []byte) []byte {
++	t.Helper()
++	root, err := wire.Parse(body)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, field := range root {
++		if field.Number != 2 || field.Type != wire.TypeBytes {
++			continue
++		}
++		success, err := wire.Parse(field.Bytes)
++		if err != nil {
++			t.Fatal(err)
++		}
++		for _, value := range success {
++			if value.Number == 4 && value.Type == wire.TypeBytes {
++				return value.Bytes
++			}
++		}
++	}
++	t.Fatal("SignOn response lacks its login token")
++	return nil
++}
++
++func TestEnvironmentPairSignOnLeaseBoundary(t *testing.T) {
++	store := environmentPairLoginTestStore(t)
++	ctx := context.Background()
++	if _, err := store.IssueLocalLogin(ctx, time.Now().Add(time.Hour)); !errors.Is(err, db.ErrAmbiguousAccount) {
++		t.Fatalf("baseline ambiguity must remain rejected: %v", err)
++	}
++	baseline := d1http.New(d1http.Config{IssueLocalLogin: store.IssueLocalLogin, LoginTokenKeys: store.LoginTokenKeys})
++	if got := environmentPairSignOn(t, baseline, "172.30.236.20:40000", ""); got.Code != http.StatusServiceUnavailable {
++		t.Fatalf("baseline response = %d", got.Code)
++	}
++	bindings := filepath.Join(t.TempDir(), "bindings.json")
++	if err := os.WriteFile(bindings, []byte(`{"172.30.236.20":"local-account","172.30.236.21":"presentation-shared"}`), 0600); err != nil {
++		t.Fatal(err)
++	}
++	handler, err := newGameHTTPHandler(Config{
++		InsecureLocalAuth: true, SharedTower: true, LocalAccountBindingsFile: bindings,
++		BAPMainAddr: "172.30.236.10:10000",
++	}, store)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, test := range []struct{ peer, forwarded, account string }{
++		{"172.30.236.20:40000", "172.30.236.21", "local-account"},
++		{"172.30.236.21:40001", "172.30.236.20", "presentation-shared"},
++	} {
++		response := environmentPairSignOn(t, handler, test.peer, test.forwarded)
++		if response.Code != http.StatusOK {
++			t.Fatalf("leased peer response = %d", response.Code)
++		}
++		token := environmentPairResponseToken(t, response.Body.Bytes())
++		account, err := store.AuthenticateLogin(ctx, token)
++		if err != nil || account != test.account {
++			t.Fatalf("actual socket peer bound %q, want %q: %v", account, test.account, err)
++		}
++		if _, err := store.LoginTokenKeys(ctx, token); err != nil {
++			t.Fatal(err)
++		}
++	}
++	var countBefore int
++	if err := store.DB().DB.QueryRowContext(ctx, "SELECT count(*) FROM login_sessions").Scan(&countBefore); err != nil {
++		t.Fatal(err)
++	}
++	for _, peer := range []string{"172.30.236.22:40000", "127.0.0.1:40000", "malformed", "[::ffff:172.30.236.20]:40000"} {
++		response := environmentPairSignOn(t, handler, peer, "172.30.236.20")
++		if response.Code != http.StatusServiceUnavailable {
++			t.Fatalf("unleased socket peer accepted: %q / %d", peer, response.Code)
++		}
++	}
++	var countAfter int
++	if err := store.DB().DB.QueryRowContext(ctx, "SELECT count(*) FROM login_sessions").Scan(&countAfter); err != nil || countAfter != countBefore {
++		t.Fatalf("rejected peers created credentials: %d -> %d: %v", countBefore, countAfter, err)
++	}
++	if _, err := store.CurrentAccount(ctx); !errors.Is(err, db.ErrAmbiguousAccount) {
++		t.Fatalf("adapter changed unscoped account behavior: %v", err)
++	}
++}
++
++func TestEnvironmentPairSignOnRejectsChangedLease(t *testing.T) {
++	store := environmentPairLoginTestStore(t)
++	for _, content := range []string{
++		`{"172.30.236.20":"local-account"}`,
++		`{"172.30.236.20":"presentation-shared","172.30.236.21":"local-account"}`,
++		`{"172.30.236.20":"local-account","172.30.236.21":"presentation-shared","172.30.236.22":"local-account"}`,
++	} {
++		path := filepath.Join(t.TempDir(), "bindings.json")
++		if err := os.WriteFile(path, []byte(content), 0600); err != nil {
++			t.Fatal(err)
++		}
++		if _, err := environmentPairLocalLogin(store, path); err == nil {
++			t.Fatal("changed lease accepted")
++		}
++	}
++}
+--- a/v2/internal/app/server.go
++++ b/v2/internal/app/server.go
+@@ -372,6 +372,13 @@
+ 			File:             cfg.ContentManifest,
+ 		},
+ 	}
++	// Private fixture routing only; existing unscoped login remains unchanged.
++	if cfg.InsecureLocalAuth && cfg.SharedTower && cfg.LocalAccountBindingsFile != "" && len(stores) > 0 {
++		httpConfig.IssueLocalLoginFromPeer, err = environmentPairLocalLogin(stores[0], cfg.LocalAccountBindingsFile)
++		if err != nil {
++			return nil, err
++		}
++	}
+ 	if len(stores) > 0 {
+ 		httpConfig.LoginTokenKeys = stores[0].LoginTokenKeys
+ 	}
+--- a/v2/internal/http/server.go
++++ b/v2/internal/http/server.go
+@@ -29,9 +29,11 @@
+ 	RPCN            *rpcnauth.Verifier
+ 	IssueLogin      func(context.Context, string, string, string, time.Time) ([]byte, error)
+ 	IssueLocalLogin func(context.Context, time.Time) ([]byte, error)
+-	LoginTokenKeys  func(context.Context, []byte) (bapwire.TokenKeys, error)
+-	SignOn          signon.Options
+-	ContentManifest manifest.Options
++	// Private shared-pair adapter: actual socket peer, never forwarded headers.
++	IssueLocalLoginFromPeer func(context.Context, string, time.Time) ([]byte, error)
++	LoginTokenKeys          func(context.Context, []byte) (bapwire.TokenKeys, error)
++	SignOn                  signon.Options
++	ContentManifest         manifest.Options
+ }
+ 
+ type Server struct {
+@@ -161,7 +163,9 @@
+ 		opts.SessionBlob = credential
+ 	} else {
+ 		var err error
+-		if s.cfg.IssueLocalLogin != nil {
++		if s.cfg.IssueLocalLoginFromPeer != nil {
++			opts.SessionBlob, err = s.cfg.IssueLocalLoginFromPeer(r.Context(), r.RemoteAddr, opts.SessionExpires)
++		} else if s.cfg.IssueLocalLogin != nil {
+ 			opts.SessionBlob, err = s.cfg.IssueLocalLogin(r.Context(), opts.SessionExpires)
+ 		} else {
+ 			opts.SessionBlob = make([]byte, 32)

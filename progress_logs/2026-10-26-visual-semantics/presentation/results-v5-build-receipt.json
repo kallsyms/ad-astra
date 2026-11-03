@@ -1,0 +1,48 @@
+{
+  "source_root": "/tmp/d1-visual-semantics-20261026/presentation-results-source",
+  "commands": [
+    {
+      "name": "focused-tests",
+      "command": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "TestVisualProbe|TestVisualResults|TestTerminalMissionCountdown",
+        "-count=1"
+      ],
+      "started_unix": 1793083632.117904,
+      "finished_unix": 1793083678.9348502,
+      "returncode": 0,
+      "log": "/home/nickgregory/d1-visual-semantics-20261026/presentation/server/results-v5-build-001/focused-tests.log",
+      "log_sha256": "3a8a2c77779893f9bf33b7dd64948f971dc9247059c70647c3e9a16c640d244e"
+    },
+    {
+      "name": "build",
+      "command": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/bin/d1-v2-server-visual-probe-v5-results",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "started_unix": 1793083678.9350412,
+      "finished_unix": 1793083695.1935415,
+      "returncode": 0,
+      "log": "/home/nickgregory/d1-visual-semantics-20261026/presentation/server/results-v5-build-001/build.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "files": {
+    "v2/internal/bap/visual_semantics_probe_fixture.go": "298e0808cb45a3ac0a9c384c0f35881ea2f6cf1290c7598d411bdb5bcf9b3968",
+    "v2/internal/bap/visual_semantics_results_fixture.go": "582f79cc97fe1b21e2969c56b0e9a2f19a0cd01cbe2864f6f851df6778dae8e6",
+    "v2/internal/bap/visual_semantics_results_fixture_test.go": "8bd0802e44e4e6981b5634ad46ad61ead2fe08c3045a2b02bfcd965ec97bb2c1"
+  },
+  "binary": "/home/nickgregory/d1-visual-semantics-20261026/presentation/bin/d1-v2-server-visual-probe-v5-results",
+  "binary_sha256": "c9eba2edb2b26531f67a47d89e62b88c564f0719ffa2e25c90234415ad7d0688",
+  "native_status": "not_launched"
+}

@@ -1,0 +1,92 @@
+{
+  "id": "P27-local-signon-validation075",
+  "normal_source": "P27-local-signon-production-input073.json",
+  "review": "P27-local-signon-independent-review072.json",
+  "focused": {
+    "label": "focused073",
+    "argv": [
+      "go",
+      "test",
+      "-p",
+      "2",
+      "-timeout",
+      "30m",
+      "./v2/internal/http",
+      "./v2/internal/app",
+      "./v2/internal/db",
+      "./v2/internal/bap",
+      "./internal/bapwire",
+      "-run",
+      "Test.*SignOn|Test.*Login|TestAuthenticationConfigurationFailsClosed|TestUnscopedAccountSelectionRejectsAmbiguity|TestAccountViewsSelectIndependently|TestPeerDetails|TestResourceDetailsNativeFixtures",
+      "-count=1",
+      "-json"
+    ],
+    "cwd": "/tmp/d1-presentation-resource-details032/production073",
+    "env": {
+      "GOMAXPROCS": "2",
+      "GOFLAGS": "-p=2"
+    },
+    "start_time_unix": 1793521833.379236,
+    "end_time_unix": 1793521897.8123832,
+    "exit_code": 0,
+    "log_sha256": "833f4b13f0a89e4a2330e9e46cedb377c039d3f0769354d15ee4ce7bc4a682c6",
+    "top_level_passes": 33,
+    "failures": []
+  },
+  "staticcheck": {
+    "label": "staticcheck073",
+    "argv": [
+      "go",
+      "run",
+      "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+      "./..."
+    ],
+    "cwd": "/tmp/d1-presentation-resource-details032/production073",
+    "env": {
+      "GOMAXPROCS": "2",
+      "GOFLAGS": "-p=2"
+    },
+    "start_time_unix": 1793521897.8165355,
+    "end_time_unix": 1793522007.1102257,
+    "exit_code": 0,
+    "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+  },
+  "earlier_broad": "Immutable050 final2664 pass remains; no wholeBAP repeat for focusedSignOn callback/testclarity delta.",
+  "source_scope": "Same validated IPbinding map to HTTP/BAP; actual r.RemoteAddr canonical host; per-request Store.WithAccount; nil-only soleaccountfallback.",
+  "known_limit": "Noncanonical textual IPv6 mapping keys may fail closed; root-authorized canonical-loader normalization deferred until after this boundIPv4 pair.",
+  "runtime": "Private073 repeats only authorized P27 ALPHA field projection; still no Name160 visible acceptance until actual wire/native/UI.",
+  "pins": [
+    {
+      "path": "P27-local-signon-bindings072.json",
+      "sha256": "a24e2994076d2496fc8588dac46fee000e811fd9a79c79ba8b5cdee4df14a7ad"
+    },
+    {
+      "path": "P27-local-signon-bindings072.patch",
+      "sha256": "fd4a861d25bc6ca2aa0305ba8a4b671fa98ae72061752831ae1bb1e969c7ac66"
+    },
+    {
+      "path": "P27-local-signon-production-input073.json",
+      "sha256": "c85e3770fc7cb1ffaa615560a868b69843b910ee82a1a5d7c5330c4fd79abedd"
+    },
+    {
+      "path": "P27-focused073-result.json",
+      "sha256": "85cd382f5a9da5d79bf043cf588f3f3d69231a7d08b85ecc9638e1bbda562439"
+    },
+    {
+      "path": "P27-staticcheck073-result.json",
+      "sha256": "a8f8a79aea6b9c14312733d2952e43664dd59c9cd0256df2292c8a0065e799ad"
+    },
+    {
+      "path": "P27-local-signon-independent-review072.json",
+      "sha256": "f66bf0c2dcb4bb783c9032262642153db38655eff53aac1a1c9314f915d5d3d8"
+    },
+    {
+      "path": "P27-native-parser-staticcheck-fix071.json",
+      "sha256": "770d7cdf291225ba9130dd76ac3d99eb41d4fc27e667cc46e7b799863f08dd7a"
+    },
+    {
+      "path": "P27-identity-prefix-comment068.json",
+      "sha256": "456c3851f1e8ebf90fc636a0bb3feb53716c7b50a53823ae29896a61e1d14bd8"
+    }
+  ]
+}

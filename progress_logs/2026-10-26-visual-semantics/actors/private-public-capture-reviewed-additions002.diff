@@ -1,0 +1,131 @@
+--- review001/visual_semantics_public_capture_fixture.go
++++ checks002/visual_semantics_public_capture_fixture.go
+@@ -56,7 +56,7 @@
+ 		session != b.Session || core != b.Core || session.selectedCore != core ||
+ 		session.closed.Load() || session.resourceJoinGeneration != b.Generation || core.PeerWithdrawn ||
+ 		!core.Published || !core.ClientSceneInitialized || core.Role != SelectedAccountCurrentWorldStream ||
+-		core.Catalog != "moon_world" || core.PublicWorld != b.World || b.Activity.retired || b.Activity.publicEvents == nil ||
++		core.MissionPublishing || core.Catalog != "moon_world" || core.PublicWorld != b.World || b.Activity.retired || b.Activity.publicEvents == nil ||
+ 		now >= guard.Deadline || now-b.CapturedAt >= 45000 {
+ 		return errStoryPublicationScope
+ 	}
+@@ -116,6 +116,9 @@
+ 	if len(state.Arguments) != 2 || state.Arguments[0].Filter == nil {
+ 		return nil, fmt.Errorf("capture authority lacks the ordinary interaction argument")
+ 	}
++	if state.Arguments[1].Capture != result {
++		return nil, fmt.Errorf("capture argument is outside the ordinary second slot")
++	}
+ 	interaction := state.Arguments[0].Filter
+ 	if interaction.Field0 != ObjectFilterRequireExternal || interaction.Reference == nil ||
+ 		*interaction.Reference != filter || interaction.Field2 != result.Revision || !interaction.Field3 {
+@@ -125,6 +128,9 @@
+ }
+ 
+ func (fixture *visualProbeFixture) applyPublicCapture(request visualSemanticsProbeRequest) (any, error) {
++	if len(request.SetupState) != 0 || request.Action == "capture" && (request.Field != "" || len(request.Value) != 0) {
++		return nil, fmt.Errorf("public capture refuses unused setup or capture-patch fields")
++	}
+ 	if request.Scope != "activity" || request.ExpectedSessionID == "" || request.BaselineID == "" ||
+ 		request.Catalog != "moon_world" || request.Registry != visualPublicCaptureKey.Key || request.Family != 4 ||
+ 		request.SensorName != "pf_event_countdown_dropship[0].o_event_countdown_object_spawner" {
+@@ -162,6 +168,9 @@
+ 			unlock()
+ 		}
+ 	}()
++	if len(request.SetupState) != 0 || request.Action == "capture" && (request.Field != "" || len(request.Value) != 0) {
++		return nil, fmt.Errorf("public capture refuses unused setup or capture-patch fields")
++	}
+ 	var parameters visualPublicCaptureParameters
+ 	if err := visualProbeDecode(request.Parameters, &parameters); err != nil {
+ 		return nil, err
+@@ -300,6 +309,7 @@
+ 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+ 	defer cancel()
+ 	if err := source.sendSelectedAccountResponsesAndWait(ctx, rows); err != nil {
++		receipt.retired.Store(true)
+ 		return result, err
+ 	}
+ 	source.mu.Lock()
+--- review001/visual_semantics_public_capture_fixture_test.go
++++ checks002/visual_semantics_public_capture_fixture_test.go
+@@ -5,6 +5,7 @@
+ 	"context"
+ 	"encoding/json"
+ 	"errors"
++	"io"
+ 	"reflect"
+ 	"testing"
+ 	"time"
+@@ -213,3 +214,71 @@
+ 		}
+ 	}
+ }
++
++func TestVisualPublicCapturePartialWriteDoesNotCommitWorldAndCannotRetry(t *testing.T) {
++	fixture, activity, source, request := visualPublicCaptureTrial(t)
++	if _, err := visualCaptureApply(t, fixture, activity, source, request); err != nil {
++		t.Fatal(err)
++	}
++	worldBefore := source.selectedCore.PublicWorld.Scenes[8].Authority[visualPublicCaptureKey]
++	request.CaseID, request.Action, request.Field, request.Value = "partial-write", "publish", "/ResetRevision", json.RawMessage("4")
++	source.conn.(*storyPartialWriteConn).fail = true
++	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
++	defer cancel()
++	type outcome struct {
++		result any
++		err    error
++	}
++	done := make(chan outcome, 1)
++	go func() {
++		result, err := visualCaptureApply(t, fixture, activity, source, request)
++		done <- outcome{result, err}
++	}()
++	batch := nextStoryBatch(t, ctx, source)
++	if err := finishStoryBatch(source, batch); !errors.Is(err, io.ErrClosedPipe) {
++		t.Fatal("partial writer did not preserve its actual error", err)
++	}
++	failed := <-done
++	if failed.result == nil || !errors.Is(failed.err, io.ErrClosedPipe) {
++		t.Fatal("partial write did not expose uncertain staged state", failed)
++	}
++	receipt := batch.messages[0].missionPublication
++	if receipt.written.Load() || !receipt.retired.Load() ||
++		!reflect.DeepEqual(source.selectedCore.PublicWorld.Scenes[8].Authority[visualPublicCaptureKey], worldBefore) {
++		t.Fatal("failed write committed replacement authority or retained a live receipt")
++	}
++	// Match the ordinary staging distinction: the core may already contain the
++	// proposed value, but the last successful baseline and world remain old.
++	staged := source.selectedCore.MissionAuthority[visualPublicCaptureKey].(ObjectInitialState)
++	argument, _ := visualPublicCaptureArgument(&staged)
++	if argument.ResetRevision != 4 {
++		t.Fatal("test lost the explicit uncertain core staging")
++	}
++	source.commitMissionPublication(receipt)
++	if !reflect.DeepEqual(source.selectedCore.PublicWorld.Scenes[8].Authority[visualPublicCaptureKey], worldBefore) {
++		t.Fatal("retired receipt committed after the failed transport")
++	}
++	request.Parameters = visualCaptureParameters(t, 4, false)
++	if _, err := visualCaptureApply(t, fixture, activity, source, request); err == nil || len(source.outbound) != 0 {
++		t.Fatal("uncertain write was silently retried against a new baseline")
++	}
++}
++
++func TestVisualPublicCaptureRejectsUnusedSetupAndArbitraryParameters(t *testing.T) {
++	for _, invalid := range []string{"setup", "field", "value", "parameters"} {
++		fixture, activity, source, request := visualPublicCaptureTrial(t)
++		switch invalid {
++		case "setup":
++			request.SetupState = json.RawMessage(`{"Generation":99}`)
++		case "field":
++			request.Field = "/HoldReset"
++		case "value":
++			request.Value = json.RawMessage("false")
++		case "parameters":
++			request.Parameters = json.RawMessage(`{"occurrence":1,"object_generation":9,"expected_reset_revision":3,"expected_hold_reset":false,"arbitrary_counter":99}`)
++		}
++		if _, err := visualCaptureApply(t, fixture, activity, source, request); err == nil || len(source.outbound) != 0 {
++			t.Fatal("unused or arbitrary request input was accepted", invalid)
++		}
++	}
++}

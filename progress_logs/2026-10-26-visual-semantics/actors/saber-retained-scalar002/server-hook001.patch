@@ -1,0 +1,12 @@
+--- a/v2/internal/bap/server.go
++++ b/v2/internal/bap/server.go
+@@ -420,6 +420,9 @@
+ 		registry = NewRegistry()
+ 		s.Registry = registry
+ 	}
++	if s.Role == "main" {
++		startVisualSemanticsProbe(registry)
++	}
+ 	ln, err := net.Listen("tcp", s.Addr)
+ 	if err != nil {
+ 		return err

@@ -1,0 +1,156 @@
+{
+  "id": "identity-contact-name-source-boundary033",
+  "date": "2026-10-31",
+  "status": "Qualified finite source boundary; no visual acceptance or inventory/ledger edit",
+  "canonical_case": "identity::identity.name.account",
+  "owner_pointer": "identity/inventory.json#/rows/43",
+  "source_id": "sym_1eec72cece290ef0e87d7246",
+  "native_source": {
+    "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "scope": "Static finite source windows and existing authored binding tables; no new native reads, calls, writes or captures."
+  },
+  "contact_header": [
+    "Authored 80aa2e40 binding2 observes [0800,9,0,2] and supplies textcomponent10/path0406. Property4 is ClanName, not the account header.",
+    "Property2 dispatch00f5a494..00f5a4ec follows00f5992c and pair018aa9e0/OPD0186c4b8 to getter00f5db18, returning contact-data+54..78 (observer+5c..80).",
+    "Observer update0088a3cc calls002ae470 with opaque selector identity; successful info+65 string is converted to the 17-unit UTF16 observer+5c buffer at0088a518..0088a5a4.",
+    "002ab4fc supplies manager global01ab6424. 002ae470 scans its 104-byte entries, compares entry+8 to the selected identity, and002ab830 materializes96-byte info with entry+64 string at info+65.",
+    "Manager initializer002ae6d8 allocates instance labelled investment_roster (literal012f0ad0), uses vtable013e79e8, whose update002ac2f4 calls002ac048."
+  ],
+  "identity_lookup_boundary": [
+    "002ac048 classifies source/target with exact helpers0008085c\u21927 and00db9330\u2192255. It stages the existing104-byte cache entry. Kind7\u2192255 replaces the leading account key/flag; kind255\u21927 replaces48 opaque identity bytes at entry+8..55/flag. Neither checked branch writes entry+64 display string.",
+    "Commit002aba90 computes the same104-byte entry and at002abb4c calls memcpy0099e380 with102 bytes from the staged entry. The display string copied by this commit therefore remains the staged existing string in these branches. Further notification paths are not a separately proven string writer.",
+    "Current NewIdentityLookupStatus copies the original request unchanged and appends parent keys. ParseIdentityLookupNames reads the first16 bytes of each36-byte request entry; handleLocalIdentityLookup matches those to peer.localOnlineName and resolves account parent key.",
+    "Under RequireAuthentication or explicit LocalAccountBindings, session setup assigns account.DisplayName to session.localOnlineName. This is an exact identity lookup support route; it does not establish Account.DisplayName as the literal contact-header string producer."
+  ],
+  "separate_game_forwarders": [
+    "ownedParticipationRoster uses session.localOnlineName with account.DisplayName fallback to produce ParticipationMember.DisplayName as17 UTF16 units. Its final visual recipient remains separate from this contact header proof.",
+    "Authenticated matchmaking/Tower Director peer-name overrides use localOnlineName, with prior exact source-only candidate receipt identity/director-peer-name-native-source-followup-001.json. No widget meaning is borrowed."
+  ],
+  "separate_api_web_consumer": {
+    "api": "destinyapi.currentMemberships resolves authenticated RPCN links to db.Account and emits a.DisplayName in public Response.destinyMemberships[].displayName. SearchDestinyPlayer also returns matching stored a.DisplayName.",
+    "model": "accountservice/web/inventory-api.mjs:9 maps membership displayName to accounts[].name.",
+    "widget": "accountservice/web/inventory.js:35 creates option text via el(option,a.name), where el assigns textContent. Its value remains membershipId; RPCN account select is shown when data.accounts.length\u22652.",
+    "transport": "inventory.go embeds actual web files and the inventory template; the credential-holding inventory proxy forwards the public memberships route.",
+    "status": "Exact source path qualified; deterministic two-account browser fixture is the next authorized visual check, not yet a claimed result."
+  },
+  "class_limit": "Compact Class source-only copy/getter and absence from52 checked contact bindings remain unresolved; Level/Light310 and name findings do not promote it.",
+  "limits": [
+    "No header-name pass from equal DB/RPCN/cache fixture strings.",
+    "No global assertion that Account.DisplayName never affects a native widget, or that all investment_roster writers are known.",
+    "Account.DisplayName, Session.localOnlineName, RPCNLink.OnlineID, ParticipationMember.DisplayName, DirectorPeer.Name and JoiningPlayer.Name remain distinct source roles.",
+    "Historical P06-name004 mutated ParticipationMember.DisplayName and was insensitive; it is not an Account.DisplayName experiment.",
+    "API/web display scope must remain separate from native gameplay name semantics."
+  ],
+  "current_source_hashes": [
+    {
+      "file": "v2/internal/db/store.go",
+      "sha256": "ce8b07c15430f1b8fc3df39aed3866f5320a25784c5af16be139617ed2136daa"
+    },
+    {
+      "file": "v2/internal/bap/server.go",
+      "sha256": "14068dbd33f5b224ddce27ac930be39a4f63ae32524b463d9b13d0522e5a19a3"
+    },
+    {
+      "file": "v2/internal/bap/public_peers.go",
+      "sha256": "5da862d226210db2b83c6248de0a25759d8489617e368edd23d45510eb19a53d"
+    },
+    {
+      "file": "v2/internal/bap/packets.go",
+      "sha256": "b174b8cd07b43af934155acd589532422fb1b06d6090ee5657b66a605aebbda8"
+    },
+    {
+      "file": "v2/internal/bap/participation_state.go",
+      "sha256": "7a37a6b0ae0102a878572516b8650078eca233557c97d1abeb70418108078563"
+    },
+    {
+      "file": "v2/internal/destinyapi/server.go",
+      "sha256": "076a905dc02694d4acf35901537effb1a8bb970a8c7d3a8bf453e3a0acce3d82"
+    },
+    {
+      "file": "v2/internal/destinyapi/memberships.go",
+      "sha256": "3cc15d11ef638dad115d671535ad4ba1cb9d522729c3298c868c976b84d02ae5"
+    },
+    {
+      "file": "v2/internal/accountservice/inventory.go",
+      "sha256": "e8be7e74510b28db741a0e7da897a5e833e061d946c08894482a597b5a649bdf"
+    },
+    {
+      "file": "v2/internal/accountservice/inventory.html",
+      "sha256": "b29239a3ac35e22b5b941c6df767c9c1ac90c99def665b7a493434f65793de1f"
+    },
+    {
+      "file": "v2/internal/accountservice/web/inventory-api.mjs",
+      "sha256": "549391ab69472a9a2a05c312b046604aae910113de089fef7e3b20cab5be3da3"
+    },
+    {
+      "file": "v2/internal/accountservice/web/inventory.js",
+      "sha256": "e81c07523afab69d33dee7b69075bfb624611af0383d6ea7580b2291a59988e8"
+    }
+  ],
+  "selected_native_window_hashes": [
+    {
+      "file": "name-windows001.json",
+      "sha256": "994b2d90e80cf0c365b21743a65816657a565ac67d6666ee284226a11ec84dfa"
+    },
+    {
+      "file": "name-disassembly002.json",
+      "sha256": "c97888e25696e61b5455204fcaa9f4bbc39edbed1d46fa25b4f1933002d065ac"
+    },
+    {
+      "file": "name-members003.json",
+      "sha256": "7959069885c32884e404521c1e5035b49827aad79d2d6a3bf2c94ab33ea60e78"
+    },
+    {
+      "file": "name-member-disassembly004.json",
+      "sha256": "6e5bbfbdd4131c6d70c01476016f214424b154170c5f66f16545be8e2c41fb8c"
+    },
+    {
+      "file": "name-provider-windows006.json",
+      "sha256": "d969ce96eac6a65510b0f2e87022d11bae32b25f0fcadf4721615cd0e0f98bfc"
+    },
+    {
+      "file": "name-provider-disassembly007.json",
+      "sha256": "c305b3cdaebba9219bb6f06f4ad45db6335cf0094b9e2db2e50d3e19d1b407ce"
+    },
+    {
+      "file": "name-info-windows008.json",
+      "sha256": "ea2c5aac832b4314545a6e61f421210d16522d4c63a7b4a7ba2828b0909024f8"
+    },
+    {
+      "file": "name-info-disassembly009.json",
+      "sha256": "6c55dfb2d13e86ab3dbc3e9b6e6dc612957e26904f4ddeaa39a5261f2197d79a"
+    },
+    {
+      "file": "name-manager-vtable014.json",
+      "sha256": "e8a0e8c15bbac6eb85c13975e5f3c24d78b7c89e82f9c12e63f5a052e9d579ea"
+    },
+    {
+      "file": "name-manager-init015.json",
+      "sha256": "8924100c0d8357eac500d56961118df5f730375b8682430d7dfaa349cedb9bdb"
+    },
+    {
+      "file": "name-manager-init-disassembly016.json",
+      "sha256": "4073cf3c2106d3604a1267ebede1ff0d559e4ef8be7830feae72f4ddd0ac9d8a"
+    },
+    {
+      "file": "name-manager-identity017.json",
+      "sha256": "462a92a4bb504f8b0455310298b140d9afc859eb3f1c745bca2613ebe2bf0b46"
+    },
+    {
+      "file": "name-cache-update019.json",
+      "sha256": "de2b481fc29a5f391d2a2157bbb5c08154bcc7199cd6e493da244e8d65cf53ec"
+    },
+    {
+      "file": "name-specific-callees021.json",
+      "sha256": "557847ec77f52880a88997b90b0303b858fce0e72a05d9c1d3a93f297e1c573d"
+    },
+    {
+      "file": "name-cache-commit022.json",
+      "sha256": "9b5822bbcf4ff7ad0e8939081d62e9d313adab8b10fffa6ac9dc1d2f01c11693"
+    },
+    {
+      "file": "name-cache-commit-disassembly023.json",
+      "sha256": "02675c521c2c120fc9a107d0f41d02df26d9cf14990f49da2e746b5d4b6a27c2"
+    }
+  ]
+}

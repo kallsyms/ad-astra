@@ -1,0 +1,6 @@
+
+## 2026-10-27 — Player ordered-set operation contrast
+
+The first native lifetime stopped before any probe request because the reader used descriptor+0x0c instead of the first word named by018defc8. BothELF images and the loaded registry grounded the correction; the original refusal remains frozen. The corrected unchanged-binary repeat completed the6request/36observation block in25.07seconds. DeployGhost was visible forPlayerInclude0, absent forPlayerExclude1, and visible after0restoration. ActualnativeS05 frames916/925/929 differ onlyrecordbits106/107 and restore exactly. Full authored one-predicate cleanup is separateframe935. Ownprocesses stopped and originallauncher/DB/profile restored. See [compact result](filter-operation-result002.json) and its immutableNASmanifest; no wholePNG restoration or broader policy claim. Patched boot provenance: progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json.
+
+Root review179 independently accepted the exactPlayerOperation/Include0/Exclude1 cases after all78files, completeF33/F15writer decoding and originalUI/nativebracket review. This does not promote otherpredicates or interaction/completion behavior. See [independent review](filter-operation-root-independent-review002.json).

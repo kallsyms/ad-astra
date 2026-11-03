@@ -66,7 +66,7 @@ func TestOfflineGlobalsAroundCurrentObservation(t *testing.T) {
 					}
 					currents++
 					pending = append(pending, frame.Order)
-					t.Logf("Current frame%d new%d oldGlobal%d serverGoal%d/%d clientGoal%+v state%v", frame.Order, authority.Current.Index, globals.InsertionPoint, load.GoalPhase, load.Goal.Index, goal, state)
+					t.Logf("Current frame%d new%d oldGlobal%d serverGoal%d/%d clientGoal%+v state%v", frame.Order, authority.Current.Index, globals.ReferenceIndex, load.GoalPhase, load.Goal.Index, goal, state)
 					continue
 				}
 				if frame.ID != MsgSelectedAccountResp {
@@ -97,7 +97,7 @@ func TestOfflineGlobalsAroundCurrentObservation(t *testing.T) {
 					haveGlobals = true
 					publications++
 					if len(pending) != 0 {
-						t.Logf("Next global frame%d context%d insertion%d serverGoal%d afterCurrents%v", frame.Order, frame.Context, globals.InsertionPoint, load.GoalPhase, pending)
+						t.Logf("Next global frame%d context%d insertion%d serverGoal%d afterCurrents%v", frame.Order, frame.Context, globals.ReferenceIndex, load.GoalPhase, pending)
 						pending = nil
 					}
 				}

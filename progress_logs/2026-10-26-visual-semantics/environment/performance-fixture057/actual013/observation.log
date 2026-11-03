@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "/run/evidence/tools/read_performance057.py", line 226, in <module>
+    main()
+  File "/run/evidence/tools/read_performance057.py", line 213, in main
+    record = dict(status="observed", result=observe())
+                                            ^^^^^^^^^
+  File "/run/evidence/tools/read_performance057.py", line 202, in observe
+    allocation_fence(client, expected_allocation, lambda handle: resolve_component(client, handle)) != first_allocation):
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/run/evidence/tools/read_performance057.py", line 64, in allocation_fence
+    child = resolve(expected["child_handle"])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/run/evidence/tools/read_performance057.py", line 202, in <lambda>
+    allocation_fence(client, expected_allocation, lambda handle: resolve_component(client, handle)) != first_allocation):
+                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/run/tools/rpcs3_assist_probe.py", line 52, in resolve_component
+    raise RuntimeError('component outside observed arena')
+RuntimeError: component outside observed arena

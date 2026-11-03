@@ -1,0 +1,132 @@
+package bap
+
+// Offline overlay only: decode the retained actual014 trace with the existing
+// complete membership codec. No serving source, native or request mutation.
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"testing"
+)
+
+func environmentObjectTimerBoundedEvidence(t *testing.T, path string, limit int64) []byte {
+	t.Helper()
+	file, err := os.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	blob, err := io.ReadAll(io.LimitReader(file, limit+1))
+	if err != nil || int64(len(blob)) > limit {
+		t.Fatalf("bounded evidence read failed: path=%s bytes=%d error=%v", path, len(blob), err)
+	}
+	return blob
+}
+
+func TestEnvironmentObjectTimerDecodeActual014Load(t *testing.T) {
+	const root = "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/object-timer006"
+	const commandsPath = root + "/commands.jsonl"
+	const tracePath = root + "/server/traces-run-003/connection-001.bap.jsonl"
+	commands := environmentObjectTimerBoundedEvidence(t, commandsPath, 1<<20)
+	var cutoff float64
+	for _, line := range bytes.Split(commands, []byte{'\n'}) {
+		if len(line) == 0 {
+			continue
+		}
+		var command struct {
+			Time   float64 `json:"time"`
+			Status string  `json:"status"`
+			Action string  `json:"action"`
+		}
+		if err := json.Unmarshal(line, &command); err != nil {
+			t.Fatal(err)
+		}
+		if command.Status == "request_planned" && command.Action == "inspect" {
+			if cutoff != 0 {
+				t.Fatal("more than one initial inspect plan in actual014 journal")
+			}
+			cutoff = command.Time
+		}
+	}
+	if cutoff == 0 {
+		t.Fatal("actual014 initial inspect plan is absent")
+	}
+	trace := environmentObjectTimerBoundedEvidence(t, tracePath, 16<<20)
+	var latest map[string]any
+	fullRows := 0
+	lines := bytes.Split(trace, []byte{'\n'})
+	for index, line := range lines {
+		if len(line) == 0 {
+			continue
+		}
+		var frame struct {
+			Kind       string  `json:"kind"`
+			Direction  string  `json:"direction"`
+			ID         int     `json:"id"`
+			Time       float64 `json:"frame_ts"`
+			Order      int     `json:"frame_order"`
+			Context    uint32  `json:"context"`
+			PayloadHex string  `json:"payload_hex"`
+		}
+		if err := json.Unmarshal(line, &frame); err != nil {
+			if index == len(lines)-1 {
+				// The active append-only trace may end inside its newest row.
+				continue
+			}
+			t.Fatal(err)
+		}
+		if frame.Kind != "bap_frame" || frame.Direction != "server_to_client" || frame.ID != 9 || frame.Time > cutoff {
+			continue
+		}
+		payload, err := hex.DecodeString(frame.PayloadHex)
+		if err != nil {
+			t.Fatal(err)
+		}
+		response, err := ParseSelectedAccountResponse(payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if response.RowKind != SAReplicateMembership {
+			continue
+		}
+		membership, ok := decodeTowerMembership(response.Body)
+		if !ok {
+			t.Fatalf("complete membership decode/padding failed at frame%d", frame.Order)
+		}
+		if membership.Members == nil {
+			continue // Sparse omission is not a zero or cleared load state.
+		}
+		load, err := ParseMembershipLoadState(membership.Load)
+		if err != nil {
+			t.Fatal(err)
+		}
+		currents := make(map[int]bubbleReference)
+		for slot, group := range membership.Slots {
+			if group.Authority != nil && group.Authority.Current != nil {
+				currents[slot] = group.Authority.Current.bubbleReference
+			}
+		}
+		fullRows++
+		latest = map[string]any{"frame_order": frame.Order, "frame_time": frame.Time, "context": frame.Context,
+			"membership_revision": membership.Revision, "groups": membership.Groups, "current_references": currents,
+			"load": load, "load_raw_hex": hex.EncodeToString(membership.Load),
+			"membership_body_sha256": fmt.Sprintf("%x", sha256.Sum256(response.Body))}
+	}
+	if latest == nil {
+		t.Fatal("no complete full membership Load before initial inspect")
+	}
+	result := map[string]any{"trace": tracePath, "trace_bytes": len(trace),
+		"trace_snapshot_sha256": fmt.Sprintf("%x", sha256.Sum256(trace)),
+		"commands_sha256":       fmt.Sprintf("%x", sha256.Sum256(commands)), "inspect_planned": cutoff,
+		"full_membership_load_rows": fullRows, "latest": latest,
+		"scope": "Existing complete Go response/membership/load codecs; finite retained014 files, no mutation or inferred omitted fields."}
+	encoded, err := json.Marshal(result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Log("object-timer-actual-load015 " + string(encoded))
+}

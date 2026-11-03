@@ -1,0 +1,56 @@
+{
+  "created_utc": "2026-10-27T10:59:27.632712+00:00",
+  "status": "proposal_not_launched",
+  "experiment_id": "eq-item-dye-roster-001",
+  "target_source_ids": [
+    "sym_bea630da444096034d651957",
+    "sym_b7cfc9c4f0e2d5e82e6bb7e8"
+  ],
+  "held_source_id": "sym_641f471225a8d6e8d370a0e0",
+  "claim_to_test": "Does one legal per-instance palette Color on held channel0 visibly recolor the same Scoutmail in a freshly constructed native roster avatar?",
+  "source_db": {
+    "path": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/server/variant2-run002-final-closed-20261027/server.sqlite",
+    "sha256": "bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39",
+    "policy": "Use fresh owned A/B/A2 clones; the currently restored baseline remains intact. This discloses the earlier unearned level20/history/gear preparations and settled quest state, without new grants or earning claims."
+  },
+  "fixed_context": {
+    "character": "Titan200000000ef35ec8, level20/Light1/Power1",
+    "chest": "Scoutmail60000019d457a789/raw80d3/public248874959, arrangement197",
+    "shader": "Default Shader held; no shader item selection or shader metadata change",
+    "channel": 0,
+    "channel_hash": 662199250,
+    "colors": [
+      567,
+      3805,
+      567
+    ],
+    "palette_hashes": [
+      2549587629,
+      4233363990,
+      2549587629
+    ],
+    "legal_authored_basis": "Scoutmail defaultDyes contains channel662199250/dye2549587629; Chatterwhite customDyes contains that same channel/dye4233363990. Scoutmail has no lockedDyes. Exact pinned catalogs map these to native0/567 and0/3805. This changes one instance Color, not an equipped shader.",
+    "catalogs": {
+      "api_items.json": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96",
+      "customization.json": "4d7acad8520e70363f230db7854b0779c4fd1966cee3e123d08d7d59d810bb32"
+    }
+  },
+  "setup_before_mutation": [
+    "Verify both owned containers stopped/PID0, exact source DB integrity/hash and existing item key/owner/equipped chest/default shader/materialized talents/history/profile. Record complete state and absence of an original visual override.",
+    "Create fresh exclusive A/B/A2 SQLite clones from that same consistent backup. Prepare one override equal to the authored default in A/A2; B differs solely in its Color567\u21923805. Exact DB/JSON compare-and-set and full state diff must prove no other input changed.",
+    "Use separate unique trace/DB/evidence paths and the same exact private serving binary/custom RPCS3/LLVM/Vulkan configuration. Each phase is a fresh native process so the roster avatar cannot reuse a previous process model cache. Hold audio assistance identically and verify its actual backend; no audio-cause claim.",
+    "Preserve the current restored DB/config/launch script and restore them after the block. No third serving build, production flag, extra account, peer client or new item grant."
+  ],
+  "native_sequence": [
+    "For each fresh A/B/A2 lifetime use standard rpcs3ctl title/preferences-if-needed/native00ce roster flow. Hover the exact Titan without login to build the roster avatar.",
+    "First A must show clean visible Scoutmail chest material. If the avatar is blank, hidden, materially corrupted or offscreen, stop rather than guessing more palettes or channels.",
+    "Capture original same-pose roster screenshot and original successful00ce response. Decode exact80801954 card with the pristine ELF. Across A/B/A2 only field4.6[3].0.5 channel0 Color may differ; equipment identity, arrangement, all other dyes, appearance, level/Light, shader and materialized saved state stay held.",
+    "Compare the chest material visually at the same native roster view. Exact Color-field reversion and A2 original material must accompany any positive result. No image-altered proof or inference from successful DB writes."
+  ],
+  "scope_limits": [
+    "This is a new roster-avatar consumer, not a repeat of the insensitive Character menu or accepted shader item swap.",
+    "A positive result qualifies this Color/Item.Dyes input in the roster context only. Channel remains held and is not independently verified.",
+    "No face SkinColor, MaterialVariant, locked/default precedence policy, import/API delivery, peer renderer, all palette or all armor proof.",
+    "If encoded Color changes but the clean fresh roster avatar is insensitive, preserve one bounded inconclusive result and stop this surface; no further arbitrary dye values."
+  ]
+}

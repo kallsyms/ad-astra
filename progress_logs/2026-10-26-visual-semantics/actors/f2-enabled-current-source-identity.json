@@ -1,0 +1,20 @@
+{
+  "id": "actors::source.f2_enabled_allocation_consumer",
+  "source_contract": "captures/ps3/analysis/20261014-fixed-actor-cold-generation-source/source-contract.json",
+  "source_contract_sha256": "a6bd98601d1ebe6b134414ee02a873176102af62c603edd851d8425be4c032d9",
+  "current_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "range_start": "00256e30",
+  "range_end_exclusive": "0025730c",
+  "range_bytes": 1244,
+  "current_and_canonical_bytes_equal": true,
+  "range_sha256": "c66f170a9617b2584cfb0bfd67084098964ff3720158f942d2ba47054511eb59",
+  "source_anchors": [
+    "00256ed0 authority generation load",
+    "00256fe4 generation copied to sensed state",
+    "00256fe8 authority Enabled byte at+6",
+    "00256ff4 Enabled branch; subsequent decisions also inspect actor handle/retired state/other enums"
+  ],
+  "native_binding_anchor": "00255a18 reads fixed controller+174 as its bound actor handle; independently resolved in every tape bracket.",
+  "claim_limit": "Current source supports an allocation/lifecycle consumer with context-dependent branches. The cold/warm Shank trial qualifies allocation permission and retained visible attacks only in the tested fixed-actor route; it does not recover all other enum/type branches."
+}

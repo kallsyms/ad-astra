@@ -1,0 +1,95 @@
+{
+  "status": "completed",
+  "session": "activity-f1f16fd2-7875-4a60-8738-8567161d4348",
+  "result": {
+    "identity": {
+      "session_id": "activity-f1f16fd2-7875-4a60-8738-8567161d4348",
+      "catalog": "crotas-end",
+      "activity": "crotas-end-22b93bdbc1881afb759e0a74a8fcb1c1",
+      "generation": 1,
+      "occurrence": 1,
+      "epoch": 0,
+      "current": {
+        "Ordinal": 0,
+        "Hash": 2166136261,
+        "Index": 0,
+        "Kind": 0,
+        "Mode": 0
+      },
+      "character_key": "200000000ef35ec8"
+    },
+    "original": {
+      "Predicates": [
+        {
+          "Operation": 0
+        },
+        {
+          "Operation": 1,
+          "Inside": false,
+          "Volume": {
+            "Registry": 1147976686,
+            "Family": 58,
+            "Index": 7
+          }
+        }
+      ]
+    },
+    "scope": "Sole fixed Inside Boolean. Original wire/native/Shielded images decide result; no automatic visual acceptance."
+  },
+  "teardown": [
+    {
+      "command": [
+        "docker",
+        "exec",
+        "-e",
+        "DISPLAY=:99",
+        "-e",
+        "XDG_CONFIG_HOME=/run/client",
+        "-e",
+        "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+        "d1-visual-semantics-actors-20261026-client",
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "stop"
+      ],
+      "code": 0,
+      "stdout": "stopped RPCS3 pids=[50]\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "stop",
+        "d1-visual-semantics-actors-20261026-server"
+      ],
+      "code": 0,
+      "stdout": "d1-visual-semantics-actors-20261026-server\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/python3",
+        "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/tools/record_local_docker.py",
+        "finish",
+        "--metadata",
+        "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/volume-inside004/recording001.json",
+        "--output",
+        "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/client/volume-inside004-original.mp4"
+      ],
+      "code": 0,
+      "stdout": "{\"status\": \"exported\", \"pid\": 2273, \"directory\": \"/run/shots/d1-recording-1793226037703458117\"}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "stop",
+        "d1-visual-semantics-actors-20261026-client"
+      ],
+      "code": 0,
+      "stdout": "d1-visual-semantics-actors-20261026-client\n",
+      "stderr": ""
+    }
+  ],
+  "baseline_DB_sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab"
+}

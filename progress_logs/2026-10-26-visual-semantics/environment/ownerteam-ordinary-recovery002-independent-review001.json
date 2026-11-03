@@ -1,0 +1,72 @@
+{
+  "id": "environment.ownerteam_ordinary_recovery002_independent_review001",
+  "created_utc": "2026-10-29T12:47:51.363426+00:00",
+  "decision": "CLEAR for the exact narrow source deltas; actual contact and ordinary event outcome remain unqualified",
+  "scope": "Actor-requested read-only review of two successor deltas during ordinary startup; no source/host/controller edits or new startup gate.",
+  "inputs": [
+    {
+      "path": "actors/run_moon_ownerteam_continuous001.py",
+      "bytes": 12541,
+      "sha256": "36e1b4c219924fbbcc2c2bc4458c120183e16a1f157423ae3971a04088cf2de3"
+    },
+    {
+      "path": "actors/run_moon_ownerteam_continuous002.py",
+      "bytes": 12834,
+      "sha256": "52bdaebaa350212c1c5d17945687b0d654f0a84eb2e23a4a957f3e6ed8ff73a4"
+    },
+    {
+      "path": "actors/launch_ownerteam_ordinary001.py",
+      "bytes": 12261,
+      "sha256": "dec5d526d14b5f5f7409aeb5cc0153d211a56a4e6be33f71ee5f03afedab2834"
+    },
+    {
+      "path": "actors/launch_ownerteam_ordinary002.py",
+      "bytes": 12655,
+      "sha256": "077a2155b070c4752f6be6780034ca09b1de2552ed54319aa31d4bafef088452"
+    },
+    {
+      "path": "actors/ownerteam_corridor_pulses_actor004.py",
+      "bytes": 3516,
+      "sha256": "9b34f47c497bc6807fe5c3be55ad15c27ad1e5618b7a49599ddb27147cc0d81b"
+    },
+    {
+      "path": "actors/run_moon_ownerteam_continuous002.diff",
+      "bytes": 2789,
+      "sha256": "ee252d885440ecf32222df02ea08024f2959cc9db271bc80fc5bea46d33c0dff"
+    },
+    {
+      "path": "actors/launch_ownerteam_ordinary002.diff",
+      "bytes": 9256,
+      "sha256": "849e5b2b3f6c11b08da4e5dc9a863d7cc2590fd8c2bef45fba880efb07ee517e"
+    }
+  ],
+  "findings": [
+    "Continuous001\u2192002 replaces the ineffective single0.3 pulse with the previously reviewed, byte-identical corridor004 feedback helper. It retains the same known-floor hop and geometric bounds, <=0.18second pulses, explicit neutral before expensive pose reads and after pulse/finally, plus final clear. It changes no mission/event/capture timer or source control.",
+    "The helper derives movement from current ordinary pose, caps magnitude0.65 and uses0.3 near the goal. The new navigation record computes first/last measured ordinary displacement from actual walk-pose-00 and arrival snapshots. It does not turn a successful controller return into proof of movement/contact.",
+    "The unchanged held qualification, actual raw/effective contact, readable prompt, minimum15seconds remaining and real Ghost/defense acknowledgment still gate the observer. Neither corridor proximity nor near_waypoint substitutes for them.",
+    "The outer preserve branch applies only before baseline/Ghost, with no pending private request and the private receipt journal exactly matching the captured fixture hash. It additionally requires the exact contact-not-ready error, acknowledged all-axis neutral, the same actual PID/start/UUID/player/guardian/Current8, captured A/B source bindings, and the same still-live target handle/address/generation/position.",
+    "Unknown failures continue through owned teardown. Successful preservation records the original raw refusal and returns neutral without automatic movement/Ghost/observer/helper. This is preservation of a read-only setup opportunity, not bypassing the failed contact gate.",
+    "Generated preservation source was checked against the enclosing ready_code: its r alias, current/pose/source reads and appended exact target checks are in scope; absent/failed generated checks refuse rather than adopt another owner."
+  ],
+  "reused_checks": {
+    "corridor_source_sha256": "9b34f47c497bc6807fe5c3be55ad15c27ad1e5618b7a49599ddb27147cc0d81b",
+    "prior_independent_review": "environment/actor-axis-argv004-independent-review001.json",
+    "actual001_replay_receipt": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/source/ownerteam-ordinary002/preservation-actual001-replay.json",
+    "actual001_replay_sha256": "0b6d34d987ad7918f35c2245f1c7e939d9430ce097f29549d76b35ae538e1dbf",
+    "receipt_source_hash_matches_reviewed_launch": true,
+    "actor_recorded_cases": [
+      "actual001 contact-zero shape preserves neutral same owner/source",
+      "changed owner refuses",
+      "uncertain neutral refuses",
+      "private request refuses",
+      "post-Ghost excluded",
+      "changed private journal refuses"
+    ],
+    "method_limit": "Read and rehashed the actor6-case replay receipt; did not rerun its mock subprocess/native outputs. Earlier independent real-parser/ordering review transfers only because corridor004 bytes are identical."
+  },
+  "not_reviewed_or_claimed": [
+    "New live displacement/contact, successful Ghost deployment, native defense start or terminal OwnerTeam result.",
+    "Other source deltas, downstream callback changes or a generalized preservation mechanism.",
+    "Any new Filter publication, source/binary change, canonical/status update or runtime action by this reviewer."
+  ]
+}

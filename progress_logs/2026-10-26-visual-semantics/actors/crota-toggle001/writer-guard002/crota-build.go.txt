@@ -1,0 +1,170 @@
+package bap
+
+// Private Crota-only adapter for the existing typed visual-probe publisher.
+// This file is installed only in an isolated source overlay.
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+)
+
+const visualProbeCrotaToggleDomain = "crota_toggle"
+
+// The surrogate decodes only the one command shape actually authored for
+// Crota. It does not introduce a general JSON codec for native type38.
+func visualProbeCrotaToggleState(blob []byte) (missionSensorState, error) {
+	var wire struct {
+		Generation           *uint32
+		Unknown04, Unknown05 int8
+		Enabled              bool
+		Route                *ActorRouteState
+		Commands             *struct {
+			Revision       uint32
+			StartingCursor uint8
+			Entries        []*struct {
+				Key   *ActorToggleCommand
+				Value *ActorEmptyValue
+			}
+		}
+		Passengers *ActorPassengerState
+	}
+	if err := visualProbeDecode(blob, &wire); err != nil {
+		return nil, err
+	}
+	if wire.Generation == nil || *wire.Generation == 0 || !wire.Enabled ||
+		wire.Route != nil || wire.Passengers != nil || wire.Commands == nil ||
+		wire.Commands.StartingCursor != 0 || len(wire.Commands.Entries) != 1 {
+		return nil, fmt.Errorf("Crota toggle requires one existing enabled actor and sole command")
+	}
+	entry := wire.Commands.Entries[0]
+	if entry == nil || entry.Key == nil || entry.Value == nil ||
+		entry.Key.NameHash != crotasEndCrotaShieldStunTemper || entry.Value.Schema != 0x808007b3 {
+		return nil, fmt.Errorf("only the authored Crota shield-stun toggle is supported")
+	}
+	return ActorSensorState{
+		Generation: wire.Generation, Unknown04: wire.Unknown04, Unknown05: wire.Unknown05,
+		Enabled: wire.Enabled,
+		Commands: &ActorCommandChanges{
+			Revision: wire.Commands.Revision, StartingCursor: wire.Commands.StartingCursor,
+			Entries: []*ActorCommand{{Key: *entry.Key, Value: *entry.Value}},
+		},
+	}, nil
+}
+
+func visualProbeCrotaToggleScope(session *Session, core *selectedAccountCore) error {
+	if session == nil || core == nil {
+		return errStoryPublicationScope
+	}
+	wire := session.restorationWire()
+	if core.Catalog != "crotas-end" || core.Admission == nil ||
+		core.Admission.Registry != crotasEndCommonRegistry || core.Load.GoalPhase != 0 ||
+		core.Publication.loadPending() || wire.current == nil ||
+		wire.current.Index != 32 || wire.current.Ordinal != 32 {
+		return errStoryPublicationScope
+	}
+	lifetime, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	if !ok || lifetime.Phase != ActivityLifetimePlaying || lifetime.PhaseIndex != 5 ||
+		lifetime.PhaseHash != authoredNameHash("raid1_lens_finale_phase") || lifetime.MapBubble != 4 {
+		return errStoryPublicationScope
+	}
+	return nil
+}
+
+func visualProbeValidateCrotaToggle(request visualSemanticsProbeRequest, session *Session, core *selectedAccountCore, currentJSON []byte) error {
+	if request.Scope != "activity" || request.Catalog != "crotas-end" ||
+		request.Registry != crotasEndFinaleRegistry || request.Family != 2 ||
+		request.SensorName != "sq_ultra_knight__boss" {
+		return fmt.Errorf("Crota toggle requires the exact authored controller")
+	}
+	if err := visualProbeCrotaToggleScope(session, core); err != nil {
+		return err
+	}
+	if request.Action == "capture" {
+		return nil
+	}
+	if request.Action != "publish" && request.Action != "restore" ||
+		request.Action == "publish" && request.Field != "/Commands" {
+		return fmt.Errorf("only the captured sole toggle command can change")
+	}
+	var expected struct {
+		Revision *uint32 `json:"expected_revision"`
+		Enabled  *bool   `json:"expected_enabled"`
+	}
+	if err := visualProbeDecode(request.Parameters, &expected); err != nil {
+		return err
+	}
+	state, err := visualProbeCrotaToggleState(currentJSON)
+	if err != nil {
+		return err
+	}
+	actor := state.(ActorSensorState)
+	key := actor.Commands.Entries[0].Key.(ActorToggleCommand)
+	if expected.Revision == nil || expected.Enabled == nil ||
+		actor.Commands.Revision != *expected.Revision || key.Enabled != *expected.Enabled {
+		return fmt.Errorf("Crota command source changed before request")
+	}
+	return nil
+}
+
+// Admission and the complete expected retained actor are both checked at the
+// actual queued writer boundary. A foreign command is not an accepted retry.
+type visualProbeCrotaToggleGuard struct {
+	Baseline         visualProbeBaseline
+	ExpectedActorSHA [32]byte
+	PreparedActorSHA [32]byte
+	// Every guard callback holds the same owning Session.mu.
+	predecessorValidated *bool
+}
+
+// One guard belongs to one exact command. The projector checks its predecessor
+// before committing prepared authority, then the queue/writer checks only that
+// same normalized authority. A later request cannot borrow either state.
+func newVisualProbeCrotaToggleGuard(baseline visualProbeBaseline, beforeJSON []byte, desired missionSensorState) (visualProbeCrotaToggleGuard, error) {
+	before, err := visualProbeCrotaToggleState(beforeJSON)
+	if err != nil {
+		return visualProbeCrotaToggleGuard{}, err
+	}
+	scratch := selectedAccountCore{Catalog: "crotas-end", MissionAuthority: map[StorySensorKey]missionSensorState{baseline.Key: before}}
+	_, prepared, err := scratch.applyMissionSensorCommand(baseline.Key, desired, false, 0)
+	if err != nil {
+		return visualProbeCrotaToggleGuard{}, err
+	}
+	normalized, err := json.Marshal(prepared.Retained)
+	if err != nil {
+		return visualProbeCrotaToggleGuard{}, err
+	}
+	validated := false
+	return visualProbeCrotaToggleGuard{Baseline: baseline, ExpectedActorSHA: sha256.Sum256(beforeJSON),
+		PreparedActorSHA: sha256.Sum256(normalized), predecessorValidated: &validated}, nil
+}
+
+func (guard visualProbeCrotaToggleGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if err := (visualProbePublicationGuard{Baseline: guard.Baseline}).validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	if guard.Baseline.Key != (StorySensorKey{crotasEndFinaleRegistry, 2, 10}) {
+		return errStoryPublicationScope
+	}
+	if err := visualProbeCrotaToggleScope(session, core); err != nil {
+		return err
+	}
+	current, err := json.Marshal(core.MissionAuthority[guard.Baseline.Key])
+	expected := guard.ExpectedActorSHA
+	if guard.predecessorValidated != nil && *guard.predecessorValidated {
+		expected = guard.PreparedActorSHA
+	}
+	if err != nil || sha256.Sum256(current) != expected {
+		return errStoryPublicationScope
+	}
+	currentControl, currentErr := visualProbePatch(current, "/Commands", json.RawMessage("null"))
+	baselineControl, baselineErr := visualProbePatch(guard.Baseline.State, "/Commands", json.RawMessage("null"))
+	if currentErr != nil || baselineErr != nil || !bytes.Equal(currentControl, baselineControl) {
+		return errStoryPublicationScope
+	}
+	if guard.predecessorValidated != nil {
+		*guard.predecessorValidated = true
+	}
+	return nil
+}

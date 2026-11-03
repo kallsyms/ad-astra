@@ -285,7 +285,7 @@ func TestOfflineAuxiliaryHandoff(t *testing.T) {
 							if connection == test.target {
 								for _, member := range membership.Members {
 									if member.Index >= 0 {
-										t.Logf("prior member index%d group%d count%x ready%v", member.Index, member.Group, member.Count, member.Ready)
+										t.Logf("prior member index%d group%d unknown20%x ready%v", member.Index, member.Group, member.Unknown20, member.Ready)
 									}
 								}
 							}

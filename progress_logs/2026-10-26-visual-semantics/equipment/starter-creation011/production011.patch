@@ -1,0 +1,398 @@
+--- a/v2/internal/db/store.go
++++ b/v2/internal/db/store.go
+@@ -190,23 +190,35 @@
+ }
+ 
+ type starterLoadoutTemplate struct {
+-	RawBAPKind int
+-	PublicHash int64
+-	Name       string
+-	Bucket     string
+-	Container  string
+-	PowerLevel int
+-}
+-
++	RawBAPKind     int
++	PublicHash     int64
++	Name           string
++	Bucket         string
++	Container      string
++	PowerLevel     int
++	NativeCreation investment.ItemCreationParameters
++}
++
++// Independent retail Titan and Warlock create bursts agree on these native
++// armor/Ghost roles. Hunter uses the same authored role policy with its own item
++// IDs; no retained retail Hunter create burst independently confirms that class.
++// Unspecified roles intentionally retain zero creation parameters. Stored API
++// PowerLevel is separate from this native initialization recipe.
+ var starterLoadoutTemplates = []starterLoadoutTemplate{
+ 	{RawBAPKind: 0x82c9, Name: "Starter Subclass", Bucket: "subclass", Container: "equipped"},
+ 	{RawBAPKind: 0x82c8, Name: "Starter Class Kit", Bucket: "class_ability", Container: "inventory"},
+-	{RawBAPKind: 0x8188, Name: "Starter Helmet", Bucket: "helmet", Container: "equipped"},
+-	{RawBAPKind: 0x8182, Name: "Starter Gauntlets", Bucket: "gauntlets", Container: "equipped"},
+-	{RawBAPKind: 0x8184, Name: "Starter Chest Armor", Bucket: "chest", Container: "equipped"},
+-	{RawBAPKind: 0x818a, Name: "Starter Leg Armor", Bucket: "legs", Container: "equipped"},
+-	{RawBAPKind: 0x8186, Name: "Starter Class Item", Bucket: "class_item", Container: "equipped"},
+-	{RawBAPKind: 0x835e, Name: "Starter Ghost", Bucket: "ghost", Container: "equipped"},
++	{RawBAPKind: 0x8188, Name: "Starter Helmet", Bucket: "helmet", Container: "equipped",
++		NativeCreation: investment.ItemCreationParameters{ItemLevel: 1, RequiredLevel: 1}},
++	{RawBAPKind: 0x8182, Name: "Starter Gauntlets", Bucket: "gauntlets", Container: "equipped",
++		NativeCreation: investment.ItemCreationParameters{ItemLevel: 1, RequiredLevel: 1}},
++	{RawBAPKind: 0x8184, Name: "Starter Chest Armor", Bucket: "chest", Container: "equipped",
++		NativeCreation: investment.ItemCreationParameters{ItemLevel: 1, RequiredLevel: 1}},
++	{RawBAPKind: 0x818a, Name: "Starter Leg Armor", Bucket: "legs", Container: "equipped",
++		NativeCreation: investment.ItemCreationParameters{ItemLevel: 1, RequiredLevel: 1}},
++	{RawBAPKind: 0x8186, Name: "Starter Class Item", Bucket: "class_item", Container: "equipped",
++		NativeCreation: investment.ItemCreationParameters{ItemLevel: 1, RequiredLevel: 1}},
++	{RawBAPKind: 0x835e, Name: "Starter Ghost", Bucket: "ghost", Container: "equipped",
++		NativeCreation: investment.ItemCreationParameters{ItemLevel: 1}},
+ 	{RawBAPKind: 0x833d, Name: "Starter Emblem", Bucket: "emblem", Container: "equipped"},
+ 	{RawBAPKind: 0x8d70, Name: "Default Shader", Bucket: "shader", Container: "equipped"},
+ 	{RawBAPKind: 0x9176, Name: "Point", Bucket: "emote", Container: "equipped"},
+@@ -918,6 +930,7 @@
+ 			Bucket:         template.Bucket,
+ 			Container:      template.Container,
+ 			PowerLevel:     template.PowerLevel,
++			NativeCreation: &template.NativeCreation,
+ 			StackCount:     1,
+ 		}
+ 		if err := grantItemWithPoliciesTx(ctx, tx, item, now, true, true, grantDeliveryBaseline); err != nil {
+--- /dev/null
++++ b/v2/internal/db/starter_creation_test.go
+@@ -0,0 +1,50 @@
++package db
++
++import (
++	"path/filepath"
++	"testing"
++)
++
++func TestCreateCharacterPersistsSharedStarterCreationRoles(t *testing.T) {
++	for _, class := range []string{"titan", "hunter", "warlock"} {
++		t.Run(class, func(t *testing.T) {
++			store, err := openBackendStore(t, t.Context(), filepath.Join(t.TempDir(), "starter.sqlite"), "none")
++			if err != nil {
++				t.Fatal(err)
++			}
++			defer store.Close()
++			created, err := store.CreateCharacter(t.Context(), CreateCharacterInput{Class: class, Race: "human", Gender: "masculine"})
++			if err != nil {
++				t.Fatal(err)
++			}
++			if len(created.Items) != 12 {
++				t.Fatalf("created %d starter items, want12", len(created.Items))
++			}
++			armor, ghost := 0, 0
++			for _, item := range created.Items {
++				state, err := store.ItemTalents(t.Context(), item.RuntimeKeyHex)
++				if err != nil {
++					t.Fatal(err)
++				}
++				want := [3]int{}
++				switch item.Bucket {
++				case "helmet", "gauntlets", "chest", "legs", "class_item":
++					want = [3]int{1, 1, 0}
++					armor++
++				case "ghost":
++					want = [3]int{1, 0, 0}
++					ghost++
++				}
++				if got := [3]int{state.ItemLevel, state.RequiredLevel, state.QualityLevel}; got != want {
++					t.Fatalf("%s native creation=%v, want%v", item.Bucket, got, want)
++				}
++				if item.PowerLevel != 0 {
++					t.Fatal("native recipe changed the independent stored API power", item.Bucket, item.PowerLevel)
++				}
++			}
++			if armor != 5 || ghost != 1 {
++				t.Fatalf("starter roles: armor%d, Ghost%d", armor, ghost)
++			}
++		})
++	}
++}
+--- /dev/null
++++ b/v2/internal/bap/starter_creation_test.go
+@@ -0,0 +1,106 @@
++package bap
++
++import (
++	"bytes"
++	"crypto/sha256"
++	_ "embed"
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"path/filepath"
++	"testing"
++
++	"github.com/kallsyms/ad-astra/v2/internal/db"
++)
++
++//go:embed testdata/starter-native-creation-retail.json
++var starterNativeCreationRetail []byte
++
++func TestCreatedStarterArmorAndGhostMatchCompleteRetailBodies(t *testing.T) {
++	if got := fmt.Sprintf("%x", sha256.Sum256(starterNativeCreationRetail)); got != "fce0b14528421334af768fbd10c4ae5215e8fa70e0086e1ce8d974f2de8edbd6" {
++		t.Fatal("independent retained Titan/Warlock starter fixture changed")
++	}
++	var fixture struct {
++		Records []struct {
++			Class   string `json:"class"`
++			RawKind uint16 `json:"raw_kind"`
++			BodyHex string `json:"body_hex"`
++		} `json:"records"`
++	}
++	if err := json.Unmarshal(starterNativeCreationRetail, &fixture); err != nil {
++		t.Fatal(err)
++	}
++	for _, class := range []string{"titan", "warlock"} {
++		t.Run(class, func(t *testing.T) {
++			bodies := make(map[uint16][]byte)
++			for _, record := range fixture.Records {
++				if record.Class != class {
++					continue
++				}
++				body, err := hex.DecodeString(record.BodyHex)
++				if err != nil || len(body) != 155 || bodies[record.RawKind] != nil {
++					t.Fatal("invalid/duplicate complete native starter fixture", err)
++				}
++				bodies[record.RawKind] = body
++			}
++			if len(bodies) != 6 {
++				t.Fatal("expected five armor and one Ghost retail body")
++			}
++			store, err := db.Open(t.Context(), filepath.Join(t.TempDir(), "starter.sqlite"), "none")
++			if err != nil {
++				t.Fatal(err)
++			}
++			defer store.Close()
++			created, err := store.CreateCharacter(t.Context(), db.CreateCharacterInput{Class: class, Race: "human", Gender: "masculine"})
++			if err != nil {
++				t.Fatal(err)
++			}
++			payload, err := ProjectCharacterInventory(t.Context(), store, created.Character.ID, 1)
++			if err != nil {
++				t.Fatal(err)
++			}
++			list, err := ParseResourceListPayload(payload)
++			if err != nil {
++				t.Fatal(err)
++			}
++			matched := make(map[uint16]bool)
++			for _, parent := range list.Parents {
++				for _, child := range parent.Children {
++					if child.Token != runtimeItemChildToken {
++						continue
++					}
++					actual, err := DecodeRuntimeItemState(child.Body)
++					if err != nil {
++						t.Fatal(err)
++					}
++					body, relevant := bodies[actual.RawKind]
++					if !relevant {
++						continue
++					}
++					if actual.Key != child.Key || matched[actual.RawKind] {
++						t.Fatal("native starter identity mismatch/duplicate")
++					}
++					// Normalize only the captured 64-bit key after presence bit0.
++					// Every other retail bit, including all talent state, stays held.
++					want := bytes.Clone(body)
++					for bit := 0; bit < 64; bit++ {
++						position := bit + 1
++						mask := byte(1 << (7 - position%8))
++						want[position/8] &^= mask
++						if child.Key&(uint64(1)<<uint(63-bit)) != 0 {
++							want[position/8] |= mask
++						}
++					}
++					if !bytes.Equal(child.Body, want) {
++						expected, _ := DecodeRuntimeItemState(want)
++						t.Fatalf("kind%d differs from complete retail body: actual%+v expected%+v", actual.RawKind, actual, expected)
++					}
++					matched[actual.RawKind] = true
++				}
++			}
++			if len(matched) != 6 {
++				t.Fatalf("matched %d complete starter bodies, want6", len(matched))
++			}
++		})
++	}
++}
+--- /dev/null
++++ b/v2/internal/bap/testdata/starter-native-creation-retail.json
+@@ -0,0 +1,173 @@
++{
++  "scope": "Independent retained complete runtime item bodies for changed starter armor/Ghost roles. Titan and Warlock actual create bursts; Hunter has no retained retail create witness.",
++  "records": [
++    {
++      "class": "warlock",
++      "source": "captures/ps3/traffic/20260528-235221/decrypted/decrypted_bap.jsonl",
++      "frame": 364,
++      "key": "60000019d457b193",
++      "raw_kind": 33160,
++      "native_levels": [
++        1,
++        1,
++        0
++      ],
++      "body_sha256": "40f8189e827b9bf07ff43020dd3375a69a70c87f85d4c99119aa6b1b81ee7ec9",
++      "body_hex": "b000000cea2bd8c9c0000000000000001e00000007000000038000c0c4780000000c0000000600000002ffff7f7f7f7f7f7f7f7f7f7f7f7f7f7f7fc015c000000000000000000000000000000000000000000000000000000000000000000000002000000000000000100bfffbfffbfffbfffbfffbfffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000"
++    },
++    {
++      "class": "warlock",
++      "source": "captures/ps3/traffic/20260528-235221/decrypted/decrypted_bap.jsonl",
++      "frame": 364,
++      "key": "60000019d457b194",
++      "raw_kind": 33154,
++      "native_levels": [
++        1,
++        1,
++        0
++      ],
++      "body_sha256": "ed1dd0a0eabb77da03641c063e77bcddb4bef9e59cff44dbea264eaac1f40090",
++      "body_hex": "b000000cea2bd8ca40000000000000001e00000007000000038000c0c1780000000c0000000600000002ffff7f7f7f7f7f7f7f7f7f7f7f7f7f7f7fc0144000000000000000000000000000000000000000000000000000000000000000000000002000000000000000100bfffbfffbfffbfffbfffbfffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000"
++    },
++    {
++      "class": "warlock",
++      "source": "captures/ps3/traffic/20260528-235221/decrypted/decrypted_bap.jsonl",
++      "frame": 364,
++      "key": "60000019d457b195",
++      "raw_kind": 33156,
++      "native_levels": [
++        1,
++        1,
++        0
++      ],
++      "body_sha256": "e63625b1b8b27f0730ab6b194984b30f7956c5a53eb57422c3c769b327901373",
++      "body_hex": "b000000cea2bd8cac0000000000000001e00000007000000038000c0c2780000000c0000000600000002ffff7f7f7f7f7f7f7f7f7f7f7f7f7f7f7fc014c000000000000000000000000000000000000000000000000000000000000000000000002000000000000000100bfffbfffbfffbfffbfffbfffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000"
++    },
++    {
++      "class": "warlock",
++      "source": "captures/ps3/traffic/20260528-235221/decrypted/decrypted_bap.jsonl",
++      "frame": 364,
++      "key": "60000019d457b196",
++      "raw_kind": 33162,
++      "native_levels": [
++        1,
++        1,
++        0
++      ],
++      "body_sha256": "f004a300db0afe64364156f3c65424f9d91ed2d1c2de485debef9eff97fa71e4",
++      "body_hex": "b000000cea2bd8cb40000000000000001e00000007000000038000c0c5780000000c0000000600000002ffff7f7f7f7f7f7f7f7f7f7f7f7f7f7f7fc0164000000000000000000000000000000000000000000000000000000000000000000000002000000000000000100bfffbfffbfffbfffbfffbfffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000"
++    },
++    {
++      "class": "warlock",
++      "source": "captures/ps3/traffic/20260528-235221/decrypted/decrypted_bap.jsonl",
++      "frame": 364,
++      "key": "60000019d457b197",
++      "raw_kind": 33158,
++      "native_levels": [
++        1,
++        1,
++        0
++      ],
++      "body_sha256": "2c55f26b3399142dec0bf93079aa215615e8365e36c332233a3d10d22f733639",
++      "body_hex": "b000000cea2bd8cbc0000000000000001e00000007000000038000c0c3780000000c0000000600000002ffff7f7f7f7f7f7f7f7f7f7f7f7f7f7f7fc0154000000000000000000000000000000000000000000000000000000000000000000000002000000000000000100bfffbfffbfffbfffbfffbfffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000"
++    },
++    {
++      "class": "warlock",
++      "source": "captures/ps3/traffic/20260528-235221/decrypted/decrypted_bap.jsonl",
++      "frame": 364,
++      "key": "60000019d457b19a",
++      "raw_kind": 33630,
++      "native_levels": [
++        1,
++        0,
++        0
++      ],
++      "body_sha256": "548d2b9d4b24f5fc9a705564d0c49eed49c1e52fcb709a08c42b5fcf852f69c5",
++      "body_hex": "b000000cea2bd8cd40000000000000001e00000007000000018000c1af780000000c0000000600000002ffff7f7f7f7f7f7f7f7f7f7f7f7f7f7f7fc0444000000000000000000000000000000000000000000000000000000000000000000000002000000000000000100bfffbfffbfffbfffbfffbfffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000"
++    },
++    {
++      "class": "titan",
++      "source": "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl",
++      "frame": 2520,
++      "key": "60000019d7d6aa0f",
++      "raw_kind": 32972,
++      "native_levels": [
++        1,
++        1,
++        0
++      ],
++      "body_sha256": "e9baf16b436515cc3f9584673501b1194a221dee5541c4b27510724795bac337",
++      "body_hex": "b000000cebeb5507c0000000000000001e00000007000000038000c066780000000c0000000600000002ffff7f7f7f7f7f7f7f7f7f7f7f7f7f7f7fc00bc000000000000000000000000000000000000000000000000000000000000000000000002000000000000000100bfffbfffbfffbfffbfffbfffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000"
++    },
++    {
++      "class": "titan",
++      "source": "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl",
++      "frame": 2520,
++      "key": "60000019d7d6ad07",
++      "raw_kind": 32966,
++      "native_levels": [
++        1,
++        1,
++        0
++      ],
++      "body_sha256": "749483a77fd7a7d2d041fc362d3801c63cee12331fa446bb74cf0f75fd126662",
++      "body_hex": "b000000cebeb5683c0000000000000001e00000007000000038000c063780000000c0000000600000002ffff7f7f7f7f7f7f7f7f7f7f7f7f7f7f7fc00a4000000000000000000000000000000000000000000000000000000000000000000000002000000000000000100bfffbfffbfffbfffbfffbfffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000"
++    },
++    {
++      "class": "titan",
++      "source": "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl",
++      "frame": 2520,
++      "key": "60000019d7d6ad08",
++      "raw_kind": 32968,
++      "native_levels": [
++        1,
++        1,
++        0
++      ],
++      "body_sha256": "a708f8b125da54655e85618225cdc9a40dedfaaadc3e548b05b9abe2d5ad1490",
++      "body_hex": "b000000cebeb568440000000000000001e00000007000000038000c064780000000c0000000600000002ffff7f7f7f7f7f7f7f7f7f7f7f7f7f7f7fc00ac000000000000000000000000000000000000000000000000000000000000000000000002000000000000000100bfffbfffbfffbfffbfffbfffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000"
++    },
++    {
++      "class": "titan",
++      "source": "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl",
++      "frame": 2520,
++      "key": "60000019d7d6a8f9",
++      "raw_kind": 32974,
++      "native_levels": [
++        1,
++        1,
++        0
++      ],
++      "body_sha256": "5bdc44a1f8412264e9c48082645a8df7ef48d28cf27544e16bc199b22ab857c3",
++      "body_hex": "b000000cebeb547cc0000000000000001e00000007000000038000c067780000000c0000000600000002ffff7f7f7f7f7f7f7f7f7f7f7f7f7f7f7fc00c4000000000000000000000000000000000000000000000000000000000000000000000002000000000000000100bfffbfffbfffbfffbfffbfffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000"
++    },
++    {
++      "class": "titan",
++      "source": "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl",
++      "frame": 2520,
++      "key": "60000019d7d6ac1c",
++      "raw_kind": 32970,
++      "native_levels": [
++        1,
++        1,
++        0
++      ],
++      "body_sha256": "fc837dc48a0a486ad2512e83c686ad06c09eb65f33c8a2480f508f2b96f45abf",
++      "body_hex": "b000000cebeb560e40000000000000001e00000007000000038000c065780000000c0000000600000002ffff7f7f7f7f7f7f7f7f7f7f7f7f7f7f7fc00b4000000000000000000000000000000000000000000000000000000000000000000000002000000000000000100bfffbfffbfffbfffbfffbfffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000"
++    },
++    {
++      "class": "titan",
++      "source": "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl",
++      "frame": 2520,
++      "key": "60000019d7d6b3bb",
++      "raw_kind": 33630,
++      "native_levels": [
++        1,
++        0,
++        0
++      ],
++      "body_sha256": "92da0a0052292c4b2f7041fe32a68a6318adb76a2fb1f2516e293bb3ddee1244",
++      "body_hex": "b000000cebeb59ddc0000000000000001e00000007000000018000c1af780000000c0000000600000002ffff7f7f7f7f7f7f7f7f7f7f7f7f7f7f7fc0444000000000000000000000000000000000000000000000000000000000000000000000002000000000000000100bfffbfffbfffbfffbfffbfffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000"
++    }
++  ]
++}

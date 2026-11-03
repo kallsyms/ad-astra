@@ -1,0 +1,264 @@
+{
+  "status": "qualified_partial_causal; independently accepted root221",
+  "canonical_case": "actors::go.bap.HolderSensorState.Filter",
+  "source_id": "sym_4a1b39820240c564d3d27221",
+  "proposed_runtime_case": "actors::runtime.f24.holder_filter_shielded",
+  "proposed_strength": "scoped causal",
+  "claim": "With complete F33 Insidefalse and F12 held, the original holder reference retains Shielded. Only Filter canonical null with Targets absent removes it; restoring the exact original reference restores Shielded.",
+  "context": {
+    "session_id": "activity-06c78bc4-4006-4541-9ba5-edf373aae021",
+    "catalog": "crotas-end",
+    "activity": "crotas-end-a2cbb086730cc4ddbdddfdef50026db9",
+    "generation": 1,
+    "occurrence": 1,
+    "epoch": 0,
+    "current": {
+      "Ordinal": 0,
+      "Hash": 2166136261,
+      "Index": 0,
+      "Kind": 0,
+      "Mode": 0
+    },
+    "character_key": "200000000ef35ec8"
+  },
+  "recipient": {
+    "holder": "f72adf7f:24:54",
+    "filter": "f72adf7f:33:94",
+    "player": "24c67333:12:4",
+    "volume": "446cbbee:58:7"
+  },
+  "selection_semantics": "Native holder chooses the referenced filter; canonical null falls back to the tagged direct collection. Targets absent enumerates none and prior attached targets are removed. Null is not all players.",
+  "images": [
+    {
+      "phase": "A-reference-control",
+      "path": "probe/holder-filter001/case001/A-reference-control/original-00.png",
+      "sha256": "c3c197dcb3a7468984a961ebbe58108270c70b2206816937fbd03dca0291e0b4",
+      "brackets": "probe/holder-filter001/case001/A-reference-control/brackets-00.json"
+    },
+    {
+      "phase": "A-reference-control",
+      "path": "probe/holder-filter001/case001/A-reference-control/original-01.png",
+      "sha256": "36582c93648f6617f689e14c78582a4f0a7f61a892535eb63382fca72ce8c243",
+      "brackets": "probe/holder-filter001/case001/A-reference-control/brackets-01.json"
+    },
+    {
+      "phase": "B-null-filter",
+      "path": "probe/holder-filter001/case001/B-null-filter/original-00.png",
+      "sha256": "7981e733e15a8481557b77916edd66b52fc48f71e25edeb9721bb876daf7c75c",
+      "brackets": "probe/holder-filter001/case001/B-null-filter/brackets-00.json"
+    },
+    {
+      "phase": "B-null-filter",
+      "path": "probe/holder-filter001/case001/B-null-filter/original-01.png",
+      "sha256": "c1d8550cc8c27396b8143f514f1935e1c3e12dfd9c77b3f3b66763ffb984617e",
+      "brackets": "probe/holder-filter001/case001/B-null-filter/brackets-01.json"
+    },
+    {
+      "phase": "C-reference-restored",
+      "path": "probe/holder-filter001/case001/C-reference-restored/original-00.png",
+      "sha256": "bb0659938d33acb91d149373f6cd5957bae471d53294dae034e511f7ef2165c8",
+      "brackets": "probe/holder-filter001/case001/C-reference-restored/brackets-00.json"
+    },
+    {
+      "phase": "C-reference-restored",
+      "path": "probe/holder-filter001/case001/C-reference-restored/original-01.png",
+      "sha256": "38aa2347f61b77b4c5ce1c2c97dde10c0487a2c17743737566ee0ed16094244c",
+      "brackets": "probe/holder-filter001/case001/C-reference-restored/brackets-01.json"
+    },
+    {
+      "phase": "Z-authored-original",
+      "path": "probe/holder-filter001/case001/Z-authored-original/original-00.png",
+      "sha256": "a739ecd803139626c1507f4af878d611430fc6b2925b90856efd9bd955fa9ead",
+      "brackets": "probe/holder-filter001/case001/Z-authored-original/brackets-00.json"
+    },
+    {
+      "phase": "Z-authored-original",
+      "path": "probe/holder-filter001/case001/Z-authored-original/original-01.png",
+      "sha256": "26d5843d65d0efa8f83750d580569a2febe7ce562d1f1d40eb6594b3ee4ca758",
+      "brackets": "probe/holder-filter001/case001/Z-authored-original/brackets-01.json"
+    }
+  ],
+  "receipts": [
+    {
+      "path": "probe/holder-filter001/case001/capture-original-receipt.json",
+      "sha256": "9232dc32e0fb01f84a07ab32258fd8ffe69d28f2281d772904dbbe6edb86c9bf",
+      "case_id": "HOLDER001-case001-capture-original",
+      "status": "observed"
+    },
+    {
+      "path": "probe/holder-filter001/case001/A-reference-control-receipt.json",
+      "sha256": "55f7d84e3e6a5d7b4b641b19b6264e41fd4981deecadf8fa5dbbf67f79ab64e9",
+      "case_id": "HOLDER001-case001-A-reference-control",
+      "status": "written"
+    },
+    {
+      "path": "probe/holder-filter001/case001/B-null-filter-receipt.json",
+      "sha256": "401b0eabdb651d9729fbbd0b89d01da33a7228a0900bed56b2a00cf23d813cf8",
+      "case_id": "HOLDER001-case001-B-null-filter",
+      "status": "written"
+    },
+    {
+      "path": "probe/holder-filter001/case001/C-reference-restored-receipt.json",
+      "sha256": "9313a9288827a72a181d475a3696d54e89e68956b3a551dc0f1e26a86fcb6047",
+      "case_id": "HOLDER001-case001-C-reference-restored",
+      "status": "written"
+    },
+    {
+      "path": "probe/holder-filter001/case001/cleanup-authored-original-receipt.json",
+      "sha256": "05fa3c054efe8a3615b369fd35369028712d1c46b1b9bc91b196750c9cadf8b6",
+      "case_id": "HOLDER001-case001-cleanup-authored-original",
+      "status": "written"
+    }
+  ],
+  "wire": {
+    "trace": "server/traces-holder-filter001/decrypted_bap.jsonl",
+    "sha256": "0bf8fe27dbaa1d7a5f727d1f190ea3bc6824d3097d9c232f595cde06542b4835",
+    "decode": "probe/holder-filter001/native-original-s05-decode.json",
+    "schema": "8080065c",
+    "sense_schema": "8080048a",
+    "measured_joins": [
+      {
+        "label": "A-reference-control",
+        "receipt_sha256": "55f7d84e3e6a5d7b4b641b19b6264e41fd4981deecadf8fa5dbbf67f79ab64e9",
+        "case_id": "HOLDER001-case001-A-reference-control",
+        "frame": 454,
+        "sequence": 1308,
+        "reference": [
+          4146782079,
+          33,
+          94
+        ],
+        "bits": 92,
+        "payload_hex": "500000001ee55befe8a01780"
+      },
+      {
+        "label": "B-null-filter",
+        "receipt_sha256": "401b0eabdb651d9729fbbd0b89d01da33a7228a0900bed56b2a00cf23d813cf8",
+        "case_id": "HOLDER001-case001-B-null-filter",
+        "frame": 468,
+        "sequence": 1387,
+        "reference": [
+          2166136261,
+          -1,
+          -1
+        ],
+        "bits": 92,
+        "payload_hex": "50000000102393b8a01fffc0"
+      },
+      {
+        "label": "C-reference-restored",
+        "receipt_sha256": "9313a9288827a72a181d475a3696d54e89e68956b3a551dc0f1e26a86fcb6047",
+        "case_id": "HOLDER001-case001-C-reference-restored",
+        "frame": 482,
+        "sequence": 1482,
+        "reference": [
+          4146782079,
+          33,
+          94
+        ],
+        "bits": 92,
+        "payload_hex": "500000001ee55befe8a01780"
+      },
+      {
+        "label": "cleanup-authored-original",
+        "receipt_sha256": "05fa3c054efe8a3615b369fd35369028712d1c46b1b9bc91b196750c9cadf8b6",
+        "case_id": "HOLDER001-case001-cleanup-authored-original",
+        "frame": 495,
+        "sequence": 1582,
+        "reference": [
+          4146782079,
+          33,
+          94
+        ],
+        "bits": 92,
+        "payload_hex": "500000001ee55befe8a01780"
+      }
+    ],
+    "record_bits": 92,
+    "reset": false,
+    "sense_present": false,
+    "changed_bits": [
+      36,
+      37,
+      38,
+      40,
+      41,
+      45,
+      46,
+      48,
+      49,
+      52,
+      57,
+      59,
+      61,
+      62,
+      63,
+      65,
+      68,
+      72,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      84,
+      89
+    ],
+    "measured_F33_F12_publications": 0
+  },
+  "native": {
+    "summary": "probe/holder-filter001/native-summary.json",
+    "observations": 29,
+    "membership_proofs": 116,
+    "all_owned_membership_true": true,
+    "all_poses_identical": true,
+    "held_F33_F12": true,
+    "held_Targets_absent": true,
+    "applied_original_null_original_reference": true
+  },
+  "cleanup": {
+    "authority": "probe/holder-filter001/case001/authority-cleanup.json",
+    "full_authored_restore": true,
+    "native_acknowledged": true,
+    "closure": "probe/holder-filter001/automatic-closure.json",
+    "teardown_codes": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "stopped_gpu_handback": "probe/holder-filter001/stopped-gpu-handback.json"
+  },
+  "video": "client/holder-filter001-original.mp4",
+  "fixture": {
+    "source_DB_sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab",
+    "initial_copy_sha256": "e20a243a1ab0521d6a647a4d2c8932d602c4ccebc875dd345ce99e30aec6cc78",
+    "binary_sha256": "024f7e98daf04689fe5cfc8e8c3fc1552f3d863160ac31faae3e31cac66491d2",
+    "seed": "none",
+    "disclosure": "Same disclosed typed checkpoint1/access preparation from immutable380c, unchanged loadout/profile/rewards. No health/enemy/contact/progress writes or assists. Prior004 mutable DB/WAL/SHM separately archived before replacing the disposable copy."
+  },
+  "source": {
+    "capsule": "source/holder-filter001",
+    "deployed": "probe/holder-filter001/source-used",
+    "independent_reviews": [
+      "identity/holder-filter-independent-review002.json",
+      "identity/holder-filter-host-independent-review001.json"
+    ]
+  },
+  "limits": [
+    "Only holder Filter target-source selection in one initialized Abyss recipient. No direct Targets variant, Operation, Inside, Volume reference, multiplayer, damage immunity, strength or completion acceptance.",
+    "Complete F33/F12 state and native membership are supporting held conditions, not additional accepted controls. Raw contact pointers are not Guardian IDs.",
+    "Displayed Shielded inclusion only; no attack or damage-protection test was performed. Radar sector and tutorial animation are excluded.",
+    "The initial offline vector expected resettrue and failed. Corrected tests/receipts reflect ordinary F24 resetfalse without a publisher change. Original failed001 source/check remains retained.",
+    "Shared revocable publication permit was independently reviewed and tested after the first guard-review finding. Retained/queued timeout and partial-write plans cannot regain authority.",
+    "Initial fixture copy refused a nonempty old WAL before any copy/delete/helper. All prior mutable DB/WAL/SHM bytes were then archived and hashed before creating the new disposable copy."
+  ],
+  "root_review": 221,
+  "review_receipt": "holder-filter-root-independent-review001.json",
+  "review_sha256": "c24263abfcc39cb82dda990628a847c05406b0b6a8c6cb3737f00f0230a63bcb",
+  "remote_sealed_result_sha256": "9b26118902820a6c591a157123ea992a7b43b63167907d52a2362ea56ed5a349"
+}

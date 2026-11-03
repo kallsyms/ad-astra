@@ -1,0 +1,860 @@
+{
+  "id": "infrastructure.trigger_finish001_completed_run_independent_review001",
+  "created_utc": "2026-10-29T11:04:34.155496+00:00",
+  "primary": {
+    "canonical": "actors::go.bap.TriggerInitialState.Enabled",
+    "source_id": "sym_80dd0e47380e43a52204159c"
+  },
+  "supporting_paired_input": {
+    "canonical": "actors::go.bap.TriggerInitialState.ActivationTick",
+    "source_id": "sym_d71609494ff7ec6a765c6bdc",
+    "independent_coverage": false,
+    "limit": "Ordinary true projector changes this stamp together with Enabled. It is part of the tested joint arm contract, not a separately isolated scalar/unit/scheduler witness."
+  },
+  "scope": "Exact LastArray Current72/map9 finish F29ead551eb:29:23 at actual own-player F58ead551eb:58:33 contact: false/0 with eligible latch-1 → ordinary true/newstamp6132 → real native2665 and visible MissionEnd, followed by ordinary false/0 terminal cleanup.",
+  "review_outcome": "PASS for root consideration of one exact Enabled primary verified-causal acceptance under this paired input contract; final ledger/status decision belongs to root. No isolated Boolean sufficiency or standalone ActivationTick acceptance.",
+  "originals": {
+    "actual_host": "a7950x",
+    "actual_root": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-trigger-finish001",
+    "NAS_host": "epyc2",
+    "NAS_root": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/trigger-finish001/runtime001-closed",
+    "sealed_manifest": "presentation/P07-trigger-runtime001/sealed-manifest002.json",
+    "sealed_manifest_sha256": "8f88a2b94e569411a79fa9925810242da8d79239f3d35d2cd31e904e067021aa",
+    "files": 123,
+    "bytes": 101767555,
+    "trace": {
+      "path": "evidence/server/traces/decrypted_bap.jsonl",
+      "bytes": 675931,
+      "sha256": "0f0beab13a4b8848474cdff595a85375a9814da6f4799fddb07a1e2a63a639f6"
+    },
+    "UI": [
+      {
+        "path": "shots/038-return-to-ghost.png",
+        "bytes": 809726,
+        "sha256": "3261fed7f3866d4d5be5962191bea7d35350d475abf12f0f8cfb7b56f95d675b",
+        "description": "Actual baseline Return to Ghost nav label; no Mission End",
+        "original_capture_bracket": {
+          "start": 1793270952.0667632,
+          "end": 1793270952.9794261,
+          "exit": 0,
+          "process": [
+            667,
+            144243360
+          ],
+          "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+        },
+        "visual_reviewer": "Root independently viewed/rehashed these original pixels; this review joins their recorded brackets and manifests."
+      },
+      {
+        "path": "shots/039-A-false-control.png",
+        "bytes": 791331,
+        "sha256": "f6d64c83cf00a69eec2ce187b7de50f1046a5554864ba31b6344785fd7c183e6",
+        "description": "Held false control scene",
+        "original_capture_bracket": {
+          "start": 1793271031.5207348,
+          "end": 1793271032.4553206,
+          "exit": 0,
+          "process": [
+            667,
+            144243360
+          ],
+          "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+        },
+        "visual_reviewer": "Root independently viewed/rehashed these original pixels; this review joins their recorded brackets and manifests."
+      },
+      {
+        "path": "shots/044-B-true-4.png",
+        "bytes": 823331,
+        "sha256": "bac0fea100894dbe336fc512e25eb2eab850834e73836c607785d53e9eab555e",
+        "description": "MISSION END / Seconds remaining17 with ending dialogue",
+        "original_capture_bracket": {
+          "start": 1793271113.6583745,
+          "end": 1793271114.6387491,
+          "exit": 0,
+          "process": [
+            667,
+            144243360
+          ],
+          "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+        },
+        "visual_reviewer": "Root independently viewed/rehashed these original pixels; this review joins their recorded brackets and manifests."
+      },
+      {
+        "path": "shots/045-natural-end.png",
+        "bytes": 614720,
+        "sha256": "a9633aac852e954df22e9e2324cc90450f9db04b531270df3099fe3ff5504f76",
+        "description": "Subsequent Activity Rewards/held historical23kills4precision0deaths",
+        "original_capture_bracket": {
+          "start": 1793271153.9406435,
+          "end": 1793271154.883281,
+          "exit": 0,
+          "process": [
+            667,
+            144243360
+          ],
+          "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+        },
+        "visual_reviewer": "Root independently viewed/rehashed these original pixels; this review joins their recorded brackets and manifests."
+      }
+    ],
+    "no_whole_media_hash_repeat": true
+  },
+  "full_native_schema_decode": {
+    "pristine_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "S05_streams_fully_parsed": 282,
+    "complete_target_F29_records": 7,
+    "C12_envelopes_fully_parsed": 2,
+    "F29_schema": "80800463",
+    "F29_payload_bits": 35,
+    "F29_zero_padding_checked": true,
+    "event_schema": "808008b6",
+    "event_bits": 390,
+    "event_zero_padding_bits": 2,
+    "C12_envelope_zero_padding_bits": 5,
+    "all_target_F29": [
+      {
+        "frame": 144,
+        "time": 1793270487.3037899,
+        "context": 8,
+        "sequence": 3,
+        "reset": 1,
+        "state": {
+          "enabled": false,
+          "activation_tick": 0
+        },
+        "payload_hex": "d000000000"
+      },
+      {
+        "frame": 180,
+        "time": 1793270498.9278116,
+        "context": 20,
+        "sequence": 118,
+        "reset": 0,
+        "state": {
+          "enabled": false,
+          "activation_tick": 0
+        },
+        "payload_hex": "5000000000"
+      },
+      {
+        "frame": 183,
+        "time": 1793270498.930552,
+        "context": 22,
+        "sequence": 119,
+        "reset": 1,
+        "state": {
+          "enabled": false,
+          "activation_tick": 0
+        },
+        "payload_hex": "d000000000"
+      },
+      {
+        "frame": 223,
+        "time": 1793270522.4840133,
+        "context": 36,
+        "sequence": 356,
+        "reset": 0,
+        "state": {
+          "enabled": false,
+          "activation_tick": 0
+        },
+        "payload_hex": "5000000000"
+      },
+      {
+        "frame": 884,
+        "time": 1793271018.7194057,
+        "context": 202,
+        "sequence": 5315,
+        "reset": 0,
+        "state": {
+          "enabled": false,
+          "activation_tick": 0
+        },
+        "payload_hex": "5000000000"
+      },
+      {
+        "frame": 991,
+        "time": 1793271100.4688232,
+        "context": 230,
+        "sequence": 6133,
+        "reset": 0,
+        "state": {
+          "enabled": true,
+          "activation_tick": 6132
+        },
+        "payload_hex": "700002fe80"
+      },
+      {
+        "frame": 993,
+        "time": 1793271100.8325648,
+        "context": 231,
+        "sequence": 6137,
+        "reset": 0,
+        "state": {
+          "enabled": false,
+          "activation_tick": 0
+        },
+        "payload_hex": "5000000000"
+      }
+    ]
+  },
+  "whole_writer_original_joins": [
+    {
+      "label": "false_control",
+      "actual_frame": 884,
+      "actual_context": 202,
+      "actual_sequence": 5315,
+      "actual_time": 1793271018.7194057,
+      "receipt_prewrite_context": 201,
+      "receipt_after_context": 202,
+      "receipt_prewrite_sequence": 5306,
+      "receipt_after_sequence": 5315,
+      "whole_S05_body_equals_receipt": false,
+      "parsed_S05_equal_after_writer_sequence_stamp": true,
+      "exact_record_payload_equals_receipt": true,
+      "only_record_is_target_F29": true
+    },
+    {
+      "label": "true_arm",
+      "actual_frame": 991,
+      "actual_context": 230,
+      "actual_sequence": 6133,
+      "actual_time": 1793271100.4688232,
+      "receipt_prewrite_context": 229,
+      "receipt_after_context": 230,
+      "receipt_prewrite_sequence": 6125,
+      "receipt_after_sequence": 6133,
+      "whole_S05_body_equals_receipt": false,
+      "parsed_S05_equal_after_writer_sequence_stamp": true,
+      "exact_record_payload_equals_receipt": true,
+      "only_record_is_target_F29": true
+    }
+  ],
+  "clock_distinction": "Receipt body_hex is prewriter and has sequence0. Its target record payload is exact; actual original after-context/after-sequence are authoritative. False884 is context202/seq5315 versus prewrite201/5306; true991 is context230/seq6133 versus prewrite229/6125. ActivationTick6132, stream sequence6133 and native latch6133 have separate roles; equality or units are not inferred.",
+  "native_report": {
+    "frame": 992,
+    "time": 1793271100.8265815,
+    "connection": 1,
+    "context": 356,
+    "events": [
+      2665
+    ],
+    "arguments": [],
+    "semantic": {
+      "serial": 2653942,
+      "subject_kind": 1,
+      "subject_key": "2000000011f35ec8",
+      "character_key": "2000000011f35ec8",
+      "team": 0,
+      "unknown10": "9fd48bbecdce2334",
+      "unknown18": "8caa61435cab2e62",
+      "unknown20": 0,
+      "unknown21": 1,
+      "unknown22": 0,
+      "sensor": {
+        "key": "ead551eb",
+        "family": 29,
+        "index": 23
+      },
+      "unknown48": 2166136261
+    },
+    "consumed_bits": 390,
+    "body_padding": 2,
+    "envelope_padding": 5
+  },
+  "negative_control": {
+    "pre_treatment_finish2665": 0,
+    "all_trace_exact_finish_reports": 1,
+    "false_control_frame": 884,
+    "false_control_state": {
+      "enabled": false,
+      "activation_tick": 0
+    },
+    "real_held_contact_and_eligible_latch": "A-contact/before-capture/false-control/held full native brackets all contacttrue/latch-1/tick0. Original039 follows actual false-control receipt; no MissionEnd before true arm.",
+    "no_universal_absence_claim": true
+  },
+  "native_brackets": {
+    "full_brackets": [
+      {
+        "path": "trigger-A-entry003.json",
+        "sha256": "6e7f466297eec7c20026409ac74e11a2c5690dfb86ab6433fcd5c53678d430c5",
+        "start": 1793270759.851632,
+        "end": 1793270759.9480348,
+        "enabled": false,
+        "last_sample": -1,
+        "activation_tick": 0,
+        "contact_bit": false,
+        "clock_gate": true,
+        "header": [
+          2160823361,
+          340,
+          2155873120
+        ],
+        "regular_pair": [
+          1476010009,
+          0,
+          2155874280
+        ],
+        "volume_pair": [
+          150609943,
+          244,
+          2155874290
+        ]
+      },
+      {
+        "path": "trigger-A-contact003.json",
+        "sha256": "7dbdd9b0df5ffbf9842b0475e706d85de9502f20d8d22cac1208e6cb36983466",
+        "start": 1793270921.8761272,
+        "end": 1793270921.9785001,
+        "enabled": false,
+        "last_sample": -1,
+        "activation_tick": 0,
+        "contact_bit": true,
+        "clock_gate": true,
+        "header": [
+          2160823361,
+          340,
+          2155873120
+        ],
+        "regular_pair": [
+          1476010009,
+          0,
+          2155874280
+        ],
+        "volume_pair": [
+          150609943,
+          244,
+          2155874290
+        ]
+      },
+      {
+        "path": "trigger-A-before-capture003.json",
+        "sha256": "9bed28fb08b726c7cd1879769ced47510b1b05863a41f5db5d7cb76bd88e78c2",
+        "start": 1793270984.7178025,
+        "end": 1793270984.827844,
+        "enabled": false,
+        "last_sample": -1,
+        "activation_tick": 0,
+        "contact_bit": true,
+        "clock_gate": true,
+        "header": [
+          2160823361,
+          340,
+          2155873120
+        ],
+        "regular_pair": [
+          1476010009,
+          0,
+          2155874280
+        ],
+        "volume_pair": [
+          150609943,
+          244,
+          2155874290
+        ]
+      },
+      {
+        "path": "trigger-A-false-control003.json",
+        "sha256": "1d1029fb5fc88b99dca4823ad3f2c2eb5e17d223adfa7f2ce5d1b5d733b291aa",
+        "start": 1793271019.0401704,
+        "end": 1793271019.1560018,
+        "enabled": false,
+        "last_sample": -1,
+        "activation_tick": 0,
+        "contact_bit": true,
+        "clock_gate": true,
+        "header": [
+          2160823361,
+          340,
+          2155873120
+        ],
+        "regular_pair": [
+          1476010009,
+          0,
+          2155874280
+        ],
+        "volume_pair": [
+          150609943,
+          244,
+          2155874290
+        ]
+      },
+      {
+        "path": "trigger-A-held003.json",
+        "sha256": "626b81cc7d5b0803e421978b0bab51c70dd3bdc1edebe643ce20de85032789b2",
+        "start": 1793271032.7792673,
+        "end": 1793271032.8780448,
+        "enabled": false,
+        "last_sample": -1,
+        "activation_tick": 0,
+        "contact_bit": true,
+        "clock_gate": true,
+        "header": [
+          2160823361,
+          340,
+          2155873120
+        ],
+        "regular_pair": [
+          1476010009,
+          0,
+          2155874280
+        ],
+        "volume_pair": [
+          150609943,
+          244,
+          2155874290
+        ]
+      },
+      {
+        "path": "trigger-after-natural-cleanup003.json",
+        "sha256": "c88e1f3f72e35ad7855a5c34d6688abc7d2187d08adf7bc3de4775f7c704bfd8",
+        "start": 1793271153.5012915,
+        "end": 1793271153.6087816,
+        "enabled": false,
+        "last_sample": 6133,
+        "activation_tick": 0,
+        "contact_bit": true,
+        "clock_gate": false,
+        "header": [
+          2160823361,
+          340,
+          2155873120
+        ],
+        "regular_pair": [
+          1476010009,
+          0,
+          2155874280
+        ],
+        "volume_pair": [
+          150609943,
+          244,
+          2155874290
+        ]
+      }
+    ],
+    "qualified_process": [
+      667,
+      144243360
+    ],
+    "qualified_Current": 72,
+    "owner_hardware_character_source_headers_stable": true,
+    "non_authority_sampled_cofactors_equal_across_five_contact_cleanup_files": [
+      "trigger-A-contact003.json",
+      "trigger-A-before-capture003.json",
+      "trigger-A-false-control003.json",
+      "trigger-A-held003.json",
+      "trigger-after-natural-cleanup003.json"
+    ],
+    "raw_fast_samples": 398,
+    "all_fast_samples_Current72_contact_bit1": true,
+    "fast_transitions": [
+      {
+        "start": 1793271100.3886483,
+        "end": 1793271100.3886976,
+        "state": {
+          "last_sample": -1,
+          "enabled": false,
+          "activation_tick": 0
+        }
+      },
+      {
+        "start": 1793271100.5702615,
+        "end": 1793271100.570441,
+        "state": {
+          "last_sample": 6133,
+          "enabled": true,
+          "activation_tick": 6132
+        }
+      },
+      {
+        "start": 1793271100.9338653,
+        "end": 1793271100.9340808,
+        "state": {
+          "last_sample": 6133,
+          "enabled": false,
+          "activation_tick": 0
+        }
+      }
+    ],
+    "fast_source_sha256": "71f446f86c7ad8ec2a24312866c1f5f2406adfcd1acb2251ebfe9da016a38f4d",
+    "native_reader_writes_calls_inputs": 0,
+    "fixed_address_scope": "Bounded by exact process/UUID/header/registered-source-pair checks and full same-owner native before/after observations; no read is extended past owner change."
+  },
+  "earned_fixture": {
+    "source_path": "epyc2:/home/nickgregory/d1-strikes-20261008/server/story-trials/lastarray169-earned-two-recovery-20261011/earned-finish-checkpoint1/server.sqlite",
+    "source_DB_sha256": "4de9f7b8f3781ab879bf2d4df81a073d581f531b2ffa1e1ac377108d59b8c932",
+    "projected_current_master": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P07-trigger-finish001/current-row4-master001.sqlite",
+    "projected_current_master_sha256": "d68ef2e28ea431d7406eea43412b3cd86515eec86d20166f7ddd030a88fd7eeb",
+    "original_and_projected_revision": 1734,
+    "original_and_projected_state_sha256": "aa26a0c3bd3910e8c35c1091162f1d7b5451efecfc2e7f5441836333959bae5a",
+    "original_and_projected_finish_state": {
+      "completed": false,
+      "defenseComplete": true,
+      "phase": "finish",
+      "recoveredGhosts": 3,
+      "pending": []
+    },
+    "independent_SQL_comparison": "Original earned DB, projected current master and closed runtime were queried mode=ro&immutable=1; quick_check OK/FK0. Exact first1734 game_events and1672 game_event_receipts count/hash agree in all three, not merely owner totals.",
+    "earned_prefix1734": {
+      "game_events": {
+        "count": 1734,
+        "sha256": "f775139be51e1cb6158ee4455c3c558ed37bdb4057133b25f9710c6c669f9143"
+      },
+      "game_event_receipts": {
+        "count": 1672,
+        "sha256": "bcdc812c30d60ee88487a190d39ce0aa4c20d4b9275de35fee662989d3adca38"
+      }
+    },
+    "disclosed_adaptation": "Single-tenant/current-store migration, disposable DisplayName, script metadata reload and observation restart, cold Current72 continuation and pre-contact exact F29false interception. This is an earned-prefix continuation, not a new full mission playthrough or earned travel claim.",
+    "private_constructor_correction": "Exact immutable generated-destination singleton local-auth binding is accepted only in private constructor/helper004; strict credential path and production auth remain unchanged. Initial credential-mode refusal made zero activity/field publications and remains preserved.",
+    "constructor_source_capsule_all8_hashes_verified": true,
+    "actual_constructor_captured_Director_and_original_strict_refusals": "Previously reviewed focused checks/read-only source capsule retained; no recompile or new auth interpretation by this review.",
+    "guarded_travel": "Known console-floor guard hop followed by ordinary walking established actual F58 player contact; no synthetic2665, second Square, combat or mission counter mutation."
+  },
+  "persisted_consequence": {
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-trigger-finish001/server/server.sqlite",
+    "bytes": 5799936,
+    "sha256": "02b2b8580ef7d14a96426864f7fe03bebd07b013e6db801f6e70ed58c58a5700",
+    "quick_check": "ok",
+    "foreign_key_violations": 0,
+    "revision": 1756,
+    "events": 1756,
+    "receipts": 1683,
+    "earned_prefix1734": {
+      "game_events": {
+        "count": 1734,
+        "sha256": "f775139be51e1cb6158ee4455c3c558ed37bdb4057133b25f9710c6c669f9143"
+      },
+      "game_event_receipts": {
+        "count": 1672,
+        "sha256": "bcdc812c30d60ee88487a190d39ce0aa4c20d4b9275de35fee662989d3adca38"
+      }
+    },
+    "new_events": [
+      {
+        "revision": 1735,
+        "event_id": "",
+        "type": "script.reloaded",
+        "data": null
+      },
+      {
+        "revision": 1736,
+        "event_id": "strike/observation/restart/activity-88caf5ab-5ab7-44b3-83ff-f37d0b39e26d",
+        "type": "strike.observation.restarted",
+        "data": null
+      },
+      {
+        "revision": 1737,
+        "event_id": "strike/6/2/1/72/scene.ready/array",
+        "type": "strike.scene.ready",
+        "data": {
+          "atUnixMilli": 1793270522478,
+          "epoch": 6,
+          "id": "array",
+          "index": 72,
+          "observationEpoch": 2,
+          "scene": "array"
+        }
+      },
+      {
+        "revision": 1738,
+        "event_id": "strike/6/2/1/72/scene.ready/array/0",
+        "type": "command.delivered",
+        "data": null
+      },
+      {
+        "revision": 1739,
+        "event_id": "strike/6/2/1/72/scene.ready/array/1",
+        "type": "command.delivered",
+        "data": null
+      },
+      {
+        "revision": 1740,
+        "event_id": "strike/6/2/1/72/scene.ready/array/2",
+        "type": "command.delivered",
+        "data": null
+      },
+      {
+        "revision": 1741,
+        "event_id": "strike/6/2/1/72/scene.ready/array/3",
+        "type": "command.delivered",
+        "data": null
+      },
+      {
+        "revision": 1742,
+        "event_id": "strike/6/2/1/72/scene.ready/array/4",
+        "type": "command.delivered",
+        "data": null
+      },
+      {
+        "revision": 1743,
+        "event_id": "strike/6/2/1/72/scene.ready/array/5",
+        "type": "command.delivered",
+        "data": null
+      },
+      {
+        "revision": 1744,
+        "event_id": "last-array/monitor/7/2/1/2/corridor-ambush/1",
+        "type": "last-array.monitor",
+        "data": {
+          "count": 0,
+          "epoch": 7,
+          "name": "corridor-ambush",
+          "observationEpoch": 2,
+          "revision": 2,
+          "scene": "array",
+          "sequence": 1
+        }
+      },
+      {
+        "revision": 1745,
+        "event_id": "last-array/monitor/7/2/1/2/outdoor/1",
+        "type": "last-array.monitor",
+        "data": {
+          "count": 0,
+          "epoch": 7,
+          "name": "outdoor",
+          "observationEpoch": 2,
+          "revision": 2,
+          "scene": "array",
+          "sequence": 1
+        }
+      },
+      {
+        "revision": 1746,
+        "event_id": "last-array/monitor/7/2/1/2/station/1",
+        "type": "last-array.monitor",
+        "data": {
+          "count": 0,
+          "epoch": 7,
+          "name": "station",
+          "observationEpoch": 2,
+          "revision": 2,
+          "scene": "array",
+          "sequence": 1
+        }
+      },
+      {
+        "revision": 1747,
+        "event_id": "last-array/monitor/7/2/1/2/guards/1",
+        "type": "last-array.monitor",
+        "data": {
+          "count": 1,
+          "epoch": 7,
+          "name": "guards",
+          "observationEpoch": 2,
+          "revision": 2,
+          "scene": "array",
+          "sequence": 1
+        }
+      },
+      {
+        "revision": 1748,
+        "event_id": "last-array/monitor/7/2/1/2/assault/1",
+        "type": "last-array.monitor",
+        "data": {
+          "count": 1,
+          "epoch": 7,
+          "name": "assault",
+          "observationEpoch": 2,
+          "revision": 2,
+          "scene": "array",
+          "sequence": 1
+        }
+      },
+      {
+        "revision": 1749,
+        "event_id": "last-array/monitor/7/2/1/2/assault/2",
+        "type": "last-array.monitor",
+        "data": {
+          "count": 0,
+          "epoch": 7,
+          "name": "assault",
+          "observationEpoch": 2,
+          "revision": 2,
+          "scene": "array",
+          "sequence": 2
+        }
+      },
+      {
+        "revision": 1750,
+        "event_id": "last-array/monitor/7/2/1/2/guards/2",
+        "type": "last-array.monitor",
+        "data": {
+          "count": 0,
+          "epoch": 7,
+          "name": "guards",
+          "observationEpoch": 2,
+          "revision": 2,
+          "scene": "array",
+          "sequence": 2
+        }
+      },
+      {
+        "revision": 1751,
+        "event_id": "strike/trigger-report/2000000011f35ec8/ead551eb/29/23/2653942",
+        "type": "strike.trigger",
+        "data": {
+          "atUnixMilli": 1793271100830,
+          "character": "2000000011f35ec8",
+          "epoch": 7,
+          "family": 29,
+          "index": 23,
+          "name": "finish_approach",
+          "observationEpoch": 2,
+          "registry": 3939848683,
+          "reportRole": 1,
+          "scene": "array",
+          "serial": 2653942
+        }
+      },
+      {
+        "revision": 1752,
+        "event_id": "strike/trigger-report/2000000011f35ec8/ead551eb/29/23/2653942/0",
+        "type": "command.delivered",
+        "data": null
+      },
+      {
+        "revision": 1753,
+        "event_id": "strike/trigger-report/2000000011f35ec8/ead551eb/29/23/2653942/1",
+        "type": "command.delivered",
+        "data": null
+      },
+      {
+        "revision": 1754,
+        "event_id": "strike/trigger-report/2000000011f35ec8/ead551eb/29/23/2653942/2",
+        "type": "command.delivered",
+        "data": null
+      },
+      {
+        "revision": 1755,
+        "event_id": "results-countdown",
+        "type": "mission.countdown.elapsed",
+        "data": null
+      },
+      {
+        "revision": 1756,
+        "event_id": "results-countdown/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    ],
+    "state": {
+      "completed": true,
+      "phase": "postgame",
+      "recoveredGhosts": 3,
+      "defenseComplete": true
+    }
+  },
+  "deployment": {
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-trigger-finish001/bin/d1-v2-server",
+    "bytes": 162487485,
+    "sha256": "db25179b1e7116316b82d0868a05a12970f7aa1b5f1cd09155d06b79ba495bb3",
+    "independently_rehashed_prior_to_this_metadata_export": true
+  },
+  "closure": {
+    "path": "evidence/closure001.json",
+    "sha256": "88ca16505da22b66aa34be25a84528c847e1cc05fbfb4dc6bc2146802b88068a",
+    "native_processes": [],
+    "containers": [
+      {
+        "name": "d1-visual-semantics-trigger-finish001-server",
+        "pid": 0,
+        "status": "exited"
+      },
+      {
+        "name": "d1-visual-semantics-trigger-finish001-client",
+        "pid": 0,
+        "status": "exited"
+      }
+    ],
+    "private_request_absent": true,
+    "profile_hashes_unchanged": {
+      "config.yml": "e41ef34560b684ed354a3e756aee8a6f073333a1c45bf725a339141b248a17cf",
+      "rpcn.yml": "d858bf16c531e95aff200857ee7b1d1dbd6ac1567c1c87fd1a6eee449ffe78f8"
+    },
+    "original_display_only_restored": true,
+    "assists_started": [],
+    "final_surface": "Activity Rewards; no Orbit-return claim."
+  },
+  "limits": [
+    "Joint Enabled+ordinary-stampedActivationTick terminal arm only; no isolated Enabled sufficiency, standalone ActivationTick, units/future-time scheduling/wrap or other trigger values/recipients.",
+    "No Source/F58/definition/sensor wrapper or sibling F16/F17 promotion.",
+    "Forward terminal effect only; ordinary false cleanup retains lastSample6133, so no full visualABA or independent false-after-completion effect.",
+    "Predicted static eligibility is separate from actual native report; this acceptance has both actual contact bit and fresh owned report.",
+    "Root independently judges pixels; no whole-screen/camera animation equality or exact wall-clock effect latency inferred.",
+    "Initial reader metadata-layer refusal and private auth refusal remain distinct preparation failures; no positive result is assigned to them."
+  ],
+  "source_and_immutable_owner_inputs": [
+    {
+      "path": "presentation/P07-trigger-enabled-source-plan001.json",
+      "bytes": 7280,
+      "sha256": "9da72b868799b70b34633bf244ae461300e0bb95d83afd2bcd94f60db1b45217"
+    },
+    {
+      "path": "presentation/P07-trigger-earned-finish-plan002.json",
+      "bytes": 9825,
+      "sha256": "f0ae472040e5e44c93e9ff3143bd7a8fd5b15ddd86e8495e67aa733edfeda773"
+    },
+    {
+      "path": "presentation/P07-trigger-native-source001/source-join001.json",
+      "bytes": 4135,
+      "sha256": "0213298e0f9009b91871ba1ae9043f33f11573a09a3e98253cabb23ea01b419a"
+    },
+    {
+      "path": "presentation/P07-trigger-constructor004-review-capsule.json",
+      "bytes": 3068,
+      "sha256": "886f97da685bb2b615d4ce84153a7b7358fa97de954cbc924f74a2d0f7b8fccd"
+    },
+    {
+      "path": "presentation/P07-trigger-offline004/serving-build004.json",
+      "bytes": 1108,
+      "sha256": "88ff6dedcdf9d259e9d64354b0bdbc551ab82cb022306c0b2e7ea013ac545069"
+    },
+    {
+      "path": "presentation/P07-trigger-result-seal001.json",
+      "bytes": 3450,
+      "sha256": "5f3f0eeb2b59c603f97fa1d29cb617ff175bd52490763a66191e2eecd8006ab1"
+    },
+    {
+      "path": "presentation/P07-trigger-enabled-result001.json",
+      "bytes": 8994,
+      "sha256": "361f725ff7abcc535536779236708e232b0fc9d874c37bf9e497fc270d062e76"
+    }
+  ],
+  "proof_archive": {
+    "host": "epyc2",
+    "root": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/trigger-finish001-independent-review001",
+    "files": 5,
+    "bytes": 97970,
+    "all_hashes_match": true,
+    "files0444_dirs0555": true,
+    "manifest": {
+      "reader003.py": {
+        "bytes": 12069,
+        "sha256": "2f2a0b663b4dbb7f205b3796194c1efcd65396322675d6bed5884b3ea80315d0"
+      },
+      "reader002.py": {
+        "bytes": 11446,
+        "sha256": "c0a6e7987e99e3137f46265270968964c1fefa5aefb5efd04f434c218c75eb14"
+      },
+      "metadata001.json": {
+        "bytes": 8199,
+        "sha256": "7acb0d2c0d072bf4b66572df36caa1e3cb127a6616efe3a5a5b0c673da516256"
+      },
+      "wire-native001.json": {
+        "bytes": 54837,
+        "sha256": "eb48b19985965920979ae53ff2981980ca8599f67fecc00d73e646c05f12d40d"
+      },
+      "reader001.py": {
+        "bytes": 11419,
+        "sha256": "976a720e067fcf661e011624b1654dba787dcb5ef9f25a85491e5b44ed6b93dc"
+      }
+    },
+    "authoritative_reader": "reader003.py",
+    "reader_notes": "Reader001 first refused a generic status=ok assumption; reader002 then refused prewriter body equality. Actual observed/written receipt statuses and original after metadata/target-record equality resolve those harness assumptions; both refused drafts are retained, no runtime/source evidence was changed."
+  },
+  "canonical_owner_status_edits": false,
+  "master_refresh": false,
+  "runtime_or_build_by_reviewer": false
+}

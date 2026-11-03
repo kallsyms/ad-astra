@@ -1,0 +1,190 @@
+"""UNVALIDATED DRAFT, stopped at user wind-down; never staged or executed.
+
+This partial integration is retained as text, not a runnable tool. It has not
+received the required target-image/helper-environment checks. The shared400
+helper is separately validated; that does not validate this Monitor adapter.
+"""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import re
+import sqlite3
+import time
+
+import entry186 as base
+
+LOAD_GATE_SHA = 'fd2769e77703e4ab91c5ccc5f7b98ab9097a4a329572528e0fd0225c56b7c006'
+
+
+def find_instance(text, database):
+    rows = re.findall(r'msg="mission fireteam peers reserved" instance_id=(\S+) session=\S+ participants=(\d+)', text)
+    candidates = {key for key,count in rows if 1 <= int(count) <= 2}
+    with sqlite3.connect('file:'+str(database)+'?mode=ro',uri=True) as db:
+        selected = []
+        for key in candidates:
+            row = db.execute('select state_json from game_instances where id=?',(key,)).fetchone()
+            if row:
+                state = json.loads(row[0])
+                if (state.get('activity')=='moon-patrol' and state.get('activity_hash')==1234230734
+                        and state.get('owner')=='pair-leader/pair-leader:generated-destination:titan-light8'):
+                    selected.append(key)
+    base.require(len(selected)==1,'exact paired Moon instance missing/ambiguous')
+    return selected[0]
+
+
+def event_window(text, instance):
+    pattern = (r'time=(\S+).*msg="public event deploy" instance='+re.escape(instance)
+               +r' site=moon_world/1/25211add/pf_event_countdown_dropship\[0\] occurrence=(\d+)')
+    rows = re.findall(pattern,text)
+    return dict(status='not_deployed_yet' if not rows else 'ordinary_reentry_needed',
+        deployments=[dict(time=t,occurrence=int(n)) for t,n in rows],
+        limit='A missed normal opportunity is not an identity failure or permission for a late field action.')
+
+
+def selected_identity(sample):
+    keys = ('index','row','character','guardian','bit44','source_word4c')
+    return dict(process=sample['process'],world=sample['world'],current=sample['current'],
+                own={k:sample['own'][k] for k in keys},
+                other={k:sample['other'][k] for k in keys})
+
+
+def hold_players(who, sample, anchors, qualified):
+    identity = selected_identity(sample)
+    if who in anchors:
+        before = anchors[who]
+        base.require(identity['process']==before['process'] and identity['world']==before['world']
+                     and identity['current']==before['current'] and identity['own']==before['own']
+                     and {k:v for k,v in identity['other'].items() if k!='guardian'}
+                     == {k:v for k,v in before['other'].items() if k!='guardian'},
+                     'qualified own/selected loading identity drifted')
+    anchors[who] = identity
+    if who in qualified:
+        base.require(sample['ready'] and identity['other']['guardian']==qualified[who],
+                     'qualified remote owner drifted while loading')
+    if sample['ready']:
+        qualified[who] = identity['other']['guardian']
+
+
+class Window(base.Window):
+    def gate_module(self):
+        path = base.RAM/'tools/rpcs3_load_gate.py'
+        base.require(hashlib.sha256(path.read_bytes()).hexdigest()==LOAD_GATE_SHA,
+                     'frozen shared loading helper differs')
+        spec = importlib.util.spec_from_file_location('monitor_load400',path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    def environment(self, who):
+        values = json.loads((base.RAM/who/'runtime-env.json').read_text())
+        values['PYTHONPATH'] = '/run/tools'
+        return ['env']+[key+'='+str(value) for key,value in sorted(values.items())]
+
+    def capture(self, who, label):
+        self.command(who,label,['python3',base.CONTROL,'screenshot',
+            self.guest+'/'+label+'.png','--full-screen'])
+
+    def await_loading(self, runtime_path):
+        gate = self.gate_module()
+        trace = Path(base.RUNTIME['server']['trace'])
+        actual = json.loads(self.command(None,'trace-mount-inspect',
+            ['docker','inspect',base.RUNTIME['server']['cid']]).stdout)[0]
+        mounts = [r for r in actual['Mounts'] if r['Destination']=='/run/active-traces']
+        base.require(len(mounts)==1 and trace==Path(mounts[0]['Source'])/'decrypted_bap.jsonl',
+                     'loading trace is not this actual server mount')
+        started = time.monotonic()
+        deadline = started+120
+        photos = {who:float('-inf') for who in base.CLIENTS}
+
+        def camera(who):
+            row = base.CLIENTS[who]
+            records = []
+            result = dict(status='pending',records=records)
+            def observe():
+                base.require(not self.abort.is_set(),'other required loading observation refused')
+                data = self.command(who,'normal-loading-'+str(self.sequence),
+                    self.environment(who)+['python3','-c',gate.OBSERVE,str(row['pid'])])
+                sample = json.loads(data.stdout)
+                if time.monotonic()-photos[who]>=10:
+                    self.capture(who,'loading-original-'+str(self.sequence))
+                    photos[who] = time.monotonic()
+                return sample
+            try:
+                result.update(gate.wait_for_playable(observe,
+                    lambda:gate.ordinary_traffic(trace,row['ip']),
+                    (row['pid'],row['start']),8,records,
+                    seconds=min(120,max(.001,deadline-time.monotonic())),
+                    sleep=lambda seconds:self.abort.wait(seconds)))
+                return who,result
+            except BaseException as error:
+                self.fail()
+                result.update(status='refused',error=repr(error))
+                raise
+            finally:
+                (self.directory/(who+'-normal-loading.json')).write_text(json.dumps(result,indent=2)+'\n')
+        with ThreadPoolExecutor(2) as pool:
+            cameras = dict(pool.map(camera,base.CLIENTS))
+
+        # Full player/source qualification is still185. Only the retained190
+        # initial absent remote owner may settle inside the SAME120s budget.
+        anchors,qualified = {},{}
+        while True:
+            base.require(time.monotonic()<deadline,'full paired loading budget expired before guardian qualification')
+            samples = {}
+            for who,row in base.CLIENTS.items():
+                label = 'initial-players-'+str(self.sequence)
+                path = self.guest+'/'+label+'.json'
+                data = self.command(who,label,['python3','/run/helpers/loading_guard190.py',
+                    '--pid',str(row['pid']),'--start',str(row['start']),
+                    '--character',hex(row['character']),'--other-character',hex(row['other']),
+                    '--output',path])
+                sample = json.loads(data.stdout)
+                hold_players(who,sample,anchors,qualified)
+                samples[who] = sample
+            if all(row['ready'] for row in samples.values()):
+                break
+            for who in base.CLIENTS:
+                if time.monotonic()-photos[who]>=10:
+                    self.capture(who,'initial-owner-original-'+str(self.sequence))
+                    photos[who] = time.monotonic()
+            time.sleep(.3)
+        base.require(time.monotonic()<=deadline,'paired guardian observation completed beyond normal loading budget')
+        text = base.SERVER_LOG.read_text()
+        instance = find_instance(text,base.ROOT/'server/working.sqlite')
+        result = dict(status='both_full_guardians_ready',instance=instance,
+            runtime_sha256=hashlib.sha256(runtime_path.read_bytes()).hexdigest(),
+            camera_admission=cameras,players=samples,identities=anchors,
+            elapsed_seconds=time.monotonic()-started,source_window=event_window(text,instance),
+            field_writes=0,inputs=0,
+            limit='Normal loading only.185/186 full field guards/deadlines remain separate.')
+        (self.directory/'ready.json').write_text(json.dumps(result,indent=2)+'\n')
+        return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--runtime',type=Path,required=True)
+    parser.add_argument('--label',required=True)
+    args = parser.parse_args()
+    runtime = json.loads(args.runtime.read_text())
+    base.configure_runtime(runtime)
+    window = Window(args.label)
+    try:
+        window.preflight_deployment()
+        result = window.await_loading(args.runtime)
+        print(json.dumps(dict(status=result['status'],instance=result['instance'],
+            ready=str(window.directory/'ready.json'),source_window=result['source_window'])))
+    except BaseException as error:
+        first = window.first_refusal if window.first_refusal is not None else time.monotonic()
+        closed = base.close_owned(runtime,first)
+        (base.ROOT/'setup'/('loading245-refusal-'+str(time.time_ns())+'.json')).write_text(
+            json.dumps(dict(error=repr(error),closure=closed),indent=2)+'\n')
+        raise
+
+
+if __name__=='__main__':
+    main()

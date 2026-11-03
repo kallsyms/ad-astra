@@ -196,7 +196,7 @@ func TestSignOnHandlerLiveExpiry(t *testing.T) {
 		srv := New(Config{
 			SignOn: signon.Options{RetailRoot: retail, RefreshSeconds: 123,
 				ServerTime: time.Unix(1, 0), SessionExpires: time.Unix(2, 0)},
-			IssueLocalLogin: func(_ context.Context, expires time.Time) ([]byte, error) {
+			IssueLocalLogin: func(_ context.Context, _ net.IP, expires time.Time) ([]byte, error) {
 				issuedExpiry = expires
 				return credential, nil
 			},

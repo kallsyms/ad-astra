@@ -1,0 +1,1605 @@
+{
+  "experiment_id": "eq-armor-routing-002",
+  "result": "qualified_five_native_slot_selections_and_scoped_installed_armor_associations",
+  "semantic_cases": [
+    {
+      "id": "equipment.native.armor.chest.equipped_key",
+      "source_ids": [
+        "sym_67d90697646fa775d59b6407",
+        "sym_41ea5fcad9374958d6da491a",
+        "sym_2babb6e7cd76cc453aba458e",
+        "eqenum_a340e8e041bf2abe9ca0",
+        "eqenum_fe7dd9794f7f1f4ced32"
+      ],
+      "result": "qualified_causal_joint_selection",
+      "claim": "Actual native Equip selects the alternate owned Chest Armor in slot 3, then actual native Equip restores the original. The native drawer and equipped tooltip/icon agree with request/success contexts, selected/world equipment keys and consistent DB snapshots.",
+      "limit": "Owned menu selection and bucket/slot association in this Titan context. No independent raw BucketHash mutation, public API delivery, other class eligibility or roster/peer route claim.",
+      "experiment_id": "eq-armor-routing-002",
+      "evidence": "eq-armor-routing-002-result.json"
+    },
+    {
+      "id": "equipment.native.armor.gauntlets.equipped_key",
+      "source_ids": [
+        "sym_67d90697646fa775d59b6407",
+        "sym_41ea5fcad9374958d6da491a",
+        "sym_2babb6e7cd76cc453aba458e",
+        "eqenum_94a6b5b5a3f6921a0af1",
+        "eqenum_175d8a8288a67f552cdf"
+      ],
+      "result": "qualified_causal_joint_selection",
+      "claim": "Actual native Equip selects the alternate owned Gauntlets in slot 2, then actual native Equip restores the original. The native drawer and equipped tooltip/icon agree with request/success contexts, selected/world equipment keys and consistent DB snapshots.",
+      "limit": "Owned menu selection and bucket/slot association in this Titan context. No independent raw BucketHash mutation, public API delivery, other class eligibility or roster/peer route claim.",
+      "experiment_id": "eq-armor-routing-002",
+      "evidence": "eq-armor-routing-002-result.json"
+    },
+    {
+      "id": "equipment.native.armor.legs.equipped_key",
+      "source_ids": [
+        "sym_67d90697646fa775d59b6407",
+        "sym_41ea5fcad9374958d6da491a",
+        "sym_2babb6e7cd76cc453aba458e",
+        "eqenum_ae9b9a705c7da284b489",
+        "eqenum_3ea2a45b673c5d6e29b8"
+      ],
+      "result": "qualified_causal_joint_selection",
+      "claim": "Actual native Equip selects the alternate owned Leg Armor in slot 4, then actual native Equip restores the original. The native drawer and equipped tooltip/icon agree with request/success contexts, selected/world equipment keys and consistent DB snapshots.",
+      "limit": "Owned menu selection and bucket/slot association in this Titan context. No independent raw BucketHash mutation, public API delivery, other class eligibility or roster/peer route claim.",
+      "experiment_id": "eq-armor-routing-002",
+      "evidence": "eq-armor-routing-002-result.json"
+    },
+    {
+      "id": "equipment.native.armor.class_item.equipped_key",
+      "source_ids": [
+        "sym_67d90697646fa775d59b6407",
+        "sym_41ea5fcad9374958d6da491a",
+        "sym_2babb6e7cd76cc453aba458e",
+        "eqenum_a902370a3f4311ee57ab",
+        "eqenum_79ceff7cad5066faa8e2"
+      ],
+      "result": "qualified_causal_joint_selection",
+      "claim": "Actual native Equip selects the alternate owned Titan Mark in slot 5, then actual native Equip restores the original. The native drawer and equipped tooltip/icon agree with request/success contexts, selected/world equipment keys and consistent DB snapshots.",
+      "limit": "Owned menu selection and bucket/slot association in this Titan context. No independent raw BucketHash mutation, public API delivery, other class eligibility or roster/peer route claim.",
+      "experiment_id": "eq-armor-routing-002",
+      "evidence": "eq-armor-routing-002-result.json"
+    },
+    {
+      "id": "equipment.native.armor.helmet.equipped_key",
+      "source_ids": [
+        "sym_67d90697646fa775d59b6407",
+        "sym_41ea5fcad9374958d6da491a",
+        "sym_2babb6e7cd76cc453aba458e",
+        "eqenum_78e55b4ac89bea2d68ab",
+        "eqenum_aec555d22084f84bfd51"
+      ],
+      "result": "qualified_causal_joint_selection",
+      "claim": "Actual native Equip selects the alternate owned Helmet in slot 1, then actual native Equip restores the original. The native drawer and equipped tooltip/icon agree with request/success contexts, selected/world equipment keys and consistent DB snapshots.",
+      "limit": "Owned menu selection and bucket/slot association in this Titan context. No independent raw BucketHash mutation, public API delivery, other class eligibility or roster/peer route claim. The held helmet mode hides the helmet on the avatar; no visible head-model claim.",
+      "experiment_id": "eq-armor-routing-002",
+      "evidence": "eq-armor-routing-002-result.json"
+    },
+    {
+      "id": "equipment.definition.armor.installed_visual_association",
+      "source_ids": [
+        "sym_5532dba3d31f795521876a39",
+        "sym_2838e1a7c5a57cc3037f922d",
+        "sym_a9644bc9023f9397f446d986"
+      ],
+      "result": "qualified_observational_association",
+      "claim": "Exact installed classHash 0 arrangement entries and default palette resolution agree with original world chest, gauntlet, leg and Titan Mark records. Native selection changes those body regions and native reversion restores them.",
+      "limit": "Joint installed model/palette association. Key, kind, arrangement and three palette indices co-vary; no independent art-index or dye scalar causality, mutable-world consumer proof, class-specific arrangement branch or scalar fallback claim. Helmet model is hidden and excluded.",
+      "experiment_id": "eq-armor-routing-002",
+      "evidence": "eq-armor-routing-002-result.json"
+    },
+    {
+      "id": "equipment.definition.armor.titan_label_association",
+      "source_ids": [
+        "sym_26260a865f5aed9bc0ca78d4",
+        "sym_0d49b94730cec4d1118bb2ee"
+      ],
+      "result": "qualified_observational_association",
+      "claim": "The exact installed armor definitions have ClassType 0 and native tooltips identify Helmet, Gauntlets, Chest Armor, Leg Armor and Titan Mark. Scoutmail helmet/gauntlet/leg descriptions explicitly mention Titan armor; both class items say Titan Mark and are normally equipped by the retained Titan.",
+      "limit": "Installed definition/class/type-text association only. ClassType is held at 0, and native labels are independently looked up by the client. No causal ClassType field, other class rejection, public API delivery, TypeName cost/reward policy or general eligibility proof.",
+      "experiment_id": "eq-armor-routing-002",
+      "evidence": "eq-armor-routing-002-result.json"
+    }
+  ],
+  "source_ids": [
+    "eqenum_175d8a8288a67f552cdf",
+    "eqenum_3ea2a45b673c5d6e29b8",
+    "eqenum_78e55b4ac89bea2d68ab",
+    "eqenum_79ceff7cad5066faa8e2",
+    "eqenum_94a6b5b5a3f6921a0af1",
+    "eqenum_a340e8e041bf2abe9ca0",
+    "eqenum_a902370a3f4311ee57ab",
+    "eqenum_ae9b9a705c7da284b489",
+    "eqenum_aec555d22084f84bfd51",
+    "eqenum_fe7dd9794f7f1f4ced32",
+    "sym_0d49b94730cec4d1118bb2ee",
+    "sym_26260a865f5aed9bc0ca78d4",
+    "sym_2838e1a7c5a57cc3037f922d",
+    "sym_2babb6e7cd76cc453aba458e",
+    "sym_41ea5fcad9374958d6da491a",
+    "sym_5532dba3d31f795521876a39",
+    "sym_67d90697646fa775d59b6407",
+    "sym_a9644bc9023f9397f446d986"
+  ],
+  "context": {
+    "character": "titan-light8",
+    "class": "Titan",
+    "level": 20,
+    "light": 1,
+    "client_pid": 178433,
+    "main_session": "main-251dc361-c453-4252-9971-8234f2fb0b8e",
+    "connection_index": 4,
+    "effective_audio": "Verified Null, held. Same custom RPCS3 binary, Vulkan and LLVM PPU/SPU. No audio claim.",
+    "held_state": "Rank/progressions, Titan appearance and helmet mode, weapons/talents, non-target equipment, shader, currency, discovery and settled profile. The second baseline includes four disclosed carried grants.",
+    "profile_sha256": "2fae7f81a48d0c8b71fc7ad30e93789eb35323a026fcae7a3b5d0fdb58b82e9a"
+  },
+  "source_contract": "armor-source-contract.json",
+  "pairs": [
+    {
+      "name": "chest",
+      "slot": 3,
+      "A_key": "60000019d457a789",
+      "B_key": "60000019d42416a6",
+      "snapshots": [
+        "eq-armor-chest-001/A.json",
+        "eq-armor-chest-001/B.json",
+        "eq-armor-chest-001/A2.json"
+      ],
+      "database_A_to_B": [
+        {
+          "path": "/character_equipment/3/item_id",
+          "before": "60000019d457a789",
+          "after": "60000019d42416a6"
+        },
+        {
+          "path": "/character_equipment/3/updated_at",
+          "before": "2026-10-27T04:47:51.019046326Z",
+          "after": "2026-10-27T07:19:36.285667659Z"
+        },
+        {
+          "path": "/items/5/container",
+          "before": "backpack",
+          "after": "equipped"
+        },
+        {
+          "path": "/items/5/updated_at",
+          "before": "2026-10-26T23:51:46.610866144Z",
+          "after": "2026-10-27T07:19:36.285667659Z"
+        },
+        {
+          "path": "/items/6/container",
+          "before": "equipped",
+          "after": "backpack"
+        },
+        {
+          "path": "/items/6/updated_at",
+          "before": "2026-10-27T04:47:51.019046326Z",
+          "after": "2026-10-27T07:19:36.285667659Z"
+        }
+      ],
+      "database_A_to_A2": [
+        {
+          "path": "/character_equipment/3/updated_at",
+          "before": "2026-10-27T04:47:51.019046326Z",
+          "after": "2026-10-27T07:21:00.002070409Z"
+        },
+        {
+          "path": "/items/5/updated_at",
+          "before": "2026-10-26T23:51:46.610866144Z",
+          "after": "2026-10-27T07:21:00.002070409Z"
+        },
+        {
+          "path": "/items/6/updated_at",
+          "before": "2026-10-27T04:47:51.019046326Z",
+          "after": "2026-10-27T07:21:00.002070409Z"
+        }
+      ],
+      "world_equipment_A_to_B": [
+        {
+          "path": "/3/0/0",
+          "before": 6917529138577778569,
+          "after": 6917529138574399142
+        },
+        {
+          "path": "/3/0/1",
+          "before": 32979,
+          "after": 32968
+        },
+        {
+          "path": "/3/0/3",
+          "before": 32965,
+          "after": 32957
+        },
+        {
+          "path": "/3/0/5/0/0/1",
+          "before": 33335,
+          "after": 33311
+        },
+        {
+          "path": "/3/0/5/1/0/1",
+          "before": 33336,
+          "after": 33312
+        },
+        {
+          "path": "/3/0/5/2/0/1",
+          "before": 33337,
+          "after": 33313
+        }
+      ],
+      "world_equipment_A_equals_A2": true,
+      "world_full_body_A_equals_A2": true,
+      "selected_equipment_A_to_B": [
+        {
+          "path": "/3/0",
+          "before": 6917529138577778569,
+          "after": 6917529138574399142
+        }
+      ],
+      "selected_equipment_A_equals_A2": true,
+      "selected_full_body_A_equals_A2": true,
+      "baseline_frames": {
+        "selected": 5503,
+        "world": 5502
+      },
+      "actions": [
+        {
+          "request_frame": 6207,
+          "context": 680,
+          "payload_hex": "019360000019d42416a600",
+          "success_frame": 6210,
+          "publications": [
+            {
+              "frame_order": 6208,
+              "token": "30d274d2",
+              "parent_type": 0,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 6,
+              "flags": 0,
+              "body_bytes": 1576,
+              "body_sha256": "ee0416c1f6220799b3f66c028b7aed569b9c0f60ff20d22743b8a9c78b243376"
+            },
+            {
+              "frame_order": 6209,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 64,
+              "flags": 0,
+              "body_bytes": 7247,
+              "body_sha256": "955127304de47b235c331e2ea871394f1a3732dfe5eae83427e715f79d55760e"
+            },
+            {
+              "frame_order": 6209,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 64,
+              "flags": 0,
+              "body_bytes": 163,
+              "body_sha256": "d17607e76f4a607d8ca5b068dc381022b69b41648211e712892d40df3b106c1d"
+            },
+            {
+              "frame_order": 6209,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 64,
+              "flags": 0,
+              "body_bytes": 771,
+              "body_sha256": "1e29dffe785afd0fa55c401962631aaf5407b9fb0bb6e397dfc87b4d860dce9a"
+            },
+            {
+              "frame_order": 6209,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 64,
+              "flags": 0,
+              "body_bytes": 4099,
+              "body_sha256": "889e4330bcf9598200277aa8efb33daadb5a987b4e40a043a771f7f29af01484"
+            }
+          ]
+        },
+        {
+          "request_frame": 6245,
+          "context": 698,
+          "payload_hex": "019360000019d457a78900",
+          "success_frame": 6248,
+          "publications": [
+            {
+              "frame_order": 6246,
+              "token": "30d274d2",
+              "parent_type": 0,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 7,
+              "flags": 0,
+              "body_bytes": 1576,
+              "body_sha256": "4b86d30e231cd27c6e8708ef05ddc6a8cafbfb8390e96fdf36a976cb5019e8c9"
+            },
+            {
+              "frame_order": 6247,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 65,
+              "flags": 0,
+              "body_bytes": 7247,
+              "body_sha256": "955127304de47b235c331e2ea871394f1a3732dfe5eae83427e715f79d55760e"
+            },
+            {
+              "frame_order": 6247,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 65,
+              "flags": 0,
+              "body_bytes": 163,
+              "body_sha256": "dce92faa2cd10eb6b36790a18d18ff4a60e8ded41f13bf986bf6b58206eda3b8"
+            },
+            {
+              "frame_order": 6247,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 65,
+              "flags": 0,
+              "body_bytes": 771,
+              "body_sha256": "1e29dffe785afd0fa55c401962631aaf5407b9fb0bb6e397dfc87b4d860dce9a"
+            },
+            {
+              "frame_order": 6247,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 65,
+              "flags": 0,
+              "body_bytes": 4099,
+              "body_sha256": "889e4330bcf9598200277aa8efb33daadb5a987b4e40a043a771f7f29af01484"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "gauntlets",
+      "slot": 2,
+      "A_key": "60000019d42416a5",
+      "B_key": "60000019d457b33e",
+      "snapshots": [
+        "eq-armor-routing-002/A.json",
+        "eq-armor-routing-002/gauntlets-B.json",
+        "eq-armor-routing-002/gauntlets-A2.json"
+      ],
+      "database_A_to_B": [
+        {
+          "path": "/character_equipment/2/item_id",
+          "before": "60000019d42416a5",
+          "after": "60000019d457b33e"
+        },
+        {
+          "path": "/character_equipment/2/updated_at",
+          "before": "2026-10-26T23:51:46.610866144Z",
+          "after": "2026-10-27T07:22:37.735774525Z"
+        },
+        {
+          "path": "/items/3/container",
+          "before": "equipped",
+          "after": "backpack"
+        },
+        {
+          "path": "/items/3/updated_at",
+          "before": "2026-10-26T23:51:46.610866144Z",
+          "after": "2026-10-27T07:22:37.735774525Z"
+        },
+        {
+          "path": "/items/33/container",
+          "before": "backpack",
+          "after": "equipped"
+        },
+        {
+          "path": "/items/33/updated_at",
+          "before": "2026-10-27T07:21:58.768840795Z",
+          "after": "2026-10-27T07:22:37.735774525Z"
+        }
+      ],
+      "database_A_to_A2": [
+        {
+          "path": "/character_equipment/2/updated_at",
+          "before": "2026-10-26T23:51:46.610866144Z",
+          "after": "2026-10-27T07:23:11.003190783Z"
+        },
+        {
+          "path": "/items/3/updated_at",
+          "before": "2026-10-26T23:51:46.610866144Z",
+          "after": "2026-10-27T07:23:11.003190783Z"
+        },
+        {
+          "path": "/items/33/updated_at",
+          "before": "2026-10-27T07:21:58.768840795Z",
+          "after": "2026-10-27T07:23:11.003190783Z"
+        }
+      ],
+      "world_equipment_A_to_B": [
+        {
+          "path": "/2/0/0",
+          "before": 6917529138574399141,
+          "after": 6917529138577781566
+        },
+        {
+          "path": "/2/0/1",
+          "before": 32966,
+          "after": 32975
+        },
+        {
+          "path": "/2/0/3",
+          "before": 32956,
+          "after": 32961
+        },
+        {
+          "path": "/2/0/5/0/0/1",
+          "before": 33308,
+          "after": 33323
+        },
+        {
+          "path": "/2/0/5/1/0/1",
+          "before": 33309,
+          "after": 33324
+        },
+        {
+          "path": "/2/0/5/2/0/1",
+          "before": 33310,
+          "after": 33325
+        }
+      ],
+      "world_equipment_A_equals_A2": true,
+      "world_full_body_A_equals_A2": true,
+      "selected_equipment_A_to_B": [
+        {
+          "path": "/2/0",
+          "before": 6917529138574399141,
+          "after": 6917529138577781566
+        }
+      ],
+      "selected_equipment_A_equals_A2": true,
+      "selected_full_body_A_equals_A2": true,
+      "baseline_frames": {
+        "selected": 6280,
+        "world": 6279
+      },
+      "actions": [
+        {
+          "request_frame": 6297,
+          "context": 719,
+          "payload_hex": "019360000019d457b33e00",
+          "success_frame": 6300,
+          "publications": [
+            {
+              "frame_order": 6298,
+              "token": "30d274d2",
+              "parent_type": 0,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 12,
+              "flags": 0,
+              "body_bytes": 1576,
+              "body_sha256": "e32979e145ce96080b556c9763394c8479648778dfbfd57da7a9fdcf7568d9d3"
+            },
+            {
+              "frame_order": 6299,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 70,
+              "flags": 0,
+              "body_bytes": 7247,
+              "body_sha256": "242f20e5dacd3d5f4bb40e6076a50af2c123ee9de0b34f24a921289f3800f377"
+            },
+            {
+              "frame_order": 6299,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 70,
+              "flags": 0,
+              "body_bytes": 163,
+              "body_sha256": "3acff3d88d95a1a96cc22b7a90f2fd861b5c7097cfa80e6ff4ad29ee1ae25dd4"
+            },
+            {
+              "frame_order": 6299,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 70,
+              "flags": 0,
+              "body_bytes": 771,
+              "body_sha256": "1e29dffe785afd0fa55c401962631aaf5407b9fb0bb6e397dfc87b4d860dce9a"
+            },
+            {
+              "frame_order": 6299,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 70,
+              "flags": 0,
+              "body_bytes": 4099,
+              "body_sha256": "889e4330bcf9598200277aa8efb33daadb5a987b4e40a043a771f7f29af01484"
+            }
+          ]
+        },
+        {
+          "request_frame": 6315,
+          "context": 727,
+          "payload_hex": "019360000019d42416a500",
+          "success_frame": 6318,
+          "publications": [
+            {
+              "frame_order": 6316,
+              "token": "30d274d2",
+              "parent_type": 0,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 13,
+              "flags": 0,
+              "body_bytes": 1576,
+              "body_sha256": "4b86d30e231cd27c6e8708ef05ddc6a8cafbfb8390e96fdf36a976cb5019e8c9"
+            },
+            {
+              "frame_order": 6317,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 71,
+              "flags": 0,
+              "body_bytes": 7247,
+              "body_sha256": "242f20e5dacd3d5f4bb40e6076a50af2c123ee9de0b34f24a921289f3800f377"
+            },
+            {
+              "frame_order": 6317,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 71,
+              "flags": 0,
+              "body_bytes": 163,
+              "body_sha256": "dce92faa2cd10eb6b36790a18d18ff4a60e8ded41f13bf986bf6b58206eda3b8"
+            },
+            {
+              "frame_order": 6317,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 71,
+              "flags": 0,
+              "body_bytes": 771,
+              "body_sha256": "1e29dffe785afd0fa55c401962631aaf5407b9fb0bb6e397dfc87b4d860dce9a"
+            },
+            {
+              "frame_order": 6317,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 71,
+              "flags": 0,
+              "body_bytes": 4099,
+              "body_sha256": "889e4330bcf9598200277aa8efb33daadb5a987b4e40a043a771f7f29af01484"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "legs",
+      "slot": 4,
+      "A_key": "60000019d42416a7",
+      "B_key": "60000019d457b33f",
+      "snapshots": [
+        "eq-armor-routing-002/gauntlets-A2.json",
+        "eq-armor-routing-002/legs-B.json",
+        "eq-armor-routing-002/legs-A2.json"
+      ],
+      "database_A_to_B": [
+        {
+          "path": "/character_equipment/4/item_id",
+          "before": "60000019d42416a7",
+          "after": "60000019d457b33f"
+        },
+        {
+          "path": "/character_equipment/4/updated_at",
+          "before": "2026-10-26T23:51:46.610866144Z",
+          "after": "2026-10-27T07:23:44.441606729Z"
+        },
+        {
+          "path": "/items/7/container",
+          "before": "equipped",
+          "after": "backpack"
+        },
+        {
+          "path": "/items/7/updated_at",
+          "before": "2026-10-26T23:51:46.610866144Z",
+          "after": "2026-10-27T07:23:44.441606729Z"
+        },
+        {
+          "path": "/items/34/container",
+          "before": "backpack",
+          "after": "equipped"
+        },
+        {
+          "path": "/items/34/updated_at",
+          "before": "2026-10-27T07:21:59.269104169Z",
+          "after": "2026-10-27T07:23:44.441606729Z"
+        }
+      ],
+      "database_A_to_A2": [
+        {
+          "path": "/character_equipment/4/updated_at",
+          "before": "2026-10-26T23:51:46.610866144Z",
+          "after": "2026-10-27T07:24:19.535612664Z"
+        },
+        {
+          "path": "/items/7/updated_at",
+          "before": "2026-10-26T23:51:46.610866144Z",
+          "after": "2026-10-27T07:24:19.535612664Z"
+        },
+        {
+          "path": "/items/34/updated_at",
+          "before": "2026-10-27T07:21:59.269104169Z",
+          "after": "2026-10-27T07:24:19.535612664Z"
+        }
+      ],
+      "world_equipment_A_to_B": [
+        {
+          "path": "/4/0/0",
+          "before": 6917529138574399143,
+          "after": 6917529138577781567
+        },
+        {
+          "path": "/4/0/1",
+          "before": 32974,
+          "after": 32989
+        },
+        {
+          "path": "/4/0/3",
+          "before": 32960,
+          "after": 32975
+        },
+        {
+          "path": "/4/0/5/0/0/1",
+          "before": 33320,
+          "after": 33365
+        },
+        {
+          "path": "/4/0/5/1/0/1",
+          "before": 33321,
+          "after": 33366
+        },
+        {
+          "path": "/4/0/5/2/0/1",
+          "before": 33322,
+          "after": 33367
+        }
+      ],
+      "world_equipment_A_equals_A2": true,
+      "world_full_body_A_equals_A2": true,
+      "selected_equipment_A_to_B": [
+        {
+          "path": "/4/0",
+          "before": 6917529138574399143,
+          "after": 6917529138577781567
+        }
+      ],
+      "selected_equipment_A_equals_A2": true,
+      "selected_full_body_A_equals_A2": true,
+      "baseline_frames": {
+        "selected": 6317,
+        "world": 6316
+      },
+      "actions": [
+        {
+          "request_frame": 6333,
+          "context": 735,
+          "payload_hex": "019360000019d457b33f00",
+          "success_frame": 6336,
+          "publications": [
+            {
+              "frame_order": 6334,
+              "token": "30d274d2",
+              "parent_type": 0,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 14,
+              "flags": 0,
+              "body_bytes": 1576,
+              "body_sha256": "39cdca9a2b6a918210799626210039d60d603170f60b7df59b8c88a22b8b21ae"
+            },
+            {
+              "frame_order": 6335,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 72,
+              "flags": 0,
+              "body_bytes": 7247,
+              "body_sha256": "242f20e5dacd3d5f4bb40e6076a50af2c123ee9de0b34f24a921289f3800f377"
+            },
+            {
+              "frame_order": 6335,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 72,
+              "flags": 0,
+              "body_bytes": 163,
+              "body_sha256": "7b8be79fd9f86ec7b8897686663e33998593ab9a39c2ad880ae1ca7f17ab6c21"
+            },
+            {
+              "frame_order": 6335,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 72,
+              "flags": 0,
+              "body_bytes": 771,
+              "body_sha256": "1e29dffe785afd0fa55c401962631aaf5407b9fb0bb6e397dfc87b4d860dce9a"
+            },
+            {
+              "frame_order": 6335,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 72,
+              "flags": 0,
+              "body_bytes": 4099,
+              "body_sha256": "889e4330bcf9598200277aa8efb33daadb5a987b4e40a043a771f7f29af01484"
+            }
+          ]
+        },
+        {
+          "request_frame": 6351,
+          "context": 743,
+          "payload_hex": "019360000019d42416a700",
+          "success_frame": 6354,
+          "publications": [
+            {
+              "frame_order": 6352,
+              "token": "30d274d2",
+              "parent_type": 0,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 15,
+              "flags": 0,
+              "body_bytes": 1576,
+              "body_sha256": "4b86d30e231cd27c6e8708ef05ddc6a8cafbfb8390e96fdf36a976cb5019e8c9"
+            },
+            {
+              "frame_order": 6353,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 73,
+              "flags": 0,
+              "body_bytes": 7247,
+              "body_sha256": "242f20e5dacd3d5f4bb40e6076a50af2c123ee9de0b34f24a921289f3800f377"
+            },
+            {
+              "frame_order": 6353,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 73,
+              "flags": 0,
+              "body_bytes": 163,
+              "body_sha256": "dce92faa2cd10eb6b36790a18d18ff4a60e8ded41f13bf986bf6b58206eda3b8"
+            },
+            {
+              "frame_order": 6353,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 73,
+              "flags": 0,
+              "body_bytes": 771,
+              "body_sha256": "1e29dffe785afd0fa55c401962631aaf5407b9fb0bb6e397dfc87b4d860dce9a"
+            },
+            {
+              "frame_order": 6353,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 73,
+              "flags": 0,
+              "body_bytes": 4099,
+              "body_sha256": "889e4330bcf9598200277aa8efb33daadb5a987b4e40a043a771f7f29af01484"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "class_item",
+      "slot": 5,
+      "A_key": "60000019d42416a8",
+      "B_key": "60000019d457b340",
+      "snapshots": [
+        "eq-armor-routing-002/legs-A2.json",
+        "eq-armor-routing-002/class-B.json",
+        "eq-armor-routing-002/class-A2.json"
+      ],
+      "database_A_to_B": [
+        {
+          "path": "/character_equipment/5/item_id",
+          "before": "60000019d42416a8",
+          "after": "60000019d457b340"
+        },
+        {
+          "path": "/character_equipment/5/updated_at",
+          "before": "2026-10-26T23:51:46.610866144Z",
+          "after": "2026-10-27T07:25:01.822315272Z"
+        },
+        {
+          "path": "/items/8/container",
+          "before": "equipped",
+          "after": "backpack"
+        },
+        {
+          "path": "/items/8/updated_at",
+          "before": "2026-10-26T23:51:46.610866144Z",
+          "after": "2026-10-27T07:25:01.822315272Z"
+        },
+        {
+          "path": "/items/35/container",
+          "before": "backpack",
+          "after": "equipped"
+        },
+        {
+          "path": "/items/35/updated_at",
+          "before": "2026-10-27T07:21:59.769385035Z",
+          "after": "2026-10-27T07:25:01.822315272Z"
+        }
+      ],
+      "database_A_to_A2": [
+        {
+          "path": "/character_equipment/5/updated_at",
+          "before": "2026-10-26T23:51:46.610866144Z",
+          "after": "2026-10-27T07:25:35.221966308Z"
+        },
+        {
+          "path": "/items/8/updated_at",
+          "before": "2026-10-26T23:51:46.610866144Z",
+          "after": "2026-10-27T07:25:35.221966308Z"
+        },
+        {
+          "path": "/items/35/updated_at",
+          "before": "2026-10-27T07:21:59.769385035Z",
+          "after": "2026-10-27T07:25:35.221966308Z"
+        }
+      ],
+      "world_equipment_A_to_B": [
+        {
+          "path": "/5/0/0",
+          "before": 6917529138574399144,
+          "after": 6917529138577781568
+        },
+        {
+          "path": "/5/0/1",
+          "before": 32970,
+          "after": 32982
+        },
+        {
+          "path": "/5/0/3",
+          "before": 32958,
+          "after": 32968
+        },
+        {
+          "path": "/5/0/5/0/0/1",
+          "before": 33314,
+          "after": 33344
+        },
+        {
+          "path": "/5/0/5/1/0/1",
+          "before": 33315,
+          "after": 33345
+        },
+        {
+          "path": "/5/0/5/2/0/1",
+          "before": 33316,
+          "after": 33346
+        }
+      ],
+      "world_equipment_A_equals_A2": true,
+      "world_full_body_A_equals_A2": true,
+      "selected_equipment_A_to_B": [
+        {
+          "path": "/5/0",
+          "before": 6917529138574399144,
+          "after": 6917529138577781568
+        }
+      ],
+      "selected_equipment_A_equals_A2": true,
+      "selected_full_body_A_equals_A2": true,
+      "baseline_frames": {
+        "selected": 6353,
+        "world": 6352
+      },
+      "actions": [
+        {
+          "request_frame": 6371,
+          "context": 752,
+          "payload_hex": "019360000019d457b34000",
+          "success_frame": 6374,
+          "publications": [
+            {
+              "frame_order": 6372,
+              "token": "30d274d2",
+              "parent_type": 0,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 16,
+              "flags": 0,
+              "body_bytes": 1576,
+              "body_sha256": "ee702c7f46cdcd2911ce86d8af35f01034ccd19f7178dae559b30715ecb65802"
+            },
+            {
+              "frame_order": 6373,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 74,
+              "flags": 0,
+              "body_bytes": 7247,
+              "body_sha256": "242f20e5dacd3d5f4bb40e6076a50af2c123ee9de0b34f24a921289f3800f377"
+            },
+            {
+              "frame_order": 6373,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 74,
+              "flags": 0,
+              "body_bytes": 163,
+              "body_sha256": "50859b64e55bde8016830ecf9b096cf8b592cd6878b0437f12278969f63295fe"
+            },
+            {
+              "frame_order": 6373,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 74,
+              "flags": 0,
+              "body_bytes": 771,
+              "body_sha256": "1e29dffe785afd0fa55c401962631aaf5407b9fb0bb6e397dfc87b4d860dce9a"
+            },
+            {
+              "frame_order": 6373,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 74,
+              "flags": 0,
+              "body_bytes": 4099,
+              "body_sha256": "889e4330bcf9598200277aa8efb33daadb5a987b4e40a043a771f7f29af01484"
+            }
+          ]
+        },
+        {
+          "request_frame": 6389,
+          "context": 760,
+          "payload_hex": "019360000019d42416a800",
+          "success_frame": 6392,
+          "publications": [
+            {
+              "frame_order": 6390,
+              "token": "30d274d2",
+              "parent_type": 0,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 17,
+              "flags": 0,
+              "body_bytes": 1576,
+              "body_sha256": "4b86d30e231cd27c6e8708ef05ddc6a8cafbfb8390e96fdf36a976cb5019e8c9"
+            },
+            {
+              "frame_order": 6391,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 75,
+              "flags": 0,
+              "body_bytes": 7247,
+              "body_sha256": "242f20e5dacd3d5f4bb40e6076a50af2c123ee9de0b34f24a921289f3800f377"
+            },
+            {
+              "frame_order": 6391,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 75,
+              "flags": 0,
+              "body_bytes": 163,
+              "body_sha256": "dce92faa2cd10eb6b36790a18d18ff4a60e8ded41f13bf986bf6b58206eda3b8"
+            },
+            {
+              "frame_order": 6391,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 75,
+              "flags": 0,
+              "body_bytes": 771,
+              "body_sha256": "1e29dffe785afd0fa55c401962631aaf5407b9fb0bb6e397dfc87b4d860dce9a"
+            },
+            {
+              "frame_order": 6391,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 75,
+              "flags": 0,
+              "body_bytes": 4099,
+              "body_sha256": "889e4330bcf9598200277aa8efb33daadb5a987b4e40a043a771f7f29af01484"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "helmet",
+      "slot": 1,
+      "A_key": "60000019d42416a4",
+      "B_key": "60000019d457b33d",
+      "snapshots": [
+        "eq-armor-routing-002/class-A2.json",
+        "eq-armor-routing-002/helmet-B.json",
+        "eq-armor-routing-002/helmet-A2.json"
+      ],
+      "database_A_to_B": [
+        {
+          "path": "/character_equipment/1/item_id",
+          "before": "60000019d42416a4",
+          "after": "60000019d457b33d"
+        },
+        {
+          "path": "/character_equipment/1/updated_at",
+          "before": "2026-10-26T23:51:46.610866144Z",
+          "after": "2026-10-27T07:26:19.869594109Z"
+        },
+        {
+          "path": "/items/2/container",
+          "before": "equipped",
+          "after": "backpack"
+        },
+        {
+          "path": "/items/2/updated_at",
+          "before": "2026-10-26T23:51:46.610866144Z",
+          "after": "2026-10-27T07:26:19.869594109Z"
+        },
+        {
+          "path": "/items/32/container",
+          "before": "backpack",
+          "after": "equipped"
+        },
+        {
+          "path": "/items/32/updated_at",
+          "before": "2026-10-27T07:21:58.268752619Z",
+          "after": "2026-10-27T07:26:19.869594109Z"
+        }
+      ],
+      "database_A_to_A2": [
+        {
+          "path": "/character_equipment/1/updated_at",
+          "before": "2026-10-26T23:51:46.610866144Z",
+          "after": "2026-10-27T07:26:55.619662829Z"
+        },
+        {
+          "path": "/items/2/updated_at",
+          "before": "2026-10-26T23:51:46.610866144Z",
+          "after": "2026-10-27T07:26:55.619662829Z"
+        },
+        {
+          "path": "/items/32/updated_at",
+          "before": "2026-10-27T07:21:58.268752619Z",
+          "after": "2026-10-27T07:26:55.619662829Z"
+        }
+      ],
+      "world_equipment_A_to_B": [
+        {
+          "path": "/1/0/0",
+          "before": 6917529138574399140,
+          "after": 6917529138577781565
+        },
+        {
+          "path": "/1/0/1",
+          "before": 32972,
+          "after": 32985
+        },
+        {
+          "path": "/1/0/3",
+          "before": 32959,
+          "after": 32971
+        },
+        {
+          "path": "/1/0/5/0/0/1",
+          "before": 33317,
+          "after": 33353
+        },
+        {
+          "path": "/1/0/5/1/0/1",
+          "before": 33318,
+          "after": 33354
+        },
+        {
+          "path": "/1/0/5/2/0/1",
+          "before": 33319,
+          "after": 33355
+        }
+      ],
+      "world_equipment_A_equals_A2": true,
+      "world_full_body_A_equals_A2": true,
+      "selected_equipment_A_to_B": [
+        {
+          "path": "/1/0",
+          "before": 6917529138574399140,
+          "after": 6917529138577781565
+        }
+      ],
+      "selected_equipment_A_equals_A2": true,
+      "selected_full_body_A_equals_A2": true,
+      "baseline_frames": {
+        "selected": 6391,
+        "world": 6390
+      },
+      "actions": [
+        {
+          "request_frame": 6411,
+          "context": 770,
+          "payload_hex": "019360000019d457b33d00",
+          "success_frame": 6414,
+          "publications": [
+            {
+              "frame_order": 6412,
+              "token": "30d274d2",
+              "parent_type": 0,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 18,
+              "flags": 0,
+              "body_bytes": 1576,
+              "body_sha256": "9f2a2a507cc229856b507a188e0308402c30885c684309b80aa8681feec57812"
+            },
+            {
+              "frame_order": 6413,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 76,
+              "flags": 0,
+              "body_bytes": 7247,
+              "body_sha256": "242f20e5dacd3d5f4bb40e6076a50af2c123ee9de0b34f24a921289f3800f377"
+            },
+            {
+              "frame_order": 6413,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 76,
+              "flags": 0,
+              "body_bytes": 163,
+              "body_sha256": "7a8c1e82736e0a379e9b470d86df12bfa735e75b277f5218b450bc051c0a647c"
+            },
+            {
+              "frame_order": 6413,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 76,
+              "flags": 0,
+              "body_bytes": 771,
+              "body_sha256": "1e29dffe785afd0fa55c401962631aaf5407b9fb0bb6e397dfc87b4d860dce9a"
+            },
+            {
+              "frame_order": 6413,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 76,
+              "flags": 0,
+              "body_bytes": 4099,
+              "body_sha256": "889e4330bcf9598200277aa8efb33daadb5a987b4e40a043a771f7f29af01484"
+            }
+          ]
+        },
+        {
+          "request_frame": 6429,
+          "context": 778,
+          "payload_hex": "019360000019d42416a400",
+          "success_frame": 6432,
+          "publications": [
+            {
+              "frame_order": 6430,
+              "token": "30d274d2",
+              "parent_type": 0,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 19,
+              "flags": 0,
+              "body_bytes": 1576,
+              "body_sha256": "4b86d30e231cd27c6e8708ef05ddc6a8cafbfb8390e96fdf36a976cb5019e8c9"
+            },
+            {
+              "frame_order": 6431,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 77,
+              "flags": 0,
+              "body_bytes": 7247,
+              "body_sha256": "242f20e5dacd3d5f4bb40e6076a50af2c123ee9de0b34f24a921289f3800f377"
+            },
+            {
+              "frame_order": 6431,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 77,
+              "flags": 0,
+              "body_bytes": 163,
+              "body_sha256": "dce92faa2cd10eb6b36790a18d18ff4a60e8ded41f13bf986bf6b58206eda3b8"
+            },
+            {
+              "frame_order": 6431,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 77,
+              "flags": 0,
+              "body_bytes": 771,
+              "body_sha256": "1e29dffe785afd0fa55c401962631aaf5407b9fb0bb6e397dfc87b4d860dce9a"
+            },
+            {
+              "frame_order": 6431,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 77,
+              "flags": 0,
+              "body_bytes": 4099,
+              "body_sha256": "889e4330bcf9598200277aa8efb33daadb5a987b4e40a043a771f7f29af01484"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "wire_contract": "World equipment has twenty records. Armor slots 1/2/3/4/5 correspond to Helmet/Gauntlets/Chest Armor/Leg Armor/Titan Mark. Each normal Equip changes one slot key, raw kind, arrangement and three palette colors. Arrangement and palette values are signed 16-bit indices encoded with 0x8000 bias; held pattern -1 encodes as 32767. Dye channels and unused pairs are held. No physical or stat units are inferred. Selected equipment changes only the matching slot key.",
+  "restoration": "Each pair restores the complete world resource body and complete selected equipped-key fragment exactly; normal envelopes/context/sequence change. Each pair DB A-to-A2 differs only at its two item UpdatedAt values and one equipment UpdatedAt. Definitions/talents, balances, selected references and all other snapshot state return. Four grants remain in the prepared fixture after the second baseline.",
+  "input_qualification": [
+    "Each carried tooltip is visually checked for the correct name, category and Equip prompt before Cross. Each native reversal is equally qualified.",
+    "Ordinary drawer icons can disappear immediately after a normal equip publication. Circle to Orbit and Start to a fresh Character view re-establish the icon/tooltip surface. No stale tooltip is treated as an action result.",
+    "Bounded cursor corrections are retained: 512 still Scoutmail, 513 Lightmail; 517 Strength, 518 Lightmail; 544 Artifacts, 545 Titan Mark; 555 Gauntlets, 556 Helmet. 522 shows a loading avatar, while 523 independently shows the settled restored model."
+  ],
+  "preparation_receipt_correction": "Initial armor-helmet-unearned-grant request used the wrong JSON shape and was rejected by strict decode with unknown field FixtureGrant. Receipt says db_committed false and whole_inventory_write_completed false. No mutation or retry was inferred. Four separately named corrected requests used the established action=FixtureGrant contract and each independently records successful DB commit and whole publication.",
+  "native_evidence": {
+    "path": "cases/eq-armor-routing-002/armor-evidence.json",
+    "frozen_trace": {
+      "path": "/run/evidence/cases/eq-armor-routing-002/frozen-bap.jsonl",
+      "bytes": 6449845,
+      "sha256": "fbc0fd96bff6b9ab31bd3534dc1fda04fafb0e3e3e8a38a52d91353857baf44e"
+    },
+    "schema_sha256": "ae40cb9034cbc7bcf0681d298704136a0e824e86af3de5064cb553dfae0f4fd0",
+    "catalog_sha256": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96"
+  },
+  "screenshots": [
+    {
+      "path": "client/510-armor-preflight-Character-open/002-wait.png",
+      "sha256": "5428e248ffb416237338e8413a0c7f82ddb47143797984246fd48a1aeaa69be7"
+    },
+    {
+      "path": "client/511-armor-Scoutmail-chest-hover/002-wait.png",
+      "sha256": "1264a5731fce58fbb89c82fc0e0c7a8016a6ca13c6335caa9450655f0f5991ee"
+    },
+    {
+      "path": "client/512-armor-Lightmail-chest-carried-hover/002-wait.png",
+      "sha256": "1ae8a02d2c4dc706f24cb435ed7b3ab5ca50a1a49e827f5ceb8e56e83e899119"
+    },
+    {
+      "path": "client/513-armor-Lightmail-chest-carried-correct/002-wait.png",
+      "sha256": "69fb366975de898ff6f8b8c0beeeb98438eeaa3befa16b2988e946d6de218d91"
+    },
+    {
+      "path": "client/514-armor-Lightmail-chest-native-equip/002-wait.png",
+      "sha256": "3939aca3425ae04226fce2a17570b509fe23ede4e9d32a19cdc1a71327aed500"
+    },
+    {
+      "path": "client/515-armor-chest-B-orbit/002-wait.png",
+      "sha256": "110334b3e09b8ede082d3f085efbe510f6cc9ec906442163cfbda012b2dadc2d"
+    },
+    {
+      "path": "client/516-armor-chest-B-Character/002-wait.png",
+      "sha256": "908e4a71380665d64e13d85ffe642dc818272210dc9504f175f91c5ee5e86dd3"
+    },
+    {
+      "path": "client/517-armor-Lightmail-chest-equipped-hover/002-wait.png",
+      "sha256": "3b73b3cc897c6d93f912c803c9f9fcacbdfcd9049eae39683407b1d37c39b4d0"
+    },
+    {
+      "path": "client/518-armor-Lightmail-chest-equipped-correct/002-wait.png",
+      "sha256": "2eca4c2810ef2659f08830b89fc83713d0033eced8d66cae0837acd873f40ce5"
+    },
+    {
+      "path": "client/519-armor-Scoutmail-chest-carried-hover/002-wait.png",
+      "sha256": "306d17045fb7dcab8cfb81302ce25588ada69f68662385882dacacac427c6038"
+    },
+    {
+      "path": "client/520-armor-Scoutmail-chest-native-reversion/002-wait.png",
+      "sha256": "ac2704a755638d1d506878084e758d8a0dfb6ad28e5a0d71f9d9d12e059e3ee6"
+    },
+    {
+      "path": "client/521-armor-chest-restored-orbit/002-wait.png",
+      "sha256": "5db4e9b67a1f3797b1e3063b2216c2a27ed3f801845f8bb771eada8a061e525c"
+    },
+    {
+      "path": "client/522-armor-chest-restored-Character/002-wait.png",
+      "sha256": "dfed520dde906e36ef3282570cf50483fd9195fa9ae16c7750a040d8e3fcc214"
+    },
+    {
+      "path": "client/523-armor-Scoutmail-chest-restored-hover/002-wait.png",
+      "sha256": "f35d5e15f1435bd9cb0ad9e9fdccb303e9865e1a94cbabda6e82e6016dde4257"
+    },
+    {
+      "path": "client/524-armor-Lightmail-gauntlets-hover/002-wait.png",
+      "sha256": "47ee1d803badbb08526bc7383c7286fc4f505bd693025b5a42809faeba6f0b10"
+    },
+    {
+      "path": "client/525-armor-Scoutmail-gauntlets-carried-hover/002-wait.png",
+      "sha256": "8737916bad7b1f5f5fe27e95a94b33da08fe9065baa2215029a21a6a36328280"
+    },
+    {
+      "path": "client/526-armor-Scoutmail-gauntlets-native-equip/002-wait.png",
+      "sha256": "7f3fc8fd10ad2334e9ff5310ccbc75a7ae01b619e5072f8b0e9c711009c8aec6"
+    },
+    {
+      "path": "client/527-armor-gauntlets-B-orbit/002-wait.png",
+      "sha256": "709bfb24e0c1d6f68f3f5c7f25b341714e7aacd099a821439db95c360d46b0f9"
+    },
+    {
+      "path": "client/528-armor-gauntlets-B-Character/002-wait.png",
+      "sha256": "cdcc582049ad7a10e61669cd448956d77416129796df57828a4d00677ff9b6d6"
+    },
+    {
+      "path": "client/529-armor-Scoutmail-gauntlets-equipped-hover/002-wait.png",
+      "sha256": "2a319b9f6a77af8e791a3c88f044890b4d95019ede9dc4127111bada590a0f7d"
+    },
+    {
+      "path": "client/530-armor-Lightmail-gauntlets-carried-hover/002-wait.png",
+      "sha256": "dbd8f09a86669bbf533dcc886de7cb2cec68a4dffac9bb606af8a32ccb5a9989"
+    },
+    {
+      "path": "client/531-armor-Lightmail-gauntlets-native-reversion/002-wait.png",
+      "sha256": "1f16d20eadbe4608a075a547909ac08f1f4ef2da7edd9cd8ced5716082b3ef12"
+    },
+    {
+      "path": "client/532-armor-legs-A-orbit/002-wait.png",
+      "sha256": "ae35bcd57c4594c1383a14bcebaac81f315a39478543035063dd71537c38667e"
+    },
+    {
+      "path": "client/533-armor-legs-A-Character/002-wait.png",
+      "sha256": "e4089be80069fd6c6c461916b0efee76d83ca93434042e0f262e1e2a5b37351d"
+    },
+    {
+      "path": "client/534-armor-Lightmail-legs-hover/002-wait.png",
+      "sha256": "0b473700e87924bfd381288e698436279f48307b126d978895ffd59e352d3c9c"
+    },
+    {
+      "path": "client/535-armor-Scoutmail-legs-carried-hover/002-wait.png",
+      "sha256": "8a1d75d4d5bc73a5ac8bf46e1c8d1c9e67964196b0ed2db19b08f796373a5a3c"
+    },
+    {
+      "path": "client/536-armor-Scoutmail-legs-native-equip/002-wait.png",
+      "sha256": "82e7715aedecb467a2481608e492c2a39ffb274c7460223b5e707aaf29bd422c"
+    },
+    {
+      "path": "client/537-armor-legs-B-orbit/002-wait.png",
+      "sha256": "07c0502cf05e7831133577c55a4cb0544cc45760bf4b96dbd57a51cf2204bde2"
+    },
+    {
+      "path": "client/538-armor-legs-B-Character/002-wait.png",
+      "sha256": "69667e31f84dc87df16defadd7631bd31aa8968543e0af6f5537d60a78e92741"
+    },
+    {
+      "path": "client/539-armor-Scoutmail-legs-equipped-hover/002-wait.png",
+      "sha256": "0c05cd423cbc5a95f218814797209efbe3f6b8c4d943307fde4b7efb75c59740"
+    },
+    {
+      "path": "client/540-armor-Lightmail-legs-carried-hover/002-wait.png",
+      "sha256": "ee47dbfa89b650a9e86340084c511b60e4e0df1dd6f2e7d7931da6a9c5ea5b18"
+    },
+    {
+      "path": "client/541-armor-Lightmail-legs-native-reversion/002-wait.png",
+      "sha256": "8d019d71c5bbe73111e4c7d04028a5396b19647d14d83a578311f6fda603b87c"
+    },
+    {
+      "path": "client/542-armor-class-A-orbit/002-wait.png",
+      "sha256": "d80154c3171d7baea4397dc0669202e82cc4de28fca345088735fcc6c8ac90d0"
+    },
+    {
+      "path": "client/543-armor-class-A-Character/002-wait.png",
+      "sha256": "d875e39f3f8bb241f69eb199eb9d9c88a62ef656fb4907820d00093d05672674"
+    },
+    {
+      "path": "client/544-armor-MarkRisen-hover/002-wait.png",
+      "sha256": "983d2058154939b4f3eb5f3fe87cbc1f72bbedb1680b5907d3e7cd668e492db4"
+    },
+    {
+      "path": "client/545-armor-MarkRisen-hover-correct/002-wait.png",
+      "sha256": "c17b766f731983a112e4bc45e3724c3390559a19581c08c77e6eca7ccaeb9deb"
+    },
+    {
+      "path": "client/546-armor-MarkHistory-carried-hover/002-wait.png",
+      "sha256": "e8cd69b38d5519e89760aed0343f14e6a45d6569a2d5448df11c965e20ba681f"
+    },
+    {
+      "path": "client/547-armor-MarkHistory-native-equip/002-wait.png",
+      "sha256": "6f949cc1c6db0ff4f319b1f8feb8416e998f0b5c4f3b289f52ef3f8cdb1d1554"
+    },
+    {
+      "path": "client/548-armor-class-B-orbit/002-wait.png",
+      "sha256": "6e4514a34394c673e1a2576e9803a57c12f23485b93c0d1532adbba14d466e97"
+    },
+    {
+      "path": "client/549-armor-class-B-Character/002-wait.png",
+      "sha256": "dd801c355b37a3e8d5036f494c550b6a2ba20bd06d1319e47d3e462ce2b10bd6"
+    },
+    {
+      "path": "client/550-armor-MarkHistory-equipped-hover/002-wait.png",
+      "sha256": "02b4874fa6c44c1d669a04882714811915d66990095beb3524c14bd71cc6f117"
+    },
+    {
+      "path": "client/551-armor-MarkRisen-carried-hover/002-wait.png",
+      "sha256": "82a2a2868232653075c7b7efc3dc5aa54ff231062e72bf38132d887c4946eebf"
+    },
+    {
+      "path": "client/552-armor-MarkRisen-native-reversion/002-wait.png",
+      "sha256": "9a2b0f4a416e0f9867dc45c8536022f3c1ccb07698f414e3ceee82856a15f623"
+    },
+    {
+      "path": "client/553-armor-helmet-A-orbit/002-wait.png",
+      "sha256": "c6036e51b7a4ea136346191ac10f128253a35158dde538d63fa497c339cef9cb"
+    },
+    {
+      "path": "client/554-armor-helmet-A-Character/002-wait.png",
+      "sha256": "d7126efe0b4c90fcdaf3162eca8e5cd8381f07af38914b40d9cc0930161041a3"
+    },
+    {
+      "path": "client/555-armor-Lightmail-helmet-hover/002-wait.png",
+      "sha256": "66bfad284bfab6a5a64b6628a4baaf5b798b188e65f648c6dacb26ce508dcce3"
+    },
+    {
+      "path": "client/556-armor-Lightmail-helmet-hover-correct/002-wait.png",
+      "sha256": "ec1d8f5429086467d63a478d2d6317b91179f7874571eac09f9a609d426e90f5"
+    },
+    {
+      "path": "client/557-armor-Scoutmail-helmet-carried-hover/002-wait.png",
+      "sha256": "dbf91942137cb4d260ff498eaf5291194e5c2286d3b0316285b55b7f3f6b9719"
+    },
+    {
+      "path": "client/558-armor-Scoutmail-helmet-native-equip/002-wait.png",
+      "sha256": "e71f58430f99130c7db283a48bb3485598ac0a73517db5bdcb1a199781db2d20"
+    },
+    {
+      "path": "client/559-armor-helmet-B-orbit/002-wait.png",
+      "sha256": "60490832873698cb4924bb560100d8c6890b174d743e5c85748455a994dcb438"
+    },
+    {
+      "path": "client/560-armor-helmet-B-Character/002-wait.png",
+      "sha256": "bf173c80657336d79d5e1e2f57a9356c6dd2b7171970d14fb03932782648d5ef"
+    },
+    {
+      "path": "client/561-armor-Scoutmail-helmet-equipped-hover/002-wait.png",
+      "sha256": "05192f383eddded49e0e7ddfdab2a756bff8dda732d194473fdfb9d4086063d6"
+    },
+    {
+      "path": "client/562-armor-Scoutmail-helmet-equipped-correct/002-wait.png",
+      "sha256": "0ffad51a2a98e52305e1ae91d238b36dd19690f92cd46444ad401bb4ce0e1f86"
+    },
+    {
+      "path": "client/563-armor-Lightmail-helmet-carried-hover/002-wait.png",
+      "sha256": "58c3cbb59cf175a91dfaec79567a0811e77cb8153bc175c17086194d98a2818b"
+    },
+    {
+      "path": "client/564-armor-Lightmail-helmet-native-reversion/002-wait.png",
+      "sha256": "8886f5f769c318963062b655aeccceb992d03a0f17e0fa859e67b76ba2fe3b87"
+    },
+    {
+      "path": "client/565-armor-restored-orbit/002-wait.png",
+      "sha256": "db9f0fb0caa880f012bfcb92e8b3306bf48da327547270a27689c51febfff4ed"
+    },
+    {
+      "path": "client/566-armor-restored-Character/002-wait.png",
+      "sha256": "89ca828662c4b678a1869ec776df3829cff7bd3c060f54e66c26803011547f6d"
+    }
+  ],
+  "key_originals": {
+    "chest": [
+      "511-armor-Scoutmail-chest-hover",
+      "513-armor-Lightmail-chest-carried-correct",
+      "518-armor-Lightmail-chest-equipped-correct",
+      "519-armor-Scoutmail-chest-carried-hover",
+      "523-armor-Scoutmail-chest-restored-hover"
+    ],
+    "gauntlets": [
+      "524-armor-Lightmail-gauntlets-hover",
+      "525-armor-Scoutmail-gauntlets-carried-hover",
+      "529-armor-Scoutmail-gauntlets-equipped-hover",
+      "530-armor-Lightmail-gauntlets-carried-hover"
+    ],
+    "legs": [
+      "534-armor-Lightmail-legs-hover",
+      "535-armor-Scoutmail-legs-carried-hover",
+      "539-armor-Scoutmail-legs-equipped-hover",
+      "540-armor-Lightmail-legs-carried-hover"
+    ],
+    "class_item": [
+      "545-armor-MarkRisen-hover-correct",
+      "546-armor-MarkHistory-carried-hover",
+      "550-armor-MarkHistory-equipped-hover",
+      "551-armor-MarkRisen-carried-hover"
+    ],
+    "helmet": [
+      "556-armor-Lightmail-helmet-hover-correct",
+      "557-armor-Scoutmail-helmet-carried-hover",
+      "562-armor-Scoutmail-helmet-equipped-correct",
+      "563-armor-Lightmail-helmet-carried-hover"
+    ],
+    "restored_model": "566-armor-restored-Character"
+  },
+  "limits": [
+    "Five native selection routes are qualified individually; no whole inventory, whole class eligibility or API-delivery promotion.",
+    "Body designs and colors visibly change together. Rendering artifacts limit material/RGB accuracy; the installed association remains observational.",
+    "Native helmet slot/icon/name changes are clear, while its avatar model is hidden by held helmet mode.",
+    "The snapshot helper excludes progression_json. Its final raw hash equals the held pre-block profile hash, and no profile mutation was requested in this block.",
+    "No additional behavior or naming fix is inferred from these successful cases."
+  ]
+}

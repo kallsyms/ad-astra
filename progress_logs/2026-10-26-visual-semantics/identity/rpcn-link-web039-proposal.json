@@ -1,0 +1,80 @@
+{
+  "id": "identity-rpcn-link-online-id-web039",
+  "date": "2026-10-31",
+  "status": "New exact-field observational recipient proposed by reusing closed037 original; not an inheritance from misassigned311",
+  "source_id": "sym_1eec72cece290ef0e87d7246",
+  "current_symbol": "identity.RPCNLink.OnlineID",
+  "canonical_case": "identity::identity.name.account",
+  "owner_pointer": "identity/inventory.json#/rows/43",
+  "frozen_catalog_record": {
+    "id": "sym_1eec72cece290ef0e87d7246",
+    "language": "go",
+    "kind": "struct_field",
+    "location": {
+      "file": "v2/internal/identity/client.go",
+      "line": 23,
+      "column": 2,
+      "end_line": 23
+    },
+    "package": "identity",
+    "owner": "RPCNLink",
+    "name": "OnlineID",
+    "type": "string",
+    "tag": "`json:\"online_id\"`",
+    "test": false,
+    "status": "unreviewed"
+  },
+  "frozen_owner_reference": "identity/ast-reconciliation.jsonl:1143",
+  "scope": "RPCNLink.OnlineID is visibly rendered as the linked RPCN account name on the actual Account page. Web recipient only.",
+  "source_and_visual_join": [
+    "The unchanged existing browser fixture stores a synthetic RPCN link with display-name Inventory Demo via accountservice.Store.link. Its issuer/user identity is test-issuer/demo; these are disposable fixture records, not live RPCN credentials.",
+    "accountservice.links selects issuer,external_id,display_name from aa_links for provider rpcn and scans display_name into the exact typed identity.RPCNLink.OnlineID field.",
+    "accountservice.home iterates those typed links and constructs choice{l.OnlineID,string(json.Marshal(l))}, placing it in the RPCN template collection.",
+    "home.html renders that collection with visible paragraph \u2713 {{.Label}} under Link RPCN and with option {{.Label}} in the RPCN-account selector. The choice label comes directly from this exact field.",
+    "The closed037 original visibly shows Inventory Demo in both specified widgets. All six current source files match the actual037 staged dependency manifest; these are the embedded real frontend and real server-side template, not fabricated browser HTML."
+  ],
+  "visual_reuse": {
+    "prior_result": "capacity-policy037-result.json",
+    "original": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/capacity-policy037/account-full-three.png",
+    "local_review": "/tmp/d1-capacity-policy037-account-full-three.png",
+    "original_sha256": "4b3437a3505de957dfec84b6536dce1ae4ea5ef15580a9a797940f40216bdcab",
+    "original_bytes": 114185,
+    "directly_viewed": true,
+    "fixture_exit_code": 0,
+    "new_runtime": false
+  },
+  "source_pins": [
+    {
+      "file": "v2/internal/identity/client.go",
+      "sha256": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860"
+    },
+    {
+      "file": "v2/internal/accountservice/server.go",
+      "sha256": "a3aee4a375d5281d141a583715d83143fbae1bbe6bc2c9c4c8d1e8dbd9ffd2dc"
+    },
+    {
+      "file": "v2/internal/accountservice/store.go",
+      "sha256": "9609b72559a6b8fba754ca12e547d691f4ab09b66d8f31d941a1e222dd8fefea"
+    },
+    {
+      "file": "v2/internal/accountservice/ui.go",
+      "sha256": "6d45bcf0181a785fc183a05b86560b9ddb436ceb45439b81ccec2f5578c4f937"
+    },
+    {
+      "file": "v2/internal/accountservice/home.html",
+      "sha256": "b5d42164fc493dba6cdb8b7404996bf54b0fcc75011e601096e1b30aa991360d"
+    },
+    {
+      "file": "v2/internal/accountservice/inventory_browser_test.go",
+      "sha256": "a253ee83eef39aeeb74276d15282a48df9b874f0385113104644e85a82c0b8c6"
+    }
+  ],
+  "limits": [
+    "Observational exact web template binding, not an isolated rename A/B/A or signed live RPCN ticket verification.",
+    "The fixture link name equals its game DB display name in037; this proposal relies on the exact typed links\u2192choice\u2192template path, never equal strings alone. Account.DisplayName uses a different path verified by034.",
+    "No native contact/self header, Session.localOnlineName, DirectorPeer.Name, ParticipationMember.DisplayName or rpcnauth.Identity.OnlineID acceptance.",
+    "No unique ownership claim from a human-facing label; issuer/user ID remain the identity keys."
+  ],
+  "source_id_correction_boundary": "name-source-id-correction038.json",
+  "ledger_handling": "The old311 Account.DisplayName scope is misattributed to this ID and must be removed/corrected explicitly. This is a separately reviewed OnlineID web recipient and must not be used to conceal that earlier mismatch."
+}

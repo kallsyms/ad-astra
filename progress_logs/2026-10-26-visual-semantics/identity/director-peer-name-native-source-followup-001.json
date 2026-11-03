@@ -1,0 +1,252 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "status": "source-only native candidate reader qualified; UI consumer unresolved",
+  "canonical_case": "presentation::DirectorPeer.Name",
+  "source_ids": {
+    "native_name": "sym_29ba57e3610e086fcde4bcc7",
+    "session_forwarder": "sym_edfc385f5db74426f900b5cc"
+  },
+  "scope": "Bounded exact Director status descriptor, reservation apply/getter, interface table and references. No emulator, DB mutation, packet change, visual acceptance or global absence claim.",
+  "source_associations": [
+    {
+      "file": "internal/bapwire/director.go",
+      "sha256": "f3768558f9ecb4ab33f7796aa499439438c5b91933c468fff07b9923a157c534"
+    },
+    {
+      "file": "v2/internal/bap/tower_instance.go",
+      "sha256": "09abc048953aa9ddf2f317fadf8f3c57e3637b3daeec6564ce53ed1328492be2"
+    },
+    {
+      "file": "v2/internal/bap/director_policy.go",
+      "sha256": "57334b18b6f17dff8da3eead5aeaa0154417aacf1aef4204b96f0eb1d7feb6b4"
+    },
+    {
+      "file": "progress_logs/2026-10-26-visual-semantics/identity/source-association-009-evidence.json",
+      "sha256": "443732782996d2444f7345ca96d90c664fc79023518d04c54e2de8d0ee30e732"
+    }
+  ],
+  "producer": {
+    "route": "SharedTower requires main stream and matching Tower selection; tower_instance.go:116-122 caches client peer-name, replacing it with localOnlineName under RequireAuthentication.",
+    "publication": "tower_instance.go:129-158 advertises another actual live host only; buildPeerDirectorStatus:185 passes Name to DirectorPeer. director.go:103-118 writes protobuf bytes field2 inside reservation peer.",
+    "solo_boundary": "The first/only Tower member is host; towerDirector does not advertise its own candidate. A real ordinary peer advertisement needs a second main client selecting/reserving this shared Tower. This source fact does not establish a display."
+  },
+  "native_reader": [
+    {
+      "stage": "decode",
+      "evidence": "00477d9c passes descriptor01306900 to00bfc00c and records0x2020 decoded size; field3 child013065ef is optional0x1b64 reservation."
+    },
+    {
+      "stage": "typed peers",
+      "evidence": "013065ef field1 is repeated child01306590, element0x8c/max50; childfield2 is optional string kind5,32-byte native storage. This differs from UTF16 ParticipationMember and raw128-byte HostTag buffers."
+    },
+    {
+      "stage": "apply",
+      "evidence": "005b5358 subtype1 invokes004912dc. At004913f4..00491408 it copies decoded+1c size0x1b64 into request-owner+24 and sets owner+20 present."
+    },
+    {
+      "stage": "candidate getter",
+      "evidence": "0049114c requires ownerstate2 and present+20, copies reservation count+24, then first record peer bytes owner+34 to output+24 size60. It tests name-present owner+84 and copies owner+85 to output+4 with limit0x20 via000baaec, or uses fallback012d68f0. Loop advances source0x8c and output0x64; score words are copied separately."
+    },
+    {
+      "stage": "interface",
+      "evidence": "Only direct caller005b5084 selects one of two owner blocks at+1688/+3358 and calls0049114c. OPD0185ea80={005b5084,TOC01891798} occurs at013edc64. Candidate table starts013edc38 after zero words; slot+2c is a structural table location, not a constructed UI object."
+    }
+  ],
+  "unresolved": {
+    "widget": "No actual native UI consumer of candidate name has been bound.",
+    "references": "Exact existing Ghidra refs013edc38 returned[]/truncatedfalse. Bounded raw absolute/TOC construction hypotheses also returned no exact join. Such searches do not establish unusedness.",
+    "representation_limits": "No alias to ParticipationMember.DisplayName, Account.DisplayName, compact/contact names, HostTag or RPCN self headers; prior P06 observations supply no pass here."
+  },
+  "evidence": {
+    "raw_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-director-name-001",
+    "native": {
+      "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+      "windows": [
+        {
+          "label": "decoder",
+          "start": "00477d9c",
+          "stop_exclusive": "00477e00",
+          "bytes": 100,
+          "sha256": "ba3d3b40fe20a6968707950904762b74aab8e668d6eade65b0330214e39d9f62",
+          "hex": "7c0802a648920c7df821ff61f80100b033c10070611d000063c3000060ff000078a50020487836993c80013063c300003084690063a50000487842392c0300004182000c38802020909f0000382100a048920c80386000224e8000207c0802a648920c21"
+        },
+        {
+          "label": "status_descriptor",
+          "start": "01306900",
+          "stop_exclusive": "01306985",
+          "bytes": 133,
+          "sha256": "40b25e9850a4733be2a4e9d2ff2ba701ddbf5e189eece4f7f43287b6fdc37a2c",
+          "hex": "000000011004fc000000040000000000000000000000021008f8000000080000000000000000000000031604fc00001b6400000000013065ef000000041604fc0000041800000000013067dd000000051604fc000000100000000001306110000000061608f80000006800000000013068c700000000000000000000000000000000000000"
+        },
+        {
+          "label": "reservation_descriptor",
+          "start": "013065ef",
+          "stop_exclusive": "01306628",
+          "bytes": 57,
+          "sha256": "14dc43a27b315667710f01e66af26eb41e01247d325eece5d5b6200c99b944f3",
+          "hex": "000000012604fc0000008c0000003201306590000000021004fc00000004000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "label": "peer_descriptor",
+          "start": "01306590",
+          "stop_exclusive": "013065ef",
+          "bytes": 95,
+          "sha256": "be0a3628efa12dba1c07a58bbfa0d1a3f0761c94fdb93fc64490609674bd1339",
+          "hex": "000000011604fc0000005800000000013069ff000000021501ff000000200000000000000000000000031203fd000000040000000000000000000000051204fc00000004000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "label": "subtype1_dispatch",
+          "start": "005b5358",
+          "stop_exclusive": "005b53f4",
+          "bytes": 156,
+          "sha256": "0da1a53e37c97e0928f357377768d6d8b41bb3b0353bb0f3c8c548ad2828d2ce",
+          "hex": "f821ff917c0802a6f801008080c500002c8600042f0600032f8600002c0600014181000c409d00744800004c4099000c408500604800006480c500142c86000a2c0600004c4023424182005078c6366478c71f247cc638147c63301430630008786300202c030000418200304beda5194800002880c500101cc61cf07c63301430631688786300204bedbefd4800000c306350884bedb645e8010080"
+        },
+        {
+          "label": "reservation_copy",
+          "start": "004913f4",
+          "stop_exclusive": "00491430",
+          "bytes": 60,
+          "sha256": "3a1148902b944450bb57085ba76734e451ca154db741245890073f7bda1060df",
+          "hex": "38c00001309d001c307c002438a01b6498dc00204850cf793880000263c30000909c00004bc81381307c1b90632400006345000038c0000148124015"
+        },
+        {
+          "label": "candidate_name_getter",
+          "start": "0049114c",
+          "stop_exclusive": "00491228",
+          "bytes": 220,
+          "sha256": "844f3adaad211551fe3f518d569adf18df7febab29f52241a6f60f49c1d471ec",
+          "hex": "7c0802a6489078bdf821ff51f80100c0607e0000609f000038600000809e0000907f00002c040002408200ac889e00202c040000418200a0607d0000807e00242c030000907f0000408100803f80012d63da000063fb0000339c68f0307b0024333b0004309a003438a0003c4850d1c9887a00842c03000041820018309a00856323000038a000204bc2991948000014632300006384000038a000204bc29905c03a00a833bd0001d03b0060c03a00b0335a008cd03b0064807f0000337b00647c1d18004180ff98809e1b8438600001909f138c382100b048907838"
+        },
+        {
+          "label": "interface_wrapper",
+          "start": "005b5084",
+          "stop_exclusive": "005b50dc",
+          "bytes": 88,
+          "sha256": "9aa4367c3efe6d4dd855c04ab24c3dd1680248af72a6691f15d162358781854a",
+          "hex": "f821ff917c0802a6f80100806086000060a4000038a000002c8600022f0600012c060000408100104099000c4185000838a000011ca51cf07c63281430631688786300204bedc085e80100807c0803a6382100704e800020"
+        },
+        {
+          "label": "opd",
+          "start": "0185ea80",
+          "stop_exclusive": "0185ea88",
+          "bytes": 8,
+          "sha256": "351d8bc78b3733f173521a1a9634735ddf9ccb5cceadae7be5117a9a6c7a142e",
+          "hex": "005b508401891798"
+        },
+        {
+          "label": "interface_table",
+          "start": "013edc30",
+          "stop_exclusive": "013edc90",
+          "bytes": 96,
+          "sha256": "36cd85f5763de6fff6ecb97b3b0ba5d70524509537c700863ff283bc50d036d3",
+          "hex": "00000000000000000185ea280185ea300185ea380185ea400185ea480185ea500185ea580185ea600185ea680185ea700185ea780185ea800185ea880185ea900185ea980185eaa00185eaa80185eab00185eab80185eac00185eac80185ead0"
+        }
+      ],
+      "artifacts": [
+        {
+          "file": "decoder-dispatch-001.txt",
+          "bytes": 6135,
+          "sha256": "806947f2d64bf20e23f12f478443f4d0e8acc670a735f91e65e30a4e449611a6"
+        },
+        {
+          "file": "descriptor-root-002.json",
+          "bytes": 774,
+          "sha256": "258bf556dd1180bc7e6976b6297da2692ef33b06ed458cdf0749adee90096837"
+        },
+        {
+          "file": "dispatch-raw-003.json",
+          "bytes": 15941,
+          "sha256": "4f2b337b985d11fb5bbdc67a52194788ce875479e06f74da2c639a5cd3c65eda"
+        },
+        {
+          "file": "exact-interface-constant-hits-010.json",
+          "bytes": 3,
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        },
+        {
+          "file": "interface-base-data-refs-013.json",
+          "bytes": 79,
+          "sha256": "35ed69864cef324eeca5628e9cc95ebc712d0e3e0b7c4ce702a119cbda1116f1"
+        },
+        {
+          "file": "interface-exact-constant-refs-014.json",
+          "bytes": 3,
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        },
+        {
+          "file": "interface-lifecycle-012.json",
+          "bytes": 18078,
+          "sha256": "949098a8ae6b07de0076a0254a18d2476cb92175bd3d123a387c448d613afc6e"
+        },
+        {
+          "file": "interface-table-011.json",
+          "bytes": 4618,
+          "sha256": "7523356be79002978a29b8f8814b76d0c06832de10531ee19aa73e2d0742da38"
+        },
+        {
+          "file": "interface-toc-relative-refs-015.json",
+          "bytes": 3,
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        },
+        {
+          "file": "personality-cache-caller-017.json",
+          "bytes": 9834,
+          "sha256": "f1280a604ad6440777f5d9aa0e45ca29cb6fb1a2943fb8bb9a94c1d959cbe2a8"
+        },
+        {
+          "file": "personality-next-caller-source-016.json",
+          "bytes": 15219,
+          "sha256": "991fc45e6c9e6225bf65b33ce42c8892fcc7e3579413ad17380528b33efa7710"
+        },
+        {
+          "file": "reservation-candidate-refs-006.json",
+          "bytes": 372,
+          "sha256": "8b898fcb25db065f9a362eef19ecff7574af9dc0b0a621a2a876b54e6fc9f52b"
+        },
+        {
+          "file": "reservation-dispatch-004.json",
+          "bytes": 15387,
+          "sha256": "d04ebe5018dba44a51d13cedbf1d3e37c9ce7de6e72d92be79f0f3f55b8ebd00"
+        },
+        {
+          "file": "reservation-owner-reader-007.json",
+          "bytes": 14153,
+          "sha256": "b0e611260282e748823ac03eb693a997ed6ce17e65ec4c7f7732d0ed09e02030"
+        },
+        {
+          "file": "reservation-owner-refs-008.json",
+          "bytes": 138,
+          "sha256": "31d892179bdfabb8d40ea9337ffcc67a6d666ee462c4ea8b11a7592790ce5cd9"
+        },
+        {
+          "file": "reservation-owner-vtable-009.json",
+          "bytes": 136,
+          "sha256": "f051c54d09ae3bebf36e2909f8e6afbc791d80ac54a7281da9e1cb3c2e8157b9"
+        },
+        {
+          "file": "reservation-peer-consumer-005.json",
+          "bytes": 24996,
+          "sha256": "1291419c67a2c788bc7d0b357960f72c7802a971a81473b96080ad9843422240"
+        }
+      ]
+    },
+    "presentation_exact_refs": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P05-summary-seed-query002.txt",
+      "bytes": 5456,
+      "sha256": "b865c7accd37e46a5ab434568da6d212d361084308cc6fe1622f4ba23d511160"
+    },
+    "query_limit": "Original readOnly/noanalysis Ghidra query exited0. Some functions absent and save-register helper misclassification truncates decompilation; raw instructions provide the retained reader proof."
+  },
+  "trial_readiness": {
+    "solo": false,
+    "two_client_setup": "If a real widget is found: two independent owned accounts/profiles and clients on one isolated shared-Tower server; host settled first, joiner receives actual S2b subtype1 candidate. Hold PeerRecord/membership fixed and alter only bounded ASCII Name with original packet proof, then restore. This is a conditional setup, not a requested trial.",
+    "missing_oracle": "An exact candidate-row name→visible text/continuation join. Without it a two-client delivery would only prove publication.",
+    "runtime_requested": false
+  },
+  "cleanup": {
+    "owned_runtime": "unchanged/stopped",
+    "ghidra_lease": "Released to presentation; shared metadata updated. No project mutation."
+  }
+}

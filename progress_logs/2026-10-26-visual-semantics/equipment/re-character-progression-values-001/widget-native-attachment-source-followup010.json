@@ -1,0 +1,55 @@
+{
+  "id": "equipment.character-progression-values.native-attachment-source010",
+  "date": "2026-10-29",
+  "status": "Concrete handler/value attachment qualified offline; actual stored value and numeric widget destination remain unresolved",
+  "canonical": "equipment::sym_8d3165d6550d4f47ecfa3957",
+  "source_ids": ["sym_8d3165d6550d4f47ecfa3957"],
+  "root220_preserved": "Inconclusive; no semantic status or inventory/master/ledger change.",
+  "closed_runtime_anchor": {
+    "result": "rahool-context-runtime001-result.json",
+    "sha256": "867dba92be610be5b5af91c353df0c9c4a302dd06ad0761599b7552e8c5943b9",
+    "screen": "337ff190",
+    "collection": "338101c0",
+    "count": 119,
+    "handler": "3380d400 / descriptor018e81d0 / UIDc505857a / name3c4fbd18",
+    "attachment": "3380d4e0 / descriptor018e81f0 / UIDb1790a3f / namee45f8c62",
+    "limit": "These addresses/types/names were captured in001. Their newly identified+54/+5c fields and private objects were not read in001; no stored values are invented."
+  },
+  "exact_native_attachment": {
+    "update": "b179 primary vtable013fa690+38 ->00873e6c. It reads own+54, verifies referenced component metadata against c505857a at00873e94..ac, then follows that handler+54 at00873eb4.",
+    "value_storage": "00873ec0..d4 tests the first word at payload+c8; when nonzero it passes the17-byte value at that address to008711cc with destination b179+5c. If empty, it deletes/retires an existing private wrapper and zeros+5c. This is a concrete branch, not an e95 absence or screen-visibility claim.",
+    "private_wrapper": "008711f4 allocates108B. Construction uses descriptor018e80b0/UID00000000f22b48bf, primary vtable013eff50. Source17-byte value is copied into wrapper+58..68; wrapper+54 is populated through00753a30/00753d14. Its value/type semantics remain diagnostic here. The resulting wrapper pointer is stored at b179+5c.",
+    "public_dispatch": "00874198 forwards its matching class/local0 property path through the inline interface at b179+60. Its vtable013fa708+1c ->01031aa4 loads inline+4, returning the owning b179 via its+64 self-pointer, and calls010318ac. That routine dispatches path groups0..3 to distinct value/property accessors. No exact reputation path or destination is assigned from this generic dispatch.",
+    "object_extents": {
+      "b179_component": "104B; allocation01030d78",
+      "c505_handler": "92B; allocation01030d04",
+      "handler_payload": "552B; source007 factory00880ec4 / constructor008736e8; first vtable013fa600",
+      "private_value_wrapper": "108B; allocation008711f4"
+    },
+    "important_distinction": "b179+60 is an inline interface with self-pointer+64, not the private-wrapper pointer. The private wrapper is b179+5c. Neither is directly identified as e95/5d25."
+  },
+  "bounded_continuation": {
+    "reader": "rahool_context_reader002.py",
+    "reader_sha256": "eb5a2c5c17ac5e7876a310821f208531a3f9f86e50c9303b86ebea3bb8df2d8a",
+    "contract": "rahool-context-native-contract002.json",
+    "contract_sha256": "f62c48fb3278cf2b7b363b7642bb3b99968fbbeab251b917c70878385ac0f0b2",
+    "contract_words": 70,
+    "caller": "run_rahool_context_reader002.sh",
+    "caller_sha256": "5c57fc75d2f09fae051ce88ed5ccc739443598d158e13dd12f8d12cf7f90bb99",
+    "scope": "Reuse source001 bounded list/map and before/after PID/start/peer/PPU/source/Guardian/Current checks. Require one named b179 with exact UID/vtable, matching known handler, inline vtable/self-pointer; capture full104B/92B component objects. Follow only handler+54 to the source-sized552B payload with its exact vtable, and b179+5c to a108B f22b wrapper with exact descriptor/UID/vtable. Preserve time-bracketed raw bytes. Nulls remain scoped diagnostics. All embedded values remain raw and are not dereferenced.",
+    "read_bounds": "Existing16screens/4parentcollections/512components/64KiB total guest-read cap retained; only these two already-named components and two explicitly attached small objects added.",
+    "tests": "15 focused fixtures pass:9 prior context cases reused plus6 attachment extent/unknown value/foreign handler/type/null/drift cases. Caller bash syntax passes. No new Go build or live call performed.",
+    "runtime_queue": "Parent authorized a read-only continuation after explicit ENV234 GPU handback. No per-offset permission/review gate; bounded newly source-rooted diagnostics may be captured in the same healthy owned life and independently interpreted afterward. No Values treatment, guest call or arbitrary heap scan."
+  },
+  "verification": {
+    "ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "capsule_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/equipment/progression-cui-source010/",
+    "new_windows": 7,
+    "instruction_words_independently_rechecked": 555,
+    "verification": "native-window-recheck008.json",
+    "verification_sha256": "c6d313c75d65f22357785f025adea1238fef1a1ac44ce7143fc7e3c6b6628df5",
+    "reused_source008": ["native-vendor-model-properties030.txt", "vendor-model-vtable-correction029.json"],
+    "method": "Exact raw ELF virtual ranges and descriptor/vtable words only. No Ghidra lease, package extraction, new generic VM, global reference or asset scan. Source007/008/009 and runtime001 remain immutable."
+  },
+  "remaining_question": "What actual17-byte value and type are retained through this vendor attachment, and does an exact property path reach the previously qualified e95 progression evaluator or another concrete supplier? The captured raw small objects can resolve this without a heap scan. A numerical/bar destination and its eligibility still require their actual binding; no new value sweep is justified."
+}

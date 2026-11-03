@@ -1,0 +1,447 @@
+{
+  "review_id": "presentation-mission-common-source-001",
+  "source_hashes": {
+    "v2/internal/game/scripts/mission_common.js": "c7673b325c2a608a5f1e8c60aff9d7cd2a955fdab96453c38267f62c2212840d",
+    "v2/internal/game/runtime.go": "af84994f38a19058da8be33a55151ae9443a59c801a2809a2bdbdc63f3a46d40",
+    "v2/internal/bap/activity.go": "fd480247f5c9ae897524a20841c5f1468e767efaac05a5c9a8040d546e5235cd",
+    "v2/internal/bap/mission_stats.go": "7489b089010ad14f8735c771f473526d89b40cdaca843ccb2eea2b454f13604a",
+    "v2/internal/bap/mission_xp.go": "790f488c0af810deed901d44029dffa1300818fac0149ead10e003094942beda",
+    "v2/internal/bap/mission_startup_presentation.go": "7241802e6ab880feae15645d1f0070de2bbb07c1bec07da0958d5f081526086a",
+    "v2/internal/bap/mission_presentation.go": "9b295c3212bc8104357b4774fb2de4bb9b832dca3c58ca4742eb3d1a69985002"
+  },
+  "cases": [
+    {
+      "case_id": "P-POLICY-startup-presentation",
+      "status": "verified-observational",
+      "kind": "source_policy",
+      "fields": [
+        "AfterPlayingTicks",
+        "startupPresentation.deadline",
+        "targetTick",
+        "sceneIndex",
+        "nativeEpoch",
+        "occurrence",
+        "seed",
+        "status",
+        "issuedObservationEpoch",
+        "event.cancelled",
+        "event.atUnixMilli"
+      ],
+      "enums": {
+        "status": [
+          "pending",
+          "retired",
+          "issued"
+        ]
+      },
+      "units": "AfterPlayingTicks and targetTick use independently qualified native100ms ticks; deadline/atUnixMilli use Unix milliseconds. Retained JS numeric integers are checked by Go for exact bounded source domains.",
+      "meaning": "The configured Playing-origin native100ms interval schedules the ordinary visible landing0 cue. Two actual cold starts use25 and45 native ticks; exact armed target/deadline, whole original0payload, native authority and readable original subtitle join each positive. Actual source mismatch separately retires the original pending demand without its activation. Observational clock-to-cue association and qualified source-lifetime scope only.",
+      "producer_consumer": "mission_startup_presentation.go arm/schedule -> mission_common.js bindStartupPresentation -> presentation(startup-landing) -> startupPresentationProof/projectMissionPresentationCommands -> F5 SequenceSensorState ordinary writer",
+      "acceptance": "Bounded observational core accepted: the same installed landing0 cue is readable at both configured Playing-origin native intervals25/45, with exact target/whole-payload/native clock joins; real source mismatch retires the original pending demand. Broader original acceptance is retained in prior_assessment_before473 and is not declared tested.",
+      "negative_controls": [
+        "Unchanged native gameplay/objective readiness",
+        "Original exact scene/epoch/occurrence/seed and own writer lifetime",
+        "Silent audio backend cannot establish audible playback"
+      ],
+      "limits": [
+        "Generic F32 Timer visual proof does not validate this scheduling policy.",
+        "Individual landing content IDs remain separately inventoried."
+      ],
+      "source_ids": [
+        "jsc_dbc4588b86d48bda8ea25b35",
+        "jsc_74b67033b282be35614eabc8",
+        "jsc_39cddfde7779d81ce75361a0",
+        "jsc_74ed7f1980ca5048fda5c328",
+        "jsc_4b436b2ae13d79524630711b",
+        "jsc_ab4b2a8c295a03e2a7eb05f1",
+        "jsc_29604c3dc9d96881313de909",
+        "jsc_87605dff1c0078b1a119e2bb",
+        "jsc_1a98c2b924ed65e00bae0810",
+        "jsc_f70549fc7e7868a0b13b88ea",
+        "jsc_f62462a83ca53de86f9a21af",
+        "jsc_0c8cb01aa0364e2f16862986",
+        "jsc_9157a80d5ef1ee2e6ae1f6eb",
+        "jsc_d4bf91e51b9c8bc94a6c812a",
+        "jsc_ff1bc575800e2914423e7b71",
+        "jsc_787c401d51d297338f75feec",
+        "jsc_360bb2e6c03fc3330e2ebd7d",
+        "jsc_f5801330271b6d04577fe5c4",
+        "jsc_1cfdb0a6cd0ba98b417e9987",
+        "jsc_1ffbe1cf3e87329faa7c32ba",
+        "jsc_68afe1c7d617269d84eb4eab",
+        "jsc_f5f49dd51300ff4ce27ab668",
+        "jsc_be108a07d1e01e8a7e79ce5b",
+        "jsc_173d7cdddd057932ac10c98a",
+        "jsc_2d5ff63f6438c582436b74cc",
+        "jsc_e2508e04dbfac7c732d42d11"
+      ],
+      "source_file": "v2/internal/game/scripts/mission_common.js",
+      "claim": "The configured Playing-origin native100ms interval schedules the ordinary visible landing0 cue. Two actual cold starts use25 and45 native ticks; exact armed target/deadline, whole original0payload, native authority and readable original subtitle join each positive. Actual source mismatch separately retires the original pending demand without its activation. Observational clock-to-cue association and qualified source-lifetime scope only.",
+      "controls": [
+        "Unchanged native gameplay/objective readiness",
+        "Original exact scene/epoch/occurrence/seed and own writer lifetime",
+        "Silent audio backend cannot establish audible playback"
+      ],
+      "evidence_kind": "actual_original_subtitles; canonical_whole_wire; owned_native_clock_and_source_brackets; durable_source_cancellation",
+      "script_phase_alias_to_F32": false,
+      "current_scope_review425": {
+        "review": "identity/presentation-policy-status-source425.json",
+        "root_source_adjudication": "root-startup-status425-manual covers only the three manual status-label cases; not this broader source-ID bundle.",
+        "scope": "AfterPlayingTicks/clock-derived cue onset plus exact pre/post-issue source cancellation and same-occurrence reconnect remain meaningful unverified behavior. The three status literals are internal lifecycle markers for that policy, not three independent native controls. Do not classify the entire source-ID bundle as nonvisual or claim the broader policy completed.",
+        "status_held": "not_run",
+        "prior_F5_start_stop_evidence": "Context only; root140/141/415 does not qualify this timing/source-ownership policy."
+      },
+      "positive_support1620": {
+        "root_review": "root-scene-startup1620-positive",
+        "evidence": [
+          "presentation/P44-startup-positive-reuse1620.json",
+          "presentation/P44-natural-startup1619.json",
+          "presentation/P44-startup-original511.png"
+        ],
+        "scope": "The normal configured25-tick positive path is observed through exact durable elapsed event, original F5 StartTick327 and displayed subtitle. This supports the policy but does not complete its broader acceptance.",
+        "status_held": "not_run",
+        "pending_checks": [
+          "Changed interval/deadline contrast with unchanged-input control.",
+          "Exact source mismatch retirement/cancellation.",
+          "Same-occurrence reconnect and owned publication behavior."
+        ]
+      },
+      "prior_assessment_before473": {
+        "case_id": "P-POLICY-startup-presentation",
+        "status": "not_run",
+        "kind": "source_policy",
+        "fields": [
+          "AfterPlayingTicks",
+          "startupPresentation.deadline",
+          "targetTick",
+          "sceneIndex",
+          "nativeEpoch",
+          "occurrence",
+          "seed",
+          "status",
+          "issuedObservationEpoch",
+          "event.cancelled",
+          "event.atUnixMilli"
+        ],
+        "enums": {
+          "status": [
+            "pending",
+            "retired",
+            "issued"
+          ]
+        },
+        "units": "AfterPlayingTicks and targetTick use independently qualified native100ms ticks; deadline/atUnixMilli use Unix milliseconds. Retained JS numeric integers are checked by Go for exact bounded source domains.",
+        "meaning": "Optional landing cue is armed from the Playing-origin tick interval without delaying gameplay; elapsed intent waits for readiness and retires if its source scene/epoch/occurrence/seed changes.",
+        "producer_consumer": "mission_startup_presentation.go arm/schedule -> mission_common.js bindStartupPresentation -> presentation(startup-landing) -> startupPresentationProof/projectMissionPresentationCommands -> F5 SequenceSensorState ordinary writer",
+        "acceptance": "With a source-qualified visible subtitle/sequence cue, compare cue onset for one interval/deadline change and unchanged-input control; separately prove exact source mismatch retirement and same-occurrence reconnect behavior. Actual screenshots/native cue clock joins, not outbox commit alone.",
+        "negative_controls": [
+          "Unchanged native gameplay/objective readiness",
+          "Original exact scene/epoch/occurrence/seed and own writer lifetime",
+          "Silent audio backend cannot establish audible playback"
+        ],
+        "limits": [
+          "Generic F32 Timer visual proof does not validate this scheduling policy.",
+          "Individual landing content IDs remain separately inventoried."
+        ],
+        "source_ids": [
+          "jsc_dbc4588b86d48bda8ea25b35",
+          "jsc_74b67033b282be35614eabc8",
+          "jsc_39cddfde7779d81ce75361a0",
+          "jsc_74ed7f1980ca5048fda5c328",
+          "jsc_4b436b2ae13d79524630711b",
+          "jsc_ab4b2a8c295a03e2a7eb05f1",
+          "jsc_29604c3dc9d96881313de909",
+          "jsc_87605dff1c0078b1a119e2bb",
+          "jsc_1a98c2b924ed65e00bae0810",
+          "jsc_f70549fc7e7868a0b13b88ea",
+          "jsc_f62462a83ca53de86f9a21af",
+          "jsc_0c8cb01aa0364e2f16862986",
+          "jsc_9157a80d5ef1ee2e6ae1f6eb",
+          "jsc_d4bf91e51b9c8bc94a6c812a",
+          "jsc_ff1bc575800e2914423e7b71",
+          "jsc_787c401d51d297338f75feec",
+          "jsc_360bb2e6c03fc3330e2ebd7d",
+          "jsc_f5801330271b6d04577fe5c4",
+          "jsc_1cfdb0a6cd0ba98b417e9987",
+          "jsc_1ffbe1cf3e87329faa7c32ba",
+          "jsc_68afe1c7d617269d84eb4eab",
+          "jsc_f5f49dd51300ff4ce27ab668",
+          "jsc_be108a07d1e01e8a7e79ce5b",
+          "jsc_173d7cdddd057932ac10c98a",
+          "jsc_2d5ff63f6438c582436b74cc",
+          "jsc_e2508e04dbfac7c732d42d11"
+        ],
+        "source_file": "v2/internal/game/scripts/mission_common.js",
+        "claim": "Optional landing cue is armed from the Playing-origin tick interval without delaying gameplay; elapsed intent waits for readiness and retires if its source scene/epoch/occurrence/seed changes.",
+        "controls": [
+          "Unchanged native gameplay/objective readiness",
+          "Original exact scene/epoch/occurrence/seed and own writer lifetime",
+          "Silent audio backend cannot establish audible playback"
+        ],
+        "evidence_kind": "source_policy_definition; no_native_execution",
+        "script_phase_alias_to_F32": false,
+        "current_scope_review425": {
+          "review": "identity/presentation-policy-status-source425.json",
+          "root_source_adjudication": "root-startup-status425-manual covers only the three manual status-label cases; not this broader source-ID bundle.",
+          "scope": "AfterPlayingTicks/clock-derived cue onset plus exact pre/post-issue source cancellation and same-occurrence reconnect remain meaningful unverified behavior. The three status literals are internal lifecycle markers for that policy, not three independent native controls. Do not classify the entire source-ID bundle as nonvisual or claim the broader policy completed.",
+          "status_held": "not_run",
+          "prior_F5_start_stop_evidence": "Context only; root140/141/415 does not qualify this timing/source-ownership policy."
+        },
+        "positive_support1620": {
+          "root_review": "root-scene-startup1620-positive",
+          "evidence": [
+            "presentation/P44-startup-positive-reuse1620.json",
+            "presentation/P44-natural-startup1619.json",
+            "presentation/P44-startup-original511.png"
+          ],
+          "scope": "The normal configured25-tick positive path is observed through exact durable elapsed event, original F5 StartTick327 and displayed subtitle. This supports the policy but does not complete its broader acceptance.",
+          "status_held": "not_run",
+          "pending_checks": [
+            "Changed interval/deadline contrast with unchanged-input control.",
+            "Exact source mismatch retirement/cancellation.",
+            "Same-occurrence reconnect and owned publication behavior."
+          ]
+        }
+      },
+      "accepted_scope473": {
+        "root_review": "root-startup-visible-scope1724",
+        "root_ledger_entry": 473,
+        "proposal": "presentation/P44-startup-visible-scope-proposal1724.json",
+        "evidence": [
+          "presentation/P44-startup-positive-reuse1620.json",
+          "presentation/P44-publication-scope-result1677.json",
+          "presentation/P44-actual1676.json",
+          "presentation/P44-combined-cancel-owner-result1721.json",
+          "presentation/P44-combined-whole1719.json"
+        ],
+        "established": [
+          "Correct installed/native0 recipient and readable ordinary subtitle.",
+          "Playing-origin/native100ms target-interval association at25/45, with exact whole payload and owned native0 clock.",
+          "Fresh selected owner/source and compatible original native resource.",
+          "Actual pending source mismatch retirement/cancellation at the original deadlines."
+        ],
+        "untested_limits": [
+          "No calibrated photon-onset or pixel-delay proportionality.",
+          "Same-occurrence reconnect and broader retry/outage robustness were not executed by this evidence.",
+          "Activity-owned cue execution after crossing remains a separate pending claim; no enum220/case1 transfer."
+        ],
+        "broader_robustness_role": "Explicit additional lifecycle coverage; not a mandatory blocker for the bounded named visual scheduling meaning."
+      }
+    },
+    {
+      "case_id": "P-POLICY-presentation-source-ownership",
+      "status": "verified-causal",
+      "kind": "source_policy",
+      "fields": [
+        "ownership",
+        "presentationCues[key].owner",
+        "source.scene",
+        "source.epoch",
+        "cue key/id"
+      ],
+      "enums": {
+        "ownership": [
+          "scene",
+          "activity"
+        ]
+      },
+      "meaning": "For the qualified DarkWithin0 cue across actual Current56\u219248, scene ownership retires the superseded intent and keeps0 stopped in qualified samples; activity ownership retains its activity intent and publishes a fresh current-clock0 which executes its exact child and renders the distinct Skywatch subtitle. Activity ownership omits the captured source-scene equality gate while current activity/player/clock/authored-F5 compatibility remain required.",
+      "producer_consumer": "mission_common.js presentation -> readMissionPresentationSource -> prepareMissionPresentation -> projectMissionPresentationCommands -> primary F5 sequence with original writer guard",
+      "acceptance": "Root488 accepts the bounded F/G controlled comparison for this qualified cue/source transition; the full prior broader acceptance remains preserved. Exact duplicate/source-mismatch controls and current helper/writer guards are source-qualified; no generic reconnect/audio or all-content claim.",
+      "limits": [
+        "Do not claim scene-specific deduplication reset: cues are keyed by presentation/id in the durable activity map.",
+        "No dynamic phase, subtitle or audio control proof is inherited.",
+        "Bounded two-cold-run contrast, no continuous A/B/A hold or all-scene/content eligibility claim. Natural daylight and absolute frame timing differ; no exact-render/pixel-ratio inference.",
+        "Original200 startup is source-cancelled in both runs. F timer processed1ms after its deadline andG atdeadline; no calibrated photon/deadline onset claim.",
+        "Child phase1 precedes callback; raw returned pair alone is not proof of current active dialogue-manager entry. Actual selected subtitle supplies visible evidence here.",
+        "selectedDuration9.302 is authored duration, never elapsed age. No audio/pan/gain or exclusive audio attribution.",
+        "No generic reconnect robustness test or broader policy bundles accepted. Earlier C/E1721 no-caption result and all failed/refused histories remain intact.",
+        "No sibling219/startupcase0/Source225/Stats11 status transfer; their accepted scopes remain separate."
+      ],
+      "source_ids": [
+        "jsc_2228fdb1f54ebc8d5dc5e00e",
+        "jsc_747d79e02be23d18b0875193",
+        "jsc_293a7f90b0b1cfe2870903ac",
+        "jsc_9c8ac0bc5e6b0a0f201ebbc0",
+        "jsc_45b80c5b37dfd572dff8a009",
+        "jsc_06c89b34810d5fc270d36dc6",
+        "jsc_cbacc2f5abc5d2f034b32315",
+        "jsc_ec7063cd7d0720b98a994468",
+        "jsc_824768d7ec9e20a0fe7731ac"
+      ],
+      "source_file": "v2/internal/game/scripts/mission_common.js",
+      "claim": "For the qualified DarkWithin0 cue across actual Current56\u219248, scene ownership retires the superseded intent and keeps0 stopped in qualified samples; activity ownership retains its activity intent and publishes a fresh current-clock0 which executes its exact child and renders the distinct Skywatch subtitle. Activity ownership omits the captured source-scene equality gate while current activity/player/clock/authored-F5 compatibility remain required.",
+      "controls": [
+        "Hold cue identity, asset, activation clock and native readiness fixed in independently qualified source contexts.",
+        "Use the same duplicate-intent control to distinguish durable one-shot suppression from playback.",
+        "Compare publication and actual rendered cue separately; source retirement or outbox commit is not playback acknowledgement."
+      ],
+      "evidence_kind": "controlled two-cold-run real-helper/publication/native-child/original-visible comparison; private capability mapping disclosed",
+      "script_phase_alias_to_F32": false,
+      "current_scope_review425": {
+        "review": "identity/presentation-policy-status-source425.json",
+        "root_source_adjudication": "root-startup-status425-manual covers only the three manual status-label cases; not this broader source-ID bundle.",
+        "scope": "Scene/activity remains a distinct server publication-scope behavior obligation: a qualified cue in an actually compatible source transition must distinguish retirement from publication. No ownership-string native enum or automatic activity-wide content eligibility is claimed. Preserve the existing duplicate-intent and source-mismatch requirements.",
+        "status_held": "not_run",
+        "prior_F5_start_stop_evidence": "Context only; root140/141/415 does not qualify this timing/source-ownership policy."
+      },
+      "prior_assessment_before488": {
+        "case_id": "P-POLICY-presentation-source-ownership",
+        "status": "not_run",
+        "kind": "source_policy",
+        "fields": [
+          "ownership",
+          "presentationCues[key].owner",
+          "source.scene",
+          "source.epoch",
+          "cue key/id"
+        ],
+        "enums": {
+          "ownership": [
+            "scene",
+            "activity"
+          ]
+        },
+        "meaning": "Both forms record one-shot intent by presentation/id. Scene ownership requires its current scene/epoch and retires superseded intent; activity ownership omits that scene requirement. Exact publication readiness remains independently guarded.",
+        "producer_consumer": "mission_common.js presentation -> readMissionPresentationSource -> prepareMissionPresentation -> projectMissionPresentationCommands -> primary F5 sequence with original writer guard",
+        "acceptance": "Use one known visible sequence/subtitle asset and hold its content/clock fixed. Qualify an A/B/A source ownership contrast under an actual controlled source transition; duplicate-command and source-mismatch negative controls. Receipt of an intent is not playback acknowledgement.",
+        "limits": [
+          "Do not claim scene-specific deduplication reset: cues are keyed by presentation/id in the durable activity map.",
+          "No dynamic phase, subtitle or audio control proof is inherited."
+        ],
+        "source_ids": [
+          "jsc_2228fdb1f54ebc8d5dc5e00e",
+          "jsc_747d79e02be23d18b0875193",
+          "jsc_293a7f90b0b1cfe2870903ac",
+          "jsc_9c8ac0bc5e6b0a0f201ebbc0",
+          "jsc_45b80c5b37dfd572dff8a009",
+          "jsc_06c89b34810d5fc270d36dc6",
+          "jsc_cbacc2f5abc5d2f034b32315",
+          "jsc_ec7063cd7d0720b98a994468",
+          "jsc_824768d7ec9e20a0fe7731ac"
+        ],
+        "source_file": "v2/internal/game/scripts/mission_common.js",
+        "claim": "Both forms record one-shot intent by presentation/id. Scene ownership requires its current scene/epoch and retires superseded intent; activity ownership omits that scene requirement. Exact publication readiness remains independently guarded.",
+        "controls": [
+          "Hold cue identity, asset, activation clock and native readiness fixed in independently qualified source contexts.",
+          "Use the same duplicate-intent control to distinguish durable one-shot suppression from playback.",
+          "Compare publication and actual rendered cue separately; source retirement or outbox commit is not playback acknowledgement."
+        ],
+        "evidence_kind": "source_policy_definition; no_native_execution",
+        "script_phase_alias_to_F32": false,
+        "current_scope_review425": {
+          "review": "identity/presentation-policy-status-source425.json",
+          "root_source_adjudication": "root-startup-status425-manual covers only the three manual status-label cases; not this broader source-ID bundle.",
+          "scope": "Scene/activity remains a distinct server publication-scope behavior obligation: a qualified cue in an actually compatible source transition must distinguish retirement from publication. No ownership-string native enum or automatic activity-wide content eligibility is claimed. Preserve the existing duplicate-intent and source-mismatch requirements.",
+          "status_held": "not_run",
+          "prior_F5_start_stop_evidence": "Context only; root140/141/415 does not qualify this timing/source-ownership policy."
+        }
+      },
+      "root_review": "root488",
+      "evidence": [
+        "presentation/P44-quiet-ownership-result1778.json",
+        "presentation/P44-quiet-whole1777.json",
+        "presentation/P44-quiet1776/activity-G.png",
+        "presentation/P44-quiet1776/scene-F.png"
+      ]
+    },
+    {
+      "case_id": "P-POLICY-combat-awardXP",
+      "status": "verified-causal",
+      "kind": "source_policy",
+      "fields": [
+        "MissionCommon.storyCombat.awardXP",
+        "MissionCommon.strikeCombat.awardXP",
+        "policy.awardXP"
+      ],
+      "enum_values": [
+        false,
+        true
+      ],
+      "meaning": "For a positive XP kill event, the true policy emits an owned activity.xp command; false suppresses that command. Underlying amount/participant/DB progression publication stays typed and separately guarded.",
+      "producer_consumer": "mission_common.js emitCombat -> runtime.go Command{Objective:combat,Amount,Participant} -> mission_xp.go awardMissionXP -> Store.ApplyActivityAward -> pushRewardProgressions",
+      "acceptance": "Compare one otherwise identical qualified kill event/ordinary native kill under disclosed disposable fixture with only policy toggled, joining personal DB progression award, actual resource payload and visible progression feedback. Restore policy; do not fabricate a gameplay-completion claim.",
+      "negative_controls": [
+        "Same participant, character, amount and exact event deduplication identity guards",
+        "No XP command for death or non-positive xp",
+        "Existing numeric XP fixture is supporting producer evidence, not policy causal proof"
+      ],
+      "limits": [
+        "Equipment/identity owns underlying persistent XP/progression consumer associations.",
+        "StrictPrecision/initialPrimary compatibility switches remain bounded by current typed producer invariants in the source review, with legacy snapshots explicitly unqualified."
+      ],
+      "source_ids": [
+        "jsc_4766c1b1da49b7f7310382c2",
+        "jsc_a891089488b0324996bd7fde",
+        "jsc_6cefde030ab9839acaad167a",
+        "jsc_64a8c897bd6c2ba54d3b4d65",
+        "jsc_a4ffaf633fe1b00e9010fdf7"
+      ],
+      "source_file": "v2/internal/game/scripts/mission_common.js",
+      "claim": "For a positive XP kill event, the true policy emits an owned activity.xp command; false suppresses that command. Underlying amount/participant/DB progression publication stays typed and separately guarded.",
+      "controls": [
+        "Same participant, character, amount and exact event deduplication identity guards",
+        "No XP command for death or non-positive xp",
+        "Existing numeric XP fixture is supporting producer evidence, not policy causal proof"
+      ],
+      "evidence_kind": "positive-owned-kill-policy-contrast-to-persisted-and-visible-level",
+      "script_phase_alias_to_F32": false,
+      "dynamic_result": "verified-causal",
+      "root_review": 443,
+      "root_review_id": "root-combat-awardXP1568",
+      "evidence": [
+        "presentation/P40-combat-awardXP-result1568.json",
+        "presentation/P40-whole-kill-native-progression1567.json"
+      ],
+      "accepted_scope": "One positive15-XP owned Thrall kill in each of two cold DarkWithin runs with matching selected baselines. The single storyCombat.awardXP true/false source contrast controls ordinary activity.xp emission: true produces one award, progression slots3/5 at346000/15/15 and visible Character39\u219240; false produces no award, holds345985/0/0 and visible39. Causal policy-gate scope only, not an isolated display-field or combat-input effect.",
+      "runtime_limits": [
+        "Precision, ordinary attack duration, deaths, assistance and runtime identity differ. Relevant owned kill class/XP15 and source precision policy are held; no frame-identical combat, precision effect or assistance effect claim.",
+        "Initial level39 and threshold-minus15 XP are disclosed unearned diagnostic setup. The kills and visible level outcome are actual; no mission-completion or earned setup claim.",
+        "Only story awardXP gate in this fixture, not positive-XP strikes, general reward balance, XP-bar proportions, F12 LevelMetric or sibling/source branch grades. Ordinary quest and subclass companions remain.",
+        "A post-kill body retired; restoration correctly refused the old owner. Fresh body had original limits and native exit removed diagnostic memory; successful restoration of the retired body is not claimed."
+      ],
+      "prior_assessment_before443": {
+        "case_id": "P-POLICY-combat-awardXP",
+        "status": "not_run",
+        "kind": "source_policy",
+        "fields": [
+          "MissionCommon.storyCombat.awardXP",
+          "MissionCommon.strikeCombat.awardXP",
+          "policy.awardXP"
+        ],
+        "enum_values": [
+          false,
+          true
+        ],
+        "meaning": "For a positive XP kill event, the true policy emits an owned activity.xp command; false suppresses that command. Underlying amount/participant/DB progression publication stays typed and separately guarded.",
+        "producer_consumer": "mission_common.js emitCombat -> runtime.go Command{Objective:combat,Amount,Participant} -> mission_xp.go awardMissionXP -> Store.ApplyActivityAward -> pushRewardProgressions",
+        "acceptance": "Compare one otherwise identical qualified kill event/ordinary native kill under disclosed disposable fixture with only policy toggled, joining personal DB progression award, actual resource payload and visible progression feedback. Restore policy; do not fabricate a gameplay-completion claim.",
+        "negative_controls": [
+          "Same participant, character, amount and exact event deduplication identity guards",
+          "No XP command for death or non-positive xp",
+          "Existing numeric XP fixture is supporting producer evidence, not policy causal proof"
+        ],
+        "limits": [
+          "Equipment/identity owns underlying persistent XP/progression consumer associations.",
+          "StrictPrecision/initialPrimary compatibility switches remain bounded by current typed producer invariants in the source review, with legacy snapshots explicitly unqualified."
+        ],
+        "source_ids": [
+          "jsc_4766c1b1da49b7f7310382c2",
+          "jsc_a891089488b0324996bd7fde",
+          "jsc_6cefde030ab9839acaad167a",
+          "jsc_64a8c897bd6c2ba54d3b4d65",
+          "jsc_a4ffaf633fe1b00e9010fdf7"
+        ],
+        "source_file": "v2/internal/game/scripts/mission_common.js",
+        "claim": "For a positive XP kill event, the true policy emits an owned activity.xp command; false suppresses that command. Underlying amount/participant/DB progression publication stays typed and separately guarded.",
+        "controls": [
+          "Same participant, character, amount and exact event deduplication identity guards",
+          "No XP command for death or non-positive xp",
+          "Existing numeric XP fixture is supporting producer evidence, not policy causal proof"
+        ],
+        "evidence_kind": "source_policy_definition; no_native_execution",
+        "script_phase_alias_to_F32": false
+      }
+    }
+  ]
+}

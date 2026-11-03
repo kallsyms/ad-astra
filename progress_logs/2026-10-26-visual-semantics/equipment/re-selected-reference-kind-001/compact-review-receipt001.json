@@ -1,0 +1,69 @@
+{
+  "experiment_id": "eq-selected-reference-kind-001",
+  "canonical": "equipment::sym_cc658870137f6645614229d3",
+  "source_ids": [
+    "sym_cc658870137f6645614229d3"
+  ],
+  "case_root": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-selected-reference-kind-001/trial-002",
+  "result": "completed; pending independent root review",
+  "claim": "Changing only selected-reference Kind from 0x8e0e to 0x8e17 and back changes the carried tooltip name from Khvostov to Marshal-A and back, with matching flavor text and drawer icon changes. The stat and Magazine section and Equip cue disappear in B and restore in A2. Requires Level 1 and Attack 5 remain unchanged.",
+  "native_delta": [
+    {
+      "path": "/3/1/93/0/0",
+      "before": 36366,
+      "after": 36375
+    }
+  ],
+  "phase_frames": [
+    104,
+    117,
+    132
+  ],
+  "A2_sparse_body_exact_A": true,
+  "held_item_frame": 44,
+  "held_item_sha256": "4c48a2e11bbf90560bfe5b6c24ae33eabd309b3cf5f1eff1853da2aae4abcc3a",
+  "held_World_frame": 60,
+  "selected_frames": [
+    44,
+    53,
+    65,
+    70,
+    88,
+    104,
+    117,
+    132
+  ],
+  "all_7_DB_tables_held": [
+    "items",
+    "item_talent_state",
+    "character_equipment",
+    "selected_item_references",
+    "account_currencies",
+    "item_talent_upgrades",
+    "character_inventory_state"
+  ],
+  "other_DB_tables_changed": {
+    "A-before": [],
+    "B-before": [
+      "activity_sessions",
+      "resource_sequences"
+    ],
+    "A2-before": [
+      "activity_sessions",
+      "resource_sequences"
+    ],
+    "final": [
+      "activity_sessions",
+      "resource_sequences"
+    ]
+  },
+  "trace_sha256": "395d1a93af8c77545992658dcbc6daeb4ba08613c0b911b8471f687fd62b30a3",
+  "native_receipt_sha256": "2135362eb374884167ca738290a621760c4bac319afc47f8a11541f1008cfa14",
+  "binary_sha256": "08ecd7f7fc3f62fde0eab0fce5673cbcd13347a6cb1323640ac80ad9fc2b2961",
+  "cleanup": "Both owned containers stopped; five original global hashes restored.",
+  "limits": [
+    "B reference Kind 0x8e17 intentionally disagrees with held child RawKind 0x8e0e. The ordinary producer writes both. This diagnostic copy does not establish malformedness, interchangeability or retail validity.",
+    "No equip, use, grant or transaction was performed. The result does not qualify firing, gameplay, stat units, DB kind or independent content ID semantics.",
+    "Trial 001 stalled at character select before any field publication and is preserved separately. The unchanged trial 002 supplied the qualified control."
+  ]
+}

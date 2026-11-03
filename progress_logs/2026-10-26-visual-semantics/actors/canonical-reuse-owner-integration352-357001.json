@@ -1,0 +1,84 @@
+{
+  "id": "canonical-reuse-owner-integration352-357001",
+  "status": "six exact root-approved metadata links integrated; no new experiment or source coverage",
+  "owner_path": "progress_logs/2026-10-26-visual-semantics/actors/inventory.json",
+  "before_sha256": "a18036f3f3629e9eff3ed75af7fdb442ab0fe049cbf435ff9d402b8b92fd365c",
+  "after_sha256": "c9013abe3f388cffc5d3ee690506df4c9a9b1d1c250eec6a746bae2bf514924f",
+  "proposal": "progress_logs/2026-10-26-visual-semantics/infrastructure/pending350-exact-case-reuse001.json",
+  "proposal_sha256": "b33ce66d3879f39aff89eb75ac948d6d8003db5ebaf4206a3bea16089dec7bdb",
+  "changes": [
+    {
+      "pointer": "/fields/119",
+      "case_id": "actors::go.bap.DeviceControllerChannel.Target",
+      "review_id": "root-canonical-reuse-64-001",
+      "original_review_id": "root-actors-f22-saber-targets",
+      "before_status": "qualified_partial_causal",
+      "after_status": "verified-causal",
+      "original_constraints_preserved": true
+    },
+    {
+      "pointer": "/fields/120",
+      "case_id": "actors::go.bap.DeviceControllerChannel.Revision",
+      "review_id": "root-canonical-reuse-65-001",
+      "original_review_id": "root-actors-f22-saber-revision_ordering",
+      "before_status": "qualified_partial_causal",
+      "after_status": "verified-causal",
+      "original_constraints_preserved": true
+    },
+    {
+      "pointer": "/fields/121",
+      "case_id": "actors::go.bap.DeviceControllerChannel.Immediate",
+      "review_id": "root-canonical-reuse-66-001",
+      "original_review_id": "root-actors-f22-saber-immediate",
+      "before_status": "qualified_partial_causal",
+      "after_status": "verified-causal",
+      "original_constraints_preserved": true
+    },
+    {
+      "pointer": "/enums/12/values/0",
+      "case_id": "actors::enum.deviceControllerMotionChannel.0",
+      "review_id": "root-canonical-reuse-67-001",
+      "original_review_id": "root-actors-f22-saber-channel0",
+      "before_status": "qualified_partial_causal",
+      "after_status": "verified-causal",
+      "original_constraints_preserved": true
+    },
+    {
+      "pointer": "/fields/117",
+      "case_id": "actors::go.bap.ObjectArgumentFields.Channel2Target",
+      "review_id": "root-canonical-reuse-137-001",
+      "original_review_id": "root-actors-f4-council-shield001",
+      "before_status": "qualified_partial_causal",
+      "after_status": "verified-causal",
+      "original_constraints_preserved": true
+    },
+    {
+      "pointer": "/fields/89",
+      "case_id": "actors::go.bap.ObjectTimerArgument.Timer",
+      "review_id": "root-canonical-reuse-344-001",
+      "original_review_id": "root-object-timer-parent-retained015",
+      "before_status": "not_run_current_task",
+      "after_status": "verified-observational",
+      "original_constraints_preserved": true
+    }
+  ],
+  "grades": {
+    "verified-causal": 5,
+    "verified-observational": 1
+  },
+  "deep_comparison": "Only fields89/117/119/120/121 and enums12.values0 changed. All original selected-row constraints, all siblings/sections, source/case IDs, ActorFilter157 source-only, Toggle349, Attachment298 inconclusive and Alert141 are held.",
+  "constraints": [
+    "F22 is the authored SABER hatch motion channel0 only.",
+    "Council F4 channel2 is appearance-only; collision is unverified.",
+    "Timer is the exact retained015 carrier/prerequisite association, not independent parent causality, core scalar or F17 evidence."
+  ],
+  "new_visual_experiments": 0,
+  "new_source_coverage": [],
+  "not_changed": [
+    "runtime wrappers",
+    "production source",
+    "root ledgers",
+    "master files",
+    "original evidence"
+  ]
+}

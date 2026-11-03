@@ -1,0 +1,258 @@
+--- base/v2/internal/bap/visual_semantics_anomaly_fixture.go
++++ entry/v2/internal/bap/visual_semantics_anomaly_fixture.go
+@@ -11,8 +11,8 @@
+ const visualAnomalyRegistry uint32 = 0xc2dacaf7
+ 
+ // This disposable fixture uses the captured Restoration Director entry only
+-// as a working cold-admission path. Its instantiated map128/mode95 is Anomaly/
+-// Clash, so this does not verify normal Clash matchmaking or Restoration play.
++// as a working cold-admission path. Its instantiated map128/mode96 is Anomaly/
++// Salvage, so this does not verify normal Clash matchmaking or Restoration play.
+ var visualAnomalySelection = restorationActivity
+ 
+ func visualAnomalyPolicyFlags(flags []bapwire.RuntimeUnlockFlag) []bapwire.RuntimeUnlockFlag {
+@@ -55,7 +55,7 @@
+ 
+ func visualAnomalyGlobal(d ActivityGlobalDefinition, state *GlobalActivityState) {
+ 	if d.ActivityIndex == 128 && d.ActivityIdentifier == "pvp_anomaly" {
+-		state.Unknown62A, state.Unknown62C = 95, 0
++		state.Unknown62A, state.Unknown62C = 96, 0
+ 	}
+ }
+ 
+--- base/v2/internal/bap/visual_semantics_anomaly_fixture_test.go
++++ entry/v2/internal/bap/visual_semantics_anomaly_fixture_test.go
+@@ -69,7 +69,7 @@
+ 		t.Fatal("private definition differs from its fixed authored metadata", definition)
+ 	}
+ 	global, err := definition.State(ActivityGlobalInputs{Role: SelectedAccountPrimaryStream, InstanceTime: time.Unix(1700000000, 0)})
+-	if err != nil || global.Unknown62A != 95 || global.Unknown62C != 0 || global.ActiveActivityIndex != 128 {
++	if err != nil || global.Unknown62A != 96 || global.Unknown62C != 0 || global.ActiveActivityIndex != 128 {
+ 		t.Fatal("fixed map/mode global", global, err)
+ 	}
+ 	scene, err := destinationPackageScene("pvp_anomaly", 0)
+--- base/v2/internal/bap/visual_semantics_entry_team_fixture.go
++++ entry/v2/internal/bap/visual_semantics_entry_team_fixture.go
+@@ -0,0 +1,78 @@
++package bap
++
++import (
++	"encoding/json"
++	"fmt"
++	"strings"
++)
++
++const visualEntryTeamPrefix = "P17-ENTRY-001-"
++const visualEntryTeamField = "/Unknown4438/0/Team"
++
++func visualEntryTeamRequest(request visualSemanticsProbeRequest) bool {
++	if !strings.HasPrefix(request.CaseID, visualEntryTeamPrefix) ||
++		request.Domain != "scoreboard" || request.Catalog != "pvp_anomaly" ||
++		request.Registry != visualAnomalyRegistry || request.Family != 15 ||
++		request.SensorName != "scoreboard" || request.Field != visualEntryTeamField {
++		return false
++	}
++	var team int8
++	if err := json.Unmarshal(request.Value, &team); err != nil {
++		return false
++	}
++	return team == 16 || team == 17
++}
++
++// Only the current world's ordinary monotonic clock is a permitted covariate.
++// The complete non-target state remains compared by the existing caller, and
++// its original admission/publication guard is unchanged.
++func visualEntryTeamClockControls(request visualSemanticsProbeRequest, baseline visualProbeBaseline, currentJSON, currentControl, baselineControl []byte) ([]byte, []byte, map[string]any, error) {
++	if !visualEntryTeamRequest(request) || baseline.Key != (StorySensorKey{visualAnomalyRegistry, 15, 1}) {
++		return nil, nil, nil, fmt.Errorf("entry clock scope differs from the finite planned field")
++	}
++	var captured, current ActivityScoreboard
++	if err := visualProbeDecode(baseline.State, &captured); err != nil {
++		return nil, nil, nil, err
++	}
++	if err := visualProbeDecode(currentJSON, &current); err != nil {
++		return nil, nil, nil, err
++	}
++	if captured.Unknown4438 == nil || len(*captured.Unknown4438) != 1 {
++		return nil, nil, nil, fmt.Errorf("entry trial requires one authored bonus entry")
++	}
++	entry := (*captured.Unknown4438)[0]
++	if entry.Unknown00 == nil || *entry.Unknown00 != 0x1333f055 ||
++		entry.Unknown08 == nil || *entry.Unknown08 != 0 || entry.Team == nil ||
++		(*entry.Team != 16 && *entry.Team != 17) {
++		return nil, nil, nil, fmt.Errorf("entry baseline differs from the authored perspective fixture")
++	}
++	before, now := captured.ClockReference, current.ClockReference
++	if before == nil || now == nil || before.WorldID == nil || now.WorldID == nil ||
++		*before.WorldID == 0 || *before.WorldID != *now.WorldID || now.Ticks < before.Ticks {
++		return nil, nil, nil, fmt.Errorf("entry clock must advance monotonically in its captured world")
++	}
++	session := baseline.Session
++	if session == nil || baseline.Core == nil {
++		return nil, nil, nil, fmt.Errorf("entry clock lacks its captured owner")
++	}
++	session.mu.Lock()
++	lifetime, lifeOK := baseline.Core.MissionAuthority[StorySensorKey{visualAnomalyRegistry, 16, 3}].(ActivityLifetimeState)
++	sameCore := session.selectedCore == baseline.Core
++	session.mu.Unlock()
++	if !sameCore || !lifeOK || lifetime.Phase != ActivityLifetimePlaying {
++		return nil, nil, nil, fmt.Errorf("entry contrast requires the same ordinary Playing lifetime")
++	}
++	var err error
++	currentControl, err = visualProbePatch(currentControl, "/ClockReference/Ticks", json.RawMessage("null"))
++	if err != nil {
++		return nil, nil, nil, err
++	}
++	baselineControl, err = visualProbePatch(baselineControl, "/ClockReference/Ticks", json.RawMessage("null"))
++	if err != nil {
++		return nil, nil, nil, err
++	}
++	return currentControl, baselineControl, map[string]any{
++		"captured": before, "current_before_publication": now,
++		"allowance": "ordinary monotonic Ticks in the same world only; every non-target field remains compared",
++	}, nil
++}
+--- base/v2/internal/bap/visual_semantics_entry_team_fixture_test.go
++++ entry/v2/internal/bap/visual_semantics_entry_team_fixture_test.go
+@@ -0,0 +1,114 @@
++package bap
++
++import (
++	"bytes"
++	"encoding/json"
++	"testing"
++)
++
++func visualEntryTeamTestFixture(t *testing.T) (visualSemanticsProbeRequest, visualProbeBaseline, []byte) {
++	t.Helper()
++	request, baseline, current := visualResultsClockTestFixture(t)
++	request.CaseID = visualEntryTeamPrefix + "B"
++	request.Registry, request.Family, request.SensorName = visualAnomalyRegistry, 15, "scoreboard"
++	request.Field, request.Value = visualEntryTeamField, json.RawMessage("17")
++	var before, after ActivityScoreboard
++	if err := json.Unmarshal(baseline.State, &before); err != nil {
++		t.Fatal(err)
++	}
++	if err := json.Unmarshal(current, &after); err != nil {
++		t.Fatal(err)
++	}
++	entries := []ActivityScoreboardEntry{{Unknown00: resourcePointer(int32(0x1333f055)), Unknown08: resourcePointer(uint64(0)), Team: resourcePointer(int8(16))}}
++	before.Unknown4438, after.Unknown4438 = &entries, &entries
++	var err error
++	baseline.State, err = json.Marshal(before)
++	if err != nil {
++		t.Fatal(err)
++	}
++	current, err = json.Marshal(after)
++	if err != nil {
++		t.Fatal(err)
++	}
++	baseline.Core.MissionAuthority[StorySensorKey{visualAnomalyRegistry, 16, 3}] = initialActivityLifetimeState(ActivityLifetimePlaying)
++	return request, baseline, current
++}
++
++func TestVisualEntryTeamExactRequestAndScope(t *testing.T) {
++	for _, changed := range []string{"none", "prefix", "field", "value", "catalog", "registry", "family", "name"} {
++		t.Run(changed, func(t *testing.T) {
++			request, _, _ := visualEntryTeamTestFixture(t)
++			switch changed {
++			case "prefix":
++				request.CaseID = "unrelated"
++			case "field":
++				request.Field = "/Teams/0/Team"
++			case "value":
++				request.Value = json.RawMessage("18")
++			case "catalog":
++				request.Catalog = "restoration"
++			case "registry":
++				request.Registry++
++			case "family":
++				request.Family = 16
++			case "name":
++				request.SensorName = "lifetime"
++			}
++			if visualEntryTeamRequest(request) != (changed == "none") {
++				t.Fatal("finite request boundary differed")
++			}
++		})
++	}
++}
++
++func TestVisualEntryTeamClockAndNonTargetControls(t *testing.T) {
++	for _, changed := range []string{"none", "world", "backward", "phase", "owner", "entry_key", "other_field"} {
++		t.Run(changed, func(t *testing.T) {
++			request, baseline, current := visualEntryTeamTestFixture(t)
++			var state ActivityScoreboard
++			if err := json.Unmarshal(current, &state); err != nil {
++				t.Fatal(err)
++			}
++			switch changed {
++			case "world":
++				state.ClockReference.WorldID = resourcePointer(uint64(701))
++			case "backward":
++				state.ClockReference.Ticks = 99
++			case "phase":
++				baseline.Core.MissionAuthority[StorySensorKey{visualAnomalyRegistry, 16, 3}] = visualResultsLifetimeFixture()
++			case "owner":
++				baseline.Session.selectedCore = nil
++			case "entry_key":
++				var captured ActivityScoreboard
++				if err := json.Unmarshal(baseline.State, &captured); err != nil {
++					t.Fatal(err)
++				}
++				(*captured.Unknown4438)[0].Unknown00 = resourcePointer(int32(1))
++				baseline.State, _ = json.Marshal(captured)
++			case "other_field":
++				(*(*state.Players)[0].Statistics)[0] = resourcePointer(float32(23))
++			}
++			current, _ = json.Marshal(state)
++			left, err := visualProbePatch(current, request.Field, json.RawMessage("null"))
++			if err != nil {
++				t.Fatal(err)
++			}
++			right, err := visualProbePatch(baseline.State, request.Field, json.RawMessage("null"))
++			if err != nil {
++				t.Fatal(err)
++			}
++			left, right, _, err = visualEntryTeamClockControls(request, baseline, current, left, right)
++			if changed == "none" {
++				if err != nil || !bytes.Equal(left, right) {
++					t.Fatalf("qualified ordinary clock refused: %v", err)
++				}
++			} else if changed == "other_field" {
++				if err != nil || bytes.Equal(left, right) {
++					t.Fatal("non-target statistic was masked")
++				}
++			} else if err == nil {
++				t.Fatal("invalid scope accepted")
++			}
++		})
++	}
++}
+--- base/v2/internal/bap/visual_semantics_probe_fixture.go
++++ entry/v2/internal/bap/visual_semantics_probe_fixture.go
+@@ -358,7 +358,7 @@
+ 		session.mu.Unlock()
+ 		return nil, fmt.Errorf("private Results trial domain refused")
+ 	}
+-	if request.Action == "publish" && !visualResultsTeamField(request.Field) {
++	if request.Action == "publish" && !visualResultsTeamField(request.Field) && !visualEntryTeamRequest(request) {
+ 		session.mu.Unlock()
+ 		return nil, fmt.Errorf("private Results trial field refused")
+ 	}
+@@ -438,6 +438,15 @@
+ 			}
+ 			contextRecord["results_clock_covariate"] = covariate
+ 		}
++		if request.Domain == "scoreboard" && strings.HasPrefix(request.CaseID, visualEntryTeamPrefix) {
++			var covariate map[string]any
++			var clockErr error
++			currentControl, baselineControl, covariate, clockErr = visualEntryTeamClockControls(request, baseline, currentJSON, currentControl, baselineControl)
++			if clockErr != nil {
++				return nil, clockErr
++			}
++			contextRecord["entry_clock_covariate"] = covariate
++		}
+ 		if currentErr != nil || baselineErr != nil || !bytes.Equal(currentControl, baselineControl) {
+ 			return nil, fmt.Errorf("uncontrolled field changed; restore or capture a newly qualified baseline")
+ 		}

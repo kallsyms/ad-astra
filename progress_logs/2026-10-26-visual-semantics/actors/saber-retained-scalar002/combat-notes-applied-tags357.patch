@@ -1,0 +1,20 @@
+--- a/notes/combat-checkpoint-protocol.md
++++ b/notes/combat-checkpoint-protocol.md
+@@ -38,9 +38,14 @@
+ The common context embeds `808009c2`: incident serial/subject, two optional
+ signed bytes, a three-float vector, optional signed16 and float32, and a u32.
+ The enclosing `80803024` adds signed32, a biased enum, optional `80802ab8`, a
+-boolean, and three seven-byte `808040fe` arrays. Field names beyond the shared
+-incident header remain unresolved; in particular the optional float is **not**
+-established as damage or XP.
++boolean, and three seven-byte `808040fe` arrays. The middle array at native
++`+4b`, `AppliedHitTags`, carries compact applied-attack classification copied
++from applied-hit context `+2e4`. Two retained normal SABER owned kill reports
++9130/9167 independently decode that exact field; this qualifies the generic
++report role, without assigning weapon, element or stat labels to its indices.
++See [the retained source/report proof](../progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/applied-hit-tags-source-report354.json).
++Other unknown fields retain their limits; in particular the optional float is
++**not** established as damage or XP.
+ 
+ Each actor embeds `80800986` (three flags, a u32 hash, two enums, and a biased
+ six-bit value), then another enum, two optional u32s, a contextual type35 at

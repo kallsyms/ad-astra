@@ -1,0 +1,115 @@
+{
+  "id": "resource6-general-capability-independent050",
+  "created_utc": "2026-11-01T07:55:18.319926+00:00",
+  "status": "Bounded final050 source review clear; focused and race logs independently pass. Final broad and native pair remain separate.",
+  "review_scope": "Read-only review of the normal production resource6 capability. No reviewer source edits, Go execution, runtime control, or visual-field acceptance.",
+  "patch": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-resource6-capability-only050.patch",
+    "bytes": 147012,
+    "sha256": "4ec2f137dbcef76082812eee2bd92c89820f27f71833ca9c8236a62bcd049ebf"
+  },
+  "source_diff": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-resource6-source-diff050.json",
+    "bytes": 2859,
+    "sha256": "1a8213c653795029a53d04fc1b1e868178a441bf7d30ec2e13b3a34454943799"
+  },
+  "production_input": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-resource6-production-input050.json",
+    "bytes": 461345,
+    "sha256": "2721ce540f330f1537b25a2588a29729dc969c3733ad72e5f3f556a638457fa4"
+  },
+  "independent_integrity_checks": {
+    "current_changed_source_pins": {
+      "matched": 10,
+      "mismatched": 0
+    },
+    "inverse_patch": {
+      "existing_preimages_exact": 5,
+      "new_files_removed": 5,
+      "baseline": "Pre-edit dirty-tree hashes retained by source-diff050; not a git HEAD diff."
+    },
+    "remote_stage": "epyc2:/tmp/d1-presentation-resource-details032/production050",
+    "remote_manifest_rehash": {
+      "files": 2555,
+      "bytes": 159592831,
+      "mismatches": 0
+    },
+    "schema_delta": {
+      "added": [
+        "808018dc",
+        "8080188a"
+      ],
+      "every_prior_definition_equal": true
+    }
+  },
+  "source_findings": [
+    "Disclosure requires verified authentication or the exact configured local IP-to-account binding, plus current registered main ownership and selected DB character. Metrics-only legacy bookkeeping is refused.",
+    "Self is allowed; another account requires both exact live admitted Tower memberships in the same nonretired room and loaded Current24. Friendship, Orbit and arbitrary offline lookups are not implemented by this policy.",
+    "Projection copies only the authoritative self member account key, display name and optional emblem. Foreign proposed rows, member flags, trailing roster scalars and private investment/preferences data are not forwarded.",
+    "The 256-key cap includes active, inactive and unavailable identities; known keys retain monotonic resource sequence history across resubscription and withdrawal.",
+    "Initial subscription installation precedes source sampling. Each queued positive publication rechecks current subscription, authorization, account/character/generation, admitted scope and minimized source bytes, including a final scope/pointer recheck after DB reads.",
+    "Only an obsolete standalone resource6 publication drops quietly before encryption; its receipt remains unwritten. Compound errors and real transport failures retain their ordinary failure path. Written is set only after the complete transport copy.",
+    "Unsubscribe/retirement marks the exact subscription inactive before waiting for its per-recipient send mutex. Obsolete terminal receipts cannot withdraw a replacement subscription. Recipient update failure is isolated from the healthy source main.",
+    "Session epochs are sampled outside room.mu; projection, enqueue and transport waits occur after registry/room locks are released. Old room bindings are captured before removal regardless of current positive eligibility.",
+    "Delayed character/departure callbacks target captured old lifetimes. The first32 admitted identity bytes stay stable across the source-qualified legal C16 final8 ConnectionIdentity rotation; the opaque Unknown08 bytes remain uninterpreted."
+  ],
+  "independent_retirement_review": {
+    "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/resource6-retirement-independent050/review001.json",
+    "bytes": 6956,
+    "sha256": "107bbe50a20581a5a676685e610eae690db59d776459df41a017f7151cad11f0"
+  },
+  "reviewed_native_layout": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-kind6-provider031.json",
+    "bytes": 15503,
+    "sha256": "25ccb8a90c81954ffd055f1b141cd190a2fc83d596327fea24cd5cbbfaa0cbab"
+  },
+  "reviewed_keyed_lookup": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-resource6-keyed-native-lookup051.json",
+    "bytes": 2878,
+    "sha256": "40a59ed7195543cbc779febb79c6fc97ddda141e09fb9eacec64125fb69f2635"
+  },
+  "independently_read_logs": [
+    {
+      "path": "epyc2:/tmp/d1-presentation-resource-details032/focused050.jsonl",
+      "bytes": 252881,
+      "sha256": "2cb4f198d016f5ceee30c3ffa62c043b3e76c4f5cf3643f174466c598aa3390a",
+      "top_level_passes": 17,
+      "subtest_passes": 20,
+      "failure_events": 0,
+      "packages_passed": [
+        "internal/bapwire",
+        "v2/internal/bap"
+      ]
+    },
+    {
+      "path": "epyc2:/tmp/d1-presentation-resource-details032/race050.jsonl",
+      "bytes": 252912,
+      "sha256": "b8666aeec8b8b8fa34acd9e892c735779d51bace528d8bd527ebb0a53a3dc87b",
+      "top_level_passes": 17,
+      "subtest_passes": 20,
+      "failure_events": 0,
+      "race_warning_events": 0,
+      "packages_passed": [
+        "internal/bapwire",
+        "v2/internal/bap"
+      ]
+    }
+  ],
+  "meaningful_behavior_coverage": [
+    "Authorized/minimized initial handler, foreign/unavailable targets, explicit authentication/binding versus metrics-only or malformed identity.",
+    "Actual queued writer revocation during a DB wait, initial snapshot versus source update, actual C01f8 selection and unchanged repeat.",
+    "Actual C16 update, preserved refresh then ordinary guest leave; ordinary departure with cleared Current or closed activity.",
+    "Delayed departure/selection versus successor subscription; obsolete withdrawal versus replaced subscription; unavailable-key/churn bounds; recipient transport failure isolation."
+  ],
+  "limits": [
+    "No full CI or final broad050 result is claimed in this source-clearance record. Earlier missing-fixture and superseded runs are retained; broad042 exact triage is separate.",
+    "The delayed fresh-admission Go regression uses actual leave and Director reservation/bind followed by fixture-installed loaded Current24 identity/generation. It does not prove the full native Msg06/C03 protocol.",
+    "No native pair, DisplayName160 visible contrast, general friend/privacy semantics, unknown wrapper naming, or frozen source/case denominator change follows from this code review.",
+    "The private literal052 smoke/build is outside the production050 source and validation claim."
+  ],
+  "prior_broad_triage": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-resource6-broad042-independent-triage.json",
+    "bytes": 2772,
+    "sha256": "798bd06bc6a4d5ab2b367fee927afb5e0b51338bcd63b317d546a12bd1a1bc05"
+  }
+}

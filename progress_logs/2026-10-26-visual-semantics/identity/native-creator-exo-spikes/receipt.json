@@ -1,0 +1,41 @@
+{
+  "case_id": "identity.observation.exo_head_feature_creator",
+  "status": "native named controls joined to actual C01f5 and stored appearance; qualification, not isolated leaf A/B/A",
+  "trace": "/run/evidence/server/identity-creator-feature-002/decrypted_bap.jsonl",
+  "request_frame": 141,
+  "request_sha256": "f17f4bdbd88f846d6e642d95aaf1d31214ae9c7cfbd06b927e3685c4c8807824",
+  "appearance_hex": "823c868082882b884587d988617fff7fff7fff7fff7fff8810811c9dc540",
+  "native_visible": {
+    "class_name": "Titan",
+    "race": "Exo",
+    "gender": "Male",
+    "head_feature": "row1col1 spiked attachment (grid index6)",
+    "head_feature_color": "row0col4 orange/copper tile; visibly orange spikes"
+  },
+  "encoded_fields": {
+    "HairIndex": 6,
+    "HairColor0": 2145,
+    "FeatureIndex": 0,
+    "FeatureColor": [
+      -1,
+      -1,
+      -1
+    ],
+    "HairColor1": -1,
+    "HairColor2": -1
+  },
+  "limits": [
+    "Native UI Head Feature words do not identify FeatureIndex/FeatureColor leaves.",
+    "Endpoint association only; two creator controls changed before final request, no per-leaf causal contrast.",
+    "This valid creator fixture provides no populated FeatureColor or nonzero FeatureIndex sensitivity.",
+    "No new class/race/gender trial claimed; prior accepted enum associations reused.",
+    "Only disposable creator database copy; original retained context/archive untouched."
+  ],
+  "images": [
+    "creator-feature-exo-male-selected.png",
+    "creator-feature-options.png",
+    "creator-feature-spikes-selected.png",
+    "creator-feature-color-selected.png",
+    "creator-feature-finish-hover.png"
+  ]
+}

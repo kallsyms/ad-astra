@@ -1,0 +1,40 @@
+{
+  "scope": "Current exact producer/reducer role plus independent retained historical behavior; no historical executable/current-tree equivalence.",
+  "excerpts": [
+    {
+      "path": "v2/internal/bap/patrol_missions.go",
+      "first_line": 15,
+      "last_line": 17,
+      "text": "// Retail offer selection is not reconstructed. This bounded local combat\n// Patrol policy does not reproduce the retail lottery, goal, or refresh schedule.\nconst patrolCombatKills int32 = 10",
+      "sha256": "4a02db1241aa6461bbc805c4a355980f630bedd002286e98ae13f26019f2761c"
+    },
+    {
+      "path": "v2/internal/bap/patrol_catalog.go",
+      "first_line": 52,
+      "last_line": 57,
+      "text": "func (d *patrolMissionDefinition) required() int32 {\n\tif d.Scan != nil {\n\t\treturn 1\n\t}\n\treturn patrolCombatKills\n}",
+      "sha256": "8319bef6d4a545b7899a899a3d4557c9fc9a9c66ec9dc8a942e9f0f812079c6c"
+    },
+    {
+      "path": "v2/internal/bap/patrol_scan.go",
+      "first_line": 24,
+      "last_line": 41,
+      "text": "func (state *patrolMissionState) startCommands() []storySensorCommand {\n\td := state.Definition\n\tobjective := PlayerObjectiveState{Phase: 3, Completed: resourcePointer(int32(0)), Required: resourcePointer(d.required()), Waypoints: objectiveWaypoints()}\n\tcommands := []storySensorCommand{}\n\tif scan := d.Scan; scan != nil {\n\t\tcommands = append(commands,\n\t\t\tscan.Filter.command(interactionTokenFilter(scan.token())),\n\t\t\tscan.Object.command(scan.objectState(true)))\n\t\tobjective.Unknown04 = resourcePointer(scan.NavExclusion.reference())\n\t\tobjective.ProgressSource = resourcePointer(scan.Target.reference())\n\t\tobjective.Waypoints = objectiveWaypoints(ObjectiveWaypoint{\n\t\t\tKind: 9, Source: nullSensorReference(), MapBubble: scan.MapBubble,\n\t\t\tPosition: scan.Position, Target: scan.NavPoint.reference(),\n\t\t})\n\t\tcommands = append(commands, storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: \"players[0]\", Family: 12, PlayerTokens: resourcePointer([]uint32{scan.token()})})\n\t}\n\treturn append(commands, d.Objective.command(objective))\n}",
+      "sha256": "7dec4580341ddb949dc216ac54ec59be19e188f2765197bddf89a84c747042e9"
+    },
+    {
+      "path": "v2/internal/bap/patrol_missions.go",
+      "first_line": 208,
+      "last_line": 217,
+      "text": "\t\tif !state.creditKill(incident, characterKey) {\n\t\t\treturn nil\n\t\t}\n\t\tstate.PendingID = fmt.Sprintf(\"patrol/%08x/progress/%d\", state.Serial, state.Progress)\n\t\tstate.Pending = []storySensorCommand{state.Definition.Objective.command(PlayerObjectiveState{OmitPhase: true, Completed: resourcePointer(state.Progress)})}\n\t\tif state.Progress == state.Definition.required() {\n\t\t\tstate.Pending = append(state.Pending, state.Definition.Objective.command(PlayerObjectiveState{Phase: 4, Waypoints: objectiveWaypoints()}))\n\t\t\tstate.CompletedAt = time.Now()\n\t\t}\n\t\tslog.Info(\"patrol mission progress\", \"instance\", a.id, \"serial\", state.Serial, \"kills\", state.Progress)",
+      "sha256": "ee20f170a8a348c3af5a854f5052c8c99200f58b8a61fa03819df0e74491133b"
+    },
+    {
+      "path": "v2/internal/bap/patrol_missions.go",
+      "first_line": 325,
+      "last_line": 340,
+      "text": "func (state *patrolMissionState) creditKill(incident StoryIncident, characterKey uint64) bool {\n\tif state.Definition == nil || state.Definition.Scan != nil || state.Progress >= state.Definition.required() || !state.CompletedAt.IsZero() || state.Abandoned {\n\t\treturn false\n\t}\n\tkind, _, _ := classifyMissionCombat(incident)\n\tif kind != \"kill\" {\n\t\treturn false\n\t}\n\treport, err := DecodeCombatIncident(incident)\n\tif err != nil || report.Context.Header.Subject.Key != characterKey || int32(report.Context.Header.Serial-state.Serial) <= 0 || state.Seen[report.Context.Header.Serial] {\n\t\treturn false\n\t}\n\tstate.Seen[report.Context.Header.Serial] = true\n\tstate.Progress++\n\treturn true\n}",
+      "sha256": "5d11d1b924b4a793fdec6d8de70a56f2c046c7de16361fbe75dce0413f4c6aa6"
+    }
+  ]
+}

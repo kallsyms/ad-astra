@@ -1,0 +1,150 @@
+{
+  "id": "P09-count-runtime007-result",
+  "date": "2026-10-30",
+  "status": "owned trial closed; narrow observational finding submitted for root integration",
+  "canonical_case_id": "presentation::PlayerObjectiveState.ObjectiveCount",
+  "source_id": "sym_087d009e7fe49471c96da1e0",
+  "registry_confirmation": [
+    "inventory/master-cases.jsonl:2090",
+    "inventory/master-declarations.jsonl:4183"
+  ],
+  "observed_meaning": "In the authored Category1 Moon Warsat objective HUD, Count1 is associated with visible BRONZE TIER. The exact local table maps0empty/1Bronze/2Silver/3Gold. Preserve the generic field name across unknown other-category consumers.",
+  "suggested_root_status": "verified-observational",
+  "qualified_scope": {
+    "category": 1,
+    "registry": "25211add",
+    "family": 32,
+    "index": 0,
+    "authored_config": "80d5e2b8",
+    "wire_schema": "80802a1b",
+    "wire_leaf": "+2c4 biased optional signed32",
+    "native_resource_leaf": "+3d4",
+    "native_widget_plus184": "not sampled",
+    "group": 0,
+    "mask": "00000001",
+    "row": 0,
+    "progress_source": "25211add:4:41"
+  },
+  "actual_trial": {
+    "sequence": [
+      1,
+      3,
+      1,
+      0
+    ],
+    "paired_phase_refresh": "identical1->3 per leg",
+    "capture": "observed",
+    "whole_writes": 8,
+    "exact_packet_joins": 8,
+    "qualified_native_samples": 17,
+    "all_native_resources": "complete1124bytes before/after; explicitly non-atomic",
+    "authority_siblings_held": true,
+    "exact_original_cleanup": true,
+    "elapsed_seconds": 16.948134660720825,
+    "baseline_limit_seconds": 45,
+    "event_deadline_seconds": 240,
+    "native_capture_configured_seconds": 180,
+    "native_per_wall": 0.9811628469414242,
+    "native_apply_pending_reads": 0
+  },
+  "visible": {
+    "A": "BRONZE TIER in original A-phase3-first",
+    "B": "No readable tier label in first/settled originals or reviewed fixedTier video window",
+    "A2": "No readable tier label in first/settled originals or reviewed fixedTier video window",
+    "ABA": "inconclusive; not a visual reversal pass",
+    "review": "All660 recorded30fps frames over videoPTS276\u2013298s inspected in the actual knownTier ROI530,185,240,75. Bronze occurs briefly around280.30\u2013280.53s; videoPTS/native-wall precision is not equated.",
+    "original_images": [
+      {
+        "path": "presentation/P09-count-runtime007/client/A-phase3-first-original.png",
+        "sha256": "87d07e86b27b4826a0fc6d13fc1a91ef71940921d01aba7687072debced8e826"
+      },
+      {
+        "path": "presentation/P09-count-runtime007/client/B-phase3-first.png",
+        "sha256": "96c8643ae23c595ab258891b6b44274e86cbc5893cfcef329caa84c7a43b51a0"
+      },
+      {
+        "path": "presentation/P09-count-runtime007/client/A2-phase3-first.png",
+        "sha256": "1c7c98c8b197ef0ba5d91d83e24ad0b1c9f1b848aaeaf1a637c8ad44de98d003"
+      },
+      {
+        "path": "presentation/P09-count-runtime007/client/cleanup-phase3-first.png",
+        "sha256": "054322f7eabefada2e887b8a085d399af3acf439ae492d4ee52bab4791904148"
+      }
+    ]
+  },
+  "static_values": {
+    "values": {
+      "0": "empty",
+      "1": "Bronze Tier",
+      "2": "Silver Tier",
+      "3": "Gold Tier"
+    },
+    "mapping": "Objective0610 -> rowselector110:0200;110:0201 component-ref212 -> c_static_data_local_component212:0400 tableUIDece61a7ac127e8c0;110:0a01 -> text111:0405",
+    "value_coverage": "1 has actual visible association;0/2/3 mapping is static evidence, not new independent visual outcomes",
+    "proof": "presentation/P09-count-runtime007/static-tier-proof007.json",
+    "native_bridge": "presentation/P09-count-runtime007/provider-native-source007.json",
+    "content_ids": "TableUID, text hashes and asset tags are content provenance, not additional verified fields or enum members."
+  },
+  "animation": {
+    "component": 101,
+    "configured_property": "0607=1",
+    "native_member": "+a4",
+    "policy": "new signed value greater than previous signed value",
+    "effect": "3->1 is not a sound animation-retrigger control",
+    "limits": "B missing Gold remains unexplained; actual widget+184 and rowselector+54 were not located/read. No new mutation or inferred rearm cure."
+  },
+  "assistance": {
+    "player": "once-only100x health/shield limits on the exact owned player",
+    "travel": "one guarded measured-floor hop after actualDeploy+33s, then ordinary contact/real2sGhost/ordinary radial walk to raw+effective contact0/rate0",
+    "not_changed": "No enemy health, completion counter, timer/capture setter, event deadline extension or source suppression",
+    "restore": "Post-trial restore refused before write because playable camera was absent; native teardown cleared temporary memory. Exact Count cleanup had already completed."
+  },
+  "evidence": {
+    "root": "presentation/P09-count-runtime007",
+    "wire_native": "presentation/P09-count-runtime007/wire-native-proof007.json",
+    "whole_packets": "presentation/P09-count-runtime007/whole-packets007.jsonl",
+    "receipts": "presentation/P09-count-runtime007/receipts.jsonl",
+    "journal": "presentation/P09-count-runtime007/client/count-batch001.jsonl",
+    "static": "presentation/P09-count-runtime007/static-tier-proof007.json",
+    "closure": "presentation/P09-count-runtime007/closure007.json",
+    "independent_review": "infrastructure/objective-count-tier-independent-review001.json",
+    "independent_review_sha256": "de66e55ff38b666c46a2e3208b2610388e000c27259bd041855f3d4d141c1b23"
+  },
+  "bulk_archive": {
+    "host": "a7950x",
+    "root": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence/count-run007",
+    "video": "original-video.mp4",
+    "video_sha256": "4063773556ff771b6c0f0a3b9020c30b7f2f87e43bb67578607665d55e6dd37f",
+    "video_bytes": 151089686,
+    "policy": "Original video/prefix/fulltrial media remain ignored; compact required packets/native/rawsource/original frames are retained here."
+  },
+  "corrections_preserved": [
+    "004 missing native output directory refused before vitality or Count writes; fixed with actualUID all-writer create+append canaries.",
+    "Long-lived and fresh hook-only GPU containers lost access after actualsystemd reload; explicit five char-device bindings independently qualified. No hostdriver/daemon changes.",
+    "006 first A-arm written but immediate native sample remained previous3/0. No write retry; baseline expired during manual investigation. Exact late1/1 retained, then ordinaryOrbit retired owner.",
+    "007 bounded read-only application polling and one immediate guarded cleanup on applytimeout independently replayed using actual006 receipt/native data and explicitly modeled short clock deltas; no timeout occurred in007."
+  ],
+  "limitations": [
+    "No visual ABA pass or global Tier rename.",
+    "No live+184/row+54 widget sampling or universal widget rearm claim.",
+    "Count2/3 Silver/Gold are source-only in this consumer; other categories/recipients remain unknown.",
+    "Current native time/renderer progression is not a claim that every UI widget observed every transient phase."
+  ],
+  "teardown": {
+    "owned_native63_stopped": true,
+    "owned_recorder8996_stopped": true,
+    "owned_client_container_stopped": true,
+    "owned_server_container_stopped": true,
+    "live_helpers": false,
+    "request_archived": true,
+    "profile_or_credentials_changed": false,
+    "stopped_recipe_preserves_explicit_device_bindings": true,
+    "other_runtimes_untouched": true
+  },
+  "repository": {
+    "production_code_changed": false,
+    "commit_or_push": false,
+    "ledger_master_edited": false,
+    "public_field_name": "ObjectiveCount retained; current comment does not claim guardian count"
+  }
+}

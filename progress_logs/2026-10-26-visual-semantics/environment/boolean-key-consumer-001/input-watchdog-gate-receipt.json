@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "flock",
+    "-n",
+    "/tmp/d1-visual-semantics-20261026/re/query.lock",
+    "/tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/support/analyzeHeadless",
+    "/tmp/d1-visual-semantics-20261026/re/project",
+    "destiny",
+    "-readOnly",
+    "-noanalysis",
+    "-process",
+    "EBOOT.1.24.elf",
+    "-max-cpu",
+    "2",
+    "-scriptPath",
+    "/tmp/d1-visual-semantics-20261026/re/scripts",
+    "-postScript",
+    "GhidraReadOnlyQuery.java",
+    "decompile",
+    "0035eb34",
+    "00332614"
+  ],
+  "start_unix": 1793219639.6759992,
+  "end_unix": 1793219648.3850565,
+  "returncode": 0,
+  "log_sha256": "792121133578768f4c968047f00927b2521a58329c62510e3838165b9311ec3d",
+  "addresses_reason": "Existing native-input-watchdog-contract at0035eb34 directly calls00332614 with3/18. Checking that concrete decision without assuming it is b3e043b7."
+}

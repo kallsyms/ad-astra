@@ -1,0 +1,80 @@
+{
+  "status": "source_only_blocked_no_runtime",
+  "scope": "One bounded SABER retained scalar receiver/THIS pass; no resending old phase bytes, mutation, runtime or production change.",
+  "ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "findings": [
+    {
+      "claim": "The native schema808003ce has GUIDa7f30515. SABER entity80cc20be exports it exactly once: row308 at21744, runtime offset0, component80cc20e5, view244, interface metadata80aabd9e.",
+      "evidence": "saber-retained-scalar-export-source001.json"
+    },
+    {
+      "claim": "001fe500 enumerates this interface using registry018df324, then resolves the export metadata as a signed asset. It constructs a method-root/component-receiver pair before lookup292f24 and setter292fa0. Successful first name lookup exits the loop.",
+      "evidence": [
+        "saber-retained-scalar-windows001.json",
+        "saber-retained-scalar-windows002.json"
+      ]
+    },
+    {
+      "claim": "292fa0 resolves method table at method-root+signed32(method-root+10), applies the table+3c THIS adjustment and dispatches table+38. Therefore raw component prefix equality alone does not establish the adjusted setter receiver. The raw prefix may still be correct if the adjustment is zero.",
+      "evidence": "saber-retained-scalar-windows001.json"
+    },
+    {
+      "claim": "00c6d628 uses the first vector element, clamps it to installed bounds -100 and100, and stores it at adjusted THIS+signed32(THIS+24)+index*20+44. Thus authored phase1/2 are inside the setter range; clipping does not explain the old zero.",
+      "evidence": [
+        "saber-retained-scalar-windows002.json",
+        "saber-retained-scalar-windows003.json"
+      ]
+    }
+  ],
+  "remaining_blocker": "The actual installed metadata80aabd9e root/table/THIS pair and its execution or later reset are not captured. The wrapper storage01ab2e90 is not file-backed; read-only source cannot supply its current pointer. Ghidra has no direct OPD references that complete the concrete join. The historical zero remains unexplained, not dismissed as a bad read.",
+  "actionable_qualification_if_revisited": "Resolve only the proven sole export on a fresh owned same boss, retain metadata root and callback/adjustment, verify exact lookup/index and scalar cell before any phase publication. This is a prerequisite candidate, not an approved runtime or an applied-scalar result.",
+  "visible_limit": "Authored damage-section response links exist, but no isolated sustained readable phase effect is accepted. The old close-together phase publications and co-changing health/reinforcements do not supply that oracle.",
+  "queries": {
+    "host_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/re-saber-retained-scalar001",
+    "files": [
+      "query001.txt",
+      "query002.txt",
+      "query003.txt"
+    ],
+    "mode": "flock -n / readOnly / noanalysis / max2CPU; all processes exited and lock released",
+    "limits": "PPC save-helper truncation and absent wrapper function metadata retained; bounded raw windows used instead."
+  },
+  "next_distinct_recipient": "Historical Warmind Array ObjectSenseState.HasLiveEntity feedback with exact original C06 and retained source images. This is observed client feedback, not a writable display setter; core destruction with casing remaining does not mean whole entity disappearance.",
+  "source_inputs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar-export-source001.json",
+      "bytes": 761,
+      "sha256": "41e239f54afecbe771d9151994dee8a46a79db38755b11a836c7e0013b969f14"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar-windows001.json",
+      "bytes": 8376,
+      "sha256": "7c5242459340c45a328e8a53c2d1ca92a54365c4a326dfba5a146bb09893e898"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar-windows002.json",
+      "bytes": 5431,
+      "sha256": "8fc1cb2d4274e130b4914785db5dd5017ddbda3e910f5219b1bc3c2a8d5af91e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar-windows003.json",
+      "bytes": 3230,
+      "sha256": "5e795a8052255dea96d2a0e1667cf0b2f75fc6439505489491997d4de4e2050d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar-selected-native-types.json",
+      "bytes": 1767,
+      "sha256": "c233a666488ed5d630691d2875d90226dddfcf439e006ecb1241afef23d88b69"
+    },
+    {
+      "path": "tools/package_component_graph.py",
+      "bytes": 11219,
+      "sha256": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963"
+    },
+    {
+      "path": "tools/package_native_types.py",
+      "bytes": 3281,
+      "sha256": "3e8a93e953abc96360553ddda5993c2041de0ca2b359e4d29580ee20d226bd82"
+    }
+  ]
+}

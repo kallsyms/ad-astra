@@ -1,0 +1,30 @@
+{
+  "date": "2026-10-28",
+  "status": "corrected private source clear; no remaining material finding",
+  "previous_review": "holder-filter-independent-review001.json",
+  "reviewed_inputs": {
+    "../actors/holder-filter-staged-source002.json": "fa4701ecf600e139ff56361edf245103c89e25c63b38cd52e5107f188ad5a241",
+    "../actors/private-holder-filter-helper002.go.txt": "1782b14baad67bd143b6175c3c55307d774e979f5877222b0e5b8a92e013e4b4",
+    "../actors/private-holder-filter-tests002.go.txt": "f4a65c6cc587b788d6bf80e8e4315b9c8b8ffe5a57f721fe04d4fb709b2c2f11",
+    "../actors/holder-filter-guard-correction002.diff": "3dd87aa154579ea372a43e63585f9f98cf734da64573a1f5e9e5fb493b8d9b8a"
+  },
+  "resolution": [
+    "Each command guard now owns a shared atomic permit, checked first at every actual guard invocation. Every projector error revokes that permit before helper return/activity unlock and retires the baseline. The same guard pointer covers primary receipts, retained delivery plans and owner snapshots; deletion of fixture state is no longer the cancellation mechanism.",
+    "New tests exercise both unqueued and queued five-second helper timeouts with a one-minute request deadline and unchanged owner/current/state. They wait for outer activity unlock before ordinary resume, assert no second enqueue, then invoke the late original queued writer and require zero transport writes. Thus refusal is not caused by incidental deadline expiry or a TryLock skip.",
+    "The partial-write test now also invokes ordinary retained-plan resume after releasing/reacquiring activity lock and rejects another enqueue. Already-started first transport exposure remains uncertain; no rollback or nondelivery is claimed.",
+    "Initial001 synthetic expected vectors incorrectly demanded reset=true. The unchanged actual F24 publisher emits reset=false, matching retained original frame165.002 changes only expected native-vector reset bits and diagnostic retained-state re-encoding tofalse, while preserving full92-bit records and original/null/original/cleanup equality. This corrects the experiment description rather than changing the publisher to satisfy a test."
+  ],
+  "actual_source_check": {
+    "root": "a3950x:/tmp/d1-visual-semantics-20261026/actors-holder-filter-source/v2/internal/bap",
+    "helper_and_tests": "Independently rehashed both actual files; they exactly match the reviewed002 templates.",
+    "entry_sha256": "47aa153ab1492edbcb76bf3f8bf829ce774b3c2c32286484b2e03cf3026a23ef",
+    "limits": "No full baseline2039-Go manifest rehash, test execution, native decode or build by reviewer. Actor's first001 failure/history remains preserved."
+  },
+  "clearance": {
+    "authority": "Root explicitly delegated clearance of already-approved focused offline tests/build after material issues resolve.",
+    "sent": "Actors may complete its focused real-writer/native-output checks and build the private serving binary after they pass, coordinating its CPU lease.",
+    "runtime": "No runtime/GPU/host assignment from this clearance. Actual ownership/receiver/native/UI readiness and separate root allocation remain required.",
+    "semantics": "Filter reference only, null fallback with absent Targets, held F33/F12/lifetime and Shielded-only oracle. No Targets/Inside/immunity/damage/raid or global-null promotion."
+  },
+  "reviewer_actions": "Read-only source/hash review and identity sidecar only; no source, canonical/root-status edits, build, native reads, runtime or shared lease."
+}

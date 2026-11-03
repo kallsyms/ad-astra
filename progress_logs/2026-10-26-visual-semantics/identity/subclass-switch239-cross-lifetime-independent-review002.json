@@ -1,0 +1,131 @@
+{
+  "id": "identity-subclass-switch239-cross-lifetime-independent-review002",
+  "created_utc": "2026-10-29T13:09:10.621090+00:00",
+  "reviewer": "identity",
+  "disposition": "PASS bounded reverse packet/state/continuity/closure checks. Root separately rehashed/viewed the exact forward/reverse originals; root retains final field adjudication.",
+  "scope": "Two ordinary directions using a legitimate reached-B continuation across separate lifetimes. No same-lifeABA, first-stall explanation, new gameplay throw or isolated catalog mutation. Reviewer performed no new tests/RE/runtime/source edits.",
+  "source_id": "sym_22b8a5d4bb3a0b02f49e31d2",
+  "symbol": "investment.TalentStep.AbilityPatterns",
+  "reviewed_source": "identity/subclass-switch-independent-review001.json",
+  "ordinary_binary_sha256": "e4608d8da0b52db3a6971c4273cfaf110b5f781563409941969dd1b0e90e95b4",
+  "private_serving_probe": false,
+  "worker_result": {
+    "path": "presentation/ability-patterns-switch-runtime002-result.json",
+    "sha256": "748eb23f9b6a67260f9c9538789f2464eb69491eefe1a89d7905fb197a689d87"
+  },
+  "archive": {
+    "NAS": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/ability-patterns-switch239-runtime002",
+    "manifest": "archive-manifest002.json",
+    "manifest_sha256": "fa81e73fcfb18f3fbdff03bf76223bb0504e84676af40dc50c33e71287190c3b",
+    "files": 77,
+    "bytes": 35233226,
+    "trace_sha256": "977260d8c0cf72e2b7597ab5dfbd56c9fdc4e722efb242a641162aac8b7d94d0",
+    "critical": [
+      "evidence/server/traces/decrypted_bap.jsonl",
+      "evidence/native/complete-original-decode001/receipt.json",
+      "evidence/native/reached-B-input.sqlite",
+      "evidence/native/reverse-before.sqlite",
+      "evidence/native/reverse-after.sqlite",
+      "evidence/native/closed-after-reverse.sqlite",
+      "evidence/native/reverse-bracket001.json",
+      "evidence/client/case001/controller-actions001.jsonl",
+      "evidence/client/case001/029-pulse-baseline.png",
+      "evidence/client/case001/031-flashbang-swap-offer.png",
+      "evidence/client/case001/111-after-input.png",
+      "evidence/client/case001/121-dismiss-result.png",
+      "evidence/closure002.json"
+    ],
+    "separate_continuity": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/ability-patterns-switch239-continuity002.json",
+    "continuity_sha256": "3dd137aadd75ffd900d2c857087423b08945c0c06c36783519620555b3b2a8be"
+  },
+  "independent_native_review": {
+    "path": "identity/subclass-switch239-reverse-native-review002.json",
+    "sha256": "c497b43cdacdb4cc0b8cdff277687e901753bbf861fbabcd063353c5a4295825",
+    "all50reverse_records_complete": true,
+    "request": {
+      "frame_order": 140,
+      "frame_ts": 1793278790.9663556,
+      "context": 65,
+      "conn_index": 0,
+      "payload_hex": "032260000019d42416a98f00"
+    },
+    "ACK": {
+      "frame_order": 143,
+      "frame_ts": 1793278791.0170069,
+      "context": 65,
+      "conn_index": 0,
+      "payload_hex": "00c803221800000420"
+    },
+    "consumed_ACK_bits": 68,
+    "ACK_zero_padding_bits": 4,
+    "record_scope": "Complete original World141 and inventory142 envelope extents and all50nonempty child schemas independently decoded with pristine c096 descriptors; no body or padding refusal."
+  },
+  "native_continuity": {
+    "forward001_final_item_equals_reverse002_initial_item_bytes": true,
+    "reverse002_final_item_equals_forward001_initial_item_bytes": true,
+    "reverse002_final_full_build_subrecord_equals_forward001_initial_full_build_subrecord": true,
+    "B_item_sha256": "6e3871a69eca50eb2314750320a2be96e089ad9841e458b6e9321e77f12ae6d3",
+    "restored_A_item_sha256": "d0092383db5d0355ce7d1f9ed2f6913c328417e26abe23a293e975e8dc2456fc",
+    "world_limit": "Whole World body differs through initial-vs-delta identity presence; equality asserted on the complete native build field3 value only. No same-lifeABA."
+  },
+  "DB_checks": {
+    "method": "Independently opened existing backups read-only immutable; quick_checkok and foreign_key_checkempty. No DB writes/copies or full media census.",
+    "source_B_exact": "Reached-B-input.sqlite is byte-identical original001B-selected.sqlite, SHA7c9d377d7233bd0b697c443a806aeb21b9c45719611dfc5db8e7638eb00ea70e.",
+    "before_reverse": "reverse-before.sqlite SHA67c76ade35d65ae76fea8d0c74f78eb43837590d3493f42f21d27dfaebad2ea0. Its exact owned subclass state_json equals original001B state_json.",
+    "immediate_after": "reverse-immediate and reverse-after SHAba8ecb2358f1b4f36ddc95e90d9441cfa1277ec2144d90ed1710a975bc558f20. Both equal original001A talent state_json in full.",
+    "final": "closed-after-reverse.sqlite SHAd8f4d5294baf6a33c879b052f5f974c70aad992754008e9d188f4a2846b9e6cb. Entire item_talent_state table equals original001A, covering allitems/unrelated nodes/XP/Rolls/level scalars/abilities.",
+    "changed_tables_before_to_closed": [
+      "activity_sessions",
+      "resource_sequences",
+      "item_talent_state",
+      "item_talent_upgrades"
+    ],
+    "receipts": "All2prior complete request/receipt rows are unchanged; exactly1new reverse receipt selects owned60000019d42416a9/node15,SwitchOnlytrue,context65,outcome talent-node-selected,no rejection."
+  },
+  "packet_meaning": {
+    "001_forward": "Existing independent review verifies node15\u219216 through normal0322/frame138, complete item140 and World139 then success141, with visible Pulse original retained. Original later nativeUI stall remains unresolved.",
+    "002_reverse": "One original0322/frame140/context65/node15; World141/inventory142/success143 restore selected node15 and clear16. Initial002fullitem hash6e3871a69eca50eb2314750320a2be96e089ad9841e458b6e9321e77f12ae6d3 equals001B. Final155B1238-bit+2zero item d0092383db5d0355ce7d1f9ed2f6913c328417e26abe23a293e975e8dc2456fc exactly equals001A body, including all held fields.",
+    "World": "Complete native World build field3 value after reverse exactly equals initial001A build. Pattern23\u219232 and normal passive208 restoration retained. Whole World bodies differ through ordinary initial/delta roots0/1/2 presence; sparse absence is not zero.",
+    "source_scope": "The unchanged source-derived catalogue maps Flashbang/Pulse property records to32/23. This is an ordinary selection\u2192catalog resolution\u2192World association, with expected passive coeffect. It does not isolate mutation of the catalogue vector or generalize all nodes/slots."
+  },
+  "responsiveness_evidence": {
+    "raw_bracket": "evidence/native/reverse-bracket001.json",
+    "raw_bracket_sha256": "1cd8f88bc1d667c5006ca2ab5b17ef43005374dff558cfc10210ddce1bef8ee1",
+    "owned_identity": "PID660/start_ticks145416160,expectedPPU16bfd UUID retained by controller journal.",
+    "purposeful_input": "Prearmed stick inputs at+~2,+8,+17,+26s afterACK; original before/after screenshot pairs102/105/108/111differ. Byte inequality alone is not accepted as responsiveness; root separately viewed actual final selection/cursor context and later Character-tab transition.",
+    "Circle": "OrdinaryCircle at1793278838.0350723\u20138838.2223136 (+47s); root viewed original121asactualCharacter-tabtransition with modelstillloading, not settledavatar.",
+    "last_CFA": {
+      "frame_order": 206,
+      "frame_ts": 1793278941.883543,
+      "context": 97
+    },
+    "ACK_to_last_CFA_seconds": 150.8665361404419,
+    "no_RSP_attach": true,
+    "not_repeated": "No repeated fixed-image/CFA cessation was observed in this continuation; this does not identify the cause of001stall."
+  },
+  "key_originals_for_root": [
+    "evidence/client/case001/029-pulse-baseline.png",
+    "evidence/client/case001/031-flashbang-swap-offer.png",
+    "evidence/client/case001/111-after-input.png",
+    "evidence/client/case001/121-dismiss-result.png"
+  ],
+  "closure_review": {
+    "path": "evidence/closure002.json",
+    "sha256": "6e34972c7b56e60b3088d017e3e8edf9548a6624b9e6a8769526e0a735df2987",
+    "recorded_status": "Both owned containers exited/Pid0; server exit0/client137, not all-exits-zero. Native660stopped, original source equipment profile71files unchanged, RPCN1/GPU released and no RSP attach. Independently read/hash-checked closure, not a fresh host-control action.",
+    "limits": "Original profile71file equality is the recorded worker check, not a repeated reviewer census."
+  },
+  "prior_review": {
+    "path": "identity/subclass-switch239-stall-review001.json",
+    "sha256": "61fa3652e34cbf9423bf2f9e8af219df93bbf549be37ff2475b297b8e0847675",
+    "disposition": "Preserved unchanged. Valid normal publication did not prove compatibility, and prior Passive277 freeze did not prove identical cause; successful continuation adds real reverse evidence without retrospective cause attribution."
+  },
+  "no_further_trial_required_for_this_review": true,
+  "metadata_edits": false,
+  "root_original_review_notice": {
+    "basis": "Root message received before this receipt was published/sealed. No substituted media or fresh image interpretation by reviewer.",
+    "002": "Root rehashed/viewed029Pulseactive/L2,031FlashbangXSwap,111Flashbangactive/L2withPulseinactive,and121actualCharacter-tabtransition afterCircle, all4matchingfa81manifest. Model121stillloading; no settled-avatar claim.",
+    "001": "Root likewise rehashed/viewed028Flashbang/030Pulseoffer/032Pulseafter.",
+    "scope": "Supports proposed observational AbilityPatterns resolution association and ordinary bidirectional switching across legitimateBcontinuation. No same-lifeABA,newthrow or first-stall cause."
+  }
+}

@@ -1,0 +1,482 @@
+{
+  "experiment_id": "eq-emblem-001",
+  "result": "qualified_joint_selection_with_separate_display_associations",
+  "semantic_cases": [
+    {
+      "id": "equipment.native.emblem.equipped_key",
+      "source_ids": [
+        "sym_67d90697646fa775d59b6407",
+        "sym_41ea5fcad9374958d6da491a",
+        "sym_2babb6e7cd76cc453aba458e",
+        "eqenum_22d1d033242500237066",
+        "eqenum_2fdb7eba56054955a4d2"
+      ],
+      "result": "qualified_causal_joint_definition_selection",
+      "claim": "Actual native Equip selects Rune of the Disciple in slot 12, then restores Officer Crest. The header and native roster change from the red Officer icon and gray banner to yellow triangles and dark green, then return. Selected equipped keys, world slot 12 and DB containers bind both exact instances.",
+      "limit": "Joint emblem definition selection in this owned Titan context. This does not independently manipulate the public definition, equipment kind, display scalar or each native consumer. Other emblem assets remain unverified.",
+      "experiment_id": "eq-emblem-001",
+      "evidence": "eq-emblem-001-result.json"
+    },
+    {
+      "id": "equipment.native.emblem.character_display_association",
+      "source_ids": [
+        "sym_fc491410443586760dc8d85c"
+      ],
+      "result": "qualified_observational_association",
+      "claim": "World CharacterDisplay.Emblem at path /4/2 encodes the equipped Officer and Rune compact definitions as 33594, 33597 and 33594. The corresponding native header changes and restores. The entire world body returns exactly.",
+      "limit": "A source-qualified association for the world display route. World slot 12 also changes in the same native selection, so independent display-scalar causality is not claimed. The broad selected and compact display routes are not promoted by the shared codec.",
+      "experiment_id": "eq-emblem-001",
+      "evidence": "eq-emblem-001-result.json"
+    },
+    {
+      "id": "equipment.native.emblem.participation_member_association",
+      "source_ids": [
+        "sym_d552d99726490fb11eb0a819"
+      ],
+      "result": "qualified_observational_association",
+      "claim": "Original server participation publications encode the owned self-member Emblem as 33594, 33597 and 33594. The sole participation-body difference is that member field, and the full restored body equals the prior baseline. Native fireteam and game roster rows show the Rune and restored Officer artwork.",
+      "limit": "A separate source-qualified association for the owned self-member route. Equipment and world display also changed earlier in the same native selection, so independent participation-scalar causality is not claimed. Peer members, admission and other member properties remain unverified.",
+      "experiment_id": "eq-emblem-001",
+      "evidence": "eq-emblem-001-result.json"
+    }
+  ],
+  "source_ids": [
+    "eqenum_22d1d033242500237066",
+    "eqenum_2fdb7eba56054955a4d2",
+    "sym_2babb6e7cd76cc453aba458e",
+    "sym_41ea5fcad9374958d6da491a",
+    "sym_67d90697646fa775d59b6407",
+    "sym_d552d99726490fb11eb0a819",
+    "sym_fc491410443586760dc8d85c"
+  ],
+  "context": {
+    "character": "titan-light8",
+    "level": 20,
+    "light": 1,
+    "power": 1,
+    "main_session": "main-3f54a6b0-092e-4c66-a228-d505b77bd37f",
+    "equipped_slot": 12,
+    "bucket_hash": 4274335291,
+    "sequence": [
+      {
+        "name": "Officer Crest",
+        "key": "60000019d42416ad",
+        "public_hash": 1723894001,
+        "raw_kind": 33594,
+        "logical_Emblem": 826
+      },
+      {
+        "name": "Rune of the Disciple",
+        "key": "60000019d457b333",
+        "public_hash": 776529032,
+        "raw_kind": 33597,
+        "logical_Emblem": 829
+      },
+      {
+        "name": "Officer Crest",
+        "key": "60000019d42416ad",
+        "public_hash": 1723894001,
+        "raw_kind": 33594,
+        "logical_Emblem": 826
+      }
+    ],
+    "definition_controls": "Both definitions have tier 2 and ClassAny 3. Character, armor, talents, Default Shader, currencies, settled quest and discovery prerequisites remain held."
+  },
+  "source_contract": "emblem-source-contract.json",
+  "native_paths": {
+    "world_equipment": "808017fd /3/6/12/0/{0,1}",
+    "world_display": "808017fd /4/2",
+    "selected_equipped_key": "80801714 /5/12/0",
+    "participation_member": "80801714 /7/1/1/0/0/0/1; member schema 808016d7 field 1"
+  },
+  "wire_contract": "CharacterDisplay.Emblem and ParticipationMember.Emblem are optional signed 16-bit values biased by 0x8000. storedCharacterDisplay derives logical values with int16(raw compact kind XOR 0x8000), so these encoded values equal the compact kinds. This is distinct from the public item hash.",
+  "source_evidence": [
+    "v2/internal/bap/resource_lifecycle.go:13",
+    "v2/internal/bap/stored_metadata.go:43",
+    "v2/internal/bap/api_inventory.go:170",
+    "v2/internal/bap/participation_state.go:111",
+    "v2/internal/bap/activity_resource_state.go:239",
+    "internal/bapwire/resource_lifecycle.go:88",
+    "internal/bapwire/resource_lifecycle.go:224"
+  ],
+  "assistance": [
+    "A disclosed private FixtureGrant created one carried Rune before the measured baseline. It used Store.GrantItem and the existing inventory publisher; no earned reward or item acquisition is claimed.",
+    "Both measured changes are actual native Equip actions with exact owned keys. No direct mutation of CharacterDisplay or ParticipationMember was used.",
+    "Prepared level 20, settled quest state and shader discovery prerequisites remain held. Effective audio remains Cubeb."
+  ],
+  "participation_producer": {
+    "baseline_frame": 2178,
+    "treatment_frame": 2802,
+    "restored_frame": 2854,
+    "requests": [
+      {
+        "client_frame": 2800,
+        "context": 1357
+      },
+      {
+        "client_frame": 2852,
+        "context": 1381
+      }
+    ],
+    "request_payload_sha256_held": "1632671d359ecc13fcdb32d7aa72bbbc71f2a1a9a87df4de54e823c052ab7896",
+    "mechanism": "The identical native C02be requests trigger handleParticipationResources. ownedParticipationRoster derives the self-member Emblem from current owned equipment. The server does not rely on a changed client-reported emblem.",
+    "baseline_limit": "The last prior participation body, frame 2178, precedes the disclosed Rune grant. The entire restored body in frame 2854 equals it. Intermediate grant/inventory state is not claimed to be represented in this roster body."
+  },
+  "restoration": "Original Officer equipment and containers return. The full native world body and participation body each return exactly. The complete investment snapshot differs only in three ordinary update timestamps. The disclosed carried Rune remains until final consistent DB snapshot cleanup.",
+  "limits": [
+    "No independent raw-scalar causality is claimed for either display field. Their original producer/publication routes and visible associations are recorded separately.",
+    "The sparse selected equip update omits broad display metadata at root 17. That route and the compact character display remain unverified in this block.",
+    "No peer emblem, alternate roster member, all-emblem catalog or eligibility-policy claim follows."
+  ],
+  "frozen_trace": {
+    "path": "/run/evidence/cases/eq-emblem-001/frozen-bap.jsonl",
+    "bytes": 2520837,
+    "sha256": "33f60939b6233e23ecead9fb53100655e8a0fb6e096339bffea618f43501c2cf"
+  },
+  "schema_sha256": "ae40cb9034cbc7bcf0681d298704136a0e824e86af3de5064cb553dfae0f4fd0",
+  "database_A_to_B": [
+    {
+      "path": "/character_equipment/9/item_id",
+      "before": "60000019d42416ad",
+      "after": "60000019d457b333"
+    },
+    {
+      "path": "/character_equipment/9/updated_at",
+      "before": "2026-10-26T23:51:46.610866144Z",
+      "after": "2026-10-27T04:54:13.101513956Z"
+    },
+    {
+      "path": "/items/13/container",
+      "before": "equipped",
+      "after": "backpack"
+    },
+    {
+      "path": "/items/13/updated_at",
+      "before": "2026-10-26T23:51:46.610866144Z",
+      "after": "2026-10-27T04:54:13.101513956Z"
+    },
+    {
+      "path": "/items/22/container",
+      "before": "backpack",
+      "after": "equipped"
+    },
+    {
+      "path": "/items/22/updated_at",
+      "before": "2026-10-27T04:52:45.768534472Z",
+      "after": "2026-10-27T04:54:13.101513956Z"
+    }
+  ],
+  "database_A_to_A2": [
+    {
+      "path": "/character_equipment/9/updated_at",
+      "before": "2026-10-26T23:51:46.610866144Z",
+      "after": "2026-10-27T04:56:07.918191207Z"
+    },
+    {
+      "path": "/items/13/updated_at",
+      "before": "2026-10-26T23:51:46.610866144Z",
+      "after": "2026-10-27T04:56:07.918191207Z"
+    },
+    {
+      "path": "/items/22/updated_at",
+      "before": "2026-10-27T04:52:45.768534472Z",
+      "after": "2026-10-27T04:56:07.918191207Z"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "client/275-emblem-A-Character-open/002-wait.png",
+      "sha256": "5a75a8a2dfd7354cafc3dd0688424db18cfc54e180e0af14093c78d85a176f77"
+    },
+    {
+      "path": "client/278-Officer-Crest-hover/002-wait.png",
+      "sha256": "2d8ef5da2ea1de20eec15d33491e4ac93716af0e7159140c07f4c1d3a4f8a30a"
+    },
+    {
+      "path": "client/279-Rune-carried-hover/002-wait.png",
+      "sha256": "e1c534e6bb67bd52cc516cecf7c624a00712d0097ef8680e352b3810b87c636e"
+    },
+    {
+      "path": "client/280-Rune-native-equip/002-wait.png",
+      "sha256": "72a173a4482bdc47d81690d798e516ad7651c586e350d6a9bcc1a74fcffe57f3"
+    },
+    {
+      "path": "client/282-emblem-B-roster-tab/002-wait.png",
+      "sha256": "f6748b064f3c962cc268bf5e9e5164ea84092d1c9b6d6aa04a26f742e2f24c3c"
+    },
+    {
+      "path": "client/284-emblem-B-refresh-open/002-wait.png",
+      "sha256": "f4a80378ed8ad9d7f06583fc34f00b19b04b654030f50f436c16243be430a0ef"
+    },
+    {
+      "path": "client/289-emblem-reversal-down-correct/002-wait.png",
+      "sha256": "51383a5f2dfbd3a5e9fe313988cbc09a72ece5a1091dfbf9a4ed451cf405387a"
+    },
+    {
+      "path": "client/290-Officer-native-reversion/002-wait.png",
+      "sha256": "33055700118f289339d6398139de83683b38479f1ee65c73d2f28f0961dfe5e7"
+    },
+    {
+      "path": "client/292-emblem-A2-roster-tab/002-wait.png",
+      "sha256": "2cdb75ea2d3bdec0396045cbe68f97ddea28461b24a8bfb087f50ee930be5f8f"
+    }
+  ],
+  "native_world_A_to_B": [
+    {
+      "path": "/3/6/12/0/0",
+      "before": 6917529138574399149,
+      "after": 6917529138577781555
+    },
+    {
+      "path": "/3/6/12/0/1",
+      "before": 33594,
+      "after": 33597
+    },
+    {
+      "path": "/4/2",
+      "before": 33594,
+      "after": 33597
+    }
+  ],
+  "native_world_A_equals_A2": true,
+  "native_equipment_A_equals_A2": true,
+  "participation_A_to_B": [
+    {
+      "path": "/7/1/1/0/0/0/1",
+      "before": 33594,
+      "after": 33597
+    }
+  ],
+  "participation_A_equals_A2": true,
+  "baseline_world": {
+    "frame_order": 2752,
+    "body_sha256": "02de85dd195383b6ad544d48a5a3beac440b33abe19b25ac2f43705680502849"
+  },
+  "participation_publications": [
+    {
+      "frame_order": 2178,
+      "context": 1059,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 89,
+      "flags": 0,
+      "token": "eb4b8439",
+      "key": "200000000ef35ec8",
+      "body_bytes": 181,
+      "body_sha256": "9f1346539d681225f8534cea8ee96f6712043449ee85acdec8779287ad49d06f"
+    },
+    {
+      "frame_order": 2802,
+      "context": 1359,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 101,
+      "flags": 0,
+      "token": "eb4b8439",
+      "key": "200000000ef35ec8",
+      "body_bytes": 181,
+      "body_sha256": "c84c23d340bc2149498f2c9f63b9cb48d70b8880db787589c8eed60636d08233"
+    },
+    {
+      "frame_order": 2854,
+      "context": 1383,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 103,
+      "flags": 0,
+      "token": "eb4b8439",
+      "key": "200000000ef35ec8",
+      "body_bytes": 181,
+      "body_sha256": "9f1346539d681225f8534cea8ee96f6712043449ee85acdec8779287ad49d06f"
+    }
+  ],
+  "actions": [
+    {
+      "request": {
+        "kind": "bap_frame",
+        "direction": "client_to_server",
+        "frame_kind": 1,
+        "id": 10,
+        "context": 1354,
+        "payload_hex": "019360000019d457b33300",
+        "frame_ts": 1793076853.1009722,
+        "frame_order": 2792,
+        "conn_index": 1,
+        "frame_offset": 2792
+      },
+      "completion": {
+        "kind": "bap_frame",
+        "direction": "server_to_client",
+        "frame_kind": 1,
+        "id": 11,
+        "context": 1354,
+        "payload_hex": "00c801931800000e10",
+        "frame_ts": 1793076853.1446264,
+        "frame_order": 2795,
+        "conn_index": 1,
+        "frame_offset": 2795
+      },
+      "publications": [
+        {
+          "frame_order": 2793,
+          "context": 1355,
+          "parent_type": 0,
+          "parent_key": "4000000007bad13f",
+          "sequence": 27,
+          "flags": 0,
+          "token": "30d274d2",
+          "key": "200000000ef35ec8",
+          "body_sha256": "aaed1553b6db61205e354a49fe0f07329b0aff026777c63fd1c2304b57a128a7",
+          "bits_consumed": 12602,
+          "body_bits": 12608
+        },
+        {
+          "frame_order": 2794,
+          "context": 1356,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 100,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "42a267135a70161446cf5d91ec2f82c93799646cdee960cb53153d9d7d5d297f",
+          "bits_consumed": 57972,
+          "body_bits": 57976
+        },
+        {
+          "frame_order": 2794,
+          "context": 1356,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 100,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "0664f5bb5ad0766a02ff9fd2e5854fd8a16cfb2d93720735e43b229de1d2e23d",
+          "bits_consumed": 1298,
+          "body_bits": 1304
+        },
+        {
+          "frame_order": 2794,
+          "context": 1356,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 100,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "a912c7dddfcfbf46a99eb2790c9e4b991df49e8e10349db42f013b5dd1e12eab",
+          "bits_consumed": 6162,
+          "body_bits": 6168
+        },
+        {
+          "frame_order": 2794,
+          "context": 1356,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 100,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "889e4330bcf9598200277aa8efb33daadb5a987b4e40a043a771f7f29af01484",
+          "bits_consumed": 32786,
+          "body_bits": 32792
+        }
+      ]
+    },
+    {
+      "request": {
+        "kind": "bap_frame",
+        "direction": "client_to_server",
+        "frame_kind": 1,
+        "id": 10,
+        "context": 1379,
+        "payload_hex": "019360000019d42416ad00",
+        "frame_ts": 1793076967.9177678,
+        "frame_order": 2846,
+        "conn_index": 1,
+        "frame_offset": 2846
+      },
+      "completion": {
+        "kind": "bap_frame",
+        "direction": "server_to_client",
+        "frame_kind": 1,
+        "id": 11,
+        "context": 1379,
+        "payload_hex": "00c801931800000e50",
+        "frame_ts": 1793076967.9556608,
+        "frame_order": 2849,
+        "conn_index": 1,
+        "frame_offset": 2849
+      },
+      "publications": [
+        {
+          "frame_order": 2847,
+          "context": 1380,
+          "parent_type": 0,
+          "parent_key": "4000000007bad13f",
+          "sequence": 28,
+          "flags": 0,
+          "token": "30d274d2",
+          "key": "200000000ef35ec8",
+          "body_sha256": "02de85dd195383b6ad544d48a5a3beac440b33abe19b25ac2f43705680502849",
+          "bits_consumed": 12602,
+          "body_bits": 12608
+        },
+        {
+          "frame_order": 2848,
+          "context": 1381,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 102,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "42a267135a70161446cf5d91ec2f82c93799646cdee960cb53153d9d7d5d297f",
+          "bits_consumed": 57972,
+          "body_bits": 57976
+        },
+        {
+          "frame_order": 2848,
+          "context": 1381,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 102,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "9c7ebb7a56b9e4790b82e4ed7a582b3219a07f28410e84d658d5966d2e805a4a",
+          "bits_consumed": 1298,
+          "body_bits": 1304
+        },
+        {
+          "frame_order": 2848,
+          "context": 1381,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 102,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "a912c7dddfcfbf46a99eb2790c9e4b991df49e8e10349db42f013b5dd1e12eab",
+          "bits_consumed": 6162,
+          "body_bits": 6168
+        },
+        {
+          "frame_order": 2848,
+          "context": 1381,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 102,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "889e4330bcf9598200277aa8efb33daadb5a987b4e40a043a771f7f29af01484",
+          "bits_consumed": 32786,
+          "body_bits": 32792
+        }
+      ]
+    }
+  ],
+  "nas_snapshot": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/emblem-001/"
+}

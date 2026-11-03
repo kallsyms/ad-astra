@@ -1,0 +1,43 @@
+package bap
+
+import (
+	"fmt"
+	"os"
+)
+
+const pairedBooleanKey067 uint32 = 0x7ea192d2
+
+// This private fixture only changes the primary S01 initial variable list at
+// process initialization. Its retail key label and S01 ownership are not
+// established by this fixture. Fresh native components must qualify the cache.
+func init() {
+	if phase, present := os.LookupEnv("D1_PAIRED_BOOLEAN_PHASE"); present {
+		if err := configurePairedBoolean067(phase); err != nil {
+			panic(err)
+		}
+	}
+}
+
+func pairedBooleanDefinition067(original activityDefinition, phase string) (activityDefinition, error) {
+	if phase != "A" && phase != "B" && phase != "A2" {
+		return activityDefinition{}, fmt.Errorf("private paired Boolean: invalid phase %q", phase)
+	}
+	for _, variable := range original.Global.InitialVariables {
+		if variable.Key == pairedBooleanKey067 {
+			return activityDefinition{}, fmt.Errorf("private paired Boolean: existing key %08x", variable.Key)
+		}
+	}
+	result := original
+	result.Global.InitialVariables = append([]ActivityVariable(nil), original.Global.InitialVariables...)
+	result.Global.InitialVariables = append(result.Global.InitialVariables, activityBoolean(pairedBooleanKey067, phase != "B"))
+	return result, nil
+}
+
+func configurePairedBoolean067(phase string) error {
+	definition, err := pairedBooleanDefinition067(activityDefinitions[darkWithinActivity], phase)
+	if err != nil {
+		return err
+	}
+	activityDefinitions[darkWithinActivity] = definition
+	return nil
+}

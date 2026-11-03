@@ -27,7 +27,7 @@ func TestInitialParticipationHasNoCapturedNetworkSession(t *testing.T) {
 	}
 }
 
-func syntheticParticipation(phase, state int, ready bool) []byte {
+func syntheticParticipation(phase, state int, fieldValue bool) []byte {
 	var w SchemaBitWriter
 	var emit func(uint32, int)
 	emit = func(handle uint32, count int) {
@@ -60,7 +60,7 @@ func syntheticParticipation(phase, state int, ready bool) []byte {
 					}
 					if handle == 0x80801927 && i == 6 {
 						v = 128
-						if ready {
+						if fieldValue {
 							v++
 						}
 					}
@@ -76,7 +76,7 @@ func syntheticParticipation(phase, state int, ready bool) []byte {
 func TestParticipationRejectsTruncation(t *testing.T) {
 	body := syntheticParticipation(5, 4, true)
 	report, err := DecodeActivityParticipation(body)
-	if err != nil || report.FriendSlots != 5 || report.BlockingFlags != 4 || !report.Ready {
+	if err != nil || report.SessionMemberSlots != 5 || report.BlockingFlags != 4 || !report.Unknown3D9 {
 		t.Fatalf("report=%+v err=%v", report, err)
 	}
 	if _, err := DecodeActivityParticipation(body[:len(body)-1]); err == nil {

@@ -125,12 +125,12 @@ func TestStoredInventoryProjectsEveryObjectiveFromDefinitionsAndProgress(t *test
 				t.Fatal("objective progress changed in projection")
 			}
 			for i, o := range d.Objectives {
-				if st.ObjectiveSelectors[i] != o.Selector {
-					t.Fatalf("objective %d selector %d want %d", i, st.ObjectiveSelectors[i], o.Selector)
+				if st.ValueSelectors[i] != o.Selector {
+					t.Fatalf("objective %d selector %d want %d", i, st.ValueSelectors[i], o.Selector)
 				}
 			}
-			for i := len(d.Objectives); i < len(st.ObjectiveSelectors); i++ {
-				if st.ObjectiveSelectors[i] != -1 {
+			for i := len(d.Objectives); i < len(st.ValueSelectors); i++ {
+				if st.ValueSelectors[i] != -1 {
 					t.Fatal("stale trailing selector")
 				}
 			}

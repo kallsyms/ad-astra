@@ -1,0 +1,8 @@
+{
+  "refusals": [
+    "Strict no-sidecar source assertion stopped before DB copy/command creation; original WAL is0bytes and SHM32KiB.",
+    "A subsequent SCP refused absent command path and Go build001 refused missing command/package; log preserved. No helper or database mutation ran.",
+    "Corrected staging initially required an empty directory and refused because build001.log existed; no dependent command ran."
+  ],
+  "correction": "Accept only exact known failed log in this owned directory. Require pinned source SHA, zero-byte WAL and immutable=1 integrity; preserve original sidecars."
+}

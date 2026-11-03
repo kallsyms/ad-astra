@@ -1,0 +1,221 @@
+package bap
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"math"
+	"os"
+	"reflect"
+	"strconv"
+	"testing"
+	"time"
+)
+
+type captureWrapperFixture001 struct {
+	CharacterKey string                    `json:"character_key"`
+	ActualTeam   int8                      `json:"actual_team"`
+	Packets      []captureWrapperPacket001 `json:"packets"`
+}
+
+type captureWrapperPacket001 struct {
+	Group        string  `json:"group"`
+	Frame        int     `json:"frame"`
+	Time         float64 `json:"time"`
+	PacketHex    string  `json:"packet_hex"`
+	PacketSHA256 string  `json:"packet_sha256"`
+	BodySHA256   string  `json:"body_sha256"`
+	Generation   int32   `json:"generation"`
+	Sequence     uint32  `json:"sequence"`
+	Expected     struct {
+		OwnerTeam          int8  `json:"owner_team"`
+		HoldReset          bool  `json:"hold_reset"`
+		ResetRevision      int32 `json:"reset_revision"`
+		OwnerResetRevision int32 `json:"owner_reset_revision"`
+		FractionCode       uint8 `json:"fraction_code"`
+	} `json:"expected"`
+	Authority struct {
+		Frame   int `json:"frame"`
+		Capture struct {
+			Revision      int32 `json:"revision"`
+			ResetRevision int32 `json:"reset_revision"`
+			HoldReset     bool  `json:"hold_reset"`
+			Unknown0C     int32 `json:"unknown_0c"`
+		} `json:"capture"`
+	} `json:"authority"`
+}
+
+func captureWrapperContext001(t *testing.T, fixture captureWrapperFixture001, packet captureWrapperPacket001, site publicEventSite) (*selectedAccountCore, *patrolPublicEvent) {
+	t.Helper()
+	character, err := strconv.ParseUint(fixture.CharacterKey, 16, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	core := &selectedAccountCore{
+		PlayerCharacterKey: character,
+		Senses:             map[StorySensorKey]StorySenseRecord{},
+		MissionAuthority:   map[StorySensorKey]missionSensorState{},
+	}
+	player := initialPlayerSensorState(character)
+	player.Team = fixture.ActualTeam
+	core.MissionAuthority[StorySensorKey{0xeaaf16e2, 12, 0}] = missionPlayerState{player}
+	filter := site.Filter.key()
+	request := packet.Authority.Capture
+	core.MissionAuthority[site.Spawner.key()] = ObjectInitialState{
+		Generation: packet.Generation, Enabled: true,
+		Arguments: []ObjectInitialArgument{{Capture: &ObjectCaptureArgument{
+			Revision: request.Revision, ResetRevision: request.ResetRevision,
+			HoldReset: request.HoldReset, Unknown0C: request.Unknown0C, Filter: &filter,
+		}}},
+	}
+	seconds, fraction := math.Modf(packet.Time)
+	now := time.Unix(int64(seconds), int64(fraction*1e9))
+	phase := publicEventDefend
+	if request.HoldReset {
+		phase = publicEventDeploy
+	}
+	event := &patrolPublicEvent{
+		SiteID: site.id(), Occurrence: 1, Phase: phase,
+		Deadline: now.Add(warsatDefenseLimit).UnixMilli(), lastTick: now,
+		owner: core, Participated: true,
+	}
+	return core, event
+}
+
+func TestCaptureFeedbackWrapperRetained001(t *testing.T) {
+	data, err := os.ReadFile(os.Getenv("D1_CAPTURE_WRAPPER_FIXTURE"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixture captureWrapperFixture001
+	if err := json.Unmarshal(data, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	sites, err := publicEventSites()
+	if err != nil {
+		t.Fatal(err)
+	}
+	site, found := publicEventSiteByID(sites, "moon_world/1/25211add/pf_event_countdown_dropship[0]")
+	if !found || site.Spawner.key() != (StorySensorKey{0x25211add, 4, 41}) || site.Filter.key() != (StorySensorKey{0x25211add, 33, 222}) {
+		t.Fatal("installed site differs from the retained capture context")
+	}
+	if len(fixture.Packets) != 5 || warsatDefenseLimit != 240*time.Second || warsatDownloadDuration != 180*time.Second {
+		t.Fatal("fixture count or independent deadline/capture-duration contracts changed")
+	}
+	var ownerCore *selectedAccountCore
+	var ownerEvent *patrolPublicEvent
+	var output []map[string]any
+	for _, packet := range fixture.Packets {
+		raw, err := hex.DecodeString(packet.PacketHex)
+		if err != nil {
+			t.Fatal(err)
+		}
+		digest := sha256.Sum256(raw)
+		if hex.EncodeToString(digest[:]) != packet.PacketSHA256 {
+			t.Fatal("original complete packet changed", packet.Frame)
+		}
+		envelope, err := ParseSelectedAccountEnvelope(raw)
+		if err != nil || envelope.Kind != SAKind06 || envelope.UnknownHeader != 0 {
+			t.Fatal("original envelope no longer parses", packet.Frame, err)
+		}
+		digest = sha256.Sum256(envelope.Body)
+		if hex.EncodeToString(digest[:]) != packet.BodySHA256 {
+			t.Fatal("original whole body changed", packet.Frame)
+		}
+		batch, err := DecodeStorySense(envelope.Body)
+		if err != nil {
+			t.Fatal("current parser rejected original complete C06", packet.Frame, err)
+		}
+		var record StorySenseRecord
+		matches := 0
+		for _, candidate := range batch.Records {
+			if candidate.Sensor == site.Spawner.key() {
+				record = candidate
+				matches++
+			}
+		}
+		object, valid := record.ObjectState()
+		sense, present := object.Capture()
+		want := packet.Expected
+		if matches != 1 || !valid || !present || record.Sequence != packet.Sequence ||
+			object.Generation != packet.Generation || sense.FractionCode == nil ||
+			*sense.FractionCode != want.FractionCode || sense.OwnerTeam != want.OwnerTeam ||
+			sense.ResetRevision != want.ResetRevision || sense.OwnerResetRevision != want.OwnerResetRevision || sense.HoldReset != want.HoldReset {
+			t.Fatal("current parser disagrees with prior independent native decode", packet.Frame, record, sense)
+		}
+		core, event := captureWrapperContext001(t, fixture, packet, site)
+		if packet.Group == "owner249" {
+			if ownerCore == nil {
+				ownerCore, ownerEvent = core, event
+			} else {
+				core, event = ownerCore, ownerEvent
+			}
+		}
+		// The exact parsed report is installed at the committed-observation
+		// boundary. Admission/transport and a full historical session are not
+		// being replayed or claimed by this controller-storage witness.
+		core.Senses[record.Sensor] = record
+		seconds, fraction := math.Modf(packet.Time)
+		now := time.Unix(int64(seconds), int64(fraction*1e9))
+		event.observe(core, site, batch.Records, now)
+		if event.NativeCapture == nil || event.NativeCapture.FractionCode != want.FractionCode ||
+			event.NativeCapture.OwnerTeam != want.OwnerTeam || event.NativeCapture.ResetRevision != want.ResetRevision ||
+			event.NativeCapture.ObservedAt != now.UnixMilli() {
+			t.Fatal("controller did not retain the exact accepted report", packet.Frame, event.NativeCapture)
+		}
+		before := *event.NativeCapture
+		event.observe(core, site, batch.Records, now.Add(time.Millisecond))
+		if !reflect.DeepEqual(before, *event.NativeCapture) {
+			t.Fatal("duplicate original sequence renewed or rewrote the stored observation")
+		}
+		quantized, valid := decodeObjectCaptureFraction(before.FractionCode)
+		if !valid {
+			t.Fatal("retained code outside qualified codec domain")
+		}
+		output = append(output, map[string]any{
+			"group": packet.Group, "frame": packet.Frame, "packet_sha256": packet.PacketSHA256,
+			"body_sha256": packet.BodySHA256, "complete_parser_records": len(batch.Records),
+			"sequence": record.Sequence, "capture": sense, "stored": before,
+			"fraction_bin": quantized, "server_percent_estimate": event.Percent,
+			"historical_progress_millis": event.ProgressMillis,
+			"server_deadline":            event.Deadline, "server_deadline_seconds": warsatDefenseLimit.Seconds(),
+			"native_capture_seconds": warsatDownloadDuration.Seconds(),
+			"controller_completed":   event.Phase == publicEventSuccess,
+		})
+		for _, guard := range []string{"reset", "generation", "team", "uncommitted"} {
+			refusedCore, refusedEvent := captureWrapperContext001(t, fixture, packet, site)
+			refusedCore.Senses[record.Sensor] = record
+			switch guard {
+			case "reset":
+				demand := refusedCore.MissionAuthority[record.Sensor].(ObjectInitialState)
+				demand.Arguments[0].Capture.ResetRevision++
+				refusedCore.MissionAuthority[record.Sensor] = demand
+			case "generation":
+				demand := refusedCore.MissionAuthority[record.Sensor].(ObjectInitialState)
+				demand.Generation++
+				refusedCore.MissionAuthority[record.Sensor] = demand
+			case "team":
+				refusedCore.PlayerCharacterKey = 0
+			case "uncommitted":
+				delete(refusedCore.Senses, record.Sensor)
+			}
+			refusedEvent.observe(refusedCore, site, []StorySenseRecord{record}, now)
+			if refusedEvent.NativeCapture != nil || refusedEvent.Phase == publicEventSuccess {
+				t.Fatal("guard failure adopted native capture", packet.Frame, guard)
+			}
+		}
+	}
+	if ownerEvent == nil || ownerEvent.Phase != publicEventSuccess || ownerEvent.NativeCapture.OwnerTeam != fixture.ActualTeam {
+		t.Fatal("retained nonlocal-to-local pair did not retain its ordered completion role")
+	}
+	result, err := json.MarshalIndent(map[string]any{
+		"packets": output, "negative_guard_executions": 20, "duplicate_sequence_checks": 5,
+		"scope": "Actual current envelope/parser/controller methods with original whole bodies and reconstructed published guards; no admission, full-session or runtime replay.",
+	}, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(os.Getenv("D1_CAPTURE_WRAPPER_OUTPUT"), append(result, '\n'), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}

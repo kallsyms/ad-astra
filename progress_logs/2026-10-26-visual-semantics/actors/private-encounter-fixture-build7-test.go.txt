@@ -1,0 +1,162 @@
+package bap
+
+import (
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"testing"
+)
+
+func TestVisualEncounterDisabledSetupChangesOnlyFixedActorEnabled(t *testing.T) {
+	authored, err := visualProbeEncounterCommands("refinery_shanks_1c")
+	if err != nil {
+		t.Fatal(err)
+	}
+	prepared, err := visualProbeEncounterCommands("refinery_shanks_1c_disabled")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(authored) != 10 || len(prepared) != len(authored) {
+		t.Fatal("source command set changed")
+	}
+	for index, original := range authored {
+		observed := prepared[index]
+		if actor, ok := original.State.(ActorSensorState); ok {
+			if !actor.Enabled {
+				t.Fatal("authored fixed actor was unexpectedly disabled")
+			}
+			actor.Enabled = false
+			original.State = actor
+		}
+		if !reflect.DeepEqual(original, observed) {
+			t.Fatalf("setup changed another source property at command %d", index)
+		}
+	}
+}
+
+func TestVisualEncounterEnabledProjectionRetainsGenerationAndPeers(t *testing.T) {
+	commands, err := visualProbeEncounterCommands("refinery_shanks_1c_disabled")
+	if err != nil {
+		t.Fatal(err)
+	}
+	core := &selectedAccountCore{Catalog: "devils-lair", MissionSeed: 123,
+		MissionAuthority: map[StorySensorKey]missionSensorState{}}
+	prepared := core.prepareMissionCommands()
+	for _, command := range commands {
+		key, err := command.sensorKey(core.Catalog)
+		if err != nil {
+			t.Fatal(err)
+		}
+		application, err := prepared.apply(key, command.State, command.Restart, 100)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if actor, ok := application.Retained.(ActorSensorState); ok {
+			if actor.Enabled || actor.Generation == nil || *actor.Generation != 1 {
+				t.Fatalf("disabled setup lacks generation 1: %#v", actor)
+			}
+			published := application.Publication.(ActorSensorState)
+			if published.Generation == nil || *published.Generation != 1 || published.Enabled {
+				t.Fatal("initial generation/disabled authority was stripped from publication")
+			}
+		}
+	}
+	prepared.commit(core)
+	fingerprint := func() []byte {
+		states := make(map[string]missionSensorState)
+		for key, state := range core.MissionAuthority {
+			states[fmt.Sprintf("%08x:%d:%d", key.Key, key.Variant, key.Index)] = state
+		}
+		blob, err := json.Marshal(states)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return blob
+	}
+	baseline := fingerprint()
+	target := StorySensorKey{Key: 0x4c63792c, Variant: 2, Index: 28}
+	for _, enabled := range []bool{true, false, true} {
+		next := core.MissionAuthority[target].(ActorSensorState)
+		next.Enabled = enabled
+		prepared := core.prepareMissionCommands()
+		application, err := prepared.apply(target, next, false, 101)
+		if err != nil {
+			t.Fatal(err)
+		}
+		published := application.Publication.(ActorSensorState)
+		retained := application.Retained.(ActorSensorState)
+		if published.Generation != nil || retained.Generation == nil || *retained.Generation != 1 || retained.Enabled != enabled {
+			t.Fatal("Enabled update changed or republished the actor generation")
+		}
+		prepared.commit(core)
+		check := core.MissionAuthority[target].(ActorSensorState)
+		check.Enabled = false
+		core.MissionAuthority[target] = check
+		actual := fingerprint()
+		if string(actual) != string(baseline) {
+			t.Fatal("Enabled projection changed a parent, peer or unrelated field")
+		}
+		check.Enabled = enabled
+		core.MissionAuthority[target] = check
+	}
+}
+
+func TestVisualEncounterAnchorAllowsOwnActorStagingAndRejectsObjectiveDrift(t *testing.T) {
+	anchorKey := StorySensorKey{Key: 0x3c3ec728, Variant: 32, Index: 9}
+	actorKey := StorySensorKey{Key: 0x4c63792c, Variant: 2, Index: 28}
+	anchor := PlayerObjectiveState{Required: resourcePointer(int32(3))}
+	core := &selectedAccountCore{MissionAuthority: map[StorySensorKey]missionSensorState{anchorKey: anchor}}
+	blob, err := json.Marshal(anchor)
+	if err != nil {
+		t.Fatal(err)
+	}
+	guard := visualEncounterPublicationGuard{Baseline: visualProbeBaseline{Key: anchorKey}, Anchor: blob}
+	core.MissionAuthority[actorKey] = ActorSensorState{Generation: resourcePointer(uint32(1)), Enabled: true}
+	if err := guard.validateAnchor(core); err != nil {
+		t.Fatalf("own actor staging rejected: %v", err)
+	}
+	core.MissionAuthority[anchorKey] = PlayerObjectiveState{Required: resourcePointer(int32(4))}
+	if err := guard.validateAnchor(core); err == nil {
+		t.Fatal("changed objective anchor accepted")
+	}
+}
+
+func TestVisualEncounterFixtureIsSourceBoundAndDoesNotReplaceLiveActors(t *testing.T) {
+	if _, err := visualProbeEncounterCommands("objective.complete/devils_lair_refinery_wave_1"); err == nil {
+		t.Fatal("arbitrary source effect accepted")
+	}
+	commands, err := visualProbeEncounterCommands("refinery_shanks_1c")
+	if err != nil {
+		t.Fatal(err)
+	}
+	core := &selectedAccountCore{Catalog: "devils-lair", MissionAuthority: map[StorySensorKey]missionSensorState{}}
+	rows, err := visualProbeEncounterBefore(core, commands)
+	if err != nil || len(rows) != 10 || len(core.MissionAuthority) != 0 {
+		t.Fatalf("source fixture preparation mutated authority or failed: %v", err)
+	}
+	var actorKey, parentKey StorySensorKey
+	for _, command := range commands {
+		key, err := command.sensorKey(core.Catalog)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if command.Family == 2 {
+			actorKey = key
+		} else {
+			parentKey = key
+		}
+	}
+	core.MissionAuthority[actorKey] = ActorSensorState{Enabled: true}
+	if _, err := visualProbeEncounterBefore(core, commands); err == nil {
+		t.Fatal("fixture replaced an already enabled fixed actor")
+	}
+	core.MissionAuthority[actorKey] = ActorSensorState{}
+	core.MissionAuthority[parentKey] = SquadSensorState{DesiredMemberCounts: resourcePointer([]int16{1})}
+	if _, err := visualProbeEncounterBefore(core, commands); err == nil {
+		t.Fatal("fixture mixed with a parent's nonzero quota")
+	}
+	core.MissionAuthority[parentKey] = SquadSensorState{DesiredMemberCounts: resourcePointer([]int16{0})}
+	if _, err := visualProbeEncounterBefore(core, commands); err != nil {
+		t.Fatalf("disabled fixed actor and zero-quota parent rejected: %v", err)
+	}
+}

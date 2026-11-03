@@ -1,0 +1,89 @@
+{
+  "case_count": 3235,
+  "same_3235_ids_as_checkpoint404": true,
+  "unlinked_results": 0,
+  "source_input_count": 61,
+  "source_inputs_digest": "b2139d1de8f7156c04eb2b23ca8cc87f9cdfddfc4617b4292944699d437f520b",
+  "canonical_case": "equipment::equipment.generated.summary.scalar_value",
+  "status": "verified-causal",
+  "root_review": "inventory/root-result-reviews.jsonl:405",
+  "superseded_root404": {
+    "root_review": "inventory/root-result-reviews.jsonl:404",
+    "review_id": "root-source1-scalar-value018",
+    "status": "verified-causal",
+    "covered_source_ids": [
+      "sym_9730439ce05ca15b3a9ed33c"
+    ],
+    "accepted_scope": "At fixed Source1 runtimeID433, Value200/0/200 in complete generated profile/summary responses changes and restores Xander Bounty Hunter dialogue across three matched cold native lifetimes: Talk to Xander, Complete a bounty, Talk to Xander. Trusted selected source25 remains200.",
+    "evidence": [
+      "equipment/source1-scalar013/result018.json",
+      "identity/source1-scalar013-actual-independent-review110.json"
+    ],
+    "remaining_witnesses": [],
+    "not_claimed": [
+      "Fixed433 value role only: no ID-selector promotion,37/2 semantics, all scalar IDs, sign or units.",
+      "Matched cold comparison, not hot ABA or separate attribution to profile versus summary individually.",
+      "No Source1/Source7 equivalence, Source4 forwarding or direct native Source0-cache completeness proof.",
+      "No earned quest progress/acquisition/completion/rewards; synthetic already-awaiting-Xander fixture disclosed.",
+      "LevelUp overlay obscures buttons; world marker failed restoration; buttons/marker/model lighting excluded.",
+      "Historical scalar_value planning alias is not a new runtime case."
+    ],
+    "case_target_correction": {
+      "original_target": {
+        "lane": "equipment",
+        "case_ids": [
+          "equipment::sym_9730439ce05ca15b3a9ed33c"
+        ]
+      },
+      "corrected_case_ids": [
+        "equipment::equipment.generated.summary.scalar_value"
+      ],
+      "covered_source_ids": [
+        "sym_9730439ce05ca15b3a9ed33c"
+      ],
+      "corrected_by": "inventory/root-result-reviews.jsonl:405",
+      "corrected_by_review_id": "root-source1-scalar-value-case-target405",
+      "reason": "Root404 used a source-declaration ID supplied as canonical, but the frozen inventory already has an explicit scalar_value case for the exact same Value source. Retarget the identical accepted scope to that existing case; do not create or count a second case. Original404 and owner018/020 retained as history."
+    },
+    "superseded_by": "inventory/root-result-reviews.jsonl:405",
+    "superseded_by_review_id": "root-source1-scalar-value-case-target405",
+    "correction_reason": "Root404 used a source-declaration ID supplied as canonical, but the frozen inventory already has an explicit scalar_value case for the exact same Value source. Retarget the identical accepted scope to that existing case; do not create or count a second case. Original404 and owner018/020 retained as history."
+  },
+  "ledger_sha256_unchanged": "1ead580f3ab9c373408c58fb2cfbc0a59e7a713f3bf8f3b333acb7134571564f",
+  "pre_patch_negative_control": "Replacement must cover every case of the targeted root review: root-source1-scalar-value018",
+  "status_changes_since_checkpoint404": [
+    {
+      "id": "actors::enum.malokAttackPhase.0",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "id": "actors::enum.malokAttackPhase.1",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "id": "environment::ENV.FIELD.ActivityLifetimeState.PhaseIndex",
+      "before": "not-run",
+      "after": "verified-causal"
+    },
+    {
+      "id": "equipment::equipment.generated.summary.scalar_value",
+      "before": "not-run",
+      "after": "verified-causal"
+    }
+  ],
+  "classification_changes_since_checkpoint404": [
+    {
+      "id": "actors::go.bap.storySensorCommand.ActorArguments",
+      "before": "lane",
+      "after": "supporting-publication-policy"
+    },
+    {
+      "id": "actors::go.bap.storySensorCommand.PlayerTokens",
+      "before": "lane",
+      "after": "supporting-publication-policy"
+    }
+  ],
+  "comparison_limit": "Other status/classification changes are existing root402/403 and043 decisions in current inputs; the adapter only retargets/supersedes404 through405."
+}

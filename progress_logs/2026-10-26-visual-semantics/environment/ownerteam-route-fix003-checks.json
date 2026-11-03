@@ -1,0 +1,30 @@
+{
+  "created_utc": "2026-10-29T08:23:23.516599+00:00",
+  "status": "offline navigation ordering/failure checks passed; no runtime or semantic pass",
+  "source_hashes": {
+    "ownerteam-corridor-pulses003.py.txt": "229037a4d5eefb1cb2a9638069ebafe6d1de5b8f1215faba820366d5cf81000b",
+    "ownerteam-corridor-pulses003-test.py.txt": "94bcf70064fcbb9e810447e1d89f0bffc9adc5da2444fb66efc9632951a60412",
+    "ownerteam-terminal-observer003.py.txt": "7102015c394354b1acefe8c3d58a9b518ca864992ccd091e185dee54ab754772"
+  },
+  "test_exit_code": 0,
+  "test_methods": 5,
+  "test_stderr_sha256": "e286827b0ec791ff97d9d0dd93dc2203934e698d7e464843c26716a91b749084",
+  "retained002_floor_bounds": true,
+  "pulse_duration_seconds": 0.18,
+  "maximum_pulse_magnitude": 0.65,
+  "neutral_before_every_owner_pose_read": true,
+  "exception_finally_neutral_before_clear": true,
+  "checks": [
+    "success ordering and bounded pulse",
+    "uncertain pulse failure neutralizes and stops reads",
+    "failed neutral prevents expensive read",
+    "failed owner read neutralizes finally",
+    "actual002 overshoot remains refused"
+  ],
+  "observer": "Separate read-only keyed Current8 checkpoint trigger, no controller/native/serving writes; requires caller exact Filter restore/source/owner/F12/video guards. Actual wire/original image review remains mandatory.",
+  "GPU": "ENV002 stopped/restored and explicit handback sent actors; no ENV controller.",
+  "observer_actual_closed002_preflight": {
+    "path": "ownerteam-observer-readonly-preflight003.json",
+    "sha256": "85266e2fc98eceb9f12b0686e146a6767e3c1ec9b5259ead18e875e22e0e016f"
+  }
+}

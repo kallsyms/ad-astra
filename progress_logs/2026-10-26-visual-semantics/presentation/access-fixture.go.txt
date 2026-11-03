@@ -1,0 +1,128 @@
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
+	"reflect"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+func main() {
+	dbPath := flag.String("db", "", "owned existing disposable DB")
+	action := flag.String("action", "inspect", "inspect, set or restore one documented access flag")
+	slot := flag.Int("slot", 527, "documented source slot42 or527 only")
+	flag.Parse()
+	if err := run(*dbPath, *action, *slot); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func run(dbPath, action string, slot int) error {
+	if slot != 42 && slot != 527 {
+		return fmt.Errorf("unsupported source slot")
+	}
+	publicHash, runtimeFlag := "cb1b4bee", "0963"
+	if slot == 42 {
+		publicHash, runtimeFlag = "d0eafb80", "0084"
+	}
+	info, err := os.Stat(dbPath)
+	if err != nil || !info.Mode().IsRegular() || info.Size() == 0 {
+		return fmt.Errorf("existing DB required")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	store, err := db.Open(ctx, dbPath, "none")
+	if err != nil {
+		return err
+	}
+	defer store.Close()
+	scoped, err := store.WithAccount(ctx, "local-account")
+	if err != nil {
+		return err
+	}
+	account, before, err := scoped.SelectedAccount(ctx)
+	if err != nil {
+		return err
+	}
+	if account.ID != "local-account" || before.ID != "titan-light8" || before.RuntimeKeyHex != "200000000ef35ec8" || before.Class != "titan" {
+		return fmt.Errorf("owned fixture identity guard failed")
+	}
+	flags, err := investment.CharacterUnlockFlags(before.ProgressionJSON)
+	if err != nil {
+		return err
+	}
+	old, exists := flags[slot]
+	var value *uint8
+	switch action {
+	case "inspect":
+	case "set":
+		if exists {
+			return fmt.Errorf("source slot527 already overridden")
+		}
+		next := uint8(investment.LegacyHistoryTrue)
+		value = &next
+	case "restore":
+		if !exists || old != investment.LegacyHistoryTrue {
+			return fmt.Errorf("restore requires exact known legacy7 override")
+		}
+	default:
+		return fmt.Errorf("unknown action")
+	}
+	after := before
+	if action != "inspect" {
+		after, _, err = scoped.UpdateCharacterUnlockFlag(ctx, before.ID, slot, value)
+		if err != nil {
+			return err
+		}
+	}
+	oldFlags, err := investment.CharacterUnlockFlags(before.ProgressionJSON)
+	if err != nil {
+		return err
+	}
+	newFlags, err := investment.CharacterUnlockFlags(after.ProgressionJSON)
+	if err != nil {
+		return err
+	}
+	delete(oldFlags, slot)
+	delete(newFlags, slot)
+	if !reflect.DeepEqual(oldFlags, newFlags) {
+		return fmt.Errorf("unrelated flag changed")
+	}
+	var oldProfile, newProfile map[string]any
+	if err := json.Unmarshal([]byte(before.ProgressionJSON), &oldProfile); err != nil {
+		return err
+	}
+	if err := json.Unmarshal([]byte(after.ProgressionJSON), &newProfile); err != nil {
+		return err
+	}
+	delete(oldProfile, investment.UnlockFlagProgressionKey)
+	delete(newProfile, investment.UnlockFlagProgressionKey)
+	if !reflect.DeepEqual(oldProfile, newProfile) {
+		return fmt.Errorf("unrelated progression changed")
+	}
+	oldHistory, err := investment.StoredCharacterHistory(before.ProgressionJSON)
+	if err != nil {
+		return err
+	}
+	newHistory, err := investment.StoredCharacterHistory(after.ProgressionJSON)
+	if err != nil {
+		return err
+	}
+	for index := range oldHistory {
+		if index != slot && oldHistory[index] != newHistory[index] {
+			return fmt.Errorf("unrelated native history changed")
+		}
+	}
+	beforeHash := sha256.Sum256([]byte(before.ProgressionJSON))
+	afterHash := sha256.Sum256([]byte(after.ProgressionJSON))
+	return json.NewEncoder(os.Stdout).Encode(map[string]any{"action": action, "account_id": account.ID, "character_id": before.ID, "runtime_key": before.RuntimeKeyHex, "source_slot": slot, "public_hash": publicHash, "runtime_flag": runtimeFlag, "old_override_present": exists, "old_override": old, "new_override": value, "native_history_before": oldHistory[slot], "native_history_after": newHistory[slot], "other_progression_equal": true, "before_progression_sha256": hex.EncodeToString(beforeHash[:]), "after_progression_sha256": hex.EncodeToString(afterHash[:]), "meaning": "disclosed unearned activity-access fixture, not completion or rewards"})
+}

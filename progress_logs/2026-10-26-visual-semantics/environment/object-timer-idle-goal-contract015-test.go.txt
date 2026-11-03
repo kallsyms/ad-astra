@@ -1,0 +1,75 @@
+package bap
+
+import (
+	"errors"
+	"reflect"
+	"strings"
+	"testing"
+)
+
+func TestEnvironmentObjectTimerIdleLoadUsesCommittedCurrent(t *testing.T) {
+	for _, test := range []struct {
+		name      string
+		goal      int32
+		phase     int8
+		current   int32
+		permitted bool
+		change    func(*Session)
+	}{
+		{"idle-absent-goal", -1, 0, 32, true, nil},
+		{"idle-retained-goal", 32, 0, 32, true, nil},
+		{"load-requested", 32, 2, 32, false, nil},
+		{"load-awaiting-idle", 32, 3, 32, false, nil},
+		{"wrong-current", -1, 0, 24, false, nil},
+		{"pending-load", -1, 0, 32, false, func(session *Session) {
+			before := session.selectedCore.Load
+			after := before
+			after.GoalPhase = 2
+			session.selectedCore.Publication.pending.load = &selectedAccountLoadTransition{before: before, after: after}
+		}},
+		{"wrong-finale-lifetime", -1, 0, 32, false, func(session *Session) {
+			core := session.selectedCore
+			key := core.lifetimeSensorKey()
+			life := core.MissionAuthority[key].(ActivityLifetimeState)
+			life.PhaseIndex = 4
+			core.MissionAuthority[key] = life
+		}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			fixture, _, session := environmentObjectTimerTestContext(t)
+			core := session.selectedCore
+			core.Load = MembershipLoadState{GoalPhase: test.phase,
+				Goal: WorldLoadReference{Index: test.goal, Hash: EmptyDefinitionHash}}
+			session.towerBubble.current.Index = test.current
+			session.towerBubble.current.Ordinal = test.current
+			if test.change != nil {
+				test.change(session)
+			}
+			before := environmentObjectTimerClone(core.MissionAuthority[environmentObjectTimerKey].(ObjectInitialState))
+			request := environmentObjectTimerTestRequest("inspect", session)
+			request.ExpectedSessionID = ""
+			_, err := fixture.apply(request)
+			if test.permitted && err != nil {
+				t.Fatalf("settled Current32 rejected because of inactive goal: %v", err)
+			}
+			if !test.permitted && !errors.Is(err, errVisualProbePending) {
+				t.Fatalf("unsettled load or wrong Current was admitted: %v", err)
+			}
+			if !reflect.DeepEqual(before, core.MissionAuthority[environmentObjectTimerKey]) ||
+				fixture.ObjectTimerTrial != nil || len(session.outbound) != 0 {
+				t.Fatal("inspection changed authority, captured a baseline or queued output")
+			}
+		})
+	}
+}
+
+func TestEnvironmentObjectTimerCapturedIdleLoadRejectsGoalChange(t *testing.T) {
+	fixture, activity, session := environmentObjectTimerTestContext(t)
+	session.selectedCore.Load = MembershipLoadState{Goal: WorldLoadReference{Index: -1, Hash: EmptyDefinitionHash}}
+	environmentObjectTimerTestCapture(t, fixture, activity, session)
+	session.selectedCore.Load.Goal = WorldLoadReference{Index: 32, Hash: EmptyDefinitionHash}
+	_, err := fixture.apply(environmentObjectTimerTestRequest("setup_u", session))
+	if err == nil || !strings.Contains(err.Error(), "superseded") || len(session.outbound) != 0 {
+		t.Fatalf("captured goal change reached publication: err=%v queued=%d", err, len(session.outbound))
+	}
+}

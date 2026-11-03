@@ -1,0 +1,68 @@
+{
+  "id": "environment.ownerteam_ordinary_entry_independent_review001",
+  "created_utc": "2026-10-29T12:30:45.642937+00:00",
+  "decision": "CLEAR narrow source/closed-data anchoring review; fresh live ordinary qualification remains required",
+  "scope": "Only actor-requested ordinary entry/baseline anchoring successor. No runtime/controller, source edits, new harness or tests, metadata/status changes or acceptance.",
+  "reviewed": [
+    {
+      "path": "actors/run_moon_ownerteam_continuous001.py",
+      "bytes": 12541,
+      "sha256": "36e1b4c219924fbbcc2c2bc4458c120183e16a1f157423ae3971a04088cf2de3"
+    },
+    {
+      "path": "actors/qualify_moon_ordinary_defense001.py",
+      "bytes": 1622,
+      "sha256": "13ec1979ab511f891409aab85756298a27f549bb31b1b0516e8df18d893fee29"
+    },
+    {
+      "path": "actors/run_moon_ownerteam_ordinary001.py",
+      "bytes": 9596,
+      "sha256": "d043c0dc846c78c2d5e0b3b516bb69a52a88543a879176812604481bfa46c967"
+    },
+    {
+      "path": "actors/decode_moon_owned_team_ordinary001.py",
+      "bytes": 6265,
+      "sha256": "5e281ad66da2fc4f815e0001e6f0bc9f8f3d4a37a1f7d8b9ec5e5445078fe855"
+    }
+  ],
+  "findings": [
+    "Continuous005\u2192ordinary001 diff changes only the owned evidence namespace and post-Ghost command from FilterBatch.run() to qualify_moon_ordinary_defense001.py. The new qualifier instantiates the existing reader and invokes only qualify_post_ghost(); it never calls capture/setup/select/request/run.",
+    "The native baseline stores the actual held process/owner/target/source/native state plus supplied native-validated character key. Existing native/player/candidate/recording gates remain in the reused qualification. No B setup or Filter treatment is introduced.",
+    "The new ordinary full-record decoder matches actual F4 generation/Enabled, both distinct authored A222 references, actual Revision/ResetRevision and released HoldReset against the fresh native baseline, requires a unique actual wire connection, then fully decodes same-character F12 there and requires one slot and one actual team. It does not assume Team0.",
+    "The main-used wrapper retains the corrected common-tools PYTHONPATH fallback while passing the pinned capsule first to the decoder. The actual recorded subprocess succeeds with no inherited PYTHONPATH requirement, rather than help/import mocking.",
+    "The callback changes baseline input from a private receipt to ordinary-binding.json, preserving fresh native character/candidate/source checks and initial raw/effective1/CapturingTeam==fresh F12 Team. Subsequent CapturingTeam stays raw; no respawn adoption. Existing actor-only bounded input/helper cleanup and ENV observer remain unchanged."
+  ],
+  "actual_closed005_regression": {
+    "receipt": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/source/ownerteam-ordinary001/actual-closed005-chain/receipt.json",
+    "receipt_sha256": "c5927de0282fd20ecbe0bd897666dbdabbedb2e2a873f4479bef649053b327ab",
+    "execution_sha256": "8760e40f69fd4a9b6ca60dc71f73d9bbf05251cc5cbd3a828e50cff26da53fc4",
+    "output_sha256": "313caff10a702bc0b97cac1ddbc9a5a519b9f648ea2930742a4d42a7fe467175",
+    "independent_checks": "Receipt and both referenced actual execution/output hashes verified. Wrapper/decoder source hashes match local reviewed bytes. The same F4 anchors and7 full ownedF12 agree with this reviewer\u2019s independent native005 decode.",
+    "ordinary_F4_frames": [
+      618,
+      626,
+      640
+    ],
+    "actual_connection": 2,
+    "F12_frames": [
+      372,
+      383,
+      386,
+      409,
+      449,
+      455,
+      463
+    ],
+    "character_key": "200000000ef35ec8",
+    "observed_team": 0,
+    "returncode": 0,
+    "stderr": "",
+    "host_python": "3.12.3",
+    "trace_sha256": "4f5924c43b8e1ca3196835b6ec4963a05722325ff3219865a137f5652d40c397"
+  },
+  "limits": [
+    "Closed005 regression proves the changed import/anchoring path only, not a new ordinary live source/team/eligibility or OwnerTeam result.",
+    "Fresh ordinary Ghost/native lifetime, complete actual F4/F12 join and guarded current owner remain mandatory before the observer/helper/input starts.",
+    "No private Filter retry, completion/reward/OwnerTeam promotion or field/result reuse from the previous tooling failure."
+  ]
+}

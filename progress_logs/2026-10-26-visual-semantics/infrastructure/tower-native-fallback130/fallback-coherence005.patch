@@ -1,0 +1,528 @@
+--- a/v2/internal/bap/tower_shared_state.go
++++ b/v2/internal/bap/tower_shared_state.go
+@@ -166,6 +166,14 @@
+ 		return false, nil
+ 	}
+ 	if req.Kind == SAJoinRequest {
++		_, join, err := ParseSelectedAccountJoinRequest(req.Marshal())
++		if err != nil {
++			return true, err
++		}
++		a, err = s.honorTowerNativeHostFallback(a, join)
++		if err != nil {
++			return true, err
++		}
+ 		if deferred, err := s.deferTowerHostAdmission(ctx, a, req); deferred || err != nil {
+ 			return true, err
+ 		}
+@@ -578,9 +586,31 @@
+ 	if err != nil {
+ 		return true, err
+ 	}
++	a.mu.Lock()
++	admittedJoin, alreadyAdmitted := a.admissions[s]
++	if alreadyAdmitted && (admittedJoin.Identity != join.Identity || admittedJoin.ServiceToken != join.ServiceToken) {
++		a.mu.Unlock()
++		return true, fmt.Errorf("shared Tower stream already has another admitted identity")
++	}
++	if alreadyAdmitted {
++		var original, repeated SchemaBitWriter
++		admittedJoin.Profile.write(&original)
++		join.Profile.write(&repeated)
++		if !bytes.Equal(original.Bytes(), repeated.Bytes()) {
++			a.mu.Unlock()
++			return true, fmt.Errorf("shared Tower repeated join changed its native profile")
++		}
++	}
++	joinedNativeHost := alreadyAdmitted || nativeTowerGuestMatchesHost(join, a.state.Owner)
++	a.mu.Unlock()
++	if !joinedNativeHost {
++		return true, fmt.Errorf("tower guest did not join the offered native host")
++	}
+ 	if err := s.reserveDirectorTowerGuest(ctx, a, main, join); err != nil {
+ 		return true, err
+ 	}
++	// The native guest already selected its host. Preserve its sparse profile
++	// instead of manufacturing a connected profile for a fallback host.
+ 	local := newSelectedAccountGroup(join)
+ 	a.mu.Lock()
+ 	if a.scoreboard == nil {
+@@ -617,6 +647,13 @@
+ 		s.mu.Unlock()
+ 		return true, s.sendSelectedAccountResponsesAndWait(ctx, rows)
+ 	}
++	// Host retirement/migration can race the reservation's writer. Recheck
++	// under the same lock that installs a new guest; an existing admission's
++	// idempotent C03 above retains its original native join profile.
++	if !nativeTowerGuestMatchesHost(join, a.state.Owner) {
++		a.mu.Unlock()
++		return true, fmt.Errorf("tower native host changed before guest admission")
++	}
+ 	slot := -1
+ 	for i, g := range a.state.Slots {
+ 		if i < worldPlayerLimit("tower") && i != a.streams[a.world] && len(g.Identity) == 40 && bytes.Equal(g.Identity[:32], local.Identity[:32]) {
+@@ -628,7 +665,6 @@
+ 		a.mu.Unlock()
+ 		return true, fmt.Errorf("tower join has no peer reservation")
+ 	}
+-	local = newConnectedSelectedAccountGroup(join, a.state.Owner)
+ 	a.state.Slots[slot] = local
+ 	a.heldReservations &^= 1 << slot
+ 	a.playerSense[slot] = nil
+--- a/v2/internal/bap/tower_admission_wait_test.go
++++ b/v2/internal/bap/tower_admission_wait_test.go
+@@ -91,7 +91,8 @@
+ 			if !public {
+ 				delete(room.directorMembers, follower)
+ 			}
+-			guestJoin := missionGroupJoinIdentity(t, follower, template, 2)
++			hostJoin := missionGroupJoinIdentity(t, leader, template, 1)
++			guestJoin := towerNativeGuestJoinForTest(t, follower, template, 2, hostJoin.Identity.HardwareID)
+ 			guest, guestReq := towerAdmissionStream(t, follower, "guest-first", guestJoin)
+ 			if handled, err := guest.handleSharedTower(t.Context(), guestReq, 1, 0); !handled || err != nil {
+ 				t.Fatal("guest C03 did not defer without blocking its reader", err)
+@@ -115,7 +116,7 @@
+ 			if handled, err := guest.handleSharedTower(t.Context(), guestReq, 2, 0); !handled || err != nil {
+ 				t.Fatal("pending retransmission did not retain the same admission", err)
+ 			}
+-			host, hostReq := towerAdmissionStream(t, leader, "original-host", missionGroupJoinIdentity(t, leader, template, 1))
++			host, hostReq := towerAdmissionStream(t, leader, "original-host", hostJoin)
+ 			if handled, err := host.handleSharedTower(t.Context(), hostReq, 1, 0); handled || err != nil {
+ 				t.Fatal("original host did not retain solo bootstrap", err)
+ 			}
+@@ -164,7 +165,9 @@
+ 	for _, reason := range []string{"cancel", "retire", "selection-exit", "concurrent-departure"} {
+ 		t.Run(reason, func(t *testing.T) {
+ 			room, leader, follower, template, _ := towerGuestFirstTrial(t)
+-			guest, req := towerAdmissionStream(t, follower, "waiting-guest", missionGroupJoinIdentity(t, follower, template, 2))
++			hostJoin := missionGroupJoinIdentity(t, leader, template, 1)
++			guestJoin := towerNativeGuestJoinForTest(t, follower, template, 2, hostJoin.Identity.HardwareID)
++			guest, req := towerAdmissionStream(t, follower, "waiting-guest", guestJoin)
+ 			ctx, cancel := context.WithCancel(t.Context())
+ 			defer cancel()
+ 			if handled, err := guest.handleSharedTower(ctx, req, 1, 0); !handled || err != nil {
+@@ -203,7 +206,8 @@
+ 
+ func TestSharedTowerPublicReservationRequiresHostWriteReceipt(t *testing.T) {
+ 	room, leader, follower, template, _ := towerGuestFirstTrial(t)
+-	host, hostReq := towerAdmissionStream(t, leader, "original-host", missionGroupJoinIdentity(t, leader, template, 1))
++	hostJoin := missionGroupJoinIdentity(t, leader, template, 1)
++	host, hostReq := towerAdmissionStream(t, leader, "original-host", hostJoin)
+ 	host.bindTowerStream()
+ 	if handled, err := host.handleSelectedAccountCore(t.Context(), hostReq); !handled || err != nil {
+ 		t.Fatal(err)
+@@ -215,7 +219,7 @@
+ 	if err := host.sendGeneratedAccountResponses(t.Context(), rows); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	guestJoin := missionGroupJoinIdentity(t, follower, template, 2)
++	guestJoin := towerNativeGuestJoinForTest(t, follower, template, 2, hostJoin.Identity.HardwareID)
+ 	guest, req := towerAdmissionStream(t, follower, "public-guest", guestJoin)
+ 	guest.bindTowerStream()
+ 	cancelled, cancel := context.WithCancel(t.Context())
+--- a/v2/internal/bap/tower_shared_lifecycle_test.go
++++ b/v2/internal/bap/tower_shared_lifecycle_test.go
+@@ -149,8 +149,9 @@
+ 
+ 	host.towerBubble.active = true
+ 	host.towerBubble.epoch = 253
+-	hostJoin := SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: 101}}
+-	guestJoin := SelectedAccountJoin{ServiceToken: 777, Identity: SelectedAccountJoinIdentity{CharacterKey: 202}}
++	hostJoin := SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: 101, HardwareID: [8]byte{1}}}
++	guestJoin := SelectedAccountJoin{ServiceToken: 777, Identity: SelectedAccountJoinIdentity{CharacterKey: 202, HardwareID: [8]byte{2}},
++		Profile: SelectedAccountJoinProfile{Unknown00: resourcePointer(uint8(2)), HardwareID: resourcePointer(hostJoin.Identity.HardwareID)}}
+ 	room := &towerInstance{world: host, host: host, members: map[*Session]bool{host: true}, streams: map[*Session]int{host: 0}, state: initialSelectedAccountMembership(hostJoin)}
+ 	board := initialActivityScoreboard([20]uint64{101, 202}, true)
+ 	*(*(*board.Players)[0].Statistics)[0] = 17
+--- /dev/null
++++ b/v2/internal/bap/tower_native_fallback.go
+@@ -0,0 +1,90 @@
++package bap
++
++import (
++	"bytes"
++	"fmt"
++	"log/slog"
++)
++
++// A retained native self-host fallback reports profile 3 with its own hardware
++// identity; the connected guest reports profile 2 with the original host's
++// identity. See progress_logs/2026-10-26-visual-semantics/infrastructure/
++// tower-native-fallback130/join-hardware162.json. The accompanying UnknownAC
++// values are preserved without assigning them general meanings.
++func nativeTowerHostFallback(join SelectedAccountJoin) bool {
++	return join.Profile.Unknown00 != nil && *join.Profile.Unknown00 == 3 &&
++		join.Profile.HardwareID != nil && *join.Profile.HardwareID == join.Identity.HardwareID
++}
++
++// A Director offer is provisional: it does not prove that the native client
++// joined that host's mesh. Preserve an explicit native self-host fallback by
++// giving it its own room before publishing any guest reservation or admission.
++func (s *Session) honorTowerNativeHostFallback(a *towerInstance, join SelectedAccountJoin) (*towerInstance, error) {
++	if !nativeTowerHostFallback(join) || s.server == nil || s.server.Registry == nil {
++		return a, nil
++	}
++	r := s.server.Registry
++	r.towerMu.Lock()
++	defer r.towerMu.Unlock()
++	// bindTowerStream uses this same tower-to-registry lock order. Hold the
++	// binding lock before taking the snapshot: a newly registered stream can
++	// otherwise bind to the old room between the snapshot and replacement.
++	streams := r.sessionsForRole("activity")
++	main := s.sharedTowerMain
++	if s.sharedTower != a || main == nil || main.closed.Load() || main.sharedTower != a {
++		return nil, fmt.Errorf("native Tower fallback lost its original binding")
++	}
++	a.mu.Lock()
++	defer a.mu.Unlock()
++	if main == a.host || !a.directorMembers[main] {
++		return a, nil
++	}
++	if a.retired || !a.members[main] {
++		return nil, fmt.Errorf("native Tower fallback lost its provisional membership")
++	}
++	for peer := range a.streams {
++		if peer.sharedTowerMain == main {
++			return nil, fmt.Errorf("native Tower fallback cannot replace an admitted stream")
++		}
++	}
++	for peer := range a.admissions {
++		if peer.sharedTowerMain == main {
++			return nil, fmt.Errorf("native Tower fallback cannot replace an admission")
++		}
++	}
++	for _, pending := range a.pendingAdmissions {
++		if pending.main == main {
++			return nil, fmt.Errorf("native Tower fallback cannot replace a pending admission")
++		}
++	}
++	if a.directorReservations[main].host != nil {
++		return nil, fmt.Errorf("native Tower fallback cannot replace a published reservation")
++	}
++	identity := join.Identity.Marshal()
++	for _, group := range a.state.Slots {
++		if len(group.Identity) == 40 && bytes.Equal(group.Identity[:32], identity[:32]) {
++			return nil, fmt.Errorf("native Tower fallback cannot replace a wire reservation")
++		}
++	}
++	next := &towerInstance{host: main, members: map[*Session]bool{main: true}}
++	delete(a.members, main)
++	delete(a.directorMembers, main)
++	r.towers = append(r.towers, next)
++	main.sharedTower, main.sharedTowerMain = next, main
++	for _, peer := range streams {
++		if peer.sharedTower == a && peer.sharedTowerMain == main {
++			peer.sharedTower = next
++		}
++	}
++	s.sharedTower, s.sharedTowerMain = next, main
++	a.notifyTowerAdmissionLocked()
++	s.server.Metrics.WorldEvent("tower", "created")
++	slog.Info("native Tower host fallback retained", "session", s.id, "main", main.id)
++	return next, nil
++}
++
++func nativeTowerGuestMatchesHost(join SelectedAccountJoin, owner []byte) bool {
++	return join.Profile.Unknown00 != nil && *join.Profile.Unknown00 == 2 &&
++		join.Profile.HardwareID != nil && len(owner) == len(join.Identity.HardwareID) &&
++		bytes.Equal(join.Profile.HardwareID[:], owner)
++}
+--- /dev/null
++++ b/v2/internal/bap/tower_native_fallback_test.go
+@@ -0,0 +1,296 @@
++package bap
++
++import (
++	"bytes"
++	"reflect"
++	"testing"
++)
++
++func towerNativeGuestJoinForTest(t *testing.T, main *Session, template SelectedAccountJoin, hardware byte, owner [8]byte) SelectedAccountJoin {
++	t.Helper()
++	join := missionGroupJoinIdentity(t, main, template, hardware)
++	// These are independent observed guest inputs, not values repaired by the
++	// server: successful P27/127 C03 reports profile 2 and the host's identity.
++	join.Profile.Unknown00 = resourcePointer(uint8(2))
++	join.Profile.HardwareID = resourcePointer(owner)
++	join.Profile.UnknownAC = resourcePointer(int32(2))
++	return join
++}
++
++func towerNativeHostJoinForTest(t *testing.T, main *Session, template SelectedAccountJoin, hardware byte) SelectedAccountJoin {
++	t.Helper()
++	join := missionGroupJoinIdentity(t, main, template, hardware)
++	join.Profile.Unknown00 = resourcePointer(uint8(3))
++	join.Profile.HardwareID = resourcePointer(join.Identity.HardwareID)
++	join.Profile.UnknownAC = resourcePointer(int32(1))
++	return join
++}
++
++func admitTowerNativeHostForTest(t *testing.T, leader *Session, template SelectedAccountJoin) (*Session, SelectedAccountJoin) {
++	t.Helper()
++	join := towerNativeHostJoinForTest(t, leader, template, 1)
++	host, req := towerAdmissionStream(t, leader, "loaded-host", join)
++	host.bindTowerStream()
++	if handled, err := host.handleSelectedAccountCore(t.Context(), req); !handled || err != nil {
++		t.Fatal(err)
++	}
++	rows, err := host.publishSelectedAccountCore(NewSelectedAccountRequest(host.serviceToken, SASendClientHeartbeat, nil, 0))
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := host.sendGeneratedAccountResponses(t.Context(), rows); err != nil {
++		t.Fatal(err)
++	}
++	return host, join
++}
++
++func TestSharedTowerSimultaneousNativeHostsKeepIndependentRooms(t *testing.T) {
++	original, leader, follower, template, _ := towerGuestFirstTrial(t)
++	guestJoin := towerNativeHostJoinForTest(t, follower, template, 2)
++	guest, guestReq := towerAdmissionStream(t, follower, "native-fallback", guestJoin)
++	beforeActivity := follower.resourceActivity
++	beforeToken := guest.serviceToken
++	beforeRequest := bytes.Clone(guestReq.Marshal())
++	sibling := &Session{id: "unadmitted-sibling", role: "activity", server: follower.server,
++		sharedTower: original, sharedTowerMain: follower}
++	follower.server.Registry.register(sibling)
++	t.Cleanup(func() { follower.server.Registry.unregister(sibling.id) })
++	if handled, err := guest.handleSharedTower(t.Context(), guestReq, 1, 0); handled || err != nil {
++		t.Fatal("explicit native host did not retain ordinary host admission", handled, err)
++	}
++	room := guest.towerRoom()
++	if room == original || room.host != follower || follower.sharedTower != room || sibling.sharedTower != room {
++		t.Fatal("native fallback did not atomically rebind only its provisional streams")
++	}
++	if original.host != leader || original.retired || !original.members[leader] || original.members[follower] || original.directorMembers[follower] {
++		t.Fatal("fallback damaged the original host or retained its provisional guest")
++	}
++	if !reflect.DeepEqual(follower.resourceActivity, beforeActivity) || guest.serviceToken != beforeToken || !bytes.Equal(beforeRequest, guestReq.Marshal()) {
++		t.Fatal("fallback changed selection, admission lease, token or native request")
++	}
++	if handled, err := guest.handleSelectedAccountCore(t.Context(), guestReq); !handled || err != nil {
++		t.Fatal("fallback native host core admission failed", err)
++	}
++	hostJoin := towerNativeHostJoinForTest(t, leader, template, 1)
++	host, hostReq := towerAdmissionStream(t, leader, "original-host", hostJoin)
++	if handled, err := host.handleSharedTower(t.Context(), hostReq, 1, 0); handled || err != nil {
++		t.Fatal("original native host lost its ordinary admission", handled, err)
++	}
++	if handled, err := host.handleSelectedAccountCore(t.Context(), hostReq); !handled || err != nil {
++		t.Fatal("original native host core admission failed", err)
++	}
++	for _, trial := range []struct {
++		stream *Session
++		join   SelectedAccountJoin
++		room   *towerInstance
++	}{{guest, guestJoin, room}, {host, hostJoin, original}} {
++		core := trial.stream.selectedCore
++		if core == nil || !reflect.DeepEqual(core.Join.Profile, trial.join.Profile) ||
++			!bytes.Equal(core.Membership.Owner, trial.join.Identity.HardwareID[:]) ||
++			!reflect.DeepEqual(core.Membership.Slots[0].Authority.profile(), trial.join.Profile) {
++			t.Fatal("ordinary host admission replaced the native profile or mesh owner")
++		}
++		if len(trial.room.members) != 1 || len(trial.room.streams) != 1 || trial.room.streams[trial.stream] != 0 {
++			t.Fatal("independent native hosts were joined into a fabricated shared room")
++		}
++	}
++}
++
++func TestSharedTowerNativeFallbackRefusesExistingRoomOwnership(t *testing.T) {
++	for _, state := range []string{"admitted-stream", "admission", "pending", "published-reservation", "wire-reservation", "retired"} {
++		t.Run(state, func(t *testing.T) {
++			room, _, follower, template, _ := towerGuestFirstTrial(t)
++			join := towerNativeHostJoinForTest(t, follower, template, 2)
++			stream, _ := towerAdmissionStream(t, follower, "fallback-refusal", join)
++			stream.bindTowerStream()
++			switch state {
++			case "admitted-stream":
++				room.streams = map[*Session]int{stream: 1}
++			case "admission":
++				room.admissions = map[*Session]SelectedAccountJoin{stream: join}
++			case "pending":
++				room.pendingAdmissions = map[*Session]*towerPendingAdmission{stream: {main: follower}}
++			case "published-reservation":
++				room.directorReservations = map[*Session]towerDirectorReservationReceipt{follower: {host: room.host}}
++			case "wire-reservation":
++				room.state.Slots[1].Identity = join.Identity.Marshal()
++			case "retired":
++				room.retired = true
++			}
++			if _, err := stream.honorTowerNativeHostFallback(room, join); err == nil {
++				t.Fatal("fallback replaced existing or retired ownership")
++			}
++			if follower.sharedTower != room || stream.sharedTower != room || !room.members[follower] || len(follower.server.Registry.towers) != 1 {
++				t.Fatal("refused fallback partially changed room bindings")
++			}
++		})
++	}
++}
++
++func TestSharedTowerPublicGuestMustNameOfferedNativeHost(t *testing.T) {
++	room, leader, follower, template, _ := towerGuestFirstTrial(t)
++	_, hostJoin := admitTowerNativeHostForTest(t, leader, template)
++	wrong := hostJoin.Identity.HardwareID
++	wrong[0] ^= 1
++	join := towerNativeGuestJoinForTest(t, follower, template, 2, wrong)
++	guest, req := towerAdmissionStream(t, follower, "wrong-native-owner", join)
++	if handled, err := guest.handleSharedTower(t.Context(), req, 1, 0); !handled || err == nil {
++		t.Fatal("public guest with a different native owner was manufactured as connected", handled, err)
++	}
++	if _, ok := room.streams[guest]; ok || room.directorReservations[follower].host != nil {
++		t.Fatal("wrong-owner refusal published a reservation or admitted the guest")
++	}
++	if !reflect.DeepEqual(guest.resourceJoin.Profile, join.Profile) {
++		t.Fatal("wrong-owner refusal rewrote the native profile")
++	}
++}
++
++func TestSharedTowerDirectReservationDoesNotRewriteNativeSelfHost(t *testing.T) {
++	room, leader, follower, template, reservation := towerGuestFirstTrial(t)
++	delete(room.directorMembers, follower)
++	host, _ := admitTowerNativeHostForTest(t, leader, template)
++	join := towerNativeHostJoinForTest(t, follower, template, 2)
++	guest, req := towerAdmissionStream(t, follower, "reserved-native-self-host", join)
++	reserve := missionGroupReservation(t, host, reservation, room.state.Groups, join.Identity)
++	if handled, err := host.handleSharedTower(t.Context(), reserve, 1, 0); !handled || err != nil {
++		t.Fatal("real host reservation setup failed", err)
++	}
++	before := cloneMembershipDelta(room.state)
++	if handled, err := guest.handleSharedTower(t.Context(), req, 1, 0); !handled || err == nil {
++		t.Fatal("direct reservation rewrote a native self-host into a connected guest", handled, err)
++	}
++	if !reflect.DeepEqual(room.state, before) || guest.sharedTower != room || guest.selectedCoreOwned {
++		t.Fatal("refused direct self-host partially changed membership or admission")
++	}
++	if !reflect.DeepEqual(guest.resourceJoin.Profile, join.Profile) {
++		t.Fatal("direct self-host refusal changed its incoming native profile")
++	}
++}
++
++func TestSharedTowerAdmittedGuestKeepsOriginalProfileOnRepeatedJoin(t *testing.T) {
++	room, leader, follower, template, _ := towerGuestFirstTrial(t)
++	_, hostJoin := admitTowerNativeHostForTest(t, leader, template)
++	join := towerNativeGuestJoinForTest(t, follower, template, 2, hostJoin.Identity.HardwareID)
++	guest, req := towerAdmissionStream(t, follower, "repeated-native-guest", join)
++	if handled, err := guest.handleSharedTower(t.Context(), req, 1, 0); !handled || err != nil {
++		t.Fatal(err)
++	}
++	admitted := room.admissions[guest]
++	// A later room-owner change does not turn an exact repeated C03 into a
++	// fresh admission. Its original identity/profile must remain immutable.
++	room.mu.Lock()
++	room.state.Owner = bytes.Repeat([]byte{0x5a}, 8)
++	room.mu.Unlock()
++	if handled, err := guest.handleSharedTower(t.Context(), req, 2, 0); !handled || err != nil {
++		t.Fatal("existing admission was reclassified against a later owner", err)
++	}
++	if !reflect.DeepEqual(room.admissions[guest], admitted) || len(room.streams) != 2 || room.streams[guest] != 1 {
++		t.Fatal("repeated C03 replaced an existing native admission")
++	}
++	_, changed, err := ParseSelectedAccountJoinRequest(req.Marshal())
++	if err != nil {
++		t.Fatal(err)
++	}
++	changed.Profile.Unknown90 = nil
++	body, err := changed.Marshal()
++	if err != nil {
++		t.Fatal(err)
++	}
++	changedRequest := NewSelectedAccountRequest(req.ServiceToken, SAJoinRequest, body, 0)
++	before := cloneMembershipDelta(room.state)
++	if handled, err := guest.handleSharedTower(t.Context(), changedRequest, 3, 0); !handled || err == nil {
++		t.Fatal("repeated C03 silently changed optional profile inputs", handled, err)
++	}
++	if !reflect.DeepEqual(room.state, before) || !reflect.DeepEqual(room.admissions[guest], admitted) {
++		t.Fatal("refused profile change mutated an existing admission")
++	}
++}
++
++func TestSharedTowerGuestPreservesOptionalNativeProfileOnWire(t *testing.T) {
++	room, leader, follower, template, _ := towerGuestFirstTrial(t)
++	_, hostJoin := admitTowerNativeHostForTest(t, leader, template)
++	join := towerNativeGuestJoinForTest(t, follower, template, 2, hostJoin.Identity.HardwareID)
++	// These fields are independently optional in 80800b1f. Matching the host
++	// is not permission to insert a tag or a previously absent scalar.
++	join.Profile.ClientTag = nil
++	join.Profile.Unknown90 = nil
++	guest, req := towerAdmissionStream(t, follower, "sparse-native-guest", join)
++	capture := &missionMembershipCaptureConn{key: bytes.Clone(guest.crypto.key), nonce: bytes.Clone(guest.crypto.txNonce)}
++	guest.conn = capture
++	if handled, err := guest.handleSharedTower(t.Context(), req, 1, 0); !handled || err != nil {
++		t.Fatal(err)
++	}
++	capture.mu.Lock()
++	responses := append([]SelectedAccountResponse(nil), capture.responses...)
++	capture.mu.Unlock()
++	var admission, membership bool
++	for _, response := range responses {
++		switch response.RowKind {
++		case 4:
++			result, err := ParseSelectedAccountJoinResult(response.Body)
++			if err != nil || !reflect.DeepEqual(result.Join.Profile, join.Profile) {
++				t.Fatal("whole-written admission changed optional native profile fields", err)
++			}
++			admission = true
++		case SAReplicateMembership:
++			state, ok := decodeTowerMembership(response.Body)
++			if !ok {
++				t.Fatal("invalid whole-written membership")
++			}
++			profile := state.Slots[1].Authority
++			if profile != nil && len(profile.Identity) != 0 {
++				if !reflect.DeepEqual(profile.profile(), join.Profile) {
++					t.Fatal("whole-written guest profile manufactured optional fields")
++				}
++				membership = true
++			}
++		}
++	}
++	if !admission || !membership || room.streams[guest] != 1 {
++		t.Fatal("native profile controls did not traverse the actual admission writer")
++	}
++}
++
++func TestSharedTowerNativeFallbackConcurrentStreamBinding(t *testing.T) {
++	for iteration := range 64 {
++		registry := NewRegistry()
++		server := &Server{Registry: registry, SharedTower: true, RequireAuthentication: true}
++		host := &Session{id: "host", role: "main", server: server, authenticatedAccountID: "host-account"}
++		main := &Session{id: "fallback-main", role: "main", server: server, authenticatedAccountID: "fallback-account"}
++		room := &towerInstance{host: host, members: map[*Session]bool{host: true, main: true}, directorMembers: map[*Session]bool{main: true}}
++		registry.towers = []*towerInstance{room}
++		host.sharedTower, host.sharedTowerMain = room, host
++		main.sharedTower, main.sharedTowerMain = room, main
++		stream := &Session{id: "fallback-stream", role: "activity", server: server, authenticatedAccountID: main.authenticatedAccountID,
++			sharedTower: room, sharedTowerMain: main}
++		for _, peer := range []*Session{host, main, stream} {
++			registry.register(peer)
++		}
++		join := SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{HardwareID: [8]byte{2}}}
++		join.Profile.Unknown00 = resourcePointer(uint8(3))
++		join.Profile.HardwareID = resourcePointer(join.Identity.HardwareID)
++		sibling := &Session{id: "registering-stream", role: "activity", server: server, authenticatedAccountID: main.authenticatedAccountID}
++		start := make(chan struct{})
++		result := make(chan error, 1)
++		bound := make(chan struct{})
++		go func() {
++			<-start
++			_, err := stream.honorTowerNativeHostFallback(room, join)
++			result <- err
++		}()
++		go func() {
++			<-start
++			registry.register(sibling)
++			sibling.bindTowerStream()
++			close(bound)
++		}()
++		close(start)
++		if err := <-result; err != nil {
++			t.Fatal(err)
++		}
++		<-bound
++		if sibling.sharedTower != main.sharedTower || sibling.sharedTower == room || sibling.sharedTowerMain != main {
++			t.Fatalf("iteration %d retained a stale room on the concurrently registered stream", iteration)
++		}
++	}
++}

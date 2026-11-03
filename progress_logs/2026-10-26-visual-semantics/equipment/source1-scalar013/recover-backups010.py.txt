@@ -1,0 +1,108 @@
+"""Repair stopped disposable fixtures using SQLite backup, never main-file copy."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+import sqlite3
+
+ROOT = Path('/home/nickgregory/d1-visual-semantics-20261026/equipment/source1-scalar013')
+CID = 'pair-leader:generated-destination:titan-light8'
+
+
+def backup(source, output):
+    assert source.is_file() and not output.exists()
+    original = sqlite3.connect(source.as_uri() + '?mode=ro', uri=True)
+    clone = sqlite3.connect(output)
+    try:
+        original.backup(clone)
+        assert clone.execute('PRAGMA integrity_check').fetchone() == ('ok',)
+        assert not clone.execute('PRAGMA foreign_key_check').fetchall()
+    finally:
+        clone.close()
+        original.close()
+
+
+def rows(connection):
+    tables = connection.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+    return {name: sorted(connection.execute('SELECT * FROM "' + name.replace('"', '""') + '"').fetchall(), key=repr)
+            for (name,) in tables}
+
+
+def validate(path, profile):
+    name = re.search(r'^\s*NPID:\s*(.*?)\s*$', (profile / 'rpcn.yml').read_text(), re.M).group(1).strip("\"'")
+    db = sqlite3.connect(path.as_uri() + '?mode=ro', uri=True)
+    try:
+        assert db.execute('SELECT display_name,parent_key_hex,selected_character_id FROM accounts WHERE id=?',
+                          ('pair-leader',)).fetchone() == (name, '400000001abad13f', CID)
+        row = db.execute('SELECT account_id,runtime_key_hex,class,level,light,progression_json FROM characters WHERE id=?', (CID,)).fetchone()
+        assert row[:5] == ('pair-leader', '2000000021f35ec8', 'titan', 40, 269)
+        progression = json.loads(row[5])
+        assert len(progression['native_values']) == 1024 and progression['native_values'][25] == 200
+        assert db.execute('SELECT runtime_key_hex,public_hash,bucket,stack_count FROM items WHERE character_id=? AND raw_bap_kind=?',
+                          (CID, 0x972d)).fetchall() == [('60000021f000b008', 2186866175, 'quest', 1)]
+        assert db.execute('PRAGMA integrity_check').fetchone() == ('ok',)
+        assert not db.execute('PRAGMA foreign_key_check').fetchall()
+        return rows(db)
+    finally:
+        db.close()
+
+
+def main():
+    assert not (ROOT / 'recovery010.json').exists()
+    common = ROOT / 'input/row4-backup010.sqlite'
+    if not common.exists():
+        backup(ROOT / 'input/awaiting-xander.sqlite', common)
+    profile = ROOT / 'A/client/rpcs3'
+    name = re.search(r'^\s*NPID:\s*(.*?)\s*$', (profile / 'rpcn.yml').read_text(), re.M).group(1).strip("\"'")
+    db = sqlite3.connect(common)
+    try:
+        assert db.execute('UPDATE accounts SET display_name=? WHERE id=?', (name, 'pair-leader')).rowcount == 1
+        db.commit()
+    finally:
+        db.close()
+    expected = validate(common, profile)
+    source = sqlite3.connect((ROOT / 'input/awaiting-xander.sqlite').as_uri() + '?mode=ro', uri=True)
+    try:
+        before = rows(source)
+    finally:
+        source.close()
+    assert {k: v for k, v in before.items() if k != 'accounts'} == {k: v for k, v in expected.items() if k != 'accounts'}
+    # Compare full account rows with only the authorized target display-name replaced.
+    columns = ['id', 'display_name', 'parent_key_hex', 'selected_character_id', 'service_token_hex', 'created_at', 'updated_at']
+    adjusted = [tuple(name if i == columns.index('display_name') and row[0] == 'pair-leader' else value
+                      for i, value in enumerate(row)) for row in before['accounts']]
+    assert sorted(adjusted, key=repr) == expected['accounts']
+    fresh = ROOT / 'A1'
+    fresh.mkdir(exist_ok=True)
+    (fresh / 'client').mkdir(exist_ok=True)
+    shutil.copytree(profile, fresh / 'client/rpcs3', symlinks=True, dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns('RPCS3.log*'))
+    for directory in ('server', 'shots', 'evidence'):
+        (fresh / directory).mkdir(exist_ok=True)
+    shutil.copyfile(ROOT / 'A/server/account-bindings.json', fresh / 'server/account-bindings.json')
+    shutil.copyfile(ROOT / 'A/orbit-reveals005.d1script', fresh / 'orbit-reveals005.d1script')
+    phases = {}
+    for phase in ('A1', 'B', 'A2'):
+        output = ROOT / phase / 'server/fixture.sqlite'
+        if output.exists():
+            assert phase != 'A1'
+            assert not Path(str(output) + '-wal').exists()
+            output.rename(output.with_name('fixture.pre-wal-fix.sqlite'))
+        backup(common, output)
+        assert validate(output, ROOT / phase / 'client/rpcs3') == expected
+        phases[phase] = {'path': str(output), 'sha256': hashlib.sha256(output.read_bytes()).hexdigest(),
+                         'full_logical_equal_common': True, 'profile_name_and_runtime_keys_valid': True,
+                         'native25': 200, 'level': 40, 'light': 269, 'owned_972d_exact': True}
+    result = {'supersedes_fixture_copy_claim_in': 'staging004.json',
+              'reason': 'sqlite3 context manager committed but did not close; main-file copies omitted WAL display-name alignment',
+              'invalid_A0_preserved': True, 'common': str(common), 'clones': phases,
+              'only_disposable_target_display_name_changed': True, 'all_other_tables_and_account_columns_held': True,
+              'all_connections_explicitly_closed': True, 'snapshot_method': 'SQLite Connection.backup',
+              'no_native_booted_by_recovery': True, 'names_credentials_not_exported': True}
+    (ROOT / 'recovery010.json').write_text(json.dumps(result, indent=2) + '\n')
+    print(json.dumps(result))
+
+
+if __name__ == '__main__':
+    main()

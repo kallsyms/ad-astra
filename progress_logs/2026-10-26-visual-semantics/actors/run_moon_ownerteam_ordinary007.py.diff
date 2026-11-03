@@ -1,0 +1,39 @@
+--- run_moon_ownerteam_ordinary005.py
++++ run_moon_ownerteam_ordinary007.py
+@@ -22,14 +22,14 @@
+ 
+ def decode_owned_team(trace, binding_path, output_dir):
+     """Run the real offline decoder with its reviewed capsule and common imports."""
+-    tools = Path('/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/source/capture-filter001/decoder-tools')
+-    common_tools = '/tmp/d1-visual-semantics-20261026/source/tools'
++    tools = Path('/home/nickgregory/d1-visual-semantics-20261026/actors/moon-ownerteam007/runtime/evidence/decoder-tools')
++    common_tools = '/home/nickgregory/d1-visual-semantics-20261026/shared/tools'
+     environment = os.environ.copy()
+     previous_path = environment.get('PYTHONPATH')
+     environment['PYTHONPATH'] = common_tools + (os.pathsep + previous_path if previous_path else '')
+     command = [sys.executable, str(Path(__file__).with_name('decode_moon_owned_team_ordinary001.py')),
+         '--trace', str(trace), '--binding', str(binding_path), '--tools', str(tools),
+-        '--elf', '/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf',
++        '--elf', '/home/nickgregory/d1c/rpcs3-config/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.ca.elf',
+         '--output', str(output_dir / 'fresh-owned-F12.json')]
+     started = time.time()
+     decoded = subprocess.run(command, capture_output=True, text=True, env=environment)
+@@ -120,15 +120,15 @@
+ 
+     def screenshot(label):
+         path = args.output / (label + '.png')
+-        guest = '/run/evidence/' + str(path.relative_to(Path('/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001')))
++        guest = '/run/evidence/' + str(path.relative_to(Path('/home/nickgregory/d1-visual-semantics-20261026/actors/moon-ownerteam007/runtime/evidence')))
+         before = dict(time=time.time(), owner=process_guard('capture-owner-before-' + label))
+         call('original-' + label, CONTROL + ['screenshot', guest, '--full-screen'])
+         after = dict(time=time.time(), owner=process_guard('capture-owner-after-' + label))
+         return dict(path=str(path), before=before, after=after)
+ 
+-    guest_native = '/run/evidence/probe/ownerteam-ordinary005/native'
++    guest_native = '/run/evidence/probe/ownerteam-ordinary007/native'
+     def start_helper():
+-        code = "from pathlib import Path;import subprocess,json;argv=['python3','/run/tools/rpcs3_vitality_assist.py','--refresh-seconds','300','--output',%r];log=Path(%r).open('x');p=subprocess.Popen(argv,stdout=log,stderr=subprocess.STDOUT,start_new_session=True);start=int(Path('/proc/'+str(p.pid)+'/stat').read_text().rsplit(')',1)[1].split()[19]);print(json.dumps({'pid':p.pid,'start_ticks':start,'argv':argv}))" % (guest_native + '/vitality-refresh.jsonl', guest_native + '/vitality-refresh.log')
++        code = "from pathlib import Path;import subprocess,json;argv=['python3','/run/tools/rpcs3_vitality_assist.py','--combined-seconds','300','--output',%r];log=Path(%r).open('x');p=subprocess.Popen(argv,stdout=log,stderr=subprocess.STDOUT,start_new_session=True);start=int(Path('/proc/'+str(p.pid)+'/stat').read_text().rsplit(')',1)[1].split()[19]);print(json.dumps({'pid':p.pid,'start_ticks':start,'argv':argv}))" % (guest_native + '/vitality-combined.jsonl', guest_native + '/vitality-combined.log')
+         return json.loads(call('start-owned-refresh', D + ['python3', '-c', code]).stdout)
+ 
+     def stop_helper(helper):

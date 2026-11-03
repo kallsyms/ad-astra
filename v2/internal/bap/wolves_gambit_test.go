@@ -1339,7 +1339,7 @@ func TestWolvesGambitCheckpointGeneratedLifetimeUsesAuthoredMap(t *testing.T) {
 			phaseHash := wolvesWord(t, raw, "80fe00cd", 0xa40+int(tc.phase)*8)
 			if err != nil || life.MapBubble != tc.mapBubble || life.Phase != ActivityLifetimeInitial ||
 				life.PhaseIndex != tc.phase || life.PhaseHash != phaseHash ||
-				life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
+				life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
 				t.Fatal("generated checkpoint lifetime has wrong authored map or phase/spawn", life, err)
 			}
 		})
@@ -1371,7 +1371,7 @@ func TestAuthoredCheckpointGeneratedLifetimePreservesRulingHouseMap(t *testing.T
 	}
 	life, err := readActivityLifetimeRecord(records[StorySensorKey{storyCommonRegistry, 16, 3}])
 	if err != nil || life.MapBubble != 4 || life.Phase != ActivityLifetimeInitial || life.PhaseIndex != 3 ||
-		life.PhaseHash != 0x43eacce8 || life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
+		life.PhaseHash != 0x43eacce8 || life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
 		t.Fatal("generated Ruling House lifetime changed map or phase/spawn", life, err)
 	}
 }

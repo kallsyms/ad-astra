@@ -1,0 +1,30 @@
+section= va=0x10230 range=0x61cdf0:0x61ce64
+0x0061cdf0: 7c843014  addc r4, r4, r6
+0x0061cdf4: 3cc05015  lis r6, 0x5015
+0x0061cdf8: 7c632014  addc r3, r3, r4
+0x0061cdfc: 60a4d4a5  ori r4, r5, 0xd4a5
+0x0061ce00: 78630020  clrldi r3, r3, 0x20
+0x0061ce04: 3ca051ba  lis r5, 0x51ba
+0x0061ce08: 60c602f9  ori r6, r6, 0x2f9
+0x0061ce0c: 60e784e7  ori r7, r7, 0x84e7
+0x0061ce10: 60a543b7  ori r5, r5, 0x43b7
+0x0061ce14: 9083001c  stw r4, 0x1c(r3)
+0x0061ce18: 90c30014  stw r6, 0x14(r3)
+0x0061ce1c: 90e30020  stw r7, 0x20(r3)
+0x0061ce20: 90a30018  stw r5, 0x18(r3)
+0x0061ce24: 4e800020  blr
+0x0061ce28: 3ce05015  lis r7, 0x5015
+0x0061ce2c: 3ca05368  lis r5, 0x5368
+0x0061ce30: 3cc051ba  lis r6, 0x51ba
+0x0061ce34: 60e702f9  ori r7, r7, 0x2f9
+0x0061ce38: 3c807fff  lis r4, 0x7fff
+0x0061ce3c: 60a5d4a5  ori r5, r5, 0xd4a5
+0x0061ce40: 60c643b7  ori r6, r6, 0x43b7
+0x0061ce44: 6088ffff  ori r8, r4, 0xffff
+0x0061ce48: 38800004  li r4, 4
+0x0061ce4c: 90e30000  stw r7, 0(r3)
+0x0061ce50: 3d205511  lis r9, 0x5511
+0x0061ce54: 90a30008  stw r5, 8(r3)
+0x0061ce58: 7c8903a6  mtctr r4
+0x0061ce5c: 90c30004  stw r6, 4(r3)
+0x0061ce60: 612484e7  ori r4, r9, 0x84e7

@@ -1,0 +1,73 @@
+{
+  "status": "Native palette-literal diagnostic; no appearance-field or final-display acceptance",
+  "guards": {
+    "pre_depth_identical": true,
+    "post_depth_identical": true,
+    "pre_stencil_identical": true,
+    "post_stencil_identical": true,
+    "color-a_coverage_identical": true,
+    "color-a_pre_colors_identical_in_region": true,
+    "color-b_coverage_identical": true,
+    "color-b_pre_colors_identical_in_region": true
+  },
+  "colors": {
+    "color-a": {
+      "coverage_pixels": 432,
+      "coverage_bounds": [
+        506,
+        82,
+        536,
+        104
+      ],
+      "RGB_changed_pixels_in_region": 401,
+      "RGB_change_bounds": [
+        506,
+        82,
+        536,
+        104
+      ],
+      "maximum_absolute_RGB_byte_delta": 54,
+      "mean_signed_RGB_byte_delta": [
+        12.63425925925926,
+        9.743055555555555,
+        15.19675925925926
+      ],
+      "pre_colors_differing_outside_region": 0
+    },
+    "color-b": {
+      "coverage_pixels": 432,
+      "coverage_bounds": [
+        506,
+        82,
+        536,
+        104
+      ],
+      "RGB_changed_pixels_in_region": 0,
+      "RGB_change_bounds": null,
+      "maximum_absolute_RGB_byte_delta": 0,
+      "mean_signed_RGB_byte_delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "pre_colors_differing_outside_region": 7716
+    }
+  },
+  "source": "manifest019.json",
+  "separate_existing_field_to_literal_link": {
+    "field": "bapwire.Appearance.HairColor[1]",
+    "source_id": "sym_bb25ac508ef8024caa4f3c2b",
+    "evidence": [
+      "../hair1-selected-draw-source002.json",
+      "../hair-hover002-result001.json",
+      "../../infrastructure/hair-hover-treatment-bindings-independent001.json"
+    ],
+    "scope": "Prior actual field2413/2416 publications join the selected source geometry and the two bound program literals. This replay changes those literal inputs directly; it does not perform another live field trial."
+  },
+  "guard_pass": true,
+  "limits": [
+    "Only two authored palette literals changed in an immutable derived RRC; no live field was changed here.",
+    "Existing native field-to-literal source/input proofs are separate from this GPU-output diagnostic.",
+    "Black replay display, missing matching color initialization and original-frame/final-compositor equivalence remain unresolved."
+  ]
+}

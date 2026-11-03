@@ -1,0 +1,16 @@
+--- P09-count-chain003.py.before
++++ P09-count-chain003.py
+@@ -18,8 +18,11 @@
+ RUN = ROOT + '/evidence/count-run003'
+ CLIENT = 'd1-visual-semantics-objective-count001-client'
+ CONTROL = ROOT + '/control-count001.py'
+-DOCKER = ['docker', 'exec', '-e', 'DISPLAY=:99', '-e', 'XDG_CONFIG_HOME=/run/client',
+-          '-e', 'PYTHONPATH=/run/tools', CLIENT]
++CLIENT_ENV = json.loads(Path(__file__).with_name('P09-count-client-env001.json').read_text())
++DOCKER = ['docker', 'exec']
++for key, value in CLIENT_ENV.items():
++    DOCKER += ['-e', key + '=' + value]
++DOCKER += [CLIENT]
+ 
+ 
+ def decode_scope(label, script):

@@ -1,0 +1,75 @@
+{
+  "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "test_log_sha256": "9aa0f601f656924e24bdee4acc20a57a12ffd1d70af21f0df6a1968cde9673fe",
+  "controls": {
+    "item": {
+      "schema": "80801732",
+      "bodies": {
+        "A": {
+          "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/grenade-probe-staging-001/offline-outputs002/item-A.body",
+          "bytes": 155,
+          "sha256": "6c628948a7f9e1fc1d158c9009c4327ff9c9ed1f40405f774839ef82d15d2e8c",
+          "native_bits": 1238,
+          "padding_bits": 2
+        },
+        "B": {
+          "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/grenade-probe-staging-001/offline-outputs002/item-B.body",
+          "bytes": 155,
+          "sha256": "7145bbadee9ffe26f83fdec87201d75c11d17c64057a020c26c97ad173431602",
+          "native_bits": 1238,
+          "padding_bits": 2
+        },
+        "A2": {
+          "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/grenade-probe-staging-001/offline-outputs002/item-A2.body",
+          "bytes": 155,
+          "sha256": "6c628948a7f9e1fc1d158c9009c4327ff9c9ed1f40405f774839ef82d15d2e8c",
+          "native_bits": 1238,
+          "padding_bits": 2
+        }
+      },
+      "sole_native_difference": [
+        {
+          "path": "/4/value/1/value/0/0/value/0/value/0/0/value",
+          "before": 143,
+          "after": 144
+        }
+      ],
+      "A2_restores_complete_A": true
+    },
+    "world": {
+      "schema": "808017fd",
+      "bodies": {
+        "A": {
+          "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/grenade-probe-staging-001/offline-outputs002/world-A.body",
+          "bytes": 1587,
+          "sha256": "c9c0af0fd3b88aadccb6ac390a26d4cdbfabd58abe54b5d03e4eeb78eefd4734",
+          "native_bits": 12693,
+          "padding_bits": 3
+        },
+        "B": {
+          "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/grenade-probe-staging-001/offline-outputs002/world-B.body",
+          "bytes": 1587,
+          "sha256": "90cb49a1121973d159527f9abe006b6821b8236fd1f044b5e224bd80802725af",
+          "native_bits": 12693,
+          "padding_bits": 3
+        },
+        "A2": {
+          "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/grenade-probe-staging-001/offline-outputs002/world-A2.body",
+          "bytes": 1587,
+          "sha256": "c9c0af0fd3b88aadccb6ac390a26d4cdbfabd58abe54b5d03e4eeb78eefd4734",
+          "native_bits": 12693,
+          "padding_bits": 3
+        }
+      },
+      "sole_native_difference": [
+        {
+          "path": "/3/value/4/value/0/0/value/0/value",
+          "before": 160,
+          "after": 151
+        }
+      ],
+      "A2_restores_complete_A": true
+    }
+  },
+  "scope": "Offline emitted full-body verification only. No native delivery, cache application, grenade readiness or gameplay effect is inferred. The World input is the focused typed fixture; actual full live source/packet guards remain mandatory."
+}

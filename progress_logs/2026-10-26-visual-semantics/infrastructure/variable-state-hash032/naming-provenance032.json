@@ -1,0 +1,21 @@
+{
+  "id": "variable-state-hash032-original-naming-provenance",
+  "source_code_introduction": {
+    "commit": "ca8a49e708c9e2bc98da71f26d4125605100279e",
+    "path": "v2/internal/bap/global_activity_state.go",
+    "blob_sha256": "6ac63fefb632535e1c52b426babed4e23d55f49a5f39d6f1e4bce3e1e7608641",
+    "observed_role": "Declared VariableStateHash and encoded/decoded32bits; the original file does not contain a field-specific native consumer or semantic algorithm."
+  },
+  "original_note_introduction": {
+    "commit": "6d62f1aac68daff1b5c77fc2063b6505255c14e7",
+    "path": "notes/global-activity-state.md",
+    "blob_sha256": "1f14a8772caf0cd7d8b436bf5df0646714343012f17419339660881076918d40",
+    "exact_matching_lines": [
+      "  uint32 variableMapStateHash                  0x004",
+      "| `0x60e..0x62d` | `+0x518` | `0x811c9dc5` |"
+    ],
+    "assessment": "The original note presents a Ghidra type annotation and Tower value/offset, without a cited variable-map-hash computation or predicate. Current launch-source-joins-review.md explicitly preserves unverified meaning."
+  },
+  "new_source_predicate_found": false,
+  "no_history_rewritten": true
+}

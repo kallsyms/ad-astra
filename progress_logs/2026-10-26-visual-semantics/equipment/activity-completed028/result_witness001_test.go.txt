@@ -1,0 +1,185 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func TestActivityCompleted028KeyAwaitsOriginalOwnedResult(t *testing.T) {
+	output := os.Getenv("D1_ACTIVITY_COMPLETED028_OUTPUT")
+	if output == "" {
+		t.Fatal("isolated output directory required")
+	}
+	s, join := keyAwaitsTrial(t)
+	main := s.associatedMain()
+	ctx := s.lifetime
+	account, character, err := main.accountProjectionState(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const key = "60000019fa0098e1"
+	grantKnownBAPQuest(t, main.server.Store, account, character, 39137, key)
+	snapshot := func() map[string]any {
+		t.Helper()
+		c, err := main.server.Store.Character(ctx, character.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		items, err := main.server.Store.ItemsForCharacter(ctx, character.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		progress, err := main.server.Store.ListQuestProgress(ctx, character.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		claims, err := main.server.Store.ListQuestRewardClaims(ctx, character.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return map[string]any{"character": c, "items": items, "progress": progress, "claims": claims}
+	}
+	backup := func(name string) {
+		t.Helper()
+		var number int
+		var label, source string
+		if err := main.server.Store.DB().QueryRowContext(ctx, "PRAGMA database_list").Scan(&number, &label, &source); err != nil {
+			t.Fatal(err)
+		}
+		code := "import sqlite3,sys\ns=sqlite3.connect('file:'+sys.argv[1]+'?mode=ro',uri=True)\nd=sqlite3.connect(sys.argv[2])\ntry:s.backup(d)\nfinally:d.close();s.close()\n"
+		cmd := exec.CommandContext(ctx, "python3", "-c", code, source, filepath.Join(output, name+".sqlite"))
+		if raw, err := cmd.CombinedOutput(); err != nil {
+			t.Fatal(err, string(raw))
+		}
+	}
+	tracer, err := NewFrameTracer(filepath.Join(output, "writer001.jsonl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tracer.Close()
+	main.server.Tracer = tracer
+	main.connIndex = tracer.RecordConnection("harness-main", "normal-main-writer")
+	s.connIndex = tracer.RecordConnection("harness-owned-primary", "normal-activity-writer")
+	admitAKeyAwaits(t, s, join)
+	before := snapshot()
+	initial, err := BuildCharacterInvestmentResources(ctx, main.server.Store, character.ID, 901, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := main.enqueueBatchAndWait(ctx, []outboundMessage{outboundEncryptedMessage(MsgResourceList, main.nextAppSeq(ctx), initial)}); err != nil {
+		t.Fatal(err)
+	}
+	backup("before")
+	state := s.activity.cinematic
+	request := cinematicRequest(t, join, IncidentCinematicRetired, 101, state.owner, state.key)
+	s.conn, s.cryptoReady, s.crypto = &storyPartialWriteConn{}, true, newSessionCryptoFromPlaintext(sessionPlaintext())
+	wait, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- s.handleSelectedAccount(ctx, Plaintext{Payload: request.Marshal()}) }()
+	var held outboundBatch
+	var resultBody []byte
+	for resultBody == nil {
+		select {
+		case batch := <-s.outbound:
+			for _, row := range feedbackBatchRows(t, batch) {
+				if row.RowKind != SAIncident {
+					continue
+				}
+				incident, err := DecodeStoryIncident(row.Body)
+				if err != nil || len(incident.Events) != 4 || incident.Events[0] != incidentActivityResult {
+					continue
+				}
+				decoded, err := DecodeActivityResultIncident(incident.Payload)
+				if err != nil || decoded.ActivityHash != keyAwaitsSelection.ActivityHash || decoded.Player.CharacterKey != state.owner {
+					t.Fatal(decoded, err)
+				}
+				resultBody = bytes.Clone(row.Body)
+				held = batch
+			}
+			if resultBody == nil {
+				err := s.writeMessages(batch.messages)
+				if batch.done != nil {
+					batch.done <- err
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+		case err := <-done:
+			t.Fatal("result returned before its whole write", err)
+		case <-wait.Done():
+			t.Fatal(wait.Err())
+		}
+	}
+	claims, err := main.server.Store.ListQuestRewardClaims(ctx, character.ID)
+	if err != nil || len(claims) != len(before["claims"].([]db.QuestRewardClaim)) || state.completed {
+		t.Fatal("prepared result applied before successful write", claims, err)
+	}
+	held.done <- io.ErrClosedPipe
+	if err := <-done; !errors.Is(err, io.ErrClosedPipe) {
+		t.Fatal("failed whole result was not retained", err)
+	}
+	afterFailed := snapshot()
+	ordinary := NewSelectedAccountRequest(join.ServiceToken, SAActivityClientKeepaliveRequest, nil, 0)
+	retried, err := runCinematicStoryRequest(t, s, ordinary, false)
+	if err != nil || len(retried) == 0 {
+		t.Fatal("normal keepalive failed frozen result retry", err)
+	}
+	for i, message := range held.messages {
+		if !bytes.Equal(message.payload, retried[0].messages[i].payload) || message.context != retried[0].messages[i].context {
+			t.Fatal("frozen result changed")
+		}
+	}
+	advanceLaterMovieRequest(t, s, ordinary)
+	after := snapshot()
+	claims = after["claims"].([]db.QuestRewardClaim)
+	if len(claims) != len(before["claims"].([]db.QuestRewardClaim))+1 || !state.completed {
+		t.Fatal("normal result failed original owned quest", claims)
+	}
+	found := false
+	for _, claim := range claims {
+		if claim.RuntimeKeyHex == key {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("original39137 receipt missing")
+	}
+	items := after["items"].([]db.Item)
+	successor := ""
+	for _, item := range items {
+		if item.RuntimeKeyHex == key {
+			t.Fatal("old39137 not retired")
+		}
+		if item.RawBAPKind == 39138 {
+			successor = item.RuntimeKeyHex
+		}
+	}
+	if successor == "" {
+		t.Fatal("normal result omitted Exclusion Zone successor")
+	}
+	backup("after")
+	if err := tracer.Close(); err != nil {
+		t.Fatal(err)
+	}
+	result := map[string]any{"id": "activity-completed028-normal-result001", "status": "offline_current_normal_result_and_full_publication_pass", "source_binding": map[string]any{"raw_kind": 39137, "event_kind": "activity-completed", "activity_kind": "key-awaits", "activity_hash": keyAwaitsSelection.ActivityHash}, "quest_key": key, "successor_key": successor, "initial_publication_hex": hex.EncodeToString(initial), "retirement_request_hex": hex.EncodeToString(request.Marshal()), "normal_result_body_hex": hex.EncodeToString(resultBody), "before": before, "after_failed_write": afterFailed, "after": after, "partial_result_did_not_commit": true, "frozen_retry_byte_equal": true, "normal_activity_instance": s.activity.id, "normal_activity_snapshot": s.activity.game.Snapshot(), "limits": []string{"CPU harness retirement and ACK/write controls, not actual native film ending or admission", "synthetic owned39137 prerequisite, no earnedmission or fullmission pass", "fixed binding input roles, no selector or string intervention"}}
+	encoded, err := json.MarshalIndent(result, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(output, "producer001.json"), append(encoded, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

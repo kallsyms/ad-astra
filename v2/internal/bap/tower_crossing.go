@@ -27,7 +27,7 @@ func (s *Session) updateSharedTowerAuthority(ctx context.Context, a *towerInstan
 	mergeWorldAuthority(current, auth)
 	refs := towerBubbleState{localGroup: slot, members: prior.Members}
 	for _, member := range prior.Members {
-		if member.Index >= 0 && member.Count&(1<<slot) != 0 {
+		if member.Index >= 0 && member.Unknown20&(1<<slot) != 0 {
 			refs.memberVersion = member.GroupStates[slot]
 			break
 		}

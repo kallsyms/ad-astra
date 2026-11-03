@@ -1,0 +1,258 @@
+{
+  "id": "P29-participation-diagnostic-policy-source238",
+  "created_unix": 1793540145.21106,
+  "status": "source-only exact diagnostic projection proposal; no owner edit",
+  "owner_rows": [
+    144,
+    145
+  ],
+  "source_ids": [
+    "sym_f39606962537272920bb8294",
+    "sym_6ede271e0f025ef925349d71"
+  ],
+  "frozen_to_current_name": {
+    "ActivityParticipationReport.FriendSlots": "ActivityParticipationReport.SessionMemberSlots, json FriendSlots retained",
+    "ActivityParticipationReport.BlockingFlags": "ActivityParticipationReport.BlockingFlags unchanged"
+  },
+  "classification": "diagnostic projection of named native join-policy leaves, not independent rendered parameters",
+  "dynamic_result_held": "not_run",
+  "facts": [
+    "Pristine root8080193c field1\u2192808018dd field0\u2192808018db field0\u2192808018e5 is the exact nested path decoded by DecodeActivityParticipation. No shape-only join is used.",
+    "The terminal808018e5 is the same native JoinPolicy schema used by PublicJoinState.Policy. Diagnostic path1.0.0.1 is mandatory signed8 bias80 at policy+1, current name SessionMemberSlots with legacy JSON FriendSlots. Path1.0.0.3 is mandatory5-bit unsigned flags at policy+3, current BlockingFlags. Presence belongs to the enclosing sparse structures, not to these terminal fields.",
+    "The diagnostic decoder first validates the complete SchemaActivityParticipation body, reads those exact paths, applies int8(code XOR80) only to SessionMemberSlots, and copies the5-bit flags into uint8. Local variable names phase/state are historical locals, not new protocol phase meanings.",
+    "The current v2 Go search finds only the helper definition and two calls in its focused diagnostic test. No production call site is found in that scope. Actual production participation parsing/public projection remains separate.",
+    "Prior262/263 establish bounded native join-policy flags1/session-member capacity meaning in selected peer UI. This proposal only links diagnostic output to those exact schema leaves; it does not import causal visual status.",
+    "No new source rename or behavior is proposed. Current SessionMemberSlots already exists; frozen144 name/ID and legacy JSON FriendSlots must retain provenance. Ready/Unknown3D9 is a different field and remains untouched.",
+    "The actual diagnostic reader uses selectedSchemas from bapwire.SchemaDefinitions(), embedded schema.json. Independent JSON/native comparison confirms its terminal flags Width5 and capacity Width8; participationField reads f.Width. The preliminary4-bit error was prose only, not a decoder defect."
+  ],
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "native_schema_edges_and_leaves": [
+    {
+      "schema": "8080193c",
+      "root": "011a8730",
+      "field": {
+        "index": 1,
+        "type_id": 1,
+        "has_presence": true,
+        "nested_handle": 2155878621,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 32,
+        "bit_or_hash": 32,
+        "tag": 7
+      },
+      "raw_start": "011a8778",
+      "raw_hex": "3f00000001010000808018dd00000000000000000000000000000000000000843829a58d00844a8d",
+      "sha256": "6394ec56c3bcbaaa694b9999e9d424551bdc0407c41a7ae62ec550bbb8a823d3"
+    },
+    {
+      "schema": "808018dd",
+      "root": "011697bc",
+      "field": {
+        "index": 0,
+        "type_id": 1,
+        "has_presence": true,
+        "nested_handle": 2155878619,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 0,
+        "bit_or_hash": 0,
+        "tag": 0
+      },
+      "raw_start": "011697dc",
+      "raw_hex": "3f00000001010000808018db00000000000000000000000000000000000000100000001000000004",
+      "sha256": "aea30c9cb5c73ced91d2ae948e92d5d57e830a65becb1505d9745d58942ef77c"
+    },
+    {
+      "schema": "808018db",
+      "root": "01163570",
+      "field": {
+        "index": 0,
+        "type_id": 1,
+        "has_presence": true,
+        "nested_handle": 2155878629,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 0,
+        "bit_or_hash": 0,
+        "tag": 0
+      },
+      "raw_start": "01163590",
+      "raw_hex": "3f00000001010000808018e500000000000000000000000000000000000000040000000400000001",
+      "sha256": "302035aa2b16e2b907f4657e853ea4ebc724cc8e526e89cec0c743c4cfefc95d"
+    },
+    {
+      "schema": "808018e5",
+      "root": "011e1958",
+      "field": {
+        "index": 1,
+        "type_id": 3,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 128,
+        "bit_width": 8,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 1,
+        "bit_or_hash": 1,
+        "tag": 0
+      },
+      "raw_start": "011e19a0",
+      "raw_hex": "3f00000003000000ffffffff00000080000000080000000000000000000000020000000200000000",
+      "sha256": "c2d60e563c10b0b79aad1dd1e88043b449535cea7603e8fadef844ead01897ed"
+    },
+    {
+      "schema": "808018e5",
+      "root": "011e1958",
+      "field": {
+        "index": 3,
+        "type_id": 7,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 0,
+        "bit_width": 5,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 3,
+        "bit_or_hash": 3,
+        "tag": 0
+      },
+      "raw_start": "011e19f0",
+      "raw_hex": "3f00000007000000ffffffff0000000000000005000000000000000000000084ad000c6700842286",
+      "sha256": "1f19c86e20596220f061411870a1bf8b6cb17cd9bd98830f090023659feff55c"
+    }
+  ],
+  "current_source_pins": [
+    {
+      "path": "v2/internal/bap/activity_participation.go",
+      "bytes": 2538,
+      "sha256": "b6a00927f8ef7d57aa2b9e68065fa6998ac737e9a683b71af7a9d24ee91bf908"
+    },
+    {
+      "path": "v2/internal/bap/activity_participation_test.go",
+      "bytes": 1985,
+      "sha256": "d3f54e37d5bed13240f419c55dfd873c3ae18f34be2c250cc8e7895fbad8bbdc"
+    },
+    {
+      "path": "internal/bapwire/resource_lifecycle.go",
+      "bytes": 12314,
+      "sha256": "d349bddeeded4d78e85bbe17560dc704589723f6caf4bcc7694e1082f7a0ec18"
+    },
+    {
+      "path": "tools/decode_bap_schema_bits.py",
+      "bytes": 42111,
+      "sha256": "b8f5bc2a7f3701f8cc2cde7ce2a2172d552c30e09ba7ecc2a273e435c48cf3ad"
+    },
+    {
+      "path": "tools/resolve_bap7b_descriptors.py",
+      "bytes": 34771,
+      "sha256": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5"
+    },
+    {
+      "path": "internal/bapwire/schema.json",
+      "bytes": 42784,
+      "sha256": "0f0374f6debf8cd08222eb68821ca2d2088bbbe6c0ad5a6304cdc24e67b8dd9d"
+    },
+    {
+      "path": "internal/bapwire/schema.go",
+      "bytes": 5386,
+      "sha256": "91c6622eb9546b8b5ce28506fc17eb969d33075ee483cc989008fc7d2c54f313"
+    },
+    {
+      "path": "v2/internal/bap/selected_schema.go",
+      "bytes": 5521,
+      "sha256": "4f6e2b4ddd6e600747fe63f5e4559bf58db614832d2be6ef350c99f87507a610"
+    }
+  ],
+  "current_callsite_search": {
+    "argv": [
+      "rg",
+      "-n",
+      "DecodeActivityParticipation\\(",
+      "v2",
+      "--glob",
+      "*.go"
+    ],
+    "output": "v2/internal/bap/activity_participation_test.go:78:\treport, err := DecodeActivityParticipation(body)\nv2/internal/bap/activity_participation_test.go:82:\tif _, err := DecodeActivityParticipation(body[:len(body)-1]); err == nil {\nv2/internal/bap/activity_participation.go:62:func DecodeActivityParticipation(body []byte) (ActivityParticipationReport, error) {\n"
+  },
+  "prior_source_reviews": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/participation-final-byte006/result008.json",
+      "bytes": 8986,
+      "sha256": "1cb67fda939244aa4419ef24f328d668c449bddfbcac9fb7fe506340bc474e99"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/participation-final-byte006/source-name-assessment006.json",
+      "bytes": 5337,
+      "sha256": "dc34ee51dd20ea6f1deefaf3596ee05a4ffaf20dde358094b707bbf4985c3f2a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/public-join-fields-runtime002-independent-review001.json",
+      "bytes": 12155,
+      "sha256": "ba959264cb801c66aa0b072264d5e34c78b0509054f06d4a13e0659f3eb85cea"
+    }
+  ],
+  "prior_native_leaf_reviews": [
+    {
+      "line": 262,
+      "review_id": "root-join-blockingflags002-causal"
+    },
+    {
+      "line": 263,
+      "review_id": "root-session-member-slots002-causal"
+    }
+  ],
+  "limits": [
+    "Both diagnostic rows keep runtime N; no new visual, causal, producer-execution or native Boolean grade.",
+    "Only exact diagnostic projection paths, names and native widths/biased interpretation are qualified. No arbitrary flagbit, friendship capacity, readiness or activity phase claim.",
+    "Existing synthetic helper tests are not independent native execution. No new test or runtime pass is claimed.",
+    "Call-site search is limited to the current v2 Go tree, not a global unusedness conclusion."
+  ],
+  "preparation_correction": "An initial independent width assertion refused an assumed4-bit flags width before receipt creation. Pristine metadata and the existing encoder show5; terminal presence is false. No owner/source/runtime change used the preliminary assumption.",
+  "runtime_actions": 0,
+  "production_edits": 0,
+  "new_experiments": 0,
+  "actual_decoder_width_check": {
+    "metadata_chain": [
+      {
+        "schema": "8080193c",
+        "field": 1,
+        "nested": 2155878621,
+        "presence": true
+      },
+      {
+        "schema": "808018dd",
+        "field": 0,
+        "nested": 2155878619,
+        "presence": true
+      },
+      {
+        "schema": "808018db",
+        "field": 0,
+        "nested": 2155878629,
+        "presence": true
+      },
+      {
+        "schema": "808018e5",
+        "field": 1,
+        "presence": false,
+        "width": 8
+      },
+      {
+        "schema": "808018e5",
+        "field": 3,
+        "presence": false,
+        "width": 5
+      }
+    ],
+    "source_binding": "selected_schema.go selectedSchemas=bapwire.SchemaDefinitions(); SchemaDefinitions unmarshals embedded schema.json; participationField reads r.u(f.Width). Terminal flags Width5 matches pristine descriptor.",
+    "result": "5-bit actual diagnostic decoder, no parser bug or code fix",
+    "preliminary_issue": "The4-bit claim existed only in my preliminary message and a refused proof-builder assertion; no source change, saved accepted receipt or runtime used it."
+  }
+}

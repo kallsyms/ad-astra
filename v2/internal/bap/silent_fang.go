@@ -58,7 +58,7 @@ func silentFangDefinition() activityDefinition {
 	}
 	d.Checkpoints = spec.checkpointPolicy(silentFangSelection, map[string]checkpointEncounter{
 		"highway": {Scene: checkpointScenePolicy{Index: 112, Registry: storyCommonRegistry,
-			EntryPhaseIndex: 2, SpawnPointName: silentFangHighwaySpawn}, Phases: []string{"reach-highway", "captain", "wave-1", "wave-2", "wave-3"}},
+			EntryPhaseIndex: 2, SpawnGroupName: silentFangHighwaySpawn}, Phases: []string{"reach-highway", "captain", "wave-1", "wave-2", "wave-3"}},
 	}, 4*time.Second, silentFangLifetime)
 	return d
 }
@@ -166,7 +166,7 @@ func silentFangObjectiveCommands(id string, snapshot map[string]any) ([]storySen
 		life.PhaseIndex, life.PhaseHash = 0, silentFangPhases[0]
 	}
 	if life.MapBubble == 14 && snapshot["highwayReached"] == true && snapshot["completed"] != true {
-		checkpointScenePolicy{Index: 112, SpawnPointName: silentFangHighwaySpawn}.applySpawnOverride(&life)
+		checkpointScenePolicy{Index: 112, SpawnGroupName: silentFangHighwaySpawn}.applySpawnOverride(&life)
 	}
 	commands := []storySensorCommand{
 		{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: life},

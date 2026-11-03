@@ -1,0 +1,142 @@
+package bap
+
+// Private source only. The launch policy copy gives one disclosed checkpoint
+// enough time for a display comparison; it changes no production registration.
+import (
+	"fmt"
+	"reflect"
+	"strings"
+	"time"
+)
+
+const visualWipeTimerAccount = "local-account"
+const visualWipeTimerCharacter = "titan-light8"
+const visualWipeTimerCharacterKey = uint64(0x200000000ef35ec8)
+const visualWipeTimerAccountKey = uint64(0x4000000007bad13f)
+
+var visualWipeTimerKey = StorySensorKey{storyCommonRegistry, 34, 1}
+
+func visualWipeTimerPolicy(definition activityDefinition, account, character, key string) activityDefinition {
+	if definition.Kind == "devils-lair" && definition.Checkpoints != nil &&
+		account == visualWipeTimerAccount && character == visualWipeTimerCharacter && key == "200000000ef35ec8" {
+		policy := *definition.Checkpoints
+		policy.Countdown = 30 * time.Second
+		definition.Checkpoints = &policy
+	}
+	return definition
+}
+
+// Disclosed display preparation, separate from the measured field. The
+// native total cap stays unchanged. Keep Running true for the existing holder
+// and stop extrapolation with Rate zero; the ordinary reset remains at30s.
+func visualWipeTimerDisplay(activity *activityInstance, session *Session, definition checkpointDefinition, state HardWipeState) HardWipeState {
+	core := session.selectedCore // Caller already holds Session.mu.
+	if activity.kind == "devils-lair" && activity.owner == visualWipeTimerAccount+"/"+visualWipeTimerCharacter &&
+		definition.Countdown == 30*time.Second && definition.Wipe == visualWipeTimerKey &&
+		core != nil && core.Join.Identity.AccountKey == visualWipeTimerAccountKey && core.Join.Identity.CharacterKey == visualWipeTimerCharacterKey {
+		state.Timer.Rate = 0
+		state.Timer.RemainingTicks = 20
+	}
+	return state
+}
+
+// The activity event lock owns these checkpoint fields. The serialized writer
+// uses only its frozen scope and Session.mu-protected authority, below.
+type visualWipeTimerScope struct {
+	Checkpoint *sceneCheckpoint
+	Serial     uint64
+	Owner      bubbleSensorOwner
+	Recipient  uint64
+	WorldID    uint64
+}
+
+// Caller holds the activity event lock and Session.mu. This does not infer
+// solo participation from the number of replication-role sockets.
+func visualWipeTimerContext(request visualSemanticsProbeRequest, activity *activityInstance, session *Session, core *selectedAccountCore) (*visualWipeTimerScope, error) {
+	if !strings.HasPrefix(request.CaseID, "P03-WIPE-TIMER-001-") || request.BaselineID != "P03-WIPE-TIMER-001" ||
+		request.Scope != "activity" || request.Domain != "hard_wipe" || request.Catalog != "devils-lair" ||
+		request.Registry != storyCommonRegistry || request.Family != 34 || request.SensorName != "hard_wipe_globals" ||
+		request.ExpectedSessionID != session.id || request.DeadlineUnixMilli <= time.Now().UnixMilli() ||
+		request.DeadlineUnixMilli > time.Now().Add(10*time.Second).UnixMilli() {
+		return nil, fmt.Errorf("exact private wipe-timer request required")
+	}
+	if request.Action != "capture" && request.Action != "publish" && request.Action != "restore" ||
+		request.Action == "publish" && (request.Field != "/Timer/RemainingTicks" || string(request.Value) != "10" && string(request.Value) != "20") {
+		return nil, fmt.Errorf("only captured timer remaining10/20 and restoration are supported")
+	}
+	if activity.kind != "devils-lair" || activity.owner != visualWipeTimerAccount+"/"+visualWipeTimerCharacter ||
+		core.Join.Identity.AccountKey != visualWipeTimerAccountKey || core.Join.Identity.CharacterKey != visualWipeTimerCharacterKey ||
+		core.PlayerCharacterKey != visualWipeTimerCharacterKey || core.MissionGroupSlot != 0 {
+		return nil, fmt.Errorf("wipe-timer account or selected owner changed")
+	}
+	membership := core.Membership
+	if len(membership.Slots) == 0 || membership.Counters[0] == nil || *membership.Counters[0] != 1 ||
+		membership.Counters[1] == nil || *membership.Counters[1] != 1 ||
+		membership.Counters[2] != nil && *membership.Counters[2] & ^uint32(1) != 0 {
+		return nil, fmt.Errorf("wipe-timer requires one exact admitted/reserved participant")
+	}
+	member := membership.Slots[0]
+	identity, err := ParseSelectedAccountJoinIdentity(member.Identity)
+	if err != nil || identity != core.Join.Identity || member.DisconnectReason != nil && *member.DisconnectReason != towerDisconnectNone {
+		return nil, fmt.Errorf("wipe-timer member no longer owns the joined identity")
+	}
+	wire := session.restorationWire()
+	c := &activity.checkpoint
+	if wire.current == nil || wire.current.Index != 152 || wire.current.Ordinal != 152 ||
+		c.state == nil || c.state.step != 0 || c.state.scene != "refinery" || c.state.deathID == "" ||
+		c.state.current.bubbleReference != *wire.current || c.state.oldEpoch != wire.sensorEpoch ||
+		!c.countdownPublished || c.timer == nil || c.pending != nil || c.party != nil || c.respawnEvent != nil ||
+		c.definition.Countdown != 30*time.Second || c.definition.Wipe != visualWipeTimerKey ||
+		c.admissionCore != core || c.admissionGeneration != session.resourceJoinGeneration {
+		return nil, fmt.Errorf("owned natural Refinery countdown is not active")
+	}
+	life, ok := core.MissionAuthority[StorySensorKey{storyCommonRegistry, 16, 3}].(ActivityLifetimeState)
+	if !ok || life.Phase != ActivityLifetimePlaying || life.MapBubble != 19 {
+		return nil, fmt.Errorf("wipe-timer lifetime or map changed")
+	}
+	state, ok := core.MissionAuthority[visualWipeTimerKey].(HardWipeState)
+	if !ok || !state.Timer.Running || state.Timer.Rate != 0 || state.Timer.ElapsedTicks != 0 ||
+		state.Timer.SampleTick < 0 || wire.sensorSequence < uint32(state.Timer.SampleTick) ||
+		wire.sensorSequence-uint32(state.Timer.SampleTick) > 200 ||
+		request.Action == "capture" && (state.Timer.RemainingTicks != 20 || wire.sensorSequence-uint32(state.Timer.SampleTick) > 50) {
+		return nil, fmt.Errorf("wipe-timer source or capture margin is not qualified")
+	}
+	owner := wire.sensorOwners[19]
+	_, world := core.publicationGameplayClock()
+	if !owner.enabled || owner.owner == 0 || wire.sensorOwner == 0 || world == 0 || core.World.TickIntervalMilliseconds != 100 ||
+		c.sourceOwner != owner.owner || c.recipientOwner != wire.sensorOwner {
+		return nil, fmt.Errorf("wipe-timer owner or tick domain unavailable")
+	}
+	return &visualWipeTimerScope{Checkpoint: c.state, Serial: c.serial, Owner: owner, Recipient: wire.sensorOwner, WorldID: world}, nil
+}
+
+type visualWipeTimerPublicationGuard struct {
+	Base     visualProbePublicationGuard
+	Scope    visualWipeTimerScope
+	Before   HardWipeState
+	After    HardWipeState
+	Deadline int64
+}
+
+func (guard visualWipeTimerPublicationGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if err := guard.Base.validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	_, world := core.publicationGameplayClock()
+	wire := session.restorationWire()
+	actual, ok := core.MissionAuthority[visualWipeTimerKey].(HardWipeState)
+	// The same guard runs before preparation and at the serialized writer.
+	// Reuse the reviewed Rewards distinction: idle expects Before; this
+	// projector's in-flight delivery must have staged the exact After state.
+	expected := guard.Before
+	if core.MissionPublishing {
+		expected = guard.After
+	}
+	if time.Now().UnixMilli() >= guard.Deadline ||
+		core.Join.Identity.AccountKey != visualWipeTimerAccountKey || core.Join.Identity.CharacterKey != visualWipeTimerCharacterKey ||
+		wire.sensorOwners[19] != guard.Scope.Owner || wire.sensorOwner != guard.Scope.Recipient || world != guard.Scope.WorldID ||
+		!ok || !reflect.DeepEqual(actual, expected) {
+		return errStoryPublicationScope
+	}
+	return nil
+}

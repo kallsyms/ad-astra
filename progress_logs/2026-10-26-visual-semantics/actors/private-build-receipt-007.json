@@ -1,0 +1,35 @@
+{
+  "baseline_file_count_checked": 3489,
+  "changed_baseline_files": [
+    {
+      "path": "v2/internal/bap/server.go",
+      "baseline_sha256": "652f4e67e8272882e7ff1860053aa90e4e12f877c0637455e3d9a23d467b105c",
+      "variant_sha256": "82a3a1308ef307d2309c20b110d40b3529c8711de83315ef014912479e8b486c"
+    }
+  ],
+  "private_source_files": {
+    "v2/internal/bap/server.go": "82a3a1308ef307d2309c20b110d40b3529c8711de83315ef014912479e8b486c",
+    "v2/internal/bap/visual_semantics_probe_fixture.go": "37b1e3d6bbf586f852bd53a7fd5a7e9463e1d969ced10a71767ac2b5d9068809",
+    "v2/internal/bap/visual_semantics_actor_cold_fixture.go": "d296f6d638958d17a5bca81fa972fd2b512a62e5e660f79aee417c580e87f3be",
+    "v2/internal/bap/visual_semantics_actor_cold_fixture_test.go": "cef85495afb80650596cccbf5c5cac93bee73da2173afef38aaf12384c772f0a",
+    "v2/internal/bap/visual_semantics_encounter_fixture.go": "c457921af758fc6492d4438241243df578b36045b5a5b3b740a1d7d7d5f6b7ff",
+    "v2/internal/bap/visual_semantics_encounter_fixture_test.go": "bfacde1fa52bbf5f25fb93edb27f165a5d5727ebb21dbbabb3d366f82c474c16"
+  },
+  "status": "focused_tests_passed_built",
+  "binary_sha256": "56528409befe2f92fee0dedca5c5be35a2542260611b35ef6df3c4be365137f3",
+  "binary_bytes": 162552035,
+  "tests": {
+    "command": "GOTOOLCHAIN=go1.26.3 GOMAXPROCS=2 go test -p 2 ./v2/internal/bap -run TestVisualEncounter -count=1",
+    "result": "passed",
+    "package_seconds": 1.248,
+    "additional_invariants": [
+      "Disabled setup differs from ten authored commands only in eight fixed-actor Enabled values",
+      "Initial disabled Actor generation 1 remains in actual ordinary publication",
+      "One Enabled true/false/true via ordinary apply/commit retains generation 1 and leaves all parents/peers/unrelated fields unchanged"
+    ]
+  },
+  "build": "GOTOOLCHAIN=go1.26.3 GOMAXPROCS=2 go build -p 2 ./v2/cmd/d1-v2-server",
+  "source_baseline_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "fixture_variant": "refinery_shanks_1c_disabled",
+  "guard": "Unchanged parent-objective writer guard and source order; original authored and requested setup state journaled separately; no gameplay events or fake sensed/completion."
+}

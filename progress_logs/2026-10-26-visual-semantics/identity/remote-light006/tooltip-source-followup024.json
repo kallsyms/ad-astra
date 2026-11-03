@@ -1,0 +1,98 @@
+{
+  "id": "identity.light.remote_compact.tooltip-source024",
+  "canonical_case": "identity::identity.light",
+  "source_id": "sym_7d9ab826db6a80c07deb8fbd",
+  "status": "source-only: actual contact subclass and CUI integer accessor recovered; final GAME text binding and live provider branch unresolved",
+  "prior_source": "tooltip-source-followup023.json",
+  "runtime_evidence_preserved": {
+    "root_review": "runtime004-root-independent-review.json",
+    "root_review_sha256": "1fa8590e76087e05c73f0db1a1bd3fdb8b5243ba778f75eb00e8d965a03285d4",
+    "disposition": "needs-more-evidence; scoped remote consumer inconclusive",
+    "limits": "No change to Root82 owned-P3 Light or Root190 isolated roster-stat evidence. This source follow-up does not prove received-cache application or the cause of the unchanged tooltip."
+  },
+  "provenance": {
+    "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "new_identical_pristine_boot_windows": 25,
+    "package_manifest_sha256": "f320b666edab90c257c37461c1fca974907532866a7663e089fcb65dd6c4da42",
+    "package_policy": "Exact registered ui_menus0018/ui_social003b and explicitly referenced globals0151/0157 revisions only. Header identities, entry/block tables, populated named tables and every extracted block were checked. Registered candidates are not proof of the revision loaded during Root192.",
+    "method": "Existing exact ELF section mapper, per-word Capstone disassembly, native schema resolver, strict package array helper and qualified tag_meta/Oodle reader. No live client or native calls, Ghidra mutation, server build or production behavior edit."
+  },
+  "parent_metadata_correction": {
+    "instruction": "007f0020..007f0040: r3=018e7bb8 is stored at018e7450+0;018e7450+1c is separately initialized. This is the parent-metadata link, not an assignment of the named subclass to018e7bb8.",
+    "actual_subclass": {
+      "name": "cui::c_roster_contact_widget",
+      "metadata": "018e7450",
+      "uid": "fae11f289bc18ba9",
+      "factory_opd": "0186e070",
+      "factory": "00f90c70",
+      "factory_join": "00f90d00 passes018e7450 to00845ec8;00f90d28 stores primary vtable013f6050 and00f90d34 stores secondary013f60c0."
+    },
+    "parent": {
+      "metadata": "018e7bb8",
+      "uid": "3677298bc54de55e",
+      "factory": "01008c0c",
+      "vtable": "013f8b28"
+    },
+    "history_limit": "Earlier reports retained the parent factory/vtable as a candidate, not an accepted tooltip alias. Their raw bytes and empty candidate-UID searches remain historical. The parent custom style method00846048 is still shared at subclass slot3c; the actual subclass update is slot38→007efa94."
+  },
+  "authored_contact_instances": {
+    "entry": "ui_menus root80830000 keyed start_menu b177d30b→80830014. Explicit start_menu tab-list8083001a contains roster cfeefe8c/roster_screen a38ec557→8083006b, whose direct program is80830075.",
+    "paths": [
+      "80830075→80830087→80aa200b→80aa2016",
+      "80830075→80830087→80aa202c→80aa202d",
+      "80830075→80830087→80aa2e40"
+    ],
+    "records": [
+      {"tag": "80aa2016", "local_record_index": 4, "record_offset": "130", "instance_name_hash": "bceba24a"},
+      {"tag": "80aa202d", "local_record_index": 1, "record_offset": "110", "instance_name_hash": "7a206a2c"},
+      {"tag": "80aa2e40", "local_record_index": 6, "record_offset": "1b0", "instance_name_hash": "7a206a2c"}
+    ],
+    "record_schema": "80802c6d, stride16; exact first8 UIDfae11f289bc18ba9 matches the actual native subclass metadata. Native loading/layout roles beyond this recorded association are not invented.",
+    "graph_scope": "32 explicitly reached compiled programs examined. Remaining explicit dependencies are retained in actual-contact-rooted-template-proof038.json; no generic package scan or asset-role inference."
+  },
+  "actual_contact_value_path": {
+    "object_construction": "00f90d38 constructs contact selector atwidget+a8;00f90d48 calls0088a2b8(observer=widget+118,selector=widget+a8). Observer constructor stores that selector pointer atobserver+0 and contact-data vtable013f4bb8 atobserver+8.",
+    "update": "007efab4 passeswidget+118 to0088a3cc, with the signed controller byte. It is the actual subclass update, not the parent style update.",
+    "cui_nested_access": [
+      "Contact-widget property9, argument0, traverseswidget+118:00f91934..80 and00f92fa8..ff8.",
+      "Observer property0, argument0, traversesobserver+8:00f927cc..f92820→00f5a3c8.",
+      "Contact-data property9, terminal argument0, selectsdata+108:00f5a6e4..a728.00e95950 reads that integer into a typed variant; this is a real property accessor.",
+      "Contact-data property7 separately selectsdata+110:00f5a654..a698. These are distinct integers, not a shared-name inference."
+    ],
+    "derived_addresses": "For this constructed object only: contact data=widget+120; the integer atdata+108 iswidget+228; data+110 iswidget+230. These are source-derived offsets, not observed live addresses or permission to guess a widget pointer.",
+    "leaf_name_scope": "The source association to compact Light comes from the explicit schema/reader below. It does not establish that the Root192 text node uses this accessor."
+  },
+  "provider_precedence": {
+    "lookup_inputs": "0088aaa0..aad8 obtains the selector fromobserver+0, takes signed discriminatorbyte selector+10, and looks up its keyed class1 character row using selector+8.0088aae0..ab18 independently looks up raw type0/class1 for the same character key. Account/link lookup and other readiness checks remain separate.",
+    "branch": "Within the valid contact branch (including a nonnull discriminator-selected row),0088ada4..adc4 uses raw-type0/class1 when nonnull and calls007e2b54. Only the alternate branch0088adc8..ade0 calls007e36d0 on the discriminator-selected row. A discriminator value of2 must itself be qualified before calling that live selected row P2.",
+    "compact_fallback": "007e3704 readsrow+10 and007e3730 storesdata+108. Native80801810 field3→808016f8 has Light atrow+c+4=row+10. The separate Level atrow+c goes todata+110. This proves the source association of these two members for the compact fallback.",
+    "raw_type0_preferred": "007e2cec..2d2c passesrow+30 to00c38a80 and stores its returned integer atdata+108. Native808017fd field3 at+30 is80801855; field12 atbuild+6c8 is80804703, exactly16 entries of808017e3 {signed8 ID at+0,int32 value at+4}, stride8.00c38a80 searches those16 entries using the configured selector returned by00c50e8c. It does not read compact Light+10.",
+    "configured_selector_limit": "00c50e8c obtains global01897cec through001cb820, calls its virtual getter+34, then reads returned+b8. This exact selector's installed numeric/name binding is not established here. No STAT_LIGHT/index0 or Root190 alias is inferred from the vector shape.",
+    "other_values": "Display fraction and score are separately copied from raw-type0+8f8/+8fc or compact+14/+18; their presence does not promote the final text binding or other numeric meanings.",
+    "runtime_limit": "Root192 held outgoing P0 while changing P2. This conditional preference is consistent with that treatment, but neither the actual live contact tuple nor the received P0 row/provider branch was observed. It is not a proven explanation of the screenshot."
+  },
+  "remaining_boundary_and_minimum_read": {
+    "authored_boundary": "The exact compiled contact-widget instances are now found, but the final GAME Light text-node→nested property binding has not been decoded. Literal full property-path/UID searches are not an absence result; compiled binding tables may encode or factor paths differently.",
+    "precise_materialized_prerequisite": "A specific live contact-widget address must first be obtained through a source-qualified existing UI tree/locator. No such address/locator is established in this receipt, so no executable live read or new boot is proposed.",
+    "read_contract_after_that_prerequisite": [
+      "Use existing PID/start/UUID/runtime/source/socket guards; require subclass vtable013f6050, metadata018e7450 and the exact requested remote selector account/character keys, without a broad scan or guessed pointer.",
+      "Bounded repeat reads of the17-byte selector atwidget+a8, observer+0 pointing back to that selector, contact-data vtable atwidget+120, and the two integers widget+228/+230 would distinguish the actual source discriminator and the already materialized contact value.",
+      "Under the existing exact cache-lookup source, qualify the same-key type0/class1 row's presence and discriminator-selected row before interpreting provider precedence. Descriptor refusal must retain already-read diagnostic words and stop; it must not trigger stride/address guessing.",
+      "Read the same target twice with final ownership/source checks. No native getter calls, inputs, writes, persistent override, new profile hook or standalone pair lifetime."
+    ],
+    "discrimination": "A qualified compact42 alongside contact8 and an available same-key type0 row would localize the divergence before text rendering. Contact42 with displayed8 would instead implicate a later binding/latch. Neither conclusion follows from the existing outgoing packets alone."
+  },
+  "artifact_snapshot": {
+    "root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/remote-light006/source/tooltip-source024-frozen001",
+    "manifest": "manifest.json",
+    "seal_receipt": "tooltip-source024-seal.json"
+  },
+  "scope": [
+    "Source association only; no root or owner status edits, new visual pass, global unused/wrong-name conclusion or complete UI-model claim.",
+    "No runtime, live lease, server build, account/profile mutation or broad memory scan.",
+    "Original021/004 refusal and Root192 evidence remain unchanged. Future022 diagnostics cannot backfill those missing values.",
+    "Historical source023 model helper remains a separate candidate; its getters do not establish this contact widget's final text source."
+  ]
+}

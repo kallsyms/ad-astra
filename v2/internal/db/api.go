@@ -15,6 +15,7 @@ import (
 type APIMutation struct {
 	Action, CharacterID, ItemKey string
 	ItemHash                     uint32
+	ExpectedRawBAPKind           uint16
 	Amount                       int
 	ToVault, State               bool
 	ItemKeys                     []string
@@ -59,6 +60,9 @@ func (s *Store) aPIMutateAttempt(ctx context.Context, in APIMutation) error {
 		var locked int
 		if e = tx.QueryRowContext(ctx, `SELECT id,owner_account_id,COALESCE(character_id,''),public_hash,raw_bap_kind,bucket,container,stack_count,locked FROM items WHERE runtime_key_hex=?`, key).Scan(&item.ID, &item.OwnerAccountID, &item.CharacterID, &item.PublicHash, &item.RawBAPKind, &item.Bucket, &item.Container, &item.StackCount, &locked); e != nil || item.OwnerAccountID != owner {
 			return errors.New("item not owned")
+		}
+		if in.ExpectedRawBAPKind != 0 && item.RawBAPKind != int(in.ExpectedRawBAPKind) {
+			return errors.New("item kind mismatch")
 		}
 		effectiveHash, def, known := investment.ResolveAPIItem(uint32(item.PublicHash), uint16(item.RawBAPKind))
 		if in.ItemHash != 0 && in.ItemHash != effectiveHash {
@@ -226,6 +230,11 @@ func (s *Store) aPIMutateAttempt(ctx context.Context, in APIMutation) error {
 		if e := rebuildCharacterReferencesTx(ctx, tx, in.CharacterID, now); e != nil {
 			return e
 		}
+		for _, runtimeKey := range keys {
+			if err := discoverOwnedInventoryItemTx(ctx, tx, owner, in.CharacterID, runtimeKey); err != nil {
+				return err
+			}
+		}
 	}
 
 	if in.Action == "EquipItem" || in.Action == "EquipItems" {
@@ -237,11 +246,40 @@ func (s *Store) aPIMutateAttempt(ctx context.Context, in APIMutation) error {
 }
 func (s *Store) APIItemTracked(ctx context.Context, id string) (bool, error) {
 	var v int
-	e := s.db.QueryRowContext(ctx, `SELECT a.tracked FROM api_item_state a JOIN items i ON i.id=a.item_id WHERE a.item_id=? AND (?='' OR i.owner_account_id=?)`, id, s.accountID, s.accountID).Scan(&v)
+	// Explicit API/native preferences win. An older imported quest may only
+	// have the native reference bit, which is also the projection's fallback.
+	e := s.db.QueryRowContext(ctx, `SELECT COALESCE(a.tracked,
+CASE WHEN i.bucket='quest' AND (r.meta2 & 2)<>0 THEN 1 ELSE 0 END)
+FROM items i LEFT JOIN api_item_state a ON a.item_id=i.id
+LEFT JOIN selected_item_references r ON r.character_id=i.character_id AND r.runtime_key_hex=i.runtime_key_hex
+WHERE i.id=? AND (?='' OR i.owner_account_id=?)`, id, s.accountID, s.accountID).Scan(&v)
 	if errors.Is(e, sql.ErrNoRows) {
 		return false, nil
 	}
 	return v != 0, e
+}
+
+// ItemTrackedStates returns explicit quest-tracking preferences for a character.
+// Missing rows stay absent so older imported native reference flags are not
+// mistaken for an explicit request to clear tracking.
+func (s *Store) ItemTrackedStates(ctx context.Context, characterID string) (map[string]bool, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT i.runtime_key_hex,a.tracked
+FROM api_item_state a JOIN items i ON i.id=a.item_id
+WHERE i.character_id=? AND i.bucket='quest' AND (?='' OR i.owner_account_id=?)`, characterID, s.accountID, s.accountID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	states := map[string]bool{}
+	for rows.Next() {
+		var key string
+		var tracked bool
+		if err := rows.Scan(&key, &tracked); err != nil {
+			return nil, err
+		}
+		states[key] = tracked
+	}
+	return states, rows.Err()
 }
 
 func (s *Store) APIItemSource(ctx context.Context, id string) (string, error) {

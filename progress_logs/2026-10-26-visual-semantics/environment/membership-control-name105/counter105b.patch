@@ -1,0 +1,94 @@
+--- before/v2/internal/bap/world_load_state.go
++++ after/v2/internal/bap/world_load_state.go
+@@ -78,7 +78,7 @@
+ 
+ func ParseMembershipLoadState(body []byte) (MembershipLoadState, error) {
+ 	r := newBubbleReader(body)
+-	s := MembershipLoadState{Epoch: byte(r.u(8)), Phase: int8(r.u(3)) - 1, Counter: int32(uint32(r.u(32)) ^ 0x80000000), GoalPhase: int8(r.u(3)) - 1}
++	s := MembershipLoadState{Epoch: byte(r.u(8)), Phase: int8(r.u(3)) - 1, Unknown04: int32(uint32(r.u(32)) ^ 0x80000000), GoalPhase: int8(r.u(3)) - 1}
+ 	s.Goal = WorldLoadReference{Unknown00: byte(r.u(8)), Index: int32(r.u(10)) - 1, Hash: uint32(r.u(32))}
+ 	if !r.padding() {
+ 		return MembershipLoadState{}, fmt.Errorf("invalid membership load state")
+@@ -89,9 +89,12 @@
+ // MembershipLoadState contains 80800c93 followed by 80800bf9. The second tuple
+ // produces the activity load event consumed by the world controller.
+ type MembershipLoadState struct {
+-	Epoch     byte
+-	Phase     int8
+-	Counter   int32
++	Epoch byte
++	Phase int8
++	// The server copies publicationClock into this required 80800c93+04 word.
++	// Its native recipient and units remain unresolved; it is distinct from
++	// the separately sampled native feedback StartTick.
++	Unknown04 int32 `json:"Counter"`
+ 	GoalPhase int8
+ 	Goal      WorldLoadReference
+ }
+@@ -99,7 +102,7 @@
+ func (s MembershipLoadState) write(w *SchemaBitWriter) {
+ 	w.WriteUint(uint64(s.Epoch), 8)
+ 	w.WriteUint(uint64(s.Phase+1), 3)
+-	w.WriteUint(uint64(uint32(s.Counter)^0x80000000), 32)
++	w.WriteUint(uint64(uint32(s.Unknown04)^0x80000000), 32)
+ 	w.WriteUint(uint64(s.GoalPhase+1), 3)
+ 	s.Goal.write(w)
+ }
+--- before/v2/internal/bap/checkpoint.go
++++ after/v2/internal/bap/checkpoint.go
+@@ -567,7 +567,7 @@
+ 	if target {
+ 		reference = WorldLoadReference{Unknown00: 1, Index: current.Index, Hash: current.Hash}
+ 	}
+-	return (MembershipLoadState{Epoch: epoch, Phase: state, Counter: publicationClock, GoalPhase: phase, Goal: reference}).Marshal()
++	return (MembershipLoadState{Epoch: epoch, Phase: state, Unknown04: publicationClock, GoalPhase: phase, Goal: reference}).Marshal()
+ }
+ 
+ // Schema80800c21 is WorldResetState (historically Extra), with mandatory
+--- before/v2/internal/bap/activity_service_reconnect_test.go
++++ after/v2/internal/bap/activity_service_reconnect_test.go
+@@ -158,7 +158,7 @@
+ 		// but the scene stayed black because its new stream rewound epoch3 to0.
+ 		previous.towerBubble.sensorEpoch = 3
+ 		previous.towerBubble.epoch = 3
+-		previous.selectedCore.Load = MembershipLoadState{Epoch: 3, Counter: 9000,
++		previous.selectedCore.Load = MembershipLoadState{Epoch: 3, Unknown04: 9000,
+ 			Goal: WorldLoadReference{Unknown00: 1, Index: 0, Hash: EmptyDefinitionHash}}
+ 		previous.towerBubble.sensorOwners[0] = bubbleSensorOwner{generation: 4}
+ 		previous.closed.Store(true)
+@@ -183,7 +183,7 @@
+ 			if row.RowKind == SAReplicateMembership {
+ 				membership, ok := decodeTowerMembership(row.Body)
+ 				load, err := ParseMembershipLoadState(membership.Load)
+-				if !ok || err != nil || load.GoalPhase != 2 || load.Goal.Index != 0 || load.Epoch != 3 || load.Counter != 9000 {
++				if !ok || err != nil || load.GoalPhase != 2 || load.Goal.Index != 0 || load.Epoch != 3 || load.Unknown04 != 9000 {
+ 					t.Fatal("replacement did not request loading in the retained checkpoint", load, err)
+ 				}
+ 				loadRequested = true
+--- before/v2/internal/bap/checkpoint_acquisition_state_test.go
++++ after/v2/internal/bap/checkpoint_acquisition_state_test.go
+@@ -128,7 +128,7 @@
+ 						t.Fatal("acquisition was not one complete acquire/membership plan")
+ 					}
+ 					load, err := ParseMembershipLoadState(plan.Actions[1].Membership.Load)
+-					if err != nil || load.Phase != 2 || load.GoalPhase != 3 || load.Goal.Index != 32 || load.Goal.Hash != 0xee9a1f90 || load.Counter != state.publicationClock {
++					if err != nil || load.Phase != 2 || load.GoalPhase != 3 || load.Goal.Index != 32 || load.Goal.Hash != 0xee9a1f90 || load.Unknown04 != state.publicationClock {
+ 						t.Fatal("acquisition changed the frozen load/target/clock", load, err)
+ 					}
+ 				}
+--- before/v2/internal/bap/devils_lair_global_lifetime_test.go
++++ after/v2/internal/bap/devils_lair_global_lifetime_test.go
+@@ -81,11 +81,11 @@
+ 				}
+ 				// Newer observed load state is not an application of the frozen initial
+ 				// packet. Its later receipt must not roll this observation back.
+-				core.Load.Counter = 987
++				core.Load.Unknown04 = 987
+ 				retry := attempt(false)
+ 				beforeWrite = nil
+ 				assertLairActivityGlobals(t, retry, -1, SequenceStoppedMarker)
+-				if core.Publication.loadBaseline != nil || core.Load.Counter != 987 {
++				if core.Publication.loadBaseline != nil || core.Load.Unknown04 != 987 {
+ 					t.Fatal("baseline receipt lost later observation or remained pending")
+ 				}
+ 				if mode == "retry" {

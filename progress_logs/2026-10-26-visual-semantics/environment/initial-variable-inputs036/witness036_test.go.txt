@@ -1,0 +1,119 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func TestVisualInitialVariableInputs036(t *testing.T) {
+	data, err := os.ReadFile(os.Getenv("D1_VISUAL_VARIABLES036_FIXTURE"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixture struct {
+		Original string `json:"original_body_hex"`
+		Time     int64  `json:"timestamp"`
+		A        string `json:"expected_A_time_zeroed_hex"`
+		B        string `json:"expected_B_time_zeroed_hex"`
+	}
+	if err := json.Unmarshal(data, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	originalBody, err := hex.DecodeString(fixture.Original)
+	if err != nil {
+		t.Fatal(err)
+	}
+	original, err := ParseGlobalActivityState(originalBody)
+	if err != nil || len(original.Variables) != 6 {
+		t.Fatal("retained exact six-entry input failed", err)
+	}
+	definition, err := activityGlobalDefinition(restorationActivity)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Exercise the definition's input route instead of the historical private
+	// hook that changed core.Globals only after State had already returned.
+	definition.InitialVariables = append([]ActivityVariable(nil), original.Variables...)
+	input := ActivityGlobalInputs{Role: SelectedAccountPrimaryStream, InstanceTime: time.Unix(fixture.Time, 0)}
+	baseline, err := definition.State(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	baselineBody, err := baseline.Marshal()
+	if err != nil || !bytes.Equal(baselineBody, originalBody) {
+		t.Fatal("real State fixture did not reproduce the retained original exactly", err)
+	}
+	connection := &storyPartialWriteConn{}
+	session := &Session{role: "activity", conn: connection, cryptoReady: true,
+		crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	var output []map[string]any
+	for _, seconds := range []float32{3, 7} {
+		current := definition
+		current.InitialVariables = append(append([]ActivityVariable(nil), definition.InitialVariables...),
+			ActivityVariable{Key: 0x1f8692de, Value: &ActivityVariableValue{Schema: activityVariableReal, Real: seconds}})
+		for _, role := range []SelectedAccountStreamRole{SelectedAccountPrimaryStream, SelectedAccountCurrentWorldStream} {
+			input.Role = role
+			state, err := current.State(input)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if role == SelectedAccountPrimaryStream {
+				if len(state.Variables) != 7 || state.Variables[6].Key != 0x1f8692de || state.Variables[6].Value.Real != seconds {
+					t.Fatal("primary did not retain the definition's typed input")
+				}
+				normalized := state
+				normalized.WorldServerTime = 0
+				actual, err := normalized.Marshal()
+				if err != nil {
+					t.Fatal(err)
+				}
+				expected := fixture.A
+				if seconds == 7 {
+					expected = fixture.B
+				}
+				if hex.EncodeToString(actual) != expected {
+					t.Fatal("definition producer did not reproduce the accepted typed S01 except time")
+				}
+			} else if len(state.Variables) != 0 || state.ResourceChecksum != current.WorldChecksum || state.InsertionPoint != 0 || state.SpawnHash != 0 {
+				t.Fatal("auxiliary output did not follow the real role policy")
+			}
+			body, err := state.Marshal()
+			if err != nil {
+				t.Fatal(err)
+			}
+			row := session.towerBubble.generatedResponse([8]byte{7: 9}, SAGlobalActivityState, body)
+			messages := selectedAccountResponseBatch([]SelectedAccountResponse{row})
+			if err := session.writeMessages(messages); err != nil {
+				t.Fatal(err)
+			}
+			actual := feedbackBatchRows(t, outboundBatch{messages: messages})
+			if len(actual) != 1 || !bytes.Equal(actual[0].Body, body) {
+				t.Fatal("actual writer changed the producer body")
+			}
+			output = append(output, map[string]any{"seconds_input": seconds, "role_input": role,
+				"primary": role == SelectedAccountPrimaryStream, "variable_count": len(state.Variables),
+				"payload_hex": hex.EncodeToString(actual[0].Marshal()), "context": actual[0].Context,
+				"ResourceChecksum": state.ResourceChecksum, "InsertionPoint": state.InsertionPoint, "SpawnHash": state.SpawnHash})
+		}
+	}
+	path := os.Getenv("D1_VISUAL_VARIABLES036_OUTPUT")
+	if path == "" {
+		t.Fatal("variable input output path is required")
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	encoded, err := json.MarshalIndent(map[string]any{"scope": "real InitialVariables and Role State producer/serializer/writer; no client", "retained_original_reproduced_exactly": true, "primary_prepared_bodies_match_retained_time_zeroed_bodies": true, "rows": output}, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, append(encoded, '\n'), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("recorded actual initial variable and role producer at %s", path)
+}

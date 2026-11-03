@@ -1,0 +1,303 @@
+{
+  "id": "equipment-quest-event-and-loot-role-reuse118",
+  "status": "Finite proposed dispositions; no owner/status/ledger edit or new runtime",
+  "candidate_table": [
+    {
+      "case_id": "equipment::eqenum_fc1eae81fcfb3611667b",
+      "owner_pointer": "equipment/inventory.json#/supplement/154",
+      "dimension": "QuestObjectiveEventBinding.EventKind",
+      "name": "bounty-claimed",
+      "value": "bounty-claimed",
+      "disposition": "propose exact O reuse",
+      "reason": "Root381/007 same fixed bounty-claimed\u2192owned972c\u2192automatic972d NewStep path; actual ordinary0192 claim is the factual trigger."
+    },
+    {
+      "case_id": "equipment::eqenum_e637c56fa36e99c65cb7",
+      "owner_pointer": "equipment/inventory.json#/supplement/175",
+      "dimension": "QuestLootDropPolicy.DropRule",
+      "name": "every_qualified_kill",
+      "value": "every-qualified-kill",
+      "disposition": "propose historical O rule-role reuse",
+      "reason": "Root54 same deterministic Shiplink policy row and exact current allocator/native publisher functions; one eligible native Vandal kill yielded a physical allocation."
+    },
+    {
+      "case_id": "equipment::eqenum_a7b6e76229e546ad1793",
+      "owner_pointer": "equipment/inventory.json#/supplement/176",
+      "dimension": "QuestLootDropPolicy.PickupRule",
+      "name": "quest_progress_only",
+      "value": "quest-progress-only",
+      "disposition": "propose historical O rule-role reuse",
+      "reason": "Root54 same bound pickup/credit/current publisher functions; actual0259 jointly consumed drop and advanced original39118 to4/100 with zero Shiplink inventory rows."
+    },
+    {
+      "case_id": "equipment::eqenum_d3b373901966f6fe8784",
+      "owner_pointer": "equipment/inventory.json#/supplement/157",
+      "dimension": "QuestObjectiveEventBinding.EventKind",
+      "name": "patrol-completed",
+      "value": "patrol-completed",
+      "disposition": "propose source-only unsupported-token classification; N held",
+      "reason": "No installed event binding, no successful native path; validateQuestFactTx explicitly refuses patrol completion source binding unavailable."
+    },
+    {
+      "case_id": "equipment::eqenum_0afbc87dfcc54b05da79",
+      "owner_pointer": "equipment/inventory.json#/supplement/152",
+      "dimension": "QuestObjectiveEventBinding.EventKind",
+      "name": "character-level",
+      "value": "character-level",
+      "disposition": "keep pending",
+      "reason": "007 level40 initialization is synthetic setup; it is not a character-level condition/event recipient witness."
+    },
+    {
+      "case_id": "equipment::eqenum_1f2d184dd5343084d87b",
+      "owner_pointer": "equipment/inventory.json#/supplement/153",
+      "dimension": "QuestObjectiveEventBinding.EventKind",
+      "name": "item-equipped",
+      "value": "item-equipped",
+      "disposition": "keep pending",
+      "reason": "Armor Equip endpoints do not establish questEquipmentConditionTx required prior reward-claim receipt\u2192exact granted key/subclass\u2192current equipped key\u2192tutorial objective."
+    },
+    {
+      "case_id": "equipment::eqenum_dbcca480bfaf7a1c61e4",
+      "owner_pointer": "equipment/inventory.json#/supplement/155",
+      "dimension": "QuestObjectiveEventBinding.EventKind",
+      "name": "vendor-visited",
+      "value": "vendor-visited",
+      "disposition": "keep pending",
+      "reason": "007 Xander vendor transition is triggerVendor; this event token belongs to raw98c8 three Reef visit matchers, not that endpoint."
+    },
+    {
+      "case_id": "equipment::eqenum_9ead974d5828753384d6",
+      "owner_pointer": "equipment/inventory.json#/supplement/156",
+      "dimension": "QuestObjectiveEventBinding.EventKind",
+      "name": "activity-completed",
+      "value": "activity-completed",
+      "disposition": "keep pending",
+      "reason": "Existing generic mission completion alone does not join persisted owned award identity to this exact event binding and visible quest/reward publication."
+    }
+  ],
+  "O_proposal_cases": [
+    {
+      "case_id": "equipment::eqenum_fc1eae81fcfb3611667b",
+      "owner_pointer": "equipment/inventory.json#/supplement/154",
+      "dimension": "QuestObjectiveEventBinding.EventKind",
+      "name": "bounty-claimed",
+      "value": "bounty-claimed"
+    },
+    {
+      "case_id": "equipment::eqenum_e637c56fa36e99c65cb7",
+      "owner_pointer": "equipment/inventory.json#/supplement/175",
+      "dimension": "QuestLootDropPolicy.DropRule",
+      "name": "every_qualified_kill",
+      "value": "every-qualified-kill"
+    },
+    {
+      "case_id": "equipment::eqenum_a7b6e76229e546ad1793",
+      "owner_pointer": "equipment/inventory.json#/supplement/176",
+      "dimension": "QuestLootDropPolicy.PickupRule",
+      "name": "quest_progress_only",
+      "value": "quest-progress-only"
+    }
+  ],
+  "bounty_claimed": {
+    "prior_root_review": "root-bounty007-event-kind",
+    "prior_root_number": 381,
+    "existing_declaration_scope": "EventKind1240 already O only for fixed bounty-claimed; this proposal resolves the separately enumerated existing literal case154, with no new AST coverage.",
+    "exact_binding": {
+      "rawKind": 38700,
+      "objectiveHash": 1801353561,
+      "eventKind": "bounty-claimed",
+      "threshold": 0,
+      "priorStepHash": 0,
+      "vendorIndex": 7,
+      "sources": [
+        "captures/ps3/analysis/20261014-story-quest-progression-base-dark-howl/generic-event-bindings.json",
+        "https://destiny.fandom.com/wiki/Bounty_Hunter"
+      ]
+    },
+    "source_route": [
+      "investment/quest_objective_events.go:53\u201363 validates six literal labels; exact bounty-claimed row972c/objective1801353561 is installed.",
+      "db/bounties.go:208 emits trusted bounty-claimed only after original immutable bounty_claims receipt is persisted.",
+      "db/quest_facts.go:53\u201373 validates the original claim/key and definition; canonicalizes event identity; exact EventKind equality and owned quest/objective match precede increment1.",
+      "Ordinary handler007 actual0192 frames228/229/230 produces full native publication with retired96fe/972c and new972d; original NewStep/Talk to Xander and final DB outcome already accepted381/082."
+    ],
+    "current_vs_executed": "All21 exact executed/current relevant source pins in007 readiness rechecked equal; no code rerun needed.",
+    "accepted_scope_proposed": "The fixed bounty-claimed label identifies the trusted ordinary bounty claim that credits the already-owned972c objective and causes its declared automatic successor publication. Observational dispatch/recipient role, not an independently varied event-string or earned-combat test.",
+    "fixture_limits": "Synthetic counter29/30 and consistent40 XP346000 prerequisite setup; the actual native0192 claim and later0388 are ordinary actions. No claim that this run earned30 kills, character-level progression or other event kinds."
+  },
+  "Shiplink_rules": {
+    "prior_root_review": "root-equipment-native4-shiplink-historical",
+    "prior_root_number": 54,
+    "policy": {
+      "id": "scattered-pack-shiplinks-vandal",
+      "combatBindings": [
+        {
+          "destination": "venus",
+          "activityBindings": [
+            {
+              "kind": "venus-patrol",
+              "activityHash": 2045385030
+            }
+          ],
+          "combatantHashes": [
+            4038597108
+          ]
+        }
+      ],
+      "rawKind": 39118,
+      "objectiveHash": 2309900462,
+      "item": {
+        "rawKind": 35893,
+        "hash": 2982560407,
+        "quantity": 4,
+        "itemLevel": 0
+      },
+      "dropRule": "every-qualified-kill",
+      "basis": "Deterministic qualifying Vandal drop preservation policy. Retail RNG and selection among three native Shiplink variants are not recovered.",
+      "sources": [
+        "captures/ps3/analysis/20261014-scattered-pack-loot-producer/source-contract.json"
+      ],
+      "pickupRule": "quest-progress-only",
+      "definitionVersion": "ps3-1.24-quest-progression-v1"
+    },
+    "canonical_selected_row_sha256": "b8823c12c4b45492bc3c3deae132533fd8424c642a846dc384df6a923ab95ce5",
+    "exact_current_functions_equal_reviewed_historical": [
+      {
+        "file": "v2/internal/db/quest_loot.go",
+        "function": "allocateQuestLootTx",
+        "historical_reviewed_and_current_sha256": "ba8f9c4665997b77b555340a98019cb4926ef97bff265976b091a6e5f0a15d31",
+        "exact_function_bytes_held": true
+      },
+      {
+        "file": "v2/internal/db/quest_loot.go",
+        "function": "creditQuestLootBindingTx",
+        "historical_reviewed_and_current_sha256": "83c7ab34c1644f6c03bad27fd3fafcfe9fbc0a6ef67781cbc9d07c4c4a2749bb",
+        "exact_function_bytes_held": true
+      },
+      {
+        "file": "v2/internal/bap/quest_loot.go",
+        "function": "appendCurrentQuestLoot",
+        "historical_reviewed_and_current_sha256": "0ee4e36b0db8a744dc5cde89be558a71ef2683f769f81d3e7a6c842e5eaf5bbe",
+        "exact_function_bytes_held": true
+      },
+      {
+        "file": "v2/internal/bap/quest_loot.go",
+        "function": "handleQuestLootPickup",
+        "historical_reviewed_and_current_sha256": "f884c62337b17cb07ad8192b5bcfb477620539a4da7f2a0a32f65e504fc3bdb9",
+        "exact_function_bytes_held": true
+      }
+    ],
+    "declaration_role": "DropRule/PickupRule are explicit preservation mode labels validated to the single legal every-qualified-kill/quest-progress-only values. Runtime allocation/credit implements those modes directly, not a multi-value runtime selector.",
+    "exact_endpoint": "Historical real Venus Vandal kill\u2192allocation2, category5/8c35/quantity4/source6862f5bf/owned character2000000011f35ec8; actual0259 nonce2\u2192consumed slot and original quest6f53ca7150de903c/raw39118 values[4,0,0,0,0,0,0,0]; readable physical marker and Fallen Shiplinks4/100 originals accepted54. No persistent Shiplink inventory rows.",
+    "DropRule_scope_proposed": "The declared deterministic every-qualified-kill scheduling mode is associated with one actual eligible Vandal kill producing its source-bound physical4-Shiplink allocation under the original unfinished quest. No retail RNG or every-enemy/lifetime/capacity branch claim.",
+    "PickupRule_scope_proposed": "The declared quest-progress-only pickup mode is associated with the actual bound0259 consumption and original quest4/100, with zero Shiplink inventory rows. No automatic grant at kill, full completion or independent field-write causality.",
+    "limits": [
+      "Historical joint observation only; current upstream ownership/participation/dedup guards changed and are not claimed as a current gameplay pass. Exact downstream allocator/credit/publisher functions and selected policy row remain unchanged.",
+      "Starting owned quest/access, deterministic quantity4/canonical variant, bounded player vitality/super assistance and guarded travel remain disclosed. The actual controller kill and physical pickup earned this4 credit.",
+      "Only one real picked allocation and4/100; old failed allocation1 remains unconsumed. No retail drop probability/variant parity, full Scattered Pack, all bindings or every kill claim."
+    ]
+  },
+  "patrol_completed_source_only": {
+    "case": {
+      "case_id": "equipment::eqenum_d3b373901966f6fe8784",
+      "owner_pointer": "equipment/inventory.json#/supplement/157",
+      "dimension": "QuestObjectiveEventBinding.EventKind",
+      "name": "patrol-completed",
+      "value": "patrol-completed"
+    },
+    "classification_proposed": "source-binding",
+    "native_status": "N retained",
+    "precise_claim": "Recognized unsupported server objective-event token. Current validator permits the catalog spelling, but there are zero installed bindings for it and validateQuestFactTx unconditionally returns patrol completion source binding unavailable. It is not a current native field or working visual patrol control.",
+    "scope": "Exact manual alternative only; do not reclassify whole EventKind declaration or other five alternatives. No global unusedness, future impossibility, implementation of patrol completion or claimed successful refusal trial.",
+    "source_evidence": [
+      "v2/internal/investment/quest_objective_events.go:61",
+      "v2/internal/investment/quest_objective_events.json: no matching eventKind row",
+      "v2/internal/db/quest_facts.go:113\u2013114"
+    ],
+    "prior_source_history": "Root source-adjudication2059 already preserves explicit unsupported patrol delivery; proposed manual case metadata aligns that exact known limitation without a pass."
+  },
+  "binding_filters_held": {
+    "event_ActivityKind1242_ActivityHash1243": "Bounty972c uses unset filters; that does not qualify specific nonempty activity/hash gate meanings. Keep exact prior optional wording and native pending.",
+    "combat_Destination1332_ActivityBindings1333_CombatantHashes1334_and_activity_Kind1329_ActivityHash1330": "Shiplink policy is source-qualified Venus/venus-patrol/2045385030/Vandal4038597108. Root54 retained allocation/pickup ties the policy ID and source serial, but this batch does not add independent exact kill request/snapshot tuple qualification for each filter. No automatic five-field grade from whole policy or gameplay context; source-specific recipient join remains the finite next prerequisite."
+  },
+  "proof_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/bounty-completion007/result007.json",
+      "sha256": "312024731139ed2c8ffe872139d9a3dcf360d6cce4cde1c0f2bcebe3c8f30a5f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/bounty-completion007/native-proof007.json",
+      "sha256": "450c7f049129d4e1128fff424bd6e48003e47c499aff97c780ba9ebd2a3b6d7a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/bounty-completion007/final-state007.json",
+      "sha256": "60d6163a57d595a8455f9fe667ff849fa25e29aefec981b7129ed7191de17962"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/bounty-completion007/offline-readiness002.json",
+      "sha256": "d154877e1897f36a21ae949ae60253b917e789ed0c8bfd98ea4fbda5260b98c4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/historical-native4-source-comparison.json",
+      "sha256": "e22cf575f353485c01db35e57059de998fa939b2fa50d5faf8467fb7a6410c50"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/historical-native4-critical-producers.json",
+      "sha256": "f0dd36699ca595928a3fa186f4c03b1ea65ab78f267300ce1e404cce653f7d50"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/bounty-actual-result-review082.json",
+      "sha256": "ddbf68c8926c7e61a90bacff5aaf6d4198dd41a4fd13e88358cb0764943a8d09"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261014-scattered-pack-native-auxiliary-loot/independent-native4-acceptance-review.json",
+      "sha256": "de6253282188de40ab314fbb3a3343e3c1f1bb626744534709e1d3843b759e7c"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261014-scattered-pack-native-auxiliary-loot/independent-native4-current-projection.json",
+      "sha256": "df73df01fce6c38a92eb4150074f1cf252b40a8ca2895e2f9228fb25ad663ac5"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261014-scattered-pack-native-auxiliary-loot/independent-native4-pickup-wire.json",
+      "sha256": "31c1426e5670e751fcfb01e4c35d84eb213b82c9516bd750883d619899a443f1"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261014-scattered-pack-native-auxiliary-loot/independent-native4-pickup-persistence.json",
+      "sha256": "d253de687ced0a13f41be0d87fe6045f72e33d058b7c05cbda5532ea775ff25b"
+    }
+  ],
+  "current_source_pins": [
+    {
+      "path": "v2/internal/investment/quest_objective_events.go",
+      "sha256": "63a582c7512d66b50db64fe22dfdd29ab94b78709b5009c0097d13f1093803b5"
+    },
+    {
+      "path": "v2/internal/investment/quest_objective_events.json",
+      "sha256": "df43087747eda0acee0e022b2051fbd68762d97cd6c690452898b4d63acbcd50"
+    },
+    {
+      "path": "v2/internal/investment/quest_loot.go",
+      "sha256": "6bf42e0302b9659e6f9b6a901606d0ac9e1144f5491ac4d8ff7555624e000055"
+    },
+    {
+      "path": "v2/internal/investment/quest_progression_policies.json",
+      "sha256": "83dec757ca2221fae160340a06efa07cdbe853222bf26f49170f2d11a378c0b2"
+    },
+    {
+      "path": "v2/internal/db/bounties.go",
+      "sha256": "172de6e327a368301d99d5912b36fa32e8fc3a21f0e6d50f7c34fb5087ad309f"
+    },
+    {
+      "path": "v2/internal/db/quest_facts.go",
+      "sha256": "b77c915b45b46d2b4dd712912084755ab58b507f0c1a33f00dc4b8f512d6cd23"
+    },
+    {
+      "path": "v2/internal/db/quest_loot.go",
+      "sha256": "a74a223b08aff69e7c3e527dcd2f0a39868d7e5ff5772f2ae2c64a3d66f28297"
+    },
+    {
+      "path": "v2/internal/bap/quest_loot.go",
+      "sha256": "494ddbf6e8da631642124842a622f80e2fd12d6f2e90f7a90e9a764ee3901821"
+    }
+  ],
+  "held": "No inventory/ledger/master mutation, new case/source ID, AST coverage, runtime, Go build, new experiment or broad history sweep. Root review precedes exact owner integration."
+}

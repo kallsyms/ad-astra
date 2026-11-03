@@ -1,0 +1,122 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "status": "bounded source lead sealed; distinct compact/contact consumer unresolved",
+  "case_ids": [
+    "identity.public.class",
+    "identity.name.account"
+  ],
+  "source_ids": {
+    "compact_class": "sym_cf3fd0c7e5e4ba3bf6966062",
+    "account_display_name": "sym_1eec72cece290ef0e87d7246"
+  },
+  "native_provenance": {
+    "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "method": "Existing read-only/noanalysis Ghidra queries and bounded raw PPC/package descriptor reads; no debugger or project mutation."
+  },
+  "native_schema": {
+    "handle": "80801810",
+    "root": "01187eec",
+    "field": {
+      "index": 2,
+      "type_id": 3,
+      "has_presence": true,
+      "nested_handle": 4294967295,
+      "aux0": 128,
+      "bit_width": 8,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 10,
+      "bit_or_hash": 10,
+      "tag": 2
+    },
+    "descriptor_span": {
+      "start": "01187f50",
+      "stop_exclusive": "01187f78",
+      "hex": "0000000a0000000a000000023f00000003010000ffffffff00000080000000080000000000000000",
+      "sha256": "40c3f416fb9618ed99b84c1b06bf1b4fb58b66c1782087bfda6a36dda68e8b80"
+    }
+  },
+  "current_sources": [
+    {
+      "file": "internal/bapwire/resource_lifecycle.go",
+      "sha256": "f8563889fae83347b52a6f40177be07b12e4394d705afc1e80e650ba9b7ed8a6"
+    },
+    {
+      "file": "v2/internal/bap/resource_lifecycle.go",
+      "sha256": "d394014588dcc152e9e6fd33f6483a92780f8f4fad31cf00999b9aadc2046ca5"
+    },
+    {
+      "file": "v2/internal/bap/participation_state.go",
+      "sha256": "7a37a6b0ae0102a878572516b8650078eca233557c97d1abeb70418108078563"
+    },
+    {
+      "file": "v2/internal/bap/server.go",
+      "sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8"
+    },
+    {
+      "file": "v2/internal/db/store.go",
+      "sha256": "ce8b07c15430f1b8fc3df39aed3866f5320a25784c5af16be139617ed2136daa"
+    }
+  ],
+  "exact_source_associations": [
+    {
+      "field": "CompactCharacterActivity.Class",
+      "producer": "v2/internal/bap/resource_lifecycle.go:68",
+      "transform": "int8(characterIdentity(state.Character)[2]) → optionalResourceScalar bias0x80 width8. Same known playable ordinal source, distinct native80801810.2 consumer.",
+      "limit": "Own roster enum proof does not establish a remote class widget, and the widget registration below is not alias proof."
+    },
+    {
+      "field": "db.Account.DisplayName",
+      "producer": "v2/internal/bap/server.go:578 / participation_state.go:115-117",
+      "transform": "Authenticated/local-bound setup can initialize session.localOnlineName from stored account name. ownedParticipationRoster uses current localOnlineName, falling back to account.DisplayName only when empty, then truncates by Unicode rune to16 UTF-16 units plus trailing NUL.",
+      "limit": "Conditional source association only. Presentation's P06-name004 changed ParticipationMember.DisplayName, not Account.DisplayName. Native authenticated self headers can still show RPCN; no peer-name promotion."
+    }
+  ],
+  "widget_lead": {
+    "name": "cui::c_roster_contact_widget",
+    "string_va": "0133fb14",
+    "exact_registration": "007effb0..007f0090 constructs metadata/property registrations and passes the exact name at007f008c/90 to00754f84.",
+    "metadata_link_under_review": "Registration stores018e7bb8 in018e7450. A metadata-linked candidate factory at01008c0c references018e7bb8 and constructs a generic widget with vtable013f8b28/secondary013f8b98.",
+    "candidate_method": "Examined vtable candidate slot3c resolves throughOPD01874300 to00846048. Its retained raw body updates floating-point layout/style properties through00767f1c/00767f70 and notifies0076af14. No compact+0a or name representation is joined.",
+    "limit": "These are retained candidate links, not an accepted exact compact/name→widget forwarding chain. Generic layout/property wrappers add no independent visual obligation."
+  },
+  "decompiler_limit": "Existing functions report complete but stop at incorrectly non-returning save-register helpers (00846048,00845f58,01008c0c). Raw instruction windows are retained; no semantics are inferred from truncated decompilation.",
+  "raw_evidence_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-peer-widget-001",
+  "artifacts": [
+    {
+      "file": "contact-widget-methods-decompile-004.txt",
+      "bytes": 5972,
+      "sha256": "8b6553dd655fe63f208b7d5ba92757dc57bdb6429f63ce1df4025de246f62bd0"
+    },
+    {
+      "file": "contact-widget-update-wordwise-005.txt",
+      "bytes": 7970,
+      "sha256": "ba19eee256d54e8999caabc8d4b54f65aaf0fbf96751ccd80ce0f5201cea140d"
+    },
+    {
+      "file": "roster-contact-widget-registration-001.txt",
+      "bytes": 131,
+      "sha256": "f2f51511275fb38bf9e26df9f045697601b3f3ce6c61766f10afb35bb1a981d4"
+    },
+    {
+      "file": "roster-contact-widget-registration-wordwise-002.txt",
+      "bytes": 3625,
+      "sha256": "261e8eeba28c8432aa8b97936a7a2850c81fa6acd78f791fc14773187af4276e"
+    },
+    {
+      "file": "roster-widget-metadata-factory-003.txt",
+      "bytes": 1907,
+      "sha256": "88d0bf6257c13f2038a7fd5df0586ed08ed9a1d2bf4716d32e7078e0a4c030c9"
+    }
+  ],
+  "conclusion": {
+    "native_or_alias_promotion": false,
+    "live_trial_proposed": false,
+    "remaining_gap": "Typed compact-resource/contact-data provider must be joined to an actual class/name UI field. Generic widget registration/schema layout alone is insufficient.",
+    "prior_evidence_limits": "Existing accepted own enum/display leaves and source forwarding remain reusable only in their qualified contexts. No repeat lifecycle/fraction/helmet/enum trial is requested.",
+    "coordinator_direction": "Seal this bounded source result; no further generic offset search solely to fill inventory."
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "id": "native-stat-index-empty001",
+  "created_utc": "2026-11-01T00:56:14.173625+00:00",
+  "status": "source-qualified only; no visual result",
+  "source_id": "sym_59512c22bbdc830d1c547b71",
+  "canonical": "investment.NativeStat.Index",
+  "elf": {
+    "path": ".d1/ps3-capture/EBOOT.1.24.ca.elf",
+    "inherited_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "address_to_file_offset": "VA-0x10000 for selected executable spans"
+  },
+  "retained_source": [
+    "equipment/re-world-stats-001/source-review.json",
+    "equipment/re-world-stats-001/c58d4c-vector-cache.txt",
+    "equipment/re-world-stats-001/71e458-stat-consumer.txt",
+    "equipment/re-world-stats-002/copy-chain-source-review.json"
+  ],
+  "checked_instruction_files_match_current_pinned_elf": true,
+  "raw_spans": [
+    {
+      "role": "rebuild16_index_value_cache",
+      "start": "00c58d4c",
+      "end_exclusive": "00c58db4",
+      "raw_hex": "7c0802a64813fcd1f821ff81f8010090609e0000607f000038a0010063c30000388000004bd4e6fd38a0000088df00007cc607742c06ffff4182001878c31764809f00047c63f014786300209083000030a5000133ff00082c0500104180ffd0382100804813fcd4",
+      "sha256": "72ac2c1f0d2764485cd068496edf9ba4fb67ebe0fa83e6e215a190bf859447c7"
+    },
+    {
+      "role": "byte_fill",
+      "start": "009a746c",
+      "end_exclusive": "009a7540",
+      "raw_hex": "2b8500077ca32a14788406207c6a1b78409d009c3903000198830000788b45e45508003c54ac0038394800027d6b2378554a003a38ecffc0b1680000392a0004796083e4552600387c005b787f863840780907c6900a00007c094b78419d00447cc8337838c600407f873040f9280038f9280030f9280028f9280020f9280018f9280010f9280008f9280000409cffd44800001038060008f92600007c0603787f8c3040419dfff07cca33787f8550404c9d00207d2a2850396000007d2903a67d2a5a14396b0001988900004200fff44e800020",
+      "sha256": "f8d60e277e60f0e6b6ea89ec4067cfd28bb6296a8e035ecf9874c7d2f6b35a77"
+    },
+    {
+      "role": "per_weapon_materializer_cache_call_and_attack_read",
+      "start": "0071e458",
+      "end_exclusive": "0071e500",
+      "raw_hex": "636300003081009c4853a8ed337a0058630400003061019c4bd554c98881019c570328347c8407747c63d81430a40001786300202c0500004182002c788417647c840814788400208084009c7c8407b4f8810018c8210018fc200e9cfc2008184bbcb925331800017f1807b42c1800144180ffa088bf00c4306100887ca5077478a417647c812014788400208084009c7c8407b4485327b5c0210088d03a0318382101f04867a558",
+      "sha256": "728e47306a44a76c5c0501a486d3cb9c081e6f4e80f62225c71a51907ef7f4ed"
+    }
+  ],
+  "conclusions": [
+    "00c58d64..70 calls the qualified byte-fill routine with output, zero, 0x100 bytes: each call rebuilds a 64-word cache from zero.",
+    "00c58d78..84 reads signed8 Index and branches for -1 to00c58d9c, after the Value load/write; -1 ignores that entry including Value.",
+    "00c58d9c..a8 increments entry and continues until all16 entries. -1 is an empty-entry skip, not end-of-list. Later entries remain processed.",
+    "Valid nonnegative indices assign output[Index]=Value. Repeated indices use the last processed entry; no invalid arbitrary index or bounds behavior is qualified.",
+    "0071e458..460 supplies the exact per-weapon vector to this routine;0071e4cc..4f4 reads the configured Attack index from the rebuilt cache and converts it through00c50ca0. Existing root181 supplies the separate actual owned route and visible damage witness."
+  ],
+  "bounded_trial_requirements": [
+    "All16 entries independently decoded, one Index11 entry only; hold its Value100 and other15 entries, weapon/key, source role/class, talent levels, target and player context.",
+    "Replacing only that Index11 with -1 removes its contribution to freshly rebuilt cache11; no requirement to move Attack last.",
+    "Requalify actual received vector, selected owned materialized cache and no competing overwrite during treatment. Damage result is not predicted or accepted by this source receipt."
+  ],
+  "limits": [
+    "No runtime, source mutation, field acceptance, controller or memory action.",
+    "Does not prove every consumer treats negative indices alike; only exact00c58d4c per-weapon cache route.",
+    "Does not equate zero cache input with zero damage; downstream curve/clamp and actual damage consumer remain separate."
+  ]
+}

@@ -1,0 +1,113 @@
+--- presentation/P12-maxima-observed324.py
++++ presentation/P12-shield-observed452.py
+@@ -1,4 +1,4 @@
+-"""P12 observational health-maximum comparison with measured native current.
++"""P12 observational shield-maximum comparison with measured native current.
+ 
+ Ordinary damage/regen may change current. Coalesced source/cache observations
+ qualify that variation; no isolated maximum pixel causality is asserted.
+@@ -18,14 +18,14 @@
+ 
+ 
+ READER_SHA256 = "cb4d5c38103c4608cef87a2ed0ac5f9f9b85f93a1958dd3871e36f31a30b73f4"
+-PHASES = ("inspect", "health-A-notified", "health-B", "health-A2", "restore")
++PHASES = ("inspect", "shield-A-notified", "shield-B", "shield-A2", "restore")
+ OFFSETS = (0x20, 0x24, 0x98, 0x9C)
+ ABSENT = 0xFFFFFFFF
+ BASELINES = ((65.0, 65.0, 85.0, 85.0), (82.5, 82.5, 85.0, 85.0))
+ PREVIOUS_PHASES = {
+-    "health-A-notified": ("inspect", "restore"),
+-    "health-B": ("health-A-notified",),
+-    "health-A2": ("health-B",),
++    "shield-A-notified": ("inspect", "restore"),
++    "shield-B": ("shield-A-notified",),
++    "shield-A2": ("shield-B",),
+ }
+ 
+ 
+@@ -107,20 +107,20 @@
+ def target_for(original, phase, before=None):
+     limits = list(original["limits"])
+     scalars = list(original["scalars"])
+-    if phase.startswith("health-"):
+-        scalars[0], scalars[1] = 0.0, 0.25
+-        if before is not None and phase in ("health-B", "health-A2"):
+-            # Preserve the immediately observed absolute current at the write.
+-            # Subsequent ordinary damage/regen is measured, not claimed held.
+-            scalars[0] = before["scalars"][0]
+-            factor = 0.5 if phase == "health-B" else 2.0
+-            scalars[1] = before["scalars"][1] * factor
+-            if not 0 <= scalars[1] <= 1:
++    if phase.startswith("shield-"):
++        scalars[0], scalars[1] = 0.5, 1.0
++        if before is not None and phase in ("shield-B", "shield-A2"):
++            # Preserve the immediately observed absolute shield current at write.
++            # Later ordinary damage/regen and health current are sampled.
++            scalars[1] = before["scalars"][1]
++            factor = 0.5 if phase == "shield-B" else 2.0
++            scalars[0] = before["scalars"][0] * factor
++            if not 0 <= scalars[0] <= 1:
+                 raise ValueError("observed current cannot fit the requested maximum")
+-        if phase == "health-B":
+-            limits[2], limits[3] = limits[2] * 2, limits[3] * 2
++        if phase == "shield-B":
++            limits[0], limits[1] = limits[0] * 2, limits[1] * 2
+             if before is None:
+-                scalars[1] = 0.125
++                scalars[0] = 0.25
+     return {"limits": limits, "scalars": scalars}
+ 
+ 
+@@ -231,12 +231,12 @@
+         flags = notification_flags(client, state)
+         cache = cache_sample(client)
+         expected = {key: state[key] for key in ("limits", "scalars")}
+-        changed = state["scalars"][:2] != original["scalars"][:2]
+-        positive_health = cache["values"][0] > 0
++        changed = 0 < state["scalars"][0] < original["scalars"][0]
++        full_health = state["scalars"][1] == original["scalars"][1] == 1.0
+         coherent = coherent_cache(cache, expected)
+         samples.append({"flags": flags, "cache": cache, "scalars": state["scalars"],
+-                        "changed": changed, "coherent": coherent})
+-        if flags["byte303"] == flags["byte307"] == 1 and changed and positive_health and coherent:
++                        "changed_partial_shield": changed, "full_health": full_health, "coherent": coherent})
++        if flags["byte303"] == flags["byte307"] == 1 and changed and full_health and coherent:
+             final = observe(client, args, module)
+             final_flags = notification_flags(client, final)
+             if (final["resource_handle"] != state["resource_handle"]
+@@ -284,7 +284,7 @@
+                     "qualified_original", "applied_coherent_endpoint", "observed_coherent_endpoint")):
+             raise ValueError("previous phase was not qualified")
+         expected = previous["expected"]
+-        if args.phase == "health-A-notified":
++        if args.phase == "shield-A-notified":
+             if expected != {key: original[key] for key in ("limits", "scalars")}:
+                 raise ValueError("normal notification requires the full original receipt")
+             before, sample = await_notified_state(client, args, module, result, original)
+@@ -296,7 +296,7 @@
+             result["before"] = before
+         result["cache_before"] = sample
+     else:
+-        allowed_limits = [target_for(original, phase)["limits"] for phase in ("restore", "health-B")]
++        allowed_limits = [target_for(original, phase)["limits"] for phase in ("restore", "shield-B")]
+         if before["limits"] not in allowed_limits:
+             raise ValueError("foreign limit intervention prevents restoration")
+     target = target_for(original, args.phase, before)
+@@ -317,7 +317,7 @@
+         raise ValueError("limits changed immediately before write")
+     if args.phase != "restore" and last_words[4:] != expected_words[4:]:
+         raise ValueError("source changed immediately before write")
+-    if args.phase == "health-A-notified":
++    if args.phase == "shield-A-notified":
+         flags = notification_flags(client, before)
+         result["last_normal_change_flags"] = flags
+         if flags["byte303"] != 1 or flags["byte307"] != 1:
+@@ -378,7 +378,7 @@
+         parser.error("notifier timeout must be finite and within0..8 seconds")
+     if args.output.exists() or (args.phase != "inspect" and not args.receipt):
+         parser.error("new output and previous receipt required")
+-    result = {"id": "P12-observed-maxima324", "phase": args.phase,
++    result = {"id": "P12-observed-shield452", "phase": args.phase,
+               "started_unix": time.time(), "status": "planned", "write_attempted": False}
+     try:
+         module = load_reader(args.reader)

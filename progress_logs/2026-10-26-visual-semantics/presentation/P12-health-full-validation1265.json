@@ -1,0 +1,48 @@
+{
+  "argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--cpus",
+    "1",
+    "--memory",
+    "512m",
+    "--entrypoint",
+    "python3",
+    "-v",
+    "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-full1262/inputs:/new:ro",
+    "-v",
+    "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-full1262/control1265:/out",
+    "-v",
+    "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1006/controls1063:/priorA:ro",
+    "-v",
+    "/home/nickgregory/d1-visual-semantics-20261026/presentation/p12-wrapper192:/p12:ro",
+    "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+    "/new/P12-health-full-validation1265.py"
+  ],
+  "started_unix": 1793614147.906758,
+  "finished_unix": 1793614149.2242174,
+  "returncode": 0,
+  "stdout": "PASS 14 full-CLI outcomes plus real caller failed-B selection\n",
+  "stderr": "",
+  "inputs": [
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-full1262/inputs/P12-health-full1262.py",
+      "sha256": "f3a124e681a40302bf944035c9a0c7212027ca69b8b6a60304f645e651dc4488"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-full1262/inputs/P12-health-full-validation1265.py",
+      "sha256": "13713b8cd62da4c46cb5e4acda5dc9e5972dfb40e5aaf84e18f8dbf98e68560f"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-full1262/inputs/P12-health-full-controls1264.py",
+      "sha256": "410d856c64b7b4bbddefc3684c6072a37d5f72839e8baa2d38f736aea6d196c5"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-full1262/inputs/P12-health-full-block1263.py",
+      "sha256": "ddd6fccd5c7ff6603df22836b19e3e4cd2b52c7c072ef851a552fb74168ccd35"
+    }
+  ]
+}

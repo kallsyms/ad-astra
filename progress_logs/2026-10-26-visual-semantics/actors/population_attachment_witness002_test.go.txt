@@ -1,0 +1,199 @@
+// Evidence-only package overlay. No server, client or mission instance is run.
+package bap
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"testing"
+)
+
+func TestVisualPopulationAttachmentWitness001(t *testing.T) {
+	output, err := os.OpenFile(os.Getenv("VISUAL_POPULATION_ATTACHMENT_OUTPUT"), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer output.Close()
+	encoder := json.NewEncoder(output)
+	type route struct {
+		Selector   int32 `json:"selector"`
+		Attachment int32 `json:"attachment"`
+	}
+	one := func(name string, selector, attachment int32) map[string]route {
+		return map[string]route{name: {Selector: selector, Attachment: attachment}}
+	}
+	check := func(label, catalog string, sceneIndex int32, expected map[string]route, build func() ([]storySensorCommand, error)) {
+		t.Helper()
+		commands, err := build()
+		if err != nil {
+			t.Fatalf("%s: %v", label, err)
+		}
+		scene, err := destinationPackageScene(catalog, sceneIndex)
+		if err != nil {
+			t.Fatal(err)
+		}
+		seen := make(map[string]bool)
+		for _, command := range commands {
+			want, selected := expected[command.Name]
+			if !selected || command.Family != 1 {
+				continue
+			}
+			state, ok := command.State.(SquadSensorState)
+			if !ok || seen[command.Name] || state.Unknown68 == nil || state.ObjectiveAttachment == nil ||
+				*state.Unknown68 != want.Selector || *state.ObjectiveAttachment != want.Attachment {
+				t.Fatalf("%s/%s did not preserve its separate source routing operands", label, command.Name)
+			}
+			definition, err := scene.sensorNamed(fmt.Sprintf("%08x", command.Registry), command.Name, 1)
+			if err != nil || definition.AuthSchema == nil || *definition.AuthSchema != "8080071e" {
+				t.Fatalf("%s/%s lacks its registered F1 authority: %v", label, command.Name, err)
+			}
+			if state.AIObjective == nil || state.AIObjective.Family != 3 {
+				t.Fatal("selected builder lacks its typed AI objective reference")
+			}
+			var objective *SensorInitialDefinition
+			for index := range scene.Sensors {
+				candidate := &scene.Sensors[index]
+				if candidate.Key == fmt.Sprintf("%08x", state.AIObjective.Registry) && candidate.Variant == 3 && candidate.Index == int(state.AIObjective.Index) {
+					objective = candidate
+				}
+			}
+			if objective == nil {
+				t.Fatalf("%s/%s objective is outside the selected registered scene", label, command.Name)
+			}
+			record, err := state.record(command.Restart)
+			if err != nil {
+				t.Fatal(err)
+			}
+			seen[command.Name] = true
+			row := map[string]any{"label": label, "catalog": catalog, "scene_index": sceneIndex,
+				"registry": command.Registry, "name": command.Name, "restart": command.Restart,
+				"source_route": want, "state": state, "registered_definition": definition,
+				"registered_objective": objective, "schema": "8080071e",
+				"record_hex": hex.EncodeToString(record.Data), "record_bits": record.Bits}
+			if err := encoder.Encode(row); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if len(seen) != len(expected) {
+			t.Fatalf("%s source rows=%d emitted rows=%d", label, len(expected), len(seen))
+		}
+	}
+
+	kell := aKellRisingFixedActors[0]
+	check("aKellRisingFixedActor.Attachment", "a-kell-rising", kell.Map*8,
+		one(kell.Squad, kell.Selector, kell.Attachment), func() ([]storySensorCommand, error) {
+			return aKellRisingFixed(kell.ID, false)
+		})
+	cerberus := cerberusFixedActors[0]
+	check("cerberusFixedActor.Attachment", "cerberus-vae-iii", cerberus.Map*8,
+		one(cerberus.Squad, cerberus.Selector, cerberus.Attachment), func() ([]storySensorCommand, error) {
+			return cerberusFixedCommands(cerberus, true, true)
+		})
+	check("crotasEndAbyssRoute.attachment", "crotas-end", 0,
+		one("sq_thrall_bridge", crotasEndAbyssFinaleRoute.selector, crotasEndAbyssFinaleRoute.attachment), func() ([]storySensorCommand, error) {
+			commands, handled := crotasEndAbyssFinaleEncounter("abyss-defense-thrall")
+			if !handled {
+				return nil, fmt.Errorf("known Abyss encounter was not handled")
+			}
+			return commands, nil
+		})
+	dark := darkBeyondFixedActors[0]
+	check("darkBeyondFixedActor.Attachment", "moon", dark.Map*8,
+		one(dark.Squad, dark.Selector, dark.Attachment), func() ([]storySensorCommand, error) {
+			return darkBeyondFixedCommands(dark.Map, dark.Squad, nil, false)
+		})
+	flayerRoutes := make(map[string]route)
+	for _, actor := range dustPalaceFlayers {
+		flayerRoutes[actor.Squad] = route{actor.Selector, actor.Attachment}
+	}
+	check("dustPalaceFlayer.Attachment", "dust-palace", 40, flayerRoutes, dustPalaceBosses)
+	saberRoutes := make(map[string]route)
+	for _, group := range fallenSaberPopulations["arena_guards"] {
+		saberRoutes[group.Name] = route{group.Selector, group.Attachment}
+	}
+	check("fallenSaberPopulation.Attachment", "fallen-saber", 40, saberRoutes, func() ([]storySensorCommand, error) {
+		return fallenSaberPopulationCommands("arena_guards")
+	})
+	fist := fistOfCrotaFixedActors[0]
+	check("fistOfCrotaFixedActor.Attachment", "fist-of-crota", fist.Map*8,
+		one(fist.Squad, fist.Selector, fist.Attachment), func() ([]storySensorCommand, error) {
+			return fistOfCrotaFixedPopulation(fist.ID, false)
+		})
+	lastArray := lastArrayFixedActors[0]
+	check("lastArrayFixedActor.Attachment", "last-array", 72,
+		one(lastArray.Squad, lastArray.Selector, lastArray.Attachment), func() ([]storySensorCommand, error) {
+			return lastArrayFixedActorCommands(map[string]any{"routeReleased": map[string]any{lastArray.Stage: true}})
+		})
+	nexusRoutes := make(map[string]route)
+	for _, group := range nexusApproachGroups["nexus_guards"] {
+		nexusRoutes[group.Name] = route{group.Selector, group.Attachment}
+	}
+	check("nexusApproachGroup.Attachment", "nexus", nexusRuinsScene, nexusRoutes, func() ([]storySensorCommand, error) {
+		return nexusPopulation("nexus_guards")
+	})
+	check("nexusPopulationForSnapshot.literal@52.attachment", "nexus", nexusEngineeringScene,
+		one("engineering_phase.sq_objective01", 2, 1), func() ([]storySensorCommand, error) {
+			return nexusPopulationForSnapshot("nexus_engineering", nil)
+		})
+	check("nexusRetireRuinsSupport.literal@120.attachment", "nexus", nexusRuinsScene,
+		map[string]route{"ruins_phase.sq_boss_enforcer": {1, 0}, "ruins_phase.sq_strike01_4": {3, 3}, "ruins_phase.sq_strike02_4": {3, 3}},
+		func() ([]storySensorCommand, error) {
+			scene, err := destinationPackageScene("nexus", nexusRuinsScene)
+			if err != nil {
+				return nil, err
+			}
+			return nexusRetireRuinsSupport(scene)
+		})
+	shadow := shadowFixedActors[0]
+	check("shadowFixedActor.Attachment", "shadow-thief", shadow.Map*8,
+		one(shadow.Squad, shadow.Selector, shadow.Attachment), func() ([]storySensorCommand, error) {
+			return shadowThiefFixed(shadow, true, true)
+		})
+	shrine := shrineOryxFixedActors["frigoris"]
+	check("shrineOryxFixedActor.Attachment", "shrine-oryx", shrine.Map*8,
+		one(shrine.Squad, shrine.Selector, shrine.Attachment), func() ([]storySensorCommand, error) {
+			return shrineOryxFixed("frigoris", false)
+		})
+	pitsRoutes := make(map[string]route)
+	for _, group := range summoningPitsBossGuards {
+		pitsRoutes[group.Name] = route{group.Selector, group.Attachment}
+	}
+	check("summoningPitsSquad.Attachment", "summoning-pits", 112, pitsRoutes, func() ([]storySensorCommand, error) {
+		return summoningPitsPopulation(112, summoningPitsArena, summoningPitsBossGuards)
+	})
+	sword := swordCrotaFixedActors[0]
+	check("swordCrotaFixedActor.Attachment", "sword-crota", 96,
+		one(sword.Squad, sword.Selector, sword.Attachment), func() ([]storySensorCommand, error) {
+			return swordCrotaFixedCommands(sword.ID, nil, false)
+		})
+	wakening := theWakeningFixedActors[0]
+	check("wakeningFixedActor.Attachment", "the-wakening", 80,
+		one(wakening.Squad, wakening.Selector, wakening.Attachment), func() ([]storySensorCommand, error) {
+			return theWakeningFixed(wakening.ID, false)
+		})
+	undying := ordinaryUndyingMindPolicy()
+	for _, actor := range undying.fixedActors() {
+		check("undyingMindFixedActor.Attachment", undying.catalog, actor.Map*8,
+			one(actor.Squad, actor.Selector, actor.Attachment), func() ([]storySensorCommand, error) {
+				return undying.fixedActorCommands(actor.ID)
+			})
+	}
+	willRoutes := make(map[string]route)
+	for _, group := range willOfCrotaPopulations["indoor_final"] {
+		willRoutes[group.Name] = route{group.Selector, group.Attachment}
+	}
+	check("willOfCrotaPopulation.Attachment", "will-of-crota", 72, willRoutes, func() ([]storySensorCommand, error) {
+		return willOfCrotaEncounter("indoor_final")
+	})
+	thrallRoutes := make(map[string]route)
+	for index := range 6 {
+		thrallRoutes[fmt.Sprintf("sq_hillside_thrall%02d", index+1)] = route{int32(16 + index), int32(10 + index)}
+	}
+	check("willHillsideThrallCommands.literal@117.Attachment", "will-of-crota", 80, thrallRoutes, func() ([]storySensorCommand, error) {
+		return willHillsideThrallCommands(true)
+	})
+	if err := output.Sync(); err != nil {
+		t.Fatal(err)
+	}
+}

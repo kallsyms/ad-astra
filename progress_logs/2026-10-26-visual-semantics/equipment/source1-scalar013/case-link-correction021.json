@@ -1,0 +1,36 @@
+{
+  "status": "append_only_result_target_and_owner_link_correction",
+  "root_review": 405,
+  "corrects_root_review": 404,
+  "preserved_originals": [
+    "equipment/source1-scalar013/result018.json",
+    "equipment/source1-scalar013/owner-integration404020.json"
+  ],
+  "correct_canonical_case_id": "equipment::equipment.generated.summary.scalar_value",
+  "correct_case_location": "equipment/generated-response-dispatch-case-definitions.json#/cases/1",
+  "source_id": "sym_9730439ce05ca15b3a9ed33c",
+  "source_location": "equipment/inventory.json#/declarations/11",
+  "superseded_target": "equipment::sym_9730439ce05ca15b3a9ed33c",
+  "correction": "result018 case_id and planning_alias/non-newcase statement are wrong: an existing explicit scalar_value case already owns this exact source. The source declaration must associate with it, not create a duplicate runtime case. All measured results, proof/source pins and scopes unchanged.",
+  "merger_rule": "candidate_cases ignores equipment declarations unless source_review==explicit_contract; explicit_existing_case_association keeps decl11 out of duplicate candidate creation. Existing explicit case carries the verified result. No merger or automatic alias edit by this lane.",
+  "owner_changes": [
+    "declarations/11",
+    "generated-response cases/1"
+  ],
+  "all_sibling_rows_sections_and_case0ID_case2Switch_deep_equal": true,
+  "original_assessment_held": true,
+  "no_new_experiment_or_runtime": true,
+  "denominator_intent": 3235,
+  "files": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/inventory.json",
+      "before_sha256": "06fad348810a98932e811b299c1eb2327a1c2724284ebffa5a3318a83aa413f8",
+      "after_sha256": "b7b3091de44a46e45f3e460ec3d60dbe5a8058baf461c1a1e7603aa2fff328da"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/generated-response-dispatch-case-definitions.json",
+      "before_sha256": "6e0a98e343c8bc63eaba62f280b06e175ad3bcf0f3f9740e367bf153fa733e7c",
+      "after_sha256": "272082fc3d67c3a313340f61b24294f4a8b015744d06e14da25e55be00208a9d"
+    }
+  ]
+}

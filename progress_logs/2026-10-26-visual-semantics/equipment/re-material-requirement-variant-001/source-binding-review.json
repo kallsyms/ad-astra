@@ -1,0 +1,86 @@
+{
+  "reviewed_utc": "2026-10-27T11:57:12.491833+00:00",
+  "status": "source-qualified requirement selector and exact installed legal range; visible effect pending",
+  "source_id": "sym_6fdf5d82988e1dbe753e514b",
+  "source_symbol": "RuntimeItemState.MaterialVariant",
+  "elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "root": {
+    "tag": "80a58001",
+    "sha256": "ceedf8ac2e084ab103791cf37fcfd617c534c48aa706f99fafc9dc82a5be91df",
+    "provenance": "progress_logs/2026-10-26-visual-semantics/infrastructure/equipment-inner-globals-receipt.json",
+    "wrapper": "80a58000 raw +0x08 resolves this inner root through the manager +0x04 getter."
+  },
+  "bindings": [
+    {
+      "role": "talent grids",
+      "index_getter": {
+        "vtable": "013e6478",
+        "slot": "0x258",
+        "descriptor": "0184ed88",
+        "entry": "001cd498"
+      },
+      "table_getter": {
+        "slot": "0x164",
+        "descriptor": "0184f088",
+        "entry": "001d2358",
+        "root_offset": "0x21c",
+        "tag": "80a5e1ec",
+        "returns": "resolved child +0x04"
+      },
+      "index_domain": "signed16 grid index, unsigned range check against table count, 12-byte rows"
+    },
+    {
+      "role": "material requirement sets",
+      "index_getter": {
+        "vtable": "013e6478",
+        "slot": "0x25c",
+        "descriptor": "0184ed90",
+        "entry": "001cd5f0"
+      },
+      "table_getter": {
+        "slot": "0x168",
+        "descriptor": "0184f090",
+        "entry": "001d2408",
+        "root_offset": "0x214",
+        "tag": "80a5e207",
+        "returns": "resolved child +0x04"
+      },
+      "index_domain": "signed16 requirement-set selector, unsigned range check against table count, 8-byte rows"
+    }
+  ],
+  "selector_path": [
+    "00c543d8 constructs the 0x50-byte (80-byte) talent state from the installed grid; 00c5453c explicitly passes 0x50 to the copy routine.",
+    "00c5455c reads grid +0x1a. A count at most one or an absent random seed selects zero; otherwise the constructor selects a value below that count.",
+    "00c54da8 reads talent-state +0x4e and indexes the step requirement selector list. 00c40904 checks the resulting kind/count requirements against the inventory.",
+    "007b08d8 resolves the selected talent step and calls 00c52648 with the byte at its copied talent-state +0x4e (stack +0x106). 00c52648 selects the one-entry requirement or the indexed signed16 entry and resolves it through manager +0x25c.",
+    "007b547c iterates requirements through 00c52750 into a list of display records. The final rendered text consumer is not yet qualified; this is a bounded UI candidate, not visible proof."
+  ],
+  "limits": [
+    "The pinned public grid maximumRandomMaterialRequirements value is not a substitute for the installed native bound.",
+    "A field name and an inventory eligibility consumer do not prove independent visible cost-text effects.",
+    "No cosmetic palette or ItemDye.Channel alias is inferred.",
+    "No new serving adapter, build, launch, purchase or runtime mutation has occurred."
+  ],
+  "next": "Root review of the staged minimal typed private handler and concrete contrast plan. Native XP rank-4 prerequisite is being qualified offline; no install/build/launch or mutation has occurred.",
+  "corrections": [
+    "The earlier source-lead.json prose said 50-byte talent state. The native immediate is hexadecimal 0x50, meaning 80 bytes; byte +0x4e lies within that state. Field location and reader conclusions are unchanged."
+  ],
+  "installed_context": {
+    "evidence": "installed-source-qualified.json",
+    "native_grid": 338,
+    "public_hash": 267493576,
+    "variant_count": 4,
+    "node3_step0_selectors": [
+      286,
+      287,
+      288,
+      289
+    ],
+    "A_material": "Spinmetal 8",
+    "B_material": "Relic Iron 8",
+    "held_costs": [
+      "Glimmer 750",
+      "Weapon Parts 16"
+    ]
+  }
+}

@@ -1,0 +1,272 @@
+{
+  "id": "public-profile-equipment-validation566",
+  "scope": "Production source correction/offline checks only. Actual495 model success and unresolvedicons are separate563 evidence; no new runtime or grade.",
+  "problem": "Current kind1 profile omitted field4 fixed32B equipment references. Native820e0c..820ef8 indexes that array before resolving the existing class3 item, so20u64 field5keys plusfullitemchildren alone are incomplete.",
+  "change": "Publish twenty typed808016e0 kind/key rows through808047b7/808046fe in the same authoritative equipment-slot loop as field5. Reuse SelectedReferenceEntry scalarencoding. Explicit empty(-1,0); unknown wrapperheader/three metadatawords absent. Public-only eligibleequippedchildren/key/currentowner/subscription/queued-source/lifetime/privacyguards held.",
+  "native_source": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/public-profile-icon-consumer565.json",
+    "bytes": 9134,
+    "sha256": "2fb2063d40f44ccad48133867159c783cda47c14f92f5d3b1ed095de4a3136e7"
+  },
+  "actual_context": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/public-profile-actual495-result563.json",
+    "bytes": 7104,
+    "sha256": "b18ff2a8a9f3d54e104432bba711f4d5edfc0dbab8386a8fe94cec23c88191d7"
+  },
+  "base": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/public-profile-link-validation492.json",
+    "bytes": 14393,
+    "sha256": "d5fe5c7380bb58bdf1bded313c9d0b0d9df534fb0555eb4745524c463270970a"
+  },
+  "source_deltas": [
+    {
+      "path": "internal/bapwire/schema.json",
+      "before": {
+        "path": "internal/bapwire/schema.json",
+        "bytes": 43657,
+        "sha256": "23cfaac2794dd4753f7cfae7c352ecbad586733b2d278e4d917d549f0e42b8ed"
+      },
+      "after": {
+        "path": "internal/bapwire/schema.json",
+        "bytes": 43829,
+        "sha256": "10860f0b44e09b4ab60bb3c1f4dcb8f167b08c7e7e803f7bfb6f6d5943d5ba43"
+      }
+    },
+    {
+      "path": "v2/internal/bap/public_peer_profile.go",
+      "before": {
+        "path": "v2/internal/bap/public_peer_profile.go",
+        "bytes": 5378,
+        "sha256": "57b4e210771dd0e25a72b4d0b14019e1cf7d759f926958a0ca7f53bafce14326"
+      },
+      "after": {
+        "path": "v2/internal/bap/public_peer_profile.go",
+        "bytes": 6442,
+        "sha256": "8a0c570476de1fd77173920a002b017a79693fd680c79131c248783f921b3b69"
+      }
+    },
+    {
+      "path": "v2/internal/bap/public_peer_profile_test.go",
+      "before": {
+        "path": "v2/internal/bap/public_peer_profile_test.go",
+        "bytes": 13802,
+        "sha256": "93d0bc93fdbd2b8b7530ec99c89ccbecd3fc67f5a36d48d19701a8f18046bf81"
+      },
+      "after": {
+        "path": "v2/internal/bap/public_peer_profile_test.go",
+        "bytes": 18923,
+        "sha256": "809f91737ca07ad1c786f022208c514b89166c1c13c2a39ad4495179f98e4811"
+      }
+    }
+  ],
+  "manifest": {
+    "host": "epyc2",
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/public-profile-icons566/evidence/source566.json",
+    "sha256": "e42087403e637daeb56d9a8308fe21064df183f20f84b2171dbf1ba22e55663d",
+    "inputs": 2583,
+    "exact_changed_paths": 3,
+    "base": "pure492; no private hooks/inherited serving source"
+  },
+  "checks": [
+    {
+      "label": "expected-old492",
+      "args": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestPeerProfileSupportsIndexedEquipmentLookup$",
+        "-count=1",
+        "-v"
+      ],
+      "exit": 1,
+      "started": 1793652596.6729388,
+      "finished": 1793652644.168547
+    },
+    {
+      "label": "focused566",
+      "args": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "Test(PeerProfile|PeerDetails|PublicPeer)",
+        "-count=1",
+        "-v"
+      ],
+      "exit": 0,
+      "started": 1793652644.169201,
+      "finished": 1793652692.770316
+    },
+    {
+      "label": "wire566",
+      "args": [
+        "go",
+        "test",
+        "./internal/bapwire",
+        "-count=1"
+      ],
+      "exit": 0,
+      "started": 1793652692.770732,
+      "finished": 1793652693.2478411
+    },
+    {
+      "label": "race566",
+      "args": [
+        "go",
+        "test",
+        "-race",
+        "./v2/internal/bap",
+        "-run",
+        "TestPeerProfile",
+        "-count=1",
+        "-v"
+      ],
+      "exit": 0,
+      "started": 1793652693.2483912,
+      "finished": 1793652791.0133739
+    },
+    {
+      "label": "staticcheck566",
+      "args": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap",
+        "./internal/bapwire"
+      ],
+      "exit": 0,
+      "started": 1793652791.014033,
+      "finished": 1793652851.7781842
+    },
+    {
+      "label": "build566",
+      "args": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-public-profile-icons566/server566",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit": 0,
+      "started": 1793652851.778855,
+      "finished": 1793652854.829509
+    }
+  ],
+  "execution_pins": [
+    {
+      "path": "/tmp/d1-public-profile-icons566/evidence/source566.json",
+      "bytes": 466597,
+      "sha256": "e42087403e637daeb56d9a8308fe21064df183f20f84b2171dbf1ba22e55663d"
+    },
+    {
+      "path": "/tmp/d1-public-profile-icons566/evidence/execution566.json",
+      "bytes": 1605,
+      "sha256": "f5dae558198de5ae853897a6ae642874b0696018592ece46506af4d83af967ea"
+    },
+    {
+      "path": "/tmp/d1-public-profile-icons566/validate566.py",
+      "bytes": 3161,
+      "sha256": "3b68748b381f563a4c121c8453aaecef44847346cca45068b627101cb66c671f"
+    },
+    {
+      "path": "/tmp/d1-public-profile-icons566/server566",
+      "bytes": 162665051,
+      "sha256": "f4fe58f4009028605bff4b112b319b2b5a586c5246fdb935469add93eb843072"
+    },
+    {
+      "path": "/tmp/d1-public-profile-icons566/evidence/build566.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "top_level_passes": 0,
+      "all_passes": 0,
+      "fail_lines": []
+    },
+    {
+      "path": "/tmp/d1-public-profile-icons566/evidence/expected-old492.log",
+      "bytes": 638,
+      "sha256": "5d185b813de846d1c115ad00ccc085acbcfb4ad1a45aa1f2f862ae8424ac508c",
+      "top_level_passes": 0,
+      "all_passes": 0,
+      "fail_lines": [
+        "    public_peer_profile_test.go:223: public profile cannot resolve its primary reference to a complete runtime item",
+        "--- FAIL: TestPeerProfileSupportsIndexedEquipmentLookup (0.11s)",
+        "FAIL",
+        "FAIL\tgithub.com/kallsyms/ad-astra/v2/internal/bap\t0.481s",
+        "FAIL"
+      ]
+    },
+    {
+      "path": "/tmp/d1-public-profile-icons566/evidence/focused566.log",
+      "bytes": 117174,
+      "sha256": "e9bad3b633c68fca5970cb7e082eef153ca32f3eb343fcb75c5100db1bf12d97",
+      "top_level_passes": 28,
+      "all_passes": 63,
+      "fail_lines": []
+    },
+    {
+      "path": "/tmp/d1-public-profile-icons566/evidence/race566.log",
+      "bytes": 10876,
+      "sha256": "6242ec3d72098174104b64009baeb0a02c673ec8e12fc20be9ae1c2522f75d14",
+      "top_level_passes": 8,
+      "all_passes": 28,
+      "fail_lines": []
+    },
+    {
+      "path": "/tmp/d1-public-profile-icons566/evidence/staticcheck566.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "top_level_passes": 0,
+      "all_passes": 0,
+      "fail_lines": []
+    },
+    {
+      "path": "/tmp/d1-public-profile-icons566/evidence/wire566.log",
+      "bytes": 58,
+      "sha256": "1922bd2f939e8efff0ad33382bd767222237b8bd03d5e46bcb36d40618d04c2c",
+      "top_level_passes": 0,
+      "all_passes": 0,
+      "fail_lines": []
+    }
+  ],
+  "results": {
+    "expected_old": "Exact492 producer plus finalcatalog/test failsnewactual-handler indexedlookupassertion, notcompile/setup. Finalproducer restored in finally beforefixedchecks.",
+    "fixed": "28top/63includingsubtests focused; wirepackagePASS;8top/28inclrace; pinnedstaticcheck0.8.1+Go1.26.3PASS; normalCGO0buildPASS.",
+    "meaningful_controls": "Actual C0c1 handler\u2192completepublicparent\u2192class1indexed32Brow\u2192sameclass3 token/key/kind/body. Missingreferences/missingitem/foreignkey/foreigntoken/differentkind refuse. All20references equalpublicfield5keys withcanonicalemptysentinel; no private inventory keys or opaque metadata; prior owner/selection/source/withdrawalcontrols pass.",
+    "formatting": "AffectedGo files gofmt; scoped diff whitespace check passed. No fullsuite rerun/commit/push claimed."
+  },
+  "durable_delta": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/public-profile-equipment566.patch",
+      "bytes": 9300,
+      "sha256": "774e8d8ec55a3c7c6e8214984b1cb551e3e5a6a3532e1d5c243d3b6069a7fd06"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/public-profile-equipment-schema566.json",
+      "bytes": 319,
+      "sha256": "93438022a250cdf63813f3f66e641fc0d6b1f26b8ea9dc01f96324083488fa40"
+    }
+  ],
+  "archive": {
+    "host": "epyc2",
+    "root": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/public-profile-icons566",
+    "source566_tar_gz_sha256": "6a10a5783dc10a41396161c6e70d8f7d5804aa44e308b8a272582b78823db32f",
+    "source_archive_bytes": 24780294,
+    "all2583members_reread_equal": true,
+    "normal_binary_path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/public-profile-icons566/server566",
+    "normal_binary_sha256": "f4fe58f4009028605bff4b112b319b2b5a586c5246fdb935469add93eb843072",
+    "normal_binary_reread_equal": true
+  },
+  "reader_followup": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/public-profile-followup567-plan.json",
+    "bytes": 8014,
+    "sha256": "b70f7763cf9c8158d1eb2afb6e1c90a29832209e9163feacff2368f53a5ec4e2"
+  },
+  "limits": [
+    "Not an actual566 icon/render pass, UIindex/PC sample or universal spinner-cause proof. Current fullrow native493558 and wire1627 remain historical492.",
+    "No Account.DisplayName/Compact.Class/othergrade. Alignednames andlocalOnlineName preference remain ambiguous; materialartifacts separate.",
+    "Only existing observer567 readextended for independentlyunderstood20referencearray; no new runtime lease or control. Equipment ownscombinedfuturepair after explicitCandidateclosure."
+  ],
+  "go_slot_released": true,
+  "runtime_hotcopy": false
+}

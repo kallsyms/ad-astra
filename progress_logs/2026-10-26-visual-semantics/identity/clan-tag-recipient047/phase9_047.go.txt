@@ -1,0 +1,121 @@
+package bap
+
+// Private eligibility fixture only. Phase9 has an exact native UI selector;
+// its screen name and a visible Tag remain prerequisites, not assumptions.
+import (
+	"bytes"
+	"fmt"
+	"strings"
+	"time"
+)
+
+func identityClan047Lifetime() ActivityLifetimeState {
+	life := initialActivityLifetimeState(ActivityLifetimePlaying)
+	life.Unknown01 = 0
+	life.Unknown02 = false
+	life.PhaseIndex = 3
+	life.MapBubble = 7
+	life.Parameters = []ActivityLifetimeParameter{{
+		Key: 0x6620573f, Value: &SensorParameter{Boolean: true},
+	}}
+	return life
+}
+
+func identityClan047SameLifetime(a, b ActivityLifetimeState) bool {
+	x, xerr := a.record(false)
+	y, yerr := b.record(false)
+	return xerr == nil && yerr == nil && x.Bits == y.Bits && bytes.Equal(x.Data, y.Data)
+}
+
+// Keep the explicit request expiry attached through the existing queued writer,
+// including a request that was valid when first read but expired in the queue.
+type identityClan047PublicationGuard struct {
+	visualProbePublicationGuard
+	DeadlineUnixMilli int64
+}
+
+func (guard identityClan047PublicationGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if time.Now().UnixMilli() >= guard.DeadlineUnixMilli {
+		return errStoryPublicationScope
+	}
+	return guard.visualProbePublicationGuard.validateStoryPublication(session, core)
+}
+
+func identityClan047Request(request visualSemanticsProbeRequest) error {
+	// Three finite ordinary selection legs have separate case/baseline IDs.
+	// No successful request is replayed after a reconnect or a Tag file change.
+	caseID := request.CaseID
+	baselinePrefix := "ID-CLAN047-"
+	for _, leg := range []string{"B", "A2"} {
+		prefix := "ID-CLAN047-" + leg + "-"
+		if suffix, ok := strings.CutPrefix(caseID, prefix); ok {
+			caseID = "ID-CLAN047-" + suffix
+			baselinePrefix = prefix
+			break
+		}
+	}
+	if request.Scope != "activity" || request.Domain != "lifetime" || request.Catalog != "restoration" ||
+		request.Registry != storyCommonRegistry || request.Family != 16 || request.SensorName != "lifetime" ||
+		request.DeadlineUnixMilli <= time.Now().UnixMilli() ||
+		request.DeadlineUnixMilli > time.Now().Add(12*time.Second).UnixMilli() || len(request.Parameters) != 0 {
+		return fmt.Errorf("ClanTag047 requires its bounded typed lifetime request")
+	}
+	if caseID == "ID-CLAN047-inspect" && request.Action == "inspect" && request.Field == "" &&
+		len(request.Value) == 0 && len(request.SetupState) == 0 {
+		return nil
+	}
+	if request.ExpectedSessionID == "" {
+		return fmt.Errorf("ClanTag047 requires its actual inspected session")
+	}
+	switch caseID {
+	case "ID-CLAN047-capture-original", "ID-CLAN047-capture-prepared":
+		if request.Action == "capture" && request.BaselineID == request.CaseID &&
+			request.Field == "" && len(request.Value) == 0 && len(request.SetupState) == 0 {
+			return nil
+		}
+	case "ID-CLAN047-setup-playing3":
+		var state ActivityLifetimeState
+		if request.Action == "setup" && request.BaselineID == baselinePrefix+"capture-original" &&
+			request.Field == "" && len(request.Value) == 0 &&
+			visualProbeDecode(request.SetupState, &state) == nil &&
+			identityClan047SameLifetime(state, identityClan047Lifetime()) {
+			return nil
+		}
+	case "ID-CLAN047-eligible9", "ID-CLAN047-restore-playing3":
+		want := "9"
+		if caseID == "ID-CLAN047-restore-playing3" {
+			want = "3"
+		}
+		if request.Action == "publish" && request.BaselineID == baselinePrefix+"capture-prepared" &&
+			request.Field == "/Phase" && string(request.Value) == want && len(request.SetupState) == 0 {
+			return nil
+		}
+	case "ID-CLAN047-cleanup-original":
+		if request.Action == "restore" && request.BaselineID == baselinePrefix+"capture-original" &&
+			request.Field == "" && len(request.Value) == 0 && len(request.SetupState) == 0 {
+			return nil
+		}
+	}
+	return fmt.Errorf("ClanTag047 case/action/value refused")
+}
+
+// The generic fixture already holds the activity lock and Session.mu here.
+// No registry write lock is acquired while holding the session lock.
+func identityClan047Scope(session *Session, core *selectedAccountCore) error {
+	if session.server == nil || session.server.RequireAuthentication ||
+		len(session.server.LocalAccountBindings) != 1 ||
+		session.server.LocalAccountBindings["172.30.252.20"] != "local-account" ||
+		connectionHost(session.remote) != "172.30.252.20" || session.registryAccountID() != "local-account" ||
+		core == nil || core.Catalog != "restoration" || core.Role != SelectedAccountPrimaryStream ||
+		core.Join.Identity.AccountKey != 0x4000000007bad13f ||
+		core.Join.Identity.CharacterKey != 0x200000000ef35ec8 || session.resourceJoin == nil ||
+		session.resourceJoin.Identity != core.Join.Identity || session.resourceJoinGeneration == 0 {
+		return fmt.Errorf("ClanTag047 requires its exact solo row1 admission")
+	}
+	wire := session.restorationWire()
+	if wire.current == nil || wire.current.Index != 56 || wire.current.Ordinal != 56 || wire.sensorEpoch != 0 ||
+		core.lifetimeSensorKey() != (StorySensorKey{storyCommonRegistry, 16, 3}) {
+		return fmt.Errorf("ClanTag047 requires the qualified Restoration Current56 lifetime")
+	}
+	return nil
+}

@@ -1,0 +1,121 @@
+{
+  "id": "actual577e",
+  "scope": "one task6 publication; no qualified active/B endpoint, no grade",
+  "runtime": {
+    "host": "a3950x",
+    "process": [
+      39,
+      520227557
+    ],
+    "client_cid": "648f295bbf89cb62648cf1d715932a4d12348788a30c10c0421715c02aa7f6d9",
+    "server_cid": "0cdf4316cd1e99c5bc1faf572ec66d80b4c237107576343e5dbb242770e4a564",
+    "binding": "172.30.198.20=>local-account",
+    "baseline": "own066033df8\u2026d80b; name equal to closed184row2, no table changes",
+    "entrypoint_history": "initial created CIDs refused before any process because image default entrypoint null; donor explicit/bin/bash restored in new CIDs; source/binary unchanged"
+  },
+  "requests": [
+    "inspect",
+    "capture",
+    "setup",
+    "task6",
+    "stop"
+  ],
+  "qualified_samples": [
+    "fresh-idle-0",
+    "A-idle-after-0",
+    "task6-prewrite"
+  ],
+  "error": "RuntimeError('native recipient refused: identity/source changed at 0x607cb1a0; no field resend')",
+  "exact_failed_reread": {
+    "kind": "words",
+    "address": 1618784672,
+    "expected": [
+      20870264,
+      4658,
+      4659,
+      1291157504,
+      804921446,
+      408
+    ],
+    "observed": [
+      20870264,
+      4658,
+      4662,
+      1291157504,
+      804921446,
+      408
+    ]
+  },
+  "interpretation": "interface object controller+9a0; only+8 changed4659\u21924662. Both+4/+8 initialized from native simulation clock; vtable/fullactor/payloadhandle+offset stayed equal in this comparison. Final coherence remained unqualified; no retroactive success.",
+  "cleanup": [
+    {
+      "stage": "typed-retirement",
+      "completed": true
+    },
+    {
+      "stage": "standard-native-close",
+      "completed": true
+    },
+    {
+      "stage": "closed-client",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 137,
+        "Error": "",
+        "StartedAt": "2026-11-03T01:26:01.83812602Z",
+        "FinishedAt": "2026-11-03T01:37:09.869064357Z"
+      }
+    },
+    {
+      "stage": "closed-server",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-11-03T01:26:01.713118802Z",
+        "FinishedAt": "2026-11-03T01:37:10.041295717Z"
+      }
+    }
+  ],
+  "all_owned_closed": true,
+  "archive": {
+    "host": "epyc2",
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/actor-performance-key9-577/actual577e/closed-runtime577e.tar.gz",
+    "sha256": "37d28302e07890ba1bb0a560cd70a2d291600044bfa38bc8060cbe08db0dd90b",
+    "members": 123,
+    "all_member_hashes_reread_equal": true,
+    "failed_member": "evidence/window577e/task6-active-0.json",
+    "full_report_member": "evidence/result577e.json",
+    "native_profile_log_member": "client/rpcs3/RPCS3.log"
+  },
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/actor-performance-key9-577/actual-wire577e.json",
+      "bytes": 8809,
+      "sha256": "bea9376633a8e990583231f645dd96543d6f8894578f86fca39c5b645d1c0ccf"
+    },
+    {
+      "path": ".d1/performance577e-stage/task6-active-0.json",
+      "bytes": 108825,
+      "sha256": "ae67c38e135582594761250c6e6320a72c3bdfba537c96611a6e0555f7ba7b64"
+    },
+    {
+      "path": ".d1/performance577e-stage/result577e.private.json",
+      "bytes": 437395,
+      "sha256": "605df24edd9244b40cd0d812848ff7886360015826e992cc7097254fdb56aac6"
+    }
+  ],
+  "next": "root-authorized finite577f retry only; no repeat field within this lifetime or record"
+}

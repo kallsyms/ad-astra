@@ -61,7 +61,7 @@ func TestSunlessCellFountsCheckpointColdResetAndEarnedExit(t *testing.T) {
 						life, err := readActivityLifetimeRecord(record.initialSensorRecord)
 						if err != nil || life.PhaseIndex != 0 || life.MapBubble != 0 ||
 							life.PhaseHash != authoredPhaseHash("pandora_block_goto_phase") ||
-							life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
+							life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
 							t.Fatal("Founts reset borrowed a later phase or spawn override", life, err)
 						}
 					}

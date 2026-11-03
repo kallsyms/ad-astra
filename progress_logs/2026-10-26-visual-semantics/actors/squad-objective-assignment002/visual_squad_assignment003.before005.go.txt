@@ -1,0 +1,165 @@
+package bap
+
+// Private single-field Refinery assignment experiment. It uses the ordinary
+// story projector/serialized writer and is absent from production source.
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"strings"
+	"time"
+)
+
+var squadAssignmentKey = StorySensorKey{0x4c63792c, 1, 24}
+
+func squadAssignmentRequest(request visualSemanticsProbeRequest) error {
+	if !strings.HasPrefix(request.CaseID, "ACTORS-SQUAD-ASSIGNMENT-") || request.Scope != "activity" ||
+		request.Domain != "squad" || request.Catalog != "devils-lair" || request.Registry != 0x4c63792c ||
+		request.Family != 1 || request.SensorName != "sq_objective_fallen01a" ||
+		len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+		return fmt.Errorf("exact private Refinery squad request required")
+	}
+	switch request.Action {
+	case "inspect", "capture", "restore":
+		if request.Field != "" || len(request.Value) != 0 {
+			return fmt.Errorf("read/restoration cannot replace another field")
+		}
+	case "publish":
+		if request.Field != "/ObjectiveAttachment" || !bytes.Equal(request.Value, []byte("3")) {
+			return fmt.Errorf("only the sole attachment3 treatment is permitted")
+		}
+	default:
+		return fmt.Errorf("unsupported assignment action")
+	}
+	return nil
+}
+
+func squadAssignmentScope(session *Session, core *selectedAccountCore) ([]byte, error) {
+	if session == nil || session.server == nil || session.server.RequireAuthentication || session.authenticatedAccountID != "" ||
+		session.registryAccountID() != "pair-leader" || len(session.server.LocalAccountBindings) != 1 ||
+		session.server.LocalAccountBindings["172.30.234.20"] != "pair-leader" || connectionHost(session.remote) != "172.30.234.20" ||
+		core == nil || session.activity == nil || session.activity.retired || session.selectedCore != core || !session.selectedCoreOwned ||
+		core.Catalog != "devils-lair" || core.Selection != devilsLairActivity ||
+		session.resourceJoinRole != SelectedAccountPrimaryStream || session.resourceJoinGeneration == 0 || session.resourceJoin == nil ||
+		core.Join.Identity.AccountKey != 0x400000001abad13f || core.Join.Identity.CharacterKey != 0x2000000021f35ec8 ||
+		session.resourceJoin.Identity != core.Join.Identity || session.resourceJoin.ServiceToken != core.Join.ServiceToken ||
+		core.Publication.loadPending() || !visualProbeReady(session, core) {
+		return nil, errStoryPublicationScope
+	}
+	wire := session.restorationWire()
+	playerKey := core.primaryPlayerSensorKey()
+	player := core.Senses[playerKey]
+	if wire.current.Index != 152 || wire.current.Ordinal != 152 ||
+		core.PlayerCharacterKey != core.Join.Identity.CharacterKey || player.Sensor != playerKey {
+		return nil, errStoryPublicationScope
+	}
+	state, ok := core.MissionAuthority[squadAssignmentKey].(SquadSensorState)
+	if !ok || state.Generation == nil || *state.Generation != 1 || state.AIObjective == nil ||
+		*state.AIObjective != (SensorReference{0x4c63792c, 3, 22}) || state.DesiredMemberCounts == nil ||
+		len(*state.DesiredMemberCounts) != 2 || (*state.DesiredMemberCounts)[0] != 5 || (*state.DesiredMemberCounts)[1] != 0 ||
+		state.Unknown68 == nil || *state.Unknown68 != 6 || state.ObjectiveAttachment == nil ||
+		(*state.ObjectiveAttachment != 3 && *state.ObjectiveAttachment != 4) {
+		return nil, errStoryPublicationScope
+	}
+	if _, err := state.record(false); err != nil {
+		return nil, err
+	}
+	// Other same-registry squads/objective policies and the ordinary lifetime
+	// remain captured. Native movement, requests and sensed feedback may evolve.
+	held := map[string]missionSensorState{}
+	for key, sibling := range core.MissionAuthority {
+		if key != squadAssignmentKey && key.Key == 0x4c63792c && (key.Variant == 1 || key.Variant == 3) {
+			held[fmt.Sprintf("%08x:%d:%d", key.Key, key.Variant, key.Index)] = sibling
+		}
+	}
+	life := core.MissionAuthority[core.lifetimeSensorKey()]
+	if len(held) == 0 || life == nil {
+		return nil, fmt.Errorf("held squad/objective/lifetime authority is absent")
+	}
+	held["lifetime"] = life
+	return json.Marshal(held)
+}
+
+func squadAssignmentState(blob []byte, step int) (SquadSensorState, error) {
+	var state SquadSensorState
+	if err := visualProbeDecode(blob, &state); err != nil {
+		return state, err
+	}
+	if step < 0 || step > 2 || state.ObjectiveAttachment == nil || *state.ObjectiveAttachment != 4 {
+		return state, fmt.Errorf("captured attachment4 and finite assignment sequence required")
+	}
+	attachment := int32(4)
+	if step == 1 {
+		attachment = 3
+	}
+	state.ObjectiveAttachment = &attachment
+	return state, nil
+}
+
+func squadAssignmentNext(baseline visualProbeBaseline, before []byte, request visualSemanticsProbeRequest) (SquadSensorState, error) {
+	if baseline.AssignmentBlocked || baseline.AssignmentStep >= 2 {
+		return SquadSensorState{}, fmt.Errorf("assignment finished or publication uncertain; no retry")
+	}
+	beforeState, err := squadAssignmentState(baseline.State, baseline.AssignmentStep)
+	if err != nil {
+		return SquadSensorState{}, err
+	}
+	expected, err := json.Marshal(beforeState)
+	if err != nil || !bytes.Equal(expected, before) {
+		return SquadSensorState{}, fmt.Errorf("exact assignment predecessor changed")
+	}
+	if baseline.AssignmentStep == 0 {
+		if request.Action != "publish" || request.Field != "/ObjectiveAttachment" || !bytes.Equal(request.Value, []byte("3")) {
+			return SquadSensorState{}, fmt.Errorf("one attachment3 publication required")
+		}
+	} else if request.Action != "restore" {
+		return SquadSensorState{}, fmt.Errorf("only captured attachment restoration is permitted")
+	}
+	return squadAssignmentState(baseline.State, baseline.AssignmentStep+1)
+}
+
+type squadAssignmentGuard struct {
+	Base           visualProbePublicationGuard
+	Before         [32]byte
+	Prepared       [32]byte
+	Held           [32]byte
+	preparedPassed *bool
+}
+
+func newSquadAssignmentGuard(baseline visualProbeBaseline, before []byte, desired SquadSensorState, deadline int64) (squadAssignmentGuard, error) {
+	if deadline <= time.Now().UnixMilli() || baseline.Key != squadAssignmentKey || len(baseline.AssignmentHeld) == 0 {
+		return squadAssignmentGuard{}, fmt.Errorf("exact assignment capture and unexpired deadline required")
+	}
+	prepared, err := json.Marshal(desired)
+	if err != nil {
+		return squadAssignmentGuard{}, err
+	}
+	return squadAssignmentGuard{Base: visualProbePublicationGuard{Baseline: baseline, DeadlineUnixMilli: deadline},
+		Before: sha256.Sum256(before), Prepared: sha256.Sum256(prepared), Held: sha256.Sum256(baseline.AssignmentHeld), preparedPassed: new(bool)}, nil
+}
+
+// Only the normal serialized projector/writer may observe predecessor then
+// committed state. A stale frozen retry cannot authorize the predecessor again.
+func (guard squadAssignmentGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if err := guard.Base.validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	held, err := squadAssignmentScope(session, core)
+	if err != nil || sha256.Sum256(held) != guard.Held {
+		return errStoryPublicationScope
+	}
+	current, err := json.Marshal(core.MissionAuthority[squadAssignmentKey])
+	if err != nil {
+		return err
+	}
+	digest := sha256.Sum256(current)
+	if !*guard.preparedPassed && digest == guard.Before {
+		return nil
+	}
+	if digest == guard.Prepared {
+		*guard.preparedPassed = true
+		return nil
+	}
+	return errStoryPublicationScope
+}

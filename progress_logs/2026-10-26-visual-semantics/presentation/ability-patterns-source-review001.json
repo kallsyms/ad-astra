@@ -1,0 +1,210 @@
+{
+  "scope": "SOURCE/OFFLINE only; no Go edit/build/runtime/status promotion",
+  "field": "equipment::investment.TalentStep.AbilityPatterns",
+  "source_id": "sym_22b8a5d4bb3a0b02f49e31d2",
+  "source_role": "Each entry is the signed installed pattern byte at +11 of a16-byte native property ability record. Selected node/step/ability and active-step state resolve an entry; ordinary equipped metadata publishes its value into the five World pattern records. Static catalogue definition remains held.",
+  "reused_root185": {
+    "review": "../equipment/world-grenade-pattern-root-independent-review001.json",
+    "review_sha256": "576d529da4a96a9d884665cb9fe427eacc29280a6a45fa14463f36e35ec559a4",
+    "accepted_only": "World slot0 patterns32\u219223\u219232 cause Flashbang/Pulse/Flashbang ordinary L2 effects. Values5/8 are not this accepted control.",
+    "catalog_status": "Root185 explicitly source association only; this follow-up does not upgrade it from a direct World override or item-only failed application.",
+    "item_only_limit": "Standalone item Abilities15\u219216\u219215 retained activeWorld32; no B throw or item-field causality."
+  },
+  "installed_input": {
+    "source": "v2/internal/investment/testdata/talent_activation_sources.json",
+    "source_sha256": "aa304fc4a377daf2f9dd00c76c254024c4bd7c1ef484b984fd56f1e8660be945",
+    "grid_tag": "80a631f2",
+    "grid_hash": 4027063972,
+    "grid_index": 132,
+    "native_bytes": 7792,
+    "native_sha256": "42a736143083470b4c643f69d9f15a3dda4cc6be2140b832aa50a6ccc0da7e84",
+    "rows": [
+      {
+        "node_index": 15,
+        "public_label": "Flashbang Grenade",
+        "label_source": "../equipment/re-talent-gameplay-consumer001/source-review001.json candidate_definition; pinned public manifest3ce3f398\u2026ee262",
+        "node_offset": 588,
+        "raw_node_hex": "a0c4f60f00000000000000000000000100000ef400000000000000002305c3b400000000",
+        "same_set_hash": "2305c3b4",
+        "step_count": 1,
+        "variable_index": -1,
+        "step_offset": 4448,
+        "property_count": 1,
+        "property_index": 0,
+        "property_offset": 4544,
+        "ability_offset": 4608,
+        "raw_ability16_hex": "811c9dc5ff000000ffffff2000000000",
+        "pattern_signed_byte": 32,
+        "slot_signed_byte": 0,
+        "catalog_abilities": [
+          [
+            0,
+            0
+          ]
+        ],
+        "catalog_patterns": [
+          32
+        ],
+        "catalog_passive_perks": [
+          208
+        ],
+        "current_upgrade_minimumXP": 900
+      },
+      {
+        "node_index": 16,
+        "public_label": "Pulse Grenade",
+        "label_source": "../equipment/re-talent-gameplay-consumer001/source-review001.json candidate_definition; pinned public manifest3ce3f398\u2026ee262",
+        "node_offset": 624,
+        "raw_node_hex": "31ca211f00000000000000000000000100000fc000000000000000002305c3b400000000",
+        "same_set_hash": "2305c3b4",
+        "step_count": 1,
+        "variable_index": -1,
+        "step_offset": 4688,
+        "property_count": 1,
+        "property_index": 0,
+        "property_offset": 4784,
+        "ability_offset": 4848,
+        "raw_ability16_hex": "811c9dc5ff000000ffffff1700000000",
+        "pattern_signed_byte": 23,
+        "slot_signed_byte": 0,
+        "catalog_abilities": [
+          [
+            0,
+            0
+          ]
+        ],
+        "catalog_patterns": [
+          23
+        ],
+        "catalog_passive_perks": [],
+        "current_upgrade_minimumXP": 31000
+      }
+    ],
+    "modulo": "Both are deterministic Variable=-1/PropertyCount1, property0. No Rolls mutation or numeric sweep is relevant."
+  },
+  "ordinary_route": {
+    "request": "Session.handleTalentNodeUpgrade parses generated0321/0322 owned key+biased node;0322 sets SwitchOnly.",
+    "current_refusal": "db.UpgradeItemTalent calls qualified relic branch first, then unconditionally refuses SwitchOnly for remaining subclasses. Current normal0321 changes Nodes/Abilities only when requested Nodes byte==0; an already nonzero request succeeds without reselection.",
+    "publication": "Successful normal talent action calls pushAPIInventory\u2192BuildAPIInventoryUpdate/BuildQuestInventoryUpdate and projectStoredWorldMetadata, then normal World Role1 CharacterState publication. ActiveAbilityPatterns reads acquired/active Nodes + selected triple + deterministic property; it does not consult the UI label.",
+    "missing_normal_contrast": "No ordinary Flashbang\u2194Pulse switch is executable under current subclass0322 policy. No private switch/World override should be added just for audit.",
+    "actual_selector_evidence": "Native00c57104\u219200c56f20\u219200c55244 same-set Swap classifier applies to grenade set[1,15,16]. Prior actual retail0322 witnesses are separate passive sets, not a captured grenade-specific UI action. Confirm actual grenade UI opcode against a normal single-active fixture before claiming that action; do not infer it solely from requested test bytes."
+  },
+  "prior_independent_support": {
+    "source_review": "../equipment/talent-nodes-source-root-review002.json",
+    "source_review_sha256": "9ad246e8ae58093e7e33bbefb0bfb8ce545ef82d5ef6a46f5063091f8ff2a626",
+    "worker_review": "progress_logs/2026-10-26-visual-semantics/equipment/re-talent-nodes-001/same-set-policy-review002.json",
+    "worker_review_sha256": "4dcdd7e6b7ec2ae6756f381b10047fd8f0f8f083f3ae46f2762f659cb1b287f8",
+    "actual_retail_witnesses": [
+      {
+        "frame": 45126,
+        "payload": "032260000019d42416a99b00",
+        "context": 883,
+        "success_frame": 45129,
+        "node_changes": [
+          [
+            25,
+            1,
+            0
+          ],
+          [
+            27,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "frame": 51732,
+        "payload": "032260000019d42416a99600",
+        "context": 936,
+        "success_frame": 51736,
+        "node_changes": [
+          [
+            8,
+            1,
+            0
+          ],
+          [
+            22,
+            0,
+            1
+          ]
+        ]
+      }
+    ],
+    "finding": "Genuine deliberate unsupported subclass switching already source-qualified; parser/transport is not the failure."
+  },
+  "fixture_correction": {
+    "root185_both_nonzero": "Nodes15=1 and16=1 was disclosed preparation but later exact same-set review withdrew ordinary-legality assumption. It is not a safe ordinary switch baseline or durable purchase-history model.",
+    "intended_bounded_baseline": "One active member in set0x2305c3b4: Flashbang15=1,other1/16=0,Abilities0=[15,0,0],XP0\u226531000 and source prerequisites held. Pulse selects16 and clears15; reverse selects15 and clears16. Other sets/XP/Rolls/item identity remain fixed.",
+    "normal_coeffects": "Flashbang step declares passive208 while Pulse declares none. Clearing the old node changes the subclass ActivePassivePerks contribution as well as slot0 pattern; full World delta must be derived and recorded, not forced to a sole pattern difference. Duplicate perk208 from another equipped item could mask its aggregate removal; qualify actual whole build."
+  },
+  "minimal_production_fix_proposal": {
+    "status": "Not implemented or authorized by this receipt",
+    "reuse": "Extend existing ordinary UpgradeItemTalent transaction and receipt path, existing0322 parser and pushAPIInventory; no private route or World setter.",
+    "bounded_domain": "Source-declared deterministic free single-step same-set subclass nodes. Begin exact Striker grenade15/16 if broader activation/cost proof is unavailable. Require exact owned item/grid/progression/XP/prerequisites and one active same-set member; reject ambiguous both-nonzero state.",
+    "metadata_gap": "Current TalentNode catalogue omits its own set hash/member list; TalentNodeUpgradePolicy.RequiredNodeSetHash describes prerequisites and MUST NOT be repurposed as exclusivity. Derive exact own-set membership from native node+1c, as existing qualified relic ExclusiveNodes policy does for its separate domain.",
+    "mutation": "Within existing lock/transaction/receipt, clear only old active sibling(s) under the explicitly qualified set contract, set target native step state, update only ability triples declared by the target and remove stale selected entries from that set. Preserve every unrelated node/roll/XP and existing receipt/idempotency semantics. Do not globally rewrite0321 purchase behavior or silently normalize inconsistent fixtures.",
+    "publication": "Use unchanged ordinary item+World publisher after successful store mutation; no direct derived-pattern write."
+  },
+  "meaningful_future_checks": [
+    "Replay actual retained retail0322 requests through real handler/store/generated completion with exact owned catalogue; compare the complete native Nodes vectors to the independent captured old-clear/new-set results, not a generated mirror.",
+    "For grenade15\u219416, independent native16-byte property rows above predict selected pattern32\u219423. Capture actual ordinary UI request first; then decode complete item and World outputs plus UI selection/title and materialized pattern. No private World override.",
+    "Verify XP/ownership/grid/same-set invalid and ambiguous-active cases refuse without mutation, idempotent same-request replay returns current projection without clearing another set, and source/final earned/history/item siblings stay held.",
+    "Full ordinary World output may change native pattern and passive208 contribution together. Preserve that joint normal operation and do not assert isolated AbilityPatterns causality from derived output alone."
+  ],
+  "disposition": "Existing185 closes supporting World consumer and source association only. Current normal-switch feature is the concrete prerequisite; no new GPU session is justified for AbilityPatterns until ordinary operation is source-qualified/supported. A later ordinary source/UI/wire observation may verify this field role without mutating the static catalogue.",
+  "source_files": [
+    {
+      "path": "v2/internal/investment/talents.go",
+      "sha256": "9ed93ce1448cfaf6f12a533a69a5970bbae07f241d0f210ef6b67721e94966d6",
+      "bytes": 6176
+    },
+    {
+      "path": "v2/internal/bap/stored_metadata.go",
+      "sha256": "4c8e6a4cc78f82ef0452ede52db6384d174d7264ba465fb3d8ed89068a0c0dd1",
+      "bytes": 5493
+    },
+    {
+      "path": "v2/internal/bap/talent_upgrade.go",
+      "sha256": "243bbb1efa97d7e2789ee11eafdae6c38cf632aece726e40e8ee76a8709fb06d",
+      "bytes": 3654
+    },
+    {
+      "path": "v2/internal/db/talent_upgrades.go",
+      "sha256": "c3e6ef12d480c23549ac06bc422ae3d6329d895b5b0b08f76015c3a22612e093",
+      "bytes": 8733
+    },
+    {
+      "path": "v2/internal/bap/api_inventory.go",
+      "sha256": "be10f93a6b2fd43a8d64235378006d7cbb2e3a6ac0804ab5751d809e3d0781c3",
+      "bytes": 7231
+    },
+    {
+      "path": "v2/internal/investment/talent_upgrades.go",
+      "sha256": "8cb34466d6fb57605e3db8181353cfe5cb47ebcf79ce9bd47c9f0aa7fd525366",
+      "bytes": 3514
+    },
+    {
+      "path": "v2/internal/investment/talent_grids.json",
+      "sha256": "53a732ad581f33fd7c4c379705150b86baf971a130fb8a5ece2130600f9c7ac5",
+      "bytes": 2725652
+    },
+    {
+      "path": "v2/internal/investment/talent_node_upgrades.json",
+      "sha256": "14fc46ba207b38cf33c497b5e53bcc83a14a17f2851626b2e9353f2815abdcac",
+      "bytes": 11694
+    },
+    {
+      "path": "v2/internal/investment/testdata/talent_activation_sources.json",
+      "sha256": "aa304fc4a377daf2f9dd00c76c254024c4bd7c1ef484b984fd56f1e8660be945",
+      "bytes": 100817
+    },
+    {
+      "path": "tools/generate_import_talent_catalog.py",
+      "sha256": "913962a9da3c983525b701d2c477164783cd3639bee33abed64956fe8f153bea",
+      "bytes": 4318
+    }
+  ],
+  "created": 1793273310.2673512
+}

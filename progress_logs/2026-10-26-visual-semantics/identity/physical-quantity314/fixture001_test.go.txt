@@ -1,0 +1,232 @@
+package bap
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"strconv"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+const quantityQuest314 = "6f53ca7150de903c"
+
+func quantityCopy314(t *testing.T, source, target string) {
+	t.Helper()
+	input, err := os.Open(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer input.Close()
+	output, err := os.OpenFile(target, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := io.Copy(output, input); err != nil {
+		t.Fatal(err)
+	}
+	if err := output.Close(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func quantityProgress314(t *testing.T, store *db.Store, cid string) db.QuestProgress {
+	t.Helper()
+	rows, err := store.ListQuestProgress(t.Context(), cid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, row := range rows {
+		if row.RuntimeKeyHex == quantityQuest314 {
+			if row.Definition.RawKind != 39118 || row.Definition.Objectives[0].Hash != 2309900462 || row.Definition.Objectives[0].Target != 100 {
+				t.Fatal("retained Scattered Pack identity changed")
+			}
+			return row
+		}
+	}
+	t.Fatal("retained earned quest is absent")
+	return db.QuestProgress{}
+}
+
+func quantityMessages314(messages []outboundMessage) []map[string]any {
+	rows := make([]map[string]any, 0, len(messages))
+	for _, message := range messages {
+		rows = append(rows, map[string]any{
+			"id": message.msgID, "context": message.context,
+			"payload_hex": hex.EncodeToString(message.payload),
+			"sha256":      fmt.Sprintf("%x", sha256.Sum256(message.payload)),
+		})
+	}
+	return rows
+}
+
+func TestPhysicalQuantity314(t *testing.T) {
+	donor, output := os.Getenv("D1_QUANTITY314_DONOR"), os.Getenv("D1_QUANTITY314_OUTPUT")
+	if donor == "" || output == "" {
+		t.Skip("private immutable donor/output required")
+	}
+	raw, err := os.ReadFile(donor)
+	if err != nil || fmt.Sprintf("%x", sha256.Sum256(raw)) != "5ced4bb7b19a06a1fe44bf5e71906d9c45b09dacea136572f0ef440554fe3f46" {
+		t.Fatal("immutable earned native4 donor changed", err)
+	}
+	if err := os.MkdirAll(output, 0700); err != nil {
+		t.Fatal(err)
+	}
+	ready := filepath.Join(output, "ready-runtime.sqlite")
+	quantityCopy314(t, donor, ready)
+	// Normal migrations and cold catalog loading precede the operation timeout.
+	root, err := db.Open(t.Context(), ready, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	view, err := root.WithAccount(t.Context(), "generated-destination")
+	if err != nil {
+		t.Fatal(err)
+	}
+	account, character, err := view.SelectedAccount(t.Context())
+	if err != nil || character.ID != "generated-destination:titan-light8" || character.RuntimeKeyHex != "2000000011f35ec8" {
+		t.Fatal("retained selected account/character changed", err)
+	}
+	before := quantityProgress314(t, view, character.ID)
+	if before.Values[0] != 4 || before.ObjectivesComplete {
+		t.Fatal("fixture must retain actual earned4/100, without regrant or counter edit", before)
+	}
+	policies := investment.QuestLootDropPolicies()
+	if len(policies) != 1 || policies[0].ID != "scattered-pack-shiplinks-vandal" || policies[0].Item.Quantity != 1 || policies[0].Item.RawKind != 35893 {
+		t.Fatal("private immutable quantity1 policy differs", policies)
+	}
+	if err := root.Close(); err != nil {
+		t.Fatal(err)
+	}
+	oraclePath := filepath.Join(output, "oracle.sqlite")
+	quantityCopy314(t, ready, oraclePath)
+	root, err = db.Open(t.Context(), oraclePath, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	store, err := root.WithAccount(t.Context(), account.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	request, _ := capturedVenusVandalKill(t)
+	activity, primary, world := auxiliaryShiplinkWorld(t, request)
+	parent, err := strconv.ParseUint(account.ParentKeyHex, 16, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, stream := range []*Session{primary, world} {
+		stream.selectedCore.Join.Identity.AccountKey = parent
+		stream.selectedCore.combatAdmissionIdentity = missionCombatAdmissionIdentity(stream.selectedCore.Join)
+	}
+	activity.id, activity.owner = "quantity314-offline-venus", account.ID+"/"+character.ID
+	if err := game.CreateUnscriptedActivityWithHash(t.Context(), activity.id, activity.owner, activity.kind, venusPatrolActivity.ActivityHash, store); err != nil {
+		t.Fatal(err)
+	}
+	registry := NewRegistry()
+	server := &Server{Store: store, Registry: registry}
+	main := &Session{id: "quantity314-main", role: "main", server: server, activity: activity, outbound: make(chan outboundBatch, 8)}
+	registry.mainSessions = map[string]map[string]*Session{"host:": {main.id: main}}
+	primary.server, world.server, world.resourceJoinGeneration = server, server, 1
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	drop := runShiplinkMutation(t, ctx, main, func() error { return activity.input(ctx, world, request) })
+	if current := quantityProgress314(t, store, character.ID); current.Values[0] != 4 {
+		t.Fatal("kill alone changed the collection credit", current)
+	}
+	lifetime, valid := activity.currentQuestLootLifetime(0x2000000011f35ec8)
+	state, err := store.ListQuestLootState(ctx, account.ID, character.ID, activity.id, lifetime)
+	if !valid || err != nil || len(state.Slots) != 1 || state.Counter != 4 {
+		t.Fatal("fresh ordinary allocation did not retain counter3 and add one new identity", state, err)
+	}
+	allocation := state.Slots[0]
+	if allocation.Quantity != 1 || allocation.RawKind != 35893 || allocation.Category != 5 || allocation.AllocationID != 3 {
+		t.Fatal("private policy/binding quantity is incoherent", allocation)
+	}
+	var bindingJSON string
+	if err := store.DB().QueryRowContext(ctx, `SELECT binding_json FROM quest_loot_allocations WHERE character_id=? AND allocation_id=?`, character.ID, allocation.AllocationID).Scan(&bindingJSON); err != nil {
+		t.Fatal(err)
+	}
+	var binding map[string]any
+	if err := json.Unmarshal([]byte(bindingJSON), &binding); err != nil {
+		t.Fatal(err)
+	}
+	if binding["quest_key"] != quantityQuest314 || binding["policy_id"] != policies[0].ID || binding["policy_version"] != policies[0].DefinitionVersion {
+		t.Fatal("allocation did not bind the exact retained quest and current private policy")
+	}
+	var pickup SchemaBitWriter
+	pickup.WriteUint(uint64(GeneratedTokenLootPickup), 16)
+	pickup.WriteUint(6, 4)
+	pickup.WriteUint(uint64(uint32(allocation.SourceSerial)^0x80000000), 32)
+	pickup.WriteUint(allocation.SourceCharacter, 64)
+	pickup.WriteUint(uint64(uint32(allocation.AllocationID)^0x80000000), 32)
+	// A changed binding cannot borrow quantity4 from the historical policy.
+	badBinding := append([]byte(nil), []byte(bindingJSON)...)
+	var bad map[string]any
+	if err := json.Unmarshal(badBinding, &bad); err != nil {
+		t.Fatal(err)
+	}
+	bad["allocation"].(map[string]any)["quantity"] = float64(4)
+	badBinding, err = json.Marshal(bad)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.DB().ExecContext(ctx, `UPDATE quest_loot_allocations SET binding_json=? WHERE character_id=? AND allocation_id=?`, string(badBinding), character.ID, allocation.AllocationID); err != nil {
+		t.Fatal(err)
+	}
+	denied := runShiplinkMutation(t, ctx, main, func() error {
+		return main.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 31400, Payload: pickup.Bytes()})
+	})
+	if len(denied) != 1 || denied[0].msgID != MsgGeneratedResponse || newBubbleReader(denied[0].payload[4:]).u(4) != 2 || quantityProgress314(t, store, character.ID).Values[0] != 4 {
+		t.Fatal("quantity4 binding bypassed the quantity1 policy")
+	}
+	if _, err := store.DB().ExecContext(ctx, `UPDATE quest_loot_allocations SET binding_json=? WHERE character_id=? AND allocation_id=?`, bindingJSON, character.ID, allocation.AllocationID); err != nil {
+		t.Fatal(err)
+	}
+	picked := runShiplinkMutation(t, ctx, main, func() error {
+		return main.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 31401, Payload: pickup.Bytes()})
+	})
+	if len(picked) != 2 || picked[0].msgID != MsgResourceList || picked[1].msgID != MsgGeneratedResponse || len(picked[1].payload) != 25 || newBubbleReader(picked[1].payload[4:]).u(4) != 1 {
+		t.Fatal("ordinary0259 did not publish then complete exactly once")
+	}
+	after := quantityProgress314(t, store, character.ID)
+	if after.Values[0] != 5 || after.Revision != before.Revision+1 || after.ObjectivesComplete {
+		t.Fatal("single quantity1 pickup must credit retained4→5 only", before, after)
+	}
+	cleared, err := store.ListQuestLootState(ctx, account.ID, character.ID, activity.id, lifetime)
+	if err != nil || len(cleared.Slots) != 1 || cleared.Slots[0].RawKind != -1 || cleared.Slots[0].Quantity != 0 {
+		t.Fatal("ordinary pickup did not retire its own allocation", cleared, err)
+	}
+	proof := map[string]any{
+		"id": "physical-quantity314-offline-oracle001", "offline_only": true,
+		"account_id": account.ID, "character_id": character.ID, "character_key": character.RuntimeKeyHex,
+		"class": character.Class, "level": character.Level, "light": character.Light,
+		"quest_key": quantityQuest314, "policy": policies[0], "before_values": before.Values, "after_values": after.Values,
+		"before_revision": before.Revision, "after_revision": after.Revision,
+		"allocation": allocation, "allocation_binding_sha256": fmt.Sprintf("%x", sha256.Sum256([]byte(bindingJSON))),
+		"lifetime_sha256":    fmt.Sprintf("%x", sha256.Sum256([]byte(lifetime))),
+		"pickup_payload_hex": hex.EncodeToString(pickup.Bytes()),
+		"phases":             []map[string]any{{"name": "drop", "messages": quantityMessages314(drop)}, {"name": "mismatched_binding_refused", "messages": quantityMessages314(denied)}, {"name": "pickup1", "messages": quantityMessages314(picked)}},
+		"runtime_fixture":    ready, "oracle_only_final_db": oraclePath,
+		"limits": "Captured old kill is an offline source-compatibility fixture. Live trial still requires a fresh real death/allocation/pickup; no runtime replay or counter edit.",
+	}
+	encoded, err := json.MarshalIndent(proof, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(output, "producer001.json"), append(encoded, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := root.Close(); err != nil {
+		t.Fatal(err)
+	}
+}

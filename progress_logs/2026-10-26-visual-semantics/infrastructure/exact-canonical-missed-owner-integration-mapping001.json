@@ -1,0 +1,478 @@
+{
+  "id": "exact-canonical-missed-owner-integration-mapping001",
+  "created_utc": "2026-10-31T17:15:26.213871+00:00",
+  "status": "proposed_owner_status_repairs_for_root_review",
+  "scope": "Existing accepted exact canonical case IDs with explicitly still-pending owner statuses. Count root250 repaired separately. This excludes custom qualified status strings and runtime result rows already normalized by the existing merger; those are not missed integrations. Baseline master already recognizes these22 exact canonical acceptances, so no new experiment, source acceptance or master positive count is inferred.",
+  "counts": {
+    "environment": 5,
+    "equipment": 6,
+    "presentation": 11
+  },
+  "entries": [
+    {
+      "owner_pointer": "environment/inventory.json#/diagnostic_tool_keys/14",
+      "case_id": "environment::ENV.TOOL.actor_snapshot.angles",
+      "explicit_owner_reported_statuses": [
+        "not-run"
+      ],
+      "original_reviews": [
+        {
+          "line": 2,
+          "review_id": "root-environment-camera-001",
+          "status": "verified-causal",
+          "verified_scope": "Guarded diagnostic yaw/pitch input in radians, following camera mode0: positive yaw pans left; positive pitch looks down; reversed inputs and baseline restoration produce corresponding views. Measured forward vector agrees with independent angle conversion.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:2 not_claimed/source_coverage_limit"
+        }
+      ],
+      "strength_proposed": "verified-causal",
+      "later_same_canonical_nonpositive_review_lines": [],
+      "scope_limit": "Recognize only exact original accepted contexts/values/operations. Keep all other old claims and consumer/member obligations open. No new experiment or acceptance.",
+      "repair_class": "diagnostic_tool_only_no_required_field_coverage"
+    },
+    {
+      "owner_pointer": "environment/inventory.json#/diagnostic_tool_keys/6",
+      "case_id": "environment::ENV.TOOL.pose_snapshot.forward",
+      "explicit_owner_reported_statuses": [
+        "not-run"
+      ],
+      "original_reviews": [
+        {
+          "line": 2,
+          "review_id": "root-environment-camera-001",
+          "status": "verified-causal",
+          "verified_scope": "Guarded diagnostic yaw/pitch input in radians, following camera mode0: positive yaw pans left; positive pitch looks down; reversed inputs and baseline restoration produce corresponding views. Measured forward vector agrees with independent angle conversion.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:2 not_claimed/source_coverage_limit"
+        }
+      ],
+      "strength_proposed": "verified-causal",
+      "later_same_canonical_nonpositive_review_lines": [],
+      "scope_limit": "Recognize only exact original accepted contexts/values/operations. Keep all other old claims and consumer/member obligations open. No new experiment or acceptance.",
+      "repair_class": "diagnostic_tool_only_no_required_field_coverage"
+    },
+    {
+      "owner_pointer": "equipment/historical-semantic-cases.json#/cases/0",
+      "case_id": "equipment::equipment.native.talent.native111.menu_acquisition_historical",
+      "explicit_owner_reported_statuses": [
+        "not-run"
+      ],
+      "original_reviews": [
+        {
+          "line": 53,
+          "review_id": "root-equipment-native111-menu-historical",
+          "status": "verified-observational",
+          "verified_scope": "Historical Striker grid132 native purchases15\u21920\u219220 jointly change acquired Nodes and selected Abilities tuples and display acquired Flashbang/Lift/Fist menu icons while XP stays fixed.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:53 not_claimed/source_coverage_limit"
+        }
+      ],
+      "strength_proposed": "verified-observational",
+      "later_same_canonical_nonpositive_review_lines": [],
+      "scope_limit": "Recognize only exact original accepted contexts/values/operations. Keep all other old claims and consumer/member obligations open. No new experiment or acceptance.",
+      "repair_class": "exact_canonical_already_accepted_owner_status_repair"
+    },
+    {
+      "owner_pointer": "equipment/historical-semantic-cases.json#/cases/1",
+      "case_id": "equipment::equipment.native.quest_loot.native4.shiplink_historical",
+      "explicit_owner_reported_statuses": [
+        "not-run"
+      ],
+      "original_reviews": [
+        {
+          "line": 54,
+          "review_id": "root-equipment-native4-shiplink-historical",
+          "status": "verified-observational",
+          "verified_scope": "Historical real Venus Vandal kill produces a physical Shiplink allocation; a real0259 pickup jointly disables that slot and publishes the original quest's4/100 counter observation.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:54 not_claimed/source_coverage_limit"
+        }
+      ],
+      "strength_proposed": "verified-observational",
+      "later_same_canonical_nonpositive_review_lines": [],
+      "scope_limit": "Recognize only exact original accepted contexts/values/operations. Keep all other old claims and consumer/member obligations open. No new experiment or acceptance.",
+      "repair_class": "exact_canonical_already_accepted_owner_status_repair"
+    },
+    {
+      "owner_pointer": "environment/inventory.json#/declared_enum_values/9",
+      "case_id": "environment::ENV.ENUM.ActivityLifetimePhase.ActivityLifetimeResults",
+      "explicit_owner_reported_statuses": [
+        "not-run"
+      ],
+      "original_reviews": [
+        {
+          "line": 112,
+          "review_id": "root-presentation-stats011-results-enum",
+          "status": "verified-observational",
+          "verified_scope": "Prepared F16 Results phase7 with PhaseIndex3, its parameter and canonical F17 accompanies the native Activity Rewards page. This verifies the named Results presentation value observationally within the disclosed fixture.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:112 not_claimed/source_coverage_limit"
+        },
+        {
+          "line": 175,
+          "review_id": "root-environment-lifetime-phase002",
+          "status": "verified-causal",
+          "verified_scope": "Disclosed fixed Restoration HUD fixture: completeF16 Phase3\u21927\u21923 changes responsivefirstperson\u2192Advancement ResultsUI\u2192responsive same-ownerfirstperson; all otherF16fields and nativeF17 held, ordinaryF15ticks advance.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:175 not_claimed/source_coverage_limit"
+        }
+      ],
+      "strength_proposed": "verified-causal",
+      "later_same_canonical_nonpositive_review_lines": [],
+      "scope_limit": "Recognize only exact original accepted contexts/values/operations. Keep all other old claims and consumer/member obligations open. No new experiment or acceptance.",
+      "repair_class": "exact_canonical_already_accepted_owner_status_repair"
+    },
+    {
+      "owner_pointer": "equipment/historical-semantic-cases.json#/cases/2",
+      "case_id": "equipment::equipment.native.quest.objective_counters_historical",
+      "explicit_owner_reported_statuses": [
+        "not-run"
+      ],
+      "original_reviews": [
+        {
+          "line": 136,
+          "review_id": "root-equipment-quest-counter-historical001",
+          "status": "verified-causal",
+          "verified_scope": "Historical Essential Elements ordered objective-value vector: same-item root6 values1/0\u21922/50 visibly change MaterialsGathered1/10\u21922/10 and ArcAbilityKills0%\u219210%. The later measured2/50 delta changes root6 only after transmitted root5 was all-1. This is a scoped historical paired-counter control, not a current-projector trial.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:136 not_claimed/source_coverage_limit"
+        }
+      ],
+      "strength_proposed": "verified-causal",
+      "later_same_canonical_nonpositive_review_lines": [],
+      "scope_limit": "Recognize only exact original accepted contexts/values/operations. Keep all other old claims and consumer/member obligations open. No new experiment or acceptance.",
+      "repair_class": "exact_canonical_already_accepted_owner_status_repair"
+    },
+    {
+      "owner_pointer": "environment/inventory.json#/production_fields/13",
+      "case_id": "environment::ENV.FIELD.GlobalActivityState.WorldServerTime",
+      "explicit_owner_reported_statuses": [
+        "not-run"
+      ],
+      "original_reviews": [
+        {
+          "line": 154,
+          "review_id": "root-environment-worldtime-cold001",
+          "status": "verified-observational",
+          "verified_scope": "Cold Tower WorldServerTime A/B/A2 produces the predicted quarter-cycle native phase displacement and visible day/night/day correspondence. Natural scene seeds differ; held-seed causal design failed.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:154 not_claimed/source_coverage_limit"
+        }
+      ],
+      "strength_proposed": "verified-observational",
+      "later_same_canonical_nonpositive_review_lines": [],
+      "scope_limit": "Recognize only exact original accepted contexts/values/operations. Keep all other old claims and consumer/member obligations open. No new experiment or acceptance.",
+      "repair_class": "exact_canonical_already_accepted_owner_status_repair"
+    },
+    {
+      "owner_pointer": "presentation/inventory.json#/fields/67",
+      "case_id": "presentation::DirectorSelection.ActivityType",
+      "explicit_owner_reported_statuses": [
+        "not_run"
+      ],
+      "original_reviews": [
+        {
+          "line": 156,
+          "review_id": "root-director-activity-types001",
+          "status": "verified-observational",
+          "verified_scope": "Seven exact named category/activity-hash pairs are observed in original client selections, acknowledged on matching connection/context, and associated with same-run activity cards or cinematic frames. Five current-audit contexts and two historical cinematic contexts; not category-only causality.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:156 not_claimed/source_coverage_limit"
+        },
+        {
+          "line": 158,
+          "review_id": "root-director-playlist002",
+          "status": "verified-observational",
+          "verified_scope": "Actual unlocked Vanguard Legacy Strike Playlist card/green Launch corresponds to original client subtype4 selection ActivityHash2819394450 and ActivityType2889152536. Field/enum-name observation only; launch rejected before activity admission.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:158 not_claimed/source_coverage_limit"
+        },
+        {
+          "line": 159,
+          "review_id": "root-director-nightfall003",
+          "status": "verified-observational",
+          "verified_scope": "Ordinary Weekly NightfallStrike tooltip and VanguardNightfall green Launch correspond to original C2A selection hash1749151224/type575572995. Exact category/card observation, not successful Nightfall admission.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:159 not_claimed/source_coverage_limit"
+        }
+      ],
+      "strength_proposed": "verified-observational",
+      "later_same_canonical_nonpositive_review_lines": [],
+      "scope_limit": "Recognize only exact original accepted contexts/values/operations. Keep all other old claims and consumer/member obligations open. No new experiment or acceptance.",
+      "repair_class": "exact_canonical_already_accepted_owner_status_repair"
+    },
+    {
+      "owner_pointer": "presentation/inventory.json#/enum_values/136",
+      "case_id": "presentation::DirectorSelection.ActivityType=1686739444",
+      "explicit_owner_reported_statuses": [
+        "not_run"
+      ],
+      "original_reviews": [
+        {
+          "line": 156,
+          "review_id": "root-director-activity-types001",
+          "status": "verified-observational",
+          "verified_scope": "Seven exact named category/activity-hash pairs are observed in original client selections, acknowledged on matching connection/context, and associated with same-run activity cards or cinematic frames. Five current-audit contexts and two historical cinematic contexts; not category-only causality.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:156 not_claimed/source_coverage_limit"
+        }
+      ],
+      "strength_proposed": "verified-observational",
+      "later_same_canonical_nonpositive_review_lines": [],
+      "scope_limit": "Recognize only exact original accepted contexts/values/operations. Keep all other old claims and consumer/member obligations open. No new experiment or acceptance.",
+      "repair_class": "exact_canonical_already_accepted_owner_status_repair"
+    },
+    {
+      "owner_pointer": "presentation/inventory.json#/enum_values/137",
+      "case_id": "presentation::DirectorSelection.ActivityType=1589650888",
+      "explicit_owner_reported_statuses": [
+        "not_run"
+      ],
+      "original_reviews": [
+        {
+          "line": 156,
+          "review_id": "root-director-activity-types001",
+          "status": "verified-observational",
+          "verified_scope": "Seven exact named category/activity-hash pairs are observed in original client selections, acknowledged on matching connection/context, and associated with same-run activity cards or cinematic frames. Five current-audit contexts and two historical cinematic contexts; not category-only causality.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:156 not_claimed/source_coverage_limit"
+        }
+      ],
+      "strength_proposed": "verified-observational",
+      "later_same_canonical_nonpositive_review_lines": [],
+      "scope_limit": "Recognize only exact original accepted contexts/values/operations. Keep all other old claims and consumer/member obligations open. No new experiment or acceptance.",
+      "repair_class": "exact_canonical_already_accepted_owner_status_repair"
+    },
+    {
+      "owner_pointer": "presentation/inventory.json#/enum_values/138",
+      "case_id": "presentation::DirectorSelection.ActivityType=4110605575",
+      "explicit_owner_reported_statuses": [
+        "not_run"
+      ],
+      "original_reviews": [
+        {
+          "line": 156,
+          "review_id": "root-director-activity-types001",
+          "status": "verified-observational",
+          "verified_scope": "Seven exact named category/activity-hash pairs are observed in original client selections, acknowledged on matching connection/context, and associated with same-run activity cards or cinematic frames. Five current-audit contexts and two historical cinematic contexts; not category-only causality.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:156 not_claimed/source_coverage_limit"
+        }
+      ],
+      "strength_proposed": "verified-observational",
+      "later_same_canonical_nonpositive_review_lines": [],
+      "scope_limit": "Recognize only exact original accepted contexts/values/operations. Keep all other old claims and consumer/member obligations open. No new experiment or acceptance.",
+      "repair_class": "exact_canonical_already_accepted_owner_status_repair"
+    },
+    {
+      "owner_pointer": "presentation/inventory.json#/enum_values/141",
+      "case_id": "presentation::DirectorSelection.ActivityType=1299744814",
+      "explicit_owner_reported_statuses": [
+        "not_run"
+      ],
+      "original_reviews": [
+        {
+          "line": 156,
+          "review_id": "root-director-activity-types001",
+          "status": "verified-observational",
+          "verified_scope": "Seven exact named category/activity-hash pairs are observed in original client selections, acknowledged on matching connection/context, and associated with same-run activity cards or cinematic frames. Five current-audit contexts and two historical cinematic contexts; not category-only causality.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:156 not_claimed/source_coverage_limit"
+        }
+      ],
+      "strength_proposed": "verified-observational",
+      "later_same_canonical_nonpositive_review_lines": [],
+      "scope_limit": "Recognize only exact original accepted contexts/values/operations. Keep all other old claims and consumer/member obligations open. No new experiment or acceptance.",
+      "repair_class": "exact_canonical_already_accepted_owner_status_repair"
+    },
+    {
+      "owner_pointer": "presentation/inventory.json#/enum_values/142",
+      "case_id": "presentation::DirectorSelection.ActivityType=2201105581",
+      "explicit_owner_reported_statuses": [
+        "not_run"
+      ],
+      "original_reviews": [
+        {
+          "line": 156,
+          "review_id": "root-director-activity-types001",
+          "status": "verified-observational",
+          "verified_scope": "Seven exact named category/activity-hash pairs are observed in original client selections, acknowledged on matching connection/context, and associated with same-run activity cards or cinematic frames. Five current-audit contexts and two historical cinematic contexts; not category-only causality.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:156 not_claimed/source_coverage_limit"
+        }
+      ],
+      "strength_proposed": "verified-observational",
+      "later_same_canonical_nonpositive_review_lines": [],
+      "scope_limit": "Recognize only exact original accepted contexts/values/operations. Keep all other old claims and consumer/member obligations open. No new experiment or acceptance.",
+      "repair_class": "exact_canonical_already_accepted_owner_status_repair"
+    },
+    {
+      "owner_pointer": "presentation/inventory.json#/enum_values/143",
+      "case_id": "presentation::DirectorSelection.ActivityType=3497767639",
+      "explicit_owner_reported_statuses": [
+        "not_run"
+      ],
+      "original_reviews": [
+        {
+          "line": 156,
+          "review_id": "root-director-activity-types001",
+          "status": "verified-observational",
+          "verified_scope": "Seven exact named category/activity-hash pairs are observed in original client selections, acknowledged on matching connection/context, and associated with same-run activity cards or cinematic frames. Five current-audit contexts and two historical cinematic contexts; not category-only causality.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:156 not_claimed/source_coverage_limit"
+        }
+      ],
+      "strength_proposed": "verified-observational",
+      "later_same_canonical_nonpositive_review_lines": [],
+      "scope_limit": "Recognize only exact original accepted contexts/values/operations. Keep all other old claims and consumer/member obligations open. No new experiment or acceptance.",
+      "repair_class": "exact_canonical_already_accepted_owner_status_repair"
+    },
+    {
+      "owner_pointer": "presentation/inventory.json#/enum_values/144",
+      "case_id": "presentation::DirectorSelection.ActivityType=837773392",
+      "explicit_owner_reported_statuses": [
+        "not_run"
+      ],
+      "original_reviews": [
+        {
+          "line": 156,
+          "review_id": "root-director-activity-types001",
+          "status": "verified-observational",
+          "verified_scope": "Seven exact named category/activity-hash pairs are observed in original client selections, acknowledged on matching connection/context, and associated with same-run activity cards or cinematic frames. Five current-audit contexts and two historical cinematic contexts; not category-only causality.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:156 not_claimed/source_coverage_limit"
+        }
+      ],
+      "strength_proposed": "verified-observational",
+      "later_same_canonical_nonpositive_review_lines": [],
+      "scope_limit": "Recognize only exact original accepted contexts/values/operations. Keep all other old claims and consumer/member obligations open. No new experiment or acceptance.",
+      "repair_class": "exact_canonical_already_accepted_owner_status_repair"
+    },
+    {
+      "owner_pointer": "presentation/inventory.json#/enum_values/148",
+      "case_id": "presentation::DirectorActivitySubtype=4",
+      "explicit_owner_reported_statuses": [
+        "not_run"
+      ],
+      "original_reviews": [
+        {
+          "line": 156,
+          "review_id": "root-director-activity-types001",
+          "status": "verified-observational",
+          "verified_scope": "Seven exact named category/activity-hash pairs are observed in original client selections, acknowledged on matching connection/context, and associated with same-run activity cards or cinematic frames. Five current-audit contexts and two historical cinematic contexts; not category-only causality.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:156 not_claimed/source_coverage_limit"
+        }
+      ],
+      "strength_proposed": "verified-observational",
+      "later_same_canonical_nonpositive_review_lines": [],
+      "scope_limit": "Recognize only exact original accepted contexts/values/operations. Keep all other old claims and consumer/member obligations open. No new experiment or acceptance.",
+      "repair_class": "exact_canonical_already_accepted_owner_status_repair"
+    },
+    {
+      "owner_pointer": "equipment/inventory.json#/declarations/647",
+      "case_id": "equipment::sym_f6f769eeaf5b22b4842a509f",
+      "explicit_owner_reported_statuses": [
+        "unreviewed",
+        "not_started"
+      ],
+      "original_reviews": [
+        {
+          "line": 157,
+          "review_id": "root-equipment-item-order002",
+          "status": "verified-causal",
+          "verified_scope": "Two existing carried Primary weapons exchange drawer cells when only their ItemOrder values40/57 are swapped, then return when restored. Exact native complete selected bodies isolate the two order leaves; headerNextItemOrder59 held.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:157 not_claimed/source_coverage_limit"
+        }
+      ],
+      "strength_proposed": "verified-causal",
+      "later_same_canonical_nonpositive_review_lines": [],
+      "scope_limit": "Recognize only exact original accepted contexts/values/operations. Keep all other old claims and consumer/member obligations open. No new experiment or acceptance.",
+      "repair_class": "exact_canonical_already_accepted_owner_status_repair"
+    },
+    {
+      "owner_pointer": "presentation/inventory.json#/enum_values/139",
+      "case_id": "presentation::DirectorSelection.ActivityType=2889152536",
+      "explicit_owner_reported_statuses": [
+        "not_run"
+      ],
+      "original_reviews": [
+        {
+          "line": 158,
+          "review_id": "root-director-playlist002",
+          "status": "verified-observational",
+          "verified_scope": "Actual unlocked Vanguard Legacy Strike Playlist card/green Launch corresponds to original client subtype4 selection ActivityHash2819394450 and ActivityType2889152536. Field/enum-name observation only; launch rejected before activity admission.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:158 not_claimed/source_coverage_limit"
+        }
+      ],
+      "strength_proposed": "verified-observational",
+      "later_same_canonical_nonpositive_review_lines": [],
+      "scope_limit": "Recognize only exact original accepted contexts/values/operations. Keep all other old claims and consumer/member obligations open. No new experiment or acceptance.",
+      "repair_class": "exact_canonical_already_accepted_owner_status_repair"
+    },
+    {
+      "owner_pointer": "presentation/inventory.json#/enum_values/140",
+      "case_id": "presentation::DirectorSelection.ActivityType=575572995",
+      "explicit_owner_reported_statuses": [
+        "not_run"
+      ],
+      "original_reviews": [
+        {
+          "line": 159,
+          "review_id": "root-director-nightfall003",
+          "status": "verified-observational",
+          "verified_scope": "Ordinary Weekly NightfallStrike tooltip and VanguardNightfall green Launch correspond to original C2A selection hash1749151224/type575572995. Exact category/card observation, not successful Nightfall admission.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:159 not_claimed/source_coverage_limit"
+        }
+      ],
+      "strength_proposed": "verified-observational",
+      "later_same_canonical_nonpositive_review_lines": [],
+      "scope_limit": "Recognize only exact original accepted contexts/values/operations. Keep all other old claims and consumer/member obligations open. No new experiment or acceptance.",
+      "repair_class": "exact_canonical_already_accepted_owner_status_repair"
+    },
+    {
+      "owner_pointer": "environment/inventory.json#/declared_enum_values/6",
+      "case_id": "environment::ENV.ENUM.ActivityLifetimePhase.ActivityLifetimePlaying",
+      "explicit_owner_reported_statuses": [
+        "not-run"
+      ],
+      "original_reviews": [
+        {
+          "line": 175,
+          "review_id": "root-environment-lifetime-phase002",
+          "status": "verified-causal",
+          "verified_scope": "Disclosed fixed Restoration HUD fixture: completeF16 Phase3\u21927\u21923 changes responsivefirstperson\u2192Advancement ResultsUI\u2192responsive same-ownerfirstperson; all otherF16fields and nativeF17 held, ordinaryF15ticks advance.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:175 not_claimed/source_coverage_limit"
+        }
+      ],
+      "strength_proposed": "verified-causal",
+      "later_same_canonical_nonpositive_review_lines": [],
+      "scope_limit": "Recognize only exact original accepted contexts/values/operations. Keep all other old claims and consumer/member obligations open. No new experiment or acceptance.",
+      "repair_class": "exact_canonical_already_accepted_owner_status_repair"
+    },
+    {
+      "owner_pointer": "equipment/inventory.json#/declarations/1611",
+      "case_id": "equipment::sym_36ee15f22b9b20ae7093b56e",
+      "explicit_owner_reported_statuses": [
+        "unreviewed",
+        "not_started"
+      ],
+      "original_reviews": [
+        {
+          "line": 181,
+          "review_id": "root-equipment-world-attack-cohort001",
+          "status": "verified-causal",
+          "verified_scope": "Raw World Primary NativeStat.Value at installed Attack index11,5\u2192100\u21925, in held Marshal versus level8 Shank context. White ordinary hit damage21\u219266\u219221 and reversible Body reduction. DBPower stayed2.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:181 not_claimed/source_coverage_limit"
+        }
+      ],
+      "strength_proposed": "verified-causal",
+      "later_same_canonical_nonpositive_review_lines": [],
+      "scope_limit": "Recognize only exact original accepted contexts/values/operations. Keep all other old claims and consumer/member obligations open. No new experiment or acceptance.",
+      "repair_class": "exact_canonical_already_accepted_owner_status_repair"
+    },
+    {
+      "owner_pointer": "equipment/inventory.json#/supplement/119",
+      "case_id": "equipment::eqenum_73f50b69d5bb2f5ff013",
+      "explicit_owner_reported_statuses": [
+        "not_started"
+      ],
+      "original_reviews": [
+        {
+          "line": 181,
+          "review_id": "root-equipment-world-attack-cohort001",
+          "status": "verified-causal",
+          "verified_scope": "Raw World Primary NativeStat.Value at installed Attack index11,5\u2192100\u21925, in held Marshal versus level8 Shank context. White ordinary hit damage21\u219266\u219221 and reversible Body reduction. DBPower stayed2.",
+          "limits_pointer": "inventory/root-result-reviews.jsonl:181 not_claimed/source_coverage_limit"
+        }
+      ],
+      "strength_proposed": "verified-causal",
+      "later_same_canonical_nonpositive_review_lines": [],
+      "scope_limit": "Recognize only exact original accepted contexts/values/operations. Keep all other old claims and consumer/member obligations open. No new experiment or acceptance.",
+      "repair_class": "exact_canonical_already_accepted_owner_status_repair"
+    }
+  ],
+  "required_field_limit": "Two environment diagnostic tool rows are bookkeeping only and do not add protocol/model field coverage. Historical and indirect contexts retain their original build/channel/context boundaries.",
+  "no_builders": true
+}

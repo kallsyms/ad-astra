@@ -1,0 +1,90 @@
+{
+  "id": "P12-normal-pool-setter-source320",
+  "created_unix": 1793548032.164577,
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "facts": [
+    "The actual changed-result branch4479d8 compares old/new pool fractions. When the write/apply branch is enabled it calls44ae00 at447a2c, then44ae48 at447a38. This does not identify a specific controller stimulus by itself.",
+    "44ae00 resolves pool ordinal and component through its iterator context and stores f1 into component+290(relative)+2a0+4*pool ordinal. This is the same typed scalar array qualified in248/actual258; it then calls4390e0.",
+    "4390e0 reads the component owner+1c, refuses absent owner, and passes component resource+14 into1e732c.1e732c updates indexed change/publication bookkeeping and may call12f648;12f648 dispatches the global service virtual slot170. This source bridge is classified as generic native object change/publication routing, not an independently qualified HUD303 notification.",
+    "44aea4 initializes a pool to its definition value via the same typed scalar store and4390e0, then updates the distinct post-hit dynamic row and accumulated flags.44ba94 applies collected flags and also invokes4390e0 for its bit1 branch.",
+    "2dd660 is a separate HUD byte303 setter guarded by307 and exported at1853a38 via an a134c3bf one-argument record. Its actual caller/message argument remains unresolved. Repeated exported GUID values are not sufficient to establish a normal gameplay event or dirty callback.",
+    "Prior P12-001 ordinary floor-facing Flashbang episode qualified actual current health/shield changes and natural regeneration with maximum85/65 held. It can motivate one ordinary incoming-damage refresh hypothesis, but it did not sample303 or the fresh typed scalar array, so no exact notification input is inherited."
+  ],
+  "limits": [
+    "No new runtime or write; no native guest call/dirty write proposed.",
+    "A future normal stimulus must actually observe303=1 and coherent changed source/cache before preparedA; this source alone does not satisfy that precondition.",
+    "Flash whiteout and subsequent natural regeneration are known timing/visibility constraints, not a guaranteed sensitive contrast window."
+  ],
+  "raw_spans": [
+    {
+      "start": "00447978",
+      "end": "00447a50",
+      "bytes": 216,
+      "sha256": "86fb54a8112aa342e05c1af6c94117e2d2bd27ffac54c60d870f95481138284d",
+      "raw_hex": "887a006c7c6307742c83ffff2f0300022c0300004181000c408500384800000c409900144800002c809600405484f7fe4800000c809600405484effe2c04000041820010306104146264000048003769fc40b890fc60c090ef18b828ff1818aefc17c00041820158806104b4fc20c0902c0e00007c83181430a300017c6320147863176490a104b47c751814809b004c78630020ef01b82890830000d0230004d2e300084182006833e10414fc20b89063e30000480033d563e30000fc20b89048003411809b004c626300007c8407b448004001fc17a000"
+    },
+    {
+      "start": "0044ae00",
+      "end": "0044ae48",
+      "bytes": 72,
+      "sha256": "1ee7f7f0decbab22b8c8ab8763ccf32d7aba2936b5271ac604d35d3275bc3191",
+      "raw_hex": "f821ff917c0802a6f801008080a30000806300188083000c80a5000054a5103a80c402907c8430147c84281478840020d02402a04bfee2ade80100807c0803a6382100704e800020"
+    },
+    {
+      "start": "0044aea4",
+      "end": "0044af18",
+      "bytes": 116,
+      "sha256": "e4f58dfd3290ab04a8347d28c2f65e39c52a1cebb0934440bc300b2f85aaea59",
+      "raw_hex": "7c0802a64894db79f821ff81f8010090607f0000609e0000807f001880bf00008083000c80c50000c025000854c5103a80c402907c8430147c84281478840020d02402a04bfee1f9807f0000809f0018c023000880a300008064000c7ca407b44bfeda2563c3000048000b2d382100804894db70"
+    },
+    {
+      "start": "004390e0",
+      "end": "00439114",
+      "bytes": 52,
+      "sha256": "b13b15b0d0bb920e6a0f9e2e6ea41fbfd495ca2481aa86a4e3ba7019753aeb75",
+      "raw_hex": "f821ff917c0802a6f8010080806300048083001c2c04ffff4182000c806300144bdae22de80100807c0803a6382100704e800020"
+    },
+    {
+      "start": "001e732c",
+      "end": "001e73cc",
+      "bytes": 160,
+      "sha256": "0dd130ac61671a98acce1e7c31eee0c5cedbe44055031c28e5d6f15a6985957e",
+      "raw_hex": "7c0802a648bb16edf821ff61f80100b0607f00003061007063e40000480118d580810070306100804bffe26980a10080808100702c05ffff418200683cc001897ca36e7054a504fe546774be80c66d5060e703ff7ce318385463303280c600007c6618147863002080c300307ca531d680c30010806300347ca6281478a6002080c600087cc318387c63281078630020a063010c546307fe2c03000041820210"
+    },
+    {
+      "start": "001e74fc",
+      "end": "001e75dc",
+      "bytes": 224,
+      "sha256": "179fbd6281fd9a3c260a402fd57876b05eaaf10e07511fe2d8cdf3d35b17e2bc",
+      "raw_hex": "57a3e4be33ff0001686320007fe407343063e0007c0320004080000c53fd23b693be0094807e00a84bffe18d480000b03860ffff2c04ffff90610078418200843061007c4bffe07d8081007c2c04ffff418200703ca001897c836e70548404fe546674be80a56d5060c603ff7cc318385463303280a500007c6518147863002080a300307c8429d680a30010806300347c8520147885002080a500087ca318387c63201078630020808300f87c8407b42c04ffff4182000c306100784bf474a980610078308300012c040000418200107c6307b463e400004bf48075382100a0"
+    },
+    {
+      "start": "0012f648",
+      "end": "0012f688",
+      "bytes": 64,
+      "sha256": "31707367533a27a157afefd3fb2fd51a40a7e38535e020282615f61808e76085",
+      "raw_hex": "f821ff917c0802a6f80100803cc00189608500006064000080667c4480c3000080c6017080c600007cc903a64e9e0421e80100807c0803a6382100704e800020"
+    },
+    {
+      "start": "0044ba94",
+      "end": "0044bae4",
+      "bytes": 80,
+      "sha256": "134c06de74dc32e7b6d99d2e3e96afc27b4eba16fea85a954c29336793e5a7b0",
+      "raw_hex": "7c0802a64894cf7df821ff61f80100b0607e0000609f000080be000054a307bc2c0300004182001063e300004bfed62180be000054a307fe2c0300004182000c63e300004bfefa1563e300004bfed681"
+    },
+    {
+      "start": "01369d58",
+      "end": "01369d98",
+      "bytes": 64,
+      "sha256": "c2ffe25d18a5eafbf262c1651d3f7ef62253c8e28534766c3fd67973900e3f9c",
+      "raw_hex": "a134c3bf0100000001853a2800000000a134c3bf0100000001853a3000000000a134c3bf0100000001853a3800000000a134c3bf0100000001853a4000000000"
+    },
+    {
+      "start": "01853a28",
+      "end": "01853a48",
+      "bytes": 32,
+      "sha256": "b62f986a238ced38fffefa7414b99a6f6a5f64a091ce9fef195bc0ae20954c9c",
+      "raw_hex": "002dcfd801891798002dd31c01891798002dd66001891798002e010c01891798"
+    }
+  ]
+}

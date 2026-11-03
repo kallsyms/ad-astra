@@ -1,0 +1,366 @@
+{
+  "experiment_id": "eq-reference-item-order-002",
+  "canonical_case_id": "equipment::sym_f6f769eeaf5b22b4842a509f",
+  "runtime_case_id": "equipment.native.reference.item_order.drawer",
+  "field": "db.SelectedItemReference.ItemOrder",
+  "source_ids": [
+    "sym_f6f769eeaf5b22b4842a509f"
+  ],
+  "result": "qualified_causal_consumer_scoped",
+  "claim": "Swapping only two existing carried items' ItemOrder values exchanges their observed Primary drawer cells; restoring the values restores both cells and readable tooltips. The independent NextItemOrder header stays 59.",
+  "context": {
+    "host": "a7950x",
+    "character_id": "titan-light8",
+    "character_key": "200000000ef35ec8",
+    "character": "Existing prepared level 20 / Light 1 Exo Male Titan.",
+    "source_database_sha256": "bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39",
+    "source_snapshot": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "server_binary": "Unmodified shared baseline /run/bin/d1-v2-server",
+    "server_sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+    "custom_rpcs3_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "native_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "configuration": "Qualified custom RPCS3, Vulkan on RTX 3060 Ti, LLVM PPU and SPU. Quoted Null audio held with actual Backend: Null in every native log; no audible or stall-cause claim.",
+    "route": "Three fresh ordinary native roster/Log In/Orbit/Character/Primary drawer sessions. Level 20 Venus/Mars notifications are acknowledged before the measured drawer block.",
+    "fixture_disclosure": "No new grant, purchase, equipment/container exchange, stack touch, counter allocation or earned-state claim. A/A2 are source-equivalent independent DB clones; only B's two reference meta1 cells change."
+  },
+  "controlled_inputs": [
+    {
+      "key": "60000019d4579372",
+      "name": "Khvostov 7G-02",
+      "slot": 93,
+      "raw_kind": 36366,
+      "public_hash": 481987224,
+      "item_order_A_B_A2": [
+        57,
+        40,
+        57
+      ],
+      "cell_A": {
+        "row": 1,
+        "column": 0
+      },
+      "cell_B": {
+        "row": 0,
+        "column": 2
+      },
+      "cell_A2": {
+        "row": 1,
+        "column": 0
+      }
+    },
+    {
+      "key": "60000019d457b335",
+      "name": "Trax Callum II",
+      "slot": 95,
+      "raw_kind": 36372,
+      "public_hash": 1579021061,
+      "item_order_A_B_A2": [
+        40,
+        57,
+        40
+      ],
+      "cell_A": {
+        "row": 0,
+        "column": 2
+      },
+      "cell_B": {
+        "row": 1,
+        "column": 0
+      },
+      "cell_A2": {
+        "row": 0,
+        "column": 2
+      }
+    }
+  ],
+  "visible_oracle": "Both original named tooltips bind the two distinct icons to their cells. Rows and columns are zero-based within the same three-column carried drawer. Shingen-C, SUROS Regime, Unwilling Soul-09 and Problem 78F retain the other four cells. Absolute coordinates and idle pose vary with parallax.",
+  "source_contract": {
+    "path": "re-reference-order-001/source-review.json",
+    "serializer": "storedReferenceEntries copies DB ItemOrder into SelectedReferenceEntry.Meta[1]; the ordinary full selected snapshot writes it as entry field 3, biased signed32. Reference slots, kinds, keys, Meta0 and Meta2 are held.",
+    "native_storage": "Selected state +0x38 + slot*0x20 +0x14; distinct from the inventory-wide header +0x30.",
+    "independent_reader": "Complete original 80801714 selected bodies decoded from the exact game ELF; 80801743 is the direct wrapper. All other full-body fields are compared, not just a raw key scan.",
+    "native_source_limit": "The static native equip path can swap key-matched +0x14 values, while insertion/stack touch consumes the separate +0x30 counter. No equip occurs here. This visible result does not recover the global comparator formula, subtype/rarity precedence or immutable acquisition age."
+  },
+  "original_selected_publications": {
+    "A": {
+      "frame_order": 40,
+      "body_bytes": 12901,
+      "body_sha256": "c725adcf91b4ff2bb62d1374fee56ebd9856461127f8200337b0836b2284ea75"
+    },
+    "B": {
+      "frame_order": 64,
+      "body_bytes": 12901,
+      "body_sha256": "ac1ff8e839da51d363342481d3445a08cc3913729c0683673fee471d55edc436"
+    },
+    "A2": {
+      "frame_order": 44,
+      "body_bytes": 12901,
+      "body_sha256": "c725adcf91b4ff2bb62d1374fee56ebd9856461127f8200337b0836b2284ea75"
+    }
+  },
+  "native_full_body_control": {
+    "A_to_B_sole_changes": [
+      {
+        "path": "/3/value/1/value/93/0/value/3/value",
+        "before": 2147483705,
+        "after": 2147483688
+      },
+      {
+        "path": "/3/value/1/value/95/0/value/3/value",
+        "before": 2147483688,
+        "after": 2147483705
+      }
+    ],
+    "changed_bits": [
+      17339,
+      17343,
+      17701,
+      17705
+    ],
+    "full_A2_equals_A": true,
+    "all_bodies_bytes": 12901,
+    "full_A2_sha256": "c725adcf91b4ff2bb62d1374fee56ebd9856461127f8200337b0836b2284ea75",
+    "header59_held": true,
+    "all_other_full_selected_members_held": true
+  },
+  "whole_stream_limits": {
+    "all_remaining_traffic_byte_identical": false,
+    "qualification": "Subsequent partial selected rows contain only participation field 7 or clock fields 9/14; none carries reference field 3. Compact activity differs in PublicJoinState field 4, with its identity/activity/class/display fields 0..3 held. All other S7b child hash multisets are exactly equal across phases.",
+    "evidence": "re-reference-order-001/background-publication-qualification-002.json",
+    "evidence_sha256": "654f77bc4842765dc9688a016fe055bb7a99bd0208e02ea1b50e3d7cefd24932",
+    "scope": "Session clocks, public join data and differing publication counts are disclosed natural fresh-session covariates. No lifecycle field receives a visual pass from this experiment."
+  },
+  "database_control": {
+    "offline_B_preparation": "One guarded transaction changes exactly two selected_item_references.meta1 cells. Every other row value, including timestamps and legacy selected_count, remains source-equal before boot.",
+    "header59_held": true,
+    "after_native_sessions": "All non-lifecycle semantic fields remain at each phase's prepared state. Raw accounts table hashes differ only because local-account.updated_at changes at Log In; that exact column diff is recorded rather than allowing the whole accounts table.",
+    "other_changed_tables": [
+      "activity_sessions",
+      "login_sessions",
+      "login_session_keys",
+      "resource_sequences"
+    ],
+    "no_equip_use_transfer_or_talent_request": true
+  },
+  "original_observations": {
+    "A": {
+      "images": [
+        {
+          "path": "cases/eq-reference-item-order-002/phase-A/character-pair-flow/004-wait.png",
+          "sha256": "02b46649c6591941ca60888676ff1390fda1d0fb82feb2d953e3d8421cecbb16",
+          "bytes": 448075
+        },
+        {
+          "path": "client/937-order2-A-Khv-correct/002-wait.png",
+          "sha256": "b7c6d01005eb1b5de282a54fb4dff963fecef262bb386aa4ec819aa5c8856a00",
+          "bytes": 449631
+        },
+        {
+          "path": "client/938-order2-A-Trax-correct/002-wait.png",
+          "sha256": "044f75ff2db10cd223b3112d81592936f4104d34fbf09cd6dfebb972486c544c",
+          "bytes": 449867
+        }
+      ],
+      "cells": {
+        "60000019d4579372": {
+          "name": "Khvostov 7G-02",
+          "row": 1,
+          "column": 0
+        },
+        "60000019d457b335": {
+          "name": "Trax Callum II",
+          "row": 0,
+          "column": 2
+        }
+      },
+      "actual_frame_orders": [
+        40
+      ],
+      "trace_sha256": "320e91720c8514a08e5c5770cb5b4df65dfd1da4f1da1895e62895d408ce5722",
+      "trace_bytes": 123642,
+      "all_nonlifecycle_semantic_fields_held": true,
+      "account_updated_at_only_changes": [
+        {
+          "account_id": "local-account",
+          "column": "updated_at",
+          "before": "2026-10-27T09:23:33.436366152Z",
+          "after": "2026-10-27T17:01:14.95651091Z"
+        }
+      ]
+    },
+    "B": {
+      "images": [
+        {
+          "path": "cases/eq-reference-item-order-002/phase-B/character-pair-flow/012-wait.png",
+          "sha256": "0bce64d908ef07bc59c071e3e64e7b5992ae2a687beb08dbebb29f203d2a6cdb",
+          "bytes": 476623
+        },
+        {
+          "path": "client/946-order2-B-Khv-hover/002-wait.png",
+          "sha256": "932efaf9f55a542cec44eda4454616639c3ca09af75553f2b355ae862487d184",
+          "bytes": 409380
+        },
+        {
+          "path": "cases/eq-reference-item-order-002/phase-B/character-pair-flow/016-wait.png",
+          "sha256": "c86f74258b5d36b732695610be8edd7b30c7bcd6dc0fa223858f5f17283566fc",
+          "bytes": 503859
+        }
+      ],
+      "cells": {
+        "60000019d4579372": {
+          "name": "Khvostov 7G-02",
+          "row": 0,
+          "column": 2
+        },
+        "60000019d457b335": {
+          "name": "Trax Callum II",
+          "row": 1,
+          "column": 0
+        }
+      },
+      "actual_frame_orders": [
+        64
+      ],
+      "trace_sha256": "c5702054e6cbea2cf635f36b37da7aae3c79b9058a648da546e8043ceded88c9",
+      "trace_bytes": 115530,
+      "all_nonlifecycle_semantic_fields_held": true,
+      "account_updated_at_only_changes": [
+        {
+          "account_id": "local-account",
+          "column": "updated_at",
+          "before": "2026-10-27T09:23:33.436366152Z",
+          "after": "2026-10-27T17:12:45.012983428Z"
+        }
+      ]
+    },
+    "A2": {
+      "images": [
+        {
+          "path": "cases/eq-reference-item-order-002/phase-A2/character-pair-flow/012-wait.png",
+          "sha256": "ebeee5101454c6e24ff4eb7d0402dd91e721375c8e32fbdc3cf5a3d47640cf73",
+          "bytes": 462946
+        },
+        {
+          "path": "client/953-order2-A2-Trax-hover/002-wait.png",
+          "sha256": "8ea1f5630553ffec46475dfb288ceb4fb81bd0102031c14d77b295fbe62bd462",
+          "bytes": 414494
+        },
+        {
+          "path": "cases/eq-reference-item-order-002/phase-A2/character-pair-flow/016-wait.png",
+          "sha256": "a10c1ec02a9fa64b02b945045d5e12875702f0da83384d33c732be74b80e53ab",
+          "bytes": 503917
+        }
+      ],
+      "cells": {
+        "60000019d4579372": {
+          "name": "Khvostov 7G-02",
+          "row": 1,
+          "column": 0
+        },
+        "60000019d457b335": {
+          "name": "Trax Callum II",
+          "row": 0,
+          "column": 2
+        }
+      },
+      "actual_frame_orders": [
+        44
+      ],
+      "trace_sha256": "5e009435eee758da1b63ef373a2f5b40eefa8a2e308b94df57852aa5bcd9301e",
+      "trace_bytes": 116326,
+      "all_nonlifecycle_semantic_fields_held": true,
+      "account_updated_at_only_changes": [
+        {
+          "account_id": "local-account",
+          "column": "updated_at",
+          "before": "2026-10-27T09:23:33.436366152Z",
+          "after": "2026-10-27T17:18:46.793093513Z"
+        }
+      ]
+    }
+  },
+  "setup_and_input_limits": [
+    "Attempt 001 stalled before both target tooltips; no B/A2 activation or measured permutation. It is preserved separately as eq-reference-item-order-001-setup-result.json.",
+    "The single recovery uses standard rpcs3ctl/menu_action controls. A's successful pair corrections were separate bounded calls; B/A2 put the same physical inputs into one continuous flow. Their second pulse landed on SUROS and required one observed-geometry correction. Original unintended hovers are preserved literally.",
+    "A's later neutral-grid movement froze after both readable target tooltips had already been captured. No unobscured neutral A, input-mode fix, duration cause or stall-cause claim is made. B/A2 have qualified neutral grid originals.",
+    "Empty closed-DB WAL bookkeeping created by read-only inspection was preserved separately after exact DB hashes, zero WAL size and absent open handles were verified. The original DB bytes, size and mtime held."
+  ],
+  "held_distinct_unverified_field": {
+    "canonical_case_id": "equipment::sym_3ec6b26e7cffdd22e0ce76ac",
+    "field": "CharacterInvestmentState.NextItemOrder",
+    "value": 59,
+    "status": "held; no independent visible effect claim",
+    "limit": "Its native assignment/increment/eviction source role remains separate. No header-only sweep or grant/counter trial follows."
+  },
+  "evidence": {
+    "proposed_plan": "re-reference-order-001/proposed-native-contrast.json",
+    "source_manifest": "re-reference-order-001/native-source-manifest.json",
+    "preparation": "re-reference-order-001/prepare_reference_order_trial_002.py",
+    "closure_and_restore": "re-reference-order-001/close_reference_order_trial_002.py",
+    "comparison": "re-reference-order-001/native-comparison-002.json",
+    "phase_summaries": "re-reference-order-001/closed-phase-summary-002.json",
+    "full_remote_native_evidence_sha256": "797bdd4d4e72ebf6091f1f1dd7ea8dbd9bff35dacce79920e98560af4895ed7b",
+    "planned_immutable_archive": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-009/reference-item-order-002",
+    "immutable_archive": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-009/reference-item-order-002",
+    "archive_verification": "re-reference-order-001/archive-verification-002.json"
+  },
+  "restoration": {
+    "status": "Owned containers stopped; exact original DB/config/launchers/expired request held or restored.",
+    "last_phase": "A2",
+    "containers": {
+      "d1-visual-semantics-equipment-20261026-server": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-10-27T17:14:49.341680494Z",
+        "FinishedAt": "2026-10-27T17:20:12.423040888Z"
+      },
+      "d1-visual-semantics-equipment-20261026-client": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 143,
+        "Error": "",
+        "StartedAt": "2026-10-27T17:14:49.459369337Z",
+        "FinishedAt": "2026-10-27T17:20:13.047871637Z"
+      }
+    },
+    "restored_hashes": {
+      "server/server.sqlite": "7080bb5617cf4c69f7b0d225585fc02cfa285912e4e21a089061a1e5aba7febe",
+      "client/rpcs3/config.yml": "d78e67d488a75198211511011599833fafbc5a125ecb423e77ad509767d99834",
+      "start-server.sh": "eeaf8c70f85eea445fd5378019ea1768951aef676ec06bb41e3a073fa49e1872",
+      "start-game.sh": "7e1a83657d5c63bd6cb016abd467f821687d915cbc75e55e75b6fc07eed73b1e",
+      "server/visual-probe/equipment-lock-request.json": "1b14da11220fd29c0cef3c777259d71ef2b08ce39661bd07f614d2070d4ff57c"
+    },
+    "immutable_source_sha256": "bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39",
+    "no_private_server_hook_or_request": true
+  },
+  "naming_change": "None. ItemOrder is consistent with the scoped visible mutable-order result. Legacy JSON/SQL meta1 and selected_count compatibility keys are preserved.",
+  "root_review_status": "Independently accepted scoped causal in root review 157.",
+  "no_commit_push": true,
+  "archive_seal_addendum": {
+    "dated_utc": "2026-10-27T17:35:14.821480+00:00",
+    "verified_utc": "2026-10-27T17:33:53.470707+00:00",
+    "archive": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-009/reference-item-order-002",
+    "file_count": 313,
+    "total_bytes": 94867853,
+    "original_png_count": 123,
+    "manifest_sha256": "c2eee327afff937f8643c967fed0ffe9b316ecaba6788516f3c5ce927e209ee4",
+    "all_files_verified": true,
+    "files_read_only": true,
+    "scope": "Complete original measured phases and initial failed setup, with original control frames. No local media, databases, credentials/profile state, full logs or binaries in the review archive.",
+    "original_archive_result": "The immutable result.json preserves the pre-seal planned path; this local addendum records successful independent sealing without changing any original."
+  },
+  "root_review": 157,
+  "root_review_evidence": "item-order-root-independent-review002.json"
+}

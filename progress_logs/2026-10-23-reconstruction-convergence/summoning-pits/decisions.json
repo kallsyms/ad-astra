@@ -1,0 +1,116 @@
+{
+  "baseline": "321cf163",
+  "activity": "summoning-pits",
+  "decisions": [
+    {
+      "id": "source-volume-voice",
+      "prior_behavior_claim": {
+        "first_report": "progress_logs/2026-10-22-audio-rollout/strikes/summoning-pits/README.md",
+        "second_report": "progress_logs/2026-10-22-strike-second-pass/summoning-pits/README.md",
+        "claim": "Scene-entry5/6 replaced by independent F29volume events; add4/12 at distinct landing/lowerhall, retain ten narrations. Later second pass unchanged."
+      },
+      "current_observation_evidence": [
+        "Rawconfigs80d4d8f5/f6/f7/fd contain four different sourcewords62b032e4:F58:34/48/31/30. Current registered spec/JS still require earned incidents and an owned scene; closer additionally needs earned gate/travel.",
+        "Gate88\u2013134 and bossapproach306\u2013352 contacts retain approach/combat/lowertravel separation. They do not register source/native clocks.",
+        "Ending14 has6.453s mode0 and no native prerequisite;15 has16.345s mode0 with source2s actiondelay. Coarming does not establish serial queue."
+      ],
+      "proposed_behavior": "Retain four distinct triggers and ten existing cues; leave missing wave1 followup and Ghost14 scheduling explicit, no broad scene-arrival replay or FIFO.",
+      "classification": "corroborated",
+      "confidence": "High source direct references/ownership; lower exact retail timing and audible complete speech.",
+      "missing_discriminator": "Native report-to-activation clocks/voice queue and qualified producer for omitted followups/ending14.",
+      "validation": "raw-source-reread.json plus prior actual writer/oldscript controls and baseline pins, inherited not rerun.",
+      "behavior_path": [
+        "Scene-entry guesses and two omissions",
+        "First AV corrects to four own volume incidents; second retains",
+        "Retain own volume policies"
+      ],
+      "oscillation": {
+        "new_production_reversals": 0
+      }
+    },
+    {
+      "id": "waves-and-reinforcements",
+      "prior_behavior_claim": {
+        "report": "progress_logs/2026-10-22-strike-second-pass/summoning-pits/README.md",
+        "current_note": "notes/summoning-pits.md",
+        "claim": "Three gatewave/four finite reinforcement rounds, optional lowerhall/camping;33F1+oneF2 positive capabilities among54F1/eightF2. SixThralls/pilot not ordinary activated; exactcounts/cadence unresolved."
+      },
+      "current_observation_evidence": [
+        "A gate combat and mixed approach/boss enemies are visible, but multiplayer/camera gaps cannot map each source identity, count or delayed release.",
+        "Native boundary receipt completes at reinforcementRound1 with first-round clearflagsfalse; it establishes no all-round quota gate but does not prove each actor alive.",
+        "Sourcefixedboss distinct from unactivatedF2 parents; no recovered eligibility or task for extraThralls/pilot."
+      ],
+      "proposed_behavior": "Retain conservative waves/optional populations; no allactors activation, mandatory support gate or guide-constant timer/quota.",
+      "classification": "unresolved",
+      "confidence": "High separate boss-completion authority; low exact retail reinforcement counts/overlap/recurrence.",
+      "missing_discriminator": "Complete ordinary selected live allocations and original scheduler predicates/transport callbacks with mode/difficulty.",
+      "validation": "114sampledframes, underlying historical native inputs and unchanged population/source pins.",
+      "behavior_path": [
+        "Finite reconstructed waves/optional populations",
+        "Second pass full capabilities reconciled without numericchange",
+        "Retain stable uncertainty"
+      ],
+      "oscillation": {
+        "new_production_reversals": 0
+      }
+    },
+    {
+      "id": "boss-music-and-ending",
+      "prior_behavior_claim": {
+        "first_report": "progress_logs/2026-10-22-music-trigger-pass/summoning-pits/README.md",
+        "second_report": "progress_logs/2026-10-22-strike-second-pass/summoning-pits/README.md",
+        "claim": "cue1branch2 atGhostdefense, cue2branch2 at qualified damage/release; authored secondary20s release. Lower-confidence native event policy, no supported music identity."
+      },
+      "current_observation_evidence": [
+        "Both endings retain bosscombat/death before completeHUD without postboss interaction; historical rawbody14\u2192body1\u2192exactterminal\u2192retired0 confirms independent deathproof.",
+        "Rawcue2mode2 prerequisite62b032e4:F55:41 wormway; cue1mode0 hasno native sequenceprerequisite, its distinct choice-volume eligibility remains original sourcequalified. Neither recovers exact startcallback.",
+        "Original weak/null music evidence has not become positive through rereview. Ghost14/Ikora15 broad order does not establish native speech queue."
+      ],
+      "proposed_behavior": "Retain qualified first-damage combat music and terminal stop/completion; leave room-entry alternative, higherbranches/globalState and exact timing unresolved.",
+      "classification": "unresolved",
+      "confidence": "High terminal/progression order, low music timing/branch/nativeState.",
+      "missing_discriminator": "Installed native activation/eligibility and positive event-relative music evidence distinguishing entry from firstdamage.",
+      "validation": "Rawsource/native-boundary reread and two endingcontacts; inherited writer/music/source tests, no new audible claim.",
+      "behavior_path": [
+        "Musicgap explicit in AVpass",
+        "Musicpass addsbest-effort earned branch2; second retains",
+        "Retain best-effort with alternatives"
+      ],
+      "oscillation": {
+        "new_production_reversals": 0
+      }
+    },
+    {
+      "id": "retained-music-proposal",
+      "prior_behavior_claim": {
+        "report": "progress_logs/2026-10-22-strike-second-pass/summoning-pits/README.md",
+        "claim": "Eager stop on modern checkpointproposal changed to preserve occurrence; committedretry still releases. Legacyaccepted interruption remains distinct."
+      },
+      "current_observation_evidence": [
+        "Exact oldpolicy selected-writer control fails wrong lifecycle withStartTick\u22121/marker255; currentsource stops only legacy accepted interruption or committedretry.",
+        "This reviews changed explicit ownership boundary; it does not turn unchanged ordinary audio score into new cue evidence."
+      ],
+      "proposed_behavior": "Retain second-pass correction with existing cancellation/commit/failed-publication controls, no new lifecycle matrix.",
+      "classification": "corroborated",
+      "confidence": "High actual prior writer failure and exact current source; no new native reconnect or audible acceptance.",
+      "missing_discriminator": "Native retail proposal/reload audible occurrence continuity.",
+      "validation": "prior-control-reread.json and baseline script/music-test pins; full combined baseline inherited.",
+      "behavior_path": [
+        "Proposalstops music",
+        "Secondpass preservespending occurrence and releasesoncommit",
+        "Retain correction"
+      ],
+      "oscillation": {
+        "new_production_reversals": 0,
+        "reversal_of_prior_correction": false
+      }
+    }
+  ],
+  "classification_counts": {
+    "corroborated": 2,
+    "unresolved": 2
+  },
+  "changes": [],
+  "proposed_reversals": 0,
+  "independence_limit": "Same underlying recordings/source/custom-server native packet re-read; no new independent recording or run."
+}

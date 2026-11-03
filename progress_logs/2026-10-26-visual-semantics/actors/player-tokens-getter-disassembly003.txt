@@ -1,0 +1,52 @@
+00158110 ori       r6, r3, 0
+00158114 li        r3, 0
+00158118 lwz       r6, 0x50(r6)
+0015811c cmpwi     r6, -1
+00158120 beq       0x1581dc
+00158124 lis       r5, 0x189
+00158128 srawi     r4, r6, 0xd
+0015812c clrlwi    r6, r6, 0x13
+00158130 srwi      r7, r4, 0x12
+00158134 lwz       r5, 0x6d50(r5)
+00158138 ori       r7, r7, 0x3ff
+0015813c and       r4, r7, r4
+00158140 slwi      r4, r4, 6
+00158144 lwz       r7, 0(r5)
+00158148 addc      r4, r7, r4
+0015814c clrldi    r4, r4, 0x20
+00158150 lwz       r5, 0x30(r4)
+00158154 mullw     r5, r6, r5
+00158158 lwz       r6, 0x10(r4)
+0015815c lwz       r4, 0x34(r4)
+00158160 addc      r6, r6, r5
+00158164 ori       r5, r3, 0
+00158168 clrldi    r8, r6, 0x20
+0015816c lwz       r3, 8(r8)
+00158170 and       r3, r3, r4
+00158174 subfc     r6, r3, r6
+00158178 clrldi    r6, r6, 0x20
+0015817c lwz       r4, 0x13c(r6)
+00158180 cmpwi     r4, -1
+00158184 beq       0x1581d8
+00158188 srawi     r3, r4, 0xd
+0015818c clrlwi    r4, r4, 0x13
+00158190 srwi      r5, r3, 0x12
+00158194 ori       r5, r5, 0x3ff
+00158198 and       r3, r5, r3
+0015819c lwz       r5, 0x140(r6)
+001581a0 slwi      r3, r3, 6
+001581a4 addc      r3, r7, r3
+001581a8 clrldi    r3, r3, 0x20
+001581ac lwz       r6, 0x30(r3)
+001581b0 mullw     r4, r4, r6
+001581b4 lwz       r6, 0x10(r3)
+001581b8 lwz       r3, 0x34(r3)
+001581bc addc      r4, r6, r4
+001581c0 clrldi    r6, r4, 0x20
+001581c4 lwz       r6, 8(r6)
+001581c8 and       r3, r6, r3
+001581cc subfc     r3, r3, r4
+001581d0 addc      r5, r3, r5
+001581d4 clrldi    r5, r5, 0x20
+001581d8 ori       r3, r5, 0
+001581dc blr       

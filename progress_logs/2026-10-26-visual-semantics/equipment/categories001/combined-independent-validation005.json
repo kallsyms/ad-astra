@@ -1,0 +1,86 @@
+{
+  "source": "/tmp/d1-general-vault-take001/combined-private-source004",
+  "production_manifest_sha256": "58f5818f6439d02e34f76afee946f9983c52f61b0200065788742983015b6b6a",
+  "private_adapter_patch_sha256": "1453b78b03ccf339adb0ba586f963371b9fab46f8bec4dab66cef01b063b50c9",
+  "environment_overrides": {
+    "GOMAXPROCS": "2",
+    "ENVIRONMENT_SHARED_FIXTURE_DB": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/server/initial-shared-fixture.sqlite"
+  },
+  "runtime_fixture_paths_preflighted": [
+    "captures/ps3/traffic/20260601-195044/decrypted/decrypted_bap.jsonl",
+    "testdata/research/rpcs3/analysis/20261009-earth-native-recovery/ordinary-preload-boundary.json",
+    "testdata/research/ps3/analysis/20261009-checkpoint-release/will-auxiliary-retained-recipient.json",
+    "captures/rpcs3/analysis/20261016-fireteam-launch-order/candidate10-bare-auxiliary-request-order.json",
+    "captures/rpcs3/analysis/20261016-fireteam-launch-order/native-request-order.json",
+    "testdata/research/rpcs3/analysis/20261009-earth-post-reset-preload/native-sequence.json"
+  ],
+  "fixture_sha256": "fc56c67fe53ab50756db628797a362516576c0cff0424a78650b597a3438b844",
+  "started_unix": 1793472777.6569045,
+  "steps": [
+    {
+      "name": "bap-build",
+      "argv": [
+        "/usr/bin/go",
+        "test",
+        "-p",
+        "2",
+        "-c",
+        "-o",
+        "/tmp/d1-general-vault-take001/independent-validation005/bap-tests005",
+        "./v2/internal/bap"
+      ],
+      "cwd": "/tmp/d1-general-vault-take001/combined-private-source004",
+      "started_unix": 1793472777.656906,
+      "finished_unix": 1793472823.663678,
+      "exit_code": 0,
+      "top_level_passed": 0,
+      "all_passed_including_subtests": 0,
+      "failed": []
+    },
+    {
+      "name": "bap-test",
+      "argv": [
+        "/tmp/d1-general-vault-take001/independent-validation005/bap-tests005",
+        "-test.parallel=1",
+        "-test.count=1",
+        "-test.timeout=90s",
+        "-test.v",
+        "-test.run=TestSharedTower(ChangeCharacter|CharacterDeparture|FailedLeave|GroupOrbit)|TestChangeCharacter|TestDeparted|TestLeave|TestOrdinaryStoryWorld|TestOrdinaryPublicManager|TestNativeGeneralVaultTake"
+      ],
+      "cwd": "/tmp/d1-general-vault-take001/independent-validation005/runtime/v2/internal/bap",
+      "started_unix": 1793472823.6641068,
+      "finished_unix": 1793472838.1340938,
+      "exit_code": 0,
+      "top_level_passed": 47,
+      "all_passed_including_subtests": 242,
+      "failed": []
+    },
+    {
+      "name": "private-signon",
+      "argv": [
+        "/usr/bin/go",
+        "test",
+        "-p",
+        "2",
+        "-parallel",
+        "1",
+        "-count=1",
+        "-timeout=60s",
+        "-v",
+        "-run",
+        "^TestEnvironmentPairSignOn",
+        "./v2/internal/app"
+      ],
+      "cwd": "/tmp/d1-general-vault-take001/combined-private-source004",
+      "started_unix": 1793472838.135736,
+      "finished_unix": 1793472854.2051358,
+      "exit_code": 0,
+      "top_level_passed": 2,
+      "all_passed_including_subtests": 2,
+      "failed": []
+    }
+  ],
+  "runtime_access": false,
+  "finished_unix": 1793472854.2052448,
+  "all_passed": true
+}

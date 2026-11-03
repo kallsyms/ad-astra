@@ -1,0 +1,1983 @@
+{
+  "bundle_id": "P03-REENTRY-013",
+  "status": "offline_native_checked_pending_root_review",
+  "source_build": "results-v6-build-receipt.json",
+  "server_binary_sha256": "d0879a8d0785caec86299dc8559c5af8c22ee6c2657f26883aa5629c4c30b4a3",
+  "trace": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-stats-013/decrypted_bap.jsonl",
+    "bytes": 1684931,
+    "sha256": "717b6c1b5a385aaa948367f3ce34d10167f6a54c858f597ea726b0194c5b0720"
+  },
+  "native": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-stats-013/native-counters-001.json",
+    "sha256": "8ad146390d41d5e12ef08b38dec434e1223f61a90bb98872c4c17cf736a879b9",
+    "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "hash_convention": "Record SHA uses left-aligned payload bytes; analyzer integer SHA is right-aligned. Native body begins after reset+authority2bits."
+  },
+  "baseline": {
+    "connection": 1,
+    "frame": 592,
+    "time": 1793086803.5962496,
+    "context": 80,
+    "schema": "808008d0",
+    "schema_start_bit": 2,
+    "bits": 1662,
+    "reset": 0,
+    "authority": 1,
+    "payload_left_aligned_sha256": "a789fcce85ce161ae75299382d37bc287e47b94be5aaf3d3cbaf5ff5ea4e7318",
+    "statistics": [
+      8.0,
+      0.0,
+      0.0,
+      0.0,
+      0.25,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      6.0,
+      0.75,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      2.0,
+      0.0,
+      1.0,
+      0.0,
+      1.0
+    ],
+    "clock": {
+      "ticks": 787,
+      "world_id_decimal": "15638734819890561078",
+      "world_id_hex": "d907f2760c1c0036"
+    }
+  },
+  "cases": [
+    {
+      "case_id": "P03-STATS-012-slot0-reentry013-002",
+      "semantic_id": "ActivityScoreboardPlayer.Statistics[0]",
+      "slot": 0,
+      "root_review": "pending",
+      "local_visual_result": "positive",
+      "label": "Kills",
+      "visible_values": [
+        8,
+        12,
+        8
+      ],
+      "source_ast_ids": [
+        "sym_581c5d267d4927128c20c418"
+      ],
+      "wire": {
+        "B": {
+          "connection": 1,
+          "frame": 1539,
+          "time": 1793087170.0967588,
+          "context": 211,
+          "schema": "808008d0",
+          "schema_start_bit": 2,
+          "bits": 1662,
+          "reset": 0,
+          "authority": 1,
+          "payload_left_aligned_sha256": "e4c457f9218b655df2db6be399faef690803b72e5e2f2d8534c03ce0ff494d88",
+          "statistics": [
+            12.0,
+            0.0,
+            0.0,
+            0.0,
+            0.25,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            6.0,
+            0.75,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0
+          ],
+          "clock": {
+            "ticks": 4452,
+            "world_id_decimal": "15638734819890561078",
+            "world_id_hex": "d907f2760c1c0036"
+          }
+        },
+        "A_restore": {
+          "connection": 1,
+          "frame": 1584,
+          "time": 1793087184.8462873,
+          "context": 218,
+          "schema": "808008d0",
+          "schema_start_bit": 2,
+          "bits": 1662,
+          "reset": 0,
+          "authority": 1,
+          "payload_left_aligned_sha256": "cf7dcde574e504b2c65538b1cb265a52c53f2292cb651b1d61b12882c30b1f1e",
+          "statistics": [
+            8.0,
+            0.0,
+            0.0,
+            0.0,
+            0.25,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            6.0,
+            0.75,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0
+          ],
+          "clock": {
+            "ticks": 4599,
+            "world_id_decimal": "15638734819890561078",
+            "world_id_hex": "d907f2760c1c0036"
+          }
+        },
+        "only_statistic_slot_changed": 0,
+        "all_other_native_fields_fixed_except_clock_ticks": true,
+        "A_all_native_fields_restored_except_clock_ticks": true
+      },
+      "images": [
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-reentry013-kills-A-flow/001-press.png",
+          "sha256": "6927577cc5c6a4a2adb5d1c4b22432ae46353e6a1a2c3c8a5dde61a91f0bda31",
+          "bytes": 573307,
+          "file_completed_unix": 1793087159.8577855,
+          "timing_limit": "Only original file completion mtime recorded by standard flow; no absolute capture-start bracket.",
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 1315,
+            "context": 180,
+            "time": 1793087084.3469474
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot0-reentry013-002-B-view.reentry013.counter-page.png",
+          "sha256": "e0fb8d0385362d22d0703eab1a925cf4aed4433c4c4d3f133335eadaa10f4d6d",
+          "bytes": 564393,
+          "capture_started_unix": 1793087183.270637,
+          "file_completed_unix": 1793087184.6376264,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 1539,
+            "context": 211,
+            "time": 1793087170.0967588
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot0-reentry013-002-A-view.reentry013.counter-page.png",
+          "sha256": "21b0fdbfc65d248e90d7cac278642aad8527fb3b8cc939469e19055ef7b14629",
+          "bytes": 564215,
+          "capture_started_unix": 1793087197.949583,
+          "file_completed_unix": 1793087199.349532,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 1584,
+            "context": 218,
+            "time": 1793087184.8462873
+          }
+        }
+      ],
+      "transitions": {
+        "B": [
+          {
+            "case_id": "P03-STATS-012-slot0-reentry013-002-B-view-playing",
+            "frame": 1540,
+            "context": 212,
+            "time": 1793087170.3463476,
+            "reset": 1,
+            "bits": 407,
+            "phase": 3,
+            "phase_index": 0,
+            "payload_left_aligned_sha256": "96166ff29c1bc9a37356feacde1a3925c3359df87b066664fdd0a4485184e561",
+            "receipt_finished_unix_milli": 1793087170346,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          },
+          {
+            "case_id": "P03-STATS-012-slot0-reentry013-002-B-view-results",
+            "frame": 1555,
+            "context": 214,
+            "time": 1793087173.5961802,
+            "reset": 1,
+            "bits": 407,
+            "phase": 7,
+            "phase_index": 3,
+            "payload_left_aligned_sha256": "0df33753667a73420ed3b2919cd427a0952fd1412255521c1974de2a62844a57",
+            "receipt_finished_unix_milli": 1793087173596,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          }
+        ],
+        "A_restore": [
+          {
+            "case_id": "P03-STATS-012-slot0-reentry013-002-A-view-playing",
+            "frame": 1585,
+            "context": 219,
+            "time": 1793087185.0964713,
+            "reset": 1,
+            "bits": 407,
+            "phase": 3,
+            "phase_index": 0,
+            "payload_left_aligned_sha256": "96166ff29c1bc9a37356feacde1a3925c3359df87b066664fdd0a4485184e561",
+            "receipt_finished_unix_milli": 1793087185096,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          },
+          {
+            "case_id": "P03-STATS-012-slot0-reentry013-002-A-view-results",
+            "frame": 1598,
+            "context": 221,
+            "time": 1793087188.3469484,
+            "reset": 1,
+            "bits": 407,
+            "phase": 7,
+            "phase_index": 3,
+            "payload_left_aligned_sha256": "0df33753667a73420ed3b2919cd427a0952fd1412255521c1974de2a62844a57",
+            "receipt_finished_unix_milli": 1793087188347,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          }
+        ]
+      },
+      "transition_images": [
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot0-reentry013-002-B-view.reentry013.Playing.png",
+          "sha256": "3096aec8d22eff891d4a56ab201bb7a3e8debb6c3a151d75dc9c3c86050e5b1d",
+          "bytes": 1139086,
+          "capture_started_unix": 1793087172.4177337,
+          "file_completed_unix": 1793087173.4976978,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 1539,
+            "context": 211,
+            "time": 1793087170.0967588
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot0-reentry013-002-B-view.reentry013.Results.png",
+          "sha256": "3147ed908fec2cdfcd9d2aafaa2ecb29917bbb97d3d230145ce6bd1f7626291e",
+          "bytes": 652399,
+          "capture_started_unix": 1793087176.6943424,
+          "file_completed_unix": 1793087178.153668,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 1539,
+            "context": 211,
+            "time": 1793087170.0967588
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot0-reentry013-002-A-view.reentry013.Playing.png",
+          "sha256": "691d145ec4085e487f452680bf5114d352e845d12c08cf9a38549b1b2ae835b2",
+          "bytes": 1134507,
+          "capture_started_unix": 1793087187.124896,
+          "file_completed_unix": 1793087188.2336032,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 1584,
+            "context": 218,
+            "time": 1793087184.8462873
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot0-reentry013-002-A-view.reentry013.Results.png",
+          "sha256": "0f2abffec0ce6c83be178619fb717816065f0339e7cb0b40f3a5d765e7706975",
+          "bytes": 653073,
+          "capture_started_unix": 1793087191.4302528,
+          "file_completed_unix": 1793087192.8735735,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 1584,
+            "context": 218,
+            "time": 1793087184.8462873
+          }
+        }
+      ],
+      "A_source_note": "The immediate pre-B standard-flow001-press frame legibly shows8, after the earlier8 restoration (F15 frame1315) and before qualifying B frame1539. Its later002-wait/A-before frames show Advancement and are not counted as count baselines.",
+      "producer_ast_ids": [
+        "sym_71470cda8e926cc676743cea"
+      ],
+      "producer_policy_limit": "Source mapping only; actual earned combat/statistics policy was not exercised by these diagnostic values."
+    },
+    {
+      "case_id": "P03-STATS-012-slot22-reentry013-002",
+      "semantic_id": "ActivityScoreboardPlayer.Statistics[22]",
+      "slot": 22,
+      "root_review": "pending",
+      "local_visual_result": "positive",
+      "label": "Deaths",
+      "visible_values": [
+        1,
+        4,
+        1
+      ],
+      "source_ast_ids": [
+        "sym_581c5d267d4927128c20c418"
+      ],
+      "wire": {
+        "B": {
+          "connection": 1,
+          "frame": 2205,
+          "time": 1793087422.5967698,
+          "context": 306,
+          "schema": "808008d0",
+          "schema_start_bit": 2,
+          "bits": 1662,
+          "reset": 0,
+          "authority": 1,
+          "payload_left_aligned_sha256": "583126c75f81b84b337fe4fe9681227457020008879346729e14f56dcb2fd2e1",
+          "statistics": [
+            8.0,
+            0.0,
+            0.0,
+            0.0,
+            0.25,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            6.0,
+            0.75,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            4.0
+          ],
+          "clock": {
+            "ticks": 6977,
+            "world_id_decimal": "15638734819890561078",
+            "world_id_hex": "d907f2760c1c0036"
+          }
+        },
+        "A_restore": {
+          "connection": 1,
+          "frame": 2250,
+          "time": 1793087437.5969849,
+          "context": 313,
+          "schema": "808008d0",
+          "schema_start_bit": 2,
+          "bits": 1662,
+          "reset": 0,
+          "authority": 1,
+          "payload_left_aligned_sha256": "93b680eb1078d8d2f32ebb9ae8f25cdfeaacd44312b1c165e57b451460f92565",
+          "statistics": [
+            8.0,
+            0.0,
+            0.0,
+            0.0,
+            0.25,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            6.0,
+            0.75,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0
+          ],
+          "clock": {
+            "ticks": 7127,
+            "world_id_decimal": "15638734819890561078",
+            "world_id_hex": "d907f2760c1c0036"
+          }
+        },
+        "only_statistic_slot_changed": 22,
+        "all_other_native_fields_fixed_except_clock_ticks": true,
+        "A_all_native_fields_restored_except_clock_ticks": true
+      },
+      "images": [
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot22-reentry013-002.reentry013.A-before.png",
+          "sha256": "bc9485696010b34df85ec2649b0f0b29ee8186995945155c21255880a3020998",
+          "bytes": 569581,
+          "capture_started_unix": 1793087420.9348328,
+          "file_completed_unix": 1793087422.2921004,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2156,
+            "context": 298,
+            "time": 1793087406.0967228
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot22-reentry013-002-B-view.reentry013.counter-page.png",
+          "sha256": "a2e2edb77d48644168c52146bc25ed6dede4b0a636aee5b075e9be06c423fa44",
+          "bytes": 565401,
+          "capture_started_unix": 1793087436.0696561,
+          "file_completed_unix": 1793087437.4200034,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2205,
+            "context": 306,
+            "time": 1793087422.5967698
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot22-reentry013-002-A-view.reentry013.counter-page.png",
+          "sha256": "1adc68a8cde558766095e5c4e13d782b0257238d137a911f0b05b2e54e0492ae",
+          "bytes": 564645,
+          "capture_started_unix": 1793087450.9676614,
+          "file_completed_unix": 1793087452.3919072,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2250,
+            "context": 313,
+            "time": 1793087437.5969849
+          }
+        }
+      ],
+      "transitions": {
+        "B": [
+          {
+            "case_id": "P03-STATS-012-slot22-reentry013-002-B-view-playing",
+            "frame": 2206,
+            "context": 307,
+            "time": 1793087422.8459766,
+            "reset": 1,
+            "bits": 407,
+            "phase": 3,
+            "phase_index": 0,
+            "payload_left_aligned_sha256": "96166ff29c1bc9a37356feacde1a3925c3359df87b066664fdd0a4485184e561",
+            "receipt_finished_unix_milli": 1793087422846,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          },
+          {
+            "case_id": "P03-STATS-012-slot22-reentry013-002-B-view-results",
+            "frame": 2221,
+            "context": 309,
+            "time": 1793087426.3465476,
+            "reset": 1,
+            "bits": 407,
+            "phase": 7,
+            "phase_index": 3,
+            "payload_left_aligned_sha256": "0df33753667a73420ed3b2919cd427a0952fd1412255521c1974de2a62844a57",
+            "receipt_finished_unix_milli": 1793087426346,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          }
+        ],
+        "A_restore": [
+          {
+            "case_id": "P03-STATS-012-slot22-reentry013-002-A-view-playing",
+            "frame": 2251,
+            "context": 314,
+            "time": 1793087437.8464897,
+            "reset": 1,
+            "bits": 407,
+            "phase": 3,
+            "phase_index": 0,
+            "payload_left_aligned_sha256": "96166ff29c1bc9a37356feacde1a3925c3359df87b066664fdd0a4485184e561",
+            "receipt_finished_unix_milli": 1793087437846,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          },
+          {
+            "case_id": "P03-STATS-012-slot22-reentry013-002-A-view-results",
+            "frame": 2265,
+            "context": 316,
+            "time": 1793087441.3464322,
+            "reset": 1,
+            "bits": 407,
+            "phase": 7,
+            "phase_index": 3,
+            "payload_left_aligned_sha256": "0df33753667a73420ed3b2919cd427a0952fd1412255521c1974de2a62844a57",
+            "receipt_finished_unix_milli": 1793087441346,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          }
+        ]
+      },
+      "transition_images": [
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot22-reentry013-002-B-view.reentry013.Playing.png",
+          "sha256": "c5e48da16c49ecc579068fedca451b50b4fae83c20b760345c6e7fb114d5a0c0",
+          "bytes": 1145818,
+          "capture_started_unix": 1793087424.9011793,
+          "file_completed_unix": 1793087426.0560763,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2205,
+            "context": 306,
+            "time": 1793087422.5967698
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot22-reentry013-002-B-view.reentry013.Results.png",
+          "sha256": "da1f48c258bd83fc9daebeb24b527efdd35d6b36899c4e23e7579926c669849a",
+          "bytes": 653801,
+          "capture_started_unix": 1793087429.4500802,
+          "file_completed_unix": 1793087430.8760455,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2205,
+            "context": 306,
+            "time": 1793087422.5967698
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot22-reentry013-002-A-view.reentry013.Playing.png",
+          "sha256": "9c576d401e29eefac053c237ca5d44da4b0455dd1d5307810be7e49b763e2fee",
+          "bytes": 1145653,
+          "capture_started_unix": 1793087439.9166691,
+          "file_completed_unix": 1793087441.06798,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2250,
+            "context": 313,
+            "time": 1793087437.5969849
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot22-reentry013-002-A-view.reentry013.Results.png",
+          "sha256": "041959a1dc22cdf9f716914d0d78f1741fe7aef72b0986032dbcc9b4a9b0e4e1",
+          "bytes": 651956,
+          "capture_started_unix": 1793087444.3776097,
+          "file_completed_unix": 1793087445.8119495,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2250,
+            "context": 313,
+            "time": 1793087437.5969849
+          }
+        }
+      ],
+      "producer_ast_ids": [
+        "sym_d65668347bf91e2b1f9cad96"
+      ],
+      "producer_policy_limit": "Source mapping only; actual earned combat/statistics policy was not exercised by these diagnostic values."
+    },
+    {
+      "case_id": "P03-STATS-012-slot18-reentry013-002",
+      "semantic_id": "ActivityScoreboardPlayer.Statistics[18]",
+      "slot": 18,
+      "root_review": "pending",
+      "local_visual_result": "positive",
+      "label": "Precision Kills",
+      "visible_values": [
+        2,
+        5,
+        2
+      ],
+      "source_ast_ids": [
+        "sym_581c5d267d4927128c20c418"
+      ],
+      "wire": {
+        "B": {
+          "connection": 1,
+          "frame": 2301,
+          "time": 1793087454.096843,
+          "context": 321,
+          "schema": "808008d0",
+          "schema_start_bit": 2,
+          "bits": 1662,
+          "reset": 0,
+          "authority": 1,
+          "payload_left_aligned_sha256": "51bf4a0f0f10af382c1822e471b829bbed379b396c48544a03b2776555e28ca8",
+          "statistics": [
+            8.0,
+            0.0,
+            0.0,
+            0.0,
+            0.25,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            6.0,
+            0.75,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            5.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0
+          ],
+          "clock": {
+            "ticks": 7292,
+            "world_id_decimal": "15638734819890561078",
+            "world_id_hex": "d907f2760c1c0036"
+          }
+        },
+        "A_restore": {
+          "connection": 1,
+          "frame": 2341,
+          "time": 1793087469.096922,
+          "context": 328,
+          "schema": "808008d0",
+          "schema_start_bit": 2,
+          "bits": 1662,
+          "reset": 0,
+          "authority": 1,
+          "payload_left_aligned_sha256": "0a169f34fba42f65840d8905a29eb4c59eaeddbf3ade85aaae923a94a9e5fe50",
+          "statistics": [
+            8.0,
+            0.0,
+            0.0,
+            0.0,
+            0.25,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            6.0,
+            0.75,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0
+          ],
+          "clock": {
+            "ticks": 7442,
+            "world_id_decimal": "15638734819890561078",
+            "world_id_hex": "d907f2760c1c0036"
+          }
+        },
+        "only_statistic_slot_changed": 18,
+        "all_other_native_fields_fixed_except_clock_ticks": true,
+        "A_all_native_fields_restored_except_clock_ticks": true
+      },
+      "images": [
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot18-reentry013-002.reentry013.A-before.png",
+          "sha256": "344450f2918da06d79327dfe5107e8caedb494af6be15e5badcc3debe3f35453",
+          "bytes": 569957,
+          "capture_started_unix": 1793087452.4619591,
+          "file_completed_unix": 1793087453.803898,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2250,
+            "context": 313,
+            "time": 1793087437.5969849
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot18-reentry013-002-B-view.reentry013.counter-page.png",
+          "sha256": "7e902659e3e47353de9ef6707120c0d3358dfbaf9d88ddae5b26ad4873565dca",
+          "bytes": 564338,
+          "capture_started_unix": 1793087467.4555721,
+          "file_completed_unix": 1793087468.7998018,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2301,
+            "context": 321,
+            "time": 1793087454.096843
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot18-reentry013-002-A-view.reentry013.counter-page.png",
+          "sha256": "2ce0ebcd6cbfeced9763cb91660feb55bd4ad1def53a222b8447162123cd92a2",
+          "bytes": 563583,
+          "capture_started_unix": 1793087482.4421256,
+          "file_completed_unix": 1793087483.7797058,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2341,
+            "context": 328,
+            "time": 1793087469.096922
+          }
+        }
+      ],
+      "transitions": {
+        "B": [
+          {
+            "case_id": "P03-STATS-012-slot18-reentry013-002-B-view-playing",
+            "frame": 2304,
+            "context": 322,
+            "time": 1793087454.3468518,
+            "reset": 1,
+            "bits": 407,
+            "phase": 3,
+            "phase_index": 0,
+            "payload_left_aligned_sha256": "96166ff29c1bc9a37356feacde1a3925c3359df87b066664fdd0a4485184e561",
+            "receipt_finished_unix_milli": 1793087454346,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          },
+          {
+            "case_id": "P03-STATS-012-slot18-reentry013-002-B-view-results",
+            "frame": 2315,
+            "context": 324,
+            "time": 1793087457.846814,
+            "reset": 1,
+            "bits": 407,
+            "phase": 7,
+            "phase_index": 3,
+            "payload_left_aligned_sha256": "0df33753667a73420ed3b2919cd427a0952fd1412255521c1974de2a62844a57",
+            "receipt_finished_unix_milli": 1793087457846,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          }
+        ],
+        "A_restore": [
+          {
+            "case_id": "P03-STATS-012-slot18-reentry013-002-A-view-playing",
+            "frame": 2348,
+            "context": 329,
+            "time": 1793087469.346927,
+            "reset": 1,
+            "bits": 407,
+            "phase": 3,
+            "phase_index": 0,
+            "payload_left_aligned_sha256": "96166ff29c1bc9a37356feacde1a3925c3359df87b066664fdd0a4485184e561",
+            "receipt_finished_unix_milli": 1793087469346,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          },
+          {
+            "case_id": "P03-STATS-012-slot18-reentry013-002-A-view-results",
+            "frame": 2358,
+            "context": 331,
+            "time": 1793087472.8465636,
+            "reset": 1,
+            "bits": 407,
+            "phase": 7,
+            "phase_index": 3,
+            "payload_left_aligned_sha256": "0df33753667a73420ed3b2919cd427a0952fd1412255521c1974de2a62844a57",
+            "receipt_finished_unix_milli": 1793087472846,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          }
+        ]
+      },
+      "transition_images": [
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot18-reentry013-002-B-view.reentry013.Playing.png",
+          "sha256": "8efa3d9299d1398f58b06004924671b2cccb909ba7c9a122b96290fe7c9b9b87",
+          "bytes": 1146946,
+          "capture_started_unix": 1793087456.4320512,
+          "file_completed_unix": 1793087457.6078737,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2301,
+            "context": 321,
+            "time": 1793087454.096843
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot18-reentry013-002-B-view.reentry013.Results.png",
+          "sha256": "06cf9c55aa1d25fbb9bda6045e185fe982b871b626cd615f15a6a30857b08a24",
+          "bytes": 653190,
+          "capture_started_unix": 1793087460.8977609,
+          "file_completed_unix": 1793087462.3438435,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2301,
+            "context": 321,
+            "time": 1793087454.096843
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot18-reentry013-002-A-view.reentry013.Playing.png",
+          "sha256": "c9f71ba0dfff2c8c07ab5918320dc5b92446e3ae32e90d13f896420718fb0ece",
+          "bytes": 1151024,
+          "capture_started_unix": 1793087471.4132643,
+          "file_completed_unix": 1793087472.667777,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2341,
+            "context": 328,
+            "time": 1793087469.096922
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot18-reentry013-002-A-view.reentry013.Results.png",
+          "sha256": "74c1d26482631f77df41e84744ad9adc89e2c9d22587c08a469b34f2bb398d0c",
+          "bytes": 652182,
+          "capture_started_unix": 1793087475.9628668,
+          "file_completed_unix": 1793087477.4077466,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2341,
+            "context": 328,
+            "time": 1793087469.096922
+          }
+        }
+      ],
+      "producer_ast_ids": [
+        "sym_76f88046ec91753684f1e699"
+      ],
+      "producer_policy_limit": "Source mapping only; actual earned combat/statistics policy was not exercised by these diagnostic values."
+    },
+    {
+      "case_id": "P03-STATS-012-slot4-reentry013-004",
+      "semantic_id": "ActivityScoreboardPlayer.Statistics[4]",
+      "slot": 4,
+      "root_review": "pending",
+      "local_visual_result": "positive",
+      "label": "Precision Kill Ratio",
+      "visible_values": [
+        25,
+        50,
+        25
+      ],
+      "source_ast_ids": [
+        "sym_581c5d267d4927128c20c418"
+      ],
+      "wire": {
+        "B": {
+          "connection": 1,
+          "frame": 3290,
+          "time": 1793087827.097336,
+          "context": 464,
+          "schema": "808008d0",
+          "schema_start_bit": 2,
+          "bits": 1662,
+          "reset": 0,
+          "authority": 1,
+          "payload_left_aligned_sha256": "4306db8d66ec4e6cb1f7f85ac164f3272888896d04d224afb0f20a87d548ff36",
+          "statistics": [
+            8.0,
+            0.0,
+            0.0,
+            0.0,
+            0.5,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            6.0,
+            0.75,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0
+          ],
+          "clock": {
+            "ticks": 11022,
+            "world_id_decimal": "15638734819890561078",
+            "world_id_hex": "d907f2760c1c0036"
+          }
+        },
+        "A_restore": {
+          "connection": 1,
+          "frame": 3350,
+          "time": 1793087848.5968635,
+          "context": 473,
+          "schema": "808008d0",
+          "schema_start_bit": 2,
+          "bits": 1662,
+          "reset": 0,
+          "authority": 1,
+          "payload_left_aligned_sha256": "a6205e6ae157a4d76d9cb5ca7b919c1537a289e7ae04a0c0d43a3c31aca789e8",
+          "statistics": [
+            8.0,
+            0.0,
+            0.0,
+            0.0,
+            0.25,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            6.0,
+            0.75,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0
+          ],
+          "clock": {
+            "ticks": 11237,
+            "world_id_decimal": "15638734819890561078",
+            "world_id_hex": "d907f2760c1c0036"
+          }
+        },
+        "only_statistic_slot_changed": 4,
+        "all_other_native_fields_fixed_except_clock_ticks": true,
+        "A_all_native_fields_restored_except_clock_ticks": true
+      },
+      "images": [
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot4-reentry013-004.reentry013.A-before.png",
+          "sha256": "db70fa29eb890e1ac66386fe8e1d0946cf0fa6247a86559870db37a6a0cf662d",
+          "bytes": 587688,
+          "capture_started_unix": 1793087825.140636,
+          "file_completed_unix": 1793087826.781497,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 3050,
+            "context": 431,
+            "time": 1793087734.0971649
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot4-reentry013-004-B-view.reentry013.summary-page.png",
+          "sha256": "1b87de98a96da2ed21b063682a87ff8c77ae160e74378126efe5aeda7c14c9db",
+          "bytes": 587099,
+          "capture_started_unix": 1793087846.91157,
+          "file_completed_unix": 1793087848.3053577,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 3290,
+            "context": 464,
+            "time": 1793087827.097336
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot4-reentry013-004-A-view.reentry013.summary-page.png",
+          "sha256": "adaeb8755936d5b0880fe7c6176538ebd3e62bc65db6c5774a9030cca22e828c",
+          "bytes": 587574,
+          "capture_started_unix": 1793087868.146857,
+          "file_completed_unix": 1793087869.5172203,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 3350,
+            "context": 473,
+            "time": 1793087848.5968635
+          }
+        }
+      ],
+      "transitions": {
+        "B": [
+          {
+            "case_id": "P03-STATS-012-slot4-reentry013-004-B-view-playing",
+            "frame": 3292,
+            "context": 465,
+            "time": 1793087827.3465092,
+            "reset": 1,
+            "bits": 407,
+            "phase": 3,
+            "phase_index": 0,
+            "payload_left_aligned_sha256": "96166ff29c1bc9a37356feacde1a3925c3359df87b066664fdd0a4485184e561",
+            "receipt_finished_unix_milli": 1793087827346,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          },
+          {
+            "case_id": "P03-STATS-012-slot4-reentry013-004-B-view-results",
+            "frame": 3306,
+            "context": 467,
+            "time": 1793087830.8465853,
+            "reset": 1,
+            "bits": 407,
+            "phase": 7,
+            "phase_index": 3,
+            "payload_left_aligned_sha256": "0df33753667a73420ed3b2919cd427a0952fd1412255521c1974de2a62844a57",
+            "receipt_finished_unix_milli": 1793087830846,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          }
+        ],
+        "A_restore": [
+          {
+            "case_id": "P03-STATS-012-slot4-reentry013-004-A-view-playing",
+            "frame": 3356,
+            "context": 474,
+            "time": 1793087848.8468246,
+            "reset": 1,
+            "bits": 407,
+            "phase": 3,
+            "phase_index": 0,
+            "payload_left_aligned_sha256": "96166ff29c1bc9a37356feacde1a3925c3359df87b066664fdd0a4485184e561",
+            "receipt_finished_unix_milli": 1793087848846,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          },
+          {
+            "case_id": "P03-STATS-012-slot4-reentry013-004-A-view-results",
+            "frame": 3366,
+            "context": 476,
+            "time": 1793087852.0972476,
+            "reset": 1,
+            "bits": 407,
+            "phase": 7,
+            "phase_index": 3,
+            "payload_left_aligned_sha256": "0df33753667a73420ed3b2919cd427a0952fd1412255521c1974de2a62844a57",
+            "receipt_finished_unix_milli": 1793087852097,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          }
+        ]
+      },
+      "transition_images": [
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot4-reentry013-004-B-view.reentry013.Playing.png",
+          "sha256": "a5bbda6a076fc5b362306fba9c1e274651997aac0a3bb72b0e7cb99020358aba",
+          "bytes": 976575,
+          "capture_started_unix": 1793087829.4551296,
+          "file_completed_unix": 1793087830.5694726,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 3290,
+            "context": 464,
+            "time": 1793087827.097336
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot4-reentry013-004-B-view.reentry013.Results.png",
+          "sha256": "a27f6c525e236f4def23bf15060b512ab2aa1f3a4f631e43d9b07febf4e6450a",
+          "bytes": 651586,
+          "capture_started_unix": 1793087833.920292,
+          "file_completed_unix": 1793087835.3654416,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 3290,
+            "context": 464,
+            "time": 1793087827.097336
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot4-reentry013-004-A-view.reentry013.Playing.png",
+          "sha256": "14170bd60d4f2824a6d7102b72267caf2f903025c94f064030ac3c6809b381b4",
+          "bytes": 992552,
+          "capture_started_unix": 1793087850.976487,
+          "file_completed_unix": 1793087851.9813337,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 3350,
+            "context": 473,
+            "time": 1793087848.5968635
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot4-reentry013-004-A-view.reentry013.Results.png",
+          "sha256": "16fd986d66fdf64bc9a21c7669c3382d2cb56fa8cf80841b76cfff1be9be86ad",
+          "bytes": 652701,
+          "capture_started_unix": 1793087855.1721432,
+          "file_completed_unix": 1793087856.593304,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 3350,
+            "context": 473,
+            "time": 1793087848.5968635
+          }
+        }
+      ],
+      "independence": "Kill count8 and precision count2 held fixed at every encoded phase, while the displayed ratio25/50/25 follows the stored float. No recomputed-counter inference.",
+      "producer_ast_ids": [
+        "sym_76f88046ec91753684f1e699",
+        "sym_71470cda8e926cc676743cea"
+      ],
+      "producer_policy_limit": "Source mapping only; actual earned combat/statistics policy was not exercised by these diagnostic values."
+    },
+    {
+      "case_id": "P03-STATS-012-slot20-reentry013-002",
+      "semantic_id": "ActivityScoreboardPlayer.Statistics[20]",
+      "slot": 20,
+      "root_review": "pending",
+      "local_visual_result": "inconclusive",
+      "label": "Main Deaths remains1; broader slot20 meaning unresolved",
+      "visible_values": [
+        1,
+        1,
+        1
+      ],
+      "source_ast_ids": [
+        "sym_581c5d267d4927128c20c418"
+      ],
+      "wire": {
+        "B": {
+          "connection": 1,
+          "frame": 2110,
+          "time": 1793087391.0971966,
+          "context": 291,
+          "schema": "808008d0",
+          "schema_start_bit": 2,
+          "bits": 1662,
+          "reset": 0,
+          "authority": 1,
+          "payload_left_aligned_sha256": "3856c6cb1666dcd6ef7ab58eccbafd55cc354728753619be5bceae6fd595a4b3",
+          "statistics": [
+            8.0,
+            0.0,
+            0.0,
+            0.0,
+            0.25,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            6.0,
+            0.75,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            4.0,
+            0.0,
+            1.0
+          ],
+          "clock": {
+            "ticks": 6662,
+            "world_id_decimal": "15638734819890561078",
+            "world_id_hex": "d907f2760c1c0036"
+          }
+        },
+        "A_restore": {
+          "connection": 1,
+          "frame": 2156,
+          "time": 1793087406.0967228,
+          "context": 298,
+          "schema": "808008d0",
+          "schema_start_bit": 2,
+          "bits": 1662,
+          "reset": 0,
+          "authority": 1,
+          "payload_left_aligned_sha256": "05df731876a05ce2011647d83c7065ebb2c2e3ad9411a7d4b8b4a9c540e32d50",
+          "statistics": [
+            8.0,
+            0.0,
+            0.0,
+            0.0,
+            0.25,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            6.0,
+            0.75,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0
+          ],
+          "clock": {
+            "ticks": 6812,
+            "world_id_decimal": "15638734819890561078",
+            "world_id_hex": "d907f2760c1c0036"
+          }
+        },
+        "only_statistic_slot_changed": 20,
+        "all_other_native_fields_fixed_except_clock_ticks": true,
+        "A_all_native_fields_restored_except_clock_ticks": true
+      },
+      "images": [
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot20-reentry013-002.reentry013.A-before.png",
+          "sha256": "58a01283ca8b314ee71f56d33de6c35fbcb6a0c25b117b655071c5bb4703d61f",
+          "bytes": 573809,
+          "capture_started_unix": 1793087389.4672842,
+          "file_completed_unix": 1793087390.8523023,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 1584,
+            "context": 218,
+            "time": 1793087184.8462873
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot20-reentry013-002-B-view.reentry013.counter-page.png",
+          "sha256": "9a9cf1f50dcaceca8a34166a36445a534dd25b789038a512638e90491ad92771",
+          "bytes": 564891,
+          "capture_started_unix": 1793087404.5515034,
+          "file_completed_unix": 1793087405.9202056,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2110,
+            "context": 291,
+            "time": 1793087391.0971966
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot20-reentry013-002-A-view.reentry013.counter-page.png",
+          "sha256": "7cd9285b871e5549a890a9536734820ea8fee7f1b68e57a9439ecc7bb78b99ca",
+          "bytes": 564256,
+          "capture_started_unix": 1793087419.4730875,
+          "file_completed_unix": 1793087420.8441098,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2156,
+            "context": 298,
+            "time": 1793087406.0967228
+          }
+        }
+      ],
+      "transitions": {
+        "B": [
+          {
+            "case_id": "P03-STATS-012-slot20-reentry013-002-B-view-playing",
+            "frame": 2112,
+            "context": 292,
+            "time": 1793087391.346077,
+            "reset": 1,
+            "bits": 407,
+            "phase": 3,
+            "phase_index": 0,
+            "payload_left_aligned_sha256": "96166ff29c1bc9a37356feacde1a3925c3359df87b066664fdd0a4485184e561",
+            "receipt_finished_unix_milli": 1793087391346,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          },
+          {
+            "case_id": "P03-STATS-012-slot20-reentry013-002-B-view-results",
+            "frame": 2127,
+            "context": 294,
+            "time": 1793087394.8469641,
+            "reset": 1,
+            "bits": 407,
+            "phase": 7,
+            "phase_index": 3,
+            "payload_left_aligned_sha256": "0df33753667a73420ed3b2919cd427a0952fd1412255521c1974de2a62844a57",
+            "receipt_finished_unix_milli": 1793087394847,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          }
+        ],
+        "A_restore": [
+          {
+            "case_id": "P03-STATS-012-slot20-reentry013-002-A-view-playing",
+            "frame": 2158,
+            "context": 299,
+            "time": 1793087406.3462095,
+            "reset": 1,
+            "bits": 407,
+            "phase": 3,
+            "phase_index": 0,
+            "payload_left_aligned_sha256": "96166ff29c1bc9a37356feacde1a3925c3359df87b066664fdd0a4485184e561",
+            "receipt_finished_unix_milli": 1793087406346,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          },
+          {
+            "case_id": "P03-STATS-012-slot20-reentry013-002-A-view-results",
+            "frame": 2173,
+            "context": 301,
+            "time": 1793087409.8471942,
+            "reset": 1,
+            "bits": 407,
+            "phase": 7,
+            "phase_index": 3,
+            "payload_left_aligned_sha256": "0df33753667a73420ed3b2919cd427a0952fd1412255521c1974de2a62844a57",
+            "receipt_finished_unix_milli": 1793087409847,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          }
+        ]
+      },
+      "transition_images": [
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot20-reentry013-002-B-view.reentry013.Playing.png",
+          "sha256": "5aa00c9296a57d869ba20910f0f6ac89b79c672aed3300d470fbb554ef8b41b5",
+          "bytes": 1153169,
+          "capture_started_unix": 1793087393.41529,
+          "file_completed_unix": 1793087394.5562787,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2110,
+            "context": 291,
+            "time": 1793087391.0971966
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot20-reentry013-002-B-view.reentry013.Results.png",
+          "sha256": "41e61d71b2da36c4814066f68587228babf784a4f99d5c9c56ab13a658606737",
+          "bytes": 654548,
+          "capture_started_unix": 1793087397.9518468,
+          "file_completed_unix": 1793087399.3842475,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2110,
+            "context": 291,
+            "time": 1793087391.0971966
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot20-reentry013-002-A-view.reentry013.Playing.png",
+          "sha256": "c3a1361e20bb15dfcba013ddf4a00c3418107e5dc8dde9d2d1830ccbea059a24",
+          "bytes": 1146547,
+          "capture_started_unix": 1793087408.4305985,
+          "file_completed_unix": 1793087409.5921822,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2156,
+            "context": 298,
+            "time": 1793087406.0967228
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot20-reentry013-002-A-view.reentry013.Results.png",
+          "sha256": "540fc1cdb89747cb70343e9553775ede8dafdd854e476d6be5187743f6cab75d",
+          "bytes": 652358,
+          "capture_started_unix": 1793087412.8856175,
+          "file_completed_unix": 1793087414.3161516,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2156,
+            "context": 298,
+            "time": 1793087406.0967228
+          }
+        }
+      ],
+      "limit": "No general nonvisual/no-effect claim. The labelled target widget is absent or does not independently establish this source meaning.",
+      "producer_ast_ids": [
+        "sym_d65668347bf91e2b1f9cad96"
+      ],
+      "producer_policy_limit": "Source mapping only; actual earned combat/statistics policy was not exercised by these diagnostic values."
+    },
+    {
+      "case_id": "P03-STATS-012-slot10-reentry013-003",
+      "semantic_id": "ActivityScoreboardPlayer.Statistics[10]",
+      "slot": 10,
+      "root_review": "pending",
+      "local_visual_result": "inconclusive",
+      "label": "Primary-kills widget not qualified",
+      "visible_values": null,
+      "source_ast_ids": [
+        "sym_581c5d267d4927128c20c418"
+      ],
+      "wire": {
+        "B": {
+          "connection": 1,
+          "frame": 2903,
+          "time": 1793087683.097158,
+          "context": 407,
+          "schema": "808008d0",
+          "schema_start_bit": 2,
+          "bits": 1662,
+          "reset": 0,
+          "authority": 1,
+          "payload_left_aligned_sha256": "679fcbd624d48497c518d5b84ccae2aa502c39e47b6741c49e0d8120c573f9f3",
+          "statistics": [
+            8.0,
+            0.0,
+            0.0,
+            0.0,
+            0.25,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            3.0,
+            0.75,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0
+          ],
+          "clock": {
+            "ticks": 9582,
+            "world_id_decimal": "15638734819890561078",
+            "world_id_hex": "d907f2760c1c0036"
+          }
+        },
+        "A_restore": {
+          "connection": 1,
+          "frame": 2950,
+          "time": 1793087699.3465807,
+          "context": 415,
+          "schema": "808008d0",
+          "schema_start_bit": 2,
+          "bits": 1662,
+          "reset": 0,
+          "authority": 1,
+          "payload_left_aligned_sha256": "9b5042dd6e5b02d0b0097a3ab5a4e2614906f0e6a65de5d9f291db93baaab806",
+          "statistics": [
+            8.0,
+            0.0,
+            0.0,
+            0.0,
+            0.25,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            6.0,
+            0.75,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0
+          ],
+          "clock": {
+            "ticks": 9744,
+            "world_id_decimal": "15638734819890561078",
+            "world_id_hex": "d907f2760c1c0036"
+          }
+        },
+        "only_statistic_slot_changed": 10,
+        "all_other_native_fields_fixed_except_clock_ticks": true,
+        "A_all_native_fields_restored_except_clock_ticks": true
+      },
+      "images": [
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot10-reentry013-003.reentry013.A-before.png",
+          "sha256": "0faf63af09827944b0f9ba50dfca5292f8c2d676e00bb798cb80f2dee71a6bc6",
+          "bytes": 573421,
+          "capture_started_unix": 1793087681.4349568,
+          "file_completed_unix": 1793087682.786428,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2856,
+            "context": 399,
+            "time": 1793087666.3464737
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot10-reentry013-003-B-view.reentry013.counter-page.png",
+          "sha256": "65c855be3a282ef5b275a6ab5427354f435c7c0cf5e2e2f84a5c4794e09eddc9",
+          "bytes": 563292,
+          "capture_started_unix": 1793087697.579846,
+          "file_completed_unix": 1793087699.122323,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2903,
+            "context": 407,
+            "time": 1793087683.097158
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot10-reentry013-003-A-view.reentry013.counter-page.png",
+          "sha256": "9ec8e7ed4aa529d450c524b65077f2a7d4a9227b33c18ae4b4e80ce31846c339",
+          "bytes": 563411,
+          "capture_started_unix": 1793087713.779142,
+          "file_completed_unix": 1793087715.490218,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2950,
+            "context": 415,
+            "time": 1793087699.3465807
+          }
+        }
+      ],
+      "transitions": {
+        "B": [
+          {
+            "case_id": "P03-STATS-012-slot10-reentry013-003-B-view-playing",
+            "frame": 2904,
+            "context": 408,
+            "time": 1793087683.3460095,
+            "reset": 1,
+            "bits": 407,
+            "phase": 3,
+            "phase_index": 0,
+            "payload_left_aligned_sha256": "96166ff29c1bc9a37356feacde1a3925c3359df87b066664fdd0a4485184e561",
+            "receipt_finished_unix_milli": 1793087683346,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          },
+          {
+            "case_id": "P03-STATS-012-slot10-reentry013-003-B-view-results",
+            "frame": 2919,
+            "context": 410,
+            "time": 1793087686.8464477,
+            "reset": 1,
+            "bits": 407,
+            "phase": 7,
+            "phase_index": 3,
+            "payload_left_aligned_sha256": "0df33753667a73420ed3b2919cd427a0952fd1412255521c1974de2a62844a57",
+            "receipt_finished_unix_milli": 1793087686846,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          }
+        ],
+        "A_restore": [
+          {
+            "case_id": "P03-STATS-012-slot10-reentry013-003-A-view-playing",
+            "frame": 2951,
+            "context": 416,
+            "time": 1793087699.5967388,
+            "reset": 1,
+            "bits": 407,
+            "phase": 3,
+            "phase_index": 0,
+            "payload_left_aligned_sha256": "96166ff29c1bc9a37356feacde1a3925c3359df87b066664fdd0a4485184e561",
+            "receipt_finished_unix_milli": 1793087699596,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          },
+          {
+            "case_id": "P03-STATS-012-slot10-reentry013-003-A-view-results",
+            "frame": 2964,
+            "context": 418,
+            "time": 1793087703.0965924,
+            "reset": 1,
+            "bits": 407,
+            "phase": 7,
+            "phase_index": 3,
+            "payload_left_aligned_sha256": "0df33753667a73420ed3b2919cd427a0952fd1412255521c1974de2a62844a57",
+            "receipt_finished_unix_milli": 1793087703096,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          }
+        ]
+      },
+      "transition_images": [
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot10-reentry013-003-B-view.reentry013.Playing.png",
+          "sha256": "5fa781293daa11c35c92850e8764e0a0ff21ebfc9af0129eb819720dfd8185fd",
+          "bytes": 1003970,
+          "capture_started_unix": 1793087685.4406962,
+          "file_completed_unix": 1793087686.6384032,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2903,
+            "context": 407,
+            "time": 1793087683.097158
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot10-reentry013-003-B-view.reentry013.Results.png",
+          "sha256": "188d6cc801d9006acf20e56b104d01c2afc862432dc2f185e1712834dde8629f",
+          "bytes": 653414,
+          "capture_started_unix": 1793087689.8919597,
+          "file_completed_unix": 1793087691.5223718,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2903,
+            "context": 407,
+            "time": 1793087683.097158
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot10-reentry013-003-A-view.reentry013.Playing.png",
+          "sha256": "8a9cdaca968e291ebccf70ba53f152223434a3949326422bd98d401543115bee",
+          "bytes": 1049446,
+          "capture_started_unix": 1793087701.6369731,
+          "file_completed_unix": 1793087702.7862995,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2950,
+            "context": 415,
+            "time": 1793087699.3465807
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot10-reentry013-003-A-view.reentry013.Results.png",
+          "sha256": "57233e2e3fc2fe5d5f4eb09ccedcdcfb9fa4538fa4d39d64fc80c71b69cb45c2",
+          "bytes": 651763,
+          "capture_started_unix": 1793087706.1262937,
+          "file_completed_unix": 1793087707.714268,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2950,
+            "context": 415,
+            "time": 1793087699.3465807
+          }
+        }
+      ],
+      "limit": "No general nonvisual/no-effect claim. The labelled target widget is absent or does not independently establish this source meaning.",
+      "producer_ast_ids": [
+        "sym_71e7ae629626c5470cc17369"
+      ],
+      "producer_policy_limit": "Source mapping only; actual earned combat/statistics policy was not exercised by these diagnostic values."
+    },
+    {
+      "case_id": "P03-STATS-012-slot11-reentry013-003",
+      "semantic_id": "ActivityScoreboardPlayer.Statistics[11]",
+      "slot": 11,
+      "root_review": "pending",
+      "local_visual_result": "inconclusive",
+      "label": "Primary-kills-ratio widget not qualified",
+      "visible_values": null,
+      "source_ast_ids": [
+        "sym_581c5d267d4927128c20c418"
+      ],
+      "wire": {
+        "B": {
+          "connection": 1,
+          "frame": 3004,
+          "time": 1793087717.597084,
+          "context": 423,
+          "schema": "808008d0",
+          "schema_start_bit": 2,
+          "bits": 1662,
+          "reset": 0,
+          "authority": 1,
+          "payload_left_aligned_sha256": "02f747c8ceb25335173c439e7220dc9134820a7a058f9263a435ac1698dc8c2c",
+          "statistics": [
+            8.0,
+            0.0,
+            0.0,
+            0.0,
+            0.25,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            6.0,
+            0.125,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0
+          ],
+          "clock": {
+            "ticks": 9927,
+            "world_id_decimal": "15638734819890561078",
+            "world_id_hex": "d907f2760c1c0036"
+          }
+        },
+        "A_restore": {
+          "connection": 1,
+          "frame": 3050,
+          "time": 1793087734.0971649,
+          "context": 431,
+          "schema": "808008d0",
+          "schema_start_bit": 2,
+          "bits": 1662,
+          "reset": 0,
+          "authority": 1,
+          "payload_left_aligned_sha256": "f80f51ecb1b9d9f7f7ee0b025efa7eae9cc12d533e1ba9b3b7dd08e6e1000c2c",
+          "statistics": [
+            8.0,
+            0.0,
+            0.0,
+            0.0,
+            0.25,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            6.0,
+            0.75,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0
+          ],
+          "clock": {
+            "ticks": 10092,
+            "world_id_decimal": "15638734819890561078",
+            "world_id_hex": "d907f2760c1c0036"
+          }
+        },
+        "only_statistic_slot_changed": 11,
+        "all_other_native_fields_fixed_except_clock_ticks": true,
+        "A_all_native_fields_restored_except_clock_ticks": true
+      },
+      "images": [
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot11-reentry013-003.reentry013.A-before.png",
+          "sha256": "936872072552dca924d16c2fcb601ab1217fc2b5c82108139618e3e79ed89ae7",
+          "bytes": 573700,
+          "capture_started_unix": 1793087715.6104507,
+          "file_completed_unix": 1793087717.2622066,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 2950,
+            "context": 415,
+            "time": 1793087699.3465807
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot11-reentry013-003-B-view.reentry013.counter-page.png",
+          "sha256": "ac4ddcc3abf78c15e32fdf609103c36e778668fedf3bcc7ebf38315e837b18e0",
+          "bytes": 568815,
+          "capture_started_unix": 1793087732.2909327,
+          "file_completed_unix": 1793087733.9860983,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 3004,
+            "context": 423,
+            "time": 1793087717.597084
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot11-reentry013-003-A-view.reentry013.counter-page.png",
+          "sha256": "060474809d8727fe9428809d60ca03ec750412756f989cc67bd1133d6bede45e",
+          "bytes": 570841,
+          "capture_started_unix": 1793087749.0980244,
+          "file_completed_unix": 1793087750.7659895,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 3050,
+            "context": 431,
+            "time": 1793087734.0971649
+          }
+        }
+      ],
+      "transitions": {
+        "B": [
+          {
+            "case_id": "P03-STATS-012-slot11-reentry013-003-B-view-playing",
+            "frame": 3005,
+            "context": 424,
+            "time": 1793087717.8465512,
+            "reset": 1,
+            "bits": 407,
+            "phase": 3,
+            "phase_index": 0,
+            "payload_left_aligned_sha256": "96166ff29c1bc9a37356feacde1a3925c3359df87b066664fdd0a4485184e561",
+            "receipt_finished_unix_milli": 1793087717846,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          },
+          {
+            "case_id": "P03-STATS-012-slot11-reentry013-003-B-view-results",
+            "frame": 3019,
+            "context": 426,
+            "time": 1793087721.3469393,
+            "reset": 1,
+            "bits": 407,
+            "phase": 7,
+            "phase_index": 3,
+            "payload_left_aligned_sha256": "0df33753667a73420ed3b2919cd427a0952fd1412255521c1974de2a62844a57",
+            "receipt_finished_unix_milli": 1793087721347,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          }
+        ],
+        "A_restore": [
+          {
+            "case_id": "P03-STATS-012-slot11-reentry013-003-A-view-playing",
+            "frame": 3052,
+            "context": 432,
+            "time": 1793087734.3468547,
+            "reset": 1,
+            "bits": 407,
+            "phase": 3,
+            "phase_index": 0,
+            "payload_left_aligned_sha256": "96166ff29c1bc9a37356feacde1a3925c3359df87b066664fdd0a4485184e561",
+            "receipt_finished_unix_milli": 1793087734346,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          },
+          {
+            "case_id": "P03-STATS-012-slot11-reentry013-003-A-view-results",
+            "frame": 3066,
+            "context": 434,
+            "time": 1793087737.8462927,
+            "reset": 1,
+            "bits": 407,
+            "phase": 7,
+            "phase_index": 3,
+            "payload_left_aligned_sha256": "0df33753667a73420ed3b2919cd427a0952fd1412255521c1974de2a62844a57",
+            "receipt_finished_unix_milli": 1793087737846,
+            "match": "Exact record after masking reset bit0 only; callback reset remains explicitly recorded."
+          }
+        ]
+      },
+      "transition_images": [
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot11-reentry013-003-B-view.reentry013.Playing.png",
+          "sha256": "ed7bf2155db5673ddc176fa75ed8aa3691f42924f0c5e7f701c23c9e67df4ebc",
+          "bytes": 1081331,
+          "capture_started_unix": 1793087719.9333663,
+          "file_completed_unix": 1793087721.1261816,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 3004,
+            "context": 423,
+            "time": 1793087717.597084
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot11-reentry013-003-B-view.reentry013.Results.png",
+          "sha256": "184dce48e716ece999774531b077e3589911b65ba3e56ebdb7a414fc250b9f1f",
+          "bytes": 651965,
+          "capture_started_unix": 1793087724.388332,
+          "file_completed_unix": 1793087726.1181493,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 3004,
+            "context": 423,
+            "time": 1793087717.597084
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot11-reentry013-003-A-view.reentry013.Playing.png",
+          "sha256": "949d0542dc7ba98a75bc44b770f4784f59a9a1fd4b9df06c34a6c48686c6c3ad",
+          "bytes": 865400,
+          "capture_started_unix": 1793087736.4202375,
+          "file_completed_unix": 1793087737.5180755,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 3050,
+            "context": 431,
+            "time": 1793087734.0971649
+          }
+        },
+        {
+          "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot11-reentry013-003-A-view.reentry013.Results.png",
+          "sha256": "69e07fbc83a7fc20fc7e4bec1e63ce01ef717a7ab16e079664da7be012eb8d79",
+          "bytes": 651229,
+          "capture_started_unix": 1793087740.9570384,
+          "file_completed_unix": 1793087742.7180417,
+          "latest_full_F15_before_capture": {
+            "connection": 1,
+            "frame": 3050,
+            "context": 431,
+            "time": 1793087734.0971649
+          }
+        }
+      ],
+      "limit": "No general nonvisual/no-effect claim. The labelled target widget is absent or does not independently establish this source meaning.",
+      "producer_ast_ids": [
+        "sym_71e7ae629626c5470cc17369"
+      ],
+      "producer_policy_limit": "Source mapping only; actual earned combat/statistics policy was not exercised by these diagnostic values."
+    }
+  ],
+  "measured_movement": [
+    {
+      "case_id": "P03-STATS-012-movement-004",
+      "checkpoint": {
+        "expected_session_id": "activity-279faf1d-bb89-40b3-80cc-e926af4e53ac",
+        "current": {
+          "Ordinal": 56,
+          "Hash": 782826392,
+          "Index": 56,
+          "Kind": 1,
+          "Mode": 0
+        },
+        "epoch": 0,
+        "measured_displacement_metres": 1.145547404544078,
+        "observed_jump_height_metres": 1.3838958740234375,
+        "finished_unix": 1793086802.013373,
+        "status": "observed_walk_and_jump"
+      }
+    },
+    {
+      "case_id": "P03-STATS-012-refresh013-main-movement",
+      "checkpoint": {
+        "expected_session_id": "activity-279faf1d-bb89-40b3-80cc-e926af4e53ac",
+        "current": {
+          "Ordinal": 56,
+          "Hash": 782826392,
+          "Index": 56,
+          "Kind": 1,
+          "Mode": 0
+        },
+        "epoch": 0,
+        "measured_displacement_metres": 0.9301355896781095,
+        "observed_jump_height_metres": 1.361475944519043,
+        "finished_unix": 1793087352.7887084,
+        "status": "observed_walk_and_jump"
+      }
+    },
+    {
+      "case_id": "P03-STATS-012-refresh013-ratio-movement",
+      "checkpoint": {
+        "expected_session_id": "activity-279faf1d-bb89-40b3-80cc-e926af4e53ac",
+        "current": {
+          "Ordinal": 56,
+          "Hash": 782826392,
+          "Index": 56,
+          "Kind": 1,
+          "Mode": 0
+        },
+        "epoch": 0,
+        "measured_displacement_metres": 1.0733005000242233,
+        "observed_jump_height_metres": 1.3838958740234375,
+        "finished_unix": 1793087631.0268981,
+        "status": "observed_walk_and_jump"
+      }
+    }
+  ],
+  "method": [
+    "Every treatment changes exactly one named float slot under owner/lifetime/Current56/epoch0 and same-world guards.",
+    "Normal clock Ticks continue advancing; actual per-write ticks are retained as a covariate and the TIME widget can change.",
+    "Same ordinary F16 Playing\u2192Results pair is applied to each visible control/treatment, retaining canonical F17. Exact F16 fields are decoded above.",
+    "Results opens Advancement. Standard-flow L1 page pulse reaches Rewards; final ratio reader additionally uses R1 to Mission Summary. All original page/transition captures remain.",
+    "Level Up banner persists. No input-stall/remote-pad-helper-defect inference."
+  ],
+  "limits": [
+    "HUD-only preparation; no earned mission completion, actual kill/death/precision event, reward or XP claim.",
+    "20 negative is limited to this main Deaths widget;10/11 lack qualified primary widgets and remain inconclusive.",
+    "Earlier Advancement-only and Rewards-only attempts are retained in full trace/batch, not promoted.",
+    "All diagnostic A vectors restored; live clock was preserved. Owned client/server stopped before offline analysis."
+  ],
+  "ledger_path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-stats-013/png-ledger.json",
+  "full_bundle": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-stats-013/canonical-counter-bundle.json",
+    "sha256": "9d04b4895101c980af83f53c9ec80659bcb3a66b85969bd862646257cba1f016"
+  },
+  "database_audit": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-stats-013/database-teardown-audit.json",
+    "sha256": "6088a7906de46e69f9d910d9703b09348402e3f6fa7a2992f49f5fe1b1ba9bd5",
+    "unchanged": [
+      "characters",
+      "account_history",
+      "items",
+      "character_equipment",
+      "item_talent_state",
+      "activity_awards",
+      "native_activity_results",
+      "reward_progressions",
+      "quest_progress"
+    ],
+    "limits": "Account.updated_at and preference state change normally; activity/session/runtime rows are naturally created. No earned-completion/reward claim."
+  }
+}

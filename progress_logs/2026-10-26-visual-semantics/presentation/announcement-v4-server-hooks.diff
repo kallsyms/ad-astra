@@ -1,0 +1,26 @@
+--- /tmp/d1-visual-semantics-20261026/presentation-source/v2/internal/bap/server.go.before-announcement-v4	2026-10-27 03:37:47.393902214 +0000
++++ /tmp/d1-visual-semantics-20261026/presentation-source/v2/internal/bap/server.go	2026-10-27 03:37:47.394207150 +0000
+@@ -1422,12 +1422,12 @@
+ 	// arriving after the initial resource acknowledgements must not inject
+ 	// the ordinary orbit/Director snapshot into this cinematic launch.
+ 	if s.guardianIntro(ctx) {
+-		return s.sendEncrypted(ctx, MsgAnnouncementResponse, plain.Context, s.announcementPayload(ctx))
++		return s.sendEncrypted(ctx, MsgAnnouncementResponse, plain.Context, visualAnnouncementPayload(ctx, s, plain.Context))
+ 	}
+ 	if s.deferDirectorStatus20(plain.Context) {
+ 		return nil
+ 	}
+-	if err := s.sendEncrypted(ctx, MsgAnnouncementResponse, plain.Context, s.announcementPayload(ctx)); err != nil {
++	if err := s.sendEncrypted(ctx, MsgAnnouncementResponse, plain.Context, visualAnnouncementPayload(ctx, s, plain.Context)); err != nil {
+ 		return err
+ 	}
+ 	if !s.consumeDirectorResourcePush() {
+@@ -1445,7 +1445,7 @@
+ 		if err != nil {
+ 			return err
+ 		}
+-		batch := []outboundMessage{outboundEncryptedMessage(MsgAnnouncementResponse, context20, s.announcementPayload(ctx))}
++		batch := []outboundMessage{outboundEncryptedMessage(MsgAnnouncementResponse, context20, visualAnnouncementPayload(ctx, s, context20))}
+ 		batch = append(batch, resourceMessages...)
+ 		if context0068, ok := s.consumePendingDirector0068(); ok {
+ 			msg, err := s.generatedCompletionMessage(0x0068, context0068)

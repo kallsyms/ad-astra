@@ -1,0 +1,504 @@
+--- ALERT002/v2/internal/bap/server.go
++++ PRIVATE023/v2/internal/bap/server.go
+@@ -245,10 +245,12 @@
+ }
+ 
+ func NewRegistry() *Registry {
+-	return &Registry{
++	r := &Registry{
+ 		sessions:  make(map[string]*Session),
+ 		startedAt: time.Now(),
+ 	}
++	startDye023(r)
++	return r
+ }
+ 
+ func (r *Registry) noteCharacterSelected(at time.Time, account ...string) {
+--- ALERT002/v2/internal/bap/equipment_projection.go
++++ PRIVATE023/v2/internal/bap/equipment_projection.go
+@@ -186,6 +186,10 @@
+ // Its field3.6 is twenty sparse gameplay equipment records8080183c. Inventory
+ // membership alone does not update these world-facing key/kind pairs.
+ func buildGameplayEquipmentBody(items []db.Item, classes ...string) ([]byte, error) {
++	return buildGameplayEquipmentBodyWithDye023(items, nil, classes...)
++}
++
++func buildGameplayEquipmentBodyWithDye023(items []db.Item, request *dye023Request, classes ...string) ([]byte, error) {
+ 	slots := map[int]equipmentRecord{}
+ 	for _, item := range items {
+ 		slot, ok := rosterEquipmentSlots[item.Bucket]
+@@ -208,6 +212,9 @@
+ 			return nil, err
+ 		}
+ 		slots[slot] = v
++	}
++	if err := request.apply(slots, items); err != nil {
++		return nil, err
+ 	}
+ 	var w SchemaBitWriter
+ 	for range 3 {
+--- ALERT002/v2/internal/bap/visual_dye_channel023.go
++++ PRIVATE023/v2/internal/bap/visual_dye_channel023.go
+@@ -0,0 +1,244 @@
++package bap
++
++// Private fixed-field diagnostic derivative. No production mutation API or DB writes.
++import (
++	"bytes"
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"io"
++	"net"
++	"os"
++	"reflect"
++	"time"
++
++	"github.com/kallsyms/ad-astra/v2/internal/db"
++)
++
++const dye023RequestPath = "/run/server/dye023/request.json"
++const dye023ReceiptPath = "/run/evidence/dye023/publications.jsonl"
++const dye023Character = "pair-leader:generated-destination:titan-light8"
++const dye023Item = "60000019e757a789"
++
++type dye023Request struct {
++	CaseID              string `json:"case_id"`
++	Phase               string `json:"phase"`
++	ExpectedPredecessor string `json:"expected_predecessor"`
++	ExpectedSessionID   string `json:"expected_session_id"`
++	DeadlineUnixMilli   int64  `json:"deadline_unix_milli"`
++}
++
++func dye023Decode(blob []byte, now time.Time) (dye023Request, error) {
++	var request dye023Request
++	if len(blob) > 4096 {
++		return request, fmt.Errorf("request exceeds bound")
++	}
++	decoder := json.NewDecoder(bytes.NewReader(blob))
++	decoder.DisallowUnknownFields()
++	if err := decoder.Decode(&request); err != nil {
++		return request, err
++	}
++	if err := decoder.Decode(new(any)); err != io.EOF {
++		return request, fmt.Errorf("trailing request data")
++	}
++	prior, ok := map[string]string{"A": "ordinary", "B": "A", "A2": "B", "restore": "A2"}[request.Phase]
++	remaining := request.DeadlineUnixMilli - now.UnixMilli()
++	if !ok || request.ExpectedPredecessor != prior || request.CaseID != "dye023-"+request.Phase ||
++		request.ExpectedSessionID == "" || remaining <= 0 || remaining > (15*time.Minute).Milliseconds() {
++		return request, fmt.Errorf("exact phase/predecessor/session/bounded deadline required")
++	}
++	return request, nil
++}
++
++func dye023SHA(blob []byte) string { sum := sha256.Sum256(blob); return hex.EncodeToString(sum[:]) }
++
++func (request *dye023Request) apply(slots map[int]equipmentRecord, items []db.Item) error {
++	if request == nil {
++		return nil
++	}
++	if request.Phase == "restore" {
++		return nil
++	}
++	if request.Phase != "A" && request.Phase != "B" && request.Phase != "A2" {
++		return fmt.Errorf("unknown fixed phase")
++	}
++	target, ok := slots[3]
++	if !ok || target.key != 0x60000019e757a789 || target.kind != 32979 || target.pattern != -1 || target.arrangement != 197 {
++		return fmt.Errorf("exact ordinary Scoutmail record required")
++	}
++	want := []db.ItemDye{{Channel: 0, Color: 567}, {Channel: 1, Color: 568}, {Channel: 2, Color: 569}}
++	if !reflect.DeepEqual(target.dyes, want) {
++		return fmt.Errorf("ordinary resolved Scoutmail dyes changed")
++	}
++	chests, shaders := 0, 0
++	for _, item := range items {
++		if item.CharacterID != dye023Character || item.Container != "equipped" {
++			continue
++		}
++		if item.Bucket == "chest" {
++			chests++
++			if item.OwnerAccountID != "pair-leader" || item.RuntimeKeyHex != dye023Item || item.RawBAPKind != 32979 || item.PublicHash != 248874959 || item.StackCount != 1 || item.PowerLevel != 3 {
++				return fmt.Errorf("exact owned Scoutmail DB identity required")
++			}
++		}
++		if item.Bucket == "shader" {
++			shaders++
++			if item.OwnerAccountID != "pair-leader" || item.RawBAPKind != 0x8d70 {
++				return fmt.Errorf("Default Shader required")
++			}
++		}
++	}
++	if chests != 1 || shaders != 1 {
++		return fmt.Errorf("one owned Chest and Default Shader required")
++	}
++	// Disclosed prebaseline preparation. The two actual palette categories are0;
++	// only Channel ordinals change in the measured A/B/A2 sequence.
++	target.dyes = []db.ItemDye{{Channel: 0, Color: 3805}, {Channel: 1, Color: 567}, {Channel: 2, Color: 569}}
++	if request.Phase == "B" {
++		target.dyes[0].Channel, target.dyes[1].Channel = 1, 0
++	}
++	slots[3] = target
++	return nil
++}
++
++func dye023Build(c db.Character, items []db.Item, request *dye023Request) ([]byte, error) {
++	if c.ID != dye023Character || c.AccountID != "pair-leader" || c.RuntimeKeyHex != "2000000021f35ec8" || c.Class != "titan" || c.Level != 40 || c.Light != 269 {
++		return nil, fmt.Errorf("exact held selected character required")
++	}
++	return buildGameplayEquipmentBodyWithDye023(items, request, c.Class)
++}
++
++func dye023Journal(record map[string]any) error {
++	file, err := os.OpenFile(dye023ReceiptPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
++	if err != nil {
++		return err
++	}
++	defer file.Close()
++	if err = json.NewEncoder(file).Encode(record); err != nil {
++		return err
++	}
++	return file.Sync()
++}
++
++func startDye023(registry *Registry) {
++	go func() {
++		ticker := time.NewTicker(250 * time.Millisecond)
++		defer ticker.Stop()
++		seen := map[string]bool{}
++		lastHash := ""
++		phase := "ordinary"
++		sourceHash := ""
++		capturedSession := ""
++		for range ticker.C {
++			blob, err := os.ReadFile(dye023RequestPath)
++			if err != nil {
++				continue
++			}
++			hash := dye023SHA(blob)
++			if hash == lastHash {
++				continue
++			}
++			lastHash = hash
++			request, err := dye023Decode(blob, time.Now())
++			record := map[string]any{"request_sha256": hash, "request": request, "status": "rejected", "whole_write_completed": false, "db_writes": 0}
++			if err == nil && (seen[request.CaseID] || request.ExpectedPredecessor != phase) {
++				err = fmt.Errorf("case consumed or predecessor mismatch")
++			}
++			if err == nil {
++				seen[request.CaseID] = true
++				ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++				var session *Session
++				for _, s := range registry.sessionsForRole("main") {
++					if s.id == request.ExpectedSessionID {
++						if session != nil {
++							err = fmt.Errorf("ambiguous exact main")
++						}
++						session = s
++					}
++				}
++				if session == nil {
++					err = fmt.Errorf("exact main missing")
++				}
++				if err == nil {
++					err = func() error {
++						s := session
++						s.questSyncMu.Lock()
++						defer s.questSyncMu.Unlock()
++						remote, _, e1 := net.SplitHostPort(s.remote)
++						local, port, e2 := net.SplitHostPort(s.local)
++						if s.closed.Load() || s.role != "main" || s.server == nil || s.server.Store == nil || e1 != nil || e2 != nil || remote != "172.30.234.20" || local != "172.30.234.10" || port != "10000" || s.registryAccountID() != "pair-leader" {
++							return fmt.Errorf("exact owned main socket required")
++						}
++						cid, e := s.selectedCharacterID(ctx)
++						if e != nil || cid != dye023Character {
++							return fmt.Errorf("selected character differs")
++						}
++						account, c, e := s.accountProjectionState(ctx)
++						if e != nil {
++							return e
++						}
++						if account.ID != "pair-leader" || account.SelectedCharacterID != cid {
++							return fmt.Errorf("account selection differs")
++						}
++						items, e := s.server.Store.ItemsForCharacter(ctx, cid)
++						if e != nil {
++							return e
++						}
++						input, e := json.Marshal(struct {
++							Character db.Character
++							Items     []db.Item
++						}{c, items})
++						if e != nil {
++							return e
++						}
++						currentHash := dye023SHA(input)
++						if phase != "ordinary" && (currentHash != sourceHash || capturedSession != s.id) {
++							return fmt.Errorf("held source/session differs")
++						}
++						ordinary, e := dye023Build(c, items, nil)
++						if e != nil {
++							return e
++						}
++						body, e := dye023Build(c, items, &request)
++						if e != nil {
++							return e
++						}
++						parent, character, e := ownedInvestmentKeys(ctx, s.server.Store, cid)
++						if e != nil {
++							return e
++						}
++						seq := s.nextResourceSeqForParent(ctx, 0, parent, 1)
++						payload, e := (ResourceList{Parents: []ResourceParent{{Type: ResourceParentWorld, Key: parent, Sequence: seq, Children: []ResourceChild{{Token: BAP7BTokenCharacterState, Key: character, Body: body}}}}}).MarshalPayload()
++						if e != nil {
++							return e
++						}
++						record["source_sha256"], record["ordinary_body_hex"], record["body_hex"], record["payload_hex"] = currentHash, hex.EncodeToString(ordinary), hex.EncodeToString(body), hex.EncodeToString(payload)
++						record["session_id"], record["status"], record["started_unix_milli"] = s.id, "planned", time.Now().UnixMilli()
++						if e = dye023Journal(record); e != nil {
++							return e
++						}
++						if time.Now().UnixMilli() >= request.DeadlineUnixMilli {
++							return fmt.Errorf("deadline expired before writer")
++						}
++						message := outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), payload)
++						if e = s.enqueueBatchAndWait(ctx, []outboundMessage{message}); e != nil {
++							record["status"] = "publication_error_state_uncertain"
++							return e
++						}
++						record["whole_write_completed"], record["status"] = true, "written"
++						phase, sourceHash, capturedSession = request.Phase, currentHash, s.id
++						return nil
++					}()
++				}
++				cancel()
++			}
++			if err != nil {
++				record["error"] = err.Error()
++			}
++			record["finished_unix_milli"] = time.Now().UnixMilli()
++			_ = dye023Journal(record)
++		}
++	}()
++}
+--- ALERT002/v2/internal/bap/visual_dye_channel023_test.go
++++ PRIVATE023/v2/internal/bap/visual_dye_channel023_test.go
+@@ -0,0 +1,215 @@
++package bap
++
++import (
++	"context"
++	"encoding/hex"
++	"encoding/json"
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++	"time"
++
++	"github.com/kallsyms/ad-astra/v2/internal/db"
++)
++
++func TestDye023WholeEquipmentChannelControl(t *testing.T) {
++	path := os.Getenv("DYE023_FIXTURE_DB")
++	if path == "" {
++		t.Fatal("exact private fixture required")
++	}
++	input, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	copyPath := filepath.Join(t.TempDir(), "fixture.sqlite")
++	if err := os.WriteFile(copyPath, input, 0600); err != nil {
++		t.Fatal(err)
++	}
++	ctx := context.Background()
++	store, err := db.Open(ctx, copyPath, "none")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer store.Close()
++	store, err = store.WithAccount(ctx, "pair-leader")
++	if err != nil {
++		t.Fatal(err)
++	}
++	c, err := store.Character(ctx, dye023Character)
++	if err != nil {
++		t.Fatal(err)
++	}
++	items, err := store.ItemsForCharacter(ctx, c.ID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	before, _ := json.Marshal(items)
++	body := map[string][]byte{}
++	for _, phase := range []string{"ordinary", "A", "B", "A2", "restore"} {
++		var request *dye023Request
++		if phase != "ordinary" {
++			request = &dye023Request{Phase: phase}
++		}
++		body[phase], err = dye023Build(c, items, request)
++		if err != nil {
++			t.Fatalf("%s: %v", phase, err)
++		}
++	}
++	if !reflect.DeepEqual(body["A"], body["A2"]) || !reflect.DeepEqual(body["ordinary"], body["restore"]) {
++		t.Fatal("complete restoration differs")
++	}
++	// Independently parse the complete sparse gameplay envelope and all20 rows.
++	var channelBits []int
++	for _, phase := range []string{"A", "B"} {
++		r := newBubbleReader(body[phase])
++		for range 3 {
++			r.absent()
++		}
++		if !r.bit() {
++			t.Fatal("missing player structure")
++		}
++		for range 6 {
++			r.absent()
++		}
++		if !r.bit() {
++			t.Fatal("missing equipment array")
++		}
++		for slot := range 20 {
++			if !r.bit() {
++				t.Fatal("key absent")
++			}
++			key := r.u(64)
++			for range 3 {
++				if !r.bit() {
++					t.Fatal("identity absent")
++				}
++				r.u(16)
++			}
++			if !r.bit() || !r.bit() {
++				t.Fatal("metadata absent")
++			}
++			r.u(32)
++			if !r.bit() {
++				t.Fatal("metadata scalar absent")
++			}
++			r.u(32)
++			if !r.bit() {
++				t.Fatal("dye array absent")
++			}
++			var dyes []db.ItemDye
++			for pair := range 6 {
++				channel, color := -1, -1
++				if r.bit() {
++					if slot == 3 && pair < 2 && phase == "A" {
++						channelBits = append(channelBits, r.BitOffset()+7)
++					}
++					channel = int(r.u(8)) - 128
++				}
++				if r.bit() {
++					color = int(r.u(16)) - 32768
++				}
++				if slot == 3 {
++					dyes = append(dyes, db.ItemDye{Channel: channel, Color: color})
++				}
++			}
++			if slot == 3 {
++				if key != 0x60000019e757a789 {
++					t.Fatal("target key differs")
++				}
++				want := []db.ItemDye{{Channel: 0, Color: 3805}, {Channel: 1, Color: 567}, {Channel: 2, Color: 569}, {Channel: -1, Color: -1}, {Channel: -1, Color: -1}, {Channel: -1, Color: -1}}
++				if phase == "B" {
++					want[0].Channel, want[1].Channel = 1, 0
++				}
++				if !reflect.DeepEqual(dyes, want) {
++					t.Fatalf("%s dyes: %#v", phase, dyes)
++				}
++			}
++		}
++		for range 10 {
++			r.absent()
++		}
++		if !r.padding() {
++			t.Fatalf("whole body not consumed: %v", r.err)
++		}
++	}
++	var changed []int
++	for bit := range len(body["A"]) * 8 {
++		if (body["A"][bit/8]^body["B"][bit/8])&(1<<uint(7-bit%8)) != 0 {
++			changed = append(changed, bit)
++		}
++	}
++	if !reflect.DeepEqual(changed, channelBits) {
++		t.Fatalf("only located Channel low bits may change: actual%v expected%v", changed, channelBits)
++	}
++	after, _ := json.Marshal(items)
++	if !reflect.DeepEqual(before, after) {
++		t.Fatal("source item slice mutated")
++	}
++	mutations := map[string]func(*db.Character, []db.Item){
++		"character": func(c *db.Character, _ []db.Item) { c.RuntimeKeyHex = "2000000021f35ec9" },
++		"wrong_item": func(_ *db.Character, items []db.Item) {
++			for i := range items {
++				if items[i].RuntimeKeyHex == dye023Item {
++					items[i].RawBAPKind++
++				}
++			}
++		},
++		"wrong_owner": func(_ *db.Character, items []db.Item) {
++			for i := range items {
++				if items[i].RuntimeKeyHex == dye023Item {
++					items[i].OwnerAccountID = "foreign"
++				}
++			}
++		},
++		"changed_color": func(_ *db.Character, items []db.Item) {
++			for i := range items {
++				if items[i].RuntimeKeyHex == dye023Item {
++					items[i].Dyes = []db.ItemDye{{Channel: 0, Color: 3805}}
++				}
++			}
++		},
++	}
++	for name, mutate := range mutations {
++		t.Run(name, func(t *testing.T) {
++			cc := c
++			copyItems := append([]db.Item(nil), items...)
++			mutate(&cc, copyItems)
++			if _, err := dye023Build(cc, copyItems, &dye023Request{Phase: "A"}); err == nil {
++				t.Fatal("scope drift accepted")
++			}
++		})
++	}
++	if path := os.Getenv("DYE023_OUTPUT"); path != "" {
++		out := map[string]any{"channel_changed_bits": changed}
++		for phase, blob := range body {
++			out[phase+"_body_hex"] = hex.EncodeToString(blob)
++		}
++		blob, _ := json.MarshalIndent(out, "", "  ")
++		if err := os.WriteFile(path, append(blob, '\n'), 0600); err != nil {
++			t.Fatal(err)
++		}
++	}
++}
++
++func TestDye023RequestBoundaries(t *testing.T) {
++	now := time.Now()
++	base := dye023Request{CaseID: "dye023-A", Phase: "A", ExpectedPredecessor: "ordinary", ExpectedSessionID: "exact-main", DeadlineUnixMilli: now.Add(time.Minute).UnixMilli()}
++	blob, _ := json.Marshal(base)
++	if _, err := dye023Decode(blob, now); err != nil {
++		t.Fatal(err)
++	}
++	for _, mutate := range []func(*dye023Request){func(r *dye023Request) { r.Phase = "C" }, func(r *dye023Request) { r.ExpectedPredecessor = "B" }, func(r *dye023Request) { r.ExpectedSessionID = "" }, func(r *dye023Request) { r.DeadlineUnixMilli = now.Add(-time.Second).UnixMilli() }, func(r *dye023Request) { r.DeadlineUnixMilli = now.Add(time.Hour).UnixMilli() }} {
++		request := base
++		mutate(&request)
++		blob, _ := json.Marshal(request)
++		if _, err := dye023Decode(blob, now); err == nil {
++			t.Fatal("invalid request accepted")
++		}
++	}
++	for _, raw := range [][]byte{append(blob, []byte(" {}")...), []byte(`{"unknown":1}`), make([]byte, 4097)} {
++		if _, err := dye023Decode(raw, now); err == nil {
++			t.Fatal("malformed request accepted")
++		}
++	}
++}

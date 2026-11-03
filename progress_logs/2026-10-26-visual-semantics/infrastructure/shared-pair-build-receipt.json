@@ -1,0 +1,188 @@
+{
+  "source": "/tmp/d1-visual-semantics-20261026/shared-check-source",
+  "baseline_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "source_delta": [
+    {
+      "path": "v2/internal/app/environment_pair_login.go",
+      "baseline_sha256": null,
+      "private_sha256": "77965f0320f1155315d1896b4a338663d5aaf6cd2e5b69c9f4e3b6bde3c5190f"
+    },
+    {
+      "path": "v2/internal/app/environment_pair_login_test.go",
+      "baseline_sha256": null,
+      "private_sha256": "acb6a5395619a0f6a27e5979cc1f37ded45451011c2c46269faad6f86291161f"
+    },
+    {
+      "path": "v2/internal/app/server.go",
+      "baseline_sha256": "1594b0a3734a65754871fe46ef7fab497c4f65df9ca0c258a694e41883f6248b",
+      "private_sha256": "457169d0719b68a1c3c7c30c285e77d91b896ffede79967cc9ca4afbe8b4a5a8"
+    },
+    {
+      "path": "v2/internal/bap/environment_pair_controls.go",
+      "baseline_sha256": null,
+      "private_sha256": "62576b2f86b5fec1878a1c08e14c86db0d57a3b1cc1760dac7d2f3b7e30e2c03"
+    },
+    {
+      "path": "v2/internal/bap/environment_pair_controls_test.go",
+      "baseline_sha256": null,
+      "private_sha256": "546d864ccb9604a03bd6734a86db0bcb6f416ad5d8f5c06a91bdbd2512bcf61f"
+    },
+    {
+      "path": "v2/internal/bap/environment_pair_fixture.go",
+      "baseline_sha256": null,
+      "private_sha256": "a4e5f8b836c1e3ea6e90c6c7d4a7233a75d4a4911a8f4aa8ed4f5afd7c6d820b"
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "baseline_sha256": "652f4e67e8272882e7ff1860053aa90e4e12f877c0637455e3d9a23d467b105c",
+      "private_sha256": "a6a65911a7251ec0f414c79f27ceaffae711ec7b79dd834f39b64da5be964ee4"
+    },
+    {
+      "path": "v2/internal/bap/tower_players.go",
+      "baseline_sha256": "2ae1fcc034be73b04bd1d64cd4607676e7e41806e9ab2d60bf8d71e58b77c5d6",
+      "private_sha256": "6ebd74fdbb0f7785043f4f71a93f66b100ad6267e9cbaa32d8f08f75fad8a85a"
+    },
+    {
+      "path": "v2/internal/http/server.go",
+      "baseline_sha256": "6c38e046b92d51ec68381a67e85778b434d5c97dda5b51007e9320b354b9fa1f",
+      "private_sha256": "5e3e2eb97ab5ae4d7af52fd423a40f481c1cc5e3b8e76a7f0a204a4a0fc7a16b"
+    }
+  ],
+  "private_source_manifest_digest": "b0daac7545d69f09c6dcb264d15bbe53e9acf76a92ff51f3a20b7a8151a2bc5a",
+  "supplemental_test_fixtures": {
+    "captures/ps3/analysis/20260913-multiplayer/player-readiness.json": "df43345e23979fffe015458a0a19c3580ac78741bb086b1e0f8d8a3e71e19e4b"
+  },
+  "fixture_input_sha256": "fc56c67fe53ab50756db628797a362516576c0cff0424a78650b597a3438b844",
+  "fixture_unchanged": true,
+  "toolchain": "go version go1.26.3 linux/amd64",
+  "GOMAXPROCS": 2,
+  "jobs": [
+    {
+      "name": "private-pair-controls",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^TestEnvironmentPair",
+        "-count=1"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 45.776,
+      "log": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/server/shared-pair-build-001/private-pair-controls.log",
+      "log_sha256": "cf5faa2f6cb85771aaa74cd8101dc4dfd98965f36de5608f2bc54d63e88aad32",
+      "reused_from": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/server/shared-pair-build-001/receipt.json"
+    },
+    {
+      "name": "tower-publication-peers",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "Test(TowerPlayer|TowerWorldHostReportsGuestSense|PublicPeer|StrikePublicPeer|InitialParticipation|ParticipationRejects|ParticipationNames|FireteamParticipation|SharedTowerPlayerBatch)",
+        "-count=1"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 5.005,
+      "log": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/server/shared-pair-build-002/tower-publication-peers.log",
+      "log_sha256": "c8f9aa21eb09b5957f02630c2ebac25a8cc4670bb08cc00e88eacec81f9e4109"
+    },
+    {
+      "name": "private-pair",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/app",
+        "-run",
+        "^TestEnvironmentPairSignOn",
+        "-count=1"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 15.812,
+      "log": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/server/shared-pair-build-002/private-pair.log",
+      "log_sha256": "b823b7d3becbbe459a7a41232706154022fadf224ee9c9922e0608361a9f7c9a"
+    },
+    {
+      "name": "http-signon-auth",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/http",
+        "-run",
+        "Test(SignOn|DemonwareAuth|ContentManifestHandlerOnSignOnHost)",
+        "-count=1"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.586,
+      "log": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/server/shared-pair-build-002/http-signon-auth.log",
+      "log_sha256": "5b3067f30062f25dc16270df667c03ee908f8fe7b64ca7305183b8900ad31ad6"
+    },
+    {
+      "name": "auth-configuration",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/app",
+        "-run",
+        "^TestAuthenticationConfigurationFailsClosed$",
+        "-count=1"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 2.1,
+      "log": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/server/shared-pair-build-002/auth-configuration.log",
+      "log_sha256": "b8930f6291279711293e732217c24f5bd8ff3d50faaf9bebcff679170e1380f9"
+    },
+    {
+      "name": "db-login-account-scope",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/db",
+        "-run",
+        "^Test(LoginIdentityPersistence|AccountViewsSelectIndependently|BoundInventoryCannotMutateAnotherAccount|ConcurrentFirstRPCNLoginKeepsOneIdentity)$",
+        "-count=1"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.576,
+      "log": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/server/shared-pair-build-002/db-login-account-scope.log",
+      "log_sha256": "eaafa6bd1db4f96a6f9495dde1f8b97176d026aedee6ab269e68a19eedea3e2a"
+    },
+    {
+      "name": "build",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/server/bin/d1-v2-server-shared-pair",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 2.762,
+      "log": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/server/shared-pair-build-002/build.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "passed": true,
+  "binary": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/server/bin/d1-v2-server-shared-pair",
+  "binary_sha256": "a6bfdb2df4cb93349df77f04a8dd9bbadcc40b9aedf2e04a346cf2ee0c4cc866",
+  "scope": "root-reviewed private HTTP+Name/Team-only variant; no native effect acceptance",
+  "reviewed_source_receipt": {
+    "path": "/tmp/d1-visual-semantics-20261026/combined-private-overlay-source-receipt-reviewed.json",
+    "sha256": "6d2c8f43ad19bbaf36aebfc4946f9977590ea881eb71d0bb487d15a71fe6657e"
+  }
+}

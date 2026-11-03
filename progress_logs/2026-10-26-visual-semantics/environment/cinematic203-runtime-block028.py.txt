@@ -1,0 +1,241 @@
+"""One bounded203 block using reviewed reader and existing typed publisher."""
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import re
+import signal
+import subprocess
+import sys
+import threading
+import time
+
+ROOT = Path('/run/evidence/cinematic203-runtime028')
+JOURNAL = Path('/run/evidence/environment-live-v3/server/probe-receipts.jsonl')
+REQUEST = Path('/run/server/environment-probe-request.json')
+os.environ.setdefault('RPCS3_RUNTIME_LOG', '/run/client/rpcs3/RPCS3.log')
+sys.path.insert(0, '/run/tools')
+from rpcs3ctl import PineClient
+from rpcs3_assist_probe import process_identity
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def save(path, value):
+    with path.open('x') as output:
+        json.dump(value, output, indent=2)
+        output.write('\n')
+
+
+def screenshot(name):
+    before = time.time()
+    result = subprocess.run([sys.executable, '/run/tools/rpcs3ctl.py', 'screenshot', '--full-screen', str(ROOT / 'client' / (name + '.png'))], capture_output=True, text=True, timeout=10)
+    save(ROOT / 'client' / (name + '.json'), {'before': before, 'after': time.time(), 'exit': result.returncode, 'stdout': result.stdout, 'stderr': result.stderr})
+    if result.returncode:
+        raise RuntimeError('original screenshot failed')
+
+
+def resolve_primary(trace_path, log_path):
+    # Fresh selection has no prior leases. The ordinary allocator assigns its
+    # first successful activity-service C07 the primary role; later services
+    # may be auxiliary. Bind that token to the original owned native C03.
+    rows = []
+    for line in trace_path.read_text().splitlines():
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue  # A final append can be in progress; no guessed row.
+    connections = [row for row in rows if row.get('kind') == 'bap_connection']
+    frames = [row for row in rows if row.get('kind') == 'bap_frame']
+    services = []
+    for row in frames:
+        if row.get('direction') != 'server_to_client' or row.get('id') != 7:
+            continue
+        connection = connections[row['conn_index']]
+        body = bytes.fromhex(row['payload_hex'])
+        if connection['server'] == '172.30.234.10:30001' and len(body) == 139 and body[:2] == b'\x00\xc8':
+            services.append((row, connection, body[3:11]))
+    if not services:
+        raise RuntimeError('No successful original activity-service C07')
+    service, connection, token = services[0]
+    joins = []
+    for row in frames:
+        if row.get('direction') != 'client_to_server' or row.get('id') != 8 or row.get('conn_index') != service['conn_index']:
+            continue
+        body = bytes.fromhex(row['payload_hex'])
+        if len(body) >= 73 and int.from_bytes(body[9:13], 'big') == 3:
+            if body[:8] == body[25:33] == token and int.from_bytes(body[49:57], 'big') == 0x400000000ABAD13F and int.from_bytes(body[57:65], 'big') == 0x2000000011F35EC8:
+                joins.append(row)
+    if not joins:
+        raise RuntimeError('First activity service lacks its exact owned native C03')
+    remote = connection['client']
+    sessions = re.findall(r'session_id=(\S+) role=activity remote=' + re.escape(remote) + r'(?:\s|$)', log_path.read_text())
+    sessions = list(dict.fromkeys(sessions))
+    if len(sessions) != 1:
+        raise RuntimeError('Original primary transport has no unique owned server-session binding')
+    return {'session_id': sessions[0], 'connection': service['conn_index'], 'remote': remote,
+            'service_frame': service['frame_order'], 'join_frame': joins[0]['frame_order'],
+            'account': '400000000abad13f', 'character': '2000000011f35ec8',
+            'basis': 'Fresh normal first activity-service lease plus exact native C03 token/owner; actual queued-writer guard rechecks live primary role.'}
+
+
+def publish(action, session):
+    request = {'case_id': 'ENV-CINE203-006-' + action, 'action': action, 'scope': 'activity',
+               'domain': 'hero_return_stop', 'expected_session_id': session, 'catalog': 'heroes-return',
+               'registry': 0x5C6751F4, 'family': 6,
+               'sensor_name': 'cine_123a_end_phase.cine_123a_end._cinematic',
+               'baseline_id': 'ENV-CINE203-006', 'deadline_unix_milli': int(time.time() * 1000) + 15000}
+    offset = JOURNAL.stat().st_size
+    save(ROOT / 'setup' / ('request-' + action + '.json'), request)
+    temporary = REQUEST.with_suffix('.tmp')
+    with temporary.open('x') as output:
+        json.dump(request, output)
+    temporary.replace(REQUEST)
+    deadline = time.monotonic() + 9
+    while time.monotonic() < deadline:
+        with JOURNAL.open() as source:
+            source.seek(offset)
+            suffix = source.read()
+        for line in suffix.splitlines():
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if row.get('case_id') == request['case_id'] and row.get('status') != 'planned':
+                save(ROOT / 'setup' / ('ack-' + action + '.json'), row)
+                if row['status'] != ('observed' if action == 'capture' else 'written'):
+                    raise RuntimeError('typed publication refused or uncertain: ' + str(row.get('error')))
+                return row
+        time.sleep(.04)
+    raise TimeoutError('No acknowledged whole write; no retry/restore allowed')
+
+
+def run():
+    receiver_path = ROOT / 'setup/receiver.py'
+    assert hashlib.sha256(receiver_path.read_bytes()).hexdigest() == '67114cac21d805ef3277d04150adb87ca3dbc8bfa772974f361754ff9e6b9b23'
+    receiver = load('receiver', receiver_path)
+    recorder = load('recorder', ROOT / 'setup/recorder.py')
+    command = recorder.recording_command()
+    assert json.loads((ROOT / 'setup/recorder-preflight.json').read_text())['command'] == command
+    assert not REQUEST.exists()
+    expected = tuple(process_identity())
+    client = PineClient(28012)
+    receiver.check_process(client, expected)
+    movie = None
+    stop_samples = threading.Event()
+    sampler = None
+    outcome = {'started': time.time(), 'process': expected, 'experimental_stop_written': False}
+    try:
+        with (ROOT / 'client/normal-ffmpeg.log').open('x') as log:
+            movie = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        save(ROOT / 'setup/recording-process.json', {'pid': movie.pid, 'start_unix': time.time(), 'argv': command})
+        deadline = time.monotonic() + 240
+        failures = []
+        refusal_contexts = ROOT / 'native/receiver-refusals.jsonl'
+        refusal_contexts.open('x').close()
+        qualified = None
+        while time.monotonic() < deadline:
+            try:
+                if movie.poll() is not None:
+                    raise RuntimeError('recorder exited')
+                current = client.read('read32', receiver.CURRENT_MANAGER)
+                if current and client.read('read32', current + 0x110C) == 17:
+                    loaded = receiver.catalog(client)
+                    matching = [x for x in loaded['sensors'] if (x['key'], x['variant'], x['index']) == ('5c6751f4', 6, 0)]
+                    if len(matching) == 1:
+                        activation = client.read('read32', matching[0]['resource_address'] + 0x108)
+                        context = {}
+                        try:
+                            qualified = receiver.qualify(client, expected, activation, context)
+                        except Exception as error:
+                            # Refused context is diagnostic, not a completed
+                            # ownership bracket. Keep later resolver failures too.
+                            with refusal_contexts.open('a') as output:
+                                output.write(json.dumps({'time': time.time(), 'error_type': type(error).__name__,
+                                                         'error': str(error), 'partial_context': context}) + '\n')
+                                output.flush()
+                            if not (ROOT / 'native/first-receiver-refusal.json').exists():
+                                save(ROOT / 'native/first-receiver-refusal.json', context)
+                            raise
+                        break
+            except Exception as error:
+                failures.append({'time': time.time(), 'type': type(error).__name__, 'error': str(error)})
+            time.sleep(.25)
+        save(ROOT / 'native/readiness-history.json', failures)
+        if qualified is None:
+            raise RuntimeError('No qualified initialized203 receiver within bounded admission')
+        save(ROOT / 'native/receiver-before.json', qualified)
+        f6 = qualified['sensor']['resource_address']
+        provider = qualified['selected']['receiver']
+        current_root = qualified['current_manager']
+        reads = [('read32', f6 + 0x108), ('read32', f6 + 0x10C), ('read8', f6 + 0x110),
+                 ('read8', f6 + 0x111), ('read8', f6 + 0x1DC), ('read32', provider + 0x28),
+                 ('read8', provider + 0x21), ('read8', provider + 0x22), ('read8', provider + 0x20),
+                 ('read32', current_root + 0x110C)]
+        save(ROOT / 'native/sample-layout.json', {'reads': reads, 'qualification': qualified,
+             'limits': 'PINE batches non-atomic; timestamps bracket reads; provider fields do not prove displayed/audio drain.'})
+        def sample():
+            sampling = PineClient(28012)
+            with (ROOT / 'native/receiver-samples.jsonl').open('x') as output:
+                while not stop_samples.is_set():
+                    before = time.time()
+                    try:
+                        row = {'before': before, 'words': sampling.read_many(reads), 'after': time.time()}
+                    except Exception as error:
+                        row = {'before': before, 'after': time.time(), 'error_type': type(error).__name__, 'error': str(error)}
+                        stop_samples.set()
+                    output.write(json.dumps(row) + '\n')
+                    output.flush()
+                    stop_samples.wait(.02)
+        sampler = threading.Thread(target=sample)
+        sampler.start()
+        primary = resolve_primary(ROOT / 'server/traces-run-001/decrypted_bap.jsonl', ROOT / 'server/stdout.log')
+        save(ROOT / 'native/primary-session-binding.json', primary)
+        session = primary['session_id']
+        # Allow ordinary actual Started feedback to complete its frozen writer.
+        time.sleep(3)
+        outcome['setup'] = publish('setup', session)
+        outcome['capture'] = publish('capture', session)
+        screenshot('A-playing-before-control')
+        time.sleep(1)
+        outcome['control'] = publish('control', session)
+        screenshot('A-identical-control')
+        from PIL import Image, ImageChops, ImageStat
+        first = Image.open(ROOT / 'client/A-playing-before-control.png').convert('RGB').crop((128,80,1152,560))
+        second = Image.open(ROOT / 'client/A-identical-control.png').convert('RGB').crop((128,80,1152,560))
+        brightness = [ImageStat.Stat(frame.convert('L')).mean[0] for frame in (first, second)]
+        save(ROOT / 'native/original-image-sensitivity.json', {'roi': [128,80,1152,560], 'grayscale_means': brightness, 'nonidentical': ImageChops.difference(first, second).getbbox() is not None, 'limit': 'Image sensitivity only; original film interpretation remains review-required.'})
+        if min(brightness) < 2 or ImageChops.difference(first, second).getbbox() is None:
+            raise RuntimeError('No changing original image sensitivity; stop not published')
+        save(ROOT / 'native/receiver-pre-stop.json', receiver.qualify(client, expected, qualified['raw_F6_and_provider_words'][0]))
+        if stop_samples.is_set() or movie.poll() is not None:
+            raise RuntimeError('Native sampler/recorder no longer active; stop not published')
+        outcome['stop'] = publish('stop', session)
+        outcome['experimental_stop_written'] = True
+        for delay, name in [(0.25, 'B-stop-quarter'), (0.75, 'B-stop-one'), (2, 'B-stop-three'), (5, 'B-stop-eight'), (7, 'B-stop-fifteen')]:
+            time.sleep(delay)
+            screenshot(name)
+        time.sleep(5)
+        outcome['status'] = 'bounded block closed; visual interpretation pending original review'
+    except Exception as error:
+        outcome.update(status='refused-or-uncertain; no retry/restore', error_type=type(error).__name__, error=str(error))
+    finally:
+        stop_samples.set()
+        if sampler is not None:
+            sampler.join(timeout=3)
+        if movie is not None and movie.poll() is None:
+            movie.send_signal(signal.SIGINT)
+            outcome['recorder_exit'] = movie.wait(timeout=15)
+        outcome['finished'] = time.time()
+        save(ROOT / 'setup/block-result.json', outcome)
+        print(json.dumps({'status': outcome['status'], 'stop_written': outcome['experimental_stop_written'], 'error': outcome.get('error')}), flush=True)
+
+
+if __name__ == '__main__':
+    run()

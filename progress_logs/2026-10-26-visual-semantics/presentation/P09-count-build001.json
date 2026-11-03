@@ -1,0 +1,22 @@
+{
+  "id": "P09-count-serving-build001",
+  "status": "PASS",
+  "source_root": "/tmp/d1-visual-semantics-20261026/presentation-objective-count-source",
+  "source_files": 3493,
+  "source_manifest_sha256": "ba59e32dc241630211fe820fdb4c7f3b812c0b03fb49ab5da7faa2dec6cddfaa",
+  "source_unchanged": true,
+  "binary": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P09-count-preparation001/d1-v2-server-count001",
+  "binary_bytes": 162578997,
+  "binary_sha256": "458fe2cce85a6ef58a59525dbec39bf8dff0684d5cdc0c15365815554e750d57",
+  "go_version": "go version go1.26.3 linux/amd64",
+  "limits": {
+    "GOMAXPROCS": 2,
+    "p": 2
+  },
+  "command": "go build -p 2 -o d1-v2-server-count001 ./v2/cmd/d1-v2-server",
+  "review": {
+    "path": "identity/objective-count-paired-independent-review001.json",
+    "sha256": "2289183ddaacab2fe2db999850bb5c53c93e185a96f01802e1ddb462b415f441"
+  },
+  "no_live_runtime_or_status_promotion": true
+}

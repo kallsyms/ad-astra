@@ -1,0 +1,169 @@
+--- publisher002.go.txt
++++ publisher003.go.txt
+@@ -118,6 +118,9 @@
+ 		return nil, fmt.Errorf("retained route is required")
+ 	}
+ 	route := *actor.Route
++	// The normalizer owns this marker; exact predecessor reconstruction below
++	// still compares its full value, including every completed private step.
++	route.Unknown00 = 0
+ 	route.Arguments = nil
+ 	actor.Route = &route
+ 	return json.Marshal(actor)
+@@ -164,9 +167,29 @@
+ 	if _, err := saberScalarArguments(encoded); err != nil {
+ 		return saberScalarGuard{}, err
+ 	}
+-	// Compute the normal producer's exact retained result, not an alternate
+-	// either-state permission. The live command still uses ActorArguments.
+-	scratch := selectedAccountCore{MissionAuthority: map[StorySensorKey]missionSensorState{saberScalarActor: before}}
++	// Reconstruct the only permitted predecessor using completed, receipted
++	// private steps through the actual producer and shared normalizer. This
++	// includes the derived route marker; unrelated marker edits cannot pass.
++	if baseline.ScalarStep > 2 {
++		return saberScalarGuard{}, fmt.Errorf("scalar baseline is complete")
++	}
++	scratch := selectedAccountCore{MissionAuthority: map[StorySensorKey]missionSensorState{saberScalarActor: captured}}
++	for step := uint8(0); step < baseline.ScalarStep; step++ {
++		prior := []ActorRouteArgument{{Name: saberBossPhaseName, Values: [4]float32{float32(step)}}}
++		delta, err := scratch.actorNamedArgumentState(saberScalarActor, prior)
++		if err != nil {
++			return saberScalarGuard{}, err
++		}
++		if _, _, err := scratch.applyMissionSensorCommand(saberScalarActor, delta, false, 0); err != nil {
++			return saberScalarGuard{}, err
++		}
++	}
++	expectedBefore, err := json.Marshal(scratch.MissionAuthority[saberScalarActor])
++	if err != nil || !bytes.Equal(beforeJSON, expectedBefore) {
++		return saberScalarGuard{}, fmt.Errorf("actor differs from exact completed scalar steps")
++	}
++	// Compute the normal producer's exact retained result for this command.
++	// The live command still uses ActorArguments; writer progression is exact.
+ 	delta, err := scratch.actorNamedArgumentState(saberScalarActor, arguments)
+ 	if err != nil {
+ 		return saberScalarGuard{}, err
+--- fixture_test003.go.txt
++++ fixture_test004.go.txt
+@@ -148,6 +148,9 @@
+ 		want := float32(0)
+ 		if index == 1 {
+ 			want = 1
++		}
++		if actor.Route.Unknown00 != []uint32{1, 2, 3}[index] {
++			t.Fatal("actual writer lost normalized route marker progression", actor.Route.Unknown00)
+ 		}
+ 		if actor.Route.Arguments[0].Values != [4]float32{want} || !reflect.DeepEqual(squad, primary.selectedCore.MissionAuthority[saberScalarSquad]) {
+ 			t.Fatal("argument or held F1 differs from exact request")
+@@ -302,3 +305,19 @@
+ 		}
+ 	}
+ }
++
++func TestSaberScalarRejectsUnreceiptedMarkerPredecessor(t *testing.T) {
++	fixture, primary := saberScalarCaptured(t)
++	baseline := fixture.Baselines["same-owned-boss"]
++	actor := primary.selectedCore.MissionAuthority[saberScalarActor].(ActorSensorState)
++	route := *actor.Route
++	route.Unknown00++
++	actor.Route = &route
++	before, err := json.Marshal(actor)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, err := newSaberScalarGuard(baseline, before, []ActorRouteArgument{{Name: saberBossPhaseName}}, time.Now().Add(time.Minute)); err == nil {
++		t.Fatal("unreceipted marker change acquired next private command")
++	}
++}
+--- read_command_buffer078.py@082
++++ read_command_buffer078.py@088
+@@ -104,7 +104,7 @@
+                     authority_registry=authority_registry,
+                     authority_registry_location=authority_location,
+                     definition=definition, provider=provider, authority=authority,
+-                    resource=actor["resource_address"], sensor=sensor)
++                    resource=pointer(actor["resource_address"], 0xA04), sensor=sensor)
+ 
+     def values(self, targets, actor):
+         client, authority = self.client, targets["authority"]
+@@ -112,6 +112,10 @@
+         enum04 = client.read("read8", authority + 4)
+         enum05 = client.read("read8", authority + 5)
+         enabled = client.read("read8", authority + 6)
++        route_marker = client.read("read32", authority + 0x2C)
++        applied_marker = client.read("read32", targets["resource"] + 0xA00)
++        if route_marker > 0x7FFFFFFF or applied_marker > 0x7FFFFFFF:
++            raise RuntimeError("native route marker exceeds its31-bit schema")
+         row = words(client, authority + 0x5C, 6)
+         self.diagnostic["raw_incoming"] = dict(address=authority, generation=generation,
+                                                  enum04=enum04, enum05=enum05,
+@@ -126,6 +130,7 @@
+         first = client.read("read32", targets["provider"] + 0x844 + word_offset)
+         second = client.read("read32", targets["provider"] + 0x850 + word_offset)
+         return dict(generation=generation, enum04=enum04, enum05=enum05, enabled=enabled,
++                    route_update_marker=route_marker, applied_route_marker=applied_marker,
+                     count=row[0], name=row[1], vector_words=row[2:],
+                     mask_index=bit_index, mask_bit=bit,
+                     mask844_word=first, mask850_word=second,
+@@ -184,6 +189,10 @@
+     incoming = bracket.get("value", {})
+     if incoming.get("vector_words") != [0, 0, 0, 0] or incoming.get("dispatch_gate") is not True:
+         raise RuntimeError("fresh incoming zero and true native dispatch gate required before mutation")
++    marker = incoming.get("route_update_marker")
++    if (not isinstance(marker, int) or not 0 < marker <= 0x7FFFFFFF or
++            incoming.get("applied_route_marker") != marker):
++        raise RuntimeError("fresh nonzero route marker must match the native applied cache")
+     now = time.time()
+     if any(not isinstance(end, (int, float)) or not 0 <= now - end <= .5
+            for end in (sample.get("read_end_unix"), bracket.get("read_end_unix"))):
+--- test_command_buffer078.py@082
++++ test_command_buffer078.py@088
+@@ -72,6 +72,8 @@
+         self.memory.put(self.sensor + 0x24, [0x908, 0x13580])
+         self.memory.values["read16", self.sensor + 0x2C] = 345
+         self.memory.values["read32", self.authority] = 1
++        self.memory.values["read32", self.authority + 0x2C] = 7
++        self.memory.values["read32", 0x608D8CB0 + 0xA00] = 7
+         for offset, value in [(4, 0), (5, 0), (6, 1)]:
+             self.memory.values["read8", self.authority + offset] = value
+         self.memory.put(self.authority + 0x5C, [1, NAME, 0, 0, 0, 0])
+@@ -142,6 +144,17 @@
+                 self.memory.values["read32", self.provider + 0x850] = second
+                 self.assertEqual(self.reader().read()["value"]["dispatch_gate"], wanted)
+ 
++    def test_received_marker_without_applied_cache_is_retained_and_refuses_baseline(self):
++        from read_command_buffer078 import require_dispatch_baseline
++        import time
++        self.memory.values["read32", self.authority + 0x2C] = 8
++        observed = self.reader().read()
++        self.assertEqual(observed["value"]["route_update_marker"], 8)
++        self.assertEqual(observed["value"]["applied_route_marker"], 7)
++        self.assertTrue(observed["value"]["dispatch_gate"])
++        with self.assertRaisesRegex(RuntimeError, "applied cache"):
++            require_dispatch_baseline(dict(read_end_unix=time.time(), incoming=observed))
++
+     def test_unrelated_provider_bits_do_not_create_false_drift(self):
+         count = 0
+ 
+--- test_call_scalar002.py@082
++++ test_call_scalar002.py@088
+@@ -19,7 +19,9 @@
+                 word = 0x3F800000
+             end = time.time() - (1 if self.mode == "stale_dispatch" else 0)
+             row["incoming"] = dict(read_end_unix=end,
+-                                   value=dict(dispatch_gate=gate, vector_words=[word, 0, 0, 0]))
++                                   value=dict(dispatch_gate=gate, vector_words=[word, 0, 0, 0],
++                                              route_update_marker=0 if self.mode == "zero_marker" else 7,
++                                              applied_route_marker=6 if self.mode == "unapplied_marker" else 7))
+         return super().append(path, row)
+ 
+ 
+@@ -29,7 +31,7 @@
+             return super().run_main(mode)
+ 
+     def test_false_gate_wrong_buffer_or_stale_dispatch_refuses_before_capture(self):
+-        for mode in ("false_gate", "wrong_incoming_baseline", "stale_dispatch"):
++        for mode in ("false_gate", "wrong_incoming_baseline", "stale_dispatch", "zero_marker", "unapplied_marker"):
+             with self.subTest(mode=mode):
+                 code, result, seen = self.run_main(mode)
+                 self.assertEqual(code, 1)

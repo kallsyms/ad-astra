@@ -1,0 +1,420 @@
+{
+  "id": "api-definition-web-recipient001",
+  "status": "proposed-observational",
+  "visual_mappings": [
+    {
+      "case_id": "equipment::sym_a32dc40db9619e4770e79dd3",
+      "source_id": "sym_a32dc40db9619e4770e79dd3",
+      "owner_pointer": "equipment/inventory.json#/declarations/987",
+      "name": "Equippable",
+      "proposed_status": "verified-observational",
+      "verified_scope": "Definition permission is read by real ItemEquipEligibility; compatible installed Titan helmet and weapons produce canEquip=true and an enabled own-character Equip button. False definitions produce canEquip=false/disabled. Gunslinger has Equippable=true but fails on the Titan, preserving the distinction between permission and sufficient eligibility."
+    },
+    {
+      "case_id": "equipment::sym_7746dde0845294b9491e0a96",
+      "source_id": "sym_7746dde0845294b9491e0a96",
+      "owner_pointer": "equipment/inventory.json#/declarations/988",
+      "name": "NonTransferable",
+      "proposed_status": "verified-observational",
+      "verified_scope": "The real frontend reads nonTransferrable into canTransfer. Nontransferable Warping Claws (mission bucket, not quest/bounty) displays This item cannot be transferred and disables Move to Vault; transferable Weapon Parts permits Move. The actual API mutation guard independently rejects the definition flag, but no mutation is attempted here."
+    },
+    {
+      "case_id": "equipment::eqenum_51d9d92441279b22e599",
+      "owner_pointer": "equipment/inventory.json#/supplement/28",
+      "name": "Unknown",
+      "value": 0,
+      "proposed_status": "verified-observational",
+      "verified_scope": "Actual served installed definition tierType0 selects the literal Unknown rarity label in the unchanged inventory dialog.",
+      "witness_item": "The Votes Are In",
+      "original": "definition-0-2600170646.png",
+      "source_binding": "Actual inventory-model.mjs rarityNames array and loadInventory TierType projection; no invented shared native enum."
+    },
+    {
+      "case_id": "equipment::eqenum_3d6f3f8054d70b293127",
+      "owner_pointer": "equipment/inventory.json#/supplement/29",
+      "name": "Basic",
+      "value": 1,
+      "proposed_status": "verified-observational",
+      "verified_scope": "Actual served installed definition tierType1 selects the literal Basic rarity label in the unchanged inventory dialog.",
+      "witness_item": "Warping Claws",
+      "original": "definition-1-1455055448.png",
+      "source_binding": "Actual inventory-model.mjs rarityNames array and loadInventory TierType projection; no invented shared native enum."
+    },
+    {
+      "case_id": "equipment::eqenum_775fbfd7bc368b71c584",
+      "owner_pointer": "equipment/inventory.json#/supplement/30",
+      "name": "Common",
+      "value": 2,
+      "proposed_status": "verified-observational",
+      "verified_scope": "Actual served installed definition tierType2 selects the literal Common rarity label in the unchanged inventory dialog.",
+      "witness_item": "Weapon Parts",
+      "original": "definition-2-1898539128.png",
+      "source_binding": "Actual inventory-model.mjs rarityNames array and loadInventory TierType projection; no invented shared native enum."
+    },
+    {
+      "case_id": "equipment::eqenum_b3ada191abda166a5fca",
+      "owner_pointer": "equipment/inventory.json#/supplement/31",
+      "name": "Uncommon",
+      "value": 3,
+      "proposed_status": "verified-observational",
+      "verified_scope": "Actual served installed definition tierType3 selects the literal Uncommon rarity label in the unchanged inventory dialog.",
+      "witness_item": "Zhurong Type 0",
+      "original": "definition-3-128807491.png",
+      "source_binding": "Actual inventory-model.mjs rarityNames array and loadInventory TierType projection; no invented shared native enum."
+    },
+    {
+      "case_id": "equipment::eqenum_fbf89d0348e347ba2f23",
+      "owner_pointer": "equipment/inventory.json#/supplement/32",
+      "name": "Rare",
+      "value": 4,
+      "proposed_status": "verified-observational",
+      "verified_scope": "Actual served installed definition tierType4 selects the literal Rare rarity label in the unchanged inventory dialog.",
+      "witness_item": "Decoherent Engram",
+      "original": "definition-4-107178591.png",
+      "source_binding": "Actual inventory-model.mjs rarityNames array and loadInventory TierType projection; no invented shared native enum."
+    },
+    {
+      "case_id": "equipment::eqenum_7a765fecbabd90bda34f",
+      "owner_pointer": "equipment/inventory.json#/supplement/33",
+      "name": "Legendary",
+      "value": 5,
+      "proposed_status": "verified-observational",
+      "verified_scope": "Actual served installed definition tierType5 selects the literal Legendary rarity label in the unchanged inventory dialog.",
+      "witness_item": "Her Revenge",
+      "original": "definition-5-34013768.png",
+      "source_binding": "Actual inventory-model.mjs rarityNames array and loadInventory TierType projection; no invented shared native enum."
+    },
+    {
+      "case_id": "equipment::eqenum_c074f308faec8940f36b",
+      "owner_pointer": "equipment/inventory.json#/supplement/34",
+      "name": "Exotic",
+      "value": 6,
+      "proposed_status": "verified-observational",
+      "verified_scope": "Actual served installed definition tierType6 selects the literal Exotic rarity label in the unchanged inventory dialog.",
+      "witness_item": "Hard Light",
+      "original": "definition-6-119482464.png",
+      "source_binding": "Actual inventory-model.mjs rarityNames array and loadInventory TierType projection; no invented shared native enum."
+    },
+    {
+      "case_id": "equipment::sym_7dd436d99e6e0cea9304d442",
+      "source_id": "sym_7dd436d99e6e0cea9304d442",
+      "owner_pointer": "equipment/inventory.json#/declarations/982",
+      "name": "Name",
+      "proposed_status": "verified-observational",
+      "verified_scope": "Exact served itemName becomes actual dialog heading/card name.",
+      "scope_kind": "additional recipient for an already accepted source role; preserve prior native scopes"
+    },
+    {
+      "case_id": "equipment::sym_0d49b94730cec4d1118bb2ee",
+      "source_id": "sym_0d49b94730cec4d1118bb2ee",
+      "owner_pointer": "equipment/inventory.json#/declarations/984",
+      "name": "TypeName",
+      "proposed_status": "verified-observational",
+      "verified_scope": "Exact nonempty served itemTypeName becomes actual dialog type label, including Mission Reward, Helmet, Auto Rifle and Hunter Subclass. Empty typeName falls back to bucket, which is not an itemTypeName pass for that record.",
+      "scope_kind": "additional recipient for an already accepted source role; preserve prior native scopes"
+    },
+    {
+      "case_id": "equipment::sym_0d2e80c78167b8e404379cba",
+      "source_id": "sym_0d2e80c78167b8e404379cba",
+      "owner_pointer": "equipment/inventory.json#/declarations/990",
+      "name": "TierType",
+      "proposed_status": "verified-observational",
+      "verified_scope": "Exact served tierType0..6 selects actual dialog rarityNames labels. This is the public API/web recipient, separate from native palette/decrypt/exotic eligibility policies.",
+      "scope_kind": "additional recipient for an already accepted source role; preserve prior native scopes"
+    }
+  ],
+  "new_primary_visual_source_ids": [
+    "sym_a32dc40db9619e4770e79dd3",
+    "sym_7746dde0845294b9491e0a96"
+  ],
+  "already_accepted_source_role_additional_recipients": [
+    "sym_7dd436d99e6e0cea9304d442",
+    "sym_0d49b94730cec4d1118bb2ee",
+    "sym_0d2e80c78167b8e404379cba"
+  ],
+  "producer_consumer": [
+    {
+      "source": "investment/api_items.go:11-28,68-82; destinyapi/definitions.go:13-25",
+      "role": "Real embedded PS3-compatible public definition is looked up by exact public hash, then the same typed definition is emitted under definitions.items for actual stored records."
+    },
+    {
+      "source": "db/equip_eligibility.go:68-82; destinyapi/item_state.go:24-25",
+      "role": "Equippable false rejects; class/ownership/location and other predicates remain independent. Actual canEquip output reaches own-character Equip control."
+    },
+    {
+      "source": "accountservice/web/inventory-api.mjs:26-34; inventory.js:157-176; inventory-model.mjs:22-28",
+      "role": "Actual definition names/type/rarity and transfer flag feed the unchanged card/dialog/control model. Source snapshots and served asset identities retained."
+    },
+    {
+      "source": "db/api.go TransferItem guard",
+      "role": "Definition NonTransferable is an explicit independent server transfer refusal condition, distinct from quest/bounty and equipped-item guards. Static boundary here, no mutation trial."
+    }
+  ],
+  "actual_browser": "browser-result002.json",
+  "actual_browser_sha256": "49a5d301518b15af4a19d750ff5b3e59d5da480b1b4cecbb7f319faadb309d5e",
+  "selected_originals": [
+    {
+      "path": "definition-0-2600170646.png",
+      "bytes": 65014,
+      "sha256": "8006520149ad3aab64159ae8d2a9eef522824008031de0799efdf6ce91182254"
+    },
+    {
+      "path": "definition-1-1455055448.png",
+      "bytes": 68762,
+      "sha256": "c3ae7f6f87023d696d8fc1287d3c426d926d60a09613d01e1941bce7a859c3c2"
+    },
+    {
+      "path": "definition-2-1898539128.png",
+      "bytes": 68217,
+      "sha256": "ffbe777a8aa893a1dabc988b2f0bef9891ba962861c84d9713098bd5b8f49a8f"
+    },
+    {
+      "path": "definition-3-128807491.png",
+      "bytes": 69726,
+      "sha256": "b55ba6d589ef7931ac78fa05a8491e3bae57f2fd33ee9356de33b6d1e675e6fc"
+    },
+    {
+      "path": "own-definition-3-128807491.png",
+      "bytes": 70764,
+      "sha256": "d8a1b711c4288dc517cfa9180cc5efac8de2d28127c8844b13c3762d463ed82f"
+    },
+    {
+      "path": "definition-4-107178591.png",
+      "bytes": 69640,
+      "sha256": "a4b245b3af4b96fce1e5373220139b219e1c2ff2b4c6c1a810b2b8026e132e83"
+    },
+    {
+      "path": "definition-5-34013768.png",
+      "bytes": 71123,
+      "sha256": "6eff0dc379cb0ece6c8aaa40fbe5f7d86cae0ea8f836f140b3040926b14d52d3"
+    },
+    {
+      "path": "own-definition-5-34013768.png",
+      "bytes": 72271,
+      "sha256": "e6b6c7982ecb4f9807a47589dea8a52a19bf656766b68f8e92acc36faf4ad627"
+    },
+    {
+      "path": "definition-6-119482464.png",
+      "bytes": 70119,
+      "sha256": "240395c33afe26bba498ce595e81f62fbc99e113daf43ffb21cbeba014c06d47"
+    },
+    {
+      "path": "own-definition-6-119482464.png",
+      "bytes": 71271,
+      "sha256": "a413558b5206f5a809a4961c5939902a9648dcbd0e20ce7bca875e04e22569b7"
+    },
+    {
+      "path": "definition-2-1716862031.png",
+      "bytes": 70084,
+      "sha256": "4b513543b819fe5e41b5aadcd5b8cd5188b28d2a6dab566577214d2a3c96e6bf"
+    }
+  ],
+  "source_snapshot": {
+    "effective_current_dependency_inputs": 2219,
+    "full_input_manifest_archive": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/api-definition001/source-input001.json",
+    "full_input_manifest_sha256": "fec66382d880af61232817cae3fa74a0c92a4db37afd208611152f72bfc74a9a",
+    "small_current_overlay_files": 83,
+    "selected_executed_input_pins": {
+      "v2/internal/investment/api_items.go": {
+        "bytes": 4685,
+        "sha256": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1"
+      },
+      "v2/internal/investment/api_items.json": {
+        "bytes": 3696150,
+        "sha256": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96"
+      },
+      "v2/internal/investment/character.go": {
+        "bytes": 2901,
+        "sha256": "0da1860e93ccb8ead2055f71d921f6676467c8b27242ca52638f74a33aff4444"
+      },
+      "v2/internal/destinyapi/definitions.go": {
+        "bytes": 1483,
+        "sha256": "2ed63fdd5062f3e4d70b2efc1ac47d439c1a55502610f6156b751007e9cd7938"
+      },
+      "v2/internal/destinyapi/item_state.go": {
+        "bytes": 3375,
+        "sha256": "d20f32818ad3b88e1e1bc3ef3ae55a4085a3c95fec16dd34006ca8fd847674b4"
+      },
+      "v2/internal/destinyapi/projection.go": {
+        "bytes": 11818,
+        "sha256": "92692f182fecbfee7609896a90e4d7d518bfdfdec12833b947e288a7bb1d6ebf"
+      },
+      "v2/internal/db/equip_eligibility.go": {
+        "bytes": 4942,
+        "sha256": "4d5baf039e25a29ca4d5b7efd2a6b574d16afcbcb5e3437584c29e4aba10744f"
+      },
+      "v2/internal/db/api.go": {
+        "bytes": 10792,
+        "sha256": "c5114ce7e3b11fb38bedf325f2c723bff8b4df4005e42660866e451c4d8c6310"
+      },
+      "v2/internal/accountservice/web/inventory-api.mjs": {
+        "bytes": 4763,
+        "sha256": "549391ab69472a9a2a05c312b046604aae910113de089fef7e3b20cab5be3da3"
+      },
+      "v2/internal/accountservice/web/inventory-model.mjs": {
+        "bytes": 2530,
+        "sha256": "ffad96272e0dd521a70eeaf61aa759e7be3126e23482a920aeb9d1ec785a14f2"
+      },
+      "v2/internal/accountservice/web/inventory.js": {
+        "bytes": 15438,
+        "sha256": "e81c07523afab69d33dee7b69075bfb624611af0383d6ea7580b2291a59988e8"
+      }
+    },
+    "current_selected_file_hash_matches": {
+      "v2/internal/investment/api_items.go": true,
+      "v2/internal/investment/api_items.json": true,
+      "v2/internal/investment/character.go": true,
+      "v2/internal/destinyapi/definitions.go": true,
+      "v2/internal/destinyapi/item_state.go": true,
+      "v2/internal/destinyapi/projection.go": true,
+      "v2/internal/db/equip_eligibility.go": true,
+      "v2/internal/db/api.go": true,
+      "v2/internal/accountservice/web/inventory-api.mjs": true,
+      "v2/internal/accountservice/web/inventory-model.mjs": true,
+      "v2/internal/accountservice/web/inventory.js": true
+    },
+    "inherited_unselected_private_test": "web034 identity_display_name034_test.go compiled/no init/not selected; exact durable helper SHA b4957898b0257b1723bf6fadfe80410b854cdc83d6c013dbc4c79ac3f6cc0bf7",
+    "limit": "Executed coherent copied dependency snapshot, not full current-tree CI. Other workers may edit unrelated current files; source snapshot provenance remains explicit."
+  },
+  "fixture_helpers": [
+    {
+      "path": "definition_fixture001_test.go.txt",
+      "sha256": "d8cf32c10642b40bfa48bcd1d1d59fcd40cce2fdf007fd7a0969d8f1a1856b75"
+    },
+    {
+      "path": "run_definition001.py",
+      "sha256": "3ecf315cf798a55ad5a3552faab2b63cc967b85657c198b68f521525e7ec3e1b"
+    }
+  ],
+  "validation": {
+    "actual_fixture_test": "TestAPIDefinitionBrowserFixture",
+    "completed_runs": [
+      "output001",
+      "output002"
+    ],
+    "passed": true,
+    "fixture_exit_code": 0,
+    "item_rows_unchanged": true,
+    "browser": "153.0.8010.12",
+    "selected_originals_viewed": true,
+    "API_instance_and_definition_exact_matches": true,
+    "served_web_assets_match_current": true,
+    "all_services_closed": true,
+    "Go_runtime_leases_released": true
+  },
+  "limits": [
+    "One disclosed eight-item API/web fixture on a prepared Human Titan; starter records retained. No earned item, native client, external provider call or real account change.",
+    "Natural installed definitions differ in several properties; observational source-to-recipient roles only, no sole-leaf causality or configurable rarity contrast.",
+    "Only current API/web name roles. Native category, class, stat-index, rarity policy, decrypt/salvage, actual transfer/equip and reward behavior are separate.",
+    "Equippable permits eligibility evaluation; true is not sufficient. Class, ownership, location, level and exotic rules still apply. No all-class/all-definition policy sweep.",
+    "All images use the frontend existing fallback after external image requests are blocked. No icon-content/rendering acceptance.",
+    "Browsers open dialogs and change destination selectors only; no mutation button is pressed. Exact stored item rows remain unchanged.",
+    "The first completed run captured rarity/Move states after selecting Vault, which disables Equip by destination. Run002 adds own-character positive Equip originals without changing source fixture or semantic treatment. Both completed runs are one grouped fixture experiment."
+  ],
+  "request": "Review only these exact existing cases/source IDs in actual API/web recipient scope. No owner edits, ledger edits, new source IDs/cases or master refresh by this proposal.",
+  "archive_verification": {
+    "root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/api-definition001",
+    "verified_files": [
+      {
+        "path": "output001/result.json",
+        "bytes": 99226,
+        "sha256": "f112061f97ce511f3fe82c6a7cf96d1c755ac68cd6f6f5da5906598e9161be39"
+      },
+      {
+        "path": "output002/result.json",
+        "bytes": 100191,
+        "sha256": "04e920f6454989edf965b8f9acbefc2b2f852b54c8f5855b9e021c91d580378d"
+      },
+      {
+        "path": "output002/fixture.log",
+        "bytes": 165,
+        "sha256": "1392d88cff715a4b7c35751837a006c10f0e85797cf9f01abbf2bb0fb784604c"
+      },
+      {
+        "path": "output002/items-before.json",
+        "bytes": 10097,
+        "sha256": "c6af013bd121cc05cda2fc5d20801da6a4c9009297965f909ab6fe38f06ddeda"
+      },
+      {
+        "path": "output002/items-after.json",
+        "bytes": 10097,
+        "sha256": "c6af013bd121cc05cda2fc5d20801da6a4c9009297965f909ab6fe38f06ddeda"
+      },
+      {
+        "path": "source-input001.json",
+        "bytes": 369811,
+        "sha256": "fec66382d880af61232817cae3fa74a0c92a4db37afd208611152f72bfc74a9a"
+      },
+      {
+        "path": "overlay.json",
+        "bytes": 13774,
+        "sha256": "2686b331b99b664bbaa0e57d1534aa34a8ae77f6935cbbbfda91ebf408d7f155"
+      },
+      {
+        "path": "definition_fixture001_test.go",
+        "bytes": 5575,
+        "sha256": "d8cf32c10642b40bfa48bcd1d1d59fcd40cce2fdf007fd7a0969d8f1a1856b75"
+      },
+      {
+        "path": "run_definition001.py",
+        "bytes": 9634,
+        "sha256": "3ecf315cf798a55ad5a3552faab2b63cc967b85657c198b68f521525e7ec3e1b"
+      },
+      {
+        "path": "output002/definition-0-2600170646.png",
+        "bytes": 65014,
+        "sha256": "8006520149ad3aab64159ae8d2a9eef522824008031de0799efdf6ce91182254"
+      },
+      {
+        "path": "output002/definition-1-1455055448.png",
+        "bytes": 68762,
+        "sha256": "c3ae7f6f87023d696d8fc1287d3c426d926d60a09613d01e1941bce7a859c3c2"
+      },
+      {
+        "path": "output002/definition-2-1716862031.png",
+        "bytes": 70084,
+        "sha256": "4b513543b819fe5e41b5aadcd5b8cd5188b28d2a6dab566577214d2a3c96e6bf"
+      },
+      {
+        "path": "output002/definition-2-1898539128.png",
+        "bytes": 68217,
+        "sha256": "ffbe777a8aa893a1dabc988b2f0bef9891ba962861c84d9713098bd5b8f49a8f"
+      },
+      {
+        "path": "output002/definition-3-128807491.png",
+        "bytes": 69726,
+        "sha256": "b55ba6d589ef7931ac78fa05a8491e3bae57f2fd33ee9356de33b6d1e675e6fc"
+      },
+      {
+        "path": "output002/definition-4-107178591.png",
+        "bytes": 69640,
+        "sha256": "a4b245b3af4b96fce1e5373220139b219e1c2ff2b4c6c1a810b2b8026e132e83"
+      },
+      {
+        "path": "output002/definition-5-34013768.png",
+        "bytes": 71123,
+        "sha256": "6eff0dc379cb0ece6c8aaa40fbe5f7d86cae0ea8f836f140b3040926b14d52d3"
+      },
+      {
+        "path": "output002/definition-6-119482464.png",
+        "bytes": 70119,
+        "sha256": "240395c33afe26bba498ce595e81f62fbc99e113daf43ffb21cbeba014c06d47"
+      },
+      {
+        "path": "output002/own-definition-3-128807491.png",
+        "bytes": 70764,
+        "sha256": "d8a1b711c4288dc517cfa9180cc5efac8de2d28127c8844b13c3762d463ed82f"
+      },
+      {
+        "path": "output002/own-definition-5-34013768.png",
+        "bytes": 72271,
+        "sha256": "e6b6c7982ecb4f9807a47589dea8a52a19bf656766b68f8e92acc36faf4ad627"
+      },
+      {
+        "path": "output002/own-definition-6-119482464.png",
+        "bytes": 71271,
+        "sha256": "a413558b5206f5a809a4961c5939902a9648dcbd0e20ce7bca875e04e22569b7"
+      }
+    ]
+  }
+}

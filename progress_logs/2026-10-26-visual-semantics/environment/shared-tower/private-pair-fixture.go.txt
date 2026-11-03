@@ -1,0 +1,151 @@
+package bap
+
+// Private file-driven paired experiment. The strict request loop/receipts reuse
+// the established visual-semantics fixture pattern, with only two main domains.
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"time"
+)
+
+const visualProbeRequestPath = "/run/evidence/server/paired-controls/request.json"
+const visualProbeReceiptPath = "/run/evidence/server/paired-controls/receipts.jsonl"
+const visualProbeSourceDigest = "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659"
+
+type visualSemanticsProbeRequest struct {
+	CaseID            string          `json:"case_id"`
+	Action            string          `json:"action"`
+	Scope             string          `json:"scope"`
+	Domain            string          `json:"domain"`
+	ExpectedSessionID string          `json:"expected_session_id"`
+	BaselineID        string          `json:"baseline_id"`
+	Field             string          `json:"field"`
+	Value             json.RawMessage `json:"value"`
+	Parameters        json.RawMessage `json:"parameters"`
+	DeadlineUnixMilli int64           `json:"deadline_unix_milli"`
+}
+
+type visualProbeFixture struct {
+	Registry              *Registry
+	PairBaselines         map[string]*environmentPairBaseline
+	Seen                  map[string]string
+	BinarySHA, RequestSHA string
+	ReceiptPath           string
+}
+
+func startVisualSemanticsProbe(registry *Registry) {
+	fixture := &visualProbeFixture{Registry: registry, Seen: map[string]string{}, ReceiptPath: visualProbeReceiptPath}
+	if path, err := os.Executable(); err == nil {
+		if file, err := os.Open(path); err == nil {
+			hash := sha256.New()
+			if _, err := io.Copy(hash, file); err == nil {
+				fixture.BinarySHA = hex.EncodeToString(hash.Sum(nil))
+			}
+			file.Close()
+		}
+	}
+	go func() {
+		ticker := time.NewTicker(250 * time.Millisecond)
+		defer ticker.Stop()
+		lastDigest := ""
+		for range ticker.C {
+			blob, err := os.ReadFile(visualProbeRequestPath)
+			if err != nil || len(blob) > 64*1024 {
+				continue
+			}
+			sum := sha256.Sum256(blob)
+			digest := hex.EncodeToString(sum[:])
+			if digest == lastDigest {
+				continue
+			}
+			lastDigest = digest
+			var request visualSemanticsProbeRequest
+			if err := visualProbeDecode(blob, &request); err != nil {
+				fixture.receipt(map[string]any{"status": "rejected", "request_sha256": digest, "error": err.Error()})
+				continue
+			}
+			if original, exists := fixture.Seen[request.CaseID]; exists {
+				fixture.receipt(map[string]any{"status": "rejected", "case_id": request.CaseID, "request_sha256": digest, "original_request_sha256": original, "error": "case ID already consumed"})
+				continue
+			}
+			fixture.Seen[request.CaseID] = digest
+			fixture.RequestSHA = digest
+			started := time.Now().UnixMilli()
+			result, err := fixture.apply(request)
+			receipt := map[string]any{"case_id": request.CaseID, "request": request, "request_sha256": digest, "started_unix_milli": started, "finished_unix_milli": time.Now().UnixMilli(), "status": "written", "result": result}
+			if request.Action == "inspect" || request.Action == "capture" {
+				receipt["status"] = "observed"
+			}
+			if err != nil {
+				receipt["status"], receipt["error"] = "rejected", err.Error()
+				if result != nil {
+					receipt["status"] = "publication_error_state_may_be_uncertain"
+				}
+			}
+			fixture.receipt(receipt)
+		}
+	}()
+}
+
+func (fixture *visualProbeFixture) apply(request visualSemanticsProbeRequest) (any, error) {
+	if request.CaseID == "" || len(request.CaseID) > 128 || request.DeadlineUnixMilli <= time.Now().UnixMilli() {
+		return nil, fmt.Errorf("unique case ID and an unexpired explicit deadline required")
+	}
+	if request.Scope != "main" || request.Domain != "pair_name" && request.Domain != "pair_team" || request.ExpectedSessionID == "" {
+		return nil, fmt.Errorf("only the exact paired main Name/Team domains are installed")
+	}
+	main, err := environmentPairSession(fixture.Registry, "main", request.ExpectedSessionID)
+	if err != nil {
+		return nil, err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	return fixture.applyEnvironmentPair(ctx, main, request)
+}
+
+func visualProbeDecode(blob []byte, value any) error {
+	decoder := json.NewDecoder(bytes.NewReader(blob))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(value); err != nil {
+		return err
+	}
+	if err := decoder.Decode(new(any)); err != io.EOF {
+		return fmt.Errorf("expected one complete JSON value")
+	}
+	return nil
+}
+
+func (fixture *visualProbeFixture) receipt(record map[string]any) error {
+	record["source_digest"], record["binary_sha256"] = visualProbeSourceDigest, fixture.BinarySHA
+	if _, ok := record["request_sha256"]; !ok {
+		record["request_sha256"] = fixture.RequestSHA
+	}
+	path := fixture.ReceiptPath
+	if path == "" {
+		path = visualProbeReceiptPath
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+		return err
+	}
+	file, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
+	if err != nil {
+		return err
+	}
+	if err := json.NewEncoder(file).Encode(record); err != nil {
+		file.Close()
+		return err
+	}
+	if err := file.Sync(); err != nil {
+		file.Close()
+		return err
+	}
+	return file.Close()
+}

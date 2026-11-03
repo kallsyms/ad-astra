@@ -1,0 +1,72 @@
+--- read_performance009-global-idle.py.txt
++++ read_performance057.py
+@@ -14,6 +14,7 @@
+ F40_HEADER = [0x80FE77B3, 376, 0x80800386]
+ F2_HEADER = [0x80FE779A, 2660, 0x80800904]
+ CHILD_HEADER = [0x816E2479, 1140, 0x808027E5]
++TASK18_HEADER = [0x816E2479, 0x6A0, 0x80802315]
+ 
+ 
+ def words(client, address, count):
+@@ -29,13 +30,25 @@
+         raise RuntimeError("child task entries lie outside the guarded arena")
+     active = [bool(client.read("read8", base + task * 40 + 0x5C) & 1) for task in range(count)]
+     selected = base + 18 * 40
++    header = words(client, selected + 0x38, 3)
++    if header != TASK18_HEADER:
++        raise RuntimeError("selected task does not retain the exact authored d5b8056c row")
+     size = client.read("read32", selected + 0x48)
+     if not 0 <= size <= 4:
+         raise RuntimeError("child status count exceeds the four supplied hash slots")
+     hashes = words(client, selected + 0x4C, size)
+-    return dict(task_ordinal=18, active_entries=[i for i, value in enumerate(active) if value],
++    return dict(task_ordinal=18, task_hash="d5b8056c", definition_row_header=header,
++                active_entries=[i for i, value in enumerate(active) if value],
+                 selected_active=active[18], status_hashes=[f"{value:08x}" for value in hashes],
+                 would_match_concrete_child=active[18] and requested_state in hashes)
++
++
++def target_idle(status):
++    # 00cac0d0 indexes the requested task, not an aggregate of all AI tasks.
++    return (status["task_ordinal"] == 18 and status["task_hash"] == "d5b8056c" and
++            status["definition_row_header"] == TASK18_HEADER and not status["selected_active"] and
++            18 not in status["active_entries"] and not status["status_hashes"] and
++            not status["would_match_concrete_child"])
+ 
+ 
+ def allocation_fence(client, expected, resolve):
+@@ -181,8 +194,8 @@
+         if (registry_rows() != first_registry or
+                 allocation_fence(client, expected_allocation, lambda handle: resolve_component(client, handle)) != first_allocation):
+             raise RuntimeError("actor/child allocation or full registry identity changed across observation")
+-        if args.baseline and (raw[0] != 0x811C9DC5 or raw[1] != 0x811C9DC5 or raw[3] != 0 or status["active_entries"]):
+-            raise RuntimeError("baseline is not idle with no active child task")
++        if args.baseline and (raw[0] != 0x811C9DC5 or raw[1] != 0x811C9DC5 or raw[3] != 0 or not target_idle(status)):
++            raise RuntimeError("F40 or exact target18 task/status baseline is not idle")
+         context()
+         return observed
+ 
+--- once009-global-idle.py.txt
++++ once057.py
+@@ -18,7 +18,7 @@
+ NAS = Path('/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/performance-fixture057')
+ SOURCE = '8d68e6e2562cba267e2c867a72700d73880e1f9321923fd58056bffbb7b5d388'
+ BINARY = 'f969b1376f77f2544b4d6b40e3f44595b2b0686b62f886e8dfcbd8d55b89f8fe'
+-READER = '8839c7f0ffc020aa360fd3f921c8502885f4d159c17e09d263bc1314f84e8280'
++READER = 'ec33ffde0ef7c271ef013ee857539d26db45741394f48902d3584e9a97a5e6e2'
+ PREFIX = 'ENV-PERFORMANCE057-'
+ ACTOR, F40 = '8a595800:2:21', '8a595800:40:91'
+ EMPTY = 0x811c9dc5
+@@ -70,7 +70,11 @@
+     raw = [int(word, 16) for word in n['raw_command_words']]
+     require(n['current'] == 192 and n['native_actor_generation'] == actor['Generation'] and
+             raw[:4] == [EMPTY, EMPTY, command['Generation'], 0] and
+-            not n['child_status']['active_entries'], 'native/server idle generations or task differ')
++            n['child_status']['task_ordinal'] == 18 and n['child_status']['task_hash'] == 'd5b8056c' and
++            n['child_status']['definition_row_header'] == [0x816e2479, 0x6a0, 0x80802315] and
++            not n['child_status']['selected_active'] and 18 not in n['child_status']['active_entries'] and
++            not n['child_status']['status_hashes'] and not n['child_status']['would_match_concrete_child'],
++            'native/server idle generations or exact target18 task/status differ')
+     require(physics['uuid'] == 'PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a' and
+             physics['physics']['owner'] == n['guardian'] and
+             physics['address'] == n['player']['address'] and

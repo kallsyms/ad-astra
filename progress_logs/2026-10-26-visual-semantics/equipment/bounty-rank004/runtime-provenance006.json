@@ -1,0 +1,109 @@
+{
+  "files": {
+    "runtime_game": {
+      "path": "/home/nickgregory/d1c/rpcs3-config/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf",
+      "bytes": 26181096,
+      "sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c"
+    },
+    "custom_rpcs3": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/rpcs3",
+      "bytes": 94172992,
+      "sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a"
+    },
+    "pure_server": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/bounty-rank006/bin/server006",
+      "bytes": 162695737,
+      "sha256": "a2368af0c9b5839ccb623a119e41ce1b21f0bec82b938036497f4a67d92e2130"
+    }
+  },
+  "canonical_source_runtime_span_bridge": [
+    {
+      "name": "source_dispatch8",
+      "start": 12957384,
+      "bytes": 320,
+      "sha256": "9b06cfe79def829b19a131cc6ebb85441239cb41951d329e086c4cec2cbcf88c",
+      "canonical_equal": true
+    },
+    {
+      "name": "rank_floor",
+      "start": 12871704,
+      "bytes": 232,
+      "sha256": "25b24be1cdf987793c87df7d7b83b5d43b2d27c6763b6d1decf757d21d221d7c",
+      "canonical_equal": true
+    },
+    {
+      "name": "compute_selected_rank",
+      "start": 12873876,
+      "bytes": 216,
+      "sha256": "4eccf101ecbc9d81624f89a08e61058032d13db5d52220c4e93b10e3ece58952",
+      "canonical_equal": true
+    },
+    {
+      "name": "curve_rank",
+      "start": 12865708,
+      "bytes": 296,
+      "sha256": "f5a03fc21e04d3d286b87b3a8e3edb40ef180d38056ab1080444832305a8e515",
+      "canonical_equal": true
+    },
+    {
+      "name": "rank_definition_lookup",
+      "start": 1888132,
+      "bytes": 80,
+      "sha256": "c08ebc6bb26ed888c6303f53a87a4b63198a4edea01c3e0cb41e1c0011e9c7a6",
+      "canonical_equal": true
+    },
+    {
+      "name": "rank_table_lookup",
+      "start": 1904888,
+      "bytes": 152,
+      "sha256": "cf5d77777cde8d1232ec0e083c860ea0cb317117258346978c7fdb096e932ab2",
+      "canonical_equal": true
+    },
+    {
+      "name": "selected_iterator",
+      "start": 12864640,
+      "bytes": 264,
+      "sha256": "f54616e9a4fcb4ffa876d47d1a0175661014994ee721f72ea9311f104b17e0f1",
+      "canonical_equal": true
+    },
+    {
+      "name": "source8_dispatch_word",
+      "start": 20721376,
+      "bytes": 4,
+      "sha256": "811877f51ebc405d1c99597db18fee9a8744051d1bcf58046b757f3d924e0751",
+      "canonical_equal": true
+    },
+    {
+      "name": "service_slot228",
+      "start": 20866720,
+      "bytes": 4,
+      "sha256": "2ee165f3d24e3472f709e94dfa71fefbe98ad0d8b5c60829877e781fa1251c76",
+      "canonical_equal": true
+    },
+    {
+      "name": "slot228_opd",
+      "start": 25488680,
+      "bytes": 8,
+      "sha256": "23ef0fd11e7db97d58af7d29ee2129d1206d7878bc35085a2d89f6a26ffd7b3d",
+      "canonical_equal": true
+    },
+    {
+      "name": "service_slotd4",
+      "start": 20866380,
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "canonical_equal": true
+    },
+    {
+      "name": "slotd4_opd",
+      "start": 25489336,
+      "bytes": 8,
+      "sha256": "52ab9be1ea867cacdc2f42a9dfe6d416ec157d3a9258768ef1d3fd68db02fde8",
+      "canonical_equal": true
+    }
+  ],
+  "runtime_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "decoder_patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "actual_container_preflight": "Vulkan1.4 RTX3060Ti, LLVM PPU+SPU; corrected donor DeviceRequests allGPU",
+  "scope": "Exact relevant runtime code/table spans equal canonical source; not whole EBOOT equality"
+}

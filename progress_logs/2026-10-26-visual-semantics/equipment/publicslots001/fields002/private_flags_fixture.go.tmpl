@@ -1,0 +1,435 @@
+package bap
+
+// Disposable recipient-only blocking flags experiment. No production flag,
+// HTTP route, DB mutation or generic field editor is installed by this file.
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync/atomic"
+	"time"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+)
+
+const remoteBlockingFlagsControlDir = "/run/evidence/server/blockingflags002-control"
+const remoteBlockingFlagsSource = "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659"
+
+type remoteBlockingFlagsRequest struct {
+	CaseID                string `json:"case_id"`
+	Action                string `json:"action"`
+	BaselineID            string `json:"baseline_id"`
+	SubjectMain           string `json:"subject_main"`
+	SubjectActivity       string `json:"subject_activity"`
+	ObserverMain          string `json:"observer_main"`
+	ObserverActivity      string `json:"observer_activity"`
+	AccountKey            string `json:"account_key"`
+	CharacterKey          string `json:"character_key"`
+	ExpectedBlockingFlags *int32 `json:"expected_blocking_flags"`
+	BlockingFlags         *int32 `json:"blocking_flags,omitempty"`
+	DeadlineUnixMilli     int64  `json:"deadline_unix_milli"`
+}
+
+type remoteBlockingFlagsBaseline struct {
+	Scope                 *remoteBlockingFlagsScope
+	Request               remoteBlockingFlagsRequest
+	World, Compact        ResourceParent
+	Join                  []byte
+	OriginalBody          []byte
+	OriginalBlockingFlags int32
+	LastBlockingFlags     atomic.Int32
+	Version               atomic.Uint64
+	Active                atomic.Bool
+}
+
+type remoteBlockingFlagsFixture struct {
+	Registry    *Registry
+	Baselines   map[string]*remoteBlockingFlagsBaseline
+	Seen        map[string]bool
+	ReceiptPath string
+	BinarySHA   string
+}
+
+type remoteBlockingFlagsAttempt struct {
+	Fixture  *remoteBlockingFlagsFixture
+	Baseline *remoteBlockingFlagsBaseline
+	Request  remoteBlockingFlagsRequest
+	Version  uint64
+	Desired  int32
+	Payload  []byte
+	Context  uint32
+	Prepared atomic.Bool
+	Written  atomic.Bool
+}
+
+type remoteBlockingFlagsContextKey struct{}
+
+func remoteBlockingFlagsDecode(blob []byte, value any) error {
+	decoder := json.NewDecoder(bytes.NewReader(blob))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(value); err != nil {
+		return err
+	}
+	if err := decoder.Decode(new(any)); err != io.EOF {
+		return fmt.Errorf("one complete JSON value required")
+	}
+	return nil
+}
+
+func startRemoteBlockingFlagsFixture(registry *Registry) {
+	info, err := os.Lstat(remoteBlockingFlagsControlDir)
+	if os.IsNotExist(err) {
+		return
+	}
+	if err != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
+		panic("private blocking flags control directory is invalid")
+	}
+	requestPath := filepath.Join(remoteBlockingFlagsControlDir, "request.json")
+	if _, err := os.Lstat(requestPath); !os.IsNotExist(err) {
+		panic("private blocking flags startup refuses an existing request")
+	}
+	receiptPath := filepath.Join(remoteBlockingFlagsControlDir, "receipts.jsonl")
+	file, err := os.OpenFile(receiptPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0644)
+	if err != nil {
+		panic(err)
+	}
+	if err := file.Close(); err != nil {
+		panic(err)
+	}
+	fixture := &remoteBlockingFlagsFixture{Registry: registry, Baselines: map[string]*remoteBlockingFlagsBaseline{}, Seen: map[string]bool{}, ReceiptPath: receiptPath}
+	path, err := os.Executable()
+	if err != nil {
+		panic(err)
+	}
+	binary, err := os.Open(path)
+	if err != nil {
+		panic(err)
+	}
+	hash := sha256.New()
+	_, copyErr := io.Copy(hash, binary)
+	closeErr := binary.Close()
+	if copyErr != nil || closeErr != nil {
+		panic("private blocking flags binary hash failed")
+	}
+	fixture.BinarySHA = hex.EncodeToString(hash.Sum(nil))
+	if err := fixture.receipt(map[string]any{"status": "armed", "control_directory": remoteBlockingFlagsControlDir}); err != nil {
+		panic(err)
+	}
+	go func() {
+		ticker := time.NewTicker(250 * time.Millisecond)
+		defer ticker.Stop()
+		lastHash := ""
+		for range ticker.C {
+			info, err := os.Lstat(requestPath)
+			if err != nil || !info.Mode().IsRegular() || info.Size() > 16*1024 {
+				continue
+			}
+			blob, err := os.ReadFile(requestPath)
+			if err != nil || len(blob) > 16*1024 {
+				continue
+			}
+			digest := fmt.Sprintf("%x", sha256.Sum256(blob))
+			if digest == lastHash {
+				continue
+			}
+			lastHash = digest
+			var request remoteBlockingFlagsRequest
+			if err := remoteBlockingFlagsDecode(blob, &request); err != nil {
+				if fixture.receipt(map[string]any{"status": "rejected", "request_sha256": digest, "error": err.Error()}) != nil {
+					return
+				}
+				continue
+			}
+			if fixture.Seen[request.CaseID] {
+				if fixture.receipt(map[string]any{"status": "rejected", "case_id": request.CaseID, "error": "case ID consumed"}) != nil {
+					return
+				}
+				continue
+			}
+			fixture.Seen[request.CaseID] = true
+			result, applyErr := fixture.apply(request)
+			status := "written"
+			if request.Action == "capture" {
+				status = "observed"
+			}
+			record := map[string]any{"case_id": request.CaseID, "status": status, "request": request, "request_sha256": digest, "result": result}
+			if applyErr != nil {
+				record["status"], record["error"] = "rejected", applyErr.Error()
+				if result != nil {
+					record["status"] = "publication_error_state_may_be_uncertain"
+				}
+			}
+			if fixture.receipt(record) != nil {
+				return
+			}
+		}
+	}()
+}
+
+func (fixture *remoteBlockingFlagsFixture) receipt(record map[string]any) error {
+	record["source_digest"] = remoteBlockingFlagsSource
+	record["binary_sha256"] = fixture.BinarySHA
+	record["at_unix_milli"] = time.Now().UnixMilli()
+	file, err := os.OpenFile(fixture.ReceiptPath, os.O_WRONLY|os.O_APPEND, 0644)
+	if err != nil {
+		return err
+	}
+	if err := json.NewEncoder(file).Encode(record); err != nil {
+		file.Close()
+		return err
+	}
+	if err := file.Sync(); err != nil {
+		file.Close()
+		return err
+	}
+	return file.Close()
+}
+
+func remoteBlockingFlagsClone(parent ResourceParent) ResourceParent {
+	parent.Children = append([]ResourceChild(nil), parent.Children...)
+	for i := range parent.Children {
+		parent.Children[i].Body = append([]byte(nil), parent.Children[i].Body...)
+	}
+	return parent
+}
+
+func remoteBlockingFlagsParentBytes(parent ResourceParent) ([]byte, error) {
+	parent.Sequence = 0 // Sequence advances ordinarily; the retained source fields must not.
+	return (ResourceList{Parents: []ResourceParent{parent}}).MarshalPayload()
+}
+
+func remoteBlockingFlagsValue(body []byte) (int32, error) {
+	state, err := bapwire.ParsePublicJoinState(body)
+	if err != nil || state.Policy == nil || state.Unknown04 == nil || state.Unknown08 == nil {
+		return 0, fmt.Errorf("complete live public Join state required: %v", err)
+	}
+	policy := state.Policy
+	if policy.PublicSlots != 5 || policy.FriendSlots != 5 || policy.Privacy != 0 {
+		return 0, fmt.Errorf("held PublicSlots5/FriendSlots5/Privacy0 required")
+	}
+	return int32(policy.BlockingFlags), nil
+}
+
+func remoteBlockingFlagsSourceSnapshot(subject *Session, account, character uint64) (ResourceParent, ResourceParent, []byte, []byte, error) {
+	subject.mu.Lock()
+	defer subject.mu.Unlock()
+	world, worldOK := subject.publicResources[publicResourceKey{ResourceParentWorld, account}]
+	compact, compactOK := subject.publicResources[publicResourceKey{ResourceParentCompactActivity, account}]
+	if !worldOK || !compactOK || world.Key != account || compact.Key != account {
+		return world, compact, nil, nil, fmt.Errorf("subject public source pages absent")
+	}
+	var body []byte
+	count := 0
+	for _, child := range compact.Children {
+		if child.Token == BAP7BTokenCompactActivity && child.Key == character {
+			count++
+			body = append([]byte(nil), child.Body...)
+		}
+	}
+	if count != 1 || len(subject.publicJoinState) == 0 {
+		return world, compact, nil, nil, fmt.Errorf("one full cached compact child and live Join state required")
+	}
+	return remoteBlockingFlagsClone(world), remoteBlockingFlagsClone(compact), append([]byte(nil), subject.publicJoinState...), body, nil
+}
+
+func (baseline *remoteBlockingFlagsBaseline) validate() error {
+	if !baseline.Active.Load() {
+		return fmt.Errorf("private compact baseline inactive")
+	}
+	if err := baseline.Scope.validate(); err != nil {
+		return err
+	}
+	scope := baseline.Scope
+	world, compact, join, _, err := remoteBlockingFlagsSourceSnapshot(scope.Subject.Main, scope.Subject.Account, scope.Subject.Character)
+	if err != nil {
+		return err
+	}
+	for _, pair := range [][2]ResourceParent{{world, baseline.World}, {compact, baseline.Compact}} {
+		current, err := remoteBlockingFlagsParentBytes(pair[0])
+		if err != nil {
+			return err
+		}
+		original, err := remoteBlockingFlagsParentBytes(pair[1])
+		if err != nil || !bytes.Equal(current, original) {
+			return fmt.Errorf("subject public source changed: %v", err)
+		}
+	}
+	if !bytes.Equal(join, baseline.Join) {
+		return fmt.Errorf("subject public Join state changed")
+	}
+	scope.Observer.Main.mu.Lock()
+	subscribed := scope.Observer.Main.publicPeerSubscriptions[publicResourceKey{ResourceParentCompactActivity, scope.Subject.Account}]
+	scope.Observer.Main.mu.Unlock()
+	if !subscribed {
+		return fmt.Errorf("exact observer compact subscription absent")
+	}
+	return nil
+}
+
+func (fixture *remoteBlockingFlagsFixture) apply(request remoteBlockingFlagsRequest) (any, error) {
+	if fixture.Registry == nil || request.BaselineID == "" || request.CaseID == "" || len(request.CaseID) > 128 || !strings.HasPrefix(request.CaseID, "blockingflags002-") ||
+		request.DeadlineUnixMilli <= time.Now().UnixMilli() || request.SubjectMain == "" || request.SubjectActivity == "" || request.ObserverMain == "" || request.ObserverActivity == "" || request.ExpectedBlockingFlags == nil {
+		return nil, fmt.Errorf("exact scope, baseline, case, expected value and deadline required")
+	}
+	main, err := remoteBlockingFlagsSession(fixture.Registry, "main", request.SubjectMain)
+	if err != nil {
+		return nil, err
+	}
+	scope, err := remoteBlockingFlagsCaptureScope(fixture.Registry, main, request)
+	if err != nil {
+		return nil, err
+	}
+	if request.Action == "capture" {
+		if fixture.Baselines == nil {
+			fixture.Baselines = map[string]*remoteBlockingFlagsBaseline{}
+		}
+		if len(fixture.Baselines) != 0 || request.BlockingFlags != nil || *request.ExpectedBlockingFlags != 0 {
+			return nil, fmt.Errorf("fresh original BlockingFlags0 capture required")
+		}
+		world, compact, join, body, err := remoteBlockingFlagsSourceSnapshot(main, scope.Subject.Account, scope.Subject.Character)
+		if err != nil {
+			return nil, err
+		}
+		original, err := remoteBlockingFlagsValue(join)
+		if err != nil || original != 0 {
+			return nil, fmt.Errorf("source BlockingFlags is not0: %v", err)
+		}
+		baseline := &remoteBlockingFlagsBaseline{Scope: scope, Request: request, World: world, Compact: compact, Join: join, OriginalBody: body, OriginalBlockingFlags: original}
+		baseline.LastBlockingFlags.Store(original)
+		baseline.Active.Store(true)
+		if err := baseline.validate(); err != nil {
+			return nil, err
+		}
+		fixture.Baselines[request.BaselineID] = baseline
+		return map[string]any{"scope": scope.describe(), "original_blocking_flags": original, "source_compact_body_hex": fmt.Sprintf("%x", body)}, nil
+	}
+	baseline := fixture.Baselines[request.BaselineID]
+	if baseline == nil || baseline.Scope.Subject.Main != main || request.SubjectActivity != baseline.Request.SubjectActivity ||
+		request.ObserverMain != baseline.Request.ObserverMain || request.ObserverActivity != baseline.Request.ObserverActivity ||
+		request.AccountKey != baseline.Request.AccountKey || request.CharacterKey != baseline.Request.CharacterKey || *request.ExpectedBlockingFlags != baseline.LastBlockingFlags.Load() {
+		return nil, fmt.Errorf("exact captured lifetime and preceding recipient BlockingFlags required")
+	}
+	desired := baseline.OriginalBlockingFlags
+	switch request.Action {
+	case "publish":
+		if request.BlockingFlags == nil || *request.BlockingFlags != 0 && *request.BlockingFlags != 1 {
+			return nil, fmt.Errorf("only typed BlockingFlags0 or1 is supported")
+		}
+		desired = *request.BlockingFlags
+	case "restore":
+		if request.BlockingFlags != nil {
+			return nil, fmt.Errorf("original restore takes no replacement value")
+		}
+	default:
+		return nil, fmt.Errorf("unsupported private action")
+	}
+	attempt := &remoteBlockingFlagsAttempt{Fixture: fixture, Baseline: baseline, Request: request, Version: baseline.Version.Load(), Desired: desired}
+	if err := attempt.validate(baseline.Scope.Observer.Main); err != nil {
+		return nil, err
+	}
+	ctx, cancel := context.WithDeadline(context.Background(), time.UnixMilli(request.DeadlineUnixMilli))
+	defer cancel()
+	ctx = context.WithValue(ctx, remoteBlockingFlagsContextKey{}, attempt)
+	sent, err := baseline.Scope.Observer.Main.sendPublicPeerResource(ctx, main, ResourceParentCompactActivity, scope.Subject.Account, fmt.Sprintf("%016x", scope.Subject.Character))
+	result := map[string]any{"scope": scope.describe(), "source_blocking_flags": baseline.OriginalBlockingFlags, "preceding_recipient_blocking_flags": *request.ExpectedBlockingFlags, "desired_blocking_flags": desired, "payload_hex": fmt.Sprintf("%x", attempt.Payload), "whole_write_completed": attempt.Written.Load()}
+	if err != nil || !sent || !attempt.Written.Load() {
+		baseline.Active.Store(false)
+		return result, fmt.Errorf("publication incomplete; baseline invalidated; no blind retry: sent=%v written=%v err=%v", sent, attempt.Written.Load(), err)
+	}
+	baseline.LastBlockingFlags.Store(desired)
+	baseline.Version.Add(1)
+	if request.Action == "restore" {
+		baseline.Active.Store(false)
+	}
+	return result, nil
+}
+
+func (attempt *remoteBlockingFlagsAttempt) validate(sender *Session) error {
+	baseline := attempt.Baseline
+	if sender != baseline.Scope.Observer.Main || baseline.Version.Load() != attempt.Version ||
+		time.Now().UnixMilli() > attempt.Request.DeadlineUnixMilli || baseline.LastBlockingFlags.Load() != *attempt.Request.ExpectedBlockingFlags {
+		return fmt.Errorf("private compact writer lost exact predecessor or recipient")
+	}
+	return baseline.validate()
+}
+
+func remoteBlockingFlagsPrepare(ctx context.Context, recipient, subject *Session, typ uint32, key uint64, character string, parent ResourceParent) (ResourceParent, *remoteBlockingFlagsAttempt, error) {
+	attempt, _ := ctx.Value(remoteBlockingFlagsContextKey{}).(*remoteBlockingFlagsAttempt)
+	if attempt == nil {
+		return parent, nil, nil
+	}
+	baseline := attempt.Baseline
+	if !attempt.Prepared.CompareAndSwap(false, true) || subject != baseline.Scope.Subject.Main || typ != ResourceParentCompactActivity || key != baseline.Scope.Subject.Account || character != fmt.Sprintf("%016x", baseline.Scope.Subject.Character) {
+		return parent, nil, fmt.Errorf("private compact preparation scope changed or reused")
+	}
+	if err := attempt.validate(recipient); err != nil {
+		return parent, nil, err
+	}
+	parent = remoteBlockingFlagsClone(parent)
+	live, err := publicJoinStateChild(baseline.Scope.Subject.Character, baseline.Join)
+	if err != nil {
+		return parent, nil, err
+	}
+	state, err := bapwire.ParsePublicJoinState(baseline.Join)
+	if err != nil || state.Policy == nil {
+		return parent, nil, fmt.Errorf("captured live Join policy absent: %v", err)
+	}
+	policy := *state.Policy
+	policy.BlockingFlags = uint8(attempt.Desired) // apply accepts only 0 or 1.
+	state.Policy = &policy
+	delta, err := (bapwire.CompactCharacterActivity{Join: &state}).Marshal()
+	if err != nil {
+		return parent, nil, err
+	}
+	changed := 0
+	for i := range parent.Children {
+		child := &parent.Children[i]
+		if child.Token != BAP7BTokenCompactActivity || child.Key != baseline.Scope.Subject.Character || !bytes.Equal(child.Body, live.Body) {
+			continue
+		}
+		if i != len(parent.Children)-1 {
+			return parent, nil, fmt.Errorf("live Join companion must be the final child")
+		}
+		child.Body, err = mergeSparseSchema(child.Body, delta, 0x80801810)
+		if err != nil {
+			return parent, nil, err
+		}
+		changed++
+	}
+	if changed != 1 {
+		return parent, nil, fmt.Errorf("one exact final live Join companion required")
+	}
+	return parent, attempt, nil
+}
+
+func (attempt *remoteBlockingFlagsAttempt) plan(sender *Session, message outboundMessage) error {
+	if err := attempt.validate(sender); err != nil {
+		return err
+	}
+	if message.msgID != MsgResourceList || message.frameKind != FrameKindEncrypted || !message.publicPeerResource || len(attempt.Payload) != 0 {
+		return fmt.Errorf("one ordinary foreign resource publication required")
+	}
+	attempt.Payload = append([]byte(nil), message.payload...)
+	attempt.Context = message.context
+	return attempt.Fixture.receipt(map[string]any{"case_id": attempt.Request.CaseID, "status": "planned", "request": attempt.Request, "context": message.context, "source_blocking_flags": attempt.Baseline.OriginalBlockingFlags, "desired_blocking_flags": attempt.Desired, "payload_hex": fmt.Sprintf("%x", message.payload)})
+}
+
+func (attempt *remoteBlockingFlagsAttempt) validateMessage(sender *Session, message outboundMessage) error {
+	if !message.publicPeerResource || message.frameKind != FrameKindEncrypted || message.msgID != MsgResourceList || message.context != attempt.Context || !bytes.Equal(message.payload, attempt.Payload) || attempt.Written.Load() {
+		return fmt.Errorf("private compact queued payload changed or replayed")
+	}
+	return attempt.validate(sender)
+}
+
+func (attempt *remoteBlockingFlagsAttempt) completed(sender *Session, message outboundMessage) error {
+	attempt.Written.Store(true) // Every transport byte was written; never describe a later receipt failure as rollback.
+	return attempt.Fixture.receipt(map[string]any{"case_id": attempt.Request.CaseID, "status": "whole_write_completed", "session": sender.id, "context": message.context, "payload_sha256": fmt.Sprintf("%x", sha256.Sum256(message.payload))})
+}

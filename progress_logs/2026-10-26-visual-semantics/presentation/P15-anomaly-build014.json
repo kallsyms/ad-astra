@@ -1,0 +1,43 @@
+{
+  "id": "P15-Anomaly-captured-Director-category-build014",
+  "base_build": "P15-anomaly-build013.json",
+  "all_other_source_files_identical": true,
+  "changes_from009": [
+    {
+      "path": "v2/internal/bap/visual_semantics_anomaly_fixture.go",
+      "base_sha256": "741a2904c444305125483f1fd2e02ddb24815944aacafc072225a4df8ce7e1d9",
+      "sha256": "74551422030a024c8a70dc441cda6a26e1edb4e5b3edf1ea24d16c61db516d2b",
+      "bytes": 4030
+    },
+    {
+      "path": "v2/internal/bap/visual_semantics_anomaly_fixture_test.go",
+      "base_sha256": "0b572b7d6b8cb94f46740a1edb1181dc48a9992d948b10f3c4af75172451f07c",
+      "sha256": "7daa6e78fd31550f0e5d7f09df5df2321269b8bf3a8426336abc551a138b5ba9",
+      "bytes": 7453
+    }
+  ],
+  "delta_sha256": "17f45a499efeb745500a2e4add1e74285837444028d8f9f3e6798ad9a5d1f04b",
+  "offline_check": {
+    "started_unix": 1793488209.1916413,
+    "finished_unix": 1793488257.675921,
+    "returncode": 0,
+    "stdout": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t2.273s\n",
+    "stderr": ""
+  },
+  "build": {
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "",
+    "binary": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/build-anomaly-results010/d1-v2-server-anomaly010",
+      "bytes": 162750294,
+      "sha256": "bf24847e757dd4dc3807db2a176afee91b9a9d7a27319a16ba289e3e0c2cf9e1"
+    }
+  },
+  "independent_actual_input": "presentation/P15-actual-Director-category009.json",
+  "captured_selection_field11_hex": "08afa5d8f20310e7d2cabb0d",
+  "Director_category": "d772a967",
+  "separate_selected_scoreboard_category": "ebb81a5f",
+  "previous_failure": "Pre-admission refusal, because the private fixture had reused the scoreboard category as its Director category.",
+  "limits": "Private constructor only. No production registration expansion or map/Results pass claimed before actual native qualification."
+}

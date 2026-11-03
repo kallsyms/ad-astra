@@ -1,0 +1,17 @@
+{
+  "id": "cold-tower-actual-image-stack-amendment012",
+  "status": "PASS",
+  "actual_client_image": "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+  "initial_preparation_shell_stack_bytes": 67108864,
+  "subsequent_direct_docker_exec_stack": [
+    8388608,
+    -1
+  ],
+  "corrected_same_shell_exec_stack": [
+    67108864,
+    67108864
+  ],
+  "diagnosis": "The preparation shell limit does not carry into a subsequent docker exec. Successful Bounty006 same-shell ulimit recipe is the evidence-backed launch correction; no Go/ELF/profile semantic change.",
+  "ephemeral_canary_CID": "b482836781473d8169561de770f506e6d1c08f19356e769d48976e65ebac85e7",
+  "native_or_controller_started": false
+}

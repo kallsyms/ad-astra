@@ -1,0 +1,49 @@
+package bap
+
+import (
+	"fmt"
+	"os"
+)
+
+const coldS01BooleanKey083 uint32 = 0x6fe14f01
+
+// This private fixture changes only Crota primary S01 InitialVariables during
+// process initialization. The key label is unknown. Actual live last-match map
+// and the independent later F16 PhaseIndex stimulus must qualify each leg.
+func init() {
+	if err := configureColdS01Boolean083FromEnvironment(); err != nil {
+		panic(err)
+	}
+}
+
+func configureColdS01Boolean083FromEnvironment() error {
+	phase, present := os.LookupEnv("D1_COLD_S01_BOOLEAN083_PHASE")
+	if !present {
+		return nil
+	}
+	return configureColdS01Boolean083(phase)
+}
+
+func coldS01BooleanDefinition083(original activityDefinition, phase string) (activityDefinition, error) {
+	if phase != "A" && phase != "B" && phase != "A2" {
+		return activityDefinition{}, fmt.Errorf("private cold S01 Boolean083: invalid phase %q", phase)
+	}
+	for _, variable := range original.Global.InitialVariables {
+		if variable.Key == coldS01BooleanKey083 {
+			return activityDefinition{}, fmt.Errorf("private cold S01 Boolean083: existing key %08x", variable.Key)
+		}
+	}
+	result := original
+	result.Global.InitialVariables = append([]ActivityVariable(nil), original.Global.InitialVariables...)
+	result.Global.InitialVariables = append(result.Global.InitialVariables, activityBoolean(coldS01BooleanKey083, phase == "B"))
+	return result, nil
+}
+
+func configureColdS01Boolean083(phase string) error {
+	definition, err := coldS01BooleanDefinition083(activityDefinitions[crotasEndActivity], phase)
+	if err != nil {
+		return err
+	}
+	activityDefinitions[crotasEndActivity] = definition
+	return nil
+}

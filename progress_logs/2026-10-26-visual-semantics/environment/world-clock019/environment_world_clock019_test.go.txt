@@ -1,0 +1,243 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"encoding/binary"
+	"encoding/json"
+	"testing"
+	"time"
+)
+
+func environmentWorldClockTestContext(t *testing.T) (*visualProbeFixture, *activityInstance, *Session) {
+	t.Helper()
+	character, world := environmentWorldClockCharacter, uint64(700)
+	core := &selectedAccountCore{Catalog: "restoration", Role: SelectedAccountPrimaryStream, Published: true, ClientSceneInitialized: true,
+		Admission: &ActivityAdmissionLayout{Registry: storyCommonRegistry, Lifetime: 3, Timer: 2, FirstPlayer: 4, PlayerSlots: 16, Scoreboard: 0, ExperienceIndex: -1},
+		World:     initialWorldGlobalsState(), MissionAuthority: map[StorySensorKey]missionSensorState{}}
+	core.MissionAuthority[core.lifetimeSensorKey()] = environmentPhaseOnlyFixture(ActivityLifetimeResults)
+	core.MissionAuthority[core.scoreboardSensorKey()] = ActivityScoreboard{
+		Players:        &[]ActivityScoreboardPlayer{{CharacterKey: &character}},
+		ClockReference: &ActivityClockReference{WorldID: &world, Ticks: 1000},
+		gameplayClock:  gameplayClockState{started: true, worldID: world, ticks: 1000}}
+	core.Join = SelectedAccountJoin{ServiceToken: 123, Identity: SelectedAccountJoinIdentity{AccountKey: 0x4000000007bad13f, CharacterKey: character}}
+	core.Load.Goal = WorldLoadReference{Index: -1, Hash: EmptyDefinitionHash}
+	player := initialPlayerSensorState(0)
+	player.Core = PlayerCore{ContentOrdinal: 7, DefinitionHash: EmptyDefinitionHash, Unknown08: true, Unknown09: true}
+	core.Senses = map[StorySensorKey]StorySenseRecord{core.primaryPlayerSensorKey(): {Sequence: 1, PlayerState: &player}}
+	activity := &activityInstance{kind: "restoration"}
+	server := &Server{Registry: NewRegistry()}
+	server.Registry.register(&Session{id: "world-clock-main", role: "main", remote: "172.30.234.20:4566", server: server})
+	join := core.Join
+	session := &Session{id: "world-clock-primary", role: "activity", remote: "172.30.234.20:4567", server: server,
+		selectedCore: core, selectedCoreOwned: true, activity: activity, restorationSocket: 1,
+		resourceJoin: &join, resourceJoinGeneration: 1, resourceJoinRole: SelectedAccountPrimaryStream,
+		outbound: make(chan outboundBatch, 4), conn: &storyPartialWriteConn{}, cryptoReady: true,
+		crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	binary.BigEndian.PutUint64(session.serviceToken[:], 123)
+	session.towerBubble.current = &bubbleReference{Index: 56, Ordinal: 56, Hash: 782826392, Kind: 1}
+	session.towerBubble.world = core.World.Marshal()
+	activity.sockets[0] = session
+	server.Registry.register(session)
+	fixture := &visualProbeFixture{Registry: server.Registry, Baselines: map[string]visualProbeBaseline{}}
+	return fixture, activity, session
+}
+
+func environmentWorldClockTestRequest(action string, session *Session) visualSemanticsProbeRequest {
+	return visualSemanticsProbeRequest{CaseID: environmentWorldClockID + "-" + action, Action: action, Scope: "activity", Domain: "world_interval",
+		Catalog: "restoration", ExpectedSessionID: session.id, BaselineID: environmentWorldClockID,
+		DeadlineUnixMilli: time.Now().Add(9 * time.Second).UnixMilli()}
+}
+
+func environmentWorldClockTestCapture(t *testing.T, fixture *visualProbeFixture, session *Session) {
+	t.Helper()
+	if _, err := fixture.apply(environmentWorldClockTestRequest("capture", session)); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func environmentWorldClockTestQueue(t *testing.T, fixture *visualProbeFixture, session *Session, action string) (outboundBatch, <-chan error) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	t.Cleanup(cancel)
+	done := make(chan error, 1)
+	go func() { _, err := fixture.apply(environmentWorldClockTestRequest(action, session)); done <- err }()
+	return nextStoryBatch(t, ctx, session), done
+}
+
+func TestEnvironmentWorldClockActualWriterS02OnlyAndSourceHeld(t *testing.T) {
+	fixture, _, session := environmentWorldClockTestContext(t)
+	environmentWorldClockTestCapture(t, fixture, session)
+	before, _ := json.Marshal(session.selectedCore.MissionAuthority)
+	var bodies [][]byte
+	for _, leg := range []struct {
+		action   string
+		interval float32
+	}{{"control100", 100}, {"b200", 200}, {"a2100", 100}, {"c50", 50}, {"a3100", 100}, {"restore", 100}} {
+		batch, done := environmentWorldClockTestQueue(t, fixture, session, leg.action)
+		if err := finishStoryBatch(session, batch); err != nil {
+			t.Fatal(err)
+		}
+		if err := <-done; err != nil {
+			t.Fatal(err)
+		}
+		rows := feedbackBatchRows(t, batch)
+		if len(rows) != 1 || rows[0].RowKind != 2 {
+			t.Fatal("write added another record", rows)
+		}
+		world, err := ParseWorldGlobalsState(rows[0].Body)
+		if err != nil || !world.Unknown00 || world.TickIntervalMilliseconds != leg.interval {
+			t.Fatal(world, err)
+		}
+		if !bytes.Equal(session.towerBubble.world, initialWorldGlobalsState().Marshal()) || session.selectedCore.World != initialWorldGlobalsState() {
+			t.Fatal("wire experiment mutated source/cache")
+		}
+		after, _ := json.Marshal(session.selectedCore.MissionAuthority)
+		if !bytes.Equal(before, after) {
+			t.Fatal("S02 write mutated F15/F16/F17 authority")
+		}
+		bodies = append(bodies, append([]byte(nil), rows[0].Body...))
+		t.Logf("actual S02 action=%s interval=%g body=%x", leg.action, leg.interval, rows[0].Body)
+	}
+	if !bytes.Equal(bodies[0], bodies[2]) || !bytes.Equal(bodies[0], bodies[4]) || !bytes.Equal(bodies[0], bodies[5]) {
+		t.Fatal("100ms reversals differ")
+	}
+	if _, err := fixture.apply(environmentWorldClockTestRequest("restore", session)); err == nil {
+		t.Fatal("closed trial replayed")
+	}
+}
+
+func TestEnvironmentWorldClockQueuedGuardRefusesDriftAndRevokedPermit(t *testing.T) {
+	for _, name := range []string{"current", "epoch", "generation", "identity", "goal", "world_source", "world_cache", "world_reference", "board_value", "lifetime", "new_timer", "foreign_main", "deadline", "revoked"} {
+		t.Run(name, func(t *testing.T) {
+			fixture, _, session := environmentWorldClockTestContext(t)
+			environmentWorldClockTestCapture(t, fixture, session)
+			batch, done := environmentWorldClockTestQueue(t, fixture, session, "control100")
+			core := session.selectedCore
+			switch name {
+			case "current":
+				session.towerBubble.current.Index++
+			case "epoch":
+				session.towerBubble.sensorEpoch++
+			case "generation":
+				session.resourceJoinGeneration++
+			case "identity":
+				core.Join.Identity.CharacterKey++
+			case "goal":
+				core.Load.Goal.Index = 56
+			case "world_source":
+				core.World.TickIntervalMilliseconds = 200
+			case "world_cache":
+				session.towerBubble.world = (WorldGlobalsState{Unknown00: true, TickIntervalMilliseconds: 200}).Marshal()
+			case "world_reference":
+				board := core.MissionAuthority[core.scoreboardSensorKey()].(ActivityScoreboard)
+				world := uint64(701)
+				board.ClockReference = &ActivityClockReference{WorldID: &world}
+				core.MissionAuthority[core.scoreboardSensorKey()] = board
+			case "board_value":
+				board := core.MissionAuthority[core.scoreboardSensorKey()].(ActivityScoreboard)
+				hash := uint32(1)
+				board.DefinitionHash = &hash
+				core.MissionAuthority[core.scoreboardSensorKey()] = board
+			case "lifetime":
+				core.MissionAuthority[core.lifetimeSensorKey()] = environmentPhaseOnlyFixture(ActivityLifetimePlaying)
+			case "new_timer":
+				core.MissionAuthority[core.activityTimerSensorKey()] = missionTimerState{inactiveActivityTimer()}
+			case "foreign_main":
+				session.server.Registry.register(&Session{id: "foreign-main", role: "main", remote: "172.30.233.20:4566", server: session.server})
+			case "deadline":
+				fixture.WorldClockTrial.Bound = time.Now().Add(-time.Second)
+			case "revoked":
+				for _, message := range batch.messages {
+					if message.missionPublication != nil {
+						for _, guard := range message.missionPublication.guards {
+							if g, ok := guard.(environmentWorldClockGuard); ok {
+								g.Permit.Store(false)
+							}
+						}
+					}
+				}
+			}
+			if err := finishStoryBatch(session, batch); err == nil {
+				t.Fatal("drift reached writer")
+			}
+			if err := <-done; err == nil || session.conn.(*storyPartialWriteConn).writes != 0 || fixture.WorldClockTrial.Stage != 255 {
+				t.Fatal("drift was not terminal before transport", err)
+			}
+		})
+	}
+}
+
+func TestEnvironmentWorldClockOrdinaryTickAdvancementAllowed(t *testing.T) {
+	fixture, _, session := environmentWorldClockTestContext(t)
+	environmentWorldClockTestCapture(t, fixture, session)
+	batch, done := environmentWorldClockTestQueue(t, fixture, session, "control100")
+	board := session.selectedCore.MissionAuthority[session.selectedCore.scoreboardSensorKey()].(ActivityScoreboard)
+	clock := *board.ClockReference
+	clock.Ticks += 20
+	board.ClockReference = &clock
+	board.gameplayClock.ticks += 20
+	session.selectedCore.MissionAuthority[session.selectedCore.scoreboardSensorKey()] = board
+	if err := finishStoryBatch(session, batch); err != nil {
+		t.Fatal("ordinary clock progression refused", err)
+	}
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestEnvironmentWorldClockUncertainWriteBlocksFurtherActions(t *testing.T) {
+	fixture, _, session := environmentWorldClockTestContext(t)
+	environmentWorldClockTestCapture(t, fixture, session)
+	batch, done := environmentWorldClockTestQueue(t, fixture, session, "control100")
+	session.conn.(*storyPartialWriteConn).fail = true
+	if err := finishStoryBatch(session, batch); err == nil {
+		t.Fatal("partial transport write reported success")
+	}
+	if err := <-done; err == nil || fixture.WorldClockTrial.Stage != 255 {
+		t.Fatal("uncertain write did not block the trial", err)
+	}
+	for _, action := range []string{"b200", "restore"} {
+		if result, err := fixture.apply(environmentWorldClockTestRequest(action, session)); err == nil || result != nil {
+			t.Fatal("uncertain publication allowed another action", action, result, err)
+		}
+	}
+}
+
+func TestEnvironmentWorldClockResultsSetupAliasUsesExistingStrictPhaseGuard(t *testing.T) {
+	for _, leg := range []struct {
+		id    string
+		phase ActivityLifetimePhase
+	}{
+		{"setup-results7", ActivityLifetimeResults},
+		{"cleanup-playing3", ActivityLifetimePlaying},
+	} {
+		activity, session, guard := environmentPhaseOnlyTestContext(t)
+		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+		done := make(chan error, 1)
+		go func() {
+			done <- activity.projectStoryCommands(ctx, "visual-probe/ENV-WORLD-CLOCK019-"+leg.id,
+				[]storySensorCommand{environmentPhaseOnlyTestCommand(guard, leg.phase)})
+		}()
+		batch := nextStoryBatch(t, ctx, session)
+		if err := finishStoryBatch(session, batch); err != nil {
+			t.Fatal(err)
+		}
+		if err := <-done; err != nil {
+			t.Fatal(err)
+		}
+		cancel()
+		rows := feedbackBatchRows(t, batch)
+		if len(rows) != 1 || rows[0].RowKind != SASensorAuthUpdate {
+			t.Fatal("Results setup alias added another resource", rows)
+		}
+		stream, _, _, _ := admissionStreamForTest(t, rows[0].Body)
+		if len(stream.Records) != 1 || stream.Records[0].Key != guard.Baseline.Key {
+			t.Fatal("Results setup alias added F17 or another controller", stream.Records)
+		}
+		actual, err := readActivityLifetimeRecord(stream.Records[0].initialSensorRecord)
+		if err != nil || !environmentPhaseOnlySameRecord(actual, environmentPhaseOnlyFixture(leg.phase)) {
+			t.Fatal("Results setup alias changed a held F16 field", actual, err)
+		}
+	}
+}

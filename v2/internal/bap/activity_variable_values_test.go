@@ -105,8 +105,10 @@ func TestHungerPangsUsesAuthoredQuestModifiers(t *testing.T) {
 	if tier := values[0xf3bc4081]; tier == nil || tier.Schema != activityVariableTier || tier.Enum != 1 {
 		t.Fatalf("quest activity tier: %+v", tier)
 	}
-	if faction := values[0x620dbdcd]; faction == nil || faction.Schema != activityVariableInteger || faction.Integer != 1 {
-		t.Fatalf("quest faction override: %+v", faction)
+	// The recovered FNV1 label is strike_faction_override; its native
+	// recipient and visible effect remain unresolved.
+	if integerOverride := values[0x620dbdcd]; integerOverride == nil || integerOverride.Schema != activityVariableInteger || integerOverride.Integer != 1 {
+		t.Fatalf("quest keyed integer declaration: %+v", integerOverride)
 	}
 	if first := values[activityVariableFirstPlay]; first == nil || first.Boolean {
 		t.Fatal("quest used ordinary first-play initializer")

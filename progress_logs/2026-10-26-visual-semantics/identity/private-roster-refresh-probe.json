@@ -1,0 +1,27 @@
+{
+  "private_only": true,
+  "status": "qualified_single_consumer_refresh",
+  "baseline_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "binary_sha256": "11a6b7670cb3c210e5128cdda9a332b7b7d4e788a3c2f02fb187813585df5134",
+  "build": "epyc2, go1.26.3, GOMAXPROCS=2 go build -p 2 -overlay=<independent overlay.json> ./v2/cmd/d1-v2-server",
+  "source": "private-roster-overlay-source.json",
+  "trigger": "Owned /run/experiment/roster-refresh.json, main native keepalive only; account/key/selected ownership and exact appearance/helmet1 guards",
+  "path": "Existing BuildCharacterRoster -> ParseCharacterRoster -> native MsgResourceList type3 full roster with fresh per-parent sequence",
+  "ordinary_server_binary_preserved": true,
+  "ordinary_source_unchanged": true,
+  "old_trace": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/trial-001/server/traces/decrypted_bap.jsonl",
+  "new_trace": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/trial-001/server/roster-probe-traces/decrypted_bap.jsonl",
+  "pre_probe_DB_backup": "a3950x:/home/nickgregory/d1-visual-semantics-20261026/identity/server/before-roster-refresh-probe.sqlite",
+  "active_client_pid": 87487,
+  "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+  "qualification_case": "skin-roster/receipt.json",
+  "refresh_sequences": [
+    1,
+    2
+  ],
+  "native_frames": [
+    42,
+    51
+  ],
+  "observed": "FullP3 updates visible Skin tone without leaving clean roster; restored control returned darker tone."
+}

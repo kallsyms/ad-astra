@@ -1,0 +1,36 @@
+{
+  "id": "paired-first-room-reviewed-floor075",
+  "points": [
+    [
+      -598.826416015625,
+      -566.843505859375,
+      49.570648193359375
+    ],
+    [
+      -592.5534057617188,
+      -566.3308715820312,
+      49.45124053955078
+    ]
+  ],
+  "bubble": 64,
+  "camera_mode": 4,
+  "sources": [
+    {
+      "path": "captures/rpcs3/analysis/20260912-mission-reconciliation/x-trigger47-approach.json",
+      "sha256": "6cb878017fb73e7217ee860b895118c0d9d19ff963b510243d182f57bb48ee2b",
+      "record": "before.position"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20260912-mission-reconciliation/x-trigger47-approach.json",
+      "sha256": "6cb878017fb73e7217ee860b895118c0d9d19ff963b510243d182f57bb48ee2b",
+      "record": "after.position"
+    }
+  ],
+  "prerequisites": [
+    "Same qualified DarkWithin Current64; physical Ghost door opened and ordinarily crossed before first-room relocation.",
+    "Existing first-room trigger47 route must pass its actual native signal and owned actor/physics checks before starting this segment.",
+    "Read the current same-floor view; no blind run if another actor blocks the path or the current body is outside the one-meter segment envelope."
+  ],
+  "scope": "Ordinary travel only; no memory write, combat, field-effect, safe path beyond this recorded segment or indefinite-idle claim.",
+  "selector_hex": "08c295f3cf0b10f4b3a6a406"
+}

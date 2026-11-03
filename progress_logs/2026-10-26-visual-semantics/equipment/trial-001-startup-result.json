@@ -1,0 +1,41 @@
+{
+  "case_id": "eq-baseline-001",
+  "phase": "startup-precondition",
+  "result": "blocked_rpcn_protocol",
+  "time_unix": 1793059028.3454232,
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "server_sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+  "custom_runtime_sha256": "be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a",
+  "boot_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "ppu_decoder": "Recompiler (LLVM)",
+  "spu_decoder": "Recompiler (LLVM)",
+  "native_observation": "Destiny NPUB31202 01.24 title and singleCross->buffalo PSNsign-in error",
+  "rpcn_error": "Server returned protocol version:34,expected:32",
+  "rpcn_host": "np.rpcs3.net",
+  "controller": [
+    {
+      "button": "cross",
+      "duration_seconds": 0.12,
+      "context": "title only"
+    }
+  ],
+  "equipment_results": "none;no local auth/BAP requests yet",
+  "assists": [],
+  "screenshots": [
+    "client/00-boot.png",
+    "client/01-precompile.png",
+    "client/02-after-compile.png",
+    "client/03-after-title-cross.png"
+  ],
+  "limits": [
+    "PINErunning and controllercapabilities qualify startup only,not equipment semantics",
+    "No stock runtime or PSNSimulated workaround used",
+    "No account token,password or private key is recorded"
+  ],
+  "file_sha256": {
+    "client/03-after-title-cross.png": "70117f8c513d7ef1a10494f7fa533b5df9f50828312edcd8447668e6801865db",
+    "client/00-boot.png": "2dd9a0e3a623cd2f677e38bc4d67bbad745e9c6116a74346c30e5f7176e6e436",
+    "client/02-after-compile.png": "a6566c5a2112b5d4ec0df63674990363151b09745cd98f804b77af0d2dcdaa95",
+    "client/01-precompile.png": "c59ba37bdf8c51ae277aa0814123af9d139a31adcd2a1825a4195e7a11d8ac95"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "status": "offline-host-orchestration-passed; runtime stopped",
+  "host_script": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-phase-controls-002.py",
+  "sha256": "fdc3072a496ce20526ccdbe6d6261261d09b437659c796e8b1edad9ad41ef509",
+  "offline": {
+    "status": "passed",
+    "checks": [
+      "actual staged request path3/7/3 and cleanup",
+      "new owned F17 stops before publication",
+      "publisher failure propagates without retry"
+    ],
+    "runtime": false,
+    "build": false,
+    "additional_invariant": "Every produced request has domain lifetime/family16; no F17 operation is present."
+  },
+  "plan": "environment/lifetime-phase-isolation-plan-002.json",
+  "refusal": "environment/lifetime-phase-refusal-001.json",
+  "native_initial_timer_source": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/lifetime-phase-001-source-followup/native-initial-lifetime-timer.json",
+  "native_initial_timer_sha256": "dbfadb081869c73fc3a1e9218a291115e9e9ebb52705a1359b1d5f6a13e61701",
+  "native_initial_timer": {
+    "schema": "80800725",
+    "full_bits": 228,
+    "Running": false,
+    "MinElapsedTicks": 0,
+    "MaxElapsedTicks": 2147483647,
+    "ElapsedTicks": 0,
+    "RemainingTicks": 0,
+    "SampleTick": 0,
+    "Rate": 1,
+    "Unknown1C": false,
+    "Unknown20": 0
+  },
+  "limit": "No native clock/timer necessity or visual claim. Native initial F17 remains held; absent MissionAuthority is independently guarded. Initial F17 fields decoded directly from exact ELF descriptors, not read from Go defaults."
+}

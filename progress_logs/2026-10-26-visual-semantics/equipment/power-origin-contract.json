@@ -1,0 +1,73 @@
+{
+  "status": "producer_consumer_contract_review_in_progress;no_global_rename_or_power_formula_claim",
+  "field": "db.Item.PowerLevel / db.GrantItemInput.PowerLevel",
+  "origins": [
+    {
+      "source": "v2/internal/db/import.go:249",
+      "value": "Provider PrimaryStat.Value,PS3cap335 for Light-contributing definition",
+      "separate_native_input": "importTalents independently preserves provider ItemLevel/RequiredLevel/QualityLevel"
+    },
+    {
+      "source": "v2/internal/db/store.go:343",
+      "value": "Explicit seed copies Talents.ItemLevel into PowerLevel",
+      "limit": "Seed cache is not a retail power projection"
+    },
+    {
+      "source": "v2/internal/db/demo_inventory.go:103",
+      "value": "Demo import copies native Talents.ItemLevel into DBPowerLevel"
+    },
+    {
+      "source": "v2/internal/db/store.go:1045",
+      "value": "backpackGrant level argument is stored directly asPowerLevel",
+      "callers": [
+        "quest_rewards.go:r.ItemLevel from installed creation recipes",
+        "vendor_purchases.go:preservation character-level grant policy",
+        "collectible_awards.go:character.Level for equippable item",
+        "crotas_end_rewards.go:character.Level for equippable item"
+      ]
+    },
+    {
+      "source": "v2/internal/bap/guardian.go:160",
+      "value": "Initial Khvostov grant literalPowerLevel5",
+      "native_initialization": "Store.grantItemWithPoliciesTx sets initialTalentState.ItemLevel=PowerLevel; actual UI outcome for a fresh guardian grant remains unverified"
+    },
+    {
+      "source": "v2/internal/db/api.go:164",
+      "value": "Split transfer copies stored power into fresh instance; inherits the source field domain"
+    }
+  ],
+  "consumers": [
+    {
+      "source": "v2/internal/db/store.go:1185",
+      "meaning": "New materialized nativeTalentState.ItemLevel fallback; preserved on same-kind regrant"
+    },
+    {
+      "source": "v2/internal/bap/stored_inventory.go:31",
+      "meaning": "Only unmaterialized runtime fallback ItemLevel; owned ItemTalentState overrides wholeTalents"
+    },
+    {
+      "source": "v2/internal/db/api.go:207",
+      "meaning": "Equip recomputes cached characterLight/Power from equipped itemPowerLevel weights"
+    },
+    {
+      "source": "v2/internal/bap/stored_metadata.go:128",
+      "meaning": "Native gameplay stat11 receives itemPowerLevel through BaseWeaponStats; not proved equal to tooltipAttack"
+    },
+    {
+      "source": "v2/internal/destinyapi/projection.go",
+      "meaning": "Public PrimaryStat value/capped equipment power overlay"
+    }
+  ],
+  "current_native_evidence": [
+    "eq-baselevel-001-result.json",
+    "eq-quality-001-result.json",
+    "eq-required-001-result.json"
+  ],
+  "limits": [
+    "Current runtime proves base/quality are distinct from tooltipAttack and DBPower; no gameplay damage scale or nativeAttack11 unit equivalence established",
+    "Origins demonstrably pass different source concepts; expected normalization/retail roll algorithm remains unrecovered",
+    "Do not globally rename DBPowerLevel or derive an unmeasured attack curve from two starter values",
+    "Fresh local reward/guardian policy may conflate baselevel and power; needs targeted legitimate native grant observation before correction"
+  ],
+  "additional_guardian_source": "GrantMissionWeaponOnce in db/mission_item.go performs ordinary grant/equip/rebuild and does not reset native base/required/quality; existing owned weapon identity is reused without overwriting talents. Thus fresh-versus-reused Guardian grant paths need separate native cases."
+}

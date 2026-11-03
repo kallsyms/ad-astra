@@ -1,0 +1,74 @@
+{
+  "status": "PASS",
+  "source": "/tmp/d1-candidate142-binding204/source204",
+  "source_digest": "afeee5b6cae8586d032c9e4decb091b499633d488ce37c3ae152bf4d566ce6b8",
+  "binary_sha256": "b2666a58aba489080cd28321fe42783fba0706d9d2b006bd63c75703bec64ee5",
+  "manifest_sha256": "f8745b17b78f962c30d0ab85b428b650aced773454841d0e700ba408517a830e",
+  "results": [
+    {
+      "label": "focused205",
+      "argv": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "-count=1",
+        "-v",
+        "-run",
+        "^TestCandidate(007|142)",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "seconds": 7.936019659042358,
+      "log_sha256": "e964363ef1aecb57042212a4890b5b9a474fdaac9a2693f15537435b3f2425c4"
+    },
+    {
+      "label": "race205",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-p",
+        "2",
+        "-count=1",
+        "-run",
+        "^TestCandidate(007|142)",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "seconds": 111.01257944107056,
+      "log_sha256": "c58c98305fc4f057feb2f15f24e66a98f1b57435a3ff5cb2aa9fed9dc145aaf2"
+    },
+    {
+      "label": "staticcheck205",
+      "argv": [
+        "go",
+        "run",
+        "-p",
+        "2",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "seconds": 93.08296465873718,
+      "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+    },
+    {
+      "label": "build205",
+      "argv": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/tmp/d1-candidate142-binding204/server205",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit": 0,
+      "seconds": 15.515613555908203,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "preimage_scope_refusal": "/tmp/d1-candidate142-binding200/preimage199.log",
+  "supersedes_test": "200 map-key fixture correction retained;204 missing required queued-output environment only; actual source unchanged"
+}

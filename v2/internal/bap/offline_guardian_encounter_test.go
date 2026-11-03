@@ -101,7 +101,7 @@ func TestOfflineGuardianEncounterFromPriorState(t *testing.T) {
 							// A full preloaded scene can precede Current. Prove its local
 							// authored keys from this earlier snapshot and earlier load;
 							// do not misclassify it as the withdrawn previous Current.
-							index := core.Globals.InsertionPoint
+							index := core.Globals.ReferenceIndex
 							if len(core.Membership.Load) != 0 {
 								load, err := ParseMembershipLoadState(core.Membership.Load)
 								if err != nil {
@@ -207,7 +207,7 @@ func TestOfflineGuardianEncounterFromPriorState(t *testing.T) {
 				}
 				first := core.MissionAuthority[core.Guardian.MovieKeys[0]].(CinematicSensorState)
 				second := core.MissionAuthority[core.Guardian.MovieKeys[1]].(CinematicSensorState)
-				if first.Phase != CinematicRetired || second.Phase != CinematicRetired || core.Load.Goal.Index != 112 {
+				if first.Phase != cinematicClearRevision || second.Phase != cinematicClearRevision || core.Load.Goal.Index != 112 {
 					t.Fatal("earlier retired intro/load baseline missing")
 				}
 				// Both earlier movies are Retired and the server requests playable

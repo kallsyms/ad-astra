@@ -1,0 +1,163 @@
+{
+  "id": "identity-reserved-fireteam-source-validation-review299",
+  "scope": "Finite final production candidate069 source/actual-handler execution receipt review, reusing exact retained/native authorization proof298. No duplicate Go job, controller, runtime action, mission/Boolean write or new visual grade.",
+  "verdict": "Clear: exact observed reserved direct-fireteam mode0 route is admitted without weakening public Director mode2 or native selfhost fallback. Final focused/race/staticcheck/build receipts pass on pinned source. Actual paired retry remains GPU owner/root runtime responsibility.",
+  "source_checks": [
+    "nativeTowerGuestMatchesHost strictmode2 function unchanged. Added room-locked mode0 exception requires nonDirector main/member, exact current profileOwner, original live host/world/bootstrap/scoreboard readiness, in-range existing host-slot mapping, one exact current reserved nonhost first32 identity and no live occupying stream; capacity retained.",
+    "Both first admission and final installation checks use the helper. Exact repeated-admission identity/service/profile path is unchanged. Existing bindTowerFireteamGuest own selected-character/main binding and service-lease checks remain.",
+    "Current fixture obtains a real normal host C0c reservation and real nonDirector bindTowerFireteamGuest before calling the actual shared-Tower handler. Positive checks original host/slot/request/profile plus exact repeated admission. Eleven negative cases preserve room membership/no admission.",
+    "Independent inverse: removing only added helper/comment exactly restores fallback before SHA; reversing exactly two call-site replacements restores sharedstate before SHA. Entire expected-before test SHA reproduced by removing only final two host-slot negative cases. No unrelated production behavior changed."
+  ],
+  "validation": {
+    "source_manifest_sha256": "7c0855075af34c3238be0a53e7d0226478925cecfc24020429e1a9fb3e4303d4",
+    "file_count": 2572,
+    "source_deltas": [
+      {
+        "path": "v2/internal/bap/tower_fireteam_profile_test.go",
+        "before": null,
+        "after": "2fb5efe246d70b3012a51a6e773d957acfac0e4e0720dc1978fef24b021fc29d"
+      },
+      {
+        "path": "v2/internal/bap/tower_native_fallback.go",
+        "before": "98ed723b51af4926455882238e9000aa75c6ddb16b8558441fe03650d2b7dd2a",
+        "after": "08991ab1556909efb7baa522f7180d4d189b941d1d59fe418f69fcc9385ec0a9"
+      },
+      {
+        "path": "v2/internal/bap/tower_shared_state.go",
+        "before": "d8c16b29b5e6de45c6e66c08efc8f3070e6d0b22b5cb72d4f226cd6449471d2c",
+        "after": "46f4ef677c77e938f6e2880c65c898845602197ab1d3b378358a1b4b50c3e711"
+      }
+    ],
+    "expected_old_failure": {
+      "log": "/tmp/d1-tower-fireteam-mode069/evidence/before069.log",
+      "sha256": "b8f513268fafc275cb4faa42457995ea2e47e736acd981286c67b34c799f059c",
+      "text": "authorized native mode0 fireteam join refused true tower guest did not join the offered native host",
+      "positive_function_identical_to_final": true,
+      "positive_function_sha256": "c9bfecf8d8c4ae730c2d8533ab47c56b30594cfea536bdfc6bfed7cbcc4b7283",
+      "before_test_sha256": "c42adaf3dba216a8446d9eff13fd62f5dbb002f6d2d6413330c963676a69119d",
+      "final_extra_negative_cases": [
+        "missing-host-slot",
+        "invalid-host-slot"
+      ]
+    },
+    "jobs": [
+      {
+        "name": "tower-fireteam",
+        "command": [
+          "go",
+          "test",
+          "-p",
+          "2",
+          "./v2/internal/bap",
+          "-run",
+          "^Test.*(Tower|Fireteam)",
+          "-count=1",
+          "-json"
+        ],
+        "exit": 0,
+        "seconds": 9.491009712219238,
+        "log_sha256": "324a90d85c6802948572897a622209c2f4f8ed6844114365fdd1164cf15de087",
+        "top_level_passes": 100,
+        "all_test_passes": 190,
+        "failures": []
+      },
+      {
+        "name": "race",
+        "command": [
+          "go",
+          "test",
+          "-race",
+          "-p",
+          "2",
+          "./v2/internal/bap",
+          "-run",
+          "^TestSharedTower(ReservedFireteamModeZeroAdmission|ModeZeroDoesNotAuthorizeOtherRoutes)$",
+          "-count=1",
+          "-json"
+        ],
+        "exit": 0,
+        "seconds": 96.62140464782715,
+        "log_sha256": "962cd27331b5a050ad88656c39c9b7d1c572ca7fb68482f731f7808b3ffc6aed",
+        "top_level_passes": 2,
+        "all_test_passes": 13,
+        "failures": []
+      },
+      {
+        "name": "staticcheck",
+        "command": [
+          "go",
+          "run",
+          "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+          "./v2/internal/bap"
+        ],
+        "exit": 0,
+        "seconds": 88.67449927330017,
+        "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+      },
+      {
+        "name": "build",
+        "command": [
+          "go",
+          "build",
+          "-p",
+          "2",
+          "-o",
+          "/tmp/d1-tower-fireteam-mode069/server069",
+          "./v2/cmd/d1-v2-server"
+        ],
+        "exit": 0,
+        "seconds": 16.02232336997986,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "serving_binary": {
+      "argv": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/tmp/d1-tower-fireteam-mode069/server069-static",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "CGO_ENABLED": "0",
+      "GOMAXPROCS": "2",
+      "exit": 0,
+      "seconds": 18.081367015838623,
+      "source_manifest_sha256": "7c0855075af34c3238be0a53e7d0226478925cecfc24020429e1a9fb3e4303d4",
+      "sha256": "82a9041f5b9c13ec67de68892b568bde50c9b13b92be7e9332e2a63b9a81f608",
+      "bytes": 162637021,
+      "file": "/tmp/d1-tower-fireteam-mode069/server069-static: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, Go BuildID=LSo0VhU8iIADWmZ9dSqC/XEs8avnr-NGt4bTsthCp/KSoTNEIeCqHN9fWFoN95/qYfSnxkZ2iZTPmRzcZ7O, BuildID[sha1]=9c387b80a03e53a9050d0e673510aebe9863fdc8, with debug_info, not stripped\n",
+      "prior_CGO1_binary_preserved": true
+    },
+    "method": "Read exact owner receipts and current three source hashes; independent source/fixture inverse comparison. Did not rerun duplicate Go/build.",
+    "digest_clarification": "069 positive_function_sha256 hashes text AFTER the exact positive function name up to next negative function name, including inter-function whitespace. This exact extraction independently matches; it is not a canonical full-function hash. Entire-before test reconstruction supplies separate stronger fixture equality."
+  },
+  "limits": [
+    "Source and offline handler validation only. No native/pixel Boolean interaction, peer avatar/mesh readiness, all profile-mode semantics or general fireteam admission upgrade.",
+    "Admission still requires actual authenticated room/selection/service context; same hardware alone is insufficient. Unknown mode1/selfhost3/foreign owner/foreign reservation/occupied/unreserved/Director/retired/missing host-slot routes do not inherit mode0 allowance.",
+    "CGO0 normal serving binary is explicitly distinct from preserved CGO1 diagnostic build. Actual image/serving and runtime closure proof belong owner; no deployment assertion from this review."
+  ],
+  "pins": [
+    {
+      "path": "identity/reserved-fireteam-profile-review298.json",
+      "sha256": "811f8dab6dbf39e8c8477847cf42680a6fb627781f82b1a7de2ce2b5633fd5d3"
+    },
+    {
+      "path": "infrastructure/boolean-player-interaction036/validation069.json",
+      "sha256": "462ec3a2ddfc50406485bb29329dda89debe8c49b8330cef8ef33e8ace03c70c"
+    },
+    {
+      "path": "v2/internal/bap/tower_fireteam_profile_test.go",
+      "sha256": "2fb5efe246d70b3012a51a6e773d957acfac0e4e0720dc1978fef24b021fc29d"
+    },
+    {
+      "path": "v2/internal/bap/tower_native_fallback.go",
+      "sha256": "08991ab1556909efb7baa522f7180d4d189b941d1d59fe418f69fcc9385ec0a9"
+    },
+    {
+      "path": "v2/internal/bap/tower_shared_state.go",
+      "sha256": "46f4ef677c77e938f6e2880c65c898845602197ab1d3b378358a1b4b50c3e711"
+    }
+  ]
+}

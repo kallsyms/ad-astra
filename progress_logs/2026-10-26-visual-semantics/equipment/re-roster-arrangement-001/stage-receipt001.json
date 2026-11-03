@@ -1,0 +1,48 @@
+{
+  "baseline_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "changes": [
+    {
+      "path": "v2/internal/bap/server.go",
+      "before_sha256": "652f4e67e8272882e7ff1860053aa90e4e12f877c0637455e3d9a23d467b105c",
+      "after_sha256": "82e4264142a7851d0993ee3d36401c123f44379884cc6b6126b7eb6a33c9cbdd"
+    },
+    {
+      "path": "v2/internal/bap/roster.go",
+      "before_sha256": "9a92416b983fb2a8b60cfae77a29edbb44f29d6cc9a239d29ec3f2e9e98d8c22",
+      "after_sha256": "05494cde3e531eff8d7bca96a9d1ee2f3a05c0a925229d5aa0bc9fc1f726e29c"
+    },
+    {
+      "path": "v2/internal/bap/roster_equipment.go",
+      "before_sha256": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506",
+      "after_sha256": "75072d062b6dccf63b4c3602e4dcc2dd1118786c997b27244ea7224be4f9141d"
+    },
+    {
+      "path": "v2/internal/bap/visual_semantics_roster_arrangement_fixture.go",
+      "before_sha256": null,
+      "after_sha256": "d952d37c22ae229429b5ce6cf62a53e0aa49528e9e3bbee0743a95dd2de267f6"
+    },
+    {
+      "path": "v2/internal/bap/visual_semantics_roster_arrangement_fixture_test.go",
+      "before_sha256": null,
+      "after_sha256": "ab26ab14618be9a8e5b5a519b2ffdc21c5eadcbd077b99ffd400cbfeb2691d9b"
+    },
+    {
+      "path": "v2/internal/bap/testdata/visual_roster_arrangement_data.json",
+      "before_sha256": null,
+      "after_sha256": "5b3bbe3b5b40ff708c0dfda7ae9156fae9a3ac2be00defecd88df60c932a43d7"
+    },
+    {
+      "path": "v2/internal/bap/testdata/visual_roster_arrangement_original.json",
+      "before_sha256": null,
+      "after_sha256": "ca4179543ff686730c2ef389cc923964564e727257fcec15a619af5bbffd1a27"
+    },
+    {
+      "path": "v2/internal/bap/testdata/visual_roster_arrangement_oracle.json",
+      "before_sha256": null,
+      "after_sha256": "9416e18ff1e54e8c026813d87e9c750eb1dada9b96c8b26d2db137c17aaa05a3"
+    }
+  ],
+  "patch_sha256": "1a0da3e3c41c234a42e6c3cc6664620c54d1c52acbe5e5026c5b19219ac4a6c2",
+  "status": "Staged/gofmt only; no tests, build or runtime yet.",
+  "scope": "Exact owned00ce roster response. Private typed chest arrangement197/780/197, no DB mutation, no generic endpoint. Missing request uses ordinary handler."
+}

@@ -1,0 +1,104 @@
+{
+  "status": "source-only typed event context/filter identity; runtime and downstream visible result unqualified",
+  "cases": [
+    {
+      "case_id": "environment::ENV.FIELD.ActivityPhaseIncident.ActivityIndex",
+      "source_id": "sym_a3e8c63276edf1ba96573d89",
+      "classification": "supporting-incident-context-and-filter-identity",
+      "current_name": "ActivityIndex",
+      "native_offset": "20",
+      "runtime_status": "not-run held"
+    },
+    {
+      "case_id": "environment::ENV.FIELD.ActivityPhaseIncident.PhaseHash",
+      "source_id": "sym_7a77e9b4a54aad01ef721423",
+      "classification": "supporting-incident-context-and-filter-identity",
+      "current_name": "PhaseHash",
+      "native_offset": "24",
+      "runtime_status": "not-run held"
+    }
+  ],
+  "source": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/activity-phase-incident059/source059.json",
+    "bytes": 23146,
+    "sha256": "486eaa501eb8dac9b7f41ba406355b6e7662326a097170cf816b3bb898ac446a"
+  },
+  "reproducer": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/activity-phase-incident059/source059.py",
+    "bytes": 5386,
+    "sha256": "c238c62c436ea458e99e911e4a4a25685721da7c23271fbbc8524f2406a0cbc9"
+  },
+  "installed_selected_entry": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/activity-phase-incident059/registry059.json",
+    "bytes": 1482,
+    "sha256": "4571984344189a73c81eaf48997632efd7e125cfcfd01343943e2a1d6e6a1b26"
+  },
+  "prior_exact_joins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/clock-anchor058/proposal058.json",
+      "bytes": 18879,
+      "sha256": "115e39ddd1f641253d9617adfb99282450cf34f68a35b25d8f78a1ee8d688079"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/incident-receiver-source089.json",
+      "bytes": 5388,
+      "sha256": "6f7fffb1c7776305d60372721fec13c6ec4b70d0fdc5c8aea89a7a3d9d7343f9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/incident-receiver-spans089.json",
+      "bytes": 5012,
+      "sha256": "faad4d16ea44c69e18dfe8f33944a63c312254ae0cc3e0e902da197784163156"
+    }
+  ],
+  "source_chain": [
+    "Incoming StoryIncident/S12 decoder E2E9EC forwards the decoded body at E2EB7C to12F2E8. Normal provider013e7cf0+1a0/OPD018540e8 resolves2FCD64→92C134. Existing clock058 pins the provider installation; the incident route is independently extracted here.",
+    "92C134 validates/converts the body through2700A4 and queues kind19. Registration927668..670 names object01bad8c4; its vtable013fbfd8 callback+8/OPD0187a6d8 is92C774→1D97C8. This is simulation kind19, not wire kind19 or C25.",
+    "1D97C8 requires valid context and world+b70!=-1, sets the explicit namespace to1 using1CA800, obtains1CA6F4 service and dispatches virtual+40. 1CA6F4 first honors override01a20734[1]. Only if zero does it resolve factory handle01a20720[1] through115DB8.",
+    "Normal wrapper lifecycle4699B8 registers the allocated incident receiver at namespace1 only when332614(4)==0. 116110→116AA0 obtains allocation header index+1;115DB8→116A88 reverses it via019f2e38 slot+1034. Allocator11602C/116044 and116074/11607C plus116730/1167DC bind that slot back to the same allocated payload. Thus the default registered service is the exact013ecee8 receiver from089, under stated factory/override conditions—not an observed universal runtime provider.",
+    "Receiver013ecee8+40→5AE4DC checks internal subject kind1 and may route through resolved player+2850/C32DCC. Its generic/default route1CA864→26B25C→1CAE2C dispatches the explicitly installed listener singleton01a93300. Constructor46973C/469750 creates listener at container+4/vtable013ecf68;4698DC installs it. Virtual+4 resolves5AEE80, which accepts namespace1 and invokes1CB0B0 through interface013ecf38.",
+    "26B150/26B17C uses each numerical incident index to select a20-byte definition at root+14 relative offset+24, loading its name hash and type byte+10. Current registered package metadata has exactly two80800659 providers; both selected2938 rows have namehashf41ef26b and type18. No pre/post expansion group is configured in those selected entries. Full raw resources are rehashed on real NAS; only header and selected20-byte entries are durable locally.",
+    "26B74C asks the listener for a custom type.5AEEC8→464AAC returns the exact static table entry; type18 entry0189a3f4 is null, so the normal fallback is01897fb4→01a933b0. Initializer26C258..28C installs primary vtable013e6df0 and secondary013e6e30. Primary+0c/OPD018504f8→E2DE78 reads global018df424→01ab4410, independently indexed by GUIDec3bbe6a as schema8080048e/native48B.",
+    "The type18 context callback is secondary+0/OPD018504d0→26D350. After generic type-mask/context gate26D208 succeeds, it reads signed payload+20 and stores the value at output context+168c with its presence byte+1688. It reads payload+24 and passes it throughE2A328 to context+1690/+1694. The adjacent Unknown18/Unknown28 handling is retained but receives no new claim.",
+    "Primary+34/OPD018504d8→26D408 is the exact payload-specific matcher. It compares payload signed16+20 with criterion signed16+8 only when the criterion is not−1. Independently it compares payload u32+24 with criterion u32+4 only when the criterion is not811c9dc5. Both comparisons must pass. These are wildcard values in the matching criteria, not special payload meanings. Generic secondary matcher26C4B0 invokes this primary+34 through the stored containing-object pointer."
+  ],
+  "meaning": "ActivityIndex and PhaseHash identify the activity/phase context of this typed incident and participate in its type-specific matching. The exact Go producers copy current admitted activity/lifetime identity. This is a concrete native leaf consumer, not proof these leaves select or transition a world/phase array.",
+  "limits": [
+    "No runtime packet, service-override value, current namespace/factory instance, actual predicate invocation, matching criterion, produced context, mission action or visible response was observed in059. Both native statuses remainN/not-run; no alias grade transfer fromS01,F16,PhaseIndex403,Boolean409 or acceptedTask.",
+    "The current-service factory has an explicit override; the013ecee8 route is conditional on the documented normal registration path and absent override. Do not erase this condition from future runtime guards.",
+    "Internal descriptor subject+78 was not equated with the raw Go subject layout. The player-specificC32DCC branch remains outside this generic route proof.",
+    "Type-mask gate26D208 and match-criterion wildcards are separate conditions. No claim that arbitrary2938 payload values are accepted or that a matching authored listener exists in a particular scene.",
+    "No global absence/no-visual-impact claim: downstream authored actions, reporting consumers, current override paths and eventual visible outcomes remain unqualified. No arbitrary phase injection trial is proposed.",
+    "The native00910c60 literal2938 is a generated constructor offset and is not used as an incident-tag dispatch proof. Existing Ghidra metadata truncates several queried functions at save helpers; canonical PT_LOAD bytes alone support the conclusions here.",
+    "Exact type18 context copy and matcher are source roles only. This does not establish event delivery timing, all schema fields, a phase label, completion/reward meaning or the behavior of another incident type."
+  ],
+  "next_prerequisite": "Only a concrete authored/current incident condition consuming this exact type18 context with a named visible/action endpoint would justify a field contrast. Otherwise retain the source-only identity role and avoid duplicating ordinary phase progression trials.",
+  "current_go": [
+    {
+      "path": "v2/internal/bap/activity_incident.go",
+      "bytes": 5348,
+      "sha256": "554b7d9d46ba7cc0c0610bf8acc1486694be149e6b288cfc918f366fa0d8c5cf",
+      "first_line": 7,
+      "last_line": 56,
+      "excerpt": "\n// These event tags recur across activities. They do not imply a C30 response.\nconst (\n\tincidentActivityPlayer uint16 = 2426\n\tincidentActivityPhase  uint16 = 2938\n\tincidentActivityResult uint16 = 789\n\t// Captures bind this domain's key to the admitted service token. The native\n\t// subject-domain consumer is not yet resolved, so retain its numeric name.\n\tincidentSubjectDomain2 int8 = 2\n)\n\n// ActivityPhaseIncident is8080048e,212 wire bits. The activity index and phase\n// hash agree with earlier S01/lifetime authority and authored phase catalogs.\n// Unknown28 is the Boolean child of80800985; it is not a completion predicate.\ntype ActivityPhaseIncident struct {\n\tHeader        SensorIncidentHeader\n\tUnknown18     uint64\n\tActivityIndex int16\n\tPhaseHash     uint32\n\tUnknown28     bool\n}\n\nfunc (x ActivityPhaseIncident) Marshal() ([]byte, error) {\n\tvar w SchemaBitWriter\n\tif err := x.Header.write(&w); err != nil {\n\t\treturn nil, err\n\t}\n\tw.WriteUint(x.Unknown18, 64)\n\tw.WriteUint(uint64(uint16(x.ActivityIndex)^0x8000), 16)\n\tw.WriteUint(uint64(x.PhaseHash), 32)\n\tw.WriteBit(x.Unknown28)\n\treturn w.Bytes(), nil\n}\n\nfunc DecodeActivityPhaseIncident(payload []byte) (ActivityPhaseIncident, error) {\n\tr := newBubbleReader(payload)\n\tx := ActivityPhaseIncident{\n\t\tHeader:        readIncidentHeader(r),\n\t\tUnknown18:     r.u(64),\n\t\tActivityIndex: int16(uint16(r.u(16)) ^ 0x8000),\n\t\tPhaseHash:     uint32(r.u(32)),\n\t\tUnknown28:     r.bit(),\n\t}\n\treturn x, storyPadding(r, len(payload))\n}\n\n// ActivityPlayerIncident is80800d14,463 wire bits. Unknown offsets are native\n// offsets in this enclosing schema. ActivityHash is the selected Director hash;\n// ScenarioHash's name is inferred from cross-capture agreement with FNV-1 of\n// the authored package scenario name. Other hashes await their native consumers.\n",
+      "excerpt_sha256": "d59a1753fc7f88261c5d335af68fa46e7c7fb1168ec48233fc98d330db119aa4"
+    },
+    {
+      "path": "v2/internal/bap/activity_phase_scene.go",
+      "bytes": 9897,
+      "sha256": "fca487eff1daa9475786a5deffcbb34a3ab4cafdae67fbdfc2368067354bdbbb",
+      "first_line": 94,
+      "last_line": 113,
+      "excerpt": "\tentry := core.PhaseScenes\n\tif committed && entry.observed && entry.current.Index == demand.scene && entry.occurrence != entry.published {\n\t\tlife, ok := private.MissionAuthority[private.lifetimeSensorKey()].(ActivityLifetimeState)\n\t\t// Scripted initial scenes precede phase selection. Admission already\n\t\t// publishes the null-phase lifetime; scene delivery must not wait for\n\t\t// Ready or manufacture a notification for that unselected phase.\n\t\tpublication.entry = entry.occurrence\n\t\tif ok && life.PhaseIndex >= 0 && life.PhaseHash != EmptyDefinitionHash {\n\t\t\tpayload := ActivityPhaseIncident{Unknown18: core.MissionSeed, ActivityIndex: core.Definition.ActivityIndex, PhaseHash: life.PhaseHash, Unknown28: true}\n\t\t\tid := fmt.Sprintf(\"phase-scene/%d\", entry.occurrence)\n\t\t\tevent, due, err := private.ActivityEvents.freeze(id, core.MissionSeed, payload, incidentActivityPhase)\n\t\t\tif err != nil {\n\t\t\t\treturn nil, err\n\t\t\t}\n\t\t\tif due {\n\t\t\t\tencoded, err := event.marshal()\n\t\t\t\tif err != nil {\n\t\t\t\t\treturn nil, err\n\t\t\t\t}\n\t\t\t\tpublication.rows = append(publication.rows, wire.generatedResponse(s.serviceToken, SAIncident, encoded))\n",
+      "excerpt_sha256": "f61b2ffca02add2cd36fd51665145e96545c813cf23a44af16bd389c93d44f62"
+    },
+    {
+      "path": "v2/internal/bap/city_publication.go",
+      "bytes": 10182,
+      "sha256": "f043caee488b0806171dc9d25d26abc1295e147e00418f2bc3b4de36373ffebe",
+      "first_line": 230,
+      "last_line": 239,
+      "excerpt": "\t\treturn nil, fmt.Errorf(\"city phase announcement context exhausted\")\n\t}\n\tnext := *core.City\n\tnext.selectPhase(1)\n\tpayload := ActivityPhaseIncident{Unknown18: core.MissionSeed, ActivityIndex: core.Definition.ActivityIndex, PhaseHash: next.Lifetime.PhaseHash}\n\tevent, due, err := core.ActivityEvents.freeze(\"city/next-phase\", core.MissionSeed, payload, incidentActivityPhase)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tif !due {\n",
+      "excerpt_sha256": "4addf9ae8cec59e642fa4060b4ea630116d267b2b6dd13910585a59e98b4ce2f"
+    }
+  ]
+}

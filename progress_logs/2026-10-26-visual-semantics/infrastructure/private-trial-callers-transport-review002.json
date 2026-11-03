@@ -1,0 +1,69 @@
+{
+  "id": "private-trial-callers-transport-review002",
+  "date": "2026-10-30",
+  "scope": "Initial read-only Timer inspect expiry and private diagnostic-output changes only.",
+  "original_run": {
+    "request_sha256": "f7207675a1eddc2c34272e23ffdb0892bbe851d9226cfa96200c83bd2c0743c3",
+    "receipt_sha256": "43a1282e27168bc518aef3c917c3472f538fadd8352005766b97d63801f99fa6",
+    "request_planned_unix": 1793413360.6357813,
+    "request_deadline_unix_milli": 1793413370635,
+    "final_apply_started_unix_milli": 1793413370878,
+    "status": "rejected",
+    "result": null,
+    "actions_issued": [
+      "inspect"
+    ],
+    "timer_mutations": 0,
+    "closure_sha256": "274fa9de790bf8ce039726d2b877d5455180a12789c213348bf4a6eaa282563b"
+  },
+  "finding": {
+    "established": "The final receipt records only the final apply attempt. The250ms poller silently continues on errVisualProbePending; the inspector previously discarded every candidate refusal reason. Caller request_planned precedes tempfile fsync/rename. Therefore10.243s planned-to-final receipt is not a delivery-time measurement.",
+    "supported_inference": "Swallowed admission Pending is more likely than a generic10s transport or clock-offset problem. Exact original predicate and first visibility remain unobserved.",
+    "persisted_context": "Actual game instance crotas-end-60efc749053d6d76670a5510d60da9b1 revision9 at02:22:35.508 had normal activity hash0x6d7cc3bc, ownerlocal-account/titan-light8, phasefinale, interruptedfalse, crotawaiting and pending[]. Actual request planned02:22:40.635. These do not prove selected-core publication readiness."
+  },
+  "actual_same_binary_roundtrip": {
+    "proof": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/object-timer-transport013/actual-file-roundtrip013.json",
+    "proof_sha256": "284f4ab38816d9bde53c457ccee8ea77ca20d1d68427824f6cd5e01a8330a575",
+    "binary_sha256": "4db12baef9ba7375810146bf684684523c52a9a04dc279fb72b0670cc8e8c7e0",
+    "fsync_publish_seconds": 0.0009510517120361328,
+    "apply_after_publish_seconds": 0.19986677169799805,
+    "container_wall_inside_host_bracket": true,
+    "scope": "Actual serving binary/e88 image, networknone, invalid-domain inspect refused before dispatch; no emulator/GPU/session/field action. Does not reproduce historical active-client load."
+  },
+  "diagnostics": {
+    "files": [
+      {
+        "path": "progress_logs/2026-10-26-visual-semantics/environment/object-timer-probe-transport013.diff",
+        "bytes": 2429,
+        "sha256": "242d12e2660c64145fa624b66d28d40ad3ce50b35b6967ffb6b47718ec4537fd"
+      },
+      {
+        "path": "progress_logs/2026-10-26-visual-semantics/environment/object-timer-inspect-readiness013.diff",
+        "bytes": 5304,
+        "sha256": "d6270a19bf7fc8286c73b8737dd2e6ae56e1744455770030b3856185f1be11c1"
+      },
+      {
+        "path": "progress_logs/2026-10-26-visual-semantics/environment/object-timer-inspect-diagnostic013-test.go.txt",
+        "bytes": 1779,
+        "sha256": "fbc0b697d476026ec74b49c005c875c42df2d76b7b7779be4f11cfc5cb865294"
+      },
+      {
+        "path": "progress_logs/2026-10-26-visual-semantics/environment/object-timer-caller-publication013.diff",
+        "bytes": 1047,
+        "sha256": "eff1fad5f2da603d80081a5ce6a5ff9066b1129a59e713223e6ae9a1ec3f2389"
+      }
+    ],
+    "changes": [
+      "Log post-rename caller publication time, elapsed publication duration and remaining request validity.",
+      "Retain first poll time/attempt count and emit one planned inspect-pending receipt with candidate cause; caller already ignores planned.",
+      "Wrap candidate refusals with existing errVisualProbePending and sample existing source/owner/publication/player/clock readiness flags after refusal.",
+      "Two focused Go cases check explanatory pending classification and no capture, authority mutation or queued output."
+    ],
+    "unchanged": [
+      "Scope(), Waiting() and applyEnvironmentObjectTimer() bodies byte-identical.",
+      "250ms polling cadence,10s request validity, original120s block bound, publication/ownership guards and one-shot action semantics."
+    ],
+    "validation": "Diagnostic Go sources formatted; unchanged guard bodies compared directly. ENV owns private apply, targeted tests/build and actual serve/file validation; those new-build results are not claimed here."
+  },
+  "ownership": "No production file, live controller, GPU, native process or server process was changed by this reviewer. Existing failed artifacts and immutable009/010/012 sources retained."
+}

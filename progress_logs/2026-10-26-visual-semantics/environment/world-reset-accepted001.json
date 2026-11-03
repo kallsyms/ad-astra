@@ -1,0 +1,34 @@
+{
+  "status": "verified-observational",
+  "root_ledger_row": 246,
+  "root_review_id": "root-environment-world-reset001",
+  "root_review": "world-reset-root-review001.json",
+  "root_review_sha256": "475384bb83927bb7f7326731d0b48b5d3aa84a1268a8205806be7b528d5ee002",
+  "case_ids": [
+    "environment::ENV.FIELD.WorldResetState.Phase"
+  ],
+  "covered_source_ids": [
+    "sym_5262748384d26aa80b95d471"
+  ],
+  "acceptance_scope": "WorldResetState.Phase is client checkpoint-reset feedback associated with actual wipe and scene/player reconstruction. An ordinary enemy-caused Refinery death produced same-operation phases2/3/4/0 and corresponding server acknowledgements, followed by a newly owned, responsive player at the checkpoint. This verifies the feedback role, not an isolated phase setter or per-value visual meaning.",
+  "proposal": "world-reset-observation001.json",
+  "proposal_sha256": "b7a03f29ef24655cd6cd670208608c00dfbfaa2d32d11eca35f729fbacc4a352",
+  "independent_review": "../infrastructure/world-reset001-completed-run-independent-review001.json",
+  "independent_review_sha256": "b9b9cc04df98e41068d1e8cb3c190184a4d68caa6badd19c27cc7ff72379322d",
+  "source_role": "world-reset-production-scope-review002.json",
+  "limits": [
+    "No isolated phase causality, numeric phase display meanings, phase1 emission, timer units or sibling/alias promotion.",
+    "No exact instantaneous video/pixel-to-packet latency; recorded PTS wall mapping is approximate.",
+    "No blanket frozen-binary/current-main equivalence, mission completion, rewards or whole-strike validation.",
+    "No correction or acceptance of the death-background renderer artifact or persistent LevelUp banner.",
+    "Prior ordinary personal-respawn reset-child absence remains valid for that distinct lifecycle path."
+  ],
+  "original_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/world-reset001/runtime001",
+  "manifest_sha256": "e5bc1f9256ee975f19a7e63abb9ebaf7a8d1116018851ae4befa640511a414a3",
+  "runtime_registry": "Direct exact canonical/source/root246 join; all12 prior runtime rows remain byte-identical. No reset runtime alias.",
+  "prior_scope_preservation": [
+    "GoalPhase238 and its Guardian006 context remain unchanged.",
+    "Ordinary personal-respawn reset-child absence36/36 remains valid for that separate path.",
+    "Feedback Phase is separate from server MembershipLoadState.Phase; no sibling, numeric enum or field promotion."
+  ]
+}

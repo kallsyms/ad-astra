@@ -1,0 +1,46 @@
+{
+  "id": "P44-caption-scan1720",
+  "method": "Full decoded10fps video frames; yellow glyph mask Jaccard only selects unmodified original frames for review.",
+  "reference": "/dev/shm/d1-presentation-policy1628-234/evidence/window-A1658/startup-sensitive-160.png",
+  "reference_sha256": "3b630858ea5bb120f820166740889619cedb7172f56c1c39f916c8a9c35096ab",
+  "controls": {
+    "independent_readable_startup": 0.9258312020460358,
+    "shared_colony_caption": 0.09606603442219881
+  },
+  "candidate_threshold": 0.6,
+  "results": [
+    {
+      "leg": "C",
+      "video": "/dev/shm/d1-presentation-policy1680-234-C/evidence/window-C1692/original.mkv",
+      "video_sha256": "c86eb573790d996acfb91a5cc1f1f2ff4ff5f3815e1d629f0e2123d4b65dccd8",
+      "frames": 882,
+      "frames_above_threshold": 0,
+      "best": {
+        "frame": 615,
+        "jaccard": 0.09711470795214637,
+        "yellow": 3611
+      },
+      "original": "/home/nickgregory/d1-visual-semantics-20261026/presentation/policy-scope1628/evidence/C-best-startup-candidate1720.png",
+      "original_sha256": "077d5d30a644eebb788c5eb695303093a447542de0754f17a308770f5ecea2f2"
+    },
+    {
+      "leg": "E",
+      "video": "/dev/shm/d1-presentation-policy1707-234-E/evidence/window-E1717/original.mkv",
+      "video_sha256": "10f73204d142a680bda5e90d5a23b4c4c7b0c9bd70e41581dd757854276c8cd9",
+      "frames": 852,
+      "frames_above_threshold": 0,
+      "best": {
+        "frame": 574,
+        "jaccard": 0.0960923623445826,
+        "yellow": 3546
+      },
+      "original": "/home/nickgregory/d1-visual-semantics-20261026/presentation/policy-scope1628/evidence/E-best-startup-candidate1720.png",
+      "original_sha256": "3b04f6af95e4f2e0811f04ab0340142750578530468b9630db3e6ed1802abd10"
+    }
+  ],
+  "limits": [
+    "Frame selection is not a proof of subtitle absence or silence.",
+    "Faded, differently placed or occluded text may not match; inspect the full originals before any visible grade.",
+    "No resizing, sharpening, compositing or color alteration is applied to the selected full original frames."
+  ]
+}

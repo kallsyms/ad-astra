@@ -1,0 +1,50 @@
+{
+  "checks": [
+    {
+      "name": "focused001",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "-count=1",
+        "-timeout",
+        "90s",
+        "-json",
+        "-run",
+        "^TestVisualLastArrayLoot",
+        "./v2/internal/bap"
+      ],
+      "start": 1793237491.6834342,
+      "end": 1793237552.513945,
+      "exit": 0,
+      "stdout_sha256": "623066b60a738817de6a9a7e72f96df2f998e6cdbada396d33e7b8c343096c1b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "unchanged001",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "-count=1",
+        "-timeout",
+        "90s",
+        "-json",
+        "-run",
+        "^(TestVisualProbe|TestLastArrayPickup|TestLastArrayRecovery)",
+        "./v2/internal/bap"
+      ],
+      "start": 1793237552.7307303,
+      "end": 1793237558.0672653,
+      "exit": 1,
+      "stdout_sha256": "deb541338fa14e3c51137e0b0af795cc2e9ea6e00a440dea6ba9bcba42707c68",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_unchanged": true,
+  "source_manifest_sha256": "ef33230bfa740f74eea23fca2e5636d8f5cf316fbe8948c0bad029f6fb389d79",
+  "serving_build": false,
+  "runtime": false
+}

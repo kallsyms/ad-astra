@@ -1,0 +1,298 @@
+{
+  "status": "proposed-verified-causal-pending-root-review",
+  "case_id": "environment::ENV.FIELD.ActivityLifetimeState.SpawnOverrideSlice",
+  "source_id": "sym_3f61b0d3b373e06869d07ac6",
+  "experiments": 1,
+  "valid_matched_legs": [
+    "A3",
+    "B3"
+  ],
+  "name": "SpawnOverrideSlice (retain)",
+  "claim": "In held Spire/Current8 normal personal respawn with actual nonempty player fallbacke65d6fee and explicit F16 group4fbe0667, slice8 retains the explicit gantry group; slice-1 disables that override and selection uses the measured lower fallback, causing the distinct visible lower landing.",
+  "native_source": "spawn-fallback-source016.json:00c08540 outputs F16slice/group and rejects slice-1/emptygroup;003a9c00..54 keeps eligible/equal override or reads actual selected-player datum via0071d75c+580. Named-group fitness/safety remain downstream.",
+  "staging_source": "group-staging-source019.json:nonreset complete F16 copy with phase/index/hash/map/parameters held; group/slice change does not itself notify spawning. Both actual alive brackets retain owner and e65d fallback.",
+  "only_independently_decoded_F16_delta": [
+    "4c8"
+  ],
+  "legs": {
+    "A3": {
+      "slice": 8,
+      "native": [
+        632,
+        509273874
+      ],
+      "character": "2000000011f35ec8",
+      "full_player_handle_at_selection": "0x7dff2000",
+      "full_player_datum": "0xec700000",
+      "owner_before": "0x42fb8009",
+      "fresh_owner": "0x8fb83a3",
+      "position_before": [
+        -173.53102111816406,
+        -505.4602355957031,
+        315.91461181640625
+      ],
+      "fresh_position": [
+        -251.27420043945312,
+        -504.6732177734375,
+        310.07525634765625
+      ],
+      "fallback_at_selection": "e65d6fee",
+      "explicit_group": "4fbe0667",
+      "current": 8,
+      "group_passed_onward": "4fbe0667",
+      "postlanding_fallback": "4fbe0667",
+      "native_call": {
+        "equal_gate_003a9c34": 1,
+        "fallback_003a9c4c": 0,
+        "retained_hits": 89,
+        "total_hits": 89
+      },
+      "staged_wire": {
+        "frame": 813,
+        "time": 1793560461.0597506,
+        "schema": "808008a3",
+        "bits": 341,
+        "reset": false,
+        "original_payload_msb_sha256": "5fa3105b56e1e6640abd6819f07c17153fbbdd9e452911726b4ede3bedb84b16"
+      },
+      "actual_c12": [
+        {
+          "frame": 824,
+          "time": 1793560463.3888583,
+          "conn": 1,
+          "tags": [
+            606,
+            534,
+            1662,
+            2835,
+            2184
+          ],
+          "schema_sha256": "28bbe453ef1a268c04fd3cd219c46b731b950faca3524c60837c0e01fd113798"
+        },
+        {
+          "frame": 906,
+          "time": 1793560478.9225547,
+          "conn": 1,
+          "tags": [
+            469,
+            2952,
+            174
+          ],
+          "schema_sha256": "9b5b306cdd491ce352075d5ce4c85c5e8ef2d0bba78e1dedad5cf23b9b14e8f0"
+        }
+      ],
+      "journal_respawn": {
+        "revision": 493,
+        "event": {
+          "event_id": "combat/1/0000000000000001/5ff2bc65075de9b85f5dd1942f1e467c1c4ae52b547d5cf58b90077ab6ca617f/respawn/72f282ac",
+          "type": "player.respawned",
+          "data": {
+            "epoch": 9,
+            "scene": "spire"
+          }
+        },
+        "observed_unix": 1793560478.999392
+      },
+      "square_attempts": [
+        {
+          "attempt": 1,
+          "time": 1793560475.8764977,
+          "death_revision": 492
+        }
+      ],
+      "proofs": [
+        {
+          "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/actual019-A3/staging-terminal.json",
+          "bytes": 2869,
+          "sha256": "f9edae2fc378ae46a97463fe45850031985afde0bd3860518297d36ecf3fa92a"
+        },
+        {
+          "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/actual019-A3/selected-native.json",
+          "bytes": 5392,
+          "sha256": "09a34e109d81afa0e68588050a9e47eae97597aa334d20b3a805575d53500264"
+        },
+        {
+          "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/actual019-A3/selected-wire019.json",
+          "bytes": 24359,
+          "sha256": "73c60e40f427f9869c49b0cc4cc53a8b2943444c53f9682f82fa0d86ff4dd64e"
+        },
+        {
+          "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/actual019-A3/respawn-owned.jsonl",
+          "bytes": 4197,
+          "sha256": "0e824ffa636f2bae59375ae4bb23d1d4b6cc2baa051ef7f6a85286ae0d3e5db4"
+        },
+        {
+          "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/actual019-A3/frame45.png",
+          "bytes": 710745,
+          "sha256": "e24e54609cc8308ef0eee1c9a800ba568c44dd8de726b1b5b84473fe020947a3"
+        },
+        {
+          "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/actual019-A3/respawn.png",
+          "bytes": 798528,
+          "sha256": "a3b6e122a8a66bfac4d789d0bce10f1d003a6c92dc3095038286bb82a36057a8"
+        },
+        {
+          "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/actual019-A3/recording.json",
+          "bytes": 1307,
+          "sha256": "08c36749889683bbadcfc01022890b4de7fa316eeca51e83148e4d8e577d6e27"
+        },
+        {
+          "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/actual019-A3/closure.json",
+          "bytes": 1291,
+          "sha256": "b9cec5ade773d13629fa700ea7423e91b6589f7bbcbf449101b46898a206d404"
+        }
+      ]
+    },
+    "B3": {
+      "slice": -1,
+      "native": [
+        34,
+        509513805
+      ],
+      "character": "2000000011f35ec8",
+      "full_player_handle_at_selection": "0x6fff2000",
+      "full_player_datum": "0xec700000",
+      "owner_before": "0x21fb8009",
+      "fresh_owner": "0x31fb8007",
+      "position_before": [
+        -173.53102111816406,
+        -505.4602355957031,
+        315.9145812988281
+      ],
+      "fresh_position": [
+        -173.5461883544922,
+        -505.4508056640625,
+        315.9307861328125
+      ],
+      "fallback_at_selection": "e65d6fee",
+      "explicit_group": "4fbe0667",
+      "current": 8,
+      "group_passed_onward": "e65d6fee",
+      "postlanding_fallback": "e65d6fee",
+      "native_call": {
+        "equal_gate_003a9c34": 0,
+        "fallback_003a9c4c": 1,
+        "retained_hits": 89,
+        "total_hits": 89
+      },
+      "staged_wire": {
+        "frame": 549,
+        "time": 1793562384.927133,
+        "schema": "808008a3",
+        "bits": 341,
+        "reset": false,
+        "original_payload_msb_sha256": "0370b2ad94e2decaa0c7714d52f7834caf232e9379d76ccfa6592181708ce79a"
+      },
+      "actual_c12": [
+        {
+          "frame": 560,
+          "time": 1793562387.015701,
+          "conn": 1,
+          "tags": [
+            606,
+            534,
+            1662,
+            2835,
+            2184
+          ],
+          "schema_sha256": "0945bcaeb3be96b435e2d7f061facc7406c9714d7cdaf1f1a880a05852290fe9"
+        },
+        {
+          "frame": 686,
+          "time": 1793562410.948675,
+          "conn": 1,
+          "tags": [
+            469,
+            2952,
+            174
+          ],
+          "schema_sha256": "ee8afcd404a7e82a05fbb828dc4ffd47e9c5915b6dd55766125f8776ccf7129d"
+        }
+      ],
+      "journal_respawn": {
+        "revision": 495,
+        "event": {
+          "event_id": "combat/1/0000000000000001/aa348391fc01d4d7d076d41e0f1fb23f2ea2fc119e7cb579e42eb58eeacaa8b7/respawn/00bff4e8",
+          "type": "player.respawned",
+          "data": {
+            "epoch": 9,
+            "scene": "spire"
+          }
+        },
+        "observed_unix": 1793562411.0236723
+      },
+      "square_attempts": [
+        {
+          "attempt": 1,
+          "time": 1793562409.5604076,
+          "death_revision": 494
+        }
+      ],
+      "proofs": [
+        {
+          "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/actual019-B3/staging-terminal.json",
+          "bytes": 2872,
+          "sha256": "50bb30b8bc6dcf6539a724717e5271dc174f667c4b9ff2b97acc9bc3175f9456"
+        },
+        {
+          "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/actual019-B3/selected-native.json",
+          "bytes": 5512,
+          "sha256": "a2413f0ade44ed2c73972bd14ea667181cd26166062338d124ce19a818dd02d3"
+        },
+        {
+          "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/actual019-B3/selected-wire019.json",
+          "bytes": 24357,
+          "sha256": "429dc938daa7af4049fca30074f8a2a08957b111ba9aadc5a06595bac3f78d93"
+        },
+        {
+          "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/actual019-B3/respawn-owned.jsonl",
+          "bytes": 4200,
+          "sha256": "969c2420960d0aa3145310aadef13d14cb0d629b6f12542e7ccb65d704fc20d5"
+        },
+        {
+          "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/actual019-B3/frame45.png",
+          "bytes": 887060,
+          "sha256": "f30c4367a664ae9d2c5fd0914aed7002f9a736e5917b7aeedadb72e8ef90f084"
+        },
+        {
+          "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/actual019-B3/respawn.png",
+          "bytes": 1056303,
+          "sha256": "51cc8e9ce41016bf83de2fb63664dc2c9725bb5acf97a032ff68344ef0148f5e"
+        },
+        {
+          "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/actual019-B3/recording.json",
+          "bytes": 1308,
+          "sha256": "fea5c8ad54eb7258d370129d0877fcdcb58f7c8b945b1db50ff6830e8371c55c"
+        },
+        {
+          "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/actual019-B3/closure.json",
+          "bytes": 1288,
+          "sha256": "0c033d7292000f8c6f4ec13d2d0ac9f7bfdc50baaa826765cc094e8c84a5490a"
+        }
+      ]
+    }
+  },
+  "landing_distance_metres": 77.95213746057469,
+  "source003": {
+    "binary_sha256": "611b0ebc667711d734f094c1e35f7052d0167f831c3226867a35628131b7d84a",
+    "effective_source_sha256": "a9fe473ab535543b7593c3aff7460c70d0134850933c91981d05afae464722bf",
+    "independent_review": "identity/private-respawn-context-review081.json",
+    "validation": "fixture019/validation003.json",
+    "prepared_database_sha256": "f703fa7ea09114eeb694d665133d174ed87ba160a65781d8196cce1eea493375",
+    "setup": "Same original earned revision461,7kills/5deaths, climb/Spire/sceneEpoch9, same auth mapping and typed owned-Gjallarhorn equip. Synthetic initial e65d location. Private003 only supplies old Cayde event scene/epoch from actual snapshot; no JS/snapshot migration or production change."
+  },
+  "assistance": "One guarded owned reserve refill per leg, ordinary reload/R1/Square. No vitality/super/teleport/fallback/pose/enemy/death/sensor/counter write.",
+  "runtime_disclosure": "Custom RPCS3 source tracing used PPU Interpreter(static)/SPU LLVM diagnostic; no normal LLVM gameplay-speed claim. Both standard-stopped and restored LLVM.",
+  "checks": "Both actual whole writes, complete89/89 selected traces, source-bound row/character/hardware/fullhandle/datum joins, unchanged alive owner/fallback, realdeath5\u21926/kills7, actual respawn C12/journal, same activity connection1/obsEpoch7/sceneEpoch9, fresh different owners and visible landings; independent full50s clips and clean closure all pass.",
+  "limits": [
+    "Exact8 versus-1, Current8, groups4fbe/e65d and normal personal-respawn mode only; unequal positive slices/other modes/groups/maps/universal placement remain unqualified.",
+    "Synthetic initial location and disclosed equip reuse earned snapshot; no new checkpoint, mission completion or reward claim. Actual controller death legitimately changes stats.",
+    "Square timing differs between valid legs; decisive evidence is actual same fallback/current/F16 native gate and passed group, not timing or postlanding fallback alone.",
+    "Native trace is ordered but untimed; no fabricated native UTC. Source copy, complete selected call, independent incident times and fresh-body joins bound interpretation.",
+    "All private traces/DBs/full clips stay NAS. Retained selected records/schemas omit account packet envelopes; hashes tie them to preserved originals.",
+    "No grade inheritance to SpawnPointName, PhaseIndex, Current, Task/State, Generation or mission completion.",
+    "A/A2/B/B2 histories remain separate; no-death/private-handler/OCR failures are not accepted contrast legs.",
+    "No qualified healthy-hostile approach for optional P12; no extra boot or extension."
+  ],
+  "inventory_action": "Existing exact case only after root acceptance; no duplicate case/experiment, sibling/master/ledger edit."
+}

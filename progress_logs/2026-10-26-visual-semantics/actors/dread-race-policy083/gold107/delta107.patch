@@ -1,0 +1,40 @@
+--- gold102/gold_guard102.py
++++ gold107/gold_guard107.py
+@@ -55,7 +55,7 @@
+     return identity
+ 
+ 
+-def sample(pid, trace, database, fixed=None):
++def _sample(pid, trace, database, fixed=None):
+     from rpcs3_assist_probe import process_identity
+     from rpcs3_mission_route import latest_selection, live_context
+     from verify_bubble_roundtrip import read_activity_sessions
+@@ -81,3 +81,28 @@
+               'revision': revision, 'mission': mission}
+     validate(result, fixed)
+     return result
++
++
++def sample(pid, trace, database, fixed=None, diagnostic=None, *, clock=time.monotonic, sleep=time.sleep):
++    """Retry only failed read subprocesses; never retry a control action.
++
++    Source/owner/current validation errors remain immediately fatal. Each retry
++    runs the entire unchanged read and its final identity/source validation.
++    """
++    deadline = clock() + 2
++    while True:
++        try:
++            return _sample(pid, trace, database, fixed)
++        except subprocess.CalledProcessError as error:
++            detail = {'returncode': error.returncode, 'argv': error.cmd,
++                      'stdout': error.stdout, 'stderr': error.stderr}
++            if diagnostic is not None:
++                diagnostic('read-interval-unavailable', **detail)
++            else:
++                folder = Path('/run/evidence/gold-approach107')
++                if folder.is_dir():
++                    with (folder / 'read-errors.jsonl').open('a') as output:
++                        output.write(json.dumps({'unix': time.time(), **detail}) + '\n')
++            if clock() >= deadline:
++                raise
++            sleep(0.1)

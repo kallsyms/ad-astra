@@ -1,0 +1,20 @@
+--- a/object-timer-block010.py
++++ b/object-timer-block011.py
+@@ -166,12 +166,17 @@
+             output.write(blob)
+         temporary = REQUEST.with_name(REQUEST.name + ".pending-" + action)
+         self.log(status="request_planned", action=action, request_sha256=digest)
++        publication_started = time.monotonic()
+         try:
+             with temporary.open("xb") as output:
+                 output.write(blob)
+                 output.flush()
+                 os.fsync(output.fileno())
+             os.replace(temporary, REQUEST)
++            published_unix = time.time()
++            self.log(status="request_published", action=action, request_sha256=digest,
++                     published_unix=published_unix, publication_elapsed_seconds=time.monotonic() - publication_started,
++                     deadline_remaining_millis=request["deadline_unix_milli"] - int(published_unix * 1000))
+             deadline = time.monotonic() + 12
+             if self.deadline is not None:
+                 deadline = min(deadline, self.deadline)

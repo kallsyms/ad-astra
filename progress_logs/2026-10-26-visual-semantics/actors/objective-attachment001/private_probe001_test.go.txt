@@ -1,0 +1,143 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"testing"
+	"time"
+)
+
+func TestVisualProbePatchChangesOnlyRequestedField(t *testing.T) {
+	original := []byte(`{"CharacterKey":18446744073709551614,"Timer":{"Running":false,"RemainingTicks":120},"Waypoints":[{"Kind":1,"MapBubble":9}]}`)
+	patched, err := visualProbePatch(original, "/Waypoints/0/Kind", json.RawMessage("8"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []byte(`{"CharacterKey":18446744073709551614,"Timer":{"RemainingTicks":120,"Running":false},"Waypoints":[{"Kind":8,"MapBubble":9}]}`)
+	if !bytes.Equal(patched, want) {
+		t.Fatalf("unrequested field or large integer changed: %s", patched)
+	}
+	if !bytes.Contains(original, []byte(`"Kind":1`)) {
+		t.Fatal("patch mutated its captured baseline")
+	}
+}
+
+func TestVisualProbePatchRejectsUnknownOrUnqualifiedParent(t *testing.T) {
+	for _, pointer := range []string{"", "/", "/Unknown", "/Timer/Running", "/Waypoints/1/Kind", "/Waypoints/-1/Kind"} {
+		if _, err := visualProbePatch([]byte(`{"Timer":null,"Waypoints":[{"Kind":1}]}`), pointer, json.RawMessage("true")); err == nil {
+			t.Fatalf("unqualified pointer accepted: %q", pointer)
+		}
+	}
+}
+
+func TestVisualProbeTypedCodecRetainsObjectiveAliasesAndRejectsInvalidPhase(t *testing.T) {
+	state, err := visualProbeTypedState("objective", []byte(`{"Phase":3,"Unknown2C":true,"Unknown2C0":-2147483648,"Unknown2C4":7}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	objective := state.(PlayerObjectiveState)
+	if objective.ShowTimer == nil || !*objective.ShowTimer || objective.PlayerMask == nil || *objective.PlayerMask != -2147483648 || objective.ObjectiveCount == nil || *objective.ObjectiveCount != 7 {
+		t.Fatal("typed JSON aliases lost their independent values")
+	}
+	state, err = visualProbeTypedState("objective", []byte(`{"Phase":7}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := state.record(false); err == nil {
+		t.Fatal("fixture bypassed the native phase bounds")
+	}
+	if _, err := visualProbeTypedState("objective", []byte(`{"ImaginaryFlag":true}`)); err == nil {
+		t.Fatal("unknown typed state field accepted")
+	}
+	if _, err := visualProbeTypedState("timer", []byte(`{"Phase":3}`)); err == nil {
+		t.Fatal("wrong controller domain accepted")
+	}
+}
+
+func TestVisualProbeJSONRejectsTrailingRequest(t *testing.T) {
+	var request visualSemanticsProbeRequest
+	if err := visualProbeDecode([]byte(`{"case_id":"A"} {"case_id":"B"}`), &request); err == nil {
+		t.Fatal("multiple requests accepted as one case")
+	}
+}
+
+func TestVisualProbeCannotPublishWithoutQualifiedAdmission(t *testing.T) {
+	fixture := visualProbeFixture{Registry: &Registry{sessions: map[string]*Session{}}, Baselines: map[string]visualProbeBaseline{}}
+	request := visualSemanticsProbeRequest{CaseID: "guard-A", Action: "publish", Scope: "activity", Domain: "objective",
+		ExpectedSessionID: "absent-admission", BaselineID: "absent-baseline", DeadlineUnixMilli: time.Now().Add(time.Minute).UnixMilli()}
+	if _, err := fixture.apply(request); !errors.Is(err, errVisualProbePending) {
+		t.Fatalf("missing admission was not refused before publication: %v", err)
+	}
+	if len(fixture.Baselines) != 0 {
+		t.Fatal("unqualified request fabricated a baseline")
+	}
+	request.DeadlineUnixMilli = time.Now().Add(-time.Minute).UnixMilli()
+	fixture.Registry = nil
+	if _, err := fixture.apply(request); err == nil {
+		t.Fatal("expired request reached registry or publication")
+	}
+}
+
+func TestVisualProbeWriterRefusesChangedCurrentOrAdmission(t *testing.T) {
+	changes := map[string]func(*Session, *selectedAccountCore){
+		"current":    func(session *Session, _ *selectedAccountCore) { session.towerBubble.current.Index++ },
+		"epoch":      func(session *Session, _ *selectedAccountCore) { session.towerBubble.sensorEpoch++ },
+		"admission":  func(session *Session, _ *selectedAccountCore) { session.resourceJoinGeneration++ },
+		"occurrence": func(_ *Session, core *selectedAccountCore) { core.PhaseScenes.occurrence++ },
+		"withdrawal": func(_ *Session, core *selectedAccountCore) { core.PeerWithdrawn = true },
+		"handoff":    func(session *Session, _ *selectedAccountCore) { session.towerBubble.handoff = true },
+	}
+	for name, change := range changes {
+		t.Run(name, func(t *testing.T) {
+			activity := &activityInstance{}
+			core := &selectedAccountCore{Published: true, ClientSceneInitialized: true}
+			session := &Session{activity: activity, selectedCore: core, selectedCoreOwned: true}
+			session.towerBubble.current = &bubbleReference{Ordinal: 8, Index: 8}
+			guard := visualProbePublicationGuard{Baseline: visualProbeBaseline{Session: session, Core: core, Activity: activity,
+				Current: *session.towerBubble.current}}
+			if err := guard.validateStoryPublication(session, core); err != nil {
+				t.Fatal("unchanged captured writer scope rejected", err)
+			}
+			change(session, core)
+			if !errors.Is(guard.validateStoryPublication(session, core), errStoryPublicationScope) {
+				t.Fatal("queued probe survived changed writer scope")
+			}
+		})
+	}
+}
+
+func TestVisualProbeSquadAttachmentRoundTrip(t *testing.T) {
+	original := []byte(`{"AIObjective":{"Registry":1281587500,"Family":3,"Index":1},"DesiredMemberCounts":[5,0],"Generation":1,"SpawnSeed":3773021793,"Unknown68":6,"ObjectiveAttachment":4,"Unknown74":0,"Unknown75":2}`)
+	baseline, err := visualProbeTypedState("squad", original)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := baseline.record(false); err != nil {
+		t.Fatal(err)
+	}
+	for _, value := range []string{"-1", "4"} {
+		patched, err := visualProbePatch(original, "/ObjectiveAttachment", json.RawMessage(value))
+		if err != nil {
+			t.Fatal(err)
+		}
+		state, err := visualProbeTypedState("squad", patched)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := state.record(false); err != nil {
+			t.Fatal(err)
+		}
+		got := state.(SquadSensorState)
+		want := int32(4)
+		if value == "-1" {
+			want = -1
+		}
+		if got.ObjectiveAttachment == nil || *got.ObjectiveAttachment != want || *got.Unknown68 != 6 || *got.Generation != 1 || *got.SpawnSeed != 3773021793 || len(*got.DesiredMemberCounts) != 2 || (*got.DesiredMemberCounts)[0] != 5 || (*got.DesiredMemberCounts)[1] != 0 || got.AIObjective == nil || got.AIObjective.Registry != 1281587500 || got.AIObjective.Family != 3 || got.AIObjective.Index != 1 {
+			t.Fatal("nonattachment authority changed")
+		}
+	}
+	if _, err := visualProbeTypedState("squad", []byte(`{"Imaginary":true}`)); err == nil {
+		t.Fatal("unknown squad field accepted")
+	}
+}

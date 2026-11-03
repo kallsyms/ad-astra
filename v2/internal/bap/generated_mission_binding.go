@@ -82,6 +82,7 @@ func (s *Session) resumeGeneratedMission(ctx context.Context, main *Session, cor
 	core.Globals, core.Load, core.World = old.Globals, old.Load, old.World
 	core.Membership.Load = core.Load.Marshal()
 	core.MissionAuthority, core.SensorAuthority = old.MissionAuthority, old.SensorAuthority
+	core.cinematicLifecycle = maps.Clone(old.cinematicLifecycle)
 	core.passengerSenseRetired = maps.Clone(old.passengerSenseRetired)
 	core.MissionClock, core.MissionSeed = old.MissionClock, old.MissionSeed
 	// MissionSeed is the original world admission token. Same-world transport
@@ -99,7 +100,7 @@ func (s *Session) resumeGeneratedMission(ctx context.Context, main *Session, cor
 	}
 	core.VisitedScenes = old.VisitedScenes
 	core.ResumedMission = true
-	core.ResumedScene = old.Globals.InsertionPoint
+	core.ResumedScene = old.Globals.ReferenceIndex
 	if previous.towerBubble.current != nil && previous.towerBubble.current.Index >= 0 && core.ResumedScene >= 0 {
 		core.ResumedScene = previous.towerBubble.current.Index
 	}
@@ -189,7 +190,7 @@ func (s *Session) resumeGeneratedMission(ctx context.Context, main *Session, cor
 			goal = WorldLoadReference{Unknown00: 2, Index: core.ResumedScene, Hash: EmptyDefinitionHash}
 		}
 		core.Load.GoalPhase, core.Load.Goal = 2, goal
-		core.Globals.InsertionPoint, core.Globals.SpawnHash = goal.Index, goal.Hash
+		core.Globals.ReferenceIndex, core.Globals.ReferenceHash = goal.Index, goal.Hash
 		core.Membership.Load = core.Load.Marshal()
 	}
 	core.Publication.recovery = retainReplicationRecovery(old)

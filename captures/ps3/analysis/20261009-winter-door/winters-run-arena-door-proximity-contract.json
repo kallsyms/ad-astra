@@ -1,0 +1,589 @@
+{
+  "format_version": 1,
+  "scope": "Winter map22/Current176 candidate circular door autonomous proximity mechanism; no live instance/state or opening claim",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "placement_reference": {
+    "path": "captures/ps3/analysis/20261009-winter-door/winters-run-arena-coffin-placement.json",
+    "sha256": "d8e458645f0bbffe34eab17b323c25fbab06377aceaed01fe223b7c1ea5795c7",
+    "candidates": [
+      {
+        "offset": 1056,
+        "template": "8100d27d",
+        "template_offset": 12,
+        "rotation": [
+          4.699594532975304e-11,
+          -2.9043007582219005e-11,
+          0.5257038474082947,
+          0.8506676554679871
+        ],
+        "position": [
+          -607.95703125,
+          1059.7847900390625,
+          1.6298694610595703
+        ],
+        "arguments": []
+      },
+      {
+        "offset": 1312,
+        "template": "8100d2ae",
+        "template_offset": 12,
+        "rotation": [
+          -4.699032829513783e-11,
+          2.9041491433901e-11,
+          -0.5257038474082947,
+          -0.8506675958633423
+        ],
+        "position": [
+          -607.95703125,
+          1059.7847900390625,
+          1.6298694610595703
+        ],
+        "arguments": []
+      }
+    ]
+  },
+  "source_resources": {
+    "8100d2ae": {
+      "reference": "80800734",
+      "size": 10820,
+      "sha256": "af4956d32b5855b7323cb25756a95af356266a43046a0042269005730da06231"
+    },
+    "8100d2af": {
+      "reference": "80800861",
+      "size": 624,
+      "sha256": "6340e45c37ef6eb326db4ed524052f9313bf7123ecd448054ccfbe254e0aba67"
+    },
+    "808c8f6f": {
+      "reference": "80800861",
+      "size": 2288,
+      "sha256": "1447748533ee6a416a5e4ffdf4f7ad844410a587f3697ab9d96ab4d71535c9a6"
+    },
+    "808c8f70": {
+      "reference": "80800861",
+      "size": 1308,
+      "sha256": "b9a7572d0119200e702329ffb829bcda0d8b742bf7180aab4f860b3ca306758b"
+    }
+  },
+  "compressed_block_provenance": {
+    "report": {
+      "tags": 4,
+      "blocks": 4,
+      "issues": []
+    },
+    "extents": {
+      "8100d2ae": {
+        "entry_hex": "8080073400101500000002a4476f416d",
+        "blocks": [
+          {
+            "table_package": "ps3_venus_destination_0406_2.pkg",
+            "block": 365,
+            "source_package": "ps3_venus_destination_0406_1.pkg",
+            "source_offset": 3876864,
+            "compressed_size": 68832,
+            "flags": 256,
+            "expected_sha1": "1676acb3f74102e20deef88165f8ea0bab23a37c",
+            "actual_sha1": "1676acb3f74102e20deef88165f8ea0bab23a37c",
+            "uncompressed_tag_offset": 121808
+          }
+        ]
+      },
+      "8100d2af": {
+        "entry_hex": "80800861001015000000002700c28071",
+        "blocks": [
+          {
+            "table_package": "ps3_venus_destination_0406_2.pkg",
+            "block": 113,
+            "source_package": "ps3_venus_destination_0406_0.pkg",
+            "source_offset": 21592064,
+            "compressed_size": 122304,
+            "flags": 256,
+            "expected_sha1": "de68477c86aa512239f6ee5315674c93d1405b00",
+            "actual_sha1": "de68477c86aa512239f6ee5315674c93d1405b00",
+            "uncompressed_tag_offset": 12448
+          }
+        ]
+      },
+      "808c8f6f": {
+        "entry_hex": "80800861001015000000008f02ddc129",
+        "blocks": [
+          {
+            "table_package": "ps3_arch_fallen_0064_2.pkg",
+            "block": 297,
+            "source_package": "ps3_arch_fallen_0064_1.pkg",
+            "source_offset": 514048,
+            "compressed_size": 76775,
+            "flags": 256,
+            "expected_sha1": "6a2d7fff3fddc817f32ba6e6c1ad47ef757d02aa",
+            "actual_sha1": "6a2d7fff3fddc817f32ba6e6c1ad47ef757d02aa",
+            "uncompressed_tag_offset": 46960
+          }
+        ]
+      },
+      "808c8f70": {
+        "entry_hex": "808008610010150000000051cf46c090",
+        "blocks": [
+          {
+            "table_package": "ps3_arch_fallen_0064_2.pkg",
+            "block": 144,
+            "source_package": "ps3_arch_fallen_0064_0.pkg",
+            "source_offset": 20215808,
+            "compressed_size": 91115,
+            "flags": 256,
+            "expected_sha1": "a6302ba6a136cab8f7c2eee8846a72d53b625551",
+            "actual_sha1": "a6302ba6a136cab8f7c2eee8846a72d53b625551",
+            "uncompressed_tag_offset": 250288
+          }
+        ]
+      }
+    }
+  },
+  "native_types": {
+    "80802635": {
+      "schema": "80802635",
+      "guid": "c6dbb3fa",
+      "parent": "80802470",
+      "size": 176,
+      "flags": "100003d1",
+      "name_token": "00000000",
+      "index_address": "010be550",
+      "descriptor_address": "011ede9c",
+      "descriptor_hex": "00000074c6dbb3fa0000000080802470000000b0100003d10004040000043c130000000000000018000977280002d1d00000002c808000508080010d000000060000000000000000000000000000000000000000000000008080010a0000000080802635000000b0000000000000000000000000"
+    },
+    "80802324": {
+      "schema": "80802324",
+      "guid": "d5c85e4b",
+      "parent": "80802361",
+      "size": 240,
+      "flags": "04000000",
+      "name_token": "00000000",
+      "index_address": "010c0030",
+      "descriptor_address": "01147fe0",
+      "descriptor_hex": "00000038d5c85e4b0000000080802361000000f0040000000004040000d43cbb00000000000000000013ec20000ff6740000000080800050"
+    },
+    "808007d5": {
+      "schema": "808007d5",
+      "guid": "ccdc72f8",
+      "parent": "8080084a",
+      "size": 12,
+      "flags": "04000000",
+      "name_token": "00000000",
+      "index_address": "010befd0",
+      "descriptor_address": "011442a8",
+      "descriptor_hex": "00000038ccdc72f8000000008080084a0000000c040000000004040000003c13000000000000000000148bc0001064cc0000000080800050"
+    },
+    "80800608": {
+      "schema": "80800608",
+      "guid": "cc458954",
+      "parent": null,
+      "size": 64,
+      "flags": "10000000",
+      "name_token": "00000000",
+      "index_address": "010beef0",
+      "descriptor_address": "01144068",
+      "descriptor_hex": "00000038cc45895400000000ffffffff00000040100000000000040000103c1000000000000000000014c99c00101ea80000000080800050"
+    }
+  },
+  "runtime_registry": {
+    "guid": "c6dbb3fa",
+    "class_pair_address": "01383048",
+    "class_pair_hex": "01bdb0e8c6dbb3fa",
+    "class_object": "01bdb0e8",
+    "class_object_slot": "018f25ac",
+    "slot_hex": "01bdb0e8",
+    "row_address": "018c15a8",
+    "initial_row_hex": "000000000137467000000006",
+    "methods_address": "01374670",
+    "method_count": 6,
+    "methods": [
+      {
+        "index": 0,
+        "address": "01374670",
+        "words": [
+          "01886d20",
+          "00000000",
+          "74bc09d7",
+          "00000000"
+        ],
+        "code": "00cc28d0",
+        "toc": "01891798"
+      },
+      {
+        "index": 1,
+        "address": "01374680",
+        "words": [
+          "01886d28",
+          "00000000",
+          "28cc0bd4",
+          "01000000"
+        ],
+        "code": "00cc2c98",
+        "toc": "01891798"
+      },
+      {
+        "index": 2,
+        "address": "01374690",
+        "words": [
+          "01886d00",
+          "00000000",
+          "3088896a",
+          "00000001"
+        ],
+        "code": "0106c940",
+        "toc": "01891798"
+      },
+      {
+        "index": 3,
+        "address": "013746a0",
+        "words": [
+          "01886d30",
+          "00000000",
+          "a134c3bf",
+          "01000000"
+        ],
+        "code": "00cc2e78",
+        "toc": "01891798"
+      },
+      {
+        "index": 4,
+        "address": "013746b0",
+        "words": [
+          "01886d38",
+          "00000000",
+          "a134c3bf",
+          "01000000"
+        ],
+        "code": "00cc3078",
+        "toc": "01891798"
+      },
+      {
+        "index": 5,
+        "address": "013746c0",
+        "words": [
+          "01886d40",
+          "00000000",
+          "a134c3bf",
+          "01000000"
+        ],
+        "code": "00cc31a8",
+        "toc": "01891798"
+      }
+    ]
+  },
+  "local_component": {
+    "ordinal": 9,
+    "resource": "8100d2af",
+    "layout": {
+      "initial_state": {
+        "offset": 60,
+        "schema": "8080080f"
+      },
+      "runtime": {
+        "offset": 80,
+        "schema": "80802635"
+      },
+      "definition": {
+        "offset": 260,
+        "schema": "80802324"
+      },
+      "interfaces": []
+    },
+    "authored_enable_byte_offset": 380,
+    "authored_enable": true,
+    "authored_hold_float_offset": 384,
+    "authored_hold_value": 2,
+    "query_radius_offset": 388,
+    "query_radius": 3,
+    "optional_query_volume_relative_offset": 392,
+    "optional_query_volume_relative": 0,
+    "position_array_field_offset": 452,
+    "position_rows": [
+      560
+    ],
+    "position_record_size": 64,
+    "position_record_hex": "000000000000000000000000000000000000000000000000338000003f800000c080a2cab52ecfa63fb817e23f7ffffe8f7c6e4e000000000000000000000000",
+    "rotation_like_float4_at_576": [
+      0.0,
+      0.0,
+      5.960464477539063e-08,
+      1.0
+    ],
+    "offset_like_float4_at_592": [
+      -4.019871711730957,
+      -6.512221943921759e-07,
+      1.4382288455963135,
+      0.9999998807907104
+    ],
+    "transform_limit": "The source is nonzero. Runtime position-provider composition and the exact current query center were not sampled; the map anchor alone is not the query center proof."
+  },
+  "bindings": [
+    {
+      "offset": 1436,
+      "input": {
+        "scope_hash": "811c9dc5",
+        "resource": "8100d2af",
+        "view_offset": 408,
+        "schema": "8080073d",
+        "component_index": 9,
+        "component_resource": "8100d2af",
+        "unknown_12": 0
+      },
+      "output": {
+        "scope_hash": "811c9dc5",
+        "resource": "808c8f70",
+        "view_offset": 552,
+        "schema": "808003a6",
+        "component_index": 0,
+        "component_resource": "808c8f70",
+        "unknown_12": 0
+      },
+      "output_index": 0
+    },
+    {
+      "offset": 1480,
+      "input": {
+        "scope_hash": "811c9dc5",
+        "resource": "8100d2af",
+        "view_offset": 460,
+        "schema": "8080099e",
+        "component_index": 9,
+        "component_resource": "8100d2af",
+        "unknown_12": 0
+      },
+      "output": {
+        "scope_hash": "811c9dc5",
+        "resource": "ffffffff",
+        "view_offset": 0,
+        "schema": "ffffffff",
+        "component_index": 65535,
+        "component_resource": null,
+        "unknown_12": 0
+      },
+      "output_index": 0
+    },
+    {
+      "offset": 1524,
+      "input": {
+        "scope_hash": "811c9dc5",
+        "resource": "8100d2af",
+        "view_offset": 480,
+        "schema": "8080099e",
+        "component_index": 9,
+        "component_resource": "8100d2af",
+        "unknown_12": 0
+      },
+      "output": {
+        "scope_hash": "811c9dc5",
+        "resource": "808c8f6f",
+        "view_offset": 1300,
+        "schema": "808007d5",
+        "component_index": 4,
+        "component_resource": "808c8f6f",
+        "unknown_12": 0
+      },
+      "output_index": 0
+    }
+  ],
+  "native_behavior": {
+    "update": "00cc2c98",
+    "query": "00cc2a74",
+    "query_path": "optional authored query volume if present; otherwise bound position provider002031c0 and authored radius3 feed spatial query0013b668",
+    "eligible_unit_kinds": [
+      9,
+      12
+    ],
+    "death_marker": "queried unit handle must return0 from004319b8; this excludes that death bit only",
+    "query_presence": "hold counter runtime+20 becomes max(1,native_scale_conversion(authored2)); device target is requested1 when current target<1",
+    "query_absence": "when device current>0.999, decrement positive hold by the callback delta; after expiry request target0 if existing target>0",
+    "hold_limit": "The authored value2 is converted by0012fccc\u2192002ba598 using native clock scale. No host-time cadence or observed delay is inferred.",
+    "device_current_getter": "005bb998 reads runtime+190",
+    "device_target_getter": "005bb9a0 reads runtime+198",
+    "device_request": "005bb9a8",
+    "request_guards": [
+      "device index runtime+1c must have a set bit in01a21138",
+      "005bd570 accepts only runtime+78>0.999 and runtime+2d8<=0.001"
+    ],
+    "target_store": "005ba408 clamps requested value to[0,1], stores runtime+198 and publishes device callbacks as applicable",
+    "polarity": "Target1 versus0 is recovered. Which endpoint geometrically opens the screenshot door is unproved."
+  },
+  "conclusion": "This candidate has local proximity-driven device requests; no squad placement/spawn\u2192door command was recovered. A missing server soul-coffin toggle is not established by the closed screenshot.",
+  "diagnostic_proposal": "Before any server correction, qualify the exact loaded physical instance and its transformed query center/current target under normal purposeful approach. Preserve owner/process/map/lifetime/resource guards. No door memory or mission-state write is proposed.",
+  "limits": [
+    "The two distinct physical templates share a map anchor; exact screenshot-to-template and loaded instance are unresolved.",
+    "Spatial-query results and device acceptance fields have not been read from the fresh trial.",
+    "Unit kinds9/12 remain numeric here; no broader targetability or player-only filter is inferred.",
+    "The authored nonzero position source means anchor-distance alone is insufficient.",
+    "No direct spawn/placement action invoking the door was found in the bounded lower01 placement path; this is not universal absence proof.",
+    "Closed-door obstruction, projectile impacts, damage acceptance and an open route remain native-validation questions."
+  ],
+  "raw_source_spans": [
+    {
+      "resource": "8100d2af",
+      "offset": 260,
+      "size": 364,
+      "hex": "8100d2af000000508080263501000000ffffffff00000000ffffffffffffffff00000000ffffffff00000001000000d0ffffffd0809c4feb00000000ffffffc4809c4fe800000000ffffffb8809c4fea00000000808021bdffffffa8809c4fe900000000808027b0ffffff98809c4fec000000008080290d010000004000000040400000000000008100d2af00000074808003428100d2af0000008480800862000000008080052a00000001ffffffff00000000808006088f7c6e4e0100000000000001000000588100d2af000000b0808006bf0100000080801b978100d2af000000d8808006bf000000008080076b000000000000000080800184000000018080078500000000000000000000001800000000000000008080018400000001808006080000000000000000000000000000000000000000000000000000000000000000338000003f800000c080a2cab52ecfa63fb817e23f7ffffe8f7c6e4e000000000000000000000000",
+      "purpose": "definition and authored position provider"
+    },
+    {
+      "resource": "8100d2af",
+      "offset": 80,
+      "size": 180,
+      "hex": "8100d2af00000104808023240000000000000000ffffffff00000000ffffffff000000008100d2af0000018c80800635ffffffd08100d2af000001988080073dffffffe4ffffffff00000000ffffffffffffffff00000000ffffffffffffffa48100d2af000001cc8080099effffff94ffffffff00000000ffffffffffffffff00000000ffffffff8100d2af000001e08080099effffff6cffffffff00000000ffffffffffffffff00000000ffffffff80802324",
+      "purpose": "runtime binding references"
+    },
+    {
+      "resource": "8100d2ae",
+      "offset": 1436,
+      "size": 44,
+      "hex": "811c9dc58100d2af000001988080073d00090000811c9dc5808c8f7000000228808003a60000000000000000",
+      "purpose": "entity component binding"
+    },
+    {
+      "resource": "8100d2ae",
+      "offset": 1480,
+      "size": 44,
+      "hex": "811c9dc58100d2af000001cc8080099e00090000811c9dc5ffffffff00000000ffffffffffff000000000000",
+      "purpose": "entity component binding"
+    },
+    {
+      "resource": "8100d2ae",
+      "offset": 1524,
+      "size": 44,
+      "hex": "811c9dc58100d2af000001e08080099e00090000811c9dc5808c8f6f00000514808007d50004000000000000",
+      "purpose": "entity component binding"
+    }
+  ],
+  "native_spans": [
+    {
+      "address": "009733b8",
+      "size": 84,
+      "purpose": "runtime registry row schema assignment through static class object",
+      "sha256": "2bcf763644981378ea84ee56f325639f91738f26ecb829b1f0738ff14579bfca",
+      "bytes_hex": "3d00018f80c625988084000080e7259c90831764812925a880c600003c80018f90c3177080c7000080e825ac3d00018f90c3177c80c90000808425b03d20018f90c3178880c7000080e825b43d00018f90c31794"
+    },
+    {
+      "address": "00cc28d0",
+      "size": 420,
+      "purpose": "initialize local position/output bindings",
+      "sha256": "98a2e81195865c02053a14861616c1423d17472530e051aa6b9ef6ff9f32d6f6",
+      "bytes_hex": "3c80018980a300607ca76e7054a504fe54e874be80c46d50610803ff7d0738383d00018f8126000054e730327ce938148123006478e70020814700307ca551d6814700108108f0347caa281480e7003478aa002081080000814a00087d4738387ca728107ca5481478a50020392000019105001080a3006080c600007ca76e7054a504fe54e874be610803ff7d07383854e730327cc6381480e3006478c60020810600307ca541d68106001080c600347ca8281478a80020810800087d0630387ca628107ca5381478a500209925000c80a3008880846d507ca66e7054a504fe54c774be60e703ff7ce6303880e4000054c630328103008c7cc730143ce0018e78c60020814600307ca551d68146001080e7f1007caa281480c6003478aa002080e70000814a00087d4630387ca628107ca5401478a500203900000090e5001080a30088808400007ca66e7054a504fe54c774be60e703ff7ce6303854c630327c84301480c3008c78840020806400307c6519d680a40010808400347ca518146123000078a7002080e700087ce420387c8428107c843014788400209904000c4e800020"
+    },
+    {
+      "address": "00cc2a74",
+      "size": 536,
+      "purpose": "authored-volume or position/radius fallback query; unit-kind and death-bit checks",
+      "sha256": "3fa8f1cc3a029d6d6749ec2ace2f92e795a68478292cfce0a86aeb0af0d40754",
+      "bytes_hex": "7c0802a6480d5fa1f821faa1f80105703ca0018980c30000609f00007cc76e7054c604fe54e874be80a56d503c80018e610803ff7d07383880a5000054e73032810300047ca5381478a500203d40811c306300243bc0000080e500307cc639d680e5001080a500347cc730148084ecd030e1011c78c90020812900087d252838812400047c85301061469dc57fa44014388000017bbd002090c1011c30a1009061260000390000004b5406a5306101284b47b55d30610140388001009061012890810130807d00842c030000418200587c7d1814306300842c030000418200483c60003f63c500006063fcc190610110807d00842c0300004182000c7cbd181430a500843065001c308100a07863002030a1011030e1011430c101284bcb1db948000074338100d0638300004b4782811041038c386000b0c03d00803c80010a38a077001040134a38c000703ce001c17c6308ce390081d07c8520ced021007038a000807ca60c0e308100806383000010a02a8c7cc838ce1042192a104229aa7c4509ce4b47827130810128638300004b478a6530610120308101284b47b011306101204b47afdd2c0300004182005c306101204b47b86988a300087ca507742c0500094182000c2c05000c4082003030610118308101204b47af85806101184b76ed652c03000040820014806101183bc00001907f000048000010306101204b47af4d4bffff9c63c3000038210560480d5de44e800020"
+    },
+    {
+      "address": "00cc2c98",
+      "size": 472,
+      "purpose": "query-driven device target and authored hold-counter update",
+      "sha256": "c7e4b7acdb6dbd36814ef3744b42f7386f9ca212634a07a3734338a376e77cec",
+      "bytes_hex": "7c0802a6480d5d75f821ff51f80100c0607f00003c600189609c00003bc0000080bf000080636d507ca66e7054a504fe54c774be60e703ff806300007ce6303880ff00a454c630327ce86e707cc33014550974be78c60020612903ff54e704fe7d28403881460030550830327ca551d67c6340148126001078630020811f00047ca9281480c6003463dd000078a90020814300307ce751d680890008812300107c84303880df00a87c8428107ca93814806300347f44401478a400207b5a00208084000888fa00787c8318382c0700007c6328107f6330147b7b0020418200f038a0ffff63e300003bc000013081007090a100704bfffce92c03000041820050c03a007c4b46cf3163da00002c03000140810008607a000063630000935f00204b8f8be9fc4008903c6000cc38632c8cc0230000fc0208004cc1138241860090636300004b8f8bcd48000084636300004b8f8bb13c6000cc38632c8cc0430004fc0110004cc013824186006480bf00202c0500004081002c807c00007ca328107ca3fe707c65181054630ffe2c0300004182000860bd000093bf002048000030636300004b8f8b65fc4008903c6000cc38632c8cc0230008fc0208004cc013824186000c636300004b8f8b4963c30000382100b0480d5bf4"
+    },
+    {
+      "address": "00cc2e78",
+      "size": 512,
+      "purpose": "bound device state-change callback",
+      "sha256": "1deed9d1a59126d5ab5abe2e566ed66370767e0628745880d9b9f7085aab6a91",
+      "bytes_hex": "7c0802a6480d5ba5f821ff61f80100b0607f0000608300004b478e81809f00003ca00189607e00007c866e70548404fe54c774be80a56d5060e703ff7ce6303880a5000054c63032807f00047ca5301478a5002080c500307c8431d680c500107c86201480c500347887002088be00082c05000080e700087ce630387c8620107c841814788400204182005c3c6000ccc03e000438632e70c0430000fc0110004cc0138241860040886400782c03000041820034c024007c4b46cd9d388000002c030001408100083880000138a000012c040000418200086065000090bf002088be00082c05000041820104809f007c306400012c030000418200f4386000003ca0018998610084807f007880a56d507c666e70546304fe54c774be60e703ff810500007ce6303854c630327cc830147c886e7078c60020550974be612903ff80e600307c6339d680e6001080c600347c6718147867002080e700087ce63038548704fe7c6618107d2640383d0000cc9061007054c3303280a500007c65181480bf00807863002039082e7080c300307cc731d680e30010806300347cc7301478c7002080e70008908100787ce3183890a1007c7c6330107c63281490610074807f008490610080c0280004c05e0004fc02080041800010306100704b5cdbed4800000c306100704b5ce81138600001382100a0480d5a183a83126f60000000"
+    },
+    {
+      "address": "00cc3078",
+      "size": 304,
+      "purpose": "device endpoint callback",
+      "sha256": "829004f97f2e896b2d0f70e1a75ed087245d3418e7306354dad4bf8568ce80d2",
+      "bytes_hex": "7c0802a6480d59a5f821ff61f80100b03ca00009607f00003bc56210608300004b478c79c03e0000c0430000fc0208004cc11382418600ecc0430004fc020800418000e0809f007c306400012c030000418200d0386000003ca0018998610084807f007880a56d507c666e70546304fe54c774be60e703ff810500007ce6303854c630327cc830147c886e7078c60020550974be612903ff80e600307c6339d680e6001080c600347c6718147867002080e700087ce63038548704fe7c6618107d2640389061007054c3303280a500007c65181480bf00807863002080c300307cc731d680e300107cc7301480e3003478c800203061007081080008908100787d07383890a1007c7c8730107c84281490810074809f0084908100804b5cdaad38600001382100a0480d58e460000000"
+    },
+    {
+      "address": "00cc31a8",
+      "size": 480,
+      "purpose": "device endpoint callback and hold refresh",
+      "sha256": "3df3dbadbddca3ad28cfc9ec6bd87293adfa51ad550755ff416d785fb8ab64ec",
+      "bytes_hex": "7c0802a6480d5871f821ff61f80100b0607f00003ca000cc608300003ba52e704b478b49809f00003ca00189607e00007c866e70548404fe54c774be80a56d5060e703ff7ce6303880a5000054c63032c05d00007c65301480bf000478630020c03e0000fc01100080c300307c8431d680c30010806300344cc013827c8620147886002080c600087cc318387c6320107c8328147884002041860044886400782c03000041820038c024007c4b46ca79388000002c030001408100083880000160850000388000012c0500004182000860640000909f0020c03e00003c6000cc38632e70c0430004fc0110004cc11382418600e0809f007c306400012c030000418200d0386000003ca0018998610084807f007880a56d507c666e70546304fe54c774be60e703ff810500007ce6303854c630327cc830147c886e7078c60020550974be612903ff80e600307c6339d680e6001080c600347c6718147867002080e700087ce63038548704fe7c6618107d2640389061007054c3303280a500007c65181480bf00807863002080c300307cc731d680e300107cc7301480e3003478c800203061007081080008908100787d07383890a1007c7c8730107c84281490810074809f0084908100804b5ce4fd38600001382100a0480d56ec4e800020"
+    },
+    {
+      "address": "005bb998",
+      "size": 16,
+      "purpose": "device current and target scalar getters",
+      "sha256": "179c42048a48bebc5566f1bcab43f5fd503b916c8d0de26fd13ccca2edece245",
+      "bytes_hex": "c02301904e800020c02301984e800020"
+    },
+    {
+      "address": "005bb9a8",
+      "size": 184,
+      "purpose": "guarded local device target request",
+      "sha256": "0e55088bee5c0459a6950f495ceb91e190c6768fa8f7b2c4c2fc4f6f1ac452c3",
+      "bytes_hex": "7c0802a63181fff8487dd12d487dd175f821ff81f8010090607f00003c6001a2ffe00890388000013063113880bf001c54a6edba54a506fe7c8428307c63302e7c6320382c03000041820064c03f0078c05f02d848001b752c0300004182005063e30000fc20f89038a000004bffe9f5809f03f0807f0060308400012c03ffff909f03f041820014fc20f89038c00000809f00144bee60e5807f001c2c03ffff4182000c807f00144bc2b8dd382100803181fff8487dd11d"
+    },
+    {
+      "address": "005bd564",
+      "size": 56,
+      "purpose": "scalar acceptance thresholds and predicate",
+      "sha256": "510bbfc9447ca56ec9b02f28e5b2373a09ba039c70c20dc7f2c25189e9071524",
+      "bytes_hex": "3f7fbe773a83126f600000003c80005c386000003884d564c0640000fc0118004cc0138241860014c0240004fc0208004181000838600001"
+    },
+    {
+      "address": "005ba408",
+      "size": 776,
+      "purpose": "target clamp/store and device notification",
+      "sha256": "51d02d2d2437ce5a21076030b903bb49a301eb62e4ca0404bc9c06ec1d0b1aad",
+      "bytes_hex": "7c0802a63181fff0487de6c1487de711f821ff31f80100e03c800040388486b8607f000054be063ec0440000c3e40004fc21106ec3df01982c1e0000ec41f828ffe20feed3ff01984182002833bf03fcd3ff019063a300004802a1a92c0300004182001063a30000c03f01904802a3cdefdff0283c60004038a00000386386b860a40000c3e30008ffc0f210fc1ef8004cc113824186000838a000012c050000408200cc3c60018980df00007cc56e7054a774be80636d5060e703ff7ce528388063000054a53032811f00047c63281454c504fe78630020394000037d4903a680e300307ca539d680e30010806300347ce728146025000078e90020812900087d2318387ce338107ce740149085008030a500044200fff83c80018e90c1007430a7003c9101007833a1008080df000878a50020306100748084eeec90c1007c63a60000808400004bbe04d13ca0018e63e3000063a4000038c0000038e0000180a5eef080a500004bc406ed2c1e0000408200fcfc1ef800418000f43c600189809f00007c856e70548404fe54a674be80636d5060c603ff7cc528388063000054a530327c63281480bf00047863002080c300307c8431d680c30010806300347c8620147886002080c600087cc318387c6320107c63281478630020c0230304fc01f8004cc013824186007c4bb756d9809f02bc907f029c306400012c030000418200643ca001897c836e70548404fe546674be80a56d5060c603ff7cc318385463303280a500007c65181480bf02c07863002080c300307c8431d680c30010806300347c8620147886002080c600087cc318387c6320107c632814786300204bc37e9538600001987f0298fc1ef800418000883c6001a2809f001c3ca0018f3063d9e0548404fe80c3000c7c8431d680c3000880a523283061008c7cc62014809f001478dc002083a500004bb8141d60680000306100706384000063a5000038c0000038e000004bb82041806100702c03ffff418200244bb81631c03f0190d0230000c03f01989bc30008d0230004806100704bb815e9382100d03181fff0487de465487de4c8"
+    },
+    {
+      "address": "002031c0",
+      "size": 448,
+      "purpose": "evaluate bound authored position provider",
+      "sha256": "c58b87228180780196a3101723e61901c62177b6859295700b35a9ab32ae7365",
+      "bytes_hex": "7c0802a648b9583df821ff01f8010110607a000060ea000060d800003bc00000611b000080fa0038609f0000839a000060b9000080da000463dd00002c070000814a00004182000c7fba381433bd00383ca001897f846e7060c30000548674be80a56d5060c603ff7cc42038578604fe5484303280a500007bbd00207c8520147884002030e1008480a400307ca629d680c40010812400347ca628146306000078a80020308100808168000891410080310100887d6948387ca928107f851814634300007b9c0020638500004bfffdb181610088814100847c0a58004181017c9bc100a03c600189809a00287c856e70548404fe54a674be80636d5060c603ff7cc5283880e3000054a530327ca7281478a50020637600007d5b07b480c500307c8431d680c5001080a500347c8620147886002032e1008c56d6063e80c600087cc528387c8520109081008c809a002c806300007c856e7054a674be60c603ff7cc5283880da003054a530327c632814548504fe7863002080e300307ca539d680e30010806300347ca7281478a7002080e70008908100947ce3183890c100987c6328107c63301490610090807a00349061009c7c9ef8007c1b58004c412342"
+    },
+    {
+      "address": "00202d68",
+      "size": 724,
+      "purpose": "position-provider row transform composition; unsupported LVLX preserved",
+      "sha256": "e184123ff49a6556eb13fa7aca06e8834147c56400be8fda5e1af05514fab965",
+      "bytes_hex": "7c0802a648b95c91f821fef1f8010120380100a07fe001ce3d600000613f000060dd00003b4000005546063e60fe000083210184635700008128003c609c0000607b000080a500102c8600002c0900004182000c7ee8481432f7003c7c65e1d67f17181432f800107b1800207af700204086001c63c30000809800107c8407b44bffa8012c0300004182023813e0038c3ac000103aa000203880003063e3000057a5063e7fe0c9ce7ff6c9ce3b4000017ff5c9ce30c100707fe4c9ce809800147c8407b44808d65130770020388000703cc001c138e05df03d00013e7c4018ce7c6408ce3c60010a3880770010831a8c39405db03d20013e39605e007ca418ce10e4f92e388082e010c22c043c60013e7d35c0ce3ca001c11103f9ae7d4430ce7d6718ce3c80013e38605dc07c0a40ce1184fa6e1023182b10e7504a11431aeb3cc0013e38e05de01160428c11a1428c1102428c390000803d40013e116b680a7dab48ce7dc320ce11a94b6b10e7f9ae11e633ab3d20013e11c31bab38605e1010c6302b114afb6e11a1fbee3c8000027c2730ce39605e30388410e0110b400a7d6808ce3cc0013e7de348ce38e05e201023186b390081d010094beb7de0240e7e2b50ce10ce69af11a07a8c1001f82e7c2730ce1108f8ee10631c6b1129486b102a6cc47dc828ce12035a8c1063fa6e112a0baa1084f9ae1043128c3061009010c7400a10ec480a11006cc41050f8ae1121038c63c40000110043aa11204b4a1086200a10c7400a10e9596a1084200a1066184a10842c047c76c9ce1084fc2e7c6828ce10842c041087200a104410ea7c55c9ce92f900004bff83fd806100903c8001897c656e7054a674be80846d5060c603ff7cc52838546604fe8084000054a530327c8428147884002080a400307ca629d680c40010808400347ca6281478a6002080c60008907900307cc42038939900387c6428107c63d8109079003463430000380000a07fe100ce3821011048b95a14"
+    },
+    {
+      "address": "00202a54",
+      "size": 156,
+      "purpose": "position fallback reads entity transform state",
+      "sha256": "4f64e422e30f1c85af39ae2da74059400ee15f63d88d0434009b6a56139aafd2",
+      "bytes_hex": "1040038c38e00010390000203d2001a238c000303129d9e0548a04fe7c4019ce7c4719ce3d6001897c4819ce3d80feed7c4619ce316b7d2080c9000c7cca31d680e90008394000b07cc7301430e3001078c9002030c900a07c4030ce38c000007c4039ce7c4a48ce54a7063e916300006185f00d7c4819ce2c0700004182000c3ca0f00d60a5feed9083003090c3003490a300384e80002060000000"
+    },
+    {
+      "address": "0013ae68",
+      "size": 224,
+      "purpose": "construct spatial query geometry",
+      "sha256": "fa5b88b0e2ef91084f182f36fbf6e8e4d8f3c3ae952cdc24436c2a1537ad9679",
+      "bytes_hex": "1041038c30a300103cc0010a7c6020ce38e077001040134a7c6029ce7c6020ce7c8730ce38a000201042192a7c4519ce4e8000204e800020988300304e8000207c0802a648c5db79f821ff81f8010090606500006083000060a400003be0000080a300642c05ffff418200cc80a3000454a6cffe2c060000408200bc54a5f7fe2c050000408200b080a3002c30a500012c050000408200a030a3004030c400101040038c7c6028ce7c8030ce10a3204a1063200a109f038c10a5116e104310ee10602a8c10c12a8c10a22a8c1043128c1063300a1063280a104219c610422486"
+    },
+    {
+      "address": "0013b668",
+      "size": 512,
+      "purpose": "spatial query consumer; unsupported LVLX preserved",
+      "sha256": "2a01732369f4e3f277f3213721a32a7f4c4dea995759a4c0b95a14775516cd7f",
+      "bytes_hex": "7c0802a648c5d3ad7c2b0b783d80fffe618c95e07c21616af80b00103be001f83ca000147fe1f814607d000063e300003b85b660609e0000489d1ec53860000030bd001090610070906100747c4028ce7c60e40e1043128c10601a8c3381007810421dc6409a006863e30000309d0020638600003101007038e00060312100744bffd92980a100702c030000418100102c03ffff40810044480000102c0300014081002c4800003463a30000638400007ca507b463c600004bfffa8963a3000063c400004bfff9d14800001063a3000063c400004bfff86d63e3000048f311fde96100007d615b7848c5d318f821ff917c0802a6f80100803c6001a23063d8c04bef03f93c6001a23063d8404bef03ed3c6001a23063d7c04bef03e1e80100807c0803a6382100704e8000203c8001a23c6001a23ca001a238e000003084d8403063d7c038c0ffff3d0001a290e5d7b490e4001430a8d8c090e3001490c3003098e3003c90c4003098e4003c90e5001490c5003098e5003c4e800020600000003c80018980a300007ca66e7054a504fe54c774be80846d5060e703ff7ce630388084000054c63032806300047c8430147884002080c400307ca531d680c40010808400347ca6281478a6002080c600087cc420387c8428107c641814786300204e80002030a300107c4020ce38e0001038c000207c4029ce7c4720ce7c4619ce"
+    },
+    {
+      "address": "0012fccc",
+      "size": 32,
+      "purpose": "hold value conversion wrapper",
+      "sha256": "beaabdd35939e3833b3698fb79dcd00b95f504208def63dd29ca75c9e2656223",
+      "bytes_hex": "f821ff917c0802a6f80100804818a8c1e80100807c0803a6382100704e800020"
+    },
+    {
+      "address": "002ba598",
+      "size": 68,
+      "purpose": "hold conversion uses native clock scale",
+      "sha256": "2705bf6f21ccc60dbfbd83208f569d472a43504599b6022a5e170f936c0e39ee",
+      "bytes_hex": "f821ffc13c6001ab80636710806300047c6307b4f861fff0c841fff0fc40169cfc401018ec2100b2fc20081cd8210030e86100305463003e7c6307b4382100404e800020"
+    }
+  ],
+  "native_export": {
+    "path": "captures/ps3/analysis/20261009-winter-door/winters-run-arena-door-proximity-native.txt",
+    "sha256": "4038e367ecbb97afc3e324d0951fc36d60e0f6c6264f7883a94ed1d77a7421dd"
+  },
+  "controls": "Static immutable package/ELF reads only; no emulator controls, guest calls/writes, server edits or sensor publication."
+}

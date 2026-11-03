@@ -29,16 +29,19 @@ func loadRuntimeItemStates(ctx context.Context, store *db.Store, cid string, ite
 		}
 		state := RuntimeItemState{Key: key, RawKind: uint16(i.RawBAPKind), MetadataState: 1, Talents: investment.InitialTalentState(uint16(i.RawBAPKind))}
 		state.Talents.ItemLevel = i.PowerLevel
-		for n := range state.ObjectiveSelectors {
-			state.ObjectiveSelectors[n] = -1
+		for n := range state.ValueSelectors {
+			state.ValueSelectors[n] = -1
 		}
-		// Definition indices, not progress or packed-byte replay fragments.
+		// Installed value selectors, distinct from the objective-definition
+		// references in the item's other component. The native journal resolves its
+		// installed definitions and reads positional root.6 counters; the consumer
+		// of this transmitted root.5 vector remains unresolved.
 		if d, ok := investment.QuestByRawKind(uint16(i.RawBAPKind)); ok {
-			if len(d.Objectives) > len(state.ObjectiveSelectors) {
+			if len(d.Objectives) > len(state.ValueSelectors) {
 				return nil, fmt.Errorf("too many objectives for item %04x", i.RawBAPKind)
 			}
 			for n, objective := range d.Objectives {
-				state.ObjectiveSelectors[n] = objective.Selector
+				state.ValueSelectors[n] = objective.Selector
 			}
 		}
 		states[key] = state

@@ -8,6 +8,32 @@ hardware request (frame78638 in
 `0385918071800000003518f33e80` means vendor17, sale113,
 timestamp `6a31e67d`. A timestamp is not a proven unique purchase identifier.
 
+An ordinary current Rahool observation independently joins Sale 113 to a
+readable Leg Armor Engram cost of 1/1, the actual `0385` request, committed
+consumption/grant and a unique new Agema Type 1 tooltip. The input is a disclosed
+test engram prepared through `Store.GrantItem`. Separate reviews of the same
+originals associate native Vendor 17 with the visibly approached Master
+Rahool/Cryptarch and typed `CostKind = 0x87af` with this displayed and consumed
+Leg Armor Engram. `CostKind` is a local policy member, not another `0385`
+operand. These observations do not isolate selectors or prove other addresses,
+NPC GUID/table mapping, quantity/eligibility policies or retail probabilities. See the
+[Sale review](../progress_logs/2026-10-26-visual-semantics/equipment/cryptarch-sale-root-independent-review001.json),
+[Vendor review](../progress_logs/2026-10-26-visual-semantics/equipment/cryptarch-vendor-root-independent-review001.json),
+and [CostKind review](../progress_logs/2026-10-26-visual-semantics/equipment/cryptarch-cost-kind-root-independent-review001.json).
+
+Character progression slot 13 carries the `faction_cryptarch` three-value tuple
+with definition index 126. An isolated current-value `0 → 1500 → 0` publication
+left Rahool's Reputation Details as the same descriptive popup, including an
+ordinary close/reopen. No numeric reputation widget or field irrelevance was
+established. The native progression supplier resolves this tuple layout and
+derives rank/progress outputs, but the exact Rahool widget binding remains open;
+see the [scoped review](../progress_logs/2026-10-26-visual-semantics/equipment/character-progression-values-root-independent-review001.json)
+and [source boundary](../progress_logs/2026-10-26-visual-semantics/equipment/re-character-progression-values-001/widget-caller-input-source-followup005.json).
+The common screen's special data-object accessors delegate through an already
+installed object at `+0x88`; its constructor clears that pointer. The
+[bounded constructor/accessor/update trace](../progress_logs/2026-10-26-visual-semantics/equipment/re-character-progression-values-001/rahool-screen-data-object-source013.json)
+does not identify the initializer or the active rank-model receiver.
+
 The active vendor table maps Rahool17 to `80a633c4` (public4269570979) and the
 Reef cryptarch37 to `80a633d8` (public1303406887). Each has148 engram sales.
 Vendor rows contain the `808016df` sale array (stride84); each supported sale

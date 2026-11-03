@@ -1,0 +1,239 @@
+{
+  "case": "P02-short-rate-007",
+  "date": "2026-10-26",
+  "semantic_ids": [
+    "ActivityTimerState.Rate"
+  ],
+  "ast_ids": [
+    "sym_0819fb5b37121ef7f09e8cc9"
+  ],
+  "status": "verified-causal-scoped; root review pending",
+  "claim": "Direct F32 objective Timer.Rate changes elapsed-time extrapolation: 2 decreases faster than restored1; 0 displays stored RemainingTicks unchanged; restoring1 returns the aged countdown.",
+  "scope": "Only installed native F32 schema80802a1b Timer child. No F17, object-timer, hard-wipe, lifecycle-duration, negative-rate, clamp or exact frame-clock calibration claim.",
+  "fixture": {
+    "server_sha256": "99d9f49d779f0de08a33ce9f6cff777da6724fec8e49b297ca17a35d250fb15f",
+    "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "session": "activity-587ba31a-e333-4702-b35f-20ce12ebebb5",
+    "current": {
+      "Ordinal": 56,
+      "Hash": 782826392,
+      "Index": 56,
+      "Kind": 1,
+      "Mode": 0
+    },
+    "epoch": 0,
+    "db": "presentation/server/server-rate-007.sqlite",
+    "db_initial_sha256": "497f4a4d079f634c9bb642f51ec8f40aad160cb8d553b2b1164e7129fabe960f",
+    "progression": "disclosed unearned access slots42/527 only; level2 Light8 Titan",
+    "timer": {
+      "Running": true,
+      "MinElapsedTicks": 0,
+      "MaxElapsedTicks": 2400,
+      "ElapsedTicks": 0,
+      "RemainingTicks": 1200,
+      "SampleTick": 570,
+      "Rate": 1
+    },
+    "ShowTimer": true,
+    "assists": "no vitality/super or authoritative mission progress writes; typed timer qualification and one-field visual diagnostic only"
+  },
+  "movement": {
+    "measured_walk_metres": 1.002473882518052,
+    "observed_jump_height_metres": 1.2577247619628906,
+    "same_owner_uuid": true,
+    "return_and_landing_observed": true,
+    "idle_prevention_claim": false
+  },
+  "contrasts": [
+    {
+      "rate": 2,
+      "times": [
+        "1:47",
+        "1:42",
+        "1:38"
+      ],
+      "capture_completion_unix": [
+        1793070613.7000144,
+        1793070615.7000015,
+        1793070617.647989
+      ],
+      "interpretation": "faster decreasing display, about twice rate1; integer digits and capture windows limit exact slope"
+    },
+    {
+      "rate": 1,
+      "restore_after": 2,
+      "time": "1:46"
+    },
+    {
+      "rate": 0,
+      "times": [
+        "2:00",
+        "2:00",
+        "2:00"
+      ],
+      "interpretation": "stored1200 ticks displayed; does not pause at the prior1:46 display"
+    },
+    {
+      "rate": 1,
+      "restore_after": 0,
+      "time": "1:35"
+    }
+  ],
+  "native_proof": {
+    "file": "presentation/P02-rate007-actual-native-deltas.json",
+    "sha256": "25b5d3fb72c4652a579a26283f31d65a6b5aa274baeb40876db888635b09cf67",
+    "schema": "80802a1b after2 authority wrapper bits",
+    "rate_native_path": "$[3].value[6].value",
+    "raw_f32_values": [
+      1065353216,
+      1073741824,
+      0
+    ],
+    "joined_frames": [
+      526,
+      536,
+      554,
+      566,
+      587,
+      597
+    ],
+    "sole_rate_delta": true,
+    "qualification_equals_both_restored_records": true,
+    "final_cleanup": "explicit ShowTimer=false; only $[4].value1\u21920",
+    "hash_conventions": "presentation/wire-payload-conventions.md"
+  },
+  "original_media_host": "epyc2",
+  "original_media_root": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client",
+  "frames": [
+    {
+      "kind": "capture",
+      "time_unix": 1793070610.2503848,
+      "case_id": "P02-short-rate-007",
+      "stage": "A1",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-short-rate-007.A1.png",
+      "sha256": "e97406893e4ef153040fc8559fa21d4c2743d460cc6fafdecde4f11eb4f60330",
+      "capture_started_unix": 1793070609.0572815,
+      "file_completion_unix": 1793070610.160037,
+      "visual_status": "pending_offline_review",
+      "displayed_time": null,
+      "review": "initial heading still visible; no digit baseline"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793070613.7721262,
+      "case_id": "P02-short-rate-007-B2",
+      "stage": "t2",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-short-rate-007-B2.t2.png",
+      "sha256": "5003c8b2f33c71c23f8a204bbba7ad5f31d24a6fec77cd71b20405a35879da13",
+      "capture_started_unix": 1793070612.5543888,
+      "file_completion_unix": 1793070613.7000144,
+      "visual_status": "pending_offline_review",
+      "displayed_time": "1:47",
+      "review": "timer digits reviewed in original full frame and native-resolution crop"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793070615.799231,
+      "case_id": "P02-short-rate-007-B2",
+      "stage": "t4",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-short-rate-007-B2.t4.png",
+      "sha256": "cb3f62cf2cf1c5ca5cdb4d7802dddc7e756f50cd2cf1a53484eb9fff60640e2f",
+      "capture_started_unix": 1793070614.554334,
+      "file_completion_unix": 1793070615.7000015,
+      "visual_status": "pending_offline_review",
+      "displayed_time": "1:42",
+      "review": "timer digits reviewed in original full frame and native-resolution crop"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793070617.7468796,
+      "case_id": "P02-short-rate-007-B2",
+      "stage": "t6",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-short-rate-007-B2.t6.png",
+      "sha256": "0dc5dbc64af38daa7d8e584b4134c9646aff0e1547476540d0956356143ba991",
+      "capture_started_unix": 1793070616.5543473,
+      "file_completion_unix": 1793070617.647989,
+      "visual_status": "pending_offline_review",
+      "displayed_time": "1:38",
+      "review": "timer digits reviewed in original full frame and native-resolution crop"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793070621.3602529,
+      "case_id": "P02-short-rate-007-Aafter2",
+      "stage": "restored",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-short-rate-007-Aafter2.restored.png",
+      "sha256": "a5981155b19d07489bc102630f6ba37ce0332922c1339464107fdf940bed51d2",
+      "capture_started_unix": 1793070620.0409284,
+      "file_completion_unix": 1793070621.2239661,
+      "visual_status": "pending_offline_review",
+      "displayed_time": "1:46",
+      "review": "timer digits reviewed in original full frame and native-resolution crop"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793070624.7556562,
+      "case_id": "P02-short-rate-007-B0",
+      "stage": "t2",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-short-rate-007-B0.t2.png",
+      "sha256": "030afaf8807e8844a95096fba1be4f6f1f324ae23f75b2e7f3c0273c7c05a79d",
+      "capture_started_unix": 1793070623.5234194,
+      "file_completion_unix": 1793070624.6719441,
+      "visual_status": "pending_offline_review",
+      "displayed_time": "2:00",
+      "review": "timer digits reviewed in original full frame and native-resolution crop"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793070626.7334507,
+      "case_id": "P02-short-rate-007-B0",
+      "stage": "t4",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-short-rate-007-B0.t4.png",
+      "sha256": "e9e148e92be2ff227c194b796321cb7f89c2ea44464b6763279c8738162712fb",
+      "capture_started_unix": 1793070625.5234942,
+      "file_completion_unix": 1793070626.6559315,
+      "visual_status": "pending_offline_review",
+      "displayed_time": "2:00",
+      "review": "timer digits reviewed in original full frame and native-resolution crop"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793070628.887448,
+      "case_id": "P02-short-rate-007-B0",
+      "stage": "t6",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-short-rate-007-B0.t6.png",
+      "sha256": "aecebb06d2eb2d190bbf1fe5ac7227e690c9b32ed83d2753c5c0fa006b02977f",
+      "capture_started_unix": 1793070627.5232928,
+      "file_completion_unix": 1793070628.6759186,
+      "visual_status": "pending_offline_review",
+      "displayed_time": "2:00",
+      "review": "timer digits reviewed in original full frame and native-resolution crop"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793070632.4809093,
+      "case_id": "P02-short-rate-007-Aafter0",
+      "stage": "restored",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-short-rate-007-Aafter0.restored.png",
+      "sha256": "18cf91e72a76ddc9fc7b2a6a1d77d22a740155fb0b7e9d926382116e1b8df824",
+      "capture_started_unix": 1793070631.0475252,
+      "file_completion_unix": 1793070632.4038947,
+      "visual_status": "pending_offline_review",
+      "displayed_time": "1:35",
+      "review": "timer digits reviewed in original full frame and native-resolution crop"
+    }
+  ],
+  "provenance": [
+    "presentation/P02-rate007-batch.jsonl",
+    "presentation/P02-rate007-receipts.jsonl",
+    "presentation/next-short-batch.py.tmpl"
+  ],
+  "limits": [
+    "A1 was captured before heading-to-timer transition settled and is excluded as digit baseline.",
+    "Sustained scene lighting/VFX artifact appears in mid-batch frames, but timer digits are legible and numeric UI deltas are independently joined to sole-field wire changes.",
+    "Capture timestamps bound a screenshot command window, not an exact native render timestamp.",
+    "Diagnostic timer state is reconstructed, not naturally earned mission progress."
+  ],
+  "teardown": "batch finally cleared pad, stopped owned RPCS3 and stopped owned server; server Running=false independently checked"
+}

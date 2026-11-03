@@ -1,0 +1,179 @@
+{
+  "status": "passed offline full host batch",
+  "script_sha256": "393ac41652f7c7bc37373a0c0ee9e55e442ab5ae5ae5b83ab3ffbdc5c5cb173e",
+  "captured_fixture": "B8-AUTHORITY-BEFORE-001.json",
+  "real_subprocesses_or_writes": 0,
+  "requests": [
+    {
+      "scope": "activity",
+      "domain": "hard_wipe",
+      "expected_session_id": "offline-session",
+      "catalog": "devils-lair",
+      "registry": 1200013536,
+      "family": 34,
+      "sensor_name": "hard_wipe_globals",
+      "action": "inspect",
+      "case_id": "B9-AUTHORITY-BEFORE-001"
+    },
+    {
+      "scope": "activity",
+      "domain": "hard_wipe",
+      "expected_session_id": "offline-session",
+      "catalog": "devils-lair",
+      "registry": 1200013536,
+      "family": 34,
+      "sensor_name": "hard_wipe_globals",
+      "action": "capture",
+      "case_id": "B9-A-false-CAPTURE-001",
+      "baseline_id": "B9-A-false"
+    },
+    {
+      "scope": "activity",
+      "domain": "hard_wipe",
+      "expected_session_id": "offline-session",
+      "catalog": "devils-lair",
+      "registry": 1200013536,
+      "family": 34,
+      "sensor_name": "hard_wipe_globals",
+      "action": "set_restriction",
+      "case_id": "B9-A-false-WRITE-001",
+      "baseline_id": "B9-A-false",
+      "parameters": {
+        "expected_restricted": true,
+        "desired_restricted": false,
+        "expected_lifetime_sha256": "df37ea3d44a49b19538884d9d90f9d420ce347402d0d5d88d8b582a357078c69",
+        "hold_milliseconds": 30000
+      }
+    },
+    {
+      "scope": "activity",
+      "domain": "hard_wipe",
+      "expected_session_id": "offline-session",
+      "catalog": "devils-lair",
+      "registry": 1200013536,
+      "family": 34,
+      "sensor_name": "hard_wipe_globals",
+      "action": "capture",
+      "case_id": "B9-B-true-CAPTURE-001",
+      "baseline_id": "B9-B-true"
+    },
+    {
+      "scope": "activity",
+      "domain": "hard_wipe",
+      "expected_session_id": "offline-session",
+      "catalog": "devils-lair",
+      "registry": 1200013536,
+      "family": 34,
+      "sensor_name": "hard_wipe_globals",
+      "action": "set_restriction",
+      "case_id": "B9-B-true-WRITE-001",
+      "baseline_id": "B9-B-true",
+      "parameters": {
+        "expected_restricted": false,
+        "desired_restricted": true,
+        "expected_lifetime_sha256": "df37ea3d44a49b19538884d9d90f9d420ce347402d0d5d88d8b582a357078c69",
+        "hold_milliseconds": 30000
+      }
+    },
+    {
+      "scope": "activity",
+      "domain": "hard_wipe",
+      "expected_session_id": "offline-session",
+      "catalog": "devils-lair",
+      "registry": 1200013536,
+      "family": 34,
+      "sensor_name": "hard_wipe_globals",
+      "action": "capture",
+      "case_id": "B9-C-false-CAPTURE-001",
+      "baseline_id": "B9-C-false"
+    },
+    {
+      "scope": "activity",
+      "domain": "hard_wipe",
+      "expected_session_id": "offline-session",
+      "catalog": "devils-lair",
+      "registry": 1200013536,
+      "family": 34,
+      "sensor_name": "hard_wipe_globals",
+      "action": "set_restriction",
+      "case_id": "B9-C-false-WRITE-001",
+      "baseline_id": "B9-C-false",
+      "parameters": {
+        "expected_restricted": true,
+        "desired_restricted": false,
+        "expected_lifetime_sha256": "df37ea3d44a49b19538884d9d90f9d420ce347402d0d5d88d8b582a357078c69",
+        "hold_milliseconds": 30000
+      }
+    },
+    {
+      "scope": "activity",
+      "domain": "hard_wipe",
+      "expected_session_id": "offline-session",
+      "catalog": "devils-lair",
+      "registry": 1200013536,
+      "family": 34,
+      "sensor_name": "hard_wipe_globals",
+      "action": "capture",
+      "case_id": "B9-D-policy-restored-CAPTURE-001",
+      "baseline_id": "B9-D-policy-restored"
+    },
+    {
+      "scope": "activity",
+      "domain": "hard_wipe",
+      "expected_session_id": "offline-session",
+      "catalog": "devils-lair",
+      "registry": 1200013536,
+      "family": 34,
+      "sensor_name": "hard_wipe_globals",
+      "action": "clear_restriction",
+      "case_id": "B9-D-policy-restored-WRITE-001",
+      "baseline_id": "B9-D-policy-restored",
+      "parameters": {
+        "expected_restricted": false,
+        "desired_restricted": true,
+        "expected_lifetime_sha256": "df37ea3d44a49b19538884d9d90f9d420ce347402d0d5d88d8b582a357078c69",
+        "hold_milliseconds": 0
+      }
+    },
+    {
+      "scope": "activity",
+      "domain": "hard_wipe",
+      "expected_session_id": "offline-session",
+      "catalog": "devils-lair",
+      "registry": 1200013536,
+      "family": 34,
+      "sensor_name": "hard_wipe_globals",
+      "action": "inspect",
+      "case_id": "B9-AUTHORITY-AFTER-001"
+    }
+  ],
+  "tapes": [
+    {
+      "phase": "S-policy-true",
+      "restricted": 1,
+      "frames": 2
+    },
+    {
+      "phase": "A-false",
+      "restricted": 0,
+      "frames": 4
+    },
+    {
+      "phase": "B-true",
+      "restricted": 1,
+      "frames": 4
+    },
+    {
+      "phase": "C-false",
+      "restricted": 0,
+      "frames": 4
+    },
+    {
+      "phase": "D-policy-restored",
+      "restricted": 1,
+      "frames": 2
+    }
+  ],
+  "ordinary_policy_restored": true,
+  "note": "Existing frozen typed lifetime/F34 used; file requests and controller/tape subprocesses stubbed. Entire host serialization/decode/clear/completion path executed."
+}

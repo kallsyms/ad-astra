@@ -1,0 +1,212 @@
+{
+  "id": "participation-final-byte-neutral-name006",
+  "status": "focused-validation-passed-awaiting-root-source-review",
+  "source_ids": [
+    "sym_d82bf9ea499862065f9ce6f1",
+    "sym_52fa2f41f949f9081be48b31"
+  ],
+  "current_symbols": [
+    "bapwire.ParticipationRoster.Unknown3D9",
+    "bap.ActivityParticipationReport.Unknown3D9"
+  ],
+  "legacy_json": "Ready",
+  "scope": "Withdraw unsupported readiness naming while preserving the optional signed8 native field and existing diagnostic0/1 bool projection. Native meaning/predicate remains unknown.",
+  "reason": "Independent historical naming rationale is only temporal root.1.1.6 changes0\u21921 after preparation529; that run still preceded player-ready. Production code only preserves/echoes/clears the signed byte. Standalone0/1 projection is diagnostic/test-only, not an independent native readiness predicate. Prior004/005 copy and receiver-binding limits remain.",
+  "compatibility": {
+    "seven_existing_files_mechanically_reverse_byte_exact": true,
+    "all_wire_values_and_biases_unchanged": true,
+    "full_signed8_storage_not_restricted_to_bool": true,
+    "diagnostic_subset_still_only_0_or_1": true,
+    "diagnostic_API_not_deleted": true,
+    "no_native_or_visual_promotion": true,
+    "frozen_case_source_IDs_held": true
+  },
+  "native_evidence": {
+    "schema": "80801927",
+    "field": 6,
+    "native_offset": "3d9",
+    "has_presence": true,
+    "type_id": 3,
+    "wire_bits": 8,
+    "bias": 128,
+    "original_reports": [
+      [
+        431,
+        0
+      ],
+      [
+        456,
+        0
+      ],
+      [
+        472,
+        0
+      ],
+      [
+        529,
+        1
+      ],
+      [
+        609,
+        1
+      ]
+    ],
+    "whole_original_extent": "Each original C02be body19204bits+4zero padding; token excluded.",
+    "independent_signed_code_domain_checked": 256,
+    "literal_test_cases": [
+      "-128=0200",
+      "-1=02fe",
+      "0=0300",
+      "1=0302",
+      "127=03fe"
+    ],
+    "not_claimed": "No new assigning predicate, nativeBoolean, readiness/loading/member-ready widget or visual result."
+  },
+  "tests": {
+    "host": "epyc2",
+    "GOMAXPROCS": 2,
+    "parallel": 2,
+    "passed_top_level": 7,
+    "passed_including_subtests": 14,
+    "passed_tests": [
+      "TestParticipationUnknown3D9PreservesSignedWireAndLegacyJSON/-128",
+      "TestParticipationUnknown3D9PreservesSignedWireAndLegacyJSON/-1",
+      "TestParticipationUnknown3D9PreservesSignedWireAndLegacyJSON/0",
+      "TestParticipationUnknown3D9PreservesSignedWireAndLegacyJSON/1",
+      "TestParticipationUnknown3D9PreservesSignedWireAndLegacyJSON/127",
+      "TestParticipationUnknown3D9PreservesSignedWireAndLegacyJSON",
+      "TestParticipationFinalByteDoesNotPublishActivityCompletion",
+      "TestParticipationRejectsTruncation",
+      "TestSessionMemberSlotsPreserveLegacyJSON/JoinPolicy",
+      "TestSessionMemberSlotsPreserveLegacyJSON/ActivityParticipationReport",
+      "TestSessionMemberSlotsPreserveLegacyJSON",
+      "TestActivityResourcesPrepareCurrentSelectionAndRejectRetiredCallbacks",
+      "TestActivityPreparationRetriesAndBindsLatestOwnedConnection",
+      "TestAuxiliaryActivityJoinsCannotReplacePrimaryBindings"
+    ],
+    "scope": "Frozen presentation2549 current-input snapshot plus8 exact Ready naming/test inputs, explicitly excluding the in-flight cinematic reconnect fix. No full-suite/globalCI claim.",
+    "base": "/home/nickgregory/d1-env-cinematic-revision048-migration",
+    "prior_overlay": "/tmp/d1-presentation-unknown43d4-rename001/overlay013.json",
+    "own_overlay": "/tmp/d1-participation-byte006/overlay006.json",
+    "own_overlay_sha256": "87a2d9ab450322ed6f98994ec26674bc7550179f564cb5caa728e1979349d5ea",
+    "selected_inputs": 36,
+    "own_new_override_inputs": 8,
+    "Go_slot_released": true
+  },
+  "proposed_owner_mapping": [
+    {
+      "pointer": "presentation/inventory.json#/fields/168",
+      "source_id": "sym_d82bf9ea499862065f9ce6f1",
+      "prior_id": "ParticipationRoster.Ready",
+      "current_symbol": "bapwire.ParticipationRoster.Unknown3D9",
+      "dynamic_status": "not_run held",
+      "disposition": "Unknown native semantics, original source-binding/transport roles retained."
+    },
+    {
+      "pointer": "presentation/inventory.json#/fields/146",
+      "source_id": "sym_52fa2f41f949f9081be48b31",
+      "prior_id": "ActivityParticipationReport.Ready",
+      "current_symbol": "bap.ActivityParticipationReport.Unknown3D9",
+      "dynamic_status": "not_run held",
+      "disposition": "Unknown semantic meaning; diagnostic0/1 subset only."
+    }
+  ],
+  "boolean_alternatives_metadata": "Existing enum_values183/184 retain frozen IDs/raw false/true and not_run; link current diagnostic field name only, and state no independent native Boolean/readiness assertion. No new values/IDs or visual pass.",
+  "current_source_pins": [
+    {
+      "path": "internal/bapwire/resource_lifecycle.go",
+      "bytes": 12284,
+      "sha256": "066e5160fe3610e698cfcfedd4a6452cbedd157393750caf01903a2918139836"
+    },
+    {
+      "path": "v2/internal/bap/participation_state.go",
+      "bytes": 4032,
+      "sha256": "f481f60fe7733198e76701c01e18d13645a2a930e560d71e55b629fac0db268e"
+    },
+    {
+      "path": "v2/internal/bap/activity_resource_state.go",
+      "bytes": 16680,
+      "sha256": "38e82d628d40b65e8c91d4a02cbc54ff84bf6ce4f8bf031b3124f5ea7a9eb523"
+    },
+    {
+      "path": "v2/internal/bap/activity_participation.go",
+      "bytes": 2496,
+      "sha256": "5651e9bc92e7f78a0cb5ca3b30b2017f951d20f32b0ff7db382abc1bf4f3f95f"
+    },
+    {
+      "path": "v2/internal/bap/activity_participation_test.go",
+      "bytes": 1975,
+      "sha256": "54bc438cba16437baf61a3778561eccf88fe1f3798ac21489a25dc1e9e6c437f"
+    },
+    {
+      "path": "v2/internal/bap/activity_completion_publication_test.go",
+      "bytes": 9694,
+      "sha256": "3293b5d815ca5358960aa0fe20823a40596eae60e4d338108059b33238b97843"
+    },
+    {
+      "path": "v2/internal/bap/resource_lifecycle_test.go",
+      "bytes": 14578,
+      "sha256": "22c1697543464f0b72a9b39358548b381a8e73844ecc45ce2cd3a5849dc83dc2"
+    },
+    {
+      "path": "internal/bapwire/participation_roster_byte_test.go",
+      "bytes": 1819,
+      "sha256": "7f11946805ea4ea3e2052892a6e9e36c729f3ed13d2beb2063f24aa7fd6323fc"
+    }
+  ],
+  "evidence_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/participation-final-byte006/source-name-assessment006.json",
+      "bytes": 5337,
+      "sha256": "dc34ee51dd20ea6f1deefaf3596ee05a4ffaf20dde358094b707bbf4985c3f2a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/participation-final-byte006/native-byte-decode006.json",
+      "bytes": 2348,
+      "sha256": "0a699d71e9353668307a8d5ea28feeac2c73d7f8dc54ed86ad62fca1c83ad2d7"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/participation-final-byte006/decode_byte006.py",
+      "bytes": 3197,
+      "sha256": "fd10d2d26c75951c4bfec6041fdca287f88fb45e60ff662f09703317293e6906"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/participation-final-byte006/mechanical-compatibility006.json",
+      "bytes": 2344,
+      "sha256": "7ac173f05469c77a19031df948ebb083e3c528307f018fd40026db72417df664"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/participation-final-byte006/naming006.patch",
+      "bytes": 10029,
+      "sha256": "6d57b85773b12b44c8e32283b1c733104d72d9121f3e147d8d941c55fbe5f3b2"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/participation-final-byte006/current-naming-inputs006.json",
+      "bytes": 1358,
+      "sha256": "c566c5340cc87648848595691c9f8171803f19031a69981bc17490ce3aa841e6"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/participation-final-byte006/remote-tests006.jsonl",
+      "bytes": 18988,
+      "sha256": "1138bcbfde533be6e1f3973856ca494ba49742eb0061c143aa2870bf02561e76"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/participation-final-byte006/remote-exit006.json",
+      "bytes": 589,
+      "sha256": "be0e67ab8894bbdfeee24cff29a99910f67e8bf8acce93d65d86fe5270dbc30f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/participation-final-byte006/remote-overlay006.json",
+      "bytes": 7288,
+      "sha256": "87a2d9ab450322ed6f98994ec26674bc7550179f564cb5caa728e1979349d5ea"
+    }
+  ],
+  "prior_source_limits": [
+    "infrastructure/peer-reader001/participation-ready-precision-correction004.json",
+    "infrastructure/peer-reader001/participation-ready-local-refresh005.json"
+  ],
+  "notes": "notes/packet-structs/0x7b-resource-list.md",
+  "production_source_changed": true,
+  "owner_or_ledger_or_master_changed": false,
+  "runtime": false
+}

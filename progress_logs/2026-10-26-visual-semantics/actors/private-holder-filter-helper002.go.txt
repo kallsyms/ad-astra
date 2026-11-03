@@ -1,0 +1,214 @@
+package bap
+
+// Private disposable holder selector experiment. Production never loads this
+// file. Only the fixed holder's original filter or canonical null is accepted.
+import (
+	"bytes"
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"sync/atomic"
+	"time"
+)
+
+const visualHolderFilterDomain = "holder_filter"
+const visualHolderFilterName = "ho_invulnerable"
+
+var visualHolderFilterReference = SensorReference{Registry: 0xf72adf7f, Family: 33, Index: 94}
+
+type visualHolderFilterSnapshot struct {
+	Retained  PlayerSensorState `json:"retained"`
+	Effective PlayerSensorState `json:"effective"`
+	Holder    HolderSensorState `json:"holder"`
+	Lifetime  json.RawMessage   `json:"lifetime"`
+	Filter    json.RawMessage   `json:"filter"`
+}
+
+func visualHolderFilterCurrent(core *selectedAccountCore, key StorySensorKey) (visualHolderFilterSnapshot, error) {
+	var snapshot visualHolderFilterSnapshot
+	playerKey := StorySensorKey{Key: crotasEndCommonRegistry, Variant: 12, Index: 4}
+	if core.Catalog != "crotas-end" || core.Role != SelectedAccountPrimaryStream || key != visualVolumeHolderKey ||
+		core.primaryPlayerSensorKey() != playerKey || core.Join.Identity.CharacterKey == 0 {
+		return snapshot, fmt.Errorf("holder filter requires the exact owned Crota primary and F24")
+	}
+	player, ok := core.MissionAuthority[playerKey].(missionPlayerState)
+	if !ok || player.CharacterKey != core.Join.Identity.CharacterKey {
+		return snapshot, fmt.Errorf("holder filter lost the owned player authority")
+	}
+	snapshot.Retained, snapshot.Effective = player.PlayerSensorState, core.currentMissionPlayer(playerKey)
+	if snapshot.Effective.CharacterKey != player.CharacterKey {
+		return snapshot, fmt.Errorf("holder filter effective player identity changed")
+	}
+	lifetime, ok := core.MissionAuthority[StorySensorKey{Key: crotasEndCommonRegistry, Variant: 16, Index: 3}].(ActivityLifetimeState)
+	if !ok || lifetime.Phase != ActivityLifetimePlaying || lifetime.PhaseIndex != 1 || lifetime.MapBubble != 0 ||
+		lifetime.PhaseHash != authoredNameHash("raid1_abyss_maze_phase") {
+		return snapshot, fmt.Errorf("holder filter requires the playing Abyss lifetime")
+	}
+	holder, ok := core.MissionAuthority[key].(HolderSensorState)
+	if !ok || holder.Unknown00 || holder.Unknown04 != 0 || holder.Targets != nil ||
+		(holder.Filter != visualHolderFilterReference && holder.Filter != nullSensorReference()) {
+		return snapshot, fmt.Errorf("holder filter requires held siblings and the original or null reference")
+	}
+	filter, ok := core.MissionAuthority[visualVolumeInsideKey].(ObjectFilterState)
+	if !ok || !reflect.DeepEqual(filter, visualVolumeInsideState(false)) {
+		return snapshot, fmt.Errorf("holder filter changed the complete authored F33")
+	}
+	snapshot.Holder = holder
+	var err error
+	snapshot.Lifetime, err = json.Marshal(lifetime)
+	if err != nil {
+		return snapshot, err
+	}
+	snapshot.Filter, err = json.Marshal(filter)
+	return snapshot, err
+}
+
+func visualHolderFilterCommand(request visualSemanticsProbeRequest, baseline visualProbeBaseline, current visualHolderFilterSnapshot) (storySensorCommand, error) {
+	if request.Domain != visualHolderFilterDomain || baseline.Domain != request.Domain || baseline.Key != visualVolumeHolderKey {
+		return storySensorCommand{}, fmt.Errorf("holder filter requires its exact captured domain")
+	}
+	var captured visualHolderFilterSnapshot
+	if err := visualProbeDecode(baseline.State, &captured); err != nil {
+		return storySensorCommand{}, err
+	}
+	normalized := current.Holder
+	normalized.Filter = visualHolderFilterReference
+	if !reflect.DeepEqual(captured.Holder, HolderSensorState{Filter: visualHolderFilterReference}) ||
+		!reflect.DeepEqual(normalized, captured.Holder) || !bytes.Equal(current.Filter, captured.Filter) ||
+		!bytes.Equal(current.Lifetime, captured.Lifetime) || !reflect.DeepEqual(current.Retained, captured.Retained) ||
+		!reflect.DeepEqual(current.Effective, captured.Effective) || len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+		return storySensorCommand{}, fmt.Errorf("holder filter drifted from complete captured siblings or player")
+	}
+	reference := visualHolderFilterReference
+	switch request.Action {
+	case "publish":
+		var value *SensorReference
+		if request.Field != "/Filter" || visualProbeDecode(request.Value, &value) != nil || value == nil ||
+			(*value != visualHolderFilterReference && *value != nullSensorReference()) {
+			return storySensorCommand{}, fmt.Errorf("holder filter accepts only original or canonical null reference")
+		}
+		reference = *value
+	case "restore":
+		if request.Field != "" || len(request.Value) != 0 {
+			return storySensorCommand{}, fmt.Errorf("holder filter restores only the full authored original")
+		}
+	default:
+		return storySensorCommand{}, fmt.Errorf("holder filter supports publish and authored restore")
+	}
+	before := current
+	before.Retained, before.Effective = captured.Retained, captured.Effective
+	before.Filter = append(json.RawMessage(nil), current.Filter...)
+	before.Lifetime = append(json.RawMessage(nil), current.Lifetime...)
+	after := before
+	after.Holder.Filter = reference
+	permit := &atomic.Bool{}
+	permit.Store(true)
+	return storySensorCommand{Role: 1, Registry: baseline.Key.Key, Name: visualHolderFilterName, Family: 24,
+		State: after.Holder, PublicationGuard: &visualHolderFilterGuard{Baseline: baseline, Before: before, After: after, Deadline: request.DeadlineUnixMilli, Permit: permit}}, nil
+}
+
+type visualHolderFilterGuard struct {
+	Baseline      visualProbeBaseline
+	Before, After visualHolderFilterSnapshot
+	Deadline      int64
+	BeforeChecked bool
+	Permit        *atomic.Bool
+}
+
+func (guard *visualHolderFilterGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if guard.Permit == nil || !guard.Permit.Load() {
+		return errStoryPublicationScope
+	}
+	if err := (visualProbePublicationGuard{Baseline: guard.Baseline}).validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	if time.Now().UnixMilli() >= guard.Deadline {
+		return fmt.Errorf("holder filter publication expired")
+	}
+	current, err := visualHolderFilterCurrent(core, guard.Baseline.Key)
+	if err != nil {
+		return err
+	}
+	expected := guard.Before
+	if guard.BeforeChecked {
+		expected = guard.After
+	}
+	if !reflect.DeepEqual(current, expected) {
+		return fmt.Errorf("holder filter queued publication drifted from exact transition")
+	}
+	guard.BeforeChecked = true
+	return nil
+}
+
+// The caller holds Session.mu and activity.mu. Every return releases Session.mu.
+func (fixture *visualProbeFixture) applyHolderFilterLocked(request visualSemanticsProbeRequest, activity *activityInstance, session *Session, core *selectedAccountCore, metadata map[string]any) (any, error) {
+	wire := session.restorationWire()
+	command := storySensorCommand{Role: 1, Registry: request.Registry, Name: request.SensorName, Family: request.Family}
+	key, err := command.sensorKey(core.Catalog)
+	if err != nil || activity.kind != "crotas-end" || request.Scope != "activity" || request.Domain != visualHolderFilterDomain ||
+		request.Catalog != "crotas-end" || request.Registry != visualVolumeHolderKey.Key || request.Family != 24 ||
+		request.SensorName != visualHolderFilterName || key != visualVolumeHolderKey || request.ExpectedSessionID != session.id ||
+		wire.current == nil || wire.current.Index != 0 {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("holder filter requires the exact normal Crota Current0 F24")
+	}
+	current, err := visualHolderFilterCurrent(core, key)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	if request.Action == "capture" {
+		_, exists := fixture.Baselines[request.BaselineID]
+		if exists || current.Holder.Filter != visualHolderFilterReference || request.Field != "" || len(request.Value) != 0 ||
+			len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("holder filter capture needs the authored state and unused baseline")
+		}
+		state, err := json.Marshal(current)
+		if err != nil {
+			session.mu.Unlock()
+			return nil, err
+		}
+		fixture.Baselines[request.BaselineID] = visualProbeBaseline{Session: session, Core: core, Activity: activity,
+			Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence, Epoch: wire.sensorEpoch,
+			Current: *wire.current, Key: key, Domain: request.Domain, State: state}
+		metadata["baseline"] = current
+		session.mu.Unlock()
+		return metadata, nil
+	}
+	baseline, exists := fixture.Baselines[request.BaselineID]
+	if !exists || baseline.Key != key || baseline.Domain != request.Domain || baseline.Activity != activity ||
+		(visualProbePublicationGuard{Baseline: baseline}).validateStoryPublication(session, core) != nil {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("holder filter baseline no longer owns the admission")
+	}
+	command, err = visualHolderFilterCommand(request, baseline, current)
+	session.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	metadata["before"], metadata["captured_original"], metadata["requested_holder"] = current, baseline.State, command.State
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "request_sha256": fixture.RequestSHA, "request": request, "result": metadata})
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, []storySensorCommand{command}); err != nil {
+		// Revoke before activity.mu is released. Both a retained ordinary plan
+		// and an already queued writer share this exact permit (ENV203 pattern).
+		command.PublicationGuard.(*visualHolderFilterGuard).Permit.Store(false)
+		delete(fixture.Baselines, request.BaselineID)
+		metadata["publication_uncertain"], metadata["baseline_retired"] = true, true
+		return metadata, err
+	}
+	session.mu.Lock()
+	defer session.mu.Unlock()
+	metadata["committed"] = core.MissionAuthority[key]
+	metadata["sensor_sequence_after"], metadata["response_context_after"] = wire.sensorSequence, wire.responseContext
+	if record, err := core.MissionAuthority[key].record(false); err == nil {
+		metadata["retained_record_bits"], metadata["retained_record_hex"] = record.Bits, hex.EncodeToString(record.Data)
+		metadata["retained_record_reset"] = false
+		metadata["record_limit"] = "Re-encoded retained state only; original outgoing S05 and native/UI readbacks remain required."
+	}
+	return metadata, nil
+}

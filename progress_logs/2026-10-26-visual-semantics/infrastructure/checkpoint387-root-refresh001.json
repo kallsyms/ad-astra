@@ -1,0 +1,162 @@
+{
+  "id": "checkpoint387-root-refresh001",
+  "created_utc": "2026-11-01T19:14:21.238368+00:00",
+  "root_result_reviews": 387,
+  "stable_inputs": 61,
+  "case_count": 3235,
+  "visual_statuses": {
+    "verified-observational": 380,
+    "verified-causal": 256,
+    "not-run": 2579,
+    "inconclusive": 20
+  },
+  "status_changes": [
+    {
+      "case": "equipment::sym_fdb6418ec29dbf48baa1301c",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case": "actors::go.bap.ActorRouteState.Arguments",
+      "before": "not-run",
+      "after": "verified-causal"
+    },
+    {
+      "case": "actors::go.bap.ActorRouteArgument.Name",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case": "actors::go.bap.ActorRouteArgument.Values",
+      "before": "not-run",
+      "after": "verified-causal"
+    }
+  ],
+  "pending_summary": {
+    "pending_case_rows": 252,
+    "case_statuses": {
+      "not-run": 236,
+      "inconclusive": 16
+    },
+    "planning_families": 176,
+    "family_basis": {
+      "declared_named_enum_type": 4,
+      "declaring_type_consumer_definition_pending": 22,
+      "declaring_type_with_owner_plan": 68,
+      "explicit_owner_scenario": 8,
+      "individual_binding_definition_pending": 71,
+      "accepted_source_consumer_group": 3
+    },
+    "by_owner": {
+      "identity": {
+        "pending_case_rows": 5,
+        "planning_families": 3,
+        "owner_scenario_definitions": 0,
+        "generic_field_placeholders": 0,
+        "families_with_existing_scoped_evidence": 1
+      },
+      "equipment": {
+        "pending_case_rows": 94,
+        "planning_families": 72,
+        "owner_scenario_definitions": 10,
+        "generic_field_placeholders": 37,
+        "families_with_existing_scoped_evidence": 4
+      },
+      "environment": {
+        "pending_case_rows": 40,
+        "planning_families": 25,
+        "owner_scenario_definitions": 9,
+        "generic_field_placeholders": 0,
+        "families_with_existing_scoped_evidence": 3
+      },
+      "actors": {
+        "pending_case_rows": 79,
+        "planning_families": 51,
+        "owner_scenario_definitions": 80,
+        "generic_field_placeholders": 0,
+        "families_with_existing_scoped_evidence": 10
+      },
+      "presentation": {
+        "pending_case_rows": 34,
+        "planning_families": 25,
+        "owner_scenario_definitions": 13,
+        "generic_field_placeholders": 0,
+        "families_with_existing_scoped_evidence": 8
+      }
+    },
+    "separate_source_definition_gaps": {
+      "unique_source_ids": 0,
+      "by_lane": {
+        "identity": {
+          "source_declarations": 0,
+          "declaring_groups": 0
+        },
+        "equipment": {
+          "source_declarations": 0,
+          "declaring_groups": 0
+        },
+        "environment": {
+          "source_declarations": 0,
+          "declaring_groups": 0
+        },
+        "actors": {
+          "source_declarations": 0,
+          "declaring_groups": 0
+        },
+        "presentation": {
+          "source_declarations": 0,
+          "declaring_groups": 0
+        }
+      },
+      "limit": "Shared owner assignments can count one source ID in multiple lane reports; source association gaps are not new dynamic case counts."
+    },
+    "content_scope": "Mission-specific objective IDs, squad/content selectors and script phase vocabularies remain separate content/policy inventories. Shared typed fields and named enum meanings remain obligations; no per-label or per-asset trial creation.",
+    "limits": [
+      "Planning families are not a count of independent required trials or verified fields.",
+      "Named type context alone does not prove a common native consumer; unresolved families require source/RE definition first.",
+      "Existing scoped results can avoid duplicate setup after route/source review; they do not promote a parent or all aliases.",
+      "Positive cases with explicit remaining witnesses remain in the master queue; this report focuses not-run/inconclusive controls."
+    ]
+  },
+  "preserved_checkpoint_overlays": [
+    "checkpoint363_source_and_recipient_overlay",
+    "checkpoint369_updates",
+    "checkpoint373_updates",
+    "checkpoint375_correction",
+    "checkpoint375_source_batch001",
+    "checkpoint377_review",
+    "checkpoint377_source_batch002",
+    "checkpoint379_review",
+    "checkpoint383_review"
+  ],
+  "output_pins": [
+    {
+      "path": "inventory/master-input-manifest.json",
+      "sha256": "846b8298885f4076d34ff3de7362a9b3f85efaef621828e841308743bb9dcc54"
+    },
+    {
+      "path": "inventory/master-summary.json",
+      "sha256": "649b296d6becdb7c9916709541418cccef50c298086993219afbd41066ed8f21"
+    },
+    {
+      "path": "inventory/master-cases.jsonl",
+      "sha256": "80b49a677e5381bd2a9a45eb4a3ccb9f4b00c1278d85695190383e80b15c9d12"
+    },
+    {
+      "path": "inventory/master-declarations.jsonl",
+      "sha256": "d822eff871aa30cfe719853c06b1e01f79ee86fb87e0802cab68f54ae46ae6a4"
+    },
+    {
+      "path": "inventory/remaining-trial-summary.json",
+      "sha256": "5753a5b44dcdbc196c8e264ddd56f849c01dc9bdb6d13bbc742111426aa7c642"
+    },
+    {
+      "path": "inventory/remaining-native-consumers.json",
+      "sha256": "ccb8a34df447765ef64e2b7bee353ddcdbf87dc9797c2f912c1fbcc6f684cc81"
+    },
+    {
+      "path": "inventory/remaining-native-consumers.md",
+      "sha256": "f92e56646fc958cb0d4bf7a9b57276281583a92061f7ba2faed21869f4b48271"
+    }
+  ]
+}

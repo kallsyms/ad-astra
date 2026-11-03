@@ -1,0 +1,91 @@
+{
+  "status": "Native RGB response under held source/alpha/depth/stencil conditions; no field acceptance",
+  "guards": {
+    "source_geometry_and_instructions_held": true,
+    "changed_literal_has_no_alpha_discard_depth_dependency": true,
+    "pre_depth_identical": true,
+    "post_depth_identical": true,
+    "pre_stencil_identical": true,
+    "post_stencil_identical": true,
+    "color-a_pre_colors_identical_in_combined_region": true,
+    "color-a_attachment_alpha_held_in_combined_region": true,
+    "color-b_pre_colors_identical_in_combined_region": true,
+    "color-b_attachment_alpha_held_in_combined_region": true,
+    "MRT_B_post_held_in_combined_region": true
+  },
+  "guard_pass": true,
+  "colors": {
+    "color-a": {
+      "A_draw_color_changed_texels": 333,
+      "B_draw_color_changed_texels": 341,
+      "color_changed_sets_equal": false,
+      "RGB_response_pixels_in_combined_region": 341,
+      "RGB_response_bounds": [
+        502,
+        99,
+        535,
+        134
+      ],
+      "maximum_absolute_RGB_byte_delta": 48,
+      "mean_signed_RGB_byte_delta": [
+        13.228323699421965,
+        17.702312138728324,
+        25.164739884393065
+      ],
+      "pre_color_differences_outside_region": 0
+    },
+    "color-b": {
+      "A_draw_color_changed_texels": 338,
+      "B_draw_color_changed_texels": 338,
+      "color_changed_sets_equal": true,
+      "RGB_response_pixels_in_combined_region": 0,
+      "RGB_response_bounds": null,
+      "maximum_absolute_RGB_byte_delta": 0,
+      "mean_signed_RGB_byte_delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "pre_color_differences_outside_region": 7716
+    }
+  },
+  "combined_color_changed_region": {
+    "pixels": 346,
+    "bounds": [
+      502,
+      99,
+      535,
+      134
+    ]
+  },
+  "capture_iterations": {
+    "A": {
+      "ordinal": 164,
+      "log_line": 2296,
+      "notice": "\u00b7! 0:00:28.013518 {RSX [0x1000d2a0]} RSX: D1 selected Hair2 attachments: complete=1 draw=35 aspects=8 bytes=20971520",
+      "actual_renderer": "\u00b7! 0:00:00.815578 RSX: Vulkan: Renderer initialized on device 'AMD Radeon Graphics (RADV GFX1201)'",
+      "source": "rsx_replay.cpp:180..245 emits one loop-start context attribute at 187 per iteration; source SHA 60ec9cefa8a154b4df9601f59101d30a9259933b56e08b40a51ccacb3a99f964",
+      "limit": "Ordinal counts source replay iterations, not original gameplay frames or final display equivalence."
+    },
+    "B": {
+      "ordinal": 161,
+      "log_line": 2288,
+      "notice": "\u00b7! 0:00:27.697560 {RSX [0x1000d2a0]} RSX: D1 selected Hair2 attachments: complete=1 draw=35 aspects=8 bytes=20971520",
+      "actual_renderer": "\u00b7! 0:00:00.813772 RSX: Vulkan: Renderer initialized on device 'AMD Radeon Graphics (RADV GFX1201)'",
+      "source": "rsx_replay.cpp:180..245 emits one loop-start context attribute at 187 per iteration; source SHA 60ec9cefa8a154b4df9601f59101d30a9259933b56e08b40a51ccacb3a99f964",
+      "limit": "Ordinal counts source replay iterations, not original gameplay frames or final display equivalence."
+    }
+  },
+  "shared_program_applications": [
+    10284,
+    10513
+  ],
+  "source_proof_sha256": "ad12c66a3fca5521ac41c552c8c448b281909fee81b9f465c292d36722458be8",
+  "guard_correction": "006 refusal is preserved. RGB pre/post inequality measures a changed-color set, not raster coverage. Eight additional B texels equaled their pre-color in A and differ by only one or two byte levels in B. Fixed vertex inputs and the qualified palette-independent alpha/discard/depth paths replace the unjustified equal-color-set requirement.",
+  "raster_coverage": "Not independently counted from these color readbacks. No exact subpixel or rounding equation is inferred.",
+  "limits": [
+    "The literal is shared with later draw10513. Only first draw10284 is read; no full-frame attribution.",
+    "Original preview artifact, black replay, missing matching color initialization and final composition remain unresolved.",
+    "This is a direct literal diagnostic, separate from prior live2414/2417 field-to-literal evidence; no live2486 publication is claimed."
+  ]
+}

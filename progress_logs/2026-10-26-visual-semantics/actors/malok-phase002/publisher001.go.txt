@@ -1,0 +1,236 @@
+package bap
+
+// Private adapter for one retained Malok scalar. The ordinary actor argument
+// producer and queued writer perform every publication; no guest write exists.
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"math"
+	"strings"
+	"time"
+)
+
+func malokPhaseArguments(blob []byte) ([]ActorRouteArgument, error) {
+	var arguments []ActorRouteArgument
+	if err := visualProbeDecode(blob, &arguments); err != nil {
+		return nil, err
+	}
+	if len(arguments) != 1 || arguments[0].Name != malokBossPhaseName ||
+		arguments[0].Values[0] != 0 && arguments[0].Values[0] != 2 {
+		return nil, fmt.Errorf("only the exact boss_phase zero/two argument is permitted")
+	}
+	for _, value := range arguments[0].Values[1:] {
+		if math.Float32bits(value) != 0 {
+			return nil, fmt.Errorf("the three held vector components must remain positive zero")
+		}
+	}
+	return arguments, nil
+}
+
+func malokPhaseRequest(request visualSemanticsProbeRequest) error {
+	if !strings.HasPrefix(request.CaseID, "ACTORS-MALOK-PHASE2-") || request.Scope != "activity" ||
+		request.Domain != "malok_phase2" || request.Catalog != "blighted-chalice" ||
+		request.Registry != blightedChaliceShrine || request.Family != 2 || request.SensorName != "sq_kingpin_boss__knight" ||
+		len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+		return fmt.Errorf("malok scalar requires its exact private activity/controller request")
+	}
+	switch request.Action {
+	case "inspect", "capture", "restore":
+		if request.Field != "" || len(request.Value) != 0 {
+			return fmt.Errorf("read/captured restoration cannot contain a replacement field")
+		}
+	case "publish":
+		if request.Field != "/Route/Arguments" {
+			return fmt.Errorf("only the retained route argument can change")
+		}
+		_, err := malokPhaseArguments(request.Value)
+		return err
+	default:
+		return fmt.Errorf("only inspect, capture, one scalar update and captured restoration are supported")
+	}
+	return nil
+}
+
+// Outer capture rejects an in-flight publication. The same exact guarded
+// command may own MissionPublishing while its queued writer validates below.
+func malokPhasePlayerReady(session *Session, core *selectedAccountCore) bool {
+	if core == nil || core.Role != SelectedAccountPrimaryStream || !core.Published ||
+		!core.ClientSceneInitialized || core.PeerWithdrawn || core.Story == nil || !core.Story.Started {
+		return false
+	}
+	wire := session.restorationWire()
+	if wire.current == nil || wire.pendingScene != nil || wire.handoff && !wire.purgeReceived {
+		return false
+	}
+	key := core.primaryPlayerSensorKey()
+	player := core.Senses[key]
+	return core.PlayerCharacterKey == core.Join.Identity.CharacterKey && player.Sensor == key &&
+		player.Sequence > 0 && player.LoadEpoch == wire.sensorEpoch && player.PlayerState != nil &&
+		player.PlayerState.Core.ContentOrdinal == 9 && player.PlayerState.Core.Ready() && player.PlayerState.Core.Started()
+}
+
+func malokPhaseScope(session *Session, core *selectedAccountCore) (json.RawMessage, error) {
+	if session == nil || session.server == nil || session.server.RequireAuthentication ||
+		session.authenticatedAccountID != "" || session.registryAccountID() != "pair-leader" ||
+		len(session.server.LocalAccountBindings) != 1 || session.server.LocalAccountBindings["172.30.233.20"] != "pair-leader" ||
+		connectionHost(session.remote) != "172.30.233.20" || core == nil || session.selectedCore != core || !session.selectedCoreOwned ||
+		core.Catalog != "blighted-chalice" || core.Selection != malokPhaseSelection ||
+		core.Role != SelectedAccountPrimaryStream || session.resourceJoinRole != SelectedAccountPrimaryStream ||
+		session.resourceJoinGeneration == 0 || session.resourceJoin == nil ||
+		core.Join.Identity.AccountKey != 0x400000001abad13f || core.Join.Identity.CharacterKey != 0x2000000021f35ec8 ||
+		session.resourceJoin.Identity != core.Join.Identity || session.resourceJoin.ServiceToken != core.Join.ServiceToken ||
+		core.Globals.InsertionPoint != 72 || core.Definition.InitialInsertion != 72 || core.Load.GoalPhase != 0 ||
+		core.Publication.loadPending() || !malokPhasePlayerReady(session, core) {
+		return nil, errStoryPublicationScope
+	}
+	wire := session.restorationWire()
+	if wire.current.Index != 72 || wire.current.Ordinal != 72 {
+		return nil, errStoryPublicationScope
+	}
+	life, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	if !ok || !malokPhaseLifetimeMatches(life) {
+		return nil, errStoryPublicationScope
+	}
+	actor, ok := core.MissionAuthority[malokPhaseActor].(ActorSensorState)
+	if !ok || !actor.Enabled || actor.Generation == nil || *actor.Generation == 0 || actor.Route == nil ||
+		actor.Commands != nil || actor.Passengers != nil {
+		return nil, errStoryPublicationScope
+	}
+	arguments, err := json.Marshal(actor.Route.Arguments)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := malokPhaseArguments(arguments); err != nil {
+		return nil, err
+	}
+	squad, ok := core.MissionAuthority[malokPhaseSquad].(SquadSensorState)
+	if !ok {
+		return nil, errStoryPublicationScope
+	}
+	return json.Marshal(squad)
+}
+
+func malokPhaseHeldState(actor ActorSensorState) ([]byte, error) {
+	if actor.Route == nil {
+		return nil, fmt.Errorf("retained route is required")
+	}
+	route := *actor.Route
+	// The normalizer owns this marker; exact predecessor reconstruction below
+	// still compares its full value, including every completed private step.
+	route.Unknown00 = 0
+	route.Arguments = nil
+	actor.Route = &route
+	return json.Marshal(actor)
+}
+
+type malokPhaseGuard struct {
+	Baseline       visualProbeBaseline
+	BeforeSHA      [32]byte
+	PreparedSHA    [32]byte
+	SquadSHA       [32]byte
+	preparedPassed *bool
+	Deadline       time.Time
+}
+
+func newMalokPhaseGuard(baseline visualProbeBaseline, beforeJSON []byte, arguments []ActorRouteArgument, deadline time.Time) (malokPhaseGuard, error) {
+	if deadline.IsZero() || !time.Now().Before(deadline) {
+		return malokPhaseGuard{}, fmt.Errorf("scalar publication deadline has expired")
+	}
+	if baseline.Key != malokPhaseActor || len(baseline.ActorState) == 0 {
+		return malokPhaseGuard{}, fmt.Errorf("exact actor and held squad capture required")
+	}
+	var before, captured ActorSensorState
+	if err := visualProbeDecode(beforeJSON, &before); err != nil {
+		return malokPhaseGuard{}, err
+	}
+	if err := visualProbeDecode(baseline.State, &captured); err != nil {
+		return malokPhaseGuard{}, err
+	}
+	if captured.Route == nil || len(captured.Route.Arguments) != 1 || captured.Route.Arguments[0].Values != [4]float32{} {
+		return malokPhaseGuard{}, fmt.Errorf("captured scalar baseline must be the exact authored zero vector")
+	}
+	beforeHeld, err := malokPhaseHeldState(before)
+	if err != nil {
+		return malokPhaseGuard{}, err
+	}
+	capturedHeld, err := malokPhaseHeldState(captured)
+	if err != nil || !bytes.Equal(beforeHeld, capturedHeld) {
+		return malokPhaseGuard{}, fmt.Errorf("an uncontrolled actor field changed")
+	}
+	encoded, err := json.Marshal(arguments)
+	if err != nil {
+		return malokPhaseGuard{}, err
+	}
+	if _, err := malokPhaseArguments(encoded); err != nil {
+		return malokPhaseGuard{}, err
+	}
+	// Reconstruct the only permitted predecessor using completed, receipted
+	// private steps through the actual producer and shared normalizer. This
+	// includes the derived route marker; unrelated marker edits cannot pass.
+	if baseline.ScalarStep > 2 {
+		return malokPhaseGuard{}, fmt.Errorf("scalar baseline is complete")
+	}
+	scratch := selectedAccountCore{MissionAuthority: map[StorySensorKey]missionSensorState{malokPhaseActor: captured}}
+	for step := uint8(0); step < baseline.ScalarStep; step++ {
+		prior := []ActorRouteArgument{{Name: malokBossPhaseName, Values: [4]float32{2 * float32(step)}}}
+		delta, err := scratch.actorNamedArgumentState(malokPhaseActor, prior)
+		if err != nil {
+			return malokPhaseGuard{}, err
+		}
+		if _, _, err := scratch.applyMissionSensorCommand(malokPhaseActor, delta, false, 0); err != nil {
+			return malokPhaseGuard{}, err
+		}
+	}
+	expectedBefore, err := json.Marshal(scratch.MissionAuthority[malokPhaseActor])
+	if err != nil || !bytes.Equal(beforeJSON, expectedBefore) {
+		return malokPhaseGuard{}, fmt.Errorf("actor differs from exact completed scalar steps")
+	}
+	// Compute the normal producer's exact retained result for this command.
+	// The live command still uses ActorArguments; writer progression is exact.
+	delta, err := scratch.actorNamedArgumentState(malokPhaseActor, arguments)
+	if err != nil {
+		return malokPhaseGuard{}, err
+	}
+	_, application, err := scratch.applyMissionSensorCommand(malokPhaseActor, delta, false, 0)
+	if err != nil {
+		return malokPhaseGuard{}, err
+	}
+	prepared, err := json.Marshal(application.Retained)
+	if err != nil {
+		return malokPhaseGuard{}, err
+	}
+	passed := false
+	return malokPhaseGuard{Baseline: baseline, BeforeSHA: sha256.Sum256(beforeJSON),
+		PreparedSHA: sha256.Sum256(prepared), SquadSHA: sha256.Sum256(baseline.ActorState), preparedPassed: &passed, Deadline: deadline}, nil
+}
+
+// The actual projector/writer invokes this under the owning Session.mu.
+func (guard malokPhaseGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	// The common receipt retains this exact deadline through queued writes and
+	// frozen recovery. Request admission alone never authorizes a late send.
+	if guard.Deadline.IsZero() || !time.Now().Before(guard.Deadline) {
+		return errStoryPublicationScope
+	}
+	if err := (visualProbePublicationGuard{Baseline: guard.Baseline}).validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	squad, err := malokPhaseScope(session, core)
+	if err != nil || sha256.Sum256(squad) != guard.SquadSHA {
+		return errStoryPublicationScope
+	}
+	current, err := json.Marshal(core.MissionAuthority[malokPhaseActor])
+	expected := guard.BeforeSHA
+	if guard.preparedPassed != nil && *guard.preparedPassed {
+		expected = guard.PreparedSHA
+	}
+	if err != nil || sha256.Sum256(current) != expected {
+		return errStoryPublicationScope
+	}
+	if guard.preparedPassed != nil {
+		*guard.preparedPassed = true
+	}
+	return nil
+}

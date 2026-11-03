@@ -1,0 +1,84 @@
+{
+  "id": "rpcs3-launch-status-fix001",
+  "created_utc": "2026-11-01T10:31:35.347098+00:00",
+  "status": "minimal shared-tool fix implemented; no emulator or pinned live tool replaced",
+  "files": [
+    {
+      "path": "tools/rpcs3ctl.py",
+      "before_sha256": "0ef804451985ddab58be4d691ea3b61445161706192a96f77de1a514a5816d1e",
+      "after_sha256": "fb56aeee8a719d2ea34921d17b1b32fda17dd4bedf6d2afe42416422df0f5569",
+      "before_exists": true
+    },
+    {
+      "path": "tools/tests/test_rpcs3ctl_launch.py",
+      "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after_sha256": "8d975f3b0691b5458cd359f701bf3f3d6ec231e09e3d8746ed1a57b130135b3e",
+      "before_exists": false
+    },
+    {
+      "path": "tools/README.md",
+      "before_sha256": "e03e15b226be376ad5f81e2d97cf5ca24a222b67c0527c8aa88376d099427c5f",
+      "after_sha256": "c04e48cf8cc383ccb41b346882aa5fe62b84fcfd1df43d8a63d2e13aa69c2085",
+      "before_exists": true
+    }
+  ],
+  "patch_sha256": "1c2715dd0843fac01e176f0f62c396c7e98d43b8c73682575f8a0d6dc21fdcba",
+  "baseline": "rpcs3ctl had no inherited HEAD delta; README preimage reconstructed by removing only the unique8-line added paragraph, preserving all prior dirty-tree documentation changes. New test had no preimage.",
+  "behavior": [
+    "Validate executable access and existing readable explicit boot files/directories before Popen; game-ID and directory forms remain accepted.",
+    "Create/append/flush/fsync/remove a temporary probe as actual launching user in actual state/log directories, with no permission changes.",
+    "Positive PINE wait returns failure on child exit or timeout; live timeout preserves tracked PID/client. No-wait remains asynchronous.",
+    "Same inherited image/caller environment and Default input profile; no Qt guesses, node paths, Remote/env forwarding or server flags."
+  ],
+  "validation": [
+    {
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/tests",
+        "-p",
+        "test_rpcs3ctl_launch.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "methods": 10,
+      "scope": "missing binary/ELF, nonexecutable, output ownership failure, actual writable canary, early exit/during handshake, live timeout PID retained, success/environment, no-wait file/directory/gameID"
+    },
+    {
+      "argv": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/tests",
+        "-p",
+        "test_visual_drive_remote.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "methods": 4,
+      "scope": "existing unchanged remote controls"
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--check",
+        "--",
+        "tools/rpcs3ctl.py",
+        "tools/tests/test_rpcs3ctl_launch.py",
+        "tools/README.md"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "limits": [
+    "Offline launch tests use synthetic process/PINE adapters and real temporary directory I/O; no RPCS3/GPU/native launch performed.",
+    "The check covers state and launch-log destinations, not arbitrary later output paths.",
+    "Existing pinned remote tool copies/current trials remain unchanged; no commit/push or full CI claim."
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "id": "root-global-bubble-count-validation006",
+  "source_id": "sym_bd18c2ff59bb18fbadf974d7",
+  "case_id": "environment::ENV.FIELD.GlobalActivityState.BubbleCount",
+  "owner_row": 4,
+  "proposed_classification": "supporting-resource-validation",
+  "runtime_status": "not-run",
+  "name_retained": true,
+  "original_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "native_field": {
+    "handle": "80800b8f",
+    "root": "0117f5ac",
+    "offset": "10",
+    "type_id": 5,
+    "width": 32,
+    "bias": 2147483648,
+    "Go_type": "int32"
+  },
+  "native_contract": [
+    "001da240 returns core+50b0. Under nonzero fifth argument,001d85cc..e0 loads received S01+10 and requires equality with resolved activity resource+34.",
+    "Mismatch distinguishes received zero from another count, invokes diagnostic callback code6 (including native activity client bubble count mismatch), sets failure, and clears installed activity handle+14/count+640 before returning0.",
+    "00335fac checks success before its role continuation; the second apply mode at0033c960 explicitly passes fifth argument0 and does not run this comparison. No universal all-role or every-update validation guarantee is claimed.",
+    "The source constructor copies authored definition BubbleCount and checks0..64. Count identifies resource-map cardinality/compatibility, not an independently authored visible population scalar."
+  ],
+  "separate_bubble_states": {
+    "source_id": "sym_fd6b05735b34e5bc42eae2a7",
+    "native_offset": "14",
+    "role": "Signed selector per resource-defined bubble;001d86a0 loads entry, -1 selects no state,0 resolves the first state. Positive selector rejection and installed-record consequences remain separate from count equality.",
+    "classification": "lane",
+    "runtime_status": "not-run",
+    "no_visual_promotion": true
+  },
+  "limits": [
+    "No deliberate invalid-count gameplay test is needed for this validation role.",
+    "Actual loading consequences remain real; supporting classification is not no-visible-effect/unused proof.",
+    "BubbleStates selectors, F16 MapBubble, membership ordinal/Index and C11 loaded-map index remain distinct.",
+    "Prior launch-source correspondence760 is retained; this adds the concrete native equality/error sink."
+  ],
+  "spans": [
+    {
+      "role": "S01_getter",
+      "start": "001da240",
+      "stop_exclusive": "001da248",
+      "bytes": 8,
+      "raw_hex": "306350b04e800020",
+      "sha256": "d302990229192de4a220eab1593f2c46b72d451c1607237826510e448da7278e",
+      "original_boot_equal": true
+    },
+    {
+      "role": "conditional_count_compare",
+      "start": "001d85c4",
+      "stop_exclusive": "001d85e4",
+      "bytes": 32,
+      "raw_hex": "2c1f0000418203e08071000848001c7180630010808f00347c03200040820374",
+      "sha256": "a8a5fe1280194e493c128efdcd62fbf80cb9af2c2fe87bd25697909ee4a5e5a6",
+      "original_boot_equal": true
+    },
+    {
+      "role": "selector_load_and_none_or_zero_branch",
+      "start": "001d868c",
+      "stop_exclusive": "001d86ec",
+      "bytes": 96,
+      "raw_hex": "48001bb57c63d8146364000078650020306100808bc500147fde07744bf806f5808100802c1effff7c8407b4408200206323000091c1004092810044e8a100404bf7416d607a0000480001902c1e00014080012c7bc336647bc517647fc51810",
+      "sha256": "d3f9185ca9b0293b4611c8b4c4681319a010b700f61b4f7784cbadc2a3caeeff",
+      "original_boot_equal": true
+    },
+    {
+      "role": "count_failure",
+      "start": "001d8954",
+      "stop_exclusive": "001d89a8",
+      "bytes": 84,
+      "raw_hex": "80710008480018e9806300102c0300004082002480d000003ca0012e7cc903a63860000630a5c8e8388000004e9e04214800002080d000003ca0012e7cc903a63860000630a5c908388000004e9e0421629a0000",
+      "sha256": "4e91bec9d0b53cc5afdf37aeafd6d2a4ed85bcb0a37b2e485889280713cc4f6e",
+      "original_boot_equal": true
+    },
+    {
+      "role": "failure_reset_and_return",
+      "start": "001d89c4",
+      "stop_exclusive": "001d89f4",
+      "bytes": 48,
+      "raw_hex": "2c1a000041820010e861008898710010480000148071000891d1001492910640480017dd634300003821012048bc0040",
+      "sha256": "9eb0cca3dac4c57a288e4167e9cc1dae04cccb3835f61ceb9c167f8009a54d44",
+      "original_boot_equal": true
+    },
+    {
+      "role": "role_apply_success_gate",
+      "start": "00335f78",
+      "stop_exclusive": "00335fcc",
+      "bytes": 84,
+      "raw_hex": "6383000080ba027063240000630600004bf3caf12c0300004182003c63c300006324000080ba0270630600006367000063e800004bea24bd2c030000418200182c1c00004182000c638300004bf3cb9d62dd0000",
+      "sha256": "6e89bfc5524c76f62beba6f3df001a09a3a4b5b08b7d18b1958d657d71634077",
+      "original_boot_equal": true
+    },
+    {
+      "role": "other_apply_mode_passes_zero",
+      "start": "0033c948",
+      "stop_exclusive": "0033c97c",
+      "bytes": 52,
+      "raw_hex": "63e300006304000080b9027063c6000038e00000390000014be9bb092c030000418200142c1600004182000c62c300004bf361e9",
+      "sha256": "9afc3193d30944cff29894c09c72336056c6438c4506ec752fc0ce387ba21e6c",
+      "original_boot_equal": true
+    },
+    {
+      "role": "native_name",
+      "start": "012dc908",
+      "bytes": 38,
+      "text": "activity client bubble count mismatch",
+      "raw_hex": "616374697669747920636c69656e7420627562626c6520636f756e74206d69736d6174636800",
+      "sha256": "2643ce6c8714168faaeb96936debb9522ea864e207b2c86c211ba45660b2a077",
+      "original_boot_equal": true
+    }
+  ],
+  "pins": [
+    {
+      "path": "v2/internal/bap/global_activity_state.go",
+      "sha256": "9f3d42d9b7e551d0a61771d1ef07e6671754016cd596ef48b5ae705168969c24"
+    },
+    {
+      "path": "v2/internal/bap/activity_global_definition.go",
+      "sha256": "df583828d5cf0363243ad0ecd6fed9d3cd922a2cd398870ab1465c8e6d886891"
+    },
+    {
+      "path": "notes/global-activity-state.md",
+      "sha256": "f66e98dec1eab1f9e15bff4ea81cc0d04e05c735396948b25a643806ea95dfdd"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/launch-source-joins-native-summary.json",
+      "sha256": "d50bafb353e5792bb32c4c8cdc2650eadd1a02434c4847f65d9fc6945dda17c3"
+    }
+  ],
+  "production_or_runtime_changes": false,
+  "new_trials": 0
+}

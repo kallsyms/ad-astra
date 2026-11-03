@@ -1,0 +1,12 @@
+--- a/v2/internal/bap/global_activity_state.go
++++ b/v2/internal/bap/global_activity_state.go
+@@ -23,6 +23,9 @@
+ 	activityVariableBytes16 uint32 = 0x80804376
+ 	// Native002139dc selects these schemas from specialized package
+ 	// initializers. Both transmit a signed byte in -1..2, with wire bias1.
++	// AIAggression is a provisional label from the FNV1 preimage
++	// "ai_aggression_tier" for key 0x65de5ea5; its decision consumer and
++	// individual value meanings remain unqualified.
+ 	activityVariableTier                 uint32 = 0x8080443f
+ 	activityVariableAIAggression         uint32 = 0x80804616
+ 	activityVariableFirstPlay            uint32 = 0x06e8f892

@@ -1,0 +1,71 @@
+"""Apply only the staged private203 overlay to its verified independent tree."""
+
+import hashlib
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+
+SOURCE = Path("/tmp/d1-visual-semantics-20261026/environment-cinematic203-source")
+INPUT = Path("/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-build008-inputs")
+BASE = Path("/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-v5-build/source-manifest.json")
+PREIMAGES = {
+    "v2/internal/bap/server.go": "a1a8dea6101197c0c1cb8d60e5d50a6954d3d75537a38bf7571449b7028c2d3f",
+    "v2/internal/bap/visual_semantics_probe_fixture.go": "7b0941fdb1082445e6d1d60b31ede1a68bb38678c0cf020f5968b5ffb034a6cc",
+}
+ADDITIONS = {
+    "cinematic203-stop-publisher008.go.txt": "v2/internal/bap/environment_hero_return_stop.go",
+    "cinematic203-diagnostic-entry008.go.txt": "v2/internal/bap/environment_hero_return_entry.go",
+    "cinematic203-stop-publisher008-test.go.txt": "v2/internal/bap/environment_hero_return_stop_test.go",
+    "cinematic203-diagnostic-entry008-test.go.txt": "v2/internal/bap/environment_hero_return_entry_test.go",
+}
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main():
+    assert digest(BASE) == "5c8f46943dca718b1cf15c5f64c350ab27526015f6bde6a0dd4cf486826b7bcc"
+    assert not (INPUT / "source-after.json").exists()
+    baseline = {row["path"]: row for row in json.loads(BASE.read_text())}
+    for relative, expected in PREIMAGES.items():
+        assert digest(SOURCE / relative) == expected
+    for target in ADDITIONS.values():
+        assert not (SOURCE / target).exists()
+    patches = ["cinematic203-probe-hook006.patch", "cinematic203-director-hook007.patch"]
+    for patch in patches:
+        subprocess.run(["patch", "--dry-run", "-p1", "-i", str(INPUT / patch)], cwd=SOURCE, check=True)
+    for patch in patches:
+        subprocess.run(["patch", "-p1", "-i", str(INPUT / patch)], cwd=SOURCE, check=True)
+    for source, target in ADDITIONS.items():
+        shutil.copy2(INPUT / source, SOURCE / target)
+    output = []
+    for path in sorted(SOURCE.rglob("*")):
+        assert not path.is_symlink()
+        if not path.is_file():
+            continue
+        relative = path.relative_to(SOURCE).as_posix()
+        assert relative in baseline or relative in ADDITIONS.values(), relative
+        actual = digest(path)
+        if relative in baseline and relative not in PREIMAGES:
+            assert actual == baseline[relative]["sha256"], relative
+        if relative in ADDITIONS.values():
+            input_name = next(name for name, target in ADDITIONS.items() if target == relative)
+            assert actual == digest(INPUT / input_name)
+        output.append({"path": relative, "bytes": path.stat().st_size, "sha256": actual})
+    assert len(output) == 3503
+    (INPUT / "source-after.json").write_text(json.dumps(output, indent=2) + "\n")
+    receipt = {
+        "status": "exact private008 overlay applied; no Go execution yet",
+        "base_manifest_sha256": digest(BASE), "source_after_sha256": digest(INPUT / "source-after.json"),
+        "files": len(output), "serving_preimages": PREIMAGES, "additions": ADDITIONS,
+        "input_hashes": {name: digest(INPUT / name) for name in list(ADDITIONS) + patches},
+    }
+    (INPUT / "apply-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+    print(json.dumps(receipt))
+
+
+if __name__ == "__main__":
+    main()

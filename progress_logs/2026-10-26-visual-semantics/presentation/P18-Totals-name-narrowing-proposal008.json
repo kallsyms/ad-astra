@@ -1,0 +1,65 @@
+{
+  "id": "P18-Totals-name-narrowing-proposal008",
+  "status": "neutral naming correction proposed; no visual or non-use result",
+  "canonical_case_id": "presentation::ActivityScoreboard.Totals",
+  "source_id": "sym_f9439ffaac0875fc5e352211",
+  "owner_index": 47,
+  "proposed_current_name": "Unknown43D4",
+  "legacy_json_key": "Totals",
+  "reason": "The Totals aggregate meaning has not been independently qualified. The recovered contract is an optional F15 vector at native+43d4 with a5-bit count bounded24 and optional float32 entries. Naming it by its native offset preserves known structure without asserting aggregation or a visible consumer.",
+  "historical_audit": {
+    "origin_commit": "ca8a49e708c9e2bc98da71f26d4125605100279e",
+    "origin": "ActivityScoreboard.Totals is introduced as a float vector with the typed codec; the file contains no sum/aggregate calculation or supporting semantic comment.",
+    "current_notes": "notes/capture-replacement-plan.md lists a totals vector with the other schema fields but gives no aggregation consumer.",
+    "historical_progress": "progress_logs/2026-09-26-capture-replacement.md records20 versus0 elements across ordinary/cinematic/social admission and explicitly says shared Tower retention tests are not a scoring aggregation policy.",
+    "source_checks": [
+      "Searched current notes and Markdown history for scoreboard/totals and sum/aggregate associations. The older armor-stat totals and API totals-only tools refer to different resources.",
+      "Inspected current actual field callers: initializer writes a zero vector using source-qualified contextual count; retention tests deliberately use arbitrary values. No shared producer sums player or Team stats into this field."
+    ],
+    "limit": "This is a bounded history/source audit, not proof that no client consumer exists anywhere."
+  },
+  "native_findings": {
+    "shape": "808008d0 optional field native+43d4\u219280804234 count at+0 width5; data at+4\u21928080440c capacity24, stride4, optional real32 elements.",
+    "initialization": "00c0ee68 initializes the typed authority and resolves the selected definition;00c0efb4 reads definition+20,00c0efb8 stores that count into authority+43d4. This establishes count initialization, not a sum.",
+    "finite_scan": "Exact count/storage displacements43d4/43d8 and wrapper44e4/44e8 scanned across executable sections, and literal offset metadata inspected. The qualified authority hit is initialization. Matching UI offsets use separately qualified model bases or remain unqualified; no Totals UI getter was established.",
+    "prior_correction": "P18 correction001 retains that003a5328 reads Teams through wrapper+4320=authority+4210, not Totals."
+  },
+  "planned_delta": {
+    "production": [
+      "v2/internal/bap/activity_scoreboard.go: rename declaration to Unknown43D4 with json:\"Totals\"; change its two typed codec member references only; add concise native-shape/unknown-semantic comment.",
+      "v2/internal/bap/activity_admission.go: update constructor member name and totalStatistics local label to unknownVectorCount, preserving0/20 policy and all numerical values."
+    ],
+    "existing_tests": "Update exact field references in tower_admission_test.go, selected_account_sensor_admission_test.go, tower_players_test.go, devils_lair_generation_test.go and tower_shared_lifecycle_test.go.",
+    "compatibility_test": "One focused legacy JSON Totals key test for absent/empty/populated values and no exported Unknown43D4 key, plus existing scoreboard/admission focused tests on current production tree.",
+    "audit_owner": "Keep frozen canonical id/source id/legacy JSON alias and dynamic_result not_run; record current-name correction/source-only neutral structural role without a visual pass or reinterpretation of prior trials.",
+    "history": "Preserve old progress logs and old fixtures/binaries. Current notes receive a concise naming correction; no historical source rename."
+  },
+  "not_claimed": [
+    "No global absence, unusedness, sum or total interpretation.",
+    "No wire-width, order, capacity, zero/default policy, float bits or runtime behavior change.",
+    "No Team, player Statistics, reward, timer or Results-row inheritance.",
+    "No new visual experiment or positive dynamic status."
+  ],
+  "proofs": [
+    {
+      "path": "presentation/P18-Totals-finite-source-correction001.json",
+      "bytes": 3153,
+      "sha256": "7d377be530e0dc5ba84a57c94edb6df26466615f8ae55d654f51a01052741503"
+    },
+    {
+      "path": "presentation/P18-Totals-storage-references005.json",
+      "bytes": 25476,
+      "sha256": "fce018da414628ffe4adac7267aa6600c07e99325802d461b67ed7de1c8b57f8"
+    },
+    {
+      "path": "presentation/P18-Totals-initializer-and-layout006.json",
+      "bytes": 2754,
+      "sha256": "fa3b329f8aa0b32ab0dfc6f93762334762ca2e8e1749d43b4a87880a0aae3204"
+    },
+    {
+      "path": "presentation/P18-Totals-offset-metadata007.json",
+      "bytes": 1685,
+      "sha256": "6ec20a239c0922b239403dc22f205a799d83609079dea26dea9acaf761ecf4f4"
+    }
+  ]
+}

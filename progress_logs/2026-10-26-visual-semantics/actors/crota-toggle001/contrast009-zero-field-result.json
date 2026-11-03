@@ -1,0 +1,135 @@
+{
+  "status": "zero_field_A_precondition_failure",
+  "private_field_treatments": 0,
+  "read_only_requests": [
+    {
+      "kind": "receipt",
+      "unix": 1793495088.9338346,
+      "monotonic": 11160559.359043458,
+      "label": "inspect",
+      "status": "observed"
+    },
+    {
+      "kind": "receipt",
+      "unix": 1793495089.1899357,
+      "monotonic": 11160559.615144612,
+      "label": "capture",
+      "status": "observed"
+    }
+  ],
+  "full_native_rows": 13,
+  "all_rows_qualified": true,
+  "shield_min": 1.0,
+  "source_identity": {
+    "generation": 1,
+    "full_actor_handle": "12f58000",
+    "entity_owner": "24fb82db",
+    "resource_handle": 217719035,
+    "sensor_handle": 32776431,
+    "resource_header": [
+      2164843225,
+      2660,
+      2155874564
+    ],
+    "sensor_identity": [
+      3421644485,
+      33554442,
+      2155873753,
+      2155874408
+    ],
+    "resource_address": 1618950848,
+    "sensor_address": 1621773496,
+    "raw_body_shield_words": [
+      1065353216,
+      1065353216
+    ],
+    "body_shield": [
+      1.0,
+      1.0
+    ],
+    "retired": 0
+  },
+  "failure": {
+    "kind": "known_action_failure",
+    "unix": 1793495107.486963,
+    "monotonic": 11160577.912171612,
+    "error": "RuntimeError('A did not reproduce ordinary Shield zero')",
+    "last_written": true
+  },
+  "closure": [
+    {
+      "kind": "owned_child_stop",
+      "unix": 1793495107.80016,
+      "monotonic": 11160578.225368762,
+      "name": "recorder",
+      "returncode": 0
+    },
+    {
+      "kind": "owned_child_stop",
+      "unix": 1793495108.078182,
+      "monotonic": 11160578.503390657,
+      "name": "reader",
+      "returncode": 0
+    },
+    {
+      "kind": "owned_assistance_stop",
+      "unix": 1793495108.1903598,
+      "monotonic": 11160578.615568794,
+      "child_key": "assistance_child",
+      "returncode": 0
+    },
+    {
+      "kind": "owned_assistance_stop",
+      "unix": 1793495108.3286912,
+      "monotonic": 11160578.753899837,
+      "child_key": "ammo_child",
+      "returncode": 0
+    },
+    {
+      "kind": "vitality_restore",
+      "unix": 1793495108.5542626,
+      "monotonic": 11160578.979471603,
+      "returncode": 0
+    },
+    {
+      "kind": "owned_native_stop",
+      "unix": 1793495109.0273478,
+      "monotonic": 11160579.452556476,
+      "returncode": 0
+    },
+    {
+      "kind": "owned_container_stop",
+      "unix": 1793495112.5529733,
+      "monotonic": 11160582.978182295,
+      "container": "d1-visual-semantics-crota-toggle002-client",
+      "returncode": 0
+    },
+    {
+      "kind": "owned_container_stop",
+      "unix": 1793495113.091083,
+      "monotonic": 11160583.51629192,
+      "container": "d1-visual-semantics-crota-toggle002-server",
+      "returncode": 0
+    },
+    {
+      "kind": "trial_closed",
+      "unix": 1793495113.0911663,
+      "monotonic": 11160583.516374717,
+      "field_attempted": false,
+      "last_written": true,
+      "elapsed_bound_overrun": 0
+    }
+  ],
+  "original_after_fire": {
+    "kind": "original",
+    "unix": 1793495107.08017,
+    "monotonic": 11160577.505378831,
+    "label": "A-true-after-fire",
+    "started_unix": 1793495105.8349636,
+    "finished_unix": 1793495107.0786533,
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/crota-toggle001/evidence/toggle-compare009/A-true-after-fire.png",
+    "sha256": "fac05b75ada767848b618d07dac7c91132be73ee66d94a8aee16776e91538480"
+  },
+  "limits": "A image shows cylinder obstruction; this does not refute approved008 shield-zero/posture baseline or establish any Toggle effect. No B/A2/restore field publication.",
+  "next": "Caller012 preserves freshly qualified owned native/server after zero-field failures, restores/stops assists, and uses unique run IDs. Wait for the already-qualified clear central view before next finite block."
+}

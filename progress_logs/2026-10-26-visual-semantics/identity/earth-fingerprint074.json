@@ -1,0 +1,92 @@
+{
+  "id": "earth-strikes-missiondoors-provenance-refresh074",
+  "status": "Applied exact12 digest replacements; focused fingerprint test PASS",
+  "reviewer": "visual_identity_completion",
+  "baseline_review": "infrastructure/missiondoors-fingerprint-review005/applied-refresh006.json",
+  "actor_note_patch": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/earth-notes-input-role195.patch",
+    "bytes": 1965,
+    "sha256": "f0713bececf6912a3b99a1d972888f3bfaf3e7e5018430ab65b7bd3a1b82cdf2"
+  },
+  "note": {
+    "path": "notes/earth-strikes.md",
+    "bytes": 51843,
+    "sha256": "64ff43abc92746636bc2ebcc622de6d1f9ad19008d7c42d0d7b73d5faf35a343"
+  },
+  "old_reviewed_note_sha256": "2d4cdefebaf0b7dc38bbe6da5f23ead56209a638fb0ff66bc20973864783b618",
+  "contract": {
+    "path": "v2/internal/missiondoors/testdata/strike-doors.json",
+    "bytes": 293789,
+    "sha256": "eda616b8c16d15c709f46f74d149eb10b37f1f3da35b89ccd87c10a711fc82c2"
+  },
+  "old_contract_sha256": "d222dbfc036291d7ea6e56d0a2f82601a140f7d07cc54f234fe4daaa98338ebb",
+  "metadata_patch": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/earth-fingerprint074.diff",
+    "bytes": 7479,
+    "sha256": "a84da842d7c2d71444420098aa25678fd78dd2e0ab3491b79ef4b7c649e70949"
+  },
+  "review": "Reverse195 note patch reconstructs the exact006 reviewed note bytes. Only the SABER phase/profile/input-role paragraph changed: narrows unsupported damage-section/retail schedule implications and records a pre-field content-root/cUnit refusal. The12 note references cover4 Will-of-Crota and6 SABER gates plus activity provenance. Their Ghost/hatch/coolant/carry/initial-arena commands, events, route assumptions and limits do not depend on that corrected phase paragraph.",
+  "preservation": {
+    "digest_strings_replaced": 12,
+    "all_nondigest_contract_bytes_held": true,
+    "story_contract_unchanged_sha256": "59de81801515a79dd095fc93441f23a95a902584be1037d6f6ebb490368d00d3",
+    "unique_source_fingerprints_verified": 276,
+    "reference_occurrences_verified": 1030,
+    "no_gate_or_feasibility_grade_change": true,
+    "immutable_base_two_preimages_held": true
+  },
+  "execution": {
+    "source": "/tmp/d1-earth-fingerprint074/source",
+    "base": "/tmp/d1-director-peer-setup-neutral333/plain335",
+    "base_manifest_sha256": "bce0f674548db58c6803ce823f2300b581ed3227ec70a38b586d6a7d2ae8b5a6",
+    "overlays": [
+      {
+        "path": "notes/earth-strikes.md",
+        "bytes": 51843,
+        "sha256": "64ff43abc92746636bc2ebcc622de6d1f9ad19008d7c42d0d7b73d5faf35a343"
+      },
+      {
+        "path": "v2/internal/missiondoors/testdata/strike-doors.json",
+        "bytes": 293789,
+        "sha256": "eda616b8c16d15c709f46f74d149eb10b37f1f3da35b89ccd87c10a711fc82c2"
+      }
+    ],
+    "referenced_sources_checked_before_go": 276,
+    "command": [
+      "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+      "test",
+      "-json",
+      "-count=1",
+      "./v2/internal/missiondoors",
+      "-run",
+      "^TestReviewedRosterContractCoverageAndFingerprints$",
+      "-timeout",
+      "120s"
+    ],
+    "environment": {
+      "GOMAXPROCS": "2",
+      "GOTOOLCHAIN": "local",
+      "GOFLAGS": "-p=2",
+      "GOWORK": "off",
+      "CGO_ENABLED": "0",
+      "GOTMPDIR": "/tmp/d1-earth-fingerprint074/gotmp"
+    },
+    "returncode": 0,
+    "started_unix": 1793553706.839581,
+    "finished_unix": 1793553708.4468641,
+    "log": "/tmp/d1-earth-fingerprint074/focused074.jsonl",
+    "log_sha256": "38c4760dd07b7f8504e19b33c81fc0f67cb9086fd0b71e6afdf06c9739b5e532",
+    "scope": "Focused53-contract source-fingerprint check only; no fullGo, server build, native or gameplay test.",
+    "focused_test_passes": 1,
+    "base_two_preimages_still_held": true,
+    "missiondoors_go_files": {
+      "v2/internal/missiondoors/tracker.go": "b5e882db212385ac65c012004e0d191932d4ad24a2a8022cfaae385f7c3798db",
+      "v2/internal/missiondoors/geometry.go": "83f82dcfe17ace6df05fa1231ffe2f4156cf549f4e31f653628802add87e0234",
+      "v2/internal/missiondoors/contracts.go": "73565fdf1f6a647563d089f2f0b940714b73dd1c26ae164f756006d44b55d447",
+      "v2/internal/missiondoors/search.go": "cee9720e9aa81a7deffe885470e187a7399120f416e7a55775b827d91d8d47f7",
+      "v2/internal/missiondoors/audit.go": "26b5902aa72fd3ce8c835787885569be827a4ffa82e51599d9a35bc99a45c17c",
+      "v2/internal/missiondoors/audit_test.go": "1d98979194c9ca8a08054a987993436f73cb37e8a30ba5d005efd4b8ad32ff91"
+    }
+  },
+  "execution_scope": "Dedicated hardlink clone of frozenplain335 with2 own physical note/contract overlays; selected current missiondoors Go files match. All276 referenced sources verified before the exact single-test run. No base inode mutated, fullGo run, server build, native/control, inventory or master generation. Not a claim of current whole-tree CI."
+}

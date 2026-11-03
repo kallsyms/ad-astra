@@ -1,0 +1,676 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"reflect"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func restoredGateLordExitMain(t *testing.T) *Session {
+	return restoredGateLordExitMainWithWriter(t, nil)
+}
+
+func restoredGateLordExitMainWithWriter(t *testing.T, write func(*Session, []outboundMessage) error) *Session {
+	t.Helper()
+	data, err := os.ReadFile(os.Getenv("D1_EARNED_GATE_LORD_EXIT_FIXTURE"))
+	if err != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != "c8bb878cb15f952cbb13a737f8e145c30bd3586531c0cdf93f7cccf0676ca06b" {
+		t.Fatal("immutable earned fixture differs", err)
+	}
+	path := filepath.Join(t.TempDir(), "disposable.sqlite")
+	copyCode := "import sqlite3,sys\ns=sqlite3.connect('file:'+sys.argv[1]+'?mode=ro&immutable=1',uri=True)\nd=sqlite3.connect(sys.argv[2])\ntry:s.backup(d)\nfinally:d.close();s.close()\n"
+	copyCommand := exec.CommandContext(t.Context(), "python3", "-c", copyCode, os.Getenv("D1_EARNED_GATE_LORD_EXIT_FIXTURE"), path)
+	if output, err := copyCommand.CombinedOutput(); err != nil {
+		t.Fatal("SQLite backup API clone failed", err, string(output))
+	}
+	root, err := db.Open(t.Context(), path, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = root.Close() })
+	store, err := root.WithAccount(t.Context(), "generated-destination")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	main := &Session{id: "earned-gate-lord-exit-main", role: "main", authenticatedAccountID: "generated-destination",
+		server: &Server{Store: store, Registry: NewRegistry(), RequireAuthentication: true}, lifetime: ctx,
+		outbound: make(chan outboundBatch, 8), conn: &storyPartialWriteConn{}, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	if _, err := store.UpsertActivitySession(t.Context(), db.ActivitySessionInput{ID: main.id, AccountID: "generated-destination", CharacterID: "generated-destination:titan-light8", Kind: "main"}); err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case batch := <-main.outbound:
+				var err error
+				if write == nil {
+					err = main.writeMessages(batch.messages)
+				} else {
+					err = write(main, batch.messages)
+				}
+				if batch.done != nil {
+					batch.done <- err
+				}
+			}
+		}
+	}()
+	t.Cleanup(func() { cancel(); <-done })
+	main.server.Registry.register(main)
+	t.Setenv("D1_EARNED_GATE_LORD_EXIT", earnedGateLordExitInstanceID)
+	earnedGateLordExitClaim.Lock()
+	earnedGateLordExitClaim.main = nil
+	earnedGateLordExitClaim.Unlock()
+	t.Cleanup(func() {
+		earnedGateLordExitClaim.Lock()
+		earnedGateLordExitClaim.main = nil
+		earnedGateLordExitClaim.Unlock()
+	})
+	return main
+}
+
+func assertGateLordExitEarnedProgress(t *testing.T, main *Session) {
+	t.Helper()
+	raw, err := main.server.Store.LoadGameState(t.Context(), earnedGateLordExitInstanceID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := earnedGateLordExitOriginal(raw); err != nil {
+		t.Fatal("presentation changed exact earned progress", err)
+	}
+}
+
+func TestEarnedGateLordExitRejectsChangedSourceAndAuthority(t *testing.T) {
+	for _, name := range []string{"owner", "character", "snapshot", "receipt", "award", "environment"} {
+		t.Run(name, func(t *testing.T) {
+			main := restoredGateLordExitMain(t)
+			owner := earnedGateLordExitOwner
+			switch name {
+			case "owner":
+				owner += "-foreign"
+			case "character":
+				_, err := main.server.Store.DB().ExecContext(t.Context(), "UPDATE accounts SET selected_character_id='generated-destination:hunter-light8' WHERE id='generated-destination'")
+				if err != nil {
+					t.Fatal(err)
+				}
+			case "snapshot":
+				_, err := main.server.Store.DB().ExecContext(t.Context(), "UPDATE game_instances SET state_json=state_json || ' ' WHERE id=?", earnedGateLordExitInstanceID)
+				if err != nil {
+					t.Fatal(err)
+				}
+			case "receipt":
+				_, err := main.server.Store.DB().ExecContext(t.Context(), "DELETE FROM game_event_receipts WHERE instance_id=? AND event_id='opening-ready'", earnedGateLordExitInstanceID)
+				if err != nil {
+					t.Fatal(err)
+				}
+			case "award":
+				_, err := main.server.Store.DB().ExecContext(t.Context(), "INSERT INTO activity_awards(instance_id,event_id,character_id,receipt_json) VALUES(?,'foreign','generated-destination:titan-light8','{}')", earnedGateLordExitInstanceID)
+				if err != nil {
+					t.Fatal(err)
+				}
+			case "environment":
+				t.Setenv("D1_EARNED_GATE_LORD_EXIT", "wrong")
+			}
+			if _, err := main.earnedGateLordExitLaunchID(t.Context(), earnedGateLordExitSelection, owner, "ordinary"); err == nil {
+				t.Fatal("changed source accepted")
+			}
+			if main.missionInstance() != nil {
+				t.Fatal("failed launch bound mission")
+			}
+		})
+	}
+}
+
+func TestEarnedGateLordExitDisabledKeepsOrdinaryLaunch(t *testing.T) {
+	main := restoredGateLordExitMain(t)
+	t.Setenv("D1_EARNED_GATE_LORD_EXIT", "")
+	id, err := main.earnedGateLordExitLaunchID(t.Context(), earnedGateLordExitSelection, earnedGateLordExitOwner, "ordinary-random")
+	if err != nil || id != "ordinary-random" {
+		t.Fatal(id, err)
+	}
+}
+
+func TestEarnedGateLordExitStartupCopyPreservesLaterNormalMission(t *testing.T) {
+	ordinary := activityDefinitions[earnedGateLordExitSelection]
+	retained := ordinary.Global
+	copy := earnedGateLordExitDefinition(ordinary)
+	if !reflect.DeepEqual(ordinary.Global, retained) || ordinary.Global.InitialInsertion != 24 ||
+		copy.Global.InitialInsertion != 104 || copy.Global.InitialLoad != InitialActivityLoadIdle {
+		t.Fatal("private startup changed shared registration")
+	}
+	if copy.Mission.Input != nil || copy.Mission.CombatInput {
+		t.Fatal("completed presentation retained gameplay input")
+	}
+	adapter := *copy.Mission
+	adapter.Input = ordinary.Mission.Input
+	adapter.CombatInput = ordinary.Mission.CombatInput
+	adapter.Startup = ordinary.Mission.Startup
+	adapter.ReconcileScene = ordinary.Mission.ReconcileScene
+	adapter.InitializeScene = ordinary.Mission.InitializeScene
+	adapter.Resume = ordinary.Mission.Resume
+	if !reflect.DeepEqual(adapter.Cinematics, ordinary.Mission.Cinematics) ||
+		reflect.ValueOf(adapter.Project).Pointer() != reflect.ValueOf(ordinary.Mission.Project).Pointer() ||
+		reflect.ValueOf(adapter.Input).Pointer() != reflect.ValueOf(ordinary.Mission.Input).Pointer() ||
+		reflect.ValueOf(adapter.Resume).Pointer() != reflect.ValueOf(ordinary.Mission.Resume).Pointer() ||
+		reflect.ValueOf(adapter.InitializeScene).Pointer() != reflect.ValueOf(ordinary.Mission.InitializeScene).Pointer() {
+		t.Fatal("normal later scenes/results/input replaced")
+	}
+	scene, err := destinationPackageScene(copy.Catalog, 104)
+	if err != nil {
+		t.Fatal(err)
+	}
+	core := &selectedAccountCore{Catalog: copy.Catalog, Selection: earnedGateLordExitSelection, Role: SelectedAccountPrimaryStream}
+	if err := copy.Mission.InitializeScene(core, scene); err != nil {
+		t.Fatal("normal Steps constructor no longer usable", err)
+	}
+	if copy.Mission.WorldSceneRole(core, 104) != 0 || copy.Mission.WorldSceneRole(&selectedAccountCore{Catalog: "venus_world", Role: SelectedAccountCurrentWorldStream}, 104) != 0 {
+		t.Fatal("ordinary scene ownership changed")
+	}
+}
+
+func TestEarnedGateLordExitPresentationSelectionPreservesExactSnapshot(t *testing.T) {
+	main := restoredGateLordExitMain(t)
+	raw, err := main.server.Store.LoadGameState(t.Context(), earnedGateLordExitInstanceID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := main.resourceActivity.selectActivity(earnedGateLordExitSelection); err != nil {
+		t.Fatal(err)
+	}
+	if err := main.selectMissionInstance(t.Context(), true, 4321, earnedGateLordExitSelection); err != nil {
+		t.Fatal(err)
+	}
+	after, err := main.server.Store.LoadGameState(t.Context(), earnedGateLordExitInstanceID)
+	if err != nil || !bytes.Equal(raw, after) || main.missionInstance().game.Snapshot().Revision != 7124 || len(main.missionInstance().game.Snapshot().Pending) != 0 {
+		t.Fatal("presentation selection replayed gameplay/Resume/completion", err)
+	}
+	if err := main.validateEarnedGateLordExitAwards(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	assertGateLordExitEarnedProgress(t, main)
+}
+
+func TestEarnedGateLordExitCurrentReadyStillRequiresExactCurrentCore(t *testing.T) {
+	key := StorySensorKey{storyCommonRegistry, 12, 5}
+	player := initialPlayerSensorState(0x2000000011f35ec8)
+	player.Core = PlayerCore{ContentOrdinal: 13, Unknown08: true}
+	core := &selectedAccountCore{Catalog: "eye-of-a-gate-lord", Role: SelectedAccountPrimaryStream, Selection: earnedGateLordExitSelection,
+		Published: true, ClientSceneInitialized: true, Senses: map[StorySensorKey]StorySenseRecord{
+			key: {Sensor: key, Sequence: 1, PlayerState: &player}}}
+	session := &Session{selectedCore: core}
+	core.earnedGateLordExitSession = session
+	session.restorationWire().current = &bubbleReference{Ordinal: 104, Index: 104, Hash: earnedGateLordExitSpawn, Kind: 1}
+	if !core.earnedGateLordExitCurrentReady() || core.earnedGateLordExitCurrentAdmission() {
+		t.Fatal("Ready-only no longer permits normal Ready before Started")
+	}
+	player.Core.Unknown09 = true
+	if !core.earnedGateLordExitCurrentAdmission() {
+		t.Fatal("current Ready+Started refused")
+	}
+	session.restorationWire().current.Index = 0
+	if core.earnedGateLordExitCurrentReady() {
+		t.Fatal("Hall Current borrowed Steps readiness")
+	}
+	session.restorationWire().current.Index = 104
+	session.restorationWire().current.Ordinal = 13
+	if core.earnedGateLordExitCurrentReady() {
+		t.Fatal("world Current borrowed the distinct player content ordinal")
+	}
+	session.restorationWire().current.Ordinal = 104
+	session.selectedCore = &selectedAccountCore{}
+	if core.earnedGateLordExitCurrentReady() {
+		t.Fatal("replacement core borrowed the latch")
+	}
+}
+
+func restoredGateLordExitTableDigests(t *testing.T, main *Session) map[string]string {
+	t.Helper()
+	rows, err := main.server.Store.DB().QueryContext(t.Context(), "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var tables []string
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			t.Fatal(err)
+		}
+		tables = append(tables, name)
+	}
+	if err := rows.Close(); err != nil {
+		t.Fatal(err)
+	}
+	result := map[string]string{}
+	for _, name := range tables {
+		rows, err := main.server.Store.DB().QueryContext(t.Context(), `SELECT * FROM "`+strings.ReplaceAll(name, `"`, `""`)+`"`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		columns, err := rows.Columns()
+		if err != nil {
+			t.Fatal(err)
+		}
+		var records []string
+		for rows.Next() {
+			values := make([]any, len(columns))
+			pointers := make([]any, len(columns))
+			for i := range values {
+				pointers[i] = &values[i]
+			}
+			if err := rows.Scan(pointers...); err != nil {
+				t.Fatal(err)
+			}
+			encoded, err := json.Marshal(values)
+			if err != nil {
+				t.Fatal(err)
+			}
+			records = append(records, string(encoded))
+		}
+		if err := rows.Err(); err != nil {
+			t.Fatal(err)
+		}
+		if err := rows.Close(); err != nil {
+			t.Fatal(err)
+		}
+		slices.Sort(records)
+		encoded, err := json.Marshal(struct{ Columns, Rows []string }{columns, records})
+		if err != nil {
+			t.Fatal(err)
+		}
+		result[name] = fmt.Sprintf("%x", sha256.Sum256(encoded))
+	}
+	return result
+}
+
+func freshRestoredGateLordExitPrimary(t *testing.T, main *Session, names ...string) (*Session, SelectedAccountRequest) {
+	t.Helper()
+	account, character, err := main.accountProjectionState(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	accountKey, _ := parseHexUint64(account.ParentKeyHex)
+	characterKey, _ := parseHexUint64(character.RuntimeKeyHex)
+	ctx, cancel := context.WithCancel(main.lifetime)
+	id := "earned-gate-lord-exit-primary"
+	if len(names) > 0 {
+		id = names[0]
+	}
+	primary := &Session{id: id, role: "activity", server: main.server, authenticatedAccountID: main.authenticatedAccountID, lifetime: ctx, outbound: make(chan outboundBatch, 8)}
+	main.server.Registry.register(primary)
+	if err := primary.issueActivityServiceLease(nil); err != nil {
+		t.Fatal(err)
+	}
+	token := primary.currentServiceToken()
+	join := SelectedAccountJoin{ServiceToken: binary.BigEndian.Uint64(token[:]), Identity: SelectedAccountJoinIdentity{AccountKey: accountKey, CharacterKey: characterKey, HardwareID: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}, ConnectionIdentity: 981234}}
+	body, err := join.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := NewSelectedAccountRequest(token, SAJoinRequest, body, 0)
+	if err := primary.observeResourceJoin(t.Context(), request.Marshal()); err != nil {
+		t.Fatal(err)
+	}
+	if primary.selectedCore != nil {
+		t.Fatal("C03 pre-admitted")
+	}
+	t.Cleanup(func() {
+		cancel()
+		primary.mu.Lock()
+		primary.stopSensorIdle()
+		if primary.selectedCore != nil {
+			primary.selectedCore.Publication.stop()
+		}
+		primary.mu.Unlock()
+	})
+	runCheckpointExpiryRequest(t, primary, request)
+	return primary, request
+}
+
+func completedGateLordExitReadyOnly(t *testing.T, main *Session, identity string) (*Session, SelectedAccountRequest) {
+	t.Helper()
+	_, _ = main.resourceActivity.selectActivity(earnedGateLordExitSelection)
+	if main.missionInstance() == nil {
+		if err := main.selectMissionInstance(t.Context(), true, 4321, earnedGateLordExitSelection); err != nil {
+			t.Fatal(err)
+		}
+	}
+	primary, join := freshRestoredGateLordExitPrimary(t, main, identity)
+	core := primary.selectedCore
+	requests := capturedMoonStartup(t, join.ServiceToken, core.PlayerCharacterKey)
+	runCheckpointExpiryRequest(t, primary, requests[131])
+	runCheckpointExpiryRequest(t, primary, NewSelectedAccountRequest(join.ServiceToken, SASendClientHeartbeat, []byte{0}, 0))
+	current := worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{Ordinal: 104, Index: 104, Hash: earnedGateLordExitSpawn, Kind: 1}}, State: resourcePointer(int8(5))}
+	runCheckpointExpiryRequest(t, primary, postResetPreloadRequest(primary, current))
+	if core.ResumedMission {
+		// A replacement's reopened avatar load still needs the real reported
+		// transition order. Its old idle tuple does not qualify the new core.
+		goal := core.Load.Goal
+		for _, phase := range []int8{3, 4, 0} {
+			runCompletedGateLordExitRequest(t, primary, startupLoadRequest(join, phase, goal), false)
+		}
+	}
+	runCheckpointExpiryRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 13, 1, true, false))
+	if !core.earnedGateLordExitCurrentReady() || core.earnedGateLordExitCurrentAdmission() || core.Story.Started || core.earnedGateLordExitPresented || main.resourceActivity.Activity.Activated {
+		t.Fatal("replacement or Ready-only observation presented completed Results")
+	}
+	return primary, join
+}
+
+func completedGateLordExitResultsBatch(t *testing.T, batch outboundBatch) bool {
+	t.Helper()
+	for _, row := range feedbackBatchRows(t, batch) {
+		if row.RowKind != SASensorAuthUpdate {
+			continue
+		}
+		stream, _, _, _ := admissionStreamForTest(t, row.Body)
+		for _, record := range stream.Records {
+			if record.Key.Variant == 16 {
+				life, err := readActivityLifetimeRecord(record.initialSensorRecord)
+				if err == nil && life.Phase == ActivityLifetimeResults {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+// Fail only the actual Results application after all preceding admission
+// writes succeed. No manually seeded Ready/core authority is used.
+func runCompletedGateLordExitRequest(t *testing.T, primary *Session, request SelectedAccountRequest, failResults bool) *outboundBatch {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(primary.lifetime, 10*time.Second)
+	defer cancel()
+	primary.conn = &storyPartialWriteConn{}
+	primary.cryptoReady, primary.crypto = true, newSessionCryptoFromPlaintext(sessionPlaintext())
+	done := make(chan error, 1)
+	go func() {
+		err := primary.handleGeneratedStory(ctx, request)
+		if err == nil && request.Kind == SAClientAuthoritativeDataUpdate {
+			// As in startupLoad, let the ordinary coordinator commit the
+			// reported goal before reporting the next native load phase.
+			err = primary.flushSelectedAccountPublication(ctx, primary.selectedCore)
+		}
+		done <- err
+	}()
+	var result *outboundBatch
+	for {
+		select {
+		case batch := <-primary.outbound:
+			isResults := completedGateLordExitResultsBatch(t, batch)
+			primary.conn.(*storyPartialWriteConn).fail = failResults && isResults
+			err := finishStoryBatch(primary, batch)
+			if isResults {
+				copy := batch
+				result = &copy
+			}
+			if err != nil && !(failResults && isResults) {
+				t.Fatal(err)
+			}
+		case err := <-done:
+			if err != nil {
+				t.Fatal(err)
+			}
+			return result
+		case <-ctx.Done():
+			t.Fatal(ctx.Err())
+		}
+	}
+}
+
+func TestEarnedGateLordExitCompletedResultsRetriesWholeWriteAndFreshReplacement(t *testing.T) {
+	main := restoredGateLordExitMain(t)
+	before := restoredGateLordExitTableDigests(t, main)
+	primary, join := completedGateLordExitReadyOnly(t, main, "completed-first-primary")
+	core := primary.selectedCore
+	started := startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 13, 2, true, true)
+	failed := runCompletedGateLordExitRequest(t, primary, started, true)
+	if failed == nil {
+		failed = runCompletedGateLordExitRequest(t, primary, NewSelectedAccountRequest(join.ServiceToken, SASendClientHeartbeat, []byte{0}, 0), true)
+	}
+	activity := main.missionInstance()
+	if failed == nil || !core.Story.Started || core.earnedGateLordExitPresented || len(activity.storyPending) != 1 {
+		t.Fatal("failed completed Results publication acquired its delivery latch")
+	}
+	stable := activity.game.Snapshot()
+	retried := runCompletedGateLordExitRequest(t, primary, NewSelectedAccountRequest(join.ServiceToken, SASendClientHeartbeat, []byte{0}, 0), false)
+	if retried == nil || len(retried.messages) != len(failed.messages) {
+		t.Fatal("ordinary retry omitted frozen Results")
+	}
+	for index, message := range failed.messages {
+		if message.context != retried.messages[index].context || !bytes.Equal(message.payload, retried.messages[index].payload) {
+			t.Fatal("failed Results whole-write retry rebuilt its application", index)
+		}
+	}
+	if !core.earnedGateLordExitPresented || len(activity.storyPending) != 0 || !reflect.DeepEqual(stable, activity.game.Snapshot()) {
+		t.Fatal("Results retry changed gameplay or failed to commit delivery")
+	}
+	primary.closed.Store(true)
+	primary.mu.Lock()
+	primary.stopSensorIdle()
+	core.Publication.stop()
+	primary.mu.Unlock()
+	replacement, nextJoin := completedGateLordExitReadyOnly(t, main, "completed-replacement-primary")
+	next := replacement.selectedCore
+	if next == core || next.earnedGateLordExitPresented || next.Story.Started {
+		t.Fatal("replacement inherited the old Results latch/readiness")
+	}
+	runCheckpointExpiryRequest(t, replacement, startupPlayerSensorRequest(t, nextJoin, next.primaryPlayerSensorKey(), 13, 2, true, true))
+	runCheckpointExpiryRequest(t, replacement, NewSelectedAccountRequest(nextJoin.ServiceToken, SASendClientHeartbeat, []byte{0}, 0))
+	if !next.earnedGateLordExitPresented {
+		t.Fatalf("fresh replacement Results missing: published=%v initialized=%v ready=%v started=%v load=%+v pending=%v publishing=%v player=%+v",
+			next.Published, next.ClientSceneInitialized, next.Story.Ready, next.Story.Started, next.Load,
+			next.Publication.loadPending(), next.MissionPublishing, next.Senses[next.primaryPlayerSensorKey()])
+	}
+
+	after := restoredGateLordExitTableDigests(t, main)
+	for table, digest := range before {
+		if !slices.Contains([]string{"game_instances", "game_events", "game_event_receipts", "activity_sessions", "resource_sequences", "sqlite_sequence"}, table) && after[table] != digest {
+			t.Fatal("exit retry changed investment or award records", table)
+		}
+	}
+}
+
+func checkCompletedGateLordExitStatusPacket(t *testing.T, messages []outboundMessage, primary *Session) {
+	t.Helper()
+	if len(messages) != 1 || messages[0].msgID != MsgResourceList || messages[0].activityCompletion == nil {
+		t.Fatal("status restoration included another presentation or lacked its whole-write receipt")
+	}
+	message := messages[0]
+	if message.activityCompletion.primary != primary || message.activityCompletion.core != primary.selectedCore ||
+		message.activityCompletion.generation != primary.resourceJoinGeneration {
+		t.Fatal("status packet did not belong to the fresh primary admission")
+	}
+	list, err := ParseResourceListPayload(message.payload)
+	if err != nil || len(list.Parents) != 1 || len(list.Parents[0].Children) != 1 {
+		t.Fatal("status resource shape", err)
+	}
+	parent, child := list.Parents[0], list.Parents[0].Children[0]
+	if parent.Type != ResourceParentInvestment || parent.Key != primary.selectedCore.Join.Identity.AccountKey ||
+		child.Token != selectedCharacterSummaryChildToken || child.Key != primary.selectedCore.Join.Identity.CharacterKey {
+		t.Fatal("status packet changed the selected investment owner")
+	}
+	fields, err := scanSelectedSchemaState(newBubbleReader(child.Body), SchemaSelectedCharacter, -1, 0, true)
+	if err != nil || !fields[6].Present {
+		t.Fatal("selected-character completion field missing", err)
+	}
+	for index, field := range fields {
+		if index != 6 && field.Present {
+			t.Fatal("status-only restoration changed another selected-character field", index)
+		}
+	}
+	status := fields[6].Children
+	if status[0].Value != 0x8000+190 || status[1].Value != 0x7fff || status[2].Value != 0x7fffffff ||
+		status[3].Value != 0x80000000+12 || status[4].Value != primary.selectedCore.Join.ServiceToken || status[5].Value != 1 {
+		t.Fatal("status does not match exact normal190/level12/current admission/activated edge", status)
+	}
+}
+
+func checkCompletedGateLordExitNoNewCredit(t *testing.T, main *Session, before map[string]string, snapshot game.Snapshot) {
+	t.Helper()
+	if !reflect.DeepEqual(snapshot, main.missionInstance().game.Snapshot()) {
+		t.Fatal("presentation restoration dispatched a gameplay or completion event")
+	}
+	after := restoredGateLordExitTableDigests(t, main)
+	if len(before) < 49 || len(after) != len(before) {
+		t.Fatal("all-table presentation audit is incomplete")
+	}
+	for table, digest := range before {
+		// The existing writer reserves only its current transport sequences.
+		// Even game_instances/events/receipts must stay exact in this window.
+		if slices.Contains([]string{"activity_sessions", "resource_sequences"}, table) {
+			continue
+		}
+		if after[table] != digest {
+			t.Fatal("status/Results restoration changed a durable table", table)
+		}
+	}
+}
+
+func TestEarnedGateLordExitCompletedStatusRequiresWholeWriteBeforeResults(t *testing.T) {
+	statuses := make(chan []outboundMessage, 8)
+	main := restoredGateLordExitMainWithWriter(t, func(main *Session, messages []outboundMessage) error {
+		if len(messages) == 1 && messages[0].activityCompletion != nil {
+			statuses <- append([]outboundMessage(nil), messages...)
+		}
+		return main.writeMessages(messages)
+	})
+	primary, join := completedGateLordExitReadyOnly(t, main, "status-partial-primary")
+	if len(statuses) != 0 || main.resourceActivity.Activity.Activated {
+		t.Fatal("cold Director/readiness published the completed edge")
+	}
+	main.conn.(*storyPartialWriteConn).fail = true
+	core := primary.selectedCore
+	runCompletedGateLordExitRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 13, 2, true, true), false)
+	if len(statuses) == 0 {
+		runCompletedGateLordExitRequest(t, primary, NewSelectedAccountRequest(join.ServiceToken, SASendClientHeartbeat, []byte{0}, 0), false)
+	}
+	if len(statuses) == 0 || main.resourceActivity.Activity.Activated || core.earnedGateLordExitPresented ||
+		core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState).Phase == ActivityLifetimeResults {
+		t.Fatal("partial status transport committed the edge or presented Results")
+	}
+	// The ordinary Started/heartbeat drain can schedule more than one retry.
+	// Every failed packet must retain the exact admission and remain uncommitted.
+	for len(statuses) > 0 {
+		checkCompletedGateLordExitStatusPacket(t, <-statuses, primary)
+	}
+	before, snapshot := restoredGateLordExitTableDigests(t, main), main.missionInstance().game.Snapshot()
+	main.conn.(*storyPartialWriteConn).fail = false
+	runCompletedGateLordExitRequest(t, primary, NewSelectedAccountRequest(join.ServiceToken, SASendClientHeartbeat, []byte{0}, 0), false)
+	if len(statuses) != 1 || !main.resourceActivity.Activity.Activated || !core.earnedGateLordExitPresented {
+		t.Fatal("successful current status did not commit before Results")
+	}
+	checkCompletedGateLordExitStatusPacket(t, <-statuses, primary)
+	checkCompletedGateLordExitNoNewCredit(t, main, before, snapshot)
+	runCompletedGateLordExitRequest(t, primary, NewSelectedAccountRequest(join.ServiceToken, SASendClientHeartbeat, []byte{0}, 0), false)
+	if len(statuses) != 0 {
+		t.Fatal("completed status was republished after its committed presentation")
+	}
+	checkCompletedGateLordExitNoNewCredit(t, main, before, snapshot)
+}
+
+func TestEarnedGateLordExitCompletedStatusReplacementCannotCommitOldReceipt(t *testing.T) {
+	statuses := make(chan []outboundMessage, 8)
+	replace := false
+	main := restoredGateLordExitMainWithWriter(t, func(main *Session, messages []outboundMessage) error {
+		if len(messages) == 1 && messages[0].activityCompletion != nil {
+			statuses <- append([]outboundMessage(nil), messages...)
+			if replace {
+				primary := messages[0].activityCompletion.primary
+				primary.mu.Lock()
+				next := *primary.selectedCore
+				primary.selectedCore = &next
+				primary.mu.Unlock()
+			}
+		}
+		return main.writeMessages(messages)
+	})
+	primary, join := completedGateLordExitReadyOnly(t, main, "status-replaced-primary")
+	old := primary.selectedCore
+	replace = true
+	runCompletedGateLordExitRequest(t, primary, startupPlayerSensorRequest(t, join, old.primaryPlayerSensorKey(), 13, 2, true, true), false)
+	if len(statuses) == 0 {
+		runCompletedGateLordExitRequest(t, primary, NewSelectedAccountRequest(join.ServiceToken, SASendClientHeartbeat, []byte{0}, 0), false)
+	}
+	if len(statuses) != 1 || main.resourceActivity.Activity.Activated || old.earnedGateLordExitPresented {
+		t.Fatal("same-token replacement committed an old status receipt")
+	}
+	<-statuses
+	primary.closed.Store(true)
+	primary.mu.Lock()
+	primary.stopSensorIdle()
+	old.Publication.stop()
+	primary.mu.Unlock()
+	replace = false
+	replacement, nextJoin := completedGateLordExitReadyOnly(t, main, "status-fresh-replacement")
+	next := replacement.selectedCore
+	if next == old || len(statuses) != 0 || main.resourceActivity.Activity.Activated {
+		t.Fatal("fresh leased Ready-only replacement inherited completion")
+	}
+	runCompletedGateLordExitRequest(t, replacement, startupPlayerSensorRequest(t, nextJoin, next.primaryPlayerSensorKey(), 13, 2, true, true), false)
+	if len(statuses) == 0 {
+		runCompletedGateLordExitRequest(t, replacement, NewSelectedAccountRequest(nextJoin.ServiceToken, SASendClientHeartbeat, []byte{0}, 0), false)
+	}
+	if len(statuses) != 1 || !main.resourceActivity.Activity.Activated || !next.earnedGateLordExitPresented {
+		t.Fatal("fresh Started replacement failed to publish its own completion")
+	}
+	checkCompletedGateLordExitStatusPacket(t, <-statuses, replacement)
+	if err := main.validateEarnedGateLordExitAwards(t.Context()); err != nil {
+		t.Fatal("replacement changed the immutable earned receipt", err)
+	}
+}
+
+// This source-bound F28 getter can be valid even with a null cold filter.
+// A postgame JS handler returning without commands still records Dispatch,
+// so the private completed adapter must suppress gameplay input altogether.
+func TestEarnedGateLordExitColdMonitorDoesNotAppendGameplay(t *testing.T) {
+	main := restoredGateLordExitMain(t)
+	primary, join := completedGateLordExitReadyOnly(t, main, "completed-monitor-primary")
+	core := primary.selectedCore
+	runCompletedGateLordExitRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 13, 2, true, true), false)
+	runCompletedGateLordExitRequest(t, primary, NewSelectedAccountRequest(join.ServiceToken, SASendClientHeartbeat, []byte{0}, 0), false)
+	if !core.earnedGateLordExitPresented {
+		t.Fatal("monitor challenge requires actually presented completed Results")
+	}
+	scene, err := destinationPackageScene("eye-of-a-gate-lord", 104)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sensor, err := scene.sensorNamed("d6817c89", "phase_northern_tides_boss.pf_boss_pillar.pm_volume", 28)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key, err := sensor.sensorKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := dreadnaughtMonitorSenseBody(key, 77, 0, 0)
+	decoded, err := DecodeStorySense(body)
+	if err != nil || len(decoded.Records) != 1 {
+		t.Fatal("whole monitor fixture", err)
+	}
+	if kind, _, valid := authoredStrikeSenseData(decoded.Records[0], core.MissionAuthority[key]); !valid || kind != "monitor" {
+		t.Fatal("challenge is not a valid cold source monitor", kind, valid)
+	}
+	before, snapshot := restoredGateLordExitTableDigests(t, main), main.missionInstance().game.Snapshot()
+	runCompletedGateLordExitRequest(t, primary, NewSelectedAccountRequest(join.ServiceToken, SAKind06, body, 0), false)
+	checkCompletedGateLordExitNoNewCredit(t, main, before, snapshot)
+}

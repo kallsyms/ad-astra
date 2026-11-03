@@ -1,0 +1,81 @@
+{
+  "id": "identity.light.remote_compact.getter027.runtime006",
+  "canonical_case": "identity::identity.light",
+  "classification": "premature positive-control readiness failure; no target/provider result",
+  "native_or_visual_status_changed": false,
+  "snapshot": {
+    "root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/remote-light006/runtime006/sealed-readiness027001",
+    "manifest_sha256": "d7f462269f60178c9bfa9f9c9c936343a768a2aec042456ad219b177684803fd",
+    "files": 36,
+    "bytes": 15502512,
+    "permissions": "files0444/directories0555; copied originals/source unchanged; DB/credentials excluded",
+    "full_trace": "server/traces/decrypted_bap.jsonl",
+    "full_trace_sha256": "6ab10a310703fa98d1aec10cd47f9c8e5827ddc91392e3c64a6239478fc82171",
+    "full_trace_bytes": 32461,
+    "full_trace_rows": 48
+  },
+  "baseline": {
+    "server_sha256": "3d0414c4ec4507c91dcd63395b6ff1b2530fc2306f873ee361e7a4eff7131a75",
+    "source_db_sha256": "b47bb6078e7085d7401909e2e088c495ca6b389b4b5d87e087f08f65a0086842",
+    "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "mode": "Observer only PPU Interpreter(static), SPU LLVM/Vulkan; subject never booted",
+    "subject_character": "200000000ef35ec8",
+    "observer_character": "200000010ef35ec8"
+  },
+  "attempt": {
+    "pid": 45393,
+    "start_ticks": 1086911090,
+    "actual_arm_success": [
+      "000f7cf8",
+      "0088ada4",
+      "00f5a700"
+    ],
+    "transport_count": 1,
+    "readiness_time": [
+      1793203840.232411,
+      1793203841.9237623
+    ],
+    "counts": {
+      "000f7cf8": 0,
+      "0088ada4": 0,
+      "00f5a700": 0
+    },
+    "trace": "observer/readiness-first/trace.log",
+    "trace_sha256": "bdf119013447c56b00a301952094b9411fe3cc173b120374d7f1349d9ef4a24c",
+    "result": "positive executed control required",
+    "native_code_reads_bytes": 80,
+    "target_or_provider_reads": 0,
+    "field_writes": 0,
+    "detach": "Exact PID/start/executable/PINE socket/UUID/listener guards and running immediately before/after D plus final checks passed. No generic lifecycle-free detach claim."
+  },
+  "context": {
+    "first_bap_frame": 1793203851.5556557,
+    "readiness_preceded_first_bap": true,
+    "generated_responses": [
+      {
+        "frame": 9,
+        "context": 4,
+        "time": 1793203854.2722619,
+        "token": "01f7"
+      },
+      {
+        "frame": 11,
+        "context": 5,
+        "time": 1793203854.4031565,
+        "token": "00ce"
+      }
+    ],
+    "later_original_roster": "observer/05-readiness-refused.png",
+    "later_roster_scope": "Own Titan2/Light8 roster appeared after failed count sample, not evidence of context/execution at sample time. No C01f8/World/activity followed.",
+    "proof": "observer/context-and-mode-proof.json",
+    "proof_sha256": "325302cb822aa7926fb0b5d575e47dbc0203506a8cce13dd04bca55f2c2bba01"
+  },
+  "correction": "trace-readiness-correction028.json preserves conditional old control, legacy file/VA checks and cache initialization source. Do not attribute027 to cache overwrite or target absence.",
+  "closure": {
+    "receipt": "observer/closure.json",
+    "sha256": "a4bee38fbd907ed4d2f0f896a7a5eeda04e6773abb7fe03cf97aa1b0e08d85ec",
+    "state": "Observer stopped; subject never booted; server stopped; exact original config eb79f531.../mode0664 and launchers restored; source DB unchanged. Explicit row3/row4 handbacks sent."
+  },
+  "limits": "Root192 remote inconclusive/needs-more-evidence and Root82 own-P3 causal Light scopes unchanged. No new Light/provider visual claim.",
+  "next": "diagnostic-interpreter-plan028.json; current registered response control plus actual same-observer response and roster event before count gate; wait both explicit handbacks."
+}

@@ -1,0 +1,55 @@
+{
+  "id": "P27-resource6-keyed-native-lookup051",
+  "status": "finite read-only lookup clarification; no runtime or guest calls",
+  "source_proof": "presentation/P27-kind6-provider031.json",
+  "source_proof_sha256": "25ccb8a90c81954ffd055f1b141cd190a2fc83d596327fea24cd5cbbfaa0cbab",
+  "native_function": "0047e3cc..0047e470",
+  "all_address_constants": "hexadecimal; arithmetic wraps to unsigned32 as in clrldi32",
+  "manager": "M = BEu32[0x01ad5fa4]",
+  "descriptor": "D = M + 0x49398 + kind*0x60 + slot*0x10; kind is fixed6 here",
+  "fields": {
+    "0x00": "offset BEu32; 0xffffffff means no data base",
+    "0x04": "count = signExtend16(BEu32[D+4] & 0xffff)",
+    "0x08": "stride BEu32",
+    "0x0c": "registered schema handle BEu32, distinct from S7b child token GUID"
+  },
+  "data_base": "(M + 0x40a0 + descriptor.offset) & 0xffffffff when offset != 0xffffffff",
+  "key_lookup": "Bounded iteration i=0..count-1 at data_base+i*stride; match BEu64[row+0] exactly to supplied requested key. No substring/heap search.",
+  "slots": [
+    {
+      "kind": 6,
+      "slot": 0,
+      "schema_handle": "808018dc",
+      "child_token": "7c570c6c",
+      "count": 1,
+      "stride_hex": "0x10",
+      "constructor_row_relative_to_M": "0x19858",
+      "constructor_descriptor_offset_field": "0x157b8",
+      "key": "actual account/composite context key used by native caller",
+      "target": "BEu64[matched_row+8]; zero means no target"
+    },
+    {
+      "kind": 6,
+      "slot": 1,
+      "schema_handle": "8080188a",
+      "child_token": "cd35804d",
+      "count": 1,
+      "stride_hex": "0x3e8",
+      "constructor_row_relative_to_M": "0x19868",
+      "constructor_descriptor_offset_field": "0x157c8",
+      "key": "nonzero target from slot0",
+      "roster": "matched_row+8 ->80801927; first20 rows of0x30 each via808046ee ->808016d7"
+    }
+  ],
+  "clarifies031": "The prior registered_slots.data_offset strings0x19858/0x19868 are manager-relative row addresses constructed by0047c8b8, not the descriptor.offset field. The latter subtracts M+0x40a0 during0047e730..34, yielding0x157b8/0x157c8.031 original bytes/hash remain unchanged.",
+  "bounded_read_contract": [
+    "Keep exact owned process/executable and selected UI/account context checks supplied by the runtime owner.",
+    "Require expected descriptor schema/stride/count before reading one matched row; missing/uninstalled keys are explicit no-match, never a fallback scan.",
+    "After the payload read, re-read manager pointer, both descriptors, both row identity keys and link target; refuse changed context.",
+    "Do not infer new heap ranges or stale addresses from historical samples; the runtime owner supplies current readable-address guards."
+  ],
+  "not_claimed": [
+    "No native calls, writes or emulator controls.",
+    "No public/privacy policy, hardware state/default or visible field acceptance."
+  ]
+}

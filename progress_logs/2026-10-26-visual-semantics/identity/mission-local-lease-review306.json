@@ -1,0 +1,205 @@
+{
+  "id": "identity-mission-local-lease-review306",
+  "scope": "Finite independent actual069 mission routing comparison and exact final071b source/handler validation review. No duplicate Go/build, runtime control, mission/Boolean write, owner inventory or visual grade change.",
+  "verdict": "CLEAR for the root-authorized ordinary paired retry: exact current bare guest primary is omitted from local-bound service leases by the previous authentication-only return. Final071b admits the existing exact reservation claim for explicit same-account IP bindings while preserving replacement ownership. Runtime outcome remains separate.",
+  "actual_current069": {
+    "proof": "progress_logs/2026-10-26-visual-semantics/identity/mission-local-lease-actual306.json",
+    "prefix_bytes": 1795053,
+    "prefix_sha256": "4f1d908513328f2e74b48ab55cfae05f0f8a6dd760808663f2fccf8fba67ee2c",
+    "host_primary": {
+      "connection": 5,
+      "sequence": [
+        "C06/id6 frame1958",
+        "S07 frame1959",
+        "C03 mode3 frame1960",
+        "S04 frame1961",
+        "C0c reservation1974"
+      ]
+    },
+    "guest_primary": {
+      "connection": 6,
+      "sequence": [
+        "bare C03 mode0 frame1998",
+        "S04 frame1999"
+      ],
+      "preceding_id6_in_whole_prefix": 0,
+      "reservation": "C0c1974 full40 identity equals C031998; host issued token reused exactly by hash"
+    },
+    "later_guest_service": {
+      "connection": 8,
+      "sequence": [
+        "C06/id6 frame2208",
+        "S07 frame2209",
+        "C03 mode1 frame2211"
+      ],
+      "issued_and_claimed_token_hash_equal": true,
+      "subsequent_server_error": "replacement mission does not match retired primary ownership"
+    },
+    "interpretation": "Wire proves bare reserved admission followed by a legitimate new explicit service selection. Source predicts no retained primary lease under the previous !RequireAuthentication return; expected-before handler regression reproduces the exact later replacement error. No live Session map was introspected."
+  },
+  "retained_comparison": {
+    "candidate6_path": "a7950x:/home/nickgregory/d1-darkness-party-20261017/private/candidate6-closed/traces/decrypted_bap.jsonl",
+    "prefix_bytes": 3240142,
+    "prefix_sha256": "2a36251e2c61c27bb4bd76db899f159a20b0d4070ddefba73e2f1020a47343fa",
+    "shared_primary_route": "Host C063522/S073523/C033524 mode3/C0c3538; guest bare C033558 mode0/S043559, full40 identity equals reservation and no preceding id6 in whole prefix.",
+    "important_difference": "Candidate6 guest auxiliary C033806 is also bare mode0 and reuses host auxiliary token. Current069 instead uses explicit C062208 then mode1 C032211. The full auxiliary topology is not identical.",
+    "independent_current_role_support": "Retained Oct16 candidate9 fixture contains bare guest primary mode0 plus later explicit guest id6 frame2582/S072583/C032591 mode1; exact complete native C03 bodies are used by the071b test.",
+    "old_source_limit": "No exact retained ed189 source closure was located in the bounded search. This review does not infer when a helper was introduced from binary date alone."
+  },
+  "source_checks": [
+    "Authenticated branch retains its exact nonempty same authenticated-account requirement. For local harnesses, empty LocalAccountBindings preserves legacy no-lease behavior; a configured map requires both incoming transport IP and associated-main transport IP to map to the same nonempty account matching both registryAccountID values.",
+    "ServeConnection resolves the bound Store/account before registration; observeResourceJoin validates actual selected account and character before the claim. A metrics ID alone is insufficient and explicit bindings are harness policy, not authentication.",
+    "Selection/generation, current group membership, live host/core/admission, exact issued token, full40 identity, reserved/free slot, single matching room, primary versus auxiliary role and all prior capacity/service checks remain. No anonymous blanket bridge or replacement guard bypass.",
+    "Per-account mission instance facades are intentional and share missionGroup state. Separate facade names alone do not establish the routing failure.",
+    "The final real-handler positive obtains the ordinary host service, C0c reservation, bare guest admission, then later guest service and auxiliary admission before checking retained primary. Eight invalid binding/reservation/identity/token cases require no lease or primary mutation."
+  ],
+  "source_links": [
+    {
+      "path": "v2/internal/bap/mission_peer_service_lease.go",
+      "line": 14,
+      "role": "Bound reserved bare primary claims its service role under the same resource publication lock used by admission."
+    },
+    {
+      "path": "v2/internal/bap/activity_resource_state.go",
+      "line": 279,
+      "role": "Actual selected account/character is validated before claim, followed by lease revalidation under the publication lock."
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "line": 514,
+      "role": "Explicit IP binding resolves the per-account Store before Session registration."
+    },
+    {
+      "path": "v2/internal/bap/account_projection.go",
+      "line": 5,
+      "role": "Registry identity is authenticated account or resolved immutable metrics account."
+    },
+    {
+      "path": "v2/internal/bap/activity_service_lease.go",
+      "line": 87,
+      "role": "Current-generation live primary lease makes subsequent service role CurrentWorld; absent primary lease defaults Primary."
+    },
+    {
+      "path": "v2/internal/bap/generated_mission_binding.go",
+      "line": 57,
+      "role": "Existing primary replacement requires old primary closed and matching catalog/identity/generation; unchanged by071b."
+    }
+  ],
+  "validation": {
+    "receipt": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/validation071.json",
+    "receipt_sha256": "d0c9e9d087d00fbff2fb6b23fa53b52cdbef5ef6391b7db7806ebc40717245a6",
+    "final_source_manifest_sha256": "5c409b7aa807489be3798dab2cdecdca747854e7bddffd6c0c898f435942d063",
+    "file_count": 2572,
+    "final_source_hashes": {
+      "v2/internal/bap/mission_peer_service_lease.go": "9b80913a296f0ebd5da8596d93fc9c4a0c9c634cc0c3591638094e5242157c1d",
+      "v2/internal/bap/mission_peer_service_lease_test.go": "8f2fb50fa55ebd49f6e77e28b6286a37e80164b0b3f3c75733851b73dbc78a2d"
+    },
+    "expected_before": "Final positive regression reaches the exact actual replacement-ownership error after later auxiliary service. Preserved initial071 stopped at an earlier slot assertion and is not this exact-error witness.",
+    "focused": "6 top /25 including subtests PASS",
+    "race": "3 top /11 including subtests PASS",
+    "staticcheck": "v0.8.1 BAP PASS",
+    "build": "CGO_ENABLED=0 PASS",
+    "binary": {
+      "path": "epyc2:/tmp/d1-mission-local-lease071/server071",
+      "sha256": "4c09090584a74b260681bb5fb4d972dadce58c6ded498850674af34753e5cae0",
+      "bytes": 162638221,
+      "CGO_ENABLED": "0"
+    },
+    "method": "Independently reread/hash-checked validation and all eight pins; inspected final production/test delta and caller/role/replacement chain. Reused owner execution without duplicate Go.",
+    "fixture_scope": "2572 is the source/build/test input count. Three prior external fixture links were materialized as hardlinks; no full fixture census or added production Go claim.",
+    "handler_scope": "Regression calls issueActivityServiceLease(nil), then actual observeResourceJoin/handleGeneratedStory. It does not exercise the full id6 parser; actual069 trace independently demonstrates that parser path."
+  },
+  "limits": [
+    "No native Boolean interaction, avatar/mesh realization, complete fly-in recovery or mission gameplay pass is established by this source/offline review. Actual071 runtime and cleanup belong GPU owner.",
+    "No new source census, inventory status, AST coverage, ledger grade or denominator is created.",
+    "BAP id6 ServiceSelect is distinct from C08 kind6 sensor traffic. Profile mode0/mode1 labels are confined to these complete decoded requests.",
+    "Raw service tokens, nonce bytes, client auth payloads and private full trace data stay remote/private. Durable selected proof contains only hashes, modes, exact frame/time metadata and public fixture keys."
+  ],
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/validation071.json",
+      "bytes": 6397,
+      "sha256": "d0c9e9d087d00fbff2fb6b23fa53b52cdbef5ef6391b7db7806ebc40717245a6"
+    },
+    {
+      "path": "v2/internal/bap/mission_peer_service_lease.go",
+      "sha256": "9b80913a296f0ebd5da8596d93fc9c4a0c9c634cc0c3591638094e5242157c1d",
+      "bytes": 3993
+    },
+    {
+      "path": "v2/internal/bap/mission_peer_service_lease_test.go",
+      "sha256": "8f2fb50fa55ebd49f6e77e28b6286a37e80164b0b3f3c75733851b73dbc78a2d",
+      "bytes": 13481
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/source071b.json",
+      "sha256": "5c409b7aa807489be3798dab2cdecdca747854e7bddffd6c0c898f435942d063",
+      "bytes": 464013
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/execution071b.json",
+      "sha256": "cfcfec12937b48a97d84ee9971e419965e6f4bc58dbe26a2207797b5cbb05201",
+      "bytes": 2528
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/expected-before071b.log",
+      "sha256": "1bb7b006952a49114d635d88a3add9a39643c2b5da35da7065545498c9d05eb8",
+      "bytes": 2953
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/focused071b.log",
+      "sha256": "b021769cb16ca5ac7be608efd5633b8a1b856e6478d24cf49d43f80fdaf87c5e",
+      "bytes": 44898
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/race071b.log",
+      "sha256": "33c466f80bbddbcfc7782013ffc6cf89f360d2846300ab55c07142182225ea8d",
+      "bytes": 24258
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/local-binding071.patch",
+      "sha256": "54e1a282ef7ee8637c6394696bc196297342677fbbb430f77f9a1a6d608687d6",
+      "bytes": 9029
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/mission-local-lease-actual306.json",
+      "bytes": 12580,
+      "sha256": "03872c96abafe21b27010c0684c0ce0ee2db4b25280b3bbfcf43782f26f1bd32"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261016-fireteam-launch-order/candidate9-bare-guest-request-order.json",
+      "bytes": 16542,
+      "sha256": "15980c8a4dce3c5d08ead68355ba32d83160c4c3bb657c4895a68f38c18075c2"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/fixed-fireteam-actual-review303.json",
+      "bytes": 5094,
+      "sha256": "32fdb7e50684c435588350b5300b04d8f0e1c8c0b70bab13a76b9a6a0e738d28"
+    },
+    {
+      "path": "v2/internal/bap/activity_resource_state.go",
+      "bytes": 16670,
+      "sha256": "db8c01fa5a3832fca8f7fd0d558931f58662fd8a28e3b1641d50ebb457e99976"
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "bytes": 75965,
+      "sha256": "655d649b9bb9aefd18b91a5f7963fd4fead3fc627ef5808717390c85f9cbcab8"
+    },
+    {
+      "path": "v2/internal/bap/account_projection.go",
+      "bytes": 308,
+      "sha256": "9bec80dce1f0715335ab82687457f429526f092f7759301d6ec9c8a1d1908c8f"
+    },
+    {
+      "path": "v2/internal/bap/activity_service_lease.go",
+      "bytes": 7359,
+      "sha256": "66624919c252a963262ac2f2c8a5cdf3119dd7f39bf41e83d0c567bb5d115159"
+    },
+    {
+      "path": "v2/internal/bap/generated_mission_binding.go",
+      "bytes": 9648,
+      "sha256": "01c84462e16e0c242e04a9fb05b946f11431ef97e02578ea8a10455235f3c7e4"
+    }
+  ]
+}

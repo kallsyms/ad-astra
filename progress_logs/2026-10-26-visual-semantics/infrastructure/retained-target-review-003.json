@@ -1,0 +1,123 @@
+{
+  "created_utc": "2026-10-27T23:40:10.722724+00:00",
+  "proposal_file": "infrastructure/retained-target-proposals-003.jsonl",
+  "proposal_sha256": "731d0186aa38c94e8e63925e5893b03c8665f810c28e3d54a775552e46441992",
+  "counts": {
+    "exact_external_display_candidate_rows": 16,
+    "provider_input_forwarder_to_pending_DBPower": 1,
+    "actual_catalog_label_or_policy_readers": 2,
+    "bounty_provenance_rows": 2,
+    "public_equip_reason_values": 6,
+    "public_location_values": 5
+  },
+  "scope": "Actual reader/producer-role review, not exclusion by not-served or a visual result. Fifteen metadata/API/policy rows have empty native alias targets; PrimaryStat retains its real import path to existing pending DBPowerLevel.",
+  "case_ids": [
+    "equipment::sym_4ff8262e4daa558663b42faa",
+    "equipment::sym_7dd436d99e6e0cea9304d442",
+    "equipment::sym_0d49b94730cec4d1118bb2ee",
+    "equipment::sym_7ea2d68aa25493bcb879a2ab",
+    "equipment::sym_162ea4cfe635caa324a25761",
+    "equipment::eqenum_9e1f60f50d4008a1c7ba",
+    "equipment::eqenum_55825045946b9acdc38d",
+    "equipment::eqenum_35817e04730d6772034b",
+    "equipment::eqenum_bf6bd8a099278533f64e",
+    "equipment::eqenum_980147b335e43587a858",
+    "equipment::eqenum_1e7fbe4063e5f3ce0938",
+    "equipment::eqenum_0e87efc8b3b116147fa8",
+    "equipment::eqenum_dd819316d8f33ab1c38d",
+    "equipment::eqenum_781028f8e235720ef227",
+    "equipment::eqenum_3e885499f1d087d9cb75",
+    "equipment::eqenum_3525c01d49b55a0358b2"
+  ],
+  "source_files": [
+    {
+      "path": "v2/internal/identity/client.go",
+      "sha256": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860"
+    },
+    {
+      "path": "v2/internal/db/import.go",
+      "sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab"
+    },
+    {
+      "path": "v2/internal/db/equip_eligibility.go",
+      "sha256": "4d5baf039e25a29ca4d5b7efd2a6b574d16afcbcb5e3437584c29e4aba10744f"
+    },
+    {
+      "path": "v2/internal/bap/inventory_actions.go",
+      "sha256": "94c4805786956d499269a9c4ca7d1e9838332da7f2a4a4bf4c32b72a56fe4fce"
+    },
+    {
+      "path": "v2/internal/bap/generated_completion.go",
+      "sha256": "ec9c5e831c8ef8d81d40db0909a5d322840e74f690f2edbd4f7b5455c07ec5eb"
+    },
+    {
+      "path": "v2/internal/bap/import_account.go",
+      "sha256": "dbde591b94c83f14f71f0483f96c2028a1731005915a12ef0b64f1f23c01eac8"
+    },
+    {
+      "path": "v2/internal/bap/equipment_record.go",
+      "sha256": "e0d92f5f031e3d01b0a671e54c5b505bfb2c8b0f918194cea5fd8d123c8cea3e"
+    },
+    {
+      "path": "v2/internal/bap/item_state.go",
+      "sha256": "ea2d07a3c01292bf5f48fe7d6acc3307d7c654f45f7c271eb7663d39becf8fc0"
+    },
+    {
+      "path": "v2/internal/destinyapi/item_state.go",
+      "sha256": "d20f32818ad3b88e1e1bc3ef3ae55a4085a3c95fec16dd34006ca8fd847674b4"
+    },
+    {
+      "path": "v2/internal/destinyapi/projection.go",
+      "sha256": "92692f182fecbfee7609896a90e4d7d518bfdfdec12833b947e288a7bb1d6ebf"
+    },
+    {
+      "path": "v2/internal/investment/api_items.go",
+      "sha256": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1"
+    },
+    {
+      "path": "v2/internal/investment/character.go",
+      "sha256": "0da1860e93ccb8ead2055f71d921f6676467c8b27242ca52638f74a33aff4444"
+    },
+    {
+      "path": "v2/internal/investment/bounty_rewards.go",
+      "sha256": "ccc9f1ba6c44deba06a7c56752a531e563bb187e65830b8615708520c14c48e1"
+    },
+    {
+      "path": "v2/internal/investment/bounties.go",
+      "sha256": "7b59da22631d15629ced88ce928ee635eb3eb03dbca1dec0564c434fed09afff"
+    },
+    {
+      "path": "v2/internal/investment/item_dismantle.go",
+      "sha256": "822ae4501be3e49b94afe079a51758b465f82ad82ec53e8fcc323643ada4d3dd"
+    },
+    {
+      "path": "v2/internal/investment/heroic_strike_rewards.go",
+      "sha256": "7641654dd061cceb163577a3f14cf1394b3d050bd8f8f95bc3b5211bcebe03e5"
+    },
+    {
+      "path": "v2/internal/investment/collectible_rewards.go",
+      "sha256": "9f32e291d6ff5d3a660dfabf3a08c022f0d78ccd54c65af42508775525d3cf3e"
+    },
+    {
+      "path": "v2/internal/db/quest_rewards.go",
+      "sha256": "aaed1f1e5212a44920a94364c5703d83af2cb19e2202bbab61b430a6afc4018d"
+    },
+    {
+      "path": "v2/internal/db/quest_purchases.go",
+      "sha256": "97d318746d8d6cf32170483400902adf9add8ef416fae49d3ebd2ddd3b1eece5"
+    },
+    {
+      "path": "v2/internal/db/account_weekly_awards.go",
+      "sha256": "fdfc9ad7cbeea8aa12ce831caaaa9249575660cd6172c693bd82a61945f31a21"
+    },
+    {
+      "path": "v2/internal/db/quest_vendor_actions.go",
+      "sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+    }
+  ],
+  "limits": [
+    "TypeName and Name have real policy/validation readers; no false unread-field claim.",
+    "Provider PrimaryStat is an active input; its native consequences remain origin-dependent and unqualified with DBPower/raw stat11.",
+    "Keep all statuses, actual input/gate fields, typed native primitive outputs and source classifications unchanged until root reviews accounting."
+  ]
+}

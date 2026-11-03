@@ -32,11 +32,17 @@ def swap(w):
 def bits(v, off, n):
     return (v >> off) & ((1 << n) - 1)
 
-def decode_src(h):
+def decode_src(h, operand):
+    if operand not in (0, 1, 2):
+        raise ValueError("source operand must be 0, 1, or 2")
+    # SRC0 puts execution predicates at bits18..20 and abs at bit29.
+    # SRC1/SRC2 put abs at bit18; only SRC2 has indexed-input fields.
+    abs_bit = 29 if operand == 0 else 18
     return dict(reg_type=bits(h,0,2), idx=bits(h,2,6), fp16=bits(h,8,1),
                 sx=bits(h,9,2), sy=bits(h,11,2), sz=bits(h,13,2), sw=bits(h,15,2),
-                neg=bits(h,17,1), abs=bits(h,18,1),
-                addr_reg=bits(h,19,11), use_index=bits(h,30,1))
+                neg=bits(h,17,1), abs=bits(h,abs_bit,1),
+                addr_reg=bits(h,19,11) if operand == 2 else 0,
+                use_index=bits(h,30,1) if operand == 2 else 0)
 
 def sw_str(s):
     z = SW[s['sx']]+SW[s['sy']]+SW[s['sz']]+SW[s['sw']]
@@ -73,7 +79,7 @@ def main(path):
         op = dst['opcode']
         if opcode_hi and dst['no_dest'] and not dst['set_cond'] and dst['opcode'] <= (0x45-0x40):
             op = dst['opcode'] | 0x40
-        s0,s1,s2 = decode_src(s0h),decode_src(s1h),decode_src(s2h)
+        s0,s1,s2 = decode_src(s0h,0),decode_src(s1h,1),decode_src(s2h,2)
         has_const = any(s['reg_type']==2 for s in (s0,s1,s2))
 
         if op == 0x00:  # NOP: may still consume a literal

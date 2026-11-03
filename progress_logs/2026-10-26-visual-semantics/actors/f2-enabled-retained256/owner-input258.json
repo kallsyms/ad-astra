@@ -1,0 +1,46 @@
+{
+  "owner_location": "actors/inventory.json#/fields/3",
+  "row": {
+    "id": "go.bap.ActorSensorState.Enabled",
+    "source": {
+      "path": "v2/internal/bap/actor_sensor_state.go",
+      "line": 14
+    },
+    "type": "ActorSensorState",
+    "field": "Enabled",
+    "go_type": "bool",
+    "group": "f2.actor_control",
+    "schema": "80800868",
+    "native_visual_status": "qualified_scoped_allocation_and_warm_retention",
+    "source_claim_status": "reviewed_production_name",
+    "claimed_meaning": "Permits authored fixed-actor allocation. In the qualified Shank context, false at unchanged generation retains the existing actor and visible attacks; not a general despawn or visibility command.",
+    "scenario": "actor_allocation",
+    "effect_kind": "allocation",
+    "units": null,
+    "lifetime": null,
+    "consumer": "native 0025697c/00256e30; notes/package-sensor-state.md",
+    "ast_id": "sym_525a9aef529e3497cc5e9827",
+    "current_trial_limit": "Root114 accepted single-Shank cold allocation causal and warm retention observational. Generation, other actor types and other control-enum branches remain outside this result.",
+    "runtime_case_ids": [
+      "actors::runtime.f2.enabled_same_generation_retention",
+      "actors::runtime.f2.enabled_cold_allocation",
+      "actors::runtime.f2.enabled_warm_retention_visible"
+    ],
+    "claim_review_note": "Original allocation/withdrawal description was overbroad. Source and cold/warm evidence support the narrower comment; the field name and behavior remain unchanged.",
+    "current_obligation_relation": {
+      "case_id": "actors::go.bap.ActorSensorState.Enabled",
+      "canonical_case": "actors::runtime.f2.enabled_cold_allocation",
+      "canonical_location": "actors/runtime-semantic-cases.json#/cases/11",
+      "relation": "accepted_same_field_native_role_with_explicit_scene_and_scope_limits",
+      "scope": "Same AST sym_525a9aef529e3497cc5e9827 and same ActorSensorState.Enabled declaration/80800868 authority: source28 false\u2192true with generation1 and seven false peers held allocates one exact actor/owner and rendered firing Shank (root113). Same-generation true\u2192false\u2192true retains that exact actor/owner and visible attacks (root114). Current production comment and owner meaning already describe this allocation/retention role.",
+      "remaining": "This is fixed-Shank allocation permission and warm retention, not general despawn, visibility, AI activation or every enum/type/generation branch. Cold camera aim changed after allocation. Do not repeat the generic Enabled question solely because the declaration case remains N.",
+      "historical_status_preserved": "not-run",
+      "no_status_transfer": true,
+      "secondary_accepted_cases": [
+        "actors::runtime.f2.enabled_warm_retention_visible"
+      ],
+      "review": "root-retained-actor-role296",
+      "proposal": "identity/retained-actor-role-review296.json"
+    }
+  }
+}

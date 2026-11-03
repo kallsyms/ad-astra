@@ -1,0 +1,164 @@
+package bap
+
+// Private, finite UI setup over the existing typed S01 queued writer. This is
+// not a production selector or a native-memory control path.
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"sync/atomic"
+	"time"
+)
+
+type visualResultsConfigTrial struct {
+	Baseline visualProbeBaseline
+	Bound    time.Time
+	Stage    uint8
+}
+
+type visualResultsConfigGuard struct {
+	Trial    *visualResultsConfigTrial
+	Permit   *atomic.Bool
+	Deadline int64
+}
+
+func (guard visualResultsConfigGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	trial := guard.Trial
+	if trial == nil || guard.Permit == nil || !guard.Permit.Load() || time.Now().UnixMilli() >= guard.Deadline ||
+		time.Now().After(trial.Bound) || trial.Stage == 255 || trial.Baseline.Activity == nil ||
+		trial.Baseline.Activity.retired || trial.Baseline.Activity.sockets[0] != session {
+		return errStoryPublicationScope
+	}
+	if err := (visualProbePublicationGuard{Baseline: trial.Baseline}).validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	if !visualProbeReady(session, core) || !bytes.Equal(session.restorationWire().global, trial.Baseline.State) {
+		return errStoryPublicationScope
+	}
+	return nil
+}
+
+func visualResultsConfigBody(original []byte, secondary bool) ([]byte, error) {
+	state, err := ParseGlobalActivityState(original)
+	if err != nil {
+		return nil, err
+	}
+	canonical, err := state.Marshal()
+	if err != nil || !bytes.Equal(canonical, original) {
+		return nil, fmt.Errorf("current S01 is not an exact typed roundtrip")
+	}
+	if state.ActiveActivityIndex != 163 || state.Descriptor.ResolvedIndex != 163 || state.Unknown62A != -1 || state.Unknown62C != -1 {
+		return nil, fmt.Errorf("setup requires the ordinary Restoration selector baseline")
+	}
+	if secondary {
+		state.Unknown62A, state.Unknown62C = 95, 0
+	}
+	return state.Marshal()
+}
+
+func (fixture *visualProbeFixture) applyVisualResultsConfig(request visualSemanticsProbeRequest, activity *activityInstance, session *Session) (any, error) {
+	session.mu.Lock()
+	core, wire := session.selectedCore, session.restorationWire()
+	if request.Domain != "results_config" || request.ExpectedSessionID != session.id || request.BaselineID == "" ||
+		activity == nil || activity.retired || activity.sockets[0] != session || core == nil ||
+		core.Catalog != "restoration" || !visualProbeReady(session, core) || wire.current == nil ||
+		wire.current.Index != 56 || wire.sensorEpoch != 0 {
+		session.mu.Unlock()
+		return nil, errVisualProbePending
+	}
+	if _, err := visualResultsConfigBody(wire.global, false); err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	digest := sha256.Sum256(wire.global)
+	result := map[string]any{"session_id": session.id, "character_key": fmt.Sprintf("%016x", core.Join.Identity.CharacterKey),
+		"generation": session.resourceJoinGeneration, "occurrence": core.PhaseScenes.occurrence,
+		"current": *wire.current, "epoch": wire.sensorEpoch, "cached_S01_sha256": hex.EncodeToString(digest[:]),
+		"scope": "synthetic UI setup only; actual selected configuration/F15 asset must qualify before any Team treatment"}
+	if request.Action == "capture" {
+		if fixture.TeamConfigs == nil {
+			fixture.TeamConfigs = map[string]*visualResultsConfigTrial{}
+		}
+		if len(fixture.TeamConfigs) != 0 {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("configuration baseline already consumed")
+		}
+		fixture.TeamConfigs[request.BaselineID] = &visualResultsConfigTrial{
+			Baseline: visualProbeBaseline{Session: session, Core: core, Activity: activity,
+				Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence,
+				Epoch: wire.sensorEpoch, Current: *wire.current, Domain: request.Domain,
+				State: append([]byte(nil), wire.global...)}, Bound: time.Now().Add(120 * time.Second), Stage: 1}
+		result["stage_after"] = 1
+		session.mu.Unlock()
+		return result, nil
+	}
+	trial := fixture.TeamConfigs[request.BaselineID]
+	if trial == nil || trial.Stage == 255 || trial.Baseline.Session != session || trial.Baseline.Core != core ||
+		trial.Baseline.Activity != activity || trial.Baseline.Generation != session.resourceJoinGeneration ||
+		trial.Baseline.Occurrence != core.PhaseScenes.occurrence || trial.Baseline.Current != *wire.current ||
+		trial.Baseline.Epoch != wire.sensorEpoch || !bytes.Equal(wire.global, trial.Baseline.State) {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("configuration trial ownership/cache changed")
+	}
+	secondary, next := false, uint8(3)
+	switch {
+	case request.Action == "setup95" && trial.Stage == 1:
+		secondary, next = true, 2
+	case request.Action == "restore" && trial.Stage == 2:
+	default:
+		session.mu.Unlock()
+		return nil, fmt.Errorf("configuration action/stage mismatch; no repeated writes")
+	}
+	body, err := visualResultsConfigBody(trial.Baseline.State, secondary)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	permit := &atomic.Bool{}
+	permit.Store(true)
+	deadline := min(request.DeadlineUnixMilli, trial.Bound.UnixMilli())
+	guard := visualResultsConfigGuard{Trial: trial, Permit: permit, Deadline: deadline}
+	if err := guard.validateStoryPublication(session, core); err != nil {
+		permit.Store(false)
+		session.mu.Unlock()
+		return nil, err
+	}
+	row := wire.generatedResponse(session.serviceToken, SAGlobalActivityState, body)
+	receipt := &missionPublicationReceipt{core: core, generation: trial.Baseline.Generation,
+		guards: []storyPublicationGuard{guard}}
+	row.missionPublication = receipt
+	result["requested_body_hex"], result["response_context"] = hex.EncodeToString(body), row.Context
+	session.mu.Unlock()
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "request_sha256": fixture.RequestSHA,
+		"result": result, "planned_unix_milli": time.Now().UnixMilli()})
+	ctx, cancel := context.WithDeadline(context.Background(), time.UnixMilli(deadline))
+	defer cancel()
+	defer permit.Store(false)
+	// Same lower boundary as the qualified ENV019 sender: do not replace the
+	// ordinary cached S01/core snapshot with this temporary display cofactor.
+	if err := session.enqueueSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{row}, false); err != nil {
+		permit.Store(false)
+		receipt.retired.Store(true)
+		session.mu.Lock()
+		trial.Stage = 255
+		session.mu.Unlock()
+		return result, err
+	}
+	session.mu.Lock()
+	defer session.mu.Unlock()
+	if !receipt.written.Load() {
+		trial.Stage = 255
+		return result, fmt.Errorf("configuration whole-write acknowledgement missing")
+	}
+	if err := guard.validateStoryPublication(session, core); err != nil {
+		trial.Stage = 255
+		return result, err
+	}
+	trial.Stage = next
+	result["actual_whole_write_acknowledged"], result["stage_after"] = true, next
+	result["cached_S01_unchanged"] = bytes.Equal(wire.global, trial.Baseline.State)
+	return result, nil
+}

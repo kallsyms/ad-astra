@@ -1,0 +1,68 @@
+{
+  "source_manifest_sha256": "11bd7674d92e6f4bfc0440f9ae1637db35adb266f406458fdbdb16ce026a0ff3",
+  "runtime_spec_sha256": "bc8d5f2a3bd4a940c406ea142441e9404cca6798a6f62acf1add6e7e092b86ef",
+  "focused_command": "GOMAXPROCS2 taskset26,27 go test -p2 -count1 -json ./v2/internal/bap -run ^(TestDreadPolicy087|TestDreadPolicy085CurrentAdmission)",
+  "focused_passed": true,
+  "commands": [
+    {
+      "name": "race",
+      "args": [
+        "taskset",
+        "-c",
+        "26,27",
+        "go",
+        "test",
+        "-race",
+        "-p=2",
+        "-count=1",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestDreadPolicy085CurrentAdmissionRequiresFreshReadyStartedAndBeacon$"
+      ],
+      "exit_code": 0,
+      "started_unix": 1793653528.7456555,
+      "ended_unix": 1793653616.1458368
+    },
+    {
+      "name": "staticcheck",
+      "args": [
+        "taskset",
+        "-c",
+        "26,27",
+        "go",
+        "run",
+        "-p=2",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "exit_code": 0,
+      "started_unix": 1793653616.1459365,
+      "ended_unix": 1793653709.8116477
+    },
+    {
+      "name": "build",
+      "args": [
+        "taskset",
+        "-c",
+        "26,27",
+        "go",
+        "build",
+        "-p=2",
+        "-o",
+        "/tmp/d1-dread-policy085/bin/server087b",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit_code": 0,
+      "started_unix": 1793653709.811729,
+      "ended_unix": 1793653725.131082
+    }
+  ],
+  "all_passed": true,
+  "runtime_started": false,
+  "binary": {
+    "path": "/tmp/d1-dread-policy085/bin/server087b",
+    "bytes": 162777177,
+    "sha256": "2b3513d24999dc4682371c224ce9cced6ed2288be69b31f0187d5037953512a9"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "status": "closed_crota_evidence_archived_and_all_members_verified",
+  "destination": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/crota-shield-visible001/closed-export001",
+  "runtime_archive": "crota-shield-closed001.tar",
+  "runtime_bytes": 327127040,
+  "runtime_sha256": "3b986cbad35ac2ce1c20250baa51a3dc9d5e2348a6ec0c184ad6155d7fe19a09",
+  "runtime_members_verified": 111,
+  "runtime_source_files": 110,
+  "runtime_manifest_sha256": "9aaddaf02c4206e0581743493d9def0add153180f0a8da84a5e3f662ab66ab8d",
+  "build_archive": {
+    "archive": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/crota-shield-visible001/closed-export001/normal-production-build-pins001.tar",
+    "archive_sha256": "f2cd1ebd1316ca6b7337e8564a4984fda08a4babf3700b7aa374f418ad690111",
+    "bytes": 20572160,
+    "all_members_verified": 3,
+    "binary_pin": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/build-crota-shield001/d1-v2-server-normal001",
+      "sha256": "f1d4f4833279bccc6af05da194557caa18a57339545675623a5dd46754e39dc0",
+      "bytes": 162592385
+    },
+    "prepared_fixture_pin": "ce5f75f65a929c4bd3c0e45dc99602d802a8d60d354ca7e44525083ba64bd631"
+  },
+  "source_roots": [
+    "a7950x:/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-f39-gating004/evidence/crota001",
+    "epyc2:/home/nickgregory/d1-visual-semantics-20261026/actors/build-crota-shield001"
+  ],
+  "scope": "Closed Crota runtime originals, movies, bounded failures and full native/wire proof058. Separate build archive retains the exact normal production source archive/manifest and binary hash pin. Original prepared checkpoint fixture remains at its existing verified private NAS location.",
+  "helper_archive": {"path": "crota-helpers001.tar", "bytes": 102400, "sha256": "064662e84f9aeb98e82d75d3b5f99629a06d30dacdd9498bf65c7b7437e5a61b", "members_verified": 9, "scope": "v4/v5 readers, preflight v4, fixed_actor_snapshot alias and exact Crota source tags"},
+  "privacy": "Private raw closed protocol traces remain only in the private NAS archive; no credentials, profiles, DBs, certs or RPCN settings were present in the selected closed evidence root. Only compact path/hash metadata is tracked.",
+  "originals_deleted": false,
+  "runtime_controls": false,
+  "acceptance": "Root272 accepted the visual result independently; archival adds preservation only.",
+  "transport": "Source-host direct scp could not resolve a3950x. A streamed scp -3 transfer through the coordinator completed without local bulk storage; all NAS archive members then matched the source manifest."
+}

@@ -1,0 +1,135 @@
+{
+  "id": "identity.trigger-finish-writer-independent-check002",
+  "created_utc": "2026-10-29T09:20:17.550396+00:00",
+  "original_log": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P07-trigger-finish001/paired-focused002.stdout",
+  "original_log_sha256": "204358b14f829d50591e8d9ec93cb3eb9d91badc925ae30978dab276e3b97ca2",
+  "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "actual_passes": [
+    "TestVisualTriggerFinishActualWriterPairedStampAndRawEnvelope",
+    "TestVisualTriggerFinishSuppressionChangesOnlyOrdinaryArm",
+    "TestVisualTriggerFinishPendingAndFailedArmCannotLeakThroughOrdinarySnapshot/partial",
+    "TestVisualTriggerFinishPendingAndFailedArmCannotLeakThroughOrdinarySnapshot/queued-owner-drift",
+    "TestVisualTriggerFinishPendingAndFailedArmCannotLeakThroughOrdinarySnapshot",
+    "TestVisualTriggerFinishOnlyBooleanAndOwnedUnchangedPrefix",
+    "package"
+  ],
+  "records": [
+    {
+      "body_hex": "00000000053d5aaa3d67a005c0000008d400000000",
+      "fully_parsed_stream": {
+        "epoch": 0,
+        "sequence": 10,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "ead551eb",
+            "variant": 29,
+            "index": 23,
+            "bits": 35,
+            "sha256": "01504141c9146c13f9482cb3ad7d4a1f7f561468c3480a9ad4d8f1a430a10507",
+            "payload_hex": "5000000000"
+          }
+        ]
+      },
+      "reset": false,
+      "authority": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 0
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": 2147483648
+        }
+      ],
+      "enabled": false,
+      "activation_tick": 0,
+      "consumed_bits": 35,
+      "padding": 0
+    },
+    {
+      "body_hex": "0000000005bd5aaa3d67a005c0000008dc00000050",
+      "fully_parsed_stream": {
+        "epoch": 0,
+        "sequence": 11,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "ead551eb",
+            "variant": 29,
+            "index": 23,
+            "bits": 35,
+            "sha256": "0a1365230faf5fc5c26c528621439dfb2b77a2c56d511cee07161b74a97ce3d8",
+            "payload_hex": "7000000140"
+          }
+        ]
+      },
+      "reset": false,
+      "authority": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 1
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": 2147483658
+        }
+      ],
+      "enabled": true,
+      "activation_tick": 10,
+      "consumed_bits": 35,
+      "padding": 0
+    },
+    {
+      "body_hex": "00000000063d5aaa3d67a005c0000008d400000000",
+      "fully_parsed_stream": {
+        "epoch": 0,
+        "sequence": 12,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "ead551eb",
+            "variant": 29,
+            "index": 23,
+            "bits": 35,
+            "sha256": "01504141c9146c13f9482cb3ad7d4a1f7f561468c3480a9ad4d8f1a430a10507",
+            "payload_hex": "5000000000"
+          }
+        ]
+      },
+      "reset": false,
+      "authority": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 0
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": 2147483648
+        }
+      ],
+      "enabled": false,
+      "activation_tick": 0,
+      "consumed_bits": 35,
+      "padding": 0
+    }
+  ],
+  "whole_false_restore": true,
+  "claim": "Paired Enabledfalse/tick0 to Enabledtrue/tick10 then exact original false0 offline restoration. This is not sole Enabled, clock units, native contact/report or visible completion proof.",
+  "reviewer_runtime_or_build": false
+}

@@ -1,0 +1,2156 @@
+{
+  "status": "source_only_bounded_candidate_lifecycle_followup",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "windows": [
+    {
+      "label": "reregistration_zeroes_entry_counter",
+      "start": "0057a8ec",
+      "end_exclusive": "0057a908",
+      "raw_hex": "2c05ffff418200181c6504307c7f18147863002093630430480000b4",
+      "sha256": "e8e60eec009d4a758b4f6c1df20f728c9c78d0830e6d1eea6ed9a62de31a2d6c",
+      "rows": [
+        {
+          "address": "0057a8ec",
+          "raw_hex": "2c05ffff",
+          "instruction": "cmpwi r5, -1"
+        },
+        {
+          "address": "0057a8f0",
+          "raw_hex": "41820018",
+          "instruction": "beq 0x57a908"
+        },
+        {
+          "address": "0057a8f4",
+          "raw_hex": "1c650430",
+          "instruction": "mulli r3, r5, 0x430"
+        },
+        {
+          "address": "0057a8f8",
+          "raw_hex": "7c7f1814",
+          "instruction": "addc r3, r31, r3"
+        },
+        {
+          "address": "0057a8fc",
+          "raw_hex": "78630020",
+          "instruction": "clrldi r3, r3, 0x20"
+        },
+        {
+          "address": "0057a900",
+          "raw_hex": "93630430",
+          "instruction": "stw r27, 0x430(r3)"
+        },
+        {
+          "address": "0057a904",
+          "raw_hex": "480000b4",
+          "instruction": "b 0x57a9b8"
+        }
+      ]
+    },
+    {
+      "label": "candidate_constructor",
+      "start": "0057b254",
+      "end_exclusive": "0057b3c4",
+      "raw_hex": "7c0802a64881d7adf821ff31f80100e060fe000060dd000060bf0000609c0000607b0000811e00102c0800084182014455033830308800017f5e181463f90000307a0020909e001063780000787700203880000038a0008062e300004842c1bd7b5f00203b40ffff3377004863630000935f0060935f00644bc1f7c938600002935f009038800001935f009430b700202c1dffff907f0030989f00208078000c907f00347c40c8ce7c4029ce887800007c630774907f002888780035987f0080c0380038d03f00844182009463a40000306100744bc1f92d93bf002463a400003061007c48672d618081007c80a1008030610078909f006090bf0064638400004bbb9d718061007880810074906100707c6307b47c8407b44bc1fad13c8001a2907f003057a504fe3064d9e03c80018f80c3000c7ca531d6806300088084929c38c000007c6328146365000078630020808400004bbcc08548000018807e0000809e00105463402e7c632014907f0024",
+      "sha256": "947ea285b2b60773287fe8b21f2b7a6ea9d30269b1dbcb871a2949dbbff04241",
+      "rows": [
+        {
+          "address": "0057b254",
+          "raw_hex": "7c0802a6",
+          "instruction": "mflr r0"
+        },
+        {
+          "address": "0057b258",
+          "raw_hex": "4881d7ad",
+          "instruction": "bl 0xd98a04"
+        },
+        {
+          "address": "0057b25c",
+          "raw_hex": "f821ff31",
+          "instruction": "stdu r1, -0xd0(r1)"
+        },
+        {
+          "address": "0057b260",
+          "raw_hex": "f80100e0",
+          "instruction": "std r0, 0xe0(r1)"
+        },
+        {
+          "address": "0057b264",
+          "raw_hex": "60fe0000",
+          "instruction": "ori r30, r7, 0"
+        },
+        {
+          "address": "0057b268",
+          "raw_hex": "60dd0000",
+          "instruction": "ori r29, r6, 0"
+        },
+        {
+          "address": "0057b26c",
+          "raw_hex": "60bf0000",
+          "instruction": "ori r31, r5, 0"
+        },
+        {
+          "address": "0057b270",
+          "raw_hex": "609c0000",
+          "instruction": "ori r28, r4, 0"
+        },
+        {
+          "address": "0057b274",
+          "raw_hex": "607b0000",
+          "instruction": "ori r27, r3, 0"
+        },
+        {
+          "address": "0057b278",
+          "raw_hex": "811e0010",
+          "instruction": "lwz r8, 0x10(r30)"
+        },
+        {
+          "address": "0057b27c",
+          "raw_hex": "2c080008",
+          "instruction": "cmpwi r8, 8"
+        },
+        {
+          "address": "0057b280",
+          "raw_hex": "41820144",
+          "instruction": "beq 0x57b3c4"
+        },
+        {
+          "address": "0057b284",
+          "raw_hex": "55033830",
+          "instruction": "slwi r3, r8, 7"
+        },
+        {
+          "address": "0057b288",
+          "raw_hex": "30880001",
+          "instruction": "addic r4, r8, 1"
+        },
+        {
+          "address": "0057b28c",
+          "raw_hex": "7f5e1814",
+          "instruction": "addc r26, r30, r3"
+        },
+        {
+          "address": "0057b290",
+          "raw_hex": "63f90000",
+          "instruction": "ori r25, r31, 0"
+        },
+        {
+          "address": "0057b294",
+          "raw_hex": "307a0020",
+          "instruction": "addic r3, r26, 0x20"
+        },
+        {
+          "address": "0057b298",
+          "raw_hex": "909e0010",
+          "instruction": "stw r4, 0x10(r30)"
+        },
+        {
+          "address": "0057b29c",
+          "raw_hex": "63780000",
+          "instruction": "ori r24, r27, 0"
+        },
+        {
+          "address": "0057b2a0",
+          "raw_hex": "78770020",
+          "instruction": "clrldi r23, r3, 0x20"
+        },
+        {
+          "address": "0057b2a4",
+          "raw_hex": "38800000",
+          "instruction": "li r4, 0"
+        },
+        {
+          "address": "0057b2a8",
+          "raw_hex": "38a00080",
+          "instruction": "li r5, 0x80"
+        },
+        {
+          "address": "0057b2ac",
+          "raw_hex": "62e30000",
+          "instruction": "ori r3, r23, 0"
+        },
+        {
+          "address": "0057b2b0",
+          "raw_hex": "4842c1bd",
+          "instruction": "bl 0x9a746c"
+        },
+        {
+          "address": "0057b2b4",
+          "raw_hex": "7b5f0020",
+          "instruction": "clrldi r31, r26, 0x20"
+        },
+        {
+          "address": "0057b2b8",
+          "raw_hex": "3b40ffff",
+          "instruction": "li r26, -1"
+        },
+        {
+          "address": "0057b2bc",
+          "raw_hex": "33770048",
+          "instruction": "addic r27, r23, 0x48"
+        },
+        {
+          "address": "0057b2c0",
+          "raw_hex": "63630000",
+          "instruction": "ori r3, r27, 0"
+        },
+        {
+          "address": "0057b2c4",
+          "raw_hex": "935f0060",
+          "instruction": "stw r26, 0x60(r31)"
+        },
+        {
+          "address": "0057b2c8",
+          "raw_hex": "935f0064",
+          "instruction": "stw r26, 0x64(r31)"
+        },
+        {
+          "address": "0057b2cc",
+          "raw_hex": "4bc1f7c9",
+          "instruction": "bl 0x19aa94"
+        },
+        {
+          "address": "0057b2d0",
+          "raw_hex": "38600002",
+          "instruction": "li r3, 2"
+        },
+        {
+          "address": "0057b2d4",
+          "raw_hex": "935f0090",
+          "instruction": "stw r26, 0x90(r31)"
+        },
+        {
+          "address": "0057b2d8",
+          "raw_hex": "38800001",
+          "instruction": "li r4, 1"
+        },
+        {
+          "address": "0057b2dc",
+          "raw_hex": "935f0094",
+          "instruction": "stw r26, 0x94(r31)"
+        },
+        {
+          "address": "0057b2e0",
+          "raw_hex": "30b70020",
+          "instruction": "addic r5, r23, 0x20"
+        },
+        {
+          "address": "0057b2e4",
+          "raw_hex": "2c1dffff",
+          "instruction": "cmpwi r29, -1"
+        },
+        {
+          "address": "0057b2e8",
+          "raw_hex": "907f0030",
+          "instruction": "stw r3, 0x30(r31)"
+        },
+        {
+          "address": "0057b2ec",
+          "raw_hex": "989f0020",
+          "instruction": "stb r4, 0x20(r31)"
+        },
+        {
+          "address": "0057b2f0",
+          "raw_hex": "8078000c",
+          "instruction": "lwz r3, 0xc(r24)"
+        },
+        {
+          "address": "0057b2f4",
+          "raw_hex": "907f0034",
+          "instruction": "stw r3, 0x34(r31)"
+        },
+        {
+          "address": "0057b2f8",
+          "raw_hex": "7c40c8ce",
+          "instruction": "lvx v2, 0, r25"
+        },
+        {
+          "address": "0057b2fc",
+          "raw_hex": "7c4029ce",
+          "instruction": "stvx v2, 0, r5"
+        },
+        {
+          "address": "0057b300",
+          "raw_hex": "88780000",
+          "instruction": "lbz r3, 0(r24)"
+        },
+        {
+          "address": "0057b304",
+          "raw_hex": "7c630774",
+          "instruction": "extsb r3, r3"
+        },
+        {
+          "address": "0057b308",
+          "raw_hex": "907f0028",
+          "instruction": "stw r3, 0x28(r31)"
+        },
+        {
+          "address": "0057b30c",
+          "raw_hex": "88780035",
+          "instruction": "lbz r3, 0x35(r24)"
+        },
+        {
+          "address": "0057b310",
+          "raw_hex": "987f0080",
+          "instruction": "stb r3, 0x80(r31)"
+        },
+        {
+          "address": "0057b314",
+          "raw_hex": "c0380038",
+          "instruction": "lfs f1, 0x38(r24)"
+        },
+        {
+          "address": "0057b318",
+          "raw_hex": "d03f0084",
+          "instruction": "stfs f1, 0x84(r31)"
+        },
+        {
+          "address": "0057b31c",
+          "raw_hex": "41820094",
+          "instruction": "beq 0x57b3b0"
+        },
+        {
+          "address": "0057b320",
+          "raw_hex": "63a40000",
+          "instruction": "ori r4, r29, 0"
+        },
+        {
+          "address": "0057b324",
+          "raw_hex": "30610074",
+          "instruction": "addic r3, r1, 0x74"
+        },
+        {
+          "address": "0057b328",
+          "raw_hex": "4bc1f92d",
+          "instruction": "bl 0x19ac54"
+        },
+        {
+          "address": "0057b32c",
+          "raw_hex": "93bf0024",
+          "instruction": "stw r29, 0x24(r31)"
+        },
+        {
+          "address": "0057b330",
+          "raw_hex": "63a40000",
+          "instruction": "ori r4, r29, 0"
+        },
+        {
+          "address": "0057b334",
+          "raw_hex": "3061007c",
+          "instruction": "addic r3, r1, 0x7c"
+        },
+        {
+          "address": "0057b338",
+          "raw_hex": "48672d61",
+          "instruction": "bl 0xbee098"
+        },
+        {
+          "address": "0057b33c",
+          "raw_hex": "8081007c",
+          "instruction": "lwz r4, 0x7c(r1)"
+        },
+        {
+          "address": "0057b340",
+          "raw_hex": "80a10080",
+          "instruction": "lwz r5, 0x80(r1)"
+        },
+        {
+          "address": "0057b344",
+          "raw_hex": "30610078",
+          "instruction": "addic r3, r1, 0x78"
+        },
+        {
+          "address": "0057b348",
+          "raw_hex": "909f0060",
+          "instruction": "stw r4, 0x60(r31)"
+        },
+        {
+          "address": "0057b34c",
+          "raw_hex": "90bf0064",
+          "instruction": "stw r5, 0x64(r31)"
+        },
+        {
+          "address": "0057b350",
+          "raw_hex": "63840000",
+          "instruction": "ori r4, r28, 0"
+        },
+        {
+          "address": "0057b354",
+          "raw_hex": "4bbb9d71",
+          "instruction": "bl 0x1350c4"
+        },
+        {
+          "address": "0057b358",
+          "raw_hex": "80610078",
+          "instruction": "lwz r3, 0x78(r1)"
+        },
+        {
+          "address": "0057b35c",
+          "raw_hex": "80810074",
+          "instruction": "lwz r4, 0x74(r1)"
+        },
+        {
+          "address": "0057b360",
+          "raw_hex": "90610070",
+          "instruction": "stw r3, 0x70(r1)"
+        },
+        {
+          "address": "0057b364",
+          "raw_hex": "7c6307b4",
+          "instruction": "extsw r3, r3"
+        },
+        {
+          "address": "0057b368",
+          "raw_hex": "7c8407b4",
+          "instruction": "extsw r4, r4"
+        },
+        {
+          "address": "0057b36c",
+          "raw_hex": "4bc1fad1",
+          "instruction": "bl 0x19ae3c"
+        },
+        {
+          "address": "0057b370",
+          "raw_hex": "3c8001a2",
+          "instruction": "lis r4, 0x1a2"
+        },
+        {
+          "address": "0057b374",
+          "raw_hex": "907f0030",
+          "instruction": "stw r3, 0x30(r31)"
+        },
+        {
+          "address": "0057b378",
+          "raw_hex": "57a504fe",
+          "instruction": "clrlwi r5, r29, 0x13"
+        },
+        {
+          "address": "0057b37c",
+          "raw_hex": "3064d9e0",
+          "instruction": "addic r3, r4, -0x2620"
+        },
+        {
+          "address": "0057b380",
+          "raw_hex": "3c80018f",
+          "instruction": "lis r4, 0x18f"
+        },
+        {
+          "address": "0057b384",
+          "raw_hex": "80c3000c",
+          "instruction": "lwz r6, 0xc(r3)"
+        },
+        {
+          "address": "0057b388",
+          "raw_hex": "7ca531d6",
+          "instruction": "mullw r5, r5, r6"
+        },
+        {
+          "address": "0057b38c",
+          "raw_hex": "80630008",
+          "instruction": "lwz r3, 8(r3)"
+        },
+        {
+          "address": "0057b390",
+          "raw_hex": "8084929c",
+          "instruction": "lwz r4, -0x6d64(r4)"
+        },
+        {
+          "address": "0057b394",
+          "raw_hex": "38c00000",
+          "instruction": "li r6, 0"
+        },
+        {
+          "address": "0057b398",
+          "raw_hex": "7c632814",
+          "instruction": "addc r3, r3, r5"
+        },
+        {
+          "address": "0057b39c",
+          "raw_hex": "63650000",
+          "instruction": "ori r5, r27, 0"
+        },
+        {
+          "address": "0057b3a0",
+          "raw_hex": "78630020",
+          "instruction": "clrldi r3, r3, 0x20"
+        },
+        {
+          "address": "0057b3a4",
+          "raw_hex": "80840000",
+          "instruction": "lwz r4, 0(r4)"
+        },
+        {
+          "address": "0057b3a8",
+          "raw_hex": "4bbcc085",
+          "instruction": "bl 0x14742c"
+        },
+        {
+          "address": "0057b3ac",
+          "raw_hex": "48000018",
+          "instruction": "b 0x57b3c4"
+        },
+        {
+          "address": "0057b3b0",
+          "raw_hex": "807e0000",
+          "instruction": "lwz r3, 0(r30)"
+        },
+        {
+          "address": "0057b3b4",
+          "raw_hex": "809e0010",
+          "instruction": "lwz r4, 0x10(r30)"
+        },
+        {
+          "address": "0057b3b8",
+          "raw_hex": "5463402e",
+          "instruction": "slwi r3, r3, 8"
+        },
+        {
+          "address": "0057b3bc",
+          "raw_hex": "7c632014",
+          "instruction": "addc r3, r3, r4"
+        },
+        {
+          "address": "0057b3c0",
+          "raw_hex": "907f0024",
+          "instruction": "stw r3, 0x24(r31)"
+        }
+      ]
+    },
+    {
+      "label": "fallback_source",
+      "start": "0057b3cc",
+      "end_exclusive": "0057b4ec",
+      "raw_hex": "7c0802a64881d63df821feb1f8010160380101007fe001ce60b90000607c000038a0000063230000334100b4609d000090a100b060de000038800010634500004bc956153be07700906100b03f60010a13e1038c2c030000408100543b2000002c030000408100ac1040fb4a7c7fd8ce38c000706383000063c7000030a1007063a4000010421c447c4609ce80da00004bfffdf933390001806100b0335a00047c1918004180ffc44800006863230000308100904bc95d112c030000418200241040fb4a386000a07c7fd8ce388000807c8308ce104220ea7c4409ce48000014307c0010388000807c4018ce7c4409ce3c60ffff30a100806064ffff638300007886002063a4000063c700004bfffd7d380001007fe100ce382101504881d574",
+      "sha256": "9e84ee1dffe15a495755e500156b6980d794844ac13e83cd3af360e4b80a4e75",
+      "rows": [
+        {
+          "address": "0057b3cc",
+          "raw_hex": "7c0802a6",
+          "instruction": "mflr r0"
+        },
+        {
+          "address": "0057b3d0",
+          "raw_hex": "4881d63d",
+          "instruction": "bl 0xd98a0c"
+        },
+        {
+          "address": "0057b3d4",
+          "raw_hex": "f821feb1",
+          "instruction": "stdu r1, -0x150(r1)"
+        },
+        {
+          "address": "0057b3d8",
+          "raw_hex": "f8010160",
+          "instruction": "std r0, 0x160(r1)"
+        },
+        {
+          "address": "0057b3dc",
+          "raw_hex": "38010100",
+          "instruction": "addi r0, r1, 0x100"
+        },
+        {
+          "address": "0057b3e0",
+          "raw_hex": "7fe001ce",
+          "instruction": "stvx v31, 0, r0"
+        },
+        {
+          "address": "0057b3e4",
+          "raw_hex": "60b90000",
+          "instruction": "ori r25, r5, 0"
+        },
+        {
+          "address": "0057b3e8",
+          "raw_hex": "607c0000",
+          "instruction": "ori r28, r3, 0"
+        },
+        {
+          "address": "0057b3ec",
+          "raw_hex": "38a00000",
+          "instruction": "li r5, 0"
+        },
+        {
+          "address": "0057b3f0",
+          "raw_hex": "63230000",
+          "instruction": "ori r3, r25, 0"
+        },
+        {
+          "address": "0057b3f4",
+          "raw_hex": "334100b4",
+          "instruction": "addic r26, r1, 0xb4"
+        },
+        {
+          "address": "0057b3f8",
+          "raw_hex": "609d0000",
+          "instruction": "ori r29, r4, 0"
+        },
+        {
+          "address": "0057b3fc",
+          "raw_hex": "90a100b0",
+          "instruction": "stw r5, 0xb0(r1)"
+        },
+        {
+          "address": "0057b400",
+          "raw_hex": "60de0000",
+          "instruction": "ori r30, r6, 0"
+        },
+        {
+          "address": "0057b404",
+          "raw_hex": "38800010",
+          "instruction": "li r4, 0x10"
+        },
+        {
+          "address": "0057b408",
+          "raw_hex": "63450000",
+          "instruction": "ori r5, r26, 0"
+        },
+        {
+          "address": "0057b40c",
+          "raw_hex": "4bc95615",
+          "instruction": "bl 0x210a20"
+        },
+        {
+          "address": "0057b410",
+          "raw_hex": "3be07700",
+          "instruction": "li r31, 0x7700"
+        },
+        {
+          "address": "0057b414",
+          "raw_hex": "906100b0",
+          "instruction": "stw r3, 0xb0(r1)"
+        },
+        {
+          "address": "0057b418",
+          "raw_hex": "3f60010a",
+          "instruction": "lis r27, 0x10a"
+        },
+        {
+          "address": "0057b41c",
+          "raw_hex": "13e1038c",
+          "instruction": "vspltisw v31, 1"
+        },
+        {
+          "address": "0057b420",
+          "raw_hex": "2c030000",
+          "instruction": "cmpwi r3, 0"
+        },
+        {
+          "address": "0057b424",
+          "raw_hex": "40810054",
+          "instruction": "ble 0x57b478"
+        },
+        {
+          "address": "0057b428",
+          "raw_hex": "3b200000",
+          "instruction": "li r25, 0"
+        },
+        {
+          "address": "0057b42c",
+          "raw_hex": "2c030000",
+          "instruction": "cmpwi r3, 0"
+        },
+        {
+          "address": "0057b430",
+          "raw_hex": "408100ac",
+          "instruction": "ble 0x57b4dc"
+        },
+        {
+          "address": "0057b434",
+          "raw_hex": "1040fb4a",
+          "instruction": "vcfsx v2, v31, 0"
+        },
+        {
+          "address": "0057b438",
+          "raw_hex": "7c7fd8ce",
+          "instruction": "lvx v3, r31, r27"
+        },
+        {
+          "address": "0057b43c",
+          "raw_hex": "38c00070",
+          "instruction": "li r6, 0x70"
+        },
+        {
+          "address": "0057b440",
+          "raw_hex": "63830000",
+          "instruction": "ori r3, r28, 0"
+        },
+        {
+          "address": "0057b444",
+          "raw_hex": "63c70000",
+          "instruction": "ori r7, r30, 0"
+        },
+        {
+          "address": "0057b448",
+          "raw_hex": "30a10070",
+          "instruction": "addic r5, r1, 0x70"
+        },
+        {
+          "address": "0057b44c",
+          "raw_hex": "63a40000",
+          "instruction": "ori r4, r29, 0"
+        },
+        {
+          "address": "0057b450",
+          "raw_hex": "10421c44",
+          "instruction": "vandc v2, v2, v3"
+        },
+        {
+          "address": "0057b454",
+          "raw_hex": "7c4609ce",
+          "instruction": "stvx v2, r6, r1"
+        },
+        {
+          "address": "0057b458",
+          "raw_hex": "80da0000",
+          "instruction": "lwz r6, 0(r26)"
+        },
+        {
+          "address": "0057b45c",
+          "raw_hex": "4bfffdf9",
+          "instruction": "bl 0x57b254"
+        },
+        {
+          "address": "0057b460",
+          "raw_hex": "33390001",
+          "instruction": "addic r25, r25, 1"
+        },
+        {
+          "address": "0057b464",
+          "raw_hex": "806100b0",
+          "instruction": "lwz r3, 0xb0(r1)"
+        },
+        {
+          "address": "0057b468",
+          "raw_hex": "335a0004",
+          "instruction": "addic r26, r26, 4"
+        },
+        {
+          "address": "0057b46c",
+          "raw_hex": "7c191800",
+          "instruction": "cmpw r25, r3"
+        },
+        {
+          "address": "0057b470",
+          "raw_hex": "4180ffc4",
+          "instruction": "blt 0x57b434"
+        },
+        {
+          "address": "0057b474",
+          "raw_hex": "48000068",
+          "instruction": "b 0x57b4dc"
+        },
+        {
+          "address": "0057b478",
+          "raw_hex": "63230000",
+          "instruction": "ori r3, r25, 0"
+        },
+        {
+          "address": "0057b47c",
+          "raw_hex": "30810090",
+          "instruction": "addic r4, r1, 0x90"
+        },
+        {
+          "address": "0057b480",
+          "raw_hex": "4bc95d11",
+          "instruction": "bl 0x211190"
+        },
+        {
+          "address": "0057b484",
+          "raw_hex": "2c030000",
+          "instruction": "cmpwi r3, 0"
+        },
+        {
+          "address": "0057b488",
+          "raw_hex": "41820024",
+          "instruction": "beq 0x57b4ac"
+        },
+        {
+          "address": "0057b48c",
+          "raw_hex": "1040fb4a",
+          "instruction": "vcfsx v2, v31, 0"
+        },
+        {
+          "address": "0057b490",
+          "raw_hex": "386000a0",
+          "instruction": "li r3, 0xa0"
+        },
+        {
+          "address": "0057b494",
+          "raw_hex": "7c7fd8ce",
+          "instruction": "lvx v3, r31, r27"
+        },
+        {
+          "address": "0057b498",
+          "raw_hex": "38800080",
+          "instruction": "li r4, 0x80"
+        },
+        {
+          "address": "0057b49c",
+          "raw_hex": "7c8308ce",
+          "instruction": "lvx v4, r3, r1"
+        },
+        {
+          "address": "0057b4a0",
+          "raw_hex": "104220ea",
+          "instruction": "vsel v2, v2, v4, v3"
+        },
+        {
+          "address": "0057b4a4",
+          "raw_hex": "7c4409ce",
+          "instruction": "stvx v2, r4, r1"
+        },
+        {
+          "address": "0057b4a8",
+          "raw_hex": "48000014",
+          "instruction": "b 0x57b4bc"
+        },
+        {
+          "address": "0057b4ac",
+          "raw_hex": "307c0010",
+          "instruction": "addic r3, r28, 0x10"
+        },
+        {
+          "address": "0057b4b0",
+          "raw_hex": "38800080",
+          "instruction": "li r4, 0x80"
+        },
+        {
+          "address": "0057b4b4",
+          "raw_hex": "7c4018ce",
+          "instruction": "lvx v2, 0, r3"
+        },
+        {
+          "address": "0057b4b8",
+          "raw_hex": "7c4409ce",
+          "instruction": "stvx v2, r4, r1"
+        },
+        {
+          "address": "0057b4bc",
+          "raw_hex": "3c60ffff",
+          "instruction": "lis r3, -1"
+        },
+        {
+          "address": "0057b4c0",
+          "raw_hex": "30a10080",
+          "instruction": "addic r5, r1, 0x80"
+        },
+        {
+          "address": "0057b4c4",
+          "raw_hex": "6064ffff",
+          "instruction": "ori r4, r3, 0xffff"
+        },
+        {
+          "address": "0057b4c8",
+          "raw_hex": "63830000",
+          "instruction": "ori r3, r28, 0"
+        },
+        {
+          "address": "0057b4cc",
+          "raw_hex": "78860020",
+          "instruction": "clrldi r6, r4, 0x20"
+        },
+        {
+          "address": "0057b4d0",
+          "raw_hex": "63a40000",
+          "instruction": "ori r4, r29, 0"
+        },
+        {
+          "address": "0057b4d4",
+          "raw_hex": "63c70000",
+          "instruction": "ori r7, r30, 0"
+        },
+        {
+          "address": "0057b4d8",
+          "raw_hex": "4bfffd7d",
+          "instruction": "bl 0x57b254"
+        },
+        {
+          "address": "0057b4dc",
+          "raw_hex": "38000100",
+          "instruction": "li r0, 0x100"
+        },
+        {
+          "address": "0057b4e0",
+          "raw_hex": "7fe100ce",
+          "instruction": "lvx v31, r1, r0"
+        },
+        {
+          "address": "0057b4e4",
+          "raw_hex": "38210150",
+          "instruction": "addi r1, r1, 0x150"
+        },
+        {
+          "address": "0057b4e8",
+          "raw_hex": "4881d574",
+          "instruction": "b 0xd98a5c"
+        }
+      ]
+    },
+    {
+      "label": "rebuild_counter_initialization",
+      "start": "0057b4ec",
+      "end_exclusive": "0057b584",
+      "raw_hex": "7c0802a64881d51df821ff31f80100e0607e0000609f00004bffef4d809e00043ca001897c866e70548404fe54c774be80a56d5060e703ff7ce6303880a5000054c630327ca5301480de000878a500203ba000003900001e3b80000180e500307c8439d680e5001080a500347c872014833f00447887002080e7000893be00107ce52838911e04207c8520107f6430147b7b0020335b0004",
+      "sha256": "19dc17180ce2a87c94813b1d00a5936f7a76a9eb020df25d32d1ca21ea5d6378",
+      "rows": [
+        {
+          "address": "0057b4ec",
+          "raw_hex": "7c0802a6",
+          "instruction": "mflr r0"
+        },
+        {
+          "address": "0057b4f0",
+          "raw_hex": "4881d51d",
+          "instruction": "bl 0xd98a0c"
+        },
+        {
+          "address": "0057b4f4",
+          "raw_hex": "f821ff31",
+          "instruction": "stdu r1, -0xd0(r1)"
+        },
+        {
+          "address": "0057b4f8",
+          "raw_hex": "f80100e0",
+          "instruction": "std r0, 0xe0(r1)"
+        },
+        {
+          "address": "0057b4fc",
+          "raw_hex": "607e0000",
+          "instruction": "ori r30, r3, 0"
+        },
+        {
+          "address": "0057b500",
+          "raw_hex": "609f0000",
+          "instruction": "ori r31, r4, 0"
+        },
+        {
+          "address": "0057b504",
+          "raw_hex": "4bffef4d",
+          "instruction": "bl 0x57a450"
+        },
+        {
+          "address": "0057b508",
+          "raw_hex": "809e0004",
+          "instruction": "lwz r4, 4(r30)"
+        },
+        {
+          "address": "0057b50c",
+          "raw_hex": "3ca00189",
+          "instruction": "lis r5, 0x189"
+        },
+        {
+          "address": "0057b510",
+          "raw_hex": "7c866e70",
+          "instruction": "srawi r6, r4, 0xd"
+        },
+        {
+          "address": "0057b514",
+          "raw_hex": "548404fe",
+          "instruction": "clrlwi r4, r4, 0x13"
+        },
+        {
+          "address": "0057b518",
+          "raw_hex": "54c774be",
+          "instruction": "srwi r7, r6, 0x12"
+        },
+        {
+          "address": "0057b51c",
+          "raw_hex": "80a56d50",
+          "instruction": "lwz r5, 0x6d50(r5)"
+        },
+        {
+          "address": "0057b520",
+          "raw_hex": "60e703ff",
+          "instruction": "ori r7, r7, 0x3ff"
+        },
+        {
+          "address": "0057b524",
+          "raw_hex": "7ce63038",
+          "instruction": "and r6, r7, r6"
+        },
+        {
+          "address": "0057b528",
+          "raw_hex": "80a50000",
+          "instruction": "lwz r5, 0(r5)"
+        },
+        {
+          "address": "0057b52c",
+          "raw_hex": "54c63032",
+          "instruction": "slwi r6, r6, 6"
+        },
+        {
+          "address": "0057b530",
+          "raw_hex": "7ca53014",
+          "instruction": "addc r5, r5, r6"
+        },
+        {
+          "address": "0057b534",
+          "raw_hex": "80de0008",
+          "instruction": "lwz r6, 8(r30)"
+        },
+        {
+          "address": "0057b538",
+          "raw_hex": "78a50020",
+          "instruction": "clrldi r5, r5, 0x20"
+        },
+        {
+          "address": "0057b53c",
+          "raw_hex": "3ba00000",
+          "instruction": "li r29, 0"
+        },
+        {
+          "address": "0057b540",
+          "raw_hex": "3900001e",
+          "instruction": "li r8, 0x1e"
+        },
+        {
+          "address": "0057b544",
+          "raw_hex": "3b800001",
+          "instruction": "li r28, 1"
+        },
+        {
+          "address": "0057b548",
+          "raw_hex": "80e50030",
+          "instruction": "lwz r7, 0x30(r5)"
+        },
+        {
+          "address": "0057b54c",
+          "raw_hex": "7c8439d6",
+          "instruction": "mullw r4, r4, r7"
+        },
+        {
+          "address": "0057b550",
+          "raw_hex": "80e50010",
+          "instruction": "lwz r7, 0x10(r5)"
+        },
+        {
+          "address": "0057b554",
+          "raw_hex": "80a50034",
+          "instruction": "lwz r5, 0x34(r5)"
+        },
+        {
+          "address": "0057b558",
+          "raw_hex": "7c872014",
+          "instruction": "addc r4, r7, r4"
+        },
+        {
+          "address": "0057b55c",
+          "raw_hex": "833f0044",
+          "instruction": "lwz r25, 0x44(r31)"
+        },
+        {
+          "address": "0057b560",
+          "raw_hex": "78870020",
+          "instruction": "clrldi r7, r4, 0x20"
+        },
+        {
+          "address": "0057b564",
+          "raw_hex": "80e70008",
+          "instruction": "lwz r7, 8(r7)"
+        },
+        {
+          "address": "0057b568",
+          "raw_hex": "93be0010",
+          "instruction": "stw r29, 0x10(r30)"
+        },
+        {
+          "address": "0057b56c",
+          "raw_hex": "7ce52838",
+          "instruction": "and r5, r7, r5"
+        },
+        {
+          "address": "0057b570",
+          "raw_hex": "911e0420",
+          "instruction": "stw r8, 0x420(r30)"
+        },
+        {
+          "address": "0057b574",
+          "raw_hex": "7c852010",
+          "instruction": "subfc r4, r5, r4"
+        },
+        {
+          "address": "0057b578",
+          "raw_hex": "7f643014",
+          "instruction": "addc r27, r4, r6"
+        },
+        {
+          "address": "0057b57c",
+          "raw_hex": "7b7b0020",
+          "instruction": "clrldi r27, r27, 0x20"
+        },
+        {
+          "address": "0057b580",
+          "raw_hex": "335b0004",
+          "instruction": "addic r26, r27, 4"
+        }
+      ]
+    },
+    {
+      "label": "candidate_live_entity_update",
+      "start": "0057abb4",
+      "end_exclusive": "0057ad94",
+      "raw_hex": "7c0802a64881de5df821ff11f8010100380100a07fc001ce300000107fe001ce609f0000607e000060bd0000807f0040809f00442c84ffff7c03200040820008418601a030610084309f00404867358980e100842c07ffff4182018080df0054306600012c030000418200e43880000080bf00503c6001897ca76e7054a504fe9881009c54e474be80636d50608403ff7c84383880e30000548430327c8720147cc86e7078840020550974be612903ff80e400307ca539d680e40010808400347ca7281478a7002080e700087ce4203854c704fe7c8428107d2540389081008854a43032806300007c632014809f00587863002080a300307ca729d680e300107ca7281480e3003478a80020306100888108000890c100907d073838908100947ca728107c8520149081008c809f005c908100984bd16ea138600070309f00207c4309ce7c4021ce480000983c6001a21041038c54e404fe3063d9e03f80010a1060134a1040134a3b60770080a3000c7c8429d68063000838a077c07c9be0ce7c6320143c80010a78630020306300b07ca018ce7cc520ce13e3292a13c234044bfff6fdc023000438600080d02100801040038c7c630c0e7c9be0ce10601a8c38600020105e10ee10422404105f100a7c43f9ce4800000c38600000987f0000",
+      "sha256": "257de185bede096555b341070831a6ad521225bd514dada28ae78bcb8e25d98b",
+      "rows": [
+        {
+          "address": "0057abb4",
+          "raw_hex": "7c0802a6",
+          "instruction": "mflr r0"
+        },
+        {
+          "address": "0057abb8",
+          "raw_hex": "4881de5d",
+          "instruction": "bl 0xd98a14"
+        },
+        {
+          "address": "0057abbc",
+          "raw_hex": "f821ff11",
+          "instruction": "stdu r1, -0xf0(r1)"
+        },
+        {
+          "address": "0057abc0",
+          "raw_hex": "f8010100",
+          "instruction": "std r0, 0x100(r1)"
+        },
+        {
+          "address": "0057abc4",
+          "raw_hex": "380100a0",
+          "instruction": "addi r0, r1, 0xa0"
+        },
+        {
+          "address": "0057abc8",
+          "raw_hex": "7fc001ce",
+          "instruction": "stvx v30, 0, r0"
+        },
+        {
+          "address": "0057abcc",
+          "raw_hex": "30000010",
+          "instruction": "addic r0, r0, 0x10"
+        },
+        {
+          "address": "0057abd0",
+          "raw_hex": "7fe001ce",
+          "instruction": "stvx v31, 0, r0"
+        },
+        {
+          "address": "0057abd4",
+          "raw_hex": "609f0000",
+          "instruction": "ori r31, r4, 0"
+        },
+        {
+          "address": "0057abd8",
+          "raw_hex": "607e0000",
+          "instruction": "ori r30, r3, 0"
+        },
+        {
+          "address": "0057abdc",
+          "raw_hex": "60bd0000",
+          "instruction": "ori r29, r5, 0"
+        },
+        {
+          "address": "0057abe0",
+          "raw_hex": "807f0040",
+          "instruction": "lwz r3, 0x40(r31)"
+        },
+        {
+          "address": "0057abe4",
+          "raw_hex": "809f0044",
+          "instruction": "lwz r4, 0x44(r31)"
+        },
+        {
+          "address": "0057abe8",
+          "raw_hex": "2c84ffff",
+          "instruction": "cmpwi cr1, r4, -1"
+        },
+        {
+          "address": "0057abec",
+          "raw_hex": "7c032000",
+          "instruction": "cmpw r3, r4"
+        },
+        {
+          "address": "0057abf0",
+          "raw_hex": "40820008",
+          "instruction": "bne 0x57abf8"
+        },
+        {
+          "address": "0057abf4",
+          "raw_hex": "418601a0",
+          "instruction": "beq cr1, 0x57ad94"
+        },
+        {
+          "address": "0057abf8",
+          "raw_hex": "30610084",
+          "instruction": "addic r3, r1, 0x84"
+        },
+        {
+          "address": "0057abfc",
+          "raw_hex": "309f0040",
+          "instruction": "addic r4, r31, 0x40"
+        },
+        {
+          "address": "0057ac00",
+          "raw_hex": "48673589",
+          "instruction": "bl 0xbee188"
+        },
+        {
+          "address": "0057ac04",
+          "raw_hex": "80e10084",
+          "instruction": "lwz r7, 0x84(r1)"
+        },
+        {
+          "address": "0057ac08",
+          "raw_hex": "2c07ffff",
+          "instruction": "cmpwi r7, -1"
+        },
+        {
+          "address": "0057ac0c",
+          "raw_hex": "41820180",
+          "instruction": "beq 0x57ad8c"
+        },
+        {
+          "address": "0057ac10",
+          "raw_hex": "80df0054",
+          "instruction": "lwz r6, 0x54(r31)"
+        },
+        {
+          "address": "0057ac14",
+          "raw_hex": "30660001",
+          "instruction": "addic r3, r6, 1"
+        },
+        {
+          "address": "0057ac18",
+          "raw_hex": "2c030000",
+          "instruction": "cmpwi r3, 0"
+        },
+        {
+          "address": "0057ac1c",
+          "raw_hex": "418200e4",
+          "instruction": "beq 0x57ad00"
+        },
+        {
+          "address": "0057ac20",
+          "raw_hex": "38800000",
+          "instruction": "li r4, 0"
+        },
+        {
+          "address": "0057ac24",
+          "raw_hex": "80bf0050",
+          "instruction": "lwz r5, 0x50(r31)"
+        },
+        {
+          "address": "0057ac28",
+          "raw_hex": "3c600189",
+          "instruction": "lis r3, 0x189"
+        },
+        {
+          "address": "0057ac2c",
+          "raw_hex": "7ca76e70",
+          "instruction": "srawi r7, r5, 0xd"
+        },
+        {
+          "address": "0057ac30",
+          "raw_hex": "54a504fe",
+          "instruction": "clrlwi r5, r5, 0x13"
+        },
+        {
+          "address": "0057ac34",
+          "raw_hex": "9881009c",
+          "instruction": "stb r4, 0x9c(r1)"
+        },
+        {
+          "address": "0057ac38",
+          "raw_hex": "54e474be",
+          "instruction": "srwi r4, r7, 0x12"
+        },
+        {
+          "address": "0057ac3c",
+          "raw_hex": "80636d50",
+          "instruction": "lwz r3, 0x6d50(r3)"
+        },
+        {
+          "address": "0057ac40",
+          "raw_hex": "608403ff",
+          "instruction": "ori r4, r4, 0x3ff"
+        },
+        {
+          "address": "0057ac44",
+          "raw_hex": "7c843838",
+          "instruction": "and r4, r4, r7"
+        },
+        {
+          "address": "0057ac48",
+          "raw_hex": "80e30000",
+          "instruction": "lwz r7, 0(r3)"
+        },
+        {
+          "address": "0057ac4c",
+          "raw_hex": "54843032",
+          "instruction": "slwi r4, r4, 6"
+        },
+        {
+          "address": "0057ac50",
+          "raw_hex": "7c872014",
+          "instruction": "addc r4, r7, r4"
+        },
+        {
+          "address": "0057ac54",
+          "raw_hex": "7cc86e70",
+          "instruction": "srawi r8, r6, 0xd"
+        },
+        {
+          "address": "0057ac58",
+          "raw_hex": "78840020",
+          "instruction": "clrldi r4, r4, 0x20"
+        },
+        {
+          "address": "0057ac5c",
+          "raw_hex": "550974be",
+          "instruction": "srwi r9, r8, 0x12"
+        },
+        {
+          "address": "0057ac60",
+          "raw_hex": "612903ff",
+          "instruction": "ori r9, r9, 0x3ff"
+        },
+        {
+          "address": "0057ac64",
+          "raw_hex": "80e40030",
+          "instruction": "lwz r7, 0x30(r4)"
+        },
+        {
+          "address": "0057ac68",
+          "raw_hex": "7ca539d6",
+          "instruction": "mullw r5, r5, r7"
+        },
+        {
+          "address": "0057ac6c",
+          "raw_hex": "80e40010",
+          "instruction": "lwz r7, 0x10(r4)"
+        },
+        {
+          "address": "0057ac70",
+          "raw_hex": "80840034",
+          "instruction": "lwz r4, 0x34(r4)"
+        },
+        {
+          "address": "0057ac74",
+          "raw_hex": "7ca72814",
+          "instruction": "addc r5, r7, r5"
+        },
+        {
+          "address": "0057ac78",
+          "raw_hex": "78a70020",
+          "instruction": "clrldi r7, r5, 0x20"
+        },
+        {
+          "address": "0057ac7c",
+          "raw_hex": "80e70008",
+          "instruction": "lwz r7, 8(r7)"
+        },
+        {
+          "address": "0057ac80",
+          "raw_hex": "7ce42038",
+          "instruction": "and r4, r7, r4"
+        },
+        {
+          "address": "0057ac84",
+          "raw_hex": "54c704fe",
+          "instruction": "clrlwi r7, r6, 0x13"
+        },
+        {
+          "address": "0057ac88",
+          "raw_hex": "7c842810",
+          "instruction": "subfc r4, r4, r5"
+        },
+        {
+          "address": "0057ac8c",
+          "raw_hex": "7d254038",
+          "instruction": "and r5, r9, r8"
+        },
+        {
+          "address": "0057ac90",
+          "raw_hex": "90810088",
+          "instruction": "stw r4, 0x88(r1)"
+        },
+        {
+          "address": "0057ac94",
+          "raw_hex": "54a43032",
+          "instruction": "slwi r4, r5, 6"
+        },
+        {
+          "address": "0057ac98",
+          "raw_hex": "80630000",
+          "instruction": "lwz r3, 0(r3)"
+        },
+        {
+          "address": "0057ac9c",
+          "raw_hex": "7c632014",
+          "instruction": "addc r3, r3, r4"
+        },
+        {
+          "address": "0057aca0",
+          "raw_hex": "809f0058",
+          "instruction": "lwz r4, 0x58(r31)"
+        },
+        {
+          "address": "0057aca4",
+          "raw_hex": "78630020",
+          "instruction": "clrldi r3, r3, 0x20"
+        },
+        {
+          "address": "0057aca8",
+          "raw_hex": "80a30030",
+          "instruction": "lwz r5, 0x30(r3)"
+        },
+        {
+          "address": "0057acac",
+          "raw_hex": "7ca729d6",
+          "instruction": "mullw r5, r7, r5"
+        },
+        {
+          "address": "0057acb0",
+          "raw_hex": "80e30010",
+          "instruction": "lwz r7, 0x10(r3)"
+        },
+        {
+          "address": "0057acb4",
+          "raw_hex": "7ca72814",
+          "instruction": "addc r5, r7, r5"
+        },
+        {
+          "address": "0057acb8",
+          "raw_hex": "80e30034",
+          "instruction": "lwz r7, 0x34(r3)"
+        },
+        {
+          "address": "0057acbc",
+          "raw_hex": "78a80020",
+          "instruction": "clrldi r8, r5, 0x20"
+        },
+        {
+          "address": "0057acc0",
+          "raw_hex": "30610088",
+          "instruction": "addic r3, r1, 0x88"
+        },
+        {
+          "address": "0057acc4",
+          "raw_hex": "81080008",
+          "instruction": "lwz r8, 8(r8)"
+        },
+        {
+          "address": "0057acc8",
+          "raw_hex": "90c10090",
+          "instruction": "stw r6, 0x90(r1)"
+        },
+        {
+          "address": "0057accc",
+          "raw_hex": "7d073838",
+          "instruction": "and r7, r8, r7"
+        },
+        {
+          "address": "0057acd0",
+          "raw_hex": "90810094",
+          "instruction": "stw r4, 0x94(r1)"
+        },
+        {
+          "address": "0057acd4",
+          "raw_hex": "7ca72810",
+          "instruction": "subfc r5, r7, r5"
+        },
+        {
+          "address": "0057acd8",
+          "raw_hex": "7c852014",
+          "instruction": "addc r4, r5, r4"
+        },
+        {
+          "address": "0057acdc",
+          "raw_hex": "9081008c",
+          "instruction": "stw r4, 0x8c(r1)"
+        },
+        {
+          "address": "0057ace0",
+          "raw_hex": "809f005c",
+          "instruction": "lwz r4, 0x5c(r31)"
+        },
+        {
+          "address": "0057ace4",
+          "raw_hex": "90810098",
+          "instruction": "stw r4, 0x98(r1)"
+        },
+        {
+          "address": "0057ace8",
+          "raw_hex": "4bd16ea1",
+          "instruction": "bl 0x291b88"
+        },
+        {
+          "address": "0057acec",
+          "raw_hex": "38600070",
+          "instruction": "li r3, 0x70"
+        },
+        {
+          "address": "0057acf0",
+          "raw_hex": "309f0020",
+          "instruction": "addic r4, r31, 0x20"
+        },
+        {
+          "address": "0057acf4",
+          "raw_hex": "7c4309ce",
+          "instruction": "stvx v2, r3, r1"
+        },
+        {
+          "address": "0057acf8",
+          "raw_hex": "7c4021ce",
+          "instruction": "stvx v2, 0, r4"
+        },
+        {
+          "address": "0057acfc",
+          "raw_hex": "48000098",
+          "instruction": "b 0x57ad94"
+        },
+        {
+          "address": "0057ad00",
+          "raw_hex": "3c6001a2",
+          "instruction": "lis r3, 0x1a2"
+        },
+        {
+          "address": "0057ad04",
+          "raw_hex": "1041038c",
+          "instruction": "vspltisw v2, 1"
+        },
+        {
+          "address": "0057ad08",
+          "raw_hex": "54e404fe",
+          "instruction": "clrlwi r4, r7, 0x13"
+        },
+        {
+          "address": "0057ad0c",
+          "raw_hex": "3063d9e0",
+          "instruction": "addic r3, r3, -0x2620"
+        },
+        {
+          "address": "0057ad10",
+          "raw_hex": "3f80010a",
+          "instruction": "lis r28, 0x10a"
+        },
+        {
+          "address": "0057ad14",
+          "raw_hex": "1060134a",
+          "instruction": "vcfsx v3, v2, 0"
+        },
+        {
+          "address": "0057ad18",
+          "raw_hex": "1040134a",
+          "instruction": "vcfsx v2, v2, 0"
+        },
+        {
+          "address": "0057ad1c",
+          "raw_hex": "3b607700",
+          "instruction": "li r27, 0x7700"
+        },
+        {
+          "address": "0057ad20",
+          "raw_hex": "80a3000c",
+          "instruction": "lwz r5, 0xc(r3)"
+        },
+        {
+          "address": "0057ad24",
+          "raw_hex": "7c8429d6",
+          "instruction": "mullw r4, r4, r5"
+        },
+        {
+          "address": "0057ad28",
+          "raw_hex": "80630008",
+          "instruction": "lwz r3, 8(r3)"
+        },
+        {
+          "address": "0057ad2c",
+          "raw_hex": "38a077c0",
+          "instruction": "li r5, 0x77c0"
+        },
+        {
+          "address": "0057ad30",
+          "raw_hex": "7c9be0ce",
+          "instruction": "lvx v4, r27, r28"
+        },
+        {
+          "address": "0057ad34",
+          "raw_hex": "7c632014",
+          "instruction": "addc r3, r3, r4"
+        },
+        {
+          "address": "0057ad38",
+          "raw_hex": "3c80010a",
+          "instruction": "lis r4, 0x10a"
+        },
+        {
+          "address": "0057ad3c",
+          "raw_hex": "78630020",
+          "instruction": "clrldi r3, r3, 0x20"
+        },
+        {
+          "address": "0057ad40",
+          "raw_hex": "306300b0",
+          "instruction": "addic r3, r3, 0xb0"
+        },
+        {
+          "address": "0057ad44",
+          "raw_hex": "7ca018ce",
+          "instruction": "lvx v5, 0, r3"
+        },
+        {
+          "address": "0057ad48",
+          "raw_hex": "7cc520ce",
+          "instruction": "lvx v6, r5, r4"
+        },
+        {
+          "address": "0057ad4c",
+          "raw_hex": "13e3292a",
+          "instruction": "vsel v31, v3, v5, v4"
+        },
+        {
+          "address": "0057ad50",
+          "raw_hex": "13c23404",
+          "instruction": "vand v30, v2, v6"
+        },
+        {
+          "address": "0057ad54",
+          "raw_hex": "4bfff6fd",
+          "instruction": "bl 0x57a450"
+        },
+        {
+          "address": "0057ad58",
+          "raw_hex": "c0230004",
+          "instruction": "lfs f1, 4(r3)"
+        },
+        {
+          "address": "0057ad5c",
+          "raw_hex": "38600080",
+          "instruction": "li r3, 0x80"
+        },
+        {
+          "address": "0057ad60",
+          "raw_hex": "d0210080",
+          "instruction": "stfs f1, 0x80(r1)"
+        },
+        {
+          "address": "0057ad64",
+          "raw_hex": "1040038c",
+          "instruction": "vspltisw v2, 0"
+        },
+        {
+          "address": "0057ad68",
+          "raw_hex": "7c630c0e",
+          "instruction": ".byte 0x7c, 0x63, 0x0c, 0x0e"
+        },
+        {
+          "address": "0057ad6c",
+          "raw_hex": "7c9be0ce",
+          "instruction": "lvx v4, r27, r28"
+        },
+        {
+          "address": "0057ad70",
+          "raw_hex": "10601a8c",
+          "instruction": "vspltw v3, v3, 0"
+        },
+        {
+          "address": "0057ad74",
+          "raw_hex": "38600020",
+          "instruction": "li r3, 0x20"
+        },
+        {
+          "address": "0057ad78",
+          "raw_hex": "105e10ee",
+          "instruction": "vmaddfp v2, v30, v3, v2"
+        },
+        {
+          "address": "0057ad7c",
+          "raw_hex": "10422404",
+          "instruction": "vand v2, v2, v4"
+        },
+        {
+          "address": "0057ad80",
+          "raw_hex": "105f100a",
+          "instruction": "vaddfp v2, v31, v2"
+        },
+        {
+          "address": "0057ad84",
+          "raw_hex": "7c43f9ce",
+          "instruction": "stvx v2, r3, r31"
+        },
+        {
+          "address": "0057ad88",
+          "raw_hex": "4800000c",
+          "instruction": "b 0x57ad94"
+        },
+        {
+          "address": "0057ad8c",
+          "raw_hex": "38600000",
+          "instruction": "li r3, 0"
+        },
+        {
+          "address": "0057ad90",
+          "raw_hex": "987f0000",
+          "instruction": "stb r3, 0(r31)"
+        }
+      ]
+    },
+    {
+      "label": "rebuild_countdown_update",
+      "start": "0057b73c",
+      "end_exclusive": "0057b830",
+      "raw_hex": "7c0802a64881d2c5f821ff21f80100f0380100807fe001ce607e00003c600189609f000080be000480636d507ca66e7054a504fe54c774be60e703ff806300007ce6303854c630327c63301480de000878630020808300307c8521d680a30010806300347c85201480be0420788700202c05000080e700087ce318387c6320107fa330147bbd00204082001463c3000063e400004bfffd1d4800000c3065ffff907e04203f4001a263db00003ae00000333f00a0335ad9e0339b0050807e00107c17180040800114887b0020331b00202c030000418200f463a300006304000063e500004bfff395887b00202c030000418200d8",
+      "sha256": "467fdf77d05de4f34b7e4fbb4fe476be7baf3b6de56f9ac95c25f06753cbd49a",
+      "rows": [
+        {
+          "address": "0057b73c",
+          "raw_hex": "7c0802a6",
+          "instruction": "mflr r0"
+        },
+        {
+          "address": "0057b740",
+          "raw_hex": "4881d2c5",
+          "instruction": "bl 0xd98a04"
+        },
+        {
+          "address": "0057b744",
+          "raw_hex": "f821ff21",
+          "instruction": "stdu r1, -0xe0(r1)"
+        },
+        {
+          "address": "0057b748",
+          "raw_hex": "f80100f0",
+          "instruction": "std r0, 0xf0(r1)"
+        },
+        {
+          "address": "0057b74c",
+          "raw_hex": "38010080",
+          "instruction": "addi r0, r1, 0x80"
+        },
+        {
+          "address": "0057b750",
+          "raw_hex": "7fe001ce",
+          "instruction": "stvx v31, 0, r0"
+        },
+        {
+          "address": "0057b754",
+          "raw_hex": "607e0000",
+          "instruction": "ori r30, r3, 0"
+        },
+        {
+          "address": "0057b758",
+          "raw_hex": "3c600189",
+          "instruction": "lis r3, 0x189"
+        },
+        {
+          "address": "0057b75c",
+          "raw_hex": "609f0000",
+          "instruction": "ori r31, r4, 0"
+        },
+        {
+          "address": "0057b760",
+          "raw_hex": "80be0004",
+          "instruction": "lwz r5, 4(r30)"
+        },
+        {
+          "address": "0057b764",
+          "raw_hex": "80636d50",
+          "instruction": "lwz r3, 0x6d50(r3)"
+        },
+        {
+          "address": "0057b768",
+          "raw_hex": "7ca66e70",
+          "instruction": "srawi r6, r5, 0xd"
+        },
+        {
+          "address": "0057b76c",
+          "raw_hex": "54a504fe",
+          "instruction": "clrlwi r5, r5, 0x13"
+        },
+        {
+          "address": "0057b770",
+          "raw_hex": "54c774be",
+          "instruction": "srwi r7, r6, 0x12"
+        },
+        {
+          "address": "0057b774",
+          "raw_hex": "60e703ff",
+          "instruction": "ori r7, r7, 0x3ff"
+        },
+        {
+          "address": "0057b778",
+          "raw_hex": "80630000",
+          "instruction": "lwz r3, 0(r3)"
+        },
+        {
+          "address": "0057b77c",
+          "raw_hex": "7ce63038",
+          "instruction": "and r6, r7, r6"
+        },
+        {
+          "address": "0057b780",
+          "raw_hex": "54c63032",
+          "instruction": "slwi r6, r6, 6"
+        },
+        {
+          "address": "0057b784",
+          "raw_hex": "7c633014",
+          "instruction": "addc r3, r3, r6"
+        },
+        {
+          "address": "0057b788",
+          "raw_hex": "80de0008",
+          "instruction": "lwz r6, 8(r30)"
+        },
+        {
+          "address": "0057b78c",
+          "raw_hex": "78630020",
+          "instruction": "clrldi r3, r3, 0x20"
+        },
+        {
+          "address": "0057b790",
+          "raw_hex": "80830030",
+          "instruction": "lwz r4, 0x30(r3)"
+        },
+        {
+          "address": "0057b794",
+          "raw_hex": "7c8521d6",
+          "instruction": "mullw r4, r5, r4"
+        },
+        {
+          "address": "0057b798",
+          "raw_hex": "80a30010",
+          "instruction": "lwz r5, 0x10(r3)"
+        },
+        {
+          "address": "0057b79c",
+          "raw_hex": "80630034",
+          "instruction": "lwz r3, 0x34(r3)"
+        },
+        {
+          "address": "0057b7a0",
+          "raw_hex": "7c852014",
+          "instruction": "addc r4, r5, r4"
+        },
+        {
+          "address": "0057b7a4",
+          "raw_hex": "80be0420",
+          "instruction": "lwz r5, 0x420(r30)"
+        },
+        {
+          "address": "0057b7a8",
+          "raw_hex": "78870020",
+          "instruction": "clrldi r7, r4, 0x20"
+        },
+        {
+          "address": "0057b7ac",
+          "raw_hex": "2c050000",
+          "instruction": "cmpwi r5, 0"
+        },
+        {
+          "address": "0057b7b0",
+          "raw_hex": "80e70008",
+          "instruction": "lwz r7, 8(r7)"
+        },
+        {
+          "address": "0057b7b4",
+          "raw_hex": "7ce31838",
+          "instruction": "and r3, r7, r3"
+        },
+        {
+          "address": "0057b7b8",
+          "raw_hex": "7c632010",
+          "instruction": "subfc r3, r3, r4"
+        },
+        {
+          "address": "0057b7bc",
+          "raw_hex": "7fa33014",
+          "instruction": "addc r29, r3, r6"
+        },
+        {
+          "address": "0057b7c0",
+          "raw_hex": "7bbd0020",
+          "instruction": "clrldi r29, r29, 0x20"
+        },
+        {
+          "address": "0057b7c4",
+          "raw_hex": "40820014",
+          "instruction": "bne 0x57b7d8"
+        },
+        {
+          "address": "0057b7c8",
+          "raw_hex": "63c30000",
+          "instruction": "ori r3, r30, 0"
+        },
+        {
+          "address": "0057b7cc",
+          "raw_hex": "63e40000",
+          "instruction": "ori r4, r31, 0"
+        },
+        {
+          "address": "0057b7d0",
+          "raw_hex": "4bfffd1d",
+          "instruction": "bl 0x57b4ec"
+        },
+        {
+          "address": "0057b7d4",
+          "raw_hex": "4800000c",
+          "instruction": "b 0x57b7e0"
+        },
+        {
+          "address": "0057b7d8",
+          "raw_hex": "3065ffff",
+          "instruction": "addic r3, r5, -1"
+        },
+        {
+          "address": "0057b7dc",
+          "raw_hex": "907e0420",
+          "instruction": "stw r3, 0x420(r30)"
+        },
+        {
+          "address": "0057b7e0",
+          "raw_hex": "3f4001a2",
+          "instruction": "lis r26, 0x1a2"
+        },
+        {
+          "address": "0057b7e4",
+          "raw_hex": "63db0000",
+          "instruction": "ori r27, r30, 0"
+        },
+        {
+          "address": "0057b7e8",
+          "raw_hex": "3ae00000",
+          "instruction": "li r23, 0"
+        },
+        {
+          "address": "0057b7ec",
+          "raw_hex": "333f00a0",
+          "instruction": "addic r25, r31, 0xa0"
+        },
+        {
+          "address": "0057b7f0",
+          "raw_hex": "335ad9e0",
+          "instruction": "addic r26, r26, -0x2620"
+        },
+        {
+          "address": "0057b7f4",
+          "raw_hex": "339b0050",
+          "instruction": "addic r28, r27, 0x50"
+        },
+        {
+          "address": "0057b7f8",
+          "raw_hex": "807e0010",
+          "instruction": "lwz r3, 0x10(r30)"
+        },
+        {
+          "address": "0057b7fc",
+          "raw_hex": "7c171800",
+          "instruction": "cmpw r23, r3"
+        },
+        {
+          "address": "0057b800",
+          "raw_hex": "40800114",
+          "instruction": "bge 0x57b914"
+        },
+        {
+          "address": "0057b804",
+          "raw_hex": "887b0020",
+          "instruction": "lbz r3, 0x20(r27)"
+        },
+        {
+          "address": "0057b808",
+          "raw_hex": "331b0020",
+          "instruction": "addic r24, r27, 0x20"
+        },
+        {
+          "address": "0057b80c",
+          "raw_hex": "2c030000",
+          "instruction": "cmpwi r3, 0"
+        },
+        {
+          "address": "0057b810",
+          "raw_hex": "418200f4",
+          "instruction": "beq 0x57b904"
+        },
+        {
+          "address": "0057b814",
+          "raw_hex": "63a30000",
+          "instruction": "ori r3, r29, 0"
+        },
+        {
+          "address": "0057b818",
+          "raw_hex": "63040000",
+          "instruction": "ori r4, r24, 0"
+        },
+        {
+          "address": "0057b81c",
+          "raw_hex": "63e50000",
+          "instruction": "ori r5, r31, 0"
+        },
+        {
+          "address": "0057b820",
+          "raw_hex": "4bfff395",
+          "instruction": "bl 0x57abb4"
+        },
+        {
+          "address": "0057b824",
+          "raw_hex": "887b0020",
+          "instruction": "lbz r3, 0x20(r27)"
+        },
+        {
+          "address": "0057b828",
+          "raw_hex": "2c030000",
+          "instruction": "cmpwi r3, 0"
+        },
+        {
+          "address": "0057b82c",
+          "raw_hex": "418200d8",
+          "instruction": "beq 0x57b904"
+        }
+      ]
+    },
+    {
+      "label": "frontend_fallback",
+      "start": "00c819fc",
+      "end_exclusive": "00c81a64",
+      "raw_hex": "306300207863002080bd000c98c100e590a100c4990100e688b7043498a100e44b58f7752c030000418200301041038c386000803c80010a38a077001040134a38c000d07c6308ce7c8520ce1042192a7c4609ce48000014307d0010388000d07c4018ce7c4409ce",
+      "sha256": "fd4aee3068469507c787a0895eb3ae072a720376c74031b6186796c2fcf185b7",
+      "rows": [
+        {
+          "address": "00c819fc",
+          "raw_hex": "30630020",
+          "instruction": "addic r3, r3, 0x20"
+        },
+        {
+          "address": "00c81a00",
+          "raw_hex": "78630020",
+          "instruction": "clrldi r3, r3, 0x20"
+        },
+        {
+          "address": "00c81a04",
+          "raw_hex": "80bd000c",
+          "instruction": "lwz r5, 0xc(r29)"
+        },
+        {
+          "address": "00c81a08",
+          "raw_hex": "98c100e5",
+          "instruction": "stb r6, 0xe5(r1)"
+        },
+        {
+          "address": "00c81a0c",
+          "raw_hex": "90a100c4",
+          "instruction": "stw r5, 0xc4(r1)"
+        },
+        {
+          "address": "00c81a10",
+          "raw_hex": "990100e6",
+          "instruction": "stb r8, 0xe6(r1)"
+        },
+        {
+          "address": "00c81a14",
+          "raw_hex": "88b70434",
+          "instruction": "lbz r5, 0x434(r23)"
+        },
+        {
+          "address": "00c81a18",
+          "raw_hex": "98a100e4",
+          "instruction": "stb r5, 0xe4(r1)"
+        },
+        {
+          "address": "00c81a1c",
+          "raw_hex": "4b58f775",
+          "instruction": "bl 0x211190"
+        },
+        {
+          "address": "00c81a20",
+          "raw_hex": "2c030000",
+          "instruction": "cmpwi r3, 0"
+        },
+        {
+          "address": "00c81a24",
+          "raw_hex": "41820030",
+          "instruction": "beq 0xc81a54"
+        },
+        {
+          "address": "00c81a28",
+          "raw_hex": "1041038c",
+          "instruction": "vspltisw v2, 1"
+        },
+        {
+          "address": "00c81a2c",
+          "raw_hex": "38600080",
+          "instruction": "li r3, 0x80"
+        },
+        {
+          "address": "00c81a30",
+          "raw_hex": "3c80010a",
+          "instruction": "lis r4, 0x10a"
+        },
+        {
+          "address": "00c81a34",
+          "raw_hex": "38a07700",
+          "instruction": "li r5, 0x7700"
+        },
+        {
+          "address": "00c81a38",
+          "raw_hex": "1040134a",
+          "instruction": "vcfsx v2, v2, 0"
+        },
+        {
+          "address": "00c81a3c",
+          "raw_hex": "38c000d0",
+          "instruction": "li r6, 0xd0"
+        },
+        {
+          "address": "00c81a40",
+          "raw_hex": "7c6308ce",
+          "instruction": "lvx v3, r3, r1"
+        },
+        {
+          "address": "00c81a44",
+          "raw_hex": "7c8520ce",
+          "instruction": "lvx v4, r5, r4"
+        },
+        {
+          "address": "00c81a48",
+          "raw_hex": "1042192a",
+          "instruction": "vsel v2, v2, v3, v4"
+        },
+        {
+          "address": "00c81a4c",
+          "raw_hex": "7c4609ce",
+          "instruction": "stvx v2, r6, r1"
+        },
+        {
+          "address": "00c81a50",
+          "raw_hex": "48000014",
+          "instruction": "b 0xc81a64"
+        },
+        {
+          "address": "00c81a54",
+          "raw_hex": "307d0010",
+          "instruction": "addic r3, r29, 0x10"
+        },
+        {
+          "address": "00c81a58",
+          "raw_hex": "388000d0",
+          "instruction": "li r4, 0xd0"
+        },
+        {
+          "address": "00c81a5c",
+          "raw_hex": "7c4018ce",
+          "instruction": "lvx v2, 0, r3"
+        },
+        {
+          "address": "00c81a60",
+          "raw_hex": "7c4409ce",
+          "instruction": "stvx v2, r4, r1"
+        }
+      ]
+    }
+  ],
+  "findings": [
+    "False Target transform copies stored waypoint+0x10 directly at0057b4ac; constructor0057b2fc stores that vector into candidate+0x20 without coordinate offset.",
+    "Live candidate updater0057abb4 can replace candidate+0x20 through a component transform; its simple entity branch uses entity+0xb0 and a Z-only offset from config+4. This does not establish actual012 vector.",
+    "Rebuild0057b4ec sets entry+0x420 to30.0057b73c rebuilds at0; otherwise decrements. Repeated registration0057a900 sets that counter0. An earlier entity-based candidate can exist until a subsequent rebuild; actual012 timing/candidate content was not retained.",
+    "Only explicit vector-hypothesis mismatch may settle read-only under completed final identity checks. Each candidate/counter/raw UI observation is preserved; no Position publication without original source, absence, positive output and exact vector qualification."
+  ],
+  "limits": "Source permits a stale/rebuild explanation but does not prove it occurred in012. No runtime or native calls in this inspection. A later actual observation must decide the cause."
+}

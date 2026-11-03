@@ -1,0 +1,47 @@
+--- stop-publisher009-test
++++ stop-publisher019-test
+@@ -24,16 +24,16 @@
+ 	core.Definition.InitialInsertion, core.Globals.InsertionPoint = heroReturnSlice, heroReturnSlice
+ 	core.Load.Goal = WorldLoadReference{Unknown00: 1, Index: heroReturnSlice, Hash: EmptyDefinitionHash}
+ 	core.Join = SelectedAccountJoin{ServiceToken: 123, Identity: SelectedAccountJoinIdentity{
+-		AccountKey: 0x4000000007bad13f, CharacterKey: environmentHeroReturnCharacter}}
++		AccountKey: 0x400000000abad13f, CharacterKey: environmentHeroReturnCharacter}}
+ 	player := initialPlayerSensorState(0)
+ 	player.Core = PlayerCore{ContentOrdinal: 2, DefinitionHash: EmptyDefinitionHash, Unknown08: true, Unknown09: true}
+ 	core.Senses = map[StorySensorKey]StorySenseRecord{core.primaryPlayerSensorKey(): {Sequence: 1, LoadEpoch: 7, PlayerState: &player}}
+-	activity := &activityInstance{kind: heroReturnCatalog, selection: heroReturnSelection, owner: "local-account/titan-light8"}
++	activity := &activityInstance{kind: heroReturnCatalog, selection: heroReturnSelection, owner: environmentHeroReturnOwner}
+ 	join := core.Join
+-	server := &Server{Registry: NewRegistry()}
+-	main := &Session{id: "hero-return006-main", role: "main", remote: "172.30.234.20:4566", server: server}
++	server := &Server{Registry: NewRegistry(), LocalAccountBindings: map[string]string{"172.30.234.20": environmentHeroReturnAccount}}
++	main := &Session{id: "hero-return006-main", role: "main", metricsAccountID: environmentHeroReturnAccount, remote: "172.30.234.20:4566", server: server}
+ 	server.Registry.register(main)
+-	session := &Session{id: "hero-return006-primary", role: "activity", remote: "172.30.234.20:4567", server: server,
++	session := &Session{id: "hero-return006-primary", role: "activity", metricsAccountID: environmentHeroReturnAccount, remote: "172.30.234.20:4567", server: server,
+ 		selectedCore: core, selectedCoreOwned: true, activity: activity, restorationSocket: 1,
+ 		resourceJoin: &join, resourceJoinGeneration: 1, resourceJoinRole: SelectedAccountPrimaryStream,
+ 		outbound: make(chan outboundBatch, 4), conn: &storyPartialWriteConn{}, cryptoReady: true,
+@@ -137,7 +137,7 @@
+ }
+ 
+ func TestEnvironmentHeroReturnQueuedWriterRejectsDrift(t *testing.T) {
+-	for _, drift := range []string{"character", "token", "current", "goal", "epoch", "participant_alias", "other_array_alias", "activation", "timer", "lifetime", "deadline", "auth_mode", "main_count"} {
++	for _, drift := range []string{"character", "token", "current", "goal", "epoch", "participant_alias", "other_array_alias", "activation", "timer", "lifetime", "deadline", "auth_mode", "main_count", "binding", "account_label"} {
+ 		t.Run(drift, func(t *testing.T) {
+ 			fixture, activity, session := environmentHeroReturnTestContext()
+ 			environmentHeroReturnTestWrite(t, fixture, activity, session, "setup")
+@@ -159,8 +159,12 @@
+ 				session.towerBubble.sensorEpoch++
+ 			case "auth_mode":
+ 				session.server.RequireAuthentication = true
++			case "binding":
++				session.server.LocalAccountBindings["172.30.234.20"] = "local-account"
++			case "account_label":
++				session.metricsAccountID = "local-account"
+ 			case "main_count":
+-				session.server.Registry.register(&Session{id: "other-main", role: "main", remote: "172.30.234.21:4567", server: session.server})
++				session.server.Registry.register(&Session{id: "other-main", role: "main", metricsAccountID: environmentHeroReturnAccount, remote: "172.30.234.21:4567", server: session.server})
+ 			case "participant_alias", "other_array_alias", "activation":
+ 				key := StorySensorKey{heroReturnMovie, 6, 0}
+ 				movie := core.MissionAuthority[key].(CinematicSensorState)

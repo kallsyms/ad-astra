@@ -54,11 +54,15 @@ def sensor_records(data, include_payload=False):
         if length > len(data)*8-b.pos:
             raise ValueError("record length exceeds body")
         value = b.u(length)
+        # Preserve the legacy digest of the right-aligned integer for existing
+        # summaries. payload_sha256 below hashes the emitted MSB-aligned bytes.
         records.append(dict(key=f"{key:08x}", variant=variant, index=index,
                             bits=length, sha256=hashlib.sha256(
                                 value.to_bytes((length+7)//8, 'big')).hexdigest()))
         if include_payload:
-            records[-1]['payload_hex'] = (value << (-length % 8)).to_bytes((length+7)//8, 'big').hex()
+            payload = (value << (-length % 8)).to_bytes((length+7)//8, 'big')
+            records[-1]['payload_hex'] = payload.hex()
+            records[-1]['payload_sha256'] = hashlib.sha256(payload).hexdigest()
     remaining = len(data)*8-b.pos
     if remaining > 7 or b.u(remaining):
         raise ValueError("unrecognized sensor tail")

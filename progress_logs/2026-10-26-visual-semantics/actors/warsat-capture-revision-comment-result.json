@@ -1,0 +1,21 @@
+{
+  "id": "actors::source.capture_revision_comment_correction",
+  "root_authorization": "Root164/165 follow-up",
+  "path": "v2/internal/bap/sensor_object_initialization.go",
+  "before_sha256": "14153515bcfc532dbf97df29c6b21cd96d71af1e95c79c51b6bd607ae07620d0",
+  "after_sha256": "445bc1311b25f3468b5f1d9d7848239732dec2237069f4043c0765798d0b22e7",
+  "old": "// is echoed independently in 0x8080244d. Unknown0C drives a separate owner-change\n",
+  "new": "// is copied to receiver +0x3c; ResetRevision gates the HoldReset latch separately.\n// Unknown0C drives a separate owner-change\n",
+  "behavior_changed": false,
+  "exact_comment_replacement_only": true,
+  "source_provenance": [
+    "captures/ps3/analysis/20261015-warsat-progress/native-contract.txt:153",
+    "captures/ps3/analysis/20261015-warsat-progress/native-contract.json",
+    "warsat-capture-historical-native-join.json",
+    "warsat-capture-root-independent-review001.json"
+  ],
+  "native_anchor": "00397fa4 copies argument field +0 to receiver +0x3c; the separate signed comparison on ResetRevision updates receiver +0x38 and HoldReset +0x31.",
+  "limit": "No assertion that 80802021 is a Revision echo and no new visual or comparator acceptance.",
+  "validation": "gofmt; exact pre/post text comparison against the sealed current-source hash; behavior unchanged.",
+  "registry_update_diagnostic": "The first readiness-update pass refused a null case_id after runtime/inventory writes. Recovery verified the two unique runtime rows, then updated readiness with an explicit nullable-ID guard; no trial data or canonical scope was broadened."
+}

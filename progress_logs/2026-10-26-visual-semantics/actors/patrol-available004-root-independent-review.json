@@ -1,0 +1,88 @@
+{
+  "reviewer": "root",
+  "root_review": 186,
+  "status": "verified-causal",
+  "canonical_case_ids": [
+    "actors::go.bap.PatrolTerminalArgument.Available"
+  ],
+  "source_ids": [
+    "sym_01230759d319c36ec0c42087"
+  ],
+  "acceptance_scope": "At the unused Steppes patrol beacon, Available true -> false -> true hides and restores the nearby white diamond/star and0m marker. Same-true publication retains it. Get Mission remains readable throughout; acceptance was not exercised.",
+  "originals": {
+    "root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001",
+    "manifest": "probe/patrol-available004/sealed-marker-manifest.json",
+    "manifest_sha256": "a290a6202dbf784f91f8e3aa8bafca3e06525d113de6a75e0e542e0a3cec3846",
+    "root_independently_hashed_on_host": 97,
+    "bytes": 57108178,
+    "local_original_images_hash_checked": 4
+  },
+  "visual_review": {
+    "originals": [
+      "case001/A-positive/00.png",
+      "case001/N-true/01.png",
+      "case001/B-false/01.png",
+      "case001/C-restored/01.png"
+    ],
+    "observed": "Marker and0m appear in A/N, disappear in B, return in C; Square Get Mission persists.",
+    "excluded": "A weapon surface discoloration, tutorial icon variation, idle animation and ordinary renderer differences are not assigned field causality."
+  },
+  "independent_wire_decode": {
+    "trace": "server/traces-patrol-available004/decrypted_bap.jsonl",
+    "trace_sha256": "a00aac47dd00bf6bcf06564d56bc3ce294a7d6d92830b0d99892ea7337c39ec5",
+    "key": "639c0b08:4:1",
+    "connection": 1,
+    "schema": "808007d9 with dynamic patrol argument80802ba1",
+    "all_target_frames": [
+      206,
+      307,
+      313,
+      682,
+      697,
+      711
+    ],
+    "measured_frames": [
+      682,
+      697,
+      711
+    ],
+    "sequences": [
+      1421,
+      1479,
+      1536
+    ],
+    "bits": 759,
+    "exact_native_consumption_and_zero_padding": true,
+    "sensed_absent": true,
+    "sole_decoded_delta": "/3/value/1/value/1/0/value/fields/0/value:1 ->0 ->1",
+    "full_N_C_payload_identical": true,
+    "held": "Enabled, generation, filter, channel state and all other argument fields remain identical."
+  },
+  "source_native_review": {
+    "read_only_player_samples": 19,
+    "process": [
+      46,
+      471760541
+    ],
+    "guardian": 1492878660,
+    "current": 56,
+    "held": "Player identity/address, position, angles and quaternion held across all19 samples. Exact target authority held across3 fresh setup inspections; only separate F15 scoreboard changes during these snapshots. Per-phase source baselines true/true/false precede N/B/C.",
+    "limitation": "No direct received patrol Available cache read. Native samples establish player/pose ownership; original S05 and source inspections establish delivered field and source context."
+  },
+  "publication_cleanup": {
+    "binary_sha256": "937112b0c5f59f23b5abe56d7dd27ccbe14504ab428b592f33da2d237c5c557f",
+    "receipts": [
+      "PAV004-N-true-publish.json",
+      "PAV004-B-false-publish.json",
+      "PAV004-C-restored-restore.json"
+    ],
+    "status": "All three actual writes completed; original authority restored; no uncertainty or extra cleanup write. Four teardown commands returned0; both owned containers exited; immutable380c source DB and baseline launchers restored."
+  },
+  "assistance": "Known guarded route/movement for setup. Attempted bounded player damage refresh produced zero journal entries/writes and stopped before recording; no protection claim. No Square, enemy-state, health or mission-state treatment.",
+  "prior_setup_limits": "001 pose qualification,002 incoming fire/namespace recovery and003 OCR-only refusal precede004; none is a field negative.004 direct visual qualification replaced brittle OCR and preserved measured guards.",
+  "not_claimed": [
+    "No mission acceptance, interaction-disable semantics, rewards, completion or other beacon contexts.",
+    "No direct setter/materializer or every patrol argument semantics.",
+    "Root viewed four original images; full video hash verified remotely, not every frame visually reviewed."
+  ]
+}

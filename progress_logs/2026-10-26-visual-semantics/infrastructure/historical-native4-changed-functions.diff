@@ -1,0 +1,254 @@
+--- native4/v2/internal/bap/quest_combat.go:commitUnscriptedQuestKill
++++ c3fa/v2/internal/bap/quest_combat.go:commitUnscriptedQuestKill
+@@ -1,17 +1,17 @@
+ func (a *activityInstance) commitUnscriptedQuestKill(ctx context.Context, s *Session, evidence *db.QuestCombatEvidence, identity string) error {
+-	owner := strings.SplitN(a.owner, "/", 2)
+-	if len(owner) != 2 {
++	ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
++	if !ownerKnown {
+ 		return fmt.Errorf("invalid personal-kill activity owner")
+ 	}
+-	character, err := s.server.Store.Character(ctx, owner[1])
++	character, err := s.server.Store.Character(ctx, ownerCharacter)
+ 	if err != nil {
+ 		return err
+ 	}
+-	if character.AccountID != owner[0] || character.RuntimeKeyHex != fmt.Sprintf("%016x", evidence.SourceCharacter) {
++	if character.AccountID != ownerAccount || character.RuntimeKeyHex != fmt.Sprintf("%016x", evidence.SourceCharacter) {
+ 		return nil
+ 	}
+ 	changes, _, err := s.server.Store.RecordQuestPersonalKill(ctx, db.QuestCombatFactRequest{
+-		AccountID: owner[0], CharacterID: owner[1], InstanceID: a.id, EventID: identity,
++		AccountID: ownerAccount, CharacterID: ownerCharacter, InstanceID: a.id, EventID: identity,
+ 		Destination: evidence.Destination, CombatantHash: evidence.CombatantHash, PayloadSHA256: evidence.PayloadSHA256,
+ 		SourceSerial: evidence.SourceSerial, SourceCharacter: evidence.SourceCharacter, LifetimeID: evidence.LifetimeID,
+ 	})
+@@ -22,5 +22,5 @@
+ 	if main == nil || main.missionInstance() != a {
+ 		return errStoryStreamPending
+ 	}
+-	return main.publishCombatQuestMutation(ctx, owner[0], owner[1], changes)
++	return main.publishCombatQuestMutation(ctx, ownerAccount, ownerCharacter, changes)
+ }
+--- native4/v2/internal/bap/quest_combat.go:questCombatServiceEvidence
++++ c3fa/v2/internal/bap/quest_combat.go:questCombatServiceEvidence
+@@ -1,5 +1,9 @@
+ func (a *activityInstance) questCombatServiceEvidence(s *Session, request SelectedAccountRequest, incident StoryIncident, ambient bool) *db.QuestCombatEvidence {
+ 	if s == nil || a.retired || a.policy == nil || a.policy.Destination == "" || a.policy.Kind != a.kind {
++		return nil
++	}
++	definition, known := activityDefinitions[a.selection]
++	if !known || definition.Kind != a.kind || definition.Destination != a.policy.Destination {
+ 		return nil
+ 	}
+ 	if ambient {
+@@ -16,7 +20,7 @@
+ 		return nil
+ 	}
+ 	combatant := *report.Victim.Identity.CombatantNameHash
+-	matched := false
++	matched := investment.DvalinDropDestination(a.policy.Destination)
+ 	for _, policy := range investment.QuestAcquisitions() {
+ 		for _, binding := range policy.CombatBindings {
+ 			matched = matched || a.questCombatBindingMatches(binding, combatant)
+--- native4/v2/internal/bap/quest_conditions.go:acquireActivityStartQuests
++++ c3fa/v2/internal/bap/quest_conditions.go:acquireActivityStartQuests
+@@ -10,11 +10,11 @@
+ 	if !matched {
+ 		return nil
+ 	}
+-	owner := strings.SplitN(a.owner, "/", 2)
+-	if len(owner) != 2 || primary == nil || primary.server == nil || primary.server.Store == nil || a.sockets[0] != primary {
++	ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
++	if !ownerKnown || primary == nil || primary.server == nil || primary.server.Store == nil || a.sockets[0] != primary {
+ 		return fmt.Errorf("quest activity start requires the owned primary")
+ 	}
+-	changes, _, err := primary.server.Store.ApplyQuestActivityStart(ctx, owner[0], owner[1], a.id)
++	changes, _, err := primary.server.Store.ApplyQuestActivityStart(ctx, ownerAccount, ownerCharacter, a.id)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -25,5 +25,5 @@
+ 	if main == nil || main.missionInstance() != a {
+ 		return errStoryStreamPending
+ 	}
+-	return main.publishCurrentQuestMutation(ctx, owner[0], owner[1], changes)
++	return main.publishCurrentQuestMutation(ctx, ownerAccount, ownerCharacter, changes)
+ }
+--- native4/v2/internal/db/quest_loot.go:ListQuestLootState
++++ c3fa/v2/internal/db/quest_loot.go:ListQuestLootState
+@@ -15,7 +15,11 @@
+ 		return QuestLootState{}, err
+ 	}
+ 	var snapshot game.Snapshot
+-	if json.Unmarshal([]byte(raw), &snapshot) != nil || snapshot.ID != instance || snapshot.Owner != account+"/"+cid {
++	if json.Unmarshal([]byte(raw), &snapshot) != nil || snapshot.ID != instance {
++		return QuestLootState{}, fmt.Errorf("native loot projection activity ownership mismatch")
++	}
++	participant, err := gameParticipantTx(ctx, tx, instance, snapshot.Owner, account, cid, true)
++	if err != nil || !participant {
+ 		return QuestLootState{}, fmt.Errorf("native loot projection activity ownership mismatch")
+ 	}
+ 	return questLootStateTx(ctx, tx, cid, instance, lifetime)
+--- native4/v2/internal/db/quest_loot.go:PickupQuestLoot
++++ c3fa/v2/internal/db/quest_loot.go:PickupQuestLoot
+@@ -17,7 +17,11 @@
+ 			return fail(err)
+ 		}
+ 		var snapshot game.Snapshot
+-		if json.Unmarshal([]byte(snapshotJSON), &snapshot) != nil || snapshot.ID != request.InstanceID || snapshot.Owner != request.AccountID+"/"+request.CharacterID {
++		if json.Unmarshal([]byte(snapshotJSON), &snapshot) != nil || snapshot.ID != request.InstanceID {
++			return fail(fmt.Errorf("native pickup current activity ownership mismatch"))
++		}
++		participant, err := gameParticipantTx(ctx, tx, request.InstanceID, snapshot.Owner, request.AccountID, request.CharacterID, true)
++		if err != nil || !participant {
+ 			return fail(fmt.Errorf("native pickup current activity ownership mismatch"))
+ 		}
+ 		if err := tx.QueryRowContext(ctx, `SELECT runtime_key_hex FROM characters WHERE id=?`, request.CharacterID).Scan(&characterKey); err != nil || characterKey != fmt.Sprintf("%016x", request.SourceCharacter) {
+--- native4/v2/internal/db/quest_combat_facts.go:ApplyQuestCombatFact
++++ c3fa/v2/internal/db/quest_combat_facts.go:ApplyQuestCombatFact
+@@ -12,15 +12,41 @@
+ 		// Bind the replay to an actually persisted combat event, rather than
+ 		// accepting an arbitrary request alias as historical evidence.
+ 		var raw []byte
+-		var event game.Event
++		// Decode the persisted evidence directly from raw JSON. Event.Data is
++		// otherwise map[string]any, whose float64 values round native uint64
++		// character keys before the replay identity comparison.
++		var event struct {
++			ID   string                     `json:"event_id"`
++			Type string                     `json:"type"`
++			Data map[string]json.RawMessage `json:"data"`
++		}
+ 		err = tx.QueryRowContext(ctx, `SELECT e.event_json FROM game_event_receipts r JOIN game_events e ON e.instance_id=r.instance_id AND e.revision=r.revision WHERE r.instance_id=? AND r.event_id=?`, request.InstanceID, request.EventID).Scan(&raw)
+-		if err != nil || json.Unmarshal(raw, &event) != nil || event.ID != request.EventID || event.Type != "combat.report" || event.Data["kind"] != "kill" {
++		if err != nil || json.Unmarshal(raw, &event) != nil || event.ID != request.EventID || event.Type != "combat.report" || string(event.Data["kind"]) != `"kill"` {
+ 			return fail(fmt.Errorf("persisted native combat source required"))
+ 		}
++		var participant string
++		if original := event.Data["participant"]; len(original) != 0 {
++			if err := json.Unmarshal(original, &participant); err != nil {
++				return fail(err)
++			}
++		} else {
++			// Historical untagged events belong to the original solo owner.
++			// A later admitted guest cannot reinterpret one as personal evidence.
++			var snapshot struct{ Owner string }
++			if err := tx.QueryRowContext(ctx, `SELECT state_json FROM game_instances WHERE id=?`, request.InstanceID).Scan(&raw); err != nil {
++				return fail(err)
++			}
++			if err := json.Unmarshal(raw, &snapshot); err != nil {
++				return fail(err)
++			}
++			participant = snapshot.Owner
++		}
++		if participant != request.AccountID+"/"+request.CharacterID {
++			return fail(fmt.Errorf("quest combat delivery belongs to another participant"))
++		}
+ 		if original, present := event.Data["quest_combat_fact"]; present {
+-			encoded, _ := json.Marshal(original)
+ 			var evidence QuestCombatEvidence
+-			if json.Unmarshal(encoded, &evidence) != nil || evidence.Destination != request.Destination || evidence.CombatantHash != request.CombatantHash || evidence.PayloadSHA256 != request.PayloadSHA256 || evidence.SourceSerial != request.SourceSerial || evidence.SourceCharacter != request.SourceCharacter || evidence.LifetimeID != request.LifetimeID {
++			if json.Unmarshal(original, &evidence) != nil || evidence.Destination != request.Destination || evidence.CombatantHash != request.CombatantHash || evidence.PayloadSHA256 != request.PayloadSHA256 || evidence.SourceSerial != request.SourceSerial || evidence.SourceCharacter != request.SourceCharacter || evidence.LifetimeID != request.LifetimeID {
+ 				return fail(fmt.Errorf("quest combat delivery contradicts its original source"))
+ 			}
+ 		}
+--- native4/v2/internal/db/quest_combat_facts.go:applyQuestCombatFactTx
++++ c3fa/v2/internal/db/quest_combat_facts.go:applyQuestCombatFactTx
+@@ -8,7 +8,7 @@
+ 	if err != nil {
+ 		return fail(err)
+ 	}
+-	identity := fmt.Sprintf("native-combat/%x", sha256.Sum256([]byte(request.InstanceID+"\x00"+request.EventID)))
++	identity := questCombatEventIdentity(request)
+ 	encodedRequest, _ := json.Marshal(request)
+ 	var previous, raw string
+ 	err = tx.QueryRowContext(ctx, `SELECT request_json,receipt_json FROM quest_fact_receipts WHERE character_id=? AND event_id=?`, request.CharacterID, identity).Scan(&previous, &raw)
+@@ -26,7 +26,26 @@
+ 		return fail(err)
+ 	}
+ 	result := QuestVendorActionResult{CharacterID: request.CharacterID, Outcome: "acquired"}
++	// The attached and ambient streams can both report one native kill under
++	// different event identities. Like the Dvalin drop, decide each native
++	// occurrence once: an alias is frozen as an empty decision.
++	occurrence := questCombatOccurrenceIdentity(request)
++	recordOccurrence := false
++	if occurrence != "" {
++		err = tx.QueryRowContext(ctx, `SELECT receipt_json FROM quest_fact_receipts WHERE character_id=? AND event_id=?`, request.CharacterID, occurrence).Scan(&raw)
++		switch {
++		case err == nil:
++			evaluate = false
++		case errors.Is(err, sql.ErrNoRows):
++			recordOccurrence = true
++		default:
++			return fail(err)
++		}
++	}
+ 	if evaluate {
++		if err := applyDvalinDropTx(ctx, tx, request, character, &result); err != nil {
++			return fail(err)
++		}
+ 		owned, err := activeQuestItemsTx(ctx, tx, request.AccountID, request.CharacterID)
+ 		if err != nil {
+ 			return fail(err)
+@@ -76,5 +95,10 @@
+ 	if _, err := tx.ExecContext(ctx, `INSERT INTO quest_fact_receipts(character_id,event_id,request_json,receipt_json) VALUES(?,?,?,?)`, request.CharacterID, identity, string(encodedRequest), string(encoded)); err != nil {
+ 		return fail(err)
+ 	}
++	if recordOccurrence {
++		if _, err := tx.ExecContext(ctx, `INSERT INTO quest_fact_receipts(character_id,event_id,request_json,receipt_json) VALUES(?,?,?,?)`, request.CharacterID, occurrence, string(encodedRequest), string(encoded)); err != nil {
++			return fail(err)
++		}
++	}
+ 	return result, len(result.GrantedKeys) != 0 || result.LootUpdated, nil
+ }
+--- native4/v2/internal/db/quest_combat_facts.go:questCombatEventIdentity
++++ c3fa/v2/internal/db/quest_combat_facts.go:questCombatEventIdentity
+@@ -1 +1,3 @@
+-
++func questCombatEventIdentity(request QuestCombatFactRequest) string {
++	return fmt.Sprintf("native-combat/%x", sha256.Sum256([]byte(request.InstanceID+"\x00"+request.EventID)))
++}
+--- native4/v2/internal/db/quest_combat_facts.go:questCombatInstanceTx
++++ c3fa/v2/internal/db/quest_combat_facts.go:questCombatInstanceTx
+@@ -11,7 +11,11 @@
+ 	if err := json.Unmarshal([]byte(raw), &snapshot); err != nil {
+ 		return snapshot, err
+ 	}
+-	if snapshot.ID != request.InstanceID || snapshot.Owner != request.AccountID+"/"+request.CharacterID || snapshot.Activity == "" {
++	participant, err := gameParticipantTx(ctx, tx, request.InstanceID, snapshot.Owner, request.AccountID, request.CharacterID, true)
++	if err != nil {
++		return snapshot, err
++	}
++	if snapshot.ID != request.InstanceID || !participant || snapshot.Activity == "" {
+ 		return snapshot, fmt.Errorf("quest combat requires its exact owned activity")
+ 	}
+ 	if request.SourceCharacter != 0 || request.LifetimeID != "" || request.SourceSerial != 0 {
+--- native4/v2/internal/db/quest_combat_facts.go:questCombatOccurrenceIdentity
++++ c3fa/v2/internal/db/quest_combat_facts.go:questCombatOccurrenceIdentity
+@@ -1 +1,7 @@
+-
++func questCombatOccurrenceIdentity(request QuestCombatFactRequest) string {
++	if request.SourceCharacter == 0 || request.LifetimeID == "" {
++		return ""
++	}
++	source := fmt.Sprintf("%s/%s/%016x/%08x", request.InstanceID, request.LifetimeID, request.SourceCharacter, uint32(request.SourceSerial))
++	return fmt.Sprintf("native-combat-occurrence/%x", sha256.Sum256([]byte(source)))
++}
+--- native4/v2/internal/db/quest_combat_facts.go:questCombatRequestFromEvent
++++ c3fa/v2/internal/db/quest_combat_facts.go:questCombatRequestFromEvent
+@@ -26,7 +26,13 @@
+ 	if err := json.Unmarshal(state, &snapshot); err != nil {
+ 		return nil, err
+ 	}
+-	owner := strings.Split(snapshot.Owner, "/")
++	participant := snapshot.Owner
++	if raw := source.Data["participant"]; len(raw) != 0 {
++		if err := json.Unmarshal(raw, &participant); err != nil {
++			return nil, err
++		}
++	}
++	owner := strings.Split(participant, "/")
+ 	if snapshot.ID != instanceID || len(owner) != 2 {
+ 		return nil, fmt.Errorf("quest combat source owner mismatch")
+ 	}

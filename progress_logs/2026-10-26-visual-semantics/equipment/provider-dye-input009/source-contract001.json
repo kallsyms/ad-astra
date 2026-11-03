@@ -1,0 +1,116 @@
+{
+  "status": "executed_supporting_provider_input",
+  "current_pins": [
+    {
+      "path": "v2/internal/identity/client.go",
+      "bytes": 7546,
+      "sha256": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860"
+    },
+    {
+      "path": "v2/internal/db/import.go",
+      "bytes": 15332,
+      "sha256": "a6a3902202121cf1b5d67f13e3a0c0d3daa94113e3559e50396194d5c7139d7e"
+    },
+    {
+      "path": "v2/internal/db/import_dyes.go",
+      "bytes": 753,
+      "sha256": "3877249a96af57d3dabd61faf6850a3486b93b40a12ccabba4f7f64aba49f5f1"
+    },
+    {
+      "path": "v2/internal/db/import_talents.go",
+      "bytes": 5415,
+      "sha256": "eb735ba7f7707026789f8c2a34f3c3c414a3ebed1cdbcdc7e8685577df858733"
+    },
+    {
+      "path": "v2/internal/db/store.go",
+      "bytes": 62941,
+      "sha256": "df084bb8837cd87bc3342715e322085836009577e09fb12ebb95c52045aec47b"
+    },
+    {
+      "path": "v2/internal/investment/customization.go",
+      "bytes": 1657,
+      "sha256": "a4d5932f057182be1876702d0c40db4accf57ad367b5e2f3378c3a046972e135"
+    },
+    {
+      "path": "v2/internal/investment/customization.json",
+      "bytes": 138814,
+      "sha256": "4d7acad8520e70363f230db7854b0779c4fd1966cee3e123d08d7d59d810bb32"
+    },
+    {
+      "path": "v2/internal/investment/api_items.json",
+      "bytes": 3696150,
+      "sha256": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96"
+    },
+    {
+      "path": "v2/internal/investment/talent_grids.json",
+      "bytes": 2725652,
+      "sha256": "53a732ad581f33fd7c4c379705150b86baf971a130fb8a5ece2130600f9c7ac5"
+    },
+    {
+      "path": "v2/internal/bap/equipment_dyes.go",
+      "bytes": 1821,
+      "sha256": "df16697f8214949c4c624a09dd40ae6d214c4b04aa775a4bc89f65c350ddb46f"
+    },
+    {
+      "path": "v2/internal/bap/equipment_record.go",
+      "bytes": 2522,
+      "sha256": "e0d92f5f031e3d01b0a671e54c5b505bfb2c8b0f918194cea5fd8d123c8cea3e"
+    },
+    {
+      "path": "v2/internal/bap/roster_equipment.go",
+      "bytes": 2509,
+      "sha256": "bc250f23d2adb9f4a50f9d9d80cea2304fe7122f37784bc8adaf2f8b3f74c6dc"
+    },
+    {
+      "path": "v2/internal/bap/roster.go",
+      "bytes": 6850,
+      "sha256": "9a92416b983fb2a8b60cfae77a29edbb44f29d6cc9a239d29ec3f2e9e98d8c22"
+    }
+  ],
+  "production_closure": {
+    "remote": "epyc2:/tmp/d1-provider-dye-input009/source",
+    "manifest": "epyc2:/tmp/d1-provider-dye-input009/input/effective-production001.json",
+    "production_files": 2566,
+    "deltas": [
+      "internal/bapwire/resource_lifecycle.go",
+      "v2/internal/bap/packets.go",
+      "v2/internal/bap/packets_test.go",
+      "v2/internal/missiondoors/testdata/strike-doors.json"
+    ],
+    "no_private_serving_hook": true
+  },
+  "input_route": "identity.Item.Dyes[] -> Store.ImportBungieCharacter -> importDyes; valid visual JSON persisted in item_visual_state; ordinary ItemsForCharacter loads Item.Dyes -> equipmentRecordForItem/resolvedEquipmentDyes -> writeRosterEquipment -> writeEquipmentDyes -> normal parent3/7d473c17/80801954/4.6[3].0.5.",
+  "child_roles": [
+    {
+      "source_id": "sym_9a327d5ffb425c2987cb8401",
+      "name": "identity.Dye.ChannelHash",
+      "role": "Public hash selects a native palette lookup slot via independent active channel table80a5e20e. Tested27785bd2->0/5180a26b->1; preserves paired palette, provider row order does not determine slot."
+    },
+    {
+      "source_id": "sym_b5fce35833ba4c6afd43110a",
+      "name": "identity.Dye.DyeHash",
+      "role": "Public hash selects a native palette-table index via independent active color table80a5e20f. Testedfc540216->3805/97f79ead->567, paired with separately selected lookup slot; no intrinsic material category inference."
+    }
+  ],
+  "item_identity": {
+    "name": "Scoutmail",
+    "public_hash": 248874959,
+    "raw_kind": "80d3",
+    "arrangement": 197,
+    "pattern": -1,
+    "locked_dyes": [],
+    "custom_dyes": []
+  },
+  "execution": "Six fresh isolated imports: known hashes, reordered provider rows, swapped channel hashes, unknown channel, unknown color, duplicate channel. Valid/reordered produce same six native pairs as027A; swapped channels produce same unique lookup map as027B with canonicalized record order. Invalid dye overrides warn and fall back to definition defaults; whole imported item remains.",
+  "scope": "Source-only provider contracts, current nativeN held. New imported instance/character was not observed in UI. Existing027 native receiver proves leaf role independently, not new provider visual acceptance.",
+  "fixture_correction": "Original001 omitted Scoutmail grid26 node0 and was correctly skipped. Successor002 includes complete one-node API export. Unrelated customization/history import-fidelity warnings remain preserved; test distinguishes dye-specific warnings.",
+  "excludes": [
+    "CharacterBase.PeerView.Equipment fallback unexecuted",
+    "allchannels/allcolors",
+    "alloverrideprecedence",
+    "earned appearance or new UI",
+    "APIhashes-as-native indices",
+    "intrinsic material category",
+    "wholehistorical card/instance equivalence"
+  ]
+}

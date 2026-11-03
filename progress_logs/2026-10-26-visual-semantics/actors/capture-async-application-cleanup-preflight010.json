@@ -1,0 +1,937 @@
+{
+  "files": {
+    "run_moon_capture_batch.py": "665e0e1ac8c3e0baa8a0781230fe9352611ff60598ea40c4aba5d37e1cb2bac6",
+    "read_moon_capture.py": "880bc5b34ac94f20fd8d9411608e9a4a59e3ea456663381f827e72d63b62930d",
+    "preflight_moon_capture_reader.py": "3d85c372ed25711b9ecc4ccf07e2e008ba7c433e189eaddbe29f11c4a5eb5e34",
+    "preflight_moon_capture_batch.py": "09954c67e7fe23a7ca1adeb9241d3ee87e47c9f1bc9f1286fd700570044d794a"
+  },
+  "receipt_fixtures": {
+    "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/source/private-public-capture001/actual-writer-results003.json": "b8ceaa59f7fbca448e42ac7de6f41f48e494251fe00b8caf918a12f309ff952f",
+    "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/capture-reset008/case008/CAPTURE001-A-capture.json": "11d1d857c3d82c60af437a32b326499a2022d31f97eebbb6a83bc419c03f061b"
+  },
+  "context_adaptation": "Only seven admission identifiers in offline Go writer outputs are matched to the exact live A receipt; authority/response keys and values are unmodified actual Go serialization.",
+  "cases": [
+    {
+      "case": "delayed_all",
+      "kind": "success",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false",
+        "CAPTURE003-B-equal-true",
+        "CAPTURE003-C-newer-true",
+        "CAPTURE003-D-equal-false",
+        "CAPTURE003-E-newer-false"
+      ],
+      "samples": 85,
+      "screenshots": 6,
+      "elapsed": 15.379999999999997,
+      "final_reset": 6,
+      "final_held": false
+    },
+    {
+      "case": "delayed_N",
+      "kind": "success",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false",
+        "CAPTURE003-B-equal-true",
+        "CAPTURE003-C-newer-true",
+        "CAPTURE003-D-equal-false",
+        "CAPTURE003-E-newer-false"
+      ],
+      "samples": 75,
+      "screenshots": 6,
+      "elapsed": 14.38,
+      "final_reset": 6,
+      "final_held": false
+    },
+    {
+      "case": "delayed_B",
+      "kind": "success",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false",
+        "CAPTURE003-B-equal-true",
+        "CAPTURE003-C-newer-true",
+        "CAPTURE003-D-equal-false",
+        "CAPTURE003-E-newer-false"
+      ],
+      "samples": 70,
+      "screenshots": 6,
+      "elapsed": 13.879999999999999,
+      "final_reset": 6,
+      "final_held": false
+    },
+    {
+      "case": "delayed_C",
+      "kind": "success",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false",
+        "CAPTURE003-B-equal-true",
+        "CAPTURE003-C-newer-true",
+        "CAPTURE003-D-equal-false",
+        "CAPTURE003-E-newer-false"
+      ],
+      "samples": 75,
+      "screenshots": 6,
+      "elapsed": 14.379999999999997,
+      "final_reset": 6,
+      "final_held": false
+    },
+    {
+      "case": "delayed_D",
+      "kind": "success",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false",
+        "CAPTURE003-B-equal-true",
+        "CAPTURE003-C-newer-true",
+        "CAPTURE003-D-equal-false",
+        "CAPTURE003-E-newer-false"
+      ],
+      "samples": 70,
+      "screenshots": 6,
+      "elapsed": 13.879999999999999,
+      "final_reset": 6,
+      "final_held": false
+    },
+    {
+      "case": "delayed_E",
+      "kind": "success",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false",
+        "CAPTURE003-B-equal-true",
+        "CAPTURE003-C-newer-true",
+        "CAPTURE003-D-equal-false",
+        "CAPTURE003-E-newer-false"
+      ],
+      "samples": 75,
+      "screenshots": 6,
+      "elapsed": 14.379999999999997,
+      "final_reset": 6,
+      "final_held": false
+    },
+    {
+      "case": "failure_after_C",
+      "kind": "refusal",
+      "error": "offline injected host failure after known applied C",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false",
+        "CAPTURE003-B-equal-true",
+        "CAPTURE003-C-newer-true",
+        "CAPTURE003-cleanup-Boolean-false",
+        "CAPTURE003-cleanup-newer-false"
+      ],
+      "failure_cleanup": {
+        "disposition": "Authored Boolean restored with a newer revision; native release observed.",
+        "publication_in_flight": false
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 6,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 7.119999999999997
+    },
+    {
+      "case": "C_application_timeout",
+      "kind": "refusal",
+      "error": "native application deadline expired; no resend",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false",
+        "CAPTURE003-B-equal-true",
+        "CAPTURE003-C-newer-true",
+        "CAPTURE003-cleanup-Boolean-false",
+        "CAPTURE003-cleanup-newer-false"
+      ],
+      "failure_cleanup": {
+        "disposition": "Authored Boolean restored with a newer revision; native release observed.",
+        "publication_in_flight": false
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 6,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 8.13999999999999
+    },
+    {
+      "case": "E_application_timeout",
+      "kind": "refusal",
+      "error": "native application deadline expired; no resend",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false",
+        "CAPTURE003-B-equal-true",
+        "CAPTURE003-C-newer-true",
+        "CAPTURE003-D-equal-false",
+        "CAPTURE003-E-newer-false"
+      ],
+      "failure_cleanup": {
+        "disposition": "Pending known release applied; no resend or extra write.",
+        "publication_in_flight": false
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 6,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 12.599999999999987
+    },
+    {
+      "case": "E_never_applies",
+      "kind": "refusal",
+      "error": "native application deadline expired; no resend",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false",
+        "CAPTURE003-B-equal-true",
+        "CAPTURE003-C-newer-true",
+        "CAPTURE003-D-equal-false",
+        "CAPTURE003-E-newer-false"
+      ],
+      "failure_cleanup": {
+        "disposition": "Cleanup refused or remained uncertain; no additional request or retry.",
+        "publication_in_flight": false
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 6,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 13.499999999999984
+    },
+    {
+      "case": "cleanup_owner_refusal",
+      "kind": "refusal",
+      "error": "offline injected host failure after known applied C",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false",
+        "CAPTURE003-B-equal-true",
+        "CAPTURE003-C-newer-true"
+      ],
+      "failure_cleanup": {
+        "disposition": "Cleanup refused or remained uncertain; no additional request or retry.",
+        "publication_in_flight": false
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 5,
+        "HoldReset": true,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 6.52
+    },
+    {
+      "case": "cleanup_expired",
+      "kind": "refusal",
+      "error": "offline injected host failure after known applied C",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false",
+        "CAPTURE003-B-equal-true",
+        "CAPTURE003-C-newer-true"
+      ],
+      "failure_cleanup": {
+        "disposition": "No write: insufficient remaining bounded cleanup time.",
+        "publication_in_flight": false
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 5,
+        "HoldReset": true,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 37.519999999999996
+    },
+    {
+      "case": "cleanup_uncertain",
+      "kind": "refusal",
+      "error": "offline injected host failure after known applied C",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false",
+        "CAPTURE003-B-equal-true",
+        "CAPTURE003-C-newer-true",
+        "CAPTURE003-cleanup-Boolean-false"
+      ],
+      "failure_cleanup": {
+        "disposition": "Cleanup refused or remained uncertain; no additional request or retry.",
+        "publication_in_flight": false
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 5,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 6.619999999999999
+    },
+    {
+      "case": "success",
+      "kind": "success",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false",
+        "CAPTURE003-B-equal-true",
+        "CAPTURE003-C-newer-true",
+        "CAPTURE003-D-equal-false",
+        "CAPTURE003-E-newer-false"
+      ],
+      "samples": 70,
+      "screenshots": 6,
+      "elapsed": 13.879999999999999,
+      "final_reset": 6,
+      "final_held": false
+    },
+    {
+      "case": "post_Ghost_view_success",
+      "kind": "success",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false",
+        "CAPTURE003-B-equal-true",
+        "CAPTURE003-C-newer-true",
+        "CAPTURE003-D-equal-false",
+        "CAPTURE003-E-newer-false"
+      ],
+      "samples": 70,
+      "screenshots": 6,
+      "elapsed": 13.879999999999999,
+      "final_reset": 6,
+      "final_held": false
+    },
+    {
+      "case": "post_Ghost_delayed_success",
+      "kind": "success",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false",
+        "CAPTURE003-B-equal-true",
+        "CAPTURE003-C-newer-true",
+        "CAPTURE003-D-equal-false",
+        "CAPTURE003-E-newer-false"
+      ],
+      "samples": 70,
+      "screenshots": 6,
+      "elapsed": 14.08,
+      "final_reset": 6,
+      "final_held": false
+    },
+    {
+      "case": "post_Ghost_missing_ack",
+      "kind": "refusal",
+      "error": "ordinary Ghost defense was not acknowledged within the setup bound",
+      "requests": [],
+      "failure_cleanup": {
+        "disposition": "No write: no qualified baseline or publication may be uncertain.",
+        "publication_in_flight": false
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 3,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 4.000000000000002
+    },
+    {
+      "case": "post_Ghost_unstable",
+      "kind": "refusal",
+      "error": "owned fixed player pose/view changed",
+      "requests": [],
+      "failure_cleanup": {
+        "disposition": "No write: no qualified baseline or publication may be uncertain.",
+        "publication_in_flight": false
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 3,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 0.6000000000000001
+    },
+    {
+      "case": "post_Ghost_owner_change",
+      "kind": "refusal",
+      "error": "wrong capture receiver class/definition/full owner",
+      "requests": [],
+      "failure_cleanup": {
+        "disposition": "No write: no qualified baseline or publication may be uncertain.",
+        "publication_in_flight": false
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 3,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 0.4
+    },
+    {
+      "case": "wrong_receipt_session",
+      "kind": "refusal",
+      "error": "typed receipt does not match the qualified admission",
+      "requests": [
+        "CAPTURE003-A-capture"
+      ],
+      "failure_cleanup": {
+        "disposition": "No write: no qualified baseline or publication may be uncertain.",
+        "publication_in_flight": false
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 3,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 0.7000000000000001
+    },
+    {
+      "case": "wrong_binary",
+      "kind": "refusal",
+      "error": "publication refused/uncertain or binary changed",
+      "requests": [
+        "CAPTURE003-A-capture"
+      ],
+      "failure_cleanup": {
+        "disposition": "No write: no qualified baseline or publication may be uncertain.",
+        "publication_in_flight": false
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 3,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 0.7000000000000001
+    },
+    {
+      "case": "uncertain_writer",
+      "kind": "refusal",
+      "error": "publication refused/uncertain or binary changed",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false"
+      ],
+      "failure_cleanup": {
+        "disposition": "No write: no qualified baseline or publication may be uncertain.",
+        "publication_in_flight": true
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 1.3800000000000003
+    },
+    {
+      "case": "rejected_writer",
+      "kind": "refusal",
+      "error": "publication refused/uncertain or binary changed",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false"
+      ],
+      "failure_cleanup": {
+        "disposition": "No write: no qualified baseline or publication may be uncertain.",
+        "publication_in_flight": true
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 1.3800000000000003
+    },
+    {
+      "case": "missing_receipt",
+      "kind": "refusal",
+      "error": "publication uncertain: no receipt; inspect originals, never blindly retry",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false"
+      ],
+      "failure_cleanup": {
+        "disposition": "No write: no qualified baseline or publication may be uncertain.",
+        "publication_in_flight": true
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 6.279999999999995
+    },
+    {
+      "case": "changed_committed_N",
+      "kind": "refusal",
+      "error": "typed writer changed another authority field",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false"
+      ],
+      "failure_cleanup": {
+        "disposition": "No write: no qualified baseline or publication may be uncertain.",
+        "publication_in_flight": true
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 1.3800000000000003
+    },
+    {
+      "case": "changed_committed_B",
+      "kind": "refusal",
+      "error": "typed writer changed another authority field",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false",
+        "CAPTURE003-B-equal-true"
+      ],
+      "failure_cleanup": {
+        "disposition": "No write: no qualified baseline or publication may be uncertain.",
+        "publication_in_flight": true
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": true,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 2.7600000000000002
+    },
+    {
+      "case": "changed_committed_C",
+      "kind": "refusal",
+      "error": "typed writer changed another authority field",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false",
+        "CAPTURE003-B-equal-true",
+        "CAPTURE003-C-newer-true"
+      ],
+      "failure_cleanup": {
+        "disposition": "No write: no qualified baseline or publication may be uncertain.",
+        "publication_in_flight": true
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 5,
+        "HoldReset": true,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 5.4399999999999995
+    },
+    {
+      "case": "changed_committed_D",
+      "kind": "refusal",
+      "error": "typed writer changed another authority field",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false",
+        "CAPTURE003-B-equal-true",
+        "CAPTURE003-C-newer-true",
+        "CAPTURE003-D-equal-false"
+      ],
+      "failure_cleanup": {
+        "disposition": "No write: no qualified baseline or publication may be uncertain.",
+        "publication_in_flight": true
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 5,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 6.619999999999999
+    },
+    {
+      "case": "changed_committed_E",
+      "kind": "refusal",
+      "error": "typed writer changed another authority field",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false",
+        "CAPTURE003-B-equal-true",
+        "CAPTURE003-C-newer-true",
+        "CAPTURE003-D-equal-false",
+        "CAPTURE003-E-newer-false"
+      ],
+      "failure_cleanup": {
+        "disposition": "No write: no qualified baseline or publication may be uncertain.",
+        "publication_in_flight": true
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 6,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 9.299999999999999
+    },
+    {
+      "case": "contact_loss",
+      "kind": "refusal",
+      "error": "capture no longer has the same one eligible contact",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false",
+        "CAPTURE003-B-equal-true"
+      ],
+      "failure_cleanup": {
+        "disposition": "No write: no qualified baseline or publication may be uncertain.",
+        "publication_in_flight": true
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": true,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 2.7600000000000002
+    },
+    {
+      "case": "elapsed_bound",
+      "kind": "refusal",
+      "error": "capture exceeded the bounded native elapsed interval",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false"
+      ],
+      "failure_cleanup": {
+        "disposition": "No write: no qualified baseline or publication may be uncertain.",
+        "publication_in_flight": true
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 1.3800000000000003
+    },
+    {
+      "case": "owner_change",
+      "kind": "refusal",
+      "error": "wrong capture receiver class/definition/full owner",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false"
+      ],
+      "failure_cleanup": {
+        "disposition": "No write: no qualified baseline or publication may be uncertain.",
+        "publication_in_flight": true
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 1.3800000000000003
+    },
+    {
+      "case": "pose_change",
+      "kind": "refusal",
+      "error": "owned fixed player pose/view changed",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false"
+      ],
+      "failure_cleanup": {
+        "disposition": "No write: no qualified baseline or publication may be uncertain.",
+        "publication_in_flight": true
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 1.3800000000000003
+    },
+    {
+      "case": "scene_change",
+      "kind": "refusal",
+      "error": "owned Moon scene changed",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false"
+      ],
+      "failure_cleanup": {
+        "disposition": "No write: no qualified baseline or publication may be uncertain.",
+        "publication_in_flight": true
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 1.3800000000000003
+    },
+    {
+      "case": "process_change",
+      "kind": "refusal",
+      "error": "owned process lifetime changed",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false"
+      ],
+      "failure_cleanup": {
+        "disposition": "No write: no qualified baseline or publication may be uncertain.",
+        "publication_in_flight": true
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 1.3800000000000003
+    },
+    {
+      "case": "recorder_stops",
+      "kind": "refusal",
+      "error": "owned continuous original recorder is not active",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false"
+      ],
+      "failure_cleanup": {
+        "disposition": "No write: no qualified baseline or publication may be uncertain.",
+        "publication_in_flight": true
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 1.3800000000000003
+    },
+    {
+      "case": "newer_control_resets",
+      "kind": "refusal",
+      "error": "same-false newer control unexpectedly reset elapsed progress",
+      "requests": [
+        "CAPTURE003-A-capture",
+        "CAPTURE003-N-newer-same-false"
+      ],
+      "failure_cleanup": {
+        "disposition": "No write needed: known authority and native Boolean are already false.",
+        "publication_in_flight": false
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 2.66
+    },
+    {
+      "case": "frozen_clock",
+      "kind": "refusal",
+      "error": "sensitive ordinary progress did not advance",
+      "requests": [
+        "CAPTURE003-A-capture"
+      ],
+      "failure_cleanup": {
+        "disposition": "No write needed: known authority and native Boolean are already false.",
+        "publication_in_flight": false
+      },
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 3,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "key": 622926557,
+          "variant": 33,
+          "index": 222
+        }
+      },
+      "elapsed": 1.2800000000000002
+    },
+    {
+      "case": "wrong_container",
+      "kind": "recorder_refusal",
+      "error": "owned continuous original recorder is not active"
+    },
+    {
+      "case": "wrong_pid_command",
+      "kind": "recorder_refusal",
+      "error": "owned continuous original recorder is not active"
+    },
+    {
+      "case": "empty_video",
+      "kind": "recorder_refusal",
+      "error": "owned continuous original recorder is not active"
+    },
+    {
+      "case": "other_directory",
+      "kind": "recorder_refusal",
+      "error": "owned continuous original recorder is not active"
+    }
+  ],
+  "checks": "All six actual file-request/receipt/phase paths run offline, with the complete source/contact/rate/elapsed reader. Timed success restores only authored Boolean with monotonic revision; twelve phase/writer/ownership/progress failures and four recorder failures stop without automatic further requests or restoration.",
+  "limits": "Synthetic read-only memory, time and screenshots; exact live A receipt plus actual queued-writer N/B/C/D/E/uncertain result JSON. No native/visual result. Actual PID/PINE/recording process and readable oracle remain live launch qualifications."
+}

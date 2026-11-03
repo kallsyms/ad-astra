@@ -1,0 +1,135 @@
+package accountservice
+
+import (
+	"context"
+	"encoding/json"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/destinyapi"
+	"github.com/kallsyms/ad-astra/v2/internal/identity"
+	"golang.org/x/crypto/bcrypt"
+)
+
+// Private finite successor to TestInventoryBrowserFixture. All identities and
+// databases are disposable, and both HTTP services listen only on loopback.
+func TestIdentityDisplayNameBrowserFixture(t *testing.T) {
+	dir := os.Getenv("D1_IDENTITY_DISPLAY_NAME_DIR")
+	if dir == "" {
+		t.Skip("explicit output directory required")
+	}
+	ctx := context.Background()
+	store, err := Open(filepath.Join(t.TempDir(), "auth.sqlite"), []byte(strings.Repeat("k", 32)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.SQL.Close()
+	gameStore, err := db.Open(ctx, filepath.Join(t.TempDir(), "game.sqlite"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer gameStore.Close()
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	origin := "http://" + listener.Addr().String()
+	consumer := Consumer{ID: "sandbox", Name: "Disposable name fixture", Secret: strings.Repeat("s", 32), RedirectURI: "http://127.0.0.1:8080/callback"}
+	game := httptest.NewServer(&destinyapi.Server{Store: gameStore, Auth: identity.Client{URL: origin, ID: consumer.ID, Secret: consumer.Secret}})
+	defer game.Close()
+	consumer.APIURL = game.URL
+	s, err := New(store, Config{Origin: origin, Consumers: []Consumer{consumer}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	password := "disposable name browser password"
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.MinCost)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.exec(ctx, `INSERT INTO aa_users(id,username,password_hash,created_at) VALUES(?,?,?,?)`, "name-browser", "name-browser", string(hash), time.Now().Unix()); err != nil {
+		t.Fatal(err)
+	}
+	var cases []map[string]string
+	for _, fixture := range []struct{ user, providerName, storedName string }{
+		{"name-alpha", "Provider Identity One", "Stored Guardian Alpha"},
+		{"name-beta", "Provider Identity Two", "Stored Guardian Beta"},
+	} {
+		if err := store.link(ctx, "name-browser", "rpcn", "disposable-name-issuer", fixture.user, fixture.providerName, ""); err != nil {
+			t.Fatal(err)
+		}
+		account, err := gameStore.ResolveRPCNAccount(ctx, "disposable-name-issuer", fixture.user, fixture.providerName)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := gameStore.DB().ExecContext(ctx, `UPDATE accounts SET display_name=? WHERE id=? AND display_name=?`, fixture.storedName, account.ID, fixture.providerName); err != nil {
+			t.Fatal(err)
+		}
+		stored, err := gameStore.Account(ctx, account.ID)
+		if err != nil || stored.DisplayName != fixture.storedName {
+			t.Fatalf("stored name fixture: %v", err)
+		}
+		cases = append(cases, map[string]string{"accountID": stored.ID, "membershipId": idForNameFixture(stored.ParentKeyHex), "providerName": fixture.providerName, "storedName": stored.DisplayName})
+	}
+	// Preserve actual queried account rows before frontend GETs. No provider
+	// response or browser interception fabricates the memberships response.
+	accounts, err := gameStore.ListAccounts(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := json.MarshalIndent(accounts, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "accounts-before.json"), before, 0600); err != nil {
+		t.Fatal(err)
+	}
+	server := &http.Server{Handler: s, ReadHeaderTimeout: 5 * time.Second}
+	go server.Serve(listener)
+	defer server.Close()
+	ready, err := json.Marshal(map[string]any{"origin": origin, "username": "name-browser", "password": password, "cases": cases})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "ready.json"), ready, 0600); err != nil {
+		t.Fatal(err)
+	}
+	ticker := time.NewTicker(100 * time.Millisecond)
+	defer ticker.Stop()
+	deadline := time.After(4 * time.Minute)
+	for {
+		select {
+		case <-ticker.C:
+			if _, err := os.Stat(filepath.Join(dir, "done")); err == nil {
+				current, err := gameStore.ListAccounts(ctx)
+				if err != nil {
+					t.Fatal(err)
+				}
+				after, err := json.MarshalIndent(current, "", "  ")
+				if err != nil {
+					t.Fatal(err)
+				}
+				if string(before) != string(after) {
+					t.Fatal("frontend GETs changed stored accounts")
+				}
+				if err := os.WriteFile(filepath.Join(dir, "accounts-after.json"), after, 0600); err != nil {
+					t.Fatal(err)
+				}
+				return
+			}
+		case <-deadline:
+			t.Fatal("bounded browser fixture timed out")
+		}
+	}
+}
+
+func idForNameFixture(key string) string {
+	return publicTestID(key)
+}

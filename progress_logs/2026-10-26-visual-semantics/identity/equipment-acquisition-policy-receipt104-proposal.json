@@ -1,0 +1,77 @@
+{
+  "id": "equipment-acquisition-policy-receipt104-proposal",
+  "status": "root review requested; no owner/classification/grade/source edits applied",
+  "owner_pointer": "equipment/inventory.json#/declarations/340",
+  "source_id": "sym_c5705a8fe7aec1e75bbcbd68",
+  "case_id": "equipment::sym_c5705a8fe7aec1e75bbcbd68",
+  "symbol": "QuestAcquisitionReceipt.PolicyID",
+  "prior_root_source_association": [
+    {
+      "line": 1856,
+      "line_sha256": "ec772f68eb875313a0d6f29ba790b791e9f92989dd0e2f1a5ead7b51e75c0360",
+      "proposal_id": "identity-source-assoc005-sym_c5705a8fe7aec1e75bbcbd68",
+      "classification": "lane",
+      "scope_limit": "No independent native visible-string claim; source bookkeeping still participates in policy selection, whose completeness is outside this review."
+    }
+  ],
+  "existing_claim": "Trusted source acquisition policy identity",
+  "proposed_claim": "Source-owned acquisition policy identity retained in a durable receipt for replay/provenance and policy-version resolution; not an independently transmitted native name or quest eligibility predicate.",
+  "requested_classification": "source-binding",
+  "requested_role": "supporting-receipt-identity",
+  "why_separate_from_prior_review": "Root005 already accepted this exact source contract but explicitly held lane classification. This asks only correction of the canonical field expectation to its established receipt role. The declared field name is accurate; no new source evidence, alias coverage, experiment or native result is claimed.",
+  "current_exact_roles": [
+    {
+      "source": "v2/internal/db/quest_acquisition.go:179-187",
+      "fact": "After the caller has resolved and validated an acquisition policy and inserted its exact step, the transaction copies policy.ID into the receipt/SQL policy_id column. The field records the policy that produced the acquisition."
+    },
+    {
+      "source": "v2/internal/db/quest_acquisition.go:88-106,127-138",
+      "fact": "Reads the previous PolicyID to distinguish initial from abandoned-reacquisition provenance. Never-reacquire receipt reuse requires identical PolicyID and DefinitionVersion; otherwise explicit migration is required. This is functional identity/version bookkeeping, not behaviorally irrelevant text."
+    },
+    {
+      "source": "v2/internal/db/quest_transitions.go:129-152",
+      "fact": "For an acquired step without an executable completion transition, exact runtime key/raw kind select the retained acquisition. Its PolicyID resolves the current source policy and both stored/state versions must agree. This grants no missing automatic/manual transition authority."
+    },
+    {
+      "source": "v2/internal/db/quest_vendor_actions.go:384-402",
+      "fact": "A matching never-reacquire receipt may be retained for an already-acquired vendor candidate. This comparison is not proof that the native vendor delivery, eligibility policy or reward choice is correct."
+    },
+    {
+      "source": "v2/internal/investment/quest_progression_policy.go:200-215,434-440",
+      "fact": "Catalog loader requires unique nonempty policy IDs and valid source chain identity; lookup returns the matching cloned policy. The receipt string itself is not a native content hash/scene ID or mutable display label."
+    }
+  ],
+  "scope_limits": [
+    "Exactly sourceID/row340 only. Preserve original source005, N/not-run statuses/IDs/current-run evidence and all sibling fields.",
+    "No native visual/result ledger/count change or acquisition/reacquisition correctness pass. ConditionTriggered/Eligibility and actual activity/combat/native vendor routes remain genuinely pending where unverified.",
+    "No child NativeValuesUpdated/RuntimeKeyHex/DefinitionVersion/step/quest aliases promoted. Separate QuestLootBinding.PolicyID and QuestVendorActionEligibility.PolicyID fields are not this receipt field.",
+    "No 007 or100 visual/behavior inheritance. This classification proposal relies only on this exact source role and its unchanged old source contract.",
+    "If a future producer displays or transmits this exact receipt label as native data, that additional consumer needs separate evidence."
+  ],
+  "reused_evidence": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/source-association-005-evidence.json",
+    "sha256": "af0c4a5bfbf50991b19553052000d7d0a9c21c1106047aa3f1216c1d68a67649",
+    "exact_group": "acquisition-policy-provenance",
+    "all_original_group_source_pins_unchanged": true
+  },
+  "current_source_pins": [
+    {
+      "path": "v2/internal/db/quest_acquisition.go",
+      "sha256": "404dba8f0dc8032897620aa5989b7d290b80321e8c275b510e92844146f795a9"
+    },
+    {
+      "path": "v2/internal/db/quest_transitions.go",
+      "sha256": "25f2ddfa4ccaebb967411324649d9a6b4686007f88012e211c6b167a77dba433"
+    },
+    {
+      "path": "v2/internal/db/quest_vendor_actions.go",
+      "sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+    },
+    {
+      "path": "v2/internal/investment/quest_progression_policy.go",
+      "sha256": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f"
+    }
+  ],
+  "validation": "Read all exact production receipt PolicyID consumers and distinguish identically named other-owner fields. Original005 declaration/reader source hashes unchanged; no unchanged-code tests, new proof experiment, Go/runtime/RE project or owner inventory edits.",
+  "prior_matcher_reuse_check": "No exact reusable earned quest-counter witness found in the finite retained candidates. Hardware Warmind mission-reconciliation contains combat/XP/runtime incident summary, not this current server policy execution; P08 sequence explicitly had no combat/rewards/completion. Current activity_awards.go:365-366 enters the exact activity-completed matcher only after an owned completed award; that source edge alone is not observed counter delivery. Seven selectors remain held as102/103."
+}

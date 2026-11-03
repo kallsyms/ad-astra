@@ -1,0 +1,99 @@
+--- a/v2/internal/bap/visual_semantics_object_timer006.go
++++ b/v2/internal/bap/visual_semantics_object_timer006.go
+@@ -238,9 +238,12 @@
+ // locks, refusing ambiguity. It never captures a baseline or publishes anything.
+ func (fixture *visualProbeFixture) inspectEnvironmentObjectTimer(request visualSemanticsProbeRequest) (any, error) {
+ 	var selected *Session
+-	for _, session := range fixture.Registry.sessionsForRole("activity") {
++	var refusals []string
++	sessions := fixture.Registry.sessionsForRole("activity")
++	for _, session := range sessions {
+ 		activity := session.missionInstance()
+ 		if activity == nil {
++			refusals = append(refusals, session.id+": no mission instance")
+ 			continue
+ 		}
+ 		candidate := request
+@@ -249,6 +252,8 @@
+ 		_, err := fixture.applyEnvironmentObjectTimer(candidate, activity, session)
+ 		activity.mu.Unlock()
+ 		if err != nil {
++			refusals = append(refusals, fmt.Sprintf("%s: %v; sampled_readiness=%v", session.id, err,
++				environmentObjectTimerInspectReadiness(session)))
+ 			continue
+ 		}
+ 		if selected != nil {
+@@ -257,7 +262,7 @@
+ 		selected = session
+ 	}
+ 	if selected == nil {
+-		return nil, errVisualProbePending
++		return nil, fmt.Errorf("%w: activity_sessions=%d candidate_refusals=%v", errVisualProbePending, len(sessions), refusals)
+ 	}
+ 	activity := selected.missionInstance()
+ 	if activity == nil {
+@@ -267,6 +272,64 @@
+ 	activity.mu.Lock()
+ 	defer activity.mu.Unlock()
+ 	return fixture.applyEnvironmentObjectTimer(request, activity, selected)
++}
++
++// Read-only diagnostics after an inspect candidate has already refused. These
++// sampled flags explain existing predicates; they never establish eligibility.
++func environmentObjectTimerInspectReadiness(session *Session) map[string]any {
++	session.mu.Lock()
++	defer session.mu.Unlock()
++	flags := map[string]any{"closed": session.closed.Load(), "selected_owned": session.selectedCoreOwned,
++		"remote_host_matches":           connectionHost(session.remote) == "172.30.234.20",
++		"authenticated_account_present": session.authenticatedAccountID != ""}
++	if session.server == nil {
++		flags["server_present"] = false
++		return flags
++	}
++	flags["require_authentication"] = session.server.RequireAuthentication
++	flags["local_binding_count"] = len(session.server.LocalAccountBindings)
++	flags["one_eligible_main"] = environmentObjectTimerOneMain(session.server.Registry)
++	core := session.selectedCore
++	if core == nil {
++		flags["selected_core_present"] = false
++		return flags
++	}
++	flags["catalog_selection_matches"] = core.Catalog == "crotas-end" && core.Selection == environmentObjectTimerSelection
++	flags["primary_roles_match"] = core.Role == SelectedAccountPrimaryStream && session.resourceJoinRole == SelectedAccountPrimaryStream
++	flags["join_generation_present"] = session.resourceJoinGeneration != 0
++	flags["account_character_match"] = core.Join.Identity.AccountKey == 0x4000000007bad13f && core.Join.Identity.CharacterKey == environmentObjectTimerCharacter
++	flags["join_identity_token_matches"] = session.resourceJoin != nil && session.resourceJoin.Identity == core.Join.Identity &&
++		session.resourceJoin.ServiceToken == core.Join.ServiceToken && binary.BigEndian.Uint64(session.serviceToken[:]) == core.Join.ServiceToken
++	flags["admission_registry_matches"] = core.Admission != nil && core.Admission.Registry == crotasEndCommonRegistry
++	flags["mission_publishing"] = core.MissionPublishing
++	ready := *core
++	ready.MissionPublishing = false
++	flags["ready_without_publishing"] = visualProbeReady(session, &ready)
++	flags["publication_load_pending"] = core.Publication.loadPending()
++	flags["load_goal_matches"] = core.Load.GoalPhase == 0 && core.Load.Goal.Index == 32
++	wire := session.restorationWire()
++	flags["current_matches"] = wire.current != nil && wire.current.Index == 32 && wire.current.Ordinal == 32
++	flags["published"] = core.Published
++	flags["client_scene_initialized"] = core.ClientSceneInitialized
++	flags["peer_withdrawn"] = core.PeerWithdrawn
++	flags["pending_scene"] = wire.pendingScene != nil
++	flags["handoff_requires_purge"] = wire.handoff && !wire.purgeReceived
++	player := core.Senses[core.primaryPlayerSensorKey()]
++	flags["player_sequence_present"] = player.Sequence != 0
++	flags["player_epoch_matches"] = player.LoadEpoch == wire.sensorEpoch
++	flags["player_state_present"] = player.PlayerState != nil
++	if player.PlayerState != nil {
++		flags["player_ready"] = player.PlayerState.Core.Ready()
++		flags["player_started"] = player.PlayerState.Core.Started()
++		flags["player_current_matches"] = wire.current != nil && player.PlayerState.Core.ContentOrdinal == wire.current.Index>>3
++	}
++	clock, world := core.publicationGameplayClock()
++	flags["gameplay_clock_running"] = clock.started && !clock.stopped
++	flags["gameplay_clock_world_matches"] = world != 0 && clock.worldID == world
++	life, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
++	flags["finale_lifetime_matches"] = ok && life.Phase == ActivityLifetimePlaying && life.PhaseIndex == 5 &&
++		life.PhaseHash == authoredNameHash("raid1_lens_finale_phase") && life.MapBubble == 4
++	return flags
+ }
+ 
+ func (fixture *visualProbeFixture) applyEnvironmentObjectTimer(request visualSemanticsProbeRequest, activity *activityInstance, session *Session) (any, error) {

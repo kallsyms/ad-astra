@@ -1,0 +1,585 @@
+{
+  "id": "quest-progression-producer-forwarding003-proposal",
+  "status": "root_review_requested_no_owner_or_ledger_edit",
+  "owned_group_indices": [
+    4,
+    10,
+    27
+  ],
+  "exact_source_rows_reviewed": 22,
+  "decision_counts": {
+    "source_only_contract_review_requested": 20,
+    "verified-observational_requested": 2
+  },
+  "decisions": [
+    {
+      "source_id": "sym_885aa6d6f6ba603e9d79577c",
+      "symbol": "ActivityProgressionAward.Slot",
+      "source": "v2/internal/db/activity_awards.go:54",
+      "accepted_since263": "",
+      "owner_pointer": "equipment/inventory.json#/declarations/201",
+      "case_id": "equipment::sym_885aa6d6f6ba603e9d79577c",
+      "consumer_group_index": 4,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "proposed_classification": "supporting-reward-policy",
+      "dynamic_status": null,
+      "scope": "The fixed award Slot17 selects the persisted character progression row and only that row receives amount35; invalid127 is refused. It is not an item talent grid index.",
+      "remaining_native_or_policy_limit": "Character progression row visible recipient remains unqualified.",
+      "actual_cases": [
+        "award-before",
+        "award-after"
+      ],
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_1660e2e57b71218e61c301b6",
+      "symbol": "ActivityProgressionAward.Amount",
+      "source": "v2/internal/db/activity_awards.go:55",
+      "accepted_since263": "",
+      "owner_pointer": "equipment/inventory.json#/declarations/202",
+      "case_id": "equipment::sym_1660e2e57b71218e61c301b6",
+      "consumer_group_index": 4,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "proposed_classification": "supporting-reward-policy",
+      "dynamic_status": null,
+      "scope": "The fixed positive Amount35 is added once to all three stored windows10/100/1000 ->45/135/1035, then serializes exactly; zero is refused and duplicate receipt does not reapply it.",
+      "remaining_native_or_policy_limit": "No earned award, reputation widget, daily reset or calendar semantics.",
+      "actual_cases": [
+        "award-before",
+        "award-after"
+      ],
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_a742e1fce1588149442123ad",
+      "symbol": "importProgressionsTx.counter.Current",
+      "source": "v2/internal/db/import_progressions.go:43",
+      "accepted_since263": "",
+      "owner_pointer": "equipment/inventory.json#/declarations/275",
+      "case_id": "equipment::sym_a742e1fce1588149442123ad",
+      "consumer_group_index": 4,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "proposed_classification": "supporting-parser-presence",
+      "dynamic_status": null,
+      "scope": "The pointer to provider currentProgress is required for an explicit character-level XP baseline; omission is refused. The actual346000 baseline is accepted for supplied Level40.",
+      "remaining_native_or_policy_limit": "No isolated XP-to-roster-Level causality; imported Level is supplied separately.",
+      "actual_cases": [
+        "provider-xp-3210",
+        "provider-xp-5000"
+      ],
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_4f1b0a55902558644c80ce37",
+      "symbol": "Progression.Hash",
+      "source": "v2/internal/identity/client.go:189",
+      "accepted_since263": "",
+      "owner_pointer": "equipment/inventory.json#/declarations/952",
+      "case_id": "equipment::sym_4f1b0a55902558644c80ce37",
+      "consumer_group_index": 4,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "proposed_classification": "supporting-content-selector",
+      "dynamic_status": null,
+      "scope": "Actual provider public progression hash3233510749 resolves to reward Slot17 and native DefinitionIndex130; the separate Striker item progression hash is validated against its installed grid before XP transport.",
+      "remaining_native_or_policy_limit": "Public hash is distinct from wire index and item progression namespace; no every-hash/content or reputation UI claim.",
+      "actual_cases": [
+        "provider-xp-3210",
+        "provider-xp-5000"
+      ],
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_067702a8d5c22e9f64abd598",
+      "symbol": "Progression.Current",
+      "source": "v2/internal/identity/client.go:190",
+      "accepted_since263": "",
+      "owner_pointer": "equipment/inventory.json#/declarations/953",
+      "case_id": "equipment::sym_067702a8d5c22e9f64abd598",
+      "consumer_group_index": 4,
+      "proposed_disposition": "verified-observational_requested",
+      "scope": "The actual ImportBungieCharacter -> importTalents route carries provider currentProgress3210/5000 into the owned Striker native item XP[0]3210/5000 with Grid132/Progression109. Root22 qualifies that exact XP endpoint and Lift Select threshold. This is observational forwarding, not a new visual trial or a character reputation/daily/weekly widget claim.",
+      "prior_visible_reviews": [
+        22
+      ],
+      "actual_cases": [
+        "provider-xp-3210",
+        "provider-xp-5000"
+      ]
+    },
+    {
+      "source_id": "sym_8ae0d4ed5cb908ca91607172",
+      "symbol": "Progression.Daily",
+      "source": "v2/internal/identity/client.go:191",
+      "accepted_since263": "",
+      "owner_pointer": "equipment/inventory.json#/declarations/954",
+      "case_id": "equipment::sym_8ae0d4ed5cb908ca91607172",
+      "consumer_group_index": 4,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "proposed_classification": "supporting-typed-projection",
+      "dynamic_status": null,
+      "scope": "Actual imported dailyProgress23 persists as reward Slot17.value1 and native counter member+4=23.",
+      "remaining_native_or_policy_limit": "Provider daily metadata/transport is source-qualified; no daily UI, reset period or native label assertion.",
+      "actual_cases": [
+        "provider-xp-3210",
+        "provider-xp-5000"
+      ],
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_59ea3d64a2bb9e1c30318af2",
+      "symbol": "Progression.Weekly",
+      "source": "v2/internal/identity/client.go:192",
+      "accepted_since263": "",
+      "owner_pointer": "equipment/inventory.json#/declarations/955",
+      "case_id": "equipment::sym_59ea3d64a2bb9e1c30318af2",
+      "consumer_group_index": 4,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "proposed_classification": "supporting-typed-projection",
+      "dynamic_status": null,
+      "scope": "Actual imported weeklyProgress45 persists as reward Slot17.value2 and native counter member+8=45.",
+      "remaining_native_or_policy_limit": "Provider weekly metadata/transport is source-qualified; no weekly UI, reset period or native label assertion.",
+      "actual_cases": [
+        "provider-xp-3210",
+        "provider-xp-5000"
+      ],
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_5de86402d3013810dbe50ff6",
+      "symbol": "ProgressionDefinition.Hash",
+      "source": "v2/internal/investment/progressions.go:16",
+      "accepted_since263": "",
+      "owner_pointer": "equipment/inventory.json#/declarations/1202",
+      "case_id": "equipment::sym_5de86402d3013810dbe50ff6",
+      "consumer_group_index": 4,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "proposed_classification": "supporting-content-selector",
+      "dynamic_status": null,
+      "scope": "Current registered definition Hash3233510749 is the public key used by ProgressionByHash for imported character-counter selection.",
+      "remaining_native_or_policy_limit": "No individual asset universe or native label causality; character-counter recipient remains open.",
+      "actual_cases": [
+        "provider-xp-3210",
+        "provider-xp-5000"
+      ],
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_032e4b6bc044d0f15a346e75",
+      "symbol": "ProgressionDefinition.Slot",
+      "source": "v2/internal/investment/progressions.go:17",
+      "accepted_since263": "",
+      "owner_pointer": "equipment/inventory.json#/declarations/1203",
+      "case_id": "equipment::sym_032e4b6bc044d0f15a346e75",
+      "consumer_group_index": 4,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "proposed_classification": "supporting-reference-index",
+      "dynamic_status": null,
+      "scope": "Current registered definition Slot17 selects the character reward row/array position; independent complete native decoding verifies native row17 contains120/23/45.",
+      "remaining_native_or_policy_limit": "Not a talent grid slot or arbitrary index/domain qualification.",
+      "actual_cases": [
+        "provider-xp-3210",
+        "provider-xp-5000"
+      ],
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_7413307540c6a8234e74d51b",
+      "symbol": "ProgressionDefinition.Runtime",
+      "source": "v2/internal/investment/progressions.go:18",
+      "accepted_since263": "",
+      "owner_pointer": "equipment/inventory.json#/declarations/1204",
+      "case_id": "equipment::sym_7413307540c6a8234e74d51b",
+      "consumer_group_index": 4,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "proposed_classification": "supporting-content-selector",
+      "dynamic_status": null,
+      "scope": "Current registered definition Runtime130 becomes signed-biased16 DefinitionIndex in native character progression row17; decoder also checks all37 current registered slots.",
+      "remaining_native_or_policy_limit": "Typed wire identity role only; no UI label or independent progression-curve effect.",
+      "actual_cases": [
+        "provider-xp-3210",
+        "provider-xp-5000"
+      ],
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_f78b9054c827a6326d0668f0",
+      "symbol": "importProgressionsTx.q.Completed",
+      "source": "v2/internal/db/import_progressions.go:121",
+      "accepted_since263": "",
+      "owner_pointer": "equipment/inventory.json#/declarations/280",
+      "case_id": "equipment::sym_f78b9054c827a6326d0668f0",
+      "consumer_group_index": 10,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "proposed_classification": "supporting-source-policy-or-receipt",
+      "dynamic_status": null,
+      "scope": "Actual importer retains completed=true for parent236529542 and skips false236529543; actual questCompletedTx returns true/false respectively from committed source facts.",
+      "remaining_native_or_policy_limit": "This is imported parent eligibility, not native unlock-history bits or a newly observed visible offer/acquisition.",
+      "actual_cases": [
+        "provider-xp-3210",
+        "provider-xp-5000"
+      ],
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_5d99a923e251a1fdfcd307df",
+      "symbol": "QuestCombatEvidence.Destination",
+      "source": "v2/internal/db/quest_combat_facts.go:21",
+      "accepted_since263": "",
+      "owner_pointer": "equipment/inventory.json#/declarations/354",
+      "case_id": "equipment::sym_5d99a923e251a1fdfcd307df",
+      "consumer_group_index": 27,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "proposed_classification": "supporting-source-policy-or-receipt",
+      "dynamic_status": null,
+      "scope": "Actual combat.report event conversion retains destination, and the committed acquisition policy accepts cosmodrome only with its qualified activity/actor tuple; correct activity with destinationvenus produces no acquisition.",
+      "remaining_native_or_policy_limit": "Synthetic trusted-source fixture, not a native kill or earned acquisition. The authenticated incident adapter and visible acquisition context are not newly qualified.",
+      "actual_cases": [
+        "qp003-combat-wrong-activity",
+        "qp003-combat-wrong-destination",
+        "qp003-combat-wrong-actor",
+        "qp003-combat-matched"
+      ],
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_6725dd8ff9dcb7e3b5126470",
+      "symbol": "QuestCombatEvidence.CombatantHash",
+      "source": "v2/internal/db/quest_combat_facts.go:22",
+      "accepted_since263": "",
+      "owner_pointer": "equipment/inventory.json#/declarations/355",
+      "case_id": "equipment::sym_6725dd8ff9dcb7e3b5126470",
+      "consumer_group_index": 27,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "proposed_classification": "supporting-source-policy-or-receipt",
+      "dynamic_status": null,
+      "scope": "Actual event conversion retains CombatantHash7f0881b5. Correct dark-within/cosmodrome plus this actor permits first-step39104; wrong actor12345678 produces no acquisition; changed same-event source is refused.",
+      "remaining_native_or_policy_limit": "Synthetic trusted-source fixture, not a native kill, all actors or combat effects. First-step objective values remain zero; no fabricated quest completion.",
+      "actual_cases": [
+        "qp003-combat-wrong-activity",
+        "qp003-combat-wrong-destination",
+        "qp003-combat-wrong-actor",
+        "qp003-combat-matched"
+      ],
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_ee7060610e4c967cda80ddb9",
+      "symbol": "QuestCombatFactRequest.Destination",
+      "source": "v2/internal/db/quest_combat_facts.go:33",
+      "accepted_since263": "",
+      "owner_pointer": "equipment/inventory.json#/declarations/364",
+      "case_id": "equipment::sym_ee7060610e4c967cda80ddb9",
+      "consumer_group_index": 27,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "proposed_classification": "supporting-source-policy-or-receipt",
+      "dynamic_status": null,
+      "scope": "Actual combat.report event conversion retains destination, and the committed acquisition policy accepts cosmodrome only with its qualified activity/actor tuple; correct activity with destinationvenus produces no acquisition.",
+      "remaining_native_or_policy_limit": "Synthetic trusted-source fixture, not a native kill or earned acquisition. The authenticated incident adapter and visible acquisition context are not newly qualified.",
+      "actual_cases": [
+        "qp003-combat-wrong-activity",
+        "qp003-combat-wrong-destination",
+        "qp003-combat-wrong-actor",
+        "qp003-combat-matched"
+      ],
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_3cc59de42e1f38f8475fb8d9",
+      "symbol": "QuestCombatFactRequest.CombatantHash",
+      "source": "v2/internal/db/quest_combat_facts.go:35",
+      "accepted_since263": "",
+      "owner_pointer": "equipment/inventory.json#/declarations/366",
+      "case_id": "equipment::sym_3cc59de42e1f38f8475fb8d9",
+      "consumer_group_index": 27,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "proposed_classification": "supporting-source-policy-or-receipt",
+      "dynamic_status": null,
+      "scope": "Actual event conversion retains CombatantHash7f0881b5. Correct dark-within/cosmodrome plus this actor permits first-step39104; wrong actor12345678 produces no acquisition; changed same-event source is refused.",
+      "remaining_native_or_policy_limit": "Synthetic trusted-source fixture, not a native kill, all actors or combat effects. First-step objective values remain zero; no fabricated quest completion.",
+      "actual_cases": [
+        "qp003-combat-wrong-activity",
+        "qp003-combat-wrong-destination",
+        "qp003-combat-wrong-actor",
+        "qp003-combat-matched"
+      ],
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_661751fd59d2c8efe46849b8",
+      "symbol": "QuestFactRequest.VendorIndex",
+      "source": "v2/internal/db/quest_facts.go:39",
+      "accepted_since263": "",
+      "owner_pointer": "equipment/inventory.json#/declarations/404",
+      "case_id": "equipment::sym_661751fd59d2c8efe46849b8",
+      "consumer_group_index": 27,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "proposed_classification": "supporting-operation-selector",
+      "dynamic_status": null,
+      "scope": "The exact vendor-visited tuple Vendor38/Event10/Action0/Sale-1 selects objective1213710352 for owned quest39112. Four independent tuple mismatches leave all eight counters zero; matched tuple yields native ordered values1/0/0/0/0/0/0/0 and duplicate preserves the original receipt.",
+      "remaining_native_or_policy_limit": "Policy operand role only; no new actual native NPC visit, arbitrary selector values, every quest or independently isolated visible objective claim.",
+      "actual_cases": [
+        "vendor-fact-before",
+        "vendor-fact-after"
+      ],
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_a5098df3699c0a2fbf9e1fdb",
+      "symbol": "QuestFactRequest.Event",
+      "source": "v2/internal/db/quest_facts.go:40",
+      "accepted_since263": "",
+      "owner_pointer": "equipment/inventory.json#/declarations/405",
+      "case_id": "equipment::sym_a5098df3699c0a2fbf9e1fdb",
+      "consumer_group_index": 27,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "proposed_classification": "supporting-operation-selector",
+      "dynamic_status": null,
+      "scope": "The exact vendor-visited tuple Vendor38/Event10/Action0/Sale-1 selects objective1213710352 for owned quest39112. Four independent tuple mismatches leave all eight counters zero; matched tuple yields native ordered values1/0/0/0/0/0/0/0 and duplicate preserves the original receipt.",
+      "remaining_native_or_policy_limit": "Policy operand role only; no new actual native NPC visit, arbitrary selector values, every quest or independently isolated visible objective claim.",
+      "actual_cases": [
+        "vendor-fact-before",
+        "vendor-fact-after"
+      ],
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_420f0a1cba75e27464545fa5",
+      "symbol": "QuestFactRequest.Action",
+      "source": "v2/internal/db/quest_facts.go:41",
+      "accepted_since263": "",
+      "owner_pointer": "equipment/inventory.json#/declarations/406",
+      "case_id": "equipment::sym_420f0a1cba75e27464545fa5",
+      "consumer_group_index": 27,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "proposed_classification": "supporting-operation-selector",
+      "dynamic_status": null,
+      "scope": "The exact vendor-visited tuple Vendor38/Event10/Action0/Sale-1 selects objective1213710352 for owned quest39112. Four independent tuple mismatches leave all eight counters zero; matched tuple yields native ordered values1/0/0/0/0/0/0/0 and duplicate preserves the original receipt.",
+      "remaining_native_or_policy_limit": "Policy operand role only; no new actual native NPC visit, arbitrary selector values, every quest or independently isolated visible objective claim.",
+      "actual_cases": [
+        "vendor-fact-before",
+        "vendor-fact-after"
+      ],
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_896c9db587cf9292a062d08f",
+      "symbol": "QuestFactRequest.Sale",
+      "source": "v2/internal/db/quest_facts.go:42",
+      "accepted_since263": "",
+      "owner_pointer": "equipment/inventory.json#/declarations/407",
+      "case_id": "equipment::sym_896c9db587cf9292a062d08f",
+      "consumer_group_index": 27,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "proposed_classification": "supporting-operation-selector",
+      "dynamic_status": null,
+      "scope": "The exact vendor-visited tuple Vendor38/Event10/Action0/Sale-1 selects objective1213710352 for owned quest39112. Four independent tuple mismatches leave all eight counters zero; matched tuple yields native ordered values1/0/0/0/0/0/0/0 and duplicate preserves the original receipt.",
+      "remaining_native_or_policy_limit": "Policy operand role only; no new actual native NPC visit, arbitrary selector values, every quest or independently isolated visible objective claim.",
+      "actual_cases": [
+        "vendor-fact-before",
+        "vendor-fact-after"
+      ],
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_590c7c9bca6fea294f47cef4",
+      "symbol": "VendorPurchase.Vendor",
+      "source": "v2/internal/db/vendor_purchases.go:25",
+      "accepted_since263": "",
+      "owner_pointer": "equipment/inventory.json#/declarations/734",
+      "case_id": "equipment::sym_590c7c9bca6fea294f47cef4",
+      "consumer_group_index": 27,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "proposed_classification": "supporting-operation-selector",
+      "dynamic_status": null,
+      "scope": "Actual fixed Vendor17/Sale113 selects the supported engram exchange; Vendor18 is refused, and reusing the same request identity with changed Sale114 is refused. Committed consumed/granted keys reach ordinary native publication.",
+      "remaining_native_or_policy_limit": "Typed purchase selector/receipt role only; no newly observed Rahool UI sale or retail reward distribution.",
+      "actual_cases": [
+        "purchase-before",
+        "purchase-after"
+      ],
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_e2b3a61a5cbd1984c4fb238d",
+      "symbol": "VendorPurchase.Sale",
+      "source": "v2/internal/db/vendor_purchases.go:26",
+      "accepted_since263": "",
+      "owner_pointer": "equipment/inventory.json#/declarations/735",
+      "case_id": "equipment::sym_e2b3a61a5cbd1984c4fb238d",
+      "consumer_group_index": 27,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "proposed_classification": "supporting-operation-selector",
+      "dynamic_status": null,
+      "scope": "Actual fixed Vendor17/Sale113 selects the supported engram exchange; Vendor18 is refused, and reusing the same request identity with changed Sale114 is refused. Committed consumed/granted keys reach ordinary native publication.",
+      "remaining_native_or_policy_limit": "Typed purchase selector/receipt role only; no newly observed Rahool UI sale or retail reward distribution.",
+      "actual_cases": [
+        "purchase-before",
+        "purchase-after"
+      ],
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_95896e638f78360a4eb331e4",
+      "symbol": "VendorPurchase.ConsumedKey",
+      "source": "v2/internal/db/vendor_purchases.go:29",
+      "accepted_since263": "",
+      "owner_pointer": "equipment/inventory.json#/declarations/738",
+      "case_id": "equipment::sym_95896e638f78360a4eb331e4",
+      "consumer_group_index": 27,
+      "proposed_disposition": "verified-observational_requested",
+      "scope": "Actual PurchaseEngram consumes the exact receipt ConsumedKey; the normal BuildInventoryMutationResources entrypoint emits that old key as one zero-length runtime child and removes the same key from selected membership while retaining the committed new key. Reuses the exact removal/instance-membership role accepted at279; it does not claim a new native Rahool purchase or the decryption reward policy.",
+      "prior_visible_reviews": [
+        279
+      ],
+      "actual_cases": [
+        "purchase-before",
+        "purchase-after"
+      ]
+    }
+  ],
+  "actual_execution": {
+    "source_root": "epyc2:/tmp/d1-general-vault-take001/combined-source003",
+    "source_baseline_manifest": "equipment/categories001/general-combined-source-manifest003.json",
+    "source_baseline_manifest_sha256": "58f5818f6439d02e34f76afee946f9983c52f61b0200065788742983015b6b6a",
+    "own_overlay": "epyc2:/tmp/d1-quest-progression-producers003/overlay003.json",
+    "own_output": "epyc2:/tmp/d1-quest-progression-producers003/output004",
+    "resources": "GOMAXPROCS=2; go test -p2; two sequential dependent tests, no local compile/runtime",
+    "passes": [
+      "TestQuestProgressionProducers003:5 subtests,0.734s",
+      "TestQuestProgressionNativeExport003:0.450s"
+    ],
+    "initial_failure": "go-db003.log preserves helper-only compile error: ItemTalentState wraps State; corrected without production changes. go-db004 passes original guards; go-db005 adds the independent wrong-destination guard and passes.",
+    "sqlite_snapshots": "Twelve own synthetic snapshots retained remote only; none copied/tracked."
+  },
+  "independent_native_proof": {
+    "artifact": "equipment/quest-progression-producers003/native-decode003.json",
+    "records": 12,
+    "complete_bodies": 151,
+    "zero_length_tombstones": 1,
+    "reader": "Pristine native descriptors80801714/808018c7/80801732, complete consumption and0..7zero padding; no server decoder reused"
+  },
+  "limits": [
+    "Zero new live visual experiments; endpoint reuse requires exact root approval.",
+    "Source-only classification qualifies the enumerated source contract; it does not erase distinct named-visible recipients, nor make daily/weekly/reputation/quest UI positively verified.",
+    "Provider Striker records are separate owned identities; no whole-payload equality assertion.",
+    "Imported completed facts, character history, character reward progression, and item talent XP are distinct namespaces.",
+    "Combat/vendor/reward fixtures are synthetic trusted-source inputs, not actual earned gameplay or authenticated native source acceptance.",
+    "No production source behavior edit, source-universe expansion, inventory/ledger edit, runtime control, master builder or fullCI pass."
+  ],
+  "current_chain_sources_matched_to_existing_manifest": [
+    {
+      "path": "go.mod",
+      "sha256": "2df60de3dadefac2c91812ae0fe37e63fcce1f30748bd2deef61134cc18d6e7b",
+      "matches_existing_production003_manifest": true
+    },
+    {
+      "path": "go.sum",
+      "sha256": "4bc38a42eaa95319e1ef2bb337a2361768b50bd71d882be5cafe17c910aede69",
+      "matches_existing_production003_manifest": true
+    },
+    {
+      "path": "v2/internal/bap/character_progressions.go",
+      "sha256": "58b0c664f48ee3e432a148f0cc81d2fe7cb5e8b7ad4955a57a5433135bbdc7a8",
+      "matches_existing_production003_manifest": true
+    },
+    {
+      "path": "v2/internal/bap/inventory_mutation.go",
+      "sha256": "ce74cb820375a32dda0a028aa200ae1feeb114cae896e54850d2eb0ae99fa74e",
+      "matches_existing_production003_manifest": true
+    },
+    {
+      "path": "v2/internal/bap/resource_state.go",
+      "sha256": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319",
+      "matches_existing_production003_manifest": true
+    },
+    {
+      "path": "v2/internal/bap/vendor_purchase.go",
+      "sha256": "7c09895dfff09d804bc1ebabcec5eb102fed0a2ed7237055016633c800df6245",
+      "matches_existing_production003_manifest": true
+    },
+    {
+      "path": "v2/internal/db/activity_awards.go",
+      "sha256": "119807c912d9fe187853c8d5fd1d1b5a5b7be4257299fe1404696d2213283b1c",
+      "matches_existing_production003_manifest": true
+    },
+    {
+      "path": "v2/internal/db/bounties.go",
+      "sha256": "172de6e327a368301d99d5912b36fa32e8fc3a21f0e6d50f7c34fb5087ad309f",
+      "matches_existing_production003_manifest": true
+    },
+    {
+      "path": "v2/internal/db/import.go",
+      "sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab",
+      "matches_existing_production003_manifest": true
+    },
+    {
+      "path": "v2/internal/db/import_progressions.go",
+      "sha256": "8fab78b0a157a12a926d9bec72ba3b8de610b3a89d175d648d35946940291316",
+      "matches_existing_production003_manifest": true
+    },
+    {
+      "path": "v2/internal/db/import_talents.go",
+      "sha256": "eb735ba7f7707026789f8c2a34f3c3c414a3ebed1cdbcdc7e8685577df858733",
+      "matches_existing_production003_manifest": true
+    },
+    {
+      "path": "v2/internal/db/progression_baseline.go",
+      "sha256": "74b63fbd956424f54ee7234d32e1b9b0cbd4f211764350953cba9e55f2112de1",
+      "matches_existing_production003_manifest": true
+    },
+    {
+      "path": "v2/internal/db/quest_combat_facts.go",
+      "sha256": "3dad0f997395e2df5e292ffd5594ffd4c922881c08c102ac96889cbe4675959f",
+      "matches_existing_production003_manifest": true
+    },
+    {
+      "path": "v2/internal/db/quest_eligibility.go",
+      "sha256": "3e7a3301434c1a541678d641cf0f4f0e81fbb939837c2283bc075f9d4fbb92a5",
+      "matches_existing_production003_manifest": true
+    },
+    {
+      "path": "v2/internal/db/quest_facts.go",
+      "sha256": "b77c915b45b46d2b4dd712912084755ab58b507f0c1a33f00dc4b8f512d6cd23",
+      "matches_existing_production003_manifest": true
+    },
+    {
+      "path": "v2/internal/db/vendor_purchases.go",
+      "sha256": "9f4712dd6207da56363495cc67fe411be4177c313211ba6ab111a6685708ff27",
+      "matches_existing_production003_manifest": true
+    },
+    {
+      "path": "v2/internal/identity/client.go",
+      "sha256": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860",
+      "matches_existing_production003_manifest": true
+    },
+    {
+      "path": "v2/internal/investment/import_progressions.json",
+      "sha256": "abb365264d23c26e7b3fd854233d5d1f64d8fa1bfeac45b36300d7e36911e6c8",
+      "matches_existing_production003_manifest": true
+    },
+    {
+      "path": "v2/internal/investment/progressions.go",
+      "sha256": "847ccbcd3f78f3388e7df41bbe704563e0eb04baffb8f9468071c847cbc5d52e",
+      "matches_existing_production003_manifest": true
+    },
+    {
+      "path": "v2/internal/investment/quest_objective_events.json",
+      "sha256": "df43087747eda0acee0e022b2051fbd68762d97cd6c690452898b4d63acbcd50",
+      "matches_existing_production003_manifest": true
+    }
+  ],
+  "artifacts_sha256": {
+    "bap-witness003_test.go.txt": "0ec3bf2856e473ae976be8e1b3b6d1bbb89f2f83efc271688bbcd1f417f8a1d8",
+    "db-records003.json": "44ace71e55342d5510f8fed6837aaf2e7e0ed10090ea08654fc090af1bb28373",
+    "db-witness003_test.go.txt": "b84fed591c119d230becc6b3650a94f09ee6ba70990639206b40d274431f56ef",
+    "decode_native003.py": "fb114c8a9a6781ad83fb98a1dbd9613a5c3759c9a0879cebda7b027e826f3930",
+    "go-bap003.log": "e27727b52f968367a3473f3b97361ccc763fd11c8bb599ded6c39187893e76c1",
+    "go-bap004.log": "3d0d5d7e55bfe4efb0a1aa3917ec11a6c4a22cd7e6fd0956e404e5d56cf9041f",
+    "go-db003.log": "1de39d34bcdeac3acc5614813c79047bdbdfd46425e6b1b8fe723cda4d387bcb",
+    "go-db004.log": "a4c0dad9d8a63031157257f2edf1fb347ef68abe0f6d372242d2639cd2a92c0f",
+    "go-db005.log": "72e66025fed89874306a6940c1c5d57089e0276b27aa8058f5f4921200cb4bb3",
+    "native-decode003.json": "9f59d9a117df08bb2bea2488b8b78460f8657dbb7fe6676456c7b0259fc3bf6a",
+    "native-records003.jsonl": "15c7357dc3aa6b54fd742c2d556a3c50589ca758f2e17ec43ed6146375ed67c3",
+    "overlay003.json": "aba5c27256d5d280c7337eb285115e41fafcfaf1fba1d8b8b18eaeffbcb1cba2"
+  }
+}

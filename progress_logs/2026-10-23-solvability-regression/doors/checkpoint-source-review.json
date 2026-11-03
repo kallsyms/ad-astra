@@ -1,0 +1,1400 @@
+{
+  "format_version": 1,
+  "scope": "Source and prerequisite review of30 checkpoint diagnostics not covered by the separately executed18 continuation proofs.",
+  "original_probe_sha256": "b64bfed03de1f4fda1287633fb5f1a16babff35729db1f82fc9969abf4057acb",
+  "counts": {
+    "accepted-reset-with-unclosed-legal-continuation": 29,
+    "unsupported-recovery-event": 1
+  },
+  "source_sha256": {
+    "v2/internal/game/scripts/blighted_chalice.js": "215bbbf724d003e512fae96178927f884dd4f26727ecf8467b3ffa77899b2b99",
+    "v2/internal/bap/blighted_chalice.go": "654fc0d90a0c2b27075d1e13aa5ec9c38496bcc04c01cb338bae29af8d69c172",
+    "v2/internal/bap/blighted_chalice_population.go": "2593ebfd55eebf8219417cd67a81a618d6266625b84179f8bb1c22742a76e6b3",
+    "v2/internal/bap/authored_strike_input.go": "28a490dd9d9d316d44dc19e83f3743192cb712c70c5113dd0a4502ec0bbaf68e",
+    "v2/internal/game/scripts/cerberus_vae_iii_taken.js": "62cda46d7acca6b9924aa679ae3f5ee63bcf56ba7d8055be7d1d81ce161d05ec",
+    "v2/internal/bap/cerberus_vae_iii_taken.go": "f36c47097fa057b0e1da2ee3edbac0feb27e60db13415fce2a693b1dc7c7a90c",
+    "v2/internal/bap/cerberus_vae_iii_taken_population.go": "e04cd344358ecbcbfa24be48dbacd72af681545d09696a317e8892b181c6961b",
+    "v2/internal/game/scripts/crotas_end.js": "77cd16f7e62ccbfa4241865ae4c5ee88f2051adbff8369a080317eee4b7c8128",
+    "v2/internal/game/scripts/crotas_end_council.js": "d05630b87792d53b7fe046fa5c736d82ad007b9eac17c9bb7e166d8345dec676",
+    "v2/internal/game/scripts/crotas_end_finale.js": "37bdea0eaedf0b250794c5603a1554aa0caefcfe3c7bb0bcaa2aa6c873e599f9",
+    "v2/internal/game/scripts/dust_palace.js": "865d70268abdc8ddc40f41506bc75260f399a83cf820d67ba6f2ef7b783625fb",
+    "v2/internal/bap/dust_palace.go": "0c73c75182a9e163a5a1a80120069cfafc744e7f252097e886370443f18eaf26",
+    "v2/internal/bap/dust_palace_population.go": "5f586f47dcdc0ea6d39974f2626132fb47e2b85d818d310e04af0f329d478cab",
+    "v2/internal/game/scripts/echo_chamber.js": "df865ac00feeb3872f08d14fd7237d429c69c02c853845f70b4a79f48d94b964",
+    "v2/internal/bap/echo_chamber.go": "92eca0e9c723095b4169cd5067cc0dfb969099ab72d863ccfe0d0120f9b83939",
+    "v2/internal/bap/echo_chamber_population.go": "c44efa24b1eec40c8af21819c779ff247201df9d9e7c351173c91a20497a098e",
+    "v2/internal/game/scripts/exclusion_zone.js": "7a17161d4101c9c39ee7f66c9b85d75754690bc84a37c5eaf7a1840a8e154fe3",
+    "v2/internal/bap/exclusion_zone.go": "a00ea1d28e97292ed84200578ba5132247a99b52199c65cb7e1d8b8d6f486989",
+    "v2/internal/bap/exclusion_zone_population.go": "63224b1b56b80f422d2aae8e67e3a083793a38700054dd222fdc7942c47b69b1",
+    "v2/internal/game/scripts/fallen_saber.js": "9a7a885339111e0f242311eee70b89b05821969179a170a2b8fb878487b89450",
+    "v2/internal/bap/fallen_saber.go": "12e36d422d43dda88e7f568d8ea514315b7bc81e94df40f5e9150d7f36f4247c",
+    "v2/internal/bap/fallen_saber_population.go": "5c2239ad7c17f420418ebc560644fc9a9976a09f5160e99364680f08697b346b",
+    "v2/internal/game/scripts/fist_of_crota.js": "fd347bc49eaf26a822e89a0ef076cdb0bb047975f189370f9023ae58ab0e4b56",
+    "v2/internal/bap/fist_of_crota.go": "3b64c3ed905d0951552e6f0dadad7910f2f6d65f63dc190ad060dfae1b673de3",
+    "v2/internal/bap/fist_of_crota_population.go": "8898aed40d601fc3d975b3523f445511ec8e41c88748b5dfa7c1ed0377909b0c",
+    "v2/internal/game/scripts/last_array.js": "b8f7cf48f46da3fac44c3ae38a477578a32f11b5a5d53093eacb58e51fa65ac4",
+    "v2/internal/bap/last_array.go": "f571ec6463e6d17f47c7cd0782efeb96b1b059dfa151af872fc5cb508df147f2",
+    "v2/internal/bap/last_array_population.go": "823bdee51a92bd4ca8733e3cc94af019bcf0f55f34456086b5bcd8a6489dba59",
+    "v2/internal/game/scripts/nexus.js": "9b0dcbb5c574a3a2705c3659f36fcaaea5eac5088430a50a83306d0784a46639",
+    "v2/internal/bap/nexus.go": "668c3e7e783670207e872e416fe5254cf82e5dbfaa2a0ffbff0c8be07140435a",
+    "v2/internal/bap/nexus_population.go": "48224ed41445f4c753d795ff26e73594e794bede764ec4447dc889f1a03f2a96",
+    "v2/internal/game/scripts/scourge_of_winter.js": "9c0a5a937f7703024f8db6a57a3eca46096c4730301c76db07225b8b2e2e437b",
+    "v2/internal/bap/scourge_of_winter.go": "a843e23106a5ceed21f529769464b0bd6c35f76b86878d0c3e37939c4650c090",
+    "v2/internal/bap/scourge_of_winter_population.go": "87a8fd91b1db7e694c5cce21326192f88cc397b670dfc9ac3eaf58dd39d65f67",
+    "v2/internal/game/scripts/shadow_thief.js": "e45fa4e1a55f22c59c403e0cfbd1180669bfc5c456211f22d8efa1004ccbf949",
+    "v2/internal/bap/shadow_thief.go": "7b60382fcb43ed75d8cbdd801e2d506d4db05ea7a2e453ac89e0caa68c388331",
+    "v2/internal/bap/shadow_thief_population.go": "f7a58cd9e006c2631b38c7b9363161cc24284bd21113cfd372809fb849a371c8",
+    "v2/internal/game/scripts/shield_brothers.js": "0b4e1c9adf32645988c5b4bb20c4b383d8b4e939466b148bbe41e22f2a0acbd0",
+    "v2/internal/bap/shield_brothers.go": "f3b736b21df509be1c9e579db0135d0a972f9f816b613f8a8900324f37656361",
+    "v2/internal/bap/shield_brothers_population.go": "7cda4e784a714aebbff8f3b1680b8dfc42a7f047cc2237dcd374b9a17eca9d4a",
+    "v2/internal/game/scripts/siege_of_the_warmind.js": "e182366bca58a50e7d431835462da78af9d72524b7c3529ee25f1b14b71bc838",
+    "v2/internal/bap/siege_of_the_warmind.go": "adebd360c09dec687e840a7d2a9d629fb363d6d192bc3ef54093beff15dc8382",
+    "v2/internal/bap/siege_of_the_warmind_population.go": "dac84d104349b72446e3d1a737147ff3949221e9b94d90f39c3a977b5857ece2",
+    "v2/internal/game/scripts/summoning_pits.js": "1ad75172d86eba30c04b2f34c40604bce2ddaa07ea46143818dadb11c33e0e91",
+    "v2/internal/bap/summoning_pits.go": "5fd95c66969f3c650f642747e50355a2bc0f1d066fb1bd97bcef097daebd0414",
+    "v2/internal/bap/summoning_pits_population.go": "252680ce0b48a779ff46c6d476a3bdd81a69bd98bf8d459bc2b4cdaf52a55bc0",
+    "v2/internal/game/scripts/undying_mind.js": "378d11949bdf54b7130ea56450da7122cfe408fbe8f00d65502a26d7c0fd8d21",
+    "v2/internal/bap/undying_mind.go": "0b435d94320da3d9004ad5d3582b349c57ffcf193e8b5b8f4265e12f18af2647",
+    "v2/internal/bap/undying_mind_population.go": "4807989855cab6e6bf05f55ab7f00850c31872dd58d2cafc2fd4d98c97babcfb",
+    "v2/internal/game/scripts/will_of_crota.js": "de13f32711ee1fd6ebfe5d759800ebcd47a48395edebcb659fa2be91f6c37932",
+    "v2/internal/bap/will_of_crota.go": "4f2eb25403f0eef0ea5629863cfde40d4b9e54cf1c507f6aa6377a1a0141d34d",
+    "v2/internal/bap/will_of_crota_population.go": "c76e24182c9a90639b49f3ffbd3d9e3b56b7ea4cc921df2121ed8f7c1f052c99",
+    "v2/internal/game/scripts/winters_run.js": "c36c8ac522fa6c5990df0d95db46a7ad6230262580be995a43f9f9f9cc3ae404",
+    "v2/internal/bap/winters_run.go": "7a768f5df634aeba24629880eb30cd3135e7533fa0c642240a73a49fdaa1888d",
+    "v2/internal/bap/winters_run_population.go": "75b15598935c8aa6da7ca311452f961d4325fcbb8a2d566504fee2310681ffcd"
+  },
+  "cases": [
+    {
+      "kind": "blighted-chalice",
+      "seed_token": 235,
+      "test": "TestBlightedChaliceRequiresEarnedDepositsAndBoundBossDeath",
+      "injection_at": 25,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 3,
+          "observationEpoch": 0,
+          "scene": "pits",
+          "sequence": 1000025
+        }
+      },
+      "before_scene": "pits",
+      "before_phase": "husk-deposit",
+      "after_scene": "pits",
+      "after_phase": "hive-wave",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "clearedGroups",
+        "huskReady",
+        "interrupted",
+        "objects",
+        "phase",
+        "sceneEpoch",
+        "squads"
+      ],
+      "final_scene": "shrine",
+      "final_phase": "hive-wave",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Retry keeps two earned locks but clears current Hive cohorts/husk readiness. The missing third-wave clears and fresh held third deposit must precede gateComplete/chalice-pits-open. Original suffix later injects Shrine admission while gateComplete remains false; it is not ordinary passage proof.",
+      "sources": [
+        "v2/internal/game/scripts/blighted_chalice.js",
+        "v2/internal/bap/blighted_chalice.go",
+        "v2/internal/bap/blighted_chalice_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row."
+    },
+    {
+      "kind": "blighted-chalice",
+      "seed_token": 251,
+      "test": "TestBlightedChaliceReplacementCancelsDeferredRefresh",
+      "injection_at": 11,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 2,
+          "observationEpoch": 0,
+          "scene": "pits",
+          "sequence": 1000011
+        }
+      },
+      "before_scene": "pits",
+      "before_phase": "husk-deposit",
+      "after_scene": "pits",
+      "after_phase": "hive-wave",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "clearedGroups",
+        "huskReady",
+        "interrupted",
+        "objects",
+        "phase",
+        "sceneEpoch",
+        "squads"
+      ],
+      "final_scene": "shrine",
+      "final_phase": "hive-wave",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Retry keeps two earned locks but clears current Hive cohorts/husk readiness. The missing third-wave clears and fresh held third deposit must precede gateComplete/chalice-pits-open. Original suffix later injects Shrine admission while gateComplete remains false; it is not ordinary passage proof.",
+      "sources": [
+        "v2/internal/game/scripts/blighted_chalice.js",
+        "v2/internal/bap/blighted_chalice.go",
+        "v2/internal/bap/blighted_chalice_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row."
+    },
+    {
+      "kind": "cerberus-vae-iii-taken",
+      "seed_token": 260,
+      "test": "TestCerberusTakenRequiresMajorsConsoleThreeLuresAndNativeBossDeaths",
+      "injection_at": 25,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 11,
+          "observationEpoch": 0,
+          "scene": "trenchworks",
+          "sequence": 1000025
+        }
+      },
+      "before_scene": "trenchworks",
+      "before_phase": "arena-wave-2",
+      "after_scene": "trenchworks",
+      "after_phase": "arena-lure-2",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "interrupted",
+        "phase",
+        "sceneEpoch",
+        "squads"
+      ],
+      "final_scene": "land-tank",
+      "final_phase": "travel",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Retry restores arena-lure-2 and clears current squads. The fixed suffix skips the renewed lure/arena witness before later land-tank inputs; those inputs cannot establish earned arena transit.",
+      "sources": [
+        "v2/internal/game/scripts/cerberus_vae_iii_taken.js",
+        "v2/internal/bap/cerberus_vae_iii_taken.go",
+        "v2/internal/bap/cerberus_vae_iii_taken_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row."
+    },
+    {
+      "kind": "crotas-end",
+      "seed_token": 331,
+      "test": "TestCrotasEnrageReplacesOnlyDestroyedOversoul",
+      "injection_at": 32,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 4,
+          "observationEpoch": 0,
+          "scene": "bridge",
+          "sequence": 1000032
+        }
+      },
+      "before_scene": "bridge",
+      "before_phase": "bridge",
+      "after_scene": "bridge",
+      "after_phase": "bridge",
+      "interrupted_before": true,
+      "interrupted_after": true,
+      "changed_state_fields": [],
+      "final_scene": "bridge",
+      "final_phase": "bridge",
+      "final_interrupted": true,
+      "status": "unsupported-recovery-event",
+      "source_review": "This raid handles raid.checkpoint.retry in crotas_end.js/council/finale. Injected strike.checkpoint.retry is unsupported and has no effect; it cannot exercise raid recovery.",
+      "sources": [
+        "v2/internal/game/scripts/crotas_end.js",
+        "v2/internal/game/scripts/crotas_end_council.js",
+        "v2/internal/game/scripts/crotas_end_finale.js"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row."
+    },
+    {
+      "kind": "dust-palace-taken",
+      "seed_token": 566,
+      "test": "TestDustPalaceTakenRejectsOriginalCohortsAndRequiresDistinctFlayers",
+      "injection_at": 29,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 3,
+          "observationEpoch": 0,
+          "scene": "overwatch",
+          "sequence": 1000029
+        }
+      },
+      "before_scene": "overwatch",
+      "before_phase": "clear-approach",
+      "after_scene": "overwatch",
+      "after_phase": "clear-approach",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "clearedGroups",
+        "interrupted",
+        "sceneEpoch",
+        "squads"
+      ],
+      "final_scene": "cortex",
+      "final_phase": "clear-approach",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Retry reconstructs the current Overwatch console at clear-approach and clears approach/defense observations. The original remainder omits fresh approach/deploy/defense prefix, yet injects Cortex admission; no current third-door opening is thereby proved.",
+      "sources": [
+        "v2/internal/game/scripts/dust_palace.js",
+        "v2/internal/bap/dust_palace.go",
+        "v2/internal/bap/dust_palace_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row."
+    },
+    {
+      "kind": "dust-palace-taken",
+      "seed_token": 567,
+      "test": "TestDustPalaceVexBranchSurvivesRetryAndCannotUseTakenClearance",
+      "injection_at": 22,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 4,
+          "observationEpoch": 1,
+          "scene": "overwatch",
+          "sequence": 1000022
+        }
+      },
+      "before_scene": "overwatch",
+      "before_phase": "clear-approach",
+      "after_scene": "overwatch",
+      "after_phase": "clear-approach",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "clearedGroups",
+        "interrupted",
+        "sceneEpoch",
+        "squads"
+      ],
+      "final_scene": "cortex",
+      "final_phase": "clear-approach",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Retry reconstructs the current Overwatch console at clear-approach and clears approach/defense observations. The original remainder omits fresh approach/deploy/defense prefix, yet injects Cortex admission; no current third-door opening is thereby proved.",
+      "sources": [
+        "v2/internal/game/scripts/dust_palace.js",
+        "v2/internal/bap/dust_palace.go",
+        "v2/internal/bap/dust_palace_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row."
+    },
+    {
+      "kind": "dust-palace",
+      "seed_token": 569,
+      "test": "TestDustPalaceRequiresAllThreeDistinctFlayerDeaths",
+      "injection_at": 26,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 3,
+          "observationEpoch": 0,
+          "scene": "overwatch",
+          "sequence": 1000026
+        }
+      },
+      "before_scene": "overwatch",
+      "before_phase": "clear-approach",
+      "after_scene": "overwatch",
+      "after_phase": "clear-approach",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "clearedGroups",
+        "interrupted",
+        "sceneEpoch",
+        "squads"
+      ],
+      "final_scene": "cortex",
+      "final_phase": "clear-approach",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Retry reconstructs the current Overwatch console at clear-approach and clears approach/defense observations. The original remainder omits fresh approach/deploy/defense prefix, yet injects Cortex admission; no current third-door opening is thereby proved.",
+      "sources": [
+        "v2/internal/game/scripts/dust_palace.js",
+        "v2/internal/bap/dust_palace.go",
+        "v2/internal/bap/dust_palace_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row."
+    },
+    {
+      "kind": "dust-palace",
+      "seed_token": 821,
+      "test": "TestMissionSolvabilityDustPalaceDirectorColdCheckpointToResults",
+      "injection_at": 63,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 3,
+          "observationEpoch": 0,
+          "scene": "overwatch",
+          "sequence": 1000063
+        }
+      },
+      "before_scene": "overwatch",
+      "before_phase": "defend-gate",
+      "after_scene": "overwatch",
+      "after_phase": "clear-approach",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "clearedGroups",
+        "interrupted",
+        "phase",
+        "sceneEpoch",
+        "squads"
+      ],
+      "final_scene": "cortex",
+      "final_phase": "clear-approach",
+      "final_interrupted": true,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Retry reconstructs the current Overwatch console at clear-approach and clears approach/defense observations. The original remainder omits fresh approach/deploy/defense prefix, yet injects Cortex admission; no current third-door opening is thereby proved.",
+      "sources": [
+        "v2/internal/game/scripts/dust_palace.js",
+        "v2/internal/bap/dust_palace.go",
+        "v2/internal/bap/dust_palace_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row."
+    },
+    {
+      "kind": "echo-chamber",
+      "seed_token": 611,
+      "test": "TestEchoOptionalQuotasNeverGateNextCapacitorOrCompletion",
+      "injection_at": 11,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 4,
+          "observationEpoch": 0,
+          "scene": "tracker",
+          "sequence": 1000011
+        }
+      },
+      "before_scene": "tracker",
+      "before_phase": "arena",
+      "after_scene": "tracker",
+      "after_phase": "arena",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "bossAddAttempt",
+        "cleared",
+        "interrupted",
+        "sceneEpoch",
+        "squads"
+      ],
+      "final_scene": "tracker",
+      "final_phase": "arena",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Retry resets arena cohort observations. Final state has only sq_initial_harpies[1] clear, arenaCleared=false and bossAdmitted=false; later carry samples cannot substitute for the missing other initial Harpy cohort. Upstream northern/southern gates remain earned.",
+      "sources": [
+        "v2/internal/game/scripts/echo_chamber.js",
+        "v2/internal/bap/echo_chamber.go",
+        "v2/internal/bap/echo_chamber_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row.",
+      "subsequent_domain_continuation": {
+        "artifact": "checkpoint-continuations-compact.json",
+        "cold_snapshot_reproduced": true,
+        "completed": true,
+        "new_completion_commands": 1,
+        "new_results_commands": 1,
+        "native_allocation_or_publication_proved": false
+      }
+    },
+    {
+      "kind": "exclusion-zone",
+      "seed_token": 651,
+      "test": "TestExclusionZoneFinalMonitorAndCountdownCompleteExactlyOnce",
+      "injection_at": 23,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 2,
+          "observationEpoch": 0,
+          "scene": "bunker",
+          "sequence": 1000023
+        }
+      },
+      "before_scene": "bunker",
+      "before_phase": "assault",
+      "after_scene": "bunker",
+      "after_phase": "assault",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "assaultExitReached",
+        "assaultWave",
+        "clearedGroups",
+        "clearedWaves",
+        "interrupted",
+        "issuedCohorts",
+        "musicRetried",
+        "sceneEpoch",
+        "squads",
+        "transports"
+      ],
+      "final_scene": "valley",
+      "final_phase": "assault",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Retry resets assaultWave, clearedWaves, transports and assaultExitReached. Later unchanged Checkpoint/Valley inputs do not re-earn the missing current assault prefix or its enabled exit trigger.",
+      "sources": [
+        "v2/internal/game/scripts/exclusion_zone.js",
+        "v2/internal/bap/exclusion_zone.go",
+        "v2/internal/bap/exclusion_zone_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row."
+    },
+    {
+      "kind": "fallen-saber",
+      "seed_token": 715,
+      "test": "TestFallenSaberRequiresDownloadDestructionAndCurrentRelicDeposit",
+      "injection_at": 16,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 4,
+          "observationEpoch": 0,
+          "scene": "bunker",
+          "sequence": 1000016
+        }
+      },
+      "before_scene": "bunker",
+      "before_phase": "bunker_defense",
+      "after_scene": "bunker",
+      "after_phase": "bunker_defense",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "bunkerCleared",
+        "interrupted",
+        "sceneEpoch",
+        "squads"
+      ],
+      "final_scene": "arena",
+      "final_phase": "bunker_defense",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Retry begins current Bunker defense and clears bunkerCleared/squads. Later Arena Ready while phase stays bunker_defense does not prove the mandatory defense, coolant/carry and exit release were repeated. Autonomous main-room mover endpoint remains independently unknown.",
+      "sources": [
+        "v2/internal/game/scripts/fallen_saber.js",
+        "v2/internal/bap/fallen_saber.go",
+        "v2/internal/bap/fallen_saber_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row."
+    },
+    {
+      "kind": "fallen-saber",
+      "seed_token": 716,
+      "test": "TestFallenSaberSleeperCreditsOnlyEarnedFinalDeath",
+      "injection_at": 16,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 4,
+          "observationEpoch": 0,
+          "scene": "bunker",
+          "sequence": 1000016
+        }
+      },
+      "before_scene": "bunker",
+      "before_phase": "bunker_defense",
+      "after_scene": "bunker",
+      "after_phase": "bunker_defense",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "bunkerCleared",
+        "interrupted",
+        "sceneEpoch",
+        "squads"
+      ],
+      "final_scene": "arena",
+      "final_phase": "bunker_defense",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Retry begins current Bunker defense and clears bunkerCleared/squads. Later Arena Ready while phase stays bunker_defense does not prove the mandatory defense, coolant/carry and exit release were repeated. Autonomous main-room mover endpoint remains independently unknown.",
+      "sources": [
+        "v2/internal/game/scripts/fallen_saber.js",
+        "v2/internal/bap/fallen_saber.go",
+        "v2/internal/bap/fallen_saber_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row."
+    },
+    {
+      "kind": "fist-of-crota",
+      "seed_token": 726,
+      "test": "TestFistOfCrotaSardonDamageReleasesOrderedAddsAndTerminalCompletesOnce",
+      "injection_at": 9,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 3,
+          "observationEpoch": 0,
+          "scene": "grotto",
+          "sequence": 1000009
+        }
+      },
+      "before_scene": "grotto",
+      "before_phase": "boss",
+      "after_scene": "grotto",
+      "after_phase": "approach",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "bossStarted",
+        "interrupted",
+        "musicMode",
+        "phase",
+        "sceneEpoch"
+      ],
+      "final_scene": "grotto",
+      "final_phase": "approach",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Grotto retry resets bossStarted and returns to approach. A fresh owned boss-approach occurrence must enable the current boss before later terminal inputs; the fixed suffix contains no such complete renewed stage.",
+      "sources": [
+        "v2/internal/game/scripts/fist_of_crota.js",
+        "v2/internal/bap/fist_of_crota.go",
+        "v2/internal/bap/fist_of_crota_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row."
+    },
+    {
+      "kind": "last-array",
+      "seed_token": 776,
+      "test": "TestLastArrayPickupsStationAndThreeWavesRequireFreshReturnApproach",
+      "injection_at": 17,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 3,
+          "observationEpoch": 0,
+          "scene": "array",
+          "sequence": 1000017
+        }
+      },
+      "before_scene": "array",
+      "before_phase": "defense",
+      "after_scene": "array",
+      "after_phase": "defense",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "arrayMonitorRevision",
+        "currentClears",
+        "interrupted",
+        "monitorSequences",
+        "pressureReleased",
+        "sceneEpoch",
+        "squads"
+      ],
+      "final_scene": "array",
+      "final_phase": "defense",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Array retry resets currentClears, monitors and pressure release while preserving earlier earned Ghost supply. Fresh current defense cohorts and timer/monitor stages must be repeated; the original remaining subset is not the whole reset defense.",
+      "sources": [
+        "v2/internal/game/scripts/last_array.js",
+        "v2/internal/bap/last_array.go",
+        "v2/internal/bap/last_array_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row."
+    },
+    {
+      "kind": "nexus",
+      "seed_token": 833,
+      "test": "TestNexusLedgeHazardRequiresOccupancyAndCannotRespawnAfterCompletion",
+      "injection_at": 11,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 3,
+          "observationEpoch": 0,
+          "scene": "ruins",
+          "sequence": 1000011
+        }
+      },
+      "before_scene": "ruins",
+      "before_phase": "guards",
+      "after_scene": "ruins",
+      "after_phase": "guards",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "interrupted",
+        "sceneEpoch",
+        "squads"
+      ],
+      "final_scene": "ruins",
+      "final_phase": "guards",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Ruins retry clears current guard observations and starts guards. All six current guard prerequisites must be re-observed before the boss; the old remainder contains only the previously unfinished suffix. Engineering earned-door authority is a separate retained fact.",
+      "sources": [
+        "v2/internal/game/scripts/nexus.js",
+        "v2/internal/bap/nexus.go",
+        "v2/internal/bap/nexus_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row.",
+      "subsequent_domain_continuation": {
+        "artifact": "checkpoint-continuations-compact.json",
+        "cold_snapshot_reproduced": true,
+        "completed": true,
+        "new_completion_commands": 1,
+        "new_results_commands": 1,
+        "native_allocation_or_publication_proved": false
+      }
+    },
+    {
+      "kind": "nexus",
+      "seed_token": 831,
+      "test": "TestNexusRequiresItsThreeServitorsAndSixArenaGuards",
+      "injection_at": 10,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 3,
+          "observationEpoch": 0,
+          "scene": "ruins",
+          "sequence": 1000010
+        }
+      },
+      "before_scene": "ruins",
+      "before_phase": "guards",
+      "after_scene": "ruins",
+      "after_phase": "guards",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "interrupted",
+        "sceneEpoch",
+        "squads"
+      ],
+      "final_scene": "ruins",
+      "final_phase": "guards",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Ruins retry clears current guard observations and starts guards. All six current guard prerequisites must be re-observed before the boss; the old remainder contains only the previously unfinished suffix. Engineering earned-door authority is a separate retained fact.",
+      "sources": [
+        "v2/internal/game/scripts/nexus.js",
+        "v2/internal/bap/nexus.go",
+        "v2/internal/bap/nexus_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row.",
+      "subsequent_domain_continuation": {
+        "artifact": "checkpoint-continuations-compact.json",
+        "cold_snapshot_reproduced": true,
+        "completed": true,
+        "new_completion_commands": 1,
+        "new_results_commands": 1,
+        "native_allocation_or_publication_proved": false
+      }
+    },
+    {
+      "kind": "scourge-of-winter",
+      "seed_token": 958,
+      "test": "TestScourgeOfWinterRetryAndRejoinPreserveEarnedGuardAndBoarding",
+      "injection_at": 19,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 3,
+          "observationEpoch": 0,
+          "scene": "cinders",
+          "sequence": 1000019
+        }
+      },
+      "before_scene": "cinders",
+      "before_phase": "storm-ketch",
+      "after_scene": "cinders",
+      "after_phase": "storm-ketch",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "interrupted",
+        "sceneEpoch",
+        "squads"
+      ],
+      "final_scene": "ketch",
+      "final_phase": "kill-draksis",
+      "final_interrupted": true,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Final state already retains boardingCleared, interiorCleared and throneReached, but has interrupted=true, actors empty and deaths2. A second original-suffix death/restart creates a newer outstanding interruption. It does not show the injected earlier retry lost boarding doors.",
+      "sources": [
+        "v2/internal/game/scripts/scourge_of_winter.js",
+        "v2/internal/bap/scourge_of_winter.go",
+        "v2/internal/bap/scourge_of_winter_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row."
+    },
+    {
+      "kind": "shadow-thief",
+      "seed_token": 970,
+      "test": "TestShadowThiefRequiresEveryIncarnationAndWalker",
+      "injection_at": 15,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 4,
+          "observationEpoch": 0,
+          "scene": "ketch",
+          "sequence": 1000015
+        }
+      },
+      "before_scene": "ketch",
+      "before_phase": "eye",
+      "after_scene": "ketch",
+      "after_phase": "eye",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "actors",
+        "baselines",
+        "interrupted",
+        "musicStage",
+        "sceneEpoch"
+      ],
+      "final_scene": "ketch",
+      "final_phase": "walker",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Final state has current Eye retreat and cohorts earned, eyeComplete=true, but walkerComplete=false and no current Walker baseline/terminal. Retry clears actor/baseline lifetime evidence; the original suffix does not repeat a valid Walker life, Chase retreat and final-room cone.",
+      "sources": [
+        "v2/internal/game/scripts/shadow_thief.js",
+        "v2/internal/bap/shadow_thief.go",
+        "v2/internal/bap/shadow_thief_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row.",
+      "subsequent_domain_continuation": {
+        "artifact": "checkpoint-continuations-compact.json",
+        "cold_snapshot_reproduced": true,
+        "completed": true,
+        "new_completion_commands": 1,
+        "new_results_commands": 1,
+        "native_allocation_or_publication_proved": false
+      }
+    },
+    {
+      "kind": "shield-brothers",
+      "seed_token": 979,
+      "test": "TestShieldBrothersRequiresTankScanBothRoundsAndDeaths",
+      "injection_at": 14,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 4,
+          "observationEpoch": 0,
+          "scene": "narthex",
+          "sequence": 1000014
+        }
+      },
+      "before_scene": "narthex",
+      "before_phase": "melee",
+      "after_scene": "narthex",
+      "after_phase": "arena",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "arenaPhase",
+        "arenaSquads",
+        "interrupted",
+        "objects",
+        "phase",
+        "sceneEpoch",
+        "squads"
+      ],
+      "final_scene": "narthex",
+      "final_phase": "arena",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Narthex retry resets arena squads, scan/objects and brother actor authority, returning to arena. Re-earn resident clear and held scan before any brother actor terminals; the arena door initially opens on reset, so close-behind confinement is not the missing entrance prerequisite.",
+      "sources": [
+        "v2/internal/game/scripts/shield_brothers.js",
+        "v2/internal/bap/shield_brothers.go",
+        "v2/internal/bap/shield_brothers_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row.",
+      "subsequent_domain_continuation": {
+        "artifact": "checkpoint-continuations-compact.json",
+        "cold_snapshot_reproduced": true,
+        "completed": true,
+        "new_completion_commands": 1,
+        "new_results_commands": 1,
+        "native_allocation_or_publication_proved": false
+      }
+    },
+    {
+      "kind": "shield-brothers",
+      "seed_token": 980,
+      "test": "TestShieldBrothersSoloBurstWaitsForBoundTerminalWitness",
+      "injection_at": 8,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 3,
+          "observationEpoch": 0,
+          "scene": "narthex",
+          "sequence": 1000008
+        }
+      },
+      "before_scene": "narthex",
+      "before_phase": "scan",
+      "after_scene": "narthex",
+      "after_phase": "arena",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "arenaPhase",
+        "arenaSquads",
+        "interrupted",
+        "phase",
+        "sceneEpoch",
+        "squads"
+      ],
+      "final_scene": "narthex",
+      "final_phase": "arena",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Narthex retry resets arena squads, scan/objects and brother actor authority, returning to arena. Re-earn resident clear and held scan before any brother actor terminals; the arena door initially opens on reset, so close-behind confinement is not the missing entrance prerequisite.",
+      "sources": [
+        "v2/internal/game/scripts/shield_brothers.js",
+        "v2/internal/bap/shield_brothers.go",
+        "v2/internal/bap/shield_brothers_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row.",
+      "subsequent_domain_continuation": {
+        "artifact": "checkpoint-continuations-compact.json",
+        "cold_snapshot_reproduced": true,
+        "completed": true,
+        "new_completion_commands": 1,
+        "new_results_commands": 1,
+        "native_allocation_or_publication_proved": false
+      }
+    },
+    {
+      "kind": "shield-brothers",
+      "seed_token": 562,
+      "test": "TestShieldShotgunQuestCreditsEachNativeFinalBlowIndependently",
+      "injection_at": 11,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 3,
+          "observationEpoch": 0,
+          "scene": "narthex",
+          "sequence": 1000011
+        }
+      },
+      "before_scene": "narthex",
+      "before_phase": "intermission_1",
+      "after_scene": "narthex",
+      "after_phase": "arena",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "actors",
+        "arenaPhase",
+        "arenaSquads",
+        "interrupted",
+        "objects",
+        "phase",
+        "sceneEpoch",
+        "squads"
+      ],
+      "final_scene": "narthex",
+      "final_phase": "arena",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Narthex retry resets arena squads, scan/objects and brother actor authority, returning to arena. Re-earn resident clear and held scan before any brother actor terminals; the arena door initially opens on reset, so close-behind confinement is not the missing entrance prerequisite.",
+      "sources": [
+        "v2/internal/game/scripts/shield_brothers.js",
+        "v2/internal/bap/shield_brothers.go",
+        "v2/internal/bap/shield_brothers_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row.",
+      "subsequent_domain_continuation": {
+        "artifact": "checkpoint-continuations-compact.json",
+        "cold_snapshot_reproduced": true,
+        "completed": true,
+        "new_completion_commands": 1,
+        "new_results_commands": 1,
+        "native_allocation_or_publication_proved": false
+      }
+    },
+    {
+      "kind": "shield-brothers",
+      "seed_token": 823,
+      "test": "TestMissionSolvabilityShieldBrothersDirectorColdCheckpointToResults",
+      "injection_at": 44,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 4,
+          "observationEpoch": 0,
+          "scene": "narthex",
+          "sequence": 1000044
+        }
+      },
+      "before_scene": "narthex",
+      "before_phase": "intermission_2",
+      "after_scene": "narthex",
+      "after_phase": "arena",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "actors",
+        "arenaPhase",
+        "arenaSquads",
+        "interrupted",
+        "musicStage",
+        "objects",
+        "phase",
+        "sceneEpoch",
+        "squads",
+        "tankMusicArmed"
+      ],
+      "final_scene": "narthex",
+      "final_phase": "arena",
+      "final_interrupted": true,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Narthex retry resets arena squads, scan/objects and brother actor authority, returning to arena. Re-earn resident clear and held scan before any brother actor terminals; the arena door initially opens on reset, so close-behind confinement is not the missing entrance prerequisite.",
+      "sources": [
+        "v2/internal/game/scripts/shield_brothers.js",
+        "v2/internal/bap/shield_brothers.go",
+        "v2/internal/bap/shield_brothers_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row.",
+      "subsequent_domain_continuation": {
+        "artifact": "checkpoint-continuations-compact.json",
+        "cold_snapshot_reproduced": true,
+        "completed": true,
+        "new_completion_commands": 1,
+        "new_results_commands": 1,
+        "native_allocation_or_publication_proved": false
+      }
+    },
+    {
+      "kind": "siege-warmind",
+      "seed_token": 1012,
+      "test": "TestSiegeOfTheWarmindMightTerminalEndsAutomaticallyOnce",
+      "injection_at": 33,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 3,
+          "observationEpoch": 0,
+          "scene": "vault",
+          "sequence": 1000033
+        }
+      },
+      "before_scene": "vault",
+      "before_phase": "wave-2",
+      "after_scene": "vault",
+      "after_phase": "wave-2",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "actors",
+        "interrupted",
+        "sceneEpoch",
+        "squads"
+      ],
+      "final_scene": "vault",
+      "final_phase": "wave-2",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Vault retry reconstructs current wave2 with cleared squad/actor observations. The missing wave2 prefix must be killed again; later original cohorts do not replace the reset early wave2 groups or their current-life terminal.",
+      "sources": [
+        "v2/internal/game/scripts/siege_of_the_warmind.js",
+        "v2/internal/bap/siege_of_the_warmind.go",
+        "v2/internal/bap/siege_of_the_warmind_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row."
+    },
+    {
+      "kind": "summoning-pits",
+      "seed_token": 1091,
+      "test": "TestSummoningPitsGateBossAndResults",
+      "injection_at": 12,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 3,
+          "observationEpoch": 1,
+          "scene": "gatehouse",
+          "sequence": 1000012
+        }
+      },
+      "before_scene": "gatehouse",
+      "before_phase": "gate-defense",
+      "after_scene": "gatehouse",
+      "after_phase": "deploy-ghost",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "gateWave",
+        "interrupted",
+        "phase",
+        "sceneEpoch",
+        "squads"
+      ],
+      "final_scene": "pits",
+      "final_phase": "deploy-ghost",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Gatehouse retry explicitly returns to deploy-ghost, clears waves and reconstructs a closed gate. Fresh held Deploy plus all defense waves must precede gate-open. Later Pits admission in the fixed suffix cannot establish passage through that unreleased barrier.",
+      "sources": [
+        "v2/internal/game/scripts/summoning_pits.js",
+        "v2/internal/bap/summoning_pits.go",
+        "v2/internal/bap/summoning_pits_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row."
+    },
+    {
+      "kind": "undying-mind-taken",
+      "seed_token": 1136,
+      "test": "TestHungerPangsCreditsMorgathInEitherNativeObservationOrder",
+      "injection_at": 20,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 3,
+          "observationEpoch": 0,
+          "scene": "upper",
+          "sequence": 1000020
+        }
+      },
+      "before_scene": "upper",
+      "before_phase": "upper-residents",
+      "after_scene": "upper",
+      "after_phase": "upper-residents",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "cleared",
+        "interrupted",
+        "sceneEpoch",
+        "squads"
+      ],
+      "final_scene": "boss-room",
+      "final_phase": "upper-residents",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Upper retry returns to upper-residents and clears current cohort witnesses, including the previous upper-necro branch. Later boss-room admission without renewed required upper residents/Cyclops/exit release is not an earned crossing.",
+      "sources": [
+        "v2/internal/game/scripts/undying_mind.js",
+        "v2/internal/bap/undying_mind.go",
+        "v2/internal/bap/undying_mind_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row."
+    },
+    {
+      "kind": "undying-mind-taken",
+      "seed_token": 824,
+      "test": "TestMissionSolvabilityTakenUndyingNonquestColdCheckpointToResults",
+      "injection_at": 49,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 3,
+          "observationEpoch": 0,
+          "scene": "upper",
+          "sequence": 1000049
+        }
+      },
+      "before_scene": "upper",
+      "before_phase": "upper-necro",
+      "after_scene": "upper",
+      "after_phase": "upper-residents",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "interrupted",
+        "phase",
+        "sceneEpoch",
+        "squads"
+      ],
+      "final_scene": "boss-room",
+      "final_phase": "upper-residents",
+      "final_interrupted": true,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Upper retry returns to upper-residents and clears current cohort witnesses, including the previous upper-necro branch. Later boss-room admission without renewed required upper residents/Cyclops/exit release is not an earned crossing.",
+      "sources": [
+        "v2/internal/game/scripts/undying_mind.js",
+        "v2/internal/bap/undying_mind.go",
+        "v2/internal/bap/undying_mind_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row."
+    },
+    {
+      "kind": "undying-mind",
+      "seed_token": 1133,
+      "test": "TestUndyingMindOriginalStagesReentryAndExactBossDeath",
+      "injection_at": 20,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 4,
+          "observationEpoch": 0,
+          "scene": "lower",
+          "sequence": 1000020
+        }
+      },
+      "before_scene": "lower",
+      "before_phase": "lower-wave-3",
+      "after_scene": "lower",
+      "after_phase": "lower-initial",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "cleared",
+        "interrupted",
+        "phase",
+        "sceneEpoch",
+        "squads"
+      ],
+      "final_scene": "boss-room",
+      "final_phase": "lower-initial",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Lower retry returns to lower-initial and clears current cohorts. Original wave3-and-beyond remainder skips the renewed initial/waves, so no lower-finished blocker removal or subsequent Upper/Boss passage is established.",
+      "sources": [
+        "v2/internal/game/scripts/undying_mind.js",
+        "v2/internal/bap/undying_mind.go",
+        "v2/internal/bap/undying_mind_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row."
+    },
+    {
+      "kind": "will-of-crota",
+      "seed_token": 1320,
+      "test": "TestWillOfCrotaDefenseDoorAndFinalIncarnation",
+      "injection_at": 20,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 5,
+          "observationEpoch": 1,
+          "scene": "terrestrial",
+          "sequence": 1000020
+        }
+      },
+      "before_scene": "terrestrial",
+      "before_phase": "indoor",
+      "after_scene": "terrestrial",
+      "after_phase": "indoor",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "interrupted",
+        "sceneEpoch",
+        "squads",
+        "stage",
+        "stageCleared"
+      ],
+      "final_scene": "jovian",
+      "final_phase": "indoor",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Terrestrial retry restarts current indoor stage and clears stage/squad witnesses. The old suffix later injects Jovian while still indoor; missing indoor/outdoor clears and retained-exit release must be re-earned before normal travel.",
+      "sources": [
+        "v2/internal/game/scripts/will_of_crota.js",
+        "v2/internal/bap/will_of_crota.go",
+        "v2/internal/bap/will_of_crota_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row."
+    },
+    {
+      "kind": "winters-run-taken",
+      "seed_token": 1330,
+      "test": "TestWintersRunTakenRequiresItsOwnDefensesAndNixisDeath",
+      "injection_at": 21,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 2,
+          "observationEpoch": 0,
+          "scene": "dock",
+          "sequence": 1000021
+        }
+      },
+      "before_scene": "dock",
+      "before_phase": "defense",
+      "after_scene": "dock",
+      "after_phase": "dock_clear",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "dockPhase",
+        "earnedSquads",
+        "interrupted",
+        "phase",
+        "sceneEpoch",
+        "squads",
+        "wave"
+      ],
+      "final_scene": "arena",
+      "final_phase": "dock_clear",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Dock retry returns to dock_clear and resets wave/squad observations. The old remaining defense/arena suffix omits renewed approach/held terminal/waves before dock_open; later Arena admission is not a passage witness.",
+      "sources": [
+        "v2/internal/game/scripts/winters_run.js",
+        "v2/internal/bap/winters_run.go",
+        "v2/internal/bap/winters_run_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row."
+    },
+    {
+      "kind": "winters-run",
+      "seed_token": 1331,
+      "test": "TestWintersRunRequiresGhostDefenseAndActualAksorDeath",
+      "injection_at": 18,
+      "injected_retry": {
+        "event_id": "perturb/recovery",
+        "type": "strike.checkpoint.retry",
+        "data": {
+          "epoch": 2,
+          "observationEpoch": 0,
+          "scene": "dock",
+          "sequence": 1000018
+        }
+      },
+      "before_scene": "dock",
+      "before_phase": "defense",
+      "after_scene": "dock",
+      "after_phase": "dock_clear",
+      "interrupted_before": true,
+      "interrupted_after": false,
+      "changed_state_fields": [
+        "interrupted",
+        "phase",
+        "sceneEpoch",
+        "squads",
+        "wave"
+      ],
+      "final_scene": "arena",
+      "final_phase": "dock_clear",
+      "final_interrupted": false,
+      "status": "accepted-reset-with-unclosed-legal-continuation",
+      "source_review": "Dock retry returns to dock_clear and resets wave/squad observations. The old remaining defense/arena suffix omits renewed approach/held terminal/waves before dock_open; later Arena admission is not a passage witness.",
+      "sources": [
+        "v2/internal/game/scripts/winters_run.js",
+        "v2/internal/bap/winters_run.go",
+        "v2/internal/bap/winters_run_population.go",
+        "v2/internal/bap/authored_strike_input.go"
+      ],
+      "continuation_executed": false,
+      "conclusion": "No production deadlock established; fresh legal continuation remains unproven in this row."
+    }
+  ],
+  "limits": [
+    "29 accepted resets are not29 verified recovery completions; no continuation was executed for these rows.",
+    "Future original-suffix scene inputs cannot establish a route through a closed or unreleased assumed barrier.",
+    "Current-lifetime actors, timers, held interaction and actual native endpoints remain separate producer contracts."
+  ],
+  "subsequent_executed_domain_continuations": 8
+}

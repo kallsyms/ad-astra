@@ -1,0 +1,464 @@
+{
+  "experiment_id": "eq-material-requirement-variant-002",
+  "runtime_case_directory": "eq-material-input-recovery-002",
+  "review_status": "Independently accepted in root review 148; exact source sym_6fdf5d82988e1dbe753e514b only.",
+  "result": "qualified_causal_material_requirement_selector",
+  "semantic_cases": [
+    {
+      "id": "equipment.native.talent.material_requirement_variant",
+      "source_ids": [
+        "sym_6fdf5d82988e1dbe753e514b"
+      ],
+      "result": "qualified_causal_consumer_scoped",
+      "claim": "With the same owned Unwilling Soul-09 grid 338 node 3 step 0 held, changing only RuntimeItemState.MaterialVariant from 0 to 1 and restoring 0 changes the native UPGRADE DAMAGE cost from Spinmetal 0/8 to Relic Iron 0/8 and back. Glimmer 50/750 and Weapon Parts 3/16 stay fixed. Original full runtime bodies differ solely in that byte and restore exactly.",
+      "limit": "Specific installed talent-upgrade material-requirement consumer and legal 0/1 contrast. No appearance material, purchase, earned XP, item/talent DB mutation, randomization/persistence policy, all-grid or all-value claim. Values 2/3 are source-domain inventory only; they have no separately declared named enum obligations.",
+      "experiment_id": "eq-material-requirement-variant-002",
+      "evidence": "eq-material-requirement-variant-002-result.json"
+    }
+  ],
+  "source_ids": [
+    "sym_6fdf5d82988e1dbe753e514b"
+  ],
+  "context": {
+    "character": "titan-light8",
+    "character_key": "200000000ef35ec8",
+    "account": "local-account",
+    "level": 20,
+    "light": 1,
+    "client_pid": 52,
+    "main_session": "main-bd3940ea-4c5c-413d-a378-a3aadaf4e546",
+    "connection_index": 0,
+    "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "server_sha256": "6d088618883d08bfb2dc46a6e4f783846462620168574940d54e759bc7df0528",
+    "elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "configuration": "Custom RPCS3, Vulkan RTX 3060 Ti, LLVM PPU and SPU throughout. Audio.Renderer is the quoted string Null, with actual Backend: Null verified. No audio semantics or stall-cause claim."
+  },
+  "item": {
+    "key": "60000019d457b339",
+    "name": "Unwilling Soul-09",
+    "raw_kind": 34861,
+    "public_hash": 1265320643,
+    "container": "backpack",
+    "owner": "local-account/titan-light8",
+    "item_sha256": "9060f8b7f9a0dcd25d1f1f9def27d1f8133409b85ade8d690af4aaeb1fe5285b",
+    "talents_sha256": "cfe7408b2b20097dab7a33fef9899447b242b322f101c090057d6ac22ef78adc"
+  },
+  "source_contract": {
+    "field": "RuntimeItemState.MaterialVariant",
+    "declaration": "v2/internal/bap/item_state.go:17",
+    "wire": "Unsigned unbiased 8-bit value at runtime schema 80801732 nested field /4/5, talent schema 80801846 field 5. Native talent offset +0x4e is inside the 0x50-byte talent state. Full runtime item offset is +0x76.",
+    "grid": 338,
+    "grid_public_hash": 267493576,
+    "grid_tag": "80a6323a",
+    "progression": 232,
+    "native_constructor_variant_count": 4,
+    "native_requirement_selectors": [
+      286,
+      287,
+      288,
+      289
+    ],
+    "selected_node": 3,
+    "selected_step": 0,
+    "common_requirements": [
+      {
+        "kind": 869,
+        "name": "Glimmer",
+        "count": 750
+      },
+      {
+        "kind": 1604,
+        "name": "Weapon Parts",
+        "count": 16
+      }
+    ],
+    "selected_requirements": [
+      {
+        "variant": 0,
+        "selector": 286,
+        "kind": 1594,
+        "name": "Spinmetal",
+        "count": 8
+      },
+      {
+        "variant": 1,
+        "selector": 287,
+        "kind": 1592,
+        "name": "Relic Iron",
+        "count": 8
+      }
+    ],
+    "evidence": [
+      "re-material-requirement-variant-001/source-binding-review.json",
+      "re-material-requirement-variant-001/installed-source-qualified.json",
+      "re-material-requirement-variant-001/xp-prerequisite-source.json",
+      "../infrastructure/equipment-material-variant-grid338-v2-receipt.json",
+      "../infrastructure/equipment-progression232-xp-threshold-receipt.json"
+    ]
+  },
+  "prerequisites": {
+    "database_preparation": "An independent stopped clone of the closed prepared fixture changes only owned item TalentState.XP[0] from 0 to 12138 before boot. XP[1/2], nodes, rolls, abilities, level/quality/required level and all other tables are held. Native progression row 232 repeats its last 4284 step because byte +5 is 1; [0,3570,4284] yields minimum rank 4 at XP 12138. No earned XP or node purchase is claimed.",
+    "prepared_database_sha256": "5453a80a6e1c16948d0615c146bd67b34127a9ce150d9faf7e881bbb4a3d908a",
+    "upgrade_node": "Node 3 remains unacquired. Readable default A cost is established before any field publication in original 902. No Cross is sent on the Upgrade panel."
+  },
+  "controls": {
+    "baseline": "A publishes the original value 0 using the same exact typed handler as B and A2. The original full target body also appears at ordinary selection frame 70.",
+    "mutation": "The private handler clones the exact established typed RuntimeItemState and changes only MaterialVariant. It validates exact owner, selected session, item/talent hashes, installed grid/progression, node 3 step 0, legal 0/1 transition and expected last successful full-body hash. A narrow mutex serializes the baseline map and publication transition.",
+    "publication": "Each receipt separately records successful whole runtime-item write and item_database_commit=false. Actual original native frames independently establish the publication; a successful DB write or fixture receipt alone is not the visual evidence.",
+    "visible_refresh": "Each leg uses the same bounded stick movement off the node and back onto the same Upgrade Damage node, then a 1.5-second wait. No purchase/equip/reselection occurs between the field publications.",
+    "restoration": "A2 restores the original whole runtime body exactly. Item/talent/balance DB tables never change during the measured block. The prepared clone retains its disclosed pre-baseline XP fixture; original global DB remains untouched."
+  },
+  "native_control": {
+    "runtime_frames": [
+      472,
+      517,
+      570
+    ],
+    "runtime_body_bytes": 155,
+    "application_contexts": [
+      231,
+      253,
+      279
+    ],
+    "resource_sequences": [
+      61,
+      62,
+      63
+    ],
+    "comparisons": [
+      {
+        "before_frame": 472,
+        "after_frame": 517,
+        "encoded_changes": [
+          {
+            "path": "/4/5",
+            "before": 0,
+            "after": 1
+          }
+        ],
+        "independent_native_changes": [
+          {
+            "path": "/4/value/5/value",
+            "before": 0,
+            "after": 1
+          }
+        ],
+        "changed_body_bits": [
+          851
+        ]
+      },
+      {
+        "before_frame": 517,
+        "after_frame": 570,
+        "encoded_changes": [
+          {
+            "path": "/4/5",
+            "before": 1,
+            "after": 0
+          }
+        ],
+        "independent_native_changes": [
+          {
+            "path": "/4/value/5/value",
+            "before": 1,
+            "after": 0
+          }
+        ],
+        "changed_body_bits": [
+          851
+        ]
+      }
+    ],
+    "full_A2_equals_A": true,
+    "all_target_frames": [
+      70,
+      472,
+      517,
+      570
+    ],
+    "no_intervening_target_overwrite": true,
+    "measured_resource_children": [
+      {
+        "frame_order": 472,
+        "frame_ts": 1793108278.256816,
+        "context": 231,
+        "conn_index": 0,
+        "parent_type": 4,
+        "parent_key": "4000000007bad13f",
+        "sequence": 61,
+        "flags": 0,
+        "token": "0eb6ac38",
+        "key": "60000019d457b339",
+        "body_bytes": 155,
+        "body_sha256": "5ef4598121b7c70b59aa9da52a7025eb23e3872cd3e296c8ce6100d7bf915ac9"
+      },
+      {
+        "frame_order": 517,
+        "frame_ts": 1793108382.0070472,
+        "context": 253,
+        "conn_index": 0,
+        "parent_type": 4,
+        "parent_key": "4000000007bad13f",
+        "sequence": 62,
+        "flags": 0,
+        "token": "0eb6ac38",
+        "key": "60000019d457b339",
+        "body_bytes": 155,
+        "body_sha256": "9db9f563ae1498dd3c7cc4de6cf75983d8aaf33b62e8c39e28dd1f1b9543c910"
+      },
+      {
+        "frame_order": 570,
+        "frame_ts": 1793108512.50535,
+        "context": 279,
+        "conn_index": 0,
+        "parent_type": 4,
+        "parent_key": "4000000007bad13f",
+        "sequence": 63,
+        "flags": 0,
+        "token": "0eb6ac38",
+        "key": "60000019d457b339",
+        "body_bytes": 155,
+        "body_sha256": "5ef4598121b7c70b59aa9da52a7025eb23e3872cd3e296c8ce6100d7bf915ac9"
+      }
+    ],
+    "ordinary_native_telemetry": [
+      {
+        "frame_order": 481,
+        "frame_ts": 1793108300.248824,
+        "context": 235,
+        "id": 10,
+        "method_hex": "02be",
+        "bytes": 2403,
+        "payload_sha256": "3cb7a20e1f4f4fc4b247e4d03eac64702d63526c7b21eb9dad2fedfaadb31de3"
+      },
+      {
+        "frame_order": 499,
+        "frame_ts": 1793108340.7663014,
+        "context": 244,
+        "id": 10,
+        "method_hex": "02be",
+        "bytes": 2403,
+        "payload_sha256": "3cb7a20e1f4f4fc4b247e4d03eac64702d63526c7b21eb9dad2fedfaadb31de3"
+      },
+      {
+        "frame_order": 515,
+        "frame_ts": 1793108380.050302,
+        "context": 252,
+        "id": 10,
+        "method_hex": "02be",
+        "bytes": 2403,
+        "payload_sha256": "3cb7a20e1f4f4fc4b247e4d03eac64702d63526c7b21eb9dad2fedfaadb31de3"
+      },
+      {
+        "frame_order": 532,
+        "frame_ts": 1793108419.099581,
+        "context": 260,
+        "id": 10,
+        "method_hex": "02be",
+        "bytes": 2403,
+        "payload_sha256": "3cb7a20e1f4f4fc4b247e4d03eac64702d63526c7b21eb9dad2fedfaadb31de3"
+      },
+      {
+        "frame_order": 548,
+        "frame_ts": 1793108458.8658793,
+        "context": 268,
+        "id": 10,
+        "method_hex": "02be",
+        "bytes": 2403,
+        "payload_sha256": "3cb7a20e1f4f4fc4b247e4d03eac64702d63526c7b21eb9dad2fedfaadb31de3"
+      },
+      {
+        "frame_order": 564,
+        "frame_ts": 1793108498.199813,
+        "context": 276,
+        "id": 10,
+        "method_hex": "02be",
+        "bytes": 2403,
+        "payload_sha256": "3cb7a20e1f4f4fc4b247e4d03eac64702d63526c7b21eb9dad2fedfaadb31de3"
+      },
+      {
+        "frame_order": 581,
+        "frame_ts": 1793108537.8993866,
+        "context": 284,
+        "id": 10,
+        "method_hex": "02be",
+        "bytes": 2403,
+        "payload_sha256": "3cb7a20e1f4f4fc4b247e4d03eac64702d63526c7b21eb9dad2fedfaadb31de3"
+      }
+    ],
+    "item_purchase_equip_use_requests_in_measured_block": 0
+  },
+  "database_control": [
+    {
+      "label": "A",
+      "changed_tables_from_pre_A": [
+        "activity_sessions",
+        "resource_sequences"
+      ],
+      "owned_talents_exactly_held": true,
+      "all_other_tables_exactly_held": true
+    },
+    {
+      "label": "B",
+      "changed_tables_from_pre_A": [
+        "activity_sessions",
+        "resource_sequences"
+      ],
+      "owned_talents_exactly_held": true,
+      "all_other_tables_exactly_held": true
+    },
+    {
+      "label": "A2",
+      "changed_tables_from_pre_A": [
+        "activity_sessions",
+        "resource_sequences"
+      ],
+      "owned_talents_exactly_held": true,
+      "all_other_tables_exactly_held": true
+    }
+  ],
+  "screenshots": [
+    {
+      "label": "A",
+      "path": "client/904-material-A-cost-refresh/002-wait.png",
+      "sha256": "3f8a4cc097102a047a36257a531cd309e2f44769f1d5d498e3f39f389b5a218e",
+      "bytes": 527909,
+      "mtime_epoch": 1793108295.4246335,
+      "mtime_utc": "2026-10-27T13:38:15.424634+00:00",
+      "latest_target_frame": 472,
+      "observed_upgrade_title": "UPGRADE DAMAGE",
+      "observed_common_costs": {
+        "Glimmer": "50/750",
+        "Weapon Parts": "3/16"
+      },
+      "observed_selected_cost": {
+        "Spinmetal": "0/8"
+      }
+    },
+    {
+      "label": "B",
+      "path": "client/906-material-B-cost-refresh/002-wait.png",
+      "sha256": "af98bae27162b9761b5d9f488c2d77387ac94bf25caaebdfd7b5fda19caa0349",
+      "bytes": 529415,
+      "mtime_epoch": 1793108401.393385,
+      "mtime_utc": "2026-10-27T13:40:01.393385+00:00",
+      "latest_target_frame": 517,
+      "observed_upgrade_title": "UPGRADE DAMAGE",
+      "observed_common_costs": {
+        "Glimmer": "50/750",
+        "Weapon Parts": "3/16"
+      },
+      "observed_selected_cost": {
+        "Relic Iron": "0/8"
+      }
+    },
+    {
+      "label": "A2",
+      "path": "client/908-material-A2-cost-refresh/002-wait.png",
+      "sha256": "03c5a8b3ab8177772be6e2b8641fd3b321ee4108ba2a018ff78093d177ceba02",
+      "bytes": 530244,
+      "mtime_epoch": 1793108561.053607,
+      "mtime_utc": "2026-10-27T13:42:41.053607+00:00",
+      "latest_target_frame": 570,
+      "observed_upgrade_title": "UPGRADE DAMAGE",
+      "observed_common_costs": {
+        "Glimmer": "50/750",
+        "Weapon Parts": "3/16"
+      },
+      "observed_selected_cost": {
+        "Spinmetal": "0/8"
+      }
+    }
+  ],
+  "input_recovery": {
+    "previous_attempt": "eq-material-requirement-variant-001 never established readable A and published no MaterialVariant. Its stopped evidence remains separately immutable.",
+    "alternative_cause": "The earlier Experimental Build Warning keyboard command sent Left/Return and failed with BadWindow during trailing release after the dialog closed. This is preserved as a material alternative cause, without claiming that a key remained held or caused menu closure.",
+    "current_setup": "Fresh owned display/client, warning acknowledged with one observed mouse click, read-only XQueryKeymap confirmed no pressed physical keys immediately before the observer pulse. The unchanged standard FlowRunner sent configured 0.08-second Start then a 5-second wait.",
+    "observed_overlay": "Existing PINE set/get observer recorded injected masks 0/16/0. Actual pulse bounds are 80.287670\u201380.646902 ms. Character remains visibly open after the 5-second wait. Overlay state is not a guest-edge trace.",
+    "causal_limit": "Stable recovery is a combined fresh/mouse-warning/short-pulse setup; it does not establish that 0.08 seconds alone fixed the earlier issue. No emulator or common helper was modified."
+  },
+  "build_validation": {
+    "receipt": "re-material-requirement-variant-001/build-receipt.json",
+    "focused_tests": 13,
+    "result": "All focused private guard/codec tests passed; one isolated 2-CPU serving build. Exact original runtime-body fixture independently limits the field delta. Main serving code and earlier private binaries remain unchanged."
+  },
+  "evidence": {
+    "nas_snapshot": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-006/material-requirement-002",
+    "archive": {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-006/material-requirement-002",
+      "files_verified": 141,
+      "original_pngs": 46,
+      "bytes": 29833784,
+      "manifest_sha256": "8018d1828309dff6a87a5fc3dafd360520f4b687113b9318ee3fa0b59c851f33",
+      "readonly_originals": true
+    },
+    "frozen_trace": {
+      "path": "decrypted_bap.frozen.jsonl",
+      "bytes": 362368,
+      "sha256": "7dee8d5828be48f818476b8d36858d67c58aa67c17d9ad833eda2b00f854a0ff"
+    },
+    "wire_evidence": "eq-material-requirement-variant-002-wire-evidence.json",
+    "restoration_receipt": "re-material-requirement-variant-001/recovery-002-restoration-receipt.json",
+    "private_closed_db": "a7950x owned case/server.closed.sqlite; excluded from NAS."
+  },
+  "restoration": {
+    "status": "Both owned containers stopped; original global DB/config/launcher/expired request restored.",
+    "containers": {
+      "d1-visual-semantics-equipment-20261026-server": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-10-27T13:15:36.781152323Z",
+        "FinishedAt": "2026-10-27T13:44:32.374887802Z"
+      },
+      "d1-visual-semantics-equipment-20261026-client": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 143,
+        "Error": "",
+        "StartedAt": "2026-10-27T13:15:36.892838293Z",
+        "FinishedAt": "2026-10-27T13:44:32.874775577Z"
+      }
+    },
+    "restored_hashes": {
+      "/home/nickgregory/d1-visual-semantics-20261026/equipment/client/rpcs3/config.yml": "d78e67d488a75198211511011599833fafbc5a125ecb423e77ad509767d99834",
+      "/home/nickgregory/d1-visual-semantics-20261026/equipment/start-server.sh": "eeaf8c70f85eea445fd5378019ea1768951aef676ec06bb41e3a073fa49e1872",
+      "/home/nickgregory/d1-visual-semantics-20261026/equipment/server/server.sqlite": "7080bb5617cf4c69f7b0d225585fc02cfa285912e4e21a089061a1e5aba7febe",
+      "/home/nickgregory/d1-visual-semantics-20261026/equipment/server/visual-probe/equipment-lock-request.json": "1b14da11220fd29c0cef3c777259d71ef2b08ce39661bd07f614d2070d4ff57c",
+      "/home/nickgregory/d1-visual-semantics-20261026/equipment/start-game.sh": "7e1a83657d5c63bd6cb016abd467f821687d915cbc75e55e75b6fc07eed73b1e"
+    },
+    "closed_case_db_sha256": "d343817b794c5425145e5627f768a949e577b153c5821f66267791483bc8994b",
+    "closed_trace_sha256": "7dee8d5828be48f818476b8d36858d67c58aa67c17d9ad833eda2b00f854a0ff",
+    "closed_trace_bytes": 362368,
+    "runtime_native_pid_stopped": 52,
+    "material_publications": 3,
+    "prepared_clone_retained": "The stopped case clone retains the disclosed pre-baseline XP[0] 12138 fixture; no item database mutation was made during A/B/A2.",
+    "next_runtime": "No new launch. Root independently reviews the sealed 0/1/0 evidence first."
+  },
+  "proposed_comment": "MaterialVariant ... // Selects an installed talent-upgrade material-requirement set.",
+  "limits": [
+    "Specific installed talent-upgrade material-requirement consumer and legal 0/1 contrast. No appearance material, purchase, earned XP, item/talent DB mutation, randomization/persistence policy, all-grid or all-value claim. Values 2/3 are source-domain inventory only; they have no separately declared named enum obligations.",
+    "The legal constructor domain is 0..3 for this installed grid. Only 0/1 is measured. Public maximumRandomMaterialRequirements is zero and is not substituted for the installed bound.",
+    "Selected/world materialization is not promoted from this item-child cost-panel control. No numeric weapon statistic or damage effect is claimed.",
+    "Only lifecycle/publication sequence tables change during measurement. Full database-byte equality is not claimed."
+  ],
+  "completed_utc": "2026-10-27T13:54:37.020308+00:00",
+  "root_review": "material-requirement-root-review.json",
+  "source_comment_applied": {
+    "file": "v2/internal/bap/item_state.go:17",
+    "comment": "Selects an installed talent-upgrade material-requirement set.",
+    "scope": "Comment only, approved after root independent original-image/native-body review. No value, randomization, persistence, appearance or purchase-policy change.",
+    "sha256": "ea2d07a3c01292bf5f48fe7d6acc3307d7c654f45f7c271eb7663d39becf8fc0"
+  }
+}

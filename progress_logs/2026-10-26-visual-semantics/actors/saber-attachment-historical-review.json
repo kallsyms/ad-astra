@@ -1,0 +1,135 @@
+{
+  "id": "actors::historical.saber_attachment001",
+  "status": "pending root review",
+  "case_id": "actors::runtime.f4.saber_carry_parent_historical",
+  "canonical_case_ids": [
+    "actors::go.bap.ObjectBoundEntitySenseState.HasParent",
+    "actors::go.bap.ObjectBoundEntitySenseState.ParentCharacterKey"
+  ],
+  "source_ids": [
+    "sym_1c142b992c1a6294406c3e8c",
+    "sym_599060991dba1b31ab3674c4"
+  ],
+  "claim": "For the exact SABER charge, original generation-1 feedback changes from HasParent false/key zero to true/full selected-character key during ordinary Square pickup. Guarded native observations resolve that exact charge parent to the selected Guardian, and the later original Place Relic view visibly shows the carried orb.",
+  "result": "pending_root_review_historical_observation",
+  "native_wire_join": "saber-attachment-historical-native-join.json",
+  "source_contract": "captures/ps3/analysis/20261008-strike-inventory/object-parent-sense-contract.json",
+  "historical_review": "captures/rpcs3/analysis/20261010-saber-carry-native/independent-pickup-and-deposit-review.json",
+  "source_definition": {
+    "controller": "31978f1d:F4:110",
+    "config": "80cc279f",
+    "carry_component": "80cc2bcb",
+    "carry_runtime": "80802719",
+    "carry_definition": "80802580",
+    "owner": "36fb8441",
+    "component_handle": "1efaccfe",
+    "guardian": "46fb800a",
+    "character": "2000000011f35ec8",
+    "process": [
+      682598,
+      932971711
+    ],
+    "instance": "fallen-saber-c750cf674421ea6138cca98b7adda9e4"
+  },
+  "trace": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/bundles/historical-saber-attachment001/trace.jsonl",
+    "bytes": 4734486,
+    "sha256": "decaca9105eac6fdf6b9f83756b24e0ad63d134c82f9c5b889f0e7b61cd77da8"
+  },
+  "original_bundle": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/bundles/historical-saber-attachment001",
+  "selected_original_image": "captures/rpcs3/analysis/20261010-saber-carry-native/deposit-place-relic.png",
+  "image_scope": "Viewed original carried-orb model and Place Relic prompt. The later post-Square image shows weapon view; it is context only, not pickup-transition or direct detach proof.",
+  "ordinary_pickup": {
+    "input_start": 1791665469.10349,
+    "input_end": 1791665470.35424,
+    "original_parent_false_frame": 286,
+    "original_parent_true_frame": 1752,
+    "parent_true_frame_time": 1791665470.1500554
+  },
+  "later_boundary": {
+    "disabling_authority_frame": 2726,
+    "authority_generation": 2,
+    "authority_enabled": false,
+    "subsequent_c06_frame": 2729,
+    "bound_entity_value_present": false,
+    "limit": "Object generation changes and the parent value is omitted after ordinary deposit. This does not establish explicit false/zero detach or corpse cleanup."
+  },
+  "limits": [
+    "Historical source/wire association; no new runtime.",
+    "The carried-orb Place Relic image is a later carrying witness, not an image of the pickup transition.",
+    "The third parent value is omitted. It is not an explicit detached report and must not be treated as drop/deposit cleanup.",
+    "Attachment does not establish orientation, permission, ancestry, general ownership or all-object carrying semantics.",
+    "Native reads and images are sequential observations; the known guarded carrying relocation is disclosed separately.",
+    "No isolated field-write causality, all attachments, direct-parent orientation, ownership permission, ancestor traversal, general carrying or uninterrupted corridor travel claim.",
+    "Two early S05 reset frames precede the settled generation-1 pickup. No new generation is published between the settled baseline and parent-true report.",
+    "The historical fixture replayed a previously earned native coolant event through the ordinary adapter and used a private readiness latch; fresh native Current128/Ready16/Started preceded pickup. This is not a fresh full mission replay.",
+    "Bounded player vitality assistance and one guarded carried-object travel relocation were disclosed. No carry/parent/sensor mutation is claimed by that historical run."
+  ],
+  "runtime_state": "Both current owned runtimes remain stopped.",
+  "artifacts": {
+    "captures/rpcs3/analysis/20261010-saber-carry-native/actual-pickup.json": {
+      "bytes": 1875,
+      "sha256": "ae9ec4f53f4859df440aa873bbc794f9ec15d5cb3eeaa625c8be481eeb09a603"
+    },
+    "captures/rpcs3/analysis/20261010-saber-carry-native/actual-deposit.json": {
+      "bytes": 3587,
+      "sha256": "51a45fdad8799e84038c0f0d58a11c38e0838251d1f1499e62248edf7ea86e28"
+    },
+    "captures/rpcs3/analysis/20261010-saber-carry-native/independent-pickup-and-deposit-review.json": {
+      "bytes": 2499,
+      "sha256": "a8d50fe74aabf388b4c9013d320baf133a6b9fa546695ec010cd564717127702"
+    },
+    "captures/rpcs3/analysis/20261010-saber-carry-native/carry-native-state-after-admission.json": {
+      "bytes": 653,
+      "sha256": "51fbfbadf87533c0eafbec56f12b16d44bf53bccfc429414270b7c9bcc889a60"
+    },
+    "captures/rpcs3/analysis/20261010-saber-carry-native/carry-pickup-native.json": {
+      "bytes": 1833,
+      "sha256": "1b20d5fa45e48d067063c8f6e4c521b96ff5e4dc95d369b3b9c3e34697dd47f1"
+    },
+    "captures/rpcs3/analysis/20261010-saber-carry-native/carry-pickup-server.json": {
+      "bytes": 846,
+      "sha256": "2aa754db2596b66fd1cbcb8765f1700a74743b9d0343bf830966f9dbfa856d3c"
+    },
+    "captures/rpcs3/analysis/20261010-saber-carry-native/carry-pickup-player.json": {
+      "bytes": 726,
+      "sha256": "25bf09d53b537f1c8923c5a115b93530163a38698d31bfc945b54176a1335783"
+    },
+    "captures/rpcs3/analysis/20261010-saber-carry-native/pickup-controller-evidence.json": {
+      "bytes": 2238,
+      "sha256": "92c67e4d742fac8bf78199352d7c6a1871aa3e6639848d1d7a9f672bc5f3665e"
+    },
+    "captures/rpcs3/analysis/20261010-saber-carry-native/deposit-before-carry.json": {
+      "bytes": 1827,
+      "sha256": "ee403fa5b3515500cf39ed3fe1a3e3172b18636d75e00945ac9054da00056d21"
+    },
+    "captures/rpcs3/analysis/20261010-saber-carry-native/deposit-after-carry.json": {
+      "bytes": 1826,
+      "sha256": "1c3ad71d919a1587832764bcb2dbd13ab20290462aea83f0704dfc6a8d586c4b"
+    },
+    "captures/rpcs3/analysis/20261010-saber-carry-native/deposit-square-control.json": {
+      "bytes": 154,
+      "sha256": "771c1913358c1888862d73f38a480670c3b623e9bf35737db619960dbefd0d3d"
+    },
+    "captures/rpcs3/analysis/20261010-saber-carry-native/deposit-place-relic.png": {
+      "bytes": 685873,
+      "sha256": "501e01b662d5f0d37321d29c40c4e0b4b8877e8dbad5544e175d4d71f6fbe863"
+    },
+    "captures/rpcs3/analysis/20261010-saber-carry-native/deposit-after-square.png": {
+      "bytes": 941713,
+      "sha256": "771b9f9f4ddf2b353901405db622227afa0e7d67c07feac71c8f0448ba4905e7"
+    },
+    "captures/rpcs3/analysis/20261010-saber-carry-native/fresh-process.json": {
+      "bytes": 283,
+      "sha256": "9933c72f68fff19a637938073f29a96f47675ecafeeae2e866a005d5516a933a"
+    },
+    "captures/rpcs3/analysis/20261010-saber-carry-native/normal-launch-argv.json": {
+      "bytes": 253,
+      "sha256": "241ae2b0c728ba29eadca5c4164af939df0920cbc4fa6432b60624b23890ba73"
+    },
+    "captures/rpcs3/analysis/20261010-saber-carry-native/admission-and-outbox.json": {
+      "bytes": 5193,
+      "sha256": "1f959f4d7fac649e366a86cc726c077fe92b722743aed6b6acb071142357d8ac"
+    }
+  }
+}

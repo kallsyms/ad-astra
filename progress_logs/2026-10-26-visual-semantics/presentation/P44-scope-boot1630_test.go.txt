@@ -1,0 +1,29 @@
+package bap
+
+import (
+	"os"
+	"strconv"
+	"testing"
+)
+
+// Qualifies the actual package initializer used by the serving binary, rather
+// than treating an unbound helper function as an activated runtime fixture.
+func TestScopeBoot1630(t *testing.T) {
+	owner := os.Getenv("D1_P44_OWNER")
+	if owner == "" {
+		t.Fatal("explicit private boot treatment required for this entrypoint control")
+	}
+	interval, err := strconv.ParseUint(os.Getenv("D1_P44_STARTUP_TICKS"), 10, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	definition := activityDefinitions[darkWithinActivity]
+	actual, ok := definition.gameDefinition()
+	if !ok || actual.Source != scopeDefinition1623(owner).Source {
+		t.Fatal("serving activity did not activate the exact helper/handler fixture")
+	}
+	if definition.Mission.StartupPresentation.AfterPlayingTicks != uint32(interval) {
+		t.Fatal("serving activity did not use its explicit startup interval")
+	}
+	t.Logf("actual boot initializer: owner=%s interval=%d source_bound=true", owner, interval)
+}

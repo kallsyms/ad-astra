@@ -1,0 +1,148 @@
+package bap
+
+import (
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func f37BootstrapFixture(t *testing.T, input, output string) (*Session, *f37TestWriter) {
+	t.Helper()
+	raw, err := os.ReadFile(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file, err := os.OpenFile(output, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = file.Write(raw); err != nil {
+		t.Fatal(err)
+	}
+	if err = file.Close(); err != nil {
+		t.Fatal(err)
+	}
+	root, err := db.Open(t.Context(), output, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = root.Close() })
+	store, err := root.WithAccount(t.Context(), "local-account")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = store.UpsertActivitySession(t.Context(), db.ActivitySessionInput{
+		ID: "F37-bootstrap066", AccountID: "local-account", CharacterID: "titan-light8", Kind: "main",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	registry := NewRegistry()
+	server := &Server{Store: store, Registry: registry, RequireAuthentication: true, SharedTower: true}
+	main := &Session{id: "F37-bootstrap066", role: "main", server: server,
+		remote: "172.30.234.20:10000", authenticatedAccountID: "local-account", outbound: make(chan outboundBatch, 64)}
+	registry.register(main)
+	return main, f37StartWriter(t, main)
+}
+
+func f37ProtectedBootstrap(t *testing.T, store *db.Store) map[string]any {
+	t.Helper()
+	quests, err := store.ListQuestProgress(t.Context(), "titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	items, err := store.ItemsForCharacter(t.Context(), "titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	claims, err := store.ListQuestRewardClaims(t.Context(), "titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	acquisitions, err := store.ListQuestAcquisitions(t.Context(), "titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	character, err := store.Character(t.Context(), "titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	game, err := store.LoadGameState(t.Context(), f37Instance)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return map[string]any{"quests": quests, "items": items, "claims": claims, "acquisitions": acquisitions, "character": character, "game_snapshot": string(game)}
+}
+
+func f37SelectRequest() Plaintext {
+	payload := binary.BigEndian.AppendUint16(nil, GeneratedTokenSelectCharacter)
+	payload = binary.BigEndian.AppendUint64(payload, 0x200000000ef35ec8)
+	return Plaintext{ID: MsgGeneratedRequest, Context: 101, Payload: append(payload, 0)}
+}
+
+func TestF37OriginalBootstrapReproducesDefinitionRefusal(t *testing.T) {
+	s, _ := f37BootstrapFixture(t, os.Getenv("F37_BOOTSTRAP_ORIGINAL"), filepath.Join(t.TempDir(), "old.sqlite"))
+	before := f37ProtectedBootstrap(t, s.server.Store)
+	err := s.handleGenerated(t.Context(), f37SelectRequest())
+	if err == nil || !strings.Contains(err.Error(), "stored quest definition changed") {
+		t.Fatal("actual C01f8 must reproduce old refusal", err)
+	}
+	after := f37ProtectedBootstrap(t, s.server.Store)
+	for _, key := range []string{"quests", "items", "claims", "acquisitions", "game_snapshot"} {
+		if !reflect.DeepEqual(before[key], after[key]) {
+			t.Fatal("refusal changed protected state", key)
+		}
+	}
+}
+
+func TestF37ReconciledBaselineSelectAndBootstrapStable(t *testing.T) {
+	s, writer := f37BootstrapFixture(t, os.Getenv("F37_BOOTSTRAP_CORRECTED"), os.Getenv("F37_BOOTSTRAP_AFTER"))
+	before := f37ProtectedBootstrap(t, s.server.Store)
+	if err := s.handleGenerated(t.Context(), f37SelectRequest()); err != nil {
+		t.Fatal("actual C01f8", err)
+	}
+	for _, kind := range []byte{0, 2} {
+		payload := append([]byte{kind}, binary.BigEndian.AppendUint64(nil, 0x4000000007bad13f)...)
+		if err := s.handleBootstrapResourceGate(t.Context(), Plaintext{ID: 0x0c, Context: uint32(102 + kind), Payload: payload}); err != nil {
+			t.Fatal("actual own bootstrap gate", kind, err)
+		}
+	}
+	for index, token := range []uint16{GeneratedTokenCharacterRoster, GeneratedTokenSummary} {
+		if err := s.handleGenerated(t.Context(), Plaintext{ID: MsgGeneratedRequest, Context: uint32(110 + index), Payload: binary.BigEndian.AppendUint16(nil, token)}); err != nil {
+			t.Fatal("ordinary generated builder", token, err)
+		}
+	}
+	done := make(chan error, 1)
+    s.outbound <- outboundBatch{done: done}
+    if err := <-done; err != nil { t.Fatal(err) }
+	after := f37ProtectedBootstrap(t, s.server.Store)
+	for key, value := range before {
+		if !reflect.DeepEqual(value, after[key]) {
+			t.Errorf("bootstrap changed protected %s; complete before/after retained in proof", key)
+		}
+	}
+	writer.mu.Lock()
+	rows := append([]outboundMessage(nil), writer.allMessages...)
+	writer.mu.Unlock()
+	proof := map[string]any{"id": "F37-selected-bootstrap066", "actual_C01f8": true, "actual_own_C0c_kinds": []int{0, 2},
+		"ordinary_roster_summary_builders": true, "protected_before": before, "protected_after": after,
+		"limit": "Offline real serializer/writer with dummy transport/crypto; no actual native receipt"}
+	var messages []map[string]any
+	for _, row := range rows {
+		messages = append(messages, map[string]any{"id": row.msgID, "context": row.context, "payload_hex": hex.EncodeToString(row.payload)})
+	}
+	proof["written_messages"] = messages
+	raw, err := json.MarshalIndent(proof, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(os.Getenv("F37_BOOTSTRAP_PROOF"), append(raw, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

@@ -1,0 +1,73 @@
+{
+  "status": "offline typed incomplete39128 state verified; helper not rerun",
+  "database_before_sha256": "d87aaaa28a47f3ebda2b60d6d00ef089643f119f69d530f300168e0b63aaa93b",
+  "database_after_sha256": "e1f00185007037151a536552db24b2c7d3e5724e06383824cca5e4db5eee1c57",
+  "helper_sha256": "c7af032f63059f3e0b5ea1cbe17d88cc0a67578d366797dc8f2e3479508f2431",
+  "exact_item": [
+    39128,
+    4234608307,
+    1,
+    "60000021f00091f7"
+  ],
+  "definition": {
+    "raw_kind": 39128,
+    "public_hash": 4234608307,
+    "name": "Queen's Ransom",
+    "objectives": [
+      {
+        "hash": 44495188,
+        "target": 1,
+        "selector": 909
+      }
+    ]
+  },
+  "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "changed_tables": [
+    {
+      "table": "character_inventory_state",
+      "before_rows": 1,
+      "after_rows": 1
+    },
+    {
+      "table": "item_talent_state",
+      "before_rows": 21,
+      "after_rows": 22
+    },
+    {
+      "table": "items",
+      "before_rows": 39,
+      "after_rows": 40
+    },
+    {
+      "table": "quest_progress",
+      "before_rows": 2,
+      "after_rows": 3
+    },
+    {
+      "table": "quest_progress_events",
+      "before_rows": 0,
+      "after_rows": 1
+    },
+    {
+      "table": "runtime_key_high_water",
+      "before_rows": 2,
+      "after_rows": 2
+    },
+    {
+      "table": "selected_item_references",
+      "before_rows": 39,
+      "after_rows": 40
+    }
+  ],
+  "limitation": "helper exit0 was checked; stdout was lost when subsequent read-only validation used the wrong column name; current state independently read without repeating helper",
+  "no_completion_or_reward": true
+}

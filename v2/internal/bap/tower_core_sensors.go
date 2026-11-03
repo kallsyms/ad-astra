@@ -150,7 +150,7 @@ func (s *Session) towerCoreSensorFeedback(req SelectedAccountRequest) ([]Selecte
 		if record.Sensor.Key == 0x40aebf90 && record.Sensor.Variant == 12 {
 			authority := initialPlayerSensorState(core.Join.Identity.CharacterKey)
 			live := record.PlayerState
-			authority.Core, authority.Adjustments, authority.Level = live.Core, live.Adjustments, live.Level
+			authority.Core, authority.Adjustments, authority.LevelMetric = live.Core, live.Adjustments, live.LevelMetric
 			authority.Unknown38, authority.Unknown39, authority.Unknown3A = live.Unknown38, live.Unknown39, live.Unknown3A
 			value, err := (PlayerSensorRecord{Authority: &authority}).marshal()
 			if err != nil {

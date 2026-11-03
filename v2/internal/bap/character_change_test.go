@@ -31,11 +31,22 @@ func TestChangeCharacterInvalidatesOwnedCachesWithoutDeletingInventory(t *testin
 	s := &Session{id: "change-test", role: "main", server: &Server{Store: store}, outbound: make(chan outboundBatch, 1)}
 	s.pendingDirectorStatus20, s.pendingDirector0068 = true, true
 	s.pendingDirectorStatus20Context, s.pendingDirector0068Context = 40, 41
+	if _, err := s.resourceActivity.selectActivity(towerActivity); err != nil {
+		t.Fatal(err)
+	}
+	generation := s.resourceActivity.Generation
 	if err := s.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 46, Payload: []byte{1, 0xf9, 0}}); err != nil {
 		t.Fatal(err)
 	}
 	if s.pendingDirectorStatus20 || s.pendingDirector0068 || s.pendingDirectorStatus20Context != 0 || s.pendingDirector0068Context != 0 {
 		t.Fatal("previous character left a pending Director reply")
+	}
+	if s.resourceActivity.Generation != generation || !s.resourceActivity.CharacterDeselected ||
+		s.resourceActivity.Selection != (DirectorSelection{}) || s.resourceActivity.Prepared || s.resourceActivity.AdmissionToken != 0 {
+		t.Fatal("character deselection reset its lease generation or retained admission")
+	}
+	if activity, _ := s.currentResourceActivity(); activity.ActivityIndex != -1 || activity.Unknown02 != -1 {
+		t.Fatal("deselected character retained an activity projection")
 	}
 	batch := <-s.outbound
 	if len(batch.messages) != 4 {
@@ -80,5 +91,9 @@ func TestChangeCharacterInvalidatesOwnedCachesWithoutDeletingInventory(t *testin
 	}
 	if err := s.selectCharacterByRuntimeKey(ctx, 0x200000000000dead); err == nil {
 		t.Fatal("stale selector silently selected a different character")
+	}
+	if _, err := s.resourceActivity.selectActivity(towerActivity); err != nil ||
+		s.resourceActivity.Generation != generation+1 || s.resourceActivity.CharacterDeselected {
+		t.Fatal("new Director selection reused its departed generation", err)
 	}
 }

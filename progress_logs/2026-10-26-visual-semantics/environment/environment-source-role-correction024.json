@@ -1,0 +1,135 @@
+{
+  "review_id": "environment-source-role-correction024",
+  "date": "2026-10-31",
+  "scope": "finite source-role classification only, no runtime, status promotion, inventory or ledger edit",
+  "direct_wire_leaves": [
+    {
+      "source_id": "sym_0615742dd253a86644e2e7fa",
+      "symbol": "bubbleReference.Ordinal",
+      "declaration": "v2/internal/bap/bubble.go:58",
+      "prior_operational_role": "required_forwarding_binding",
+      "proposed_role": "required_named_model_role_direct_wire_leaf",
+      "source_binding": [
+        "v2/internal/bap/bubble.go:64 writeBubbleReference",
+        "v2/internal/bap/world_authority.go:112 writeWorldReference"
+      ],
+      "visual_status": "held_unverified; no acceptance or new evidence",
+      "existing_case_ids": "environment::ENV.FIELD.bubbleReference.Ordinal"
+    },
+    {
+      "source_id": "sym_2503144073357406f13bbf4f",
+      "symbol": "bubbleReference.Hash",
+      "declaration": "v2/internal/bap/bubble.go:59",
+      "prior_operational_role": "required_forwarding_binding",
+      "proposed_role": "required_named_model_role_direct_wire_leaf",
+      "source_binding": [
+        "v2/internal/bap/bubble.go:64 writeBubbleReference",
+        "v2/internal/bap/world_authority.go:112 writeWorldReference"
+      ],
+      "visual_status": "held_unverified; no acceptance or new evidence",
+      "existing_case_ids": "environment::ENV.FIELD.bubbleReference.Hash"
+    },
+    {
+      "source_id": "sym_cfc0715df0e05f49427e882c",
+      "symbol": "bubbleReference.Index",
+      "declaration": "v2/internal/bap/bubble.go:60",
+      "prior_operational_role": "required_forwarding_binding",
+      "proposed_role": "required_named_model_role_direct_wire_leaf",
+      "source_binding": [
+        "v2/internal/bap/bubble.go:64 writeBubbleReference",
+        "v2/internal/bap/world_authority.go:112 writeWorldReference"
+      ],
+      "visual_status": "held_unverified; no acceptance or new evidence",
+      "existing_case_ids": "environment::ENV.FIELD.bubbleReference.Index"
+    },
+    {
+      "source_id": "sym_3ad531e4d74df1f72a3a57f0",
+      "symbol": "bubbleReference.Kind",
+      "declaration": "v2/internal/bap/bubble.go:61",
+      "prior_operational_role": "required_forwarding_binding",
+      "proposed_role": "required_named_model_role_direct_wire_leaf",
+      "source_binding": [
+        "v2/internal/bap/bubble.go:64 writeBubbleReference",
+        "v2/internal/bap/world_authority.go:112 writeWorldReference"
+      ],
+      "visual_status": "held_unverified; no acceptance or new evidence",
+      "existing_case_ids": "environment::ENV.FIELD.bubbleReference.Kind"
+    },
+    {
+      "source_id": "sym_723b06e4692384f207cf1ead",
+      "symbol": "bubbleReference.Mode",
+      "declaration": "v2/internal/bap/bubble.go:61",
+      "prior_operational_role": "required_forwarding_binding",
+      "proposed_role": "required_named_model_role_direct_wire_leaf",
+      "source_binding": [
+        "v2/internal/bap/bubble.go:64 writeBubbleReference",
+        "v2/internal/bap/world_authority.go:112 writeWorldReference"
+      ],
+      "visual_status": "held_unverified; no acceptance or new evidence",
+      "existing_case_ids": "environment::ENV.FIELD.bubbleReference.Mode"
+    },
+    {
+      "source_id": "sym_7736ba6645a9c05afc8a82b4",
+      "symbol": "WorldLoadReference.Index",
+      "declaration": "v2/internal/bap/world_load_state.go:33",
+      "prior_operational_role": "required_forwarding_binding",
+      "proposed_role": "required_named_model_role_direct_wire_leaf",
+      "source_binding": [
+        "v2/internal/bap/world_load_state.go:37 WorldLoadReference.write",
+        "v2/internal/bap/world_load_state.go:59 WorldSliceTransitionState.write",
+        "v2/internal/bap/world_load_state.go:104 MembershipLoadState.write"
+      ],
+      "visual_status": "held_unverified; no acceptance or new evidence",
+      "existing_case_ids": "environment::ENV.FIELD.WorldLoadReference.Index"
+    },
+    {
+      "source_id": "sym_fc5f5cb3a2c4bf23ea2089e1",
+      "symbol": "WorldLoadReference.Hash",
+      "declaration": "v2/internal/bap/world_load_state.go:34",
+      "prior_operational_role": "required_forwarding_binding",
+      "proposed_role": "required_named_model_role_direct_wire_leaf",
+      "source_binding": [
+        "v2/internal/bap/world_load_state.go:37 WorldLoadReference.write",
+        "v2/internal/bap/world_load_state.go:59 WorldSliceTransitionState.write",
+        "v2/internal/bap/world_load_state.go:104 MembershipLoadState.write"
+      ],
+      "visual_status": "held_unverified; no acceptance or new evidence",
+      "existing_case_ids": "environment::ENV.FIELD.WorldLoadReference.Hash"
+    }
+  ],
+  "dispatcher_constants": [
+    {
+      "source_id": "sym_0d579c4165adbf0c6716be5b",
+      "symbol": "GeneratedTokenSummary",
+      "declaration": "v2/internal/bap/generated.go:12",
+      "role": "named_generated_request_discriminant_routes_to_typed_summary_producer",
+      "source_binding": [
+        "v2/internal/bap/generated.go constants",
+        "v2/internal/bap/generated_responses.go generatedCompletionMessage",
+        "v2/internal/bap/generated_responses.go generatedSummaryState"
+      ],
+      "target": "environment::ENV.FIELD.GeneratedSummaryState.UnlockFlags",
+      "visual_status": "global_summary_producer_context_remains_not_run; no history/discovery alias reuse"
+    },
+    {
+      "source_id": "sym_4cacb40bca922f0ed5e4b033",
+      "symbol": "GeneratedTokenProfileGate",
+      "declaration": "v2/internal/bap/generated.go:14",
+      "role": "named_generated_request_discriminant_routes_to_typed_summary_producer",
+      "source_binding": [
+        "v2/internal/bap/generated.go constants",
+        "v2/internal/bap/generated_responses.go generatedCompletionMessage",
+        "v2/internal/bap/generated_responses.go generatedSummaryState"
+      ],
+      "target": "environment::ENV.FIELD.GeneratedSummaryState.UnlockFlags",
+      "visual_status": "global_summary_producer_context_remains_not_run; no history/discovery alias reuse"
+    }
+  ],
+  "namespace_limits": [
+    "bubbleReference.Ordinal is biased10-bit ordinal; bubbleReference.Index is biased32-bit index. Neither automatically aliases WorldLoadReference.Index, a distinct biased10-bit leaf in schema80800e0a.",
+    "bubbleReference.Hash and WorldLoadReference.Hash are distinct declared leaves/recipient records despite common u32 encoding.",
+    "Kind and Mode are separately emitted biased2-bit leaves. Their current names do not establish a native enum/domain meaning.",
+    "The global-summary UnlockFlags vector remains separate from accepted character/legacy discovery-history producers; a shared native merged table is not route equivalence."
+  ],
+  "source_observation": "Both bubble serializers directly emit Ordinal,Hash,Index,Kind,Mode. The richer worldReference serializer then emits Extra and Peer presence; the reference-only serializer writes those presences false. These are not serialization-free convenience aliases."
+}

@@ -1,0 +1,99 @@
+{
+  "id": "independent-one-shot-source-reader-review290",
+  "case_id": "presentation::SequenceSensorState.Source",
+  "source_ids": [
+    "sym_562cd7485e6c1c92514385b4"
+  ],
+  "scope": "Finite source913 and frozen helper915/control919 correction; original794/795/914/918 retained. CPU-only read-only source review, no runtime or field/result promotion.",
+  "verdict": "CLEAR for the exact one-shot created-entity/current-direct-transform readiness scope. Both inherited mistaken eligibility guards are corrected;11 focused controls independently pass. No new runtime gate or permission is created by this review.",
+  "validated_native_contract": [
+    "Canonical ELF21 spans independently match actual ELF64 BE PT_LOAD VA\u2192file offsets, bytes and SHA; new92-byte descriptor independently matches176ea18740281b69e81d4b2d99d9e928f86dff9d9b79e6270df813b198c038e9/header[92,445ab4f9,811c9dc5]. Three current producer hashes match913.",
+    "005f9760/70 construct r24=811c9dc5.005f9988 initializes event+10=-1. Exact descriptor+8 equality at005f99cc/d0/d8 takes005f9a00\u2192005f34e0 and bypasses005f99f8 persistent-handle store. An absent persistent handle is expected here, not generic evidence that an emitter never existed.",
+    "Authored input type0 invokes005e8f70, which copies001b3d20 side-table result into source+c at005e908c and unconditionally sets constructed source type2 at005e9094/98. Authored event kind2, authored input type0 and converter source type2 are distinct enum roles.",
+    "Independently computed signed lis/addic table address0132<<16 + sign16(b6d0)=0131b6d0; entry2 at0131b6d8 is005eb4a8. Type2 source+c=-1 takes005eb588 and copies entity+A0/B0 directly; a present link selects another transform path and remains refused by this narrow reader."
+  ],
+  "guard_corrections": [
+    {
+      "old": "794 required every event+10 audio handle to be nonabsent.",
+      "corrected": "914/915 admit expectedFFFFFFFF only for fixed809d99ce descriptor header92/event445ab4f9/sentinel811c9dc5. Foreign descriptor or unexpected retained handle refuses; existing child/entity full-token/owner/Source/context/process guards remain.",
+      "limit": "No blanket absent-handle allowance and no dispatch/firing/playback inference from expectedFFFFFFFF."
+    },
+    {
+      "old": "914 retained optional entity+7c cache initialization as an extra prerequisite after selecting the direct type2/link=-1 route.",
+      "corrected": "915 removes that optional lookup; keeps its index diagnostic, requires finite actualA0/B0 vectors and current side-table link=-1.",
+      "native_reason": "001489ec can returnfalse for absent cache[3], yet005e9094/98 still sets type2. The direct005eb588 converter branch bypasses that cache.",
+      "verification": "Independent919 positive uninitialized_optional_cache qualifies; late mutation of full entity+c after the B0 read still fails final metadata reread."
+    }
+  ],
+  "actual_independent_controls": {
+    "command": "python3 progress_logs/2026-10-26-visual-semantics/presentation/P39-one-shot-controls919.py",
+    "passed": 11,
+    "positive_cases": [
+      "healthy",
+      "uninitialized_optional_cache"
+    ],
+    "negative_cases": [
+      "foreign_entity_generation",
+      "unexpected_persistent_handle",
+      "foreign_descriptor_sentinel",
+      "linked_transform_source",
+      "nonfinite_entity_input",
+      "foreign_Source",
+      "misaligned_source",
+      "null_event_node",
+      "emitter_generation_drift"
+    ],
+    "actual_main_exercised": true,
+    "synthetic_PINE_image_only_no_live_execution": true
+  },
+  "exact_inference_limits": [
+    "Current01a203e4 side-table sampling is present constructor/converter eligibility, not a read of the ephemeral source+c pack used during the historical dispatch. Source913 and helper915 explicitly retain this distinction.",
+    "Old903 four child/header-generation observations stopped at the mistaken persistent-handle guard before entity/link/position reads. They are not retroactively qualified emitter-position or actual firing observations. Earlier failures remain immutable.",
+    "Child state2 alone does not establish the event fired. Exact event phase/scheduling/counter and the owner-declared full20s recording window remain a separate live-design prerequisite; no claim from this readiness correction.",
+    "No Wwise instance lifetime, final mixer state, duration, audible direction/effect, absence or Source225 visual grade follows from a source branch or pointer snapshot. Zero acoustic landmarks in853/903 are not audio absence.",
+    "Source/reference, descriptor, full child/entity generation, process/selected owner, current map and actual transform branch are distinct fences. No generic guard, unknown linked transform or source/domain equivalence is relaxed."
+  ],
+  "evidence_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-one-shot-source913.json",
+      "sha256": "789c405b918e996cd8d82ff42592d9ea59e064d6ea8b725bea1e60cd99a6ce2c",
+      "bytes": 31977
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-source-readiness915.py",
+      "sha256": "787a765377129e4fb4c9e4e9144fa86273bb93d3efe6ca5bd9e573a4834e43d8",
+      "bytes": 14736
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-one-shot-controls919.py",
+      "sha256": "5e90407b15b618ad2ca64da833814d0966cf2dbec599add36347531c0e0cf2a0",
+      "bytes": 6694
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-source-readiness914.py",
+      "sha256": "4a2b6e53092f056fa2fdb93993e86eee6281dbb568c9f4b6ae4f3bf03ea4c445",
+      "bytes": 15290
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-one-shot-controls918.py",
+      "sha256": "306d5eb68c8b17cca57feb22095101e935a3c3b56b9e097126584057589f475b",
+      "bytes": 6451
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-source-readiness794.py",
+      "sha256": "4d56a2871acaeb478f8e01685ae91ca9e00b51a97a70edef6e00796e19818215",
+      "bytes": 13670
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-source-emitter795.json",
+      "sha256": "2e45d338f0fee03024b9359ef785a3fdf5d0ad296bde2b07085fa3276871280d",
+      "bytes": 24507
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-source225-784/809d99ce_ref-8080080a_type-10_subtype-00.bin",
+      "sha256": "176ea18740281b69e81d4b2d99d9e928f86dff9d9b79e6270df813b198c038e9",
+      "bytes": 92
+    }
+  ],
+  "unchanged": "No shared source, inventory, root ledger, field status, native/client/profile or runtime control modified by reviewer."
+}

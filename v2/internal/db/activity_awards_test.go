@@ -163,6 +163,9 @@ func TestDeferredActivityAwardDelivery(t *testing.T) {
 	if _, _, err = s.ApplyActivityAward(ctx, award); err != nil {
 		t.Fatal(err)
 	}
+	if history := discoveryHistoryForTest(t, s, c.ID); history[615] != investment.HistoryFalse {
+		t.Fatal("pending Results item discovered Primary before delivery")
+	}
 	// An unrelated grant rebuilds membership; it must not pull pending loot
 	// out of the results bucket before Continue.
 	_, err = s.GrantItem(ctx, GrantItemInput{OwnerAccountID: a.ID, CharacterID: c.ID, RuntimeKeyHex: "60000019f0000999", RawBAPKind: 0x87ee, Bucket: "primary", Container: "backpack", StackCount: 1})
@@ -367,6 +370,17 @@ func TestActivityDeliveryEquipsOnlyEmptyBuckets(t *testing.T) {
 			if _, _, err = s.ApplyActivityAward(ctx, award); err != nil {
 				t.Fatal(err)
 			}
+			discovery, known := investment.InventoryDiscoveryFlag(investment.BucketHash("ship"))
+			if !known {
+				t.Fatal("installed ship discovery binding missing")
+			}
+			wantHistory := investment.HistoryFalse
+			if occupied {
+				wantHistory = investment.HistoryTrue
+			}
+			if history := discoveryHistoryForTest(t, s, c.ID); history[discovery.SourceSlot] != wantHistory {
+				t.Fatal("pending award changed discovery before delivery")
+			}
 			slot := 123
 			if occupied {
 				slot++
@@ -375,6 +389,9 @@ func TestActivityDeliveryEquipsOnlyEmptyBuckets(t *testing.T) {
 			ref.Slot = slot
 			if _, err = s.DeliverActivityAward(ctx, "ship", "complete", c.ID, []SelectedItemReferenceInput{ref}); err != nil {
 				t.Fatal(err)
+			}
+			if history := discoveryHistoryForTest(t, s, c.ID); history[discovery.SourceSlot] != investment.HistoryTrue {
+				t.Fatal("actual delivery did not complete discovery")
 			}
 			got, err := s.ItemByRuntimeKey(ctx, key)
 			want := "equipped"

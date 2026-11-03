@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "actual_source_sha256": "5731436120247cb7aab06989a2cd651c2a82762ac2fde8b7c8fbf09cd215bfa4",
+  "samples": 3,
+  "raw_contacts": [
+    845581056
+  ],
+  "coherent": true,
+  "storage_addresses": [
+    845721648,
+    845720832,
+    845721360
+  ],
+  "negative_cases": [
+    "physical-handle",
+    "raw-entry",
+    "count",
+    "source-pair"
+  ],
+  "limit": "Exact separately captured raw list is joined to each coherent metadata snapshot. Only contact-data allocation/recheck address is excluded. Count, entries and every source/physical identity remain held. No Guardian membership interpretation.",
+  "first_replay_failure": "Actual raw entries were a sibling of volume snapshots in the original collection; the first test lookup refused before treatment. Corrected exact shape join, no native change."
+}

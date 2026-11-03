@@ -1,0 +1,41 @@
+{
+  "status": "focused_tests_passed_built",
+  "source_baseline_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "baseline_file_count_checked": 3489,
+  "changed_baseline_files": [
+    {
+      "path": "v2/internal/bap/server.go",
+      "baseline_sha256": "652f4e67e8272882e7ff1860053aa90e4e12f877c0637455e3d9a23d467b105c",
+      "variant_sha256": "82a3a1308ef307d2309c20b110d40b3529c8711de83315ef014912479e8b486c"
+    }
+  ],
+  "private_source_files": {
+    "v2/internal/bap/server.go": "82a3a1308ef307d2309c20b110d40b3529c8711de83315ef014912479e8b486c",
+    "v2/internal/bap/visual_semantics_probe_fixture.go": "37b1e3d6bbf586f852bd53a7fd5a7e9463e1d969ced10a71767ac2b5d9068809",
+    "v2/internal/bap/visual_semantics_actor_cold_fixture.go": "d296f6d638958d17a5bca81fa972fd2b512a62e5e660f79aee417c580e87f3be",
+    "v2/internal/bap/visual_semantics_actor_cold_fixture_test.go": "cef85495afb80650596cccbf5c5cac93bee73da2173afef38aaf12384c772f0a",
+    "v2/internal/bap/visual_semantics_encounter_fixture.go": "facef9de68428490cd11d52be648bea82d7fd60fe1be1998c1a098a61b89d3ad",
+    "v2/internal/bap/visual_semantics_encounter_fixture_test.go": "fe261914e7fd77c4fe03eae18f4c3e260977d7ad225cd8fbc44ee316a9ad28e1"
+  },
+  "binary_sha256": "ce10f4196c0c0ac793fce7ef61e77af5a91746673cd62012cfa49f851bd43ffa",
+  "binary_bytes": 162546819,
+  "tests": {
+    "command": "GOTOOLCHAIN=go1.26.3 GOMAXPROCS=2 go test -p 2 ./v2/internal/bap -run TestVisualEncounter -count=1",
+    "result": "passed",
+    "package_seconds": 1.272,
+    "scope": [
+      "arbitrary effect rejected",
+      "enabled existing fixed actor rejected",
+      "nonzero parent quota rejected",
+      "read-only preparation does not mutate authority",
+      "own actor staging retains unchanged objective anchor",
+      "changed objective anchor rejected"
+    ]
+  },
+  "build": "GOTOOLCHAIN=go1.26.3 GOMAXPROCS=2 go build -p 2 ./v2/cmd/d1-v2-server",
+  "fixture_effect": "encounter.activate/devils_lair_refinery_1c",
+  "fixture_command_count": 10,
+  "cold_actor_action": "retired and rejected before mutation",
+  "game_snapshot": "No game event is dispatched. Whole snapshot before/after and hashes must be equal; no snapshot write-back or fake sensed/completion state.",
+  "publication": "Normal source effects, typed model codecs and projector; exact session/admission/current/epoch/occurrence plus unchanged out-of-set objective anchor at actual writer boundary."
+}

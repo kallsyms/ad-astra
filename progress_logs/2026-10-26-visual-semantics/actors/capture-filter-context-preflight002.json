@@ -1,0 +1,120 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "case": "same-handles-coherent-relocation",
+      "qualified": true
+    },
+    {
+      "case": "namespace",
+      "qualified": false,
+      "refusal": "current Moon registry/source span changed"
+    },
+    {
+      "case": "source-span",
+      "qualified": false,
+      "refusal": "current Moon registry/source span changed"
+    },
+    {
+      "case": "source-full-handle",
+      "qualified": false,
+      "refusal": "Moon Filter full source pair changed; no replacement traversal"
+    },
+    {
+      "case": "source-adjustment",
+      "qualified": false,
+      "refusal": "Moon Filter full source pair changed; no replacement traversal"
+    },
+    {
+      "case": "controller-full-handle",
+      "qualified": false,
+      "refusal": "Moon Filter controller handle changed; no replacement traversal"
+    },
+    {
+      "case": "resource-class",
+      "qualified": false,
+      "refusal": "Moon Filter source/full reference changed"
+    },
+    {
+      "case": "sensor-schema",
+      "qualified": false,
+      "refusal": "Moon Filter source/full reference changed"
+    },
+    {
+      "case": "map-slice",
+      "qualified": false,
+      "refusal": "Moon Filter source/full reference changed"
+    },
+    {
+      "case": "absent-B-refuses-before-resolve",
+      "qualified": false
+    },
+    {
+      "case": "sensor-schema-after-read",
+      "qualified": false,
+      "actual_rejected_tail": {
+        "pair": [
+          1073741858,
+          0,
+          0
+        ],
+        "allocation": {
+          "address": 1646264320,
+          "handle": 1073741858
+        },
+        "linked": {
+          "address": 1663041536,
+          "handle": 1342177314
+        },
+        "header": [
+          2161500386,
+          512,
+          2155882320
+        ],
+        "sensor_handle": 1342177314,
+        "sensor_header": [
+          622926557,
+          553648354,
+          4294967295,
+          2155874129
+        ],
+        "map_slice": 1
+      }
+    },
+    {
+      "case": "map-after-read",
+      "qualified": false,
+      "actual_rejected_tail": {
+        "pair": [
+          1073741858,
+          0,
+          0
+        ],
+        "allocation": {
+          "address": 1646264320,
+          "handle": 1073741858
+        },
+        "linked": {
+          "address": 1663041536,
+          "handle": 1342177314
+        },
+        "header": [
+          2161500386,
+          512,
+          2155882320
+        ],
+        "sensor_handle": 1342177314,
+        "sensor_header": [
+          622926557,
+          553648354,
+          4294967295,
+          2155874128
+        ],
+        "map_slice": 2
+      }
+    }
+  ],
+  "context_sha256": "b1604579ac921ba985640e244d0c847e6ecba09a6122a2098a97a7d2fb219a1f",
+  "test_sha256": "db7d37dc4afcd1cd4dda20c1fde7e8d9427ed0eabae756ac95388ea54862d759",
+  "limit": "Offline native registry/resource integration only; no new live allocation or eligibility claim."
+}

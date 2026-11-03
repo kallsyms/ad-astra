@@ -1,0 +1,312 @@
+package bap
+
+// Private, exact-site experiment. The ordinary Moon event creates the objective;
+// this adapter changes only its first waypoint map during the natural Deploy.
+// Publication/retention follows actors/private-public-capture-fixture.go.txt.
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"time"
+)
+
+const visualPublicMapSite = "moon_world/1/25211add/pf_event_countdown_dropship[0]"
+
+var visualPublicMapKey = StorySensorKey{0x25211add, 32, 0}
+var visualPublicMapObject = StorySensorKey{0x25211add, 4, 41}
+var visualPublicMapFilter = StorySensorKey{0x25211add, 33, 222}
+
+type visualPublicMapParameters struct {
+	Occurrence       uint32 `json:"occurrence"`
+	ObjectGeneration int32  `json:"object_generation"`
+	CharacterKey     string `json:"character_key_hex"`
+	ExpectedMap      *int32 `json:"expected_map"`
+}
+
+type visualPublicMapBaseline struct {
+	Session       *Session
+	Core          *selectedAccountCore
+	Activity      *activityInstance
+	World         *publicWorldState
+	Event         *patrolPublicEvent
+	Generation    uint64
+	CharacterKey  uint64
+	Epoch         byte
+	Current       json.RawMessage
+	Occurrence    uint32
+	Object        int32
+	Players       ObjectivePlayerMask
+	EventDeadline int64
+	CapturedAt    int64
+	ObjectState   json.RawMessage
+	Filter        json.RawMessage
+	Original      json.RawMessage
+	Positive      json.RawMessage
+	Last          json.RawMessage
+	Blocked       bool
+}
+
+type visualPublicMapGuard struct {
+	Baseline *visualPublicMapBaseline
+	Expected json.RawMessage
+	Deadline int64
+}
+
+// Session.mu is held at preparation and the existing writer boundary. Activity.mu
+// remains held through the whole write, matching the ordinary event publisher.
+func (guard visualPublicMapGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	b := guard.Baseline
+	now := time.Now().UnixMilli()
+	if b == nil || b.Blocked || session == nil || core == nil || b.Activity == nil || b.World == nil || b.Event == nil ||
+		session != b.Session || core != b.Core || session.selectedCore != core ||
+		session.closed.Load() || session.resourceJoinGeneration != b.Generation || core.PeerWithdrawn ||
+		core.PlayerCharacterKey == 0 || core.PlayerCharacterKey != b.CharacterKey ||
+		!core.Published || !core.ClientSceneInitialized || core.Role != SelectedAccountCurrentWorldStream ||
+		core.MissionPublishing || core.Catalog != "moon_world" || core.PublicWorld != b.World || b.Activity.retired ||
+		b.Activity.publicEvents == nil || now >= guard.Deadline || now-b.CapturedAt >= 45000 {
+		return errStoryPublicationScope
+	}
+	reference, committed := core.auxiliarySceneReference(nil)
+	current, err := json.Marshal(reference)
+	wire := session.restorationWire()
+	if !committed || reference == nil || reference.Index != 8 || reference.Hash != EmptyDefinitionHash || err != nil || !bytes.Equal(current, b.Current) ||
+		wire.sensorEpoch != b.Epoch || wire.pendingScene != nil || wire.handoff && !wire.purgeReceived {
+		return errStoryPublicationScope
+	}
+	event := b.Activity.publicEvents.Events[8]
+	if event != b.Event || event.owner != core || event.Occurrence != b.Occurrence ||
+		event.SiteID != visualPublicMapSite || event.Phase != publicEventDeploy || event.Wave != -1 ||
+		event.Percent != 0 || event.ProgressMillis != 0 || event.Participated || event.Rewarded ||
+		event.Deadline != b.EventDeadline || now >= event.Deadline || event.Pending || event.publication != nil ||
+		event.published != core || event.publishedPhase != publicEventDeploy || event.publishedWave != -1 ||
+		event.publishedPlayers != b.Players || core.localObjectivePlayerMask() != b.Players {
+		return errStoryPublicationScope
+	}
+	b.World.mu.Lock()
+	owned := b.World.Scenes[8] != nil && b.World.Owners[8].matches(session, core)
+	b.World.mu.Unlock()
+	if !owned {
+		return errStoryPublicationScope
+	}
+	objective, ok := core.MissionAuthority[visualPublicMapKey].(PlayerObjectiveState)
+	progressSource := SensorReference{0x25211add, 4, 41}
+	if !ok || objective.Phase != 3 || objective.ProgressSource == nil || *objective.ProgressSource != progressSource ||
+		objective.PlayerMask == nil || *objective.PlayerMask != b.Players || objective.Waypoints == nil {
+		return errStoryPublicationScope
+	}
+	point := objective.Waypoints[0]
+	if point.Kind != 8 || point.Source != nullSensorReference() || point.Target != progressSource ||
+		point.Position != [3]float32{-297.29290771484375, -359.6213073730469, -0.5} || point.MapBubble != 1 && point.MapBubble != 2 {
+		return errStoryPublicationScope
+	}
+	authority, err := json.Marshal(objective)
+	objectState, objectErr := json.Marshal(core.MissionAuthority[visualPublicMapObject])
+	filter, filterErr := json.Marshal(core.MissionAuthority[visualPublicMapFilter])
+	object, valid := core.Senses[visualPublicMapObject].ObjectState()
+	if err != nil || objectErr != nil || filterErr != nil || !bytes.Equal(authority, guard.Expected) ||
+		!bytes.Equal(objectState, b.ObjectState) || !bytes.Equal(filter, b.Filter) ||
+		!valid || !object.HasLiveEntity || object.Generation != b.Object {
+		return errStoryPublicationScope
+	}
+	return nil
+}
+
+func (fixture *visualProbeFixture) applyPublicMap(request visualSemanticsProbeRequest) (any, error) {
+	if request.Scope != "activity" || request.ExpectedSessionID == "" || request.BaselineID == "" ||
+		request.Catalog != "moon_world" || request.Registry != visualPublicMapKey.Key || request.Family != 32 ||
+		request.SensorName != "pf_event_countdown_dropship[0].pf_preset.po_event_countdown" {
+		return nil, fmt.Errorf("public map requires the exact owned Moon objective and baseline")
+	}
+	for _, source := range fixture.Registry.sessionsForRole("activity") {
+		if source.id != request.ExpectedSessionID {
+			continue
+		}
+		main := source.associatedMain()
+		if main == nil {
+			return nil, fmt.Errorf("public map has no authenticated main owner")
+		}
+		activity := main.missionInstance()
+		if activity == nil || activity.kind != "moon-patrol" {
+			return nil, fmt.Errorf("public map lacks the owned Moon launch")
+		}
+		activity.mu.Lock()
+		defer activity.mu.Unlock()
+		unlock, err := source.lockDestinationAdmission(SelectedAccountRequest{ServiceToken: source.serviceToken})
+		if err != nil {
+			return nil, err
+		}
+		return fixture.applyPublicMapLocked(request, activity, source, unlock)
+	}
+	return nil, errVisualProbePending
+}
+
+func (fixture *visualProbeFixture) applyPublicMapLocked(request visualSemanticsProbeRequest, activity *activityInstance, source *Session, unlock func()) (any, error) {
+	locked := true
+	defer func() {
+		if locked {
+			unlock()
+		}
+	}()
+	if len(request.SetupState) != 0 || request.Action != "publish" && (request.Field != "" || len(request.Value) != 0) {
+		return nil, fmt.Errorf("public map refuses unused setup or patch fields")
+	}
+	var parameters visualPublicMapParameters
+	if err := visualProbeDecode(request.Parameters, &parameters); err != nil {
+		return nil, err
+	}
+	core := source.selectedCore
+	if core == nil || core.PublicWorld == nil || activity.publicEvents == nil {
+		return nil, errVisualProbePending
+	}
+	if parameters.ExpectedMap == nil || parameters.CharacterKey != fmt.Sprintf("%016x", core.PlayerCharacterKey) ||
+		parameters.ObjectGeneration <= 0 || parameters.Occurrence == 0 {
+		return nil, fmt.Errorf("expected character, occurrence, generation and map are required")
+	}
+	event := activity.publicEvents.Events[8]
+	if event == nil || parameters.Occurrence != event.Occurrence {
+		return nil, fmt.Errorf("event occurrence changed")
+	}
+	before, err := json.Marshal(core.MissionAuthority[visualPublicMapKey])
+	if err != nil {
+		return nil, err
+	}
+	var state PlayerObjectiveState
+	if err := visualProbeDecode(before, &state); err != nil {
+		return nil, err
+	}
+	if state.Waypoints == nil || state.Waypoints[0].MapBubble != *parameters.ExpectedMap {
+		return nil, fmt.Errorf("objective expected map changed")
+	}
+	if fixture.PublicMaps == nil {
+		fixture.PublicMaps = map[string]*visualPublicMapBaseline{}
+	}
+	baseline := fixture.PublicMaps[request.BaselineID]
+	if request.Action == "capture" {
+		if baseline != nil || *parameters.ExpectedMap != 1 || event.Deadline-time.Now().UnixMilli() < 30000 {
+			return nil, fmt.Errorf("capture requires fresh original map1 with at least30s remaining")
+		}
+		reference, committed := core.auxiliarySceneReference(nil)
+		if !committed || reference == nil {
+			return nil, errVisualProbePending
+		}
+		current, _ := json.Marshal(reference)
+		object, ok := core.MissionAuthority[visualPublicMapObject].(ObjectInitialState)
+		if !ok || !object.Enabled || object.Generation != parameters.ObjectGeneration || len(object.Arguments) != 2 ||
+			object.Arguments[0].Filter == nil || object.Arguments[1].Capture == nil {
+			return nil, fmt.Errorf("capture lacks ordinary live Deploy object authority")
+		}
+		interaction, capture := object.Arguments[0].Filter, object.Arguments[1].Capture
+		if interaction.Field0 != ObjectFilterRequireExternal || interaction.Reference == nil ||
+			*interaction.Reference != visualPublicMapFilter || interaction.Field2 != int32(event.Occurrence) || interaction.Field3 ||
+			capture.Revision != int32(event.Occurrence) || capture.ResetRevision != int32(event.Occurrence*2) ||
+			!capture.HoldReset || capture.Filter == nil || *capture.Filter != visualPublicMapFilter || capture.Unknown0C != 0 {
+			return nil, fmt.Errorf("capture object differs from ordinary Deploy source")
+		}
+		objectState, _ := json.Marshal(object)
+		filter, _ := json.Marshal(core.MissionAuthority[visualPublicMapFilter])
+		expectedFilter, _ := json.Marshal(ObjectFilterState{Predicates: []ObjectFilterPredicate{PlayerFilterPredicate{Operation: ObjectFilterInclude}}})
+		if !bytes.Equal(filter, expectedFilter) {
+			return nil, fmt.Errorf("capture filter differs from ordinary player predicate")
+		}
+		baseline = &visualPublicMapBaseline{Session: source, Core: core, Activity: activity, World: core.PublicWorld,
+			Event: event, Generation: source.resourceJoinGeneration, CharacterKey: core.PlayerCharacterKey,
+			Epoch: source.restorationWire().sensorEpoch, Current: current, Occurrence: event.Occurrence,
+			Object: parameters.ObjectGeneration, Players: core.localObjectivePlayerMask(), EventDeadline: event.Deadline,
+			CapturedAt: time.Now().UnixMilli(), ObjectState: objectState, Filter: filter, Original: before, Last: before}
+	}
+	guard := visualPublicMapGuard{Baseline: baseline, Expected: before, Deadline: request.DeadlineUnixMilli}
+	if err := guard.validateStoryPublication(source, core); err != nil {
+		return nil, err
+	}
+	if !bytes.Equal(before, baseline.Last) || parameters.ObjectGeneration != baseline.Object {
+		return nil, fmt.Errorf("authority changed outside the preceding successful write")
+	}
+	result := map[string]any{"session_id": source.id, "activity": activity.id, "occurrence": event.Occurrence,
+		"character_key_hex": parameters.CharacterKey, "generation": source.resourceJoinGeneration,
+		"object_generation": baseline.Object, "current": baseline.Current, "epoch": baseline.Epoch,
+		"event_deadline": event.Deadline, "before": json.RawMessage(before), "original": baseline.Original}
+	if request.Action == "capture" {
+		fixture.PublicMaps[request.BaselineID] = baseline
+		return result, nil
+	}
+	switch request.Action {
+	case "publish":
+		var mapBubble int32
+		if request.Field != "/Waypoints/0/MapBubble" || visualProbeDecode(request.Value, &mapBubble) != nil ||
+			mapBubble != 1 && mapBubble != 2 {
+			return nil, fmt.Errorf("public map may change only first MapBubble to1 or2")
+		}
+		state.Waypoints[0].MapBubble = mapBubble
+	case "restore_positive", "restore_original":
+		captured := baseline.Original
+		if request.Action == "restore_positive" {
+			captured = baseline.Positive
+		}
+		if len(captured) == 0 {
+			return nil, fmt.Errorf("requested captured restore does not exist")
+		}
+		if err := visualProbeDecode(captured, &state); err != nil {
+			return nil, err
+		}
+	default:
+		return nil, fmt.Errorf("unsupported public map action")
+	}
+	source.towerBubble.advanceSensorClock(time.Now())
+	preparation := core.prepareMissionCommands()
+	if _, err := preparation.apply(visualPublicMapKey, state, false, source.towerBubble.sensorSequence); err != nil {
+		return nil, err
+	}
+	prepared := preparation.changed[visualPublicMapKey]
+	after, err := json.Marshal(prepared)
+	if err != nil {
+		return nil, err
+	}
+	requested, _ := json.Marshal(state)
+	if !bytes.Equal(after, requested) {
+		return nil, fmt.Errorf("ordinary preparation changed an uncontrolled objective field")
+	}
+	worldReceipt, err := source.preparePublicMissionAuthority(core, map[StorySensorKey]missionSensorState{visualPublicMapKey: prepared})
+	if err != nil {
+		return nil, err
+	}
+	preparation.commitWithDeferredWorld(core, map[StorySensorKey]bool{visualPublicMapKey: true})
+	rows, err := source.destinationFeedbackRowsLocked(source.serviceToken, map[StorySensorKey]int32{visualPublicMapKey: 8}, false)
+	if err != nil || len(rows) != 1 {
+		baseline.Blocked = true
+		return result, fmt.Errorf("map publication did not produce one ordinary S05 row: %w", err)
+	}
+	guard.Expected = after
+	clock, _ := core.publicationGameplayClock()
+	receipt := &missionPublicationReceipt{core: core, generation: source.resourceJoinGeneration,
+		clock: clock, worldAuthority: worldReceipt, guards: []storyPublicationGuard{guard}}
+	rows[0].missionPublication = receipt
+	result["requested"], result["prepared"], result["rows"] = state, json.RawMessage(after), rows
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "result": result})
+	unlock()
+	locked = false
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := source.sendSelectedAccountResponsesAndWait(ctx, rows); err != nil {
+		receipt.retired.Store(true)
+		baseline.Blocked = true
+		return result, err
+	}
+	source.mu.Lock()
+	defer source.mu.Unlock()
+	if !receipt.written.Load() {
+		baseline.Blocked = true
+		return result, fmt.Errorf("map whole-write receipt did not commit")
+	}
+	if err := guard.validateStoryPublication(source, core); err != nil {
+		baseline.Blocked = true
+		return result, err
+	}
+	baseline.Last = after
+	if baseline.Positive == nil && state.Waypoints[0].MapBubble == 2 {
+		baseline.Positive = append(json.RawMessage(nil), after...)
+	}
+	result["committed"] = core.MissionAuthority[visualPublicMapKey]
+	return result, nil
+}

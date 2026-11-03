@@ -1,0 +1,34 @@
+{
+  "observed_utc": "2026-10-27T02:03:11.913458+00:00",
+  "host": "a7950x",
+  "lane": "equipment",
+  "client": "d1-visual-semantics-equipment-20261026-client",
+  "pid": 41157,
+  "mode": "read-only; no config/process mutation",
+  "owned_profile": "/run/client/rpcs3",
+  "config_audio_renderer_yaml_type": "null (PyYAML None), not a scalar enum string",
+  "owned_custom_configs": [],
+  "actual_executable": "/run/bin/rpcn34/rpcs3",
+  "actual_runtime_log_evidence": "cellAudio Thread repeatedly reports cellAudio initializing. Backend: Cubeb, then default-device failure. This is the selected backend, not only UI enumeration.",
+  "valid_enum_string": "Null",
+  "valid_yaml_example": "Audio:\n  Renderer: \"Null\"\n",
+  "source_evidence": [
+    "rpcs3/Emu/system_config.h:251 audio_renderer default Cubeb",
+    "rpcs3/Emu/system_config_types.cpp:128 null enum string Null",
+    "Utilities/Config.cpp:650 scalar decode uses YAML::convert<string>",
+    "3rdparty/yaml-cpp/yaml-cpp/include/yaml-cpp/node/convert.h:73 rejects non-scalar values",
+    "rpcs3/main_application.cpp:228 get_audio selects NullAudioBackend",
+    "rpcs3/Emu/Cell/Modules/cellAudio.cpp:72 reports actual selected backend"
+  ],
+  "qualified_runtime_source_hashes": {
+    "Utilities/Config.cpp": "b37a09d1eb5a3f6c0f524ced67ad08e85bf6a05321346893c2ad06bfc28374d2",
+    "rpcs3/Emu/system_config_types.cpp": "5777f3ce000468fdd47294871d376a3d6151ba8e771e93bb68cb7cf9a513bef0",
+    "rpcs3/Emu/system_config.h": "85c794137e9e3a280d98995fcf3dba834a5b86b4c8468aaf05cc33ed3cf4b4d3"
+  },
+  "recommendation": "At owner-controlled stopped boundary only, preserve profile then use quoted enum string and verify actual Backend: Null in a fresh log.",
+  "limits": [
+    "No native UI-stall cause established.",
+    "Null audio is silent and cannot qualify native music/dialogue/audible effect cases.",
+    "Existing client remained running and unchanged during this audit."
+  ]
+}

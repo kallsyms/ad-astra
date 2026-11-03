@@ -1,0 +1,40 @@
+{
+  "root_review": 436,
+  "source_only": [
+    "startup-status425/426"
+  ],
+  "cases": 3235,
+  "source_declarations": 8599,
+  "stable_case_ids": true,
+  "status_changes": [],
+  "classification_changes": [
+    {
+      "case_id": "presentation::startupPresentation.status=pending",
+      "before": "lane",
+      "after": "nonvisual"
+    },
+    {
+      "case_id": "presentation::startupPresentation.status=retired",
+      "before": "lane",
+      "after": "nonvisual"
+    },
+    {
+      "case_id": "presentation::startupPresentation.status=issued",
+      "before": "lane",
+      "after": "nonvisual"
+    }
+  ],
+  "counts": {
+    "verified-observational": 446,
+    "verified-causal": 271,
+    "not-run": 2500,
+    "inconclusive": 18
+  },
+  "input_hashes_verified": 61,
+  "overlays_preserved": 20,
+  "eligible_pending_rows": 120,
+  "limits": [
+    "Three JS durable status strings are lifecycle metadata, not nativecodecvalues; allN/historyretained.",
+    "Both ownership modes and broad manual timing/source policy obligations remain pending; no nativeeffect/status transfer."
+  ]
+}

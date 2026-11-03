@@ -115,7 +115,8 @@ func (s *Session) sendGuardianShipPlayer(ctx context.Context, req SelectedAccoun
 	state := initialPlayerSensorState(core.Join.Identity.CharacterKey)
 	state.Core = observed.PlayerState.Core
 	state.Core.ContentOrdinal = *s.guardianShipContentOrdinal
-	state.Level = float32(character.Level) + storedLevelFraction(values)
+	fractionalLevel := float32(character.Level) + storedLevelFraction(values)
+	state.LevelMetric = characterEffectiveRank(fractionalLevel, character.Light)
 	state.Unknown44 = 1
 	record, err := (PlayerSensorRecord{Authority: &state}).marshal()
 	if err != nil {

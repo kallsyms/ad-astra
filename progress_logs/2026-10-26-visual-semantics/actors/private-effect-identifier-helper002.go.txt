@@ -1,0 +1,270 @@
+package bap
+
+// Private Identifier-only experiment. Appending the fixed third predicate is
+// disclosed setup; measured writes change only its Identifier. Production never
+// loads this file. Native marker/absent-control proof is a separate host gate.
+import (
+	"bytes"
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"sync/atomic"
+	"time"
+)
+
+const visualEffectIdentifierDomain = "player_effect_identifier"
+const visualEffectDarknessIdentifier uint32 = 0xe40065e2
+
+var visualEffectDarknessHolderKey = StorySensorKey{Key: 0xf72adf7f, Variant: 24, Index: 52}
+var visualEffectDarknessFilterKey = StorySensorKey{Key: 0xf72adf7f, Variant: 33, Index: 93}
+
+type visualEffectIdentifierSnapshot struct {
+	Retained       PlayerSensorState `json:"retained"`
+	Effective      PlayerSensorState `json:"effective"`
+	Holder         HolderSensorState `json:"holder"`
+	DarknessHolder HolderSensorState `json:"darkness_holder"`
+	DarknessFilter json.RawMessage   `json:"darkness_filter"`
+	Lifetime       json.RawMessage   `json:"lifetime"`
+	Filter         json.RawMessage   `json:"filter"`
+	HasEffect      bool              `json:"has_effect"`
+	Identifier     uint32            `json:"identifier"`
+}
+
+func visualEffectIdentifierState(appendEffect bool, identifier uint32) ObjectFilterState {
+	state := visualVolumeInsideState(false)
+	if appendEffect {
+		state.Predicates = append(state.Predicates, PlayerEffectFilterPredicate{
+			Operation: ObjectFilterExclude, Identifier: identifier,
+		})
+	}
+	return state
+}
+
+func visualEffectIdentifierCurrent(core *selectedAccountCore, key StorySensorKey) (visualEffectIdentifierSnapshot, error) {
+	var snapshot visualEffectIdentifierSnapshot
+	// Reuse the already-reviewed full player/lifetime/holder binding, checking
+	// this domain's permitted complete filter separately below.
+	playerKey := StorySensorKey{Key: crotasEndCommonRegistry, Variant: 12, Index: 4}
+	if core.Catalog != "crotas-end" || core.Role != SelectedAccountPrimaryStream || key != visualVolumeInsideKey ||
+		core.primaryPlayerSensorKey() != playerKey || core.Join.Identity.CharacterKey == 0 {
+		return snapshot, fmt.Errorf("effect Identifier requires the owned Crota primary and exact F33")
+	}
+	player, ok := core.MissionAuthority[playerKey].(missionPlayerState)
+	if !ok || player.CharacterKey != core.Join.Identity.CharacterKey {
+		return snapshot, fmt.Errorf("effect Identifier lost full player authority")
+	}
+	snapshot.Retained, snapshot.Effective = player.PlayerSensorState, core.currentMissionPlayer(playerKey)
+	if snapshot.Effective.CharacterKey != player.CharacterKey {
+		return snapshot, fmt.Errorf("effect Identifier effective player changed")
+	}
+	lifetime, ok := core.MissionAuthority[StorySensorKey{Key: crotasEndCommonRegistry, Variant: 16, Index: 3}].(ActivityLifetimeState)
+	if !ok || lifetime.Phase != ActivityLifetimePlaying || lifetime.PhaseIndex != 1 || lifetime.MapBubble != 0 ||
+		lifetime.PhaseHash != authoredNameHash("raid1_abyss_maze_phase") {
+		return snapshot, fmt.Errorf("effect Identifier requires playing Abyss lifetime")
+	}
+	holder, ok := core.MissionAuthority[visualVolumeHolderKey].(HolderSensorState)
+	if !ok || !reflect.DeepEqual(holder, HolderSensorState{Filter: visualHolderFilterReference}) {
+		return snapshot, fmt.Errorf("effect Identifier changed the complete display holder")
+	}
+	darkness, ok := core.MissionAuthority[visualEffectDarknessHolderKey].(HolderSensorState)
+	expectedDarkness := HolderSensorState{Filter: SensorReference{Registry: 0xf72adf7f, Family: 33, Index: 93}}
+	if !ok || !reflect.DeepEqual(darkness, expectedDarkness) {
+		return snapshot, fmt.Errorf("effect Identifier lost independent Darkness holder")
+	}
+	darknessFilter, ok := core.MissionAuthority[visualEffectDarknessFilterKey].(ObjectFilterState)
+	if !ok || !reflect.DeepEqual(darknessFilter, ObjectFilterState{Predicates: []ObjectFilterPredicate{
+		PlayerFilterPredicate{Operation: ObjectFilterInclude},
+	}}) {
+		return snapshot, fmt.Errorf("effect Identifier changed independent Darkness selection")
+	}
+	filter, ok := core.MissionAuthority[key].(ObjectFilterState)
+	if !ok || (len(filter.Predicates) != 2 && len(filter.Predicates) != 3) ||
+		!reflect.DeepEqual(ObjectFilterState{Predicates: filter.Predicates[:2]}, visualVolumeInsideState(false)) {
+		return snapshot, fmt.Errorf("effect Identifier changed the held Player/Volume vector")
+	}
+	if len(filter.Predicates) == 3 {
+		effect, ok := filter.Predicates[2].(PlayerEffectFilterPredicate)
+		if !ok || effect.Operation != ObjectFilterExclude || (effect.Identifier != 0 && effect.Identifier != visualEffectDarknessIdentifier) {
+			return snapshot, fmt.Errorf("effect Identifier third predicate outside fixed domain")
+		}
+		snapshot.HasEffect, snapshot.Identifier = true, effect.Identifier
+	}
+	snapshot.Holder, snapshot.DarknessHolder = holder, darkness
+	for _, item := range []struct {
+		target *json.RawMessage
+		value  any
+	}{
+		{&snapshot.Lifetime, lifetime}, {&snapshot.Filter, filter}, {&snapshot.DarknessFilter, darknessFilter},
+	} {
+		var err error
+		*item.target, err = json.Marshal(item.value)
+		if err != nil {
+			return snapshot, err
+		}
+	}
+	return snapshot, nil
+}
+
+func visualEffectIdentifierCommand(request visualSemanticsProbeRequest, baseline visualProbeBaseline, current visualEffectIdentifierSnapshot) (storySensorCommand, error) {
+	if request.Domain != visualEffectIdentifierDomain || baseline.Domain != request.Domain || baseline.Key != visualVolumeInsideKey {
+		return storySensorCommand{}, fmt.Errorf("effect Identifier requires its exact captured domain")
+	}
+	var captured visualEffectIdentifierSnapshot
+	if err := visualProbeDecode(baseline.State, &captured); err != nil {
+		return storySensorCommand{}, err
+	}
+	original, err := json.Marshal(visualEffectIdentifierState(false, 0))
+	if err != nil {
+		return storySensorCommand{}, err
+	}
+	held := current
+	held.Filter, held.HasEffect, held.Identifier = original, false, 0
+	if captured.HasEffect || captured.Identifier != 0 || !bytes.Equal(captured.Filter, original) ||
+		!reflect.DeepEqual(held, captured) || len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+		return storySensorCommand{}, fmt.Errorf("effect Identifier drifted from complete original siblings or player")
+	}
+	appendEffect, identifier := false, uint32(0)
+	switch request.Action {
+	case "setup":
+		if current.HasEffect || request.Field != "" || len(request.Value) != 0 {
+			return storySensorCommand{}, fmt.Errorf("effect setup only appends fixed Exclude/absent0 to original")
+		}
+		appendEffect = true
+	case "publish":
+		var value *uint32
+		if !current.HasEffect || request.Field != "/Identifier" || visualProbeDecode(request.Value, &value) != nil || value == nil ||
+			(*value != 0 && *value != visualEffectDarknessIdentifier) {
+			return storySensorCommand{}, fmt.Errorf("effect publish accepts only0/e40065e2 after fixed setup")
+		}
+		appendEffect, identifier = true, *value
+	case "restore":
+		if request.Field != "" || len(request.Value) != 0 {
+			return storySensorCommand{}, fmt.Errorf("effect restore accepts only full authored original")
+		}
+	default:
+		return storySensorCommand{}, fmt.Errorf("effect Identifier supports setup, publish and authored restore")
+	}
+	state := visualEffectIdentifierState(appendEffect, identifier)
+	before := current
+	before.Retained, before.Effective = captured.Retained, captured.Effective
+	before.Filter = append(json.RawMessage(nil), current.Filter...)
+	before.DarknessFilter = append(json.RawMessage(nil), current.DarknessFilter...)
+	before.Lifetime = append(json.RawMessage(nil), current.Lifetime...)
+	after := before
+	after.HasEffect, after.Identifier = appendEffect, identifier
+	after.Filter, err = json.Marshal(state)
+	if err != nil {
+		return storySensorCommand{}, err
+	}
+	permit := &atomic.Bool{}
+	permit.Store(true)
+	return storySensorCommand{Role: 1, Registry: baseline.Key.Key, Name: visualVolumeInsideName, Family: 33,
+		State: state, PublicationGuard: &visualEffectIdentifierGuard{Baseline: baseline, Before: before, After: after,
+			Deadline: request.DeadlineUnixMilli, Permit: permit}}, nil
+}
+
+type visualEffectIdentifierGuard struct {
+	Baseline      visualProbeBaseline
+	Before, After visualEffectIdentifierSnapshot
+	Deadline      int64
+	BeforeChecked bool
+	Permit        *atomic.Bool
+}
+
+func (guard *visualEffectIdentifierGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if guard.Permit == nil || !guard.Permit.Load() {
+		return errStoryPublicationScope
+	}
+	if err := (visualProbePublicationGuard{Baseline: guard.Baseline}).validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	if time.Now().UnixMilli() >= guard.Deadline {
+		return fmt.Errorf("effect Identifier publication expired")
+	}
+	current, err := visualEffectIdentifierCurrent(core, guard.Baseline.Key)
+	if err != nil {
+		return err
+	}
+	expected := guard.Before
+	if guard.BeforeChecked {
+		expected = guard.After
+	}
+	if !reflect.DeepEqual(current, expected) {
+		return fmt.Errorf("effect Identifier queued transition drifted")
+	}
+	guard.BeforeChecked = true
+	return nil
+}
+
+// The caller holds Session.mu and activity.mu. Every return releases Session.mu.
+func (fixture *visualProbeFixture) applyEffectIdentifierLocked(request visualSemanticsProbeRequest, activity *activityInstance, session *Session, core *selectedAccountCore, metadata map[string]any) (any, error) {
+	wire := session.restorationWire()
+	command := storySensorCommand{Role: 1, Registry: request.Registry, Name: request.SensorName, Family: request.Family}
+	key, err := command.sensorKey(core.Catalog)
+	if err != nil || activity.kind != "crotas-end" || request.Scope != "activity" || request.Domain != visualEffectIdentifierDomain ||
+		request.Catalog != "crotas-end" || request.Registry != visualVolumeInsideKey.Key || request.Family != 33 ||
+		request.SensorName != visualVolumeInsideName || key != visualVolumeInsideKey || request.ExpectedSessionID != session.id ||
+		wire.current == nil || wire.current.Index != 0 {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("effect Identifier requires the exact normal Crota Current0 F33")
+	}
+	current, err := visualEffectIdentifierCurrent(core, key)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	if request.Action == "capture" {
+		_, exists := fixture.Baselines[request.BaselineID]
+		if exists || current.HasEffect || request.Field != "" || len(request.Value) != 0 ||
+			len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("effect Identifier capture needs the authored state and unused baseline")
+		}
+		state, err := json.Marshal(current)
+		if err != nil {
+			session.mu.Unlock()
+			return nil, err
+		}
+		fixture.Baselines[request.BaselineID] = visualProbeBaseline{Session: session, Core: core, Activity: activity,
+			Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence, Epoch: wire.sensorEpoch,
+			Current: *wire.current, Key: key, Domain: request.Domain, State: state}
+		metadata["baseline"] = current
+		session.mu.Unlock()
+		return metadata, nil
+	}
+	baseline, exists := fixture.Baselines[request.BaselineID]
+	if !exists || baseline.Key != key || baseline.Domain != request.Domain || baseline.Activity != activity ||
+		(visualProbePublicationGuard{Baseline: baseline}).validateStoryPublication(session, core) != nil {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("effect Identifier baseline no longer owns the admission")
+	}
+	command, err = visualEffectIdentifierCommand(request, baseline, current)
+	session.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	metadata["before"], metadata["captured_original"], metadata["requested_filter"] = current, baseline.State, command.State
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "request_sha256": fixture.RequestSHA, "request": request, "result": metadata})
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, []storySensorCommand{command}); err != nil {
+		// Revoke before activity.mu is released. Both a retained ordinary plan
+		// and an already queued writer share this exact permit (ENV203 pattern).
+		command.PublicationGuard.(*visualEffectIdentifierGuard).Permit.Store(false)
+		delete(fixture.Baselines, request.BaselineID)
+		metadata["publication_uncertain"], metadata["baseline_retired"] = true, true
+		return metadata, err
+	}
+	session.mu.Lock()
+	defer session.mu.Unlock()
+	metadata["committed"] = core.MissionAuthority[key]
+	metadata["sensor_sequence_after"], metadata["response_context_after"] = wire.sensorSequence, wire.responseContext
+	if record, err := core.MissionAuthority[key].record(true); err == nil {
+		metadata["retained_record_bits"], metadata["retained_record_hex"] = record.Bits, hex.EncodeToString(record.Data)
+		metadata["retained_record_reset"] = true
+		metadata["record_limit"] = "Re-encoded retained state only; original outgoing S05 and native/UI readbacks remain required."
+	}
+	return metadata, nil
+}

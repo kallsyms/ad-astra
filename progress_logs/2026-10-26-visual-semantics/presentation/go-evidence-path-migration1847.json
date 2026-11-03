@@ -1,0 +1,44 @@
+{
+  "id": "go-evidence-path-migration1847",
+  "reason": "These six files are historical Go source evidence, not build packages. Renaming to.go.txt preserves their exact bytes/hashes while keeping go test ./... and tracked-Go formatting checks scoped to real code.",
+  "resolution": "When an unchanged historical proof names original_path, read current_path and verify the retained SHA256. Restore a private copy at the historical path only for a reproducer; do not reintroduce actual.go evidence files into the repository package tree.",
+  "historical_records": "Existing logs, proof manifests and accepted source hashes are unchanged; this map is the explicit append-only path addendum.",
+  "entries": [
+    {
+      "original_path": "progress_logs/2026-10-26-visual-semantics/presentation/P05-scoreboard-fix1751/checkpoint_player.go",
+      "current_path": "progress_logs/2026-10-26-visual-semantics/presentation/P05-scoreboard-fix1751/checkpoint_player.go.txt",
+      "bytes": 9131,
+      "sha256": "6c8c62c5f4dc4ecdd84e28e5ea7f938ba5cf504f375e95be2e65a6ee177d4524"
+    },
+    {
+      "original_path": "progress_logs/2026-10-26-visual-semantics/presentation/P05-scoreboard-fix1751/mission_player_initial.go",
+      "current_path": "progress_logs/2026-10-26-visual-semantics/presentation/P05-scoreboard-fix1751/mission_player_initial.go.txt",
+      "bytes": 1849,
+      "sha256": "4d8cb3466354ec0138e0b8745ce17181e665313c4cd2792431d2375b15e5c496"
+    },
+    {
+      "original_path": "progress_logs/2026-10-26-visual-semantics/presentation/P05-scoreboard-fix1751/mission_stats.go",
+      "current_path": "progress_logs/2026-10-26-visual-semantics/presentation/P05-scoreboard-fix1751/mission_stats.go.txt",
+      "bytes": 16843,
+      "sha256": "2469dc2a7903f4ccd2dcaa8052fd1f8dbea231e2a94e1b5092386795a9f874b1"
+    },
+    {
+      "original_path": "progress_logs/2026-10-26-visual-semantics/presentation/P36-private-scope364.go",
+      "current_path": "progress_logs/2026-10-26-visual-semantics/presentation/P36-private-scope364.go.txt",
+      "bytes": 3667,
+      "sha256": "94e792819b190a0e4a8eb363bf770bd10c445bea8c20985d8357fbad158aafc9"
+    },
+    {
+      "original_path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-private-scope625.go",
+      "current_path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-private-scope625.go.txt",
+      "bytes": 4317,
+      "sha256": "ea3a42c153f7f260362bcb6273d421d50329d1a6304a316fb2099701682e37e1"
+    },
+    {
+      "original_path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-private-scope790.go",
+      "current_path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-private-scope790.go.txt",
+      "bytes": 4360,
+      "sha256": "e753b5d645c6fea6414341f8000ef87a31397439c0d45469482f728d8afe6e90"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "source_manifest_sha256": "b68c0c764568fc5e28f4d335ce375f65f0bbd601e780e2ecf115aa1c79de0537",
+  "source_files": 2567,
+  "all_source_bytes_held_after": true,
+  "GOMAXPROCS": 2,
+  "jobs": [
+    {
+      "label": "focused031",
+      "command": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "-count=1",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestGlobalActivityReferenceHashLegacyJSONAndNativeBits|TestGlobalActivityUnknown60LegacyJSONAndNativeBits|TestMissionPlayerScriptedLoadPartialWriteDoesNotResetAndRetryIsIdentical|TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison|TestDestinationStartupFromAdmissionToFirstObjective|TestDestinationStartupOwnsLaunchPublicationLifetime|TestPhaseSceneWaitsForWholeWriteAndRetainsOccurrence|TestLastRitesActualExitRequestsLensWithFrozenWholeWriteRetry|TestAKellRisingPublishedInsertionUsesNamedPrimarySource|TestWakeningStartsOnlyThroughAuthenticatedCurrentReadyAndStarted)$"
+      ],
+      "exit_code": 0,
+      "seconds": 49.854,
+      "log": "/tmp/d1-reference-hash-name031/focused031.log",
+      "sha256": "c4f43b8a3cbeff03a23c169015f5e7ae1b94b94a86f7328919c94a49dc1caff5"
+    },
+    {
+      "label": "staticcheck031",
+      "command": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "exit_code": 0,
+      "seconds": 88.373,
+      "log": "/tmp/d1-reference-hash-name031/staticcheck031.log",
+      "sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+    }
+  ],
+  "external_fixture_links": [
+    {
+      "path": "/tmp/d1-reference-hash-name031/source031/testdata",
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/testdata"
+    },
+    {
+      "path": "/tmp/d1-reference-hash-name031/source031/captures",
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/captures"
+    },
+    {
+      "path": "/tmp/d1-reference-hash-name031/source031/progress_logs",
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/progress_logs"
+    }
+  ],
+  "server_build": false,
+  "runtime": false
+}

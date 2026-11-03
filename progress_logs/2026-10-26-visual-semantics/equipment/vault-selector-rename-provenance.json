@@ -1,0 +1,150 @@
+{
+  "change": "Naming-only correction for native Vault action selectors",
+  "evidence": [
+    "eq-vault-roundtrip-001-result.json",
+    "eq-vault-roundtrip-001-wire-summary.json"
+  ],
+  "source_file": "v2/internal/bap/inventory_actions.go",
+  "source_id_mapping_method": "Exact global Go AST stableID algorithm: SHA256(language|file|kind|owner|name|line|column|suffix), first12bytes; all five old declaration IDs independently reproduced before mapping.",
+  "source_id_mapping": [
+    {
+      "old_id": "sym_6fdcaeb335b013d7d5ff3909",
+      "new_id": "sym_77267f9df740f7b6eda7d12f",
+      "old_name": "InventoryAction",
+      "new_name": "InventoryAction",
+      "kind": "type_definition",
+      "old_location": {
+        "file": "v2/internal/bap/inventory_actions.go",
+        "line": 16,
+        "column": 6,
+        "end_line": 16
+      },
+      "new_location": {
+        "file": "v2/internal/bap/inventory_actions.go",
+        "line": 18,
+        "column": 6,
+        "end_line": 18
+      },
+      "value": null,
+      "change": "narrow verified bucket name or comment-induced line shift; wire values and routing unchanged"
+    },
+    {
+      "old_id": "sym_f9adc77d3932b3262f9df4a3",
+      "new_id": "sym_5d26f9791f568e7e709353a0",
+      "old_name": "InventoryDepositWeapon",
+      "new_name": "InventoryDepositPrimaryWeapon",
+      "kind": "constant",
+      "old_location": {
+        "file": "v2/internal/bap/inventory_actions.go",
+        "line": 19,
+        "column": 2,
+        "end_line": 19
+      },
+      "new_location": {
+        "file": "v2/internal/bap/inventory_actions.go",
+        "line": 21,
+        "column": 2,
+        "end_line": 21
+      },
+      "value": "39554",
+      "change": "narrow verified bucket name or comment-induced line shift; wire values and routing unchanged"
+    },
+    {
+      "old_id": "sym_ed077d1b459776d0a2e4d648",
+      "new_id": "sym_1498893573bb5f014d4b9608",
+      "old_name": "InventoryDepositArmor",
+      "new_name": "InventoryDepositChestArmor",
+      "kind": "constant",
+      "old_location": {
+        "file": "v2/internal/bap/inventory_actions.go",
+        "line": 20,
+        "column": 2,
+        "end_line": 20
+      },
+      "new_location": {
+        "file": "v2/internal/bap/inventory_actions.go",
+        "line": 22,
+        "column": 2,
+        "end_line": 22
+      },
+      "value": "39561",
+      "change": "narrow verified bucket name or comment-induced line shift; wire values and routing unchanged"
+    },
+    {
+      "old_id": "sym_26177ea7b0679bb3bbe75bec",
+      "new_id": "sym_c8e753ccdaa57817b5d0ad6f",
+      "old_name": "InventoryWithdrawArmor",
+      "new_name": "InventoryWithdrawChestArmor",
+      "kind": "constant",
+      "old_location": {
+        "file": "v2/internal/bap/inventory_actions.go",
+        "line": 21,
+        "column": 2,
+        "end_line": 21
+      },
+      "new_location": {
+        "file": "v2/internal/bap/inventory_actions.go",
+        "line": 23,
+        "column": 2,
+        "end_line": 23
+      },
+      "value": "39574",
+      "change": "narrow verified bucket name or comment-induced line shift; wire values and routing unchanged"
+    },
+    {
+      "old_id": "sym_3baeeda13612a0e42c4ac961",
+      "new_id": "sym_ecdd5dbfea909109967e3bc6",
+      "old_name": "InventoryWithdrawWeapon",
+      "new_name": "InventoryWithdrawPrimaryWeapon",
+      "kind": "constant",
+      "old_location": {
+        "file": "v2/internal/bap/inventory_actions.go",
+        "line": 22,
+        "column": 2,
+        "end_line": 22
+      },
+      "new_location": {
+        "file": "v2/internal/bap/inventory_actions.go",
+        "line": 24,
+        "column": 2,
+        "end_line": 24
+      },
+      "value": "39576",
+      "change": "narrow verified bucket name or comment-induced line shift; wire values and routing unchanged"
+    }
+  ],
+  "renames": {
+    "InventoryDepositWeapon": "InventoryDepositPrimaryWeapon",
+    "InventoryDepositArmor": "InventoryDepositChestArmor",
+    "InventoryWithdrawArmor": "InventoryWithdrawChestArmor",
+    "InventoryWithdrawWeapon": "InventoryWithdrawPrimaryWeapon"
+  },
+  "file_sha256": "94c4805786956d499269a9c4ca7d1e9838332da7f2a4a4bf4c32b72a56fe4fce",
+  "diff_sha256": "48c17ab06fdefda00b48be7ca62c34d9f537190bb27452b282c854d0653a1a3b",
+  "wire_values_unchanged": true,
+  "routing_and_status_behavior_unchanged": true,
+  "unsupported_special_operation": "0x9a83 remains unmapped; no new operation mapping, field write, runtime hook or API flag.",
+  "scope": "Names refer to observed Primary/Chest native contexts, not every weapon/armor bucket. Both observed withdraw values were confirmed from actual original requests before renaming.",
+  "inventory_policy": "Frozen inventory/current-run results retain historical source IDs. This record maps their current spelling/position without rewriting chronological logs or immutable NAS receipts.",
+  "remote_check_source": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/vault-naming-check-source",
+  "baseline_source": "Independent cp -a --reflink=auto of the prior exact 0192 naming-check-source; no hardlinks or mutation of that earlier source. Only inventory_actions.go overlaid. Serving source and binary remain unchanged.",
+  "focused_tests": {
+    "status": "passed",
+    "go_version": "go1.26.3 linux/amd64",
+    "GOMAXPROCS": 2,
+    "parallel_packages": 2,
+    "existing_tests": [
+      "bap.TestGeneratedRequestParsers",
+      "bap.TestStoredInventoryDoesNotResurrectAcrossDestinationsAndRestart",
+      "db.TestAPITransferAtomicityAndImportIdempotence",
+      "db.TestImportedVaultTransfersKeepReferenceOwnershipAndRolls"
+    ],
+    "source_comparison": "6003 files compared with the prior isolated naming-check-source; only v2/internal/bap/inventory_actions.go differs; zero hardlinked files.",
+    "limit": "Focused existing tests and compilation on the exact naming-only overlay; no serving rebuild, gameplay behavior change, full-tree tests or push claimed.",
+    "log_sha256": {
+      "vault-naming-bap-tests.log": "3119d14dd25df081f552ae23d22a3074df9e12d7fbb26bdf41ef51e3e8b747ca",
+      "vault-naming-db-tests.log": "d4a352948837465c7c3925eedb77763bbbe678c587a5c6d546c855723da6149d"
+    }
+  },
+  "formatting": "Remote gofmt applied; exact formatted source copied back and git diff --check passed."
+}

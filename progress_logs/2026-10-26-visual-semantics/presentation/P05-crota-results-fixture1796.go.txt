@@ -1,0 +1,246 @@
+package bap
+
+// Private HUD validation only. This adapter is never part of normal1752.
+// Disclosed common counters travel through the real normal producer. Results
+// entry reuses the canonical P03 zero-countdown/Results setup; it does not
+// dispatch mission completion, grant rewards or mutate durable combat state.
+
+import (
+	"encoding/json"
+	"fmt"
+	"math"
+	"os"
+	"path/filepath"
+	"time"
+)
+
+const visualCrotaResultsCase = "P05-CROTA-KILLS-1796"
+const visualCrotaFinishCase = "P05-CROTA-RESULTS-1796"
+
+var visualCrotaJournalDirectory = filepath.Join(filepath.Dir(visualProbeReceiptPath), "crota-results-1796")
+
+func writeVisualCrotaJournal(stage string, result any) error {
+	blob, err := json.MarshalIndent(result, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(visualCrotaJournalDirectory, 0755); err != nil {
+		return err
+	}
+	path := filepath.Join(visualCrotaJournalDirectory, visualCrotaResultsCase+"-"+stage+".json")
+	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0644)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	if _, err := file.Write(append(blob, '\n')); err != nil {
+		return err
+	}
+	return file.Sync()
+}
+
+type visualCrotaResultsParameters struct {
+	Current    int32  `json:"current"`
+	Epoch      byte   `json:"epoch"`
+	Generation uint64 `json:"generation"`
+	Occurrence uint64 `json:"occurrence"`
+	Account    uint64 `json:"account"`
+	Character  uint64 `json:"character"`
+}
+
+func visualCrotaResultsLifetime() ActivityLifetimeState {
+	state := initialActivityLifetimeState(ActivityLifetimeResults)
+	state.Unknown01 = 0
+	state.Unknown02 = false
+	state.PhaseIndex = 3
+	state.Parameters = []ActivityLifetimeParameter{{Key: 0x6620573f, Value: &SensorParameter{Boolean: true}}}
+	return state
+}
+
+func (fixture *visualProbeFixture) prepareCrotaResults(request visualSemanticsProbeRequest, activity *activityInstance, session *Session) (any, error) {
+	if request.Action == "finish" {
+		return fixture.finishCrotaResults(request, activity, session)
+	}
+	if request.CaseID != visualCrotaResultsCase || request.Action != "setup" ||
+		request.Domain != "crota_stats_results" || request.Catalog != "crotas-end" ||
+		request.Registry != crotasEndCommonRegistry || request.Family != 15 || request.SensorName != "scoreboard" ||
+		request.ExpectedSessionID == "" || request.BaselineID == "" || request.DeadlineUnixMilli <= time.Now().UnixMilli() {
+		return nil, fmt.Errorf("exact disclosed Crota Results setup request required")
+	}
+	if len(activity.missionParticipants()) != 1 {
+		return nil, fmt.Errorf("solo Crota HUD fixture only")
+	}
+	var expected visualCrotaResultsParameters
+	if err := visualProbeDecode(request.Parameters, &expected); err != nil {
+		return nil, err
+	}
+	session.mu.Lock()
+	core, wire := session.selectedCore, session.restorationWire()
+	if core == nil || activity.retired || activity.kind != "crotas-end" || activity.selection != crotasEndActivity ||
+		activity.sockets[0] != session || session.id != request.ExpectedSessionID ||
+		core.Catalog != "crotas-end" || core.Selection != crotasEndActivity || core.Definition.ActivityIndex != 15 ||
+		!visualProbeReady(session, core) || core.scoreboardSensorKey() != (StorySensorKey{crotasEndCommonRegistry, 15, 0}) ||
+		expected.Current != wire.current.Index || expected.Epoch != wire.sensorEpoch ||
+		expected.Generation != session.resourceJoinGeneration || expected.Occurrence != core.PhaseScenes.occurrence ||
+		expected.Account == 0 || expected.Account != core.Join.Identity.AccountKey ||
+		expected.Character == 0 || expected.Character != core.Join.Identity.CharacterKey {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("captured Crota owner/current/admission no longer qualifies")
+	}
+	key := core.scoreboardSensorKey()
+	before, ok := core.MissionAuthority[key].(ActivityScoreboard)
+	clock, world := core.publicationGameplayClock()
+	if !ok || before.Players == nil || len(*before.Players) != 1 ||
+		(*before.Players)[0].CharacterKey == nil || *(*before.Players)[0].CharacterKey != expected.Character ||
+		!clock.started || clock.stopped || world == 0 {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("owned solo scoreboard and live gameplay clock required")
+	}
+	if _, exists := fixture.Baselines[request.BaselineID]; exists {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("crota setup baseline already exists; no repeated setup")
+	}
+	original, err := json.Marshal(before)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	baseline := visualProbeBaseline{Session: session, Core: core, Activity: activity,
+		Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence,
+		Epoch: wire.sensorEpoch, Current: *wire.current, Key: key, Domain: "scoreboard", State: original}
+	guard := visualProbePublicationGuard{Baseline: baseline, DeadlineUnixMilli: request.DeadlineUnixMilli}
+	if err := guard.validateStoryPublication(session, core); err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	// The ordinary canonical scoreboard restore can later use this exact
+	// baseline. It is already in the raid layout and must not be mapped twice.
+	fixture.Baselines[request.BaselineID] = baseline
+	session.mu.Unlock()
+
+	ctx, cancel := visualProbeRequestContext(request)
+	defer cancel()
+	result := map[string]any{"scope": "disclosed HUD-only counters; no earned completion/rewards",
+		"before": before, "expected": expected, "stages": []string{}, "stats_write_attempted": false}
+	if err := writeVisualCrotaJournal("planned", result); err != nil {
+		return result, fmt.Errorf("planned journal refused before statistics: %w", err)
+	}
+	// This is the real normal path, including common counter validation and
+	// the new exact-recipient layout map. No target native statistic is set here.
+	result["stats_write_attempted"] = true
+	if err := activity.projectMissionStatsState(ctx, missionStats{Kills: 8, Primary: 6, Precision: 2, Deaths: 1}); err != nil {
+		return result, fmt.Errorf("normal statistics publication: %w", err)
+	}
+	result["stages"] = []string{"normal_statistics_completed"}
+	session.mu.Lock()
+	if err := guard.validateStoryPublication(session, core); err != nil {
+		session.mu.Unlock()
+		return result, err
+	}
+	result["committed_scoreboard"] = core.MissionAuthority[key]
+	session.mu.Unlock()
+	return result, writeVisualCrotaJournal("statistics", result)
+}
+
+// The caller may reach this second request only after its strict read-only
+// Playing/F15/definition/own-display-model barrier observes Kills8. Writer
+// completion alone does not establish that the native frame consumed it.
+func (fixture *visualProbeFixture) finishCrotaResults(request visualSemanticsProbeRequest, activity *activityInstance, session *Session) (any, error) {
+	if request.CaseID != visualCrotaFinishCase || request.Action != "finish" ||
+		request.Domain != "crota_stats_results" || request.Catalog != "crotas-end" ||
+		request.Registry != crotasEndCommonRegistry || request.Family != 15 || request.SensorName != "scoreboard" ||
+		request.ExpectedSessionID == "" || request.BaselineID == "" || request.DeadlineUnixMilli <= time.Now().UnixMilli() {
+		return nil, fmt.Errorf("exact Crota Results finish request required")
+	}
+	if len(activity.missionParticipants()) != 1 {
+		return nil, fmt.Errorf("solo Crota HUD fixture only")
+	}
+	var expected visualCrotaResultsParameters
+	if err := visualProbeDecode(request.Parameters, &expected); err != nil {
+		return nil, err
+	}
+	session.mu.Lock()
+	core, wire := session.selectedCore, session.restorationWire()
+	baseline, exists := fixture.Baselines[request.BaselineID]
+	if !exists || core == nil || baseline.Session != session || baseline.Core != core || baseline.Activity != activity ||
+		activity.retired || activity.kind != "crotas-end" || activity.selection != crotasEndActivity ||
+		activity.sockets[0] != session || session.id != request.ExpectedSessionID ||
+		core.Catalog != "crotas-end" || core.Selection != crotasEndActivity || core.Definition.ActivityIndex != 15 ||
+		!visualProbeReady(session, core) || expected.Current != wire.current.Index || expected.Epoch != wire.sensorEpoch ||
+		expected.Generation != session.resourceJoinGeneration || expected.Occurrence != core.PhaseScenes.occurrence ||
+		expected.Account == 0 || expected.Account != core.Join.Identity.AccountKey ||
+		expected.Character == 0 || expected.Character != core.Join.Identity.CharacterKey {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("captured Crota finish scope no longer qualifies")
+	}
+	guard := visualProbePublicationGuard{Baseline: baseline, DeadlineUnixMilli: request.DeadlineUnixMilli}
+	if err := guard.validateStoryPublication(session, core); err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	board, boardOK := core.MissionAuthority[core.scoreboardSensorKey()].(ActivityScoreboard)
+	life, lifeOK := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	if !boardOK || board.Players == nil || len(*board.Players) != 1 || !lifeOK || life.Phase != ActivityLifetimePlaying {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("same Playing own scoreboard required before Results")
+	}
+	player := (*board.Players)[0]
+	if player.CharacterKey == nil || *player.CharacterKey != expected.Character || player.Statistics == nil || len(*player.Statistics) != 23 {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("same own mapped statistics required before Results")
+	}
+	for index, value := range *player.Statistics {
+		wanted := float32(0)
+		if index == 1 {
+			wanted = 8
+		}
+		if value == nil || *value != wanted {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("mapped statistics changed before Results")
+		}
+	}
+	wire.advanceSensorClock(time.Now())
+	sample := int64(wire.sensorSequence) + 1
+	session.mu.Unlock()
+	ctx, cancel := visualProbeRequestContext(request)
+	defer cancel()
+	result := map[string]any{"scope": "disclosed HUD-only counters; no earned completion/rewards",
+		"stages": []string{"normal_statistics_completed"}, "native_cache_barrier": "required by caller before this request"}
+	if err := writeVisualCrotaJournal("finish-planned", result); err != nil {
+		return result, err
+	}
+	if sample < 0 || sample > math.MaxInt32 {
+		return result, fmt.Errorf("countdown sample is outside native range")
+	}
+	timer := storySensorCommand{Role: 1, Registry: crotasEndCommonRegistry, Name: "lifetime_timer", Family: 17,
+		State: missionTimerState{missionCountdownState(0, int32(sample))}, PublicationGuard: guard}
+	if err := activity.projectStoryCommands(ctx, request.CaseID+"/countdown", []storySensorCommand{timer}); err != nil {
+		return result, err
+	}
+	result["stages"] = []string{"normal_statistics_completed", "canonical_countdown_completed"}
+	session.mu.Lock()
+	if err := guard.validateStoryPublication(session, core); err != nil {
+		session.mu.Unlock()
+		return result, err
+	}
+	retained, ok := core.MissionAuthority[core.activityTimerSensorKey()].(missionTimerState)
+	session.mu.Unlock()
+	if !ok {
+		return result, fmt.Errorf("canonical countdown was not retained")
+	}
+	if _, err := terminalMissionCountdown(retained.ActivityTimerState); err != nil {
+		return result, err
+	}
+	if err := writeVisualCrotaJournal("countdown", result); err != nil {
+		return result, err
+	}
+	// The ordinary Results callback derives terminal F17 from that retained
+	// countdown. The state below is the already-qualified P03 HUD setup.
+	lifetime := storySensorCommand{Role: 1, Registry: crotasEndCommonRegistry, Name: "lifetime", Family: 16,
+		State: visualCrotaResultsLifetime(), PublicationGuard: guard}
+	if err := activity.projectStoryCommands(ctx, request.CaseID+"/results", []storySensorCommand{lifetime}); err != nil {
+		return result, err
+	}
+	result["stages"] = []string{"normal_statistics_completed", "canonical_countdown_completed", "results_completed"}
+	return result, writeVisualCrotaJournal("results", result)
+}

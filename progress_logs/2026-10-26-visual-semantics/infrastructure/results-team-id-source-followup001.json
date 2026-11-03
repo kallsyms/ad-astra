@@ -1,0 +1,77 @@
+{
+  "status": "qualified_Team_ID_to_UI_presentation_index_path_with_explicit_runtime_gates",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "context": "Results Team.Team source question for the fixed private S01 group 163/secondary 95/variant 0, config ebb81a5f / scoreboard asset 80aa3d8b. No runtime or fixture change.",
+  "dataflow": [
+    "003a4178 reads the authority Team identifier at team-row+0x4214, sign-extends it and passes it as r4 to 00c0fe50.",
+    "00c0fe50 searches global definition candidates and matches signed byte definition+0x108 to that Team identifier. It returns the matching handle and offset as two words, or handle-1.",
+    "003a4438 resolves that return, follows its leading resource reference and reads referenced object+0x48 as a presentation key.",
+    "002a4a88 maps that key against presentation rows at row+0x14 and returns a signed-byte index. 003a451c stores that index in local UI team-row+0x3f14.",
+    "0078c2ac reads that byte and passes it to 0078d8c0, separately from the winner Boolean.",
+    "0078d8c0 uses the index through 002a49fc; a valid presentation row updates two resource-reference properties at+0x20/+0x24 and+0x28/+0x2c and one 32-bit property at+0x30, notifying masks 2/4/8."
+  ],
+  "gates": [
+    "0078c294 calls the team presentation updater only when local model team-count+0x3f08 equals 2. A one-team fixture can therefore be insensitive to this path.",
+    "The builder and updater both require 002a2a84 to return true. This predicate checks a provider and a nonempty global handle; no gameplay label is assigned to it here.",
+    "Distinct Team identifiers must resolve valid definitions with distinct presentation keys/rows before expecting different output."
+  ],
+  "winner_boundary": "Local UI row+0x3f0c stores iteration order. 0078c2b0 compares that order with local model+0x40d4 and passes the result separately to the updater, which stores it at+0x34. Team ID is not itself this winner Boolean.",
+  "limits": [
+    "This establishes a concrete UI presentation-property consumer, not a completed visible Team-ID contrast.",
+    "The exact localized-name/color labels of the two reference properties and 32-bit property were not recovered in this finite check.",
+    "No claim that current fixture satisfies the two-team/global-definition gates, and no blind Team-ID trial is implied.",
+    "No Source/Team field promotion, source rename, runtime action or production change."
+  ],
+  "native_spans": [
+    {
+      "role": "Global Team-ID lookup and output",
+      "address": "00c0fe50",
+      "bytes": 512,
+      "raw_hex": "7c0802a648188bc1f821ff41f80100d03bc00000609b0000607c00003880000093c1007c3be0ffff3061008c4b5458e53fa00191a0c1008c63c5000033bd71002c06000041820024809d00087c8621d63c600191806371007c7d18147c6320147863002080a3003090a1007c9bc100883061008e388000004b545899a0c1008e63c500002c06000041820024809d00083c6001917c8621d6806371007c7d18147c6320147863002080a300303c600001b3c100803880000d60636d463ba000019081008490a1007c7c651a2e63c500007c6307342c0300004081000863a500002c05000098a10088418201083061007c30a100703880000048213889a0e100802c0300008101007c81210084418200843c60018980c100707cc46e70548574be80636d5060a503ff7ca42038806300005484303280a100747c63201454c404fe78630020814300307c8451d681430010806300347c8a2014788a0020814a00087d4318387c6320107c63281478630020886301087c6307747c7b18102c0300004082001060df000060be0000480000643067000163c700007c6507342c050000b0610080418000402c09ffff418200205523103a3c8000017c68181460846d12786300207d03222e48000008810805087d03073463c700007c0518004080000863a700002c07000098e100884082ff0093fc000093dc0004382100c048188a18",
+      "sha256": "84a521de0ac79450352a9620b12eb8a0ba1f83520e4ef26336166def23d6c992"
+    },
+    {
+      "role": "Team ID input and row fields",
+      "address": "003a4178",
+      "bytes": 120,
+      "raw_hex": "8b5842147cc528387f5a07747fc52010634400007bde00204886bcc180db3f083ce001c178c326e478c4176430a600017c632014634400007efb181490bb3f08638300007af7002030a1007090d73f0c80c7783090c100704886af61d0373f103860ffff809e001063e6000090973f1860c7000098773f14",
+      "sha256": "b7e03d3e6a3dbf36d161339458f9f3052aee25ba006b859b8225e82d51bdbfe2"
+    },
+    {
+      "role": "Presentation key mapping from returned definition",
+      "address": "003a4438",
+      "bytes": 232,
+      "raw_hex": "2c1fffff418200e47fe36e7080a70000546474be608403ff7c83183857e404fe546330327c6518147863002080e300307c8439d680e30010806300347c8720147887002080e700087ce318387c6320107c6330147863002080830000806300047c866e70548404fe54c774be60e703ff7ce6303854c630327ca5301478a500203ce0811c80c500307c8431d680c5001080a500347c8620147886002080c600087cc528387c8520107c641814787f002060e39dc583ff00487c63f8102c0300004182002833c100aa4befe4316064000093e1007863c3000030a100784bf00575886100aa98773f14",
+      "sha256": "514909207611913547e68c2f37d75e81fc3df98234a72c7bbd2f691a64f754ab"
+    },
+    {
+      "role": "Global presentation-key index map",
+      "address": "002a4a88",
+      "bytes": 140,
+      "raw_hex": "7c0802a648af3f91f821ff71f80100a0607e00006083000060bf00003ba0ffff4bfffe712c030000418200588083000038c000002c0400004081004878c52ea478c717647ca7281080e30004811f00007ce338147ca7281478a5002080a500147c0540004082000c60dd00004800001430c600017cc607747c0620004180ffc09bbe00003821009048af3f5c",
+      "sha256": "713a5eca230d869df9e6f8ce4b39473dc8cd19dc90f60689d2cf5615521c4117"
+    },
+    {
+      "role": "Two-team UI consumer",
+      "address": "0078c290",
+      "bytes": 72,
+      "raw_hex": "807f3f082c0300024082004063fe0000809e3f0c80bf40d43075008488de3f147ca520107cc407747ca5003454a5dffe4800160132d6000133de001432b500382c1600024180ffcc",
+      "sha256": "1a048bd286f113268693e0e123ad88c159a4e3ed71a346e05b70b6f78c8f1d7b"
+    },
+    {
+      "role": "Presentation property updates and winner flag",
+      "address": "0078d8c0",
+      "bytes": 624,
+      "raw_hex": "7c0802a64860b155f821ff51f80100c0609c0000607f000054be063e3ba000004bb151a52c03000041820220889f00107f8307747c8407747c0320004182020c9b9f00104bb1502d606400003061007888bf00107ca507744bb170e58061007833bf00148381007c2c030000418201142c1c00004182010c3c60811c38a0ffff60669dc5309c00043061008090a1008090c1008480dc000830a1007490c10074480a4b2180810084807f002480a100807c03200040820014807f00207c6518102c0300004182002090bf00202c1d0000909f00244182001063a30000388000024bfdd5753c60811c38a0ffff60639dc5309c000c90a100809061008480dc001030a100703061008090c10070480a4ab580810084807f002c80a100807c03200040820014807f00287c6518102c0300004182002090bf00282c1d0000909f002c4182001063a30000388000044bfdd509839c0018807f00307c7c18102c030000418200e42c1d0000939f0030418200d863a30000388000084bfdd4dd480000c83c60811c809f002460639dc57c04180040820014807f0020306300012c0300004182002c3c60811c3880ffff60639dc52c1d0000909f0020907f00244182001063a30000388000024bfdd48d3c60811c809f002c60639dc57c04180040820014807f0028306300012c0300004182002c3c60811c3880ffff60639dc52c1d0000909f0028907f002c4182001063a30000388000044bfdd441807f0030306300012c030000418200203860ffff2c1d0000907f00304182001063a30000388000084bfdd4153ba00001887f00347c03f0004182000c63bd00019bdf0034307f000463a400004bfdd3f1382100b04860af3c",
+      "sha256": "065181e9c6e7141dad80897e87066496b41e4f1522d4badaa7667e03d507848d"
+    },
+    {
+      "role": "Global availability predicate",
+      "address": "002a2a84",
+      "bytes": 68,
+      "raw_hex": "7c0802a648af5f9df821ff81f80100903be000004bf28d952c0300004182001c3c60018a80639968806300002c03ffff418200083be0000163e300003821008048af5fc4",
+      "sha256": "e31151625aac9cb8307495eab10404f9160ab5aed8b3ffaadae1fd00c446ca2f"
+    }
+  ]
+}

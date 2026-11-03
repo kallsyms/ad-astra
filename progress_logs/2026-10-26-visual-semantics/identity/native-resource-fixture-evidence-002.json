@@ -1,0 +1,611 @@
+{
+  "date": "2026-10-27",
+  "scope": "Existing independent fixture bytes re-decoded offline; no runtime claim. Examples are representative assets, not per-asset completion.",
+  "fixture": {
+    "path": "tools/tests/fixtures/encounter-patterns.json",
+    "sha256": "07c46100a706ea2d581a4a7460d886c40e73b16821121b440f35c93ad36cf182",
+    "examples": {
+      "conditional": [
+        {
+          "tag": "8108e530",
+          "tag_sha256": "b0bda9904312db12d821963d1e13e65a40f24e45956be13512cb8907fab46361",
+          "schema": "80802a17",
+          "offset": 44,
+          "fields": {
+            "operator": "all",
+            "predicates": [
+              {
+                "schema": "8080209e",
+                "offset": 148,
+                "invert": false,
+                "kind": "player"
+              },
+              {
+                "schema": "8080233a",
+                "offset": 156,
+                "invert": true,
+                "kind": "attached_effect"
+              }
+            ]
+          }
+        },
+        {
+          "tag": "8108e530",
+          "tag_sha256": "b0bda9904312db12d821963d1e13e65a40f24e45956be13512cb8907fab46361",
+          "schema": "80802a17",
+          "offset": 204,
+          "fields": {
+            "operator": "all",
+            "predicates": [
+              {
+                "schema": "8080233a",
+                "offset": 300,
+                "invert": false,
+                "kind": "attached_effect"
+              }
+            ]
+          }
+        }
+      ],
+      "timer_command": [
+        {
+          "tag": "810963c1",
+          "tag_sha256": "f6b5fc14f41b4b9129e9be5fbd32060a89a630fd60f63a3f3dc5e1894a533975",
+          "schema": "8080287b",
+          "offset": 52,
+          "fields": {
+            "set_duration": false,
+            "set_rate": true,
+            "rate": 5
+          }
+        },
+        {
+          "tag": "810963c1",
+          "tag_sha256": "f6b5fc14f41b4b9129e9be5fbd32060a89a630fd60f63a3f3dc5e1894a533975",
+          "schema": "8080287b",
+          "offset": 108,
+          "fields": {
+            "set_duration": false,
+            "set_rate": true,
+            "rate": 0
+          }
+        }
+      ],
+      "select_entities": [
+        {
+          "tag": "8108e5b5",
+          "tag_sha256": "cbd671624c8f82edba3543c48470f6f7bd5951e36a32de8db73128a1a203d2dd",
+          "schema": "80802afd",
+          "offset": 44,
+          "fields": {
+            "include_players": false,
+            "include_iterator_1": true
+          }
+        }
+      ],
+      "spatial_target_query": [
+        {
+          "tag": "8108e111",
+          "tag_sha256": "1170cce5d73941adfd4c36927e9e185f444eaf8f7f44fad84ce9e3f97b522a21",
+          "schema": "80802157",
+          "offset": 44,
+          "fields": {
+            "aggregate_targets": false,
+            "run_with_empty_targets": true,
+            "query_category": 2,
+            "query": {
+              "schema": "808028b1",
+              "offset": 80,
+              "radius": 8.0,
+              "center_offset": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      ],
+      "partition_target_quota": [
+        {
+          "tag": "8108e111",
+          "tag_sha256": "1170cce5d73941adfd4c36927e9e185f444eaf8f7f44fad84ce9e3f97b522a21",
+          "schema": "808024cf",
+          "offset": 524,
+          "fields": {
+            "fraction": 1.0,
+            "minimum": 1,
+            "maximum": 0
+          }
+        }
+      ],
+      "rebind_context": [
+        {
+          "tag": "8108e111",
+          "tag_sha256": "1170cce5d73941adfd4c36927e9e185f444eaf8f7f44fad84ce9e3f97b522a21",
+          "schema": "8080286a",
+          "offset": 620,
+          "fields": {
+            "target_source": "context_actor_08",
+            "context_source": "context_actor_08",
+            "empty_context_runs_once": true
+          }
+        },
+        {
+          "tag": "8108e544",
+          "tag_sha256": "fe40f1e93373b2097c28e32c947bb83a86261e7f69e2dae43d230a1b10d0e13a",
+          "schema": "8080286a",
+          "offset": 44,
+          "fields": {
+            "target_source": "context_actor_0c",
+            "context_source": "context_actor_08",
+            "empty_context_runs_once": true
+          }
+        }
+      ]
+    }
+  },
+  "writable_channel_fixture": {
+    "fixture": "tools/tests/fixtures/taniks-expression-channels.json",
+    "sha256": "4dd8f4e221643ff614847113e861b803b1ef1ee23c4b31185dc00d533c301f68",
+    "blob_sha256": "6febd69b65f4e0f7011fec6132b4a91526de2127bf70fe571aea82e6801bf06b",
+    "component_root": 3496,
+    "channels": [
+      {
+        "index": 8,
+        "name_hash": "be57ce2e",
+        "writable_slot": -1
+      },
+      {
+        "index": 26,
+        "name_hash": "ddb0f48b",
+        "writable_slot": 7
+      }
+    ],
+    "writable_names": [
+      {
+        "scope_hash": "811c9dc5",
+        "name_hash": "ddb0f48b",
+        "channel_index": 26
+      }
+    ],
+    "native_input_names": [
+      {
+        "scope_hash": "811c9dc5",
+        "name_hash": "be57ce2e",
+        "channel_index": 8
+      }
+    ]
+  },
+  "current_occurrences": [
+    {
+      "id": "pyexport_7e0163baeb1b917f4bdf3876",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 389
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 392,
+        "expression": "bool(blob[p])"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_5f4c91072c43e53354cda436",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 411
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 414,
+        "expression": "blob[value + 84]"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_88ea68a035b75cc8f070d100",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 418
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 421,
+        "expression": "comparison"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_d4253601aef74481d4e0179b",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 418
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 421,
+        "expression": "0"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_13abd2dddcdc5e7c4d82f2ee",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 420
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 423,
+        "expression": "0.0010000000474974513"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_edbca00e83a052701c03198b",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 424
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 427,
+        "expression": "{0: 'all', 1: 'any'}.get(mode, mode)"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_cff9c67d37308059993ec0c8",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 425
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 428,
+        "expression": "predicates"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_94da23c0edee5a7e0085457f",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 425
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 428,
+        "expression": "actions(target + 24, depth + 1)"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_d27b514d6567e3b903c77d83",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 426
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 429,
+        "expression": "actions(target + 40, depth + 1)"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_2573c3b6c92016a74e33c8ee",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 431
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 434,
+        "expression": "bool(blob[target])"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_d83813c573c04610b8bb72f9",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 432
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 435,
+        "expression": "bool(blob[target + 1])"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_b1daf3a3049c33d69b3171a9",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 447
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 450,
+        "expression": "contexts.get(blob[target], blob[target])"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_6e1e72b2e86fb07efa813460",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 448
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 451,
+        "expression": "contexts.get(blob[target + 1], blob[target + 1])"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_a68d9af47334ffe5d5d31848",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 449
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 452,
+        "expression": "True"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_3e55c99577bcad25096b192c",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 453
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 456,
+        "expression": "bool(blob[target + 5])"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_04a3227b7c3798d41061fa1b",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 454
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 457,
+        "expression": "bool(blob[target + 20])"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_dac269016c1aaa0f57828020",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 455
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 458,
+        "expression": "package.word(blob, target + 24)"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_609750aed2b22aa0b02c6b22",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 460
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 463,
+        "expression": "scalar_float(blob, query)"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_63be3d04b9d4449772194327",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 461
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 464,
+        "expression": "[scalar_float(blob, query + 16 + i * 4) for i in range(3)]"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_9311940293aac3768853696f",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 467
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 470,
+        "expression": "scalar_float(blob, target + 4)"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_66605a91d02a157b5c735006",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 468
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 471,
+        "expression": "package.word(blob, target + 8)"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_fea0133bd738b271e24a9883",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 469
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 472,
+        "expression": "package.word(blob, target + 12)"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_be6442a9d9f47670ec658ae7",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 476
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 479,
+        "expression": "bool(blob[target + 48])"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_3aa3e0920db54ccc38cf2194",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 477
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 480,
+        "expression": "bool(blob[target + 49])"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_9b7f05fa20df8f9b9633ab12",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 477
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 480,
+        "expression": "blob[target + 50]"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_a553512a6d906a527d25543d",
+      "frozen_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 479
+      },
+      "current_source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 482,
+        "expression": "package_expression_vm.contextual_expression(blob, target + 8)"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_561a5c21f25b6c0b4579e0ca",
+      "frozen_source": {
+        "path": "tools/package_expression_vm.py",
+        "line": 138
+      },
+      "current_source": {
+        "path": "tools/package_expression_vm.py",
+        "line": 138,
+        "expression": "struct.unpack_from('>h', blob, row + 44)[0]"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_4700cd7c696a2ae533c40b25",
+      "frozen_source": {
+        "path": "tools/package_expression_vm.py",
+        "line": 160
+      },
+      "current_source": {
+        "path": "tools/package_expression_vm.py",
+        "line": 160,
+        "expression": "named_channels(136, True)"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_89e8147bf18a8e8313e05ff7",
+      "frozen_source": {
+        "path": "tools/package_expression_vm.py",
+        "line": 161
+      },
+      "current_source": {
+        "path": "tools/package_expression_vm.py",
+        "line": 161,
+        "expression": "named_channels(144, False)"
+      },
+      "expression_unchanged": true
+    },
+    {
+      "id": "pyexport_f1186621562f167eda6def34",
+      "frozen_source": {
+        "path": "tools/package_expression_vm.py",
+        "line": 173
+      },
+      "current_source": {
+        "path": "tools/package_expression_vm.py",
+        "line": 173,
+        "expression": "blob[row + 4]"
+      },
+      "expression_unchanged": true
+    }
+  ],
+  "expression_comparison_fixture": {
+    "tag": "8108e111",
+    "tag_sha256": "1170cce5d73941adfd4c36927e9e185f444eaf8f7f44fad84ce9e3f97b522a21",
+    "examples": [
+      {
+        "schema": "8080292c",
+        "offset": 252,
+        "diagnostic_text": "illum_device_state == 1",
+        "comparison_code": 0,
+        "comparison": "approximately_equal",
+        "compared_lane": 0,
+        "absolute_tolerance": 0.0010000000474974513
+      },
+      {
+        "schema": "8080292c",
+        "offset": 940,
+        "diagnostic_text": "darkness_snare >= 1",
+        "comparison_code": 3,
+        "comparison": "greater_or_equal",
+        "compared_lane": 0
+      },
+      {
+        "schema": "8080292c",
+        "offset": 1372,
+        "diagnostic_text": "darkness_snare >= 10",
+        "comparison_code": 3,
+        "comparison": "greater_or_equal",
+        "compared_lane": 0
+      },
+      {
+        "schema": "8080292c",
+        "offset": 2012,
+        "diagnostic_text": "darkness_snare >= 1",
+        "comparison_code": 3,
+        "comparison": "greater_or_equal",
+        "compared_lane": 0
+      }
+    ]
+  }
+}

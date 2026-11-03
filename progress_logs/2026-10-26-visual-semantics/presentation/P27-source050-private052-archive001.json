@@ -1,0 +1,38 @@
+{
+  "id": "P27-source050-private052-archive001",
+  "created_utc": "2026-11-01T08:06:00.853442+00:00",
+  "status": "Archived exact manifested production050 inputs and the two pinned private052 overlay files; every archive member independently size/SHA verified.",
+  "nas_mount": {
+    "epyc2_target": "/mnt/srv",
+    "source": "192.168.1.8:/mnt/Tank/srv",
+    "filesystem": "nfs",
+    "free_at_start": "12T"
+  },
+  "archive": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/resource6-name160-source050-052/manifested-inputs050-overlay052.tar.gz",
+    "alternate_path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/resource6-name160-source050-052/manifested-inputs050-overlay052.tar.gz",
+    "bytes": 23361746,
+    "sha256": "7a092dd07528508ed1d6243625e32efc698838d6cea3596490581be9047510ab",
+    "verified_members": 2560,
+    "member_payload_bytes": 160074912
+  },
+  "member_manifest": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/resource6-name160-source050-052/source-archive-manifest001.json",
+    "sha256": "bef319f839f5e1e10332010f30689582ec070b9fcf20d94a7359de53ca8bd289"
+  },
+  "scope": {
+    "production_files": 2555,
+    "private_overlay_files": 2,
+    "manifest_and_reconstruction_files": 3,
+    "private_stage_check": "Every manifested production file in private052 matched production050 except the one pinned public_peer_details.go replacement; the pinned private test is the second overlay. Unlisted files are outside this archive claim.",
+    "production_manifest_sha256": "2721ce540f330f1537b25a2588a29729dc969c3733ad72e5f3f556a638457fa4",
+    "private_input_sha256": "d7c4fd1f32270a05ce84a277b37fa130753a0cb4e2f6cc6fc005a71b2e6d359d"
+  },
+  "excluded": [
+    "External fixture symlink roots and bulk captures",
+    "DBs, profiles, credentials/certificates/RPCN settings",
+    "Native/server logs, binaries, unmanifested helper tools"
+  ],
+  "source_deletions": 0,
+  "runtime_or_controls": false
+}

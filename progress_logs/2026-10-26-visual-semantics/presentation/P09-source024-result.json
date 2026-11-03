@@ -1,0 +1,158 @@
+{
+  "case_id": "presentation::runtime.ProgressSource.present_null024",
+  "canonical_case_id": "presentation::PlayerObjectiveState.ProgressSource",
+  "ast_ids": [
+    "sym_64b2f516432a64140a75a47e"
+  ],
+  "status": "inconclusive",
+  "reason": "Actual source-reference contrast delivered, but B screenshot straddles ordinary native participant retirement. Explicit restore has no receipt; ordinary scope retirement restored source.",
+  "source": {
+    "baseline": {
+      "Registry": "25211add",
+      "Family": 4,
+      "Index": 41
+    },
+    "treatment_present_null": {
+      "Registry": "811c9dc5",
+      "Family": -1,
+      "Index": -1
+    },
+    "omitted_reference_tested": false
+  },
+  "original_frames": [
+    {
+      "path": "client-originals/P09-source024-A-control-0.png",
+      "bytes": 746321,
+      "sha256": "75322d8c7a42d262b74284c03bb4c7ae913a503b080eb0cb27f23a9769acc4c3"
+    },
+    {
+      "path": "client-originals/P09-source024-B-null-0.png",
+      "bytes": 723663,
+      "sha256": "b4d62411cfcc5bf7dc7d9a2129cf03a53a08e143c25cfd7750eacc7e3429eb47"
+    }
+  ],
+  "B_capture_start": 1793110648.688471,
+  "B_capture_end": 1793110649.996745,
+  "native_zero": {
+    "frame": 404,
+    "time": 1793110649.0702693,
+    "sequence": 2,
+    "count": 0
+  },
+  "scope_retirement": {
+    "time": 1793110649.071,
+    "case": "P09-SOURCE-024-B-null",
+    "status": "scope_retired_not_explicit_A_restore"
+  },
+  "ordinary_source_restore": {
+    "frame": 405,
+    "time": 1793110649.072182
+  },
+  "trace": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-source-024/decrypted_bap.jsonl",
+    "bytes": 419341,
+    "sha256": "c79d68594f8c08721e2b934c0f47ac4d01285ee9664ddfe87db5ad019b2cede7"
+  },
+  "native_decode": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-source-024/actual-wire-001.json",
+    "sha256": "da25e00d471abfa148e57649c91e6f961504769b8a32f437b7c2e7fd3b688b02"
+  },
+  "joins": [
+    {
+      "case_id": "P09-SOURCE-024-A-control",
+      "connection": 2,
+      "frame": 393,
+      "time": 1793110645.3897681,
+      "body_sha256": "0d48639ea6d79fa5d148e4c6b959c77b1c9d4b6fef9c3eb9277356ee967ffaa5",
+      "source": {
+        "Registry": 622926557,
+        "Family": 4,
+        "Index": 41
+      },
+      "mask": 1,
+      "native_delta": null
+    },
+    {
+      "case_id": "P09-SOURCE-024-B-null",
+      "connection": 2,
+      "frame": 402,
+      "time": 1793110648.4070952,
+      "body_sha256": "9c4b2864370db82b0ae743786b2cffdc19f92d29f432c3e18ac35e9f3f29e342",
+      "source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "mask": 1,
+      "native_delta": {
+        "/10/10": [
+          {
+            "present": true,
+            "value": 2147484148
+          },
+          {
+            "present": true,
+            "value": 2147484118
+          }
+        ],
+        "/10/14": [
+          {
+            "present": true,
+            "value": 2147484055
+          },
+          {
+            "present": true,
+            "value": 2147484086
+          }
+        ],
+        "/10/8": [
+          {
+            "present": true,
+            "value": 2147484148
+          },
+          {
+            "present": true,
+            "value": 2147484118
+          }
+        ],
+        "/38/0": [
+          {
+            "present": true,
+            "value": 622926557
+          },
+          {
+            "present": true,
+            "value": 2166136261
+          }
+        ],
+        "/38/4": [
+          {
+            "present": true,
+            "value": 5
+          },
+          {
+            "present": true,
+            "value": 0
+          }
+        ],
+        "/38/6": [
+          {
+            "present": true,
+            "value": 32809
+          },
+          {
+            "present": true,
+            "value": 32767
+          }
+        ]
+      }
+    }
+  ],
+  "limits": [
+    "No causal ProgressSource meaning or full visualABA.",
+    "Native F32 source delta was confined to source children plus ordinary timer fields; original timer deadline unchanged.",
+    "No ObjectiveCount, event completion, capture percentage, gameplay progression or reward claim."
+  ],
+  "original_manifest": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-source-024/closure-manifest.json",
+  "original_manifest_sha256": "07c0e8720a42701a4b79687b6ea2348a0b98aff75503e02a435f862458f1ad57"
+}

@@ -1,0 +1,226 @@
+package bap
+
+// Private disposable Crota landing-volume experiment. Production never loads
+// this file. Only the fixed second predicate's Inside Boolean can change.
+import (
+	"bytes"
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"time"
+)
+
+var visualVolumeInsideKey = StorySensorKey{Key: 0xf72adf7f, Variant: 33, Index: 94}
+var visualVolumeHolderKey = StorySensorKey{Key: 0xf72adf7f, Variant: 24, Index: 54}
+var visualVolumeReference = SensorReference{Registry: 0x446cbbee, Family: 58, Index: 7}
+
+const visualVolumeInsideDomain = "volume_filter_inside"
+const visualVolumeInsideName = "of_cleared"
+
+type visualVolumeInsideSnapshot struct {
+	Retained  PlayerSensorState `json:"retained"`
+	Effective PlayerSensorState `json:"effective"`
+	Holder    json.RawMessage   `json:"holder"`
+	Lifetime  json.RawMessage   `json:"lifetime"`
+	Filter    json.RawMessage   `json:"filter"`
+	Inside    bool              `json:"inside"`
+}
+
+func visualVolumeInsideState(inside bool) ObjectFilterState {
+	return ObjectFilterState{Predicates: []ObjectFilterPredicate{
+		PlayerFilterPredicate{Operation: ObjectFilterInclude},
+		VolumeFilterPredicate{Operation: ObjectFilterExclude, Inside: inside, Volume: visualVolumeReference},
+	}}
+}
+
+func visualVolumeInsideCurrent(core *selectedAccountCore, key StorySensorKey) (visualVolumeInsideSnapshot, error) {
+	var snapshot visualVolumeInsideSnapshot
+	playerKey := StorySensorKey{Key: crotasEndCommonRegistry, Variant: 12, Index: 4}
+	if core.Catalog != "crotas-end" || core.Role != SelectedAccountPrimaryStream || key != visualVolumeInsideKey ||
+		core.primaryPlayerSensorKey() != playerKey || core.Join.Identity.CharacterKey == 0 {
+		return snapshot, fmt.Errorf("Inside requires the exact owned Crota primary and authored F33")
+	}
+	player, ok := core.MissionAuthority[playerKey].(missionPlayerState)
+	if !ok || player.CharacterKey != core.Join.Identity.CharacterKey {
+		return snapshot, fmt.Errorf("Inside lost the owned player authority")
+	}
+	snapshot.Retained, snapshot.Effective = player.PlayerSensorState, core.currentMissionPlayer(playerKey)
+	if snapshot.Effective.CharacterKey != player.CharacterKey {
+		return snapshot, fmt.Errorf("Inside effective player identity changed")
+	}
+	lifetime, ok := core.MissionAuthority[StorySensorKey{Key: crotasEndCommonRegistry, Variant: 16, Index: 3}].(ActivityLifetimeState)
+	if !ok || lifetime.Phase != ActivityLifetimePlaying || lifetime.PhaseIndex != 1 || lifetime.MapBubble != 0 ||
+		lifetime.PhaseHash != authoredNameHash("raid1_abyss_maze_phase") {
+		return snapshot, fmt.Errorf("Inside requires the playing Abyss lifetime")
+	}
+	holder, ok := core.MissionAuthority[visualVolumeHolderKey].(HolderSensorState)
+	if !ok || holder.Filter != (SensorReference{Registry: visualVolumeInsideKey.Key, Family: 33, Index: 94}) || holder.Targets != nil {
+		return snapshot, fmt.Errorf("Inside lost the held holder/filter binding")
+	}
+	filter, ok := core.MissionAuthority[key].(ObjectFilterState)
+	if !ok || len(filter.Predicates) != 2 {
+		return snapshot, fmt.Errorf("Inside requires the exact two-predicate vector")
+	}
+	players, ok := filter.Predicates[0].(PlayerFilterPredicate)
+	if !ok || players.Operation != ObjectFilterInclude {
+		return snapshot, fmt.Errorf("Inside changed the first Player predicate")
+	}
+	volume, ok := filter.Predicates[1].(VolumeFilterPredicate)
+	if !ok || volume.Operation != ObjectFilterExclude || volume.Volume != visualVolumeReference {
+		return snapshot, fmt.Errorf("Inside changed the held volume reference or operation")
+	}
+	snapshot.Inside = volume.Inside
+	var err error
+	for _, item := range []struct {
+		target *json.RawMessage
+		value  any
+	}{
+		{&snapshot.Holder, holder}, {&snapshot.Lifetime, lifetime}, {&snapshot.Filter, filter},
+	} {
+		*item.target, err = json.Marshal(item.value)
+		if err != nil {
+			return snapshot, err
+		}
+	}
+	return snapshot, nil
+}
+
+func visualVolumeInsideCommand(request visualSemanticsProbeRequest, baseline visualProbeBaseline, current visualVolumeInsideSnapshot) (storySensorCommand, error) {
+	if request.Domain != visualVolumeInsideDomain || baseline.Domain != request.Domain || baseline.Key != visualVolumeInsideKey {
+		return storySensorCommand{}, fmt.Errorf("Inside requires its exact captured domain")
+	}
+	var captured visualVolumeInsideSnapshot
+	if err := visualProbeDecode(baseline.State, &captured); err != nil {
+		return storySensorCommand{}, err
+	}
+	if captured.Inside || !bytes.Equal(current.Holder, captured.Holder) || !bytes.Equal(current.Lifetime, captured.Lifetime) ||
+		!reflect.DeepEqual(current.Retained, captured.Retained) || !reflect.DeepEqual(current.Effective, captured.Effective) ||
+		len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+		return storySensorCommand{}, fmt.Errorf("Inside drifted from the original holder, lifetime or complete player")
+	}
+	inside := false
+	switch request.Action {
+	case "publish":
+		var value *bool
+		if request.Field != "/Inside" || visualProbeDecode(request.Value, &value) != nil || value == nil {
+			return storySensorCommand{}, fmt.Errorf("Inside publish accepts only its Boolean")
+		}
+		inside = *value
+	case "restore":
+		if request.Field != "" || len(request.Value) != 0 {
+			return storySensorCommand{}, fmt.Errorf("Inside restores only the captured original")
+		}
+	default:
+		return storySensorCommand{}, fmt.Errorf("Inside supports publish and full authored restore")
+	}
+	state := visualVolumeInsideState(inside)
+	before := current
+	before.Retained, before.Effective = captured.Retained, captured.Effective
+	before.Holder = append(json.RawMessage(nil), current.Holder...)
+	before.Lifetime = append(json.RawMessage(nil), current.Lifetime...)
+	before.Filter = append(json.RawMessage(nil), current.Filter...)
+	after := before
+	after.Inside = inside
+	var err error
+	after.Filter, err = json.Marshal(state)
+	if err != nil {
+		return storySensorCommand{}, err
+	}
+	return storySensorCommand{Role: 1, Registry: baseline.Key.Key, Name: visualVolumeInsideName, Family: 33,
+		State: state, PublicationGuard: &visualVolumeInsideGuard{Baseline: baseline, Before: before, After: after, Deadline: request.DeadlineUnixMilli}}, nil
+}
+
+type visualVolumeInsideGuard struct {
+	Baseline      visualProbeBaseline
+	Before, After visualVolumeInsideSnapshot
+	Deadline      int64
+	BeforeChecked bool
+}
+
+func (guard *visualVolumeInsideGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if err := (visualProbePublicationGuard{Baseline: guard.Baseline}).validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	if time.Now().UnixMilli() >= guard.Deadline {
+		return fmt.Errorf("Inside publication expired")
+	}
+	current, err := visualVolumeInsideCurrent(core, guard.Baseline.Key)
+	if err != nil {
+		return err
+	}
+	expected := guard.Before
+	if guard.BeforeChecked {
+		expected = guard.After
+	}
+	if !reflect.DeepEqual(current, expected) {
+		return fmt.Errorf("Inside queued publication drifted from the exact transition")
+	}
+	guard.BeforeChecked = true
+	return nil
+}
+
+// The caller holds Session.mu and activity.mu. Every return releases Session.mu.
+func (fixture *visualProbeFixture) applyVolumeInsideLocked(request visualSemanticsProbeRequest, activity *activityInstance, session *Session, core *selectedAccountCore, metadata map[string]any) (any, error) {
+	wire := session.restorationWire()
+	command := storySensorCommand{Role: 1, Registry: request.Registry, Name: request.SensorName, Family: request.Family}
+	key, err := command.sensorKey(core.Catalog)
+	if err != nil || activity.kind != "crotas-end" || request.Scope != "activity" || request.Domain != visualVolumeInsideDomain ||
+		request.Catalog != "crotas-end" || request.Registry != visualVolumeInsideKey.Key || request.Family != 33 ||
+		request.SensorName != visualVolumeInsideName || key != visualVolumeInsideKey || request.ExpectedSessionID != session.id ||
+		wire.current == nil || wire.current.Index != 0 {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("Inside requires the exact normal Crota Current0 F33")
+	}
+	current, err := visualVolumeInsideCurrent(core, key)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	if request.Action == "capture" {
+		_, exists := fixture.Baselines[request.BaselineID]
+		if exists || current.Inside || request.Field != "" || len(request.Value) != 0 || len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("Inside capture needs the authored false state and an unused baseline")
+		}
+		state, err := json.Marshal(current)
+		if err != nil {
+			session.mu.Unlock()
+			return nil, err
+		}
+		fixture.Baselines[request.BaselineID] = visualProbeBaseline{Session: session, Core: core, Activity: activity,
+			Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence, Epoch: wire.sensorEpoch,
+			Current: *wire.current, Key: key, Domain: request.Domain, State: state}
+		metadata["baseline"] = current
+		session.mu.Unlock()
+		return metadata, nil
+	}
+	baseline, exists := fixture.Baselines[request.BaselineID]
+	if !exists || baseline.Key != key || baseline.Domain != request.Domain || baseline.Activity != activity ||
+		(visualProbePublicationGuard{Baseline: baseline}).validateStoryPublication(session, core) != nil {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("Inside baseline no longer owns the admission")
+	}
+	command, err = visualVolumeInsideCommand(request, baseline, current)
+	session.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	metadata["before"], metadata["captured_original"], metadata["requested_filter"] = current, baseline.State, command.State
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "request_sha256": fixture.RequestSHA, "request": request, "result": metadata})
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, []storySensorCommand{command}); err != nil {
+		return metadata, err
+	}
+	session.mu.Lock()
+	defer session.mu.Unlock()
+	metadata["committed"] = core.MissionAuthority[key]
+	metadata["sensor_sequence_after"], metadata["response_context_after"] = wire.sensorSequence, wire.responseContext
+	if record, err := core.MissionAuthority[key].record(true); err == nil {
+		metadata["retained_record_bits"], metadata["retained_record_hex"] = record.Bits, hex.EncodeToString(record.Data)
+		metadata["record_limit"] = "Re-encoded retained state only; original outgoing S05 and native/UI readbacks remain required."
+	}
+	return metadata, nil
+}

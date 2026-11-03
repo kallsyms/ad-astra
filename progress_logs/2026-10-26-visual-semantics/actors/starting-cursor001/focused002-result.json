@@ -1,0 +1,31 @@
+{
+  "id": "actor-starting-cursor-focused002",
+  "argv": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "./v2/internal/bap",
+    "-run",
+    "TestPrivateCursor|TestPrivateQuietCrota|TestVisualProbe",
+    "-count=1",
+    "-timeout=180s",
+    "-json"
+  ],
+  "cwd": "/tmp/d1-actor-starting-cursor001/plain002",
+  "start_unix": 1793564165.461441,
+  "end_unix": 1793564215.7895854,
+  "exit_code": 0,
+  "environment": {
+    "GOMAXPROCS": "2",
+    "GOMEMLIMIT": "3GiB",
+    "GOFLAGS": "-p=2"
+  },
+  "affinity": [
+    0,
+    1
+  ],
+  "source_manifest_sha256": "9fec027f9f30ac9cc4f9de28cf8b4740a017c0643bd92be13eb6706d21fe6068",
+  "log_sha256": "cef424fe78191534dce6520340d0214fef60189f792d16ffa07c2427e38ca550",
+  "module_go_version": "go version go1.26.3 linux/amd64"
+}

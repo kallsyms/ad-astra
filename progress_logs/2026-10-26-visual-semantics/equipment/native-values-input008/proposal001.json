@@ -1,0 +1,71 @@
+{
+  "status": "observational_input_association_proposed",
+  "case_id": "equipment::sym_fdb6418ec29dbf48baa1301c",
+  "source_id": "sym_fdb6418ec29dbf48baa1301c",
+  "owner_pointer": "equipment/inventory.json#/declarations/123",
+  "name": "bap.CharacterInvestmentState.NativeValues",
+  "proposed_grade": "O",
+  "supported_role": "Trusted complete1024 signed32 selected-character scalar input, scoped here to slot25 -> installed runtime433/publicc1ce8735 -> Xander event0 scalar==200 condition. Actual007 initial full snapshot100, committed claim publication200, visible TalktoXander/NPC dialog, then vendor completion publication-1 and dialog dismissal.",
+  "exact_route": [
+    "Stored progression_json.native_values -> loadCharacterInvestmentState.NativeValues -> CharacterInvestmentState.Marshal -> selected80801714.root12 at nativeobject+5800; initialactualframe168 full12901B body completely decoded.",
+    "Active80a5f24b row25 c1ce873501b10000 maps source25 to scalar433. Source7 temporary presence/value pairs at+2000/+2004 withstride8 are compacted by00c5bd9c..d0 to evaluator scalars+2000+4*runtime.",
+    "Opcode10 reads compact scalar433. Installed Xander vendor7/event0 expression is scalar433==200 AND scalar435==0 AND NOTflag5931; forward vendor event iterator00c5f1b8 evaluates event conditions.",
+    "Actual0192 frames228/229/230 publishes complete1024 array source25=200 alongside972d newitem/ref, then visibleTalktoXander and event0 dialog. Actual0388 7/0/0/-1 frames1237/1238/1239 publishes source25=-1 withitem/ref removal, dialogdismissal/final4quests."
+  ],
+  "observations_reused": "Root380\u2013383/independent082 exact original007 UI and network lifetimes; zero new runtime actions, images or field intervention.",
+  "scope_limits": [
+    "Observational input association only. Quest/item/reference/history/reward cochanges prevent isolated scalar causality.",
+    "Only root12 source25/runtime433/Xander event0. No meaning assigned to remaining1023 slots or other consumers.",
+    "Runtime435 source remains unknown and held as distinct companion; no invented scalar/flag namespace equivalence.",
+    "No native merged-cache readback, inferred alone-sufficient dialog cause, earned combat, same-lifetimeABA or exact retail scalar setter claim.",
+    "Normal reconcileQuestStagesTx restores held972d source25=200; earlier proposed plainDB sole25 contrast is therefore refused as insensitive, not executed. No private projector added.",
+    "Field123 snapshot carrier usesfullMarshal; laterquestdelta writer uses same stored vector directly. Eight exactcurrent files match servedplain006/offlineclosure. No wholecurrentserver validation claim."
+  ],
+  "evidence_pins": [
+    {
+      "path": "equipment/native-values-input008/source-proof001.json",
+      "bytes": 10693,
+      "sha256": "2c9c816372403523d52ae920deb382fccfacf007839976e5bdb34d28714ee7af"
+    },
+    {
+      "path": "equipment/native-values-input008/current-served-bridge001.json",
+      "bytes": 3532,
+      "sha256": "2e62ed93579a128650ccd82f1946bff254e320287dba93ee46d9d25650be4f0c"
+    },
+    {
+      "path": "equipment/native-values-input008/actual-association001.json",
+      "bytes": 2057,
+      "sha256": "31c828a644c8bb0a5c560c248876c2c674e95e70ac74c0196163816dd6691014"
+    },
+    {
+      "path": "equipment/native-values-input008/qualify_source001.py",
+      "bytes": 7110,
+      "sha256": "8b5265056f093e17aae2b4d829a5fa59256ef5aea303749c88248e6bbdcd0b7b"
+    },
+    {
+      "path": "equipment/bounty-completion007/result007.json",
+      "bytes": 7172,
+      "sha256": "312024731139ed2c8ffe872139d9a3dcf360d6cce4cde1c0f2bcebe3c8f30a5f"
+    },
+    {
+      "path": "equipment/bounty-completion007/native-proof007.json",
+      "bytes": 33180,
+      "sha256": "450c7f049129d4e1128fff424bd6e48003e47c499aff97c780ba9ebd2a3b6d7a"
+    },
+    {
+      "path": "equipment/bounty-completion007/final-state007.json",
+      "bytes": 15935,
+      "sha256": "60d6163a57d595a8455f9fe667ff849fa25e29aefec981b7129ed7191de17962"
+    },
+    {
+      "path": "equipment/bounty-completion007/originals007.json",
+      "bytes": 1920,
+      "sha256": "80fdd74db168cdda510a089b61a04b94ff93b3426d81c499797d59f81d284b02"
+    },
+    {
+      "path": "identity/bounty-actual-result-review082.json",
+      "bytes": 14909,
+      "sha256": "ddbf68c8926c7e61a90bacff5aaf6d4198dd41a4fd13e88358cb0764943a8d09"
+    }
+  ]
+}

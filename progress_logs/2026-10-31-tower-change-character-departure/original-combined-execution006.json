@@ -1,0 +1,44 @@
+{
+  "started_unix": 1793475246.8376722,
+  "source": "/tmp/d1-general-vault-take001/combined-private-source004",
+  "overlay": "/tmp/d1-general-vault-take001/followup006/combined-overlay006.json",
+  "overlay_sha256": "7e087c0d5a5b79383be4aeb3b71a14a7ba8d9c82eebaeb57e38b556067f0dcb9",
+  "changed_general_inputs": {
+    "/tmp/d1-general-vault-take001/followup006/v2/internal/bap/inventory_actions.go": "1a4ec013e5d929bf43a24526267c945ef266f5dedcf7e360ce6391353452a357",
+    "/tmp/d1-general-vault-take001/followup006/v2/internal/bap/inventory_actions_general_test.go": "4c11c5edf4255df6b209d96eb51b1606ea8e950c1c375cae4890772d390c5ab1"
+  },
+  "build": {
+    "argv": [
+      "go",
+      "test",
+      "-p",
+      "2",
+      "-c",
+      "-overlay",
+      "/tmp/d1-general-vault-take001/followup006/combined-overlay006.json",
+      "-o",
+      "/tmp/d1-general-vault-take001/followup006/bap-tests-store006",
+      "./v2/internal/bap"
+    ],
+    "exit_code": 0
+  },
+  "runtime_access": false,
+  "test": {
+    "argv": [
+      "/tmp/d1-general-vault-take001/followup006/bap-tests-store006",
+      "-test.parallel=1",
+      "-test.count=1",
+      "-test.timeout=90s",
+      "-test.v",
+      "-test.run=TestSharedTower(ChangeCharacter|CharacterDeparture|FailedLeave|GroupOrbit)|TestChangeCharacter|TestDeparted|TestLeave|TestOrdinaryStoryWorld|TestOrdinaryPublicManager|TestNativeGeneralVault"
+    ],
+    "cwd": "/tmp/d1-general-vault-take001/terminal-withdrawal-validation006/runtime/v2/internal/bap",
+    "exit_code": 1,
+    "top_level_passed": 49,
+    "all_passed_including_subtests": 254,
+    "failures": [
+      "--- FAIL: TestDepartedAuxiliaryFullyClearedNativeEnvelopeIsSilent (0.15s)"
+    ]
+  },
+  "finished_unix": 1793475305.4724045
+}

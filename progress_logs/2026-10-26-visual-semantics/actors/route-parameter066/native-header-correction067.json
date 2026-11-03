@@ -1,0 +1,37 @@
+{
+  "status": "source correction only; original live066 refusal retained",
+  "original_reader_sha256": "024fbf3af521e64bf9847e2a5fc7b1e379b8c872ef1ec5255fa7c89b70ef1ca3",
+  "successor_reader_sha256": "84b4f3bce59ea01158fd207410299b11a0a0b78702a1c15a61a419b04e78242d",
+  "source_path": ".d1/destination-core-tags/80d0037b_ref-80800861_type-10_subtype-00.bin",
+  "source_sha256": "1f3e773053b38f4cf5ab425b764850f3bab77486f8eeae8ecc3f0d7e5ebad2d4",
+  "layout": {
+    "initial_state": null,
+    "runtime": {
+      "offset": 64,
+      "schema": "80800810"
+    },
+    "definition": {
+      "offset": 2660,
+      "schema": "80800904"
+    },
+    "interfaces": [
+      {
+        "offset": 64,
+        "schema": "80800404",
+        "unknown_08": 65538
+      },
+      {
+        "offset": 64,
+        "schema": "80800810",
+        "unknown_08": 1
+      }
+    ]
+  },
+  "actual_live_header": [
+    "80d0037b",
+    "00000a64",
+    "80800904"
+  ],
+  "correction": "The native three-word prefix carries authored definition handle, definition-view offset and definition schema;80800810 is the separate runtime interface schema at resource view64. Preserve the distinct domains, not an expanded whitelist.",
+  "scope": "Only exact existing pilot header tuple changes; full ownership/source/received authority/table/root checks retained."
+}

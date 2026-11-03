@@ -1,0 +1,39 @@
+{
+  "reason": "same-process post-inactivity reentry remained black, native tick76 held and no main keepalive after c15/s16 for over90wall seconds; no private requests or field actions",
+  "pre": {
+    "argv": [
+      "python3",
+      "/run/tools/rpcs3ctl.py",
+      "status"
+    ],
+    "start": 1793411198.2024813,
+    "end": 1793411198.3153703,
+    "code": 0,
+    "stdout": "{\n  \"ipc_socket\": \"/tmp/rpcs3.sock\",\n  \"pine\": {\n    \"emulator\": {\n      \"code\": 1,\n      \"status\": \"paused\"\n    },\n    \"game-version\": \"01.24\",\n    \"id\": \"NPUB31202\",\n    \"title\": \"Destiny\",\n    \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\",\n    \"version\": \"RPCS3 0.0.42-1-8c36f4a6-typeless-final6-recovery Alpha | wakening-typeless-final6-recovery\"\n  },\n  \"processes\": [\n    {\n      \"command\": \"rpcs3\",\n      \"pid\": 146\n    }\n  ],\n  \"tracked_pid\": 146\n}\n",
+    "stderr": ""
+  },
+  "stop": {
+    "argv": [
+      "python3",
+      "/run/tools/rpcs3ctl.py",
+      "stop"
+    ],
+    "start": 1793411198.315374,
+    "end": 1793411198.526892,
+    "code": 0,
+    "stdout": "stopped RPCS3 pids=[146]\n",
+    "stderr": ""
+  },
+  "post": {
+    "argv": [
+      "python3",
+      "/run/tools/rpcs3ctl.py",
+      "status"
+    ],
+    "start": 1793411198.5268958,
+    "end": 1793411198.6402998,
+    "code": 0,
+    "stdout": "{\n  \"ipc_socket\": \"/tmp/rpcs3.sock\",\n  \"pine_error\": \"RPCS3 is not running.\",\n  \"processes\": [],\n  \"tracked_pid\": null\n}\n",
+    "stderr": ""
+  }
+}

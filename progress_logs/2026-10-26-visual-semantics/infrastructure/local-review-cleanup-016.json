@@ -1,0 +1,27 @@
+{
+  "created_utc": "2026-10-28T18:33:16.854476+00:00",
+  "status": "complete incremental exact archive with redirects",
+  "verified_roots": 74,
+  "verified_files": 9042,
+  "verified_bytes": 834339608,
+  "per_root_list_and_proofs": {
+    "path": "infrastructure/local-review-cleanup-016-incremental.json",
+    "sha256": "e206d6f03c1b0f15eb534f22ab4f26e1ae78b812573ca9e90341f9bea15fa06b"
+  },
+  "preflight": "infrastructure/local-review-cleanup-016-preflight.json",
+  "archive_host": "a3950x",
+  "global_manifest": {
+    "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/local-review-cleanup-016/archive-manifest.json",
+    "bytes": 3687942,
+    "sha256": "6212be57a8dc807e4e473074746b0c857c12c01807c29981a6c5b2cc1a67d9db"
+  },
+  "global_verification": {
+    "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/local-review-cleanup-016/verification.json",
+    "sha256": "a799a95ce5cd99b2eeedb5cbe2cedfd3b43adebda867b1ecfc1cb0a1c93f6b8b",
+    "files": 9042,
+    "bytes": 834339608
+  },
+  "original_batch_guard_refusal": "After full NAS verification, original all-root source-set guard refused because authorized incremental roots were already replaced by redirects. No unverified removal; per-root closure is authoritative.",
+  "limits": "Only74old ignored snapshot roots. All per-root bytes,size,metadata,ownership,source stability and empty-lsof gates passed before local removal. All redirects rechecked. No conversation logs, activecase/build/source/game/package/credential or tracked work operations.",
+  "free_bytes_final": 1114583040
+}

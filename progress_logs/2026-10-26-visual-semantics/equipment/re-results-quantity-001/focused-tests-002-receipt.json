@@ -1,0 +1,24 @@
+{
+  "command": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "./v2/internal/bap",
+    "-run",
+    "^(TestVisualQuantity|TestVisualResults|TestMissionRewardEncodingMatchesHardware|TestActivityScoreboard)",
+    "-count",
+    "1",
+    "-v"
+  ],
+  "exit_code": 0,
+  "seconds": 21.990351645974442,
+  "go_limits": {
+    "GOTOOLCHAIN": "go1.26.3",
+    "GOMAXPROCS": 2,
+    "package_parallelism": 2
+  },
+  "log_sha256": "a83b6c34708e56999a99ceee6414b0cbd3569b50374ec652592b892d567bbc91",
+  "adapter_sha256": "459d2b1413e9e2673b18968519c13425179edb1c1a7c9419ae681e01ac0a9596",
+  "runtime_started": false
+}

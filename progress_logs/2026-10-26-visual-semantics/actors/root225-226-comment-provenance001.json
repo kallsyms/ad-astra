@@ -1,0 +1,18 @@
+{
+  "format_version": 1,
+  "status": "comment_only",
+  "source": "v2/internal/bap/mission_control_sensors.go",
+  "before_sha256": "29a885b952ca9ccd1fa8447587d4bf8d6e685b730818d750eeefc6302b6184fd",
+  "after_sha256": "0341e7d644572be16980429bc26b733f0866af1ab0ad98a200c566428b9d47ae",
+  "exact_added_comments": [
+    "// With a null filter, the player collection/absent/player collection contrast\n// reverses one owned Abyss player's Shielded label; damage is not tested.\n",
+    "// With a fixed Exclude predicate, Identifier 0/e40065e2/0 reverses one owned\n// Abyss player's Shielded label. Zero is absent from that complete stream.\n"
+  ],
+  "semantic_change": false,
+  "serving_binary_or_source17_changed": false,
+  "basis": [
+    "holder-targets-root-independent-review001.json",
+    "effect-identifier-root-independent-review001.json"
+  ],
+  "verification": "gofmt -d returned empty; scoped git diff --check passed. No behavior changed; no emulator or unchanged-code test rerun."
+}

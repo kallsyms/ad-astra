@@ -1,0 +1,489 @@
+--- progress_logs/2026-10-26-visual-semantics/actors/squad-objective-assignment002/read_assignment003.py
++++ progress_logs/2026-10-26-visual-semantics/actors/ai-objective-reference003/read_reference005.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Read the exact Refinery attachment4/3 area assignment and member goal state.
++"""Read the exact Refinery objective22/20 reference and member goal state.
+ 
+ Content resource roots, large actors, and entity records remain distinct roles.
+ Only bounded PINE reads; no guest calls, writes, input, or locomotion inference.
+@@ -16,6 +16,9 @@
+ UUID = "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+ ABSENT = 0xFFFFFFFF
+ KEY = "4c63792c"
++PARENTS = {20: (0x80CB9297, 1452, 0x80800688),
++           22: (0x80CB9299, 2420, 0x80800688)}
++EXPECTED_SETS = {20: (113,), 22: (134, 135)}
+ 
+ 
+ class ObservationRefused(RuntimeError):
+@@ -88,8 +91,8 @@
+                 Unknown75=struct.unpack_from(">b", blob, 0x75)[0], Unknown78=u(0x78))
+ 
+ 
+-def without_attachment(value):
+-    return {k: v for k, v in value.items() if k != "ObjectiveAttachment"}
++def without_reference(value):
++    return {k: v for k, v in value.items() if k != "AIObjective"}
+ 
+ 
+ def sample(client, binding, **dependencies):
+@@ -128,14 +131,19 @@
+         require({k: who[k] for k in living_reader.PLAYER_KEYS} == binding["player_identity"],
+                 "native player/HID/body lifetime changed")
+     if "entry" in binding:
+-        entry, parent_entry, registry = binding["entry"], binding["parent_entry"], binding["activity_registry"]
++        entry, parent_entries, registry = binding["entry"], binding["parent_entries"], binding["activity_registry"]
+     else:
+         loaded = catalog(client)
+         candidates = [e for e in loaded["sensors"]
+                       if (e["key"], e["variant"], e["index"]) == (KEY, 1, 24)]
+         require(len(candidates) == 1, "exactly one authored Refinery squad24 required")
+         entry, registry = candidates[0], loaded["activity_registry"]
+-        parent_entry = None
++        parent_entries = {}
++        for index in PARENTS:
++            candidates = [e for e in loaded["sensors"]
++                          if (e["key"], e["variant"], e["index"]) == (KEY, 3, index)]
++            require(len(candidates) == 1, "both exact installed objective parents required")
++            parent_entries[str(index)] = candidates[0]
+ 
+     guards, changing_assignment_guards = [], []
+ 
+@@ -190,44 +198,47 @@
+     address = arena((bank_pointer + offset) & ABSENT, 0x7C)
+     native_words = words(client, address, 0x7C // 4)
+     for index, value in enumerate(native_words):
+-        target = changing_assignment_guards if index * 4 == 0x6C else guards
++        target = changing_assignment_guards if index * 4 in (0, 4) else guards
+         target.append((address + index * 4, [value]))
+     native_blob = b"".join(v.to_bytes(4, "big") for v in native_words)
+     state = authority(native_blob)
+     raw.update(entry=entry, authority_address=address, authority_raw_hex=native_blob.hex(), authority=state)
+     ref = state["AIObjective"]
+-    require(ref["Family"] == 3 and ref["Index"] >= 0, "qualified AI objective reference required")
+-    if parent_entry is None:
+-        candidates = [e for e in loaded["sensors"] if
+-                      (int(e["key"], 16), e["variant"], e["index"]) ==
+-                      (ref["Registry"], ref["Family"], ref["Index"])]
+-        require(len(candidates) == 1, "exactly one referenced AI objective required")
+-        parent_entry = candidates[0]
+-    require((int(parent_entry["key"], 16), parent_entry["variant"], parent_entry["index"]) ==
+-            (ref["Registry"], ref["Family"], ref["Index"]), "referenced objective changed")
+-    parent, parent_sensor, parent_base, parent_handle, parent_header = entry_guard(
+-        parent_entry, 3, "80800830", "808004fa")
+-    require(parent_header == [0x80CB9299, 2420, 0x80800688],
+-            "referenced objective definition changed")
+-    cached_words = guarded(resource + 0x340, 3)
+-    cached_words += guarded(resource + 0x34C, 1, assignment=True)
++    require(ref["Registry"] == int(KEY, 16) and ref["Family"] == 3 and ref["Index"] in PARENTS,
++            "foreign or undeclared AI objective reference")
++    require(set(parent_entries) == {str(index) for index in PARENTS},
++            "both captured parent lifetimes required")
++    parents = {}
++    for index, expected_header in PARENTS.items():
++        e = parent_entries[str(index)]
++        require((e["key"], e["variant"], e["index"]) == (KEY, 3, index)
++                and e["activity"] == entry["activity"], "parent source/map binding changed")
++        parent, parent_sensor, parent_base, parent_handle, parent_header = entry_guard(
++            e, 3, "80800830", "808004fa")
++        require(parent_header == list(expected_header), "objective definition changed")
++        parents[index] = dict(resource=parent, sensor=parent_sensor, base=parent_base,
++                              sensor_handle=parent_handle, header=parent_header)
++    cached_words = guarded(resource + 0x340, 2, assignment=True)
++    cached_words += guarded(resource + 0x348, 2)
+     cached_blob = b"".join(v.to_bytes(4, "big") for v in cached_words)
+     cached_ref = reference(cached_blob)
+     selector, cached_attachment = struct.unpack_from(">ii", cached_blob, 8)
+-    require(cached_ref == ref, "cached objective reference differs")
++    require(cached_ref["Registry"] == int(KEY, 16) and cached_ref["Family"] == 3
++            and cached_ref["Index"] in PARENTS, "foreign cached objective reference")
+     require(selector == state["Unknown68"] == 6, "held authored selector6 differs")
+-    require(state["ObjectiveAttachment"] in (3, 4) and cached_attachment in (3, 4),
+-            "foreign or superseding attachment state")
++    require(state["ObjectiveAttachment"] == cached_attachment == 4,
++            "held attachment4 changed")
+     if "authority" in binding:
+-        require(without_attachment(state) == without_attachment(binding["authority"]),
++        require(without_reference(state) == without_reference(binding["authority"]),
+                 "uncontrolled squad authority changed")
+     require(state["DesiredMemberCounts"] == [5, 0], "qualified five-Dreg quota required")
+ 
+-    relative = guarded(parent + 0x120, 1)[0]
+     row_chains = {}
+     own_pair = [entry["resource_handle"], resource - base]
+-    for row in (3, 4):
+-        row_address = arena((parent + relative + 0x130 + 8 * row) & ABSENT, 8)
++    for index, metadata in parents.items():
++        parent = metadata["resource"]
++        relative = guarded(parent + 0x120, 1)[0]
++        row_address = arena((parent + relative + 0x130 + 8 * 4) & ABSENT, 8)
+         pair = guarded(row_address, 2, assignment=True)
+         chain, seen = [], set()
+         while pair[0] != ABSENT:
+@@ -249,8 +260,8 @@
+         if matches:
+             require([matches[0]["handle"], matches[0]["offset"]] == own_pair,
+                     "row membership differs from full squad handle/subobject")
+-        row_chains[str(row)] = dict(address=row_address, chain=chain, linked=bool(matches))
+-    raw.update(parent_entry=parent_entry, parent_header=parent_header,
++        row_chains[str(index)] = dict(address=row_address, chain=chain, linked=bool(matches))
++    raw.update(parent_entries=parent_entries, parents=parents,
+                cached_ref=cached_ref, cached_selector=selector,
+                cached_attachment=cached_attachment, row_chains=row_chains)
+ 
+@@ -271,7 +282,7 @@
+     require(135 < key_size <= 8192 and key_start + key_size <= 16384,
+             "area-set source span unsupported")
+     area_sets = {}
+-    for index in (132, 133, 134, 135):
++    for index in (113, 134, 135):
+         location = registry_pointer + 0x510 + 28 * (key_start + index) + 12
+         slot = guarded(location, 3)
+         require(slot[0] != ABSENT and slot[1] <= 0x10000,
+@@ -283,11 +294,11 @@
+     selected_indices = [int(index) for index, value in area_sets.items()
+                         if value["slot"][0] == selected_set]
+     require(len(selected_indices) == 1 or selected_set == ABSENT,
+-            "selected set does not match one exact row3/4 area set")
++            "selected set does not match an exact declared objective area set")
+     require(selected_slot in (ABSENT, 0, 1), "selected area slot outside exact two-set rows")
+     selected_index = selected_indices[0] if selected_indices else None
+-    expected_indices = (132, 133) if cached_attachment == 3 else (134, 135)
+-    assignment_matches_row = (selected_slot in (0, 1) and
++    expected_indices = EXPECTED_SETS[cached_ref["Index"]]
++    assignment_matches_row = (cached_ref == ref and 0 <= selected_slot < len(expected_indices) and
+                               selected_index == expected_indices[selected_slot])
+     raw.update(area_sets=area_sets, selected_area_set_handle=selected_set,
+                selected_area_set_index=selected_index, selected_area_slot=selected_slot,
+@@ -342,8 +353,9 @@
+             "authority bank/activity registry changed")
+     require(resolve(client, entry["resource_handle"]) == base and
+             resolve(client, sensor_handle) == sensor and
+-            resolve(client, parent_entry["resource_handle"]) == parent_base and
+-            resolve(client, parent_handle) == parent_sensor,
++            all(resolve(client, parent_entries[str(index)]["resource_handle"]) == metadata["base"]
++                and resolve(client, metadata["sensor_handle"]) == metadata["sensor"]
++                for index, metadata in parents.items()),
+             "resource compaction changed during complete observation")
+     require(process_identity() == identity, "final process lifetime changed")
+     verify_peer(28012, pid)
+@@ -353,11 +365,11 @@
+                 for location, expected in changing_assignment_guards),
+             "assignment changed during observation")
+     require(not member_goal_changed, "member goal changed during observation")
+-    raw.update(end_unix=time.time(), entry=entry, parent_entry=parent_entry,
++    raw.update(end_unix=time.time(), entry=entry, parent_entries=parent_entries,
+                activity_registry=registry, authority_address=address,
+                authority_raw_hex=native_blob.hex(), authority=state,
+                cached_ref=cached_ref, cached_selector=selector, cached_attachment=cached_attachment,
+-               parent_header=parent_header, row_chains=row_chains,
++               parents=parents, row_chains=row_chains,
+                members=handles, member_positions=members, member_goals=member_goals,
+                tick=tick, completed_buffer_sequence=label >> 16, living_after=after_who)
+     return raw
+@@ -399,16 +411,20 @@
+         json.dump(result, stream, indent=2)
+         stream.write("\n")
+     if args.prepare:
+-        require(result["authority"]["ObjectiveAttachment"] == result["cached_attachment"] == 4 and
+-                result["row_chains"]["4"]["linked"], "prepare requires applied original row4 membership")
+-        binding = {k: result[k] for k in ("process", "guardian", "entry", "parent_entry",
++        require(result["authority"]["AIObjective"] == result["cached_ref"] ==
++                dict(Registry=int(KEY, 16), Family=3, Index=22) and
++                result["authority"]["ObjectiveAttachment"] == result["cached_attachment"] == 4 and
++                result["row_chains"]["22"]["linked"] and not result["row_chains"]["20"]["linked"],
++                "prepare requires applied original objective22/row4 membership")
++        binding = {k: result[k] for k in ("process", "guardian", "entry", "parent_entries",
+                                          "activity_registry", "authority", "members")}
+         binding.update(pid=args.pid, character=args.character,
+                        player_identity={k: result["living"][k] for k in living_reader.PLAYER_KEYS})
+         with args.prepare.open("x") as stream:
+             json.dump(binding, stream, indent=2)
+             stream.write("\n")
+-    print(json.dumps({"output": str(args.output), "attachment": result["authority"]["ObjectiveAttachment"],
++    print(json.dumps({"output": str(args.output), "objective": result["authority"]["AIObjective"],
++                      "attachment": result["authority"]["ObjectiveAttachment"],
+                       "cached_attachment": result["cached_attachment"], "linked": result["row_chains"],
+                       "member_count": len(result["members"]), "tick": result["tick"]}))
+ 
+--- progress_logs/2026-10-26-visual-semantics/actors/squad-objective-assignment002/call_assignment005.py
++++ progress_logs/2026-10-26-visual-semantics/actors/ai-objective-reference003/call_reference005.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""One prepared attachment4/3/captured4 block; no successful write is replayed."""
++"""One prepared objective22/20/captured22 block; no successful write is replayed."""
+ import argparse
+ import hashlib
+ import json
+@@ -21,29 +21,31 @@
+ import sys
+ record = json.loads(pathlib.Path(sys.argv[1]).read_text())
+ process = pathlib.Path('/proc') / str(record['pid'])
+-assert record['script'] == 'sample_assignment005.py' and record['output'] == sys.argv[2]
++assert record['script'] == 'sample_reference005.py' and record['output'] == sys.argv[2]
+ if process.exists():
+     fields = (process / 'stat').read_text().rsplit(')', 1)[1].split()
+     arguments = (process / 'cmdline').read_bytes().split(bytes([0]))
+     assert int(fields[19]) == record['start_ticks'] and sys.argv[2].encode() in arguments
+-    assert any(pathlib.Path(value.decode()).name == 'sample_assignment005.py' for value in arguments if value)
++    assert any(pathlib.Path(value.decode()).name == 'sample_reference005.py' for value in arguments if value)
+     os.kill(record['pid'], signal.SIGTERM)
+ """
+ 
+ 
+-def applied(sample, attachment):
+-    indices = (132, 133) if attachment == 3 else (134, 135)
+-    return (sample["authority"]["ObjectiveAttachment"] == attachment
+-            and sample["cached_attachment"] == attachment
+-            and sample["row_chains"][str(attachment)]["linked"]
+-            and not sample["row_chains"][str(7 - attachment)]["linked"]
++def applied(sample, objective):
++    indices = (113,) if objective == 20 else (134, 135)
++    reference = dict(Registry=0x4C63792C, Family=3, Index=objective)
++    other = 22 if objective == 20 else 20
++    return (sample["authority"]["AIObjective"] == sample["cached_ref"] == reference
++            and sample["authority"]["ObjectiveAttachment"] == sample["cached_attachment"] == 4
++            and sample["row_chains"][str(objective)]["linked"]
++            and not sample["row_chains"][str(other)]["linked"]
+             and sample["assignment_matches_cached_row"]
+             and sample["selected_area_set_index"] in indices)
+ 
+ 
+ def sensitive_baseline(sample, visible_owners, areas):
+-    if not applied(sample, 4) or len(sample["members"]) != 5:
+-        raise RuntimeError("sensitive baseline requires applied original row4/set/slot and five members")
++    if not applied(sample, 22) or len(sample["members"]) != 5:
++        raise RuntimeError("sensitive baseline requires original objective22/row4/set/slot and five members")
+     targets = sample["member_positions"]["targets"]
+     distances = {}
+     for member in targets:
+@@ -99,7 +101,8 @@
+     sys.path.insert(0, str(args.tools.resolve(strict=True)))
+     proof = json.loads(args.proof.read_text())
+     decoder = RecordDecoder(proof["native_elf"])
+-    geometry = json.loads(Path(__file__).with_name("source001.json").read_text())
++    source = json.loads(Path(__file__).with_name("source001.json").read_text())
++    areas = next(row["areas"] for row in source["parents"] if row["binding"]["index"] == 20)
+     view = json.loads(args.view.read_text())
+     if (view.get("process") != [proof["pid"], proof["start_ticks"]]
+             or view.get("guardian") != proof["guardian"] or not view.get("visible_owners")
+@@ -107,7 +110,7 @@
+             or not 0 <= time.time() - view.get("observed_unix", 0) <= 60
+             or hashlib.sha256(Path(view["image"]).read_bytes()).hexdigest() != view.get("image_sha256")):
+         raise RuntimeError("fresh same-lifetime reviewed original cohort view required")
+-    output = args.root / "evidence" / ("assignment-" + args.run_id)
++    output = args.root / "evidence" / ("reference-" + args.run_id)
+     output.mkdir(exist_ok=False)
+     guest_directory = "/run/evidence/" + output.name
+     samples = output / "samples.jsonl"
+@@ -117,7 +120,7 @@
+     for key, value in sorted(environment.items()):
+         guest += ["-e", key + "=" + value]
+     guest += [proof["client_container"]]
+-    prefix = "ACTORS-SQUAD-ASSIGNMENT-" + args.run_id
++    prefix = "ACTORS-OBJECTIVE-REFERENCE-" + args.run_id
+     request_base = dict(scope="activity", domain="squad", catalog="devils-lair", registry=0x4C63792C,
+                         family=1, sensor_name="sq_objective_fallen01a", baseline_id=prefix + "-capture",
+                         expected_session_id=proof["session_id"])
+@@ -146,12 +149,12 @@
+         before = fresh(check_recording=not cleanup)
+         if action == "publish":
+             result["fresh_pre_B_distances"] = sensitive_baseline(
+-                before, view["visible_owners"], geometry["selected_areas"])
++                before, view["visible_owners"], areas)
+             result["fresh_pre_B_sample_end_unix"] = before["end_unix"]
+         item = dict(request_base, case_id=prefix + "-" + label, action=action,
+                     deadline_unix_milli=int((time.time() + min(5, end - time.monotonic())) * 1000))
+         if action == "publish":
+-            item.update(field="/ObjectiveAttachment", value=3)
++            item.update(field="/AIObjective", value=dict(Registry=0x4C63792C, Family=3, Index=20))
+         receipt = exchange(args.root, proof, item, output)
+         if action in ("publish", "restore"):
+             accepted_step = 1 if action == "publish" else 2
+@@ -166,7 +169,7 @@
+             result["writes"][-1].update(frame=frame, decoded=decoded)
+         return receipt
+ 
+-    def hold(label, attachment, seconds, applied_after=0):
++    def hold(label, objective, seconds, applied_after=0):
+         start = time.monotonic()
+         observed, frames = [], []
+         saved = set()
+@@ -175,13 +178,13 @@
+             if sample["start_unix"] < applied_after:
+                 time.sleep(0.025)
+                 continue
+-            if label == "A" and not applied(sample, 4):
++            if label == "A" and not applied(sample, 22):
+                 raise RuntimeError("original A assignment changed without treatment")
+             observed.append(sample)
+             elapsed = time.monotonic() - start
+             for moment in (1, 5, seconds - 1):
+                 if elapsed >= moment and moment not in saved:
+-                    name = f"{label}-attachment{attachment}-{moment:g}.png"
++                    name = f"{label}-objective{objective}-{moment:g}.png"
+                     host, container = output / name, guest_directory + "/" + name
+                     subprocess.run(guest + ["python3", "/run/tools/rpcs3ctl.py", "screenshot", container,
+                                             "--full-screen"], check=True, capture_output=True, timeout=4)
+@@ -190,15 +193,15 @@
+             time.sleep(0.05)
+         if not observed:
+             raise RuntimeError("bounded hold produced no guarded samples")
+-        entry = dict(label=label, attachment=attachment, seconds=seconds, samples=observed, originals=frames,
+-                     actual_assignment_observed=any(applied(row, attachment) for row in observed))
++        entry = dict(label=label, objective=objective, seconds=seconds, samples=observed, originals=frames,
++                     actual_assignment_observed=any(applied(row, objective) for row in observed))
+         result["holds"].append(entry)
+         return entry
+ 
+     try:
+         recording.start()
+         stderr = (output / "sampler.stderr").open("xb")
+-        process = subprocess.Popen(guest + ["python3", "/run/local-tools/sample_assignment005.py",
++        process = subprocess.Popen(guest + ["python3", "/run/local-tools/sample_reference005.py",
+                                    "--binding", proof["container_binding"], "--output", guest_directory + "/samples.jsonl",
+                                    "--seconds", "70"], stdout=subprocess.DEVNULL, stderr=stderr)
+         wait_end = time.monotonic() + 8
+@@ -208,13 +211,13 @@
+                 raise RuntimeError("owned assignment sampler did not establish readiness")
+             time.sleep(0.05)
+         baseline = fresh()
+-        result["baseline_distances"] = sensitive_baseline(baseline, view["visible_owners"], geometry["selected_areas"])
++        result["baseline_distances"] = sensitive_baseline(baseline, view["visible_owners"], areas)
+         result["capture"] = request("capture", "capture")
+-        hold("A", 4, 12)
++        hold("A", 22, 12)
+         request("publish", "B")
+-        hold("B", 3, 15, result["writes"][-1]["frame"]["frame_ts"])
++        hold("B", 20, 15, result["writes"][-1]["frame"]["frame_ts"])
+         request("restore", "restored")
+-        hold("A2", 4, 12, result["writes"][-1]["frame"]["frame_ts"])
++        hold("A2", 22, 12, result["writes"][-1]["frame"]["frame_ts"])
+         result["status"] = "bounded_block_complete_observations_require_review"
+     except UncertainWrite as error:
+         uncertain = True
+--- progress_logs/2026-10-26-visual-semantics/actors/squad-objective-assignment002/sample_assignment005.py
++++ progress_logs/2026-10-26-visual-semantics/actors/ai-objective-reference003/sample_reference005.py
+@@ -9,7 +9,7 @@
+ import time
+ 
+ sys.path.insert(0, "/run/tools")
+-import read_assignment003 as reader
++import read_reference005 as reader
+ 
+ 
+ def sample_loop(client, binding, output, seconds, dependencies):
+--- progress_logs/2026-10-26-visual-semantics/actors/squad-objective-assignment002/visual_squad_assignment003.go.txt
++++ progress_logs/2026-10-26-visual-semantics/actors/ai-objective-reference003/visual_squad_reference003.go.txt
+@@ -1,6 +1,6 @@
+ package bap
+ 
+-// Private single-field Refinery assignment experiment. It uses the ordinary
++// Private single-reference Refinery objective experiment. It uses the ordinary
+ // story projector/serialized writer and is absent from production source.
+ import (
+ 	"bytes"
+@@ -13,8 +13,16 @@
+ 
+ var squadAssignmentKey = StorySensorKey{0x4c63792c, 1, 24}
+ 
++var objectiveReferenceOriginal = SensorReference{0x4c63792c, 3, 22}
++var objectiveReferenceTreatment = SensorReference{0x4c63792c, 3, 20}
++
++func exactObjectiveReferenceValue(value json.RawMessage) bool {
++	var reference SensorReference
++	return visualProbeDecode(value, &reference) == nil && reference == objectiveReferenceTreatment
++}
++
+ func squadAssignmentRequest(request visualSemanticsProbeRequest) error {
+-	if !strings.HasPrefix(request.CaseID, "ACTORS-SQUAD-ASSIGNMENT-") || request.Scope != "activity" ||
++	if !strings.HasPrefix(request.CaseID, "ACTORS-OBJECTIVE-REFERENCE-") || request.Scope != "activity" ||
+ 		request.Domain != "squad" || request.Catalog != "devils-lair" || request.Registry != 0x4c63792c ||
+ 		request.Family != 1 || request.SensorName != "sq_objective_fallen01a" ||
+ 		len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+@@ -26,8 +34,8 @@
+ 			return fmt.Errorf("read/restoration cannot replace another field")
+ 		}
+ 	case "publish":
+-		if request.Field != "/ObjectiveAttachment" || !bytes.Equal(request.Value, []byte("3")) {
+-			return fmt.Errorf("only the sole attachment3 treatment is permitted")
++		if request.Field != "/AIObjective" || !exactObjectiveReferenceValue(request.Value) {
++			return fmt.Errorf("only the sole declared objective20 reference is permitted")
+ 		}
+ 	default:
+ 		return fmt.Errorf("unsupported assignment action")
+@@ -77,11 +85,37 @@
+ 	}
+ 	state, ok := core.MissionAuthority[squadAssignmentKey].(SquadSensorState)
+ 	if !ok || state.Generation == nil || *state.Generation != 1 || state.AIObjective == nil ||
+-		*state.AIObjective != (SensorReference{0x4c63792c, 3, 22}) || state.DesiredMemberCounts == nil ||
++		(*state.AIObjective != objectiveReferenceOriginal && *state.AIObjective != objectiveReferenceTreatment) || state.DesiredMemberCounts == nil ||
+ 		len(*state.DesiredMemberCounts) != 2 || (*state.DesiredMemberCounts)[0] != 5 || (*state.DesiredMemberCounts)[1] != 0 ||
+ 		state.Unknown68 == nil || *state.Unknown68 != 6 || state.ObjectiveAttachment == nil ||
+-		(*state.ObjectiveAttachment != 3 && *state.ObjectiveAttachment != 4) {
++		*state.ObjectiveAttachment != 4 {
+ 		return nil, errStoryPublicationScope
++	}
++	scene, err := destinationPackageScene(core.Catalog, wire.current.Index)
++	if err != nil {
++		return nil, err
++	}
++	for name, reference := range map[string]SensorReference{
++		"obj_refinery_objective": objectiveReferenceOriginal,
++		"obj_trash":              objectiveReferenceTreatment,
++	} {
++		definition, err := scene.sensorNamed("4c63792c", name, 3)
++		if err != nil {
++			return nil, err
++		}
++		key, err := definition.sensorKey()
++		if err != nil || key != (StorySensorKey{reference.Registry, int(reference.Family), int(reference.Index)}) ||
++			definition.AuthSchema == nil || *definition.AuthSchema != "808004fa" ||
++			definition.SenseSchema == nil || *definition.SenseSchema != "80800830" || !core.ownsSensorResource(definition) {
++			return nil, fmt.Errorf("both exact current objective catalog bindings must be owned")
++		}
++		// Catalog initializers need not appear in the sparse override map.
++		// Any explicit override is typed here and held in the digest below.
++		if state, exists := core.MissionAuthority[key]; exists {
++			if _, ok := state.(AIObjectiveInitialState); !ok {
++				return nil, fmt.Errorf("explicit objective override has a different type")
++			}
++		}
+ 	}
+ 	if _, err := state.record(false); err != nil {
+ 		return nil, err
+@@ -107,14 +141,15 @@
+ 	if err := visualProbeDecode(blob, &state); err != nil {
+ 		return state, err
+ 	}
+-	if step < 0 || step > 2 || state.ObjectiveAttachment == nil || *state.ObjectiveAttachment != 4 {
+-		return state, fmt.Errorf("captured attachment4 and finite assignment sequence required")
+-	}
+-	attachment := int32(4)
++	if step < 0 || step > 2 || state.AIObjective == nil || *state.AIObjective != objectiveReferenceOriginal ||
++		state.ObjectiveAttachment == nil || *state.ObjectiveAttachment != 4 {
++		return state, fmt.Errorf("captured objective22 with attachment4 and finite sequence required")
++	}
++	reference := objectiveReferenceOriginal
+ 	if step == 1 {
+-		attachment = 3
+-	}
+-	state.ObjectiveAttachment = &attachment
++		reference = objectiveReferenceTreatment
++	}
++	state.AIObjective = &reference
+ 	return state, nil
+ }
+ 
+@@ -131,8 +166,8 @@
+ 		return SquadSensorState{}, fmt.Errorf("exact assignment predecessor changed")
+ 	}
+ 	if baseline.AssignmentStep == 0 {
+-		if request.Action != "publish" || request.Field != "/ObjectiveAttachment" || !bytes.Equal(request.Value, []byte("3")) {
+-			return SquadSensorState{}, fmt.Errorf("one attachment3 publication required")
++		if request.Action != "publish" || request.Field != "/AIObjective" || !exactObjectiveReferenceValue(request.Value) {
++			return SquadSensorState{}, fmt.Errorf("one declared objective20 publication required")
+ 		}
+ 	} else if request.Action != "restore" {
+ 		return SquadSensorState{}, fmt.Errorf("only captured attachment restoration is permitted")

@@ -1,0 +1,26 @@
+{
+  "id": "item-location-dormant-owner-integration001",
+  "review_id": "root-item-location-dormant001",
+  "root_scope_sources": [
+    "inventory/root-scope-adjudications.jsonl:2440",
+    "inventory/root-scope-adjudications.jsonl:2441"
+  ],
+  "changed_existing_rows": [
+    "equipment/inventory.json#/declarations/1056",
+    "equipment/inventory.json#/supplement/21",
+    "equipment/inventory.json#/declarations/1059",
+    "equipment/inventory.json#/supplement/24"
+  ],
+  "classification": "supporting-external-or-provenance",
+  "source_contract_status": "qualified_current_route_dormancy",
+  "inventory_before_sha256": "87d9e1ddd4604bac9834fc8a845250d5552ac77eb5c1ee9350ceae8e8d18b59d",
+  "inventory_after_sha256": "e45582d344dd00ffa6b25b462feea5b0fe1b9da11a2b4bcf662fcd457e1f1502",
+  "assertions": {
+    "all_visual_and_current_run_statuses_held_not_run": true,
+    "all_claims_names_values_original_limits_held": true,
+    "all_other_rows_sections_deep_equal": true,
+    "312API_web_positive_rows_held": true,
+    "source_review_only_no_visual_coverage": true,
+    "no_ledger_or_master_changes": true
+  }
+}

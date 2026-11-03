@@ -1,0 +1,45 @@
+{
+  "argv": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "-count=1",
+    "-run",
+    "^(TestCandidateSet007CompleteS05Writer|TestSquadMemberSelectionMatchesNativeSchemaAndSurvivesRetarget|TestCrotaHardFollowupSelectsAuthoredWizardWithoutChangingGatekeeper)$",
+    "-v",
+    "./v2/internal/bap"
+  ],
+  "exit": 0,
+  "seconds": 47.25792717933655,
+  "GOMAXPROCS": 2,
+  "production_source_changed": false,
+  "selected_input": [
+    {
+      "path": "v2/internal/bap/squad_sensor_state.go",
+      "sha256": "50ec323d8fea3403be2fe9eb66d9c33d7bdbf765ed55975578cecab575f20b56",
+      "bytes": 6596
+    },
+    {
+      "path": "v2/internal/bap/sensor_initialization_records.go",
+      "sha256": "a00eb147dc220bcc22d4ce0d90ed5fb281818dabaccf82486f54aa3d9bbab981",
+      "bytes": 5576
+    },
+    {
+      "path": "v2/internal/bap/squad_member_selection_test.go",
+      "sha256": "384191b76e7eec85b73c5ade69ccae37aea2550b19f32dd0cb555133b0076524",
+      "bytes": 2632
+    },
+    {
+      "path": "v2/internal/bap/crotas_end_finale.go",
+      "sha256": "c705b909471e21cada4ebab530f59133ee58a0b4c4b2cd4f76ce6fe259d8186e",
+      "bytes": 9004
+    },
+    {
+      "path": "v2/internal/bap/candidate007_whole_writer_test.go",
+      "sha256": "e7e17f95184e983147bbca640585df36defafc0be50de80216b46e2a8926c0f9",
+      "bytes": 2306
+    }
+  ],
+  "output_exists": true
+}

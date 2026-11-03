@@ -1327,14 +1327,34 @@ def cmd_dns_log(args: argparse.Namespace) -> int:
     return 0
 
 
+def check_launch_output_directory(directory: Path) -> None:
+    """Probe writes as the actual launching user without changing permissions."""
+    directory.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(prefix=".rpcs3-launch-", dir=directory) as probe:
+        probe.write(b"create")
+        probe.flush()
+        probe.seek(0, os.SEEK_END)
+        probe.write(b"append")
+        probe.flush()
+        os.fsync(probe.fileno())
+
+
 def cmd_start(args: argparse.Namespace) -> int:
     ensure_state_dir()
     rpcs3_bin = resolve_rpcs3_bin(args.rpcs3)
     if not rpcs3_bin.is_file():
         raise FileNotFoundError(f"RPCS3 binary not found: {rpcs3_bin}")
+    if not os.access(rpcs3_bin, os.X_OK):
+        raise PermissionError(f"RPCS3 binary is not executable: {rpcs3_bin}")
 
     if args.boot_path:
-        boot_target = str(Path(args.boot_path).expanduser().absolute())
+        boot_path = Path(args.boot_path).expanduser().absolute()
+        if not boot_path.is_file() and not boot_path.is_dir():
+            raise FileNotFoundError(f"RPCS3 boot target not found: {boot_path}")
+        access = os.R_OK | (os.X_OK if boot_path.is_dir() else 0)
+        if not os.access(boot_path, access):
+            raise PermissionError(f"RPCS3 boot target is not readable: {boot_path}")
+        boot_target = str(boot_path)
     else:
         boot_target = f"%RPCS3_GAMEID%:{args.game_id or default_boot_game_id()}"
 
@@ -1357,18 +1377,24 @@ def cmd_start(args: argparse.Namespace) -> int:
     cmd.append(boot_target)
 
     log_path = Path(args.log or LOG_FILE).expanduser().resolve()
-    log_path.parent.mkdir(parents=True, exist_ok=True)
-    log_file = log_path.open("ab")
+    for directory in dict.fromkeys((STATE_DIR, log_path.parent)):
+        check_launch_output_directory(directory)
+    if PID_FILE.exists() or PID_FILE.is_symlink():
+        if not PID_FILE.is_file():
+            raise ValueError(f"RPCS3 PID target is not a regular file: {PID_FILE}")
+        # Check the existing target as this user without truncating stale data.
+        descriptor = os.open(PID_FILE, os.O_WRONLY)
+        os.close(descriptor)
     env, applied_env = launch_env_for_rpcs3(rpcs3_bin)
-    proc = subprocess.Popen(
-        cmd,
-        stdout=log_file,
-        stderr=subprocess.STDOUT,
-        cwd=str(REPO_ROOT),
-        env=env,
-        start_new_session=True,
-    )
-    log_file.close()
+    with log_path.open("ab") as log_file:
+        proc = subprocess.Popen(
+            cmd,
+            stdout=log_file,
+            stderr=subprocess.STDOUT,
+            cwd=str(REPO_ROOT),
+            env=env,
+            start_new_session=True,
+        )
     write_pid(proc.pid)
     print(f"started RPCS3 pid={proc.pid}")
     print(f"log: {log_path}")
@@ -1378,7 +1404,10 @@ def cmd_start(args: argparse.Namespace) -> int:
     if args.wait_pine > 0:
         deadline = time.time() + args.wait_pine
         client = PineClient(args.port, timeout=0.5)
+        data = None
         while time.time() < deadline:
+            if proc.poll() is not None:
+                break
             try:
                 data = {
                     "emulator": client.status(),
@@ -1387,12 +1416,19 @@ def cmd_start(args: argparse.Namespace) -> int:
                     "version": client.query_string("version"),
                     "game-version": client.query_string("game-version"),
                 }
-                print_json(data)
                 break
             except Exception:
                 time.sleep(0.25)
-        else:
-            print_json(client.snapshot())
+        exit_code = proc.poll()
+        if exit_code is not None:
+            print_json({"launch_error": "RPCS3 exited during startup", "pid": proc.pid,
+                        "exit_code": exit_code, "log": str(log_path)})
+            return 1
+        if data is None:
+            print_json({"launch_error": "PINE startup timed out", "pid": proc.pid,
+                        "log": str(log_path), "pine": client.snapshot()})
+            return 1
+        print_json(data)
     return 0
 
 

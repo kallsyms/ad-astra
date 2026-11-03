@@ -1,0 +1,119 @@
+{
+  "review_id": "root-equipment-subclass-slot003",
+  "reviewer": "root",
+  "lane": "equipment",
+  "case_ids": [
+    "equipment::eqenum_f2cd9898570c7ae18679"
+  ],
+  "covered_source_ids": [
+    "eqenum_f2cd9898570c7ae18679"
+  ],
+  "status": "verified-causal",
+  "acceptance_scope": "Native equipment slot 0 selects the equipped Titan subclass: Striker to Defender to Striker in the Character menu.",
+  "evidence": [
+    "identity/subclass-slot-root-independent-review003.json"
+  ],
+  "independent_review": [
+    "Verified all 42 original manifest files, lengths and SHA256 hashes, including complete trace.",
+    "Viewed original A, B and A2 screenshots: settled equipped Striker, Defender, Striker names and icons. Screen layout and character rendering differ; no whole-image equality claim.",
+    "Read native 0193 requests at frames 104/146 and matching success contexts 46/66 at frames 107/149.",
+    "Independently decoded original World and selected resources with pristine ELF schemas and validated trailing padding. Selected frames 28/106/148 change only array slot0 key; other19 slots held; complete array restores.",
+    "World frames48/105/147 change slot0 key/kind plus expected ability-pattern and passive-perk companions. Other19 slots held; A/A2 decoded build and display roots3/4 exact. Initial publication full, later sparse.",
+    "Independently decoded account-history1212=3 at frames14/106/148. Reviewed disclosed prerequisite preparation and baseline-restoration receipts."
+  ],
+  "not_claimed": [
+    "No subclass combat, ability, perk or talent-switch behavior verified.",
+    "Account Level15 fact was explicitly prepared in a disposable fixture; no earned progression or production milestone defect claim.",
+    "No universal class restrictions, all subclass assets, API/native eligibility parity, or whole resource/whole image equality.",
+    "DB restoration is supported by sealed worker snapshots and receipt; root did not rerun database queries."
+  ],
+  "original_evidence": {
+    "root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/trial-001/cases/subclass-slot003",
+    "manifest": "manifest.json",
+    "manifest_sha256": "40cf78540ae27d4c0a51367ec9e156afb34496d923c1959e69f44b949670c2ca",
+    "immutable_file_count": 42,
+    "full_trace": "trace/decrypted_bap.jsonl",
+    "trace_sha256": "7d803318887bbb742269553030085af4c0ee3e161fafffcdeff308c3a964fabf",
+    "trace_bytes": 246482,
+    "native_body_receipt": "run/native-original-resources003.json",
+    "packet_decoder": "source/inspect_equip_trace.py",
+    "schema": "source/schema.json",
+    "closure": "run/closure003.json"
+  },
+  "source_contract": "subclass-slot-eligibility-source003.json",
+  "fixture": {
+    "character": "titan-light8 / 200000000ef35ec8 / Titan Exo Male",
+    "held_level": 20,
+    "held_light": 335,
+    "held_character_level_xp": 148000,
+    "A": {
+      "name": "Striker",
+      "key": "60000019d42416a9",
+      "raw_kind": "82c6",
+      "grid": 132
+    },
+    "B": {
+      "name": "Defender",
+      "key": "60000019d42416aa",
+      "raw_kind": "82c7",
+      "grid": 133
+    },
+    "preparation": "Fresh independent stopped copy of prior level20/XP148000 fixture. Existing typed UpdateAccountHistory changes precisely account source1212 from1 to3. Its installed public label is Level15. All58 other tables unchanged; full59-table preflight/FK checks passed. No earning/reward claim.",
+    "class_prerequisite": "Derived TitanClass runtime2517 is qualified through native source11 and exact installed class/race row; no service or memory override."
+  },
+  "manifest_verified_sha256": "40cf78540ae27d4c0a51367ec9e156afb34496d923c1959e69f44b949670c2ca",
+  "provenance": {
+    "server_sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+    "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "boot_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "settings": "LLVM PPU and SPU, Vulkan; no diagnostic client memory write or new serving binary."
+  },
+  "native_paths": {
+    "selected": "80801714 /5[0]/0",
+    "world_key": "808017fd /3/6[0]/0/0",
+    "world_kind": "808017fd /3/6[0]/0/1",
+    "account_prerequisite": "808018c7 /10[1212]/0 wire3, frames14/106/148"
+  },
+  "observations": [
+    {
+      "leg": "A",
+      "image": "run/09-A-striker.png",
+      "selected_frame": 28,
+      "world_frame": 48,
+      "key": "60000019d42416a9",
+      "name": "Striker"
+    },
+    {
+      "leg": "B",
+      "image": "run/15-B-equipped-defender.png",
+      "request_frame": 104,
+      "request_context": 46,
+      "request_payload": "019360000019d42416aa00",
+      "selected_frame": 106,
+      "world_frame": 105,
+      "success_frame": 107,
+      "key": "60000019d42416aa",
+      "name": "Defender"
+    },
+    {
+      "leg": "A2",
+      "image": "run/18-A2-equipped-striker.png",
+      "request_frame": 146,
+      "request_context": 66,
+      "request_payload": "019360000019d42416a900",
+      "selected_frame": 148,
+      "world_frame": 147,
+      "success_frame": 149,
+      "key": "60000019d42416a9",
+      "name": "Striker"
+    }
+  ],
+  "restoration": {
+    "other_19_slots": "All identical across A/B/A2 in both consumers.",
+    "subclass_arrays": "A/A2 exact decoded arrays.",
+    "world_build_display": "InitialA and A2 decoded root3/4 exact; initialA is full root0..4, later native equip publications are sparse3/4. No whole initial-body equality claim.",
+    "DB": "Talents, selected references and reward progression snapshots A/A2 byte-value exact. Character/items/equipment return to same values except updated_at.",
+    "separate_original_cleanup": "Stopped native client and both owned containers, restored original launcher/DB/profile binding. Their exact hashes and the retained source DB hash are unchanged. Prepared account fact remains only in archived disposable clone."
+  }
+}

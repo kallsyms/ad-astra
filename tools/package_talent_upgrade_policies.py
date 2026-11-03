@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract the free deterministic prerequisite closure of native Super nodes.
+"""Extract free deterministic upgrades and same-set subclass switch policies.
 
 Inputs retain complete pinned grid rows and exact progression row/step bytes.
 The property array header is activation-8, not the activation itself. Native
@@ -34,12 +34,7 @@ def decode_grid(source):
     if word(row, 0) != progression["hash"] or len(records) != word(row, 8) * 8:
         raise ValueError("progression source row mismatch")
     amounts = [word(records, index * 8) for index in range(word(row, 8))]
-    pending, seen, policies, evidence = [source["superNode"]], set(), [], []
-    while pending:
-        index = pending.pop(0)
-        if index in seen:
-            continue
-        seen.add(index)
+    def decode_node(index):
         node = nodes[index]
         activation = node + word(data, node + 16) + 40
         property_header = activation - 8
@@ -53,7 +48,6 @@ def decode_grid(source):
         members = [] if required_set == NO_SET else [i for i, address in enumerate(nodes) if word(data, address + 28) == required_set]
         if (required_set != NO_SET and not members) or index in members:
             raise ValueError("unresolved or self-dependent native node set")
-        pending.extend(members)
         rank = data[activation + 20]
         if rank > len(amounts):
             raise ValueError("activation rank exceeds source progression")
@@ -62,13 +56,41 @@ def decode_grid(source):
                       definitionVersion="ps3-1.24-free-talent-upgrade-v2", sources=[SOURCE])
         if members:
             policy["requiredAnyNodes"] = members
-        policies.append(policy)
-        evidence.append(dict(node=index, nodeOffset=node, activationOffset=activation,
+        evidence = dict(node=index, nodeOffset=node, activationOffset=activation,
                              propertyHeaderOffset=property_header, minimumGridRank=rank,
                              requiredNodeSetHash=required_set, requiredAnyNodes=members,
                              explicitPrerequisiteCount=0, materialCount=0, conditionCount=0,
-                             alternateActionFlag=0, boundItemRestrictionRelative=0, nodeFlags=0))
-    return policies, evidence
+                             alternateActionFlag=0, boundItemRestrictionRelative=0, nodeFlags=0)
+        return policy, evidence
+
+    pending, seen, policies, evidence = [source["superNode"]], set(), [], []
+    while pending:
+        index = pending.pop(0)
+        if index in seen:
+            continue
+        seen.add(index)
+        policy, proof = decode_node(index)
+        pending.extend(policy.get("requiredAnyNodes", []))
+        policies.append(policy)
+        evidence.append(proof)
+
+    switches, switch_evidence = [], []
+    for index, node in enumerate(nodes):
+        own_set = word(data, node + 28)
+        members = [i for i, address in enumerate(nodes) if word(data, address + 28) == own_set]
+        if own_set in (0, NO_SET) or len(members) < 2:
+            continue
+        try:
+            policy, proof = decode_node(index)
+        except ValueError:
+            # Unsupported costs, conditions, random/sequential steps remain
+            # outside the switch domain, even if a sibling is supported.
+            continue
+        policy.update(nodeSetHash=own_set, sameSetNodes=members,
+                      definitionVersion="ps3-1.24-free-talent-switch-v1")
+        switches.append(policy)
+        switch_evidence.append(dict(proof, nodeSetHash=own_set, sameSetNodes=members))
+    return policies, evidence, switches, switch_evidence
 
 
 def main():
@@ -78,15 +100,18 @@ def main():
     parser.add_argument("--evidence", type=Path, required=True)
     args = parser.parse_args()
     fixture = json.loads(args.fixture.read_text())
-    policies, grids = [], []
+    policies, switches, grids = [], [], []
     for source in fixture["grids"]:
-        decoded, evidence = decode_grid(source)
+        decoded, evidence, switch_rows, switch_evidence = decode_grid(source)
         policies.extend(decoded)
-        grids.append(dict(gridHash=source["gridHash"], source=source["source"], nodes=evidence))
+        switches.extend(switch_rows)
+        grids.append(dict(gridHash=source["gridHash"], source=source["source"], nodes=evidence,
+                          switches=switch_evidence))
     policies.sort(key=lambda policy: (policy["gridHash"], policy["nodeIndex"]))
-    args.output.write_text(json.dumps(dict(version=1, policies=policies), indent=2) + "\n")
+    switches.sort(key=lambda policy: (policy["gridHash"], policy["nodeIndex"]))
+    args.output.write_text(json.dumps(dict(version=1, policies=policies, switchPolicies=switches), indent=2) + "\n")
     args.evidence.write_text(json.dumps(dict(grids=grids, fixtureSHA256=hashlib.sha256(args.fixture.read_bytes()).hexdigest()), indent=2) + "\n")
-    print(f"{len(policies)} source-qualified free deterministic nodes across {len(grids)} grids")
+    print(f"{len(policies)} upgrade and {len(switches)} switch policies across {len(grids)} grids")
 
 
 if __name__ == "__main__":

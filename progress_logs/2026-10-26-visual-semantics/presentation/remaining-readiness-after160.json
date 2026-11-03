@@ -1,0 +1,46 @@
+{
+  "as_of_root_review": 160,
+  "runtime": "owned row4 RPCS3/server stopped; baseline endpoint/launchers/DB restored",
+  "accepted_new": {
+    "canonical_case_id": "presentation::ActivityScoreboardPlayer.Rewards",
+    "source_ids": [
+      "sym_d96a2df7c2b708580815f739"
+    ],
+    "result": "P04-rewards003-result.json",
+    "review": "rewards-root-independent-review003.json",
+    "scope": "Refreshed solo page item art2\u2192empty\u2192same2; faint placeholders/dim footer retained. ClearRewards source-only publication policy."
+  },
+  "new_concrete_widget_plan": {
+    "case_id": "presentation::ActivityScoreboardPlayer.Statistics[10]",
+    "plan": "P05-primary-summary-plan001.json",
+    "status": "pending root review; no runtime"
+  },
+  "needs_binding": [
+    {
+      "case_id": "presentation::PlayerObjectiveState.ObjectiveCount",
+      "need": "Actual authored binding to token93d7d8134e000359; Guardians Linked is ProgressSource, not this property."
+    },
+    {
+      "case_id": "presentation::ActivityScoreboardPlayer.Statistics[11]",
+      "need": "Distinct primary fraction/bar readout; count label alone insufficient."
+    },
+    {
+      "case_id": "presentation::ActivityScoreboardPlayer.Statistics[20]",
+      "need": "Source/reader association to separate label; main Deaths insensitive; Revives historical label alone does not identify index20."
+    },
+    {
+      "case_ids": [
+        "presentation::rpcs3_vitals.snapshot.maximum_health",
+        "presentation::rpcs3_vitals.snapshot.maximum_shield"
+      ],
+      "need": "Independent source-qualified native maximum episode/reader; held85/65 is not causal, no scalar hacks."
+    }
+  ],
+  "not_to_repeat": [
+    "Qualified timer/count/marker controls",
+    "Generic insensitive Results page",
+    "Tower self name/team insensitive contexts",
+    "P12 current-health/shield natural episode",
+    "P07 recipient mask/P09 forward null source trial"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "source_stage": "/tmp/d1-member-unknown20-name001/plain001",
+  "source_files_unchanged": 2566,
+  "source_manifest_sha256": "85f281959902f6de3cf318618c77f992f4775b1f6e76614dd4a15c0c91a2db63",
+  "compiler": "go1.26.3 linux/amd64",
+  "GOMAXPROCS": 2,
+  "GOFLAGS": "-p=2",
+  "full_run": {
+    "log": "/tmp/d1-member-unknown20-name001/full003.jsonl",
+    "bytes": 16465334,
+    "sha256": "47579ec4dc8a9565e364c97ef09289f583d7bb1df4a3b7b8c2bac170ca1fa78a",
+    "top_level_pass": 3736,
+    "including_subtests_pass": 11521,
+    "failed_tests": [
+      {
+        "package": "github.com/kallsyms/ad-astra/v2/internal/changelog",
+        "test": "TestCommitRangesAndExport"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/v2/internal/investment",
+        "test": "TestHeroicStrikeEligibilityMatchesInstalledPlaylistChildren"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/v2/internal/investment",
+        "test": "TestNightfallStrikeEligibilityMatchesInstalledPlaylistChildren"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/v2/internal/missiondoors",
+        "test": "TestReviewedRosterContractCoverageAndFingerprints"
+      }
+    ],
+    "passed_packages": 29,
+    "failed_packages": [
+      "github.com/kallsyms/ad-astra/v2/internal/changelog",
+      "github.com/kallsyms/ad-astra/v2/internal/investment",
+      "github.com/kallsyms/ad-astra/v2/internal/missiondoors"
+    ],
+    "bap": [
+      {
+        "Time": "2026-11-01T14:17:55.397159564Z",
+        "Action": "pass",
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+        "Elapsed": 443.791
+      }
+    ]
+  },
+  "targeted_dependency_retry": {
+    "log": "/tmp/d1-member-unknown20-name001/affected004.jsonl",
+    "bytes": 113768,
+    "sha256": "7325284f61b3f3808da5719f348d5bf0b3e48c3213c19b73c8e04d8b1169458b",
+    "top_level_pass": 71,
+    "including_subtests_pass": 123,
+    "failed_tests": [],
+    "passed_packages": 2,
+    "failed_packages": [],
+    "bap": []
+  },
+  "aggregate": "Full ./... run plus targeted retry after exact missing helper/fixture staging. Missiondoors fingerprint mismatch remains pending; no single pristine full-run pass claimed.",
+  "production_or_test_edits_for_failures": false
+}

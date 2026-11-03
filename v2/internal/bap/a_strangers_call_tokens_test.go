@@ -79,7 +79,7 @@ func TestAStrangersCallPhaseTokensPreservePlayerAndRetryWholeWrite(t *testing.T)
 	defer cancel()
 	key := StorySensorKey{storyCommonRegistry, 12, 5}
 	live := initialPlayerSensorState(0x2000000011f35ec8)
-	live.Level = 40
+	live.LevelMetric = 40
 	live.Core = PlayerCore{ContentOrdinal: 13, DefinitionHash: 0xaabbccdd, Unknown08: true, Unknown09: true}
 	live.Adjustments = []PlayerAdjustment{{Unknown00: 3, Unknown04: 4}}
 	live.ObjectTokens = []uint32{0xdeadbeef}
@@ -124,7 +124,7 @@ func TestAStrangersCallPhaseTokensPreservePlayerAndRetryWholeWrite(t *testing.T)
 		t.Fatal(err)
 	}
 	current := core.MissionAuthority[key].(missionPlayerState).PlayerSensorState
-	if current.Level != live.Level || current.Core != live.Core || current.CharacterKey != live.CharacterKey ||
+	if current.LevelMetric != live.LevelMetric || current.Core != live.Core || current.CharacterKey != live.CharacterKey ||
 		!reflect.DeepEqual(current.Adjustments, live.Adjustments) || core.Senses[key].Sequence != 77 ||
 		!reflect.DeepEqual(*core.Senses[key].PlayerState, live) {
 		t.Fatal("token update replaced current identity, Ready, sequence or player observations")

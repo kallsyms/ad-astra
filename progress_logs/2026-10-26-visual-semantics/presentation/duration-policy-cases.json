@@ -1,0 +1,152 @@
+{
+  "status": "not_run",
+  "cases": [
+    {
+      "id": "policy.DreadPatrolScoutDurationMillis",
+      "ast_id": "sym_d710c4944dfcdcff5204a00e",
+      "group": "P13",
+      "contract": "P13",
+      "source": "v2/internal/game/dread_patrol_definition.go",
+      "line": 17,
+      "type": "untyped int",
+      "value": 10000,
+      "wire_width": "Source policy constant; not an independent encoded timer scalar",
+      "units": "milliseconds",
+      "claimed_meaning": "Preservation-default scout survey duration; DreadPatrolPolicy.scoutDuration drives scoutDeadline and completion lifecycle.",
+      "meaning_status": "source_policy_pending_native_validation",
+      "classification": "lane",
+      "disposition": "distinct_source_policy_not_generic_timer_alias",
+      "dynamic_result": "not_run",
+      "producer_evidence": "Blue charge and decay are calibrated from the retail HUD observations in\ncaptures/ps3/analysis/20261015-dread-patrol-race-policy-review. HUD smoothing\nand integer rounding do not establish exact retail server values. Scout\nduration and gold charge remain preservation defaults, separate from the\ninstalled controller identities. 10_000",
+      "consumer_evidence": [
+        "v2/internal/game/scripts/dread_patrol.js:242",
+        "v2/internal/game/scripts/dread_patrol.js:282"
+      ],
+      "related_underlying_controls": [
+        "P09 scout progress HUD",
+        "actors scout/capture lifecycle"
+      ],
+      "acceptance": "Qualified actual scout start, occupied/progress source, matching deadline and native completion/retirement. Compare one private duration A/B/A with capture eligibility fixed.",
+      "controls": "One private constant change A/B/A; actual lifecycle and native HUD/actor evidence independently qualified. Generic F32 results do not validate this policy."
+    },
+    {
+      "id": "policy.EchoChamberBossWindowDurationMillis",
+      "ast_id": "sym_62659bfb060f133e3d3eaec5",
+      "group": "P13",
+      "contract": "P13",
+      "source": "v2/internal/game/echo_chamber_definition.go",
+      "line": 14,
+      "type": "untyped int",
+      "value": 20000,
+      "wire_width": "Source policy constant; not an independent encoded timer scalar",
+      "units": "milliseconds",
+      "claimed_meaning": "Reconstructed boss vulnerability/window policy shared by script deadline and finite native actor command; quantization is separate from exact retail timing.",
+      "meaning_status": "source_policy_pending_native_validation",
+      "classification": "lane",
+      "disposition": "distinct_source_policy_not_generic_timer_alias",
+      "dynamic_result": "not_run",
+      "producer_evidence": "EchoChamberBossWindowDurationMillis is reconstruction policy. Both the\nscript deadline and the actor's finite native command derive from it; the\nnative duration is quantized and does not establish exact retail timing. 20_000",
+      "consumer_evidence": [
+        "v2/internal/game/scripts/echo_chamber.js:120",
+        "v2/internal/game/scripts/echo_chamber.js:369",
+        "v2/internal/bap/echo_chamber_population.go:110"
+      ],
+      "related_underlying_controls": [
+        "actors boss finite command/vulnerability",
+        "P01 window presentation"
+      ],
+      "acceptance": "Qualified actual charge delivery/window start; visible vulnerability and real damage eligibility across expiry, native command and script deadline. One private duration A/B/A.",
+      "controls": "One private constant change A/B/A; actual lifecycle and native HUD/actor evidence independently qualified. Generic F32 results do not validate this policy."
+    },
+    {
+      "id": "policy.FallenSaberDownloadDurationMillis",
+      "ast_id": "sym_f6c666bf089e1eb6fc87f083",
+      "group": "P13",
+      "contract": "P13",
+      "source": "v2/internal/game/fallen_saber_definition.go",
+      "line": 15,
+      "type": "untyped int",
+      "value": 205000,
+      "wire_width": "Source policy constant; not an independent encoded timer scalar",
+      "units": "milliseconds",
+      "claimed_meaning": "Guide-reconstructed occupied maximum defense budget; not independently proven initial retail countdown or native capture fraction.",
+      "meaning_status": "source_policy_pending_native_validation",
+      "classification": "lane",
+      "disposition": "distinct_source_policy_not_generic_timer_alias",
+      "dynamic_result": "not_run",
+      "producer_evidence": "FallenSaberDownloadDurationMillis retains the existing guide-reconstructed\noccupied maximum defense budget. Retail shows 3:25, but neither the exact start\nduration nor all-player exit pauses are qualified. The native Warsat capture\nfraction has its own independent producer. 205_000",
+      "consumer_evidence": [
+        "v2/internal/game/scripts/fallen_saber.js:83",
+        "v2/internal/game/scripts/fallen_saber.js:254",
+        "v2/internal/bap/fallen_saber.go:506",
+        "v2/internal/bap/fallen_saber.go:586"
+      ],
+      "related_underlying_controls": [
+        "P02 countdown",
+        "P09 independent capture percentage",
+        "actors capture eligibility/producer"
+      ],
+      "acceptance": "Qualified actual Warsat defense with occupied/unoccupied periods, independent native fraction, timer digits, accumulated budget and completion. One private budget A/B/A; percent is not inferred from elapsed time.",
+      "controls": "One private constant change A/B/A; actual lifecycle and native HUD/actor evidence independently qualified. Generic F32 results do not validate this policy."
+    },
+    {
+      "id": "policy.ShadowCallDuration",
+      "ast_id": "sym_2314236851e3d377f755e37c",
+      "group": "P13",
+      "contract": "P13",
+      "source": "v2/internal/game/shadow_call_definition.go",
+      "line": 9,
+      "type": "time.Duration",
+      "value": 240000000000,
+      "wire_width": "Source policy constant; not an independent encoded timer scalar",
+      "units": "Go nanoseconds, converted to 240000 milliseconds for script",
+      "claimed_meaning": "Single mission deadline includes ascent and three Wizards; converted from Go duration to script milliseconds. Chest alone is not completion; reconnect must not renew it.",
+      "meaning_status": "source_policy_pending_native_validation",
+      "classification": "lane",
+      "disposition": "distinct_source_policy_not_generic_timer_alias",
+      "dynamic_result": "not_run",
+      "producer_evidence": " 4 * time.Minute",
+      "consumer_evidence": [
+        "v2/internal/game/shadow_call_definition.go:18",
+        "v2/internal/game/scripts/shadow_call.js:25",
+        "v2/internal/game/scripts/shadow_call.js:131",
+        "v2/internal/bap/shadow_call.go:179"
+      ],
+      "related_underlying_controls": [
+        "P02 F32 countdown",
+        "actors chest/encounter lifecycle"
+      ],
+      "acceptance": "Qualified ordinary mission start with original wall deadline, live display and actual failure/completion boundary, plus disclosed reconnect. Change only private duration A/B/A.",
+      "controls": "One private constant change A/B/A; actual lifecycle and native HUD/actor evidence independently qualified. Generic F32 results do not validate this policy."
+    },
+    {
+      "id": "policy.WolvesOracleWindowDurationMillis",
+      "ast_id": "sym_bac76ad827f448e1a3e4965e",
+      "group": "P13",
+      "contract": "P13",
+      "source": "v2/internal/game/wolves_gambit_definition.go",
+      "line": 14,
+      "type": "untyped int",
+      "value": 20000,
+      "wire_width": "Source policy constant; not an independent encoded timer scalar",
+      "units": "milliseconds",
+      "claimed_meaning": "Reconstructed approximately 20-second per-appearance Oracle window; no aggregate invented deadline across all six.",
+      "meaning_status": "source_policy_pending_native_validation",
+      "classification": "lane",
+      "disposition": "distinct_source_policy_not_generic_timer_alias",
+      "dynamic_result": "not_run",
+      "producer_evidence": "WolvesOracleWindowDurationMillis is a per-appearance reconstruction from the\nguide's approximate20-second limit. It is not an extracted retail constant;\nthe complete six-Oracle sequence has no invented aggregate deadline. 20_000",
+      "consumer_evidence": [
+        "v2/internal/game/scripts/wolves_gambit.js:107",
+        "v2/internal/game/scripts/wolves_gambit.js:213",
+        "v2/internal/game/scripts/wolves_gambit.js:226"
+      ],
+      "related_underlying_controls": [
+        "P01 Oracle count HUD",
+        "actors bound Oracle death/generation/reset"
+      ],
+      "acceptance": "Qualified current-generation appearance and genuine terminal/death, its own window, actual reset/advance and count UI. One private duration A/B/A with identical source binding.",
+      "controls": "One private constant change A/B/A; actual lifecycle and native HUD/actor evidence independently qualified. Generic F32 results do not validate this policy."
+    }
+  ]
+}

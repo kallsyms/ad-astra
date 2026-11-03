@@ -1,0 +1,169 @@
+{
+  "plan_id": "P06-coordinated-tower-pair",
+  "status": "fixture_not_yet_qualified; no shared-network changes or speculative adapter build",
+  "ownership": {
+    "presentation": "own row4 client/controller/evidence",
+    "environment": "own row3 client/controller and shared trial server",
+    "infrastructure": "exact account/profile/network/binary/DB preparation",
+    "root": "coordinates handoff and semantic reviews"
+  },
+  "qualification": [
+    "Both independent owned clients visibly occupy the same Tower world with two distinct character/account/member bindings and live movement.",
+    "Each owner alone demonstrates own input/pose change; neither controller is transferred.",
+    "Record actual remote Guardian/nameplate and native roster tab before any social field treatment.",
+    "Capture both client views and exact resource/F12/peer membership state; do not infer fireteam membership from merely sharing a Tower."
+  ],
+  "first_cases": [
+    {
+      "case": "P06-pair-participation-name",
+      "priority": 1,
+      "semantic_id": "ParticipationMember.DisplayName",
+      "ast_id": "sym_161856bac480371817069003",
+      "width": "17 UTF-16 units including terminator; biased16 scalars",
+      "producer": "ownedParticipationRoster at participation_state.go:98-136 \u2192 participationResourceDelta at activity_resource_state.go:169 \u2192 SelectedActivityDelta/Roster \u2192 ordinary ownedResourceMessages",
+      "consumer_evidence": "resource_lifecycle.go:218-225 records native007a6644 copy into fireteam menu",
+      "contrast": [
+        "P06 ALPHA",
+        "P06 BETA",
+        "P06 ALPHA"
+      ],
+      "hold_fixed": [
+        "account key",
+        "emblem",
+        "RPCN online ID",
+        "PeerName representations",
+        "all other member fields"
+      ],
+      "required_typed_adapter": "One owned main-session resource publication, exact account/character/roster slot; use existing typed ParticipationRoster/SelectedActivityDelta and ordinary serializer/writer. Implement only after eligible native fireteam/roster UI is observed.",
+      "acceptance": "Same eligible row changes its name and restores; separately observe remote nameplate to distinguish consumers. A local roster-name proof does not automatically validate remote P2P names.",
+      "precondition_limit": "Current ownedParticipationRoster constructs self-only Members even if a shared-world peer exists. A shared Tower alone does not establish an eligible peer fireteam row. If unavailable, keep this field inconclusive and proceed to next eligible card."
+    },
+    {
+      "case": "P06-pair-clan-links",
+      "priority": 2,
+      "semantic_ids": [
+        "AccountCharacterLinks.ClanName",
+        "AccountCharacterLinks.ClanTag"
+      ],
+      "ast_ids": [
+        "sym_b51e7d18bd375d7b5ebc9366",
+        "sym_b21d9701b5371b6b564a717d"
+      ],
+      "widths": [
+        "27 UTF-16 units including terminator",
+        "5 UTF-16 units including terminator"
+      ],
+      "producer": "BuildCharacterSessionResources at resource_lifecycle.go:56-60 builds AccountCharacterLinks; its Marshal is shared by world80801921 and compact808018b7",
+      "contrast": {
+        "ClanName": [
+          "P06 ALPHA CLAN",
+          "P06 BETA CLAN",
+          "P06 ALPHA CLAN"
+        ],
+        "ClanTag": [
+          "ALFA",
+          "BETA",
+          "ALFA"
+        ]
+      },
+      "required_typed_adapter": "Exact owned account/selected-character links; one member field at a time through existing AccountCharacterLinks.Marshal and ordinary resource writer. Treat world and compact contexts separately, holding the other page fixed.",
+      "acceptance": "Qualified peer-inspection/roster surface shows the designated string, with same account and character identity throughout and exact restore. Empty native UI is inconclusive until the display surface is qualified.",
+      "hold_fixed": [
+        "account/selected-character key",
+        "the other clan string",
+        "display name",
+        "emblem",
+        "party membership"
+      ]
+    },
+    {
+      "case": "P06-pair-player-team",
+      "priority": 3,
+      "semantic_id": "PlayerSensorState.Team",
+      "ast_id": "sym_d74058205844689aad102bdb",
+      "width": "6 bits, semantic int8 plus3 bias",
+      "producer": "PlayerSensorState.write and PlayerSensorRecord; socialAdmissionLayout supplies F12 roster assignments from owned membership",
+      "contrast": [
+        0,
+        1,
+        0
+      ],
+      "required_typed_adapter": "Subject current F12 authority at actual reserved player slot, preserve CharacterKey/Core/Level/all other fields and absent Sense; ordinary ready projector with exact two-client lifetime and writer guard.",
+      "acceptance": "Observer has a qualified visible remote nameplate/marker; observe color/icon/team association change and restore. No combat/hostility or damage inference from Tower rendering.",
+      "limit": "0/1 are two controlled numeric values, not names for all representable team codes. If Tower UI suppresses this distinction, retain scoped inconclusive status."
+    }
+  ],
+  "deferred_name_representations": [
+    {
+      "semantic_id": "DirectorActivityRequest.PeerName",
+      "reason": "client-origin/forwarded peer handshake or Director representation. Keep fixed in the first controlled name case; require separate actual native consumer before contrast."
+    },
+    {
+      "semantic_id": "JoiningPlayer.Name",
+      "reason": "client-origin/forwarded peer handshake or Director representation. Keep fixed in the first controlled name case; require separate actual native consumer before contrast."
+    },
+    {
+      "semantic_id": "PeerAdmission.PeerName",
+      "reason": "client-origin/forwarded peer handshake or Director representation. Keep fixed in the first controlled name case; require separate actual native consumer before contrast."
+    }
+  ],
+  "negative_controls": [
+    "Unchanged key/identity/equipment/world/clock during each short A/B/A; exact actual field delta and restored resource/native body.",
+    "Open/close the same native roster surface if its consumer is latched, with a same-input unchanged-value control.",
+    "Keep observed actor movement between short blocks; re-establish view afterward.",
+    "Pair admission and SharedTower=true are fixture qualification, not a SharedTower causal A/B proof."
+  ],
+  "evidence": [
+    "original unique full frames from both owners",
+    "native resource/F12 body and exact field decoding",
+    "request/source/binary/case hashes",
+    "membership/slot/lifetime journals",
+    "one controller owner per emulator"
+  ],
+  "stop": [
+    "Unexpected account/world/slot/epoch/membership change",
+    "closed or stalled UI",
+    "unqualified nameplate/roster precondition",
+    "uncertain publication: no blind write retry"
+  ],
+  "reader_joins": {
+    "s7b": "tools/analyze_bap7b_capture.py parse_bap7b_payload; select exact parent namespace/account and token/key, then NativeSchemaReader from bit0 of child body (no S05 reset/auth wrapper).",
+    "participation": {
+      "parent": 4,
+      "token": "0xeb4b8439",
+      "child_key": "exact selected character",
+      "schema": "80801714",
+      "path": "field7\u21928080193c field1 network\u2192field1 roster80801927\u2192fixed20 member808016d7\u2192field2 name17xbiased16"
+    },
+    "clan_world": {
+      "parent": 0,
+      "token": "0x1d7bb8f6",
+      "child_key": "exact account key",
+      "schema": "80801921",
+      "fields": {
+        "2": "ClanName27xbiased16",
+        "3": "ClanTag5xbiased16"
+      }
+    },
+    "clan_compact": {
+      "parent": 2,
+      "token": "0x3e3ace74",
+      "child_key": "exact account key",
+      "schema": "808018b7",
+      "fields": {
+        "2": "ClanName27xbiased16",
+        "3": "ClanTag5xbiased16"
+      }
+    },
+    "team": {
+      "registry": "0x40aebf90",
+      "family": 12,
+      "index": "4+actual membership slot; verify distinct CharacterKey",
+      "type": "PlayerSensorRecord.Authority.Team,6-bit bias3; preserve absent Sense and reset=false",
+      "producer": "tower_players.go playerScene/worldPlayerSceneWithScoreboard; Tower is not assumed to use story MissionAuthority",
+      "normalization_limit": "The projector copies Core/Adjustments/Level and related flags from client sense while retaining authority Team; cached sense-Team mutation alone is ineffective."
+    },
+    "public_page_delivery": "observePublicResources merges only own P0/P2 pages; sendPublicPeerResource serves exact authenticated peer/account cache on an actual C0c subscription. Generic clan-page changes are not automatically forwarded by the special public-join-policy live path; require and capture a fresh observer subscription."
+  },
+  "server_publication_owner": "environment; presentation defines cases/readers and owns only its client/controller/evidence; server enqueue changes require owner coordination after native eligibility."
+}

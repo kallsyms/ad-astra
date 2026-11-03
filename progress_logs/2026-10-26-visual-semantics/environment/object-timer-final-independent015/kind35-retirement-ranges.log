@@ -1,0 +1,151 @@
+INFO  Using log config file: jar:file:/tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /home/nickgregory/.config/ghidra/ghidra_12.0.4_PUBLIC/application.log (LoggingInitialization)  
+INFO  Loading user preferences: /home/nickgregory/.config/ghidra/ghidra_12.0.4_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (1022 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+INFO  Trust manager disabled, cacerts have not been set (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (2119 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 59 extension points (18 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/PDB/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/PyGhidra/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Processors/Atmel/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Processors/JVM/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/VersionTracking/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/BSim/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/Decompiler/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/FunctionID/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/SwiftDemangler/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/BytePatterns/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Processors/DATA/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/Jython/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/object-timer-expiry004
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/Base/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Debug/Debugger/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Processors/PIC/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Processors/8051/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/FileFormats/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /tmp/d1-visual-semantics-20261026/re/project/destiny (HeadlessAnalyzer)  
+INFO  Opening project: /tmp/d1-visual-semantics-20261026/re/project/destiny (HeadlessProject)  
+INFO  REPORT: Processing read-only project file: /EBOOT.1.24.elf (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: GhidraDecompileRanges.java '0x212eb0' '0x212f94' '0x13f4b8' '0x13f730'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/object-timer-expiry004/GhidraDecompileRanges.java (HeadlessAnalyzer)  
+INFO  GhidraDecompileRanges.java> program=EBOOT.1.24.elf sha256=c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> Temporary analysis normalization; discard project changes. (GhidraScript)  
+INFO  GhidraDecompileRanges.java> normalize 00212eb4 old=48b85b71 target=00d98a24 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> FUNCTION 00212eb0 END 00212f94 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> 
+void inspect_00212eb0(undefined8 param_1)
+
+{
+  int iVar1;
+  int iVar2;
+  uint auStack_10 [4];
+  
+  FUN_00e2a1d4(auStack_10,DAT_01a1d9e8 + ((uint)param_1 & 0x1fff) * DAT_01a1d9ec);
+  if (auStack_10[0] == 0xffffffff) {
+    FUN_0013f4b8(param_1);
+  }
+  else {
+    iVar1 = *DAT_01896d50 +
+            (((uint)((int)auStack_10[0] >> 0xd) >> 0x12 | 0x3ff) & (int)auStack_10[0] >> 0xd) * 0x40
+    ;
+    iVar2 = *(int *)(iVar1 + 0x10) + (auStack_10[0] & 0x1fff) * *(int *)(iVar1 + 0x30);
+    iVar2 = iVar2 - (*(uint *)(iVar2 + 8) & *(uint *)(iVar1 + 0x34));
+    if (*(int *)(iVar2 + 0x20) == 0) {
+      FUN_0013f4b8(*(undefined4 *)(iVar2 + 0x1c));
+    }
+    else {
+      *(undefined1 *)(iVar2 + 0x62c) = 1;
+      if (*(int *)(iVar2 + 0x1c) != -1) {
+        FUN_001e732c(*(undefined4 *)(iVar2 + 0x14));
+      }
+    }
+  }
+  return;
+}
+
+ (GhidraScript)  
+INFO  GhidraDecompileRanges.java> normalize 0013f4bc old=48c59559 target=00d98a14 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> FUNCTION 0013f4b8 END 0013f730 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> 
+void inspect_0013f4b8(undefined8 param_1)
+
+{
+  uint uVar1;
+  int iVar2;
+  int *piVar3;
+  int iVar4;
+  int iVar5;
+  int iVar6;
+  uint uStack_50;
+  undefined4 uStack_4c;
+  undefined4 uStack_48;
+  undefined1 auStack_44 [4];
+  int iStack_40;
+  
+  iVar6 = DAT_01a1d9d4;
+  iVar4 = DAT_01a1d9e8 + ((uint)param_1 & 0x1fff) * DAT_01a1d9ec;
+  if ((*(uint *)(iVar4 + 4) >> 2 & 1) == 0) {
+    func_0x001e6904(param_1);
+    FUN_001fc5d8(auStack_44,*(undefined4 *)(iVar4 + 0x3c));
+    do {
+      uVar1 = *(uint *)(iStack_40 + 0x14);
+      if (uVar1 == 0xffffffff) break;
+      iStack_40 = DAT_01a21cb8 + (uVar1 & 0x1fff) * DAT_01a21cbc;
+    } while ((*(uint *)(iStack_40 - (*(uint *)(iStack_40 + 8) & DAT_01a21cd4)) & 2) != 0);
+joined_r0x0013f58c:
+    if (uVar1 != 0xffffffff) {
+      func_0x001e69b0();
+      do {
+        uVar1 = *(uint *)(iStack_40 + 0x14);
+        if (uVar1 == 0xffffffff) break;
+        iStack_40 = DAT_01a21cb8 + (uVar1 & 0x1fff) * DAT_01a21cbc;
+      } while ((*(uint *)(iStack_40 - (*(uint *)(iStack_40 + 8) & DAT_01a21cd4)) & 2) != 0);
+      goto joined_r0x0013f58c;
+    }
+    piVar3 = (int *)(&UNK_0001c094 + iVar6);
+    *(uint *)(iVar4 + 4) = *(uint *)(iVar4 + 4) | 4;
+    if (*piVar3 != 0x40) {
+      FUN_00bee098(&uStack_4c,param_1);
+      iVar2 = iVar6 + *piVar3 * 8;
+      *piVar3 = *piVar3 + 1;
+      *(undefined4 *)(&UNK_0001c098 + iVar2) = uStack_4c;
+      *(undefined4 *)(&UNK_0001c09c + iVar2) = uStack_48;
+    }
+    FUN_00147574(&uStack_50,iVar4);
+    uVar1 = DAT_01a1da08 << 0xd;
+    FUN_001459c8(uStack_50);
+    iVar4 = ((int)(uVar1 | uStack_50 & 0x1fff) >> 5) * 4;
+    iVar5 = 0;
+    iVar2 = iVar6 + iVar4;
+    uVar1 = 1 << (uStack_50 & 0x1f);
+    do {
+      if ((*(uint *)(iVar6 + *(int *)(iVar6 + 0x3f8) * 0xcc + 0x3fc + iVar4) & uVar1) != 0) {
+        *(uint *)(iVar2 + 0xc24) = *(uint *)(iVar2 + 0xc24) | uVar1;
+      }
+      iVar5 = iVar5 + 1;
+      iVar2 = iVar2 + 0xbc;
+      iVar6 = iVar6 + 0x1a4;
+    } while (iVar5 < 5);
+    FUN_0013a4bc(param_1,0);
+    FUN_0013f2b8(param_1,1);
+  }
+  return;
+}
+
+ (GhidraScript)  
+INFO  REPORT: Discarding changes to the following read-only file: /EBOOT.1.24.elf (HeadlessAnalyzer)  
+openjdk version "21.0.12.1" 2026-08-18
+OpenJDK Runtime Environment (build 21.0.12.1+1-1-24.04.4-Ubuntu)
+OpenJDK 64-Bit Server VM (build 21.0.12.1+1-1-24.04.4-Ubuntu, mixed mode)

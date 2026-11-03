@@ -1,0 +1,23 @@
+{
+  "label": "actual-http001",
+  "command": [
+    "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-count=1",
+    "-timeout",
+    "90s",
+    "-json",
+    "-overlay",
+    "/tmp/d1-visual-semantics-20261026/presentation-trigger-fixture-checks001/overlay.json",
+    "-run",
+    "^TestPresentationLastArraySingleTenantHTTPBootstrap$",
+    "./v2/internal/app"
+  ],
+  "start": 1793264482.5009143,
+  "end": 1793264485.9444575,
+  "exit": 0,
+  "stdout_sha256": "6319a2a196ba4f05ea8f10adea149c4112cdcb7a0d8b68cbfe3e3856dfcc430b",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,197 @@
+{
+  "case_id": "ENV.FIELD.PerformanceSensorState.Arguments",
+  "source_id": "sym_1507d2c889e7fffc9c99a0e2",
+  "status": "finite source-only typed input container; no native visual acceptance",
+  "original_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "schemas": [
+    {
+      "handle": "80800556",
+      "root": "011e46bc",
+      "header": [
+        2,
+        2155873622,
+        48,
+        48,
+        2
+      ],
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155873592,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155888941,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 12,
+          "bit_or_hash": 12,
+          "tag": 1
+        }
+      ]
+    },
+    {
+      "handle": "8080412d",
+      "root": "01169064",
+      "header": [
+        2,
+        2155888941,
+        36,
+        36,
+        0
+      ],
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 5,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 3,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155889454,
+          "aux0": 16777216,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 4,
+          "bit_or_hash": 4,
+          "tag": 0
+        }
+      ]
+    },
+    {
+      "handle": "8080432e",
+      "root": "0118b104",
+      "header": [
+        1,
+        2155889454,
+        32,
+        32,
+        0
+      ],
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155873185,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 8,
+          "bit_or_hash": 8,
+          "tag": 0
+        }
+      ]
+    },
+    {
+      "handle": "808003a1",
+      "root": "011772ec",
+      "header": [
+        1,
+        2155873185,
+        8,
+        8,
+        0
+      ],
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 9,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 4,
+          "bit_or_hash": 4,
+          "tag": 0
+        }
+      ]
+    }
+  ],
+  "spans": [
+    {
+      "role": "argument_pair_emission",
+      "first": "0021e664",
+      "end_exclusive": "0021e6cc",
+      "raw_hex": "3b400000635c0000806101907c1a18004080005880a10194332100d07f65e01463230000388000547b7b0020480351ad63e3000063240000480356b92c0300004182001c809e772c90830004809b000090830008809b00049083000c339c0008335a00014bffffa4",
+      "sha256": "9c677fcc654eb2378ceec5b461bb8c44dc5b1f1f0303e31939e385e14d7a3192",
+      "disassembly": "argument_pair_emission.txt"
+    },
+    {
+      "role": "policy_input_initialization",
+      "first": "0025383c",
+      "end_exclusive": "00253878",
+      "raw_hex": "7c0802a648b451e5f821ff81f8010090607f000038a00054989f00543880000048753c113860ffff38800000b07f0056989f00583821008048b45214",
+      "sha256": "4dc237f68277afbea57bda2288f16ac35ff6d25592f845c7afd3487f13d90b17",
+      "disassembly": "policy_input_initialization.txt"
+    },
+    {
+      "role": "policy_input_queue_append",
+      "first": "00253d54",
+      "end_exclusive": "00253e18",
+      "raw_hex": "7c0802a648b44cbdf821ff61f80100b0609f0000607e00003ba00000887f00547c6307744bf44cbd809e080880be08047c6320148b7f0054306300047c6518142c030800408000747f6307744bf44c95809e080880be08047f6320147f9e2814337b00047b9c00207b6500206383000038800000487536a52c1c000041820018889f0054638300007c8407744bfffcc9639d000063a3000063e400004bfffcd9807e0804809e08007c63d81430840001907e0804909e080063a30000382100a048b44c50",
+      "sha256": "f47f2b49efa06332884ad694235bb75332189479faaf66731af28241f6bd4686",
+      "disassembly": "policy_input_queue_append.txt"
+    },
+    {
+      "role": "policy_input_size_lookup",
+      "first": "00198a34",
+      "end_exclusive": "00198a58",
+      "raw_hex": "3c8001a278631f247ca318147c6328148084f3547c641814786300208063000c4e800020",
+      "sha256": "20de23bf56a3dba12555efbac8bde1bb5455d4cd1355a8648775cbaae8f545e3",
+      "disassembly": "policy_input_size_lookup.txt"
+    }
+  ],
+  "prior_source": "../performance-receiver054/native-source054.json:Task_and_Arguments_emission",
+  "role": "Optional F40 list of atmost4 two-hash pairs. Each pair is copied unchanged into AI policy input84 payload+8/+c under the existing performance category. This emission is outside the Generation-newer branch.253d54 appends a typed input to the bounded AI queue using+800count/+804cursor/+808header size, refusing queue capacity overflow.",
+  "field_names": {
+    "container": "PerformanceSensorState.Arguments",
+    "leaves": [
+      {
+        "name": "PerformanceArgument.Unknown00",
+        "source_id": "sym_8f8228b327d0196ccc7f261d",
+        "status": "excluded-no-semantic-name held"
+      },
+      {
+        "name": "PerformanceArgument.Unknown04",
+        "source_id": "sym_59161eefbb280f0ec3cb0cfc",
+        "status": "excluded-no-semantic-name held"
+      }
+    ]
+  },
+  "classification_proposal": "supporting-typed-container",
+  "unknown_semantics": "Individual pair hashes, final graph handler/consumer and native rendered effect remain unresolved. The Guardian lights-* command labels are server policy/capture correlations, not an isolated light/animation setter.",
+  "limits": [
+    "No runtime, arbitrarypair publication, native pass or globalabsence claim.",
+    "No F2 ActorRoute.Arguments alias; that field carries different named numeric data through a direct scalar path.",
+    "No inherited Task370/Command371/Generation016/State predicate proof for pair-value effects.",
+    "Empty/nil distinctions are wire/server-merge contracts; no new live clearing or task/visual behavior is claimed."
+  ]
+}

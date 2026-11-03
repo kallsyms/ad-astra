@@ -1,0 +1,126 @@
+// Fixed disposable Special discovery prerequisite; no earned discovery is claimed.
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"reflect"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+type priorState struct {
+	Previous *uint8 `json:"previous_override"`
+	History  uint8  `json:"effective_history_before"`
+}
+
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
+	if len(os.Args) != 2 || os.Args[1] != "apply" && os.Args[1] != "restore" {
+		return fmt.Errorf("expected apply or restore for fixed source slot616")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	root, err := db.Open(ctx, "/home/nickgregory/d1-visual-semantics-20261026/equipment/publicslots001/server/session006.sqlite", "none")
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	store, err := root.WithAccount(ctx, "local-account")
+	if err != nil {
+		return err
+	}
+	c, err := store.Character(ctx, "titan-light8")
+	if err != nil || c.RuntimeKeyHex != "200000000ef35ec8" || c.Level != 2 || c.Light != 8 {
+		return fmt.Errorf("subject guard failed: %v", err)
+	}
+	history, err := investment.StoredCharacterHistory(c.ProgressionJSON)
+	if err != nil {
+		return err
+	}
+	flags, err := investment.CharacterUnlockFlags(c.ProgressionJSON)
+	if err != nil {
+		return err
+	}
+	const statePath = "/home/nickgregory/d1-visual-semantics-20261026/equipment/publicslots001/private/categories001/discovery616-before006.json"
+	state := priorState{History: history[616]}
+	var desired *uint8
+	if os.Args[1] == "apply" {
+		if history[616] == investment.HistoryTrue {
+			return fmt.Errorf("Special discovery already true; inspect fixture rather than retry")
+		}
+		if old, ok := flags[616]; ok {
+			state.Previous = &old
+		}
+		file, err := os.OpenFile(statePath, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+		if err != nil {
+			return err
+		}
+		err = json.NewEncoder(file).Encode(state)
+		if err == nil {
+			err = file.Sync()
+		}
+		file.Close()
+		if err != nil {
+			return err
+		}
+		value := uint8(investment.LegacyHistoryTrue)
+		desired = &value
+	} else {
+		raw, err := os.ReadFile(statePath)
+		if err != nil {
+			return err
+		}
+		if err := json.Unmarshal(raw, &state); err != nil {
+			return err
+		}
+		if flags[616] != investment.LegacyHistoryTrue {
+			return fmt.Errorf("current616 override is not the owned fixture value")
+		}
+		desired = state.Previous
+	}
+	after, previous, err := store.UpdateCharacterUnlockFlag(ctx, c.ID, 616, desired)
+	if err != nil {
+		return err
+	}
+	afterHistory, err := investment.StoredCharacterHistory(after.ProgressionJSON)
+	if err != nil {
+		return err
+	}
+	for i := range history {
+		if i != 616 && history[i] != afterHistory[i] {
+			return fmt.Errorf("unrelated effective history changed after committed mutation")
+		}
+	}
+	var beforeProfile, afterProfile map[string]any
+	if err := json.Unmarshal([]byte(c.ProgressionJSON), &beforeProfile); err != nil {
+		return err
+	}
+	if err := json.Unmarshal([]byte(after.ProgressionJSON), &afterProfile); err != nil {
+		return err
+	}
+	delete(beforeProfile, "unlock_flags")
+	delete(afterProfile, "unlock_flags")
+	if !reflect.DeepEqual(beforeProfile, afterProfile) {
+		return fmt.Errorf("unrelated progression changed after committed mutation")
+	}
+	if os.Args[1] == "apply" && (afterHistory[616] != investment.HistoryTrue || !reflect.DeepEqual(previous, state.Previous)) ||
+		os.Args[1] == "restore" && afterHistory[616] != state.History {
+		return fmt.Errorf("target616 history/previous guard failed after committed mutation")
+	}
+	return json.NewEncoder(os.Stdout).Encode(map[string]any{"mode": os.Args[1], "source_slot": 616,
+		"runtime_id": 2506, "public_hash": "abd23e19", "previous_override": previous,
+		"effective_before": history[616], "effective_after": afterHistory[616],
+		"all_other_effective_history_held": true, "unrelated_progression_held": true,
+		"earned_discovery": false, "native_publication_still_required": true})
+}

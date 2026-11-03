@@ -1,0 +1,57 @@
+{
+  "canonical_case_id": "identity::identity.enum.ClassAny",
+  "case_kind": "cross-link, not a new runtime trial",
+  "source_id": "sym_7e5ad6beca18f39331acb754",
+  "observed_meaning": "The installed Khvostov definition marked ClassAny (3) permits actual native Equip in Titan, Hunter and Warlock contexts.",
+  "review": "inventory/root-result-reviews.jsonl; accepted by root after independent request/publication and original-image review.",
+  "definition": "raw kind 36366, public hash 481987224, ClassType 3; source identity/class-any-khv-definition.json",
+  "witnesses": [
+    {
+      "class": "Titan",
+      "evidence": "eq-equip-primary-001-result.json",
+      "request_frame": 597,
+      "world_frame": 598,
+      "selected_frame": 599,
+      "success_frame": 600,
+      "runtime_key": "60000019d4579372"
+    },
+    {
+      "class": "Hunter",
+      "evidence": "../identity/classany-hunter/receipt.json",
+      "request_frame": 2220,
+      "world_frame": 2221,
+      "selected_frame": 2222,
+      "runtime_key": "600100000000001b"
+    },
+    {
+      "class": "Warlock",
+      "evidence": "../identity/classany-warlock/receipt.json",
+      "request_frame": 2497,
+      "world_frame": 2498,
+      "selected_frame": 2499,
+      "success_frame": 2500,
+      "runtime_key": "600100000000001c"
+    }
+  ],
+  "assistance": "The two identity-lane characters have disclosed valid carried grants and narrow primary-discovery preparation. They use actual native Equip; no earned acquisition is claimed.",
+  "limits": [
+    "Observational installed-item eligibility; the ClassAny enum is not a playable character value or an independently mutated wire field.",
+    "This does not qualify all ClassType values, class-restricted armor, or enforcement against invalid class combinations.",
+    "APIItemDefinition.ClassType is the source context; no provider import alias receives automatic native acceptance."
+  ],
+  "inventory_binding": "The equipment ClassAny declaration already cross-links identity.enum.ClassAny in its ownership record. This document supplies exact shared evidence without adding a duplicate semantic case.",
+  "same_consumer_source_alias_candidates": [
+    {
+      "source_id": "sym_26260a865f5aed9bc0ca78d4",
+      "symbol": "APIItemDefinition.ClassType",
+      "scope": "Only value 3 on the exact installed Khvostov definition; values 0/1/2 and class-restricted armor remain pending."
+    },
+    {
+      "source_id": "eqenum_95ab141d7d97b8ceb400",
+      "symbol": "ClassType.itemEligibility.Any = 3",
+      "scope": "The individually inventoried item-eligibility value, not a playable character code."
+    }
+  ],
+  "exact_shared_predicate": "v2/internal/db/equip_eligibility.go:79 compares def.ClassType against int(investment.ClassAny), then against the parsed playable class. These candidate links share this exact consumer, not merely equal serialization.",
+  "alias_review_status": "Proposed source association to the root-reviewed canonical case. No additional runtime case or broader ClassType acceptance is created."
+}

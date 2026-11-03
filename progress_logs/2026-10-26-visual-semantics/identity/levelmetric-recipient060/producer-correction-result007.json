@@ -1,0 +1,145 @@
+{
+  "id": "levelmetric060-producer-correction-result007",
+  "status": "Approved bounded producer correction implemented; focused tests/staticcheck passed; no native/UI trial or visual promotion",
+  "canonical_case": "identity::identity.sensor.level",
+  "canonical_owner_pointer": "identity/inventory.json#/rows/42",
+  "source_id": "sym_42106f13fb8a958a6c0fedf0",
+  "implementation": {
+    "producers": "checkpointResumePlayer and sendGuardianShipPlayer now reuse characterEffectiveRank with the same fractional-level/Light inputs used by World metadata. No new formula.",
+    "active_scalar_guard": "buildAdmittedPlayerRecord retains lower1, finite NaN/Inf rejection, exact9-byte core, nonnegative ordinal, nonzero key and padding checks; only unsupported41 upper cap removed.",
+    "held": "Empty/reset metric0, sensed forwarding, current Core and character ownership, F12 wire layout, historical JSON Level, current LevelMetric name and every dynamic grade remain unchanged."
+  },
+  "independent_oracles": [
+    {
+      "retail_session": "20260604-192525",
+      "character": "200000000e8d9679",
+      "world_frame": 363,
+      "f12_frame": 505,
+      "fractional_level": 40,
+      "Light": 335,
+      "world_effective_and_F12_metric": 53.5,
+      "bits": "42560000"
+    },
+    {
+      "retail_session": "20260730-222358",
+      "character": "200000000ef5cf2e",
+      "world_frames": [
+        45470,
+        45767,
+        46006
+      ],
+      "f12_frame": 47239,
+      "fractional_level": 32.49800109863281,
+      "Light": 189.82608032226562,
+      "world_effective_and_F12_metric": 37.79999923706055,
+      "bits": "42173333"
+    }
+  ],
+  "validation": {
+    "remote_source": "epyc2:/tmp/d1-levelmetric060/source006",
+    "effective_input": "production-input007.json",
+    "verified_inputs": 2568,
+    "focused": {
+      "command": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "Test(CapturedPlayerMetric|AdmittedPlayerMetric|DevilsCheckpoint|GuardianShipCinematic|GuardianOutroCompletion|CharacterEffectiveRank|StoredWorldMetadataProjectsLightRank|MissionProgressionWorldPreservesLightRank)",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_unix": 1793541707.635601,
+      "finished_unix": 1793541712.8425128,
+      "top_level_passes": 48,
+      "passes_including_subtests": 95,
+      "failures": [],
+      "log_sha256": "278c1588651fe08a43228d45d28f4b61844416daca245e02cb73888b74dfe8c2",
+      "verified_inputs": 2568,
+      "input_sha256": "0eb5bd0c878c0668ee9183024f018410fb8a1451005ecb85ba631d8df31f7f36"
+    },
+    "staticcheck": {
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "exit_code": 0,
+      "started_unix": 1793541800.0564477,
+      "finished_unix": 1793541860.488457
+    },
+    "meaningful_behavior": "Both original520-bit authority fixtures fully decode and pin the expected metric words. Actual DB-backed checkpoint re-entry matches each captured metric; foreign key and missing-readiness inputs refuse. A normally constructed/admitted Guardian session with disclosed synthetic observed Core sends the captured expected scalar through ordinary whole S05 framing, queued response and transport write; its key/Core/Unknown44/reset/sensed fields are checked. No native admission/lifecycle claim follows from the test fixture.",
+    "timeout": "Guardian5-second operation timeout starts only after DB/catalog/admission setup.",
+    "local": "gofmt and focused git diff --check pass; no local build.",
+    "history": [
+      "005 first run: missing retained checkpoint/capture fixtures and a nil Senses map in new test. No production failure; originals preserved.",
+      "006: all new producer/guard tests pass; existing World metadata test still lacked guardian-ack-2.",
+      "007: exact previously absent original guardian-ack-2 row468 added, no compiled Go changes;48 top-level/95 including subtests pass. Selected June16 checkpoint fixture is the exact frame58520/S05 body85 row; no captured payload edits."
+    ]
+  },
+  "scope_limit": "Incoming authority/native source correspondence and a production value fix only. The final F12 display/combat consumer remains pending; no World difficulty/XP-bar/Team causal grade is inherited. Optional060 trace refused before attachment and is separate orchestration history.",
+  "source_pins": [
+    {
+      "path": "v2/internal/bap/checkpoint_player.go",
+      "sha256": "6c8c62c5f4dc4ecdd84e28e5ea7f938ba5cf504f375e95be2e65a6ee177d4524"
+    },
+    {
+      "path": "v2/internal/bap/guardian_final.go",
+      "sha256": "85d1f5e24c135b413b7d68647c4077c75d7b7702744d0155a0c1271b3077d809"
+    },
+    {
+      "path": "v2/internal/bap/mission_player_initial.go",
+      "sha256": "4d8cb3466354ec0138e0b8745ce17181e665313c4cd2792431d2375b15e5c496"
+    },
+    {
+      "path": "v2/internal/bap/player_sensor_state.go",
+      "sha256": "443c30c5c83ace30ae42238b434f1f5c45a54e375728f26aba6ad18da2ca6de9"
+    },
+    {
+      "path": "v2/internal/bap/player_level_metric_test.go",
+      "sha256": "a0f736e967921143b29ebd22f1a03b479ed8de7fe062f536154bb79cee3af08b"
+    },
+    {
+      "path": "v2/testdata/research/ps3/analysis/20261101-player-level-metric/captured-authority.json",
+      "sha256": "0549066b30f7fcd5a32250cfc9c8fb92f11cac504c1d1e6749495e19f09b369b"
+    }
+  ],
+  "proof_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/authority_world003.py",
+      "sha256": "88f97bbe2b1fdc749056e4d3764447bd268bc3d19db9aaa8e94d72a8d11f827d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/authority-world003.json",
+      "sha256": "2845fc2c2345f8df05a258dc6921f94e09814ae24bf1168d5b6e2db4fa8ace35"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/producer-correction007.patch",
+      "sha256": "e4bba0347e17aa2971c4edea0ac13394e84b4f7248fd94127705ac0fc746a88c"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/production-input007.json",
+      "sha256": "0eb5bd0c878c0668ee9183024f018410fb8a1451005ecb85ba631d8df31f7f36"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/focused007.json",
+      "sha256": "958d00a994faaab5611c3cd58edaba95b68dc40b1b4861ec512662e4938e7406"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/focused007.log",
+      "sha256": "278c1588651fe08a43228d45d28f4b61844416daca245e02cb73888b74dfe8c2"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/staticcheck007.json",
+      "sha256": "f854ddeb6d44b26ea1661f5bf93142312f9f884119271e86f18e158bf6da42eb"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/staticcheck007.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

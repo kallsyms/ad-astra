@@ -1,0 +1,146 @@
+{
+  "id": "fractional-offset-candidate-receiver-correction008",
+  "case_id": "identity::identity.display.fractional_level",
+  "status": "The direct player-record offset candidate is rejected by exact component class ownership; audited fractional field still pending a final consumer",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "registry": {
+    "base": "018bfe14",
+    "row": "018c186c",
+    "row_offset": "1a58",
+    "methods": "013758a0",
+    "count": 15,
+    "callback_index": 12,
+    "callback_row": "01375960",
+    "callback_opd": "01887288",
+    "callback_code": "00cd3754",
+    "initializer_index": 4,
+    "initializer_opd": "01887248",
+    "initializer_code": "00cd3298"
+  },
+  "type_binding": {
+    "global": "018f27ac",
+    "cell": "01bdc5f8",
+    "pointer_guid_pair": "013839a0",
+    "guid": "d2f95c52",
+    "native_class": "808022df",
+    "size": 3360,
+    "ancestry": [
+      "808029af",
+      "808020c7",
+      "80802470",
+      "8080040a",
+      "8080083d",
+      "8080039b"
+    ]
+  },
+  "straightline_check": {
+    "start": "00971490",
+    "stop_exclusive": "009737bc",
+    "instruction_count": 2251,
+    "allowed_mnemonics": [
+      "lwz",
+      "stw",
+      "lis"
+    ],
+    "r3_writes": 0,
+    "r3_initialization": "00971478 lis r7,0x18c; 0097148c addic r3,r7,-0x1ec, yielding 018bfe14",
+    "specific_type_dataflow": "00973790 loads r6 from 018f27ac; 009737ac reads r4 from cell r6; 009737b8 stores r4 to registry base +1a58"
+  },
+  "initialization": "Method 4 retains its component receiver in r31. At 00cd3330 it forms raw float32 0x3f800000 and at 00cd3340 stores that word at receiver +0xc4c. Adjacent fields are initialized separately. No human-readable meaning is assigned to this scalar.",
+  "conclusion": [
+    "Method 12 reads its class 808022df component receiver +0xc4c. It is not a direct reader of the separately qualified 0x2930-stride player-pool record +0xc4c reached by the World copy chain.",
+    "A separate writer could theoretically transfer a World value into this component, but no such writer/caller is qualified here. That hypothetical route is not used to keep the offset-only inference alive.",
+    "The class parent 808029af has the existing source-qualified generic weapon-input callback and state-byte/deadline contract. This corroborates a component context; it does not name the derived scalar or claim all weapon implementations.",
+    "The interface GUID/export-key proof007 remains valid for this component callback. Its arbitrary downstream implementation is not pursued as an audited fractional-field consumer."
+  ],
+  "historical_alignment_correction": "Source-progress001 retained a 16-byte window beginning 01375958 across adjacent method rows. The authoritative method row for cd3754 begins01375960; its first word is OPD01887288. No class/method name had been assigned to the straddling words.",
+  "preserved_limits": [
+    "No visual result, owner inventory change, source reclassification, guest call/write/read, runtime or GPU lease.",
+    "No global unusedness of the audited fractional scalar and no borrowed XP-bar or F12 LevelMetric effect."
+  ],
+  "existing_support": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/re-world-stats-004/weapon-method-registration-source-receipt.json",
+      "role": "Existing qualified class-method registry format and initialization strategy"
+    },
+    {
+      "path": "captures/ps3/analysis/20261007-encounter-workflow/crota-relic-damage-contract.json",
+      "role": "Separate parent 808029af generic weapon-input source contract; its live binding limits remain held"
+    },
+    {
+      "path": "receiver-native-types008.json",
+      "sha256": "7ca517f0777f9bdebb7cb3139c324a04dd5661b5008852045d95a0ea90de8209"
+    }
+  ],
+  "source_spans": [
+    {
+      "name": "registry_base_initialization",
+      "address": "0097146c",
+      "bytes": 36,
+      "sha256": "455b0f08dfe6e01bacc1f0de6b738655e613e3cfe977586b643fca05d3f40b42",
+      "hex": "3c60018f3c80018f3cc0018f3ce0018c3d20018f810315f03d40018f808415f43067fe14"
+    },
+    {
+      "name": "straightline_no_r3_clobber",
+      "address": "00971490",
+      "bytes": 9004,
+      "sha256": "9899231f9e67300bbfd5d9127d74c7d39b3734c5bf8901e421e739d814bf8f94"
+    },
+    {
+      "name": "specific_class_id_store",
+      "address": "00973774",
+      "bytes": 72,
+      "sha256": "9ce2766763383b40948df830a0979ee81a81bc261dd9f23301c19a814d2aed62",
+      "hex": "3d20018f90831a288087000080e827a83d00018f90831a348086000080c927ac3d20018f90831a408087000080e827b03d00018f90831a4c8086000080c927b43d20018f90831a58"
+    },
+    {
+      "name": "class_registry_row",
+      "address": "018c186c",
+      "bytes": 12,
+      "sha256": "8c743dd03745f974506306d0967a1145227eb6537d3924405f3efb03cdf7e8f5",
+      "hex": "00000000013758a00000000f"
+    },
+    {
+      "name": "method_table_15_rows",
+      "address": "013758a0",
+      "bytes": 240,
+      "sha256": "a15da29efc90a89bce23d3eea5b44e0462169ce2349604792c00847257a151c5",
+      "hex": "018872280000000074bc09d700000000018872300000000067774671020000000188723800000000e0ba9715010000000188724000000000d0c4b06b010000000188724800000000328abd870100000001887250000000003088896a00000000018872580000000074bc09d700000001018872600000000074bc09d70000000101887268000000003088896a00000000018872700000000072726c4f0201000001887278000000002e0604670000000101887280000000003088896a000000000188728800000000e0ba971501000000018872900000000016d45de40100000001887298000000007b5a197201000001"
+    },
+    {
+      "name": "initializer_opd",
+      "address": "01887248",
+      "bytes": 8,
+      "sha256": "c50a99662de6a8f0715b6e78d7e6df80dcc3e80594a258ac572ddd038a97150b",
+      "hex": "00cd329801891798"
+    },
+    {
+      "name": "reader_opd",
+      "address": "01887288",
+      "bytes": 8,
+      "sha256": "7aaf45f181edbabcecaf2215e6bda1a6d35fc20d16784410d20acef817ef2f70",
+      "hex": "00cd375401891798"
+    },
+    {
+      "name": "type_global",
+      "address": "018f27ac",
+      "bytes": 4,
+      "sha256": "12b843e62408aa6607c64835afb755355e4edc7618a2fe38e72f8cc321ed0bb3",
+      "hex": "01bdc5f8"
+    },
+    {
+      "name": "type_pointer_guid_pair",
+      "address": "013839a0",
+      "bytes": 8,
+      "sha256": "520ae3b0241f45146c6cd31c2e6b7ab7eb53fdf4e04141366396c6653f22d405",
+      "hex": "01bdc5f8d2f95c52"
+    },
+    {
+      "name": "component_scalar_initialization",
+      "address": "00cd3298",
+      "bytes": 180,
+      "sha256": "1b40048f7d382d61b72f8b461a685c4ffe3535edaa4daed0d34bf012257e36f4",
+      "hex": "7c0802a6480c577df821ff71f80100a0607f00003c600189609e000080bf000080636d507ca66e7054a504fe54c774be60e703ff806300007ce6303854c630327c63301480df000478630020808300307c8521d680a3001080e300347ca5201463e3000078a8002063c40000810800087d0738387ca728107fa530144bffe6a1307d04d0339f0c2078630020638400004b7db4711040038c3c603f803880000038a00c307ba60020907f0c4c989f0c2c3ce0018f"
+    }
+  ]
+}

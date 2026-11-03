@@ -1,0 +1,78 @@
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import struct
+import subprocess
+
+out = Path('progress_logs/2026-10-23-reconstruction-convergence/buried-city')
+first = Path('progress_logs/2026-10-22-story-av-pass/buried-city')
+second = Path('progress_logs/2026-10-23-mission-second-pass/buried-city')
+sha = lambda raw: hashlib.sha256(raw).hexdigest()
+contract = json.load(gzip.open(second / 'machine-source-contract.json.gz'))
+resources = []
+for row in contract['resources']:
+    raw = bytes.fromhex(row['raw_hex'])
+    assert sha(raw) == row['sha256'] and struct.unpack_from('>I', raw)[0] == len(raw)
+    resources.append({'tag': row['tag'], 'sha256': row['sha256'], 'bytes': len(raw)})
+configs = []
+for row in contract['ending_F5_configs']:
+    raw = bytes.fromhex(row['raw_hex'])
+    assert sha(raw) == row['sha256']
+    base = 404
+    word = lambda offset: struct.unpack_from('>I', raw, offset)[0]
+    count = word(base + 0x4c)
+    header = base + 0x50 + struct.unpack_from('>i', raw, base + 0x50)[0]
+    refs = []
+    for index in range(count):
+        assert word(header - 4) == 0x80800184 and word(header + 4) == 0x808004b1
+        offset = header + 16 + index * 8
+        packed = word(offset + 4)
+        refs.append({'registry': f'{word(offset):08x}', 'family': packed >> 24, 'index': packed & 0xffff})
+    mode = raw[base + 0x54]
+    duration = struct.unpack_from('>f', raw, base + 0x48)[0]
+    assert mode == row['mode'] and duration == row['duration'] and refs == row['prerequisites']
+    assert word(base + 40) & 0xffff == {'80d0baf3': 14, '80d0baf4': 15, '80d0baf6': 17}[row['tag']]
+    configs.append({'tag': row['tag'], 'index': word(base + 40) & 0xffff,
+                    'mode': mode, 'duration': duration, 'prerequisites': refs, 'sha256': row['sha256']})
+volumes = json.load(gzip.open(first / 'source-volumes.json.gz'))['volumes']
+selected = [row for row in volumes if row['key'] in
+    ['d3b45b3e:58:79', 'c473ae50:58:73', 'c473ae50:58:74', 'c473ae50:58:75', 'c473ae50:58:77']]
+recon = next(row for row in selected if row['key'] == 'd3b45b3e:58:79')
+later = next(row for row in selected if row['key'] == 'c473ae50:58:77')
+assert recon['vertices'] == later['vertices']
+assert all(row['maximum'][1] < recon['minimum'][1] for row in selected
+           if row['key'] in ['c473ae50:58:73', 'c473ae50:58:74', 'c473ae50:58:75'])
+bank = json.load(gzip.open(first / 'climax-verified-semantics.json.gz'))
+joins = bank['controller_choice_joins']
+assert {row['allowed_mask_bit'] for row in joins} == {1, 2, 4, 8, 16}
+assert next(row for row in joins if row['allowed_mask_bit'] == 1)['paths'][0]['audio_node_id'] == '00000000'
+paths = [Path(name) for name in subprocess.check_output(
+    ['git', 'ls-tree', '-r', '--name-only', '321cf163'], text=True).splitlines()
+    if name.startswith('v2/') and ('buried_city' in name or 'buried-city' in name)]
+paths += [Path('v2/internal/bap/sensor_object_initialization.go'), Path('tools/package_sensor_catalog.py')]
+pins = []
+for path in sorted(set(paths)):
+    raw = subprocess.check_output(['git', 'show', f'321cf163:{path}'])
+    assert path.read_bytes() == raw, path
+    pins.append({'path': str(path), 'sha256': sha(raw)})
+evidence = [second / 'machine-source-contract.json.gz', second / 'dispatch35-contract.json',
+    second / 'action-native-types.json', second / 'dispatch35-handler.log.gz',
+    second / 'context/radbrad-machine.jpg', second / 'context/ign-machine.jpg',
+    second / 'viewing-manifest.json.gz', first / 'source-volumes.json.gz',
+    first / 'climax-verified-semantics.json.gz', first / 'ascent-sfx-native-semantics.json.gz',
+    first / 'video-frame-review-receipts.json.gz', second / 'comparison.json']
+result = {'baseline': '321cf163', 'source_equals_baseline': True, 'source_pins': pins,
+    'raw_resources_rehashed': resources, 'raw_ending_configs_reparsed': configs,
+    'source_geometry': [{k: row[k] for k in ['key', 'name', 'minimum', 'maximum', 'vertices']} for row in selected],
+    'recon_equals_room2and3': True, 'room0_room1_entry_bounds_below_recon_y_minimum': True,
+    'climax_choices_rechecked': joins,
+    'evidence_pins': [{'path': str(path), 'sha256': sha(path.read_bytes())} for path in evidence],
+    'viewing': '40 retained first-room/edge frames plus41 retained machine frames inspected; no re-extraction or new independent recording.',
+    'validation': 'No code/test/note changes. Inherit pinned combined321cf163 Go/build/staticcheck; no Go/Ghidra/native run.',
+    'limits': ['Same raw bytes/graph and recorded samples re-read; no newly recovered retail195 packet stream, callback or wave budget.',
+        'Literal geometry is not a measured player crossing. Source tiers and visible repeated bodies do not establish numeric demand.',
+        'Dispatch35 local entity retirement and target echoes do not independently qualify a mission speech completion stage.',
+        'Allowed music bits and bank action ownership do not establish audible State or clip onset.']}
+(out / 'audit.json').write_text(json.dumps(result, indent=2) + '\n')
+print('resources', len(resources), 'ending configs', len(configs), 'baseline pins', len(pins))

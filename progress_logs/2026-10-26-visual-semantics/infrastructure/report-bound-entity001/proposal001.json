@@ -1,0 +1,242 @@
+{
+  "id": "report-bound-entity-retained-reuse001",
+  "status": "proposed-observational-request-role-reuse",
+  "case_id": "actors::go.bap.ObjectInitialArgument.ReportBoundEntity",
+  "source_id": "sym_778233e846e9355f1443e0b4",
+  "owner_pointer": "actors/inventory.json#/fields/87",
+  "proposed_scope": "In the exact historical SABER charge31978f1d:F4:110, ReportBoundEntity=true writes the empty8080063a authority argument requesting native bound-entity feedback80800478. Six complete actual S05 publications contain that request. The same source/generation yields the already-accepted166 explicit parent false/key0 then true/exact selected character key, with later native attachment and a readable carried-orb original. This qualifies the request name and its feedback role observationally, not causal carrying or an independent display toggle.",
+  "prior_accepted_endpoint": {
+    "line": 166,
+    "review_id": "root-actors-saber-attachment-history001",
+    "case_ids": [
+      "actors::go.bap.ObjectBoundEntitySenseState.HasParent",
+      "actors::go.bap.ObjectBoundEntitySenseState.ParentCharacterKey"
+    ],
+    "scope": "In the historical SABER charge context, ordinary pickup changes parent feedback from absent/key zero to present/the exact player character key. Later native observations and a readable original image show that player carrying the relic.",
+    "not_claimed": [
+      "No isolated field-write causality, generic ownership permission, ancestry or orientation semantics.",
+      "No detach result: later generation-2 authority disables the object and feedback omits the parent value.",
+      "No fresh full mission replay or uninterrupted corridor travel; the historical run used an earned-event fixture, player vitality assistance and one guarded relocation while carrying."
+    ],
+    "record_line_sha256": "aa785c5d78b65584d705035dbb1e0ed6c3f070505093d91e4f52d5ff29bf179a"
+  },
+  "current_source_pins": [
+    {
+      "path": "v2/internal/bap/sensor_object_initialization.go",
+      "bytes": 10732,
+      "sha256": "d1baeb1c2b90bd08ef8cd53a3273af83c685dc72f0833120d5d3c2566a7f636b"
+    },
+    {
+      "path": "v2/internal/bap/object_sense_state.go",
+      "bytes": 3648,
+      "sha256": "48be891fa6468b56d71018683b15fb8f7d2491cfc7a8dead85335f01dd475b48"
+    },
+    {
+      "path": "v2/internal/bap/story_decode.go",
+      "bytes": 11298,
+      "sha256": "7d9006c93275655d40d12986524f02cff38288b3f97c153aaea2f5fbcc326c3a"
+    },
+    {
+      "path": "tools/analyze_story_sensors.py",
+      "bytes": 6680,
+      "sha256": "61fd886edc3ba0b2d5abf249fda65b3b8a42287488fbb6872b4803985c2e01c7"
+    },
+    {
+      "path": "tools/offline_schema_record.py",
+      "bytes": 3678,
+      "sha256": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb"
+    },
+    {
+      "path": "tools/resolve_bap7b_descriptors.py",
+      "bytes": 34771,
+      "sha256": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5"
+    },
+    {
+      "path": "tools/verify_bubble_roundtrip.py",
+      "bytes": 18053,
+      "sha256": "c046abe6400ed70354035ea16a1515924fe68e270a7693d1b01c98bbcfcf13c1"
+    }
+  ],
+  "evidence_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-attachment-historical-native-join.json",
+      "bytes": 284075,
+      "sha256": "ee7b366b455dd2769ebd6edea37e6600b16db3bbeb572b673779f409a89cc561"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-attachment-historical-review.json",
+      "bytes": 7403,
+      "sha256": "9a11c87354721a3e7df19a5fc9dbc47a56c61988bd799ad145e8ae978ed89f7c"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-attachment-root-independent-review001.json",
+      "bytes": 2663,
+      "sha256": "2b3e6ba7e38609c9daaefb7fa561e42e81ddfe2156248fbf47bd7c680c57da9c"
+    },
+    {
+      "path": "captures/ps3/analysis/20261008-strike-inventory/object-parent-sense-contract.json",
+      "bytes": 4253,
+      "sha256": "a0b4eb2e8c86f5c405944f3f2ef65c41943a252503a247f1253a82783e4b3d8b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/report-bound-entity001/decode_requests001.py",
+      "bytes": 3893,
+      "sha256": "3a13de7c1f59ed31fb9b1e3df61f2b33cf6c1555e11c64b39489a6ecdc54aede"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/report-bound-entity001/native-request-decode001.json",
+      "bytes": 4307,
+      "sha256": "44c0c4f59cd23c3e2268328e1ea3bfeb263856e4b00b337fdea9ae5dd4500580"
+    }
+  ],
+  "current_writer_historical_bridge": {
+    "path": "v2/internal/bap/sensor_object_initialization.go",
+    "writer_branch": "\t\tif argument.ReportBoundEntity {\n\t\t\tw.WriteUint(0x8080063a, 32)\n\t\t\tcontinue\n\t\t}",
+    "writer_branch_sha256": "232bdda583c1fb173b17fc57db3f701f0f554f30c16df709c63d6d5f4d606085",
+    "historical_manifest": "captures/rpcs3/analysis/20261010-saber-carry-terminal-continuation-build/admission-latch/source-manifest.json",
+    "historical_manifest_sha256": "96f39ddff6bd11886eb09e0840b33d559231416b548428d16f820f3eea897c04",
+    "scope": "The exact complete8080063a request writer branch is byte-identical to the historical source accepted with166. Whole source file identity is not claimed: other source/comments have changed."
+  },
+  "native_request_decode": "infrastructure/report-bound-entity001/native-request-decode001.json",
+  "native_semantics": {
+    "source_elf_sha256_from_existing_qualification": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "inherited_registered_schema_binding": "Root166 and captures/ps3/analysis/20261008-strike-inventory/object-parent-sense-contract.json qualify registered request8080063a and response80800478. The raw native producer accesses their registered runtime descriptors through018deecc/018deed0; those BSS descriptor identities are inherited from that retained qualification, not rederived by reading uninitialized ELF BSS.",
+    "fresh_selected_spans": [
+      {
+        "label": "valid nonremoved bound entity selection and empty values reset",
+        "start": "00215518",
+        "end_exclusive": "00215580",
+        "raw_hex": "806100843fc001a23063000133ded9e02c0300004182003480bb02e4807e000c54a404fe7c6419d6809e00087c64181478630020806300045463f7fe2c0300004082000860bf000032fb02103880000062e3000038a000d048791efd3b8000002c1fffff41820304",
+        "sha256": "e661bab2c7356e3fc7622558d78fe63ed26df8ec98a41ec3bd94c16c29700cd0"
+      },
+      {
+        "label": "registered request matching and parent read",
+        "start": "0021569c",
+        "end_exclusive": "00215724",
+        "raw_hex": "638500003cc0018e63670000807b01207c051800408000708066eecc80870130806300007c6320102c0300004082004c57e304fe809e000c7c8321d680be0008306100707c85201438a00009789f00203880000083ff002c48791d79306100713880000038a0000848791d692c1fffff408200184800009430e7004030a500014bffff8c48000164",
+        "sha256": "87b1efd06046831bf798bae00c233e737735db24a8690c58b24e10f7052ae96b"
+      },
+      {
+        "label": "direct parent and character key",
+        "start": "00215724",
+        "end_exclusive": "002157a4",
+        "raw_hex": "3061007c63e400004bf2172d3860000183e1007c2c1fffff98610070418200643c6001a257e404fe3063d72080a3000c7c8429d6806300087c632014786300208883001888a3001988c3001a88e3001b9881007198a1007298c1007398e100748883001c88a3001d88c3001e8863001f9881007598a1007698c1007798610078",
+        "sha256": "8d4051b3c370d2865e9d698f87ae3eccb4f226efdc99bb6a88933687177b3adf"
+      },
+      {
+        "label": "registered response append and nine-byte payload copy",
+        "start": "002157a4",
+        "end_exclusive": "0021587c",
+        "raw_hex": "3c60018e6366000080a3eed080a5000080fb02107c1c380040800020806602207c6518102c0300004182001030c60040339c00014bffffdc7c1c38004082001c2c0700034080001060f9000030790001907b0210633c00002c1cffff418200847b8336647ca46e707c7b1814548774be7866002060e703ff7ce4203890a602205484303280d86d5054a504fe306302207863002080c60000306300107c8620147884002080c400307ca531d680c40010808400347ca6281478a6002080c600087cc420387c842810788500203081007080a5001048788b09",
+        "sha256": "1bf2e607dde67dc5b2990f1d908ca129d250b57e14a1890228900a0d37389e1f"
+      }
+    ],
+    "condition": "00215560 clears the dynamic values; a valid nonremoved bound entity is required to enter the request matching path.002156a8..c8 scans requested arguments for the registered request type. A match builds direct-parent presence and optional player character key, then appends the registered response payload through002157a4..00215878. A bound dead entity can still report. Missing/removed entity or absent component is not an explicit detached false/key0 report."
+  },
+  "actual_authority_frames": [
+    228,
+    275,
+    278,
+    323,
+    2726,
+    7524
+  ],
+  "actual_feedback_summary": [
+    {
+      "frame": 286,
+      "body_sha256": "83e06aeb5a709d6c92c470d110becef52ebd2b5347afdd0884b8fb486ba44e0d",
+      "all_bits_consumed": true,
+      "schema": "80800387",
+      "generation": 1,
+      "has_live_entity": true,
+      "bound_entity_value_present": true,
+      "has_parent": false,
+      "parent_character_key": "0000000000000000"
+    },
+    {
+      "frame": 1752,
+      "body_sha256": "fc0dacf783d67b6bffa09fd6472da75f7878fb3c78ed8ad14a4b70732c0ba63a",
+      "all_bits_consumed": true,
+      "schema": "80800387",
+      "generation": 1,
+      "has_live_entity": true,
+      "bound_entity_value_present": true,
+      "has_parent": true,
+      "parent_character_key": "2000000011f35ec8"
+    },
+    {
+      "frame": 2729,
+      "body_sha256": "f6776ae4b10bd3683db20815930b02711e1c2bba7b0f20ba52d5f4eef21c615d",
+      "all_bits_consumed": true,
+      "schema": "80800387",
+      "generation": 2,
+      "has_live_entity": false,
+      "bound_entity_value_present": false,
+      "has_parent": null,
+      "parent_character_key": null
+    }
+  ],
+  "visible_endpoint_reuse": {
+    "root_review": 166,
+    "source_identity": {
+      "controller": "31978f1d:F4:110",
+      "config": "80cc279f",
+      "carry_component": "80cc2bcb",
+      "carry_runtime": "80802719",
+      "carry_definition": "80802580",
+      "owner": "36fb8441",
+      "component_handle": "1efaccfe",
+      "guardian": "46fb800a",
+      "character": "2000000011f35ec8",
+      "process": [
+        682598,
+        932971711
+      ],
+      "instance": "fallen-saber-c750cf674421ea6138cca98b7adda9e4"
+    },
+    "original": "captures/rpcs3/analysis/20261010-saber-carry-native/deposit-place-relic.png",
+    "original_sha256": "501e01b662d5f0d37321d29c40c4e0b4b8877e8dbad5544e175d4d71f6fbe863",
+    "scope": "Viewed original carried-orb model and Place Relic prompt. The later post-Square image shows weapon view; it is context only, not pickup-transition or direct detach proof.",
+    "ordinary_pickup": {
+      "input_start": 1791665469.10349,
+      "input_end": 1791665470.35424,
+      "original_parent_false_frame": 286,
+      "original_parent_true_frame": 1752,
+      "parent_true_frame_time": 1791665470.1500554
+    },
+    "no_new_original_copy_or_all_media_rehash": true
+  },
+  "limits": [
+    "No request=false treatment, sole-flag contrast or field-write causality. The flag requests observation and does not attach, create carrying, award or authorize deposit.",
+    "The six S05 records retain legacy sha256 labels unchanged; fresh payload_sha256 is the actual padded MSB byte hash. Complete original packet framing/tails and selected native request records were freshly decoded.",
+    "Accepted166 feedback/source/visible limits are reused exactly. Later generation2/Enabledfalse feedback omission is not explicit detach/key0 and does not establish response timing or cleanup.",
+    "The Place Relic original is a later carrying witness, not an image of the pickup instant. Attachment is not generic carrying, permissions, ownership, ancestry or orientation.",
+    "Historical fixture/private readiness latch, bounded vitality assistance and one guarded carrying relocation remain disclosed. No fresh full mission, uninterrupted travel or current runtime was run.",
+    "Only this existing field/source ID is proposed. No Source/Map/Position/damage/actor/other argument domain promotion or new cases/universe expansion."
+  ],
+  "new_visual_experiment_count": 0,
+  "new_runtime_count": 0,
+  "new_Go_execution_count": 0,
+  "owner_row_before": {
+    "id": "go.bap.ObjectInitialArgument.ReportBoundEntity",
+    "source": {
+      "path": "v2/internal/bap/sensor_object_initialization.go",
+      "line": 20
+    },
+    "type": "ObjectInitialArgument",
+    "field": "ReportBoundEntity",
+    "go_type": "bool",
+    "group": "f4.object_arguments",
+    "schema": null,
+    "native_visual_status": "not_run_current_task",
+    "source_claim_status": "reviewed_production_name",
+    "claimed_meaning": "Empty8080063a requests80800478 parent/player-key feedback for a valid nonremoved bound entity; it does not create carrying.",
+    "scenario": "carry_parent",
+    "effect_kind": "observation",
+    "units": "Boolean request",
+    "lifetime": "object allocation",
+    "consumer": "native 0021546c",
+    "ast_id": "sym_778233e846e9355f1443e0b4"
+  }
+}

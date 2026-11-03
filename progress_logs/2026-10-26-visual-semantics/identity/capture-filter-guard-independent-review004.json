@@ -1,0 +1,62 @@
+{
+  "id": "identity.capture-filter-guard-independent-review004",
+  "created_utc": "2026-10-29T08:47:23.174136+00:00",
+  "decision": "clear_for_already_authorized_private_successor_build",
+  "artifacts": [
+    {
+      "path": "actors/private-public-capture-filter-helper003.go.txt",
+      "sha256": "d6249e7aa19773f6d19fb1c3d7f91905ba43cc15a6dd69376b26d861f0593b9a"
+    },
+    {
+      "path": "actors/private-public-capture-filter-tests004.go.txt",
+      "sha256": "3cbeaf51c7fab9c40ae5e33ffabe2d4631415364a13d2d678998254ad6eee3bb"
+    },
+    {
+      "path": "actors/capture-filter-sensed-guard003.diff",
+      "sha256": "fa6c6c925a541f5ee03b744880840280a401d4173210bc015d356efe8382feb0"
+    },
+    {
+      "path": "actors/moon_capture_filter_context.py",
+      "sha256": "b1604579ac921ba985640e244d0c847e6ecba09a6122a2098a97a7d2fb219a1f"
+    },
+    {
+      "path": "actors/preflight_moon_filter_context001.py",
+      "sha256": "b66a704591e0ba5011ab18aad38bfcf963bc95cfae6099d2cd6cd05cf16599d4"
+    },
+    {
+      "path": "actors/capture-filter-context-preflight003.json",
+      "sha256": "1128ef052c4e6ba65287f828717e4001c6be10022106657962d1aa7f9d6cb3c9"
+    },
+    {
+      "path": "actors/capture-filter-public-batch-hooks001.diff",
+      "sha256": "346661a13a615ad214dafb1d3c01733314768cee6c22be9581f18c7e2395c3a4"
+    },
+    {
+      "path": "actors/capture-filter-public-batch-origin001.json",
+      "sha256": "daa55501f7d6867d1630fef448392475e480174c0e37156488e59a2c84f874ee"
+    }
+  ],
+  "preserved_source_reviews": [
+    "identity/capture-filter-reader-independent-review003.json",
+    "identity/capture-filter-context-independent-review001.json"
+  ],
+  "exact_delta_review": [
+    "Independent full diff from helper002 to current helper003 exactly matches sensed-guard003.diff. Only effective-player snapshot selection and read-only result metadata change; publication, permit, retained-state, sender and wire paths are unchanged.",
+    "Every retained F12 authority remains fully serialized into detached JSON bytes. Object tokens, adjustments, team, character and all other received authority remain held; queued retained-authority mutation and session ownership checks remain operative.",
+    "Only sensed/effective CharacterKey, Core and Team enter effective_eligibility. currentMissionPlayer overlays Core, Adjustments, Level and Unknown38/39/3A from senses; excluding the latter combat outputs avoids treating normal sensing as a prerequisite while keeping effective identity/readiness source held.",
+    "The positive test changes sensed Adjustments/Level/Unknown38/39/3A, verifies guard equality, invokes the actual queued writer and checks the sensed record is not overwritten. Existing queued retained-token/adjustment/owner and other scope negatives remain unchanged.",
+    "player_character_key and player_team are result metadata only. publicEventPlayerTeam rejects missing/duplicate owned published F12 and out-of-range team; called inside the existing Session/activity scope. No guessed team0, new auth mode or wire effect.",
+    "No new source/eligibility/effect assertion is inferred from allowing sensed outputs. Actual full F33/native candidate and F4 semantic guards remain the live proof."
+  ],
+  "context_correction": [
+    "Context001 source-header/map tail gap is closed by explicit final sensor-header/map reads and raw rejected tail retention.",
+    "Independent12-case Python run exactly matches context-preflight003, including both actual post-read mutations and coherent same-handle relocation. Original history remains preserved.",
+    "The batch extraction was independently compared to the actual closed013 original: exact diff346661a13a615ad214dafb1d3c01733314768cee6c22be9581f18c7e2395c3a4; no unrelated launcher change."
+  ],
+  "focused_check_provenance": "Root and actors report focused sensed-output positive and queued authority/owner negatives passed with unchanged wire bodies. Reviewer checked exact code/test delta, did not rerun Go; final focused receipt locator requested from actors for an optional additive linkage.",
+  "limits": [
+    "No field status or visual result; native/UI gates remain unchanged.",
+    "No reviewer Go/build/runtime/GPU/RE action.",
+    "No reopening accepted codec/reader work or new test framework."
+  ]
+}

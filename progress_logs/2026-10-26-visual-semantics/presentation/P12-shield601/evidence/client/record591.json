@@ -1,0 +1,32 @@
+{
+  "pid": 36613,
+  "start_ticks": 174420721,
+  "argv": [
+    "ffmpeg",
+    "-hide_banner",
+    "-nostdin",
+    "-f",
+    "x11grab",
+    "-framerate",
+    "15",
+    "-video_size",
+    "1280x720",
+    "-i",
+    ":99.0+0,0",
+    "-t",
+    "240",
+    "-an",
+    "-c:v",
+    "libx264",
+    "-threads",
+    "2",
+    "-preset",
+    "ultrafast",
+    "-crf",
+    "24",
+    "/run/evidence/client/continuous591.mkv"
+  ],
+  "started_unix": 1793568392.1938248,
+  "cap_seconds": 240,
+  "old523_stopped_if_active": true
+}

@@ -1,0 +1,279 @@
+{
+  "id": "patrol-combat-goal-retained104",
+  "case_id": "actors::source.policy.patrol_combat_goal",
+  "source_ids": [
+    "sym_2f1d5a5ce89c3c07b05b75c5"
+  ],
+  "proposed_grade": "observed",
+  "proposed_meaning": "Local credited-kill goal supplied to F32 Required and completion gating. Current value10 has a bounded semantic association to the independently retained Cosmodrome Cordon real-ten-kill completion; retail parity and current-tree runtime are not established.",
+  "current_source_role": {
+    "declaration": "patrolCombatKills int32=10",
+    "non_scan_required": "patrolMissionDefinition.required returns this constant for non-scan missions; scan returns1",
+    "publication": "startCommands publishes required() to typed PlayerObjectiveState.Required; accepted distinct owned later kill incidents increment Progress and equality selects phase4",
+    "current_exact_mission": {
+      "name": "patrol_kill_enemy",
+      "title": "Cosmodrome Cordon",
+      "objective": {
+        "key": "0ec11855",
+        "variant": 32,
+        "index": 13,
+        "name": "patrol_kill_enemy._player_objective"
+      }
+    }
+  },
+  "historical_evidence": {
+    "path": "captures/rpcs3/analysis/20261005-patrol/combat-completion.json",
+    "server_sha256": "e27d4f262d0b88b5965d4462df7379c80b7d0f7981525928015ebcf0c865024d",
+    "baseline_revision": "c4bff44",
+    "host": "a3950x",
+    "character": "generated-destination:titan-light8",
+    "assistance": [
+      "guarded player relocation using measured poses",
+      "bounded player vitality scaling and refresh",
+      "bounded player camera aiming with real L1/R1 gunfire"
+    ],
+    "acceptance": {
+      "frame": 629,
+      "connection": 2,
+      "time": 1791246573.6834269,
+      "incident": {
+        "events": [
+          2805
+        ],
+        "arguments": [],
+        "payload_hex": "5c4273bb44000000023e6bd904000000023e6bd901858a70692b89e154a9aa315d2d7fcf4113677976f3840a4503887b8e8e81455fc2d54207b6"
+      }
+    },
+    "initial": {
+      "frame": 630,
+      "connection": 1,
+      "time": 1791246573.6847773,
+      "objective": 13,
+      "reset": false,
+      "wire_sha256": "e970942ab2adeab1408936a023e75d46c87fe0b913d1a214e57419e33c31a004",
+      "phase": 3,
+      "completed": 0,
+      "required": 10
+    },
+    "progress_including_republications": [
+      {
+        "frame": 1771,
+        "connection": 1,
+        "time": 1791247076.5182533,
+        "objective": 13,
+        "reset": false,
+        "wire_sha256": "113ac0717633bd357e11125ef8749fdbd45082650b94fb6b5999ea340895b965",
+        "completed": 1
+      },
+      {
+        "frame": 1944,
+        "connection": 1,
+        "time": 1791247140.0496306,
+        "objective": 13,
+        "reset": false,
+        "wire_sha256": "7a3e29515e3244c4e5e821ff3ebf46ff63ae3a0e4b85bee5ec23d4386293b0e2",
+        "completed": 2
+      },
+      {
+        "frame": 2281,
+        "connection": 1,
+        "time": 1791247242.7256885,
+        "objective": 13,
+        "reset": false,
+        "wire_sha256": "82607ea9f31b63babaf1d32b02d49551d99b4b07bd9f6749b675aa3852b80216",
+        "phase": 3,
+        "completed": 2,
+        "required": 10
+      },
+      {
+        "frame": 2296,
+        "connection": 1,
+        "time": 1791247242.7473285,
+        "objective": 13,
+        "reset": false,
+        "wire_sha256": "82607ea9f31b63babaf1d32b02d49551d99b4b07bd9f6749b675aa3852b80216",
+        "phase": 3,
+        "completed": 2,
+        "required": 10
+      },
+      {
+        "frame": 3634,
+        "connection": 1,
+        "time": 1791247653.6132262,
+        "objective": 13,
+        "reset": false,
+        "wire_sha256": "a28f41c24906aeb1c68be6126982f7e63ca00c947b4a3318ab00d14091aa7d37",
+        "completed": 3
+      },
+      {
+        "frame": 3820,
+        "connection": 1,
+        "time": 1791247712.2080266,
+        "objective": 13,
+        "reset": false,
+        "wire_sha256": "d59a912046ec1a3b8f04064816ea5d1ba8ba412a4bd957b8d2953949a7fbaae4",
+        "completed": 4
+      },
+      {
+        "frame": 4131,
+        "connection": 1,
+        "time": 1791247809.54905,
+        "objective": 13,
+        "reset": false,
+        "wire_sha256": "7d1a6b9f3816e18550972ad094b2282cda6340a83e505a3124f162450229a69c",
+        "completed": 5
+      },
+      {
+        "frame": 6924,
+        "connection": 1,
+        "time": 1791248724.522302,
+        "objective": 13,
+        "reset": false,
+        "wire_sha256": "b94b610b0be98babee5b13e26ece1b74f67465506990edd1ba1c1169194311f0",
+        "completed": 6
+      },
+      {
+        "frame": 7178,
+        "connection": 1,
+        "time": 1791248797.0356772,
+        "objective": 13,
+        "reset": false,
+        "wire_sha256": "334b33136c15e4d7e038477514b8117d561f16c22ba5806b0aa7236130024fec",
+        "completed": 7
+      },
+      {
+        "frame": 7735,
+        "connection": 1,
+        "time": 1791248970.6878314,
+        "objective": 13,
+        "reset": false,
+        "wire_sha256": "da77d8818353c426187f5b6c13c63123c941f79cbf57f1bd41b238650a6a882c",
+        "completed": 8
+      },
+      {
+        "frame": 7825,
+        "connection": 1,
+        "time": 1791248998.1505353,
+        "objective": 13,
+        "reset": false,
+        "wire_sha256": "cd6f981febbc70e412499c458c01bb2ed208ca91b8b83ed5329e711a98013e6e",
+        "completed": 9
+      },
+      {
+        "frame": 8448,
+        "connection": 1,
+        "time": 1791249200.2722092,
+        "objective": 13,
+        "reset": false,
+        "wire_sha256": "1599f9466d16ca9b57f2292f1a9493e5ea1d91a7c13239e2eff58f8d25889b76",
+        "completed": 10
+      }
+    ],
+    "first_completed_values": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "completion": {
+      "frame": 8449,
+      "connection": 1,
+      "time": 1791249200.2722375,
+      "objective": 13,
+      "reset": false,
+      "wire_sha256": "7934b7ede6cf7954c9bd0a8b74d4b79d3868458ba67a90a73c227e034bb0f0a0",
+      "phase": 4
+    },
+    "reset": {
+      "frame": 8462,
+      "connection": 1,
+      "time": 1791249204.680374,
+      "objective": 13,
+      "reset": false,
+      "wire_sha256": "30a3b19b8b3e63365c054b74d062b2e5810580b3e8f943210c50b6b10573ea9a",
+      "phase": 0,
+      "completed": 0,
+      "required": 0
+    },
+    "rewards": {
+      "activity_awards": [
+        {
+          "instance_id": "cosmodrome-patrol-f8e7f341179049d21d59a60ad657d968",
+          "event_id": "patrol/5c4273bb/complete",
+          "character_id": "generated-destination:titan-light8",
+          "receipt_json": "{\"instance_id\":\"cosmodrome-patrol-f8e7f341179049d21d59a60ad657d968\",\"event_id\":\"patrol/5c4273bb/complete\",\"account_id\":\"generated-destination\",\"character_id\":\"generated-destination:titan-light8\",\"progressions\":[{\"slot\":17,\"amount\":10}]}"
+        }
+      ],
+      "reward_progressions": [
+        {
+          "character_id": "generated-destination:titan-light8",
+          "slot": 17,
+          "value0": 10,
+          "value1": 10,
+          "value2": 10
+        }
+      ]
+    },
+    "contemporaneous_visual_report": "Original run report and compact evidence record Mission Complete / Cosmodrome Cordon and +10 Vanguard; source report also records HUD10%/20% after two real kills. No newly direct-viewed original or fresh raw-packet decode in this review."
+  },
+  "pins": [
+    {
+      "path": "captures/rpcs3/analysis/20261005-patrol/combat-completion.json",
+      "bytes": 8746,
+      "sha256": "b34244b0f2245cbe9ed15fdc3c2f5cd1a4de84643f9f21a2843f6881627e97d5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/policy-retained104/current-source104.json",
+      "bytes": 4048,
+      "sha256": "e7008776e88a16337e83a347877c0b6a944cd1655257f06d53f55544c912e973"
+    },
+    {
+      "path": "v2/internal/bap/patrol_missions.go",
+      "bytes": 12894,
+      "sha256": "32028ac014c379474e72f468193f69febdaff9f62668a7fd604eb764266ff54c"
+    },
+    {
+      "path": "v2/internal/bap/patrol_catalog.go",
+      "bytes": 3229,
+      "sha256": "c6c3cb0ed8efc0156871be31e47b65350af4f10479ca2afb6f7a0cb1d520c11a"
+    },
+    {
+      "path": "v2/internal/bap/patrol_scan.go",
+      "bytes": 3928,
+      "sha256": "c67cb0f190bd1535ed26ec13d4124946b5521fe450bfef14918247fd9345c1ae"
+    },
+    {
+      "path": "v2/internal/bap/content/patrol_missions.json",
+      "bytes": 33902,
+      "sha256": "98fa8b830a858709ac9d86097b7f186165165872ea22833e135e4b143454f2ed"
+    },
+    {
+      "path": "progress_logs/2026-10-05-patrol-missions.md",
+      "bytes": 13832,
+      "sha256": "85a219591358c3844d3b73dfeb3be1b52f65ae8e51d7f03f2374c38bde4b1067"
+    },
+    {
+      "path": "tools/input_examples/routes/cosmodrome_steppes_patrol_terminal.json",
+      "bytes": 921,
+      "sha256": "10dfc18f7b014859dfdcc0a2f3e5e56aa3be851bb629b8904a7b8c6943c78d10"
+    },
+    {
+      "path": "tools/input_examples/routes/cosmodrome_mothyards_patrol_combat.json",
+      "bytes": 1685,
+      "sha256": "1586017a962f29ff6096f757765a52e6ad7c150ce98feddedd3fca25ace1a2b3"
+    }
+  ],
+  "limits": [
+    "Historical server binary provenance is retained by SHA and baseline label only; its full source manifest/current-tree equivalence is unresolved. Current source excerpts establish the named role independently, not a claim that the historical binary equals current source.",
+    "Historical whole-objective extracts retain record hashes/timestamps and every completed count; original complete trace is not re-decoded in this review.",
+    "No newly direct-viewed historical completion screenshot; contemporaneous run records preserve visible result.",
+    "Observed semantic association only: no changed-goal causal contrast, all-assignment/all-destination coverage, retail ten-kill parity, or new current-tree native/end-to-end pass.",
+    "No new runtime, Go job, test suite, source-policy change or owner-case edit in this proposal."
+  ]
+}

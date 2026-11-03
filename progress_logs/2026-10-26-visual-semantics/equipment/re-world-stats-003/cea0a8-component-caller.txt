@@ -1,0 +1,78 @@
+00cea0a8 7c0802a6 mflr r0
+00cea0ac 480ae969 bl 0xd98a14
+00cea0b0 f821fef1 stdu r1, -0x110(r1)
+00cea0b4 f8010120 std r0, 0x120(r1)
+00cea0b8 607d0000 ori r29, r3, 0
+00cea0bc 60bf0000 ori r31, r5, 0
+00cea0c0 609e0000 ori r30, r4, 0
+00cea0c4 2c1dffff cmpwi r29, -1
+00cea0c8 418200f8 beq 0xcea1c0
+00cea0cc 3c6001a2 lis r3, 0x1a2
+00cea0d0 57a404fe clrlwi r4, r29, 0x13
+00cea0d4 3063d9e0 addic r3, r3, -0x2620
+00cea0d8 38a0ffff li r5, -1
+00cea0dc 80c3000c lwz r6, 0xc(r3)
+00cea0e0 7c8431d6 mullw r4, r4, r6
+00cea0e4 80630008 lwz r3, 8(r3)
+00cea0e8 90a10074 stw r5, 0x74(r1)
+00cea0ec 7c832014 addc r4, r3, r4
+00cea0f0 78840020 clrldi r4, r4, 0x20
+00cea0f4 2c040000 cmpwi r4, 0
+00cea0f8 418200c8 beq 0xcea1c0
+00cea0fc 30610074 addic r3, r1, 0x74
+00cea100 4816c881 bl 0xe56980
+00cea104 83810074 lwz r28, 0x74(r1)
+00cea108 2c1cffff cmpwi r28, -1
+00cea10c 418200b4 beq 0xcea1c0
+00cea110 3c800189 lis r4, 0x189
+00cea114 7f836e70 srawi r3, r28, 0xd
+00cea118 546574be srwi r5, r3, 0x12
+00cea11c 80846d50 lwz r4, 0x6d50(r4)
+00cea120 60a503ff ori r5, r5, 0x3ff
+00cea124 7ca31838 and r3, r5, r3
+00cea128 578504fe clrlwi r5, r28, 0x13
+00cea12c 54633032 slwi r3, r3, 6
+00cea130 80840000 lwz r4, 0(r4)
+00cea134 7c641814 addc r3, r4, r3
+00cea138 78630020 clrldi r3, r3, 0x20
+00cea13c 80830030 lwz r4, 0x30(r3)
+00cea140 7c8521d6 mullw r4, r5, r4
+00cea144 80a30010 lwz r5, 0x10(r3)
+00cea148 80630034 lwz r3, 0x34(r3)
+00cea14c 7c852014 addc r4, r5, r4
+00cea150 78850020 clrldi r5, r4, 0x20
+00cea154 80a50008 lwz r5, 8(r5)
+00cea158 7ca31838 and r3, r5, r3
+00cea15c 7f832010 subfc r28, r3, r4
+00cea160 7b9c0020 clrldi r28, r28, 0x20
+00cea164 2c1c0000 cmpwi r28, 0
+00cea168 41820058 beq 0xcea1c0
+00cea16c 3d20811c lis r9, -0x7ee4
+00cea170 809f0000 lwz r4, 0(r31)
+00cea174 38600007 li r3, 7
+00cea178 80ff000c lwz r7, 0xc(r31)
+00cea17c 31010078 addic r8, r1, 0x78
+00cea180 61299dc5 ori r9, r9, 0x9dc5
+00cea184 7c6903a6 mtctr r3
+00cea188 91280000 stw r9, 0(r8)
+00cea18c 31080008 addic r8, r8, 8
+00cea190 4200fff8 bdnz 0xcea188
+00cea194 60e50000 ori r5, r7, 0
+00cea198 33610078 addic r27, r1, 0x78
+00cea19c 307f0024 addic r3, r31, 0x24
+00cea1a0 63670000 ori r7, r27, 0
+00cea1a4 90a10070 stw r5, 0x70(r1)
+00cea1a8 63c60000 ori r6, r30, 0
+00cea1ac 30a10070 addic r5, r1, 0x70
+00cea1b0 4b5fef75 bl 0x2e9124
+00cea1b4 63830000 ori r3, r28, 0
+00cea1b8 63640000 ori r4, r27, 0
+00cea1bc 4b5ebbb5 bl 0x2d5d70
+00cea1c0 63a30000 ori r3, r29, 0
+00cea1c4 63e40000 ori r4, r31, 0
+00cea1c8 4b7bab91 bl 0x4a4d58
+00cea1cc 63a30000 ori r3, r29, 0
+00cea1d0 63e40000 ori r4, r31, 0
+00cea1d4 4b7baeb1 bl 0x4a5084
+00cea1d8 38210110 addi r1, r1, 0x110
+00cea1dc 480ae888 b 0xd98a64

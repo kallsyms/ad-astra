@@ -1,0 +1,69 @@
+package bap
+
+import (
+	"bytes"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/internal/wire"
+)
+
+func TestVisualAnnouncementSingleFieldAndRestore(t *testing.T) {
+	baseline, err := visualAnnouncementValue("P07-notice-A1-010")
+	if err != nil {
+		t.Fatal(err)
+	}
+	title, _ := visualAnnouncementValue("P07-notice-TitleB-010")
+	body, _ := visualAnnouncementValue("P07-notice-BodyB-010")
+	if title.Title == baseline.Title || title.Body != baseline.Body || title.Template != baseline.Template {
+		t.Fatal("title contrast changed another field")
+	}
+	if body.Body == baseline.Body || body.Title != baseline.Title || body.Template != baseline.Template {
+		t.Fatal("body contrast changed another field")
+	}
+	for _, caseID := range []string{"P07-notice-AafterTitle-010", "P07-notice-AafterBody-010"} {
+		restored, err := visualAnnouncementValue(caseID)
+		if err != nil || !bytes.Equal(restored.Marshal(), baseline.Marshal()) {
+			t.Fatal("restored native payload differs", caseID, err)
+		}
+	}
+	encoded := title.Marshal()
+	if len(encoded) < 2 || !bytes.Equal(encoded[:2], []byte{0, 200}) {
+		t.Fatal("ordinary status envelope changed")
+	}
+	fields, err := wire.Parse(encoded[2:])
+	if err != nil || len(fields) != 3 || fields[0].Number != 1 || fields[1].Number != 2 || fields[2].Number != 4 {
+		t.Fatal("ordinary announcement protobuf changed", fields, err)
+	}
+}
+
+func TestVisualAnnouncementSessionAndPredecessorGuards(t *testing.T) {
+	now := int64(1000)
+	initial := visualAnnouncementControl{CaseID: "P07-notice-A1-010", DeadlineUnixMilli: 2000}
+	if err := visualAnnouncementValidate(initial, "", "", "main-owned", now); err != nil {
+		t.Fatal(err)
+	}
+	if err := visualAnnouncementValidate(initial, "main-owned", initial.CaseID, "main-owned", now); err != nil {
+		t.Fatal("same initial native request must remain stable", err)
+	}
+	next := visualAnnouncementControl{CaseID: "P07-notice-TitleB-010", ExpectedSessionID: "main-owned", ExpectedPreviousID: initial.CaseID, DeadlineUnixMilli: 2000}
+	if err := visualAnnouncementValidate(next, "main-owned", initial.CaseID, "main-owned", now); err != nil {
+		t.Fatal(err)
+	}
+	for _, mismatch := range []struct {
+		name    string
+		control visualAnnouncementControl
+		bound   string
+		current string
+		actual  string
+		now     int64
+	}{
+		{"foreign session", next, "main-owned", initial.CaseID, "main-foreign", now},
+		{"missing predecessor", next, "main-owned", "", "main-owned", now},
+		{"expired control", next, "main-owned", initial.CaseID, "main-owned", 2000},
+		{"nonbaseline initial", next, "", "", "main-owned", now},
+	} {
+		if err := visualAnnouncementValidate(mismatch.control, mismatch.bound, mismatch.current, mismatch.actual, mismatch.now); err == nil {
+			t.Fatal("guard accepted", mismatch.name)
+		}
+	}
+}

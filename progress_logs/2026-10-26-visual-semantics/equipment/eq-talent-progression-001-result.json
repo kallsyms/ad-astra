@@ -1,0 +1,126 @@
+{
+  "experiment_id": "eq-talent-progression-001",
+  "canonical": "equipment::sym_4a2edb13e7b8d4a8f2c1ab36",
+  "source_ids": [
+    "sym_4a2edb13e7b8d4a8f2c1ab36"
+  ],
+  "result": "qualified_causal_consumer_scoped",
+  "root_review_status": "verified-causal",
+  "claim": "Changing only the received TalentState.Progression selector from 232 to 214 fills the visible Upgrade Damage progress ring and adds green + markers on the same held Unwilling Upgrade grid; restoring 232 restores the prior presentation.",
+  "consumer": "Native item Upgrade editor; installed XP-to-rank curve selected from received talent field /4/0/3.",
+  "control": {
+    "A": 232,
+    "B": 214,
+    "A2": 232,
+    "held_XP": [
+      10000,
+      0,
+      0
+    ],
+    "source_computed_ranks": [
+      3,
+      8,
+      3
+    ],
+    "source_node_rank_requirement": 4,
+    "diagnostic_pairing": "Installed Thunderlord curve214 is deliberately paired with held Unwilling identity/grid338. No authored retail pairing is claimed."
+  },
+  "native_evidence": {
+    "original_item_frames": [
+      46,
+      184,
+      315,
+      336
+    ],
+    "measured_frames": [
+      184,
+      315,
+      336
+    ],
+    "schema": "80801732 with nested80801846",
+    "field_path": "/4/0/3",
+    "encoded_values": [
+      33000,
+      32982,
+      33000
+    ],
+    "item_bytes": 155,
+    "native_bits": 1238,
+    "A2_complete_item_exactly_restores_A": true,
+    "A_item_sha256": "5de11837eb0bf9a09151bc21eafcad16e7e4378bdc9c41d6cbcd6d28831fb5a3",
+    "B_item_sha256": "88c69fb9cdd52ebdcc6a97c7c51a6dc52efaf90014174f16a5f37e92d2771480",
+    "trace_sha256": "850f1d7be33ae4e4dc5479b35546089682ee5e69fc788ac424ceee542f00405f",
+    "complete_receipt": "closed-native-review002/receipt.json",
+    "receipt_sha256": "0e830fb8c2a8e3f69f91b4c470b7ac12c3ff0371734ae8be97c1b1e78c888d11"
+  },
+  "visible_originals": [
+    {
+      "phase": "A",
+      "path": "client/012-node3-A-candidate.png",
+      "observation": "Partial progress ring; later green + markers absent."
+    },
+    {
+      "phase": "B",
+      "path": "client/014-node3-B-settled.png",
+      "observation": "Full ring; additional green + markers. Same readable Upgrade Damage tooltip and insufficient costs."
+    },
+    {
+      "phase": "A2",
+      "path": "client/016-node3-A2-settled.png",
+      "observation": "Partial ring and previous green-marker pattern restored."
+    }
+  ],
+  "held_tables": [
+    "items",
+    "item_talent_state",
+    "character_equipment",
+    "selected_item_references",
+    "account_currencies",
+    "item_talent_upgrades",
+    "character_inventory_state"
+  ],
+  "ordinary_differences": [
+    "activity_sessions",
+    "resource_sequences"
+  ],
+  "runtime": "Both owned233 containers stopped; all five baseline globals restored; explicit GPU handback to presentation at 18:56 UTC.",
+  "preparation": "Only existing Unwilling key60000019d457b339 XP[0]0\u219210000 prepared before baseline. No grant. Exact source/preparation/settled measurement phases are distinct.",
+  "limits": [
+    "No literal Select prompt or purchase availability claim: all phases show insufficient Glimmer50/750, WeaponParts3/16 and Spinmetal0/8.",
+    "No purchase, switch, equip, earned XP, all-curve, gameplay or combat effect claim.",
+    "Source-computed ranks3/8/3 are not a displayed numeric rank label.",
+    "Initial full selected record46 and sparse selected50/69/74/94 all precede A184. No selected writes during treatment. Full World64 remains held.",
+    "Review001 refused an overbroad equality check comparing full selected with sparse pre-A updates. Review002 decodes all records; originals/runtime unchanged.",
+    "An unprivileged journal append failed after successfully capturing B immediate original. No refresh stick ran in that failed command; corrected privileged journaling followed, without a phase replay."
+  ],
+  "evidence_root": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-talent-progression-001/trial-001",
+  "planned_archive": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-026/talent-progression001",
+  "source_plan": "re-talent-progression-001/plan001.json",
+  "source_review": "re-talent-progression-001/installed-curve-pair-source001.json",
+  "private_build": "re-talent-progression-001/build-receipt001.json",
+  "toolchain_correction": "re-talent-progression-001/build-toolchain-addendum001.json",
+  "case_id": "equipment.native.talent.progression_selector",
+  "root_review": 205,
+  "root_review_evidence": "talent-progression-root-independent-review001.json",
+  "root_review_sha256": "1d799f8aedea88e36839ce53e2f41de6d6f21dadab23b7093047208d525f8b00",
+  "archive": {
+    "verified_utc": "2026-10-28T19:02:05.624529+00:00",
+    "archive_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-026/talent-progression001",
+    "manifest_sha256": "4db3072c69eec6f90261ef521d38b6beb740372dec8792ff0242b116dfaae73c",
+    "files_checked": 121,
+    "bytes_checked": 34260029,
+    "missing": 0,
+    "mismatched": 0,
+    "extra": 0,
+    "file_mode": "0444",
+    "directory_mode": "0555",
+    "originals_unchanged": true
+  },
+  "immutable_originals": "The sealed support result remains the pre-review candidate. Current acceptance and final linkage are additive owner metadata; no frozen original was rewritten.",
+  "comment_clarification": {
+    "file": "v2/internal/investment/talents.go",
+    "field": "TalentState.Progression",
+    "scope": "Comment only: installed XP-to-rank selector and editor presentation. No mutation, bounds, persistence or purchase policy change.",
+    "current_source_sha256": "240e5b826b3369ee03845f525d6b618637c3fd5ae123a67bbcc5d4a2f2a9ec2b"
+  }
+}

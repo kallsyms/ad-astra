@@ -1,0 +1,35 @@
+--- read_taniks_ui050.py
++++ read_taniks_ui052.py
+@@ -252,13 +252,23 @@
+         require(read.u(instance + 8) == 0, "unit UI instance kind changed")
+         layout = pointer(read.u(instance + 0xC), 0x18)
+         require(read.u(layout + 0x14) == style, "instance layout/style association changed")
++        # 750b58 initializes the index and state as separate halfwords.
++        # 75107c and the normal update path mutate +12 UI state. Preserve it
++        # as observation while keeping +10 index and the other prefix words
++        # in the complete identity recheck.
++        layout_prefix = read.words(layout, 4)
++        layout_index = read.half(layout + 0x10)
++        layout_state = read.client.read("read16", layout + 0x12)
++        layout_prefix.extend([(layout_index << 16) | layout_state,
++                              read.u(layout + 0x14)])
+         value = read.u(payload + 0x28)
+         float_word(value)
+         matches.append(dict(container=container, subscription=index, context=context,
+                             context_row=context_row, context_flags=read.u(context_row),
+                             key_entry=entry, key=key, style=style, style_owner=style_owner,
+                             instance=instance, payload=payload, layout=layout,
+-                            layout_prefix=read.words(layout, 6), value_word=value))
++                            layout_prefix=layout_prefix, layout_index=layout_index,
++                            layout_state_before=layout_state, value_word=value))
+     require(len(matches) == 1, "one exact live local unit UI instance required")
+     return matches[0]
+ 
+@@ -312,6 +322,7 @@
+     # that full lifetime after the long source/UI reread as well.
+     require(current_target(client, target["owner"], target["definition"]) == target,
+             "target full allocation or definition changed during final reread")
++    instance["layout_state_after"] = read.client.read("read16", instance["layout"] + 0x12)
+     values = dict(retained=expression["retained_words"][0],
+                   expression_output=expression["output_words"][0],
+                   retained_unit_UI=row["value_word"], unit_UI_instance=instance["value_word"])

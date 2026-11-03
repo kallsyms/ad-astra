@@ -1,0 +1,182 @@
+{
+  "experiment_id": "eq-item-raw-kind-001",
+  "canonical": "equipment::sym_9d36a1f6736dc08fd4f15d1d",
+  "source_ids": [
+    "sym_9d36a1f6736dc08fd4f15d1d"
+  ],
+  "result": "qualified_causal_consumer_scoped",
+  "root_review_status": "verified-causal",
+  "claim": "Changing only the received item child RawKind from 0x8e0e to 0x8e17 and back changes the displayed Magazine value from 25 to 22 and back and removes/restores the Equip cue on the same carried-item tooltip. Stat bars also change and restore.",
+  "consumer": "Native carried-item tooltip, complete RuntimeItemState80801732 field3.",
+  "held_visuals": "Khvostov 7G-02 name, Auto Rifle label, flavor text, Requires Level 1 andAttack 5 remain unchanged. No name-selector result is claimed.",
+  "control": {
+    "A": 36366,
+    "B": 36375,
+    "A2": 36366,
+    "key": "60000019d4579372",
+    "reference_kind": 36366,
+    "reference_slot": 93,
+    "reference_header": 62,
+    "reference_item_order": 57,
+    "reference_quantity": 1,
+    "talents": {
+      "ItemLevel": 1,
+      "RequiredLevel": 1,
+      "QualityLevel": 0,
+      "Grid": 279,
+      "Progression": -1,
+      "XP": [
+        0,
+        0,
+        0
+      ],
+      "Nodes": "Only node 0 is 1; all others are 0.",
+      "Rolls": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "Abilities": [
+        [
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1
+        ]
+      ]
+    },
+    "source_item": "Existing owned carried Khvostov, no grant or offline DB mutation",
+    "diagnostic_inconsistency": "The ordinary producer writes both child RawKind and reference Kind. Only child RawKind changes here; B is explicitly inconsistent with held reference Kind 0x8e0e. No interchangeability or malformedness conclusion."
+  },
+  "native_evidence": {
+    "initial_frame": 46,
+    "measured_frames": [
+      194,
+      365,
+      412
+    ],
+    "A_artifact_stem": "A-reference-projection001",
+    "schema": "80801732",
+    "path": "/3",
+    "encoded_values": [
+      36366,
+      36375,
+      36366
+    ],
+    "complete_bytes": 155,
+    "native_bits": 1238,
+    "A2_exact_A": true,
+    "A_body_sha256": "4c48a2e11bbf90560bfe5b6c24ae33eabd309b3cf5f1eff1853da2aae4abcc3a",
+    "B_body_sha256": "4026cc415ca6e541efc292c7aa52a8f287a42223d0ba20f17ad324e0c8df0214",
+    "trace_sha256": "dcc1fc26edb3566f686a67e311c1678028f53dfaff24a2997a96ba403ba6fc09",
+    "full_receipt": "closed-native-review001/receipt.json",
+    "World_frames": [
+      64
+    ],
+    "selected_frames": [
+      46,
+      51,
+      67,
+      73,
+      94
+    ],
+    "all_selected_precede_A": true
+  },
+  "visible_originals": {
+    "A": [
+      "client/015-Khvostov-A-candidate.png",
+      "client/016-A-refreshed-settled.png"
+    ],
+    "B_immediate": "client/017-B-immediate.png",
+    "B_settled": [
+      "client/018-B-settled001.png",
+      "client/019-B-settled002.png"
+    ],
+    "A2_settled": [
+      "client/020-A2-settled001.png",
+      "client/021-A2-settled002.png"
+    ]
+  },
+  "refresh": "Matched ordinary tooltip hover out/in in all measured phases; B andA2 each have two settled originals3 seconds apart. No Details, Equip, Use or Dismantle action was activated.",
+  "held_DB_tables": [
+    "items",
+    "item_talent_state",
+    "character_equipment",
+    "selected_item_references",
+    "account_currencies",
+    "item_talent_upgrades",
+    "character_inventory_state"
+  ],
+  "ordinary_changed_tables": [
+    "activity_sessions",
+    "resource_sequences"
+  ],
+  "setup_corrections": [
+    "First compile refused the wrong Go field spelling MaxStackSize versus actual MaxStack. Corrected overlay002 and three focused tests passed before the single serving build.",
+    "First A was rejected before publication because its full reference hash used raw SQL selected_count 0 instead of the Store getter's projected header 62. Exact frozen-source query and read-only phase hash were corrected; original rejection retained. Unique corrected A at frame 194 then wrote normally in the same client, without changing guard/binary/DB.",
+    "The bounded existing cursor helper confused the avatar head with the cursor and stopped after 8 steps. No repeat helper run; bounded manual hover recovered the actual carried Khvostov.",
+    "One read attempted the final cursor image before that bounded controller finished; it found no file and sent no additional input."
+  ],
+  "limits": [
+    "Magazine values 25/22/25 is tooltip presentation only; no firing capacity, ammo consumption, damage, generic stat units or independent NativeStat.Value meaning.",
+    "Equip cue suppression/restoration is observed, without actual equip attempt or a cause/eligibility/malformedness interpretation.",
+    "Name/flavor/Attack 5 remain held; no RawKind name or independent reference Kind claim.",
+    "Only two legal installed starter Auto Rifle kinds were used. No all-content/value or definition-field promotion.",
+    "Avatar rendering artifacts remain visible; no avatar, model, palette or in-world appearance effect claimed.",
+    "No source DB RawBAPKind mutation, grant, purchase, equip/use, reference Kind sweep or companion-field promotion."
+  ],
+  "runtime": "Both owned 233 containers stopped at 20:20:16 UTC; exact five baseline globals restored; GPU explicitly handed back to presentation.",
+  "evidence_root": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-item-raw-kind-001/trial-001",
+  "planned_archive": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-028/item-raw-kind001",
+  "plan": "re-item-raw-kind-001/plan001.json",
+  "build": "re-item-raw-kind-001/build-receipt001.json",
+  "projection_correction": "re-item-raw-kind-001/reference-projection-correction001.json",
+  "case_id": "equipment.native.item.raw_kind_tooltip",
+  "root_review": 208,
+  "root_review_evidence": "item-raw-kind-root-independent-review001.json",
+  "root_review_sha256": "98583d7e02812438d4e62f0d8fb79065aba4c26e71ebdbabea53e1119680a749",
+  "archive": {
+    "verified_utc": "2026-10-28T20:28:17.662911+00:00",
+    "archive_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-028/item-raw-kind001",
+    "manifest_sha256": "529aaaa04092deb8ea7ab250057f2713a14de53afd1d1f652c6143460ed7a8fc",
+    "files_checked": 127,
+    "bytes_checked": 40695958,
+    "missing": 0,
+    "mismatched": 0,
+    "extra": 0,
+    "file_mode": "0444",
+    "directory_mode": "0555",
+    "originals_unchanged": true
+  },
+  "immutable_originals": "Frozen support files retain the pre-review candidate. Acceptance and final linkage are additive owner metadata; no sealed original was rewritten.",
+  "comment_clarification": {
+    "file": "v2/internal/bap/item_state.go",
+    "field": "RuntimeItemState.RawKind",
+    "current_source_sha256": "800ff91ddf59248c8de78c67f0020c2359373afb8d378b40d21a361aa984c4b4",
+    "scope": "Comment only: child compact kind is distinct from reference kind and tooltip/gameplay readers. No production behavior or policy change."
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "format_version": 1,
+  "query": "/home/nickgregory/d1-visual-semantics-20261026/presentation/source225-audio1130/natural-channel01134.wav",
+  "query_sha256": "f763e135533b499e9e962dbbaf1ffe63387d0deba7e66e17261665c9a15a9471",
+  "query_duration_seconds": 22.500045351473922,
+  "query_landmarks": 738,
+  "parameters": {
+    "sample_rate": 11025,
+    "density": 30,
+    "hop_seconds": 0.023219954648526078,
+    "offset_tolerance_frames": 1,
+    "peaks": 5,
+    "separation_seconds": 3
+  },
+  "dependency_sources": {
+    "__init__.py": "7a867a19f89f6ea84c2cdce396a44356297ecb20643a654df6e8d280958d0656",
+    "audfprint.py": "039b5807386da29febc94707b428ad8a1ef03dca6e2d2bc0ca208a6175a371d9",
+    "audfprint_analyze.py": "46a9401e04cd31b1ffff1ce327c0dc84d852d3fb557e8195940e895d4391f9e1",
+    "audfprint_match.py": "58f609722a4623c56bb18ac28bd099ea7e29f0784cf5e4c86cf5813c484d016f",
+    "audio_read.py": "a09f1477115560aaf4c9fd85fc19e6d39ace8ad790f2c300759f17ae335f1cfa",
+    "comp_file_lines.py": "8c709771f484dec722f29f24acee6a8360e515eed1e5be75e0d4f0042cfe4b02",
+    "dpwe_builder.py": "52718a0f123afd6038878b5866b7e45c539b5b24afeae7edd36159d6ac1e029a",
+    "dpwe_matcher.py": "269ca9540162cedba3c9f32824858e1c9c9e6430fce17047d3cdcb0078c0caf2",
+    "hash_table.py": "6e112ece3298e2d1f20bb44e640b2a78d1f8a994c31b75f4df8a0449f1a4a201",
+    "stft.py": "bb865cfc8c1f5404e085fac9b108cdf312b1ba58e6fdfdb3037945269c0ede2a"
+  },
+  "references": [
+    {
+      "reference": "576847367.wav",
+      "sha256": "ed73e2cf0600678d0c266a2740ac6217b5dba6e6effb563c93b098df78d7e678",
+      "duration_seconds": 14.341587301587301,
+      "reference_landmarks": 250,
+      "peaks": [],
+      "shuffled_time_null": []
+    },
+    {
+      "reference": "877433003.wav",
+      "sha256": "4cd15567f6a920980c1ea1872700c1e7b84c3bbbc62a7bc5835e7f218da378a7",
+      "duration_seconds": 13.918639455782312,
+      "reference_landmarks": 331,
+      "peaks": [],
+      "shuffled_time_null": []
+    },
+    {
+      "reference": "885424416.wav",
+      "sha256": "03fbb55f2e227c0b5395ba5dc4253d6f5e5d681a73c02306dba35a4cf5c24d25",
+      "duration_seconds": 13.568798185941043,
+      "reference_landmarks": 254,
+      "peaks": [
+        {
+          "frame_offset": -96,
+          "offset_seconds": -2.2291156462585033,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            6.9195464852607715,
+            6.9195464852607715
+          ],
+          "query_support_seconds": [
+            4.690430839002268,
+            4.690430839002268
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 595,
+          "offset_seconds": 13.815873015873017,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            6.640907029478458,
+            6.640907029478458
+          ],
+          "query_support_seconds": [
+            20.456780045351476,
+            20.456780045351476
+          ],
+          "supported_half_second_bins": 1
+        }
+      ],
+      "shuffled_time_null": [
+        {
+          "frame_offset": 162,
+          "offset_seconds": 3.7616326530612247,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.9287981859410431,
+            0.9287981859410431
+          ],
+          "query_support_seconds": [
+            4.690430839002268,
+            4.690430839002268
+          ],
+          "supported_half_second_bins": 1
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "No match is not proof of absence; mixing, pitch, versions and short clips affect recall.",
+    "An offset extrapolates reference sample zero; it does not prove playback began there.",
+    "Loops and shared stems can produce several valid alignments and ambiguous controllers.",
+    "The shuffled-time null is one diagnostic control, not a calibrated significance test.",
+    "Audible occurrence does not establish a server trigger or controller argument mask."
+  ]
+}

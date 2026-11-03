@@ -1,0 +1,23 @@
+package bap
+
+import "fmt"
+
+// Private cold fixture only. The existing initializer performs the only
+// override; native availability/visibility is not inferred from this function.
+func coldTowerDefinition007(baseline activityDefinition, phase string) (activityDefinition, error) {
+	global := baseline.Global
+	if baseline.Kind != "tower" || global.ActivityIndex != 1 || global.ActivityIdentifier != "city_tower_default1" ||
+		global.BubbleCount != 5 || global.InitialInsertion != 24 || global.InitialSpawnHash != EmptyDefinitionHash ||
+		global.PrimaryChecksum != 0xdf967705 || global.WorldChecksum != 0xdf967705 || len(global.DisabledBubbles) != 0 {
+		return activityDefinition{}, fmt.Errorf("cold Tower baseline changed")
+	}
+	next := baseline
+	switch phase {
+	case "A", "A2":
+	case "B":
+		next.Global.DisabledBubbles = []int{2}
+	default:
+		return activityDefinition{}, fmt.Errorf("unknown finite cold Tower phase %q", phase)
+	}
+	return next, nil
+}

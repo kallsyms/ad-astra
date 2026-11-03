@@ -1,0 +1,120 @@
+{
+  "experiment_id": "eq-vehicle-discovery-002",
+  "result": "qualified_fixed_inventory_discovery_control",
+  "semantic_cases": [
+    {
+      "id": "equipment.native.discovery.vehicle_history",
+      "source_ids": [
+        "sym_a0b7f70b0d463c73e78c315a",
+        "sym_5aed28f82ae50f1d439c07be",
+        "sym_8d674c30cd68066c686ea8be",
+        "sym_a35c91519ff78237e67a0261",
+        "sym_317f63194c13e23681a75838",
+        "sym_79f01a6cd63491a80a97c938",
+        "sym_8779531f9f3a233df6bc8ba9",
+        "sym_fb8f8ca1d1c9aea20884ca21"
+      ],
+      "result": "qualified_causal_consumer_scoped",
+      "claim": "At fixed prepared level 20 and unchanged valid S-10/S-20 inventory, source613 legacy override 7/3/7 projects native history 3/1/3. Actual same-Titan reselection yields a visible vehicle drawer, then a locked slot with a no-vehicles message, then the visible drawer again. The full native restored selected body equals baseline exactly.",
+      "limit": "Specific vehicle discovery consumer and declared legacy/native value association. No earned acquisition, all-history domain, Unknown0/native2, global schedule status, actual summon behavior or all-bucket policy proof.",
+      "experiment_id": "eq-vehicle-discovery-002",
+      "evidence": "eq-vehicle-discovery-002-result.json"
+    }
+  ],
+  "source_ids": [
+    "sym_a0b7f70b0d463c73e78c315a",
+    "sym_5aed28f82ae50f1d439c07be",
+    "sym_8d674c30cd68066c686ea8be",
+    "sym_a35c91519ff78237e67a0261",
+    "sym_317f63194c13e23681a75838",
+    "sym_79f01a6cd63491a80a97c938",
+    "sym_8779531f9f3a233df6bc8ba9",
+    "sym_fb8f8ca1d1c9aea20884ca21"
+  ],
+  "context": {
+    "character": "titan-light8",
+    "level": 20,
+    "light": 1,
+    "client_pid": 174639,
+    "main_session": "main-fb3a2a5a-9c7b-4943-8eaf-44e64cf2c754",
+    "connection_index": 3,
+    "effective_audio": "Verified Null with unchanged custom binary, Vulkan and LLVM PPU/SPU.",
+    "fixed_vehicle": "S-10 key60000019d457b33a remains equipped; S-20 key60000019d457b33b remains carried. Both are valid disclosed prerequisite grants. Native selection/reversion completed before this separate control.",
+    "underlying_native_history613": 1,
+    "legacy_values": [
+      7,
+      3,
+      7
+    ],
+    "published_native_values": [
+      3,
+      1,
+      3
+    ],
+    "held": "All other history/profile members, level/progressions, quests, equipment, talents, currencies, inventory identities/references and counts."
+  },
+  "source_contract": {
+    "bucket_hash": 2025709351,
+    "runtime_flag": 2503,
+    "source_slot": 613,
+    "public_hash_hex": "e4242e67",
+    "files": [
+      "v2/internal/investment/inventory_unlocks.json",
+      "v2/internal/investment/inventory_unlocks.go",
+      "v2/internal/investment/unlock_flags_generated.go",
+      "v2/internal/investment/character_history.go"
+    ],
+    "supplement_namespace": "The two JSON property-pattern IDs are previously accepted supplement aliases for /gates/[*]/bucketHash and /gates/[*]/runtimeFlag. The typed runtime reader ignores equipmentSlot/lockedMessageHash JSON metadata."
+  },
+  "native_control": {
+    "A_frame": 4167,
+    "B_frame": 4538,
+    "A2_frame": 4661,
+    "schema": "80801714",
+    "path": "/11/613/0",
+    "sole_changed_body_bit": 65974,
+    "body_bytes": 12901,
+    "A_equals_A2": true,
+    "A_A2_body_sha256": "d3e0aa58b38dfb1af12141ec03d1e13c6f6b9946b64a71833e3c78142dceebc7",
+    "baseline_qualification": "The original A full selected body precedes the measured S-20 selection block. Native S-10 reversion restored the complete equipped-key table and world equipment table, and the exact profile and investment state were fixed before the discovery baseline. Direct full-body comparison confirms that only source613 differs in B and that A2 exactly returns; no earlier grant is conflated with this control."
+  },
+  "observations": {
+    "A": "Original416 names equipped S-10 with the vehicle drawer open after actual native S-10 reversion.",
+    "B": "Original432 shows a padlock in place of the vehicle tile. Original433 hover says VEHICLE and You do not yet have any vehicles available to summon. The actual equipped S-10 and carried S-20 remain present in the fixed DB.",
+    "A2": "Original449 shows the vehicle icon again; original450 names S-10 and shows carried S-20. No equipment action occurs in this discovery block."
+  },
+  "database_control": {
+    "all_four_snapshots_equal": true,
+    "snapshot_state_sha256": "5448a6af0b7f68153184bd089d008ee19d4df828c4ab626e052cbbd138215e25",
+    "snapshots": [
+      "A.json",
+      "B.json",
+      "A2.json",
+      "A2-after-observation.json"
+    ],
+    "exact_profile_restored": true,
+    "profile_A_A2_sha256": "2fae7f81a48d0c8b71fc7ad30e93789eb35323a026fcae7a3b5d0fdb58b82e9a",
+    "scope": "snapshot_inventory.py excludes raw profile and quests; the separate history fixture journals exact raw-profile compare-and-set and restoration, and the native full selected bodies independently constrain every other encoded member."
+  },
+  "publication_lifecycle": "Each fixture receipt distinguishes a committed raw-profile write from not-yet-published history. Actual Change Character and same-Titan Log In produce the independent full selected publications used above. A DB write alone is not counted as visible effect.",
+  "input_qualification": "Each Change Character hover and confirmation, roster selection and relevant notice is visually qualified. On the restored leg, .12-second Cross at original444 did not dismiss Venus. Fresh original445 still showed Venus with different pixels; a separately qualified bounded .25-second Cross446 advanced to Mars, and447 reached Orbit. This is recorded without an input-duration or stall-cause inference.",
+  "assistance": [
+    "Only the exact source613 legacy override is varied. Both grants, the initial S-10 prep equip and the earlier vehicle selection block are outside this measured contrast.",
+    "Underlying native_history[613] stays1. Compatibility legacy values are shifted by one into the two-bit native domain; they are not interchangeable source encodings.",
+    "Normal prepared level20 Venus/Mars notices are dismissed. No earned history, all-unlocks grant, production experimental flag or outcome swap is used."
+  ],
+  "restoration": "The exact fixed-context profile returns to legacy source6137 and the complete native A selected body. The original pre-vehicle context had no legacy613 override and no vehicle items; that disclosed preparation remains until final consistent disposable DB restoration.",
+  "evidence": {
+    "case_dir": "cases/eq-vehicle-discovery-002",
+    "collector": "collect_vehicle_history_case.py",
+    "native_evidence": "history-evidence.json",
+    "NAS": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/vehicle-discovery-002",
+    "frozen_trace_bytes": 4469622,
+    "frozen_trace_sha256": "3aabae129a8ad992576c87132024980e42f1806d26a1795ba6197233a0f1f968"
+  },
+  "limits": [
+    "The visible predicate is vehicle inventory discovery, not literal absence of owned vehicles.",
+    "No actual in-world summon, riding, acquisition or activity-delivery earning claim.",
+    "Other inventory gates, history Unknown0/native2, legacy arbitrary numbers and global RuntimeUnlockFlag.Status retain their separate outcomes."
+  ]
+}

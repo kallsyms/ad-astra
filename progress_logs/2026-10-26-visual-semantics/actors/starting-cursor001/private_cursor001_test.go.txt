@@ -1,0 +1,307 @@
+package bap
+
+import (
+ "context"
+ "encoding/json"
+ "fmt"
+ "testing"
+ "time"
+)
+
+func crotaToggleCoreForTest(t *testing.T) (*selectedAccountCore, StorySensorKey, ActorSensorState) {
+	t.Helper()
+	core := &selectedAccountCore{Catalog: "crotas-end", Published: true, ClientSceneInitialized: true,
+		Admission: &ActivityAdmissionLayout{Registry: crotasEndCommonRegistry, Lifetime: 3}}
+	key := StorySensorKey{crotasEndFinaleRegistry, 2, 10}
+	command := crotasEndCrotaActorCommand(true, true)
+	if actual, err := command.sensorKey(core.Catalog); err != nil || actual != key {
+		t.Fatal("ordinary command no longer names the exact Crota controller", actual, err)
+	}
+	_, application, err := core.applyMissionSensorCommand(key, command.State, true, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state := application.Retained.(ActorSensorState)
+	core.MissionAuthority[core.lifetimeSensorKey()] = ActivityLifetimeState{
+		Phase: ActivityLifetimePlaying, PhaseIndex: 5,
+		PhaseHash: authoredNameHash("raid1_lens_finale_phase"), MapBubble: 4}
+	return core, key, state
+}
+
+func crotaPrivatePublicationTrial(t *testing.T) (*visualProbeFixture, *activityInstance, *Session, StorySensorKey) {
+	t.Helper()
+	core, key, _ := crotaToggleCoreForTest(t)
+	core.Role = SelectedAccountPrimaryStream
+	core.World.TickIntervalMilliseconds = 100
+	world := uint64(0xe60cb457e9709003)
+	clock, err := newGameplayClock(world, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	core.MissionAuthority[core.scoreboardSensorKey()] = ActivityScoreboard{ClockReference: &ActivityClockReference{WorldID: &world}, gameplayClock: clock}
+	core.Senses = map[StorySensorKey]StorySenseRecord{core.primaryPlayerSensorKey(): {Sequence: 1, LoadEpoch: 2, PlayerState: &PlayerSensorState{Core: PlayerCore{ContentOrdinal: 4, Unknown08: true, Unknown09: true}}}}
+	activity := &activityInstance{id: "private-crota-writer", kind: "crotas-end"}
+	session := &Session{id: "owned-crota-primary", activity: activity, selectedCore: core, selectedCoreOwned: true, restorationSocket: 1,
+		resourceJoinGeneration: 1, outbound: make(chan outboundBatch, 1), conn: &storyPartialWriteConn{}, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	session.towerBubble.current = &bubbleReference{Ordinal: 32, Index: 32, Hash: EmptyDefinitionHash}
+	session.towerBubble.sensorEpoch = 2
+	session.towerBubble.restoreSensorClock(sensorClockState{Sequence: 100, Frame: 100, At: time.Now()})
+	activity.sockets[0] = session
+	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{}}
+	request := crotaPrivateRequest("capture", true, 1)
+	activity.mu.Lock()
+	_, err = fixture.applyActivity(request, activity, session)
+	activity.mu.Unlock()
+	if err != nil {
+		t.Fatal("actual private capture refused", err)
+	}
+	return fixture, activity, session, key
+}
+
+func crotaPrivateRequest(action string, predecessor bool, revision uint32) visualSemanticsProbeRequest {
+	request := visualSemanticsProbeRequest{CaseID: "guarded-" + action, Action: action, Scope: "activity", Domain: visualProbeCrotaToggleDomain,
+		ExpectedSessionID: "owned-crota-primary", Catalog: "crotas-end", Registry: crotasEndFinaleRegistry, Family: 2,
+		SensorName: "sq_ultra_knight__boss", BaselineID: "owned-original", Field: "/Commands",
+		DeadlineUnixMilli: time.Now().Add(time.Minute).UnixMilli(),
+		Parameters: json.RawMessage(fmt.Sprintf(`{"expected_revision":%d,"expected_enabled":%t,"expected_cursor":0}`, revision, predecessor))}
+	if action == "publish" {
+		request.Value = json.RawMessage(fmt.Sprintf(`{"Revision":%d,"StartingCursor":0,"Entries":[{"Key":{"NameHash":386070397,"Enabled":false},"Value":{"Schema":2155874227}}]}`, revision))
+	}
+	return request
+}
+
+func TestPrivateCursorQueuedPublicationLifecycle(t *testing.T) {
+	fixture, activity, session, key := crotaPrivatePublicationTrial(t)
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	steps := []struct {
+		name string
+		cursor uint8
+		enabled bool
+	}{
+		{"off", 0, false},
+		{"skip", 1, true},
+		{"execute", 0, true},
+		{"restore", 0, true},
+	}
+	previousEnabled, previousCursor := true, uint8(0)
+	for index, step := range steps {
+		action := "publish"
+		if step.name == "restore" {
+			action = "restore"
+		}
+		request := crotaPrivateRequest(action, previousEnabled, uint32(index+1))
+		request.CaseID = "cursor-" + step.name
+		request.Parameters = json.RawMessage(fmt.Sprintf(`{"expected_revision":%d,"expected_enabled":%t,"expected_cursor":%d}`, index+1, previousEnabled, previousCursor))
+		if action == "publish" {
+			request.Value = json.RawMessage(fmt.Sprintf(`{"Revision":%d,"StartingCursor":%d,"Entries":[{"Key":{"NameHash":386070397,"Enabled":%t},"Value":{"Schema":2155874227}}]}`, index+1, step.cursor, step.enabled))
+		}
+		done := make(chan error, 1)
+		go func() {
+			activity.mu.Lock()
+			_, err := fixture.applyActivity(request, activity, session)
+			activity.mu.Unlock()
+			done <- err
+		}()
+		var batch outboundBatch
+		select {
+		case batch = <-session.outbound:
+		case err := <-done:
+			t.Fatalf("%s refused before actual queue: %v", step.name, err)
+		case <-ctx.Done():
+			t.Fatal(ctx.Err())
+		}
+		rows := feedbackBatchRows(t, batch)
+		if len(rows) != 1 {
+			t.Fatalf("%s did not publish one whole response", step.name)
+		}
+		records, err := readInitialSensorRecords(rows[0].Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		record, exists := records[key]
+		if !exists {
+			t.Fatal("exact Crota controller absent from actual S05")
+		}
+		// Positions follow the independently qualified native80800868 and
+		// 80800512 descriptors; this checks the actual queued delta, rather
+		// than re-encoding the retained authority with different presence.
+		bits := newBubbleReader(record.Data)
+		if bits.bit() || !bits.bit() || bits.bit() || bits.u(2) != 1 || bits.u(3) != 1 || !bits.bit() || bits.bit() || bits.bit() || !bits.bit() {
+			t.Fatal("allocation/enums/route framing changed")
+		}
+		if bits.u(31) != uint64(index+2) || bits.u(6) != uint64(step.cursor) || bits.u(6) != 1 {
+			t.Fatal("actual written revision/cursor/count differs")
+		}
+		if !bits.bit() || bits.u(4) != 7 || bits.u(2) != 1 || bits.u(32) != uint64(crotasEndCrotaShieldStunTemper) || bits.bit() != step.enabled || bits.bit() || bits.bit() || bits.err != nil || bits.Position != record.Bits {
+			t.Fatal("known sole Toggle or complete native tail differs")
+		}
+		if _, exists := records[session.selectedCore.scoreboardSensorKey()]; !exists {
+			t.Fatal("normal clock companion absent")
+		}
+		receipt := batch.messages[0].missionPublication
+		if receipt == nil || receipt.written.Load() {
+			t.Fatal("queued record is not a whole-write receipt")
+		}
+		if err := finishStoryBatch(session, batch); err != nil {
+			t.Fatal("actual writer rejected its own prepared command", err)
+		}
+		select {
+		case err := <-done:
+			if err != nil {
+				t.Fatal(err)
+			}
+		case <-ctx.Done():
+			t.Fatal(ctx.Err())
+		}
+		if !receipt.written.Load() {
+			t.Fatal("actual write did not commit")
+		}
+		session.mu.Lock()
+		state := session.selectedCore.MissionAuthority[key].(ActorSensorState)
+		session.mu.Unlock()
+		command := state.Commands.Entries[0].Key.(ActorToggleCommand)
+		if state.Commands.Revision != uint32(index+2) || state.Commands.StartingCursor != step.cursor || command.Enabled != step.enabled || *state.Generation != 1 {
+			t.Fatalf("%s changed the controlled native request/lifetime: %+v", step.name, state)
+		}
+		previousEnabled, previousCursor = step.enabled, step.cursor
+	}
+	if session.conn.(*storyPartialWriteConn).writes != 4 || len(session.outbound) != 0 {
+		t.Fatal("expected exactly one actual write per unused request")
+	}
+}
+
+func TestPrivateCursorGuardOrdersExactCommandStates(t *testing.T) {
+	for _, name := range []string{"projected_first", "ordered", "reverted", "foreign_revision"} {
+		t.Run(name, func(t *testing.T) {
+			_, activity, session, key := crotaPrivatePublicationTrial(t)
+			_ = activity
+			session.mu.Lock()
+			defer session.mu.Unlock()
+			before, _ := json.Marshal(session.selectedCore.MissionAuthority[key])
+			baseline := visualProbeBaseline{Session: session, Core: session.selectedCore, Activity: session.activity,
+				Generation: session.resourceJoinGeneration, Current: *session.restorationWire().current,
+				Epoch: session.restorationWire().sensorEpoch, Key: key, State: before}
+			desired, err := visualProbeCrotaToggleState(before)
+			if err != nil {
+				t.Fatal(err)
+			}
+			actor := desired.(ActorSensorState)
+			actor.Commands.Entries[0].Key = ActorToggleCommand{NameHash: crotasEndCrotaShieldStunTemper, Enabled: false}
+			guard, err := newVisualProbeCrotaToggleGuard(baseline, before, actor, time.Now().Add(time.Minute).UnixMilli())
+			if err != nil {
+				t.Fatal(err)
+			}
+			preparation := session.selectedCore.prepareMissionCommands()
+			_, err = preparation.apply(key, actor, false, 100)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if name != "projected_first" {
+				if err := guard.validateStoryPublication(session, session.selectedCore); err != nil {
+					t.Fatal("exact predecessor rejected", err)
+				}
+			}
+			preparation.commit(session.selectedCore)
+			if name == "projected_first" {
+				if guard.validateStoryPublication(session, session.selectedCore) == nil {
+					t.Fatal("projected state borrowed as an initial predecessor")
+				}
+				return
+			}
+			if err := guard.validateStoryPublication(session, session.selectedCore); err != nil {
+				t.Fatal("own normalized state rejected", err)
+			}
+			switch name {
+			case "reverted":
+				session.selectedCore.MissionAuthority[key] = desired
+			case "foreign_revision":
+				next := session.selectedCore.MissionAuthority[key].(ActorSensorState)
+				commands := *next.Commands
+				commands.Revision++
+				next.Commands = &commands
+				session.selectedCore.MissionAuthority[key] = next
+			default:
+				return
+			}
+			if guard.validateStoryPublication(session, session.selectedCore) == nil {
+				t.Fatal("foreign or reverted state survived the queued guard")
+			}
+		})
+	}
+}
+
+func TestPrivateCursorExactShapeAndPredecessor(t *testing.T) {
+	core, key, state := crotaToggleCoreForTest(t)
+	for _, cursor := range []uint8{0, 1} {
+		commands := *state.Commands
+		commands.StartingCursor = cursor
+		state.Commands = &commands
+		blob, err := json.Marshal(state)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := visualProbeCrotaToggleState(blob); err != nil {
+			t.Fatal("legal bounded cursor rejected", cursor, err)
+		}
+	}
+	state.Commands.StartingCursor = 2
+	blob, _ := json.Marshal(state)
+	if _, err := visualProbeCrotaToggleState(blob); err == nil {
+		t.Fatal("private shape admitted an unplanned cursor")
+	}
+	state.Commands.StartingCursor = 1
+	core.MissionAuthority[key] = state
+	session := &Session{selectedCore: core}
+	session.towerBubble.current = &bubbleReference{Index: 32, Ordinal: 32}
+	request := crotaPrivateRequest("publish", true, 1)
+	// The exact current cursor is1, while the predecessor request says0.
+	if err := visualProbeValidateCrotaToggle(request, session, core, privateCursorJSON(t, state)); err == nil {
+		t.Fatal("foreign predecessor cursor survived validation")
+	}
+}
+
+func TestPrivateCursorGuardRetainsAbsoluteDeadline(t *testing.T) {
+	_, _, session, key := crotaPrivatePublicationTrial(t)
+	session.mu.Lock()
+	defer session.mu.Unlock()
+	before, err := json.Marshal(session.selectedCore.MissionAuthority[key])
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseline := visualProbeBaseline{Session: session, Core: session.selectedCore, Activity: session.activity,
+		Generation: session.resourceJoinGeneration, Current: *session.restorationWire().current,
+		Epoch: session.restorationWire().sensorEpoch, Key: key, State: before}
+	desired, err := visualProbeCrotaToggleState(before)
+	if err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(time.Minute).UnixMilli()
+	guard, err := newVisualProbeCrotaToggleGuard(baseline, before, desired, deadline)
+	if err != nil || guard.DeadlineUnixMilli != deadline {
+		t.Fatal("command did not capture the exact request deadline", err)
+	}
+	if err := guard.validateStoryPublication(session, session.selectedCore); err != nil {
+		t.Fatal(err)
+	}
+	preparation := session.selectedCore.prepareMissionCommands()
+	if _, err := preparation.apply(key, desired, false, 100); err != nil {
+		t.Fatal(err)
+	}
+	preparation.commit(session.selectedCore)
+	// Advance only the guard's sampled deadline for a deterministic expiry
+	// check after predecessor validation/preparation; no wall-time sleeps.
+	guard.DeadlineUnixMilli = time.Now().Add(-time.Millisecond).UnixMilli()
+	if err := guard.validateStoryPublication(session, session.selectedCore); err == nil {
+		t.Fatal("prepared command survived its expired deadline")
+	}
+}
+
+func privateCursorJSON(t *testing.T, value any) []byte {
+	t.Helper()
+	data, err := json.Marshal(value)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
+}

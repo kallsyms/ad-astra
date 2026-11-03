@@ -1,0 +1,279 @@
+{
+  "experiment_id": "eq-currency-hash-002",
+  "result": "qualified_causal_joint_selector_slot_association",
+  "semantic_cases": [
+    {
+      "id": "equipment.native.currency.hash_selection",
+      "source_ids": [
+        "sym_21246358733778327eb33601"
+      ],
+      "result": "qualified_causal_joint_selector_slot_association",
+      "claim": "Only the single account currency Hash changes from installed Glimmer3159615086 to Legendary Marks2534352370 and back, with Value50 fixed. Native shared inventory removes/populates slots308/310 with the corresponding raw kinds and balances. Settled native counters show Glimmer50/Marks0, Glimmer0/Marks50, then Glimmer50/Marks0.",
+      "limit": "Joint public selector/definition/slot association for these two installed currencies. No independent raw public-Hash wire field exists in this projection. Does not prove every currency, earning/spending policy, import flow or cap.",
+      "experiment_id": "eq-currency-hash-002",
+      "evidence": "eq-currency-hash-002-result.json"
+    }
+  ],
+  "source_ids": [
+    "sym_21246358733778327eb33601"
+  ],
+  "context": {
+    "account": "local-account",
+    "character": "titan-light8",
+    "level": 20,
+    "light": 1,
+    "power": 1,
+    "hash_sequence": [
+      3159615086,
+      2534352370,
+      3159615086
+    ],
+    "value_held": 50,
+    "initial_and_final_rows": "Exactly one owned Glimmer row50; no original Marks row.",
+    "collision_guard": "Exactly one total currency row, with an allowed currency hash and held value; absent other destination row required before SQL update.",
+    "native_slots": {
+      "Glimmer": 308,
+      "Legendary Marks": 310
+    },
+    "native_kind_sequence": [
+      33637,
+      37340,
+      33637
+    ],
+    "native_count_bias": "0x80000000 + Value; Value fixed50",
+    "native_parent": "P4 account4000000007bad13f tokenb5df2907 schema808018c7"
+  },
+  "source_evidence": [
+    "v2/internal/identity/client.go:230",
+    "v2/internal/db/import_account.go:131",
+    "v2/internal/bap/import_account.go:38",
+    "v2/internal/bap/api_inventory.go:85"
+  ],
+  "fixture_source": {
+    "path": "currency_hash_fixture.py",
+    "sha256": "18f4365797c7f01d2e67ee47ab67c48b47e0e064c898a91655bb34681b14bd18",
+    "method": "Fresh exact baseline, selected owner/character/gear/talent/profile guards, one-row SQL compare-and-set of public_hash with value50 held. Existing typed same-item EquipItem with explicit item SHA publishes current native account state.",
+    "value_fixture_source_preserved": "currency_fixture.py remains byte-identical to the earlier Value experiment source, SHA08c4c50c6cea8125d88648934bfa264ed1f73f72258950d17c1ef8ed076881f5. Hash control is a separate copied helper, not a third serving variant."
+  },
+  "visual_timing": {
+    "A": "Original267: Glimmer50, Marks0.",
+    "B_transition": "Original268 shows the immediate native popup before header counters settle; not the measured balance association.",
+    "B_settled": "Original269: Glimmer0, Marks50. SQL had already restored the DB row at this point, but no A2 native publication had occurred; the client still held B. The frozen trace binds the native phase independently of DB commit.",
+    "A2": "After successful A2 publication2621, native menu reopened; original273 shows Glimmer50, Marks0."
+  },
+  "assistance": [
+    "Unearned diagnostic currency selector, no acquired/spent currency claim.",
+    "Prepared level20, settled quest and discovery prerequisites held; no item/talent input changes, only ordinary publisher timestamps. Effective Cubeb audio held."
+  ],
+  "restoration": "Original single Glimmer row and absent Marks row restored. Both native slots308/310 and the full account body restore exactly; full investment differs only two publisher timestamps.",
+  "limits": [
+    "Joint public selector/definition/slot association for these two installed currencies. No independent raw public-Hash wire field exists in this projection. Does not prove every currency, earning/spending policy, import flow or cap.",
+    "The native table changes six encoded members across two slots: Kind, count Meta0 and derived ordering Meta1. These are derived from the public Hash selector and installed layout, not independently manipulated field semantics.",
+    "The transient popup is not evidence of an earned award.",
+    "Glimmer and Marks cap/eligibility/provider import policies remain unqualified."
+  ],
+  "method": "Successful typed native publication intervals, original account-schema bodies and read-only DB snapshots",
+  "frozen_trace": {
+    "path": "/run/evidence/cases/eq-currency-hash-002/frozen-bap.jsonl",
+    "bytes": 2247616,
+    "sha256": "cb067ea84394940c83bdde884045b6aa13f706a77aae0c50dfc6b791e647d43f"
+  },
+  "schema_sha256": "ae40cb9034cbc7bcf0681d298704136a0e824e86af3de5064cb553dfae0f4fd0",
+  "publications": [
+    {
+      "frame_order": 2595,
+      "context": 1260,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 96,
+      "flags": 0,
+      "token": "b5df2907",
+      "key": "4000000007bad13f",
+      "body_sha256": "b27a096138e34b346ddfe013dee6bc0943b5223a462b799dd2ae382df610fdee",
+      "bits_consumed": 59066,
+      "body_bits": 59072,
+      "case_id": "currency-hash-A-publish"
+    },
+    {
+      "frame_order": 2605,
+      "context": 1264,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 97,
+      "flags": 0,
+      "token": "b5df2907",
+      "key": "4000000007bad13f",
+      "body_sha256": "c83b298396f9a24bf3b51da42cc555fe1ce852e07cce7aea15072721ffbd0742",
+      "bits_consumed": 59066,
+      "body_bits": 59072,
+      "case_id": "currency-hash-B-publish",
+      "changes_from_previous": [
+        {
+          "path": "/6/1/308/0/0",
+          "before": 33637,
+          "after": 32767
+        },
+        {
+          "path": "/6/1/308/0/2",
+          "before": 2147483698,
+          "after": 2147483648
+        },
+        {
+          "path": "/6/1/308/0/3",
+          "before": 2147483957,
+          "after": 2147483648
+        },
+        {
+          "path": "/6/1/310/0/0",
+          "before": 32767,
+          "after": 37340
+        },
+        {
+          "path": "/6/1/310/0/2",
+          "before": 2147483648,
+          "after": 2147483698
+        },
+        {
+          "path": "/6/1/310/0/3",
+          "before": 2147483648,
+          "after": 2147483959
+        }
+      ]
+    },
+    {
+      "frame_order": 2621,
+      "context": 1271,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 98,
+      "flags": 0,
+      "token": "b5df2907",
+      "key": "4000000007bad13f",
+      "body_sha256": "b27a096138e34b346ddfe013dee6bc0943b5223a462b799dd2ae382df610fdee",
+      "bits_consumed": 59066,
+      "body_bits": 59072,
+      "case_id": "currency-hash-A2-publish",
+      "changes_from_previous": [
+        {
+          "path": "/6/1/308/0/0",
+          "before": 32767,
+          "after": 33637
+        },
+        {
+          "path": "/6/1/308/0/2",
+          "before": 2147483648,
+          "after": 2147483698
+        },
+        {
+          "path": "/6/1/308/0/3",
+          "before": 2147483648,
+          "after": 2147483957
+        },
+        {
+          "path": "/6/1/310/0/0",
+          "before": 37340,
+          "after": 32767
+        },
+        {
+          "path": "/6/1/310/0/2",
+          "before": 2147483698,
+          "after": 2147483648
+        },
+        {
+          "path": "/6/1/310/0/3",
+          "before": 2147483959,
+          "after": 2147483648
+        }
+      ]
+    }
+  ],
+  "native_A_equals_A2": true,
+  "database_A_to_B": [
+    {
+      "path": "/account_currencies/0/public_hash",
+      "before": 3159615086,
+      "after": 2534352370
+    },
+    {
+      "path": "/character_equipment/3/updated_at",
+      "before": "2026-10-27T04:47:02.018898396Z",
+      "after": "2026-10-27T04:47:18.269351455Z"
+    },
+    {
+      "path": "/items/6/updated_at",
+      "before": "2026-10-27T04:47:02.018898396Z",
+      "after": "2026-10-27T04:47:18.269351455Z"
+    }
+  ],
+  "database_A_to_A2": [
+    {
+      "path": "/character_equipment/3/updated_at",
+      "before": "2026-10-27T04:47:02.018898396Z",
+      "after": "2026-10-27T04:47:51.019046326Z"
+    },
+    {
+      "path": "/items/6/updated_at",
+      "before": "2026-10-27T04:47:02.018898396Z",
+      "after": "2026-10-27T04:47:51.019046326Z"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "client/267-currency-hash-A-inventory/002-wait.png",
+      "sha256": "9f10483a6c2537604b2d196a3bc7ddd9fdd911d1ec98662560ef211e6f8ac773"
+    },
+    {
+      "path": "client/268-currency-hash-B-Marks50.png",
+      "sha256": "f3377190263cd16047ff980b017ddecf9846f12eb05c8b5b92ffb6b75d9b85e5"
+    },
+    {
+      "path": "client/269-currency-hash-B-settled.png",
+      "sha256": "71440e92e87c419039cfd585270886cb3bf1a5c262bab07adc7f2f61d59b8e33"
+    },
+    {
+      "path": "client/273-currency-hash-A2-inventory/002-wait.png",
+      "sha256": "0fecaf42f3cccceb4357529961780971cab500b76d2490c7e5443d2a8e48cc77"
+    }
+  ],
+  "held_progression_json_sha256": "7fa8553a5d3fab48cb0c454d2593bb33aa901ff8004afe16d9ab1b30b9a026fb",
+  "current_progression_json_sha256": "7fa8553a5d3fab48cb0c454d2593bb33aa901ff8004afe16d9ab1b30b9a026fb",
+  "definitions": [
+    {
+      "itemHash": 3159615086,
+      "itemName": "Glimmer",
+      "icon": "/img/destiny_content/items/glimmer.png",
+      "itemTypeName": "Currency",
+      "bucketTypeHash": 2689798308,
+      "classType": 3,
+      "equippable": false,
+      "nonTransferrable": true,
+      "maxStackSize": 25000,
+      "tierType": 1,
+      "itemType": 1,
+      "itemSubType": 0,
+      "talentGridHash": 0,
+      "objectiveHashes": [],
+      "questlineItemHash": 0,
+      "rawBAPKind": 33637
+    },
+    {
+      "itemHash": 2534352370,
+      "itemName": "Legendary Marks",
+      "icon": "/img/destiny_content/items/legendarymark.png",
+      "itemTypeName": "Currency",
+      "bucketTypeHash": 2689798304,
+      "classType": 3,
+      "equippable": false,
+      "nonTransferrable": true,
+      "maxStackSize": 200,
+      "tierType": 5,
+      "itemType": 1,
+      "itemSubType": 0,
+      "talentGridHash": 0,
+      "objectiveHashes": [],
+      "questlineItemHash": 0,
+      "rawBAPKind": 37340
+    }
+  ],
+  "nas_snapshot": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/currency-hash-002/"
+}

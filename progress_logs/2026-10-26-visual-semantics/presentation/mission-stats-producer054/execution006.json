@@ -1,0 +1,22 @@
+{
+  "base": "/tmp/d1-presentation-resource-details032/production073",
+  "argv": [
+    "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-mission-stats054/overlay006.json",
+    "./v2/internal/bap",
+    "-run",
+    "^TestMissionStatsSource054$",
+    "-count=1",
+    "-v"
+  ],
+  "started": 1793522665.197004,
+  "finished": 1793522714.8925157,
+  "returncode": 0,
+  "overlay_sha256": "04815b81284bb2b7f28e1e1f51d764cd682a754add0f65e1734deea8f6110fbf",
+  "stdout": "=== RUN   TestMissionStatsSource054\n2026/11/01 08:45:09 INFO mission instance created instance_id=warmind-d601321f091117312e59a6c5f556b867 owner=rpcn-1ab12a2ce41c2f4c4ffc9f6c0b8c0b9f/character-200000000ef38648\n--- PASS: TestMissionStatsSource054 (5.15s)\nPASS\nok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t5.550s\n",
+  "scope": "Exact sealed production073; only isolated witness test added. No production source overlay or serving claim."
+}

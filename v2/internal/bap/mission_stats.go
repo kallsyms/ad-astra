@@ -261,15 +261,58 @@ func missionScoreboard(key uint64, stats missionStats, initialize bool) (Activit
 	return ActivityScoreboard{Players: resourcePointer([]ActivityScoreboardPlayer{player})}, nil
 }
 
-// 808008d0 -> player[0] 808006e0 -> sparse real32[23]. This delta only
-// changes validated counters: kills, primary/precision fractions and counts, and the
-// two native solo death counters. The record's enclosing stream supplies its
-// epoch and sequence; no capture clock or another player's stats are copied.
+// Normal/hard Crota globals (activity indices 15/16) select category 736dc439
+// and installed Results definition 80aae242. Its descriptor 1 is 232708fc
+// "Kills"; descriptor 4 is Lamps Activated and 11 is Oversouls Banished.
+// The common story vector cannot be copied positionally into this definition.
+// No other descriptor independently matches our Precision/Primary/Deaths
+// counters, so keep those in mission state without inventing raid statistics.
+func missionScoreboardForSensor(key StorySensorKey, common ActivityScoreboard) (ActivityScoreboard, error) {
+	if key != (StorySensorKey{crotasEndCommonRegistry, 15, 0}) || common.Players == nil {
+		return common, nil
+	}
+	players := append([]ActivityScoreboardPlayer(nil), (*common.Players)...)
+	for index := range players {
+		values := players[index].Statistics
+		if values == nil {
+			continue
+		}
+		if len(*values) != 23 {
+			return ActivityScoreboard{}, fmt.Errorf("invalid common mission statistic vector")
+		}
+		// Retain the existing 23-slot wire shape and sparse initialization
+		// policy. Clear every present common slot so old projections cannot
+		// leave unrelated values under a raid-specific label.
+		projected := make([]*float32, len(*values))
+		for slot, value := range *values {
+			if value != nil {
+				projected[slot] = resourcePointer(float32(0))
+			}
+		}
+		if kills := (*values)[0]; kills != nil {
+			projected[1] = resourcePointer(*kills)
+		}
+		players[index].Statistics = &projected
+	}
+	common.Players = &players
+	return common, nil
+}
+
+// 808008d0 -> player[0] 808006e0 -> sparse real32[23]. The common story layout
+// changes counter projections: kills, primary/precision fractions and
+// counts, and the stored Deaths value in slots 20 and 22. Slot 20's native meaning
+// and recipient remain unqualified; slot 22's default Results Deaths column is
+// separately observed. The enclosing stream supplies epoch and sequence;
+// no capture clock or another player's stats are copied.
 func buildMissionStatsSensorState(key StorySensorKey, stats missionStats, initialize bool) ([]byte, error) {
 	if key.Variant != 15 {
 		return nil, fmt.Errorf("statistics require a scoreboard sensor")
 	}
 	board, err := missionScoreboard(0, stats, initialize)
+	if err != nil {
+		return nil, err
+	}
+	board, err = missionScoreboardForSensor(key, board)
 	if err != nil {
 		return nil, err
 	}
@@ -394,8 +437,15 @@ func (a *activityInstance) projectMissionStatsBoard(ctx context.Context, board A
 	}
 	primary.mu.Lock()
 	key := activityScoreboardKey
+	if primary.selectedCore != nil {
+		key = primary.selectedCore.scoreboardSensorKey()
+	}
+	board, err := missionScoreboardForSensor(key, board)
+	if err != nil {
+		primary.mu.Unlock()
+		return err
+	}
 	if core := primary.selectedCore; core != nil {
-		key = core.scoreboardSensorKey()
 		if !keyedRoster && board.Players != nil && len(*board.Players) != 0 {
 			(*board.Players)[0].CharacterKey = resourcePointer(core.Join.Identity.CharacterKey)
 		}

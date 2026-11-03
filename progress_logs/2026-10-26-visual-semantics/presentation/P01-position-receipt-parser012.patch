@@ -1,0 +1,58 @@
+--- namespace-only011
++++ bounded-committed-decoder012
+@@ -1,5 +1,6 @@
+ """Prepared Position fallback block; disclosed lifecycle setup precedes measurement."""
+ 
++import base64
+ import hashlib
+ import importlib.util
+ import json
+@@ -39,6 +40,36 @@
+     expected_codes = [struct.pack('>f', value).hex() for value in expected]
+     if actual_codes != expected_codes:
+         raise ValueError(label + ': IEEE32 mismatch expected=' + repr(expected_codes) + ' actual=' + repr(actual_codes))
++
++
++def reject_nonfinite_json(value):
++    raise ValueError('nonfinite JSON constant: ' + value)
++
++
++def decode_committed_objective(result, label):
++    # This exact adapter returns the committed json.Marshal bytes as Go[]byte.
++    # The receipt encoder therefore emits base64, while captured RawMessage
++    # fields remain JSON objects. Preserve the raw receipt and decode only this
++    # known field; all source/owner/whole-write checks remain independent.
++    if not isinstance(result, dict) or not isinstance(result.get('committed'), str):
++        raise ValueError(label + ': expected the adapter committed Go-byte envelope')
++    encoded = result['committed']
++    if len(encoded) > 65536:
++        raise ValueError(label + ': committed envelope exceeds bounded input')
++    try:
++        raw = base64.b64decode(encoded, validate=True)
++        if len(raw) > 32768:
++            raise ValueError('decoded objective exceeds bound')
++        objective = json.loads(raw, parse_constant=reject_nonfinite_json)
++    except (ValueError, UnicodeError) as error:
++        raise ValueError(label + ': invalid committed byte/JSON envelope: ' + str(error)) from error
++    if (not isinstance(objective, dict) or not isinstance(objective.get('Waypoints'), list)
++            or len(objective['Waypoints']) != 10 or type(objective.get('Phase')) is not int
++            or objective['Phase'] != 3):
++        raise ValueError(label + ': decoded envelope is not the qualified F32 objective')
++    decoded = dict(result)
++    decoded['committed'] = objective
++    return decoded
+ 
+ 
+ def request(helper, context, suffix, action, expected_map, generation_offset, value=None):
+@@ -55,7 +86,10 @@
+     if action == 'publish':
+         assert value == -293.29290771484375
+         extra['value'] = value
+-    return helper.request(suffix, action, BASELINE, **extra)
++    result = helper.request(suffix, action, BASELINE, **extra)
++    if action in ('prepare_position', 'publish', 'restore_positive', 'restore_original'):
++        return decode_committed_objective(result, suffix)
++    return result
+ 
+ 
+ def native_snapshot(helper, label, expected_map, cached=None, target_state="live", offset=0):

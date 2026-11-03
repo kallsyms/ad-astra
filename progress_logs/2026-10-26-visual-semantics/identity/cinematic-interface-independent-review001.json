@@ -1,0 +1,55 @@
+{
+  "date": "2026-10-28",
+  "status": "independent source review complete; no material correction",
+  "decision": "accept exact source binding with existing limits",
+  "reviewed": {
+    "file": "../environment/cinematic-interface-fixup-review004.json",
+    "sha256": "1ba8f6a9ba16dc87b115380dea2bda80434784cf8e195b4e503c2fb6b2db5eed",
+    "manifest_sha256": "541a9c894ca95e21732334ea5413c2a518f14cd8284642c5b7b941cafb567d76",
+    "original_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-interface-fixup-004",
+    "local_transport": "The two Python source copies have .py.txt names; their bytes match the original .py manifest entries. All 20 local copies match."
+  },
+  "owner_lane": "environment",
+  "canonical_case_ids": [
+    "ENV.ENUM.CinematicPhase.CinematicStopping",
+    "ENV.FIELD.CinematicSensorState.Phase",
+    "ENV.FIELD.CinematicSensorState.Unknown08",
+    "ENV.FIELD.CinematicSensorState.Unknown09"
+  ],
+  "source_ids": [
+    "sym_206a4c8ed8ec727b8fdd9182",
+    "sym_af98ef02db303ee152b98662",
+    "sym_26cf74f1230175a765f73203",
+    "sym_accdf1521d5e9798fbfe6dcc"
+  ],
+  "independent_checks": {
+    "evidence": "cinematic-interface-independent-verification002.json",
+    "sha256": "4f7b6941d4d92fda3f161955a0448315f5c28e3f417473a874901f28aafc34b0",
+    "method": "cinematic-interface-independent-verify001.py reads existing files remotely; independent ELF64 section mapping, retained instruction-byte comparisons, registry arithmetic, metadata rows and authored export hash-table lookup. No existing exporter or resolver script was executed.",
+    "files": "All 20 sealed004 files and 17 targeted prior002/003 files match their manifests.",
+    "native": "2,394 retained instruction words, including overlapping windows, match pristine c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8. The selected 860-byte registry initializer segment independently preserves r3=018bfe14 through the 009717e8 class store.",
+    "assets": "Exact metadata80aa9a07, entity80c3e01c and component80c3e02e hashes match prior003; the entity GUID hash bucket independently resolves export193/raw6812."
+  },
+  "accepted_source_findings": [
+    "8080058a loader002596a4 uses base+relative+0x20 for row0 and stride16;0019a630 fills row+8/+c. With relative0x10, wrapper+0x48 selects row2/raw0x50/output0x58, and wrapper+0x98 selects row7/raw0xa0/output0xa8. Prior guessed methods8/12 are superseded only by the append-only004 correction.",
+    "Concrete80802b63/GUID1106e4c3 uses registry018c0090, table01366890/count38. Configured method9 resolves OPD01857c20/code0042ae44; method11 resolves OPD01857c58/code0042c530. Both receiver adjustments are zero. This class/table join is separate from generic metadata-loader behavior.",
+    "Hero's Return203 selects GUIDed2196ff export193, component80c3e02e, metadata80aa9a07, definition-view offset25440 and runtime offset0. Serialized runtime payload byte80 and definition payload25364 are not live receiver adjustments.00204754 copies the six words used by film registration;004257b0/00425c00 resolve the stored live component datum and add the selected runtime offset.",
+    "0042ae44 performs active/pending cleanup;0042c530 tests active row+28 or pending+21/+22. Predicate false permits00425c00 registry/resource cleanup. Neither function independently establishes visible movie termination, audio termination or elapsed drain.",
+    "00580a98 first gates apply-side actions on a changed Phase, then compares incoming Unknown08 with local+1dc. A false edge from a true local latch selects a transition route or direct004257b0 and clears the latch. Unknown09 has a separate cleanup path. Literal Phase3 is not compared as a standalone stop opcode."
+  ],
+  "future_visual_test_limits": {
+    "sensitive_baseline": "Use the exact authored203 film and establish actual playing picture/camera context before treatment. Incoming Unknown08true alone does not prove that native start succeeded or local+1dc is true. Keep the selected film identity and other authority siblings fixed.",
+    "contrast": "A changed Phase with Unknown08false from the active latch is a joint transition. A same-Phase Boolean-only update skips this callback, while a Phase-only change with Unknown08 equal to the latch skips the edge. Distinguish those controls if claiming the conjunction rather than only the combined visible effect.",
+    "selected_callback": "00424c40 chooses between transition scheduling and the direct004257b0 path. Do not claim actual method9 invocation merely because its metadata binding is correct; distinguish the selected branch if that invocation is part of the claim.",
+    "drain": "Record visible picture/audio/camera behavior separately from native active/pending state and registry/resource cleanup. No duration, event-ordinal identity, mission completion or Boolean name follows from predicate false alone.",
+    "restoration": "Stopping can consume a scene. Do not assume publishing the prior authority restarts or rewinds it; qualify an ordinary authored replay/re-entry if a repeated baseline is needed.",
+    "prior_scope": "Guardian006's Phase-only result remains inconclusive in its own placement. It is neither a test of this203 receiver nor a retrospective test of the paired false edge."
+  },
+  "boundaries": {
+    "runtime_actions": 0,
+    "builds_or_extractions_or_ghidra_queries": 0,
+    "production_or_owner_status_or_root_ledger_edits": 0,
+    "new_visual_acceptance": false,
+    "next_context": "ENV is assessing completed201 Results -> ordinary Continue ->203 separately; this review does not qualify that admission or authorize a new run."
+  }
+}

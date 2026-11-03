@@ -1,0 +1,89 @@
+{
+  "reviewer": "root",
+  "root_review": 189,
+  "status": "verified-causal",
+  "canonical_case_ids": [
+    "ENV.ENUM.ActivityLifetimePhase.ActivityLifetimeCountdown",
+    "ENV.FIELD.ActivityLifetimeState.Phase"
+  ],
+  "source_ids": [
+    "sym_cf8e34062f764095a6255edc",
+    "sym_9f22cca9e5b904af826f73cd"
+  ],
+  "acceptance_scope": "With the disclosed positive paused F17 fixed, Restoration Phase3 ->6 ->3 shows Mission Complete/Restoration and Mission End/Seconds remaining30, then removes the completion/end display and remains responsive. This qualifies the named Countdown6 presentation in this fixture.",
+  "originals": {
+    "root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/countdown6-002",
+    "manifest_sha256": "33c2a7affbf1d3861e09e4f8cfc69474e381877db13a6ed21ff3c152d4458721",
+    "root_independently_hashed_on_host": 112,
+    "bytes": 166510933,
+    "trace_bytes": 809746,
+    "trace_sha256": "0b1ee55743075b9749e017663e0689fca185b4a311cb4897cba7c6b12835cef5"
+  },
+  "visual_review": {
+    "images": [
+      "client/A-before-jump.png",
+      "client/B-countdown-early.png",
+      "client/B-countdown-late.png",
+      "client/A2-return-early.png",
+      "client/A2-playable-original.png"
+    ],
+    "observations": "A lacks completion/end labels. Early B shows Mission Complete/Restoration banner and Mission End30; late B retains Mission End30 after the transient banner disappears. A2 lacks both displays.",
+    "limit": "Green/purple rendering corruption and tutorial-icon variation persist in B/A2; no graphics-quality or attribution claim. All five original full images independently viewed; full videos hash checked, not every video frame visually reviewed."
+  },
+  "independent_native_decode": {
+    "all_relevant_records": 185,
+    "schemas": {
+      "F15": "808008d0",
+      "F16": "808008a3",
+      "F17": "80800725"
+    },
+    "full_consumption_and_zero_padding": true,
+    "prepared_F16_frame": 456,
+    "A_B_A2_frames": [
+      460,
+      986,
+      1083
+    ],
+    "bits": 407,
+    "sole_plain_delta": "/0 raw4 ->7 ->4, semantic Phase3 ->6 ->3",
+    "full_A_A2_equal": true,
+    "held": "All other F16 fields and full F17. No F17 record during measured block; ordinary sparse F15 clocks evolve separately.",
+    "setup_F17": "Frame456,228bits, Runningfalse, Remaining300, Max300, Min0, Elapsed0, Sample0, Rate1. This is disclosed preparation, not a separate timer effect result.",
+    "ordinary_source_restore": "Full F16 at1437 exactly equals last pre-setup source382, not earlier bootstrap records. F17 at1440 restores all native fields to initial198/301; only reset record bit changes1 ->0. No full raw F17 record equality claim.",
+    "actual_intervals_seconds": {
+      "A_to_B": 203.5044777393341,
+      "B_to_A2": 39.29430389404297
+    },
+    "timing_limit": "Long dwell was possible because the prepared timer was paused. Do not retain the initial planned under8s window as an actual measurement."
+  },
+  "responsiveness": {
+    "process": [
+      218933,
+      1085218658
+    ],
+    "owner": 452689929,
+    "A_samples": 56,
+    "A2_samples": 57,
+    "A_jump_m": 1.3921890258789062,
+    "A2_jump_m": 1.270711898803711,
+    "A_landing_error_m": 0.0370282360491408,
+    "A2_landing_error_m": 0.0019883066602842756,
+    "root_recomputed_from_raw_samples": true,
+    "held": "Actor address/UUID consistent throughout jump samples; recorded process/owner/session retained. Normal jumps move pose, so no bit-identical pose-across-trial claim.",
+    "emitter_limit": "A derived result was reconstructed from untouched raw samples after duplicate-time-key result emission failed; no extra jump was substituted."
+  },
+  "publication_cleanup": {
+    "binary_sha256": "8c6fbcf2c6dd6385fc22b412cbaad3469b93ef3bb04f93769db7a8de3d2471ae",
+    "whole_write_receipts": "Six written receipts: setup, same3,6,restored3,originalF16,inactiveF17; exact original trace independently joins publications.",
+    "journal_sha256": "622c38c06dd60aa8784a4eb958895414d84d12fe83d3616034081bbeb0605853",
+    "closure": "Owned emulator/server/audio stopped, launchers/profile restored, source fixture unchanged, closed DB integrity/FK checks pass. Original journal prefix retained.",
+    "fixture_source_sha256": "0da8f963a9fe91550864d4299ca02343c323946e66ccacaac8ac170e8bdb3c0d"
+  },
+  "prior_failure": "First run stalled before experimental writes. Fresh002 passed early entry movement/tick checks; no field conclusion from001. Initial derived timer Min0 expectation was corrected against actual emitted native MinInt32 before002 treatment.",
+  "not_claimed": [
+    "No earned completion, mission mechanics, rewards or persistence effect.",
+    "No independent timer Running/Rate/count duration semantics, or retail30-second policy.",
+    "No all phases or all scenes; prior Phase3/7 result is reused only within its scope.",
+    "No direct guest F16/F17 cache read; native authority is independently decoded from the actual wire."
+  ]
+}

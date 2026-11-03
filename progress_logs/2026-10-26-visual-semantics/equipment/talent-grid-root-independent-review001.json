@@ -1,0 +1,87 @@
+{
+  "review_id": "root-equipment-talent-grid001",
+  "reviewer": "root",
+  "lane": "equipment",
+  "case_ids": [
+    "equipment::sym_5ddaaf45585fa3ef79325232"
+  ],
+  "covered_source_ids": [
+    "sym_5ddaaf45585fa3ef79325232"
+  ],
+  "status": "verified-causal",
+  "acceptance_scope": "Sole received TalentState.Grid338\u2192279\u2192338 reversibly changes owned Unwilling tooltip Upgrade/Details, perk-description section, and editor ring/MaterialDetails cue. Settled alternate node-layout count remains unverified.",
+  "evidence": [
+    "equipment/talent-grid-root-independent-review001.json",
+    "equipment/eq-talent-grid-001-result.json",
+    "equipment/re-talent-grid-001/build-receipt001.json",
+    "equipment/re-talent-grid-001/installed-grid-pair-source002.json"
+  ],
+  "independent_review": [
+    "Root viewed eight original images. Named item tooltip013/020/025 shows Upgrade\u2192Details\u2192Upgrade and perk descriptions removed/restored. Editor015/016 shows ring/MaterialDetails loss, original026 restores them. Weapon shading/idle pose/tooltip position changes are excluded.",
+    "Root identified loading spinner and absent weapon model in B021; owner confirms no later settled B image/video before A2. Single intrinsic-node artwork at021 is only a transient observation and does not prove final layout. Original A014/A2026 have15-node artwork; no stronger alternate-layout claim accepted.",
+    "Root independently decoded all four original target items26/110/125/224 through pristine80801732, full1238bits/155bytes and zero padding. Only /4/2 changes33106\u219233047 (typed338\u2192279); complete A2 bytes equal A, no superseding target publication.",
+    "Root independently decoded complete World44 and all five selected-account records26/31/48/53/74; all precede control110, none during treatment. Original client method tokens contain no purchase/equip/swap action.",
+    "Root compared all tables of four original DB snapshots, with integrity/FK checks: only activity_sessions/resource_sequences vary. Items, talent state, equipment, references, currencies, upgrades and character inventory remain exact.",
+    "Root rehashed120 frozen NAS artifacts totaling35681503bytes and reviewed original closed/restored receipts: both owned containers stopped and all five global inputs restored."
+  ],
+  "not_claimed": [
+    "No settled one-node alternate layout, final geometry/material presentation, ability, weapon-stat, damage, purchase or all-grid behavior claim.",
+    "Grid279 is an installed starter grid diagnostically paired with Unwilling; not a retail-authored build. Before baseline only Nodes6 was cleared; measured Nodes/XP/progression and other item fields remain held.",
+    "Immediate B retained cached15-node artwork. The transient reopened B image cannot substitute for a settled layout witness.",
+    "No additional field, enum value or content-ID promotion."
+  ],
+  "archive": {
+    "host": "a3950x",
+    "root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-027/talent-grid001",
+    "manifest_sha256": "1cb871c9c1e891428256640e14ce2d121955e8ec6fe69a1ef5cfa789196468ea",
+    "verified_files": 120,
+    "verified_bytes": 35681503
+  },
+  "root_native_summary": {
+    "trace_sha256": "267240d8e6dcf53b164c0de1d0559fbfcedbe98df77dd3f8acdb3fa5735fabd8",
+    "item_key": "60000019d457b339",
+    "changes": [
+      [
+        "/4/2",
+        33106,
+        33047
+      ]
+    ],
+    "phases": [
+      {
+        "frame": 110,
+        "sha256": "c1d8880577d64f5cadacf55df147fc75cb61713711573103ebb3b224b5e66abc",
+        "bytes": 155
+      },
+      {
+        "frame": 125,
+        "sha256": "9b6868af160cdb96a7396229947ef7dac7578151a2cef5732cd3368d7164a218",
+        "bytes": 155
+      },
+      {
+        "frame": 224,
+        "sha256": "c1d8880577d64f5cadacf55df147fc75cb61713711573103ebb3b224b5e66abc",
+        "bytes": 155
+      }
+    ],
+    "A2_byte_identical_to_A": true,
+    "all_target_frames": [
+      [
+        26,
+        33106
+      ],
+      [
+        110,
+        33106
+      ],
+      [
+        125,
+        33047
+      ],
+      [
+        224,
+        33106
+      ]
+    ]
+  }
+}

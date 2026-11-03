@@ -1,0 +1,83 @@
+"""Small explicit request/receipt adapter for this one private Trigger case."""
+import json
+import time
+
+DOMAIN = 'last_array_finish_trigger'
+NAME = 'cosmo_m4_phase_end.obj_m4_finish._player_trigger'
+
+
+def request(scope, case_id, action, baseline_id, *, enabled=None):
+    if action not in ('capture', 'publish', 'restore'):
+        raise ValueError('unlisted action')
+    if not case_id or not baseline_id or not scope['session_id']:
+        raise ValueError('exact case/baseline/session required')
+    result = dict(case_id=case_id, action=action, scope='activity', domain=DOMAIN,
+                  expected_session_id=scope['session_id'], catalog='last-array',
+                  registry=0xEAD551EB, family=29, sensor_name=NAME,
+                  baseline_id=baseline_id, deadline_unix_milli=int(time.time() * 1000) + 30000)
+    if action == 'publish':
+        if type(enabled) is not bool:
+            raise ValueError('publish requires literal Boolean')
+        result.update(field='/Enabled', value=enabled)
+    elif enabled is not None:
+        raise ValueError('unused Enabled value')
+    # In particular, never copy the receipt's request DTO: Go serializes its
+    # unused RawMessages as null, which is an explicit invalid mutation field.
+    assert all(value is not None for value in result.values())
+    assert not {'setup_state', 'parameters'} & result.keys()
+    return result
+
+
+def parsed_receipt(envelope, sent, held):
+    if envelope['case_id'] != sent['case_id'] or envelope['status'] != ('observed' if sent['action'] == 'capture' else 'written'):
+        raise ValueError('no exact successful receipt')
+    source = envelope['request']
+    for name in ('case_id', 'action', 'scope', 'domain', 'expected_session_id', 'catalog', 'registry', 'family', 'sensor_name', 'baseline_id'):
+        if source[name] != sent[name]:
+            raise ValueError('returned request identity differs: ' + name)
+    result = envelope['result']
+    for name in ('session_id', 'catalog', 'activity', 'selection', 'generation', 'occurrence', 'epoch', 'current', 'character_key'):
+        if result[name] != held[name]:
+            raise ValueError('returned owned scope differs: ' + name)
+    state = result['baseline']['trigger'] if sent['action'] == 'capture' else result['committed']
+    if set(state) != {'enabled', 'activation_tick'} or type(state['enabled']) is not bool or type(state['activation_tick']) is not int:
+        raise ValueError('not the actual typed Trigger JSON')
+    if not -(1 << 31) <= state['activation_tick'] < 1 << 31:
+        raise ValueError('stamp outside signed32')
+    if sent['action'] == 'publish' and state['enabled'] is not sent['value']:
+        raise ValueError('wrong published Boolean')
+    if sent['action'] != 'capture' and result['prepared_trigger'] != state:
+        raise ValueError('whole-write commit differs from detached preparation')
+    return state
+
+
+def rehearse(path):
+    from pathlib import Path
+    envelopes = json.loads(Path(path).read_text())
+    assert len(envelopes) == 4
+    held = envelopes[0]['result']
+    sent_requests = []
+    states = []
+    for envelope in envelopes:
+        original = envelope['request']
+        action = original['action']
+        sent = request(held, envelope['case_id'], action, original['baseline_id'],
+                       enabled=original['value'] if action == 'publish' else None)
+        # Run the same JSON encoding/decoding as the live file transport.
+        sent = json.loads(json.dumps(sent))
+        states.append(parsed_receipt(envelope, sent, held))
+        sent_requests.append(sent)
+    assert states[0] == states[1] == states[3] == {'enabled': False, 'activation_tick': 0}
+    assert states[2]['enabled'] and states[2]['activation_tick'] > 0
+    assert all(all(value is not None for value in item.values()) for item in sent_requests)
+    assert any('parameters' in item['request'] and item['request']['parameters'] is None for item in envelopes)
+    return dict(status='PASS', actual_go_envelopes=len(envelopes), explicit_requests=sent_requests,
+                states=states, omitted_optional_fields_preserved=True, network_or_native_calls=0)
+
+
+if __name__ == '__main__':
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--rehearse', required=True)
+    args = parser.parse_args()
+    print(json.dumps(rehearse(args.rehearse), indent=2))

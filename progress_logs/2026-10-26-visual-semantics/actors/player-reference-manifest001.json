@@ -1,0 +1,153 @@
+{
+  "id": "actors::runtime.f33.player_reference_console_prompt",
+  "canonical": "actors::go.bap.PlayerSensorReferenceFilterPredicate.Player",
+  "source_ids": [
+    "sym_23477584db1f40be514284b9"
+  ],
+  "status": "completed; pending independent root review",
+  "scope": "One owned Player SensorReference null/owned/null contrast, fixed Exclude1 after original HashInclude0/token1c450a3d. Deploy Ghost visible/absent/restored. No Square.",
+  "bundle": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/bundles/f33-player-reference001-final001",
+  "trace": {
+    "bundle_path": "trace/decrypted_bap.jsonl",
+    "source": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/server/traces-player-reference001/decrypted_bap.jsonl",
+    "sha256": "5866a0937475be95dfdb2d9c8bfd7aeaed9528f64071b0d3a68a310a46be2f7c",
+    "bytes": 778736
+  },
+  "selected_originals": [
+    {
+      "phase": "Q-original",
+      "bundle_path": "probe/case001/Q-original/original.png",
+      "original_source": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/player-reference001/case001/Q-original/original.png",
+      "sha256": "b206b7f7a7d442b675128514082b585a32e160b41bb5726dfe748672d2c1597d",
+      "brackets": "probe/case001/Q-original/brackets.json"
+    },
+    {
+      "phase": "S-null-setup-00",
+      "bundle_path": "probe/case001/S-null-setup-00/original.png",
+      "original_source": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/player-reference001/case001/S-null-setup-00/original.png",
+      "sha256": "627c073caa2cdb229828136614e648a8393a9f6ff338c62b8b85c0f21e7ed1ce",
+      "brackets": "probe/case001/S-null-setup-00/brackets.json"
+    },
+    {
+      "phase": "A-null-control",
+      "bundle_path": "probe/case001/A-null-control/original.png",
+      "original_source": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/player-reference001/case001/A-null-control/original.png",
+      "sha256": "ebd93be14418d0fd2f8e347fb101404912e877659f7f62fe1339c7621c9eb4cc",
+      "brackets": "probe/case001/A-null-control/brackets.json"
+    },
+    {
+      "phase": "B-owned-reference",
+      "bundle_path": "probe/case001/B-owned-reference/original.png",
+      "original_source": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/player-reference001/case001/B-owned-reference/original.png",
+      "sha256": "fb05a6fe7edf1f09a8922276c52f184385c27a269f17e02da1f51b6952b6fbc4",
+      "brackets": "probe/case001/B-owned-reference/brackets.json"
+    },
+    {
+      "phase": "C-null-restored",
+      "bundle_path": "probe/case001/C-null-restored/original.png",
+      "original_source": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/player-reference001/case001/C-null-restored/original.png",
+      "sha256": "bb0e61db3a8adf24784805f3d54d65dfafac59030e8632ad20d1f186f311f044",
+      "brackets": "probe/case001/C-null-restored/brackets.json"
+    },
+    {
+      "phase": "Z-authored-original",
+      "bundle_path": "probe/case001/Z-authored-original/original.png",
+      "original_source": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/player-reference001/case001/Z-authored-original/original.png",
+      "sha256": "99b9dbb458d1861d7775629eb7251c5bd6cd601726cac5ed16ddd24b16fca0c3",
+      "brackets": "probe/case001/Z-authored-original/brackets.json"
+    }
+  ],
+  "wire_decode": "probe/native-original-s05-decode.json",
+  "native_summary": "probe/native-summary001.json",
+  "wire_joins": [
+    {
+      "label": "setup-null-exclude",
+      "case_id": "PREF001-setup-null-exclude",
+      "receipt_sha256": "566458beb27cf30f89eb5c655c232b9210a77a5f61560695f6d795a2ba94d3ca",
+      "frame": 991,
+      "sequence": 2406,
+      "player_reference": [
+        2166136261,
+        -1,
+        -1
+      ],
+      "bits": 163
+    },
+    {
+      "label": "A-null-control",
+      "case_id": "PREF001-A-null-control",
+      "receipt_sha256": "39c30131caec77e9c222fa7b1718eec390dacf2f6744c8427d7b16a25f3018c7",
+      "frame": 1025,
+      "sequence": 2672,
+      "player_reference": [
+        2166136261,
+        -1,
+        -1
+      ],
+      "bits": 163
+    },
+    {
+      "label": "B-owned-reference",
+      "case_id": "PREF001-B-owned-reference",
+      "receipt_sha256": "dab90279bd1a37f9a87c9e87462b554c7f0d06af5bedaac307377ff864d68a20",
+      "frame": 1032,
+      "sequence": 2729,
+      "player_reference": [
+        1200013536,
+        12,
+        5
+      ],
+      "bits": 163
+    },
+    {
+      "label": "C-null-restored",
+      "case_id": "PREF001-C-null-restored",
+      "receipt_sha256": "7d8ebf90da4cc5a530960d0030705568a8a32a604f4cc84a1aeb10a06b3e937c",
+      "frame": 1039,
+      "sequence": 2787,
+      "player_reference": [
+        2166136261,
+        -1,
+        -1
+      ],
+      "bits": 163
+    },
+    {
+      "label": "cleanup-authored-original",
+      "case_id": "PREF001-cleanup-authored-original",
+      "receipt_sha256": "f3dcd2cfc3ccdd10158111ec0c011a29881bf5b45d553542f6d9f1648398f558",
+      "frame": 1045,
+      "sequence": 2842,
+      "player_reference": null,
+      "bits": 73
+    }
+  ],
+  "authority_cleanup": "probe/case001/authority-cleanup.json",
+  "closure": "probe/automatic-closure.json",
+  "source_snapshot": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "private_binary_sha256": "d2d254a001de17e784608ae2d4fe07727cd2349f672731a5da0a2e573b92be92",
+  "source_DB_sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab",
+  "native_observations": 23,
+  "source_resource": "80cb9304",
+  "console_entity": "80ccb628",
+  "current": 152,
+  "map_slice_set": 19,
+  "guardian": "54fb82d2",
+  "live_console_owner": "08fb8032",
+  "character": "200000000ef35ec8",
+  "session": "activity-ae09eca2-71e0-4471-b89e-612714e65dae",
+  "original_video": {
+    "source": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/client/player-reference001-original.mp4",
+    "sha256": "b35bea2a28b59b96923b3de1b52e57cbaf12061184897a0083cb33b8034d932e",
+    "bytes": 25545661
+  },
+  "limits": [
+    "Only the compound Player reference changes during measured controls. The appended fixed Exclude1 is disclosed setup and removed in separate full authored cleanup.",
+    "Canonical null is a source-qualified empty lookup/no-op, not wildcard semantics. No other key, multiplayer, permission, interaction acceptance or completion claim.",
+    "F33 Reset=true is held. There is no sensed schema/bit for this family. Native complete F4/F12 caches and exact owner/pose/source remain held; sparse F15 ordinary clock companions are preserved in original packets.",
+    "Registered primary F12 resource/unit getter was read; no native resolver/filter callback/set-builder was invoked by tooling.",
+    "Level40/335 is the fixed disclosed diagnostic fixture, not item-level/Attack or earned-progression evidence.",
+    "Unrelated Level Up overlay/icon and renderer lighting/artifacts are not assigned Player causality. Setup refusals remain setup only."
+  ],
+  "sealed_unix": 1793193655.8824897
+}

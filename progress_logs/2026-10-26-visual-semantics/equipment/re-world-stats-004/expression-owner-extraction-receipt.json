@@ -1,0 +1,88 @@
+{
+  "scope": "Single actual method-producing component80aa2c97 exported by the qualified Marshal entity; source only.",
+  "prior_manifest_receipt": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-configured-pattern5-001/components/receipt.json",
+  "prior_manifest_receipt_sha256": "b5546a3d2935397bb9d61f6d00aeb3947f95e7ba68b72607fe51e91fa2d9a71b",
+  "manifest_sha256": "f320b666edab90c257c37461c1fca974907532866a7663e089fcb65dd6c4da42",
+  "registered_view": "/tmp/d1-visual-semantics-20261026/equipment-configured-method-components-001",
+  "source_headers_rechecked": [
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/equipment-configured-method-components-001/ps3_globals_0151_0.pkg",
+      "header_bytes": 256,
+      "sha256": "5f7d84d3b18a4f65ea5dc892ad903fa24f9f478525396756659289f176f022cb"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/equipment-configured-method-components-001/ps3_globals_0155_0.pkg",
+      "header_bytes": 256,
+      "sha256": "a2869196dc56e58b3618dc135025f8eb63e87cfbd83170150de2c93b90d10333"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/equipment-configured-method-components-001/ps3_globals_0155_1.pkg",
+      "header_bytes": 256,
+      "sha256": "bdfa2851f4e7d313ffedb9b59b9d0663ef1336b2b1eb20ae3f4da114064079fd"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/equipment-configured-method-components-001/ps3_globals_0151_1.pkg",
+      "header_bytes": 256,
+      "sha256": "54207d3b7e4a2b7a29ebbf0bd38c299ac7fdf07b66aac9600023c2ce9958e968"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/equipment-configured-method-components-001/ps3_globals_0151_2.pkg",
+      "header_bytes": 256,
+      "sha256": "d29506d85797baa1f016bf1c6b5ece605d5a706f61532e6878b20153a2c6ee5d"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/equipment-configured-method-components-001/ps3_globals_0155_2.pkg",
+      "header_bytes": 256,
+      "sha256": "e8360b8c4daf8b4965e0beee071859d5972b01d24d812e52f0b579c71d918a8d"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/equipment-configured-method-components-001/ps3_globals_0155_3.pkg",
+      "header_bytes": 256,
+      "sha256": "ec1012b2f5bd5bd8f378d06279a057d02421da148db1006c8397a5a45d9c0b02"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/equipment-configured-method-components-001/ps3_globals_0151_3.pkg",
+      "header_bytes": 256,
+      "sha256": "abafd63ed4c4b4f6ce01ee37e9dd110b3ba14a9cf77e3eab1469fb05598823d5"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/equipment-configured-method-components-001/ps3_globals_0151_4.pkg",
+      "header_bytes": 256,
+      "sha256": "d73f326cc6a92c779f7a386aa1c9902e643539487480d164238ffc40a951e8cc"
+    }
+  ],
+  "compressed_blocks": {
+    "tags": 1,
+    "blocks": 1,
+    "issues": []
+  },
+  "command": [
+    "taskset",
+    "-c",
+    "0,1",
+    "env",
+    "RAYON_NUM_THREADS=2",
+    "/home/nickgregory/d1-destination-core-20260926/tool/target/debug/examples/tag_meta",
+    "/tmp/d1-visual-semantics-20261026/equipment-configured-method-components-001",
+    "80aa2c97",
+    "-v",
+    "d1_ttk",
+    "-p",
+    "ps3",
+    "--extract-dir",
+    "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/source-followup-011/compiled-method-owner-qualified"
+  ],
+  "cwd": "/tmp/d1-visual-semantics-20261026/equipment-configured-method-components-001",
+  "loader_environment": {
+    "LD_LIBRARY_PATH": "/home/nickgregory/d1-destination-core-20260926/tool"
+  },
+  "prior_failure": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/source-followup-011/compiled-method-owner/extract.log",
+  "extractor_sha256": "7fc9d9a50d05b14e059c27b0416987647ceb8babd2ad8e740016134e0e52d6a5",
+  "verifier_sha256": "f9ca6572646e9238450b426cd80ee83bf633604cfe5368cf94cd4030b9aef29d",
+  "file": {
+    "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/source-followup-011/compiled-method-owner-qualified/80aa2c97_ref-80800861_type-10_subtype-00.bin",
+    "bytes": 9068,
+    "sha256": "ea673e6398c8b906e1c856195802ecdf4bfaf463770b782e823fd17a15ace204"
+  },
+  "limits": "No child traversal, method evaluation, runtime/visual/damage acceptance or native type inferred from file size."
+}

@@ -1,0 +1,107 @@
+{
+  "id": "current-obligation-loader-actual-load033",
+  "created_unix": 1793578668,
+  "change": "Explicit presentation fields/enum_values and three runtime cases collections only; each current row own relation is read. Recursive historical snapshot/result traversal removed. Actor/equipment input paths added; strict existing-case, canonical-case, duplicate-current and no-status-transfer checks retained.",
+  "loader_path": "infrastructure/current_obligation_relations.py",
+  "before_sha256": "eee2b24e69f112dc471438e567bccb259caef3bfa21ff1e6a0447d90cc4ebea3",
+  "after_sha256": "5da00065ed1d15030bc9ef8c63608b030619a019b9be5a410c780dee1b02bc77",
+  "old_recursive_loader_actual_refusal": "duplicate obligation metadata: presentation::SequenceSensorState.Marker=255",
+  "archived_duplicate": {
+    "current_path": "presentation/inventory.json#/enum_values/124",
+    "current_review": "root-marker255-visible-stop782",
+    "retained_old_path": "presentation/inventory.json#/enum_values/124/prior_assessment_before415",
+    "retained_old_review": "root-current-obligation-reconciliation451",
+    "archived_bytes_not_edited": true
+  },
+  "metadata_inputs": [
+    {
+      "path": "presentation/inventory.json",
+      "sha256": "4d30bb1c00449cbf9e64e2ada658d2dced6fd32eebab3ace890db26f71b3d071"
+    },
+    {
+      "path": "presentation/runtime-semantic-cases.json",
+      "sha256": "6d17f322f086dcd1bd13dc71f5f665eb0fcb166a08c6d49a156588bb1a6e8753"
+    },
+    {
+      "path": "actors/runtime-semantic-cases.json",
+      "sha256": "a2b3cd0bc9c9b0bbc6a8de4ad4a263c3efa013ca7fc8be85e32c1fa1ab7da91d"
+    },
+    {
+      "path": "equipment/runtime-semantic-cases.json",
+      "sha256": "b374c5f0cef0bc5f680ddf81cf8a735194abfa237c8a26e7f4c3baae05b3f56b"
+    }
+  ],
+  "loaded_relation_count": 18,
+  "new031_032_relation_count": 6,
+  "count_definition": "Counts unique current-row current_obligation_relation case_id entries loaded from the explicit owner collections after strict case/canonical-case/no-status-transfer checks. Not pending_case_rows, completed native cases or experiments.",
+  "actual_added_links": [
+    {
+      "case_id": "actors::runtime.f2.enabled_same_generation_retention",
+      "canonical_case": "actors::runtime.f2.enabled_warm_retention_visible",
+      "historical_master_status_held": "not-run",
+      "canonical_master_status_held": "verified-observational",
+      "metadata_source": "actors/runtime-semantic-cases.json#/cases/9",
+      "recognized_by_unchanged_historical_or_unlabelled_predicate": false
+    },
+    {
+      "case_id": "actors::runtime.f2.body_cohort_half_unresolved",
+      "canonical_case": "actors::runtime.f2.body_ordinary_hit_sensitivity",
+      "historical_master_status_held": "not-run",
+      "canonical_master_status_held": "verified-observational",
+      "metadata_source": "actors/runtime-semantic-cases.json#/cases/8",
+      "recognized_by_unchanged_historical_or_unlabelled_predicate": true
+    },
+    {
+      "case_id": "equipment::equipment.native.item.dye_color.level2_attempt",
+      "canonical_case": "equipment::equipment.native.item.dye_color.roster",
+      "historical_master_status_held": "not-run",
+      "canonical_master_status_held": "verified-causal",
+      "metadata_source": "equipment/runtime-semantic-cases.json#/cases/13",
+      "recognized_by_unchanged_historical_or_unlabelled_predicate": true
+    },
+    {
+      "case_id": "equipment::equipment.native.item.dye_color.channel1_level20_attempt",
+      "canonical_case": "equipment::equipment.native.item.dye_color.roster",
+      "historical_master_status_held": "not-run",
+      "canonical_master_status_held": "verified-causal",
+      "metadata_source": "equipment/runtime-semantic-cases.json#/cases/17",
+      "recognized_by_unchanged_historical_or_unlabelled_predicate": true
+    },
+    {
+      "case_id": "equipment::equipment.native.item.dye_channel.roster",
+      "canonical_case": "equipment::sym_641f471225a8d6e8d370a0e0",
+      "historical_master_status_held": "inconclusive",
+      "canonical_master_status_held": "verified-causal",
+      "metadata_source": "equipment/runtime-semantic-cases.json#/cases/58",
+      "recognized_by_unchanged_historical_or_unlabelled_predicate": true
+    },
+    {
+      "case_id": "equipment::equipment.native.item.dye_channel.db_routing_roster",
+      "canonical_case": "equipment::sym_641f471225a8d6e8d370a0e0",
+      "historical_master_status_held": "not-run",
+      "canonical_master_status_held": "verified-causal",
+      "metadata_source": "equipment/runtime-semantic-cases.json#/cases/83",
+      "recognized_by_unchanged_historical_or_unlabelled_predicate": true
+    }
+  ],
+  "master_case_count_held": 3235,
+  "master_case_ID_status_digest_before": "84d5edd9e4fe76785e39228dd4433ed0e17620af3e82cb929b2e892a22fc9074",
+  "master_case_ID_status_digest_after": "84d5edd9e4fe76785e39228dd4433ed0e17620af3e82cb929b2e892a22fc9074",
+  "master_file_sha256_held": "daf1f7ec3a1c30a792749c87f75b75e6ff9fa696607acfb80b073ff92fcd69ba",
+  "checks": {
+    "strict_ID_duplicate_and_no_status_transfer_guards_retained": true,
+    "six_actual_expected_links_loaded": true,
+    "only_current_row_metadata_loaded": true,
+    "old_recursive_archived_duplicate_refusal_reproduced": true,
+    "Marker415_current_relation_used_and451_archive_untouched": true,
+    "master_case_IDs_and_statuses_deep_equal": true,
+    "annotated_view_preserves_original_case": true,
+    "master_file_bytes_unchanged": true,
+    "aggregate_rebuild_run": false
+  },
+  "limits": [
+    "Family pending_case_rows still includes historical attempts by design; no row removed or status promoted.",
+    "The unchanged historical_or_unlabelled predicate recognizes five032 historical_* labels;031 earlier_* relation loads and annotates but is not relabelled or reclassified by this change.",
+    "Root owns aggregate refresh. Historical recipient/material/notification/hot-update/optional-clear questions are not inferred solved."
+  ]
+}

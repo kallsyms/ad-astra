@@ -1,0 +1,60 @@
+{
+  "id": "P38-current-source-bridge781",
+  "created_unix": 1793577954.0452778,
+  "frozen_binary_sha256": "79ca76a41a997116b90ff7e430ee68dc88f07190fa81f6fbf26a8838624a689c",
+  "changes": [
+    {
+      "current": {
+        "path": "v2/internal/bap/sensor_commands.go",
+        "bytes": 4210,
+        "sha256": "312789635fd16ece10c3082593411082714735fb63a56a953a778a9983ea0105"
+      },
+      "served_source": "epyc2:/tmp/d1-marker255-stop624/source/v2/internal/bap/sensor_commands.go",
+      "served_sha256": "e9965dc0f4515725853e63bf4873deab81c0e1aab6a5c92df217ea5c426959a6",
+      "proof": "Only PerformanceSensorState comment replacement; inverse of shown diff is byte-exact for entire file. SequenceSensorState executable and comments unchanged.",
+      "diff": "--- served627\n+++ current\n@@ -57,8 +57,9 @@\n }\n \n // PerformanceSensorState is family40/schema80800556. Absent fields retain\n-// existing state; an explicit empty Arguments vector clears it. Lighting and\n-// animation updates commonly change arguments without restarting the task.\n+// existing state; an explicit empty Arguments vector clears it. Native\n+// 0021e664 emits pairs through AI policy input84 outside the newer-Generation\n+// Task branch; this does not establish their graph or rendered effects.\n // Guardian captures append argument pairs while retaining earlier pairs.\n // These are server-published commands, not client completion callbacks or a\n // recovered duration table; neither hash in PerformanceArgument has a proven role.\n"
+    },
+    {
+      "current": {
+        "path": "tools/visual_semantics_probe_test.go.tmpl",
+        "bytes": 8616,
+        "sha256": "c140335ee0f667c988a170677f0ebbce7165dc9071b60d6e40027577020d70cd"
+      },
+      "served_input": "epyc2:/tmp/d1-marker255-stop624/input/visual_semantics_probe_test.go.tmpl",
+      "served_sha256": "90cb6282d0e61dc8a662c5919308cc04a255605d8fb2b62c5f52a7d503da97bf",
+      "proof": "Only one generic test outer context budget5\u219230seconds. Exact one-line inverse reproduces old template; not a production change.",
+      "diff": "--- served627\n+++ current\n@@ -123,7 +123,7 @@\n \t}\n \tcommand := commands[0]\n \tbaseline := visualProbeBaseline{Session: session, Core: core, Activity: activity, Current: *session.towerBubble.current}\n-\touter, stop := context.WithTimeout(t.Context(), 5*time.Second)\n+\touter, stop := context.WithTimeout(t.Context(), 30*time.Second)\n \tdefer stop()\n \tdone := make(chan error, 1)\n \t// Deliver a normal control first, including cold catalogue preparation.\n"
+    }
+  ],
+  "held_current_pins": [
+    {
+      "path": "v2/internal/bap/mission_world_publication.go",
+      "bytes": 5746,
+      "sha256": "b1c1a4f000d05b7a4be7cbc583fa0cd0570b4ff7337617883106ed3db4cd7250"
+    },
+    {
+      "path": "v2/internal/bap/buried_city.go",
+      "bytes": 13504,
+      "sha256": "0cf8f1caf2c57e4467ee71c123f9f1d97c6e3bf871f8d9286eec1d121d35c81a"
+    },
+    {
+      "path": "tools/visual_semantics_probe.go.tmpl",
+      "bytes": 18232,
+      "sha256": "9e6e974d4b77eab3c77af795127fbdf94934ff8b055e9bd33f693dac359042fe"
+    },
+    {
+      "path": "tools/package_sequence_graph.py",
+      "bytes": 12377,
+      "sha256": "74431f8f75647d4752bf3c4cf7f59a74e03330409589bdf41f49b54312eb4c8c"
+    },
+    {
+      "path": "tools/client_error_catalog.py",
+      "bytes": 15230,
+      "sha256": "9f705c0da0e198b21242c0dfa24d2b23377a3ae5d2764fbe4819ae4d58bbda85"
+    }
+  ],
+  "limits": [
+    "Runtime and627 checks remain tied to frozen624 render/source, not rebranded as execution of later current test bytes.",
+    "No source edits, rebuild, tests or owner-grade changes required by this mechanical bridge."
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "id": "ENV-activity-index-producers046",
+  "status": "proposal only; root review pending; no owner/ledger/master edit",
+  "rows": [
+    {
+      "case_id": "environment::ENV.FIELD.ActivityGlobalDefinition.ActivityIndex",
+      "source_id": "sym_aa8ded9a4241be4d9fd84756",
+      "owner_pointer": "/production_fields/90",
+      "proposed_status": "verified-observational",
+      "proposed_scope": "ActivityIndex is the declared Activity-node short ID copied by the real State constructor to the two separate S01 outputs ActiveActivityIndex and Descriptor.ResolvedIndex. Authored Restoration163 and original S01/frame165 join the qualified role1 connection operand and existing world/Results context. An offline sole163\u2192272 producer change modifies only these two S01 fields; it is not a live alternative activity admission or separate target-field acceptance."
+    },
+    {
+      "case_id": "environment::ENV.FIELD.singleFilmGlobal.ActivityIndex",
+      "source_id": "sym_0221c5c9848aceaefc5f4890",
+      "owner_pointer": "/production_fields/242",
+      "proposed_status": "verified-observational",
+      "proposed_scope": "The authored single-film ActivityIndex is copied unchanged by singleFilmCinematic.definition to ActivityGlobalDefinition.ActivityIndex and then to separate S01Active/Descriptor outputs. HeroReturn203 declaration, real constructors and original S01/frame167 match203 in the previously-qualified playback fixture. Offline203\u2192163 changes only the definition index and its two downstream S01 fields; no isolated film selector or ordinary203 C06 claim."
+    }
+  ],
+  "execution": {
+    "test": "TestEnvironmentActivityIndexProducers046",
+    "passed": true,
+    "BAP_seconds": 0.385,
+    "real_methods": [
+      "activityGlobalDefinition",
+      "singleFilmCinematic.definition",
+      "ActivityGlobalDefinition.State",
+      "GlobalActivityState.Marshal",
+      "ParseGlobalActivityState",
+      "ParseSelectedAccountResponse"
+    ],
+    "offline_counterfactuals": [
+      "Restoration declaration163\u2192272 with all other definition/input fields held; only S01Active/Descriptor index changed.",
+      "HeroReturn single-film declaration203\u2192163 with all other authored inputs held; only definition.ActivityIndex changed and its two downstream S01 index fields."
+    ],
+    "counterfactuals_never_registered_admitted_or_sent": true,
+    "complete_native_schema_decode": "native-decode046.json;4emitted+3original full S01 records, all bit extents and zero padding passed",
+    "Go_slot_released": true
+  },
+  "retained_join": {
+    "Restoration": "Original world-clock026 frame165 S01Active/Descriptor163, preceding actual role1 request236 descriptor163/-1; root327 exact native installedActive\u2192role1 operand and root278 world/Results endpoint.",
+    "Dread": "Original Source042 frame135 S01Active/Descriptor272; node272/be2a2b4d card and living Current8 are reviewed326/324 context. This is supporting distinct node identity, no new standalone ordinary272 constructor admission.",
+    "HeroReturn": "Original cinematic203-runtime028 frame167 S01Active/Descriptor203; root233/238/255 playback and source037 declaration/adapter context retained.",
+    "qualified_recipient": "../active-activity-index045/proposal045.json root327; input C06 role326 remains separate.",
+    "originals": [
+      "captures/rpcs3/analysis/20261031-visual-semantics-world-interval026/control100-023.png",
+      "captures/rpcs3/analysis/20261030-initial-load016/cinematic203-playing016.png"
+    ]
+  },
+  "source_hashes": {
+    "v2/internal/bap/activity_global_definition.go": "c0aee94a205ce90013492cee0785ece936c60eb97c8ee633232b6d8c4482db21",
+    "v2/internal/bap/global_activity_state.go": "d714adeab5fbfa0770f8aed451d45dbf70b5b29e03bd6e5ce91ce5dd89412edb",
+    "v2/internal/bap/single_film_cinematic.go": "d6f9c835b64c2b67a5d0950abc7b6b37d1fe53e13f249a70e33cc6a95ab53b22",
+    "v2/internal/bap/hero_return.go": "0d9095b40937b5ec6f1735cb6d3e55e12166f116e31027c307e61b3ffb33f72e",
+    "v2/internal/bap/activity_definitions.go": "eb183384517376d63d693170c11a593b167caed8c4e94f12730d5279d537284f"
+  },
+  "native_decode_tools": {
+    "root": "epyc2:/tmp/d1-visual-semantics-20261026/environment-cinematic203-source/tools",
+    "offline_schema_record.py": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb",
+    "decode_bap_schema_bits.py": "b8f5bc2a7f3701f8cc2cde7ce2a2172d552c30e09ba7ecc2a273e435c48cf3ad",
+    "verify_bubble_roundtrip.py": "adaec90f208c5272ff8f168c1a194677f3f3ceaf7ed08b416d640e2f08f46043",
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8"
+  },
+  "source_stage": "source-input046.json: latest previously-qualified production base/overlay, five target files independently hash-matched current; one virtual witness only and six private exclusions retained; previous API virtual fixture excluded.",
+  "evidence": [
+    "witness046_test.go.txt",
+    "witness046.json",
+    "go-test046.log",
+    "decode046.py",
+    "native-decode046.json",
+    "source-input046.json",
+    "../active-activity-index045/source-output-join045.json",
+    "../activity-indices044/activity-node-identities044.json",
+    "../single-film-authored-inputs-result037.json",
+    "../cinematic203-result028.json",
+    "../world-clock-interval-result026.json"
+  ],
+  "limits": [
+    "Only two exact producer roles. No target S01Descriptor role acceptance, Active/Descriptor alias, new per-value row, isolated visual counterfactual or arbitrary activity/film coverage.",
+    "New execution is offline: real constructors/codec and static native-schema decoding, not a new live client, readiness/world load/role1 branch execution or full-record equivalence. Fixed input time1700000000 and default CharacterGlobals differ from original live records; only exact selected index members are joined.",
+    "The sole-index offline counterfactuals intentionally retain the original surrounding activity metadata; they are never launched and do not establish that mismatched activity-node bodies are valid admission fixtures.",
+    "Retained Restoration syntheticPhase7/time experiment limits and Dread coldInsertion8/Startupnil/intro suppression remain. No earned checkpoint, completion/rewards or TIME causality attributed to ActivityIndex.",
+    "Retained HeroReturn203 required private entry normalization and owned participant-vector normalization. No ordinary203 C06 interpretation, selector-alone playback sufficiency or participant/vector/phase namespace claim.",
+    "Root327 readiness/prior-primary-state6 and unexecuted guard-negative limits remain. Values163/203/272 are Activity-node IDs, not slice ordinals, map indices, package root ordinals or content hashes."
+  ],
+  "runtime": "All ENV native/containers remain closed; no build/GPU job; Go witness finished/released."
+}

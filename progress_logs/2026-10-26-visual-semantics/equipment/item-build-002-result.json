@@ -1,0 +1,33 @@
+{
+  "phase": "private reusable equipment item server build",
+  "baseline_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "production_variant_build_number": 2,
+  "maximum_production_variant_builds": 2,
+  "fixture_files": {
+    "v2/internal/bap/visual_semantics_equipment_item_fixture.go": "602512d0d5919dfc674b0e963ba0b29aa2467d4ecce49903e8da94b5d14251a6",
+    "v2/internal/bap/visual_semantics_equipment_item_fixture_test.go": "caeb285bda7c45b0ed9f40961672f0d382553ff25d86e28b96328dee23b10c19",
+    "v2/internal/bap/visual_semantics_equipment_lock_fixture.go": "0bcd99b0c97d57d8a047772bcc53eef90bcf049225c6c9677b40c4983cb53197",
+    "v2/internal/bap/visual_semantics_equipment_lock_fixture_test.go": "4d87ba431a20c50ee67b12599442029a4dc653df1751c4d777338e19a3cd0e43",
+    "v2/internal/bap/visual_semantics_probe_fixture.go": "c58ecb6f8bf590c36b419f825b626d6ae26cb8fec732bbbef00a1faf1b6b7404",
+    "v2/internal/bap/visual_semantics_probe_fixture_test.go": "913c529717481fb20767d3ebaa22e923c578fb4fb3633fa0bd9fd98c98296df4",
+    "v2/internal/bap/server.go": "82a3a1308ef307d2309c20b110d40b3529c8711de83315ef014912479e8b486c"
+  },
+  "GOMAXPROCS": 2,
+  "focused_tests": "11 private guard/codec/commit/publication/transfer/quantity tests passed;equipment-item-tests-002.log",
+  "isolation": "existing private lock-source only;no production flags/API/main serving source edits",
+  "started_unix": 1793064610.9475584,
+  "private_fixture_manifest_sha256": "b37fcc24182d4d3cd984de5eac0ca5e7fb66abd5b125e9358d6a403a9fa2566f",
+  "command": [
+    "go",
+    "build",
+    "-p",
+    "2",
+    "-o",
+    "/home/nickgregory/d1-visual-semantics-20261026/equipment/bin/d1-v2-server-item-probe",
+    "./v2/cmd/d1-v2-server"
+  ],
+  "exit_code": 0,
+  "finished_unix": 1793064619.4309604,
+  "binary_sha256": "f40c003a0daf440e32fcbfad958cab11d549bf76e6755e0f4b7ddf81a8fc0333",
+  "binary_bytes": 162612133
+}

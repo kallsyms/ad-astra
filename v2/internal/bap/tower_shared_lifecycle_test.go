@@ -39,12 +39,12 @@ func TestSharedTowerGuestCommitInitializesOnlyItsFreshScene(t *testing.T) {
 	room := &towerInstance{world: host, host: host, managed: true, state: initialSelectedAccountMembership(hostJoin), members: map[*Session]bool{host: true}, streams: map[*Session]int{host: 0}}
 	board := initialActivityScoreboard([20]uint64{101}, true)
 	*(*(*board.Players)[0].Statistics)[0] = 17
-	*(*board.Totals)[0] = 29
+	*(*board.Unknown43D4)[0] = 29
 	board.ClockReference = &ActivityClockReference{Ticks: 123, WorldID: resourcePointer(uint64(456))}
 	room.scoreboard = &board
 	observed := initialPlayerSensorState(101)
 	observed.Core.ContentOrdinal = 7
-	observed.Level = 31
+	observed.LevelMetric = 31
 	room.playerSense[0] = &towerPlayerSense{Sequence: 81, State: observed}
 	hostSense := room.playerSense[0]
 	for generation := range 2 {
@@ -88,7 +88,7 @@ func TestSharedTowerGuestCommitInitializesOnlyItsFreshScene(t *testing.T) {
 						t.Fatal(err)
 					}
 					scoreboard, reset, err := parseActivityScoreboard(records[StorySensorKey{0x40aebf90, 15, 0}])
-					if err != nil || !reset || scoreboard.Players == nil || len(*scoreboard.Players) != 2 || *(*(*scoreboard.Players)[0].Statistics)[0] != 17 || scoreboard.Totals == nil || *(*scoreboard.Totals)[0] != 29 || scoreboard.ClockReference == nil || *scoreboard.ClockReference.WorldID != 456 {
+					if err != nil || !reset || scoreboard.Players == nil || len(*scoreboard.Players) != 2 || *(*(*scoreboard.Players)[0].Statistics)[0] != 17 || scoreboard.Unknown43D4 == nil || *(*scoreboard.Unknown43D4)[0] != 29 || scoreboard.ClockReference == nil || *scoreboard.ClockReference.WorldID != 456 {
 						t.Fatal("guest scene reset retained room scoreboard", err)
 					}
 					for slot, key := range []uint64{101, 202} {
@@ -96,7 +96,7 @@ func TestSharedTowerGuestCommitInitializesOnlyItsFreshScene(t *testing.T) {
 						if err != nil || player.Authority == nil || player.Authority.CharacterKey != key {
 							t.Fatal("guest scene lost shared player identity", err)
 						}
-						if slot == 0 && (player.Authority.Core.ContentOrdinal != 7 || player.Authority.Level != 31) {
+						if slot == 0 && (player.Authority.Core.ContentOrdinal != 7 || player.Authority.LevelMetric != 31) {
 							t.Fatal("guest scene lost host observations")
 						}
 					}
@@ -149,13 +149,14 @@ func TestSharedTowerJoinPublishesRoomStateAndDuplicateRetainsLifetime(t *testing
 
 	host.towerBubble.active = true
 	host.towerBubble.epoch = 253
-	hostJoin := SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: 101}}
-	guestJoin := SelectedAccountJoin{ServiceToken: 777, Identity: SelectedAccountJoinIdentity{CharacterKey: 202}}
+	hostJoin := SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: 101, HardwareID: [8]byte{1}}}
+	guestJoin := SelectedAccountJoin{ServiceToken: 777, Identity: SelectedAccountJoinIdentity{CharacterKey: 202, HardwareID: [8]byte{2}},
+		Profile: SelectedAccountJoinProfile{Unknown00: resourcePointer(uint8(2)), HardwareID: resourcePointer(hostJoin.Identity.HardwareID)}}
 	room := &towerInstance{world: host, host: host, members: map[*Session]bool{host: true}, streams: map[*Session]int{host: 0}, state: initialSelectedAccountMembership(hostJoin)}
 	board := initialActivityScoreboard([20]uint64{101, 202}, true)
 	*(*(*board.Players)[0].Statistics)[0] = 17
 	*(*(*board.Players)[1].Statistics)[0] = 41
-	*(*board.Totals)[0] = 58
+	*(*board.Unknown43D4)[0] = 58
 	board.ClockReference = &ActivityClockReference{Ticks: 123, WorldID: resourcePointer(uint64(456))}
 	room.scoreboard = &board
 	room.clock = sensorClockState{Sequence: 1234}
@@ -232,7 +233,7 @@ func TestSharedTowerJoinPublishesRoomStateAndDuplicateRetainsLifetime(t *testing
 							t.Fatal("lost room-owned character statistics")
 						}
 					}
-					if got.Totals == nil || *(*got.Totals)[0] != 58 || got.ClockReference == nil || *got.ClockReference.WorldID != 456 {
+					if got.Unknown43D4 == nil || *(*got.Unknown43D4)[0] != 58 || got.ClockReference == nil || *got.ClockReference.WorldID != 456 {
 						t.Fatal("guest replaced room scoreboard reference/totals")
 					}
 				}
@@ -259,7 +260,7 @@ func TestSharedTowerJoinPublishesRoomStateAndDuplicateRetainsLifetime(t *testing
 		t.Fatal(err)
 	}
 	got, _, err := parseActivityScoreboard(record)
-	if err != nil || len(*got.Players) != 1 || *(*got.Players)[0].CharacterKey != 202 || *(*(*got.Players)[0].Statistics)[0] != 41 || *(*got.Totals)[0] != 58 {
+	if err != nil || len(*got.Players) != 1 || *(*got.Players)[0].CharacterKey != 202 || *(*(*got.Players)[0].Statistics)[0] != 41 || *(*got.Unknown43D4)[0] != 58 {
 		t.Fatal("host replacement lost room-owned state", err)
 	}
 }
@@ -273,17 +274,17 @@ func TestSharedTowerOwnsTypedHostAdmissionBeyondSessionReplacement(t *testing.T)
 		t.Fatal(err)
 	}
 	board := initialActivityScoreboard([20]uint64{123}, true)
-	*(*board.Totals)[0] = 27
+	*(*board.Unknown43D4)[0] = 27
 	core := &selectedAccountCore{Definition: definition, Join: SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: 123}}, MissionAuthority: map[StorySensorKey]missionSensorState{{0x40aebf90, 15, 0}: board}}
 	stream := &Session{role: "activity", server: &Server{Registry: registry, SharedTower: true}, sharedTower: room, sharedTowerMain: host, selectedCore: core}
 	stream.observeSharedTower(SelectedAccountResponse{RowKind: SASensorAuthUpdate})
-	if room.scoreboard == nil || *(*room.scoreboard.Totals)[0] != 27 {
+	if room.scoreboard == nil || *(*room.scoreboard.Unknown43D4)[0] != 27 {
 		t.Fatal("room did not acquire typed host admission")
 	}
 	// A later snapshot or host replacement cannot reinitialize the room.
 	core.MissionAuthority = nil
 	stream.observeSharedTower(SelectedAccountResponse{RowKind: SASensorAuthUpdate})
-	if *(*room.scoreboard.Totals)[0] != 27 {
+	if *(*room.scoreboard.Unknown43D4)[0] != 27 {
 		t.Fatal("repeated publication reset scoreboard")
 	}
 }

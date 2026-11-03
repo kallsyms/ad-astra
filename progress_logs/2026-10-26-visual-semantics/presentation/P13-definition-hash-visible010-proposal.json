@@ -1,0 +1,124 @@
+{
+  "canonical": "presentation::NewUserExperienceEntry.DefinitionHash",
+  "source_symbol": "sym_be9900c691bbf3998920c460",
+  "proposed_scope": "verified-observational, awaiting root review",
+  "finding": "Changing only DefinitionHash in the same typed request selects and visibly displays two distinct authored prompt definitions: Sparrow Training versus Now in Nav Mode. No Nav Mode or vehicle input was sent.",
+  "comparison": {
+    "authority_bytes": 712,
+    "only_different_offsets": [
+      48,
+      49,
+      50,
+      51
+    ],
+    "B_value": "bc9023a3",
+    "C_value": "79e819a8",
+    "counts_and_cursors": [
+      3,
+      3
+    ],
+    "all_companions_inactive_storage_second_vector_held": true,
+    "same_native_process_character_hardware": true,
+    "fresh_resource_generations": [
+      469377031,
+      2063212551
+    ],
+    "native_selected_tags": [
+      "80aa3e28",
+      "80aa3e2b"
+    ],
+    "native_selected_rows": [
+      0,
+      0
+    ]
+  },
+  "controls": "Same healthy PID52, account, character and hardware; separate fresh main/activity lifetimes and resource generations. C fixture is a direct read-only SQL backup of B with no extra profile/gameplay edits. The held flag word0x410 has both target gate bits16/18 clear; UI eligibility is enabled. Only the initializer hash literal changes; ordinary clocks, lighting and fresh-lifetime cofactors remain disclosed.",
+  "content_ids_separate": [
+    {
+      "public_id": "bc9023a3",
+      "static_tag": "80aa3e28",
+      "title": "Sparrow Training",
+      "asset_sha256": "d560f8148e6f6118a5bfe020af7ff08277348e47881b34d0d100e9ccec2dd80f"
+    },
+    {
+      "public_id": "79e819a8",
+      "static_tag": "80aa3e2b",
+      "title": "Now in Nav Mode",
+      "asset_sha256": "f615c89db015db73824e80c7b9fe983211952aa6757526552c0b1445eb59c097"
+    }
+  ],
+  "source_difference": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P13-f39-gating004/B-to-C-DefinitionHash010.diff",
+    "size": 858,
+    "sha256": "105d24617f5d7225154b6f154edeb600a3f9400e36415200a2399590035a1fe9"
+  },
+  "binary_pins": {
+    "B": "bd7bb716bf972fd0e862087f3f30690d7abf6726ddea618cded749abba5226fb",
+    "C": "67d4d8ec8541fe98cc6e5e9362cf563d4086dd88434a6b60da79ed5926f9f5b4"
+  },
+  "localized_text_proof": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P13-entries-visible007/localized-label-proof007.json",
+    "size": 3490,
+    "sha256": "bd46f450693f14c20ac2f3aae2c029540f2cf8f8f19f7d8e2adbe7fff7f3aa77"
+  },
+  "originals": [
+    {
+      "local_review_path": ".d1/runlogs/P13-f39-gating004/B-inworld002.png",
+      "sha256": "15c1d75bb6ddf8f607306480bec627acf937e09c3b69c0905f3f14ed69eb8a37",
+      "size": 1029212
+    },
+    {
+      "local_review_path": ".d1/runlogs/P13-f39-gating004/C-inworld002.png",
+      "sha256": "5dce05b4e1aa53c8805f9fb92d69942b8792a1419960db9a441054d5ff3702ff",
+      "size": 994114
+    }
+  ],
+  "limits": [
+    "The field selects content definitions. These IDs are not new named enum members, and the displayed caption does not prove actual Nav Mode or Sparrow state.",
+    "No A/B/A, vehicle summon, earned progress or completion claim. Other command/child fields are not promoted.",
+    "Prior root260 and later automatic/blocked Your Subclass histories remain preserved.",
+    "Original video/native/wire snapshots are retained; bounded batch archival follows without stopping the healthy client."
+  ],
+  "evidence": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P13-definition-hash-visible010/B-membership007.json",
+      "size": 925,
+      "sha256": "6186533b6b83d9918049a232ff241c32134070cbd0ea349a30ebabf3ec3e48a7"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P13-definition-hash-visible010/B-native010.json",
+      "size": 5520,
+      "sha256": "d6a111998f417f7549f484e835b871291d7693122a326bc77500877cf4ff69d9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P13-definition-hash-visible010/B-wire012.json",
+      "size": 82571,
+      "sha256": "80b861f9ab97db8dd64f40b7054ad7ed548d84faed586e3097608baf8090d72a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P13-definition-hash-visible010/C-membership010.json",
+      "size": 934,
+      "sha256": "04ecfe28d910cdb96d78fb4970ead5c772fc5fc5c3bbd415cdde429db605a39b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P13-definition-hash-visible010/C-native011.json",
+      "size": 5518,
+      "sha256": "489cfa15f0bf12582dc3fa184869e69a0c1e63c2da7b5aee9d44326c40b8ab99"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P13-definition-hash-visible010/C-wire012.json",
+      "size": 83059,
+      "sha256": "2f09425db88b5b38ca05f4d87029040b15dac02ca407323ae7a9178998745234"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P13-definition-hash-visible010/candidate-native009.json",
+      "size": 990,
+      "sha256": "7a53948817b10ab504443acfab2ae52d98b8a82bfa1b6608c57eafa8fdcc5ab0"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P13-definition-hash-visible010/complete-byte-comparison012.json",
+      "size": 480,
+      "sha256": "b2da564937641a181187d10796cbe4c08f28e432f7c8a77f7460daa0cf8ef6be"
+    }
+  ]
+}

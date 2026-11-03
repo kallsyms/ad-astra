@@ -1,0 +1,125 @@
+{
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--name",
+    "d1-patrol316-cpu",
+    "--network",
+    "none",
+    "--read-only",
+    "--cap-drop",
+    "ALL",
+    "--memory",
+    "512m",
+    "--cpus",
+    "1",
+    "--tmpfs",
+    "/tmp:rw,nosuid,nodev,size=32m",
+    "--mount",
+    "type=bind,src=/dev/shm/d1-patrol316-input,dst=/input,readonly",
+    "--mount",
+    "type=bind,src=/dev/shm/d1-candidate353-252/tools,dst=/run/tools,readonly",
+    "--mount",
+    "type=bind,src=/dev/shm/d1-candidate353-252/native/EBOOT.1.24.ca.elf,dst=/run/native.elf,readonly",
+    "-e",
+    "PATROL_TOOLS=/run/tools",
+    "-e",
+    "PATROL_NATIVE_ELF=/run/native.elf",
+    "-e",
+    "PATROL_ASSETS=/input/assets",
+    "-e",
+    "PYTHONPATH=/run/tools:/input/observers/actors/patrol-reference270",
+    "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+    "python3",
+    "-c",
+    "import subprocess,json,sys,os\nbase='/input/observers/actors/patrol-reference270'\ncommands=[['python3',base+'/test_patrol315.py']]+[['python3',base+'/'+name,'--help'] for name in ['call_patrol313.py','prepare_patrol314.py','read_patrol307.py','sample_patrol310.py','replay_patrol311.py','decode_patrol312.py']]\nresults=[]\nfor command in commands:\n p=subprocess.run(command,cwd=base,capture_output=True,text=True,timeout=15);results.append(dict(command=command,returncode=p.returncode,stdout=p.stdout,stderr=p.stderr))\n if p.returncode:print(json.dumps(dict(status='FAIL',checks=results)));raise SystemExit(1)\nprint(json.dumps(dict(status='PASS',checks=results)))\n"
+  ],
+  "start_unix": 1793673626.6488445,
+  "end_unix": 1793673630.236583,
+  "returncode": 0,
+  "result": {
+    "status": "PASS",
+    "checks": [
+      {
+        "command": [
+          "python3",
+          "/input/observers/actors/patrol-reference270/test_patrol315.py"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "test_complete_finite_A_B_A2 (__main__.CallerControls) ... ok\ntest_known_nonwrite_has_nothing_to_restore (__main__.CallerControls) ... ok\ntest_later_image_failure_restores_only_after_known_qualified_B (__main__.CallerControls) ... ok\ntest_stop_marker_failure_still_finishes_owned_sampler_and_recorder (__main__.CallerControls) ... ok\ntest_uncertain_submission_or_postwritten_failures_never_restore (__main__.CallerControls) ... ok\ntest_actual_controller_definition_view (__main__.SourceControls) ... ok\ntest_actual_definition_and_runtime_namespaces_differ (__main__.SourceControls) ... ok\ntest_exact_order_missing_bytes_and_width_are_not_fabricated (__main__.SourceControls) ... ok\ntest_native_whole_outputs_hold_every_other_field (__main__.SourceControls) ... ok\ntest_nonzero_native_padding_refuses (__main__.SourceControls) ... ok\ntest_wrong_resource_sparse_absence_and_wrong_step_refuse (__main__.SourceControls) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 2.752s\n\nOK\n"
+      },
+      {
+        "command": [
+          "python3",
+          "/input/observers/actors/patrol-reference270/call_patrol313.py",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: call_patrol313.py [-h] --root ROOT --proof PROOF --view VIEW --tools\n                         TOOLS --run-id RUN_ID\n\nOne fixed-generation Patrol.Reference A/B/A2 prompt observation. No movement,\nattack or interaction is sent. The controller owner first reviews the actual\nGet Mission original and native full terminal/player binding.\n\noptions:\n  -h, --help       show this help message and exit\n  --root ROOT\n  --proof PROOF\n  --view VIEW\n  --tools TOOLS\n  --run-id RUN_ID\n",
+        "stderr": ""
+      },
+      {
+        "command": [
+          "python3",
+          "/input/observers/actors/patrol-reference270/prepare_patrol314.py",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: prepare_patrol314.py [-h] --root ROOT --tools TOOLS --native-elf\n                            NATIVE_ELF --source-receipt SOURCE_RECEIPT --trace\n                            TRACE --host-observation HOST_OBSERVATION --client\n                            CLIENT --server SERVER --container-observation\n                            CONTAINER_OBSERVATION --pid PID --start START\n                            --guardian GUARDIAN --character CHARACTER\n\nPrepare the exact deployed Patrol97 scope and an unreviewed prompt view.\n\noptions:\n  -h, --help            show this help message and exit\n  --root ROOT\n  --tools TOOLS\n  --native-elf NATIVE_ELF\n  --source-receipt SOURCE_RECEIPT\n  --trace TRACE\n  --host-observation HOST_OBSERVATION\n  --client CLIENT\n  --server SERVER\n  --container-observation CONTAINER_OBSERVATION\n  --pid PID\n  --start START\n  --guardian GUARDIAN\n  --character CHARACTER\n",
+        "stderr": ""
+      },
+      {
+        "command": [
+          "python3",
+          "/input/observers/actors/patrol-reference270/read_patrol307.py",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: read_patrol307.py [-h] --tools TOOLS --pid PID --start START --guardian\n                         GUARDIAN --character CHARACTER --binding BINDING\n                         --output OUTPUT\n                         {prepare,sample}\n\nOne owned Steppes terminal/filter read with ordered raw address journals.\n\npositional arguments:\n  {prepare,sample}\n\noptions:\n  -h, --help            show this help message and exit\n  --tools TOOLS\n  --pid PID\n  --start START\n  --guardian GUARDIAN\n  --character CHARACTER\n  --binding BINDING\n  --output OUTPUT\n",
+        "stderr": ""
+      },
+      {
+        "command": [
+          "python3",
+          "/input/observers/actors/patrol-reference270/sample_patrol310.py",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: sample_patrol310.py [-h] --binding BINDING --output OUTPUT\n                           [--seconds SECONDS]\n\nBounded read-only Patrol97 sampling, with all actual ordered read journals.\n\noptions:\n  -h, --help         show this help message and exit\n  --binding BINDING\n  --output OUTPUT\n  --seconds SECONDS\n",
+        "stderr": ""
+      },
+      {
+        "command": [
+          "python3",
+          "/input/observers/actors/patrol-reference270/replay_patrol311.py",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: replay_patrol311.py [-h] --sample SAMPLE --binding BINDING --tools\n                           TOOLS --output OUTPUT\n\nReplay only actual ordered controller and interface/cache substages.\n\noptions:\n  -h, --help         show this help message and exit\n  --sample SAMPLE\n  --binding BINDING\n  --tools TOOLS\n  --output OUTPUT\n",
+        "stderr": ""
+      },
+      {
+        "command": [
+          "python3",
+          "/input/observers/actors/patrol-reference270/decode_patrol312.py",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: decode_patrol312.py [-h] --input INPUT --elf ELF --output OUTPUT\n\nFull native F4 authority/Patrol.Reference decode and original S05 join.\n\noptions:\n  -h, --help       show this help message and exit\n  --input INPUT\n  --elf ELF\n  --output OUTPUT\n",
+        "stderr": ""
+      }
+    ]
+  },
+  "stderr": "",
+  "metadata_only_input_readability_correction": [
+    {
+      "path": "observers/actors/patrol-reference270/retained/focused308-whole.json",
+      "before_mode": "0o600",
+      "after_mode": "0o644",
+      "sha256": "83faecf10a1de5728afb3ebc1430319b146bb76197a5baf10dfeadcac7ab59c4"
+    }
+  ],
+  "failed316_sha256": "7692c2827dd959244708a6b17ff74da9ff890fad9fd4406e171c792a6c46bb8c"
+}

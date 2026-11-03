@@ -64,12 +64,12 @@ func TestMissionGroupPrimaryRefreshRetainsOwnGuestPlayerFeedback(t *testing.T) {
 			retained := initialPlayerSensorState(77)
 			retained.ObjectTokens, retained.Unknown44 = []uint32{9, 10}, 1
 			host := initialPlayerSensorState(88)
-			host.Level = 4.5
+			host.LevelMetric = 4.5
 			core.MissionAuthority[guestKey] = missionPlayerState{retained}
 			core.MissionAuthority[hostKey] = missionPlayerState{host}
 			observed := initialPlayerSensorState(0)
 			observed.Core = PlayerCore{ContentOrdinal: core.Definition.InitialInsertion >> 3, DefinitionHash: EmptyDefinitionHash, Unknown08: true, Unknown09: true, Unknown0A: true}
-			observed.Level, observed.Adjustments = 17.5, []PlayerAdjustment{{Unknown00: 3, Unknown04: 7}}
+			observed.LevelMetric, observed.Adjustments = 17.5, []PlayerAdjustment{{Unknown00: 3, Unknown04: 7}}
 			observed.Unknown38, observed.Unknown39, observed.Unknown3A = true, false, true
 			observed.ObjectTokens = []uint32{999} // Sensed ownership fields cannot replace authority.
 			if _, err := s.destinationCoreSensorFeedback(destinationPlayerObservation(t, req, guestKey, observed)); err != nil {
@@ -87,14 +87,14 @@ func TestMissionGroupPrimaryRefreshRetainsOwnGuestPlayerFeedback(t *testing.T) {
 			if err != nil || player.Authority == nil {
 				t.Fatal("guest player omitted from refresh", err)
 			}
-			if player.Reset || player.Sense != nil || player.Authority.CharacterKey != 77 || player.Authority.Core != observed.Core || player.Authority.Level != observed.Level || !reflect.DeepEqual(player.Authority.Adjustments, observed.Adjustments) || player.Authority.Unknown38 != observed.Unknown38 || player.Authority.Unknown39 != observed.Unknown39 || player.Authority.Unknown3A != observed.Unknown3A {
+			if player.Reset || player.Sense != nil || player.Authority.CharacterKey != 77 || player.Authority.Core != observed.Core || player.Authority.LevelMetric != observed.LevelMetric || !reflect.DeepEqual(player.Authority.Adjustments, observed.Adjustments) || player.Authority.Unknown38 != observed.Unknown38 || player.Authority.Unknown39 != observed.Unknown39 || player.Authority.Unknown3A != observed.Unknown3A {
 				t.Fatal("refresh lost the guest's Ready/Started or live shared fields")
 			}
 			if !reflect.DeepEqual(player.Authority.ObjectTokens, retained.ObjectTokens) || player.Authority.Unknown44 != retained.Unknown44 {
 				t.Fatal("sensed fields replaced guest-owned authoritative state")
 			}
 			other, err := parsePlayerSensorRecord(records[hostKey])
-			if err != nil || other.Authority == nil || other.Authority.CharacterKey != 88 || other.Authority.Core != host.Core || other.Authority.Level != host.Level {
+			if err != nil || other.Authority == nil || other.Authority.CharacterKey != 88 || other.Authority.Core != host.Core || other.Authority.LevelMetric != host.LevelMetric {
 				t.Fatal("guest refresh overwrote the host's player slot", err)
 			}
 		})

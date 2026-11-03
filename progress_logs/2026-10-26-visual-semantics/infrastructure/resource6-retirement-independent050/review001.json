@@ -1,0 +1,108 @@
+{
+  "id": "resource6-old-lifetime-retirement-independent050",
+  "created_utc": "2026-11-01T07:51:41.382968+00:00",
+  "status": "independent source and focused-result review passed; no further retirement blocker identified in bounded paths",
+  "review_ownership": "Separate from actors general resource6 review and presentation implementation. No reviewer source edits, test suite, Go job or runtime control.",
+  "reviewed_baseline": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-resource6-source-diff048.json",
+    "bytes": 2812,
+    "sha256": "b0d71a5e2be91856e057abf245e612d39e414ffebac1db57d62e8f0c4d5b2fdb"
+  },
+  "reviewed_successor": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-resource6-source-diff050.json",
+    "bytes": 2859,
+    "sha256": "1a8213c653795029a53d04fc1b1e868178a441bf7d30ec2e13b3a34454943799"
+  },
+  "patch": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-resource6-capability-only050.patch",
+    "bytes": 147012,
+    "sha256": "4ec2f137dbcef76082812eee2bd92c89820f27f71833ca9c8236a62bcd049ebf"
+  },
+  "effective_input_manifest": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-resource6-production-input050.json",
+    "bytes": 461345,
+    "sha256": "2721ce540f330f1537b25a2588a29729dc969c3733ad72e5f3f556a638457fa4"
+  },
+  "all_ten_effective_source_hashes_match": true,
+  "concrete_finding": {
+    "before": "048 stored the full40-byte group identity in a resource6 scope. Legitimate C16 changes only the last8 ConnectionIdentity bytes of the same admitted activity. Departure recaptured the changed slot identity, so the old subscription no longer matched. Positive queued/update scope checks could also expire the otherwise valid admission.",
+    "source_boundary": "updateTowerIdentity parses the40-byte C03 structure, substitutes the admitted ConnectionIdentity only for validation, checks all other fields equal, then publishes the supplied new40-byte identity. The first32 bytes are hardware8 + opaque Unknown08[8] + account8 + character8; the final8 may rotate.",
+    "fix": "050 retains the stable first32 bytes while still requiring the live40-byte extent. Exact room, main ownership, activity Session pointer, slot, resourceJoinGeneration, account, character and main selection generation remain in the scope.",
+    "regression": "TestPeerDetailsC16NonceRotationThenOrdinaryLeave sends the actual normal C16 request through handleSharedTower, completes its membership writes, requires ordinary refresh to preserve the subscription, then requires ordinary guest departure to withdraw it.",
+    "baseline_test_claim": "Source-identified defect, confirmed by implementation owner. No separate pre-fix Go regression run by this reviewer is claimed."
+  },
+  "negative_and_replacement_paths": [
+    "Retiring-room capture precedes a.streams/a.admissions deletion and ignores Current/closed eligibility. Positive disclosure continues requiring live loaded Current24, room membership and nonretired room.",
+    "Activity generation reads occur after room.mu is released while tower ownership remains held. Retirement runs after towerMu/room.mu release, using copied old member tuples rather than generic main-pointer revocation.",
+    "Room retirement withdraws only subscriptions tied to that exact old room. Source main closure is owner-wide only after closed=true; character selection compares captured old character/generation.",
+    "C03 duplicate admission rejects a changed Identity/ServiceToken, activity-to-main binding is latched, and reconnect uses a new Session pointer even if the selection generation is reused. No normal bounded path found reusing the same exact activity/slot/generation as a fresh admission.",
+    "Delayed old departure/selection callbacks preserve distinct successor subscriptions; obsolete withdrawal is rejected by exact current subscription-pointer guard before encryption."
+  ],
+  "reservation_release_check": {
+    "source": "reusableTowerGroup zeroes40 bytes only when connected bit is absent; deferred release follows departure invalidation and recovery.",
+    "conclusion": "In the checked ordinary path, departure captures old members and removes streams before the connected bit clears and reusable-slot publication. No separate normal pre-capture-zero-identity defect was demonstrated; no speculative fallback or broader callback was requested."
+  },
+  "source_contract_pins": [
+    {
+      "path": "v2/internal/bap/tower_identity.go",
+      "bytes": 1939,
+      "sha256": "19fad68b431d068662e68ad74c4d7fe1a2eaeb04e0c347bee9054f497f5de923"
+    },
+    {
+      "path": "v2/internal/bap/selected_account_join.go",
+      "bytes": 5429,
+      "sha256": "757fe5beaa4e81331891318578be073f4427f494048650c5ad79fab1ad5b82bb"
+    },
+    {
+      "path": "v2/internal/bap/tower_instance.go",
+      "bytes": 15314,
+      "sha256": "95030637853e7ba734d4437066a8e70c386d1ce3b3f6b32fdec67d369af1e98c"
+    },
+    {
+      "path": "v2/internal/bap/tower_reservation_release.go",
+      "bytes": 3969,
+      "sha256": "fe6b74332a960f9211f9736cec3b4b204bcd99622b52047e5fc64d4ca7268ac1"
+    },
+    {
+      "path": "v2/internal/bap/tower_shared_state.go",
+      "bytes": 27685,
+      "sha256": "c7ac5495fdbd57e2e1e4c74d50c1a24d081109a35488211aefd459181ff26a75"
+    },
+    {
+      "path": "v2/internal/bap/tower_admission_wait.go",
+      "bytes": 7208,
+      "sha256": "fde07ca948c7301c144b63bcc8f8c5f9c6daad04a881d6b0f264e23b869b5546"
+    },
+    {
+      "path": "v2/internal/bap/activity_service_lease.go",
+      "bytes": 7359,
+      "sha256": "66624919c252a963262ac2f2c8a5cdf3119dd7f39bf41e83d0c567bb5d115159"
+    }
+  ],
+  "reviewed_focused_result": {
+    "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/resource6-retirement-independent050/reviewed-focused050-result.json",
+    "bytes": 170,
+    "sha256": "0879b38f410288a20780be2361cf46a62214eeae282188e82a97b8195bb2a1c5"
+  },
+  "independent_log_read": {
+    "path": "epyc2:/tmp/d1-presentation-resource-details032/focused050.jsonl",
+    "bytes": 252881,
+    "sha256": "2cb4f198d016f5ceee30c3ffa62c043b3e76c4f5cf3643f174466c598aa3390a",
+    "top_level_passes": 17,
+    "failures": 0,
+    "relevant_controls": [
+      "Current cleared guest leave",
+      "closed activity guest leave",
+      "queued room retirement/new generation",
+      "normal C16 nonce rotation + refresh + ordinary leave",
+      "delayed departure preserves fresh admission",
+      "delayed selection preserves new character",
+      "obsolete withdrawal preserves replacement"
+    ]
+  },
+  "limits": [
+    "This is a bounded source/lifecycle review, not a native DisplayName160 visual pass or general friend/privacy policy.",
+    "No race/broad050 result is claimed here; owner is running those separately.",
+    "Resource6 new declarations remain outside frozen8599; no inventory/master/ledger or source-ID coverage change follows from this review."
+  ]
+}

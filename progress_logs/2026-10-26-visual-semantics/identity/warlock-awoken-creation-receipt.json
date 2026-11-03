@@ -1,0 +1,91 @@
+{
+  "status": "native_named_creation_enum_correspondence_observed",
+  "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+  "server_sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+  "boot_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "original_C01f5": {
+    "frame": 2921,
+    "request_hex": "01f5c0e0705044d0301030ccf0cf30ce10d510d530d54fffeffff0d170c9902393b8ae96861e9d9effd6bd8fb7af4db62ece0c00",
+    "request_sha256": "1e4e531bed350e705bb6a379f618e17628c2c1f625066fddec4fb2d81f15dfa6",
+    "race_gender_class": [
+      1,
+      1,
+      2
+    ],
+    "appearance_hex": "822681808186678679867086a886a986aa7fff7fff868b864c811c9dc540"
+  },
+  "persisted_character": {
+    "id": "character-200000000ef38748",
+    "runtime_key_hex": "200000000ef38748",
+    "class": "warlock",
+    "race": "awoken",
+    "gender": "feminine",
+    "appearance_json": "{\"class\":\"warlock\",\"gender\":\"feminine\",\"payload_hex\":\"c0e0705044d0301030ccf0cf30ce10d510d530d54fffeffff0d170c9902393b8ae96861e9d9effd6bd8fb7af4db62ece0c00\",\"race\":\"awoken\",\"schema_8080181a_hex\":\"822681808186678679867086a886a986aa7fff7fff868b864c811c9dc540\",\"source\":\"bap-0x01f5\"}"
+  },
+  "original_outgoing_resources": [
+    {
+      "frame": 2923,
+      "parent_type": 4,
+      "token": "eb4b8439",
+      "key": "200000000ef38748",
+      "embedded_key": "200000000ef38748",
+      "race_gender_class": [
+        1,
+        1,
+        2
+      ],
+      "appearance_hex": "822681808186678679867086a886a986aa7fff7fff868b864c811c9dc540",
+      "body_sha256": "f00f3a37f60a7e4dfd7fa9b27f05ecb6609b00865d59795313a5e47cba49a716"
+    },
+    {
+      "frame": 2925,
+      "parent_type": 3,
+      "token": "7d473c17",
+      "key": "200000000ef38748",
+      "embedded_key": "200000000ef38748",
+      "race_gender_class": [
+        1,
+        1,
+        2
+      ],
+      "appearance_hex": "822681808186678679867086a886a986aa7fff7fff868b864c811c9dc540",
+      "body_sha256": "6a4488843dc7c6606ef196f1cf0b33238ae8abc588b0765386ab001d1a12dbbc",
+      "build_first_four": [
+        1,
+        1.0,
+        1.0,
+        0.0
+      ]
+    }
+  ],
+  "semantic_ids": [
+    "identity.enum.ClassWarlock",
+    "identity.enum.RaceAwoken",
+    "identity.enum.GenderFeminine"
+  ],
+  "native_visible": [
+    "Warlock class label, native class body and Voidwalker/Sunsinger/Stormcaller names",
+    "Named Awoken Female picker selected with cyan marker; face changes from Exo Female to Awoken Female",
+    "Finish emits actual native[1,1,2] and saves the exact234-bit appearance"
+  ],
+  "images": {
+    "creator3-warlock-hover.png": "ce4522541b1a347c225611abc7a352e83977119df256c32189731165889165c3",
+    "creator3-race-gender-picker.png": "1738c25831a3116f0ff96be963b54a2308e3f8e774bd0f633bd6fd591e681060",
+    "creator3-awoken-female-hover.png": "ac44564cf905bf23456b2b703d951cdc23178733854f93d77352ed532d2b6aec",
+    "creator3-awoken-female-selected.png": "802a80a795dccf7f8e49a2409834f26c4c55e66fd7d5b99f232ebd57c021240b",
+    "creator3-finish-hover.png": "d28bf57cff6a0e930f48bed63ccdfbdd824e7f857075862e495b37f4af5d2e9f"
+  },
+  "limits": [
+    "Observational UI/request ordinal correspondence, not an isolated causal change of every class/race/gender consumer",
+    "Race switch also changes compatible appearance defaults; no individual appearance-leaf inference",
+    "Stopped emulator immediately after original request persistence; no intro replay or mission completion claim",
+    "Selected/roster packet aliases retain exact recorded source paths; no all-lifetime promotion",
+    "Unearned seed and prepared Hunter primary remain explicitly separate from this UI-created character"
+  ],
+  "later_prepared_fixture": {
+    "primary_grant": "warlock-primary-fixture-grant.json",
+    "intro_gate": "appearance-intro-gate-fixture.json",
+    "native_full_roster_image": "client/appearance-roster.png",
+    "limit": "Later armed metadata fixture is separate from original UI creation"
+  }
+}

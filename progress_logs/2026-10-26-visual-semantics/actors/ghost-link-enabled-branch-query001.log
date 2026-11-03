@@ -1,0 +1,48 @@
+openjdk version "21.0.12.1" 2026-08-18
+OpenJDK Runtime Environment (build 21.0.12.1+1-1-24.04.4-Ubuntu)
+OpenJDK 64-Bit Server VM (build 21.0.12.1+1-1-24.04.4-Ubuntu, mixed mode)
+INFO  Using log config file: jar:file:/tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /home/nickgregory/.config/ghidra/ghidra_12.0.4_PUBLIC/application.log (LoggingInitialization)  
+INFO  Loading user preferences: /home/nickgregory/.config/ghidra/ghidra_12.0.4_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (934 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+INFO  Trust manager disabled, cacerts have not been set (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (2011 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 59 extension points (18 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /tmp/d1-visual-semantics-20261026/re/scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/PDB/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/PyGhidra/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Processors/Atmel/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Processors/JVM/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/VersionTracking/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/BSim/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/Decompiler/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/FunctionID/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/SwiftDemangler/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/BytePatterns/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Processors/DATA/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/Jython/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/Base/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Debug/Debugger/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Processors/PIC/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Processors/8051/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/FileFormats/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /tmp/d1-visual-semantics-20261026/re/project/destiny (HeadlessAnalyzer)  
+INFO  Opening project: /tmp/d1-visual-semantics-20261026/re/project/destiny (HeadlessProject)  
+INFO  REPORT: Processing read-only project file: /EBOOT.1.24.elf (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: GhidraReadOnlyQuery.java 'decompile' '00c84020' '00c83780'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /tmp/d1-visual-semantics-20261026/re/scripts/GhidraReadOnlyQuery.java (HeadlessAnalyzer)  
+INFO  GhidraReadOnlyQuery.java> D1_READONLY {"mode":"decompile","program":"EBOOT.1.24.elf","executable_sha256":"c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8","language":"PowerPC:BE:64:A2ALT-32addr","function_count":49030,"policy":"read-only query; no program mutation APIs"} (GhidraScript)  
+INFO  GhidraReadOnlyQuery.java> D1_READONLY {"requested":"00c84020","resolved":"00c84020","status":"no_existing_function"} (GhidraScript)  
+INFO  GhidraReadOnlyQuery.java> D1_READONLY {"requested":"00c83780","resolved":"00c83780","function":".opd.FUN_00c83780","entry":"00c83780","status":"complete","decompilation":"\nvoid _opd_FUN_00c83780(void)\n\n{\n  FUN_00d98a1c();\n  return;\n}\n\n"} (GhidraScript)  

@@ -1,0 +1,166 @@
+package bap
+
+import (
+	"bufio"
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+	"time"
+)
+
+func index046Record(t *testing.T, label string, definition ActivityGlobalDefinition) map[string]any {
+	t.Helper()
+	input := ActivityGlobalInputs{Role: SelectedAccountPrimaryStream, InstanceTime: time.Unix(1700000000, 0)}
+	state, err := definition.State(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, err := state.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := ParseGlobalActivityState(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	remarshaled, err := decoded.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(body, remarshaled) {
+		t.Fatal("complete constructor state did not survive S01 codec")
+	}
+	if decoded.ActiveActivityIndex != definition.ActivityIndex || decoded.Descriptor.ResolvedIndex != definition.ActivityIndex {
+		t.Fatal("declared node ID did not reach both separate S01 outputs")
+	}
+	return map[string]any{"label": label, "ActivityIndex": definition.ActivityIndex, "ActiveActivityIndex": decoded.ActiveActivityIndex,
+		"Descriptor": decoded.Descriptor, "S01_hex": hex.EncodeToString(body)}
+}
+
+// Execute the real producer with one changed declared index. This synthetic
+// counterfactual is never registered, admitted, written to a client or launched.
+func TestEnvironmentActivityIndexProducers046(t *testing.T) {
+	root, output := os.Getenv("D1_INDEX046_ROOT"), os.Getenv("D1_INDEX046_OUTPUT")
+	if root == "" || output == "" {
+		t.Fatal("exact retained root/output required")
+	}
+	definition, err := activityGlobalDefinition(restorationActivity)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if definition.ActivityIndex != 163 || heroReturnFilm.Global.ActivityIndex != 203 {
+		t.Fatal("authored source inputs changed")
+	}
+	input := ActivityGlobalInputs{Role: SelectedAccountPrimaryStream, InstanceTime: time.Unix(1700000000, 0)}
+	baseline, err := definition.State(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	alternative := definition
+	alternative.ActivityIndex = 272
+	changed, err := alternative.State(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	changed.ActiveActivityIndex, changed.Descriptor.ResolvedIndex = baseline.ActiveActivityIndex, baseline.Descriptor.ResolvedIndex
+	if !reflect.DeepEqual(changed, baseline) {
+		t.Fatal("ActivityIndex changed additional constructor outputs")
+	}
+	filmDefinition := heroReturnFilm.definition().Global
+	if filmDefinition.ActivityIndex != heroReturnFilm.Global.ActivityIndex {
+		t.Fatal("single-film input was substituted during definition construction")
+	}
+	filmAlternative := heroReturnFilm
+	filmAlternative.Global.ActivityIndex = 163
+	filmChanged := filmAlternative.definition().Global
+	filmChanged.ActivityIndex = filmDefinition.ActivityIndex
+	if !reflect.DeepEqual(filmChanged, filmDefinition) {
+		t.Fatal("singleFilmGlobal.ActivityIndex changed additional definition members")
+	}
+	emitted := []map[string]any{
+		index046Record(t, "authored Restoration163", definition),
+		index046Record(t, "offline sole declared index272", alternative),
+		index046Record(t, "authored HeroReturn203", filmDefinition),
+		index046Record(t, "offline sole film index163", filmAlternative.definition().Global),
+	}
+	var originals []map[string]any
+	for _, spec := range []struct {
+		name  string
+		path  string
+		index int16
+	}{
+		{"Restoration026", "world-clock026/server/traces-run-001/decrypted_bap.jsonl", 163},
+		{"Dread042", "cinematic-source042/evidence/server/traces-run-001/decrypted_bap.jsonl", 272},
+		{"HeroReturn028", "cinematic203-runtime028/server/traces-run-001/decrypted_bap.jsonl", 203},
+	} {
+		file, err := os.Open(filepath.Join(root, spec.path))
+		if err != nil {
+			t.Fatal(err)
+		}
+		scanner := bufio.NewScanner(file)
+		scanner.Buffer(make([]byte, 1<<16), 1<<20)
+		found := false
+		for scanner.Scan() {
+			var row struct {
+				Kind       string  `json:"kind"`
+				Direction  string  `json:"direction"`
+				ID         int     `json:"id"`
+				Connection int     `json:"conn_index"`
+				Frame      int     `json:"frame_order"`
+				Time       float64 `json:"frame_ts"`
+				Payload    string  `json:"payload_hex"`
+			}
+			if err := json.Unmarshal(scanner.Bytes(), &row); err != nil {
+				t.Fatal(err)
+			}
+			if row.Kind != "bap_frame" || row.Direction != "server_to_client" || row.ID != int(MsgSelectedAccountResp) {
+				continue
+			}
+			payload, err := hex.DecodeString(row.Payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			response, err := ParseSelectedAccountResponse(payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if response.RowKind != SAGlobalActivityState {
+				continue
+			}
+			state, err := ParseGlobalActivityState(response.Body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if state.ActiveActivityIndex != spec.index {
+				continue
+			}
+			digest := sha256.Sum256(response.Body)
+			originals = append(originals, map[string]any{"label": spec.name, "frame": row.Frame, "time": row.Time, "connection": row.Connection,
+				"ActiveActivityIndex": state.ActiveActivityIndex, "Descriptor": state.Descriptor, "S01_hex": hex.EncodeToString(response.Body), "S01_sha256": hex.EncodeToString(digest[:])})
+			found = true
+			break
+		}
+		if err := scanner.Err(); err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Close(); err != nil {
+			t.Fatal(err)
+		}
+		if !found {
+			t.Fatalf("no actual S01 with the expected node in %s", spec.name)
+		}
+	}
+	encoded, err := json.MarshalIndent(map[string]any{"status": "pass", "emitted": emitted, "originals": originals,
+		"counterfactual_scope": "Offline producer only, no mismatched-node admission or isolated visual counterfactual."}, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(output, append(encoded, '\n'), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}

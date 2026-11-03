@@ -1,0 +1,106 @@
+"""Bounded offline review of three already-indexed Guardian006 memberships."""
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+TOOLS = Path("/tmp/d1-visual-semantics-20261026/source/tools")
+sys.path.insert(0, str(TOOLS))
+from analyze_story_sensors import frames
+from decode_bap_schema_bits import ElfImageClient
+from offline_schema_record import NativeSchemaReader
+from verify_bubble_roundtrip import Bits
+
+ELF = Path("/home/nickgregory/d1-strikes-20261008/game/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf")
+OLD = Path("/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/launch-source-joins-001/native-launch-joins.json")
+assert hashlib.sha256(OLD.read_bytes()).hexdigest() == "2b198c15cb5677da32c13d9fd672370151042e0f44bb5f9a8d577e945ec67a1e"
+prior = json.loads(OLD.read_text())["trials"]["guardian006"]
+expected = {row["frame"]: row for row in prior["rows"] if row["frame"] in (98, 157, 167)}
+assert set(expected) == {98, 157, 167}
+client = ElfImageClient(ELF, 0x10000)
+native = NativeSchemaReader(client)
+
+
+def field(value, offset):
+    matches = [entry for entry in value if entry["offset"] == offset]
+    assert len(matches) == 1 and matches[0]["present"]
+    return matches[0]["value"]
+
+
+def character_paths(value, path="root"):
+    found = []
+    if isinstance(value, list):
+        for index, child in enumerate(value):
+            if isinstance(child, dict) and "offset" in child:
+                if child["present"]:
+                    found.extend(character_paths(child["value"], path + "+" + child["offset"]))
+            else:
+                found.extend(character_paths(child, path + "[" + str(index) + "]"))
+    elif value == 0x200000000EF35EC8:
+        found.append(path)
+    return found
+
+
+rows = []
+for connection, row in frames(Path(prior["trace"])):
+    frame = row["frame_order"]
+    if frame not in expected:
+        continue
+    payload = bytes.fromhex(row["payload_hex"])
+    old = expected[frame]
+    assert hashlib.sha256(payload).hexdigest() == old["payload_sha256"]
+    assert connection == old["connection"] == 1
+    assert row["id"] != 8 and int.from_bytes(payload[9:13], "big") == 11
+    assert payload[:8].hex() == old["service_token"] == "01a41bb3b8a6063e"
+    assert len(payload) == 17 + int.from_bytes(payload[13:17], "big")
+    bits = Bits(payload[17:])
+    assert bits.u(1) == 1
+    value = native.read(bits, 0x808009ED)
+    consumed = bits.pos
+    padding = len(bits.data) * 8 - bits.pos
+    assert 0 <= padding <= 7 and bits.u(padding) == 0
+    members = field(value, "2e48")
+    goal = field(members, "21c8")
+    reference = field(goal, "4")
+    measured = dict(goal_phase=field(goal, "0") - 1,
+                    reference_unknown00=field(reference, "0"),
+                    reference_index=field(reference, "4") - 1,
+                    reference_hash=field(reference, "8"))
+    assert all(old["load"][key] == item for key, item in measured.items())
+    assert consumed == old["consumed_bits"] and padding == old["zero_padding_bits"]
+    rows.append(dict(frame=frame, connection=connection, time=row["frame_ts"],
+                     service_token=old["service_token"], payload_sha256=old["payload_sha256"],
+                     consumed_bits=consumed, zero_padding_bits=padding,
+                     load=measured, character_paths=character_paths(value)))
+assert [row["load"]["goal_phase"] for row in rows] == [2, 3, 0]
+assert rows[0]["character_paths"] == ["root+8[0]+250+0+18"]
+
+layouts = []
+for handle, offsets in [(0x808009ED, {0x2E48}), (0x80800BD7, {0x21C8}),
+                        (0x80800BF9, {0, 4}), (0x80800E0A, {0, 4, 8})]:
+    fields, array = native.layout(handle)
+    assert array is None
+    selected = [dict(offset=f"{item.object_offset:x}", type=item.type_id,
+                     bits=item.bit_width, nested_handle=f"{item.nested_handle:08x}")
+                for item in fields if item.object_offset in offsets]
+    assert len(selected) == len(offsets)
+    layouts.append(dict(handle=f"{handle:08x}", fields=selected))
+
+ranges = [(0x001D9F34, 0x001D9F50), (0x002764BC, 0x002764E0),
+          (0x001DA20C, 0x001DA230), (0x0057C4B0, 0x0057C4DC),
+          (0x003ADF8C, 0x003AE118)]
+windows = []
+for start, stop in ranges:
+    command = [sys.executable, str(TOOLS / "disasm_ppc_elf.py"), str(ELF), hex(start), hex(stop)]
+    result = subprocess.run(command, check=True, capture_output=True, text=True)
+    raw = client.data[start - 0x10000:stop - 0x10000]
+    windows.append(dict(start=f"{start:08x}", stop=f"{stop:08x}",
+                        bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest(),
+                        raw_hex=raw.hex(), disassembly=result.stdout))
+
+print(json.dumps(dict(status="bounded-offline-source-and-original-packet-review",
+                      prior_native_output=str(OLD), elf=str(ELF),
+                      elf_expected_sha256="81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+                      whole_ELF_or_media_rehashed=False, rows=rows,
+                      schema_path=layouts, native_windows=windows), indent=2))

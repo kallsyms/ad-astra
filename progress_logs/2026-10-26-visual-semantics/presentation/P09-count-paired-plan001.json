@@ -1,0 +1,160 @@
+{
+  "id": "P09-objective-count-paired-plan001",
+  "date": "2026-10-29",
+  "status": "private_source_preparation_only_no_visual_acceptance",
+  "field": {
+    "name": "presentation::PlayerObjectiveState.ObjectiveCount",
+    "source_id": "sym_087d009e7fe49471c96da1e0",
+    "legacy_json": "Unknown2C4",
+    "schema": "80802a1b",
+    "native_member": "2c4"
+  },
+  "recipient": {
+    "class": "cui::c_thud_objective_display_widget",
+    "uid": "a4f986c0ca06ebb8",
+    "program": "80aaa3ac",
+    "program_sha256": "6b9ad61701f16a29e9c1fc4b584c14b8244b3bca67f9af82abac1f55c7c55f5d",
+    "rooted_path": [
+      "ui_pve8085a000",
+      "hud268ab804",
+      "wrapper80aa2033",
+      "80aa2040",
+      "80aa9999",
+      "80aaa3ac"
+    ],
+    "local_component": 93,
+    "own_scope": 3,
+    "property": 16,
+    "packed_property": "0610",
+    "native_getter": "00311280 reads widget+184 signed32"
+  },
+  "authored_consumers": {
+    "bitmaps": [
+      106,
+      107,
+      108
+    ],
+    "boolean_predicates": [
+      "Count>=1",
+      "Count>=2",
+      "Count>=3"
+    ],
+    "bitmap_value_path": "0602 direct integer-to-value-channel9 conversion",
+    "row_selector": 110,
+    "animation_container": 101,
+    "predicate_proof": "progress_logs/2026-10-26-visual-semantics/identity/cui-binding-variant-source003.json",
+    "predicate_proof_sha256": "60a899890bb7d440462cfa565343c1708398ed6ef0e276c3052f4e13d45579eb",
+    "limit": "Atlas/resource art is unjoined; numeric digits, icon shape and visibility setter naming are not inferred. Actual readable one-vs-three presentation is required."
+  },
+  "eligibility": {
+    "native_mode": 1,
+    "selected_HUD_record_category": [
+      1,
+      5
+    ],
+    "moon_config": "80d5e2b8",
+    "moon_category": 1,
+    "category_is_not_wire_Phase": true,
+    "row": 0,
+    "only_one_authored_row": true,
+    "local_player_selector": "own selector0 within0..6; widget+12 flag80; actual source/GROUP eligibility"
+  },
+  "fixture": {
+    "catalog": "moon_world",
+    "activity": "moon-patrol",
+    "current": 8,
+    "authored_map_bubble": 1,
+    "state_hash": "337a19a3",
+    "sensor": "25211add:32:0",
+    "sensor_name": "pf_event_countdown_dropship[0].pf_preset.po_event_countdown",
+    "progress_source": "25211add:4:41",
+    "monitor": "25211add:28:221",
+    "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+    "ordinary_stage": "deploy, wave-1, ringPresenttrue/ringPlayers1 from actual native F28; do not deploy Ghost",
+    "route": "tools/input_examples/routes/moon_patrol_warsat_approach.json",
+    "source_DB": "Resolve exact earlier P09 preparation source before migration; no fresh synthetic progression fixture. Disposable account metadata only if required for owned RPCN/HTTP/C17 self lookup."
+  },
+  "sequence": [
+    {
+      "leg": "original",
+      "phase": 3,
+      "count": 0,
+      "action": "capture"
+    },
+    {
+      "leg": "A-arm",
+      "phase": 1,
+      "count": 1,
+      "action": "arm"
+    },
+    {
+      "leg": "A",
+      "phase": 3,
+      "count": 1,
+      "action": "settle"
+    },
+    {
+      "leg": "B-arm",
+      "phase": 1,
+      "count": 3,
+      "action": "arm"
+    },
+    {
+      "leg": "B",
+      "phase": 3,
+      "count": 3,
+      "action": "settle"
+    },
+    {
+      "leg": "A2-arm",
+      "phase": 1,
+      "count": 1,
+      "action": "arm"
+    },
+    {
+      "leg": "A2",
+      "phase": 3,
+      "count": 1,
+      "action": "settle"
+    },
+    {
+      "leg": "cleanup-arm",
+      "phase": 1,
+      "count": 0,
+      "action": "restore_arm"
+    },
+    {
+      "leg": "cleanup-original",
+      "phase": 3,
+      "count": 0,
+      "action": "restore_settle"
+    }
+  ],
+  "live_gates": [
+    "Exact normal liveness/traffic, own PID/start/expected UUID, current/owner/character/hardware/GROUP and source registration.",
+    "Actual F28 singleton ring observation, stable deploy with at least30s deadline margin, prearmed bounded batch. Ordinary60s deadline unchanged.",
+    "Read-only source-qualified widget address/instance+mode/category and full source+provider+widget brackets. Actual +184=1 re-latch and readable one-icon A original before any B. Live widget locator is still to be qualified; F32 runtime alone cannot satisfy it.",
+    "Per-leg Phase1 readback before Phase3 settle; source/row/ProgressSource/full timer and all sibling fields held.",
+    "Native widget+184=3 with readable three-element B, then +184=1 and matched A2. If positive A/readback is unavailable, zero B treatment.",
+    "Exact whole payload original cleanup with original Count0; native restoration separately observed. On unsafe ownership/uncertain write retire permit, do not replay; ordinary scene exit/owned stop cleans the temporary lifecycle."
+  ],
+  "scope": "Paired Count plus identical Phase1->3 refresh under this eligible layout. No sole hot-count or generic numerical HUD claim; no event/contact/clock writes, no gameplay completion claim.",
+  "publication": "Existing typed PlayerObjectiveState codec; detached prepare+missionCommandRecord+marshalSensorUpdates+sensorResponse. commitStates and public world authority only at whole write. Before guarded at writer, independent After checked once committed. Shared permit and baseline retired on failure/timeout.",
+  "review": "Identity independently reviews this helper/tests/source and remaining native latch locator; no serving build or host until clear. Actor current7950 life untouched.",
+  "prior_negatives_preserved": [
+    "P09 stable-phase3 hot Count negatives remain latch/unjoined evidence; new source guard does not retroactively prove their exact cause.",
+    "P10 source003/004 literal absence limited to those original programs; rooted typed graph006 found actual instance."
+  ],
+  "files": [
+    {
+      "path": "P09-count-paired-helper001.go.txt",
+      "bytes": 13925,
+      "sha256": "887fd207bba7c8da0a062e46d00f84dbeefb625b0e8738c7d6c17489f1e7ca51"
+    },
+    {
+      "path": "P09-count-paired-tests001.go.txt",
+      "bytes": 12568,
+      "sha256": "f41393f32e4793526d88448d812783188e306001ba159b90a55d2797e25013d4"
+    }
+  ]
+}

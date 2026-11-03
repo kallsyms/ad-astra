@@ -1,0 +1,28 @@
+{
+  "started_unix": 1793502063.2578948,
+  "finished_unix": 1793502066.2737534,
+  "argv": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-presentation-entry-codec-production002/overlay.json",
+    "./v2/internal/bap",
+    "-run",
+    "Scoreboard|ActivityAdmission|DevilsLair.*Generation|Mission.*Stats|Mission.*Rewards|GameplayClock",
+    "-count=1"
+  ],
+  "returncode": 1,
+  "stdout": "FAIL\tgithub.com/kallsyms/ad-astra/v2/internal/bap [build failed]\nFAIL\n",
+  "stderr": "# github.com/kallsyms/ad-astra/v2/internal/bap [github.com/kallsyms/ad-astra/v2/internal/bap.test]\nv2/internal/bap/activity_admission.go:66:134: unknown field ConfigurationKey in struct literal of type ActivityScoreboard\nv2/internal/bap/activity_scoreboard_configuration_key_test.go:29:13: state.ConfigurationKey undefined (type ActivityScoreboard has no field or method ConfigurationKey)\nv2/internal/bap/activity_scoreboard_configuration_key_test.go:30:61: state.ConfigurationKey undefined (type ActivityScoreboard has no field or method ConfigurationKey)\nv2/internal/bap/activity_scoreboard_configuration_key_test.go:55:38: decoded.ConfigurationKey undefined (type ActivityScoreboard has no field or method ConfigurationKey)\nv2/internal/bap/activity_scoreboard_configuration_key_test.go:61:93: absent.ConfigurationKey undefined (type ActivityScoreboard has no field or method ConfigurationKey)\nv2/internal/bap/devils_lair_generation_test.go:133:34: board.ConfigurationKey undefined (type ActivityScoreboard has no field or method ConfigurationKey)\n",
+  "production_source": true,
+  "private_Anomaly_init_absent": true,
+  "naming_followup": "ActivityScoreboard.ConfigurationKey json DefinitionHash only; uint32/wire/other DefinitionHash types held",
+  "files": {
+    "v2/internal/bap/activity_scoreboard.go": "a51ec5d1cec4c631ef8018e8c55cabd9df0b7c46365f283dea9dbe9adc17241d",
+    "v2/internal/bap/activity_admission.go": "79fcef25f808cad475e02527d3adea06b8051adf2562195877e0baf44b76b0c3",
+    "v2/internal/bap/devils_lair_generation_test.go": "ae3fee1450fba9e753b1d70196371ea2387fdd7b2e62f5e1a760b900d42530b9",
+    "v2/internal/bap/activity_scoreboard_configuration_key_test.go": "bdacdb0c525d12850edffad2d69b381ee020634dbed6891c0200192b4657707c"
+  }
+}

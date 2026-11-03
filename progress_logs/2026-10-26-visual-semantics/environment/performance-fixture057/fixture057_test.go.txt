@@ -1,0 +1,180 @@
+package bap
+
+import (
+	"context"
+	"reflect"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+func TestPerformance057FixtureKeepsExactAuthoredSkolasAndIdlePerformance(t *testing.T) {
+	scene, err := destinationPackageScene("queens-ransom", performance057Current)
+	if err != nil {
+		t.Fatal(err)
+	}
+	definition := performance057Definition()
+	core := &selectedAccountCore{Catalog: "queens-ransom", Selection: queensRansomSelection,
+		Definition: definition.Global, Role: SelectedAccountPrimaryStream}
+	if err := performance057Initialize(core, scene); err != nil {
+		t.Fatal(err)
+	}
+	actor, ok := core.MissionAuthority[performance057Actor].(ActorSensorState)
+	if !ok || !actor.Enabled || actor.Generation == nil || *actor.Generation == 0 {
+		t.Fatal("exact Skolas did not receive normal typed allocation", actor)
+	}
+	generation := *actor.Generation
+	if err := performance057Initialize(core, scene); err != nil {
+		t.Fatal(err)
+	}
+	if current := core.MissionAuthority[performance057Actor].(ActorSensorState); current.Generation == nil || *current.Generation != generation {
+		t.Fatal("repeated snapshot restarted the already prepared actor", current)
+	}
+	for key, authority := range core.MissionAuthority {
+		if actor, ok := authority.(ActorSensorState); ok && actor.Enabled && key != performance057Actor {
+			t.Fatal("fixture enabled another fixed actor", key)
+		}
+		if state, ok := authority.(PerformanceSensorState); ok &&
+			(state.Command == nil || state.Command.Task != EmptyDefinitionHash || state.Command.State != EmptyDefinitionHash ||
+				state.Arguments == nil || len(*state.Arguments) != 0) {
+			t.Fatal("fixture started a performance before native qualification", key, state)
+		}
+	}
+	life := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	if !reflect.DeepEqual(life, queensRansomLifetime(4)) {
+		t.Fatal("fixture lifetime differs from disclosed authored phase4/map24", life)
+	}
+	if _, err := core.destinationSensorSnapshot(performance057Current, true); err != nil {
+		t.Fatal("normal native-schema initialization failed", err)
+	}
+	other, err := destinationPackageScene("queens-ransom", 224)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := performance057Initialize(core, other); err == nil {
+		t.Fatal("fixture accepted another scene")
+	}
+}
+
+func TestPerformance057FixtureCannotProjectMissionOutcomes(t *testing.T) {
+	definition := performance057Definition()
+	if definition.Global.InitialInsertion != 192 || definition.Global.InitialLoad != InitialActivityLoadIdle ||
+		definition.Completes || len(definition.RewardItems) != 0 || definition.Checkpoints != nil ||
+		definition.Mission.Startup != nil || definition.Mission.CombatInput || definition.Mission.PrepareResults || definition.Mission.CompletionRewards != nil {
+		t.Fatal("fixture retained normal progression or outcome publication")
+	}
+	for _, kind := range []string{"objective.activate", "encounter.activate", "activity.complete", "strike.quest.credit", "activity.results"} {
+		if err := definition.Mission.Project(t.Context(), nil, game.Command{Type: kind}, nil); err != nil {
+			t.Fatal("quiet fixture attempted an outcome projection", kind, err)
+		}
+	}
+	normal := queensRansomDefinition()
+	if normal.Global.InitialInsertion != 224 || !normal.Completes || normal.Mission.Startup == nil {
+		t.Fatal("private fixture mutated the normal constructor")
+	}
+}
+
+func TestPerformance057ActualCombatInputSkipsStatisticsAndAwards(t *testing.T) {
+	session := performance057Admitted(t)
+	activity := session.activity
+	definition := performance057Definition()
+	mission := *definition.Mission
+	called := false
+	mission.Input = func(context.Context, *activityInstance, *Session, SelectedAccountRequest) error {
+		called = true
+		return nil
+	}
+	definition.Mission = &mission
+	activity.policy = &definition
+	activity.owner = "unsupported-test-owner"
+	request, incident := capturedVenusVandalKill(t)
+	if kind, _, _ := classifyMissionCombat(incident); kind != "kill" {
+		t.Fatal("independent native input is not an owned combat report")
+	}
+	before := activity.game.Snapshot()
+	if err := activity.input(t.Context(), session, request); err != nil || !called {
+		t.Fatal("quiet input entered the investment/statistics path", err)
+	}
+	if after := activity.game.Snapshot(); !reflect.DeepEqual(before.State, after.State) || !reflect.DeepEqual(before.Pending, after.Pending) {
+		t.Fatal("combat input changed diagnostic statistics or enqueued an award")
+	}
+	// The identical valid report enters the common path if the private opt-out
+	// is removed. Its deliberately invalid owner makes that path fail closed.
+	mission.CombatInput, called = true, false
+	if err := activity.input(t.Context(), session, request); err == nil || called {
+		t.Fatal("positive control did not reach the common combat path")
+	}
+}
+
+func TestPerformance057RuntimeCannotEnqueueOutcomeCommands(t *testing.T) {
+	definition := performance057Definition().Mission.Definition()
+	for _, capability := range definition.Commands {
+		switch capability.Type {
+		case "activity.xp", "activity.stats", "activity.complete", "activity.results", "strike.quest.credit":
+			t.Fatal("private runtime retained an outcome capability", capability)
+		}
+	}
+	runtime, err := game.OpenDefinition(t.Context(), t.Name(), "owner", definition, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := runtime.Dispatch(t.Context(), game.Event{ID: "created", Type: "activity.created"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := runtime.Dispatch(t.Context(), game.Event{ID: "unexpected-combat", Type: "combat.report",
+		Data: map[string]any{"kind": "kill", "participant": "owner", "xp": 10}}); err == nil {
+		t.Fatal("unexpected combat emission bypassed the private outcome capability fence")
+	}
+	if len(runtime.Snapshot().Pending) != 0 {
+		t.Fatal("failed outcome emission reached the delivery outbox")
+	}
+}
+
+func TestPerformance057ConstructedOuterAdmissionRequiresStarted(t *testing.T) {
+	primary := performance057Admitted(t)
+	core := primary.selectedCore
+	state := core.MissionAuthority[performance057Sensor].(PerformanceSensorState)
+	if state.Command == nil || state.Command.Task != EmptyDefinitionHash {
+		t.Fatal("admission started an unqualified Performance command")
+	}
+	if primary.activity.game.Snapshot().State["completed"] == true {
+		t.Fatal("diagnostic admission claimed mission completion")
+	}
+	life := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	if life.Phase != ActivityLifetimePlaying || life.PhaseIndex != 4 || life.PhaseHash != queensRansomPhases[4] || life.MapBubble != 24 {
+		t.Fatal("Started did not whole-publish the disclosed eligibility lifetime", life)
+	}
+}
+
+func performance057Admitted(t *testing.T) *Session {
+	t.Helper()
+	registry := NewRegistry()
+	main := newPeerPublicationSession(t, registry, nil, t.Name())
+	main.outbound = make(chan outboundBatch, 8)
+	startTriggerAdmissionWriter(t, main)
+	if _, err := main.resourceActivity.selectActivity(queensRansomSelection); err != nil {
+		t.Fatal(err)
+	}
+	if err := main.selectMissionInstance(t.Context(), true, 1, queensRansomSelection); err != nil {
+		t.Fatal(err)
+	}
+	primary, join := admitTriggerReporter(t, main, "performance057-primary", 215)
+	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(primary.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
+	var writer SchemaBitWriter
+	writer.WriteBit(true)
+	// Constructed diagnostic Current192 uses distinct native content ordinal24.
+	writeWorldDelta(&writer, worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{
+		Ordinal: 192, Index: 192, Hash: EmptyDefinitionHash, Kind: 1,
+	}}})
+	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(join.ServiceToken, SAClientAuthoritativeDataUpdate, writer.Bytes(), 0))
+	core := primary.selectedCore
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 24, 1, true, false))
+	if core.Story.Started {
+		t.Fatal("Ready-only fixture inherited Started")
+	}
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 24, 2, true, true))
+	if !core.Story.Started || primary.restorationWire().current == nil || primary.restorationWire().current.Index != 192 {
+		t.Fatal("normal handler did not admit diagnostic Terminus")
+	}
+	return primary
+}

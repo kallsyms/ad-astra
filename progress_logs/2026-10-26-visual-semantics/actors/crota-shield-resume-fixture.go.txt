@@ -1,0 +1,120 @@
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+const fixturePath = "/home/nickgregory/d1-visual-semantics-20261026/actors/server/actor-crota-shield001.sqlite"
+const sourceSHA = "57af0ee24a677a8a49e0dbdf2deab768ca67238c2e70206062bd3a0cb181d6ef"
+const accountID = "generated-destination"
+const characterID = "generated-destination:titan-light8"
+const heavyID = "60000019d757b33c"
+
+func main() {
+	mode := flag.String("mode", "", "migrate or checkpoint, on the exact owned stopped copy")
+	path := flag.String("db", "", "exact disposable database")
+	expected := flag.String("expected-sha", "", "audited input database SHA256")
+	journal := flag.String("journal", "", "exclusive preparation journal")
+	flag.Parse()
+	if filepath.Clean(*path) != fixturePath || *journal == "" || len(*expected) != 64 || digest(*path) != *expected {
+		panic("exact owned database, audited hash and new journal required")
+	}
+	if (*mode != "migrate" && *mode != "checkpoint") || (*mode == "migrate" && *expected != sourceSHA) {
+		panic("unexpected preparation mode or preserved source")
+	}
+	out, err := os.OpenFile(*journal, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	must(err)
+	defer out.Close()
+	encoder := json.NewEncoder(out)
+	log := func(value any) { must(encoder.Encode(value)); must(out.Sync()) }
+	log(map[string]any{"phase": "before-open", "mode": *mode, "db_sha256": digest(*path), "earned_progression": false})
+	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
+	defer cancel()
+	store, err := db.Open(ctx, *path, "none")
+	must(err)
+	defer store.Close()
+	if *mode == "migrate" {
+		must(store.Close())
+		log(map[string]any{"phase": "migrated-closed", "db_sha256": digest(*path), "checkpoint_calls": 0, "inventory_calls": 0})
+		return
+	}
+	var accounts int
+	must(store.DB().QueryRowContext(ctx, "SELECT count(*) FROM accounts").Scan(&accounts))
+	if accounts != 1 {
+		panic("checkpoint preparation requires the audited single-account subset")
+	}
+	scoped, err := store.WithAccount(ctx, accountID)
+	must(err)
+	account, err := scoped.CurrentAccount(ctx)
+	must(err)
+	character, err := scoped.Character(ctx, characterID)
+	must(err)
+	if account.ID != accountID || account.SelectedCharacterID != characterID || character.RuntimeKeyHex != "2000000011f35ec8" || character.Level != 40 || character.Light != 300 || character.Power != 300 {
+		panic("preserved account, selected character or opaque fixture aggregate changed")
+	}
+	var rawKind, savedPower int
+	must(store.DB().QueryRowContext(ctx, "SELECT i.raw_bap_kind,i.power_level FROM character_equipment e JOIN items i ON i.id=e.item_id WHERE e.character_id=? AND e.bucket='heavy' AND i.id=?", characterID, heavyID).Scan(&rawKind, &savedPower))
+	talent, err := scoped.ItemTalents(ctx, heavyID)
+	must(err)
+	if rawKind != 0x93e0 || savedPower != 290 || talent.ItemLevel != 290 || talent.RequiredLevel != 0 || talent.QualityLevel != 0 || talent.Grid != 950 || talent.Progression != 214 {
+		panic("preserved diagnostic Thunderlord tuple changed")
+	}
+	log(map[string]any{"phase": "preserved-opaque-loadout", "account": accountID, "character": characterID, "runtime_key": character.RuntimeKeyHex, "level": character.Level, "light": character.Light, "heavy": heavyID, "talents": talent, "retail_validity_claimed": false})
+	const instance = "actors-crota-shield-offline-fixture001"
+	previous, err := scoped.LoadGameState(ctx, instance)
+	must(err)
+	if previous != nil {
+		panic("fixture instance already exists")
+	}
+	state, err := json.Marshal(map[string]string{"owner": accountID + "/" + characterID, "activity": "crotas-end"})
+	must(err)
+	must(scoped.CommitGameState(ctx, instance, 0, state, []byte(`{"type":"disclosed-offline-shield-fixture"}`)))
+	at := time.Now()
+	for index, mutation := range []db.CheckpointMutation{
+		{Operation: db.CheckpointAdmit, Ordinal: -1, LaunchStartedAtUnixNano: at.UnixNano()},
+		{Operation: db.CheckpointAdvance, Ordinal: 5},
+	} {
+		receipt, fresh, err := scoped.ApplyActivityAward(ctx, db.ActivityAward{InstanceID: instance, EventID: fmt.Sprintf("shield-checkpoint-fixture-%d", index), AccountID: accountID, CharacterID: characterID, CompletedAtUnixMilli: at.UnixMilli(), Checkpoint: &mutation})
+		must(err)
+		if !fresh || receipt.Checkpoint == nil || !receipt.Checkpoint.Applied || receipt.Checkpoint.Ordinal != mutation.Ordinal || len(receipt.Items) != 0 || len(receipt.CompletedHistory) != 0 || len(receipt.Progressions) != 0 {
+			panic("unexpected checkpoint-only receipt")
+		}
+		log(map[string]any{"phase": "checkpoint-only-policy", "receipt": receipt, "earned_progression": false})
+	}
+	var ordinal int
+	var period int64
+	must(store.DB().QueryRowContext(ctx, "SELECT ordinal,period_start FROM activity_checkpoints WHERE character_id=? AND activity='crotas-end'", characterID).Scan(&ordinal, &period))
+	if ordinal != 5 || period != db.DestinyWeeklyReset(at).Unix() {
+		panic("unexpected current-week checkpoint")
+	}
+	var integrity string
+	must(store.DB().QueryRowContext(ctx, "PRAGMA integrity_check").Scan(&integrity))
+	if integrity != "ok" {
+		panic("fixture integrity failed")
+	}
+	must(store.Close())
+	log(map[string]any{"phase": "closed", "db_sha256": digest(*path), "checkpoint_ordinal": ordinal, "checkpoint_period": period, "inventory_calls": 0, "earned_progression": false})
+}
+
+func digest(path string) string {
+	data, err := os.ReadFile(path)
+	must(err)
+	sum := sha256.Sum256(data)
+	return hex.EncodeToString(sum[:])
+}
+
+func must(err error) {
+	if err != nil {
+		panic(err)
+	}
+}

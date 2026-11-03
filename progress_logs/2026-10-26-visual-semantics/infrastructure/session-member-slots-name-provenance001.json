@@ -1,0 +1,129 @@
+{
+  "id": "infrastructure.session_member_slots_name_provenance001",
+  "created_utc": "2026-10-31T06:23:30.707659+00:00",
+  "scope": "Approved narrow current-Go spelling correction. Historical case/source IDs, JSON, private frozen controls and receipts retain their original spelling. No new experiment, source acceptance or denominator expansion.",
+  "frozen_census": {
+    "path": "inventory/go-symbols.jsonl",
+    "sha256": "9041df9a970e3becd5bde53e123da7f6211a45697222d1c3563efc0a376c8c1d",
+    "production_declarations": 8599
+  },
+  "associations": [
+    {
+      "frozen_source_id": "sym_84b11e57e4580d018955b257",
+      "file": "internal/bapwire/resource_lifecycle.go",
+      "owner": "JoinPolicy",
+      "kind": "struct_field",
+      "frozen_name": "FriendSlots",
+      "current_name": "SessionMemberSlots",
+      "type": "int8",
+      "historical_json_key": "FriendSlots"
+    },
+    {
+      "frozen_source_id": "sym_f39606962537272920bb8294",
+      "file": "v2/internal/bap/activity_participation.go",
+      "owner": "ActivityParticipationReport",
+      "kind": "struct_field",
+      "frozen_name": "FriendSlots",
+      "current_name": "SessionMemberSlots",
+      "type": "int8",
+      "historical_json_key": "FriendSlots"
+    },
+    {
+      "frozen_source_id": "sym_e2f35827d80786cd424fced3",
+      "file": "internal/bapwire/resource_lifecycle.go",
+      "owner": "",
+      "kind": "constant",
+      "frozen_name": "JoinBlockedLoading",
+      "current_name": "JoinBlockedMatchmaking",
+      "type": "uint8",
+      "value": "1",
+      "value_limit": "Client join-denial presentation; does not assert actual server matchmaking. Other bits unverified."
+    }
+  ],
+  "container_note": "JoinPolicy sym_cebb68c5742825d86c6e9d4a and ActivityParticipationReport sym_dbcb3dfd1145fca61b8ebb98 retain ordered field types and wire positions. Only the reviewed member spelling and explicit historical JSON tag change; no container or forwarding alias acceptance is added.",
+  "evidence": [
+    "infrastructure/public-slots-native-fixture-review001.json",
+    "infrastructure/public-slots-selector-count-source002.json",
+    "equipment/publicslots001/fields002/wire-native-proof002.json",
+    "equipment/publicslots001/fields002/closure002.json"
+  ],
+  "semantic_limits": [
+    "SessionMemberSlots is selected by matching target identity in the current domain1 session player set, not RPCN friendship. The controlled positive is the same nonfriend Shared Tower peer menu with other fields held.",
+    "BlockingFlags value1 produces the exact Matchmaking refusal in that menu. No actual matchmaking/backend policy or other-bit meaning is inferred.",
+    "PublicSlots applied5\u21920 remained visually insensitive in the earlier context; it remains inconclusive.",
+    "ActivityParticipationReport is a decoder spelling association only; the rename does not independently qualify another forwarding consumer."
+  ],
+  "source_files": [
+    {
+      "path": "internal/bapwire/resource_lifecycle.go",
+      "before_rename_sha256": "267e1319e5c3a0958e3fac8114841ac88e1a0ec78065b5ee3aa2d1b009f298cc",
+      "current_sha256": "0667450a18b6e102b886be7e98af078d570249f2b285c8779509bdcf405af872"
+    },
+    {
+      "path": "v2/internal/bap/activity_participation.go",
+      "before_rename_sha256": "7901d8b6acabe3bae7fd3071b668c49f61b0cade7fe314c9460a23b2ea491b31",
+      "current_sha256": "072b5e397a51e3ca009e566d417aa1ae7a9a1eda08ab7b1a06c7998e9b7c0a21"
+    },
+    {
+      "path": "v2/internal/bap/activity_participation_test.go",
+      "before_rename_sha256": "c490fb2bbb2b9511a20f52d1cdb560180f1b40a7e9a1e7b19201a5fee40b27d6",
+      "current_sha256": "387e4e97487e3e5dd32e9d7ecb8664207e0d7536f67635e8250b9ece1cc15602"
+    },
+    {
+      "path": "v2/internal/bap/resource_lifecycle_test.go",
+      "before_rename_sha256": "8ccc4c8bfb138e53bae033b24e5e815c88a88c5e3be40e9b4c01fcc4906409a2",
+      "current_sha256": "af047e7e5bdb815f218c98a95efe3a73c5d82e248596832cef38be82963df0a5"
+    }
+  ],
+  "before_hash_limit": "Before hashes were taken after the initial comment-only correction and before the approved field/constant rename.",
+  "validation": {
+    "gofmt": "passed",
+    "legacy_JSON": "Both types decode old FriendSlots and emit only the historical key; no duplicate serialized alias.",
+    "local_attempt": "bap link refused due local disk-full; not counted as passing.",
+    "remote_host": "epyc2",
+    "remote_source": "/tmp/d1-visual-semantics-20261026/session-member-slots-rename001-source",
+    "current_input_files_verified": 2136,
+    "current_dependency_manifest_sha256": "2ea1dee95f6c3240f5e5cbd587fc7f55742e49f0a5cb6960c7c8112367185ce4",
+    "seeded_equal_files": 2104,
+    "overlaid_current_files": 32,
+    "checks": {
+      "current_inputs_verified": 2136,
+      "go_version": "go version go1.24.13 linux/amd64",
+      "GOMAXPROCS": 2,
+      "go_parallel_packages": 2,
+      "results": [
+        {
+          "command": [
+            "go",
+            "test",
+            "-p",
+            "2",
+            "./internal/bapwire",
+            "-count=1"
+          ],
+          "exit_code": 0,
+          "seconds": 0.791,
+          "stdout": "ok  \tgithub.com/kallsyms/ad-astra/internal/bapwire\t0.103s\n",
+          "stderr": ""
+        },
+        {
+          "command": [
+            "go",
+            "test",
+            "-p",
+            "2",
+            "./v2/internal/bap",
+            "-run",
+            "Test(SessionMemberSlotsPreserveLegacyJSON|SessionResourcesUseOwnedCharacterAndLiveJoinability|InitialParticipationHasNoCapturedNetworkSession|ParticipationRejectsTruncation)$",
+            "-count=1"
+          ],
+          "exit_code": 0,
+          "seconds": 47.268,
+          "stdout": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t0.430s\n",
+          "stderr": ""
+        }
+      ]
+    },
+    "no_runtime_or_production_behavior_change": true
+  }
+}

@@ -1,0 +1,598 @@
+--- a/v2/internal/bap/visual_semantics_probe_fixture.go
++++ b/v2/internal/bap/visual_semantics_probe_fixture.go
+@@ -20,8 +20,8 @@
+ 	"time"
+ )
+ 
+-const visualProbeRequestPath = "/run/server/visual-probe-map-mode3-005/request.json"
+-const visualProbeReceiptPath = "/run/server/visual-probe-map-mode3-005/receipts.jsonl"
++const visualProbeRequestPath = "/run/server/visual-probe-position-010/request.json"
++const visualProbeReceiptPath = "/run/server/visual-probe-position-010/receipts.jsonl"
+ const visualProbeSourceDigest = "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659"
+ 
+ var errVisualProbePending = errors.New("qualified primary is not ready")
+@@ -308,7 +308,7 @@
+ 	if request.CaseID == "" || len(request.CaseID) > 128 || request.DeadlineUnixMilli <= time.Now().UnixMilli() {
+ 		return nil, fmt.Errorf("case ID and unexpired explicit request deadline required")
+ 	}
+-	if request.Domain == "public_waypoint_map" {
++	if request.Domain == "public_waypoint_map" || request.Domain == "public_waypoint_position" {
+ 		return fixture.applyPublicMap(request)
+ 	}
+ 	if request.Scope == "main" {
+--- a/v2/internal/bap/visual_semantics_public_map_fixture.go
++++ b/v2/internal/bap/visual_semantics_public_map_fixture.go
+@@ -26,32 +26,38 @@
+ }
+ 
+ type visualPublicMapBaseline struct {
+-	Session       *Session
+-	Core          *selectedAccountCore
+-	Activity      *activityInstance
+-	World         *publicWorldState
+-	Event         *patrolPublicEvent
+-	Generation    uint64
+-	CharacterKey  uint64
+-	Epoch         byte
+-	Current       json.RawMessage
+-	Occurrence    uint32
+-	Object        int32
+-	Players       ObjectivePlayerMask
+-	EventDeadline int64
+-	CapturedAt    int64
+-	ObjectState   json.RawMessage
+-	Filter        json.RawMessage
+-	Original      json.RawMessage
+-	Positive      json.RawMessage
+-	Last          json.RawMessage
+-	Blocked       bool
++	Session        *Session
++	Core           *selectedAccountCore
++	Activity       *activityInstance
++	World          *publicWorldState
++	Event          *patrolPublicEvent
++	Generation     uint64
++	CharacterKey   uint64
++	Epoch          byte
++	Current        json.RawMessage
++	Occurrence     uint32
++	Object         int32
++	Players        ObjectivePlayerMask
++	EventDeadline  int64
++	CapturedAt     int64
++	ObjectState    json.RawMessage
++	Filter         json.RawMessage
++	Original       json.RawMessage
++	Positive       json.RawMessage
++	Last           json.RawMessage
++	Blocked        bool
++	PositionMode   bool
++	PositionA      [3]float32
++	ObjectLast     json.RawMessage
++	PositionClosed bool
+ }
+ 
+ type visualPublicMapGuard struct {
+-	Baseline *visualPublicMapBaseline
+-	Expected json.RawMessage
+-	Deadline int64
++	Baseline       *visualPublicMapBaseline
++	Expected       json.RawMessage
++	Deadline       int64
++	ObjectExpected json.RawMessage
++	PositionStage  string
+ }
+ 
+ // Session.mu is held at preparation and the existing writer boundary. Activity.mu
+@@ -97,17 +103,27 @@
+ 		return errStoryPublicationScope
+ 	}
+ 	point := objective.Waypoints[0]
++	positionValid := point.Position == [3]float32{-297.29290771484375, -359.6213073730469, -0.5}
++	if b.PositionMode {
++		shifted := b.PositionA
++		shifted[0] += 4
++		positionValid = point.Position == b.PositionA || point.Position == shifted
++	}
+ 	if point.Kind != 8 || point.Source != nullSensorReference() || point.Target != progressSource ||
+-		point.Position != [3]float32{-297.29290771484375, -359.6213073730469, -0.5} || point.MapBubble != 1 && point.MapBubble != 2 {
++		!positionValid || point.MapBubble != 1 && point.MapBubble != 2 {
+ 		return errStoryPublicationScope
+ 	}
+ 	authority, err := json.Marshal(objective)
+ 	objectState, objectErr := json.Marshal(core.MissionAuthority[visualPublicMapObject])
+ 	filter, filterErr := json.Marshal(core.MissionAuthority[visualPublicMapFilter])
+ 	object, valid := core.Senses[visualPublicMapObject].ObjectState()
++	expectedObject := b.ObjectState
++	if len(guard.ObjectExpected) != 0 {
++		expectedObject = guard.ObjectExpected
++	}
+ 	if err != nil || objectErr != nil || filterErr != nil || !bytes.Equal(authority, guard.Expected) ||
+-		!bytes.Equal(objectState, b.ObjectState) || !bytes.Equal(filter, b.Filter) ||
+-		!valid || !object.HasLiveEntity || object.Generation != b.Object {
++		!bytes.Equal(objectState, expectedObject) || !bytes.Equal(filter, b.Filter) ||
++		!valid || !guard.positionObjectSense(object) {
+ 		return errStoryPublicationScope
+ 	}
+ 	return nil
+@@ -215,6 +231,21 @@
+ 			Epoch: source.restorationWire().sensorEpoch, Current: current, Occurrence: event.Occurrence,
+ 			Object: parameters.ObjectGeneration, Players: core.localObjectivePlayerMask(), EventDeadline: event.Deadline,
+ 			CapturedAt: time.Now().UnixMilli(), ObjectState: objectState, Filter: filter, Original: before, Last: before}
++		if request.Domain == "public_waypoint_position" {
++			if state.Waypoints[0].Position != [3]float32{-297.29290771484375, -359.6213073730469, -0.5} {
++				return nil, fmt.Errorf("position capture differs from the exact authored site vector")
++			}
++			baseline.PositionMode = true
++			baseline.PositionA = state.Waypoints[0].Position
++			baseline.ObjectLast = append(json.RawMessage(nil), objectState...)
++		}
++	}
++	if baseline != nil && baseline.PositionMode != (request.Domain == "public_waypoint_position") {
++		return nil, fmt.Errorf("baseline belongs to a different exact experiment")
++	}
++	if request.Domain == "public_waypoint_position" {
++		locked = false
++		return fixture.applyPublicPositionLocked(request, source, baseline, parameters, state, before, unlock)
+ 	}
+ 	guard := visualPublicMapGuard{Baseline: baseline, Expected: before, Deadline: request.DeadlineUnixMilli}
+ 	if err := guard.validateStoryPublication(source, core); err != nil {
+--- a/v2/internal/bap/visual_semantics_public_position_fixture.go
++++ b/v2/internal/bap/visual_semantics_public_position_fixture.go
+@@ -0,0 +1,204 @@
++package bap
++
++// The F4 lifetime change is disclosed setup, before the Position experiment.
++// Native 002141d8/00bee188 returns no entity for resource+2e4 == -1; the
++// F4 branch of 00211190 then returns false and permits waypoint Position.
++// Actual absence and the positive marker still require the separate reader.
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"fmt"
++	"math"
++	"time"
++)
++
++func (guard visualPublicMapGuard) positionObjectSense(object ObjectSenseState) bool {
++	generation := guard.Baseline.Object
++	initial := object.Generation == generation && object.HasLiveEntity
++	switch guard.PositionStage {
++	case "":
++		return initial
++	case "retiring":
++		// The writer can precede native retirement/acknowledgement. This
++		// transition is never sufficient for the measured Position stage.
++		return initial || object.Generation == generation+1
++	case "absent":
++		return object.Generation == generation+1 && !object.HasLiveEntity
++	case "restoring":
++		// Cleanup may overtake a missing retirement report. Permit only the
++		// original, retired, or re-enabled lifetime, under exact authority.
++		return initial || object.Generation == generation+1 || object.Generation == generation+2
++	default:
++		return false
++	}
++}
++
++func (fixture *visualProbeFixture) applyPublicPositionLocked(request visualSemanticsProbeRequest, source *Session,
++	baseline *visualPublicMapBaseline, parameters visualPublicMapParameters, state PlayerObjectiveState,
++	before json.RawMessage, unlock func()) (any, error) {
++	locked := true
++	defer func() {
++		if locked {
++			unlock()
++		}
++	}()
++	if baseline == nil || !baseline.PositionMode || baseline.PositionClosed || baseline.Object > math.MaxInt32-2 {
++		return nil, fmt.Errorf("position requires an open captured lifetime with room for retirement and cleanup")
++	}
++	core := source.selectedCore
++	var object ObjectInitialState
++	if err := visualProbeDecode(baseline.ObjectLast, &object); err != nil {
++		return nil, err
++	}
++	if parameters.ObjectGeneration != object.Generation || !bytes.Equal(before, baseline.Last) {
++		return nil, fmt.Errorf("position expected preceding authority/generation changed")
++	}
++	stage := ""
++	if !object.Enabled {
++		stage = "absent"
++		if request.Action == "restore_original" {
++			stage = "retiring"
++		}
++	}
++	guard := visualPublicMapGuard{Baseline: baseline, Expected: before, Deadline: request.DeadlineUnixMilli,
++		ObjectExpected: baseline.ObjectLast, PositionStage: stage}
++	if err := guard.validateStoryPublication(source, core); err != nil {
++		return nil, err
++	}
++	result := map[string]any{"session_id": source.id, "activity": baseline.Activity.id,
++		"current": baseline.Current, "epoch": baseline.Epoch, "occurrence": baseline.Occurrence,
++		"character_key_hex": parameters.CharacterKey, "event_deadline": baseline.EventDeadline,
++		"before": before, "object_before": baseline.ObjectLast, "original": baseline.Original,
++		"original_object": baseline.ObjectState}
++	if request.Action == "capture" {
++		fixture.PublicMaps[request.BaselineID] = baseline
++		return result, nil
++	}
++	var nextObject *ObjectInitialState
++	restart := false
++	switch request.Action {
++	case "prepare_position":
++		if !bytes.Equal(before, baseline.Original) || !bytes.Equal(baseline.ObjectLast, baseline.ObjectState) ||
++			state.Waypoints[0].MapBubble != 1 || !object.Enabled || len(baseline.Positive) != 0 {
++			return nil, fmt.Errorf("position preparation requires the untouched captured original")
++		}
++		state.Waypoints[0].MapBubble = 2
++		object.Enabled = false
++		nextObject, restart, guard.PositionStage = &object, true, "retiring"
++	case "capture_positive":
++		if object.Enabled || state.Waypoints[0].MapBubble != 2 || state.Waypoints[0].Position != baseline.PositionA ||
++			len(baseline.Positive) != 0 {
++			return nil, fmt.Errorf("positive capture requires original Position under retired F4/map2")
++		}
++		baseline.Positive = append(json.RawMessage(nil), before...)
++		result["positive"] = baseline.Positive
++		return result, nil
++	case "publish":
++		var x float32
++		if len(baseline.Positive) == 0 || object.Enabled || state.Waypoints[0].MapBubble != 2 ||
++			request.Field != "/Waypoints/0/Position/0" || visualProbeDecode(request.Value, &x) != nil ||
++			x != baseline.PositionA[0]+4 {
++			return nil, fmt.Errorf("position may change only captured X by +4 after positive qualification")
++		}
++		state.Waypoints[0].Position[0] = x
++	case "restore_positive":
++		if len(baseline.Positive) == 0 || object.Enabled {
++			return nil, fmt.Errorf("position has no captured positive restore")
++		}
++		if err := visualProbeDecode(baseline.Positive, &state); err != nil {
++			return nil, err
++		}
++	case "restore_original":
++		if err := visualProbeDecode(baseline.Original, &state); err != nil {
++			return nil, err
++		}
++		if !object.Enabled {
++			if err := visualProbeDecode(baseline.ObjectState, &object); err != nil {
++				return nil, err
++			}
++			nextObject, guard.PositionStage = &object, "restoring"
++		}
++	default:
++		return nil, fmt.Errorf("unsupported position action")
++	}
++	source.towerBubble.advanceSensorClock(time.Now())
++	preparation := core.prepareMissionCommands()
++	changed := map[StorySensorKey]int32{visualPublicMapKey: 8}
++	deferred := map[StorySensorKey]bool{visualPublicMapKey: true}
++	if nextObject != nil {
++		if _, err := preparation.apply(visualPublicMapObject, *nextObject, restart, source.towerBubble.sensorSequence); err != nil {
++			return nil, err
++		}
++		prepared, ok := preparation.changed[visualPublicMapObject].(ObjectInitialState)
++		expectedGeneration := baseline.Object + 1
++		if nextObject.Enabled {
++			expectedGeneration++
++		}
++		expected := *nextObject
++		expected.Generation = expectedGeneration
++		expectedJSON, _ := json.Marshal(expected)
++		preparedJSON, _ := json.Marshal(prepared)
++		if !ok || !bytes.Equal(expectedJSON, preparedJSON) {
++			return nil, fmt.Errorf("ordinary object preparation changed more than the disclosed lifetime")
++		}
++		guard.ObjectExpected = preparedJSON
++		changed[visualPublicMapObject], deferred[visualPublicMapObject] = 8, true
++	}
++	if _, err := preparation.apply(visualPublicMapKey, state, false, source.towerBubble.sensorSequence); err != nil {
++		return nil, err
++	}
++	after, err := json.Marshal(preparation.changed[visualPublicMapKey])
++	requested, marshalErr := json.Marshal(state)
++	if err != nil || marshalErr != nil || !bytes.Equal(after, requested) {
++		return nil, fmt.Errorf("ordinary preparation changed an uncontrolled objective field")
++	}
++	worldStates := map[StorySensorKey]missionSensorState{}
++	for key := range changed {
++		worldStates[key] = preparation.changed[key]
++	}
++	worldReceipt, err := source.preparePublicMissionAuthority(core, worldStates)
++	if err != nil {
++		return nil, err
++	}
++	preparation.commitWithDeferredWorld(core, deferred)
++	rows, err := source.destinationFeedbackRowsLocked(source.serviceToken, changed, false)
++	if err != nil || len(rows) != 1 {
++		baseline.Blocked = true
++		return result, fmt.Errorf("position publication did not produce one ordinary S05 row: %w", err)
++	}
++	guard.Expected = after
++	clock, _ := core.publicationGameplayClock()
++	receipt := &missionPublicationReceipt{core: core, generation: source.resourceJoinGeneration,
++		clock: clock, worldAuthority: worldReceipt, guards: []storyPublicationGuard{guard}}
++	rows[0].missionPublication = receipt
++	result["prepared"], result["object_prepared"], result["rows"] = after, guard.ObjectExpected, rows
++	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "result": result})
++	unlock()
++	locked = false
++	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++	defer cancel()
++	if err := source.sendSelectedAccountResponsesAndWait(ctx, rows); err != nil {
++		receipt.retired.Store(true)
++		baseline.Blocked = true
++		return result, err
++	}
++	source.mu.Lock()
++	defer source.mu.Unlock()
++	if !receipt.written.Load() {
++		baseline.Blocked = true
++		return result, fmt.Errorf("position whole-write receipt did not commit")
++	}
++	if err := guard.validateStoryPublication(source, core); err != nil {
++		baseline.Blocked = true
++		return result, err
++	}
++	baseline.Last = after
++	baseline.ObjectLast = append(json.RawMessage(nil), guard.ObjectExpected...)
++	if request.Action == "restore_original" {
++		baseline.PositionClosed = true
++	}
++	result["committed"], result["object_committed"] = after, baseline.ObjectLast
++	return result, nil
++}
+--- a/v2/internal/bap/visual_semantics_public_position_fixture_test.go
++++ b/v2/internal/bap/visual_semantics_public_position_fixture_test.go
+@@ -0,0 +1,249 @@
++package bap
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"errors"
++	"io"
++	"reflect"
++	"testing"
++	"time"
++)
++
++func visualPositionRequest(t *testing.T, source *Session, request visualSemanticsProbeRequest, action string) visualSemanticsProbeRequest {
++	t.Helper()
++	request.Domain, request.Action, request.CaseID = "public_waypoint_position", action, "position-"+action
++	request.Field, request.Value = "", nil
++	objective := source.selectedCore.MissionAuthority[visualPublicMapKey].(PlayerObjectiveState)
++	object := source.selectedCore.MissionAuthority[visualPublicMapObject].(ObjectInitialState)
++	var parameters visualPublicMapParameters
++	if err := visualProbeDecode(request.Parameters, &parameters); err != nil {
++		t.Fatal(err)
++	}
++	parameters.ObjectGeneration = object.Generation
++	mapBubble := objective.Waypoints[0].MapBubble
++	parameters.ExpectedMap = &mapBubble
++	request.Parameters, _ = json.Marshal(parameters)
++	if action == "publish" {
++		request.Field = "/Waypoints/0/Position/0"
++		request.Value, _ = json.Marshal(float32(-297.29290771484375 + 4))
++	}
++	return request
++}
++
++func visualPositionWrite(t *testing.T, fixture *visualProbeFixture, activity *activityInstance,
++	source *Session, request visualSemanticsProbeRequest, logWire bool) {
++	t.Helper()
++	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
++	defer cancel()
++	done := make(chan error, 1)
++	go func() { _, err := visualMapApply(t, fixture, activity, source, request); done <- err }()
++	batch := nextStoryBatch(t, ctx, source)
++	rows := feedbackBatchRows(t, batch)
++	if len(rows) != 1 {
++		t.Fatal("position did not use one ordinary writer row")
++	}
++	parsed, err := parseSensorInitializationRecords(rows[0].Body)
++	if err != nil {
++		t.Fatal("actual S05 did not fully reparse", err)
++	}
++	want := 1
++	if request.Action == "prepare_position" || request.Action == "restore_original" {
++		want = 2
++	}
++	if len(parsed.Records) != want {
++		t.Fatal("unexpected companion controller", len(parsed.Records), want)
++	}
++	if logWire {
++		t.Logf("POSITION_BODY leg=%s hex=%x", request.Action, rows[0].Body)
++		for _, record := range parsed.Records {
++			t.Logf("POSITION_WIRE leg=%s family=%d index=%d bits=%d hex=%x", request.Action,
++				record.Key.Variant, record.Key.Index, record.Bits, record.Data)
++		}
++	}
++	if err := finishStoryBatch(source, batch); err != nil {
++		t.Fatal(err)
++	}
++	if err := <-done; err != nil {
++		t.Fatal(err)
++	}
++}
++
++func visualPositionPrepared(t *testing.T) (*visualProbeFixture, *activityInstance, *Session, visualSemanticsProbeRequest) {
++	t.Helper()
++	fixture, activity, source, request := visualPublicMapTrial(t)
++	request = visualPositionRequest(t, source, request, "capture")
++	if _, err := visualMapApply(t, fixture, activity, source, request); err != nil {
++		t.Fatal(err)
++	}
++	request = visualPositionRequest(t, source, request, "prepare_position")
++	visualPositionWrite(t, fixture, activity, source, request, false)
++	record := source.selectedCore.Senses[visualPublicMapObject]
++	record.State, record.Enabled = 10, false
++	source.selectedCore.Senses[visualPublicMapObject] = record
++	request = visualPositionRequest(t, source, request, "capture_positive")
++	if _, err := visualMapApply(t, fixture, activity, source, request); err != nil {
++		t.Fatal(err)
++	}
++	return fixture, activity, source, request
++}
++
++func TestVisualPublicPositionActualWriterAndLifecycle(t *testing.T) {
++	fixture, activity, source, request := visualPublicMapTrial(t)
++	originalObjective := source.selectedCore.MissionAuthority[visualPublicMapKey].(PlayerObjectiveState)
++	originalObject := source.selectedCore.MissionAuthority[visualPublicMapObject].(ObjectInitialState)
++	others := map[StorySensorKey]missionSensorState{}
++	for key, state := range source.selectedCore.MissionAuthority {
++		if key != visualPublicMapKey && key != visualPublicMapObject {
++			others[key] = state
++		}
++	}
++	request = visualPositionRequest(t, source, request, "capture")
++	if _, err := visualMapApply(t, fixture, activity, source, request); err != nil {
++		t.Fatal(err)
++	}
++	request = visualPositionRequest(t, source, request, "prepare_position")
++	visualPositionWrite(t, fixture, activity, source, request, true)
++	object := source.selectedCore.MissionAuthority[visualPublicMapObject].(ObjectInitialState)
++	expectedObject := originalObject
++	expectedObject.Enabled, expectedObject.Generation = false, 10
++	if !reflect.DeepEqual(object, expectedObject) {
++		t.Fatal("retirement changed fields beyond disclosed Enabled/generation")
++	}
++	request = visualPositionRequest(t, source, request, "capture_positive")
++	if _, err := visualMapApply(t, fixture, activity, source, request); err == nil {
++		t.Fatal("positive capture accepted before a retired native report")
++	}
++	record := source.selectedCore.Senses[visualPublicMapObject]
++	record.State, record.Enabled = 10, false
++	source.selectedCore.Senses[visualPublicMapObject] = record
++	if _, err := visualMapApply(t, fixture, activity, source, request); err != nil {
++		t.Fatal(err)
++	}
++	for _, action := range []string{"publish", "restore_positive", "restore_original"} {
++		request = visualPositionRequest(t, source, request, action)
++		visualPositionWrite(t, fixture, activity, source, request, true)
++		if action != "restore_original" {
++			expected := originalObjective
++			points := *originalObjective.Waypoints
++			expected.Waypoints = &points
++			expected.Waypoints[0].MapBubble = 2
++			if action == "publish" {
++				expected.Waypoints[0].Position[0] += 4
++			}
++			if !reflect.DeepEqual(source.selectedCore.MissionAuthority[visualPublicMapKey], expected) {
++				t.Fatal("measurement changed another objective field", action)
++			}
++			if !reflect.DeepEqual(source.selectedCore.MissionAuthority[visualPublicMapObject], expectedObject) {
++				t.Fatal("measurement changed F4 lifecycle", action)
++			}
++		}
++	}
++	expectedObject = originalObject
++	expectedObject.Generation = 11
++	if !reflect.DeepEqual(source.selectedCore.MissionAuthority[visualPublicMapKey], originalObjective) ||
++		!reflect.DeepEqual(source.selectedCore.MissionAuthority[visualPublicMapObject], expectedObject) {
++		t.Fatal("cleanup must restore original demand with ordinary newer F4 generation")
++	}
++	for key, state := range others {
++		if !reflect.DeepEqual(source.selectedCore.MissionAuthority[key], state) {
++			t.Fatal("position changed another controller", key)
++		}
++	}
++	for _, key := range []StorySensorKey{visualPublicMapKey, visualPublicMapObject} {
++		if !reflect.DeepEqual(source.selectedCore.PublicWorld.Scenes[8].Authority[key], source.selectedCore.MissionAuthority[key]) {
++			t.Fatal("whole-write world authority was not committed", key)
++		}
++	}
++}
++
++func TestVisualPublicPositionQueuedRefusals(t *testing.T) {
++	for _, change := range []string{"live", "generation", "owner", "current", "phase", "deadline", "object", "target", "filter"} {
++		t.Run(change, func(t *testing.T) {
++			fixture, activity, source, request := visualPositionPrepared(t)
++			request = visualPositionRequest(t, source, request, "publish")
++			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
++			defer cancel()
++			done := make(chan error, 1)
++			go func() { _, err := visualMapApply(t, fixture, activity, source, request); done <- err }()
++			batch := nextStoryBatch(t, ctx, source)
++			source.mu.Lock()
++			switch change {
++			case "live", "generation":
++				record := source.selectedCore.Senses[visualPublicMapObject]
++				if change == "live" {
++					record.Enabled = true
++				} else {
++					record.State++
++				}
++				source.selectedCore.Senses[visualPublicMapObject] = record
++			case "owner":
++				source.selectedCore.PeerWithdrawn = true
++			case "current":
++				reference, _ := source.selectedCore.auxiliarySceneReference(nil)
++				reference.Index = 16
++			case "phase":
++				activity.publicEvents.Events[8].Phase = publicEventDefend
++			case "deadline":
++				activity.publicEvents.Events[8].Deadline--
++			case "object":
++				object := source.selectedCore.MissionAuthority[visualPublicMapObject].(ObjectInitialState)
++				object.Enabled = true
++				source.selectedCore.MissionAuthority[visualPublicMapObject] = object
++			case "target":
++				objective := source.selectedCore.MissionAuthority[visualPublicMapKey].(PlayerObjectiveState)
++				objective.Waypoints[0].Target = nullSensorReference()
++				source.selectedCore.MissionAuthority[visualPublicMapKey] = objective
++			case "filter":
++				source.selectedCore.MissionAuthority[visualPublicMapFilter] = ObjectFilterState{}
++			}
++			source.mu.Unlock()
++			if err := finishStoryBatch(source, batch); !errors.Is(err, errStoryStreamPending) {
++				t.Fatal("changed queued scope was written", change, err)
++			}
++			if err := <-done; err == nil || batch.messages[0].missionPublication.written.Load() {
++				t.Fatal("changed queued scope committed", change)
++			}
++		})
++	}
++}
++
++func TestVisualPublicPositionPreparationPartialWrite(t *testing.T) {
++	fixture, activity, source, request := visualPublicMapTrial(t)
++	request = visualPositionRequest(t, source, request, "capture")
++	if _, err := visualMapApply(t, fixture, activity, source, request); err != nil {
++		t.Fatal(err)
++	}
++	worldSnapshot := func() []byte {
++		state := source.selectedCore.PublicWorld.Scenes[8].Authority
++		blob, err := json.Marshal(map[string]missionSensorState{"objective": state[visualPublicMapKey], "object": state[visualPublicMapObject]})
++		if err != nil {
++			t.Fatal(err)
++		}
++		return blob
++	}
++	worldBefore := worldSnapshot()
++	request = visualPositionRequest(t, source, request, "prepare_position")
++	source.conn.(*storyPartialWriteConn).fail = true
++	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
++	defer cancel()
++	done := make(chan error, 1)
++	go func() { _, err := visualMapApply(t, fixture, activity, source, request); done <- err }()
++	batch := nextStoryBatch(t, ctx, source)
++	if err := finishStoryBatch(source, batch); !errors.Is(err, io.ErrClosedPipe) {
++		t.Fatal(err)
++	}
++	if err := <-done; !errors.Is(err, io.ErrClosedPipe) {
++		t.Fatal(err)
++	}
++	worldAfter := worldSnapshot()
++	receipt := batch.messages[0].missionPublication
++	if !bytes.Equal(worldBefore, worldAfter) || receipt.written.Load() || !receipt.retired.Load() {
++		t.Fatal("partial preparation committed world authority")
++	}
++	request = visualPositionRequest(t, source, request, "restore_original")
++	if _, err := visualMapApply(t, fixture, activity, source, request); err == nil || len(source.outbound) != 0 {
++		t.Fatal("uncertain preparation retried")
++	}
++}

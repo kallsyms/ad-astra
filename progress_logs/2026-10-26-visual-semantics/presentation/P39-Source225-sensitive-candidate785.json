@@ -1,0 +1,445 @@
+{
+  "id": "P39-Source225-sensitive-candidate785",
+  "created_unix": 1793579916.164302,
+  "canonical_case": "presentation::SequenceSensorState.Source",
+  "owner_pointer": "presentation/inventory.json#/fields/225",
+  "source_ids": [
+    "sym_562cd7485e6c1c92514385b4"
+  ],
+  "status": "CPU-only exact candidate and remaining native prerequisites; no new grade, runtime, publisher or control",
+  "prior_accepted_source_contract": {
+    "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/waypoint-sequence-current-consumer-source001.json",
+    "bytes": 19859,
+    "sha256": "bc6e40824368baeb620f8fcca401bd1830cf6f2257771e920dc612c03854690e"
+  },
+  "current_producer_pins": [
+    {
+      "path": "v2/internal/bap/sensor_commands.go",
+      "bytes": 4276,
+      "sha256": "027c20cb0edaefacf57325cb4e6fe3d5b25c3b599c8ed2f78041ef6a7c6975e6"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "bytes": 106916,
+      "sha256": "7459c54c3892f200d8acc1ecbdfd09efc9a20f7a58f66cec0f7f3b5244aa4896"
+    },
+    {
+      "path": "v2/internal/bap/activity_admission_state.go",
+      "bytes": 13589,
+      "sha256": "575d8c6265e42d4587654901874b1179e935061d7d94ce8f2ab7dcd3627500b9"
+    }
+  ],
+  "retained_inputs": [
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/dark-within/source-catalog.json.gz",
+      "bytes": 331315,
+      "sha256": "741333724eadaeda17a1684d8752b30a3c33202173e7b6f2d5f698048044d237"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/dark-within/audio-source-bundle.json.gz",
+      "bytes": 29391,
+      "sha256": "05b875bfdf287f5673f6cb079ab954f14ff4903510e4cecf76db041a007ee5e1"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/dark-within/original-retail-rows-v2.json.gz",
+      "bytes": 208726,
+      "sha256": "7c5cc8ae2397f6e280ae2dd5ff58a7e16340083dfc5415a5002c3743eb7ac49f"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/dark-within/private-spatial.json.gz",
+      "bytes": 16822,
+      "sha256": "c407e238933948b9b48ab0c66a5b8eb9361b9c4470cd0e3d576b0046bb9d6a6f"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/dark-within/README.md",
+      "bytes": 10242,
+      "sha256": "9260ce88b5301741e663757cf4cbf3686fdc181957cae01415904de8f12c3097"
+    }
+  ],
+  "raw_assets": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-source225-784/809d99d0_ref-445ab4f9_type-00_subtype-14.bin",
+      "bytes": 871,
+      "sha256": "09d0e0b2a11b83c26a1b837a3884a4d1b27c2041a11f7b43a357d498211e4867"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-source225-784/80cb889a_ref-8080076e_type-10_subtype-00.bin",
+      "bytes": 4587,
+      "sha256": "e33423a1082a83fdbe9f1d20a3929abb2722ecf7505f3944b491c3c1800d868a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-source225-784/80cb88e4_ref-80800861_type-10_subtype-00.bin",
+      "bytes": 631,
+      "sha256": "398c6d48163ff50c04551820e36abccbae72452e843ca8bae5c292d717350c4b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-source225-784/80cc07af_ref-80800734_type-10_subtype-00.bin",
+      "bytes": 1092,
+      "sha256": "016bb909f2d26d00ef543c1981e7f684d85024ebf18bd88232e2111b43007c7b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-source225-784/80cc07b0_ref-80800861_type-10_subtype-00.bin",
+      "bytes": 1548,
+      "sha256": "98f760cfbbfe4b0ec21d772148e210943a615d3ba24dfe43d80a1157b6a75a22"
+    }
+  ],
+  "selected_prior_bank_XML": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-source225-784/selected-bank.xml",
+    "bytes": 43720,
+    "sha256": "43edb01200fb8cbf43bd5ddd8025a092fc616e47774e9d60f8d36c3ec4087859"
+  },
+  "bank_XML_origin": {
+    "path": "a3950x:/mnt/nas/srv/tmp/d1-story-av-20261022/assets/dark-within/audio/banks/banks.xml",
+    "bytes": 1043396,
+    "sha256": "2b77191e5188793627e3974e747378f0ca2f2eb1587891af28b38c1ca9d6efbe",
+    "limits": "Retained wwiser field names; every selected byte/int field rechecked directly against newly re-extracted identical871B bank. No new parser install/execution."
+  },
+  "extraction": {
+    "host": "a3950x",
+    "root": "/tmp/d1-source225-784",
+    "tool": "/home/nickgregory/d1-destination-core-20260926/tool/target/debug/examples/tag_meta",
+    "cwd_and_LD_LIBRARY_PATH": "/home/nickgregory/d1-destination-core-20260926/tool",
+    "view": "/tmp/d1-power-origin001/registered-view001",
+    "tags": [
+      "80cb889a",
+      "80cc07af",
+      "80cc07b0",
+      "809d99d0",
+      "80cb88e4"
+    ],
+    "limits": "Exact finite tags from retained recipe, own output only; raw object/config hashes exactly match prior qualified catalog. No package/runtime edits."
+  },
+  "candidate": {
+    "catalog": "dark-within",
+    "controller": "41d61614:5:45",
+    "name": "seq_hive_wave_announce",
+    "config": "80cb88e4",
+    "config_base": 404,
+    "sequence": "80cc07af",
+    "child": "80cc07b0",
+    "child_definition_base": 832,
+    "event_type": "80800610 runtime8080079a",
+    "source": {
+      "key": "41d61614",
+      "variant": 44,
+      "index": 104,
+      "name": "ap_hive_wave_announce1",
+      "name_fnv1": "78b5f612"
+    },
+    "scope": "private map8/state7d83f720; normal runtimeCurrent64, not an arbitrary initial public scene",
+    "authored_timing": "Controller duration0/mode0; nonpositive controller duration bypasses expiry classifier, but does not reset elapsed seek or prove child liveness. Enclosing triggerkind1 has authored0delay/0duration; do not infer a long or impossible native window from that or media length."
+  },
+  "actual_retained_nonnull_source": {
+    "frame": 46551,
+    "context": 219,
+    "payload_sha256": "1d970fba12a617fac8b402ae8abb1f9ab164f7d9a90b4593aba8116fb27f22ac",
+    "header": {
+      "Epoch": 0,
+      "Ownership": null,
+      "Sequence": 2281,
+      "StreamStart": false
+    },
+    "record": {
+      "bits": 99,
+      "raw_hex": "e000023a00041d616145b00d00",
+      "sensor": {
+        "key": 1104549396,
+        "variant": 5,
+        "index": 45
+      },
+      "sequence_state": {
+        "StartTick": 2280,
+        "Marker": 0,
+        "Arguments": null,
+        "Source": {
+          "Registry": 1104549396,
+          "Family": 44,
+          "Index": 104
+        }
+      }
+    }
+  },
+  "independent_record_decode": {
+    "bits": 99,
+    "zero_padding": 5,
+    "StartTick": 2280,
+    "Marker": 0,
+    "argument_count": 0,
+    "Source": {
+      "Registry": "41d61614",
+      "Family": 44,
+      "Index": 104
+    }
+  },
+  "native_source_read_formula": {
+    "context": "lhz[01a1dec0] selects registry pointer via01917100 relative table/stride and entry+30; same exact path as existing guarded399.",
+    "tuple": "E23548 matches exactly one namespace41d61614; selected104 must be inside declared count. SourceF44 passes selector1: tupleAddress=registry+510+28*(namespaceStart+104)+12.",
+    "transform": "Resolve tuple.resource via01896d50 resource bank; receiver=resolved+tuple.offset.00211190 copies receiver+10/+20, two16B vectors. Final registry/tuple/resource/owner/lifetime reread is required. Resource handles are not blindly treated as child-object datum tokens.",
+    "source_only_limit": "No existing retained native read establishes104 initialized in the next client. A missing/invalid tuple is a prerequisite refusal, not a Source no-effect result."
+  },
+  "native_spans": [
+    {
+      "label": "Source_to_staged_child_transform",
+      "start": "00c8db60",
+      "end_exclusive": "00c8dbb0",
+      "file_offset": 13097824,
+      "bytes": 80,
+      "sha256": "9dcf52b491aa23b0ef28d8ef616df25e3fd3dcdc77035fc521337624b57db71a",
+      "raw_hex": "809c00183061008490810084889c001c98810088a09c001eb081008a4b4c83e52c03000041820010309b0010306100844b5836013c60ffff636400006063ffff38c0ffff78650020306100744b4b14bd",
+      "mapping": "unique ELF64 BE PT_LOAD filesz extent"
+    },
+    {
+      "label": "F44_dispatch_secondary_tuple_then_copy32B",
+      "start": "002111e8",
+      "end_exclusive": "00211360",
+      "file_offset": 2101736,
+      "bytes": 376,
+      "sha256": "0cae2a6b7f6628905ac8cdfed93e53aadde4393a0281999de109b05100809477",
+      "raw_hex": "88a3000439000020392000307ca507747f60240e7f8620ce3bc000007fc720ce2c8500332c05003a7fe820ce4c4233821360da8c33bf00107fa920ce4182040c2c050032418204042c05002c418200303f8001a22c05000c339cd9e04182020c2c050004418201142c050002418201842c050001418202904800057863c600002c0500294182002c2c05002a418200242c05002d4182001c2c05002c418200142c0500394182000c2c05003a4082000838c000012c0600004182001430a100c4388000014bf449a54800001030a100c4388000004bf449952c830000408600143860ffff906100c493c100c8906100cc418605003c600189808100c47c856e70548404fe54a674be80636d5060c603ff7cc528388063000054a530327c63281480a100c87863002038e000103bc0000180c300307c8431d680c30010806300347c8620147886002080c600087cc318387c632010388000207c6328147863002030a300107c4028ce7c40f9ce7c4418ce7c47f9ce4800047c",
+      "mapping": "unique ELF64 BE PT_LOAD filesz extent"
+    },
+    {
+      "label": "current_context_secondary_reference_resolution",
+      "start": "00155c50",
+      "end_exclusive": "00155cb4",
+      "file_offset": 1334352,
+      "bytes": 100,
+      "sha256": "4c8194467ae3344461c3983117ee92ed45c1f4ee91197842a3ad1ca0df97f8d7",
+      "raw_hex": "f821ff917c0802a6f80100803ce001a260a60000608500006064000038600000a0e7dec02c070000418200283c6001913103710080637100812800087c6818147ce749d67c633814786300208063003048ccd8a9e80100807c0803a6382100704e800020",
+      "mapping": "unique ELF64 BE PT_LOAD filesz extent"
+    },
+    {
+      "label": "bounded_key_index_and12B_tuple_lookup",
+      "start": "00e23548",
+      "end_exclusive": "00e2364c",
+      "file_offset": 14759240,
+      "bytes": 260,
+      "sha256": "af2fd1baa49848715482670eb2e05f7ee4eb7f9e72bbcfb855b9622b4a4f006f",
+      "raw_hex": "7c0802a64827ec41f821ff61f80100b060df0000609d00003880ffff3b600000607c000063a30000909f0000937f000460be0000909f00084b3329e12c030000418200b8817d0000636a000063880000813c000438e0ffff7c0a480040800024806800107c0358004082000c614700004800001031080014314a00014bffffd82c07ffff4182007478e326e478e417647cbef0147c632014a09d00067c7c18147c840734786300208063000c7c6320147c9e281478652ea478631764788417647c6328107c7c18147ce3201478e7002081070510306800012c0300004182001c911f0000806705143b600001907f000480670518907f000863630000382100a04827eb94",
+      "mapping": "unique ELF64 BE PT_LOAD filesz extent"
+    },
+    {
+      "label": "event_to_component_definition",
+      "start": "001f4a34",
+      "end_exclusive": "001f4ad0",
+      "file_offset": 1985076,
+      "bytes": 156,
+      "sha256": "c804a0024ef598a68755ec723ccf3dc1915e95f4fa7b2f0e15c8ae9da628ab67",
+      "raw_hex": "3c8001a2806300043cc0018930841cb0546304fe80a4000c7c6329d680a40008808400247c65181480c66d507865002080a500087ca420387c641810808600007863002080a30000806300047ca66e7054a504fe54c774be60e703ff7ce6303854c630327c8430147884002080c400307ca531d680c40010808400347ca6281478a6002080c600087cc420387c8428107c641814786300204e800020",
+      "mapping": "unique ELF64 BE PT_LOAD filesz extent"
+    },
+    {
+      "label": "audio_input_selector_and_dispatch",
+      "start": "005f9548",
+      "end_exclusive": "005f960c",
+      "file_offset": 6198600,
+      "bytes": 196,
+      "sha256": "0ba2d94b9d792756e1e491496e73a98a114a1e418bf33c87f03806bf427b1a9e",
+      "raw_hex": "7c0802a64879f4adf821fe51f80101c0607c00004bbc8809607f0000638300004bbfb4cd607e0000638300004bbfb3a5607d0000638300004bbfb551607c0000835f001c837c00202c1bffff4182047c306100704bfef385887c0034809e00dc786517647c9e20147c63281480be00e47f2418147c7e28147b390020889900ee548418387ce3201478e7002088c700f47cc6077428060017418101703c60013278c417643063c2407c63202e7c6903a64e80042030610070634400004bfef96d48000154",
+      "mapping": "unique ELF64 BE PT_LOAD filesz extent"
+    },
+    {
+      "label": "audio_input_jump_table0",
+      "start": "0131c240",
+      "end_exclusive": "0131c244",
+      "file_offset": 19972672,
+      "bytes": 4,
+      "sha256": "2d3bd22247c8b80c3b210fd5dd4211fbbea7e292a9642356917700fef11004e4",
+      "raw_hex": "005f95fc",
+      "mapping": "unique ELF64 BE PT_LOAD filesz extent"
+    },
+    {
+      "label": "entity_bound_audio_source",
+      "start": "005e8f70",
+      "end_exclusive": "005e90a4",
+      "file_offset": 6131568,
+      "bytes": 308,
+      "sha256": "575ae8f3c280fd0ff1df24d2a94b3aa10e5b8a49c52b812172ccf9f30c82eda9",
+      "raw_hex": "7c0802a6487afa9df821ff51f80100c03ca001a21041038c609d000030a5d9e057a604fe3c80010a1060134a1040134a392077008105000c607c00007cc641d63d0001c1386081d080a500087c8920ce3ce00014315c00301063244438e758507ca340ce7f6530141043116a38a000407c8038ce3880ffff7c8051ce33fc00107c45e1ce909c000463e30000909c00083bc000007b7b0020909c000c4bbb1a89307c0050546407be2c0400004082001c38800003638500007c8903a693c5005030a500044200fff83b40ffff935c005093dc0054935c00584bbb1a4d9b5c0050306100749b5c0000809b003c4860503d8081007480a1007830610070909c000490bc000863a400004bbcaca980c10070636300003880000063e5000090dc000c4bb5f95d38600002987c0000382100b0487af9c0",
+      "mapping": "unique ELF64 BE PT_LOAD filesz extent"
+    }
+  ],
+  "authored_audio_route": {
+    "one_shot_offset": 1352,
+    "kind": 2,
+    "resource": "809d99ce",
+    "event": "445ab4f9",
+    "bank": "809d99d0",
+    "event_selector_byte_at": 1404,
+    "selector": 0,
+    "binding_index_address": 1442,
+    "binding_index": 0,
+    "input_type_address": 1472,
+    "input_type": 0,
+    "dispatch": "Exact type0 jump-table entry005f95fc calls005e8f70 with the created event entity. Its audio source descriptor retains that entity binding and uses its transform path; bank3D flags therefore make a specific sensitivity candidate, rather than assuming all audio depends onSource.",
+    "event_to_sound_chain": "445ab4f9\u2192Play711451249\u2192RanSeq382357251\u2192Sound358287864/781754590/800735703\u2192source877433003/576847367/885424416. Three possible sounds remain ordinary choice variation."
+  },
+  "positioning_fields_raw_verified": [
+    [
+      {
+        "offset": "344",
+        "type": "u8",
+        "name": "uByVector",
+        "value": "0",
+        "valuefmt": "0x00"
+      }
+    ],
+    [
+      {
+        "offset": "422",
+        "type": "u8",
+        "name": "uByVector",
+        "value": "0",
+        "valuefmt": "0x00"
+      }
+    ],
+    [
+      {
+        "offset": "500",
+        "type": "u8",
+        "name": "uByVector",
+        "value": "0",
+        "valuefmt": "0x00"
+      }
+    ],
+    [
+      {
+        "offset": "552",
+        "type": "u8",
+        "name": "uByVector",
+        "value": "0",
+        "valuefmt": "0x00"
+      }
+    ],
+    [
+      {
+        "offset": "674",
+        "type": "u8",
+        "name": "uByVector",
+        "value": "1",
+        "valuefmt": "0x01"
+      },
+      {
+        "offset": "675",
+        "type": "u8",
+        "name": "cbIs2DPositioningAvailable",
+        "value": "0",
+        "valuefmt": "0x00"
+      },
+      {
+        "offset": "676",
+        "type": "u8",
+        "name": "cbIs3DPositioningAvailable",
+        "value": "1",
+        "valuefmt": "0x01"
+      },
+      {
+        "offset": "677",
+        "type": "u32",
+        "name": "eType",
+        "value": "1",
+        "valuefmt": "0x01 [2DPositioning]"
+      },
+      {
+        "offset": "681",
+        "type": "tid",
+        "name": "uAttenuationID",
+        "value": "150935454"
+      },
+      {
+        "offset": "685",
+        "type": "u8",
+        "name": "bIsSpatialized",
+        "value": "1",
+        "valuefmt": "0x01"
+      },
+      {
+        "offset": "686",
+        "type": "u8",
+        "name": "bIsDynamic",
+        "value": "1",
+        "valuefmt": "0x01"
+      }
+    ],
+    [
+      {
+        "offset": "751",
+        "type": "u8",
+        "name": "uByVector",
+        "value": "1",
+        "valuefmt": "0x01"
+      },
+      {
+        "offset": "752",
+        "type": "u8",
+        "name": "cbIs2DPositioningAvailable",
+        "value": "0",
+        "valuefmt": "0x00"
+      },
+      {
+        "offset": "753",
+        "type": "u8",
+        "name": "cbIs3DPositioningAvailable",
+        "value": "1",
+        "valuefmt": "0x01"
+      },
+      {
+        "offset": "754",
+        "type": "u32",
+        "name": "eType",
+        "value": "1",
+        "valuefmt": "0x01 [2DPositioning]"
+      },
+      {
+        "offset": "758",
+        "type": "tid",
+        "name": "uAttenuationID",
+        "value": "377084154"
+      },
+      {
+        "offset": "762",
+        "type": "u8",
+        "name": "bIsSpatialized",
+        "value": "1",
+        "valuefmt": "0x01"
+      },
+      {
+        "offset": "763",
+        "type": "u8",
+        "name": "bIsDynamic",
+        "value": "1",
+        "valuefmt": "0x01"
+      }
+    ]
+  ],
+  "positioning_interpretation": {
+    "scope": "ThreeSound children and RanSeq have positioning override0; their parent835294544 overrides with cb2D0/cb3D1/Spatialized1/Dynamic1 and attenuation150935454. Its parent35217645 separately has3D/spatialized/dynamic1. Candidate only; no heard direction or effect is inferred.",
+    "parser_label_caution": "Retained XML formats eType1 as2DPositioning. The version89 parser branch treats lowbits1 as dynamic rather than automation under the actual3D-present gate; retain raw flags instead of interpreting the generic enum label as2D.",
+    "primary_parser_source": {
+      "url": "https://github.com/bnnm/wwiser/blob/5bd9b3e5f2285b33aefc1cacac85507bfb0c9a5a/wwiser/parser/wparser.py",
+      "commit": "5bd9b3e5f2285b33aefc1cacac85507bfb0c9a5a",
+      "retrieved_bytes": 136118,
+      "sha256": "64520fb36d6bb58b880fd6ef5ff8f2ecd909cbc7bdca54b7702f79c3ead35d57",
+      "method": "Read-only primary source inspection; no downloaded code executed."
+    }
+  },
+  "next_finite_prerequisites": [
+    "At a separately justified ordinaryCurrent64/camera4 boundary, one thin owner/selected-key/fullGuardian/context-bound read must establish initialized104 secondary tuple and actual32B transform, plus same source45 controller. No blind alias substitution, world travel or new boot solely for an unknown pointer.",
+    "Before a treatment, establish a positive full-generation actual child/entity/audio-source binding or separately qualified retained audio emitter. Zero authored timing is not a lifetime lease, and Source only reaches creation on activation.",
+    "A coherent comparison would use normal stop/fresh-start boundaries with only the Source choice104 vs canonical null changed, while both starts receive the normal clock; originalSource restored. Null/default child origin must be measured, not assumed0,0,0.",
+    "Require held listener pose/context and expected media/spatial evidence (or actual changed child/emitter transform) across samples. RMS alone or native receipt alone is insufficient. All three source-media variants must remain accounted for."
+  ],
+  "known_route_context": {
+    "checked_route": {
+      "path": "tools/input_examples/routes/dark_within_first_wave_checked.json",
+      "bytes": 6723,
+      "sha256": "d5402d816597adf85979671ba0c92e1e9dcc02256698e82ee318777b39e732e4"
+    },
+    "limits": "Route contains measuredCurrent64 private entry/Ghostdoor/first-room floors, with ordinary deployment/trigger checks. Use actualguards and ordinarytravel; authored audio/actor coordinates alone do not establish safe floor."
+  },
+  "limits": [
+    "No new Source225 acceptance/owner edit, audio/pixel or active-lifetime result. Existing accepted Source contract is reused, not reaccepted.",
+    "No generic serializer/parser/queue implementation, production change, Go build, native access, controller, teleport, process/GPU reservation or broad catalog scan.",
+    "234/row3/profile/cache now belongs to actors; this work remainsCPU/source only."
+  ]
+}

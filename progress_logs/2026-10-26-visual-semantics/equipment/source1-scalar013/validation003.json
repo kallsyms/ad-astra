@@ -1,0 +1,35 @@
+{
+  "effective_source": "epyc2:/tmp/d1-source1-scalar013/source",
+  "base": "epyc2:/tmp/d1-reference-index-name034/source034",
+  "private_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/source1_scalar013.go.txt",
+      "effective_path": "v2/internal/bap/source1_scalar013.go",
+      "sha256": "ecc3db8ae712b24e7f3e82dab5349587cdfe43ddbba7795961c0248c0212526b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/source1_scalar013_test.go.txt",
+      "effective_path": "v2/internal/bap/source1_scalar013_test.go",
+      "sha256": "8b94b97e6c6cea643530334dc154b6596a74849b64e007c38d73fef4ad9b6573"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/generated_responses.go.private.txt",
+      "effective_path": "v2/internal/bap/generated_responses.go",
+      "sha256": "a81e02ed788518ce2eb3e3f64c2261e28ab272fe237f47d5341e6b1f00da506d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/server.go.private.txt",
+      "effective_path": "v2/internal/bap/server.go",
+      "sha256": "ec1830653053d119d3f296fbd80708eec09ebd9e1b5550a01215a57258c46c02"
+    }
+  ],
+  "patch_sha256": "fb3ad7a1aee669b5be733ac357c4ffde57d2811a787a6201e566c3d1ffc7c384",
+  "focused_pass": "2top/5inclsubtests + ordinary generatedreply compatibility",
+  "staticcheck": "honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap",
+  "build": "go build -p2 ./v2/cmd/d1-v2-server",
+  "binary": "epyc2:/tmp/d1-source1-scalar013/server013",
+  "binary_sha256": "cd21a3b2006ee4cf0c1394f726d9f7607264b9ae9bba0c274fc3a6dad3e7c6b9",
+  "native_oracle_sha256": "bf3d5ff783b1f632f366a332b53dfcac44273a9f0512953f55acf74daf8d5726",
+  "native_started": false,
+  "no_shared_production_source_edits": true
+}

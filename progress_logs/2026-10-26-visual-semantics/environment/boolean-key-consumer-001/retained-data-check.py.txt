@@ -1,0 +1,20 @@
+import hashlib,json,sys
+from pathlib import Path
+sys.path.insert(0,'/tmp/d1-visual-semantics-20261026/source/tools')
+from elf_ppc_refs import parse_sections
+from capstone import Cs,CS_ARCH_PPC,CS_MODE_64,CS_MODE_BIG_ENDIAN
+R=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/boolean-key-consumer-001')
+p=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/personal-respawn-source-007/raw-002/80b1a06d_ref-80802951_type-10_subtype-00.bin');b=p.read_bytes();h=hashlib.sha256(b).hexdigest();assert h=='f34c3749d4ff9622e9c2aaedd0e49663c2f1bc3f4199369aa513d215e4e8b3ec'
+off=[];n=0
+while True:
+ n=b.find(bytes.fromhex('b3e043b7'),n)
+ if n<0:break
+ off.append(n);n+=4
+rows=[{'offset':x,'surrounding_bytes':b[max(0,x-8):x+12].hex()} for x in off]
+(R/'retained-startup-key-occurrences.json').write_text(json.dumps({'asset':str(p),'sha256':h,'key':'b3e043b7','occurrences':len(rows),'rows':rows,'limit':'One already qualified startup asset; these are data occurrences, not selected query/decision edges.'},indent=2)+'\n')
+e=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf');d=e.read_bytes();sections=parse_sections(d);md=Cs(CS_ARCH_PPC,CS_MODE_64|CS_MODE_BIG_ENDIAN)
+with (R/'other-half-candidates.txt').open('x') as out:
+ for a in [0x00372adc,0x00373198,0x00373b0c,0x0070b414,0x0070b44c,0x0070b630]:
+  lo=a-12;hi=a+12;s=next(s for s in sections if s.addr<=lo and hi<=s.addr+s.size);out.write(f'\nexact halfword candidate {a:08x}\n')
+  for i in md.disasm(d[s.offset+lo-s.addr:s.offset+hi-s.addr],lo):out.write(f'{i.address:08x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}\n')
+print(json.dumps({'occurrences':len(rows),'first_rows':rows[:2]}))

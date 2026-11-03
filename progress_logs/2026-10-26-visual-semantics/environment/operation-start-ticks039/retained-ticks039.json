@@ -1,0 +1,80 @@
+{
+  "WorldResetState_StartTick": [
+    {
+      "frame": 1194,
+      "time": 1793283494.2194896,
+      "phase": 2,
+      "start_tick": 6996
+    },
+    {
+      "frame": 1213,
+      "time": 1793283495.104886,
+      "phase": 3,
+      "start_tick": 6996
+    },
+    {
+      "frame": 1224,
+      "time": 1793283496.8993015,
+      "phase": 4,
+      "start_tick": 6996
+    },
+    {
+      "frame": 1228,
+      "time": 1793283497.2356398,
+      "phase": 0,
+      "start_tick": 6996
+    }
+  ],
+  "WorldSliceTransitionState_StartTick": [
+    {
+      "frame": 191,
+      "time": 1793244623.898391,
+      "phase": 1,
+      "start_tick": 0
+    },
+    {
+      "frame": 215,
+      "time": 1793244630.0830843,
+      "phase": 2,
+      "start_tick": 0
+    },
+    {
+      "frame": 221,
+      "time": 1793244630.1151009,
+      "phase": 3,
+      "start_tick": 0
+    },
+    {
+      "frame": 231,
+      "time": 1793244630.951995,
+      "phase": 0,
+      "start_tick": 0
+    },
+    {
+      "frame": 246,
+      "time": 1793244632.0513732,
+      "phase": 1,
+      "start_tick": 235
+    },
+    {
+      "frame": 253,
+      "time": 1793244632.0830388,
+      "phase": 3,
+      "start_tick": 235
+    },
+    {
+      "frame": 275,
+      "time": 1793244632.917644,
+      "phase": 0,
+      "start_tick": 235
+    }
+  ],
+  "reset_full_packet_review": "environment/world-reset-accepted001.json root246;38 complete C15 records; proper owner reconstruction confirmed.",
+  "transition_full_packet_review": "environment/world-slice-transition-root-existing-review028.json root233; all13 complete C15 records with correct outer presence/padding.",
+  "no_raw_service_tokens_or_private_world_ids_exported": true,
+  "limits": [
+    "Reset phase1 not emitted in the observed sequence; origin sampling is statically qualified, without an exact first-store wall timestamp.",
+    "Transition second observed cycle omits phase2; no inferred packet.",
+    "Distinct record clock origins; no frequency/unit/range/equality generalization."
+  ]
+}

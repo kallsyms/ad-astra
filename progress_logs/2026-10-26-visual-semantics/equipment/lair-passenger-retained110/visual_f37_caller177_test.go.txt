@@ -1,0 +1,399 @@
+package bap
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+	"reflect"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+type f37TestWriter struct {
+	mu          sync.Mutex
+	rows        [][]byte
+	allMessages []outboundMessage
+	pauses      chan chan struct{}
+	resume      chan struct{}
+}
+
+func f37StartWriter(t *testing.T, s *Session) *f37TestWriter {
+	t.Helper()
+	ctx, cancel := context.WithCancel(t.Context())
+	s.lifetime = ctx
+	s.conn = &storyPartialWriteConn{}
+	s.cryptoReady, s.crypto = true, newSessionCryptoFromPlaintext(sessionPlaintext())
+	w := &f37TestWriter{pauses: make(chan chan struct{}), resume: make(chan struct{})}
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case acknowledged := <-w.pauses:
+				close(acknowledged)
+				select {
+				case <-ctx.Done():
+					return
+				case <-w.resume:
+				}
+			case batch := <-s.outbound:
+				err := s.writeMessages(batch.messages)
+				if err == nil {
+					w.mu.Lock()
+					for _, m := range batch.messages {
+						c := m
+						c.payload = append([]byte(nil), m.payload...)
+						w.allMessages = append(w.allMessages, c)
+					}
+					for _, message := range batch.messages {
+						if message.msgID == 9 {
+							w.rows = append(w.rows, append([]byte(nil), message.payload...))
+						}
+					}
+					w.mu.Unlock()
+				}
+				if batch.done != nil {
+					batch.done <- err
+				}
+			}
+		}
+	}()
+	t.Cleanup(func() { cancel(); <-done; s.retireSelectedAccountCore() })
+	return w
+}
+
+func (w *f37TestWriter) pause() { ack := make(chan struct{}); w.pauses <- ack; <-ack }
+
+func f37Admitted(t *testing.T) (*Session, *f37TestWriter) {
+	t.Helper()
+	t.Setenv("D1_F37_WALKER_FIXTURE", "earned-AC-111")
+	if _, err := destinationPackageScene("devils-lair", 16); err != nil {
+		t.Fatal(err)
+	}
+	input, err := os.ReadFile(os.Getenv("F37_FIXTURE_DB"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(input)
+	if hex.EncodeToString(sum[:]) != "f539ab477a42078086c24fbafb91a358a4d8f1c7c8d6880f73fb123f052f893d" {
+		t.Fatal("exact independent prefix clone required")
+	}
+	path := filepath.Join(t.TempDir(), "fixture.sqlite")
+	if err := os.WriteFile(path, input, 0600); err != nil {
+		t.Fatal(err)
+	}
+	root, err := db.Open(t.Context(), path, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = root.Close() })
+	store, err := root.WithAccount(t.Context(), "local-account")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := store.LoadGameState(t.Context(), f37Instance)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sum = sha256.Sum256(raw)
+	if hex.EncodeToString(sum[:]) != f37PrebindSHA {
+		t.Fatal("ordinary DB open changed exact prebind snapshot")
+	}
+	registry := NewRegistry()
+	server := &Server{Registry: registry, Store: store, RequireAuthentication: false, LocalAccountBindings: map[string]string{"172.30.234.20": "local-account"}, SharedTower: false}
+	for _, kind := range []string{"main", "primary"} {
+		storedKind := "activity"
+		if kind == "main" {
+			storedKind = "main"
+		}
+		if _, err := store.UpsertActivitySession(t.Context(), db.ActivitySessionInput{
+			ID: "f37-" + kind, AccountID: "local-account", CharacterID: "titan-light8", Kind: storedKind,
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	main := &Session{id: "f37-main", role: "main", server: server, remote: "172.30.234.20:10000", metricsAccountID: "local-account", outbound: make(chan outboundBatch, 16)}
+	registry.register(main)
+	f37StartWriter(t, main)
+	if _, err := main.resourceActivity.selectActivity(devilsLairActivity); err != nil {
+		t.Fatal(err)
+	}
+	if err := main.selectMissionInstance(t.Context(), true, 1, devilsLairActivity); err != nil {
+		t.Fatal(err)
+	}
+	before := main.activity.game.Snapshot()
+	primary := &Session{id: "f37-primary", role: "activity", server: server, remote: "172.30.234.20:10001", metricsAccountID: "local-account", outbound: make(chan outboundBatch, 16)}
+	registry.register(primary)
+	writer := f37StartWriter(t, primary)
+	if err := primary.issueActivityServiceLease(nil); err != nil {
+		t.Fatal(err)
+	}
+	token := primary.currentServiceToken()
+	join := SelectedAccountJoin{ServiceToken: binary.BigEndian.Uint64(token[:]), Identity: SelectedAccountJoinIdentity{AccountKey: 0x4000000007bad13f, CharacterKey: 0x200000000ef35ec8, HardwareID: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}, ConnectionIdentity: 285}}
+	body, err := join.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := NewSelectedAccountRequest(token, SAJoinRequest, body, 0)
+	if err := primary.observeResourceJoin(t.Context(), request.Marshal()); err != nil {
+		t.Fatal(err)
+	}
+	runTriggerAdmissionRequest(t, primary, request)
+	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(token, SASendClientHeartbeat, []byte{0}, 0))
+	core := primary.selectedCore
+	var world SchemaBitWriter
+	world.WriteBit(true)
+	// Match the actual154 cold reference; the travel hash belongs to another context.
+	blast := devilsSceneIdentities["blast"]
+	writeWorldDelta(&world, worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{
+		Index: blast.index, Ordinal: blast.index, Hash: EmptyDefinitionHash,
+	}}})
+	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(token, SAClientAuthoritativeDataUpdate, world.Bytes(), 0))
+	// Actual154 cold Current has EmptyDefinitionHash and no synthetic purge/abdication.
+	key := core.primaryPlayerSensorKey()
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, request, key, 2, 1, true, false))
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, request, key, 2, 2, true, true))
+	if core.Definition.InitialInsertion != 16 || !core.Story.Started || primary.activity.id != f37Instance ||
+		!reflect.DeepEqual(before.State, primary.activity.game.Snapshot().State) {
+		raw, _ := json.MarshalIndent(map[string]any{"before": before, "after": primary.activity.game.Snapshot(), "initial": core.Definition.InitialInsertion, "started": core.Story.Started}, "", "  ")
+		_ = os.WriteFile(os.Getenv("F37_CALLER_OUTPUT")+".admission-refusal.json", raw, 0600)
+		t.Fatal("ordinary cold admission changed earned State or insertion")
+	}
+	primary.mu.Lock()
+	err = f37ReadyLocked(primary, core)
+	primary.mu.Unlock()
+	if err != nil {
+		t.Fatal(err)
+	}
+	wire := primary.restorationWire()
+	if wire.purgeReceived || wire.handoff {
+		t.Fatal("offline cold path differs from actual154 no-purge/no-handoff")
+	}
+	t.Logf("admitted socket=%d Current=%+v pending=%v handoff=%v purge=%v active=%v", primary.restorationSocket, wire.current, wire.pendingScene != nil, wire.handoff, wire.purgeReceived, wire.active)
+	return primary, writer
+}
+
+func f37Input(t *testing.T) []struct {
+	Frame int    `json:"frame"`
+	Body  string `json:"body_hex"`
+} {
+	t.Helper()
+	raw, err := os.ReadFile(os.Getenv("F37_ORIGINAL_INPUT"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var input struct {
+		Frames []struct {
+			Frame int    `json:"frame"`
+			Body  string `json:"body_hex"`
+		} `json:"frames"`
+	}
+	if err := json.Unmarshal(raw, &input); err != nil {
+		t.Fatal(err)
+	}
+	if len(input.Frames) != 89 || input.Frames[0].Frame != 8658 {
+		t.Fatal("exact original AC C06 prefix required")
+	}
+	return input.Frames
+}
+
+func f37RunSense(t *testing.T, s *Session, body string) error {
+	t.Helper()
+	raw, err := hex.DecodeString(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := DecodeStorySense(raw); err != nil {
+		t.Fatal("whole original native batch must decode", err)
+	}
+	return s.handleGeneratedStory(s.lifetime, NewSelectedAccountRequest(s.currentServiceToken(), SAKind06, raw, 0))
+}
+
+func TestF37EarnedAdmissionHeldWholeCommandAndNativeSequence(t *testing.T) {
+	s, writer := f37Admitted(t)
+	a := s.activity
+	itemsBefore, err := s.server.Store.ItemsForCharacter(t.Context(), "titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := f37RunSense(t, s, f37Input(t)[0].Body); err != nil && !errors.Is(err, errStoryStreamPending) {
+		t.Fatal(err)
+	}
+	state := a.game.Snapshot()
+	if state.State["phase"] != "walker" || len(state.Pending) != 1 || state.Pending[0].Objective != "devils_lair_walker" || a.f37Timing != nil {
+		t.Fatalf("original local C06 did not leave the existing whole command held: phase=%v scene=%v epoch=%v pending=%+v", state.State["phase"], state.State["scene"], state.State["sceneEpoch"], state.Pending)
+	}
+	request := f37BeginRequest{CaseID: "F37-WALKER-ENTRY111", SessionID: s.id, DeadlineMillis: time.Now().Add(time.Minute).UnixMilli()}
+	a.mu.Lock()
+	err = f37Begin(t.Context(), a, s, request)
+	a.mu.Unlock()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, frame := range f37Input(t)[1:] {
+		if err := f37RunSense(t, s, frame.Body); err != nil {
+			t.Fatalf("original frame%d: %v", frame.Frame, err)
+		}
+	}
+	key := StorySensorKey{Key: 0x634863c2, Variant: 37, Index: 21}
+	passenger, ok := s.selectedCore.MissionAuthority[key].(PassengerSensorState)
+	if !ok || passenger.Unknown00 != 2 || passenger.Actor != nullSensorReference() {
+		t.Fatalf("ordinary release differs: %+v", passenger)
+	}
+	itemsAfter, err := s.server.Store.ItemsForCharacter(t.Context(), "titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(itemsBefore, itemsAfter) || !reflect.DeepEqual(state.State["stats"], a.game.Snapshot().State["stats"]) {
+		t.Fatal("observation changed inventory or earned statistics")
+	}
+	writer.mu.Lock()
+	rows := append([][]byte(nil), writer.rows...)
+	writer.mu.Unlock()
+	encoded := make([]string, len(rows))
+	for i, row := range rows {
+		encoded[i] = hex.EncodeToString(row)
+	}
+	proof := map[string]any{"whole_serialized_writer": true, "transport": "test fake connection; not native RPCS3 receive", "ordinary_C06_batches": 89, "passenger_release": passenger, "final_snapshot": a.game.Snapshot(), "cold_native_player_ack": map[string]any{"started": s.selectedCore.Story.Started, "ready": s.selectedCore.Story.Ready, "readmission": s.selectedCore.Story.PlayerReadmission, "initial": s.selectedCore.Definition.InitialInsertion}, "written_selected_envelopes": encoded, "items_held": true, "stats_held": true}
+	raw, _ := json.MarshalIndent(proof, "", "  ")
+	if err := os.WriteFile(os.Getenv("F37_CALLER_OUTPUT"), append(raw, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestF37DelayedFrozenWriterDeadlineCannotRenew(t *testing.T) {
+	s, writer := f37Admitted(t)
+	if err := f37RunSense(t, s, f37Input(t)[0].Body); err != nil && !errors.Is(err, errStoryStreamPending) {
+		t.Fatal(err)
+	}
+	a := s.activity
+	writer.pause()
+	writer.mu.Lock()
+	before := len(writer.rows)
+	writer.mu.Unlock()
+	ctx, cancel := context.WithTimeout(t.Context(), 500*time.Millisecond)
+	defer cancel()
+	done := make(chan error, 1)
+	go func() {
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		done <- f37Begin(ctx, a, s, f37BeginRequest{CaseID: "F37-WALKER-ENTRY111", SessionID: s.id, DeadlineMillis: time.Now().Add(time.Minute).UnixMilli()})
+	}()
+	queuedUntil := time.Now().Add(250 * time.Millisecond)
+	for len(s.outbound) == 0 && time.Now().Before(queuedUntil) {
+		time.Sleep(time.Millisecond)
+	}
+	if len(s.outbound) == 0 {
+		writer.resume <- struct{}{}
+		t.Fatal("meaningful queued publication was not reached before deadline")
+	}
+	<-ctx.Done()
+	writer.resume <- struct{}{}
+	if err := <-done; !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatal("delayed write not refused", err)
+	}
+	a.mu.Lock()
+	err := a.drain(t.Context())
+	a.mu.Unlock()
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatal("frozen retry renewed original deadline", err)
+	}
+	writer.mu.Lock()
+	after := len(writer.rows)
+	writer.mu.Unlock()
+	if after != before || len(a.storyPending) == 0 {
+		t.Fatal("expired whole burst wrote or lost its refusal plan")
+	}
+}
+
+func TestF37DeferredHoldDoesNotSwallowForeignErrors(t *testing.T) {
+	s, _ := f37Admitted(t)
+	a := s.activity
+	if f37DeferredDrainResult(a, errF37ViewHeld) != nil {
+		t.Fatal("exact private hold not deferred")
+	}
+	for _, err := range []error{errStoryStreamPending, context.DeadlineExceeded, errors.New("foreign transport failure")} {
+		if f37DeferredDrainResult(a, err) != err {
+			t.Fatal("foreign error swallowed", err)
+		}
+	}
+	a.f37Timing = &f37TimingScope{}
+	if f37DeferredDrainResult(a, errF37ViewHeld) != errF37ViewHeld {
+		t.Fatal("timed active output must retain failure")
+	}
+}
+
+func TestF37ExactServingBindingModes(t *testing.T) {
+	server := &Server{Store: &db.Store{}, LocalAccountBindings: map[string]string{"172.30.234.20": "local-account"}}
+	peer := &Session{server: server, remote: "172.30.234.20:10001", metricsAccountID: "local-account"}
+	if peer.authenticatedAccountID != "" || !f37OwnedPeer(peer) {
+		t.Fatal("actual explicit-bound mode rejected")
+	}
+	server.LocalAccountBindings = nil
+	if f37OwnedPeer(peer) {
+		t.Fatal("bare metrics account accepted")
+	}
+	server.LocalAccountBindings = map[string]string{"172.30.234.20": "foreign"}
+	if f37OwnedPeer(peer) {
+		t.Fatal("wrong explicit account accepted")
+	}
+	server.LocalAccountBindings = map[string]string{"172.30.234.20": "local-account"}
+	peer.metricsAccountID = "foreign"
+	if f37OwnedPeer(peer) {
+		t.Fatal("wrong assigned account accepted")
+	}
+	peer.metricsAccountID = "local-account"
+	peer.remote = "172.30.254.20:10001"
+	if f37OwnedPeer(peer) {
+		t.Fatal("foreign peer accepted")
+	}
+	peer.remote = "172.30.234.20:10001"
+	server.RequireAuthentication = true
+	if f37OwnedPeer(peer) {
+		t.Fatal("unverified authenticated mode accepted")
+	}
+	peer.authenticatedAccountID = "local-account"
+	if f37OwnedPeer(peer) {
+		t.Fatal("mixed credential/local binding mode accepted")
+	}
+	server.LocalAccountBindings = nil
+	if !f37OwnedPeer(peer) {
+		t.Fatal("actual authenticated account rejected")
+	}
+}
+
+func TestF37ColdReferenceRejectsTravelAndForeignContext(t *testing.T) {
+	s, _ := f37Admitted(t)
+	core := s.selectedCore
+	wire := s.restorationWire()
+	for _, hash := range []uint32{devilsSceneIdentities["blast"].hash, 0x12345678} {
+		wire.current.Hash = hash
+		if f37ReadyLocked(s, core) == nil {
+			t.Fatal("non-cold hash accepted", hash)
+		}
+	}
+	wire.current.Hash = EmptyDefinitionHash
+	core.Definition.InitialSpawnHash = 0x12345678
+	if f37ReadyLocked(s, core) == nil {
+		t.Fatal("different insertion definition accepted")
+	}
+	core.Definition.InitialSpawnHash = EmptyDefinitionHash
+	core.Definition.InitialInsertion = 152
+	if f37ReadyLocked(s, core) == nil {
+		t.Fatal("different initial index accepted")
+	}
+	core.Definition.InitialInsertion = 16
+	if err := f37ReadyLocked(s, core); err != nil {
+		t.Fatal(err)
+	}
+}

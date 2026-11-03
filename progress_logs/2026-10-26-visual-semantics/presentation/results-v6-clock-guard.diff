@@ -1,0 +1,229 @@
+--- v5/v2/internal/bap/visual_semantics_probe_fixture.go
++++ v6/v2/internal/bap/visual_semantics_probe_fixture.go
+@@ -421,6 +421,15 @@
+ 		// receipt records the actual committed result, not just this intent.
+ 		currentControl, currentErr := visualProbePatch(currentJSON, request.Field, json.RawMessage("null"))
+ 		baselineControl, baselineErr := visualProbePatch(baseline.State, request.Field, json.RawMessage("null"))
++		if request.Domain == "scoreboard" && strings.HasPrefix(request.CaseID, "P03-STATS-012-slot") {
++			var covariate map[string]any
++			var clockErr error
++			currentControl, baselineControl, covariate, clockErr = visualResultsStatisticClockControls(request, baseline, currentJSON, currentControl, baselineControl)
++			if clockErr != nil {
++				return nil, clockErr
++			}
++			contextRecord["results_clock_covariate"] = covariate
++		}
+ 		if currentErr != nil || baselineErr != nil || !bytes.Equal(currentControl, baselineControl) {
+ 			return nil, fmt.Errorf("uncontrolled field changed; restore or capture a newly qualified baseline")
+ 		}
+--- v5/v2/internal/bap/visual_semantics_results_fixture.go
++++ v6/v2/internal/bap/visual_semantics_results_fixture.go
+@@ -8,11 +8,13 @@
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
++	"strconv"
++	"strings"
+ 	"time"
+ )
+ 
+ // This private experiment case prepares a Results HUD, not mission completion.
+-const visualResultsSetupCase = "P03-STATS-011-results-setup"
++const visualResultsSetupCase = "P03-STATS-012-results-setup"
+ 
+ func visualResultsLifetimeFixture() ActivityLifetimeState {
+ 	state := initialActivityLifetimeState(ActivityLifetimeResults)
+@@ -96,7 +98,7 @@
+ 	if err != nil || !needed {
+ 		return err
+ 	}
+-	directory := filepath.Join(filepath.Dir(visualProbeReceiptPath), "results-fixture-011")
++	directory := filepath.Join(filepath.Dir(visualProbeReceiptPath), "results-fixture-012")
+ 	intent := map[string]any{
+ 		"case_id": request.CaseID, "request_sha256": fixture.RequestSHA,
+ 		"binary_sha256": fixture.BinarySHA, "status": "planned",
+@@ -138,3 +140,65 @@
+ 	// derives terminal F17 from this retained countdown in that callback pass.
+ 	return nil
+ }
++
++// visualResultsStatisticClockControls permits the ordinary idle clock sample
++// to advance during this one private Results-statistics trial. World identity,
++// the entire non-clock state and the requested one-statistic mask stay checked.
++func visualResultsStatisticClockControls(request visualSemanticsProbeRequest, baseline visualProbeBaseline, currentJSON, currentControl, baselineControl []byte) ([]byte, []byte, map[string]any, error) {
++	if request.Domain != "scoreboard" || request.Catalog != "restoration" ||
++		baseline.Key != (StorySensorKey{storyCommonRegistry, 15, 0}) ||
++		!strings.HasPrefix(request.CaseID, "P03-STATS-012-slot") {
++		return nil, nil, nil, fmt.Errorf("clock allowance is limited to the private Results statistic trial")
++	}
++	parts := strings.Split(request.Field, "/")
++	if len(parts) != 5 || parts[1] != "Players" || parts[3] != "Statistics" {
++		return nil, nil, nil, fmt.Errorf("clock allowance requires one named player statistic")
++	}
++	player, playerErr := strconv.Atoi(parts[2])
++	statistic, statisticErr := strconv.Atoi(parts[4])
++	named := map[int]bool{0: true, 4: true, 10: true, 11: true, 18: true, 20: true, 22: true}
++	if playerErr != nil || statisticErr != nil || player != 0 || !named[statistic] {
++		return nil, nil, nil, fmt.Errorf("clock allowance requires the owned row and a named statistic")
++	}
++	var current, captured ActivityScoreboard
++	if err := visualProbeDecode(currentJSON, &current); err != nil {
++		return nil, nil, nil, err
++	}
++	if err := visualProbeDecode(baseline.State, &captured); err != nil {
++		return nil, nil, nil, err
++	}
++	before, now := captured.ClockReference, current.ClockReference
++	if before == nil || now == nil || before.WorldID == nil || now.WorldID == nil ||
++		*before.WorldID == 0 || *before.WorldID != *now.WorldID || now.Ticks < before.Ticks {
++		return nil, nil, nil, fmt.Errorf("Results clock must advance monotonically in the captured world")
++	}
++	session := baseline.Session
++	if session == nil || baseline.Core == nil {
++		return nil, nil, nil, fmt.Errorf("Results clock lacks its captured owner")
++	}
++	session.mu.Lock()
++	lifetime, lifeOK := baseline.Core.MissionAuthority[StorySensorKey{storyCommonRegistry, 16, 3}].(ActivityLifetimeState)
++	timer, timerOK := baseline.Core.MissionAuthority[StorySensorKey{storyCommonRegistry, 17, 2}].(missionTimerState)
++	sameCore := session.selectedCore == baseline.Core
++	session.mu.Unlock()
++	if !sameCore || !lifeOK || lifetime.Phase != ActivityLifetimeResults || !timerOK {
++		return nil, nil, nil, fmt.Errorf("Results clock allowance requires the same Results lifetime and timer")
++	}
++	if _, err := terminalMissionCountdown(timer.ActivityTimerState); err != nil {
++		return nil, nil, nil, err
++	}
++	currentControl, err := visualProbePatch(currentControl, "/ClockReference/Ticks", json.RawMessage("null"))
++	if err != nil {
++		return nil, nil, nil, err
++	}
++	baselineControl, err = visualProbePatch(baselineControl, "/ClockReference/Ticks", json.RawMessage("null"))
++	if err != nil {
++		return nil, nil, nil, err
++	}
++	covariate := map[string]any{
++		"captured": before, "current_before_publication": now,
++		"allowance": "only monotonic Ticks in the same world; all other non-target fields remain checked",
++		"limit":     "ordinary projector preserves its live clock; actual S05 clock and stat values remain required",
++	}
++	return currentControl, baselineControl, covariate, nil
++}
+--- v5/v2/internal/bap/visual_semantics_results_fixture_test.go
++++ v6/v2/internal/bap/visual_semantics_results_fixture_test.go
+@@ -1,6 +1,7 @@
+ package bap
+ 
+ import (
++	"bytes"
+ 	"encoding/json"
+ 	"os"
+ 	"path/filepath"
+@@ -99,3 +100,108 @@
+ 		t.Fatal("directory was accepted as a receipt file")
+ 	}
+ }
++
++func visualResultsClockTestFixture(t *testing.T) (visualSemanticsProbeRequest, visualProbeBaseline, []byte) {
++	t.Helper()
++	world := uint64(700)
++	players := []ActivityScoreboardPlayer{{
++		CharacterKey: resourcePointer(uint64(2001)),
++		Statistics:   zeroScoreboardStatistics(23),
++	}}
++	board := ActivityScoreboard{Players: &players, ClockReference: &ActivityClockReference{Ticks: 100, WorldID: &world}}
++	captured, err := json.Marshal(board)
++	if err != nil {
++		t.Fatal(err)
++	}
++	board.ClockReference = &ActivityClockReference{Ticks: 125, WorldID: &world}
++	current, err := json.Marshal(board)
++	if err != nil {
++		t.Fatal(err)
++	}
++	core := &selectedAccountCore{Catalog: "restoration", MissionAuthority: map[StorySensorKey]missionSensorState{
++		{storyCommonRegistry, 16, 3}: visualResultsLifetimeFixture(),
++		{storyCommonRegistry, 17, 2}: missionTimerState{missionCountdownState(0, 200)},
++	}}
++	session := &Session{selectedCore: core}
++	baseline := visualProbeBaseline{Session: session, Core: core, Key: StorySensorKey{storyCommonRegistry, 15, 0}, State: captured}
++	request := visualSemanticsProbeRequest{CaseID: "P03-STATS-012-slot0-B", Domain: "scoreboard", Catalog: "restoration", Field: "/Players/0/Statistics/0"}
++	return request, baseline, current
++}
++
++func TestVisualResultsStatisticClockAllowance(t *testing.T) {
++	request, baseline, current := visualResultsClockTestFixture(t)
++	left, err := visualProbePatch(current, request.Field, json.RawMessage("null"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	right, err := visualProbePatch(baseline.State, request.Field, json.RawMessage("null"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	left, right, covariate, err := visualResultsStatisticClockControls(request, baseline, current, left, right)
++	if err != nil || !bytes.Equal(left, right) || covariate["captured"] == nil {
++		t.Fatalf("ordinary clock sample rejected: %v", err)
++	}
++	// A second counter is still controlled; allowing Ticks must not erase it.
++	var board ActivityScoreboard
++	if err := json.Unmarshal(current, &board); err != nil {
++		t.Fatal(err)
++	}
++	(*(*board.Players)[0].Statistics)[18] = resourcePointer(float32(5))
++	current, err = json.Marshal(board)
++	if err != nil {
++		t.Fatal(err)
++	}
++	left, err = visualProbePatch(current, request.Field, json.RawMessage("null"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	right, err = visualProbePatch(baseline.State, request.Field, json.RawMessage("null"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	left, right, _, err = visualResultsStatisticClockControls(request, baseline, current, left, right)
++	if err != nil || bytes.Equal(left, right) {
++		t.Fatalf("unrelated statistic escaped control: %v", err)
++	}
++}
++
++func TestVisualResultsStatisticClockRefusesScopeChanges(t *testing.T) {
++	for _, name := range []string{"other_case", "other_field", "other_row", "unnamed_stat", "other_world", "backwards", "playing", "missing_timer", "other_core"} {
++		t.Run(name, func(t *testing.T) {
++			request, baseline, current := visualResultsClockTestFixture(t)
++			var board ActivityScoreboard
++			if err := json.Unmarshal(current, &board); err != nil {
++				t.Fatal(err)
++			}
++			switch name {
++			case "other_case":
++				request.CaseID = "unrelated"
++			case "other_field":
++				request.Field = "/ClockReference/Ticks"
++			case "other_row":
++				request.Field = "/Players/1/Statistics/0"
++			case "unnamed_stat":
++				request.Field = "/Players/0/Statistics/1"
++			case "other_world":
++				board.ClockReference.WorldID = resourcePointer(uint64(701))
++			case "backwards":
++				board.ClockReference.Ticks = 99
++			case "playing":
++				baseline.Core.MissionAuthority[StorySensorKey{storyCommonRegistry, 16, 3}] = initialActivityLifetimeState(ActivityLifetimePlaying)
++			case "missing_timer":
++				delete(baseline.Core.MissionAuthority, StorySensorKey{storyCommonRegistry, 17, 2})
++			case "other_core":
++				baseline.Session.selectedCore = &selectedAccountCore{}
++			}
++			current, err := json.Marshal(board)
++			if err != nil {
++				t.Fatal(err)
++			}
++			_, _, _, err = visualResultsStatisticClockControls(request, baseline, current, current, baseline.State)
++			if err == nil {
++				t.Fatal("unsafe clock allowance accepted")
++			}
++		})
++	}
++}

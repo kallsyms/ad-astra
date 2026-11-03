@@ -1,0 +1,86 @@
+{
+  "review_id": "P10-objective-count-source-review003",
+  "date": "2026-10-29",
+  "status": "bounded_source_only_unresolved_authored_consumer",
+  "case_id": "presentation::PlayerObjectiveState.ObjectiveCount",
+  "source_id": "sym_087d009e7fe49471c96da1e0",
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "prior": [
+    "P10-objective-count-source-review001.json",
+    "P10-objective-count-source-review002.json",
+    "captures/ps3/analysis/20261015-guardians-linked/native-evidence.json",
+    "captures/ps3/analysis/20261015-guardians-linked/refresh-evidence.json"
+  ],
+  "exact_native_role": {
+    "authority": "80802a1b field10,optional biased signed32 at+2c4; legacyJSON Unknown2C4.",
+    "data_path": "runtime+3d4\u2192HUD+34\u2192selectedprovider+e4\u2192widget+184.",
+    "latch": "Full objective replacement/qualifying phase or text-row replacement copies+184; stable phase3 progress/timer refresh skips it. No arbitrary row overflow or unqualified phase bounce proposed.",
+    "property": "cui::c_thud_objective_display_widget property16 of33; descriptor018b00a8/token93d7d8134e000359; OPD01870aa8\u219200fd6c64\u2192member018afcc8\u2192OPD01870938\u219200311280 reads+184 and signextends to a typed integer.",
+    "classification_limit": "The recovered chain exposes an integer display property. It does not establish numeric digits, objective-slot cardinality, visibility, or an engine property name. No name correction beyond that evidence is proposed."
+  },
+  "new_class_binding": {
+    "class_metadata": "018e77f0",
+    "metadata_hex": "0000000000000000a4f986c0ca06ebb800000046018708800186372000000000",
+    "metadata_sha256": "0bdf4a903bcbd69040862db541559f97adcf22f1cd3938559237db6eb0d629ff",
+    "class_UID_at8": "a4f986c0ca06ebb8",
+    "constructor": "Existing00814b88:00814ba4 loads metadata018e77f0,00814bac calls007526a8 with registry01c638a0.",
+    "limit": "This is static actual subclass metadata, not an observed live widget address or its parent."
+  },
+  "new_authored_path": {
+    "registered_root": "ui_pve8085a000; existing rootkey268ab804\u219280aa2033. FNV1(hud)=268ab804; the same arithmetic reproduces independently retained roster/roster_screen keys.",
+    "wrapper": "80aa2033/ref8080241d has direct program reference80aa2040 at+c. This is structurally the same wrapper relation already qualified by identity roster source024.",
+    "compiled_program": "80aa2040/ref80802dd5,10624B,SHA35d4f55e828a8644ffb3337c40b397f8a6ea1a1617ca772a465d6a7d5ee18284.",
+    "only_six_immediate_programs": [
+      "80aa9999",
+      "80aa2049",
+      "80aa2044",
+      "80aae8f1",
+      "80aa204b",
+      "80aa204c"
+    ],
+    "total_new_programs": 7,
+    "total_new_program_bytes": 66908,
+    "typed_array_checks": "Explicit child80802cbc stride8 and localwidget80802c6d stride16 array headers/counts/relative offsets checked against all7actual programs. Zero count/zero relative arrays remain explicitly empty. Raw tail words retained without inferred property-pointer meanings.",
+    "method_source": "P10-objective-count-program-inspection003.py",
+    "actual_result": "Exact objective classUID and propertyUID literals absent in these7programs and prior7wrapper payloads. This is not absence of a consumer: remaining explicit child templates and compiled expression/ordinal binding are not decoded.",
+    "loaded_revision": "Advertised manifest-selected package candidates only; actual native loaded UI revision/widget ownership remains unqualified."
+  },
+  "package_proof": {
+    "manifest_sha256": "f320b666edab90c257c37461c1fca974907532866a7663e089fcb65dd6c4da42",
+    "selected_namespaces": "Only existing globals0151 and exactly referenced globals0154/0157 registered revisions. Package IDs/header IDs and populated entry/block/named tables independently checked; every extracted compressed block SHA1 passes.",
+    "qualified_extractor": "Existing tag_meta d1_ttk/ps3 in native temporary package view, working tool cwd/Oodle and explicit LD_LIBRARY_PATH; requested tags only.",
+    "shared_method": "Sent identity exact root/program/array metadata and property16 anchors; identity owns bounded compiled-CUI loader/binder prerequisite for ClanTag. No duplicate binder RE is active here."
+  },
+  "failures_preserved": [
+    "First new-package metadata check expected SHA1(empty) for an unpopulated named table with count0/offset0/hashzero; raw headers retained, then explicit empty-table representation used. All populated table hashes remain strict.",
+    "Initial local array check required an array header for count0/relative0; first code/stderr retained. Corrected inspector preserves explicit empty child arrays and validates every populated schema/count/span.",
+    "Initial graph003 recorded schema at data\u22128; qualified graph004 checks schema atdata\u221212 and metadata80800184 atdata\u221220. Initial output retained but not relied on.",
+    "Initial source-ref command produced an empty output through host shell argument grouping; native-branch-refs004.txt and exact argv receipt supersede it."
+  ],
+  "missing_join": "One actual authored ObjectiveCount property16 expression/ordinal\u2192eligible visible element plus actual loaded widget/revision/owner. No label or positive count/visibility oracle has been established.",
+  "disposition": "Keep ObjectiveCount not-run/unverified. Existing comment describes a typed integer only; do not promote count/digits/slot semantics or rename speculatively. No new ordinary fixture/contrast is ready.",
+  "do_not_repeat": [
+    "Moon Guardians Linked uses separate dynamic ProgressSource; previous stable-phase ObjectiveCount hot updates are insensitive.",
+    "Accepted Completed/Required counts, timer digits, marker variants and shared scalar forwarding do not cover this field."
+  ],
+  "artifacts": {
+    "NAS_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P10-objective-count003",
+    "manifest": "manifest003.json",
+    "key_files": [
+      "metadata-and-existing-programs003.json",
+      "program-view003.json",
+      "program-blocks003.json",
+      "program-inspection003.json",
+      "immediate-blocks003.json",
+      "immediate-inspection003.json",
+      "remaining-direct-package-metadata003.json",
+      "remaining-direct-blocks003.json",
+      "remaining-direct-inspection003.json",
+      "exact-program-graph004.json",
+      "native-branch-refs004.txt",
+      "native-branch-command004.json"
+    ]
+  },
+  "no_runtime_build_Ghidra_lease_or_production_edit": true
+}

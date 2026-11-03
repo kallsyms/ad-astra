@@ -1,0 +1,90 @@
+{
+  "id": "performance057-independent-caller-closing-review004",
+  "created_utc": "2026-11-01T07:28:50.232817+00:00",
+  "status": "no remaining code/preflight blocker for the exact bounded private caller; actual-image qualification and runtime authorization remain separate",
+  "prior_source_review": {
+    "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/performance057-independent-review001/quiet008-review002.json",
+    "bytes": 5104,
+    "sha256": "6f813da05c6e9523ce79175de77bb1e4f939c2421c7931832119e2e08b0e0332"
+  },
+  "initial_caller_bundle": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-fixture057/caller-review057.json",
+    "bytes": 2823,
+    "sha256": "f76d5987736f9a856af55a4532c9692e047aa52de61a9521be0e7e2f85ca4525"
+  },
+  "initial_inputs_preserved": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-fixture057/once057-initial.py.txt",
+      "bytes": 18671,
+      "sha256": "458e5465f2c9a79e0da827f5189de396b88a4c03afca68df2db02f0adf59e5b6"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-fixture057/once_preflight057-initial.py.txt",
+      "bytes": 8402,
+      "sha256": "00bd3d26bc359e1d60e1014e4cc2e790bdbe489e43e6a48369c3d000dea6318f"
+    }
+  ],
+  "concrete_caller_finding": {
+    "problem": "Initial exact receipt-request equality rejected the actual Go no-omitempty echo, which contains omitted string/RawMessage zero values.",
+    "independent_reproduction": {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/performance057-independent-review001/go-echo-reproduction003.json",
+      "bytes": 2552,
+      "sha256": "67c7f29673b3bdeafbca1bd361ce7c86bcf35c9e986974533d449f10a4d909e6"
+    },
+    "confirmed_actions": [
+      "inspect",
+      "capture",
+      "publish"
+    ],
+    "owner_fix": "Normalize only the expected receipt echo with field/value/setup_state/parameters defaults. Sparse transmitted requests remain unchanged so explicit-null RawMessages cannot enter the private scope.",
+    "reviewed_diff": "Caller change is only expected-echo normalization; controls now construct actual Go-shaped echoes, include inspect/capture success, and reject unexpected nonnull echo content."
+  },
+  "corrected_bundle": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-fixture057/caller-review002057.json",
+    "bytes": 1621,
+    "sha256": "fec122ec73e94041997de78a08e8d93040e993d276a43eed3c20b4021faef2a5"
+  },
+  "final_caller": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-fixture057/once057.py",
+    "bytes": 18916,
+    "sha256": "74d03ccf760e683eb1272935f1d0acf2aca6570a60667df75111ef80c1a89090"
+  },
+  "final_preflight_source": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-fixture057/once_preflight057.py",
+    "bytes": 9303,
+    "sha256": "4fa32933c17e2a841f3bb442bba610cbc334d5dff43770cf21f77e5f7d605a8c"
+  },
+  "final_preflight_result": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-fixture057/once-preflight002057.json",
+    "bytes": 3376,
+    "sha256": "0596280ce9eb3cc20678d3c9ca77747c02f4a032a56384f0986e9bbbc0afc698"
+  },
+  "own_validation": {
+    "correction_bundle_pins": 6,
+    "all_match": true,
+    "offline_checks": 24,
+    "status": "PASS",
+    "exact_retained_result_match": true,
+    "scope": "Executed only the mocked, temporary-file caller preflight. No Docker, native memory, Go test/build or actual transport."
+  },
+  "reviewed_boundaries": [
+    "Hash-pinned idle qualification pairs server character/Current with exact native actor and F40 generations; fresh server inspect compares complete actor/F40 authority and admission context. Captured writer guard enforces its complete actor/controller baseline at delivery.",
+    "Reviewed native reader brackets full F2/F40 registry, actor allocation/generation/retirement and child allocation/owner. Fresh native and standard full rigid-body identities and positions are compared before the request.",
+    "One durable once lock, fixed case ID, atomic file handoff and publish-attempt marker precede waiting. Planned-only, duplicate, mismatched, rejected and uncertain results cannot lead to another case or resend.",
+    "Only matching source, binary, request hash, normalized echo and whole committed command receipt qualify written. This is a server-write result, not a native or visible field acceptance.",
+    "Request deadline is admission-only; native read and original NAS clip are each bounded to20 seconds. Failed or uncertain delivery enters the same owned teardown path.",
+    "Cleanup rechecks tracked native identity before standard stop, then exact owned container identities and PID0. The actual closure.json must independently confirm closed; an attempted stop or shell exit alone is insufficient."
+  ],
+  "quiet_validation": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-fixture057/archive-validation008.json",
+    "bytes": 5379,
+    "sha256": "7f6b1d849bfa47b65635569ba4046ca6e4aac8fab90b575776a1cce36d514791"
+  },
+  "remaining_runtime_requirements": [
+    "Actual container/image/tool pairing and normal-admission source70 standing/response qualification must be retained and reviewed before running this once caller.",
+    "Only a complete written receipt and independently reviewed original native/wire/visible evidence can support a new field adjudication. There is no automatic positive grade for child membership, acknowledgement, or a written request.",
+    "Preserve exact original media/native records and verify closure.json plus actual owned server/client PID0. Pending/error/uncertain results permit no new case or resend."
+  ],
+  "changes_by_reviewer": "Evidence receipts and one offline reproduction only; no production/private helper/caller edits, no runtime controls, no inventory/master/ledger change.",
+  "new_visual_acceptance": false
+}

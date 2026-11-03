@@ -1,0 +1,171 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"encoding/binary"
+	"encoding/json"
+	"testing"
+	"time"
+)
+
+func environmentWorldRefTestContext(t *testing.T) (*visualProbeFixture, *Session, *Session) {
+	t.Helper()
+	fixture, _, primary := environmentWorldClockTestContext(t)
+	primary.selectedCore.Selection = restorationActivity
+	primary.resourceServiceOwned = true
+	board := primary.selectedCore.MissionAuthority[primary.selectedCore.scoreboardSensorKey()].(ActivityScoreboard)
+	world := primary.selectedCore.Join.ServiceToken
+	board.ClockReference.WorldID = &world
+	board.gameplayClock.worldID = world
+	primary.selectedCore.MissionAuthority[primary.selectedCore.scoreboardSensorKey()] = board
+	var main *Session
+	for _, session := range primary.server.Registry.sessions {
+		if session.role == "main" {
+			main = session
+		}
+	}
+	main.resourceActivity.Selection, main.resourceActivity.Generation = restorationActivity, 1
+	main.activityServiceLeases = map[string]activityServiceLease{
+		primary.id: {Session: primary, Token: primary.serviceToken, Generation: 1, Role: SelectedAccountPrimaryStream},
+	}
+	join := primary.selectedCore.Join
+	join.ServiceToken = 124
+	core := &selectedAccountCore{Role: SelectedAccountCurrentWorldStream, Catalog: "patrol_world", Selection: restorationActivity,
+		Published: true, Join: join, World: initialWorldGlobalsState(), Load: MembershipLoadState{Goal: WorldLoadReference{Index: -1, Hash: EmptyDefinitionHash}}}
+	alternate := &Session{id: "other-own-world", role: "activity", server: primary.server, remote: "172.30.234.20:4568",
+		selectedCore: core, selectedCoreOwned: true, resourceJoin: &join, resourceJoinRole: core.Role,
+		resourceJoinGeneration: 1, resourceServiceOwned: true}
+	binary.BigEndian.PutUint64(alternate.serviceToken[:], 124)
+	alternate.towerBubble.world = core.World.Marshal()
+	main.activityServiceLeases[alternate.id] = activityServiceLease{Session: alternate, Token: alternate.serviceToken, Generation: 1, Role: core.Role}
+	primary.server.Registry.register(alternate)
+	return fixture, primary, alternate
+}
+
+func environmentWorldRefTestRequest(action string, session *Session) visualSemanticsProbeRequest {
+	request := environmentWorldClockTestRequest(action, session)
+	request.Domain, request.BaselineID, request.CaseID = "world_reference", environmentWorldRefID, environmentWorldRefID+"-"+action
+	return request
+}
+
+func environmentWorldRefTestQueue(t *testing.T, fixture *visualProbeFixture, primary *Session, action string) (outboundBatch, <-chan error) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	t.Cleanup(cancel)
+	done := make(chan error, 1)
+	go func() { _, err := fixture.apply(environmentWorldRefTestRequest(action, primary)); done <- err }()
+	return nextStoryBatch(t, ctx, primary), done
+}
+
+func environmentWorldRefTestPrepare(t *testing.T, fixture *visualProbeFixture, primary *Session) {
+	t.Helper()
+	if _, err := fixture.apply(environmentWorldRefTestRequest("capture", primary)); err != nil {
+		t.Fatal(err)
+	}
+	for _, action := range []string{"control100", "b200"} {
+		batch, done := environmentWorldRefTestQueue(t, fixture, primary, action)
+		if err := finishStoryBatch(primary, batch); err != nil {
+			t.Fatal(err)
+		}
+		if err := <-done; err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestEnvironmentWorldReferenceActualWriterS05OnlyAndSourceHeld(t *testing.T) {
+	fixture, primary, alternate := environmentWorldRefTestContext(t)
+	environmentWorldRefTestPrepare(t, fixture, primary)
+	before, _ := json.Marshal(primary.selectedCore.MissionAuthority)
+	for _, leg := range []struct {
+		action string
+		world  uint64
+	}{{"ref-a", 123}, {"ref-b", 124}, {"ref-a2", 123}, {"ref-restore", 123}} {
+		batch, done := environmentWorldRefTestQueue(t, fixture, primary, leg.action)
+		if err := finishStoryBatch(primary, batch); err != nil {
+			t.Fatal(err)
+		}
+		if err := <-done; err != nil {
+			t.Fatal(err)
+		}
+		rows := feedbackBatchRows(t, batch)
+		if len(rows) != 1 || rows[0].RowKind != SASensorAuthUpdate {
+			t.Fatal("reference write added another protocol row", rows)
+		}
+		stream, _, _, _ := admissionStreamForTest(t, rows[0].Body)
+		if len(stream.Records) != 1 || stream.Records[0].Key != primary.selectedCore.scoreboardSensorKey() {
+			t.Fatal("reference write added another sensor", stream.Records)
+		}
+		delta, reset, err := parseActivityScoreboard(stream.Records[0].initialSensorRecord)
+		if err != nil || reset || delta.ClockReference == nil || delta.ClockReference.WorldID == nil ||
+			*delta.ClockReference.WorldID != leg.world || delta.ClockReference.Ticks != 1000 ||
+			delta.Players != nil || delta.Teams != nil || delta.Totals != nil || delta.DefinitionHash != nil {
+			t.Fatal("reference delta changed a held field", delta, err)
+		}
+		after, _ := json.Marshal(primary.selectedCore.MissionAuthority)
+		if !bytes.Equal(before, after) || primary.selectedCore.World != initialWorldGlobalsState() ||
+			alternate.selectedCore.World != initialWorldGlobalsState() || !bytes.Equal(alternate.towerBubble.world, initialWorldGlobalsState().Marshal()) {
+			t.Fatal("reference delta mutated retained source or the other world")
+		}
+	}
+	batch, done := environmentWorldRefTestQueue(t, fixture, primary, "restore")
+	if err := finishStoryBatch(primary, batch); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-done; err != nil || fixture.WorldClockTrial.Stage != 7 || fixture.WorldClockTrial.ReferenceStage != 4 {
+		t.Fatal("reference/interval restoration did not close", err)
+	}
+}
+
+func TestEnvironmentWorldReferenceQueuedOtherWorldGuardAndUncertainty(t *testing.T) {
+	for _, change := range []string{"other_identity", "other_generation", "other_token", "other_world", "other_cache", "other_retired", "other_lease", "primary_lease", "uncertain"} {
+		t.Run(change, func(t *testing.T) {
+			fixture, primary, alternate := environmentWorldRefTestContext(t)
+			environmentWorldRefTestPrepare(t, fixture, primary)
+			batch, done := environmentWorldRefTestQueue(t, fixture, primary, "ref-a")
+			switch change {
+			case "other_identity":
+				alternate.selectedCore.Join.Identity.CharacterKey++
+			case "other_generation":
+				alternate.resourceJoinGeneration++
+			case "other_token":
+				alternate.serviceToken[7]++
+			case "other_world":
+				alternate.selectedCore.World.TickIntervalMilliseconds = 200
+			case "other_cache":
+				alternate.towerBubble.world = nil
+			case "other_retired":
+				alternate.closed.Store(true)
+			case "other_lease":
+				delete(fixture.WorldClockTrial.Alternate.Main.activityServiceLeases, alternate.id)
+			case "primary_lease":
+				delete(fixture.WorldClockTrial.Alternate.Main.activityServiceLeases, primary.id)
+			case "uncertain":
+				primary.conn.(*storyPartialWriteConn).fail = true
+			}
+			if err := finishStoryBatch(primary, batch); err == nil {
+				t.Fatal("queued changed/uncertain world accepted")
+			}
+			if err := <-done; err == nil || fixture.WorldClockTrial.Stage != 255 {
+				t.Fatal("failed write did not block the trial", err)
+			}
+			if _, err := fixture.apply(environmentWorldRefTestRequest("ref-restore", primary)); err == nil {
+				t.Fatal("failed/uncertain reference allowed compensation")
+			}
+		})
+	}
+}
+
+func TestEnvironmentWorldReferenceRejectsUnpreparedOrDomainChange(t *testing.T) {
+	fixture, primary, _ := environmentWorldRefTestContext(t)
+	if _, err := fixture.apply(environmentWorldRefTestRequest("capture", primary)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := fixture.apply(environmentWorldRefTestRequest("ref-a", primary)); err == nil {
+		t.Fatal("reference accepted without primary200 prelude")
+	}
+	if _, err := fixture.apply(environmentWorldClockTestRequest("control100", primary)); err == nil {
+		t.Fatal("captured domain changed")
+	}
+}

@@ -1,0 +1,217 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/json"
+	"reflect"
+	"testing"
+)
+
+func visualRewardsTestBoard(t *testing.T, rewards *[]missionRewardItem) ActivityScoreboard {
+	t.Helper()
+	return ActivityScoreboard{Players: resourcePointer([]ActivityScoreboardPlayer{{
+		CharacterKey: resourcePointer(visualRewardsCharacterKey), Statistics: zeroScoreboardStatistics(23), Rewards: rewards,
+	}}), ClockReference: &ActivityClockReference{Ticks: 100, WorldID: resourcePointer(uint64(700))}}
+}
+
+func visualRewardsTestOwned() []missionRewardItem {
+	var items []missionRewardItem
+	for _, expected := range visualRewardsItems {
+		items = append(items, missionRewardItem{State: RuntimeItemState{Key: expected.Key, RawKind: expected.Kind}, Quantity: visualRewardsBaselineQuantity, Kind: expected.Kind})
+	}
+	return items
+}
+
+func TestVisualQuantityTwoThreeTwoAndExactRestore(t *testing.T) {
+	owned := visualRewardsTestOwned()
+	empty := visualRewardsTestBoard(t, nil)
+	setup, err := visualRewardsTransition("setup", empty, empty, owned)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := setup.marshal(false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cleared, err := visualRewardsTransition("publish", setup, setup, owned)
+	if err != nil || (*cleared.Players)[0].Rewards == nil || len(*(*cleared.Players)[0].Rewards) != 1 || (*(*cleared.Players)[0].Rewards)[0].Quantity != visualRewardsTreatmentQuantity {
+		t.Fatal("treatment must retain the sole row and change only outer quantity", err)
+	}
+	record, err := cleared.marshal(false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, _, err := parseActivityScoreboard(record)
+	if err != nil || decoded.Players == nil || (*decoded.Players)[0].ClearRewards ||
+		(*decoded.Players)[0].Rewards == nil || len(*(*decoded.Players)[0].Rewards) != 1 ||
+		(*(*decoded.Players)[0].Rewards)[0].Quantity != visualRewardsTreatmentQuantity {
+		t.Fatal("native parser must observe the one-row quantity treatment", err)
+	}
+	restored, err := visualRewardsTransition("restore", setup, cleared, owned)
+	if err != nil {
+		t.Fatal(err)
+	}
+	after, err := restored.marshal(false)
+	if err != nil || before.Bits != after.Bits || !bytes.Equal(before.Data, after.Data) {
+		t.Fatal("same-clock vector restoration must encode byte-identically", err)
+	}
+	if !reflect.DeepEqual(*(*restored.Players)[0].Rewards, owned) || (*empty.Players)[0].Rewards != nil {
+		t.Fatal("transition modified snapshots or its source board")
+	}
+}
+
+func TestVisualQuantityControlsRejectNonTargetChanges(t *testing.T) {
+	for _, change := range []string{"counter", "character", "world", "backwards", "definition", "team"} {
+		t.Run(change, func(t *testing.T) {
+			owned := visualRewardsTestOwned()
+			captured := visualRewardsTestBoard(t, &owned)
+			blob, err := json.Marshal(captured)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var current ActivityScoreboard
+			if err := json.Unmarshal(blob, &current); err != nil {
+				t.Fatal(err)
+			}
+			current.ClockReference.Ticks = 125
+			if err := visualRewardsControlled(captured, current, false); err != nil {
+				t.Fatal("ordinary same-world tick must be allowed", err)
+			}
+			switch change {
+			case "counter":
+				(*(*current.Players)[0].Statistics)[0] = resourcePointer(float32(12))
+			case "character":
+				(*current.Players)[0].CharacterKey = resourcePointer(uint64(1))
+			case "world":
+				current.ClockReference.WorldID = resourcePointer(uint64(701))
+			case "backwards":
+				current.ClockReference.Ticks = 99
+			case "definition":
+				current.DefinitionHash = resourcePointer(uint32(1))
+			case "team":
+				current.Teams = resourcePointer([]ActivityScoreboardTeam{{Team: resourcePointer(int8(1))}})
+			}
+			if _, err := visualRewardsTransition("publish", captured, current, owned); err == nil {
+				t.Fatal("non-target change escaped Rewards controls")
+			}
+		})
+	}
+}
+
+func TestVisualQuantityTransitionRequiresExactPriorVector(t *testing.T) {
+	owned := visualRewardsTestOwned()
+	board := visualRewardsTestBoard(t, &owned)
+	if _, err := visualRewardsTransition("setup", board, board, owned); err == nil {
+		t.Fatal("setup accepted a preexisting reward vector")
+	}
+	if _, err := visualRewardsTransition("restore", board, board, owned); err == nil {
+		t.Fatal("restore accepted a nonempty prior value")
+	}
+	if _, err := visualRewardsTransition("publish", board, visualRewardsTestBoard(t, nil), owned); err == nil {
+		t.Fatal("publish accepted an absent prior reward field")
+	}
+	changed := append([]missionRewardItem(nil), owned...)
+	changed[0].Quantity = 1
+	if _, err := visualRewardsTransition("publish", board, visualRewardsTestBoard(t, &changed), owned); err == nil {
+		t.Fatal("quantity drift escaped exact prior-vector check")
+	}
+}
+
+func TestVisualQuantityRequestRejectsPayloadAndOtherScope(t *testing.T) {
+	request := visualSemanticsProbeRequest{CaseID: "EQ-RESULTS-QUANTITY-001-B", Action: "publish", Domain: "rewards", Catalog: "restoration",
+		Registry: storyCommonRegistry, Family: 15, SensorName: "scoreboard", Field: "/Players/0/Rewards/0/Quantity"}
+	if err := validateVisualRewardsRequest(request); err != nil {
+		t.Fatal(err)
+	}
+	for _, change := range []string{"value", "setup", "parameters", "case", "family", "row", "action"} {
+		changed := request
+		switch change {
+		case "value":
+			changed.Value = json.RawMessage(`[]`)
+		case "setup":
+			changed.SetupState = json.RawMessage(`{}`)
+		case "parameters":
+			changed.Parameters = json.RawMessage(`{}`)
+		case "case":
+			changed.CaseID = "other"
+		case "family":
+			changed.Family = 16
+		case "row":
+			changed.Field = "/Players/1/Rewards"
+		case "action":
+			changed.Action = "grant"
+		}
+		if err := validateVisualRewardsRequest(changed); err == nil {
+			t.Fatalf("unqualified request accepted: %s", change)
+		}
+	}
+}
+
+func TestVisualQuantityWriterRechecksExactCurrentAndPriorVector(t *testing.T) {
+	for _, change := range []string{"none", "same_owner_roles", "current", "epoch", "owner", "participant", "reserved_peer", "unknown_membership", "member_identity", "playing", "timer", "counter", "rewards"} {
+		t.Run(change, func(t *testing.T) {
+			owned := visualRewardsTestOwned()
+			board := visualRewardsTestBoard(t, &owned)
+			board.gameplayClock = gameplayClockState{started: true, worldID: 700}
+			activity := &activityInstance{owner: visualRewardsAccount + "/" + visualRewardsCharacter}
+			core := &selectedAccountCore{Catalog: "restoration", Role: SelectedAccountPrimaryStream, Published: true, ClientSceneInitialized: true,
+				MissionAuthority: map[StorySensorKey]missionSensorState{activityScoreboardKey: board,
+					{storyCommonRegistry, 16, 3}: visualResultsLifetimeFixture(),
+					{storyCommonRegistry, 17, 2}: missionTimerState{missionCountdownState(0, 200)}}, Senses: map[StorySensorKey]StorySenseRecord{}}
+			core.Join.Identity.AccountKey, core.Join.Identity.CharacterKey = visualRewardsAccountKey, visualRewardsCharacterKey
+			core.Membership = initialSelectedAccountMembership(core.Join)
+			core.Senses[core.primaryPlayerSensorKey()] = StorySenseRecord{Sequence: 1, PlayerState: &PlayerSensorState{
+				Core: PlayerCore{ContentOrdinal: 7, Unknown08: true, Unknown09: true}}}
+			session := &Session{activity: activity, selectedCore: core, selectedCoreOwned: true}
+			session.towerBubble.current = &bubbleReference{Ordinal: 56, Index: 56}
+			activity.sockets[0] = session
+			guard := visualRewardsPublicationGuard{Baseline: visualProbeBaseline{Session: session, Core: core, Activity: activity,
+				Current: *session.towerBubble.current, Key: activityScoreboardKey}, Before: board}
+			switch change {
+			case "same_owner_roles":
+				for role := 1; role < len(activity.sockets); role++ {
+					activity.sockets[role] = &Session{activity: activity, restorationSocket: role + 1,
+						selectedCore: &selectedAccountCore{Join: core.Join}}
+				}
+			case "current":
+				session.towerBubble.current.Index++
+			case "epoch":
+				session.towerBubble.sensorEpoch++
+			case "owner":
+				core.Join.Identity.CharacterKey++
+			case "participant":
+				other := core.Join.Identity
+				other.CharacterKey++
+				core.Membership.Slots[1].Identity = other.Marshal()
+				core.Membership.Counters[0], core.Membership.Counters[1] = resourcePointer(uint32(3)), resourcePointer(uint32(3))
+			case "reserved_peer":
+				core.Membership.Counters[1] = resourcePointer(uint32(3))
+			case "unknown_membership":
+				core.Membership.Counters[0] = nil
+			case "member_identity":
+				other := core.Join.Identity
+				other.CharacterKey++
+				core.Membership.Slots[0].Identity = other.Marshal()
+			case "playing":
+				core.MissionAuthority[StorySensorKey{storyCommonRegistry, 16, 3}] = initialActivityLifetimeState(ActivityLifetimePlaying)
+			case "timer":
+				delete(core.MissionAuthority, StorySensorKey{storyCommonRegistry, 17, 2})
+			case "counter", "rewards":
+				players := append([]ActivityScoreboardPlayer(nil), (*board.Players)...)
+				if change == "counter" {
+					players[0].Statistics = zeroScoreboardStatistics(23)
+					(*players[0].Statistics)[0] = resourcePointer(float32(12))
+				} else {
+					players[0].Rewards = resourcePointer([]missionRewardItem{})
+				}
+				board.Players = &players
+				core.MissionAuthority[activityScoreboardKey] = board
+			}
+			err := guard.validateStoryPublication(session, core)
+			want := change == "none" || change == "same_owner_roles"
+			if want && err != nil || !want && err == nil {
+				t.Fatalf("queued writer check for %s returned %v", change, err)
+			}
+		})
+	}
+}

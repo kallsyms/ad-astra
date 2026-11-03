@@ -1,0 +1,94 @@
+"""Offline decode of original ENV028 records and timed native samples."""
+import collections
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, '/tmp/d1-visual-semantics-20261026/source/tools')
+from analyze_story_sensors import frames, sensor_records
+from audit_guardian_dispatch import differences
+from decode_bap_schema_bits import ElfImageClient
+from offline_schema_record import NativeSchemaReader
+from verify_bubble_roundtrip import Bits
+
+ROOT = Path('/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-runtime028')
+ELF = Path('/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf')
+assert hashlib.sha256(ELF.read_bytes()).hexdigest() == 'c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8'
+native = NativeSchemaReader(ElfImageClient(ELF, 0x10000))
+binding = json.loads((ROOT/'native/primary-session-binding.json').read_text())
+trace = ROOT/'server/traces-run-001/decrypted_bap.jsonl'
+records = []
+streams = []
+for connection, row in frames(trace):
+    if connection != binding['connection'] or row['id'] != 9:
+        continue
+    packet = bytes.fromhex(row['payload_hex'])
+    if len(packet) < 17 or int.from_bytes(packet[9:13], 'big') != 5:
+        continue
+    assert len(packet) == 17 + int.from_bytes(packet[13:17], 'big')
+    stream = sensor_records(packet[17:], include_payload=True)
+    streams.append({'frame':row['frame_order'], 'time':row['frame_ts'], 'epoch':stream['epoch'],
+                    'sequence':stream['sequence'], 'keys':[(x['key'],x['variant'],x['index'],x['bits']) for x in stream['records']]})
+    for record in stream['records']:
+        family = record['variant']
+        if family not in (6,16,17) or (family == 6 and (record['key'],record['index']) != ('5c6751f4',0)):
+            continue
+        schema = {6:0x8080254D,16:0x808008A3,17:0x80800725}[family]
+        data = bytes.fromhex(record['payload_hex'])
+        reader = Bits(data)
+        reset,present = bool(reader.u(1)),bool(reader.u(1))
+        fields = native.read(reader,schema) if present else None
+        assert reader.pos == record['bits'], (row['frame_order'],family,reader.pos,record['bits'])
+        padding = len(data)*8-reader.pos
+        assert 0 <= padding <= 7 and reader.u(padding) == 0
+        result={'frame':row['frame_order'],'time':row['frame_ts'],'connection':connection,
+                'epoch':stream['epoch'],'sequence':stream['sequence'],'schema':f'{schema:08x}',
+                'record':record,'reset':reset,'present':present,'fields':fields,'padding_zero_bits':padding}
+        if family==6 and present:
+            result.update(activation=fields[0]['value']^0x80000000,phase=fields[1]['value'],
+                          Unknown08=fields[2]['value'],Unknown09=fields[3]['value'])
+        records.append(result)
+
+receipts = {action:json.loads((ROOT/f'setup/ack-{action}.json').read_text()) for action in ('setup','capture','control','stop')}
+selected = {}
+for action in ('setup','control','stop'):
+    receipt=receipts[action]
+    sequence=receipt['result']['sensor_sequence_after']
+    found=[row for row in records if row['record']['variant']==6 and row['sequence']==sequence]
+    assert len(found)==1,(action,sequence,[(x['frame'],x['sequence']) for x in records if x['record']['variant']==6])
+    selected[action]=found[0]
+assert selected['setup']['record']['payload_hex']==selected['control']['record']['payload_hex']
+assert selected['control']['record']['bits']==selected['stop']['record']['bits']
+delta=differences(selected['control']['fields'],selected['stop']['fields'])
+assert delta==[{'path':'$[1].value','reference':2,'generated':3},{'path':'$[2].value','reference':1,'generated':0}],delta
+left=bytes.fromhex(selected['control']['record']['payload_hex']);right=bytes.fromhex(selected['stop']['record']['payload_hex'])
+changed=[i for i in range(selected['stop']['record']['bits']) if ((left[i//8]>>(7-i%8))&1)!=((right[i//8]>>(7-i%8))&1)]
+assert changed==[65,66],changed
+start=selected['setup']['time'];stop=selected['stop']['time']
+held={str(family):[row for row in records if row['record']['variant']==family and start<=row['time']<=stop] for family in (16,17)}
+for family,rows in held.items():
+    assert len({(x['record']['bits'],x['record']['payload_hex']) for x in rows})<=1,(family,rows)
+samples=[json.loads(line) for line in (ROOT/'native/receiver-samples.jsonl').read_text().splitlines()]
+assert all('error' not in row for row in samples)
+groups=[]
+for row in samples:
+    words=row['words']
+    if groups and groups[-1]['words']==words:
+        groups[-1].update(last_after=row['after'],count=groups[-1]['count']+1)
+    else:
+        groups.append({'first_before':row['before'],'first_after':row['after'],
+                       'last_after':row['after'],'count':1,'words':words})
+value={'status':'original full-record/padding decode and native sample derivation passed; semantic acceptance pending root review',
+       'elf_sha256':hashlib.sha256(ELF.read_bytes()).hexdigest(),'trace_sha256':hashlib.sha256(trace.read_bytes()).hexdigest(),
+       'primary':binding,'parsed_streams':len(streams),'streams':streams,'native_records':records,
+       'selected_actions':selected,'control_stop_field_differences':delta,'control_stop_changed_bits':changed,
+       'held_F16_F17_records_during_setup_to_stop':held,'samples':len(samples),'native_state_groups':groups,
+       'limits':['Whole original S05 framing parsed; complete selected F6/F16/F17 bodies consumed with zero padding.',
+                 'F16/F17 nonpublication or identical data in measured window is reported exactly; ordinary retirement changes afterward remain separate.',
+                 'Samples are non-atomic. Fixed addresses after source retirement/manager changes are not a continued owner bracket.',
+                 'Mode0/flag0 predicts the configured transition route, not direct method9 invocation. No audio was recorded.']}
+with (ROOT/'native/pristine-native-review028.json').open('x') as output:json.dump(value,output,indent=2);output.write('\n')
+print(json.dumps({'status':'pass','streams':len(streams),'records':len(records),'families':dict(collections.Counter(x['record']['variant'] for x in records)),
+                  'actions':{k:{'frame':v['frame'],'time':v['time'],'bits':v['record']['bits'],'sequence':v['sequence']} for k,v in selected.items()},
+                  'changed_bits':changed,'samples':len(samples),'native_state_groups':len(groups),'held_F16_F17_counts':{k:len(v) for k,v in held.items()}}))

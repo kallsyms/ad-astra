@@ -1,0 +1,230 @@
+package bap
+
+// Private remote-PublicSlots fixture. Scope guards reuse the reviewed shared Tower
+// lifetime/slot contract; no new peer admission or gameplay policy is added.
+
+import (
+	"bytes"
+	"context"
+	"encoding/binary"
+	"fmt"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+)
+
+type remotePublicSlotsPeer struct {
+	Main, Activity     *Session
+	Core               *selectedAccountCore
+	Generation         uint64
+	Slot               int
+	Current            bubbleReference
+	Epoch, SensorEpoch byte
+	Account, Character uint64
+	JoinIdentity       SelectedAccountJoinIdentity
+	JoinToken          uint64
+}
+
+type remotePublicSlotsScope struct {
+	Room                                              *towerInstance
+	Host, World                                       *Session
+	Subject, Observer                                 remotePublicSlotsPeer
+	SubjectSelection                                  DirectorSelection
+	SubjectActivityState                              bapwire.ActivitySelection
+	SubjectPrepared                                   bool
+	SubjectAdmissionToken, SubjectAdmissionConnection uint64
+	SubjectParticipationBody                          []byte
+}
+
+func remotePublicSlotsSession(registry *Registry, role, id string) (*Session, error) {
+	for _, session := range registry.sessionsForRole(role) {
+		if session.id == id {
+			return session, nil
+		}
+	}
+	return nil, fmt.Errorf("exact %s session is not live: %s", role, id)
+}
+
+func remotePublicSlotsPeerSnapshot(main, activity *Session, account, character uint64) (remotePublicSlotsPeer, error) {
+	peer := remotePublicSlotsPeer{Main: main, Activity: activity, Account: account, Character: character}
+	if main == nil || activity == nil {
+		return peer, fmt.Errorf("paired session missing: main=%t activity=%t", main != nil, activity != nil)
+	}
+	if activity.associatedMain() != main || main.closed.Load() || activity.closed.Load() {
+		return peer, fmt.Errorf("paired session association changed: main=%s activity=%s associated=%t main_closed=%t activity_closed=%t",
+			main.id, activity.id, activity.associatedMain() == main, main.closed.Load(), activity.closed.Load())
+	}
+	main.mu.Lock()
+	selection, generation := main.resourceActivity.Selection, main.resourceActivity.Generation
+	initialized := main.resourceActivity.ParticipationInitialized
+	admissionToken, admissionConnection := main.resourceActivity.AdmissionToken, main.resourceActivity.AdmissionConnection
+	lease, leased := main.activityServiceLeases[activity.id]
+	main.mu.Unlock()
+	if selection != towerActivity || generation == 0 || !initialized {
+		return peer, fmt.Errorf("paired main lacks initialized Tower participation: main=%s selection=%08x/%08x generation=%d participation_initialized=%t",
+			main.id, selection.ActivityHash, selection.ActivityType, generation, initialized)
+	}
+	a, c, err := main.accountProjectionState(context.Background())
+	if err != nil || a.ParentKeyHex != fmt.Sprintf("%016x", account) || c.RuntimeKeyHex != fmt.Sprintf("%016x", character) {
+		return peer, fmt.Errorf("paired selected account or character changed: main=%s account=%s character=%s error=%v",
+			main.id, a.ParentKeyHex, c.RuntimeKeyHex, err)
+	}
+	activity.mu.Lock()
+	defer activity.mu.Unlock()
+	b := &activity.towerBubble
+	if activity.resourceJoin == nil || activity.resourceJoinGeneration != generation ||
+		activity.resourceJoinRole != SelectedAccountPrimaryStream || !activity.selectedCoreOwned ||
+		b.current == nil || b.current.Index != 24 || !b.active || b.pendingScene != nil || b.handoff && !b.purgeReceived {
+		return peer, fmt.Errorf("paired activity does not own settled Tower Current24: activity=%s join=%t join_generation=%d main_generation=%d role=%d core_owned=%t current=%v active=%t pending=%t handoff=%t purged=%t",
+			activity.id, activity.resourceJoin != nil, activity.resourceJoinGeneration, generation, activity.resourceJoinRole,
+			activity.selectedCoreOwned, b.current, b.active, b.pendingScene != nil, b.handoff, b.purgeReceived)
+	}
+	join := activity.resourceJoin
+	serviceMatches := binary.BigEndian.Uint64(activity.serviceToken[:]) == join.ServiceToken
+	if join.Identity.AccountKey != account || join.Identity.CharacterKey != character || !serviceMatches {
+		return peer, fmt.Errorf("paired C03 identity or current service token changed: activity=%s account=%016x character=%016x service_matches=%t",
+			activity.id, join.Identity.AccountKey, join.Identity.CharacterKey, serviceMatches)
+	}
+	if leased {
+		if !activity.resourceServiceOwned || lease.Session != activity || lease.Generation != generation ||
+			lease.Role != SelectedAccountPrimaryStream || binary.BigEndian.Uint64(lease.Token[:]) != join.ServiceToken {
+			return peer, fmt.Errorf("paired generated service lease changed: activity=%s service_owned=%t lease_session_matches=%t lease_generation=%d main_generation=%d lease_role=%d lease_token_matches=%t",
+				activity.id, activity.resourceServiceOwned, lease.Session == activity, lease.Generation, generation, lease.Role,
+				binary.BigEndian.Uint64(lease.Token[:]) == join.ServiceToken)
+		}
+	} else {
+		// Tower's service-select route uses bindTowerStream, not the generated
+		// mission lease issuer. observeResourceJoin still validates the selected
+		// identity and retains its primary C03 token/connection on the main.
+		tokenMatches := admissionToken == join.ServiceToken && join.ServiceToken != 0
+		connectionMatches := admissionConnection == join.Identity.ConnectionIdentity
+		if activity.resourceServiceOwned || !tokenMatches || !connectionMatches {
+			return peer, fmt.Errorf("paired legacy Tower admission changed: activity=%s service_owned=%t lease_present=%t admission_token_matches=%t admission_connection_matches=%t",
+				activity.id, activity.resourceServiceOwned, leased, tokenMatches, connectionMatches)
+		}
+	}
+	peer.Core, peer.Generation = activity.selectedCore, generation
+	peer.Current, peer.Epoch, peer.SensorEpoch = *b.current, b.epoch, b.sensorEpoch
+	peer.JoinIdentity, peer.JoinToken = join.Identity, join.ServiceToken
+	return peer, nil
+}
+
+// The subject has left through ordinary native input. Pin its surviving main
+// and exact post-leave state; keep the observer's promoted Current24 world.
+func remotePublicSlotsSubjectSnapshot(main *Session) (remotePublicSlotsPeer, activityResourceState, error) {
+	peer := remotePublicSlotsPeer{Main: main, Account: 0x4000000007bad13f, Character: 0x200000000ef35ec8}
+	if main == nil || main.closed.Load() || main.role != "main" || main.registryAccountID() != "local-account" || connectionHost(main.remote) != "172.30.252.20" {
+		return peer, activityResourceState{}, fmt.Errorf("exact live subject main required")
+	}
+	registry := main.server.Registry
+	registry.towerMu.Lock()
+	detached := main.sharedTower == nil && main.sharedTowerMain == nil
+	registry.towerMu.Unlock()
+	if !detached {
+		return peer, activityResourceState{}, fmt.Errorf("subject has not left Tower")
+	}
+	for _, activity := range registry.sessionsForRole("activity") {
+		if activity.associatedMain() == main {
+			return peer, activityResourceState{}, fmt.Errorf("subject activity connection remains live")
+		}
+	}
+	a, c, err := main.accountProjectionState(context.Background())
+	if err != nil || a.ParentKeyHex != "4000000007bad13f" || c.RuntimeKeyHex != "200000000ef35ec8" {
+		return peer, activityResourceState{}, fmt.Errorf("subject selected identity changed")
+	}
+	main.mu.Lock()
+	state := main.resourceActivity
+	state.ParticipationBody = append([]byte(nil), state.ParticipationBody...)
+	main.mu.Unlock()
+	// The leave path may retain the Tower selection until an empty C2a arrives.
+	// Both source-qualified forms must remain byte-for-byte fixed after capture.
+	if state.Generation == 0 || !state.ParticipationInitialized || (state.Selection != towerActivity && state.Selection != (DirectorSelection{})) {
+		return peer, state, fmt.Errorf("subject post-leave main state unavailable")
+	}
+	peer.Generation = state.Generation
+	return peer, state, nil
+}
+
+func remotePublicSlotsCaptureScope(registry *Registry, main *Session, parameters remotePublicSlotsRequest) (*remotePublicSlotsScope, error) {
+	if parameters.SubjectActivity != "" || parameters.AccountKey != "4000000007bad13f" || parameters.CharacterKey != "200000000ef35ec8" {
+		return nil, fmt.Errorf("exact departed subject identity required")
+	}
+	observerMain, err := remotePublicSlotsSession(registry, "main", parameters.ObserverMain)
+	if err != nil {
+		return nil, err
+	}
+	observer, err := remotePublicSlotsSession(registry, "activity", parameters.ObserverActivity)
+	if err != nil {
+		return nil, err
+	}
+	if observerMain.registryAccountID() != "presentation-shared" || connectionHost(observerMain.remote) != "172.30.252.21" {
+		return nil, fmt.Errorf("exact row5 observer required")
+	}
+	scope := &remotePublicSlotsScope{}
+	var state activityResourceState
+	scope.Subject, state, err = remotePublicSlotsSubjectSnapshot(main)
+	if err != nil {
+		return nil, err
+	}
+	scope.SubjectSelection, scope.SubjectActivityState = state.Selection, state.Activity
+	scope.SubjectPrepared = state.Prepared
+	scope.SubjectAdmissionToken, scope.SubjectAdmissionConnection = state.AdmissionToken, state.AdmissionConnection
+	scope.SubjectParticipationBody = state.ParticipationBody
+	scope.Observer, err = remotePublicSlotsPeerSnapshot(observerMain, observer, 0x4000000107bad13f, 0x200000010ef35ec8)
+	if err != nil {
+		return nil, err
+	}
+	scope.Room = observer.towerRoom()
+	if scope.Room == nil {
+		return nil, fmt.Errorf("observer Tower absent")
+	}
+	scope.Room.mu.Lock()
+	scope.Host, scope.World = scope.Room.host, scope.Room.world
+	var exists bool
+	scope.Observer.Slot, exists = scope.Room.streams[observer]
+	scope.Room.mu.Unlock()
+	if !exists {
+		return nil, fmt.Errorf("observer player slot absent")
+	}
+	return scope, scope.validate()
+}
+
+func (scope *remotePublicSlotsScope) validate() error {
+	subject, state, err := remotePublicSlotsSubjectSnapshot(scope.Subject.Main)
+	if err != nil {
+		return err
+	}
+	if subject.Generation != scope.Subject.Generation || state.Selection != scope.SubjectSelection || state.Activity != scope.SubjectActivityState || state.Prepared != scope.SubjectPrepared || state.AdmissionToken != scope.SubjectAdmissionToken || state.AdmissionConnection != scope.SubjectAdmissionConnection || !bytes.Equal(state.ParticipationBody, scope.SubjectParticipationBody) {
+		return fmt.Errorf("subject post-leave state changed")
+	}
+	expected := scope.Observer
+	current, err := remotePublicSlotsPeerSnapshot(expected.Main, expected.Activity, expected.Account, expected.Character)
+	if err != nil {
+		return err
+	}
+	if current.Core != expected.Core || current.Generation != expected.Generation || current.Current != expected.Current || current.Epoch != expected.Epoch || current.SensorEpoch != expected.SensorEpoch || current.JoinIdentity != expected.JoinIdentity || current.JoinToken != expected.JoinToken || expected.Activity.towerRoom() != scope.Room {
+		return fmt.Errorf("observer Tower lifetime changed")
+	}
+	a := scope.Room
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.retired || !a.promoted || !a.managed || !a.bootstrapReady || a.host != scope.Host || a.world != scope.World || a.host != expected.Main || a.world != expected.Activity || len(a.streams) != 1 || len(a.members) != 1 || a.members[scope.Subject.Main] {
+		return fmt.Errorf("departed-host/promoted-observer room changed")
+	}
+	slot, exists := a.streams[expected.Activity]
+	if !exists || slot != expected.Slot || !a.members[expected.Main] || a.state.Counters[0] == nil || *a.state.Counters[0] != 1<<slot {
+		return fmt.Errorf("singleton observer membership changed")
+	}
+	identity := a.state.Slots[slot].Identity
+	if len(identity) != 40 || binary.BigEndian.Uint64(identity[24:32]) != expected.Character {
+		return fmt.Errorf("observer slot identity changed")
+	}
+	sense := a.playerSense[slot]
+	if sense == nil || !sense.State.Core.Ready() || !sense.State.Core.Started() {
+		return fmt.Errorf("observer player not Ready/Started")
+	}
+	return nil
+}
+
+func (scope *remotePublicSlotsScope) describe() map[string]any {
+	return map[string]any{"subject_main": scope.Subject.Main.id, "subject_activity": "", "observer_main": scope.Observer.Main.id, "observer_activity": scope.Observer.Activity.id, "subject_generation": scope.Subject.Generation, "subject_selection": scope.SubjectSelection, "subject_activity_state": scope.SubjectActivityState, "subject_prepared": scope.SubjectPrepared, "observer_slot": scope.Observer.Slot, "observer_generation": scope.Observer.Generation, "observer_current": scope.Observer.Current, "observer_epoch": scope.Observer.Epoch, "observer_sensor_epoch": scope.Observer.SensorEpoch, "host": scope.Host.id, "world": scope.World.id, "context": "ordinary departed subject; singleton promoted Tower observer"}
+}

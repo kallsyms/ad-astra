@@ -1,0 +1,88 @@
+{
+  "passed": true,
+  "command": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "./v2/internal/accountservice",
+    "-run",
+    "^TestInventoryBrowserFixture$",
+    "-count=1",
+    "-timeout=5m",
+    "-v"
+  ],
+  "source": "/tmp/d1-capacity-policy037/source",
+  "scope": "db.MaxCharactersPerAccount web import-limit explanation only",
+  "browser_version": "153.0.8010.12",
+  "notice_text": "This RPCN account already has 3 characters in Sandbox. Delete a character before importing another.",
+  "import_disabled": true,
+  "eligible_upstream_choices": 2,
+  "actual_fixture_character_ids": [
+    "2305843009464534600",
+    "2305843009464534856",
+    "2305843009464535112"
+  ],
+  "actual_import_status_responses": [
+    {
+      "status": 200,
+      "body": {
+        "ErrorCode": 1,
+        "ErrorStatus": "Success",
+        "Message": "Ok",
+        "MessageData": {},
+        "Response": {
+          "accounts": [
+            {
+              "characterCount": 3,
+              "characterLimit": 3,
+              "rpcnIssuer": "test-issuer",
+              "rpcnUserId": "demo"
+            }
+          ],
+          "imports": [
+            {
+              "membershipType": 1,
+              "membershipId": "provider-account",
+              "characterId": "already-imported"
+            }
+          ]
+        },
+        "ThrottleSeconds": 0
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "ErrorCode": 1,
+        "ErrorStatus": "Success",
+        "Message": "Ok",
+        "MessageData": {},
+        "Response": {
+          "accounts": [
+            {
+              "characterCount": 3,
+              "characterLimit": 3,
+              "rpcnIssuer": "test-issuer",
+              "rpcnUserId": "demo"
+            }
+          ],
+          "imports": [
+            {
+              "membershipType": 1,
+              "membershipId": "provider-account",
+              "characterId": "already-imported"
+            }
+          ]
+        },
+        "ThrottleSeconds": 0
+      }
+    }
+  ],
+  "served_import_js_sha256": "b8934e93858fd8a8c16639a05e0cd402c344f054b6db8a3b3d6e55f2bca2d4d9",
+  "screenshot": "account-full-three.png",
+  "screenshot_sha256": "4b3437a3505de957dfec84b6536dce1ae4ea5ef15580a9a797940f40216bdcab",
+  "page_errors": [],
+  "unexpected_external_requests": [],
+  "fixture_exit_code": 0
+}

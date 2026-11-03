@@ -1,0 +1,97 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"testing"
+)
+
+func TestSquadInitialObjectiveForwarding014(t *testing.T) {
+	scene, err := destinationPackageScene("devils-lair", 152)
+	if err != nil {
+		t.Fatal(err)
+	}
+	definition, err := scene.sensorNamed("4c63792c", "sq_objective_fallen01a", 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key, err := definition.sensorKey()
+	if err != nil || key != (StorySensorKey{0x4c63792c, 1, 24}) || definition.AuthSchema == nil ||
+		*definition.AuthSchema != "8080071e" || definition.SenseSchema == nil || *definition.SenseSchema != "80800357" {
+		t.Fatal("current registered native receiver differs", key, err)
+	}
+	type output struct {
+		Objective   StorySensorKey          `json:"objective"`
+		Definition  SensorInitialDefinition `json:"definition"`
+		WholeS05Hex string                  `json:"whole_s05_hex"`
+		InitialHex  string                  `json:"initial_record_hex"`
+		HotHex      string                  `json:"hot_record_hex"`
+		RecordBits  int                     `json:"record_bits"`
+	}
+	var outputs []output
+	var baseline map[StorySensorKey]initialSensorRecord
+	for _, index := range []int{22, 20} {
+		ref := StorySensorKey{0x4c63792c, 3, index}
+		state := SensorInitialState{Squad: &SquadInitialState{AIObjective: ref}}
+		body, err := buildNamedPackageSceneInitial(scene, []namedSensorInitialState{{
+			Registry: "4c63792c", Name: "sq_objective_fallen01a", Family: 1, State: state,
+		}}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		records, err := readInitialSensorRecords(body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		initial, exists := records[key]
+		if !exists {
+			t.Fatal("registered named initial producer omitted exact target")
+		}
+		hot, err := (SquadSensorState{AIObjective: resourcePointer(SensorReference{ref.Key, int8(ref.Variant), int16(ref.Index)})}).record(false)
+		if err != nil || initial.Bits != hot.Bits || len(initial.Data) != len(hot.Data) {
+			t.Fatal("cold/hot typed whole record extent differs", err)
+		}
+		coldPayload := bytes.Clone(initial.Data)
+		if coldPayload[0]&0x80 == 0 || hot.Data[0]&0x80 != 0 {
+			t.Fatal("constructor reset distinction is absent")
+		}
+		coldPayload[0] &^= 0x80
+		if !bytes.Equal(coldPayload, hot.Data) {
+			t.Fatal("initial field value does not converge on the same typed serializer")
+		}
+		if baseline == nil {
+			baseline = records
+		} else {
+			if len(records) != len(baseline) {
+				t.Fatal("initializer changed another record's presence")
+			}
+			for otherKey, old := range baseline {
+				if otherKey == key {
+					continue
+				}
+				actual, present := records[otherKey]
+				if !present || old.Bits != actual.Bits || !bytes.Equal(old.Data, actual.Data) {
+					t.Fatal("unrequested initial record changed", otherKey)
+				}
+			}
+		}
+		outputs = append(outputs, output{ref, definition, hex.EncodeToString(body), hex.EncodeToString(initial.Data), hex.EncodeToString(hot.Data), initial.Bits})
+	}
+	bad := SensorInitialState{Squad: &SquadInitialState{AIObjective: StorySensorKey{0x4c63792c, 4, 22}}}
+	if _, _, err := encodeSensorInitial(definition, bad); err == nil {
+		t.Fatal("foreign-family initializer reference accepted")
+	}
+	path := os.Getenv("SQUAD_INITIAL_FORWARDING014")
+	if path == "" {
+		t.Fatal("exclusive independent native decoder output required")
+	}
+	data, err := json.MarshalIndent(outputs, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, append(data, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

@@ -1,0 +1,59 @@
+{
+  "id": "identity.light.remote_compact.trace-cache-source028",
+  "scope": "Exact retained source inspection; no post-arm overwrite observed",
+  "sources": [
+    {
+      "path": ".d1/rpcs3-src/rpcs3/Emu/Cell/PPUThread.cpp",
+      "sha256": "fb36d0d9b68d8c92fe437560a2295f9cc168204dac7b057f43369ace5defcfac",
+      "snippets": [
+        {
+          "first_line": 472,
+          "last_line": 487,
+          "text": "static inline u8* ppu_ptr(u32 addr)\n{\n\treturn vm::g_exec_addr + u64{addr} * 2;\n}\n\nstatic inline u8* ppu_seg_ptr(u32 addr)\n{\n\treturn vm::g_exec_addr + vm::g_exec_addr_seg_offset + (addr >> 1);\n}\n\nstatic inline ppu_intrp_func_t ppu_read(u32 addr)\n{\n\treturn read_from_ptr_unsafe<ppu_intrp_func_t>(ppu_ptr(addr));\n}\n\n// Get interpreter cache value"
+        },
+        {
+          "first_line": 767,
+          "last_line": 809,
+          "text": "extern void ppu_register_range(u32 addr, u32 size)\n{\n\tif (!size)\n\t{\n\t\tppu_log.error(\"ppu_register_range(0x%x): empty range\", addr);\n\t\treturn;\n\t}\n\n\tsize = utils::align(size + addr % 0x10000, 0x10000);\n\taddr &= -0x10000;\n\n\t// Register executable range at\n\tutils::memory_commit(ppu_ptr(addr), u64{size} * 2, utils::protection::rw);\n\tensure(vm::page_protect(addr, size, 0, vm::page_executable));\n\n\t// Segment data\n\tutils::memory_commit(ppu_seg_ptr(addr), size >> 1, utils::protection::rw);\n\n\tif (g_cfg.core.ppu_debug)\n\t{\n\t\tutils::memory_commit(vm::g_stat_addr + addr, size);\n\t}\n\n\tconst u64 seg_base = addr;\n\n\twhile (size)\n\t{\n\t\tif (g_cfg.core.ppu_decoder == ppu_decoder_type::llvm)\n\t\t{\n\t\t\t// Assume addr is the start of first segment of PRX\n\t\t\twrite_to_ptr_unsafe<uptr>(ppu_ptr(addr), std::bit_cast<uptr>(ppu_recompiler_fallback_ghc));\n\t\t\twrite_to_ptr_unsafe<u16>(ppu_seg_ptr(addr), static_cast<u16>(seg_base >> 13));\n\t\t}\n\t\telse\n\t\t{\n\t\t\twrite_to_ptr_unsafe<ppu_intrp_func_t>(ppu_ptr(addr), ppu_fallback);\n\t\t\twrite_to_ptr_unsafe<u16>(ppu_seg_ptr(addr), 0);\n\t\t}\n\n\t\taddr += 4;\n\t\tsize -= 4;\n\t}\n}"
+        },
+        {
+          "first_line": 813,
+          "last_line": 850,
+          "text": "extern void ppu_register_function_at(u32 addr, u32 size, ppu_intrp_func_t ptr = nullptr)\n{\n\t// Initialize specific function\n\tif (ptr)\n\t{\n\t\twrite_to_ptr_unsafe<uptr>(ppu_ptr(addr), std::bit_cast<uptr>(ptr));\n\t\treturn;\n\t}\n\n\tif (!size)\n\t{\n\t\tif (g_cfg.core.ppu_debug)\n\t\t{\n\t\t\tppu_log.error(\"ppu_register_function_at(0x%x): empty range\", addr);\n\t\t}\n\n\t\treturn;\n\t}\n\n\tif (g_cfg.core.ppu_decoder == ppu_decoder_type::llvm)\n\t{\n\t\treturn;\n\t}\n\n\tsize = utils::align<u32>(size + addr % 4, 4);\n\taddr &= -4;\n\n\t// Initialize interpreter cache\n\twhile (size)\n\t{\n\t\tif (auto old = ppu_read(addr); old != ppu_break && old != ppu_far_jump)\n\t\t{\n\t\t\twrite_to_ptr_unsafe<ppu_intrp_func_t>(ppu_ptr(addr), ppu_cache(addr));\n\t\t}\n\n\t\taddr += 4;\n\t\tsize -= 4;\n\t}"
+        },
+        {
+          "first_line": 1236,
+          "last_line": 1288,
+          "text": "extern bool ppu_breakpoint(u32 addr, bool is_adding)\n{\n\tif (addr % 4 || !vm::check_addr(addr, vm::page_executable) || g_cfg.core.ppu_decoder == ppu_decoder_type::llvm)\n\t{\n\t\treturn false;\n\t}\n\n\t// Remove breakpoint parameters\n\tppu_intrp_func_t func_original = 0;\n\tppu_intrp_func_t breakpoint = &ppu_break;\n\n\tif (u32 hle_addr{}; g_fxo->is_init<ppu_function_manager>() && (hle_addr = g_fxo->get<ppu_function_manager>().addr))\n\t{\n\t\t// HLE function index\n\t\tconst u32 index = (addr - hle_addr) / 8;\n\n\t\tif (addr % 8 == 4 && index < ppu_function_manager::get().size())\n\t\t{\n\t\t\t// HLE function placement\n\t\t\tfunc_original = ppu_function_manager::get()[index];\n\t\t}\n\t}\n\n\tif (!func_original)\n\t{\n\t\t// If not an HLE function use regular instruction function\n\t\tfunc_original = ppu_cache(addr);\n\t}\n\n\tif (is_adding)\n\t{\n\t\tif (ppu_read(addr) == ppu_fallback)\n\t\t{\n\t\t\tppu_log.error(\"Unregistered instruction replaced with a breakpoint at 0x%08x\", addr);\n\t\t\tfunc_original = ppu_fallback;\n\t\t}\n\n\t\tif (ppu_read(addr) != func_original)\n\t\t{\n\t\t\treturn false;\n\t\t}\n\n\t\twrite_to_ptr_unsafe<ppu_intrp_func_t>(ppu_ptr(addr), breakpoint);\n\t\treturn true;\n\t}\n\n\tif (ppu_read(addr) != breakpoint)\n\t{\n\t\treturn false;\n\t}\n\n\twrite_to_ptr_unsafe<ppu_intrp_func_t>(ppu_ptr(addr), func_original);\n\treturn true;"
+        },
+        {
+          "first_line": 1310,
+          "last_line": 1329,
+          "text": "\n\tif (is_exec && g_cfg.core.ppu_decoder == ppu_decoder_type::llvm && !Emu.IsReady())\n\t{\n\t\t// TODO: support recompilers\n\t\tppu_log.fatal(\"Patch failed at 0x%x: LLVM recompiler is used.\", addr);\n\t\treturn false;\n\t}\n\n\t*vm::get_super_ptr<u32>(addr) = value;\n\n\tif (is_exec)\n\t{\n\t\tif (auto old = ppu_read(addr); old != ppu_break && old != ppu_fallback)\n\t\t{\n\t\t\twrite_to_ptr_unsafe<ppu_intrp_func_t>(ppu_ptr(addr), ppu_cache(addr));\n\t\t}\n\t}\n\n\treturn true;\n}"
+        },
+        {
+          "first_line": 4498,
+          "last_line": 4558,
+          "text": "bool ppu_initialize(const ppu_module<lv2_obj>& info, bool check_only, u64 file_size)\n{\n\tppu_log.notice(\"Entering ppu_initialize(const ppu_module&..)\");\n\n\tstruct log_guard\n\t{\n\t\t~log_guard() noexcept\n\t\t{\n\t\t\tppu_log.notice(\"Leaving ppu_initialize(const ppu_module&..)\");\n\t\t}\n\t} _log_guard;\n\n\tif (g_cfg.core.ppu_decoder != ppu_decoder_type::llvm)\n\t{\n\t\tif (check_only || vm::base(info.segs[0].addr) != info.segs[0].ptr)\n\t\t{\n\t\t\treturn false;\n\t\t}\n\n\t\tauto& toc_manager = g_fxo->get<ppu_toc_manager>();\n\n\t\tstd::lock_guard lock(toc_manager.mutex);\n\n\t\tauto& ppu_toc = toc_manager.toc_map;\n\n\t\tfor (const auto& func : info.get_funcs())\n\t\t{\n\t\t\tif (func.size && func.blocks.empty())\n\t\t\t{\n\t\t\t\tppu_register_function_at(func.addr, func.size);\n\t\t\t}\n\n\t\t\tfor (auto& block : func.blocks)\n\t\t\t{\n\t\t\t\tif (!block.second)\n\t\t\t\t{\n\t\t\t\t\tcontinue;\n\t\t\t\t}\n\n\t\t\t\tif (g_fxo->is_init<ppu_far_jumps_t>() && !g_fxo->get<ppu_far_jumps_t>().get_targets(block.first, block.second).empty())\n\t\t\t\t{\n\t\t\t\t\t// Replace the block with ppu_far_jump\n\t\t\t\t\tcontinue;\n\t\t\t\t}\n\n\t\t\t\tppu_register_function_at(block.first, block.second);\n\t\t\t}\n\n\t\t\tif (g_cfg.core.ppu_debug && func.size && func.toc != umax && !ppu_get_far_jump(func.addr))\n\t\t\t{\n\t\t\t\tppu_toc[func.addr] = func.toc;\n\t\t\t\twrite_to_ptr_unsafe<ppu_intrp_func_t>(ppu_ptr(func.addr), &ppu_check_toc);\n\t\t\t}\n\t\t}\n\n\t\treturn false;\n\t}\n\n\t// Link table\n\tstatic const std::unordered_map<std::string, u64> s_link_table = []()\n\t{"
+        }
+      ]
+    },
+    {
+      "path": ".d1/rpcs3-src/rpcs3/Emu/Cell/PPUModule.cpp",
+      "sha256": "e2d9d06b67571b32b02afd4437f53179044acc287b7a806e75d126da3206715d",
+      "snippets": [
+        {
+          "first_line": 2275,
+          "last_line": 2290,
+          "text": "\t\t\tsha1_update(&sha, reinterpret_cast<const uchar*>(&prog.p_vaddr), sizeof(prog.p_vaddr));\n\t\t\tsha1_update(&sha, reinterpret_cast<const uchar*>(&prog.p_memsz), sizeof(prog.p_memsz));\n\t\t\tsha1_update(&sha, prog.bin.data(), prog.bin.size());\n\n\t\t\t// Initialize executable code if necessary\n\t\t\tif (prog.p_flags & 0x1 && !virtual_load)\n\t\t\t{\n\t\t\t\tppu_register_range(addr, size);\n\t\t\t}\n\n\t\t\tsegs_size += utils::align<u32>(size + (addr % 0x10000), 0x10000);\n\t\t}\n\t}\n\n\t// Load section list, used by the analyser\n\tfor (const auto& s : elf.shdrs)"
+        },
+        {
+          "first_line": 2361,
+          "last_line": 2372,
+          "text": "\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\n\tif (applied.empty())\n\t{\n\t\tppu_loader.warning(\"PPU executable hash: %s\", hash);\n\t}\n\telse\n\t{\n\t\tppu_loader.success(\"PPU executable hash: %s (<- %u)\", hash, applied.size());"
+        }
+      ]
+    }
+  ],
+  "conclusion": "Main range registration precedes executable hash and actual prearm log. Later static ppu_initialize uses ppu_register_function_at without explicit pointer, which preserves ppu_break/ppu_far_jump. Explicit-pointer and later overlapping register-range paths could replace dispatch entries, but no such write at these PCs was observed; do not assign cache overwrite as027 cause."
+}

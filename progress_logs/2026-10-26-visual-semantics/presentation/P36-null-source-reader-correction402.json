@@ -1,0 +1,136 @@
+{
+  "id": "P36-null-source-reader-correction402",
+  "created_unix": 1793560321.801075,
+  "status": "PASS exact source correction and10 offline controls; live401 qualification separate",
+  "preimages": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P36-f5-readiness360.py",
+      "bytes": 14176,
+      "sha256": "e94184da85f6b3337ece406fddc1024491fef6410d2fc82cd8a20c72daf07925"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P36-readiness-cli-controls361.py",
+      "bytes": 9898,
+      "sha256": "ad802195eeb2462c61f2a709d61f415e6b1be7b9d6c822aa2c32629f8c52074f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P36-readiness-cli-validation362.json",
+      "bytes": 4917,
+      "sha256": "2d838d24d8c3aa8c7a24c7f68cdef99a55128275eca5818d5ecb6675cf60789f"
+    }
+  ],
+  "successors": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P36-f5-readiness399.py",
+      "bytes": 14180,
+      "sha256": "9738f28e3623623b832ba355fcb380e04298aa989cf2ebc9a9869ecb2121e8dc"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P36-readiness-cli-controls400.py",
+      "bytes": 10007,
+      "sha256": "56cbb82c467a60d94f4ef943d19acf3002406edb347fc8d6799968a1a60fbf33"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P36-readiness-cli-controls400.jsonl",
+      "bytes": 1543,
+      "sha256": "4b53c9b7eee981dd5bdfa1d3ce6f816fae3d3ca0352a515b055552184944a9c7"
+    }
+  ],
+  "authority": [
+    {
+      "path": "v2/internal/bap/activity_admission_state.go",
+      "bytes": 13589,
+      "sha256": "575d8c6265e42d4587654901874b1179e935061d7d94ce8f2ab7dcd3627500b9"
+    }
+  ],
+  "correction": "Old360 and its positive fixture incorrectly used ffffffff for null Source.Registry. Actual398 retained811c9dc5/ff00ffff, matching nullSensorReference={EmptyDefinitionHash,-1,-1}; EmptyDefinitionHash811c9dc5.399 changes only that one expected word.400 corrects the independent source-derived image and adds a truly nonempty41d61614 Source refusal; family/index and every other guard held.",
+  "earlier_runtime_packaging": [
+    "396 CLI character lacked0x prefix; argparse refused before reads.",
+    "397 missing imported rpcs3_vitality_assist; refused before client construction; exact current dependency then copied to own clonedtools.",
+    "398 complete owner/F5 source read refused at this erroneous source guard; zero writes and no new source behavior claim."
+  ],
+  "controls": [
+    {
+      "case": "healthy",
+      "passed": true,
+      "qualified": true,
+      "stage": "complete",
+      "error": null,
+      "reads": 1023
+    },
+    {
+      "case": "outside_volume",
+      "passed": true,
+      "qualified": false,
+      "stage": "complete",
+      "error": null,
+      "reads": 1023
+    },
+    {
+      "case": "raw_shift32",
+      "passed": true,
+      "qualified": false,
+      "stage": "complete",
+      "error": null,
+      "reads": 1023
+    },
+    {
+      "case": "foreign_character",
+      "passed": true,
+      "qualified": false,
+      "stage": "process_and_selected_owner",
+      "error": "selected native character key differs",
+      "reads": 29
+    },
+    {
+      "case": "nonempty_source",
+      "passed": true,
+      "qualified": false,
+      "stage": "exact_f5_binding",
+      "error": "F5 is stopped or mask count/held null Source differs",
+      "reads": 322
+    },
+    {
+      "case": "inactive_audio",
+      "passed": true,
+      "qualified": false,
+      "stage": "same_child_audio_event",
+      "error": "audio event is inactive or its parameter extent differs",
+      "reads": 396
+    },
+    {
+      "case": "different_parameter",
+      "passed": true,
+      "qualified": false,
+      "stage": "same_child_audio_event",
+      "error": "actual named audio parameter does not match selected authored choice",
+      "reads": 397
+    },
+    {
+      "case": "partial_vector",
+      "passed": true,
+      "qualified": false,
+      "stage": "exact_f5_binding",
+      "error": "incomplete native read",
+      "reads": 322
+    },
+    {
+      "case": "child_generation_drift",
+      "passed": true,
+      "qualified": false,
+      "stage": "final_owner_and_source_bracket",
+      "error": "native metadata changed during final reread",
+      "reads": 649
+    },
+    {
+      "case": "late_owner_drift",
+      "passed": true,
+      "qualified": false,
+      "stage": "final_owner_and_source_bracket",
+      "error": "selected physical guardian differs",
+      "reads": 680
+    }
+  ],
+  "scope": "No production/schema change or field grade.357 Arguments units acceptance unaffected; 362 historical malformed positive fixture stays preserved.",
+  "runtime": "Same owned native926/start173500172; actual401 complete bothcontacts/child/parameter/selectedowner/stationary qualification follows in remote original."
+}

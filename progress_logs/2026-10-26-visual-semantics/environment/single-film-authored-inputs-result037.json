@@ -1,0 +1,132 @@
+{
+  "id": "ENV-single-film-authored-inputs037",
+  "status": "proposal-only; no owner/ledger/master edit",
+  "rows": [
+    {
+      "case_id": "environment::ENV.FIELD.singleFilmCinematic.Movie",
+      "source_id": "sym_f7a5f10bf380818bc94b7fbe",
+      "owner_pointer": "/production_fields/233",
+      "proposed_status": "verified-observational",
+      "proposed_scope": "Movie is the authored registry selector used with SensorName and Family6 to resolve and initialize the single-film cinematic resource. HeroReturn203 registry5c6751f4 resolves F6 index0, matching the resource in retained native/video playback; no registry-only intervention or movie-content hash claim."
+    },
+    {
+      "case_id": "environment::ENV.FIELD.singleFilmCinematic.SensorName",
+      "source_id": "sym_f15fe6d8a937a0305606011d",
+      "owner_pointer": "/production_fields/234",
+      "proposed_status": "verified-observational",
+      "proposed_scope": "SensorName is the authored catalog name used with Movie and Family6 in the requested film scene. HeroReturn203 cine_123a_end_phase.cine_123a_end._cinematic resolves F6 5c6751f4:6:0, matching the retained playing recipient. This is server/catalog lookup input, not transmitted text or a separately changed visible control."
+    },
+    {
+      "case_id": "environment::ENV.FIELD.singleFilmCinematic.Entry",
+      "source_id": "sym_429711c688a4062f3da4784e",
+      "owner_pointer": "/production_fields/236",
+      "proposed_status": "verified-observational",
+      "proposed_scope": "Entry is the authored single-film initial admission slice. HeroReturn203 Entry17 feeds Global.InitialInsertion and the primary constructor initial GoalPhase2/Index17, followed in the retained actual run by Current17 and the qualified movie endpoint. Producer role only, without isolated Entry-only causality."
+    },
+    {
+      "case_id": "environment::ENV.FIELD.singleFilmCinematic.FilmSlice",
+      "source_id": "sym_f8f8246ee52067ae190699e0",
+      "owner_pointer": "/production_fields/237",
+      "proposed_status": "verified-observational",
+      "proposed_scope": "FilmSlice is the single-film projector declared cinematic scene slice. HeroReturn203 FilmSlice17 feeds missionCinematicDefinition.Scene.Index; real resolution/admission requests and qualifies scene17 before starting its authored F6 movie. Retained Current17/movie visuals supply the endpoint; Entry and FilmSlice remain separate inputs despite equal17."
+    }
+  ],
+  "new_runtime": false,
+  "new_visual_experiments": 0,
+  "execution": {
+    "test": "TestVisualSingleFilmInputs037",
+    "passed": true,
+    "test_elapsed_seconds": 1.33,
+    "BAP_elapsed_seconds": 1.723,
+    "real_methods": [
+      "singleFilmCinematic.definition",
+      "heroReturnTrial",
+      "resolveMissionCinematic",
+      "singleFilmCinematic.initial",
+      "admitHeroReturn",
+      "CinematicSensorState.record",
+      "marshalSensorUpdates",
+      "writeMessages"
+    ],
+    "synthetic_client_acknowledgments": true,
+    "native_full_S05_F6_decode": {
+      "key": "5c6751f4:6:0",
+      "schema": "8080254d",
+      "bits": 169,
+      "zero_padding": 7,
+      "Phase": 2,
+      "Unknown08": true
+    },
+    "Go_slot_released": true
+  },
+  "retained_join": {
+    "root_reviews": [
+      229,
+      230,
+      233,
+      255,
+      280,
+      287
+    ],
+    "initial_load": "Full frame164/context4 GoalPhase2/Index17/hash811c9dc5, then actual Current17 frame216; complete tuples in retained016.",
+    "playback": "Root229/230 exact F6 5c6751f4:6:0 native/provider samples and original visible film.",
+    "original_image": "captures/rpcs3/analysis/20261030-initial-load016/cinematic203-playing016.png"
+  },
+  "source_hashes": {
+    "v2/internal/bap/single_film_cinematic.go": "d6f9c835b64c2b67a5d0950abc7b6b37d1fe53e13f249a70e33cc6a95ab53b22",
+    "v2/internal/bap/hero_return.go": "0d9095b40937b5ec6f1735cb6d3e55e12166f116e31027c307e61b3ffb33f72e",
+    "v2/internal/bap/mission_cinematic.go": "95787a30e846db0b945dd52da7a00ccbdfaee6f3bfc967633addc911c394ae59",
+    "v2/internal/bap/activity_admission_state.go": "bdae6ce7160e80d834399c81fe48987158ba88bf78b4676e94c1be83c3306858"
+  },
+  "limits": [
+    "Four exact producer roles in the authored HeroReturn203 adapter only; no input-only A/B treatment, alternative movie or arbitrary activity/film coverage.",
+    "New execution is offline with existing synthetic leased admission/client acknowledgment fixtures and ordinary complete writer. Native descriptor output validation is not a new live RPCS3/native player/film observation.",
+    "Nonfatal synthetic helper sequence-persistence warnings (FOREIGN KEY/no rows) are retained in go-test037.log. No durable DB sequence, reconnect, real client readiness or earned completion claim.",
+    "Retained actual HeroReturn playback required separately disclosed owned participant-vector normalization. New synthetic output has empty vectors and activation6; no full-record equivalence or selector-alone playback sufficiency.",
+    "Entry and FilmSlice both equal17 in the retained authored fixture. Source paths prove distinct producer roles without equating namespaces or isolated visible effects.",
+    "Movie+SensorName+Family6 jointly identify the sensor. Unknown-name/foreign-registry refusal is lookup failure only, not blank-screen or other-content semantics.",
+    "No missionCinematicDefinition sibling, MapBubble, Phase, Source, Team, result, return, Idle enum, activity-index, checksum, identifier or spawn-hash promotion.",
+    "All original synthetic setup, startup/import/readiness failures and joint-stop limitations remain held. No rehash of retained media."
+  ],
+  "evidence": [
+    "environment/single-film-inputs037/producer037.json",
+    "environment/single-film-inputs037/native-decode037.json",
+    "environment/single-film-inputs037/source-stage037.json",
+    "environment/single-film-inputs037/source-frozen037.json",
+    "environment/initial-load-policy-retained-result016.json",
+    "environment/initial-load-policy-independent-review016.json",
+    "environment/cinematic203-result028.json",
+    "environment/cinematic-joint-stop-root-independent-review028.json",
+    "environment/initial-load-producer-operands-proposal031.json"
+  ],
+  "artifacts": {
+    "decode037.py": {
+      "bytes": 2732,
+      "sha256": "3efd181a91471f0b91bdc4ab6482fbf07c4b3d644d8585d97089c8ae0db73789"
+    },
+    "go-test037.log": {
+      "bytes": 1407,
+      "sha256": "266e9a6a8e8c5e4d867d23b7899c9ba44488efe271645478ee9c9469326fbedd"
+    },
+    "native-decode037.json": {
+      "bytes": 2219,
+      "sha256": "e72f34bc6b4d36080ce69fb6cab63e51609e7236d22ec3892c7fb274fd064106"
+    },
+    "producer037.json": {
+      "bytes": 2001,
+      "sha256": "2934e98d12a27ab2fbd482391e6cde2264440eb78a08c2b8113418e631f9ffb1"
+    },
+    "source-frozen037.json": {
+      "bytes": 1656,
+      "sha256": "91445c7cabec8f7ce2f2a35798b44d2993482823ba25c992ddfa777f2516add2"
+    },
+    "source-stage037.json": {
+      "bytes": 2445,
+      "sha256": "e6f5a01d71b23a6a71b602e586f9b5d2400b0d52608fd770eea363e35c795464"
+    },
+    "witness037_test.go.txt": {
+      "bytes": 4087,
+      "sha256": "2e960455257a30b86f5fe3da0b4d109ec6a3ad6fe1e1fdf09109b1ca8c46f5f9"
+    }
+  }
+}

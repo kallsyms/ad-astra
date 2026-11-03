@@ -1,0 +1,60 @@
+--- run_one_contact091.py
++++ run_resume_normal60_092.py
+@@ -51,13 +51,17 @@
+     parser.add_argument('--trace', default='/run/active-traces087/decrypted_bap.jsonl')
+     args = parser.parse_args()
+     ctl = LocalControl()
+-    evidence = Path('/run/evidence') / ('contact091-' + Path(args.database).stem)
++    evidence = Path('/run/evidence') / ('contact092-resume-' + Path(args.database).stem)
+     evidence.mkdir()
+     output = evidence / 'timeline.jsonl'
+     trace = Path(args.trace)
+     selector, selected_at = latest_selection(trace)
+     connection = None
+-    body = None
++    original = [json.loads(line) for line in Path('/run/evidence/contact091-working-normal60B091/timeline.jsonl').read_text().splitlines()]
++    original = next(row for row in original if row['kind'] == 'qualified-fresh-earned-baseline')
++    if args.pid != 8632 or args.leg != 'normal60':
++        raise RuntimeError('this continuation belongs only to the retained normal60B admission')
++    body = (original['actor']['uuid'], original['actor']['physics']['owner'])
+     started = time.time()
+ 
+     def emit(kind, **values):
+@@ -141,11 +145,13 @@
+         recorder = None
+         try:
+             actor, initial = qualify()
+-            if initial['revision'] <= 68 or initial['state']['observationEpoch'] < 2 or initial['state']['phase'] != 'plant1' or initial['state']['raceArmed']:
+-                raise RuntimeError('fresh earned continuation did not require beacon1')
++            if initial['script_hash'] != original['mission']['script_hash'] or initial['state']['observationEpoch'] != original['mission']['state']['observationEpoch']:
++                raise RuntimeError('retained normal60B source or observation epoch changed')
++            if initial['revision'] <= original['mission']['revision'] or initial['state']['phase'] != 'race' or not initial['state']['raceArmed']:
++                raise RuntimeError('already-earned beacon continuation no longer has the same armed race')
+             if initial['state']['raceCharge'] != 0 or initial['state']['raceCheckpoints']:
+                 raise RuntimeError('ordinary restart left old transient race evidence')
+-            emit('qualified-fresh-earned-baseline', actor=actor, mission=initial, selector=selector, connection=connection)
++            emit('qualified-retained-armed-normal60B', actor=actor, mission=initial, selector=selector, connection=connection)
+             clock_client = PineClient(28012)
+             input_before = input_clock_snapshot(clock_client, process_identity, input_clocks_only=True)
+             emit('native-input-clocks-before', observation=input_before)
+@@ -156,20 +162,6 @@
+             log = (evidence / 'recorder.log').open('xb')
+             recorder = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+             emit('recorder-start', pid=recorder.pid, argv=command)
+-            hop('beacon1', BEACON, BEACON_YAW)
+-            shot('before-beacon')
+-            for attempt in range(3):
+-                qualify()
+-                ctl.ctl('pad', 'press', 'square', '--duration', 3)
+-                time.sleep(0.3)
+-                now = state()
+-                emit('ordinary-beacon-input', attempt=attempt, mission=now)
+-                if now['state']['phase'] == 'race' and now['state']['raceArmed']:
+-                    break
+-            else:
+-                raise RuntimeError('bounded ordinary beacon rearm did not qualify')
+-            if now['state']['raceCharge'] != 0 or now['state']['raceCheckpoints']:
+-                raise RuntimeError('a checkpoint was credited before the measured blue7 route')
+             hop('blue7', BLUE_FLOOR, BLUE_YAW)
+             shot('before-blue7')
+             actor, _ = qualify()

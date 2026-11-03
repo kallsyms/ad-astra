@@ -1,0 +1,40 @@
+{
+  "status": "corrected-private-build-packaging-only",
+  "full_receipt": {
+    "host": "epyc2",
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/build-f39-start002/packaging-correction003.json",
+    "sha256": "2145650562f1786858b684a4a01f51e99d6e1413edc5e5bbce88ddee5420dd08"
+  },
+  "removed_count": 2540,
+  "metadata_sensor_catalog_count": 80,
+  "metadata_sample": [
+    {
+      "path": "v2/internal/bap/content/._a-kell-rising_sensor_catalog.json",
+      "size": 163,
+      "sha256": "25a1002e45112d4c51653f2aa903d9128c0a14caede89eca2da46eaa8d919ab8"
+    },
+    {
+      "path": "v2/internal/bap/content/._a-strangers-call_sensor_catalog.json",
+      "size": 163,
+      "sha256": "25a1002e45112d4c51653f2aa903d9128c0a14caede89eca2da46eaa8d919ab8"
+    },
+    {
+      "path": "v2/internal/bap/content/._awoken_sensor_catalog.json",
+      "size": 163,
+      "sha256": "25a1002e45112d4c51653f2aa903d9128c0a14caede89eca2da46eaa8d919ab8"
+    }
+  ],
+  "go_embed_selected_actual_json_count": 92,
+  "all_selected_actual_json_parse": true,
+  "new_binary": {
+    "sha256": "1d87422069a1bee06b41cc4011a693a95f9f7e36f26a0d54c49f267915a05934",
+    "size": 162593193
+  },
+  "same_go_source_diff": "one-initializer002.diff",
+  "source_error_path": "package_scene_catalog.go embed wildcard, loadPackageScenes -> readPackageScenes fs.Glob -> json.Unmarshal; no loader change",
+  "future_source_transfer": {
+    "environment": "COPYFILE_DISABLE=1",
+    "exclude": "._*"
+  },
+  "limit": "Initial Honeydew occurred before F39 delivery; setup failure is not a field result."
+}

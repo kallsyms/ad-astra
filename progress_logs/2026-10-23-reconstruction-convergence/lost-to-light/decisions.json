@@ -1,0 +1,90 @@
+{
+  "activity": "lost-to-light",
+  "baseline": "321cf163",
+  "decisions": [
+    {
+      "id": "LL3-LATER",
+      "question": "Can later third-room contacts select extra waves?",
+      "prior": {
+        "first_report": "progress_logs/2026-10-22-story-av-pass/lost-to-light/README.md",
+        "second_report": "progress_logs/2026-10-23-mission-second-pass/lost-to-light/README.md"
+      },
+      "current_observation": "FreshB730 labels Taken Captain and A925 Taken Thrall; source wave2/3 alternatives remain distinct. Prior high-detail B721\u2013723 separates one Captain/one Vandal. Later contacts are real but do not identify deposit/clear/travel activation or exact source group; opening while a survivor remains excludes adding a full-clear gate.",
+      "evidence": [
+        "progress_logs/2026-10-23-mission-second-pass/lost-to-light/source-recheck.json",
+        "progress_logs/2026-10-23-mission-second-pass/lost-to-light/B-early-captain-and-vandal.jpg",
+        "progress_logs/2026-10-23-reconstruction-convergence/lost-to-light/targeted-frames.json"
+      ],
+      "proposed_behavior": "Retain initial pair and explicit later-population ownership gap.",
+      "classification": "unresolved",
+      "confidence": "high for later visible contacts; low for wave assignment",
+      "missing_discriminator": "Native allocation/activation joined to wave2/3 source candidates and deposit/crossing order.",
+      "validation": "Fresh eight-frame samples; inherited higher-detail identity correction and native deposit controls.",
+      "production_reversals": 0
+    },
+    {
+      "id": "LL3-FEEDING",
+      "question": "Does overlapping rear_advance_4 safely replace exhaustion?",
+      "prior": {
+        "first_report": "progress_logs/2026-10-22-story-av-pass/lost-to-light/README.md",
+        "second_report": "progress_logs/2026-10-23-mission-second-pass/lost-to-light/README.md"
+      },
+      "current_observation": "Raw narrative F58:43 and F29:63\u2192F58:154 prisms overlap without containment. FreshA200/210 shows bridge combat, not the player coordinates or admitted crossing. Replacing current exhaustion could drop a valid route; retaining it still admits late/skipped mode2 speech.",
+      "evidence": [
+        "progress_logs/2026-10-23-mission-second-pass/lost-to-light/source-recheck.json",
+        "v2/internal/game/scripts/lost_to_light.js"
+      ],
+      "proposed_behavior": "Keep current best-effort exhaustion and concrete alternative unresolved.",
+      "classification": "unresolved",
+      "confidence": "high for source noncontainment; low for true callback",
+      "missing_discriminator": "Qualified inbound traversal proving source-trigger crossing, or original retail input/activation.",
+      "validation": "Retained literal vertices re-read; no timer or geometry-only producer substitution.",
+      "production_reversals": 0
+    },
+    {
+      "id": "LL3-DOORVO",
+      "question": "Do filmed waits establish safe independent first-Husk speech?",
+      "prior": {
+        "first_report": "progress_logs/2026-10-22-story-av-pass/lost-to-light/README.md",
+        "second_report": "progress_logs/2026-10-23-mission-second-pass/lost-to-light/README.md"
+      },
+      "current_observation": "FreshB540 Find a Tomb Husk then B550 carry confirms distinct events. Existing films wait through optional explanation; approach12/scan13/pickup14/journal15 have separate modes and actions. Those waits do not constrain faster valid input orders or prove a FIFO.",
+      "evidence": [
+        "progress_logs/2026-10-23-mission-second-pass/lost-to-light/source-recheck.json",
+        "progress_logs/2026-10-23-mission-second-pass/lost-to-light/dense-review.json"
+      ],
+      "proposed_behavior": "Keep missing independent emitters and no additional scan/deposit gate.",
+      "classification": "unresolved",
+      "confidence": "high for separate assets; low for serialized dispatch",
+      "missing_discriminator": "Native sequencing/eligibility under minimally spaced valid scan/carry/deposit inputs.",
+      "validation": "Inherited actual native parent/revision deposit route; no new aggregate score.",
+      "production_reversals": 0
+    },
+    {
+      "id": "LL3-COREMUSIC",
+      "question": "Do ordinary nonlethal Baxx and predicated music preserve distinct ownership?",
+      "prior": {
+        "first_report": "progress_logs/2026-10-22-story-av-pass/lost-to-light/README.md",
+        "second_report": "progress_logs/2026-10-23-mission-second-pass/lost-to-light/README.md"
+      },
+      "current_observation": "Current Baxx current-life positive threshold can release crystal without a kill; six physical deposits and fresh exterior remain required. Four F11 bits2/4/1024/16384 retain authored predicates; null rows unassigned. Warm arena4 versus cold Grave missing predicate remains an explicit audible-restoration limit. Secret236/Ketch is excluded without blanket-labeling Temple waves or null rows as secret-only.",
+      "evidence": [
+        "v2/internal/game/scripts/lost_to_light.js",
+        "v2/internal/bap/lost_to_light_av.go",
+        "progress_logs/2026-10-23-mission-second-pass/lost-to-light/source-recheck.json"
+      ],
+      "proposed_behavior": "Retain ordinary235 nonlethal/carry flow and four music choices with cold-predicate limits.",
+      "classification": "corroborated",
+      "confidence": "high for guarded contract; moderate for reconstructed stages",
+      "missing_discriminator": "Original F11 State/branch producer and cold audible/native restoration.",
+      "validation": "Inherited registered Baxx14\u21923, crystal, optional scan, six deposits/exterior/writer; F11 ungraded.",
+      "production_reversals": 0
+    }
+  ],
+  "classification_counts": {
+    "unresolved": 3,
+    "corroborated": 1
+  },
+  "production_changes": 0,
+  "production_reversals": 0
+}

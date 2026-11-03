@@ -1,0 +1,152 @@
+{
+  "reviewer": "visual_trial_callers",
+  "date": "2026-10-31",
+  "scope": "Finite read-only first-row gate and exact selected-sequence resolver closure for the owned fresh F39 run. No field-status acceptance or treatment by reviewer.",
+  "conclusion": "The intended first-row persistent flag is already set in the actual selected local resource. Native start therefore returns3/completion rather than installing row0. Exact sequence resolution and current UI-enabled cofactor are independently joined below; no UI-label or logical-preference alias guess is needed for this gate finding.",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "raw_source_spans": [
+    {
+      "address": "001cdec4",
+      "bytes": 84,
+      "sha256": "e601a261518d240ab0ea3273f7190bedbab8fd9b95d7e08dd8ddb3b4c18f175e"
+    },
+    {
+      "address": "001ced44",
+      "bytes": 76,
+      "sha256": "d534041f65abd100cd7b40d10f65279862d76953059ec9556d7348ea40e3cb81"
+    },
+    {
+      "address": "001cc870",
+      "bytes": 112,
+      "sha256": "89e1a1526966b1e520514489d2800e908d2c0741126738597d2329d7551af26a"
+    },
+    {
+      "address": "001cc8e0",
+      "bytes": 144,
+      "sha256": "8b4b0cc9d5ffee9e7c706bd3260873d0dcfcdb2ba96e11bc0495abc3ad4aa000"
+    },
+    {
+      "address": "001d08b4",
+      "bytes": 176,
+      "sha256": "a01e932f5705fb03674d64ae7141949e38646e338625cd8bcfa98bc80cc32810"
+    },
+    {
+      "address": "002bd4a0",
+      "bytes": 900,
+      "sha256": "4a926e336e2a40d230d195308ec453493e766761c9e8dbd57d7749f9014223e0"
+    },
+    {
+      "address": "0046dca4",
+      "bytes": 408,
+      "sha256": "4e82a351a481fa31f7435e3d2ad29b8ada89fc6e877c06ed523093721cd6e31a"
+    },
+    {
+      "address": "002bebc0",
+      "bytes": 72,
+      "sha256": "ab3355dac9e9629fb6fa09f98cdfd79cc2c34e2bfd6e2afb63be9a15f94a6493"
+    },
+    {
+      "address": "002174ac",
+      "bytes": 168,
+      "sha256": "50cac7bf3b767d1c27409fbb18eee4dc4518f66672ab3f6a40ae6890a4246938"
+    },
+    {
+      "address": "003ad3f0",
+      "bytes": 20,
+      "sha256": "60967c1095f65fd1df87c767c945f50cf80e2316ded56a123aa6ac460d5fb5d4"
+    },
+    {
+      "address": "002be1cc",
+      "bytes": 316,
+      "sha256": "10b0ff81b1fb1ab2a928519ef9da891ed98cadbeb36e7c47a4946105f600d0da"
+    },
+    {
+      "address": "002a9a64",
+      "bytes": 208,
+      "sha256": "177c69b2424d26f02c7e408787669d26d77f98327799431d63a8a1e72042823f"
+    },
+    {
+      "address": "0071aacc",
+      "bytes": 64,
+      "sha256": "8531e7a8b57ae1826767bac31f202b4a6b67360775830bb7ecd6b3fbe80db901"
+    },
+    {
+      "address": "0071a338",
+      "bytes": 16,
+      "sha256": "c638b0c85c8f679f46cb13cd4a5f3807548ca35362d9fe2a8e8b79034dd06faa"
+    }
+  ],
+  "source_closure": [
+    "Constructor001cdec4 installs vtable013e6478;001ced44 exposes its object through01897cec. Actual object/vtable/OPD read matches.",
+    "vtable+1f0/OPD0184ecb8 ->001cc8e0 scans eight-byte flag rows in order for the requested hash; +1ec/0184ecb0 ->001cc870 retrieves the indexed row. Both call +a4/0184ef58 ->001d08b4, whose cache is[01a208a8], returning cacheRoot+4. Table descriptor is count atRoot+4, relative atRoot+8, rows atRoot+4+relative+0x14.",
+    "0046dca4 reads row byte+4 as storage kind and signed byte+5 as bit index. Kind0 calls002a9a64(context) then tests32-bit word+0x400+4*(bit>>5); mask1<<(bit&31). Kind1 uses002a9830(context)+0x0c instead. The target is actually kind0, so no kind1 inference is used.",
+    "002a9a64 checks the supplied context against selected local slot[01ab6458] through its ordinary selector and returns[01ab63c0]+0x10. Targetbit4 therefore readsR+0x410. Exact stored/logical preference schema mapping is separate from this native address calculation.",
+    "002bd4a0 obtains the selected context and target flag. A true flag reaches002bd6c8 return3. First-row start002bebc0 installs active sequence/row0 only for return1; return3 invokes002bcf9c completion. Row0 additional hash gates are Empty, modebyte+29=0 and timer fields zero.",
+    "002174ac gets[01897c80], calls virtual+24, resolves the returned root handle and readsroot+4c as the list handle. Actual vtable013eca48 +24/0185d568 is003ad3f0, which returnsword[01acc26c].",
+    "002be1cc resolves the list; count isL+4 and relative isL+8. Ordered sequence handles areL+relative+0x1c+8*i. It returns the first handle whose resolved resource+4 publicID matches the request.",
+    "0071aacc checks object[01b28860], bytes+2968 !=0,+0==0,+1!=0. On true,0071a338 returnsobject+8 and the row-start gate reads+1252, hence object+125a. Actual current bytes[0,1,2968,125a]=[0,1,1,1] pass. This is current read-only context, not a claim about initializer timing during loading."
+  ],
+  "actual_join": {
+    "process": [
+      52,
+      163861528
+    ],
+    "flag_table_rows": 105,
+    "flag_table_sha256": "cdddb1540ce5a128610b3a037e42038e872554c7466deaa5091448e3f6ab2702",
+    "flag_row": {
+      "index": 4,
+      "raw_hex": "80f4332d00040000",
+      "kind": 0,
+      "bit": 4
+    },
+    "local_resource": "600c32d0",
+    "kind0_word0_hex": "00000410",
+    "bit4_set": true,
+    "provider_root_handle": "80b1a007",
+    "sequence_list_handle": "80aa3dcd",
+    "ordered_sequence_count": 41,
+    "requested_public_id": "cea2a020",
+    "unique_first_match": {
+      "index": 1,
+      "tag": "80aa3eb3",
+      "address": "70108760",
+      "public_id": "cea2a020"
+    },
+    "full_target_bytes": 660,
+    "full_target_sha256": "29f00a522674c20fa0ebd597c2b7d5d368187a89147fd449e37ed9d125c217ea",
+    "ui_gate_effective_enabled_now": true
+  },
+  "evidence": [
+    {
+      "remote": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-f39-gating004/evidence/native/flag-vtable005.json",
+      "original_sha256": "1e3a4e6ed2016923ef8ae238b88fe6db8309c04ad406eb7d53255a53a603c724",
+      "local": "infrastructure/f39-first-row-gate007/flag-vtable005.json",
+      "local_sha256": "1e3a4e6ed2016923ef8ae238b88fe6db8309c04ad406eb7d53255a53a603c724"
+    },
+    {
+      "remote": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-f39-gating004/evidence/native/named-flag-table007.json",
+      "original_sha256": "d2920a999452c8e93393ae7365465a1851234205990974efdf781dea8cf5d42e",
+      "local": "infrastructure/f39-first-row-gate007/named-flag-table007.json",
+      "local_sha256": "d2920a999452c8e93393ae7365465a1851234205990974efdf781dea8cf5d42e"
+    },
+    {
+      "remote": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-f39-gating004/evidence/native/flag-value-and-sequence-provider008.json",
+      "original_sha256": "44851837dbd08f71a085a546b4da77c0bc745a614c95d54d558ad4815b823eef",
+      "local": "infrastructure/f39-first-row-gate007/flag-value-and-sequence-provider008.selected.json",
+      "local_sha256": "c51b79a1cbbebc7abafd30a828084001faec75a68617464bb10675c1bedd183a"
+    },
+    {
+      "remote": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-f39-gating004/evidence/native/sequence-resolution-and-ui-gate010.json",
+      "original_sha256": "6d2001b566ac551a23499ddcaea23999eb348f39d6dfe2b6e2e8ff5545641f89",
+      "local": "infrastructure/f39-first-row-gate007/sequence-resolution-and-ui-gate010.json",
+      "local_sha256": "6d2001b566ac551a23499ddcaea23999eb348f39d6dfe2b6e2e8ff5545641f89"
+    }
+  ],
+  "limits": [
+    "No native call/write, input, server/DB edit or new build by reviewer. Owner owns any normal typed fixture baseline repair and subsequent trial.",
+    "Set bit4 is the exact first-row skip predicate; it is not itself F39.Entries, an acknowledgment enum, a new visual result, or proof of a named UI setting. No stored preference bytes were changed by reviewer.",
+    "Current UI-enabled state does not prove it was enabled when the bootstrap history was first consumed. Any subsequent command must retain the existing source/owner/deadline/cursor guards and qualify its actual context.",
+    "The rejected intermediate native asset resolver reads were read-only; correct32-bit wrapping is required after subtracting pooled-resource back offsets. No unsafe write occurred.",
+    "Other sequence publicIDs are duplicated in the list. This finding concerns exactcea2a020 firstmatch80aa3eb3; no blanket unique-resolver claim or emptyDefinitionHash stop is made."
+  ]
+}

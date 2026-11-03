@@ -1,0 +1,71 @@
+{
+  "status": "source_only_dormant_policy_contract_proposed",
+  "source_id": "sym_720ec651a2e5b93288698a79",
+  "owner": "equipment/inventory.json#/declarations/1321",
+  "symbol": "investment.QuestEligibility.History",
+  "proposed_classification": "supporting-server-policy",
+  "proposed_contract": "Optional server-side exact-value prerequisites keyed by a native runtime definition. The evaluator resolves RuntimeID\u2192Definition.SourceSlot, reads the stored character native-history vector with explicit legacy-override precedence, and conjunctively compares each slot to the required native value. This is policy input, not a native history publication field or widget.",
+  "default_and_catalog_lineage": [
+    "quest_progression_policy.go embeds quest_progression_policies.json and unmarshals into the typed catalog; omitted History has Go nil/empty default.",
+    "Catalog initialization validates each eligibility. validateQuestEligibility rejects zero RuntimeID/Value for supplied History requirements; the transactional evaluator additionally rejects unknown runtime IDs and Value>3.",
+    "cloneQuestEligibility copies the History slice with append([]QuestHistoryRequirement(nil),...).",
+    "questEligibilityTx ranges over History; nil/empty adds no restriction to its existing conjunction.",
+    "StoredCharacterHistory copies native_history to2048entries and applies only explicit unlock_flags overrides with value>>1; legacy7 is not the native value7."
+  ],
+  "current_catalog": {
+    "version": 1,
+    "top_level_counts": {
+      "chains": 76,
+      "stages": 430,
+      "transitions": 430,
+      "acquisitions": 73,
+      "purchases": 1,
+      "lootDrops": 1
+    },
+    "recursive_history_keys": 0,
+    "recursive_nativeFlags_keys": 591,
+    "conclusion": "No actual currently authored History requirement can be joined to a discovery slot or acquisition UI. Active NativeFlags591 keys use a distinct scope-aware field and are not borrowed."
+  },
+  "code_references": {
+    "type": "quest_progression_policy.go:55,95",
+    "catalog_load": "quest_progression_policy.go:158",
+    "validator": "quest_progression_policy.go:256",
+    "clone": "quest_progression_policy.go:502",
+    "actual_evaluator": "db/quest_eligibility.go:139",
+    "stored_read": "investment/character_history.go:46",
+    "runtime_definition_lookup": "investment/unlock_flags.go:86"
+  },
+  "source_pins": [
+    {
+      "path": "v2/internal/investment/quest_progression_policy.go",
+      "bytes": 21701,
+      "sha256": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f"
+    },
+    {
+      "path": "v2/internal/investment/quest_progression_policies.json",
+      "bytes": 955370,
+      "sha256": "83dec757ca2221fae160340a06efa07cdbe853222bf26f49170f2d11a378c0b2"
+    },
+    {
+      "path": "v2/internal/db/quest_eligibility.go",
+      "bytes": 9453,
+      "sha256": "3e7a3301434c1a541678d641cf0f4f0e81fbb939837c2283bc075f9d4fbb92a5"
+    },
+    {
+      "path": "v2/internal/investment/character_history.go",
+      "bytes": 2346,
+      "sha256": "9fff2bc1ee31093f730beb0da9e56ea3702045a2af23d112d76f8093dd5b257a"
+    },
+    {
+      "path": "v2/internal/investment/unlock_flags.go",
+      "bytes": 7182,
+      "sha256": "10a556b47047264b32f6aad713dd463aed30591834f764421a09c68dd76f238e"
+    }
+  ],
+  "preserved_visual_state": "Existing1321 current_run not_started and all required visual evidence remain unchanged. No historical1321 runtime witness is supplied by that owner row; nearby discovery59/62/93/126/127 are separate fields.",
+  "limits": [
+    "Dormant in this pinned authored catalog, not universally unused or an assertion about future trusted/programmatic callers.",
+    "No invented quest/eligibility predicate, acquisition mutation, source-slot fixture, Go test, native/UI boot, flag-domain or True enum inheritance.",
+    "No existing sourceID/name/current_run change proposed beyond source-only contract/classification; no frozen namespace expansion."
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "player-team-exact-canonical-link017",
+  "source_id": "sym_d74058205844689aad102bdb",
+  "existing_accepted_case_id": "presentation::PlayerSensorState.Team",
+  "canonical_case_id": "actors::go.bap.PlayerSensorState.Team",
+  "canonical_owner_pointer": "actors/inventory.json#/fields/259",
+  "original_root_review": 368,
+  "original_review_id": "root-player-team-local-hud015",
+  "original_root_line": "inventory/root-result-reviews.jsonl:368",
+  "original_root_line_sha256": "85bfc6c97dfcbc70aa7305c13c7a3e11c43fa2c7cbcb372dc25f136067f07012",
+  "exact_same_source_and_role": {
+    "source_path": "v2/internal/bap/player_sensor_state.go",
+    "Go_type": "PlayerSensorState",
+    "field": "Team",
+    "wire": "signed6 bit bias3 at native+45",
+    "AST_ID_match": true,
+    "no_parent_or_alias_inference": true
+  },
+  "requested_grade_and_scope": {
+    "status": "verified-causal",
+    "scope": "Local PlayerSensorState.Team selects HUD bonus perspective against an unchanged scoreboard Entry.Team16: actual Team16/17/16 yields Salvage Bonus! / Enemy has Salvage Bonus! / Salvage Bonus! in the disclosed Anomaly/Salvage fixture.",
+    "not_claimed": [
+      "No global Team enum, faction/combat/fireteam/nameplate/color mapping.",
+      "Synthetic disclosed entry and cold activity fixture; no production Salvage admission, earned bonus, score, completion or rewards.",
+      "Earlier remote Tower P06 inconclusive history remains independently valid.",
+      "Actors259 same-AST case requires explicit canonical evidence link; no automatic neighboring source promotion.",
+      "No full C15 decode or arbitrary reset framing semantics claim."
+    ]
+  },
+  "current_actor_row_sha256": "aa9181910b62833003c6c2fd5ce9849b51704a4fcba9719c0b5cad1cd240675e",
+  "evidence_pins": [
+    {
+      "path": "infrastructure/player-team-local-hud001/completed-proposal015.json",
+      "sha256": "21703dd6de96d7bbbcd6f930992fac0c39d2474a2ce19fe35f0b69547409b5fa"
+    },
+    {
+      "path": "infrastructure/player-team-local-hud001/wire-native-proof014.json",
+      "sha256": "ceb72a99fdf00516f2b3480898894635061bf1ea506f8e7de2fc381735ff5edb"
+    },
+    {
+      "path": "infrastructure/player-team-local-hud001/presentation-owner-integration368016.json",
+      "sha256": "e6469dc66647f82cd0681853bbcdb3e04dd57fa079da50bb9a2511b8de650032"
+    }
+  ],
+  "new_visual_experiments": 0,
+  "new_source_coverage": 0,
+  "ledger_or_actor_owner_edit": false,
+  "policy": "Add only this missing same-AST/same-role canonical evidence link after explicit root review. Preserve all prior actor source/unused-context history and original368limits; no other Team producer or enum alias."
+}

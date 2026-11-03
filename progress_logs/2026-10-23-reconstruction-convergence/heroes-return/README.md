@@ -1,0 +1,11 @@
+# A Hero’s Return203 convergence review
+
+No production or test change. Two decisions are corroborated and one remains unresolved, with zero new corrections, reversals or oscillations. [Initial questions](initial-reading.json) precede comparison of the two prior rationales; the [ledger](decisions.json) records their stable boundaries.
+
+All57 complete embedded raw resources pass fresh length/SHA256 checks. The prior typed census remains credited to its original parser: sole placed5c6751f4:F6:0 belongs to slice17/map2, phase721afe96. The same-name unplaced object and F59/F60 declarations do not supply another executable film. No applicable population, F5/F11/F40 owner appears in the five-slice closure. The directly viewed updated rifle exchange supplies neither a server pickup nor inventory-credit event.
+
+Current203 admission and owned retirement preserve the separate ending activity and already earned201 result. The retained custom-server trace has Started659, newer Retired811, retired authority812, terminal813 and natural departure818/823/827. Those facts and its responsive Orbit witness remain historical native evidence, with the original assisted201 reward and patch-provenance limits. They are not a new retail trial or Hero-specific replacement-continuity proof. Existing six Hero-specific test cases remain distinct from shared Hangar/Awoken coverage.
+
+Two existing ending pages were viewed: older1665–1713 includes Stranger, ship, Earth and black; updated980–1018 includes rifle/Stranger staging. The2014 older version and2015 explicitly Nolan/TTK-updated version remain separate. Neither retained ending context shows responsive retail Orbit before cutoff. The native120.85s interval is an observation, not a delay specification; no timer, forced destination or repeated201 completion is added. [Evidence review](evidence-review.json) pins exact scope.
+
+[Validation](validation.json) pins the activity and declared helper to321cf163. Unchanged-code tests/build were not repeated; [combined baseline checks](../../2026-10-23-mission-second-pass/integration-final/README.md) are inherited with documented successor limits. Stable uncertainty is not complete retail parity. The useful remaining discriminator is original full natural retirement joined to responsive destination, or Hero-specific native replacement continuity if needed.

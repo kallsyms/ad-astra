@@ -1,0 +1,65 @@
+{
+  "id": "missiondoors-independent-source-partition062",
+  "reviewer": "visual_identity_completion",
+  "verdict": "PASS for exact provenance-only digest candidate; no behavior-contract blocker within existing door scope",
+  "scope": "Independent read-only review of mechanical versus semantic partition and candidate; no shared source/contract edits, Go job, runtime or new native acceptance.",
+  "inputs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/missiondoors-fingerprint-review005/review005.json",
+      "sha256": "100a4cf8959c7832d05aa33eab10ec1647c5c7684b8d25235aa4add290a392f8"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/missiondoors-controls062.json",
+      "sha256": "b9b34a40eb6f4bb697bb46e29114c1772f357725770907e2b860a0bdaccdb078"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/review_missiondoors062.py",
+      "sha256": "79d6028f8818a17034f50db857dec21781d13e2fcf4d54a3711531e3f5dea129"
+    }
+  ],
+  "verified": {
+    "current_and_old_HEAD_source_hashes": 17,
+    "byte_exact_after_only_approved_name_reversal_and_gofmt": 11,
+    "guardian_effect_commands": "Removing exactly four F6 intent lines and reversing only cinematic-specific field/type aliases plus the two approved names recovers the pinned old file byte-exactly. ActorCommandChanges.Revision was explicitly excluded from the cinematic field reversal.",
+    "candidate": "Applied only to two temporary copies. All non-digest JSON/text bytes are identical; exactly110 source.sha256 entries for17declared paths change to the reviewed current hashes. No other digest, gate, state, command, event, condition, geometry, status or limit changes.",
+    "guardian_gate": "Still one unresolved fc0e45a3:4:0 gate with commands=[] and far_side_events=[]."
+  },
+  "functional_assessment": [
+    {
+      "path": "v2/internal/bap/story_command_state.go",
+      "assessment": "Real F6 intent/exclusivity validation extension, not naming-only. cinematicUnchanged is iota zero; unchanged F4/F22 gate commands retain the zero-intent route. Rejecting explicit F6 intent mixed with F1/F2 resume or a non-F6 family does not alter the reviewed gate commands.",
+      "support": "Current cinematic_lifecycle.go enum and root-production-review055 scope; separate native F6 effects are not inferred."
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "assessment": "Four F6 lifecycle intents alter start/start/stop/clear normalization. Independent exact reverse control holds the rest of the old file, including the Breach F4 block. No positive cinematic, door or mission-completion assertion is added."
+    },
+    {
+      "path": "v2/internal/bap/guardian.go",
+      "assessment": "Real native first-weapon creation1/required1/quality0 correction, with storedPower/Attack5 separate. This may affect item/gameplay behavior; its accepted scope is independent. The Guardian door contract has no known command or far-side event and gains no combat/route feasibility from the digest update."
+    },
+    {
+      "path": "v2/internal/bap/guardian_final.go",
+      "assessment": "Real F12 effective-metric producer correction, separately accepted by root008. Native F12 visual/combat effects remain unqualified. No current positive door rule depends on the metric; the candidate creates none."
+    },
+    {
+      "paths": [
+        "notes/earth-strikes.md",
+        "notes/strike-reconstruction.md"
+      ],
+      "assessment": "Current additions preserve narrower playlist/scan/SABER scalar limits; no new physical door, hatch route or whole-mission claim."
+    }
+  ],
+  "remaining_risks": [
+    "Calling all17 changes mechanical would conceal four real source behavior changes. The partition and their separate accepted scope must remain attached to the refresh.",
+    "A green freshness test validates current source provenance, not physical collision/polarity, native traversal, combat feasibility or whole-mission completion. Existing assumptions and unresolved Guardian gate remain held."
+  ],
+  "required_followup": "Root may apply the exact digest candidate after its own approval, then rerun the missiondoors package only. Existing passing BAP/full-suite packages need no repeat solely for these JSON digest changes.",
+  "current_additional_source_pins": [
+    {
+      "path": "v2/internal/bap/cinematic_lifecycle.go",
+      "sha256": "cb1e6676a0ee7a88d6ad06cb2f97c14cad685abfbfa64d739da2a33a3ee42998"
+    }
+  ],
+  "inventory_and_dynamic_grades_changed": false
+}

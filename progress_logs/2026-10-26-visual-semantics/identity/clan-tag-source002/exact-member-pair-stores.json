@@ -1,0 +1,35 @@
+{
+  "method": "Only executable stw/std with immediatea9f0/a9f8, bounded60B prefix, source bases require instruction qualification.",
+  "hits": [
+    {
+      "address": "00d037d4",
+      "instructions": [
+        "00d03798: fsel f1, f1, f4, f2",
+        "00d0379c: stfs f1, 0x70(r1)"
+      ]
+    },
+    {
+      "address": "00d037fc",
+      "instructions": [
+        "00d037c0: lis r3, 0x1c3",
+        "00d037c4: li r5, 0x1000",
+        "00d037c8: lis r7, 0x1c3",
+        "00d037cc: li r6, 1",
+        "00d037d0: lis r4, 0x1c3",
+        "00d037d4: stw r5, -0x5610(r3)",
+        "00d037d8: li r3, 0x40",
+        "00d037dc: cntlzw r5, r6",
+        "00d037e0: li r9, 0x800",
+        "00d037e4: lis r8, 0x1c3",
+        "00d037e8: stw r3, -0x560c(r7)",
+        "00d037ec: lis r6, 0x1c3",
+        "00d037f0: rlwinm r3, r5, 0x1b, 0x1f, 0x1f",
+        "00d037f4: lis r10, -0x2ffc",
+        "00d037f8: xori r3, r3, 1",
+        "00d037fc: stw r9, -0x5608(r4)",
+        "00d03800: lis r4, 0x1c3",
+        "00d03804: lis r9, -0x6625"
+      ]
+    }
+  ]
+}

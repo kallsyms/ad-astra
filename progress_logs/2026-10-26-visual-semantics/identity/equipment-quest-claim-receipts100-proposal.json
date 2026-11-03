@@ -1,0 +1,276 @@
+{
+  "id": "equipment-quest-claim-receipts100-proposal",
+  "status": "root review requested; no owner/source/grade edits applied",
+  "why_this_is_a_classification_proposal": "The five exact source associations were accepted at root lines649-652/660 with lane classification held. Current canonical rows still describe native/indirect candidates. This requests only their demonstrated internal receipt/publication roles, not automatic acceptance inherited from earlier associations or an old alias endpoint. These fields are constructed from validated policy/state; no new native Boolean/hash/string controls are implied.",
+  "requested_rows": [
+    {
+      "owner_pointer": "equipment/inventory.json#/declarations/521",
+      "source_id": "sym_5b6720813bdcb60a8117b5b1",
+      "case_id": "equipment::sym_5b6720813bdcb60a8117b5b1",
+      "symbol": "QuestRewardClaim.RuntimeKeyHex",
+      "prior_root_source_association": {
+        "path": "progress_logs/2026-10-26-visual-semantics/inventory/root-scope-adjudications.jsonl",
+        "line": 649,
+        "line_sha256": "e07bdeb8127356d5f0500cea83902a2e7120182048aa71668dc1ebca4eecf098",
+        "proposal_id": "infra-equipment-source-5b6720813bdcb60a8117b5b1",
+        "classification": "lane",
+        "limits": [
+          "No native visual promotion.",
+          "Receipt forwarding, policy eligibility, durable commit and native delivery remain separate claims."
+        ]
+      },
+      "proposed_claim": "Persisted redeemed quest-instance key used for exact retry equality and allocator collision avoidance; historical receipts without RetiredKeys use this key as the sole known retirement fallback.",
+      "requested_classification": "source-binding",
+      "requested_role": "supporting-receipt-identity",
+      "source_evidence": [
+        "v2/internal/db/quest_rewards.go:106-115,208,276",
+        "v2/internal/db/runtime_keys.go:135-140",
+        "v2/internal/db/quest_vendor_actions.go:63-69",
+        "v2/internal/bap/quest_inventory.go:134-142"
+      ],
+      "field_specific_limit": "The actual007 modern receipts contain RetiredKeys. Their native tombstones do not demonstrate the legacy RuntimeKeyHex fallback; no old material-stack identities may be inferred.",
+      "dynamic_grade_change": false,
+      "new_visual_result": false
+    },
+    {
+      "owner_pointer": "equipment/inventory.json#/declarations/522",
+      "source_id": "sym_dc7846123ab9b7f7d41fdf16",
+      "case_id": "equipment::sym_dc7846123ab9b7f7d41fdf16",
+      "symbol": "QuestRewardClaim.StepHash",
+      "prior_root_source_association": {
+        "path": "progress_logs/2026-10-26-visual-semantics/inventory/root-scope-adjudications.jsonl",
+        "line": 650,
+        "line_sha256": "90694033df7ec7e7764f7b2c8b9e8673ce4a92f65cf7b7236bfb1855531414d7",
+        "proposal_id": "infra-equipment-source-dc7846123ab9b7f7d41fdf16",
+        "classification": "lane",
+        "limits": [
+          "No native visual promotion.",
+          "Receipt forwarding, policy eligibility, durable commit and native delivery remain separate claims."
+        ]
+      },
+      "proposed_claim": "Persisted completed-step public hash, copied from validated source policy and used to address/check its durable claim; it is not an additional native item-hash control.",
+      "requested_classification": "source-binding",
+      "requested_role": "supporting-receipt-identity",
+      "source_evidence": [
+        "v2/internal/db/quest_rewards.go:89-108,132-139,208,276",
+        "v2/internal/db/quest_native_values.go:151-170"
+      ],
+      "field_specific_limit": "Terminal repair still validates current definition, completion, parent and policy version. Catalog StepHash and actual reward-policy delivery remain separate scopes.",
+      "dynamic_grade_change": false,
+      "new_visual_result": false
+    },
+    {
+      "owner_pointer": "equipment/inventory.json#/declarations/523",
+      "source_id": "sym_1b544dd9c77b9ab84ddf54e3",
+      "case_id": "equipment::sym_1b544dd9c77b9ab84ddf54e3",
+      "symbol": "QuestRewardClaim.ChoiceHash",
+      "prior_root_source_association": {
+        "path": "progress_logs/2026-10-26-visual-semantics/inventory/root-scope-adjudications.jsonl",
+        "line": 651,
+        "line_sha256": "d2a59feca0bf23d2e59acfcc1f46f2a665f8a5410ac53f139caface0a29080bf",
+        "proposal_id": "infra-equipment-source-1b544dd9c77b9ab84ddf54e3",
+        "classification": "lane",
+        "limits": [
+          "No native visual promotion.",
+          "Receipt forwarding, policy eligibility, durable commit and native delivery remain separate claims."
+        ]
+      },
+      "proposed_claim": "Persisted validated reward-choice hash used for exact retry and vendor binding equality; zero denotes no declared choice on the no-choice path.",
+      "requested_classification": "source-binding",
+      "requested_role": "supporting-receipt-identity",
+      "source_evidence": [
+        "v2/internal/db/quest_rewards.go:112,169-184,208",
+        "v2/internal/db/quest_vendor_actions.go:169-190,229-239,351-360"
+      ],
+      "field_specific_limit": "The source resolves the original choice against policy before granting. Actual007 has omitted/zero ChoiceHash only; it does not verify a nonzero choice, a rejection, or a visible reward selection.",
+      "dynamic_grade_change": false,
+      "new_visual_result": false
+    },
+    {
+      "owner_pointer": "equipment/inventory.json#/declarations/524",
+      "source_id": "sym_89eefbfe39d2fcaaef535cd1",
+      "case_id": "equipment::sym_89eefbfe39d2fcaaef535cd1",
+      "symbol": "QuestRewardClaim.SuccessorKey",
+      "prior_root_source_association": {
+        "path": "progress_logs/2026-10-26-visual-semantics/inventory/root-scope-adjudications.jsonl",
+        "line": 652,
+        "line_sha256": "98fa7ec0a636fe3d235a63d560ac70e8848586809b27b94d945c7910279c7b33",
+        "proposal_id": "infra-equipment-source-89eefbfe39d2fcaaef535cd1",
+        "classification": "lane",
+        "limits": [
+          "No native visual promotion.",
+          "Receipt forwarding, policy eligibility, durable commit and native delivery remain separate claims."
+        ]
+      },
+      "proposed_claim": "Persisted identity returned by transactional successor insertion, forwarded into mutation membership bookkeeping and allocator seeding; the source chain determines which successor is created.",
+      "requested_classification": "source-binding",
+      "requested_role": "supporting-receipt-identity",
+      "source_evidence": [
+        "v2/internal/db/quest_rewards.go:244-257",
+        "v2/internal/db/quest_vendor_actions.go:70-73",
+        "v2/internal/db/runtime_keys.go:135-140",
+        "v2/internal/bap/quest_rewards.go:75"
+      ],
+      "field_specific_limit": "BuildQuestInventoryUpdate rebuilds current items from the store rather than decoding a new item directly from this string. Chain eligibility, retained-key allocation and native successor delivery remain separately verifiable.",
+      "dynamic_grade_change": false,
+      "new_visual_result": false
+    },
+    {
+      "owner_pointer": "equipment/inventory.json#/declarations/532",
+      "source_id": "sym_a6269f1cab6039344b9f339f",
+      "case_id": "equipment::sym_a6269f1cab6039344b9f339f",
+      "symbol": "QuestRewardClaim.NativeValuesUpdated",
+      "prior_root_source_association": {
+        "path": "progress_logs/2026-10-26-visual-semantics/inventory/root-scope-adjudications.jsonl",
+        "line": 660,
+        "line_sha256": "fd4637f2d14818068f05080421a4faacda25ba06003f7d3ec731e226dce64776",
+        "proposal_id": "infra-equipment-source-a6269f1cab6039344b9f339f",
+        "classification": "lane",
+        "limits": [
+          "No native visual promotion.",
+          "Receipt forwarding, policy eligibility, durable commit and native delivery remain separate claims."
+        ]
+      },
+      "proposed_claim": "Persisted eligibility hint for publishing the current trusted selected-character native scalar vector; retained claims and qualified current stages can keep it true without a new scalar write in the current attempt.",
+      "requested_classification": "source-binding",
+      "requested_role": "supporting-publication-hint",
+      "source_evidence": [
+        "v2/internal/db/quest_rewards.go:260-271,291",
+        "v2/internal/db/quest_vendor_actions.go:77",
+        "v2/internal/bap/quest_conditions.go:75-103",
+        "v2/internal/bap/quest_persistence.go:44-70",
+        "v2/internal/bap/quest_inventory.go:104-129"
+      ],
+      "field_specific_limit": "This Boolean is not encoded as a distinct native field. When true, the writer rereads the trusted current 1024-word vector and emits selected-character field12. Actual repair/retry/commit/transport guarantees and individual scalar semantics remain independent obligations.",
+      "dynamic_grade_change": false,
+      "new_visual_result": false
+    }
+  ],
+  "retained_actual007_check": {
+    "purpose": "Concrete modern receipt identities only; reuse completed076/082 actual-handler/native review without a new experiment, source coverage or visual grade.",
+    "receipts": [
+      {
+        "leg": "automatic",
+        "runtime_key_hex": "60000021f00091f7",
+        "step_hash": 1656880294,
+        "choice_hash": 0,
+        "successor_key": "60000021f000b008",
+        "retired_keys": [
+          "60000021f00091f7"
+        ],
+        "native_values_updated": true,
+        "ChoiceHash_JSON_present": false
+      },
+      {
+        "leg": "vendor",
+        "runtime_key_hex": "60000021f000b008",
+        "step_hash": 2186866175,
+        "choice_hash": 0,
+        "successor_key": "",
+        "retired_keys": [
+          "60000021f000b008"
+        ],
+        "native_values_updated": true,
+        "ChoiceHash_JSON_present": false
+      }
+    ],
+    "safe_final_state_equals_selected_original_receipts": true,
+    "old_step_to_allocated_successor_to_terminal_retirement_consistent": true,
+    "native_source25_observed_values": [
+      200,
+      -1
+    ],
+    "limits": [
+      "Modern RetiredKeys is present in both receipts; legacy fallback not exercised.",
+      "Both receipts omit ChoiceHash under omitempty: source zero/no-choice only, no positive nonzero-choice behavior tested.",
+      "Scalar-vector presence and native successor retirement were already accepted only in original007 scopes; no direct field O/C inheritance.",
+      "Synthetic consistent-level40 bounty29/30 fixture is not earned-combat evidence."
+    ]
+  },
+  "scope_controls": [
+    "Exactly five listed canonical source IDs/rows. No aliases, RetiredKeys, granted-item children, actual request choice, policy target/event kind, scalar source slots or transition enums promoted.",
+    "Preserve original not-run/unverified/N statuses, case/source IDs, original source reviews and all existing limits. No root result ledger/count/visual experiment change.",
+    "Source-binding does not mean behaviorally ignored: retry identity/equality, allocator reservation and vector publication admission remain functional contracts. Their delivery and policy correctness are separate from an invented native field experiment.",
+    "Historical unrelated claims can qualify current scalar publication, but their tombstones must not be replayed. Source callers retain only their matching transaction retirement scope.",
+    "No new names or neutral renames proposed: current field names accurately describe these scoped source roles."
+  ],
+  "current_source_pins": [
+    {
+      "path": "v2/internal/db/quest_rewards.go",
+      "bytes": 19022,
+      "sha256": "aaed1f1e5212a44920a94364c5703d83af2cb19e2202bbab61b430a6afc4018d"
+    },
+    {
+      "path": "v2/internal/db/quest_vendor_actions.go",
+      "bytes": 24678,
+      "sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+    },
+    {
+      "path": "v2/internal/db/runtime_keys.go",
+      "bytes": 6159,
+      "sha256": "2875a0f8e245fab4f5a2cacc2868e29bd50a55743ae9b03b39b161a5a246ea26"
+    },
+    {
+      "path": "v2/internal/db/quest_native_values.go",
+      "bytes": 6110,
+      "sha256": "8db842d5c06c33c04ee3aea4ec87cd4a0be1647baa9ebccc96b9da3f2b0685aa"
+    },
+    {
+      "path": "v2/internal/bap/quest_inventory.go",
+      "bytes": 4548,
+      "sha256": "a461b9b7a8c63a422897e9b34dbf47fa5bab0baf4f0d3f4d1785adc78d847dc3"
+    },
+    {
+      "path": "v2/internal/bap/quest_conditions.go",
+      "bytes": 6909,
+      "sha256": "211614130cee854f8170e6d36793dc0dae0efb2bd3358665871eb89699809966"
+    },
+    {
+      "path": "v2/internal/bap/quest_rewards.go",
+      "bytes": 3280,
+      "sha256": "cf875e2c1bb534ce8f113717d07bbcf5f51403f1a0a917df186448fbc904fd3c"
+    },
+    {
+      "path": "v2/internal/bap/quest_persistence.go",
+      "bytes": 2222,
+      "sha256": "74fd763717f695569de3f08ef7aef199cafa78e63c9defa0c39754a5782979e1"
+    }
+  ],
+  "prior_selected_source_bytes_unchanged": {
+    "v2/internal/db/quest_rewards.go": true,
+    "v2/internal/db/quest_native_values.go": true,
+    "v2/internal/db/quest_vendor_actions.go": true,
+    "v2/internal/db/runtime_keys.go": true,
+    "v2/internal/bap/quest_inventory.go": true,
+    "v2/internal/bap/quest_conditions.go": true
+  },
+  "reused_evidence_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/bounty-completion007/result007.json",
+      "bytes": 7172,
+      "sha256": "312024731139ed2c8ffe872139d9a3dcf360d6cce4cde1c0f2bcebe3c8f30a5f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/bounty-completion007/final-state007.json",
+      "bytes": 15935,
+      "sha256": "60d6163a57d595a8455f9fe667ff849fa25e29aefec981b7129ed7191de17962"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/bounty-completion007/native-proof007.json",
+      "bytes": 33180,
+      "sha256": "450c7f049129d4e1128fff424bd6e48003e47c499aff97c780ba9ebd2a3b6d7a"
+    }
+  ],
+  "retained_private_originals": [
+    {
+      "path": "/tmp/d1-bounty-completion007/actual-ordinary-claim007.json",
+      "sha256": "aad836ade49512822cbc3e34fe95f526bcadab6d7cc31f099e9f8b0e882ae26b"
+    },
+    {
+      "path": "/tmp/d1-bounty-completion007/actual-xander-turnin007.json",
+      "sha256": "164546d50abf6f633c60690a321eb66e59cf754349a1614c693ce62d4f344d04"
+    }
+  ],
+  "validation": "Read exact construction, actual consumers, retry/choice guards, legacy fallback, terminal repair, allocator and current-store publication. Six selected original root-reviewed source pins remain byte-identical. Selected safe final receipts match original007 receipts and their exact step/successor chain. Read-only source/retained consistency review; no unchanged-code tests, new Go job, native run or classification edit.",
+  "operations": "No production source, owner inventory, root ledger/master or runtime changes. Equipment owns independent Source1 consumer work.099 integration lease was released before this review."
+}

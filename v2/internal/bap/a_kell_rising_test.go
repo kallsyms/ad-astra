@@ -261,8 +261,8 @@ func TestAKellRisingPublishedInsertionUsesNamedPrimarySource(t *testing.T) {
 		t.Fatal(err)
 	}
 	published, err := ParseGlobalActivityState(body)
-	if err != nil || !primary.selectedCore.Published || published.InsertionPoint != 8 ||
-		published.SpawnHash != sourceGroup || published.ResourceChecksum != 0x894f8cef ||
+	if err != nil || !primary.selectedCore.Published || published.ReferenceIndex != 8 ||
+		published.ReferenceHash != sourceGroup || published.ResourceChecksum != 0x894f8cef ||
 		aKellRisingDefinition().Mission.Startup.Playable.Hash != sourceGroup {
 		t.Fatal("ordinary authenticated publication did not retain the source-named insertion", published, err)
 	}

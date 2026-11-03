@@ -1,0 +1,55 @@
+"""Copy exact closed earned input and extract only native own join candidates."""
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import sqlite3
+import time
+
+ROOT = Path('/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-earned019')
+ORIGINAL = Path('/home/nickgregory/d1-black-garden201-static-20261013-mars/native-earned-worshipper1/completed-weasel.sqlite')
+TRACE = Path('/home/nickgregory/d1-black-garden201-static-20261013-mars/native-completed-presentation1/original-ending203-orbit-full.jsonl')
+
+def sha(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+assert not ROOT.exists()
+assert sha(ORIGINAL) == 'd1774151f7fa207378e056d8b988b9e3f0b56d06d5330e31a17719a1a3db4225'
+assert not any(Path(str(ORIGINAL)+x).exists() for x in ('-wal','-shm'))
+assert sha(TRACE) == '477e7d09b5b5485927bc97aec6efe9e28088bb52861e3ea020bc11f7cc60d95d'
+ROOT.mkdir()
+copy = ROOT / 'source-master-d177.sqlite'
+shutil.copyfile(ORIGINAL, copy)
+copy.chmod(0o600)
+assert sha(copy) == sha(ORIGINAL)
+c=sqlite3.connect(f'file:{copy}?mode=ro&immutable=1',uri=True)
+assert c.execute('pragma integrity_check').fetchone()[0] == 'ok'
+assert not c.execute('pragma foreign_key_check').fetchall()
+a=c.execute('select id,parent_key_hex,selected_character_id from accounts where id=?',('generated-destination',)).fetchone()
+ch=c.execute('select id,account_id,runtime_key_hex,level,light,progression_json from characters where id=?',('generated-destination:titan-light8',)).fetchone()
+assert a == ('generated-destination','400000000abad13f','generated-destination:titan-light8')
+assert ch[:5] == ('generated-destination:titan-light8','generated-destination','2000000011f35ec8',40,300)
+instance='black-garden-153c3276097c859c8899b9353a1cbacd'
+rev,state=c.execute('select revision,state_json from game_instances where id=?',(instance,)).fetchone()
+assert rev == 9053 and hashlib.sha256(state.encode()).hexdigest()=='1e42c758c1bf03516ceaf58fe9378c369cc0190183139291fec2a3ac11b53c7f'
+joins=[]
+for line in TRACE.read_bytes().splitlines():
+    d=json.loads(line)
+    if d.get('id') != 8 or d.get('direction') != 'client_to_server':
+        continue
+    payload=bytes.fromhex(d.get('payload_hex',''))
+    if len(payload)>=21 and int.from_bytes(payload[9:13],'big')==3:
+        joins.append({k:d[k] for k in ('id','context','conn_index','frame_ts','frame_order','payload_hex') if k in d} | {'payload_sha256':hashlib.sha256(payload).hexdigest()})
+assert joins
+(ROOT/'native203-joins.json').write_text(json.dumps({'trace':str(TRACE),'trace_sha256':sha(TRACE),'joins':joins},indent=2)+'\n')
+receipt={'scope':'immutable earned access input reuse; no gameplay, access mutation, server or native launch', 'time':time.time(),
+ 'original':str(ORIGINAL),'original_sha256':sha(ORIGINAL),'original_unchanged':sha(copy)==sha(ORIGINAL),'copy':str(copy),'bytes':copy.stat().st_size,
+ 'account':a,'character':ch[:5],'progression_sha256':hashlib.sha256(ch[5].encode()).hexdigest(),
+ 'earned_instance':instance,'revision':rev,'state_sha256':hashlib.sha256(state.encode()).hexdigest(),
+ 'earned_counts':{t:c.execute('select count(*) from '+t+' where instance_id=?',(instance,)).fetchone()[0] for t in ('game_events','game_event_receipts','activity_awards')},
+ 'accounts_preserved':c.execute('select count(*) from accounts').fetchone()[0],
+ 'native_joins':[{'frame':d['frame_order'],'conn':d['conn_index'],'bytes':len(bytes.fromhex(d['payload_hex'])),'sha256':d['payload_sha256']} for d in joins],
+ 'native_join_capsule_sha256':sha(ROOT/'native203-joins.json')}
+c.close()
+(ROOT/'input-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+print(json.dumps(receipt))

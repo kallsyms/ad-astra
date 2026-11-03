@@ -1,0 +1,189 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"reflect"
+	"testing"
+	"time"
+)
+
+func source275Request(action string, step int) visualSemanticsProbeRequest {
+	request := visualSemanticsProbeRequest{CaseID: fmt.Sprintf("ACTORS-OBJECT-SOURCE-%s-%d", action, step),
+		Action: action, Scope: "activity", Domain: "object", Catalog: "crotas-end",
+		ExpectedSessionID: "objective-reference-primary", Registry: crotasEndFinaleRegistry, Family: 4,
+		SensorName: "o_health_chalice", BaselineID: "source275-original",
+		DeadlineUnixMilli: time.Now().Add(5 * time.Second).UnixMilli()}
+	if action == "publish" {
+		request.Field, request.Value = "/SourceStep", json.RawMessage(fmt.Sprint(step))
+	}
+	return request
+}
+
+func source275Captured(t *testing.T) (*visualProbeFixture, *Session, *source275Writer) {
+	t.Helper()
+	session, writer := source275Admitted(t)
+	fixture := &visualProbeFixture{Registry: session.server.Registry, Baselines: map[string]visualProbeBaseline{}}
+	if _, err := fixture.apply(source275Request("capture", 0)); err != nil {
+		t.Fatal(err)
+	}
+	return fixture, session, writer
+}
+
+func TestObjectSource275ActualAdmissionFreshLegsAndRestore(t *testing.T) {
+	fixture, session, writer := source275Captured(t)
+	base := fixture.Baselines["source275-original"]
+	var proof []map[string]any
+	for step := 1; step <= 3; step++ {
+		action := "publish"
+		if step == 3 {
+			action = "restore"
+		}
+		writer.mu.Lock()
+		beforeBatches := len(writer.batches)
+		beforeWrites := session.conn.(*storyPartialWriteConn).writes
+		writer.mu.Unlock()
+		result, err := fixture.apply(source275Request(action, step))
+		if err != nil {
+			t.Fatal(step, err)
+		}
+		writer.mu.Lock()
+		batches := append([]outboundBatch(nil), writer.batches[beforeBatches:]...)
+		writes := session.conn.(*storyPartialWriteConn).writes - beforeWrites
+		writer.mu.Unlock()
+		if writes != 1 || len(batches) != 1 || batches[0].messages[0].missionPublication == nil ||
+			!batches[0].messages[0].missionPublication.written.Load() {
+			t.Fatal("one complete ordinary publication required", step, writes, len(batches))
+		}
+		var bodies []string
+		for _, row := range feedbackBatchRows(t, batches[0]) {
+			records, err := readInitialSensorRecords(row.Body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, present := records[objectSourceKey]; present {
+				bodies = append(bodies, hex.EncodeToString(row.Body))
+			}
+		}
+		if len(bodies) != 1 {
+			t.Fatal("exact target missing or duplicated in whole S05")
+		}
+		session.mu.Lock()
+		actual := session.selectedCore.MissionAuthority[objectSourceKey]
+		session.mu.Unlock()
+		wanted, err := objectSourceState(base.State, step)
+		if err != nil || !reflect.DeepEqual(actual, wanted) {
+			t.Fatal("ordinary projector normalized an unqualified generation or Source", step, actual, wanted, err)
+		}
+		proof = append(proof, map[string]any{"step": step, "result": result, "whole_s05_hex": bodies[0]})
+	}
+	session.mu.Lock()
+	restored := session.selectedCore.MissionAuthority[objectSourceKey].(ObjectInitialState)
+	session.mu.Unlock()
+	restored.Generation = 1
+	restoredJSON, _ := json.Marshal(restored)
+	if !bytes.Equal(restoredJSON, base.State) {
+		t.Fatal("captured authority semantics not restored apart from generation")
+	}
+	output := os.Getenv("OBJECT_SOURCE275_WHOLE_OUTPUT")
+	if output == "" {
+		t.Fatal("independent native whole-body decode output required")
+	}
+	raw, err := json.MarshalIndent(proof, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(output, append(raw, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestObjectSource275NormalRestartIsRequired(t *testing.T) {
+	session, _ := source275Admitted(t)
+	session.mu.Lock()
+	defer session.mu.Unlock()
+	core := session.selectedCore
+	before := core.MissionAuthority[objectSourceKey].(ObjectInitialState)
+	wanted := before
+	wanted.Generation++
+	glyph := objectSourceGlyph
+	wanted.Source = &glyph
+	_, withoutRestart, err := core.applyMissionSensorCommand(objectSourceKey, wanted, false, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	without := withoutRestart.Retained.(ObjectInitialState)
+	if without.Generation != before.Generation {
+		t.Fatal("negative control did not reproduce ordinary generation normalization")
+	}
+	_, withRestart, err := core.applyMissionSensorCommand(objectSourceKey, wanted, true, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if actual := withRestart.Retained; !reflect.DeepEqual(actual, wanted) {
+		t.Fatal("explicit Restart failed to produce the intended fresh-generation companion", actual, wanted)
+	}
+}
+
+func TestObjectSource275RefusalsDoNotPublish(t *testing.T) {
+	for _, name := range []string{"out-of-order", "uncertain", "expired", "changed-glyph", "foreign-host", "different-source"} {
+		t.Run(name, func(t *testing.T) {
+			fixture, session, writer := source275Captured(t)
+			request := source275Request("publish", 1)
+			switch name {
+			case "out-of-order":
+				request.Value = json.RawMessage("2")
+			case "uncertain":
+				base := fixture.Baselines[request.BaselineID]
+				base.AssignmentBlocked = true
+				fixture.Baselines[request.BaselineID] = base
+			case "expired":
+				request.DeadlineUnixMilli = time.Now().Add(-time.Second).UnixMilli()
+			case "changed-glyph":
+				session.mu.Lock()
+				glyph := session.selectedCore.MissionAuthority[objectSourceGlyph].(ObjectInitialState)
+				glyph.Generation++
+				session.selectedCore.MissionAuthority[objectSourceGlyph] = glyph
+				session.mu.Unlock()
+			case "foreign-host":
+				session.remote = "172.30.254.20:10001"
+			case "different-source":
+				request.Field, request.Value = "/source", json.RawMessage(`{"Key":3421640389,"Variant":44,"Index":167}`)
+			}
+			session.mu.Lock()
+			before := source275AuthoritySnapshot(t, session.selectedCore)
+			session.mu.Unlock()
+			writer.mu.Lock()
+			writes := session.conn.(*storyPartialWriteConn).writes
+			writer.mu.Unlock()
+			if _, err := fixture.apply(request); err == nil {
+				t.Fatal("unsafe publication accepted", name)
+			}
+			writer.mu.Lock()
+			afterWrites := session.conn.(*storyPartialWriteConn).writes
+			writer.mu.Unlock()
+			session.mu.Lock()
+			after := source275AuthoritySnapshot(t, session.selectedCore)
+			session.mu.Unlock()
+			if writes != afterWrites || !bytes.Equal(before, after) {
+				t.Fatal("refused request wrote or mutated", name)
+			}
+		})
+	}
+}
+
+func source275AuthoritySnapshot(t *testing.T, core *selectedAccountCore) []byte {
+	t.Helper()
+	values := make(map[string]missionSensorState)
+	for key, state := range core.MissionAuthority {
+		values[fmt.Sprintf("%08x:%d:%d", key.Key, key.Variant, key.Index)] = state
+	}
+	raw, err := json.Marshal(values)
+	if err != nil {
+		t.Fatal("complete typed authority snapshot", err)
+	}
+	return raw
+}

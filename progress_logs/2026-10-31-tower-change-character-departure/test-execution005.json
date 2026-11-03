@@ -1,0 +1,36 @@
+{
+  "build": {
+    "argv": [
+      "/usr/bin/go",
+      "test",
+      "-p",
+      "2",
+      "-c",
+      "-overlay",
+      "/tmp/d1-pony-transition-fix001/overlay002.json",
+      "-o",
+      "/tmp/d1-pony-transition-fix001/bap-tests002",
+      "./v2/internal/bap"
+    ],
+    "cwd": "/home/nickgregory/d1-visual-semantics-20261026/presentation/build-f39-selector010/source",
+    "exit_code": 0
+  },
+  "started_unix": 1793471495.231512,
+  "GOMAXPROCS": "2",
+  "test": {
+    "argv": [
+      "/tmp/d1-pony-transition-fix001/bap-tests002",
+      "-test.parallel=1",
+      "-test.count=1",
+      "-test.timeout=90s",
+      "-test.v",
+      "-test.run=TestSharedTower(ChangeCharacter|CharacterDeparture|FailedLeave|GroupOrbit)|TestChangeCharacter|TestDeparted|TestLeave|TestOrdinaryStoryWorld|TestOrdinaryPublicManager"
+    ],
+    "cwd": "/tmp/d1-pony-transition-fix001/runtime/v2/internal/bap",
+    "exit_code": 0,
+    "top_level_tests": 45,
+    "all_tests_and_subtests": 233,
+    "failed": []
+  },
+  "finished_unix": 1793471552.8443139
+}

@@ -1,0 +1,180 @@
+{
+  "experiment_id": "eq-glimmer-001",
+  "result": "qualified_causal_consumer_scoped",
+  "semantic_cases": [
+    {
+      "id": "equipment.native.currency.glimmer_balance",
+      "source_ids": [
+        "sym_06c2ea83c4974e510058361b",
+        "sym_32fc43a81f2131d2798f57b9"
+      ],
+      "result": "qualified_causal_consumer_scoped",
+      "claim": "Only account Glimmer balance Value changes50/73/50. Account singleton reference308 Meta0 and the actual native Inventory counter follow50/73/50, with exact full native account-body restoration.",
+      "limit": "Glimmer balance and account-reference Meta0 in this current native consumer; not every currency, cap, purchase/earning policy, import flow, or every Meta[] member.",
+      "experiment_id": "eq-glimmer-001",
+      "evidence": "eq-glimmer-001-result.json"
+    }
+  ],
+  "source_ids": [
+    "sym_06c2ea83c4974e510058361b",
+    "sym_32fc43a81f2131d2798f57b9"
+  ],
+  "context": {
+    "account": "local-account",
+    "character": "titan-light8",
+    "level": 20,
+    "light": 1,
+    "power": 1,
+    "hash_held": 3159615086,
+    "raw_kind_held": 33637,
+    "public_bucket_held": 2689798308,
+    "shared_reference_slot": 308,
+    "value_sequence": [
+      50,
+      73,
+      50
+    ],
+    "native_path": "schema808018c7 /6/1/308/0/2",
+    "native_token": "b5df2907",
+    "native_key": "4000000007bad13f",
+    "native_semantic_unit": "Whole Glimmer units, no scale observed across50/73; serialized as signed32 biased by0x80000000",
+    "storage_type": "identity.Currency.Value int64 read from account_currencies.value; native serializer explicitly narrows int32"
+  },
+  "source_evidence": [
+    "v2/internal/identity/client.go:229",
+    "v2/internal/db/import_account.go:131",
+    "v2/internal/bap/import_account.go:38",
+    "v2/internal/bap/api_inventory.go:85",
+    "v2/internal/bap/selected_reference.go:23"
+  ],
+  "fixture_source": {
+    "path": "currency_fixture.py",
+    "sha256": "08c4c50c6cea8125d88648934bfa264ed1f73f72258950d17c1ef8ed076881f5",
+    "method": "Exact account/hash/current-value SQL compare-and-set with selected owner, character, gear/talents/profile baseline guards. Only legal diagnostic balances50/73. DB commit and native whole-write receipts remain separate."
+  },
+  "assistance": [
+    "Unearned diagnostic Glimmer balance; no purchase, spend or earned reward claim.",
+    "Existing same-item EquipItem with exact item SHA publishes current account state through the existing native serializer. Character equipment/talents remain fixed.",
+    "Prepared level20, settled quest successor and discovery override remain held. Effective audio remains Cubeb."
+  ],
+  "independent_observation": "B also shows a native +23 Glimmer popup, derived from the balance delta. This is observed feedback, not proof of an earned award or separate server HUD field.",
+  "restoration": "Original balance50 restored; full native account body A2 equals A. Complete read-only investment A2 differs only in item/equipment updated_at timestamps from ordinary same-item EquipItem. Held profile SHA remains equal.",
+  "decoder_qualification": "The same native frame contains three account-token sibling bodies for different fields. The independent reader selects the body with root field6 present; it does not mix unrelated sibling deltas.",
+  "limits": [
+    "Glimmer balance and account-reference Meta0 in this current native consumer; not every currency, cap, purchase/earning policy, import flow, or every Meta[] member.",
+    "Currency.Hash is held and its exact Glimmer definition identity is source evidence, not a causal Hash manipulation in this case.",
+    "No observed values outside50/73, signed limits, cap25000 or provider import behavior are established."
+  ],
+  "method": "Successful typed native publication intervals, original account-schema bodies and read-only DB snapshots",
+  "frozen_trace": {
+    "path": "/run/evidence/cases/eq-glimmer-001/frozen-bap.jsonl",
+    "bytes": 2022386,
+    "sha256": "a13b948b5bd54d395bb01f4f1ee048052802c8f72c08c8366649e95827fcc512"
+  },
+  "schema_sha256": "ae40cb9034cbc7bcf0681d298704136a0e824e86af3de5064cb553dfae0f4fd0",
+  "publications": [
+    {
+      "frame_order": 2487,
+      "context": 1209,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 93,
+      "flags": 0,
+      "token": "b5df2907",
+      "key": "4000000007bad13f",
+      "body_sha256": "b27a096138e34b346ddfe013dee6bc0943b5223a462b799dd2ae382df610fdee",
+      "bits_consumed": 59066,
+      "body_bits": 59072,
+      "case_id": "glimmer-A-publish"
+    },
+    {
+      "frame_order": 2493,
+      "context": 1211,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 94,
+      "flags": 0,
+      "token": "b5df2907",
+      "key": "4000000007bad13f",
+      "body_sha256": "15170699324b4cd90fd97122b4f08d8234d094fb1fe5b89304d2b35c97f64162",
+      "bits_consumed": 59066,
+      "body_bits": 59072,
+      "case_id": "glimmer-B-publish",
+      "changes_from_previous": [
+        {
+          "path": "/6/1/308/0/2",
+          "before": 2147483698,
+          "after": 2147483721
+        }
+      ]
+    },
+    {
+      "frame_order": 2503,
+      "context": 1215,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 95,
+      "flags": 0,
+      "token": "b5df2907",
+      "key": "4000000007bad13f",
+      "body_sha256": "b27a096138e34b346ddfe013dee6bc0943b5223a462b799dd2ae382df610fdee",
+      "bits_consumed": 59066,
+      "body_bits": 59072,
+      "case_id": "glimmer-A2-publish",
+      "changes_from_previous": [
+        {
+          "path": "/6/1/308/0/2",
+          "before": 2147483721,
+          "after": 2147483698
+        }
+      ]
+    }
+  ],
+  "native_A_equals_A2": true,
+  "database_A_to_B": [
+    {
+      "path": "/account_currencies/0/value",
+      "before": 50,
+      "after": 73
+    },
+    {
+      "path": "/character_equipment/3/updated_at",
+      "before": "2026-10-27T04:42:56.019398683Z",
+      "after": "2026-10-27T04:43:06.019415515Z"
+    },
+    {
+      "path": "/items/6/updated_at",
+      "before": "2026-10-27T04:42:56.019398683Z",
+      "after": "2026-10-27T04:43:06.019415515Z"
+    }
+  ],
+  "database_A_to_A2": [
+    {
+      "path": "/character_equipment/3/updated_at",
+      "before": "2026-10-27T04:42:56.019398683Z",
+      "after": "2026-10-27T04:43:18.018712349Z"
+    },
+    {
+      "path": "/items/6/updated_at",
+      "before": "2026-10-27T04:42:56.019398683Z",
+      "after": "2026-10-27T04:43:18.018712349Z"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "client/262-glimmer-A-inventory-tab/002-wait.png",
+      "sha256": "31597a6b55f106c00f69070bb8b4b9276c9467a4ea429e960e616290b90b38a7"
+    },
+    {
+      "path": "client/263-glimmer-B73.png",
+      "sha256": "2e06e4d1feb25618bd1babf3ef077a0c2bfaeebd8d2770bc9a0bedcbfbf7d10c"
+    },
+    {
+      "path": "client/264-glimmer-A2-50.png",
+      "sha256": "ccd30877aae9cbfc4dbef9794d4d36fa13f4c4eb8472631bf98425282cca0fc8"
+    }
+  ],
+  "held_progression_json_sha256": "7fa8553a5d3fab48cb0c454d2593bb33aa901ff8004afe16d9ab1b30b9a026fb",
+  "current_progression_json_sha256": "7fa8553a5d3fab48cb0c454d2593bb33aa901ff8004afe16d9ab1b30b9a026fb",
+  "nas_snapshot": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/glimmer-001/"
+}

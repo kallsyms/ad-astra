@@ -2,10 +2,10 @@ package bap
 
 import "fmt"
 
-// selectedHistoryDeltaFromInventory retains only stored/projected history.
+// selectedHistoryValuesFromInventory reads only stored/projected history.
 // A nil slot list selects all present entries. An explicit list requires every
-// requested entry; fields6/7 and all other initialization state remain absent.
-func selectedHistoryDeltaFromInventory(payload []byte, slots []int) ([]byte, error) {
+// requested entry from the same projection snapshot.
+func selectedHistoryValuesFromInventory(payload []byte, slots []int) (map[int]uint64, error) {
 	selected := map[int]bool{}
 	for _, slot := range slots {
 		if slot < 0 || slot >= 2048 || selected[slot] {
@@ -64,6 +64,20 @@ func selectedHistoryDeltaFromInventory(payload []byte, slots []int) ([]byte, err
 			return nil, fmt.Errorf("history slot%d unavailable", slot)
 		}
 	}
+	return values, nil
+}
+
+// selectedHistoryDeltaFromInventory retains only stored/projected history.
+// Fields6/7 and all other initialization state remain absent.
+func selectedHistoryDeltaFromInventory(payload []byte, slots []int) ([]byte, error) {
+	values, err := selectedHistoryValuesFromInventory(payload, slots)
+	if err != nil {
+		return nil, err
+	}
+	return buildSelectedHistoryDelta(values), nil
+}
+
+func buildSelectedHistoryDelta(values map[int]uint64) []byte {
 	var w SchemaBitWriter
 	for field := 0; field < 18; field++ {
 		w.WriteBit(field == 11)
@@ -77,5 +91,5 @@ func selectedHistoryDeltaFromInventory(payload []byte, slots []int) ([]byte, err
 			}
 		}
 	}
-	return w.Bytes(), nil
+	return w.Bytes()
 }

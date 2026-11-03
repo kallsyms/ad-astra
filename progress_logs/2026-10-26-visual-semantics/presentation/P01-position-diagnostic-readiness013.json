@@ -1,0 +1,106 @@
+{
+  "status": "offline_ready_but_runtime013_closed_zero_request_Orbit_liveness_failure",
+  "canonical_case": "presentation::ObjectiveWaypoint.Position",
+  "source_id": "sym_f0d9dcf0ed04c2f6762af959",
+  "dynamic_result": "not-run",
+  "remote_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P01-position-diagnostic013",
+  "local_review_root": "/tmp/d1-position-diagnostic013",
+  "artifacts": [
+    {
+      "path": "P01-read-position013.py",
+      "bytes": 21119,
+      "sha256": "b88f598d333d80ba9ebf6f403c4aa73bdd743494878887d8c917aff9a30ee81e"
+    },
+    {
+      "path": "P01-position-batch013.py",
+      "bytes": 14597,
+      "sha256": "92fd11329be61bd158686bdf2a72214f7488c413446b47c9938820d43518349f"
+    },
+    {
+      "path": "P01-read-position013.py.patch",
+      "bytes": 7212,
+      "sha256": "dab2b7463e0fcedf56804aa72817adac148acf6f84c0ebd34a48ec9087916411"
+    },
+    {
+      "path": "P01-position-batch013.py.patch",
+      "bytes": 6887,
+      "sha256": "55a1259eae6324e4a707f99f53c6260c214e05c4f855f8ba7f13073336b14eee"
+    },
+    {
+      "path": "check-diagnostic013.py",
+      "bytes": 6549,
+      "sha256": "3723f2369169e0d54739269de3316df74a70c1a86454cafb52a57e0cbe6e3ee9"
+    },
+    {
+      "path": "check-settling013.py",
+      "bytes": 4300,
+      "sha256": "f2e343242a1449c6fce92b464fe7ff40a34fed06d6b8a0d589433747cd705d7e"
+    },
+    {
+      "path": "check-existing-reader013.py",
+      "bytes": 5112,
+      "sha256": "59829dd8f2b4b408778fa0844d9211cdb0bac3987d280b3f6b485ef0c189435c"
+    },
+    {
+      "path": "diagnostic-checks013.json",
+      "bytes": 3953,
+      "sha256": "254a3dc02186775504c75a13e2a7fe1fe52f8461af3836f9e4118362d51d976d"
+    },
+    {
+      "path": "settling-checks013.json",
+      "bytes": 635980,
+      "sha256": "7d0060bdac1078596c9489c2f9a163e63482f41bdaf75c092c08d84a9e5aaa22"
+    },
+    {
+      "path": "existing-reader-refusals013.json",
+      "bytes": 2368,
+      "sha256": "10b09a26a9b8d4d77199e86351eb23d6a96b858530372727d1f0d150397e53dc"
+    },
+    {
+      "path": "source-candidate-rebuild013.json",
+      "bytes": 60355,
+      "sha256": "9d7a366e00c12acf225027b664e30935003c018f8cee7a69a1091081b1756485"
+    },
+    {
+      "path": "P01-consume-actual-envelopes013.py",
+      "bytes": 9972,
+      "sha256": "b960f5a9ead4d44de00cf22a29c8d585cb758a460785fa0910698d3295909397"
+    },
+    {
+      "path": "full-host-actual-envelopes013.json",
+      "bytes": 77145,
+      "sha256": "f8a1a8cd006a9d51e1dd6e29a4a7a19b6d9ca8bd231bb931bd537ef8ecd29656"
+    },
+    {
+      "path": "original-map1-live-native012.json",
+      "bytes": 8144,
+      "sha256": "80b0356ffc7f531288e4693682d1ed62d8b895714f68f5204f7f034ca6e1a8c7"
+    },
+    {
+      "path": "native-admission012.json",
+      "bytes": 4358,
+      "sha256": "5b720f4787fb9b90c694d12e76eeaa5064a9472ffb944eb5d5b8a7ffa2b1f358"
+    },
+    {
+      "path": "P05-read-summary-definition002.py",
+      "bytes": 8981,
+      "sha256": "45f5aa49af4b8e733c0c49f301bb9fd2ecc93951b94ba98badf8ec09be0f59ab"
+    }
+  ],
+  "source_findings": "Fallback copies stored Position directly; live updater can replace it. Entry counter30 plus reregistration/rebuild permits lag, actual012 cause unproved.",
+  "reader_delta": "Preserve complete candidate/selected/UI raw records and expected/actual vectors. Complete final actor/target/player/registry/process/peer checks before vector hypothesis. Structured nonzero refusal retains raw evidence; mismatch never becomes qualification.",
+  "settling": "Only fallback_vector refusal with completed final identity checks may wait read-only. PreparedA requires observed wrap and>=30 counter decrements within8s/32samples plus exact prior guards; B/A2 atmost3s. Deadline<18s refuses. Source/identity/malformed failures stop immediately.",
+  "checks": {
+    "existing_guard_byte_fixtures": 15,
+    "full_reader_main_paths": 6,
+    "exact_host_settling_paths": 9,
+    "actual_Go_envelopes": 45,
+    "full_host_success_refusal_paths": 11,
+    "strict_decoder_refusals": 8
+  },
+  "serving_build_changed": false,
+  "serving_binary_sha256": "b1909b775cccfffa6d36aa193001a905b2072e94f1caafb08e54051046a8d49c",
+  "next_gate": "Root reviews013zero-requestOrbitliveness failure; no newboot or guard change. Allownedruntime stopped/restored and row4returned toidentity.",
+  "limits": "Tooling readiness/source only. Position012 preparation-only failure remains separate; no field semantics or stale-candidate cause established.",
+  "runtime_result": "P01-position013-result.json"
+}

@@ -1,0 +1,193 @@
+package bap
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"time"
+	"testing"
+)
+
+func TestVisualEncounterAnchorAllowsOwnActorStagingAndRejectsObjectiveDrift(t *testing.T) {
+	anchorKey := StorySensorKey{Key: 0x3c3ec728, Variant: 32, Index: 9}
+	actorKey := StorySensorKey{Key: 0x4c63792c, Variant: 2, Index: 28}
+	anchor := PlayerObjectiveState{Required: resourcePointer(int32(3))}
+	core := &selectedAccountCore{MissionAuthority: map[StorySensorKey]missionSensorState{anchorKey: anchor}}
+	blob, err := json.Marshal(anchor)
+	if err != nil {
+		t.Fatal(err)
+	}
+	guard := visualEncounterPublicationGuard{Baseline: visualProbeBaseline{Key: anchorKey}, Anchor: blob}
+	core.MissionAuthority[actorKey] = ActorSensorState{Generation: resourcePointer(uint32(1)), Enabled: true}
+	if err := guard.validateAnchor(core); err != nil {
+		t.Fatalf("own actor staging rejected: %v", err)
+	}
+	core.MissionAuthority[anchorKey] = PlayerObjectiveState{Required: resourcePointer(int32(4))}
+	if err := guard.validateAnchor(core); err == nil {
+		t.Fatal("changed objective anchor accepted")
+	}
+}
+
+func TestVisualEncounterFixtureIsSourceBoundAndDoesNotReplaceLiveActors(t *testing.T) {
+	if _, err := visualProbeEncounterCommands("objective.complete/devils_lair_refinery_wave_1"); err == nil {
+		t.Fatal("arbitrary source effect accepted")
+	}
+	commands, err := visualProbeEncounterCommands("refinery_shanks_1c")
+	if err != nil {
+		t.Fatal(err)
+	}
+	core := &selectedAccountCore{Catalog: "devils-lair", MissionAuthority: map[StorySensorKey]missionSensorState{}}
+	rows, err := visualProbeEncounterBefore(core, commands)
+	if err != nil || len(rows) != 10 || len(core.MissionAuthority) != 0 {
+		t.Fatalf("source fixture preparation mutated authority or failed: %v", err)
+	}
+	var actorKey, parentKey StorySensorKey
+	for _, command := range commands {
+		key, err := command.sensorKey(core.Catalog)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if command.Family == 2 {
+			actorKey = key
+		} else {
+			parentKey = key
+		}
+	}
+	core.MissionAuthority[actorKey] = ActorSensorState{Enabled: true}
+	if _, err := visualProbeEncounterBefore(core, commands); err == nil {
+		t.Fatal("fixture replaced an already enabled fixed actor")
+	}
+	core.MissionAuthority[actorKey] = ActorSensorState{}
+	core.MissionAuthority[parentKey] = SquadSensorState{DesiredMemberCounts: resourcePointer([]int16{1})}
+	if _, err := visualProbeEncounterBefore(core, commands); err == nil {
+		t.Fatal("fixture mixed with a parent's nonzero quota")
+	}
+	core.MissionAuthority[parentKey] = SquadSensorState{DesiredMemberCounts: resourcePointer([]int16{0})}
+	if _, err := visualProbeEncounterBefore(core, commands); err != nil {
+		t.Fatalf("disabled fixed actor and zero-quota parent rejected: %v", err)
+	}
+}
+
+func TestVisualAttackEncounterScopeRejectsOtherActionsAndBindings(t *testing.T) {
+	phase := visualAttackRequest{Leg: "A", RawAttack: 5}
+	core := &selectedAccountCore{}
+	core.Join.Identity.CharacterKey = 0x200000000ef35ec8
+	request := visualSemanticsProbeRequest{
+		CaseID: "attack-shanks-A-capture", Action: "capture", Scope: "activity", Domain: "objective",
+		ExpectedSessionID: "exact-session", Catalog: "devils-lair", Registry: 0x3c3ec728,
+		Family: 32, SensorName: "phase02.po_repel_fallen01", BaselineID: "attack-shanks-A",
+	}
+	if err := visualAttackEncounterScope(request, core, phase); err != nil {
+		t.Fatal(err)
+	}
+	for name, change := range map[string]func(*visualSemanticsProbeRequest){
+		"generic publish": func(r *visualSemanticsProbeRequest) { r.Action = "publish" },
+		"different leg": func(r *visualSemanticsProbeRequest) { r.CaseID = "attack-shanks-B-capture" },
+		"main scope": func(r *visualSemanticsProbeRequest) { r.Scope = "main" },
+		"actor mutation": func(r *visualSemanticsProbeRequest) { r.Domain = "actor"; r.Family = 2 },
+		"wrong sensor": func(r *visualSemanticsProbeRequest) { r.SensorName = "other" },
+		"raw field": func(r *visualSemanticsProbeRequest) { r.Field = "/Enabled" },
+		"raw setup": func(r *visualSemanticsProbeRequest) { r.SetupState = json.RawMessage(`{}`) },
+	} {
+		t.Run(name, func(t *testing.T) {
+			changed := request
+			change(&changed)
+			if err := visualAttackEncounterScope(changed, core, phase); err == nil {
+				t.Fatal("out-of-scope preparation accepted")
+			}
+		})
+	}
+	core.Join.Identity.CharacterKey++
+	if err := visualAttackEncounterScope(request, core, phase); err == nil {
+		t.Fatal("other character accepted")
+	}
+}
+
+func TestVisualAttackEncounterSourceDoesNotWriteHealthOrAIObjective(t *testing.T) {
+	commands, err := visualProbeEncounterCommands("refinery_shanks_1c")
+	if err != nil { t.Fatal(err) }
+	for _, command := range commands {
+		switch state := command.State.(type) {
+		case ActorSensorState:
+			want, _ := json.Marshal(ActorSensorState{Enabled: true})
+			got, _ := json.Marshal(state)
+			if string(got) != string(want) || !command.Restart {
+				t.Fatal("source actor setup contains additional fields")
+			}
+		case SquadSensorState:
+			if state.AIObjective != nil || state.DesiredMemberCounts != nil {
+				t.Fatal("source parent setup writes AI objective or population quota")
+			}
+		}
+	}
+}
+
+func TestVisualAttackEncounterPhaseRequiresQualifiedImmutableWorldOutput(t *testing.T) {
+	probe := visualAttackTestProbe(t, "A", 5)
+	if _, _, err := probe.qualifiedEncounterPhase(time.Now()); err == nil {
+		t.Fatal("unqualified World request accepted")
+	}
+	context := visualAttackReadOriginalContext(t)
+	body, err := os.ReadFile(filepath.Join("testdata", "visual_attack_world.body"))
+	if err != nil { t.Fatal(err) }
+	old := visualAttackTrial
+	visualAttackTrial = probe
+	t.Cleanup(func() { visualAttackTrial = old })
+	if _, err := projectStoredWorldMetadata(body, context.Character, context.Progressions, context.Items, context.Talents); err != nil {
+		t.Fatal(err)
+	}
+	phase, phaseHash, err := probe.qualifiedEncounterPhase(time.Now())
+	if err != nil || phase.Leg != "A" || phaseHash != probe.requestHash {
+		t.Fatalf("qualified phase mismatch: %+v %v", phase, err)
+	}
+	original, err := os.ReadFile(probe.requestPath)
+	if err != nil { t.Fatal(err) }
+	changed := phase
+	changed.Leg, changed.RawAttack = "B", 100
+	replacement, err := json.Marshal(changed)
+	if err != nil { t.Fatal(err) }
+	for _, raw := range [][]byte{replacement, append(append([]byte(nil), original...), '\n')} {
+		if err := os.WriteFile(probe.requestPath, raw, 0600); err != nil { t.Fatal(err) }
+		if _, _, err := probe.qualifiedEncounterPhase(time.Now()); err == nil {
+			t.Fatal("changed request bytes or valid different phase accepted")
+		}
+	}
+	if err := os.WriteFile(probe.requestPath, original, 0600); err != nil { t.Fatal(err) }
+	if _, _, err := probe.qualifiedEncounterPhase(time.Now()); err != nil { t.Fatal(err) }
+}
+
+func TestVisualAttackEncounterQueuedWriterRejectsChangedPhase(t *testing.T) {
+	probe := visualAttackTestProbe(t, "A", 5)
+	old := visualAttackTrial
+	visualAttackTrial = probe
+	t.Cleanup(func() { visualAttackTrial = old })
+	context := visualAttackReadOriginalContext(t)
+	body, err := os.ReadFile(filepath.Join("testdata", "visual_attack_world.body"))
+	if err != nil { t.Fatal(err) }
+	if _, err := projectStoredWorldMetadata(body, context.Character, context.Progressions, context.Items, context.Talents); err != nil {
+		t.Fatal(err)
+	}
+	activity := &activityInstance{}
+	key := StorySensorKey{Key: 0x3c3ec728, Variant: 32, Index: 9}
+	anchor := PlayerObjectiveState{Required: resourcePointer(int32(3))}
+	core := &selectedAccountCore{Published: true, ClientSceneInitialized: true,
+		MissionAuthority: map[StorySensorKey]missionSensorState{key: anchor}}
+	session := &Session{activity: activity, selectedCore: core, selectedCoreOwned: true}
+	session.towerBubble.current = &bubbleReference{Ordinal: 152, Index: 152}
+	anchorJSON, err := json.Marshal(anchor)
+	if err != nil { t.Fatal(err) }
+	guard := visualEncounterPublicationGuard{Baseline: visualProbeBaseline{
+		Session: session, Core: core, Activity: activity, Current: *session.towerBubble.current,
+		Key: key}, Anchor: anchorJSON}
+	if err := guard.validateStoryPublication(session, core); err != nil {
+		t.Fatal("qualified unchanged writer rejected", err)
+	}
+	changed := probe.request
+	changed.Leg, changed.RawAttack = "B", 100
+	raw, err := json.Marshal(changed)
+	if err != nil { t.Fatal(err) }
+	if err := os.WriteFile(probe.requestPath, raw, 0600); err != nil { t.Fatal(err) }
+	if err := guard.validateStoryPublication(session, core); err == nil {
+		t.Fatal("queued writer accepted a valid replacement phase")
+	}
+}

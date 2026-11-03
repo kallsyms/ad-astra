@@ -1,0 +1,233 @@
+{
+  "id": "P34-director-candidate-name349",
+  "created_unix": 1793555154.3139808,
+  "status": "source-only proposal; no canonical/source/runtime mutation",
+  "canonical_case": "presentation::DirectorPeer.Name",
+  "owner_pointer": "presentation/inventory.json#/fields/90",
+  "source_id": "sym_29ba57e3610e086fcde4bcc7",
+  "proposed_classification": "supporting-name-forwarding",
+  "proposed_source_role": "Bounded Director reservation candidate byte label, retained alongside the independently used peer connection record and copied into a successful selected search result.",
+  "dynamic_result_held": "not_run",
+  "proposed_units": "Optional bounded candidate byte label; native32B getter then17B selected-search storage; no validated Unicode contract.",
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "current_source_pins": [
+    {
+      "path": "internal/bapwire/director.go",
+      "bytes": 3538,
+      "sha256": "f3768558f9ecb4ab33f7796aa499439438c5b91933c468fff07b9923a157c534"
+    },
+    {
+      "path": "v2/internal/bap/tower_instance.go",
+      "bytes": 16225,
+      "sha256": "5087e0c296474e2d221983f820ff28498387067780f679f46ea2727811d2928c"
+    },
+    {
+      "path": "v2/internal/bap/matchmaking.go",
+      "bytes": 5126,
+      "sha256": "7266c84033a0a8f44bee8611c875f513ff66327be4819aad31357dd055b18a7d"
+    }
+  ],
+  "prior_proof_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/shared-name-routes001/source-contract001.json",
+      "bytes": 20772,
+      "sha256": "43b0f6a33bda795177de588627c97100615422cced6753af37068979857267bb"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/director-peer-name-native-source-followup-001.json",
+      "bytes": 13092,
+      "sha256": "20ca022d9a92724c34dd0841b861f231fa1ac0288b5f987a14adb23f98053165"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P31-request-peer-label342.json",
+      "bytes": 13762,
+      "sha256": "0d23f5621e881723aaa7e933877f7fd93ca5e69b39ae51b028f7ac677f00c80d"
+    }
+  ],
+  "current_source_bridge": [
+    "DirectorPeer.Marshal writes Name as response candidate protobuf bytes field2. This is separate from the nested60B PeerRecord field1 and the independent float fields3/5.",
+    "Current Tower candidate policy retains the request peer label or authenticated localOnlineName and buildPeerDirectorStatus rejects empty labels before emitting the candidate. Matchmaking uses the same typed output. Source104 qualifies the request forwarding role separately; the raw name itself supplies no publication/admission authority."
+  ],
+  "native_bridge": [
+    "Descriptor01306590 field2 is an optional byte string with native storage capacity32.0049114c copies the present label into source candidate output+4 with limit32, or supplies its fallback. The separate60B record goes to output+24. This follows the previously qualified installed service implementation, not a sampled live vtable.",
+    "00946298 calls service slot2c. The source candidate loop uses stride0x64; its label pointer is distinct from record+0x20 and separate score pointers.009464bc calls008af388, which selects manager01b6ad80 and invokes008af0f8.",
+    "008af0f8 bounds its search records to25 and computes destination record=u32[manager+0x18]+index*0x11f0. It retains at most16 data bytes plus a terminator at record+1, separately from record+20 PeerRecord and score words. The source loop stride64 is not the destination search-record stride11f0.",
+    "008af5e8 computes that same search record. It refuses if its flag bit is set or either record+60/+61 readiness byte is zero. On success008af638..644 copies17B from record+1 to output+0, then copies the separate60B record from record+20 to output+11.",
+    "008af9d4 supplies manager01b6ad80 to that successful-result getter.0094715c loops candidate status and selects status3, passing its caller output to the getter at009471c4. The other direct getter wrapper caller00946170 inspects a result field and separately passes output+11 to record handling; no widget is joined there.",
+    "008c2048 retains its result in owner+4fd8 and invokes0094715c at008c22f4. Its continuation forms owner+4fe9=result+11, and passes that separate PeerRecord pointer to008ba5ac or008ba730. Those two callees copy60B from their incoming r4 into setup state. This inspected continuation establishes use of the record and retention of the adjacent label, without establishing a text/UI use of that label."
+  ],
+  "finite_xrefs": {
+    "method": "Exact aligned relative BL targets in file-backed executable range; no runtime or heap scan.",
+    "target_008af9d4": [
+      "00946170",
+      "009471c4"
+    ],
+    "target_0094715c": [
+      "008c22f4"
+    ]
+  },
+  "native_spans": [
+    {
+      "label": "response candidate descriptor; optional byte label field2",
+      "start": "01306590",
+      "end_exclusive": "013065ef",
+      "file_offset": 19883408,
+      "bytes": 95,
+      "sha256": "be0a3628efa12dba1c07a58bbfa0d1a3f0761c94fdb93fc64490609674bd1339",
+      "raw_hex": "000000011604fc0000005800000000013069ff000000021501ff000000200000000000000000000000031203fd000000040000000000000000000000051204fc00000004000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "label": "reservation candidate getter; separate name, record and scores",
+      "start": "0049114c",
+      "end_exclusive": "00491228",
+      "file_offset": 4723020,
+      "bytes": 220,
+      "sha256": "844f3adaad211551fe3f518d569adf18df7febab29f52241a6f60f49c1d471ec",
+      "raw_hex": "7c0802a6489078bdf821ff51f80100c0607e0000609f000038600000809e0000907f00002c040002408200ac889e00202c040000418200a0607d0000807e00242c030000907f0000408100803f80012d63da000063fb0000339c68f0307b0024333b0004309a003438a0003c4850d1c9887a00842c03000041820018309a00856323000038a000204bc2991948000014632300006384000038a000204bc29905c03a00a833bd0001d03b0060c03a00b0335a008cd03b0064807f0000337b00647c1d18004180ff98809e1b8438600001909f138c382100b048907838"
+    },
+    {
+      "label": "candidate service interface call through slot2c",
+      "start": "00946298",
+      "end_exclusive": "009462c4",
+      "file_offset": 9659032,
+      "bytes": 44,
+      "sha256": "2060f1ce8aac807bb9bc729235c6563a63274b392c7e93e65e32f4489dd7724f",
+      "raw_hex": "4bb488e580c3000030a1008c809900007c8407b480c6002c80c600007cc903a64e9e04212c030000418203f8"
+    },
+    {
+      "label": "source rows: name+4 versus record+24",
+      "start": "009463dc",
+      "end_exclusive": "00946418",
+      "file_offset": 9659356,
+      "bytes": 60,
+      "sha256": "addc77332d9150e56152e1077a02299f85392342ff045e3de0fd6615f913d87c",
+      "raw_hex": "8081008c63fa0000607c0000635b00002c040000408100ec3f0001363ac000ec3aa000f032e100907ec1b0147ea1a81433188f306383000030970028"
+    },
+    {
+      "label": "source row stride64 and insertion call",
+      "start": "009464ac",
+      "end_exclusive": "009464dc",
+      "file_offset": 9659564,
+      "bytes": 48,
+      "sha256": "34281b03e051b81ef80111e4975b03a480485a85ee23b98ca44b45e5956f1ddd",
+      "raw_hex": "c036000030d7002062e30000c05500004bf68ecd335a00018081008c32f7006432d6006432b500647c1a20004180ff38"
+    },
+    {
+      "label": "insertion wrapper selects manager01b6ad80",
+      "start": "008af388",
+      "end_exclusive": "008af3b8",
+      "file_offset": 9040776,
+      "bytes": 48,
+      "sha256": "15b227d6c537a8d09c7c799d8c50e469a2e8daf35f31e56aa152e7f848fd046c",
+      "raw_hex": "f821ff917c0802a6f80100803ca001b76064000060c700003065ad804bfffd55e80100807c0803a6382100704e800020"
+    },
+    {
+      "label": "bounded25 search records, stride11f0, separate name/record storage",
+      "start": "008af0f8",
+      "end_exclusive": "008af280",
+      "file_offset": 9040120,
+      "bytes": 392,
+      "sha256": "2a4d4fad4e9c9bd2dae9813ef7bd4143861ab1d049f71e119c62a8fc43869904",
+      "raw_hex": "7c0802a63181fff0484e99c5484e9a21f821ff41f80100d0607c0000ffc0109060fb0000ffe00890609900003be0000083dc00102c1e0019408002441c7e11f0809c00187fc418147bde0020335e007f30be11f0575a003054bd00307c00f22c7c00ea2c634600007c06e840408000187c1f37ec30c6008078c600207c06e8404180fff060a300007cbed0107f5d18102c0500004081001478a5002063c3000038800000480f82d12c1a0000408100147b45002063a3000038800000480f82b9307e00016324000038a000114b80b9293860001ed3fe0014333e0020d3de001863e500007c6903a67c65d8147cc5c8147d1b28ae786300207c85f01478c6002030e50002886300017ce507b499040020986600014200ffd4889e00003860ffff80bc001053e4077a63fd000053e40738907e00646084000190be001c907e00683b20000130650001989e000063be0000907c001063da0000807c001c2c9e00007c1d18004c4031c241820048807c00247c83d0147884002088640000546307fe2c03000041820020"
+    },
+    {
+      "label": "successful result eligibility and name17B at output0; record at output11",
+      "start": "008af5e8",
+      "end_exclusive": "008af698",
+      "file_offset": 9041384,
+      "bytes": 176,
+      "sha256": "a09dcf3546c36e495f578cbc92d1a024c876c11b9f2b4e27651e1959a44f2549",
+      "raw_hex": "7c0802a6484e9429f821ff61f80100b01c8411f08063001860bd00003be000007fc320147bde0020887e0000546307bc2c030000408203ac887e00602c030000418203a0887e00612c0300004182039463a30000309e000138a000114b80b4a9807e001c3900001e309d0011907d11c830de002063e700007d0903a67d2730147c67f0147d472014792900207ca7e814794a00208863002030e70002892900017ce707b498650011992a00014200ffd0"
+    },
+    {
+      "label": "successful result wrapper selects the same manager",
+      "start": "008af9d4",
+      "end_exclusive": "008afa04",
+      "file_offset": 9042388,
+      "bytes": 48,
+      "sha256": "330881df63167f3e0c454e7633a7405314794ad37b1728550ffba0f3babb6330",
+      "raw_hex": "f821ff917c0802a6f8010080608500003cc001b7606400003066ad804bfffbf9e80100807c0803a6382100704e800020"
+    },
+    {
+      "label": "selection loop copies status3 candidate to caller output",
+      "start": "0094715c",
+      "end_exclusive": "009471ec",
+      "file_offset": 9662812,
+      "bytes": 144,
+      "sha256": "469fdd1f234e7fd2f229a2d4d093831cffa6fb7f1d8b688d7209ff459415ace2",
+      "raw_hex": "7c0802a6484518b9f821ff61f80100b0607e0000609f00004bf683b1a09e0004607c00003ba00000548306f62c0300004182005463c300004bffef3d63be00002c1c00004081004063c30000308100704bf6838d806100702c0300034082001863c3000063e400004bf688113ba000014800001433de00017fde07b47c1cf0004181ffc863a30000382100a048451880"
+    },
+    {
+      "label": "caller output pointer is owner+4fd8",
+      "start": "008c2048",
+      "end_exclusive": "008c2080",
+      "file_offset": 9117768,
+      "bytes": 56,
+      "sha256": "02628883d91b80abb076d39c39e864dee8faee3dd0e072385bc56bdb608c7a13",
+      "raw_hex": "7c0802a6484d69b9f821fba1f801047060bd00006079000063a30000549e063e83fd03f47fff07b44803667933594fd82c03000040820464"
+    },
+    {
+      "label": "selection call then separate record pointer owner+4fe9",
+      "start": "008c22e0",
+      "end_exclusive": "008c2328",
+      "file_offset": 9118432,
+      "bytes": 72,
+      "sha256": "73ccd3da7c0d312b2777f82a0f3beb830525be50d7b9f4f50948cf5e6c909e00",
+      "raw_hex": "548306f62c030000418201f8632300006344000048084e692c030000418201e44ba80409607e000063e300004bff8aa933994fe92c1f0001408200b480794fd07c6307b44bfe8d29"
+    },
+    {
+      "label": "first continuation passes record pointer; fallback reads record at result+11",
+      "start": "008c2380",
+      "end_exclusive": "008c23cc",
+      "file_offset": 9118592,
+      "bytes": 76,
+      "sha256": "ba67516ed11d4a1fb3a5c2009d0314fcc23de3dc7e000c6be4295c8db9022db0",
+      "raw_hex": "80995034c03961a46323000090810238d021023c48084c994bd0b60163840000636500004bff8209a07961b860630020b07961b8480000f8632300006344000038a0000248084e29480000e4"
+    },
+    {
+      "label": "second continuation passes the same record pointer",
+      "start": "008c247c",
+      "end_exclusive": "008c24ac",
+      "file_offset": 9118844,
+      "bytes": 48,
+      "sha256": "df57658ac16ae1b32c7dca56d4ee7a9b88c00cea874a72b7a084d14e32541ffe",
+      "raw_hex": "4bd0b51d30a10240638400004bff82a9a07961b860630020b07961b848000014632300006344000038a0000248084d45"
+    },
+    {
+      "label": "fallback branch handles result+11 PeerRecord",
+      "start": "009471ec",
+      "end_exclusive": "00947240",
+      "file_offset": 9662956,
+      "bytes": 84,
+      "sha256": "e3953fb8bb4423e95177f67869b0f17e9ad3c64282bfe2df4a9ad430e3191c54",
+      "raw_hex": "f821ff917c0802a6f801008080c300142c06ffff418200301cc604f078a517647c6330147c63281478650020306400113880000b80c500e030c6000190c500e04bf6818de80100807c0803a6382100704e800020"
+    },
+    {
+      "label": "first continuation copies60B PeerRecord input into setup state",
+      "start": "008ba5ac",
+      "end_exclusive": "008ba658",
+      "file_offset": 9086380,
+      "bytes": 172,
+      "sha256": "31b49c99d77c4a622f1b33e976afe63e1a5777e083a3e9b981a5a714b8f6f99f",
+      "raw_hex": "7c0802a6484de465f821ff01f80101103fa001b8607e000060bf0000609c00003860000183bd53304ba8f061306100703880000038a00060480ece893b600000386000033880000138a0ffff9361007098610081908100749081007890a1007c98810080988100829b6100834b8637253880001ef8610088636600007c8903a67c66e0147c8608147cbc30ae786300207884002030c600027cc607b48863000198a40090986400914200ffd8"
+    },
+    {
+      "label": "second continuation copies60B PeerRecord input into setup state",
+      "start": "008ba730",
+      "end_exclusive": "008ba7d8",
+      "file_offset": 9086768,
+      "bytes": 168,
+      "sha256": "9c6b13a5f7b68ad93efd83ebc7b5fd117cec23429ec5ba6c45cae4b6c92f86b7",
+      "raw_hex": "7c0802a6484de2e1f821ff01f80101103fa001b860bf0000609c0000607e000038a000603880000083bd533030610070480ecd0d3b600000386000013880000238c0ffff9361007038a0000398610082908100749081007890c1007c9881008098a100819b6100834b8635a5f8610088636600003860001e7c6903a67c66e0147cfc30ae7c860814786300207884002030a600027ca607b48863000198e40090986400914200ffd8"
+    }
+  ],
+  "remaining_visible_edge": "No actual rendered candidate-label widget/text consumer or selected candidate label on screen is qualified. The exact retained label can still have a downstream consumer outside the inspected continuation; this finite audit does not establish global unusedness.",
+  "limits": [
+    "Source-only supporting candidate-label role. Name90 runtimeN and previous history held; no isolated label treatment, observed pixel association or causal grade.",
+    "No claim that this label is only diagnostic, unused, or an alias for RPCN/NPID/ParticipationMember.DisplayName/JoiningPlayer.Name/host tag. Successful candidate selection is not a visible name recipient.",
+    "Only existing raw byte-string storage and bounded copies are proven. No Unicode validity, authentication identity, all-runtime-backend equivalence or universal truncation policy is added.",
+    "No source/codec/policy/test changes, new runtime, canonical owner edit, denominator change or root ledger edit in this proposal."
+  ],
+  "new_experiments": 0
+}

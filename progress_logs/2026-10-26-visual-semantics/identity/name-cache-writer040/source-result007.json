@@ -1,0 +1,71 @@
+{
+  "id": "identity-native-contact-name-writer040",
+  "date": "2026-10-31",
+  "status": "One concrete native name-writer path qualified; no named Go field or native visual acceptance added",
+  "source": "Pristine c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "prior_boundary": "../contact-recipient033/name-source-boundary024.json; source-ID correction../name-source-id-correction038.json applies to prior Account annotation",
+  "cache_field_type": {
+    "field": "investment_roster entry+64",
+    "representation": "17 UTF16 code units, at most16 non-NUL units in the qualified copy path",
+    "proof": "002acc14 invokes000bb18c with destination staged+64 and limit17. The helper uses lhz/sth, advances2 bytes and forces the final halfword0."
+  },
+  "core_setter": {
+    "function": "002aca0c",
+    "identity": "Arg6 is an opaque48-byte identity copied to staged+8..55; existing-entry match compares the corresponding identity. It is not an account-key argument.",
+    "auxiliary": "Optional arg7 contributes8 opaque bytes at staged+56; no ownership/name semantics assigned.",
+    "name": "Arg8 retainedr22 supplies the optional UTF16 string. At002acbe0..002acc14, non-null source is assigned to staged+64 using the bounded17-unit copy.",
+    "commit": "002accb8 calls the already qualified002aba90 commit with this staged record.",
+    "limits": "Other14 direct commit call sites and direct/indirect stores are not all excluded; this is one real path, not the unique or winning source in a prior live frame."
+  },
+  "network_membership_writer": {
+    "function": "002ad6cc",
+    "provider_calls": [
+      "002ad740\u2192008c134c (domain1)",
+      "002ad788\u2192008c12bc (domain0)",
+      "002ad7bc\u2192008c13dc (domain2)"
+    ],
+    "provider_contract": "Those three wrappers resolve their respective current context through008bee58 and call common008c1098. It exports membership player array atS+0x1c58 plus filtered count/mask; S is the source-qualified membership bank from prior public-slots context proof.",
+    "array": "Loop002ad840..002ad950 is bounded by20 and the filtered count, tests the supplied bit mask, advances row224 bytes.",
+    "exact_name_copy": "002ad874/878/87c/880 copies17 UTF16 units from row+32 to stack256.002ad8fc/002ad904 passes that buffer as arg8 to002aca0c.",
+    "identity_fields": "row+72 supplies the opaque48-byte identity; row+4 supplies8 auxiliary bytes. The earlier tentative row+72 account-key label was incorrect and is explicitly rejected by the core copy extent.",
+    "upstream_limit": "This qualifies a native network-membership row name, not its wire producer. No C03, RPCN-ticket, P2P HostTag or server Session name source is inferred from a matching count/string."
+  },
+  "final_contact_forwarding": {
+    "cache_to_info": "Existing002ab830 materializes the cached wide name into17-byte info+65 through00131ec4\u219200bf0ab8\u2192000bc058. The core reads halfwords and emits a byte for ASCII<=127, otherwise question-mark63, with bounded termination.",
+    "info_to_widget": "Prior033 already binds info+65 through observer update to the contact Name2 data getter and authored80aa2e40 header text. No new source-ID annotation or equal-string producer claim is made here.",
+    "limit": "The source does not establish which of several cache-name producers won in closed032 or any P06 frame."
+  },
+  "participation_boundary": {
+    "known_separate_route": "presentation/P06-name-consumer-source-review-001.json independently pins007a6644 copying17 UTF16 from C03 member+0xa into its own row+0x10.",
+    "not_joined": "Native membership row+32/stride0xe0 remains distinct from C03 member+0xa/stride0x30. Matching20 cardinality/UTF16 width is insufficient to equate them.",
+    "remaining": "An exact producer/apply join into network membership row+32 or a direct authored widget recipient of the P06 row is still required before a ParticipationMember or Session.localOnlineName name trial/acceptance."
+  },
+  "effect_on_inventory": "None. Account640 web314 and RPCNLink1eec web316 remain independent; Sessionb265 stays pending. No owner/runtime-wrapper write during316 freeze.",
+  "validation": "Static helper bodies/branches, exact BL targets and raw selected ranges were checked; no Ghidra mutation, guest function call, arbitrary heap read, GPU/native launch, browser rerun or Go job.",
+  "evidence": [
+    {
+      "file": "commit-argument-contexts002.json",
+      "sha256": "d448e43943a25543ec4f7aee783f9740a6cde0547cd159244225968990081df6"
+    },
+    {
+      "file": "commit-callers001.json",
+      "sha256": "87271466827fec9cafdbaf788f34d329f57c97250cc9ab0fcc993471910409b1"
+    },
+    {
+      "file": "membership-name-source005.json",
+      "sha256": "b7e883fe5ff0e37ebb87c4b926f75cfe5ee69594b8f46763ffeacb3a96081300"
+    },
+    {
+      "file": "network-provider-windows004.json",
+      "sha256": "606cba347e8bdacb11cfa3fdde8ab16c90de9be9eadcd8ab06030260bbc51212"
+    },
+    {
+      "file": "qualified-windows006.json",
+      "sha256": "c6ae742e7d60f33c299f7d7ae76edb123622bd709e987c43df9d944f38f3c425"
+    },
+    {
+      "file": "string-operation-candidates003.json",
+      "sha256": "a957f42c2f51e19321607defc4feac2abb2b0414c0adedf1bfe6afad82b7efca"
+    }
+  ]
+}

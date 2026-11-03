@@ -23,7 +23,7 @@ var shadowCallSelection = DirectorSelection{ActivityHash: 0xdd6fb356, ActivityTy
 func shadowCallLifetime(_ int32) ActivityLifetimeState {
 	life := initialActivityLifetimeState(ActivityLifetimePlaying)
 	life.PhaseIndex, life.PhaseHash, life.MapBubble = 0, shadowCallPhase, 1
-	life.SpawnOverrideSlice, life.SpawnPointName = 8, shadowCallGantrySpawn
+	life.SpawnOverrideSlice, life.SpawnGroupName = 8, shadowCallGantrySpawn
 	return life
 }
 
@@ -44,7 +44,7 @@ func shadowCallDefinition() activityDefinition {
 			GameplayClockInitiallyPaused: true, InitialVariables: missionObjectiveVariables()},
 		RespawnRestriction: shadowCallRespawnRestriction(),
 		Checkpoints: spec.checkpointPolicy(shadowCallSelection, map[string]checkpointEncounter{
-			"spire": {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 0, SpawnPointName: shadowCallGantrySpawn},
+			"spire": {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 0, SpawnGroupName: shadowCallGantrySpawn},
 				Phases: []string{"ascent", "wizards", "failed"}},
 		}, 4*time.Second, shadowCallLifetime),
 	}
@@ -108,7 +108,7 @@ func shadowCallInitialize(scene packageSceneDefinition) ([]namedSensorInitialSta
 	life.MapBubble = scene.MapBubble
 	if scene.MapBubble != 1 {
 		life.SpawnOverrideSlice = -1
-		life.SpawnPointName = EmptyDefinitionHash
+		life.SpawnGroupName = EmptyDefinitionHash
 	}
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
 		Registries: []uint32{storyCommonRegistry, shadowCallMission, shadowCallSpire, 0xbe7daf71}, Lifetime: life, EnableTriggers: true,

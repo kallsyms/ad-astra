@@ -1,0 +1,37 @@
+{
+  "id": "Marker255-trigger-liveness-independent-followup042",
+  "reviewer": "visual_gpu_runtime",
+  "verdict": "CLEAR finite native liveness prerequisite;040 static feasibility question is resolved under the actual measured gates. No fixed-lifetime or runtime-result claim.",
+  "prior_review": {
+    "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/marker255-independent-review040.json",
+    "sha256": "dd86f0240d426eaac099531b116f442624ba5ac72412e6f26071cebef1623e0e"
+  },
+  "reviewed_source": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-marker255-trigger-liveness623.json",
+    "sha256": "e18345937a5c6a6f6dcefd8d4af68fb7c388ba88f1c024ca149049157fdee610"
+  },
+  "reader_readonly_current_pin": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-f5-stop-read617.py",
+    "sha256": "a6e18b230a979c8605951e20de7c84b8324c11ad8e30dd070d37500355dff1d4",
+    "scope": "Inspected current liveness projection only, not a frozen complete runtime-package/actual-image validation."
+  },
+  "independent_checks": {
+    "five_PT_LOAD_source_spans_rechecked_against_canonical_ELF": true,
+    "exact_assets_exporter_and_five_export_logs_hash_size_rechecked": true,
+    "source615_and_plan616_pins_held": true
+  },
+  "findings": [
+    "The enclosing trigger active list is component+70 with indices through the relative+78 list; its runtime offsets are in the distinct count/relative-array rooted at+48/+4c. The exact trigger0 formula in623/reader617 matches1f1640..1668; one-shot+88 and sustained+7c are independent namespaces.",
+    "For trigger state2 with cancel byte+10=0 and signed counter+8>0,1f16bc..16f8 decrements by the supplied update delta and clamps tozero. It does not immediately remove a positive timer merely because the audio one-shot is duration0. A following zero/expiry or cancellation takes its separate lifecycle path.",
+    "Component1f0f44 checks all three active counts before normal empty-component completion. With actual trigger count1 and the qualified flags clear, it returns without empty completion. Separate1f1108..1128 retirement tests bit0x20 and bit0x80; excluding0x20 is a conservative guard for this path. Bit0x10 separately suppresses normal completion and remains excluded by the plan.",
+    "F5 child start writes execution mode2 through1f3648. Exact17 component80d0057f has the13.123-second enclosing trigger at1240 and a separate zero-duration audio leaf at1352. This establishes a native retained-trigger route, not an inference from Wwise duration or a guarantee of13.123 seconds of actual remaining life.",
+    "Current reader617 verifies count1/index0, child/schema/definition/full generation and F5 state2/attempt1; checks trigger state2/cancel0/mode2/flags0x30clear. Big-endian reads of byte151 and low16 at156 match the instructions. It samples the changing counter outside its invariant map, repeats active-count/counter sentinels and takes a final positive sample. No erroneous frozen-counter equality is imposed.",
+    "Prior040 stop semantics stand: changed Marker255 with production StartTick\u22121 releases17 child/pair and leaves attempt131 latched; getter17 can then release15 pending. Require observed15 attempt0/pending1/nochild before stop and exact15 child/caption afterward. A failed start or natural expiry is not automatically equivalent to the intended explicit-stop result."
+  ],
+  "remaining_actual_result_limits": [
+    "An advancing positive native counter is not a recovered seconds unit or a continuous remaining-time guarantee. Preserve full read/write/video intervals and distinguish any natural expiry or missed window from an explicit-stop effect.",
+    "Actual17 active-trigger/15pending/whole-written stop/15caption observations remain required; source/source-reader review grants no C/O result.",
+    "No immediate mute/caption erasure, whole speech onset or generic sequence lifetime semantics are inferred."
+  ],
+  "no_new_Go_runtime_project_controller_or_owner_edits": true
+}

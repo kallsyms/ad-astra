@@ -1,0 +1,41 @@
+=== RUN   TestStartupPresentationRetiresDifferentCurrentAndNativeReset
+=== RUN   TestStartupPresentationRetiresDifferentCurrentAndNativeReset/Current_crossing
+=== RUN   TestStartupPresentationRetiresDifferentCurrentAndNativeReset/native_reset
+--- PASS: TestStartupPresentationRetiresDifferentCurrentAndNativeReset (1.46s)
+    --- PASS: TestStartupPresentationRetiresDifferentCurrentAndNativeReset/Current_crossing (1.39s)
+    --- PASS: TestStartupPresentationRetiresDifferentCurrentAndNativeReset/native_reset (0.07s)
+=== RUN   TestStartupPresentationReopenKeepsDeadlineAndMissingCurrentPending
+--- PASS: TestStartupPresentationReopenKeepsDeadlineAndMissingCurrentPending (0.10s)
+=== RUN   TestStartupPresentationFailedWriteSurvivesLegacyObservationRestart
+2000/01/01 00:00:19 WARN Startup presentation delivery instance_id=TestStartupPresentationFailedWriteSurvivesLegacyObservationRestart error="io: read/write on closed pipe"
+--- PASS: TestStartupPresentationFailedWriteSurvivesLegacyObservationRestart (0.08s)
+=== RUN   TestScope1623RealHandlerAndWriter
+=== RUN   TestScope1623RealHandlerAndWriter/scene
+    presentation_scope_fixture1623_test.go:119: real handler: source56/epoch1 -> source48/epoch2; retired, zero writes
+=== RUN   TestScope1623RealHandlerAndWriter/activity
+    presentation_scope_fixture1623_test.go:152: real handler + normal writer: one F5:9 Marker0 in compatible Current48
+--- PASS: TestScope1623RealHandlerAndWriter (0.07s)
+    --- PASS: TestScope1623RealHandlerAndWriter/scene (0.04s)
+    --- PASS: TestScope1623RealHandlerAndWriter/activity (0.04s)
+=== RUN   TestScope1623RejectsInvalidSourceAndOwner
+=== RUN   TestScope1623RejectsInvalidSourceAndOwner/invalid-helper-owner
+=== RUN   TestScope1623RejectsInvalidSourceAndOwner/unmapped-source
+=== RUN   TestScope1623RejectsInvalidSourceAndOwner/queued-writer-owner-replaced
+    presentation_scope_fixture1623_test.go:196: real queued writer refused replaced owner: mission service is not available yet: mission publication admission changed
+--- PASS: TestScope1623RejectsInvalidSourceAndOwner (0.11s)
+    --- PASS: TestScope1623RejectsInvalidSourceAndOwner/invalid-helper-owner (0.04s)
+    --- PASS: TestScope1623RejectsInvalidSourceAndOwner/unmapped-source (0.03s)
+    --- PASS: TestScope1623RejectsInvalidSourceAndOwner/queued-writer-owner-replaced (0.03s)
+=== RUN   TestScope1623StartupIntervalAndUnchangedControl
+=== RUN   TestScope1623StartupIntervalAndUnchangedControl/25-ticks-leg0
+    presentation_scope_fixture1623_test.go:231: real startup helper/timer/writer: interval25, unchanged control retained
+=== RUN   TestScope1623StartupIntervalAndUnchangedControl/45-ticks-leg1
+    presentation_scope_fixture1623_test.go:231: real startup helper/timer/writer: interval45, unchanged control retained
+=== RUN   TestScope1623StartupIntervalAndUnchangedControl/25-ticks-leg2
+    presentation_scope_fixture1623_test.go:231: real startup helper/timer/writer: interval25, unchanged control retained
+--- PASS: TestScope1623StartupIntervalAndUnchangedControl (0.22s)
+    --- PASS: TestScope1623StartupIntervalAndUnchangedControl/25-ticks-leg0 (0.07s)
+    --- PASS: TestScope1623StartupIntervalAndUnchangedControl/45-ticks-leg1 (0.07s)
+    --- PASS: TestScope1623StartupIntervalAndUnchangedControl/25-ticks-leg2 (0.08s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	2.426s

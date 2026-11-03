@@ -1,0 +1,63 @@
+{
+  "source": {
+    "source": "/tmp/d1-visual-semantics-20261026/presentation-mask-v2-source",
+    "parent": "P07-staged-source-003.json/v1_source_preserved",
+    "files": {
+      "v2/internal/bap/visual_group_mask_probe.go": {
+        "before": "70132f7ffb3bffb5d604a85b3698bbfbf556881e7501bc8f6d486a75735b05bb",
+        "after": "e66dacfe5cf6d3732b195b676a13bbae1c924434beedab12f67a0fdf3bc4925e"
+      },
+      "v2/internal/bap/visual_group_mask_probe_test.go": {
+        "before": "309278f8f668d740f288e0c99e70efdc838fa0cde612c9a244422345e6030b24",
+        "after": "3d8e3338805c771a8fe89f49579ea1148a462967667bf69d5dc1d15e4fbe87ad"
+      }
+    },
+    "publisher_unchanged_sha256": "cbdfbdeec747f761f12536bd7af472e14c7c18a3603246776344987d5e7e8d33",
+    "diff_sha256": "1de2eb7e7df7577aec758667d136d11b98e7cc3ac43c913e8304583ea17aa1d5",
+    "status": "staged_not_tested_not_built_not_launched"
+  },
+  "unchanged_parent_files_reverified": 3498,
+  "steps": [
+    {
+      "name": "focused-tests",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-json",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "TestVisualGroupMask|TestPublicEvent|TestWarsat|TestObjectivePlayerMask|Test.*MissionPublication",
+        "-count=1"
+      ],
+      "exit": 0,
+      "seconds": 51.50577091611922,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/P07-offline-v2-001/focused-tests.log",
+      "log_sha256": "f367b5565f1fb2c5c301d9226232da9679eed9d16d7a632281640aa9e741cc47"
+    },
+    {
+      "name": "build",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/bin/d1-v2-server-visual-group-mask-v2",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit": 0,
+      "seconds": 16.13223965652287,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/P07-offline-v2-001/build.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "no_launch": true,
+  "status": "passed",
+  "binary": {
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/bin/d1-v2-server-visual-group-mask-v2",
+    "sha256": "b37284ea183fca02851b20886f73c5068cbbfedb1f1dbbd8c18b775d49d68dbf",
+    "bytes": 162535405
+  }
+}

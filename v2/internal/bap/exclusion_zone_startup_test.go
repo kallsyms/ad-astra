@@ -57,12 +57,12 @@ func TestExclusionZoneStartsThroughActualMovieCurrentReadyAndStarted(t *testing.
 	player := core.primaryPlayerSensorKey()
 	advance(startupPlayerSensorRequest(t, join, player, 18, 1, true, false))
 	assertUnplayed()
-	if core.Startup.Cinematic.Phase != CinematicIdle || !core.Startup.InitialLoadComplete {
+	if core.Startup.Cinematic.Revision != cinematicInitialRevision || !core.Startup.InitialLoadComplete {
 		t.Fatal("intro Ready-only lost the completed load or started the film")
 	}
 	advance(startupPlayerSensorRequest(t, join, player, 18, 2, true, true))
 	assertUnplayed()
-	if core.Startup.Cinematic.Phase != CinematicPlaying || core.Story.Started {
+	if core.Startup.Cinematic.Revision != cinematicStartRevision || core.Story.Started {
 		t.Fatal("intro Started did not start only its natural movie")
 	}
 	key := *core.Startup.CinematicKey

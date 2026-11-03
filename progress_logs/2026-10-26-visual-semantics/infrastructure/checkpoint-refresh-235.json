@@ -1,0 +1,377 @@
+{
+  "id": "infrastructure.checkpoint_refresh235",
+  "created_utc": "2026-10-29T09:18:50.717244+00:00",
+  "root_result_reviews": 235,
+  "root_result_statuses": {
+    "verified-causal": 137,
+    "verified-observational": 71,
+    "inconclusive": 27
+  },
+  "root_review_counts_are_not_field_coverage": true,
+  "production_go_declarations": 8599,
+  "explicit_domain_cases": 3156,
+  "pending_eligible_case_rows": 574,
+  "planning_family_groups": 354,
+  "planning_family_groups_are_not_minimum_trials": true,
+  "zero_gap_checks": {
+    "definition_gaps": 0,
+    "unresolved_case_links": 0,
+    "unlinked_results": 0,
+    "open_handoffs": 0,
+    "ownership_cycles": 0,
+    "review_conflicts": 0,
+    "warnings": 0,
+    "unresolved_consumer_joins": 0
+  },
+  "scoped_source_id_coverage": {
+    "scope": "Only the existing explicit named-consumer work register:49organization groups plus two overlooked existing item/reference leaf cases RawKind and SelectedReferenceEntry.Kind. Not the whole8599-declaration inventory and not an all-consumer completion claim.",
+    "denominator_unit": "Unique exact source IDs; Go AST IDs and native export occurrence IDs are separate namespaces.",
+    "unique_source_ids": 338,
+    "Go_AST_source_ids": 260,
+    "native_export_source_ids": 78,
+    "at_least_one_positive_primary_witness": 74,
+    "at_least_one_causal_witness": 40,
+    "observational_only_positive_witness": 34,
+    "without_positive_primary_witness_in_register": 264,
+    "positive_IDs_still_with_pending_member_cases": 24,
+    "approved_active_candidate_source_ids": 2,
+    "accepted_after_snapshot_source_ids": [],
+    "named_enum_definition_members_separate_from_source_ids": [
+      "nativeenum.damage_crossing_mode.0",
+      "nativeenum.damage_crossing_mode.1",
+      "nativeenum.damage_crossing_mode.2",
+      "nativeenum.damage_crossing_mode.3",
+      "nativeenum.expression_actor_context.0",
+      "nativeenum.expression_actor_context.1",
+      "nativeenum.expression_actor_context.2",
+      "nativeenum.pattern_comparison.0",
+      "nativeenum.pattern_comparison.1",
+      "nativeenum.pattern_comparison.2",
+      "nativeenum.pattern_comparison.3",
+      "nativeenum.pattern_comparison.4",
+      "nativeenum.pattern_comparison.5",
+      "nativeenum.pattern_conditional_operator.0",
+      "nativeenum.pattern_conditional_operator.1",
+      "nativeenum.pattern_context_source.0",
+      "nativeenum.pattern_context_source.1",
+      "nativeenum.pattern_context_source.2",
+      "nativeenum.restoration_mode.0",
+      "nativeenum.restoration_mode.1",
+      "nativeenum.restoration_mode.2",
+      "nativeenum.restoration_mode.3"
+    ],
+    "not_a_percentage_or_trial_count": true,
+    "limits": [
+      "A source ID may own several array leaves/readers, so one positive witness does not close it.",
+      "Source-role/forwarding association alone never enters positive coverage. Legacy exact positive canonical links are explicitly labelled in each row.",
+      "The22nativeenum definition-member IDs are tracked separately, not miscounted as source AST/export IDs.",
+      "Outside-register source declarations remain accountable in the full census and role maps; this scoped denominator is not advertised as global coverage."
+    ],
+    "without_positive_and_without_current_execution_assignment": 262,
+    "unplanned_label_correction": "The mutable readiness281 source-role planning audit now gives every former120 unplanned row an exact review/assignment. That is not zero visual gaps. Native exports and unknown placeholders remain separate.",
+    "assigned_source_unit_limit": "Two exact source IDs share the assigned Moon life: Filter input and optional OwnerTeam observation. Trigger preparation is not counted as a completed outcome or an additional assigned source here.",
+    "new_positive_source_IDs_since226": [
+      "sym_206a4c8ed8ec727b8fdd9182",
+      "sym_b51e7d18bd375d7b5ebc9366",
+      "sym_f722c4cd8d543881bbb1a171"
+    ],
+    "new_context_not_new_ID": [
+      "Phase, Playing2 and Retired4 already had root55 observational witnesses;229/230 add scope/status without another source ID."
+    ],
+    "new_positive_source_IDs_since231": [
+      "sym_3cd649da6e0a52b0954a8d33",
+      "sym_4182e80d8e7745c97077b21c",
+      "sym_e695778ba6258f3c5a6d5b63",
+      "sym_f8ef09182b8231b9710aafbd"
+    ]
+  },
+  "new_accepted_results": [
+    {
+      "root_review": 232,
+      "review_id": "root-environment-single-film-postgame028",
+      "source_id": "sym_3cd649da6e0a52b0954a8d33",
+      "canonical_case_id": "environment::ENV.ENUM.ActivityLifetimePhase.singleFilmPostgame",
+      "status": "verified-observational",
+      "decision": null,
+      "accepted_scope": "Full F16 phase8 follows the retired HeroReturn film and precedes the visible return to Orbit. This supports the named single-film terminal/postgame association for activity203, not a universal phase8 command.",
+      "review_path": "environment/single-film-postgame-root-existing-review028.json",
+      "review_sha256": "8ed6037e648b799b2a5064d4b2ffc37efa7af32fedc6695ce3badd4a46011474",
+      "remaining_readers_values": [
+        "Activity203 terminal/postgame association only; no universal Phase8 command, Results7 or earned reward.",
+        "Ready1 lacks a distinct visible in-window recipient; Reset child is absent."
+      ]
+    },
+    {
+      "root_review": 233,
+      "review_id": "root-environment-world-slice-transition028",
+      "source_id": "sym_4182e80d8e7745c97077b21c",
+      "canonical_case_id": "environment::ENV.FIELD.WorldSliceTransitionState.Phase",
+      "status": "verified-observational",
+      "decision": null,
+      "accepted_scope": "The complete client transition child reports1→2→3→0 for scene17 during actual HeroReturn loading, followed by visible playback. This is an observed startup-transition feedback sequence, not independently verified meanings for each numeric phase or a causal load control.",
+      "review_path": "environment/world-slice-transition-root-existing-review028.json",
+      "review_sha256": "bdbb93076796b52e9e612676fb9b0e4f01b297a744471675702df4414743a272",
+      "remaining_readers_values": [
+        "Observed scene17 startup feedback1→2→3→0 precedes playback; per-value phase meanings and causal load control are unverified.",
+        "No avatar construction, exact display latency, generic travel/reset or fixed-address reads after owner change."
+      ]
+    },
+    {
+      "root_review": 234,
+      "review_id": "root-actors-loot-enabled-lastarray002",
+      "source_id": "sym_f8ef09182b8231b9710aafbd",
+      "canonical_case_id": "actors::go.bap.LootSensorState.Enabled",
+      "status": "verified-observational",
+      "decision": null,
+      "accepted_scope": "The Last Array controller with Enabled=true accompanied a real eligible-source kill, physical Ghost and walking pickup. A sole Enabled=false publication applied before a second same-authored-supply kill with no new pickup marker in the retained timed stills. Normal scene reentry restored true and a replacement-cohort kill produced a second real pickup. This supports a scoped visible association with the enabled loot controller, not strict isolated causal disablement or uninterrupted A/B/A.",
+      "review_path": "actors/loot-enabled-root-independent-review002.json",
+      "review_sha256": "22d6aba804660e820c1d9a9103ab32b1d4efacd72371aa103b0da419739bed7f",
+      "remaining_readers_values": [
+        "Enabled/nativefalse before same-authored-supply B and bounded scene absence only; no strict isolated causal disablement or universal no-drop.",
+        "Victim internal eligibility pair was not sampled; cleanup replaces the cohort, so no uninterrupted same-cohort A/B/A or30s postdeath clip."
+      ]
+    },
+    {
+      "root_review": 235,
+      "review_id": "root-equipment-choicehash002",
+      "source_id": "sym_e695778ba6258f3c5a6d5b63",
+      "canonical_case_id": "equipment::sym_e695778ba6258f3c5a6d5b63",
+      "status": "verified-observational",
+      "decision": null,
+      "accepted_scope": "The ordinary Banshee Requisition choice for Marshal-A sends vendor/event/action/sale25/19/0/249; its exact local QuestVendorBinding.ChoiceHash727840013 selects the visibly granted Marshal-A reward. The old9759 step retires and975a successor is created. This verifies a local reward-choice policy association, not an on-wire ChoiceHash operand or isolated selector causality.",
+      "review_path": "equipment/choicehash-root-independent-review002.json",
+      "review_sha256": "ab1c01c81c5f327bb1edce9e4758f01d98c0154eb35303e405aa946194ea638b",
+      "remaining_readers_values": [
+        "Exact local policy ChoiceHash727840013 associates one prepared Titan9759 choice with Marshal-A grant and975a successor.",
+        "Wire request contains tuple25/19/0/249, not ChoiceHash. No isolated selector causality, all-choice or earned-setup claim."
+      ]
+    }
+  ],
+  "pending_source_only_and_runtime": [
+    {
+      "source_id": "sym_e11ea2f075df22ac89fcf273",
+      "symbol": "ObjectCaptureArgument.Filter",
+      "owner": "actors",
+      "state": "Assigned3950B/row5 combined trial preparation; guarded actual-writer/native/build20 checks pass. Actual positive capture/native gates still required.",
+      "runtime_assignment": true
+    },
+    {
+      "source_id": "sym_74fc79ecb0b2aecfe29f3b9e",
+      "symbol": "ObjectCaptureSense.OwnerTeam",
+      "owner": "environment_observer_with_actors",
+      "state": "Source/full-packet ownership association only. Optional timed terminal observer after restored ordinary capture in actor-owned life; setup attempts001/002 add no result.",
+      "runtime_assignment": true
+    },
+    {
+      "source_id": "sym_b21d9701b5371b6b564a717d",
+      "symbol": "AccountCharacterLinks.ClanTag",
+      "owner": "identity_source_followup",
+      "state": "228 inconclusive; CUI property5→actual text-widget/visibility binding remains unresolved. Populated-Name gate is unproved.",
+      "runtime_assignment": false
+    },
+    {
+      "source_id": "sym_8d3165d6550d4f47ecfa3957",
+      "symbol": "CharacterProgression.Values",
+      "owner": "equipment_source_followup",
+      "state": "220 inconclusive; exact Rahool authored property→supplier/definition126 binding unresolved. No repeated0/1500/0 sweep.",
+      "runtime_assignment": false
+    }
+  ],
+  "source_only_ownerteam": {
+    "path": "infrastructure/capture-ownerteam-existing-source-join001.json",
+    "sha256": "c890ad206cf499ed9e7f2f76046bce3b614a007897622fbef066054dd0196e8b",
+    "status": "source/native/full-packet association only; no timed visual completion bracket, no visual promotion."
+  },
+  "canonical_protections": [
+    {
+      "review": 192,
+      "decision": "needs-more-evidence",
+      "canonical": "identity::identity.light",
+      "positive_root": 82,
+      "preserved_status": "verified-causal",
+      "remaining": "Remote correct-target tooltip unchanged under sole delivered Light42; cache/application unread. Prior ownP3 proof is not downgraded."
+    },
+    {
+      "review": 210,
+      "decision": "needs-more-evidence",
+      "canonical": "equipment::equipment.native.emblem.character_display_association",
+      "positive_root": 71,
+      "preserved_status": "verified-observational",
+      "remaining": "World display native/header association retained; no independent visible emblem scalar promotion."
+    }
+  ],
+  "immutable_inputs": [
+    {
+      "path": "infrastructure/root-result-reviews-prefix-235.jsonl",
+      "bytes": 482794,
+      "sha256": "836d552e3fa4834135412daad96c39b8dd98507d7d8ec5f5ecdb7e6eaf0152b4"
+    },
+    {
+      "path": "infrastructure/master-input-manifest-235.json",
+      "bytes": 10019,
+      "sha256": "6bb12ad700aaac4fc02ab22fce973971c1b1cfd852ccc1789ca80df1196f0be2"
+    },
+    {
+      "path": "infrastructure/master-summary-235.json",
+      "bytes": 32391,
+      "sha256": "c31993f7f6bf9fbf68fb4ce426301446aced7ab6cbeb6b0a584dbf697d44e809"
+    }
+  ],
+  "accepted_receipt_inputs": [
+    {
+      "path": "environment/single-film-postgame-root-existing-review028.json",
+      "bytes": 3053,
+      "sha256": "8ed6037e648b799b2a5064d4b2ffc37efa7af32fedc6695ce3badd4a46011474"
+    },
+    {
+      "path": "environment/world-slice-transition-root-existing-review028.json",
+      "bytes": 3294,
+      "sha256": "bdbb93076796b52e9e612676fb9b0e4f01b297a744471675702df4414743a272"
+    },
+    {
+      "path": "actors/loot-enabled-root-independent-review002.json",
+      "bytes": 4254,
+      "sha256": "22d6aba804660e820c1d9a9103ab32b1d4efacd72371aa103b0da419739bed7f"
+    },
+    {
+      "path": "equipment/choicehash-root-independent-review002.json",
+      "bytes": 3490,
+      "sha256": "ab1c01c81c5f327bb1edce9e4758f01d98c0154eb35303e405aa946194ea638b"
+    },
+    {
+      "path": "environment/lifetime-mapbubble-root-closure-trace-addendum001.json",
+      "bytes": 1167,
+      "sha256": "8f63d8233ecf1c632731374c1a5e9ccbb5fd7f628f1087177a3584e132f3603e"
+    },
+    {
+      "path": "equipment/re-quest-choicehash-001/pre-root-result001.json",
+      "bytes": 7648,
+      "sha256": "77f54e3da490091d63473adbc518e05ef977761e71978c62427934093497b893"
+    }
+  ],
+  "source_owner_integration_inputs": {
+    "environment/cinematic203-root232233-owner-integration.json": "3025528445e0a3157bdbbd9462358b561aa2c6c413fdf31cf2ac14057f8c4933",
+    "environment/cinematic203-evidence-warning-input-fix231.json": "972dcd0e640d3555b364c301b37a6f7e46458a8524d60a80679cf1400ddc2e51",
+    "actors/loot-enabled-root234-owner-integration.json": "fe15394d9a703146caa08f60fd0000df15cbf05a17674245029e9f68c75ff7d6",
+    "equipment/re-quest-choicehash-001/owner-integration235.json": "d258d9db12f4c308eceeaf645fdfe24cb23da102ad6c77cdab72ad29d581fb56"
+  },
+  "output_hashes": [
+    {
+      "path": "inventory/master-input-manifest.json",
+      "bytes": 10019,
+      "sha256": "6bb12ad700aaac4fc02ab22fce973971c1b1cfd852ccc1789ca80df1196f0be2"
+    },
+    {
+      "path": "inventory/master-summary.json",
+      "bytes": 32391,
+      "sha256": "c31993f7f6bf9fbf68fb4ce426301446aced7ab6cbeb6b0a584dbf697d44e809"
+    },
+    {
+      "path": "inventory/master-declarations.jsonl",
+      "bytes": 14374152,
+      "sha256": "a5379d400d1964d3e2fa256a6cc4fbc1fcc744a0611304bb521ee3548162436c"
+    },
+    {
+      "path": "inventory/master-cases.jsonl",
+      "bytes": 7253935,
+      "sha256": "8432a316b4ee5a374f175d02394f66298aa91dd68e1cc555cb40ed1a6866b38f"
+    },
+    {
+      "path": "inventory/remaining-trial-families.json",
+      "bytes": 946095,
+      "sha256": "9172263ad6d1d412c320b6388cbff1658de00615bc91612c1a3be6a0dd96b10b"
+    },
+    {
+      "path": "inventory/next-consumer-queue.json",
+      "bytes": 273323,
+      "sha256": "dc93871ae07ebfc0161066e4a5ac9691747a757db9de7a70e185dfc22cda3e6e"
+    },
+    {
+      "path": "inventory/remaining-native-consumers.json",
+      "bytes": 477973,
+      "sha256": "b44447b1c7e744eedbcc7a71424bb073737e63608a05ecb9660ef9813bf82229"
+    },
+    {
+      "path": "inventory/case-definition-gaps/summary.json",
+      "bytes": 625,
+      "sha256": "6317ed83f408d5da5c50226f079060aa26dd43d031566167b613127c1942e0e0"
+    },
+    {
+      "path": "infrastructure/next-consumer-priorities-235.json",
+      "bytes": 434800,
+      "sha256": "9a11304ae4bacfea9147cb1ba7d2c6b9b41198a48758350ea5e16fb9e8f9d4a8"
+    },
+    {
+      "path": "infrastructure/next-consumer-priorities-235.md",
+      "bytes": 2182,
+      "sha256": "ecb86b18590c3edfafada6382a8ff2569f4b1f2ba70ea20058c44303a8f35ca1"
+    },
+    {
+      "path": "infrastructure/readiness-281-audit-current.json",
+      "bytes": 497369,
+      "sha256": "028c600f3d7a8fcb5ef0526e76297b71dfe8faf770c7a984600b6c12a55e9a95"
+    },
+    {
+      "path": "infrastructure/readiness-281-audit-current.md",
+      "bytes": 918,
+      "sha256": "6b12831e0e98bc81e8ce2be2e62e2bbb5ddd33b6debb238660b2245c73210cd7"
+    },
+    {
+      "path": "infrastructure/capture-ownerteam-existing-source-join001.json",
+      "bytes": 11465,
+      "sha256": "c890ad206cf499ed9e7f2f76046bce3b614a007897622fbef066054dd0196e8b"
+    },
+    {
+      "path": "README.md",
+      "bytes": 40475,
+      "sha256": "03a15dbfaa699cdf913bbdaf330faff0811a155541cdca83e84b07a0051429a4"
+    }
+  ],
+  "immutable213_220_226_and231": {
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-213.json": "51425bbe559c46c0f983c2e5933e03a49340f402207a048ee1e9413291996841",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-220.json": "9c03ad3d344679449e3b03b9408262d0219c8dc343df8c42550733651372d58b",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-226.json": "69626ef6d09ea1e12670bed1851ce1d791d56e14c73539b0cb279d370078be46",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-213.jsonl": "fbf41eac64e59016e9857fa645d93548a000009153e5109508a821070465df4e",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-220.jsonl": "80be1d883bac0de5437c899d4d9c76f6428472a1fa1086561317bd71709f3c4d",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-226.jsonl": "576c9a16348ca8c7ae5fc3b6aa74c93985543f075c55b95848b35e646bb27322",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint226-final-validation001.json": "db1a4dc7074a659b2830f05ffe3408b09def3c5f4499d90406a167d0eb344d99",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-231.json": "c62390b3361f769a75c2bb62c190e3c1e8dddced91ae78d53cd53fe8424e914d",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint231-final-validation001.json": "d5b7e94e6261f02668f7857f3a5291168eebe62078e49527f669eb5dfccad1cc",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-231.jsonl": "5347f4d638e196f4398b31a112c48d9e84dc26467155e3c9cb95c5563ee524cb"
+  },
+  "handoff": {
+    "path": "infrastructure/resume-handoff-235.json",
+    "bytes": 6991,
+    "sha256": "c1de5d15e9e886dcfb4732a94ab058fdb1082022b67e4e2e28a5422c1f68b6a9"
+  },
+  "validation": {
+    "builders": {
+      "master": 1,
+      "families": 1,
+      "next_consumer_queue": 1,
+      "remaining_native_consumers": 1
+    },
+    "master_input_hashes_verified": 61,
+    "owner_reader_hashes_verified": 5,
+    "existing_master_regression_tests": {
+      "command": "python3 -m unittest tools.tests.test_merge_visual_semantics_inventory",
+      "tests": 34,
+      "passed": true
+    },
+    "exact338_source_IDs_unchanged": true,
+    "root192_preserves82": true,
+    "root210_preserves71": true,
+    "ENV_evidence_warning_correction_included": true,
+    "source_classification_edits": 0,
+    "pending_Tag_Ready_Reset_Filter_OwnerTeam_Trigger_promotions": false,
+    "Loot_strict_causal_promotion": false,
+    "metadata_only_no_native_or_Go_build": true,
+    "git_diff_check": "completed in separate final-validation235 addendum after final pointer write"
+  },
+  "scope_limits": [
+    "No source or content-ID universe expansion, arbitrary value-domain completion or global verified-field percentage.",
+    "Five review rows cover three scoped causal controls, one inconclusive Tag and one three-value lifecycle observation; only exact primary fields/enum members gain their reviewed scopes.",
+    "Every new result retains distinct remaining readers/values; all pending owner trials/source findings are kept separate.",
+    "Root mutable resume pointer is written after this immutable receipt; no circular resume-pointer hash is claimed."
+  ]
+}

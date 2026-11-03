@@ -1,0 +1,36 @@
+{
+  "status": "four_offline_guard_and_single_pulse_cases_passed",
+  "helper_sha256": "f2d57854ddaa1c732079d543628181f85c241486c320ec52eef3198b978a0e14",
+  "cases": [
+    {
+      "case": "full_body_required",
+      "passed": true,
+      "camera_batches": 0,
+      "ordinary_R1_pulses": 0,
+      "refusal": "fresh full-Body exact F2:28 baseline and range required"
+    },
+    {
+      "case": "changed_target_refused",
+      "passed": true,
+      "camera_batches": 0,
+      "ordinary_R1_pulses": 0,
+      "refusal": "target or process changed before aim"
+    },
+    {
+      "case": "changed_camera_readback_refused",
+      "passed": true,
+      "camera_batches": 1,
+      "ordinary_R1_pulses": 0,
+      "refusal": "camera or full ownership readback changed before fire"
+    },
+    {
+      "case": "single_camera_then_ordinary_R1",
+      "passed": true,
+      "camera_batches": 1,
+      "ordinary_R1_pulses": 1,
+      "refusal": null
+    }
+  ],
+  "native_calls": 0,
+  "scope": "Fake clients; independent camera values, full-body/refused-owner/readback guards and exact standard single R1 contract"
+}

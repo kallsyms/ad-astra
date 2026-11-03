@@ -1,0 +1,771 @@
+{
+  "owner": "identity",
+  "source": {
+    "path": "actors/native-export-inventory.json",
+    "sha256": "b52edb2d2d6388b617da984403a42f9b2ebbae1c229a61edd329b2ef8b9715f3",
+    "source_files": {
+      "tools/package_encounter_graph.py": "aafedb76215ac1fccd81b49a5bfe0d3fef41d21284ec88890f46efea30260762",
+      "tools/package_component_graph.py": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963",
+      "tools/package_expression_vm.py": "85a561fafab06f6399cb02253177a1403d3504ba2cb7541cc474da5864473861",
+      "tools/package_placement.py": "b890bbee310af839c8b9136f7764aa9a3e250320226e0c9e291774de759c6610",
+      "tools/package_squad_spatial.py": "a9762fe2b9e3885460ac39eaf2f5d43dbf0f6d9487b982cd81dc1517271271be",
+      "tools/rpcs3_enemy_vitality.py": "7d407d8c6759f021b1ae7d84fce4439451f490848bf4c6b8a1e1b32ed6313d43",
+      "tools/rpcs3_vitality_assist.py": "650189d258a0565a01bb53117e55b79f6e77482f286134de04fa3b076984011a",
+      "tools/offline_actor_record.py": "bceb0c29f8efaac2b444706802db8c44244056dfec57103fd42b7d8d9eca04e1",
+      "tools/rpcs3_squad_targets.py": "65efecc48051c8c4761a01e4d3f1f5c81a8d0aa1e87445c397bdd437502aba66",
+      "tools/rpcs3_mission_target.py": "75c1a9a80a857cd83b814d99eadc03aa44c694da0d1470e03cbe663120b48eef"
+    },
+    "source_hash_mismatches": []
+  },
+  "scope": "Coherent status/damage/restoration claims from package_encounter_graph.py, plus its2 named enum domains.",
+  "field_source_ids": [
+    "pyexport_de82efb67c592dc445a4cd3c",
+    "pyexport_4eee7459c5fa58dae16be7a9",
+    "pyexport_50424fc014460c31e5a19987",
+    "pyexport_09118d6e1208797d37030869",
+    "pyexport_73ac0041bac5b4f3af29cb17",
+    "pyexport_1e9c22d3d5cee7e640c6e637",
+    "pyexport_cd5042a4a8780f0d4c0f8dbe",
+    "pyexport_f066968fcaf93de756cbd4a4",
+    "pyexport_f14c4824a158771c4632de1d",
+    "pyexport_ad35953a47de805860d86655",
+    "pyexport_583c50737870e617087dd235",
+    "pyexport_1545523c3f97e6a486262bfb",
+    "pyexport_e26548bc30546892c7663a9e",
+    "pyexport_3da2bd8eb49986cf0a9bf896",
+    "pyexport_2637e1f0863bf94e36eae403",
+    "pyexport_56516b87aefc133e37110a63",
+    "pyexport_41cc3b56bbf61f308af26c24",
+    "pyexport_90e9ab59d22a4a177c3a5ad5",
+    "pyexport_95a1d265a01b59902c8f7631",
+    "pyexport_f19e372b2c50533460a23627",
+    "pyexport_7cb45ca759e40d8cdad2ab02",
+    "pyexport_44c8297a919f551f11f84e75",
+    "pyexport_647e5433d46b8ab561426318",
+    "pyexport_9f110886c89fbaa922cbf3aa",
+    "pyexport_18e07ef1c505ca4f999a231e",
+    "pyexport_305cb9d2a34b0f2366cb3e6d",
+    "pyexport_f0a94aa9acf0566aa8c84333",
+    "pyexport_1e9299ec8aaf06bc3d238775",
+    "pyexport_bb3fa127d73a1df3e9768b2c",
+    "pyexport_28df4443d6021b930183cd9d",
+    "pyexport_652f569eaf704498858c0bdd",
+    "pyexport_4c0ec20bc1f342a9d56c9523",
+    "pyexport_942145932d11b46ff876c82f",
+    "pyexport_4162bf59d039b969397a65f1",
+    "pyexport_8586b71367997e759f2675fa",
+    "pyexport_41493aac22083886bfc666b5"
+  ],
+  "enum_source_ids": [
+    "nativeenum.damage_crossing_mode.0",
+    "nativeenum.damage_crossing_mode.1",
+    "nativeenum.damage_crossing_mode.2",
+    "nativeenum.damage_crossing_mode.3",
+    "nativeenum.restoration_mode.0",
+    "nativeenum.restoration_mode.1",
+    "nativeenum.restoration_mode.2",
+    "nativeenum.restoration_mode.3"
+  ],
+  "records": [
+    {
+      "id": "pyexport_de82efb67c592dc445a4cd3c",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 75
+      },
+      "function": "status_patterns",
+      "key": "interval_seconds",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_status_cadence",
+      "units": "seconds converted through native clock",
+      "claimed_meaning": "Activation dispatches one pattern; periodic interval is converted to native ticks before modulo dispatch. It is invocation cadence, not spawned entity lifetime.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_4eee7459c5fa58dae16be7a9",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 78
+      },
+      "function": "status_patterns",
+      "key": "activation",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_status_cadence",
+      "units": "seconds converted through native clock",
+      "claimed_meaning": "Activation dispatches one pattern; periodic interval is converted to native ticks before modulo dispatch. It is invocation cadence, not spawned entity lifetime.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_50424fc014460c31e5a19987",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 78
+      },
+      "function": "status_patterns",
+      "key": "periodic",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_status_cadence",
+      "units": "seconds converted through native clock",
+      "claimed_meaning": "Activation dispatches one pattern; periodic interval is converted to native ticks before modulo dispatch. It is invocation cadence, not spawned entity lifetime.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_09118d6e1208797d37030869",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 94
+      },
+      "function": "damage_impulse",
+      "key": "base_damage",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_damage_impulse",
+      "units": "two float32 authored damage units",
+      "claimed_meaning": "Authored pair of hit damage values before native level, attribute and section-rule scaling, not final damage fractions.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_73ac0041bac5b4f3af29cb17",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 96
+      },
+      "function": "damage_impulse",
+      "key": "category",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_damage_impulse",
+      "units": "category byte; property ordinals0..255",
+      "claimed_meaning": "Hit category byte and property bitset supplied to separate native section rule evaluation; per-ordinal game labels remain unresolved.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_1e9c22d3d5cee7e640c6e637",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 98
+      },
+      "function": "damage_impulse",
+      "key": "properties",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_damage_impulse",
+      "units": "category byte; property ordinals0..255",
+      "claimed_meaning": "Hit category byte and property bitset supplied to separate native section rule evaluation; per-ordinal game labels remain unresolved.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_cd5042a4a8780f0d4c0f8dbe",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 114
+      },
+      "function": "damage_impulse",
+      "key": "mode",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_restoration",
+      "units": "mode0..3; authored float32 restoration units",
+      "claimed_meaning": "Vitality restoration behavior80802976: modes0/1/2/3 select unconditional/full-shield/full-body/carry-unused-body policies; amounts use effective section scale and maximum clamp.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_f066968fcaf93de756cbd4a4",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 115
+      },
+      "function": "damage_impulse",
+      "key": "body_requires_full_shields",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_restoration",
+      "units": "mode0..3; authored float32 restoration units",
+      "claimed_meaning": "Vitality restoration behavior80802976: modes0/1/2/3 select unconditional/full-shield/full-body/carry-unused-body policies; amounts use effective section scale and maximum clamp.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_f14c4824a158771c4632de1d",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 116
+      },
+      "function": "damage_impulse",
+      "key": "shield_requires_full_body",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_restoration",
+      "units": "mode0..3; authored float32 restoration units",
+      "claimed_meaning": "Vitality restoration behavior80802976: modes0/1/2/3 select unconditional/full-shield/full-body/carry-unused-body policies; amounts use effective section scale and maximum clamp.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_ad35953a47de805860d86655",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 117
+      },
+      "function": "damage_impulse",
+      "key": "carry_unused_body_to_shield",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_restoration",
+      "units": "mode0..3; authored float32 restoration units",
+      "claimed_meaning": "Vitality restoration behavior80802976: modes0/1/2/3 select unconditional/full-shield/full-body/carry-unused-body policies; amounts use effective section scale and maximum clamp.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_583c50737870e617087dd235",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 118
+      },
+      "function": "damage_impulse",
+      "key": "result_flag_4",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_restoration_unresolved",
+      "units": "Boolean result flags; semantic intent unresolved",
+      "claimed_meaning": "Named by native result bit only; exact game consequence not recovered, despite bit positions being established.",
+      "classification": "unresolved_named_native_claim"
+    },
+    {
+      "id": "pyexport_1545523c3f97e6a486262bfb",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 118
+      },
+      "function": "damage_impulse",
+      "key": "result_flag_8",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_restoration_unresolved",
+      "units": "Boolean result flags; semantic intent unresolved",
+      "claimed_meaning": "Named by native result bit only; exact game consequence not recovered, despite bit positions being established.",
+      "classification": "unresolved_named_native_claim"
+    },
+    {
+      "id": "pyexport_e26548bc30546892c7663a9e",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 120
+      },
+      "function": "damage_impulse",
+      "key": "body_amount",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_restoration",
+      "units": "mode0..3; authored float32 restoration units",
+      "claimed_meaning": "Vitality restoration behavior80802976: modes0/1/2/3 select unconditional/full-shield/full-body/carry-unused-body policies; amounts use effective section scale and maximum clamp.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_3da2bd8eb49986cf0a9bf896",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 121
+      },
+      "function": "damage_impulse",
+      "key": "shield_amount",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_restoration",
+      "units": "mode0..3; authored float32 restoration units",
+      "claimed_meaning": "Vitality restoration behavior80802976: modes0/1/2/3 select unconditional/full-shield/full-body/carry-unused-body policies; amounts use effective section scale and maximum clamp.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_2637e1f0863bf94e36eae403",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 167
+      },
+      "function": "damage_profile.response_actions",
+      "key": "request_death",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_death_request",
+      "units": "Boolean",
+      "claimed_meaning": "Response flagbit0 requests native death; native00442468 suppresses a duplicate on an already dead owner. This is not immunity.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_56516b87aefc133e37110a63",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 168
+      },
+      "function": "damage_profile.response_actions",
+      "key": "suppress_if_already_dead",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_death_request",
+      "units": "Boolean",
+      "claimed_meaning": "Response flagbit0 requests native death; native00442468 suppresses a duplicate on an already dead owner. This is not immunity.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_41cc3b56bbf61f308af26c24",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 174
+      },
+      "function": "damage_profile.response_actions",
+      "key": "section_hash",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_section_reduction",
+      "units": "definition hash; percentage points",
+      "claimed_meaning": "Native00442468 subtracts percentage_points/100 from named section current fraction, clamps at zero, then applies response.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_90e9ab59d22a4a177c3a5ad5",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 175
+      },
+      "function": "damage_profile.response_actions",
+      "key": "percentage_points",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_section_reduction",
+      "units": "definition hash; percentage points",
+      "claimed_meaning": "Native00442468 subtracts percentage_points/100 from named section current fraction, clamps at zero, then applies response.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_95a1d265a01b59902c8f7631",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 215
+      },
+      "function": "damage_profile",
+      "key": "include_categories",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_damage_rules",
+      "units": "category/property bitset ordinals",
+      "claimed_meaning": "Four independent category/property gates evaluated by native005ab704; bit ordinals stay unnamed until producer binding.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_f19e372b2c50533460a23627",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 215
+      },
+      "function": "damage_profile",
+      "key": "exclude_categories",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_damage_rules",
+      "units": "category/property bitset ordinals",
+      "claimed_meaning": "Four independent category/property gates evaluated by native005ab704; bit ordinals stay unnamed until producer binding.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_7cb45ca759e40d8cdad2ab02",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 216
+      },
+      "function": "damage_profile",
+      "key": "include_properties",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_damage_rules",
+      "units": "category/property bitset ordinals",
+      "claimed_meaning": "Four independent category/property gates evaluated by native005ab704; bit ordinals stay unnamed until producer binding.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_44c8297a919f551f11f84e75",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 216
+      },
+      "function": "damage_profile",
+      "key": "exclude_properties",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_damage_rules",
+      "units": "category/property bitset ordinals",
+      "claimed_meaning": "Four independent category/property gates evaluated by native005ab704; bit ordinals stay unnamed until producer binding.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_647e5433d46b8ab561426318",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 217
+      },
+      "function": "damage_profile",
+      "key": "ignore_included_categories",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_damage_rules",
+      "units": "Boolean",
+      "claimed_meaning": "Independent native Boolean gate bypass controls for the corresponding include/exclude category/property test.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_9f110886c89fbaa922cbf3aa",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 218
+      },
+      "function": "damage_profile",
+      "key": "ignore_excluded_categories",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_damage_rules",
+      "units": "Boolean",
+      "claimed_meaning": "Independent native Boolean gate bypass controls for the corresponding include/exclude category/property test.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_18e07ef1c505ca4f999a231e",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 219
+      },
+      "function": "damage_profile",
+      "key": "ignore_included_properties",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_damage_rules",
+      "units": "Boolean",
+      "claimed_meaning": "Independent native Boolean gate bypass controls for the corresponding include/exclude category/property test.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_305cb9d2a34b0f2366cb3e6d",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 220
+      },
+      "function": "damage_profile",
+      "key": "ignore_excluded_properties",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_damage_rules",
+      "units": "Boolean",
+      "claimed_meaning": "Independent native Boolean gate bypass controls for the corresponding include/exclude category/property test.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_f0a94aa9acf0566aa8c84333",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 221
+      },
+      "function": "damage_profile",
+      "key": "damage_scale",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_damage_rules",
+      "units": "float32 multiplier",
+      "claimed_meaning": "First matching ordered damage rule supplies scale; absent match uses section default. Zero scale is not a general invulnerability flag.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_1e9299ec8aaf06bc3d238775",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 228
+      },
+      "function": "damage_profile",
+      "key": "vitality_threshold",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_damage_response",
+      "units": "normalized vitality threshold; four discrete modes",
+      "claimed_meaning": "Response crossing threshold; modes0/1 decrease,2/3 increase, and1/3 latch once per component. Response names do not supply direction.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_bb3fa127d73a1df3e9768b2c",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 229
+      },
+      "function": "damage_profile",
+      "key": "crossing_mode",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_damage_response",
+      "units": "normalized vitality threshold; four discrete modes",
+      "claimed_meaning": "Response crossing threshold; modes0/1 decrease,2/3 increase, and1/3 latch once per component. Response names do not supply direction.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_28df4443d6021b930183cd9d",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 230
+      },
+      "function": "damage_profile",
+      "key": "crossing_direction",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_damage_response",
+      "units": "normalized vitality threshold; four discrete modes",
+      "claimed_meaning": "Response crossing threshold; modes0/1 decrease,2/3 increase, and1/3 latch once per component. Response names do not supply direction.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_652f569eaf704498858c0bdd",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 232
+      },
+      "function": "damage_profile",
+      "key": "once_per_component",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_damage_response",
+      "units": "normalized vitality threshold; four discrete modes",
+      "claimed_meaning": "Response crossing threshold; modes0/1 decrease,2/3 increase, and1/3 latch once per component. Response names do not supply direction.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_4c0ec20bc1f342a9d56c9523",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 238
+      },
+      "function": "damage_profile",
+      "key": "kind",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_damage_capacity",
+      "units": "byte enum; audited0/1",
+      "claimed_meaning": "Section kind separates ordinary vitality storage from shield storage; exact kind domain beyond audited0/1 remains unresolved.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_942145932d11b46ff876c82f",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 239
+      },
+      "function": "damage_profile",
+      "key": "default_damage_scale",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_damage_rules",
+      "units": "float32 multiplier",
+      "claimed_meaning": "First matching ordered damage rule supplies scale; absent match uses section default. Zero scale is not a general invulnerability flag.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_4162bf59d039b969397a65f1",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 247
+      },
+      "function": "damage_profile",
+      "key": "processing_priority",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_shield_priority",
+      "units": "signed16 priority, unsigned16 local section index",
+      "claimed_meaning": "Native shield sections process in descending signed priority; section index is local. A zero scale shield consumes damage instead of passing it through.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_8586b71367997e759f2675fa",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 248
+      },
+      "function": "damage_profile",
+      "key": "section_index",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_shield_priority",
+      "units": "signed16 priority, unsigned16 local section index",
+      "claimed_meaning": "Native shield sections process in descending signed priority; section index is local. A zero scale shield consumes damage instead of passing it through.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_41493aac22083886bfc666b5",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 250
+      },
+      "function": "damage_profile",
+      "key": "base_vitality",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_damage_capacity",
+      "units": "authored float32 base units",
+      "claimed_meaning": "Authored base vitality before native difficulty/attribute scaling; not final absolute hit points.",
+      "classification": "native_named_claim_requires_causal_trial"
+    }
+  ],
+  "enum_records": [
+    {
+      "id": "nativeenum.damage_crossing_mode.0",
+      "namespace": "native-resource-export-enum",
+      "kind": "native_enum_value",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 225
+      },
+      "source_sha256": "aafedb76215ac1fccd81b49a5bfe0d3fef41d21284ec88890f46efea30260762",
+      "enum_group": "nativeenum.damage_crossing_mode",
+      "name": "decreasing",
+      "value": 0,
+      "owner_scenario_hint": "native_damage_response",
+      "inventory_location": "actors/native-export-inventory.json#/enums/0/values/0",
+      "role_review": "Preserve exact named value and native binding review; offset-context labels may still have unknown semantic roles.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "No Go census entry, automatic case creation or visual status promotion."
+    },
+    {
+      "id": "nativeenum.damage_crossing_mode.1",
+      "namespace": "native-resource-export-enum",
+      "kind": "native_enum_value",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 225
+      },
+      "source_sha256": "aafedb76215ac1fccd81b49a5bfe0d3fef41d21284ec88890f46efea30260762",
+      "enum_group": "nativeenum.damage_crossing_mode",
+      "name": "decreasing_once_per_component",
+      "value": 1,
+      "owner_scenario_hint": "native_damage_response",
+      "inventory_location": "actors/native-export-inventory.json#/enums/0/values/1",
+      "role_review": "Preserve exact named value and native binding review; offset-context labels may still have unknown semantic roles.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "No Go census entry, automatic case creation or visual status promotion."
+    },
+    {
+      "id": "nativeenum.damage_crossing_mode.2",
+      "namespace": "native-resource-export-enum",
+      "kind": "native_enum_value",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 225
+      },
+      "source_sha256": "aafedb76215ac1fccd81b49a5bfe0d3fef41d21284ec88890f46efea30260762",
+      "enum_group": "nativeenum.damage_crossing_mode",
+      "name": "increasing",
+      "value": 2,
+      "owner_scenario_hint": "native_damage_response",
+      "inventory_location": "actors/native-export-inventory.json#/enums/0/values/2",
+      "role_review": "Preserve exact named value and native binding review; offset-context labels may still have unknown semantic roles.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "No Go census entry, automatic case creation or visual status promotion."
+    },
+    {
+      "id": "nativeenum.damage_crossing_mode.3",
+      "namespace": "native-resource-export-enum",
+      "kind": "native_enum_value",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 225
+      },
+      "source_sha256": "aafedb76215ac1fccd81b49a5bfe0d3fef41d21284ec88890f46efea30260762",
+      "enum_group": "nativeenum.damage_crossing_mode",
+      "name": "increasing_once_per_component",
+      "value": 3,
+      "owner_scenario_hint": "native_damage_response",
+      "inventory_location": "actors/native-export-inventory.json#/enums/0/values/3",
+      "role_review": "Preserve exact named value and native binding review; offset-context labels may still have unknown semantic roles.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "No Go census entry, automatic case creation or visual status promotion."
+    },
+    {
+      "id": "nativeenum.restoration_mode.0",
+      "namespace": "native-resource-export-enum",
+      "kind": "native_enum_value",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 108
+      },
+      "source_sha256": "aafedb76215ac1fccd81b49a5bfe0d3fef41d21284ec88890f46efea30260762",
+      "enum_group": "nativeenum.restoration_mode",
+      "name": "unconditional",
+      "value": 0,
+      "owner_scenario_hint": "native_restoration",
+      "inventory_location": "actors/native-export-inventory.json#/enums/1/values/0",
+      "role_review": "Preserve exact named value and native binding review; offset-context labels may still have unknown semantic roles.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "No Go census entry, automatic case creation or visual status promotion."
+    },
+    {
+      "id": "nativeenum.restoration_mode.1",
+      "namespace": "native-resource-export-enum",
+      "kind": "native_enum_value",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 108
+      },
+      "source_sha256": "aafedb76215ac1fccd81b49a5bfe0d3fef41d21284ec88890f46efea30260762",
+      "enum_group": "nativeenum.restoration_mode",
+      "name": "body_requires_full_shields",
+      "value": 1,
+      "owner_scenario_hint": "native_restoration",
+      "inventory_location": "actors/native-export-inventory.json#/enums/1/values/1",
+      "role_review": "Preserve exact named value and native binding review; offset-context labels may still have unknown semantic roles.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "No Go census entry, automatic case creation or visual status promotion."
+    },
+    {
+      "id": "nativeenum.restoration_mode.2",
+      "namespace": "native-resource-export-enum",
+      "kind": "native_enum_value",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 108
+      },
+      "source_sha256": "aafedb76215ac1fccd81b49a5bfe0d3fef41d21284ec88890f46efea30260762",
+      "enum_group": "nativeenum.restoration_mode",
+      "name": "shield_requires_full_body",
+      "value": 2,
+      "owner_scenario_hint": "native_restoration",
+      "inventory_location": "actors/native-export-inventory.json#/enums/1/values/2",
+      "role_review": "Preserve exact named value and native binding review; offset-context labels may still have unknown semantic roles.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "No Go census entry, automatic case creation or visual status promotion."
+    },
+    {
+      "id": "nativeenum.restoration_mode.3",
+      "namespace": "native-resource-export-enum",
+      "kind": "native_enum_value",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 108
+      },
+      "source_sha256": "aafedb76215ac1fccd81b49a5bfe0d3fef41d21284ec88890f46efea30260762",
+      "enum_group": "nativeenum.restoration_mode",
+      "name": "carry_unused_body_to_shield",
+      "value": 3,
+      "owner_scenario_hint": "native_restoration",
+      "inventory_location": "actors/native-export-inventory.json#/enums/1/values/3",
+      "role_review": "Preserve exact named value and native binding review; offset-context labels may still have unknown semantic roles.",
+      "visual_status": "not-run",
+      "existing_semantic_case_links": [],
+      "policy": "No Go census entry, automatic case creation or visual status promotion."
+    }
+  ],
+  "review_requirements": [
+    "Read exact decoding and available package/native consumer evidence; distinguish actual native parameters from computed geometry/export bookkeeping.",
+    "Unknown result_flag4/8 names or raw offsets stay explicit unknowns unless a semantic consumer is established.",
+    "Retain actual named retail meaning even if the server does not publish the field.",
+    "Source associations/definitions only; no runtime, visual promotion or trial per source occurrence."
+  ]
+}

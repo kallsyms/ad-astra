@@ -1,0 +1,29 @@
+test_sole_nearby_transform_requires_independent_player_identity (tools.tests.test_actor_control.ActorControlTests.test_sole_nearby_transform_requires_independent_player_identity) ... 
+  test_sole_nearby_transform_requires_independent_player_identity (tools.tests.test_actor_control.ActorControlTests.test_sole_nearby_transform_requires_independent_player_identity) (nearby_owner='own') ... FAIL
+  test_sole_nearby_transform_requires_independent_player_identity (tools.tests.test_actor_control.ActorControlTests.test_sole_nearby_transform_requires_independent_player_identity) (nearby_owner='teammate') ... FAIL
+
+======================================================================
+FAIL: test_sole_nearby_transform_requires_independent_player_identity (tools.tests.test_actor_control.ActorControlTests.test_sole_nearby_transform_requires_independent_player_identity) (nearby_owner='own')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/nickgregory/dev/d1/tools/tests/test_actor_control.py", line 111, in test_sole_nearby_transform_requires_independent_player_identity
+    snapshot.assert_called_once_with(client, table+0x90)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/nickgregory/.local/share/uv/python/cpython-3.14.4-macos-aarch64-none/lib/python3.14/unittest/mock.py", line 997, in assert_called_once_with
+    raise AssertionError(msg)
+AssertionError: Expected 'actor_snapshot' to be called once. Called 0 times.
+
+======================================================================
+FAIL: test_sole_nearby_transform_requires_independent_player_identity (tools.tests.test_actor_control.ActorControlTests.test_sole_nearby_transform_requires_independent_player_identity) (nearby_owner='teammate')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/nickgregory/dev/d1/tools/tests/test_actor_control.py", line 113, in test_sole_nearby_transform_requires_independent_player_identity
+    with self.assertRaisesRegex(RuntimeError, "referenced player"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: RuntimeError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.011s
+
+FAILED (failures=2)
+EXPECTED OLD FAILURE: sole teammate accepted despite independent own-player identity

@@ -1,0 +1,259 @@
+package bap
+
+import (
+    "crypto/sha256"
+    "encoding/binary"
+    "encoding/hex"
+    "encoding/json"
+    "os"
+    "path/filepath"
+    "reflect"
+    "testing"
+
+    "github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+type solo109Frame struct {
+    Frame int `json:"frame"`
+    Body string `json:"body_hex"`
+    BodySHA string `json:"body_sha256"`
+}
+
+func solo109ActualInputs(t *testing.T) []solo109Frame {
+    t.Helper()
+    data, err := os.ReadFile(os.Getenv("SOLO109_ACTUAL_INPUT"))
+    if err != nil { t.Fatal(err) }
+    sum := sha256.Sum256(data)
+    if hex.EncodeToString(sum[:]) != "58d9aab0f7d896faf0226d13308aa07de41727ecd8db09badaa2ec47ef7d8fd7" { t.Fatal("actual178 input differs") }
+    var input struct { Frames []solo109Frame `json:"frames"` }
+    if err := json.Unmarshal(data, &input); err != nil { t.Fatal(err) }
+    var ready, started *solo109Frame
+    for _, frame := range input.Frames {
+        raw, err := hex.DecodeString(frame.Body)
+        if err != nil { t.Fatal(err) }
+        bodySum := sha256.Sum256(raw)
+        if hex.EncodeToString(bodySum[:]) != frame.BodySHA { t.Fatal("whole original body differs") }
+        decoded, err := DecodeStorySense(raw)
+        if err != nil { t.Fatalf("actual frame%d: %v", frame.Frame, err) }
+        for _, record := range decoded.Records {
+            if record.Sensor != (StorySensorKey{storyCommonRegistry, 12, 5}) || record.PlayerState == nil { continue }
+            core := record.PlayerState.Core
+            if core.ContentOrdinal != 2 { t.Fatal("original input not Blast ordinal2") }
+            copy := frame
+            if core.Ready() && !core.Started() && ready == nil { ready = &copy }
+            if core.Ready() && core.Started() && started == nil { started = &copy }
+        }
+    }
+    if ready == nil || started == nil { t.Fatal("actual Ready/Started pair missing") }
+    t.Logf("actual native Readyframe%d, Startedframe%d", ready.Frame, started.Frame)
+    return []solo109Frame{*ready, *started}
+}
+
+func solo109Admitted(t *testing.T, retarget bool) (*Session, *f37TestWriter) {
+	t.Helper()
+	if retarget { t.Setenv("D1_SOLO_WIPE109", "actual178") } else { t.Setenv("D1_SOLO_WIPE109", "") }
+	actual := solo109ActualInputs(t)
+	t.Setenv("D1_F37_WALKER_FIXTURE", "earned-AC-111")
+	if _, err := destinationPackageScene("devils-lair", 16); err != nil {
+		t.Fatal(err)
+	}
+	input, err := os.ReadFile(os.Getenv("F37_FIXTURE_DB"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(input)
+	if hex.EncodeToString(sum[:]) != "f539ab477a42078086c24fbafb91a358a4d8f1c7c8d6880f73fb123f052f893d" {
+		t.Fatal("exact independent prefix clone required")
+	}
+	path := filepath.Join(t.TempDir(), "fixture.sqlite")
+	if err := os.WriteFile(path, input, 0600); err != nil {
+		t.Fatal(err)
+	}
+	root, err := db.Open(t.Context(), path, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = root.Close() })
+	store, err := root.WithAccount(t.Context(), "local-account")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := store.LoadGameState(t.Context(), f37Instance)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sum = sha256.Sum256(raw)
+	if hex.EncodeToString(sum[:]) != f37PrebindSHA {
+		t.Fatal("ordinary DB open changed exact prebind snapshot")
+	}
+	registry := NewRegistry()
+	server := &Server{Registry: registry, Store: store, RequireAuthentication: false, LocalAccountBindings: map[string]string{"172.31.209.20": "local-account"}, SharedTower: false}
+	for _, kind := range []string{"main", "primary"} {
+		storedKind := "activity"
+		if kind == "main" {
+			storedKind = "main"
+		}
+		if _, err := store.UpsertActivitySession(t.Context(), db.ActivitySessionInput{
+			ID: "f37-" + kind, AccountID: "local-account", CharacterID: "titan-light8", Kind: storedKind,
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	main := &Session{id: "f37-main", role: "main", server: server, remote: "172.31.209.20:10000", metricsAccountID: "local-account", outbound: make(chan outboundBatch, 16)}
+	registry.register(main)
+	f37StartWriter(t, main)
+	if _, err := main.resourceActivity.selectActivity(devilsLairActivity); err != nil {
+		t.Fatal(err)
+	}
+	if err := main.selectMissionInstance(t.Context(), true, 1, devilsLairActivity); err != nil {
+		t.Fatal(err)
+	}
+	before := main.activity.game.Snapshot()
+	primary := &Session{id: "f37-primary", role: "activity", server: server, remote: "172.31.209.20:10001", metricsAccountID: "local-account", outbound: make(chan outboundBatch, 16)}
+	registry.register(primary)
+	writer := f37StartWriter(t, primary)
+	if err := primary.issueActivityServiceLease(nil); err != nil {
+		t.Fatal(err)
+	}
+	token := primary.currentServiceToken()
+	join := SelectedAccountJoin{ServiceToken: binary.BigEndian.Uint64(token[:]), Identity: SelectedAccountJoinIdentity{AccountKey: 0x4000000007bad13f, CharacterKey: 0x200000000ef35ec8, HardwareID: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}, ConnectionIdentity: 285}}
+	body, err := join.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := NewSelectedAccountRequest(token, SAJoinRequest, body, 0)
+	if err := primary.observeResourceJoin(t.Context(), request.Marshal()); err != nil {
+		t.Fatal(err)
+	}
+	runTriggerAdmissionRequest(t, primary, request)
+	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(token, SASendClientHeartbeat, []byte{0}, 0))
+	core := primary.selectedCore
+	var world SchemaBitWriter
+	world.WriteBit(true)
+	// Match the actual154 cold reference; the travel hash belongs to another context.
+	blast := devilsSceneIdentities["blast"]
+	writeWorldDelta(&world, worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{
+		Index: blast.index, Ordinal: blast.index, Hash: EmptyDefinitionHash,
+	}}})
+	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(token, SAClientAuthoritativeDataUpdate, world.Bytes(), 0))
+	// Actual154 cold Current has EmptyDefinitionHash and no synthetic purge/abdication.
+	for _, frame := range actual {
+		data, err := hex.DecodeString(frame.Body)
+		if err != nil { t.Fatal(err) }
+		runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(token, SAKind06, data, 0))
+	}
+	if core.Definition.InitialInsertion != 16 || !core.Story.Started || primary.activity.id != f37Instance ||
+		!reflect.DeepEqual(before.State, primary.activity.game.Snapshot().State) {
+		raw, _ := json.MarshalIndent(map[string]any{"before": before, "after": primary.activity.game.Snapshot(), "initial": core.Definition.InitialInsertion, "started": core.Story.Started}, "", "  ")
+		_ = os.WriteFile(os.Getenv("F37_CALLER_OUTPUT")+".admission-refusal.json", raw, 0600)
+		t.Fatal("ordinary cold admission changed earned State or insertion")
+	}
+	primary.mu.Lock()
+	err = f37ReadyLocked(primary, core)
+	primary.mu.Unlock()
+	if err != nil {
+		t.Fatal(err)
+	}
+	wire := primary.restorationWire()
+	if wire.purgeReceived || wire.handoff {
+		t.Fatal("offline cold path differs from actual154 no-purge/no-handoff")
+	}
+	t.Logf("admitted socket=%d Current=%+v pending=%v handoff=%v purge=%v active=%v", primary.restorationSocket, wire.current, wire.pendingScene != nil, wire.handoff, wire.purgeReceived, wire.active)
+	return primary, writer
+}
+
+func TestSolo109ActualStartupRetarget(t *testing.T) {
+    for _, retarget := range []bool{false, true} {
+        name := "baseline-mismatched-map20"
+        if retarget { name = "authored-Blast-map2" }
+        t.Run(name, func(t *testing.T) {
+            s, writer := solo109Admitted(t, retarget)
+            a, core := s.activity, s.selectedCore
+            life := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+            expectedMap, expectedPhase := int32(20), int32(0)
+            if retarget { expectedMap, expectedPhase = 2, 4 }
+            if life.Phase != ActivityLifetimePlaying || life.MapBubble != expectedMap || life.PhaseIndex != expectedPhase {
+                t.Fatalf("actual Started lifetime differs: %+v", life)
+            }
+            if a.effectiveRespawnRestriction(s) != retarget {
+                t.Fatalf("restriction qualification differs: retarget=%v life=%+v", retarget, life)
+            }
+            writer.mu.Lock()
+            rows := append([][]byte(nil), writer.rows...)
+            writer.mu.Unlock()
+            var published []map[string]any
+            sawPlaying, sawRestricted := false, false
+            for _, envelope := range rows {
+                if len(envelope) < 17 || binary.BigEndian.Uint32(envelope[9:13]) != uint32(SASensorAuthUpdate) { continue }
+                if len(envelope) != 17 + int(binary.BigEndian.Uint32(envelope[13:17])) { t.Fatal("whole written reply extent differs") }
+                records, err := parseSensorInitializationRecords(envelope[17:])
+                if err != nil { t.Fatal(err) }
+                for _, record := range records.Records {
+                    if record.Key == core.lifetimeSensorKey() {
+                        typed, err := readActivityLifetimeRecord(record.initialSensorRecord)
+                        if err != nil { t.Fatal(err) }
+                        if typed.Phase == ActivityLifetimePlaying && typed.MapBubble == expectedMap && typed.PhaseIndex == expectedPhase { sawPlaying = true }
+                        published = append(published, map[string]any{"family":16,"bits":record.Bits,"record_hex":hex.EncodeToString(record.Data),"state":typed})
+                    }
+                    if record.Key.Key == storyCommonRegistry && record.Key.Variant == 34 {
+                        typed, err := readHardWipeRecord(record.initialSensorRecord)
+                        if err != nil { t.Fatal(err) }
+                        sawRestricted = sawRestricted || typed.RespawnRestricted
+                        published = append(published, map[string]any{"family":34,"bits":record.Bits,"record_hex":hex.EncodeToString(record.Data),"state":typed})
+                    }
+                }
+            }
+            if !sawPlaying || sawRestricted != retarget { t.Fatalf("whole written Playing/restriction missing: %v/%v", sawPlaying, sawRestricted) }
+            actual := solo109ActualInputs(t)
+            raw, _ := hex.DecodeString(actual[1].Body)
+            before := a.game.Snapshot()
+            runTriggerAdmissionRequest(t, s, NewSelectedAccountRequest(s.currentServiceToken(), SAKind06, raw, 0))
+            if !reflect.DeepEqual(before, a.game.Snapshot()) { t.Fatal("duplicate original Started changed earned snapshot") }
+            proof := map[string]any{"actual_ready_frame":actual[0].Frame,"actual_started_frame":actual[1].Frame,"Current":s.restorationWire().current,"lifetime":life,"effective_restriction":a.effectiveRespawnRestriction(s),"whole_written_records":published,"duplicate_snapshot_held":true,"new_native":false,"timer_or_death_injected":false}
+            encoded, err := json.MarshalIndent(proof, "", "  ")
+            if err != nil { t.Fatal(err) }
+            if err := os.WriteFile(os.Getenv("SOLO109_OUTPUT")+"-"+name+".json", encoded,0600);err!=nil { t.Fatal(err) }
+        })
+    }
+}
+
+
+func TestSolo109ReadyProjectionGuards(t *testing.T) {
+    s, _ := solo109Admitted(t, true)
+    a, core := s.activity, s.selectedCore
+    state := a.game.Snapshot().State
+    original, err := devilsLairEffectCommands("activity.player-ready/devils-lair")
+    if err != nil { t.Fatal(err) }
+    patched, err := solo109ReadyCommands(a, "activity.player-ready/devils-lair", state, original)
+    if err != nil { t.Fatal(err) }
+    if len(patched) != len(original) { t.Fatal("non-lifetime commands changed") }
+    changes := 0
+    for i := range original {
+        if reflect.DeepEqual(original[i], patched[i]) { continue }
+        if original[i].Family != 16 { t.Fatal("unrelated command changed") }
+        before := original[i].State.(ActivityLifetimeState)
+        after := patched[i].State.(ActivityLifetimeState)
+        before.PhaseIndex, before.PhaseHash, before.MapBubble = after.PhaseIndex, after.PhaseHash, after.MapBubble
+        if !reflect.DeepEqual(before, after) { t.Fatal("lifecycle or unrelated lifetime field changed") }
+        changes++
+    }
+    if changes != 1 { t.Fatal("one lifetime placement change required") }
+    refuse := func(name string, mutate func() func()) {
+        t.Run(name, func(t *testing.T) {
+            restore := mutate()
+            defer restore()
+            if _, err := solo109ReadyCommands(a, "activity.player-ready/devils-lair", state, original); err == nil {
+                t.Fatal("foreign/stale fixture accepted")
+            }
+        })
+    }
+    refuse("foreign-instance", func() func() { old := a.id; a.id = "foreign"; return func() { a.id = old } })
+    refuse("foreign-account-IP", func() func() { old := s.remote; s.remote = "172.31.209.21:10001"; return func() { s.remote = old } })
+    refuse("different-earned-epoch", func() func() { old := state["sceneEpoch"]; state["sceneEpoch"] = float64(3); return func() { state["sceneEpoch"] = old } })
+    refuse("foreign-current-hash", func() func() { wire := s.restorationWire(); old := wire.current.Hash; wire.current.Hash = 1; return func() { wire.current.Hash = old } })
+    refuse("replacement-generation", func() func() { old := s.resourceJoinGeneration; s.resourceJoinGeneration = 0; return func() { s.resourceJoinGeneration = old } })
+    refuse("transport-readmission", func() func() { old := core.Story.PlayerReadmission; core.Story.PlayerReadmission = true; return func() { core.Story.PlayerReadmission = old } })
+    t.Setenv("D1_SOLO_WIPE109", "")
+    held, err := solo109ReadyCommands(nil, "activity.player-ready/devils-lair", nil, original)
+    if err != nil || !reflect.DeepEqual(held, original) { t.Fatal("ordinary projection changed outside fixture") }
+}

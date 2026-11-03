@@ -1,0 +1,248 @@
+{
+  "pass": true,
+  "host_cases": [
+    {
+      "case": "success",
+      "actions": [
+        [
+          "capture",
+          "capture",
+          {}
+        ],
+        [
+          "image",
+          "A-remaining20",
+          {}
+        ],
+        [
+          "B-remaining10",
+          "publish",
+          {
+            "value": 10
+          }
+        ],
+        [
+          "image",
+          "B-remaining10",
+          {}
+        ],
+        [
+          "A2-captured-restore",
+          "restore",
+          {}
+        ],
+        [
+          "image",
+          "A2-remaining20",
+          {}
+        ]
+      ],
+      "native_calls": [
+        [
+          "wait",
+          20
+        ],
+        [
+          "read",
+          20
+        ],
+        [
+          "read",
+          10
+        ],
+        [
+          "read",
+          20
+        ]
+      ]
+    },
+    {
+      "case": "before",
+      "actions": [],
+      "native_calls": [
+        [
+          "wait",
+          20
+        ]
+      ]
+    },
+    {
+      "case": "uncertain_b",
+      "actions": [
+        [
+          "capture",
+          "capture",
+          {}
+        ],
+        [
+          "image",
+          "A-remaining20",
+          {}
+        ],
+        [
+          "B-remaining10",
+          "publish",
+          {
+            "value": 10
+          }
+        ]
+      ],
+      "native_calls": [
+        [
+          "wait",
+          20
+        ],
+        [
+          "read",
+          20
+        ]
+      ]
+    },
+    {
+      "case": "known_b_reader",
+      "actions": [
+        [
+          "capture",
+          "capture",
+          {}
+        ],
+        [
+          "image",
+          "A-remaining20",
+          {}
+        ],
+        [
+          "B-remaining10",
+          "publish",
+          {
+            "value": 10
+          }
+        ],
+        [
+          "failure-captured-restore",
+          "restore",
+          {}
+        ]
+      ],
+      "native_calls": [
+        [
+          "wait",
+          20
+        ],
+        [
+          "read",
+          20
+        ],
+        [
+          "read",
+          10
+        ]
+      ]
+    },
+    {
+      "case": "uncertain_restore",
+      "actions": [
+        [
+          "capture",
+          "capture",
+          {}
+        ],
+        [
+          "image",
+          "A-remaining20",
+          {}
+        ],
+        [
+          "B-remaining10",
+          "publish",
+          {
+            "value": 10
+          }
+        ],
+        [
+          "image",
+          "B-remaining10",
+          {}
+        ],
+        [
+          "A2-captured-restore",
+          "restore",
+          {}
+        ]
+      ],
+      "native_calls": [
+        [
+          "wait",
+          20
+        ],
+        [
+          "read",
+          20
+        ],
+        [
+          "read",
+          10
+        ]
+      ]
+    },
+    {
+      "case": "held_drift",
+      "actions": [
+        [
+          "capture",
+          "capture",
+          {}
+        ],
+        [
+          "image",
+          "A-remaining20",
+          {}
+        ],
+        [
+          "B-remaining10",
+          "publish",
+          {
+            "value": 10
+          }
+        ],
+        [
+          "failure-captured-restore",
+          "restore",
+          {}
+        ]
+      ],
+      "native_calls": [
+        [
+          "wait",
+          20
+        ],
+        [
+          "read",
+          20
+        ],
+        [
+          "read",
+          10
+        ]
+      ]
+    }
+  ],
+  "reader_cases": [
+    "A20",
+    "B10",
+    "wrong_remaining",
+    "header",
+    "current",
+    "process",
+    "life",
+    "link",
+    "cap",
+    "rate"
+  ],
+  "files": {
+    "P03-wipe-timer-batch001.py": "5572921600a7ed168507488b0fbd7a10f54d41c3a3ab3d6157f726fbcb58e03b",
+    "P03-wipe-timer-bind001.py": "2b93e6201bd40f729847d9d5138f777c70f64f4d27ae95402964d1d1c6fc8851",
+    "P03-wipe-timer-reader001.py": "852e31fab12d876cf458939f96b208189a82c2f9e8c29ba975539d4db3b54221"
+  },
+  "scope": "One-off full existing batch flow with stubbed I/O; exact fixed header/current/link/native cache reader branches; no emulator or guest writes"
+}

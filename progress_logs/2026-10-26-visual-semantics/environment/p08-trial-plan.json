@@ -1,0 +1,99 @@
+{
+  "plan_id": "environment-p08-sequence-001",
+  "date_utc": "2026-10-27",
+  "owner": "environment",
+  "canonical_owner": "presentation",
+  "approval": "Root approved row3-only private Unix-socket Pulse/null-sink setup and short cue start/identical/stop/restart trial after actual game-audio/English-subtitle qualification. No new build.",
+  "canonical_cases": [
+    {
+      "case_id": "presentation::SequenceSensorState.Marker",
+      "source_ids": [
+        "sym_5dc2c0fb5a67e060246529bf"
+      ],
+      "planned_scope": "One known cue's start/identical refresh/255 stop/restart with ordinary StartTick normalization explicitly covarying; no independent tick meaning."
+    },
+    {
+      "case_id": "presentation::SequenceSensorState.StartTick",
+      "source_ids": [
+        "sym_465102ab343e18ce21e708ae"
+      ],
+      "planned_scope": "Record actual timestamp resampling/retention as supporting evidence only; independent scalar not tested."
+    },
+    {
+      "case_id": "presentation::SequenceSensorState.Arguments",
+      "source_ids": [
+        "sym_0a50d131f4c28d5958a30621"
+      ],
+      "planned_scope": "Held unchanged; no independent effect claim."
+    },
+    {
+      "case_id": "presentation::SequenceSensorState.Source",
+      "source_ids": [
+        "sym_562cd7485e6c1c92514385b4"
+      ],
+      "planned_scope": "Held unchanged null source; no independent effect claim."
+    },
+    {
+      "case_id": "presentation::MusicSensorState.Arguments",
+      "source_ids": [
+        "sym_268d77ae7a2c3ccc4152b72f"
+      ],
+      "planned_scope": "Source/native allowed-mask and explicit complete zero-vector release contract reviewed. No F11 controller in Restoration; no audible F11 trial in this first cue block."
+    }
+  ],
+  "cue": {
+    "catalog": "restoration",
+    "registry": "0de80b0d",
+    "family": 5,
+    "index": 3,
+    "name": "seq_d_o1_s01",
+    "schema": "808029a1",
+    "installed_source": "v2/internal/bap/content/restoration_sensor_catalog.json /scenario/scenes/0/sensors/23",
+    "ordinary_producer": "restorationPresentationAdapter sets stopped constructor and starts this landing cue 25 owning scene ticks after Playing.",
+    "required_precondition": "Actual same-scene owned playable readiness plus visibly readable English subtitle and real captured cue audio; asset name or delivered packet alone cannot qualify playback.",
+    "source_contracts": [
+      "notes/mission-presentation.md",
+      "v2/internal/bap/early_earth_presentation.go",
+      "v2/internal/bap/mission_presentation_commands.go",
+      "v2/internal/bap/sensor_commands.go",
+      "progress_logs/2026-10-22-story-av-pass/restoration/source-controller-inventory.json"
+    ]
+  },
+  "publisher": {
+    "binary": "epyc2:/home/nickgregory/d1-visual-semantics-20261026/environment/bin/d1-v2-server-environment-cinematic-v5",
+    "sha256": "b742a082ef237b651ba70f407040b03b0f84c484802cdeecd93bdbda932567ac",
+    "source_file": "epyc2:/tmp/d1-visual-semantics-20261026/environment-source/v2/internal/bap/visual_semantics_probe_fixture.go",
+    "source_sha256": "7b0941fdb1082445e6d1d60b31ede1a68bb38678c0cf020f5968b5ffb034a6cc",
+    "guard": "Reuse exact selected Session/core/activity/generation/occurrence/epoch/Current/controller ownership and ordinary queued writer; readiness and field-baseline checks unchanged.",
+    "request_path": "/run/server/environment-probe-request.json",
+    "journal_path": "/run/evidence/environment-live-v3/server/probe-receipts.jsonl",
+    "journal_boundary": "Root approved existing append-only aggregate journal: freeze/hash prefix and offset before boot, retain exact new suffix, assert prefix unchanged at seal. No replacement, symlink or rewrite."
+  },
+  "audio": {
+    "preflight_receipt": "p08-audio-preflight.json",
+    "observed_blocker": "Cubeb configured but no Pulse daemon/socket or hardware sound device. Historical own log has repeated ALSA/default-device failures.",
+    "approved_setup": "Install Pulse packages only in owned container; private700 runtime directory, Unix socket, dedicated d1_p08 null sink and d1_p08.monitor; no TCP/host/presentation changes.",
+    "runtime_directory": "/run/p08-audio-001",
+    "pulse_server": "unix:/run/p08-audio-001/native",
+    "pulse_sink": "d1_p08",
+    "synthetic_preflight": "Passed: native 48kHz stereo PCM monitor capture; peak6000/−14.746dBFS, RMS2680.905/−21.743dBFS. Original receipt/WAV retained remotely. This is not game-audio proof.",
+    "native_evidence": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-audio-setup-001"
+  },
+  "steps": [
+    "Freeze owned stopped fixture/profile/launcher/journal prefix; clone own Tower seed continuation and apply only source-qualified access flags42+527 through unchanged exact helper; compare all tables/equipment/items/talents and run integrity/FK checks.",
+    "Start owned server with fresh P08 DB and atomic new trace directory; boot only owned row3 custom RPCS3 with Pulse environment, Vulkan/LLVM and PINE/input/traffic preflight.",
+    "Qualify real menu/game audio and ordinary Restoration landing speech/subtitles, owned body and current controller. No trial if cue or audio sensitivity unavailable.",
+    "At a safe fixed view without mission travel/combat, capture established authority; normalize cue to stopped255 only as disclosed preparation if needed, then capture stopped baseline.",
+    "Start0; capture actual committed/native start and a new active baseline. Republish identical0 once, keeping actual activation stamp; retain short timestamped continuous AV.",
+    "Publish255; capture actual stop and its StartTick−1 covariate. Capture new stopped baseline; start0 once again to establish return of eligible output, with fresh actual timestamp.",
+    "Capture restarted active baseline and issue255 cleanup. Stop owned emulator/server, freeze exact original trace/journal suffix/audio/video, restore original launchers/profile settings and tear down only owned Pulse daemon."
+  ],
+  "acceptance_limits": [
+    "No independent StartTick, Arguments, Source, F11 mask, invulnerability, mission completion or per-content matrix claim.",
+    "Same-marker age retention and changed-marker start/stop are separate observations. Ordinary publisher StartTick clear/resampling is a measured covariate, so no false one-field A/B/A claim.",
+    "Audio and subtitle outcomes judged separately; silence/empty pixels/delivery alone is inconclusive.",
+    "Do not sweep cue IDs or bypass failed readiness/ownership predicates."
+  ],
+  "status": "prelaunch plan; canonical dynamic cases remain not-run until evidence review",
+  "new_builds": 0
+}

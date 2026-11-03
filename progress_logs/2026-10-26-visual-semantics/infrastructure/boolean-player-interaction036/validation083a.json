@@ -1,0 +1,79 @@
+{
+  "status": "PASS",
+  "source": "/tmp/d1-s01-boolean083/source083a",
+  "source_manifest_sha256": "f467c40f5f2e5837434911101ff5cd63d7e24555084b912207066a321f6b72fa",
+  "generation_input_digest": "1d18c76903630ec38e7a344c99b9bedc0ca935d3a94a7b0fbebebbd7365b2cb2",
+  "steps": [
+    {
+      "step": "focused",
+      "command": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "-count=1",
+        "-json",
+        "-run",
+        "Test(ColdS01Boolean083|PhaseIndex026|VisualProbe|CrotasActualEntranceDeath)",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "seconds": 51.59761595726013,
+      "log": "/tmp/d1-s01-boolean083/evidence/focused083a.log",
+      "sha256": "48fc5c6ab4b1297a89b29b145a78958517429e0974017cc6fc8491fd641ef62e"
+    },
+    {
+      "step": "race",
+      "command": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "-count=1",
+        "-race",
+        "-json",
+        "-run",
+        "Test(ColdS01Boolean083AdmissionWholeWriter|VisualProbeWriter|CrotasActualEntranceDeath)",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "seconds": 87.70866990089417,
+      "log": "/tmp/d1-s01-boolean083/evidence/race083a.log",
+      "sha256": "1f90ed495623b093b69e360de3331d4a0093b257cdff1373395c814df4bc7cb7"
+    },
+    {
+      "step": "staticcheck",
+      "command": [
+        "/home/nickgregory/.cache/go-build/75/754ae9c0a4a235b017a64858b0294b30854c885ff23f739c7a1a57f619c90a6c-d/staticcheck",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "seconds": 59.84591507911682,
+      "log": "/tmp/d1-s01-boolean083/evidence/staticcheck083a.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "step": "build",
+      "command": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/tmp/d1-s01-boolean083/evidence/server083a",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit": 0,
+      "seconds": 3.3709280490875244,
+      "log": "/tmp/d1-s01-boolean083/evidence/build083a.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "binary_sha256": "b47923c4193c4609bf7b50b012f3712abaf08b8491b8ef243b0f832e60b40ed3",
+  "staticcheck": "0.8.1",
+  "parent_failed_focused_sha256": "bec2a069ebff2a68ab5f837d6c9ea5ed4e3f8da56de7b045a846b3f6d4cfb235",
+  "amendment": "Only test canonicalizes original nil after removing sole appended variable; canonical publisher generation digest literal updated.",
+  "limits": [
+    "Offline helper/admission/wholewriter only; no native/field result."
+  ]
+}

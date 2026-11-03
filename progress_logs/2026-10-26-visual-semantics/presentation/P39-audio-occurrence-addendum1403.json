@@ -1,0 +1,476 @@
+{
+  "id": "P39-audio-occurrence-addendum1403",
+  "created_unix": 1793626411.855513,
+  "prior": "P39-Source225-queued-origin-result1392",
+  "status": "recorded_expected_media885_association_supported_Source_causality_unverified",
+  "canonical": "presentation::SequenceSensorState.Source",
+  "field_id": 225,
+  "Source_field_writes": 0,
+  "grade_requested": false,
+  "scope": "Finite offline method comparison on the original closed1383 PCM. The1392 native queued-origin proof is unchanged; no new runtime or field treatment.",
+  "method": {
+    "description": "Stationary-noise-whitened normalized waveform cross-correlation; channel-specific and mono; full-reference valid-lag comparisons plus four-quarter support.",
+    "parameters": {
+      "sample_rate": 12000,
+      "playback_rates": [
+        0.995,
+        1.0,
+        1.005
+      ],
+      "PSD": "actual1383 medianWelch2048, Gaussian3bins, relativefloor0.001; fixed across all cases",
+      "peak_threshold": 0.1,
+      "quarter_threshold": 0.05,
+      "quarters_required": 3,
+      "candidate_peaks_per_channel_template": 3,
+      "offset_seconds": 2.25
+    },
+    "frozen_method_functions_equal": true,
+    "fixed_thresholds_equal": true,
+    "initial_contaminated_controls": "1398 original source/result/WAVs retained unchanged. Its purported shuffled/unrelated negatives reused actual1383, which contains885; those are not valid whole-query nulls.1400 explicitly adds separate true temporal/null controls without changing any detector function or threshold.",
+    "threshold_limit": "Empirical predeclared rule on these fixtures; no calibrated false-alarm probability or universal recall."
+  },
+  "sensitivity": {
+    "positive_count": 6,
+    "positive_detected": 6,
+    "positives": [
+      {
+        "name": "CLEAN877_minus11",
+        "correct_detection": true,
+        "best_correct": {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 0,
+          "offset_seconds": 2.25,
+          "correlation": 0.9999999686178331,
+          "absolute_score": 0.9999999686178331,
+          "quarter_scores": [
+            0.9999999901984596,
+            0.9999999504559942,
+            0.999999837918114,
+            0.9999825593934558
+          ],
+          "passes_rule": true
+        }
+      },
+      {
+        "name": "MIX877_minus11",
+        "correct_detection": true,
+        "best_correct": {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.25,
+          "correlation": 0.43032334066407735,
+          "absolute_score": 0.43032334066407735,
+          "quarter_scores": [
+            0.7056988744673924,
+            0.40766606468083993,
+            0.2011253796554792,
+            0.0155188520235163
+          ],
+          "passes_rule": true
+        }
+      },
+      {
+        "name": "MIX877_minus17",
+        "correct_detection": true,
+        "best_correct": {
+          "reference": "877433003",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.25,
+          "correlation": 0.23202047266147127,
+          "absolute_score": 0.23202047266147127,
+          "quarter_scores": [
+            0.44450859333270615,
+            0.22193306975665095,
+            0.10251363455226382,
+            0.006673801132843324
+          ],
+          "passes_rule": true
+        }
+      },
+      {
+        "name": "MIX576_minus11",
+        "correct_detection": true,
+        "best_correct": {
+          "reference": "576847367",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.25,
+          "correlation": 0.3915547207252179,
+          "absolute_score": 0.3915547207252179,
+          "quarter_scores": [
+            0.6381593707112899,
+            0.46330504191410077,
+            0.1157500418679495,
+            0.00926648703838329
+          ],
+          "passes_rule": true
+        }
+      },
+      {
+        "name": "MIX885_minus11",
+        "correct_detection": true,
+        "best_correct": {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.25,
+          "correlation": 0.481649678271681,
+          "absolute_score": 0.481649678271681,
+          "quarter_scores": [
+            0.7428058210983595,
+            0.39107066079618197,
+            0.3712503510496798,
+            0.06035477273358909
+          ],
+          "passes_rule": true
+        }
+      },
+      {
+        "name": "MIX877_minus11_rate0995",
+        "correct_detection": true,
+        "best_correct": {
+          "reference": "877433003",
+          "playback_rate": 0.995,
+          "query_channel": 2,
+          "reference_channel": 2,
+          "offset_seconds": 2.25,
+          "correlation": 0.4325223890926128,
+          "absolute_score": 0.4325223890926128,
+          "quarter_scores": [
+            0.7120535559808728,
+            0.3932886080275748,
+            0.19614306006397597,
+            0.018183565402508275
+          ],
+          "passes_rule": true
+        }
+      }
+    ],
+    "negative_count": 3,
+    "negative_passing": 0,
+    "negatives": [
+      {
+        "name": "NEGATIVE_time_shuffled_actual1383",
+        "strongest": {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 6.0045,
+          "correlation": 0.09313081741278394,
+          "absolute_score": 0.09313081741278394,
+          "quarter_scores": [
+            0.2002804869049132,
+            -0.005274918035758419,
+            -0.009113308635589613,
+            0.001838272057843763
+          ],
+          "passes_rule": false
+        },
+        "passing": 0
+      },
+      {
+        "name": "NEGATIVE_unrelated_only107dc991",
+        "strongest": {
+          "reference": "576847367",
+          "playback_rate": 1.0,
+          "query_channel": 0,
+          "reference_channel": 0,
+          "offset_seconds": 7.685083333333333,
+          "correlation": -0.009254726588642744,
+          "absolute_score": 0.009254726588642744,
+          "quarter_scores": [
+            0.010574116284991126,
+            0.015355240161174889,
+            -0.0007069822811079665,
+            -0.0072210211262872335
+          ],
+          "passes_rule": false
+        },
+        "passing": 0
+      },
+      {
+        "name": "NEGATIVE_shuffled877_into_shuffled_actual",
+        "strongest": {
+          "reference": "885424416",
+          "playback_rate": 1.0,
+          "query_channel": 1,
+          "reference_channel": 0,
+          "offset_seconds": 6.0045,
+          "correlation": 0.08940423551856864,
+          "absolute_score": 0.08940423551856864,
+          "quarter_scores": [
+            0.18433894119409575,
+            -0.006962311439762553,
+            -0.008939158292627654,
+            0.0018346595664345785
+          ],
+          "passes_rule": false
+        },
+        "passing": 0
+      }
+    ],
+    "same_input_old_method": "On the exact newMIX877\u221211 and\u221217 PCM, the old landmark path produced at most one unrelated-offset landmark and no distributed injected match; new method detects the correct877 at2.25s. This is a same-input sensitivity improvement, not merely different captures.",
+    "synthetic_limits": "Derived additive controls only. \u221211/\u221217dB and0.995rate tests are not measurements of actual authored/bus/spatial gain or actual playback rate."
+  },
+  "actual_occurrence": {
+    "PCM_sha256": "5acbb8f5feeba696979586ba966cfdec43b400adc31baff23d154ca589863e1c",
+    "reference": "885424416.wav",
+    "reference_sha256": "03fbb55f2e227c0b5395ba5dc4253d6f5e5d681a73c02306dba35a4cf5c24d25",
+    "reference_sample_zero_offset_seconds": 2.5045,
+    "rate": 1.0,
+    "strongest": {
+      "reference": "885424416",
+      "playback_rate": 1.0,
+      "query_channel": 1,
+      "reference_channel": 1,
+      "offset_seconds": 2.5045,
+      "correlation": 0.4358000486395791,
+      "absolute_score": 0.4358000486395791,
+      "quarter_scores": [
+        0.5145672964851202,
+        0.39837536089311054,
+        0.5545879155234359,
+        0.09936705292791882
+      ],
+      "passes_rule": true
+    },
+    "channel_scope": "Right physical channel strongly supports the candidate, mono also supports; left is weak. R\u2192R andR\u2192L are not independent physical-channel evidence.",
+    "unwhitened_fixed_lag": [
+      {
+        "channel": 0,
+        "full_correlation": 0.027776437321645295,
+        "quarter_correlations": [
+          0.004025990220290227,
+          0.1044003165159011,
+          0.06514119488186242,
+          0.005652835385627867
+        ]
+      },
+      {
+        "channel": 1,
+        "full_correlation": 0.5163327661979381,
+        "quarter_correlations": [
+          0.575327994539816,
+          0.5216700217925738,
+          0.6247952644172899,
+          0.14983192129545111
+        ]
+      },
+      {
+        "channel": 2,
+        "full_correlation": 0.3609375576978827,
+        "quarter_correlations": [
+          0.49928462964840714,
+          0.443811585046526,
+          0.40431868298937845,
+          0.06792429692008212
+        ]
+      }
+    ],
+    "complete_alternative_candidates": [
+      {
+        "reference": "576847367",
+        "channel": "R/R",
+        "rate": 1,
+        "strongest_absolute_score": 0.04304778695612342,
+        "offset_seconds": 5.2861666666666665
+      },
+      {
+        "reference": "877433003",
+        "channel": "R/R",
+        "rate": 1,
+        "strongest_absolute_score": 0.06478147815507165,
+        "offset_seconds": 3.8385833333333332
+      },
+      {
+        "reference": "885424416",
+        "channel": "R/R",
+        "rate": 1,
+        "strongest_absolute_score": 0.4358000486395791,
+        "offset_seconds": 2.5045
+      }
+    ],
+    "common_segments": [
+      {
+        "other_reference": "576847367",
+        "chosen_quarter": 1,
+        "strongest_absolute_score": 0.038381037867944084,
+        "offset_seconds": 0.050166666666666665,
+        "chosen_channel": 2,
+        "other_channel": 1
+      },
+      {
+        "other_reference": "576847367",
+        "chosen_quarter": 2,
+        "strongest_absolute_score": 0.28183702199806643,
+        "offset_seconds": 9.610333333333333,
+        "chosen_channel": 2,
+        "other_channel": 0
+      },
+      {
+        "other_reference": "576847367",
+        "chosen_quarter": 3,
+        "strongest_absolute_score": 0.2146143439244517,
+        "offset_seconds": 4.002833333333333,
+        "chosen_channel": 2,
+        "other_channel": 1
+      },
+      {
+        "other_reference": "576847367",
+        "chosen_quarter": 4,
+        "strongest_absolute_score": 0.35156807046999516,
+        "offset_seconds": 7.395083333333333,
+        "chosen_channel": 2,
+        "other_channel": 0
+      },
+      {
+        "other_reference": "877433003",
+        "chosen_quarter": 1,
+        "strongest_absolute_score": 0.05868837849301298,
+        "offset_seconds": 0.034833333333333334,
+        "chosen_channel": 2,
+        "other_channel": 0
+      },
+      {
+        "other_reference": "877433003",
+        "chosen_quarter": 2,
+        "strongest_absolute_score": 0.18704240130955777,
+        "offset_seconds": 2.0581666666666667,
+        "chosen_channel": 1,
+        "other_channel": 2
+      },
+      {
+        "other_reference": "877433003",
+        "chosen_quarter": 3,
+        "strongest_absolute_score": 0.2518913952905163,
+        "offset_seconds": 5.450333333333333,
+        "chosen_channel": 1,
+        "other_channel": 0
+      },
+      {
+        "other_reference": "877433003",
+        "chosen_quarter": 4,
+        "strongest_absolute_score": 0.19574767304549454,
+        "offset_seconds": 8.842583333333334,
+        "chosen_channel": 0,
+        "other_channel": 0
+      }
+    ],
+    "common_segment_limit": "Variants share some middle/tail fragments at other offsets.885 first-quarter matches the actual strongly but has only.059/.038 maximal common-quarter correlation to the other two; the full contiguous885 alignment is much stronger than alternate complete candidates. This supports the885 arrangement, not a claim every final sample played audibly.",
+    "raw_excerpt": {
+      "first_sample_48k": 120216,
+      "samples": 651298,
+      "path": "/run/user/1000/d1-source-audio1401/ACTUAL-excerpt-885candidate1401.wav",
+      "PCM_sha256": "4b06f6487a43bc7820a1c3845d7a892617c4faff3c6a3600d333446fccb1e577",
+      "limit": "Exact raw selected samples; no physical audio-onset wall-clock calibration or Source causality."
+    },
+    "plot": "P39-audio-alignment-full1402.png; full lag curves. Original strided1401 figure is preserved remotely but undersamples the narrow peak and is not the review figure."
+  },
+  "chronology": {
+    "recorder_launch_log": 1793622311.762763,
+    "recorder_ready_log": 1793622312.3634434,
+    "reference_zero_if_capture_origin_within_setup_logs": [
+      1793622314.267263,
+      1793622314.8679433
+    ],
+    "reference_end_if_capture_origin_within_setup_logs": [
+      1793622327.8359714,
+      1793622328.4366517
+    ],
+    "native_last_no_target_sample": [
+      1793622314.214699,
+      1793622314.2470138
+    ],
+    "native_first_new_ID944_sample": [
+      1793622315.010866,
+      1793622315.0546987
+    ],
+    "native_last_qualified_target_sample": [
+      1793622323.9579732,
+      1793622324.012433
+    ],
+    "native_later_no_target_sample": [
+      1793622328.2040474,
+      1793622328.2430027
+    ],
+    "limit": "The software setup logs and reference-zero alignment are compatible with native submission chronology, not a calibrated ADC/media sample-zero wall-clock interval, onset time or physical latency measurement."
+  },
+  "native_linkage": "Reuse1392 exact new SDKID944/event445ab4f9/descriptor809d99ce/full record+voice generations, type2/link\u22121 pack and submitted vectors equal to initializedSource104, measured listener distance7.39. Other controllers might submit the same event/media; this is a bounded natural association, not exclusive attribution.",
+  "limits": [
+    "No Source104/null contrast or Source causal promotion; no claim changing Source changed pan, gain, perceived position or whether playback occurred.",
+    "No audible silence/no-effect/absence inference from a failed matcher. The earlier1388 landmark failure remains a correct result for that method, now supplemented by stronger waveform identification.",
+    "No full-tail, completed-playback, continuously held record or continuous generation/lifetime claim. Mix and weaker final-quarter support remain explicit.",
+    "No new emulator boot, controller action, Source/Marker/StartTick mutation, game-source edit, broad audio census or framework."
+  ],
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-Source225-queued-origin-result1392.json",
+      "bytes": 9998,
+      "sha256": "b666a6b3e1eda36282e86aa91f37c7891e9530898ccc2d7beadd3180fac76f68"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-native-selected1390.json",
+      "bytes": 118263,
+      "sha256": "97484872f3ae2bb00ed43e427744873bd3dfea7e3a127d822ec5dd3be2a1e12f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-audio-whitened-comparison1398.py",
+      "bytes": 9442,
+      "sha256": "3a6534e2569d8ccc07fb74c322bcfc5ceb919cc3bd33d6a77a34da8bcd985d8b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-audio-whitened-comparison1400.py",
+      "bytes": 10480,
+      "sha256": "6e0227646442c9440a43e7ee8bac2010b8c8492635a5dbb5e42de8d17feb21a5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-audio-alignment-check1401.py",
+      "bytes": 7345,
+      "sha256": "c6c701308a72558f18ebbc93d4eaea28eff11b652be5ba5a0358652bc7ada8c9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-audio-comparison1398.json",
+      "bytes": 67581,
+      "sha256": "8074bfbaecafd3e78cf44f8bea8b72e5f31593fb460a7f25dc4fd96976c207ea"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-audio-comparison1400.json",
+      "bytes": 80819,
+      "sha256": "c098a33ed24344431c50ed75f9ad06b3eb7f9f398ad11e5270e8aae457a962c3"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-audio-alignment1401.json",
+      "bytes": 5446,
+      "sha256": "5d91795deeaab29f245e1a39e1eff7741b42b47826ae06ba9c8315a4144a1b14"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-audio-alignment-full1402.png",
+      "bytes": 69666,
+      "sha256": "25890ca8ec9344b3bfe5fd3ae24b041a581d26e2b570dd9371b656a5dcdfec3c"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-same-mix-landmark1402.json",
+      "bytes": 3622,
+      "sha256": "84b21e48cea30f1a72a8a8f37d2a127b79a55d13d75188f09f9dab29094a5b96"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-audio-landmarks1388.json",
+      "bytes": 4763,
+      "sha256": "319406f97c3d8cb1b55141862c5b3620c9efd6ee69cba6dfacb65de3bfc4183b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-window-selected1392.json",
+      "bytes": 12795,
+      "sha256": "5751555ac5bc4eb9ccbc16c216b309c28bf180e30c6d03c7f11c07bb34996bdb"
+    }
+  ]
+}

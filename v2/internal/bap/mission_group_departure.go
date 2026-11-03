@@ -35,7 +35,7 @@ func (s *Session) retireMissionGroupStreamLocked(core *selectedAccountCore) bool
 	room.state.Slots[slot].DisconnectReason = resourcePointer(towerDisconnectRemoved)
 	room.state.Members = append([]bubbleMember(nil), room.state.Members...)
 	for index := range room.state.Members {
-		room.state.Members[index].Count &^= bit
+		room.state.Members[index].Unknown20 &^= bit
 		room.state.Members[index].GroupStates[slot] = 0
 	}
 	room.releaseDepartedReservation(slot)

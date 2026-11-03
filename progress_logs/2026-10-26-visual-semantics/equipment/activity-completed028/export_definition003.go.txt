@@ -1,0 +1,32 @@
+package main
+
+import (
+ "context"
+ "crypto/sha256"
+ "encoding/json"
+ "fmt"
+ "os"
+ "strings"
+
+ "github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+func main() {
+ definition := game.EyeGateLordDefinition()
+ const original = `var gates = ["gate-pocket", "gate-01", "gate-02", "gate-03", "gate-05", "gate-06"];`
+ const retained = `var gates = ["gate-pocket", "gate-01", "gate-03", "gate-06"];`
+ if strings.Count(definition.Source, original) != 1 { panic("reviewed six-gate source identity missing") }
+ definition.Source = strings.Replace(definition.Source, original, retained, 1)
+ definition.ActivityHash = 0xcaa57e4e
+ instance, err := game.OpenDefinition(context.Background(), "definition-export028", "generated-destination/generated-destination:titan-light8", definition, nil)
+ if err != nil { panic(err) }
+ snapshot := instance.Snapshot()
+ matches := snapshot.ScriptHash == "93870f60e443457f3aebbff3fa98b8fa8ff1e5b03be232d2261702a584a633e0" && snapshot.DefinitionHash == "9bdb168e7070fd94c011e232e49626d6925c542fe96779addf33cdf058a66508"
+ if os.Getenv("D1_EXPORT_OLD190_REQUIRE_MATCH") == "1" && !matches { panic("retained source cannot reproduce the reviewed old definition") }
+ raw, err := json.MarshalIndent(definition, "", "  ")
+ if err != nil { panic(err) }
+ raw = append(raw, '\n')
+ if err := os.WriteFile(os.Getenv("D1_EXPORT_OLD190_OUTPUT"), raw, 0600); err != nil { panic(err) }
+ result := map[string]any{"ScriptHash":snapshot.ScriptHash,"DefinitionHash":snapshot.DefinitionHash,"matches_reviewed_old190":matches,"source_bytes":len(definition.Source),"definition_bytes":len(raw),"definition_sha256":fmt.Sprintf("%x",sha256.Sum256(raw)),"dispatched_events":0}
+ encoded, err := json.Marshal(result); if err != nil { panic(err) };fmt.Println(string(encoded))
+}

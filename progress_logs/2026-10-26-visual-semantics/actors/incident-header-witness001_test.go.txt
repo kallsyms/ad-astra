@@ -1,0 +1,113 @@
+// Read retained incident fixtures through current production decoders.
+package bap
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"testing"
+)
+
+func TestIncidentHeaderSourceWitness001(t *testing.T) {
+	path := os.Getenv("D1_INCIDENT_HEADER_WITNESS001")
+	if path == "" {
+		t.Fatal("exclusive offline output path required")
+	}
+	file, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	output := json.NewEncoder(file)
+	emit := func(row map[string]any, header SensorIncidentHeader) {
+		t.Helper()
+		var writer SchemaBitWriter
+		if err := header.write(&writer); err != nil {
+			t.Fatal(err)
+		}
+		row["header"] = header
+		row["header_hex"], row["header_bits"] = hex.EncodeToString(writer.Bytes()), writer.BitLen()
+		row["runtime_access"], row["serving_mutation"] = false, false
+		if err := output.Encode(row); err != nil {
+			t.Fatal(err)
+		}
+	}
+	combatPath := "testdata/combat-actor-reports.json"
+	data, err := os.ReadFile(combatPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var combat []struct {
+		Frame   int
+		Events  []uint16
+		Payload string `json:"payload_hex"`
+		Source  string
+	}
+	if err := json.Unmarshal(data, &combat); err != nil {
+		t.Fatal(err)
+	}
+	for index, row := range combat {
+		payload, err := hex.DecodeString(row.Payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		report, err := DecodeCombatIncident(StoryIncident{Events: row.Events, Payload: payload})
+		if err != nil {
+			t.Fatal(err)
+		}
+		schemas := make([]string, len(report.CompatibleTails))
+		for i, tail := range report.CompatibleTails {
+			schemas[i] = fmt.Sprintf("%08x", tail.Schema)
+		}
+		emit(map[string]any{"kind": "combat", "fixture": combatPath, "fixture_sha256": fmt.Sprintf("%x", sha256.Sum256(data)),
+			"fixture_row": index, "frame": row.Frame, "events": row.Events, "payload_hex": row.Payload,
+			"source": row.Source, "compatible_tail_schemas": schemas}, report.Context.Header)
+	}
+	ghostPath := "testdata/dark-within-paired-ghost.json"
+	ghostData, err := os.ReadFile(ghostPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fixture := darkWithinPairedGhostBodies(t)
+	for index, row := range fixture.Rows[:2] {
+		body, err := hex.DecodeString(row.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		incident, err := DecodeStoryIncident(body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		report, err := DecodeGhostInteractionReport(incident)
+		if err != nil {
+			t.Fatal(err)
+		}
+		result := map[string]any{"kind": "ghost", "fixture": ghostPath, "fixture_sha256": fmt.Sprintf("%x", sha256.Sum256(ghostData)),
+			"fixture_row": index, "frame": row.Frame, "events": incident.Events, "payload_hex": hex.EncodeToString(incident.Payload),
+			"source_sha256": fixture.SourceSHA, "owned_by_subject": report.ownedBy(report.Header.Subject.Key),
+			"wrong_character_accepted": report.ownedBy(report.Header.Subject.Key ^ 1)}
+		if report.Player != nil {
+			result["player"] = report.Player
+			interaction, err := DecodeInteractionIncident(incident)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if interaction.Header != report.Header || interaction.Player != *report.Player {
+				t.Fatal("interaction wrapper changed the common incident identity")
+			}
+			result["interaction_target"] = interaction.Target
+		}
+		changed := report
+		changed.Header.Subject.Kind = 0
+		result["non_character_subject_accepted"] = changed.ownedBy(report.Header.Subject.Key)
+		emit(result, report.Header)
+	}
+	if len(combat) != 7 {
+		t.Fatal("retained combat fixture population changed")
+	}
+	if err := file.Sync(); err != nil {
+		t.Fatal(err)
+	}
+}

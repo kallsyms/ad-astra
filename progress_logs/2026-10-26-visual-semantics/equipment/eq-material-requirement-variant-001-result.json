@@ -1,0 +1,52 @@
+{
+  "experiment_id": "eq-material-requirement-variant-001",
+  "canonical_case_requested": "equipment.native.talent.material_requirement_variant",
+  "source_ids": [
+    "sym_6fdf5d82988e1dbe753e514b"
+  ],
+  "result": "not_run_field_control_initial_native_cost_gate_unqualified",
+  "claim": "Source bounds, cost-set mapping, exact XP prerequisite and the private handler build were qualified. The native cost panel was not established. No MaterialVariant request or field publication occurred, so this run neither verifies nor disproves its visible effect.",
+  "source_evidence": [
+    "re-material-requirement-variant-001/installed-source-qualified.json",
+    "re-material-requirement-variant-001/xp-prerequisite-source.json",
+    "re-material-requirement-variant-001/build-receipt.json"
+  ],
+  "private_build": {
+    "focused_tests_passed": 13,
+    "binary_sha256": "6d088618883d08bfb2dc46a6e4f783846462620168574940d54e759bc7df0528",
+    "old_source_and_binary_preserved": true
+  },
+  "preparation": "A new isolated DB clone held the original item/grid/nodes/rolls and changed only Unwilling XP[0] from 0 to the exact native rank-4 threshold 12138 before boot. No item grant, node purchase or earned XP claim.",
+  "native_setup": "Owned display stale-lock failure was preserved and recovered before real game initialization. The fresh runtime used the exact custom RPCS3/game, Vulkan, LLVM PPU/SPU and selected Backend: Null. Actual title, roster, Titan selection, Orbit, Character and Unwilling hover were visible.",
+  "first_divergence": {
+    "before_step": 1,
+    "before": "Character menu visible immediately after Start pulse",
+    "after_step": 2,
+    "after": "Orbit visible after the following wait, before any stick/second button; same continuous flow client remains alive",
+    "declared_wait_seconds": 3,
+    "frame_mtime_delta_seconds": 3.764991521835327
+  },
+  "no_field_publication": {
+    "material_domain_requests": 0,
+    "material_runtime_writes": 0,
+    "only_private_request": "Read-only equipment_item inspect, with DB commit and inventory publication both false."
+  },
+  "limits": [
+    "The continuous flow reaches Character immediately after Start, then returns to Orbit after the following 3-second wait with the same pad client and before another controller input. This is an unresolved setup/control boundary.",
+    "The bounded original-traffic comparison shows only ordinary heartbeat traffic in the exact interval and the same completions in a prior accepted stable menu interval. No distinct server resource or lifecycle trigger is observed; guest button edges are not recorded.",
+    "No paid purchase, material sufficiency, persistence, randomization distribution, cosmetic effect or all-grid meaning is claimed."
+  ],
+  "evidence": {
+    "NAS": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-006/material-requirement-001",
+    "files_verified": 138,
+    "original_pngs": 54,
+    "bytes": 31858789,
+    "manifest_sha256": "f945d84f2d6c2be5a2d16534ad123897f3d53dc1d5d94df6d833d288ab7c655b",
+    "failures": [],
+    "mode": "files0444/directories0555"
+  },
+  "tape_index": "re-material-requirement-variant-001/original-tape-index.json",
+  "traffic_comparison": "re-material-requirement-variant-001/server-traffic-comparison.json",
+  "restoration": "Both owned containers stopped. Original DB 7080bb56\u2026, profile d78e67d4\u2026/Cubeb, server launcher eeaf8c70\u2026 and original expired private request restored; closed case DB/logs retained on the owned host.",
+  "next": "Root approved one separate bounded observer check of a configured 0.08-second Start pulse and 5-second wait. No emulator rebuild or duration sweep."
+}

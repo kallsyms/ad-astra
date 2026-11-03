@@ -1,0 +1,165 @@
+{
+  "id": "infrastructure.resume_handoff297",
+  "created_utc": "2026-10-31T21:46:18.212526+00:00",
+  "accepted_checkpoint": 297,
+  "root_review_statuses": {
+    "verified-causal": 149,
+    "verified-observational": 117,
+    "inconclusive": 31
+  },
+  "priorities": "infrastructure/next-consumer-priorities-297.json",
+  "runtime_and_lease_authority": "../resume-handoff-current.json",
+  "new_reviewed_results": [
+    {
+      "root_review": 287,
+      "review_id": "root-initial-insertion-producer031",
+      "status": "verified-observational",
+      "case_ids": [
+        "environment::ENV.FIELD.ActivityGlobalDefinition.InitialInsertion"
+      ],
+      "covered_source_ids": [
+        "sym_62d341ece966c96f399694aa"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-297.jsonl#line287"
+    },
+    {
+      "root_review": 288,
+      "review_id": "root-presentation-exact-parents016",
+      "status": "verified-observational",
+      "case_ids": [
+        "presentation::PlayerObjectiveState.Waypoints",
+        "presentation::PlayerObjectiveState.Timer",
+        "presentation::ActivityScoreboard.Players"
+      ],
+      "covered_source_ids": [
+        "sym_7542c6788fb0f7372e48d820",
+        "sym_a11f21d4ab28d6e2667d1ec0",
+        "sym_65cf645a2b2363e7b75619a2"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-297.jsonl#line288"
+    },
+    {
+      "root_review": 289,
+      "review_id": "root-presentation-statistics-parent016",
+      "status": "verified-causal",
+      "case_ids": [
+        "presentation::ActivityScoreboardPlayer.Statistics"
+      ],
+      "covered_source_ids": [
+        "sym_581c5d267d4927128c20c418"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-297.jsonl#line289"
+    },
+    {
+      "root_review": 290,
+      "review_id": "root-gameplay-initial-pause-source032",
+      "status": "verified-observational",
+      "case_ids": [
+        "environment::ENV.FIELD.ActivityGlobalDefinition.GameplayClockInitiallyPaused"
+      ],
+      "covered_source_ids": [
+        "sym_af90cb1aba720305ea98a7c8"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-297.jsonl#line290"
+    },
+    {
+      "root_review": 291,
+      "review_id": "root-interaction-target-retained002",
+      "status": "verified-observational",
+      "case_ids": [
+        "actors::go.bap.InteractionIncident.Target"
+      ],
+      "covered_source_ids": [
+        "sym_b417109234d0ffeefaa85d2d"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-297.jsonl#line291"
+    },
+    {
+      "root_review": 292,
+      "review_id": "root-initial-statistics-policy033",
+      "status": "verified-observational",
+      "case_ids": [
+        "environment::ENV.FIELD.ActivityGlobalDefinition.HasGameplayStatistics"
+      ],
+      "covered_source_ids": [
+        "sym_2402865ff953a3bab7ea58e5"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-297.jsonl#line292"
+    },
+    {
+      "root_review": 293,
+      "review_id": "root-collectible-target-retained003",
+      "status": "verified-observational",
+      "case_ids": [
+        "actors::go.bap.CollectibleIncident.Target"
+      ],
+      "covered_source_ids": [
+        "sym_1ccc8e6196f385c3a85e1bff"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-297.jsonl#line293"
+    },
+    {
+      "root_review": 294,
+      "review_id": "root-instance-time-producer034",
+      "status": "verified-observational",
+      "case_ids": [
+        "environment::ENV.FIELD.ActivityGlobalInputs.InstanceTime"
+      ],
+      "covered_source_ids": [
+        "sym_d1b6cbd46eb4fa634cd4b3de"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-297.jsonl#line294"
+    },
+    {
+      "root_review": 295,
+      "review_id": "root-collectible-position-retained004",
+      "status": "verified-observational",
+      "case_ids": [
+        "actors::go.bap.CollectibleIncident.Position"
+      ],
+      "covered_source_ids": [
+        "sym_b924d4e50949dc8e302a3be2"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-297.jsonl#line295"
+    },
+    {
+      "root_review": 296,
+      "review_id": "root-keyed-real-exact-carriers035",
+      "status": "verified-observational",
+      "case_ids": [
+        "environment::ENV.FIELD.GlobalActivityState.Variables",
+        "environment::ENV.FIELD.ActivityVariable.Key",
+        "environment::ENV.FIELD.ActivityVariable.Value",
+        "environment::ENV.FIELD.ActivityVariableValue.Schema"
+      ],
+      "covered_source_ids": [
+        "sym_f851d506df7f9d2b920f5035",
+        "sym_bcfefd9cc43ffdd71d00fc2f",
+        "sym_b6a70200e620373eed72fcc2",
+        "sym_1d9b439dfcc0671bfb27ee5a"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-297.jsonl#line296"
+    },
+    {
+      "root_review": 297,
+      "review_id": "root-collectible-map-retained005",
+      "status": "verified-observational",
+      "case_ids": [
+        "actors::go.bap.CollectibleIncident.MapBubble"
+      ],
+      "covered_source_ids": [
+        "sym_528f5f699cb3392f0afc5cce"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-297.jsonl#line297"
+    }
+  ],
+  "limits": [
+    "One scoped witness establishes a bounded name; unknown coeffects/all values are not automatically required extra trials.",
+    "103/338 primary IDs and354/8599 Go declarations are separate scoped units, not whole-audit completion.",
+    "Three refusal Reason source contracts and104 synthetic numeric candidate scope changes have no visual/status/value-name acceptance.",
+    "Three collectible child repairs reuse exact existing sourceIDs; broader claim-context policy remains not-run.",
+    "Earlier failures, active generic origin followups, named gaps and distinct recipients/contexts remain operational.",
+    "Prior causal identity/Music scopes and original source-review strengths remain unchanged; intentional replacement still requires explicit supersession.",
+    "Current production0196 changes, no runtime probe/media rehash, and no full-Go CI are claimed by this inventory snapshot."
+  ]
+}

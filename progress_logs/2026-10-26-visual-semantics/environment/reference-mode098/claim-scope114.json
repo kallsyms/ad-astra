@@ -1,0 +1,60 @@
+{
+  "status": "current claim-scope proposal; no source, grade, owner or master edit",
+  "target": {
+    "case_id": "environment::ENV.FIELD.bubbleReference.Mode",
+    "ast_id": "sym_723b06e4692384f207cf1ead",
+    "owner_row": 55
+  },
+  "proposed_classification": "unknown",
+  "runtime_status": "not-run held",
+  "current_name": "Mode retained; generic selector name, no semantic value names",
+  "proposed_reason": "Opaque signed two-bit WorldReference member at native offset0d. Current production comment explicitly leaves Mode meanings unresolved; the owner case currently borrows a whole-group world/lifecycle claim rather than an exact Mode interpretation.",
+  "proposed_claim": "Representation is signed -1..2 encoded with +1 bias; exact current Mode/native decision meaning is unresolved. Native normalbuilder emits0/1 from a separately unresolved context code. No named visual, player-ready, privacy, room or reset meaning is asserted for this field.",
+  "scope": "Classify the current unnamed semantic question as explicitly unknown for this names audit, without native acceptance. This does not resolve its future native recipient/effect. Ready66 and Source120 retain their separately recovered exact predicates and are not included.",
+  "why_not_new_trial": "A synthetic arbitrary0/1 value sweep would not validate a semantic value name or currently asserted client behavior; there is no such supported assertion to target here. No absence-of-effect inference is used.",
+  "current_source": {
+    "path": "v2/internal/bap/bubble.go",
+    "sha256": "1ba2e7ed03fb0cd142fb5cc96610548f45b69f7fb4b411421b5baf205b945cc3",
+    "fragment": "type bubbleReference struct {\n\tOrdinal int32\n\tHash    uint32\n\tIndex   int32\n\t// The normal native builder derives Kind 0/1 from \"in-public-bubble\".\n\t// Kind -1 and 2, and Mode meanings, remain unresolved. No social or\n\t// join-privacy equivalence is established.\n\tKind, Mode int8\n}\n\nfunc writeBubbleReference(w *SchemaBitWriter, v *bubbleReference) {\n",
+    "fragment_sha256": "8bf8ee8393773466b8b9e4c7bc7fcf2b7282a4d1fd2645d24f511bae7e343ff3"
+  },
+  "prior_current_row": {
+    "id": "ENV.FIELD.bubbleReference.Mode",
+    "source": "v2/internal/bap/bubble.go",
+    "line": 61,
+    "type": "bubbleReference",
+    "field": "Mode",
+    "go_type": "int8",
+    "group": "ENV-G04",
+    "disposition": "visual-candidate",
+    "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+    "encoding_units_null": "u2,+1 bias;-1..2; semantics unresolved",
+    "claim": "Load, crossing, reset and ready state changes may replace visible scene or avatar. Identity/transport scalars have no direct-render claim.",
+    "experiment": "ENV-G04",
+    "runtime_status": "not-run",
+    "consumer_evidence": [
+      "notes/bubble-transitions.md:191",
+      "v2/internal/bap/bubble.go:331 worldMemberReadyAtStage",
+      "v2/internal/bap/world_authority.go:75 readWorldDelta",
+      "native003adf8c uses slice-transition phases",
+      "native00391100 reset machine"
+    ],
+    "ast_id": "sym_723b06e4692384f207cf1ead"
+  },
+  "prior_source_boundaries": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/reference-mode098/native-boundary098.json",
+      "sha256": "e494e79aa8bba3e3cc46bf94efc04a52f5019a981279ccbac30192ee4407ec4f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/reference-mode098/addendum104.json",
+      "sha256": "072e9d21e6d1460002e15eab3fe86fee551703c7c22c5d633e9683e207cddbe8"
+    }
+  ],
+  "limits": [
+    "No unused, no-effect, correct-default, complete-consumer-census or visual verification claim.",
+    "No Mode numeric meanings, rename, enum alias or value promotion.",
+    "No repeated getter/range scan, runtime, Go or Ghidra query.",
+    "NativeN and full frozen IDs/source history remain held. The prior098/104 source findings are not rewritten."
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "status": "source-only",
+  "ELF_SHA256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "windows": [
+    {
+      "path": "null-filter-dispatch-raw001.txt",
+      "start": "0xc11fe0",
+      "end": "0xc12030",
+      "sha256": "4828ffb9ae3d770eb41108e992967c497b73724e70cbeb527d480a704c86eeca"
+    },
+    {
+      "path": "outer-target-dispatch-raw001.txt",
+      "start": "0xc73880",
+      "end": "0xc73978",
+      "sha256": "45aab48cfbb52726067f8ad22dc7b7e6dc5c0335b6c015a4ac28758c9e1265f1"
+    },
+    {
+      "path": "player-variant-nested-raw001.txt",
+      "start": "0xc73b1c",
+      "end": "0xc73b64",
+      "sha256": "f2d93c4ed8afafb0d380839e5148f98e619354b556146b940ba5185f6b47bfe6"
+    },
+    {
+      "path": "player-selector-dispatch-raw001.txt",
+      "start": "0xc0e110",
+      "end": "0xc0e288",
+      "sha256": "a94d78242a4d3026bf5c966136660b868b230d9743c47aadb154bc07ad53438e"
+    }
+  ],
+  "joins": [
+    "00c11fe4 passes receiver+120 to outer iterator; 00c73920/30 reads first word as selected native type.",
+    "00c73b3c/40 reads outer iterator pointer and passes outer+10 to player selector iterator00c0e110.",
+    "00c0e218/22c reads nested pointer first word as selected type. Thus receiver+120 outer and receiver+130 inner are inlined selected-tag words, not host pointers.",
+    "8080065c authority copied to receiver+110, 60hex bytes; type34 at authority+10; outer80800c8f nested type34 at0; empty80800e32 has no fields."
+  ],
+  "readback_guard": {
+    "outer_offset": "0x120",
+    "all_players_outer": "0x80800c8f",
+    "active_inner_offset": "0x130",
+    "all_players_inner": "0x80800e32",
+    "absent_outer": "0xffffffff",
+    "dirty_byte": "0x17c",
+    "held_prefix": "receiver+110..11f (Unknown00/04 and Filter)",
+    "union_payload_limit": "Inactive union storage is not interpreted as held independent fields; preserve all raw bytes, compare active tags only. No arbitrary pointer traversal."
+  },
+  "limits": "Static layout only; applied cache/owner/member/Shielded remain required. Source branches do not establish actual live selection."
+}

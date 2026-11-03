@@ -1,0 +1,30 @@
+{
+  "review_id": "root-actors-capture-sensed-reuse013",
+  "reviewer": "root",
+  "lane": "actors",
+  "case_ids": [
+    "actors::go.bap.ObjectCaptureSense.HoldReset",
+    "actors::go.bap.ObjectCaptureSense.ResetRevision"
+  ],
+  "covered_source_ids": [
+    "sym_2b4968686f3e454af54ba9db",
+    "sym_e7b51d51fdf9860b64057ac8"
+  ],
+  "status": "verified-observational",
+  "acceptance_scope": "Existing qualified Moon Warsat013 client feedback reports applied capture HoldReset/ResetRevision false3\u2192true4\u2192false5 alongside progress/held/released UI. Scoped sensed-field observation, not setter causality.",
+  "evidence": [
+    "actors/capture-sensed-root-independent-review013.json",
+    "infrastructure/capture-sensed-existing-source-join001.json",
+    "actors/capture-reset013-release-manifest.json"
+  ],
+  "independent_review": [
+    "Root rehashed original complete trace and three PNGs; viewed transmitting0, transmitting label absent during hold, transmitting1 after release. Absence is not an explicit displayedzero. Reuses original experiment/root184 rather than a new trial.",
+    "Root independently decoded all12 whole C06 batches and14records in original frames655\u2013690 through pristine native schemas, with full consumption/zero padding. Target25211add:F4:41 appears at656/667/678/681, sequence3/4/5/6. Dynamic8080244d offsets1/4 report false3,true4,false5,false5.",
+    "Root independently verified pristine392B getter block00398248\u2013003983d0 SHAa6148398d23c537eace7982ed2bb29bff9e88da01c3e98b87a795fe863879884 and selected instructions: receiver+31/+38 copy to response+1/+4. Existing native013/root184 guards supply applied-latch/UI context; no new native read.",
+    "Root reviewed current ObjectSenseState.Capture mapping of exactly8080244d Boolean and reset integer into these named sensed fields. Equal-revision authority publication need not equal applied client latch; feedback is not a blind request echo."
+  ],
+  "not_claimed": [
+    "No causal feedback setter, generic Revision/OwnerResetRevision/team/filter effect, comparator-range proof, completion/reward, per-packet screenshot synchronization or all capture recipients.",
+    "No additional experiment count or automatic promotion of adjacent fields/aliases. Earlier authority result scope remains unchanged."
+  ]
+}

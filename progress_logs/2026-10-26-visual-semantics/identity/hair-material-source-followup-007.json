@@ -1,0 +1,81 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "status": "source_only; exact dispatch and instance-cache forwarding proved; final visible material sensitivity unresolved",
+  "case_ids": [
+    "identity.appearance.HairColor[1]",
+    "identity.appearance.HairColor[2]"
+  ],
+  "canonical_source_id": "sym_bb25ac508ef8024caa4f3c2b",
+  "prior_receipt": "hair-material-source-followup-006.json",
+  "historical_limit_resolution": "This addendum closes followup006 class_callbacks.slot_limit with the actual metadata registration/loader. It preserves the prior observation/refusal and does not change any visual status.",
+  "raw_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-hair-final-004",
+  "proof": {
+    "receipt": "metadata-loader-and-palette-drain-030.json",
+    "sha256": "c8817dfc2970df613a7b112cbb50ffa749843d8e2cedef83a0344d9e18e953fc",
+    "windows": 22,
+    "pristine_boot_identical": true,
+    "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c"
+  },
+  "loader_binding": [
+    "Type8080058a/GUID5476f97e has legacy type row012ec1e0 ->01aa9a40. Initializer00294270..27c stores output-global018de468 in typeobject+0c.",
+    "00c27690..c276c8 registers callback OPD018841c0 (code00c27990) for the exact class held by018de468.000f860c preserves callbackr6 and000fa5b0 stores it in the class-indexed handler array.",
+    "00c27990 state1 resolves the passed resource and calls002596a4. Loader reads metadata count+0c and relative+10, then processes each16-byte row at base+relative+20+i*10.",
+    "0019a630 resolves each row class/ordinal via0012acc8 and writes the resolved OPD/adjustment to row+8/+c. These are the actual invoker pair fields."
+  ],
+  "dispatch_fixture": {
+    "source_metadata": "assembled-receiver-extract-025/raw/80aa9a13_ref-8080058a_type-10_subtype-00.bin",
+    "sha256": "ad97ac5ae074a7759ca14aa723792f7558b157b59b04f4e3e2c9c62e3d1a3385",
+    "relative": 16,
+    "records": [
+      {
+        "invoker_slot": "38/3c",
+        "record": 1,
+        "raw_pair_offset": "48/4c",
+        "class": "80801b4f",
+        "ordinal": 5,
+        "registry_opd": "01860648",
+        "code": "0066d028",
+        "meaning": "stores palette handle at matched part record+2c+4*signed_palette_byte8"
+      },
+      {
+        "invoker_slot": "48/4c",
+        "record": 2,
+        "raw_pair_offset": "58/5c",
+        "class": "80801b4f",
+        "ordinal": 6,
+        "registry_opd": "01860650",
+        "code": "0066d2c0",
+        "meaning": "clears the same per-part/category override toffffffff"
+      }
+    ],
+    "actual_callers": "004c5be8 uses00292fa0 slot38 setter.004c5aac uses0096b8b0 slot48 clearer.",
+    "limit": "Original metadata bytes, native loader arithmetic and separately bound registry prove this exact mapping. No post-load live pair or universal method ordering is claimed."
+  },
+  "per_part_cache": {
+    "source": "0066e060..0066e204",
+    "meaning": "Validates category against native5cd998, resolves the supplied part reference, matches the exact part in36-byte records starting+24/count+20, and returns the stored palette at record+2c+4*category orffffffff.",
+    "forwarding": "0066e208..0066e3a4 reads authored model-source count+14, caps it at4, calls0066e060 for each category, and copies handles to instance+5c+4*i (count+6c).0066c630 calls this at0066c84c; ordinary construction00647d2c and asynchronous00e7f04c use0066c630.",
+    "limit": "This is a concrete instance-cache consumer. Final material/program use and a visible sensitive mesh section remain unproved; matching offsets in unrelated objects are not aliases."
+  },
+  "part_interface_boundaries": {
+    "already_qualified": "Both authored hairstyle1 parts export9854a24d/interface80801a61 through nativeclass80801b79 and metadata80aa3d4c.",
+    "default_getter": "Loader mapping makes interface slot38 the class method4/0066cad8 ->006dad00. It returns default resource handles; it is not the palette application setter.",
+    "three_slot_write": "Class method5/0066cb5c writes three fields at this+10+4*i. Those0..2 controls are not equated to the five category palette overrides or public HairColor channels.",
+    "state_callback": "Class method6/0066cba0 writes byte+20 and follows parent-relative links+0c before006776fc; the parent helper updates state. No final palette/material effect inferred."
+  },
+  "query": {
+    "file": "palette-drain-query-029.txt",
+    "sha256": "234d56dfe2e46c1af2b9927ed08038bcb6f5e7e579871bafe0e8f5faed28972f",
+    "scope": "Eight bounded read-only/noanalysis/max2CPU decompiles; exited0 and query.lock released.",
+    "limits": "Most functions stop at register-save helpers; raw code windows are authoritative.0066bd80 had no existing function; none was created."
+  },
+  "runtime": {
+    "new_run": false,
+    "redundant_equipment_piggyback": "canceled after exact loader mapping recovered; equipment acknowledged no added read/hold/route/boot",
+    "prior_refusal": "Actor v003 signed-bank refusal remains unchanged. v004 correction/fixtures remain offline; no absence or unsupportedness inference."
+  },
+  "next_required": "Follow the exact specialized instance cache into draw/material processing and bind a supported style/part to a sensitive surface. Do not repeat prior insensitive HairColor1/2 contrast or assume authored cloth/scalp names prove final visible use.",
+  "visual_status": "Both canonical HairColor1/2 cases remain scoped inconclusive/pending. No wrapper, equipment-channel or generic-interface promotion."
+}

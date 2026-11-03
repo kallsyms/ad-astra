@@ -1,0 +1,63 @@
+{
+  "trial": "environment/trial-001",
+  "host": "epyc2",
+  "source_head": "321cf163fb99358d50f82d9c91bd3ecb969d6843",
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "server_sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+  "custom_rpcs3_sha256": "1f2f79e7c0af5f837973f7a8ca39742b4baa04624766ce08983377adebc80c25",
+  "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "fixture": "tower-solo-gold disposable server DB; no earned progression claim",
+  "assists": "none",
+  "server_container": "d1-visual-semantics-environment-20261026-server",
+  "client_container": "d1-visual-semantics-environment-20261026-client",
+  "evidence_remote": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001",
+  "accepted_preflight": [
+    "Owned isolated server listeners on 172.30.234.10; STUN on .11, matching network redirect",
+    "Exact custom runtime and boot ELF hashes match lease",
+    "LLVM PPU and SPU; Vulkan; 1280x720 dedicated display; aspect16:9",
+    "PINE NPUB31202/01.24/PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a running",
+    "Remote pad capabilities version1",
+    "Visible title screen, then standard Cross changes screen to Buffalo dialog"
+  ],
+  "not_accepted": [
+    "Gameplay traffic or input liveness",
+    "Character selection, Orbit or Tower admission",
+    "Any world/environment/camera semantic A/B case"
+  ],
+  "blocker": {
+    "kind": "shared_custom_runtime_rpcn_protocol_mismatch",
+    "log": [
+      "connect: Connection successful",
+      "connect: Handshake successful",
+      "Server returned protocol version: 34, expected: 32",
+      "Connection to RPCN Failed!"
+    ],
+    "visible": "Buffalo: You must be signed into PSN in order to play Destiny",
+    "credential_result": "Untested; failure precedes account login",
+    "bap_trace": "empty before teardown",
+    "semantic_result": "Inconclusive/unrun; not a server-field failure"
+  },
+  "other_setup_findings": [
+    "Initial NAS binary execute/evidence write permissions corrected by infrastructure before real boot",
+    "Native experimental custom-build warning dismissed on owned display",
+    "epyc2 host lacks ImageMagick convert; standard setup's optional crop step failed, preserving summary",
+    "Title-flow private transport adapter used exact rpcs3ctl operations through local Docker, avoiding SSH-self authentication",
+    "Cubeb audio unavailable; no audio acceptance claim"
+  ],
+  "evidence": [
+    "client/boot-001.png: custom native build warning",
+    "client/boot-002.png: Destiny title",
+    "client/after-title.png: Buffalo dialog",
+    "tower-setup-001/summary.json: original flow result",
+    "server/traces/decrypted_bap.jsonl: no login BAP traffic"
+  ],
+  "teardown": {
+    "rpcs3": "Stopped PID77 using owned rpcs3ctl; status no process",
+    "server_container": "stopped",
+    "client_container": "stopped",
+    "profile_and_compilation_cache": "preserved",
+    "production_mutations": "none",
+    "neighbor_controls": "none"
+  }
+}

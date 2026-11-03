@@ -1,0 +1,19 @@
+{
+  "command": [
+    "go",
+    "test",
+    "-race",
+    "./v2/internal/bap",
+    "-run",
+    "^Test(TowerPublicDiscovery|TowerCapacity|PeerDetailsDelayedDeparture|SharedTowerSimultaneous)",
+    "-count=1",
+    "-json"
+  ],
+  "rc": 0,
+  "started_unix": 1793535720.0423055,
+  "finished_unix": 1793535806.1281703,
+  "log_sha256": "718097e1c7236ad22498f84a6946e7067d17a988e6cc1b16375f86a733210e30",
+  "top_pass": 8,
+  "including_subtests": 16,
+  "failed": []
+}

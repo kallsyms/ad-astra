@@ -1,0 +1,185 @@
+{
+  "status": "source-grounded diagnosis; successful corrected-name live result pending",
+  "selected_full_leaf_difference": [
+    {
+      "path": "/11/482/0",
+      "actors": 3,
+      "presentation": 1
+    }
+  ],
+  "selected_other_leaves_equal": true,
+  "donor_display_name": "RPCS3_vzMFq3fIFZ",
+  "actual_owned_online_name": "RPCS3_vuslX8mYcR",
+  "source_branch": {
+    "assign": "v2/internal/bap/server.go:578",
+    "lookup": "v2/internal/bap/server.go:1116",
+    "accountname": "Explicit local bindings set self to stored account.DisplayName; mismatched requested name receives zero rather than donor account key."
+  },
+  "traces": {
+    "actors": {
+      "trace": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/server/traces-build8-crota-shield002/decrypted_bap.jsonl",
+      "trace_sha256": "29cc3b770237ae49428a1d1a8d69677711ac5de9450e7e58fcbb0a5a56690845",
+      "identity_lookup_request": {
+        "kind": "bap_frame",
+        "direction": "client_to_server",
+        "frame_kind": 1,
+        "id": 23,
+        "context": 19,
+        "payload_hex": "000107ff52504353335f7675736c58386d5963520000000000000000000000000000000000000000",
+        "frame_ts": 1793125544.2904663,
+        "frame_order": 39,
+        "conn_index": 0,
+        "frame_offset": 39
+      },
+      "identity_lookup_status": {
+        "kind": "bap_frame",
+        "direction": "server_to_client",
+        "frame_kind": 1,
+        "id": 24,
+        "context": 19,
+        "payload_hex": "00c8000107ff52504353335f7675736c58386d59635200000000000000000000000000000000000000000000000000000000",
+        "frame_ts": 1793125544.2911801,
+        "frame_order": 40,
+        "conn_index": 0,
+        "frame_offset": 40
+      },
+      "requested_online_name": "RPCS3_vuslX8mYcR",
+      "returned_account_key": "0000000000000000",
+      "post_selection_account_subscriptions": [],
+      "early_world_compact": [
+        {
+          "frame": 42,
+          "parent": 2,
+          "token": "e274e8af",
+          "key": "2000000011f35ec8",
+          "flags": 0,
+          "body_sha256": "2313a0da9a40197f9f7557637ea84837e23acd2c7ef42ea2b09786b50d2b29a9"
+        },
+        {
+          "frame": 46,
+          "parent": 2,
+          "token": "e274e8af",
+          "key": "2000000011f35ec8",
+          "flags": 0,
+          "body_sha256": "e9a2e5bb30c0ee7a60e9991ab79ab9e509b50381dcf30f61d6e6e926168f0ec9"
+        }
+      ]
+    },
+    "presentation": {
+      "trace": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-primary-001/decrypted_bap.jsonl",
+      "trace_sha256": "f6563ec9777d1df1769105e1f53b15b30bf2f6770104bbeda0b04c14d8135db1",
+      "identity_lookup_request": {
+        "kind": "bap_frame",
+        "direction": "client_to_server",
+        "frame_kind": 1,
+        "id": 23,
+        "context": 20,
+        "payload_hex": "000107ff52504353335f374b434a3055495563550000000000000000000000000000000000000000",
+        "frame_ts": 1793125038.3883154,
+        "frame_order": 43,
+        "conn_index": 0,
+        "frame_offset": 43
+      },
+      "identity_lookup_status": {
+        "kind": "bap_frame",
+        "direction": "server_to_client",
+        "frame_kind": 1,
+        "id": 24,
+        "context": 20,
+        "payload_hex": "00c8000107ff52504353335f374b434a3055495563550000000000000000000000000000000000000000400000000abad13f",
+        "frame_ts": 1793125038.389594,
+        "frame_order": 44,
+        "conn_index": 0,
+        "frame_offset": 44
+      },
+      "requested_online_name": "RPCS3_7KCJ0UIUcU",
+      "returned_account_key": "400000000abad13f",
+      "post_selection_account_subscriptions": [
+        {
+          "kind": "bap_frame",
+          "direction": "client_to_server",
+          "frame_kind": 1,
+          "id": 12,
+          "context": 22,
+          "payload_hex": "00400000000abad13f",
+          "frame_ts": 1793125038.5886273,
+          "frame_order": 47,
+          "conn_index": 0,
+          "frame_offset": 47
+        },
+        {
+          "kind": "bap_frame",
+          "direction": "client_to_server",
+          "frame_kind": 1,
+          "id": 12,
+          "context": 23,
+          "payload_hex": "02400000000abad13f",
+          "frame_ts": 1793125038.5898998,
+          "frame_order": 49,
+          "conn_index": 0,
+          "frame_offset": 49
+        }
+      ],
+      "early_world_compact": [
+        {
+          "frame": 37,
+          "parent": 2,
+          "token": "e274e8af",
+          "key": "2000000011f35ec8",
+          "flags": 0,
+          "body_sha256": "2313a0da9a40197f9f7557637ea84837e23acd2c7ef42ea2b09786b50d2b29a9"
+        },
+        {
+          "frame": 51,
+          "parent": 2,
+          "token": "3e3ace74",
+          "key": "400000000abad13f",
+          "flags": 1,
+          "body_sha256": "536ca3e054a426309128e19822e7b6ac8966eafa7c505171a9fb4b15d69aadc0"
+        },
+        {
+          "frame": 51,
+          "parent": 2,
+          "token": "e274e8af",
+          "key": "2000000011f35ec8",
+          "flags": 1,
+          "body_sha256": "66b3a7ca1696a2d2c7895a393a7daef0c5fa60a8d164bc567de1cac274c9a823"
+        },
+        {
+          "frame": 52,
+          "parent": 0,
+          "token": "1d7bb8f6",
+          "key": "400000000abad13f",
+          "flags": 1,
+          "body_sha256": "536ca3e054a426309128e19822e7b6ac8966eafa7c505171a9fb4b15d69aadc0"
+        },
+        {
+          "frame": 52,
+          "parent": 0,
+          "token": "30d274d2",
+          "key": "2000000011f35ec8",
+          "flags": 1,
+          "body_sha256": "deb758b7eaf5a5021a2786cf4ad10450853099bd54abe65d359f4743fc2d1c3a"
+        },
+        {
+          "frame": 54,
+          "parent": 2,
+          "token": "e274e8af",
+          "key": "2000000011f35ec8",
+          "flags": 0,
+          "body_sha256": "29a9f67a0970cb918796d952bab3ba725902dc38d745976481114f4cf216a260"
+        },
+        {
+          "frame": 75,
+          "parent": 2,
+          "token": "e274e8af",
+          "key": "2000000011f35ec8",
+          "flags": 0,
+          "body_sha256": "29a9f67a0970cb918796d952bab3ba725902dc38d745976481114f4cf216a260"
+        }
+      ]
+    }
+  },
+  "preliminary_report_correction": "selected-orbit-differential.json used an incorrect generated-method filter for Director and mislabeled Status20 as subscriptions. This corrected bounded join uses actual IdentityLookupReq/Status23/24 and ResourceSubscription12; all original trace bytes preserved.",
+  "build_staleness_established": false
+}

@@ -1,0 +1,107 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"testing"
+)
+
+func TestClearRewardsSource053(t *testing.T) {
+	fixturePath := os.Getenv("CLEAR_REWARDS_FIXTURE")
+	outputPath := os.Getenv("CLEAR_REWARDS_OUTPUT")
+	if fixturePath == "" || outputPath == "" {
+		t.Fatal("explicit isolated fixture and output paths required")
+	}
+	data, err := os.ReadFile(fixturePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixture struct {
+		Rows []struct {
+			Frame   int    `json:"frame"`
+			Bits    int    `json:"bits"`
+			Payload string `json:"payload_hex"`
+		} `json:"rows"`
+	}
+	if err := json.Unmarshal(data, &fixture); err != nil || len(fixture.Rows) != 3 {
+		t.Fatal("three frozen original records required", err)
+	}
+	type exported struct {
+		Name    string `json:"name"`
+		Frame   int    `json:"original_frame"`
+		Bits    int    `json:"bits"`
+		Payload string `json:"payload_hex"`
+	}
+	var outputs []exported
+	for _, original := range fixture.Rows {
+		body, err := hex.DecodeString(original.Payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		record := initialSensorRecord{Data: body, Bits: original.Bits}
+		board, reset, err := parseActivityScoreboard(record)
+		if err != nil || reset || board.Players == nil || len(*board.Players) != 1 {
+			t.Fatal("original scoreboard rejected", original.Frame, err)
+		}
+		player := (*board.Players)[0]
+		if original.Frame == 1930 {
+			if !player.ClearRewards || player.Rewards != nil {
+				t.Fatal("present-empty must normalize to nil plus clear hint")
+			}
+			var empty []missionRewardItem
+			for _, alternative := range []struct {
+				name    string
+				rewards *[]missionRewardItem
+				clear   bool
+			}{
+				{"nil_false_omits", nil, false},
+				{"nil_true_empty", nil, true},
+				{"nonnil_empty_false", &empty, false},
+				{"nonnil_empty_true", &empty, true},
+			} {
+				t.Run(alternative.name, func(t *testing.T) {
+					(*board.Players)[0].Rewards = alternative.rewards
+					(*board.Players)[0].ClearRewards = alternative.clear
+					got, err := board.marshal(false)
+					if err != nil {
+						t.Fatal(err)
+					}
+					equal := got.Bits == record.Bits && bytes.Equal(got.Data, record.Data)
+					if alternative.name == "nil_false_omits" {
+						if equal || got.Bits != record.Bits-3 {
+							t.Fatal("omission must remove the three-bit zero count")
+						}
+					} else if !equal {
+						t.Fatal("empty representations must match the complete original payload")
+					}
+					outputs = append(outputs, exported{alternative.name, original.Frame, got.Bits, hex.EncodeToString(got.Data)})
+				})
+			}
+		} else {
+			if player.Rewards == nil || len(*player.Rewards) != 2 || player.ClearRewards {
+				t.Fatal("populated originals must normalize to two rewards without the hint")
+			}
+			for _, clear := range []bool{false, true} {
+				(*board.Players)[0].ClearRewards = clear
+				got, err := board.marshal(false)
+				if err != nil || got.Bits != record.Bits || !bytes.Equal(got.Data, record.Data) {
+					t.Fatal("nonnil rewards must win and preserve the complete original", original.Frame, clear, err)
+				}
+				name := "populated_false"
+				if clear {
+					name = "populated_true"
+				}
+				outputs = append(outputs, exported{name, original.Frame, got.Bits, hex.EncodeToString(got.Data)})
+			}
+		}
+	}
+	encoded, err := json.MarshalIndent(outputs, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(outputPath, append(encoded, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

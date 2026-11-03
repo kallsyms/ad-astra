@@ -1,0 +1,62 @@
+--- call_reference005.py
++++ call_reference009.py
+@@ -43,21 +43,25 @@
+             and sample["selected_area_set_index"] in indices)
+ 
+ 
+-def sensitive_baseline(sample, visible_owners, areas):
++def sensitive_baseline(sample, candidate_owners, areas):
+     if not applied(sample, 22) or len(sample["members"]) != 5:
+         raise RuntimeError("sensitive baseline requires original objective22/row4/set/slot and five members")
+     targets = sample["member_positions"]["targets"]
++    if set(candidate_owners) != {member["owner"] for member in targets}:
++        raise RuntimeError("complete native cohort candidate set required")
+     distances = {}
+     for member in targets:
+-        if member["owner"] not in visible_owners:
+-            continue
++        if len(member["position"]) != 3 or not all(math.isfinite(value) for value in member["position"]):
++            raise RuntimeError("finite native cohort positions required")
+         x, y, _ = member["position"]
+         distances[str(member["owner"])] = min(
+             math.hypot(max(area["minimum"][0] - x, 0, x - area["maximum"][0]),
+                        max(area["minimum"][1] - y, 0, y - area["maximum"][1]))
+             for area in areas)
+-    if not distances or max(distances.values()) < 2:
+-        raise RuntimeError("no visibly bound member lies outside all B-region AABBs by2m")
++    # Individual on-screen owner identities are not assumed. Requiring every
++    # bound member outside makes any actually visible subset sensitive.
++    if len(distances) != 5 or min(distances.values()) < 2:
++        raise RuntimeError("every bound cohort member must lie outside all B-region AABBs by2m")
+     return distances
+ 
+ 
+@@ -105,8 +109,8 @@
+     areas = next(row["areas"] for row in source["parents"] if row["binding"]["index"] == 20)
+     view = json.loads(args.view.read_text())
+     if (view.get("process") != [proof["pid"], proof["start_ticks"]]
+-            or view.get("guardian") != proof["guardian"] or not view.get("visible_owners")
+-            or view.get("whole_cohort_region_visible") is not True
++            or view.get("guardian") != proof["guardian"] or not view.get("candidate_owners")
++            or view.get("cohort_region_visible") is not True
+             or not 0 <= time.time() - view.get("observed_unix", 0) <= 60
+             or hashlib.sha256(Path(view["image"]).read_bytes()).hexdigest() != view.get("image_sha256")):
+         raise RuntimeError("fresh same-lifetime reviewed original cohort view required")
+@@ -149,7 +153,7 @@
+         before = fresh(check_recording=not cleanup)
+         if action == "publish":
+             result["fresh_pre_B_distances"] = sensitive_baseline(
+-                before, view["visible_owners"], areas)
++                before, view["candidate_owners"], areas)
+             result["fresh_pre_B_sample_end_unix"] = before["end_unix"]
+         item = dict(request_base, case_id=prefix + "-" + label, action=action,
+                     deadline_unix_milli=int((time.time() + min(5, end - time.monotonic())) * 1000))
+@@ -211,7 +215,7 @@
+                 raise RuntimeError("owned assignment sampler did not establish readiness")
+             time.sleep(0.05)
+         baseline = fresh()
+-        result["baseline_distances"] = sensitive_baseline(baseline, view["visible_owners"], areas)
++        result["baseline_distances"] = sensitive_baseline(baseline, view["candidate_owners"], areas)
+         result["capture"] = request("capture", "capture")
+         hold("A", 22, 12)
+         request("publish", "B")

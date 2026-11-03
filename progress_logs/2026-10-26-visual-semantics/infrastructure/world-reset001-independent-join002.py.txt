@@ -1,0 +1,76 @@
+"""Join independently decoded reset feedback, membership and fresh owner."""
+import gzip
+import hashlib
+import json
+import math
+from pathlib import Path
+
+R = Path('/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/world-reset001-independent-review001')
+d = json.loads(gzip.decompress((R/'complete-native-owner-proof001.json.gz').read_bytes()))
+def f(fields, offset):
+    return next((x['value'] for x in fields or [] if x['offset']==offset and x['present']),None)
+def reset(fields):
+    v=f(fields,'200')
+    return None if v is None else dict(phase=f(v,'0')-1,unknown01=f(v,'1'),start_tick=f(v,'4')-0x80000000)
+def load(fields):
+    block=f(fields,'2e48')
+    if block is None:return None
+    a,b=f(block,'21c0'),f(block,'21c8')
+    if a is None or b is None:return None
+    ref=f(b,'4')
+    return dict(epoch=f(a,'0'),phase=f(a,'1')-1,counter=f(a,'4')-0x80000000,goal_phase=f(b,'0')-1,reference=dict(unknown00=f(ref,'0'),index=f(ref,'4')-1,hash=f(ref,'8')))
+
+ordered=[]
+for row in d['S0B']:
+    if not 1184<=row['frame']<=1240:continue
+    assert row['connection']==1 and row['service_token']=='deb0444de6eeab54'
+    slots=f(row['fields'],'8')
+    authority=f(f(slots[0],'250'),'28') if slots else None
+    ordered.append(dict(frame=row['frame'],time=row['time'],load=load(row['fields']),echo=reset(authority)))
+by={r['frame']:r for r in ordered}
+assert [(n,by[n]['load']['phase'])for n in [1184,1186,1215,1225,1229]]==[(1184,1),(1186,2),(1215,3),(1225,4),(1229,0)]
+for n,phase in [(1196,2),(1202,2),(1207,2),(1214,3),(1225,4),(1229,0)]:
+    assert by[n]['echo']==dict(phase=phase,unknown01=1,start_tick=6996)
+assert {r['load']['epoch']for r in ordered if r['load']}=={1}
+assert {r['load']['counter']for r in ordered if r['load']}=={2454}
+first=d['reset_operation'][0]
+requested=f(f(first['fields'],'b8'),'a0')
+assert requested and f(requested,'0')-1==152 and f(requested,'8')-0x80000000==152 and f(requested,'4')==998176502
+assert f(f(first['fields'],'b8'),'0') is None
+assert all(f(r['fields'],'b8') is None for r in d['reset_operation'][1:])
+
+CHARACTER=0x200000000ef35ec8
+def contains(v):
+    if isinstance(v,dict):return v.get('value')==CHARACTER or any(contains(x)for x in v.values()if isinstance(x,(list,dict)))
+    if isinstance(v,list):return any(contains(x)for x in v)
+    return False
+anchors=[]
+for r in d['S0B']:
+    for index, slot in enumerate(f(r['fields'],'8') or []):
+        identity=f(f(slot,'250'),'0')
+        if contains(identity):
+            anchors.append(dict(frame=r['frame'],time=r['time'],connection=r['connection'],service_token=r['service_token'],member_array_index=index))
+other_connection_anchors=[r for r in anchors if r['connection']!=1]
+anchors=[r for r in anchors if r['connection']==1 and r['service_token']=='deb0444de6eeab54']
+assert [r['frame']for r in anchors]==[282,399,886,897], anchors
+assert {r['connection']for r in anchors}=={1}and{r['service_token']for r in anchors}=={'deb0444de6eeab54'}
+owned=[dict(frame=r['frame'],time=r['time'],epoch=r['epoch'],sequence=r['sequence'],team_encoded=r['team'])for r in d['F12']if r['character']==CHARACTER]
+assert len(owned)==21 and any(1213<r['frame']<1224 for r in owned)
+
+m=d['movement']
+assert m['returncode']==0 and m['stderr']==''and m['assists_used'] is False
+assert m['argv'][-4:]==['--x=0','--y=-.45','--duration','0.4']
+assert 'pad'in m['argv'] and 'stick'in m['argv'] and m['argv'][-1]=='0.4'
+before,after=m['before'],m['after']
+for s in [before,after]:
+    assert s['qualified_living_owner']and s['owner']==1895530506 and s['character_hex']=='200000000ef35ec8'
+    assert s['camera']['player_index']==0 and s['camera']['camera_mode']==4
+assert before['native_player_row']==after['native_player_row']
+distance=math.dist(before['actor']['position'],after['actor']['position'])
+assert abs(distance-m['distance'])<1e-12 and distance>.3 and after['tick']>before['tick']
+h=d['handback']
+assert all(not s['running']and s['pid']==0 for s in h['states'])and not h['host_live_rpcs3']
+assert h['private_field_requests']==0 and h['assists_used'] is False and h['source_profile_71_hashes_unchanged']and h['gpu_rpcn1_released']
+result=dict(ordered_membership=ordered,complete_profile_character_anchors=anchors,owned_F12=owned,requested_reference=dict(ordinal=152,index=152,hash=998176502),same_operation=dict(connection=1,token='deb0444de6eeab54',unknown01=1,start_tick=6996),movement=dict(start=m['start'],input_end=m['input_end'],before_owner=before['owner'],after_owner=after['owner'],same_character=before['character_hex'],player_row=before['native_player_row'],ticks=[before['tick'],after['tick']],recomputed_actor_movement_m=distance),closure=h,limits='Feedback-only observation; sparse absent references remain absent, not zero. No fixed old-owner reads across reconstruction or individual numeric-phase visual causality.')
+p=R/'ordered-owner-join002.json';p.write_text(json.dumps(result,indent=2)+'\n')
+print(json.dumps(dict(join_sha256=hashlib.sha256(p.read_bytes()).hexdigest(),membership_rows=len(ordered),owned_F12=len(owned),profile_anchors=[r['frame']for r in anchors],movement_m=distance)))

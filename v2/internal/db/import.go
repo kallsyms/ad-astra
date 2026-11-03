@@ -277,7 +277,7 @@ func (s *Store) importItemsTx(ctx context.Context, tx *transaction, snapshot ide
 					item.SelectedRef = &SelectedItemReferenceInput{Slot: gearSlot, Meta0: &i.Stack, Meta2: &zero, Source: "bungie-import"}
 					used[layoutHash]++
 				}
-				if e = grantItemTx(ctx, tx, item, now); e != nil {
+				if e = grantItemWithPoliciesTx(ctx, tx, item, now, true, true, grantDeliveryBaseline); e != nil {
 					return e
 				}
 				dyes := i.Dyes

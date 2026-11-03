@@ -1,0 +1,47 @@
+{
+  "status": "independent_offline_native_vectors_for_future_actual_writer_check; no serving Go/native run",
+  "original_review": 144,
+  "original_record_evidence": "actors/restriction-hud-native-s05-decode.json",
+  "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "method": "Start from actual root144 fullF16 record, locateMapBubble at native+c via pristine808008a3 field5 descriptor; replace only its biasedsigned32 bits74..105. Decode both complete records independently and compare every native leaf. No Go encoder supplied these expectations.",
+  "map_bit_start": 74,
+  "map_bit_width": 32,
+  "changed_bits": [
+    103,
+    104
+  ],
+  "records": {
+    "A": {
+      "MapBubble": 19,
+      "bits": 341,
+      "zero_pad": 3,
+      "hex": "5060000000916f04eb20000004c0800000000020472771400000000ffffffff02393b8a01fffe047277140",
+      "padded_bytes_sha256": "a54e90767f5c4800c3e0677cc8ba4130f60a50e237da816b5fd0df831101cf94"
+    },
+    "B": {
+      "MapBubble": 21,
+      "bits": 341,
+      "zero_pad": 3,
+      "hex": "5060000000916f04eb2000000540800000000020472771400000000ffffffff02393b8a01fffe047277140",
+      "padded_bytes_sha256": "a94021ff60dc9987f148342648926c5c97da9681c883c027bcf3d5a5b602a2b3"
+    },
+    "A2": {
+      "MapBubble": 19,
+      "bits": 341,
+      "zero_pad": 3,
+      "hex": "5060000000916f04eb20000004c0800000000020472771400000000ffffffff02393b8a01fffe047277140",
+      "padded_bytes_sha256": "a54e90767f5c4800c3e0677cc8ba4130f60a50e237da816b5fd0df831101cf94"
+    }
+  },
+  "held_F34": {
+    "RespawnRestricted": true,
+    "bits": 199,
+    "zero_pad": 1,
+    "hex": "7400000001ffffffff0000000100000001000000007f000000",
+    "padded_bytes_sha256": "de628a863251f9a64ee3d591a5d01c488bf205e8d6988de3d32a826f40c7e6f9"
+  },
+  "all_other_native_F16_leaves_equal": true,
+  "A2_exact_original": true,
+  "new_Go_execution": false,
+  "native_memory_access": false
+}

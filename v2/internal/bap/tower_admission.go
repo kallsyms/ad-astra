@@ -17,6 +17,9 @@ func socialAdmissionLayout() ActivityAdmissionLayout {
 func towerAdmissionLayout() ActivityAdmissionLayout {
 	layout := socialAdmissionLayout()
 	layout.HasGameplayStatistics = true
+	// Native 003a6374 -> 002be4e4 consumes command 7 by clearing queued NUX
+	// requests while preserving the active sequence. Source proof:
+	// progress_logs/2026-10-26-visual-semantics/presentation/P13-f39-source-result002.json.
 	layout.Experience = NewUserExperienceState{Entries: []*NewUserExperienceEntry{{Unknown00: 7, Unknown01: 0, DefinitionHash: EmptyDefinitionHash, Unknown10: 1}}}
 	return layout
 }
@@ -26,7 +29,7 @@ func towerAdmissionStateRecords(characters [20]uint64, reset bool) (map[StorySen
 	if err != nil {
 		return nil, err
 	}
-	cinematic := CinematicSensorState{Phase: CinematicIdle, Source: nullSensorReference(), Team: -1}
+	cinematic := CinematicSensorState{Revision: cinematicInitialRevision, Source: nullSensorReference(), Team: -1}
 	for index := range 2 {
 		record, err := cinematic.record(reset)
 		if err != nil {

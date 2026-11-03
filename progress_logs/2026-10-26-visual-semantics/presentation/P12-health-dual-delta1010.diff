@@ -1,0 +1,287 @@
+--- progress_logs/2026-10-26-visual-semantics/presentation/P12-health-scaled930.py
++++ progress_logs/2026-10-26-visual-semantics/presentation/P12-health-dual1006.py
+@@ -92,6 +92,12 @@
+     scalars = [word_float(word) for word in scalar_words]
+     if not all(math.isfinite(value) and 0 <= value <= 1 for value in scalars):
+         raise ValueError("pool scalar outside native fraction range")
++    recovery_rows = typed_array(reader, component, 0x2B4, 0x80802C31, 0x28)
++    recovery_addresses = [row + 0x24 for row in recovery_rows]
++    recovery_words = client.read_many([("read32", address) for address in recovery_addresses])
++    recovery_fractions = [word_float(word) for word in recovery_words]
++    if not all(math.isfinite(value) and 0 <= value <= 1 for value in recovery_fractions):
++        raise ValueError("recovery fraction outside native range")
+     limits = wrapper["owned_vitality"]["limits"]
+     reader.recheck()
+     module.process_guard(args.pid, args.start_ticks)
+@@ -103,6 +109,8 @@
+     return {"wrapper": wrapper, "component": component,
+             "resource_handle": client.read("read32", component + 0x14),
+             "definition_resource": resource, "scalar_rows": scalar_rows,
++            "recovery_addresses": recovery_addresses, "recovery_fractions": recovery_fractions,
++            "recovery_words": recovery_words,
+             "limits": limits, "scalar_words": scalar_words,
+             "scalars": scalars, "metadata_words": reader.retained}
+ 
+@@ -110,6 +118,7 @@
+ def target_for(original, phase, before=None):
+     limits = list(original["limits"])
+     scalars = list(original["scalars"])
++    recovery = list(original["recovery_fractions"])
+     if phase.startswith("health-"):
+         limits[2], limits[3] = limits[2] * HEALTH_BASELINE_SCALE, limits[3] * HEALTH_BASELINE_SCALE
+         scalars[0], scalars[1] = 0.0, HEALTH_BASELINE_FRACTION
+@@ -119,13 +128,15 @@
+             scalars[0] = before["scalars"][0]
+             factor = 0.5 if phase == "health-B" else 2.0
+             scalars[1] = before["scalars"][1] * factor
++            recovery[0], recovery[1] = before["recovery_fractions"][0], scalars[1]
+             if not 0 <= scalars[1] <= 1:
+                 raise ValueError("observed current cannot fit the requested maximum")
+         if phase == "health-B":
+             limits[2], limits[3] = limits[2] * 2, limits[3] * 2
+             if before is None:
+                 scalars[1] = 0.375
+-    return {"limits": limits, "scalars": scalars}
++                recovery[0], recovery[1] = 0.0, 0.375
++    return {"limits": limits, "scalars": scalars, "recovery_fractions": recovery}
+ 
+ 
+ def cache_sample(client):
+@@ -143,12 +154,13 @@
+ 
+ 
+ def observed_cache_sample(client, state, diagnostic):
+-    """Bracket cache reads with duplicate source words in one ordered PINE batch."""
++    """Bracket cache with both native fraction representations in one batch."""
+     component = state["component"]
+     limits = [component + offset for offset in OFFSETS]
+     scalars = state["scalar_rows"][:2]
++    recovery = state["recovery_addresses"][:2]
+     caches = [0x01AB6B30 + offset for offset in (0, 4, 12, 16)]
+-    addresses = limits + scalars + caches + scalars + limits
++    addresses = limits + scalars + recovery + caches + recovery + scalars + limits
+     started = time.time()
+     words = client.read_many([("read32", address) for address in addresses])
+     finished = time.time()
+@@ -156,27 +168,30 @@
+         "started_unix": started, "finished_unix": finished,
+         "addresses": addresses, "words": words, "atomic": False,
+     }
+-    if len(words) != 16:
+-        raise ValueError("incomplete coalesced current/maximum observation")
++    if len(words) != 20:
++        raise ValueError("incomplete dual-fraction/cache observation")
+     values = [word_float(word) for word in words]
+-    if values[:4] != state["limits"] or values[12:] != state["limits"]:
++    if values[:4] != state["limits"] or values[16:] != state["limits"]:
+         raise ValueError("maximum changed inside current/cache observation")
+-    before, cache, after = values[4:6], values[6:10], values[10:12]
+-    if not all(math.isfinite(value) and 0 <= value <= 1 for value in before + after):
+-        raise ValueError("invalid observed pool fractions")
++    before, recovery_before = values[4:6], values[6:8]
++    cache = values[8:12]
++    recovery_after, after = values[12:14], values[14:16]
++    if not all(math.isfinite(value) and 0 <= value <= 1
++               for value in before + after + recovery_before + recovery_after):
++        raise ValueError("invalid observed fraction representation")
++    copies_coherent = all(abs(a - b) <= 0.00002
++                          for a, b in zip(before + after, recovery_before + recovery_after))
+     hmax, smax = state["limits"][3], state["limits"][1]
+-    if cache[1] != hmax or cache[3] != smax:
+-        coherent = False
+-    else:
+-        coherent = True
+-        for current, maximum, index in ((cache[0], hmax, 1), (cache[2], smax, 0)):
+-            low, high = sorted((before[index] * maximum, after[index] * maximum))
+-            if not math.isfinite(current) or not low - 0.002 <= current <= high + 0.002:
+-                coherent = False
++    coherent = cache[1] == hmax and cache[3] == smax and copies_coherent
++    for current, maximum, index in ((cache[0], hmax, 1), (cache[2], smax, 0)):
++        low, high = sorted((before[index] * maximum, after[index] * maximum))
++        if not math.isfinite(current) or not low - 0.002 <= current <= high + 0.002:
++            coherent = False
+     return {"started_unix": started, "finished_unix": finished,
+             "addresses": addresses, "words": words, "source_fractions_before": before,
+-            "source_fractions_after": after, "cache_values": cache,
+-            "normalized_cache": [cache[0] / hmax, cache[2] / smax],
++            "source_fractions_after": after, "recovery_fractions_before": recovery_before,
++            "recovery_fractions_after": recovery_after, "fraction_copies_coherent": copies_coherent,
++            "cache_values": cache, "normalized_cache": [cache[0] / hmax, cache[2] / smax],
+             "coherent_source_cache_bracket": coherent, "atomic": False}
+ 
+ 
+@@ -184,7 +199,8 @@
+     state = observe(client, args, module)
+     if (state["resource_handle"] != result["original"]["resource_handle"]
+             or state["limits"] != expected["limits"]
+-            or state["scalars"][2:] != result["original"]["scalars"][2:]):
++            or state["scalars"][2:] != result["original"]["scalars"][2:]
++            or state["recovery_fractions"][2:] != result["original"]["recovery_fractions"][2:]):
+         raise ValueError("observational source limits/lifetime or excluded pools changed")
+     result["observed_before"] = state
+     sample = observed_cache_sample(client, state, result)
+@@ -194,8 +210,12 @@
+     if (final["resource_handle"] != state["resource_handle"]
+             or final["wrapper"]["hud"]["handle"] != state["wrapper"]["hud"]["handle"]
+             or final["limits"] != expected["limits"]
+-            or final["scalars"][2:] != result["original"]["scalars"][2:]):
++            or final["scalars"][2:] != result["original"]["scalars"][2:]
++            or final["recovery_fractions"][2:] != result["original"]["recovery_fractions"][2:]):
+         raise ValueError("observational endpoint owner/source changed")
++    sample["final_fraction_copies_coherent"] = all(
++        abs(a - b) <= 0.00002 for a, b in zip(final["scalars"][:2], final["recovery_fractions"][:2]))
++    sample["coherent_source_cache_bracket"] &= sample["final_fraction_copies_coherent"]
+     if require_coherent and not sample["coherent_source_cache_bracket"]:
+         raise ValueError("observed current/cache equation differs")
+     result["endpoint_guard_finished_unix"] = time.time()
+@@ -206,7 +226,8 @@
+     final = observe(client, args, module)
+     result["endpoint_after"] = final
+     if (final["resource_handle"] != result["original"]["resource_handle"]
+-            or final["limits"] != expected["limits"] or final["scalars"] != expected["scalars"]):
++            or final["limits"] != expected["limits"] or final["scalars"] != expected["scalars"]
++            or final["recovery_fractions"] != expected["recovery_fractions"]):
+         raise ValueError("source changed during cache observation")
+     result["endpoint_guard_finished_unix"] = time.time()
+ 
+@@ -222,15 +243,50 @@
+             "byte307": words[1] & 255, "time_unix": time.time()}
+ 
+ 
++def journal_supports_partial_limits(previous, current, original, allowed_limits):
++    """A failed own batch may leave only a journal-supported prefix applied."""
++    if (not previous.get("journal_created") or not previous.get("write_started_unix")
++            or previous.get("phase") not in ("health-A-prepare", "health-B", "health-A2", "restore")):
++        return False
++    prior = previous.get("before", {})
++    if (prior.get("component") != current["component"]
++            or prior.get("resource_handle") != original["resource_handle"]
++            or prior.get("scalar_rows") != current["scalar_rows"]
++            or prior.get("recovery_addresses") != current["recovery_addresses"]
++            or prior.get("limits") not in allowed_limits):
++        return False
++    if not all(math.isfinite(value) and 0 <= value <= 1
++               for value in prior.get("scalars", []) + prior.get("recovery_fractions", [])):
++        return False
++    target = target_for(original, previous["phase"], prior)
++    if previous.get("expected") != target or target["limits"] not in allowed_limits:
++        return False
++    addresses = ([current["component"] + offset for offset in OFFSETS]
++                 + current["scalar_rows"][:2] + current["recovery_addresses"][:2])
++    prior_values = prior["limits"] + prior["scalars"][:2] + prior["recovery_fractions"][:2]
++    target_values = target["limits"] + target["scalars"][:2] + target["recovery_fractions"][:2]
++    writes = [["write32", address, float_word(value)]
++              for address, value, old in zip(addresses, target_values, prior_values) if value != old]
++    if previous.get("writes") != writes:
++        return False
++    planned = {address: word for _, address, word in writes}
++    for address, value, old in zip(addresses[:4], current["limits"], prior["limits"]):
++        word = float_word(value)
++        if word != float_word(old) and planned.get(address) != word:
++            return False
++    return True
++
++
+ def run(client, args, module, result):
+     before = observe(client, args, module)
+     result["before"] = before
+     result["lifetime"] = {key: getattr(args, key) for key in ("pid", "start_ticks", "owner", "character")}
+     if args.phase == "inspect":
+         if (tuple(before["limits"]) not in BASELINES
+-                or before["scalars"] != [1.0] * 4):
++                or before["scalars"] != [1.0] * 4
++                or before["recovery_fractions"][:2] != [1.0, 1.0]):
+             raise ValueError("unassisted full original required")
+-        result["original"] = {key: before[key] for key in ("limits", "scalars", "resource_handle")}
++        result["original"] = {key: before[key] for key in ("limits", "scalars", "resource_handle", "recovery_fractions")}
+         result["expected"] = target_for(result["original"], "restore")
+         sample = cache_sample(client)
+         result["cache_samples"] = [sample]
+@@ -244,7 +300,8 @@
+         raise ValueError("receipt belongs to another lifetime")
+     original = previous["original"]
+     result["original"] = original
+-    if tuple(original["limits"]) not in BASELINES or original["scalars"] != [1.0] * 4:
++    if (tuple(original["limits"]) not in BASELINES or original["scalars"] != [1.0] * 4
++            or original["recovery_fractions"][:2] != [1.0, 1.0]):
+         raise ValueError("receipt original is outside qualified baselines")
+     if before["resource_handle"] != original["resource_handle"]:
+         raise ValueError("receipt component generation differs")
+@@ -256,7 +313,7 @@
+             raise ValueError("previous phase was not qualified")
+         expected = previous["expected"]
+         if args.phase == "health-A-prepare":
+-            if expected != {key: original[key] for key in ("limits", "scalars")}:
++            if expected != {key: original[key] for key in ("limits", "scalars", "recovery_fractions")}:
+                 raise ValueError("normal notification requires the full original receipt")
+             before = observed_endpoint(client, args, module, result, expected)
+             sample = result.pop("observed_sample")
+@@ -290,7 +347,12 @@
+     else:
+         allowed_limits = [target_for(original, phase)["limits"] for phase in ("restore", "health-A-prepare", "health-B")]
+         if before["limits"] not in allowed_limits:
+-            raise ValueError("foreign limit intervention prevents restoration")
++            if not journal_supports_partial_limits(previous, before, original, allowed_limits):
++                raise ValueError("foreign or unjournaled partial limits prevent restoration")
++            result["partial_restore_authority"] = {
++                "phase": previous["phase"], "observed_limits": before["limits"],
++                "prior_limits": previous["before"]["limits"], "target_limits": previous["expected"]["limits"],
++            }
+     if args.phase in ("health-B", "health-A2"):
+         # A prior A receipt cannot authorize treatment after natural recovery.
+         # Both the fresh cache bracket and final source must expose health.
+@@ -307,9 +369,10 @@
+     target = target_for(original, args.phase, before)
+     result["expected"] = target
+     component = before["component"]
+-    addresses = [component + offset for offset in OFFSETS] + before["scalar_rows"][:2]
+-    current = before["limits"] + before["scalars"][:2]
+-    wanted = target["limits"] + target["scalars"][:2]
++    addresses = ([component + offset for offset in OFFSETS] + before["scalar_rows"][:2]
++                 + before["recovery_addresses"][:2])
++    current = before["limits"] + before["scalars"][:2] + before["recovery_fractions"][:2]
++    wanted = target["limits"] + target["scalars"][:2] + target["recovery_fractions"][:2]
+     writes = [("write32", address, float_word(value))
+               for address, value, old in zip(addresses, wanted, current) if value != old]
+     module.process_guard(args.pid, args.start_ticks)
+@@ -322,6 +385,9 @@
+         raise ValueError("limits changed immediately before write")
+     if args.phase != "restore" and last_words[4:] != expected_words[4:]:
+         raise ValueError("source changed immediately before write")
++    if args.phase == "restore" and not all(
++            math.isfinite(word_float(word)) and 0 <= word_float(word) <= 1 for word in last_words[4:]):
++        raise ValueError("invalid fraction changed immediately before restoration")
+     result["writes"] = writes
+     result["write_started_unix"] = time.time()
+     # The journal is durable before the non-atomic PINE write batch.
+@@ -339,7 +405,8 @@
+     if after["limits"] != target["limits"]:
+         raise ValueError("native target did not retain exact limit values")
+     if args.phase == "health-A-prepare":
+-        if after["scalars"] != target["scalars"]:
++        if (after["scalars"] != target["scalars"]
++                or after["recovery_fractions"] != target["recovery_fractions"]):
+             raise ValueError("prepared partial-health source was not retained")
+         # The prepared source deliberately precedes the ordinary notifier.
+         # This is not a visible/coherent HUD result and cannot authorize B.
+@@ -360,8 +427,9 @@
+                 return
+             time.sleep(0.04)
+         raise ValueError("observed current/cache endpoint unqualified; restore original")
+-    if after["scalars"] != target["scalars"]:
+-        raise ValueError("original scalar restoration did not retain exact values")
++    if (after["scalars"] != target["scalars"]
++            or after["recovery_fractions"] != target["recovery_fractions"]):
++        raise ValueError("original fraction restoration did not retain exact values")
+     samples = []
+     result["cache_samples"] = samples
+     for _ in range(8):
+@@ -390,7 +458,7 @@
+         parser.error("notifier timeout must be finite and within0..8 seconds")
+     if args.output.exists() or (args.phase != "inspect" and not args.receipt):
+         parser.error("new output and previous receipt required")
+-    result = {"id": "P12-health-scaled930", "phase": args.phase,
++    result = {"id": "P12-health-dual1006", "phase": args.phase,
+               "started_unix": time.time(), "status": "planned", "write_attempted": False}
+     try:
+         module = load_reader(args.reader)

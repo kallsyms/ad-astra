@@ -1,0 +1,76 @@
+// Private offline current-schema/open check. No server or network listener.
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
+	"reflect"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+func main() {
+	database := flag.String("database", "", "isolated migrated fixture copy only")
+	output := flag.String("output", "", "exclusive result JSON")
+	flag.Parse()
+	if err := run(*database, *output); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func run(path, output string) error {
+	ctx := context.Background()
+	store, err := db.Open(ctx, path, "none")
+	if err != nil {
+		return err
+	}
+	defer store.Close()
+	const id = "dread-patrol-c26771dedb6ecb4b5e69e2190eca030f"
+	before, err := store.LoadGameState(ctx, id)
+	if err != nil {
+		return err
+	}
+	var saved game.Snapshot
+	if err := json.Unmarshal(before, &saved); err != nil {
+		return err
+	}
+	if saved.Revision != 68 || saved.ActivityHash != 2084307227 || saved.Owner != "generated-destination/generated-destination:titan-light8" {
+		return fmt.Errorf("not the explicit revision68 earned fixture")
+	}
+	definition := game.DreadPatrolDefinition()
+	definition.ActivityHash = saved.ActivityHash
+	instance, err := game.OpenDefinition(ctx, id, saved.Owner, definition, store)
+	if err != nil {
+		return err
+	}
+	if !reflect.DeepEqual(saved, instance.Snapshot()) {
+		return fmt.Errorf("current open changed the prepared earned snapshot")
+	}
+	after, err := store.LoadGameState(ctx, id)
+	if err != nil {
+		return err
+	}
+	if string(before) != string(after) {
+		return fmt.Errorf("current open wrote the prepared snapshot")
+	}
+	data, err := json.MarshalIndent(map[string]any{
+		"scope": "Current db.Open(seed=none) plus current game.OpenDefinition only; no server/client/native action.",
+		"instance": id, "revision": saved.Revision, "definition_hash": saved.DefinitionHash,
+		"script_hash": saved.ScriptHash, "snapshot_byte_equal": true, "pending_commands": len(saved.Pending),
+	}, "", "  ")
+	if err != nil {
+		return err
+	}
+	file, err := os.OpenFile(output, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	_, err = file.Write(append(data, '\n'))
+	return err
+}

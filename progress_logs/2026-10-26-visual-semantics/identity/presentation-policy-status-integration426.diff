@@ -1,0 +1,198 @@
+--- a/progress_logs/2026-10-26-visual-semantics/presentation/inventory.json
++++ b/progress_logs/2026-10-26-visual-semantics/presentation/inventory.json
+@@ -17967,50 +17967,151 @@
+       "field": "MissionCommon.presentation.ownership",
+       "value": "scene",
+       "width_bits": null,
+-      "claimed_meaning": "one-shot cue tied to durable scene occurrence",
++      "claimed_meaning": "Default scene-owned one-shot server publication intent: retain the current script scene/sceneEpoch and, for an ordinary cue, bind the matching admitted native scene occurrence. Supersession retires the unsent intent; no playback acknowledgement.",
+       "kind": "named_script_enum",
+       "dynamic_result": "not_run",
+-      "acceptance": "individual qualified A/B/A; own screenshot or explicit unavailable/inconclusive result"
++      "acceptance": "individual qualified A/B/A; own screenshot or explicit unavailable/inconclusive result",
++      "prior_assessment_before425": {
++        "id": "MissionCommon.presentation.ownership=scene",
++        "field": "MissionCommon.presentation.ownership",
++        "value": "scene",
++        "width_bits": null,
++        "claimed_meaning": "one-shot cue tied to durable scene occurrence",
++        "kind": "named_script_enum",
++        "dynamic_result": "not_run",
++        "acceptance": "individual qualified A/B/A; own screenshot or explicit unavailable/inconclusive result"
++      },
++      "source_role_review425": {
++        "evidence": [
++          "identity/presentation-policy-status-source425.json"
++        ],
++        "role": "Meaningful server source-publication policy; visible timing/cancellation behavior remains pending.",
++        "native_result_held": "not_run",
++        "no_visual_grade_inherited": true,
++        "root_review": 425
++      }
+     },
+     {
+       "id": "MissionCommon.presentation.ownership=activity",
+       "field": "MissionCommon.presentation.ownership",
+       "value": "activity",
+       "width_bits": null,
+-      "claimed_meaning": "one-shot tied to activity",
++      "claimed_meaning": "Activity-scoped one-shot server publication intent: omit the ordinary script/native source-scene equality gate while retaining activity/seed, current player/clock and current authored-F5 compatibility. Configured startup cues still require their separate captured native source proof; no playback acknowledgement.",
+       "kind": "named_script_enum",
+       "dynamic_result": "not_run",
+-      "acceptance": "individual qualified A/B/A; own screenshot or explicit unavailable/inconclusive result"
++      "acceptance": "individual qualified A/B/A; own screenshot or explicit unavailable/inconclusive result",
++      "prior_assessment_before425": {
++        "id": "MissionCommon.presentation.ownership=activity",
++        "field": "MissionCommon.presentation.ownership",
++        "value": "activity",
++        "width_bits": null,
++        "claimed_meaning": "one-shot tied to activity",
++        "kind": "named_script_enum",
++        "dynamic_result": "not_run",
++        "acceptance": "individual qualified A/B/A; own screenshot or explicit unavailable/inconclusive result"
++      },
++      "source_role_review425": {
++        "evidence": [
++          "identity/presentation-policy-status-source425.json"
++        ],
++        "role": "Meaningful server source-publication policy; visible timing/cancellation behavior remains pending.",
++        "native_result_held": "not_run",
++        "no_visual_grade_inherited": true,
++        "root_review": 425
++      }
+     },
+     {
+       "id": "startupPresentation.status=pending",
+       "field": "startupPresentation.status",
+       "value": "pending",
+       "width_bits": null,
+-      "claimed_meaning": "unknown; codec admits value",
++      "claimed_meaning": "Durable startup deadline/source has been armed; its matching elapsed event has not committed cancellation or issue. Missing readiness can leave it pending. This is server lifecycle state, not a native codec value.",
+       "kind": "named_script_policy_enum",
+       "dynamic_result": "not_run",
+-      "acceptance": "individual qualified A/B/A; own screenshot or explicit unavailable/inconclusive result"
++      "acceptance": "individual qualified A/B/A; own screenshot or explicit unavailable/inconclusive result",
++      "prior_assessment_before425": {
++        "id": "startupPresentation.status=pending",
++        "field": "startupPresentation.status",
++        "value": "pending",
++        "width_bits": null,
++        "claimed_meaning": "unknown; codec admits value",
++        "kind": "named_script_policy_enum",
++        "dynamic_result": "not_run",
++        "acceptance": "individual qualified A/B/A; own screenshot or explicit unavailable/inconclusive result"
++      },
++      "classification": "runtime_publication_lifecycle",
++      "source_role_review425": {
++        "root_review_id": "root-startup-status425-manual",
++        "evidence": [
++          "identity/presentation-policy-status-source425.json"
++        ],
++        "role": "Supporting durable server startup lifecycle state; not a native codec value or independent playback control.",
++        "native_result_held": "not_run",
++        "no_visual_grade_inherited": true,
++        "root_review": 425
++      }
+     },
+     {
+       "id": "startupPresentation.status=retired",
+       "field": "startupPresentation.status",
+       "value": "retired",
+       "width_bits": null,
+-      "claimed_meaning": "unknown; codec admits value",
++      "claimed_meaning": "A matching startup elapsed event committed cancellation before issue. This suppresses this handler's cue emission; it is not a native stop, playback-completion state, or every later projector retirement.",
+       "kind": "named_script_policy_enum",
+       "dynamic_result": "not_run",
+-      "acceptance": "individual qualified A/B/A; own screenshot or explicit unavailable/inconclusive result"
++      "acceptance": "individual qualified A/B/A; own screenshot or explicit unavailable/inconclusive result",
++      "prior_assessment_before425": {
++        "id": "startupPresentation.status=retired",
++        "field": "startupPresentation.status",
++        "value": "retired",
++        "width_bits": null,
++        "claimed_meaning": "unknown; codec admits value",
++        "kind": "named_script_policy_enum",
++        "dynamic_result": "not_run",
++        "acceptance": "individual qualified A/B/A; own screenshot or explicit unavailable/inconclusive result"
++      },
++      "classification": "runtime_publication_lifecycle",
++      "source_role_review425": {
++        "root_review_id": "root-startup-status425-manual",
++        "evidence": [
++          "identity/presentation-policy-status-source425.json"
++        ],
++        "role": "Supporting durable server startup lifecycle state; not a native codec value or independent playback control.",
++        "native_result_held": "not_run",
++        "no_visual_grade_inherited": true,
++        "root_review": 425
++      }
+     },
+     {
+       "id": "startupPresentation.status=issued",
+       "field": "startupPresentation.status",
+       "value": "issued",
+       "width_bits": null,
+-      "claimed_meaning": "unknown; codec admits value",
++      "claimed_meaning": "A matching startup elapsed event reached the issue step at/after its deadline and committed state. The shared cue may be newly emitted or already deduplicated. This does not acknowledge an actual whole write, playback, captions or hearing; failed writes may remain queued.",
+       "kind": "named_script_policy_enum",
+       "dynamic_result": "not_run",
+-      "acceptance": "individual qualified A/B/A; own screenshot or explicit unavailable/inconclusive result"
++      "acceptance": "individual qualified A/B/A; own screenshot or explicit unavailable/inconclusive result",
++      "prior_assessment_before425": {
++        "id": "startupPresentation.status=issued",
++        "field": "startupPresentation.status",
++        "value": "issued",
++        "width_bits": null,
++        "claimed_meaning": "unknown; codec admits value",
++        "kind": "named_script_policy_enum",
++        "dynamic_result": "not_run",
++        "acceptance": "individual qualified A/B/A; own screenshot or explicit unavailable/inconclusive result"
++      },
++      "classification": "runtime_publication_lifecycle",
++      "source_role_review425": {
++        "root_review_id": "root-startup-status425-manual",
++        "evidence": [
++          "identity/presentation-policy-status-source425.json"
++        ],
++        "role": "Supporting durable server startup lifecycle state; not a native codec value or independent playback control.",
++        "native_result_held": "not_run",
++        "no_visual_grade_inherited": true,
++        "root_review": 425
++      }
+     },
+     {
+       "id": "towerDisconnectReason=-1",
+--- a/progress_logs/2026-10-26-visual-semantics/presentation/mission-common-policy-cases-001.json
++++ b/progress_logs/2026-10-26-visual-semantics/presentation/mission-common-policy-cases-001.json
+@@ -83,7 +83,14 @@
+         "Silent audio backend cannot establish audible playback"
+       ],
+       "evidence_kind": "source_policy_definition; no_native_execution",
+-      "script_phase_alias_to_F32": false
++      "script_phase_alias_to_F32": false,
++      "current_scope_review425": {
++        "review": "identity/presentation-policy-status-source425.json",
++        "root_source_adjudication": "root-startup-status425-manual covers only the three manual status-label cases; not this broader source-ID bundle.",
++        "scope": "AfterPlayingTicks/clock-derived cue onset plus exact pre/post-issue source cancellation and same-occurrence reconnect remain meaningful unverified behavior. The three status literals are internal lifecycle markers for that policy, not three independent native controls. Do not classify the entire source-ID bundle as nonvisual or claim the broader policy completed.",
++        "status_held": "not_run",
++        "prior_F5_start_stop_evidence": "Context only; root140/141/415 does not qualify this timing/source-ownership policy."
++      }
+     },
+     {
+       "case_id": "P-POLICY-presentation-source-ownership",
+@@ -128,7 +135,14 @@
+         "Compare publication and actual rendered cue separately; source retirement or outbox commit is not playback acknowledgement."
+       ],
+       "evidence_kind": "source_policy_definition; no_native_execution",
+-      "script_phase_alias_to_F32": false
++      "script_phase_alias_to_F32": false,
++      "current_scope_review425": {
++        "review": "identity/presentation-policy-status-source425.json",
++        "root_source_adjudication": "root-startup-status425-manual covers only the three manual status-label cases; not this broader source-ID bundle.",
++        "scope": "Scene/activity remains a distinct server publication-scope behavior obligation: a qualified cue in an actually compatible source transition must distinguish retirement from publication. No ownership-string native enum or automatic activity-wide content eligibility is claimed. Preserve the existing duplicate-intent and source-mismatch requirements.",
++        "status_held": "not_run",
++        "prior_F5_start_stop_evidence": "Context only; root140/141/415 does not qualify this timing/source-ownership policy."
++      }
+     },
+     {
+       "case_id": "P-POLICY-combat-awardXP",

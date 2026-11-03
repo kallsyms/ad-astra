@@ -1,0 +1,57 @@
+{
+  "id": "activity-completed028-validation007",
+  "all2577_source_hashes_held_after_checks": true,
+  "gofmt_private_Go_empty": true,
+  "focused_passes": {
+    "presentation-check004.jsonl": [
+      "TestEarnedGateLordExitRejectsChangedSourceAndAuthority/owner",
+      "TestEarnedGateLordExitRejectsChangedSourceAndAuthority/character",
+      "TestEarnedGateLordExitRejectsChangedSourceAndAuthority/snapshot",
+      "TestEarnedGateLordExitRejectsChangedSourceAndAuthority/receipt",
+      "TestEarnedGateLordExitRejectsChangedSourceAndAuthority/award",
+      "TestEarnedGateLordExitRejectsChangedSourceAndAuthority/environment",
+      "TestEarnedGateLordExitRejectsChangedSourceAndAuthority",
+      "TestEarnedGateLordExitDisabledKeepsOrdinaryLaunch",
+      "TestEarnedGateLordExitStartupCopyPreservesLaterNormalMission",
+      "TestEarnedGateLordExitPresentationSelectionPreservesExactSnapshot",
+      "TestEarnedGateLordExitCurrentReadyStillRequiresExactCurrentCore",
+      "TestEarnedGateLordExitCompletedResultsRetriesWholeWriteAndFreshReplacement",
+      "TestEarnedGateLordExitCompletedStatusReplacementCannotCommitOldReceipt"
+    ],
+    "presentation-check005.jsonl": [
+      "TestEarnedGateLordExitCompletedStatusRequiresWholeWriteBeforeResults",
+      "TestEarnedGateLordExitColdMonitorDoesNotAppendGameplay"
+    ],
+    "earned190-check006.jsonl": [
+      "TestActivityCompleted028PrepareEarned190"
+    ],
+    "execution001.jsonl": [
+      "TestActivityCompleted028KeyAwaitsOriginalOwnedResult"
+    ]
+  },
+  "prior_failed_expectation_retained": {
+    "presentation-check004.jsonl": [
+      "TestEarnedGateLordExitCompletedStatusRequiresWholeWriteBeforeResults",
+      "TestEarnedGateLordExitColdMonitorDoesNotAppendGameplay"
+    ],
+    "presentation-check005.jsonl": [],
+    "earned190-check006.jsonl": [],
+    "execution001.jsonl": []
+  },
+  "correction_scope": "Only old test registry name alias at equal0x4786c0e0, SQLite backup API, complete actual current59-table comparison replacing hardcoded49. Presentation helper keeps all original hash/owner/award/readiness/wholewrite guards.",
+  "staticcheck": "honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./... PASS",
+  "private_server_build": "go build -p2 ./v2/cmd/d1-v2-server PASS",
+  "binary": {
+    "path": "/tmp/d1-activity-completed028/server028",
+    "bytes": 162796157,
+    "sha256": "3f6b31e99ca7970d3115a5c4928fe2dbdc26368238275562643a7b5759518498"
+  },
+  "fixture": {
+    "path": "/tmp/d1-activity-completed028/output/prepared190-current004.sqlite",
+    "bytes": 114335744,
+    "sha256": "5b86ea715712fbae2ae19024a79d5bc75763e34c599b73e3b962eff295c56a12"
+  },
+  "normal192_result_quest_files_not_modified": true,
+  "Go_slot": "released",
+  "native_runtime": "not_started_no_lease"
+}

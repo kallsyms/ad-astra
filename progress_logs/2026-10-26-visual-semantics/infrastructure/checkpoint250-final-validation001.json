@@ -1,0 +1,128 @@
+{
+  "id": "infrastructure.checkpoint250_final_validation001",
+  "created_utc": "2026-10-31T03:05:55.435411+00:00",
+  "checkpoint": {
+    "path": "infrastructure/checkpoint-refresh-250.json",
+    "bytes": 22009,
+    "sha256": "9a9ecb3d4baba672d4f574fe2ac70124dc281a6b16b59d2a2bb9bd8b771f16f0"
+  },
+  "status": "passed",
+  "git_diff_check": {
+    "command": "git diff --check",
+    "exit_code": 0,
+    "completed_after_pointer_and_document_writes": true
+  },
+  "untracked_generated_metadata_whitespace_checked": true,
+  "existing_regressions": {
+    "command": "python3 -m unittest tools.tests.test_merge_visual_semantics_inventory",
+    "tests": 34,
+    "passed": true
+  },
+  "source_inputs_verified": {
+    "master": 61,
+    "owner_readers": 5,
+    "preflight_keys": 66
+  },
+  "zero_integrity_and_link_warnings": {
+    "definition_gaps": 0,
+    "unresolved_case_links": 0,
+    "unlinked_results": 0,
+    "open_handoffs": 0,
+    "ownership_cycles": 0,
+    "review_conflicts": 0,
+    "warnings": 0,
+    "unresolved_consumer_joins": 0
+  },
+  "all_status_warnings_zero": true,
+  "same_scoped338_IDs_and281_planning_IDs": true,
+  "all_other_scoped_source_and_planning_rows_unchanged": true,
+  "frozen8599_census_and6_postfrozen_occurrences_separate": true,
+  "immutable249_and_all_prior_hashes_unchanged": true,
+  "root192_210_and_prior_Filter_Color_DefaultDyes_scopes_preserved": true,
+  "prior245_negative_and_Channel_Timer_Ready_scopes_preserved": true,
+  "only_changed_canonical_case_status": [
+    [
+      "presentation::PlayerObjectiveState.ObjectiveCount",
+      "not-run",
+      "verified-observational"
+    ]
+  ],
+  "root250_scope_limits": {
+    "source_id": "sym_087d009e7fe49471c96da1e0",
+    "case_id": "presentation::PlayerObjectiveState.ObjectiveCount",
+    "positive_visible_value": 1,
+    "source_only_values": [
+      0,
+      2,
+      3
+    ],
+    "authored_category": 1,
+    "causal_ABA": false,
+    "global_rename": false,
+    "widget184_read": false
+  },
+  "current_owned_runtime_state": {
+    "source": "latest root mutable handoff, not host polling",
+    "environment234_healthy156_preserved": true,
+    "presentation_and_equipment_closed": true,
+    "other_root_active_states_preserved_exactly": true,
+    "infrastructure_runtime_or_Go_actions": false
+  },
+  "handoff_changes": {
+    "resume-handoff-current.json": {
+      "changed_keys": [
+        "accepted_checkpoint",
+        "accepted_new_results",
+        "active",
+        "authoritative_checkpoint",
+        "current_readiness_addendum",
+        "final_validation",
+        "limits",
+        "mutable_coordination_updated_utc",
+        "resource_coordination",
+        "resume_handoff_versioned"
+      ],
+      "unrelated_top_level_keys_preserved": [
+        "canonical_protections",
+        "git",
+        "id",
+        "new_tooling",
+        "restart_recovery",
+        "reviews_since_master240",
+        "root241_pending_master_refresh",
+        "root_result_reviews",
+        "updated_utc"
+      ],
+      "before_sha256": "1106404183578d71f05fc0e3656046366c6bbe3bf8a31cdb7577c3a2d913fe42",
+      "after_sha256_before_final_validation_pointer": "1c7f68e43642cb252f35ec5c563caa700d393181577a069bc61d06390606749f"
+    },
+    "infrastructure/resume-handoff-current.json": {
+      "changed_keys": [
+        "accepted_checkpoint",
+        "accepted_new_results",
+        "active",
+        "authoritative_checkpoint",
+        "completed_stopped",
+        "completed_stopped_scope",
+        "current_readiness_addendum",
+        "final_validation",
+        "limits",
+        "live_coordination_override",
+        "mutable_coordination_updated_utc",
+        "pending_source_ids",
+        "resource_coordination",
+        "resume_handoff_versioned",
+        "root_result_reviews"
+      ],
+      "unrelated_top_level_keys_preserved": [
+        "canonical_protections",
+        "git",
+        "id",
+        "updated_utc"
+      ],
+      "before_sha256": "c1af4746b033f170d2343c67aefcbf9131716734961bcc9d2ce9241253d7c002",
+      "after_sha256_before_final_validation_pointer": "c20cec8736275fb99af7b729a8c9970bba98fccdcd47a0bfda6a7e96473562c5"
+    }
+  },
+  "metadata_only_no_Go_fullsuite_emulator_or_media_rehash": true
+}

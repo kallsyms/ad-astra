@@ -1,0 +1,232 @@
+{
+  "id": "private-trial-callers-idle-load-review004",
+  "date": "2026-10-30",
+  "status": "Exact production contract and retained actual014 membership decoded; minimal private correction reviewed and targeted tests/build passed.",
+  "source_contract": {
+    "anchors": [
+      "v2/internal/bap/activity_global_definition.go:8 defines initial idle versus server-requested cinematic load.",
+      "v2/internal/bap/crotas_end.go:71 Global has default InitialActivityLoadIdle.",
+      "v2/internal/bap/selected_account_core.go:236 initializes Goal.Index=-1 and GoalPhase0; only cinematic initial load assigns a positive goal.",
+      "v2/internal/bap/selected_account_core.go:651 accepts exact-reference2\u21923\u21920 acknowledgements by changing phase, preserving Goal.",
+      "v2/internal/bap/mission_interaction_participant.go:50 and authored_strike_primary_pickup.go:70 distinguish idle GoalPhase from exact committed Current."
+    ],
+    "conclusion": "Goal is a server-requested load reference, not the committed scene. A settled ordinary Crota Current32 legitimately retains an absent Goal.Index=-1. Completed authored requests may retain a positive goal at phase0; neither Goal.Index32 nor Goal.Index-1 is a universal settled-load invariant."
+  },
+  "actual014": {
+    "inspect_planned": 1793415255.4802966,
+    "full_membership_load_rows": 4,
+    "latest": {
+      "context": 21,
+      "current_references": {
+        "0": {
+          "Ordinal": 32,
+          "Hash": 2166136261,
+          "Index": 32,
+          "Kind": 0,
+          "Mode": 0
+        },
+        "1": {
+          "Ordinal": -1,
+          "Hash": 2166136261,
+          "Index": -1,
+          "Kind": 0,
+          "Mode": 0
+        },
+        "10": {
+          "Ordinal": -1,
+          "Hash": 2166136261,
+          "Index": -1,
+          "Kind": 0,
+          "Mode": 0
+        },
+        "11": {
+          "Ordinal": -1,
+          "Hash": 2166136261,
+          "Index": -1,
+          "Kind": 0,
+          "Mode": 0
+        },
+        "12": {
+          "Ordinal": -1,
+          "Hash": 2166136261,
+          "Index": -1,
+          "Kind": 0,
+          "Mode": 0
+        },
+        "13": {
+          "Ordinal": -1,
+          "Hash": 2166136261,
+          "Index": -1,
+          "Kind": 0,
+          "Mode": 0
+        },
+        "14": {
+          "Ordinal": -1,
+          "Hash": 2166136261,
+          "Index": -1,
+          "Kind": 0,
+          "Mode": 0
+        },
+        "15": {
+          "Ordinal": -1,
+          "Hash": 2166136261,
+          "Index": -1,
+          "Kind": 0,
+          "Mode": 0
+        },
+        "16": {
+          "Ordinal": -1,
+          "Hash": 2166136261,
+          "Index": -1,
+          "Kind": 0,
+          "Mode": 0
+        },
+        "17": {
+          "Ordinal": -1,
+          "Hash": 2166136261,
+          "Index": -1,
+          "Kind": 0,
+          "Mode": 0
+        },
+        "18": {
+          "Ordinal": -1,
+          "Hash": 2166136261,
+          "Index": -1,
+          "Kind": 0,
+          "Mode": 0
+        },
+        "19": {
+          "Ordinal": -1,
+          "Hash": 2166136261,
+          "Index": -1,
+          "Kind": 0,
+          "Mode": 0
+        },
+        "2": {
+          "Ordinal": -1,
+          "Hash": 2166136261,
+          "Index": -1,
+          "Kind": 0,
+          "Mode": 0
+        },
+        "3": {
+          "Ordinal": -1,
+          "Hash": 2166136261,
+          "Index": -1,
+          "Kind": 0,
+          "Mode": 0
+        },
+        "4": {
+          "Ordinal": -1,
+          "Hash": 2166136261,
+          "Index": -1,
+          "Kind": 0,
+          "Mode": 0
+        },
+        "5": {
+          "Ordinal": -1,
+          "Hash": 2166136261,
+          "Index": -1,
+          "Kind": 0,
+          "Mode": 0
+        },
+        "6": {
+          "Ordinal": -1,
+          "Hash": 2166136261,
+          "Index": -1,
+          "Kind": 0,
+          "Mode": 0
+        },
+        "7": {
+          "Ordinal": -1,
+          "Hash": 2166136261,
+          "Index": -1,
+          "Kind": 0,
+          "Mode": 0
+        },
+        "8": {
+          "Ordinal": -1,
+          "Hash": 2166136261,
+          "Index": -1,
+          "Kind": 0,
+          "Mode": 0
+        },
+        "9": {
+          "Ordinal": -1,
+          "Hash": 2166136261,
+          "Index": -1,
+          "Kind": 0,
+          "Mode": 0
+        }
+      },
+      "frame_order": 224,
+      "frame_time": 1793415242.199036,
+      "groups": 1,
+      "load": {
+        "Epoch": 0,
+        "Phase": 0,
+        "Counter": 0,
+        "GoalPhase": 0,
+        "Goal": {
+          "Unknown00": 0,
+          "Index": -1,
+          "Hash": 2166136261
+        }
+      },
+      "load_raw_hex": "0030000000040000811c9dc5",
+      "membership_body_sha256": "350867dfb775a4eed79ce2fa81ac9905548200e815440408a0d2e58f504b276a",
+      "membership_revision": 6
+    },
+    "trace_snapshot_sha256": "2fbf6293cbbdc2610670fd032374b954ee2d26df4205be749de1c7625bc514f9",
+    "commands_sha256": "be57eff603e5d12d791bdb025f9b1f295370e775076c1da005519f81648043f0",
+    "interpretation": "Latest complete published membership before inspect has Current32 and GoalPhase0/Goal.Index-1. This independently grounds the unsupported private index check. Sparse omitted Load rows were skipped, never interpreted as zero or clearing. Native/private read samples remain non-atomic."
+  },
+  "private_correction": {
+    "eligibility_change": "Remove only core.Load.Goal.Index!=32; keep GoalPhase0, no pending publication, actual Current32/Ordinal32, Finale lifetime, ownership, readiness and full captured Goal pin.",
+    "read_only_bookkeeping": "Only exact ENV-OBJECT-TIMER015-inspect alias for actioninspect; mutationprefix and baseline006 unchanged; normal Seen consumption retained. A mutation using the read-only alias is refused.",
+    "diagnostics": "Expose raw GoalPhase/reference and load_idle separately; no request TTL, native clock or120s block extension."
+  },
+  "validation": {
+    "private_build_proof": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/object-timer-build011/private-build011.json",
+    "private_build_proof_sha256": "c1df216eed0d8c65df1a47f7b176c6f73eee29eb35f7bdfbcd63481885d50c9e",
+    "targeted_tests": "^TestEnvironmentObjectTimer passed19.696s, including idle absent/retained goal positives and phase2/3, pending load, wrong Current, wrong Finale lifetime and captured-goal-change refusals.",
+    "build_passed": true,
+    "helper_sha256": "5f65e4f1c28dd7540cc03defbc1e162b46a4f05329aa0cebaef8b0e2864a5eb3",
+    "binary_sha256": "4770e7b0ba18c51acfd2150d01bb85ffac6c73441a412dd1df54ecfd360e04c5",
+    "production_files_changed": 0,
+    "independent_overlay_decode": "PASS with existing complete Go response/membership/load codecs and padding,2CPU. Sourcehelper hash unchanged before/after; virtual overlay sourcefile never created on disk. Exact command/captured output retained in decode-result.json."
+  },
+  "files": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/object-timer-idle-goal-contract015.diff",
+      "bytes": 1191,
+      "sha256": "087c7242a494f50f097cba29c70870ee42be51475f140a87d16616842e42b5dd"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/object-timer-idle-goal-contract015-test.go.txt",
+      "bytes": 2954,
+      "sha256": "ad94e26f4b98c1ee09e078f96ae64bcc44fe55a7e2b8a51ac5306a869c2be24f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/object-timer-actual-load015-test.go.txt",
+      "bytes": 4340,
+      "sha256": "db10b4d3b19e872659701c7a1bf53906f005943b9a12476cc54cf618e882af27"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/object-timer-load-contract015/stage.json",
+      "bytes": 1474,
+      "sha256": "eff7b3f9ce460f5e0204792ede59f97abf6615eba9b8b32b262507f2470d5430"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/object-timer-load-contract015/decode-result.json",
+      "bytes": 3451,
+      "sha256": "181b291c22c6d81050a6ea8f0845dce794ec826544d23a4225b034ea3ea2a1a4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/object-timer-load-contract015/decoded-load.json",
+      "bytes": 3730,
+      "sha256": "87969b255320f5878ccd12d1e1ddd6b3f51e635be852b8ad3c5a38ad76db6948"
+    }
+  ],
+  "scope": "Reviewer performed bounded offline reads/source review and overlay decode only. ENV owns current native/server/controller and fresh unique read-only inspect. No Timer field result or gameplay acceptance is claimed."
+}

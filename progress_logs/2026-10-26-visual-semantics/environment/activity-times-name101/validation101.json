@@ -1,0 +1,92 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "serialize-before",
+      "command": [
+        "go",
+        "run",
+        "-p",
+        "2",
+        "./.times101/serialize101.go"
+      ],
+      "source": "/tmp/d1-activity-times-name101/source-before",
+      "exit": 0,
+      "seconds": 0.5912115406244993,
+      "log": "/tmp/d1-activity-times-name101/evidence/serialize-before101.log",
+      "log_sha256": "3d1abfc14c2a796e47577e80ca2a6f8f097a5a673191223c667df5ecf348b101"
+    },
+    {
+      "name": "serialize-after",
+      "command": [
+        "go",
+        "run",
+        "-p",
+        "2",
+        "./.times101/serialize101.go"
+      ],
+      "source": "/tmp/d1-activity-times-name101/source-after",
+      "exit": 0,
+      "seconds": 0.5817838292568922,
+      "log": "/tmp/d1-activity-times-name101/evidence/serialize-after101.log",
+      "log_sha256": "3d1abfc14c2a796e47577e80ca2a6f8f097a5a673191223c667df5ecf348b101"
+    },
+    {
+      "name": "codec-tests",
+      "command": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./internal/bapwire",
+        "-count=1",
+        "-json"
+      ],
+      "source": "/tmp/d1-activity-times-name101/source-after",
+      "exit": 0,
+      "seconds": 0.5485029648989439,
+      "log": "/tmp/d1-activity-times-name101/evidence/codec-tests101.log",
+      "log_sha256": "b10c4d6584a80a974bb9a0a03773c58ef64cae112b0d8720b43bf3d31c1aceb1"
+    },
+    {
+      "name": "producer-compile",
+      "command": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^$",
+        "-count=1",
+        "-json"
+      ],
+      "source": "/tmp/d1-activity-times-name101/source-after",
+      "exit": 0,
+      "seconds": 46.66606138460338,
+      "log": "/tmp/d1-activity-times-name101/evidence/producer-compile101.log",
+      "log_sha256": "0fec26496025c5475657d3468af608927faf916687f7ce54baf58b00823dfeab"
+    },
+    {
+      "name": "staticcheck",
+      "command": [
+        "go",
+        "run",
+        "-p",
+        "2",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./internal/bapwire",
+        "./v2/internal/bap"
+      ],
+      "source": "/tmp/d1-activity-times-name101/source-after",
+      "exit": 0,
+      "seconds": 89.15921644121408,
+      "log": "/tmp/d1-activity-times-name101/evidence/staticcheck101.log",
+      "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+    }
+  ],
+  "serialization_sha256": "e42de9af9e5c09645cc819f2ec1417d8fa5d690fa4aca93ff9b7987b1034d700",
+  "exact_source_manifests_unchanged": true,
+  "no_runtime_or_new_mirrored_name_tests": true,
+  "validation_limit": "Qualified pure434b plus only the exact two-file name/comment delta. Other current owner drafts are excluded; no full current-tree suite claim."
+}

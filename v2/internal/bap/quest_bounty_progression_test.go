@@ -62,7 +62,7 @@ func TestNativeBountyClaimCreditsOnlyAnAlreadyOwnedQuest(t *testing.T) {
 			request, _ := hex.DecodeString("0192b000000cebebdd84cb7f4000000080")
 			writeMSBUintBits(request, 17, 64, 0x60000019f90096fe)
 			batch := runGeneratedMutationRequest(t, ctx, main, 301, request, nil)
-			if len(batch.messages) != 2 || !bytes.Equal(batch.messages[1].payload, NewGeneratedStatus(GeneratedTokenUseRewardPackage, 0).Marshal()) {
+			if len(batch.messages) != 2 || !bytes.Equal(batch.messages[1].payload, NewGeneratedStatus(GeneratedTokenUseItem, 0).Marshal()) {
 				t.Fatal("ordinary bounty redemption did not complete")
 			}
 			if !ownedBefore {

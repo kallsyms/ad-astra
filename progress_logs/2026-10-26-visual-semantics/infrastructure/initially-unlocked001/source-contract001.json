@@ -1,0 +1,223 @@
+{
+  "id": "initially-unlocked-constructor-policy001",
+  "status": "proposed-source-only",
+  "mapping": {
+    "source_id": "sym_8308019f585e89c343f07958",
+    "symbol": "investment.TalentStep.InitiallyUnlocked",
+    "owner_pointer": "equipment/inventory.json#/declarations/1548",
+    "proposed_classification": "server-policy-input",
+    "source_contract_status": "qualified_fresh_constructor_and_writer_contract",
+    "dynamic_status": null,
+    "scope": "Derived automatic initial-acquisition policy: public autoUnlocks, zero grid-level requirement and no prerequisites select definition steps that InitialTalentState installs only at step0/canonical property. Actual ordinary fresh Titan creation persisted Striker grid132/curve109 at XP0 with only nodes9/12/24 active; the real inventory writer emitted that same state. This field itself has no serialized Boolean.",
+    "retained_visual_status": "unchanged; no new native or web visual acceptance"
+  },
+  "source_pins": {
+    "v2/internal/investment/talents.go": {
+      "bytes": 6522,
+      "sha256": "8d1f9b534a4cd086eeaadcc5f0c3d320acc18e3afd14019d1a170e5a555f8253"
+    },
+    "v2/internal/investment/talent_grids.json": {
+      "bytes": 2725652,
+      "sha256": "53a732ad581f33fd7c4c379705150b86baf971a130fb8a5ece2130600f9c7ac5"
+    },
+    "v2/internal/investment/api_items.go": {
+      "bytes": 4685,
+      "sha256": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1"
+    },
+    "v2/internal/investment/api_items.json": {
+      "bytes": 3696150,
+      "sha256": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96"
+    },
+    "v2/internal/db/store.go": {
+      "bytes": 62696,
+      "sha256": "6af7acffaae666a6f29c6d40ca35e313ef6295f3063524c200b658c76d9fdfdc"
+    },
+    "v2/internal/db/starter_loadout.go": {
+      "bytes": 1521,
+      "sha256": "32f6cfe96b6b9e1dbe5344ba1b111e5d5df7a0b155f0c053d68430c058b01b33"
+    },
+    "v2/internal/bap/resource_state.go": {
+      "bytes": 14319,
+      "sha256": "7a8f34728ed5b1262424a9d361bd96d7c5c1486ede2599c19f9a15f9fce6008c"
+    },
+    "v2/internal/bap/item_state.go": {
+      "bytes": 4027,
+      "sha256": "d3273e42102aa1dc16d0eaa60f7aee3cf0f1f02cc2b8b689bac81b7e87bf4a07"
+    },
+    "v2/internal/bap/api_inventory.go": {
+      "bytes": 8559,
+      "sha256": "6561047513624c20a675a90784f16268dc90b43fef89bc88aefe37f6d0e7a204"
+    },
+    "tools/generate_import_talent_catalog.py": {
+      "bytes": 4318,
+      "sha256": "913962a9da3c983525b701d2c477164783cd3639bee33abed64956fe8f153bea"
+    }
+  },
+  "execution": {
+    "command": "GOMAXPROCS=2 D1_INITIALLY_UNLOCKED_DIR=/tmp/d1-initially-unlocked001 go test -overlay /tmp/d1-initially-unlocked001/overlay.json -p 2 ./v2/internal/bap -run ^TestInitiallyUnlockedFreshConstructor001$ -count=1 -timeout=2m -v",
+    "host": "epyc2",
+    "test_passed": true,
+    "package_seconds": 0.402,
+    "effective_current_dependency_inputs": 2543,
+    "effective_hash_mismatches": 0,
+    "copied_current_files": [
+      "v2/internal/bap/activity_admission.go",
+      "v2/internal/bap/activity_scoreboard.go",
+      "v2/internal/bap/activity_scoreboard_configuration_key_test.go",
+      "v2/internal/bap/activity_scoreboard_entry_test.go",
+      "v2/internal/bap/devils_lair_generation_test.go"
+    ],
+    "excluded_private_or_old_witness_go_files": [
+      "v2/internal/app/environment_pair_login.go",
+      "v2/internal/app/environment_pair_login_test.go",
+      "v2/internal/bap/guardian_power_origin001_test.go",
+      "v2/internal/bap/capture_wrapper_witness001_test.go",
+      "v2/internal/destinyapi/talent_grid_hash_witness001_test.go",
+      "v2/internal/accountservice/equip_failure_fixture001_test.go",
+      "v2/internal/accountservice/api_mutation_recipient001_test.go",
+      "v2/internal/accountservice/api_single_equip001_test.go"
+    ],
+    "actual_helper": "constructor_witness001_test.go.txt"
+  },
+  "independent_native_result": {
+    "complete_child_bodies": 15,
+    "schemas": [
+      "80801714",
+      "80801732",
+      "808018c7"
+    ],
+    "all_complete_extents_and_zero_padding_verified": true,
+    "striker_kind": 33478,
+    "selected_reference_slot": 40,
+    "grid": 132,
+    "progression": 109,
+    "xp": [
+      0,
+      0,
+      0
+    ],
+    "active_nodes": [
+      9,
+      12,
+      24
+    ],
+    "false_control_node": {
+      "index": 0,
+      "public_name": "Lift",
+      "value": 0
+    },
+    "ability_triples": {
+      "slot2": [
+        9,
+        0,
+        0
+      ],
+      "slot4": [
+        12,
+        0,
+        0
+      ],
+      "slot3": [
+        -1,
+        -1,
+        -1
+      ]
+    },
+    "definition_resolved_ability_patterns": [
+      -1,
+      -1,
+      7,
+      -1,
+      13
+    ]
+  },
+  "public_row_provenance": {
+    "source": ".d1/recovered-public-manifest-20261014/world_sql_content_39adcbfdc2021172e8ccf4720ca76023.content",
+    "known_prior_verified_manifest_sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+    "table": "DestinyTalentGridDefinition",
+    "sqlite_signed_id": -267903324,
+    "public_grid_hash": 4027063972,
+    "retained_exact_row": {
+      "path": "public-striker-grid-row001.json",
+      "bytes": 31429,
+      "sha256": "a468053c2478292bb622f656dad9def076b3bd912dd9ad3e7b4f7e27e40a2457"
+    },
+    "access": "One indexed read-only SQLite row; no whole-manifest copy or new hash pass."
+  },
+  "predicate": "bool(public_node.autoUnlocks && public_step.activationRequirement.gridLevel == 0 && !public_node.prerequisiteNodeIndexes)",
+  "source_route": [
+    "tools/generate_import_talent_catalog.py:grid derives the policy for generated TalentStep metadata",
+    "investment.InitialTalentState applies initially true step0/canonical property only",
+    "db.createCharacterTx \u2192 starterLoadoutForClass \u2192 grantItemWithPoliciesTx \u2192 InitialTalentState \u2192 item_talent_state insert",
+    "bap.BuildAPIInventoryUpdate \u2192 ProjectCharacterInventory \u2192 stored item_talent_state \u2192 RuntimeItemState.write"
+  ],
+  "evidence": [
+    {
+      "path": "constructor_witness001_test.go.txt",
+      "bytes": 3654,
+      "sha256": "be0a9dfbc9892caaa045f237bb1d02a0042837fc924d772c8a60be16d2e0373b"
+    },
+    {
+      "path": "constructor-output001.json",
+      "bytes": 76969,
+      "sha256": "92f307b9ce800f01856b66befbcfdc54d4969bb0064ad00a922b8fe7a557d7d2"
+    },
+    {
+      "path": "go-output001.txt",
+      "bytes": 172,
+      "sha256": "c96c6b9156a256c21199dfde82e5d16aa19cd3978d258fac4b40be8cd7468b54"
+    },
+    {
+      "path": "source-input001.json",
+      "bytes": 423589,
+      "sha256": "5873ebebf472db1f3efd7d54a909883da8ae4c2f1ace4f54a71a5833c8e818ba"
+    },
+    {
+      "path": "overlay.json",
+      "bytes": 18025,
+      "sha256": "938f4367f382e6f30eaf2f73bf85fadc7d5748f3612356776785c7aada21d381"
+    },
+    {
+      "path": "decode_native001.py",
+      "bytes": 5127,
+      "sha256": "8e4e42c69ddc068f8a7fea0208a4f2f1c5b0a623303c077d808b5525fe890ace"
+    },
+    {
+      "path": "native-decode001.json",
+      "bytes": 5554,
+      "sha256": "969e70ac7cae5a3a7fd76fa36d464cef6e3d7e60756c0737b083ec3e200882cf"
+    },
+    {
+      "path": "predicate-input001.json",
+      "bytes": 2421,
+      "sha256": "e0f4744ad1b895e3106e73061123a09fa09de43a7057bafdd2c6a4b6182c2bf1"
+    },
+    {
+      "path": "predicate-checks001.json",
+      "bytes": 3780,
+      "sha256": "4aa5ab1ec886d99605ff057c9c54a586dd266f2a855cc4b14235d23154accb9e"
+    },
+    {
+      "path": "selected-native-grid001.json",
+      "bytes": 12375,
+      "sha256": "8ac519e534968e88ea2289fa01914fb1d74eccebb2348638cbcd541588190339"
+    },
+    {
+      "path": "selected-item-definition001.json",
+      "bytes": 642,
+      "sha256": "60ecfdc511354e51f3c2bf053357a83a902699386e7a0a4274eb6989bcee1cf2"
+    },
+    {
+      "path": "stage_current001.py",
+      "bytes": 4700,
+      "sha256": "2852c51b82dbf14797dc0b7c5a3e41225bd646239e81e40e8c213ad179160b21"
+    }
+  ],
+  "limits": [
+    "Source-only definition/constructor policy, not a native wire Boolean, visible node eligibility, earned purchase or default-action demonstration.",
+    "No new RPCS3/client runtime, screenshot, prepared XP, import, purchase or direct DB/talent mutation.",
+    "Nodes9 Punch/12 Sprint and unnamed node24 are source-authored defaults. Their public column-1 is not evidence of unusedness or a qualified visible widget.",
+    "The prior Lift acquisition/purchase and XP5000 recipient are separate accepted scopes and are not borrowed.",
+    "Only this existing source ID/case is proposed; no frozen source/case universe expansion or source/owner/ledger mutation."
+  ]
+}

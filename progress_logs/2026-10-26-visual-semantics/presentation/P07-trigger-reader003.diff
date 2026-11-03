@@ -1,0 +1,30 @@
+--- reader002 preserved
++++ reader003 actual source layers
+@@ -107,16 +107,23 @@
+                 raise RuntimeError('F29/context source mismatch')
+             receiver = checked_pointer(regular['receiver'], 0x114)
+             raw['header'] = words(client, receiver, 3)
+-            if raw['header'] != [0x80CB8C41, 340, 0x808007E8]:
+-                raise RuntimeError('wrong exact trigger definition/class')
++            # Header word2 is the authored definition schema; the registry
++            # triplet independently carries the component class.
++            if raw['header'] != [0x80CB8C41, 340, 0x80800360] or regular['pair'][2] != 0x808007E8:
++                raise RuntimeError('wrong exact trigger definition/schema or registered component class')
+             sensor = checked_pointer(entry['sensor_address'], 0x46)
+             raw['sensor_header'] = words(client, sensor, 4)
+             raw['sensor_context'] = client.read('read32', sensor + 0x3C)
+             raw['sensor_handle'] = client.read('read32', receiver + 0x104)
+             raw['pending'] = [client.read('read8', sensor + off) for off in (0x15, 0x42)]
+             raw['latch_authority'] = words(client, receiver + 0x108, 3)
+-            if raw['sensor_header'] != [KEY, 0x1D000017, 0xFFFFFFFF, 0x80800463] or raw['pending'] != [0, 0] or raw['sensor_context'] != 9:
+-                raise RuntimeError('trigger identity/barrier changed')
++            # 001df644 bypasses the map filter for negative or >127
++            # associations. The placed source may be global even in map9.
++            association = signed32(raw['sensor_context'])
++            if (raw['sensor_header'] != [KEY, 0x1D000017, 0xFFFFFFFF, 0x80800463]
++                    or raw['pending'] != [0, 0] or raw['sensor_context'] != entry['activity']
++                    or 0 <= association <= 127 and association != 9):
++                raise RuntimeError('trigger identity/barrier or applicable association changed')
+             if resource(client, raw['sensor_handle'])['address'] != sensor:
+                 raise RuntimeError('trigger sensor handle moved')
+             definition_asset = resource(client, raw['header'][0])

@@ -1,0 +1,129 @@
+{
+  "date": "2026-10-27",
+  "owner": "environment",
+  "status": "proposed-for-root-review",
+  "proposal": "environment/retained-target-proposals-003.json",
+  "proposal_sha256": "3e5ad7318591bce2fe8002cbb8bbc50f891abdfb62559994820d8971678fb0fb",
+  "input_assignment": "infrastructure/retained-target-assignment-environment-003.json",
+  "input_sha256": "b4bbc08ffe196a33a9ad6e515189d4a733c1226b3915764061b61a80ad5e445e",
+  "counts": {
+    "case_rows": 37,
+    "unique_source_occurrence_rows": 67,
+    "source_files_hashed": 25,
+    "named_operation_or_boolean_value_rows": 7,
+    "existing_native_leaf_forward_case_rows": 1,
+    "peer_capacity_same_leaf_forward_rows": 4,
+    "case_role_counts": {
+      "same_field_codec_shared_across_resource_pages": 2,
+      "distinct_native_field_or_value_pending": 5,
+      "individual_named_native_operation_or_boolean_value": 7,
+      "source_identity_or_authored_value_forwarded_to_distinct_native_contexts": 2,
+      "native_scalar_with_internal_presence_metadata": 2,
+      "retained_native_payload_unresolved_serving_consumer": 1,
+      "shared_request_response_operation_identity": 1,
+      "native_optional_response_handle_context": 1,
+      "validated_peer_value_forwarded_across_distinct_native_messages": 2,
+      "source_duration_to_native_search_policy_and_internal_deadline": 1,
+      "typed_forwarding_to_existing_host_tag_leaf": 1,
+      "same_field_codec_shared_across_join_publications": 5,
+      "same_native_roster_leaf_with_narrow_report_view": 1,
+      "native_descriptor_with_source_clear_shape_metadata": 1,
+      "exact_capacity_source_forwarding_to_shared_peer_state_leaf": 4,
+      "native_optional_container_with_explicit_children": 1
+    }
+  },
+  "validation": {
+    "exact_case_order_and_coverage": true,
+    "all_current_source_hashes_match": true,
+    "all_source_reference_file_paths_resolve": true,
+    "target_case_link_occurrences_checked": 39,
+    "all_target_case_links_resolve": true,
+    "canonical_status_or_classification_mutations": 0,
+    "new_cases_or_results": 0
+  },
+  "source_to_native_relationships": [
+    "Identity.Name forwards through SelectedAccountHostState.Name into the existing 128-byte HostTag leaf; final visible consumer remains unqualified.",
+    "Four UnpartitionedCapacity fields copy unchanged into PeerState shared by QoS and connection state. Structural party-size slots are not new named controls.",
+    "Compact/selected PublicJoinState publications share exact field codecs; page readers and admission/refusal UI sensitivity remain separate.",
+    "ActivityIndex and authored MissionLevel values reach separate compact/selected/completion native positions; source equality is not a native-field alias.",
+    "C02be roster Ready and report Ready refer to the same signed8 leaf, with the report restricted to semantic0/1. Target descriptor Clear/presence remains source shape around a real native descriptor lifecycle."
+  ],
+  "named_values": [
+    {
+      "case_id": "presentation::ActivitySelection.Activated=False",
+      "source_ids": [
+        "sym_d80618c5468ed2ce5688167d"
+      ],
+      "scope": "Individual false value of the actual transmitted Activated Boolean. It represents the prepared source state; it does not mean the client is unready or guarantee a particular visible phase. Keep the opposite edge and other admission fields explicit."
+    },
+    {
+      "case_id": "presentation::ActivitySelection.Activated=True",
+      "source_ids": [
+        "sym_d80618c5468ed2ce5688167d"
+      ],
+      "scope": "Individual true value of Activated is requested by the owned completion batch. Its native successor interpretation remains contextual; source publication alone does not prove every successor or earned completion behavior."
+    },
+    {
+      "case_id": "presentation::DirectorActivitySubtype=1",
+      "source_ids": [
+        "sym_cc73215465b747a1da13694e"
+      ],
+      "scope": "Named subtype1 queries an eligible shared-Tower/matchmaking host reservation and returns a reservation body or no-peer policy. This individual native operation remains distinct from peer setup/launch gating and has no independently isolated visible operation result here."
+    },
+    {
+      "case_id": "presentation::DirectorActivitySubtype=2",
+      "source_ids": [
+        "sym_89110cb466ba7bf2e491c8e7"
+      ],
+      "scope": "Named subtype2 publishes validated peer record/name and selects a present or newly allocated response handle. The actual response handle helper currently uses field5.1 with subtype2, not an assumed field8 reply. Native operation meaning stays individually pending rather than being excluded as a switch branch."
+    },
+    {
+      "case_id": "presentation::DirectorActivitySubtype=3",
+      "source_ids": [
+        "sym_689d80e1db5f4b09338195ee"
+      ],
+      "scope": "Named subtype3 returns DirectorLaunchGate with Handle absent while the client controls readiness. Search timeout is a fallback policy, not a forced launch barrier; keep this operation separate from subtype2 use of the same response-body codec."
+    },
+    {
+      "case_id": "presentation::JoinPolicy.BlockingFlags=0",
+      "source_ids": [
+        "sym_aeb82c427533878f5bda1bc4"
+      ],
+      "scope": "Individual named zero-mask state of BlockingFlags. It removes no other capacity/privacy/platform/descriptor eligibility checks, so zero does not independently guarantee a join or visible unblocked UI."
+    },
+    {
+      "case_id": "presentation::JoinPolicy.BlockingFlags=1",
+      "source_ids": [
+        "sym_aeb82c427533878f5bda1bc4",
+        "sym_e2f35827d80786cd424fced3"
+      ],
+      "scope": "Named bit1 JoinBlockedLoading is a real child of the five-bit mask, translated by native0074bc84 into a denial reason. Its independent refusal/UI effect is unqualified; do not infer meanings for other bits or confuse it with a load-state enum."
+    }
+  ],
+  "source_boundary_correction": {
+    "scope": "Current code path, no behavior or protocol-defect assertion",
+    "source_edge": "Subtype2 request8.1 -> PeerSetupHandle -> directorPeerSetupStatusHandle -> BuildHandleDirectorStatus -> DirectorLaunchGate.Marshal -> response5.1, with subtype2 header retained.",
+    "ordinary_subtype3": "BuildLaunchGateDirectorStatus uses an empty DirectorLaunchGate and emits field5 with no Handle.",
+    "reason": "Inherited generic wording about setup8 response is not a sufficient replacement for this actual helper path. No request/response native registration alias is established."
+  },
+  "internal_shape_metadata_source_ids": [
+    "sym_06cc98d8e191dc616c6f0b19",
+    "sym_30d541954e50889b314be35b",
+    "sym_43c8b1bd80ed2c3bc0632aa6",
+    "sym_1a64010115efcd1e4d0ab5f4"
+  ],
+  "unresolved_boundaries": [
+    "PeerSetupIdentityState and PeerSetupPhase have declaration/parser retention but no named serving reader in the bounded current non-test Go search; native meaning remains open.",
+    "ClanName/ClanTag, Director candidate Name, raw JoiningPlayer.Name and local HostTag retain different widths/encodings/callers; none receives participation-name visual evidence.",
+    "Optional20-bit mm-session ScoreCode differs from the19-bit DifficultyDeltaCode; no HUD score/rank mapping.",
+    "PublicJoinState.Unknown08 keeps the exact local-platform comparison claim without invented enum labels."
+  ],
+  "limits": [
+    "No clan strings, candidate names, host tag or raw joining-player names inherit participation-name evidence.",
+    "No capacity, privacy, blocking flag or ready field inherits successful two-client Tower admission as an isolated control result.",
+    "ScoreCode20 and DifficultyDeltaCode19 retain separate representation/native-consumer gaps.",
+    "Activated successors and subtype operations are not promoted by existing nine activity-category observations.",
+    "Optional native Policy and Descriptor are actual structured fields; source-only presence/Clear metadata does not erase their child lifetime or native effects."
+  ],
+  "integration": "Root review pending; infrastructure integrates. No canonical status, classification, owner, case or result edits; no runtime/build/RE."
+}

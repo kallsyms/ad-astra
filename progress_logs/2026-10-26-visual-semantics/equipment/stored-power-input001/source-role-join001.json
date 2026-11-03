@@ -1,0 +1,110 @@
+{
+  "date": "2026-11-01",
+  "frozen_current_symbol_join": {
+    "sym_740f0587d487b8f58b0bee47": {
+      "record": {
+        "id": "sym_740f0587d487b8f58b0bee47",
+        "language": "go",
+        "kind": "struct_field",
+        "location": {
+          "file": "v2/internal/db/store.go",
+          "line": 68,
+          "column": 2,
+          "end_line": 68
+        },
+        "package": "db",
+        "owner": "Item",
+        "name": "PowerLevel",
+        "type": "int",
+        "tag": "`json:\"power_level\"`",
+        "test": false,
+        "status": "unreviewed"
+      },
+      "raw_record_sha256": "3a28b6536faae0491fc48e9247ae1b1d6fed61f552286bb49ce1bbedca610142"
+    },
+    "sym_b1c38c2dd86e0a85e2c7673f": {
+      "record": {
+        "id": "sym_b1c38c2dd86e0a85e2c7673f",
+        "language": "go",
+        "kind": "struct_field",
+        "location": {
+          "file": "v2/internal/db/store.go",
+          "line": 149,
+          "column": 2,
+          "end_line": 149
+        },
+        "package": "db",
+        "owner": "GrantItemInput",
+        "name": "PowerLevel",
+        "type": "int",
+        "tag": "`json:\"power_level\"`",
+        "test": false,
+        "status": "unreviewed"
+      },
+      "raw_record_sha256": "4fbd71177b8900e78e8f4404a75c57aa9e08e173a68aaca628424bc186e320c8"
+    }
+  },
+  "exact_current_field_shapes_equal": true,
+  "executed_current_sources": [
+    {
+      "path": "v2/internal/db/store.go",
+      "sha256": "f37baad4618ac1d4fa3baa04b1496522e7256c05c9abdd5539e4d6b8ed57b490",
+      "executed_source_equals_current": true
+    },
+    {
+      "path": "v2/internal/db/api.go",
+      "sha256": "c5114ce7e3b11fb38bedf325f2c723bff8b4df4005e42660866e451c4d8c6310",
+      "executed_source_equals_current": true
+    },
+    {
+      "path": "v2/internal/db/equip_eligibility.go",
+      "sha256": "4d5baf039e25a29ca4d5b7efd2a6b574d16afcbcb5e3437584c29e4aba10744f",
+      "executed_source_equals_current": true
+    },
+    {
+      "path": "v2/internal/bap/stored_inventory.go",
+      "sha256": "1c28e5484e76e17e31c6c206695f80663fc3a2ac063b5cff6816c4ef839e869a",
+      "executed_source_equals_current": true
+    },
+    {
+      "path": "v2/internal/bap/stored_metadata.go",
+      "sha256": "4c8e6a4cc78f82ef0452ede52db6384d174d7264ba465fb3d8ed89068a0c0dd1",
+      "executed_source_equals_current": true
+    },
+    {
+      "path": "v2/internal/bap/resource_state.go",
+      "sha256": "47883c016abd953948d8b5c0d4779e67b6d8e3d3f3f257d0b6f34f7add95c2ee",
+      "executed_source_equals_current": true
+    },
+    {
+      "path": "v2/internal/bap/quest_progression.go",
+      "sha256": "e37c819f803b011bd87ec2d882d7c00a3bb24013ff9900198819c9d73a551fe0",
+      "executed_source_equals_current": true
+    },
+    {
+      "path": "v2/internal/bap/item_state.go",
+      "sha256": "62f6556d4b94d5156717ae1276e03bd175e500bef6b736f02d80e67ced663099",
+      "executed_source_equals_current": true
+    },
+    {
+      "path": "v2/internal/investment/weapon_stats.go",
+      "sha256": "e93e0b31fd6ddbab29d66ca4c08a5f1746e6a15972317d42c4ae61cf8299d4fc",
+      "executed_source_equals_current": true
+    },
+    {
+      "path": "v2/internal/investment/weapon_stats.json",
+      "sha256": "f6a1d9313d2d6d522ecbc9cfdf022ece69835617359bac9ac4e0159bb16f89d3",
+      "executed_source_equals_current": true
+    }
+  ],
+  "input_assignment": "Store.GrantItem(GrantItemInput.PowerLevel)\u2192grantItemWithPoliciesTx INSERT items.power_level=item.PowerLevel\u2192readItemByRuntimeKey/ItemsForCharacter\u2192db.Item.PowerLevel; actual native writer reads that returned persisted item.",
+  "stat_recipient": "projectStoredWorldMetadata: equipped primary/special/heavy\u2192field13/14/15\u2192BaseWeaponStats(kind,item.PowerLevel) insertsint32 value at NativeStatAttack11, not Light0\u2192native indexed per-weapon table.",
+  "separate_creation": "loadRuntimeItemStates usesPowerLevel as ItemLevel fallback then replaces Talents with saved same-kind item_talent_state. Actual5/100cases both persistNativeCreation1/1/0 and emit identical155Btarget body.",
+  "exact_kind": {
+    "raw_kind": "8e17",
+    "public_hash": 727840013,
+    "name": "Marshal-A"
+  },
+  "role_limit": "Exact executed grant input/persisted item/per-equipped-Marshal raw Attack input. No tooltip, generalized creationlevel/power/display formula or all producer-origin policy.",
+  "historical_guardian_distinction": "equipment/power-origin001/native-proof009.json: actual firstweapon stored5 versusnative1/1/0; source association here preserves that separation."
+}

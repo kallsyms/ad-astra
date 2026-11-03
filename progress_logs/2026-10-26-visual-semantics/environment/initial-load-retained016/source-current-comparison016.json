@@ -1,0 +1,42 @@
+{
+  "scope": "Exact current versus both-manifest-qualified retained producer/constructor files for InitialLoad only; no blanket current-main equivalence.",
+  "files": [
+    {
+      "path": "v2/internal/bap/activity_global_definition.go",
+      "frozen_sha256": "f44bb7f49422aee6e8aca7d2eca567dcad6b473d68110a1b790bdb8796af2a99",
+      "current_sha256": "f44bb7f49422aee6e8aca7d2eca567dcad6b473d68110a1b790bdb8796af2a99",
+      "full_file_equal": true
+    },
+    {
+      "path": "v2/internal/bap/selected_account_core.go",
+      "frozen_sha256": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b",
+      "current_sha256": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b",
+      "full_file_equal": true
+    },
+    {
+      "path": "v2/internal/bap/single_film_cinematic.go",
+      "frozen_sha256": "2a2fce720040dc019c384e7ca0abed1af17aa5f9365f2689e5152e5e13c079e5",
+      "current_sha256": "d6f9c835b64c2b67a5d0950abc7b6b37d1fe53e13f249a70e33cc6a95ab53b22",
+      "full_file_equal": false,
+      "exact_Global_initializer_block_equal": true,
+      "initializer_block_sha256": "4ab3fe72a0d73d2b3ab6b8f0a042b2b70043ef6389ca161e120db457ed53018a",
+      "full_file_diff": "--- frozen/single_film_cinematic.go\n+++ current/single_film_cinematic.go\n@@ -6,10 +6,10 @@\n \t\"github.com/kallsyms/ad-astra/v2/internal/game\"\n )\n \n-// singleFilmPostgame is the terminal lifetime phase of an installed one-movie\n-// activity. Existing cinematic publication qualifies phase8 as the terminal\n-// lifetime; its use for these single-film dependencies still requires native\n-// validation.\n+// singleFilmPostgame is the terminal lifetime phase used by installed one-movie\n+// activities. Hero's Return203 has an observed phase8 publication after film\n+// retirement and before return to Orbit. Other single-film dependencies and\n+// independent phase8 control remain unverified.\n const singleFilmPostgame = ActivityLifetimePhase(8)\n \n // singleFilmCinematic describes an installed activity whose whole mission is\n"
+    },
+    {
+      "path": "v2/internal/bap/hero_return.go",
+      "frozen_sha256": "0d9095b40937b5ec6f1735cb6d3e55e12166f116e31027c307e61b3ffb33f72e",
+      "current_sha256": "0d9095b40937b5ec6f1735cb6d3e55e12166f116e31027c307e61b3ffb33f72e",
+      "full_file_equal": true
+    },
+    {
+      "path": "v2/internal/bap/crotas_end.go",
+      "frozen_sha256": "eeb62d0a8bb06b079dc9c40d475321a8fab7807ed27566dfafc10a2c32e6b136",
+      "current_sha256": "9e6d4e0b3eaf8fdb00e469c65093594bfb8831a559ae6a9cce1ee99b9ac1f8e1",
+      "full_file_equal": false,
+      "exact_Global_initializer_block_equal": true,
+      "initializer_block_sha256": "ecb8ea55e9161b0f4492a2c04dd1beb2de9d40b3dab1deeaf885c6bca5e6767b",
+      "full_file_diff": "--- frozen/crotas_end.go\n+++ current/crotas_end.go\n@@ -14,7 +14,7 @@\n type crotasEndPhaseDefinition struct {\n \tID, Name, Objective string\n \tMapBubble           int32\n-\tSpawnPointName      uint32\n+\tSpawnGroupName      uint32 `json:\"SpawnPointName\"`\n }\n \n // Authored order in scenario8108e004's 8080073f phase array. The array\n@@ -31,7 +31,7 @@\n func crotasEndPhaseCheckpoint(index int, registry uint32) checkpointScenePolicy {\n \tphase := crotasEndPhases[index]\n \treturn checkpointScenePolicy{Index: phase.MapBubble << 3, Registry: registry,\n-\t\tEntryPhaseIndex: int32(index), SpawnPointName: phase.SpawnPointName}\n+\t\tEntryPhaseIndex: int32(index), SpawnGroupName: phase.SpawnGroupName}\n }\n \n func crotasEndPhaseLifetime(index int) ActivityLifetimeState {\n"
+    }
+  ],
+  "all_relevant_initial_load_blocks_equal": true
+}

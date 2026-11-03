@@ -1,0 +1,59 @@
+{
+  "date": "2026-10-31",
+  "kind": "Source-only contract proposal with explicit recipient correction",
+  "exact_owner": {
+    "section": "declarations",
+    "index": 137,
+    "source_id": "sym_325c2188a7430c19254dc0ff",
+    "owner": "AccountInvestmentState",
+    "name": "Offers"
+  },
+  "proposed_source_contract": "Optional complete 256-entry cached account-offer status array. The 253 active installed account_offer source entries map account 808018c7 field14.1 to merged unlock runtime IDs. This is trusted persisted account prerequisite state; original platform license and purchase authority remain separate.",
+  "producer": [
+    "Account-scoped Store.AccountOffers returns durable state. Unowned absence remains nil. First trusted initialization requires a complete 256-entry baseline; no client self-grant API is introduced.",
+    "loadAccountInvestmentState obtains the array. AccountInvestmentState.Marshal forwards it at account root14.1, omitting root14 when Offers is nil. Each value has a presence bit and two data bits; the optional timestamp is omitted.",
+    "Schema 808047d8 at011761a4 decodes the two-bit values with bias1 to signed bytes; wire3 becomes decoded2. Source3 merge consumes account+4f80 through context+8, backed by the account resource."
+  ],
+  "source_recipient": [
+    "00c5be6c..bebc reads a merged runtime flag and returns true exactly for decoded2. The helper historically named00c5be74 is a continuation rather than its prologue.",
+    "Installed80a5f249 maps source slot221 to runtime0a6e/public78e1f4b0, and slot248 to runtime138b/public78e1f4b5 (The Taken King). Selected-character history slots are separate.",
+    "Installed80a5f256 child0 is NOT0a6e, selecting80a5e24b; child1 is NOT138b, selecting80a5e24e.00c5c780 returns the first empty/true child descriptor orFFFFFFFF. Both40B descriptors carry bank80a5e978 and title hash907671b0, decoded independently as The Taken King.",
+    "Shared80a5f219 file+24 contains25 pairs of8B prerequisite-list headers. Thirty nested20B entries reference80a5f256 at entry+10. Constructor0046a434 and derived callbacks reach the two lists;0046a5c4 obtains the conditional failure descriptor through00c5c780. Offsets are hexadecimal.",
+    "0046d7dc loops the two requirement wrapper types and returns a failed prerequisite companion.0079c3c0 calls00753430 to queue a nonempty descriptor; caller+348 records it. This is a generic/item-metadata prerequisite and promotion path. Activity-node or Director use has not been established.",
+    "A separate generic popup consumer,007a345c\u21920046ba10\u219200c5c780\u2192007528d8\u219200752a14, copies descriptor bank/text metadata into CUI. Its actual current input list being80a5f256 has not been joined."
+  ],
+  "correction_to_005": {
+    "prior_file": "source-recipient005.json",
+    "prior_sha256": "40c0703a67753699961058fbe363a0c4f9fdf353cfed23d034f723a4f2a768c5",
+    "withdrawn_inferences": [
+      "Calling0079c3c0 or007a345c a Director/Activity-node consumer.",
+      "Treating the002a2fc8 argument as an Activity-node short ID.",
+      "Proposing a Director slot248 contrast before identifying an actual typed recipient.",
+      "Any future test relying on those recipient names without an independent typed join."
+    ],
+    "independent_basis": "notes/packet-structs/0x7b-resource-list.md identifies002a2fc8 as a normalized item-metadata lookup through80a58003 and package interface+188. The002a2fc8 and002a3354 paths must not be named from nearby Director tables.",
+    "raw_facts_held": "All hashes, raw native windows, account-source mappings, the25-pair/30-reference parse and descriptor text remain held. No runtime or status was promoted."
+  },
+  "source_files": {
+    "v2/internal/bap/resource_state.go": "88f946d96f828b04144fb4fa88f23c64c523045f52ce00dfce186c2335ac1c91",
+    "v2/internal/bap/account_offers.go": "1e0595a58a938b651121a710b5f66180df647879aa60f24349c51e45c6c871cb",
+    "v2/internal/db/account_offers.go": "f95ff2c89f2693de36e65492ffd77c8806d275d4f15592bb714fde875ac839bc",
+    "v2/internal/db/account_enum_state.go": "ea966892b159324585c22e76db36dfb5d8d1be3065396894c836d3380d56391a",
+    "v2/internal/investment/account_offers.go": "2b4959dd45800f506081d547939a0a18e244d51f87ae0cb8ba86c6c0c0f8a541"
+  },
+  "proofs": {
+    "source-recipient005.json": "40c0703a67753699961058fbe363a0c4f9fdf353cfed23d034f723a4f2a768c5",
+    "source-window-addendum006.json": "50f6aaefdddfd1c66cb0cd8a5448377d61f125b469d5d3d7846800422f27207f",
+    "childrefs005.json": "830e84be44d2a84678cd7bda41903d9e70927c83b52e3e678648d7c116785c9c",
+    "extraction005.json": "ce29efc56aaa4bf0cd8f579eddb855e9fc2fef70e9350c40723439870bd1ab62",
+    "qualified-extraction005.json": "cdf9214ae0aa2fa8f37f9374d1bf13153b02325de0c918be0f6a6e0334b81ef9"
+  },
+  "preserve": [
+    "Existing owner, source/case ID and field name; no rename proposed.",
+    "All visual/current_run statuses, aliases and enum rows remain held.",
+    "Account History declaration138 and character history remain separate; no evidence is borrowed.",
+    "No earned offer, platform purchase, timestamp refresh or original license authority claim."
+  ],
+  "remaining_visual_obligation": "Identify an actual normalized item selector/definition and its selected prerequisite pair/entry leading to80a5f256, then use its ordinary item-card action with exact account/native/writer guards. A later slot248 wire3\u21922\u21923 contrast requires slot221 wire3 and all other policy, item and identity companions held. This generic source path alone is not a runtime-ready fixture.",
+  "runtime": "None. CPU-only native/package/source review. The identity252 preview read remains deferred; no GPU lease claimed."
+}

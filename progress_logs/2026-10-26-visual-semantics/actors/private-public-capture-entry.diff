@@ -1,0 +1,30 @@
+--- a/v2/internal/bap/visual_semantics_probe_fixture.go
++++ b/v2/internal/bap/visual_semantics_probe_fixture.go
+@@ -88,11 +88,12 @@
+ }
+ 
+ type visualProbeFixture struct {
+-	Registry   *Registry
+-	Baselines  map[string]visualProbeBaseline
+-	Seen       map[string]string
+-	BinarySHA  string
+-	RequestSHA string
++	Registry       *Registry
++	Baselines      map[string]visualProbeBaseline
++	Seen           map[string]string
++	BinarySHA      string
++	RequestSHA     string
++	PublicCaptures map[string]*visualPublicCaptureBaseline
+ }
+ 
+ func startVisualSemanticsProbe(registry *Registry) {
+@@ -335,6 +336,9 @@
+ 	if request.CaseID == "" || len(request.CaseID) > 128 || request.DeadlineUnixMilli <= time.Now().UnixMilli() {
+ 		return nil, fmt.Errorf("case ID and unexpired explicit request deadline required")
+ 	}
++	if request.Domain == "public_capture" {
++		return fixture.applyPublicCapture(request)
++	}
+ 	if request.Scope == "main" {
+ 		handler := visualSemanticsMainHandlers[request.Domain]
+ 		if handler == nil || request.ExpectedSessionID == "" {

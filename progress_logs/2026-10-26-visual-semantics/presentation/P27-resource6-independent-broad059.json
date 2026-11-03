@@ -1,0 +1,51 @@
+{
+  "id": "resource6-independent-final-broad059",
+  "created_utc": "2026-11-01T08:44:48.109351+00:00",
+  "verdict": "Independently parsed complete final broad run passed on the unchanged source050 module.",
+  "source_input": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-resource6-production-input050.json",
+    "sha256": "2721ce540f330f1537b25a2588a29729dc969c3733ad72e5f3f556a638457fa4"
+  },
+  "prior_source_review": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-resource6-independent-review050.json",
+    "sha256": "fc003ea7561ac66ee5469909f298feaae7a5c9ef92007fffa4b59dd2db77dbd9"
+  },
+  "log": {
+    "path": "epyc2:/tmp/d1-presentation-resource-details032/broad050-budget059.jsonl",
+    "bytes": 14333717,
+    "sha256": "10e257b249b6ae4f4e6d87fc889a0065e7586d3e20c0ccba9bc6dfad2283e773"
+  },
+  "execution": {
+    "command": [
+      "go",
+      "test",
+      "-p",
+      "2",
+      "-timeout",
+      "30m",
+      "./internal/bapwire",
+      "./v2/internal/bap",
+      "-count=1",
+      "-json"
+    ],
+    "cwd": "/tmp/d1-presentation-resource-details032/production050",
+    "GOMAXPROCS": "2",
+    "exit_code": 0,
+    "start_time_unix": 1793520342.1057904,
+    "end_time_unix": 1793520786.8754935
+  },
+  "independent_event_counts": {
+    "internal/bapwire_top_level_passes": 8,
+    "v2/internal/bap_top_level_passes": 2656,
+    "total_top_level_passes": 2664,
+    "subtest_passes": 6659,
+    "failure_events": 0,
+    "both_package_final_actions": "pass"
+  },
+  "prior_timeout": "The first unchanged050 run exhausted the package-wide default10m budget after1899BAP+8wire top-level passes, with no individual assertion failure. The next named test had started0.111s before the timeout. Preserve that incomplete run; it is superseded only for complete broad coverage.",
+  "limits": [
+    "This is the exact manifested module stage with its pinned fixture roots, not a full repository CI or historical standalone progress_logs Go package pass.",
+    "The later normal SignOn072 source correction is validated by its separate focused/staticcheck073 review, not by this source050 broad log.",
+    "No native resource6 recipient, actual DisplayName visual effect or paired runtime success is implied."
+  ]
+}

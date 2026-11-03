@@ -1,0 +1,212 @@
+package bap
+
+// Private P23 adaptation of the retained015 watcher/receipt/typed F4 path.
+// Unreachable unrelated domains are omitted; no general publisher is added.
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"time"
+)
+
+const visualProbeRequestPath = "/run/server/object-timer-parent-request.json"
+const visualProbeReceiptPath = "/run/evidence/server/probe-receipts.jsonl"
+const visualProbeSourceDigest = "6c336b1c44382a06ed775677d5e1f4cd367c031e5739e02fc9f9a9dce644775a"
+
+var errVisualProbePending = errors.New("qualified primary is not ready")
+
+type visualSemanticsProbeRequest struct {
+	CaseID            string          `json:"case_id"`
+	Action            string          `json:"action"`
+	Scope             string          `json:"scope"`
+	Domain            string          `json:"domain"`
+	ExpectedSessionID string          `json:"expected_session_id"`
+	Catalog           string          `json:"catalog"`
+	Registry          uint32          `json:"registry"`
+	Family            int             `json:"family"`
+	SensorName        string          `json:"sensor_name"`
+	BaselineID        string          `json:"baseline_id"`
+	Field             string          `json:"field"`
+	Value             json.RawMessage `json:"value"`
+	SetupState        json.RawMessage `json:"setup_state"`
+	Parameters        json.RawMessage `json:"parameters"`
+	DeadlineUnixMilli int64           `json:"deadline_unix_milli"`
+}
+
+type visualProbeBaseline struct {
+	Session             *Session
+	Core                *selectedAccountCore
+	Activity            *activityInstance
+	Generation          uint64
+	Occurrence          uint64
+	Epoch               byte
+	Current             bubbleReference
+	Key                 StorySensorKey
+	Domain              string
+	State               json.RawMessage
+	CinematicActivation *int32
+}
+
+type visualProbeFixture struct {
+	Registry         *Registry
+	ObjectTimerTrial *environmentObjectTimerTrial
+	Baselines        map[string]visualProbeBaseline
+	Seen             map[string]string
+	BinarySHA        string
+	RequestSHA       string
+}
+
+func startVisualSemanticsProbe(registry *Registry) {
+	fixture := &visualProbeFixture{Registry: registry, Baselines: map[string]visualProbeBaseline{}, Seen: map[string]string{}}
+	if path, err := os.Executable(); err == nil {
+		if blob, err := os.ReadFile(path); err == nil {
+			sum := sha256.Sum256(blob)
+			fixture.BinarySHA = hex.EncodeToString(sum[:])
+		}
+	}
+	go func() {
+		ticker := time.NewTicker(250 * time.Millisecond)
+		defer ticker.Stop()
+		var lastDigest, activeDigest, firstPendingReason string
+		var firstSeen time.Time
+		var attemptCount int
+		for range ticker.C {
+			blob, err := os.ReadFile(visualProbeRequestPath)
+			if err != nil || len(blob) > 256*1024 {
+				continue
+			}
+			sum := sha256.Sum256(blob)
+			digest := hex.EncodeToString(sum[:])
+			if digest == lastDigest {
+				continue
+			}
+			if digest != activeDigest {
+				activeDigest, firstPendingReason = digest, ""
+				firstSeen, attemptCount = time.Now(), 0
+			}
+			var request visualSemanticsProbeRequest
+			if err := visualProbeDecode(blob, &request); err != nil {
+				fixture.receipt(map[string]any{"status": "rejected", "request_sha256": digest, "error": err.Error()})
+				lastDigest = digest
+				continue
+			}
+			if prior, exists := fixture.Seen[request.CaseID]; exists {
+				fixture.receipt(map[string]any{"status": "rejected", "case_id": request.CaseID, "request_sha256": digest,
+					"error": "case ID already consumed", "original_request_sha256": prior})
+				lastDigest = digest
+				continue
+			}
+			started := time.Now()
+			attemptCount++
+			fixture.RequestSHA = digest
+			result, err := fixture.apply(request)
+			if errors.Is(err, errVisualProbePending) {
+				if firstPendingReason == "" {
+					firstPendingReason = err.Error()
+					if request.Action == "inspect" {
+						fixture.receipt(map[string]any{"status": "planned", "stage": "read_only_inspection_pending",
+							"case_id": request.CaseID, "request_sha256": digest, "first_seen_unix_milli": firstSeen.UnixMilli(),
+							"started_unix_milli": started.UnixMilli(), "finished_unix_milli": time.Now().UnixMilli(),
+							"attempt_count": attemptCount, "pending_reason": firstPendingReason})
+					}
+				}
+				if request.DeadlineUnixMilli > time.Now().UnixMilli() {
+					continue
+				}
+			}
+			fixture.Seen[request.CaseID] = digest
+			lastDigest = digest
+			receipt := map[string]any{"case_id": request.CaseID, "request": request, "request_sha256": digest,
+				"started_unix_milli": started.UnixMilli(), "finished_unix_milli": time.Now().UnixMilli(), "result": result, "status": "written",
+				"first_seen_unix_milli": firstSeen.UnixMilli(), "attempt_count": attemptCount, "first_pending_reason": firstPendingReason}
+			if request.Action == "inspect" || request.Action == "capture_original" {
+				receipt["status"] = "observed"
+			}
+			if err != nil {
+				receipt["status"], receipt["error"] = "rejected", err.Error()
+				if result != nil {
+					receipt["status"] = "publication_error_state_may_be_uncertain"
+				}
+			}
+			fixture.receipt(receipt)
+		}
+	}()
+}
+
+func (fixture *visualProbeFixture) receipt(record map[string]any) {
+	record["source_digest"], record["binary_sha256"] = visualProbeSourceDigest, fixture.BinarySHA
+	if err := os.MkdirAll(filepath.Dir(visualProbeReceiptPath), 0755); err != nil {
+		return
+	}
+	file, err := os.OpenFile(visualProbeReceiptPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
+	if err != nil {
+		return
+	}
+	defer file.Close()
+	_ = json.NewEncoder(file).Encode(record)
+}
+
+func visualProbeDecode(blob []byte, value any) error {
+	decoder := json.NewDecoder(bytes.NewReader(blob))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(value); err != nil {
+		return err
+	}
+	if err := decoder.Decode(new(any)); err != io.EOF {
+		return fmt.Errorf("expected one complete JSON value")
+	}
+	return nil
+}
+
+func visualProbeReady(session *Session, core *selectedAccountCore) bool {
+	if session.closed.Load() || core == nil || core.Role != SelectedAccountPrimaryStream || !core.Published ||
+		!core.ClientSceneInitialized || core.PeerWithdrawn || core.MissionPublishing {
+		return false
+	}
+	wire := session.restorationWire()
+	if wire.current == nil || wire.current.Index < 0 || wire.current.Ordinal < 0 || wire.pendingScene != nil || wire.handoff && !wire.purgeReceived {
+		return false
+	}
+	player := core.Senses[core.primaryPlayerSensorKey()]
+	if player.Sequence == 0 || player.LoadEpoch != wire.sensorEpoch || player.PlayerState == nil ||
+		player.PlayerState.Core.ContentOrdinal != wire.current.Index>>3 || !player.PlayerState.Core.Ready() || !player.PlayerState.Core.Started() {
+		return false
+	}
+	clock, world := core.publicationGameplayClock()
+	return clock.started && !clock.stopped && world != 0 && clock.worldID == world
+}
+
+func (fixture *visualProbeFixture) apply(request visualSemanticsProbeRequest) (any, error) {
+	if request.Domain != "object_timer_parent" || request.Scope != "activity" {
+		return nil, fmt.Errorf("this private build only accepts its fixed Timer-parent activity domain")
+	}
+	if request.CaseID == "" || len(request.CaseID) > 128 || request.DeadlineUnixMilli <= time.Now().UnixMilli() {
+		return nil, fmt.Errorf("case ID and unexpired explicit request deadline required")
+	}
+	if request.Action == "inspect" && request.ExpectedSessionID == "" {
+		return fixture.inspectEnvironmentObjectTimer(request)
+	}
+	if request.ExpectedSessionID == "" {
+		return nil, fmt.Errorf("captured primary session is required")
+	}
+	for _, session := range fixture.Registry.sessionsForRole("activity") {
+		if session.id != request.ExpectedSessionID || session.closed.Load() {
+			continue
+		}
+		activity := session.missionInstance()
+		if activity == nil {
+			continue
+		}
+		activity.mu.Lock()
+		result, err := fixture.applyEnvironmentObjectTimer(request, activity, session)
+		activity.mu.Unlock()
+		return result, err
+	}
+	return nil, errVisualProbePending
+}

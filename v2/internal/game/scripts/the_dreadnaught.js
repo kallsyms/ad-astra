@@ -100,8 +100,42 @@
             witness.observationEpoch !== ctx.state.observationEpoch) return;
         creditCore(name);
     }
+    function rememberCoreLives() {
+        var lives = ctx.state.coreRecoveryLives || (ctx.state.coreRecoveryLives = {});
+        var current = ctx.state.coreLive || {};
+        cores.forEach(function(name) {
+            if (!ctx.state.coreDead[name] && current[name]) lives[name] = current[name];
+        });
+    }
+    function recoverCore(name, object, event) {
+        var lives = ctx.state.coreRecoveryLives || {};
+        var prior = lives[name], current = ctx.state.coreLive[name];
+        if (!ctx.state.coreScanned[name] || ctx.state.coreDead[name] ||
+            object.hasLiveEntity !== false || object.boundDead !== true || !prior ||
+            prior.generation !== object.authorityGeneration ||
+            current && current.generation === object.authorityGeneration &&
+                current.observationEpoch === ctx.state.observationEpoch) return;
+        // A former live observation authorizes replacement only. It cannot
+        // corroborate death after readmission. The projector rechecks the
+        // current getter and published lifetime before issuing a restart.
+        var requests = ctx.state.coreRecoveryRequests || (ctx.state.coreRecoveryRequests = {});
+        var previous = requests[name];
+        var producer = typeof event.producerCharacter === "string" ? event.producerCharacter : "";
+        var join = typeof event.resourceJoin === "string" ? event.resourceJoin : "";
+        if (previous && previous.generation === object.authorityGeneration &&
+            previous.epoch === ctx.state.sceneEpoch &&
+            previous.observationEpoch === ctx.state.observationEpoch &&
+            previous.producerCharacter === producer && previous.resourceJoin === join) return;
+        requests[name] = {generation:object.authorityGeneration, sequence:object.sequence,
+            scene:ctx.state.scene, epoch:ctx.state.sceneEpoch,
+            observationEpoch:ctx.state.observationEpoch,
+            producerCharacter:producer, resourceJoin:join};
+        effect("core-state");
+    }
     function creditCore(name) {
         ctx.state.coreDead[name] = true;
+        if (ctx.state.coreRecoveryLives) delete ctx.state.coreRecoveryLives[name];
+        if (ctx.state.coreRecoveryRequests) delete ctx.state.coreRecoveryRequests[name];
         var destroyed = Object.keys(ctx.state.coreDead).filter(function(id) { return ctx.state.coreDead[id] === true; }).length;
         common.presentation(ctx, "core-" + destroyed);
         effect("sound/core-destroyed");
@@ -129,6 +163,8 @@
         ctx.state.coreScanned = {};
         ctx.state.coreDead = {};
         ctx.state.coreLive = {};
+        ctx.state.coreRecoveryLives = {};
+        ctx.state.coreRecoveryRequests = {};
         ctx.state.pendingCoreTerminal = null;
         ctx.state.optionalClears = {};
         ctx.state.scanRevision = 0;
@@ -154,8 +190,15 @@
         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch ||
             event.observationEpoch !== ctx.state.observationEpoch || event.id === ctx.state.scene) return;
         rememberUnavailableGoliath();
+        rememberCoreLives();
         common.enterScene(ctx.state, event.id);
         ctx.state.coreLive = {};
+        if (event.id !== "cores") {
+            // Backtracking can retain the same dead native allocation. Keep
+            // its noncrediting prior-life permission for a later readmission;
+            // only the source-scoped request and death witness are retired.
+            ctx.state.coreRecoveryRequests = {};
+        }
         ctx.state.pendingCoreTerminal = null;
         if (event.id === "cores" && ctx.state.phase === "infiltrate") ctx.state.phase = "cores";
         var freshLanding = event.id === "landing" && ctx.state.phase === "infiltrate" && ctx.state.landingAdmitted === false;
@@ -240,12 +283,38 @@
     });
     ctx.on("strike.object", function(event) {
         if (cores.indexOf(event.name) < 0 || ctx.state.scene !== "cores" || ctx.state.phase !== "cores") return;
+        var qualifiedSource = typeof event.producerCharacter === "string" &&
+            /^[0-9a-f]{16}$/.test(event.producerCharacter) && event.producerCharacter !== "0000000000000000" &&
+            typeof event.resourceJoin === "string" && /^[0-9a-f]{16}$/.test(event.resourceJoin);
+        var previous = ctx.state.objects[event.name];
+        if (qualifiedSource && previous && common.accept(ctx.state, event) &&
+            Number.isInteger(event.sequence) && event.sequence > 0 &&
+            Number.isInteger(event.authorityGeneration) && event.authorityGeneration > 0 &&
+            event.generation === event.authorityGeneration &&
+            (previous.producerCharacter !== event.producerCharacter || previous.resourceJoin !== event.resourceJoin)) {
+            // Only opted-in committed native inputs carry these identities.
+            // Per-receiver sequences may overlap after authority handoff; keep
+            // earned facts and replacement permission, never the old source's
+            // current death witness or a correlated terminal candidate.
+            delete ctx.state.objects[event.name];
+            delete ctx.state.coreLive[event.name];
+            ctx.state.pendingCoreTerminal = null;
+        }
         var object = common.observeObject(ctx.state, event);
         if (!object) return;
-        if (object.hasLiveEntity === true)
+        if (qualifiedSource) {
+            object.producerCharacter = event.producerCharacter;
+            object.resourceJoin = event.resourceJoin;
+        }
+        if (object.hasLiveEntity === true) {
             ctx.state.coreLive[event.name] = {generation:object.authorityGeneration,
                 observationEpoch:ctx.state.observationEpoch, sequence:object.sequence};
+            var lives = ctx.state.coreRecoveryLives || (ctx.state.coreRecoveryLives = {});
+            lives[event.name] = ctx.state.coreLive[event.name];
+            if (ctx.state.coreRecoveryRequests) delete ctx.state.coreRecoveryRequests[event.name];
+        }
         finishCore(event.name);
+        recoverCore(event.name, object, event);
     });
     // This captured terminal has no placement identity. Correlation is a
     // mission-local reconstruction: only one scanned live allocation may be
@@ -336,6 +405,7 @@
     });
     ctx.on("strike.observation.restarted", function() {
         rememberUnavailableGoliath();
+        rememberCoreLives();
         common.restartObservations(ctx.state);
         ctx.state.scene = "";
         ctx.state.scanSequences = {};
@@ -350,6 +420,8 @@
         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
         ctx.state.coreLive = {};
+        ctx.state.coreRecoveryLives = {};
+        ctx.state.coreRecoveryRequests = {};
         ctx.state.pendingCoreTerminal = null;
         music("stopped");
         resume(true);
@@ -370,6 +442,7 @@
         // populations, scanner challenges and earned attempt state intact.
         if (event.checkpointCancelled === true) return;
         rememberUnavailableGoliath();
+        rememberCoreLives();
         common.restartObservations(ctx.state);
         ctx.state.coreLive = {};
         ctx.state.pendingCoreTerminal = null;

@@ -1,0 +1,59 @@
+{
+  "scope": "Exact actual catch AST before/after journaling fix, with owner/Current/process throwing. No live read/input or helper implementation changes.",
+  "entry_sha256": "93b25e3bd4d8a1d20950779307382060cb6e1476903af05de00fc78f92685c3f",
+  "reader_before_sha256": "8e9f907d7b96c572b6d612fd29cd918abff0f69fe014f1793666bc7c6b25fca0",
+  "reader_final_sha256": "b602d29f3d1f8a0629894fe688e5ea5be35723e90d648c012c5ee771be3bcb40",
+  "previous_wait_latch_check": "actors/count-defend-GhostACK-focused-check001.json",
+  "previous_check_sha256": "b4f175f78041ffcb473822c6aa7be3a87cf32fef7e0f39824a0b5a519ff21f08",
+  "checks": [
+    {
+      "source_sha256": "8e9f907d7b96c572b6d612fd29cd918abff0f69fe014f1793666bc7c6b25fca0",
+      "throwing_revalidator": "owner",
+      "discarded_records": 0,
+      "hard_exception_propagated": true,
+      "attempt": 0,
+      "calls": {
+        "owner": 1,
+        "current": 0,
+        "process": 0
+      }
+    },
+    {
+      "source_sha256": "b602d29f3d1f8a0629894fe688e5ea5be35723e90d648c012c5ee771be3bcb40",
+      "throwing_revalidator": "owner",
+      "discarded_records": 1,
+      "hard_exception_propagated": true,
+      "attempt": 0,
+      "calls": {
+        "owner": 1,
+        "current": 0,
+        "process": 0
+      }
+    },
+    {
+      "source_sha256": "b602d29f3d1f8a0629894fe688e5ea5be35723e90d648c012c5ee771be3bcb40",
+      "throwing_revalidator": "current",
+      "discarded_records": 1,
+      "hard_exception_propagated": true,
+      "attempt": 0,
+      "calls": {
+        "owner": 1,
+        "current": 1,
+        "process": 0
+      }
+    },
+    {
+      "source_sha256": "b602d29f3d1f8a0629894fe688e5ea5be35723e90d648c012c5ee771be3bcb40",
+      "throwing_revalidator": "process",
+      "discarded_records": 1,
+      "hard_exception_propagated": true,
+      "attempt": 0,
+      "calls": {
+        "owner": 1,
+        "current": 2,
+        "process": 1
+      }
+    }
+  ],
+  "passed": 4
+}

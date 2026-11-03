@@ -1,0 +1,43 @@
+{
+  "id": "actors::source.filter_reference_update_and_null001",
+  "source_ids": [
+    "sym_369d9449f13f596f18480e6a"
+  ],
+  "status": "source qualified; dynamic Reference result not yet run",
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "gameplay_elf": {
+    "boot_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "all_windows_equal": true
+  },
+  "query_logs": [
+    "filter-reference-decompile-three-functions.log",
+    "filter-reference-decompile-null-reference-helper.log"
+  ],
+  "ppc_windows": "filter-reference-qualified-ppc-windows.json",
+  "held_revision": {
+    "consumer": "005755e0",
+    "copy_instructions": "00575650\u201300575660",
+    "effect": "Reference is always copied to +0x1bc/+0x1c0/+0x1c2 after the matching argument is found. No revision comparison gates those stores.",
+    "separate_gate": "00c8261c compares the received revision against +0x1c8 only for Active at +0x1c6."
+  },
+  "required_null": {
+    "consumer": "005749e0",
+    "instructions": "00574dc8\u201300574e84",
+    "null_helper": "00155f60 rejects family -1 or index -1",
+    "effect": "With native requirement byte 1, default availability is false. Null fails validity, bypasses resolution and retains rejection. A valid reference resolves and tests the activating player through002161c4."
+  },
+  "go_null_codec": "sensor_object_initialization.go:132 emits null family -1/index -1 via biased wire0/0x7fff; no guessed reference is required.",
+  "enum_caveat": {
+    "go_intrinsic_only_value": 2,
+    "native_requirement_byte": 0,
+    "finding": "With a valid nonnull reference still retained, availability inverts that filter match; this is not an unconditional intrinsic-only mode. Existing initialIntrinsicInteraction supplies null, where the name is locally correct.",
+    "proposed_comment": "Native005755e0 retains/sets/clears the external-match requirement flag. A nonnull reference is still evaluated when the flag is clear, selecting nonmatches. ObjectFilterIntrinsicOnly is used with a null Reference.",
+    "live_mode": "RequireExternal1 only; no mode2 treatment or acceptance."
+  },
+  "consumer_context": {
+    "previous": "SABER31978f1d:F4:111/F33:142",
+    "trial": "DevilsLair4c63792c:F4:66/F33:67 config80cb9304 entity80ccb628 map19/Current152 token1c450a3d",
+    "limit": "Only the generic consumer proof transfers; source identity and readable prompt must qualify in the fresh launched mission."
+  },
+  "unrelated_helper_diagnostics": "A broad disassembly window included two unsupported words in the following function; the qualified window ends at the actual return and all four qualified windows decode fully. Host Python lacked Capstone and the nonlogin PATH omitted uv; explicit existing uv resolved it. No guest or program mutation occurred."
+}

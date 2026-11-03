@@ -1,0 +1,24 @@
+{
+  "checks_command": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "./v2/internal/bap",
+    "./v2/internal/db",
+    "-run",
+    "^(TestQuestVendorRequestCaptureAndBounds|TestVendorQuestRequestsCompleteOnlyBoundStep)$",
+    "-count=1"
+  ],
+  "checks_passed": true,
+  "checks_seconds": 21.831726789474487,
+  "build_seconds": 0.7368988990783691,
+  "go_version": "go1.26.3",
+  "GOMAXPROCS": 2,
+  "parallelism": 2,
+  "source_sha256": "32df244b93196fa5c2fb7f77e37b0a2734332c7ebebff888e1266b2da8932a94",
+  "inspector_sha256": "6c5867a07d8647e311d8378c0729e5e4917085eb4cdfffc045f463e04ca20a13",
+  "serving_build": false,
+  "runtime_started": false,
+  "prejob_refusal": "Nick could not create focused-checks.stdout in the root-owned task directory. No Go job ran; task-owned outputs were chowned1000 and actual-user write-probed before this job."
+}

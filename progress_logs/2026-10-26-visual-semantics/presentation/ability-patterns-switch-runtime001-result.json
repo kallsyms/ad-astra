@@ -1,0 +1,466 @@
+{
+  "version": 1,
+  "case_id": "presentation.ability-patterns.ordinary-switch239.001",
+  "status": "Forward ordinary UI switch observed; independent/root review pending. No reverse or full round trip.",
+  "source_id": "sym_22b8a5d4bb3a0b02f49e31d2",
+  "symbol": "investment.TalentStep.AbilityPatterns",
+  "date": "2026-10-29",
+  "source_build": {
+    "production_review": "identity/subclass-switch-independent-review001.json",
+    "review_sha256": "056dafb70d7121379a0f6c460edb6eb48de65d6063e2fd2f01dbdde582f0d0d2",
+    "final_capsule": "presentation/ability-patterns-switch-final002.json",
+    "source_manifest": "presentation/ability-patterns-switch-source-manifest002.json",
+    "compiled_source": "presentation/ability-patterns-ordinary-compiled-source001.json",
+    "binary_sha256": "e4608d8da0b52db3a6971c4273cfaf110b5f781563409941969dd1b0e90e95b4",
+    "private_serving_probe": false
+  },
+  "fixture": {
+    "immutable_root185_source_sha256": "2944ead93c4a38a0b4e7760c8c4f1215cd65eea68a855e38fbbd1340f3a1a5f8",
+    "runtime_initial_db_sha256": "d23e1dead36b689b646d11a537654acc7f2e451b459f5e281621e42b6b532a8f",
+    "adaptation": [
+      "Single-active grenade15: removed previous synthetic Nodes16=1; XP31000, all other Talents held.",
+      "Current-store normal copy/migration, fresh local login token and own RPCN1 DisplayName.",
+      "No live DB writes or private item/World publisher."
+    ],
+    "owner": "local-account/titan-light8,Parent4000000007bad13f,Char200000000ef35ec8,Titan20/Light1",
+    "subclass": "60000019d42416a9/raw82c6/grid132/progression109"
+  },
+  "ordinary_action": {
+    "baseline": "028-flashbang.png: Flashbang Grenade boundL2, blue selected.",
+    "offer": "030-pulse-offer.png: Pulse Grenade explicitly offers X Swap.",
+    "input": "One ordinary Cross0.12s; no synthetic request.",
+    "request": {
+      "kind": "bap_frame",
+      "direction": "client_to_server",
+      "frame_kind": 1,
+      "id": 10,
+      "context": 64,
+      "payload_hex": "032260000019d42416a99000",
+      "frame_ts": 1793277574.3421593,
+      "frame_order": 138,
+      "conn_index": 0,
+      "frame_offset": 138
+    },
+    "completion": {
+      "kind": "bap_frame",
+      "direction": "server_to_client",
+      "frame_kind": 1,
+      "id": 11,
+      "context": 64,
+      "payload_hex": "00c803221800000430",
+      "frame_ts": 1793277574.3913002,
+      "frame_order": 141,
+      "conn_index": 0,
+      "frame_offset": 141
+    },
+    "forward_UI": "032-pulse-after.png: Pulse Grenade boundL2, blue Pulse selected, former Flashbang inactive.",
+    "item_complete_delta": {
+      "before": {
+        "family": "item",
+        "frame_order": 32,
+        "frame_ts": 1793277384.8999705,
+        "context": 16,
+        "conn_index": 0,
+        "parent_type": 4,
+        "parent_key": "4000000007bad13f",
+        "sequence": 56,
+        "flags": 0,
+        "token": "0eb6ac38",
+        "key": "60000019d42416a9",
+        "body_sha256": "d0092383db5d0355ce7d1f9ed2f6913c328417e26abe23a293e975e8dc2456fc",
+        "body_bytes": 155,
+        "native_bits": 1238,
+        "zero_padding_bits": 2
+      },
+      "after": {
+        "family": "item",
+        "frame_order": 140,
+        "frame_ts": 1793277574.3910272,
+        "context": 66,
+        "conn_index": 0,
+        "parent_type": 4,
+        "parent_key": "4000000007bad13f",
+        "sequence": 61,
+        "flags": 0,
+        "token": "0eb6ac38",
+        "key": "60000019d42416a9",
+        "body_sha256": "6e3871a69eca50eb2314750320a2be96e089ad9841e458b6e9321e77f12ae6d3",
+        "body_bytes": 155,
+        "native_bits": 1238,
+        "zero_padding_bits": 2
+      },
+      "complete_native_delta": [
+        {
+          "path": "/4/value/1/value/0/0/value/0/value/0/0/value",
+          "before": 143,
+          "after": 144
+        },
+        {
+          "path": "/4/value/3/value/15/0/value",
+          "before": 1,
+          "after": 0
+        },
+        {
+          "path": "/4/value/3/value/16/0/value",
+          "before": 0,
+          "after": 1
+        }
+      ]
+    },
+    "World_complete_decode": {
+      "before": {
+        "family": "world",
+        "frame_order": 50,
+        "frame_ts": 1793277387.9200952,
+        "context": 24,
+        "conn_index": 0,
+        "parent_type": 0,
+        "parent_key": "4000000007bad13f",
+        "sequence": 1,
+        "flags": 1,
+        "token": "30d274d2",
+        "key": "200000000ef35ec8",
+        "body_sha256": "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9",
+        "body_bytes": 1616,
+        "native_bits": 12927,
+        "zero_padding_bits": 1,
+        "patterns": [
+          32,
+          -1,
+          7,
+          9,
+          13
+        ],
+        "perk_codes": [
+          208,
+          76,
+          77,
+          78,
+          79,
+          417,
+          517,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      },
+      "after": {
+        "family": "world",
+        "frame_order": 139,
+        "frame_ts": 1793277574.3909276,
+        "context": 65,
+        "conn_index": 0,
+        "parent_type": 0,
+        "parent_key": "4000000007bad13f",
+        "sequence": 2,
+        "flags": 0,
+        "token": "30d274d2",
+        "key": "200000000ef35ec8",
+        "body_sha256": "b1991753bf5d2f97060cc021df8ae2fe53c1402d1a8cabd6087cf861b9af6459",
+        "body_bytes": 1576,
+        "native_bits": 12602,
+        "zero_padding_bits": 6,
+        "patterns": [
+          23,
+          -1,
+          7,
+          9,
+          13
+        ],
+        "perk_codes": [
+          76,
+          77,
+          78,
+          79,
+          417,
+          517,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ]
+      },
+      "complete_native_delta": [
+        {
+          "path": "/0/present",
+          "before": true,
+          "after": false
+        },
+        {
+          "path": "/0/value",
+          "before": 2305843009464524488,
+          "after": null
+        },
+        {
+          "path": "/1/present",
+          "before": true,
+          "after": false
+        },
+        {
+          "path": "/1/value",
+          "before": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 130
+            },
+            {
+              "offset": "1",
+              "present": true,
+              "value": 128
+            },
+            {
+              "offset": "2",
+              "present": true,
+              "value": 128
+            }
+          ],
+          "after": null
+        },
+        {
+          "path": "/2/present",
+          "before": true,
+          "after": false
+        },
+        {
+          "path": "/2/value",
+          "before": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 33340
+            },
+            {
+              "offset": "2",
+              "present": true,
+              "value": 130
+            },
+            {
+              "offset": "3",
+              "present": true,
+              "value": 128
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 130
+            },
+            {
+              "offset": "6",
+              "present": true,
+              "value": 34859
+            },
+            {
+              "offset": "8",
+              "present": true,
+              "value": 34885
+            },
+            {
+              "offset": "a",
+              "present": true,
+              "value": 34777
+            },
+            {
+              "offset": "c",
+              "present": true,
+              "value": [
+                [
+                  {
+                    "offset": "2",
+                    "present": true,
+                    "value": 34904
+                  }
+                ],
+                [
+                  {
+                    "offset": "2",
+                    "present": true,
+                    "value": 32767
+                  }
+                ],
+                [
+                  {
+                    "offset": "2",
+                    "present": true,
+                    "value": 32767
+                  }
+                ]
+              ]
+            },
+            {
+              "offset": "12",
+              "present": true,
+              "value": [
+                [
+                  {
+                    "offset": "2",
+                    "present": true,
+                    "value": 32767
+                  }
+                ],
+                [
+                  {
+                    "offset": "2",
+                    "present": true,
+                    "value": 32767
+                  }
+                ],
+                [
+                  {
+                    "offset": "2",
+                    "present": true,
+                    "value": 32767
+                  }
+                ]
+              ]
+            },
+            {
+              "offset": "18",
+              "present": true,
+              "value": 34832
+            },
+            {
+              "offset": "1c",
+              "present": true,
+              "value": 2166136261
+            },
+            {
+              "offset": "20",
+              "present": true,
+              "value": 1
+            }
+          ],
+          "after": null
+        },
+        {
+          "path": "/3/value/4/value/0/0/value/0/value",
+          "before": 160,
+          "after": 151
+        },
+        {
+          "path": "/3/value/9/value/0/0/value",
+          "before": 32976,
+          "after": 32844
+        },
+        {
+          "path": "/3/value/9/value/1/0/value",
+          "before": 32844,
+          "after": 32845
+        },
+        {
+          "path": "/3/value/9/value/2/0/value",
+          "before": 32845,
+          "after": 32846
+        },
+        {
+          "path": "/3/value/9/value/3/0/value",
+          "before": 32846,
+          "after": 32847
+        },
+        {
+          "path": "/3/value/9/value/4/0/value",
+          "before": 32847,
+          "after": 33185
+        },
+        {
+          "path": "/3/value/9/value/5/0/value",
+          "before": 33185,
+          "after": 33285
+        },
+        {
+          "path": "/3/value/9/value/6/0/value",
+          "before": 33285,
+          "after": 32767
+        }
+      ]
+    },
+    "World_scope": "Baseline root includes identity/model fields0/1/2; ordinary update omits those fields. Absence is not zero. Complete build changes selected pattern32\u219223 and removes208 with normal perk compaction; all other build fields held.",
+    "root185_effect_reuse": "equipment/world-grenade-pattern-root-independent-review001.json supports previously observed pattern32Flashbang/23Pulse effects; no new throw or gameplay claim."
+  },
+  "stall": {
+    "last_CFA_time": 1793277589.4754717,
+    "last_CFA_frame": 146,
+    "ACK_to_last_CFA_seconds": 15.084171533584595,
+    "first_reverse_stick_time": 1793277620.3333197,
+    "evidence": "033/035/038/040 original PNG hashes equal; two bounded sticks, clear and Circle produce no UI transition; PINE remainsrunning, native680/start145301445 unchanged.",
+    "onset": "Unbracketed between responsive forward image and later first nonresponse; no output\u2192stall or unrelated-stall cause inferred.",
+    "task_samples": "evidence/native/post-B-stall-task-samples.json",
+    "reverse_request": false,
+    "A2": false,
+    "ACK_to_first_reverse_input_seconds": 45.94201946258545
+  },
+  "archive": {
+    "NAS": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/ability-patterns-switch239-runtime001",
+    "manifest": "archive-manifest001.json",
+    "manifest_sha256": "918c4c7e00b9fb21584db46fa5cb2db90605b5123d6704586506ac055048228b",
+    "files": 79,
+    "bytes": 28595649,
+    "critical": [
+      "evidence/server/traces/decrypted_bap.jsonl",
+      "evidence/native/complete-original-decode001/receipt.json",
+      "evidence/client/case001/controller-actions001.jsonl",
+      "evidence/native/A-before-swap.sqlite",
+      "evidence/native/B-selected.sqlite",
+      "evidence/native/closed-before-stop.sqlite",
+      "evidence/client/RPCS3.log",
+      "evidence/closure001.json"
+    ],
+    "trace_sha256": "8f6d230f25975f94fa126f4b6afe10724d1ba7fad0a25e377814acab83149d31",
+    "pristine_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8"
+  },
+  "closure": {
+    "time": 1793277739.2280915,
+    "states": {
+      "server": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-10-29T12:31:52.469596839Z",
+        "FinishedAt": "2026-10-29T12:42:01.527297782Z"
+      },
+      "client": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 137,
+        "Error": "",
+        "StartedAt": "2026-10-29T12:31:52.590000225Z",
+        "FinishedAt": "2026-10-29T12:42:11.532298649Z"
+      }
+    },
+    "source_equipment_profile_all_71_files_unchanged": true,
+    "native_stopped": true,
+    "RPCN1_GPU_released": true,
+    "normal_reverse_requested": false,
+    "limits": "Forward normal UI0322 switch captured; native stall prevents reverse, no fullABA or stall-cause inference."
+  },
+  "limits": [
+    "No accepted field status/inventory promotion from this executor result.",
+    "Static AbilityPatterns catalogue held; no isolated catalogue mutation or all-entry semantics claimed.",
+    "Ordinary production behavior has one observed forward UI0322/item/build propagation only; reverse, continued post-action responsiveness and overall live regression remain incomplete.",
+    "No gameplay effect repeated, no private World override, no purchase/cost experiment.",
+    "No wholeWorld equality: omitted root fields and expected passive208 coeffect retained."
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "identity.light.remote_compact.trace-readiness-correction028",
+  "canonical_case": "identity::identity.light",
+  "status": "source-qualified control correction only; no new runtime",
+  "preserved_history": [
+    "positive-control-source027.json",
+    "diagnostic-interpreter-plan027.json",
+    "getter027-runtime006-result.json"
+  ],
+  "old_control": {
+    "pc": "000f7cf8",
+    "correction": "Prior README recurring wording did not qualify execution in current pre-BAP title/login context. Current enclosing000f7cb8 conditionally skips this PC when arg==-1 or byte0189259c is nonzero.027 sampled before any BAP frame. Zero at that time is no target-absence or trace-failure finding."
+  },
+  "legacy_parser": {
+    "label": "004181cc generated response parser in old probe/patch helper",
+    "current_va_word": "10a0328c",
+    "current_file_offset_interpretation_va": "004281cc",
+    "current_file_offset_word": "4182000c",
+    "old_expected_word": "7c0802a6",
+    "mapping": "Current executable text VA00010230 maps file00000230, delta00010000. Neither interpretation matches old expected prologue; no silent offset addition or build-version attribution."
+  },
+  "cache_lifecycle": {
+    "source": "trace-cache-lifecycle-source028.json",
+    "conclusion": "Normal static function registration preserves installed ppu_break. Main range registration precedes prearm by log/source. No exact post-arm overlapping range/explicit-pointer overwrite was observed; cache overwrite is unproved."
+  },
+  "new_current_chain": {
+    "native_artifact": "trace-control-native-chain028.json",
+    "native_artifact_sha256": "e2054ac5a8b32708260b4cbb89e8f6e11818ba533388a887d6e722d011717870",
+    "policy_accessor": "005b2c10 -> table0189ade4",
+    "policy0": "table[0] ->01adb2b4, initialized vtable013ed9e8",
+    "policy1": "table[1] ->01adb2b0, initialized vtable013ed9b0",
+    "request_method": "both +8 ->OPD0185e7b8 ->000f0ea8 returns0a",
+    "response_method": "both +18 ->OPD0185e7c0 ->00061410 returns0b",
+    "schema_lookup": "004769e4 indexes0189a548 using returned code; static response11 slot0189a574 is zero in file and was not dereferenced. No separate concrete schema-class assertion here.",
+    "success_dispatch": "0047a340 selects response method at0047a38c, resolves parser, parses at0047a3f8; only success reaches0047a404..430 and vfunc+2c",
+    "callback": "both +2c ->OPD0185e7d8 ->005b3350",
+    "distinction": "Policy index0b is a different policy returning request20/response0, so policy index and wire code are not equated. Inner generated tokens01f7/00ce are not policy-table indices."
+  },
+  "new_gate": "No count read before actual same-observer S0b status200 tokens01f7/00ce plus original own-roster image. Require real005b3350 count>0 and same-PID monotonic continuity before subject boot. Event evidence alone is not an observed trace hit; count alone is not a decoded response witness.",
+  "query_scope": "Bounded readOnly/noanalysis/max2CPU/flock queries only, all exited and released. Query006 comma-address decompile error retained; corrected007 had no script error. Cached GPR-save-truncated decompile is not absence proof.",
+  "limits": "Current callback code identity only; no final GAME text, live provider, configured stat identity or Light visible effect promoted."
+}

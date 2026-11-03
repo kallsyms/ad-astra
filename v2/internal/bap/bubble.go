@@ -55,9 +55,12 @@ func (r *bubbleReader) padding() bool {
 }
 
 type bubbleReference struct {
-	Ordinal    int32
-	Hash       uint32
-	Index      int32
+	Ordinal int32
+	Hash    uint32
+	Index   int32
+	// The normal native builder derives Kind 0/1 from "in-public-bubble".
+	// Kind -1 and 2, and Mode meanings, remain unresolved. No social or
+	// join-privacy equivalence is established.
 	Kind, Mode int8
 }
 
@@ -136,16 +139,18 @@ type bubbleMember struct {
 	Flags        byte
 	Owner, Group int8
 	Ready        bool
-	Count        uint32
-	Status       byte
-	Counter      uint32
-	GroupStates  [20]byte
-	Name         []byte
-	Tail         uint64
+	// Unknown20 is a native unsigned 20-bit field. The server populates
+	// local-group membership bits; the native bit-index meaning is unresolved.
+	Unknown20   uint32 `json:"Count"`
+	Status      byte
+	Counter     uint32
+	GroupStates [20]byte
+	Name        []byte
+	Tail        uint64
 }
 
 func readBubbleMember(r *bubbleReader) bubbleMember {
-	m := bubbleMember{Index: int32(uint32(r.u(32)) ^ 0x80000000), Kind: int8(r.u(2)) - 1, Flags: byte(r.u(8)), Owner: int8(r.u(2)) - 1, Group: int8(r.u(5)) - 1, Ready: r.bit(), Count: uint32(r.u(20)), Status: byte(r.u(8)), Counter: uint32(r.u(20))}
+	m := bubbleMember{Index: int32(uint32(r.u(32)) ^ 0x80000000), Kind: int8(r.u(2)) - 1, Flags: byte(r.u(8)), Owner: int8(r.u(2)) - 1, Group: int8(r.u(5)) - 1, Ready: r.bit(), Unknown20: uint32(r.u(20)), Status: byte(r.u(8)), Counter: uint32(r.u(20))}
 	for i := range m.GroupStates {
 		m.GroupStates[i] = byte(r.u(8))
 	}
@@ -168,7 +173,7 @@ func writeBubbleMember(w *SchemaBitWriter, m bubbleMember) {
 	w.WriteUint(uint64(m.Owner+1), 2)
 	w.WriteUint(uint64(m.Group+1), 5)
 	w.WriteBit(m.Ready)
-	w.WriteUint(uint64(m.Count), 20)
+	w.WriteUint(uint64(m.Unknown20), 20)
 	w.WriteUint(uint64(m.Status), 8)
 	w.WriteUint(uint64(m.Counter), 20)
 	for _, v := range m.GroupStates {
@@ -285,7 +290,7 @@ func (b *towerBubbleState) observe(resp SelectedAccountResponse) {
 		if m.Members != nil {
 			b.members = m.Members
 			for _, member := range m.Members {
-				if member.Index >= 0 && member.Count&(1<<b.localGroup) != 0 {
+				if member.Index >= 0 && member.Unknown20&(1<<b.localGroup) != 0 {
 					b.memberVersion = member.GroupStates[b.localGroup]
 					break
 				}
@@ -347,8 +352,8 @@ func (b *towerBubbleState) reconcileMembers(state *int8) {
 	// their participation when this admission moves to another scene.
 	byIndex := make(map[int32]bubbleMember)
 	for index, member := range retained {
-		member.Count &^= groupMask
-		if member.Count != 0 {
+		member.Unknown20 &^= groupMask
+		if member.Unknown20 != 0 {
 			byIndex[index] = member
 		}
 	}
@@ -359,10 +364,10 @@ func (b *towerBubbleState) reconcileMembers(state *int8) {
 		}
 		used[ref.Index] = true
 		if m, ok := retained[ref.Index]; ok {
-			m.Count |= groupMask
+			m.Unknown20 |= groupMask
 			byIndex[ref.Index] = m
 		} else {
-			byIndex[ref.Index] = bubbleMember{Index: ref.Index, Flags: 1, Owner: 1, Group: int8(b.localGroup), Count: groupMask}
+			byIndex[ref.Index] = bubbleMember{Index: ref.Index, Flags: 1, Owner: 1, Group: int8(b.localGroup), Unknown20: groupMask}
 		}
 	}
 	indices := make([]int, 0, len(byIndex))
@@ -399,7 +404,7 @@ func sameBubbleMembers(a, b []bubbleMember) bool {
 		right := b[i]
 		if left.Index != right.Index || left.Kind != right.Kind || left.Flags != right.Flags ||
 			left.Owner != right.Owner || left.Group != right.Group || left.Ready != right.Ready ||
-			left.Count != right.Count || left.Status != right.Status || left.Counter != right.Counter ||
+			left.Unknown20 != right.Unknown20 || left.Status != right.Status || left.Counter != right.Counter ||
 			left.GroupStates != right.GroupStates || left.Tail != right.Tail || !bytes.Equal(left.Name, right.Name) {
 			return false
 		}

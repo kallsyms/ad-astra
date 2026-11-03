@@ -34,6 +34,25 @@ website immediately displayed the game's right-side item acquisition popup.
 This worked with selected-character acquisition-ring field 4 omitted. Do not
 reintroduce capture-specific notification fields to produce this popup.
 
+## Equipment discovery
+
+Acquisition and initial ownership have different discovery policy. Retail
+character creation owns Default Shader while source 609 remains false; the
+first weapon pickup completes Primary source 615 without publishing 609. The
+shared grant/delivery and Vault Take paths now complete only the qualified
+carried item's installed bucket discovery in the mutation transaction. Initial
+starter/import materialization, pending Results rewards, Vault-only ownership
+and Postmaster entries do not count as a new carried acquisition.
+
+`BuildAPIInventoryUpdate` publishes represented buckets' stored true history
+through the existing sparse-history codec, retaining absent false entries and
+omitting activity/Director initialization. A fresh ordinary Guardian pickup
+verified source 615=true, Shader 609 still false, and an unlocked Khvostov tooltip
+showing Requires Level 1, Attack 5 and Magazine 25. Its native item is 1/1/0 while
+stored PowerLevel remains 5; this observation does not establish a general
+stored-power formula. See
+`progress_logs/2026-10-26-visual-semantics/equipment/inventory-discovery010/result010.json`.
+
 ## Unresolved display and eligibility
 
 The imported-character trial still showed Light 69 after the API recomputed

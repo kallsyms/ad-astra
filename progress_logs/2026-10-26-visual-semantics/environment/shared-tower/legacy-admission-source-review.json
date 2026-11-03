@@ -1,0 +1,18 @@
+{
+  "status": "source-consumer-supported private harness correction; no field semantic result",
+  "failure_receipt": "P06-NAME-003-inspect.json",
+  "closed_evidence": "run003-closed-receipt.json",
+  "source_path": "epyc2:/tmp/d1-visual-semantics-20261026/shared-check-source",
+  "source_evidence": [
+    "v2/internal/bap/server.go:1080: Tower service select takes bindTowerStream; generated lease issued only for nonempty destinationCatalog",
+    "v2/internal/bap/activity_resource_state.go:277: observeResourceJoin validates selected account/character, retains primary C03 and main admission token/connection",
+    "v2/internal/bap/activity_service_lease.go:110: resourceServiceOwned false is an explicit supported path; absent retained generated lease returns nil",
+    "v2/internal/bap/tower_instance.go:188: bindTowerStream binds exact associated main/shared Tower"
+  ],
+  "correction": "Route-specific legacy C03 admission validation replaces unconditional generated lease requirement. Current service token, selected generation, exact identities, room/slot, Current24, epochs, received Ready/Started and actual writer guards remain.",
+  "limits": [
+    "Original refusal combined predicates and did not expose which value failed. Source proves mandatory generated lease was inapplicable to this route; no production defect inferred.",
+    "No Name or Team publication occurred in run003.",
+    "Native Team affinity/nameplate sensitivity remains unresolved."
+  ]
+}

@@ -1,0 +1,38 @@
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import time
+
+source = Path('/tmp/d1-mission-second-pass-20261023/integration-final/source')
+out = Path('/mnt/nas/srv/tmp/d1-reconstruction-convergence-20261023/mission_taken/gardens-spire')
+temp = Path('/tmp/d1-reconstruction-convergence-20261023/mission_taken/go-tmp')
+virtual = source / 'v2/internal/bap/gardens_spire_convergence_probe_test.go'
+probe = out / 'pilot-inspection_test.go.txt'
+assert not virtual.exists()
+subprocess.run(['gofmt', '-w', str(probe)], check=True)
+overlay = out / 'pilot-overlay.json'
+overlay.write_text(json.dumps({'Replace': {str(virtual): str(probe)}}, indent=2) + '\n')
+sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+manifest = lambda: {str(path.relative_to(source)): sha(path) for path in source.rglob('*') if path.is_file()}
+before = manifest()
+command = ['go', 'test', '-overlay', str(overlay), './v2/internal/bap', '-run',
+           '^TestGardensSpireConvergencePilotInspection$', '-count=1', '-v', '-timeout=120s']
+env = os.environ | {'GOMAXPROCS': '2', 'GOCACHE': '/home/nickgregory/.cache/go-build',
+                    'GOTMPDIR': str(temp), 'D1_TEST_POSTGRES': ''}
+start = time.time()
+log = out / 'pilot-inspection.log'
+with log.open('wb') as stream:
+    result = subprocess.run(command, cwd=source, env=env, stdout=stream, stderr=subprocess.STDOUT)
+after = manifest()
+assert before == after and not virtual.exists()
+receipt = {'command': command, 'exit_code': result.returncode,
+           'elapsed_seconds': round(time.time() - start, 3), 'seed_files_checked_before_after': len(before),
+           'physical_seed_unchanged': True, 'virtual_probe_absent_on_seed': True,
+           'probe_sha256': sha(probe), 'overlay_sha256': sha(overlay), 'log_sha256': sha(log),
+           'kind': 'Diagnostic production decoder inspector only, not a serving/gameplay test'}
+(out / 'pilot-inspection-receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
+print(json.dumps(receipt), flush=True)
+if result.returncode:
+    raise RuntimeError('pilot inspector failed')

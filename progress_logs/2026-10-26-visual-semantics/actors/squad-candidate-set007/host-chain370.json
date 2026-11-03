@@ -1,0 +1,85 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "label": "prepare",
+      "command": [
+        "python3",
+        "/dev/shm/d1-candidate353-252/observers/actors/squad-candidate-set007/prepare_candidate249.py",
+        "--root",
+        "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-candidate353",
+        "--ram",
+        "/dev/shm/d1-candidate353-252",
+        "--pid",
+        "43",
+        "--client",
+        "d1-candidate353-client",
+        "--server",
+        "d1-candidate353-server",
+        "--tools",
+        "/dev/shm/d1-candidate353-252/tools",
+        "--source-receipt",
+        "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-candidate353/evidence/setup/build-receipt205.json",
+        "--help"
+      ],
+      "cwd": "/dev/shm/d1-candidate353-252/observers/actors/squad-candidate-set007",
+      "pythonpath": "/dev/shm/d1-candidate353-252/tools:/dev/shm/d1-candidate353-252/observers/actors/squad-candidate-set007:/dev/shm/d1-candidate353-252/observers/actors/ai-objective-reference003",
+      "returncode": 0,
+      "stdout": "usage: prepare_candidate249.py [-h] --root ROOT --ram RAM --pid PID --client\n                               CLIENT --server SERVER --tools TOOLS\n                               --source-receipt SOURCE_RECEIPT\n\nPrepare the existing owned CandidateSet block after ordinary Current32\nreadiness. No field publication or memory write. The resulting view is a draft\nuntil the controller owner actually reviews the original model image.\n\noptions:\n  -h, --help            show this help message and exit\n  --root ROOT\n  --ram RAM\n  --pid PID\n  --client CLIENT\n  --server SERVER\n  --tools TOOLS\n  --source-receipt SOURCE_RECEIPT\n",
+      "stderr": ""
+    },
+    {
+      "label": "frame",
+      "command": [
+        "python3",
+        "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-candidate353/frame_view350.py",
+        "--root",
+        "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-candidate353",
+        "--ram",
+        "/dev/shm/d1-candidate353-252",
+        "--pid",
+        "43",
+        "--view",
+        "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-candidate353/evidence/view011-draft.json",
+        "--run-id",
+        "A365",
+        "--help"
+      ],
+      "cwd": "/dev/shm/d1-candidate353-252/observers/actors/squad-candidate-set007",
+      "pythonpath": "/dev/shm/d1-candidate353-252/tools:/dev/shm/d1-candidate353-252/observers/actors/squad-candidate-set007:/dev/shm/d1-candidate353-252/observers/actors/ai-objective-reference003",
+      "returncode": 0,
+      "stdout": "usage: frame_view350.py [-h] --root ROOT --ram RAM --pid PID --view VIEW\n                        --run-id RUN_ID\n\nFrame one current owned Knight; an optional camera endpoint is not identity\nproof.\n\noptions:\n  -h, --help       show this help message and exit\n  --root ROOT\n  --ram RAM\n  --pid PID\n  --view VIEW\n  --run-id RUN_ID\n",
+      "stderr": ""
+    },
+    {
+      "label": "boundary",
+      "command": [
+        "python3",
+        "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-candidate353/boundary331.py",
+        "prepare",
+        "--pid",
+        "43",
+        "--help"
+      ],
+      "cwd": "/dev/shm/d1-candidate353-252/observers/actors/squad-candidate-set007",
+      "pythonpath": "/dev/shm/d1-candidate353-252/tools:/dev/shm/d1-candidate353-252/observers/actors/squad-candidate-set007:/dev/shm/d1-candidate353-252/observers/actors/ai-objective-reference003",
+      "returncode": 0,
+      "stdout": "usage: boundary331.py [-h] [--pid PID] {prepare,close}\n\nCandidate353 deployment wrapper; frozen reader/publisher code is unchanged.\n\npositional arguments:\n  {prepare,close}\n\noptions:\n  -h, --help       show this help message and exit\n  --pid PID\n",
+      "stderr": ""
+    },
+    {
+      "label": "native_decoder_preload",
+      "command": [
+        "python3",
+        "-c",
+        "from call_candidate248 import RecordDecoder; RecordDecoder('/dev/shm/d1-candidate353-252/native/EBOOT.1.24.ca.elf'); print(\"exact host decoder preload PASS\")"
+      ],
+      "cwd": "/dev/shm/d1-candidate353-252/observers/actors/squad-candidate-set007",
+      "pythonpath": "/dev/shm/d1-candidate353-252/tools:/dev/shm/d1-candidate353-252/observers/actors/squad-candidate-set007:/dev/shm/d1-candidate353-252/observers/actors/ai-objective-reference003",
+      "returncode": 0,
+      "stdout": "exact host decoder preload PASS\n",
+      "stderr": ""
+    }
+  ],
+  "unix": 1793673186.096833
+}

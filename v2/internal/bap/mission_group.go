@@ -73,6 +73,9 @@ type missionGroup struct {
 	publishingMembership bool
 	worlds               map[string]*publicWorldState
 	checkpointAttempt    *missionCheckpointAttempt // Accessed under events, never the membership publisher.
+	publicEvents         *patrolPublicEvents       // One checkpoint/CAS stream under events, across account facades.
+	publicEventStore     *publicEventPersistence   // Original scoped owner; does not follow network leader migration.
+	publicEventJoinEpoch uint64                    // Under mu; detects a guest joining between event observations.
 }
 
 type missionReplicationRoom struct {
@@ -112,6 +115,9 @@ func (a *activityInstance) initializeMissionGroup(main *Session) {
 		rooms:    make(map[string]*missionReplicationRoom),
 	}
 	a.group = g
+	if main != nil && main.server != nil && main.server.Store != nil {
+		g.publicEventStore = &publicEventPersistence{owner: a.owner, instance: a.id, selection: a.selection, store: main.server.Store}
+	}
 	a.mu.bind(&g.events)
 }
 

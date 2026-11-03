@@ -1,0 +1,221 @@
+package bap
+
+// Private two-leg CandidateSet comparison. The normal story projector and
+// serialized whole writer own every publication; no shared production edits.
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"strings"
+	"time"
+)
+
+var squadAssignmentKey = StorySensorKey{crotasEndFinaleRegistry, 1, 31}
+var objectiveReferenceOriginal = SensorReference{crotasEndFinaleRegistry, 3, 4}
+
+func exactPlacementStep(value json.RawMessage) (int, bool) {
+	var step int
+	err := visualProbeDecode(value, &step)
+	return step, err == nil && step >= 1 && step <= 2
+}
+
+func squadAssignmentRequest(request visualSemanticsProbeRequest) error {
+	if !strings.HasPrefix(request.CaseID, "ACTORS-CANDIDATE-") || request.Scope != "activity" ||
+		request.Domain != "squad" || request.Catalog != "crotas-end" || request.Registry != crotasEndFinaleRegistry ||
+		request.Family != 1 || request.SensorName != "sq_knights_cleaver_left" ||
+		len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+		return fmt.Errorf("exact private Crota candidate request required")
+	}
+	switch request.Action {
+	case "inspect", "capture", "restore":
+		if request.Field != "" || len(request.Value) != 0 {
+			return fmt.Errorf("read/restoration cannot replace another field")
+		}
+	case "publish":
+		if _, ok := exactPlacementStep(request.Value); request.Field != "/CandidateStep" || !ok {
+			return fmt.Errorf("only the two declared candidate steps are permitted")
+		}
+	default:
+		return fmt.Errorf("unsupported candidate action")
+	}
+	return nil
+}
+
+func squadAssignmentPlayerReady(session *Session, core *selectedAccountCore) bool {
+	if core == nil || core.Role != SelectedAccountPrimaryStream || !core.Published || !core.ClientSceneInitialized ||
+		core.PeerWithdrawn || core.Story == nil || !core.Story.Started {
+		return false
+	}
+	wire := session.restorationWire()
+	if wire.current == nil || wire.pendingScene != nil || wire.handoff && !wire.purgeReceived {
+		return false
+	}
+	key := core.primaryPlayerSensorKey()
+	player := core.Senses[key]
+	if core.PlayerCharacterKey != core.Join.Identity.CharacterKey || player.Sensor != key || player.Sequence == 0 ||
+		player.LoadEpoch != wire.sensorEpoch || player.PlayerState == nil ||
+		player.PlayerState.Core.ContentOrdinal != wire.current.Index>>3 ||
+		!player.PlayerState.Core.Ready() || !player.PlayerState.Core.Started() {
+		return false
+	}
+	clock, world := core.publicationGameplayClock()
+	return clock.started && !clock.stopped && world != 0 && clock.worldID == world
+}
+
+func squadAssignmentScope(session *Session, core *selectedAccountCore) ([]byte, error) {
+	if session == nil || session.server == nil || session.server.RequireAuthentication || session.authenticatedAccountID != "" ||
+		session.registryAccountID() != "pair-leader" || len(session.server.LocalAccountBindings) != 1 ||
+		session.server.LocalAccountBindings["172.30.254.20"] != "pair-leader" || connectionHost(session.remote) != "172.30.254.20" ||
+		core == nil || session.activity == nil || session.activity.retired || session.selectedCore != core || !session.selectedCoreOwned ||
+		core.Catalog != "crotas-end" || core.Selection != crotasEndActivity ||
+		session.resourceJoinRole != SelectedAccountPrimaryStream || session.resourceJoinGeneration == 0 || session.resourceJoin == nil ||
+		core.Join.Identity.AccountKey != 0x400000001abad13f || core.Join.Identity.CharacterKey != 0x2000000021f35ec8 ||
+		session.resourceJoin.Identity != core.Join.Identity || session.resourceJoin.ServiceToken != core.Join.ServiceToken ||
+		core.Publication.loadPending() || !squadAssignmentPlayerReady(session, core) {
+		return nil, errStoryPublicationScope
+	}
+	wire := session.restorationWire()
+	if wire.current.Index != 32 || wire.current.Ordinal != 32 || core.Admission == nil ||
+		core.Admission.Registry != crotasEndCommonRegistry || core.Load.GoalPhase != 0 {
+		return nil, errStoryPublicationScope
+	}
+	lifetime, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	if !ok || lifetime.Phase != ActivityLifetimePlaying || lifetime.PhaseIndex != 5 ||
+		lifetime.PhaseHash != authoredNameHash("raid1_lens_finale_phase") || lifetime.MapBubble != 4 {
+		return nil, errStoryPublicationScope
+	}
+	state, ok := core.MissionAuthority[squadAssignmentKey].(SquadSensorState)
+	if !ok || state.Generation == nil || *state.Generation < 1 || *state.Generation > 3 ||
+		state.AIObjective == nil || *state.AIObjective != objectiveReferenceOriginal ||
+		state.DesiredMemberCounts == nil || len(*state.DesiredMemberCounts) != 1 ||
+		((*state.DesiredMemberCounts)[0] != 0 && (*state.DesiredMemberCounts)[0] != 1) ||
+		state.MemberSelection == nil || state.MemberSelection.CandidateSet < 0 || state.MemberSelection.CandidateSet > 1 ||
+		state.MemberSelection.Unknown01 != 0 || state.MemberSelection.Unknown02 != 0 || state.MemberSelection.Unknown03 != 0 ||
+		state.Unknown68 == nil || *state.Unknown68 != 8 || state.ObjectiveAttachment == nil ||
+		*state.ObjectiveAttachment != 5 || state.SpawnSeed == nil ||
+		state.PlacementSource != nil && *state.PlacementSource != nullSensorReference() {
+		return nil, errStoryPublicationScope
+	}
+	scene, err := destinationPackageScene(core.Catalog, wire.current.Index)
+	if err != nil {
+		return nil, err
+	}
+	definition, err := scene.sensorNamed("cbf226c5", "sq_knights_cleaver_left", 1)
+	if err != nil {
+		return nil, err
+	}
+	key, err := definition.sensorKey()
+	if err != nil || key != squadAssignmentKey || definition.AuthSchema == nil || *definition.AuthSchema != "8080071e" ||
+		definition.SenseSchema == nil || *definition.SenseSchema != "80800357" || !core.ownsSensorResource(definition) {
+		return nil, fmt.Errorf("exact current follow-up catalog binding must be owned")
+	}
+	if _, err := state.record(false); err != nil {
+		return nil, err
+	}
+	held := map[string]missionSensorState{"lifetime": lifetime}
+	for key, sibling := range core.MissionAuthority {
+		if key != squadAssignmentKey && key.Key == crotasEndFinaleRegistry && (key.Variant == 1 || key.Variant == 2 || key.Variant == 3) {
+			held[fmt.Sprintf("%08x:%d:%d", key.Key, key.Variant, key.Index)] = sibling
+		}
+	}
+	return json.Marshal(held)
+}
+
+// A is the normal generation1/selection0 fixture. Retire into generation2,
+// allocate B selection1, then restore original semantics with generation3.
+func squadAssignmentState(blob []byte, step int) (SquadSensorState, error) {
+	var state SquadSensorState
+	if err := visualProbeDecode(blob, &state); err != nil {
+		return state, err
+	}
+	if step < 0 || step > 3 || state.Generation == nil || *state.Generation != 1 ||
+		state.AIObjective == nil || *state.AIObjective != objectiveReferenceOriginal ||
+		state.DesiredMemberCounts == nil || len(*state.DesiredMemberCounts) != 1 || (*state.DesiredMemberCounts)[0] != 1 ||
+		state.MemberSelection == nil || *state.MemberSelection != (SquadMemberSelection{}) ||
+		state.Unknown68 == nil || *state.Unknown68 != 8 || state.ObjectiveAttachment == nil || *state.ObjectiveAttachment != 5 ||
+		state.SpawnSeed == nil || state.PlacementSource != nil && *state.PlacementSource != nullSensorReference() {
+		return state, fmt.Errorf("captured normal generation1 selection0 follow-up quota1/row5 required")
+	}
+	switch step {
+	case 0:
+		return state, nil
+	case 1:
+		state.Generation = resourcePointer(uint32(2))
+		state.DesiredMemberCounts = resourcePointer([]int16{0})
+	case 2:
+		state.Generation = resourcePointer(uint32(2))
+		state.MemberSelection = resourcePointer(SquadMemberSelection{CandidateSet: 1})
+	case 3:
+		state.Generation = resourcePointer(uint32(3))
+	}
+	return state, nil
+}
+
+func squadAssignmentNext(baseline visualProbeBaseline, before []byte, request visualSemanticsProbeRequest) (SquadSensorState, error) {
+	if baseline.AssignmentBlocked || baseline.AssignmentStep >= 3 {
+		return SquadSensorState{}, fmt.Errorf("candidate sequence finished or publication uncertain; no retry")
+	}
+	predecessor, err := squadAssignmentState(baseline.State, baseline.AssignmentStep)
+	if err != nil {
+		return SquadSensorState{}, err
+	}
+	expected, err := json.Marshal(predecessor)
+	if err != nil || !bytes.Equal(expected, before) {
+		return SquadSensorState{}, fmt.Errorf("exact candidate predecessor changed")
+	}
+	if request.Action == "restore" {
+		if baseline.AssignmentStep == 0 {
+			return SquadSensorState{}, fmt.Errorf("no mutation to restore")
+		}
+		return squadAssignmentState(baseline.State, 3)
+	}
+	step, ok := exactPlacementStep(request.Value)
+	if request.Action != "publish" || request.Field != "/CandidateStep" || !ok || step != baseline.AssignmentStep+1 {
+		return SquadSensorState{}, fmt.Errorf("only the next declared candidate step is permitted")
+	}
+	return squadAssignmentState(baseline.State, step)
+}
+
+type squadAssignmentGuard struct {
+	Base        visualProbePublicationGuard
+	Before      [32]byte
+	Prepared    [32]byte
+	Held        [32]byte
+	predecessor *bool
+}
+
+func newSquadAssignmentGuard(baseline visualProbeBaseline, before []byte, desired SquadSensorState, deadline int64) (squadAssignmentGuard, error) {
+	if deadline <= time.Now().UnixMilli() || baseline.Key != squadAssignmentKey || len(baseline.AssignmentHeld) == 0 {
+		return squadAssignmentGuard{}, fmt.Errorf("exact candidate capture and unexpired deadline required")
+	}
+	prepared, err := json.Marshal(desired)
+	if err != nil {
+		return squadAssignmentGuard{}, err
+	}
+	return squadAssignmentGuard{Base: visualProbePublicationGuard{Baseline: baseline, DeadlineUnixMilli: deadline},
+		Before: sha256.Sum256(before), Prepared: sha256.Sum256(prepared), Held: sha256.Sum256(baseline.AssignmentHeld), predecessor: new(bool)}, nil
+}
+
+func (guard squadAssignmentGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if err := guard.Base.validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	held, err := squadAssignmentScope(session, core)
+	if err != nil || sha256.Sum256(held) != guard.Held {
+		return errStoryPublicationScope
+	}
+	current, err := json.Marshal(core.MissionAuthority[squadAssignmentKey])
+	if err != nil {
+		return err
+	}
+	expected := guard.Before
+	if *guard.predecessor {
+		expected = guard.Prepared
+	}
+	if sha256.Sum256(current) != expected {
+		return errStoryPublicationScope
+	}
+	*guard.predecessor = true
+	return nil
+}

@@ -1,0 +1,77 @@
+--- read_taniks_ui044.py
++++ read_taniks_ui045.py
+@@ -63,6 +63,8 @@
+ 
+ def source_guard(read, source040, source041):
+     excluded = {int(address, 16) for address in source041["live_verification_word_exclusions"]}
++    require(read.u(0x01179D38) == 0x9FB9B3CC and read.u(0x010D09B4) == 0x3FD3A9FC,
++            "exact authored interface GUID descriptors changed")
+     require(excluded == {0x018C0A44, 0x018993C8}, "live registry exclusions changed")
+     for row in source040["raw_native_spans"] + source041["spans"]:
+         start = int(row["start"], 16)
+@@ -74,7 +76,7 @@
+                 require(read.u(address) == word, f"native source changed at {address:08x}")
+ 
+ 
+-def linked_components(read, entity, owner, type_global, type_object, registry):
++def linked_components(read, entity, owner, type_global, type_object, registry, interface_guid):
+     """Reuse061's native typed-record lookup on this entity's current list."""
+     require(read.u(type_global) == type_object, "exact runtime type object changed")
+     type_id = read.u(type_object)
+@@ -95,12 +97,15 @@
+         if not read.u(group) & 2:
+             definition = (read.resource(read.u(group + 4), installed=True)
+                           + read.u(group + 8))
+-            for record in read.interface_records(pointer(definition, 0x3C), type_id):
++            for record in read.interface_records(pointer(definition, 0x3C), interface_guid):
+                 component = runtime_pointer(read.resource(handle) + read.u(record + 4), 0x20)
+-                require(read.u(component + 0x14) == handle
++                component_handle = read.u(component + 0x14)
++                require(read.u(record + 0xC) == type_id
++                        and component_handle not in (0, ABSENT)
++                        and read.resource(component_handle) == component
+                         and read.u(component + 0x1C) == owner,
+-                        "typed component full generation or owner changed")
+-                found.append((handle, component))
++                        "typed component self-handle, address or owner changed")
++                found.append((component_handle, component))
+         handle = following
+     require(len(found) == 1, "exact linked component is missing or ambiguous")
+     return found[0]
+@@ -108,7 +113,7 @@
+ 
+ def expression_binding(read, entity, owner):
+     handle, component = linked_components(
+-        read, entity, owner, 0x018DF0B8, 0x01AADC90, 0x018993C8)
++        read, entity, owner, 0x018DF0B8, 0x01AADC90, 0x018993C8, 0x9FB9B3CC)
+     require(read.words(0x018993CC, 2) == [0x012E80B0, 12],
+             "exact expression methods changed")
+     require(read.words(component, 3) == [0x80D547D8, 0xDA8, 0x808008F6],
+@@ -137,19 +142,22 @@
+ 
+ def request_binding(read, entity, owner, expression):
+     handle, component = linked_components(
+-        read, entity, owner, 0x018F1E2C, 0x01BD3D88, 0x018C0A44)
++        read, entity, owner, 0x018F1E2C, 0x01BD3D88, 0x018C0A44, 0x3FD3A9FC)
+     require(read.words(0x018C0A48, 2) == [0x0136DF10, 25],
+             "exact unit UI methods changed")
+     require(read.words(component, 3) == [0x809DD0AD, 0x240, 0x80802089],
+             "exact Taniks unit UI definition changed")
+     producer = read.words(component + 0x188, 4)
+-    require(producer[0] == expression["handle"] and producer[3] == 26
++    require(producer[0] not in (0, ABSENT) and producer[3] == 26
+             and read.resource(producer[0]) + producer[1] == expression["address"],
+             "actual third getter does not bind exact expression output26")
+     node = component + 0x68
+-    expected = [0x809DD0AD, 0x27C, 0x80AAF353, handle,
+-                component - read.resource(handle), 0x80802089, owner]
+-    require(read.words(node, 7) == expected, "registered unit UI request reference differs")
++    reference = read.words(node, 7)
++    require(reference[:3] == [0x809DD0AD, 0x27C, 0x80AAF353]
++            and reference[5:] == [0x80802089, owner]
++            and reference[3] not in (0, ABSENT)
++            and read.resource(reference[3]) + reference[4] == component,
++            "registered unit UI request reference differs")
+     root = pointer(read.u(0x01ACBD2C), 8)
+     current, offset = read.words(root, 2)
+     visited, matches = set(), []

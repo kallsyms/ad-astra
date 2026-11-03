@@ -1,0 +1,3397 @@
+{
+  "date": "2026-10-27",
+  "owner": "environment",
+  "status": "proposed-for-root-review",
+  "input_assignment": "infrastructure/retained-target-assignment-environment-005.json",
+  "input_sha256": "340aa7e04c3152c9d2607a81755120f625e497f5dd03465b8be48217a0fc254f",
+  "scope": "Final44 presentation retained-target/source-role reconciliation only; active F32/HUD runtime/source ownership untouched.",
+  "policy": [
+    "No canonical status/classification/owner/source or result changes.",
+    "Named native values remain individual; nontransmitted policy literals map to actual children without fabricated wire enums.",
+    "Known named statistic contexts stay separate from unresolved numeric offsets.",
+    "Shared timer/core/vector representation does not transfer holder/render sensitivity.",
+    "Prior clock, sequence, reward, map/target, tutorial and P12 results retain exact scopes.",
+    "No runtime/build/RE/scan/package extraction or guest writes."
+  ],
+  "source_hashes_verified": [
+    {
+      "path": "internal/bapwire/resource_lifecycle.go",
+      "sha256": "f8563889fae83347b52a6f40177be07b12e4394d705afc1e80e650ba9b7ed8a6"
+    },
+    {
+      "path": "tools/rpcs3_vitals.py",
+      "sha256": "14a7aa0cded5518574d4bda649d83aeae2fdcea76349420d22e6d82d7dfeb83a"
+    },
+    {
+      "path": "v2/internal/bap/activity_admission.go",
+      "sha256": "62a8cb93704b96436ad2309698ef92d91d8f571093eb9ca9460d7c5949e078b5"
+    },
+    {
+      "path": "v2/internal/bap/activity_admission_state.go",
+      "sha256": "050b599a0ea9e3b4e694468c2130819a28273dcd4958098aac65aeabe19ada08"
+    },
+    {
+      "path": "v2/internal/bap/activity_global_definition.go",
+      "sha256": "f44bb7f49422aee6e8aca7d2eca567dcad6b473d68110a1b790bdb8796af2a99"
+    },
+    {
+      "path": "v2/internal/bap/activity_resource_state.go",
+      "sha256": "371662e839d52df98f67e2ab3419a1b184ed93e174fd8c1f36974ef2446dea62"
+    },
+    {
+      "path": "v2/internal/bap/activity_scoreboard.go",
+      "sha256": "29e6c5e138dbc3694757608337639ef60159e9a11d21611bb9b6f031610c14f8"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_definition.go",
+      "sha256": "e104d3cd9eeb1652acf208b5032110b201a4625efeee15bc952b18562aa8e434"
+    },
+    {
+      "path": "v2/internal/bap/director_selection.go",
+      "sha256": "75f7d9796d02e896577995b4b7dadd1c4efde93cf4fbb3c3b608ae1e066e378b"
+    },
+    {
+      "path": "v2/internal/bap/earth_moon_presentation.go",
+      "sha256": "3485f0db39d79effd348415c031aa916a298471121a3d7d984322e408e191f0d"
+    },
+    {
+      "path": "v2/internal/bap/mission_control_sensors.go",
+      "sha256": "cd307b032f48cc4efe876aac903d242955d5c1ff4f62b8913a2954b79c5ce308"
+    },
+    {
+      "path": "v2/internal/bap/mission_presentation.go",
+      "sha256": "9b295c3212bc8104357b4774fb2de4bb9b832dca3c58ca4742eb3d1a69985002"
+    },
+    {
+      "path": "v2/internal/bap/mission_rewards.go",
+      "sha256": "54910ba20235d9ae660d8e808527c5cd25e36632784a662953d9fa57f40ee567"
+    },
+    {
+      "path": "v2/internal/bap/mission_startup_presentation.go",
+      "sha256": "7241802e6ab880feae15645d1f0070de2bbb07c1bec07da0958d5f081526086a"
+    },
+    {
+      "path": "v2/internal/bap/mission_stats.go",
+      "sha256": "7489b089010ad14f8735c771f473526d89b40cdaca843ccb2eea2b454f13604a"
+    },
+    {
+      "path": "v2/internal/bap/player_objective_state.go",
+      "sha256": "5b754917e4db428dd9ac938eb1463cbe1e174a9093ff3c7559bc029db44cb2e1"
+    },
+    {
+      "path": "v2/internal/bap/public_events.go",
+      "sha256": "fb7ce39ace98718278877032fa2d1739fce7af4b266df9974fa92712d8207e0f"
+    },
+    {
+      "path": "v2/internal/bap/sensor_commands.go",
+      "sha256": "5527e93308a6fc2b3228e3b2f44c54877e733ba843054ce5b69e4198579af54a"
+    },
+    {
+      "path": "v2/internal/bap/sensor_object_initialization.go",
+      "sha256": "583990c45ffdc16d2439a0b0ea155ec92c0522cfa59adb1a9723a9a00932ac56"
+    },
+    {
+      "path": "v2/internal/bap/story_command_state.go",
+      "sha256": "5a5fe92ea8cd485240434d49c6d0912a5b9d3dc5b309cef3d47c03d105653cf2"
+    },
+    {
+      "path": "v2/internal/bap/strike_presentation.go",
+      "sha256": "59483bab2d0687bf4abbb1886d825390a214f0a3f7f2b4f241096aae629de58d"
+    },
+    {
+      "path": "v2/internal/bap/ttk_campaign_presentation.go",
+      "sha256": "d2f67361e1e58525242ab6ec0a940371db8ac9d8f26b7db9280842cda4ad1071"
+    },
+    {
+      "path": "v2/internal/bap/winters_run.go",
+      "sha256": "7a768f5df634aeba24629880eb30cd3135e7533fa0c642240a73a49fdaa1888d"
+    },
+    {
+      "path": "v2/internal/bap/winters_run_taken.go",
+      "sha256": "47261c2554c94613a69e4884e834a39f03a9cfba6053c1ba0e2269b9a0017434"
+    },
+    {
+      "path": "v2/internal/game/scripts/mission_common.js",
+      "sha256": "c7673b325c2a608a5f1e8c60aff9d7cd2a955fdab96453c38267f62c2212840d",
+      "purpose": "additional exact source workflow/forwarding inspected"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint.go",
+      "sha256": "955285a6308f23392d9cc0b2f876f783781b95feecacaa116d1afa7a5d96dcd5",
+      "purpose": "additional exact source workflow/forwarding inspected"
+    },
+    {
+      "path": "v2/internal/bap/tower_admission.go",
+      "sha256": "80e62a805e945b57c8c4578b3c939e212266d51ec98d0943517941df63ad8d64",
+      "purpose": "additional exact source workflow/forwarding inspected"
+    },
+    {
+      "path": "v2/internal/bap/mission_xp.go",
+      "sha256": "790f488c0af810deed901d44029dffa1300818fac0149ead10e003094942beda",
+      "purpose": "additional exact source workflow/forwarding inspected"
+    },
+    {
+      "path": "v2/internal/bap/activity.go",
+      "sha256": "fd480247f5c9ae897524a20841c5f1468e767efaac05a5c9a8040d546e5235cd",
+      "purpose": "additional exact source workflow/forwarding inspected"
+    }
+  ],
+  "counts": {
+    "case_rows": 44,
+    "unique_source_occurrence_rows": 63,
+    "source_files_hashed": 29,
+    "source_role_counts": {
+      "existing_exact_shared_leaf_relation_no_reverse_alias": 2,
+      "distinct_native_consumer_or_collection_child_pending": 13,
+      "source_boolean_encoding_policy_for_optional_reward_vector": 2,
+      "native_sparse_vector_named_and_unnamed_positions_separated": 1,
+      "shared_timer_core_distinct_native_holder": 2,
+      "individual_nontransmitted_named_workflow_or_policy_value": 10,
+      "individual_named_native_boolean_or_enum_value_pending": 5,
+      "transmitted_child_replaced_in_qualified_registration_path": 1,
+      "source_policy_to_existing_native_children": 3,
+      "exact_source_counter_to_named_statistic_leaves": 3,
+      "readonly_held_cache_ceiling_unresolved_hud_consumer": 2
+    },
+    "named_source_policy_value_rows": 10,
+    "named_native_boolean_or_kind_value_rows": 5,
+    "source_reward_boolean_encoding_rows": 2
+  },
+  "consumer_groups": {
+    "scoreboard_clock_and_definition": {
+      "input_indices": [
+        0,
+        1,
+        2,
+        3,
+        6,
+        7,
+        8
+      ],
+      "source_evidence": [
+        "v2/internal/bap/activity_scoreboard.go:marshal / writeFloatVector / writeScoreboardTeam",
+        "v2/internal/bap/activity_admission.go:initialActivityScoreboard",
+        "environment/retained-target-proposals-001.json"
+      ]
+    },
+    "reward_vector_encoding_and_children": {
+      "input_indices": [
+        4,
+        5,
+        29,
+        30
+      ],
+      "source_evidence": [
+        "v2/internal/bap/activity_scoreboard.go:ActivityScoreboard.marshal / parseActivityScoreboard",
+        "v2/internal/bap/mission_rewards.go:writeMissionRewardItems / validateMissionRewardItem",
+        "presentation/P04-rewards003-result.json",
+        "presentation/rewards-root-independent-review003.json"
+      ]
+    },
+    "shared_timer_core_distinct_holders": {
+      "input_indices": [
+        9,
+        14,
+        15,
+        16,
+        17
+      ],
+      "source_evidence": [
+        "v2/internal/bap/mission_control_sensors.go:HardWipeState.record",
+        "v2/internal/bap/sensor_object_initialization.go:writeObjectInitialArguments",
+        "v2/internal/bap/activity_admission_state.go:ActivityTimerState.writeCore",
+        "v2/internal/bap/checkpoint.go:checkpointCountdownState"
+      ]
+    },
+    "durable_presentation_policy": {
+      "input_indices": [
+        10,
+        11,
+        22,
+        23,
+        24,
+        41,
+        42,
+        43
+      ],
+      "source_evidence": [
+        "v2/internal/game/scripts/mission_common.js:bindStartupPresentation / presentation / emitCombat",
+        "v2/internal/bap/mission_presentation.go:readMissionPresentationSource / projectMissionPresentationCommands",
+        "v2/internal/bap/mission_startup_presentation.go:armStartupPresentation / startupPresentationProof",
+        "v2/internal/bap/mission_xp.go:awardMissionXP"
+      ]
+    },
+    "tutorial_authority": {
+      "input_indices": [
+        12,
+        13
+      ],
+      "source_evidence": [
+        "v2/internal/bap/activity_admission_state.go:NewUserExperienceState.recordWithSenseReset",
+        "v2/internal/bap/tower_admission.go:towerAdmissionLayout",
+        "presentation/P13-qualification-result001.json",
+        "presentation/P13-paired-tutorial-full-review003.json"
+      ]
+    },
+    "waypoint_and_objective_reader_gaps": {
+      "input_indices": [
+        18,
+        19,
+        20,
+        21,
+        25
+      ],
+      "source_evidence": [
+        "v2/internal/bap/player_objective_state.go:PlayerObjectiveState.record",
+        "presentation/P01-source-overwrite-comment-provenance001.json",
+        "presentation/P01-map004-result.json",
+        "presentation/P10-objective-count-source-review002.json",
+        "presentation/remaining-readiness-after178.json"
+      ]
+    },
+    "resource_clock": {
+      "input_indices": [
+        26
+      ],
+      "source_evidence": [
+        "internal/bapwire/resource_lifecycle.go:SelectedActivityDelta.Marshal",
+        "v2/internal/bap/activity_resource_state.go:resourceClockDelta",
+        "environment/retained-target-proposals-001.json"
+      ]
+    },
+    "sequence_payload": {
+      "input_indices": [
+        27,
+        28
+      ],
+      "source_evidence": [
+        "v2/internal/bap/sensor_commands.go:SequenceSensorState.record",
+        "v2/internal/bap/mission_presentation.go:projectMissionPresentationCommands",
+        "environment/p08-root-independent-review.json"
+      ]
+    },
+    "mission_stat_conversion": {
+      "input_indices": [
+        31,
+        32,
+        33
+      ],
+      "source_evidence": [
+        "v2/internal/bap/mission_stats.go:missionStatisticValues / missionScoreboard",
+        "presentation/P03-reentry013-result.json",
+        "presentation/P05-primary002-result.json"
+      ]
+    },
+    "public_event_policy": {
+      "input_indices": [
+        34,
+        35,
+        36,
+        37,
+        38
+      ],
+      "source_evidence": [
+        "v2/internal/bap/public_events.go:publicEventPhase / publicEventSite.commands",
+        "v2/internal/bap/player_objective_state.go:PlayerObjectiveState.record"
+      ]
+    },
+    "hud_cache_maxima": {
+      "input_indices": [
+        39,
+        40
+      ],
+      "source_evidence": [
+        "tools/rpcs3_vitals.py:snapshot",
+        "environment/p12-consumer-review.json",
+        "presentation/p12-result.json",
+        "presentation/p12-root-independent-review.json",
+        "infrastructure/p12-readonly-receiver-closure-005.json",
+        "infrastructure/p12-readonly-source-followup-006.json"
+      ]
+    }
+  },
+  "case_proposals": [
+    {
+      "proposal_id": "environment-final-presentation-43670fe44ef5c59ad187",
+      "input_index": 0,
+      "case_id": "presentation::ActivityClockReference.WorldID",
+      "source_ids": [
+        "sym_3b0131589f406fd84c484d14",
+        "sym_5682a84e2ad170ee904c2490"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/fields/62",
+      "group": "scoreboard_clock_and_definition",
+      "proposed_retained_role": "existing_exact_shared_leaf_relation_no_reverse_alias",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [],
+      "specific_scope": "Optional64-bit world reference in F15 clock pair resolves the tick interval through00c17200. It is not a duration/Unix scalar. Existing ENV001 already links the duplicate ENV occurrence to this presentation leaf; do not create a reverse alias cycle or promote WorldID from Root169 Ticks.",
+      "source_evidence": [
+        "v2/internal/bap/activity_scoreboard.go:marshal / writeFloatVector / writeScoreboardTeam",
+        "v2/internal/bap/activity_admission.go:initialActivityScoreboard",
+        "environment/retained-target-proposals-001.json",
+        "v2/internal/bap/activity_scoreboard.go:40-46,145-149,233-237",
+        "v2/internal/bap/mission_control.go:34-45",
+        "v2/internal/bap/activity_gameplay_clock.go:17-49,114-167,239-299",
+        "v2/internal/bap/selected_account_core.go:409-415",
+        "notes/bap-schema-bitstream.md:1039-1050",
+        "v2/internal/bap/activity_scoreboard.go:45",
+        "v2/internal/bap/activity_gameplay_clock.go:239-299",
+        "v2/internal/bap/activity_scoreboard.go:20"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false,
+      "already_registered_shared_leaf_source_only": {
+        "receipt": "infrastructure/root-retained-target-environment001.json",
+        "other_inventory_occurrence": "environment::ENV.FIELD.ActivityClockReference.WorldID",
+        "canonical_direction": "Other inventory occurrence already points to this presentation leaf; no reverse canonical target proposed."
+      }
+    },
+    {
+      "proposal_id": "environment-final-presentation-93fde1c750abfcf6ec07",
+      "input_index": 1,
+      "case_id": "presentation::ActivityScoreboard.DefinitionHash",
+      "source_ids": [
+        "sym_47b0448187164b46be2200b4",
+        "sym_784be42def95581a30263980"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/fields/49",
+      "group": "scoreboard_clock_and_definition",
+      "proposed_retained_role": "distinct_native_consumer_or_collection_child_pending",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [],
+      "specific_scope": "Optional raw32 scoreboard definition selector is separate from entry list and clock. Initializer uses EmptyDefinitionHash; concrete native definition/render resolution remains unqualified, not a proven UI layout switch.",
+      "source_evidence": [
+        "v2/internal/bap/activity_scoreboard.go:marshal / writeFloatVector / writeScoreboardTeam",
+        "v2/internal/bap/activity_admission.go:initialActivityScoreboard",
+        "environment/retained-target-proposals-001.json",
+        "v2/internal/bap/activity_admission.go:13-46,71-88,101-116",
+        "v2/internal/bap/destination_sensors.go:28-80,150-166",
+        "v2/internal/bap/tower_admission.go:10-21",
+        "v2/internal/bap/activity_admission.go:8",
+        "v2/internal/bap/activity_scoreboard.go:8-46,83-150,169-241",
+        "v2/internal/bap/activity_admission.go:50-66",
+        "v2/internal/bap/mission_stats.go:230-278,390-449",
+        "v2/internal/bap/mission_rewards.go:13-44",
+        "v2/internal/bap/activity_scoreboard.go:19"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-2e56020efac43a5a8d25",
+      "input_index": 2,
+      "case_id": "presentation::ActivityScoreboard.Totals",
+      "source_ids": [
+        "sym_2402865ff953a3bab7ea58e5",
+        "sym_2794817174f3d840e8820549",
+        "sym_47b0448187164b46be2200b4",
+        "sym_f9439ffaac0875fc5e352211"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/fields/47",
+      "group": "scoreboard_clock_and_definition",
+      "proposed_retained_role": "distinct_native_consumer_or_collection_child_pending",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [],
+      "specific_scope": "Separate sparse activity-total real vector, capacity24/count5, initialized with20 zeros for gameplay statistics. No producer aggregation from player values or named meaning for every total slot is proved.",
+      "source_evidence": [
+        "v2/internal/bap/activity_scoreboard.go:marshal / writeFloatVector / writeScoreboardTeam",
+        "v2/internal/bap/activity_admission.go:initialActivityScoreboard",
+        "environment/retained-target-proposals-001.json",
+        "v2/internal/bap/activity_global_definition.go:42-73",
+        "v2/internal/bap/global_activity_state.go:139-193",
+        "v2/internal/bap/selected_account_core.go:190-242,394-414",
+        "v2/internal/bap/destination_sensors.go:159",
+        "v2/internal/bap/activity_admission.go:50-65,80",
+        "v2/internal/bap/activity_scoreboard.go:87-105",
+        "v2/internal/bap/activity_global_definition.go:31",
+        "v2/internal/bap/activity_admission.go:50-66,80",
+        "v2/internal/bap/destination_sensors.go:150-166",
+        "v2/internal/bap/activity_global_definition.go:113-116",
+        "v2/internal/bap/activity_admission.go:10",
+        "v2/internal/bap/activity_admission.go:13-46,71-88,101-116",
+        "v2/internal/bap/destination_sensors.go:28-80,150-166",
+        "v2/internal/bap/tower_admission.go:10-21",
+        "v2/internal/bap/activity_admission.go:8",
+        "v2/internal/bap/activity_scoreboard.go:8-46,83-150,169-241",
+        "v2/internal/bap/activity_admission.go:50-66",
+        "v2/internal/bap/mission_stats.go:230-278,390-449",
+        "v2/internal/bap/mission_rewards.go:13-44",
+        "v2/internal/bap/activity_scoreboard.go:17"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-686a34329c18364cfec6",
+      "input_index": 3,
+      "case_id": "presentation::ActivityScoreboardEntry.Team",
+      "source_ids": [
+        "sym_233571513f549bf4b51d28e3"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/fields/60",
+      "group": "scoreboard_clock_and_definition",
+      "proposed_retained_role": "distinct_native_consumer_or_collection_child_pending",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [],
+      "specific_scope": "Entry-list Team is a separate optional6-bit bias3 selector (-3..60). The entry list initializes empty; sharing codec with team-summary Team does not alias their native positions or F12 affinity.",
+      "source_evidence": [
+        "v2/internal/bap/activity_scoreboard.go:marshal / writeFloatVector / writeScoreboardTeam",
+        "v2/internal/bap/activity_admission.go:initialActivityScoreboard",
+        "environment/retained-target-proposals-001.json",
+        "v2/internal/bap/activity_scoreboard.go:8-46,83-150,169-241",
+        "v2/internal/bap/activity_admission.go:50-66",
+        "v2/internal/bap/mission_stats.go:230-278,390-449",
+        "v2/internal/bap/mission_rewards.go:13-44",
+        "v2/internal/bap/activity_scoreboard.go:37"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-2a42a04c197a31588797",
+      "input_index": 4,
+      "case_id": "presentation::ActivityScoreboardPlayer.ClearRewards=False",
+      "source_ids": [
+        "sym_0ea6f98b0fef838bebc733ee"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/enum_values/167",
+      "group": "reward_vector_encoding_and_children",
+      "proposed_retained_role": "source_boolean_encoding_policy_for_optional_reward_vector",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::ActivityScoreboardPlayer.Rewards"
+      ],
+      "specific_scope": "ClearRewards=false plus Rewards=nil omits reward update; a present Rewards vector is emitted regardless. This is source encoding policy around the real optional vector, not a native Boolean with independent false visual effect.",
+      "source_evidence": [
+        "v2/internal/bap/activity_scoreboard.go:ActivityScoreboard.marshal / parseActivityScoreboard",
+        "v2/internal/bap/mission_rewards.go:writeMissionRewardItems / validateMissionRewardItem",
+        "presentation/P04-rewards003-result.json",
+        "presentation/rewards-root-independent-review003.json",
+        "v2/internal/bap/activity_scoreboard.go:28"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false,
+      "supporting_scoped_result_links": [
+        {
+          "review": "inventory/root-result-reviews.jsonl:160",
+          "case_ids": [
+            "presentation::ActivityScoreboardPlayer.Rewards"
+          ],
+          "status": "verified-causal",
+          "scope": "Optional reward-vector presence/art contrast only; no separate ClearRewards Boolean/Kind-only/Quantity effect."
+        }
+      ]
+    },
+    {
+      "proposal_id": "environment-final-presentation-f7e91aeb3593d5f08869",
+      "input_index": 5,
+      "case_id": "presentation::ActivityScoreboardPlayer.ClearRewards=True",
+      "source_ids": [
+        "sym_0ea6f98b0fef838bebc733ee"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/enum_values/168",
+      "group": "reward_vector_encoding_and_children",
+      "proposed_retained_role": "source_boolean_encoding_policy_for_optional_reward_vector",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::ActivityScoreboardPlayer.Rewards"
+      ],
+      "specific_scope": "ClearRewards=true with Rewards=nil emits reward presence plus count0. A present Rewards vector takes precedence and emits its contents. Root160 qualifies reward-vector presence/removal, not a separate true native Boolean.",
+      "source_evidence": [
+        "v2/internal/bap/activity_scoreboard.go:ActivityScoreboard.marshal / parseActivityScoreboard",
+        "v2/internal/bap/mission_rewards.go:writeMissionRewardItems / validateMissionRewardItem",
+        "presentation/P04-rewards003-result.json",
+        "presentation/rewards-root-independent-review003.json",
+        "v2/internal/bap/activity_scoreboard.go:28"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false,
+      "supporting_scoped_result_links": [
+        {
+          "review": "inventory/root-result-reviews.jsonl:160",
+          "case_ids": [
+            "presentation::ActivityScoreboardPlayer.Rewards"
+          ],
+          "status": "verified-causal",
+          "scope": "Optional reward-vector presence/art contrast only; no separate ClearRewards Boolean/Kind-only/Quantity effect."
+        }
+      ]
+    },
+    {
+      "proposal_id": "environment-final-presentation-2a3418bd4a8d4eb259ea",
+      "input_index": 6,
+      "case_id": "presentation::ActivityScoreboardPlayer.Statistics",
+      "source_ids": [
+        "sym_2402865ff953a3bab7ea58e5",
+        "sym_2794817174f3d840e8820549",
+        "sym_3bddfa3330418bfa8850f3ed",
+        "sym_581c5d267d4927128c20c418",
+        "sym_65cf645a2b2363e7b75619a2",
+        "sym_7ff2802b92be047360ba495a"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/fields/53",
+      "group": "scoreboard_clock_and_definition",
+      "proposed_retained_role": "native_sparse_vector_named_and_unnamed_positions_separated",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::ActivityScoreboardPlayer.Statistics[0]",
+        "presentation::ActivityScoreboardPlayer.Statistics[4]",
+        "presentation::ActivityScoreboardPlayer.Statistics[10]",
+        "presentation::ActivityScoreboardPlayer.Statistics[11]",
+        "presentation::ActivityScoreboardPlayer.Statistics[18]",
+        "presentation::ActivityScoreboardPlayer.Statistics[20]",
+        "presentation::ActivityScoreboardPlayer.Statistics[22]"
+      ],
+      "specific_scope": "Player Statistics is an optional sparse float32 vector of capacity64. Source names slots0,4,10,11,18,20,22 only; preserve their individual accepted/inconclusive histories. Other numeric positions have no recovered labels, and capacity does not create64 named semantic meanings or certify the whole vector.",
+      "source_evidence": [
+        "v2/internal/bap/activity_scoreboard.go:marshal / writeFloatVector / writeScoreboardTeam",
+        "v2/internal/bap/activity_admission.go:initialActivityScoreboard",
+        "environment/retained-target-proposals-001.json",
+        "v2/internal/bap/activity_global_definition.go:42-73",
+        "v2/internal/bap/global_activity_state.go:139-193",
+        "v2/internal/bap/selected_account_core.go:190-242,394-414",
+        "v2/internal/bap/destination_sensors.go:159",
+        "v2/internal/bap/activity_admission.go:50-65,80",
+        "v2/internal/bap/activity_scoreboard.go:87-105",
+        "v2/internal/bap/activity_global_definition.go:31",
+        "v2/internal/bap/activity_admission.go:50-66,80",
+        "v2/internal/bap/destination_sensors.go:150-166",
+        "v2/internal/bap/activity_global_definition.go:113-116",
+        "v2/internal/bap/activity_admission.go:10",
+        "v2/internal/bap/activity_admission.go:50-60",
+        "v2/internal/bap/mission_stats.go:252-261,347-386,390-445",
+        "v2/internal/bap/activity_scoreboard.go:94-106",
+        "v2/internal/bap/activity_scoreboard.go:23",
+        "v2/internal/bap/activity_scoreboard.go:25",
+        "v2/internal/bap/activity_scoreboard.go:8-46,83-150,169-241",
+        "v2/internal/bap/activity_admission.go:50-66",
+        "v2/internal/bap/mission_stats.go:230-278,390-449",
+        "v2/internal/bap/mission_rewards.go:13-44",
+        "v2/internal/bap/activity_scoreboard.go:15",
+        "v2/internal/bap/director_selection.go:10-76",
+        "v2/internal/bap/director_policy.go:11-40",
+        "v2/internal/bap/activity_global_definition.go:113-124",
+        "v2/internal/bap/activity_admission.go:91-124",
+        "v2/internal/bap/activity_event_inputs.go:245-267",
+        "v2/internal/bap/director_selection.go:13"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false,
+      "known_named_statistic_positions": {
+        "0": {
+          "case_id": "presentation::ActivityScoreboardPlayer.Statistics[0]",
+          "scope": "Only the exact named context/result history; no generic numeric slot label.",
+          "current_child_status": "verified-causal"
+        },
+        "4": {
+          "case_id": "presentation::ActivityScoreboardPlayer.Statistics[4]",
+          "scope": "Only the exact named context/result history; no generic numeric slot label.",
+          "current_child_status": "verified-causal"
+        },
+        "10": {
+          "case_id": "presentation::ActivityScoreboardPlayer.Statistics[10]",
+          "scope": "Only the exact named context/result history; no generic numeric slot label.",
+          "current_child_status": "verified-causal"
+        },
+        "11": {
+          "case_id": "presentation::ActivityScoreboardPlayer.Statistics[11]",
+          "scope": "Only the exact named context/result history; no generic numeric slot label.",
+          "current_child_status": "inconclusive"
+        },
+        "18": {
+          "case_id": "presentation::ActivityScoreboardPlayer.Statistics[18]",
+          "scope": "Only the exact named context/result history; no generic numeric slot label.",
+          "current_child_status": "verified-causal"
+        },
+        "20": {
+          "case_id": "presentation::ActivityScoreboardPlayer.Statistics[20]",
+          "scope": "Only the exact named context/result history; no generic numeric slot label.",
+          "current_child_status": "inconclusive"
+        },
+        "22": {
+          "case_id": "presentation::ActivityScoreboardPlayer.Statistics[22]",
+          "scope": "Only the exact named context/result history; no generic numeric slot label.",
+          "current_child_status": "verified-causal"
+        }
+      },
+      "existing_unnamed_numeric_slot_case_ids": [
+        "presentation::ActivityScoreboardPlayer.Statistics[1]",
+        "presentation::ActivityScoreboardPlayer.Statistics[2]",
+        "presentation::ActivityScoreboardPlayer.Statistics[3]",
+        "presentation::ActivityScoreboardPlayer.Statistics[5]",
+        "presentation::ActivityScoreboardPlayer.Statistics[6]",
+        "presentation::ActivityScoreboardPlayer.Statistics[7]",
+        "presentation::ActivityScoreboardPlayer.Statistics[8]",
+        "presentation::ActivityScoreboardPlayer.Statistics[9]",
+        "presentation::ActivityScoreboardPlayer.Statistics[12]",
+        "presentation::ActivityScoreboardPlayer.Statistics[13]",
+        "presentation::ActivityScoreboardPlayer.Statistics[14]",
+        "presentation::ActivityScoreboardPlayer.Statistics[15]",
+        "presentation::ActivityScoreboardPlayer.Statistics[16]",
+        "presentation::ActivityScoreboardPlayer.Statistics[17]",
+        "presentation::ActivityScoreboardPlayer.Statistics[19]",
+        "presentation::ActivityScoreboardPlayer.Statistics[21]",
+        "presentation::ActivityScoreboardPlayer.Statistics[23]",
+        "presentation::ActivityScoreboardPlayer.Statistics[24]",
+        "presentation::ActivityScoreboardPlayer.Statistics[25]",
+        "presentation::ActivityScoreboardPlayer.Statistics[26]",
+        "presentation::ActivityScoreboardPlayer.Statistics[27]",
+        "presentation::ActivityScoreboardPlayer.Statistics[28]",
+        "presentation::ActivityScoreboardPlayer.Statistics[29]",
+        "presentation::ActivityScoreboardPlayer.Statistics[30]",
+        "presentation::ActivityScoreboardPlayer.Statistics[31]",
+        "presentation::ActivityScoreboardPlayer.Statistics[32]",
+        "presentation::ActivityScoreboardPlayer.Statistics[33]",
+        "presentation::ActivityScoreboardPlayer.Statistics[34]",
+        "presentation::ActivityScoreboardPlayer.Statistics[35]",
+        "presentation::ActivityScoreboardPlayer.Statistics[36]",
+        "presentation::ActivityScoreboardPlayer.Statistics[37]",
+        "presentation::ActivityScoreboardPlayer.Statistics[38]",
+        "presentation::ActivityScoreboardPlayer.Statistics[39]",
+        "presentation::ActivityScoreboardPlayer.Statistics[40]",
+        "presentation::ActivityScoreboardPlayer.Statistics[41]",
+        "presentation::ActivityScoreboardPlayer.Statistics[42]",
+        "presentation::ActivityScoreboardPlayer.Statistics[43]",
+        "presentation::ActivityScoreboardPlayer.Statistics[44]",
+        "presentation::ActivityScoreboardPlayer.Statistics[45]",
+        "presentation::ActivityScoreboardPlayer.Statistics[46]",
+        "presentation::ActivityScoreboardPlayer.Statistics[47]",
+        "presentation::ActivityScoreboardPlayer.Statistics[48]",
+        "presentation::ActivityScoreboardPlayer.Statistics[49]",
+        "presentation::ActivityScoreboardPlayer.Statistics[50]",
+        "presentation::ActivityScoreboardPlayer.Statistics[51]",
+        "presentation::ActivityScoreboardPlayer.Statistics[52]",
+        "presentation::ActivityScoreboardPlayer.Statistics[53]",
+        "presentation::ActivityScoreboardPlayer.Statistics[54]",
+        "presentation::ActivityScoreboardPlayer.Statistics[55]",
+        "presentation::ActivityScoreboardPlayer.Statistics[56]",
+        "presentation::ActivityScoreboardPlayer.Statistics[57]",
+        "presentation::ActivityScoreboardPlayer.Statistics[58]",
+        "presentation::ActivityScoreboardPlayer.Statistics[59]",
+        "presentation::ActivityScoreboardPlayer.Statistics[60]",
+        "presentation::ActivityScoreboardPlayer.Statistics[61]",
+        "presentation::ActivityScoreboardPlayer.Statistics[62]",
+        "presentation::ActivityScoreboardPlayer.Statistics[63]"
+      ],
+      "numeric_slot_policy": "No semantic labels are invented for the remaining57 existing numeric positions. Their existing IDs/statuses are retained; vector capacity is not an independent named-field trial requirement.",
+      "supporting_scoped_result_links": [
+        {
+          "review": "inventory/root-result-reviews.jsonl:111",
+          "case_ids": [
+            "presentation::ActivityScoreboardPlayer.Statistics[0]"
+          ],
+          "status": "inconclusive",
+          "scope": "Exact native named-slot child history only; no parent vector/server combat policy/other slot promotion."
+        },
+        {
+          "review": "inventory/root-result-reviews.jsonl:118",
+          "case_ids": [
+            "presentation::ActivityScoreboardPlayer.Statistics[0]"
+          ],
+          "status": "verified-causal",
+          "scope": "Exact native named-slot child history only; no parent vector/server combat policy/other slot promotion."
+        },
+        {
+          "review": "inventory/root-result-reviews.jsonl:119",
+          "case_ids": [
+            "presentation::ActivityScoreboardPlayer.Statistics[22]"
+          ],
+          "status": "verified-causal",
+          "scope": "Exact native named-slot child history only; no parent vector/server combat policy/other slot promotion."
+        },
+        {
+          "review": "inventory/root-result-reviews.jsonl:120",
+          "case_ids": [
+            "presentation::ActivityScoreboardPlayer.Statistics[18]"
+          ],
+          "status": "verified-causal",
+          "scope": "Exact native named-slot child history only; no parent vector/server combat policy/other slot promotion."
+        },
+        {
+          "review": "inventory/root-result-reviews.jsonl:121",
+          "case_ids": [
+            "presentation::ActivityScoreboardPlayer.Statistics[4]"
+          ],
+          "status": "verified-causal",
+          "scope": "Exact native named-slot child history only; no parent vector/server combat policy/other slot promotion."
+        },
+        {
+          "review": "inventory/root-result-reviews.jsonl:122",
+          "case_ids": [
+            "presentation::ActivityScoreboardPlayer.Statistics[20]"
+          ],
+          "status": "inconclusive",
+          "scope": "Exact native named-slot child history only; no parent vector/server combat policy/other slot promotion."
+        },
+        {
+          "review": "inventory/root-result-reviews.jsonl:123",
+          "case_ids": [
+            "presentation::ActivityScoreboardPlayer.Statistics[10]"
+          ],
+          "status": "inconclusive",
+          "scope": "Exact native named-slot child history only; no parent vector/server combat policy/other slot promotion."
+        },
+        {
+          "review": "inventory/root-result-reviews.jsonl:124",
+          "case_ids": [
+            "presentation::ActivityScoreboardPlayer.Statistics[11]"
+          ],
+          "status": "inconclusive",
+          "scope": "Exact native named-slot child history only; no parent vector/server combat policy/other slot promotion."
+        },
+        {
+          "review": "inventory/root-result-reviews.jsonl:161",
+          "case_ids": [
+            "presentation::ActivityScoreboardPlayer.Statistics[10]"
+          ],
+          "status": "inconclusive",
+          "scope": "Exact native named-slot child history only; no parent vector/server combat policy/other slot promotion."
+        },
+        {
+          "review": "inventory/root-result-reviews.jsonl:168",
+          "case_ids": [
+            "presentation::ActivityScoreboardPlayer.Statistics[10]"
+          ],
+          "status": "verified-causal",
+          "scope": "Exact native named-slot child history only; no parent vector/server combat policy/other slot promotion."
+        }
+      ]
+    },
+    {
+      "proposal_id": "environment-final-presentation-fefed9fcbcae4c571781",
+      "input_index": 7,
+      "case_id": "presentation::ActivityScoreboardTeam.Statistics",
+      "source_ids": [
+        "sym_6695e94aca69d7615042aa79",
+        "sym_e169074db744d352e73ae174"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/fields/57",
+      "group": "scoreboard_clock_and_definition",
+      "proposed_retained_role": "distinct_native_consumer_or_collection_child_pending",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [],
+      "specific_scope": "Team-summary Statistics is its own sparse vector, capacity12/count4, initially present empty. Player statistic labels/results do not transfer by sharing writeFloatVector; no12 invented numeric meanings.",
+      "source_evidence": [
+        "v2/internal/bap/activity_scoreboard.go:marshal / writeFloatVector / writeScoreboardTeam",
+        "v2/internal/bap/activity_admission.go:initialActivityScoreboard",
+        "environment/retained-target-proposals-001.json",
+        "v2/internal/bap/activity_scoreboard.go:8-46,83-150,169-241",
+        "v2/internal/bap/activity_admission.go:50-66",
+        "v2/internal/bap/mission_stats.go:230-278,390-449",
+        "v2/internal/bap/mission_rewards.go:13-44",
+        "v2/internal/bap/activity_scoreboard.go:32",
+        "v2/internal/bap/activity_scoreboard.go:16"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-2e3e5879ab7a1066e256",
+      "input_index": 8,
+      "case_id": "presentation::ActivityScoreboardTeam.Team",
+      "source_ids": [
+        "sym_03a64d67ec2506374c9cfbca",
+        "sym_e169074db744d352e73ae174"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/fields/56",
+      "group": "scoreboard_clock_and_definition",
+      "proposed_retained_role": "distinct_native_consumer_or_collection_child_pending",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [],
+      "specific_scope": "Team-summary row Team is optional6-bit bias3 (-3..60), initially0. Distinct from entry-list Team/F12 affinity even with the same primitive codec; native grouping/UI effect pending.",
+      "source_evidence": [
+        "v2/internal/bap/activity_scoreboard.go:marshal / writeFloatVector / writeScoreboardTeam",
+        "v2/internal/bap/activity_admission.go:initialActivityScoreboard",
+        "environment/retained-target-proposals-001.json",
+        "v2/internal/bap/activity_scoreboard.go:8-46,83-150,169-241",
+        "v2/internal/bap/activity_admission.go:50-66",
+        "v2/internal/bap/mission_stats.go:230-278,390-449",
+        "v2/internal/bap/mission_rewards.go:13-44",
+        "v2/internal/bap/activity_scoreboard.go:31",
+        "v2/internal/bap/activity_scoreboard.go:16"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-6a03c7a2f693e9d86df2",
+      "input_index": 9,
+      "case_id": "presentation::HardWipeState.Timer",
+      "source_ids": [
+        "sym_3c5bd3feb694f804fc54e04c",
+        "sym_8b8e94552f5e87b29ede14e8"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/fields/43",
+      "group": "shared_timer_core_distinct_holders",
+      "proposed_retained_role": "shared_timer_core_distinct_native_holder",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::ActivityTimerState.Running",
+        "presentation::ActivityTimerState.MinElapsedTicks",
+        "presentation::ActivityTimerState.MaxElapsedTicks",
+        "presentation::ActivityTimerState.ElapsedTicks",
+        "presentation::ActivityTimerState.RemainingTicks",
+        "presentation::ActivityTimerState.SampleTick",
+        "presentation::ActivityTimerState.Rate"
+      ],
+      "specific_scope": "F34 embeds80800ab3 timer core separately from respawn-restriction Boolean and WorldReset phase3 wait. Checkpoint duration/sample conversion is known; generic F17/F32 timer math/display results do not prove this holder countdown/reload policy or UI.",
+      "source_evidence": [
+        "v2/internal/bap/mission_control_sensors.go:HardWipeState.record",
+        "v2/internal/bap/sensor_object_initialization.go:writeObjectInitialArguments",
+        "v2/internal/bap/activity_admission_state.go:ActivityTimerState.writeCore",
+        "v2/internal/bap/checkpoint.go:checkpointCountdownState",
+        "v2/internal/bap/mission_control_sensors.go:213",
+        "v2/internal/bap/checkpoint_definition.go:12-21,50-59,140-155",
+        "v2/internal/bap/checkpoint_session.go:243-258,961-977",
+        "v2/internal/bap/checkpoint.go:617-646",
+        "v2/internal/bap/checkpoint_definition.go:17"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-15a24ba7c960a16d9c37",
+      "input_index": 10,
+      "case_id": "presentation::MissionCommon.presentation.ownership=activity",
+      "source_ids": [],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/enum_values/220",
+      "group": "durable_presentation_policy",
+      "proposed_retained_role": "individual_nontransmitted_named_workflow_or_policy_value",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::SequenceSensorState.Marker",
+        "presentation::SequenceSensorState.StartTick"
+      ],
+      "specific_scope": "Individual internal ownership value activity records a durable one-shot cue without a source scene/epoch. It is not a transmitted F5 owner enum or playback acknowledgement; ordinary publication readiness/mission guards still apply.",
+      "source_evidence": [
+        "v2/internal/game/scripts/mission_common.js:bindStartupPresentation / presentation / emitCombat",
+        "v2/internal/bap/mission_presentation.go:readMissionPresentationSource / projectMissionPresentationCommands",
+        "v2/internal/bap/mission_startup_presentation.go:armStartupPresentation / startupPresentationProof",
+        "v2/internal/bap/mission_xp.go:awardMissionXP"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-94d1536e6726c608b508",
+      "input_index": 11,
+      "case_id": "presentation::MissionCommon.presentation.ownership=scene",
+      "source_ids": [],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/enum_values/219",
+      "group": "durable_presentation_policy",
+      "proposed_retained_role": "individual_nontransmitted_named_workflow_or_policy_value",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::SequenceSensorState.Marker",
+        "presentation::SequenceSensorState.StartTick"
+      ],
+      "specific_scope": "Individual internal ownership value scene records current scene/epoch and retires superseded intent. It is not F5 SensorReference.Source or a native scene string; source bookkeeping does not prove playback/subtitles/hearing.",
+      "source_evidence": [
+        "v2/internal/game/scripts/mission_common.js:bindStartupPresentation / presentation / emitCombat",
+        "v2/internal/bap/mission_presentation.go:readMissionPresentationSource / projectMissionPresentationCommands",
+        "v2/internal/bap/mission_startup_presentation.go:armStartupPresentation / startupPresentationProof",
+        "v2/internal/bap/mission_xp.go:awardMissionXP"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-7a1f58b993b9444cc2a6",
+      "input_index": 12,
+      "case_id": "presentation::NewUserExperienceEntry.DefinitionHash",
+      "source_ids": [
+        "sym_be9900c691bbf3998920c460"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/fields/324",
+      "group": "tutorial_authority",
+      "proposed_retained_role": "distinct_native_consumer_or_collection_child_pending",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [],
+      "specific_scope": "F39 entry raw32 DefinitionHash is serialized amid independent numeric/Boolean children; Tower supplies EmptyDefinitionHash. Existing ordinary Upgrade/prompt observation and decoded F39 traffic do not bind this hash to a rendered tutorial or acknowledgement.",
+      "source_evidence": [
+        "v2/internal/bap/activity_admission_state.go:NewUserExperienceState.recordWithSenseReset",
+        "v2/internal/bap/tower_admission.go:towerAdmissionLayout",
+        "presentation/P13-qualification-result001.json",
+        "presentation/P13-paired-tutorial-full-review003.json",
+        "v2/internal/bap/activity_admission_state.go:274"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-a20edca14762566a668b",
+      "input_index": 13,
+      "case_id": "presentation::NewUserExperienceState.Entries",
+      "source_ids": [
+        "sym_04d58caf4d941bbe4e0994eb",
+        "sym_256eb4fbb0205aa95061dcdf",
+        "sym_c1c95bdef906bd9af5c2c2bb"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/fields/318",
+      "group": "tutorial_authority",
+      "proposed_retained_role": "distinct_native_consumer_or_collection_child_pending",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::NewUserExperienceEntry.DefinitionHash"
+      ],
+      "specific_scope": "F39 counted sparse authority Entries max32 retain inactive slots across shrink/regrowth; record writes count directly, so nil/empty both mean active count0, unlike scoreboard optional omission. DefinitionHash and other children remain; independent sensed vector max16 is separate. No causal tutorial/banner binding.",
+      "source_evidence": [
+        "v2/internal/bap/activity_admission_state.go:NewUserExperienceState.recordWithSenseReset",
+        "v2/internal/bap/tower_admission.go:towerAdmissionLayout",
+        "presentation/P13-qualification-result001.json",
+        "presentation/P13-paired-tutorial-full-review003.json",
+        "v2/internal/bap/activity_admission.go:13-46,71-88,101-116",
+        "v2/internal/bap/destination_sensors.go:28-80,150-166",
+        "v2/internal/bap/tower_admission.go:10-21",
+        "v2/internal/bap/activity_admission_state.go:270-337",
+        "v2/internal/bap/activity_admission.go:9",
+        "v2/internal/bap/activity_admission_state.go:266",
+        "v2/internal/bap/activity_admission.go:8"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-91a5f2c14bf0f21fb2b1",
+      "input_index": 14,
+      "case_id": "presentation::ObjectTimerArgument.Enabled",
+      "source_ids": [
+        "sym_7e146f1814e670d2b9e43837"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/fields/36",
+      "group": "shared_timer_core_distinct_holders",
+      "proposed_retained_role": "distinct_native_consumer_or_collection_child_pending",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::ObjectTimerArgument.Enabled=False",
+        "presentation::ObjectTimerArgument.Enabled=True"
+      ],
+      "specific_scope": "Explicit F4 object-timer Enabled precedes shared core and is consumed by8080292d/00c82fb8. It differs from Timer.Running, object Enabled and F32 ShowTimer; independent object lifetime/visible consequence remains pending.",
+      "source_evidence": [
+        "v2/internal/bap/mission_control_sensors.go:HardWipeState.record",
+        "v2/internal/bap/sensor_object_initialization.go:writeObjectInitialArguments",
+        "v2/internal/bap/activity_admission_state.go:ActivityTimerState.writeCore",
+        "v2/internal/bap/checkpoint.go:checkpointCountdownState",
+        "v2/internal/bap/sensor_object_initialization.go:23-31,197-205",
+        "v2/internal/bap/crotas_end_oversoul.go:11-42",
+        "v2/internal/bap/sensor_object_initialization.go:27"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-217d6c874f53850f690e",
+      "input_index": 15,
+      "case_id": "presentation::ObjectTimerArgument.Enabled=False",
+      "source_ids": [
+        "sym_7e146f1814e670d2b9e43837"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/enum_values/157",
+      "group": "shared_timer_core_distinct_holders",
+      "proposed_retained_role": "individual_named_native_boolean_or_enum_value_pending",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::ObjectTimerArgument.Enabled"
+      ],
+      "specific_scope": "Individual false of the actual808027e9 Enabled Boolean, with core timer state independent. No native effect is established merely from the shared timer codec or other Enabled fields.",
+      "source_evidence": [
+        "v2/internal/bap/mission_control_sensors.go:HardWipeState.record",
+        "v2/internal/bap/sensor_object_initialization.go:writeObjectInitialArguments",
+        "v2/internal/bap/activity_admission_state.go:ActivityTimerState.writeCore",
+        "v2/internal/bap/checkpoint.go:checkpointCountdownState",
+        "v2/internal/bap/sensor_object_initialization.go:23-31,197-205",
+        "v2/internal/bap/crotas_end_oversoul.go:11-42",
+        "v2/internal/bap/sensor_object_initialization.go:27"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-cd2e259fded5025a400c",
+      "input_index": 16,
+      "case_id": "presentation::ObjectTimerArgument.Enabled=True",
+      "source_ids": [
+        "sym_7e146f1814e670d2b9e43837"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/enum_values/158",
+      "group": "shared_timer_core_distinct_holders",
+      "proposed_retained_role": "individual_named_native_boolean_or_enum_value_pending",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::ObjectTimerArgument.Enabled"
+      ],
+      "specific_scope": "Individual true of object-timer Enabled is published by Oversoul typed setup. Source publication is not an isolated expiry, visibility or HUD effect; preserve the separate native Boolean obligation.",
+      "source_evidence": [
+        "v2/internal/bap/mission_control_sensors.go:HardWipeState.record",
+        "v2/internal/bap/sensor_object_initialization.go:writeObjectInitialArguments",
+        "v2/internal/bap/activity_admission_state.go:ActivityTimerState.writeCore",
+        "v2/internal/bap/checkpoint.go:checkpointCountdownState",
+        "v2/internal/bap/sensor_object_initialization.go:23-31,197-205",
+        "v2/internal/bap/crotas_end_oversoul.go:11-42",
+        "v2/internal/bap/sensor_object_initialization.go:27"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-a226dcb4d3e1e745aafe",
+      "input_index": 17,
+      "case_id": "presentation::ObjectTimerArgument.Timer",
+      "source_ids": [
+        "sym_96077b8386a21178f527b82f",
+        "sym_cea0879dec09aac3a548d71d",
+        "sym_fea287df6f51444509a0f03f"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/fields/37",
+      "group": "shared_timer_core_distinct_holders",
+      "proposed_retained_role": "shared_timer_core_distinct_native_holder",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::ActivityTimerState.Running",
+        "presentation::ActivityTimerState.MinElapsedTicks",
+        "presentation::ActivityTimerState.MaxElapsedTicks",
+        "presentation::ActivityTimerState.ElapsedTicks",
+        "presentation::ActivityTimerState.RemainingTicks",
+        "presentation::ActivityTimerState.SampleTick",
+        "presentation::ActivityTimerState.Rate"
+      ],
+      "specific_scope": "F4 ObjectTimerArgument embeds only80800ab3 core, not F17 extension. Final-publication sample/deadline annotations are source metadata. Shared arithmetic/units do not transfer F17/F32 display or Oversoul impact acceptance.",
+      "source_evidence": [
+        "v2/internal/bap/mission_control_sensors.go:HardWipeState.record",
+        "v2/internal/bap/sensor_object_initialization.go:writeObjectInitialArguments",
+        "v2/internal/bap/activity_admission_state.go:ActivityTimerState.writeCore",
+        "v2/internal/bap/checkpoint.go:checkpointCountdownState",
+        "v2/internal/bap/story_command_state.go:20-42",
+        "v2/internal/bap/story_projection.go:175-242,273-297",
+        "v2/internal/bap/guardian_command_state.go:33-98,171-205",
+        "v2/internal/bap/mission_world_publication.go:113-149",
+        "v2/internal/bap/mission_object_timer_publication.go:10-60",
+        "v2/internal/bap/mission_objective_timer_publication.go:9-54",
+        "v2/internal/bap/story_command_state.go:34",
+        "v2/internal/bap/sensor_object_initialization.go:28",
+        "v2/internal/bap/story_command_state.go:32"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-0fe8896128fbbeac5fad",
+      "input_index": 18,
+      "case_id": "presentation::ObjectiveWaypoint.Kind=1",
+      "source_ids": [
+        "sym_595c94a0d4924022b4be8ed8"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/enum_values/10",
+      "group": "waypoint_and_objective_reader_gaps",
+      "proposed_retained_role": "individual_named_native_boolean_or_enum_value_pending",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::ObjectiveWaypoint.Kind"
+      ],
+      "specific_scope": "Named waypoint Kind1 remains an individual transmitted5-bit biased selector with route-marker provenance. Source use and Target/MapBubble observations do not isolate its glyph/presentation semantics; no new Kind result.",
+      "source_evidence": [
+        "v2/internal/bap/player_objective_state.go:PlayerObjectiveState.record",
+        "presentation/P01-source-overwrite-comment-provenance001.json",
+        "presentation/P01-map004-result.json",
+        "presentation/P10-objective-count-source-review002.json",
+        "presentation/remaining-readiness-after178.json",
+        "v2/internal/bap/player_objective_state.go:42"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-619e23a49e83b7521582",
+      "input_index": 19,
+      "case_id": "presentation::ObjectiveWaypoint.Kind=3",
+      "source_ids": [
+        "sym_595c94a0d4924022b4be8ed8"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/enum_values/12",
+      "group": "waypoint_and_objective_reader_gaps",
+      "proposed_retained_role": "individual_named_native_boolean_or_enum_value_pending",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::ObjectiveWaypoint.Kind"
+      ],
+      "specific_scope": "Named Kind3 has authored Venus-area provenance, separate from1/8. Existing other-kind marker results and identical coordinate representation do not prove this enum visual meaning.",
+      "source_evidence": [
+        "v2/internal/bap/player_objective_state.go:PlayerObjectiveState.record",
+        "presentation/P01-source-overwrite-comment-provenance001.json",
+        "presentation/P01-map004-result.json",
+        "presentation/P10-objective-count-source-review002.json",
+        "presentation/remaining-readiness-after178.json",
+        "v2/internal/bap/player_objective_state.go:42"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-49418446df562bc60241",
+      "input_index": 20,
+      "case_id": "presentation::ObjectiveWaypoint.Kind=8",
+      "source_ids": [
+        "sym_595c94a0d4924022b4be8ed8"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/enum_values/17",
+      "group": "waypoint_and_objective_reader_gaps",
+      "proposed_retained_role": "individual_named_native_boolean_or_enum_value_pending",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::ObjectiveWaypoint.Kind"
+      ],
+      "specific_scope": "Named Kind8 has authored area/public-event provenance, separate from1/3. Active/accepted Target or MapBubble contrasts hold Kind and do not qualify Kind-only meaning.",
+      "source_evidence": [
+        "v2/internal/bap/player_objective_state.go:PlayerObjectiveState.record",
+        "presentation/P01-source-overwrite-comment-provenance001.json",
+        "presentation/P01-map004-result.json",
+        "presentation/P10-objective-count-source-review002.json",
+        "presentation/remaining-readiness-after178.json",
+        "v2/internal/bap/player_objective_state.go:42"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-70d54186b19176bc6c19",
+      "input_index": 21,
+      "case_id": "presentation::ObjectiveWaypoint.Source",
+      "source_ids": [
+        "sym_0a957c9a5b9ff6d00d740c2f",
+        "sym_7542c6788fb0f7372e48d820",
+        "sym_bddc6ceb754ac84cb483eca5",
+        "sym_c25e3abd0ebb04ce1e48a14b"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/fields/19",
+      "group": "waypoint_and_objective_reader_gaps",
+      "proposed_retained_role": "transmitted_child_replaced_in_qualified_registration_path",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [],
+      "specific_scope": "Child Source is transmitted, but native003a6ca8 overwrites effective waypoint Source from parent Unknown04 before the qualified UI registration path. This is scoped source evidence, not global unusedness or a child-Source visual pass; other paths remain unqualified.",
+      "source_evidence": [
+        "v2/internal/bap/player_objective_state.go:PlayerObjectiveState.record",
+        "presentation/P01-source-overwrite-comment-provenance001.json",
+        "presentation/P01-map004-result.json",
+        "presentation/P10-objective-count-source-review002.json",
+        "presentation/remaining-readiness-after178.json",
+        "v2/internal/bap/player_objective_state.go:43",
+        "player_objective_state.go:49-59 initializes a fixed ten-entry typed array",
+        "player_objective_state.go:103-125 emits pointer presence and exactly the same six named member codecs for each entry",
+        "notes/mission-objective-markers.md Structural decoding documents exact hardware descriptor/extents",
+        "v2/internal/bap/player_objective_state.go:21",
+        "v2/internal/bap/winters_run.go:238-298",
+        "v2/internal/bap/story_command_state.go:97-109,132-136",
+        "v2/internal/bap/player_objective_state.go:8-60,63-140",
+        "v2/internal/bap/activity_admission_state.go:216-267",
+        "v2/internal/bap/winters_run.go:96-112",
+        "v2/internal/bap/winters_run.go:246",
+        "v2/internal/bap/winters_run_taken.go:163-225",
+        "v2/internal/bap/winters_run_taken.go:90-106",
+        "v2/internal/bap/winters_run_taken.go:171"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-0dddbffb3170490953af",
+      "input_index": 22,
+      "case_id": "presentation::P-POLICY-combat-awardXP",
+      "source_ids": [],
+      "source_reference_ids": [
+        "jsc_4766c1b1da49b7f7310382c2",
+        "jsc_64a8c897bd6c2ba54d3b4d65",
+        "jsc_6cefde030ab9839acaad167a",
+        "jsc_a4ffaf633fe1b00e9010fdf7",
+        "jsc_a891089488b0324996bd7fde"
+      ],
+      "declared_inventory_location": "presentation/mission-common-policy-cases-001.json#/cases/2",
+      "group": "durable_presentation_policy",
+      "proposed_retained_role": "source_policy_to_existing_native_children",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [],
+      "specific_scope": "awardXP is internal combat policy: positive owned kill XP emits activity.xp only when true. Definition authorization, participant routing, DB once-award and progression publication are separate typed stages; no new native Boolean/XP field or earned policy pass.",
+      "source_evidence": [
+        "v2/internal/game/scripts/mission_common.js:bindStartupPresentation / presentation / emitCombat",
+        "v2/internal/bap/mission_presentation.go:readMissionPresentationSource / projectMissionPresentationCommands",
+        "v2/internal/bap/mission_startup_presentation.go:armStartupPresentation / startupPresentationProof",
+        "v2/internal/bap/mission_xp.go:awardMissionXP"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-c5ec148998771f62193a",
+      "input_index": 23,
+      "case_id": "presentation::P-POLICY-presentation-source-ownership",
+      "source_ids": [],
+      "source_reference_ids": [
+        "jsc_06c89b34810d5fc270d36dc6",
+        "jsc_2228fdb1f54ebc8d5dc5e00e",
+        "jsc_293a7f90b0b1cfe2870903ac",
+        "jsc_45b80c5b37dfd572dff8a009",
+        "jsc_747d79e02be23d18b0875193",
+        "jsc_824768d7ec9e20a0fe7731ac",
+        "jsc_9c8ac0bc5e6b0a0f201ebbc0",
+        "jsc_cbacc2f5abc5d2f034b32315",
+        "jsc_ec7063cd7d0720b98a994468"
+      ],
+      "declared_inventory_location": "presentation/mission-common-policy-cases-001.json#/cases/1",
+      "group": "durable_presentation_policy",
+      "proposed_retained_role": "source_policy_to_existing_native_children",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::MissionCommon.presentation.ownership=activity",
+        "presentation::MissionCommon.presentation.ownership=scene"
+      ],
+      "specific_scope": "Source ownership policy delegates to the existing activity/scene values and F5 guarded publisher. One-shot deduplication/retirement is source workflow, separate from native Source/Marker/StartTick and actual playback outcome.",
+      "source_evidence": [
+        "v2/internal/game/scripts/mission_common.js:bindStartupPresentation / presentation / emitCombat",
+        "v2/internal/bap/mission_presentation.go:readMissionPresentationSource / projectMissionPresentationCommands",
+        "v2/internal/bap/mission_startup_presentation.go:armStartupPresentation / startupPresentationProof",
+        "v2/internal/bap/mission_xp.go:awardMissionXP"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-d3336681c23b808254d1",
+      "input_index": 24,
+      "case_id": "presentation::P-POLICY-startup-presentation",
+      "source_ids": [],
+      "source_reference_ids": [
+        "jsc_0c8cb01aa0364e2f16862986",
+        "jsc_173d7cdddd057932ac10c98a",
+        "jsc_1a98c2b924ed65e00bae0810",
+        "jsc_1cfdb0a6cd0ba98b417e9987",
+        "jsc_1ffbe1cf3e87329faa7c32ba",
+        "jsc_29604c3dc9d96881313de909",
+        "jsc_2d5ff63f6438c582436b74cc",
+        "jsc_360bb2e6c03fc3330e2ebd7d",
+        "jsc_39cddfde7779d81ce75361a0",
+        "jsc_4b436b2ae13d79524630711b",
+        "jsc_68afe1c7d617269d84eb4eab",
+        "jsc_74b67033b282be35614eabc8",
+        "jsc_74ed7f1980ca5048fda5c328",
+        "jsc_787c401d51d297338f75feec",
+        "jsc_87605dff1c0078b1a119e2bb",
+        "jsc_9157a80d5ef1ee2e6ae1f6eb",
+        "jsc_ab4b2a8c295a03e2a7eb05f1",
+        "jsc_be108a07d1e01e8a7e79ce5b",
+        "jsc_d4bf91e51b9c8bc94a6c812a",
+        "jsc_dbc4588b86d48bda8ea25b35",
+        "jsc_e2508e04dbfac7c732d42d11",
+        "jsc_f5801330271b6d04577fe5c4",
+        "jsc_f5f49dd51300ff4ce27ab668",
+        "jsc_f62462a83ca53de86f9a21af",
+        "jsc_f70549fc7e7868a0b13b88ea",
+        "jsc_ff1bc575800e2914423e7b71"
+      ],
+      "declared_inventory_location": "presentation/mission-common-policy-cases-001.json#/cases/0",
+      "group": "durable_presentation_policy",
+      "proposed_retained_role": "source_policy_to_existing_native_children",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::startupPresentation.status=issued",
+        "presentation::startupPresentation.status=pending",
+        "presentation::startupPresentation.status=retired",
+        "presentation::SequenceSensorState.Marker",
+        "presentation::SequenceSensorState.StartTick"
+      ],
+      "specific_scope": "Startup policy arms an empirical Playing-origin tick delay without blocking gameplay. Durable deadline/readiness/scene/epoch/occurrence/seed checks govern pending/issued/retired intent before the existing F5 commands; no universal2500ms rule or native startup-status field.",
+      "source_evidence": [
+        "v2/internal/game/scripts/mission_common.js:bindStartupPresentation / presentation / emitCombat",
+        "v2/internal/bap/mission_presentation.go:readMissionPresentationSource / projectMissionPresentationCommands",
+        "v2/internal/bap/mission_startup_presentation.go:armStartupPresentation / startupPresentationProof",
+        "v2/internal/bap/mission_xp.go:awardMissionXP"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-3deef0351709fbe59c35",
+      "input_index": 25,
+      "case_id": "presentation::PlayerObjectiveState.ObjectiveCount",
+      "source_ids": [
+        "sym_087d009e7fe49471c96da1e0"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/fields/11",
+      "group": "waypoint_and_objective_reader_gaps",
+      "proposed_retained_role": "distinct_native_consumer_or_collection_child_pending",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [],
+      "specific_scope": "Typed integer ObjectiveCount reaches the native widget property source, but usable authored label/owner and loaded revision remain unjoined. Registered metadata candidate alone does not qualify a visible count oracle; keep field unverified.",
+      "source_evidence": [
+        "v2/internal/bap/player_objective_state.go:PlayerObjectiveState.record",
+        "presentation/P01-source-overwrite-comment-provenance001.json",
+        "presentation/P01-map004-result.json",
+        "presentation/P10-objective-count-source-review002.json",
+        "presentation/remaining-readiness-after178.json",
+        "v2/internal/bap/player_objective_state.go:30"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-ef19102fc1344e266f50",
+      "input_index": 26,
+      "case_id": "presentation::SelectedActivityDelta.WallTime",
+      "source_ids": [
+        "sym_818923a282628423f89b3805",
+        "sym_d4d30a2618b70327d7ee839d"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/fields/126",
+      "group": "resource_clock",
+      "proposed_retained_role": "existing_exact_shared_leaf_relation_no_reverse_alias",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [],
+      "specific_scope": "Separate selected-account optional64-bit WallTime zero-extends uint32 Unix seconds. Existing ENV001 links the exact duplicate occurrence to this presentation leaf; no reverse alias, S01/daylight identity or ActivityTimes.UnixTime consumer equivalence.",
+      "source_evidence": [
+        "internal/bapwire/resource_lifecycle.go:SelectedActivityDelta.Marshal",
+        "v2/internal/bap/activity_resource_state.go:resourceClockDelta",
+        "environment/retained-target-proposals-001.json",
+        "internal/bapwire/resource_lifecycle.go:165",
+        "v2/internal/bap/activity_resource_state.go:122-131,487-491",
+        "v2/internal/bap/server.go:268-286",
+        "internal/bapwire/resource_lifecycle.go:343-371",
+        "v2/internal/bap/activity_resource_state.go:488"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false,
+      "already_registered_shared_leaf_source_only": {
+        "receipt": "infrastructure/root-retained-target-environment001.json",
+        "other_inventory_occurrence": "environment::ENV.FIELD.SelectedActivityDelta.WallTime",
+        "canonical_direction": "Other inventory occurrence already points to this presentation leaf; no reverse canonical target proposed."
+      }
+    },
+    {
+      "proposal_id": "environment-final-presentation-f500bd3b4ecc64823ddc",
+      "input_index": 27,
+      "case_id": "presentation::SequenceSensorState.Arguments",
+      "source_ids": [
+        "sym_0a50d131f4c28d5958a30621",
+        "sym_20d9f8a107a7a5ff2f187779",
+        "sym_280b82e2824bcf487a1d155c",
+        "sym_31f7cda73177d8e85de56ef0",
+        "sym_3f365e41d56441eb230af6d6",
+        "sym_6cccbfb69410e5bcc3d6dae7",
+        "sym_6f0caa5e6163aa8e96f959c5",
+        "sym_a20903b6a9808bf0685ce549",
+        "sym_a993272ee92583e7b490a394",
+        "sym_c886114fb30185ab5d2601c1",
+        "sym_e568ee1a4e25902d6fa77ef6",
+        "sym_f0d94f957acdf140890feded",
+        "sym_f27d28221eb013cb78563326",
+        "sym_f443a52df25b42d8886ffe7a",
+        "sym_f533d9c104b4bacbe038dbd1",
+        "sym_f720a8a39a43c3cd050dc920"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/fields/224",
+      "group": "sequence_payload",
+      "proposed_retained_role": "distinct_native_consumer_or_collection_child_pending",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [],
+      "specific_scope": "F5 Arguments is a counted vector up to3 uint32 values. Resource/address/content selectors and durable owner metadata are not these arguments. Root140 sequence start held empty Arguments; no independent argument meaning/visual or audio result.",
+      "source_evidence": [
+        "v2/internal/bap/sensor_commands.go:SequenceSensorState.record",
+        "v2/internal/bap/mission_presentation.go:projectMissionPresentationCommands",
+        "environment/p08-root-independent-review.json",
+        "v2/internal/bap/sensor_commands.go:15",
+        "v2/internal/bap/ttk_campaign_presentation.go:10-15,23-155",
+        "v2/internal/bap/story_command_state.go:97-109,132-136",
+        "v2/internal/bap/mission_presentation_commands.go:8-57",
+        "v2/internal/bap/sensor_commands.go:5-36,102-106",
+        "v2/internal/bap/music_sensor_state.go:5-28",
+        "v2/internal/bap/ttk_campaign_presentation.go:12",
+        "v2/internal/bap/mission_presentation.go:17-35,109-164,176-243",
+        "v2/internal/bap/mission_presentation_commands.go:8-28",
+        "v2/internal/bap/mission_presentation.go:16",
+        "v2/internal/bap/earth_moon_presentation.go:9-13,116-142",
+        "v2/internal/bap/earth_moon_presentation.go:12",
+        "v2/internal/bap/strike_presentation.go:12-15,125-164",
+        "v2/internal/bap/strike_presentation.go:15",
+        "v2/internal/bap/mission_startup_presentation.go:14-22,35-75,111-128",
+        "v2/internal/bap/story_generation.go:293-310",
+        "v2/internal/bap/mission_presentation.go:109-164",
+        "v2/internal/bap/mission_startup_presentation.go:19",
+        "v2/internal/bap/mission_startup_presentation.go:20",
+        "v2/internal/bap/earth_moon_presentation.go:10",
+        "v2/internal/bap/ttk_campaign_presentation.go:14",
+        "v2/internal/bap/earth_moon_presentation.go:11",
+        "v2/internal/bap/ttk_campaign_presentation.go:11",
+        "v2/internal/bap/mission_presentation.go:17",
+        "v2/internal/bap/strike_presentation.go:16",
+        "v2/internal/bap/mission_startup_presentation.go:21",
+        "v2/internal/bap/ttk_campaign_presentation.go:13",
+        "v2/internal/bap/mission_presentation.go:18"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false,
+      "supporting_scoped_result_links": [
+        {
+          "review": "inventory/root-result-reviews.jsonl:140",
+          "case_ids": [
+            "presentation::SequenceSensorState.Marker"
+          ],
+          "status": "verified-causal",
+          "scope": "Sequence start/retention/stop held this Source/Arguments control; no independent field result."
+        },
+        {
+          "review": "inventory/root-result-reviews.jsonl:141",
+          "case_ids": [
+            "presentation::SequenceSensorState.Marker",
+            "presentation::SequenceSensorState.StartTick"
+          ],
+          "status": "verified-observational",
+          "scope": "Sequence start/retention/stop held this Source/Arguments control; no independent field result."
+        },
+        {
+          "review": "inventory/root-result-reviews.jsonl:142",
+          "case_ids": [
+            "presentation::SequenceSensorState.Marker"
+          ],
+          "status": "inconclusive",
+          "scope": "Sequence start/retention/stop held this Source/Arguments control; no independent field result."
+        }
+      ]
+    },
+    {
+      "proposal_id": "environment-final-presentation-5edea531b6a677a94596",
+      "input_index": 28,
+      "case_id": "presentation::SequenceSensorState.Source",
+      "source_ids": [
+        "sym_20d9f8a107a7a5ff2f187779",
+        "sym_280b82e2824bcf487a1d155c",
+        "sym_2c3b8b71a4f375841d4de9d4",
+        "sym_31f7cda73177d8e85de56ef0",
+        "sym_3f365e41d56441eb230af6d6",
+        "sym_562cd7485e6c1c92514385b4",
+        "sym_6c9fcb9e45fb684ca5245c39",
+        "sym_6cccbfb69410e5bcc3d6dae7",
+        "sym_6f0caa5e6163aa8e96f959c5",
+        "sym_a20903b6a9808bf0685ce549",
+        "sym_a993272ee92583e7b490a394",
+        "sym_c886114fb30185ab5d2601c1",
+        "sym_e568ee1a4e25902d6fa77ef6",
+        "sym_f0d94f957acdf140890feded",
+        "sym_f27d28221eb013cb78563326",
+        "sym_f443a52df25b42d8886ffe7a",
+        "sym_f533d9c104b4bacbe038dbd1",
+        "sym_f720a8a39a43c3cd050dc920"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/fields/225",
+      "group": "sequence_payload",
+      "proposed_retained_role": "distinct_native_consumer_or_collection_child_pending",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [],
+      "specific_scope": "F5 Source is a native SensorReference, distinct from source ownership strings/resource registry names. Current helpers typically use explicit null; Root140 held it, so start/audio/subtitle results do not prove independent Source effect.",
+      "source_evidence": [
+        "v2/internal/bap/sensor_commands.go:SequenceSensorState.record",
+        "v2/internal/bap/mission_presentation.go:projectMissionPresentationCommands",
+        "environment/p08-root-independent-review.json",
+        "v2/internal/bap/ttk_campaign_presentation.go:10-15,23-155",
+        "v2/internal/bap/story_command_state.go:97-109,132-136",
+        "v2/internal/bap/mission_presentation_commands.go:8-57",
+        "v2/internal/bap/sensor_commands.go:5-36,102-106",
+        "v2/internal/bap/music_sensor_state.go:5-28",
+        "v2/internal/bap/ttk_campaign_presentation.go:12",
+        "v2/internal/bap/mission_presentation.go:17-35,109-164,176-243",
+        "v2/internal/bap/mission_presentation_commands.go:8-28",
+        "v2/internal/bap/mission_presentation.go:16",
+        "v2/internal/bap/public_events.go:32-112",
+        "v2/internal/bap/public_events.go:253-323,352-425,473-496,559-594,897-970",
+        "v2/internal/bap/public_events.go:765-864,897-970",
+        "v2/internal/bap/public_events.go:65",
+        "v2/internal/bap/earth_moon_presentation.go:9-13,116-142",
+        "v2/internal/bap/earth_moon_presentation.go:12",
+        "v2/internal/bap/strike_presentation.go:12-15,125-164",
+        "v2/internal/bap/strike_presentation.go:15",
+        "v2/internal/bap/sensor_commands.go:16",
+        "v2/internal/bap/public_events.go:133-173,205-251,253-425,596-659,700-764,897-970",
+        "v2/internal/bap/public_events.go:131",
+        "v2/internal/bap/mission_startup_presentation.go:14-22,35-75,111-128",
+        "v2/internal/bap/story_generation.go:293-310",
+        "v2/internal/bap/mission_presentation.go:109-164",
+        "v2/internal/bap/mission_startup_presentation.go:19",
+        "v2/internal/bap/mission_startup_presentation.go:20",
+        "v2/internal/bap/earth_moon_presentation.go:10",
+        "v2/internal/bap/ttk_campaign_presentation.go:14",
+        "v2/internal/bap/earth_moon_presentation.go:11",
+        "v2/internal/bap/ttk_campaign_presentation.go:11",
+        "v2/internal/bap/mission_presentation.go:17",
+        "v2/internal/bap/strike_presentation.go:16",
+        "v2/internal/bap/mission_startup_presentation.go:21",
+        "v2/internal/bap/ttk_campaign_presentation.go:13",
+        "v2/internal/bap/mission_presentation.go:18"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false,
+      "supporting_scoped_result_links": [
+        {
+          "review": "inventory/root-result-reviews.jsonl:140",
+          "case_ids": [
+            "presentation::SequenceSensorState.Marker"
+          ],
+          "status": "verified-causal",
+          "scope": "Sequence start/retention/stop held this Source/Arguments control; no independent field result."
+        },
+        {
+          "review": "inventory/root-result-reviews.jsonl:141",
+          "case_ids": [
+            "presentation::SequenceSensorState.Marker",
+            "presentation::SequenceSensorState.StartTick"
+          ],
+          "status": "verified-observational",
+          "scope": "Sequence start/retention/stop held this Source/Arguments control; no independent field result."
+        },
+        {
+          "review": "inventory/root-result-reviews.jsonl:142",
+          "case_ids": [
+            "presentation::SequenceSensorState.Marker"
+          ],
+          "status": "inconclusive",
+          "scope": "Sequence start/retention/stop held this Source/Arguments control; no independent field result."
+        }
+      ]
+    },
+    {
+      "proposal_id": "environment-final-presentation-91a67355cae8e0aa4001",
+      "input_index": 29,
+      "case_id": "presentation::missionRewardItem.Kind",
+      "source_ids": [
+        "sym_3a3f61e27aba836c92f52945"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/fields/65",
+      "group": "reward_vector_encoding_and_children",
+      "proposed_retained_role": "distinct_native_consumer_or_collection_child_pending",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::ActivityScoreboardPlayer.Rewards"
+      ],
+      "specific_scope": "Outer reward Kind is a separate transmitted16-bit selector after embedded RuntimeItemState. Supported validator requires nonzero equality with embedded RawKind; this producer equality does not prove arbitrary independent native selector precedence or inventory identity equivalence.",
+      "source_evidence": [
+        "v2/internal/bap/activity_scoreboard.go:ActivityScoreboard.marshal / parseActivityScoreboard",
+        "v2/internal/bap/mission_rewards.go:writeMissionRewardItems / validateMissionRewardItem",
+        "presentation/P04-rewards003-result.json",
+        "presentation/rewards-root-independent-review003.json",
+        "v2/internal/bap/mission_rewards.go:22-43,52-78",
+        "v2/internal/bap/activity_scoreboard.go:94-108",
+        "v2/internal/bap/mission_rewards.go:11"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false,
+      "supporting_scoped_result_links": [
+        {
+          "review": "inventory/root-result-reviews.jsonl:160",
+          "case_ids": [
+            "presentation::ActivityScoreboardPlayer.Rewards"
+          ],
+          "status": "verified-causal",
+          "scope": "Optional reward-vector presence/art contrast only; no separate ClearRewards Boolean/Kind-only/Quantity effect."
+        }
+      ]
+    },
+    {
+      "proposal_id": "environment-final-presentation-3d542972970c1291b1ee",
+      "input_index": 30,
+      "case_id": "presentation::missionRewardItem.Quantity",
+      "source_ids": [
+        "sym_3876702d5c71fc64b9a2ebe1"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/fields/64",
+      "group": "reward_vector_encoding_and_children",
+      "proposed_retained_role": "distinct_native_consumer_or_collection_child_pending",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::ActivityScoreboardPlayer.Rewards"
+      ],
+      "specific_scope": "Positive bounded reward Quantity is biased32 outside embedded item state. It differs from inventory stack/selected-reference count and receives no quantity-scaling or reward-earning claim from the accepted whole-vector art contrast.",
+      "source_evidence": [
+        "v2/internal/bap/activity_scoreboard.go:ActivityScoreboard.marshal / parseActivityScoreboard",
+        "v2/internal/bap/mission_rewards.go:writeMissionRewardItems / validateMissionRewardItem",
+        "presentation/P04-rewards003-result.json",
+        "presentation/rewards-root-independent-review003.json",
+        "v2/internal/bap/mission_rewards.go:22-43,52-78",
+        "v2/internal/bap/activity_scoreboard.go:94-108",
+        "v2/internal/bap/mission_rewards.go:10"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false,
+      "supporting_scoped_result_links": [
+        {
+          "review": "inventory/root-result-reviews.jsonl:160",
+          "case_ids": [
+            "presentation::ActivityScoreboardPlayer.Rewards"
+          ],
+          "status": "verified-causal",
+          "scope": "Optional reward-vector presence/art contrast only; no separate ClearRewards Boolean/Kind-only/Quantity effect."
+        }
+      ]
+    },
+    {
+      "proposal_id": "environment-final-presentation-1173b344b764f6e89a5a",
+      "input_index": 31,
+      "case_id": "presentation::missionStats.Deaths",
+      "source_ids": [
+        "sym_d65668347bf91e2b1f9cad96"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/fields/414",
+      "group": "mission_stat_conversion",
+      "proposed_retained_role": "exact_source_counter_to_named_statistic_leaves",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::ActivityScoreboardPlayer.Statistics[20]",
+        "presentation::ActivityScoreboardPlayer.Statistics[22]"
+      ],
+      "specific_scope": "Source Deaths is converted to float values in player slots20 and22. The two native positions remain distinct:22 has scoped causal result,20 inconclusive. Same producer number does not merge their consumers or verify all death-event qualification.",
+      "source_evidence": [
+        "v2/internal/bap/mission_stats.go:missionStatisticValues / missionScoreboard",
+        "presentation/P03-reentry013-result.json",
+        "presentation/P05-primary002-result.json",
+        "v2/internal/bap/mission_stats.go:18"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false,
+      "supporting_scoped_result_links": [
+        {
+          "review": "inventory/root-result-reviews.jsonl:119",
+          "case_ids": [
+            "presentation::ActivityScoreboardPlayer.Statistics[22]"
+          ],
+          "status": "verified-causal",
+          "scope": "Exact native named-slot child history only; no parent vector/server combat policy/other slot promotion."
+        },
+        {
+          "review": "inventory/root-result-reviews.jsonl:122",
+          "case_ids": [
+            "presentation::ActivityScoreboardPlayer.Statistics[20]"
+          ],
+          "status": "inconclusive",
+          "scope": "Exact native named-slot child history only; no parent vector/server combat policy/other slot promotion."
+        }
+      ]
+    },
+    {
+      "proposal_id": "environment-final-presentation-1d58d2e01a6cb509de16",
+      "input_index": 32,
+      "case_id": "presentation::missionStats.Kills",
+      "source_ids": [
+        "sym_71470cda8e926cc676743cea"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/fields/412",
+      "group": "mission_stat_conversion",
+      "proposed_retained_role": "exact_source_counter_to_named_statistic_leaves",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::ActivityScoreboardPlayer.Statistics[0]",
+        "presentation::ActivityScoreboardPlayer.Statistics[4]",
+        "presentation::ActivityScoreboardPlayer.Statistics[11]"
+      ],
+      "specific_scope": "Source Kills supplies player slot0 and denominator of derived precision/primary ratios4/11. Slot0 accepted context remains narrow; source conversion is exact but does not certify every incident/owner policy or make the source counter one isolated native scalar.",
+      "source_evidence": [
+        "v2/internal/bap/mission_stats.go:missionStatisticValues / missionScoreboard",
+        "presentation/P03-reentry013-result.json",
+        "presentation/P05-primary002-result.json",
+        "v2/internal/bap/mission_stats.go:16"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false,
+      "supporting_scoped_result_links": [
+        {
+          "review": "inventory/root-result-reviews.jsonl:111",
+          "case_ids": [
+            "presentation::ActivityScoreboardPlayer.Statistics[0]"
+          ],
+          "status": "inconclusive",
+          "scope": "Exact native named-slot child history only; no parent vector/server combat policy/other slot promotion."
+        },
+        {
+          "review": "inventory/root-result-reviews.jsonl:118",
+          "case_ids": [
+            "presentation::ActivityScoreboardPlayer.Statistics[0]"
+          ],
+          "status": "verified-causal",
+          "scope": "Exact native named-slot child history only; no parent vector/server combat policy/other slot promotion."
+        },
+        {
+          "review": "inventory/root-result-reviews.jsonl:121",
+          "case_ids": [
+            "presentation::ActivityScoreboardPlayer.Statistics[4]"
+          ],
+          "status": "verified-causal",
+          "scope": "Exact native named-slot child history only; no parent vector/server combat policy/other slot promotion."
+        },
+        {
+          "review": "inventory/root-result-reviews.jsonl:124",
+          "case_ids": [
+            "presentation::ActivityScoreboardPlayer.Statistics[11]"
+          ],
+          "status": "inconclusive",
+          "scope": "Exact native named-slot child history only; no parent vector/server combat policy/other slot promotion."
+        }
+      ]
+    },
+    {
+      "proposal_id": "environment-final-presentation-cace383693ba20b2a5ac",
+      "input_index": 33,
+      "case_id": "presentation::missionStats.Precision",
+      "source_ids": [
+        "sym_76f88046ec91753684f1e699"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/fields/413",
+      "group": "mission_stat_conversion",
+      "proposed_retained_role": "exact_source_counter_to_named_statistic_leaves",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::ActivityScoreboardPlayer.Statistics[18]",
+        "presentation::ActivityScoreboardPlayer.Statistics[4]"
+      ],
+      "specific_scope": "Source Precision supplies slot18 and ratio4=Precision/Kills with zero-Kills guard. Known named result leaves retain exact scopes; derived count/fraction positions remain separate and no all-slot/medal semantics are invented.",
+      "source_evidence": [
+        "v2/internal/bap/mission_stats.go:missionStatisticValues / missionScoreboard",
+        "presentation/P03-reentry013-result.json",
+        "presentation/P05-primary002-result.json",
+        "v2/internal/bap/mission_stats.go:17"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false,
+      "supporting_scoped_result_links": [
+        {
+          "review": "inventory/root-result-reviews.jsonl:120",
+          "case_ids": [
+            "presentation::ActivityScoreboardPlayer.Statistics[18]"
+          ],
+          "status": "verified-causal",
+          "scope": "Exact native named-slot child history only; no parent vector/server combat policy/other slot promotion."
+        },
+        {
+          "review": "inventory/root-result-reviews.jsonl:121",
+          "case_ids": [
+            "presentation::ActivityScoreboardPlayer.Statistics[4]"
+          ],
+          "status": "verified-causal",
+          "scope": "Exact native named-slot child history only; no parent vector/server combat policy/other slot promotion."
+        }
+      ]
+    },
+    {
+      "proposal_id": "environment-final-presentation-0a8206dd76dd520cb004",
+      "input_index": 34,
+      "case_id": "presentation::publicEventPhase=defend",
+      "source_ids": [
+        "sym_26b9e3bf2f87d51b88fe8219"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/enum_values/133",
+      "group": "public_event_policy",
+      "proposed_retained_role": "individual_nontransmitted_named_workflow_or_policy_value",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::PlayerObjectiveState.Phase",
+        "presentation::PlayerObjectiveState.Timer",
+        "presentation::PlayerObjectiveState.Completed",
+        "presentation::PlayerObjectiveState.Required",
+        "presentation::SequenceSensorState.Marker",
+        "actors::go.bap.ObjectInitialState.Enabled",
+        "actors::go.bap.SquadSensorState.DesiredMemberCounts"
+      ],
+      "specific_scope": "Internal defend string selects F32 active phase3 plus capture, squads, Ghost/object/filter and engage-sequence combinations. It is not a new transmitted phase string or native capture-completion result; each typed child retains scope.",
+      "source_evidence": [
+        "v2/internal/bap/public_events.go:publicEventPhase / publicEventSite.commands",
+        "v2/internal/bap/player_objective_state.go:PlayerObjectiveState.record",
+        "v2/internal/bap/public_events.go",
+        "v2/internal/bap/public_events.go:120"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-c22db704e61692620c36",
+      "input_index": 35,
+      "case_id": "presentation::publicEventPhase=deploy",
+      "source_ids": [
+        "sym_eb7e2d9ffb2c02c63d2c34e3"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/enum_values/132",
+      "group": "public_event_policy",
+      "proposed_retained_role": "individual_nontransmitted_named_workflow_or_policy_value",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::PlayerObjectiveState.Phase",
+        "presentation::PlayerObjectiveState.Timer",
+        "presentation::PlayerObjectiveState.Completed",
+        "presentation::PlayerObjectiveState.Required",
+        "presentation::SequenceSensorState.Marker",
+        "actors::go.bap.ObjectInitialState.Enabled",
+        "actors::go.bap.SquadSensorState.DesiredMemberCounts"
+      ],
+      "specific_scope": "Internal deploy string selects the timed Ghost deployment/objective3 window and announce sequence with held capture reset. Distinct source branch, not F16 phase or another native Phase enum.",
+      "source_evidence": [
+        "v2/internal/bap/public_events.go:publicEventPhase / publicEventSite.commands",
+        "v2/internal/bap/player_objective_state.go:PlayerObjectiveState.record",
+        "v2/internal/bap/public_events.go",
+        "v2/internal/bap/public_events.go:119"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-b6bc5fcdfc5ae10eb144",
+      "input_index": 36,
+      "case_id": "presentation::publicEventPhase=failure",
+      "source_ids": [
+        "sym_700cb82cdacbf9fcde081589"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/enum_values/135",
+      "group": "public_event_policy",
+      "proposed_retained_role": "individual_nontransmitted_named_workflow_or_policy_value",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::PlayerObjectiveState.Phase",
+        "presentation::PlayerObjectiveState.Timer",
+        "presentation::PlayerObjectiveState.Completed",
+        "presentation::PlayerObjectiveState.Required",
+        "presentation::SequenceSensorState.Marker",
+        "actors::go.bap.ObjectInitialState.Enabled",
+        "actors::go.bap.SquadSensorState.DesiredMemberCounts"
+      ],
+      "specific_scope": "Internal failure string follows qualified deadline expiry, resets active controllers/objective and selects failure sequence. Source policy is not visual failure proof or an earned outcome; actual child controls remain.",
+      "source_evidence": [
+        "v2/internal/bap/public_events.go:publicEventPhase / publicEventSite.commands",
+        "v2/internal/bap/player_objective_state.go:PlayerObjectiveState.record",
+        "v2/internal/bap/public_events.go",
+        "v2/internal/bap/public_events.go:122"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-9b5d07ba7bca6bb0f3b3",
+      "input_index": 37,
+      "case_id": "presentation::publicEventPhase=scheduled",
+      "source_ids": [
+        "sym_ea44a576d60de987589beadb"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/enum_values/131",
+      "group": "public_event_policy",
+      "proposed_retained_role": "individual_nontransmitted_named_workflow_or_policy_value",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::PlayerObjectiveState.Phase",
+        "presentation::PlayerObjectiveState.Timer",
+        "presentation::PlayerObjectiveState.Completed",
+        "presentation::PlayerObjectiveState.Required",
+        "presentation::SequenceSensorState.Marker",
+        "actors::go.bap.ObjectInitialState.Enabled",
+        "actors::go.bap.SquadSensorState.DesiredMemberCounts"
+      ],
+      "specific_scope": "Internal scheduled string represents delay/cadence state and inactive native setup before deploy. No separately transmitted scheduled string or new clock parameter exists.",
+      "source_evidence": [
+        "v2/internal/bap/public_events.go:publicEventPhase / publicEventSite.commands",
+        "v2/internal/bap/player_objective_state.go:PlayerObjectiveState.record",
+        "v2/internal/bap/public_events.go",
+        "v2/internal/bap/public_events.go:118"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-e3e0b0b477219404984c",
+      "input_index": 38,
+      "case_id": "presentation::publicEventPhase=success",
+      "source_ids": [
+        "sym_d9a319db741682afaefe0afa"
+      ],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/enum_values/134",
+      "group": "public_event_policy",
+      "proposed_retained_role": "individual_nontransmitted_named_workflow_or_policy_value",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::PlayerObjectiveState.Phase",
+        "presentation::PlayerObjectiveState.Timer",
+        "presentation::PlayerObjectiveState.Completed",
+        "presentation::PlayerObjectiveState.Required",
+        "presentation::SequenceSensorState.Marker",
+        "actors::go.bap.ObjectInitialState.Enabled",
+        "actors::go.bap.SquadSensorState.DesiredMemberCounts"
+      ],
+      "specific_scope": "Internal success string follows qualified native terminal/participation guards, emits objective4/completed100 and completion sequence and separately processes reward policy. Source role does not certify native completion/rewards or equate string to F16 Results.",
+      "source_evidence": [
+        "v2/internal/bap/public_events.go:publicEventPhase / publicEventSite.commands",
+        "v2/internal/bap/player_objective_state.go:PlayerObjectiveState.record",
+        "v2/internal/bap/public_events.go",
+        "v2/internal/bap/public_events.go:121"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false
+    },
+    {
+      "proposal_id": "environment-final-presentation-37ec3db17e3c96d8b4ad",
+      "input_index": 39,
+      "case_id": "presentation::rpcs3_vitals.snapshot.maximum_health",
+      "source_ids": [],
+      "source_reference_ids": [
+        "pyc_587116d81b00dc319b312831",
+        "sym_39f9833eceed33da13d7e666"
+      ],
+      "declared_inventory_location": "presentation/inventory.json#/fields/471",
+      "group": "hud_cache_maxima",
+      "proposed_retained_role": "readonly_held_cache_ceiling_unresolved_hud_consumer",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::rpcs3_vitals.snapshot.health"
+      ],
+      "specific_scope": "Read-only HUD/cache maximum_health stays85 in accepted natural damage observation. Independent maximum normalization/visible effect remains unverified; authoritative owned pool and HUD wrapper/descriptor/getter bridge are separate. Failed descriptor filtering is not absence proof.",
+      "source_evidence": [
+        "tools/rpcs3_vitals.py:snapshot",
+        "environment/p12-consumer-review.json",
+        "presentation/p12-result.json",
+        "presentation/p12-root-independent-review.json",
+        "infrastructure/p12-readonly-receiver-closure-005.json",
+        "infrastructure/p12-readonly-source-followup-006.json"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false,
+      "held_observation": {
+        "episode": "P12-001",
+        "value": 85,
+        "review": 151,
+        "scope": "Constant baseline/ceiling only; independent visible maximum-field effect remains unpromoted."
+      },
+      "unsupported_search_limit": "v1 strict filters also rejected the known component; zero candidates from164 owner-associated addresses/11MiB is not absence/effect/max-normalization proof. No retry/window claim."
+    },
+    {
+      "proposal_id": "environment-final-presentation-f2ebe64b1d573b590742",
+      "input_index": 40,
+      "case_id": "presentation::rpcs3_vitals.snapshot.maximum_shield",
+      "source_ids": [],
+      "source_reference_ids": [
+        "pyc_a60c83a5b71c2c11983be4ac",
+        "sym_8f1159166574ab2743ebad11"
+      ],
+      "declared_inventory_location": "presentation/inventory.json#/fields/473",
+      "group": "hud_cache_maxima",
+      "proposed_retained_role": "readonly_held_cache_ceiling_unresolved_hud_consumer",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::rpcs3_vitals.snapshot.shield"
+      ],
+      "specific_scope": "Read-only HUD/cache maximum_shield stays65 in the same episode. Held ceiling is not an independent maximum-field control or authoritative shield claim; strict-filter/search/window limitations and final bar-reader gap remain explicit.",
+      "source_evidence": [
+        "tools/rpcs3_vitals.py:snapshot",
+        "environment/p12-consumer-review.json",
+        "presentation/p12-result.json",
+        "presentation/p12-root-independent-review.json",
+        "infrastructure/p12-readonly-receiver-closure-005.json",
+        "infrastructure/p12-readonly-source-followup-006.json"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false,
+      "held_observation": {
+        "episode": "P12-001",
+        "value": 65,
+        "review": 151,
+        "scope": "Constant baseline/ceiling only; independent visible maximum-field effect remains unpromoted."
+      },
+      "unsupported_search_limit": "v1 strict filters also rejected the known component; zero candidates from164 owner-associated addresses/11MiB is not absence/effect/max-normalization proof. No retry/window claim."
+    },
+    {
+      "proposal_id": "environment-final-presentation-469d225316486074ce7a",
+      "input_index": 41,
+      "case_id": "presentation::startupPresentation.status=issued",
+      "source_ids": [],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/enum_values/223",
+      "group": "durable_presentation_policy",
+      "proposed_retained_role": "individual_nontransmitted_named_workflow_or_policy_value",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::SequenceSensorState.Marker",
+        "presentation::SequenceSensorState.StartTick"
+      ],
+      "specific_scope": "Internal status issued is set after deadline handler records presentation intent and observation epoch. It is a source workflow state checked by the guarded Go publisher, not a native codec value, transport completion or playback/subtitle acknowledgement.",
+      "source_evidence": [
+        "v2/internal/game/scripts/mission_common.js:bindStartupPresentation / presentation / emitCombat",
+        "v2/internal/bap/mission_presentation.go:readMissionPresentationSource / projectMissionPresentationCommands",
+        "v2/internal/bap/mission_startup_presentation.go:armStartupPresentation / startupPresentationProof",
+        "v2/internal/bap/mission_xp.go:awardMissionXP"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false,
+      "source_claim_precision": "Existing inventory text unknown; codec admits value is superseded here only as a proposed source-role clarification: this is an explicit internal JS workflow literal, not a native codec enum."
+    },
+    {
+      "proposal_id": "environment-final-presentation-62038dc6e65e3d73b23e",
+      "input_index": 42,
+      "case_id": "presentation::startupPresentation.status=pending",
+      "source_ids": [],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/enum_values/221",
+      "group": "durable_presentation_policy",
+      "proposed_retained_role": "individual_nontransmitted_named_workflow_or_policy_value",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::SequenceSensorState.Marker",
+        "presentation::SequenceSensorState.StartTick"
+      ],
+      "specific_scope": "Internal status pending is armed with durable deadline and scene/native identity, waiting for eligible elapsed handling. It is not a transmitted native phase/clock or proof a subtitle/audio cue is queued in the client.",
+      "source_evidence": [
+        "v2/internal/game/scripts/mission_common.js:bindStartupPresentation / presentation / emitCombat",
+        "v2/internal/bap/mission_presentation.go:readMissionPresentationSource / projectMissionPresentationCommands",
+        "v2/internal/bap/mission_startup_presentation.go:armStartupPresentation / startupPresentationProof",
+        "v2/internal/bap/mission_xp.go:awardMissionXP"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false,
+      "source_claim_precision": "Existing inventory text unknown; codec admits value is superseded here only as a proposed source-role clarification: this is an explicit internal JS workflow literal, not a native codec enum."
+    },
+    {
+      "proposal_id": "environment-final-presentation-9bcf98f57c7c8745def3",
+      "input_index": 43,
+      "case_id": "presentation::startupPresentation.status=retired",
+      "source_ids": [],
+      "source_reference_ids": [],
+      "declared_inventory_location": "presentation/inventory.json#/enum_values/222",
+      "group": "durable_presentation_policy",
+      "proposed_retained_role": "individual_nontransmitted_named_workflow_or_policy_value",
+      "current_canonical_status": "not-run",
+      "supporting_child_or_context_case_ids": [
+        "presentation::SequenceSensorState.Marker",
+        "presentation::SequenceSensorState.StartTick"
+      ],
+      "specific_scope": "Internal status retired is set for cancelled/superseded startup intent. It prevents obsolete publication; it does not stop an already playing sequence or identify a native cinematic-retirement phase.",
+      "source_evidence": [
+        "v2/internal/game/scripts/mission_common.js:bindStartupPresentation / presentation / emitCombat",
+        "v2/internal/bap/mission_presentation.go:readMissionPresentationSource / projectMissionPresentationCommands",
+        "v2/internal/bap/mission_startup_presentation.go:armStartupPresentation / startupPresentationProof",
+        "v2/internal/bap/mission_xp.go:awardMissionXP"
+      ],
+      "existing_result_status_change": false,
+      "canonical_or_status_mutation": false,
+      "source_claim_precision": "Existing inventory text unknown; codec admits value is superseded here only as a proposed source-role clarification: this is an explicit internal JS workflow literal, not a native codec enum."
+    }
+  ],
+  "source_occurrence_roles": [
+    {
+      "source_id": "sym_3b0131589f406fd84c484d14",
+      "location": {
+        "file": "v2/internal/bap/activity_scoreboard.go",
+        "line": 45,
+        "column": 2,
+        "end_line": 45
+      },
+      "current_classification": "lane",
+      "accepted_source_role": "Optional64-bit clock-world identity used by native00c17200 to resolve the clock tick interval. Admission supplies the retained service/world reference; subsequent sparse samples can omit it. It is not a Unix timestamp or a display duration itself. Native/source clock binding is qualified, while independent visible elapsed-time causality is not supplied by the F17 timer or its accepted controls.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1522",
+      "source_evidence": [
+        "v2/internal/bap/activity_scoreboard.go:40-46,145-149,233-237",
+        "v2/internal/bap/mission_control.go:34-45",
+        "v2/internal/bap/activity_gameplay_clock.go:17-49,114-167,239-299",
+        "v2/internal/bap/selected_account_core.go:409-415",
+        "notes/bap-schema-bitstream.md:1039-1050"
+      ],
+      "retained_case_ids": [
+        "presentation::ActivityClockReference.WorldID"
+      ]
+    },
+    {
+      "source_id": "sym_5682a84e2ad170ee904c2490",
+      "location": {
+        "file": "v2/internal/bap/activity_scoreboard.go",
+        "line": 20,
+        "column": 2,
+        "end_line": 20
+      },
+      "current_classification": "supporting-typed-container",
+      "accepted_source_role": "Exact optional nested pair at808008d0+4460: biased signed Ticks plus independently optional WorldID. Sparse clock updates intentionally omit WorldID and retain its previously admitted reference. Native00c17200 resolves that world and applies its tick interval; wrapping the pair is not an additional clock field.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1515",
+      "source_evidence": [
+        "v2/internal/bap/activity_scoreboard.go:40-46,145-149,233-237",
+        "v2/internal/bap/mission_control.go:34-45",
+        "v2/internal/bap/activity_gameplay_clock.go:239-299",
+        "notes/bap-schema-bitstream.md:1039-1050"
+      ],
+      "retained_case_ids": [
+        "presentation::ActivityClockReference.WorldID"
+      ]
+    },
+    {
+      "source_id": "sym_47b0448187164b46be2200b4",
+      "location": {
+        "file": "v2/internal/bap/activity_admission.go",
+        "line": 8,
+        "column": 2,
+        "end_line": 8
+      },
+      "current_classification": "supporting-resource-address",
+      "accepted_source_role": "Authored common-registry sensor index selecting family15, resolved by exact sensor name/variant in destinationAdmissionLayout and used as StorySensorKey.Index by the common initializer and selected-core accessor. It is not a numeric scoreboard value or an additional display scalar. Social and gameplay/raid registries retain their own index binding.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1504",
+      "source_evidence": [
+        "v2/internal/bap/activity_admission.go:13-46,71-88,101-116",
+        "v2/internal/bap/destination_sensors.go:28-80,150-166",
+        "v2/internal/bap/tower_admission.go:10-21"
+      ],
+      "retained_case_ids": [
+        "presentation::ActivityScoreboard.DefinitionHash",
+        "presentation::ActivityScoreboard.Totals"
+      ]
+    },
+    {
+      "source_id": "sym_784be42def95581a30263980",
+      "location": {
+        "file": "v2/internal/bap/activity_scoreboard.go",
+        "line": 19,
+        "column": 2,
+        "end_line": 19
+      },
+      "current_classification": "lane",
+      "accepted_source_role": "Optional raw32 native definition selector is serialized/parsed separately after the entry list. Current initializer supplies EmptyDefinitionHash. No alternative production selection or exact native definition/renderer resolution is demonstrated here; retain the named definition-hash consumer as unresolved.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1514",
+      "source_evidence": [
+        "v2/internal/bap/activity_scoreboard.go:8-46,83-150,169-241",
+        "v2/internal/bap/activity_admission.go:50-66",
+        "v2/internal/bap/mission_stats.go:230-278,390-449",
+        "v2/internal/bap/mission_rewards.go:13-44"
+      ],
+      "retained_case_ids": [
+        "presentation::ActivityScoreboard.DefinitionHash"
+      ]
+    },
+    {
+      "source_id": "sym_2402865ff953a3bab7ea58e5",
+      "location": {
+        "file": "v2/internal/bap/activity_global_definition.go",
+        "line": 31,
+        "column": 2,
+        "end_line": 31
+      },
+      "current_classification": "supporting-publication-policy",
+      "accepted_source_role": "Chooses typed initialization lengths: player23/total20 when true, both0 when false. It flows through admission layout to initialActivityScoreboard; vectors remain explicitly present. It is not a new statistic value or proof of each individual stat, nor a retail reward/completion rule.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1326",
+      "source_evidence": [
+        "v2/internal/bap/activity_global_definition.go:42-73",
+        "v2/internal/bap/global_activity_state.go:139-193",
+        "v2/internal/bap/selected_account_core.go:190-242,394-414",
+        "v2/internal/bap/destination_sensors.go:159",
+        "v2/internal/bap/activity_admission.go:50-65,80",
+        "v2/internal/bap/activity_scoreboard.go:87-105"
+      ],
+      "retained_case_ids": [
+        "presentation::ActivityScoreboard.Totals",
+        "presentation::ActivityScoreboardPlayer.Statistics"
+      ]
+    },
+    {
+      "source_id": "sym_2794817174f3d840e8820549",
+      "location": {
+        "file": "v2/internal/bap/activity_admission.go",
+        "line": 10,
+        "column": 2,
+        "end_line": 10
+      },
+      "current_classification": "supporting-initialization-policy",
+      "accepted_source_role": "InitialActivityScoreboard reads this Boolean only to choose present player and total statistic vector lengths23/20 versus0/0. Destination initialization copies the already reviewed ActivityGlobalDefinition switch; team statistics remain an independently present empty vector. No extra Boolean is transmitted.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1507",
+      "source_evidence": [
+        "v2/internal/bap/activity_admission.go:50-66,80",
+        "v2/internal/bap/destination_sensors.go:150-166",
+        "v2/internal/bap/activity_global_definition.go:113-116"
+      ],
+      "retained_case_ids": [
+        "presentation::ActivityScoreboard.Totals",
+        "presentation::ActivityScoreboardPlayer.Statistics"
+      ]
+    },
+    {
+      "source_id": "sym_f9439ffaac0875fc5e352211",
+      "location": {
+        "file": "v2/internal/bap/activity_scoreboard.go",
+        "line": 17,
+        "column": 2,
+        "end_line": 17
+      },
+      "current_classification": "lane",
+      "accepted_source_role": "Separate activity-total sparse real vector has capacity24 and5-bit length, distinct from player capacity64 and team capacity12. Admission initializes20 zeros when gameplay statistics are enabled. No production aggregation from player counters is established by this serializer/initializer; total-slot semantics and renderer remain open.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1513",
+      "source_evidence": [
+        "v2/internal/bap/activity_scoreboard.go:8-46,83-150,169-241",
+        "v2/internal/bap/activity_admission.go:50-66",
+        "v2/internal/bap/mission_stats.go:230-278,390-449",
+        "v2/internal/bap/mission_rewards.go:13-44"
+      ],
+      "retained_case_ids": [
+        "presentation::ActivityScoreboard.Totals"
+      ]
+    },
+    {
+      "source_id": "sym_233571513f549bf4b51d28e3",
+      "location": {
+        "file": "v2/internal/bap/activity_scoreboard.go",
+        "line": 37,
+        "column": 2,
+        "end_line": 37
+      },
+      "current_classification": "lane",
+      "accepted_source_role": "Separate entry-list team selector uses optional signed int8 range-3..60 encoded with bias3 by writeScoreboardTeam/readScoreboardTeam. These distinct nested positions use the same codec; neither is PlayerSensorState.Team/affinity. Initial admission only populates team-summary0 and leaves the entry list empty. Native row grouping/visible effect remains unqualified.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1519",
+      "source_evidence": [
+        "v2/internal/bap/activity_scoreboard.go:8-46,83-150,169-241",
+        "v2/internal/bap/activity_admission.go:50-66",
+        "v2/internal/bap/mission_stats.go:230-278,390-449",
+        "v2/internal/bap/mission_rewards.go:13-44"
+      ],
+      "retained_case_ids": [
+        "presentation::ActivityScoreboardEntry.Team"
+      ]
+    },
+    {
+      "source_id": "sym_0ea6f98b0fef838bebc733ee",
+      "location": {
+        "file": "v2/internal/bap/activity_scoreboard.go",
+        "line": 28,
+        "column": 2,
+        "end_line": 28
+      },
+      "current_classification": "lane",
+      "accepted_source_role": null,
+      "accepted_review_ref": null,
+      "source_evidence": [],
+      "retained_case_ids": [
+        "presentation::ActivityScoreboardPlayer.ClearRewards=False",
+        "presentation::ActivityScoreboardPlayer.ClearRewards=True"
+      ]
+    },
+    {
+      "source_id": "sym_3bddfa3330418bfa8850f3ed",
+      "location": {
+        "file": "v2/internal/bap/activity_scoreboard.go",
+        "line": 23,
+        "column": 2,
+        "end_line": 23
+      },
+      "current_classification": "supporting-resource-identity",
+      "accepted_source_role": "Optional64-bit player-row identity comes from owned admission characters and the selected-core Join.Identity.CharacterKey. Single-player stat deltas omit it; keyed roster updates preserve exact per-character membership and rewards. This is row addressing/association, not another independent display-number control.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1516",
+      "source_evidence": [
+        "v2/internal/bap/activity_admission.go:50-60",
+        "v2/internal/bap/mission_stats.go:252-261,347-386,390-445",
+        "v2/internal/bap/activity_scoreboard.go:94-106"
+      ],
+      "retained_case_ids": [
+        "presentation::ActivityScoreboardPlayer.Statistics"
+      ]
+    },
+    {
+      "source_id": "sym_581c5d267d4927128c20c418",
+      "location": {
+        "file": "v2/internal/bap/activity_scoreboard.go",
+        "line": 25,
+        "column": 2,
+        "end_line": 25
+      },
+      "current_classification": "lane",
+      "accepted_source_role": null,
+      "accepted_review_ref": null,
+      "source_evidence": [],
+      "retained_case_ids": [
+        "presentation::ActivityScoreboardPlayer.Statistics"
+      ]
+    },
+    {
+      "source_id": "sym_65cf645a2b2363e7b75619a2",
+      "location": {
+        "file": "v2/internal/bap/activity_scoreboard.go",
+        "line": 15,
+        "column": 2,
+        "end_line": 15
+      },
+      "current_classification": "supporting-typed-container",
+      "accepted_source_role": "Optional counted player array contains the exact identity, raw Boolean, sparse statistics and reward vector fields. Nil omits the array; present empty writes zero count. Initial admission creates keyed players; ordinary single-player stat/reward deltas may omit CharacterKey to retain the current row identity. Accepted stat0/4/18/22 witnesses cover their leaves only, not every player/vector/field.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1511",
+      "source_evidence": [
+        "v2/internal/bap/activity_scoreboard.go:8-46,83-150,169-241",
+        "v2/internal/bap/activity_admission.go:50-66",
+        "v2/internal/bap/mission_stats.go:230-278,390-449",
+        "v2/internal/bap/mission_rewards.go:13-44"
+      ],
+      "retained_case_ids": [
+        "presentation::ActivityScoreboardPlayer.Statistics"
+      ]
+    },
+    {
+      "source_id": "sym_7ff2802b92be047360ba495a",
+      "location": {
+        "file": "v2/internal/bap/director_selection.go",
+        "line": 13,
+        "column": 2,
+        "end_line": 13
+      },
+      "current_classification": "lane",
+      "accepted_source_role": "The nonzero uint32 is protobuf varint field2 and part of the exact selection key. The nine named source constants select different search policy, clock/statistic defaults, player slot/lifetime registries and supported entry-incident branches. This parser accepts other nonzero uint32 values; the named constants are not a proven closed native enum.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1749",
+      "source_evidence": [
+        "v2/internal/bap/director_selection.go:10-76",
+        "v2/internal/bap/director_policy.go:11-40",
+        "v2/internal/bap/activity_global_definition.go:113-124",
+        "v2/internal/bap/activity_admission.go:91-124",
+        "v2/internal/bap/activity_event_inputs.go:245-267"
+      ],
+      "retained_case_ids": [
+        "presentation::ActivityScoreboardPlayer.Statistics"
+      ]
+    },
+    {
+      "source_id": "sym_6695e94aca69d7615042aa79",
+      "location": {
+        "file": "v2/internal/bap/activity_scoreboard.go",
+        "line": 32,
+        "column": 2,
+        "end_line": 32
+      },
+      "current_classification": "lane",
+      "accepted_source_role": "Team-summary sparse real vector capacity12 uses writeFloatVector/readFloatVector with4-bit count. Actual initial producer passes a present empty vector; player count23 and its accepted statistic labels are a different consumer. Keep the named team-statistics family pending without inventing12 numeric meanings.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1520",
+      "source_evidence": [
+        "v2/internal/bap/activity_scoreboard.go:8-46,83-150,169-241",
+        "v2/internal/bap/activity_admission.go:50-66",
+        "v2/internal/bap/mission_stats.go:230-278,390-449",
+        "v2/internal/bap/mission_rewards.go:13-44"
+      ],
+      "retained_case_ids": [
+        "presentation::ActivityScoreboardTeam.Statistics"
+      ]
+    },
+    {
+      "source_id": "sym_e169074db744d352e73ae174",
+      "location": {
+        "file": "v2/internal/bap/activity_scoreboard.go",
+        "line": 16,
+        "column": 2,
+        "end_line": 16
+      },
+      "current_classification": "supporting-typed-container",
+      "accepted_source_role": "Separate optional counted team array, bounded8 entries. Its rows use the explicit team selector and capacity12 sparse real vector. Initial admission supplies team0 with a present empty vector. This shares a primitive codec with player statistics but has distinct position/cardinality and native consumer context.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1512",
+      "source_evidence": [
+        "v2/internal/bap/activity_scoreboard.go:8-46,83-150,169-241",
+        "v2/internal/bap/activity_admission.go:50-66",
+        "v2/internal/bap/mission_stats.go:230-278,390-449",
+        "v2/internal/bap/mission_rewards.go:13-44"
+      ],
+      "retained_case_ids": [
+        "presentation::ActivityScoreboardTeam.Statistics",
+        "presentation::ActivityScoreboardTeam.Team"
+      ]
+    },
+    {
+      "source_id": "sym_03a64d67ec2506374c9cfbca",
+      "location": {
+        "file": "v2/internal/bap/activity_scoreboard.go",
+        "line": 31,
+        "column": 2,
+        "end_line": 31
+      },
+      "current_classification": "lane",
+      "accepted_source_role": "Team-summary row selector uses optional signed int8 range-3..60 encoded with bias3 by writeScoreboardTeam/readScoreboardTeam. These distinct nested positions use the same codec; neither is PlayerSensorState.Team/affinity. Initial admission only populates team-summary0 and leaves the entry list empty. Native row grouping/visible effect remains unqualified.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1518",
+      "source_evidence": [
+        "v2/internal/bap/activity_scoreboard.go:8-46,83-150,169-241",
+        "v2/internal/bap/activity_admission.go:50-66",
+        "v2/internal/bap/mission_stats.go:230-278,390-449",
+        "v2/internal/bap/mission_rewards.go:13-44"
+      ],
+      "retained_case_ids": [
+        "presentation::ActivityScoreboardTeam.Team"
+      ]
+    },
+    {
+      "source_id": "sym_3c5bd3feb694f804fc54e04c",
+      "location": {
+        "file": "v2/internal/bap/mission_control_sensors.go",
+        "line": 213,
+        "column": 2,
+        "end_line": 213
+      },
+      "current_classification": "lane",
+      "accepted_source_role": null,
+      "accepted_review_ref": null,
+      "source_evidence": [],
+      "retained_case_ids": [
+        "presentation::HardWipeState.Timer"
+      ]
+    },
+    {
+      "source_id": "sym_8b8e94552f5e87b29ede14e8",
+      "location": {
+        "file": "v2/internal/bap/checkpoint_definition.go",
+        "line": 17,
+        "column": 2,
+        "end_line": 17
+      },
+      "current_classification": "supporting-timing-projection",
+      "accepted_source_role": "Same duration drives checkpoint server retry scheduling and checkpointCountdownState: duration/100ms becomes RemainingTicks and the two wide elapsed bounds around it; sample is outgoingClock-1. This F34 embedded timer remains distinct from WorldResetState phase3 client wait. Generic core timer witnesses do not certify every checkpoint countdown policy/UI.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:2313",
+      "source_evidence": [
+        "v2/internal/bap/checkpoint_definition.go:12-21,50-59,140-155",
+        "v2/internal/bap/checkpoint_session.go:243-258,961-977",
+        "v2/internal/bap/checkpoint.go:617-646"
+      ],
+      "retained_case_ids": [
+        "presentation::HardWipeState.Timer"
+      ]
+    },
+    {
+      "source_id": "sym_be9900c691bbf3998920c460",
+      "location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 274,
+        "column": 2,
+        "end_line": 274
+      },
+      "current_classification": "lane",
+      "accepted_source_role": null,
+      "accepted_review_ref": null,
+      "source_evidence": [],
+      "retained_case_ids": [
+        "presentation::NewUserExperienceEntry.DefinitionHash"
+      ]
+    },
+    {
+      "source_id": "sym_04d58caf4d941bbe4e0994eb",
+      "location": {
+        "file": "v2/internal/bap/activity_admission.go",
+        "line": 9,
+        "column": 2,
+        "end_line": 9
+      },
+      "current_classification": "supporting-typed-container",
+      "accepted_source_role": "Exact typed family39 authority passed to recordWithSenseReset by the common initializer. Tower supplies an explicit single entry; other layouts may use an empty state. This wrapper adds no new wire fields; sparse entries, independent sensed vector and actual new-user native meanings remain separate.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1506",
+      "source_evidence": [
+        "v2/internal/bap/activity_admission.go:13-46,71-88,101-116",
+        "v2/internal/bap/destination_sensors.go:28-80,150-166",
+        "v2/internal/bap/tower_admission.go:10-21",
+        "v2/internal/bap/activity_admission_state.go:270-337"
+      ],
+      "retained_case_ids": [
+        "presentation::NewUserExperienceState.Entries"
+      ]
+    },
+    {
+      "source_id": "sym_256eb4fbb0205aa95061dcdf",
+      "location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 266,
+        "column": 2,
+        "end_line": 266
+      },
+      "current_classification": "lane",
+      "accepted_source_role": null,
+      "accepted_review_ref": null,
+      "source_evidence": [],
+      "retained_case_ids": [
+        "presentation::NewUserExperienceState.Entries"
+      ]
+    },
+    {
+      "source_id": "sym_c1c95bdef906bd9af5c2c2bb",
+      "location": {
+        "file": "v2/internal/bap/activity_admission.go",
+        "line": 8,
+        "column": 2,
+        "end_line": 8
+      },
+      "current_classification": "supporting-resource-address",
+      "accepted_source_role": "Family39 address is populated only when an authored new_user_experience sensor exists. Negative index omits this sensor from the common initializer; a nonnegative index addresses the same typed NewUserExperienceState record. This is source selection/presence policy, not a separate experience-level scalar.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1505",
+      "source_evidence": [
+        "v2/internal/bap/activity_admission.go:13-46,71-88,101-116",
+        "v2/internal/bap/destination_sensors.go:28-80,150-166",
+        "v2/internal/bap/tower_admission.go:10-21"
+      ],
+      "retained_case_ids": [
+        "presentation::NewUserExperienceState.Entries"
+      ]
+    },
+    {
+      "source_id": "sym_7e146f1814e670d2b9e43837",
+      "location": {
+        "file": "v2/internal/bap/sensor_object_initialization.go",
+        "line": 27,
+        "column": 2,
+        "end_line": 27
+      },
+      "current_classification": "lane",
+      "accepted_source_role": "Explicit Boolean of schema808027e9 precedes the shared timer core and is consumed by the object8080292d timer component at00c82fb8. Oversoul publishes true through the typed argument. Its object lifetime/visibility meaning is distinct from Timer.Running and F32 ShowTimer; retain a separate unqualified consumer.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1843",
+      "source_evidence": [
+        "v2/internal/bap/sensor_object_initialization.go:23-31,197-205",
+        "v2/internal/bap/crotas_end_oversoul.go:11-42"
+      ],
+      "retained_case_ids": [
+        "presentation::ObjectTimerArgument.Enabled",
+        "presentation::ObjectTimerArgument.Enabled=False",
+        "presentation::ObjectTimerArgument.Enabled=True"
+      ]
+    },
+    {
+      "source_id": "sym_96077b8386a21178f527b82f",
+      "location": {
+        "file": "v2/internal/bap/story_command_state.go",
+        "line": 34,
+        "column": 2,
+        "end_line": 34
+      },
+      "current_classification": "supporting-publication-policy",
+      "accepted_source_role": "Requests final-publication sampling of exactly one existing ObjectTimerArgument; non-object state, missing/multiple timer arguments or wrong family are refused. Annotation is not sent as a native Boolean. Its object timer consumer does not inherit F32 timer display acceptance.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1826",
+      "source_evidence": [
+        "v2/internal/bap/story_command_state.go:20-42",
+        "v2/internal/bap/story_projection.go:175-242,273-297",
+        "v2/internal/bap/guardian_command_state.go:33-98,171-205",
+        "v2/internal/bap/mission_world_publication.go:113-149",
+        "v2/internal/bap/mission_object_timer_publication.go:10-60",
+        "v2/internal/bap/mission_objective_timer_publication.go:9-54"
+      ],
+      "retained_case_ids": [
+        "presentation::ObjectTimerArgument.Timer"
+      ]
+    },
+    {
+      "source_id": "sym_cea0879dec09aac3a548d71d",
+      "location": {
+        "file": "v2/internal/bap/sensor_object_initialization.go",
+        "line": 28,
+        "column": 2,
+        "end_line": 28
+      },
+      "current_classification": "lane",
+      "accepted_source_role": null,
+      "accepted_review_ref": null,
+      "source_evidence": [],
+      "retained_case_ids": [
+        "presentation::ObjectTimerArgument.Timer"
+      ]
+    },
+    {
+      "source_id": "sym_fea287df6f51444509a0f03f",
+      "location": {
+        "file": "v2/internal/bap/story_command_state.go",
+        "line": 32,
+        "column": 2,
+        "end_line": 32
+      },
+      "current_classification": "supporting-publication-policy",
+      "accepted_source_role": "Used only with SampleObjectTimer to bind an exact object timer argument at the final reserved publication tick. A positive Unix-ms deadline updates capped remaining/elapsed scene ticks; zero only resamples SampleTick. This is source clock conversion, not a second native timer field.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1824",
+      "source_evidence": [
+        "v2/internal/bap/story_command_state.go:20-42",
+        "v2/internal/bap/story_projection.go:175-242,273-297",
+        "v2/internal/bap/guardian_command_state.go:33-98,171-205",
+        "v2/internal/bap/mission_world_publication.go:113-149",
+        "v2/internal/bap/mission_object_timer_publication.go:10-60",
+        "v2/internal/bap/mission_objective_timer_publication.go:9-54"
+      ],
+      "retained_case_ids": [
+        "presentation::ObjectTimerArgument.Timer"
+      ]
+    },
+    {
+      "source_id": "sym_595c94a0d4924022b4be8ed8",
+      "location": {
+        "file": "v2/internal/bap/player_objective_state.go",
+        "line": 42,
+        "column": 2,
+        "end_line": 42
+      },
+      "current_classification": "lane",
+      "accepted_source_role": null,
+      "accepted_review_ref": null,
+      "source_evidence": [],
+      "retained_case_ids": [
+        "presentation::ObjectiveWaypoint.Kind=1",
+        "presentation::ObjectiveWaypoint.Kind=3",
+        "presentation::ObjectiveWaypoint.Kind=8"
+      ]
+    },
+    {
+      "source_id": "sym_0a957c9a5b9ff6d00d740c2f",
+      "location": {
+        "file": "v2/internal/bap/player_objective_state.go",
+        "line": 43,
+        "column": 2,
+        "end_line": 43
+      },
+      "current_classification": "lane",
+      "accepted_source_role": null,
+      "accepted_review_ref": null,
+      "source_evidence": [],
+      "retained_case_ids": [
+        "presentation::ObjectiveWaypoint.Source"
+      ]
+    },
+    {
+      "source_id": "sym_7542c6788fb0f7372e48d820",
+      "location": {
+        "file": "v2/internal/bap/player_objective_state.go",
+        "line": 21,
+        "column": 2,
+        "end_line": 21
+      },
+      "current_classification": "supporting-container",
+      "accepted_source_role": "Typed wrapper emitted through its named child codecs; visibility and child values remain separate cases.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:603",
+      "source_evidence": [
+        "player_objective_state.go:49-59 initializes a fixed ten-entry typed array",
+        "player_objective_state.go:103-125 emits pointer presence and exactly the same six named member codecs for each entry",
+        "notes/mission-objective-markers.md Structural decoding documents exact hardware descriptor/extents"
+      ],
+      "retained_case_ids": [
+        "presentation::ObjectiveWaypoint.Source"
+      ]
+    },
+    {
+      "source_id": "sym_bddc6ceb754ac84cb483eca5",
+      "location": {
+        "file": "v2/internal/bap/winters_run.go",
+        "line": 246,
+        "column": 3,
+        "end_line": 246
+      },
+      "current_classification": "supporting-typed-container",
+      "accepted_source_role": "Exact ObjectiveWaypoint returned by the local point constructor is copied into the fixed waypoint vector. The container adds no independent field; retain each child and its concrete kind/target/coordinate context. Typed waypoint is built by local point helper with Kind1 or8, null Source, concrete F44 Target, MapBubble and Position, then copied as a whole into objectiveWaypoints. Approach in winters_lair rewrites lifetime map23 but does not rewrite the approach waypoint map3; IDterminal also emits the independent Ghost ObjectToken.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1720",
+      "source_evidence": [
+        "v2/internal/bap/winters_run.go:238-298",
+        "v2/internal/bap/story_command_state.go:97-109,132-136",
+        "v2/internal/bap/player_objective_state.go:8-60,63-140",
+        "v2/internal/bap/activity_admission_state.go:216-267",
+        "v2/internal/bap/winters_run.go:96-112"
+      ],
+      "retained_case_ids": [
+        "presentation::ObjectiveWaypoint.Source"
+      ]
+    },
+    {
+      "source_id": "sym_c25e3abd0ebb04ce1e48a14b",
+      "location": {
+        "file": "v2/internal/bap/winters_run_taken.go",
+        "line": 171,
+        "column": 3,
+        "end_line": 171
+      },
+      "current_classification": "supporting-typed-container",
+      "accepted_source_role": "Exact ObjectiveWaypoint returned by the local point constructor is copied into the fixed waypoint vector. The container adds no independent field; retain each child and its concrete kind/target/coordinate context. Typed waypoint has its own redux resource indices and mission registry despite similar positions/kinds to ordinary Winter. Approach rewrites life map23 while using its own waypoint map23. IDterminal independently emits the redux Ghost ObjectToken; no content/route-wide alias to ordinary Winter.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1724",
+      "source_evidence": [
+        "v2/internal/bap/winters_run_taken.go:163-225",
+        "v2/internal/bap/story_command_state.go:97-109,132-136",
+        "v2/internal/bap/player_objective_state.go:8-60,63-140",
+        "v2/internal/bap/activity_admission_state.go:216-267",
+        "v2/internal/bap/winters_run_taken.go:90-106"
+      ],
+      "retained_case_ids": [
+        "presentation::ObjectiveWaypoint.Source"
+      ]
+    },
+    {
+      "source_id": "sym_087d009e7fe49471c96da1e0",
+      "location": {
+        "file": "v2/internal/bap/player_objective_state.go",
+        "line": 30,
+        "column": 2,
+        "end_line": 30
+      },
+      "current_classification": "lane",
+      "accepted_source_role": null,
+      "accepted_review_ref": null,
+      "source_evidence": [],
+      "retained_case_ids": [
+        "presentation::PlayerObjectiveState.ObjectiveCount"
+      ]
+    },
+    {
+      "source_id": "sym_818923a282628423f89b3805",
+      "location": {
+        "file": "internal/bapwire/resource_lifecycle.go",
+        "line": 165,
+        "column": 2,
+        "end_line": 165
+      },
+      "current_classification": "lane",
+      "accepted_source_role": "Named native selected-account clock scalar; source resourceClockDelta supplies zero-extended uint32 Unix seconds. Native visual consumer/effect remains unresolved, distinct from S01 WorldServerTime and relative controller clock. Retain environment clock case, do not count as visual proof.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:195",
+      "source_evidence": [],
+      "retained_case_ids": [
+        "presentation::SelectedActivityDelta.WallTime"
+      ]
+    },
+    {
+      "source_id": "sym_d4d30a2618b70327d7ee839d",
+      "location": {
+        "file": "v2/internal/bap/activity_resource_state.go",
+        "line": 488,
+        "column": 2,
+        "end_line": 488
+      },
+      "current_classification": "source-binding",
+      "accepted_source_role": "Source uint32 Unix seconds are zero-extended separately into ActivityTimes.UnixTime and SelectedActivityDelta.WallTime. This registry snapshot adds no native scalar; separate field/clock contexts remain pending rather than merged by timestamp spelling.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:2204",
+      "source_evidence": [
+        "v2/internal/bap/activity_resource_state.go:122-131,487-491",
+        "v2/internal/bap/server.go:268-286",
+        "internal/bapwire/resource_lifecycle.go:343-371"
+      ],
+      "retained_case_ids": [
+        "presentation::SelectedActivityDelta.WallTime"
+      ]
+    },
+    {
+      "source_id": "sym_0a50d131f4c28d5958a30621",
+      "location": {
+        "file": "v2/internal/bap/sensor_commands.go",
+        "line": 15,
+        "column": 2,
+        "end_line": 15
+      },
+      "current_classification": "lane",
+      "accepted_source_role": null,
+      "accepted_review_ref": null,
+      "source_evidence": [],
+      "retained_case_ids": [
+        "presentation::SequenceSensorState.Arguments"
+      ]
+    },
+    {
+      "source_id": "sym_20d9f8a107a7a5ff2f187779",
+      "location": {
+        "file": "v2/internal/bap/ttk_campaign_presentation.go",
+        "line": 12,
+        "column": 2,
+        "end_line": 12
+      },
+      "current_classification": "supporting-resource-address",
+      "accepted_source_role": "Copied directly into the selected F5 resource address after the local earned-event predicate succeeds.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1558",
+      "source_evidence": [
+        "v2/internal/bap/ttk_campaign_presentation.go:10-15,23-155",
+        "v2/internal/bap/story_command_state.go:97-109,132-136",
+        "v2/internal/bap/mission_presentation_commands.go:8-57",
+        "v2/internal/bap/sensor_commands.go:5-36,102-106",
+        "v2/internal/bap/music_sensor_state.go:5-28"
+      ],
+      "retained_case_ids": [
+        "presentation::SequenceSensorState.Arguments",
+        "presentation::SequenceSensorState.Source"
+      ]
+    },
+    {
+      "source_id": "sym_280b82e2824bcf487a1d155c",
+      "location": {
+        "file": "v2/internal/bap/mission_presentation.go",
+        "line": 16,
+        "column": 2,
+        "end_line": 16
+      },
+      "current_classification": "supporting-publication-ownership",
+      "accepted_source_role": "Durable activity-versus-scene ownership discriminator is read from presentationCues; it selects whether source-scene retirement applies. It is validated before publication and is not transmitted as an F5 owner field.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1817",
+      "source_evidence": [
+        "v2/internal/bap/mission_presentation.go:17-35,109-164,176-243",
+        "v2/internal/bap/mission_presentation_commands.go:8-28"
+      ],
+      "retained_case_ids": [
+        "presentation::SequenceSensorState.Arguments",
+        "presentation::SequenceSensorState.Source"
+      ]
+    },
+    {
+      "source_id": "sym_31f7cda73177d8e85de56ef0",
+      "location": {
+        "file": "v2/internal/bap/earth_moon_presentation.go",
+        "line": 12,
+        "column": 2,
+        "end_line": 12
+      },
+      "current_classification": "supporting-content-dispatch",
+      "accepted_source_role": "Map translates mission presentation/<cue> command selectors into installed F5 sequence names. Trigger dispatch requires encounter.activate; the asset owns speech/music/effects/timing. The map adds no native per-cue field.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1554",
+      "source_evidence": [
+        "v2/internal/bap/earth_moon_presentation.go:9-13,116-142",
+        "v2/internal/bap/story_command_state.go:97-109,132-136",
+        "v2/internal/bap/mission_presentation_commands.go:8-57",
+        "v2/internal/bap/sensor_commands.go:5-36,102-106",
+        "v2/internal/bap/music_sensor_state.go:5-28"
+      ],
+      "retained_case_ids": [
+        "presentation::SequenceSensorState.Arguments",
+        "presentation::SequenceSensorState.Source"
+      ]
+    },
+    {
+      "source_id": "sym_3f365e41d56441eb230af6d6",
+      "location": {
+        "file": "v2/internal/bap/strike_presentation.go",
+        "line": 15,
+        "column": 2,
+        "end_line": 15
+      },
+      "current_classification": "supporting-content-dispatch",
+      "accepted_source_role": "Registry is copied directly from the selected catalog/effect cue to the ordinary primary F5 resource address.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1555",
+      "source_evidence": [
+        "v2/internal/bap/strike_presentation.go:12-15,125-164",
+        "v2/internal/bap/story_command_state.go:97-109,132-136",
+        "v2/internal/bap/mission_presentation_commands.go:8-57",
+        "v2/internal/bap/sensor_commands.go:5-36,102-106",
+        "v2/internal/bap/music_sensor_state.go:5-28"
+      ],
+      "retained_case_ids": [
+        "presentation::SequenceSensorState.Arguments",
+        "presentation::SequenceSensorState.Source"
+      ]
+    },
+    {
+      "source_id": "sym_6cccbfb69410e5bcc3d6dae7",
+      "location": {
+        "file": "v2/internal/bap/mission_startup_presentation.go",
+        "line": 19,
+        "column": 2,
+        "end_line": 19
+      },
+      "current_classification": "supporting-timing-policy",
+      "accepted_source_role": "Empirical native tick offset is added to the retained gameplay Playing-origin sequence, checked against the100ms world interval, then converted via the sensor time/frame anchor into a durable wakeup deadline. It is not a second transmitted delay, F17 countdown or universal2500ms rule across all activities.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1820",
+      "source_evidence": [
+        "v2/internal/bap/mission_startup_presentation.go:14-22,35-75,111-128",
+        "v2/internal/bap/story_generation.go:293-310",
+        "v2/internal/bap/mission_presentation.go:109-164"
+      ],
+      "retained_case_ids": [
+        "presentation::SequenceSensorState.Arguments",
+        "presentation::SequenceSensorState.Source"
+      ]
+    },
+    {
+      "source_id": "sym_6f0caa5e6163aa8e96f959c5",
+      "location": {
+        "file": "v2/internal/bap/mission_startup_presentation.go",
+        "line": 20,
+        "column": 2,
+        "end_line": 20
+      },
+      "current_classification": "supporting-command-container",
+      "accepted_source_role": "At ordinary player-ready, story_generation publishes this explicit typed command list through projectStoryCommands before opening-objective progression. The list has no extra native fields; each authored command keeps its normal state/address/ownership.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1821",
+      "source_evidence": [
+        "v2/internal/bap/mission_startup_presentation.go:14-22,35-75,111-128",
+        "v2/internal/bap/story_generation.go:293-310",
+        "v2/internal/bap/mission_presentation.go:109-164"
+      ],
+      "retained_case_ids": [
+        "presentation::SequenceSensorState.Arguments",
+        "presentation::SequenceSensorState.Source"
+      ]
+    },
+    {
+      "source_id": "sym_a20903b6a9808bf0685ce549",
+      "location": {
+        "file": "v2/internal/bap/earth_moon_presentation.go",
+        "line": 10,
+        "column": 2,
+        "end_line": 10
+      },
+      "current_classification": "supporting-content-dispatch",
+      "accepted_source_role": "Shared resource registry passed directly to primarySequenceCommand for the selected cue or outro.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1552",
+      "source_evidence": [
+        "v2/internal/bap/earth_moon_presentation.go:9-13,116-142",
+        "v2/internal/bap/story_command_state.go:97-109,132-136",
+        "v2/internal/bap/mission_presentation_commands.go:8-57",
+        "v2/internal/bap/sensor_commands.go:5-36,102-106",
+        "v2/internal/bap/music_sensor_state.go:5-28"
+      ],
+      "retained_case_ids": [
+        "presentation::SequenceSensorState.Arguments",
+        "presentation::SequenceSensorState.Source"
+      ]
+    },
+    {
+      "source_id": "sym_a993272ee92583e7b490a394",
+      "location": {
+        "file": "v2/internal/bap/ttk_campaign_presentation.go",
+        "line": 14,
+        "column": 2,
+        "end_line": 14
+      },
+      "current_classification": "supporting-policy-input",
+      "accepted_source_role": "Source-computed readiness Boolean gates this presentation command. It is not serialized in SequenceSensorState; explicit state0 versus separate cinematic-state initialization remains in the actual reader. Keep exact event/branch caveats as limitations, without requiring every mission branch to revalidate the same native sequence fields.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1560",
+      "source_evidence": [
+        "v2/internal/bap/ttk_campaign_presentation.go:10-15,23-155",
+        "v2/internal/bap/story_command_state.go:97-109,132-136",
+        "v2/internal/bap/mission_presentation_commands.go:8-57",
+        "v2/internal/bap/sensor_commands.go:5-36,102-106",
+        "v2/internal/bap/music_sensor_state.go:5-28"
+      ],
+      "retained_case_ids": [
+        "presentation::SequenceSensorState.Arguments",
+        "presentation::SequenceSensorState.Source"
+      ]
+    },
+    {
+      "source_id": "sym_c886114fb30185ab5d2601c1",
+      "location": {
+        "file": "v2/internal/bap/earth_moon_presentation.go",
+        "line": 11,
+        "column": 2,
+        "end_line": 11
+      },
+      "current_classification": "supporting-content-dispatch",
+      "accepted_source_role": "When cue==finished, this additional exact F5 resource name is sent after the primary cue. It is not MusicSensorState or a new outro Boolean; each controller/content selection remains separate from field semantics.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1553",
+      "source_evidence": [
+        "v2/internal/bap/earth_moon_presentation.go:9-13,116-142",
+        "v2/internal/bap/story_command_state.go:97-109,132-136",
+        "v2/internal/bap/mission_presentation_commands.go:8-57",
+        "v2/internal/bap/sensor_commands.go:5-36,102-106",
+        "v2/internal/bap/music_sensor_state.go:5-28"
+      ],
+      "retained_case_ids": [
+        "presentation::SequenceSensorState.Arguments",
+        "presentation::SequenceSensorState.Source"
+      ]
+    },
+    {
+      "source_id": "sym_e568ee1a4e25902d6fa77ef6",
+      "location": {
+        "file": "v2/internal/bap/ttk_campaign_presentation.go",
+        "line": 11,
+        "column": 2,
+        "end_line": 11
+      },
+      "current_classification": "supporting-command-selector",
+      "accepted_source_role": "Local presentation/<ID> command selector matched before choosing a typed F5 sequence. It is not native SequenceSensorState.Marker, sensor Index or game.Command.ID delivery identity.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1557",
+      "source_evidence": [
+        "v2/internal/bap/ttk_campaign_presentation.go:10-15,23-155",
+        "v2/internal/bap/story_command_state.go:97-109,132-136",
+        "v2/internal/bap/mission_presentation_commands.go:8-57",
+        "v2/internal/bap/sensor_commands.go:5-36,102-106",
+        "v2/internal/bap/music_sensor_state.go:5-28"
+      ],
+      "retained_case_ids": [
+        "presentation::SequenceSensorState.Arguments",
+        "presentation::SequenceSensorState.Source"
+      ]
+    },
+    {
+      "source_id": "sym_f0d94f957acdf140890feded",
+      "location": {
+        "file": "v2/internal/bap/mission_presentation.go",
+        "line": 17,
+        "column": 2,
+        "end_line": 17
+      },
+      "current_classification": "supporting-publication-ownership",
+      "accepted_source_role": "Scene-owned local name must resolve to exactly one authoredStrikeScene.Index and match the retained script/native occurrence. This protects the F5 publication source; it is not a waypoint map, native scene ID string or a separate visible property.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1818",
+      "source_evidence": [
+        "v2/internal/bap/mission_presentation.go:17-35,109-164,176-243",
+        "v2/internal/bap/mission_presentation_commands.go:8-28"
+      ],
+      "retained_case_ids": [
+        "presentation::SequenceSensorState.Arguments",
+        "presentation::SequenceSensorState.Source"
+      ]
+    },
+    {
+      "source_id": "sym_f27d28221eb013cb78563326",
+      "location": {
+        "file": "v2/internal/bap/strike_presentation.go",
+        "line": 16,
+        "column": 2,
+        "end_line": 16
+      },
+      "current_classification": "supporting-content-dispatch",
+      "accepted_source_role": "Installed sequence name is selected by encounter.activate/presentation/<id> and passed directly to primarySequenceCommand. It is a resource/content selector, not a native string display field.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1556",
+      "source_evidence": [
+        "v2/internal/bap/strike_presentation.go:12-15,125-164",
+        "v2/internal/bap/story_command_state.go:97-109,132-136",
+        "v2/internal/bap/mission_presentation_commands.go:8-57",
+        "v2/internal/bap/sensor_commands.go:5-36,102-106",
+        "v2/internal/bap/music_sensor_state.go:5-28"
+      ],
+      "retained_case_ids": [
+        "presentation::SequenceSensorState.Arguments",
+        "presentation::SequenceSensorState.Source"
+      ]
+    },
+    {
+      "source_id": "sym_f443a52df25b42d8886ffe7a",
+      "location": {
+        "file": "v2/internal/bap/mission_startup_presentation.go",
+        "line": 21,
+        "column": 2,
+        "end_line": 21
+      },
+      "current_classification": "supporting-command-container",
+      "accepted_source_role": "projectStartupPresentation validates its retained scene/source then forwards this exact command list to the existing F5-only guarded publication path. The container does not certify every narration/asset event or become a separate cue vector on the wire.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1822",
+      "source_evidence": [
+        "v2/internal/bap/mission_startup_presentation.go:14-22,35-75,111-128",
+        "v2/internal/bap/story_generation.go:293-310",
+        "v2/internal/bap/mission_presentation.go:109-164"
+      ],
+      "retained_case_ids": [
+        "presentation::SequenceSensorState.Arguments",
+        "presentation::SequenceSensorState.Source"
+      ]
+    },
+    {
+      "source_id": "sym_f533d9c104b4bacbe038dbd1",
+      "location": {
+        "file": "v2/internal/bap/ttk_campaign_presentation.go",
+        "line": 13,
+        "column": 2,
+        "end_line": 13
+      },
+      "current_classification": "supporting-resource-address",
+      "accepted_source_role": "Authored F5 resource name used both for stopped initialization and active primarySequenceCommand. It is not subtitle text and does not supply an F11 music controller.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1559",
+      "source_evidence": [
+        "v2/internal/bap/ttk_campaign_presentation.go:10-15,23-155",
+        "v2/internal/bap/story_command_state.go:97-109,132-136",
+        "v2/internal/bap/mission_presentation_commands.go:8-57",
+        "v2/internal/bap/sensor_commands.go:5-36,102-106",
+        "v2/internal/bap/music_sensor_state.go:5-28"
+      ],
+      "retained_case_ids": [
+        "presentation::SequenceSensorState.Arguments",
+        "presentation::SequenceSensorState.Source"
+      ]
+    },
+    {
+      "source_id": "sym_f720a8a39a43c3cd050dc920",
+      "location": {
+        "file": "v2/internal/bap/mission_presentation.go",
+        "line": 18,
+        "column": 2,
+        "end_line": 18
+      },
+      "current_classification": "supporting-publication-ownership",
+      "accepted_source_role": "Safe integral script scene epoch is compared with current sceneEpoch and native observation/occurrence guards before publishing a frozen sequence intent. This is source lifetime bookkeeping, distinct from native sequence StartTick and S05/reset epoch.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1819",
+      "source_evidence": [
+        "v2/internal/bap/mission_presentation.go:17-35,109-164,176-243",
+        "v2/internal/bap/mission_presentation_commands.go:8-28"
+      ],
+      "retained_case_ids": [
+        "presentation::SequenceSensorState.Arguments",
+        "presentation::SequenceSensorState.Source"
+      ]
+    },
+    {
+      "source_id": "sym_2c3b8b71a4f375841d4de9d4",
+      "location": {
+        "file": "v2/internal/bap/public_events.go",
+        "line": 65,
+        "column": 2,
+        "end_line": 65
+      },
+      "current_classification": "supporting-content-dispatch",
+      "accepted_source_role": "Phase selects one exact sequence-name key from this map and publishes family5 SequenceSensorState Marker0/null Source. This is not family11 music or a new string authority. Individual authored sequence selections remain content inventory, while native start/timing effects retain existing scope.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1607",
+      "source_evidence": [
+        "v2/internal/bap/public_events.go:32-112",
+        "v2/internal/bap/public_events.go:253-323,352-425,473-496,559-594,897-970",
+        "v2/internal/bap/public_events.go:765-864,897-970"
+      ],
+      "retained_case_ids": [
+        "presentation::SequenceSensorState.Source"
+      ]
+    },
+    {
+      "source_id": "sym_562cd7485e6c1c92514385b4",
+      "location": {
+        "file": "v2/internal/bap/sensor_commands.go",
+        "line": 16,
+        "column": 2,
+        "end_line": 16
+      },
+      "current_classification": "lane",
+      "accepted_source_role": null,
+      "accepted_review_ref": null,
+      "source_evidence": [],
+      "retained_case_ids": [
+        "presentation::SequenceSensorState.Source"
+      ]
+    },
+    {
+      "source_id": "sym_6c9fcb9e45fb684ca5245c39",
+      "location": {
+        "file": "v2/internal/bap/public_events.go",
+        "line": 131,
+        "column": 2,
+        "end_line": 131
+      },
+      "current_classification": "supporting-policy-dispatch",
+      "accepted_source_role": "Source string vocabulary scheduled/deploy/defend/success/failure selects concrete typed state in commands(). It is not the numeric family32 Phase enum, F16 lifecycle enum or a separately transmitted string. Preserve exact child controls without five new phase-label trials.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1613",
+      "source_evidence": [
+        "v2/internal/bap/public_events.go:133-173,205-251,253-425,596-659,700-764,897-970",
+        "v2/internal/bap/public_events.go:765-864,897-970"
+      ],
+      "retained_case_ids": [
+        "presentation::SequenceSensorState.Source"
+      ]
+    },
+    {
+      "source_id": "sym_3a3f61e27aba836c92f52945",
+      "location": {
+        "file": "v2/internal/bap/mission_rewards.go",
+        "line": 11,
+        "column": 2,
+        "end_line": 11
+      },
+      "current_classification": "lane",
+      "accepted_source_role": "Outer16-bit reward definition selector must be nonzero and equal State.RawKind under the supported validator. It is still a separate transmitted field from embedded item RawKind; equality of this producer does not establish arbitrary independent mutation or native resolution precedence.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1849",
+      "source_evidence": [
+        "v2/internal/bap/mission_rewards.go:22-43,52-78",
+        "v2/internal/bap/activity_scoreboard.go:94-108"
+      ],
+      "retained_case_ids": [
+        "presentation::missionRewardItem.Kind"
+      ]
+    },
+    {
+      "source_id": "sym_3876702d5c71fc64b9a2ebe1",
+      "location": {
+        "file": "v2/internal/bap/mission_rewards.go",
+        "line": 10,
+        "column": 2,
+        "end_line": 10
+      },
+      "current_classification": "lane",
+      "accepted_source_role": "Positive bounded count is emitted as biased32 outside the embedded item state in the Results reward entry. It is a distinct field/route from selected-reference quantity or inventory stack; no amount-scaling or displayed Results quantity claim is accepted merely from matching serializer units.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:1848",
+      "source_evidence": [
+        "v2/internal/bap/mission_rewards.go:22-43,52-78",
+        "v2/internal/bap/activity_scoreboard.go:94-108"
+      ],
+      "retained_case_ids": [
+        "presentation::missionRewardItem.Quantity"
+      ]
+    },
+    {
+      "source_id": "sym_d65668347bf91e2b1f9cad96",
+      "location": {
+        "file": "v2/internal/bap/mission_stats.go",
+        "line": 18,
+        "column": 2,
+        "end_line": 18
+      },
+      "current_classification": "lane",
+      "accepted_source_role": null,
+      "accepted_review_ref": null,
+      "source_evidence": [],
+      "retained_case_ids": [
+        "presentation::missionStats.Deaths"
+      ]
+    },
+    {
+      "source_id": "sym_71470cda8e926cc676743cea",
+      "location": {
+        "file": "v2/internal/bap/mission_stats.go",
+        "line": 16,
+        "column": 2,
+        "end_line": 16
+      },
+      "current_classification": "lane",
+      "accepted_source_role": null,
+      "accepted_review_ref": null,
+      "source_evidence": [],
+      "retained_case_ids": [
+        "presentation::missionStats.Kills"
+      ]
+    },
+    {
+      "source_id": "sym_76f88046ec91753684f1e699",
+      "location": {
+        "file": "v2/internal/bap/mission_stats.go",
+        "line": 17,
+        "column": 2,
+        "end_line": 17
+      },
+      "current_classification": "lane",
+      "accepted_source_role": null,
+      "accepted_review_ref": null,
+      "source_evidence": [],
+      "retained_case_ids": [
+        "presentation::missionStats.Precision"
+      ]
+    },
+    {
+      "source_id": "sym_26b9e3bf2f87d51b88fe8219",
+      "location": {
+        "file": "v2/internal/bap/public_events.go",
+        "line": 120,
+        "column": 2,
+        "end_line": 120
+      },
+      "current_classification": "lane",
+      "accepted_source_role": "Exact named enum value already represented by the publicEventPhase case. Its command policy controls objective phase, object enablement, squads and sequence choice; no native validation is implied by this association.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:396",
+      "source_evidence": [
+        "v2/internal/bap/public_events.go",
+        "v2/internal/bap/public_events.go"
+      ],
+      "retained_case_ids": [
+        "presentation::publicEventPhase=defend"
+      ]
+    },
+    {
+      "source_id": "sym_eb7e2d9ffb2c02c63d2c34e3",
+      "location": {
+        "file": "v2/internal/bap/public_events.go",
+        "line": 119,
+        "column": 2,
+        "end_line": 119
+      },
+      "current_classification": "lane",
+      "accepted_source_role": "Exact named enum value already represented by the publicEventPhase case. Its command policy controls objective phase, object enablement, squads and sequence choice; no native validation is implied by this association.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:395",
+      "source_evidence": [
+        "v2/internal/bap/public_events.go",
+        "v2/internal/bap/public_events.go"
+      ],
+      "retained_case_ids": [
+        "presentation::publicEventPhase=deploy"
+      ]
+    },
+    {
+      "source_id": "sym_700cb82cdacbf9fcde081589",
+      "location": {
+        "file": "v2/internal/bap/public_events.go",
+        "line": 122,
+        "column": 2,
+        "end_line": 122
+      },
+      "current_classification": "lane",
+      "accepted_source_role": "Exact named enum value already represented by the publicEventPhase case. Its command policy controls objective phase, object enablement, squads and sequence choice; no native validation is implied by this association.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:398",
+      "source_evidence": [
+        "v2/internal/bap/public_events.go",
+        "v2/internal/bap/public_events.go"
+      ],
+      "retained_case_ids": [
+        "presentation::publicEventPhase=failure"
+      ]
+    },
+    {
+      "source_id": "sym_ea44a576d60de987589beadb",
+      "location": {
+        "file": "v2/internal/bap/public_events.go",
+        "line": 118,
+        "column": 2,
+        "end_line": 118
+      },
+      "current_classification": "lane",
+      "accepted_source_role": "Exact named enum value already represented by the publicEventPhase case. Its command policy controls objective phase, object enablement, squads and sequence choice; no native validation is implied by this association.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:394",
+      "source_evidence": [
+        "v2/internal/bap/public_events.go",
+        "v2/internal/bap/public_events.go"
+      ],
+      "retained_case_ids": [
+        "presentation::publicEventPhase=scheduled"
+      ]
+    },
+    {
+      "source_id": "sym_d9a319db741682afaefe0afa",
+      "location": {
+        "file": "v2/internal/bap/public_events.go",
+        "line": 121,
+        "column": 2,
+        "end_line": 121
+      },
+      "current_classification": "lane",
+      "accepted_source_role": "Exact named enum value already represented by the publicEventPhase case. Its command policy controls objective phase, object enablement, squads and sequence choice; no native validation is implied by this association.",
+      "accepted_review_ref": "inventory/root-scope-adjudications.jsonl:397",
+      "source_evidence": [
+        "v2/internal/bap/public_events.go",
+        "v2/internal/bap/public_events.go"
+      ],
+      "retained_case_ids": [
+        "presentation::publicEventPhase=success"
+      ]
+    }
+  ],
+  "validation": {
+    "exact_case_order_and_coverage": true,
+    "exact_unique_go_source_occurrence_coverage": true,
+    "all_current_source_hashes_match": true,
+    "source_files_hashed": 29,
+    "all_source_reference_file_paths_resolve": true,
+    "target_and_existing_numeric_slot_link_occurrences_checked": 151,
+    "supporting_history_case_link_occurrences_checked": 30,
+    "all_case_links_resolve": true,
+    "known_named_statistic_contexts": 7,
+    "unlabeled_existing_numeric_slot_contexts": 57,
+    "canonical_status_or_classification_mutations": 0,
+    "new_cases_or_results": 0
+  },
+  "critical_limits": [
+    "ClearRewards source Boolean is not a distinct native Boolean; accepted effect is optional reward vector.",
+    "F15 named slots have differing causal/inconclusive histories; no whole-player/team/totals vector promotion.",
+    "F5 Source/Arguments held by accepted start; no independent audio/subtitle effect.",
+    "Effective waypoint Source overwrite is path-scoped; no global unusedness. Kind1/3/8 and ObjectiveCount label/loaded-owner remain pending.",
+    "Tutorial prompt/action and F39 decoded traffic lack causal DefinitionHash/Entries UI join.",
+    "P12 maxima held85/65; failed unsupported descriptor filters/window do not prove absent receiver or effect.",
+    "Startup status/presentation ownership/public-event phase are source policy literals, not new native enum fields."
+  ],
+  "reference_convention": "Source paths repo-relative; environment/, presentation/, infrastructure/, actors/, identity/, equipment/, inventory/ evidence relative to progress_logs/2026-10-26-visual-semantics/.",
+  "source_reference_shorthand_resolutions": [
+    {
+      "original_ref": "player_objective_state.go",
+      "resolved_path": "v2/internal/bap/player_objective_state.go",
+      "basis": "Shorthand in retained accepted source evidence; exact source file independently hashed."
+    }
+  ]
+}

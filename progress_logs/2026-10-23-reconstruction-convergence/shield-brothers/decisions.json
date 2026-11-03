@@ -1,0 +1,92 @@
+{
+  "activity": "shield-brothers",
+  "baseline": "321cf163",
+  "decisions": [
+    {
+      "id": "SB3-OBJECTIVE",
+      "question": "Should fresh Hold already display Destroy Tank?",
+      "prior": {
+        "accepted_f11_report": "progress_logs/2026-10-22-music-trigger-pass/shield-brothers/FINAL.md",
+        "second_report": "progress_logs/2026-10-22-strike-second-pass/shield-brothers/README.md"
+      },
+      "current_observation": "Current source keeps phase1/F32:3/nav60 until exactpt_tankF29:28, then phase2/F32:6/nav39. FreshA210/B145 shows early room combat, A275/B200 visible tank/Destroy Tank. Exact early Find Siege Team label is inherited source/prior denser context, not legible in these new samples. Hidden tank lifetime and doors remain unchanged in actual ingress test.",
+      "evidence": [
+        "v2/internal/game/scripts/shield_brothers.js",
+        "v2/internal/bap/shield_brothers_second_pass_test.go",
+        "progress_logs/2026-10-23-reconstruction-convergence/shield-brothers/objective-frames.json"
+      ],
+      "proposed_behavior": "Retain second-pass objective staging without delaying hidden actor allocation.",
+      "classification": "corroborated",
+      "confidence": "high for source/event contract; moderate for callback",
+      "missing_discriminator": "Original retail objective activation/input, independent of visibility.",
+      "validation": "Inherited intake early-phase2 failure and actual F29 selected-writer phase1\u21922/tank-generation invariants.",
+      "production_reversals": 0
+    },
+    {
+      "id": "SB3-SUPPORT",
+      "question": "Should ordinary arena return restart surviving support?",
+      "prior": {
+        "accepted_f11_report": "progress_logs/2026-10-22-music-trigger-pass/shield-brothers/FINAL.md",
+        "second_report": "progress_logs/2026-10-22-strike-second-pass/shield-brothers/README.md"
+      },
+      "current_observation": "Current population uses ResumeAllocation with same demand/generation/seed and earned clears. Actual native-shaped partial quota then Deck\u2192Narthex test detects old restart. Explicit arena retry/reset retains its fresh-attempt retirement policy.",
+      "evidence": [
+        "v2/internal/bap/shield_brothers_population.go",
+        "v2/internal/bap/shield_brothers_second_pass_test.go",
+        "progress_logs/2026-10-22-strike-second-pass/shield-brothers/controls.json"
+      ],
+      "proposed_behavior": "Retain second-pass living-cohort preservation and separate explicit retry.",
+      "classification": "corroborated",
+      "confidence": "high for bounded native-schema/writer contract",
+      "missing_discriminator": "Exact recurring joint budgets/retail support activation remain unresolved.",
+      "validation": "Inherited old-support-restart counterexample and unchanged current combined suite.",
+      "production_reversals": 0
+    },
+    {
+      "id": "SB3-BRIDGEVO",
+      "question": "Does a standing Centurion prove bridge speech preceded death?",
+      "prior": {
+        "accepted_f11_report": "progress_logs/2026-10-22-music-trigger-pass/shield-brothers/FINAL.md",
+        "second_report": "progress_logs/2026-10-22-strike-second-pass/shield-brothers/README.md"
+      },
+      "current_observation": "Fresh quarter-second514.50/515.00/515.50/516.00 shows body and Cayde subtitle with death-animation alternative still viable. No living health witness excludes it. NamedBaracus, whole-clear and movement remain competing producers; unused source Centurion is not a mandatory target.",
+      "evidence": [
+        "progress_logs/2026-10-22-strike-second-pass/shield-brothers/bridge-terminal-frame-manifest.json",
+        "progress_logs/2026-10-23-reconstruction-convergence/shield-brothers/bridge-frames.json",
+        "progress_logs/2026-10-22-strike-second-pass/shield-brothers/video-review.json"
+      ],
+      "proposed_behavior": "Retain missing qualified bridge-clear producer; keep withdrawn living-body contradiction withdrawn.",
+      "classification": "unresolved",
+      "confidence": "high for visible body/subtitle; low for vitality/causal owner",
+      "missing_discriminator": "Native named actor terminal/source or independently qualified living vitality at cue boundary.",
+      "validation": "Four retained dense frames freshly reviewed; no cue addition or fitted delay.",
+      "production_reversals": 0
+    },
+    {
+      "id": "SB3-MUSIC",
+      "question": "Does committed tank checkpoint require an already-passed reveal?",
+      "prior": {
+        "accepted_f11_report": "progress_logs/2026-10-22-music-trigger-pass/shield-brothers/FINAL.md",
+        "second_report": "progress_logs/2026-10-22-strike-second-pass/shield-brothers/README.md"
+      },
+      "current_observation": "Accepted F11 pass formerly required fresh reveal after tank retry; second pass correctly restored earned checkpoint16 after explicit0. Current source preserves cancellation, supports0\u219216 writer order, and keeps solo128/mortar512/joint2048 separate. All choices share descriptor8127781f; null predicates do not reveal upstream retail timing.",
+      "evidence": [
+        "v2/internal/game/scripts/shield_brothers.js",
+        "v2/internal/bap/shield_brothers.go",
+        "progress_logs/2026-10-22-strike-second-pass/shield-brothers/controls.json"
+      ],
+      "proposed_behavior": "Retain earned tank retry restoration and phase-relative ordinary291 F11; do not alter shotgun292.",
+      "classification": "corroborated",
+      "confidence": "high for recovery/event contract; moderate for retail music anchor",
+      "missing_discriminator": "Native audible branch/playhead and exact callbacks/unused2/8/64/1024 owners.",
+      "validation": "Inherited old-checkpoint and swapped128/512 failures; swapped music still reaches Results, so event-specific writer is necessary.",
+      "production_reversals": 0
+    }
+  ],
+  "classification_counts": {
+    "corroborated": 3,
+    "unresolved": 1
+  },
+  "production_changes": 0,
+  "production_reversals": 0
+}

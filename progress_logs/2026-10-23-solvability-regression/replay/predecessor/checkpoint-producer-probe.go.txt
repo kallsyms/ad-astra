@@ -1,0 +1,93 @@
+package bap
+
+import (
+	"encoding/json"
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+	"os"
+	"reflect"
+	"strconv"
+	"testing"
+)
+
+func TestCheckpointDiagnosticProducerQualification(t *testing.T) {
+	const root = "/mnt/nas/srv/tmp/d1-solvability-20261023/replay/diagnostic-triage/"
+	data, err := os.ReadFile(root + "checkpoint-probe.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cases []struct {
+		Kind  string `json:"kind"`
+		Token int    `json:"token"`
+		Steps []struct {
+			Before game.Snapshot
+			Event  game.Event
+		} `json:"injected_steps"`
+	}
+	if err = json.Unmarshal(data, &cases); err != nil {
+		t.Fatal(err)
+	}
+	inventory, err := OfflineMissionInventory()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var output []map[string]any
+	for _, c := range cases {
+		raw, err := os.ReadFile(root + "seed-" + strconv.Itoa(c.Token) + ".json")
+		if err != nil {
+			t.Fatal(err)
+		}
+		var seed struct {
+			Definition game.Definition `json:"definition"`
+		}
+		if err = json.Unmarshal(raw, &seed); err != nil {
+			t.Fatal(err)
+		}
+		var entry *OfflineMission
+		for n := range inventory {
+			candidate := &inventory[n]
+			if candidate.Kind == c.Kind && candidate.Definition.Source == seed.Definition.Source && reflect.DeepEqual(candidate.Definition.Commands, seed.Definition.Commands) {
+				entry = candidate
+				break
+			}
+		}
+		if entry == nil {
+			t.Fatal("no current canonical entry", c.Kind, c.Token)
+		}
+		state := c.Steps[0].Before.State
+		var aliases []map[string]any
+		for _, alias := range entry.Aliases {
+			definition := activityDefinitions[alias.Selection]
+			view := restrictionSceneFixture(t, definition, state)
+			managed := definition.RespawnRestriction != nil
+			restricted := true
+			index := view.SceneIndex
+			if managed {
+				index, restricted = definition.RespawnRestriction.Evaluate(view)
+			}
+			checkpointDeclared, retryMatches, phaseDeclared := false, false, false
+			if p := definition.Checkpoints; p != nil {
+				retryMatches = p.RetryType == c.Steps[len(c.Steps)-1].Event.Type
+				if scene, ok := state["scene"].(string); ok {
+					if target, ok := p.Scenes[scene]; ok {
+						checkpointDeclared = true
+						phase, _ := state["phase"].(string)
+						for _, candidate := range target.Phases {
+							if phase == candidate {
+								phaseDeclared = true
+							}
+						}
+					}
+				}
+			}
+			aliases = append(aliases, map[string]any{"selection": alias.Selection, "node": alias.Node, "fixture_current_index": view.SceneIndex, "managed_restriction": managed, "restriction_index": index, "restriction_desired": restricted, "checkpoint_scene_declared": checkpointDeclared, "checkpoint_phase_declared": phaseDeclared, "retry_type_matches": retryMatches, "policy_eligible_under_fixture_current": restricted && checkpointDeclared && phaseDeclared && retryMatches})
+		}
+		output = append(output, map[string]any{"kind": c.Kind, "token": c.Token, "scene": state["scene"], "phase": state["phase"], "aliases": aliases})
+	}
+	data, err = json.MarshalIndent(output, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(root+"checkpoint-producer-qualification.json", append(data, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

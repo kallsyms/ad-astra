@@ -1,0 +1,222 @@
+{
+  "id": "checkpoint316-final-validation001",
+  "status": "passed",
+  "created_utc": "2026-11-01T00:10:14.470715+00:00",
+  "builders": [
+    {
+      "path": "builder1.log",
+      "sha256": "b213e4fdbe1a72b84f5c85630b01300ff37b9b421a4a5331e2702cc270a64824",
+      "result": "summary passed"
+    },
+    {
+      "path": "builder2.log",
+      "sha256": "767e5f5c7a800d918237a5e258455833efc8379ed2d3916b3ad5a2e2b5738ab6",
+      "result": {
+        "pending_case_rows": 360,
+        "case_statuses": {
+          "inconclusive": 26,
+          "not-run": 334
+        },
+        "planning_families": 245,
+        "family_basis": {
+          "declared_named_enum_type": 4,
+          "declaring_type_consumer_definition_pending": 27,
+          "declaring_type_with_owner_plan": 107,
+          "explicit_owner_scenario": 9,
+          "individual_binding_definition_pending": 93,
+          "accepted_source_consumer_group": 5
+        },
+        "by_owner": {
+          "identity": {
+            "pending_case_rows": 8,
+            "planning_families": 4,
+            "owner_scenario_definitions": 0,
+            "generic_field_placeholders": 0,
+            "families_with_existing_scoped_evidence": 2
+          },
+          "equipment": {
+            "pending_case_rows": 138,
+            "planning_families": 106,
+            "owner_scenario_definitions": 10,
+            "generic_field_placeholders": 59,
+            "families_with_existing_scoped_evidence": 7
+          },
+          "environment": {
+            "pending_case_rows": 48,
+            "planning_families": 29,
+            "owner_scenario_definitions": 9,
+            "generic_field_placeholders": 0,
+            "families_with_existing_scoped_evidence": 2
+          },
+          "actors": {
+            "pending_case_rows": 97,
+            "planning_families": 60,
+            "owner_scenario_definitions": 80,
+            "generic_field_placeholders": 0,
+            "families_with_existing_scoped_evidence": 12
+          },
+          "presentation": {
+            "pending_case_rows": 69,
+            "planning_families": 46,
+            "owner_scenario_definitions": 13,
+            "generic_field_placeholders": 0,
+            "families_with_existing_scoped_evidence": 9
+          }
+        },
+        "separate_source_definition_gaps": {
+          "unique_source_ids": 0,
+          "by_lane": {
+            "identity": {
+              "source_declarations": 0,
+              "declaring_groups": 0
+            },
+            "equipment": {
+              "source_declarations": 0,
+              "declaring_groups": 0
+            },
+            "environment": {
+              "source_declarations": 0,
+              "declaring_groups": 0
+            },
+            "actors": {
+              "source_declarations": 0,
+              "declaring_groups": 0
+            },
+            "presentation": {
+              "source_declarations": 0,
+              "declaring_groups": 0
+            }
+          },
+          "limit": "Shared owner assignments can count one source ID in multiple lane reports; source association gaps are not new dynamic case counts."
+        },
+        "content_scope": "Mission-specific objective IDs, squad/content selectors and script phase vocabularies remain separate content/policy inventories. Shared typed fields and named enum meanings remain obligations; no per-label or per-asset trial creation.",
+        "limits": [
+          "Planning families are not a count of independent required trials or verified fields.",
+          "Named type context alone does not prove a common native consumer; unresolved families require source/RE definition first.",
+          "Existing scoped results can avoid duplicate setup after route/source review; they do not promote a parent or all aliases.",
+          "Positive cases with explicit remaining witnesses remain in the master queue; this report focuses not-run/inconclusive controls."
+        ]
+      }
+    },
+    {
+      "path": "builder3.log",
+      "sha256": "c236aab4d7869baafcfbf29a4e563c6c493c53661be5ce0a09d04daa82b0695c",
+      "result": {
+        "groups": 17,
+        "bytes": 327020,
+        "unbound_controls": []
+      }
+    },
+    {
+      "path": "builder4.log",
+      "sha256": "28a6dbf9994a9a0373777b852652bb1e7318524aceeb5d24b53a07bb312da7c3",
+      "result": {
+        "by_owner": {
+          "identity": {
+            "needs_native_consumer_re": 9,
+            "no_visible_claim_or_unsupported": 4
+          },
+          "equipment": {
+            "needs_native_consumer_re": 4,
+            "no_visible_claim_or_unsupported": 6
+          },
+          "actors": {
+            "needs_native_consumer_re": 8,
+            "no_visible_claim_or_unsupported": 3,
+            "grounded_executable_contrast": 2
+          },
+          "presentation": {
+            "qualified_scoped_evidence_to_reuse": 8,
+            "needs_native_consumer_re": 13,
+            "no_visible_claim_or_unsupported": 4
+          },
+          "environment": {
+            "qualified_scoped_evidence_to_reuse": 2,
+            "needs_native_consumer_re": 11,
+            "no_visible_claim_or_unsupported": 3
+          }
+        },
+        "additional_native_scenario_hints": 29,
+        "unresolved_joins": [],
+        "json_bytes": 557583
+      }
+    }
+  ],
+  "focused_test_command": "python3 -m unittest tools.tests.test_merge_visual_semantics_inventory tools.tests.test_story_routes tools.tests.test_capture_presentation_timeline tools.tests.test_sensor_schema_arrays",
+  "focused_tests": 65,
+  "validation": {
+    "four_builders": "passed; repeated affected derived builders after exact dormant-wrapper source-binding routing repair",
+    "focused_merger_tests": 40,
+    "focused_parser_tests": 25,
+    "source_inputs_verified": 61,
+    "owner_readers_verified": 5,
+    "prior_immutable_hashes_checked": 120,
+    "new_case_rows": 0,
+    "removed_case_rows": 0,
+    "existing_case_status_changes": [
+      [
+        "identity::identity.name.account",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "identity::identity.roster.capacity",
+        "inconclusive",
+        "verified-observational"
+      ],
+      [
+        "equipment::eqenum_dd819316d8f33ab1c38d",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "equipment::eqenum_781028f8e235720ef227",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "equipment::eqenum_3525c01d49b55a0358b2",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "environment::ENV.FIELD.CinematicSensorState.Team",
+        "not-run",
+        "verified-observational"
+      ]
+    ],
+    "existing_case_rows_changed": 15,
+    "changed_existing_case_ids": [
+      "actors::go.bap.PlayerSensorState.Level",
+      "environment::ENV.FIELD.CinematicSensorState.Team",
+      "equipment::eqenum_0e87efc8b3b116147fa8",
+      "equipment::eqenum_3525c01d49b55a0358b2",
+      "equipment::eqenum_3e885499f1d087d9cb75",
+      "equipment::eqenum_781028f8e235720ef227",
+      "equipment::eqenum_dd819316d8f33ab1c38d",
+      "identity::identity.name.account",
+      "identity::identity.roster.capacity",
+      "identity::identity.sensor.level",
+      "presentation::DirectorActivitySubtype=1",
+      "presentation::DirectorActivitySubtype=2",
+      "presentation::DirectorActivitySubtype=3",
+      "presentation::DirectorLaunchGate.Handle",
+      "presentation::JoiningPlayer.Name"
+    ],
+    "root311_absent_all_active_source_scopes": true,
+    "root314_Account_only": true,
+    "root316_OnlineID_only": true,
+    "Session_pending": true,
+    "same338_sourceIDs_and281_role_rows": true,
+    "frozen8599_held": true,
+    "prior_unrelated_positive_scopes_and282_source_strength_held": true,
+    "broader_collectible_parent_unchanged": true,
+    "no_media_rehash_or_runtime_probe": true,
+    "full_Go_CI": "Not claimed; historical capture evidence Go packages remain separate."
+  },
+  "checkpoint": {
+    "path": "infrastructure/checkpoint-refresh-316.json",
+    "bytes": 44300,
+    "sha256": "b9cae1348ed00a845e7a50741793133673e2364b8fbebd2d29f4e79965cb4c2f"
+  }
+}

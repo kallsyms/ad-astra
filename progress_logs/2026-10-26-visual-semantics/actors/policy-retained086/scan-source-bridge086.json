@@ -1,0 +1,68 @@
+{
+  "scope": "Exact accepted native-c source file to current scan duration/ingress/expiry, no whole-tree equivalence.",
+  "old_file": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/policy-retained086/actual-native-c-patrol_scan.go.txt",
+    "bytes": 3900,
+    "sha256": "6368a9a773aa7d66325094a0f0301071944879f0d203e48ad1026b676a6c4d3b"
+  },
+  "current_file": {
+    "path": "v2/internal/bap/patrol_scan.go",
+    "bytes": 3928,
+    "sha256": "c67cb0f190bd1535ed26ec13d4124946b5521fe450bfef14918247fd9345c1ae"
+  },
+  "retained_run_source_pin": "6368a9a773aa7d66325094a0f0301071944879f0d203e48ad1026b676a6c4d3b",
+  "constant_equal": true,
+  "functions": [
+    {
+      "function": "(state *patrolMissionState) scanActive()",
+      "byte_equal": true,
+      "sha256": "906651b2057f113b8e99bd32745c5c8397470df4204d53a0590071648298c68e",
+      "current_text": "func (state *patrolMissionState) scanActive() bool {\n\treturn state != nil && state.Definition.Scan != nil && state.CompletedAt.IsZero() && !state.Abandoned\n}\n"
+    },
+    {
+      "function": "(state *patrolMissionState) advanceScan(now time.Time)",
+      "byte_equal": true,
+      "sha256": "7c24ba1cd804b9856746de4bf15a305f19b93ca0c8b5de919a78adc40012f4f0",
+      "current_text": "func (state *patrolMissionState) advanceScan(now time.Time) {\n\tif !state.scanActive() || state.PendingID != \"\" || !state.ScanInteraction {\n\t\treturn\n\t}\n\tif state.ScanStartedAt.IsZero() {\n\t\tstate.ScanStartedAt = now\n\t}\n\tif now.Sub(state.ScanStartedAt) < patrolScanDuration {\n\t\treturn\n\t}\n\tstate.Progress = state.Definition.required()\n\tstate.CompletedAt = now\n\tstate.PendingID = fmt.Sprintf(\"patrol/%08x/scan-complete\", state.Serial)\n\tstate.Pending = []storySensorCommand{state.Definition.Objective.command(PlayerObjectiveState{\n\t\tPhase: 4, Completed: resourcePointer(state.Progress), Waypoints: objectiveWaypoints(),\n\t})}\n\tstate.Pending = append(state.Pending, state.scanResetCommands()...)\n}\n"
+    },
+    {
+      "function": "(a *activityInstance) patrolScanInteraction(s *Session, report InteractionIncident)",
+      "byte_equal": true,
+      "sha256": "6b42da2fb7a5a68b3cecd80543f3bf7c5ba4954269f784d3b046e94066bf408f",
+      "current_text": "func (a *activityInstance) patrolScanInteraction(s *Session, report InteractionIncident) {\n\tstate := a.patrolMission\n\tif !state.scanActive() || int32(report.Header.Serial-state.Serial) <= 0 {\n\t\treturn\n\t}\n\tscan := state.Definition.Scan\n\ts.mu.Lock()\n\towned := s.selectedCore != nil && report.ownedBy(s.selectedCore.PlayerCharacterKey) &&\n\t\ts.towerBubble.current != nil && s.towerBubble.current.Index>>3 == scan.MapBubble\n\ts.mu.Unlock()\n\tif !owned || report.Target != scan.token() || !collectiblePositionMatches(scan.Position, report.Position) {\n\t\treturn\n\t}\n\tprimary := a.sockets[0]\n\tprimary.mu.Lock()\n\tcore := primary.selectedCore\n\tif core != nil && report.ownedBy(core.PlayerCharacterKey) && core.VisitedSensors[scan.Object.sensor()] {\n\t\tif object, ok := core.MissionAuthority[scan.Object.sensor()].(ObjectInitialState); ok && object.Enabled {\n\t\t\tstate.ScanInteraction = true\n\t\t}\n\t}\n\tprimary.mu.Unlock()\n}\n"
+    }
+  ],
+  "entire_file_after_two_spelling_substitutions_equal": true,
+  "only_substitutions": [
+    "Unknown38\u2192ProgressSource",
+    "Registry literal0x4786c0e0\u2192storyCommonRegistry"
+  ],
+  "actual_elapsed_seconds": 10.113121747970581,
+  "actual_start": {
+    "frame": 661,
+    "connection": 2,
+    "time": 1791271134.4737303,
+    "incident": {
+      "events": [
+        2805
+      ],
+      "arguments": [],
+      "payload_hex": "4da5233144000000023e6bd904000000023e6bd901e0ad59ff416d2d005a736cf10956d443125ebfe605854bbac188458aee8210c758d54207b6"
+    }
+  },
+  "actual_completion": {
+    "frame": 692,
+    "connection": 1,
+    "time": 1791271144.586852,
+    "objective": 106,
+    "reset": false,
+    "wire_sha256": "38df3a1a2360c1d39517ab692cd1dc9141eb4c0a4376c5bebab049b6136da7f3",
+    "phase": 4,
+    "completed": 1
+  },
+  "limits": [
+    "Actual completion publication is ~10.113s after native interaction; exact server ScanStartedAt sample is absent.",
+    "This is existing-run observational reuse, not a changed-duration counterfactual or all eight scan assignments.",
+    "Original full trace is not locally retained in this review; full old record extraction is retained in native-c, no new native-schema re-decode claimed."
+  ]
+}

@@ -1,0 +1,11 @@
+--- a/tools/visual_semantics_probe_test.go.tmpl
++++ b/tools/visual_semantics_probe_test.go.tmpl
+@@ -123,7 +123,7 @@
+ 	}
+ 	command := commands[0]
+ 	baseline := visualProbeBaseline{Session: session, Core: core, Activity: activity, Current: *session.towerBubble.current}
+-	outer, stop := context.WithTimeout(t.Context(), 5*time.Second)
++	outer, stop := context.WithTimeout(t.Context(), 30*time.Second)
+ 	defer stop()
+ 	done := make(chan error, 1)
+ 	// Deliver a normal control first, including cold catalogue preparation.

@@ -1,0 +1,168 @@
+{
+  "trial": "worldtime-tower-readonly-001",
+  "root_review_status": "pending",
+  "canonical_source_context": "environment::ENV.FIELD.GlobalActivityState.WorldServerTime",
+  "source_ids": [
+    "sym_84a28a5c78c27d1ccbdb05b4"
+  ],
+  "runtime_observation_id": "environment::runtime.named_time_of_day_clock.tower_readonly_baseline",
+  "claim": "Source-qualified process-global clock has stable period7200 seconds and unpaused phase progression consistent with independently read game-time seconds in an ordinary Tower lifetime.",
+  "no_WorldServerTime_or_daylight_causality_claim": true,
+  "source_receipt": "../worldtime-visible-consumer-002/worldtime-visible-source-receipt-002.json",
+  "native_wire": {
+    "S01_frames": [
+      171,
+      273
+    ],
+    "S01_body_bytes": 236,
+    "S01_consumed_bits": [
+      1888,
+      1888
+    ],
+    "WorldServerTime": [
+      1793114254,
+      1793114254
+    ],
+    "S01_insertion": 25,
+    "S01_spawn_hash": 2166136261,
+    "Current24_frame": 217,
+    "Current24": {
+      "ordinal": 24,
+      "hash": 2166136261,
+      "index": 24,
+      "kind": 0,
+      "mode": 1
+    },
+    "S04_frame": 165,
+    "S04_character_key": "200000000ef35ec8",
+    "S05_epoch": [
+      0
+    ],
+    "raw_timestamp_native_cache": "not read; actual wire and phase clock are reported separately"
+  },
+  "samples": [
+    {
+      "started_unix": 1793114352.342374,
+      "finished_unix": 1793114352.3469408,
+      "lifetime": {
+        "process": [
+          136403,
+          1077924819
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "owner": 1761312777
+      },
+      "actor_root": 1613425232,
+      "clock_header_words": [
+        20899296,
+        1612007728
+      ],
+      "clock_storage": 1612007728,
+      "clock_data_words": [
+        1059590479,
+        1172373504,
+        1115719817,
+        0
+      ],
+      "phase": 0.6565141081809998,
+      "period_seconds": 7200.0,
+      "paused": 0,
+      "prior_game_seconds": 64.26667022705078,
+      "game_ticks": 1928,
+      "seconds_per_tick": 0.03333333507180214,
+      "game_seconds_native_f32_formula": 64.26667022705078,
+      "context_vtable": 20899224,
+      "opaque_context_selector": 2160724730,
+      "predicted_phase_from_first": null,
+      "wrapped_prediction_error": null
+    },
+    {
+      "started_unix": 1793114353.2997394,
+      "finished_unix": 1793114353.3076115,
+      "lifetime": {
+        "process": [
+          136403,
+          1077924819
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "owner": 1761312777
+      },
+      "actor_root": 1613425232,
+      "clock_header_words": [
+        20899296,
+        1612007728
+      ],
+      "clock_storage": 1612007728,
+      "clock_data_words": [
+        1059592039,
+        1172373504,
+        1115807198,
+        0
+      ],
+      "phase": 0.6566070914268494,
+      "period_seconds": 7200.0,
+      "paused": 0,
+      "prior_game_seconds": 64.93333435058594,
+      "game_ticks": 1948,
+      "seconds_per_tick": 0.03333333507180214,
+      "game_seconds_native_f32_formula": 64.93333435058594,
+      "context_vtable": 20899224,
+      "opaque_context_selector": 2160724730,
+      "predicted_phase_from_first": 0.6566067004203796,
+      "wrapped_prediction_error": 3.9100646975764874e-07
+    },
+    {
+      "started_unix": 1793114355.2997549,
+      "finished_unix": 1793114355.30797,
+      "lifetime": {
+        "process": [
+          136403,
+          1077924819
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "owner": 1761312777
+      },
+      "actor_root": 1613425232,
+      "clock_header_words": [
+        20899296,
+        1612007728
+      ],
+      "clock_storage": 1612007728,
+      "clock_data_words": [
+        1059595237,
+        1172373504,
+        1115986330,
+        0
+      ],
+      "phase": 0.6567977070808411,
+      "period_seconds": 7200.0,
+      "paused": 0,
+      "prior_game_seconds": 66.30000305175781,
+      "game_ticks": 1989,
+      "seconds_per_tick": 0.03333333507180214,
+      "game_seconds_native_f32_formula": 66.30000305175781,
+      "context_vtable": 20899224,
+      "opaque_context_selector": 2160724730,
+      "predicted_phase_from_first": 0.6567965155177646,
+      "wrapped_prediction_error": 1.1915630764303131e-06
+    }
+  ],
+  "opaque_selector_limit": "80ca0afa is a raw copied selector; its prefix alone does not establish a tag/pointer or owning authored definition.",
+  "layout": {
+    "object": "01c5a070",
+    "vtable": "013ee5e0",
+    "storage": "60154930",
+    "context_object": "01c5e940",
+    "context_vtable": "013ee598",
+    "storage_layout": "phasef32+0, periodf32+4, priorGameSecondsf32+8, pausedbyte+c"
+  },
+  "observation_limits": [
+    "Three short read-only samples. No clock/S01/seed edits, guest calls or scene travel.",
+    "Actual period differs from the3600-second fallback; no default substitution.",
+    "No selected-core cached u64 or native absolute-estimate read in this baseline.",
+    "No solar/light/material ownership or timestamp-to-phase causality inferred from clock label or frame pixels.",
+    "Default setup gates and authored phase offset remain unresolved in this active Tower instance."
+  ],
+  "preparation": "Fresh exact59-table clone, original baseline serverdcf251\u2026/custom RPCN34 runtime, same disclosed Level40/Light8 fixture; no progression preparation.",
+  "cleanup": "Owned runtime/server stopped, original source DB/profile bytes/launchers preserved; no probe request/time override."
+}

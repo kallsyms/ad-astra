@@ -1,0 +1,496 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/internal/worldwire"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/worldhost"
+)
+
+const environmentHeroReturnChainInputs = "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-chain014-inputs/"
+
+type environmentHeroReturnCapturedFrame struct {
+	ID      uint16 `json:"id"`
+	Context uint32 `json:"context"`
+	Frame   int    `json:"frame_order"`
+	Hex     string `json:"payload_hex"`
+}
+
+type environmentHeroReturnCapturedChain struct {
+	Current []environmentHeroReturnCapturedFrame `json:"current_frames"`
+	Joins   []environmentHeroReturnCapturedFrame `json:"native_join_candidates"`
+}
+
+func environmentHeroReturnPinnedInput(t *testing.T, name, want string) []byte {
+	t.Helper()
+	blob, err := os.ReadFile(environmentHeroReturnChainInputs + name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := fmt.Sprintf("%x", sha256.Sum256(blob)); got != want {
+		t.Fatal("captured input changed", name, got)
+	}
+	return blob
+}
+
+func environmentHeroReturnCapturedInputs(t *testing.T) environmentHeroReturnCapturedChain {
+	t.Helper()
+	blob := environmentHeroReturnPinnedInput(t, "requests.json", "81c28e623ea939af48b4f5fc7dfecf14fe2c4116d71a786b7946a53287ec27fd")
+	var fixture environmentHeroReturnCapturedChain
+	if err := json.Unmarshal(blob, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	return fixture
+}
+
+func environmentHeroReturnFrameBytes(t *testing.T, frame environmentHeroReturnCapturedFrame) []byte {
+	t.Helper()
+	blob, err := hex.DecodeString(frame.Hex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return blob
+}
+
+func environmentHeroReturnChainMain(t *testing.T) (*Session, string) {
+	t.Helper()
+	main, marker := environmentHeroReturnEntryTestContext(t)
+	// Copy the actual stopped owned master. No intro/progression/award edit is
+	// made to this fixture; the original master remains read-only and pinned.
+	blob := environmentHeroReturnPinnedInput(t, "source-master.sqlite", "0da8f963a9fe91550864d4299ca02343c323946e66ccacaac8ac170e8bdb3c0d")
+	path := filepath.Join(t.TempDir(), "actual-owned.sqlite")
+	if err := os.WriteFile(path, blob, 0600); err != nil {
+		t.Fatal(err)
+	}
+	store, err := db.Open(t.Context(), path, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = store.Close() })
+	main.server.Store = store
+	environmentHeroReturnPersistTestSession(t, main)
+	main.server.WorldHosts = worldhost.NewDirectory(worldwire.SockAddr{IP: [4]byte{172, 30, 234, 10}, PortLE: 3074})
+	ctx, cancel := context.WithCancel(t.Context())
+	main.lifetime, main.outbound = ctx, make(chan outboundBatch, 16)
+	t.Cleanup(cancel)
+	if main.guardianIntro(ctx) {
+		t.Fatal("actual owned fixture unexpectedly requires Guardian intro")
+	}
+	return main, marker
+}
+
+func environmentHeroReturnReplayDirector(t *testing.T, main *Session, marker string, frames []environmentHeroReturnCapturedFrame) (int, int) {
+	t.Helper()
+	// The production wrapper always supplies its fixed-path entry function.
+	// This one test supplies entryAt(marker) to the SAME full handler body;
+	// no selection/resource/mission state is preseeded by the harness.
+	entry := func(ctx context.Context, session *Session, launch uint32, selected DirectorSelection) (DirectorSelection, uint32, error) {
+		return environmentHeroReturnDirectorEntryAt(ctx, session, launch, selected, marker)
+	}
+	selections, gates := 0, 0
+	for _, frame := range frames {
+		if frame.ID != MsgDirectorActivityReq {
+			continue
+		}
+		payload := environmentHeroReturnFrameBytes(t, frame)
+		request, err := ParseDirectorActivityRequest(payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		batches, err := environmentHeroReturnRunQueuedOperation(t, main, func(ctx context.Context) error {
+			return main.environmentHeroReturnHandleDirector(ctx, Plaintext{ID: frame.ID, Context: frame.Context, Payload: payload}, entry)
+		}, false)
+		if err != nil {
+			t.Fatal("actual Director request failed", frame.Frame, err)
+		}
+		if request.Subtype == DirectorActivitySubtypeDirectorSelection {
+			selections++
+			matched := false
+			for _, batch := range batches {
+				for _, message := range batch.messages {
+					if message.msgID == MsgDirectorActivityResp && message.context == frame.Context {
+						matched = bytes.Equal(message.payload, BuildDirectorSelectionStatus(request, towerActivity))
+					}
+				}
+			}
+			if !matched {
+				t.Fatal("actual queued Director status changed original Tower negotiation")
+			}
+		}
+		if request.Subtype == DirectorActivitySubtypeLaunchGate {
+			gates++
+		}
+	}
+	return selections, gates
+}
+
+func environmentHeroReturnChainActivity(t *testing.T, main *Session, id string) *Session {
+	t.Helper()
+	s := &Session{id: id, role: "activity", remote: "172.30.234.20:54321", server: main.server,
+		lifetime: main.lifetime, outbound: make(chan outboundBatch, 16)}
+	environmentHeroReturnPersistTestSession(t, s)
+	main.server.Registry.register(s)
+	t.Cleanup(func() {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		s.stopSensorIdle()
+		if s.selectedCore != nil {
+			s.selectedCore.Publication.stop()
+		}
+	})
+	return s
+}
+
+func environmentHeroReturnCapturedService(t *testing.T, fixture environmentHeroReturnCapturedChain) environmentHeroReturnCapturedFrame {
+	t.Helper()
+	for _, frame := range fixture.Current {
+		if frame.ID == MsgServiceSelectRequest && frame.Frame == 158 {
+			return frame
+		}
+	}
+	t.Fatal("missing actual013 C06 frame158")
+	return environmentHeroReturnCapturedFrame{}
+}
+
+func environmentHeroReturnRunService(t *testing.T, s *Session, frame environmentHeroReturnCapturedFrame) []outboundBatch {
+	t.Helper()
+	payload := environmentHeroReturnFrameBytes(t, frame)
+	before := sha256.Sum256(payload)
+	batches, err := environmentHeroReturnRunQueuedOperation(t, s, func(ctx context.Context) error {
+		return s.handleEncrypted(ctx, Plaintext{ID: frame.ID, Context: frame.Context, Payload: payload})
+	}, false)
+	if err != nil {
+		t.Fatal("actual C06 handler/lease failed", err)
+	}
+	if sha256.Sum256(payload) != before {
+		t.Fatal("private normalization changed original C06 bytes/tail")
+	}
+	token := s.currentServiceToken()
+	matched := false
+	for _, batch := range batches {
+		for _, message := range batch.messages {
+			if message.msgID == MsgServiceSelectStatus && message.context == frame.Context && len(message.payload) == 139 {
+				matched = binary.BigEndian.Uint16(message.payload[:2]) == StatusOK && bytes.Equal(message.payload[3:11], token[:])
+			}
+		}
+	}
+	if !matched || token == [8]byte{} || !s.resourceServiceOwned {
+		t.Fatal("service lacked actual queued successful token publication")
+	}
+	return batches
+}
+
+func TestEnvironmentHeroReturnActualCapturedAdmissionChain(t *testing.T) {
+	fixture := environmentHeroReturnCapturedInputs(t)
+	main, marker := environmentHeroReturnChainMain(t)
+	service := environmentHeroReturnCapturedService(t, fixture)
+	var beforeService, afterService []environmentHeroReturnCapturedFrame
+	for _, frame := range fixture.Current {
+		if frame.Frame < service.Frame {
+			beforeService = append(beforeService, frame)
+		}
+		if frame.Frame > service.Frame {
+			afterService = append(afterService, frame)
+		}
+	}
+	selections, gates := environmentHeroReturnReplayDirector(t, main, marker, beforeService)
+	s := environmentHeroReturnChainActivity(t, main, "actual-native-primary")
+	original, err := ParseServiceSelectRequest(environmentHeroReturnFrameBytes(t, service))
+	if err != nil || original.HostRequest.Descriptor.ResolvedIndex != 1 {
+		t.Fatal("native Tower service fixture changed", original, err)
+	}
+	environmentHeroReturnRunService(t, s, service)
+	// Original013 C06 frame158 precedes Director LaunchGate frame162.
+	laterSelections, laterGates := environmentHeroReturnReplayDirector(t, main, marker, afterService)
+	if selections != 1 || laterSelections != 0 || gates+laterGates == 0 || main.resourceActivity.Selection != heroReturnSelection || main.activity == nil || main.activity.kind != heroReturnCatalog {
+		t.Fatal("full captured Director/service order did not select only authored203", selections, laterSelections, gates, laterGates)
+	}
+	want := ActivityDescriptor{Unknown01: 1, ResolvedIndex: 203, CheckpointOrdinal: -1, IdentifierHash: EmptyDefinitionHash}
+	if got := main.resourceActivity.RequestedActivity; got == nil || *got != want {
+		t.Fatal("normal primary lease lost normalized203 intent", got)
+	}
+	token := s.currentServiceToken()
+	environmentHeroReturnRunService(t, s, service)
+	if s.currentServiceToken() != token {
+		t.Fatal("actual service retry replaced the exact lease")
+	}
+	var native environmentHeroReturnCapturedFrame
+	for _, frame := range fixture.Joins {
+		if frame.Frame == 408 {
+			native = frame
+		}
+	}
+	if native.Hex == "" {
+		t.Fatal("missing original owned native C03")
+	}
+	envelope, join, err := ParseSelectedAccountJoinRequest(environmentHeroReturnFrameBytes(t, native))
+	if err != nil || join.Identity.AccountKey != 0x4000000007bad13f || join.Identity.CharacterKey != environmentHeroReturnCharacter {
+		t.Fatal("captured native C03 is not the exact owned row3 identity", join.Identity, err)
+	}
+	originalJoin := join
+	join.ServiceToken = binary.BigEndian.Uint64(token[:])
+	envelope.ServiceToken = token
+	envelope.Body, err = join.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	originalJoin.ServiceToken = join.ServiceToken
+	if !reflect.DeepEqual(originalJoin, join) {
+		t.Fatal("test changed native join fields beyond the new issued token")
+	}
+	batches, err := environmentHeroReturnRunQueuedOperation(t, s, func(ctx context.Context) error {
+		return s.handleEncrypted(ctx, Plaintext{ID: MsgSelectedAccountReq, Context: native.Context, Payload: envelope.Marshal()})
+	}, false)
+	if err != nil {
+		t.Fatal("actual C03/owner/lease/core path failed", err)
+	}
+	core := s.selectedCore
+	if core == nil || core.Catalog != heroReturnCatalog || core.Startup != nil || core.Guardian != nil || core.City != nil ||
+		core.Globals.Descriptor != want || core.Globals.ActiveActivityIndex != 203 || core.Globals.InsertionPoint != 17 ||
+		core.Globals.ResourceChecksum != 0xa3198561 || core.Definition.WorldChecksum != 0xd56dca6e || core.Story.Started || s.activity.cinematic != nil {
+		t.Fatal("cold actual C03 did not construct only the held authored203 state", core)
+	}
+	// Cold C03 grants membership/ownership; normal first heartbeat publishes
+	// S01. Do not demand globals before their ordinary publication boundary.
+	heartbeat := NewSelectedAccountRequest(token, SASendClientHeartbeat, []byte{0}, 0)
+	more, err := environmentHeroReturnRunQueuedOperation(t, s, func(ctx context.Context) error {
+		return s.handleEncrypted(ctx, Plaintext{ID: MsgSelectedAccountReq, Payload: heartbeat.Marshal()})
+	}, false)
+	if err != nil {
+		t.Fatal("ordinary first heartbeat publication failed", err)
+	}
+	batches = append(batches, more...)
+	published := false
+	for _, batch := range batches {
+		for _, message := range batch.messages {
+			if message.msgID != MsgSelectedAccountResp {
+				continue
+			}
+			row, err := ParseSelectedAccountResponse(message.payload)
+			if err == nil && row.RowKind == SAGlobalActivityState {
+				global, err := ParseGlobalActivityState(row.Body)
+				if err != nil || global.Descriptor != want || global.InsertionPoint != 17 {
+					t.Fatal("actual queued S01 differs from normal selected203 state", global, err)
+				}
+				published = true
+				t.Logf("actual queued S01: %x", row.Body)
+			}
+		}
+	}
+	if !published {
+		t.Fatal("actual C03 writer never emitted full S01")
+	}
+	// These are test-client protocol reports through ordinary handlers/writers,
+	// not assignments to current/Ready/Started or permission to fake live input.
+	admitHeroReturn(t, s, envelope)
+	s.activity.mu.Lock()
+	s.mu.Lock()
+	_, beforeStarted := environmentHeroReturnPlaying(s.activity, s)
+	s.mu.Unlock()
+	s.activity.mu.Unlock()
+	if beforeStarted == nil {
+		t.Fatal("private publisher accepted the movie before its F6 Started incident")
+	}
+	state := s.activity.cinematic
+	advanceLaterMovieRequest(t, s, cinematicRequest(t, envelope, IncidentCinematicStarted, 20, state.owner, state.key))
+	s.activity.mu.Lock()
+	s.mu.Lock()
+	_, err = environmentHeroReturnPlaying(s.activity, s)
+	s.mu.Unlock()
+	s.activity.mu.Unlock()
+	if err != nil {
+		t.Fatal("ordinary Current/content2/F6 Started did not reach exact private readiness", err)
+	}
+	aux := environmentHeroReturnChainActivity(t, main, "actual-native-current-world")
+	environmentHeroReturnRunService(t, aux, service)
+	if aux.resourceJoinRole != SelectedAccountCurrentWorldStream || s.resourceJoinRole != SelectedAccountPrimaryStream || *main.resourceActivity.RequestedActivity != want {
+		t.Fatal("auxiliary service displaced primary/launch intent")
+	}
+	// Rehash the immutable original after all queued-writer operations.
+	_ = environmentHeroReturnPinnedInput(t, "source-master.sqlite", "0da8f963a9fe91550864d4299ca02343c323946e66ccacaac8ac170e8bdb3c0d")
+}
+
+// These refusal controls isolate the final ordinary lease boundary. The
+// separate captured-chain test above is the positive actual-handler proof.
+func TestEnvironmentHeroReturnServiceNormalizationRefusals(t *testing.T) {
+	for _, condition := range []string{"unclaimed", "checkpoint", "other-index", "identifier", "resolver", "hash", "retired", "detached", "launch", "marker-changed", "closed", "expired", "claim-busy", "activity-busy"} {
+		t.Run(condition, func(t *testing.T) {
+			main, path := environmentHeroReturnEntryTestContext(t)
+			if condition == "expired" {
+				request := environmentHeroReturnEntryRequest{CaseID: environmentHeroReturnPrefix + "entry", ExpectedMainSessionID: main.id, DeadlineUnixMilli: time.Now().Add(time.Second).UnixMilli()}
+				blob, err := json.Marshal(request)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(path, blob, 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			selection, launch, err := environmentHeroReturnDirectorEntryAt(t.Context(), main, 42, towerActivity, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := main.selectMissionInstance(t.Context(), true, launch, selection); err != nil {
+				t.Fatal(err)
+			}
+			if err := environmentHeroReturnEntryCommitted(main, selection, launch); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := main.resourceActivity.selectActivity(selection); err != nil {
+				t.Fatal(err)
+			}
+			s := environmentHeroReturnChainActivity(t, main, "refused-service")
+			fixture := environmentHeroReturnCapturedInputs(t)
+			frame := environmentHeroReturnCapturedService(t, fixture)
+			request, err := ParseServiceSelectRequest(environmentHeroReturnFrameBytes(t, frame))
+			if err != nil {
+				t.Fatal(err)
+			}
+			switch condition {
+			case "unclaimed":
+				environmentHeroReturnEntryClaims.Lock()
+				delete(environmentHeroReturnEntryClaims.BySession, main)
+				environmentHeroReturnEntryClaims.Unlock()
+			case "checkpoint":
+				request.HostRequest.Descriptor.CheckpointOrdinal = 0
+			case "other-index":
+				request.HostRequest.Descriptor.ResolvedIndex = 2
+			case "identifier":
+				request.HostRequest.Descriptor.Identifier[0] = 1
+			case "resolver":
+				request.HostRequest.Descriptor.Unknown01 = 1
+			case "hash":
+				request.HostRequest.Descriptor.IdentifierHash = 1
+			case "retired":
+				main.activity.retired = true
+			case "detached":
+				main.activity = nil
+			case "launch":
+				main.activityLaunchContext++
+			case "marker-changed":
+				blob, err := os.ReadFile(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(path, append(blob, ' '), 0600); err != nil {
+					t.Fatal(err)
+				}
+			case "closed":
+				s.closed.Store(true)
+			case "expired":
+				var entry environmentHeroReturnEntryRequest
+				blob, err := os.ReadFile(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := json.Unmarshal(blob, &entry); err != nil {
+					t.Fatal(err)
+				}
+				time.Sleep(time.Until(time.UnixMilli(entry.DeadlineUnixMilli).Add(10 * time.Millisecond)))
+			case "claim-busy":
+				environmentHeroReturnEntryClaims.Lock()
+				defer environmentHeroReturnEntryClaims.Unlock()
+			case "activity-busy":
+				main.activity.mu.Lock()
+				defer main.activity.mu.Unlock()
+			}
+			before := request.HostRequest.Descriptor
+			tokenBefore := s.currentServiceToken()
+			if err := s.issueActivityServiceLease(&request); err == nil {
+				t.Fatal("private normalization accepted invalid scope", condition)
+			}
+			if s.resourceServiceOwned || s.currentServiceToken() != tokenBefore || len(main.activityServiceLeases) != 0 || main.resourceActivity.RequestedActivity != nil || request.HostRequest.Descriptor != before {
+				t.Fatal("refused scope changed lease/token/intent/request", condition)
+			}
+		})
+	}
+}
+
+func TestEnvironmentHeroReturnLeaseFinalRegistryContention(t *testing.T) {
+	main, path := environmentHeroReturnEntryTestContext(t)
+	selection, launch, err := environmentHeroReturnDirectorEntryAt(t.Context(), main, 42, towerActivity, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := main.selectMissionInstance(t.Context(), true, launch, selection); err != nil {
+		t.Fatal(err)
+	}
+	if err := environmentHeroReturnEntryCommitted(main, selection, launch); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := main.resourceActivity.selectActivity(selection); err != nil {
+		t.Fatal(err)
+	}
+	s := environmentHeroReturnChainActivity(t, main, "registry-refused-service")
+	value := ActivityDescriptor{ResolvedIndex: 1, CheckpointOrdinal: -1, IdentifierHash: EmptyDefinitionHash}
+	// associatedMain legitimately acquires Registry.RLock before this normal
+	// boundary. Target only the actual main.mu-held final hook, not that setup.
+	main.resourcePublishMu.Lock()
+	main.mu.Lock()
+	main.server.Registry.mu.Lock()
+	started := time.Now()
+	_, err = environmentHeroReturnServiceDescriptorLocked(s, main, value)
+	main.server.Registry.mu.Unlock()
+	main.mu.Unlock()
+	main.resourcePublishMu.Unlock()
+	if err == nil || time.Since(started) > time.Second || s.resourceServiceOwned {
+		t.Fatal("final registry contention failed open or blocked", err)
+	}
+}
+
+// Mirror the normal transport constructor's persistence on the disposable
+// copied store. Resource sequence foreign keys must reference a real session.
+func environmentHeroReturnPersistTestSession(t *testing.T, session *Session) {
+	t.Helper()
+	account, character, err := session.accountProjectionState(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	token, err := hex.DecodeString(account.ServiceTokenHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	copy(session.serviceToken[:], token)
+	_, err = session.server.Store.UpsertActivitySession(t.Context(), db.ActivitySessionInput{
+		ID: session.id, AccountID: account.ID, CharacterID: character.ID, Kind: session.role,
+		SelectedAccountTokenHex: hex.EncodeToString(session.serviceToken[:]), TowerPhase: "boot",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+// sendEncrypted's normal final status can already be queued when the operation
+// returns. Drain/write that queue before assertions; do not change serving
+// enqueue semantics or claim that unacknowledged builder output was written.
+func environmentHeroReturnRunQueuedOperation(t *testing.T, session *Session, operation func(context.Context) error, fail bool) ([]outboundBatch, error) {
+	t.Helper()
+	batches, err := runCinematicStoryOperation(t, session, operation, fail)
+	for {
+		select {
+		case batch := <-session.outbound:
+			batches = append(batches, batch)
+			writeErr := session.writeMessages(batch.messages)
+			if batch.done != nil {
+				batch.done <- writeErr
+			}
+			if err == nil {
+				err = writeErr
+			}
+		default:
+			return batches, err
+		}
+	}
+}

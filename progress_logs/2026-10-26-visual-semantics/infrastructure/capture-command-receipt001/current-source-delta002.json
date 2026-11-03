@@ -1,0 +1,39 @@
+{
+  "base_manifest": "environment/cinematic-revision048/migration-final-source048.json",
+  "base_source_hash": "54c1797fa3fe869d1ea7ceed42a260c2566d204a5798c7b2e0233e9bea370149",
+  "production_input_count": 2546,
+  "only_current_changes": [
+    {
+      "path": "v2/internal/bap/authored_strike_capture.go",
+      "old_sha256": "79edfcf3ab24d6bd356af775e6515e9461e716e6aa5e0a305aa99beb1f5bbca2",
+      "current_sha256": "e05081f0a682a6855a2cd5bde8729da1493047d4c1143a035e665f7a25fb26cd",
+      "current_bytes": 4959
+    },
+    {
+      "path": "v2/internal/bap/object_capture_sense.go",
+      "old_sha256": "f8f33cca119739150ba6647c50b80c47146a04ee9e0d07f6023496498d6933b5",
+      "current_sha256": "3b790549cb05f4060a50737e720aaa9559603f4f8673ae8c5c71fc3102e5a0ee",
+      "current_bytes": 3713
+    },
+    {
+      "path": "v2/internal/bap/public_events_capture_test.go",
+      "old_sha256": "f188a40fb7a9fba99f5619e9b33db40184859d58e4527e4a25d32c17acbf7231",
+      "current_sha256": "00b36ebe7b7c7b6b06b67c0a095365f171f90292d665c62568afa0ddf643f376",
+      "current_bytes": 15454
+    },
+    {
+      "path": "v2/internal/db/store.go",
+      "old_sha256": "6af7acffaae666a6f29c6d40ca35e313ef6295f3063524c200b658c76d9fdfdc",
+      "current_sha256": "f37baad4618ac1d4fa3baa04b1496522e7256c05c9abdd5539e4d6b8ed57b490",
+      "current_bytes": 62847
+    }
+  ],
+  "all_other_current_inputs_match": true,
+  "remote_base": "/home/nickgregory/d1-env-cinematic-revision048-migration",
+  "remote_overlay": "/tmp/d1-capture-command-receipt001/overlay002.json",
+  "approved_comment_only_extra": {
+    "path": "v2/internal/db/store.go",
+    "owner_receipt": "equipment/re-item-dye-channel-001/material-consumer004/owner-integration004.json",
+    "scope": "Two-line Channel comment only; owner independently reversed comment+gofmt to exact earlier bytes."
+  }
+}

@@ -1,0 +1,81 @@
+--- private-public-capture-filter-helper001.go.txt
++++ private-public-capture-filter-helper002.go.txt
+@@ -416,25 +416,54 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	// Preparation is private; the source mirror follows the ordinary projector's
+-	// deferred-world rule. A failed/partial write is uncertain and never retried
+-	// as a fresh publication or silently rolled back through an expired owner.
+-	preparation.commitWithDeferredWorld(core, map[StorySensorKey]bool{target: true})
+-	rows, err := source.destinationFeedbackRowsLocked(source.serviceToken, map[StorySensorKey]int32{target: 8}, false)
++	var rows []SelectedAccountResponse
++	if filterTrial {
++		// Keep the new B and changed F4 out of BOTH shared replacement maps
++		// until whole-write success. A normal snapshot while this batch waits
++		// must only see the preceding committed authority, never staged B.
++		scene, sceneErr := destinationPackageScene(core.Catalog, 8)
++		if sceneErr != nil {
++			return nil, sceneErr
++		}
++		registered := false
++		for _, definition := range scene.Sensors {
++			key, keyErr := definition.sensorKey()
++			if keyErr == nil && key == target && core.ownsSensorResource(definition) && core.registeredScenePlacement(definition, 8) {
++				registered = true
++				break
++			}
++		}
++		if !registered {
++			return nil, fmt.Errorf("capture Filter target is outside ordinary feedback registration")
++		}
++		record, recordErr := missionCommandRecord(prepared, false)
++		if recordErr != nil {
++			return nil, recordErr
++		}
++		body, bodyErr := marshalSensorUpdates(map[StorySensorKey]initialSensorRecord{target: record})
++		if bodyErr != nil {
++			return nil, bodyErr
++		}
++		rows = []SelectedAccountResponse{source.towerBubble.sensorResponse(source.serviceToken, body)}
++	} else {
++		preparation.commitWithDeferredWorld(core, map[StorySensorKey]bool{target: true})
++		rows, err = source.destinationFeedbackRowsLocked(source.serviceToken, map[StorySensorKey]int32{target: 8}, false)
++	}
+ 	if err != nil {
+ 		return result, err
+ 	}
+ 	if len(rows) != 1 {
+ 		return result, fmt.Errorf("capture publication did not produce one ordinary S05 row")
+ 	}
+-	if target == visualPublicCaptureKey {
++	if !filterTrial {
+ 		guard.Expected = after
+-	} else {
+-		guard.Alternative = after
+ 	}
+ 	clock, _ := core.publicationGameplayClock()
+ 	receipt := &missionPublicationReceipt{core: core, generation: source.resourceJoinGeneration,
+ 		clock: clock, worldAuthority: worldReceipt, guards: []storyPublicationGuard{guard}}
++	if filterTrial {
++		receipt.commitStates = map[StorySensorKey]missionSensorState{target: prepared}
++	}
+ 	rows[0].missionPublication = receipt
+ 	result["requested"], result["prepared"], result["rows"], result["target"] = requestedState, json.RawMessage(after), rows, target
+ 	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "result": result})
+@@ -451,6 +480,15 @@
+ 	if !receipt.written.Load() {
+ 		return result, fmt.Errorf("capture whole-write receipt did not commit")
+ 	}
++	if filterTrial {
++		// The shared receipt guarded Before until commitStates applied. Check
++		// the independent After bytes now, without changing that queued guard.
++		if target == visualPublicCaptureKey {
++			guard.Expected = after
++		} else {
++			guard.Alternative = after
++		}
++	}
+ 	if err := guard.validateStoryPublication(source, core); err != nil {
+ 		return result, err
+ 	}

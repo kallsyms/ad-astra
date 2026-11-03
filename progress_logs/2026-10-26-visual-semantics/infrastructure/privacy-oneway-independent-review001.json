@@ -1,0 +1,517 @@
+{
+  "id": "privacy-oneway-independent-review001",
+  "created_utc": "2026-10-31T04:01:08.250820+00:00",
+  "ownership": "Independent retained evidence review; infrastructure receipt only. No new runtime, host/GPU probe, native memory access, serving/source edit, inventory, lane ledger or master change.",
+  "canonical_field": {
+    "case_id": "presentation::JoinPolicy.Privacy",
+    "source_id": "sym_27a7e6f6b709999c3d3905df",
+    "source": "internal/bapwire/resource_lifecycle.go:46",
+    "inventory_field_index": 153,
+    "schema": "808018e5",
+    "native_policy_offset": 2,
+    "wire_width": 3,
+    "wire_bias": 1,
+    "encoded_domain": [
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "verdict": {
+    "status": "supports-bounded-oneway-causal",
+    "scope": "In the retained September16 nearby Game-details event, ordinary host Friends Only\u2192Public selection changes the exact shared Privacy field1\u21920; the same guest/selected host changes from Friends Only refusal with disabled Join Fireteam to enabled Join Fireteam without reopening details. Full host reports and selected guest public companions isolate the field change. Root acceptance remains separate from this infrastructure review.",
+    "not_a_new_requirement": "A reversal was not recorded. It is a confidence limitation, not a prerequisite replacing the isolated intervention and discriminating visible result.",
+    "confidence": "Strong for this one-way value1\u21920 target/menu effect. No universal joinability or final native-object observation is inferred."
+  },
+  "reviewed_inputs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/privacy-review001/retained-wire001.json",
+      "bytes": 12614,
+      "sha256": "2c5283dbd93b66cb852ddbf98fdfd22f4d94f358b72f35c9bc3fbbaf8d446f2e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/privacy-review001/native-source001.json",
+      "bytes": 24807,
+      "sha256": "b9881b3c835e84b9387d519c8b0f703e7064fb6dfa38016c668b480959edc2f1"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/privacy-review001/original-evidence001.json",
+      "bytes": 5748,
+      "sha256": "19eb6cb3e37562ed4c8d2dee2ea07418588ae76672065daa42843cf26fb2cafa"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/privacy-review001/result001.json",
+      "bytes": 4955,
+      "sha256": "a7c4a06dffac5a298bf8e42554284ab99670c2587c122484a6bb1bda18c0ac7f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/privacy-review001/decode_retained_privacy.py",
+      "bytes": 9722,
+      "sha256": "b566039ac406ac95f89b1a811e0f1357fe388b17d3e43a16fac7c8a3d8f1ef7f"
+    }
+  ],
+  "independent_verification": {
+    "wire_reproduction": "Ran the retained minimizer against original ignored connection000/001 traces and pinned source ELF. Output is byte-identical to retained-wire001.json SHA2c5283dbd93b66cb852ddbf98fdfd22f4d94f358b72f35c9bc3fbbaf8d446f2e. Generic native schema decoder consumed every relevant record and zero padding.",
+    "native_raw_bytes": "Independently section-mapped both native-source001 instruction windows to local pinned ELF bytes; raw hex, lengths and SHA256 matched. Independent Capstone disassembly agrees with the retained instruction words.",
+    "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "source_elf_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "historical_boot_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "historical_boot_output_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_scope": "The three historical compatibility patches are at file offsets9b6290,12d6328,12d6340; the CA patch is12c3740. None overlaps the reviewed consumer, lookup or schema spans. This is custom RPCS3/local-server evidence, not a retail-hardware observation.",
+    "verified_native_windows": [
+      {
+        "start": "0074bc84",
+        "stop_exclusive": "0074c248",
+        "file_offset": 7584900,
+        "bytes": 1476,
+        "sha256": "93e590db35dfa8a72d5a91fcd2186b28aaf04baa412d46074f6b1ffe8835f37a"
+      },
+      {
+        "start": "0088a864",
+        "stop_exclusive": "0088a8d0",
+        "file_offset": 8890468,
+        "bytes": 108,
+        "sha256": "13011d5912e11eae76d3afb59627745ab308d5e8d42b5714dc90a0caeb58edae"
+      }
+    ],
+    "token_to_schema": {
+      "token": "e274e8af",
+      "handle": "80801810",
+      "root": "01187eec",
+      "descriptor_address": "01187eac",
+      "descriptor_hex": "0000011ce274e8af00000000808017dc00000030080000000004040000003c20000000000000000000000000000dad9c0000000c808000508080010a00000005",
+      "root_header_hex": "8080181000000030000000290000000e00000000000000000000000000000000"
+    },
+    "resource2_lookup": {
+      "start": "002ae63c",
+      "stop_exclusive": "002ae6d8",
+      "file_offset": 2745916,
+      "bytes": 156,
+      "sha256": "170424ddf4f80472fc9f0e1954767e794553efa2200a331b3bc58418853b5034",
+      "hex": "7c0802a648aea3ddf821ff71f80100a0609d00003bc00000481cdb4de89d0000607f00002c2400004182006863e300004bdcf7456065000063e300003880000263a60000481cfd4d607f00002c1f00004182004063dd0000481cdb0de89f0008607e000063a300002c2400004182002063c300004bdf7b716065000030df000863c3000038800002481cfd09607e000063c300003821009048aea398"
+    },
+    "lookup_interpretation": "002ae63c..6d8 resolves target account via resource2, takes its selected-key link at+8 and resolves resource2 again;0074bd48 retains that compact payload asr28. Signed byte+22 is root field4/native+20\u2192808018db.field0\u2192808018e5.field2. This binds the checked native field to the observed P2 compact resource.",
+    "ui_zero_register_context": {
+      "start": "0088a3cc",
+      "stop_exclusive": "0088a4f4",
+      "file_offset": 8889292,
+      "bytes": 296,
+      "sha256": "9d828d7ea279cd1bf3c4b5b6936bb72e87190993adcba7420c022a7c3a9a8803",
+      "hex": "7c0802a64850e62df821fe21f80101f0607800003ac000003c60811c38a0ffff60639dc588d80130609c000052c607bc98b8014890b8014052c6077a9078014452c6073898b8014952c606f69ad8014a52c606b492d8013452c6067292d801389ad8014b98d801304ba210c980980000607b00003be000013064002063f900004b88e91d33d800082c0300004082000c63c30000487bbb1180780000886300182c030000418200704bb08d6983a300002c1d000040810b00607c0000307c00584b7a16d580980000e8630000e88400087c2320004082002c63c30000309c00084bf594b1887801309bf8013c606300088098011c909801389878013048000ab832d60001339c03f07c1db0004181ffb048000aa43c60ffff2c1b00006063ffff787d00204182033c",
+      "interpretation": "0088a3e0 initializesr22=0. The only earlier increment0088a4cc is in the alternate selected-item scan: success0088a4c8 and exhausted0088a4dc both exit0088af80, while mismatch loops. That path cannot reach0088a864/898. Therefore mode1 call paths retainr22=0 and0088a8a8 clearsbit0 before conditional set. This is source control flow, not a historical register sample."
+    }
+  },
+  "whole_wire_comparison": {
+    "host_reports": {
+      "connection": 0,
+      "before": {
+        "line": 174,
+        "frame": 736,
+        "time": 1789586276.056365
+      },
+      "after": {
+        "line": 192,
+        "frame": 869,
+        "time": 1789586320.3405516
+      },
+      "envelope_bytes_each": 2403,
+      "body_bits_consumed_each": 19204,
+      "zero_padding_bits_each": 4,
+      "only_decoded_changed_path": "root.1.value.0.value.0.value.2.value",
+      "changed_envelope_bits_msb_first": [
+        299,
+        300
+      ],
+      "other_raw_bytes_equal": true,
+      "held_roster": "Only host account4000000007bad13f in slot0, flags wire11; all other decoded report fields including peer descriptor bytes equal. Peer credentials are not exported."
+    },
+    "guest_compact": {
+      "connection": 1,
+      "direction": "server_to_client",
+      "id": "7b",
+      "parent_type": 2,
+      "parent_account": "4000000007bad13f",
+      "token": "e274e8af",
+      "character_key": "200000000ef35ec8",
+      "before": {
+        "line": 132,
+        "frame": 421,
+        "time": 1789586201.4553802,
+        "sequence": 32,
+        "parent_flags": 1,
+        "child": 5,
+        "body_hex": "0e1615031573deb981"
+      },
+      "after": {
+        "line": 189,
+        "frame": 870,
+        "time": 1789586320.342862,
+        "sequence": 33,
+        "parent_flags": 0,
+        "child": 0,
+        "body_hex": "0e1614831573deb981"
+      },
+      "body_bits_consumed_each": 72,
+      "padding_bits_each": 0,
+      "root_presence_each": [
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "join_presence_each": [
+        true,
+        true,
+        true
+      ],
+      "held_values": {
+        "PublicSlots": 5,
+        "FriendSlots": 5,
+        "BlockingFlags": 0,
+        "Unknown04": 179957596,
+        "Unknown04_wire": 2327441244,
+        "Unknown08": 1,
+        "Unknown08_wire": 129,
+        "merged_activity_short": 1,
+        "merged_class": 0
+      },
+      "changed_value": {
+        "Privacy": [
+          1,
+          0
+        ],
+        "wire_code": [
+          2,
+          1
+        ]
+      },
+      "xor_hex": "000001800000000000",
+      "changed_bits_msb_first": [
+        23,
+        24
+      ],
+      "precision": "One native field changes; two wire bits change because biased010\u2192001. Parent sequence/initialization flags and sibling count are envelope metadata and are not held equal."
+    }
+  },
+  "independent_sparse_state_check": {
+    "interval_before_guest_Join_Cross": [
+      1789586201,
+      1789586335.647498
+    ],
+    "selected_compact_records": [
+      {
+        "line_1based": 132,
+        "frame": 421,
+        "timestamp": 1789586201.4553802,
+        "child": 1,
+        "body_bytes": 39,
+        "body_sha256": "31fcc698cd4c4805d1267e8ecddfa8872b63674a5f5eecf5841c36db49b304a3",
+        "root_presence": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "consumed_bits": 310,
+        "zero_padding_bits": 2,
+        "join_presence": [
+          true,
+          true,
+          true
+        ],
+        "policy": {
+          "PublicSlots": 5,
+          "FriendSlots": 5,
+          "Privacy": 1,
+          "BlockingFlags": 0
+        },
+        "Unknown04_wire": 1015903094,
+        "Unknown08_wire": 129
+      },
+      {
+        "line_1based": 132,
+        "frame": 421,
+        "timestamp": 1789586201.4553802,
+        "child": 2,
+        "body_bytes": 5,
+        "body_sha256": "6a1da1344326a5f225b086c4ac25a49b824a86dd6f0c57144a8b9a89195d071d",
+        "root_presence": [
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "consumed_bits": 40,
+        "zero_padding_bits": 0,
+        "join_presence": [
+          false,
+          true,
+          false
+        ],
+        "Unknown04_wire": 416807603
+      },
+      {
+        "line_1based": 132,
+        "frame": 421,
+        "timestamp": 1789586201.4553802,
+        "child": 3,
+        "body_bytes": 4,
+        "body_sha256": "bd23173ef6efb9d629075a12c2dd4dd65462bae1fff3a1b4dd6a9b23e3a87b2f",
+        "root_presence": [
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "consumed_bits": 32,
+        "zero_padding_bits": 0,
+        "join_presence": [
+          true,
+          false,
+          false
+        ],
+        "policy": {
+          "PublicSlots": 0,
+          "FriendSlots": 0,
+          "Privacy": 1,
+          "BlockingFlags": 1
+        }
+      },
+      {
+        "line_1based": 132,
+        "frame": 421,
+        "timestamp": 1789586201.4553802,
+        "child": 4,
+        "body_bytes": 3,
+        "body_sha256": "f065bd487b85d1eff141b1fc4128c16817885ea26fe992e5bfcca830269ed843",
+        "root_presence": [
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "consumed_bits": 21,
+        "zero_padding_bits": 3
+      },
+      {
+        "line_1based": 132,
+        "frame": 421,
+        "timestamp": 1789586201.4553802,
+        "child": 5,
+        "body_bytes": 9,
+        "body_sha256": "51f4c3c8b8ac12e80074544660f34450fd30f72bb1761de9547c045c0dd909a5",
+        "root_presence": [
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "consumed_bits": 72,
+        "zero_padding_bits": 0,
+        "join_presence": [
+          true,
+          true,
+          true
+        ],
+        "policy": {
+          "PublicSlots": 5,
+          "FriendSlots": 5,
+          "Privacy": 1,
+          "BlockingFlags": 0
+        },
+        "Unknown04_wire": 2327441244,
+        "Unknown08_wire": 129
+      },
+      {
+        "line_1based": 189,
+        "frame": 870,
+        "timestamp": 1789586320.342862,
+        "child": 0,
+        "body_bytes": 9,
+        "body_sha256": "721db00e106d3e6a7cbe9e99e287f7a276fed37dac04a132943d026cf06a5293",
+        "root_presence": [
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "consumed_bits": 72,
+        "zero_padding_bits": 0,
+        "join_presence": [
+          true,
+          true,
+          true
+        ],
+        "policy": {
+          "PublicSlots": 5,
+          "FriendSlots": 5,
+          "Privacy": 0,
+          "BlockingFlags": 0
+        },
+        "Unknown04_wire": 2327441244,
+        "Unknown08_wire": 129
+      }
+    ],
+    "result": "The only selected-host compact records in this interval are five ordered initialization children at frame421 and the single frame870 delta. Final initialization child5 supplies the stable5/5,Privacy1,flags0 baseline; the earlier loading child3 with0/0,flags1 is superseded, not a comparator. No intervening selected-host compact update or post870 update occurs before Join Cross.",
+    "envelope_counts": {
+      "frame421": {
+        "parent_count": 1,
+        "parent_children": 6,
+        "selected_compact_children": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "frame870": {
+        "parent_count": 1,
+        "parent_children": 1,
+        "selected_compact_children": [
+          0
+        ]
+      }
+    }
+  },
+  "native_effect": {
+    "entry": "0074bc84 retains mode r6 asr31; public compact lookup is0074bd40..4c.",
+    "value1": "0074bf60..98 reads signedcompact+22; Privacy1 adds denial0x1000 when mode is neither0nor2 and social flagbit3 is clear.",
+    "value0": "Privacy0 reaches no Privacy-specific denial branch in this checker.",
+    "ui_model": "0088a888..98 passes mode1 and outmasksp+d8.0088a89c..cc clears contactdata+130bit0 and sets it when checker succeeds and(mask&0x1fffff)==0. Privacy1 denial0x1000 is included in this tested mask.",
+    "source_only_values": {
+      "2": "Adds0x2000 in modes other than0/2; no visible enum-name or effect witness.",
+      "3": "Adds0x10000 irrespective ofmode; no visible enum-name or effect witness.",
+      "-1/4/5/6": "Codec domain only; no additional Privacy-specific branch here. No semantic name or admission promise."
+    },
+    "other_checks": "Selected capacity, party identities/count, platform/activity/content eligibility, local session state and blocking flags can independently deny Join. The retained fixed companions isolate this event; they are not separately verified visual fields."
+  },
+  "original_visual_review": {
+    "independently_viewed": [
+      {
+        "path": "captures/rpcs3/20260916-friends-fireteams/nearby/privacy-before.png",
+        "bytes": 211243,
+        "sha256": "2271c028c2f58deb0a8a2299b7de10e03777b14bc66172179ba5a7a0f9b7bc71",
+        "dimensions": [
+          1280,
+          720
+        ],
+        "role": "Selected host details: red Friends Only reason; Join Fireteam dim."
+      },
+      {
+        "path": "captures/rpcs3/20260916-friends-fireteams/nearby/02-join-fireteam.png",
+        "bytes": 206771,
+        "sha256": "facbe068a05b2d68fbd4b064b1a41dc629a0ec1ad82afef0d678e16acfe7608f",
+        "dimensions": [
+          1280,
+          720
+        ],
+        "role": "Same selected host details: refusal line absent; Join Fireteam white."
+      },
+      {
+        "path": "captures/rpcs3/20260916-friends-fireteams/nearby/01-guest-game-list.png",
+        "bytes": 339498,
+        "sha256": "b967f4e5b88d8f224fdacef2de4683f7dad755a258fb38c688086d6db1a16030",
+        "dimensions": [
+          1280,
+          720
+        ],
+        "role": "Guest has one Fireteam member and empty Friends; host selected in Game."
+      }
+    ],
+    "before": "D1TowerGuest views selected hostRPCS3_7KCJ0UIUcU details; red Fireteam is set to Friends Only; Join Fireteam grey. Send Friend Request remains visible.",
+    "after": "Same guest header, selected host and details layout; refusal text absent and Join Fireteam white/enabled.",
+    "eligibility": "01-guest-game-list.png shows a one-member guest Fireteam, empty Friends column and the same selected host in Game. Original operator record says RPCN friendship was removed. The native friendship flag was not sampled.",
+    "original_phase_record": "captures/rpcs3/20260916-friends-fireteams/nearby/README.md and progress_logs/2026-09-16-nearby-fireteam-join.md final-clean-trial section record the same-open-menu intervention. Earlier trials, stale loading fixes and later party formation are separate contexts.",
+    "timing": {
+      "clock": "Original Unix wall times from controller journal and decrypted frame_ts. No new monotonic calibration or latency claim.",
+      "blocked_shot": {
+        "journal_label": "finalpass-join-blocked",
+        "time": 1789586299.288076,
+        "association": "Original README associates this phase with privacy-before.png; no hash-to-journal receipt exists."
+      },
+      "host_action": {
+        "client": "1",
+        "Cross_time": 1789586317.7320719,
+        "host_C02be_time": 1789586320.3405516,
+        "guest_compact_delta_time": 1789586320.342862,
+        "host_public_shot_time": 1789586320.6074638
+      },
+      "enabled_details": {
+        "path": "captures/rpcs3/20260916-friends-fireteams/nearby/02-join-fireteam.png",
+        "capture_time": null,
+        "limit": "No explicit screenshot action for this file was found in the controller journal. Same-open-menu association uses the original README and matching host/menu. Do not assign the host-public shot time to this image or claim millisecond UI response."
+      },
+      "guest_Join_Cross": 1789586335.647498,
+      "confirmation_shot": 1789586339.528574,
+      "guest_Proceed_Cross": 1789586340.6972952
+    },
+    "target_identity": {
+      "host_main_connection": 0,
+      "host_activity_connection": 2,
+      "host_account_key": "4000000007bad13f",
+      "host_character_key": "200000000ef35ec8",
+      "host_visible_name": "RPCS3_7KCJ0UIUcU",
+      "guest_main_connection": 1,
+      "guest_initial_activity_connection": 3,
+      "guest_joined_activity_connection": 4,
+      "guest_account_key": "4000000009bad13f",
+      "guest_character_key": "2000000010f35ec8",
+      "guest_visible_name": "D1TowerGuest",
+      "join_target_lookup": "Guest connection001 line200 resource7 response at1789586336.3037522 uses the same host account. The native78B peer credential body is excluded.",
+      "activity": "Both independently loaded Tower/Plaza before the action. Original trace-summary and world pictures provide that context. Compact activity short1 is held; no semantic name is inferred from that number. The details In Orbit label is not activity proof."
+    },
+    "supporting_inputs": [
+      {
+        "path": "captures/rpcs3/20260916-friends-fireteams/nearby/README.md",
+        "bytes": 2313,
+        "sha256": "7d7a2dd0cf9bbcfbef55682aec398aed793193a52411d74a931384054742c6c9"
+      },
+      {
+        "path": "captures/rpcs3/20260916-friends-fireteams/nearby/controller.jsonl",
+        "bytes": 6254,
+        "sha256": "809d6cb20988529aaef2e0b1ea0d721221f112121dcdcc206625be42d6f63376"
+      },
+      {
+        "path": "captures/rpcs3/20260916-friends-fireteams/nearby/trace-summary.json",
+        "bytes": 2286,
+        "sha256": "786600cc865b314aa898c8979153cf8d9e6da08ea13f6462ecd77fcbcd137070"
+      },
+      {
+        "path": "captures/rpcs3/20260916-friends-fireteams/nearby/cleanup-summary.json",
+        "bytes": 2423,
+        "sha256": "0bede4d0d926d7331e61fd635f445c46abf093a97bf45f515d2096662f138309"
+      }
+    ],
+    "later_join_limit": "Resource7 lookup and fresh guest admission/two-member rosters corroborate a usable Join action. They occur after Join, when party size changes, and are not held before/after privacy cofactors. This review did not independently view the later movement images."
+  },
+  "limits": [
+    "No recorded A2 reversal or repeated intervention; the claim is the retained one-way1\u21920 event only.",
+    "No exact capture time for02-join-fireteam.png and no hash-to-journal receipt for the blocked image; same-menu ordering uses original phase documentation and matching images. No millisecond UI latency claim.",
+    "No historical native compact/social flags/denial mask/contact allocation sample. Membership flags11 are not friendship flags; nonfriend context is supported by operator record and UI.",
+    "Final authored button property/refusal-string getter is not independently decoded; raw native UI model and the original visible result are distinct evidence types.",
+    "No independent causal PublicSlots,FriendSlots,BlockingFlags,Unknown04,Unknown08 or participation/cache alias promotion; fixed companions remain source/context support.",
+    "Values2/3 remain source-only; remaining encoded values have no semantic enum or visual qualification.",
+    "No new runtime was needed or authorized by this receipt; unrelated sessions and prior negative protections remain unchanged."
+  ],
+  "validation": {
+    "json_parse": true,
+    "owner_minimizer_reproduced_exactly": true,
+    "selected_original_and_support_hashes_match": true,
+    "source_window_bytes_match": true,
+    "source_sparse_scan_assertions_passed": true,
+    "production_tests": "Not applicable: retained evidence receipt only."
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "id": "public-inspect-link-independent-review035",
+  "reviewer": "visual_equipment_resume",
+  "status": "source-review-clear-on-exact-pinned-draft; no execution or rendering claim",
+  "concrete_defects": [],
+  "native_checks": {
+    "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "all5_source491_spans_PT_LOAD_mapping_and_bytes_hashes_match": true,
+    "profile_link_schema": "8080191c",
+    "fields": [
+      {
+        "index": 0,
+        "type_id": 6,
+        "has_presence": true,
+        "nested_handle": 4294967295,
+        "aux0": 0,
+        "bit_width": 64,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 0,
+        "bit_or_hash": 0,
+        "tag": 0
+      },
+      {
+        "index": 1,
+        "type_id": 6,
+        "has_presence": true,
+        "nested_handle": 4294967295,
+        "aux0": 0,
+        "bit_width": 64,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 8,
+        "bit_or_hash": 8,
+        "tag": 1
+      },
+      {
+        "index": 2,
+        "type_id": 1,
+        "has_presence": true,
+        "nested_handle": 2155890501,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 16,
+        "bit_or_hash": 16,
+        "tag": 2
+      }
+    ],
+    "lookup": "Kind1 preview requires class0 lookup by firstkey, nonzero record+8 then class1 lookup by that exact target; complete helper copies class0+0 andclass1+0 into assembled output. Direct772a80 numeric text bypasses this link path.",
+    "codec": "ResourceProfileLink writes optionalu64 Key,optionalu64 TargetKey,absentfield2:131meaningfulbits/17bytes; presence/width/nativeoffsets agree with pristine descriptor."
+  },
+  "contract": {
+    "subscription": "Strict C0c1 parentkind1/parentkey maps to one admitted subject account; capturePeerDetailsScope checks that exact subjectParentKey before constructing a page.",
+    "keys": "Class0 child and body Key use subscription parent. TargetKey is fresh selected world.Key; class1 child uses same selected key. No arbitrary requester-supplied character key.",
+    "privacy": "publicPeerProfile constructs a new public page: identity/appearance plus shared build/display, absent3/4/6, exact20-key equipped table. ItemsForCharacter constrains owner+selectedchar (vault rows subsequently excluded); only known roster slots with container=equipped become runtime item children. No private resource4, backpack, vault, othercharacter or unrelated auxiliary forwarding.",
+    "stale": "Before encryption, validPeerDetailsPublication verifies current subscription/active state, current exact room+character+generation scope, rebuilds and compares complete parent bytes including the new link, then rechecks scope/currentactive after DB reads. Shared lifecycle retirement withdraws Flags1 empty whole parent; separate type1/type6 namespaces/sequences remain separate."
+  },
+  "meaningful_controls_inspected": [
+    "Successful class0\u2192nonzeroTarget\u2192same-key class1 lookup would reject the prior empty-class0 projection",
+    "Missing/empty/foreign link and foreign body-key; zero/foreign target; missing class1 cannot satisfy the modeled native prerequisite",
+    "Queued Current/generation/membership/closed/selection/equippedsource changes refuse without nonce advancement",
+    "Unsubscribe during blocked DB guard read refuses queued bytes then clears whole page",
+    "Only equipped known-slot item keys exported; item bodies and twenty-key table agree; unchanged refresh deduplicates; details/profile subscriptions remain independent"
+  ],
+  "execution": "No Go test/build/race/staticcheck or runtime run by this independent reviewer. Identity492 frozen manifest and job receipt not yet supplied; source-level checks above apply only to these exact hashes, not an unreviewed successor.",
+  "remaining_dynamic_limits": [
+    "Actual live Inspect row firstkey/secondkey values and current keyed class0/class1/item payload initialization remain to be joined in native state. Descriptor/header counts489 do not establish them.",
+    "No rendered preview/assembly success, spinner cause, omitted-field universal necessity or visual grade established by this source correction.",
+    "Normal public projection and privacy controls are reviewed; arbitrary invalid stored equipped classes/unsupported native item definitions are not asserted eligible by an offline source test."
+  ],
+  "evidence": [
+    {
+      "path": "v2/internal/bap/public_peer_profile.go",
+      "bytes": 5378,
+      "sha256": "57b4e210771dd0e25a72b4d0b14019e1cf7d759f926958a0ca7f53bafce14326"
+    },
+    {
+      "path": "v2/internal/bap/public_peer_profile_test.go",
+      "bytes": 13802,
+      "sha256": "93d0bc93fdbd2b8b7530ec99c89ccbecd3fc67f5a36d48d19701a8f18046bf81"
+    },
+    {
+      "path": "v2/internal/bap/public_peer_details.go",
+      "bytes": 20463,
+      "sha256": "becc51ea52c11fb5bb5d3f01cc6d1e86b91108df22f39390cf5778df2082a9de"
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "bytes": 76215,
+      "sha256": "aecd2a2d07adcbac87514cb2108b0ac497a8b8aed8c627944b8f748152a422e1"
+    },
+    {
+      "path": "v2/internal/bap/stored_inventory.go",
+      "bytes": 2142,
+      "sha256": "1c28e5484e76e17e31c6c206695f80663fc3a2ac063b5cff6816c4ef839e869a"
+    },
+    {
+      "path": "v2/internal/db/store.go",
+      "bytes": 62941,
+      "sha256": "df084bb8837cd87bc3342715e322085836009577e09fb12ebb95c52045aec47b"
+    },
+    {
+      "path": "internal/bapwire/resource_details.go",
+      "bytes": 1521,
+      "sha256": "aedb0a6fc640a3348d063f27627c6ac70912e9d6308a428305730f4300725e1e"
+    },
+    {
+      "path": "internal/bapwire/schema.json",
+      "bytes": 43657,
+      "sha256": "23cfaac2794dd4753f7cfae7c352ecbad586733b2d278e4d917d549f0e42b8ed"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/public-profile-assembly-source491.json",
+      "bytes": 3665,
+      "sha256": "778318c72f3cde28336489b1d375693b9035d129438c59e1ba1346c8fef1ee43"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/peer-profile-type1-native-source433.json",
+      "bytes": 13567,
+      "sha256": "611e55b3c09c493b18ae20b8713ea44ca8324c54dd3672d8cbbdc80d45674541"
+    }
+  ],
+  "no_edits_to_identity_files": true,
+  "no_runtime_or_Go_lease": true
+}

@@ -1,0 +1,58 @@
+{
+  "status": "PASS generated complete native S01 isolation",
+  "ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "phases": [
+    {
+      "phase": "A",
+      "source_sha256": "b020190a69c1629e3ffae03d0b73c3046acb2bd0354a12a31eb0a24fc36ab3b4",
+      "bytes": 285,
+      "consumed_bits": 2274,
+      "zero_padding_bits": 6,
+      "target_entry": 2,
+      "Boolean": true
+    },
+    {
+      "phase": "B",
+      "source_sha256": "1105e0f91a809d2ca390187881f924a2a5085aa09c17f43942278a117c7d62e7",
+      "bytes": 285,
+      "consumed_bits": 2274,
+      "zero_padding_bits": 6,
+      "target_entry": 2,
+      "Boolean": false
+    },
+    {
+      "phase": "A2",
+      "source_sha256": "e302d137558d46204cec84af6d95011d16050d4cc3aa7f12ff637d47c36e983a",
+      "bytes": 285,
+      "consumed_bits": 2274,
+      "zero_padding_bits": 6,
+      "target_entry": 2,
+      "Boolean": true
+    }
+  ],
+  "sole_native_leaf": [
+    9,
+    "value",
+    1,
+    "value",
+    1,
+    "value",
+    2,
+    0,
+    "value",
+    1,
+    "value",
+    "fields",
+    0,
+    "value"
+  ],
+  "sole_wire_bit": [
+    1143
+  ],
+  "A_equals_A2": true,
+  "clock_normalization": "Only WorldServerTime from independently admitted generated lifetimes",
+  "limits": [
+    "Private producer/generated writer controls only; no gameplay or S01 namespace ownership claim.",
+    "Actual effective map, cold component cache, pair membership and source guards remain live prerequisites."
+  ]
+}

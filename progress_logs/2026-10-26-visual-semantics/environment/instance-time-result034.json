@@ -1,0 +1,101 @@
+{
+  "case_id": "environment::ENV.FIELD.ActivityGlobalInputs.InstanceTime",
+  "source_id": "sym_d1b6cbd46eb4fa634cd4b3de",
+  "status": "scoped_source_input_proposal_pending_root_review",
+  "new_runtime": false,
+  "new_visual_experiments": 0,
+  "proposal": "ActivityGlobalInputs.InstanceTime supplies Unix seconds to the S01 WorldServerTime input. Its source input role is joined only to the already reviewed cold Tower timestamp/native phase/day-night observation.",
+  "producer": "ActivityGlobalDefinition.State validates nonnegative InstanceTime.Unix() and assigns uint64(in.InstanceTime.Unix()) to GlobalActivityState.WorldServerTime. Normal admission supplies time.Now(); this witness uses explicit test time inputs.",
+  "serving_path": "Real activityGlobalDefinition(towerActivity)->State(input)->GlobalActivityState.Marshal()->SAGlobalActivityState generatedResponse->complete writeMessages. Post-writer plaintext S01 payload is retained.",
+  "source_hashes": {
+    "v2/internal/bap/activity_global_definition.go": "c0aee94a205ce90013492cee0785ece936c60eb97c8ee633232b6d8c4482db21",
+    "v2/internal/bap/global_activity_state.go": "d714adeab5fbfa0770f8aed451d45dbf70b5b29e03bd6e5ce91ce5dd89412edb",
+    "v2/internal/bap/server.go": "14068dbd33f5b224ddce27ac930be39a4f63ae32524b463d9b13d0522e5a19a3"
+  },
+  "fixture": {
+    "selection": "Existing Tower definition, primary input role, fixed empty CharacterActivityGlobals; no client/DB/admitted actor.",
+    "timestamp_inputs": [
+      1793114254,
+      1793116054,
+      1793114254
+    ],
+    "input_nanoseconds": 999999999,
+    "input_timezone_offset_seconds": 900,
+    "expected_conversion": "Unix seconds preserve the same instant independent of displayed zone and discard fractional seconds.",
+    "actual_negative_Unix_refusal": true,
+    "all_other_generated_global_members_equal": true,
+    "complete_transport_writes": 3,
+    "production_source_mutation": false
+  },
+  "execution": {
+    "stage": "Same current production-only effective stage as source032 plus the root292 comment-only GlobalDefinition file and one test034.",
+    "focused_method": "TestVisualInstanceTimeProducer034",
+    "passed": true,
+    "elapsed_seconds": 0.407,
+    "transport": "Existing test connection through real complete writeMessages; no live BAP peer.",
+    "Go_slot_released": true
+  },
+  "native": {
+    "schema": "80800b8f",
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "records": 3,
+    "independent_framing": "Complete17-byte selected response, exact declared S01 body extent. Native ELF descriptors consume all1624bits; zero remaining padding.",
+    "native_field_path": "root+60 -> child+4c0 = absolute+520 WorldServerTime",
+    "timestamps": [
+      1793114254,
+      1793116054,
+      1793114254
+    ],
+    "only_native_timestamp_member_changes": true,
+    "A1_A2_complete_bodies_equal": true,
+    "full_producer_bodies": "203bytes, distinct from the earlier236byte runtime bodies because this fixed source-input fixture has no owned character exports. It is not a byte replay of the old runtime."
+  },
+  "accepted_endpoint_join": {
+    "root_review": 154,
+    "review_id": "root-environment-worldtime-cold001",
+    "accepted_scope": "Cold ordinary Tower timestamp A/B/A2 yields predicted quarter-cycle native phase displacement and observed day/night/day correspondence with differing natural seeds.",
+    "exact_old_values_reused": true,
+    "evidence": [
+      "environment/worldtime-cold-root-review-bundle-001.json",
+      "environment/worldtime-cold-observation-result-001.json",
+      "environment/worldtime-cold-root-independent-review001.json"
+    ],
+    "limits": [
+      "Original seeds3072576437/994213552/981140430 differ; no held-seed causal lighting proof.",
+      "No arbitrary epoch field semantics, universal7200period, final solar/render accessor or authored-definition identity.",
+      "No new gameplay completion, reward or progression pass."
+    ]
+  },
+  "proposed_scope": "Source-input observational binding to the qualified S01 timestamp member; no independent new InstanceTime visual experiment or native field.",
+  "limits": [
+    "No new native guest/phase/daylight image or held-seed causal claim; prior root154 remains observational.",
+    "Fixed primary Tower producer inputs only. No other ActivityGlobalInputs member, time source, clock domain or native field alias promotion.",
+    "The Go Time.Time input is a server-side model value, not a new wire schema or an unrestricted epoch field.",
+    "No application-level date validation beyond the exercised real State nonnegative-Unix guard. Fractional and timezone conversion is source input behavior.",
+    "No source clock origin/Playing policy, sensor tick, WorldID, simulation cadence, reset or countdown claim."
+  ],
+  "artifacts": {
+    "witness034_test.go.txt": {
+      "bytes": 3055,
+      "sha256": "514bfc76c1c75af72d0c6bca1fc23ca1da0827e4e38625112321dcbd4b6b0110"
+    },
+    "go-test034.log": {
+      "bytes": 362,
+      "sha256": "802ba514ff16a6116afc4801d987d73bc0cd431a4d29a256731b500a0c1ec64f"
+    },
+    "decode034.py": {
+      "bytes": 3220,
+      "sha256": "9f28fc1e18c442087e10aa59a8d8b18214b10711306f03f50fb94766161aab1a"
+    },
+    "native-decode034.json": {
+      "bytes": 99856,
+      "sha256": "fb95e7f7c70fdb092032c1ee9cb454346b5611c301b7a228811ff1601495962d"
+    },
+    "producer034.json": {
+      "bytes": 2306,
+      "sha256": "6e26cf04d6be008fda24cfc63bc7f3b6b1be7e614ea8f22d4fab65adf78d0b18"
+    }
+  },
+  "NAS_evidence": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/instance-time034",
+  "owner_ledger_master_changes": false
+}

@@ -1,0 +1,276 @@
+{
+  "id": "actor-starting-cursor-production001",
+  "current_source_pins": [
+    {
+      "path": "v2/internal/bap/actor_sensor_state.go",
+      "bytes": 10354,
+      "sha256": "4cd7501f3c7b9ed325e07faf02366a82d8e89eb2e070678cbe551c0d8ccde483"
+    },
+    {
+      "path": "v2/internal/bap/story_command_state.go",
+      "bytes": 7373,
+      "sha256": "3c0f0db14a58eb89b2205482f3199b36d04eacfa5fce1418313c1793c0c90fec"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "bytes": 84705,
+      "sha256": "8588e158e956b12e8468cabf8052d4dcdf7b5b1885350a409a16541ca069c42b"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "bytes": 106916,
+      "sha256": "7459c54c3892f200d8acc1ecbdfd09efc9a20f7a58f66cec0f7f3b5244aa4896"
+    },
+    {
+      "path": "v2/internal/bap/echo_chamber_population.go",
+      "bytes": 11023,
+      "sha256": "c44efa24b1eec40c8af21819c779ff247201df9d9e7c351173c91a20497a098e"
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_cohort_recovery.go",
+      "bytes": 6176,
+      "sha256": "2b6247b39b2201a96c61d4c5d289f4a5f7834f74ced7eb2ea7268a1e8bb8152d"
+    }
+  ],
+  "occurrences": [
+    {
+      "path": "v2/internal/bap/actor_sensor_state.go",
+      "line": 57,
+      "text": "StartingCursor uint8"
+    },
+    {
+      "path": "v2/internal/bap/actor_sensor_state.go",
+      "line": 270,
+      "text": "if c.Revision > 0x7fffffff || c.StartingCursor > 63 || len(c.Entries) > 32 {"
+    },
+    {
+      "path": "v2/internal/bap/actor_sensor_state.go",
+      "line": 274,
+      "text": "w.WriteUint(uint64(c.StartingCursor), 6)"
+    },
+    {
+      "path": "v2/internal/bap/story_command_state.go",
+      "line": 82,
+      "text": "next.Commands == nil || previous.Commands == nil || next.Commands.StartingCursor != previous.Commands.StartingCursor ||"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 318,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 408,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 429,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 571,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 584,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 611,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 630,
+      "text": "StartingCursor: 1,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 639,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 649,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 722,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 825,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 855,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 897,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 956,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 975,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 997,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1008,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1059,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1156,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1228,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1247,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1288,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1308,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1347,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1413,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1477,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1514,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1579,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1686,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "line": 1809,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 646,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 747,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 772,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 792,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 1443,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 2710,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 2731,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 2752,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "line": 2773,
+      "text": "StartingCursor: 0,"
+    },
+    {
+      "path": "v2/internal/bap/echo_chamber_population.go",
+      "line": 117,
+      "text": "StartingCursor: 0, Entries: []*ActorCommand{{"
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_cohort_recovery.go",
+      "line": 59,
+      "text": "if actor.Commands.StartingCursor != 0 {"
+    }
+  ],
+  "literal_emitter_values": [
+    0,
+    1
+  ],
+  "literal_emitter_count": 40,
+  "sole_literal1": {
+    "path": "v2/internal/bap/guardian_effect_commands.go",
+    "case": "weapon-scene-4",
+    "actor": "sq_fallen_nest2__crawler8",
+    "sequence": "StartingCursor1 with Entries length1 containing an absent slot; source intentionally has no current command at this starting position."
+  },
+  "source_validation": "ActorSensorState writer preserves existing StartingCursor<=63 and Entries<=32 bounds. Retained-state handling compares/preserves the supplied position and does not invent a larger one.",
+  "conclusion": "No direct production slot-indexing bug. Existing0/1 emitters are inside the wire domain; the deliberate1/count1 case is correctly past-end, not a second slot.",
+  "behavior_change": false
+}

@@ -1,0 +1,54 @@
+{
+  "id": "physical-quantity314-execution001",
+  "source_manifest": "/tmp/d1-physical-quantity314/evidence/input001.json",
+  "checks": [
+    {
+      "name": "focused",
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^TestPhysicalQuantity314$",
+        "-count=1",
+        "-timeout=180s",
+        "-json"
+      ],
+      "exit": 0,
+      "seconds": 47.61371850967407,
+      "log": "/tmp/d1-physical-quantity314/evidence/focused001.log",
+      "sha256": "8891c192dec40df0185724d6963f4ac53358b28925d18caa4ce6ab77366625ce"
+    },
+    {
+      "name": "staticcheck",
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "seconds": 59.79694676399231,
+      "log": "/tmp/d1-physical-quantity314/evidence/staticcheck001.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "build",
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/tmp/d1-physical-quantity314/server001",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit": 0,
+      "seconds": 3.1980860233306885,
+      "log": "/tmp/d1-physical-quantity314/evidence/build001.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

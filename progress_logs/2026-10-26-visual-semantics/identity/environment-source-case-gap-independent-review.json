@@ -1,0 +1,616 @@
+{
+  "date": "2026-10-27",
+  "reviewer": "visual_semantics_identity",
+  "status": "independent-source-review-complete; pending-root-integration",
+  "input": {
+    "path": "../environment/source-case-gap-proposals.jsonl",
+    "sha256": "79b958300ec1c0c88ec9d96883173826b9b98b1e663d36ad4866ba2b189aa52a",
+    "owner_receipt": "../environment/source-case-gap-review.json",
+    "owner_receipt_sha256": "922bc8c6b3d98db4b9f91b84bc3952f433a68e6b5515ab0397a5246bd9b7933c",
+    "original_gap_input": "../inventory/case-definition-gaps/environment.json",
+    "original_gap_input_sha256": "a138c9c6257bf107ec94f1f0f16366fbb17b5450fe78086375593708cdbd4f8b"
+  },
+  "recommendation": {
+    "accept_source_classifications": 61,
+    "groups": 17,
+    "distinct_wire_cases_still_pending": 3,
+    "source_reference_supplements": 3,
+    "new_visual_acceptances": 0,
+    "production_changes": 0,
+    "summary": "Accept all 61 source classifications with the explicit forwarding supplements below. Supporting/container decisions close only source association; concrete child controls and pending native meanings remain independent."
+  },
+  "source_context": {
+    "head": "321cf163fb99358d50f82d9c91bd3ecb969d6843",
+    "branch": "main",
+    "preserved_dirty_workspace": true,
+    "reviewed_files": 31,
+    "current_source_sha256": {
+      "v2/internal/bap/activity_admission.go": "62a8cb93704b96436ad2309698ef92d91d8f571093eb9ca9460d7c5949e078b5",
+      "v2/internal/bap/activity_checkpoint_persistence.go": "a5d7ff80af2af47c5ab27f6ce482548a548ab3f6c72143bae39082e9d608bb01",
+      "v2/internal/bap/activity_incident.go": "554b7d9d46ba7cc0c0610bf8acc1486694be149e6b288cfc918f366fa0d8c5cf",
+      "v2/internal/bap/activity_phase_scene.go": "fca487eff1daa9475786a5deffcbb34a3ab4cafdae67fbdfc2368067354bdbbb",
+      "v2/internal/bap/activity_service_lease.go": "66624919c252a963262ac2f2c8a5cdf3119dd7f39bf41e83d0c567bb5d115159",
+      "v2/internal/bap/activity_startup_publication.go": "e1a6f5bc41df467dee2330277a0cd9ee031a3d7ad46d33b25b4400d510706d52",
+      "v2/internal/bap/authored_strike.go": "504c160b8849f8b6c311ea39b9338880cfb33599dc5bc0fc33610a68201c1896",
+      "v2/internal/bap/bubble_sensor_map.go": "cb1d3cf6419f6769b9a8db7a1f667324b67439fa6c3cd91e460a5e17cfddb988",
+      "v2/internal/bap/bubble_sensors.go": "78b23c70074830bc0e5981e8fb485208bc4c31144d096b9303891d32b01acd2a",
+      "v2/internal/bap/checkpoint_control.go": "ad52c91df0627d4cec3d8ded06e3cae3c8b4d5227e76644295d142266ebfbe17",
+      "v2/internal/bap/checkpoint_definition.go": "a2b4b4aaad47f2f129a2ee73c5b7e150ca3b329445e56928b1d82955eb0c550c",
+      "v2/internal/bap/checkpoint_object_lifetime.go": "68804f56c82f4042ad85b52e8fdcc2f534f0c8c499395705e8a0d626cf6c5eaa",
+      "v2/internal/bap/checkpoint_session.go": "f3f2a242a035002189c902cc0ea1e0213c0eafe0525fb8f9a7aeb4a8f51b02f1",
+      "v2/internal/bap/city_arrival.go": "eae6da8d501f77b66ec2c3b7ee8527b61dd0bb9c268d863fa239a1f05e4e946b",
+      "v2/internal/bap/city_publication.go": "92fa0db0a540dfe88a0cadef84bb37e3f21cf26bcf8855e9605fd0b024733003",
+      "v2/internal/bap/destination_sensors.go": "02c93a89f637010bd3abaa6ba93f78676715f2f3f6d29d627164148fb03cc2c0",
+      "v2/internal/bap/destination_startup.go": "cc3dd8d3655add35d276fe89f024f6ce7ac1a4080a32b162508bdba558b2c46e",
+      "v2/internal/bap/generated_mission_binding.go": "ff0b0f69c72a435ee599ab4a808b91ad379f7128a5ed93a4fef3390c9fabbc17",
+      "v2/internal/bap/mission_checkpoint_hooks.go": "cc74d02ec4886e556dc8144c71578f97ac57bf0cc509670be660e86b2a607454",
+      "v2/internal/bap/mission_load.go": "048f95ce12977db5a00c46ad8881356d7582122c29265d6894a0dae14f6e1cfb",
+      "v2/internal/bap/mission_population_catalog.go": "87e0569b67bab1fdee33ea8dc60f2535c7ae5c718b82ff3b0593d0d02bf43f5b",
+      "v2/internal/bap/package_scene_catalog.go": "5f489ea698a851e1bf8e53810a9d1d750ef96cda077f4cba864ae4c73a79c181",
+      "v2/internal/bap/public_ambient_policy.go": "301291136bc518778dad6b66fd792479c06cfbfa105bbce745e4598bd6aff26b",
+      "v2/internal/bap/public_events.go": "fb7ce39ace98718278877032fa2d1739fce7af4b266df9974fa92712d8207e0f",
+      "v2/internal/bap/public_mission_authority.go": "9fca87aa73489a6e2d790bba36bdef0191e4681f4dd526f843f566a80d864910",
+      "v2/internal/bap/public_world_state.go": "dc3dcc5a3d2ea808dc2c5f9c1f1ec381447e2e9321e7b55cf5230612890dbf4a",
+      "v2/internal/bap/selected_account_core.go": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b",
+      "v2/internal/bap/sensor_stream_header.go": "d65a590462be65d35e7fc2849fc285214f31eb94f4656554e25a55ff281ad320",
+      "v2/internal/bap/service_select_request.go": "fabb6d7011040f55529835f02209f7d22092f15ddfdc01529ff217a85fee05bf",
+      "v2/internal/bap/story_generation.go": "2decb8258bc311424cefb428c64b3aeb948fecb0b6e3bc686f5cf88b206925b8",
+      "v2/internal/bap/story_global_initialization.go": "45de0d0f7bb4a42a8bb3f4c93724d81d9de881283b4ad5d524d27a7073da1e1d"
+    },
+    "independent_remote_comparison": {
+      "roots": [
+        "epyc2:/tmp/d1-visual-semantics-20261026/environment-source",
+        "epyc2:/tmp/d1-visual-semantics-20261026/helmet-check-source"
+      ],
+      "files_per_root": 31,
+      "sha256_mismatches": [],
+      "frozen_baseline_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659"
+    },
+    "reviewed_files_changed_in_worktree": [],
+    "additional_child_reader_context": {
+      "current_sha256": {
+        "v2/internal/bap/activity_admission_state.go": "d5d56988347617a5e9d4997f97391543a4de1d5b7e475bab1f9a017a09bbdb58",
+        "v2/internal/bap/world_load_state.go": "cb38276ba19bb151028f6a36492c65230bf5c796499ce92c2e892052ba273bc8",
+        "v2/internal/bap/global_activity_state.go": "d714adeab5fbfa0770f8aed451d45dbf70b5b29e03bd6e5ce91ce5dd89412edb",
+        "v2/internal/bap/mission_control_sensors.go": "d78eaf7e11e8f7e82ec34a49a8934314e3d5f281597efc8cdf2c6167d2bda5fd",
+        "v2/internal/bap/checkpoint.go": "955285a6308f23392d9cc0b2f876f783781b95feecacaa116d1afa7a5d96dcd5",
+        "v2/internal/bap/guardian_startup_publication.go": "71579cdde7ee653fe7875867cb7e078eeaece309328153936996fe7953aec9d5",
+        "v2/internal/bap/mission_publication_stages.go": "7ee476e57f0377a096ec481eccc2ebe3ecd8fb70487198d0aa60951a15bc00ef"
+      },
+      "frozen_sha256": {
+        "v2/internal/bap/activity_admission_state.go": "fc24b4b4614290523173e2d45afd3041bcbc5e87aa66337b0739be869f742956",
+        "v2/internal/bap/world_load_state.go": "cb38276ba19bb151028f6a36492c65230bf5c796499ce92c2e892052ba273bc8",
+        "v2/internal/bap/global_activity_state.go": "d714adeab5fbfa0770f8aed451d45dbf70b5b29e03bd6e5ce91ce5dd89412edb",
+        "v2/internal/bap/mission_control_sensors.go": "d78eaf7e11e8f7e82ec34a49a8934314e3d5f281597efc8cdf2c6167d2bda5fd",
+        "v2/internal/bap/checkpoint.go": "955285a6308f23392d9cc0b2f876f783781b95feecacaa116d1afa7a5d96dcd5",
+        "v2/internal/bap/guardian_startup_publication.go": "71579cdde7ee653fe7875867cb7e078eeaece309328153936996fe7953aec9d5",
+        "v2/internal/bap/mission_publication_stages.go": "7ee476e57f0377a096ec481eccc2ebe3ecd8fb70487198d0aa60951a15bc00ef"
+      },
+      "only_current_frozen_difference": "activity_admission_state.go: existing ActivityTimerState documentation correction only; cinematic/lifetime definitions and code unchanged",
+      "current_git_diff_sha256": "7d1045b9135468161706970c814e00096ba3c1fe069413c96747a7acfe0ec7a7",
+      "change_owner": "pre-existing environment/root timer clarification; untouched by this review"
+    }
+  },
+  "exact_id_checks": {
+    "input": 61,
+    "reviewed": 61,
+    "unique": 61,
+    "missing": [],
+    "extra": [],
+    "location_type_constant_value_mismatches": [],
+    "constant_symbol_normalization": "Nine package-level constant names are grouped under their declared enum type in proposal.symbol; original source IDs, source locations, Go types and numeric values are unchanged.",
+    "semantic_case_refs_absent_from_owner_inventory_or_explicit_pending_addenda": []
+  },
+  "groups": [
+    {
+      "group": "missionCheckpointPolicy",
+      "source_ids": [
+        "sym_2740b33ba222318b0c7cc8b0",
+        "sym_4062b1ea7799b897bf8a01c3",
+        "sym_73c40359d7c9b7851c50bf22",
+        "sym_828a07ef573f288310437f2a",
+        "sym_a7009248f95005221d93218f",
+        "sym_0ffdd7a255eefca014fb36e0",
+        "sym_50258e24ce2bc6de8e333504"
+      ],
+      "recommendation": "accept-source-only-classification",
+      "finding": "Accept supporting selectors/callbacks. DirectorScenes maps checkpoint ordinals; Lifetime returns the typed F16 state with admission overriding Phase to Initial. Roster selects the solo-recovery participant source; RetryType is a game-event command string, not a native phase.",
+      "evidence": [
+        "v2/internal/bap/checkpoint_definition.go:118-174",
+        "v2/internal/bap/activity_checkpoint_persistence.go:33-84",
+        "v2/internal/bap/selected_account_core.go:229-234",
+        "v2/internal/bap/mission_checkpoint_hooks.go:24-56",
+        "v2/internal/bap/checkpoint.go:358"
+      ]
+    },
+    {
+      "group": "checkpointDefinition",
+      "source_ids": [
+        "sym_ef27db2381a75c19400e5cff",
+        "sym_edd62f00b1af7ea9fb991d1e",
+        "sym_45caeaf0a2078c5e14138fc0",
+        "sym_17469ceb6095255896391a0d",
+        "sym_99728440a891a0850b0eb5bb",
+        "sym_6c0acc22b9b4b52ee713cdab"
+      ],
+      "recommendation": "accept-source-only-classification",
+      "finding": "Accept typed Scene/Admission and resource-key forwarding, callback/reset policy and managed-restriction policy. None is an independent native retry/reset enumeration; F34 restriction/timer and full load/lifetime children remain separate.",
+      "evidence": [
+        "v2/internal/bap/checkpoint_definition.go:22-45,150-174",
+        "v2/internal/bap/checkpoint_session.go:248-265,845,943-978"
+      ]
+    },
+    {
+      "group": "destinationStartupDefinition",
+      "source_ids": [
+        "sym_957002d44821a21bbdca0ad4",
+        "sym_77922c40917eaec12e3acaa5",
+        "sym_7a8f793a2b85d94c668abb4b",
+        "sym_9bdc4bbb2532883f87ab03de",
+        "sym_ce87561760d665580f10d647",
+        "sym_4f4e93d5e88fe3e6dc62cc70"
+      ],
+      "recommendation": "accept-source-only-classification",
+      "finding": "Accept exact typed-state assignments and authored cinematic selection. Playable.Index also derives F16.MapBubble through >>3; add that explicit case reference. No field meaning or admission policy is dynamically accepted here.",
+      "evidence": [
+        "v2/internal/bap/destination_startup.go:68-140,170-177"
+      ]
+    },
+    {
+      "group": "storyMissionState",
+      "source_ids": [
+        "sym_197a07c504828028e9c858ff",
+        "sym_9afc51c08cbd2646ba6b72ed",
+        "sym_cf1f15029572567a2a0b7710",
+        "sym_24d6cba9c7b1fe4073b2c336",
+        "sym_a5e24ed8b0171e37e6a90bce",
+        "sym_4e75bcaa9bb9659e263d74c4"
+      ],
+      "recommendation": "accept-source-only-classification",
+      "finding": "Accept server acknowledgement/replacement latches and retained client-request bookkeeping. Ready/Started are not F12 flags; RequestGeneration is retained world authority.Flags, and RequestState is the per-request/generation monotonic maximum.",
+      "evidence": [
+        "v2/internal/bap/story_generation.go:246-367,540-553",
+        "v2/internal/bap/generated_mission_binding.go:112-129",
+        "v2/internal/bap/selected_account_core.go:723-735",
+        "v2/internal/bap/activity_startup_publication.go:213-219"
+      ]
+    },
+    {
+      "group": "cityContinuation",
+      "source_ids": [
+        "sym_5b1bd6ff9e036baa874a6bed",
+        "sym_d1070babb3fdc528f0e96f9d",
+        "sym_c214eb37d0853e39961fe66a",
+        "sym_f0eb447aaf581fa2d24d6777",
+        "sym_e271342452cf1847cd611240"
+      ],
+      "recommendation": "accept-source-only-classification",
+      "finding": "Accept all five individually preserved internal enum branches (0..4). They select publication stages, not identically numbered native phases; cityUnload=4 writes native Phase8. cityNextScene additionally emits a full Goal and distinct event2938 payload.",
+      "evidence": [
+        "v2/internal/bap/city_publication.go:12-29,61-75,173-197,236-265"
+      ]
+    },
+    {
+      "group": "checkpointScenePolicy",
+      "source_ids": [
+        "sym_066482e18b627d6d154fc857",
+        "sym_dfbf31a03626bcd39b6336cd",
+        "sym_29ad1a5e26a09636182e8c17",
+        "sym_319041163ae50b7172618fed"
+      ],
+      "recommendation": "accept-source-only-classification",
+      "finding": "Accept Index/EntryPhaseIndex/SpawnPointName forwarding and Registry as sensor identity. Spawn override is conditional on a nonzero/non-empty hash; default-only observations cannot establish named-group placement.",
+      "evidence": [
+        "v2/internal/bap/checkpoint_definition.go:69-83",
+        "v2/internal/bap/checkpoint_control.go:15-61",
+        "v2/internal/bap/activity_checkpoint_persistence.go:76-84"
+      ]
+    },
+    {
+      "group": "checkpointWipePublication",
+      "source_ids": [
+        "sym_fb8b1a88cc952ae19b813100",
+        "sym_9ff8208392aa1d4096d57b04",
+        "sym_d435c33d11d284dd2dbb63cc",
+        "sym_2854e4a06e405015da38cc92"
+      ],
+      "recommendation": "accept-source-only-classification",
+      "finding": "Accept all four individually preserved internal enum branches (0..3). Countdown/Clear/ResetClear construct different F34/timer publications and receipt continuations; these are not F34, F16 or world-reset enum aliases.",
+      "evidence": [
+        "v2/internal/bap/checkpoint_session.go:63-66,248-265,943-978",
+        "v2/internal/bap/checkpoint.go:621-642",
+        "v2/internal/bap/mission_control_sensors.go:209-233"
+      ]
+    },
+    {
+      "group": "cityArrivalState",
+      "source_ids": [
+        "sym_782572de72c40655ed47566b",
+        "sym_496480b98b82697e6a297a38",
+        "sym_1d2d9feabbe82643495b0b8a",
+        "sym_7f0b46e0b7e5c203d6111ac3"
+      ],
+      "recommendation": "accept-source-only-classification",
+      "finding": "Accept whole typed Movies/Lifetime records, authored resource Keys and internal phase sequencing. Two movie slots and the internal Phase are not a native movie count/duration or interchangeable phase enum; all cinematic/lifetime child obligations remain open independently.",
+      "evidence": [
+        "v2/internal/bap/city_arrival.go:34-107",
+        "v2/internal/bap/city_publication.go:61-75,91-99,173-197"
+      ]
+    },
+    {
+      "group": "destinationStartup",
+      "source_ids": [
+        "sym_596739aad89d373db4c26ca2",
+        "sym_a767141b49abe00b063ac11c",
+        "sym_47c8c258e47d944ee1749fd8",
+        "sym_82ba61002dcfdf8b92031faa"
+      ],
+      "recommendation": "accept-source-only-classification",
+      "finding": "Accept nullable authored cinematic key, whole typed cinematic/lifetime records and exact Playable target forwarding. Nil follows the no-movie branch; existing Source/Team/Parameters and unknown-field obligations are not closed by Phase references.",
+      "evidence": [
+        "v2/internal/bap/destination_startup.go:97-140,144-177,187-225"
+      ]
+    },
+    {
+      "group": "packageSceneDefinition",
+      "source_ids": [
+        "sym_59b715128aa328c1ec549ee9",
+        "sym_6b72b1f5cedbe55d75ad6e2e",
+        "sym_4c04193e9d93147109de8103",
+        "sym_040e62323b17e5e8bd56868a"
+      ],
+      "recommendation": "accept-source-only-classification",
+      "finding": "Accept authored identity/selectors and private/public service-role policy. StateIndex is only the low three bits of full slice Index; MapBubble is the high component and also supplies F16.MapBubble in activity builders. StateHash remains a content identity join, not a serialized scalar; Public is not a native rendering visibility flag.",
+      "evidence": [
+        "v2/internal/bap/package_scene_catalog.go:62-69,203-210,309-315",
+        "v2/internal/bap/destination_sensors.go:15-24",
+        "v2/internal/bap/story_global_initialization.go:98-112",
+        "v2/internal/bap/authored_strike.go:167-176",
+        "v2/internal/bap/public_ambient_policy.go:58-79",
+        "v2/internal/bap/public_events.go:93-95",
+        "v2/internal/bap/mission_population_catalog.go:73",
+        "v2/internal/bap/public_world_state.go:276,329"
+      ]
+    },
+    {
+      "group": "ActivityAdmissionLayout",
+      "source_ids": [
+        "sym_1ededf283418b33553d8ab31",
+        "sym_0ca03cc7ce4be728ed3c1391",
+        "sym_1eeccf46a39f0828aaa95305"
+      ],
+      "recommendation": "accept-source-only-classification",
+      "finding": "Accept LifetimePhase as the existing native enum input; Registry/Lifetime are common sensor-key coordinates. Excluding this container does not exclude other layout children (player slots, first-player, scoreboard, timer, experience and gameplay-statistics choices) or their emitted authorities.",
+      "evidence": [
+        "v2/internal/bap/activity_admission.go:18-46,75-94,115-123",
+        "v2/internal/bap/destination_sensors.go:28-83"
+      ]
+    },
+    {
+      "group": "ActivityPhaseIncident",
+      "source_ids": [
+        "sym_a3e8c63276edf1ba96573d89",
+        "sym_7a77e9b4a54aad01ef721423"
+      ],
+      "recommendation": "retain-distinct-pending-wire-cases",
+      "finding": "Retain both exact wire cases as pending. ActivityIndex is signed16 XOR8000; PhaseHash is u32 in schema8080048e/event2938. Copying earlier activity/F16 values does not prove the event-specific native effect or merge their consumers.",
+      "evidence": [
+        "v2/internal/bap/activity_incident.go:21-54",
+        "v2/internal/bap/activity_phase_scene.go:95-108",
+        "v2/internal/bap/city_publication.go:239-265"
+      ]
+    },
+    {
+      "group": "checkpointEncounter",
+      "source_ids": [
+        "sym_526cd297ba60caff7bdac7fc",
+        "sym_e8a5dca24e22bd8058c22655"
+      ],
+      "recommendation": "accept-source-only-classification",
+      "finding": "Accept the typed scene wrapper and supported-phase-name eligibility list. Phases is a server content/policy list, not a native array, ordinal sequence or proof of universal encounter ordering.",
+      "evidence": [
+        "v2/internal/bap/checkpoint_definition.go:85-89,101-125,141-149"
+      ]
+    },
+    {
+      "group": "missionLoadContinuation",
+      "source_ids": [
+        "sym_86f0a8a8e902f91711a65497"
+      ],
+      "recommendation": "accept-source-only-classification",
+      "finding": "Accept full target forwarding into Membership.Goal and global insertion/spawn pair. Preparation also fixes GoalPhase2; add that explicit reference. Unknown00 remains part of the full target byte even though its visual meaning is unresolved.",
+      "evidence": [
+        "v2/internal/bap/mission_load.go:13-43"
+      ]
+    },
+    {
+      "group": "publicMissionAuthorityPublication",
+      "source_ids": [
+        "sym_36c6fb2731c8aa890ad3d2b6"
+      ],
+      "recommendation": "accept-source-only-classification",
+      "finding": "Accept retained initialized Current.Index as publication ownership identity. Guarded scene/world/admission equality controls cache commitment; this is not another load target or placement scalar.",
+      "evidence": [
+        "v2/internal/bap/public_mission_authority.go:67-130,133-146"
+      ]
+    },
+    {
+      "group": "SensorStreamHeader",
+      "source_ids": [
+        "sym_01ae45533c556106cc39e07e"
+      ],
+      "recommendation": "retain-distinct-pending-wire-cases",
+      "finding": "Retain Sequence as a distinct pending u32 wire case. Current source advances a 100ms simulation clock and reserves command ticks, including ownership-only rows; this does not establish all native visual timing uses or merge WorldServerTime/F17 references.",
+      "evidence": [
+        "v2/internal/bap/sensor_stream_header.go:5-10,54-55,84-85",
+        "v2/internal/bap/bubble_sensors.go:39-53,83-98",
+        "v2/internal/bap/bubble_sensor_map.go:58-60,81-88"
+      ]
+    },
+    {
+      "group": "ActivityHostRequestPrefix",
+      "source_ids": [
+        "sym_a47ceb87b73bbdb2a690e0e2"
+      ],
+      "recommendation": "accept-source-only-classification",
+      "finding": "Accept nested descriptor parse/retention as a typed wrapper only. All five descriptor fields are retained independently; native host-request encoding/lease checks remain distinct from outgoing global-state consumer behavior.",
+      "evidence": [
+        "v2/internal/bap/service_select_request.go:24-29,64-68",
+        "v2/internal/bap/activity_service_lease.go:37-59",
+        "v2/internal/bap/activity_checkpoint_persistence.go:33-84"
+      ]
+    }
+  ],
+  "forwarding_supplements": [
+    {
+      "source_id": "sym_7a8f793a2b85d94c668abb4b",
+      "symbol": "destinationStartupDefinition.Playable",
+      "add_semantic_case_ids": [
+        "ENV.FIELD.ActivityLifetimeState.MapBubble"
+      ],
+      "transform": "newConfiguredDestinationStartup sets lifetime.MapBubble = definition.Playable.Index >> 3, alongside copying the full Playable tuple.",
+      "source": "v2/internal/bap/destination_startup.go:96",
+      "limit": "Derived source association only; no new visible MapBubble result."
+    },
+    {
+      "source_id": "sym_86f0a8a8e902f91711a65497",
+      "symbol": "missionLoadContinuation.target",
+      "add_semantic_case_ids": [
+        "ENV.FIELD.MembershipLoadState.GoalPhase"
+      ],
+      "transform": "Initial finish preparation assigns GoalPhase=2 and Goal=target, then global InsertionPoint/SpawnHash=target.Index/Hash.",
+      "source": "v2/internal/bap/mission_load.go:32-34",
+      "limit": "Fixed companion control is distinct from the target fields; source association only."
+    },
+    {
+      "source_id": "sym_d1070babb3fdc528f0e96f9d",
+      "symbol": "cityContinuation.cityNextScene",
+      "add_semantic_case_ids": [
+        "ENV.FIELD.MembershipLoadState.Goal",
+        "ENV.FIELD.ActivityPhaseIncident.ActivityIndex",
+        "ENV.FIELD.ActivityPhaseIncident.PhaseHash"
+      ],
+      "transform": "prepareCityPhaseAnnouncement constructs the next full Goal at phase1 and event2938 with the selected activity index/next lifetime phase hash.",
+      "source": "v2/internal/bap/city_publication.go:239-265",
+      "limit": "Distinct event child meanings remain the two explicit not-run wire cases; no equivalence to F16/global consumers."
+    }
+  ],
+  "child_obligation_guard": {
+    "interpretation": "Proposal semantic_case_ids lists are representative source links, not exhaustive child closure. A container/selector exclusion never changes a child source-ID disposition or a native result.",
+    "canonical_children": [
+      {
+        "id": "ENV.FIELD.WorldLoadReference.Unknown00",
+        "type": "WorldLoadReference",
+        "field": "Unknown00",
+        "ast_id": "sym_f959ad84c6273f9554d93c18",
+        "disposition": "no-semantic-name"
+      },
+      {
+        "id": "ENV.FIELD.WorldLoadReference.Index",
+        "type": "WorldLoadReference",
+        "field": "Index",
+        "ast_id": "sym_7736ba6645a9c05afc8a82b4",
+        "disposition": "visual-candidate"
+      },
+      {
+        "id": "ENV.FIELD.WorldLoadReference.Hash",
+        "type": "WorldLoadReference",
+        "field": "Hash",
+        "ast_id": "sym_fc5f5cb3a2c4bf23ea2089e1",
+        "disposition": "visual-candidate"
+      },
+      {
+        "id": "ENV.FIELD.ActivityLifetimeState.Phase",
+        "type": "ActivityLifetimeState",
+        "field": "Phase",
+        "ast_id": "sym_9f22cca9e5b904af826f73cd",
+        "disposition": "visual-candidate"
+      },
+      {
+        "id": "ENV.FIELD.ActivityLifetimeState.Unknown01",
+        "type": "ActivityLifetimeState",
+        "field": "Unknown01",
+        "ast_id": "sym_827d436f3bae727a2dacfc8c",
+        "disposition": "no-semantic-name"
+      },
+      {
+        "id": "ENV.FIELD.ActivityLifetimeState.Unknown02",
+        "type": "ActivityLifetimeState",
+        "field": "Unknown02",
+        "ast_id": "sym_855c176c5fc18875944bba7a",
+        "disposition": "no-semantic-name"
+      },
+      {
+        "id": "ENV.FIELD.ActivityLifetimeState.PhaseIndex",
+        "type": "ActivityLifetimeState",
+        "field": "PhaseIndex",
+        "ast_id": "sym_e4e375dda2f7963e625dbf65",
+        "disposition": "visual-candidate"
+      },
+      {
+        "id": "ENV.FIELD.ActivityLifetimeState.PhaseHash",
+        "type": "ActivityLifetimeState",
+        "field": "PhaseHash",
+        "ast_id": "sym_5a750d33d5acfdb07d265819",
+        "disposition": "visual-candidate"
+      },
+      {
+        "id": "ENV.FIELD.ActivityLifetimeState.MapBubble",
+        "type": "ActivityLifetimeState",
+        "field": "MapBubble",
+        "ast_id": "sym_4ab90e2da6aa1d8a5218cb9e",
+        "disposition": "visual-candidate"
+      },
+      {
+        "id": "ENV.FIELD.ActivityLifetimeState.Parameters",
+        "type": "ActivityLifetimeState",
+        "field": "Parameters",
+        "ast_id": "sym_bbd9b7a6d211d42d931d7788",
+        "disposition": "visual-candidate"
+      },
+      {
+        "id": "ENV.FIELD.ActivityLifetimeState.Unknown4C4",
+        "type": "ActivityLifetimeState",
+        "field": "Unknown4C4",
+        "ast_id": "sym_bb8c9449e4283a947dc7dbbc",
+        "disposition": "no-semantic-name"
+      },
+      {
+        "id": "ENV.FIELD.ActivityLifetimeState.SpawnOverrideSlice",
+        "type": "ActivityLifetimeState",
+        "field": "SpawnOverrideSlice",
+        "ast_id": "sym_3f61b0d3b373e06869d07ac6",
+        "disposition": "visual-candidate"
+      },
+      {
+        "id": "ENV.FIELD.ActivityLifetimeState.SpawnPointName",
+        "type": "ActivityLifetimeState",
+        "field": "SpawnPointName",
+        "ast_id": "sym_1a1a2fbc002a4d14e881091a",
+        "disposition": "visual-candidate"
+      },
+      {
+        "id": "ENV.FIELD.ActivityLifetimeState.Unknown4D0",
+        "type": "ActivityLifetimeState",
+        "field": "Unknown4D0",
+        "ast_id": "sym_29857bac62afa0996f74e2f6",
+        "disposition": "no-semantic-name"
+      },
+      {
+        "id": "ENV.FIELD.ActivityLifetimeState.Unknown4D4",
+        "type": "ActivityLifetimeState",
+        "field": "Unknown4D4",
+        "ast_id": "sym_04a91b58948ee8ab1991f603",
+        "disposition": "no-semantic-name"
+      },
+      {
+        "id": "ENV.FIELD.ActivityLifetimeState.Unknown4D8",
+        "type": "ActivityLifetimeState",
+        "field": "Unknown4D8",
+        "ast_id": "sym_fccb7edef0611c275e1e845e",
+        "disposition": "no-semantic-name"
+      },
+      {
+        "id": "ENV.FIELD.ActivityLifetimeState.Source",
+        "type": "ActivityLifetimeState",
+        "field": "Source",
+        "ast_id": "sym_626731a8b515b9f97106f3e4",
+        "disposition": "visual-candidate"
+      },
+      {
+        "id": "ENV.FIELD.ActivityLifetimeState.Unknown4E4",
+        "type": "ActivityLifetimeState",
+        "field": "Unknown4E4",
+        "ast_id": "sym_15656ceae7b286d7ceca24c9",
+        "disposition": "no-semantic-name"
+      },
+      {
+        "id": "ENV.FIELD.ActivityLifetimeState.Unknown4E8",
+        "type": "ActivityLifetimeState",
+        "field": "Unknown4E8",
+        "ast_id": "sym_24a38164b1301154e0d78d8c",
+        "disposition": "no-semantic-name"
+      },
+      {
+        "id": "ENV.FIELD.CinematicSensorState.Unknown00",
+        "type": "CinematicSensorState",
+        "field": "Unknown00",
+        "ast_id": "sym_d948757fb9df7e36c986a73a",
+        "disposition": "specific-consumer-claim"
+      },
+      {
+        "id": "ENV.FIELD.CinematicSensorState.Phase",
+        "type": "CinematicSensorState",
+        "field": "Phase",
+        "ast_id": "sym_af98ef02db303ee152b98662",
+        "disposition": "visual-candidate"
+      },
+      {
+        "id": "ENV.FIELD.CinematicSensorState.Unknown08",
+        "type": "CinematicSensorState",
+        "field": "Unknown08",
+        "ast_id": "sym_26cf74f1230175a765f73203",
+        "disposition": "no-semantic-name"
+      },
+      {
+        "id": "ENV.FIELD.CinematicSensorState.Unknown09",
+        "type": "CinematicSensorState",
+        "field": "Unknown09",
+        "ast_id": "sym_accdf1521d5e9798fbfe6dcc",
+        "disposition": "no-semantic-name"
+      },
+      {
+        "id": "ENV.FIELD.CinematicSensorState.Source",
+        "type": "CinematicSensorState",
+        "field": "Source",
+        "ast_id": "sym_329a79ba833ad715389e22a7",
+        "disposition": "visual-candidate"
+      },
+      {
+        "id": "ENV.FIELD.CinematicSensorState.Team",
+        "type": "CinematicSensorState",
+        "field": "Team",
+        "ast_id": "sym_43fe0e17b9785c772e38f6ef",
+        "disposition": "visual-candidate"
+      },
+      {
+        "id": "ENV.FIELD.CinematicSensorState.Unknown18",
+        "type": "CinematicSensorState",
+        "field": "Unknown18",
+        "ast_id": "sym_b3af391efc1ea5f19e278dac",
+        "disposition": "no-semantic-name"
+      },
+      {
+        "id": "ENV.FIELD.CinematicSensorState.Unknown9C",
+        "type": "CinematicSensorState",
+        "field": "Unknown9C",
+        "ast_id": "sym_ed15d924ba1139557c2400ab",
+        "disposition": "no-semantic-name"
+      },
+      {
+        "id": "ENV.FIELD.CinematicSensorState.UnknownD0",
+        "type": "CinematicSensorState",
+        "field": "UnknownD0",
+        "ast_id": "sym_cab38f76af9ecc1332e14324",
+        "disposition": "no-semantic-name"
+      }
+    ],
+    "other_retained_children": [
+      "ActivityAdmissionLayout.PlayerSlots/FirstPlayer/Scoreboard/Timer/ExperienceIndex/Experience/HasGameplayStatistics remain separate source obligations.",
+      "checkpointDefinition.Wipe and wipe-publication branches retain HardWipeState.RespawnRestricted and ActivityTimerState children, plus named unknown-slot interpretations where separately claimed.",
+      "cityCountdown also stages the derived F17 timer via guardian_startup_publication.go:188-197 and mission_publication_stages.go:216-230; native timer-child meanings are not established by internal enum=3."
+    ]
+  },
+  "coordination": {
+    "environment_owner_concurred": true,
+    "owner_clarification": "The 31 files and 61 proposals are stable; three forwarding supplements are appropriate. Case-ID lists were representative, not exhaustive child acceptance.",
+    "separate_unmodified_work": "Existing launch-source reconciliation handles the ActivityTimerState comment and verifier-window correction; neither is a new result of this review."
+  },
+  "limits": [
+    "No emulator/server, package extraction, Ghidra/decompiler query, screenshot rereview or new experiment.",
+    "No mission/checkpoint correctness or generic publication-policy verification.",
+    "No individual content-ID validation is inferred from selector/container association.",
+    "All nine internal enum values remain individually inventoried as internal branches; none is promoted to a native phase enum.",
+    "Root integrates decisions; owner proposals and accepted ledgers were not edited."
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "scope": "Exact static provider/import forwarding to qualified native identity meanings; import operation and provider API fetch not dynamically exercised",
+  "mappings": [
+    {
+      "case_id": "identity.import.class",
+      "field": "identity.CharacterBase.ClassType",
+      "map": {
+        "0": "titan",
+        "1": "hunter",
+        "2": "warlock"
+      },
+      "sink": "db.CreateCharacterInput.Class \u2192 stored Class \u2192 qualified native playable-class codes",
+      "range": "outside0..2 rejected before transaction",
+      "native_evidence": "identity-code-forwarding-proof.json + allthree accepted enum correspondences"
+    },
+    {
+      "case_id": "identity.import.racehash",
+      "field": "identity.CharacterBase.RaceHash",
+      "map": "investment.RaceByHash iterates RaceHuman..RaceExo and matches each enum.Hash(); returned enum.String enters stored Race",
+      "fallback": "hash0 normalizes human; unknown nonzero hash rejected",
+      "native_evidence": "Three accepted native race names/codes; individual hashes are content references, separately inventoried",
+      "RaceType": "Retained provider provenance; not used to choose imported native race"
+    },
+    {
+      "case_id": "identity.import.gender",
+      "field": "identity.CharacterBase.GenderType",
+      "map": "value equal GenderFeminine(1) \u2192 feminine; every other value normalizes masculine",
+      "native_evidence": "Accepted native0/1 masculine/feminine correspondence",
+      "limit": "No claim that unsupported provider values semantically mean masculine; this is normalization behavior"
+    },
+    {
+      "case_id": "identity.light",
+      "field": "identity.CharacterBase.PowerLevel",
+      "map": "min(providerPowerLevel,MaxLightTakenKing335) co-writes imported characters.light and characters.power",
+      "sink": "Native displays use stored Light; Power has no separate display reader",
+      "native_evidence": "light-roster/receipt.json; import route,335clamp and provider input units remain source-only"
+    }
+  ],
+  "anchors": [
+    {
+      "file": "v2/internal/db/import.go",
+      "line": 41,
+      "match": "c.Base.ClassType < 0",
+      "sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab"
+    },
+    {
+      "file": "v2/internal/db/import.go",
+      "line": 89,
+      "match": "raceCode, knownRace := investment.RaceByHash",
+      "sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab"
+    },
+    {
+      "file": "v2/internal/db/import.go",
+      "line": 101,
+      "match": "c.Base.GenderType == int",
+      "sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab"
+    },
+    {
+      "file": "v2/internal/db/import.go",
+      "line": 108,
+      "match": "Class: []string",
+      "sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab"
+    },
+    {
+      "file": "v2/internal/db/import.go",
+      "line": 113,
+      "match": "light := min(c.Base.PowerLevel",
+      "sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab"
+    },
+    {
+      "file": "v2/internal/investment/character.go",
+      "line": 117,
+      "match": "func RaceByHash",
+      "sha256": "0da1860e93ccb8ead2055f71d921f6676467c8b27242ca52638f74a33aff4444"
+    }
+  ],
+  "limits": [
+    "Static alias proof preserves the exact transform and normalized/rejected inputs.",
+    "No blanket P2/public/peer importer functionality or all-provider compatibility claim.",
+    "No additional native trial was run for forwarding spellings."
+  ]
+}

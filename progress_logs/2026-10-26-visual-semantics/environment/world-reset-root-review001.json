@@ -1,0 +1,108 @@
+{
+  "review_number": 246,
+  "created_utc": "2026-10-29T14:48:17.106504+00:00",
+  "decision": "accept-scoped-observational-feedback-association",
+  "review": {
+    "reviewer": "root",
+    "lane": "environment",
+    "review_id": "root-environment-world-reset001",
+    "case_ids": [
+      "environment::ENV.FIELD.WorldResetState.Phase"
+    ],
+    "covered_source_ids": [
+      "sym_5262748384d26aa80b95d471"
+    ],
+    "status": "verified-observational",
+    "acceptance_scope": "WorldResetState.Phase is client checkpoint-reset feedback associated with actual wipe and scene/player reconstruction. An ordinary enemy-caused Refinery death produced same-operation phases2/3/4/0 and corresponding server acknowledgements, followed by a newly owned, responsive player at the checkpoint. This verifies the feedback role, not an isolated phase setter or per-value visual meaning.",
+    "independent_review": [
+      "Root downloaded, rehashed and viewed all four original video-derived transition frames and the post-input original: actual Fallen damage, Guardian Down0:02, Restarting From Last Checkpoint, rebuilt Refinery/Hack Mesh Generator and responsive first-person return.",
+      "Independent pristine-native decoding fully consumes38 C15,44 S0B and231 F12 records with padding/sense-wrapper checks. Reset frames1194/1213/1224/1228 have the same connection1, service token, Unknown01=1 and StartTick6996; phases2/3/4/0 are echoed in ordered membership responses.",
+      "Four complete identity anchors and21 owned F12 reports bind the operation to the same character. Native living-owner guards requalify the new player rather than adopting the old pointer: owner1945862870 changes to1895530506. Ordinary0.4-second stick input then moves the reconstructed player0.333444m, with ticks8449 to8463.",
+      "The source planner consumes this feedback through historical Extra aliases to coordinate withdrawal, player readiness, retry and completion. Separate MembershipLoadState.Phase is server control. Seven exact codec/planner/session/transport files match current source; the serving binary is disclosed frozenv5, not current main.",
+      "The disposable fixture changes only the owned RPCN display name. Known guarded travel hops reached the encounter; actual Ghost interaction and enemy damage produced the wipe. No health assist, synthetic death/counter, reset-phase injection or private publication was used.",
+      "Native, sampler, recorder and owned server were stopped; the borrowed71-file profile and original launchers remain unchanged. The client container exit137 followed Docker shutdown after the native game had already stopped cleanly."
+    ],
+    "not_claimed": [
+      "No isolated phase causality, numeric phase display meanings, phase1 emission, timer units or sibling/alias promotion.",
+      "No exact instantaneous video/pixel-to-packet latency; recorded PTS wall mapping is approximate.",
+      "No blanket frozen-binary/current-main equivalence, mission completion, rewards or whole-strike validation.",
+      "No correction or acceptance of the death-background renderer artifact or persistent LevelUp banner.",
+      "Prior ordinary personal-respawn reset-child absence remains valid for that distinct lifecycle path."
+    ],
+    "evidence": [
+      "environment/world-reset-root-review001.json",
+      "infrastructure/world-reset001-completed-run-independent-review001.json",
+      "environment/world-reset-observation001.json",
+      "environment/world-reset-production-scope-review002.json"
+    ]
+  },
+  "independent_review_sha256": "b9b9cc04df98e41068d1e8cb3c190184a4d68caa6badd19c27cc7ff72379322d",
+  "proposal_sha256": "b7a03f29ef24655cd6cd670208608c00dfbfaa2d32d11eca35f729fbacc4a352",
+  "root_viewed_originals": {
+    "transition_frames": [
+      {
+        "frame_index_zero_based": 2910,
+        "pts": 291.0,
+        "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/world-reset001/runtime001/derived/transition-frames/frame-01.png",
+        "bytes": 450722,
+        "sha256": "8513288990cc6d2e2e6efe374662bdfa4b6512869e186c4b29c9cacc4225a9b6",
+        "rough_wall_unix": 1793283488.2226145
+      },
+      {
+        "frame_index_zero_based": 2948,
+        "pts": 294.8,
+        "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/world-reset001/runtime001/derived/transition-frames/frame-02.png",
+        "bytes": 298745,
+        "sha256": "1e6d730792c151140e3d405ff61b5d6201c773422419d959bade5acba03ede0f",
+        "rough_wall_unix": 1793283492.0226145
+      },
+      {
+        "frame_index_zero_based": 2980,
+        "pts": 298.0,
+        "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/world-reset001/runtime001/derived/transition-frames/frame-03.png",
+        "bytes": 185100,
+        "sha256": "77b6e9f06a1235d3dcbc2c3047087a589a75ad1a715806e702a3cb155f65f3f1",
+        "rough_wall_unix": 1793283495.2226145
+      },
+      {
+        "frame_index_zero_based": 3030,
+        "pts": 303.0,
+        "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/world-reset001/runtime001/derived/transition-frames/frame-04.png",
+        "bytes": 354576,
+        "sha256": "d8815bc956f3bcc94306fa77013b8d1ecb4c7406e7fb86eb38a33615a33eedd0",
+        "rough_wall_unix": 1793283500.2226145
+      }
+    ],
+    "viewed": "All4 untouched PNGs individually viewed: actual Fallen damage/mesh0of3, GUARDIAN DOWN0:02, THE DARKNESS CONSUMED YOU/Restarting From Last Checkpoint, rebuilt Refinery/HACK MESH GENERATOR.",
+    "responsive_original": "evidence/client/reconstructed-responsive.png",
+    "responsive_sha256": "bec5a249b219b10a3024e4303908bd692ecdc1213b2d42ee2edf1132130adad8",
+    "post_input": "evidence/client/post-reset-input-proof.json",
+    "post_input_sha256": "bb0c32b06d8d275d47ad4859e20e3f71bae32cef647420ec6a1179a1c5bcdd45",
+    "movement_m": 0.33344407600238973,
+    "input_wall": [
+      1793283542.3831449,
+      1793283542.851155
+    ],
+    "clock_ticks": [
+      8449,
+      8463
+    ],
+    "timing_limit": "Exact original decoded frame indices/PTS verified with ffprobe. Wall mapping uses recorder Popen bracket; no exact instantaneous pixel/feedback-phase latency claimed. Persistent lower LevelUp banner and death-background renderer corruption retained; readable major lifecycle cues remain visible."
+  },
+  "original_manifest": {
+    "manifest": "sealed-manifest001.json",
+    "manifest_sha256": "e5bc1f9256ee975f19a7e63abb9ebaf7a8d1116018851ae4befa640511a414a3",
+    "file_count": 88,
+    "total_bytes": 119588954,
+    "owner_copy_hash_verified": true,
+    "trace": "evidence/server/traces/decrypted_bap.jsonl",
+    "trace_sha256": "6643f4365bfde57e999df191c95fd7da732e557569d3a43db2e1fbd07305ffa2",
+    "trace_bytes": 1001997,
+    "video": "evidence/client/reset-original.mkv",
+    "video_sha256": "3afdf60a89e257546486e2a7232d15c49646f67a7ff9848f56f6ec1907fa795a",
+    "video_bytes": 64897314,
+    "video_duration_seconds": 388.7,
+    "video_format": "1280x720 original x11grab10fps H264; no audio"
+  },
+  "prior_results_preserved": true
+}

@@ -1,0 +1,273 @@
+{
+  "id": "actors.type38_structural_contract_execution001",
+  "status": "executed_and_independently_decoded_for_root_review",
+  "source_mutations": false,
+  "runtime_access": false,
+  "actual_execution": "type38-execution001.json",
+  "actual_output": "type38-actual-records001.jsonl",
+  "independent_native_decode": "type38-native-decode001.json",
+  "native_source": "type38-native-source001.json",
+  "helper": "type38-contract-witness001_test.go.txt",
+  "decoder": "decode_type38_contract001.py",
+  "result": {
+    "complete_native_decodes": 32,
+    "key_value_cross_product": 30,
+    "distinct_key_formats": 10,
+    "distinct_value_formats": 3,
+    "additional_quantized_codes": [
+      0,
+      2047
+    ],
+    "production_rejections_checked": 6,
+    "whole_actor_record_checks": "Generation 3, Enabled true, command revision 9 / cursor 2, sole present entry, no route/passengers/transform/sensed state, exact final extent and zero padding."
+  },
+  "proposed_scope": "Resolve only the structural format portions of the 13 existing owner enum rows and the five supporting source roles. This is an actual production-writer execution plus native descriptor consumer contract, not a client runtime or visual behavior experiment. Do not count the 13 formats as 13 independent gameplay actions.",
+  "enum_rows": [
+    {
+      "case_id": "enum.ActorCommandKeySchema.0",
+      "owner_pointer": "actors/inventory.json#/enums/6/values/0",
+      "namespace": "native zero-based tagged key selector; wire is selector+1",
+      "native_index": 0,
+      "wire_selector": 1,
+      "schema": "80800547",
+      "label": "ActorReferenceCommand",
+      "verified_scope": "Named format selects this native payload schema and preserves the tested literal body fields.",
+      "remaining_obligations": [
+        "No additional visual action meaning is proposed for this structural format label."
+      ],
+      "scope_classification": "supporting_structural_contract"
+    },
+    {
+      "case_id": "enum.ActorCommandKeySchema.1",
+      "owner_pointer": "actors/inventory.json#/enums/6/values/1",
+      "namespace": "native zero-based tagged key selector; wire is selector+1",
+      "native_index": 1,
+      "wire_selector": 2,
+      "schema": "8080047d",
+      "label": "ActorHashCommand",
+      "verified_scope": "Named format selects this native payload schema and preserves the tested literal body fields.",
+      "remaining_obligations": [
+        "No additional visual action meaning is proposed for this structural format label."
+      ],
+      "scope_classification": "supporting_structural_contract"
+    },
+    {
+      "case_id": "enum.ActorCommandKeySchema.2",
+      "owner_pointer": "actors/inventory.json#/enums/6/values/2",
+      "namespace": "native zero-based tagged key selector; wire is selector+1",
+      "native_index": 2,
+      "wire_selector": 3,
+      "schema": "80800716",
+      "label": "ActorRealCommand",
+      "verified_scope": "Named format selects this native payload schema and preserves the tested literal body fields.",
+      "remaining_obligations": [
+        "No additional visual action meaning is proposed for this structural format label."
+      ],
+      "scope_classification": "supporting_structural_contract"
+    },
+    {
+      "case_id": "enum.ActorCommandKeySchema.3",
+      "owner_pointer": "actors/inventory.json#/enums/6/values/3",
+      "namespace": "native zero-based tagged key selector; wire is selector+1",
+      "native_index": 3,
+      "wire_selector": 4,
+      "schema": "8080040b",
+      "label": "ActorReferenceCommand",
+      "verified_scope": "Named format selects this native payload schema and preserves the tested literal body fields.",
+      "remaining_obligations": [
+        "No additional visual action meaning is proposed for this structural format label."
+      ],
+      "scope_classification": "supporting_structural_contract"
+    },
+    {
+      "case_id": "enum.ActorCommandKeySchema.4",
+      "owner_pointer": "actors/inventory.json#/enums/6/values/4",
+      "namespace": "native zero-based tagged key selector; wire is selector+1",
+      "native_index": 4,
+      "wire_selector": 5,
+      "schema": "80800842",
+      "label": "ActorEmptyCommand",
+      "verified_scope": "Named format selects this native payload schema and preserves the tested literal body fields.",
+      "remaining_obligations": [
+        "No additional visual action meaning is proposed for this structural format label."
+      ],
+      "scope_classification": "supporting_structural_contract"
+    },
+    {
+      "case_id": "enum.ActorCommandKeySchema.5",
+      "owner_pointer": "actors/inventory.json#/enums/6/values/5",
+      "namespace": "native zero-based tagged key selector; wire is selector+1",
+      "native_index": 5,
+      "wire_selector": 6,
+      "schema": "80800335",
+      "label": "ActorPairCommand",
+      "verified_scope": "Named format selects this native payload schema and preserves the tested literal body fields.",
+      "remaining_obligations": [
+        "No additional visual action meaning is proposed for this structural format label."
+      ],
+      "scope_classification": "supporting_structural_contract"
+    },
+    {
+      "case_id": "enum.ActorCommandKeySchema.6",
+      "owner_pointer": "actors/inventory.json#/enums/6/values/6",
+      "namespace": "native zero-based tagged key selector; wire is selector+1",
+      "native_index": 6,
+      "wire_selector": 7,
+      "schema": "8080079f",
+      "label": "ActorToggleCommand",
+      "verified_scope": "Named format selects this native payload schema and preserves the tested literal body fields.",
+      "remaining_obligations": [
+        "Actual named AI input enable/disable behavior; this witness tests only the Toggle payload format."
+      ],
+      "scope_classification": "supporting_structural_contract"
+    },
+    {
+      "case_id": "enum.ActorCommandKeySchema.7",
+      "owner_pointer": "actors/inventory.json#/enums/6/values/7",
+      "namespace": "native zero-based tagged key selector; wire is selector+1",
+      "native_index": 7,
+      "wire_selector": 8,
+      "schema": "8080051e",
+      "label": "ActorArgumentCommand",
+      "verified_scope": "Named format selects this native payload schema and preserves the tested literal body fields.",
+      "remaining_obligations": [
+        "Actual named expression-input writes; this witness tests only the Argument payload format."
+      ],
+      "scope_classification": "supporting_structural_contract"
+    },
+    {
+      "case_id": "enum.ActorCommandKeySchema.8",
+      "owner_pointer": "actors/inventory.json#/enums/6/values/8",
+      "namespace": "native zero-based tagged key selector; wire is selector+1",
+      "native_index": 8,
+      "wire_selector": 9,
+      "schema": "80800661",
+      "label": "ActorReferenceCommand",
+      "verified_scope": "Named format selects this native payload schema and preserves the tested literal body fields.",
+      "remaining_obligations": [
+        "No additional visual action meaning is proposed for this structural format label."
+      ],
+      "scope_classification": "supporting_structural_contract"
+    },
+    {
+      "case_id": "enum.ActorCommandKeySchema.9",
+      "owner_pointer": "actors/inventory.json#/enums/6/values/9",
+      "namespace": "native zero-based tagged key selector; wire is selector+1",
+      "native_index": 9,
+      "wire_selector": 10,
+      "schema": "808008d3",
+      "label": "ActorPerformanceCommand",
+      "verified_scope": "Named format selects this native payload schema and preserves the tested literal body fields.",
+      "remaining_obligations": [
+        "Actual action/category/task interpretation and receiver behavior; this witness tests only the Performance payload format."
+      ],
+      "scope_classification": "supporting_structural_contract"
+    },
+    {
+      "case_id": "enum.ActorCommandValueSchema.0",
+      "owner_pointer": "actors/inventory.json#/enums/7/values/0",
+      "namespace": "native zero-based tagged value selector; wire is selector+1",
+      "native_index": 0,
+      "wire_selector": 1,
+      "schema": "808007b3",
+      "label": "ActorEmptyValue",
+      "verified_scope": "Named format selects this native payload schema and preserves the tested literal body fields.",
+      "remaining_obligations": [
+        "No additional visual action meaning is proposed for this structural format label."
+      ],
+      "scope_classification": "supporting_structural_contract"
+    },
+    {
+      "case_id": "enum.ActorCommandValueSchema.1",
+      "owner_pointer": "actors/inventory.json#/enums/7/values/1",
+      "namespace": "native zero-based tagged value selector; wire is selector+1",
+      "native_index": 1,
+      "wire_selector": 2,
+      "schema": "80800453",
+      "label": "ActorEmptyValue",
+      "verified_scope": "Named format selects this native payload schema and preserves the tested literal body fields.",
+      "remaining_obligations": [
+        "No additional visual action meaning is proposed for this structural format label."
+      ],
+      "scope_classification": "supporting_structural_contract"
+    },
+    {
+      "case_id": "enum.ActorCommandValueSchema.2",
+      "owner_pointer": "actors/inventory.json#/enums/7/values/2",
+      "namespace": "native zero-based tagged value selector; wire is selector+1",
+      "native_index": 2,
+      "wire_selector": 3,
+      "schema": "8080046b",
+      "label": "ActorQuantizedValue",
+      "verified_scope": "Named format selects this native payload schema and preserves the tested literal body fields.",
+      "remaining_obligations": [
+        "No additional visual action meaning is proposed for this structural format label."
+      ],
+      "scope_classification": "supporting_structural_contract"
+    }
+  ],
+  "supporting_source_roles": [
+    {
+      "source_id": "sym_cbf2e59d517f6e0ff6e3e163",
+      "case_id": "actors::go.bap.ActorCommand.Key",
+      "verified_scope": "One independently selected native key variant, with its exact body schema and literals.",
+      "strength": "supporting_structural_contract",
+      "remaining_obligations": "No gameplay, visual, policy or target-resolution meaning follows from this format witness."
+    },
+    {
+      "source_id": "sym_97ecd29a393574aff3af7f12",
+      "case_id": "actors::go.bap.ActorCommand.Value",
+      "verified_scope": "One independently selected native value variant, read after the selected key body.",
+      "strength": "supporting_structural_contract",
+      "remaining_obligations": "No gameplay, visual, policy or target-resolution meaning follows from this format witness."
+    },
+    {
+      "source_id": "sym_6f4e6b8a86447f7a5b08c322",
+      "case_id": "actors::go.bap.ActorReferenceCommand.Schema",
+      "verified_scope": "Selects exactly the tested reference formats 80800547, 8080040b or 80800661; 8080040b adds its distinct bit.",
+      "strength": "supporting_structural_contract",
+      "remaining_obligations": "No gameplay, visual, policy or target-resolution meaning follows from this format witness."
+    },
+    {
+      "source_id": "sym_514668046b5bb6db995acf59",
+      "case_id": "actors::go.bap.ActorEmptyValue.Schema",
+      "verified_scope": "Selects either distinct empty value schema, despite both having zero payload bits.",
+      "strength": "supporting_structural_contract",
+      "remaining_obligations": "No gameplay, visual, policy or target-resolution meaning follows from this format witness."
+    },
+    {
+      "source_id": "sym_4a5f8da94ad508ebe487a759",
+      "case_id": "actors::go.bap.ActorQuantizedValue.Code",
+      "verified_scope": "Carries the raw 11-bit code; actual executions cover 0,1023,2047 and refuse 2048. No visible units or dequantized semantic range claimed.",
+      "strength": "supporting_structural_contract",
+      "remaining_obligations": "No gameplay, visual, policy or target-resolution meaning follows from this format witness."
+    }
+  ],
+  "retained_but_not_promoted": [
+    {
+      "source_id": "sym_6a5521eb610c0b8ecba01313",
+      "field": "ActorReferenceCommand.Reference",
+      "scope": "The synthetic tuple Registry 10203040 / Family 2 / Index -7 is carried exactly at native payload+0 in all three reference formats. Resolving a valid authored target and observing its action remains separate."
+    },
+    {
+      "source_id": "sym_496b1fb660f1294fd5f27dc2",
+      "field": "ActorPerformanceCommand.Reference",
+      "scope": "The same tuple is carried exactly at native payload+0c. Actual query/transform and action consumer qualification remains separate."
+    }
+  ],
+  "not_claimed": [
+    "No actor action, AI toggle effect, expression-input effect, animation or Performance task meaning.",
+    "No actual source publication, native client application, target resolution or new visual trial.",
+    "No command revision/cursor replay, inactive slot retention or cohort/hold/reset behavior is requalified.",
+    "No gameplay meaning for opaque fields, hash values, quantized units or the synthetic reference tuple.",
+    "No source/field rename, owner inventory edit, ledger promotion or production change."
+  ],
+  "artifacts_sha256": {
+    "type38-contract-witness001_test.go.txt": "3d06abe5022283e74663e3353e7a60c0a21b5f53406df91b283d2ea3e202cbc5",
+    "type38-actual-records001.jsonl": "631cf8ef3267a72c81ac4a055d1aecd1a2c043524dc8551c150d1c29cfca220f",
+    "type38-execution001.json": "5b9f1a9dba1e62b367134c843851fd7b8ac093ec2c05e2c8ad70b7f789974c2d",
+    "decode_type38_contract001.py": "49fd73dd59bd6dcef53d5eb4c3788c262d00776e7ad8247b4461ad2fe9a6b67c",
+    "type38-native-decode001.json": "7147243961ac89442a51a66364fc97c0a9b157ebdfb6d896cdab68a3a8dc977c",
+    "type38-native-source001.json": "410bced0e4a8c5eb543341d6d8cd8db647939e71bcb3f0f21f29a8901e271871"
+  }
+}

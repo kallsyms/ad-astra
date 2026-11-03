@@ -1,0 +1,198 @@
+package bap
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"testing"
+	"time"
+)
+
+func visualRestrictionTestInput(t *testing.T) (visualSemanticsProbeRequest, visualProbeBaseline, []byte, []byte) {
+	t.Helper()
+	wipe := HardWipeState{RespawnRestricted: true, Unknown01: true, Unknown02: 0}
+	life := ActivityLifetimeState{Phase: ActivityLifetimePlaying, MapBubble: 19}
+	before, err := json.Marshal(wipe)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lifetime, err := json.Marshal(life)
+	if err != nil {
+		t.Fatal(err)
+	}
+	activity := &activityInstance{}
+	core := &selectedAccountCore{Catalog: "devils-lair", Published: true, ClientSceneInitialized: true,
+		Admission:        &ActivityAdmissionLayout{Registry: 0x4786c0e0, Lifetime: 3},
+		MissionAuthority: map[StorySensorKey]missionSensorState{}}
+	key := StorySensorKey{Key: 0x4786c0e0, Variant: 34, Index: 1}
+	core.MissionAuthority[key], core.MissionAuthority[core.lifetimeSensorKey()] = wipe, life
+	core.PhaseScenes.occurrence = 2
+	session := &Session{id: "owned-restriction", activity: activity, selectedCore: core, selectedCoreOwned: true,
+		resourceJoinGeneration: 7}
+	current := bubbleReference{Ordinal: 152, Index: 152, Hash: 998176502}
+	session.towerBubble.current = &current
+	baseline := visualProbeBaseline{Session: session, Core: core, Activity: activity, Generation: 7,
+		Occurrence: 2, Current: current, Key: key, Domain: "hard_wipe", State: before}
+	digest := sha256.Sum256(lifetime)
+	parameters, err := json.Marshal(visualRestrictionParameters{ExpectedRestricted: resourcePointer(true),
+		DesiredRestricted: resourcePointer(false), LifetimeSHA256: hex.EncodeToString(digest[:]), HoldMilliseconds: 10000})
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := visualSemanticsProbeRequest{Action: "set_restriction", Scope: "activity", Domain: "hard_wipe",
+		Catalog: "devils-lair", Registry: key.Key, Family: 34, SensorName: "hard_wipe_globals",
+		ExpectedSessionID: session.id, Parameters: parameters}
+	return request, baseline, before, lifetime
+}
+
+func TestVisualRestrictionRefusesUnownedOrUnboundedPlan(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		edit func(*visualSemanticsProbeRequest, *visualProbeBaseline, *[]byte, *bool)
+	}{
+		{"wrong session", func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline, _ *[]byte, _ *bool) {
+			r.ExpectedSessionID = "foreign"
+		}},
+		{"wrong controller", func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline, _ *[]byte, _ *bool) { r.Registry++ }},
+		{"wrong Current", func(_ *visualSemanticsProbeRequest, b *visualProbeBaseline, _ *[]byte, _ *bool) { b.Current.Index = 16 }},
+		{"field patch", func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline, _ *[]byte, _ *bool) {
+			r.Field = "/Timer/Rate"
+		}},
+		{"unrestricted policy", func(_ *visualSemanticsProbeRequest, _ *visualProbeBaseline, _ *[]byte, eligible *bool) {
+			*eligible = false
+		}},
+		{"changed lifetime", func(_ *visualSemanticsProbeRequest, _ *visualProbeBaseline, life *[]byte, _ *bool) {
+			*life = []byte(`{"Phase":3,"MapBubble":20}`)
+		}},
+		{"missing flag", func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline, _ *[]byte, _ *bool) {
+			r.Parameters = json.RawMessage(`{}`)
+		}},
+		{"extra input", func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline, _ *[]byte, _ *bool) {
+			r.Parameters = json.RawMessage(`{"raw_sense":true}`)
+		}},
+		{"unbounded hold", func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline, _ *[]byte, _ *bool) {
+			var parameters visualRestrictionParameters
+			_ = json.Unmarshal(r.Parameters, &parameters)
+			parameters.HoldMilliseconds = 30001
+			r.Parameters, _ = json.Marshal(parameters)
+		}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			request, baseline, before, life := visualRestrictionTestInput(t)
+			eligible := true
+			test.edit(&request, &baseline, &life, &eligible)
+			if _, err := visualRestrictionPlan(request, baseline, before, life, eligible); err == nil {
+				t.Fatal("unqualified restriction plan accepted")
+			}
+		})
+	}
+}
+
+func TestVisualRestrictionWriterGuardsExactStateLifetimeAndRequest(t *testing.T) {
+	request, baseline, before, life := visualRestrictionTestInput(t)
+	scope, err := visualRestrictionPlan(request, baseline, before, life, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	visualRestrictionDesired.Store(scope)
+	t.Cleanup(func() { visualRestrictionDesired.Store(nil) })
+	wire := baseline.Session.restorationWire()
+	desired, chosen := visualProbeRestrictionDecision(baseline.Activity, baseline.Core, wire, true)
+	ineligible, noChoice := visualProbeRestrictionDecision(baseline.Activity, baseline.Core, wire, false)
+	if desired || chosen != scope || ineligible || noChoice != nil {
+		t.Fatal("override did not request false or overrode ordinary ineligibility")
+	}
+	guard := visualProbeRestrictionWriteGuard(chosen)
+	if guard == nil || guard.validateStoryPublication(baseline.Session, baseline.Core) != nil {
+		t.Fatal("exact before state was refused")
+	}
+	var after HardWipeState
+	if err := json.Unmarshal(scope.After, &after); err != nil {
+		t.Fatal(err)
+	}
+	baseline.Core.MissionAuthority[baseline.Key] = after
+	if guard.validateStoryPublication(baseline.Session, baseline.Core) != nil {
+		t.Fatal("exact journaled after state was refused")
+	}
+	after.Timer.RemainingTicks++
+	baseline.Core.MissionAuthority[baseline.Key] = after
+	if guard.validateStoryPublication(baseline.Session, baseline.Core) == nil {
+		t.Fatal("unrelated F34 timer drift accepted")
+	}
+	after.Timer.RemainingTicks--
+	baseline.Core.MissionAuthority[baseline.Key] = after
+	baseline.Core.MissionAuthority[baseline.Core.lifetimeSensorKey()] = ActivityLifetimeState{Phase: ActivityLifetimePlaying, MapBubble: 20}
+	if guard.validateStoryPublication(baseline.Session, baseline.Core) == nil {
+		t.Fatal("queued lifetime drift accepted")
+	}
+	var restored ActivityLifetimeState
+	_ = json.Unmarshal(life, &restored)
+	baseline.Core.MissionAuthority[baseline.Core.lifetimeSensorKey()] = restored
+	replacement := *scope
+	visualRestrictionDesired.Store(&replacement)
+	if guard.validateStoryPublication(baseline.Session, baseline.Core) == nil {
+		t.Fatal("replaced request retained old write ownership")
+	}
+	replacement.Deadline = time.Now().UnixMilli() - 1
+	ordinary, noChoice := visualProbeRestrictionDecision(baseline.Activity, baseline.Core, wire, true)
+	if !ordinary || noChoice != nil {
+		t.Fatal("expired override suppressed ordinary policy")
+	}
+}
+
+func TestVisualRestrictionClearRestoresOrdinaryPolicy(t *testing.T) {
+	request, baseline, before, life := visualRestrictionTestInput(t)
+	request.Action = "clear_restriction"
+	var parameters visualRestrictionParameters
+	_ = json.Unmarshal(request.Parameters, &parameters)
+	parameters.DesiredRestricted, parameters.HoldMilliseconds = resourcePointer(true), 0
+	request.Parameters, _ = json.Marshal(parameters)
+	scope, err := visualRestrictionPlan(request, baseline, before, life, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !scope.RestoreNormal || !scope.Desired || scope.Deadline <= time.Now().UnixMilli() {
+		t.Fatal("clear metadata was not bounded")
+	}
+	visualRestrictionDesired.Store(scope)
+	t.Cleanup(func() { visualRestrictionDesired.Store(nil) })
+	wire := baseline.Session.restorationWire()
+	ordinary, choice := visualProbeRestrictionDecision(baseline.Activity, baseline.Core, wire, true)
+	ineligible, noChoice := visualProbeRestrictionDecision(baseline.Activity, baseline.Core, wire, false)
+	if !ordinary || choice != nil || ineligible || noChoice != nil {
+		t.Fatal("clear replaced ordinary desired policy")
+	}
+}
+
+func TestVisualRestrictionExpiryAfterChoiceCannotDropWriterGuard(t *testing.T) {
+	request, baseline, before, life := visualRestrictionTestInput(t)
+	scope, err := visualRestrictionPlan(request, baseline, before, life, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	visualRestrictionDesired.Store(scope)
+	t.Cleanup(func() { visualRestrictionDesired.Store(nil) })
+	desired, chosen := visualProbeRestrictionDecision(baseline.Activity, baseline.Core, baseline.Session.restorationWire(), true)
+	if desired || chosen != scope {
+		t.Fatal("diagnostic choice did not retain its provenance")
+	}
+	// Simulate expiry in the interval after decision but before guard assembly.
+	scope.Deadline = time.Now().UnixMilli() - 1
+	guard := visualProbeRestrictionWriteGuard(chosen)
+	if guard == nil || guard.validateStoryPublication(baseline.Session, baseline.Core) == nil {
+		t.Fatal("expiry between selection and attachment allowed an unguarded write")
+	}
+	pending := &missionRespawnRestrictionPublication{batch: &storyDeliveryBatch{
+		receipt: &missionPublicationReceipt{guards: []storyPublicationGuard{guard}}}}
+	if !visualProbeRestrictionPendingStale(pending, baseline.Session, baseline.Core) {
+		t.Fatal("expired queued diagnostic owner remained reachable")
+	}
+	pending.batch.receipt.guards = nil
+	if visualProbeRestrictionPendingStale(pending, baseline.Session, baseline.Core) {
+		t.Fatal("ordinary publication was classified as stale diagnostic work")
+	}
+	ordinary, ordinaryChoice := visualProbeRestrictionDecision(baseline.Activity, baseline.Core, baseline.Session.restorationWire(), true)
+	if !ordinary || ordinaryChoice != nil || visualProbeRestrictionWriteGuard(ordinaryChoice) != nil {
+		t.Fatal("expired diagnostic choice blocked a later ordinary restoration")
+	}
+}

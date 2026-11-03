@@ -1,0 +1,892 @@
+--- a/v2/internal/db/store.go
++++ b/v2/internal/db/store.go
+@@ -344,7 +344,7 @@
+ 		}
+ 		zero := 0
+ 		item := GrantItemInput{OwnerAccountID: "local-account", CharacterID: characterID, RuntimeKeyHex: i.Key, PublicHash: int64(d.Hash), RawBAPKind: int(i.Kind), Name: d.Name, Bucket: i.Bucket, Container: container, PowerLevel: i.Talents.ItemLevel, StackCount: i.Count, SelectedRef: &SelectedItemReferenceInput{Slot: i.Slot, Meta0: &i.Count, ItemOrder: &i.Order, Meta2: &zero, Source: "explicit-demo-seed"}}
+-		if err := grantItemTx(ctx, tx, item, now); err != nil {
++		if err := grantItemWithPoliciesTx(ctx, tx, item, now, true, true, grantDeliveryBaseline); err != nil {
+ 			return err
+ 		}
+ 		if i.Equipped {
+@@ -920,7 +920,7 @@
+ 			PowerLevel:     template.PowerLevel,
+ 			StackCount:     1,
+ 		}
+-		if err := grantItemTx(ctx, tx, item, now); err != nil {
++		if err := grantItemWithPoliciesTx(ctx, tx, item, now, true, true, grantDeliveryBaseline); err != nil {
+ 			return "", err
+ 		}
+ 		if item.Bucket == "quest" {
+@@ -1041,7 +1041,7 @@
+ 	if occupied != 0 {
+ 		return errors.New("runtime item key occupied")
+ 	}
+-	return grantItemWithPoliciesTx(ctx, tx, item, now, true, false)
++	return grantItemWithPoliciesTx(ctx, tx, item, now, true, false, grantDeliveryImmediate)
+ }
+ 
+ // backpackGrant is a new instance of a catalog item for a character's backpack.
+@@ -1052,15 +1052,26 @@
+ }
+ 
+ func grantItemTx(ctx context.Context, tx *transaction, item GrantItemInput, now string) error {
+-	return grantItemWithReferencePolicyTx(ctx, tx, item, now, true)
++	return grantItemWithReferencePolicyTx(ctx, tx, item, now, true, grantDeliveryImmediate)
+ }
+ 
+ // Pending activity awards carry a results-page reference until Continue.
+-func grantItemWithReferencePolicyTx(ctx context.Context, tx *transaction, item GrantItemInput, now string, rebuild bool) error {
+-	return grantItemWithPoliciesTx(ctx, tx, item, now, rebuild, true)
+-}
+-
+-func grantItemWithPoliciesTx(ctx context.Context, tx *transaction, item GrantItemInput, now string, rebuild, replace bool) error {
++func grantItemWithReferencePolicyTx(ctx context.Context, tx *transaction, item GrantItemInput, now string, rebuild bool, delivery itemGrantDelivery) error {
++	return grantItemWithPoliciesTx(ctx, tx, item, now, rebuild, true, delivery)
++}
++
++type itemGrantDelivery uint8
++
++const (
++	grantDeliveryImmediate itemGrantDelivery = iota
++	grantDeliveryOnReturn
++	grantDeliveryBaseline // Authored/imported initial state is not a new acquisition.
++)
++
++func grantItemWithPoliciesTx(ctx context.Context, tx *transaction, item GrantItemInput, now string, rebuild, replace bool, delivery itemGrantDelivery) error {
++	if delivery != grantDeliveryImmediate && delivery != grantDeliveryOnReturn && delivery != grantDeliveryBaseline {
++		return errors.New("unsupported item delivery policy")
++	}
+ 	if creation := item.NativeCreation; creation != nil && (creation.ItemLevel < 0 || creation.RequiredLevel < 0 || creation.QualityLevel < 0) {
+ 		return errors.New("negative native item creation parameter")
+ 	}
+@@ -1204,6 +1215,11 @@
+ 	if _, err = tx.ExecContext(ctx, talentQuery, id, string(encoded)); err != nil {
+ 		return err
+ 	}
++	if delivery == grantDeliveryImmediate {
++		if err := discoverOwnedInventoryItemTx(ctx, tx, item.OwnerAccountID, item.CharacterID, id); err != nil {
++			return err
++		}
++	}
+ 	if rebuild && item.CharacterID != "" {
+ 		return rebuildCharacterReferencesTx(ctx, tx, item.CharacterID, now)
+ 	}
+--- a/v2/internal/db/activity_awards.go
++++ b/v2/internal/db/activity_awards.go
+@@ -256,6 +256,10 @@
+ 		}
+ 	}
+ 	award.Items = append([]GrantItemInput(nil), award.Items...)
++	delivery := grantDeliveryImmediate
++	if award.DeferItemsUntilReturn {
++		delivery = grantDeliveryOnReturn
++	}
+ 	for _, item := range award.Items {
+ 		if item.CharacterID != award.CharacterID || item.OwnerAccountID != award.AccountID || item.RuntimeKeyHex == "" || item.RawBAPKind == 0 || (item.Container != "backpack" && !(award.DeferItemsUntilReturn && item.Container == "inventory")) || item.StackCount <= 0 || item.SelectedRef == nil {
+ 			return fail(fmt.Errorf("invalid activity inventory award"))
+@@ -277,7 +281,7 @@
+ 		if occupied != 0 {
+ 			return fail(fmt.Errorf("activity reward reference slot occupied"))
+ 		}
+-		if err = grantItemWithReferencePolicyTx(ctx, tx, item, now, !award.DeferItemsUntilReturn); err != nil {
++		if err = grantItemWithReferencePolicyTx(ctx, tx, item, now, !award.DeferItemsUntilReturn, delivery); err != nil {
+ 			return fail(err)
+ 		}
+ 	}
+@@ -510,10 +514,8 @@
+ 				}
+ 			}
+ 		}
+-		if flag, ok := investment.InventoryDiscoveryFlag(investment.BucketHash(item.Bucket)); ok {
+-			if err = completeNativeHistoryTx(ctx, tx, characterID, []int{flag.SourceSlot}); err != nil {
+-				return false, err
+-			}
++		if err = discoverOwnedInventoryItemTx(ctx, tx, award.AccountID, characterID, item.RuntimeKeyHex); err != nil {
++			return false, err
+ 		}
+ 	}
+ 	if err = tx.Commit(); err != nil {
+--- a/v2/internal/db/api.go
++++ b/v2/internal/db/api.go
+@@ -229,6 +229,11 @@
+ 	if in.Action == "TransferItem" {
+ 		if e := rebuildCharacterReferencesTx(ctx, tx, in.CharacterID, now); e != nil {
+ 			return e
++		}
++		for _, runtimeKey := range keys {
++			if err := discoverOwnedInventoryItemTx(ctx, tx, owner, in.CharacterID, runtimeKey); err != nil {
++				return err
++			}
+ 		}
+ 	}
+ 
+--- a/v2/internal/db/stack_awards.go
++++ b/v2/internal/db/stack_awards.go
+@@ -72,7 +72,7 @@
+ 			}
+ 			quantity := min(remaining, definition.MaxStack)
+ 			item := GrantItemInput{OwnerAccountID: accountID, CharacterID: characterID, RuntimeKeyHex: fmt.Sprintf("%016x", key), PublicHash: int64(definition.Hash), RawBAPKind: int(definition.RawKind), Name: definition.Name, Bucket: investment.BucketName(definition.BucketHash), Container: "backpack", StackCount: quantity, PowerLevel: award.PowerLevel}
+-			if err := grantItemWithPoliciesTx(ctx, tx, item, now, false, false); err != nil {
++			if err := grantItemWithPoliciesTx(ctx, tx, item, now, false, false, grantDeliveryImmediate); err != nil {
+ 				return err
+ 			}
+ 			remaining -= quantity
+--- a/v2/internal/db/relic_activity_rewards.go
++++ b/v2/internal/db/relic_activity_rewards.go
+@@ -25,7 +25,7 @@
+ 		OwnerAccountID: account, CharacterID: character, RuntimeKeyHex: runtimeKey,
+ 		PublicHash: int64(definition.Hash), RawBAPKind: int(kind), Name: definition.Name,
+ 		Bucket: investment.BucketName(definition.BucketHash), Container: "backpack", StackCount: 1,
+-	}, time.Now().UTC().Format(time.RFC3339Nano), true, false)
++	}, time.Now().UTC().Format(time.RFC3339Nano), true, false, grantDeliveryImmediate)
+ 	return runtimeKey, err
+ }
+ 
+--- a/v2/internal/db/mission_item.go
++++ b/v2/internal/db/mission_item.go
+@@ -49,9 +49,23 @@
+ 		}
+ 	}
+ 	if receipts[item.RuntimeKeyHex] {
+-		return false, nil
++		if err := discoverOwnedInventoryItemTx(ctx, tx, item.OwnerAccountID, item.CharacterID, item.RuntimeKeyHex); err != nil {
++			return false, err
++		}
++		return false, tx.Commit()
+ 	}
+ 	record := func() error {
++		// The grant may have completed bucket discovery inside this transaction.
++		// Merge only the receipt into that current profile, not the old snapshot.
++		if err := tx.QueryRowContext(ctx, `SELECT progression_json FROM characters WHERE id=?`, item.CharacterID).Scan(&raw); err != nil {
++			return err
++		}
++		if err := json.Unmarshal([]byte(raw), &profile); err != nil {
++			return err
++		}
++		if profile == nil {
++			profile = make(map[string]json.RawMessage)
++		}
+ 		receipts[item.RuntimeKeyHex] = true
+ 		profile["mission_item_grants"], _ = json.Marshal(receipts)
+ 		data, err := json.Marshal(profile)
+@@ -72,6 +86,9 @@
+ 		}
+ 		if owner != item.OwnerAccountID || character != item.CharacterID {
+ 			return false, fmt.Errorf("mission item belongs to another character")
++		}
++		if err := discoverOwnedInventoryItemTx(ctx, tx, item.OwnerAccountID, item.CharacterID, item.RuntimeKeyHex); err != nil {
++			return false, err
+ 		}
+ 		if err := record(); err != nil {
+ 			return false, err
+--- a/v2/internal/db/warmind_sparrow.go
++++ b/v2/internal/db/warmind_sparrow.go
+@@ -113,6 +113,13 @@
+ 		}
+ 		receipt.Items = []GrantItemInput{item}
+ 	}
++	// Preserve bucket discovery and any other fields updated by the grant.
++	if err := tx.QueryRowContext(ctx, `SELECT progression_json FROM characters WHERE id=?`, characterID).Scan(&raw); err != nil {
++		return false, err
++	}
++	if err := json.Unmarshal([]byte(raw), &profile); err != nil {
++		return false, err
++	}
+ 	profile["warmind_sparrow_granted"] = json.RawMessage(`true`)
+ 	data, err := json.Marshal(profile)
+ 	if err != nil {
+--- a/v2/internal/bap/api_inventory.go
++++ b/v2/internal/bap/api_inventory.go
+@@ -4,13 +4,16 @@
+ 	"context"
+ 	"encoding/json"
+ 	"fmt"
++	"sort"
+ 
+ 	"github.com/kallsyms/ad-astra/v2/internal/db"
++	"github.com/kallsyms/ad-astra/v2/internal/investment"
+ )
+ 
+ // BuildAPIInventoryUpdate strips initialization-only activity/Director state
+ // from the existing inventory projection. API updates must never replay those
+-// fields into a running mission. Rebuild membership/equipment prefixes sparsely.
++// fields into a running mission. Rebuild membership/equipment and only the
++// represented buckets' stored discovery history sparsely.
+ func BuildAPIInventoryUpdate(ctx context.Context, store *db.Store, cid string, sequence uint32) ([]byte, error) {
+ 	payload, e := ProjectCharacterInventory(ctx, store, cid, sequence)
+ 	if e != nil {
+@@ -37,6 +40,7 @@
+ 		return nil, err
+ 	}
+ 	parent := ResourceParent{Type: ResourceParentInvestment, Key: accountKey, Sequence: sequence}
++	discoveries := make(map[int]bool)
+ 	for _, p := range list.Parents {
+ 		if p.Type != ResourceParentInvestment {
+ 			continue
+@@ -54,6 +58,18 @@
+ 					return nil, e
+ 				}
+ 				if present {
++					for _, entry := range entries {
++						if entry.Kind == nil || entry.Key == nil || *entry.Key == 0 {
++							continue
++						}
++						definition, known := investment.APIItemByRawKind(*entry.Kind)
++						if !known {
++							continue
++						}
++						if flag, known := investment.InventoryDiscoveryFlag(definition.BucketHash); known {
++							discoveries[flag.SourceSlot] = true
++						}
++					}
+ 					body, e := buildSelectedReferenceDeltaBody(count, entries)
+ 					if e != nil {
+ 						return nil, e
+@@ -68,6 +84,28 @@
+ 					parent.Children = append(parent.Children, ResourceChild{Token: child.Token, Key: child.Key, Body: buildSelectedEquipmentBody(equipment)})
+ 				}
+ 			}
++		}
++	}
++	if len(discoveries) != 0 {
++		// Publish acquired facts for this character's represented buckets.
++		// False/unknown entries remain absent: inventory updates do not clear
++		// history or infer discovery from initial baseline membership.
++		slots := make([]int, 0, len(discoveries))
++		for slot := range discoveries {
++			slots = append(slots, slot)
++		}
++		sort.Ints(slots)
++		values, err := selectedHistoryValuesFromInventory(payload, slots)
++		if err != nil {
++			return nil, err
++		}
++		for slot, value := range values {
++			if value != uint64(investment.HistoryTrue) {
++				delete(values, slot)
++			}
++		}
++		if len(values) != 0 {
++			parent.Children = append(parent.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: buildSelectedHistoryDelta(values)})
+ 		}
+ 	}
+ 	items, err := store.ItemsForCharacter(ctx, cid)
+--- a/v2/internal/bap/selected_history_delta.go
++++ b/v2/internal/bap/selected_history_delta.go
+@@ -2,10 +2,10 @@
+ 
+ import "fmt"
+ 
+-// selectedHistoryDeltaFromInventory retains only stored/projected history.
++// selectedHistoryValuesFromInventory reads only stored/projected history.
+ // A nil slot list selects all present entries. An explicit list requires every
+-// requested entry; fields6/7 and all other initialization state remain absent.
+-func selectedHistoryDeltaFromInventory(payload []byte, slots []int) ([]byte, error) {
++// requested entry from the same projection snapshot.
++func selectedHistoryValuesFromInventory(payload []byte, slots []int) (map[int]uint64, error) {
+ 	selected := map[int]bool{}
+ 	for _, slot := range slots {
+ 		if slot < 0 || slot >= 2048 || selected[slot] {
+@@ -64,6 +64,20 @@
+ 			return nil, fmt.Errorf("history slot%d unavailable", slot)
+ 		}
+ 	}
++	return values, nil
++}
++
++// selectedHistoryDeltaFromInventory retains only stored/projected history.
++// Fields6/7 and all other initialization state remain absent.
++func selectedHistoryDeltaFromInventory(payload []byte, slots []int) ([]byte, error) {
++	values, err := selectedHistoryValuesFromInventory(payload, slots)
++	if err != nil {
++		return nil, err
++	}
++	return buildSelectedHistoryDelta(values), nil
++}
++
++func buildSelectedHistoryDelta(values map[int]uint64) []byte {
+ 	var w SchemaBitWriter
+ 	for field := 0; field < 18; field++ {
+ 		w.WriteBit(field == 11)
+@@ -77,5 +91,5 @@
+ 			}
+ 		}
+ 	}
+-	return w.Bytes(), nil
++	return w.Bytes()
+ }
+--- a/v2/internal/db/demo_inventory.go
++++ b/v2/internal/db/demo_inventory.go
+@@ -101,7 +101,7 @@
+ 			}
+ 			zero := 0
+ 			grant := GrantItemInput{OwnerAccountID: c.AccountID, CharacterID: c.ID, RuntimeKeyHex: key, PublicHash: int64(d.Hash), RawBAPKind: int(i.Kind), Name: d.Name, Bucket: i.Bucket, Container: container, PowerLevel: i.Talents.ItemLevel, StackCount: i.Count, SelectedRef: &SelectedItemReferenceInput{Slot: i.Slot, Meta0: &i.Count, ItemOrder: &i.Order, Meta2: &zero, Source: "explicit-demo-seed"}}
+-			if err = grantItemTx(ctx, tx, grant, now); err != nil {
++			if err = grantItemWithPoliciesTx(ctx, tx, grant, now, true, true, grantDeliveryBaseline); err != nil {
+ 				return err
+ 			}
+ 		}
+--- a/v2/internal/db/import.go
++++ b/v2/internal/db/import.go
+@@ -277,7 +277,7 @@
+ 					item.SelectedRef = &SelectedItemReferenceInput{Slot: gearSlot, Meta0: &i.Stack, Meta2: &zero, Source: "bungie-import"}
+ 					used[layoutHash]++
+ 				}
+-				if e = grantItemTx(ctx, tx, item, now); e != nil {
++				if e = grantItemWithPoliciesTx(ctx, tx, item, now, true, true, grantDeliveryBaseline); e != nil {
+ 					return e
+ 				}
+ 				dyes := i.Dyes
+--- a/v2/internal/bap/api_inventory_test.go
++++ b/v2/internal/bap/api_inventory_test.go
+@@ -83,7 +83,7 @@
+ 				if err != nil {
+ 					t.Fatal(err)
+ 				}
+-				for _, n := range []int{6, 7, 8, 11} {
++				for _, n := range []int{6, 7, 8} {
+ 					if spans[n].Present {
+ 						t.Fatalf("API delta initializes gameplay field %d", n)
+ 					}
+--- a/v2/internal/db/activity_awards_test.go
++++ b/v2/internal/db/activity_awards_test.go
+@@ -162,6 +162,9 @@
+ 	}
+ 	if _, _, err = s.ApplyActivityAward(ctx, award); err != nil {
+ 		t.Fatal(err)
++	}
++	if history := discoveryHistoryForTest(t, s, c.ID); history[615] != investment.HistoryFalse {
++		t.Fatal("pending Results item discovered Primary before delivery")
+ 	}
+ 	// An unrelated grant rebuilds membership; it must not pull pending loot
+ 	// out of the results bucket before Continue.
+@@ -367,6 +370,17 @@
+ 			if _, _, err = s.ApplyActivityAward(ctx, award); err != nil {
+ 				t.Fatal(err)
+ 			}
++			discovery, known := investment.InventoryDiscoveryFlag(investment.BucketHash("ship"))
++			if !known {
++				t.Fatal("installed ship discovery binding missing")
++			}
++			wantHistory := investment.HistoryFalse
++			if occupied {
++				wantHistory = investment.HistoryTrue
++			}
++			if history := discoveryHistoryForTest(t, s, c.ID); history[discovery.SourceSlot] != wantHistory {
++				t.Fatal("pending award changed discovery before delivery")
++			}
+ 			slot := 123
+ 			if occupied {
+ 				slot++
+@@ -375,6 +389,9 @@
+ 			ref.Slot = slot
+ 			if _, err = s.DeliverActivityAward(ctx, "ship", "complete", c.ID, []SelectedItemReferenceInput{ref}); err != nil {
+ 				t.Fatal(err)
++			}
++			if history := discoveryHistoryForTest(t, s, c.ID); history[discovery.SourceSlot] != investment.HistoryTrue {
++				t.Fatal("actual delivery did not complete discovery")
+ 			}
+ 			got, err := s.ItemByRuntimeKey(ctx, key)
+ 			want := "equipped"
+--- /dev/null
++++ b/v2/internal/db/inventory_discovery.go
+@@ -0,0 +1,62 @@
++package db
++
++import (
++	"context"
++	"database/sql"
++	"errors"
++
++	"github.com/kallsyms/ad-astra/v2/internal/investment"
++)
++
++// discoverOwnedInventoryItemTx records the installed bucket discovery only
++// after delivery to this character. Vault, Postmaster and pending Results
++// identities do not establish a carried item on an arbitrary character.
++func discoverOwnedInventoryItemTx(ctx context.Context, tx *transaction, account, character, runtimeKey string) error {
++	if character == "" {
++		return nil
++	}
++	var owner, cid, bucket, container string
++	var kind, count int
++	var hash int64
++	var pending bool
++	err := tx.QueryRowContext(ctx, `SELECT i.owner_account_id,coalesce(i.character_id,''),i.raw_bap_kind,i.public_hash,i.bucket,i.container,i.stack_count,
++EXISTS(SELECT 1 FROM activity_pending_rewards p WHERE p.runtime_key_hex=i.runtime_key_hex)
++FROM items i WHERE i.runtime_key_hex=?`, runtimeKey).Scan(&owner, &cid, &kind, &hash, &bucket, &container, &count, &pending)
++	if errors.Is(err, sql.ErrNoRows) {
++		return nil // A replay must never resurrect a previously consumed item.
++	}
++	if err != nil {
++		return err
++	}
++	if owner != account || cid != character || pending || count <= 0 {
++		return nil
++	}
++	switch container {
++	case "backpack", "inventory", "equipped":
++	default:
++		return nil
++	}
++	if kind < 0 || kind > 0xffff {
++		return nil
++	}
++	_, definition, known := investment.ResolveAPIItem(uint32(hash), uint16(kind))
++	if !known || definition.RawKind != uint16(kind) || definition.BucketHash != investment.BucketHash(bucket) {
++		return nil
++	}
++	flag, known := investment.InventoryDiscoveryFlag(definition.BucketHash)
++	if !known {
++		return nil
++	}
++	var profile string
++	if err := tx.QueryRowContext(ctx, `SELECT progression_json FROM characters WHERE id=? AND account_id=?`, character, account).Scan(&profile); err != nil {
++		return err
++	}
++	history, err := investment.StoredCharacterHistory(profile)
++	if err != nil {
++		return err
++	}
++	if history[flag.SourceSlot] == investment.HistoryTrue {
++		return nil
++	}
++	return completeNativeHistoryTx(ctx, tx, character, []int{flag.SourceSlot})
++}
+--- /dev/null
++++ b/v2/internal/db/inventory_discovery_test.go
+@@ -0,0 +1,241 @@
++package db
++
++import (
++	"context"
++	"encoding/json"
++	"fmt"
++	"path/filepath"
++	"testing"
++
++	"github.com/kallsyms/ad-astra/v2/internal/investment"
++)
++
++func discoveryHistoryForTest(t *testing.T, store *Store, character string) []uint8 {
++	t.Helper()
++	c, err := store.Character(t.Context(), character)
++	if err != nil {
++		t.Fatal(err)
++	}
++	history, err := investment.StoredCharacterHistory(c.ProgressionJSON)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return history
++}
++
++func TestInventoryDiscoveryCharacterBaselineIsNotAcquisition(t *testing.T) {
++	store, err := openBackendStore(t, t.Context(), filepath.Join(t.TempDir(), "baseline.sqlite"), "none")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer store.Close()
++	created, err := store.CreateCharacter(t.Context(), CreateCharacterInput{Class: "warlock", Race: "human", Gender: "feminine"})
++	if err != nil {
++		t.Fatal(err)
++	}
++	history := discoveryHistoryForTest(t, store, created.Character.ID)
++	if history[609] != investment.HistoryFalse || history[615] != investment.HistoryFalse {
++		t.Fatal("initial Default Shader was treated as an acquired shader")
++	}
++	if _, err := store.GrantItem(t.Context(), GrantItemInput{OwnerAccountID: created.Character.AccountID,
++		CharacterID: created.Character.ID, RuntimeKeyHex: "60000019fc010006", RawBAPKind: 34609,
++		PublicHash: 3671454768, Bucket: "shader", Container: "backpack", StackCount: 1}); err != nil {
++		t.Fatal(err)
++	}
++	history = discoveryHistoryForTest(t, store, created.Character.ID)
++	if history[609] != investment.HistoryTrue || history[615] != investment.HistoryFalse {
++		t.Fatal("later acquired shader did not discover only Shader")
++	}
++}
++
++func TestInventoryDiscoveryVaultTransferAndGrant(t *testing.T) {
++	ctx := context.Background()
++	root, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "discovery.sqlite"), "guardian-intro")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer root.Close()
++	account, character, err := root.SelectedAccount(ctx)
++	if err != nil {
++		t.Fatal(err)
++	}
++	store, err := root.WithAccount(ctx, account.ID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	before := discoveryHistoryForTest(t, store, character.ID)
++	if before[615] != investment.HistoryFalse {
++		t.Fatal("unarmed fixture already discovered Primary")
++	}
++	item, err := store.GrantItem(ctx, GrantItemInput{CharacterID: character.ID, RuntimeKeyHex: "60000019fc010001",
++		RawBAPKind: 0x8e0e, PublicHash: 0x1cba8a98, Bucket: "primary", Container: "vault", StackCount: 1})
++	if err != nil {
++		t.Fatal(err)
++	}
++	if history := discoveryHistoryForTest(t, store, character.ID); history[615] != investment.HistoryFalse {
++		t.Fatal("vault-only ownership discovered an arbitrary character bucket")
++	}
++	if err := store.APIMutate(ctx, APIMutation{Action: "TransferItem", CharacterID: character.ID, ItemKey: item.RuntimeKeyHex, Amount: 2}); err == nil {
++		t.Fatal("wrong amount accepted")
++	}
++	if history := discoveryHistoryForTest(t, store, character.ID); history[615] != investment.HistoryFalse {
++		t.Fatal("refused transfer completed discovery")
++	}
++	if err := store.APIMutate(ctx, APIMutation{Action: "TransferItem", CharacterID: character.ID, ItemKey: item.RuntimeKeyHex, Amount: 1}); err != nil {
++		t.Fatal(err)
++	}
++	after := discoveryHistoryForTest(t, store, character.ID)
++	for slot, value := range after {
++		want := before[slot]
++		if slot == 615 {
++			want = investment.HistoryTrue
++		}
++		if value != want {
++			t.Fatalf("transfer changed history%d: %d, want%d", slot, value, want)
++		}
++	}
++	if err := store.APIMutate(ctx, APIMutation{Action: "TransferItem", CharacterID: character.ID, ItemKey: item.RuntimeKeyHex, ToVault: true, Amount: 1}); err != nil {
++		t.Fatal(err)
++	}
++	if history := discoveryHistoryForTest(t, store, character.ID); history[615] != investment.HistoryTrue {
++		t.Fatal("storing a discovered item erased history")
++	}
++}
++
++func TestInventoryDiscoveryRequiresDeliveredDefinition(t *testing.T) {
++	for _, trial := range []struct {
++		name, container, bucket string
++		hash                    int64
++	}{
++		{"postmaster", "postmaster", "primary", 0x1cba8a98},
++		{"wrong-bucket", "backpack", "special", 0x1cba8a98},
++		{"conflicting-public-identity", "backpack", "primary", 0xe7fb8eef},
++	} {
++		t.Run(trial.name, func(t *testing.T) {
++			store, err := openBackendStore(t, t.Context(), filepath.Join(t.TempDir(), "discovery.sqlite"), "guardian-intro")
++			if err != nil {
++				t.Fatal(err)
++			}
++			defer store.Close()
++			account, character, err := store.SelectedAccount(t.Context())
++			if err != nil {
++				t.Fatal(err)
++			}
++			_, err = store.GrantItem(t.Context(), GrantItemInput{OwnerAccountID: account.ID, CharacterID: character.ID,
++				RuntimeKeyHex: "60000019fc010002", RawBAPKind: 0x8e0e, PublicHash: trial.hash,
++				Bucket: trial.bucket, Container: trial.container, StackCount: 1})
++			if err != nil {
++				t.Fatal(err)
++			}
++			history := discoveryHistoryForTest(t, store, character.ID)
++			if history[615] != investment.HistoryFalse || history[616] != investment.HistoryFalse {
++				t.Fatal("unqualified item metadata completed bucket discovery")
++			}
++		})
++	}
++}
++
++func TestInventoryDiscoveryRollsBackWithRejectedGrant(t *testing.T) {
++	store, err := openBackendStore(t, t.Context(), filepath.Join(t.TempDir(), "full.sqlite"), "guardian-intro")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer store.Close()
++	account, character, err := store.SelectedAccount(t.Context())
++	if err != nil {
++		t.Fatal(err)
++	}
++	input := GrantItemInput{OwnerAccountID: account.ID, CharacterID: character.ID, RawBAPKind: 0x8e0e,
++		PublicHash: 0x1cba8a98, Bucket: "primary", Container: "backpack", StackCount: 1}
++	layout, _ := investment.InventoryLayout(investment.BucketHash("primary"))
++	for n := 0; n < layout.Capacity; n++ {
++		input.RuntimeKeyHex = fmt.Sprintf("60000019fc02%04x", n)
++		if _, err := store.GrantItem(t.Context(), input); err != nil {
++			t.Fatal(err)
++		}
++	}
++	// Disclosed legacy-state fixture: owned items can predate the discovery fix.
++	value := uint8(investment.LegacyHistoryFalse)
++	if _, _, err := store.UpdateCharacterUnlockFlag(t.Context(), character.ID, 615, &value); err != nil {
++		t.Fatal(err)
++	}
++	before, err := store.Character(t.Context(), character.ID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	input.RuntimeKeyHex = "60000019fc02ffff"
++	if _, err := store.GrantItem(t.Context(), input); err == nil {
++		t.Fatal("full bucket accepted another item")
++	}
++	after, err := store.Character(t.Context(), character.ID)
++	if err != nil || after.ProgressionJSON != before.ProgressionJSON {
++		t.Fatal("failed grant retained discovery or changed unrelated progress", err)
++	}
++	if _, err := store.ItemByRuntimeKey(t.Context(), input.RuntimeKeyHex); err == nil {
++		t.Fatal("failed grant left an inventory identity")
++	}
++}
++
++func TestMissionWeaponDiscoveryPreservesCurrentProgressionAndReplay(t *testing.T) {
++	store, err := openBackendStore(t, t.Context(), filepath.Join(t.TempDir(), "mission.sqlite"), "guardian-intro")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer store.Close()
++	account, character, err := store.SelectedAccount(t.Context())
++	if err != nil {
++		t.Fatal(err)
++	}
++	var profile map[string]json.RawMessage
++	if err := json.Unmarshal([]byte(character.ProgressionJSON), &profile); err != nil {
++		t.Fatal(err)
++	}
++	profile["unrelated_large_counter"] = json.RawMessage(`18446744073709551614`)
++	encoded, _ := json.Marshal(profile)
++	if _, err := store.DB().ExecContext(t.Context(), `UPDATE characters SET progression_json=? WHERE id=?`, string(encoded), character.ID); err != nil {
++		t.Fatal(err)
++	}
++	input := GrantItemInput{OwnerAccountID: account.ID, CharacterID: character.ID, RuntimeKeyHex: "60000019fc010003",
++		RawBAPKind: 0x8e0e, PublicHash: 0x1cba8a98, Bucket: "primary", PowerLevel: 5, StackCount: 1,
++		NativeCreation: &investment.ItemCreationParameters{ItemLevel: 1, RequiredLevel: 1}}
++	if created, err := store.GrantMissionWeaponOnce(t.Context(), input); err != nil || !created {
++		t.Fatal(created, err)
++	}
++	if history := discoveryHistoryForTest(t, store, character.ID); history[615] != investment.HistoryTrue {
++		t.Fatal("mission receipt overwrote the committed discovery")
++	}
++	// Repair only a still-owned legacy grant; replay cannot duplicate or reroll it.
++	saved, err := store.ItemTalents(t.Context(), input.RuntimeKeyHex)
++	if err != nil {
++		t.Fatal(err)
++	}
++	value := uint8(investment.LegacyHistoryFalse)
++	if _, _, err := store.UpdateCharacterUnlockFlag(t.Context(), character.ID, 615, &value); err != nil {
++		t.Fatal(err)
++	}
++	if created, err := store.GrantMissionWeaponOnce(t.Context(), input); err != nil || created {
++		t.Fatal("replay created another item", created, err)
++	}
++	if history := discoveryHistoryForTest(t, store, character.ID); history[615] != investment.HistoryTrue {
++		t.Fatal("owned legacy grant did not repair discovery")
++	}
++	if current, err := store.ItemTalents(t.Context(), input.RuntimeKeyHex); err != nil || current != saved {
++		t.Fatal("discovery repair rerolled saved talents", err)
++	}
++	current, err := store.Character(t.Context(), character.ID)
++	if err != nil || json.Unmarshal([]byte(current.ProgressionJSON), &profile) != nil || string(profile["unrelated_large_counter"]) != "18446744073709551614" {
++		t.Fatal("receipt/discovery merge changed unrelated progression", err)
++	}
++	if removed, err := store.DeleteItemByRuntimeKey(t.Context(), input.RuntimeKeyHex); err != nil || !removed {
++		t.Fatal(removed, err)
++	}
++	if _, _, err := store.UpdateCharacterUnlockFlag(t.Context(), character.ID, 615, &value); err != nil {
++		t.Fatal(err)
++	}
++	if created, err := store.GrantMissionWeaponOnce(t.Context(), input); err != nil || created {
++		t.Fatal("replay resurrected a consumed grant", created, err)
++	}
++	if history := discoveryHistoryForTest(t, store, character.ID); history[615] != investment.HistoryFalse {
++		t.Fatal("bare receipt without owned item discovered the bucket")
++	}
++}
+--- /dev/null
++++ b/v2/internal/bap/api_inventory_discovery_test.go
+@@ -0,0 +1,157 @@
++package bap
++
++import (
++	"context"
++	_ "embed"
++	"encoding/json"
++	"path/filepath"
++	"strconv"
++	"testing"
++
++	"github.com/kallsyms/ad-astra/v2/internal/db"
++	"github.com/kallsyms/ad-astra/v2/internal/investment"
++)
++
++//go:embed testdata/guardian-first-weapon-discovery-retail.json
++var guardianDiscoveryRetailFixture []byte
++
++func apiDiscoveryHistoryForTest(t *testing.T, payload []byte) map[int]uint64 {
++	t.Helper()
++	list, err := ParseResourceListPayload(payload)
++	if err != nil {
++		t.Fatal(err)
++	}
++	values := make(map[int]uint64)
++	for _, parent := range list.Parents {
++		for _, child := range parent.Children {
++			if child.Token != selectedCharacterSummaryChildToken {
++				continue
++			}
++			spans, err := selectedFieldSpans(child.Body)
++			if err != nil {
++				t.Fatal(err)
++			}
++			for _, field := range []int{6, 7, 8} {
++				if spans[field].Present {
++					t.Fatalf("inventory update initialized unrelated field%d", field)
++				}
++			}
++			if !spans[11].Present {
++				continue
++			}
++			for field, span := range spans {
++				if field != 11 && span.Present {
++					t.Fatalf("discovery child also changed field%d", field)
++				}
++			}
++			reader := newBubbleReader(child.Body)
++			reader.Position = spans[11].Start
++			if !reader.bit() {
++				t.Fatal("history presence mismatch")
++			}
++			for slot := 0; slot < investment.HistoryEntryCount; slot++ {
++				if reader.bit() {
++					if _, exists := values[slot]; exists {
++						t.Fatal("duplicate discovery publication")
++					}
++					values[slot] = reader.u(2)
++				}
++			}
++			if reader.err != nil {
++				t.Fatal(reader.err)
++			}
++		}
++	}
++	return values
++}
++
++func TestAPIInventoryPublishesCurrentBucketDiscoveryOnly(t *testing.T) {
++	ctx := context.Background()
++	root, err := db.Open(ctx, filepath.Join(t.TempDir(), "discovery.sqlite"), "guardian-intro")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer root.Close()
++	account, character, err := root.SelectedAccount(ctx)
++	if err != nil {
++		t.Fatal(err)
++	}
++	store, err := root.WithAccount(ctx, account.ID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var fixture struct {
++		Before, After map[string]struct {
++			Present bool
++			Value   *uint64
++		}
++	}
++	if err := json.Unmarshal(guardianDiscoveryRetailFixture, &fixture); err != nil {
++		t.Fatal(err)
++	}
++	snapshot, err := ProjectCharacterInventory(ctx, store, character.ID, 1)
++	if err != nil {
++		t.Fatal(err)
++	}
++	baseline, err := selectedHistoryValuesFromInventory(snapshot, []int{609, 615})
++	if err != nil {
++		t.Fatal(err)
++	}
++	for text, expected := range fixture.Before {
++		slot, err := strconv.Atoi(text)
++		if err != nil || !expected.Present || expected.Value == nil || baseline[slot] != *expected.Value {
++			t.Fatal("initial authored baseline differs from retained retail discovery", text, err)
++		}
++	}
++	before, err := BuildAPIInventoryUpdate(ctx, store, character.ID, 1)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, present := apiDiscoveryHistoryForTest(t, before)[615]; present {
++		t.Fatal("unarmed character published a Primary membership discovery")
++	}
++	const key = "60000019fc010004"
++	if _, err := store.GrantItem(ctx, db.GrantItemInput{CharacterID: character.ID, RuntimeKeyHex: key,
++		RawBAPKind: 0x8e0e, PublicHash: 0x1cba8a98, Bucket: "primary", Container: "backpack", StackCount: 1,
++		PowerLevel: 5, NativeCreation: &investment.ItemCreationParameters{ItemLevel: 1, RequiredLevel: 1}}); err != nil {
++		t.Fatal(err)
++	}
++	updated, err := BuildAPIInventoryUpdate(ctx, store, character.ID, 2)
++	if err != nil {
++		t.Fatal(err)
++	}
++	values := apiDiscoveryHistoryForTest(t, updated)
++	for text, expected := range fixture.After {
++		slot, err := strconv.Atoi(text)
++		value, present := values[slot]
++		if err != nil || present != expected.Present || (present && (expected.Value == nil || value != *expected.Value)) {
++			t.Fatal("acquisition discovery differs from retained retail", text, err)
++		}
++	}
++	if len(values) != 1 {
++		t.Fatal("fresh Primary acquisition published unrelated history")
++	}
++	if err := store.APIMutate(ctx, db.APIMutation{Action: "TransferItem", CharacterID: character.ID, ItemKey: key, ToVault: true, Amount: 1}); err != nil {
++		t.Fatal(err)
++	}
++	vault, err := BuildAPIInventoryUpdate(ctx, store, character.ID, 3)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, present := apiDiscoveryHistoryForTest(t, vault)[615]; present {
++		t.Fatal("vault-only identity supplied character discovery publication")
++	}
++	// A normal later acquisition discovers Shader; the initial Default Shader
++	// baseline alone did not. Polar Oak is an installed actual shader item.
++	if _, err := store.GrantItem(ctx, db.GrantItemInput{CharacterID: character.ID, RuntimeKeyHex: "60000019fc010005",
++		RawBAPKind: 34609, PublicHash: 3671454768, Bucket: "shader", Container: "backpack", StackCount: 1}); err != nil {
++		t.Fatal(err)
++	}
++	shader, err := BuildAPIInventoryUpdate(ctx, store, character.ID, 4)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if values := apiDiscoveryHistoryForTest(t, shader); len(values) != 1 || values[609] != uint64(investment.HistoryTrue) {
++		t.Fatal("later Shader acquisition did not publish its own discovery")
++	}
++}
+--- /dev/null
++++ b/v2/internal/bap/testdata/guardian-first-weapon-discovery-retail.json
+@@ -0,0 +1,29 @@
++{
++  "scope": "Only retained history source609/615 at the first-weapon acquisition; no whole-delta exclusivity claim",
++  "source": "captures/ps3/traffic/20260528-235922/decrypted/decrypted_bap.jsonl",
++  "schema": "80801714",
++  "before_frame": 403,
++  "after_frame": 1202,
++  "before": {
++    "609": {
++      "present": true,
++      "value": 1
++    },
++    "615": {
++      "present": true,
++      "value": 1
++    }
++  },
++  "before_selected_body_sha256": "193098268ce19eb0fa207ef01852721697f461f5cc4e5fb2b394e4c3bc71faa2",
++  "after": {
++    "609": {
++      "present": false,
++      "value": null
++    },
++    "615": {
++      "present": true,
++      "value": 3
++    }
++  },
++  "after_selected_body_sha256": "072658987b1d2989d73fdf8356dfd9d73de454e83a103e9340e797eecbe704dc"
++}

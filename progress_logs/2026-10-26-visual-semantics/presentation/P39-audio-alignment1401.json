@@ -1,0 +1,192 @@
+{
+  "id": "P39-audio-alignment-check1401",
+  "frozen_method_functions_equal": true,
+  "fixed_thresholds_equal": true,
+  "candidate": "885424416",
+  "lag_samples_12k": 30054,
+  "offset_seconds": 2.5045,
+  "full_reference_seconds": 13.56875,
+  "alternate_channels": [
+    {
+      "reference": "885424416",
+      "playback_rate": 1.0,
+      "query_channel": 1,
+      "reference_channel": 1,
+      "offset_seconds": 2.5045,
+      "correlation": 0.4358000486395791,
+      "absolute_score": 0.4358000486395791,
+      "quarter_scores": [
+        0.5145672964851202,
+        0.39837536089311054,
+        0.5545879155234359,
+        0.09936705292791882
+      ],
+      "passes_rule": true
+    },
+    {
+      "reference": "885424416",
+      "playback_rate": 1.0,
+      "query_channel": 1,
+      "reference_channel": 0,
+      "offset_seconds": 2.5045,
+      "correlation": 0.43553244515433104,
+      "absolute_score": 0.43553244515433104,
+      "quarter_scores": [
+        0.5145346701884826,
+        0.40029721621814757,
+        0.5546366321875629,
+        0.09974465631627326
+      ],
+      "passes_rule": true
+    },
+    {
+      "reference": "885424416",
+      "playback_rate": 1.0,
+      "query_channel": 2,
+      "reference_channel": 2,
+      "offset_seconds": 2.5045,
+      "correlation": 0.28129000085508926,
+      "absolute_score": 0.28129000085508926,
+      "quarter_scores": [
+        0.44985083332653203,
+        0.3285010324688546,
+        0.3171097906098013,
+        0.04061294966159512
+      ],
+      "passes_rule": true
+    }
+  ],
+  "full_candidates": [
+    {
+      "reference": "576847367",
+      "channel": "R/R",
+      "rate": 1,
+      "strongest_absolute_score": 0.04304778695612342,
+      "offset_seconds": 5.2861666666666665
+    },
+    {
+      "reference": "877433003",
+      "channel": "R/R",
+      "rate": 1,
+      "strongest_absolute_score": 0.06478147815507165,
+      "offset_seconds": 3.8385833333333332
+    },
+    {
+      "reference": "885424416",
+      "channel": "R/R",
+      "rate": 1,
+      "strongest_absolute_score": 0.4358000486395791,
+      "offset_seconds": 2.5045
+    }
+  ],
+  "common_segments": [
+    {
+      "other_reference": "576847367",
+      "chosen_quarter": 1,
+      "strongest_absolute_score": 0.038381037867944084,
+      "offset_seconds": 0.050166666666666665,
+      "chosen_channel": 2,
+      "other_channel": 1
+    },
+    {
+      "other_reference": "576847367",
+      "chosen_quarter": 2,
+      "strongest_absolute_score": 0.28183702199806643,
+      "offset_seconds": 9.610333333333333,
+      "chosen_channel": 2,
+      "other_channel": 0
+    },
+    {
+      "other_reference": "576847367",
+      "chosen_quarter": 3,
+      "strongest_absolute_score": 0.2146143439244517,
+      "offset_seconds": 4.002833333333333,
+      "chosen_channel": 2,
+      "other_channel": 1
+    },
+    {
+      "other_reference": "576847367",
+      "chosen_quarter": 4,
+      "strongest_absolute_score": 0.35156807046999516,
+      "offset_seconds": 7.395083333333333,
+      "chosen_channel": 2,
+      "other_channel": 0
+    },
+    {
+      "other_reference": "877433003",
+      "chosen_quarter": 1,
+      "strongest_absolute_score": 0.05868837849301298,
+      "offset_seconds": 0.034833333333333334,
+      "chosen_channel": 2,
+      "other_channel": 0
+    },
+    {
+      "other_reference": "877433003",
+      "chosen_quarter": 2,
+      "strongest_absolute_score": 0.18704240130955777,
+      "offset_seconds": 2.0581666666666667,
+      "chosen_channel": 1,
+      "other_channel": 2
+    },
+    {
+      "other_reference": "877433003",
+      "chosen_quarter": 3,
+      "strongest_absolute_score": 0.2518913952905163,
+      "offset_seconds": 5.450333333333333,
+      "chosen_channel": 1,
+      "other_channel": 0
+    },
+    {
+      "other_reference": "877433003",
+      "chosen_quarter": 4,
+      "strongest_absolute_score": 0.19574767304549454,
+      "offset_seconds": 8.842583333333334,
+      "chosen_channel": 0,
+      "other_channel": 0
+    }
+  ],
+  "unwhitened_at_fixed_lag": [
+    {
+      "channel": 0,
+      "full_correlation": 0.027776437321645295,
+      "quarter_correlations": [
+        0.004025990220290227,
+        0.1044003165159011,
+        0.06514119488186242,
+        0.005652835385627867
+      ]
+    },
+    {
+      "channel": 1,
+      "full_correlation": 0.5163327661979381,
+      "quarter_correlations": [
+        0.575327994539816,
+        0.5216700217925738,
+        0.6247952644172899,
+        0.14983192129545111
+      ]
+    },
+    {
+      "channel": 2,
+      "full_correlation": 0.3609375576978827,
+      "quarter_correlations": [
+        0.49928462964840714,
+        0.443811585046526,
+        0.40431868298937845,
+        0.06792429692008212
+      ]
+    }
+  ],
+  "actual_excerpt": {
+    "first_sample_48k": 120216,
+    "samples": 651298,
+    "path": "/run/user/1000/d1-source-audio1401/ACTUAL-excerpt-885candidate1401.wav",
+    "PCM_sha256": "4b06f6487a43bc7820a1c3845d7a892617c4faff3c6a3600d333446fccb1e577",
+    "limit": "Exact raw selected samples; no physical audio-onset wall-clock calibration or Source causality."
+  },
+  "limits": [
+    "Common-segment maxima and quarter scores are diagnostics, not calibrated probabilities.",
+    "Reference end falls inside the actual22.5s recording; weak fourth-quarter score is not capture truncation. Mixing remains.",
+    "Observed alignment is media occurrence association only, not isolated Source origin/pan/gain or a physical submission-latency measurement."
+  ]
+}

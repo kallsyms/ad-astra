@@ -1,0 +1,40 @@
+{
+  "id": "environment-cold-Tower-owner-integration379019",
+  "inventory": "environment/inventory.json",
+  "exact_rows": [
+    5
+  ],
+  "root_review_id": "root-cold-tower-BubbleStates017",
+  "root_acceptance": 379,
+  "source_id": "sym_fd6b05735b34e5bc42eae2a7",
+  "before_sha256": "f739f127a6eb4414976425eea5a5651c3a07bddf49fa12237cb1f40a29de8893",
+  "after_sha256": "23562ef48d06f505dd2d259af46dfd094bfff0e37b134d1c442fd12612f07ae6",
+  "prior_full_row": {
+    "id": "ENV.FIELD.GlobalActivityState.BubbleStates",
+    "source": "v2/internal/bap/global_activity_state.go",
+    "line": 119,
+    "type": "GlobalActivityState",
+    "field": "BubbleStates",
+    "go_type": "[64]int8",
+    "group": "ENV-G03",
+    "disposition": "visual-candidate",
+    "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+    "encoding_units_null": "fixed64 x biased s8, -128..127; native selectors -1 absent and 0 first state; positive native rejection",
+    "claim": "Authored activity/bubble selection and initial insertion/spawn; content-dependent world or objective behavior.",
+    "experiment": "ENV-G03",
+    "runtime_status": "not-run",
+    "consumer_evidence": [
+      "notes/global-activity-state.md:104",
+      "native001d8470 validates count, accepts selector-1/0, rejects positive selectors",
+      "native00c3d6fc checkpoint ordinal resolution",
+      "v2/internal/bap/activity_global_definition.go:42"
+    ],
+    "ast_id": "sym_fd6b05735b34e5bc42eae2a7"
+  },
+  "all_siblings_and_top_level_sections_deep_equal": true,
+  "all_counts_frozen_ids_and_wire_metadata_held": true,
+  "runtime_change": "Only exact row5 to verified-causal with cold slot2 scope and full limits.",
+  "new_runtime_or_source_change": false,
+  "runtime_wrappers_master_and_ledgers_changed": false,
+  "ownership_released": true
+}

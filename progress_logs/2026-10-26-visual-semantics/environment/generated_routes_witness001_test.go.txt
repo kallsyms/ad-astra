@@ -1,0 +1,97 @@
+package bap
+
+import (
+	"context"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+// This evidence-only overlay exercises the ordinary dispatcher. Its two-byte
+// requests isolate the discriminant; they do not qualify retail request bodies.
+func TestVisualGeneratedRoutesWitness001(t *testing.T) {
+	ctx := t.Context()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "routes.sqlite"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	login, err := store.IssueLogin(ctx, "route-witness", "owned-account", "Route witness", time.Now().Add(time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	accountID, err := store.AuthenticateLogin(ctx, login)
+	if err != nil {
+		t.Fatal(err)
+	}
+	view, err := store.WithAccount(ctx, accountID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	account, err := view.Account(ctx, accountID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := &Session{role: "main", server: &Server{Store: view, Registry: NewRegistry()},
+		authenticatedAccountID: accountID, outbound: make(chan outboundBatch, 8), nextGeneratedSeq: 0x1230}
+	type routeRow struct {
+		Token           uint16 `json:"token"`
+		RequestContext  uint32 `json:"request_context"`
+		RequestHex      string `json:"request_hex"`
+		ResponseID      uint16 `json:"response_id"`
+		ResponseContext uint32 `json:"response_context"`
+		ResponseHex     string `json:"response_hex"`
+		StartedUnix     int64  `json:"started_unix"`
+		FinishedUnix    int64  `json:"finished_unix"`
+	}
+	var rows []routeRow
+	for index, token := range []uint16{GeneratedTokenSummary, GeneratedTokenProfileGate, GeneratedTokenSummary, GeneratedTokenProfileGate} {
+		request := binary.BigEndian.AppendUint16(nil, token)
+		requestContext := uint32(900 + index)
+		started := time.Now().Unix()
+		if err := s.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: requestContext, Payload: request}); err != nil {
+			t.Fatal(err)
+		}
+		if len(s.outbound) != 1 {
+			t.Fatalf("route %x emitted %d batches", token, len(s.outbound))
+		}
+		batch := <-s.outbound
+		if len(batch.messages) != 1 {
+			t.Fatalf("route %x emitted %d messages", token, len(batch.messages))
+		}
+		message := batch.messages[0]
+		if message.msgID != MsgGeneratedResponse || message.context != requestContext || len(message.payload) < 4 ||
+			binary.BigEndian.Uint16(message.payload) != StatusOK || binary.BigEndian.Uint16(message.payload[2:]) != token {
+			t.Fatal("route response lost its kind, context, status or discriminant")
+		}
+		rows = append(rows, routeRow{Token: token, RequestContext: requestContext, RequestHex: hex.EncodeToString(request),
+			ResponseID: message.msgID, ResponseContext: message.context, ResponseHex: hex.EncodeToString(message.payload),
+			StartedUnix: started, FinishedUnix: time.Now().Unix()})
+	}
+	characters, err := view.ListCharacters(ctx)
+	if err != nil || len(characters) != 0 {
+		t.Fatal("ordinary bootstrap routes created a character", err)
+	}
+	if err := s.handleGenerated(context.Background(), Plaintext{ID: MsgGeneratedRequest}); err == nil || len(s.outbound) != 0 {
+		t.Fatal("missing discriminator was accepted or published output")
+	}
+	output := os.Getenv("VISUAL_GENERATED_ROUTES_OUTPUT")
+	if output == "" {
+		t.Fatal("explicit output path is required")
+	}
+	data, err := json.MarshalIndent(map[string]any{"rows": rows, "account_key_hex": account.ParentKeyHex,
+		"characters_after": len(characters), "next_generated_sequence": s.nextGeneratedSeq,
+		"request_form": "two-byte discriminator only; retail request-body validation is outside scope"}, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(output, append(data, '\n'), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}

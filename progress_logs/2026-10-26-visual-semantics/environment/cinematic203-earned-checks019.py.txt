@@ -1,0 +1,91 @@
+"""Exact owner-only overlay, inherited-store audit and normal actual writer checks."""
+from collections import Counter
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import sqlite3
+import subprocess
+import time
+
+SOURCE=Path('/tmp/d1-visual-semantics-20261026/environment-cinematic203-source')
+ROOT=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-earned019')
+GO='/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go'
+OLD=ROOT.parent/'cinematic203-chain017/source-after017.json'
+WORK=Path('/tmp/d1-visual-semantics-20261026/environment-cinematic203-earned019')
+
+def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+def save(p,v):
+ with p.open('x') as f: json.dump(v,f,indent=2);f.write('\n')
+def quote(s): return '"'+s.replace('"','""')+'"'
+def table_rows(c,t,cols): return Counter(tuple(r) for r in c.execute('select '+','.join(map(quote,cols))+' from '+quote(t)))
+
+assert sha(OLD)=='7dbc5ebf8b771f2bb65aa22d3cd2cb69d0f445416debce04ec115565dced5889'
+rows=json.loads(OLD.read_text())
+assert {p.relative_to(SOURCE).as_posix() for p in SOURCE.rglob('*') if p.is_file()}=={r['path'] for r in rows}
+for r in rows: assert sha(SOURCE/r['path'])==r['sha256'],r['path']
+assert not WORK.exists();WORK.mkdir()
+files={
+ 'cinematic203-diagnostic-entry019.go.txt':('environment_hero_return_entry.go','d6f72731a321bf2d00745dd820caf3e4d06096559b27ec41e8abbd7d0d8f4363'),
+ 'cinematic203-stop-publisher019.go.txt':('environment_hero_return_stop.go','9e94dcbef64a02989d94e60e613c225b14e15474f42891798570cd610ed9a99e'),
+ 'cinematic203-chain019-test.go.txt':('environment_hero_return_chain_test.go','d51dd91632351a70d04c9f921d87ded081b810b33098a66c094bbf829fa99fd2'),
+ 'cinematic203-diagnostic-entry019-test.go.txt':('environment_hero_return_entry_test.go','13d2f469c0268d5391360be44a9a41e834072628d3fa533e1a799fd56a0614ae'),
+ 'cinematic203-stop-publisher019-test.go.txt':('environment_hero_return_stop_test.go','1cd05f05eb516fe509aa2cdc6999803b7b4b8e496bf8c4bc2b4aab73bf968045')}
+for name,(target,want) in files.items():
+ assert sha(ROOT/name)==want,name
+ shutil.copyfile(ROOT/name,SOURCE/'v2/internal/bap'/target)
+after=[{'path':p.relative_to(SOURCE).as_posix(),'bytes':p.stat().st_size,'sha256':sha(p)} for p in sorted(SOURCE.rglob('*')) if p.is_file()]
+before={r['path']:r for r in rows}
+assert {r['path'] for r in after if r!=before[r['path']]}=={'v2/internal/bap/'+v[0] for v in files.values()}
+save(ROOT/'source-after019.json',after)
+env=os.environ.copy();env.update(GOMAXPROCS='2',GOTOOLCHAIN='go1.26.3',GOCACHE='/home/nickgregory/.cache/go-build',TMPDIR='/tmp/d1-visual-semantics-20261026/environment-cinematic203-go-tmp')
+commands=[]
+def run(name,command):
+ started=time.time()
+ with (ROOT/(name+'.stdout')).open('x') as out,(ROOT/(name+'.stderr')).open('x') as err:
+  result=subprocess.run(command,cwd=SOURCE,env=env,stdout=out,stderr=err)
+ entry={'name':name,'command':command,'start':started,'end':time.time(),'exit_code':result.returncode,'stdout_sha256':sha(ROOT/(name+'.stdout')),'stderr_sha256':sha(ROOT/(name+'.stderr'))}
+ commands.append(entry);save(ROOT/(name+'.receipt.json'),entry)
+ assert result.returncode==0,name
+ return result
+
+# Overlay only the existing command entry point. The frozen serving source and
+# package membership do not acquire a standalone migration command/helper.
+overlay=WORK/'projection-overlay.json'
+overlay.write_text(json.dumps({'Replace':{str(SOURCE/'v2/cmd/d1-v2-server/main.go'):str(ROOT/'cinematic203-earned-projection019.go.txt')}}))
+helper=WORK/'check-earned'
+run('projection-build019',[GO,'build','-p','2','-overlay',str(overlay),'-o',str(helper),'./v2/cmd/d1-v2-server'])
+original=ROOT/'source-master-d177.sqlite'
+assert sha(original)=='d1774151f7fa207378e056d8b988b9e3f0b56d06d5330e31a17719a1a3db4225'
+current=WORK/'current.sqlite';shutil.copyfile(original,current)
+run('projection019',[str(helper),str(current)])
+# Every inherited old-column row is compared privately, including credential
+# columns; no credential values or individual credential hashes are emitted.
+c=sqlite3.connect(current);c.execute('pragma wal_checkpoint(TRUNCATE)');c.close()
+a=sqlite3.connect(f'file:{original}?mode=ro&immutable=1',uri=True)
+b=sqlite3.connect(f'file:{current}?mode=ro&immutable=1',uri=True)
+old=[r[0] for r in a.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%' order by name")]
+new=[r[0] for r in b.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%' order by name")]
+audit=[]
+for t in old:
+ ac=[r[1] for r in a.execute('pragma table_info('+quote(t)+')')]
+ bc=[r[1] for r in b.execute('pragma table_info('+quote(t)+')')]
+ assert set(ac)<=set(bc)
+ ar,br=table_rows(a,t,ac),table_rows(b,t,ac)
+ audit.append({'table':t,'before_rows':sum(ar.values()),'after_rows':sum(br.values()),'removed_or_modified':sum((ar-br).values()),'added_rows':sum((br-ar).values()),'added_columns':[x for x in bc if x not in ac]})
+added=[{'table':t,'rows':b.execute('select count(*) from '+quote(t)).fetchone()[0]} for t in new if t not in old]
+integrity=b.execute('pragma integrity_check').fetchone()[0];fk=b.execute('pragma foreign_key_check').fetchall()
+report={'original':str(original),'original_sha256':sha(original),'current':str(current),'current_sha256':sha(current),'schema_row_audit':audit,'added_tables':added,'integrity':integrity,'foreign_key_errors':len(fk),'helper_sha256':sha(helper),'source_manifest_sha256':sha(ROOT/'source-after019.json'),'scope':'current migration/projection only; old earned rows, progression and awards preserved; no native access/film claim'}
+save(ROOT/'migration019.json',report)
+assert integrity=='ok' and not fk and all(r['removed_or_modified']==0 for r in audit)
+# Known schema migration metadata and selection aliases can be added. Every
+# earned gameplay/event/reward/progression/item row must remain identical.
+assert {r['table'] for r in audit if r['added_rows']} <= {'schema_migrations','character_equipment','selected_item_references'}
+a.close();b.close()
+shutil.copyfile(current,ROOT/'current-master019.sqlite')
+for name,regex in [('actual-chain019','^TestEnvironmentHeroReturnActualCapturedAdmissionChain$'),('focused019','^TestEnvironmentHeroReturn'),('unchanged019','^TestHeroReturn')]:
+ run(name,[GO,'test','-p','2','-count=1','-timeout','180s','-json','-run',regex,'./v2/internal/bap'])
+for r in after: assert sha(SOURCE/r['path'])==r['sha256']
+save(ROOT/'checks019.json',{'passed':True,'source_before_manifest_sha256':sha(OLD),'source_after_manifest_sha256':sha(ROOT/'source-after019.json'),'source_files':len(after),'source_unchanged_during_checks':True,'checks':commands,'migration_sha256':sha(ROOT/'migration019.json'),'runtime':False})
+print(json.dumps({'passed':True,'source_manifest_sha256':sha(ROOT/'source-after019.json'),'checks':commands,'migration':str(ROOT/'migration019.json')}))

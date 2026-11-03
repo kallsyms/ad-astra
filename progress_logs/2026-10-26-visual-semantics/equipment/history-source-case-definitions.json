@@ -1,0 +1,104 @@
+{
+  "cases": [
+    {
+      "case_id": "equipment.history.native_values",
+      "source_ids": [
+        "sym_47d4b30b4a47400d5d39d620",
+        "sym_317f63194c13e23681a75838",
+        "sym_79f01a6cd63491a80a97c938"
+      ],
+      "kind": "consumer_qualified_case_definition",
+      "dynamic_status": "unverified_as_a_general_enum_domain",
+      "values": [
+        {
+          "symbol": "HistoryUnknown",
+          "value": 0,
+          "claim": "Uninitialized native history entry; absence of known truth. No visible effect is yet qualified.",
+          "result": "unverified"
+        },
+        {
+          "symbol": "HistoryFalse",
+          "value": 1,
+          "claim": "Known false native history entry. At source 673 it contrasts with 3 in the independent intro-eligibility witness.",
+          "result": "narrow_external_consumer_witness"
+        },
+        {
+          "symbol": "HistoryTrue",
+          "value": 3,
+          "claim": "Known true native history entry. At source 673 it contrasts with 1 in the independent intro-eligibility witness.",
+          "result": "narrow_external_consumer_witness"
+        }
+      ],
+      "source_evidence": [
+        "v2/internal/investment/character_history.go:9",
+        "v2/internal/investment/character_history.go:46",
+        "v2/internal/bap/character_history.go:13",
+        "v2/internal/db/quest_native_flags.go:122"
+      ],
+      "wire_contract": "Each of 2048 entries is presence-tagged plus an unsigned2-bit native value in selected character history; storage uint8 is not a third wire bit.",
+      "consumer_context": {
+        "source_slot": 673,
+        "hash": "2c39ab77",
+        "runtime_id": "0b18",
+        "selected_path": "80801714.root11 /80804c21[673].0",
+        "external_case_id": "identity.history.initial_restoration_cinematic_eligibility",
+        "external_evidence": "../identity/cinematic-eligibility-wire-contrast.json"
+      },
+      "controlled_experiment": "For an exact named history consumer, hold all other 2047 entries and scene/identity prerequisites fixed. Publish 0/1/3 individually, observe its specific native availability or presentation, then restore. No global schedule flags or all-history overwrite.",
+      "negative_and_reversion": "Identity witness holds guardian_intro=false and all other history entries fixed while3\u21921 changes automatic intro to ordinary Orbit. It lacks a reversed leg and does not qualify 0. New enum-wide results require consumer-qualified controls.",
+      "limits": [
+        "Native 2 remains unresolved and is not a declared named enum value.",
+        "This is character history, distinct from global RuntimeUnlockFlag.Status.",
+        "No all-history, earned objective, checkpoint or legacy encoding visual promotion."
+      ]
+    },
+    {
+      "case_id": "equipment.history.legacy_encoding",
+      "source_ids": [
+        "sym_8779531f9f3a233df6bc8ba9",
+        "sym_fb8f8ca1d1c9aea20884ca21"
+      ],
+      "kind": "compatibility_transform_case_definition",
+      "dynamic_status": "unverified_storage_alias_to_native_consumer",
+      "values": [
+        {
+          "symbol": "LegacyHistoryFalse",
+          "stored_value": 3,
+          "native_value": 1
+        },
+        {
+          "symbol": "LegacyHistoryTrue",
+          "stored_value": 7,
+          "native_value": 3
+        }
+      ],
+      "source_evidence": [
+        "v2/internal/investment/character_history.go:15",
+        "v2/internal/investment/character_history.go:30",
+        "v2/internal/investment/character_history.go:63",
+        "v2/internal/db/activity_checkpoints.go:169",
+        "v2/internal/db/quest_native_flags.go:96"
+      ],
+      "producer_consumer": "Compatibility progression_json.unlock_flags is parsed by CharacterUnlockFlags; StoredCharacterHistory overrides the native entry with value>>1. The low stored bit came from adjacent entry presence in old probes; it is not part of the current native flag. Checkpoint policy and quest flag writes preserve both representations.",
+      "controlled_experiment": "For the same exact consumer, compare native_history[slot]=1/3 with legacy unlock_flags[slot]=3/7 while holding every other input fixed. Independently decode the resulting 2-bit native entry and observe the same consumer. Restore both storage representations.",
+      "negative_and_reversion": "Conflicting native and legacy values can test documented override precedence independently of the consumer-visible 1/3 contrast. No live result is claimed yet.",
+      "limits": [
+        "Stored 3 means native1 here; native 3 means known true. They must not be conflated.",
+        "All eight validated compatibility values remain distinct in storage; this case lists only the two declared named constants.",
+        "The identity source 673 witness mutates native bytes and does not test legacy override storage."
+      ]
+    }
+  ],
+  "current_run_2026_10_26_addendum": {
+    "case_id": "equipment.native.discovery.shader_history",
+    "evidence": "eq-shader-discovery-level20-002-result.json",
+    "named_values_qualified_in_consumer": {
+      "HistoryFalse": 1,
+      "HistoryTrue": 3,
+      "LegacyHistoryFalse": 3,
+      "LegacyHistoryTrue": 7
+    },
+    "limit": "Only source609 shader discovery; Unknown0, native2 and enum-wide semantics remain unresolved.",
+    "independent_primary_case": "identity.fixture.primary_discovery"
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "id": "environment-enum-native-join006",
+  "source_id": "sym_da055a855468b73d1282b1b1",
+  "case_id": "environment::ENV.FIELD.ActivityVariableValue.Enum",
+  "source_role": "Specialized tagged signed-byte payload; generic Enum name retained, no value-specific difficulty/aggression labels.",
+  "schemas": [
+    {
+      "handle": "8080443f",
+      "descriptor_root": "011cc688",
+      "native_payload_offset": 0,
+      "native_type_id": 3,
+      "wire_width": 2,
+      "bias": 1,
+      "wire_values": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "handle": "80804616",
+      "descriptor_root": "011bf438",
+      "native_payload_offset": 0,
+      "native_type_id": 3,
+      "wire_width": 2,
+      "bias": 1,
+      "wire_values": [
+        -1,
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "original_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "getter": {
+    "start": "00c16fb8",
+    "stop_exclusive": "00c17050",
+    "raw_hex": "7c0802a648181a65f821ff71f80100a03c8001c1607f0000306100703bc0000080847970908100704b5fcfc92c0300004182005c3c80018e80a4ed5c8083000480a500007ca520102c050000408200108bc300087fde0774480000343ca0018f80a50b8c80a500007c8520102c0400004082001c806300082c8300032c0300004c402342418200087c7e077493df00003821009048181a38",
+    "sha256": "7a9c706ab39455e9c61a58dcf8effc3cae0cd00a167a51510e164be9c8588bfe",
+    "original_boot_equal": true,
+    "key": "f3bc4081",
+    "key_storage": "01c17970",
+    "lookup": "00213fa8",
+    "typed_enum": "Runtime type compared through018ded5c; match copies signed byte at entry+8 with no enum clamp.",
+    "integer_branch": "Separate80800007 case accepts0..2; default0 on missing/wrong type. Enum -1 is not proven to fall back to0."
+  },
+  "current_producers": [
+    "80a585ac:f3bc4081/8080443f/1",
+    "80a585b0:f3bc4081/8080443f/2",
+    "80a5ea30:f3bc4081/8080443f/2",
+    "80a5ea08:65de5ea5/80804616/2"
+  ],
+  "publication_bridge": "installedStrikeOverlayVariables copies authored values and replaces equal keys in place; ActivityVariableValue.write selects the exact schema and sends Enum+1 in2bits. Existing native scalar fixtures/full BAP pass cover representation; no new tests.",
+  "provenance_correction": {
+    "artifact": "captures/ps3/analysis/20261008-strike-inventory/activity-tier-consumer.json",
+    "old_root": "011dc688",
+    "canonical_root": "011cc688",
+    "old_address_has_schema_layout": false,
+    "scope": "Static descriptor address correction only; signed2-bit representation/getter role still supported. Old artifact preserved."
+  },
+  "remaining_prerequisites": {
+    "Tier": "051 proves Tier0 +typed c990281a gates curve-adjusted scalar+2678/object+1378; enabled authored recipient and final named visible scalar consumer remain missing.",
+    "AIAggression": "65de5ea5/runtime80804616 typed producer known; actual native keyed decision reader/numeric meaning missing."
+  },
+  "classification_recommendation": "Exact native representation/Tier-reader source contract, lane/nativeN/per-key visual obligations held. No carrier exclusion from Go field type.",
+  "runtime_plan": "No blind Tier/AIAggression sweep or forced enable_challenge; first resolve the concrete scalar recipient.",
+  "new_trials": 0,
+  "production_edits": false,
+  "pins": [
+    {
+      "path": "v2/internal/bap/global_activity_state.go",
+      "sha256": "9f3d42d9b7e551d0a61771d1ef07e6671754016cd596ef48b5ae705168969c24"
+    },
+    {
+      "path": "v2/internal/bap/installed_strikes.go",
+      "sha256": "94407fbf5ac2ac7dbff643f41b9470dbdd42b8d46d819da5002d195cf3932556"
+    },
+    {
+      "path": "v2/internal/bap/installed_strikes_generated.go",
+      "sha256": "c0ca6864d7095be614caed0185843ce6f25d4096acece9cedda3838fb17a9373"
+    },
+    {
+      "path": "captures/ps3/analysis/20261008-strike-inventory/activity-tier-consumer.json",
+      "sha256": "8cd8c222ef728dd101887d0b36a40a9b0530c74da35fda53e6e20f0db6117a5e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/activity-variable-downstream-review-001.json",
+      "sha256": "02a9d50e5d21a2b2c1b4456e2cfdfcf39d0a4ad6d59761b23a5a8334c9c7aa95"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/tier-consumer051/consumer-review051.md",
+      "sha256": "7880dbaf2aeae80ff495e0240de4cc8cdeb27eb0ea9d80b820eda80d36eec543"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/tier-consumer051/native-source051.json",
+      "sha256": "e64214b5852b98e48659a2f95aa8c1d64b1a8e5b6b82388069289f22e9fe886b"
+    }
+  ]
+}

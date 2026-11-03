@@ -1,0 +1,30 @@
+{
+  "format_version": 1,
+  "status": "passed",
+  "command": [
+    "python3",
+    "progress_logs/2026-10-26-visual-semantics/actors/preflight_effect_operation_host001.py"
+  ],
+  "actual_tests": 9,
+  "passed": 9,
+  "failed": 0,
+  "actual_writer_JSON": "effect-operation-actual-api-json001.json",
+  "actual_writer_JSON_sha256": "16db9eb7c2461378b40ca2f21259d1f2c76a2e055798ba9511afd598eb4ba95b",
+  "test_sha256": "f28369bdb27f7f07e601f57bee165c784daf0803b99ba7dac0f46b89e4c946eb",
+  "tested_host_sha256": "b74252874532f85d45700edcb11ca99c127b358dc5aab62ed32299a6cbbb4540",
+  "final_host_sha256": "5b5f0ee03985fbf6c722e454cf131d585f3c9b5a68a85f7339042ce113991f01",
+  "post_replay_only_change": "Replaced the intentionally refusing BINARY placeholder with the exact completed build18 SHA; execute/replay/native guards are byte-identical. Parsed final module; binding equality checked independently.",
+  "binary_sha256": "70ca6be4da32cfc49c4ad2b8943eb752009d677d76a6cdb80335c83d9864ee4c",
+  "reader_sha256": "d4851451338341e9799deab1a129ab9b593941aecddf3d591ac5ac8e59c2622d",
+  "actual_native_cache_fixture_sha256": "d999bb595db0f4d39edf71f1b2a64d54da3d4ae16da7ddb573722fd3ec080302",
+  "checks": [
+    "Five actual-writer result shapes and both fresh positive gates; setup/A/B/C/original cleanup.",
+    "Known B image failure immediately guards and restores exact original; uncertain B never resends/restores.",
+    "Missing pre-setup positive submits no request.",
+    "Actual retained F33 cache prefix with synthetic operation0/1; Identifier fixed e400, op2/Identifier0 refuse.",
+    "Exact predicate callback binding; independent marker drift and incomplete/zero-present stream refuse.",
+    "Expected eligible component removal/reordering/cardinality variation accepted without whole-list equality."
+  ],
+  "runtime_assigned": false,
+  "runtime_started": false
+}

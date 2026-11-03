@@ -1,0 +1,133 @@
+{
+  "id": "equipment.passive-perks277.source-review001",
+  "created_utc": "2026-10-29T09:35:47.414030+00:00",
+  "status": "Source-only; no ready capacity trial and no field/status promotion.",
+  "primary": {
+    "canonical": "equipment::sym_98940946e6db1dd4fd133d1e",
+    "source_id": "sym_98940946e6db1dd4fd133d1e",
+    "symbol": "TalentStep.PassivePerks"
+  },
+  "scope": "One Y1 Armamentarium property and compact perk277. No Y2 substitution, item mutation, build, runtime, value sweep or generic registry expansion.",
+  "upstream": {
+    "item": {
+      "name": "The Armamentarium",
+      "public_hash": 2272644375,
+      "raw_kind": 33832,
+      "raw_hex": "8428"
+    },
+    "grid": {
+      "public_hash": 162125018,
+      "native_index": 178,
+      "explicit_child": "80a63063",
+      "node": 0,
+      "step": 0,
+      "property": 0,
+      "property_count": 1,
+      "passive_index": 277,
+      "initially_unlocked": false
+    },
+    "public_labels": {
+      "step_hash": 3865490265,
+      "step_name": "Grenade Booster",
+      "public_perk_hash": 2978872641,
+      "public_perk_name": "Quite a Handful",
+      "description": "Carry an additional grenade.",
+      "limit": "Public labels join the exact grid/property. They are separate from native executable behavior and native string decoding."
+    },
+    "proof": "public-y1-name-join001.json; installed-y1-grid178001.json",
+    "native_property": {
+      "raw_offset": 528,
+      "passive_list_header": 624,
+      "passive_schema": "80804628",
+      "first_index": 277,
+      "separate_ability_record_offset": 592,
+      "separate_ability_record_hex": "bda0acd6ff000000ffffffff00000000"
+    }
+  },
+  "current_producer": {
+    "source": "v2/internal/investment/talents.go:157 and v2/internal/bap/stored_metadata.go:87",
+    "meaning": "ActivePassivePerks resolves active native node/step and rolled property; equipped-state publisher deduplicates at most16 compact indices.",
+    "actual_received_vector": "World808017fd /3/9, nested80801855 field9 ->808045c4,16 present signed16 entries; native object offset0x668.",
+    "dated_correction": "The earlier next-candidates-after-root231-source001.json said World3.5. That historical shorthand was incorrect. Actual current writer uses field9; field5 is a separate32-hash modifier vector. No historical evidence was rewritten.",
+    "no_routing_fix": true
+  },
+  "installed_perk_lookup": {
+    "getter": "002a6870 reads the qualified outer80a58000 raw+0x198;002a6954 bounds signed16 index and returns8-byte rows.",
+    "table": "80a5f22e/ref80803483",
+    "table_sha256": "086b1918ecea019a8f78989af039c45b83d9ff7fd9c26ea768e80ed3322b368e",
+    "table_bytes": 24912,
+    "count": 977,
+    "rows_start": 48,
+    "stride": 8,
+    "row277": {
+      "raw_offset": 2264,
+      "hex": "811c9dc500002414",
+      "asset_word": "811c9dc5",
+      "relative_presentation_word": "00002414",
+      "presentation_record_raw_offset": 11504,
+      "presentation_schema": "80803ab0",
+      "presentation32_hex": "00800000153b084600800000e1a967590000000080a586a0811c9dc5811c9dc5"
+    },
+    "executable_limit": "Native materializers0071dcc4,0071e3d8 and0071fd9c skip the first word when it equals811c9dc5. This exact row therefore supplies no executable asset through those routes. This does not prove every277 consumer absent.",
+    "presentation_reader": "00774a54/00774c30,007b7b2c and00826a90 resolve row+4 as a field-relative pointer to the inline presentation record. Its concrete title/icon/widget remains to be joined; public labels are not substituted for a decoded native string.",
+    "proof": "installed-perk277-table001.json; native-source caller windows"
+  },
+  "native_scope_distinctions": [
+    {
+      "native_field": "80801855.field9",
+      "offset": "0x668",
+      "assembled_offset": "0xa70",
+      "evidence": "0071fad0..0071fb08 passes+a70 as argument6 to the Primary weapon materializer0071e2a0;0071e3bc..0071e448 resolves its16 compact perk entries into that weapon output+2d8. Current all-equipped Go aggregation is not independent evidence that this native list is global."
+    },
+    {
+      "native_field": "80801855.field8",
+      "offset": "0x628",
+      "assembled_offset": "0xa30",
+      "evidence": "0071fd30..0071fe18 independently iterates32 signed16 entries through the same installed table into materialized+1010. Its distinct scope must not be merged with field9 merely because entries share an index domain."
+    },
+    {
+      "native_field": "80801855.field5",
+      "offset": "0x164",
+      "assembled_offset": "0x56c",
+      "evidence": "Separate32 uint32 modifier-hash vector.0071fce4..0071fd10 passes these hashes through002cd724 for each selected ability record. It is not the signed16 PassivePerks list."
+    }
+  ],
+  "separate_executable_lead": {
+    "hash": "bda0acd6",
+    "origin": "The same Y1 node0 property carries this first word in its16B ability record; byte+4 is-1, dependencies+8..a are-1, pattern+0xb is-1, slot+0xc is0.",
+    "producer": "00c51b64 returns installed record via00c519b4.00c58278 reads byte+4; the-1 route00c582f4..00c58304 appends first-word modifier hash to output+164 (the separate Worldfield5 vector).",
+    "consumer": "0071fce4..0071fd10 feeds the global modifier hashes to002cd724. That helper matches actual selected ability-definition modifier records and retains hash/count pairs.",
+    "open_edge": "The selected Flashbang definition entry keyedbda0acd6 and its downstream charge/capacity field are not recovered. No extra-grenade semantic is assigned to generic modifier application alone.",
+    "attribution": "Even if this modifier later changes grenade capacity, that would not isolate or visually qualify descriptivePassivePerks277."
+  },
+  "presentation_followup_boundary": {
+    "bounded_step": "007b7a74 receives argument4 with a definition/context pair, follows its first object+20 relative pointer, then loops a signed16 list at resulting+8/+c and resolves002a6954. It retains inline record presentation data in a bounded output list.",
+    "precise_missing_join": "Bind that argument4 definition/context and the resulting named visible item/perk widget to this exact Y1 property passive277. The input pair or list cardinality alone is insufficient to name the recipient.",
+    "best_next_action": "Follow only the exact caller/argument construction for007b7a74 (or an already-qualified item-perk widget). Once the recipient is grounded, an ordinary authored Y1 item tooltip/equip observation may qualify the descriptive association separately from the modifier route. No blind277 intervention or production routing correction."
+  },
+  "evidence": {
+    "raw_and_extraction_receipts": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/re-passive-perks277-source001",
+    "native_source": "native-source-archive001.json",
+    "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "public_and_source_hashes": {
+      "v2/internal/investment/talents.go": "9ed93ce1448cfaf6f12a533a69a5970bbae07f241d0f210ef6b67721e94966d6",
+      "v2/internal/investment/talent_grids.json": "53a732ad581f33fd7c4c379705150b86baf971a130fb8a5ece2130600f9c7ac5",
+      "v2/internal/investment/api_items.json": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96",
+      "v2/internal/bap/stored_metadata.go": "4c8e6a4cc78f82ef0452ede52db6384d174d7264ba465fb3d8ed89068a0c0dd1",
+      "tools/generate_import_talent_catalog.py": "913962a9da3c983525b701d2c477164783cd3639bee33abed64956fe8f153bea"
+    },
+    "source_artifact_hashes": {
+      "public-y1-name-join001.json": "4b900105281f4a699a3943f68570b7573fb04edc4dd7aaf449f480074170a418",
+      "installed-perk277-table001.json": "0bef4f9d19b0fb837e23e847c71b4646f9f26c53bb59937304993ab4fb0cf0b7",
+      "installed-y1-grid178001.json": "ef85dd42255f084dda2d23212b163d94cf603d377ba13eb97b22a64ffd6cdf68",
+      "native-source-archive001.json": "dfeedd4fe56e2c7441b7b583d0196acb760c4069d3604613d2a519253382094f"
+    }
+  },
+  "limits": [
+    "Only pristine source was newly read; no live cache, UI, native application or boot-byte equivalence claim.",
+    "Two explicitly addressed resources extracted with correct012f/0131 namespaces, exact registered-header checks before/after and one compressed block each with zero issues. No asset traversal beyond those table/grid payloads.",
+    "Initial primary-array exact-end assertion was too strong because table has a trailing second array; corrected extent<=payload and retained refusal. One extraction only.",
+    "Existing Root185 HUD/throws are a possible future recipient control, not passive277 or modifier capacity evidence.",
+    "No status promotion, inventory edit, serving behavior change, new runtime/build or policy fix."
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "personality-manager-assignment-spans415",
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "spans": [
+    {
+      "start": "002a293c",
+      "bytes": 236,
+      "file_offset": 2697532,
+      "sha256": "09a95ae5185b0a09b310a25187c4d082128be074d00a339927e61fa098c1117d",
+      "hex": "7c0802a648af60e1f821ff71f80100a03fc0018a607f00003860ffff38a0000063e4000083de99682c04ffff907e000098be0004408200203ca001ab308100703061007480a5514c90a1007048992b01808100742c04ffff4082001c3c60ffff6064ffff38600002788400204bf2c39d48000078307f0001909e00003cc001897c6300347c856e705463dffe54a774be80c66d5060e703ff987e00047ce32838548404fe5463303280a600007c6518147863002080a300307c8429d680a300107c85201480a30034788600203860000280c600087cc528387c85201078840020808400084bf2c32538210090",
+      "method": "Canonical ELF64BE PT_LOAD full file-backed mapping; not an additional project-memory query"
+    },
+    {
+      "start": "002a1518",
+      "bytes": 156,
+      "file_offset": 2692376,
+      "sha256": "e36a1952a51b53a96c1a9da7395c4c6d2fda6ad81772f389cf2cb6679981ddae",
+      "hex": "7c0802a648af7509f821ff81f8010090607f00002c1fffff4182007c480919c52c030000418200683c8001897fe36e70546574be80846d5060a503ff7ca3183857e504fe54633032808400007c64181478630020808300307c8521d680a300107c85201480a30034788600203860000180c600087cc528387c85201078840020808400084bf2d7a94800000c63e30000480013953821008048af74d8",
+      "method": "Canonical ELF64BE PT_LOAD full file-backed mapping; not an additional project-memory query"
+    },
+    {
+      "start": "001ced44",
+      "bytes": 64,
+      "file_offset": 1830212,
+      "sha256": "28d0c6081d9d6f577b3e4a294af9cbc37afd047a80af927026830ddac89f5a05",
+      "hex": "f821ff917c0802a6f80100803ca001893cc0018980a57cf090a67cec80c50000906500049085000860a3000080860008808400007c8903a64e9e0421e8010080",
+      "method": "Canonical ELF64BE PT_LOAD full file-backed mapping; not an additional project-memory query"
+    },
+    {
+      "start": "013e647c",
+      "bytes": 4,
+      "file_offset": 20800636,
+      "sha256": "d713adf0dfeeeacdcb2e856368ffadd8312cabe810b6792cdf8a80c4bd4196ad",
+      "hex": "0184ee18",
+      "method": "Canonical ELF64BE PT_LOAD full file-backed mapping; not an additional project-memory query"
+    }
+  ],
+  "direct_call_locator": {
+    "001ced44": [
+      {
+        "from": "002a159c",
+        "word": "4bf2d7a9",
+        "link": true
+      },
+      {
+        "from": "002a29a8",
+        "word": "4bf2c39d",
+        "link": true
+      },
+      {
+        "from": "002a2a20",
+        "word": "4bf2c325",
+        "link": true
+      }
+    ],
+    "001cdefc": [],
+    "001d0ac4": []
+  },
+  "locator_method": "Aligned native opcode18 direct branches in executable PT_LOAD file-backed segments; each actual matching callsite manually decoded in complete local caller context. Ghidra refs to001ced44 were incomplete; no indirect-call absence claim."
+}

@@ -1,0 +1,61 @@
+{
+  "id": "identity.trigger-finish-reader-layer-independent-review004",
+  "created_utc": "2026-10-29T10:51:47.437761+00:00",
+  "decision": "reader003_narrow_layer_and_association_correction_clear",
+  "artifacts": [
+    {
+      "path": "presentation/P07-trigger-reader002.py.txt",
+      "sha256": "157525c212df31dad978a9eeea1314fb9ebf3e7a4df408fb51e8cf85ec31350f"
+    },
+    {
+      "path": "presentation/P07-trigger-reader003.py.txt",
+      "sha256": "69361f5499b8e0ae04badaeffeb27d625c6a663e84df7506113f45188966694d"
+    },
+    {
+      "path": "presentation/P07-trigger-reader003-test.py.txt",
+      "sha256": "06079cf9866b13bfe5790a767bce735ad10b56147412d4c4d32ed0b50c99c0cb"
+    }
+  ],
+  "prior_review": "identity/trigger-finish-independent-review002.json",
+  "correction": "Earlier reader review conflated authored definition-schema header with runtime component type. Preserve old reader002/refusal, and correct only this layer and the map-association guard.",
+  "asset": {
+    "tag": "80cb8c41",
+    "bytes": 609,
+    "sha256": "800bdb8b01a42f1cb862c98a642a225207fced1a71ead8a776d57659f84024b0",
+    "source_contract": "captures/ps3/analysis/20261011-last-array-finish-approach-source/source-contract.json",
+    "prefix_offsets": {
+      "runtime_component": "38",
+      "config": "3c",
+      "definition_offset": "40",
+      "definition_schema": "44"
+    },
+    "prefix": {
+      "runtime_component": "808007e8",
+      "header": [
+        "80cb8c41",
+        "00000154",
+        "80800360"
+      ]
+    },
+    "descriptor": {
+      "offset": 340,
+      "key": "ead551eb:29:23",
+      "component": "808007e8",
+      "map": 9,
+      "auth": "80800463",
+      "sense": null
+    }
+  },
+  "verified": [
+    "Exact retained609B blob matches original source-contract hash800bdb8b01a42f1cb862c98a642a225207fced1a71ead8a776d57659f84024b0. Independent descriptor parser confirms runtime component/source identity; no generic Moon headeroffset40 assumption is used.",
+    "Reader003 checks exact source header80cb8c41/340/80800360, then independently requires registry reference triplet component identifier808007e8. This distinguishes authored definition schema from runtime component type without a C++vtable claim.",
+    "Exact sensor+3c must match the freshly read catalog raw association and satisfy native001df644 signed map9/negative/>127 eligibility. Source/current/process/full resource/owner/HID/datum and two equal samples/final ownership checks remain unchanged. The compared phase observations must still hold the same source association.",
+    "Signed32 latch/ActivationTick comparison and constructor-1 source proof are unchanged; no cache/latch write or new field publication.",
+    "Independent7 pure fake-memory methods pass including runtime-triplet versus header separation, map applicability/drift and final-owner refusal. Actual baseline reported by presentation is false0/latch-1/contactfalse, which is source readiness only; positive owned F58 contact is still required before treatment."
+  ],
+  "limits": [
+    "Paired Enabled+ordinary fresh tick scope remains; no sole Enabled/clock-unit/visual ABA meaning.",
+    "Reader correction only; no new serving build or framework. No treatment or native controls by reviewer.",
+    "Prior no-field refusal is not a field-specific failure/visual observation."
+  ]
+}

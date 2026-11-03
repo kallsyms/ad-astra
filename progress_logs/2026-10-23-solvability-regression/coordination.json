@@ -1,0 +1,130 @@
+{
+  "baseline": "321cf163",
+  "source_seed": "a3950x:/tmp/d1-mission-second-pass-20261023/integration-final/source",
+  "verification_branch": "script-verification",
+  "verification_commit": "9385bce9",
+  "scope": "Current ordinary gameplay scripts plus film handoffs, supported variants reported separately; offline actual VM/ingress and bounded constraints, no RPCS3.",
+  "workers": {
+    "solvability_replay": {
+      "state": "complete",
+      "owns": [
+        "tools/collect_mission_domain_seeds.py",
+        "tools/tests/test_collect_mission_domain_seeds.py",
+        "v2/internal/missionexplore",
+        "v2/cmd/mission-state-explore"
+      ],
+      "task": "Fresh canonical collector and deterministic baseline/perturbation replay; faithful operation tracing if demonstrated necessary."
+    },
+    "solvability_doors": {
+      "state": "complete",
+      "owns": [
+        "v2/internal/missiondoors",
+        "v2/cmd/mission-door-audit",
+        "branch-specific geometry tools/tests"
+      ],
+      "task": "Adapt branch door contracts/audit to current source, preserve source assumption tiers, triage all candidates."
+    },
+    "solvability_coverage": {
+      "state": "complete",
+      "owns": [
+        "v2/internal/game/mission_solvability_*_test.go"
+      ],
+      "task": "Current roster/terminal coverage, fill legitimate cold completion/recovery seed gaps."
+    }
+  },
+  "build_leases": {
+    "capacity": 2,
+    "active": [],
+    "waiting": []
+  },
+  "shared_edits": [
+    {
+      "owner": "solvability_coverage",
+      "file": "v2/internal/game/warmind_test.go",
+      "scope": "captured pipe-room active-clear events before terminal fixture"
+    },
+    {
+      "owner": "solvability_coverage",
+      "file": "v2/internal/game/shrine_oryx_test.go",
+      "scope": "known intermediate route and Wisdom ready fixture"
+    }
+  ],
+  "constraints": [
+    "Main remains checked out; preserve existing uncommitted notes/research.",
+    "No changes to serving mission behavior without a concrete reproduced defect and reviewed fix.",
+    "Never call incomplete or unknown-constrained search an exhaustive solvability proof.",
+    "No commit/push requested."
+  ],
+  "status": "complete",
+  "initial_replay": {
+    "policies": 72,
+    "verified_baseline_policies": 66,
+    "verified_baselines": 130,
+    "trials": 1016,
+    "dispatches": 46184,
+    "baseline_property_mismatches": 0,
+    "diagnostic_errors": 0,
+    "completion_gaps": [
+      "blighted-chalice",
+      "dust-palace",
+      "shield-brothers",
+      "five scripted films"
+    ],
+    "adapter_only": [
+      "city-arrival"
+    ],
+    "operation_fidelity_gap": "Original Drain/Reload not recorded; upgrading with discriminating controls before final run."
+  },
+  "final_replay": {
+    "policies": 72,
+    "verified_baseline_policies": 71,
+    "verified_baselines": 142,
+    "trials": 1119,
+    "dispatches": 52780,
+    "mismatches": 0,
+    "diagnostic_errors": 0,
+    "raw_lost_goal_diagnostics": 128,
+    "policy_variants_with_completion": 11
+  },
+  "final_doors": {
+    "roster_rows": 59,
+    "gameplay": 53,
+    "films": 6,
+    "verified_histories": 116,
+    "gates": 121,
+    "event_contracts": 69,
+    "assumed_open_checks": 106,
+    "ordering_candidates": 0,
+    "unknown_event_checks": 0,
+    "unexercised_gates": 65,
+    "reset_scope_gaps": 25
+  },
+  "production_fix": {
+    "activity": "the-dreadnaught",
+    "problem": "Reconnect can lose current core live witness and leave an unearned dead core unrecoverable in unrestricted Cores",
+    "scope": "Guarded noncrediting same-life restart, immutable write retry/cancellation, backtrack/revisit, authenticated opt-in producer ownership and shared outbox controls",
+    "negative_control": "Old script+adapter fails actual writer new-generation assertion 1\u21921",
+    "review": "root + replay + doors reviewed, final focused tests pass"
+  },
+  "validation_predecessor": {
+    "go_pass": 11195,
+    "go_skip": 2,
+    "python_pass": 644,
+    "python_skip": 14,
+    "build": "pass",
+    "staticcheck": "v0.8.1 pass"
+  },
+  "final_validation": {
+    "source": "v6",
+    "focused_cases_pass": 133,
+    "formatted_go_files": 2021,
+    "production_build": "pass",
+    "staticcheck": "v0.8.1 pass",
+    "full_game_collection": "pass",
+    "all_policy_replay": "pass",
+    "door_audit": "pass",
+    "code_inputs_unchanged": true,
+    "full_go_suite": "v5 predecessor 11195 pass, 2 skip; changed scopes rechecked on v6",
+    "python": "unchanged 644 pass, 14 skip"
+  }
+}

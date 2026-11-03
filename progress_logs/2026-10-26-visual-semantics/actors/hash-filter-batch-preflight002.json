@@ -1,0 +1,222 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "case": "actual-json-delayed-native-success",
+      "error": null,
+      "writes": [
+        [
+          "A-authored-control",
+          "publish",
+          true
+        ],
+        [
+          "B-zero-hash",
+          "publish",
+          false
+        ],
+        [
+          "C-authored-restored",
+          "publish",
+          true
+        ],
+        [
+          "cleanup-authored-original",
+          "restore",
+          null
+        ]
+      ],
+      "waits": [
+        {
+          "label": "A-authored-control",
+          "polls": 3
+        },
+        {
+          "label": "B-zero-hash",
+          "polls": 3
+        },
+        {
+          "label": "C-authored-restored",
+          "polls": 3
+        },
+        {
+          "label": "cleanup-original",
+          "polls": 3
+        }
+      ],
+      "cleanup_wrote": true,
+      "cleanup_uncertain": false
+    },
+    {
+      "case": "pose-after-B",
+      "error": "offline retained rejected measured pose",
+      "writes": [
+        [
+          "A-authored-control",
+          "publish",
+          true
+        ],
+        [
+          "B-zero-hash",
+          "publish",
+          false
+        ],
+        [
+          "cleanup-authored-original",
+          "restore",
+          null
+        ]
+      ],
+      "waits": [
+        {
+          "label": "A-authored-control",
+          "polls": 3
+        },
+        {
+          "label": "B-zero-hash",
+          "polls": 3
+        },
+        {
+          "label": "cleanup-original",
+          "polls": 3
+        }
+      ],
+      "cleanup_wrote": true,
+      "cleanup_uncertain": false
+    },
+    {
+      "case": "owner-after-B",
+      "error": "offline actual owner change",
+      "writes": [
+        [
+          "A-authored-control",
+          "publish",
+          true
+        ],
+        [
+          "B-zero-hash",
+          "publish",
+          false
+        ]
+      ],
+      "waits": [
+        {
+          "label": "A-authored-control",
+          "polls": 3
+        },
+        {
+          "label": "B-zero-hash",
+          "polls": 3
+        }
+      ],
+      "cleanup_wrote": false,
+      "cleanup_uncertain": false
+    },
+    {
+      "case": "permanent-B-pending",
+      "error": "known write did not reach coherent expected native state; no resend",
+      "writes": [
+        [
+          "A-authored-control",
+          "publish",
+          true
+        ],
+        [
+          "B-zero-hash",
+          "publish",
+          false
+        ],
+        [
+          "cleanup-authored-original",
+          "restore",
+          null
+        ]
+      ],
+      "waits": [
+        {
+          "label": "A-authored-control",
+          "polls": 3
+        },
+        {
+          "label": "B-zero-hash",
+          "polls": 28
+        },
+        {
+          "label": "cleanup-original",
+          "polls": 3
+        }
+      ],
+      "cleanup_wrote": true,
+      "cleanup_uncertain": false
+    },
+    {
+      "case": "uncertain-B",
+      "error": "offline uncertain B write",
+      "writes": [
+        [
+          "A-authored-control",
+          "publish",
+          true
+        ],
+        [
+          "B-zero-hash",
+          "publish",
+          false
+        ]
+      ],
+      "waits": [
+        {
+          "label": "A-authored-control",
+          "polls": 3
+        }
+      ],
+      "cleanup_wrote": false,
+      "cleanup_uncertain": true
+    },
+    {
+      "case": "uncertain-cleanup",
+      "error": "offline uncertain cleanup write",
+      "writes": [
+        [
+          "A-authored-control",
+          "publish",
+          true
+        ],
+        [
+          "B-zero-hash",
+          "publish",
+          false
+        ],
+        [
+          "C-authored-restored",
+          "publish",
+          true
+        ],
+        [
+          "cleanup-authored-original",
+          "restore",
+          null
+        ]
+      ],
+      "waits": [
+        {
+          "label": "A-authored-control",
+          "polls": 3
+        },
+        {
+          "label": "B-zero-hash",
+          "polls": 3
+        },
+        {
+          "label": "C-authored-restored",
+          "polls": 3
+        }
+      ],
+      "cleanup_wrote": false,
+      "cleanup_uncertain": true
+    }
+  ],
+  "actual_api_json_sha256": "b35de36e49c6df02ed282abe6c37e91e2d792f5cb2a0b51e2ddb6f4091752147",
+  "batch_sha256": "37158830cd7d58ffb5cf774317d6e97c099224d22abcb1a15da4bf565d5a4867",
+  "limit": "Offline replay of actual writer shapes through the real continuous/finally helper; no runtime or visual result."
+}

@@ -1,0 +1,128 @@
+{
+  "id": "variable-state-hash032-bounded-native-name-review",
+  "case_id": "environment::ENV.FIELD.GlobalActivityState.VariableStateHash",
+  "source_id": "sym_28e52471475b322641df5a52",
+  "owner_row": 11,
+  "canonical_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "native_schema": {
+    "outer_handle": "80800b8f",
+    "tail_handle": "80800cc5",
+    "tail_root": "0116a39c",
+    "field": {
+      "index": 2,
+      "type_id": 9,
+      "has_presence": false,
+      "nested_handle": 4294967295,
+      "aux0": 0,
+      "bit_width": 32,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 1208,
+      "bit_or_hash": 1208,
+      "tag": 0
+    },
+    "full_object_offset": "518"
+  },
+  "new_raw_spans": [
+    {
+      "start": "001da06c",
+      "end_exclusive": "001da110",
+      "role": "native constructor EmptyFNV load and final field store",
+      "raw_hex": "3f40811c639f0000939d5114635a9dc563b9000033d9511857c307be2c0300004182001863c300003880000038a00018487cd3d14800001c3860000663c400007c6903a693840000308400044200fff83079512093595118546407be9379511c2c040000418200143880000038a00010487cd39148000018386000047c6903a6939e000833de00044200fff833ff0001333900182c1f00324180ff7c935d55c8307d5708",
+      "sha256": "6258c5da9134393167756b44d791dd2e6e773350d7ce5e05958cf45c45f0121b",
+      "disassembly": [
+        "001da06c: lis r26, -0x7ee4",
+        "001da070: ori r31, r28, 0",
+        "001da074: stw r28, 0x5114(r29)",
+        "001da078: ori r26, r26, 0x9dc5",
+        "001da07c: ori r25, r29, 0",
+        "001da080: addic r30, r25, 0x5118",
+        "001da084: clrlwi r3, r30, 0x1e",
+        "001da088: cmpwi r3, 0",
+        "001da08c: beq 0x1da0a4",
+        "001da090: ori r3, r30, 0",
+        "001da094: li r4, 0",
+        "001da098: li r5, 0x18",
+        "001da09c: bl 0x9a746c",
+        "001da0a0: b 0x1da0bc",
+        "001da0a4: li r3, 6",
+        "001da0a8: ori r4, r30, 0",
+        "001da0ac: mtctr r3",
+        "001da0b0: stw r28, 0(r4)",
+        "001da0b4: addic r4, r4, 4",
+        "001da0b8: bdnz 0x1da0b0",
+        "001da0bc: addic r3, r25, 0x5120",
+        "001da0c0: stw r26, 0x5118(r25)",
+        "001da0c4: clrlwi r4, r3, 0x1e",
+        "001da0c8: stw r27, 0x511c(r25)",
+        "001da0cc: cmpwi r4, 0",
+        "001da0d0: beq 0x1da0e4",
+        "001da0d4: li r4, 0",
+        "001da0d8: li r5, 0x10",
+        "001da0dc: bl 0x9a746c",
+        "001da0e0: b 0x1da0f8",
+        "001da0e4: li r3, 4",
+        "001da0e8: mtctr r3",
+        "001da0ec: stw r28, 8(r30)",
+        "001da0f0: addic r30, r30, 4",
+        "001da0f4: bdnz 0x1da0ec",
+        "001da0f8: addic r31, r31, 1",
+        "001da0fc: addic r25, r25, 0x18",
+        "001da100: cmpwi r31, 0x32",
+        "001da104: blt 0x1da080",
+        "001da108: stw r26, 0x55c8(r29)",
+        "001da10c: addic r3, r29, 0x5708"
+      ]
+    },
+    {
+      "start": "001da240",
+      "end_exclusive": "001da248",
+      "role": "S01 object base=activityclient+50b0",
+      "raw_hex": "306350b04e800020",
+      "sha256": "d302990229192de4a220eab1593f2c46b72d451c1607237826510e448da7278e",
+      "disassembly": [
+        "001da240: addic r3, r3, 0x50b0",
+        "001da244: blr "
+      ]
+    }
+  ],
+  "reused_constructor_and_forwarding": {
+    "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/global-valid-name001/native-proof001.json",
+    "sha256": "cf9b936d314dc0eef3e810e2dcb55f7a72eb36c794c9d81e4f67a3501eac036b",
+    "all_prior_raw_spans_reread_exact": [
+      "constructor_zero_and_tail_bounds",
+      "constructor_tail_zero_and_map_count",
+      "selected_account_tail_getter",
+      "typed_tail_forwarder",
+      "tail_identifier_reader",
+      "tail_active_index_reader",
+      "whole_tail_snapshot_and_local_true_fallback",
+      "forwarded_tail_identifier_comparison"
+    ],
+    "scope": "Constructor clears object at client+50b0, then explicitly writes811c9dc5 to client+55c8 (=S01+518). Typed getter273e04 and forwarder337540 expose the tail;36eac8 copies its whole5f8bytes. These paths establish storage/forwarding, not a field predicate."
+  },
+  "current_producer": "ActivityGlobalDefinition.State unconditionally assigns EmptyDefinitionHash; Marshal/Parse preserve the received32bits. No state-hash calculation or map-change comparison exists in these current typed paths.",
+  "bounded_consumer_result": "No field-specific decision/checksum/change-detection predicate established. Direct+518/+4b8/+55c8 address candidates examined here included unrelated struct/stack/static objects and aggregate copies. Indirect/alias consumers remain possible.",
+  "name_assessment": "VariableStateHash is not substantiated by the examined schema, constructor or source consumer. Neutral Unknown518 would describe only the exact native offset, preserving legacy JSON VariableStateHash and wire bits. This does not contradict a possible future map-related role.",
+  "recommended_next_action": "A small mechanical typed rename/compatibility check is reasonable if root agrees; retain nativeN/lane and do not trial guessed hashes to force hot variable-map application. No behavioral rename has been applied.",
+  "limits": [
+    "No unused/no-visible-effect or integrity-only exclusion.",
+    "No actual hash algorithm, seed interpretation or map checksum established.",
+    "No field/default/value/type/JSON/wire/source behavior/owner/ledger/master mutation in032.",
+    "No new runtime, GPU lease, native flags or test suite."
+  ],
+  "current_source_pins": [
+    {
+      "path": "v2/internal/bap/global_activity_state.go",
+      "sha256": "65a1ab8540f4c83ffd8de628e16ea8f7cbaba06d84cef7d0780723b71c540eb3"
+    },
+    {
+      "path": "v2/internal/bap/activity_global_definition.go",
+      "sha256": "d6dcc412f2a9d8cc2b3a908b3a32cec57e5ec09715fa75fb24ee0411573498e4"
+    },
+    {
+      "path": "notes/global-activity-state.md",
+      "sha256": "2fa7dbac3da27622f673631dff659642ec41f899d45067be4808826a86b2c007"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "P12-updater-read-command293",
+  "argv": [
+    "docker",
+    "exec",
+    "-e",
+    "XDG_CONFIG_HOME=/run/client",
+    "-e",
+    "DISPLAY=:99",
+    "-e",
+    "RPCS3_BIN=/run/rpcs3",
+    "-e",
+    "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+    "-e",
+    "QT_QPA_PLATFORM_PLUGIN_PATH=/usr/plugins/platforms",
+    "-e",
+    "PYTHONPATH=/run/tools",
+    "-e",
+    "NVIDIA_DRIVER_CAPABILITIES=all",
+    "d1-presentation-p12-maxima258-client",
+    "python3",
+    "-c",
+    "import importlib.util,json,time\nfrom pathlib import Path\nfrom types import SimpleNamespace\nfrom rpcs3ctl import PineClient\np=Path('/run/local-tools/P12-maxima-contrast249.py');s=importlib.util.spec_from_file_location('p12max',p);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)\na=SimpleNamespace(pid=41,start_ticks=507752568,owner=1627095050,character=0x200000010ef35ec8);c=PineClient(28012);r=m.load_reader(Path('/run/local-tools/P12-direct-wrapper-read192.py'));before=m.observe(c,a,r);rd=r.Read(c)\nhandle=rd.word(before['component']+0x14);fixed=r.hud_object(rd,handle);flags=rd.words(before['wrapper']['hud']['address']+0x300,2);rd.recheck();after=m.observe(c,a,r)\nif (before['component'],before['resource_handle'],before['wrapper']['hud']['handle'])!=(after['component'],after['resource_handle'],after['wrapper']['hud']['handle']):raise ValueError('source changed')\nout={'id':'P12-updater-source-read293','time_unix':time.time(),'before':before,'fixed_pool_receiver_first_hop':fixed,'fixed_equals_receiver':fixed['address']==before['component'],'hud_words300_304':flags,'hud_byte303':flags[0]&255,'hud_byte307':flags[1]&255,'after':after,'read_only':True,'guest_calls':0}\np=Path('/run/evidence/client/updater-source293.json');p.write_text(json.dumps(out,indent=2)+'\\n');print(json.dumps({'fixed_equals_receiver':out['fixed_equals_receiver'],'fixed_address':fixed['address'],'receiver':before['component'],'hud303':out['hud_byte303'],'hud307':out['hud_byte307']}))\n"
+  ],
+  "started_unix": 1793546324.7889423,
+  "finished_unix": 1793546325.1022077,
+  "returncode": 0,
+  "stdout": "{\"fixed_equals_receiver\": true, \"fixed_address\": 1615362128, \"receiver\": 1615362128, \"hud303\": 0, \"hud307\": 1}\n",
+  "stderr": ""
+}

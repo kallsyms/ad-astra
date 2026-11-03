@@ -1,0 +1,53 @@
+{
+  "started": 1793420402.7103193,
+  "ended": 1793420446.688314,
+  "command": [
+    "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+    "test",
+    "-overlay",
+    "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/initial-load-retained016/overlay016.json",
+    "-p",
+    "2",
+    "-count=1",
+    "-run",
+    "^TestEnvironmentInitialLoadRetained016$",
+    "-v",
+    "./v2/internal/bap"
+  ],
+  "exit_code": 0,
+  "stdout": "=== RUN   TestEnvironmentInitialLoadRetained016\n    environment_initial_load_retained016_test.go:120: Both retained first full Load states match their explicit initial-load policies.\n--- PASS: TestEnvironmentInitialLoadRetained016 (0.19s)\nPASS\nok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t0.551s\n",
+  "stderr": "",
+  "GOMAXPROCS": 2,
+  "scope": "One offline retained-trace codec test through Go overlay. No server/emulator/build, production source, fixture, or request mutation.",
+  "frozen_source_files": [
+    {
+      "path": "v2/internal/bap/activity_global_definition.go",
+      "sha256": "f44bb7f49422aee6e8aca7d2eca567dcad6b473d68110a1b790bdb8796af2a99",
+      "both_frozen_manifests_match": true
+    },
+    {
+      "path": "v2/internal/bap/selected_account_core.go",
+      "sha256": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b",
+      "both_frozen_manifests_match": true
+    },
+    {
+      "path": "v2/internal/bap/single_film_cinematic.go",
+      "sha256": "2a2fce720040dc019c384e7ca0abed1af17aa5f9365f2689e5152e5e13c079e5",
+      "both_frozen_manifests_match": true
+    },
+    {
+      "path": "v2/internal/bap/hero_return.go",
+      "sha256": "0d9095b40937b5ec6f1735cb6d3e55e12166f116e31027c307e61b3ffb33f72e",
+      "both_frozen_manifests_match": true
+    },
+    {
+      "path": "v2/internal/bap/crotas_end.go",
+      "sha256": "eeb62d0a8bb06b079dc9c40d475321a8fab7807ed27566dfafc10a2c32e6b136",
+      "both_frozen_manifests_match": true
+    }
+  ],
+  "source_files_held_after": true,
+  "overlay_target_created": false,
+  "test_sha256": "93be5936955b4f4ee84fd2f1a0aca8967dfd7a6975ffbe732423b88cf6298cd5",
+  "decoded_loads_sha256": "d0bad75e60abf04771a475087b9408014ac97b9355337f6b2a6339bd1952bb7f"
+}

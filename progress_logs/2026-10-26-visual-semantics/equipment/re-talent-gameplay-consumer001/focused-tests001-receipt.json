@@ -1,0 +1,28 @@
+{
+  "command": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "./v2/internal/bap",
+    "-run",
+    "^(TestVisualGrenade|TestVisualProbe|TestWorldBuildUsesOwnedTalentsAndClearsPreviousAbilities)",
+    "-count",
+    "1",
+    "-v"
+  ],
+  "source": "/home/nickgregory/d1-visual-semantics-20261026/equipment/talent-grenade-source",
+  "started_unix": 1793179326.9835439,
+  "finished_unix": 1793179349.3415985,
+  "exit_code": 1,
+  "go_env": [
+    "go1.26.3",
+    "/home/nickgregory/.cache/go-build",
+    "/home/nickgregory/go/pkg/mod"
+  ],
+  "GOMAXPROCS": 2,
+  "GOTMPDIR": "/tmp/d1-visual-semantics-20261026/equipment-go-tmp",
+  "log_sha256": "6e06330a49e8be3464c9973cd99c63e4fe50bf8fb74fcdf456f0a2aca712979b",
+  "outputs": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/grenade-probe-staging-001/offline-outputs001",
+  "scope": "Focused offline fixture/codec and existing probe guard tests; no runtime or gameplay result"
+}

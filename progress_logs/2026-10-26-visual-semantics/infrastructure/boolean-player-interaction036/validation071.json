@@ -1,0 +1,170 @@
+{
+  "id": "mission-explicit-local-reserved-lease071b",
+  "status": "PASS focused/race/staticcheck/build; live retry pending",
+  "source_manifest": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/source071b.json",
+  "source_files": 2572,
+  "source_delta": [
+    "v2/internal/bap/mission_peer_service_lease.go",
+    "v2/internal/bap/mission_peer_service_lease_test.go"
+  ],
+  "fixture_policy": "Source manifest covers build/test source inputs. The staged trees materialized the prior three external fixture links as hardlinks; they did not add production Go inputs. This is separate from a full fixture census. The unused072 staging count refusal preserves that distinction.",
+  "changes": "Extend the existing exact host-reservation lease claim to explicit local IP-to-account bindings on both activity/main transports; retain authenticated branch and legacy unbound-codec no-lease behavior. Keep all existing reservation, full identity, token, slot, role, group and generation checks; replacement guard unchanged.",
+  "expected_old": "Same final positive test reproduces replacement mission does not match retired primary ownership after the later auxiliary service. Earlier071 test stopped at an earlier failed slot assertion; retained, not treated as this exact-error witness.",
+  "checks": [
+    {
+      "name": "expected-before",
+      "tree": "source-before071b",
+      "command": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^TestMissionGroupLocalBoundBareGuestRetainsPrimaryBeforeAuxiliary$",
+        "-count=1",
+        "-json"
+      ],
+      "exit": 1,
+      "seconds": 49.00043702125549,
+      "log_sha256": "1bb7b006952a49114d635d88a3add9a39643c2b5da35da7065545498c9d05eb8",
+      "top_level_passes": 0,
+      "test_passes_including_subtests": 0,
+      "failures": [
+        "TestMissionGroupLocalBoundBareGuestRetainsPrimaryBeforeAuxiliary",
+        "package"
+      ]
+    },
+    {
+      "name": "focused",
+      "tree": "source071b",
+      "command": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestMissionGroup.*(BareGuest|NativeBareGuest)|TestGeneratedMission|TestSharedTowerReservedFireteamModeZeroAdmission)",
+        "-count=1",
+        "-json"
+      ],
+      "exit": 0,
+      "seconds": 49.79683542251587,
+      "log_sha256": "b021769cb16ca5ac7be608efd5633b8a1b856e6478d24cf49d43f80fdaf87c5e",
+      "top_level_passes": 6,
+      "test_passes_including_subtests": 25,
+      "failures": []
+    },
+    {
+      "name": "race",
+      "tree": "source071b",
+      "command": [
+        "go",
+        "test",
+        "-race",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^TestMissionGroup(LocalBoundBareGuest|NativeBareGuest)",
+        "-count=1",
+        "-json"
+      ],
+      "exit": 0,
+      "seconds": 96.26057958602905,
+      "log_sha256": "33c466f80bbddbcfc7782013ffc6cf89f360d2846300ab55c07142182225ea8d",
+      "top_level_passes": 3,
+      "test_passes_including_subtests": 11,
+      "failures": []
+    },
+    {
+      "name": "staticcheck",
+      "tree": "source071b",
+      "command": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "seconds": 85.41233253479004,
+      "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60",
+      "top_level_passes": 0,
+      "test_passes_including_subtests": 0,
+      "failures": []
+    },
+    {
+      "name": "build",
+      "tree": "source071b",
+      "command": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/tmp/d1-mission-local-lease071/server071",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit": 0,
+      "seconds": 17.761494874954224,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "top_level_passes": 0,
+      "test_passes_including_subtests": 0,
+      "failures": []
+    }
+  ],
+  "binary": {
+    "path": "epyc2:/tmp/d1-mission-local-lease071/server071",
+    "sha256": "4c09090584a74b260681bb5fb4d972dadce58c6ded498850674af34753e5cae0",
+    "bytes": 162638221,
+    "CGO_ENABLED": "0"
+  },
+  "limits": [
+    "No live paired mission success or Boolean field grade from these offline controls.",
+    "Explicit local bindings remain harness policy, not authenticated RPCN identities.",
+    "Normal069 full Go suite passed separately; this receipt does not relabel it a full071 run."
+  ],
+  "pins": [
+    {
+      "path": "v2/internal/bap/mission_peer_service_lease.go",
+      "sha256": "9b80913a296f0ebd5da8596d93fc9c4a0c9c634cc0c3591638094e5242157c1d",
+      "bytes": 3993
+    },
+    {
+      "path": "v2/internal/bap/mission_peer_service_lease_test.go",
+      "sha256": "8f2fb50fa55ebd49f6e77e28b6286a37e80164b0b3f3c75733851b73dbc78a2d",
+      "bytes": 13481
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/source071b.json",
+      "sha256": "5c409b7aa807489be3798dab2cdecdca747854e7bddffd6c0c898f435942d063",
+      "bytes": 464013
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/execution071b.json",
+      "sha256": "cfcfec12937b48a97d84ee9971e419965e6f4bc58dbe26a2207797b5cbb05201",
+      "bytes": 2528
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/expected-before071b.log",
+      "sha256": "1bb7b006952a49114d635d88a3add9a39643c2b5da35da7065545498c9d05eb8",
+      "bytes": 2953
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/focused071b.log",
+      "sha256": "b021769cb16ca5ac7be608efd5633b8a1b856e6478d24cf49d43f80fdaf87c5e",
+      "bytes": 44898
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/race071b.log",
+      "sha256": "33c466f80bbddbcfc7782013ffc6cf89f360d2846300ab55c07142182225ea8d",
+      "bytes": 24258
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/local-binding071.patch",
+      "sha256": "54e1a282ef7ee8637c6394696bc196297342677fbbb430f77f9a1a6d608687d6",
+      "bytes": 9029
+    }
+  ]
+}

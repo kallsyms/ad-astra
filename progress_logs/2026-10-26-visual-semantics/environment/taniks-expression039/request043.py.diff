@@ -1,0 +1,20 @@
+--- request042.py
++++ request043.py
+@@ -47,7 +47,7 @@
+     require(controller["qualified"] and controller["expected_revision"] == expected_revision
+             and controller["target"]["owner"] == binding["target_owner"]
+             and controller["target"]["definition"] == 0x80D547D3
+-            and controller["player"]["avatar"] == binding["player_owner"]
++            and controller["player"]["body_owner"] == binding["player_owner"]
+             and binding["player"]["character_key_hex"] == config["character_key_hex"]
+             and binding["current_index"] == 64 and binding["process"] == config["process"],
+             "fresh exact owned F2/target/player binding required")
+@@ -55,7 +55,7 @@
+             "controller observation is not immediate")
+     if ui_required:
+         require(ui["qualified"] and ui["target"] == controller["target"]
+-                and ui["player"]["avatar"] == binding["player_owner"]
++                and ui["player"]["body_owner"] == binding["player_owner"]
+                 and ui["completed_unix"] <= now <= ui["completed_unix"] + 2,
+                 "fresh source-bound expression/unit UI instance required")
+ 

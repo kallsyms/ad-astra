@@ -1,0 +1,31 @@
+=== RUN   TestVisualRewardsOrdinaryProjectorWriterLifecycle
+=== RUN   TestVisualRewardsOrdinaryProjectorWriterLifecycle/owned
+    visual_semantics_rewards_projector_test.go:95: real projector enqueued with MissionPublishing=true and requested two-item authority already staged
+    visual_semantics_rewards_projector_test.go:144: real whole writer succeeded; emitted S05 decodes exactly two rewards
+    visual_semantics_rewards_projector_test.go:196: real projector/writer publish emitted native reward count0
+    visual_semantics_rewards_projector_test.go:196: real projector/writer restore emitted native reward count2
+=== RUN   TestVisualRewardsOrdinaryProjectorWriterLifecycle/unrelated_pending_at_ingress
+    visual_semantics_rewards_projector_test.go:66: actual ingress refused unrelated MissionPublishing before preparing or writing a row
+=== RUN   TestVisualRewardsOrdinaryProjectorWriterLifecycle/unrelated_authority
+    visual_semantics_rewards_projector_test.go:95: real projector enqueued with MissionPublishing=true and requested two-item authority already staged
+=== RUN   TestVisualRewardsOrdinaryProjectorWriterLifecycle/not_in_flight
+    visual_semantics_rewards_projector_test.go:95: real projector enqueued with MissionPublishing=true and requested two-item authority already staged
+=== RUN   TestVisualRewardsOrdinaryProjectorWriterLifecycle/replaced_core
+    visual_semantics_rewards_projector_test.go:95: real projector enqueued with MissionPublishing=true and requested two-item authority already staged
+=== RUN   TestVisualRewardsOrdinaryProjectorWriterLifecycle/current
+    visual_semantics_rewards_projector_test.go:95: real projector enqueued with MissionPublishing=true and requested two-item authority already staged
+=== RUN   TestVisualRewardsOrdinaryProjectorWriterLifecycle/owner
+    visual_semantics_rewards_projector_test.go:95: real projector enqueued with MissionPublishing=true and requested two-item authority already staged
+=== RUN   TestVisualRewardsOrdinaryProjectorWriterLifecycle/partial_write
+    visual_semantics_rewards_projector_test.go:95: real projector enqueued with MissionPublishing=true and requested two-item authority already staged
+--- PASS: TestVisualRewardsOrdinaryProjectorWriterLifecycle (1.34s)
+    --- PASS: TestVisualRewardsOrdinaryProjectorWriterLifecycle/owned (1.33s)
+    --- PASS: TestVisualRewardsOrdinaryProjectorWriterLifecycle/unrelated_pending_at_ingress (0.00s)
+    --- PASS: TestVisualRewardsOrdinaryProjectorWriterLifecycle/unrelated_authority (0.00s)
+    --- PASS: TestVisualRewardsOrdinaryProjectorWriterLifecycle/not_in_flight (0.00s)
+    --- PASS: TestVisualRewardsOrdinaryProjectorWriterLifecycle/replaced_core (0.00s)
+    --- PASS: TestVisualRewardsOrdinaryProjectorWriterLifecycle/current (0.00s)
+    --- PASS: TestVisualRewardsOrdinaryProjectorWriterLifecycle/owner (0.00s)
+    --- PASS: TestVisualRewardsOrdinaryProjectorWriterLifecycle/partial_write (0.00s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	1.700s

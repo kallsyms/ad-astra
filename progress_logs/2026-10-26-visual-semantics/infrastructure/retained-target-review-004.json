@@ -1,0 +1,407 @@
+{
+  "created_utc": "2026-10-27T23:47:22.659338+00:00",
+  "proposal_file": "infrastructure/retained-target-proposals-004.jsonl",
+  "proposal_sha256": "a78ba7ce6c8a813a42ed8ac3cba5bb3ab46d3bfcfaeb652f6d06b98aaa2a9c0a",
+  "counts": {
+    "exact_case_ids": 40,
+    "decision_groups": 12,
+    "current_source_files": 27,
+    "native_alias_target_rows": 1,
+    "empty_native_alias_target_rows": 39
+  },
+  "decision_groups": {
+    "APIMutation.Action": {
+      "role": "HTTP_action_dispatch_to_ordinary_typed_state_publication",
+      "trace": [
+        "destinyapi.Server.mutate authenticates owner, parses public keys and constructs db.APIMutation.Action; the action string is not copied into BAP.",
+        "db.aPIMutateAttempt switches each exact action: EquipItem/EquipItems update item/equipment membership, TransferItem updates or splits ownership/container state, SetLockState updates locked, SetQuestTrackedState updates api_item_state.",
+        "Server.sync dispatches api_inventory_sync; pushAPIInventory projects current DB state through ordinary selected/shared references, equipment, item/talent and World serializers. Neither the HTTP action string nor an API action ordinal is a native wire word."
+      ],
+      "evidence": [
+        "v2/internal/destinyapi/server.go:312-397",
+        "v2/internal/db/api.go:22-245",
+        "v2/internal/bap/server.go:2258-2261",
+        "v2/internal/bap/api_inventory.go:14-96,98-190"
+      ],
+      "children": [
+        "equipment::sym_1673153b27357a3e276d4a5e",
+        "equipment::sym_fab3f2d89409858b23e7243a",
+        "equipment::sym_740f0587d487b8f58b0bee47"
+      ],
+      "limits": [
+        "No HTTP-route/authorization/atomicity or multi-item native pass is inherited from a primitive witness.",
+        "Tracked is stored/projected API state; this source review supplies no native quest-tracking Boolean. Equip recomputation of DBLight remains distinct from per-item raw stat11/damage."
+      ]
+    },
+    "Container": {
+      "role": "DB_ownership_discriminator_not_native_location_enum",
+      "trace": [
+        "Item container strings are DB routing inputs. APIMutate distinguishes equipped, vault, backpack and inventory for source/destination and capacity gates.",
+        "rebuildCharacterReferencesTx selects character items excluding vault, preserves occupied slots/metadata and calls characterReferenceBucket; only literal postmaster redirects to BucketLostItems.",
+        "buildStoredAccountReferences includes only vault items in shared root6; buildRosterEquipment reads equipped items. Native publications encode reference membership/equipment keys and typed item bodies, not the literal container string.",
+        "API itemView maps postmaster and lost_items to the same public location, but that API mapping alone does not establish identical native slot placement for the two DB strings."
+      ],
+      "evidence": [
+        "v2/internal/db/api.go:71-187",
+        "v2/internal/db/import_references.go:11-137,161-170",
+        "v2/internal/bap/import_account.go:15-46",
+        "v2/internal/bap/roster_equipment.go:29-43",
+        "v2/internal/destinyapi/projection.go:142-149"
+      ],
+      "children": [
+        "equipment::sym_1673153b27357a3e276d4a5e"
+      ],
+      "limits": [
+        "Keep per-route membership, selected slot/order/count, vault and equipped-key limits. No six-valued native location enum or new per-container scalar trial.",
+        "Inventory/backpack acceptance is source-specific; lost_items is not aliased to postmaster native layout merely by public ItemLocation equality."
+      ]
+    },
+    "ItemState": {
+      "role": "public_item_state_bit_with_separate_normalized_storage_readers",
+      "trace": [
+        "investment ItemStateLocked=1 and Tracked=2 are public/provider item-state flags.",
+        "db import normalizes Locked bit0 (or provider Locked Boolean) into GrantItemInput.Locked; native inventoryReferenceFlags later normalizes this DB Boolean into reference Meta2 bit0.",
+        "Tracked bit1 is imported into api_item_state.tracked; API SetQuestTrackedState writes that table and destinyapi.itemView rebuilds the public bitset. The reviewed native reference/item writers do not read APIItemTracked."
+      ],
+      "evidence": [
+        "v2/internal/investment/character.go:131-133",
+        "v2/internal/db/import.go:262,315-319",
+        "v2/internal/db/api.go:170-190,236-243",
+        "v2/internal/destinyapi/projection.go:118-126",
+        "v2/internal/bap/import_account.go:93-107"
+      ],
+      "children": [
+        "equipment::sym_fab3f2d89409858b23e7243a",
+        "equipment::sym_23d936066373449a33e2feed"
+      ],
+      "limits": [
+        "Locked normalization concerns bit0 only, with native evidence scoped to existing accepted lock witnesses.",
+        "Tracked keeps actual API persistence/projection role; no native tracked-icon/control claim is manufactured."
+      ]
+    },
+    "SelectedReferenceMode": {
+      "role": "server_publication_mode_aliases_to_current_owned_snapshot",
+      "trace": [
+        "normalizeItemReceivedSelectedReferenceMode canonicalizes empty/current/owned to current; other markers remain distinct and are refused by live pushInventoryMutation.",
+        "BuildInventoryMutationResources reloads committed character/account/items and ordinary investment resources, checks new ownership and old-item retirement, and rebuilds account state. The mode text is not serialized.",
+        "All three named aliases select the same current-owned publication route; they are not extra native selected-reference enums."
+      ],
+      "evidence": [
+        "v2/internal/bap/item_received.go:20-30",
+        "v2/internal/bap/inventory_mutation.go:24-105,108-152"
+      ],
+      "children": [],
+      "limits": [
+        "Keep actual selected/shared reference membership, item identity, slot/count/order and tombstone controls as separate native fields. No historical sparse mode or receipt snapshot is promoted."
+      ]
+    },
+    "QuestTransitionTrigger": {
+      "role": "server_quest_transition_policy_branch",
+      "trace": [
+        "Catalog validates automatic/vendor triggers and requires installed vendor bindings for vendor transitions.",
+        "reconcileQuestTransitionsTx and applyQuestProgressTx select Automatic only after actual objectives complete; claimQuestStepTx checks vendorTurnIn against the exact trigger and policy.",
+        "The trigger string gates source transactions; downstream reward/items/native flags/scalars are separately encoded controls. No automatic/vendor native enum is written."
+      ],
+      "evidence": [
+        "v2/internal/investment/quest_progression_policy.go:10-16,180-185",
+        "v2/internal/db/quest_reconcile.go:56-85",
+        "v2/internal/db/quest_progress.go:279-290",
+        "v2/internal/db/quest_rewards.go:82-97"
+      ],
+      "children": [],
+      "limits": [
+        "Keep actual vendor tuple, owned quest, objective counters, rewards and completion flags distinct. No per-policy replay or blanket native quest completion acceptance follows."
+      ]
+    },
+    "QuestReacquirePolicy": {
+      "role": "server_quest_acquisition_receipt_policy",
+      "trace": [
+        "Catalog accepts never/abandoned values; questAcquisitionEligibilityTx separately checks active/completed quest membership and persisted prior acquisition.",
+        "Never refuses prior acquisition; Abandoned requires nonempty native request identity and a separate initial policy receipt. acquireQuestTx retains matching-version retry behavior for Never.",
+        "These strings are not serialized. They govern whether a source transaction may materialize the actual quest/item/history outputs."
+      ],
+      "evidence": [
+        "v2/internal/investment/quest_progression_policy.go:101-106,212-214",
+        "v2/internal/db/quest_acquisition.go:65-140"
+      ],
+      "children": [],
+      "limits": [
+        "Preserve actual acquisition request identities, membership/reward primitives and native vendor consumers. No reuse of a primitive result proves reacquisition behavior or earns quest completion."
+      ]
+    },
+    "QuestNativeFlag.Scope": {
+      "role": "server_scoped_native_array_router_not_wire_scope_enum",
+      "trace": [
+        "Catalog and validateQuestNativeFlag require the active RuntimeID/Scope/SourceSlot source identity; names do not allow similarly numbered slots to cross scopes.",
+        "applyQuestNativeFlagsTx writes character_history to character native_history plus legacy projected unlock storage, account_history to account_history.state_hex and account_offer to account_offers.state_hex.",
+        "questNativeFlagValueTx reads each matching scoped baseline. Scope strings are routing metadata, while the actual selected-character/account-history/account-offer arrays, indexes and values retain separate native consumer obligations."
+      ],
+      "evidence": [
+        "v2/internal/investment/quest_progression_policy.go:301-327",
+        "v2/internal/db/quest_native_flags.go:14-19,55-120,128-151",
+        "v2/internal/db/account_enum_state.go:22-23"
+      ],
+      "children": [
+        "equipment::equipment.history.native_values",
+        "equipment::equipment.history.legacy_encoding"
+      ],
+      "limits": [
+        "No cross-scope native true/false equivalence or account-offer visual proof. Legacy storage and native history are different domains joined only by the explicit transformation.",
+        "SourceSlot/runtime IDs and native flag value semantics remain their own claims; the scope string itself is not a fourth native scalar."
+      ]
+    },
+    "QuestNativeValue.Comparison": {
+      "role": "server_scalar_prerequisite_comparator_not_native_VM_operator",
+      "trace": [
+        "validateQuestNativeValues accepts empty/equal/not-equal/less/less-or-equal/greater/greater-or-equal only for an exact character_values runtime/source-slot identity.",
+        "questEligibilityTx obtains the typed current character scalar baseline and compareQuestScalar performs the indicated signed int32 Go comparison. Empty and equal share one exact branch.",
+        "The comparison string gates eligibility; it is not serialized as the installed native expression comparison operator enum. A missing baseline remains unknown."
+      ],
+      "evidence": [
+        "v2/internal/investment/quest_progression_policy.go:288-300",
+        "v2/internal/db/quest_eligibility.go:149-171,225-241"
+      ],
+      "children": [
+        "equipment::equipment.generated.summary.scalar_id",
+        "equipment::equipment.generated.summary.scalar_value"
+      ],
+      "limits": [
+        "Keep keyed native scalar ID/value and actual condition/reward/output consumers separate. No native comparison bytecode meaning or visual status is inherited from these Go operators."
+      ]
+    },
+    "QuestObjectiveEventBinding.EventKind": {
+      "role": "server_quest_fact_dispatch_category_not_native_event_enum",
+      "trace": [
+        "Catalog validates the six event kinds against a real owned quest objective definition.",
+        "reconcileQuestConditionsTx handles character-level via progression rank and item-equipped via the actual equipped/prior-reward condition; fact delivery matches request.Kind plus held activity/item/vendor fields, with bounty-claimed increment separated from target-setting events.",
+        "Native result preparation selects activity-completed bindings using exact activity identity. Successful matches create typed QuestProgressMutation counter changes; the event-kind string itself is not encoded as a native objective event enum."
+      ],
+      "evidence": [
+        "v2/internal/investment/quest_objective_events.go:14-22,36-65",
+        "v2/internal/db/quest_facts.go:202-228,434-473",
+        "v2/internal/db/quest_native_results.go:98-112",
+        "v2/internal/db/quest_vendor_actions.go:405-423"
+      ],
+      "children": [
+        "equipment::sym_26da0141fb4d8a47a9041dbd"
+      ],
+      "limits": [
+        "Keep actual incident/result/vendor validation and corresponding native objective counters. Historical root6 counter witness does not prove current producer/root5, all objective categories or completion."
+      ]
+    },
+    "QuestProgressMutation.Mode": {
+      "role": "server_counter_update_operation_not_native_counter_mode",
+      "trace": [
+        "applyQuestProgressTx accepts only set/increment, requires owned active quest identity and all objectives for initial set, and preserves unspecified slots.",
+        "Set uses the explicit changed value; increment adds it to current stored slot. Both clamp to that objective target, update revision and persist the same eight-slot values representation.",
+        "No mode string is written by the native counter codec. Actual counter values/selectors and quest instance membership remain distinct native controls."
+      ],
+      "evidence": [
+        "v2/internal/db/quest_progress.go:41-50,151-154,238-275"
+      ],
+      "children": [
+        "equipment::sym_26da0141fb4d8a47a9041dbd"
+      ],
+      "limits": [
+        "Do not replay both modes solely to demonstrate the same native counter leaf. Current producer/root5 sensitivity, selector order/width and completion gates remain unresolved independently of source arithmetic."
+      ]
+    },
+    "QuestLootDropPolicy.DropRule": {
+      "role": "validated_fixed_server_drop_scheduling_policy",
+      "trace": [
+        "validateQuestLootDropPolicies accepts only every-qualified-kill and source-qualified combat bindings/item descriptor.",
+        "allocateQuestLootTx iterates matching policy and the exact originally owned unfinished quest after real qualified kill evidence; native pool capacity and source decisions remain independently guarded.",
+        "The policy string is not transmitted. The physical allocation descriptor, category/quantity/kind and counter fields remain actual native controls, with no automatic inventory grant."
+      ],
+      "evidence": [
+        "v2/internal/investment/quest_loot.go:7-33",
+        "v2/internal/db/quest_loot.go:149-208"
+      ],
+      "children": [
+        "actors::native.loot_allocation.kind",
+        "actors::native.loot_allocation.quantity",
+        "actors::native.loot_allocation.category"
+      ],
+      "limits": [
+        "Fixed source policy is reconstructed scheduling, not a native drop-rate enum or arbitrary probability domain. No kill-to-drop visual pass or allocation scalar acceptance is added."
+      ]
+    },
+    "QuestLootDropPolicy.PickupRule": {
+      "role": "validated_fixed_server_quest_credit_policy",
+      "trace": [
+        "Catalog accepts only quest-progress-only; native pickup handler first validates the actual bound pickup request.",
+        "creditQuestLootBindingTx rechecks original owned quest key/definition/policy/allocation and uses Quantity in a typed increment of that objective. It does not grant the descriptor item into inventory.",
+        "The rule string is not serialized; actual native pickup completion/allocation retirement and objective counters remain separate pending controls."
+      ],
+      "evidence": [
+        "v2/internal/investment/quest_loot.go:7-33",
+        "v2/internal/bap/quest_loot.go:115-147",
+        "v2/internal/db/quest_loot.go:271-311"
+      ],
+      "children": [
+        "actors::native.loot_pickup.completion_result",
+        "equipment::sym_26da0141fb4d8a47a9041dbd"
+      ],
+      "limits": [
+        "No pickup/completion/counter visual pass follows from source qualification; retain actual bound request and pending physical-world consumer."
+      ]
+    }
+  },
+  "case_ids": [
+    "equipment::eqenum_6775191100e3ebb82711",
+    "equipment::eqenum_7b2c2fd4d93ac761bd42",
+    "equipment::eqenum_e6eb83acced125cd1744",
+    "equipment::eqenum_d148390a82e9408ce026",
+    "equipment::eqenum_ecba870d1b98e5a62303",
+    "equipment::eqenum_f107ca1ef3845478566f",
+    "equipment::eqenum_681e12a35ee3f59907e2",
+    "equipment::eqenum_bc2c5b1c38c0d978cc79",
+    "equipment::eqenum_0447828e4a3c017d2005",
+    "equipment::eqenum_06322fe1e0722f6212f9",
+    "equipment::eqenum_6b0ba405f79bcbeaadff",
+    "equipment::eqenum_f505809f7084584959e7",
+    "equipment::eqenum_00aa7bbb878e0bbea75e",
+    "equipment::eqenum_07068665b18e1de32e06",
+    "equipment::eqenum_47d3c1bd9a2c76148806",
+    "equipment::eqenum_b1ecdb6b27a169af720a",
+    "equipment::eqenum_21a26b80db1455866595",
+    "equipment::eqenum_2c462868a6a24e95b6b2",
+    "equipment::eqenum_4284d5919991c7926017",
+    "equipment::eqenum_cf2c916ad463bd80840b",
+    "equipment::eqenum_40525301330509128247",
+    "equipment::eqenum_562757d69744b5d0c07f",
+    "equipment::eqenum_0b2d354bebf97da7199d",
+    "equipment::eqenum_82fd3a0f63c9108f780f",
+    "equipment::eqenum_878ca4cc92f3eee22cc8",
+    "equipment::eqenum_1e47f1def48b050023ab",
+    "equipment::eqenum_886b8d3fbad0ad700a9a",
+    "equipment::eqenum_0afbc87dfcc54b05da79",
+    "equipment::eqenum_1f2d184dd5343084d87b",
+    "equipment::eqenum_fc1eae81fcfb3611667b",
+    "equipment::eqenum_dbcca480bfaf7a1c61e4",
+    "equipment::eqenum_9ead974d5828753384d6",
+    "equipment::eqenum_d3b373901966f6fe8784",
+    "equipment::eqenum_9d033cbd2f2da1b5a32f",
+    "equipment::eqenum_60229aac28a0f82474ba",
+    "equipment::eqenum_a36954c21ccafba741e3",
+    "equipment::eqenum_f0dafdabd075bea50780",
+    "equipment::eqenum_342606dfe3e38768d9fb",
+    "equipment::eqenum_e637c56fa36e99c65cb7",
+    "equipment::eqenum_a7b6e76229e546ad1793"
+  ],
+  "source_files": [
+    {
+      "path": "v2/internal/bap/api_inventory.go",
+      "sha256": "be10f93a6b2fd43a8d64235378006d7cbb2e3a6ac0804ab5751d809e3d0781c3"
+    },
+    {
+      "path": "v2/internal/bap/import_account.go",
+      "sha256": "dbde591b94c83f14f71f0483f96c2028a1731005915a12ef0b64f1f23c01eac8"
+    },
+    {
+      "path": "v2/internal/bap/inventory_mutation.go",
+      "sha256": "ce74cb820375a32dda0a028aa200ae1feeb114cae896e54850d2eb0ae99fa74e"
+    },
+    {
+      "path": "v2/internal/bap/item_received.go",
+      "sha256": "3fab2b54bd3f8e023b8c351669e7ebcd7521e2b54c9a38d2ebd6d2fd3c7bb754"
+    },
+    {
+      "path": "v2/internal/bap/quest_loot.go",
+      "sha256": "494ddbf6e8da631642124842a622f80e2fd12d6f2e90f7a90e9a764ee3901821"
+    },
+    {
+      "path": "v2/internal/bap/roster_equipment.go",
+      "sha256": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506"
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8"
+    },
+    {
+      "path": "v2/internal/db/account_enum_state.go",
+      "sha256": "ea966892b159324585c22e76db36dfb5d8d1be3065396894c836d3380d56391a"
+    },
+    {
+      "path": "v2/internal/db/api.go",
+      "sha256": "c318c5d4a252a542e38376502d02e9f7500b21028886be7657ad1d442f87f131"
+    },
+    {
+      "path": "v2/internal/db/import.go",
+      "sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab"
+    },
+    {
+      "path": "v2/internal/db/import_references.go",
+      "sha256": "ee8882d5d87463f03c3ce34beaf7537ac1ea908f59df40e1bce744b53b2223a4"
+    },
+    {
+      "path": "v2/internal/db/quest_acquisition.go",
+      "sha256": "404dba8f0dc8032897620aa5989b7d290b80321e8c275b510e92844146f795a9"
+    },
+    {
+      "path": "v2/internal/db/quest_eligibility.go",
+      "sha256": "3e7a3301434c1a541678d641cf0f4f0e81fbb939837c2283bc075f9d4fbb92a5"
+    },
+    {
+      "path": "v2/internal/db/quest_facts.go",
+      "sha256": "b77c915b45b46d2b4dd712912084755ab58b507f0c1a33f00dc4b8f512d6cd23"
+    },
+    {
+      "path": "v2/internal/db/quest_loot.go",
+      "sha256": "a74a223b08aff69e7c3e527dcd2f0a39868d7e5ff5772f2ae2c64a3d66f28297"
+    },
+    {
+      "path": "v2/internal/db/quest_native_flags.go",
+      "sha256": "09b1d1418141b5b5fae2cc9880d2e3c48f30a49fefbeffbe37e9a86a4b4b1d47"
+    },
+    {
+      "path": "v2/internal/db/quest_native_results.go",
+      "sha256": "057dfb08ff395699fbbdc355ba25996c8c99c656cc5974840d57040a5ddc1bac"
+    },
+    {
+      "path": "v2/internal/db/quest_progress.go",
+      "sha256": "371a18a5289914e852d19f73ec21414e3459e88f4dc79cfc562db7df265c29af"
+    },
+    {
+      "path": "v2/internal/db/quest_reconcile.go",
+      "sha256": "50f5bea9820af76a7ae29c76fd3fae9e212e20f07e0f381200da03af1d1dbc3c"
+    },
+    {
+      "path": "v2/internal/db/quest_rewards.go",
+      "sha256": "aaed1f1e5212a44920a94364c5703d83af2cb19e2202bbab61b430a6afc4018d"
+    },
+    {
+      "path": "v2/internal/db/quest_vendor_actions.go",
+      "sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+    },
+    {
+      "path": "v2/internal/destinyapi/projection.go",
+      "sha256": "92692f182fecbfee7609896a90e4d7d518bfdfdec12833b947e288a7bb1d6ebf"
+    },
+    {
+      "path": "v2/internal/destinyapi/server.go",
+      "sha256": "076a905dc02694d4acf35901537effb1a8bb970a8c7d3a8bf453e3a0acce3d82"
+    },
+    {
+      "path": "v2/internal/investment/character.go",
+      "sha256": "0da1860e93ccb8ead2055f71d921f6676467c8b27242ca52638f74a33aff4444"
+    },
+    {
+      "path": "v2/internal/investment/quest_loot.go",
+      "sha256": "6bf42e0302b9659e6f9b6a901606d0ac9e1144f5491ac4d8ff7555624e000055"
+    },
+    {
+      "path": "v2/internal/investment/quest_objective_events.go",
+      "sha256": "63a582c7512d66b50db64fe22dfdd29ab94b78709b5009c0097d13f1093803b5"
+    },
+    {
+      "path": "v2/internal/investment/quest_progression_policy.go",
+      "sha256": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f"
+    }
+  ],
+  "limits": [
+    "Actual readers/dispatch/publication were traced; no exclusion is based solely on names, primitive types, not-served status or a common container.",
+    "Only Locked has an exact normalized DB Boolean target. Supporting child lists preserve context/obligations and are explicitly not aliases or visual acceptance.",
+    "Every original canonical status/classification remains unchanged. No new native visual result, case or duplicate control is created."
+  ]
+}

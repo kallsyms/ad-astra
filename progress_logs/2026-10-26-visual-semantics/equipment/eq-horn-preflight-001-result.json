@@ -1,0 +1,34 @@
+{
+  "experiment_id": "eq-horn-preflight-001",
+  "semantic_cases": [],
+  "result": "native_ui_preflight_failed_before_any_horn_preparation",
+  "context": {
+    "pid": 178433,
+    "main_session": "main-251dc361-c453-4252-9971-8234f2fb0b8e",
+    "effective_audio": "Verified Null, unchanged",
+    "last_successful_block": "eq-armor-routing-002; ten native equip requests and settled restored Character original 566"
+  },
+  "observations": [
+    "Circle 567 remains Character; original pixels differ from 566, so those two are not asserted identical.",
+    "Start 568 is black at the flow capture; fresh 569 returns Character. R1 570 and fresh 571 remain black. No successful target UI change is established by those inputs.",
+    "PINE reports NPUB31202 running. Owned game window is focused, no warning/dialog exists, and no other controller/flow process remains.",
+    "No horn grant or equip was issued. No counter, history, class, rank or other fixture change was made after the completed armor block."
+  ],
+  "owned_log": {
+    "path": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/client/pid178433-closed/RPCS3.log",
+    "bytes": 64323959,
+    "sha256": "b6551f566dde39804906f657c2b4b80bf8123d733ca251585377783741e75ac6"
+  },
+  "consistent_DB_backup": {
+    "path": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-horn-preflight-001/pre-restart-server.sqlite",
+    "bytes": 581632,
+    "sha256": "6f5e7fbd2ad5aabb9fb5b7f3dd215a1ae8dd2b9c8a09fe4eeb4ac5b8f2c7ec69"
+  },
+  "config_sha256": "921091eb545a0591cebe45580df57d7fd52bb351b9217daa084b901ea0c0425c",
+  "teardown": "Standard rpcs3ctl stop stopped only owned PID 178433; status verified no RPCS3 process. Closed log/config/stdout preserved. Server and DB remain unchanged.",
+  "recovery": "Same owned start-game script, unchanged custom RPCS3 binary, profile/cache/config/DB; new PID 182966. Native Experimental Build Warning visually checked before bounded Yes. New selected-session/native UI and actual audio/backend still require fresh verification.",
+  "limits": [
+    "No cause is attributed to audio, idle policy, controller lifecycle, fixture grants or armor fields.",
+    "The accepted armor evidence remains separate from this preflight."
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "times-read-native-tuple-controls038",
+  "created_unix": 1793580870,
+  "host": "a3950x",
+  "remote_stage": "/home/nickgregory/d1-visual-semantics-20261026/environment/times-read038",
+  "image": "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+  "docker_argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--cpus",
+    "1",
+    "--memory",
+    "768m",
+    "--read-only",
+    "--tmpfs",
+    "/tmp:rw,nosuid,size=64m",
+    "-e",
+    "PYTHONDONTWRITEBYTECODE=1",
+    "-v",
+    "/home/nickgregory/d1-visual-semantics-20261026/environment/times-read038:/run/observer:ro",
+    "-v",
+    "/tmp/d1-visual-semantics-20261026/source/tools:/run/tools:ro",
+    "--entrypoint",
+    "python3",
+    "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/run/observer",
+    "-p",
+    "test_read_times_registration038.py",
+    "-v"
+  ],
+  "returncode": 0,
+  "elapsed_seconds": 0.5006530284881592,
+  "test_output": "test_changed_process_uuid_or_title_refuses_before_source_and_pointer_reads (test_read_times_registration038.ObserverTests) ... ok\ntest_existing_partial_is_never_overwritten_or_read_again (test_read_times_registration038.ObserverTests) ... ok\ntest_native_tuple_accepts_both_zero_and_selected_schema_word (test_read_times_registration038.ObserverTests) ... ok\ntest_source_pointer_and_recheck_refusals_preserve_partial_reads (test_read_times_registration038.ObserverTests) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.016s\n\nOK\n",
+  "files": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/next-receivers030/read_times_registration038.py",
+      "sha256": "3743625c90615a70c8c2c871396171da04d81e02cfc9be92d43a724cc81dc768"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/next-receivers030/test_read_times_registration038.py",
+      "sha256": "79431aebe432877fa9f0ff7be52a0098d33ca44262aed29499cac697413c2d0f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/next-receivers030/times-tiny-read030.json",
+      "sha256": "d5fce09b3e8da6c291bbfc6726c66d66ca4937754f0287ea186228bc9cc354f3"
+    }
+  ],
+  "scope": "CPU-only/noGPU/nonetwork fresh existing-image controls; standard frozen tools imported. PINE/process/peer APIs mocked; no live native observation or clock/UI claim.",
+  "original_failed_inline_source": "progress_logs/2026-10-26-visual-semantics/infrastructure/waypoint-kind053/times-tiny030-original-attempt.py.txt",
+  "native_rpcs3_booted": false,
+  "live_memory_read": false,
+  "field_write": false
+}

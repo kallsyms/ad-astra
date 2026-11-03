@@ -1,0 +1,62 @@
+{
+  "status": "actual_image_offline_caller_preflight_pass",
+  "tests": 25,
+  "runs": [
+    {
+      "path": "evidence/setup002/whole-cli-final011.command.json",
+      "tests": 9,
+      "returncode": 0,
+      "sha256": "b2713ea7c8eb724db1f963bc94d61ac70cce03326002efd911c236ea0620b03a"
+    },
+    {
+      "path": "evidence/setup002/caller-final011.command.json",
+      "tests": 10,
+      "returncode": 0,
+      "sha256": "f4641fd86de1ea0e95e597ba7f28887b8cecc9e3aaf29cf00c369744a50f832b"
+    },
+    {
+      "path": "evidence/setup002/sequence-final003.command.json",
+      "tests": 2,
+      "returncode": 0,
+      "sha256": "83ee234064fc092111e60184ca8109d66de5e18d739d13cc7c9896fdaafb7184"
+    },
+    {
+      "path": "evidence/setup002/reader-final002.command.json",
+      "tests": 4,
+      "returncode": 0,
+      "sha256": "b11f97bbb2a9102ed40dfec31fd6568140f1d6bd15b837f6620caeaff18c1b9b"
+    }
+  ],
+  "source_files": {
+    "run_toggle011.py": "bbf70ff95fc93ffb343e698839bc20851afc297e24337ef5fb017b9d5e720805",
+    "aim_fire006.py": "2909b9666518f585eee20dd092ed1c1f372507afe6d09c4407ea53fc3752459b",
+    "fire_sequence003.py": "72fac14ba6009b85c13f937f17b816bf8ff3249bd93a2ca3c8971ba38f473fa2",
+    "read_crota_toggle002.py": "ca82e7a7ceca7c0e9b0a33bc6e05a6256999894a4127a3c0b44c3622101c8d3e",
+    "toggle_contract001.py": "0934fcce61bc118212810575240e6cbff5405c825701e2d20fea354b2ac43b6d",
+    "test_cli011.py": "0ac003f20c2984c822aece5e4e3d094eca84b62b0787447fe8c560b6b8fa2dd9",
+    "test_caller011.py": "07ba6d79439f11c574e0dcb5d41ec795cc528e117960ec77e01275146e8ac300",
+    "test_fire_sequence003.py": "7aa8a7a0884abaa23411d695d73f8f44ecb33fdf6861de67a05513175b10a8f9",
+    "test_read_retry002.py": "52000d1bb763f0aa6f8576766ca1ad21043f48e4e591d34d8344e272a4e8e042"
+  },
+  "scope": "Real caller main/orchestration/serialization/hashes and teardown branches; native/guest/process I/O mocked with retained complete native shape and actual mixed tool stdout. No gameplay or field acceptance.",
+  "cases": [
+    "success",
+    "recorder start failure",
+    "known failure after B with single immediate guarded restore",
+    "uncertain writer without retry/cleanup",
+    "source loss without publication",
+    "cleanup timeout without second restore",
+    "late zero after owned reader drain",
+    "fresh actual allocation with approved identical source recipe and new A zero",
+    "foreign source recipe refusal before private request"
+  ],
+  "whole_compare_bound_seconds": 100,
+  "ordinary_sequence": {
+    "heavy": 7,
+    "primary": 4,
+    "camera_helper_bound": 13
+  },
+  "shared_environment_sha256": "52b623698588323138ebff8e517bdda4be5d4dbc2c5a4e658911ca90a9ae2ec9",
+  "probe_request_exists": false,
+  "probe_receipts_exists": false
+}

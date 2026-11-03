@@ -1,0 +1,667 @@
+{
+  "scope": "Independent offline original-envelope/native-body review; no runtime/source edits",
+  "root": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/presentation/ordinary-subclass-switch001",
+  "trace_sha256": "8f6d230f25975f94fa126f4b6afe10724d1ba7fad0a25e377814acab83149d31",
+  "trace_bytes": 201969,
+  "pristine_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "tools": [
+    "tools/analyze_bap7b_capture.py:parse_bap7b_payload",
+    "tools/offline_schema_record.py:NativeSchemaReader"
+  ],
+  "parents": {
+    "32": [
+      {
+        "parent_type": 4,
+        "parent_key": "4000000007bad13f",
+        "sequence": 56,
+        "flags": 0,
+        "child_count": 44
+      }
+    ],
+    "50": [
+      {
+        "parent_type": 0,
+        "parent_key": "4000000007bad13f",
+        "sequence": 1,
+        "flags": 1,
+        "child_count": 2
+      }
+    ],
+    "139": [
+      {
+        "parent_type": 0,
+        "parent_key": "4000000007bad13f",
+        "sequence": 2,
+        "flags": 0,
+        "child_count": 1
+      }
+    ],
+    "140": [
+      {
+        "parent_type": 4,
+        "parent_key": "4000000007bad13f",
+        "sequence": 61,
+        "flags": 0,
+        "child_count": 49
+      }
+    ]
+  },
+  "same_selected_child_identity_order": false,
+  "selected_parent_changed_children": {
+    "identity_join": "token/key/occurrence; original child counts44and49 differ, so positional comparison alone is not valid",
+    "added": [
+      {
+        "token": "eb4b8439",
+        "key": "200000000ef35ec8",
+        "occurrence": 1,
+        "bytes": 163
+      },
+      {
+        "token": "b5df2907",
+        "key": "4000000007bad13f",
+        "occurrence": 1,
+        "bytes": 964
+      },
+      {
+        "token": "eb4b8439",
+        "key": "200000000ef35ec8",
+        "occurrence": 3,
+        "bytes": 4099
+      },
+      {
+        "token": "b5df2907",
+        "key": "4000000007bad13f",
+        "occurrence": 2,
+        "bytes": 100
+      },
+      {
+        "token": "eb4b8439",
+        "key": "200000000ef35ec8",
+        "occurrence": 2,
+        "bytes": 771
+      }
+    ],
+    "removed": [],
+    "common_changed": [
+      {
+        "token": "b5df2907",
+        "key": "4000000007bad13f",
+        "occurrence": 0,
+        "before_bytes": 12,
+        "after_bytes": 7384,
+        "before_sha256": "c055e46c4112261323261bf5f9511adf70ce85c00a5d199e7ac695b8730aba27",
+        "after_sha256": "b27a096138e34b346ddfe013dee6bc0943b5223a462b799dd2ae382df610fdee"
+      },
+      {
+        "token": "eb4b8439",
+        "key": "200000000ef35ec8",
+        "occurrence": 0,
+        "before_bytes": 12901,
+        "after_bytes": 7247,
+        "before_sha256": "7c3b6d71948f7f623d66e2d8342cded3bf04b863ebbff32b9a6ef107e9f259be",
+        "after_sha256": "b25bb164d63560432ab61767023bc128ebbe5ee5737d9dd0f9a43e3d93fbc2f1"
+      },
+      {
+        "token": "0eb6ac38",
+        "key": "60000019d42416a9",
+        "occurrence": 0,
+        "before_bytes": 155,
+        "after_bytes": 155,
+        "before_sha256": "d0092383db5d0355ce7d1f9ed2f6913c328417e26abe23a293e975e8dc2456fc",
+        "after_sha256": "6e3871a69eca50eb2314750320a2be96e089ad9841e458b6e9321e77f12ae6d3"
+      }
+    ]
+  },
+  "after_original_native_records": [
+    {
+      "frame": 139,
+      "child_index": 0,
+      "token": "30d274d2",
+      "key": "200000000ef35ec8",
+      "schema": "808017fd",
+      "bits": 12602,
+      "padding": 6,
+      "bytes": 1576,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 0,
+      "token": "eb4b8439",
+      "key": "200000000ef35ec8",
+      "schema": "80801743",
+      "bits": 57972,
+      "padding": 4,
+      "bytes": 7247,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 1,
+      "token": "eb4b8439",
+      "key": "200000000ef35ec8",
+      "schema": "80801743",
+      "bits": 1298,
+      "padding": 6,
+      "bytes": 163,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 2,
+      "token": "0eb6ac38",
+      "key": "60000019d42416a6",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 3,
+      "token": "0eb6ac38",
+      "key": "60000019d457b340",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 4,
+      "token": "0eb6ac38",
+      "key": "60000019d457b333",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 5,
+      "token": "0eb6ac38",
+      "key": "60000019d42416af",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 6,
+      "token": "0eb6ac38",
+      "key": "60000019d4579a7f",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 7,
+      "token": "0eb6ac38",
+      "key": "60000019d457b33e",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 8,
+      "token": "0eb6ac38",
+      "key": "60000019d457b33c",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 9,
+      "token": "0eb6ac38",
+      "key": "60000019d457b345",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 10,
+      "token": "0eb6ac38",
+      "key": "60000019d457b33d",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 11,
+      "token": "0eb6ac38",
+      "key": "60000019d457b341",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 12,
+      "token": "0eb6ac38",
+      "key": "60000019d457b33f",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 13,
+      "token": "0eb6ac38",
+      "key": "60000019d457b32f",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 14,
+      "token": "0eb6ac38",
+      "key": "60000019d4579372",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 15,
+      "token": "0eb6ac38",
+      "key": "60000019d457b335",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 16,
+      "token": "0eb6ac38",
+      "key": "60000019d457b336",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 17,
+      "token": "0eb6ac38",
+      "key": "60000019d457b337",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 18,
+      "token": "0eb6ac38",
+      "key": "60000019d457b338",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 19,
+      "token": "0eb6ac38",
+      "key": "60000019d457b339",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 20,
+      "token": "0eb6ac38",
+      "key": "60000019d45798ec",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 21,
+      "token": "0eb6ac38",
+      "key": "60000019d457b331",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 22,
+      "token": "0eb6ac38",
+      "key": "60000019d457b334",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 23,
+      "token": "0eb6ac38",
+      "key": "60000019d457b342",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 24,
+      "token": "0eb6ac38",
+      "key": "60000019d42416aa",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 25,
+      "token": "0eb6ac38",
+      "key": "60000019d457b33b",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 26,
+      "token": "0eb6ac38",
+      "key": "60000019d457a789",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 27,
+      "token": "0eb6ac38",
+      "key": "60000019d42416a8",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 28,
+      "token": "0eb6ac38",
+      "key": "60000019d42416ad",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 29,
+      "token": "0eb6ac38",
+      "key": "60000019d457b32e",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 30,
+      "token": "0eb6ac38",
+      "key": "60000019d42416a5",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 31,
+      "token": "0eb6ac38",
+      "key": "60000019d42416ab",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 32,
+      "token": "0eb6ac38",
+      "key": "60000019d457b344",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 33,
+      "token": "0eb6ac38",
+      "key": "60000019d42416a4",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 34,
+      "token": "0eb6ac38",
+      "key": "60000019d424127f",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 35,
+      "token": "0eb6ac38",
+      "key": "60000019d42416a7",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 36,
+      "token": "0eb6ac38",
+      "key": "60000019d4484597",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 37,
+      "token": "0eb6ac38",
+      "key": "60000019d42416ae",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 38,
+      "token": "0eb6ac38",
+      "key": "60000019d4579597",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 39,
+      "token": "0eb6ac38",
+      "key": "60000019d457b343",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 40,
+      "token": "0eb6ac38",
+      "key": "60000019d42416a9",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 41,
+      "token": "0eb6ac38",
+      "key": "60000019d457b33a",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 42,
+      "token": "0eb6ac38",
+      "key": "60000019d457b332",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 43,
+      "token": "0eb6ac38",
+      "key": "60000019d457b346",
+      "schema": "80801732",
+      "bits": 1238,
+      "padding": 2,
+      "bytes": 155,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 44,
+      "token": "b5df2907",
+      "key": "4000000007bad13f",
+      "schema": "80801803",
+      "bits": 59066,
+      "padding": 6,
+      "bytes": 7384,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 45,
+      "token": "eb4b8439",
+      "key": "200000000ef35ec8",
+      "schema": "80801743",
+      "bits": 6162,
+      "padding": 6,
+      "bytes": 771,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 46,
+      "token": "b5df2907",
+      "key": "4000000007bad13f",
+      "schema": "80801803",
+      "bits": 7706,
+      "padding": 6,
+      "bytes": 964,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 47,
+      "token": "b5df2907",
+      "key": "4000000007bad13f",
+      "schema": "80801803",
+      "bits": 795,
+      "padding": 5,
+      "bytes": 100,
+      "status": "fully-decoded"
+    },
+    {
+      "frame": 140,
+      "child_index": 48,
+      "token": "eb4b8439",
+      "key": "200000000ef35ec8",
+      "schema": "80801743",
+      "bits": 32786,
+      "padding": 6,
+      "bytes": 4099,
+      "status": "fully-decoded"
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "id": "fresh-Guardian-native-creation-origin-preflight001",
+  "status": "source_and_actual_offline_producer_preflight_no_visual_promotion",
+  "decoder": {
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "canonical_patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "schema": "80801732",
+    "native_levels": "root2.itemLevel/requiredLevel/qualityLevel, independent signed32/signed32/signed16"
+  },
+  "first_weapon_records": [
+    {
+      "source": "captures/ps3/traffic/20260528-235922/decrypted/decrypted_bap.jsonl",
+      "frame": 1202,
+      "key": "60000019d4579372",
+      "raw_kind": 36366,
+      "levels": [
+        1,
+        1,
+        0
+      ],
+      "body_bytes": 155,
+      "body_sha256": "4c48a2e11bbf90560bfe5b6c24ae33eabd309b3cf5f1eff1853da2aae4abcc3a",
+      "consumed_bits": 1238,
+      "zero_padding_bits": 2
+    },
+    {
+      "source": "captures/rpcs3/analysis/20260911-guardian-first-weapon/pickup-wire.jsonl",
+      "frame": 1543,
+      "key": "60000019d4579372",
+      "raw_kind": 36366,
+      "levels": [
+        1,
+        1,
+        0
+      ],
+      "body_bytes": 155,
+      "body_sha256": "4c48a2e11bbf90560bfe5b6c24ae33eabd309b3cf5f1eff1853da2aae4abcc3a",
+      "consumed_bits": 1238,
+      "zero_padding_bits": 2
+    },
+    {
+      "source": ".d1/runlogs/item-flags008/selected-native008.jsonl",
+      "frame": 46,
+      "key": "60000019d4579372",
+      "raw_kind": 36366,
+      "levels": [
+        1,
+        1,
+        0
+      ],
+      "body_bytes": 155,
+      "body_sha256": "4c48a2e11bbf90560bfe5b6c24ae33eabd309b3cf5f1eff1853da2aae4abcc3a",
+      "consumed_bits": 1238,
+      "zero_padding_bits": 2
+    }
+  ],
+  "identical_retained_first_weapon_body_hex": "b000000cea2bc9b940000000000000001e00000007000000038000c707780000000c0000000600000002ffff7f7f7f7f7f7f7f7f7f7f7f7f7f7f7fc08bc040000000000000000000000000000000000000000000000000000000000000000000002000000000000000100bfffbfffbfffbfffbfffbfffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000",
+  "retained_server_storedPowerLevel": null,
+  "retained_server_source_identity": "Historical AC acquisition/runtime evidence retained; exactoldserving-source/storedPower join is absent. Do not infer Power5 from byteidentity.",
+  "current_actual_producer": {
+    "source": "source-input001.json",
+    "execution": "execution001.json",
+    "helper": "guardian_power_origin_test.go.txt",
+    "called": "actual retryGuardianWeapon -> deliverGuardianWeapon -> GrantMissionWeaponOnce -> ordinary main pushAPIInventory",
+    "offline_fixture_limit": "Existing test's admitted Guardian core and armed pickup fixture; unrelated showcase replaced by Fatebringer so no owned Khvostov exists before delivery. This is an offline source/producer witness, not a live pickup.",
+    "storedPowerLevel": 5,
+    "saved_native_levels": [
+      5,
+      0,
+      0
+    ],
+    "native": {
+      "key": "67720fcd34586b83",
+      "raw_kind": 36366,
+      "levels": [
+        5,
+        0,
+        0
+      ],
+      "body_bytes": 155,
+      "body_sha256": "6d27f4540361d505cb8ed81ab6275d538dd5c6c24c7af650df9086b38dd74b12",
+      "body_hex": "b3b907e69a2c35c1c0000000000000001e00000017000000018000c707780000000c0000000600000002ffff7f7f7f7f7f7f7f7f7f7f7f7f7f7f7fc08bc040000000000000000000000000000000000000000000000000000000000000000000002000000000000000100bfffbfffbfffbfffbfffbfffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000",
+      "consumed_bits": 1238,
+      "zero_padding_bits": 2
+    }
+  },
+  "only_decoded_current_differences_from_retail": [
+    {
+      "path": "/0/value",
+      "before": 6917529138577773426,
+      "after": 7454037707272514435
+    },
+    {
+      "path": "/2/value/0/value",
+      "before": 2147483649,
+      "after": 2147483653
+    },
+    {
+      "path": "/2/value/1/value",
+      "before": 2147483649,
+      "after": 2147483648
+    }
+  ],
+  "multiple_retained_retail_snapshot_counterexamples": [
+    {
+      "source": "captures/ps3/traffic/20260609-154432/decrypted/decrypted_bap.jsonl",
+      "frame": 153,
+      "key": "60000019d42416a9",
+      "raw_kind": 33478,
+      "levels": [
+        0,
+        0,
+        0
+      ],
+      "body_bytes": 155,
+      "body_sha256": "1ee0dd22171b23661131362f4a351f4f9e2d632a98b05d66e21e9785e66ea2f9",
+      "consumed_bits": 1238,
+      "zero_padding_bits": 2
+    },
+    {
+      "source": "captures/ps3/traffic/20260609-154432/decrypted/decrypted_bap.jsonl",
+      "frame": 153,
+      "key": "60000019d42416a4",
+      "raw_kind": 32972,
+      "levels": [
+        1,
+        1,
+        0
+      ],
+      "body_bytes": 155,
+      "body_sha256": "ff9e04a694231135def99c43b9c72ae8b7e1ac929a885c8ae9b06724abb7e3bb",
+      "consumed_bits": 1238,
+      "zero_padding_bits": 2
+    },
+    {
+      "source": "captures/ps3/traffic/20260609-154432/decrypted/decrypted_bap.jsonl",
+      "frame": 153,
+      "key": "60000019d4579a7f",
+      "raw_kind": 38219,
+      "levels": [
+        0,
+        40,
+        0
+      ],
+      "body_bytes": 155,
+      "body_sha256": "ddc531ba96fdc69d1cf05f11f9ddec20e1146adfda242c37d1d9d2398c928283",
+      "consumed_bits": 1238,
+      "zero_padding_bits": 2
+    },
+    {
+      "source": "captures/ps3/traffic/20260609-154432/decrypted/decrypted_bap.jsonl",
+      "frame": 153,
+      "key": "60000019d457a789",
+      "raw_kind": 32979,
+      "levels": [
+        3,
+        1,
+        5
+      ],
+      "body_bytes": 155,
+      "body_sha256": "3bb7ec64764ef6d99e40499af5672a425abfc6169400c89d4b9e870204a36bf5",
+      "consumed_bits": 1238,
+      "zero_padding_bits": 2
+    },
+    {
+      "source": "captures/ps3/traffic/20260609-154432/decrypted/decrypted_bap.jsonl",
+      "frame": 153,
+      "key": "60000019d4484597",
+      "raw_kind": 36375,
+      "levels": [
+        2,
+        2,
+        5
+      ],
+      "body_bytes": 155,
+      "body_sha256": "9630c9dcfa101f301a535e9dfda982e89ff2881045ee0a7a81d50b8c06a6cf4c",
+      "consumed_bits": 1238,
+      "zero_padding_bits": 2
+    },
+    {
+      "source": "captures/ps3/traffic/20260609-154432/decrypted/decrypted_bap.jsonl",
+      "frame": 153,
+      "key": "60000019d42416ab",
+      "raw_kind": 33630,
+      "levels": [
+        1,
+        0,
+        0
+      ],
+      "body_bytes": 155,
+      "body_sha256": "8dd7cefd0dc0da8e4a9532d3beca88ac5d314abb9fa0f8f0da9eae0690a2ec7f",
+      "consumed_bits": 1238,
+      "zero_padding_bits": 2
+    }
+  ],
+  "conclusions": [
+    "Fresh current creation5/required0 differs from retail firstweapon1/1, despite all other decoded fields matching after instanceidentity.",
+    "StoredPowerLevel is not proven interchangeable with native creation, required or quality fields.",
+    "Retail Scoutmail3/1/5 and Spektar0/40/0 forbid assuming required=creation or required=currentcharacter level in a generic initializer.",
+    "Existing same-kind saved talents and current008 canonicalKhvostov1/1/0 must remain authoritative."
+  ],
+  "next_prerequisite": "Qualify installed/baseprogress/creation recipe inputs and provenance before proposing a shared initializer fix. No singleKhvostov literal workaround or arbitrarygrant policy rewrite.",
+  "runtime": "Healthy252 native61 remainsOrbit; no new native trial or production edit in this preflight."
+}

@@ -1,0 +1,89 @@
+[
+  {
+    "sha": "cb175278b61c0845247be8afbc448374df84cda3",
+    "subject": "RPCN: Sync trophies (#18760)",
+    "url": "https://github.com/RPCS3/rpcs3/commit/cb175278b61c0845247be8afbc448374df84cda3",
+    "patch_sha256": "5e8a96c0545d193a46b15bc7b149063f1dbe6da9b1381b800fa660be815cfc71",
+    "files": [
+      "rpcs3/Emu/Cell/Modules/sceNpTrophy.cpp",
+      "rpcs3/Emu/NP/np_handler.cpp",
+      "rpcs3/Emu/NP/np_handler.h",
+      "rpcs3/Emu/NP/rpcn_client.cpp",
+      "rpcs3/Emu/NP/rpcn_client.h",
+      "rpcs3/Emu/NP/rpcn_types.h",
+      "rpcs3/Emu/RSX/Overlays/Trophies/overlay_trophy_list_dialog.cpp",
+      "rpcs3/Emu/RSX/Overlays/Trophies/overlay_trophy_list_dialog.h",
+      "rpcs3/Emu/localized_string_id.h",
+      "rpcs3/rpcs3qt/localized_emu.h"
+    ]
+  },
+  {
+    "sha": "bab81aa23e66ea0014ddcfe506caea640db6569a",
+    "subject": "Fix rpcn type cast warnings",
+    "url": "https://github.com/RPCS3/rpcs3/commit/bab81aa23e66ea0014ddcfe506caea640db6569a",
+    "patch_sha256": "9cd31a279bc8a59c08c12007b8c4bb56a331eb12565b9b73c3948cadce690537",
+    "files": [
+      "rpcs3/Emu/NP/rpcn_client.cpp"
+    ]
+  },
+  {
+    "sha": "8fd2ae954d80d867fd2d58795848c77d1954574b",
+    "subject": "Filter UnlockTrophy reply",
+    "url": "https://github.com/RPCS3/rpcs3/commit/8fd2ae954d80d867fd2d58795848c77d1954574b",
+    "patch_sha256": "a02b3f446f7bf5015078ab6e07d2f6ebc3f24156c50d13d3d56e375b4729a282",
+    "files": [
+      "rpcs3/Emu/NP/rpcn_client.cpp"
+    ]
+  },
+  {
+    "sha": "42e9eda2c57c326985f688c3032bbaff0108c8e9",
+    "subject": "RPCN: Add delete trophies from rpcn button (#19306)",
+    "url": "https://github.com/RPCS3/rpcs3/commit/42e9eda2c57c326985f688c3032bbaff0108c8e9",
+    "patch_sha256": "5a1fdb188eccc7a93dae421c85710f9c864605c42c6c45107d22d8c12e3a8fe0",
+    "files": [
+      "rpcs3/Emu/NP/rpcn_client.cpp",
+      "rpcs3/Emu/NP/rpcn_client.h",
+      "rpcs3/Emu/NP/rpcn_types.h",
+      "rpcs3/rpcs3qt/rpcn_settings_dialog.cpp",
+      "rpcs3/rpcs3qt/trophy_manager_dialog.cpp",
+      "rpcs3/rpcs3qt/trophy_manager_dialog.h"
+    ]
+  },
+  {
+    "sha": "431b169358debead4c4113a52ceae4ce8a79d315",
+    "subject": "fix: don't put 0 sized data packets in received_data",
+    "url": "https://github.com/RPCS3/rpcs3/commit/431b169358debead4c4113a52ceae4ce8a79d315",
+    "patch_sha256": "810d02d400d142a795091a9b6e5a64f30ce3936633df3174cb9482cc3a2c32dc",
+    "files": [
+      "rpcs3/Emu/Cell/lv2/sys_net/lv2_socket_p2ps.cpp",
+      "rpcs3/Emu/NP/rpcn_client.cpp"
+    ]
+  },
+  {
+    "sha": "e97200a8841c1dfb17bb0614be06d62e9d08b901",
+    "subject": "Reject invalid RPCN message types",
+    "url": "https://github.com/RPCS3/rpcs3/commit/e97200a8841c1dfb17bb0614be06d62e9d08b901",
+    "patch_sha256": "7a4a96720689d10fd1d659316748d3a9d72ff64d8b6c405f7be7372def1ea786",
+    "files": [
+      "rpcs3/Emu/NP/rpcn_client.cpp"
+    ]
+  },
+  {
+    "sha": "1a9dca3a3a84a18df866e3021918322bd295160a",
+    "subject": "rpcn: tss support",
+    "url": "https://github.com/RPCS3/rpcs3/commit/1a9dca3a3a84a18df866e3021918322bd295160a",
+    "patch_sha256": "49f16ab7da8392e9d33b5ade6841e5d1e009a7a850162addb26c9d5f87969cee",
+    "files": [
+      "rpcs3/Emu/Cell/Modules/sceNp.cpp",
+      "rpcs3/Emu/Cell/Modules/sceNpTus.cpp",
+      "rpcs3/Emu/NP/np_contexts.cpp",
+      "rpcs3/Emu/NP/np_contexts.h",
+      "rpcs3/Emu/NP/np_handler.cpp",
+      "rpcs3/Emu/NP/np_handler.h",
+      "rpcs3/Emu/NP/np_requests.cpp",
+      "rpcs3/Emu/NP/rpcn_client.cpp",
+      "rpcs3/Emu/NP/rpcn_client.h",
+      "rpcs3/Emu/NP/rpcn_types.h"
+    ]
+  }
+]

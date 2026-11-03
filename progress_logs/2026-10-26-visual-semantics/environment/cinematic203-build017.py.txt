@@ -1,0 +1,66 @@
+"""One separately named build after focused, regression and native gates."""
+
+import hashlib
+import json
+import os
+import subprocess
+import time
+from pathlib import Path
+
+
+SOURCE = Path("/tmp/d1-visual-semantics-20261026/environment-cinematic203-source")
+OUTPUT = Path("/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-chain017")
+BINARY = Path("/home/nickgregory/d1-visual-semantics-20261026/environment/bin/d1-v2-server-environment-cinematic203-v017")
+GO = Path("/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go")
+EXPECTED_SOURCE = "7dbc5ebf8b771f2bb65aa22d3cd2cb69d0f445416debce04ec115565dced5889"
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def verify():
+    manifest = OUTPUT / "source-after017.json"
+    assert digest(manifest) == EXPECTED_SOURCE
+    rows = json.loads(manifest.read_text())
+    actual = {path.relative_to(SOURCE).as_posix() for path in SOURCE.rglob("*") if path.is_file()}
+    assert actual == {row["path"] for row in rows}
+    for row in rows:
+        path = SOURCE / row["path"]
+        assert not path.is_symlink() and digest(path) == row["sha256"], row["path"]
+
+
+def main():
+    assert not BINARY.exists() and not (OUTPUT / "build017.json").exists()
+    checks = json.loads((OUTPUT / "checks017.json").read_text())
+    assert checks["passed"] and checks["source_unchanged_during_checks"]
+    native = json.loads((OUTPUT.parent / "cinematic203-build008-inputs/pristine-proof009.json").read_text())
+    assert native["status"].startswith("pass") and native["changed_record_bits"] == [65, 66]
+    verify()
+    environment = os.environ.copy()
+    environment.update(GOMAXPROCS="2", GOTOOLCHAIN="go1.26.3", GOCACHE="/home/nickgregory/.cache/go-build",
+                       TMPDIR="/tmp/d1-visual-semantics-20261026/environment-cinematic203-go-tmp")
+    BINARY.parent.mkdir(exist_ok=True)
+    command = [str(GO), "build", "-p", "2", "-o", str(BINARY), "./v2/cmd/d1-v2-server"]
+    started = time.time()
+    with (OUTPUT / "build017.stdout").open("x") as stdout, (OUTPUT / "build017.stderr").open("x") as stderr:
+        completed = subprocess.run(command, cwd=SOURCE, env=environment, stdout=stdout, stderr=stderr)
+    finished = time.time()
+    verify()
+    receipt = {
+        "command": command, "started": started, "finished": finished, "exit_code": completed.returncode,
+        "source_manifest_sha256": EXPECTED_SOURCE, "source_files": 3505, "source_unchanged": True,
+        "checks_sha256": digest(OUTPUT / "checks017.json"), "native_proof_sha256": digest(OUTPUT.parent / "cinematic203-build008-inputs/pristine-proof009.json"),
+        "binary": str(BINARY), "binary_bytes": BINARY.stat().st_size if BINARY.exists() else None,
+        "binary_sha256": digest(BINARY) if BINARY.exists() else None,
+        "GOMAXPROCS": 2, "runtime": False,
+    }
+    with (OUTPUT / "build017.json").open("x") as stream:
+        json.dump(receipt, stream, indent=2)
+        stream.write("\n")
+    print(json.dumps(receipt))
+    raise SystemExit(completed.returncode)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,95 @@
+{
+  "binary_sha256": "f969b1376f77f2544b4d6b40e3f44595b2b0686b62f886e8dfcbd8d55b89f8fe",
+  "case_id": "ENV-PERFORMANCE057-command",
+  "finished_unix_milli": 1793532829598,
+  "request": {
+    "case_id": "ENV-PERFORMANCE057-command",
+    "action": "publish",
+    "scope": "activity",
+    "domain": "performance",
+    "expected_session_id": "activity-fd500098-5dc2-461e-956a-805737ccf3e4",
+    "catalog": "queens-ransom",
+    "registry": 2321111040,
+    "family": 40,
+    "sensor_name": "boss_capture_performance",
+    "baseline_id": "ENV-PERFORMANCE057-idle",
+    "field": "/Command",
+    "value": {
+      "Generation": 2,
+      "State": 2589941961,
+      "Task": 3585607020
+    },
+    "setup_state": null,
+    "parameters": null,
+    "deadline_unix_milli": 1793532834357
+  },
+  "request_sha256": "426102f5a10709267062049568cd95ca31b60ec91e309f30ccd227f29160e47a",
+  "result": {
+    "activity": "queens-ransom-98ab56db119d901de01e9bfb7d3b58a5",
+    "before": {
+      "Command": {
+        "Task": 2166136261,
+        "State": 2166136261,
+        "Generation": 1
+      },
+      "Arguments": []
+    },
+    "captured_baseline": {
+      "Command": {
+        "Task": 2166136261,
+        "State": 2166136261,
+        "Generation": 1
+      },
+      "Arguments": []
+    },
+    "catalog": "queens-ransom",
+    "character_key": "2000000021f35ec8",
+    "committed": {
+      "Command": {
+        "Task": 3585607020,
+        "State": 2589941961,
+        "Generation": 2
+      },
+      "Arguments": []
+    },
+    "committed_record_bits": 103,
+    "committed_record_evidence": "re-encoded retained authority; original S05 trace is independent required evidence",
+    "committed_record_hex": "7ab700ad934bec193000000050",
+    "current": {
+      "Ordinal": 192,
+      "Hash": 2166136261,
+      "Index": 192,
+      "Kind": 0,
+      "Mode": 0
+    },
+    "epoch": 0,
+    "generation": 1,
+    "occurrence": 1,
+    "requested": {
+      "Arguments": [],
+      "Command": {
+        "Generation": 2,
+        "State": 2589941961,
+        "Task": 3585607020
+      }
+    },
+    "response_context": 190,
+    "response_context_after": 191,
+    "selection": {
+      "ActivityHash": 1614355423,
+      "ActivityType": 1686739444
+    },
+    "sensor_clock": {
+      "Sequence": 5057,
+      "At": "2026-11-01T11:25:22.81118038Z",
+      "Frame": 0
+    },
+    "sensor_sequence": 5057,
+    "sensor_sequence_after": 5068,
+    "session_id": "activity-fd500098-5dc2-461e-956a-805737ccf3e4",
+    "tick_interval_milliseconds": 100
+  },
+  "source_digest": "8d68e6e2562cba267e2c867a72700d73880e1f9321923fd58056bffbb7b5d388",
+  "started_unix_milli": 1793532829597,
+  "status": "written"
+}

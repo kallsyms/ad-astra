@@ -1,0 +1,111 @@
+{
+  "reviewed_utc": "2026-10-27T10:59:27.632712+00:00",
+  "status": "source_review; no new runtime or visual promotion",
+  "source_sha256": {
+    "v2/internal/db/store.go": "0d9131df78088d1c4ba3f6bbe83713f2677a827704cd40b8c242adf42fa7521f",
+    "v2/internal/db/import_dyes.go": "0602b2c0cadeeab34b3b61540c88c0383f4da842ac6e8971667821f4a75ae75d",
+    "v2/internal/db/import.go": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab",
+    "v2/internal/destinyapi/item_state.go": "d20f32818ad3b88e1e1bc3ef3ae55a4085a3c95fec16dd34006ca8fd847674b4",
+    "v2/internal/bap/roster.go": "9a92416b983fb2a8b60cfae77a29edbb44f29d6cc9a239d29ec3f2e9e98d8c22",
+    "v2/internal/bap/roster_equipment.go": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506",
+    "v2/internal/bap/equipment_record.go": "e0d92f5f031e3d01b0a671e54c5b505bfb2c8b0f918194cea5fd8d123c8cea3e",
+    "v2/internal/bap/equipment_dyes.go": "076898ceb3705154432ab01feb65df9ac26df290723bc746035d7b783f5b06b4",
+    "v2/internal/bap/item_state.go": "b5dbbb05006f438ff92289854994b0c90f343e52f06389f91372f89d2f50f78c",
+    "v2/internal/investment/customization.go": "a4d5932f057182be1876702d0c40db4accf57ad367b5e2f3378c3a046972e135",
+    "v2/internal/investment/api_items.go": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1"
+  },
+  "consumer_groups": [
+    {
+      "scope": "Accepted shader selection and installed palette association",
+      "source_ids": [
+        "sym_9fe4dbf1bcbcf25fd9aeca12",
+        "sym_c0b3ec0af8ca56ef368e14dd"
+      ],
+      "cases": [
+        "equipment.native.shader.equipped_key",
+        "equipment.definition.shader.palette_association"
+      ],
+      "evidence": [
+        "eq-shader-001-result.json"
+      ],
+      "reuse_limit": "CustomDyes/equipmentRecord.dyes have the accepted definition-derived association. Whole shader selection co-varies shader key and15 armor palette entries; it does not independently prove instance Color or Channel. No repeat shader-item trial is proposed."
+    },
+    {
+      "scope": "Default and locked palette definitions",
+      "source_ids": [
+        "sym_b1399e5a905b7bf45ec82dfc",
+        "sym_2f0f1ad7f0e6eb54f83af848",
+        "sym_6a3413283a960f7a180714d5",
+        "sym_a223b0c3a4319fb756b6b917"
+      ],
+      "source_meaning": "Definition defaults are applied first, shader colors only to existing channels, instance overrides next, locked definition colors last. Hash-to-index lookup is explicit.",
+      "reuse_limit": "Installed item/ship/vehicle/Ghost/armor visual associations are scoped to their observed co-changing definitions. These declarations do not create a per-asset/precedence test matrix or receive independent scalar causality from those associations."
+    },
+    {
+      "scope": "Per-instance native Color and Channel",
+      "source_ids": [
+        "sym_bea630da444096034d651957",
+        "sym_641f471225a8d6e8d370a0e0",
+        "sym_b7cfc9c4f0e2d5e82e6bb7e8"
+      ],
+      "existing_evidence": [
+        "eq-item-dye-001-result.json",
+        "eq-item-dye-channel1-002-result.json"
+      ],
+      "finding": "Both prior tests changed the intended world equipment Color and restored it, but Character menu material response was inconclusive. Channel was held in both tests and has no independent causal witness. This is a genuine distinct unresolved native consumer, not an accepted shader alias.",
+      "next_surface": "Fresh native roster card80801954 field4.6[3].0.5, distinct from prior world30d274d2 field3.6[3].0.5/menu observations."
+    },
+    {
+      "scope": "Imported/public peerView dye aliases",
+      "source_ids": [
+        "sym_6ac4c4f0678efdab622e447e",
+        "sym_9a327d5ffb425c2987cb8401",
+        "sym_b5fce35833ba4c6afd43110a",
+        "sym_a10b51462d23ccb14571015b"
+      ],
+      "source_meaning": "import.go uses equipped peerView equipment dyes only when item.dyes is nil, matches the public equipment hash, converts public channel/dye hashes through importDyes and persists item_visual_state. The native producer is the resulting Item.Dyes child. publicDyes separately converts native indices back to hashes for the HTTP API.",
+      "limit": "These are import/external output routes. Existing native visual results do not independently qualify their delivery/precedence; peerView naming does not mean a live native P2P packet."
+    },
+    {
+      "scope": "MaterialVariant byte",
+      "source_ids": [
+        "sym_6fdf5d82988e1dbe753e514b"
+      ],
+      "source_meaning": "RuntimeItemState retains an optional unsigned8 scalar in80801846 field5 after acquired nodes/rolls. The current variable source is not implemented: new states leave it zero and codecs preserve a decoded value.",
+      "limit": "No installed authored variant selection or native visible consumer is identified. It is not an alias of dye Color/Channel, shader item identity or identity SkinColor. Do not mutate0/1 merely because the field is named MaterialVariant."
+    },
+    {
+      "scope": "Identity skin/hair/face colors",
+      "source_meaning": "Identity owns the separately accepted native appearance color controls. Some share customization palette lookup storage with equipment colors, but their native fields and render context differ.",
+      "limit": "No alias promotion of ItemDye.Color/Channel follows from those face/skin/hair cases."
+    }
+  ],
+  "roster_source_chain": [
+    {
+      "source": "v2/internal/bap/roster.go:178",
+      "meaning": "characterRosterMessage obtains Store.ListItems and calls BuildCharacterRoster for ordinary00ce."
+    },
+    {
+      "source": "v2/internal/db/store.go:591",
+      "meaning": "ListItems reads item_visual_state JSON into each Item.Dyes."
+    },
+    {
+      "source": "v2/internal/bap/roster.go:139",
+      "meaning": "buildRosterCard writes visible loadout80801855 field6 through writeRosterEquipment."
+    },
+    {
+      "source": "v2/internal/bap/roster_equipment.go:20",
+      "meaning": "Owned equipped items route to rosterEquipmentSlots; Chest is slot3. equipmentRecordForItem resolves the exact held key/kind/arrangement and palettes."
+    },
+    {
+      "source": "v2/internal/bap/equipment_dyes.go:13",
+      "meaning": "Resolve defaults, shader, instance and locked palettes in that order; sort by channel."
+    },
+    {
+      "source": "v2/internal/bap/roster_equipment.go:63",
+      "meaning": "808046bc emits six channel/palette pairs; each channel is biased signed8 and each palette biased signed16.",
+      "source_location_policy": "Confirm exact current line at execution; file SHA above binds this source review."
+    }
+  ],
+  "distinct_surface_basis": "The prior original dye controls independently decoded only world equipment bodies and observed the Character menu, including reopen. No native roster card/roster avatar dye contrast was run. Existing accepted ship roster route proves only the exact00ce producer/card parse and native roster renderer, not dye sensitivity."
+}

@@ -534,6 +534,23 @@ cursor. Loader287cb4 initializes execution with that cursor and288048 advances
 it. An equal-revision full refresh retains the runtime cursor; retaining a full
 command vector does not by itself repeat earlier commands.
 
+The native command vector holds 32 slots. A six-bit starting position initializes
+a command only when it is below the active count; a position at or beyond that
+count leaves no current command. Values 32..63 therefore do not add physical
+slots. This iterator boundary does not establish actor cancellation or undo of
+earlier command effects. See the [exact bounds contract](../progress_logs/2026-10-26-visual-semantics/infrastructure/actor-starting-cursor001/proposal001.json).
+
+The bounded Crota command trial observed this distinction with one held
+`temper_shield_stun=true` Toggle: cursor1 at count1 skipped it, leaving the
+named input and interface row41 false; cursor0 on the next ordinary revision
+applied it and made both true. The complete captured authority was restored
+with a fresh revision. Runtime+114 records acknowledged progress: advance288048
+writes the final position/count through that pointer at288120, so it is1 after
+the sole command completes even when the received cursor was0. This is native
+command-control evidence, without a new shield, posture or rendered endpoint.
+See the [actual proof and scope](../progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/actual-proof091.json)
+and [accepted observational grade](../progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/grade-addendum092.json).
+
 The passenger block begins at authority+8C0: count, references at+8C4, then
 generation at+904 (nested+44). Consumer256788 compares that generation with
 runtime+138 and checks enabled/current actor and transport readiness. Deferred

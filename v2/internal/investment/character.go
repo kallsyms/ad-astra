@@ -151,6 +151,6 @@ const (
 
 // Native appearance and account preference values share this two-bit enum.
 const (
-	HelmetHideInSocial uint8 = 1
-	HelmetAlwaysOn     uint8 = 2
+	HelmetOffInNonCombat uint8 = 1 // Native UI: "Off in Non-Combat Zones".
+	HelmetAlwaysOn       uint8 = 2
 )

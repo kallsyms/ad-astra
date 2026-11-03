@@ -1,0 +1,70 @@
+{
+  "proposal": "Exact three existing Lock associations from already-reviewed native-item-lock-track008 intervention",
+  "requested_strength": "verified-causal_scoped_roles_only",
+  "evidence": {
+    "result": "result008.json",
+    "wire_native": "native-proof008.json",
+    "originals": "selected-originals008.json",
+    "deployed_source": "current-production-manifest003.json",
+    "deployed_patch": "production003.patch",
+    "current_shared_constant_refactor": "shared-flag-constants004.patch",
+    "current_refactor_tests": "focused004.json"
+  },
+  "actual_intervention": {
+    "key": "60000019d4484597",
+    "raw_kind": 36375,
+    "item": "Marshal-A",
+    "context": "Owned equipped primary on same level2Titan; same native61/main0",
+    "Lock": [
+      112,
+      114,
+      115
+    ],
+    "Unlock": [
+      363,
+      365,
+      366
+    ],
+    "native_slot": 94,
+    "native_flag_values": [
+      0,
+      1,
+      0
+    ],
+    "reopened_positive": "164-lock008-reopened.png",
+    "reselected_positive": "173-lock008-after-reselection.png",
+    "reopened_restored": "180-lock008-restored-reopened.png",
+    "all320_reference_values_restored": true,
+    "all_other_API_publication_sibling_bodies_held": true
+  },
+  "associations": [
+    {
+      "pointer": "equipment/inventory.json#/declarations/1054",
+      "source_id": "sym_d579d559e6ff7fcc06b4daf9",
+      "name": "investment.ItemStateLocked",
+      "value": 1,
+      "direct_role": "Current inventoryReferenceLocked typed alias reuses this sharedconstant; inventoryReferenceFlags projects only canonical items.Locked into selectedreference Meta2bit0. Deployed008 literal1 is byte-value equivalent, and focused004 tests the alias refactor without a new nativecycle."
+    },
+    {
+      "pointer": "equipment/inventory.json#/supplement/13",
+      "source_id": "eqenum_d148390a82e9408ce026",
+      "name": "SetLockState",
+      "value": "SetLockState",
+      "direct_role": "Actual0196 known-bit0 change selects db.APIMutation.Action SetLockState, with owned character/item/rawkind checks; its committed items.locked boolean then supplies full nativepublication before completion."
+    },
+    {
+      "pointer": "equipment/inventory.json#/supplement/26",
+      "source_id": "eqenum_f505809f7084584959e7",
+      "name": "Locked",
+      "value": 1,
+      "direct_role": "Exact shared ItemState bitvalue1 corresponds to native selected-reference bit0 and reversible padlock presentation in this owned context; all other table fields and publication siblings are held."
+    }
+  ],
+  "limits": [
+    "Only same owned equipped Marshal-A context; no general item/target, dismantle-enforcement or publicHTTP endpoint trial claim.",
+    "Native R3 set/clear, existing API mutation and source-qualified canonical projection are directly joined. No blanket alias promotion.",
+    "Current tooltip maycache old Lock state until ordinaryreopen; the selected positive/reversal originals use reopened surfaces and reselection.",
+    "Value-identical sharedconstant refactor is focused-tested; deployed008 proof/source identity remains unchanged.",
+    "No new runtime, media copy, media rehash, sourcecase or owner-status change is performed by this proposal."
+  ]
+}

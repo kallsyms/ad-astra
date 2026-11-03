@@ -1,0 +1,61 @@
+{
+  "status": "failed",
+  "session": "activity-460a476d-79e9-4ff8-9907-82e8a43eee71",
+  "error": "RuntimeError('fresh post-recording positive view did not settle within setup interval')",
+  "teardown": [
+    {
+      "command": [
+        "docker",
+        "exec",
+        "-e",
+        "DISPLAY=:99",
+        "-e",
+        "XDG_CONFIG_HOME=/run/client",
+        "-e",
+        "PYTHONPATH=/run/evidence/tools:/run/tools",
+        "d1-visual-semantics-actors-20261026-client",
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "stop"
+      ],
+      "code": 0,
+      "stdout": "stopped RPCS3 pids=[52]\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "stop",
+        "d1-visual-semantics-actors-20261026-server"
+      ],
+      "code": 0,
+      "stdout": "d1-visual-semantics-actors-20261026-server\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/python3",
+        "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/tools/record_local_docker.py",
+        "finish",
+        "--metadata",
+        "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/patrol-available003/recording001.json",
+        "--output",
+        "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/client/patrol-available003-original.mp4"
+      ],
+      "code": 0,
+      "stdout": "{\"status\": \"exported\", \"pid\": 6814, \"directory\": \"/run/shots/d1-recording-1793184060349446028\"}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "stop",
+        "d1-visual-semantics-actors-20261026-client"
+      ],
+      "code": 0,
+      "stdout": "d1-visual-semantics-actors-20261026-client\n",
+      "stderr": ""
+    }
+  ],
+  "baseline_DB_sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab"
+}

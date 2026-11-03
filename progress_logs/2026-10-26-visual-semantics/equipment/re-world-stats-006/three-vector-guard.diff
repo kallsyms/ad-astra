@@ -1,0 +1,50 @@
+--- private-v1/visual_attack_fixture.go
++++ private-v2/visual_attack_fixture.go
+@@ -96,6 +96,30 @@
+ 	}
+ }
+ 
++func visualAttackExpectedWeaponStats() map[int][]investment.NativeStat {
++	// All three tables are independently decoded from original World frame52.
++	// Native Tower materialization of only Primary does not remove its siblings.
++	return map[int][]investment.NativeStat{
++		13: visualAttackExpectedStats(),
++		14: {
++			{Index: 11, Value: 1}, {Index: 12, Value: 100},
++			{Index: 13, Value: 0}, {Index: 14, Value: 19},
++			{Index: 18, Value: 26}, {Index: 20, Value: 20},
++			{Index: 21, Value: 21}, {Index: 22, Value: 57},
++			{Index: 23, Value: 50}, {Index: 26, Value: 50},
++			{Index: 27, Value: 50}, {Index: 28, Value: 40},
++		},
++		15: {
++			{Index: 11, Value: 1}, {Index: 12, Value: 90},
++			{Index: 13, Value: 10}, {Index: 14, Value: 28},
++			{Index: 18, Value: 27}, {Index: 20, Value: 10},
++			{Index: 21, Value: 14}, {Index: 22, Value: 39},
++			{Index: 23, Value: 39}, {Index: 26, Value: 41},
++			{Index: 27, Value: 69}, {Index: 28, Value: 15},
++		},
++	}
++}
++
+ type visualAttackPrepared struct {
+ 	probe         *visualAttackProbe
+ 	request       visualAttackRequest
+@@ -153,8 +177,14 @@
+ 			matchedTalents++
+ 		}
+ 	}
+-	if matchedTalents != 1 || len(stats) != 1 || !slices.Equal(stats[13], visualAttackExpectedStats()) {
+-		return nil, fmt.Errorf("Attack trial talent membership or full weapon vector differs")
++	wantStats := visualAttackExpectedWeaponStats()
++	if matchedTalents != 1 || len(stats) != len(wantStats) {
++		return nil, fmt.Errorf("Attack trial talent membership or weapon table count differs")
++	}
++	for field, expected := range wantStats {
++		if !slices.Equal(stats[field], expected) {
++			return nil, fmt.Errorf("Attack trial full weapon vector %d differs", field)
++		}
+ 	}
+ 	before := slices.Clone(stats[13])
+ 	after := slices.Clone(before)

@@ -1,0 +1,158 @@
+{
+  "status": "root370 Task and371 whole Command integrated into exact existing field cases only; no new case IDs or experiment rows",
+  "inventory_before_sha256": "a4a5b17b067adea20a1b2f51a6e973a81b5a7301be5d491e55daa8f8699edbba",
+  "inventory_after_sha256": "d958898a5f2b1d7e1965024d87305b347e313469ccdee863edd6c6053e8a9097",
+  "runtime_cases_before_sha256": "17a4aedf06fe10c07d12137deb021d05b68a21528cb31767bdb945651dc92b1d",
+  "runtime_cases_after_sha256": "17a4aedf06fe10c07d12137deb021d05b68a21528cb31767bdb945651dc92b1d",
+  "ids": [
+    "ENV.FIELD.PerformanceCommand.Task",
+    "ENV.FIELD.PerformanceSensorState.Command"
+  ],
+  "source_ids": [
+    "sym_4a7855a6d261fb3d399b9321",
+    "sym_e8809919ed0fc484cb5ccb02"
+  ],
+  "before_rows": {
+    "ENV.FIELD.PerformanceCommand.Task": {
+      "id": "ENV.FIELD.PerformanceCommand.Task",
+      "source": "v2/internal/bap/sensor_commands.go",
+      "line": 42,
+      "type": "PerformanceCommand",
+      "field": "Task",
+      "go_type": "uint32",
+      "group": "ENV-G07",
+      "disposition": "visual-candidate",
+      "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+      "encoding_units_null": "required u32 definition hash",
+      "claim": "Authored performance graph task/state and argument updates can select animation or lighting reactions. No general direct brightness claim.",
+      "experiment": "ENV-G07",
+      "runtime_status": "not-run",
+      "consumer_evidence": [
+        "v2/internal/bap/sensor_commands.go:66 serializer",
+        "v2/internal/bap/guardian_command_state.go:94 merge and generation increment",
+        "v2/internal/bap/sensor_initialization.go:138 startup adapter",
+        "v2/internal/bap/guardian_effect_commands.go:479 lights-* argument updates (target effect unresolved)"
+      ],
+      "ast_id": "sym_4a7855a6d261fb3d399b9321"
+    },
+    "ENV.FIELD.PerformanceSensorState.Command": {
+      "id": "ENV.FIELD.PerformanceSensorState.Command",
+      "source": "v2/internal/bap/sensor_commands.go",
+      "line": 62,
+      "type": "PerformanceSensorState",
+      "field": "Command",
+      "go_type": "*PerformanceCommand",
+      "group": "ENV-G07",
+      "disposition": "visual-candidate",
+      "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+      "encoding_units_null": "presence bit + nested80800538; nil omits the wire field and server merge retains prior command; native retention/clear behavior remains dynamically unqualified",
+      "claim": "Authored performance graph task/state and argument updates can select animation or lighting reactions. No general direct brightness claim.",
+      "experiment": "ENV-G07",
+      "runtime_status": "not-run",
+      "consumer_evidence": [
+        "v2/internal/bap/sensor_commands.go:66 serializer",
+        "v2/internal/bap/guardian_command_state.go:94 merge and generation increment",
+        "v2/internal/bap/sensor_initialization.go:138 startup adapter",
+        "v2/internal/bap/guardian_effect_commands.go:479 lights-* argument updates (target effect unresolved)"
+      ],
+      "ast_id": "sym_e8809919ed0fc484cb5ccb02"
+    }
+  },
+  "after_rows": {
+    "ENV.FIELD.PerformanceCommand.Task": {
+      "id": "ENV.FIELD.PerformanceCommand.Task",
+      "source": "v2/internal/bap/sensor_commands.go",
+      "line": 42,
+      "type": "PerformanceCommand",
+      "field": "Task",
+      "go_type": "uint32",
+      "group": "ENV-G07",
+      "disposition": "visual-candidate",
+      "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+      "encoding_units_null": "required u32 definition hash",
+      "claim": "Authored task hash selects the bound task; owned named Skolas visibly lowers, flashes blue and disappears after the source-bound ultra-escape whole command.",
+      "experiment": "ENV-G07",
+      "runtime_status": "verified-observational",
+      "consumer_evidence": [
+        "v2/internal/bap/sensor_commands.go:66 serializer",
+        "v2/internal/bap/guardian_command_state.go:94 merge and generation increment",
+        "v2/internal/bap/sensor_initialization.go:138 startup adapter",
+        "v2/internal/bap/guardian_effect_commands.go:479 lights-* argument updates (target effect unresolved)"
+      ],
+      "ast_id": "sym_4a7855a6d261fb3d399b9321",
+      "historical_group_claim": "Authored performance graph task/state and argument updates can select animation or lighting reactions. No general direct brightness claim.",
+      "root_review_id": "root-performance-task-visible014",
+      "root_ledger_row": 370,
+      "runtime_scope": "Authored task hash selects the bound task; owned named Skolas visibly lowers, flashes blue and disappears after the source-bound ultra-escape whole command.",
+      "runtime_limits": [
+        "One source-bound Skolas task in a synthetic quiet Queen's Ransom fixture; whole Task/State/Generation intervention, not independent scalar isolation.",
+        "State status hashes were empty/predicate false and AI acknowledgement0 in the qualified post-command samples; later target flags/owner guard refused. No State satisfaction, readable9a5f60c9 phase, allocator-free or completion-callback claim.",
+        "Generation1-to2 is received sequencing bookkeeping here; no independent rendered Generation effect or generic optional-command omission/clear meaning.",
+        "Owned100x vitality and bounded refresh intervals, ordinary traversal/right-stick look; no pose write, attacks, earned kill, mission completion, rewards, all-task or lighting/argument semantics."
+      ],
+      "runtime_evidence": [
+        "performance-fixture057/actual014/task-proposal014.json",
+        "performance-fixture057/actual014/wire-original014.json",
+        "performance-fixture057/actual014/actor-wire-original014.json",
+        "performance-fixture057/actual014/after-native.jsonl",
+        "performance-fixture057/actual014/before-original.png",
+        "performance-fixture057/actual014/frame-105-original.png",
+        "performance-fixture057/actual014/frame-120-original.png",
+        "performance-fixture057/actual014/original-review.json",
+        "performance-fixture057/actual014/safe-retention.json",
+        "performance-fixture057/actual014/independent-closure014.json"
+      ]
+    },
+    "ENV.FIELD.PerformanceSensorState.Command": {
+      "id": "ENV.FIELD.PerformanceSensorState.Command",
+      "source": "v2/internal/bap/sensor_commands.go",
+      "line": 62,
+      "type": "PerformanceSensorState",
+      "field": "Command",
+      "go_type": "*PerformanceCommand",
+      "group": "ENV-G07",
+      "disposition": "visual-candidate",
+      "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+      "encoding_units_null": "presence bit + nested80800538; nil omits the wire field and server merge retains prior command; native retention/clear behavior remains dynamically unqualified",
+      "claim": "Exact populated whole command carries the Task/State/Generation tuple used for the observed authored Skolas escape; reuses the Task witness without generic State completion or independent tuple-member claims.",
+      "experiment": "ENV-G07",
+      "runtime_status": "verified-observational",
+      "consumer_evidence": [
+        "v2/internal/bap/sensor_commands.go:66 serializer",
+        "v2/internal/bap/guardian_command_state.go:94 merge and generation increment",
+        "v2/internal/bap/sensor_initialization.go:138 startup adapter",
+        "v2/internal/bap/guardian_effect_commands.go:479 lights-* argument updates (target effect unresolved)"
+      ],
+      "ast_id": "sym_e8809919ed0fc484cb5ccb02",
+      "historical_group_claim": "Authored performance graph task/state and argument updates can select animation or lighting reactions. No general direct brightness claim.",
+      "root_review_id": "root-performance-command-visible014",
+      "root_ledger_row": 371,
+      "runtime_scope": "Exact populated whole command carries the Task/State/Generation tuple used for the observed authored Skolas escape; reuses the Task witness without generic State completion or independent tuple-member claims.",
+      "runtime_limits": [
+        "One source-bound Skolas task in a synthetic quiet Queen's Ransom fixture; whole Task/State/Generation intervention, not independent scalar isolation.",
+        "State status hashes were empty/predicate false and AI acknowledgement0 in the qualified post-command samples; later target flags/owner guard refused. No State satisfaction, readable9a5f60c9 phase, allocator-free or completion-callback claim.",
+        "Generation1-to2 is received sequencing bookkeeping here; no independent rendered Generation effect or generic optional-command omission/clear meaning.",
+        "Owned100x vitality and bounded refresh intervals, ordinary traversal/right-stick look; no pose write, attacks, earned kill, mission completion, rewards, all-task or lighting/argument semantics."
+      ],
+      "runtime_evidence": [
+        "performance-fixture057/actual014/task-proposal014.json",
+        "performance-fixture057/actual014/wire-original014.json",
+        "performance-fixture057/actual014/actor-wire-original014.json",
+        "performance-fixture057/actual014/after-native.jsonl",
+        "performance-fixture057/actual014/before-original.png",
+        "performance-fixture057/actual014/frame-105-original.png",
+        "performance-fixture057/actual014/frame-120-original.png",
+        "performance-fixture057/actual014/original-review.json",
+        "performance-fixture057/actual014/safe-retention.json",
+        "performance-fixture057/actual014/independent-closure014.json"
+      ]
+    }
+  },
+  "prior_cases_and_histories_preserved": true,
+  "state_generation_siblings_unchanged": true,
+  "frozen_denominators_source_hashes_and_other_sections_unchanged": true,
+  "new_visual_experiments": 1,
+  "root_ledgers_and_generated_masters_edited": false,
+  "runtime_case_rows_added": 0,
+  "frozen_case_universe_unchanged": true
+}

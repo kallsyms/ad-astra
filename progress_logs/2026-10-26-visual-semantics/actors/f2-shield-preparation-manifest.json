@@ -1,0 +1,107 @@
+{
+  "status": "prepared_stopped_before_native_qualification",
+  "source_database": "/home/nickgregory/d1-crota-completion-20261007/server/pre-shield-stun.sqlite",
+  "source_sha256": "57af0ee24a677a8a49e0dbdf2deab768ca67238c2e70206062bd3a0cb181d6ef",
+  "prepared_database": "/home/nickgregory/d1-visual-semantics-20261026/actors/server/actor-crota-shield001.sqlite",
+  "prepared_sha256": "de96fdf21af30db1df9f3ac832651e7e41846a66da639d1d982c9472664c838e",
+  "migration": {
+    "db_sha256": "3a3c015e6ab0d18259b63727a8bef17b4acd0b90b0dde6fc9600f7316089cc33",
+    "summary": {
+      "inserted": 53,
+      "deleted": 0,
+      "modified": 0,
+      "schema_changed": 12
+    },
+    "preserved_source_sha256": "57af0ee24a677a8a49e0dbdf2deab768ca67238c2e70206062bd3a0cb181d6ef"
+  },
+  "subset": {
+    "db_sha256": "48a3dc71bb3c684b38a9537a1b780f0769457aedf0ef303828e0a6ff26d8e903",
+    "summary": {
+      "inserted": 0,
+      "deleted": 221,
+      "modified": 0,
+      "schema_changed": 0
+    },
+    "all_retained_cells_unchanged": true,
+    "target_reward_and_progression_rows_retained": true,
+    "source_sha256": "57af0ee24a677a8a49e0dbdf2deab768ca67238c2e70206062bd3a0cb181d6ef"
+  },
+  "checkpoint": {
+    "db_sha256": "de96fdf21af30db1df9f3ac832651e7e41846a66da639d1d982c9472664c838e",
+    "summary": {
+      "inserted": 4,
+      "deleted": 0,
+      "modified": 1,
+      "schema_changed": 0
+    },
+    "source_sha256": "57af0ee24a677a8a49e0dbdf2deab768ca67238c2e70206062bd3a0cb181d6ef",
+    "inventory_and_reward_progressions_unchanged": true,
+    "earned_progression": false
+  },
+  "character": "generated-destination:titan-light8",
+  "character_key": "2000000011f35ec8",
+  "level": 40,
+  "light": 300,
+  "heavy_key": "60000019d757b33c",
+  "raw_kind": "93e0",
+  "opaque_power_and_materialized_base": 290,
+  "retail_validity_claimed": false,
+  "gun_or_talent_mutations": 0,
+  "progression_leaf_changes": [],
+  "known_refusals": [
+    "FK restriction on two unrelated copied RPCN identity rows; rolled back, then explicit scoped deletion with FK checks still enabled.",
+    "First checkpoint audit was started before awaiting helper completion; archived as preliminary and repeated against the confirmed closed DB."
+  ],
+  "runtime_started": false,
+  "reader_preflight": {
+    "native_access": false,
+    "write_api_available": false,
+    "contract_source_verified": true,
+    "cases": [
+      {
+        "case": "positive-readonly-pool-association",
+        "passed": true,
+        "pool_reads": 1
+      },
+      {
+        "case": "actor-replacement",
+        "passed": true,
+        "pool_reads": 0
+      },
+      {
+        "case": "entity-replacement",
+        "passed": true,
+        "pool_reads": 0
+      },
+      {
+        "case": "scene",
+        "passed": true,
+        "pool_reads": 0
+      },
+      {
+        "case": "component-replacement",
+        "passed": true,
+        "pool_reads": 1
+      },
+      {
+        "case": "generation-change",
+        "passed": true,
+        "pool_reads": 1
+      },
+      {
+        "case": "live-fraction",
+        "passed": true,
+        "pool_reads": 1
+      }
+    ],
+    "reader_sha256": "875d9098e383ca22f90d3e7d5c4e3192f016da967273a31a381e5253af5db320",
+    "preflight_sha256": "9db5a5dae9c35e1d5eff46e4d49108a44f3989e37aeee6b6f6b830a8e6de9edb"
+  },
+  "launch_configuration": {
+    "seed": "none",
+    "account_bindings": {
+      "172.30.232.20": "generated-destination"
+    },
+    "server_build_sha256": "503f862fd7da3ac066a1bcf5acdd4693996753c25bec7782ea494eda28e9bc9d"
+  }
+}

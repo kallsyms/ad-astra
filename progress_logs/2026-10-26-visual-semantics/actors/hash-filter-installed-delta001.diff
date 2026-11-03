@@ -1,0 +1,419 @@
+--- build13/v2/internal/bap/visual_semantics_hash_filter_fixture.go
++++ hash/v2/internal/bap/visual_semantics_hash_filter_fixture.go
+@@ -0,0 +1,60 @@
++package bap
++
++// Private single-predicate Hash input trial. No production source loads this file.
++// Hash zero is a normal scalar absent from the exact held player token list;
++// it is not interpreted as a wildcard, resource reference or global sentinel.
++import (
++	"bytes"
++	"encoding/json"
++	"fmt"
++	"reflect"
++)
++
++func visualHashFilterCommand(request visualSemanticsProbeRequest, baseline visualProbeBaseline, current visualPlayerReferenceSnapshot) (storySensorCommand, error) {
++	if request.Domain != "hash_filter_token" || baseline.Domain != request.Domain || baseline.Key != visualPlayerReferenceKey {
++		return storySensorCommand{}, fmt.Errorf("Hash trial requires its captured exact Lair F33 domain")
++	}
++	var captured visualPlayerReferenceSnapshot
++	if err := visualProbeDecode(baseline.State, &captured); err != nil {
++		return storySensorCommand{}, err
++	}
++	if !captured.Original || captured.Hash != visualPlayerReferenceToken || !current.Original ||
++		(current.Hash != visualPlayerReferenceToken && current.Hash != 0) ||
++		!bytes.Equal(current.Console, captured.Console) ||
++		!reflect.DeepEqual(current.Retained, captured.Retained) || !reflect.DeepEqual(current.Effective, captured.Effective) ||
++		len(request.SetupState) != 0 || len(request.Parameters) != 0 {
++		return storySensorCommand{}, fmt.Errorf("Hash trial lost the single authored predicate, console or held player")
++	}
++	hash := visualPlayerReferenceToken
++	switch request.Action {
++	case "publish":
++		var authored *bool
++		if request.Field != "/UseAuthoredHash" || visualProbeDecode(request.Value, &authored) != nil || authored == nil {
++			return storySensorCommand{}, fmt.Errorf("Hash publish accepts only the two-value Boolean whitelist")
++		}
++		if !*authored {
++			hash = 0
++		}
++	case "restore":
++		if request.Field != "" || len(request.Value) != 0 {
++			return storySensorCommand{}, fmt.Errorf("Hash restore accepts only the captured authored state")
++		}
++	default:
++		return storySensorCommand{}, fmt.Errorf("Hash trial supports publish and captured original restore only")
++	}
++	state := ObjectFilterState{Predicates: []ObjectFilterPredicate{HashFilterPredicate{Unknown00: 0, Hash: hash}}}
++	before := current
++	before.Retained, before.Effective = captured.Retained, captured.Effective
++	before.Console = append(json.RawMessage(nil), current.Console...)
++	before.Filter = append(json.RawMessage(nil), current.Filter...)
++	after := before
++	after.Hash = hash
++	var err error
++	after.Filter, err = json.Marshal(state)
++	if err != nil {
++		return storySensorCommand{}, err
++	}
++	return storySensorCommand{Role: 1, Registry: baseline.Key.Key, Name: visualPlayerReferenceName, Family: 33,
++		State: state, PublicationGuard: &visualPlayerReferencePublicationGuard{
++			Baseline: baseline, Before: before, After: after, Deadline: request.DeadlineUnixMilli, AllowEmptyHash: true}}, nil
++}
+--- build13/v2/internal/bap/visual_semantics_hash_filter_fixture_test.go
++++ hash/v2/internal/bap/visual_semantics_hash_filter_fixture_test.go
+@@ -0,0 +1,236 @@
++package bap
++
++import (
++	"context"
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"reflect"
++	"testing"
++	"time"
++)
++
++func visualHashFilterTestInput(t *testing.T) (visualSemanticsProbeRequest, visualProbeBaseline, visualPlayerReferenceSnapshot) {
++	t.Helper()
++	request, baseline, current := visualPlayerReferenceTestInput(t)
++	request.Domain, baseline.Domain = "hash_filter_token", "hash_filter_token"
++	request.Action, request.Field, request.Value = "publish", "/UseAuthoredHash", json.RawMessage("true")
++	return request, baseline, current
++}
++
++func TestVisualHashFilterActualWriterAndAPIJSON(t *testing.T) {
++	request, baseline, original := visualHashFilterTestInput(t)
++	request.BaselineID = "hash-authored"
++	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{request.BaselineID: baseline}}
++	for index, leg := range []struct{ action, value, expected string }{
++		{"publish", "true", "c7010012a48e22851e80"},
++		{"publish", "false", "c7010012a48000000000"},
++		{"publish", "true", "c7010012a48e22851e80"},
++		{"restore", "", "c7010012a48e22851e80"},
++	} {
++		request.CaseID = fmt.Sprintf("hash-api-%d", index)
++		request.Action, request.Field, request.Value = leg.action, "", nil
++		if leg.action == "publish" {
++			request.Field, request.Value = "/UseAuthoredHash", json.RawMessage(leg.value)
++		}
++		type outcome struct {
++			result any
++			err    error
++		}
++		done := make(chan outcome, 1)
++		baseline.Activity.mu.Lock()
++		baseline.Session.mu.Lock()
++		go func() {
++			result, err := fixture.applyPlayerReferenceLocked(request, baseline.Activity, baseline.Session, baseline.Core, map[string]any{"case_id": request.CaseID})
++			done <- outcome{result, err}
++		}()
++		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
++		batch := nextStoryBatch(t, ctx, baseline.Session)
++		rows := feedbackBatchRows(t, batch)
++		if len(rows) != 1 || rows[0].RowKind != SASensorAuthUpdate {
++			t.Fatal("expected one complete ordinary S05")
++		}
++		parsed, err := parseSensorInitializationRecords(rows[0].Body)
++		if err != nil {
++			t.Fatal(err)
++		}
++		targets := 0
++		for _, row := range parsed.Records {
++			if row.Key == baseline.Key {
++				targets++
++				if row.Bits != 73 || hex.EncodeToString(row.Data) != leg.expected {
++					t.Fatalf("complete native vector mismatch: %+v", row)
++				}
++			} else if row.Key.Variant != 15 {
++				t.Fatalf("uncontrolled record: %+v", row.Key)
++			}
++		}
++		if targets != 1 {
++			t.Fatal("missing or duplicate selected F33")
++		}
++		if err := finishStoryBatch(baseline.Session, batch); err != nil {
++			t.Fatal(err)
++		}
++		actual := <-done
++		cancel()
++		baseline.Activity.mu.Unlock()
++		if actual.err != nil || !baseline.Activity.storyApplied["visual-probe/"+request.CaseID] {
++			t.Fatal("no completed whole write", actual.err)
++		}
++		current, err := visualPlayerReferenceCurrentHash(baseline.Core, baseline.Key, true)
++		if err != nil || !current.Original || current.Operation != ObjectFilterInclude ||
++			!reflect.DeepEqual(current.Retained, original.Retained) || !reflect.DeepEqual(current.Effective, original.Effective) ||
++			!reflect.DeepEqual(current.Console, original.Console) {
++			t.Fatal("Hash changed held predicate/player/console", err)
++		}
++		blob, err := json.Marshal(map[string]any{"case_id": request.CaseID, "status": "written", "result": actual.result, "body_hex": hex.EncodeToString(rows[0].Body)})
++		if err != nil {
++			t.Fatal(err)
++		}
++		t.Logf("HASH_FILTER_ACTUAL_JSON %s", blob)
++	}
++	if !reflect.DeepEqual(baseline.Core.MissionAuthority[baseline.Key], visualPlayerReferenceState(true, nullSensorReference())) {
++		t.Fatal("full authored cleanup differs")
++	}
++}
++
++func TestVisualHashFilterRejectsArbitraryRequests(t *testing.T) {
++	for _, value := range []string{"0", "1", "2", "null", "{}", "[0]", "true false", `"authored"`} {
++		request, baseline, current := visualHashFilterTestInput(t)
++		request.Value = json.RawMessage(value)
++		if _, err := visualHashFilterCommand(request, baseline, current); err == nil {
++			t.Fatal("non-Boolean request accepted", value)
++		}
++	}
++	for _, edit := range []func(*visualSemanticsProbeRequest, *visualProbeBaseline, *visualPlayerReferenceSnapshot){
++		func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline, _ *visualPlayerReferenceSnapshot) {
++			r.Field = "/Hash"
++		},
++		func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline, _ *visualPlayerReferenceSnapshot) {
++			r.Action = "setup"
++		},
++		func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline, _ *visualPlayerReferenceSnapshot) {
++			r.SetupState = json.RawMessage("{}")
++		},
++		func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline, _ *visualPlayerReferenceSnapshot) {
++			r.Parameters = json.RawMessage("{}")
++		},
++		func(_ *visualSemanticsProbeRequest, b *visualProbeBaseline, _ *visualPlayerReferenceSnapshot) {
++			b.Domain = "player_filter_reference"
++		},
++		func(_ *visualSemanticsProbeRequest, _ *visualProbeBaseline, s *visualPlayerReferenceSnapshot) {
++			s.Original = false
++		},
++		func(_ *visualSemanticsProbeRequest, _ *visualProbeBaseline, s *visualPlayerReferenceSnapshot) {
++			s.Hash = 7
++		},
++		func(_ *visualSemanticsProbeRequest, _ *visualProbeBaseline, s *visualPlayerReferenceSnapshot) {
++			s.Effective.Team++
++		},
++		func(_ *visualSemanticsProbeRequest, _ *visualProbeBaseline, s *visualPlayerReferenceSnapshot) {
++			s.Console = json.RawMessage("{}")
++		},
++	} {
++		request, baseline, current := visualHashFilterTestInput(t)
++		edit(&request, &baseline, &current)
++		if _, err := visualHashFilterCommand(request, baseline, current); err == nil {
++			t.Fatal("uncontrolled Hash request accepted")
++		}
++	}
++}
++
++func TestVisualHashFilterSinglePredicateCurrentGuards(t *testing.T) {
++	_, baseline, _ := visualHashFilterTestInput(t)
++	key := baseline.Key
++	for _, state := range []ObjectFilterState{
++		{Predicates: []ObjectFilterPredicate{HashFilterPredicate{Unknown00: 1, Hash: 0}}},
++		{Predicates: []ObjectFilterPredicate{HashFilterPredicate{Unknown00: 0, Hash: 7}}},
++		{Predicates: []ObjectFilterPredicate{HashFilterPredicate{Unknown00: 0, Hash: 0}, PlayerFilterPredicate{Operation: ObjectFilterInclude}}},
++	} {
++		baseline.Core.MissionAuthority[key] = state
++		current, err := visualPlayerReferenceCurrentHash(baseline.Core, key, true)
++		if err == nil {
++			request, captured, _ := visualHashFilterTestInput(t)
++			_, err = visualHashFilterCommand(request, captured, current)
++		}
++		if err == nil {
++			t.Fatal("invalid predicate/count/operation/hash accepted")
++		}
++	}
++	baseline.Core.MissionAuthority[key] = ObjectFilterState{Predicates: []ObjectFilterPredicate{HashFilterPredicate{Unknown00: 0, Hash: 0}}}
++	if _, err := visualPlayerReferenceCurrent(baseline.Core, key); err == nil {
++		t.Fatal("old reference domains now admit Hash zero")
++	}
++	if _, err := visualPlayerReferenceCurrentHash(baseline.Core, key, true); err != nil {
++		t.Fatal("exact Hash-domain zero refused", err)
++	}
++}
++
++func TestVisualHashFilterQueuedGuardChecksBeforeAndAfter(t *testing.T) {
++	request, baseline, current := visualHashFilterTestInput(t)
++	request.Value = json.RawMessage("false")
++	command, err := visualHashFilterCommand(request, baseline, current)
++	if err != nil {
++		t.Fatal(err)
++	}
++	guard := command.PublicationGuard.(*visualPlayerReferencePublicationGuard)
++	if err := guard.validateStoryPublication(baseline.Session, baseline.Core); err != nil || !guard.BeforeChecked {
++		t.Fatal("before-check missing", err)
++	}
++	baseline.Core.MissionAuthority[baseline.Key] = command.State
++	if err := guard.validateStoryPublication(baseline.Session, baseline.Core); err != nil {
++		t.Fatal("exact staged Hash zero rejected", err)
++	}
++	playerKey := baseline.Core.primaryPlayerSensorKey()
++	player := baseline.Core.MissionAuthority[playerKey].(missionPlayerState)
++	player.ObjectTokens[0] ^= 1
++	if err := guard.validateStoryPublication(baseline.Session, baseline.Core); err == nil {
++		t.Fatal("in-place token drift accepted")
++	}
++	player.ObjectTokens[0] ^= 1
++	baseline.Core.MissionAuthority[baseline.Key] = visualPlayerReferenceState(true, nullSensorReference())
++	if err := guard.validateStoryPublication(baseline.Session, baseline.Core); err == nil {
++		t.Fatal("unexpected native authority rewind accepted")
++	}
++	baseline.Core.MissionAuthority[baseline.Key] = command.State
++	guard.Deadline = time.Now().UnixMilli() - 1
++	if err := guard.validateStoryPublication(baseline.Session, baseline.Core); err == nil {
++		t.Fatal("expired queued write accepted")
++	}
++}
++
++func TestVisualHashFilterPartialWritePreservesUncertainty(t *testing.T) {
++	request, baseline, _ := visualHashFilterTestInput(t)
++	request.Value = json.RawMessage("false")
++	request.CaseID, request.BaselineID = "partial-hash", "hash-authored"
++	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{request.BaselineID: baseline}}
++	type outcome struct {
++		result any
++		err    error
++	}
++	done := make(chan outcome, 1)
++	baseline.Activity.mu.Lock()
++	defer baseline.Activity.mu.Unlock()
++	baseline.Session.mu.Lock()
++	go func() {
++		result, err := fixture.applyPlayerReferenceLocked(request, baseline.Activity, baseline.Session, baseline.Core, map[string]any{})
++		done <- outcome{result, err}
++	}()
++	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
++	defer cancel()
++	batch := nextStoryBatch(t, ctx, baseline.Session)
++	connection := baseline.Session.conn.(*storyPartialWriteConn)
++	connection.fail = true
++	if err := finishStoryBatch(baseline.Session, batch); err == nil {
++		t.Fatal("partial write reported success")
++	}
++	actual := <-done
++	if actual.err == nil || actual.result == nil || baseline.Activity.storyApplied["visual-probe/"+request.CaseID] {
++		t.Fatal("partial write lost uncertainty", actual.err)
++	}
++	state := ObjectFilterState{Predicates: []ObjectFilterPredicate{HashFilterPredicate{Unknown00: 0, Hash: 0}}}
++	if !reflect.DeepEqual(baseline.Core.MissionAuthority[baseline.Key], state) {
++		t.Fatal("ordinary staged state not exercised")
++	}
++	t.Log("HASH_FILTER_PARTIAL_WRITE staged=true success=false uncertain=true; no blind retry")
++}
+--- build13/v2/internal/bap/visual_semantics_player_reference_fixture.go
++++ hash/v2/internal/bap/visual_semantics_player_reference_fixture.go
+@@ -29,6 +29,7 @@
+ 	Original  bool                  `json:"original"`
+ 	Player    SensorReference       `json:"player"`
+ 	Operation ObjectFilterOperation `json:"operation"`
++	Hash      uint32                `json:"hash"`
+ }
+ 
+ func visualPlayerReferenceState(original bool, player SensorReference) ObjectFilterState {
+@@ -44,6 +45,10 @@
+ }
+ 
+ func visualPlayerReferenceCurrent(core *selectedAccountCore, key StorySensorKey) (visualPlayerReferenceSnapshot, error) {
++	return visualPlayerReferenceCurrentHash(core, key, false)
++}
++
++func visualPlayerReferenceCurrentHash(core *selectedAccountCore, key StorySensorKey, allowEmptyHash bool) (visualPlayerReferenceSnapshot, error) {
+ 	snapshot := visualPlayerReferenceSnapshot{Player: nullSensorReference()}
+ 	if core.Catalog != "devils-lair" || key != visualPlayerReferenceKey ||
+ 		core.primaryPlayerSensorKey() != (StorySensorKey{Key: 0x4786c0e0, Variant: 12, Index: 5}) ||
+@@ -79,9 +84,10 @@
+ 		return snapshot, fmt.Errorf("filter is outside original or qualified scaffold")
+ 	}
+ 	hash, ok := filter.Predicates[0].(HashFilterPredicate)
+-	if !ok || hash.Unknown00 != 0 || hash.Hash != visualPlayerReferenceToken {
++	if !ok || hash.Unknown00 != 0 || hash.Hash != visualPlayerReferenceToken && (!allowEmptyHash || hash.Hash != 0) {
+ 		return snapshot, fmt.Errorf("original first Hash predicate changed")
+ 	}
++	snapshot.Hash = hash.Hash
+ 	snapshot.Original = len(filter.Predicates) == 1
+ 	if !snapshot.Original {
+ 		player, ok := filter.Predicates[1].(PlayerSensorReferenceFilterPredicate)
+@@ -108,7 +114,7 @@
+ 	if err := visualProbeDecode(baseline.State, &captured); err != nil {
+ 		return storySensorCommand{}, err
+ 	}
+-	if !captured.Original || !bytes.Equal(current.Console, captured.Console) ||
++	if !captured.Original || captured.Hash != visualPlayerReferenceToken || current.Hash != visualPlayerReferenceToken || !bytes.Equal(current.Console, captured.Console) ||
+ 		!reflect.DeepEqual(current.Retained, captured.Retained) || !reflect.DeepEqual(current.Effective, captured.Effective) ||
+ 		len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+ 		return storySensorCommand{}, fmt.Errorf("held original, console or player changed")
+@@ -175,10 +181,11 @@
+ }
+ 
+ type visualPlayerReferencePublicationGuard struct {
+-	Baseline      visualProbeBaseline
+-	Before, After visualPlayerReferenceSnapshot
+-	Deadline      int64
+-	BeforeChecked bool
++	Baseline       visualProbeBaseline
++	Before, After  visualPlayerReferenceSnapshot
++	Deadline       int64
++	BeforeChecked  bool
++	AllowEmptyHash bool
+ }
+ 
+ func (guard *visualPlayerReferencePublicationGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+@@ -188,7 +195,7 @@
+ 	if time.Now().UnixMilli() >= guard.Deadline {
+ 		return fmt.Errorf("player reference publication deadline expired")
+ 	}
+-	current, err := visualPlayerReferenceCurrent(core, guard.Baseline.Key)
++	current, err := visualPlayerReferenceCurrentHash(core, guard.Baseline.Key, guard.AllowEmptyHash)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -208,21 +215,22 @@
+ 	wire := session.restorationWire()
+ 	command := storySensorCommand{Role: 1, Registry: request.Registry, Name: request.SensorName, Family: request.Family}
+ 	key, err := command.sensorKey(core.Catalog)
+-	if err != nil || request.Scope != "activity" || (request.Domain != "player_filter_reference" && request.Domain != "player_filter_reference_operation") ||
++	if err != nil || request.Scope != "activity" || (request.Domain != "player_filter_reference" && request.Domain != "player_filter_reference_operation" && request.Domain != "hash_filter_token") ||
+ 		request.Catalog != "devils-lair" || request.Registry != visualPlayerReferenceKey.Key ||
+ 		request.Family != 33 || request.SensorName != visualPlayerReferenceName || key != visualPlayerReferenceKey ||
+ 		request.ExpectedSessionID != session.id || wire.current == nil || wire.current.Index != 152 {
+ 		session.mu.Unlock()
+ 		return nil, fmt.Errorf("player reference requires the exact owned Current152 F33")
+ 	}
+-	current, err := visualPlayerReferenceCurrent(core, key)
++	hashTrial := request.Domain == "hash_filter_token"
++	current, err := visualPlayerReferenceCurrentHash(core, key, hashTrial)
+ 	if err != nil {
+ 		session.mu.Unlock()
+ 		return nil, err
+ 	}
+ 	if request.Action == "capture" {
+ 		_, exists := fixture.Baselines[request.BaselineID]
+-		if exists || !current.Original || request.Field != "" || len(request.Value) != 0 ||
++		if exists || !current.Original || current.Hash != visualPlayerReferenceToken || request.Field != "" || len(request.Value) != 0 ||
+ 			len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+ 			session.mu.Unlock()
+ 			return nil, fmt.Errorf("capture requires the untouched original and an unused baseline")
+@@ -245,7 +253,11 @@
+ 		session.mu.Unlock()
+ 		return nil, fmt.Errorf("filter baseline no longer owns the exact admission")
+ 	}
+-	command, err = visualPlayerReferenceCommand(request, baseline, current)
++	if hashTrial {
++		command, err = visualHashFilterCommand(request, baseline, current)
++	} else {
++		command, err = visualPlayerReferenceCommand(request, baseline, current)
++	}
+ 	session.mu.Unlock()
+ 	if err != nil {
+ 		return nil, err
+--- build13/v2/internal/bap/visual_semantics_probe_fixture.go
++++ hash/v2/internal/bap/visual_semantics_probe_fixture.go
+@@ -399,7 +399,7 @@
+ 		session.mu.Unlock()
+ 		return nil, fmt.Errorf("mutation/capture requires exact session ID and baseline ID")
+ 	}
+-	if request.Domain == "player_filter_reference" || request.Domain == "player_filter_reference_operation" {
++	if request.Domain == "player_filter_reference" || request.Domain == "player_filter_reference_operation" || request.Domain == "hash_filter_token" {
+ 		return fixture.applyPlayerReferenceLocked(request, activity, session, core, contextRecord)
+ 	}
+ 	if request.Domain == "player_tokens" {

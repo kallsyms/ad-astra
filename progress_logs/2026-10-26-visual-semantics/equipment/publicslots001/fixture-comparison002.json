@@ -1,0 +1,75 @@
+{
+  "initial_sha256": "fc56c67fe53ab50756db628797a362516576c0cff0424a78650b597a3438b844",
+  "closed_sha256": "b47bb6078e7085d7401909e2e088c495ca6b389b4b5d87e087f08f65a0086842",
+  "closed_source": "epyc2:shared-tower/trial-001/server/paired-identity-compact-run005-closed.sqlite",
+  "tables_changed": [
+    {
+      "table": "accounts",
+      "initial_rows": 2,
+      "closed_rows": 2
+    },
+    {
+      "table": "activity_sessions",
+      "initial_rows": 0,
+      "closed_rows": 16
+    },
+    {
+      "table": "login_session_keys",
+      "initial_rows": 0,
+      "closed_rows": 4
+    },
+    {
+      "table": "login_sessions",
+      "initial_rows": 0,
+      "closed_rows": 4
+    },
+    {
+      "table": "resource_sequences",
+      "initial_rows": 0,
+      "closed_rows": 24
+    }
+  ],
+  "characters": [
+    {
+      "character": "titan-light8",
+      "initial_level_light": [
+        2,
+        8
+      ],
+      "closed_level_light": [
+        2,
+        8
+      ],
+      "progression_changed_paths": []
+    },
+    {
+      "character": "presentation-shared:titan-light8",
+      "initial_level_light": [
+        2,
+        8
+      ],
+      "closed_level_light": [
+        2,
+        8
+      ],
+      "progression_changed_paths": []
+    }
+  ],
+  "accounts_and_selected_character_identity_equal": true,
+  "integrity": "ok",
+  "foreign_key_violations": 0,
+  "account_changes": [
+    {
+      "account": "local-account",
+      "changed_columns": [
+        "updated_at"
+      ]
+    },
+    {
+      "account": "presentation-shared",
+      "changed_columns": [
+        "updated_at"
+      ]
+    }
+  ]
+}

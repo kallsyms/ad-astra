@@ -1,0 +1,189 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+	"time"
+)
+
+func TestColdS01Boolean083DefinitionIsolation(t *testing.T) {
+	original := activityDefinitions[crotasEndActivity]
+	for _, phase := range []string{"", "invalid", "a", "A B"} {
+		if _, err := coldS01BooleanDefinition083(original, phase); err == nil {
+			t.Fatalf("invalid phase %q accepted", phase)
+		}
+	}
+	duplicate := original
+	duplicate.Global.InitialVariables = append([]ActivityVariable(nil), original.Global.InitialVariables...)
+	duplicate.Global.InitialVariables = append(duplicate.Global.InitialVariables, activityBoolean(coldS01BooleanKey083, true))
+	if _, err := coldS01BooleanDefinition083(duplicate, "B"); err == nil {
+		t.Fatal("existing same-key initializer was overwritten")
+	}
+	for _, phase := range []string{"A", "B", "A2"} {
+		changed, err := coldS01BooleanDefinition083(original, phase)
+		if err != nil {
+			t.Fatal(err)
+		}
+		variables := changed.Global.InitialVariables
+		last := variables[len(variables)-1]
+		if last.Key != coldS01BooleanKey083 || last.Value == nil || last.Value.Schema != activityVariableBoolean || last.Value.Boolean != (phase == "B") {
+			t.Fatal("wrong typed key/value", last)
+		}
+		changed.Global.InitialVariables = changed.Global.InitialVariables[:len(variables)-1]
+		if !reflect.DeepEqual(changed, original) {
+			t.Fatal("unrelated definition changed")
+		}
+		// Changing the copied slice must not alter the original initializer.
+		if len(changed.Global.InitialVariables) > 0 {
+			changed.Global.InitialVariables[0].Key ^= 1
+		}
+		if !reflect.DeepEqual(activityDefinitions[crotasEndActivity], original) {
+			t.Fatal("initializer slice aliases the original")
+		}
+		changed, _ = coldS01BooleanDefinition083(original, phase)
+		for _, role := range []SelectedAccountStreamRole{SelectedAccountCurrentWorldStream} {
+			inputs := ActivityGlobalInputs{Role: role, InstanceTime: time.Unix(1234, 0)}
+			a, errA := original.Global.State(inputs)
+			b, errB := changed.Global.State(inputs)
+			if errA != nil || errB != nil || !reflect.DeepEqual(a, b) {
+				t.Fatal("world S01 changed", errA, errB)
+			}
+		}
+	}
+}
+
+func TestColdS01Boolean083AdmissionWholeWriter(t *testing.T) {
+	var control []byte
+	var controlTime uint64
+	for _, phase := range []string{"A", "B", "A2"} {
+		t.Run(phase, func(t *testing.T) {
+			original := activityDefinitions[crotasEndActivity]
+			if err := configureColdS01Boolean083(phase); err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { activityDefinitions[crotasEndActivity] = original })
+			main := newPeerPublicationSession(t, NewRegistry(), nil, "cold-s01-083-"+phase)
+			if _, err := main.resourceActivity.selectActivity(crotasEndActivity); err != nil {
+				t.Fatal(err)
+			}
+			main.activity = &activityInstance{kind: "crotas-end", id: "cold-s01-083-"+phase}
+			stream, _ := admitGeneratedMissionForTest(t, main, "primary-"+phase, crotasEndActivity)
+			startupDeliveryWriter(t, stream)
+			capture := &missionMembershipCaptureConn{key: bytes.Clone(stream.crypto.key), nonce: bytes.Clone(stream.crypto.txNonce)}
+			stream.conn = capture
+			rows, err := stream.publishSelectedAccountCore(NewSelectedAccountRequest(stream.serviceToken, SASendClientHeartbeat, nil, 0))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := stream.sendGeneratedAccountResponses(t.Context(), rows); err != nil {
+				t.Fatal("normal queued encrypted whole write", err)
+			}
+			capture.mu.Lock()
+			responses := append([]SelectedAccountResponse(nil), capture.responses...)
+			capture.mu.Unlock()
+			var body []byte
+			for _, response := range responses {
+				if response.RowKind == SAGlobalActivityState {
+					if body != nil {
+						t.Fatal("duplicate initial S01")
+					}
+					body = bytes.Clone(response.Body)
+				}
+			}
+			if body == nil {
+				t.Fatal("no S01 from ordinary admitted producer/writer")
+			}
+			global, err := ParseGlobalActivityState(body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if global.ActiveActivityIndex != original.Global.ActivityIndex || global.ReferenceIndex != original.Global.InitialInsertion || global.ResourceChecksum != original.Global.PrimaryChecksum {
+				t.Fatal("wrong ordinary Crota companions")
+			}
+			matches := 0
+			for _, variable := range global.Variables {
+				if variable.Key == coldS01BooleanKey083 {
+					matches++
+					if variable.Value == nil || variable.Value.Schema != activityVariableBoolean || variable.Value.Boolean != (phase == "B") {
+						t.Fatal("wrong complete S01 typed Boolean")
+					}
+				}
+			}
+			if matches != 1 {
+				t.Fatal("missing or duplicate target key", matches)
+			}
+			actualTime := global.WorldServerTime
+			if phase == "A" {
+				controlTime = actualTime
+			}
+			global.WorldServerTime = controlTime
+			normalized, err := global.Marshal()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if phase == "A" {
+				control = bytes.Clone(normalized)
+			} else {
+				if len(control) != len(normalized) {
+					t.Fatal("Boolean changed complete body length")
+				}
+				differences := 0
+				for bit := 0; bit < len(control)*8; bit++ {
+					if (control[bit/8]^(normalized[bit/8]))&(1<<(7-bit%8)) != 0 {
+						differences++
+					}
+				}
+				want := 0
+				if phase == "B" {
+					want = 1
+				}
+				if differences != want {
+					t.Fatal("unrelated S01 wire difference", differences, want)
+				}
+			}
+			if output := os.Getenv("D1_COLD_S01_BOOLEAN083_OUTPUT"); output != "" {
+				data, err := json.MarshalIndent(map[string]any{"phase": phase, "S01_hex": hex.EncodeToString(body), "normalized_hex": hex.EncodeToString(normalized), "WorldServerTime": actualTime, "parsed": global}, "", "  ")
+				if err != nil {
+					t.Fatal(err)
+				}
+				file, err := os.OpenFile(filepath.Join(output, phase+".json"), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := file.Write(append(data, '\n')); err != nil {
+					_ = file.Close()
+					t.Fatal(err)
+				}
+				if err := file.Close(); err != nil {
+					t.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
+func TestColdS01Boolean083AbsentEnvironmentIsDormant(t *testing.T) {
+	t.Setenv("D1_COLD_S01_BOOLEAN083_PHASE", "")
+	if err := os.Unsetenv("D1_COLD_S01_BOOLEAN083_PHASE"); err != nil {
+		t.Fatal(err)
+	}
+	before, other := activityDefinitions[crotasEndActivity], activityDefinitions[darkWithinActivity]
+	if err := configureColdS01Boolean083FromEnvironment(); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(before, activityDefinitions[crotasEndActivity]) || !reflect.DeepEqual(other, activityDefinitions[darkWithinActivity]) {
+		t.Fatal("absent private phase changed activity definitions")
+	}
+}
+
+func TestColdS01Boolean083OpeningLifetimeDoesNotShadowKey(t *testing.T) {
+	before := crotasEndOpeningLifetime()
+	if before.PhaseIndex != 0 || len(before.Parameters) != 0 {
+		t.Fatal("qualified normal entrance lifetime or empty F16 Parameters changed", before)
+	}
+}

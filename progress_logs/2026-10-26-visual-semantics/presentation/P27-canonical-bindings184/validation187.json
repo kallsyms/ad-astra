@@ -1,0 +1,101 @@
+{
+  "id": "P27-canonical-bindings-validation187",
+  "time_unix": 1793532334.439042,
+  "source": {
+    "id": "P27-canonical-effective-input184",
+    "time_unix": 1793532182.765462,
+    "base": "/tmp/d1-presentation-resource-details032/production073",
+    "overlay": "/tmp/d1-presentation-resource-details032/canonical184/overlay184.json",
+    "files": [
+      {
+        "path": "v2/internal/app/server.go",
+        "effective_path": "/tmp/d1-presentation-resource-details032/canonical184/input/server.go",
+        "sha256": "1bd2fdda35848454653a949a0ad3127c7d0aa64ed86459663543a5ede61058e1",
+        "size": 16396
+      },
+      {
+        "path": "v2/internal/app/local_signon_bindings_test.go",
+        "effective_path": "/tmp/d1-presentation-resource-details032/canonical184/input/local_signon_bindings_test.go",
+        "sha256": "7a55c1d550a07f682c19e06b9d01403175add3baf54a654137c1c525f8939937",
+        "size": 6514
+      },
+      {
+        "path": "v2/internal/bap/public_peer_details.go",
+        "effective_path": "/tmp/d1-presentation-resource-details032/canonical184/input/public_peer_details.go",
+        "sha256": "b4d90908da6940470c499ae9e6caf02a56524103f161e82ea28970d092e7988b",
+        "size": 19141
+      },
+      {
+        "path": "v2/internal/bap/public_peer_details_test.go",
+        "effective_path": "/tmp/d1-presentation-resource-details032/canonical184/input/public_peer_details_test.go",
+        "sha256": "13eee1355ef08d8abfa86f674ba4f294a8f8e84d4b31fdc5b1961e4e2d567687",
+        "size": 29144
+      }
+    ],
+    "scope": "normal073 plus reviewed normal target-key130 two files and canonical startup184 two files; no private initializer/literal"
+  },
+  "focused": {
+    "top_level_pass": 9,
+    "subtest_pass": 12,
+    "packages_pass": [
+      "github.com/kallsyms/ad-astra/v2/internal/app",
+      "github.com/kallsyms/ad-astra/v2/internal/http",
+      "github.com/kallsyms/ad-astra/v2/internal/db",
+      "github.com/kallsyms/ad-astra/internal/signon",
+      "github.com/kallsyms/ad-astra/v2/internal/bap"
+    ],
+    "failures": 0,
+    "log_sha256": "439e3f450445650364173be393010d5a60a81274bca909f56a4871c37b203d39"
+  },
+  "staticcheck": "0.8.1 ./... exit0; exact effective overlay in GOFLAGS reaches package loader",
+  "formatting": "gofmt applied; git diff --check passes",
+  "review": "Finite independent source review by visual_trial_callers found no concrete blocker; results delivered separately.",
+  "scope": "Startup canonicalization only; same map shared by HTTP and BAP, no protocol/wire/account-policy expansion. Runtime130 unchanged. No whole-BAP repeat or new emulator boot for this correction.",
+  "proofs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-canonical-bindings184/source184.json",
+      "sha256": "382291890ab7997df45370194a453624a3c2f3db6b64adf29b167a1ed44a57dd",
+      "size": 1358
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-canonical-bindings184/canonical-bindings184.patch",
+      "sha256": "6b35c7370f4c739541b3948cca291cb556ff000b1ac12202fb70df9e07805fef",
+      "size": 5065
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-canonical-bindings184/input184.json",
+      "sha256": "0dcddeca86d2a8453edecdd109e0437481ae5cd2f943bb4289ca655ccf848b8b",
+      "size": 1517
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-canonical-bindings184/overlay184.json",
+      "sha256": "6a5b974bdd0a3eb19ad6fe5aacaf51e6415642cfe1d049d17bc9aa029960b37f",
+      "size": 768
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-canonical-bindings184/focused184.jsonl",
+      "sha256": "439e3f450445650364173be393010d5a60a81274bca909f56a4871c37b203d39",
+      "size": 33506
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-canonical-bindings184/focused184-result.json",
+      "sha256": "91dec572c5bc059652febbe329652954c31d827bb3f2ea52eece679def05985e",
+      "size": 638
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-canonical-bindings184/focused184-summary.json",
+      "sha256": "644b5530f36e4bd6e008543c3c89103b3b8639cb0d75b21e6350e39d695b3045",
+      "size": 461
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-canonical-bindings184/staticcheck184-result.json",
+      "sha256": "b720b66d14a2c9365c15dff1049cd29055529b96ac052722f2178f4c2deb5a2c",
+      "size": 439
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-canonical-bindings184/staticcheck184.log",
+      "sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60",
+      "size": 76
+    }
+  ]
+}

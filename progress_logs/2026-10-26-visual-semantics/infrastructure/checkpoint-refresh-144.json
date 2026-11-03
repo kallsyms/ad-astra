@@ -1,0 +1,66 @@
+{
+  "created_utc": "2026-10-27T12:07:38.884739+00:00",
+  "root_result_reviews": 144,
+  "root_supplement_families": 175,
+  "native_source_reviewed_ids": 127,
+  "inputs": [
+    {
+      "path": "inventory/master-summary.json",
+      "sha256": "5ab9fafa439117405bfec813c31bdb4a79af2bb075112e0eb592e35764d8b65b",
+      "bytes": 24799
+    },
+    {
+      "path": "inventory/remaining-native-consumers.json",
+      "sha256": "a8cb9678e4685c607301d9d27788d540d63c022e11d101147f115e1a81c6a477",
+      "bytes": 310737
+    },
+    {
+      "path": "inventory/root-result-reviews.jsonl",
+      "sha256": "61b89582df669c2d96c9bf2b82e1f18f10a6c288aaec29030a8abb2642cb3d45",
+      "bytes": 275840
+    },
+    {
+      "path": "inventory/root-supplement-adjudications.jsonl",
+      "sha256": "e64769c2ad2cecf174cfea3fb779080be37b76619b89a580567632bda637fb45",
+      "bytes": 570395
+    },
+    {
+      "path": "infrastructure/local-review-cleanup-004.json",
+      "sha256": "e96f2ab5c9f82574cf95644b19a56cb14f3f41ae9583aac3a4b6a0494287a2a1",
+      "bytes": 20467
+    },
+    {
+      "path": "infrastructure/equipment-material-variant-tables-receipt.json",
+      "sha256": "4b952fdb086bc8be4cca9dc9b9f41d15e28f418e32f082e3d8a62fd377725239",
+      "bytes": 4298
+    },
+    {
+      "path": "infrastructure/equipment-material-variant-grid338-v2-receipt.json",
+      "sha256": "b109e87d0dda5338b74674174d1a3a0aea449326c2158638feac942e87e26b62",
+      "bytes": 7436
+    }
+  ],
+  "zero_gap_checks": {
+    "declarations_without_case_definition": 0,
+    "open_handoff_unique_source_ids": 0,
+    "review_conflicts": 0,
+    "unlinked_runtime_results": 0
+  },
+  "consumer_joins": [],
+  "sequence_scopes_retained": {
+    "root-presentation-sequence-start-output001": "verified-causal",
+    "root-presentation-sequence-identical-retention001": "verified-observational",
+    "root-presentation-sequence-stop-continuation001": "inconclusive"
+  },
+  "cleanup": {
+    "roots": 7,
+    "verified_files": 87,
+    "verified_bytes": 110767496,
+    "helper_preserved": true,
+    "ongoing_p12_preserved": true,
+    "ongoing_world_stat_preserved": true
+  },
+  "equipment_material_variant": "Exact native count4 and four distinct node3/step0 requirement sets retained source-only. Preliminary property-header boundary decode explicitly superseded by v2; no runtime or cosmetic interpretation inferred.",
+  "validation": "Merger code unchanged since34 passing tests; no tests repeated. Data assertions and scoped diff-check passed.",
+  "scope": "Canonical IDs preserved; completed mask/skull scopes are evidence to reuse, sequence Stop remains inconclusive, P12 and Attack remain consumer gaps."
+}

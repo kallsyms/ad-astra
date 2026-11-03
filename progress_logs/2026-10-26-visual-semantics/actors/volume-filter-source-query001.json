@@ -1,0 +1,27 @@
+{
+  "command": [
+    "flock",
+    "-n",
+    "/tmp/d1-visual-semantics-20261026/re/query.lock",
+    "/tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/support/analyzeHeadless",
+    "/tmp/d1-visual-semantics-20261026/re/project",
+    "destiny",
+    "-readOnly",
+    "-noanalysis",
+    "-max-cpu",
+    "2",
+    "-process",
+    "EBOOT.1.24.elf",
+    "-scriptPath",
+    "/tmp/d1-visual-semantics-20261026/re/scripts",
+    "-postScript",
+    "GhidraReadOnlyQuery.java",
+    "decompile",
+    "00286d48",
+    "001596d4",
+    "00156460"
+  ],
+  "code": 0,
+  "seconds": 5.952127933502197,
+  "scope": "Exactly three existing functions; readOnly/noanalysis/max2CPU and authoritative nonblocking lock; no project/native mutation."
+}

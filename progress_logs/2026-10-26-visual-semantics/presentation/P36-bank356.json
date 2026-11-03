@@ -1,0 +1,49 @@
+{
+  "id": "P36-current-bank356",
+  "commands": [
+    {
+      "argv": [
+        "python3",
+        "/tmp/d1-power-origin001/tools/verify_package_tag_blocks.py",
+        "--packages",
+        "/tmp/d1-power-origin001/registered-view001",
+        "--tags",
+        "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/sequence-args224-356/bank-target356.json"
+      ],
+      "returncode": 0,
+      "stdout_sha256": "078ad533f1012c614d5414f0b74c8cf4af7983ca7ecc2af8ec92e697542dd6b4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "/home/nickgregory/d1-destination-core-20260926/tool/target/debug/examples/tag_meta",
+        "/tmp/d1-power-origin001/registered-view001",
+        "80cc0307",
+        "-v",
+        "d1_ttk",
+        "-p",
+        "ps3",
+        "--extract-dir",
+        "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/sequence-args224-356/raw"
+      ],
+      "cwd": "/home/nickgregory/d1-destination-core-20260926/tool",
+      "returncode": 0,
+      "stdout_sha256": "f522ad764b652466b370e2c96757c572644a6654aba6ec9b867f40fd065ac9e3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "verification": {
+    "tags": 1,
+    "blocks": 1,
+    "issues": []
+  },
+  "files": [
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/sequence-args224-356/raw/80cc0307_ref-1dbf15d8_type-00_subtype-14.bin",
+      "bytes": 8678,
+      "sha256": "83b9b2094c2af10145086ef5e63aafe941ee944d2bc43650aeb017221aec3c49"
+    }
+  ],
+  "view": "/tmp/d1-power-origin001/registered-view001",
+  "scope": "One exact bank metadata payload; no WEM/media extraction or runtime."
+}

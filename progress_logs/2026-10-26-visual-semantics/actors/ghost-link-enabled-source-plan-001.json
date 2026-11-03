@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "date": "2026-10-27",
+  "status": "cold source/fixture qualification complete; proposed native prompt contrast awaiting root review; runtime remains stopped",
+  "canonical_case_id": "actors::go.bap.GhostLinkState.Enabled",
+  "proposed_runtime_case_id": "actors::runtime.f63.saber_scan_prompt_enabled",
+  "source_ids": [
+    "sym_f5b38c585931ec61600baa5d"
+  ],
+  "scenario": "ghost_scan",
+  "claim_to_test": "On the exact source-bound SABER right entrance scanner, Enabled false -> true -> false changes whether the same living player sees the Scan interaction prompt. Restart revision and scan progress remain fixed.",
+  "why_this_witness": "The scanner is attached to the shore hatch already qualified by this lane. The measured front apron and historical genuine Scan prompt/input are independently preserved. The existing private typed domain handles this two-field state without another serving build or union decoder.",
+  "source": {
+    "logical": {
+      "key": "cb4a0b0c",
+      "family": 63,
+      "index": 9,
+      "name": "goto_hiveshore_phase_reliquary.gl_hive_door_r",
+      "config": "80cc24f5",
+      "runtime_schema": "808030de",
+      "definition_schema": "808031f0",
+      "header": [
+        "80cc24f5",
+        "000001a8",
+        "808031f0"
+      ],
+      "map_slice_set": 15,
+      "authority_schema": "808030cc",
+      "sense_schema": "8080315e",
+      "authority_offsets": {
+        "RestartRevision": "140",
+        "Enabled": "144"
+      },
+      "sensed_offsets": {
+        "Scanning": "148",
+        "NormalizedProgress": "14c",
+        "RestartRevision": "150"
+      },
+      "physical_reference_offsets": [
+        "154",
+        "158"
+      ]
+    },
+    "physical": {
+      "config": "809a4805",
+      "runtime_schema": "8080318f",
+      "definition_schema": "80803139",
+      "header": [
+        "809a4805",
+        "00000204",
+        "80803139"
+      ],
+      "placed_entity": "80ce416a",
+      "shared_hatch_uuid": "dc57f3d5e773611d",
+      "offsets": {
+        "generic_interaction_base": "20",
+        "generic_enabled": "88",
+        "duration": "184",
+        "applied_restart_revision": "188",
+        "scanning": "18d",
+        "progress": "190"
+      }
+    },
+    "consumer": "00c83780 resolves the exact attached scanner and passes authority to 00c84020. That consumer applies Enabled through generic interaction setter 0038f6c4 when physical progress is below duration; its strictly-newer-revision reset branch is separate.",
+    "static_identity": "All 22 retained registration/receiver/producer/physical-consumer instruction windows match the pristine and current signed-manifest boot ELFs. The fresh three-tag registered-block extraction has zero issues and matches all retained payload hashes.",
+    "revision_zero_limit": "Native interaction arming with progress below duration is separate from the newer-revision branch. Production completion admission requires RestartRevision > 0. Holding zero here tests prompt eligibility only and does not manufacture accepted scan progress or mission completion."
+  },
+  "serving_fixture": {
+    "binary": "/home/nickgregory/d1-visual-semantics-20261026/actors/bin/d1-v2-server-actor-probe-build9",
+    "binary_sha256": "e3f6c19f1257fc2f4d797cd9b0dc757c2475560b11ea7ca272b29d5129a13337",
+    "existing_private_source": "/tmp/d1-visual-semantics-20261026/actors-source/v2/internal/bap/visual_semantics_probe_fixture.go",
+    "existing_private_source_sha256": "a619383741177503434ed33a362e6d13cf0ccf94d6648cc021ac25c254b3cd9f",
+    "typed_domain": "ghost_link",
+    "new_server_hook_or_build_required": false,
+    "normalizer_check": "Current story_projection.go has no GhostLinkState override. Existing generic capture/publish/restore uses the typed codec and ordinary projectStoryCommands, with exact session/Current/controller ownership checked again at the queued writer.",
+    "database": "Make a uniquely named consistent clone of this lane's stopped, previously qualified saber-access001.sqlite. Preserve its exact source hash, rows and disclosed level 40 / Light 335 setup; do not describe it as a clean runtime or valid item-stat fixture. Original server.sqlite remains untouched.",
+    "access": "Retained SABER expansion-offer/incomplete-quest access fixture and ordinary native Level 36 Fallen SABER card; no earned Warsat or checkpoint claim.",
+    "trace": "A new absent trace directory created atomically before server execution, with refusal on existing path or preparation failure."
+  },
+  "qualification_before_mutation": [
+    "Verify the exact binary/profile/network/LLVM/Vulkan/PINE tuple, real world traffic and actual R1 ammo decrement plus ordinary movement.",
+    "Replay the already-qualified Shore -> Current 120 boundary and hatch-front measured floor under unchanged ownership, loaded-scene, range and physics guards. Do not target the entity coordinate or bypass a failed relocation guard.",
+    "Require exactly one initialized right F63 controller, source-pinned logical/physical headers, live reference generation/marker, non-player entity owner and current map slice-set 15. Resolve the physical reference using its allocation and resource-pool metadata; recheck the complete reference/header/owner after each sample.",
+    "Require logical RestartRevision 0 / Enabled false, physical applied revision 0, finite duration > 0, progress exactly 0 and Scanning false. If initialization differs, stop and review the actual state rather than adding an undisclosed restart setup.",
+    "Use the already accepted F22 endpoint only as disclosed setup: close the hatch with target 1 and a newer positive revision, confirm the settled native endpoint and historical same-view geometry, then hold every F22 field fixed during the F63 contrast. This matches the historical sensitive view; it is not a claimed necessary scanner prerequisite or a new F22 experiment.",
+    "Capture an authority and native baseline after setup. Hold every other actor/device state, player pose, camera, assist state, timer and script phase. No assist is planned for the safe exterior block."
+  ],
+  "contrast": [
+    {
+      "phase": "A-disabled",
+      "action": "capture only",
+      "state": {
+        "RestartRevision": 0,
+        "Enabled": false
+      },
+      "observations": "Original full-screen frames and native brackets; record actual absence/presence without treating baseline absence as a semantic result."
+    },
+    {
+      "phase": "B-enabled",
+      "action": "typed publish /Enabled=true",
+      "state": {
+        "RestartRevision": 0,
+        "Enabled": true
+      },
+      "observations": "Require an actual Scan prompt in the same view, matching original S05, logical flag and generic physical enabled byte. No Square press or scan is performed."
+    },
+    {
+      "phase": "C-restored-disabled",
+      "action": "typed restore baseline",
+      "state": {
+        "RestartRevision": 0,
+        "Enabled": false
+      },
+      "observations": "Require prompt disappearance with the same exact binding and zero progress. Verify the original wire carries the Boolean restoration."
+    }
+  ],
+  "evidence": [
+    "Three short tapes of original full-screen frames bracketed by exact player/process/Current/logical/physical owner and camera reads.",
+    "Original full S05 response bodies joined by scene epoch and actual publication sequence; native ELF decode of 808030cc must show only Enabled changing, with original reset/sensed framing preserved.",
+    "Actual C06 originals, if emitted, plus independently read physical revision/scanning/progress; a missing report is not evidence of absent allocation.",
+    "Complete typed setup/publish/restore receipts and before/after authority snapshots, including normal co-publications or incidental changes."
+  ],
+  "closure": [
+    "Restore F63 false at revision 0 and verify actual original wire/native flag before teardown.",
+    "Restore the F22 physical starting endpoint with a fresh ordered revision, documenting that monotonic revision rather than pretending to rewind it. No traversal or collision trial.",
+    "Stop only owned emulator/server, archive the request pointer, restore the original launcher/DB selection, and seal the original trace, image and source hashes."
+  ],
+  "stop_rules": [
+    "No visible prompt after the source-bound B state means the prompt fixture is unqualified or inconclusive; do not call it a semantic negative, increase revisions blindly, sweep another door or start combat.",
+    "Any changed physical owner/reference, progress, camera, map, readiness, actual publication failure or uncertain write stops the block. Inspect original receipts and wire before any further action.",
+    "Any serving hook or normalization dependency discovered during offline preparation returns for a minimal source review before a build."
+  ],
+  "not_claimed": [
+    "RestartRevision behavior, Scanning/NormalizedProgress meaning, actual interaction completion or mission progression.",
+    "Other Ghost links, equipment Ghost models, global prompt/visibility rules or every generic interaction condition.",
+    "F22 target/revision semantics beyond its already accepted setup role, collision or hatch passage."
+  ],
+  "source_hashes": {
+    "v2/internal/bap/ghost_link_sensor_state.go": "129b4090fdff7584744ba8c95590e939476637e919285f0fdaf30d0a1bf2ab66",
+    "v2/internal/bap/fallen_saber.go": "12e36d422d43dda88e7f568d8ea514315b7bc81e94df40f5e9150d7f36f4247c",
+    "v2/internal/bap/authored_strike_input.go": "e2451880ccb73d0b3f02c0150b015651a484102cba7af6c88b6564ac3985cf6e",
+    "v2/internal/bap/story_projection.go": "f1534d4333f185bdc6330819c2b7c242f29f56c279901185d823d1bd4cc68488",
+    "captures/ps3/analysis/20261009-saber-shore-scan/ghost-link-native-contract.json": "bd9b2ecca9113a95721bf6a7efca6eac49a7f72fcd3582cfa1b9b5f0a15c702b",
+    "captures/ps3/analysis/20261009-saber-mine-door-review/shore-door-placement-contract.json": "4dc011cd47342db8f29fed5c21f16f0c2b28c34d608671ba6e4f8b09356dd5e2",
+    "tools/input_examples/routes/fallen_saber_shore_grottos.json": "529f2ec47a9c606faa53a5a978aa83fa4ada8170898d94416abfe6c11872b569",
+    "tools/input_examples/routes/fallen_saber_shore_hatch_front_measured_floor.json": "5bd84cb127dbd72865cd495d325bdeb7e12d4dc2e495d04ca38b6536ac5d2673",
+    "progress_logs/2026-10-26-visual-semantics/actors/ghost-link-source-window-check.json": "d26eda781bf1b93c6ba6775e1470eca8a66c3b045fd2117f0867f696531f92af",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/actors-ghostlink-source-receipt.json": "bcb537b3b06f0e71d915aa1d4d58161b3193eb09293c7f855e166a5c125359a8",
+    "progress_logs/2026-10-26-visual-semantics/actors/private-build-receipt-009.json": "6c374c3a2b53df159f460d06ccd6d36a0cead3acdfa4fdfc498e31adb83947aa"
+  }
+}

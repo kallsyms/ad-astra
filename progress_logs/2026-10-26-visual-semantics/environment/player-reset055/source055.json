@@ -1,0 +1,168 @@
+{
+  "status": "source-only; no runtime/visual promotion",
+  "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "spans": [
+    {
+      "role": "authority_reset_and_decode",
+      "first": "001df7c0",
+      "end_exclusive": "001df870",
+      "bytes": 176,
+      "raw_hex": "62db000083be000c637a0000839e00082c1dffff4182009c62e3000048a0fa09607300003061007463a400004bf4b88180a1007463c300007ca407b490a100704bffed21607900002c1300004182001463a30000632400004bffc4a548000018887e00152c0300004182000c3321304862bb000062e300004be3337962e3000030a100706324000063a6000038e000014bffbafd2c0300004182001062e300004be333514800000c62bf000063fb0000",
+      "sha256": "cb80e2dce2ae3cf1d708ba996059306a212b1e4650c67a1dde5ace95e5e0a6d8",
+      "disassembly": "authority_reset_and_decode.txt"
+    },
+    {
+      "role": "sensed_reset_and_decode",
+      "first": "001df870",
+      "end_exclusive": "001df950",
+      "bytes": 224,
+      "raw_hex": "62bd00002c1f0000418200d862bd00002c1cffff418200cc62e3000048a0f95962bd00002c030000418200b862e3000048a0f945607d000062e3000048a0f939607300003061007c638400004bf4b7b180a1007c63c300007ca407b490a100784bffec89607900002c1300004182001463830000632400004bffc3d548000018887e00152c0300004182000c3321304862ba000062e300004be332a962e3000030a10078632400006386000038e000014bffba2d2c0300004182002062e300004be3328162e300003880002048a0f799907e00104800000c62bf000063fa0000",
+      "sha256": "ab20314467d75d59acea57f1b8579584657487139bab9417b444b89481347e91",
+      "disassembly": "sensed_reset_and_decode.txt"
+    },
+    {
+      "role": "successful_record_dirty_mark",
+      "first": "001df950",
+      "end_exclusive": "001df990",
+      "bytes": 64,
+      "raw_hex": "2c9a00002c1b00004182fd444186fd40887e00159ade00422c9f00009bbe00162c0300004182fd289abe0015807806183063ffff907806184086fd1c480004bc",
+      "sha256": "d2da24d25df5b207aa1e47ed3a65247b161286e9b6abc5bf7fd53888e4e67494",
+      "disassembly": "successful_record_dirty_mark.txt"
+    },
+    {
+      "role": "separate_buffer_resolvers",
+      "first": "001de520",
+      "end_exclusive": "001de590",
+      "bytes": 112,
+      "raw_hex": "3c800191a0c3002c30a4710080e500087cc639d680847100806300287c8520147c84301478840020808400307c641814786300204e8000203c800191a0c3003830a4710080e500087cc639d680847100806300347c8520147c84301478840020808400307c641814786300204e800020",
+      "sha256": "c75756c5112e363d8f020172bdfb1e15f2c22a5cc405b7431fed9029d023d58c",
+      "disassembly": "separate_buffer_resolvers.txt"
+    },
+    {
+      "role": "initialization_wrapper",
+      "first": "001dbcbc",
+      "end_exclusive": "001dbcdc",
+      "bytes": 32,
+      "raw_hex": "f821ff917c0802a6f80100804809c91de80100807c0803a6382100704e800020",
+      "sha256": "0d76c00956492638006365eadcb531d605abf92cd18201495a499a43fbc94d3c",
+      "disassembly": "initialization_wrapper.txt"
+    },
+    {
+      "role": "schema_buffer_initializer",
+      "first": "002785e4",
+      "end_exclusive": "00278780",
+      "bytes": 412,
+      "raw_hex": "7c0802a648b2042df821ff61f80100b03cc001897c656e70547c04fe54a774be609f000080c66d5060e703ff7cfd283857bd3032806600007c63e8147863002080a300307cbc29d680c30010806300347c86281438a000007886002060be000080c600087cc318387cc3201078c60020806600302c0300004182000c7ca6181430a5003078a5002063e300003880000080a500084872edf53c6001893c80ffff6084ffff80636d50806300007c63e814789d00207863002080a300307cbc29d680c300107ce6281480c3003478e8002038a0000030610070808800087c84303863a600007f8438107b9c0020638400004be812c980a1007063e30000388000004872ed89a0fc001854e506782c0500004082006454e30672837c001c3063ffc02c0300004082004463c300002c1f0000418200106383000063e400004be7fbe93ca0013e2c03000041820018808558e48063001c7c6320387f7b1b784800000c806558e47f7b1b783c6000c0606580707f6528382c0500004182001c6383000063e4000038a0000063a6000038e000004be965d9382100a048b202e8",
+      "sha256": "cbc128ce9a5a264dbf0ca3a4cb6ae9a9e2ca2e30c15019e8c547e16949505e3f",
+      "disassembly": "schema_buffer_initializer.txt"
+    },
+    {
+      "role": "payload_presence_and_decoder",
+      "first": "001db4d0",
+      "end_exclusive": "001db508",
+      "bytes": 56,
+      "raw_hex": "6383000048a13d112c030000418200243101007063090000632300006384000038a0000063660000636700004809c8f1306100704809bcf9",
+      "sha256": "e1c6eb32b330d84a207c4f1eeba535aa699141cf9693bb45a16874b675485391",
+      "disassembly": "payload_presence_and_decoder.txt"
+    },
+    {
+      "role": "dirty_authority_dispatch",
+      "first": "001e0b48",
+      "end_exclusive": "001e0ba4",
+      "bytes": 92,
+      "raw_hex": "887d00422c030000408200105763063e2c03000041820040837d000c2c1bffff4182003430610070636400004bf4a4f98081007063a300007c8407b44bffd99d60650000306100746364000063c600004809976d9b9d00423b800001",
+      "sha256": "8c8e1cd2e7032aa76da73b7f508ece290627b28771ec7e5c1a776a7653e41000",
+      "disassembly": "dirty_authority_dispatch.txt"
+    },
+    {
+      "role": "single_bit_reader",
+      "first": "00bef1e4",
+      "end_exclusive": "00bef240",
+      "bytes": 92,
+      "raw_hex": "7c0802a6481a983df821ffc1f8010050808300282804004040800044e8a3002038c0000078a70fe02c2700004182000838c000016067000078a50fa460c300003084000180c7001cf8a7002030a600019087002890a7001c480000d0",
+      "sha256": "20174bb2e5230e68c432041507a6e28efabd9c0c80f0cc7dd2203d82ddc8ae5b",
+      "disassembly": "single_bit_reader.txt"
+    },
+    {
+      "role": "byte_fill",
+      "first": "009a746c",
+      "end_exclusive": "009a74e0",
+      "bytes": 116,
+      "raw_hex": "2b8500077ca32a14788406207c6a1b78409d009c3903000198830000788b45e45508003c54ac0038394800027d6b2378554a003a38ecffc0b1680000392a0004796083e4552600387c005b787f863840780907c6900a00007c094b78419d00447cc8337838c600407f873040f9280038f9280030",
+      "sha256": "8a8421f645f17e636c684965ce143bf9dbf7a16ce226ad9782b6fc462252f68b",
+      "disassembly": "byte_fill.txt"
+    }
+  ],
+  "verified_direct_calls": {
+    "001df7dc": "00bef1e4",
+    "001df800": "001de520",
+    "001df818": "001dbcbc",
+    "001df850": "001db34c",
+    "001df88c": "00bef1e4",
+    "001df8ac": "00bef1e4",
+    "001df8d0": "001de558",
+    "001df8e8": "001dbcbc",
+    "001df920": "001db34c",
+    "001dbcc8": "002785e4",
+    "00278678": "009a746c",
+    "002786e4": "009a746c",
+    "00278774": "0010ed4c",
+    "001db4d4": "00bef1e4",
+    "001db4fc": "00277dec",
+    "001e0b84": "001de520",
+    "001e0b98": "0027a304"
+  },
+  "player_schemas": [
+    {
+      "handle": "808022a5",
+      "root": "0117d6bc",
+      "header_words": [
+        2155881125,
+        116,
+        116
+      ],
+      "raw_hex": "808022a500000074000000740000000000000000000000000000000000000000",
+      "sha256": "39db906c75291d4c18f45578599b834ce0645e2946460f66edb7a979888007c7"
+    },
+    {
+      "handle": "80802c30",
+      "root": "0117ef1c",
+      "header_words": [
+        2155883568,
+        116,
+        116
+      ],
+      "raw_hex": "80802c3000000074000000740000000000000000000000000000000000000000",
+      "sha256": "31b3b299820aa77f6482ffebaeac2686f4fa00841b3388fb2dba08d1813cb441"
+    }
+  ],
+  "go_source": {
+    "path": "v2/internal/bap/player_sensor_state.go",
+    "sha256": "443c30c5c83ace30ae42238b434f1f5c45a54e375728f26aba6ad18da2ca6de9"
+  },
+  "authority": {
+    "reset_bit": "001df7d8..e0 reads one bit into r19",
+    "buffer": "001de520 uses sensor+28 offset/+2c index",
+    "initializer": "001df808..81c calls001dbcbc only when r19!=0",
+    "decode": "001df834..850 then calls001db34c on the chosen buffer"
+  },
+  "sensed": {
+    "outer_presence": "001df888..898 controls the entire observation block",
+    "unknown_flag": "001df89c..8a4 reads the preceding separate Boolean",
+    "reset_bit": "001df8a8..8b0 reads one bit into r19",
+    "buffer": "001de558 uses sensor+34 offset/+38 index",
+    "initializer": "001df8d8..8ec calls001dbcbc only when r19!=0",
+    "decode": "001df904..920 then calls001db34c;32-bit sequence follows at001df934..940"
+  },
+  "initialization": "001dbcbc forwards schema handle and destination to002785e4. That routine resolves schema metadata, performs zero-byte fills at00278678/6e4, then conditionally invokes the metadata walk0010ed4c. Exact per-leaf default values are not reconstructed here.",
+  "payload_presence": "001db4d4 reads a separate body-presence bit; false skips00277dec. Thus buffer reset is distinct from body presence and precedes body application.",
+  "initial_admission_limit": "With reset false while sensor+15 initial-pending is set, each branch redirects decoding to stack scratch and clears its success flag. This existing admission behavior is retained, not removed from the model.",
+  "dispatch": "After both applicable branches succeed,001df964 marks sensor+42.001e0b48..b98 later dispatches authority via0027a304 using the independently resolved authority buffer. No claim that reset directly invokes avatar teardown/reload.",
+  "limits": [
+    "No new client run, native memory observation, field write or visible effect.",
+    "The common parser is shared across sensor schemas; the current Go fields supply the exact independent player-envelope bits, not fields inside the native full-state schema.",
+    "Complete payloads can overwrite initialization results; comparing complete copies does not independently prove or disprove the reset role.",
+    "Source does not prove absence of downstream effects from changed decoded state, nor exact per-leaf initialized defaults.",
+    "Historical avatar/load hypothesis remains unsupported; previous N/not-run evidence and frozen identities are held."
+  ]
+}

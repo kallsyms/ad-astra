@@ -1,0 +1,13 @@
+{
+  "date": "2026-10-27",
+  "status": "root-reviewed narrow comment applied; serialized behavior unchanged",
+  "tool": "tools/rpcs3_sensor_catalog.py",
+  "tool_sha256_after": "f8d5966219abeed99ad720eb0af8403604b19f62689021a94c9d609f0f417a74",
+  "review_source": "sensor-catalog-map-association-source-review.json",
+  "review_source_sha256": "cdc446b86ad1aeb7e934889dd4eeb9ad4ba0325cafb443ba218222f355afb94d",
+  "scope": "Explain legacy activity as the raw map slice-set association and preserve signed native filter limits, output key/value and unresolved constructors. No runtime or new semantic claim.",
+  "checks": [
+    "git diff --check passes",
+    "Comment-only Python change; no changed input, output or execution."
+  ]
+}

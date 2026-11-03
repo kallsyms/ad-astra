@@ -44,7 +44,7 @@ func TestPhaseSceneWaitsForWholeWriteAndRetainsOccurrence(t *testing.T) {
 				expectedEntry := uint64(1)
 				var body SchemaBitWriter
 				body.WriteBit(true)
-				writeWorldDelta(&body, worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{Index: index, Ordinal: index, Hash: core.Globals.SpawnHash}}})
+				writeWorldDelta(&body, worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{Index: index, Ordinal: index, Hash: core.Globals.ReferenceHash}}})
 				request := NewSelectedAccountRequest(join.ServiceToken, SAClientAuthoritativeDataUpdate, body.Bytes(), 0)
 				done := make(chan error, 1)
 				go func() { _, err := s.handleSelectedAccountCore(ctx, request); done <- err }()
@@ -169,7 +169,7 @@ func TestPhaseSceneWaitsForWholeWriteAndRetainsOccurrence(t *testing.T) {
 					input := NewSelectedAccountRequest(join.ServiceToken, SAClientAuthoritativeDataUpdate, body.Bytes(), 0)
 					return drivePhaseSceneInput(t, ctx, s, input)
 				}
-				for _, row := range driveCurrent(bubbleReference{Index: index, Ordinal: index + 1, Hash: core.Globals.SpawnHash}) {
+				for _, row := range driveCurrent(bubbleReference{Index: index, Ordinal: index + 1, Hash: core.Globals.ReferenceHash}) {
 					if row.RowKind == SAIncident {
 						t.Fatal("ordinal-only update manufactured a phase occurrence")
 					}
@@ -178,7 +178,7 @@ func TestPhaseSceneWaitsForWholeWriteAndRetainsOccurrence(t *testing.T) {
 				if core.ClientSceneInitialized {
 					t.Fatal("departure retained the old client initialization")
 				}
-				reentry := driveCurrent(bubbleReference{Index: index, Ordinal: index, Hash: core.Globals.SpawnHash})
+				reentry := driveCurrent(bubbleReference{Index: index, Ordinal: index, Hash: core.Globals.ReferenceHash})
 				count := 0
 				for _, row := range reentry {
 					if row.RowKind != SAIncident {

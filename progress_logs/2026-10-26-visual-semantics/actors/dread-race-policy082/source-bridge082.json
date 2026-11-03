@@ -1,0 +1,74 @@
+{
+  "status": "selected producer spans bridged; no whole-tree/current-admission equivalence",
+  "normal_build_manifest": {
+    "path": "captures/rpcs3/analysis/20261015-dread-race-policy-rearm-continuation/source-manifest-normal.json.gz",
+    "bytes": 463638,
+    "sha256": "2ad11db8a6be7ef8ac6e02080a4191c69d9832aa5382fed9f908f56508696851"
+  },
+  "normal_build_release": {
+    "path": "captures/rpcs3/analysis/20261015-dread-race-policy-rearm-continuation/build-release.json",
+    "bytes": 3664,
+    "sha256": "a9b5f1b9407fa9806eb06a4b1bd4249dbff0f590c96719a971d6b165d3248576"
+  },
+  "normal_binary_sha256": "04be8434b6f50824ea2581f7b900ae4d449b33c783ea806b7e727abe17206e7a",
+  "normal_source_manifest_digest": "77e53aef653dba4e894e432e3bb10f1348e189a8e84c511ba14cba6e10b290b5",
+  "files": [
+    {
+      "source_relative_path": "v2/internal/game/dread_patrol_definition.go",
+      "prior": {
+        "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy082/normal10-dread_patrol_definition.go.txt",
+        "bytes": 1472,
+        "sha256": "2771766f740c03104a50fd1e0802107ffef360ac4a526dd7d80dc11a3da42981"
+      },
+      "current": {
+        "path": "v2/internal/game/dread_patrol_definition.go",
+        "bytes": 1762,
+        "sha256": "8812c36193279df63b3151c1f552951feb3ed78bc30132141afa623c306c0972"
+      }
+    },
+    {
+      "source_relative_path": "v2/internal/game/scripts/dread_patrol.js",
+      "prior": {
+        "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy082/normal10-dread_patrol.js.txt",
+        "bytes": 12466,
+        "sha256": "0aa6582111618ace30f9e570eee274666ed47d8c0c9b0a49620cff577a8a19e7"
+      },
+      "current": {
+        "path": "v2/internal/game/scripts/dread_patrol.js",
+        "bytes": 19247,
+        "sha256": "575e9f3b18ac1312a931a22f693f0b79653ef7081a57334836738e027c0e8da7"
+      }
+    },
+    {
+      "source_relative_path": "v2/internal/bap/dread_patrol.go",
+      "prior": {
+        "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy082/normal10-dread_patrol.go.txt",
+        "bytes": 11804,
+        "sha256": "531f2b9daa901fa92d2c0566037a58c1c99a2bb6a0ecac5012392ca28921cc61"
+      },
+      "current": {
+        "path": "v2/internal/bap/dread_patrol.go",
+        "bytes": 13212,
+        "sha256": "4f40590b7b3f45eaa02481ace4e7f0e723557c4cbd43c49fe34010e2e99672bb"
+      }
+    }
+  ],
+  "checks": {
+    "constant_and_policy_prelude_exact": true,
+    "decayRace_exact": true,
+    "trigger_branch_equal_except_two_completion_presentation_lines": true,
+    "objective_equal_except_lifetime_registry_symbol": true
+  },
+  "exact_shared_decay_function": "    function decayRace(at) {\n        if (!validTime(at) || at < ctx.state.raceUpdatedAt) return false;\n        if (ctx.state.raceUpdatedAt > 0) {\n            ctx.state.raceCharge = Math.max(0, ctx.state.raceCharge -\n                (at - ctx.state.raceUpdatedAt) * policy.decayPerSecond / 1000);\n        }\n        ctx.state.raceUpdatedAt = at;\n        if (ctx.state.raceDeadline > 0 && ctx.state.raceCharge <= 0) {\n            resetTimedWork();\n            ctx.state.phase = \"plant1\";\n            project(true);\n            return false;\n        }\n        return true;\n    }",
+  "trigger_diff": "--- normal10\n\n+++ current\n\n@@ -7,6 +7,8 @@\n\n             (event.name.indexOf(\"race-gold-\") === 0 ? policy.goldCharge : policy.normalCharge));\n         if (ctx.state.raceCharge >= policy.raceTarget) {\n             ctx.state.raceComplete = true;\n+            ctx.state.musicRaceEndingEarned = true;\n+            common.presentation(ctx, \"race-complete\");\n             ctx.state.raceDeadline = 0;\n             ctx.state.timerRevision++;\n             restore();",
+  "objective_diff": "--- normal10\n\n+++ current\n\n@@ -27,5 +27,5 @@\n\n \tif current := dreadPatrolCurrent(state); current >= 0 {\n \t\tlife.MapBubble = current / 8\n \t}\n-\treturn append(commands, storySensorCommand{Role: 1, Registry: dreadPatrolCommon, Name: \"lifetime\", Family: 16, State: life})\n+\treturn append(commands, storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: \"lifetime\", Family: 16, State: life})\n }",
+  "catalog_file_hashes": {
+    "old": "eb2648a18b67e96a3d5f8d4345f0465ab9cc80934736236343c83e83e3ce8073",
+    "current": "eb2648a18b67e96a3d5f8d4345f0465ab9cc80934736236343c83e83e3ce8073"
+  },
+  "limits": [
+    "Only these exact producer blocks and values are bridged. Current capabilities, source admission, lifecycle/rearm, presentation/music and other tree behavior are not asserted equal.",
+    "No new source rewrite, ScriptHash migration, current fixture admission or runtime is claimed.",
+    "Original positive charge-HUD/applied native cache is not established by code equality."
+  ]
+}

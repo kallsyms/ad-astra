@@ -1,0 +1,377 @@
+{
+  "created_utc": "2026-10-27T17:04:41.209408+00:00",
+  "scope": "45 exact original-tail shared mission command/capability, source ownership, startup, lifecycle, timer, reward/stat source associations. Explicit native enums remain lane; meaningful Unknown00 activation role is retained. No owner/runtime/status edits.",
+  "proposal_file": "inventory/source-association-proposals-009.jsonl",
+  "proposal_sha256": "e79bb797c1c39df075e0acd0d4e9f78e216d0a9e8e3efa2c6bf5f7d6d82b6637",
+  "source_ids": [
+    "sym_0102957c62a92329f104493b",
+    "sym_04e72d29c402ea047a151bfc",
+    "sym_1332c41d877aced6f3b42997",
+    "sym_1507d2c889e7fffc9c99a0e2",
+    "sym_23b528402140971e51c542af",
+    "sym_280b82e2824bcf487a1d155c",
+    "sym_2d6da6fc967b23da2ab98555",
+    "sym_329a79ba833ad715389e22a7",
+    "sym_3876702d5c71fc64b9a2ebe1",
+    "sym_3a3f61e27aba836c92f52945",
+    "sym_43fe0e17b9785c772e38f6ef",
+    "sym_481d3620d6798f59d40a99be",
+    "sym_4fff502dc409d528ff551a0b",
+    "sym_5a750d33d5acfdb07d265819",
+    "sym_626731a8b515b9f97106f3e4",
+    "sym_660278b657ca2abdd20c9099",
+    "sym_6b18d2a20ae20c937af36cf3",
+    "sym_6cccbfb69410e5bcc3d6dae7",
+    "sym_6f0caa5e6163aa8e96f959c5",
+    "sym_71e7ae629626c5470cc17369",
+    "sym_7b2a39fc1f08c20f6e859ca5",
+    "sym_7e146f1814e670d2b9e43837",
+    "sym_8dad309d35e6e89127955af3",
+    "sym_90e072258d6cc3fe884e80d9",
+    "sym_96077b8386a21178f527b82f",
+    "sym_97f5b35b850e52acdd2ab7be",
+    "sym_a3dda761bcbd669775261e1d",
+    "sym_b7054279c32f2fa3720a3459",
+    "sym_bbd9b7a6d211d42d931d7788",
+    "sym_bc68ccfd8272f69d2c45dc1b",
+    "sym_c1d78b9635b45ca6aaafdeb3",
+    "sym_c2b1cd740224c7e240007953",
+    "sym_cf8e34062f764095a6255edc",
+    "sym_d2683cbed3f1b4d3da5fe0a2",
+    "sym_d35be6cf7fd599ff87a8ea07",
+    "sym_d459b7fd25bff583152082ae",
+    "sym_d948757fb9df7e36c986a73a",
+    "sym_e008dd1c3a77e1988eb9f426",
+    "sym_e4e375dda2f7963e625dbf65",
+    "sym_e6906120742fc8fe994f4672",
+    "sym_f0d94f957acdf140890feded",
+    "sym_f443a52df25b42d8886ffe7a",
+    "sym_f720a8a39a43c3cd050dc920",
+    "sym_fb8e997c3f66c08d6f9318fa",
+    "sym_fea287df6f51444509a0f03f"
+  ],
+  "classification_counts": {
+    "supporting-delivery-identity": 1,
+    "supporting-command-dispatch": 1,
+    "supporting-command-selector": 1,
+    "source-binding": 2,
+    "supporting-award-ownership": 1,
+    "supporting-clock-projection": 1,
+    "supporting-award-time": 1,
+    "supporting-command-validation": 4,
+    "supporting-publication-ownership": 3,
+    "supporting-timing-policy": 1,
+    "supporting-command-container": 2,
+    "supporting-publication-policy": 4,
+    "lane": 15,
+    "unknown": 3,
+    "supporting-typed-container": 4,
+    "supporting-resource-identity": 1
+  },
+  "files": [
+    {
+      "file": "v2/internal/bap/a_kell_rising.go",
+      "current_sha256": "f0488713802f509feda364eea12265cc42d82c7ddfea1137cbda1847ec36da6c",
+      "frozen_sha256": "f0488713802f509feda364eea12265cc42d82c7ddfea1137cbda1847ec36da6c",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/activity.go",
+      "current_sha256": "fd480247f5c9ae897524a20841c5f1468e767efaac05a5c9a8040d546e5235cd",
+      "frozen_sha256": "fd480247f5c9ae897524a20841c5f1468e767efaac05a5c9a8040d546e5235cd",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/activity_admission_state.go",
+      "current_sha256": "d73844a75367711f8cedf89588c1ada7ab3c0a982d11a7ddbf9eafe018e66384",
+      "frozen_sha256": "fc24b4b4614290523173e2d45afd3041bcbc5e87aa66337b0739be869f742956",
+      "whole_file_matches_frozen": false,
+      "normalized_code_matches_frozen": true,
+      "normalized_code_sha256": "eb50e8c63fa426b37407dff3a3cb6ecea61d6bb8d8442c5f724da2100a9327a5"
+    },
+    {
+      "file": "v2/internal/bap/activity_checkpoint_persistence.go",
+      "current_sha256": "a5d7ff80af2af47c5ab27f6ce482548a548ab3f6c72143bae39082e9d608bb01",
+      "frozen_sha256": "a5d7ff80af2af47c5ab27f6ce482548a548ab3f6c72143bae39082e9d608bb01",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/activity_scoreboard.go",
+      "current_sha256": "29e6c5e138dbc3694757608337639ef60159e9a11d21611bb9b6f031610c14f8",
+      "frozen_sha256": "29e6c5e138dbc3694757608337639ef60159e9a11d21611bb9b6f031610c14f8",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/activity_startup_publication.go",
+      "current_sha256": "e1a6f5bc41df467dee2330277a0cd9ee031a3d7ad46d33b25b4400d510706d52",
+      "frozen_sha256": "e1a6f5bc41df467dee2330277a0cd9ee031a3d7ad46d33b25b4400d510706d52",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/authored_strike.go",
+      "current_sha256": "504c160b8849f8b6c311ea39b9338880cfb33599dc5bc0fc33610a68201c1896",
+      "frozen_sha256": "504c160b8849f8b6c311ea39b9338880cfb33599dc5bc0fc33610a68201c1896",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/cinematic_lifecycle.go",
+      "current_sha256": "88ce0ba0a9a9a7a961f95bd69d9459f0b397d1a7c9ffa81c9a621f700b85e896",
+      "frozen_sha256": "88ce0ba0a9a9a7a961f95bd69d9459f0b397d1a7c9ffa81c9a621f700b85e896",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/crotas_end.go",
+      "current_sha256": "9e6d4e0b3eaf8fdb00e469c65093594bfb8831a559ae6a9cce1ee99b9ac1f8e1",
+      "frozen_sha256": "eeb62d0a8bb06b079dc9c40d475321a8fab7807ed27566dfafc10a2c32e6b136",
+      "whole_file_matches_frozen": false,
+      "normalized_code_matches_frozen": true,
+      "normalized_code_sha256": "20a6c5eff5aed2a89d65baf1de7888e289da97ae92b7edebc4a7375280365c5a"
+    },
+    {
+      "file": "v2/internal/bap/crotas_end_oversoul.go",
+      "current_sha256": "e0f4d5e1e5275d0d0a785fa0e6bf1cd7670dc9779757661d9f566d99eb67eff3",
+      "frozen_sha256": "e0f4d5e1e5275d0d0a785fa0e6bf1cd7670dc9779757661d9f566d99eb67eff3",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/crotas_end_rewards.go",
+      "current_sha256": "c3fdb6726bdd4728a91f8e9f655ea91aaffde9772d870426d36d5482618474c4",
+      "frozen_sha256": "c3fdb6726bdd4728a91f8e9f655ea91aaffde9772d870426d36d5482618474c4",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/destination_startup.go",
+      "current_sha256": "cc3dd8d3655add35d276fe89f024f6ce7ac1a4080a32b162508bdba558b2c46e",
+      "frozen_sha256": "cc3dd8d3655add35d276fe89f024f6ce7ac1a4080a32b162508bdba558b2c46e",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/devils_lair_projection.go",
+      "current_sha256": "c98a61a92d485b1a66cecd4b8436604f9d7524f8080466eb9f6f172cb13ef928",
+      "frozen_sha256": "c98a61a92d485b1a66cecd4b8436604f9d7524f8080466eb9f6f172cb13ef928",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/guardian_command_state.go",
+      "current_sha256": "7fcadb1eb97b6a61251dd45c7c05da4cd6c540486afdc5d58c62aa8512709fd6",
+      "frozen_sha256": "7fcadb1eb97b6a61251dd45c7c05da4cd6c540486afdc5d58c62aa8512709fd6",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/guardian_effect_commands.go",
+      "current_sha256": "324b43f21bf8751a334567e5aef2a594fb6f0b87dd49ad33a6342be6e6ee79aa",
+      "frozen_sha256": "4a73c75d66a3fcdbb86a0342352d67390f8e36a70a74158b8c9ce4df08744f3e",
+      "whole_file_matches_frozen": false,
+      "normalized_code_matches_frozen": true,
+      "normalized_code_sha256": "2a6896ed8745d67bb7b95f1544cf4e69b342f7240a5eb23efca5ca37e698022f"
+    },
+    {
+      "file": "v2/internal/bap/guardian_startup_publication.go",
+      "current_sha256": "71579cdde7ee653fe7875867cb7e078eeaece309328153936996fe7953aec9d5",
+      "frozen_sha256": "71579cdde7ee653fe7875867cb7e078eeaece309328153936996fe7953aec9d5",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/item_state.go",
+      "current_sha256": "ea2d07a3c01292bf5f48fe7d6acc3307d7c654f45f7c271eb7663d39becf8fc0",
+      "frozen_sha256": "b5dbbb05006f438ff92289854994b0c90f343e52f06389f91372f89d2f50f78c",
+      "whole_file_matches_frozen": false,
+      "normalized_code_matches_frozen": true,
+      "normalized_code_sha256": "29c2d0e13d7fcc358d2f939209c6da5d88c44af5cd5f3d2d7458a474dd5d1668"
+    },
+    {
+      "file": "v2/internal/bap/mission_adapter.go",
+      "current_sha256": "ecde89d7fcc6656501078ab549e0950b33bbd82ad9278eacec351bb471a7eeb2",
+      "frozen_sha256": "ecde89d7fcc6656501078ab549e0950b33bbd82ad9278eacec351bb471a7eeb2",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/mission_completion.go",
+      "current_sha256": "a4f36d88122ee187b06a1bcddf6299ee174e7436173f2b970b1c10fe04b3addb",
+      "frozen_sha256": "a4f36d88122ee187b06a1bcddf6299ee174e7436173f2b970b1c10fe04b3addb",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/mission_control.go",
+      "current_sha256": "69f952f0f81bbad972b992244f7852d242008dc217e4ff65d344bbaaacf2d711",
+      "frozen_sha256": "69f952f0f81bbad972b992244f7852d242008dc217e4ff65d344bbaaacf2d711",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/mission_control_sensors.go",
+      "current_sha256": "cd307b032f48cc4efe876aac903d242955d5c1ff4f62b8913a2954b79c5ce308",
+      "frozen_sha256": "d78eaf7e11e8f7e82ec34a49a8934314e3d5f281597efc8cdf2c6167d2bda5fd",
+      "whole_file_matches_frozen": false,
+      "normalized_code_matches_frozen": true,
+      "normalized_code_sha256": "e85b7dfb082145d44876dacdb7d20c746ba9b80b618670ed5cd554d4c09c55f8"
+    },
+    {
+      "file": "v2/internal/bap/mission_object_timer_publication.go",
+      "current_sha256": "31545f42bd3a53cfcfa831e820aa60d0e4cbf9b68020191677e356e4ff0ec819",
+      "frozen_sha256": "31545f42bd3a53cfcfa831e820aa60d0e4cbf9b68020191677e356e4ff0ec819",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/mission_objective_timer_publication.go",
+      "current_sha256": "129a6f3481a18970b19935c518a72da1471b1810fd3f37c3be5bc15bcecb3d59",
+      "frozen_sha256": "129a6f3481a18970b19935c518a72da1471b1810fd3f37c3be5bc15bcecb3d59",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/mission_presentation.go",
+      "current_sha256": "9b295c3212bc8104357b4774fb2de4bb9b832dca3c58ca4742eb3d1a69985002",
+      "frozen_sha256": "9b295c3212bc8104357b4774fb2de4bb9b832dca3c58ca4742eb3d1a69985002",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/mission_presentation_commands.go",
+      "current_sha256": "cb51189de7b17e8b97575fb2fbce516fc437d7e12ba57f4b3b50731de0afc687",
+      "frozen_sha256": "cb51189de7b17e8b97575fb2fbce516fc437d7e12ba57f4b3b50731de0afc687",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/mission_rewards.go",
+      "current_sha256": "54910ba20235d9ae660d8e808527c5cd25e36632784a662953d9fa57f40ee567",
+      "frozen_sha256": "54910ba20235d9ae660d8e808527c5cd25e36632784a662953d9fa57f40ee567",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/mission_startup_presentation.go",
+      "current_sha256": "7241802e6ab880feae15645d1f0070de2bbb07c1bec07da0958d5f081526086a",
+      "frozen_sha256": "7241802e6ab880feae15645d1f0070de2bbb07c1bec07da0958d5f081526086a",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/mission_stats.go",
+      "current_sha256": "7489b089010ad14f8735c771f473526d89b40cdaca843ccb2eea2b454f13604a",
+      "frozen_sha256": "7489b089010ad14f8735c771f473526d89b40cdaca843ccb2eea2b454f13604a",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/mission_world_publication.go",
+      "current_sha256": "f296839377efa9cebfc06982fdf60127d54902137e5efbd9611dcbf5096d97c8",
+      "frozen_sha256": "f296839377efa9cebfc06982fdf60127d54902137e5efbd9611dcbf5096d97c8",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/mission_xp.go",
+      "current_sha256": "790f488c0af810deed901d44029dffa1300818fac0149ead10e003094942beda",
+      "frozen_sha256": "790f488c0af810deed901d44029dffa1300818fac0149ead10e003094942beda",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/ruling_house.go",
+      "current_sha256": "54ed0c2a88fce8e4eaee04d99afb215388d67a3789dce256989a4ed24af51024",
+      "frozen_sha256": "54ed0c2a88fce8e4eaee04d99afb215388d67a3789dce256989a4ed24af51024",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/sensor_commands.go",
+      "current_sha256": "95e24a94020c0c02968807bbb24e088bcd169e902180374b3deedf0cbc88168d",
+      "frozen_sha256": "95e24a94020c0c02968807bbb24e088bcd169e902180374b3deedf0cbc88168d",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/sensor_object_initialization.go",
+      "current_sha256": "14153515bcfc532dbf97df29c6b21cd96d71af1e95c79c51b6bd607ae07620d0",
+      "frozen_sha256": "5374e1376ce9d5a2afcd798aac7ffd7872b2f3caa6ae0794e22b9023866e0763",
+      "whole_file_matches_frozen": false,
+      "normalized_code_matches_frozen": true,
+      "normalized_code_sha256": "7deeff0b5619778dce0f2b81841f1351f21b34dd4d8ced68d56df868cae71837"
+    },
+    {
+      "file": "v2/internal/bap/silent_fang.go",
+      "current_sha256": "ea56c3f79ba4b79a636e617dcee55024f43221ebeb9c4e36ede0659a9cb60705",
+      "frozen_sha256": "efc3b5ee1949ce284cdde8e253a5914eb9606e251334fee28ee7eb2a54b6ed7a",
+      "whole_file_matches_frozen": false,
+      "normalized_code_matches_frozen": true,
+      "normalized_code_sha256": "0a8187f30e35f2ff3dd12210c9ac61de331f0af927acfd93f7ce692d1b1a1130"
+    },
+    {
+      "file": "v2/internal/bap/single_film_cinematic.go",
+      "current_sha256": "2a2fce720040dc019c384e7ca0abed1af17aa5f9365f2689e5152e5e13c079e5",
+      "frozen_sha256": "2a2fce720040dc019c384e7ca0abed1af17aa5f9365f2689e5152e5e13c079e5",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/story_command_state.go",
+      "current_sha256": "5a5fe92ea8cd485240434d49c6d0912a5b9d3dc5b309cef3d47c03d105653cf2",
+      "frozen_sha256": "5a5fe92ea8cd485240434d49c6d0912a5b9d3dc5b309cef3d47c03d105653cf2",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/story_effect_commands.go",
+      "current_sha256": "014f663a6a2d3e6f1f0965d4bf148a318551d75416b3f442b94c1a7a6a1c71b2",
+      "frozen_sha256": "7d36f48bbe79c70bb4e27abd0552ce848b22f32245197d152fa0bdf99e0a7648",
+      "whole_file_matches_frozen": false,
+      "normalized_code_matches_frozen": true,
+      "normalized_code_sha256": "8476142677f7acbd3b7782e20c3f9cd0defd4c187c7245b06f368757dea821be"
+    },
+    {
+      "file": "v2/internal/bap/story_generation.go",
+      "current_sha256": "2decb8258bc311424cefb428c64b3aeb948fecb0b6e3bc686f5cf88b206925b8",
+      "frozen_sha256": "2decb8258bc311424cefb428c64b3aeb948fecb0b6e3bc686f5cf88b206925b8",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/story_projection.go",
+      "current_sha256": "f1534d4333f185bdc6330819c2b7c242f29f56c279901185d823d1bd4cc68488",
+      "frozen_sha256": "f1534d4333f185bdc6330819c2b7c242f29f56c279901185d823d1bd4cc68488",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/tower_admission.go",
+      "current_sha256": "80e62a805e945b57c8c4578b3c939e212266d51ec98d0943517941df63ad8d64",
+      "frozen_sha256": "80e62a805e945b57c8c4578b3c939e212266d51ec98d0943517941df63ad8d64",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/game/definition.go",
+      "current_sha256": "754407fd8ca6d69c407687ee1b984262ba190b6ae90755b48766f61104f67e33",
+      "frozen_sha256": "754407fd8ca6d69c407687ee1b984262ba190b6ae90755b48766f61104f67e33",
+      "whole_file_matches_frozen": true
+    },
+    {
+      "file": "v2/internal/game/runtime.go",
+      "current_sha256": "af84994f38a19058da8be33a55151ae9443a59c801a2809a2bdbdc63f3a46d40",
+      "frozen_sha256": "af84994f38a19058da8be33a55151ae9443a59c801a2809a2bdbdc63f3a46d40",
+      "whole_file_matches_frozen": true
+    }
+  ],
+  "existing_families": [
+    "family_0e9ee34de5acd07e",
+    "family_1b80034cfbf39aca",
+    "family_48610cb3bed6106e",
+    "family_57e32e14af39972e",
+    "family_5c1d5b184d80aab3",
+    "family_6962e0030f461da4",
+    "family_6b2eb50df71980f6",
+    "family_707c4b2d9ebe2f34",
+    "family_7413b94195079c38",
+    "family_7af3e85f2dd49039",
+    "family_98c18e87422866eb",
+    "family_9d682aec8bfc344e",
+    "family_a4ce5fbef02e68d2",
+    "family_af7c82ecb737d046",
+    "family_afff1a273a241dda",
+    "family_b2e56ee6cb58dbde",
+    "family_b5b44e468fd14e61",
+    "family_b76071bf61ac47c4",
+    "family_d865639a8c47547c",
+    "family_edd1eb025e4aeff9",
+    "family_ff4b01733463fbf0"
+  ],
+  "assignment": "inventory/infrastructure-source-association-review-009.json",
+  "review_status": "proposed-for-root-review",
+  "dynamic_status_change": false,
+  "gaps_preserved": [
+    "CinematicIdle1 and F16Initial0/Ready1/Countdown6 remain named native enum obligations.",
+    "CinematicSensorState.Unknown00 has concrete activation-sample producer/retention despite its offset name; native timing effect still unqualified.",
+    "Object/F17/F32/wipe timers share core codec but not automatic visible consumer equivalence.",
+    "F5 Restart resamples sample; it does not prove playback restart with unchanged marker.",
+    "Command ID vs JS id/Objective and amount/participant/deadline/issued-time consumers remain distinct.",
+    "F40 Arguments retains lighting/animation claim; two paired hashes remain unknown, not a generic no-effect exclusion.",
+    "Results outerQuantity/Kind remain distinct from inventory/reference routes."
+  ],
+  "source_revision_qualification": "Eight whole-file hash differences independently compared to exact frozen source. Normalize only accepted SpawnPointName/SpawnGroupName spelling and added legacy JSON tag; remove comments/formatting while preserving literals. See per-file equality; no native effect promotion."
+}

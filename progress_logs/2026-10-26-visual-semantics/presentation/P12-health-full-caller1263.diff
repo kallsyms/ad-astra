@@ -1,0 +1,106 @@
+diff --git a/progress_logs/2026-10-26-visual-semantics/presentation/P12-health-recovery-block1217.py b/progress_logs/2026-10-26-visual-semantics/presentation/P12-health-full-block1263.py
+index 95b7e0d7..853d97bb 100644
+--- a/progress_logs/2026-10-26-visual-semantics/presentation/P12-health-recovery-block1217.py
++++ b/progress_logs/2026-10-26-visual-semantics/presentation/P12-health-full-block1263.py
+@@ -16,7 +16,7 @@ from types import SimpleNamespace
+ from rpcs3ctl import PineClient
+ from rpcs3_assist_probe import process_identity, player_snapshot
+ 
+-HELPER_SHA = "c5357acd9dad223cf96ec4221851786a31e8fea3f9be4ea8b16e8a37253dd263"
++HELPER_SHA = "f3a124e681a40302bf944035c9a0c7212027ca69b8b6a60304f645e651dc4488"
+ FRAME_SHA = "71cf18be2c03ab5cb5a31b197648c95ff0fc2043f9c3248aa4101b8e4add1b97"
+ CHARACTER = 0x2000000021F35EC8
+ FLOOR = [12.0358581543, -234.2887878418, -43.6593208313]
+@@ -43,8 +43,7 @@ def restoration_candidates(root):
+     # Chronological journal order, including a failed quiet restoration.
+     return tuple(root / name for name in (
+         'notifier-A-prepare.json', 'notifier-A-observe.json',
+-        'quiet-original-restore.json', 'health-A-prepare.json',
+-        'health-A-observe.json', 'health-B.json'))
++        'health-A-full-observe.json', 'health-B.json'))
+ 
+ 
+ def main():
+@@ -59,7 +58,7 @@ def main():
+     assert original["lifetime"]["character"] == CHARACTER
+     identity = tuple(original["lifetime"][key] for key in ("pid", "start_ticks"))
+     owner = original["lifetime"]["owner"]
+-    for name, expected in [("P12-health-recovery1213.py", HELPER_SHA),
++    for name, expected in [("P12-health-full1262.py", HELPER_SHA),
+                            ("P12-health-dual-frame1007.py", FRAME_SHA),
+                            ("P12-health-aim940.py", "20ef36be6a7c5a4472e783c7f9b3b44d83f7bd12463c7be1d1c5b15b03ee540f")]:
+         assert hashlib.sha256((Path("/run/private") / name).read_bytes()).hexdigest() == expected
+@@ -67,7 +66,7 @@ def main():
+     root = args.output_dir
+     result = {"id": "P12-health-dual-quiet-block1160", "started_unix": time.time(),
+               "lifetime": original["lifetime"], "stages": []}
+-    writer = ["python3", "/run/private/P12-health-recovery1213.py", "--reader",
++    writer = ["python3", "/run/private/P12-health-full1262.py", "--reader",
+               "/run/private/P12-direct-wrapper-read192.py", "--pid", str(identity[0]),
+               "--start-ticks", str(identity[1]), "--owner", str(owner),
+               "--character", f"{CHARACTER:016x}"]
+@@ -101,7 +100,7 @@ def main():
+                            *map(str, actor["position"]), "--position", *map(str, position),
+                            "--output", str(root / (label + ".json"))]))
+ 
+-    spec = importlib.util.spec_from_file_location("health930", "/run/private/P12-health-recovery1213.py")
++    spec = importlib.util.spec_from_file_location("health930", "/run/private/P12-health-full1262.py")
+     helper = importlib.util.module_from_spec(spec)
+     spec.loader.exec_module(helper)
+     reader = helper.load_reader(Path("/run/private/P12-direct-wrapper-read192.py"))
+@@ -119,10 +118,13 @@ def main():
+         try:
+             for _ in range(8):
+                 row = {"original": original["original"]}
+-                helper.observed_endpoint(native_client, native_args, reader, row, prior["expected"])
++                state = helper.observed_endpoint(native_client, native_args, reader, row, prior["expected"])
+                 cache = row["observed_sample"]["cache_values"]
+-                if not 0 < cache[0] < cache[1] or abs(cache[2]) > 0.002:
+-                    raise ValueError("fast frame requires exposed partial health with zero shield")
++                if prefix == "A":
++                    row["full_health_baseline"] = helper.full_health_baseline(
++                        native_client, state, row["observed_sample"])
++                elif not 0 < cache[0] < cache[1] or abs(cache[2]) > 0.002:
++                    raise ValueError("fast B frame requires partial health with zero shield")
+                 window["samples"].append(row)
+                 if len(window["samples"]) >= 2:
+                     first = window["samples"][0]["observed_sample"]["finished_unix"]
+@@ -138,10 +140,7 @@ def main():
+ 
+     notifier_prepare = root / 'notifier-A-prepare.json'
+     notifier_observe = root / 'notifier-A-observe.json'
+-    quiet_restore = root / 'quiet-original-restore.json'
+-    quiet_original = root / 'quiet-original.json'
+-    prepare_path = root / "health-A-prepare.json"
+-    a_path = root / "health-A-observe.json"
++    a_path = root / "health-A-full-observe.json"
+     b_path = root / "health-B.json"
+     recorder = None
+     recorder_log = None
+@@ -173,22 +172,13 @@ def main():
+         require(run(writer + ["--phase", "health-A-observe", "--receipt", str(notifier_prepare),
+                               "--notifier-timeout", "8", "--output", str(notifier_observe)]))
+         # Leave incoming projectiles before measuring pixels. The retained
+-        # return takes about1.2s, so do not depend on its earlier current value.
++        # return takes about1.2s; qualify the actual quiet source/cache afterward.
+         move(ENTRY, "quiet-return")
+         at_entry = True
+         result["safe_returned_unix"] = time.time()
+-        require(run(writer + ["--phase", "restore", "--receipt", str(notifier_prepare),
+-                              "--output", str(quiet_restore)]))
+-        require(run(writer + ["--phase", "inspect", "--output", str(quiet_original)]))
+-        quiet = json.loads(quiet_original.read_text())
+-        if (quiet["lifetime"] != original["lifetime"]
+-                or quiet["original"] != original["original"]):
+-            raise ValueError("quiet original changed lifetime, generation or original values")
+-        # Same reviewed A math, now at the quiet measured floor. Ordinary
+-        # recovery/update must produce a fresh coherent cache; otherwise stop.
+-        require(run(writer + ["--phase", "health-A-prepare", "--receipt", str(quiet_original),
+-                              "--output", str(prepare_path)]))
+-        require(run(writer + ["--phase", "health-A-observe", "--receipt", str(prepare_path),
++        # Preserve the already-notified zero-shield state. A full-health
++        # baseline is read only; it never resets/re-prepares the native source.
++        require(run(writer + ["--phase", "health-A-full-observe", "--receipt", str(notifier_observe),
+                               "--notifier-timeout", "0.5", "--output", str(a_path)]))
+         frame(a_path, "A")
+         require(run(writer + ["--phase", "health-B", "--receipt", str(a_path),

@@ -1,0 +1,109 @@
+{
+  "id": "identity-levelmetric-existing-name-assessment115",
+  "scope": "Existing source, captured-value artifacts and prior adjudications only; no new native search, forwarding walk, runtime, build or status/classification change.",
+  "case": "identity::identity.sensor.level",
+  "source_id": "sym_42106f13fb8a958a6c0fedf0",
+  "owner_pointer": "identity/inventory.json#/rows/42",
+  "recommendation": "Retain PlayerSensorState.LevelMetric with historical JSON Level. A neutral Unknown34 rename would discard a supported descriptive source relationship; it would not resolve the pending final native consumer.",
+  "name_origin": "The old Level was reconstructed, not recovered from a native retail symbol. Root-approved035 deliberately narrowed it to LevelMetric. No native Level/Rank spelling is asserted by this assessment.",
+  "independent_support": [
+    {
+      "kind": "native source copy, not equal-offset inference",
+      "reference": "remaining-oracle-source-followup-001.json#/f12_upstream_refinement",
+      "route": "World80801855.field2/+8\u21920046cb74 via00c389e8\u2192materialized+c\u2192002e284c player+151c\u21920058203c/40 sensed full-state+34. This exact route supplies the same scalar; it does not establish every local/remote winner or an authority-to-World feedback path."
+    },
+    {
+      "kind": "independent captured composition",
+      "reference": "v2/testdata/research/ps3/analysis/20261015-sleeper/character-effective-rank.json",
+      "retained_explicit_tuples": 12,
+      "independent_check": "All12 retained metric raw words match float32(max(fractional character level, floor(nonnegative Light)/5 through200, otherwise20+floor(Light)/10)). Several low-Light samples equal the fractional character level, while higher-Light samples exceed it. The source header reports50 historical distinct tuples; this assessment checks only the12 explicitly retained.",
+      "limit": "This supports level-related descriptive terminology. It does not recover native arithmetic/rounding at uncaptured boundaries or name a final F12 effect."
+    },
+    {
+      "kind": "two same-character retail authority joins",
+      "reference": "levelmetric-recipient060/authority-world003.json",
+      "values": [
+        {
+          "displayed_level": 40,
+          "Light": 335,
+          "world_and_F12": 53.5
+        },
+        {
+          "displayed_level": 32,
+          "fractional_level": 32.49800109863281,
+          "Light": 189.82608032226562,
+          "world_and_F12": 37.79999923706055
+        }
+      ],
+      "limit": "Complete original authorities and World bodies are joined by character and chronology; equality is not F12 consumer/visual causality."
+    }
+  ],
+  "observed_50_separate": "Optional read-only609 qualified the selected sensed full-state word at+34 as50.0 (42480000) in one owned restored P12 baseline. That is a value/binding observation only: no getter invocation, arithmetic use, label or behavior follows, and it is not needed to support the name.",
+  "still_pending": "An actual downstream reader/use of the selected full-state+34 scalar and a sensitive named visible consequence. Existing full-state forwarding, Core-only incident metadata, World difficulty, Team HUD and CharacterDisplay XP bar do not fill this obligation. No global-unused conclusion.",
+  "held": {
+    "go_name": "LevelMetric",
+    "json_key": "Level",
+    "wire": "80802619.field1/+24; full state+34 IEEE754 float32",
+    "owned_producer_formula": "Existing characterEffectiveRank helper reused by approved060/007; no new formula or behavior change",
+    "dynamic_status": "pending_qualified_native_witness",
+    "grade_and_classification": "unchanged",
+    "source_and_case_ids": "unchanged"
+  },
+  "documentation_correction": {
+    "path": "notes/character-roster.md",
+    "change": "Replace stale035-era claim that the initializer still uses ordinary level+XP with accepted060/007 checkpoint/Guardian shared World calculation, and distinguish descriptive name from native symbol. Current effect limit retained.",
+    "coordination": "Performance owner confirmed no active/pending edit to this paragraph."
+  },
+  "proof_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/player-level-metric-name035-proposal.json",
+      "sha256": "98facedf425cb67e3297de1ef8c43f5dd0820fa1581e4c5ef642f6d999e6985a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/player-level-metric-name035-result.json",
+      "sha256": "5782a661f4ee49a671ee77666921f8d3bdaf194b5eff5010fb7dcb63448b22df"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/remaining-oracle-source-followup-001.json",
+      "sha256": "b0165a4f1a92a15de93efab7ac6bd13879e910b5fa27c096d23bdcad455332e1"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/authority-world003.json",
+      "sha256": "2845fc2c2345f8df05a258dc6921f94e09814ae24bf1168d5b6e2db4fa8ace35"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/root-producer-review008.json",
+      "sha256": "cebf046ea32c97a07a93418b6c985c9588d922f60cdc7264fbbd8aed9cdb8eaa"
+    }
+  ],
+  "current_pins": [
+    {
+      "path": "v2/internal/bap/player_sensor_state.go",
+      "sha256": "443c30c5c83ace30ae42238b434f1f5c45a54e375728f26aba6ad18da2ca6de9"
+    },
+    {
+      "path": "v2/internal/bap/character_effective_rank.go",
+      "sha256": "e64f9d6a8c3f8539ef773250ec384b0f925490fc372ed371f73f06eef42dcafb"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_player.go",
+      "sha256": "6c8c62c5f4dc4ecdd84e28e5ea7f938ba5cf504f375e95be2e65a6ee177d4524"
+    },
+    {
+      "path": "v2/internal/bap/guardian_final.go",
+      "sha256": "85d1f5e24c135b413b7d68647c4077c75d7b7702744d0155a0c1271b3077d809"
+    },
+    {
+      "path": "v2/testdata/research/ps3/analysis/20261101-player-level-metric/captured-authority.json",
+      "sha256": "0549066b30f7fcd5a32250cfc9c8fb92f11cac504c1d1e6749495e19f09b369b"
+    },
+    {
+      "path": "v2/testdata/research/ps3/analysis/20261015-sleeper/character-effective-rank.json",
+      "sha256": "864a3683f0007f807e3a2040c8f0c0fcd6112fe936a897d1ce002b47732db4bd"
+    },
+    {
+      "path": "notes/character-roster.md",
+      "sha256": "40ec3ea2a9d9f730eb3d22aea0194e23e50389e60db8d927ee3f54295cbc6b29"
+    }
+  ]
+}

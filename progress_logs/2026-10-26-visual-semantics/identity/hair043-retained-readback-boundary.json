@@ -1,0 +1,26 @@
+{
+  "id": "identity-hair043-retained-readback-boundary",
+  "date": "2026-10-31",
+  "status": "Requested exact stencil/attachment snapshots unavailable in qualified retained tooling",
+  "actual_binary": "epyc2:/home/nickgregory/d1-visual-semantics-20261026/environment/bin/rpcn34/rpcs3",
+  "binary_bytes": 94172992,
+  "known_runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+  "capability_check": "Exact null-terminated rsx-capture literal present; D1_RPCS3_GPU_DUMP_FP/ADDRESS/PATH, D1_RPCS3_FIRST_CEB_PROBE_DIR and stencil.u8 literals absent. This is a finite capability search, not a new binary hash or global instrumentation audit.",
+  "capture_source": "Capture/rsx_capture.cpp:39 capture_draw_memory saves VM-side input program/texture/vertex/index bytes, not Vulkan output snapshots. RSXThread.cpp:768 capture_frame retains only programs/name in the current source; GUI color/depth/stencil arrays are not populated here.",
+  "local_source_diagnostics": "VKDraw.cpp generic GPU_DUMP readback can target bound color surfaces in a different build. The direct stencil-aspect first-CEB probe is inside __APPLE__ and gated to different Tower addresses. Neither is qualified in the actual fe2b binary.",
+  "decision": "No replay/native boot or renderer build performed. An image-only replay would not supply the requested exact hair stencil and two attachment before/after witness.",
+  "source_pins": [
+    {
+      "file": ".d1/rpcs3-src/rpcs3/Emu/RSX/Capture/rsx_capture.cpp",
+      "sha256": "cba3675eaabc380e87fdf735af81c78e5e4daf0febfdb6cc5623a5e5be39185f"
+    },
+    {
+      "file": ".d1/rpcs3-src/rpcs3/Emu/RSX/RSXThread.cpp",
+      "sha256": "3ba91c1b9b7dfd0ac483386d7535d18460ebdbd1697577d79ab12a28cc518b91"
+    },
+    {
+      "file": ".d1/rpcs3-src/rpcs3/Emu/RSX/VK/VKDraw.cpp",
+      "sha256": "d61d21d8e865b461c9131088050f4e9b946062e9a2118c0ac098a1cb31e672a3"
+    }
+  ]
+}

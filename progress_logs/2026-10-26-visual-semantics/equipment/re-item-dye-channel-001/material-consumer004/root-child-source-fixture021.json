@@ -1,0 +1,63 @@
+{
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "fixture_scope": "Independent source-layout control, not captured live object bytes.",
+  "pool_identity": 35,
+  "root": {
+    "index": 3,
+    "counter": 18,
+    "expected_token": 151281667,
+    "address": 824180736,
+    "runtime_prefix": [
+      1,
+      2155872257,
+      12,
+      0,
+      256,
+      195948557,
+      572666675,
+      1145328981
+    ]
+  },
+  "child": {
+    "index": 4,
+    "counter": 23,
+    "expected_token": 193224708,
+    "address": 822083584
+  },
+  "entity_owner": 16386,
+  "source_instructions": [
+    {
+      "role": "Own object pool constructor",
+      "range": "001f8610..001f866c",
+      "meaning": "Root01a21cb0, stride24/cap8192, counter offset4, same common allocator."
+    },
+    {
+      "role": "Own object pool allocation",
+      "range": "001f8f70..001f8fe8",
+      "meaning": "Actual allocation invokes001089dc at001f8fcc."
+    },
+    {
+      "role": "Independent token insertion",
+      "range": "00108ae8..00108b3c",
+      "meaning": "Pool35/counter18/index3 yields09046003; counter23/index4 yields0b846004."
+    },
+    {
+      "role": "Root runtime layout",
+      "range": "001f90e0..001f9178",
+      "meaning": "First20B zeroed, flags/definition/size stored at+0..+10, export-data copy starts+14. Test export bytes intentionally differ from token and entity owner."
+    },
+    {
+      "role": "Child runtime layout",
+      "range": "001f92b0..001f9394",
+      "meaning": "Child slot+c retains parent root; child runtime+14 stores its own token. It has a distinct prefix contract."
+    },
+    {
+      "role": "Owned interface query",
+      "range": "001fc408..001fc428;001fbbe0..001fbc9c;001fb910..001fb9b4;00204754..00204780",
+      "meaning": "Entity+3c root list, slot+14 next; current root token is copied into six-word view+c."
+    }
+  ],
+  "limits": [
+    "Only source store/counter/layout control; no live renderer or palette recipient is asserted."
+  ]
+}

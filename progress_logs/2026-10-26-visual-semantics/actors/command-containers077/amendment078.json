@@ -1,0 +1,34 @@
+{
+  "id": "command-containers077-native-storage-amendment078",
+  "status": "source-only amendment; no owner/code/status edits",
+  "prior_proposal": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/command-containers077/proposal077.json",
+    "bytes": 11728,
+    "sha256": "d8dee86f63afdd8772e0786bbe04aa1514e55db80faaa6ff2cbe8dd219efc5a3"
+  },
+  "native_proof": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/command-containers077/native-storage078.json",
+    "bytes": 23027,
+    "sha256": "51cbbd9e9874f10ec6ca0f78a14143b75b59ee218b2f1cdbf6ecebf94bc6a2c8"
+  },
+  "supersedes_only": "Earlier077 native_storage_limit made established native omission/empty/inactive-tail storage behavior appear unqualified. Fresh exact decoder/dispatch proof now qualifies this static storage role. All runtime/visual and class/order/cancellation/reset exclusions remain.",
+  "requested_rows": [
+    5,
+    20
+  ],
+  "proposed_classification": "supporting-command-container",
+  "row20_original_claim": "Capacity32 optional command slots: omission retains prior slot; explicit empty replaces; shrinking preserves inactive slots.",
+  "row20_proposed_claim": "Native counted command storage: on a non-reset apply, omitted slots preserve supplied prior values and unvisited inactive capacity. A present type38 selection reinitializes its selected payload. Current server retention mirrors those storage rules and republishes retained slots when growth activates them; reset defaults and command-execution effects are separate.",
+  "row20_native_source_role": "Counted maximum32 optional type38 command slots, with source-qualified absence/present payload and inactive-capacity storage semantics; active ordered execution remains revision/cursor-gated.",
+  "row20_server_source_role": "retainOptionalEntries keeps a separate inactive tail and clones storage; publishActivatedEntries emits newly active retained values so reset clients converge without sending inactive slots. This is a server snapshot policy, not native gameplay execution evidence.",
+  "current_comment_assessment": "The native00e30738 comment in guardian_command_state.go is supported by the new exact proof; no factual code/comment correction is required. Owner metadata should distinguish the native decoder behavior from server merger/reset projection as above. Executable source and current comments stay unchanged.",
+  "limits": [
+    "NativeN/full prior rows/history/IDs held; source role/classification plus exact row20 claim precision only.",
+    "Actual091/root-actor-starting-cursor091-19 still excludes Commands/Entries/Revision and other classes; no dynamic grade transfers.",
+    "No new live sparse sequence, all-class order/termination/cancel/undo, constructor/default/rearm or rendered consequence result."
+  ],
+  "new_runtime": false,
+  "new_tests": false,
+  "Go_slot": false,
+  "production_changes": false
+}

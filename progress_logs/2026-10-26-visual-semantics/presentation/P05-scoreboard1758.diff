@@ -1,0 +1,523 @@
+--- a/v2/internal/bap/mission_stats.go
++++ b/v2/internal/bap/mission_stats.go
+@@ -261,15 +261,58 @@
+ 	return ActivityScoreboard{Players: resourcePointer([]ActivityScoreboardPlayer{player})}, nil
+ }
+ 
+-// 808008d0 -> player[0] 808006e0 -> sparse real32[23]. This delta only
+-// changes validated counters: kills, primary/precision fractions and counts, and the
+-// two native solo death counters. The record's enclosing stream supplies its
+-// epoch and sequence; no capture clock or another player's stats are copied.
++// Normal/hard Crota globals (activity indices 15/16) select category 736dc439
++// and installed Results definition 80aae242. Its descriptor 1 is 232708fc
++// "Kills"; descriptor 4 is Lamps Activated and 11 is Oversouls Banished.
++// The common story vector cannot be copied positionally into this definition.
++// No other descriptor independently matches our Precision/Primary/Deaths
++// counters, so keep those in mission state without inventing raid statistics.
++func missionScoreboardForSensor(key StorySensorKey, common ActivityScoreboard) (ActivityScoreboard, error) {
++	if key != (StorySensorKey{crotasEndCommonRegistry, 15, 0}) || common.Players == nil {
++		return common, nil
++	}
++	players := append([]ActivityScoreboardPlayer(nil), (*common.Players)...)
++	for index := range players {
++		values := players[index].Statistics
++		if values == nil {
++			continue
++		}
++		if len(*values) != 23 {
++			return ActivityScoreboard{}, fmt.Errorf("invalid common mission statistic vector")
++		}
++		// Retain the existing 23-slot wire shape and sparse initialization
++		// policy. Clear every present common slot so old projections cannot
++		// leave unrelated values under a raid-specific label.
++		projected := make([]*float32, len(*values))
++		for slot, value := range *values {
++			if value != nil {
++				projected[slot] = resourcePointer(float32(0))
++			}
++		}
++		if kills := (*values)[0]; kills != nil {
++			projected[1] = resourcePointer(*kills)
++		}
++		players[index].Statistics = &projected
++	}
++	common.Players = &players
++	return common, nil
++}
++
++// 808008d0 -> player[0] 808006e0 -> sparse real32[23]. The common story layout
++// changes counter projections: kills, primary/precision fractions and
++// counts, and the stored Deaths value in slots 20 and 22. Slot 20's native meaning
++// and recipient remain unqualified; slot 22's default Results Deaths column is
++// separately observed. The enclosing stream supplies epoch and sequence;
++// no capture clock or another player's stats are copied.
+ func buildMissionStatsSensorState(key StorySensorKey, stats missionStats, initialize bool) ([]byte, error) {
+ 	if key.Variant != 15 {
+ 		return nil, fmt.Errorf("statistics require a scoreboard sensor")
+ 	}
+ 	board, err := missionScoreboard(0, stats, initialize)
++	if err != nil {
++		return nil, err
++	}
++	board, err = missionScoreboardForSensor(key, board)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -394,8 +437,15 @@
+ 	}
+ 	primary.mu.Lock()
+ 	key := activityScoreboardKey
++	if primary.selectedCore != nil {
++		key = primary.selectedCore.scoreboardSensorKey()
++	}
++	board, err := missionScoreboardForSensor(key, board)
++	if err != nil {
++		primary.mu.Unlock()
++		return err
++	}
+ 	if core := primary.selectedCore; core != nil {
+-		key = core.scoreboardSensorKey()
+ 		if !keyedRoster && board.Players != nil && len(*board.Players) != 0 {
+ 			(*board.Players)[0].CharacterKey = resourcePointer(core.Join.Identity.CharacterKey)
+ 		}
+--- a/v2/internal/bap/mission_player_initial.go
++++ b/v2/internal/bap/mission_player_initial.go
+@@ -17,10 +17,18 @@
+ 	return record.Data, record.Bits
+ }
+ func initialMissionScoreboardRecord(key uint64, stats missionStats) ([]byte, int, error) {
++	return initialMissionScoreboardForSensor(activityScoreboardKey, key, stats)
++}
++
++func initialMissionScoreboardForSensor(sensor StorySensorKey, key uint64, stats missionStats) ([]byte, int, error) {
+ 	if key == 0 {
+ 		return nil, 0, fmt.Errorf("missing admitted character key")
+ 	}
+ 	board, err := missionScoreboard(key, stats, true)
++	if err != nil {
++		return nil, 0, err
++	}
++	board, err = missionScoreboardForSensor(sensor, board)
+ 	if err != nil {
+ 		return nil, 0, err
+ 	}
+--- a/v2/internal/bap/checkpoint_player.go
++++ b/v2/internal/bap/checkpoint_player.go
+@@ -62,7 +62,7 @@
+ 		}
+ 	}
+ 	if resume == nil {
+-		common, bits, err := initialMissionScoreboardRecord(key, stats)
++		common, bits, err := initialMissionScoreboardForSensor(StorySensorKey{layout.Registry, 15, layout.Scoreboard}, key, stats)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+--- a/v2/internal/bap/mission_stats_layout_test.go
++++ b/v2/internal/bap/mission_stats_layout_test.go
+@@ -0,0 +1,221 @@
++package bap
++
++import (
++	"encoding/json"
++	"os"
++	"testing"
++)
++
++// The descriptor identities and configuration columns are excerpts of the
++// installed definition, independent of the server's common counter positions.
++func crotasKillsColumn(t *testing.T) int {
++	t.Helper()
++	raw, err := os.ReadFile("testdata/crotas_end_scoreboard.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	var layout struct {
++		Descriptors []struct {
++			Index     int
++			LabelHash string `json:"label_hash"`
++			Label     string
++		}
++		Configs []struct {
++			Key     string
++			Columns []int
++		}
++	}
++	if err := json.Unmarshal(raw, &layout); err != nil {
++		t.Fatal(err)
++	}
++	if len(layout.Descriptors) != 15 {
++		t.Fatal("missing installed raid descriptor vector")
++	}
++	for _, descriptor := range layout.Descriptors {
++		if descriptor.LabelHash != "232708fc" || descriptor.Label != "Kills" {
++			continue
++		}
++		for _, config := range layout.Configs {
++			if config.Key == "811c9dc5" && len(config.Columns) == 1 && config.Columns[0] == descriptor.Index {
++				return descriptor.Index
++			}
++		}
++	}
++	t.Fatal("default raid configuration does not expose installed Kills")
++	return -1
++}
++
++func assertCrotasCounters(t *testing.T, board ActivityScoreboard, kills ...float32) {
++	t.Helper()
++	column := crotasKillsColumn(t)
++	if board.Players == nil || len(*board.Players) != len(kills) {
++		t.Fatal("wrong scoreboard player count")
++	}
++	for playerIndex, player := range *board.Players {
++		if player.Statistics == nil || len(*player.Statistics) != 23 {
++			t.Fatal("lost common wire vector capacity")
++		}
++		for index, value := range *player.Statistics {
++			want := float32(0)
++			if index == column {
++				want = kills[playerIndex]
++			}
++			if value == nil {
++				t.Fatalf("player%d descriptor%d absent, want%g", playerIndex, index, want)
++			}
++			if *value != want {
++				t.Fatalf("player%d descriptor%d got%g want%g", playerIndex, index, *value, want)
++			}
++		}
++	}
++}
++
++func TestCrotasStatsProjectionUsesInstalledColumns(t *testing.T) {
++	definition, err := missionCheckpointDefinition("crotas-end", "abyss", "abyss")
++	if err != nil {
++		t.Fatal(err)
++	}
++	key := StorySensorKey{definition.Admission.Registry, 15, definition.Admission.Scoreboard}
++	core := &selectedAccountCore{Catalog: "crotas-end", Admission: &definition.Admission,
++		MissionAuthority: map[StorySensorKey]missionSensorState{}}
++	core.Join.Identity.CharacterKey = 0x20000000abcdef01
++	world := uint64(73)
++	rewards := []missionRewardItem{{}}
++	priorPlayers := []ActivityScoreboardPlayer{{CharacterKey: &core.Join.Identity.CharacterKey, Rewards: &rewards}}
++	core.MissionAuthority[key] = ActivityScoreboard{Players: &priorPlayers,
++		ClockReference: &ActivityClockReference{WorldID: &world, Ticks: 123}}
++	s := &Session{selectedCore: core, outbound: make(chan outboundBatch, 4)}
++	a := &activityInstance{kind: "crotas-end"}
++	a.sockets[0] = s
++	go func() {
++		for {
++			select {
++			case batch := <-s.outbound:
++				batch.done <- nil
++			case <-t.Context().Done():
++				return
++			}
++		}
++	}()
++	stats := missionStats{Kills: 9, Precision: 3, Primary: 4, Deaths: 2}
++	if err := a.projectMissionStatsState(t.Context(), stats); err != nil {
++		t.Fatal(err)
++	}
++	board := core.MissionAuthority[key].(ActivityScoreboard)
++	assertCrotasCounters(t, board, 9)
++	if board.ClockReference.Ticks != 123 || *board.ClockReference.WorldID != world || (*board.Players)[0].Rewards != &rewards {
++		t.Fatal("layout projection changed retained clock or rewards")
++	}
++
++	// Completion reasserts the same participant projection before its award.
++	// Exercise that actual keyed group path with independent personal counters.
++	a.owner = "host"
++	core.Join.Identity.CharacterKey = 10
++	peer := &activityInstance{owner: "guest", kind: "crotas-end"}
++	peerCore := &selectedAccountCore{}
++	peerCore.Join.Identity.CharacterKey = 20
++	peer.sockets[0] = &Session{selectedCore: peerCore}
++	group := &missionGroup{participants: []*activityInstance{a, peer},
++		mains: map[*activityInstance]*Session{}, admitted: map[*activityInstance]bool{a: true, peer: true}}
++	a.group, peer.group = group, group
++	state := map[string]any{"participantStats": map[string]missionStats{
++		"host": stats, "guest": {Kills: 5, Primary: 2, Deaths: 1},
++	}}
++	if err := a.projectParticipantMissionStats(t.Context(), state); err != nil {
++		t.Fatal(err)
++	}
++	board = core.MissionAuthority[key].(ActivityScoreboard)
++	assertCrotasCounters(t, board, 9, 5)
++	if *(*board.Players)[0].CharacterKey != 10 || *(*board.Players)[1].CharacterKey != 20 {
++		t.Fatal("layout projection changed group identities")
++	}
++}
++
++func TestCrotasCheckpointStatisticsUseInstalledColumns(t *testing.T) {
++	definition, err := missionCheckpointDefinition("crotas-end", "abyss", "abyss")
++	if err != nil {
++		t.Fatal(err)
++	}
++	rows, err := checkpointPlayerRecords(definition.Admission, 0x20000000abcdef01,
++		missionStats{Kills: 17, Precision: 3, Primary: 6, Deaths: 2}, nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, row := range rows {
++		if row.Key.Variant != 15 {
++			continue
++		}
++		board, reset, err := parseActivityScoreboard(row.initialSensorRecord)
++		if err != nil || !reset {
++			t.Fatal("invalid checkpoint scoreboard", err)
++		}
++		assertCrotasCounters(t, board, 17)
++		return
++	}
++	t.Fatal("checkpoint omitted scoreboard")
++}
++
++func TestMissionStatisticLayoutScopeAndSparseClear(t *testing.T) {
++	stats := missionStats{Kills: 8, Primary: 3, Precision: 2, Deaths: 1}
++	common, err := missionScoreboard(123, stats, false)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, key := range []StorySensorKey{activityScoreboardKey, {crotasEndCommonRegistry, 15, 1}, {crotasEndCommonRegistry, 12, 0}} {
++		board, err := missionScoreboardForSensor(key, common)
++		if err != nil || board.Players != common.Players {
++			t.Fatal("raid layout changed an unrelated recipient", key, err)
++		}
++	}
++	key := StorySensorKey{crotasEndCommonRegistry, 15, 0}
++	raid, err := missionScoreboardForSensor(key, common)
++	if err != nil {
++		t.Fatal(err)
++	}
++	values := *(*raid.Players)[0].Statistics
++	if *(*(*common.Players)[0].Statistics)[0] != 8 {
++		t.Fatal("layout projection mutated source counters")
++	}
++	for slot, value := range values {
++		original := (*(*common.Players)[0].Statistics)[slot]
++		if slot == crotasKillsColumn(t) {
++			if value == nil || *value != 8 {
++				t.Fatal("sparse raid update lost known kills")
++			}
++		} else if original != nil {
++			if value == nil || *value != 0 {
++				t.Fatal("sparse update retained an unrelated common counter", slot)
++			}
++		} else if value != nil {
++			t.Fatal("sparse update invented an unsupported raid value", slot)
++		}
++	}
++	// The actual standalone sensor builder must use the same recipient policy.
++	body, err := buildMissionStatsSensorState(key, stats, true)
++	if err != nil {
++		t.Fatal(err)
++	}
++	records, err := readInitialSensorRecords(body)
++	if err != nil {
++		t.Fatal(err)
++	}
++	board, reset, err := parseActivityScoreboard(records[key])
++	if err != nil || reset {
++		t.Fatal("invalid projected counter delta", err)
++	}
++	assertCrotasCounters(t, board, 8)
++	zero, err := missionScoreboard(123, missionStats{}, true)
++	if err != nil {
++		t.Fatal(err)
++	}
++	zero, err = missionScoreboardForSensor(key, zero)
++	if err != nil {
++		t.Fatal(err)
++	}
++	assertCrotasCounters(t, zero, 0)
++	short := []*float32{resourcePointer(float32(1))}
++	malformed := ActivityScoreboard{Players: resourcePointer([]ActivityScoreboardPlayer{{Statistics: &short}})}
++	if _, err := missionScoreboardForSensor(key, malformed); err == nil {
++		t.Fatal("accepted a non-common input vector")
++	}
++}
+--- a/v2/internal/bap/testdata/crotas_end_scoreboard.json
++++ b/v2/internal/bap/testdata/crotas_end_scoreboard.json
+@@ -0,0 +1,182 @@
++{
++  "provenance": "Installed D1 PS3 1.24 scoreboard80aae242, native category736dc439; ordinary Crota15/16. Exact descriptor/config excerpts; unresolved labels remain empty.",
++  "source_sha256": "25507114dd55211e72ab8599dc12934eb44c2538669125127c28bdd28515c199",
++  "string_container_sha256": "14f7c77454786901d903c69a4e164de91ba0037fd57f1041844c2c5e709f2c10",
++  "english_sha256": "efaf93b12612fea1761524668485f12932ca45c4ece1819b9d00b2b0b59f4795",
++  "descriptors": [
++    {
++      "index": 0,
++      "label_hash": "ab04a796",
++      "label": "",
++      "format": 0,
++      "group": 255,
++      "raw": "ab04a796811c9dc5811c9dc500ff0500811c9dc5"
++    },
++    {
++      "index": 1,
++      "label_hash": "232708fc",
++      "label": "Kills",
++      "format": 0,
++      "group": 0,
++      "raw": "232708fc811c9dc5811c9dc500000102811c9dc5"
++    },
++    {
++      "index": 2,
++      "label_hash": "a6cace9f",
++      "label": "Attempt Length",
++      "format": 3,
++      "group": 0,
++      "raw": "a6cace9f811c9dc5811c9dc503000102f2630b0a"
++    },
++    {
++      "index": 3,
++      "label_hash": "3ccd5415",
++      "label": "",
++      "format": 0,
++      "group": 255,
++      "raw": "3ccd5415811c9dc5811c9dc500ff0102f2630b0a"
++    },
++    {
++      "index": 4,
++      "label_hash": "dcceee96",
++      "label": "Lamps Activated",
++      "format": 0,
++      "group": 0,
++      "raw": "dcceee96811c9dc5811c9dc500000102f2630b0a"
++    },
++    {
++      "index": 5,
++      "label_hash": "ded13c6f",
++      "label": "Swordbearer Kills",
++      "format": 0,
++      "group": 0,
++      "raw": "ded13c6f811c9dc5811c9dc50000010290c9e789"
++    },
++    {
++      "index": 6,
++      "label_hash": "d3e70c7b",
++      "label": "Gatekeeper Kills",
++      "format": 0,
++      "group": 0,
++      "raw": "d3e70c7b811c9dc5811c9dc50000010290c9e789"
++    },
++    {
++      "index": 7,
++      "label_hash": "9dd27f07",
++      "label": "Exploder Kills",
++      "format": 0,
++      "group": 0,
++      "raw": "9dd27f07811c9dc5811c9dc5000001023d3fe3c7"
++    },
++    {
++      "index": 8,
++      "label_hash": "191480db",
++      "label": "Shrieker Kills",
++      "format": 0,
++      "group": 0,
++      "raw": "191480db811c9dc5811c9dc5000001023d3fe3c7"
++    },
++    {
++      "index": 9,
++      "label_hash": "d8ad8ecc",
++      "label": "Attempt Length",
++      "format": 3,
++      "group": 0,
++      "raw": "d8ad8ecc811c9dc5811c9dc503000102c0bab4db"
++    },
++    {
++      "index": 10,
++      "label_hash": "b3f51afe",
++      "label": "",
++      "format": 0,
++      "group": 255,
++      "raw": "b3f51afe811c9dc5811c9dc500ff0102c0bab4db"
++    },
++    {
++      "index": 11,
++      "label_hash": "d4fee5d7",
++      "label": "Oversouls Banished",
++      "format": 0,
++      "group": 0,
++      "raw": "d4fee5d7811c9dc5811c9dc500000102f15c33c3"
++    },
++    {
++      "index": 12,
++      "label_hash": "9f7f8d2d",
++      "label": "Swords Used",
++      "format": 0,
++      "group": 0,
++      "raw": "9f7f8d2d811c9dc5811c9dc500000102f15c33c3"
++    },
++    {
++      "index": 13,
++      "label_hash": "605d3e4f",
++      "label": "Chalice Held",
++      "format": 3,
++      "group": 0,
++      "raw": "605d3e4f811c9dc5811c9dc503000102f15c33c3"
++    },
++    {
++      "index": 14,
++      "label_hash": "3da4c53a",
++      "label": "",
++      "format": 0,
++      "group": 255,
++      "raw": "3da4c53a811c9dc5811c9dc500ff0102f15c33c3"
++    }
++  ],
++  "configs": [
++    {
++      "key": "811c9dc5",
++      "columns": [
++        1
++      ],
++      "raw": "811c9dc500000001010000000000000000000000000000000000000000000000"
++    },
++    {
++      "key": "f2630b0a",
++      "columns": [
++        1,
++        2,
++        4
++      ],
++      "raw": "f2630b0a00000003010204000000000000000000000000000000000000000000"
++    },
++    {
++      "key": "90c9e789",
++      "columns": [
++        1,
++        5,
++        6
++      ],
++      "raw": "90c9e78900000003010506000000000000000000000000000000000000000000"
++    },
++    {
++      "key": "3d3fe3c7",
++      "columns": [
++        1,
++        7,
++        8
++      ],
++      "raw": "3d3fe3c700000003010708000000000000000000000000000000000000000000"
++    },
++    {
++      "key": "c0bab4db",
++      "columns": [
++        1,
++        9
++      ],
++      "raw": "c0bab4db00000002010900000000000000000000000000000000000000000000"
++    },
++    {
++      "key": "f15c33c3",
++      "columns": [
++        1,
++        11,
++        12,
++        13
++      ],
++      "raw": "f15c33c300000004010b0c0d0000000000000000000000000000000000000000"
++    }
++  ]
++}

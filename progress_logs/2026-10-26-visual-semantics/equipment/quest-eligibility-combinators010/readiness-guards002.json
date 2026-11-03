@@ -1,0 +1,159 @@
+{
+  "status": "source_only_active_server_policy_guards_proposed",
+  "cases": [
+    {
+      "case_id": "equipment::sym_8db1600efd0e201bdd9dc415",
+      "source_id": "sym_8db1600efd0e201bdd9dc415",
+      "owner_pointer": "equipment/inventory.json#/declarations/1310",
+      "name": "QuestEligibility.UnresolvedRuntimeFlags",
+      "classification": "supporting-server-policy",
+      "contract": "Retains bounded nonzero runtime flag identities for predicates whose native producer has no qualified flag/scalar/computed source in the compiler. allow_unknown emits this input instead of dropping a requirement. A nonempty list makes the server conjunct unknown; it does not resolve/read/set those IDs. Unknown survives negation; a separately known true AnyOf branch may satisfy a predicate."
+    },
+    {
+      "case_id": "equipment::sym_1758559d75bb8f6a902209ab",
+      "source_id": "sym_1758559d75bb8f6a902209ab",
+      "owner_pointer": "equipment/inventory.json#/declarations/1311",
+      "name": "QuestEligibility.NotBeforeUnixSeconds",
+      "classification": "supporting-server-policy",
+      "contract": "Optional nonnegative Unix epoch seconds prerequisite. A nonzero threshold requires time.Now().UTC().Unix()>=threshold in the server transaction; zero/omitted contributes no time restriction. Compiler input quest_flag_predicates supplies three qualified time-flag substitutions; no persistence or client clock write is performed."
+    }
+  ],
+  "current_catalog": {
+    "unresolved_fields": 6,
+    "unresolved_runtime_id_counts": {
+      "3376": 1,
+      "4762": 1,
+      "5637": 1,
+      "2190": 1,
+      "2189": 1,
+      "2191": 1
+    },
+    "exact_unresolved_contexts": [
+      {
+        "pointer": "/acquisitions/6/eligibility/allOf/1/allOf/0/allOf/1/unresolvedRuntimeFlags",
+        "policy": "native-vendor-30-33-quest-2155266255",
+        "runtime_ids": [
+          3376
+        ]
+      },
+      {
+        "pointer": "/acquisitions/22/eligibility/allOf/1/allOf/0/unresolvedRuntimeFlags",
+        "policy": "native-vendor-30-35-quest-3086593448",
+        "runtime_ids": [
+          4762
+        ]
+      },
+      {
+        "pointer": "/acquisitions/26/eligibility/allOf/1/allOf/0/allOf/1/allOf/0/anyOf/1/unresolvedRuntimeFlags",
+        "policy": "native-vendor-39-16-quest-3672468945",
+        "runtime_ids": [
+          5637
+        ]
+      },
+      {
+        "pointer": "/acquisitions/32/eligibility/allOf/1/allOf/0/allOf/1/unresolvedRuntimeFlags",
+        "policy": "native-vendor-14-14-quest-4179627481",
+        "runtime_ids": [
+          2190
+        ]
+      },
+      {
+        "pointer": "/acquisitions/35/eligibility/allOf/1/allOf/0/allOf/1/unresolvedRuntimeFlags",
+        "policy": "native-vendor-13-9-quest-21306483",
+        "runtime_ids": [
+          2189
+        ]
+      },
+      {
+        "pointer": "/acquisitions/50/eligibility/allOf/1/allOf/0/allOf/1/unresolvedRuntimeFlags",
+        "policy": "native-vendor-15-7-quest-1282060684",
+        "runtime_ids": [
+          2191
+        ]
+      }
+    ],
+    "scheduled_fields": 63,
+    "timestamp_counts": {
+      "1442307600": 53,
+      "1460480400": 10
+    },
+    "time_compiler_inputs": [
+      {
+        "runtimeID": 435,
+        "eligibility": {
+          "notBeforeUnixSeconds": 1442307600
+        },
+        "source": "captures/ps3/analysis/20261014-taken-king-quest-progression-research/builtin-flag-qualification.json",
+        "basis": "Native source12 time rule: declared012f_4/80a5e214 row3430 enables status2 at the exact timestamp."
+      },
+      {
+        "runtimeID": 5520,
+        "eligibility": {
+          "notBeforeUnixSeconds": 1460480400
+        },
+        "source": "captures/ps3/analysis/20261014-taken-king-quest-progression-research/return-prison-purchase-contract.json",
+        "basis": "Native source12 time rule: declared012f_4/80a5e214 row6189 enables status2 at the exact timestamp."
+      },
+      {
+        "runtimeID": 434,
+        "eligibility": {
+          "notBeforeUnixSeconds": 1442307600
+        },
+        "source": "captures/ps3/analysis/20261014-taken-king-quest-progression-research/subclass-reward-time434.json",
+        "basis": "Native source12 time rule: declared012f_4/80a5e214 row3431 enables status2 at the exact timestamp."
+      }
+    ]
+  },
+  "source_pins": [
+    {
+      "path": "v2/internal/investment/quest_progression_policy.go",
+      "bytes": 21701,
+      "sha256": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f"
+    },
+    {
+      "path": "v2/internal/investment/quest_progression_policies.json",
+      "bytes": 955370,
+      "sha256": "83dec757ca2221fae160340a06efa07cdbe853222bf26f49170f2d11a378c0b2"
+    },
+    {
+      "path": "v2/internal/db/quest_eligibility.go",
+      "bytes": 9453,
+      "sha256": "3e7a3301434c1a541678d641cf0f4f0e81fbb939837c2283bc075f9d4fbb92a5"
+    },
+    {
+      "path": "v2/internal/db/quest_acquisition_behavior_test.go",
+      "bytes": 11296,
+      "sha256": "17be824c19453937a0edcb1d5f4a71e83bd267c181b8b8b5bf23b5def01d2754"
+    },
+    {
+      "path": "tools/generate_quest_progression_policies.py",
+      "bytes": 38536,
+      "sha256": "946dd7ac4b74591bd484483c2750336928c29864c16d89bb30648177bebda82b"
+    },
+    {
+      "path": "tools/data/quest_flag_predicates.json",
+      "bytes": 2049,
+      "sha256": "1c64e9a0b9ea1e29fa152773104d0420f912a333cda9898e51b71afbf631012c"
+    }
+  ],
+  "lineage": [
+    "Embedded typed catalog keeps nil UnresolvedRuntimeFlags and zero NotBeforeUnixSeconds defaults. validateQuestEligibility refuses runtimeID0 or>=8192, negative timestamps and recursive depth>8.",
+    "cloneQuestEligibility copies the unresolved slice; timestamp is copied by value with the enclosing struct.",
+    "Compiler eligibility(flag) chooses explicit predicates, persistent flags or progression rules; only no qualified alternatives plus allow_unknown produces unresolvedRuntimeFlags.",
+    "Unknown prerequisites are carried through source-only three-valued server policy; no automatic persisted native flag is invented.",
+    "Native flag435 time-rule substitution is a distinct namespace from native scalar435, whose source remains unknown in the accepted NativeValues008 Xander association."
+  ],
+  "existing_guard_evidence": {
+    "path": "equipment/quest-eligibility-combinators010/retained-guard-tests001.json",
+    "sha256": "56fde40366e9b64c511ce634f82567bd8652488102f7d9cd499025d9ea94b987",
+    "scope": "Existing exact-byte full006 selected passes verify unknown preservation/Boolean composition. No dedicated scheduled-time boundary execution is claimed."
+  },
+  "visual_state": "nativeN/current_run/assessment/claims/limits held; no UI or source-only result inheritance to six availability-policy leaves.",
+  "limits": [
+    "Current server-authoring prerequisites only; no native time-field, calendar-widget, runtime-flag meaning or unresolved flag producer acceptance.",
+    "No new policy, synthetic eligibility fixture, clock/flag mutation, Go test/build, native runtime or visual experiment.",
+    "All currently authored timestamps are historical thresholds; code inspection establishes comparison semantics, not an observed current UI boundary.",
+    "Unresolved list identities retain uncertainty; this contract does not make them false or grant completion/reward authority.",
+    "Parent/sibling fields, History/Offers/native scalar namespaces and six availability leaf obligations remain independent."
+  ]
+}

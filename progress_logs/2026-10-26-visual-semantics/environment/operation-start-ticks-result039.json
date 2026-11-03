@@ -1,0 +1,64 @@
+{
+  "id": "ENV-operation-start-tick-roles039",
+  "status": "proposal-only; no owner/ledger/master edit",
+  "rows": [
+    {
+      "case_id": "environment::ENV.FIELD.WorldResetState.StartTick",
+      "source_id": "sym_2a0d75f7178418640a10954b",
+      "owner_pointer": "/production_fields/39",
+      "proposed_status": "verified-observational",
+      "proposed_scope": "StartTick is the reset operation\u2019s sampled native simulation-counter origin. The reset updater samples0012fc8c into local+4 on entry, and its deadline/timeout consumers use that stored origin against the same counter. The genuine root246 wipe reports6996 throughout reset2/3/4/0 before responsive checkpoint reconstruction. This qualifies an operation-timestamp role, not an independently varied reset delay or per-tick pixel effect."
+    },
+    {
+      "case_id": "environment::ENV.FIELD.WorldSliceTransitionState.StartTick",
+      "source_id": "sym_72f3cbb2ae1eae58cb9c071c",
+      "owner_pointer": "/production_fields/45",
+      "proposed_status": "verified-observational",
+      "proposed_scope": "StartTick is the slice-transition operation\u2019s separately sampled native simulation-counter origin at local+10. The updater records it while accepting a new requested reference; complete HeroReturn203 transition feedback retains0 for the first observed1/2/3/0 cycle and235 for a later1/3/0 cycle before qualified movie playback. It is independent of reset StartTick, without a shared serial or precise visual timing claim."
+    }
+  ],
+  "new_runtime": false,
+  "new_visual_experiments": 0,
+  "native_source": "Six bounded pristine native ranges read/disassembled: entry stores, shared signed counter getter, real reset deadline and timeout consumers. Two separate required32-bit descriptor fields independently qualified.",
+  "source_hashes": {
+    "v2/internal/bap/world_load_state.go": "cb38276ba19bb151028f6a36492c65230bf5c796499ce92c2e892052ba273bc8"
+  },
+  "source_provenance": "Current Go codec is unchanged from root280 frozen-source qualification. Native source is from already-qualified c0961b92... ELF; no fresh whole-ELF or media hash.",
+  "retained_visible_endpoints": {
+    "reset": "Root246 untouched GUARDIAN DOWN\u2192DARKNESS CONSUMED YOU\u2192reconstructed Refinery, followed by new owned living player and actual input movement0.333m/native ticks8449\u21928463.",
+    "transition": "Root233/229 complete scene17 transition\u2192Current17\u2192authored movie, original20261030-initial-load016/cinematic203-playing016.png."
+  },
+  "limits": [
+    "Exact operation timestamp roles only, through native producer/consumer plus already-qualified reset/load endpoint association; no independent StartTick treatment or new live trial.",
+    "The counter is the signed value returned by0012fc8c\u2192002b9de8 from(*01ab6710)+c. No milliseconds, fixed30Hz, Unix time, S05 sample counter or received gameplay clock identity is promoted.",
+    "Reset phase1 is not observed in the retained feedback. Source establishes entry sampling; the exact first store and any pixel boundary are unobserved.",
+    "Reset and transition origins are stored independently. Equality is not an invariant, zero is a valid observed value, and the later transition omits phase2.",
+    "Reset deadline includes separate conversion/readiness gates and a typed parameter override; no measured reset duration, delay-unit, universal four-second rule or avatar spawn setter claim.",
+    "Original reset renderer corruption/LevelUp banner, rough recorder-wall mapping, player assistance/identity changes and responsive-new-owner limits remain. HeroReturn vector normalization/joint-stop history remains disclosed.",
+    "No compound-reference sibling, Unknown01/control byte, Epoch/Counter, timestamp rollover, alternate operation, enum value or broader visible semantics is inherited."
+  ],
+  "evidence": [
+    "environment/operation-start-ticks039/native-source039.json",
+    "environment/operation-start-ticks039/retained-ticks039.json",
+    "environment/world-reset-observation001.json",
+    "environment/world-reset-accepted001.json",
+    "infrastructure/world-reset001-completed-run-independent-review001.json",
+    "environment/world-slice-transition-root-existing-review028.json",
+    "infrastructure/cinematic028-lifecycle-existing-evidence-proposal001.json",
+    "notes/combat-checkpoint-protocol.md"
+  ],
+  "artifacts": {
+    "native-source039.json": {
+      "bytes": 12148,
+      "sha256": "f7c8b62c5d134c3cca963460100806737900abc859838f59353149abcd418d05"
+    },
+    "retained-ticks039.json": {
+      "bytes": 1989,
+      "sha256": "f4f2977de959e95e8e949e1480c96fb5242f9a78b4dfde14764dad605d736be0"
+    },
+    "source039.py": {
+      "bytes": 2682,
+      "sha256": "933cdb9011a024e6aeda2e7329d6f95cdd43fde6cfce129d67afaee1db027f43"
+    }
+  }
+}

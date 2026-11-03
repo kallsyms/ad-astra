@@ -1,0 +1,1380 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "canonical_domains": [
+    "environment",
+    "presentation",
+    "actors"
+  ],
+  "status": "proposed-source-only; root integration pending; no native/owner status changes",
+  "assignment": "inventory/identity-source-association-review-009.json",
+  "assignment_sha256": "127ad19aa13cc2a69361790cbb2d985dd01889864b7ce1ea4b087f01ea2daab2",
+  "source_id_count": 21,
+  "source_ids": [
+    "sym_95cbc02c3dd348ece9cbbd27",
+    "sym_df888966cb64e8320aac0655",
+    "sym_240a7cafb31bc4292801d97d",
+    "sym_58f4d79a5de4e72357d48104",
+    "sym_2e5c37387c872ef45bf532f0",
+    "sym_32c847de494caf0c703b87c2",
+    "sym_062324dc9236c4e681c69daa",
+    "sym_3e64402d2983844fb74b61e1",
+    "sym_edfc385f5db74426f900b5cc",
+    "sym_56c4ec1747ae4b19a24b9943",
+    "sym_1c4683eccd928ea35c18e499",
+    "sym_4122f1806dea5156770cf007",
+    "sym_792b814cc48fc37904c62f5a",
+    "sym_0c11898277014061805dbc07",
+    "sym_aa4cff437e284ba2d7ebea2b",
+    "sym_b7f347f29cffb4f3e11515f4",
+    "sym_aa60d47884ab9fd056909e1b",
+    "sym_98f85287394847a1d65bda62",
+    "sym_256b70bfa849b5e6f7900517",
+    "sym_8bbc33cabeb114cdbaea4e0a",
+    "sym_bbd5422aef78d3992552e161"
+  ],
+  "declaring_file_count": 5,
+  "consumer_group_count": 16,
+  "source_files": [
+    {
+      "file": "internal/bapwire/generated_profile.go",
+      "sha256": "7a979b4faea770a7b4823aa69802d2f48380900bf4f6fc4ac8ac8925a453e3b0",
+      "bytes": 4636,
+      "lines": 151,
+      "frozen_sha256": "7a979b4faea770a7b4823aa69802d2f48380900bf4f6fc4ac8ac8925a453e3b0",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/app/server.go",
+      "sha256": "1594b0a3734a65754871fe46ef7fab497c4f65df9ca0c258a694e41883f6248b",
+      "bytes": 15223,
+      "lines": 495,
+      "frozen_sha256": "1594b0a3734a65754871fe46ef7fab497c4f65df9ca0c258a694e41883f6248b",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/sensor_incident.go",
+      "sha256": "d422a69178862be27b1f48a9071b42edc2ebbf0fb71cb395b5e1c86f8df06b00",
+      "bytes": 4965,
+      "lines": 152,
+      "frozen_sha256": "d422a69178862be27b1f48a9071b42edc2ebbf0fb71cb395b5e1c86f8df06b00",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/server.go",
+      "sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8",
+      "bytes": 73918,
+      "lines": 2359,
+      "frozen_sha256": "652f4e67e8272882e7ff1860053aa90e4e12f877c0637455e3d9a23d467b105c",
+      "matches_frozen": false,
+      "head_sha256": "652f4e67e8272882e7ff1860053aa90e4e12f877c0637455e3d9a23d467b105c",
+      "changed_context": "Existing accepted0192 UseRewardPackage\u2192UseItem method/parser/key/log rename only; Session.sharedTowerName declaration and reviewed reservation path unchanged. Provenance equipment/0192-rename-provenance.json."
+    },
+    {
+      "file": "v2/internal/bap/tower_membership.go",
+      "sha256": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8",
+      "bytes": 4049,
+      "lines": 148,
+      "frozen_sha256": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/activity_availability.go",
+      "sha256": "b16ff52f7b39f2903a24a0605d38c0cd127be6fb1a007c85f268392fce930fe4",
+      "bytes": 1003,
+      "lines": 35,
+      "frozen_sha256": "b16ff52f7b39f2903a24a0605d38c0cd127be6fb1a007c85f268392fce930fe4",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/generated_responses.go",
+      "sha256": "a0c1912f68d0eef36c88e2d407f2f182c5187199b12ce2f5a147e09418b158f6",
+      "bytes": 2106,
+      "lines": 59,
+      "frozen_sha256": "a0c1912f68d0eef36c88e2d407f2f182c5187199b12ce2f5a147e09418b158f6",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/tower_instance.go",
+      "sha256": "09abc048953aa9ddf2f317fadf8f3c57e3637b3daeec6564ce53ed1328492be2",
+      "bytes": 14895,
+      "lines": 435,
+      "frozen_sha256": "09abc048953aa9ddf2f317fadf8f3c57e3637b3daeec6564ce53ed1328492be2",
+      "matches_frozen": true
+    },
+    {
+      "file": "internal/bapwire/director.go",
+      "sha256": "f3768558f9ecb4ab33f7796aa499439438c5b91933c468fff07b9923a157c534",
+      "bytes": 3538,
+      "lines": 133,
+      "frozen_sha256": "f3768558f9ecb4ab33f7796aa499439438c5b91933c468fff07b9923a157c534",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/selected_account_host_state.go",
+      "sha256": "d64226cbb06306ab994b71fc16dbb45706a5e8f4141e681141edc009b92aaa54",
+      "bytes": 7080,
+      "lines": 198,
+      "frozen_sha256": "d64226cbb06306ab994b71fc16dbb45706a5e8f4141e681141edc009b92aaa54",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/selected_account_join.go",
+      "sha256": "757fe5beaa4e81331891318578be073f4427f494048650c5ad79fab1ad5b82bb",
+      "bytes": 5429,
+      "lines": 178,
+      "frozen_sha256": "757fe5beaa4e81331891318578be073f4427f494048650c5ad79fab1ad5b82bb",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/selected_account_core.go",
+      "sha256": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b",
+      "bytes": 44809,
+      "lines": 1115,
+      "frozen_sha256": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/tower_shared_state.go",
+      "sha256": "7704e5ab90d21a640d6c0411e391e353b91e2e305ac8d83b0545a3c691270da7",
+      "bytes": 27409,
+      "lines": 862,
+      "frozen_sha256": "7704e5ab90d21a640d6c0411e391e353b91e2e305ac8d83b0545a3c691270da7",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/tower_reservation_release.go",
+      "sha256": "fe6b74332a960f9211f9736cec3b4b204bcd99622b52047e5fc64d4ca7268ac1",
+      "bytes": 3969,
+      "lines": 122,
+      "frozen_sha256": "fe6b74332a960f9211f9736cec3b4b204bcd99622b52047e5fc64d4ca7268ac1",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/mission_group_departure.go",
+      "sha256": "73867e043eae3721f80b89fb8c26327dafc808fda419b9869cedc6e2d9c1f604",
+      "bytes": 4316,
+      "lines": 130,
+      "frozen_sha256": "73867e043eae3721f80b89fb8c26327dafc808fda419b9869cedc6e2d9c1f604",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/activity_event_inputs.go",
+      "sha256": "937f39df3685631c543a607355184fdbe8ce642d5e22edfe0fdbfe8a56f3cc63",
+      "bytes": 12949,
+      "lines": 334,
+      "frozen_sha256": "937f39df3685631c543a607355184fdbe8ce642d5e22edfe0fdbfe8a56f3cc63",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/cinematic_lifecycle.go",
+      "sha256": "88ce0ba0a9a9a7a961f95bd69d9459f0b397d1a7c9ffa81c9a621f700b85e896",
+      "bytes": 1900,
+      "lines": 55,
+      "frozen_sha256": "88ce0ba0a9a9a7a961f95bd69d9459f0b397d1a7c9ffa81c9a621f700b85e896",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/world_load_state.go",
+      "sha256": "cb38276ba19bb151028f6a36492c65230bf5c796499ce92c2e892052ba273bc8",
+      "bytes": 4429,
+      "lines": 119,
+      "frozen_sha256": "cb38276ba19bb151028f6a36492c65230bf5c796499ce92c2e892052ba273bc8",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/bubble.go",
+      "sha256": "8864fc6930870db71e3e856569c237d50a9e4aed831161d4b6eece3bcf1ea6a5",
+      "bytes": 17669,
+      "lines": 589,
+      "frozen_sha256": "8864fc6930870db71e3e856569c237d50a9e4aed831161d4b6eece3bcf1ea6a5",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/activity_event_publication.go",
+      "sha256": "a8c10c1f7ad031508b0a8bff1071c626362c2cdbdcee39a7d7fded33fa7fb2ca",
+      "bytes": 3355,
+      "lines": 107,
+      "frozen_sha256": "a8c10c1f7ad031508b0a8bff1071c626362c2cdbdcee39a7d7fded33fa7fb2ca",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/tower_crossing.go",
+      "sha256": "f115e8b08ab57560c16e00328b4bda12540a1461b75fc2c29696f8f75230c0df",
+      "bytes": 7558,
+      "lines": 260,
+      "frozen_sha256": "f115e8b08ab57560c16e00328b4bda12540a1461b75fc2c29696f8f75230c0df",
+      "matches_frozen": true
+    }
+  ],
+  "frozen_baseline": {
+    "host": "epyc2",
+    "path": "/tmp/d1-visual-semantics-20261026/helmet-check-source",
+    "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "check": "Read-only21-file SHA comparison:20 exact current/frozen matches; BAP server contains existing accepted0192 rename with HEAD hash equal frozen. All5 current declaring hashes match assignment."
+  },
+  "existing_source_evidence": [
+    {
+      "artifact": "environment/source-association-001-review.json",
+      "reuse": "Exact activity availability Flag/From\u2192RuntimeUnlockFlag ID/status source context; no visual threshold result."
+    },
+    {
+      "artifact": "identity/source-association-001-evidence.json",
+      "reuse": "Distinct local/native identity and exact join-key child contexts only; no full membership/incident alias pass."
+    },
+    {
+      "artifact": "equipment/0192-rename-provenance.json",
+      "reuse": "Only preserve changed BAPserver current/frozen context; unrelated to membership naming."
+    }
+  ],
+  "context_evidence_without_alias_promotion": [
+    {
+      "artifact": "presentation/P06-shared-tower-fixture-qualification-001.json",
+      "role": "Two mapped participants/reciprocal bodies qualify that fixture only; no Config, arbitrary membership field, name or all group proof."
+    },
+    {
+      "artifact": "presentation/P06-name004-result.json",
+      "role": "ParticipationMember.DisplayName self-label negative remains scoped/inconclusive; not a reservation-name or peer widget pass."
+    },
+    {
+      "artifact": "presentation/P06-team004-result.json",
+      "role": "Separate ActivityPlayer Team contrast remains scoped/inconclusive; no SensorIncidentPlayer.Team alias by spelling."
+    }
+  ],
+  "accepted_output_aliases": [],
+  "groups": [
+    {
+      "id": "generated-source1-flags",
+      "source_ids": [
+        "sym_95cbc02c3dd348ece9cbbd27",
+        "sym_df888966cb64e8320aac0655"
+      ],
+      "symbols": [
+        "GeneratedSummaryState.UnlockFlags",
+        "RuntimeUnlockFlag.Status"
+      ],
+      "disposition": "source-only-bounded-native-flag-vector-and-biased-status",
+      "claim": "UnlockFlags is the counted native source1 flag vector used by both summary00cd and profile01f7. Current availability policy emits Status1 before its absolute From time and Status2 at/after it. The serializer writes ID biased0x8000 and Status+1 as2bits, accepting decoded statuses-1..2. Existing annotation identifies native status2 true; this source review does not name other raw states beyond the actual producer contexts.",
+      "source_refs": [
+        {
+          "file": "internal/bapwire/generated_profile.go",
+          "line": 10,
+          "end_line": 31,
+          "fact": "Exact vector/entry types, source1 consumer annotation and separate scalar type.",
+          "reviewed_current_sha256": "7a979b4faea770a7b4823aa69802d2f48380900bf4f6fc4ac8ac8925a453e3b0"
+        },
+        {
+          "file": "internal/bapwire/generated_profile.go",
+          "line": 47,
+          "end_line": 71,
+          "fact": "Bound50 count and exact ID/status encoding.",
+          "reviewed_current_sha256": "7a979b4faea770a7b4823aa69802d2f48380900bf4f6fc4ac8ac8925a453e3b0"
+        },
+        {
+          "file": "v2/internal/bap/activity_availability.go",
+          "line": 20,
+          "end_line": 35,
+          "fact": "Actual before/after service-time status producer.",
+          "reviewed_current_sha256": "b16ff52f7b39f2903a24a0605d38c0cd127be6fb1a007c85f268392fce930fe4"
+        },
+        {
+          "file": "v2/internal/bap/generated_responses.go",
+          "line": 14,
+          "end_line": 21,
+          "fact": "Flags and scalar37 are separate children.",
+          "reviewed_current_sha256": "a0c1912f68d0eef36c88e2d407f2f182c5187199b12ce2f5a147e09418b158f6"
+        },
+        {
+          "file": "v2/internal/bap/generated_responses.go",
+          "line": 31,
+          "end_line": 47,
+          "fact": "Both summary/profile operations use the same state writer.",
+          "reviewed_current_sha256": "a0c1912f68d0eef36c88e2d407f2f182c5187199b12ce2f5a147e09418b158f6"
+        }
+      ],
+      "target_cases": [
+        "environment::ENV.FIELD.GeneratedSummaryState.UnlockFlags",
+        "environment::ENV.FIELD.RuntimeUnlockFlag.Status"
+      ],
+      "limits": "Keep canonical environment field cases pending/scoped as previously recorded. No Director threshold visual contrast, character-history true3/legacy7 alias, all flag statuses or generated scalar37 meaning promotion.",
+      "prior_source_evidence": "environment/source-association-001-review.json",
+      "values": [
+        {
+          "decoded": -1,
+          "wire": 0,
+          "role": "codec-valid raw status; no current availability producer meaning established here"
+        },
+        {
+          "decoded": 0,
+          "wire": 1,
+          "role": "codec-valid raw status; no current availability producer meaning established here"
+        },
+        {
+          "decoded": 1,
+          "wire": 2,
+          "role": "current service policy before From; not silently native character-history false1"
+        },
+        {
+          "decoded": 2,
+          "wire": 3,
+          "role": "current policy at/after From; existing native annotation true2"
+        }
+      ],
+      "target_cases_by_symbol": {
+        "GeneratedSummaryState.UnlockFlags": [
+          "environment::ENV.FIELD.GeneratedSummaryState.UnlockFlags"
+        ],
+        "RuntimeUnlockFlag.Status": [
+          "environment::ENV.FIELD.RuntimeUnlockFlag.Status"
+        ]
+      },
+      "target_case_scope": "Exact per-symbol list only. Separate named enum values/field/container cases are not cross aliases; these preserve own pending obligations."
+    },
+    {
+      "id": "shared-tower-config",
+      "source_ids": [
+        "sym_240a7cafb31bc4292801d97d"
+      ],
+      "symbols": [
+        "Config.SharedTower"
+      ],
+      "disposition": "source-only-server-routing-option-with-no-native-alias",
+      "claim": "App Config.SharedTower is forwarded unchanged into bap.Server.SharedTower and gates shared Director/reservation/world routing. It is a server option with indirect effects through the typed paths below, not a serialized native boolean or a shortcut alias to a shared-Tower visual pass.",
+      "source_refs": [
+        {
+          "file": "v2/internal/app/server.go",
+          "line": 288,
+          "end_line": 303,
+          "fact": "Exact config\u2192BAP server option wiring.",
+          "reviewed_current_sha256": "1594b0a3734a65754871fe46ef7fab497c4f65df9ca0c258a694e41883f6248b"
+        },
+        {
+          "file": "v2/internal/bap/tower_instance.go",
+          "line": 94,
+          "end_line": 97,
+          "fact": "Director sharing gate.",
+          "reviewed_current_sha256": "09abc048953aa9ddf2f317fadf8f3c57e3637b3daeec6564ce53ed1328492be2"
+        },
+        {
+          "file": "v2/internal/bap/tower_instance.go",
+          "line": 189,
+          "end_line": 193,
+          "fact": "Shared stream binding gate.",
+          "reviewed_current_sha256": "09abc048953aa9ddf2f317fadf8f3c57e3637b3daeec6564ce53ed1328492be2"
+        }
+      ],
+      "target_cases": [],
+      "limits": "Source behavior/config role only. Existing native membership/name/mask child obligations remain independent; no all-membership or two-client configuration pass.",
+      "target_cases_by_symbol": {
+        "Config.SharedTower": []
+      },
+      "target_case_scope": "Exact per-symbol list only. Separate named enum values/field/container cases are not cross aliases; these preserve own pending obligations."
+    },
+    {
+      "id": "incident-subject-domain-and-key",
+      "source_ids": [
+        "sym_58f4d79a5de4e72357d48104",
+        "sym_2e5c37387c872ef45bf532f0"
+      ],
+      "symbols": [
+        "IncidentSubject.Kind",
+        "IncidentSubject.Key"
+      ],
+      "disposition": "source-only-domain-qualified-native-subject",
+      "claim": "Kind is a3-bit biased native domain selector(-1..6); Key is its unshifted u64 identity. Incoming player-owned sensor contexts require Kind1 and subject key equal to the expected character; Player.CharacterKey must also match. Server activity events separately use the retained domain2 selector, so the generic subject Key is not globally a character key.",
+      "source_refs": [
+        {
+          "file": "v2/internal/bap/sensor_incident.go",
+          "line": 8,
+          "end_line": 19,
+          "fact": "Typed native subject/header.",
+          "reviewed_current_sha256": "d422a69178862be27b1f48a9071b42edc2ebbf0fb71cb395b5e1c86f8df06b00"
+        },
+        {
+          "file": "v2/internal/bap/sensor_incident.go",
+          "line": 89,
+          "end_line": 91,
+          "fact": "Exact kind/key decode.",
+          "reviewed_current_sha256": "d422a69178862be27b1f48a9071b42edc2ebbf0fb71cb395b5e1c86f8df06b00"
+        },
+        {
+          "file": "v2/internal/bap/sensor_incident.go",
+          "line": 105,
+          "end_line": 113,
+          "fact": "Exact bounded biased kind and u64 writer.",
+          "reviewed_current_sha256": "d422a69178862be27b1f48a9071b42edc2ebbf0fb71cb395b5e1c86f8df06b00"
+        },
+        {
+          "file": "v2/internal/bap/sensor_incident.go",
+          "line": 150,
+          "end_line": 152,
+          "fact": "Kind1 plus both identity checks for owned sensor event.",
+          "reviewed_current_sha256": "d422a69178862be27b1f48a9071b42edc2ebbf0fb71cb395b5e1c86f8df06b00"
+        },
+        {
+          "file": "v2/internal/bap/activity_event_publication.go",
+          "line": 60,
+          "end_line": 74,
+          "fact": "Separate server event domain2 header context.",
+          "reviewed_current_sha256": "a8c10c1f7ad031508b0a8bff1071c626362c2cdbdcee39a7d7fded33fa7fb2ca"
+        }
+      ],
+      "target_cases": [
+        "actors::go.bap.IncidentSubject.Kind",
+        "actors::go.bap.IncidentSubject.Key"
+      ],
+      "limits": "Own native field cases remain pending/context-qualified. No other domain label, account/item namespace, arbitrary raw-kind sweep or full sensor authorization/mission proof.",
+      "known_domain_contexts": [
+        {
+          "value": 1,
+          "role": "owned character sensor context predicate"
+        },
+        {
+          "value": 2,
+          "role": "server activity event selector; exact native domain meaning remains separate/unresolved"
+        }
+      ],
+      "target_cases_by_symbol": {
+        "IncidentSubject.Kind": [
+          "actors::go.bap.IncidentSubject.Kind"
+        ],
+        "IncidentSubject.Key": [
+          "actors::go.bap.IncidentSubject.Key"
+        ]
+      },
+      "target_case_scope": "Exact per-symbol list only. Separate named enum values/field/container cases are not cross aliases; these preserve own pending obligations."
+    },
+    {
+      "id": "incident-producer-serial",
+      "source_ids": [
+        "sym_32c847de494caf0c703b87c2"
+      ],
+      "symbols": [
+        "SensorIncidentHeader.Serial"
+      ],
+      "disposition": "source-only-producer-event-lifetime-serial",
+      "claim": "Serial is an unbiassed32-bit event-producer serial, separate from sensor/world clocks and membership revision. The server event producer seeds its own admitted lifetime once, retains pending event serials on retries and increments for new events. Cinematic feedback applies wrap-aware relative ordering within its own movie/character context.",
+      "source_refs": [
+        {
+          "file": "v2/internal/bap/sensor_incident.go",
+          "line": 15,
+          "end_line": 19,
+          "fact": "Producer serial distinct from sensor clock.",
+          "reviewed_current_sha256": "d422a69178862be27b1f48a9071b42edc2ebbf0fb71cb395b5e1c86f8df06b00"
+        },
+        {
+          "file": "v2/internal/bap/sensor_incident.go",
+          "line": 89,
+          "end_line": 91,
+          "fact": "Read exactu32.",
+          "reviewed_current_sha256": "d422a69178862be27b1f48a9071b42edc2ebbf0fb71cb395b5e1c86f8df06b00"
+        },
+        {
+          "file": "v2/internal/bap/sensor_incident.go",
+          "line": 109,
+          "end_line": 112,
+          "fact": "Write exactu32.",
+          "reviewed_current_sha256": "d422a69178862be27b1f48a9071b42edc2ebbf0fb71cb395b5e1c86f8df06b00"
+        },
+        {
+          "file": "v2/internal/bap/activity_event_publication.go",
+          "line": 40,
+          "end_line": 83,
+          "fact": "Per-lifetime seed, retained pending event and increment.",
+          "reviewed_current_sha256": "a8c10c1f7ad031508b0a8bff1071c626362c2cdbdcee39a7d7fded33fa7fb2ca"
+        },
+        {
+          "file": "v2/internal/bap/cinematic_lifecycle.go",
+          "line": 13,
+          "end_line": 21,
+          "fact": "Ownership/movie scope and relative serial guard.",
+          "reviewed_current_sha256": "88ce0ba0a9a9a7a961f95bd69d9459f0b397d1a7c9ffa81c9a621f700b85e896"
+        }
+      ],
+      "target_cases": [
+        "actors::go.bap.SensorIncidentHeader.Serial"
+      ],
+      "limits": "Source serial/lifetime semantics only, not elapsed time/global monotonic counter, all incident replay policy or native visible timing proof.",
+      "target_cases_by_symbol": {
+        "SensorIncidentHeader.Serial": [
+          "actors::go.bap.SensorIncidentHeader.Serial"
+        ]
+      },
+      "target_case_scope": "Exact per-symbol list only. Separate named enum values/field/container cases are not cross aliases; these preserve own pending obligations."
+    },
+    {
+      "id": "incident-player-character",
+      "source_ids": [
+        "sym_062324dc9236c4e681c69daa"
+      ],
+      "symbols": [
+        "SensorIncidentPlayer.CharacterKey"
+      ],
+      "disposition": "source-only-admitted-character-key-forwarding",
+      "claim": "Player.CharacterKey is the native character key repeated in the incident context. Incoming owned sensor events require it equal to the expected character and subject key. Server activity-player construction sets it from the exact admitted SelectedAccountJoinIdentity.CharacterKey after matching current membership identity.",
+      "source_refs": [
+        {
+          "file": "v2/internal/bap/sensor_incident.go",
+          "line": 94,
+          "end_line": 103,
+          "fact": "Native player child key decode distinct from team/unknowns.",
+          "reviewed_current_sha256": "d422a69178862be27b1f48a9071b42edc2ebbf0fb71cb395b5e1c86f8df06b00"
+        },
+        {
+          "file": "v2/internal/bap/sensor_incident.go",
+          "line": 116,
+          "end_line": 126,
+          "fact": "Native key write without local SQL ID conversion.",
+          "reviewed_current_sha256": "d422a69178862be27b1f48a9071b42edc2ebbf0fb71cb395b5e1c86f8df06b00"
+        },
+        {
+          "file": "v2/internal/bap/sensor_incident.go",
+          "line": 150,
+          "end_line": 152,
+          "fact": "Incoming double-key ownership predicate.",
+          "reviewed_current_sha256": "d422a69178862be27b1f48a9071b42edc2ebbf0fb71cb395b5e1c86f8df06b00"
+        },
+        {
+          "file": "v2/internal/bap/activity_event_inputs.go",
+          "line": 196,
+          "end_line": 210,
+          "fact": "Validate admitted identity against current membership.",
+          "reviewed_current_sha256": "937f39df3685631c543a607355184fdbe8ce642d5e22edfe0fdbfe8a56f3cc63"
+        },
+        {
+          "file": "v2/internal/bap/activity_event_inputs.go",
+          "line": 238,
+          "end_line": 241,
+          "fact": "Set player key from native admitted character.",
+          "reviewed_current_sha256": "937f39df3685631c543a607355184fdbe8ce642d5e22edfe0fdbfe8a56f3cc63"
+        }
+      ],
+      "target_cases": [
+        "actors::go.bap.SensorIncidentPlayer.CharacterKey"
+      ],
+      "limits": "Exact source identity binding only, no blanket incoming/outgoing incident policy or native sensor/mission visual effect. Kept own pending incident case rather than importing all lifecycle-key passes.",
+      "target_cases_by_symbol": {
+        "SensorIncidentPlayer.CharacterKey": [
+          "actors::go.bap.SensorIncidentPlayer.CharacterKey"
+        ]
+      },
+      "target_case_scope": "Exact per-symbol list only. Separate named enum values/field/container cases are not cross aliases; these preserve own pending obligations."
+    },
+    {
+      "id": "incident-player-team",
+      "source_ids": [
+        "sym_3e64402d2983844fb74b61e1"
+      ],
+      "symbols": [
+        "SensorIncidentPlayer.Team"
+      ],
+      "disposition": "source-only-native-team-number-with-distinct-consumer-gap",
+      "claim": "Team is decoded from6bits minus3 and written as Team+3 over-3..60. Current server activity-player construction copies the matching retained mission player Team. The owned sensor predicate does not use Team, and no source proof here identifies its final widget/affinity meaning.",
+      "source_refs": [
+        {
+          "file": "v2/internal/bap/sensor_incident.go",
+          "line": 94,
+          "end_line": 103,
+          "fact": "Separate native team number and unknown fields.",
+          "reviewed_current_sha256": "d422a69178862be27b1f48a9071b42edc2ebbf0fb71cb395b5e1c86f8df06b00"
+        },
+        {
+          "file": "v2/internal/bap/sensor_incident.go",
+          "line": 115,
+          "end_line": 126,
+          "fact": "Bounded6-bit biased team codec.",
+          "reviewed_current_sha256": "d422a69178862be27b1f48a9071b42edc2ebbf0fb71cb395b5e1c86f8df06b00"
+        },
+        {
+          "file": "v2/internal/bap/activity_event_inputs.go",
+          "line": 212,
+          "end_line": 224,
+          "fact": "Exact retained player\u2192incident Team copy.",
+          "reviewed_current_sha256": "937f39df3685631c543a607355184fdbe8ce642d5e22edfe0fdbfe8a56f3cc63"
+        }
+      ],
+      "target_cases": [
+        "actors::go.bap.SensorIncidentPlayer.Team"
+      ],
+      "limits": "Real own native Team case remains pending. Do not reuse ActivityPlayer/ParticipationMember/PlayerSensorState HUD team evidence by spelling or shared numeric values; no enum sweep without consumer oracle.",
+      "target_cases_by_symbol": {
+        "SensorIncidentPlayer.Team": [
+          "actors::go.bap.SensorIncidentPlayer.Team"
+        ]
+      },
+      "target_case_scope": "Exact per-symbol list only. Separate named enum values/field/container cases are not cross aliases; these preserve own pending obligations."
+    },
+    {
+      "id": "reservation-peer-name-buffer",
+      "source_ids": [
+        "sym_edfc385f5db74426f900b5cc"
+      ],
+      "symbols": [
+        "Session.sharedTowerName"
+      ],
+      "disposition": "source-only-exact-reservation-peer-name-forwarding",
+      "claim": "sharedTowerName takes Director peer-setup PeerName, or authenticated localOnlineName when authentication is required. The reservation paths pass the host's stored string unchanged to BuildPeerDirectorStatus, which builds DirectorPeer.Name; that codec writes raw string bytes in reservation peer protobuf field2. It is a distinct buffer/path from the raw128-byte HostTag and from participation/compact/profile display names.",
+      "source_refs": [
+        {
+          "file": "v2/internal/bap/server.go",
+          "line": 106,
+          "end_line": 114,
+          "fact": "Separate session state declaration.",
+          "reviewed_current_sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8"
+        },
+        {
+          "file": "v2/internal/bap/tower_instance.go",
+          "line": 116,
+          "end_line": 122,
+          "fact": "Setup/authenticated name source.",
+          "reviewed_current_sha256": "09abc048953aa9ddf2f317fadf8f3c57e3637b3daeec6564ce53ed1328492be2"
+        },
+        {
+          "file": "v2/internal/bap/tower_instance.go",
+          "line": 126,
+          "end_line": 158,
+          "fact": "Actual existing/new peer reservation readers and nonempty guard.",
+          "reviewed_current_sha256": "09abc048953aa9ddf2f317fadf8f3c57e3637b3daeec6564ce53ed1328492be2"
+        },
+        {
+          "file": "v2/internal/bap/tower_instance.go",
+          "line": 173,
+          "end_line": 186,
+          "fact": "Forward exact string into typed DirectorPeer.Name.",
+          "reviewed_current_sha256": "09abc048953aa9ddf2f317fadf8f3c57e3637b3daeec6564ce53ed1328492be2"
+        },
+        {
+          "file": "internal/bapwire/director.go",
+          "line": 103,
+          "end_line": 118,
+          "fact": "Actual peer reservation field2 string-byte writer.",
+          "reviewed_current_sha256": "f3768558f9ecb4ab33f7796aa499439438c5b91933c468fff07b9923a157c534"
+        },
+        {
+          "file": "v2/internal/bap/selected_account_host_state.go",
+          "line": 26,
+          "end_line": 41,
+          "fact": "Distinct host-state raw HostTag copy path.",
+          "reviewed_current_sha256": "d64226cbb06306ab994b71fc16dbb45706a5e8f4141e681141edc009b92aaa54"
+        }
+      ],
+      "target_cases": [
+        "presentation::DirectorPeer.Name"
+      ],
+      "limits": "Valid exact producer\u2192packet name association only; DirectorPeer.Name native widget/identity effect remains pending. No self-label/ParticipationMember name, HostTag, peer-class, display-name or name-encoding/length extrapolation.",
+      "target_cases_by_symbol": {
+        "Session.sharedTowerName": [
+          "presentation::DirectorPeer.Name"
+        ]
+      },
+      "target_case_scope": "Exact per-symbol list only. Separate named enum values/field/container cases are not cross aliases; these preserve own pending obligations."
+    },
+    {
+      "id": "membership-disconnect-values-and-field",
+      "source_ids": [
+        "sym_56c4ec1747ae4b19a24b9943",
+        "sym_1c4683eccd928ea35c18e499",
+        "sym_0c11898277014061805dbc07"
+      ],
+      "symbols": [
+        ".towerDisconnectNone",
+        ".towerDisconnectRemoved",
+        "towerGroup.DisconnectReason"
+      ],
+      "disposition": "source-only-distinct-native-reason-values-and-presence",
+      "claim": "DisconnectReason is an optional native reason scalar encoded reason+1 in4bits. The individually named None0 is supplied for new/reusable slots, while Removed6 is supplied for departed group termination and is documented against the retained retail subtype6 observation. Omitted pointer and presentNone are different wire states; Removed does not assert a more specific native kick/transport-error subtype.",
+      "source_refs": [
+        {
+          "file": "v2/internal/bap/tower_membership.go",
+          "line": 3,
+          "end_line": 16,
+          "fact": "Individual named values and optional field.",
+          "reviewed_current_sha256": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8"
+        },
+        {
+          "file": "v2/internal/bap/tower_membership.go",
+          "line": 84,
+          "end_line": 91,
+          "fact": "Decode optional four-bit reason minus1.",
+          "reviewed_current_sha256": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8"
+        },
+        {
+          "file": "v2/internal/bap/tower_membership.go",
+          "line": 126,
+          "end_line": 131,
+          "fact": "Write optional reason+1.",
+          "reviewed_current_sha256": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8"
+        },
+        {
+          "file": "v2/internal/bap/selected_account_host_state.go",
+          "line": 122,
+          "end_line": 135,
+          "fact": "New group uses None.",
+          "reviewed_current_sha256": "d64226cbb06306ab994b71fc16dbb45706a5e8f4141e681141edc009b92aaa54"
+        },
+        {
+          "file": "v2/internal/bap/tower_reservation_release.go",
+          "line": 85,
+          "end_line": 88,
+          "fact": "Reusable slot uses presentNone.",
+          "reviewed_current_sha256": "fe6b74332a960f9211f9736cec3b4b204bcd99622b52047e5fc64d4ca7268ac1"
+        },
+        {
+          "file": "v2/internal/bap/mission_group_departure.go",
+          "line": 25,
+          "end_line": 37,
+          "fact": "Departure sets Removed separately from mask/authority updates.",
+          "reviewed_current_sha256": "73867e043eae3721f80b89fb8c26327dafc808fda419b9869cedc6e2d9c1f604"
+        },
+        {
+          "file": "v2/internal/bap/tower_shared_state.go",
+          "line": 395,
+          "end_line": 401,
+          "fact": "Shared departure emits Removed.",
+          "reviewed_current_sha256": "7704e5ab90d21a640d6c0411e391e353b91e2e305ac8d83b0545a3c691270da7"
+        }
+      ],
+      "target_cases": [
+        "presentation::towerDisconnectReason=0",
+        "presentation::towerDisconnectReason=6",
+        "presentation::towerGroup.DisconnectReason"
+      ],
+      "limits": "Own reason/field cases retain individual obligations; no fresh native subtype/widget/transport behavior acceptance or all membership visual pass.",
+      "values": [
+        {
+          "name": "towerDisconnectNone",
+          "value": 0,
+          "wire": 1,
+          "producer": "new/reusable slot"
+        },
+        {
+          "name": "towerDisconnectRemoved",
+          "value": 6,
+          "wire": 7,
+          "producer": "departure termination"
+        }
+      ],
+      "target_cases_by_symbol": {
+        ".towerDisconnectNone": [
+          "presentation::towerDisconnectReason=0"
+        ],
+        ".towerDisconnectRemoved": [
+          "presentation::towerDisconnectReason=6"
+        ],
+        "towerGroup.DisconnectReason": [
+          "presentation::towerGroup.DisconnectReason"
+        ]
+      },
+      "target_case_scope": "Exact per-symbol list only. Separate named enum values/field/container cases are not cross aliases; these preserve own pending obligations."
+    },
+    {
+      "id": "membership-group-identity",
+      "source_ids": [
+        "sym_4122f1806dea5156770cf007"
+      ],
+      "symbols": [
+        "towerGroup.Identity"
+      ],
+      "disposition": "supporting-native-identity-blob-with-distinct-children",
+      "claim": "Identity is a320-bit/40-byte80800c2d join identity. Source construction marshals HardwareID8, Unknown08 raw8, AccountKeyu64, CharacterKeyu64 and ConnectionIdentityu64 unchanged. Reservation matching uses the first32bytes while retaining the last8; source bytes are not a single public name/account/character string.",
+      "source_refs": [
+        {
+          "file": "v2/internal/bap/selected_account_join.go",
+          "line": 5,
+          "end_line": 12,
+          "fact": "Distinct typed native identity children.",
+          "reviewed_current_sha256": "757fe5beaa4e81331891318578be073f4427f494048650c5ad79fab1ad5b82bb"
+        },
+        {
+          "file": "v2/internal/bap/selected_account_join.go",
+          "line": 108,
+          "end_line": 119,
+          "fact": "Exact child read order.",
+          "reviewed_current_sha256": "757fe5beaa4e81331891318578be073f4427f494048650c5ad79fab1ad5b82bb"
+        },
+        {
+          "file": "v2/internal/bap/selected_account_join.go",
+          "line": 147,
+          "end_line": 157,
+          "fact": "Exact child writer.",
+          "reviewed_current_sha256": "757fe5beaa4e81331891318578be073f4427f494048650c5ad79fab1ad5b82bb"
+        },
+        {
+          "file": "v2/internal/bap/selected_account_host_state.go",
+          "line": 44,
+          "end_line": 56,
+          "fact": "Marshal/parse wrapper preserves same identity.",
+          "reviewed_current_sha256": "d64226cbb06306ab994b71fc16dbb45706a5e8f4141e681141edc009b92aaa54"
+        },
+        {
+          "file": "v2/internal/bap/selected_account_host_state.go",
+          "line": 122,
+          "end_line": 135,
+          "fact": "Group construction installs marshaled identity.",
+          "reviewed_current_sha256": "d64226cbb06306ab994b71fc16dbb45706a5e8f4141e681141edc009b92aaa54"
+        },
+        {
+          "file": "v2/internal/bap/tower_shared_state.go",
+          "line": 320,
+          "end_line": 345,
+          "fact": "Reservation40-byte identity/first32 match and copy.",
+          "reviewed_current_sha256": "7704e5ab90d21a640d6c0411e391e353b91e2e305ac8d83b0545a3c691270da7"
+        },
+        {
+          "file": "v2/internal/bap/tower_membership.go",
+          "line": 78,
+          "end_line": 81,
+          "fact": "Native group codec retains320bits.",
+          "reviewed_current_sha256": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8"
+        }
+      ],
+      "target_cases": [
+        "presentation::towerGroup.Identity"
+      ],
+      "limits": "Container preserves each identity/unknown/connection child obligation. No full blob/native membership pass from a verified character key, and no physical hardware-ID meaning inferred.",
+      "target_cases_by_symbol": {
+        "towerGroup.Identity": [
+          "presentation::towerGroup.Identity"
+        ]
+      },
+      "target_case_scope": "Exact per-symbol list only. Separate named enum values/field/container cases are not cross aliases; these preserve own pending obligations."
+    },
+    {
+      "id": "membership-group-authority",
+      "source_ids": [
+        "sym_792b814cc48fc37904c62f5a"
+      ],
+      "symbols": [
+        "towerGroup.Authority"
+      ],
+      "disposition": "supporting-typed-world-authority-child",
+      "claim": "Authority is an optional worldAuthority child read/written by the shared world-delta codec. Group construction derives its typed profile/world references, and sparse merge updates only provided subfields. It carries distinct identity/arrays/current/requested/state/load-reset children rather than a single ownership boolean.",
+      "source_refs": [
+        {
+          "file": "v2/internal/bap/tower_membership.go",
+          "line": 82,
+          "end_line": 86,
+          "fact": "Typed child decode.",
+          "reviewed_current_sha256": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8"
+        },
+        {
+          "file": "v2/internal/bap/tower_membership.go",
+          "line": 122,
+          "end_line": 126,
+          "fact": "Same typed child writer.",
+          "reviewed_current_sha256": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8"
+        },
+        {
+          "file": "v2/internal/bap/selected_account_host_state.go",
+          "line": 122,
+          "end_line": 135,
+          "fact": "Explicit empty current/requested and typed state/reset initialization.",
+          "reviewed_current_sha256": "d64226cbb06306ab994b71fc16dbb45706a5e8f4141e681141edc009b92aaa54"
+        },
+        {
+          "file": "v2/internal/bap/tower_shared_state.go",
+          "line": 22,
+          "end_line": 28,
+          "fact": "Sparse optional authority merge.",
+          "reviewed_current_sha256": "7704e5ab90d21a640d6c0411e391e353b91e2e305ac8d83b0545a3c691270da7"
+        },
+        {
+          "file": "v2/internal/bap/tower_shared_state.go",
+          "line": 46,
+          "end_line": 78,
+          "fact": "Retain distinct authority child fields.",
+          "reviewed_current_sha256": "7704e5ab90d21a640d6c0411e391e353b91e2e305ac8d83b0545a3c691270da7"
+        },
+        {
+          "file": "v2/internal/bap/tower_crossing.go",
+          "line": 40,
+          "end_line": 49,
+          "fact": "Actual authority update and separate member/load forwarding.",
+          "reviewed_current_sha256": "f115e8b08ab57560c16e00328b4bda12540a1461b75fc2c29696f8f75230c0df"
+        }
+      ],
+      "target_cases": [
+        "presentation::towerGroup.Authority"
+      ],
+      "limits": "Typed child obligations remain independent; no blanket world host/authority, all crossing/ownership or native body admission promotion.",
+      "target_cases_by_symbol": {
+        "towerGroup.Authority": [
+          "presentation::towerGroup.Authority"
+        ]
+      },
+      "target_case_scope": "Exact per-symbol list only. Separate named enum values/field/container cases are not cross aliases; these preserve own pending obligations."
+    },
+    {
+      "id": "membership-generation-and-revision",
+      "source_ids": [
+        "sym_aa4cff437e284ba2d7ebea2b",
+        "sym_b7f347f29cffb4f3e11515f4"
+      ],
+      "symbols": [
+        "towerMembership.Groups",
+        "towerMembership.Revision"
+      ],
+      "disposition": "source-only-distinct-membership-generation-and-revision",
+      "claim": "Groups is the membership+4 generation carried separately from Revision; it is not the fixed20 slot count or number of active members. Initial state uses1/1; publication increments revision, host promotion increments Groups, and reservation release compares its Generation plus observed Revision to current membership lifetime. Both serialize as distinctu32 values.",
+      "source_refs": [
+        {
+          "file": "v2/internal/bap/tower_membership.go",
+          "line": 71,
+          "end_line": 78,
+          "fact": "Decode distinctu32 revision/generation before fixed slots.",
+          "reviewed_current_sha256": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8"
+        },
+        {
+          "file": "v2/internal/bap/tower_membership.go",
+          "line": 111,
+          "end_line": 116,
+          "fact": "Encode both, no slot-length relation.",
+          "reviewed_current_sha256": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8"
+        },
+        {
+          "file": "v2/internal/bap/selected_account_core.go",
+          "line": 90,
+          "end_line": 104,
+          "fact": "Initial state fixed slots/members and separate1/1 scalars.",
+          "reviewed_current_sha256": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b"
+        },
+        {
+          "file": "v2/internal/bap/tower_shared_state.go",
+          "line": 405,
+          "end_line": 408,
+          "fact": "Host promotion increments Groups.",
+          "reviewed_current_sha256": "7704e5ab90d21a640d6c0411e391e353b91e2e305ac8d83b0545a3c691270da7"
+        },
+        {
+          "file": "v2/internal/bap/tower_shared_state.go",
+          "line": 510,
+          "end_line": 518,
+          "fact": "Actual outgoing revision increments independently; Groups retained.",
+          "reviewed_current_sha256": "7704e5ab90d21a640d6c0411e391e353b91e2e305ac8d83b0545a3c691270da7"
+        },
+        {
+          "file": "v2/internal/bap/tower_reservation_release.go",
+          "line": 9,
+          "end_line": 24,
+          "fact": "Native release lifetime labels/parser.",
+          "reviewed_current_sha256": "fe6b74332a960f9211f9736cec3b4b204bcd99622b52047e5fc64d4ca7268ac1"
+        },
+        {
+          "file": "v2/internal/bap/tower_reservation_release.go",
+          "line": 45,
+          "end_line": 64,
+          "fact": "Actual generation/revision guards against observed reservation lifetime.",
+          "reviewed_current_sha256": "fe6b74332a960f9211f9736cec3b4b204bcd99622b52047e5fc64d4ca7268ac1"
+        }
+      ],
+      "target_cases": [
+        "presentation::towerMembership.Groups",
+        "presentation::towerMembership.Revision"
+      ],
+      "limits": "Exact source lifetime meanings only; no native UI generation, all ordering/wrap/replay policy or reported C12\u2192server numeric comparison proof. Existing separate C12 revision source finding is not enlarged.",
+      "field_roles": {
+        "Groups": "membership generation/count scalar, not array length/member population",
+        "Revision": "independent membership publication revision"
+      },
+      "target_cases_by_symbol": {
+        "towerMembership.Groups": [
+          "presentation::towerMembership.Groups"
+        ],
+        "towerMembership.Revision": [
+          "presentation::towerMembership.Revision"
+        ]
+      },
+      "target_case_scope": "Exact per-symbol list only. Separate named enum values/field/container cases are not cross aliases; these preserve own pending obligations."
+    },
+    {
+      "id": "membership-fixed-slots",
+      "source_ids": [
+        "sym_aa60d47884ab9fd056909e1b"
+      ],
+      "symbols": [
+        "towerMembership.Slots"
+      ],
+      "disposition": "supporting-fixed-native-group-array",
+      "claim": "Slots is the fixed20 native group array. Codec iterates all20 entries with optional identity/authority/disconnect children; reservation and connection masks address those same positions. This container does not introduce a per-slot semantic case or turn any one group's proof into a full array pass.",
+      "source_refs": [
+        {
+          "file": "v2/internal/bap/tower_membership.go",
+          "line": 22,
+          "end_line": 28,
+          "fact": "Fixed array declaration distinct from Members/Counters.",
+          "reviewed_current_sha256": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8"
+        },
+        {
+          "file": "v2/internal/bap/tower_membership.go",
+          "line": 78,
+          "end_line": 92,
+          "fact": "Decode fixed slots with separate optional children.",
+          "reviewed_current_sha256": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8"
+        },
+        {
+          "file": "v2/internal/bap/tower_membership.go",
+          "line": 117,
+          "end_line": 132,
+          "fact": "Write fixed slots.",
+          "reviewed_current_sha256": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8"
+        },
+        {
+          "file": "v2/internal/bap/tower_shared_state.go",
+          "line": 307,
+          "end_line": 349,
+          "fact": "Actual position-based reservations preserve group children.",
+          "reviewed_current_sha256": "7704e5ab90d21a640d6c0411e391e353b91e2e305ac8d83b0545a3c691270da7"
+        }
+      ],
+      "target_cases": [
+        "presentation::towerMembership.Slots"
+      ],
+      "limits": "Preserve all child controls and source bounds; no all slot roles/membership capacity/UI population/peer admission pass.",
+      "target_cases_by_symbol": {
+        "towerMembership.Slots": [
+          "presentation::towerMembership.Slots"
+        ]
+      },
+      "target_case_scope": "Exact per-symbol list only. Separate named enum values/field/container cases are not cross aliases; these preserve own pending obligations."
+    },
+    {
+      "id": "membership-bubble-members",
+      "source_ids": [
+        "sym_98f85287394847a1d65bda62"
+      ],
+      "symbols": [
+        "towerMembership.Members"
+      ],
+      "disposition": "supporting-native-bubble-record-array",
+      "claim": "Members carries the forty native bubbleMember records, distinct from20 player-group slots. Each typed record has map index, group/owner/state/masks/name/other fields. Live membership merge replaces these only when provided; crossing reconciliation forwards current members and Load separately from group authority.",
+      "source_refs": [
+        {
+          "file": "v2/internal/bap/tower_membership.go",
+          "line": 92,
+          "end_line": 103,
+          "fact": "Present block decodes40 typed bubble members plus load/optional owner.",
+          "reviewed_current_sha256": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8"
+        },
+        {
+          "file": "v2/internal/bap/tower_membership.go",
+          "line": 132,
+          "end_line": 140,
+          "fact": "Actual typed member writer.",
+          "reviewed_current_sha256": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8"
+        },
+        {
+          "file": "v2/internal/bap/bubble.go",
+          "line": 133,
+          "end_line": 159,
+          "fact": "Distinct member children and counted raw Name bytes.",
+          "reviewed_current_sha256": "8864fc6930870db71e3e856569c237d50a9e4aed831161d4b6eece3bcf1ea6a5"
+        },
+        {
+          "file": "v2/internal/bap/tower_shared_state.go",
+          "line": 31,
+          "end_line": 37,
+          "fact": "Absent/present Members/Load/Owner merge distinctions.",
+          "reviewed_current_sha256": "7704e5ab90d21a640d6c0411e391e353b91e2e305ac8d83b0545a3c691270da7"
+        },
+        {
+          "file": "v2/internal/bap/tower_crossing.go",
+          "line": 40,
+          "end_line": 49,
+          "fact": "Current crossing member/load update.",
+          "reviewed_current_sha256": "f115e8b08ab57560c16e00328b4bda12540a1461b75fc2c29696f8f75230c0df"
+        }
+      ],
+      "target_cases": [
+        "presentation::towerMembership.Members"
+      ],
+      "limits": "Container retains all member child obligations; raw Name buffer is not DirectorPeer.Name/HostTag. Two visible bodies or a P07 sensorGROUP mask result is not a blanket member-array proof.",
+      "target_cases_by_symbol": {
+        "towerMembership.Members": [
+          "presentation::towerMembership.Members"
+        ]
+      },
+      "target_case_scope": "Exact per-symbol list only. Separate named enum values/field/container cases are not cross aliases; these preserve own pending obligations."
+    },
+    {
+      "id": "membership-load-tuple",
+      "source_ids": [
+        "sym_256b70bfa849b5e6f7900517"
+      ],
+      "symbols": [
+        "towerMembership.Load"
+      ],
+      "disposition": "supporting-exact-load-tuple-with-child-controls",
+      "claim": "Load is the fixed96-bit80800c93+80800bf9 tuple. Current initialization uses MembershipLoadState with a separate WorldLoadReference goal; the typed writer retains Epoch, Phase, Counter, GoalPhase and Goal independently. Sparse membership codec/merge retains the tuple with the present Members block.",
+      "source_refs": [
+        {
+          "file": "v2/internal/bap/tower_membership.go",
+          "line": 95,
+          "end_line": 99,
+          "fact": "Exact96-bit read after members.",
+          "reviewed_current_sha256": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8"
+        },
+        {
+          "file": "v2/internal/bap/tower_membership.go",
+          "line": 133,
+          "end_line": 140,
+          "fact": "Exact96-bit write.",
+          "reviewed_current_sha256": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8"
+        },
+        {
+          "file": "v2/internal/bap/selected_account_core.go",
+          "line": 90,
+          "end_line": 93,
+          "fact": "Typed initial goal=-1/empty definition, not opaque replay.",
+          "reviewed_current_sha256": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b"
+        },
+        {
+          "file": "v2/internal/bap/world_load_state.go",
+          "line": 89,
+          "end_line": 109,
+          "fact": "Actual independent load/goal tuple fields and serializer.",
+          "reviewed_current_sha256": "cb38276ba19bb151028f6a36492c65230bf5c796499ce92c2e892052ba273bc8"
+        }
+      ],
+      "target_cases": [
+        "presentation::towerMembership.Load"
+      ],
+      "limits": "Own tuple case/real child controls remain distinct, not all load/phase/transition/native activity readiness proof; no clock/sequence/unit inference from Counter alone.",
+      "target_cases_by_symbol": {
+        "towerMembership.Load": [
+          "presentation::towerMembership.Load"
+        ]
+      },
+      "target_case_scope": "Exact per-symbol list only. Separate named enum values/field/container cases are not cross aliases; these preserve own pending obligations."
+    },
+    {
+      "id": "membership-owner-bytes",
+      "source_ids": [
+        "sym_8bbc33cabeb114cdbaea4e0a"
+      ],
+      "symbols": [
+        "towerMembership.Owner"
+      ],
+      "disposition": "source-only-eight-byte-current-host-identity",
+      "claim": "Owner is an optional64-bit raw buffer copied initially from join.Identity.HardwareID and on host promotion from the new host group's first8 identity bytes. It is different from local SQL owner IDs, native account/character keys, peer-name strings and HostTag; the source label HardwareID is not an independent physical-device identity proof.",
+      "source_refs": [
+        {
+          "file": "v2/internal/bap/selected_account_core.go",
+          "line": 90,
+          "end_line": 93,
+          "fact": "Initial owner raw8-byte source.",
+          "reviewed_current_sha256": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b"
+        },
+        {
+          "file": "v2/internal/bap/tower_shared_state.go",
+          "line": 405,
+          "end_line": 408,
+          "fact": "Promotion chooses new host first8 identity bytes.",
+          "reviewed_current_sha256": "7704e5ab90d21a640d6c0411e391e353b91e2e305ac8d83b0545a3c691270da7"
+        },
+        {
+          "file": "v2/internal/bap/tower_membership.go",
+          "line": 97,
+          "end_line": 101,
+          "fact": "Optional owner raw64 decode.",
+          "reviewed_current_sha256": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8"
+        },
+        {
+          "file": "v2/internal/bap/tower_membership.go",
+          "line": 136,
+          "end_line": 140,
+          "fact": "Optional owner raw64 write.",
+          "reviewed_current_sha256": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8"
+        }
+      ],
+      "target_cases": [
+        "presentation::towerMembership.Owner"
+      ],
+      "limits": "Exact current-host buffer forwarding only; no physical device meaning, all host-election policy, ownership/native avatar/controller visual promotion.",
+      "target_cases_by_symbol": {
+        "towerMembership.Owner": [
+          "presentation::towerMembership.Owner"
+        ]
+      },
+      "target_case_scope": "Exact per-symbol list only. Separate named enum values/field/container cases are not cross aliases; these preserve own pending obligations."
+    },
+    {
+      "id": "membership-three-masks",
+      "source_ids": [
+        "sym_bbd5422aef78d3992552e161"
+      ],
+      "symbols": [
+        "towerMembership.Counters"
+      ],
+      "disposition": "source-only-distinct-connected-reserved-recipient-masks",
+      "claim": "Counters contains three independent optional20-bit masks addressing group slots: current code uses connected, reserved and entity-replication recipients. Initial state is1/1/0; reservation changes mask1, join changes mask0, and recipients are enabled only for connected slots with current/requested bubble reference. These are masks rather than counts, and recipient state is not simulation ownership.",
+      "source_refs": [
+        {
+          "file": "v2/internal/bap/tower_membership.go",
+          "line": 28,
+          "end_line": 59,
+          "fact": "Actual recipient latch/source-scope behavior over connected mask and group authority.",
+          "reviewed_current_sha256": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8"
+        },
+        {
+          "file": "v2/internal/bap/tower_membership.go",
+          "line": 103,
+          "end_line": 109,
+          "fact": "Read each optional20-bit mask.",
+          "reviewed_current_sha256": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8"
+        },
+        {
+          "file": "v2/internal/bap/tower_membership.go",
+          "line": 141,
+          "end_line": 146,
+          "fact": "Write masks with independent presence.",
+          "reviewed_current_sha256": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8"
+        },
+        {
+          "file": "v2/internal/bap/selected_account_core.go",
+          "line": 101,
+          "end_line": 104,
+          "fact": "Distinct initial1/1/0 values.",
+          "reviewed_current_sha256": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b"
+        },
+        {
+          "file": "v2/internal/bap/tower_shared_state.go",
+          "line": 307,
+          "end_line": 349,
+          "fact": "Reservation uses mask1.",
+          "reviewed_current_sha256": "7704e5ab90d21a640d6c0411e391e353b91e2e305ac8d83b0545a3c691270da7"
+        },
+        {
+          "file": "v2/internal/bap/tower_shared_state.go",
+          "line": 624,
+          "end_line": 635,
+          "fact": "Connected and reserved bits updated independently.",
+          "reviewed_current_sha256": "7704e5ab90d21a640d6c0411e391e353b91e2e305ac8d83b0545a3c691270da7"
+        },
+        {
+          "file": "v2/internal/bap/tower_shared_state.go",
+          "line": 510,
+          "end_line": 522,
+          "fact": "Current recipient mask is appended only when enableRequestedRecipients changes it.",
+          "reviewed_current_sha256": "7704e5ab90d21a640d6c0411e391e353b91e2e305ac8d83b0545a3c691270da7"
+        }
+      ],
+      "target_cases": [
+        "presentation::towerMembership.Counters"
+      ],
+      "limits": "Own indexed mask obligations retained. No P07 sensorGROUP/F12/HUD audience alias by common mask shape, no all three mask/native visibility or membership-policy pass.",
+      "elements": [
+        {
+          "index": 0,
+          "source_role": "connected group positions"
+        },
+        {
+          "index": 1,
+          "source_role": "reserved group positions"
+        },
+        {
+          "index": 2,
+          "source_role": "entity-replication recipient positions; separate from simulation ownership"
+        }
+      ],
+      "target_cases_by_symbol": {
+        "towerMembership.Counters": [
+          "presentation::towerMembership.Counters"
+        ]
+      },
+      "target_case_scope": "Exact per-symbol list only. Separate named enum values/field/container cases are not cross aliases; these preserve own pending obligations."
+    }
+  ],
+  "common_shared_membership_publication": {
+    "refs": [
+      {
+        "file": "v2/internal/bap/tower_shared_state.go",
+        "line": 510,
+        "end_line": 522,
+        "fact": "Publication chooses current revision/generation and recipient state.",
+        "reviewed_current_sha256": "7704e5ab90d21a640d6c0411e391e353b91e2e305ac8d83b0545a3c691270da7"
+      },
+      {
+        "file": "v2/internal/bap/tower_shared_state.go",
+        "line": 527,
+        "end_line": 550,
+        "fact": "Actual marshal\u2192SAReplicateMembership body for each owned stream.",
+        "reviewed_current_sha256": "7704e5ab90d21a640d6c0411e391e353b91e2e305ac8d83b0545a3c691270da7"
+      }
+    ],
+    "limit": "Source transport witness only; none of the own pending membership cases inherit a visual pass from this common publisher."
+  },
+  "retained_distinct_or_unqualified_roles": [
+    "Source1 generated flag Status uses decoded-1..2\u2192wire0..3; current producer1/2 and existing native true2 annotation. Character-history true3/legacy7 and generated scalar37 stay separate.",
+    "UnlockFlags bounded vector and individual Status cases remain canonical environment cases; no unqualified-raw-state meaning or Director threshold visual promotion.",
+    "Config.SharedTower is server routing only and has empty native alias targets. Indirect actual child paths remain in scope.",
+    "Sensor subject Kind1/key and repeated player key jointly scope owned incoming reports. Generic subject Key is domain-qualified; server activity domain2 is not silently renamed character.",
+    "Serial is producer/lifetime event ordering, not elapsed clock, ResourceRevision or global sensor time. Team has exact codec/producer but final native UI/affinity consumer remains unqualified.",
+    "Session.sharedTowerName actually forwards into reservation DirectorPeer.Name protobuf field2. HostTag raw128, client profile tag, participation name and bubbleMember.Name buffers are distinct.",
+    "DisconnectNone0/presentwire1 and Removed6/wire7 are individual values; omitted reason pointer differs from presentNone. No specific kick/transport error meaning inferred.",
+    "Group Identity320bits retains HardwareID8/Unknown08 raw8/account/character/connection children; no full blob pass from a key leaf. Authority is typed world-delta child with all controls preserved.",
+    "Membership Groups/generation and Revision are independentu32 lifetime values, not20-slot or40-record population counts. Source naming remains current; no rename/complete native lifetime policy claim.",
+    "Slots20 and bubble Members40 carry different typed objects. Load96bits contains independent epoch/phase/counter/goal fields; Owner is raw8 host identity, not name/account key.",
+    "Counters are three independent optional20-bit connected/reserved/recipient masks, not numeric counts or simulation ownership; P07 sensorGROUP/F12/HUD masks are not aliases by shape.",
+    "Own pending field/enum cases are targets to preserve obligations, not accepted native alias evidence. Only sharedTowerName's exact string forwarding binds to existing pending DirectorPeer.Name.",
+    "No per-slot replay, whole Tower/mission/peer membership pass, all policy branches or source-string-to-widget assertion."
+  ],
+  "followup_oracle": {
+    "source_mapping_complete": "This is the final assigned membership/profile/incident tail; no further wrappers invented.",
+    "strongest_concrete_unresolved_reader": "DirectorPeer.Name reservation protobuf field2 now has an exact source producer/byte writer. A native decoder\u2192stored name\u2192actual peer/search widget consumer is still missing; prior self-label evidence is not that oracle.",
+    "other_pending_limits": "IncidentPlayer.Team, own membership masks/generation/disconnect and generated raw flags retain separate consumer/visual gates. Existing identity FeatureIndex/Personality/material gaps remain explicit; no guessed value trial is released.",
+    "runtime": "No emulator/DB/native write or new Ghidra/package query; any next native contrast requires a sensitive consumer/fixture plan."
+  },
+  "global_limits": [
+    "Exactly21 assigned original source IDs; all assigned canonical case/family bindings preserved. Only identity sidecars are authored.",
+    "Pure server option has empty native alias targets. Native wrappers/controls retain own pending cases without borrowing an all-membership visual result.",
+    "Exact unchanged packet forwarding is source-qualified; distinct name/identity/flag/mask/clock/enum contexts remain separate.",
+    "No source/owner/root status changes, new runtime/tests/build/native RE or package extraction. Existing visual media not rereviewed.",
+    "No all business-policy branch/content/per-slot trial expansion."
+  ],
+  "existing_artifact_hashes": [
+    {
+      "artifact": "environment/source-association-001-review.json",
+      "sha256": "37a3a7fe26d38313c6d5c48c8253120d7f386ff9127de3ba4e5605fcf5a471e7",
+      "bytes": 20027
+    },
+    {
+      "artifact": "equipment/0192-rename-provenance.json",
+      "sha256": "7802246d02bc911c4f3a8300a8a721f476f55a1eca122c8c277cd28bd5ef24ea",
+      "bytes": 15246
+    },
+    {
+      "artifact": "identity/source-association-001-evidence.json",
+      "sha256": "5408c112e554b76b4846372bd7827a3ef7f61526bdea30611915c38ed698d018",
+      "bytes": 46858
+    },
+    {
+      "artifact": "presentation/P06-shared-tower-fixture-qualification-001.json",
+      "sha256": "83290084e0d3d612f3f0655b3ef368cfedece10c127511bd6b446bc72c3dae99",
+      "bytes": 7719
+    },
+    {
+      "artifact": "presentation/P06-name004-result.json",
+      "sha256": "186f868e6b50c905fe4f7e2b64497877c159d742901e0c91e91d7552c0747dfb",
+      "bytes": 4691
+    },
+    {
+      "artifact": "presentation/P06-team004-result.json",
+      "sha256": "b90baec37bdd68ac2fa6f8139e8bc48fc830d73faad7236cebc3c5d68df519e5",
+      "bytes": 4992
+    }
+  ],
+  "validation": {
+    "expected_unique_ids": 21,
+    "consumer_groups": 16,
+    "current_frozen_source_hashes": 21,
+    "source_refs_line_bounds_checked": true,
+    "native_status_changes": 0,
+    "cited_refs": 85,
+    "artifact_hashes_checked": 6,
+    "assigned_case_family_bindings_preserved": true,
+    "per_field_and_enum_targets_isolated": true,
+    "pure_config_native_targets_empty": true,
+    "json_parse": "passed",
+    "git_diff_check": "passed"
+  }
+}

@@ -37,24 +37,28 @@ func (s AccountCharacterLinks) Marshal() []byte {
 	return w.Bytes()
 }
 
-// JoinPolicy is 808018e5. Native 0074bc84 checks the two admission capacities
-// depending on friendship, applies Privacy, and translates BlockingFlags into
-// join-denial reasons. A negative capacity means admission is unavailable.
+// JoinPolicy is 808018e5. Native 0074bc84 compares incoming party size with
+// PublicSlots, or SessionMemberSlots when the target identity matches a player in
+// the current session. This selection is separate from friendship.
+// Privacy and BlockingFlags add separate denial reasons. A negative selected
+// capacity makes admission unavailable.
 type JoinPolicy struct {
-	PublicSlots   int8
-	FriendSlots   int8
-	Privacy       int8
-	BlockingFlags uint8
+	PublicSlots        int8
+	SessionMemberSlots int8 `json:"FriendSlots"`
+	Privacy            int8
+	BlockingFlags      uint8
 }
 
-const JoinBlockedLoading uint8 = 1
+// JoinBlockedMatchmaking selects the client's matchmaking join-denial message;
+// it does not assert that the server is actually matchmaking.
+const JoinBlockedMatchmaking uint8 = 1
 
 func (p JoinPolicy) writeTo(w *bitstream.SchemaBitWriter) error {
 	if p.Privacy < -1 || p.Privacy > 6 || p.BlockingFlags > 31 {
 		return fmt.Errorf("join policy exceeds native field range")
 	}
 	w.WriteUint(uint64(uint8(p.PublicSlots)^0x80), 8)
-	w.WriteUint(uint64(uint8(p.FriendSlots)^0x80), 8)
+	w.WriteUint(uint64(uint8(p.SessionMemberSlots)^0x80), 8)
 	w.WriteUint(uint64(p.Privacy+1), 3)
 	w.WriteUint(uint64(p.BlockingFlags), 5)
 	return nil
@@ -62,7 +66,8 @@ func (p JoinPolicy) writeTo(w *bitstream.SchemaBitWriter) error {
 
 // PublicJoinState is the same 808018db value in compact field 4 and broad
 // participation.network.field 0. Unknown04 changes alongside the client join
-// descriptor; Unknown08 is compared to a local platform selector by 0074bc84.
+// descriptor. A conditional 0074bc84 branch compares signed Unknown08 with
+// 00c36754's return; its semantic domain remains unresolved.
 type PublicJoinState struct {
 	Policy    *JoinPolicy
 	Unknown04 *int32
@@ -149,7 +154,8 @@ type ActivitySelection struct {
 	MissionLevel  int32
 	ServiceToken  uint64
 	// Native +0x18 false-to-true edge resolves an authored successor. The
-	// observed mission lifecycle sets it on completion, not client readiness.
+	// observed mission lifecycle sets it on completion, independently of the
+	// participation final byte.
 	Activated bool
 }
 
@@ -232,7 +238,10 @@ type ParticipationRoster struct {
 	Members                *[20]ParticipationMember
 	Unknown3C0, Unknown3C8 *uint64
 	Unknown3D0, Unknown3D4 *int32
-	Unknown3D8, Ready      *int8
+	Unknown3D8             *int8
+	// Native +3d9 is an optional signed byte; its producing predicate and
+	// meaning remain unknown. Preserve the historical JSON name only.
+	Unknown3D9 *int8 `json:"Ready"`
 }
 
 func (s ParticipationRoster) WriteTo(w *bitstream.SchemaBitWriter) error {
@@ -258,7 +267,7 @@ func (s ParticipationRoster) WriteTo(w *bitstream.SchemaBitWriter) error {
 	optionalResourceScalar(w, s.Unknown3D0, 32, 0x80000000)
 	optionalResourceScalar(w, s.Unknown3D4, 32, 0x80000000)
 	optionalResourceScalar(w, s.Unknown3D8, 8, 0x80)
-	optionalResourceScalar(w, s.Ready, 8, 0x80)
+	optionalResourceScalar(w, s.Unknown3D9, 8, 0x80)
 	return nil
 }
 
@@ -296,10 +305,10 @@ func ParsePublicJoinState(body []byte) (PublicJoinState, error) {
 			return state, err
 		}
 		state.Policy = &JoinPolicy{
-			PublicSlots:   int8(uint8(v>>16) ^ 0x80),
-			FriendSlots:   int8(uint8(v>>8) ^ 0x80),
-			Privacy:       int8((v>>5)&7) - 1,
-			BlockingFlags: uint8(v & 31),
+			PublicSlots:        int8(uint8(v>>16) ^ 0x80),
+			SessionMemberSlots: int8(uint8(v>>8) ^ 0x80),
+			Privacy:            int8((v>>5)&7) - 1,
+			BlockingFlags:      uint8(v & 31),
 		}
 	}
 	present, err = r.ReadBit()
@@ -338,15 +347,18 @@ func (s ActivitySelection) WriteTo(w *bitstream.SchemaBitWriter) {
 	w.WriteBit(s.Activated)
 }
 
-// ActivityTimes is 80801755. The middle clocks are the server and selected
-// character elapsed counters plus Unix time; remaining fields are independently
-// optional native scalars until their owners are implemented.
+// ActivityTimes is 80801755 under selected resource field9. The current server
+// supplies elapsed counters and Unix seconds; native meanings and units remain
+// unqualified. These are separate from S02/S04 and scoreboard clocks. Remaining
+// fields are independently optional native scalars.
 type ActivityTimes struct {
-	Unknown00, Unknown04       *int32
-	GlobalTicks, SelectedTicks *int32
-	UnixTime                   *uint64
-	Unknown18, Unknown20       *uint64
-	Unknown28                  *ActivityTimeFlag
+	Unknown00, Unknown04 *int32
+	// Legacy JSON names describe server producer policy, not native units.
+	Unknown08            *int32  `json:"GlobalTicks"`
+	Unknown0C            *int32  `json:"SelectedTicks"`
+	Unknown10            *uint64 `json:"UnixTime"`
+	Unknown18, Unknown20 *uint64
+	Unknown28            *ActivityTimeFlag
 }
 
 type ActivityTimeFlag struct {
@@ -355,10 +367,10 @@ type ActivityTimeFlag struct {
 }
 
 func (s ActivityTimes) WriteTo(w *bitstream.SchemaBitWriter) {
-	for _, p := range []*int32{s.Unknown00, s.Unknown04, s.GlobalTicks, s.SelectedTicks} {
+	for _, p := range []*int32{s.Unknown00, s.Unknown04, s.Unknown08, s.Unknown0C} {
 		optionalResourceScalar(w, p, 32, 0x80000000)
 	}
-	for _, p := range []*uint64{s.UnixTime, s.Unknown18, s.Unknown20} {
+	for _, p := range []*uint64{s.Unknown10, s.Unknown18, s.Unknown20} {
 		optionalResourceScalar(w, p, 64, 0)
 	}
 	w.WriteBit(s.Unknown28 != nil)

@@ -1,0 +1,223 @@
+{
+  "status": "qualified_partial_causal; independently accepted root218",
+  "canonical_case": "actors::go.bap.VolumeFilterPredicate.Inside",
+  "source_id": "sym_d03b78b84a988536a237f69f",
+  "proposed_runtime_case": "actors::runtime.f33.volume_inside_shielded",
+  "proposed_strength": "scoped causal",
+  "claim": "With one owned member inside the initialized landing volume and Player Include0 followed by Volume Exclude1 held, Inside false retains Shielded, true removes Shielded, and false restores it.",
+  "context": {
+    "session_id": "activity-f1f16fd2-7875-4a60-8738-8567161d4348",
+    "catalog": "crotas-end",
+    "activity": "crotas-end-22b93bdbc1881afb759e0a74a8fcb1c1",
+    "generation": 1,
+    "occurrence": 1,
+    "epoch": 0,
+    "current": {
+      "Ordinal": 0,
+      "Hash": 2166136261,
+      "Index": 0,
+      "Kind": 0,
+      "Mode": 0
+    },
+    "character_key": "200000000ef35ec8"
+  },
+  "recipient": {
+    "filter": "f72adf7f:33:94",
+    "holder": "f72adf7f:24:54",
+    "player": "24c67333:12:4",
+    "volume": "446cbbee:58:7",
+    "predicates": [
+      "Player Include0",
+      "Volume Exclude1"
+    ],
+    "effect_entity": "8108e13a",
+    "modifier": "8108e13b"
+  },
+  "selection_semantics": "Inside selects the membership truth value; held Exclude subtracts that selected candidate. Include false does not enumerate a universal outside complement.",
+  "images": [
+    {
+      "phase": "A-false-control",
+      "path": "probe/volume-inside004/case004/A-false-control/original-00.png",
+      "sha256": "6b1b2fe8f9c9397c4f519f60331ab8bb5a8129afbb3dd824ef28752957c78c07",
+      "brackets": "probe/volume-inside004/case004/A-false-control/brackets-00.json"
+    },
+    {
+      "phase": "A-false-control",
+      "path": "probe/volume-inside004/case004/A-false-control/original-01.png",
+      "sha256": "a3f18a02b68a73b469314fe00ef2507dd4d6ecc3e1b810fa885792b1a5fe036c",
+      "brackets": "probe/volume-inside004/case004/A-false-control/brackets-01.json"
+    },
+    {
+      "phase": "B-true",
+      "path": "probe/volume-inside004/case004/B-true/original-00.png",
+      "sha256": "caa736f611a3f4249aa043fc423bb9bd185b3d983b7e4e62700dc6e991481182",
+      "brackets": "probe/volume-inside004/case004/B-true/brackets-00.json"
+    },
+    {
+      "phase": "B-true",
+      "path": "probe/volume-inside004/case004/B-true/original-01.png",
+      "sha256": "293faf9e3f544848df1c1a0e911370c16c7c252df630a2aaa2ab3263ecbecbd0",
+      "brackets": "probe/volume-inside004/case004/B-true/brackets-01.json"
+    },
+    {
+      "phase": "C-false-restored",
+      "path": "probe/volume-inside004/case004/C-false-restored/original-00.png",
+      "sha256": "9924e6393cd25d05a50ac5133f90a222b8687b78140b241d4c484090da99b2e1",
+      "brackets": "probe/volume-inside004/case004/C-false-restored/brackets-00.json"
+    },
+    {
+      "phase": "C-false-restored",
+      "path": "probe/volume-inside004/case004/C-false-restored/original-01.png",
+      "sha256": "db4f2a168804b5d752a9feaa554483e7b7ecc5a734a81743b25a92e4600a8093",
+      "brackets": "probe/volume-inside004/case004/C-false-restored/brackets-01.json"
+    },
+    {
+      "phase": "Z-authored-original",
+      "path": "probe/volume-inside004/case004/Z-authored-original/original-00.png",
+      "sha256": "4a345970c8a17b1355d0f7591a8385efb2b016d3f8c29f3bd60f6e8984fb73f8",
+      "brackets": "probe/volume-inside004/case004/Z-authored-original/brackets-00.json"
+    },
+    {
+      "phase": "Z-authored-original",
+      "path": "probe/volume-inside004/case004/Z-authored-original/original-01.png",
+      "sha256": "6bdca20a2a103d06975712bbb4aeee63b796e3659efe9ae43349e572c071372e",
+      "brackets": "probe/volume-inside004/case004/Z-authored-original/brackets-01.json"
+    }
+  ],
+  "receipts": [
+    {
+      "path": "probe/volume-inside004/case004/capture-original-receipt.json",
+      "sha256": "b7dbe544ca1802442efaf08fcfb9e9ead845a5d5a87ee0aa65820c600f611e4b",
+      "case_id": "VOLUME001-case004-capture-original",
+      "status": "observed"
+    },
+    {
+      "path": "probe/volume-inside004/case004/A-false-control-receipt.json",
+      "sha256": "714ae4b4b7191376a8afd8640f73873956f4bbf102b59672870a1292c0381f67",
+      "case_id": "VOLUME001-case004-A-false-control",
+      "status": "written"
+    },
+    {
+      "path": "probe/volume-inside004/case004/B-true-receipt.json",
+      "sha256": "864a6f72389f251bf60b3df917efe1ae2d3ebb7129bc7f9d0516f8e2ebadf0ac",
+      "case_id": "VOLUME001-case004-B-true",
+      "status": "written"
+    },
+    {
+      "path": "probe/volume-inside004/case004/C-false-restored-receipt.json",
+      "sha256": "9691913d976238d7fe8dc9e17fe776ff97d4db7dc8fe6b7f4b80b7d5dbaa002c",
+      "case_id": "VOLUME001-case004-C-false-restored",
+      "status": "written"
+    },
+    {
+      "path": "probe/volume-inside004/case004/cleanup-authored-original-receipt.json",
+      "sha256": "38a64df3d78281a3962b21eda724aefa04ee8446fd905b16a61a5e02d62dc7d2",
+      "case_id": "VOLUME001-case004-cleanup-authored-original",
+      "status": "written"
+    }
+  ],
+  "wire": {
+    "trace": "server/traces-volume-inside004/decrypted_bap.jsonl",
+    "sha256": "d21fe0cb382da88f8284f24a42054f29ee5741122a2cdf82a58131b84a12c15b",
+    "decode": "probe/volume-inside004/native-original-s05-decode.json",
+    "schema": "80800750",
+    "predicates": [
+      "808008f2",
+      "8080046e"
+    ],
+    "measured_joins": [
+      {
+        "label": "A-false-control",
+        "receipt_sha256": "714ae4b4b7191376a8afd8640f73873956f4bbf102b59672870a1292c0381f67",
+        "case_id": "VOLUME001-case004-A-false-control",
+        "frame": 362,
+        "sequence": 886,
+        "inside": false,
+        "bits": 132,
+        "payload_hex": "cb010011e4e020011ba22365df73b80070"
+      },
+      {
+        "label": "B-true",
+        "receipt_sha256": "864a6f72389f251bf60b3df917efe1ae2d3ebb7129bc7f9d0516f8e2ebadf0ac",
+        "case_id": "VOLUME001-case004-B-true",
+        "frame": 373,
+        "sequence": 947,
+        "inside": true,
+        "bits": 132,
+        "payload_hex": "cb010011e4e020011baa2365df73b80070"
+      },
+      {
+        "label": "C-false-restored",
+        "receipt_sha256": "9691913d976238d7fe8dc9e17fe776ff97d4db7dc8fe6b7f4b80b7d5dbaa002c",
+        "case_id": "VOLUME001-case004-C-false-restored",
+        "frame": 383,
+        "sequence": 1014,
+        "inside": false,
+        "bits": 132,
+        "payload_hex": "cb010011e4e020011ba22365df73b80070"
+      },
+      {
+        "label": "cleanup-authored-original",
+        "receipt_sha256": "38a64df3d78281a3962b21eda724aefa04ee8446fd905b16a61a5e02d62dc7d2",
+        "case_id": "VOLUME001-case004-cleanup-authored-original",
+        "frame": 395,
+        "sequence": 1082,
+        "inside": false,
+        "bits": 132,
+        "payload_hex": "cb010011e4e020011ba22365df73b80070"
+      }
+    ],
+    "record_bits": 132,
+    "reset": true,
+    "sense_schema": null,
+    "changed_bits": [
+      76
+    ],
+    "measured_F24_F12_publications": 0
+  },
+  "native": {
+    "summary": "probe/volume-inside004/native-summary.json",
+    "observations": 29,
+    "membership_proofs": 116,
+    "all_owned_membership_true": true,
+    "all_poses_identical": true
+  },
+  "cleanup": {
+    "authority": "probe/volume-inside004/case004/authority-cleanup.json",
+    "full_authored_restore": true,
+    "native_acknowledged": true,
+    "closure": "probe/volume-inside004/automatic-closure.json",
+    "teardown_codes": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "stopped_gpu_handback": "probe/volume-inside004/stopped-gpu-handback.json"
+  },
+  "video": "client/volume-inside004-original.mp4",
+  "fixture": {
+    "source_DB_sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab",
+    "initial_copy_sha256": "5d8154fff23278cd02a2ca46defe276735c6f7b5bda406f1c78da6b212205898",
+    "binary_sha256": "d9d724b649b9e618a19c5c1c8e0dc4738aa914f27654e9235178f907ed18108d",
+    "seed": "none",
+    "disclosure": "Disposable typed unearned checkpoint1 plus the exact disclosed native-history/account-offer access changes. All other profile/loadout/talent/equipment/reward rows held; no enemy, health, progress or contact writes and no assists."
+  },
+  "source": {
+    "membership": "source/volume-filter-inside003",
+    "deployed": "probe/volume-inside004/source-used",
+    "independent_review": "presentation/inside-membership-independent-review004.json"
+  },
+  "limits": [
+    "Exact initialized volume and one owned solo candidate; no multiplayer, universal outside-set, reference, Operation enum, immunity or damage-protection claim.",
+    "Raw contact pointers, packed indices and native comparison keys are separate namespaces. Candidate and contact conversions independently produce the held matching key.",
+    "Only displayed Shielded inclusion is tested; no Square, ordinary damage or completion was exercised.",
+    "Radar sector, tutorial icon animation and ambient rendering differences are excluded from the field claim.",
+    "001/002 remain setup-only. 003 retains partial A/B and a whole-list guard refusal, without completed UI reversal or retrospective membership attribution.",
+    "Initial 004 display helper invocation used host rather than guest journal path and refused without mutation; the actual healthy display/warning was qualified in the same launch."
+  ],
+  "root_review": 218,
+  "review_receipt": "volume-inside-root-independent-review004.json",
+  "review_sha256": "68e181dc0f0fbe4bf0a85f8fa774cace4fe1c1b4d492acbc535222fb6f2feeae",
+  "remote_sealed_result_sha256": "adb4293ecc2e5a86f352797c706156ce0ea1480bba2890fba2f04ecea8d6ca58"
+}

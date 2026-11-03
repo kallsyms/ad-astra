@@ -1,0 +1,12 @@
+--- build15/v2/internal/bap/visual_semantics_probe_fixture.go
++++ holder/v2/internal/bap/visual_semantics_probe_fixture.go
+@@ -399,6 +399,9 @@
+ 		session.mu.Unlock()
+ 		return nil, fmt.Errorf("mutation/capture requires exact session ID and baseline ID")
+ 	}
++	if request.Domain == visualHolderFilterDomain {
++		return fixture.applyHolderFilterLocked(request, activity, session, core, contextRecord)
++	}
+ 	if request.Domain == visualVolumeInsideDomain {
+ 		return fixture.applyVolumeInsideLocked(request, activity, session, core, contextRecord)
+ 	}

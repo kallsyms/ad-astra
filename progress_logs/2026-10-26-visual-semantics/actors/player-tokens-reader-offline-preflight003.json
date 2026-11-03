@@ -1,0 +1,69 @@
+{
+  "scope": "Offline fixture only; no process, native, input, server or memory mutation.",
+  "reader_sha256": "9df022d396d1bcb56266ca333377e5100c9bc4ce73fb8bbf7d7226e555599232",
+  "outcomes": [
+    {
+      "tokens": [
+        474286653
+      ],
+      "qualified": true
+    },
+    {
+      "tokens": [],
+      "qualified": true
+    },
+    {
+      "tokens": [
+        11,
+        474286653,
+        22
+      ],
+      "qualified": true
+    },
+    {
+      "failure": "selector",
+      "rejected": true,
+      "error": "loaded Hash callback selector differs from qualified source"
+    },
+    {
+      "failure": "namespace",
+      "rejected": true,
+      "error": "wrong player sensor namespace"
+    },
+    {
+      "failure": "owner",
+      "rejected": true,
+      "error": "native player row has another character or full unit owner"
+    },
+    {
+      "failure": "generation",
+      "rejected": true,
+      "error": "source-pinned player class or full resource handle changed"
+    },
+    {
+      "failure": "provider",
+      "rejected": true,
+      "error": "player identifier source is not the exact F12 resource"
+    },
+    {
+      "failure": "offset",
+      "rejected": true,
+      "error": "native provider does not join the F12 authority cache"
+    },
+    {
+      "failure": "character",
+      "rejected": true,
+      "error": "native player row has another character or full unit owner"
+    },
+    {
+      "failure": "tokens",
+      "rejected": true,
+      "error": "provider count or full character binding differs"
+    },
+    {
+      "failure": "pending",
+      "rejected": true,
+      "error": "primary controller dispatch is pending"
+    }
+  ]
+}

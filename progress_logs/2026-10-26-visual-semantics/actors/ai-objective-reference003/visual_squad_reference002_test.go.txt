@@ -1,0 +1,338 @@
+package bap
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func squadAssignmentAdmitted(t *testing.T) *Session {
+	t.Helper()
+	// Load the installed catalog before starting timed admission writers.
+	// Race-instrumented first-use loading is setup, not a transport deadline.
+	if _, err := destinationPackageScene("devils-lair", 152); err != nil {
+		t.Fatal(err)
+	}
+	// This closed, hash-pinned DB has the actual account/character keys used by
+	// the private guard. The test does not rewrite a core after admission.
+	path := os.Getenv("SQUAD_OBJECTIVE_REFERENCE_FIXTURE_DB")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal("closed source fixture required", err)
+	}
+	sum := sha256.Sum256(data)
+	if hex.EncodeToString(sum[:]) != "32e342eab1775c29c47b85cd96694d9c3acf9a191bfd09741300000a22d96b79" {
+		t.Fatal("source fixture hash changed")
+	}
+	copyPath := filepath.Join(t.TempDir(), "private.sqlite")
+	if err := os.WriteFile(copyPath, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	root, err := db.Open(t.Context(), copyPath, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = root.Close() })
+	store, err := root.WithAccount(t.Context(), "pair-leader")
+	if err != nil {
+		t.Fatal(err)
+	}
+	account, err := store.CurrentAccount(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewRegistry()
+	server := &Server{Registry: registry, Store: store,
+		LocalAccountBindings: map[string]string{"172.30.234.20": "pair-leader"}}
+	main := &Session{id: "objective-reference-main", role: "main", server: server,
+		remote: "172.30.234.20:10000", metricsAccountID: account.ID, outbound: make(chan outboundBatch, 8)}
+	registry.register(main)
+	startTriggerAdmissionWriter(t, main)
+	if _, err := main.resourceActivity.selectActivity(devilsLairActivity); err != nil {
+		t.Fatal(err)
+	}
+	if err := main.selectMissionInstance(t.Context(), true, 1, devilsLairActivity); err != nil {
+		t.Fatal(err)
+	}
+	primary := &Session{id: "objective-reference-primary", role: "activity", server: server,
+		remote: "172.30.234.20:10001", metricsAccountID: account.ID, outbound: make(chan outboundBatch, 8)}
+	registry.register(primary)
+	startTriggerAdmissionWriter(t, primary)
+	if err := primary.issueActivityServiceLease(nil); err != nil {
+		t.Fatal(err)
+	}
+	token := primary.currentServiceToken()
+	join := SelectedAccountJoin{ServiceToken: binary.BigEndian.Uint64(token[:]),
+		Identity: SelectedAccountJoinIdentity{AccountKey: 0x400000001abad13f, CharacterKey: 0x2000000021f35ec8,
+			HardwareID: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}, ConnectionIdentity: 285}}
+	body, err := join.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := NewSelectedAccountRequest(token, SAJoinRequest, body, 0)
+	if err := primary.observeResourceJoin(t.Context(), request.Marshal()); err != nil {
+		t.Fatal(err)
+	}
+	runTriggerAdmissionRequest(t, primary, request)
+	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(token, SASendClientHeartbeat, []byte{0}, 0))
+	core := primary.selectedCore
+	initial := core.Definition.InitialInsertion
+	var writer SchemaBitWriter
+	writer.WriteBit(true)
+	writeWorldDelta(&writer, worldAuthority{Current: &worldReference{bubbleReference: phaseSceneReferenceForTest(t, core.Catalog, initial)}})
+	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(token, SAClientAuthoritativeDataUpdate, writer.Bytes(), 0))
+	key := core.primaryPlayerSensorKey()
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, request, key, initial>>3, 1, true, false))
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, request, key, initial>>3, 2, true, true))
+	if core.Join.Identity != join.Identity || core.PlayerCharacterKey != join.Identity.CharacterKey || len(core.PlayerSenseOwners) != 0 {
+		t.Fatal("normal primary admission changed its owner or fabricated an ambient owner map")
+	}
+	if !core.Story.Started {
+		t.Fatalf("ordinary initial Ready/Started did not start story: initial=%d current=%+v load=%+v", initial, primary.restorationWire().current, core.Load)
+	}
+	clock, world := core.publicationGameplayClock()
+	if !clock.started || clock.stopped || world == 0 || clock.worldID != world || !visualProbeReady(primary, core) {
+		t.Fatal("normal Ready/Started did not queue the Playing handshake and start its clock")
+	}
+	// Enter the real source-defined Refinery Current only after the ordinary
+	// Lair startup handshake. Ownership and load fields are never installed by
+	// this test; both reports use the same normal selected-account handler.
+	writer = SchemaBitWriter{}
+	writer.WriteBit(true)
+	writeWorldDelta(&writer, worldAuthority{Current: &worldReference{bubbleReference: phaseSceneReferenceForTest(t, core.Catalog, 152)}})
+	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(token, SAClientAuthoritativeDataUpdate, writer.Bytes(), 0))
+	key = core.primaryPlayerSensorKey()
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, request, key, 19, 3, true, false))
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, request, key, 19, 4, true, true))
+	commands, err := devilsLairEffectCommands("encounter.activate/devils_lair_refinery_1a")
+	if err != nil {
+		t.Fatal(err)
+	}
+	primary.activity.mu.Lock()
+	err = primary.activity.projectStoryCommands(t.Context(), "test/ordinary-refinery-wave-policy", commands)
+	primary.activity.mu.Unlock()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := squadAssignmentScope(primary, core); err != nil {
+		t.Fatal("private device scope refused actual normal admission", err)
+	}
+	return primary
+}
+
+func squadAssignmentTestRequest(action string) visualSemanticsProbeRequest {
+	request := visualSemanticsProbeRequest{
+		CaseID: fmt.Sprintf("ACTORS-OBJECTIVE-REFERENCE-%s", action),
+		Action: action, Scope: "activity", Domain: "squad", Catalog: "devils-lair",
+		ExpectedSessionID: "objective-reference-primary", Registry: 0x4c63792c, Family: 1,
+		SensorName: "sq_objective_fallen01a", BaselineID: "same-owned-squad",
+		DeadlineUnixMilli: time.Now().Add(time.Minute).UnixMilli(),
+	}
+	if action == "publish" {
+		request.Field = "/AIObjective"
+		request.Value = json.RawMessage(`{"Registry":1281587500,"Family":3,"Index":20}`)
+	}
+	return request
+}
+
+func squadAssignmentCaptured(t *testing.T) (*visualProbeFixture, *Session) {
+	t.Helper()
+	primary := squadAssignmentAdmitted(t)
+	fixture := &visualProbeFixture{Registry: primary.server.Registry, Baselines: map[string]visualProbeBaseline{}}
+	if _, err := fixture.apply(squadAssignmentTestRequest("capture")); err != nil {
+		t.Fatal("actual squad capture refused", err)
+	}
+	return fixture, primary
+}
+
+func TestSquadObjectiveReferenceActualWholeWritesAndCapturedRestoration(t *testing.T) {
+	fixture, primary := squadAssignmentCaptured(t)
+	core := primary.selectedCore
+	baseline, err := json.Marshal(core.MissionAuthority[squadAssignmentKey])
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, action := range []string{"publish", "restore"} {
+		result, err := fixture.apply(squadAssignmentTestRequest(action))
+		if err != nil {
+			t.Fatal(action, err)
+		}
+		actual := core.MissionAuthority[squadAssignmentKey].(SquadSensorState)
+		want := objectiveReferenceTreatment
+		if action == "restore" {
+			want = objectiveReferenceOriginal
+		}
+		if actual.AIObjective == nil || *actual.AIObjective != want ||
+			actual.ObjectiveAttachment == nil || *actual.ObjectiveAttachment != 4 ||
+			actual.Unknown68 == nil || *actual.Unknown68 != 6 {
+			t.Fatal("single-reference update or held row/selector differs", actual)
+		}
+		actual.AIObjective = resourcePointer(objectiveReferenceOriginal)
+		held, err := json.Marshal(actual)
+		if err != nil || !bytes.Equal(held, baseline) {
+			t.Fatal("publication changed a captured companion", string(held), err)
+		}
+		record := result.(map[string]any)
+		if record["sensor_sequence_after"].(uint32) <= record["sensor_sequence"].(uint32) {
+			t.Fatal("actual writer did not advance sensor sequence")
+		}
+		if !primary.activity.storyApplied["visual-probe/"+squadAssignmentTestRequest(action).CaseID] ||
+			len(primary.activity.storyPending) != 0 {
+			t.Fatal("whole publication receipt/pending invariant failed")
+		}
+	}
+	if _, err := fixture.apply(squadAssignmentTestRequest("publish")); err == nil {
+		t.Fatal("completed sequence rearmed")
+	}
+}
+
+func TestSquadObjectiveReferenceActualOwnerAndRetirementRefusals(t *testing.T) {
+	changes := map[string]func(*Session){
+		"join-owner":    func(session *Session) { session.resourceJoin.Identity.CharacterKey++ },
+		"primary-owner": func(session *Session) { session.selectedCore.PlayerCharacterKey++ },
+		"generation":    func(session *Session) { session.resourceJoinGeneration++ },
+		"retired":       func(session *Session) { session.activity.retired = true },
+		"withdrawn":     func(session *Session) { session.selectedCore.PeerWithdrawn = true },
+		"epoch":         func(session *Session) { session.restorationWire().sensorEpoch++ },
+		"foreign-IP":    func(session *Session) { session.remote = "172.30.234.21:10001" },
+		"missing-parent20": func(session *Session) {
+			delete(session.selectedCore.MissionAuthority, StorySensorKey{0x4c63792c, 3, 20})
+		},
+		"wrong-parent20-type": func(session *Session) {
+			session.selectedCore.MissionAuthority[StorySensorKey{0x4c63792c, 3, 20}] = SquadSensorState{}
+		},
+	}
+	for name, change := range changes {
+		t.Run(name, func(t *testing.T) {
+			fixture, primary := squadAssignmentCaptured(t)
+			before, err := json.Marshal(primary.selectedCore.MissionAuthority[squadAssignmentKey])
+			if err != nil {
+				t.Fatal(err)
+			}
+			change(primary)
+			if _, err := fixture.apply(squadAssignmentTestRequest("publish")); err == nil {
+				t.Fatal("foreign/retired scope reached publication")
+			}
+			after, err := json.Marshal(primary.selectedCore.MissionAuthority[squadAssignmentKey])
+			if err != nil || !bytes.Equal(before, after) {
+				t.Fatal("refused scope mutated authority")
+			}
+		})
+	}
+}
+
+func TestSquadObjectiveReferenceQueuedGuardAndFrozenRetryBoundaries(t *testing.T) {
+	for _, kind := range []string{"expired", "current", "generation", "sibling", "reverted-after-prepared"} {
+		t.Run(kind, func(t *testing.T) {
+			fixture, primary := squadAssignmentCaptured(t)
+			core := primary.selectedCore
+			base := fixture.Baselines["same-owned-squad"]
+			before, err := json.Marshal(core.MissionAuthority[squadAssignmentKey])
+			if err != nil {
+				t.Fatal(err)
+			}
+			desired, err := squadAssignmentState(base.State, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			guard, err := newSquadAssignmentGuard(base, before, desired, time.Now().Add(time.Minute).UnixMilli())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := guard.validateStoryPublication(primary, core); err != nil {
+				t.Fatal("captured predecessor refused", err)
+			}
+			switch kind {
+			case "expired":
+				guard.Base.DeadlineUnixMilli = time.Now().Add(-time.Second).UnixMilli()
+			case "current":
+				primary.restorationWire().current.Index++
+			case "generation":
+				primary.resourceJoinGeneration++
+			case "sibling":
+				core.MissionAuthority[core.lifetimeSensorKey()] = ActivityLifetimeState{Phase: 4}
+			case "reverted-after-prepared":
+				core.MissionAuthority[squadAssignmentKey] = desired
+				if err := guard.validateStoryPublication(primary, core); err != nil {
+					t.Fatal("actual prepared state refused", err)
+				}
+				var predecessor SquadSensorState
+				if err := json.Unmarshal(before, &predecessor); err != nil {
+					t.Fatal(err)
+				}
+				core.MissionAuthority[squadAssignmentKey] = predecessor
+			}
+			if !errors.Is(guard.validateStoryPublication(primary, core), errStoryPublicationScope) {
+				t.Fatal("queued/frozen publication survived changed scope")
+			}
+		})
+	}
+}
+
+func TestSquadObjectiveReferenceUncertainOutcomeCannotPublishOrRestore(t *testing.T) {
+	fixture, primary := squadAssignmentCaptured(t)
+	baseline := fixture.Baselines["same-owned-squad"]
+	baseline.AssignmentBlocked = true
+	fixture.Baselines["same-owned-squad"] = baseline
+	before, err := json.Marshal(primary.selectedCore.MissionAuthority[squadAssignmentKey])
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, action := range []string{"publish", "restore"} {
+		if _, err := fixture.apply(squadAssignmentTestRequest(action)); err == nil {
+			t.Fatal("ambiguous publication permitted a later mutation", action)
+		}
+	}
+	after, err := json.Marshal(primary.selectedCore.MissionAuthority[squadAssignmentKey])
+	if err != nil || !bytes.Equal(before, after) {
+		t.Fatal("uncertainty refusal mutated authority")
+	}
+}
+
+func TestSquadObjectiveReferenceRejectsOtherReferencesAndFields(t *testing.T) {
+	for name, change := range map[string]func(*visualSemanticsProbeRequest){
+		"foreign-registry": func(request *visualSemanticsProbeRequest) {
+			request.Value = json.RawMessage(`{"Registry":1281587501,"Family":3,"Index":20}`)
+		},
+		"wrong-family": func(request *visualSemanticsProbeRequest) {
+			request.Value = json.RawMessage(`{"Registry":1281587500,"Family":1,"Index":20}`)
+		},
+		"row4-absent-parent21": func(request *visualSemanticsProbeRequest) {
+			request.Value = json.RawMessage(`{"Registry":1281587500,"Family":3,"Index":21}`)
+		},
+		"unknown-json-field": func(request *visualSemanticsProbeRequest) {
+			request.Value = json.RawMessage(`{"Registry":1281587500,"Family":3,"Index":20,"Extra":1}`)
+		},
+		"sibling-field": func(request *visualSemanticsProbeRequest) {
+			request.Field = "/ObjectiveAttachment"
+			request.Value = json.RawMessage("3")
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			fixture, primary := squadAssignmentCaptured(t)
+			before, err := json.Marshal(primary.selectedCore.MissionAuthority[squadAssignmentKey])
+			if err != nil {
+				t.Fatal(err)
+			}
+			request := squadAssignmentTestRequest("publish")
+			change(&request)
+			if _, err := fixture.apply(request); err == nil {
+				t.Fatal("unqualified reference reached the normal producer")
+			}
+			after, err := json.Marshal(primary.selectedCore.MissionAuthority[squadAssignmentKey])
+			if err != nil || !bytes.Equal(before, after) || len(primary.activity.storyPending) != 0 {
+				t.Fatal("refusal changed authority or left a queued write")
+			}
+		})
+	}
+}

@@ -1,0 +1,29 @@
+{
+  "old_container": "d1-visual-semantics-presentation-results013-20261026-server",
+  "old_id": "19667ed6b120cdb6d363a475b53064868fb1328dbd9159fb802c4c489d3cfa62",
+  "old_state": "exited",
+  "old_preserved": true,
+  "new_container": "d1-visual-semantics-presentation-mask014-20261026-server",
+  "new_id": "726efc7d50695a0c11e70e3841589922317996ec70ca5c7e259c6e18d6498856",
+  "new_state": "created",
+  "network": "d1-visual-semantics-presentation-20261026",
+  "ipv4": "172.30.235.10",
+  "env_unchanged_not_printed": true,
+  "image_user_entrypoint_unchanged": true,
+  "changed_command": {
+    "old": [
+      "/run/start-server.sh"
+    ],
+    "new": [
+      "/run/start-server-mask014.sh"
+    ]
+  },
+  "replaced_probe_bind": {
+    "old": "/home/nickgregory/d1-visual-semantics-20261026/presentation/server/visual-probe-reentry-013:/run/server/visual-probe:rw",
+    "new": "/home/nickgregory/d1-visual-semantics-20261026/presentation/server/visual-probe-mask-014:/run/server/visual-probe-mask:rw"
+  },
+  "source_binary_db_trace": "P07-build-receipt.json plus forthcoming fixture/launch receipt",
+  "scope": "Only own stopped235 server endpoint; no236, client/profile/cache or neighboring container edits",
+  "no_launch": true,
+  "time_unix": 1793093355.273043
+}

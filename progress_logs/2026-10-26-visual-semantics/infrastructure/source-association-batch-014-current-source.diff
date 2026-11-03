@@ -1,0 +1,280 @@
+--- frozen/v2/internal/bap/announcements.go
++++ current/v2/internal/bap/announcements.go
+@@ -11,8 +11,8 @@
+ const (
+ 	MsgAnnouncementRequest  uint16 = 0x20
+ 	MsgAnnouncementResponse uint16 = 0x21
+-	// Packaged blue flame/fist/wrench notice; this is the dialog record ID.
+-	announcementTemplateBlueFlame uint64 = 0xbdd0284e
++	// Packaged flame/fist/wrench notice; this is the dialog record ID.
++	announcementTemplateFlameFistWrench uint64 = 0xbdd0284e
+ )
+ 
+ type announcementState struct {
+@@ -78,5 +78,5 @@
+ 	s.announcement.previous = previous
+ 	s.announcement.pending = s.server.Changelog.Revision()
+ 	slog.Info("changelog offered", "session_id", s.id, "revision", s.announcement.pending, "previous", previous)
+-	return (AnnouncementStatus{Body: body, Title: "Welcome to Ad Astra", Template: announcementTemplateBlueFlame}).Marshal()
++	return (AnnouncementStatus{Body: body, Title: "Welcome to Ad Astra", Template: announcementTemplateFlameFistWrench}).Marshal()
+ }
+--- frozen/v2/internal/bap/bounties.go
++++ current/v2/internal/bap/bounties.go
+@@ -10,13 +10,13 @@
+ 	"github.com/kallsyms/ad-astra/v2/internal/investment"
+ )
+ 
+-func (s *Session) handleRewardPackageUse(ctx context.Context, plain Plaintext) error {
+-	r, ok := ParseUseRewardPackageRequest(plain.Payload)
++func (s *Session) handleItemUse(ctx context.Context, plain Plaintext) error {
++	r, ok := ParseUseItemRequest(plain.Payload)
+ 	if !ok {
+-		return fmt.Errorf("malformed reward-package request")
+-	}
+-	if s.role != "main" || s.server == nil || s.server.Store == nil || !r.HasKey || r.PackageKey == 0 || r.Count != 1 {
+-		return s.sendBountyRejection(ctx, plain.Context)
++		return fmt.Errorf("malformed item-use request")
++	}
++	if s.role != "main" || s.server == nil || s.server.Store == nil || !r.HasKey || r.ItemKey == 0 || r.Count != 1 {
++		return s.sendItemUseRejection(ctx, plain.Context)
+ 	}
+ 	// Native Square dismantling uses this same0192 schema. The exact typed
+ 	// item definition distinguishes it from bounty/package consumption.
+@@ -33,10 +33,10 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	claim, applied, err := s.server.Store.ClaimBounty(ctx, a.ID, cid, fmt.Sprintf("%016x", r.PackageKey), r.RawKind)
+-	if err != nil {
+-		slog.Info("bounty claim rejected", "key", fmt.Sprintf("%016x", r.PackageKey), "reason", err)
+-		return s.sendBountyRejection(ctx, plain.Context)
++	claim, applied, err := s.server.Store.ClaimBounty(ctx, a.ID, cid, fmt.Sprintf("%016x", r.ItemKey), r.RawKind)
++	if err != nil {
++		slog.Info("bounty claim rejected", "key", fmt.Sprintf("%016x", r.ItemKey), "reason", err)
++		return s.sendItemUseRejection(ctx, plain.Context)
+ 	}
+ 	slog.Info("bounty redeemed", "receipt", claim, "applied", applied)
+ 	current, _, err := s.reconcileCurrentQuestState(ctx, a.ID, cid)
+@@ -79,10 +79,10 @@
+ 		break
+ 	}
+ 	award := outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), body)
+-	return s.enqueueBatchAndWait(ctx, []outboundMessage{award, outboundEncryptedMessage(MsgGeneratedResponse, plain.Context, NewGeneratedStatus(GeneratedTokenUseRewardPackage, 0).Marshal())})
+-}
+-func (s *Session) sendBountyRejection(ctx context.Context, contextID uint32) error {
+-	return s.enqueue(ctx, outboundEncryptedMessage(MsgGeneratedResponse, contextID, buildGeneratedFailure(GeneratedTokenUseRewardPackage)))
++	return s.enqueueBatchAndWait(ctx, []outboundMessage{award, outboundEncryptedMessage(MsgGeneratedResponse, plain.Context, NewGeneratedStatus(GeneratedTokenUseItem, 0).Marshal())})
++}
++func (s *Session) sendItemUseRejection(ctx context.Context, contextID uint32) error {
++	return s.enqueue(ctx, outboundEncryptedMessage(MsgGeneratedResponse, contextID, buildGeneratedFailure(GeneratedTokenUseItem)))
+ }
+ 
+ // 80801714.root.8: seven-bit length followed by 127 sparse 8080176b
+--- frozen/v2/internal/bap/device_controller_state.go
++++ current/v2/internal/bap/device_controller_state.go
+@@ -23,6 +23,10 @@
+ }
+ 
+ type DeviceControllerChannel struct {
++	// On motion channel 0, Target is a normalized position, not an open flag.
++	// The SABER hatch visibly supports 0, 0.5 and 1; endpoint polarity is authored.
++	// A strictly newer positive Revision applies it. Immediate snaps to that
++	// position; false interpolates. See notes/device-motion.md for trial scope.
+ 	Target    float32
+ 	Revision  int16
+ 	Immediate bool
+--- frozen/v2/internal/bap/generated.go
++++ current/v2/internal/bap/generated.go
+@@ -12,7 +12,7 @@
+ 	GeneratedTokenSummary               uint16 = 0x00cd
+ 	GeneratedTokenCharacterRoster       uint16 = 0x00ce
+ 	GeneratedTokenProfileGate           uint16 = 0x01f7
+-	GeneratedTokenUseRewardPackage      uint16 = 0x0192
++	GeneratedTokenUseItem               uint16 = 0x0192
+ 	GeneratedTokenEquipItem             uint16 = bapwire.GeneratedTokenEquipItem
+ 	GeneratedTokenVaultTransfer         uint16 = bapwire.GeneratedTokenVaultTransfer
+ 	GeneratedTokenCreateCharacter       uint16 = 0x01f5
+@@ -31,12 +31,15 @@
+ 
+ type EquipItemRequest = bapwire.EquipItemRequest
+ 
+-type UseRewardPackageRequest struct {
+-	HasKey     bool
+-	RawKind    uint16
+-	Count      int32
+-	PackageKey uint64
+-	Tail       []byte
++// UseItemRequest is native 0192, shared by bounty/package use, weapon
++// dismantle and material discard requests. Parsing does not imply that the
++// current server supports every item action; dispatch applies that policy.
++type UseItemRequest struct {
++	HasKey  bool
++	RawKind uint16
++	Count   int32
++	ItemKey uint64
++	Tail    []byte
+ }
+ 
+ type VaultTransferRequest = bapwire.VaultTransferRequest
+@@ -53,17 +56,17 @@
+ 	return bapwire.ParseEquipItemRequest(payload)
+ }
+ 
+-func ParseUseRewardPackageRequest(payload []byte) (UseRewardPackageRequest, bool) {
++func ParseUseItemRequest(payload []byte) (UseItemRequest, bool) {
+ 	token, ok := GeneratedRequestToken(payload)
+-	if !ok || token != GeneratedTokenUseRewardPackage || len(payload) != 17 || readMSBUintBits(payload, 129, 7) != 0 {
+-		return UseRewardPackageRequest{}, false
++	if !ok || token != GeneratedTokenUseItem || len(payload) != 17 || readMSBUintBits(payload, 129, 7) != 0 {
++		return UseItemRequest{}, false
+ 	}
+-	return UseRewardPackageRequest{
+-		HasKey:     readMSBUintBits(payload, 16, 1) != 0,
+-		PackageKey: readMSBUintBits(payload, 17, 64),
+-		RawKind:    uint16(readMSBUintBits(payload, 81, 16)),
+-		Count:      int32(readMSBUintBits(payload, 97, 32) - 0x80000000),
+-		Tail:       append([]byte(nil), payload[10:]...),
++	return UseItemRequest{
++		HasKey:  readMSBUintBits(payload, 16, 1) != 0,
++		ItemKey: readMSBUintBits(payload, 17, 64),
++		RawKind: uint16(readMSBUintBits(payload, 81, 16)),
++		Count:   int32(readMSBUintBits(payload, 97, 32) - 0x80000000),
++		Tail:    append([]byte(nil), payload[10:]...),
+ 	}, true
+ }
+ 
+--- frozen/v2/internal/bap/inventory_actions.go
++++ current/v2/internal/bap/inventory_actions.go
+@@ -10,16 +10,18 @@
+ 	"github.com/kallsyms/ad-astra/v2/internal/db"
+ )
+ 
+-// Definition action selectors observed in the June 9 vault round trip. These
+-// are not item kinds, and deposit/withdraw must not be inferred by toggling the
+-// current location: retrying a deposit is never a withdrawal.
++// Definition action selectors observed in native Primary weapon and Chest Armor
++// vault round trips. These names describe those bucket contexts, not generic
++// weapon/armor operations: Special weapon Store sends the distinct, currently
++// unsupported selector 0x9a83. These are not item kinds. Deposit/withdraw must
++// not be inferred by toggling location: retrying a deposit is never a withdrawal.
+ type InventoryAction uint16
+ 
+ const (
+-	InventoryDepositWeapon  InventoryAction = 0x9a82
+-	InventoryDepositArmor   InventoryAction = 0x9a89
+-	InventoryWithdrawArmor  InventoryAction = 0x9a96
+-	InventoryWithdrawWeapon InventoryAction = 0x9a98
++	InventoryDepositPrimaryWeapon  InventoryAction = 0x9a82
++	InventoryDepositChestArmor     InventoryAction = 0x9a89
++	InventoryWithdrawChestArmor    InventoryAction = 0x9a96
++	InventoryWithdrawPrimaryWeapon InventoryAction = 0x9a98
+ )
+ 
+ func (s *Session) handleInventoryAction(ctx context.Context, plain Plaintext, token uint16) error {
+@@ -52,9 +54,9 @@
+ 			return failure("unsupported container action")
+ 		}
+ 		switch InventoryAction(req.Operation) {
+-		case InventoryDepositWeapon, InventoryDepositArmor:
++		case InventoryDepositPrimaryWeapon, InventoryDepositChestArmor:
+ 			mutation.ToVault = true
+-		case InventoryWithdrawWeapon, InventoryWithdrawArmor:
++		case InventoryWithdrawPrimaryWeapon, InventoryWithdrawChestArmor:
+ 			mutation.ToVault = false
+ 		default:
+ 			return failure("unmapped container action selector")
+--- frozen/v2/internal/bap/item_dismantles.go
++++ current/v2/internal/bap/item_dismantles.go
+@@ -8,12 +8,12 @@
+ 	"github.com/kallsyms/ad-astra/v2/internal/db"
+ )
+ 
+-func (s *Session) handleWeaponDismantle(ctx context.Context, plain Plaintext, request UseRewardPackageRequest) error {
++func (s *Session) handleWeaponDismantle(ctx context.Context, plain Plaintext, request UseItemRequest) error {
+ 	reject := func(reason string) error {
+ 		slog.Info("weapon dismantle rejected", "reason", reason)
+-		return s.sendBountyRejection(ctx, plain.Context)
++		return s.sendItemUseRejection(ctx, plain.Context)
+ 	}
+-	if request.PackageKey>>60 != 6 {
++	if request.ItemKey>>60 != 6 {
+ 		return reject("invalid runtime weapon key")
+ 	}
+ 	account, character, err := s.accountProjectionState(ctx)
+@@ -24,12 +24,12 @@
+ 	defer s.questSyncMu.Unlock()
+ 	receipt, applied, err := s.server.Store.DismantleWeapon(ctx, db.ItemDismantleRequest{
+ 		AccountID: account.ID, CharacterID: character.ID, RequestID: fmt.Sprintf("%s/%d", s.id, plain.Context),
+-		ItemKey: fmt.Sprintf("%016x", request.PackageKey), RawKind: request.RawKind, Count: request.Count,
++		ItemKey: fmt.Sprintf("%016x", request.ItemKey), RawKind: request.RawKind, Count: request.Count,
+ 	})
+ 	if err != nil {
+ 		return reject(err.Error())
+ 	}
+-	slog.Info("weapon dismantled", "item_key", fmt.Sprintf("%016x", request.PackageKey), "policy", receipt.PolicyVersion, "applied", applied)
++	slog.Info("weapon dismantled", "item_key", fmt.Sprintf("%016x", request.ItemKey), "policy", receipt.PolicyVersion, "applied", applied)
+ 	sequence, err := s.nextResourceSeq(ctx)
+ 	if err != nil {
+ 		return err
+@@ -43,6 +43,6 @@
+ 	// one batch. Delivery retries rebuild current inventory from the receipt.
+ 	return s.enqueueBatchAndWait(ctx, []outboundMessage{
+ 		outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), payload),
+-		outboundEncryptedMessage(MsgGeneratedResponse, plain.Context, NewGeneratedStatus(GeneratedTokenUseRewardPackage, 0).Marshal()),
++		outboundEncryptedMessage(MsgGeneratedResponse, plain.Context, NewGeneratedStatus(GeneratedTokenUseItem, 0).Marshal()),
+ 	})
+ }
+--- frozen/v2/internal/bap/item_state.go
++++ current/v2/internal/bap/item_state.go
+@@ -14,7 +14,7 @@
+ 	MetadataState      uint8                  `json:"metadataState"`
+ 	RawKind            uint16                 `json:"rawKind"`
+ 	Talents            investment.TalentState `json:"talents"`
+-	MaterialVariant    byte                   `json:"materialVariant"`
++	MaterialVariant    byte                   `json:"materialVariant"` // Selects an installed talent-upgrade material-requirement set.
+ 	ObjectiveSelectors [8]int16               `json:"objectiveSelectors"`
+ 	Objectives         [8]int32               `json:"objectives"`
+ }
+--- frozen/v2/internal/bap/mission_control_sensors.go
++++ current/v2/internal/bap/mission_control_sensors.go
+@@ -207,6 +207,9 @@
+ // and the standalone enum retain their offset names pending consumer proof.
+ // The embedded80800ab3 timer is independent of that restriction predicate.
+ type HardWipeState struct {
++	// RespawnRestricted also toggles the living HUD skull in a matched-map Lair
++	// trial. Death and timer effects were not isolated by that contrast.
++	// Evidence: progress_logs/2026-10-26-visual-semantics/actors/restriction-hud-result.md.
+ 	RespawnRestricted bool
+ 	Unknown01         bool
+ 	Unknown02         int8
+--- frozen/v2/internal/bap/sensor_object_initialization.go
++++ current/v2/internal/bap/sensor_object_initialization.go
+@@ -111,9 +111,11 @@
+ // target only when Revision increases. Advancing ImmediateRevision as well
+ // makes its setter copy the target directly to the current value instead of
+ // interpolating. Each target is clamped to [0,1] by its native setter. The
+-// channels' authored meanings remain unknown: 1 does not universally mean
+-// an open door. Sensed80802a74 echoes these counters and targets, not current
+-// interpolation progress. See notes/combat-checkpoint-protocol.md.
++// channels' effects and endpoint directions depend on the authored binding.
++// The Council side shield's channel 2 endpoints 0/1 remove/restore its visible
++// panes; collision was not tested. This does not establish global polarity.
++// Sensed80802a74 echoes counters and targets, not current interpolation progress.
++// See notes/device-motion.md and notes/combat-checkpoint-protocol.md.
+ type ObjectArgumentFields struct {
+ 	Channel0Revision          int32   `json:"field0"`
+ 	Channel0ImmediateRevision int32   `json:"field1"`
+--- frozen/v2/internal/bap/stored_inventory.go
++++ current/v2/internal/bap/stored_inventory.go
+@@ -32,7 +32,10 @@
+ 		for n := range state.ObjectiveSelectors {
+ 			state.ObjectiveSelectors[n] = -1
+ 		}
+-		// Definition indices, not progress or packed-byte replay fragments.
++		// Installed objective value selectors, distinct from the objective-definition
++		// references in the item's other component. The native journal resolves its
++		// installed definitions and reads positional root.6 counters; the consumer
++		// of this transmitted root.5 vector remains unresolved.
+ 		if d, ok := investment.QuestByRawKind(uint16(i.RawBAPKind)); ok {
+ 			if len(d.Objectives) > len(state.ObjectiveSelectors) {
+ 				return nil, fmt.Errorf("too many objectives for item %04x", i.RawBAPKind)

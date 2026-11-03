@@ -1,0 +1,14 @@
+{
+  "id": "actors::source.filter_mode_comment_correction001",
+  "root_authorization": "Root170 follow-up",
+  "file": "v2/internal/bap/sensor_object_initialization.go",
+  "before_sha256": "445bc1311b25f3468b5f1d9d7848239732dec2237069f4043c0765798d0b22e7",
+  "after_sha256": "583990c45ffdc16d2439a0b0ea155ec92c0522cfa59adb1a9723a9a00932ac56",
+  "change": "Comments only: requirement retain/set/clear and nonnull-reference inversion; ObjectFilterIntrinsicOnly name remains compatible and is limited to the null-reference constructor.",
+  "provenance": [
+    "filter-reference-native-source-review001.json",
+    "filter-reference-qualified-ppc-windows.json"
+  ],
+  "validation": "Reversing only the approved comment spans exactly restores the independently recorded pre-edit file SHA256. gofmt passed; no code or behavior changes.",
+  "limits": "No mode value has been dynamically accepted by the Reference trial. The approved next mode contrast is separate."
+}

@@ -1,0 +1,14 @@
+--- a/v2/internal/bap/activity_service_lease.go
++++ b/v2/internal/bap/activity_service_lease.go
+@@ -37,6 +37,11 @@
+ 	var descriptor *ActivityDescriptor
+ 	if request != nil {
+ 		value := request.HostRequest.Descriptor
++		var err error
++		value, err = environmentHeroReturnServiceDescriptorLocked(s, main, value)
++		if err != nil {
++			return err
++		}
+ 		if value.ResolvedIndex != activity.Activity.ActivityIndex || value.CheckpointOrdinal < -1 {
+ 			return fmt.Errorf("requested activity/checkpoint does not match selection")
+ 		}

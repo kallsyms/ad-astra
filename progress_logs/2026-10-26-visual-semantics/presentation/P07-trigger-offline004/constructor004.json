@@ -1,0 +1,22 @@
+{
+  "command": [
+    "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-count=1",
+    "-timeout",
+    "120s",
+    "-json",
+    "-overlay",
+    "/tmp/d1-visual-semantics-20261026/presentation-trigger-constructor004/overlay.json",
+    "-run",
+    "^(TestVisualTriggerActualLocalConstructorAndCapturedDirector|TestVisualTriggerLocalConstructorScopeHasNoFallback|TestEarnedLastArrayRejectsChangedAuthorizationWithoutMutation|TestVisualTriggerFinishActualWriterPairedStampAndRawEnvelope)$",
+    "./v2/internal/bap"
+  ],
+  "started": 1793269444.4537594,
+  "ended": 1793269493.853837,
+  "exit": 0,
+  "source_mode": "exclusive three-file Go overlay over unchanged frozen3495 source",
+  "overlay_sha256": "c1c7e019615ca6ebb1e26f25e0e0ba384836646050694c7d5f7522e4a2f726c7"
+}

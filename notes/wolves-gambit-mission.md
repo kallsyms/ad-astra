@@ -19,8 +19,17 @@ owned finale restoration. A stale retired boolean left after observation reset
 cannot renew the actor again without a current getter. Live survivors and
 cancelled wipe proposals retain their life; committed checkpoint Reset already
 constructs fresh cold authority and does not need this old-life recovery flag.
-Interleaved native C06 during a proposed wipe with partial ambiguous captain
-proof is a separate shared-collector correction under coordinator review.
+The separately accepted [shared collector correction](../progress_logs/2026-10-22-story-av-pass/shared-cohort-checkpoint/README.md)
+now preserves same-life partial Captain-pair proof during a classified pending
+wipe while refusing new terminal credit. An unseen rejected owned terminal or a
+new explicit current-generation retired-zero getter records a durable recovery
+request; matching cancellation can refight only the unfinished declared pair
+through owned, successfully published authority. Repeated already-proven
+retirement and no-input cancellation do not request a refight. This opt-in is
+declared in `v2/internal/bap/wolves_gambit.go` and implemented by
+`v2/internal/bap/authored_strike_actor_cohort.go`; it grants no death, personal
+kill or progression credit. The historical Spear supplement did not include
+that later shared successor.
 
 [Assisted normal220 acceptance](../captures/rpcs3/analysis/20261014-wolves-gambit-native-completion/independent-final-review.json) closes the current level40 replay: all ten opening cohorts, the genuine sameG7 six-Oracle round within its unextended60-second deadline, all nine final add quotas and the source-qualified Captain/Spear terminal-retirement proofs. The original blocked28661 branch remains unchanged; a declared replay of its complete original native inputs from immutable25651 under the corrected production source derives completed28655 with16 pending outputs and no offline grants. Fresh native60 then provides actual128/content16 Ready-only→wholeReady→Started, normal once delivery/eligible39126 credit/history151/unlock151, actual Results39 kills/1 precision/19 deaths and held Continue to responsive Orbit. All numeric XP,112 items and currencies remain unchanged. Original player/Super/ammo/aim/travel and positive BODY assists, including two final .01 paired writes, are explicit; the ending presentation uses no assists, combat or native writes. Both owned110 containers are stopped and full private evidence is retained. This is assisted reconstructed mission coverage, with no retail Captain appearance, unaided play, expanded quest chain or NPC reward claim.
 

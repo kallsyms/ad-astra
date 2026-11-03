@@ -1,0 +1,226 @@
+package bap
+
+// Private source-copy fixture. Never install this handler in serving source.
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"sync"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+const visualRawKindDomain = "equipment_item_raw_kind"
+
+type visualRawKindValue struct {
+	AnchorNode         *int   `json:"anchor_node"`
+	AnchorStep         *int   `json:"anchor_step"`
+	ExpectedKind       *int   `json:"expected_last_published_raw_kind"`
+	NextKind           *int   `json:"next_raw_kind"`
+	ExpectedRuntimeSHA string `json:"expected_last_published_body_sha256"`
+}
+
+type visualRawKindBaseline struct {
+	Session      *Session
+	ItemSHA      string
+	TalentSHA    string
+	ReferenceSHA string
+	State        RuntimeItemState
+	CurrentKind  int
+	Blocked      bool
+}
+
+var (
+	visualRawKindMu        sync.Mutex
+	visualRawKindBaselines = map[string]visualRawKindBaseline{}
+)
+
+func init() {
+	visualSemanticsMainHandlers[visualRawKindDomain] = visualRawKindSelector
+}
+
+// Only these two installed starter Auto Rifle definitions are admitted.
+// The child kind deliberately differs from the held reference kind in B.
+func visualRawKindAllowed(index int) bool {
+	return index >= 0 && index <= 0xffff && (index == 0x8e0e || index == 0x8e17)
+}
+
+func visualRawKindInputs(request visualSemanticsProbeRequest) (visualRawKindValue, error) {
+	var value visualRawKindValue
+	if request.Domain != visualRawKindDomain || request.Field != "/RawKind" || request.Action != "publish" ||
+		request.BaselineID == "" || len(request.BaselineID) > 128 {
+		return value, fmt.Errorf("exact child RawKind publish domain, field and baseline required")
+	}
+	if err := visualProbeDecode(request.Value, &value); err != nil {
+		return value, err
+	}
+	if value.AnchorNode == nil || *value.AnchorNode != 0 ||
+		value.AnchorStep == nil || *value.AnchorStep != 0 ||
+		value.ExpectedKind == nil || !visualRawKindAllowed(*value.ExpectedKind) ||
+		value.NextKind == nil || !visualRawKindAllowed(*value.NextKind) {
+		return value, fmt.Errorf("only shared node 0 step 0 and reviewed raw kinds 8e0e/8e17 are allowed")
+	}
+	digest, err := hex.DecodeString(value.ExpectedRuntimeSHA)
+	if err != nil || len(digest) != 32 {
+		return value, fmt.Errorf("exact last-published runtime body hash required")
+	}
+	return value, nil
+}
+
+func visualRawKindSelector(ctx context.Context, session *Session, request visualSemanticsProbeRequest) (any, error) {
+	// Each registry has one serial ticker, but separate registries can coexist.
+	// Protect the private baseline and its full publication transition together.
+	visualRawKindMu.Lock()
+	defer visualRawKindMu.Unlock()
+
+	value, err := visualRawKindInputs(request)
+	if err != nil {
+		return nil, err
+	}
+	store, character, item, definition, parameters, err := visualEquipmentItemContext(ctx, session, request)
+	if err != nil {
+		return nil, err
+	}
+	if character.ID != "titan-light8" || character.RuntimeKeyHex != "200000000ef35ec8" ||
+		item.OwnerAccountID != "local-account" || item.RuntimeKeyHex != "60000019d4579372" ||
+		item.RawBAPKind != 0x8e0e || item.PublicHash != 481987224 ||
+		item.Bucket != "primary" || item.Container != "backpack" ||
+		definition.TalentGridHash != 4247453613 ||
+		parameters.ExpectedItemSHA == "" || parameters.ExpectedTalentSHA == "" || parameters.ExpectedReferenceSHA == "" {
+		return nil, fmt.Errorf("exact owned carried Khvostov7G-02 fixture required")
+	}
+	states, err := loadRuntimeItemStates(ctx, store, character.ID, []db.Item{item})
+	if err != nil {
+		return nil, err
+	}
+	state, present := states[0x60000019d4579372]
+	if !present || state.RawKind != 0x8e0e || state.Talents.Grid != 279 || state.Talents.Progression != -1 ||
+		state.MaterialVariant != 0 || state.Talents.XP != [3]int32{} ||
+		state.Talents.Nodes != [36]byte{1} {
+		return nil, fmt.Errorf("exact shared intrinsic node only, zero XP, and persisted kind8e0e/grid279/progression-1 required")
+	}
+	if err := visualEquipmentValidateTalents(state.Talents, definition, character); err != nil {
+		return nil, err
+	}
+	starter, starterKnown := investment.TalentGridByHash(4247453613)
+	if !starterKnown || starter.Index != 279 || len(starter.Nodes) != 1 ||
+		starter.Nodes[0].Variable != -1 || starter.Nodes[0].StepCount != 1 || len(starter.Nodes[0].Steps) != 1 {
+		return nil, fmt.Errorf("exact one-node starter Auto Rifle grid required")
+	}
+	intrinsic := starter.Nodes[0].Steps[0]
+	if intrinsic.Step != 0 || intrinsic.Property != 0 || intrinsic.PropertyCount != 1 ||
+		!intrinsic.InitiallyUnlocked || len(intrinsic.PassivePerks) != 1 || intrinsic.PassivePerks[0] != 417 ||
+		len(intrinsic.Abilities) != 0 || len(intrinsic.AbilityPatterns) != 0 || len(starter.Limits) != 0 ||
+		state.Talents.Rolls != [8]byte{} {
+		return nil, fmt.Errorf("exact shared intrinsic and zero-roll fixture required")
+	}
+	for _, ability := range state.Talents.Abilities {
+		if ability != [3]int8{-1, -1, -1} {
+			return nil, fmt.Errorf("ability triples must remain absent in both grid layouts")
+		}
+	}
+	alternative, alternativeKnown := investment.APIItemByRawKind(uint16(*value.NextKind))
+	if !alternativeKnown || alternative.TalentGridHash != definition.TalentGridHash ||
+		alternative.ItemType != 3 || alternative.ItemSubType != 6 || alternative.ClassType != 3 ||
+		alternative.TierType != 2 || alternative.MaxStack != 1 {
+		return nil, fmt.Errorf("exact compatible installed starter Auto Rifle definition required")
+	}
+	reference, err := store.SelectedItemReference(ctx, character.ID, item.RuntimeKeyHex)
+	if err != nil || reference.RawBAPKind != 0x8e0e || reference.Slot != 93 ||
+		reference.Meta0 == nil || *reference.Meta0 != 1 ||
+		visualEquipmentSHA(reference) != parameters.ExpectedReferenceSHA {
+		return nil, fmt.Errorf("exact held owned selected reference kind8e0e/slot93/count1 required")
+	}
+	itemSHA, talentSHA := visualEquipmentSHA(item), visualEquipmentSHA(state.Talents)
+	if itemSHA != parameters.ExpectedItemSHA || talentSHA != parameters.ExpectedTalentSHA {
+		return nil, fmt.Errorf("owned item or complete saved talents differ from the explicit baseline")
+	}
+	baseline, known := visualRawKindBaselines[request.BaselineID]
+	if !known {
+		if *value.ExpectedKind != 0x8e0e || *value.NextKind != 0x8e0e {
+			return nil, fmt.Errorf("first control must publish the established child raw kind8e0e baseline")
+		}
+		baseline = visualRawKindBaseline{Session: session, ItemSHA: itemSHA, TalentSHA: talentSHA, ReferenceSHA: parameters.ExpectedReferenceSHA, State: state, CurrentKind: 0x8e0e}
+	}
+	if baseline.Blocked || baseline.Session != session || baseline.ItemSHA != itemSHA ||
+		baseline.TalentSHA != talentSHA || baseline.ReferenceSHA != parameters.ExpectedReferenceSHA || baseline.State != state ||
+		int(baseline.CurrentKind) != *value.ExpectedKind {
+		return nil, fmt.Errorf("baseline changed, connection changed, or prior publication is uncertain")
+	}
+	current := baseline.State
+	current.RawKind = uint16(baseline.CurrentKind)
+	if visualRawKindBodySHA(BuildRuntimeItemState(current)) != value.ExpectedRuntimeSHA {
+		return nil, fmt.Errorf("last successful fixture body differs from the explicit hash")
+	}
+	next := baseline.State
+	next.RawKind = uint16(*value.NextKind)
+	body := BuildRuntimeItemState(next)
+	decoded, err := DecodeRuntimeItemState(body)
+	if err != nil || decoded != next {
+		return nil, fmt.Errorf("complete typed runtime body did not round-trip")
+	}
+	parentKey, _, err := ownedInvestmentKeys(ctx, store, character.ID)
+	if err != nil {
+		return nil, err
+	}
+	list := ResourceList{Parents: []ResourceParent{{
+		Type: ResourceParentInvestment,
+		Key:  parentKey,
+		Children: []ResourceChild{{
+			Token: runtimeItemChildToken,
+			Key:   next.Key,
+			Body:  body,
+		}},
+	}}}
+	result := map[string]any{
+		"item_database_commit":               false,
+		"whole_runtime_item_write_completed": false,
+		"baseline_id":                        request.BaselineID,
+		"runtime_key_hex":                    item.RuntimeKeyHex,
+		"parent_key_hex":                     fmt.Sprintf("%016x", parentKey),
+		"item_sha256":                        itemSHA,
+		"reference_sha256":                   visualEquipmentSHA(reference),
+		"held_reference_kind":                0x8e0e,
+		"talent_sha256":                      talentSHA,
+		"before_body_sha256":                 value.ExpectedRuntimeSHA,
+		"after_body_sha256":                  visualRawKindBodySHA(body),
+		"before_raw_kind":                    baseline.CurrentKind,
+		"after_raw_kind":                     next.RawKind,
+		"anchor_node":                        0,
+		"anchor_step":                        0,
+		"held_grid":                          279,
+		"allowed_raw_kinds":                  []int{0x8e0e, 0x8e17},
+		"held_xp0":                           0,
+		"held_progression":                   -1,
+		"limit":                              "The expected kind tracks the last successful fixture publication, not a native cache read. Only child RawKind changes; reference Kind remains 8e0e. B is an explicitly inconsistent diagnostic copy. A positive reversible tooltip change qualifies this child consumer only; unchanged output stays inconclusive without companion sweeps. Only publication sequence records may be persisted; no item, talent, balance, material or purchase write is performed.",
+	}
+	messages, err := session.ownedResourceMessages(ctx, list)
+	if err != nil {
+		return result, err
+	}
+	if len(messages) != 1 {
+		return result, fmt.Errorf("expected exactly one owned runtime publication")
+	}
+	result["application_context"] = messages[0].context
+	encoded, err := ParseResourceListPayload(messages[0].payload)
+	if err != nil || len(encoded.Parents) != 1 {
+		return result, fmt.Errorf("could not inspect allocated resource envelope")
+	}
+	result["resource_sequence"] = encoded.Parents[0].Sequence
+	if err := session.enqueueBatchAndWait(ctx, messages); err != nil {
+		baseline.Blocked = true
+		visualRawKindBaselines[request.BaselineID] = baseline
+		return result, fmt.Errorf("publication failed or is uncertain; no automatic retry: %w", err)
+	}
+	baseline.CurrentKind = int(next.RawKind)
+	visualRawKindBaselines[request.BaselineID] = baseline
+	result["whole_runtime_item_write_completed"] = true
+	return result, nil
+}
+
+func visualRawKindBodySHA(body []byte) string {
+	digest := sha256.Sum256(body)
+	return hex.EncodeToString(digest[:])
+}

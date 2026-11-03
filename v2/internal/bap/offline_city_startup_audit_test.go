@@ -111,13 +111,13 @@ func TestOfflineCityPublicationInventory(t *testing.T) {
 						if err != nil {
 							t.Fatal(err)
 						}
-						if movie.Phase == CinematicPlaying {
+						if movie.Revision == cinematicStartRevision {
 							starts++
 						}
-						if movie.Phase == CinematicRetired {
+						if movie.Revision == cinematicClearRevision {
 							retirements++
 						}
-						t.Logf("movie frame%d context%d sequence%d key%v phase%d sample%d reset%v", frame.Order, frame.Context, sequence, record.Key, movie.Phase, movie.Unknown00, bitAt(record.Data, 0) != 0)
+						t.Logf("movie frame%d context%d sequence%d key%v phase%d sample%d reset%v", frame.Order, frame.Context, sequence, record.Key, movie.Revision, movie.Unknown00, bitAt(record.Data, 0) != 0)
 					}
 					if record.Key.Variant == 16 {
 						life, err := readActivityLifetimeRecord(record.initialSensorRecord)

@@ -1,0 +1,93 @@
+{
+  "status": "offline native schema decoding complete; visual outcomes remain inconclusive",
+  "source": "shared-tower/trial-001/run004",
+  "field_owner": "presentation",
+  "canonical_results": [
+    {
+      "path": "presentation/P06-name004-result.json",
+      "sha256": "186f868e6b50c905fe4f7e2b64497877c159d742901e0c91e91d7552c0747dfb",
+      "status": "inconclusive",
+      "semantic_ids": [
+        "ParticipationMember.DisplayName"
+      ],
+      "ast_ids": [
+        "sym_161856bac480371817069003"
+      ],
+      "native": {
+        "artifact": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/presentation/client/P06-run004-name-actual-joins.json",
+        "sha256": "be8f3fcb5f581383354a9faaa67b728d81fa80e735d5550263bb4333dbc511c9",
+        "connection": 1,
+        "frames": [
+          987,
+          1236
+        ],
+        "contexts": [
+          114,
+          134
+        ],
+        "decoded_names": [
+          "P06 ALPHA",
+          "RPCS3_7KCJ0UIUcU"
+        ],
+        "schema_path": "80801714 /7/1/1/0/0/0/2/*; resource child begins at bit0",
+        "sole_field_delta": "Only the seventeen UTF-16 DisplayName units differ between A1 and cleanup; all other decoded native fields are equal.",
+        "restoration": "Cleanup units equal the read-only captured original. A full natural selected child has other sparse fields; no byte-equality to that differently shaped natural child is claimed."
+      }
+    },
+    {
+      "path": "presentation/P06-team004-result.json",
+      "sha256": "b90baec37bdd68ac2fa6f8139e8bc48fc830d73faad7236cebc3c5d68df519e5",
+      "status": "inconclusive",
+      "semantic_ids": [
+        "PlayerSensorState.Team"
+      ],
+      "ast_ids": [
+        "sym_d74058205844689aad102bdb"
+      ],
+      "native": {
+        "artifact": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/presentation/client/P06-run004-team-native.json",
+        "sha256": "2363cfebba5c3571ef861b3e5e2c8ba7fb84e9f60f551c71e9af0cb186bc8bab",
+        "schema": "808022a5 /2/2:6-bit native code with bias3",
+        "subject_character_key": "200000010ef35ec8",
+        "registry": "40aebf90",
+        "family": 12,
+        "index": 4,
+        "writers": [
+          {
+            "connection": 2,
+            "frames": [
+              1586,
+              1619,
+              1726
+            ]
+          },
+          {
+            "connection": 3,
+            "frames": [
+              1587,
+              1620,
+              1727
+            ]
+          }
+        ],
+        "codes": [
+          3,
+          4,
+          3
+        ],
+        "Team": [
+          0,
+          1,
+          0
+        ],
+        "record_bits": 244,
+        "authority_reset": false,
+        "authority_present": true,
+        "sensed_presence": false,
+        "delta": "Only native Team leaf changes in each comparison; exact F12 record restoration at both actual writers.",
+        "producer_limit": "Cached sense.Team was not mutated; private authority override uses ordinary playerScene merge and actual completed transports."
+      }
+    }
+  ],
+  "independent_environment_wire_join": "environment/shared-tower/exact-writer-wire-joins-004.json"
+}

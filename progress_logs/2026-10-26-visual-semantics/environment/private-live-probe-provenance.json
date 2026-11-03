@@ -1,0 +1,52 @@
+{
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "private_only": true,
+  "files": [
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/environment-source/v2/internal/bap/server.go",
+      "bytes": 74022,
+      "sha256": "82a3a1308ef307d2309c20b110d40b3529c8711de83315ef014912479e8b486c"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/environment-source/v2/internal/bap/packets.go",
+      "bytes": 31559,
+      "sha256": "e885c0741ed3d0925df8d70b9b2d2b24e54279fa7a31b3cefbd776e2c90ab72b"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/environment-source/v2/internal/bap/environment_global_resend.go",
+      "bytes": 5796,
+      "sha256": "6f70146bc870aba316c1f0c21b1479a882272ca993e98e5e80f23391a1b2019d"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/environment-source/v2/internal/bap/environment_trial_override.go",
+      "bytes": 3282,
+      "sha256": "0e71bfc8a84dc8bb0b082746c8168be3174ba56170fbfffc5cd0080bdd39ec97"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/environment-source/v2/internal/bap/environment_trial_override_test.go",
+      "bytes": 3441,
+      "sha256": "6599cfec6b7911a4db0b0d57cc89ecaa0a82163e7b5ef9b6d3fd90d89c5aa09c"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/environment-source/v2/internal/bap/visual_semantics_probe_fixture.go",
+      "bytes": 18029,
+      "sha256": "602bb9d4b257cb0bf2ab99960237810714d63153acc24349bbe4a7f641ac9a85"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/environment-source/v2/internal/bap/visual_semantics_probe_fixture_test.go",
+      "bytes": 4970,
+      "sha256": "e0d3e9ff87a3abdb5a6283d3ddd3fc6554526ce32cf0205a5461d1d99eb85249"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/environment/bin/d1-v2-server-environment-live",
+      "bytes": 162551373,
+      "sha256": "a6e1c43b4040f1206d2b4493b9d34ef1b3316942712f018688f90d319827249a"
+    }
+  ],
+  "tests": {
+    "command": "GOMAXPROCS=4 go test -p 4 ./v2/internal/bap -run ^Test(EnvironmentTrialWorldTime|VisualProbe) -count=1",
+    "passed": true,
+    "count": 10,
+    "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/private-world-time/live-probe-tests.log"
+  }
+}

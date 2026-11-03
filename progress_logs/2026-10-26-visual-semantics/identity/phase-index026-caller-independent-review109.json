@@ -1,0 +1,72 @@
+{
+  "id": "phase-index026-caller-independent-review109",
+  "status": "PASS after narrow Go-echo correction; no remaining blocking caller finding",
+  "scope": "Only request026.py/window026.py and actual-image caller preflight/correction. Canonical unchanged source/template039 is reused, not re-audited or rebuilt. No runtime controls or new framework.",
+  "found_and_corrected": {
+    "defect": "Original validate_terminal compared a sparse Python request to the Go typed request echo. Non-omitempty fields add empty strings/zeros/nulls in real receipts, so even successful inspect would refuse. Old controls copied the sparse dict and missed it.",
+    "original_request_sha256": "a0db47aa871b27c22e82811a6182cdce332e96b71c436499d6f04be3c6a08dc5",
+    "corrected_request_sha256": "61b04516e0a1931ccbd3af8f94fc4cc2f0d9841ecf12547fb64c02d7fe935a7e",
+    "correction": "Expected echo is the exact15-field Go zero-value object overlaid by the sparse request; original publication bytes/digest are unchanged. Literal complete publish and inspect echo controls independently model actual shape.",
+    "independent_delta_check": "Removing only that new default-echo construction and reverting its one comparison reconstructs the exact original preflight request hash. window026 remains byte-identical.",
+    "control_receipt": {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/phase-index021/private026/caller-echo-fix026.json",
+      "bytes": 1534,
+      "sha256": "c47e72042d1f9f26d55449715b96c6848272705d96290a39de270687c30b7f5a"
+    },
+    "control_result": "Actual e88 image,networknone,noGPU21PASS, including old refusal cases and real-shaped echo. Original25-control preflight remains immutable history."
+  },
+  "reviewed_contracts": [
+    "Fixed Crota activity/catalog/current16/character2000000011f35ec8/ActivityHash6d7cc3bc and session must agree across inspection/capture; captured full authority retains Phase3/index0/hash904f3e56/map2/slice-1/empty spawn. Sole request changes /PhaseIndex to1 with absolute3-second TTL.",
+    "The client reader must return sampled at native Phase3/index0/hash904f3e56 with eligible brackets, then complete within2seconds of request creation. Reused reader023 eligibility includes actual no-avatar wordffffffff, full process/key/coherence and nonblocking-predicate requirements. No nonexistent owned avatar is demanded during the real death window.",
+    "Window SQLite operations are read-only. It requires one ordinary R1 death, kills0/deaths1, exact entrance scene/epochs and no interruption/checkpoint before publication. No mission-state/actor/respawn write or forced Current/admission is introduced.",
+    "Exclusive window lock plus per-label xb request archive is the persistent once boundary. At most one publish subprocess is invoked; uncertain/refused/timeout/observer failures preserve evidence and never choose a new case, resend or compensating field restore.",
+    "The complete terminal receipt must echo exact request/hash/source/binary and observed/written status. Publish additionally checks full before/captured-baseline/requested/committed records, preserving every uncontrolled sibling; result written is the server whole-writer outcome, not native receipt/application or successful respawn.",
+    "Later F16 samples, actual owned-body read, real player.respawned journal event and original video remain independent evidence. The caller does not derive native callback/effect solely from committed authority. Final review must retain whole response/source and actual times.",
+    "Recording runs independently for45seconds. Native/read/lifecycle uncertainty does not standard-stop the client/server. Finally clears pad and leaves native running for supervisor; ordinary Square recovery, if needed, occurs after the measured no-controller window.",
+    "All readouts preserve original per-sample timestamps. The nominal .3/1/3/8/16 loop labels are not guaranteed exact offsets from the actual transport write, and slow reads can outlast clip coverage; final attribution must use the actual receipt/sample/video timing."
+  ],
+  "blocking_findings": [],
+  "limits": [
+    "Guarded trial readiness only; no native visual grade, callback/respawn/Abyss progression claim. The0\u21921 treatment deliberately holds an inconsistent entrance hash/map/spawn tuple and must remain disclosed as a notification diagnostic.",
+    "No full source/template re-review, Go execution, fresh runtime/read requests, caller/source/owner/ledger mutations by this reviewer.",
+    "A lifecycle transition or foreign/stale read is preserved as a boundary/refusal; it must not be interpreted as proof of the proposed field effect. No automatic teardown on that boundary."
+  ],
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/phase-index021/request026.py",
+      "bytes": 7158,
+      "sha256": "61b04516e0a1931ccbd3af8f94fc4cc2f0d9841ecf12547fb64c02d7fe935a7e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/phase-index021/window026.py",
+      "bytes": 8103,
+      "sha256": "8388a862c8ee7044b295a2a52171e1de3a9de0a371404ee91328ce36abdab549"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/phase-index021/test_request026.py",
+      "bytes": 5202,
+      "sha256": "f8db0d97db0ecdd6d637dc514755f0c684b3461a6fe90a06cd318580f6c36750"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/phase-index021/test_window026.py",
+      "bytes": 5438,
+      "sha256": "853f33a305060bc468ddfce2cadfb5871025e4cc1ada5bdcd6dbe5bed0516881"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/phase-index021/private026/caller-preflight026.json",
+      "bytes": 2693,
+      "sha256": "8a53cede0db823b20deb6a854bc9996a883daa69d27a65bd3e9322fe2135ce90"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/phase-index021/private026/caller-echo-fix026.json",
+      "bytes": 1534,
+      "sha256": "c47e72042d1f9f26d55449715b96c6848272705d96290a39de270687c30b7f5a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/phase-index021/private026/validation026.json",
+      "bytes": 2800,
+      "sha256": "b331fcf152f2fe2398715defaf2adfb7a6a360653d4e0c4cb381037f5232c48c"
+    }
+  ],
+  "validation": "Read complete caller and actual-shaped correction tests; checked request/source/binary pins against existing026 build receipt, exact full Go request JSON field shape, narrow correction-only inverse hash, retained window hash and target-image controls. No additional suite or source audit needed for the caller correction."
+}

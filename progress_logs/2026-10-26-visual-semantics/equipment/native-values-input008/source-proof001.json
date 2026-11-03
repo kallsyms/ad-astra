@@ -1,0 +1,323 @@
+{
+  "status": "finite_source_and_existing_capture_association_only",
+  "case_id": "equipment::sym_fdb6418ec29dbf48baa1301c",
+  "owner_pointer": "equipment/inventory.json#/declarations/123",
+  "canonical_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "mapper": "tools/analyze_selected_account_state_rows.py:ElfLookup.offset_for_va",
+  "spans": [
+    {
+      "label": "source7_dispatch",
+      "start": "013c2edc",
+      "stop": "013c2ee0",
+      "file_offset": 20655836,
+      "sha256": "d05adf8569de24693b35274d2bccda73f62553f2dbb2665bb0323677313e87dd",
+      "hex": "00c5b2d8",
+      "meaning": "Source dispatch index7 targets00c5b2d8; not a raw ELF offset."
+    },
+    {
+      "label": "source7_entry",
+      "start": "00c5b2d8",
+      "stop": "00c5b300",
+      "file_offset": 12890840,
+      "sha256": "9fac16097f68dc59e4dcecbb17d9f82b6e549f2156a95adfcfd70a6a007fc24d",
+      "hex": "419e00f44b5705458083000080840144808400007c8903a64e9e04212c0300004182005863440000",
+      "meaning": "Selected-character source null guard and history table; falls through to scalar loop."
+    },
+    {
+      "label": "source7_scalar_loop",
+      "start": "00c5b350",
+      "stop": "00c5b3c8",
+      "file_offset": 12890960,
+      "sha256": "08f8029095e4c213e0110767b399a194efa1b628a53dac2b3f2c2262e3c3bf31",
+      "hex": "4b5704d18083000080840158808400007c8903a64e9e04212c0300004182062480e30000634400002c0700004081061480c3000438a00001335a00017cc330147c1a38007cc620143084000878c60020a0c600187cc6073478c61f247cdf301478c6002098a6200080b858003318000490a620044180ffbc",
+      "meaning": "Investment getter+158 supplies mapping; source+5800 values enter temporary presence/value pairs at+2000/+2004 with stride8."
+    },
+    {
+      "label": "compact_runtime_scalars",
+      "start": "00c5bd44",
+      "stop": "00c5bdd4",
+      "file_offset": 12893508,
+      "sha256": "badec30e172606b4f0615ddbff85d532f7fbc0090fb54f9747b49a95478b3d41",
+      "hex": "388000006303000038a020004bd4b71d388000003078200038a020004bd4b70d3880100062e300007c8903a67c8308147ca3c0147884002078a5002030c3000288e400a0888400a17cf819ae988500017cc307b44200ffd8388020a4602300007c83201488a320a02c0500004182000c80a4000090b8200032f700013318000430840008306300082c1708004180ffd8",
+      "meaning": "Zero output; copy present temporary scalar pairs into compact output+2000+4*runtime. Temporary and evaluated layouts are distinct."
+    },
+    {
+      "label": "evaluator_scalar_base",
+      "start": "00c5cc08",
+      "stop": "00c5cc10",
+      "file_offset": 12897288,
+      "sha256": "925483dd7eaa3e3ce25197c360637b0823edcd0c54a0d0ef6c09c76e8ac9d510",
+      "hex": "333c200033183234",
+      "meaning": "Evaluator retains input+2000 as scalar lookup base."
+    },
+    {
+      "label": "evaluator_opcode10_and_constant11",
+      "start": "00c5cc8c",
+      "stop": "00c5ccf8",
+      "file_offset": 12897420,
+      "sha256": "6da29fcf6434955271c259ffa353bab4b6e03ab8c64001d5e2d3f123b4fe97eb",
+      "hex": "3065fff62c0300004082003860de00006116000060f700002c1e0040408002d480a9001830610070632400007ca507344bfff3598061007090750004480002a83065fff52c0300004082002460de00006116000060f700002c1e00404080029480690018907500044800027c",
+      "meaning": "Opcode10 sign-extends low16 operand and calls00c5c014; opcode11 pushes full32 constant."
+    },
+    {
+      "label": "compact_scalar_lookup",
+      "start": "00c5c014",
+      "stop": "00c5c03c",
+      "file_offset": 12894228,
+      "sha256": "3ec5fab99c2dcf93aec3fcdd1721655eb215024dfc131016fa613f5d795d7953",
+      "hex": "7ca5073438c00000280508004080001478a517647c8428147884002080c4000090c300004e800020",
+      "meaning": "Bounded runtime<2048; load32 at scalar base+4*runtime, default0 outside domain."
+    },
+    {
+      "label": "opcode8_dispatch",
+      "start": "013c3254",
+      "stop": "013c3258",
+      "file_offset": 20656724,
+      "sha256": "9c6126411357639e201ea0f0b5c6b3ac8626dedbba3361ec3ff94c914b951046",
+      "hex": "00c5ce28",
+      "meaning": "Opcode8 dispatches to00c5ce28 equality."
+    },
+    {
+      "label": "opcode8_equality",
+      "start": "00c5ce28",
+      "stop": "00c5ce44",
+      "file_offset": 12897832,
+      "sha256": "32ce5433ad88eb770139016f233c88e7a44744b4aca02181acccb535c54dcc82",
+      "hex": "80770070809700747c6418107c6300345463dffe9077007048000124",
+      "meaning": "Compare two full32 stack values, replace with equality Boolean."
+    },
+    {
+      "label": "vendor_event_forward_selection",
+      "start": "00c5f1b8",
+      "stop": "00c5f298",
+      "file_offset": 12906936,
+      "sha256": "20a1260828f7da7a1440652c33f74845b795b0c8a3ed066cb8aa13fb08298434",
+      "hex": "7c0802a648139851f821ff51f80100c060dd000060bc0000609f0000607b00003b20ffff7ffe0734807d00247c1e1800408000587bc326e47bc417647c632014809d00287c9d20147c641814334300387b5a0020634300004bffe2ed2c0300004182001863830000634400004bffddad2c0300004182000863d900002c19ffff33ff00014182ffa0b33b0000382100b0481398143c8001c238a010003c6001c73cc001c238e000403d0001c290a484303880080088a3b3d090e684342c05000090888438408200183c8001c738a0000038c0000190a4b30098c3b3d04e800020",
+      "meaning": "Vendor+24 count/+28 relative event array, stride20; evaluate each event condition and select first eligible index. Separate from action conditions."
+    }
+  ],
+  "native_field12": {
+    "index": 12,
+    "type_id": 1,
+    "has_presence": true,
+    "nested_handle": 2155895751,
+    "aux0": 0,
+    "bit_width": 0,
+    "aux1": 0,
+    "aux2": 0,
+    "object_offset": 22528,
+    "bit_or_hash": 22008,
+    "tag": 5675
+  },
+  "native_array": {
+    "capacity": 1024,
+    "child_handle": null,
+    "child_stride": 4,
+    "child_field_count": 0,
+    "scalar_field": {
+      "index": 0,
+      "type_id": 5,
+      "has_presence": false,
+      "nested_handle": 4294967295,
+      "aux0": 2147483648,
+      "bit_width": 32,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 4,
+      "bit_or_hash": 4,
+      "tag": 0
+    }
+  },
+  "scalar_table": {
+    "tag": "80a5f24b",
+    "bytes": 1288,
+    "sha256": "44be30485054a1dc13979df903bf774014444dc4d5b3830e0100e3834e050332",
+    "character_count": 121,
+    "source_slot": 25,
+    "file_offset": 520,
+    "row_hex": "c1ce873501b10000",
+    "runtime_id": 433,
+    "public_hash": "c1ce8735"
+  },
+  "vendor": {
+    "tag": "80a633ba",
+    "sha256": "7575324ad231043c01cb66495cf39a8dc88b7768ae92a0cf21628137d06123ad",
+    "context": {
+      "tag": "80a633ba",
+      "vendor_index": 7,
+      "vendor_hash": "5b06d63a",
+      "vendor_name": "Bounty Tracker",
+      "id": "vendor:80a633ba:event:0",
+      "kind": "vendor_event_condition",
+      "event_index": 0,
+      "offset": 55616,
+      "category": 4294967295,
+      "associated_sales": [],
+      "expression_field_offset": 55616,
+      "label": "Bounty Tracker: event 0 category 4294967295",
+      "expression": "3d5e5e697552c73bf924fbb34d3e74f11fab8a8b8c9bcfeda65f897772b9dfed",
+      "read_flags": [
+        5931
+      ],
+      "read_scalars": [
+        433,
+        435
+      ]
+    },
+    "expression": {
+      "steps": [
+        [
+          10,
+          433
+        ],
+        [
+          11,
+          200
+        ],
+        [
+          8,
+          4294967295
+        ],
+        [
+          10,
+          435
+        ],
+        [
+          11,
+          0
+        ],
+        [
+          8,
+          4294967295
+        ],
+        [
+          1,
+          5931
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          4294967295
+        ],
+        [
+          4,
+          4294967295
+        ]
+      ],
+      "tree": [
+        "and",
+        [
+          "equal",
+          [
+            "scalar",
+            433
+          ],
+          [
+            "constant_u32",
+            200
+          ]
+        ],
+        [
+          "and",
+          [
+            "equal",
+            [
+              "scalar",
+              435
+            ],
+            [
+              "constant_u32",
+              0
+            ]
+          ],
+          [
+            "not",
+            [
+              "flag",
+              5931
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "runtime433": {
+    "runtime_id": 433,
+    "source": {
+      "scope": "character_values",
+      "slot": 25,
+      "public_hash": "c1ce8735",
+      "item_identity_match": "Bounty Hunter"
+    },
+    "reads": [
+      "compound:0",
+      "vendor:80a633ba:event:0",
+      "vendor:80a633ba:event:1",
+      "vendor:80a633d5:sale:0:predicate:0",
+      "vendor:80a633d5:sale:1:predicate:0"
+    ]
+  },
+  "runtime435": {
+    "runtime_id": 435,
+    "source": null,
+    "reads": [
+      "vendor:80a633ba:event:0"
+    ]
+  },
+  "current_pins": [
+    {
+      "path": "v2/internal/bap/resource_state.go",
+      "bytes": 14588,
+      "sha256": "47883c016abd953948d8b5c0d4779e67b6d8e3d3f3f257d0b6f34f7add95c2ee"
+    },
+    {
+      "path": "v2/internal/bap/projector.go",
+      "bytes": 6996,
+      "sha256": "e96521f4478d550429b27507624bc0a83b63d59fa43b0d0bbb09fc1c5fd81fcd"
+    },
+    {
+      "path": "v2/internal/bap/quest_inventory.go",
+      "bytes": 4548,
+      "sha256": "a461b9b7a8c63a422897e9b34dbf47fa5bab0baf4f0d3f4d1785adc78d847dc3"
+    },
+    {
+      "path": "v2/internal/db/quest_native_values.go",
+      "bytes": 6110,
+      "sha256": "8db842d5c06c33c04ee3aea4ec87cd4a0be1647baa9ebccc96b9da3f2b0685aa"
+    },
+    {
+      "path": "v2/internal/investment/native_values.go",
+      "bytes": 1556,
+      "sha256": "4aee56e503784dc01f63fa8754744f6c82ad1c4d030617e4e2d4648d8fb08308"
+    },
+    {
+      "path": "v2/internal/investment/quest_native_sources.go",
+      "bytes": 2136,
+      "sha256": "126fe77c9e63823a5f8fca08e205f5a8cc509c6fc12f09958810640b9f785918"
+    },
+    {
+      "path": "v2/internal/investment/quest_native_sources.json",
+      "bytes": 563818,
+      "sha256": "b0fda2e8bc988eda728fe95d8e0c2b7ebc28af3a4e2ce1331d1a4e3a9d28902e"
+    },
+    {
+      "path": "v2/internal/investment/quest_progression_policies.json",
+      "bytes": 955370,
+      "sha256": "83dec757ca2221fae160340a06efa07cdbe853222bf26f49170f2d11a378c0b2"
+    }
+  ],
+  "retained_context": {
+    "path": "captures/ps3/analysis/20261016-unlock-expression-contexts/contexts.json.gz",
+    "bytes": 775709,
+    "sha256": "fce47838def2d0c179832ada667641a8a88cbc6166b0783eb9b4b0d122b1d356"
+  },
+  "limits": [
+    "Only source25/runtime433 and Xander event0 reused; no general1024 or other consumer meaning.",
+    "Runtime435 source remains unknown; flag5931 is a distinct companion namespace.",
+    "007 changes quest/items/references/history/rewards together; no isolated scalar causality or native cache readback.",
+    "Temporary interleaved presence/value state is compacted before the evaluator reads its scalar array."
+  ]
+}

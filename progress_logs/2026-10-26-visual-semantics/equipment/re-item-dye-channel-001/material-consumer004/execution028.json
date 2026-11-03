@@ -1,0 +1,92 @@
+{
+  "status": "focused_compiler_and_pinned_staticcheck_pass",
+  "compiler": "go1.26.3 linux/amd64",
+  "GOMAXPROCS": 2,
+  "parallel_packages": 2,
+  "effective_source": "/tmp/d1-dye-lookup-rename028/current-plain028",
+  "effective_manifest": "/tmp/d1-dye-lookup-rename028/input028.json",
+  "manifest_sha256": "bbcdf310ec1b5754b5963984c850748a53b26119ce5b666c9afe5c59ca9ceb62",
+  "files_hash_verified_before_and_after": 2563,
+  "tests": {
+    "exit_code": 0,
+    "packages": [
+      "v2/internal/db",
+      "v2/internal/accountservice",
+      "v2/internal/destinyapi",
+      "v2/internal/bap"
+    ],
+    "filter": "^(TestEquipmentDye|TestEquipmentMaterials|TestInstalledGhost|TestAccountServiceToGameImport|TestAPIUsesCurrentItemStateInsteadOfImportedSnapshot|TestAccountImportPersistsOnceAndDoesNotRewind|TestImportAppearanceConvertsHashesAndReportsUnexportedChannels|TestImportTakenKingCompatibilityAcrossContainers)",
+    "top_level_pass": 10,
+    "including_subtests_pass": 10,
+    "results": [
+      {
+        "package": "github.com/kallsyms/ad-astra/v2/internal/db",
+        "test": "TestAccountImportPersistsOnceAndDoesNotRewind",
+        "elapsed": 0.13
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/v2/internal/db",
+        "test": "TestImportTakenKingCompatibilityAcrossContainers",
+        "elapsed": 0.1
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/v2/internal/db",
+        "test": "TestImportAppearanceConvertsHashesAndReportsUnexportedChannels",
+        "elapsed": 0
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/v2/internal/accountservice",
+        "test": "TestAccountServiceToGameImport",
+        "elapsed": 0.06
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/v2/internal/destinyapi",
+        "test": "TestAPIUsesCurrentItemStateInsteadOfImportedSnapshot",
+        "elapsed": 0.09
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+        "test": "TestEquipmentMaterialsUseManifestDefaultsAndLockedPalettes",
+        "elapsed": 0
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+        "test": "TestEquipmentDyesClearUnusedChannels",
+        "elapsed": 0
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+        "test": "TestEquipmentDyePaletteLookupIndexCompatibility",
+        "elapsed": 0
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+        "test": "TestInstalledGhostEquipmentRosterAndGameplay",
+        "elapsed": 0
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+        "test": "TestInstalledGhostMappingLeavesOtherEquipmentUnchanged",
+        "elapsed": 0
+      }
+    ],
+    "raw_log": "/tmp/d1-dye-lookup-rename028/tests028.jsonl",
+    "raw_log_sha256": "00cb581436157cee35253c19c1dd4c9fadf318fc550959a3821e555a9b429304"
+  },
+  "staticcheck": {
+    "command": "GOMAXPROCS=2 GOTOOLCHAIN=local GOFLAGS=-p=2 go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./...",
+    "exit_code": 0,
+    "log": "/tmp/d1-dye-lookup-rename028/staticcheck028-plain.log",
+    "log_bytes": 0
+  },
+  "preserved_first_tooling_failure": {
+    "command": "Same pinned staticcheck with GOFLAGS overlay",
+    "exit_code": 1,
+    "log": "-: /tmp/d1-actor-route-marker086/source/v2/internal/bap/equipment_dyes.go:45:14: dye.Channel undefined (type db.ItemDye has no field or method Channel) (compile)\n-: open /tmp/d1-actor-route-marker086/source/v2/internal/bap/global_activity_unknown60_test.go: no such file or directory (compile)\nexit status 1\n",
+    "resolution": "Materialized a plain2563-file exact effective snapshot; no source change. Staticcheck/go-packages read original/new virtual paths despite GOFLAGS overlay."
+  },
+  "limits": [
+    "Focused tests, not a full go test ./... or PostgreSQL run.",
+    "No server build or native runtime after pure symbol/comment change.027 binary/evidence remains frozen."
+  ]
+}

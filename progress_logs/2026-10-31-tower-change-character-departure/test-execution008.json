@@ -1,0 +1,59 @@
+{
+  "started_unix": 1793477999.9343512,
+  "source": "/tmp/d1-general-vault-take001/combined-private-source004",
+  "overlay": "/tmp/d1-tower-native-service-lease008/overlay008.json",
+  "overlay_sha256": "25a43ad98b03257e1b8c2ea4be2ad683b676be1098b4570962d94bd4e728534a",
+  "inputs": [
+    {
+      "path": "v2/internal/bap/server.go",
+      "overlay_path": "/tmp/d1-tower-native-service-lease008/overlay-files/v2/internal/bap/server.go",
+      "sha256": "8fca17f8360658f92c77286e516a1e81ad9d318386e1a5b8c2b9cd157269ed57"
+    },
+    {
+      "path": "v2/internal/bap/selected_account_departure_claim_purge_test.go",
+      "overlay_path": "/tmp/d1-tower-native-service-lease008/overlay-files/v2/internal/bap/selected_account_departure_claim_purge_test.go",
+      "sha256": "dae45becd40e405ae5a1d416e18dd01397dc51969468f606326f517d75ac3049"
+    },
+    {
+      "path": "v2/internal/bap/tower_admission_wait_test.go",
+      "overlay_path": "/tmp/d1-tower-native-service-lease008/overlay-files/v2/internal/bap/tower_admission_wait_test.go",
+      "sha256": "410e7123c9182409a0e87c64797d125356e076a8cb2836683a389589086b82df"
+    },
+    {
+      "path": "v2/internal/bap/tower_native_service_lease_test.go",
+      "overlay_path": "/tmp/d1-tower-native-service-lease008/overlay-files/v2/internal/bap/tower_native_service_lease_test.go",
+      "sha256": "def91244d1d8526610d68545f74580e2885b6d74808296a8e20454a7e2e3a89e"
+    }
+  ],
+  "build": {
+    "argv": [
+      "/usr/bin/go",
+      "test",
+      "-p",
+      "2",
+      "-c",
+      "-overlay",
+      "/tmp/d1-tower-native-service-lease008/overlay008.json",
+      "-o",
+      "/tmp/d1-tower-native-service-lease008/bap-tests008",
+      "./v2/internal/bap"
+    ],
+    "exit_code": 0
+  },
+  "test": {
+    "argv": [
+      "/tmp/d1-tower-native-service-lease008/bap-tests008",
+      "-test.parallel=1",
+      "-test.count=1",
+      "-test.timeout=90s",
+      "-test.v",
+      "-test.run=TestNativeTowerServiceSelect|TestSharedTower|TestTowerGracefulLeave|TestTowerHostMigration|TestActivityReconnect|TestMissionReconnect|TestChangeCharacter|TestDeparted|TestLeave|TestOrdinaryStoryWorld|TestOrdinaryPublicManager|TestServiceSelect|TestServiceLease"
+    ],
+    "cwd": "/tmp/d1-general-vault-take001/terminal-withdrawal-validation006/runtime/v2/internal/bap",
+    "exit_code": 0,
+    "passed_top": 72,
+    "passed_with_subtests": 291,
+    "failures": []
+  },
+  "finished_unix": 1793478058.171161
+}

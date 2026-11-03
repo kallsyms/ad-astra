@@ -1,0 +1,207 @@
+package bap
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"testing"
+	"time"
+)
+
+func performance577TestInput(t *testing.T) (visualSemanticsProbeRequest, visualProbeBaseline) {
+	t.Helper()
+	ordinary := newExclusionZoneAVTrial(t)
+	player := initialPlayerSensorState(0x200000000ef35ec8)
+	player.LevelMetric = 53.5
+	core := &selectedAccountCore{Catalog: "exclusion-zone", Role: SelectedAccountPrimaryStream,
+		Selection: marsExclusionZoneActivity, Story: &storyMissionState{Kind: "exclusion-zone"},
+		Published: true, ClientSceneInitialized: true, PlayerCharacterKey: player.CharacterKey,
+		Admission: &ActivityAdmissionLayout{Registry: 0x4786c0e0, FirstPlayer: 5, PlayerSlots: 16,
+			Lifetime: 3, Timer: 2, Scoreboard: 0, ExperienceIndex: -1, LifetimePhase: ActivityLifetimePlaying},
+		MissionAuthority: map[StorySensorKey]missionSensorState{
+			{Key: 0x4786c0e0, Variant: 12, Index: 5}: missionPlayerState{player},
+			{Key: 0x4786c0e0, Variant: 16, Index: 3}: ActivityLifetimeState{Phase: ActivityLifetimePlaying, MapBubble: 18},
+		}}
+	core.Join.Identity.CharacterKey = player.CharacterKey
+	core.PhaseScenes.occurrence = 2
+	activity := &activityInstance{kind: "exclusion-zone", selection: marsExclusionZoneActivity,
+		game: ordinary.trial.activity.game}
+	session := &Session{id: "owned-performance577", activity: activity, selectedCore: core, selectedCoreOwned: true,
+		resourceJoinGeneration: 7, restorationSocket: 1, outbound: make(chan outboundBatch, 2),
+		conn: &storyPartialWriteConn{}, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	current := bubbleReference{Ordinal: 144, Index: 144, Hash: 0x4a8c5926, Kind: 1}
+	session.towerBubble.current = &current
+	activity.sockets[0] = session
+	snapshot, err := performance577Current(activity, core)
+	if err != nil {
+		t.Fatal(err)
+	}
+	blob, err := json.Marshal(performance577Scope{Original: snapshot, ExpiresUnixMilli: time.Now().Add(180 * time.Second).UnixMilli()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseline := visualProbeBaseline{Session: session, Core: core, Activity: activity, Generation: 7, Occurrence: 2,
+		Current: current, Key: performance577Actor, Domain: performance577Domain, State: blob}
+	request := visualSemanticsProbeRequest{CaseID: "performance577-test", BaselineID: "original", Action: "setup",
+		Scope: "activity", Domain: performance577Domain, Catalog: "exclusion-zone", Registry: performance577Actor.Key,
+		Family: 2, SensorName: "sq_dropship_base__pilot", ExpectedSessionID: session.id,
+		DeadlineUnixMilli: time.Now().Add(3 * time.Second).UnixMilli()}
+	return request, baseline
+}
+
+type performance577Outcome struct {
+	value any
+	err   error
+}
+
+func performance577Start(r visualSemanticsProbeRequest, b visualProbeBaseline, fixture *visualProbeFixture) <-chan performance577Outcome {
+	if fixture == nil {
+		fixture = &visualProbeFixture{Baselines: map[string]visualProbeBaseline{r.BaselineID: b}}
+	}
+	done := make(chan performance577Outcome, 1)
+	b.Activity.mu.Lock()
+	b.Session.mu.Lock()
+	go func() {
+		value, err := fixture.applyPerformance577Locked(r, b.Activity, b.Session, b.Core, map[string]any{})
+		b.Activity.mu.Unlock()
+		done <- performance577Outcome{value, err}
+	}()
+	return done
+}
+
+func performance577Warm(t *testing.T) {
+	t.Helper()
+	if _, err := destinationPackageScene("exclusion-zone", 144); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func performance577Observation(t *testing.T, core *selectedAccountCore) json.RawMessage {
+	t.Helper()
+	actor := core.MissionAuthority[performance577Actor].(ActorSensorState)
+	value := performance577Native{Qualified: true, SourceSHA: performance577Source,
+		FinishedUnixMilli: time.Now().UnixMilli(), CharacterKey: core.Join.Identity.CharacterKey,
+		Generation: *actor.Generation, ActorHandle: 0x12340004, Owner: 0x24680001,
+		TaskOwner: 0x24680001, EffectiveGraph: 0xcbfdca32, TaskIndex: 6, CurrentTask: -1,
+		Process: [2]uint64{69, 123456}}
+	blob, err := json.Marshal(value)
+	if err != nil { t.Fatal(err) }
+	return blob
+}
+
+func performance577Write(t *testing.T, request visualSemanticsProbeRequest, baseline visualProbeBaseline,
+	fixture *visualProbeFixture) any {
+	t.Helper()
+	done := performance577Start(request, baseline, fixture)
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	batch := nextStoryBatch(t, ctx, baseline.Session)
+	rows := feedbackBatchRows(t, batch)
+	if len(rows) != 1 || rows[0].RowKind != SASensorAuthUpdate { t.Fatal("not one whole normal S05") }
+	parsed, err := parseSensorInitializationRecords(rows[0].Body)
+	if err != nil { t.Fatal(err) }
+	actors, parents := 0, 0
+	for _, record := range parsed.Records {
+		switch record.Key {
+		case performance577Actor: actors++
+		case performance577Parent: parents++
+		default:
+			if record.Key.Variant != 15 { t.Fatal("uncontrolled companion", record.Key) }
+		}
+	}
+	if actors != 1 || (parents == 1) != (request.Action == "setup") { t.Fatal("wrong actor/parent scope", actors, parents) }
+	if err := finishStoryBatch(baseline.Session, batch); err != nil { t.Fatal(err) }
+	got := <-done
+	if got.err != nil { t.Fatal(got.err) }
+	t.Logf("PERFORMANCE577_WHOLE_S05 action=%s hex=%x", request.Action, rows[0].Body)
+	return got.value
+}
+
+func TestPerformance577WholeWriterPreservesPilotAndSendsOneTask(t *testing.T) {
+	r, b := performance577TestInput(t)
+	performance577Warm(t)
+	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{r.BaselineID: b}}
+	gameBefore := fmt.Sprint(b.Activity.game.Snapshot().State)
+	performance577Write(t, r, b, fixture)
+	before := b.Core.MissionAuthority[performance577Actor].(ActorSensorState)
+	parent, err := json.Marshal(b.Core.MissionAuthority[performance577Parent])
+	if err != nil { t.Fatal(err) }
+	r.CaseID, r.Action, r.Field, r.Value = "task6-one-publish", "publish", "/Commands", json.RawMessage(`"task6"`)
+	r.Parameters = performance577Observation(t, b.Core)
+	r.DeadlineUnixMilli = time.Now().Add(900*time.Millisecond).UnixMilli()
+	performance577Write(t, r, b, fixture)
+	after := b.Core.MissionAuthority[performance577Actor].(ActorSensorState)
+	if after.Generation == nil || *after.Generation != *before.Generation || after.Commands == nil || len(after.Commands.Entries) != 1 {
+		t.Fatal("command publication restarted actor or changed command count", after)
+	}
+	key, ok := after.Commands.Entries[0].Key.(ActorPerformanceCommand)
+	if !ok || key.Unknown00 != 0x07ebf354 || key.Unknown04 != 0x5783b29a || key.Unknown08 != EmptyDefinitionHash ||
+		key.Reference != nullSensorReference() || key.Unknown14 != -1 || key.Unknown15 != 0 {
+		t.Fatal("not the exact installed task6", after.Commands)
+	}
+	after.Commands = nil
+	beforeJSON, _ := json.Marshal(before)
+	afterJSON, _ := json.Marshal(after)
+	if string(beforeJSON) != string(afterJSON) { t.Fatal("command changed another pilot field") }
+	parentAfter, _ := json.Marshal(b.Core.MissionAuthority[performance577Parent])
+	if string(parentAfter) != string(parent) || fmt.Sprint(b.Activity.game.Snapshot().State) != gameBefore {
+		t.Fatal("parent or earned mission state changed")
+	}
+	r.Parameters, r.Field, r.Value, r.Action, r.CaseID = nil, "", nil, "restore", "typed-retirement"
+	r.DeadlineUnixMilli = time.Now().Add(3*time.Second).UnixMilli()
+	performance577Write(t, r, b, fixture)
+	retired := b.Core.MissionAuthority[performance577Actor].(ActorSensorState)
+	if retired.Enabled || retired.Generation == nil || *retired.Generation != *before.Generation+1 {
+		t.Fatal("typed cleanup did not retire the actor with a new generation")
+	}
+}
+
+func TestPerformance577RejectsUnsupportedOrStaleNativeContext(t *testing.T) {
+	for _, negative := range []string{"foreign-character", "wrong-source", "stale", "active-task", "wrong-task", "wrong-graph", "absent-owner", "unknown-field"} {
+		t.Run(negative, func(t *testing.T) {
+			r, b := performance577TestInput(t)
+			commands, err := performance577Setup(b.Core)
+			if err != nil { t.Fatal(err) }
+			for _, command := range commands {
+				key, err := command.sensorKey(b.Core.Catalog)
+				if err != nil { t.Fatal(err) }
+				if _, _, err := b.Core.applyMissionSensorCommand(key, command.State, command.Restart, 1); err != nil { t.Fatal(err) }
+			}
+			r.Action, r.Field, r.Value = "publish", "/Commands", json.RawMessage(`"task6"`)
+			var observation performance577Native
+			if err := json.Unmarshal(performance577Observation(t, b.Core), &observation); err != nil { t.Fatal(err) }
+			switch negative {
+			case "foreign-character": observation.CharacterKey++
+			case "wrong-source": observation.SourceSHA = "foreign"
+			case "stale": observation.FinishedUnixMilli = time.Now().Add(-time.Second).UnixMilli()
+			case "active-task": observation.CurrentTask = 6
+			case "wrong-task": observation.TaskIndex = 5
+			case "wrong-graph": observation.EffectiveGraph = 0x811c9dc5
+			case "absent-owner": observation.Owner = 0xffffffff
+			case "unknown-field":
+			}
+			r.Parameters, err = json.Marshal(observation)
+			if err != nil { t.Fatal(err) }
+			if negative == "unknown-field" { r.Parameters = append(r.Parameters[:len(r.Parameters)-1], []byte(`,"skip_native_guard":true}`)...) }
+			r.DeadlineUnixMilli = time.Now().Add(900*time.Millisecond).UnixMilli()
+			if _, err := performance577Commands(r, b.Core); err == nil { t.Fatal("foreign or stale context accepted") }
+			if b.Core.MissionAuthority[performance577Actor].(ActorSensorState).Commands != nil { t.Fatal("refusal changed retained authority") }
+		})
+	}
+}
+
+func TestPerformance577ActualQueueExpiryWritesNothing(t *testing.T) {
+	r, b := performance577TestInput(t)
+	performance577Warm(t)
+	r.DeadlineUnixMilli = time.Now().Add(30*time.Millisecond).UnixMilli()
+	done := performance577Start(r, b, nil)
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	batch := nextStoryBatch(t, ctx, b.Session)
+	time.Sleep(time.Until(time.UnixMilli(r.DeadlineUnixMilli)) + 10*time.Millisecond)
+	if err := finishStoryBatch(b.Session, batch); !errors.Is(err, errStoryPublicationScope) { t.Fatal("expired writer accepted", err) }
+	if outcome := <-done; outcome.err == nil { t.Fatal("expired queued setup committed") }
+	if b.Session.conn.(*storyPartialWriteConn).writes != 0 { t.Fatal("expired queue wrote transport bytes") }
+}
+

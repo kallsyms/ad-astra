@@ -1,0 +1,26 @@
+{
+  "started": 1793484284.6200433,
+  "source": "/tmp/d1-general-vault-take001/combined-private-source004",
+  "args": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-item-state-flags001/final004/overlay004.json",
+    "-parallel=1",
+    "-count=1",
+    "-timeout=120s",
+    "-v",
+    "-run",
+    "Test(APIItemFlags|APIItemTracked|APITransferAtomicity|ParseNativeItemStateFlags|NativeItemStateFlags|TrackedProjection|APIInventory|NativeGeneralVault|NativeSpecialVault)",
+    "./v2/internal/db",
+    "./v2/internal/bap"
+  ],
+  "overlay_sha256": "c49270345c7e9ec76b58b5092868df685ab8d6c466d4b49b37323d3059716e78",
+  "exit_code": 0,
+  "finished": 1793484331.0506737,
+  "passed_top": 16,
+  "passed_with_subtests": 50,
+  "failures": []
+}

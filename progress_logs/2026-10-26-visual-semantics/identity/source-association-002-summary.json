@@ -1,0 +1,23 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "canonical_domain": "equipment",
+  "source_ids": 33,
+  "consumer_groups": 13,
+  "source_files": 25,
+  "frozen_matching_files": 21,
+  "existing_changed_context_files": 4,
+  "status": "ready for root source-only review",
+  "key_findings": [
+    "GrantItem SelectedRef.Meta0 is overwritten from StackCount; ordinary rebuild likewise derives quantity from the owned item.",
+    "Outgoing Meta2 bit0 is recomputed from Item.Locked; other raw flags remain unqualified.",
+    "NextItemOrder is read from character_inventory_state, while legacy per-reference selected_count is written0; per-entry ItemOrder/meta1 is a distinct reorderable control. Existing pending definitions retained.",
+    "PowerLevel retains origin-dependent domains and distinct materialized/fallback/native-stat/API/Light consumers; no Attack/base-level unit alias.",
+    "PublicHash has explicit API precedence; compact kind drives native runtime/equipment. Grant Name is stored/admin text, not native item-name string.",
+    "Selected-reference primary93..102 is separate from equipped primary6; local owner/character strings remain supporting SQL identities."
+  ],
+  "evidence": "source-association-002-evidence.json",
+  "proposals": "source-association-002-proposals.jsonl",
+  "no_runtime": true,
+  "no_owner_status_or_root_ledger_edits": true
+}

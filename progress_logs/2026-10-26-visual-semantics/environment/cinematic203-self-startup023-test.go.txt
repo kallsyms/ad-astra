@@ -1,0 +1,155 @@
+package bap
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func TestEnvironmentHeroReturnRetainedSelfStartup(t *testing.T) {
+	const base = "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/"
+	raw, err := os.ReadFile(base + "cinematic203-earned023/actual-startup-inputs.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fmt.Sprintf("%x", sha256.Sum256(raw)) != "9d9a761187a6c1914fc3e06a68694d811bb1d5df81e9123d6d205e6eb2751495" {
+		t.Fatal("actual input capsule changed")
+	}
+	var frames []environmentHeroReturnCapturedFrame
+	if err := json.Unmarshal(raw, &frames); err != nil {
+		t.Fatal(err)
+	}
+	var lookup, participation environmentHeroReturnCapturedFrame
+	for _, f := range frames {
+		if f.ID == MsgIdentityLookupReq {
+			lookup = f
+		}
+		if f.ID == MsgGeneratedRequest {
+			participation = f
+		}
+	}
+	names, err := ParseIdentityLookupNames(environmentHeroReturnFrameBytes(t, lookup))
+	if err != nil || len(names) != 1 || names[0] != "RPCS3_vzMFq3fIFZ" {
+		t.Fatal("actual owned self lookup changed", err)
+	}
+	for _, input := range []struct {
+		name, path, hash string
+		key              uint64
+	}{
+		{"historical-name-refuses-self", base + "cinematic203-earned021/current-master021.sqlite", "ddaa3022be915f8fa63bb0dbf0518c5c83cdaa5f76aac3abaea19c7a9390010d", 0},
+		{"actual-self-name-releases-normal-profile", base + "cinematic203-earned023/current-master023.sqlite", "29d61aaef835971bb0a0824c8574ac90a7ee420fcceaf47306efa860cc178cad", 0x400000000abad13f},
+	} {
+		t.Run(input.name, func(t *testing.T) {
+			raw, err := os.ReadFile(input.path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if fmt.Sprintf("%x", sha256.Sum256(raw)) != input.hash {
+				t.Fatal("metadata input changed")
+			}
+			path := filepath.Join(t.TempDir(), "self.sqlite")
+			if err := os.WriteFile(path, raw, 0600); err != nil {
+				t.Fatal(err)
+			}
+			root, err := db.Open(t.Context(), path, "none")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer root.Close()
+			store, err := root.WithAccount(t.Context(), environmentHeroReturnAccount)
+			if err != nil {
+				t.Fatal(err)
+			}
+			account, err := store.CurrentAccount(t.Context())
+			if err != nil {
+				t.Fatal(err)
+			}
+			// Mirror the real connection constructor's bound account and captured name.
+			server := &Server{Store: store, Registry: NewRegistry(), LocalAccountBindings: map[string]string{"172.30.234.20": environmentHeroReturnAccount}}
+			session := &Session{id: t.Name(), role: "main", remote: "172.30.234.20:4321", server: server, localOnlineName: account.DisplayName, lifetime: t.Context(), connIndex: -1,
+				outbound: make(chan outboundBatch, 16), conn: &storyPartialWriteConn{}, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext()),
+				nextGeneratedSeq: defaultGeneratedSequenceStart, nextResourceSequence: defaultResourceSequenceStart, nextAppSequence: 1}
+			environmentHeroReturnPersistTestSession(t, session)
+			server.Registry.register(session)
+			batches, err := environmentHeroReturnRunQueuedOperation(t, session, func(ctx context.Context) error {
+				return session.handleEncrypted(ctx, Plaintext{ID: lookup.ID, Context: lookup.Context, Payload: environmentHeroReturnFrameBytes(t, lookup)})
+			}, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var key uint64
+			found := false
+			for _, b := range batches {
+				for _, m := range b.messages {
+					if m.msgID == MsgIdentityLookupStatus {
+						key = binary.BigEndian.Uint64(m.payload[len(m.payload)-8:])
+						found = true
+					}
+				}
+			}
+			if !found || key != input.key {
+				t.Fatal("actual C17/C18 returned wrong identity", key)
+			}
+			if key == 0 {
+				return
+			}
+			batches, err = environmentHeroReturnRunQueuedOperation(t, session, func(ctx context.Context) error {
+				return session.handleEncrypted(ctx, Plaintext{ID: participation.ID, Context: participation.Context, Payload: environmentHeroReturnFrameBytes(t, participation)})
+			}, false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			// Model the ordinary client's two self subscriptions using only the actual
+			// resolved nonzero C18 key. These are disclosed protocol test inputs, not
+			// captured post-fix native requests or permission to inject runtime pages.
+			for _, parent := range []byte{0, 2} {
+				req := make([]byte, 9)
+				req[0] = parent
+				binary.BigEndian.PutUint64(req[1:], key)
+				more, err := environmentHeroReturnRunQueuedOperation(t, session, func(ctx context.Context) error {
+					return session.handleEncrypted(ctx, Plaintext{ID: 0x0c, Payload: req})
+				}, false)
+				if err != nil {
+					t.Fatal(err)
+				}
+				batches = append(batches, more...)
+			}
+			seen := map[uint32]bool{}
+			for _, b := range batches {
+				for _, m := range b.messages {
+					if m.msgID != MsgResourceList {
+						continue
+					}
+					list, err := ParseResourceListPayload(m.payload)
+					if err != nil {
+						t.Fatal(err)
+					}
+					for _, p := range list.Parents {
+						if p.Type != ResourceParentWorld && p.Type != ResourceParentCompactActivity {
+							continue
+						}
+						if p.Key != key {
+							t.Fatal("foreign resource parent")
+						}
+						for _, c := range p.Children {
+							if c.Key == environmentHeroReturnCharacter && ((p.Type == ResourceParentWorld && c.Token == BAP7BTokenCharacterState) || (p.Type == ResourceParentCompactActivity && c.Token == BAP7BTokenCompactActivity)) && len(c.Body) > 20 {
+								seen[p.Type] = true
+							}
+						}
+					}
+				}
+			}
+			if !session.ackGateResourcesSent || !seen[ResourceParentWorld] || !seen[ResourceParentCompactActivity] {
+				t.Fatal("ordinary self subscription gate did not publish complete P0/P2", seen)
+			}
+			t.Logf("actual native self lookup %s -> owned C18; unchanged participation+two ordinary self subscriptions -> actual writer full P0/P2; no runtime injection", names[0])
+		})
+	}
+}

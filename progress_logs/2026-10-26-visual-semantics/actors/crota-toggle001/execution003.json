@@ -1,0 +1,44 @@
+{
+  "test_argv": [
+    "/usr/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-crota-toggle001/overlay003.json",
+    "./v2/internal/bap",
+    "-run",
+    "^(TestPrivateCrotaToggle|TestActorCommandsDistinguishOmissionClearAndInactiveSlots|TestCrotasEndFinale)",
+    "-count=1",
+    "-v"
+  ],
+  "cwd": "/tmp/d1-general-vault-take001/combined-source003",
+  "test_env": {
+    "GOMAXPROCS": "2",
+    "CROTA_TOGGLE_NATIVE_OUTPUT": "/tmp/d1-crota-toggle001/output003/native-records003.json"
+  },
+  "started_unix": 1793486622.9701135,
+  "test_finished_unix": 1793486669.1229517,
+  "test_exit_code": 0,
+  "overlay_sha256": "2d7f37e01ece73ebc40b2e8549a4d8f8fe789d341f5993f82b2f255c363944fe",
+  "test_sha256": "c4554ed30597a0816915fa9aa5e0c693e6181807532e3d4500d63df266ad6aa3",
+  "build_argv": [
+    "/usr/bin/go",
+    "build",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-crota-toggle001/overlay003.json",
+    "-o",
+    "/tmp/d1-crota-toggle001/output003/d1-v2-server-crota-toggle001",
+    "./v2/cmd/d1-v2-server"
+  ],
+  "build_env": {
+    "GOMAXPROCS": "2",
+    "CGO_ENABLED": "0"
+  },
+  "build_exit_code": 0,
+  "finished_unix": 1793486710.5870626,
+  "binary_sha256": "10421d017de917c7e4dd52d7a0ac6c510bb147e7e8ca20e5d863be776458ae51",
+  "binary_bytes": 162580718
+}

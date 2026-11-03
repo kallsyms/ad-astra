@@ -1,0 +1,228 @@
+{
+  "id": "checkpoint328-final-validation001",
+  "status": "passed",
+  "created_utc": "2026-11-01T02:17:26.756329+00:00",
+  "builders": [
+    {
+      "path": "builder1.log",
+      "sha256": "9e815c82a801de312629e01506b23f2b1bf8b849d06ed3573a581d09a89ab0e8",
+      "result": "summary passed"
+    },
+    {
+      "path": "builder2.log",
+      "sha256": "97abb94af488718e2c9fb85b1df6f5df159b8f9f39dd67109887c4b25a0cfee6",
+      "result": {
+        "pending_case_rows": 346,
+        "case_statuses": {
+          "inconclusive": 26,
+          "not-run": 320
+        },
+        "planning_families": 237,
+        "family_basis": {
+          "declared_named_enum_type": 4,
+          "declaring_type_consumer_definition_pending": 27,
+          "declaring_type_with_owner_plan": 105,
+          "explicit_owner_scenario": 9,
+          "individual_binding_definition_pending": 87,
+          "accepted_source_consumer_group": 5
+        },
+        "by_owner": {
+          "identity": {
+            "pending_case_rows": 8,
+            "planning_families": 4,
+            "owner_scenario_definitions": 0,
+            "generic_field_placeholders": 0,
+            "families_with_existing_scoped_evidence": 2
+          },
+          "equipment": {
+            "pending_case_rows": 127,
+            "planning_families": 99,
+            "owner_scenario_definitions": 10,
+            "generic_field_placeholders": 54,
+            "families_with_existing_scoped_evidence": 7
+          },
+          "environment": {
+            "pending_case_rows": 47,
+            "planning_families": 29,
+            "owner_scenario_definitions": 9,
+            "generic_field_placeholders": 0,
+            "families_with_existing_scoped_evidence": 2
+          },
+          "actors": {
+            "pending_case_rows": 97,
+            "planning_families": 60,
+            "owner_scenario_definitions": 80,
+            "generic_field_placeholders": 0,
+            "families_with_existing_scoped_evidence": 12
+          },
+          "presentation": {
+            "pending_case_rows": 67,
+            "planning_families": 45,
+            "owner_scenario_definitions": 13,
+            "generic_field_placeholders": 0,
+            "families_with_existing_scoped_evidence": 9
+          }
+        },
+        "separate_source_definition_gaps": {
+          "unique_source_ids": 0,
+          "by_lane": {
+            "identity": {
+              "source_declarations": 0,
+              "declaring_groups": 0
+            },
+            "equipment": {
+              "source_declarations": 0,
+              "declaring_groups": 0
+            },
+            "environment": {
+              "source_declarations": 0,
+              "declaring_groups": 0
+            },
+            "actors": {
+              "source_declarations": 0,
+              "declaring_groups": 0
+            },
+            "presentation": {
+              "source_declarations": 0,
+              "declaring_groups": 0
+            }
+          },
+          "limit": "Shared owner assignments can count one source ID in multiple lane reports; source association gaps are not new dynamic case counts."
+        },
+        "content_scope": "Mission-specific objective IDs, squad/content selectors and script phase vocabularies remain separate content/policy inventories. Shared typed fields and named enum meanings remain obligations; no per-label or per-asset trial creation.",
+        "limits": [
+          "Planning families are not a count of independent required trials or verified fields.",
+          "Named type context alone does not prove a common native consumer; unresolved families require source/RE definition first.",
+          "Existing scoped results can avoid duplicate setup after route/source review; they do not promote a parent or all aliases.",
+          "Positive cases with explicit remaining witnesses remain in the master queue; this report focuses not-run/inconclusive controls."
+        ]
+      }
+    },
+    {
+      "path": "builder3.log",
+      "sha256": "ff6da1c99596d688945f5d966046a5238f26328f70c8ab8e315d777584a1f947",
+      "result": {
+        "groups": 17,
+        "bytes": 331413,
+        "unbound_controls": []
+      }
+    },
+    {
+      "path": "builder4.log",
+      "sha256": "28a6dbf9994a9a0373777b852652bb1e7318524aceeb5d24b53a07bb312da7c3",
+      "result": {
+        "by_owner": {
+          "identity": {
+            "needs_native_consumer_re": 9,
+            "no_visible_claim_or_unsupported": 4
+          },
+          "equipment": {
+            "needs_native_consumer_re": 4,
+            "no_visible_claim_or_unsupported": 6
+          },
+          "actors": {
+            "needs_native_consumer_re": 8,
+            "no_visible_claim_or_unsupported": 3,
+            "grounded_executable_contrast": 2
+          },
+          "presentation": {
+            "qualified_scoped_evidence_to_reuse": 8,
+            "needs_native_consumer_re": 13,
+            "no_visible_claim_or_unsupported": 4
+          },
+          "environment": {
+            "qualified_scoped_evidence_to_reuse": 2,
+            "needs_native_consumer_re": 11,
+            "no_visible_claim_or_unsupported": 3
+          }
+        },
+        "additional_native_scenario_hints": 29,
+        "unresolved_joins": [],
+        "json_bytes": 557583
+      }
+    }
+  ],
+  "focused_test_command": "python3 -m unittest tools.tests.test_merge_visual_semantics_inventory tools.tests.test_story_routes tools.tests.test_capture_presentation_timeline tools.tests.test_sensor_schema_arrays",
+  "focused_tests": 65,
+  "validation": {
+    "four_builders": "passed once each",
+    "focused_merger_tests": 40,
+    "focused_parser_tests": 25,
+    "source_inputs_verified": 61,
+    "owner_readers_verified": 5,
+    "prior_immutable_hashes_checked": 144,
+    "new_case_rows": 0,
+    "removed_case_rows": 0,
+    "existing_case_status_changes": [
+      [
+        "equipment::sym_cecfd5aa659a30a1335a677c",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "equipment::sym_68e2ae0a76e2e4893de1db42",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "equipment::eqenum_9e1f60f50d4008a1c7ba",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "equipment::eqenum_55825045946b9acdc38d",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "equipment::eqenum_35817e04730d6772034b",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "equipment::eqenum_bf6bd8a099278533f64e",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "environment::ENV.FIELD.GlobalActivityState.ActiveActivityIndex",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "environment::ENV.FIELD.ActivityDescriptor.ResolvedIndex",
+        "not-run",
+        "verified-observational"
+      ]
+    ],
+    "existing_case_rows_changed": 11,
+    "changed_existing_case_ids": [
+      "environment::ENV.FIELD.ActivityDescriptor.ResolvedIndex",
+      "environment::ENV.FIELD.GlobalActivityState.ActiveActivityIndex",
+      "equipment::eqenum_1e7fbe4063e5f3ce0938",
+      "equipment::eqenum_35817e04730d6772034b",
+      "equipment::eqenum_55825045946b9acdc38d",
+      "equipment::eqenum_980147b335e43587a858",
+      "equipment::eqenum_9e1f60f50d4008a1c7ba",
+      "equipment::eqenum_bf6bd8a099278533f64e",
+      "equipment::sym_68e2ae0a76e2e4893de1db42",
+      "equipment::sym_cbd0e43b55dbcbd8f03affcf",
+      "equipment::sym_cecfd5aa659a30a1335a677c"
+    ],
+    "root311_absent_all_active_source_scopes": true,
+    "root314_Account_only": true,
+    "root316_OnlineID_only": true,
+    "Session_native_visual_pending_source_support_only": true,
+    "same338_sourceIDs_and281_role_rows": true,
+    "frozen8599_held": true,
+    "prior_unrelated_positive_scopes_and282_source_strength_held": true,
+    "broader_collectible_parent_unchanged": true,
+    "no_media_rehash_or_runtime_probe": true,
+    "full_Go_CI": "Not claimed; historical capture evidence Go packages remain separate."
+  },
+  "checkpoint": {
+    "path": "infrastructure/checkpoint-refresh-328.json",
+    "bytes": 49494,
+    "sha256": "4c4f7e5edd513c3ae5e85eed7c49142e13df39484130feef521dd5c4eb9d7bbf"
+  }
+}

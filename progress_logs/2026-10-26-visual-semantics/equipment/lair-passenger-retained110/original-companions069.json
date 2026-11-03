@@ -1,0 +1,258 @@
+{
+  "id": "F37-original-through-prefield-companions069",
+  "original_sha256": "75448edc99a345ad0ce657e56c8f670afc83e06d6cda51973ca09542525fa278",
+  "prefield_sha256": "e064dfa5ebb73d05ce93790cc43d3fcd8d84e0d4ef63e8be31e5dec97ef6767a",
+  "common_column_table_changes": [
+    {
+      "table": "schema_migrations",
+      "common_columns": [
+        "version",
+        "applied_at",
+        "name"
+      ],
+      "rows_before": 8,
+      "rows_after": 22,
+      "before_sha256": "28cd735e7ec796590cd203ca37d6b8aa853fdf8b9bc85d648010e52a94a78920",
+      "after_sha256": "e3276dc22bfedf01353bfe7619059ea2648b7517f62be8daa2f9ae742a9e76a4"
+    },
+    {
+      "table": "accounts",
+      "common_columns": [
+        "id",
+        "display_name",
+        "parent_key_hex",
+        "selected_character_id",
+        "service_token_hex",
+        "created_at",
+        "updated_at"
+      ],
+      "rows_before": 1,
+      "rows_after": 1,
+      "before_sha256": "773940b5441732f3eddad8f11831474f871d4ed915316f64b76f07390cb15fdf",
+      "after_sha256": "72ed8620fd885d1061029a25e4ba9481516315dd0d28a6132bd453e3ffc230c5"
+    },
+    {
+      "table": "characters",
+      "common_columns": [
+        "id",
+        "account_id",
+        "runtime_key_hex",
+        "class",
+        "race",
+        "gender",
+        "level",
+        "light",
+        "power",
+        "appearance_json",
+        "progression_json",
+        "created_at",
+        "updated_at"
+      ],
+      "rows_before": 1,
+      "rows_after": 1,
+      "before_sha256": "9bb83bdcba181f75a56a9d7585d6170db3669df288a994c3d40edff94e9dfba3",
+      "after_sha256": "b64d69fe4cd4e8c01648dc4a861d355fdf516091d9d09341f64e733c84e3e225"
+    },
+    {
+      "table": "items",
+      "common_columns": [
+        "id",
+        "owner_account_id",
+        "character_id",
+        "runtime_key_hex",
+        "public_hash",
+        "raw_bap_kind",
+        "name",
+        "bucket",
+        "container",
+        "power_level",
+        "stack_count",
+        "locked",
+        "created_at",
+        "updated_at"
+      ],
+      "rows_before": 35,
+      "rows_after": 35,
+      "before_sha256": "ff9436a91726a854f4889d1f8f16cd843851e0e09b8ddb62cd2e32f35f1fbc0c",
+      "after_sha256": "4f0f5a704a9b62985f75702bbb6e7d7e6130ebf592bfab74fe844ac570e1004c"
+    },
+    {
+      "table": "selected_item_references",
+      "common_columns": [
+        "character_id",
+        "runtime_key_hex",
+        "raw_bap_kind",
+        "slot",
+        "selected_count",
+        "meta0",
+        "meta1",
+        "meta2",
+        "source",
+        "created_at",
+        "updated_at"
+      ],
+      "rows_before": 35,
+      "rows_after": 35,
+      "before_sha256": "fb956b8fb7bdc075328cf31180a504669e88ef65d00c4e515029c72f3187c600",
+      "after_sha256": "69460c9831426f5814d20b548f2b911757481ca7148f01f936d60ad4b7c85b90"
+    },
+    {
+      "table": "character_equipment",
+      "common_columns": [
+        "character_id",
+        "bucket",
+        "item_id",
+        "created_at",
+        "updated_at"
+      ],
+      "rows_before": 3,
+      "rows_after": 15,
+      "before_sha256": "3c4286e51ace717c3af0e749ffec7e7fc35f851f424acf84808873be4f102246",
+      "after_sha256": "04f4db9088afe61c120635b0827c409c0210c0803430176e6c82226c28aa67c3"
+    },
+    {
+      "table": "activity_sessions",
+      "common_columns": [
+        "id",
+        "account_id",
+        "character_id",
+        "kind",
+        "selected_account_token_hex",
+        "tower_phase",
+        "activity_endpoint",
+        "next_app_sequence",
+        "created_at",
+        "updated_at"
+      ],
+      "rows_before": 551,
+      "rows_after": 553,
+      "before_sha256": "cc61ce6f672eb08bbcb48dd9c3d4563b2ccf818113ea252fc5ae378e4c179f45",
+      "after_sha256": "9d8f01c7aa675c48621f448bbf089fc7f53e98f01dff069201e2e135cc30cc04"
+    },
+    {
+      "table": "resource_sequences",
+      "common_columns": [
+        "session_id",
+        "parent_type",
+        "parent_key_hex",
+        "next_sequence"
+      ],
+      "rows_before": 256,
+      "rows_after": 258,
+      "before_sha256": "6401e9b1bba01e3eb933718be53021de274dfee1acbecce97f6fb93d798c9206",
+      "after_sha256": "86949d69666121213e295129e745d121d774f47a64642f0d7a8351c5659632df"
+    },
+    {
+      "table": "quest_progress",
+      "common_columns": [
+        "runtime_key_hex",
+        "character_id",
+        "definition_json",
+        "values_json",
+        "revision",
+        "updated_at"
+      ],
+      "rows_before": 3,
+      "rows_after": 4,
+      "before_sha256": "177de52ce54b48fdf22f4dfcfa228e3b854b2f6be0bebcd4748f94fe177a3149",
+      "after_sha256": "68eef58723e17e8f7f67e37d5927bfed7b565de8025616e861aeea25eb41ab55"
+    },
+    {
+      "table": "login_sessions",
+      "common_columns": [
+        "token_hash",
+        "account_id",
+        "expires_ms"
+      ],
+      "rows_before": 2,
+      "rows_after": 4,
+      "before_sha256": "de269464909efb172895ff0202ab829b49a79018e44dc428aa3fe886357e6733",
+      "after_sha256": "69aba4424864f6349e65e34062617c4586883b24c1e53a996eed2f23c99ae508"
+    },
+    {
+      "table": "item_talent_state",
+      "common_columns": [
+        "item_id",
+        "state_json"
+      ],
+      "rows_before": 27,
+      "rows_after": 27,
+      "before_sha256": "163ccf48999aa7674dcfb702f2aef474ef01ab3c4d657cb5e1e5a824fae2b470",
+      "after_sha256": "84e52d479a157b1f2350539da1291be397b5b87150b8d45a6d7a4345f96409bf"
+    },
+    {
+      "table": "quest_reward_claims",
+      "common_columns": [
+        "character_id",
+        "step_hash",
+        "runtime_key_hex",
+        "receipt_json"
+      ],
+      "rows_before": 1,
+      "rows_after": 2,
+      "before_sha256": "5a90f710ff4184595cfcb0b7a713bdc5c5681c16eac1a8a27b77a7c80afd4046",
+      "after_sha256": "5a5f6dfebdc073f1615c523963767091cc3e9b8308f13df9bb6ef45a82d9416e"
+    },
+    {
+      "table": "runtime_key_high_water",
+      "common_columns": [
+        "resource_type",
+        "last_key"
+      ],
+      "rows_before": 2,
+      "rows_after": 2,
+      "before_sha256": "44406a954b38f3beb254bca2a80ffbe20576c6e69d133a07dd2ef1c75a8f69bf",
+      "after_sha256": "ca3e27f18a48731f6c88fa469e5a199f305d20019dd110e09956d4b55a78ec04"
+    }
+  ],
+  "actual_current_early_days_claim": [
+    {
+      "completed_progress": {
+        "character_id": "titan-light8",
+        "runtime_key_hex": "60000019d457a51a",
+        "definition": {
+          "raw_kind": 38771,
+          "public_hash": 80336626,
+          "name": "Early Days",
+          "objectives": [
+            {
+              "hash": 2596013262,
+              "target": 1,
+              "selector": 512
+            }
+          ]
+        },
+        "values": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "revision": 1,
+        "updated_at": "2026-11-02T14:36:42.653514566Z",
+        "definition_version": "ps3-1.24-quest-progression-v1",
+        "objectives_complete": true
+      },
+      "completion_request": "{\"character_id\":\"titan-light8\",\"runtime_key_hex\":\"60000019d457a51a\",\"event_id\":\"quest-current-conditions/5738990c1918dda8ed6e63ed941465cde1358cd4a629368442ccfa3bfe868839\",\"mode\":\"set\",\"objectives\":[{\"objective_hash\":2596013262,\"value\":1}]}",
+      "character_id": "titan-light8",
+      "runtime_key_hex": "60000019d457a51a",
+      "step_hash": 80336626,
+      "successor_key": "6ff3f010e6889881",
+      "retired_keys": [
+        "60000019d457a51a"
+      ],
+      "claimed_at": "2026-11-02T14:36:42.653771536Z",
+      "definition_version": "ps3-1.24-quest-progression-v1",
+      "native_values_updated": true,
+      "progress_requests": {
+        "quest-current-conditions/5738990c1918dda8ed6e63ed941465cde1358cd4a629368442ccfa3bfe868839": "{\"character_id\":\"titan-light8\",\"runtime_key_hex\":\"60000019d457a51a\",\"event_id\":\"quest-current-conditions/5738990c1918dda8ed6e63ed941465cde1358cd4a629368442ccfa3bfe868839\",\"mode\":\"set\",\"objectives\":[{\"objective_hash\":2596013262,\"value\":1}]}"
+      }
+    }
+  ],
+  "schema_migrations_and_auth_metadata_also_disclosed": true,
+  "no_F37_or_Lair_mission_event": true
+}

@@ -1,0 +1,121 @@
+{
+  "status": "passed_independent_pristine_decode_of_actual_Go_writer",
+  "actual_writer_host": "a7950x",
+  "actual_writer_path": "/home/nickgregory/d1-visual-semantics-20261026/infrastructure/lifetime-map001/checks001/actual-writer002.json",
+  "actual_writer_sha256": "d768ac6761e5b7a60b521a9779f9398f322db6d37ef91e86a682cdf53d3464cc",
+  "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "legs": [
+    {
+      "leg": "A",
+      "body_bytes": 95,
+      "body_sha256": "cae5a693434d72a4ed43787c3d993c3efcb977bb5a7b0b295aeb99277751c430",
+      "sequence": 102,
+      "epoch": 0,
+      "records": [
+        {
+          "key": "4786c0e0",
+          "variant": 16,
+          "index": 3,
+          "bits": 341,
+          "reset": 0,
+          "schema": "808008a3",
+          "zero_padding_bits": 3,
+          "padded_bytes_sha256": "a54e90767f5c4800c3e0677cc8ba4130f60a50e237da816b5fd0df831101cf94"
+        },
+        {
+          "key": "4786c0e0",
+          "variant": 34,
+          "index": 1,
+          "bits": 199,
+          "reset": 0,
+          "schema": "808004a4",
+          "zero_padding_bits": 1,
+          "padded_bytes_sha256": "de628a863251f9a64ee3d591a5d01c488bf205e8d6988de3d32a826f40c7e6f9"
+        }
+      ]
+    },
+    {
+      "leg": "B",
+      "body_bytes": 95,
+      "body_sha256": "f3c3e2dec7e8ef4f704085aac91563961af10deea584d667f5a3931f4d08b845",
+      "sequence": 104,
+      "epoch": 0,
+      "records": [
+        {
+          "key": "4786c0e0",
+          "variant": 16,
+          "index": 3,
+          "bits": 341,
+          "reset": 0,
+          "schema": "808008a3",
+          "zero_padding_bits": 3,
+          "padded_bytes_sha256": "a94021ff60dc9987f148342648926c5c97da9681c883c027bcf3d5a5b602a2b3"
+        },
+        {
+          "key": "4786c0e0",
+          "variant": 34,
+          "index": 1,
+          "bits": 199,
+          "reset": 0,
+          "schema": "808004a4",
+          "zero_padding_bits": 1,
+          "padded_bytes_sha256": "de628a863251f9a64ee3d591a5d01c488bf205e8d6988de3d32a826f40c7e6f9"
+        }
+      ]
+    },
+    {
+      "leg": "A2",
+      "body_bytes": 95,
+      "body_sha256": "7454f65bb2483f3a649e0f0298dd1d318006415580ed1e7ea8331da4d1584412",
+      "sequence": 106,
+      "epoch": 0,
+      "records": [
+        {
+          "key": "4786c0e0",
+          "variant": 16,
+          "index": 3,
+          "bits": 341,
+          "reset": 0,
+          "schema": "808008a3",
+          "zero_padding_bits": 3,
+          "padded_bytes_sha256": "a54e90767f5c4800c3e0677cc8ba4130f60a50e237da816b5fd0df831101cf94"
+        },
+        {
+          "key": "4786c0e0",
+          "variant": 34,
+          "index": 1,
+          "bits": 199,
+          "reset": 0,
+          "schema": "808004a4",
+          "zero_padding_bits": 1,
+          "padded_bytes_sha256": "de628a863251f9a64ee3d591a5d01c488bf205e8d6988de3d32a826f40c7e6f9"
+        }
+      ]
+    }
+  ],
+  "only_F16_change": {
+    "path": "/5",
+    "native_offset": "0xc",
+    "encoded_A_B_A2": [
+      2147483667,
+      2147483669,
+      2147483667
+    ],
+    "logical_MapBubble": [
+      19,
+      21,
+      19
+    ]
+  },
+  "F34_complete_bytes_and_fields_held": true,
+  "F16_A2_exact_original": true,
+  "all_other_F16_leaves_held": true,
+  "F15_clock_companion_present": [
+    false,
+    false,
+    false
+  ],
+  "extra_controllers": false,
+  "parser_refinement": "Initial check incorrectly required an F15 companion on every batch; actual source did not emit one. Corrected to require exactF16/F34, allow only an optional native-decoded clockF15, and reject every other controller. No serving source change/re-execution.",
+  "scope": "Offline actual-writer proof only; no live field or HUD result."
+}

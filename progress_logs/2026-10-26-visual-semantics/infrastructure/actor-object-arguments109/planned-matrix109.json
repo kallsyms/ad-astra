@@ -1,0 +1,519 @@
+{
+  "status": "planned values only; no native result or runtime authorization",
+  "baseline": {
+    "field0": 1,
+    "field1": 0,
+    "field2": 1.0,
+    "field3": 0,
+    "field4": 0,
+    "field5": 0.0,
+    "field6": 3,
+    "field7": 0,
+    "field8": 1.0
+  },
+  "phases": [
+    {
+      "channel": 0,
+      "phase": "same-target-new-revision",
+      "fields": {
+        "field0": 2,
+        "field1": 0,
+        "field2": 1.0,
+        "field3": 0,
+        "field4": 0,
+        "field5": 0.0,
+        "field6": 3,
+        "field7": 0,
+        "field8": 1.0
+      },
+      "changed_fields": [
+        "field0"
+      ],
+      "expected_applied": [
+        {
+          "revision": 2,
+          "immediate_revision": 0,
+          "target": 1.0,
+          "current": 1.0
+        },
+        {
+          "revision": 0,
+          "immediate_revision": 0,
+          "target": 0.0,
+          "current": 0.0
+        },
+        {
+          "revision": 3,
+          "immediate_revision": 0,
+          "target": 1.0,
+          "current": 1.0
+        }
+      ],
+      "expected_first_applied_current": 1.0,
+      "requires_intermediate_sample": false,
+      "expected_settled_current": 1.0
+    },
+    {
+      "channel": 0,
+      "phase": "equal-revision-opposite-target",
+      "fields": {
+        "field0": 2,
+        "field1": 0,
+        "field2": 0.0,
+        "field3": 0,
+        "field4": 0,
+        "field5": 0.0,
+        "field6": 3,
+        "field7": 0,
+        "field8": 1.0
+      },
+      "changed_fields": [
+        "field2"
+      ],
+      "expected_applied": [
+        {
+          "revision": 2,
+          "immediate_revision": 0,
+          "target": 1.0,
+          "current": 1.0
+        },
+        {
+          "revision": 0,
+          "immediate_revision": 0,
+          "target": 0.0,
+          "current": 0.0
+        },
+        {
+          "revision": 3,
+          "immediate_revision": 0,
+          "target": 1.0,
+          "current": 1.0
+        }
+      ],
+      "expected_first_applied_current": 1.0,
+      "requires_intermediate_sample": false,
+      "expected_settled_current": 1.0
+    },
+    {
+      "channel": 0,
+      "phase": "revision-only-admit-normal",
+      "fields": {
+        "field0": 3,
+        "field1": 0,
+        "field2": 0.0,
+        "field3": 0,
+        "field4": 0,
+        "field5": 0.0,
+        "field6": 3,
+        "field7": 0,
+        "field8": 1.0
+      },
+      "changed_fields": [
+        "field0"
+      ],
+      "expected_applied": [
+        {
+          "revision": 3,
+          "immediate_revision": 0,
+          "target": 0.0,
+          "current": 0.0
+        },
+        {
+          "revision": 0,
+          "immediate_revision": 0,
+          "target": 0.0,
+          "current": 0.0
+        },
+        {
+          "revision": 3,
+          "immediate_revision": 0,
+          "target": 1.0,
+          "current": 1.0
+        }
+      ],
+      "expected_first_applied_current": null,
+      "requires_intermediate_sample": true,
+      "expected_settled_current": 0.0
+    },
+    {
+      "channel": 0,
+      "phase": "normal-return",
+      "fields": {
+        "field0": 4,
+        "field1": 0,
+        "field2": 1.0,
+        "field3": 0,
+        "field4": 0,
+        "field5": 0.0,
+        "field6": 3,
+        "field7": 0,
+        "field8": 1.0
+      },
+      "changed_fields": [
+        "field0",
+        "field2"
+      ],
+      "expected_applied": [
+        {
+          "revision": 4,
+          "immediate_revision": 0,
+          "target": 1.0,
+          "current": 1.0
+        },
+        {
+          "revision": 0,
+          "immediate_revision": 0,
+          "target": 0.0,
+          "current": 0.0
+        },
+        {
+          "revision": 3,
+          "immediate_revision": 0,
+          "target": 1.0,
+          "current": 1.0
+        }
+      ],
+      "expected_first_applied_current": null,
+      "requires_intermediate_sample": false,
+      "expected_settled_current": 1.0
+    },
+    {
+      "channel": 0,
+      "phase": "matched-immediate",
+      "fields": {
+        "field0": 5,
+        "field1": 1,
+        "field2": 0.0,
+        "field3": 0,
+        "field4": 0,
+        "field5": 0.0,
+        "field6": 3,
+        "field7": 0,
+        "field8": 1.0
+      },
+      "changed_fields": [
+        "field0",
+        "field1",
+        "field2"
+      ],
+      "expected_applied": [
+        {
+          "revision": 5,
+          "immediate_revision": 1,
+          "target": 0.0,
+          "current": 0.0
+        },
+        {
+          "revision": 0,
+          "immediate_revision": 0,
+          "target": 0.0,
+          "current": 0.0
+        },
+        {
+          "revision": 3,
+          "immediate_revision": 0,
+          "target": 1.0,
+          "current": 1.0
+        }
+      ],
+      "expected_first_applied_current": 0.0,
+      "requires_intermediate_sample": false,
+      "expected_settled_current": 0.0
+    },
+    {
+      "channel": 0,
+      "phase": "restore-target-with-stale-incoming-immediate",
+      "fields": {
+        "field0": 6,
+        "field1": 0,
+        "field2": 1.0,
+        "field3": 0,
+        "field4": 0,
+        "field5": 0.0,
+        "field6": 3,
+        "field7": 0,
+        "field8": 1.0
+      },
+      "changed_fields": [
+        "field0",
+        "field1",
+        "field2"
+      ],
+      "expected_applied": [
+        {
+          "revision": 6,
+          "immediate_revision": 1,
+          "target": 1.0,
+          "current": 1.0
+        },
+        {
+          "revision": 0,
+          "immediate_revision": 0,
+          "target": 0.0,
+          "current": 0.0
+        },
+        {
+          "revision": 3,
+          "immediate_revision": 0,
+          "target": 1.0,
+          "current": 1.0
+        }
+      ],
+      "expected_first_applied_current": null,
+      "requires_intermediate_sample": false,
+      "expected_settled_current": 1.0
+    },
+    {
+      "channel": 1,
+      "phase": "same-target-new-revision",
+      "fields": {
+        "field0": 6,
+        "field1": 0,
+        "field2": 1.0,
+        "field3": 1,
+        "field4": 0,
+        "field5": 0.0,
+        "field6": 3,
+        "field7": 0,
+        "field8": 1.0
+      },
+      "changed_fields": [
+        "field3"
+      ],
+      "expected_applied": [
+        {
+          "revision": 6,
+          "immediate_revision": 1,
+          "target": 1.0,
+          "current": 1.0
+        },
+        {
+          "revision": 1,
+          "immediate_revision": 0,
+          "target": 0.0,
+          "current": 0.0
+        },
+        {
+          "revision": 3,
+          "immediate_revision": 0,
+          "target": 1.0,
+          "current": 1.0
+        }
+      ],
+      "expected_first_applied_current": 0.0,
+      "requires_intermediate_sample": false,
+      "expected_settled_current": 0.0
+    },
+    {
+      "channel": 1,
+      "phase": "equal-revision-opposite-target",
+      "fields": {
+        "field0": 6,
+        "field1": 0,
+        "field2": 1.0,
+        "field3": 1,
+        "field4": 0,
+        "field5": 1.0,
+        "field6": 3,
+        "field7": 0,
+        "field8": 1.0
+      },
+      "changed_fields": [
+        "field5"
+      ],
+      "expected_applied": [
+        {
+          "revision": 6,
+          "immediate_revision": 1,
+          "target": 1.0,
+          "current": 1.0
+        },
+        {
+          "revision": 1,
+          "immediate_revision": 0,
+          "target": 0.0,
+          "current": 0.0
+        },
+        {
+          "revision": 3,
+          "immediate_revision": 0,
+          "target": 1.0,
+          "current": 1.0
+        }
+      ],
+      "expected_first_applied_current": 0.0,
+      "requires_intermediate_sample": false,
+      "expected_settled_current": 0.0
+    },
+    {
+      "channel": 1,
+      "phase": "revision-only-admit-normal",
+      "fields": {
+        "field0": 6,
+        "field1": 0,
+        "field2": 1.0,
+        "field3": 2,
+        "field4": 0,
+        "field5": 1.0,
+        "field6": 3,
+        "field7": 0,
+        "field8": 1.0
+      },
+      "changed_fields": [
+        "field3"
+      ],
+      "expected_applied": [
+        {
+          "revision": 6,
+          "immediate_revision": 1,
+          "target": 1.0,
+          "current": 1.0
+        },
+        {
+          "revision": 2,
+          "immediate_revision": 0,
+          "target": 1.0,
+          "current": 1.0
+        },
+        {
+          "revision": 3,
+          "immediate_revision": 0,
+          "target": 1.0,
+          "current": 1.0
+        }
+      ],
+      "expected_first_applied_current": null,
+      "requires_intermediate_sample": true,
+      "expected_settled_current": 1.0
+    },
+    {
+      "channel": 1,
+      "phase": "normal-return",
+      "fields": {
+        "field0": 6,
+        "field1": 0,
+        "field2": 1.0,
+        "field3": 3,
+        "field4": 0,
+        "field5": 0.0,
+        "field6": 3,
+        "field7": 0,
+        "field8": 1.0
+      },
+      "changed_fields": [
+        "field3",
+        "field5"
+      ],
+      "expected_applied": [
+        {
+          "revision": 6,
+          "immediate_revision": 1,
+          "target": 1.0,
+          "current": 1.0
+        },
+        {
+          "revision": 3,
+          "immediate_revision": 0,
+          "target": 0.0,
+          "current": 0.0
+        },
+        {
+          "revision": 3,
+          "immediate_revision": 0,
+          "target": 1.0,
+          "current": 1.0
+        }
+      ],
+      "expected_first_applied_current": null,
+      "requires_intermediate_sample": false,
+      "expected_settled_current": 0.0
+    },
+    {
+      "channel": 1,
+      "phase": "matched-immediate",
+      "fields": {
+        "field0": 6,
+        "field1": 0,
+        "field2": 1.0,
+        "field3": 4,
+        "field4": 1,
+        "field5": 1.0,
+        "field6": 3,
+        "field7": 0,
+        "field8": 1.0
+      },
+      "changed_fields": [
+        "field3",
+        "field4",
+        "field5"
+      ],
+      "expected_applied": [
+        {
+          "revision": 6,
+          "immediate_revision": 1,
+          "target": 1.0,
+          "current": 1.0
+        },
+        {
+          "revision": 4,
+          "immediate_revision": 1,
+          "target": 1.0,
+          "current": 1.0
+        },
+        {
+          "revision": 3,
+          "immediate_revision": 0,
+          "target": 1.0,
+          "current": 1.0
+        }
+      ],
+      "expected_first_applied_current": 1.0,
+      "requires_intermediate_sample": false,
+      "expected_settled_current": 1.0
+    },
+    {
+      "channel": 1,
+      "phase": "restore-target-with-stale-incoming-immediate",
+      "fields": {
+        "field0": 6,
+        "field1": 0,
+        "field2": 1.0,
+        "field3": 5,
+        "field4": 0,
+        "field5": 0.0,
+        "field6": 3,
+        "field7": 0,
+        "field8": 1.0
+      },
+      "changed_fields": [
+        "field3",
+        "field4",
+        "field5"
+      ],
+      "expected_applied": [
+        {
+          "revision": 6,
+          "immediate_revision": 1,
+          "target": 1.0,
+          "current": 1.0
+        },
+        {
+          "revision": 5,
+          "immediate_revision": 1,
+          "target": 0.0,
+          "current": 0.0
+        },
+        {
+          "revision": 3,
+          "immediate_revision": 0,
+          "target": 1.0,
+          "current": 1.0
+        }
+      ],
+      "expected_first_applied_current": null,
+      "requires_intermediate_sample": false,
+      "expected_settled_current": 0.0
+    }
+  ],
+  "limit": "Use only fresh source-qualified state. Earlier channel triples stay fixed during channel1. Incoming Immediate is restored stale; applied positive counters intentionally remain advanced. No pixel/callback/animation meaning is inferred."
+}

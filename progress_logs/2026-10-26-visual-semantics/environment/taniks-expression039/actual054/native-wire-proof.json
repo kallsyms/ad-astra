@@ -1,0 +1,270 @@
+{
+  "scope": "Independent original S05/F2 framing, lossless native-validated actor/type38 parser and pristine ELF command body descriptors; never the server re-encoded receipt alone.",
+  "trace_sha256": "184a5a819b6c2a8b5f83e812bb3cbe8250167dc89459033082f32fbcb0437055",
+  "ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "decoder_sha256": "7731861570570899752772f21460d7e012f16b94da083096a5e9d62a1d5471c5",
+  "whole_actor_decoder_sha256": "bceb0c29f8efaac2b444706802db8c44244056dfec57103fd42b7d8d9eca04e1",
+  "native_descriptor_decoder_sha256": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb",
+  "rows": [
+    {
+      "frame": {
+        "connection": 3,
+        "order": 8149,
+        "timestamp": 1793609170.5837138,
+        "context": 193,
+        "payload_sha256": "d1e3bed2f061aa2c30465bfdb70969f000c607a284cec57d40c99cfd2bf4625b"
+      },
+      "epoch": 0,
+      "sequence": 3578,
+      "stream_start": false,
+      "record": {
+        "key": "b4046ff3",
+        "variant": 2,
+        "index": 9,
+        "bits": 45,
+        "sha256": "bc4730784e3341fcf13de410fcb090d49c20b8fb97fc1f42ee468ab0706246e0",
+        "payload_hex": "600000005300",
+        "payload_sha256": "57b2ed5b1c80a196b121cc618e2c435fef9c9b0be62781239fcefe3efd0a228f"
+      },
+      "decoded": {
+        "authority_reset": false,
+        "authority_present": true,
+        "authority": {
+          "generation": 1,
+          "unknown_04": 0,
+          "unknown_05": 0,
+          "enabled": true
+        },
+        "sensed_present": false
+      },
+      "native_command_bodies": [],
+      "all_record_bits_consumed": true,
+      "zero_padding": true
+    },
+    {
+      "frame": {
+        "connection": 3,
+        "order": 8449,
+        "timestamp": 1793609397.1434891,
+        "context": 271,
+        "payload_sha256": "9992a9b6bfeb008b3944da109dac7c5fd9df706c6bff0a6b6730344fad86121f"
+      },
+      "epoch": 0,
+      "sequence": 5842,
+      "stream_start": false,
+      "record": {
+        "key": "b4046ff3",
+        "variant": 2,
+        "index": 9,
+        "bits": 224,
+        "sha256": "fe3d9be6e8b05b3f78bb69901209d0f546f32c897f4fbe7937b4583a3f175869",
+        "payload_hex": "499000000020038776c3d22cfc000000000000000000000000000000",
+        "payload_sha256": "fe3d9be6e8b05b3f78bb69901209d0f546f32c897f4fbe7937b4583a3f175869"
+      },
+      "decoded": {
+        "authority_reset": false,
+        "authority_present": true,
+        "authority": {
+          "unknown_04": 0,
+          "unknown_05": 0,
+          "enabled": true,
+          "commands": {
+            "revision": 1,
+            "starting_cursor": 0,
+            "entries": [
+              {
+                "key_schema": "8080051e",
+                "value_schema": "808007b3",
+                "fields": {
+                  "name": 3719361675,
+                  "real_bits": [
+                    1056964608,
+                    0,
+                    0,
+                    0
+                  ]
+                },
+                "value_code": null
+              }
+            ]
+          }
+        },
+        "sensed_present": false
+      },
+      "native_command_bodies": [
+        {
+          "start_bit": 56,
+          "end_bit": 222,
+          "key_schema": "8080051e",
+          "value_schema": "808007b3",
+          "native_key": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 3719361675
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": [
+                [
+                  {
+                    "offset": "4",
+                    "present": true,
+                    "value": 1056964608
+                  }
+                ],
+                [
+                  {
+                    "offset": "4",
+                    "present": true,
+                    "value": 0
+                  }
+                ],
+                [
+                  {
+                    "offset": "4",
+                    "present": true,
+                    "value": 0
+                  }
+                ],
+                [
+                  {
+                    "offset": "4",
+                    "present": true,
+                    "value": 0
+                  }
+                ]
+              ]
+            }
+          ],
+          "native_value": [],
+          "vector_words": [
+            1056964608,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "all_record_bits_consumed": true,
+      "zero_padding": true,
+      "written_receipt_sha256": "71f2c4037d8da771d6ff4be927bc7c37dc39f321a414761ff7f02637b984e591"
+    },
+    {
+      "frame": {
+        "connection": 3,
+        "order": 8464,
+        "timestamp": 1793609409.64302,
+        "context": 276,
+        "payload_sha256": "551a7e0edab90e002f72a914e0c59269ec9e17d99853236672cf48e30446252f"
+      },
+      "epoch": 0,
+      "sequence": 5967,
+      "stream_start": false,
+      "record": {
+        "key": "b4046ff3",
+        "variant": 2,
+        "index": 9,
+        "bits": 224,
+        "sha256": "b760b872b9336d33acbc3f21ed2ff25b3ff0c1648efc8291807149d0f041ef34",
+        "payload_hex": "499000000040038776c3d22c00000000000000000000000000000000",
+        "payload_sha256": "b760b872b9336d33acbc3f21ed2ff25b3ff0c1648efc8291807149d0f041ef34"
+      },
+      "decoded": {
+        "authority_reset": false,
+        "authority_present": true,
+        "authority": {
+          "unknown_04": 0,
+          "unknown_05": 0,
+          "enabled": true,
+          "commands": {
+            "revision": 2,
+            "starting_cursor": 0,
+            "entries": [
+              {
+                "key_schema": "8080051e",
+                "value_schema": "808007b3",
+                "fields": {
+                  "name": 3719361675,
+                  "real_bits": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                },
+                "value_code": null
+              }
+            ]
+          }
+        },
+        "sensed_present": false
+      },
+      "native_command_bodies": [
+        {
+          "start_bit": 56,
+          "end_bit": 222,
+          "key_schema": "8080051e",
+          "value_schema": "808007b3",
+          "native_key": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 3719361675
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": [
+                [
+                  {
+                    "offset": "4",
+                    "present": true,
+                    "value": 0
+                  }
+                ],
+                [
+                  {
+                    "offset": "4",
+                    "present": true,
+                    "value": 0
+                  }
+                ],
+                [
+                  {
+                    "offset": "4",
+                    "present": true,
+                    "value": 0
+                  }
+                ],
+                [
+                  {
+                    "offset": "4",
+                    "present": true,
+                    "value": 0
+                  }
+                ]
+              ]
+            }
+          ],
+          "native_value": [],
+          "vector_words": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "all_record_bits_consumed": true,
+      "zero_padding": true,
+      "written_receipt_sha256": "59d7be945df82187c11f601662ea0e93f33a242dc13d3a4ca5eda21160a4267d"
+    }
+  ],
+  "limits": [
+    "Generation is omitted in queued B/A2 originals and independently held by full native controller samples.",
+    "A has no Commands; B/A2 insert and consume one command. Revision1/2 is command sequencing, not an isolated visible parameter.",
+    "The vector is restored exactly; Commands absence and revision0 are not restored."
+  ]
+}

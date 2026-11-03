@@ -1,0 +1,162 @@
+{
+  "id": "P40-offline-validation1410",
+  "checks": [
+    {
+      "log": "game-focused1410.jsonl",
+      "top_pass": 3,
+      "including_subtests": 3,
+      "package_pass": [
+        "github.com/kallsyms/ad-astra/v2/internal/game"
+      ]
+    },
+    {
+      "log": "bap-focused1410.jsonl",
+      "top_pass": 3,
+      "including_subtests": 3,
+      "package_pass": [
+        "github.com/kallsyms/ad-astra/v2/internal/bap"
+      ]
+    },
+    {
+      "log": "race1410.jsonl",
+      "top_pass": 6,
+      "including_subtests": 6,
+      "package_pass": [
+        "github.com/kallsyms/ad-astra/v2/internal/game",
+        "github.com/kallsyms/ad-astra/v2/internal/bap"
+      ]
+    }
+  ],
+  "staticcheck": {
+    "version": "v0.8.1",
+    "packages": [
+      "./v2/internal/game",
+      "./v2/internal/bap"
+    ],
+    "exit_code": 0,
+    "toolchain_notice": "go: honnef.co/go/tools@v0.8.1 requires go >= 1.26.0; switching to go1.26.10",
+    "limit": "go run selected Go1.26.10 for the staticcheck tool; both target binaries use explicit Go1.26.3."
+  },
+  "builds": {
+    "id": "P40-paired-build1410",
+    "started_unix": 1793630063.5954034,
+    "builds": [
+      {
+        "leg": "A",
+        "argv": [
+          "taskset",
+          "-c",
+          "30,31",
+          "go",
+          "build",
+          "-p",
+          "2",
+          "-trimpath",
+          "-o",
+          "/tmp/d1-awardXP-policy1410/bin/serverA1410",
+          "./v2/cmd/d1-v2-server"
+        ],
+        "GOTOOLCHAIN": "go1.26.3",
+        "GOMAXPROCS": "2",
+        "started_unix": 1793630063.595429,
+        "finished_unix": 1793630081.3137581,
+        "returncode": 0,
+        "path": "/tmp/d1-awardXP-policy1410/bin/serverA1410",
+        "bytes": 162560847,
+        "sha256": "52ec9f8bc6a10c3d6b8cbc89a558dacc6c87ce1a05a90baf98d8cbdc411aae98"
+      },
+      {
+        "leg": "B",
+        "argv": [
+          "taskset",
+          "-c",
+          "30,31",
+          "go",
+          "build",
+          "-p",
+          "2",
+          "-trimpath",
+          "-o",
+          "/tmp/d1-awardXP-policy1410/bin/serverB1410",
+          "./v2/cmd/d1-v2-server"
+        ],
+        "GOTOOLCHAIN": "go1.26.3",
+        "GOMAXPROCS": "2",
+        "started_unix": 1793630081.546379,
+        "finished_unix": 1793630097.6858914,
+        "returncode": 0,
+        "path": "/tmp/d1-awardXP-policy1410/bin/serverB1410",
+        "bytes": 162560847,
+        "sha256": "e5459daf210169e12f2c427f31e64f4877cdbf8bd6441a7e4b0281fb21d7c19b"
+      }
+    ],
+    "all_5144_stage_pins_rechecked": true,
+    "status": "both_builds_pass",
+    "finished_unix": 1793630098.357038
+  },
+  "all19_current_critical_dependencies_held": true,
+  "source_A_B_delta": "Only storyCombat.awardXP true\u2192false; test witness identical and excluded from serving binaries. Inverse byte-exact.",
+  "base": {
+    "path": "/tmp/d1-crota-entrance-death024/evidence/source024.json",
+    "sha256": "d757a16760b85320764ff28a42f2e1938223fddebc37b0039b3b58dd0be4163f"
+  },
+  "all5144_stage_pins_rechecked": true,
+  "remote_records": [
+    {
+      "path": "/tmp/d1-awardXP-policy1410/evidence/bap-focused1410.jsonl",
+      "bytes": 3340,
+      "sha256": "e3597d4a1370fa8203d921abd306ba6e02bb754243d421558f15bed6d7039040"
+    },
+    {
+      "path": "/tmp/d1-awardXP-policy1410/evidence/build1410.json",
+      "bytes": 1440,
+      "sha256": "083feea2e39f65431c5e4bdaca49fa687e3c5b01d494185881415854292c2b79"
+    },
+    {
+      "path": "/tmp/d1-awardXP-policy1410/evidence/buildA1410.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/d1-awardXP-policy1410/evidence/buildB1410.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/d1-awardXP-policy1410/evidence/current-bridge1410.json",
+      "bytes": 3688,
+      "sha256": "82f7e7586a63a530d3a85a381d5993488fd77631d2bbbde229b32e65d38107a8"
+    },
+    {
+      "path": "/tmp/d1-awardXP-policy1410/evidence/current-input1410.json",
+      "bytes": 3341,
+      "sha256": "0ee79bdcb27bf33dd7bbfadb5944f38399e4a6b25dde34f3bbd4bf3c40d0da49"
+    },
+    {
+      "path": "/tmp/d1-awardXP-policy1410/evidence/game-focused1410.jsonl",
+      "bytes": 3170,
+      "sha256": "739b03112f295c33ae4be57e8f215934ebdf6cb243618cc844bc949a773895ab"
+    },
+    {
+      "path": "/tmp/d1-awardXP-policy1410/evidence/race1410.jsonl",
+      "bytes": 6514,
+      "sha256": "50041893bbe44e5e594d6c55bc9970a1b93f2774703bc4dfcf87e1d208d69664"
+    },
+    {
+      "path": "/tmp/d1-awardXP-policy1410/evidence/sourceA1410.json",
+      "bytes": 463562,
+      "sha256": "d397a2ed961017cea99168a6b8dc3a24c767348ee0acc57c4e7b32bbcc42de1a"
+    },
+    {
+      "path": "/tmp/d1-awardXP-policy1410/evidence/sourceB1410.json",
+      "bytes": 463640,
+      "sha256": "7814cbbdfae421451162d5a20e36878fb6e37a5cc43c8f108a5a2db07ac2c002"
+    },
+    {
+      "path": "/tmp/d1-awardXP-policy1410/evidence/staticcheck1410.log",
+      "bytes": 76,
+      "sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+    }
+  ],
+  "no_native_or_gameplay_claim": true
+}

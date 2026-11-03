@@ -1,0 +1,28 @@
+{
+  "id": "P44-physics-settle-correction1706",
+  "change": "Only standard read-only discovery rc1 with exact empty component-targets stderr is treated as transient. Repeat within short3s settle loop; every read requalifies constructor/full source/owner and exact pending source/deadline>=8s. Foreign/ambiguous errors refuse immediately. Final actor owner/source and deadline checks remain before the single relocation.",
+  "history": "D1704 refused before any relocation, native30 stopped and both CIDs closed1705. Earlier teardown after a read-only transient was premature; original result remains setup-only and is preserved.",
+  "controls": "12 real-caller/fake-I/O controls pass, including2empty\u2192success, never-ready/foreign\u2192zero hops, source/deadline/retirement changes\u2192zero hops, and uncertain write\u2192no dependent stick/full45s recording. No live settle or field grade from these controls.",
+  "pins": [
+    {
+      "path": "presentation/P44-window1679.py",
+      "bytes": 16301,
+      "sha256": "95c2b471abef0315006a1c52f54df0c9d3ca19fa57bc2dff75fd2c39c766d051"
+    },
+    {
+      "path": "presentation/P44-window1706.py",
+      "bytes": 17353,
+      "sha256": "df03c51b090c5adcd2e9777f368e83e2813d572f55f1f8a347534c27e6b7ad9e"
+    },
+    {
+      "path": "presentation/P44-window-controls1706.py",
+      "bytes": 9648,
+      "sha256": "b613f2a0a871ab565bbe8cdf24c349b25385c988c9e9fcbd9d214f7a37ffebfa"
+    },
+    {
+      "path": "presentation/P44-window-controls1706.json",
+      "bytes": 3252,
+      "sha256": "37868a0d952223e3ecf8f1034f86684fa09ac8528561832dee42d49e56c2fcb2"
+    }
+  ]
+}

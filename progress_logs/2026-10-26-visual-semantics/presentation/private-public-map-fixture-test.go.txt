@@ -1,0 +1,278 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"reflect"
+	"testing"
+	"time"
+)
+
+// Reuse the admitted Moon fixture and actual queued writer used by the actor
+// adapter. Natural Deploy has no ring/positive matched-player prerequisite.
+func visualPublicMapTrial(t *testing.T) (*visualProbeFixture, *activityInstance, *Session, visualSemanticsProbeRequest) {
+	t.Helper()
+	main, source, site, event, _ := warsatCaptureTrial(t)
+	core := source.selectedCore
+	event.Phase, event.Wave = publicEventDeploy, -1
+	event.Participated = false
+	event.Deadline = time.Now().Add(60 * time.Second).UnixMilli()
+	reference, _ := core.auxiliarySceneReference(nil)
+	reference.Hash = EmptyDefinitionHash
+	for _, command := range site.commands(event, core, 100, time.Now(), true, true) {
+		if command.controller == site.Spawner {
+			state := command.state.(ObjectInitialState)
+			state.Generation = 9
+			command.state = state
+		}
+		core.retainMissionSensorState(command.controller.key(), command.state)
+	}
+	event.published, event.publishedPhase, event.publishedWave = core, publicEventDeploy, -1
+	event.publishedPlayers = core.localObjectivePlayerMask()
+	core.Senses[site.Spawner.key()] = warsatCaptureRecord(site, 1, -2, 0)
+	source.outbound = make(chan outboundBatch, 8)
+	source.conn = &storyPartialWriteConn{}
+	source.cryptoReady, source.crypto = true, newSessionCryptoFromPlaintext(sessionPlaintext())
+	fixture := &visualProbeFixture{}
+	request := visualSemanticsProbeRequest{CaseID: "map-capture", Action: "capture", Scope: "activity", Domain: "public_waypoint_map",
+		ExpectedSessionID: source.id, Catalog: "moon_world", Registry: visualPublicMapKey.Key, Family: 32,
+		SensorName: site.Objective.Name, BaselineID: "moon-map", DeadlineUnixMilli: time.Now().Add(29 * time.Second).UnixMilli()}
+	request.Parameters = visualMapParameters(t, source, 1)
+	return fixture, main.activity, source, request
+}
+
+func visualMapParameters(t *testing.T, source *Session, expectedMap int32) json.RawMessage {
+	t.Helper()
+	blob, err := json.Marshal(visualPublicMapParameters{Occurrence: 1, ObjectGeneration: 9,
+		CharacterKey: fmt.Sprintf("%016x", source.selectedCore.PlayerCharacterKey), ExpectedMap: &expectedMap})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return blob
+}
+
+func visualMapApply(t *testing.T, fixture *visualProbeFixture, activity *activityInstance, source *Session, request visualSemanticsProbeRequest) (any, error) {
+	t.Helper()
+	activity.mu.Lock()
+	defer activity.mu.Unlock()
+	source.mu.Lock()
+	return fixture.applyPublicMapLocked(request, activity, source, source.mu.Unlock)
+}
+
+func TestVisualPublicMapActualWriterOnlyMapAndCapturedRestores(t *testing.T) {
+	fixture, activity, source, request := visualPublicMapTrial(t)
+	if _, err := visualMapApply(t, fixture, activity, source, request); err != nil {
+		t.Fatal(err)
+	}
+	before, _ := json.Marshal(source.selectedCore.MissionAuthority[visualPublicMapKey])
+	others := map[StorySensorKey]missionSensorState{}
+	for key, state := range source.selectedCore.MissionAuthority {
+		if key != visualPublicMapKey {
+			others[key] = state
+		}
+	}
+	steps := []struct {
+		id, action, value string
+		from, to          int32
+	}{
+		{"prep-A", "publish", "2", 1, 2},
+		{"B", "publish", "1", 2, 1},
+		{"A2", "restore_positive", "", 1, 2},
+		{"cleanup", "restore_original", "", 2, 1},
+	}
+	for _, step := range steps {
+		t.Run(step.id, func(t *testing.T) {
+			request.CaseID, request.Action = step.id, step.action
+			request.Field, request.Value = "", nil
+			if step.action == "publish" {
+				request.Field, request.Value = "/Waypoints/0/MapBubble", json.RawMessage(step.value)
+			}
+			request.Parameters = visualMapParameters(t, source, step.from)
+			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+			defer cancel()
+			done := make(chan error, 1)
+			go func() {
+				_, err := visualMapApply(t, fixture, activity, source, request)
+				done <- err
+			}()
+			batch := nextStoryBatch(t, ctx, source)
+			rows := feedbackBatchRows(t, batch)
+			records := feedbackRecordKeys(t, rows)
+			if len(rows) != 1 || len(records) != 1 || records[visualPublicMapKey].Bits == 0 {
+				t.Fatal("writer did not contain exactly the selected F32", len(rows), len(records))
+			}
+			parsed, err := parseSensorInitializationRecords(rows[0].Body)
+			if err != nil || len(parsed.Records) != 1 || parsed.Records[0].Key != visualPublicMapKey {
+				t.Fatal("actual S05 body did not reparse completely", err)
+			}
+			t.Logf("PUBLIC_MAP_WIRE leg=%s body_hex=%x record_bits=%d record_hex=%x", step.id,
+				rows[0].Body, records[visualPublicMapKey].Bits, records[visualPublicMapKey].Data)
+			if err := finishStoryBatch(source, batch); err != nil {
+				t.Fatal(err)
+			}
+			if err := <-done; err != nil {
+				t.Fatal(err)
+			}
+			current := source.selectedCore.MissionAuthority[visualPublicMapKey].(PlayerObjectiveState)
+			var expected PlayerObjectiveState
+			_ = json.Unmarshal(before, &expected)
+			expected.Waypoints[0].MapBubble = step.to
+			if !reflect.DeepEqual(current, expected) {
+				t.Fatal("ordinary preparation changed an unrelated objective field")
+			}
+			for key, state := range others {
+				if !reflect.DeepEqual(source.selectedCore.MissionAuthority[key], state) {
+					t.Fatal("map adapter changed another controller", key)
+				}
+			}
+			if !reflect.DeepEqual(source.selectedCore.PublicWorld.Scenes[8].Authority[visualPublicMapKey], current) {
+				t.Fatal("whole write did not commit replacement world authority")
+			}
+		})
+	}
+	after, _ := json.Marshal(source.selectedCore.MissionAuthority[visualPublicMapKey])
+	if !bytes.Equal(before, after) {
+		t.Fatal("captured original restore was not exact")
+	}
+}
+
+func TestVisualPublicMapQueuedScopeRefusals(t *testing.T) {
+	for _, change := range []string{"expiry", "phase", "pending", "owner", "filter", "generation", "target", "current", "character", "object_generation"} {
+		t.Run(change, func(t *testing.T) {
+			fixture, activity, source, request := visualPublicMapTrial(t)
+			if _, err := visualMapApply(t, fixture, activity, source, request); err != nil {
+				t.Fatal(err)
+			}
+			request.Action, request.Field, request.Value = "publish", "/Waypoints/0/MapBubble", json.RawMessage("2")
+			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+			defer cancel()
+			done := make(chan error, 1)
+			go func() { _, err := visualMapApply(t, fixture, activity, source, request); done <- err }()
+			batch := nextStoryBatch(t, ctx, source)
+			source.mu.Lock()
+			switch change {
+			case "expiry":
+				fixture.PublicMaps[request.BaselineID].CapturedAt = time.Now().Add(-46 * time.Second).UnixMilli()
+			case "phase":
+				activity.publicEvents.Events[8].Phase = publicEventDefend
+			case "pending":
+				activity.publicEvents.Events[8].Pending = true
+			case "owner":
+				source.selectedCore.PeerWithdrawn = true
+			case "filter":
+				source.selectedCore.MissionAuthority[visualPublicMapFilter] = ObjectFilterState{}
+			case "generation":
+				source.resourceJoinGeneration++
+			case "target":
+				state := source.selectedCore.MissionAuthority[visualPublicMapKey].(PlayerObjectiveState)
+				state.Waypoints[0].Target = nullSensorReference()
+				source.selectedCore.MissionAuthority[visualPublicMapKey] = state
+			case "current":
+				reference, _ := source.selectedCore.auxiliarySceneReference(nil)
+				reference.Index = 16
+			case "character":
+				source.selectedCore.PlayerCharacterKey++
+			case "object_generation":
+				record := source.selectedCore.Senses[visualPublicMapObject]
+				record.State++
+				source.selectedCore.Senses[visualPublicMapObject] = record
+			}
+			source.mu.Unlock()
+			if err := finishStoryBatch(source, batch); !errors.Is(err, errStoryStreamPending) {
+				t.Fatal("changed queued scope was written", change, err)
+			}
+			if err := <-done; err == nil || batch.messages[0].missionPublication.written.Load() {
+				t.Fatal("changed queued scope committed", change)
+			}
+		})
+	}
+}
+
+func TestVisualPublicMapRefusesMalformedOrStaleBeforeStaging(t *testing.T) {
+	for _, invalid := range []string{"short_window", "wrong_map", "wrong_character", "wrong_object", "extra_parameter", "capture_field", "no_positive_restore", "bad_value", "bad_field"} {
+		t.Run(invalid, func(t *testing.T) {
+			fixture, activity, source, request := visualPublicMapTrial(t)
+			if invalid != "short_window" && invalid != "capture_field" {
+				if _, err := visualMapApply(t, fixture, activity, source, request); err != nil {
+					t.Fatal(err)
+				}
+				request.Action, request.Field, request.Value = "publish", "/Waypoints/0/MapBubble", json.RawMessage("2")
+			}
+			var parameters visualPublicMapParameters
+			_ = json.Unmarshal(request.Parameters, &parameters)
+			switch invalid {
+			case "short_window":
+				activity.publicEvents.Events[8].Deadline = time.Now().Add(29 * time.Second).UnixMilli()
+			case "wrong_map":
+				*parameters.ExpectedMap = 2
+			case "wrong_character":
+				parameters.CharacterKey = "0000000000000001"
+			case "wrong_object":
+				parameters.ObjectGeneration++
+			case "capture_field":
+				request.Field = "/Waypoints/0/MapBubble"
+			case "no_positive_restore":
+				request.Action, request.Field, request.Value = "restore_positive", "", nil
+			case "bad_value":
+				request.Value = json.RawMessage("null")
+			case "bad_field":
+				request.Field = "/Waypoints/0/Position"
+			}
+			request.Parameters, _ = json.Marshal(parameters)
+			if invalid == "extra_parameter" {
+				request.Parameters = json.RawMessage(`{"occurrence":1,"unexpected":1}`)
+			}
+			before, _ := json.Marshal(source.selectedCore.MissionAuthority[visualPublicMapKey])
+			if _, err := visualMapApply(t, fixture, activity, source, request); err == nil || len(source.outbound) != 0 {
+				t.Fatal("malformed/stale input was accepted", invalid)
+			}
+			after, _ := json.Marshal(source.selectedCore.MissionAuthority[visualPublicMapKey])
+			if !bytes.Equal(before, after) {
+				t.Fatal("refusal changed authority")
+			}
+		})
+	}
+}
+
+func TestVisualPublicMapPartialWriteCannotRetryOrCommitWorld(t *testing.T) {
+	fixture, activity, source, request := visualPublicMapTrial(t)
+	if _, err := visualMapApply(t, fixture, activity, source, request); err != nil {
+		t.Fatal(err)
+	}
+	worldBefore := source.selectedCore.PublicWorld.Scenes[8].Authority[visualPublicMapKey]
+	request.Action, request.Field, request.Value = "publish", "/Waypoints/0/MapBubble", json.RawMessage("2")
+	source.conn.(*storyPartialWriteConn).fail = true
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	type outcome struct {
+		result any
+		err    error
+	}
+	done := make(chan outcome, 1)
+	go func() {
+		result, err := visualMapApply(t, fixture, activity, source, request)
+		done <- outcome{result, err}
+	}()
+	batch := nextStoryBatch(t, ctx, source)
+	if err := finishStoryBatch(source, batch); !errors.Is(err, io.ErrClosedPipe) {
+		t.Fatal(err)
+	}
+	failed := <-done
+	receipt := batch.messages[0].missionPublication
+	if failed.result == nil || !errors.Is(failed.err, io.ErrClosedPipe) || receipt.written.Load() || !receipt.retired.Load() ||
+		!reflect.DeepEqual(source.selectedCore.PublicWorld.Scenes[8].Authority[visualPublicMapKey], worldBefore) {
+		t.Fatal("partial write lost uncertainty or committed world authority", failed)
+	}
+	source.commitMissionPublication(receipt)
+	if !reflect.DeepEqual(source.selectedCore.PublicWorld.Scenes[8].Authority[visualPublicMapKey], worldBefore) {
+		t.Fatal("retired receipt committed")
+	}
+	request.Parameters = visualMapParameters(t, source, 2)
+	if _, err := visualMapApply(t, fixture, activity, source, request); err == nil || len(source.outbound) != 0 {
+		t.Fatal("uncertain write retried")
+	}
+}

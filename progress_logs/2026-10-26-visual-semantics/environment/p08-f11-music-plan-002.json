@@ -1,0 +1,262 @@
+{
+  "plan_id": "environment-p08-f11-music-002",
+  "date_utc": "2026-10-27",
+  "owner": "environment",
+  "canonical_case_id": "presentation::MusicSensorState.Arguments",
+  "source_ids": [
+    "sym_268d77ae7a2c3ccc4152b72f"
+  ],
+  "status": "awaiting-root-plan-review; no fixture preparation, copied binary, daemon restart or game launch for this music trial",
+  "purpose": "One scoped native/audio contrast of a complete allowed-choice mask vector and explicit zero release. Independent of Family5 sequence markers/clocks.",
+  "lease": {
+    "host": "epyc2",
+    "slot": "A",
+    "account_row": 3,
+    "server": "d1-visual-semantics-environment-20261026-server",
+    "client": "d1-visual-semantics-environment-20261026-client",
+    "network": "172.30.234.0/24",
+    "other_lane": "Presentation epyc2B/235 network remains untouched; stagger world shader work directly."
+  },
+  "controller": {
+    "activity": "FALLEN S.A.B.E.R. ordinary node285, Level36; not Sleeper286",
+    "catalog": "fallen-saber",
+    "registry": "43d0e587",
+    "family": 11,
+    "index": 45,
+    "name": "music",
+    "configuration_tag": "80cc2e60",
+    "configuration_sha256": "07d49d2792728c478115db869572801ea1e7f2bf37569ce92ab410a38d010a1f",
+    "schema": "80803116",
+    "initializer_schema": "8080307e",
+    "component_schema": "808031e2",
+    "configured_argument_count": 1,
+    "declared_mask": 1023,
+    "target_masks": [
+      [
+        4
+      ],
+      [
+        0
+      ]
+    ],
+    "same_static_audio_descriptor": "80cc2eb8",
+    "descriptor_sha256": "ce23dee700cd8a24e434d2b356edd9686a43de27d9bd46a8992b930b605fa963",
+    "primary_event": "6c7238eb",
+    "secondary_event": "62167409",
+    "choice_row": 2,
+    "choice_hash": "e5e3ffca",
+    "predicate_words": [
+      "811c9dc5",
+      "ff00ffff"
+    ],
+    "switch_group": "4a467c68",
+    "switch_value": "44ed3f6e",
+    "bank_tag": "80cc2eb9",
+    "bank_sha256": "b45f6dad7ea99205352ae0a2eb37aafda61f4486c0fdbae143de280aa7cddc60",
+    "tree_state_requirement": {
+      "group": "556e3739",
+      "path_value": "2ca33bdb",
+      "policy": "No write to audio game-sync/global State. Actual playback must qualify this branch; silence remains a prerequisite failure/inconclusive result."
+    },
+    "initial_scene": {
+      "map_bubble": 11,
+      "state_index": 0,
+      "authored_state_hash": "8a4d8482",
+      "entry_tag": "80cb87f9",
+      "public": true,
+      "ordinary_insertion": 88,
+      "limit": "Authored StateHash is not assumed equal to native Current.Hash. Bind exact actual Current/epoch/readiness from fresh owned admission."
+    },
+    "stable_source": "Same configured controller/descriptor/bank and activity lifetime throughout. Family11 has no Source, marker or StartTick field to invent or borrow from Family5."
+  },
+  "timing": {
+    "intro_seconds": 20,
+    "loop_segment_seconds": 120,
+    "playlist": "row2 has a20s intro then a120s looping segment; loop timing is native Wwise metadata.",
+    "secondary_stop_delay_milliseconds": 45000,
+    "delay_scope": "Authored secondary event contains Stop_E_O DelayTime45000. Runtime invocation and audible release are separate observations, not an invented server timer or immediate-mute guarantee.",
+    "block": [
+      {
+        "step": "disclosed stopped setup if needed",
+        "arguments": [
+          0
+        ],
+        "seconds": 55,
+        "condition": "If captured native baseline is nonzero, allow prior secondary/release to settle before measured A. Retain all original audio; no fast overwrite of an uncertain stop."
+      },
+      {
+        "step": "renew digital activity and requalify fixed view",
+        "arguments": null,
+        "seconds": 3,
+        "condition": "One ordinary jump before timing, settle/read same safe owned body; no memory hop or movement during acoustic intervals."
+      },
+      {
+        "step": "A1",
+        "arguments": [
+          4
+        ],
+        "seconds": 25,
+        "details": "Capture20s intro plus5s loop. One identical[4] refresh at10s; preserve actual records and continuous audio."
+      },
+      {
+        "step": "B",
+        "arguments": [
+          0
+        ],
+        "seconds": 55,
+        "details": "Explicit one-word zero vector, never empty. Retain45s authored delay plus10s ambient/release observation window."
+      },
+      {
+        "step": "A2",
+        "arguments": [
+          4
+        ],
+        "seconds": 25,
+        "details": "Same descriptor/source; observe return of exact referenced material, allowing native intro/loop/transition ownership."
+      },
+      {
+        "step": "final cleanup/tail",
+        "arguments": [
+          0
+        ],
+        "seconds": 55,
+        "details": "Explicit zero restoration; passive tail again spans authored delay and ambient comparison, then owned teardown."
+      }
+    ],
+    "measured_max_seconds": 160,
+    "limits": "No immediate-silence expectation. If release is not audible within the bounded55s window, retain inconclusive; do not extend blindly or fit a timer."
+  },
+  "references": [
+    {
+      "role": "intro",
+      "reference": "176427628.wav",
+      "media_id": "0a84126c",
+      "media_tag": "81657487",
+      "seconds": 20,
+      "sample_rate": 48000,
+      "channels": 2,
+      "cached_path": "a3950x:/tmp/d1-shared-f11-audio-20261022/references/fallen-saber/176427628.wav",
+      "bytes": 3840044,
+      "sha256": "47e2ce225d52ec16848f8a9e116ed48198306fa531663c8de8ea73224a5104aa"
+    },
+    {
+      "role": "loop",
+      "reference": "523054196.wav",
+      "media_id": "1f2d2c74",
+      "media_tag": "81657488",
+      "seconds": 120,
+      "sample_rate": 48000,
+      "channels": 2,
+      "cached_path": "a3950x:/tmp/d1-shared-f11-audio-20261022/references/fallen-saber/523054196.wav",
+      "bytes": 23040044,
+      "sha256": "c1770796a037d78dd7442c1a188cf8fdff5328a9185ef1e9c2707f2486a3f234"
+    }
+  ],
+  "reference_provenance": "Both exact cached WAV files were read-only hash-verified during this plan. Decoded WAV hashes are distinct from raw media-tag hashes. Source bank/choice paths and bytes are pinned below. No reference extraction or new audio corpus is needed.",
+  "fixture": {
+    "source_db": "epyc2:/home/nickgregory/d1-visual-semantics-20261026/environment/server/server-environment-spawn-fixture.sqlite",
+    "source_bytes": 565248,
+    "source_sha256": "d366bdb5d095d19fdff525a3aeb13d881a325df3a498d3a371a79670e65d3315",
+    "identity": {
+      "account": "local-account",
+      "character": "titan-light8",
+      "runtime_key": "200000000ef35ec8",
+      "level": 40,
+      "stored_light": 8,
+      "stored_power": 8
+    },
+    "held": "Existing gear/items/talents/progression retained, no335 grants or item-level edits. No combat or item-stat claim.",
+    "source_readonly_checks": {
+      "integrity": "ok",
+      "foreign_key_errors": 0,
+      "complete_offer_hex_length": 512,
+      "runtime_counts": {
+        "game_instances": 1,
+        "activity_awards": 2,
+        "activity_pending_rewards": 0,
+        "activity_pending_stack_awards": 0,
+        "activity_sessions": 6,
+        "activity_checkpoints": 1
+      }
+    },
+    "runtime_policy": "This is an owned stopped continuation, not a clean reusable baseline. Retain all unrelated old runtime/award/Crota-checkpoint rows unchanged. Omit the optional --require-clean-runtime flag; do not delete those rows or waive any serving/admission guard.",
+    "target_db": "/home/nickgregory/d1-visual-semantics-20261026/environment/server/p08-music-002.sqlite",
+    "preparation": [
+      "Use unchanged prepare_expansion_offers.py on a fresh independent copy, account local-account, only installed offer slots222/223/248→3; preserve original/other-table hashes. This is the qualified3-offer recipe, not a TTK-only minimality or license-ownership claim.",
+      "Read-only copy existing amd64 d1-strike-quest-setup into owned p08 bin after checking bytes/SHA, then -db NEW -account local-account -character titan-light8 -kind39069. This grants one owned incomplete unlock quest/objectivec1527dc3 at0, no checkpoint/completion.",
+      "Independently compare all existing character/progression/equipment/items/talents/rewards and unrelated rows. Allow only documented offer slots and owned quest allocation/objective rows plus their exact helper metadata; retain helper receipts and integrity/FK results. Refuse partial/ambiguous/foreign/pre-progressed quest state.",
+      "Ordinary fresh sign-in, native Earth→FALLEN S.A.B.E.R. Level36 Normal card and launch, no UI/period bypass, no broad history unlock. Remain on the qualified initial Shore; no Ghost interaction, route travel, combat, completion or reward."
+    ],
+    "existing_quest_helper": {
+      "source_path": "a3950x:/home/nickgregory/d1-visual-semantics-20261026/actors/bin/d1-strike-quest-setup",
+      "bytes": 44949039,
+      "sha256": "b4b433842bc339114069f838b87883661a0f0edafd5334bbf7042a6cd83d82bc",
+      "policy": "Byte copy into owned bin only after plan review; no build or actor DB/runtime access."
+    },
+    "access_evidence": [
+      "progress_logs/2026-10-26-visual-semantics/actors/saber-access-fixture-receipt.json",
+      "tools/strike_trials/README.md:87",
+      "captures/ps3/analysis/20261008-strike-inventory/director-quest-unlocks.json",
+      "captures/ps3/analysis/20261008-strike-inventory/account-expansion-offer-join.json"
+    ],
+    "route_limit": "Actor's Earth prefix and original card/launch frames are qualified; intermediate SABER hover was bounded manual inspection, not a complete deterministic route. Reuse actual native labels/screens; do not blind replay an unqualified route."
+  },
+  "publisher": {
+    "binary": "/run/bin/d1-v2-server-environment-cinematic-v5",
+    "sha256": "b742a082ef237b651ba70f407040b03b0f84c484802cdeecd93bdbda932567ac",
+    "new_builds": 0,
+    "request_domain": "music",
+    "scope": "activity",
+    "target_field": "/Arguments",
+    "typed_values": [
+      [
+        4
+      ],
+      [
+        0
+      ]
+    ],
+    "guards": "Exact new Session/core/activity/character/controller/generation/occurrence/Current/epoch and ordinary readiness; shared typed queued writer unchanged. Actual packet/field checks, no blind retry.",
+    "source_review": "SABER music refresh follows scene/gameplay effects, with script refreshMusic at scene/retry/combat transitions. Remain quiet after admission; monitor all actual F11 publications and abort on unexpected producer overwrite or lifecycle drift, rather than disabling producers or adding a general override.",
+    "packet_acceptance": "Native80803116 reader must consume each complete one-word vector; expect36bits including held outer reset/state-present bits, count1 and32-bit word. No marker/clock or empty-vector stop.",
+    "journal": "Reuse fixed aggregate append-only journal only after frozen/hash-verified current prefix and start offset; new music request IDs and exact appended suffix. Preserve P08 sequence bundle/prefix."
+  },
+  "audio_and_restore": {
+    "current_state": "Owned sequence RPCS3/server/Pulse stopped; native subtitles restored Language-Based(Default); config/rpcn/launchers restored. Pulse packages remain only inside owned container.",
+    "next_runtime_directory": "/run/p08-music-audio-002",
+    "unix_socket": "/run/p08-music-audio-002/native",
+    "sink": "d1_p08_music",
+    "monitor": "d1_p08_music.monitor",
+    "configuration": "Private0700 directory, dedicated Pulse daemon with Unix native protocol and null sink only; no TCP, host sound device, host daemon or presentationB configuration. Fresh log names; original sequence audio artifacts untouched.",
+    "preflight": "Reuse proven package/runtime configuration. Verify private sink/monitor and actual fresh RPCS3 PID as sole uncorked input; record bounded native game audio and untouched initial-scene ambient before field changes. Hold native game volume/assist settings fixed.",
+    "recording": "Continuous original48kHz stereo PCM plus fixed-view20fps AV, wall-clock request/actual writer/packet timeline. Keep original recordings, exact extraction/downmix/filter commands and software version, compact listening files, raw trace and any derived template inputs separately.",
+    "acceptance": "Demonstrate specific pinned intro/loop material and its A/B/A behavior, not merely nonzero soundtrack/RMS. Separate native mask publication/acknowledgement from descriptor selection/handle lifetime and actual audible release. Match assets with preserved WAV provenance and retain null/ambient comparisons.",
+    "teardown": "Finish explicit zero/tail, stop only owned RPCS3/server/Pulse, freeze raw trace/journal suffix and verify old prefix, preserve consistent closed DB, restore original launchers/profile bytes, record source DB unchanged. Do not affect row4/P07."
+  },
+  "frozen_serving_source_hashes": {
+    "v2/internal/bap/fallen_saber.go": "12e36d422d43dda88e7f568d8ea514315b7bc81e94df40f5e9150d7f36f4247c",
+    "v2/internal/game/scripts/fallen_saber.js": "9a7a885339111e0f242311eee70b89b05821969179a170a2b8fb878487b89450",
+    "v2/internal/bap/music_sensor_state.go": "fd68daf46854f9025e984bf60b8963d1ff0625f450106a7f7170fad351b6f40b",
+    "v2/internal/bap/mission_music_commands.go": "8fd4a20f094fd4262f9faa0c5bd0c1db1e14c9b0e3ee6f2c0b090bf2dbdf4e61",
+    "v2/internal/bap/content/music_controllers.json": "4b7037a920788d80d78041af3a060ce69e36b0b684a5d0c66a6784c36016c980",
+    "v2/internal/bap/content/fallen-saber_sensor_catalog.json": "677eca1d5c2aeaa7293d2299203895152b988724c840dff883b04118a086ac1a"
+  },
+  "support_source_hashes": {
+    "tools/strike_trials/prepare_expansion_offers.py": "9422ff6657736459d2f1da7ccfeb744341e287fe9ac36c615995d02df94e4968",
+    "v2/cmd/d1-strike-quest-setup/main.go": "aa1ab0d0b4ab5786ddcb049958c5f5b12cde343fb832be5ae2b1b936fe3ed262",
+    "progress_logs/2026-10-22-music-trigger-pass/shared-f11-native/native-contract.json": "ba1ee4f702439f3a4c6f96dce9946fee359618b6859b4d3ff6082e069cd65ede",
+    "progress_logs/2026-10-22-music-trigger-pass/fallen-saber/f11/bank-source-contract.json.gz": "f76d5c4c95af3dc8c68513b5ff069041dc2a73bc697265010ef89156fe1e8c52"
+  },
+  "abort_conditions": [
+    "No ordinary eligible SABER card/launch, incomplete fixture/identity checks or readiness failure.",
+    "No actual pinned cue/material after the single qualified mask4 attempt; no mask/cue sweep or game-sync writes.",
+    "Unexpected F11 overwrite, Current/epoch/owner/load drift, damage/combat/respawn, wrong audio process or capture failure.",
+    "No audible release in bounded source-qualified window remains inconclusive; do not fit a new stop timer."
+  ],
+  "limits": [
+    "No gameplay music-trigger accuracy, combat progression, completion, rewards or broad DLC entitlement claim.",
+    "No global bit4=particular gameplay state; this is one authored controller row.",
+    "No Family5 stop semantics inferred from F11; sequence Source/Arguments and independent Tick remain unverified.",
+    "P12 unchanged/not-run."
+  ]
+}

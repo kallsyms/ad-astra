@@ -1,0 +1,14 @@
+{
+  "path": "tools/visual_semantics_probe_test.go.tmpl",
+  "before_sha256": "90cb6282d0e61dc8a662c5919308cc04a255605d8fb2b62c5f52a7d503da97bf",
+  "proposed_sha256": "c140335ee0f667c988a170677f0ebbce7165dc9071b60d6e40027577020d70cd",
+  "change": "Outer normal cold-catalogue control setup wait only5s\u219230s; exact request context and one-second actual queued/frozen deadline assertions unchanged.",
+  "observations": [
+    "Two race initial-control5s timeouts, no race report.",
+    "Exact private test-only amendment passes race;12.10s testelapsed including one-second deadline.",
+    "Final focused+race allpass; lint/build pending."
+  ],
+  "scope": "Test infrastructure only, no publisher behavior or running snapshot change.",
+  "applied_sha256": "c140335ee0f667c988a170677f0ebbce7165dc9071b60d6e40027577020d70cd",
+  "approval": "Parent root exact one-line approval; private053 focused/race validates byte-identical generated test amendment. No publisher/source request deadline change."
+}

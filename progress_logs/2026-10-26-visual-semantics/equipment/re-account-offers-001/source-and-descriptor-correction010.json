@@ -1,0 +1,46 @@
+{
+  "date": "2026-10-31",
+  "corrects": [
+    "result009.json limits inherited inaccurate lastdescriptor claim",
+    "wire-native-proof009.json limits inaccurate lastdescriptor wording (phase2 data already correct)"
+  ],
+  "original_result_sha256": "52d861e75d954093f4932f8489b757bcdaf7cf7fb35e265f2183b03f9f1e9f86",
+  "original_proof_sha256": "d9cdb7f02e6cafcd94f66ab257d05e203002b7aee58f9910b1a2f564b9a3a19b",
+  "originals_preserved": true,
+  "corrected_observation": "A2 immediately after source restoration, before ordinary Dismiss, still has lastdescriptor80a5e24e. After Dismiss and ordinary same-card reselection, A2-reselect and A2-final haveFFFFFFFF. Both source status array and the observed final descriptor restore. This does not claim restoration of every unrelated manager byte.",
+  "native_original_sequence": [
+    {
+      "path": "native/A2-before-dismiss009.json",
+      "sha256": "edd3c81d10de1eac6bbd08ceda4ecf78bcfed08ab17fcc2342f03c33e937bae9",
+      "time_unix": 1793515108.765646,
+      "descriptor98": "80a5e24e"
+    },
+    {
+      "path": "native/A2-reselect009.json",
+      "sha256": "e6888d8b872de32710c29414de28952f0cc3783f9dca1bbc1ab81bb0c3ddb809",
+      "time_unix": 1793515217.887633,
+      "descriptor98": "ffffffff"
+    },
+    {
+      "path": "native/A2-final009.json",
+      "sha256": "1bdd981ac5821d43bdfb6febfa15fe4a0358c7dd424aee288c3ed40331eda83e",
+      "time_unix": 1793515265.3009913,
+      "descriptor98": "ffffffff"
+    }
+  ],
+  "full_shared_writer_bridge": {
+    "source_path": "v2/internal/bap/resource_state.go",
+    "served009_sha256": "88f946d96f828b04144fb4fa88f23c64c523045f52ce00dfce186c2335ac1c91",
+    "current_sha256": "47883c016abd953948d8b5c0d4779e67b6d8e3d3f3f257d0b6f34f7add95c2ee",
+    "production_manifest_match": true,
+    "mechanical_Unknown60_name_comment_JSON_reversal_restores_full_served_file_byte_exact": true,
+    "only_difference_excluded": "Approved CharacterCapacity\u2192Unknown60 source name/comment with json CharacterCapacity compatibility and same default3/native field2 write. No Offers/History/policy/wire change.",
+    "bridge": "AccountInvestmentState.Offers []uint8;\nloadAccountInvestmentState: s.Offers, err = store.AccountOffers(ctx)\nAccountInvestmentState.MarshalBody: root14 branch calls writeStoredAccountOffers(&w, s.Offers), or writes absence for nil.\nbuildAccountOffersDelta: the same writeStoredAccountOffers writes root14 presence, omitted timestamp, all256 present2bit values.\n",
+    "served_current_field_declaration": "History, Offers   []uint8",
+    "served_current_load": "s.Offers, err = store.AccountOffers(ctx)",
+    "served_current_fullwriter_branch": "case 14:\n            if s.Offers == nil {\n                w.WriteBit(false)\n            } else if err := writeStoredAccountOffers(&w, s.Offers); err != nil {\n                return nil, err\n            }",
+    "shared_writer_path": "v2/internal/bap/account_offers.go",
+    "shared_writer_served_and_current_sha256": "1e0595a58a938b651121a710b5f66180df647879aa60f24349c51e45c6c871cb"
+  },
+  "limits": "Only this prose correction and exact current/served sharedwriter association. No new runtime, field/value/domain promotion, or evidence rewrite."
+}

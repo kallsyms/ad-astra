@@ -1,0 +1,33 @@
+{
+  "scope": "Offline stubs only; no native/server/memory actions",
+  "cases": [
+    {
+      "failure": null,
+      "rejected": false,
+      "requests": 15,
+      "images": 8,
+      "native_reads": 16
+    },
+    {
+      "failure": "uncertain",
+      "rejected": true,
+      "requests": 4,
+      "images": 1,
+      "native_reads": 2
+    },
+    {
+      "failure": "unrelated",
+      "rejected": true,
+      "requests": 4,
+      "images": 1,
+      "native_reads": 2
+    },
+    {
+      "failure": "pose",
+      "rejected": true,
+      "requests": 4,
+      "images": 1,
+      "native_reads": 3
+    }
+  ]
+}

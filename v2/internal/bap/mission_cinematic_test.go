@@ -107,7 +107,7 @@ func TestMissionCinematicLoadMovieAndRetirement(t *testing.T) {
 		t.Fatal("predecessor readiness admitted a movie")
 	}
 	admitLaterMovie(t, s, join, state.definition.Scene)
-	if !state.playing || state.movie.Phase != CinematicPlaying || s.selectedCore.Senses[s.selectedCore.primaryPlayerSensorKey()].Sequence != 1 {
+	if !state.playing || state.movie.Revision != cinematicStartRevision || s.selectedCore.Senses[s.selectedCore.primaryPlayerSensorKey()].Sequence != 1 {
 		t.Fatal("actual movie admission did not publish one typed activation")
 	}
 	// Bootstrap publication must not undo a later scripted cinematic lifetime.
@@ -232,7 +232,7 @@ func TestMissionCinematicRetirementAfterFailedActivationPrefix(t *testing.T) {
 	if _, err := runCinematicStoryRequest(t, s, retirement, true); !errors.Is(err, io.ErrClosedPipe) {
 		t.Fatal("prefix retirement did not retain its failed activation", err)
 	}
-	if state.movie.Phase != CinematicRetired || state.feedback.LastSerial == nil || state.completed {
+	if state.movie.Revision != cinematicClearRevision || state.feedback.LastSerial == nil || state.completed {
 		t.Fatal("native prefix feedback was lost or credited before delivery")
 	}
 	ordinary := NewSelectedAccountRequest(join.ServiceToken, SAActivityClientKeepaliveRequest, nil, 0)
@@ -267,7 +267,7 @@ func TestMissionCinematicRejectsForeignSceneAndFreshReplacement(t *testing.T) {
 	admitLaterMovie(t, s, join, state.definition.Scene)
 	advanceLaterMovieRequest(t, s, movieCurrentRequest(join, 24, EmptyDefinitionHash))
 	advanceLaterMovieRequest(t, s, cinematicRequest(t, join, IncidentCinematicRetired, 41, state.owner, state.key))
-	if state.movie.Phase != CinematicPlaying || state.feedback.LastSerial != nil || state.completed {
+	if state.movie.Revision != cinematicStartRevision || state.feedback.LastSerial != nil || state.completed {
 		t.Fatal("foreign committed scene supplied a movie retirement")
 	}
 	old := s.selectedCore

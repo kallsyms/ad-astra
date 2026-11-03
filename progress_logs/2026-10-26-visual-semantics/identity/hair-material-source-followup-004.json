@@ -1,0 +1,97 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "status": "source_only_followup; exact receiver not yet sampled",
+  "case_ids": [
+    "identity.appearance.HairColor[1]",
+    "identity.appearance.HairColor[2]"
+  ],
+  "source_id": "sym_bb25ac508ef8024caa4f3c2b",
+  "prior_receipt": "hair-material-source-followup-003.json",
+  "evidence": {
+    "host": "epyc2",
+    "root": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-hair-final-004",
+    "windows_file": "interface-forwarding-windows-014.json",
+    "windows_sha256": "9863b5d96949b255a912205a39029164c40aae357b91916febd2ad9a564609db",
+    "windows_bytes": 22177,
+    "code_windows": 25,
+    "data_windows": 6,
+    "all_pristine_boot_windows_identical": true,
+    "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json"
+  },
+  "forwarding": [
+    {
+      "reader": "0071f598..0071f5c4",
+      "meaning": "Assembled hair handle lists+6c/+8c and selectors+ac feed0071efe8; output records+c0/+140 are indices6/10 of13 records of32 bytes."
+    },
+    {
+      "reader": "00794e4c..00794e9c",
+      "meaning": "Copies13 records from local+e98 to request+1c, preserving entity/model handle and five palette handles. 0092a3c4 encodes request type0e20;0092a48c decodes it and0092a874 forwards the same array to00ce7300."
+    },
+    {
+      "reader": "00ce7528/002e2f24",
+      "meaning": "First branch remaps13 records through012f2138 for mode1. That table retains indices0..4; it excludes6/10. This branch alone cannot establish hair sensitivity."
+    },
+    {
+      "reader": "00ce776c/002e31e8",
+      "meaning": "Separate branch copies input indices9/10/11/12 to output slots0/5/6/7. In particular the second hair record+140 is retained in slot5, including all five palette handles. Do not conflate branches or call the discarded first-branch indices globally unused."
+    },
+    {
+      "reader": "002d41a0/002d1a88",
+      "meaning": "Builds eight24-byte entries (model handle plus five palette handles); forwards to004c6480 and004c4f04 instance construction. Trailing per-instance values remain separate."
+    },
+    {
+      "reader": "004c7374..004c73fc/004c5aac",
+      "meaning": "For each present model slot, passes a six-word bound entity-interface reference plus its five palette selectors. 004c5aac resolves each palette wrapper/child via00e4b4b4, then passes the child as an argument to0096b8b0. This is a call on the entity interface, not a virtual call on the palette."
+    },
+    {
+      "reader": "00e4b4b4..00e4b5e8",
+      "meaning": "Wrapper class018fe440 points01be5378; GUID table01386968 identifies362a9484/schema80803463,size12. Raw+8 supplies the child. Child class018eefc8 points01bc6350\u2192GUIDe861f40c/schema80801af4. This proves the class checks, not the final shader channel."
+    },
+    {
+      "reader": "004c844c..004c84f0",
+      "meaning": "Binds the six-word entity-interface reference through00147340, requesting global018eefcc. Pristine018eefcc\u219201bc6380; GUID table013637c0 identifies59deead8/schema80801a7b,parent8080065b,size24."
+    },
+    {
+      "reader": "00147340\u2192001fc408\u2192001fbbe0\u2192001fb910",
+      "meaning": "Starts from entity-datum+3c; walks object chain using01a21cb0, resolves object+4 definition resource and+8 view, and calls002049e0 on entity-definition+1c to choose a GUID export."
+    },
+    {
+      "reader": "001fbaf4/00204754",
+      "meaning": "Selected28-byte export becomes tuple{component_resource,definition_view_offset,interface_metadata,object_handle,runtime_offset,native_class_reference}."
+    },
+    {
+      "reader": "004c5aac/0096b8b0",
+      "meaning": "Resolves interface_metadata and runtime object; dispatches through metadata+10 relative method table, pair+48/+4c. Low bit selects direct member pointer versus runtime vtable path; method meaning/actual receiver remains to be recovered."
+    }
+  ],
+  "package_boundary": {
+    "exact_hair_part_entities": [
+      "809f9519",
+      "80a05694"
+    ],
+    "query_guid": "59deead8",
+    "exports_for_that_guid": [
+      [],
+      []
+    ],
+    "raw_result": "hair-model-interface-exports-013.json",
+    "interpretation": "These two part entities do not export this interface. The assembled avatar/entity owner must be identified; this does not establish absence on the live player or any appearance leaf.",
+    "type80_entry_reference_limit": "8106199d/810621ae retained as package-entry metadata. Installed0430 package existence alone does not make either a native method table or a qualified child relation."
+  },
+  "rejected_shortcuts": [
+    "Existing Ghidra descriptor refs are empty; this is an index limitation, not no-reader proof.",
+    "Type descriptor+28/+2c words are relative layout metadata, not code callback addresses. Exploratory direct disassembly of those values is not used.",
+    "Modern Alkahest opcode maps differ from the PS3 material bytes; no modern opcode or extern semantics assigned.",
+    "Existing static render helper only qualifies constrained static geometry; dynamic hair draw topology/skin/material mapping is not promoted."
+  ],
+  "limits": [
+    "No new emulator start/controller input/memory write or source behavior change.",
+    "Prior hairstyle1 channel1/2 no-effect A/B/A remains scoped inconclusive. Authored cloth/scalp names remain source associations.",
+    "No sensitive visible mesh/material oracle yet. No new palette contrast proposed.",
+    "Exact next question is actual assembled-entity export/interface_metadata and slot48 receiver, not another color value."
+  ],
+  "next_plan": "hair-material-receiver-readonly-plan-001.json"
+}

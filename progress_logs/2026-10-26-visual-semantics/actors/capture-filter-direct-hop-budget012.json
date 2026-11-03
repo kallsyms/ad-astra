@@ -1,0 +1,41 @@
+{
+  "status": "ready_for_authorized_known_route_optimization_no_build",
+  "source_pose": [
+    -296.4812927246094,
+    -350.14166259765625,
+    -0.8425989151000977
+  ],
+  "source_angles": [
+    4.630000114440918,
+    0
+  ],
+  "actual004": {
+    "deploy": 1793273419.334,
+    "deadline": 1793273479.334,
+    "ground_confirm_end": 1793273455.0367856,
+    "route_seconds": 8.548027,
+    "Square_start": 1793273476.8300638,
+    "Square_end": 1793273479.0622933,
+    "qualifier_seconds": 0.8318952,
+    "ordinary_defense_ack": false,
+    "requests": 0
+  },
+  "new_budget": {
+    "unchanged_ground_wait": 33,
+    "ground_readbacks_estimate": 2.7,
+    "direct_guarded_hop_estimate_max": 2,
+    "ordinary_pulse_and_neutral_estimate": 1,
+    "qualifier_measured": 0.832,
+    "prompt_capture_OCR_estimate": 1.6,
+    "Square_start_target_max": 44,
+    "minimum_remaining_beforeSquare": 15
+  },
+  "changes": [
+    "Pre-deploy physics discovery/import once",
+    "One existing guarded memory-actor write to actual004 measured safe/contact floor",
+    "Short ordinary.18s pulse with joined axes and explicit neutral",
+    "Fresh unchanged source/contact/prompt qualification, then original actual Ghost/defense acknowledgement",
+    "Skip old full route, repeated read/OCR/dwell and slow multi-pulse traversal"
+  ],
+  "limits": "No timeline extension, fake progress/phase, changed field guards or serving build. Known source/source-node qualification remains fresh; final measurement pose still freezes after real Ghost ack."
+}

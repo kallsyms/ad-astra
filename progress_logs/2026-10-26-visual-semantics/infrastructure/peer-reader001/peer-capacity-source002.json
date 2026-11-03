@@ -1,0 +1,145 @@
+{
+  "id": "peer-capacity-named-contracts002",
+  "status": "proposed-source-only",
+  "source_elf_sha256_from_existing_qualification": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "mappings": [
+    {
+      "source_id": "sym_43b6df0ca88c8abe8c5fc08b",
+      "symbol": "worldwire.PeerState.PartySizeCounts",
+      "owner_pointer": "presentation/inventory.json#/fields/203",
+      "proposed_classification": "source-binding",
+      "source_contract_status": "qualified_native_peer_capacity_bookkeeping",
+      "dynamic_status": null,
+      "scope": "Native+174 is a20-bin histogram indexed by partySize\u22121: the producer increments one bin for each qualified grouped party. It is not a player identity list or twenty independent named sizes requiring separate widgets."
+    },
+    {
+      "source_id": "sym_3bf47dc235aef990a8bd0eb2",
+      "symbol": "worldwire.PeerState.JoinCapacityByPartySize",
+      "owner_pointer": "presentation/inventory.json#/fields/204",
+      "proposed_classification": "source-binding",
+      "source_contract_status": "qualified_native_peer_capacity_bookkeeping",
+      "dynamic_status": null,
+      "scope": "Native+188 gives how many joining parties of each size can fit. Its unpartitioned producer clears all20bins, divides remaining player capacity by size1..N and clamps each count to remaining group capacity. Native join eligibility compares these bins against the incoming party-size histogram."
+    },
+    {
+      "source_id": "sym_1a80b44e111da896c9510ebf",
+      "symbol": "worldwire.PeerState.OccupiedPlayerSlots",
+      "owner_pointer": "presentation/inventory.json#/fields/205",
+      "proposed_classification": "source-binding",
+      "source_contract_status": "qualified_native_peer_capacity_bookkeeping",
+      "dynamic_status": null,
+      "scope": "Native+19c accumulates the producer\u2019s qualified party occupancy/reservations. It is distinct from the actual PlayerSet entry count; a headless server can reserve one remote party while exposing no locally controlled players."
+    },
+    {
+      "source_id": "sym_be1939f7c67c716d26925629",
+      "symbol": "worldwire.PeerState.AvailablePlayerSlots",
+      "owner_pointer": "presentation/inventory.json#/fields/206",
+      "proposed_classification": "source-binding",
+      "source_contract_status": "qualified_native_peer_capacity_bookkeeping",
+      "dynamic_status": null,
+      "scope": "Native+1a0 is max(0,configuration+98\u2212occupied+19c). It is a remaining player-slot quantity, not the compact contact-card PublicSlots/SessionMemberSlots selector or a claimed native UI label."
+    }
+  ],
+  "current_source_pins": {
+    "internal/worldwire/probe.go": {
+      "bytes": 4829,
+      "sha256": "a4871bf32d26b9ca16945190e99b752ada01785f86e4ce63eef08f7000a32207"
+    },
+    "internal/peerprofile/probe.go": {
+      "bytes": 3939,
+      "sha256": "3ac96068a1fe8f63b501daa3ad0781d31bf1df4e95a92b2b89926d64803fa691"
+    },
+    "internal/peerprofile/probe_test.go": {
+      "bytes": 1398,
+      "sha256": "68cb2761ffc4167df3d03d91ccb6a5592fae4858f11c2c1b6ef64a5759eff88e"
+    },
+    "v2/internal/bap/peer_publication.go": {
+      "bytes": 11706,
+      "sha256": "29edac1bd7ddd1b583d2ad739a2eb88f36218edf7514c7cf2d18ecac012a8e23"
+    }
+  },
+  "raw_spans": [
+    {
+      "label": "histogram and occupied producer",
+      "start": "008aaa28",
+      "end_exclusive": "008aaa80",
+      "raw_hex": "e88105682c1800007c9d20147c8407b4f881056841820014e88105687c84d8147c8407b4f8810568309dffffe8a10550e8c105707c8520147884002088e4017430e7000198e401748085019c7c84d0149085019c808600ac",
+      "sha256": "4ead1f6b4d89611b0138595bc9c91fea634a68c3735098d0037a284646f5b070"
+    },
+    {
+      "label": "available slots producer",
+      "start": "008aab08",
+      "end_exclusive": "008aab40",
+      "raw_hex": "88df01bd51c606f680be0098807f019c888105807ca328102c84000054a30ffe2c0300004182000861c5000090bf01a060c30001921f0170",
+      "sha256": "873d41cc65ab4b9eeb3e7bd7a18d75a27ab7b9c4f3a1e54d12314cd9cc9d42cc"
+    },
+    {
+      "label": "join-vector producer call",
+      "start": "008aac7c",
+      "end_exclusive": "008aac98",
+      "raw_hex": "80df017063c30000309f002ce8a1056830ff01887cc607b448070c01",
+      "sha256": "9721a65c99fdeb5e57a97521eeb6279d900b1747d3179e5c3b8c65fe1866c31a"
+    },
+    {
+      "label": "unpartitioned join-capacity arithmetic",
+      "start": "0091b894",
+      "end_exclusive": "0091b9d0",
+      "raw_hex": "7c0802a64847d181f821ff71f80100a0607d000060ff000060dc000060be0000887d00b87c6307743063fffd2c03000040820054887d01287c6307743063fffe2c03000041820040887d00282c0300004182001c63a3000063c500006386000063e700004bfffe31480000c863a3000063c500006386000063e700004bfffcb5480000b057e307be2c0300004182001863e300003880000038a000144808bb3d48000020386000053900000063e400007c6903a691040000308400044200fff8807d009c7f9c181057830ffe2c030000418200083b80000083bd00a07fbee81057a30ffe2c030000418200083ba00000386000012c1d00014180003833ff00017c9d1bd688bfffff7ca507747c8520147c04e000408100086384000030630001989fffff33ff00017c03e8004081ffd438600001382100904847d09c",
+      "sha256": "02aecf9b6745937e5238b63c6734d382a100fa069c3ac19ef58458195cfdd83c"
+    },
+    {
+      "label": "histogram wire write",
+      "start": "008ab850",
+      "end_exclusive": "008ab938",
+      "raw_hex": "6386000060b90000633f0000886601742c0300004182000860bf000030a5000130c600012c0500144180ffe47c67d8107be500202c0300054180002c30670005809d001ce8dd002030840005907d002878c32ea4909d001c7c632b78f87d00204800001460a4000063a3000038a0000548342e69633e00002c1f00004180006c639a0000887a017480dd00287c6507747c66d81078a500202c0300054180002c30660005809d001ce8dd0020907d00283064000578c42ea47c842b78907d001cf89d00204800001460a4000063a3000038a0000548342e0533de0001335a00017c1ef8004081ffa0",
+      "sha256": "3dd05f8e684aa3af8018e0f0dcb1cda19d60c82fc3c96313def83556e84cac59"
+    },
+    {
+      "label": "join-capacity wire write",
+      "start": "008ab938",
+      "end_exclusive": "008aba20",
+      "raw_hex": "632500006386000060bf0000886601882c0300004182000860bf000030a5000130c600012c0500144180ffe480dd00287be500207c66d8102c0300054180002c30660005809d001ce8dd0020907d00283064000578c42ea47c842b78907d001cf89d00204800001460a4000063a3000038a0000548342d7d2c1f00004180006c639e0000887e018880dd00287c6507747c66d81078a500202c0300054180002c30660005809d001ce8dd0020907d00283064000578c42ea47c842b78907d001cf89d00204800001460a4000063a3000038a0000548342d1d3339000133de00017c19f8004081ffa0",
+      "sha256": "916d5dcf5e6e050b371990d28531b9454b77a6aa4473ac5332d0f8bf4d87ae37"
+    },
+    {
+      "label": "occupied available wire scalars",
+      "start": "008aba20",
+      "end_exclusive": "008abac0",
+      "raw_hex": "80dd002880bc019c7c66d8102c0300054180002c807d001c30c60005e89d00203063000578842ea490dd00287c842b78907d001cf89d00204800001860a4000063a3000038a0000548342cc180dd00287c66d81080bc01a02c0300054180002c30660005809d001ce8dd0020907d00283064000578c42ea47c842b78907d001cf89d00204800001460a4000063a3000038a0000548342c75309c01ac63a30000",
+      "sha256": "2d72b22786af31f8580293cb36e56c4f1713d3bf05b2155e3e623c8a0b776d29"
+    },
+    {
+      "label": "join histogram capacity comparison",
+      "start": "009440cc",
+      "end_exclusive": "0094410c",
+      "raw_hex": "63c60000630800006329000088680174888901887c6307747c8407747c0418004080000c3bc000024800023c30c6000131080001312900012c0600144180ffd0",
+      "sha256": "e3c714c967ca5384db519d2c985ea1d8409446372f40dd83a65c4b2d979917ff"
+    },
+    {
+      "label": "occupied limits in join consumer",
+      "start": "0094410c",
+      "end_exclusive": "00944168",
+      "raw_hex": "8079002c8098002c80da00987c6320147c0330004081000c3bc00003480002088079019c8098019c7c6320147c0330004081000c3bc00004480001ec807901708098017080ba009c7c6320147c0328004081000c3bc00005480001cc",
+      "sha256": "689546dbf0a8bc81763d6f6ff5cd7ca921373a74e50385ff39d5cc10e7786f8b"
+    }
+  ],
+  "wire_contract": "Native008ab4a8 writes two independent trimmed20-entry count arrays (5-bit final index and5-bit values), then the two5-bit occupied/available scalars. Current PeerState.WriteTo follows that order. Names/roles come from independent native producer and consumer arithmetic, not Go type spelling or copied BucketHash labels.",
+  "producer_consumer_chain": [
+    "008aa468 groups qualified session records;008aaa50..6c increments native histogram[partySize\u22121], and008aaa70..78 adds the selected occupancy to native+19c.",
+    "008aab10..34 computes available+1a0 from configuration+98 minus occupied+19c, clamping negative results to0.",
+    "008aac7c..94 supplies native+188 to0091b894; its unpartitioned branch zeroes the vector, computes max(0,configuration+9c\u2212groupCount) and max(0,configuration+a0\u2212selectedPlayerCount), then fills counts by floor(players/partySize), clamped to groups.",
+    "009440d8..108 iterates20sizes, refusing when incoming histogram+174 exceeds target capacity+188.0094410c..164 separately compares combined player/group quantities against their configuration limits.",
+    "Current peerPublication.publishCapacity uses UnpartitionedCapacity(3,3,nil or[1]) for an owned solo-destination host; that is disclosed current server policy, not a runtime sample of local native player membership."
+  ],
+  "naming_recommendation": "Retain all four names with these protocol-capacity scopes; no display label or whole native population interpretation is established.",
+  "limits": [
+    "Source-qualified protocol bookkeeping only; no new native/web visual result, runtime, actual live field mutation, Go execution or visual ledger acceptance.",
+    "The native partitioned/team branches91b5c4/91b728 are not covered by the unpartitioned formula or the current server helper.",
+    "Native configuration+98 used by AvailablePlayerSlots is a distinct input from configuration+a0 used in unpartitioned join capacity. Do not assert the fields share an identical free-player budget in every native context.",
+    "Occupied counts can include policy-reserved remote slots; do not equate them with locally controlled Players.Entries or a live-rendered party count.",
+    "No equivalence to JoinPolicy.PublicSlots, SessionMemberSlots, friendship, a full fireteam UI widget, or every encoded5-bit count/value.",
+    "Existing party-count visual observations and sensitive public-capacity contrasts keep their own exact namespaces and scopes.",
+    "Only these four existing source IDs/owner rows are proposed. No source/case universe, production encoding or behavior change."
+  ]
+}

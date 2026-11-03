@@ -1,0 +1,287 @@
+{
+  "format_version": 1,
+  "purpose": "Concrete first native cases after RPCN setup qualifies; source locators are candidates, never assumed current authority.",
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "case_count": 7,
+  "cases": [
+    {
+      "case_id": "f2-enabled-shank-001",
+      "semantic_ids": [
+        "go.bap.ActorSensorState.Enabled"
+      ],
+      "target": {
+        "catalog": "devils-lair",
+        "registry": 1281587500,
+        "registry_hex": "4c63792c",
+        "family": 2,
+        "sensor_name": "sq_objective_fallen01d__shank01",
+        "source_index": 28,
+        "source_maps": [
+          19
+        ],
+        "auth_schema": "80800868",
+        "sense_schema": "808005d9",
+        "current_admission": "must be captured live; source membership alone does not satisfy ownership/readiness"
+      },
+      "probe_domain": "actor",
+      "field_pointer": "/Enabled",
+      "values": [
+        false,
+        true,
+        false
+      ],
+      "qualification": "Use a disclosed zero-demand parent and positive F2 generation; await native generation acknowledgement while disabled, then capture a fresh exact baseline. No mission completion from setup.",
+      "negative_control": "Same generation disabled; retained AI input/route/cohort/command state unchanged. Allocation is measured independently of AI or visibility.",
+      "observable": [
+        "Actual model appearance/withdrawal",
+        "Native bound actor owner/component",
+        "Original current-generation C06 and published S05"
+      ],
+      "companion_lifecycle": "No uncontrolled authority field may change; capture live baseline after qualification.",
+      "status": "private_fixture_limited_not_visually_verified",
+      "qualification_addendum": "If retained typed F2 authority is absent, build4 qualify_cold_actor may seed a disclosed disabled positive generation. Require exact live Current/occurrence/epoch; parent27 explicit zero quota plus independently read zero native membership; source effects route parent27 with selector2/attachment0 before activating these fixed shanks. Hold that qualification context fixed and do not infer individual field meanings. Await actual native generation ACK before fresh capture.",
+      "current_limit": "Two cold-seeding fixture guard failures; no requested typed seed reached a successful publication. No Enabled/Generation negative claim. See f2-cold-guard-failure.md. Root directed retained-device alternate; no further cold build."
+    },
+    {
+      "case_id": "f2-generation-shank-001",
+      "semantic_ids": [
+        "go.bap.ActorSensorState.Generation"
+      ],
+      "target": {
+        "catalog": "devils-lair",
+        "registry": 1281587500,
+        "registry_hex": "4c63792c",
+        "family": 2,
+        "sensor_name": "sq_objective_fallen01d__shank01",
+        "source_index": 28,
+        "source_maps": [
+          19
+        ],
+        "auth_schema": "80800868",
+        "sense_schema": "808005d9",
+        "current_admission": "must be captured live; source membership alone does not satisfy ownership/readiness"
+      },
+      "probe_domain": "actor",
+      "field_pointer": "/Generation",
+      "values": [
+        "current",
+        "fresh_valid_generation"
+      ],
+      "qualification": "Actual living/damaged actor with same authored member and enabled authority.",
+      "negative_control": "Equal generation refresh must not create a fresh incarnation; new generation identity must be independently received.",
+      "observable": [
+        "Visible replacement/damage reset if native reallocation occurs",
+        "Old/new allocation handles",
+        "Received native generation and typed authority"
+      ],
+      "companion_lifecycle": "New generation is the manipulated variable; sequence restart and allocation replacement are measured consequences, not forced sensor values.",
+      "status": "private_fixture_limited_not_visually_verified",
+      "qualification_addendum": "If retained typed F2 authority is absent, build4 qualify_cold_actor may seed a disclosed disabled positive generation. Require exact live Current/occurrence/epoch; parent27 explicit zero quota plus independently read zero native membership; source effects route parent27 with selector2/attachment0 before activating these fixed shanks. Hold that qualification context fixed and do not infer individual field meanings. Await actual native generation ACK before fresh capture.",
+      "current_limit": "Two cold-seeding fixture guard failures; no requested typed seed reached a successful publication. No Enabled/Generation negative claim. See f2-cold-guard-failure.md. Root directed retained-device alternate; no further cold build."
+    },
+    {
+      "case_id": "f1-desired-count-001",
+      "semantic_ids": [
+        "go.bap.SquadSensorState.DesiredMemberCounts"
+      ],
+      "target": {
+        "catalog": "devils-lair",
+        "registry": 1281587500,
+        "registry_hex": "4c63792c",
+        "family": 1,
+        "sensor_name": "sq_objective_fallen01a",
+        "source_index": 24,
+        "source_maps": [
+          19
+        ],
+        "auth_schema": "8080071e",
+        "sense_schema": "80800357",
+        "current_admission": "must be captured live; source membership alone does not satisfy ownership/readiness"
+      },
+      "probe_domain": "squad",
+      "field_pointer": "/DesiredMemberCounts/0",
+      "values": [
+        0,
+        1,
+        2
+      ],
+      "qualification": "Source catalog confirms member category; all unrelated categories held at their captured values. Fresh lifetime setup is disclosed and matched.",
+      "negative_control": "Zero quota alone must be tested separately from fresh-generation disposal; candidate lengths are not counts.",
+      "observable": [
+        "Visible ordinary actor count",
+        "Native active member identities",
+        "Demand vector plus consumed quota"
+      ],
+      "companion_lifecycle": "No uncontrolled authority field may change; capture live baseline after qualification.",
+      "status": "not_run_current_task"
+    },
+    {
+      "case_id": "f1-candidate-set-001",
+      "semantic_ids": [
+        "go.bap.SquadMemberSelection.CandidateSet"
+      ],
+      "target": {
+        "catalog": "devils-lair",
+        "registry": 1281587500,
+        "registry_hex": "4c63792c",
+        "family": 1,
+        "sensor_name": "sq_objective_fallen01a",
+        "source_index": 24,
+        "source_maps": [
+          19
+        ],
+        "auth_schema": "8080071e",
+        "sense_schema": "80800357",
+        "current_admission": "must be captured live; source membership alone does not satisfy ownership/readiness"
+      },
+      "probe_domain": "squad",
+      "field_pointer": "/MemberSelection/CandidateSet",
+      "values": [
+        -1,
+        0,
+        1,
+        2
+      ],
+      "qualification": "Only use a source category with independently decoded supported candidate arrays; hold count, seed and placement fixed.",
+      "negative_control": "Do not infer rarity or difficulty from ordinal. A missing/unsupported authored array is an explicit unresolved case.",
+      "observable": [
+        "Visible model/template identity for each admitted array",
+        "Actual native selected source template",
+        "Separate record for all four values"
+      ],
+      "companion_lifecycle": "No uncontrolled authority field may change; capture live baseline after qualification.",
+      "status": "not_run_current_task"
+    },
+    {
+      "case_id": "f22-motion-target-001",
+      "semantic_ids": [
+        "go.bap.DeviceControllerChannel.Target"
+      ],
+      "target": {
+        "catalog": "fallen-saber",
+        "registry": 1043763869,
+        "registry_hex": "3e36929d",
+        "family": 22,
+        "sensor_name": "device_hive_shore_door",
+        "source_index": 84,
+        "source_maps": [
+          15
+        ],
+        "auth_schema": "80803217",
+        "sense_schema": "80803167",
+        "current_admission": "must be captured live; source membership alone does not satisfy ownership/readiness"
+      },
+      "probe_domain": "device",
+      "field_pointer": "/Channels/0/Target",
+      "values": [
+        0,
+        0.5,
+        1
+      ],
+      "qualification": "Existing authored device, exact current scene and applied revision qualified; fixed camera and actual player collision probe.",
+      "negative_control": "Same/equal/stale revisions distinguish ignored target from physical movement. Name device_hive_shore_door does not prove polarity.",
+      "observable": [
+        "Visible hatch pose/current over time",
+        "Native motionCurrent/appliedRevision",
+        "Ordinary bounded player passage"
+      ],
+      "companion_lifecycle": "Accepted target cases require matched newer revision controls. Unchanged revision cases intentionally test rejection. Immediate is held fixed.",
+      "status": "not_run_current_task"
+    },
+    {
+      "case_id": "f4-contextual-target-shield-001",
+      "semantic_ids": [
+        "go.bap.ObjectArgumentFields.Channel2Target"
+      ],
+      "target": {
+        "catalog": "crotas-end",
+        "registry": 3590342641,
+        "registry_hex": "d60047f1",
+        "family": 4,
+        "sensor_name": "no_wall_device_1",
+        "source_index": 0,
+        "source_maps": [
+          4
+        ],
+        "auth_schema": "808007d9",
+        "sense_schema": "80800387",
+        "current_admission": "must be captured live; source membership alone does not satisfy ownership/readiness"
+      },
+      "probe_domain": "object",
+      "field_pointer": "/arguments/<qualified_device_argument>/fields/field8",
+      "values": [
+        0,
+        0.5,
+        1
+      ],
+      "qualification": "Resolve the actual8080279a argument index from the captured baseline before making an existing JSON-pointer request.",
+      "negative_control": "Preserve channel0/1; compare independent authored shield and ordinary door. Do not globally equate target1 with open.",
+      "observable": [
+        "Visible rendering and pose",
+        "Real bounded collision/passage",
+        "Native current/target and own applied revision"
+      ],
+      "companion_lifecycle": "Matched newer Channel2Revision required for an accepted target. ImmediateRevision controlled independently.",
+      "status": "not_run_current_task",
+      "serialized_field_note": "ObjectInitialState and argument fields retain legacy lowercase JSON tags; semantic Channel2Target is serialized as field8."
+    },
+    {
+      "case_id": "f4-contextual-target-door-001",
+      "semantic_ids": [
+        "go.bap.ObjectArgumentFields.Channel2Target"
+      ],
+      "target": {
+        "catalog": "crotas-end",
+        "registry": 3590342641,
+        "registry_hex": "d60047f1",
+        "family": 4,
+        "sensor_name": "no_door_device",
+        "source_index": 2,
+        "source_maps": [
+          4
+        ],
+        "auth_schema": "808007d9",
+        "sense_schema": "80800387",
+        "current_admission": "must be captured live; source membership alone does not satisfy ownership/readiness"
+      },
+      "probe_domain": "object",
+      "field_pointer": "/arguments/<qualified_device_argument>/fields/field8",
+      "values": [
+        0,
+        0.5,
+        1
+      ],
+      "qualification": "Resolve the actual8080279a argument index from the captured baseline before making an existing JSON-pointer request.",
+      "negative_control": "Preserve channel0/1; compare independent authored shield and ordinary door. Do not globally equate target1 with open.",
+      "observable": [
+        "Visible rendering and pose",
+        "Real bounded collision/passage",
+        "Native current/target and own applied revision"
+      ],
+      "companion_lifecycle": "Matched newer Channel2Revision required for an accepted target. ImmediateRevision controlled independently.",
+      "status": "not_run_current_task",
+      "serialized_field_note": "ObjectInitialState and argument fields retain legacy lowercase JSON tags; semantic Channel2Target is serialized as field8."
+    }
+  ],
+  "supporting_parent_target": {
+    "catalog": "devils-lair",
+    "registry": 1281587500,
+    "registry_hex": "4c63792c",
+    "family": 1,
+    "sensor_name": "sq_objective_fallen01d",
+    "source_index": 27,
+    "source_maps": [
+      19
+    ],
+    "auth_schema": "8080071e",
+    "sense_schema": "80800357",
+    "current_admission": "must be captured live; source membership alone does not satisfy ownership/readiness"
+  },
+  "reusable_routes": [
+    "tools/input_examples/orbit_launch_devils_lair.d1script",
+    "tools/input_examples/routes/devils_lair_approach.json",
+    "tools/input_examples/routes/devils_lair_refinery_combat.json",
+    "tools/input_examples/routes/devils_lair_walker_combat.json"
+  ],
+  "routing_limit": "Known route poses are candidates until current executable/physics/loaded-support guards accept. Use ordinary input through triggers and load boundaries."
+}

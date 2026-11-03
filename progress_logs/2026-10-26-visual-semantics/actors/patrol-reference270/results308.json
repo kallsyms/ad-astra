@@ -1,0 +1,57 @@
+[
+  {
+    "label": "race308",
+    "argv": [
+      "taskset",
+      "-c",
+      "28,29",
+      "go",
+      "test",
+      "-race",
+      "-p",
+      "2",
+      "-count=1",
+      "-run",
+      "^TestPatrolReference303",
+      "./v2/internal/bap"
+    ],
+    "exit": 0,
+    "seconds": 576.1570391654968,
+    "log_sha256": "84375a22e4c450bd3f1720a2d28626116da31ed7d999710484d6727670e4b1d7"
+  },
+  {
+    "label": "staticcheck308",
+    "argv": [
+      "taskset",
+      "-c",
+      "28,29",
+      "go",
+      "run",
+      "-p",
+      "2",
+      "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+      "./v2/internal/bap"
+    ],
+    "exit": 0,
+    "seconds": 68.03395557403564,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "label": "build308",
+    "argv": [
+      "taskset",
+      "-c",
+      "28,29",
+      "go",
+      "build",
+      "-p",
+      "2",
+      "-o",
+      "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/patrol-reference270/build308/bin/server308",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit": 0,
+    "seconds": 14.303754568099976,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

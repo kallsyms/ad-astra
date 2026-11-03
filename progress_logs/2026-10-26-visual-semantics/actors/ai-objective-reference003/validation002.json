@@ -1,0 +1,60 @@
+{
+  "id": "squad-ai-objective-reference-validation002",
+  "results": [
+    {
+      "name": "focused002",
+      "command": [
+        "go",
+        "test",
+        "-p=2",
+        "./v2/internal/bap",
+        "-run",
+        "^TestSquadObjectiveReference",
+        "-count=1",
+        "-json",
+        "-timeout",
+        "5m"
+      ],
+      "start_unix": 1793593568.9213595,
+      "end_unix": 1793593622.6963217,
+      "returncode": 1,
+      "input_manifest_sha256": "3b0c7e50016918d2262a94a12b830bd42d1410534a9f1d69d553adfdc4085c11",
+      "log_sha256": "db4f31b18ab7748e7e7ca40a3e63b129ad7e1fa75474ea29e689ad11a44a9d27",
+      "top_level_passes": 0,
+      "passes_including_subtests": 0,
+      "failures": [
+        "TestSquadObjectiveReferenceActualWholeWritesAndCapturedRestoration",
+        "TestSquadObjectiveReferenceActualOwnerAndRetirementRefusals/join-owner",
+        "TestSquadObjectiveReferenceActualOwnerAndRetirementRefusals/generation",
+        "TestSquadObjectiveReferenceActualOwnerAndRetirementRefusals/retired",
+        "TestSquadObjectiveReferenceActualOwnerAndRetirementRefusals/withdrawn",
+        "TestSquadObjectiveReferenceActualOwnerAndRetirementRefusals/epoch",
+        "TestSquadObjectiveReferenceActualOwnerAndRetirementRefusals/missing-parent20",
+        "TestSquadObjectiveReferenceActualOwnerAndRetirementRefusals/wrong-parent20-type",
+        "TestSquadObjectiveReferenceActualOwnerAndRetirementRefusals/primary-owner",
+        "TestSquadObjectiveReferenceActualOwnerAndRetirementRefusals/foreign-IP",
+        "TestSquadObjectiveReferenceActualOwnerAndRetirementRefusals",
+        "TestSquadObjectiveReferenceQueuedGuardAndFrozenRetryBoundaries/expired",
+        "TestSquadObjectiveReferenceQueuedGuardAndFrozenRetryBoundaries/current",
+        "TestSquadObjectiveReferenceQueuedGuardAndFrozenRetryBoundaries/generation",
+        "TestSquadObjectiveReferenceQueuedGuardAndFrozenRetryBoundaries/sibling",
+        "TestSquadObjectiveReferenceQueuedGuardAndFrozenRetryBoundaries/reverted-after-prepared",
+        "TestSquadObjectiveReferenceQueuedGuardAndFrozenRetryBoundaries",
+        "TestSquadObjectiveReferenceUncertainOutcomeCannotPublishOrRestore",
+        "TestSquadObjectiveReferenceRejectsOtherReferencesAndFields/foreign-registry",
+        "TestSquadObjectiveReferenceRejectsOtherReferencesAndFields/wrong-family",
+        "TestSquadObjectiveReferenceRejectsOtherReferencesAndFields/row4-absent-parent21",
+        "TestSquadObjectiveReferenceRejectsOtherReferencesAndFields/unknown-json-field",
+        "TestSquadObjectiveReferenceRejectsOtherReferencesAndFields/sibling-field",
+        "TestSquadObjectiveReferenceRejectsOtherReferencesAndFields",
+        "github.com/kallsyms/ad-astra/v2/internal/bap"
+      ],
+      "race_warning": false
+    }
+  ],
+  "all_requested_completed": false,
+  "postcheck_inputs_unchanged": true,
+  "input_manifest_sha256": "3b0c7e50016918d2262a94a12b830bd42d1410534a9f1d69d553adfdc4085c11",
+  "go_version": "go version go1.26.3 linux/amd64",
+  "GOMAXPROCS": 2
+}

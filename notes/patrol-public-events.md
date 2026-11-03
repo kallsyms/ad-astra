@@ -24,6 +24,33 @@ historical progress and original completion time, while transient ownership
 proof and ring presence are qualified again. Frozen publication rows and cohort
 identity survive failed writes without allocating another occurrence.
 
+Controlled Moon Warsat observations separate this latch from its publication:
+changing `HoldReset` at an equal `ResetRevision` retains the previously applied
+state. A tested newer positive revision applies the received Boolean. Applied
+true resets remaining capture time to its configured maximum and holds it;
+the Transmitting label/count disappears. False followed by a newer revision
+releases the clock and restores visible progress. Source, owner, player/camera
+pose and one uncontested eligible contact remain held. The complementary
+011 control and 013 release lifetimes are independently accepted in
+`progress_logs/2026-10-26-visual-semantics/actors/capture-reset013-root-independent-review.json`.
+Cleanup restores false with a monotonic revision, not the original elapsed time.
+Lower, negative or wrapping comparisons, other capture modes, owner/team policy,
+generic capture `Revision` and sensed-field control remain outside this result.
+
+The separate capture `Revision` is copied without a newer-value test into
+receiver `+0x3c`. Under its authored definition and selected mode conditions,
+it can feed a separate capture progress row model and its integer-change
+notifier; it is absent from `8080244d` feedback. This [consumer contract](../progress_logs/2026-10-26-visual-semantics/actors/capture-revision057/proposal001.json)
+does not establish a reset, visible consequence or generic revision comparator.
+
+Capture feedback's `AppliedCommandRevision` is a separate accepted-command
+watermark, echoed from receiver `+0x34` into `8080244d+0x08`. Native
+`00397fa4` dispatches a callback only when authority `Unknown0C` is strictly
+newer, then retains that word. The callback effect remains unresolved;
+this receipt does not establish ownership or progress reset. The historical
+JSON/log keys `OwnerResetRevision`/`ownerResetRevision` remain for compatibility.
+See the [source and naming proof](../progress_logs/2026-10-26-visual-semantics/infrastructure/capture-command-receipt001/source-contract001.json).
+
 Scheduling is reconstructed: deployment 30 seconds after owned scene
 initialization, a 60-second Ghost window, a 240-second defense deadline, then
 10 minutes before the next scene site. Installed component `0x80aa856a` supplies
@@ -143,6 +170,18 @@ source, codec and terminal instructions are under
 `captures/ps3/analysis/20261015-warsat-progress/`. Native acceptance used
 candidate 3; the subsequent offline change corrects only fraction estimates
 and conservative wave thresholds, with no reset, duration or terminal change.
+
+The later standalone Moon009 trial qualifies sensed OwnerTeam observationally:
+full client feedback changes -2→0, matching the same character's published
+Team0, while the continuous movie shows Transmitting WARSAT100 followed by
+withdrawal of the transmission label and event HUD. No Gold or Success banner
+was qualified. Completion preceded the unchanged defense deadline by 30.765 s;
+contact varied during ordinary assisted defense. This associates ownership
+transfer with completion, without a setter, direct HUD dependency or reward
+claim. Earlier005 remains a real deadline failure. See
+`progress_logs/2026-10-26-visual-semantics/actors/ownerteam-root-observational009.json`
+and `progress_logs/2026-10-26-visual-semantics/actors/ownerteam7950-seal009.json`
+for the accepted scope and sealed original trace, movie and closure locators.
 
 Guarded routes use independently measured loaded floors. The Warsat physically
 lands and can crush or displace the player; wait outside its footprint until

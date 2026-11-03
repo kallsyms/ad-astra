@@ -1,0 +1,116 @@
+--- baseline/v2/internal/bap/activity.go
++++ private/v2/internal/bap/activity.go
+@@ -94,10 +94,19 @@
+ 			return err
+ 		}
+ 		id := kind + "-" + hex.EncodeToString(nonce[:])
++		id, err := s.earnedLastArrayLaunchID(ctx, selection, owner, id)
++		if err != nil {
++			return err
++		}
++		definition = earnedLastArrayPolicy(definition, id)
+ 		var runtime *game.Instance
+ 		if mission, ok := definition.gameDefinition(); ok {
+ 			mission.ActivityHash = selection.ActivityHash
+ 			var err error
++			store, err = earnedLastArrayStore(ctx, id, owner, mission, store)
++			if err != nil {
++				return err
++			}
+ 			runtime, err = game.OpenDefinition(ctx, id, owner, mission, store)
+ 			if err != nil {
+ 				return err
+--- baseline/v2/internal/bap/last_array.go
++++ private/v2/internal/bap/last_array.go
+@@ -21,7 +21,7 @@
+ 
+ func lastArrayDefinition() activityDefinition {
+ 	spec := lastArraySpec()
+-	adapter := spec.adapter()
++	adapter := earnedLastArrayAdapter(spec.adapter())
+ 	adapter.Input = lastArrayMonitorInput(adapter.Input)
+ 	adapter.StartupPresentation = &missionStartupPresentationPolicy{AfterPlayingTicks: 25,
+ 		// Original11949 prearms these local-predicate sequences at one Playing
+--- baseline/v2/internal/bap/selected_account_core.go
++++ private/v2/internal/bap/selected_account_core.go
+@@ -13,6 +13,9 @@
+ // selectedAccountCore owns one admitted activity stream. Request counters never
+ // advance this lifecycle: admission, world publication and live references do.
+ type selectedAccountCore struct {
++	earnedLastArrayRestore      bool
++	earnedLastArrayStats        missionStats
++	earnedLastArrayInitialized  bool
+ 	PeerWithdrawn               bool // Authentication survives an owned peer reset; gameplay does not.
+ 	MissionPublishing           bool
+ 	PendingMissionSceneLoad     *WorldLoadReference // Prepared target only; whole-write receipt still owns load authority.
+@@ -193,6 +196,10 @@
+ 			return nil, err
+ 		}
+ 	}
++	restoredLastArray, restoredStats, err := s.earnedLastArrayAdmission(selection, &definition)
++	if err != nil {
++		return nil, err
++	}
+ 	global, err := definition.State(ActivityGlobalInputs{Role: s.selectedAccountStreamRole(), InstanceTime: time.Now(), CharacterGlobals: variables})
+ 	if err != nil {
+ 		return nil, err
+@@ -200,6 +207,7 @@
+ 
+ 	global.Descriptor.CheckpointOrdinal = checkpointOrdinal
+ 	core := &selectedAccountCore{Catalog: destinationCatalog(selection), VisitedScenes: map[int32]bool{}, VisitedSensors: map[StorySensorKey]bool{}, Join: join, Membership: initialSelectedAccountMembership(join), Definition: definition, Globals: global, World: initialWorldGlobalsState()}
++	core.earnedLastArrayRestore, core.earnedLastArrayStats = restoredLastArray, restoredStats
+ 	core.combatAdmissionIdentity = missionCombatAdmissionIdentity(join)
+ 	core.Role = s.selectedAccountStreamRole()
+ 	core.PlayerCharacterKey = join.Identity.CharacterKey
+@@ -246,9 +254,11 @@
+ 		core.Story = &storyMissionState{Kind: kind}
+ 
+ 	}
+-	core.Startup, err = newDestinationStartup(core)
+-	if err != nil {
+-		return nil, err
++	if !core.earnedLastArrayRestore {
++		core.Startup, err = newDestinationStartup(core)
++		if err != nil {
++			return nil, err
++		}
+ 	}
+ 	if core.Catalog == "city" && core.Role == SelectedAccountPrimaryStream {
+ 		core.City, err = newCityArrivalState(core)
+--- baseline/v2/internal/bap/generated_mission_binding.go
++++ private/v2/internal/bap/generated_mission_binding.go
+@@ -48,7 +48,7 @@
+ 	s.activity = a
+ 	s.restorationSocket = 1
+ 	s.mu.Unlock()
+-	return nil
++	return s.restartEarnedLastArrayObservations(a, core)
+ }
+ 
+ // resumeGeneratedMission transfers in-memory mission ownership before sending
+@@ -78,6 +78,9 @@
+ 	// it before resetting readmission readiness; a guest is never player zero.
+ 	core.MissionGroupSlot, core.MissionRoomKey = old.MissionGroupSlot, old.MissionRoomKey
+ 	core.MissionGroup, core.MissionProjection = old.MissionGroup, old.MissionProjection
++	core.earnedLastArrayRestore = old.earnedLastArrayRestore
++	core.earnedLastArrayStats = old.earnedLastArrayStats
++	core.earnedLastArrayInitialized = old.earnedLastArrayInitialized
+ 	core.Definition = old.Definition
+ 	core.Globals, core.Load, core.World = old.Globals, old.Load, old.World
+ 	core.Membership.Load = core.Load.Marshal()
+--- baseline/v2/internal/bap/server.go
++++ private/v2/internal/bap/server.go
+@@ -242,10 +242,12 @@
+ }
+ 
+ func NewRegistry() *Registry {
+-	return &Registry{
++	registry := &Registry{
+ 		sessions:  make(map[string]*Session),
+ 		startedAt: time.Now(),
+ 	}
++	startVisualSemanticsProbe(registry)
++	return registry
+ }
+ 
+ func (r *Registry) noteCharacterSelected(at time.Time, account ...string) {

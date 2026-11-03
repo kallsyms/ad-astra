@@ -1,0 +1,77 @@
+{
+  "coverage_files": [
+    "ast-coverage.jsonl",
+    "tail-review.jsonl",
+    "transferred-review.jsonl",
+    "incoming-player-review.jsonl",
+    "incoming-availability-review.jsonl"
+  ],
+  "unique_AST_ids": 2229,
+  "unique_Go_AST_ids": 1924,
+  "diagnostic_script_AST_ids": 305,
+  "source_files": 116,
+  "disposition_counts": {
+    "transferred": 472,
+    "supporting-no-independent-visual-parameter": 733,
+    "supporting-state": 61,
+    "no-semantic-name": 88,
+    "visual-candidate": 125,
+    "named-enum-case": 18,
+    "specific-consumer-claim": 2,
+    "schema-or-content-key": 13,
+    "alias-of-typed-state": 83,
+    "diagnostic-camera-dispatch": 58,
+    "diagnostic-native-pose": 70,
+    "diagnostic-alias": 70,
+    "diagnostic-route-alias": 107,
+    "nonvisual-wire-representation": 75,
+    "nonvisual-content-loading-metadata": 51,
+    "nonvisual-service-configuration": 36,
+    "supporting-event-identity": 16,
+    "supporting-roster-policy": 4,
+    "named-policy-enum-alias": 10,
+    "content-metadata-alias": 27,
+    "supporting-wire-ownership-clock": 13,
+    "supporting-typed-observation": 32,
+    "supporting-wire-ownership": 25,
+    "supporting-publication-guard": 17,
+    "specific-client-observation": 2,
+    "no-native-visible-consumer": 16,
+    "structural-type-no-independent-visual-parameter": 3,
+    "supporting-wire-operation-alias": 2
+  },
+  "claim": "Explicit environment review coverage only; classifications are not dynamic passes or a whole-repository completeness claim.",
+  "runtime_semantic_cases": "runtime-semantic-cases.json",
+  "runtime_case_count": 10,
+  "root_source_associations": "source-association-root-acceptance.json",
+  "pending_named_wire_cases": "wire-source-case-definitions.json",
+  "latest_verified_case_scope": {
+    "case_id": "environment::runtime.ActivityLifetimeState.SpawnPointName.crota_council_hall_cold_admission",
+    "source_ids": [
+      "sym_1a1a2fbc002a4d14e881091a"
+    ],
+    "root_review_id": "root-environment-spawn-group-council-hall001",
+    "held_not_verified": "SpawnOverrideSlice32",
+    "source_census_dispositions": "Original source review counts above remain a historical census; accepted per-ID scope associations and runtime cases refine scope without replacing it."
+  },
+  "current_spawn_group_source_name": {
+    "old_name": "SpawnPointName",
+    "new_name": "SpawnGroupName",
+    "legacy_json_key_preserved": "SpawnPointName",
+    "case_ids_and_frozen_census_unchanged": true,
+    "source_revision_provenance": "spawn-group-source-revision-provenance.json",
+    "verification_receipt": "../infrastructure/spawn-group-naming-check-receipt.json",
+    "serving_trial_rollout": false
+  },
+  "presentation_executor_results": {
+    "ownership": "Canonical presentation cases remain owned by presentation; environment executes only the linked scopes. No environment case-count increase.",
+    "sequence_acceptance": "p08-result-cases.json",
+    "music_acceptance": "p08-f11-root-accepted-cases-002.json",
+    "music_root_review_ids": [
+      "root-presentation-music-mask-start-release002",
+      "root-presentation-music-identical-retention002"
+    ],
+    "hud_cache_source_review": "p12-consumer-review.json",
+    "hud_cache_dynamic_status": "not-run"
+  }
+}

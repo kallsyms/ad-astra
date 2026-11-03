@@ -1,0 +1,33 @@
+{
+  "id": "P40-burst-caller-controls1415",
+  "results": [
+    {
+      "case": "coherent",
+      "status": "pass",
+      "entrypoint_exit": 0,
+      "R1_calls": 1,
+      "fire_attempted": true,
+      "error": null,
+      "qualified_observation_calls": 3
+    },
+    {
+      "case": "late_target_replaced",
+      "status": "pass",
+      "entrypoint_exit": 2,
+      "R1_calls": 0,
+      "fire_attempted": false,
+      "error": "RuntimeError: target resource binding changed before fire",
+      "qualified_observation_calls": 3
+    },
+    {
+      "case": "late_player_retired",
+      "status": "pass",
+      "entrypoint_exit": 2,
+      "R1_calls": 0,
+      "fire_attempted": false,
+      "error": "RuntimeError: player lifetime changed",
+      "qualified_observation_calls": 3
+    }
+  ],
+  "limit": "Substituted I/O; not native guard or game proof."
+}

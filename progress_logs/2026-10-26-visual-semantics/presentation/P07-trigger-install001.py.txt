@@ -1,0 +1,32 @@
+"""Apply narrow private hooks to the verified exclusive c3fa source copy."""
+from pathlib import Path
+import difflib,hashlib,json,shutil,subprocess
+SOURCE=Path('/tmp/d1-visual-semantics-20261026/presentation-trigger-finish-source')
+ROOT=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P07-trigger-finish001')
+BAP=SOURCE/'v2/internal/bap'
+changed=[]
+def edit(name,old,new):
+ p=BAP/name; before=p.read_text(); assert before.count(old)==1,(name,old)
+ p.write_text(before.replace(old,new));changed.append((name,before))
+edit('activity.go','\t\tid := kind + "-" + hex.EncodeToString(nonce[:])','\t\tid := kind + "-" + hex.EncodeToString(nonce[:])\n\t\tid, err := s.earnedLastArrayLaunchID(ctx, selection, owner, id)\n\t\tif err != nil { return err }\n\t\tdefinition = earnedLastArrayPolicy(definition, id)')
+edit('activity.go','\t\t\truntime, err = game.OpenDefinition(ctx, id, owner, mission, store)','\t\t\tstore, err = earnedLastArrayStore(ctx, id, owner, mission, store)\n\t\t\tif err != nil { return err }\n\t\t\truntime, err = game.OpenDefinition(ctx, id, owner, mission, store)')
+edit('last_array.go','\tadapter := spec.adapter()','\tadapter := earnedLastArrayAdapter(spec.adapter())')
+edit('selected_account_core.go','type selectedAccountCore struct {','type selectedAccountCore struct {\n\tearnedLastArrayRestore bool\n\tearnedLastArrayStats missionStats\n\tearnedLastArrayInitialized bool')
+edit('selected_account_core.go','\tglobal, err := definition.State(ActivityGlobalInputs{Role: s.selectedAccountStreamRole(), InstanceTime: time.Now(), CharacterGlobals: variables})','\trestoredLastArray, restoredStats, err := s.earnedLastArrayAdmission(selection, &definition)\n\tif err != nil { return nil, err }\n\tglobal, err := definition.State(ActivityGlobalInputs{Role: s.selectedAccountStreamRole(), InstanceTime: time.Now(), CharacterGlobals: variables})')
+edit('selected_account_core.go','\tcore.combatAdmissionIdentity = missionCombatAdmissionIdentity(join)','\tcore.earnedLastArrayRestore, core.earnedLastArrayStats = restoredLastArray, restoredStats\n\tcore.combatAdmissionIdentity = missionCombatAdmissionIdentity(join)')
+edit('selected_account_core.go','\tcore.Startup, err = newDestinationStartup(core)\n\tif err != nil {\n\t\treturn nil, err\n\t}','\tif !core.earnedLastArrayRestore {\n\t\tcore.Startup, err = newDestinationStartup(core)\n\t\tif err != nil { return nil, err }\n\t}')
+edit('generated_mission_binding.go','\ts.restorationSocket = 1\n\ts.mu.Unlock()\n\treturn nil','\ts.restorationSocket = 1\n\ts.mu.Unlock()\n\treturn s.restartEarnedLastArrayObservations(a, core)')
+edit('generated_mission_binding.go','\tcore.Definition = old.Definition','\tcore.earnedLastArrayRestore = old.earnedLastArrayRestore\n\tcore.earnedLastArrayStats = old.earnedLastArrayStats\n\tcore.earnedLastArrayInitialized = old.earnedLastArrayInitialized\n\tcore.Definition = old.Definition')
+edit('visual_semantics_probe_fixture.go','\tcommand := storySensorCommand{Role: 1, Registry: request.Registry, Name: request.SensorName, Family: request.Family}\n\tkey, err := command.sensorKey(core.Catalog)','\tif request.Domain == visualTriggerFinishDomain {\n\t\treturn fixture.applyTriggerFinishLocked(request, activity, session, core, contextRecord)\n\t}\n\tcommand := storySensorCommand{Role: 1, Registry: request.Registry, Name: request.SensorName, Family: request.Family}\n\tkey, err := command.sensorKey(core.Catalog)')
+for src,dst in [('P07-trigger-earned-restore001.go.txt','visual_trigger_earned_restore.go'),('P07-trigger-earned-restore001-test.go.txt','visual_trigger_earned_restore_test.go'),('P07-trigger-paired-helper001.go.txt','visual_trigger_finish_probe.go')]:
+ target=BAP/dst;assert not target.exists();shutil.copyfile(ROOT/'staging'/src,target)
+gofmt='/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/gofmt'
+subprocess.run([gofmt,'-w',*[str(BAP/name) for name in set(name for name,_ in changed)],*[str(BAP/name) for name in ['visual_trigger_earned_restore.go','visual_trigger_earned_restore_test.go','visual_trigger_finish_probe.go']]],check=True)
+# Preserve one diff from each file's original version, not intermediate hunks.
+originals={}
+for name,text in changed: originals.setdefault(name,text)
+diff=''.join(''.join(difflib.unified_diff(before.splitlines(True),(BAP/name).read_text().splitlines(True),fromfile='baseline/'+name,tofile='private/'+name)) for name,before in originals.items())
+(ROOT/'entry-delta001.diff').write_text(diff)
+rows=[{'path':p.relative_to(SOURCE).as_posix(),'bytes':p.stat().st_size,'sha256':hashlib.file_digest(p.open('rb'),'sha256').hexdigest()} for p in sorted(SOURCE.rglob('*')) if p.is_file()]
+(ROOT/'source-staged001.json').write_text(json.dumps(rows,indent=2)+'\n')
+print(json.dumps({'source':str(SOURCE),'files':len(rows),'entry_files':list(originals),'manifest_sha256':hashlib.sha256((ROOT/'source-staged001.json').read_bytes()).hexdigest()}))

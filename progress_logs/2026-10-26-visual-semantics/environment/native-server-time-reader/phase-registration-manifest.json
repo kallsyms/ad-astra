@@ -1,0 +1,35 @@
+{
+  "status": "bounded static registration link only; dispatcher/period/render unresolved",
+  "address_search": "address-search.json",
+  "array_bounds": "array-bounds.json",
+  "ghidra_refs": "refs-002.json",
+  "ghidra_policy": "-readOnly -noanalysis, exact existing program, shared flock, no mutation APIs",
+  "files": [
+    {
+      "name": "address-search.json",
+      "bytes": 1112,
+      "sha256": "74969894bc77b155cebab1f194d63f676f9b5f7712dfa919938bf7074ca13922"
+    },
+    {
+      "name": "array-bounds.json",
+      "bytes": 294,
+      "sha256": "344e848addd55dadbfe913ec3e5c6c19d5c9f3e601a217563364176dce54d21a"
+    },
+    {
+      "name": "refs-002.json",
+      "bytes": 767,
+      "sha256": "7f90b4bc13c3ecf86fcaeb11c5208d5ae6248ae7c8f5d49829245719abbca937"
+    },
+    {
+      "name": "refs-002-stdout.log",
+      "bytes": 5430,
+      "sha256": "80bc2679acdc78975dd4c507a2d724e672c4276cb6ef1c83f3cc96d90a56b6d5"
+    },
+    {
+      "name": "refs-002.log",
+      "bytes": 5448,
+      "sha256": "8a715288944090fac840829ba3a9de66d4d629dfba966697d78d87ef153581e4"
+    }
+  ],
+  "diagnostic": "First invocation could not create requested NAS log due owned directory permissions; it returned refs in console but was not used as durable proof. Corrected owned output directory permission; second invocation retained full stdout/log and five complete parsed records. Empty scriptlog is not used as evidence."
+}

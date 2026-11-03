@@ -1,0 +1,5426 @@
+{
+  "id": "P38-whole-S05-native-independent776",
+  "scope": "Actual wholeS05/native/deadline join only; caption identity/effect and audit grade remain separate.",
+  "selected_remote_original": {
+    "host": "a7950x",
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/marker255-caption742/evidence/server/independent-wire776-selected.json",
+    "bytes": 35891,
+    "sha256": "9f29e366e3a5f5920293a75f37cf56848222b557f8640a84f65b8c5b69227cb8"
+  },
+  "trace": {
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/marker255-caption742/evidence/server/traces/decrypted_bap.jsonl",
+    "bytes": 459458,
+    "sha256": "950bcd297fca11f5fba48ea1a00867d20653c9fba4c3dae62584f53268c6949b"
+  },
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "actual_updates": [
+    {
+      "phase": "start14",
+      "index": 14,
+      "frame": 348,
+      "time": 1793577394.6696165,
+      "connection": 1,
+      "complete_envelope_hex": "01754da0262c3e3f62000000050000002d00000000db38b11a2641a00380000018f800001b50020472771403fffd1e1b03808400000000014a0c00000140",
+      "envelope_sha256": "dd5581abee299b9d384a1cc5c6270d9e5532542b4a1aeaecd5278dbab387dbf3",
+      "body_hex": "00000000db38b11a2641a00380000018f800001b50020472771403fffd1e1b03808400000000014a0c00000140",
+      "body_sha256": "6ed9a55a0a93268790dce3590cc11db2f1b3a11dad54da14ad92300fcadbef69",
+      "parsed_body": {
+        "epoch": 0,
+        "sequence": 438,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "c588d132",
+            "variant": 5,
+            "index": 14,
+            "bits": 99,
+            "sha256": "718a338470d0f143c4fe643d732720ecd30caef9e6353816fe4faa4f9223f1fa",
+            "payload_hex": "e000006d400811c9dc500fffe0",
+            "payload_sha256": "ed187744dcc3bf279438f593ec3d4fcaa1532dd7d255214d0aebc131a58daa5f"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 15,
+            "index": 0,
+            "bits": 41,
+            "sha256": "c750547431218aabec96f38dbee508d537d23bf81fbcfe5284b4cb1fd23db745",
+            "payload_hex": "418000002800",
+            "payload_sha256": "0db5aff8c33db4acb8130d25f344598eb789064c40151758a08f02594684d353"
+          }
+        ]
+      },
+      "receipt": {
+        "binary_sha256": "79ca76a41a997116b90ff7e430ee68dc88f07190fa81f6fbf26a8838624a689c",
+        "case_id": "trial774/start14",
+        "finished_unix_milli": 1793577394669,
+        "request": {
+          "case_id": "trial774/start14",
+          "action": "publish",
+          "scope": "activity",
+          "domain": "sequence",
+          "expected_session_id": "activity-e3a1fae1-df39-45a6-bd63-99e878d580b5",
+          "catalog": "buried-city",
+          "registry": 3314078002,
+          "family": 5,
+          "sensor_name": "seq_d_penthouse_obj_s02",
+          "baseline_id": "trial774/original14",
+          "field": "/Marker",
+          "value": 0,
+          "setup_state": null,
+          "parameters": null,
+          "deadline_unix_milli": 1793577399442
+        },
+        "request_sha256": "97cd20397af25f210cdac65b531b13c72b92ab67b77171ae4a49e549f31a3a8e",
+        "result": {
+          "activity": "buried-city-52f26a5fd34174351fc79cca1d296880",
+          "before": {
+            "StartTick": -1,
+            "Marker": 255,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "captured_baseline": {
+            "StartTick": -1,
+            "Marker": 255,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "catalog": "buried-city",
+          "character_key": "2000000021f35ec8",
+          "committed": {
+            "StartTick": 437,
+            "Marker": 0,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "committed_record_bits": 99,
+          "committed_record_evidence": "re-encoded retained authority; original S05 trace is independent required evidence",
+          "committed_record_hex": "6000006d400811c9dc500fffe0",
+          "current": {
+            "Ordinal": 144,
+            "Hash": 2166136261,
+            "Index": 144,
+            "Kind": 1,
+            "Mode": 0
+          },
+          "epoch": 0,
+          "generation": 1,
+          "occurrence": 1,
+          "requested": {
+            "Arguments": null,
+            "Marker": 0,
+            "Source": {
+              "Family": -1,
+              "Index": -1,
+              "Registry": 2166136261
+            },
+            "StartTick": -1
+          },
+          "response_context": 55,
+          "response_context_after": 56,
+          "selection": {
+            "ActivityHash": 1403880582,
+            "ActivityType": 1686739444
+          },
+          "sensor_clock": {
+            "Sequence": 433,
+            "At": "2026-11-01T23:55:50.968003185Z",
+            "Frame": 0
+          },
+          "sensor_sequence": 433,
+          "sensor_sequence_after": 438,
+          "session_id": "activity-e3a1fae1-df39-45a6-bd63-99e878d580b5",
+          "tick_interval_milliseconds": 100
+        },
+        "source_digest": "P38-private624/9e6e974d4b77eab3c77af795127fbdf94934ff8b055e9bd33f693dac359042fe",
+        "started_unix_milli": 1793577394669,
+        "status": "written"
+      },
+      "receipt_path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/marker255-caption742/evidence/client/trial774/start14-publication.json",
+      "receipt_sha256": "2b207ff9fdbec68699f60d0f6d81ad9de59933704a3bbfa0f256b245a4f1b968",
+      "native_target_record": {
+        "reset": true,
+        "schema": "808029a1",
+        "authority": [
+          {
+            "offset": "0",
+            "present": true,
+            "value": 2147484085
+          },
+          {
+            "offset": "4",
+            "present": true,
+            "value": 0
+          },
+          {
+            "offset": "8",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 0
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": []
+              }
+            ]
+          },
+          {
+            "offset": "18",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2166136261
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": 0
+              },
+              {
+                "offset": "6",
+                "present": true,
+                "value": 32767
+              }
+            ]
+          }
+        ],
+        "bits_consumed": 99,
+        "zero_padding_bits": 5
+      },
+      "native_clock_record": {
+        "reset": false,
+        "schema": "808008d0",
+        "authority": [
+          {
+            "offset": "0",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4210",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "43d4",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4438",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "445c",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4460",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2147483688
+              },
+              {
+                "offset": "8",
+                "present": false,
+                "value": null
+              }
+            ]
+          }
+        ],
+        "bits_consumed": 41,
+        "zero_padding_bits": 7
+      },
+      "semantic_authority": {
+        "StartTick": 437,
+        "Marker": 0,
+        "Arguments": null,
+        "Source": {
+          "Registry": 2166136261,
+          "Family": -1,
+          "Index": -1
+        }
+      },
+      "deadline_margin_ms": 4772.383544921875,
+      "from_receipt_started_ms": 0.616455078125,
+      "first_selected_native_match": {
+        "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/active14-05.json",
+        "observed_unix": 1793577394.7476122,
+        "after_publication_seconds": 0.07799577713012695
+      }
+    },
+    {
+      "phase": "start17",
+      "index": 17,
+      "frame": 409,
+      "time": 1793577423.1690862,
+      "connection": 1,
+      "complete_envelope_hex": "01754da0262c3e3f62000000050000002d0000000169b8b11a2641a00440000018f800002d20020472771403fffd1e1b03808400000000014a0c00000a28",
+      "envelope_sha256": "3badfc26e726fb52f95f26f11ddeb6c9d4fac0ab82130ed2bc62e24f35852a1b",
+      "body_hex": "0000000169b8b11a2641a00440000018f800002d20020472771403fffd1e1b03808400000000014a0c00000a28",
+      "body_sha256": "fdf52a5a865a0a85ea47c31a660a14e3bd890ddf04b58b7e518e1917d7b9a325",
+      "parsed_body": {
+        "epoch": 0,
+        "sequence": 723,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "c588d132",
+            "variant": 5,
+            "index": 17,
+            "bits": 99,
+            "sha256": "438a21440fb6a4d7fb9fd672f566dfb6e0690e9dc58ef7c19ef84a17e508e4f9",
+            "payload_hex": "e00000b4800811c9dc500fffe0",
+            "payload_sha256": "425b9a1ca7dacd3901dfce5dcdff35b26620128210289b74f3676af6e98bac01"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 15,
+            "index": 0,
+            "bits": 41,
+            "sha256": "2d39852b563505fa54abaec171959eb4dbd46b80173790e723eda4a2369aa4ad",
+            "payload_hex": "418000014500",
+            "payload_sha256": "9d97e99196013c21cc0cafb5b5de6bd20addafa3358a376839c6a4bd551a6883"
+          }
+        ]
+      },
+      "receipt": {
+        "binary_sha256": "79ca76a41a997116b90ff7e430ee68dc88f07190fa81f6fbf26a8838624a689c",
+        "case_id": "trial774/start17",
+        "finished_unix_milli": 1793577423169,
+        "request": {
+          "case_id": "trial774/start17",
+          "action": "publish",
+          "scope": "activity",
+          "domain": "sequence",
+          "expected_session_id": "activity-e3a1fae1-df39-45a6-bd63-99e878d580b5",
+          "catalog": "buried-city",
+          "registry": 3314078002,
+          "family": 5,
+          "sensor_name": "seq_d_penthouse_sfx01",
+          "baseline_id": "trial774/original17",
+          "field": "/Marker",
+          "value": 0,
+          "setup_state": null,
+          "parameters": null,
+          "deadline_unix_milli": 1793577427969
+        },
+        "request_sha256": "1aa18bf1062e8f63835f3093013d86949a6863dc80002972a7697184ef744dd7",
+        "result": {
+          "activity": "buried-city-52f26a5fd34174351fc79cca1d296880",
+          "before": {
+            "StartTick": -1,
+            "Marker": 255,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "captured_baseline": {
+            "StartTick": -1,
+            "Marker": 255,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "catalog": "buried-city",
+          "character_key": "2000000021f35ec8",
+          "committed": {
+            "StartTick": 722,
+            "Marker": 0,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "committed_record_bits": 99,
+          "committed_record_evidence": "re-encoded retained authority; original S05 trace is independent required evidence",
+          "committed_record_hex": "600000b4800811c9dc500fffe0",
+          "current": {
+            "Ordinal": 144,
+            "Hash": 2166136261,
+            "Index": 144,
+            "Kind": 1,
+            "Mode": 0
+          },
+          "epoch": 0,
+          "generation": 1,
+          "occurrence": 1,
+          "requested": {
+            "Arguments": null,
+            "Marker": 0,
+            "Source": {
+              "Family": -1,
+              "Index": -1,
+              "Registry": 2166136261
+            },
+            "StartTick": -1
+          },
+          "response_context": 65,
+          "response_context_after": 66,
+          "selection": {
+            "ActivityHash": 1403880582,
+            "ActivityType": 1686739444
+          },
+          "sensor_clock": {
+            "Sequence": 708,
+            "At": "2026-11-01T23:55:50.968003185Z",
+            "Frame": 0
+          },
+          "sensor_sequence": 708,
+          "sensor_sequence_after": 723,
+          "session_id": "activity-e3a1fae1-df39-45a6-bd63-99e878d580b5",
+          "tick_interval_milliseconds": 100
+        },
+        "source_digest": "P38-private624/9e6e974d4b77eab3c77af795127fbdf94934ff8b055e9bd33f693dac359042fe",
+        "started_unix_milli": 1793577423168,
+        "status": "written"
+      },
+      "receipt_path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/marker255-caption742/evidence/client/trial774/start17-publication.json",
+      "receipt_sha256": "2c868673ad86238c6bf683c879c5d6e4d907f7f9e65c64a237a35cd178ebf5f7",
+      "native_target_record": {
+        "reset": true,
+        "schema": "808029a1",
+        "authority": [
+          {
+            "offset": "0",
+            "present": true,
+            "value": 2147484370
+          },
+          {
+            "offset": "4",
+            "present": true,
+            "value": 0
+          },
+          {
+            "offset": "8",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 0
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": []
+              }
+            ]
+          },
+          {
+            "offset": "18",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2166136261
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": 0
+              },
+              {
+                "offset": "6",
+                "present": true,
+                "value": 32767
+              }
+            ]
+          }
+        ],
+        "bits_consumed": 99,
+        "zero_padding_bits": 5
+      },
+      "native_clock_record": {
+        "reset": false,
+        "schema": "808008d0",
+        "authority": [
+          {
+            "offset": "0",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4210",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "43d4",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4438",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "445c",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4460",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2147483973
+              },
+              {
+                "offset": "8",
+                "present": false,
+                "value": null
+              }
+            ]
+          }
+        ],
+        "bits_consumed": 41,
+        "zero_padding_bits": 7
+      },
+      "semantic_authority": {
+        "StartTick": 722,
+        "Marker": 0,
+        "Arguments": null,
+        "Source": {
+          "Registry": 2166136261,
+          "Family": -1,
+          "Index": -1
+        }
+      },
+      "deadline_margin_ms": 4799.913818359375,
+      "from_receipt_started_ms": 1.086181640625,
+      "first_selected_native_match": {
+        "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/active17-140.json",
+        "observed_unix": 1793577423.2489905,
+        "after_publication_seconds": 0.07990431785583496
+      }
+    },
+    {
+      "phase": "arm15",
+      "index": 15,
+      "frame": 412,
+      "time": 1793577423.66966,
+      "connection": 1,
+      "complete_envelope_hex": "01754da0262c3e3f62000000050000002d000000016c38b11a2641a003c0000018f800002d70020472771403fffd1e1b03808400000000014a0c00000a50",
+      "envelope_sha256": "e4617982c7d1385907c43f9fc134c1dc5cfc86cce0683848cac2370636b21d14",
+      "body_hex": "000000016c38b11a2641a003c0000018f800002d70020472771403fffd1e1b03808400000000014a0c00000a50",
+      "body_sha256": "440b6d958281ae50f389a6b00df519d94aeb1324597474c9aa26343d529a37b7",
+      "parsed_body": {
+        "epoch": 0,
+        "sequence": 728,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "c588d132",
+            "variant": 5,
+            "index": 15,
+            "bits": 99,
+            "sha256": "10eebda88a11f1b1de30f79709323f1fd10c0ea467298f1be45032adc39f6564",
+            "payload_hex": "e00000b5c00811c9dc500fffe0",
+            "payload_sha256": "afcde9ce817a5877a629aa23a18b08d659291c2ff45563f54383a670bc9a8987"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 15,
+            "index": 0,
+            "bits": 41,
+            "sha256": "47f17c483daef6a2ce7d00c4da189a04dc5a0afcda6bb7d286aad4d3cfad91f4",
+            "payload_hex": "418000014a00",
+            "payload_sha256": "7da4c6e1a6400aed074fc88cad08ddb487b164ae77b785db20b189f5ee8c23a4"
+          }
+        ]
+      },
+      "receipt": {
+        "binary_sha256": "79ca76a41a997116b90ff7e430ee68dc88f07190fa81f6fbf26a8838624a689c",
+        "case_id": "trial774/arm15",
+        "finished_unix_milli": 1793577423669,
+        "request": {
+          "case_id": "trial774/arm15",
+          "action": "publish",
+          "scope": "activity",
+          "domain": "sequence",
+          "expected_session_id": "activity-e3a1fae1-df39-45a6-bd63-99e878d580b5",
+          "catalog": "buried-city",
+          "registry": 3314078002,
+          "family": 5,
+          "sensor_name": "seq_d_penthouse_obj_s03",
+          "baseline_id": "trial774/original15",
+          "field": "/Marker",
+          "value": 0,
+          "setup_state": null,
+          "parameters": null,
+          "deadline_unix_milli": 1793577428441
+        },
+        "request_sha256": "d7e7021c6742a8df75608c5e29733c71dc436410ff85d3abe3d9f0d8e5ceb33f",
+        "result": {
+          "activity": "buried-city-52f26a5fd34174351fc79cca1d296880",
+          "before": {
+            "StartTick": -1,
+            "Marker": 255,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "captured_baseline": {
+            "StartTick": -1,
+            "Marker": 255,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "catalog": "buried-city",
+          "character_key": "2000000021f35ec8",
+          "committed": {
+            "StartTick": 727,
+            "Marker": 0,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "committed_record_bits": 99,
+          "committed_record_evidence": "re-encoded retained authority; original S05 trace is independent required evidence",
+          "committed_record_hex": "600000b5c00811c9dc500fffe0",
+          "current": {
+            "Ordinal": 144,
+            "Hash": 2166136261,
+            "Index": 144,
+            "Kind": 1,
+            "Mode": 0
+          },
+          "epoch": 0,
+          "generation": 1,
+          "occurrence": 1,
+          "requested": {
+            "Arguments": null,
+            "Marker": 0,
+            "Source": {
+              "Family": -1,
+              "Index": -1,
+              "Registry": 2166136261
+            },
+            "StartTick": -1
+          },
+          "response_context": 66,
+          "response_context_after": 67,
+          "selection": {
+            "ActivityHash": 1403880582,
+            "ActivityType": 1686739444
+          },
+          "sensor_clock": {
+            "Sequence": 723,
+            "At": "2026-11-01T23:55:50.968003185Z",
+            "Frame": 0
+          },
+          "sensor_sequence": 723,
+          "sensor_sequence_after": 728,
+          "session_id": "activity-e3a1fae1-df39-45a6-bd63-99e878d580b5",
+          "tick_interval_milliseconds": 100
+        },
+        "source_digest": "P38-private624/9e6e974d4b77eab3c77af795127fbdf94934ff8b055e9bd33f693dac359042fe",
+        "started_unix_milli": 1793577423669,
+        "status": "written"
+      },
+      "receipt_path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/marker255-caption742/evidence/client/trial774/arm15-publication.json",
+      "receipt_sha256": "55107efa033750798a7d52671663edbc97f0739517a87c9fe292754684dbc60f",
+      "native_target_record": {
+        "reset": true,
+        "schema": "808029a1",
+        "authority": [
+          {
+            "offset": "0",
+            "present": true,
+            "value": 2147484375
+          },
+          {
+            "offset": "4",
+            "present": true,
+            "value": 0
+          },
+          {
+            "offset": "8",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 0
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": []
+              }
+            ]
+          },
+          {
+            "offset": "18",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2166136261
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": 0
+              },
+              {
+                "offset": "6",
+                "present": true,
+                "value": 32767
+              }
+            ]
+          }
+        ],
+        "bits_consumed": 99,
+        "zero_padding_bits": 5
+      },
+      "native_clock_record": {
+        "reset": false,
+        "schema": "808008d0",
+        "authority": [
+          {
+            "offset": "0",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4210",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "43d4",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4438",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "445c",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4460",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2147483978
+              },
+              {
+                "offset": "8",
+                "present": false,
+                "value": null
+              }
+            ]
+          }
+        ],
+        "bits_consumed": 41,
+        "zero_padding_bits": 7
+      },
+      "semantic_authority": {
+        "StartTick": 727,
+        "Marker": 0,
+        "Arguments": null,
+        "Source": {
+          "Registry": 2166136261,
+          "Family": -1,
+          "Index": -1
+        }
+      },
+      "deadline_margin_ms": 4771.33984375,
+      "from_receipt_started_ms": 0.66015625,
+      "first_selected_native_match": {
+        "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/pending15-141.json",
+        "observed_unix": 1793577423.8748555,
+        "after_publication_seconds": 0.20519542694091797
+      }
+    },
+    {
+      "phase": "stop17",
+      "index": 17,
+      "frame": 416,
+      "time": 1793577424.91919,
+      "connection": 1,
+      "complete_envelope_hex": "01754da0262c3e3f62000000050000002d000000017238b11a2641a00440000018f7fffffffff20472771403fffd1e1b03808400000000014a0c00000ab0",
+      "envelope_sha256": "895bfe2f0cdfc143dbc9ffb3c32078dea155f48abc01914b7e28f41071b137ff",
+      "body_hex": "000000017238b11a2641a00440000018f7fffffffff20472771403fffd1e1b03808400000000014a0c00000ab0",
+      "body_sha256": "0f1548aa93016131a5d4041eadeea205d75996e523994adf8e3e9ec3b3a23efa",
+      "parsed_body": {
+        "epoch": 0,
+        "sequence": 740,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "c588d132",
+            "variant": 5,
+            "index": 17,
+            "bits": 99,
+            "sha256": "a30764ef0ed4d353ca8eeac1a52842c50a9b83eeda447a8aac4d6e8918bd89e7",
+            "payload_hex": "dfffffffffc811c9dc500fffe0",
+            "payload_sha256": "f1c10d70cd4e7cb847c216ce0a3f54f2e7510c29b5899b774706d6498ef58fe9"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 15,
+            "index": 0,
+            "bits": 41,
+            "sha256": "a9a61bc48f660a7204a440607c796f3f3f57c3566397152b5df3cc2fe318b5ee",
+            "payload_hex": "418000015600",
+            "payload_sha256": "c6589bf42f5b3fd5363a562f0b470d568a1b69a5c84a3d0d7148cb1ee3922fcc"
+          }
+        ]
+      },
+      "receipt": {
+        "binary_sha256": "79ca76a41a997116b90ff7e430ee68dc88f07190fa81f6fbf26a8838624a689c",
+        "case_id": "trial774/stop17",
+        "finished_unix_milli": 1793577424919,
+        "request": {
+          "case_id": "trial774/stop17",
+          "action": "publish",
+          "scope": "activity",
+          "domain": "sequence",
+          "expected_session_id": "activity-e3a1fae1-df39-45a6-bd63-99e878d580b5",
+          "catalog": "buried-city",
+          "registry": 3314078002,
+          "family": 5,
+          "sensor_name": "seq_d_penthouse_sfx01",
+          "baseline_id": "trial774/active17",
+          "field": "/Marker",
+          "value": 255,
+          "setup_state": null,
+          "parameters": null,
+          "deadline_unix_milli": 1793577429699
+        },
+        "request_sha256": "4c7d9713e2e19d9452b64d90f1910378518d557a2972558516ecf60392a8313c",
+        "result": {
+          "activity": "buried-city-52f26a5fd34174351fc79cca1d296880",
+          "before": {
+            "StartTick": 722,
+            "Marker": 0,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "captured_baseline": {
+            "StartTick": 722,
+            "Marker": 0,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "catalog": "buried-city",
+          "character_key": "2000000021f35ec8",
+          "committed": {
+            "StartTick": -1,
+            "Marker": 255,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "committed_record_bits": 99,
+          "committed_record_evidence": "re-encoded retained authority; original S05 trace is independent required evidence",
+          "committed_record_hex": "5fffffffffc811c9dc500fffe0",
+          "current": {
+            "Ordinal": 144,
+            "Hash": 2166136261,
+            "Index": 144,
+            "Kind": 1,
+            "Mode": 0
+          },
+          "epoch": 0,
+          "generation": 1,
+          "occurrence": 1,
+          "requested": {
+            "Arguments": null,
+            "Marker": 255,
+            "Source": {
+              "Family": -1,
+              "Index": -1,
+              "Registry": 2166136261
+            },
+            "StartTick": 722
+          },
+          "response_context": 67,
+          "response_context_after": 68,
+          "selection": {
+            "ActivityHash": 1403880582,
+            "ActivityType": 1686739444
+          },
+          "sensor_clock": {
+            "Sequence": 728,
+            "At": "2026-11-01T23:55:50.968003185Z",
+            "Frame": 0
+          },
+          "sensor_sequence": 728,
+          "sensor_sequence_after": 740,
+          "session_id": "activity-e3a1fae1-df39-45a6-bd63-99e878d580b5",
+          "tick_interval_milliseconds": 100
+        },
+        "source_digest": "P38-private624/9e6e974d4b77eab3c77af795127fbdf94934ff8b055e9bd33f693dac359042fe",
+        "started_unix_milli": 1793577424918,
+        "status": "written"
+      },
+      "receipt_path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/marker255-caption742/evidence/client/trial774/stop17-publication.json",
+      "receipt_sha256": "e68cceb17253b1700ac4188d661909b9128d0095f4cc57bc7e49036c8f243119",
+      "native_target_record": {
+        "reset": true,
+        "schema": "808029a1",
+        "authority": [
+          {
+            "offset": "0",
+            "present": true,
+            "value": 2147483647
+          },
+          {
+            "offset": "4",
+            "present": true,
+            "value": 255
+          },
+          {
+            "offset": "8",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 0
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": []
+              }
+            ]
+          },
+          {
+            "offset": "18",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2166136261
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": 0
+              },
+              {
+                "offset": "6",
+                "present": true,
+                "value": 32767
+              }
+            ]
+          }
+        ],
+        "bits_consumed": 99,
+        "zero_padding_bits": 5
+      },
+      "native_clock_record": {
+        "reset": false,
+        "schema": "808008d0",
+        "authority": [
+          {
+            "offset": "0",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4210",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "43d4",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4438",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "445c",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4460",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2147483990
+              },
+              {
+                "offset": "8",
+                "present": false,
+                "value": null
+              }
+            ]
+          }
+        ],
+        "bits_consumed": 41,
+        "zero_padding_bits": 7
+      },
+      "semantic_authority": {
+        "StartTick": -1,
+        "Marker": 255,
+        "Arguments": null,
+        "Source": {
+          "Registry": 2166136261,
+          "Family": -1,
+          "Index": -1
+        }
+      },
+      "deadline_margin_ms": 4779.81005859375,
+      "from_receipt_started_ms": 1.18994140625,
+      "first_selected_native_match": {
+        "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/released15-147.json",
+        "observed_unix": 1793577425.0401647,
+        "after_publication_seconds": 0.12097477912902832
+      }
+    },
+    {
+      "phase": "restore17",
+      "index": 17,
+      "frame": 443,
+      "time": 1793577437.4196618,
+      "connection": 1,
+      "complete_envelope_hex": "01754da0262c3e3f62000000050000002d00000001b0b8b11a2641a00440000018f7fffffffff20472771403fffd1e1b03808400000000014a0c00000e98",
+      "envelope_sha256": "7cbf1f643da40c50fc68711d197fefec77f7f06ec9173da8b70595ae17e3086e",
+      "body_hex": "00000001b0b8b11a2641a00440000018f7fffffffff20472771403fffd1e1b03808400000000014a0c00000e98",
+      "body_sha256": "01ad6be395e1eef1d9b22be07e343c3443a4c25a91f3d2ab1ee35f756880b044",
+      "parsed_body": {
+        "epoch": 0,
+        "sequence": 865,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "c588d132",
+            "variant": 5,
+            "index": 17,
+            "bits": 99,
+            "sha256": "a30764ef0ed4d353ca8eeac1a52842c50a9b83eeda447a8aac4d6e8918bd89e7",
+            "payload_hex": "dfffffffffc811c9dc500fffe0",
+            "payload_sha256": "f1c10d70cd4e7cb847c216ce0a3f54f2e7510c29b5899b774706d6498ef58fe9"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 15,
+            "index": 0,
+            "bits": 41,
+            "sha256": "6449ee0b0cd5f99fcb3f4ff1b03a20702d5e5603bdbf53396bdb253368342958",
+            "payload_hex": "41800001d300",
+            "payload_sha256": "ad38d0c4a27e157eebd7726922c0e9f641a5aa8fca29bf0e179df94d51573e13"
+          }
+        ]
+      },
+      "receipt": {
+        "binary_sha256": "79ca76a41a997116b90ff7e430ee68dc88f07190fa81f6fbf26a8838624a689c",
+        "case_id": "trial774/restore17",
+        "finished_unix_milli": 1793577437419,
+        "request": {
+          "case_id": "trial774/restore17",
+          "action": "restore",
+          "scope": "activity",
+          "domain": "sequence",
+          "expected_session_id": "activity-e3a1fae1-df39-45a6-bd63-99e878d580b5",
+          "catalog": "buried-city",
+          "registry": 3314078002,
+          "family": 5,
+          "sensor_name": "seq_d_penthouse_sfx01",
+          "baseline_id": "trial774/original17",
+          "field": "",
+          "value": null,
+          "setup_state": null,
+          "parameters": null,
+          "deadline_unix_milli": 1793577442173
+        },
+        "request_sha256": "5cc757d304aac266544d02b7c876c3f508351a02147dd6117f534809953516e6",
+        "result": {
+          "activity": "buried-city-52f26a5fd34174351fc79cca1d296880",
+          "before": {
+            "StartTick": -1,
+            "Marker": 255,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "captured_baseline": {
+            "StartTick": -1,
+            "Marker": 255,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "catalog": "buried-city",
+          "character_key": "2000000021f35ec8",
+          "committed": {
+            "StartTick": -1,
+            "Marker": 255,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "committed_record_bits": 99,
+          "committed_record_evidence": "re-encoded retained authority; original S05 trace is independent required evidence",
+          "committed_record_hex": "5fffffffffc811c9dc500fffe0",
+          "current": {
+            "Ordinal": 144,
+            "Hash": 2166136261,
+            "Index": 144,
+            "Kind": 1,
+            "Mode": 0
+          },
+          "epoch": 0,
+          "generation": 1,
+          "occurrence": 1,
+          "requested": {
+            "StartTick": -1,
+            "Marker": 255,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "response_context": 73,
+          "response_context_after": 74,
+          "selection": {
+            "ActivityHash": 1403880582,
+            "ActivityType": 1686739444
+          },
+          "sensor_clock": {
+            "Sequence": 863,
+            "At": "2026-11-01T23:55:50.968003185Z",
+            "Frame": 0
+          },
+          "sensor_sequence": 863,
+          "sensor_sequence_after": 865,
+          "session_id": "activity-e3a1fae1-df39-45a6-bd63-99e878d580b5",
+          "tick_interval_milliseconds": 100
+        },
+        "source_digest": "P38-private624/9e6e974d4b77eab3c77af795127fbdf94934ff8b055e9bd33f693dac359042fe",
+        "started_unix_milli": 1793577437419,
+        "status": "written"
+      },
+      "receipt_path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/marker255-caption742/evidence/client/trial774/restore17-publication.json",
+      "receipt_sha256": "aaa28310994ac1e7c6f95374c726722e0ccb06488e5336eec138ef242ddaa310",
+      "native_target_record": {
+        "reset": true,
+        "schema": "808029a1",
+        "authority": [
+          {
+            "offset": "0",
+            "present": true,
+            "value": 2147483647
+          },
+          {
+            "offset": "4",
+            "present": true,
+            "value": 255
+          },
+          {
+            "offset": "8",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 0
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": []
+              }
+            ]
+          },
+          {
+            "offset": "18",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2166136261
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": 0
+              },
+              {
+                "offset": "6",
+                "present": true,
+                "value": 32767
+              }
+            ]
+          }
+        ],
+        "bits_consumed": 99,
+        "zero_padding_bits": 5
+      },
+      "native_clock_record": {
+        "reset": false,
+        "schema": "808008d0",
+        "authority": [
+          {
+            "offset": "0",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4210",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "43d4",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4438",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "445c",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4460",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2147484115
+              },
+              {
+                "offset": "8",
+                "present": false,
+                "value": null
+              }
+            ]
+          }
+        ],
+        "bits_consumed": 41,
+        "zero_padding_bits": 7
+      },
+      "semantic_authority": {
+        "StartTick": -1,
+        "Marker": 255,
+        "Arguments": null,
+        "Source": {
+          "Registry": 2166136261,
+          "Family": -1,
+          "Index": -1
+        }
+      },
+      "deadline_margin_ms": 4753.338134765625,
+      "from_receipt_started_ms": 0.661865234375,
+      "first_selected_native_match": {
+        "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/cleanup-155.json",
+        "observed_unix": 1793577437.7629375,
+        "after_publication_seconds": 0.343275785446167
+      }
+    },
+    {
+      "phase": "restore15",
+      "index": 15,
+      "frame": 442,
+      "time": 1793577437.1692877,
+      "connection": 1,
+      "complete_envelope_hex": "01754da0262c3e3f62000000050000002d00000001afb8b11a2641a003c0000018f7fffffffff20472771403fffd1e1b03808400000000014a0c00000e88",
+      "envelope_sha256": "47870a3499bef093bc9182a256b4b5874a09fe33109655b6746338700c1481a3",
+      "body_hex": "00000001afb8b11a2641a003c0000018f7fffffffff20472771403fffd1e1b03808400000000014a0c00000e88",
+      "body_sha256": "db769d68335bcedbcdc2da8e1c30e38826a4c33ec870afee5507510c53492862",
+      "parsed_body": {
+        "epoch": 0,
+        "sequence": 863,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "c588d132",
+            "variant": 5,
+            "index": 15,
+            "bits": 99,
+            "sha256": "a30764ef0ed4d353ca8eeac1a52842c50a9b83eeda447a8aac4d6e8918bd89e7",
+            "payload_hex": "dfffffffffc811c9dc500fffe0",
+            "payload_sha256": "f1c10d70cd4e7cb847c216ce0a3f54f2e7510c29b5899b774706d6498ef58fe9"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 15,
+            "index": 0,
+            "bits": 41,
+            "sha256": "8baa897bfb611afcad8359cd887888654b58db63766c7f2f7aad93fede1e95f7",
+            "payload_hex": "41800001d100",
+            "payload_sha256": "08afab82f475c6c6c9cb5f11206b987dfe3b4edfdc0d54388f33b515d914b718"
+          }
+        ]
+      },
+      "receipt": {
+        "binary_sha256": "79ca76a41a997116b90ff7e430ee68dc88f07190fa81f6fbf26a8838624a689c",
+        "case_id": "trial774/restore15",
+        "finished_unix_milli": 1793577437169,
+        "request": {
+          "case_id": "trial774/restore15",
+          "action": "restore",
+          "scope": "activity",
+          "domain": "sequence",
+          "expected_session_id": "activity-e3a1fae1-df39-45a6-bd63-99e878d580b5",
+          "catalog": "buried-city",
+          "registry": 3314078002,
+          "family": 5,
+          "sensor_name": "seq_d_penthouse_obj_s03",
+          "baseline_id": "trial774/original15",
+          "field": "",
+          "value": null,
+          "setup_state": null,
+          "parameters": null,
+          "deadline_unix_milli": 1793577441938
+        },
+        "request_sha256": "f59fdf96157d553a4f59aab2382bf39a64e24a5b3047359bd86212f66c430c5b",
+        "result": {
+          "activity": "buried-city-52f26a5fd34174351fc79cca1d296880",
+          "before": {
+            "StartTick": 727,
+            "Marker": 0,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "captured_baseline": {
+            "StartTick": -1,
+            "Marker": 255,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "catalog": "buried-city",
+          "character_key": "2000000021f35ec8",
+          "committed": {
+            "StartTick": -1,
+            "Marker": 255,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "committed_record_bits": 99,
+          "committed_record_evidence": "re-encoded retained authority; original S05 trace is independent required evidence",
+          "committed_record_hex": "5fffffffffc811c9dc500fffe0",
+          "current": {
+            "Ordinal": 144,
+            "Hash": 2166136261,
+            "Index": 144,
+            "Kind": 1,
+            "Mode": 0
+          },
+          "epoch": 0,
+          "generation": 1,
+          "occurrence": 1,
+          "requested": {
+            "StartTick": -1,
+            "Marker": 255,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "response_context": 72,
+          "response_context_after": 73,
+          "selection": {
+            "ActivityHash": 1403880582,
+            "ActivityType": 1686739444
+          },
+          "sensor_clock": {
+            "Sequence": 860,
+            "At": "2026-11-01T23:55:50.968003185Z",
+            "Frame": 0
+          },
+          "sensor_sequence": 860,
+          "sensor_sequence_after": 863,
+          "session_id": "activity-e3a1fae1-df39-45a6-bd63-99e878d580b5",
+          "tick_interval_milliseconds": 100
+        },
+        "source_digest": "P38-private624/9e6e974d4b77eab3c77af795127fbdf94934ff8b055e9bd33f693dac359042fe",
+        "started_unix_milli": 1793577437168,
+        "status": "written"
+      },
+      "receipt_path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/marker255-caption742/evidence/client/trial774/restore15-publication.json",
+      "receipt_sha256": "663cf8474d8f99c6d73dfcd498dd7cfc92a27c2fadd17197bb1b2c185800efec",
+      "native_target_record": {
+        "reset": true,
+        "schema": "808029a1",
+        "authority": [
+          {
+            "offset": "0",
+            "present": true,
+            "value": 2147483647
+          },
+          {
+            "offset": "4",
+            "present": true,
+            "value": 255
+          },
+          {
+            "offset": "8",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 0
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": []
+              }
+            ]
+          },
+          {
+            "offset": "18",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2166136261
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": 0
+              },
+              {
+                "offset": "6",
+                "present": true,
+                "value": 32767
+              }
+            ]
+          }
+        ],
+        "bits_consumed": 99,
+        "zero_padding_bits": 5
+      },
+      "native_clock_record": {
+        "reset": false,
+        "schema": "808008d0",
+        "authority": [
+          {
+            "offset": "0",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4210",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "43d4",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4438",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "445c",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4460",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2147484113
+              },
+              {
+                "offset": "8",
+                "present": false,
+                "value": null
+              }
+            ]
+          }
+        ],
+        "bits_consumed": 41,
+        "zero_padding_bits": 7
+      },
+      "semantic_authority": {
+        "StartTick": -1,
+        "Marker": 255,
+        "Arguments": null,
+        "Source": {
+          "Registry": 2166136261,
+          "Family": -1,
+          "Index": -1
+        }
+      },
+      "deadline_margin_ms": 4768.71240234375,
+      "from_receipt_started_ms": 1.28759765625,
+      "first_selected_native_match": {
+        "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/cleanup-155.json",
+        "observed_unix": 1793577437.7629375,
+        "after_publication_seconds": 0.5936498641967773
+      }
+    },
+    {
+      "phase": "restore14",
+      "index": 14,
+      "frame": 444,
+      "time": 1793577437.6690404,
+      "connection": 1,
+      "complete_envelope_hex": "01754da0262c3e3f62000000050000002d00000001b238b11a2641a00380000018f7fffffffff20472771403fffd1e1b03808400000000014a0c00000eb0",
+      "envelope_sha256": "58b4fe6dbd92009f08b015dfe14f96fd81a0343ae1b2c541b6460eadf5f2e898",
+      "body_hex": "00000001b238b11a2641a00380000018f7fffffffff20472771403fffd1e1b03808400000000014a0c00000eb0",
+      "body_sha256": "b887b49bf214aa0852ae234b04d037947bb66dff87fad98998785535f458d4e2",
+      "parsed_body": {
+        "epoch": 0,
+        "sequence": 868,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "c588d132",
+            "variant": 5,
+            "index": 14,
+            "bits": 99,
+            "sha256": "a30764ef0ed4d353ca8eeac1a52842c50a9b83eeda447a8aac4d6e8918bd89e7",
+            "payload_hex": "dfffffffffc811c9dc500fffe0",
+            "payload_sha256": "f1c10d70cd4e7cb847c216ce0a3f54f2e7510c29b5899b774706d6498ef58fe9"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 15,
+            "index": 0,
+            "bits": 41,
+            "sha256": "e02d408e01d280af558e11d8fd476dfc05753fa99a01be8380ecca023ed91ff8",
+            "payload_hex": "41800001d600",
+            "payload_sha256": "2930e527386b5ba3a612dbf812ed6d1138bcd91103d5c83605b1fa7f8ffcb344"
+          }
+        ]
+      },
+      "receipt": {
+        "binary_sha256": "79ca76a41a997116b90ff7e430ee68dc88f07190fa81f6fbf26a8838624a689c",
+        "case_id": "trial774/restore14",
+        "finished_unix_milli": 1793577437669,
+        "request": {
+          "case_id": "trial774/restore14",
+          "action": "restore",
+          "scope": "activity",
+          "domain": "sequence",
+          "expected_session_id": "activity-e3a1fae1-df39-45a6-bd63-99e878d580b5",
+          "catalog": "buried-city",
+          "registry": 3314078002,
+          "family": 5,
+          "sensor_name": "seq_d_penthouse_obj_s02",
+          "baseline_id": "trial774/original14",
+          "field": "",
+          "value": null,
+          "setup_state": null,
+          "parameters": null,
+          "deadline_unix_milli": 1793577442432
+        },
+        "request_sha256": "1c80b275806ad243d8eaa77879a0307f37da38f39c41d1c853b70470b965eb36",
+        "result": {
+          "activity": "buried-city-52f26a5fd34174351fc79cca1d296880",
+          "before": {
+            "StartTick": 437,
+            "Marker": 0,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "captured_baseline": {
+            "StartTick": -1,
+            "Marker": 255,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "catalog": "buried-city",
+          "character_key": "2000000021f35ec8",
+          "committed": {
+            "StartTick": -1,
+            "Marker": 255,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "committed_record_bits": 99,
+          "committed_record_evidence": "re-encoded retained authority; original S05 trace is independent required evidence",
+          "committed_record_hex": "5fffffffffc811c9dc500fffe0",
+          "current": {
+            "Ordinal": 144,
+            "Hash": 2166136261,
+            "Index": 144,
+            "Kind": 1,
+            "Mode": 0
+          },
+          "epoch": 0,
+          "generation": 1,
+          "occurrence": 1,
+          "requested": {
+            "StartTick": -1,
+            "Marker": 255,
+            "Arguments": null,
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "response_context": 74,
+          "response_context_after": 75,
+          "selection": {
+            "ActivityHash": 1403880582,
+            "ActivityType": 1686739444
+          },
+          "sensor_clock": {
+            "Sequence": 865,
+            "At": "2026-11-01T23:55:50.968003185Z",
+            "Frame": 0
+          },
+          "sensor_sequence": 865,
+          "sensor_sequence_after": 868,
+          "session_id": "activity-e3a1fae1-df39-45a6-bd63-99e878d580b5",
+          "tick_interval_milliseconds": 100
+        },
+        "source_digest": "P38-private624/9e6e974d4b77eab3c77af795127fbdf94934ff8b055e9bd33f693dac359042fe",
+        "started_unix_milli": 1793577437668,
+        "status": "written"
+      },
+      "receipt_path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/marker255-caption742/evidence/client/trial774/restore14-publication.json",
+      "receipt_sha256": "f4b912dbb54f2d1908f7078ffd39393bb9ec5ca3da69baf4c2a16e8deb7f4a32",
+      "native_target_record": {
+        "reset": true,
+        "schema": "808029a1",
+        "authority": [
+          {
+            "offset": "0",
+            "present": true,
+            "value": 2147483647
+          },
+          {
+            "offset": "4",
+            "present": true,
+            "value": 255
+          },
+          {
+            "offset": "8",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 0
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": []
+              }
+            ]
+          },
+          {
+            "offset": "18",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2166136261
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": 0
+              },
+              {
+                "offset": "6",
+                "present": true,
+                "value": 32767
+              }
+            ]
+          }
+        ],
+        "bits_consumed": 99,
+        "zero_padding_bits": 5
+      },
+      "native_clock_record": {
+        "reset": false,
+        "schema": "808008d0",
+        "authority": [
+          {
+            "offset": "0",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4210",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "43d4",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4438",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "445c",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4460",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2147484118
+              },
+              {
+                "offset": "8",
+                "present": false,
+                "value": null
+              }
+            ]
+          }
+        ],
+        "bits_consumed": 41,
+        "zero_padding_bits": 7
+      },
+      "semantic_authority": {
+        "StartTick": -1,
+        "Marker": 255,
+        "Arguments": null,
+        "Source": {
+          "Registry": 2166136261,
+          "Family": -1,
+          "Index": -1
+        }
+      },
+      "deadline_margin_ms": 4762.95947265625,
+      "from_receipt_started_ms": 1.04052734375,
+      "first_selected_native_match": {
+        "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/cleanup-155.json",
+        "observed_unix": 1793577437.7629375,
+        "after_publication_seconds": 0.09389710426330566
+      }
+    }
+  ],
+  "native_samples": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/quiescent-01.json",
+      "sha256": "2df0255d27743b3644115641d7beadb10575b81fa612b80569098a4ebe8148cd",
+      "observed_unix": 1793577392.6891658,
+      "finished_unix": 1793577392.6986005,
+      "player": {
+        "character": "2000000021f35ec8",
+        "guardian": 654016522
+      },
+      "controllers": {
+        "14": {
+          "binding": {
+            "pair_address": 869681324,
+            "pair": [
+              1425678384,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1425678384,
+              "table": 808314176,
+              "slot": 1619496768,
+              "resolved": 1618735584
+            },
+            "receiver": 1618735584
+          },
+          "receiver": 1618735584,
+          "sensor_handle": 2046042156,
+          "sensor": 1621759456,
+          "definition": 2161162995,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 0
+        },
+        "15": {
+          "binding": {
+            "pair_address": 869681352,
+            "pair": [
+              1543118897,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1543118897,
+              "table": 808314176,
+              "slot": 1619496780,
+              "resolved": 1618735952
+            },
+            "receiver": 1618735952
+          },
+          "receiver": 1618735952,
+          "sensor_handle": 1962156077,
+          "sensor": 1621759528,
+          "definition": 2161162996,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 0
+        },
+        "17": {
+          "binding": {
+            "pair_address": 869681408,
+            "pair": [
+              1928994867,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1928994867,
+              "table": 808314176,
+              "slot": 1619496804,
+              "resolved": 1618736688
+            },
+            "receiver": 1618736688
+          },
+          "receiver": 1618736688,
+          "sensor_handle": 150216751,
+          "sensor": 1621759672,
+          "definition": 2161162998,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 0
+        }
+      },
+      "qualified": true
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/baseline-02.json",
+      "sha256": "40b3ff7d7574e3f7d0ace57e278a8980793bdd9c44580f910b7ae7156fc6e745",
+      "observed_unix": 1793577394.4306684,
+      "finished_unix": 1793577394.441089,
+      "player": {
+        "character": "2000000021f35ec8",
+        "guardian": 654016522
+      },
+      "controllers": {
+        "14": {
+          "binding": {
+            "pair_address": 869681324,
+            "pair": [
+              1425678384,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1425678384,
+              "table": 808314176,
+              "slot": 1619496768,
+              "resolved": 1618735584
+            },
+            "receiver": 1618735584
+          },
+          "receiver": 1618735584,
+          "sensor_handle": 2046042156,
+          "sensor": 1621759456,
+          "definition": 2161162995,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 0
+        },
+        "15": {
+          "binding": {
+            "pair_address": 869681352,
+            "pair": [
+              1543118897,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1543118897,
+              "table": 808314176,
+              "slot": 1619496780,
+              "resolved": 1618735952
+            },
+            "receiver": 1618735952
+          },
+          "receiver": 1618735952,
+          "sensor_handle": 1962156077,
+          "sensor": 1621759528,
+          "definition": 2161162996,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 0
+        },
+        "17": {
+          "binding": {
+            "pair_address": 869681408,
+            "pair": [
+              1928994867,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1928994867,
+              "table": 808314176,
+              "slot": 1619496804,
+              "resolved": 1618736688
+            },
+            "receiver": 1618736688
+          },
+          "receiver": 1618736688,
+          "sensor_handle": 150216751,
+          "sensor": 1621759672,
+          "definition": 2161162998,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 0
+        }
+      },
+      "qualified": true
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/active14-05.json",
+      "sha256": "245797784bbe1d23ad3d3894f70d5d059f470d35c5fadb3ad169e296892e6932",
+      "observed_unix": 1793577394.7476122,
+      "finished_unix": 1793577394.761385,
+      "player": {
+        "character": "2000000021f35ec8",
+        "guardian": 654016522
+      },
+      "controllers": {
+        "14": {
+          "binding": {
+            "pair_address": 869681324,
+            "pair": [
+              1425678384,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1425678384,
+              "table": 808314176,
+              "slot": 1619496768,
+              "resolved": 1618735584
+            },
+            "receiver": 1618735584
+          },
+          "receiver": 1618735584,
+          "sensor_handle": 2046042156,
+          "sensor": 1621759456,
+          "definition": 2161162995,
+          "authority_words": [
+            437,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 437,
+          "marker": 0,
+          "child_pair": [
+            922589119,
+            1610270548
+          ],
+          "f5_retained_state": 2,
+          "start_attempt_latched": 1,
+          "child": {
+            "handle": 1610270548,
+            "slot": 1614042208,
+            "counter": 922589119,
+            "fields": {
+              "8": 1613997184,
+              "12": 24,
+              "16": 8192,
+              "24": 4,
+              "28": 24,
+              "32": 4294967295,
+              "36": 4294967295,
+              "48": 982
+            },
+            "address": 1614960496
+          },
+          "trigger": {
+            "address": 1614960888,
+            "trigger_phase": 1,
+            "cancel": 0,
+            "component_flags": 72,
+            "event_execution_mode": 2,
+            "active_index": 0,
+            "before": {
+              "started_unix": 1793577394.7541995,
+              "finished_unix": 1793577394.754234,
+              "addresses": [
+                1614960608,
+                1614960896,
+                1614960900,
+                1614960904,
+                1614960832,
+                1614960836,
+                1614960896,
+                1614960608
+              ],
+              "words": [
+                1,
+                100,
+                16777216,
+                0,
+                16908544,
+                72,
+                100,
+                1
+              ],
+              "counters": [
+                100,
+                100
+              ],
+              "atomic": false,
+              "counter_units": "native signed counter; exact-1 skips expiry; positive counts down; no seconds/continuous bound assigned"
+            },
+            "after": {
+              "started_unix": 1793577394.761155,
+              "finished_unix": 1793577394.7611942,
+              "addresses": [
+                1614960608,
+                1614960896,
+                1614960900,
+                1614960904,
+                1614960832,
+                1614960836,
+                1614960896,
+                1614960608
+              ],
+              "words": [
+                1,
+                100,
+                16777216,
+                0,
+                16908544,
+                72,
+                100,
+                1
+              ],
+              "counters": [
+                100,
+                100
+              ],
+              "atomic": false,
+              "counter_units": "native signed counter; exact-1 skips expiry; positive counts down; no seconds/continuous bound assigned"
+            }
+          }
+        },
+        "15": {
+          "binding": {
+            "pair_address": 869681352,
+            "pair": [
+              1543118897,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1543118897,
+              "table": 808314176,
+              "slot": 1619496780,
+              "resolved": 1618735952
+            },
+            "receiver": 1618735952
+          },
+          "receiver": 1618735952,
+          "sensor_handle": 1962156077,
+          "sensor": 1621759528,
+          "definition": 2161162996,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 0
+        },
+        "17": {
+          "binding": {
+            "pair_address": 869681408,
+            "pair": [
+              1928994867,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1928994867,
+              "table": 808314176,
+              "slot": 1619496804,
+              "resolved": 1618736688
+            },
+            "receiver": 1618736688
+          },
+          "receiver": 1618736688,
+          "sensor_handle": 150216751,
+          "sensor": 1621759672,
+          "definition": 2161162998,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 0
+        }
+      },
+      "qualified": true
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/retired14-131.json",
+      "sha256": "59d51cb6baf9c165486f042b86898641ddde19700a30edf5601421639a75d0c1",
+      "observed_unix": 1793577399.4232714,
+      "finished_unix": 1793577399.4353852,
+      "player": {
+        "character": "2000000021f35ec8",
+        "guardian": 654016522
+      },
+      "controllers": {
+        "14": {
+          "binding": {
+            "pair_address": 869681324,
+            "pair": [
+              1425678384,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1425678384,
+              "table": 808314176,
+              "slot": 1619496768,
+              "resolved": 1618735584
+            },
+            "receiver": 1618735584
+          },
+          "receiver": 1618735584,
+          "sensor_handle": 2046042156,
+          "sensor": 1621759456,
+          "definition": 2161162995,
+          "authority_words": [
+            437,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 437,
+          "marker": 0,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        },
+        "15": {
+          "binding": {
+            "pair_address": 869681352,
+            "pair": [
+              1543118897,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1543118897,
+              "table": 808314176,
+              "slot": 1619496780,
+              "resolved": 1618735952
+            },
+            "receiver": 1618735952
+          },
+          "receiver": 1618735952,
+          "sensor_handle": 1962156077,
+          "sensor": 1621759528,
+          "definition": 2161162996,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 0
+        },
+        "17": {
+          "binding": {
+            "pair_address": 869681408,
+            "pair": [
+              1928994867,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1928994867,
+              "table": 808314176,
+              "slot": 1619496804,
+              "resolved": 1618736688
+            },
+            "receiver": 1618736688
+          },
+          "receiver": 1618736688,
+          "sensor_handle": 150216751,
+          "sensor": 1621759672,
+          "definition": 2161162998,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 0
+        }
+      },
+      "qualified": true
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/drain131-before-132.json",
+      "sha256": "f6e2542b72a3c8c2bee1ff09b1fa0e7efafd2764418d6a8c7376da89e7ff1849",
+      "observed_unix": 1793577419.4563262,
+      "finished_unix": 1793577419.4676726,
+      "player": {
+        "character": "2000000021f35ec8",
+        "guardian": 654016522
+      },
+      "controllers": {
+        "14": {
+          "binding": {
+            "pair_address": 869681324,
+            "pair": [
+              1425678384,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1425678384,
+              "table": 808314176,
+              "slot": 1619496768,
+              "resolved": 1618735584
+            },
+            "receiver": 1618735584
+          },
+          "receiver": 1618735584,
+          "sensor_handle": 2046042156,
+          "sensor": 1621759456,
+          "definition": 2161162995,
+          "authority_words": [
+            437,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 437,
+          "marker": 0,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        },
+        "15": {
+          "binding": {
+            "pair_address": 869681352,
+            "pair": [
+              1543118897,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1543118897,
+              "table": 808314176,
+              "slot": 1619496780,
+              "resolved": 1618735952
+            },
+            "receiver": 1618735952
+          },
+          "receiver": 1618735952,
+          "sensor_handle": 1962156077,
+          "sensor": 1621759528,
+          "definition": 2161162996,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 0
+        },
+        "17": {
+          "binding": {
+            "pair_address": 869681408,
+            "pair": [
+              1928994867,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1928994867,
+              "table": 808314176,
+              "slot": 1619496804,
+              "resolved": 1618736688
+            },
+            "receiver": 1618736688
+          },
+          "receiver": 1618736688,
+          "sensor_handle": 150216751,
+          "sensor": 1621759672,
+          "definition": 2161162998,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 0
+        }
+      },
+      "qualified": true
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/drain131-after-133.json",
+      "sha256": "121e3d8e9b803433f0fb02a626a2381cf7f1dfb0af687f3ff828dbbd3dced212",
+      "observed_unix": 1793577420.2843678,
+      "finished_unix": 1793577420.2947824,
+      "player": {
+        "character": "2000000021f35ec8",
+        "guardian": 654016522
+      },
+      "controllers": {
+        "14": {
+          "binding": {
+            "pair_address": 869681324,
+            "pair": [
+              1425678384,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1425678384,
+              "table": 808314176,
+              "slot": 1619496768,
+              "resolved": 1618735584
+            },
+            "receiver": 1618735584
+          },
+          "receiver": 1618735584,
+          "sensor_handle": 2046042156,
+          "sensor": 1621759456,
+          "definition": 2161162995,
+          "authority_words": [
+            437,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 437,
+          "marker": 0,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        },
+        "15": {
+          "binding": {
+            "pair_address": 869681352,
+            "pair": [
+              1543118897,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1543118897,
+              "table": 808314176,
+              "slot": 1619496780,
+              "resolved": 1618735952
+            },
+            "receiver": 1618735952
+          },
+          "receiver": 1618735952,
+          "sensor_handle": 1962156077,
+          "sensor": 1621759528,
+          "definition": 2161162996,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 0
+        },
+        "17": {
+          "binding": {
+            "pair_address": 869681408,
+            "pair": [
+              1928994867,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1928994867,
+              "table": 808314176,
+              "slot": 1619496804,
+              "resolved": 1618736688
+            },
+            "receiver": 1618736688
+          },
+          "receiver": 1618736688,
+          "sensor_handle": 150216751,
+          "sensor": 1621759672,
+          "definition": 2161162998,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 0
+        }
+      },
+      "qualified": true
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/drain133-before-134.json",
+      "sha256": "08cb07d59a2a5c3abeaf1ef00b373f13334e20e74e5006e0276e372cb5e9786e",
+      "observed_unix": 1793577420.8227782,
+      "finished_unix": 1793577420.8367178,
+      "player": {
+        "character": "2000000021f35ec8",
+        "guardian": 654016522
+      },
+      "controllers": {
+        "14": {
+          "binding": {
+            "pair_address": 869681324,
+            "pair": [
+              1425678384,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1425678384,
+              "table": 808314176,
+              "slot": 1619496768,
+              "resolved": 1618735584
+            },
+            "receiver": 1618735584
+          },
+          "receiver": 1618735584,
+          "sensor_handle": 2046042156,
+          "sensor": 1621759456,
+          "definition": 2161162995,
+          "authority_words": [
+            437,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 437,
+          "marker": 0,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        },
+        "15": {
+          "binding": {
+            "pair_address": 869681352,
+            "pair": [
+              1543118897,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1543118897,
+              "table": 808314176,
+              "slot": 1619496780,
+              "resolved": 1618735952
+            },
+            "receiver": 1618735952
+          },
+          "receiver": 1618735952,
+          "sensor_handle": 1962156077,
+          "sensor": 1621759528,
+          "definition": 2161162996,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 0
+        },
+        "17": {
+          "binding": {
+            "pair_address": 869681408,
+            "pair": [
+              1928994867,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1928994867,
+              "table": 808314176,
+              "slot": 1619496804,
+              "resolved": 1618736688
+            },
+            "receiver": 1618736688
+          },
+          "receiver": 1618736688,
+          "sensor_handle": 150216751,
+          "sensor": 1621759672,
+          "definition": 2161162998,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 0
+        }
+      },
+      "qualified": true
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/drain133-after-135.json",
+      "sha256": "d5e7c882d49d0ac0f1b4fdad6ab1af375e66a31ba64e26dfd4e387378cead30a",
+      "observed_unix": 1793577421.5970538,
+      "finished_unix": 1793577421.6069264,
+      "player": {
+        "character": "2000000021f35ec8",
+        "guardian": 654016522
+      },
+      "controllers": {
+        "14": {
+          "binding": {
+            "pair_address": 869681324,
+            "pair": [
+              1425678384,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1425678384,
+              "table": 808314176,
+              "slot": 1619496768,
+              "resolved": 1618735584
+            },
+            "receiver": 1618735584
+          },
+          "receiver": 1618735584,
+          "sensor_handle": 2046042156,
+          "sensor": 1621759456,
+          "definition": 2161162995,
+          "authority_words": [
+            437,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 437,
+          "marker": 0,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        },
+        "15": {
+          "binding": {
+            "pair_address": 869681352,
+            "pair": [
+              1543118897,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1543118897,
+              "table": 808314176,
+              "slot": 1619496780,
+              "resolved": 1618735952
+            },
+            "receiver": 1618735952
+          },
+          "receiver": 1618735952,
+          "sensor_handle": 1962156077,
+          "sensor": 1621759528,
+          "definition": 2161162996,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 0
+        },
+        "17": {
+          "binding": {
+            "pair_address": 869681408,
+            "pair": [
+              1928994867,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1928994867,
+              "table": 808314176,
+              "slot": 1619496804,
+              "resolved": 1618736688
+            },
+            "receiver": 1618736688
+          },
+          "receiver": 1618736688,
+          "sensor_handle": 150216751,
+          "sensor": 1621759672,
+          "definition": 2161162998,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 0
+        }
+      },
+      "qualified": true
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/drain135-before-136.json",
+      "sha256": "d5eb77eedad27baf9e16c6e1258b0cc030636ff17d148082f5c09f7a07765f79",
+      "observed_unix": 1793577422.1305592,
+      "finished_unix": 1793577422.140434,
+      "player": {
+        "character": "2000000021f35ec8",
+        "guardian": 654016522
+      },
+      "controllers": {
+        "14": {
+          "binding": {
+            "pair_address": 869681324,
+            "pair": [
+              1425678384,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1425678384,
+              "table": 808314176,
+              "slot": 1619496768,
+              "resolved": 1618735584
+            },
+            "receiver": 1618735584
+          },
+          "receiver": 1618735584,
+          "sensor_handle": 2046042156,
+          "sensor": 1621759456,
+          "definition": 2161162995,
+          "authority_words": [
+            437,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 437,
+          "marker": 0,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        },
+        "15": {
+          "binding": {
+            "pair_address": 869681352,
+            "pair": [
+              1543118897,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1543118897,
+              "table": 808314176,
+              "slot": 1619496780,
+              "resolved": 1618735952
+            },
+            "receiver": 1618735952
+          },
+          "receiver": 1618735952,
+          "sensor_handle": 1962156077,
+          "sensor": 1621759528,
+          "definition": 2161162996,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 0
+        },
+        "17": {
+          "binding": {
+            "pair_address": 869681408,
+            "pair": [
+              1928994867,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1928994867,
+              "table": 808314176,
+              "slot": 1619496804,
+              "resolved": 1618736688
+            },
+            "receiver": 1618736688
+          },
+          "receiver": 1618736688,
+          "sensor_handle": 150216751,
+          "sensor": 1621759672,
+          "definition": 2161162998,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 0
+        }
+      },
+      "qualified": true
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/drain135-after-137.json",
+      "sha256": "06aa50cdbb4a16deb64c388ce01b21a18ac82a0b01e963dd9d4b2f80a1f7a9a5",
+      "observed_unix": 1793577422.937397,
+      "finished_unix": 1793577422.947613,
+      "player": {
+        "character": "2000000021f35ec8",
+        "guardian": 654016522
+      },
+      "controllers": {
+        "14": {
+          "binding": {
+            "pair_address": 869681324,
+            "pair": [
+              1425678384,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1425678384,
+              "table": 808314176,
+              "slot": 1619496768,
+              "resolved": 1618735584
+            },
+            "receiver": 1618735584
+          },
+          "receiver": 1618735584,
+          "sensor_handle": 2046042156,
+          "sensor": 1621759456,
+          "definition": 2161162995,
+          "authority_words": [
+            437,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 437,
+          "marker": 0,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        },
+        "15": {
+          "binding": {
+            "pair_address": 869681352,
+            "pair": [
+              1543118897,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1543118897,
+              "table": 808314176,
+              "slot": 1619496780,
+              "resolved": 1618735952
+            },
+            "receiver": 1618735952
+          },
+          "receiver": 1618735952,
+          "sensor_handle": 1962156077,
+          "sensor": 1621759528,
+          "definition": 2161162996,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 0
+        },
+        "17": {
+          "binding": {
+            "pair_address": 869681408,
+            "pair": [
+              1928994867,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1928994867,
+              "table": 808314176,
+              "slot": 1619496804,
+              "resolved": 1618736688
+            },
+            "receiver": 1618736688
+          },
+          "receiver": 1618736688,
+          "sensor_handle": 150216751,
+          "sensor": 1621759672,
+          "definition": 2161162998,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 0
+        }
+      },
+      "qualified": true
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/active17-140.json",
+      "sha256": "4e46c41c77914f76fba8545e2648caf212863d3b7df9f737fbabea2b1cf4a93d",
+      "observed_unix": 1793577423.2489905,
+      "finished_unix": 1793577423.259567,
+      "player": {
+        "character": "2000000021f35ec8",
+        "guardian": 654016522
+      },
+      "controllers": {
+        "14": {
+          "binding": {
+            "pair_address": 869681324,
+            "pair": [
+              1425678384,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1425678384,
+              "table": 808314176,
+              "slot": 1619496768,
+              "resolved": 1618735584
+            },
+            "receiver": 1618735584
+          },
+          "receiver": 1618735584,
+          "sensor_handle": 2046042156,
+          "sensor": 1621759456,
+          "definition": 2161162995,
+          "authority_words": [
+            437,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 437,
+          "marker": 0,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        },
+        "15": {
+          "binding": {
+            "pair_address": 869681352,
+            "pair": [
+              1543118897,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1543118897,
+              "table": 808314176,
+              "slot": 1619496780,
+              "resolved": 1618735952
+            },
+            "receiver": 1618735952
+          },
+          "receiver": 1618735952,
+          "sensor_handle": 1962156077,
+          "sensor": 1621759528,
+          "definition": 2161162996,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 0
+        },
+        "17": {
+          "binding": {
+            "pair_address": 869681408,
+            "pair": [
+              1928994867,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1928994867,
+              "table": 808314176,
+              "slot": 1619496804,
+              "resolved": 1618736688
+            },
+            "receiver": 1618736688
+          },
+          "receiver": 1618736688,
+          "sensor_handle": 150216751,
+          "sensor": 1621759672,
+          "definition": 2161162998,
+          "authority_words": [
+            722,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 722,
+          "marker": 0,
+          "child_pair": [
+            1921566211,
+            33210472
+          ],
+          "f5_retained_state": 2,
+          "start_attempt_latched": 1,
+          "child": {
+            "handle": 33210472,
+            "slot": 1613999680,
+            "counter": 1921566211,
+            "fields": {
+              "8": 1613997184,
+              "12": 24,
+              "16": 8192,
+              "24": 4,
+              "28": 24,
+              "32": 4294967295,
+              "36": 4294967295,
+              "48": 982
+            },
+            "address": 1614957088
+          },
+          "trigger": {
+            "address": 1614957480,
+            "trigger_phase": 1,
+            "cancel": 0,
+            "component_flags": 72,
+            "event_execution_mode": 2,
+            "active_index": 0,
+            "before": {
+              "started_unix": 1793577423.2563088,
+              "finished_unix": 1793577423.256341,
+              "addresses": [
+                1614957200,
+                1614957488,
+                1614957492,
+                1614957496,
+                1614957424,
+                1614957428,
+                1614957488,
+                1614957200
+              ],
+              "words": [
+                1,
+                393,
+                16777217,
+                0,
+                16908544,
+                72,
+                393,
+                1
+              ],
+              "counters": [
+                393,
+                393
+              ],
+              "atomic": false,
+              "counter_units": "native signed counter; exact-1 skips expiry; positive counts down; no seconds/continuous bound assigned"
+            },
+            "after": {
+              "started_unix": 1793577423.2593765,
+              "finished_unix": 1793577423.259414,
+              "addresses": [
+                1614957200,
+                1614957488,
+                1614957492,
+                1614957496,
+                1614957424,
+                1614957428,
+                1614957488,
+                1614957200
+              ],
+              "words": [
+                1,
+                393,
+                16777217,
+                0,
+                16908544,
+                72,
+                393,
+                1
+              ],
+              "counters": [
+                393,
+                393
+              ],
+              "atomic": false,
+              "counter_units": "native signed counter; exact-1 skips expiry; positive counts down; no seconds/continuous bound assigned"
+            }
+          }
+        }
+      },
+      "qualified": true
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/pending15-141.json",
+      "sha256": "c46e405bf6041fb95a23bddc58c7284e5933b5d517b6589575816c00dcf34f0a",
+      "observed_unix": 1793577423.8748555,
+      "finished_unix": 1793577423.8873715,
+      "player": {
+        "character": "2000000021f35ec8",
+        "guardian": 654016522
+      },
+      "controllers": {
+        "14": {
+          "binding": {
+            "pair_address": 869681324,
+            "pair": [
+              1425678384,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1425678384,
+              "table": 808314176,
+              "slot": 1619496768,
+              "resolved": 1618735584
+            },
+            "receiver": 1618735584
+          },
+          "receiver": 1618735584,
+          "sensor_handle": 2046042156,
+          "sensor": 1621759456,
+          "definition": 2161162995,
+          "authority_words": [
+            437,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 437,
+          "marker": 0,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        },
+        "15": {
+          "binding": {
+            "pair_address": 869681352,
+            "pair": [
+              1543118897,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1543118897,
+              "table": 808314176,
+              "slot": 1619496780,
+              "resolved": 1618735952
+            },
+            "receiver": 1618735952
+          },
+          "receiver": 1618735952,
+          "sensor_handle": 1962156077,
+          "sensor": 1621759528,
+          "definition": 2161162996,
+          "authority_words": [
+            727,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 727,
+          "marker": 0,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 1,
+          "start_attempt_latched": 0
+        },
+        "17": {
+          "binding": {
+            "pair_address": 869681408,
+            "pair": [
+              1928994867,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1928994867,
+              "table": 808314176,
+              "slot": 1619496804,
+              "resolved": 1618736688
+            },
+            "receiver": 1618736688
+          },
+          "receiver": 1618736688,
+          "sensor_handle": 150216751,
+          "sensor": 1621759672,
+          "definition": 2161162998,
+          "authority_words": [
+            722,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 722,
+          "marker": 0,
+          "child_pair": [
+            1921566211,
+            33210472
+          ],
+          "f5_retained_state": 2,
+          "start_attempt_latched": 1,
+          "child": {
+            "handle": 33210472,
+            "slot": 1613999680,
+            "counter": 1921566211,
+            "fields": {
+              "8": 1613997184,
+              "12": 24,
+              "16": 8192,
+              "24": 4,
+              "28": 24,
+              "32": 4294967295,
+              "36": 4294967295,
+              "48": 982
+            },
+            "address": 1614957088
+          },
+          "trigger": {
+            "address": 1614957480,
+            "trigger_phase": 1,
+            "cancel": 0,
+            "component_flags": 72,
+            "event_execution_mode": 2,
+            "active_index": 0,
+            "before": {
+              "started_unix": 1793577423.883543,
+              "finished_unix": 1793577423.8835783,
+              "addresses": [
+                1614957200,
+                1614957488,
+                1614957492,
+                1614957496,
+                1614957424,
+                1614957428,
+                1614957488,
+                1614957200
+              ],
+              "words": [
+                1,
+                372,
+                16777217,
+                0,
+                16908544,
+                72,
+                372,
+                1
+              ],
+              "counters": [
+                372,
+                372
+              ],
+              "atomic": false,
+              "counter_units": "native signed counter; exact-1 skips expiry; positive counts down; no seconds/continuous bound assigned"
+            },
+            "after": {
+              "started_unix": 1793577423.88715,
+              "finished_unix": 1793577423.88719,
+              "addresses": [
+                1614957200,
+                1614957488,
+                1614957492,
+                1614957496,
+                1614957424,
+                1614957428,
+                1614957488,
+                1614957200
+              ],
+              "words": [
+                1,
+                372,
+                16777217,
+                0,
+                16908544,
+                72,
+                372,
+                1
+              ],
+              "counters": [
+                372,
+                372
+              ],
+              "atomic": false,
+              "counter_units": "native signed counter; exact-1 skips expiry; positive counts down; no seconds/continuous bound assigned"
+            }
+          }
+        }
+      },
+      "qualified": true
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/A-pending690-before-142.json",
+      "sha256": "418be607c9bf0bd6154e62cd87f36f7d409930dd2bde37f3897fb1b706f8a47a",
+      "observed_unix": 1793577423.8883963,
+      "finished_unix": 1793577423.8992493,
+      "player": {
+        "character": "2000000021f35ec8",
+        "guardian": 654016522
+      },
+      "controllers": {
+        "14": {
+          "binding": {
+            "pair_address": 869681324,
+            "pair": [
+              1425678384,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1425678384,
+              "table": 808314176,
+              "slot": 1619496768,
+              "resolved": 1618735584
+            },
+            "receiver": 1618735584
+          },
+          "receiver": 1618735584,
+          "sensor_handle": 2046042156,
+          "sensor": 1621759456,
+          "definition": 2161162995,
+          "authority_words": [
+            437,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 437,
+          "marker": 0,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        },
+        "15": {
+          "binding": {
+            "pair_address": 869681352,
+            "pair": [
+              1543118897,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1543118897,
+              "table": 808314176,
+              "slot": 1619496780,
+              "resolved": 1618735952
+            },
+            "receiver": 1618735952
+          },
+          "receiver": 1618735952,
+          "sensor_handle": 1962156077,
+          "sensor": 1621759528,
+          "definition": 2161162996,
+          "authority_words": [
+            727,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 727,
+          "marker": 0,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 1,
+          "start_attempt_latched": 0
+        },
+        "17": {
+          "binding": {
+            "pair_address": 869681408,
+            "pair": [
+              1928994867,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1928994867,
+              "table": 808314176,
+              "slot": 1619496804,
+              "resolved": 1618736688
+            },
+            "receiver": 1618736688
+          },
+          "receiver": 1618736688,
+          "sensor_handle": 150216751,
+          "sensor": 1621759672,
+          "definition": 2161162998,
+          "authority_words": [
+            722,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 722,
+          "marker": 0,
+          "child_pair": [
+            1921566211,
+            33210472
+          ],
+          "f5_retained_state": 2,
+          "start_attempt_latched": 1,
+          "child": {
+            "handle": 33210472,
+            "slot": 1613999680,
+            "counter": 1921566211,
+            "fields": {
+              "8": 1613997184,
+              "12": 24,
+              "16": 8192,
+              "24": 4,
+              "28": 24,
+              "32": 4294967295,
+              "36": 4294967295,
+              "48": 982
+            },
+            "address": 1614957088
+          },
+          "trigger": {
+            "address": 1614957480,
+            "trigger_phase": 1,
+            "cancel": 0,
+            "component_flags": 72,
+            "event_execution_mode": 2,
+            "active_index": 0,
+            "before": {
+              "started_unix": 1793577423.8959293,
+              "finished_unix": 1793577423.8959615,
+              "addresses": [
+                1614957200,
+                1614957488,
+                1614957492,
+                1614957496,
+                1614957424,
+                1614957428,
+                1614957488,
+                1614957200
+              ],
+              "words": [
+                1,
+                372,
+                16777217,
+                0,
+                16908544,
+                72,
+                372,
+                1
+              ],
+              "counters": [
+                372,
+                372
+              ],
+              "atomic": false,
+              "counter_units": "native signed counter; exact-1 skips expiry; positive counts down; no seconds/continuous bound assigned"
+            },
+            "after": {
+              "started_unix": 1793577423.8990633,
+              "finished_unix": 1793577423.899099,
+              "addresses": [
+                1614957200,
+                1614957488,
+                1614957492,
+                1614957496,
+                1614957424,
+                1614957428,
+                1614957488,
+                1614957200
+              ],
+              "words": [
+                1,
+                372,
+                16777217,
+                0,
+                16908544,
+                72,
+                372,
+                1
+              ],
+              "counters": [
+                372,
+                372
+              ],
+              "atomic": false,
+              "counter_units": "native signed counter; exact-1 skips expiry; positive counts down; no seconds/continuous bound assigned"
+            }
+          }
+        }
+      },
+      "qualified": true
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/A-pending690-after-143.json",
+      "sha256": "3b1262d4243aa6c1ac4285ac53cee313700b683dfb883aa9fbd5effb136a54f5",
+      "observed_unix": 1793577424.6864016,
+      "finished_unix": 1793577424.6978505,
+      "player": {
+        "character": "2000000021f35ec8",
+        "guardian": 654016522
+      },
+      "controllers": {
+        "14": {
+          "binding": {
+            "pair_address": 869681324,
+            "pair": [
+              1425678384,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1425678384,
+              "table": 808314176,
+              "slot": 1619496768,
+              "resolved": 1618735584
+            },
+            "receiver": 1618735584
+          },
+          "receiver": 1618735584,
+          "sensor_handle": 2046042156,
+          "sensor": 1621759456,
+          "definition": 2161162995,
+          "authority_words": [
+            437,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 437,
+          "marker": 0,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        },
+        "15": {
+          "binding": {
+            "pair_address": 869681352,
+            "pair": [
+              1543118897,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1543118897,
+              "table": 808314176,
+              "slot": 1619496780,
+              "resolved": 1618735952
+            },
+            "receiver": 1618735952
+          },
+          "receiver": 1618735952,
+          "sensor_handle": 1962156077,
+          "sensor": 1621759528,
+          "definition": 2161162996,
+          "authority_words": [
+            727,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 727,
+          "marker": 0,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 1,
+          "start_attempt_latched": 0
+        },
+        "17": {
+          "binding": {
+            "pair_address": 869681408,
+            "pair": [
+              1928994867,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1928994867,
+              "table": 808314176,
+              "slot": 1619496804,
+              "resolved": 1618736688
+            },
+            "receiver": 1618736688
+          },
+          "receiver": 1618736688,
+          "sensor_handle": 150216751,
+          "sensor": 1621759672,
+          "definition": 2161162998,
+          "authority_words": [
+            722,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 722,
+          "marker": 0,
+          "child_pair": [
+            1921566211,
+            33210472
+          ],
+          "f5_retained_state": 2,
+          "start_attempt_latched": 1,
+          "child": {
+            "handle": 33210472,
+            "slot": 1613999680,
+            "counter": 1921566211,
+            "fields": {
+              "8": 1613997184,
+              "12": 24,
+              "16": 8192,
+              "24": 4,
+              "28": 24,
+              "32": 4294967295,
+              "36": 4294967295,
+              "48": 982
+            },
+            "address": 1614957088
+          },
+          "trigger": {
+            "address": 1614957480,
+            "trigger_phase": 1,
+            "cancel": 0,
+            "component_flags": 72,
+            "event_execution_mode": 2,
+            "active_index": 0,
+            "before": {
+              "started_unix": 1793577424.694091,
+              "finished_unix": 1793577424.6941297,
+              "addresses": [
+                1614957200,
+                1614957488,
+                1614957492,
+                1614957496,
+                1614957424,
+                1614957428,
+                1614957488,
+                1614957200
+              ],
+              "words": [
+                1,
+                351,
+                16777217,
+                0,
+                16908544,
+                72,
+                351,
+                1
+              ],
+              "counters": [
+                351,
+                351
+              ],
+              "atomic": false,
+              "counter_units": "native signed counter; exact-1 skips expiry; positive counts down; no seconds/continuous bound assigned"
+            },
+            "after": {
+              "started_unix": 1793577424.697646,
+              "finished_unix": 1793577424.6976871,
+              "addresses": [
+                1614957200,
+                1614957488,
+                1614957492,
+                1614957496,
+                1614957424,
+                1614957428,
+                1614957488,
+                1614957200
+              ],
+              "words": [
+                1,
+                351,
+                16777217,
+                0,
+                16908544,
+                72,
+                351,
+                1
+              ],
+              "counters": [
+                351,
+                351
+              ],
+              "atomic": false,
+              "counter_units": "native signed counter; exact-1 skips expiry; positive counts down; no seconds/continuous bound assigned"
+            }
+          }
+        }
+      },
+      "qualified": true
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/released15-147.json",
+      "sha256": "ab38be3a8f3db802b3b95e233a0e702b70b543a283f97f70c5f391a2a1c0468d",
+      "observed_unix": 1793577425.0401647,
+      "finished_unix": 1793577425.0503778,
+      "player": {
+        "character": "2000000021f35ec8",
+        "guardian": 654016522
+      },
+      "controllers": {
+        "14": {
+          "binding": {
+            "pair_address": 869681324,
+            "pair": [
+              1425678384,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1425678384,
+              "table": 808314176,
+              "slot": 1619496768,
+              "resolved": 1618735584
+            },
+            "receiver": 1618735584
+          },
+          "receiver": 1618735584,
+          "sensor_handle": 2046042156,
+          "sensor": 1621759456,
+          "definition": 2161162995,
+          "authority_words": [
+            437,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 437,
+          "marker": 0,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        },
+        "15": {
+          "binding": {
+            "pair_address": 869681352,
+            "pair": [
+              1543118897,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1543118897,
+              "table": 808314176,
+              "slot": 1619496780,
+              "resolved": 1618735952
+            },
+            "receiver": 1618735952
+          },
+          "receiver": 1618735952,
+          "sensor_handle": 1962156077,
+          "sensor": 1621759528,
+          "definition": 2161162996,
+          "authority_words": [
+            727,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 727,
+          "marker": 0,
+          "child_pair": [
+            2321356323,
+            301647699
+          ],
+          "f5_retained_state": 2,
+          "start_attempt_latched": 1,
+          "child": {
+            "handle": 301647699,
+            "slot": 1614042184,
+            "counter": 2321356323,
+            "fields": {
+              "8": 1613997184,
+              "12": 24,
+              "16": 8192,
+              "24": 4,
+              "28": 24,
+              "32": 4294967295,
+              "36": 4294967295,
+              "48": 982
+            },
+            "address": 1614957088
+          },
+          "trigger": {
+            "address": 1614957480,
+            "trigger_phase": 1,
+            "cancel": 0,
+            "component_flags": 72,
+            "event_execution_mode": 2,
+            "active_index": 0,
+            "before": {
+              "started_unix": 1793577425.046019,
+              "finished_unix": 1793577425.046051,
+              "addresses": [
+                1614957200,
+                1614957488,
+                1614957492,
+                1614957496,
+                1614957424,
+                1614957428,
+                1614957488,
+                1614957200
+              ],
+              "words": [
+                1,
+                256,
+                16777216,
+                0,
+                16908544,
+                72,
+                256,
+                1
+              ],
+              "counters": [
+                256,
+                256
+              ],
+              "atomic": false,
+              "counter_units": "native signed counter; exact-1 skips expiry; positive counts down; no seconds/continuous bound assigned"
+            },
+            "after": {
+              "started_unix": 1793577425.0501966,
+              "finished_unix": 1793577425.0502324,
+              "addresses": [
+                1614957200,
+                1614957488,
+                1614957492,
+                1614957496,
+                1614957424,
+                1614957428,
+                1614957488,
+                1614957200
+              ],
+              "words": [
+                1,
+                256,
+                16777216,
+                0,
+                16908544,
+                72,
+                256,
+                1
+              ],
+              "counters": [
+                256,
+                256
+              ],
+              "atomic": false,
+              "counter_units": "native signed counter; exact-1 skips expiry; positive counts down; no seconds/continuous bound assigned"
+            }
+          }
+        },
+        "17": {
+          "binding": {
+            "pair_address": 869681408,
+            "pair": [
+              1928994867,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1928994867,
+              "table": 808314176,
+              "slot": 1619496804,
+              "resolved": 1618736688
+            },
+            "receiver": 1618736688
+          },
+          "receiver": 1618736688,
+          "sensor_handle": 150216751,
+          "sensor": 1621759672,
+          "definition": 2161162998,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        }
+      },
+      "qualified": true
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/B-released690-before-148.json",
+      "sha256": "530a0996bfb96dcdaca81339a1d4bf4a0c2c81c50c91770dffd85d20e8eb947b",
+      "observed_unix": 1793577425.4517715,
+      "finished_unix": 1793577425.4634225,
+      "player": {
+        "character": "2000000021f35ec8",
+        "guardian": 654016522
+      },
+      "controllers": {
+        "14": {
+          "binding": {
+            "pair_address": 869681324,
+            "pair": [
+              1425678384,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1425678384,
+              "table": 808314176,
+              "slot": 1619496768,
+              "resolved": 1618735584
+            },
+            "receiver": 1618735584
+          },
+          "receiver": 1618735584,
+          "sensor_handle": 2046042156,
+          "sensor": 1621759456,
+          "definition": 2161162995,
+          "authority_words": [
+            437,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 437,
+          "marker": 0,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        },
+        "15": {
+          "binding": {
+            "pair_address": 869681352,
+            "pair": [
+              1543118897,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1543118897,
+              "table": 808314176,
+              "slot": 1619496780,
+              "resolved": 1618735952
+            },
+            "receiver": 1618735952
+          },
+          "receiver": 1618735952,
+          "sensor_handle": 1962156077,
+          "sensor": 1621759528,
+          "definition": 2161162996,
+          "authority_words": [
+            727,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 727,
+          "marker": 0,
+          "child_pair": [
+            2321356323,
+            301647699
+          ],
+          "f5_retained_state": 2,
+          "start_attempt_latched": 1,
+          "child": {
+            "handle": 301647699,
+            "slot": 1614042184,
+            "counter": 2321356323,
+            "fields": {
+              "8": 1613997184,
+              "12": 24,
+              "16": 8192,
+              "24": 4,
+              "28": 24,
+              "32": 4294967295,
+              "36": 4294967295,
+              "48": 982
+            },
+            "address": 1614957088
+          },
+          "trigger": {
+            "address": 1614957480,
+            "trigger_phase": 1,
+            "cancel": 0,
+            "component_flags": 72,
+            "event_execution_mode": 2,
+            "active_index": 0,
+            "before": {
+              "started_unix": 1793577425.4588478,
+              "finished_unix": 1793577425.458892,
+              "addresses": [
+                1614957200,
+                1614957488,
+                1614957492,
+                1614957496,
+                1614957424,
+                1614957428,
+                1614957488,
+                1614957200
+              ],
+              "words": [
+                1,
+                242,
+                16777216,
+                0,
+                16908544,
+                72,
+                242,
+                1
+              ],
+              "counters": [
+                242,
+                242
+              ],
+              "atomic": false,
+              "counter_units": "native signed counter; exact-1 skips expiry; positive counts down; no seconds/continuous bound assigned"
+            },
+            "after": {
+              "started_unix": 1793577425.4632144,
+              "finished_unix": 1793577425.4632506,
+              "addresses": [
+                1614957200,
+                1614957488,
+                1614957492,
+                1614957496,
+                1614957424,
+                1614957428,
+                1614957488,
+                1614957200
+              ],
+              "words": [
+                1,
+                242,
+                16777216,
+                0,
+                16908544,
+                72,
+                242,
+                1
+              ],
+              "counters": [
+                242,
+                242
+              ],
+              "atomic": false,
+              "counter_units": "native signed counter; exact-1 skips expiry; positive counts down; no seconds/continuous bound assigned"
+            }
+          }
+        },
+        "17": {
+          "binding": {
+            "pair_address": 869681408,
+            "pair": [
+              1928994867,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1928994867,
+              "table": 808314176,
+              "slot": 1619496804,
+              "resolved": 1618736688
+            },
+            "receiver": 1618736688
+          },
+          "receiver": 1618736688,
+          "sensor_handle": 150216751,
+          "sensor": 1621759672,
+          "definition": 2161162998,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        }
+      },
+      "qualified": true
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/B-released690-after-149.json",
+      "sha256": "dc1e6f7b3e4e847f2e6e55335cbf16bf86926d7f30c9dde71a6b4ab8f64d44ac",
+      "observed_unix": 1793577426.250221,
+      "finished_unix": 1793577426.2613058,
+      "player": {
+        "character": "2000000021f35ec8",
+        "guardian": 654016522
+      },
+      "controllers": {
+        "14": {
+          "binding": {
+            "pair_address": 869681324,
+            "pair": [
+              1425678384,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1425678384,
+              "table": 808314176,
+              "slot": 1619496768,
+              "resolved": 1618735584
+            },
+            "receiver": 1618735584
+          },
+          "receiver": 1618735584,
+          "sensor_handle": 2046042156,
+          "sensor": 1621759456,
+          "definition": 2161162995,
+          "authority_words": [
+            437,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 437,
+          "marker": 0,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        },
+        "15": {
+          "binding": {
+            "pair_address": 869681352,
+            "pair": [
+              1543118897,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1543118897,
+              "table": 808314176,
+              "slot": 1619496780,
+              "resolved": 1618735952
+            },
+            "receiver": 1618735952
+          },
+          "receiver": 1618735952,
+          "sensor_handle": 1962156077,
+          "sensor": 1621759528,
+          "definition": 2161162996,
+          "authority_words": [
+            727,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 727,
+          "marker": 0,
+          "child_pair": [
+            2321356323,
+            301647699
+          ],
+          "f5_retained_state": 2,
+          "start_attempt_latched": 1,
+          "child": {
+            "handle": 301647699,
+            "slot": 1614042184,
+            "counter": 2321356323,
+            "fields": {
+              "8": 1613997184,
+              "12": 24,
+              "16": 8192,
+              "24": 4,
+              "28": 24,
+              "32": 4294967295,
+              "36": 4294967295,
+              "48": 982
+            },
+            "address": 1614957088
+          },
+          "trigger": {
+            "address": 1614957480,
+            "trigger_phase": 1,
+            "cancel": 0,
+            "component_flags": 72,
+            "event_execution_mode": 2,
+            "active_index": 0,
+            "before": {
+              "started_unix": 1793577426.2569063,
+              "finished_unix": 1793577426.25694,
+              "addresses": [
+                1614957200,
+                1614957488,
+                1614957492,
+                1614957496,
+                1614957424,
+                1614957428,
+                1614957488,
+                1614957200
+              ],
+              "words": [
+                1,
+                221,
+                16777216,
+                0,
+                16908544,
+                72,
+                221,
+                1
+              ],
+              "counters": [
+                221,
+                221
+              ],
+              "atomic": false,
+              "counter_units": "native signed counter; exact-1 skips expiry; positive counts down; no seconds/continuous bound assigned"
+            },
+            "after": {
+              "started_unix": 1793577426.261108,
+              "finished_unix": 1793577426.2611446,
+              "addresses": [
+                1614957200,
+                1614957488,
+                1614957492,
+                1614957496,
+                1614957424,
+                1614957428,
+                1614957488,
+                1614957200
+              ],
+              "words": [
+                1,
+                221,
+                16777216,
+                0,
+                16908544,
+                72,
+                221,
+                1
+              ],
+              "counters": [
+                221,
+                221
+              ],
+              "atomic": false,
+              "counter_units": "native signed counter; exact-1 skips expiry; positive counts down; no seconds/continuous bound assigned"
+            }
+          }
+        },
+        "17": {
+          "binding": {
+            "pair_address": 869681408,
+            "pair": [
+              1928994867,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1928994867,
+              "table": 808314176,
+              "slot": 1619496804,
+              "resolved": 1618736688
+            },
+            "receiver": 1618736688
+          },
+          "receiver": 1618736688,
+          "sensor_handle": 150216751,
+          "sensor": 1621759672,
+          "definition": 2161162998,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        }
+      },
+      "qualified": true
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/B-later739-before-150.json",
+      "sha256": "0bccd371e883f6b20f06a2fdc8e6bfec5f45d099b300d3f4296e05a37bade9ef",
+      "observed_unix": 1793577427.7637653,
+      "finished_unix": 1793577427.7750945,
+      "player": {
+        "character": "2000000021f35ec8",
+        "guardian": 654016522
+      },
+      "controllers": {
+        "14": {
+          "binding": {
+            "pair_address": 869681324,
+            "pair": [
+              1425678384,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1425678384,
+              "table": 808314176,
+              "slot": 1619496768,
+              "resolved": 1618735584
+            },
+            "receiver": 1618735584
+          },
+          "receiver": 1618735584,
+          "sensor_handle": 2046042156,
+          "sensor": 1621759456,
+          "definition": 2161162995,
+          "authority_words": [
+            437,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 437,
+          "marker": 0,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        },
+        "15": {
+          "binding": {
+            "pair_address": 869681352,
+            "pair": [
+              1543118897,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1543118897,
+              "table": 808314176,
+              "slot": 1619496780,
+              "resolved": 1618735952
+            },
+            "receiver": 1618735952
+          },
+          "receiver": 1618735952,
+          "sensor_handle": 1962156077,
+          "sensor": 1621759528,
+          "definition": 2161162996,
+          "authority_words": [
+            727,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 727,
+          "marker": 0,
+          "child_pair": [
+            2321356323,
+            301647699
+          ],
+          "f5_retained_state": 2,
+          "start_attempt_latched": 1,
+          "child": {
+            "handle": 301647699,
+            "slot": 1614042184,
+            "counter": 2321356323,
+            "fields": {
+              "8": 1613997184,
+              "12": 24,
+              "16": 8192,
+              "24": 4,
+              "28": 24,
+              "32": 4294967295,
+              "36": 4294967295,
+              "48": 982
+            },
+            "address": 1614957088
+          },
+          "trigger": {
+            "address": 1614957480,
+            "trigger_phase": 1,
+            "cancel": 0,
+            "component_flags": 72,
+            "event_execution_mode": 2,
+            "active_index": 0,
+            "before": {
+              "started_unix": 1793577427.7704403,
+              "finished_unix": 1793577427.770474,
+              "addresses": [
+                1614957200,
+                1614957488,
+                1614957492,
+                1614957496,
+                1614957424,
+                1614957428,
+                1614957488,
+                1614957200
+              ],
+              "words": [
+                1,
+                172,
+                16777216,
+                0,
+                16908544,
+                72,
+                172,
+                1
+              ],
+              "counters": [
+                172,
+                172
+              ],
+              "atomic": false,
+              "counter_units": "native signed counter; exact-1 skips expiry; positive counts down; no seconds/continuous bound assigned"
+            },
+            "after": {
+              "started_unix": 1793577427.77487,
+              "finished_unix": 1793577427.7749064,
+              "addresses": [
+                1614957200,
+                1614957488,
+                1614957492,
+                1614957496,
+                1614957424,
+                1614957428,
+                1614957488,
+                1614957200
+              ],
+              "words": [
+                1,
+                172,
+                16777216,
+                0,
+                16908544,
+                72,
+                172,
+                1
+              ],
+              "counters": [
+                172,
+                172
+              ],
+              "atomic": false,
+              "counter_units": "native signed counter; exact-1 skips expiry; positive counts down; no seconds/continuous bound assigned"
+            }
+          }
+        },
+        "17": {
+          "binding": {
+            "pair_address": 869681408,
+            "pair": [
+              1928994867,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1928994867,
+              "table": 808314176,
+              "slot": 1619496804,
+              "resolved": 1618736688
+            },
+            "receiver": 1618736688
+          },
+          "receiver": 1618736688,
+          "sensor_handle": 150216751,
+          "sensor": 1621759672,
+          "definition": 2161162998,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        }
+      },
+      "qualified": true
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/B-later739-after-151.json",
+      "sha256": "a50be21622eb24495f3e801f4a43d855bee2b09165d2a1de16c3e2a2d3b4480c",
+      "observed_unix": 1793577428.5388196,
+      "finished_unix": 1793577428.5493636,
+      "player": {
+        "character": "2000000021f35ec8",
+        "guardian": 654016522
+      },
+      "controllers": {
+        "14": {
+          "binding": {
+            "pair_address": 869681324,
+            "pair": [
+              1425678384,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1425678384,
+              "table": 808314176,
+              "slot": 1619496768,
+              "resolved": 1618735584
+            },
+            "receiver": 1618735584
+          },
+          "receiver": 1618735584,
+          "sensor_handle": 2046042156,
+          "sensor": 1621759456,
+          "definition": 2161162995,
+          "authority_words": [
+            437,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 437,
+          "marker": 0,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        },
+        "15": {
+          "binding": {
+            "pair_address": 869681352,
+            "pair": [
+              1543118897,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1543118897,
+              "table": 808314176,
+              "slot": 1619496780,
+              "resolved": 1618735952
+            },
+            "receiver": 1618735952
+          },
+          "receiver": 1618735952,
+          "sensor_handle": 1962156077,
+          "sensor": 1621759528,
+          "definition": 2161162996,
+          "authority_words": [
+            727,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 727,
+          "marker": 0,
+          "child_pair": [
+            2321356323,
+            301647699
+          ],
+          "f5_retained_state": 2,
+          "start_attempt_latched": 1,
+          "child": {
+            "handle": 301647699,
+            "slot": 1614042184,
+            "counter": 2321356323,
+            "fields": {
+              "8": 1613997184,
+              "12": 24,
+              "16": 8192,
+              "24": 4,
+              "28": 24,
+              "32": 4294967295,
+              "36": 4294967295,
+              "48": 982
+            },
+            "address": 1614957088
+          },
+          "trigger": {
+            "address": 1614957480,
+            "trigger_phase": 1,
+            "cancel": 0,
+            "component_flags": 72,
+            "event_execution_mode": 2,
+            "active_index": 0,
+            "before": {
+              "started_unix": 1793577428.5451024,
+              "finished_unix": 1793577428.5451348,
+              "addresses": [
+                1614957200,
+                1614957488,
+                1614957492,
+                1614957496,
+                1614957424,
+                1614957428,
+                1614957488,
+                1614957200
+              ],
+              "words": [
+                1,
+                151,
+                16777216,
+                0,
+                16908544,
+                72,
+                151,
+                1
+              ],
+              "counters": [
+                151,
+                151
+              ],
+              "atomic": false,
+              "counter_units": "native signed counter; exact-1 skips expiry; positive counts down; no seconds/continuous bound assigned"
+            },
+            "after": {
+              "started_unix": 1793577428.5491886,
+              "finished_unix": 1793577428.549224,
+              "addresses": [
+                1614957200,
+                1614957488,
+                1614957492,
+                1614957496,
+                1614957424,
+                1614957428,
+                1614957488,
+                1614957200
+              ],
+              "words": [
+                1,
+                151,
+                16777216,
+                0,
+                16908544,
+                72,
+                151,
+                1
+              ],
+              "counters": [
+                151,
+                151
+              ],
+              "atomic": false,
+              "counter_units": "native signed counter; exact-1 skips expiry; positive counts down; no seconds/continuous bound assigned"
+            }
+          }
+        },
+        "17": {
+          "binding": {
+            "pair_address": 869681408,
+            "pair": [
+              1928994867,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1928994867,
+              "table": 808314176,
+              "slot": 1619496804,
+              "resolved": 1618736688
+            },
+            "receiver": 1618736688
+          },
+          "receiver": 1618736688,
+          "sensor_handle": 150216751,
+          "sensor": 1621759672,
+          "definition": 2161162998,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        }
+      },
+      "qualified": true
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/poststop-tail-152.json",
+      "sha256": "b515f6d44e1ba5dfa5818bd1eb52e1e46e54941a73a82413256a24718ed2efb1",
+      "observed_unix": 1793577436.9273133,
+      "finished_unix": 1793577436.937573,
+      "player": {
+        "character": "2000000021f35ec8",
+        "guardian": 654016522
+      },
+      "controllers": {
+        "14": {
+          "binding": {
+            "pair_address": 869681324,
+            "pair": [
+              1425678384,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1425678384,
+              "table": 808314176,
+              "slot": 1619496768,
+              "resolved": 1618735584
+            },
+            "receiver": 1618735584
+          },
+          "receiver": 1618735584,
+          "sensor_handle": 2046042156,
+          "sensor": 1621759456,
+          "definition": 2161162995,
+          "authority_words": [
+            437,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 437,
+          "marker": 0,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        },
+        "15": {
+          "binding": {
+            "pair_address": 869681352,
+            "pair": [
+              1543118897,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1543118897,
+              "table": 808314176,
+              "slot": 1619496780,
+              "resolved": 1618735952
+            },
+            "receiver": 1618735952
+          },
+          "receiver": 1618735952,
+          "sensor_handle": 1962156077,
+          "sensor": 1621759528,
+          "definition": 2161162996,
+          "authority_words": [
+            727,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": 727,
+          "marker": 0,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        },
+        "17": {
+          "binding": {
+            "pair_address": 869681408,
+            "pair": [
+              1928994867,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1928994867,
+              "table": 808314176,
+              "slot": 1619496804,
+              "resolved": 1618736688
+            },
+            "receiver": 1618736688
+          },
+          "receiver": 1618736688,
+          "sensor_handle": 150216751,
+          "sensor": 1621759672,
+          "definition": 2161162998,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        }
+      },
+      "qualified": true
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual774/cleanup-155.json",
+      "sha256": "d06f19926f139b47e140eb5b8deb42b1974cd68ce8febc969f0f8ca077a828d0",
+      "observed_unix": 1793577437.7629375,
+      "finished_unix": 1793577437.7746525,
+      "player": {
+        "character": "2000000021f35ec8",
+        "guardian": 654016522
+      },
+      "controllers": {
+        "14": {
+          "binding": {
+            "pair_address": 869681324,
+            "pair": [
+              1425678384,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1425678384,
+              "table": 808314176,
+              "slot": 1619496768,
+              "resolved": 1618735584
+            },
+            "receiver": 1618735584
+          },
+          "receiver": 1618735584,
+          "sensor_handle": 2046042156,
+          "sensor": 1621759456,
+          "definition": 2161162995,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        },
+        "15": {
+          "binding": {
+            "pair_address": 869681352,
+            "pair": [
+              1543118897,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1543118897,
+              "table": 808314176,
+              "slot": 1619496780,
+              "resolved": 1618735952
+            },
+            "receiver": 1618735952
+          },
+          "receiver": 1618735952,
+          "sensor_handle": 1962156077,
+          "sensor": 1621759528,
+          "definition": 2161162996,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        },
+        "17": {
+          "binding": {
+            "pair_address": 869681408,
+            "pair": [
+              1928994867,
+              0,
+              2155882169
+            ],
+            "allocation": {
+              "handle": 1928994867,
+              "table": 808314176,
+              "slot": 1619496804,
+              "resolved": 1618736688
+            },
+            "receiver": 1618736688
+          },
+          "receiver": 1618736688,
+          "sensor_handle": 150216751,
+          "sensor": 1621759672,
+          "definition": 2161162998,
+          "authority_words": [
+            4294967295,
+            4278190080,
+            0,
+            0,
+            0,
+            0,
+            2166136261,
+            4278255615
+          ],
+          "start_tick": -1,
+          "marker": 255,
+          "child_pair": [
+            4294967295,
+            4294967295
+          ],
+          "f5_retained_state": 0,
+          "start_attempt_latched": 1
+        }
+      },
+      "qualified": true
+    }
+  ],
+  "same_bound_F5_controllers": true,
+  "limits": [
+    "Only authored BuriedCity F5 controllers14/15/17, same lifetime/owner/context.",
+    "Stop17 cochanges Marker0\u2192255 and StartTick472\u2192\u22121 through normal producer; no isolated Marker-byte effect claim.",
+    "A controller15 pending while17active and B15active after17stop establish native stop/unblock separately from captions.",
+    "Caption drain/display identity is assessed separately from this whole-wire/native join; no immediate caption erasure or isolated Marker-byte claim.",
+    "Original full S05s are authoritative; retained re-encoding presence/reset is not substituted.",
+    "No runtime/control/data write/source edit/Go job by reviewer."
+  ]
+}

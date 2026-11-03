@@ -1,0 +1,615 @@
+{
+  "id": "equipment-retained-binding030-proposal001",
+  "created_utc": "2026-11-02T05:55:06.665907+00:00",
+  "status": "proposed bounded observational input-role reuse; no owner edits",
+  "scope": "Exactly four existing declaration cases; independently inspected current assignments joined to already accepted native/UI endpoints. No new experiment or case.",
+  "targets": [
+    {
+      "inventory_location": "equipment/inventory.json#/declarations/1241",
+      "case_id": "equipment::sym_279d1a94a06056c07a8bfc4c",
+      "source_id": "sym_279d1a94a06056c07a8bfc4c",
+      "symbol": "investment.QuestObjectiveEventBinding.Threshold",
+      "fixed_value": 40,
+      "proposed_grade": "O",
+      "observed_meaning": "Character progression rank threshold for current persisted condition; fixed40 is false at the actual39 baseline and satisfied after ordinary2500XP reaches40, retiring exact BeBrave977e and publishing new977f TalktoZavala.",
+      "binding": {
+        "rawKind": 38782,
+        "objectiveHash": 140002297,
+        "eventKind": "character-level",
+        "threshold": 40,
+        "priorStepHash": 0,
+        "vendorIndex": -1,
+        "sources": [
+          "captures/ps3/analysis/20261014-story-quest-progression-base-dark-howl/generic-event-bindings.json",
+          "https://game.lhg100.com/Article/pcgame/allpc/201512/8398.html"
+        ]
+      },
+      "source_assignment": "db/quest_facts.go reconcileQuestConditionsTx: questProgressionRankTx(ProgressionCharacterLevel) returns rank/known; satisfied=known && rank>=int(binding.Threshold); exact active RawKind/ObjectHash then writes objective.Target.",
+      "actual_inputs": {
+        "derived_rank_and_Light": [
+          [
+            39,
+            269
+          ],
+          [
+            40,
+            269
+          ]
+        ],
+        "selected_XP3_and5": [
+          [
+            344750,
+            0,
+            0
+          ],
+          [
+            347250,
+            2500,
+            2500
+          ]
+        ],
+        "old_key": "60000021f000c024",
+        "old_objective": 140002297,
+        "completed_DB_value": 1,
+        "new_key": "60000021f000c027",
+        "preexisting_second_TalktoZavala": "60000019d757b340 held distinct"
+      },
+      "accepted_endpoint": {
+        "root": 423,
+        "result": "equipment/character-level024/result035.json"
+      },
+      "limits": [
+        "Fixed40 input association; no Threshold mutation/C, other thresholds/classes, cached-Level authority or native denominator claim.",
+        "Disclosed initialXP/completedbounty; rewardXP/level companion effects are ordinary and inseparable in this observation."
+      ]
+    },
+    {
+      "inventory_location": "equipment/inventory.json#/declarations/1245",
+      "case_id": "equipment::sym_8b1ce1ce994564f3f92de3fe",
+      "source_id": "sym_8b1ce1ce994564f3f92de3fe",
+      "symbol": "investment.QuestObjectiveEventBinding.PriorStepHash",
+      "fixed_value": 244570843,
+      "proposed_grade": "O",
+      "observed_meaning": "Lookup identity of the immutable prior reward claim whose GrantedItems must contain the currently equipped owned runtime key. Actual earned Marshal-A key is in that exact claim; ordinary0193 equips it, retires975a and displays RetrieveYourShip.",
+      "binding": {
+        "rawKind": 38746,
+        "objectiveHash": 1917482672,
+        "eventKind": "item-equipped",
+        "threshold": 0,
+        "priorStepHash": 244570843,
+        "vendorIndex": 25,
+        "sources": [
+          "captures/ps3/analysis/20261014-story-quest-progression-base-dark-howl/generic-event-bindings.json",
+          "https://destiny.fandom.com/wiki/A_Titan_Rises"
+        ]
+      },
+      "source_assignment": "db/quest_facts.go questEquipmentConditionTx SELECT receipt_json WHERE character_id=? AND step_hash=binding.PriorStepHash, then slices.Contains(claim.GrantedItems,equipped runtime key); optional ItemHash/SubclassHash are both zero here.",
+      "actual_inputs": {
+        "original235_DB_sha256": "4ff599cc89ec02bce2368c830305fd29a8c39a8c4b7fd87e19f62a549dfd467a",
+        "prior_step_hash": 244570843,
+        "prior_granted_key": "6001e90000000002",
+        "before_equipped_same_kind_other_key": "60000019d4484597",
+        "request_hex": "01936001e9000000000200",
+        "after_equipped_key": "6001e90000000002",
+        "completed_quest": "6001e90000000003",
+        "completed_objective": 1917482672,
+        "completed_DB_value": 1,
+        "new_quest": "6001e90000000004",
+        "prior_claims_held": 4,
+        "no_new_grant": true
+      },
+      "accepted_endpoint": {
+        "root": 418,
+        "result": "identity/item-equipped121/result202.json"
+      },
+      "limits": [
+        "Fixed prior-claim/key association only; no literal PriorStepHash mutation, arbitrary reward substitution, new negative gameplay or isolatedC.",
+        "No ItemHash/SubclassHash filter inheritance from the granted weapon public hash.",
+        "After wire directly proves membership replacement/successor, not an intermediate975a counter1 or tombstone; completion1 is committed receipt evidence."
+      ]
+    },
+    {
+      "inventory_location": "equipment/inventory.json#/declarations/1246",
+      "case_id": "equipment::sym_39c020ac177935f0d18fb6ae",
+      "source_id": "sym_39c020ac177935f0d18fb6ae",
+      "symbol": "investment.QuestObjectiveEventBinding.VendorIndex",
+      "fixed_value": 37,
+      "proposed_grade": "O",
+      "observed_meaning": "Fixed native vendor index37 is the vendor-visited filter for MasterIves objective2710688367; actual ordinary0388 vendor37 matches and changes only its native counter0\u21921/checkbox.",
+      "binding": {
+        "rawKind": 39112,
+        "objectiveHash": 2710688367,
+        "eventKind": "vendor-visited",
+        "threshold": 0,
+        "priorStepHash": 0,
+        "vendorIndex": 37,
+        "sources": [
+          "captures/ps3/analysis/20261014-story-quest-progression-base-dark-howl/generic-event-bindings.json",
+          "https://destiny.fandom.com/wiki/House_of_Wolves_(Quest)"
+        ],
+        "vendorBindings": [
+          {
+            "vendorIndex": 37,
+            "eventIndex": 0,
+            "actionIndex": 0,
+            "saleIndex": -1,
+            "choiceHash": 0,
+            "completionFlag": 2194,
+            "packageTag": 2158375896,
+            "packageSHA256": "c5724384970f038b8fdbda9dd2b98151c3a6220554f9f2083ecbbe0ab73f23a1"
+          }
+        ]
+      },
+      "source_assignment": "db/quest_facts.go applyQuestFactTx explicitly rejects a vendor-visited binding when binding.VendorIndex != request.VendorIndex before exact VendorBindings tuple matching.",
+      "actual_inputs": {
+        "request_hex": "0388a5800080007fffffff00",
+        "independently_parsed_signed_tuple": [
+          37,
+          0,
+          0,
+          -1
+        ],
+        "persisted_fact_vendor_index": 37,
+        "target_key": "60000021f000c125",
+        "root6_before": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "root6_after": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "sole_target_bit": 1045,
+        "other_item_bodies_exactly_held": 41
+      },
+      "accepted_endpoint": {
+        "root": 424,
+        "result": "equipment/vendor-visit025/result053.json"
+      },
+      "limits": [
+        "Fixed37 local input association; not index mutation/C, all vendors, proximity, vendor opening, rewards or fullquest completion.",
+        "One introduction action; no independent native-cache/getter authority or all-index label mapping."
+      ]
+    },
+    {
+      "inventory_location": "equipment/inventory.json#/declarations/1248",
+      "case_id": "equipment::sym_560a22ca5832f6959a5dc5a4",
+      "source_id": "sym_560a22ca5832f6959a5dc5a4",
+      "symbol": "investment.QuestObjectiveEventBinding.VendorBindings",
+      "fixed_value": [
+        {
+          "vendorIndex": 37,
+          "eventIndex": 0,
+          "actionIndex": 0,
+          "saleIndex": -1,
+          "choiceHash": 0,
+          "completionFlag": 2194,
+          "packageTag": 2158375896,
+          "packageSHA256": "c5724384970f038b8fdbda9dd2b98151c3a6220554f9f2083ecbbe0ab73f23a1"
+        }
+      ],
+      "proposed_grade": "O",
+      "observed_meaning": "Contains the exact source-qualified ordinary native introduction tuple37/0/0/\u22121 used to permit and credit this vendor visit; it is not a generic vendor-open trigger or quest reward recipe.",
+      "binding": {
+        "rawKind": 39112,
+        "objectiveHash": 2710688367,
+        "eventKind": "vendor-visited",
+        "threshold": 0,
+        "priorStepHash": 0,
+        "vendorIndex": 37,
+        "sources": [
+          "captures/ps3/analysis/20261014-story-quest-progression-base-dark-howl/generic-event-bindings.json",
+          "https://destiny.fandom.com/wiki/House_of_Wolves_(Quest)"
+        ],
+        "vendorBindings": [
+          {
+            "vendorIndex": 37,
+            "eventIndex": 0,
+            "actionIndex": 0,
+            "saleIndex": -1,
+            "choiceHash": 0,
+            "completionFlag": 2194,
+            "packageTag": 2158375896,
+            "packageSHA256": "c5724384970f038b8fdbda9dd2b98151c3a6220554f9f2083ecbbe0ab73f23a1"
+          }
+        ]
+      },
+      "source_assignment": "db/quest_vendor_actions.go matchingQuestVendorBinding requires Vendor/Event/Action/Sale equality; applyQuestVendorActionAttempt establishes visitSupported from this binding, then delivers the exact original request as vendor-visited. db/quest_facts.go repeats matching on this same binding before objective credit.",
+      "actual_inputs": {
+        "request_hex": "0388a5800080007fffffff00",
+        "independently_parsed_signed_tuple": [
+          37,
+          0,
+          0,
+          -1
+        ],
+        "persisted_fact": {
+          "kind": "vendor-visited",
+          "vendor_index": 37,
+          "event": 0,
+          "action": 0,
+          "sale": -1
+        },
+        "root6_before": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "root6_after": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "zero_target_reward_claims": true
+      },
+      "accepted_endpoint": {
+        "root": 424,
+        "result": "equipment/vendor-visit025/result053.json"
+      },
+      "limits": [
+        "One fixed tuple container/authorization role only; no independent grade for nested fields/choice/completionflag/package provenance or arbitrary tuple mutations.",
+        "CompletionFlag2194 and PackageTag/SHA are held source metadata for this visit; matchingQuestVendorBinding reads only the four tuple selectors. No extra flag or package causal claim."
+      ]
+    }
+  ],
+  "independent_checks": {
+    "original235_prior_claim": "prior-claim001.json: exact read-only hash-held original claim244570843\u2192GrantedItems\u20260002",
+    "actual_vendor_request_decode": {
+      "layout": "0388 token, signed8 vendor / signed16 event / signed16 action / signed32 sale with sign-bit bias, trailing0",
+      "tuple": [
+        37,
+        0,
+        0,
+        -1
+      ]
+    },
+    "current_source_files_hash_equal_to_exact_retained_served_dependencies": 31,
+    "all_three_retained_current_pin_sets_checked": {
+      "actual024": 21,
+      "actual121": 12,
+      "actual025": 26
+    },
+    "catalog": {
+      "bindings": 61,
+      "nonzero_ItemHash": 0,
+      "nonzero_SubclassHash": 0,
+      "itemHash_and_subclassHash_stay_unresolved": true
+    },
+    "new_full_native_decoding_performed": false,
+    "full_native_evidence_policy": "Reuse the original root423/418/424 complete-body proof and prior direct image reviews; this proposal checks source assignments, exact retained scalar/key/root6 inputs, body summaries and current pins. It does not claim new runtime/body decoding."
+  },
+  "proof_pins": [
+    {
+      "path": "equipment/character-level024/result035.json",
+      "size": 9686,
+      "sha256": "7c1d06b6482cadc9dc696faab2c3290e5e0c0c773686e5fdf22d1fd9cb309b6b"
+    },
+    {
+      "path": "equipment/character-level024/actual-native033.json",
+      "size": 135139,
+      "sha256": "3002eae04452c20a1fae1af6e782e7b08a55edd5d646bd3319b28f4a19d3673a"
+    },
+    {
+      "path": "equipment/character-level024/current-dependencies001.json",
+      "size": 3021,
+      "sha256": "2856f777cb29784daada7b48a2799b8b554f5f99ebb5b350487fcf30c295b9a9"
+    },
+    {
+      "path": "identity/item-equipped121/result202.json",
+      "size": 16310,
+      "sha256": "94e784050c4bf87d514ec22206795f794bef33257f15e524171dc76ae527ed47"
+    },
+    {
+      "path": "identity/item-equipped121/native-proof198.json",
+      "size": 77492,
+      "sha256": "6c18a71b87b5abadafe86f551cd06c91301ccc136a230e778c6ad6bcc9253411"
+    },
+    {
+      "path": "identity/item-equipped121/final-state199.json",
+      "size": 14177,
+      "sha256": "b64eb7fd62ece0edafd0ac07fe1b9433d332b408d0e6d3d1896415d6a99c5f73"
+    },
+    {
+      "path": "identity/item-equipped121/baseline171.json",
+      "size": 1111,
+      "sha256": "18cf845086e258cde1d81be35956e5bbe69b3268c035864040817a762f3b536e"
+    },
+    {
+      "path": "equipment/vendor-visit025/result053.json",
+      "size": 10568,
+      "sha256": "f21e4707a4f4c31f158d7470fc3eff7285bb31908853f05c84fa62f4fdab48a8"
+    },
+    {
+      "path": "equipment/vendor-visit025/actual-native049.json",
+      "size": 38763,
+      "sha256": "f65c5d74fd457e21af9aa4c5b90f71a0c391fe8d137f7be524562c5e7c126049"
+    },
+    {
+      "path": "equipment/vendor-visit025/current-source005.json",
+      "size": 5297,
+      "sha256": "0b034c5320a952de05f6b6d67c312ef7be4a28938993e4fb69449223c36d9caf"
+    },
+    {
+      "path": "equipment/retained-binding030/prior-claim001.json",
+      "size": 2391,
+      "sha256": "2500074ae455a31de9bac733279940c926b3fa5cbdea5dc6e67c1262a71af776"
+    }
+  ],
+  "current_source_pins": [
+    {
+      "path": "v2/internal/investment/progressions.go",
+      "sha256": "847ccbcd3f78f3388e7df41bbe704563e0eb04baffb8f9468071c847cbc5d52e",
+      "exact_retained_served_witnesses": [
+        "actual024",
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/investment/import_progressions.json",
+      "sha256": "abb365264d23c26e7b3fd854233d5d1f64d8fa1bfeac45b36300d7e36911e6c8",
+      "exact_retained_served_witnesses": [
+        "actual024",
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/investment/bounties.go",
+      "sha256": "7b59da22631d15629ced88ce928ee635eb3eb03dbca1dec0564c434fed09afff",
+      "exact_retained_served_witnesses": [
+        "actual024",
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/investment/bounty_rewards.json",
+      "sha256": "793ff69970bde8651b598bd3f5c21d60b0fdee3625d35e58b898a41661153482",
+      "exact_retained_served_witnesses": [
+        "actual024",
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/investment/quest_objectives.go",
+      "sha256": "b4c0b3789354e5cbd3e80bf33d6f8d5d092b599cc4c411784dbd70c60d21b6c6",
+      "exact_retained_served_witnesses": [
+        "actual024",
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/investment/quest_objectives.json",
+      "sha256": "3a55de686295e546fdcea059bb7f5622f8acd68b2aa700c5381a91044d5e3a4e",
+      "exact_retained_served_witnesses": [
+        "actual024",
+        "actual121",
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/investment/quest_objective_events.go",
+      "sha256": "63a582c7512d66b50db64fe22dfdd29ab94b78709b5009c0097d13f1093803b5",
+      "exact_retained_served_witnesses": [
+        "actual024",
+        "actual121",
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/investment/quest_objective_events.json",
+      "sha256": "df43087747eda0acee0e022b2051fbd68762d97cd6c690452898b4d63acbcd50",
+      "exact_retained_served_witnesses": [
+        "actual024",
+        "actual121",
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/investment/quest_progression_policy.go",
+      "sha256": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f",
+      "exact_retained_served_witnesses": [
+        "actual024",
+        "actual121",
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/investment/quest_progression_policies.json",
+      "sha256": "83dec757ca2221fae160340a06efa07cdbe853222bf26f49170f2d11a378c0b2",
+      "exact_retained_served_witnesses": [
+        "actual024",
+        "actual121",
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/db/bounties.go",
+      "sha256": "172de6e327a368301d99d5912b36fa32e8fc3a21f0e6d50f7c34fb5087ad309f",
+      "exact_retained_served_witnesses": [
+        "actual024",
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/db/progression_baseline.go",
+      "sha256": "74b63fbd956424f54ee7234d32e1b9b0cbd4f211764350953cba9e55f2112de1",
+      "exact_retained_served_witnesses": [
+        "actual024",
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/db/quest_facts.go",
+      "sha256": "b77c915b45b46d2b4dd712912084755ab58b507f0c1a33f00dc4b8f512d6cd23",
+      "exact_retained_served_witnesses": [
+        "actual024",
+        "actual121",
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/db/quest_progress.go",
+      "sha256": "371a18a5289914e852d19f73ec21414e3459e88f4dc79cfc562db7df265c29af",
+      "exact_retained_served_witnesses": [
+        "actual024",
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/db/quest_reconcile.go",
+      "sha256": "50f5bea9820af76a7ae29c76fd3fae9e212e20f07e0f381200da03af1d1dbc3c",
+      "exact_retained_served_witnesses": [
+        "actual024",
+        "actual121",
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/db/quest_rewards.go",
+      "sha256": "aaed1f1e5212a44920a94364c5703d83af2cb19e2202bbab61b430a6afc4018d",
+      "exact_retained_served_witnesses": [
+        "actual024",
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/db/subclass_xp.go",
+      "sha256": "7f85294050ef87b14c94d32ed7d27a327bfce0d6da8c21b9ce3d043d3ea211bd",
+      "exact_retained_served_witnesses": [
+        "actual024",
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/bap/bounties.go",
+      "sha256": "74af167b284d0809e0832e214df9835cf6519481058f56c2470af7ef3cb77264",
+      "exact_retained_served_witnesses": [
+        "actual024",
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/bap/quest_update.go",
+      "sha256": "b25a73bcdc3a7785400aa56e34aa861b8efa38a76566e52c763fe582ab4e2639",
+      "exact_retained_served_witnesses": [
+        "actual024",
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/bap/resource_state.go",
+      "sha256": "47883c016abd953948d8b5c0d4779e67b6d8e3d3f3f257d0b6f34f7add95c2ee",
+      "exact_retained_served_witnesses": [
+        "actual024",
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/bap/stored_metadata.go",
+      "sha256": "4c8e6a4cc78f82ef0452ede52db6384d174d7264ba465fb3d8ed89068a0c0dd1",
+      "exact_retained_served_witnesses": [
+        "actual024",
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/bap/inventory_actions.go",
+      "sha256": "d8e9e81758dfca1739b08313cafb59c5cac58434b19da4efd30f78ed9898e1b1",
+      "exact_retained_served_witnesses": [
+        "actual121"
+      ]
+    },
+    {
+      "path": "v2/internal/bap/api_inventory.go",
+      "sha256": "6561047513624c20a675a90784f16268dc90b43fef89bc88aefe37f6d0e7a204",
+      "exact_retained_served_witnesses": [
+        "actual121"
+      ]
+    },
+    {
+      "path": "v2/internal/bap/quest_conditions.go",
+      "sha256": "211614130cee854f8170e6d36793dc0dae0efb2bd3358665871eb89699809966",
+      "exact_retained_served_witnesses": [
+        "actual121"
+      ]
+    },
+    {
+      "path": "v2/internal/db/api.go",
+      "sha256": "c5114ce7e3b11fb38bedf325f2c723bff8b4df4005e42660866e451c4d8c6310",
+      "exact_retained_served_witnesses": [
+        "actual121"
+      ]
+    },
+    {
+      "path": "v2/internal/bap/quest_tutorial_equipment_test.go",
+      "sha256": "aa8390a55d3bc62141c54a1636793e6e4d8a91ae07058b952290897528c33ce8",
+      "exact_retained_served_witnesses": [
+        "actual121"
+      ]
+    },
+    {
+      "path": "v2/internal/bap/quest_rewards.go",
+      "sha256": "cf875e2c1bb534ce8f113717d07bbcf5f51403f1a0a917df186448fbc904fd3c",
+      "exact_retained_served_witnesses": [
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/db/quest_vendor_actions.go",
+      "sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50",
+      "exact_retained_served_witnesses": [
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/investment/quest_native_sources.go",
+      "sha256": "126fe77c9e63823a5f8fca08e205f5a8cc509c6fc12f09958810640b9f785918",
+      "exact_retained_served_witnesses": [
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/investment/quest_native_sources.json",
+      "sha256": "b0fda2e8bc988eda728fe95d8e0c2b7ebc28af3a4e2ce1331d1a4e3a9d28902e",
+      "exact_retained_served_witnesses": [
+        "actual025"
+      ]
+    },
+    {
+      "path": "v2/internal/investment/reward_policies.go",
+      "sha256": "d3d7f04d9198aac4c4019e231c4bb7969021daae47f922205515fad7ebb50d49",
+      "exact_retained_served_witnesses": [
+        "actual025"
+      ]
+    }
+  ],
+  "limits": [
+    "O only fixed-input associations; no synthetic sibling policies, selector/threshold intervention, all-domain/C or parent grade inheritance.",
+    "ItemHash1244 and SubclassHash1247 zero-only catalog remain unresolved optional filters; source1 fields, ValueSelectors84 and ActivityCompleted028 are separate.",
+    "Actual024 has normal XP/rank/reward effects; actual121 has normal equip/quest transition and metadata effects; actual025 isolates only its targetcounter. Do not claim all companions held across all three.",
+    "All previous result limits, original evidence, fixture disclosures and closed lifetimes remain authoritative.",
+    "No production/DB/item/profile change, Go/native job, new screenshot, root ledger or inventory edit."
+  ],
+  "no_owner_edit_before_root_review": true
+}

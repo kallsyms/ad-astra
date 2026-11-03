@@ -1,0 +1,74 @@
+{
+  "started": 1793533288.5979445,
+  "base": "/home/nickgregory/d1-env-cinematic-reconnect055-final007",
+  "parent_overlay_sha256": "0b0261a9fd40462ea9478c07e59ed364818aafec71df938c40afe98c362ad225",
+  "steps": [
+    {
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-c",
+        "-p",
+        "2",
+        "-overlay",
+        "/tmp/d1-dye-channel023/final024/overlay024.json",
+        "-o",
+        "/tmp/d1-dye-channel023/final024/bap024.test",
+        "./v2/internal/bap"
+      ],
+      "exit_code": 0,
+      "elapsed": 45.39228630065918,
+      "log": "/tmp/d1-dye-channel023/final024/step00.log"
+    },
+    {
+      "argv": [
+        "/tmp/d1-dye-channel023/final024/bap024.test",
+        "-test.run",
+        "^TestDye023",
+        "-test.parallel=1",
+        "-test.count=1",
+        "-test.timeout=90s",
+        "-test.v"
+      ],
+      "exit_code": 0,
+      "elapsed": 0.4199965000152588,
+      "log": "/tmp/d1-dye-channel023/final024/step01.log"
+    },
+    {
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-overlay",
+        "/tmp/d1-dye-channel023/final024/overlay024.json",
+        "-o",
+        "/tmp/d1-dye-channel023/final024/server024",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit_code": 0,
+      "elapsed": 16.251639366149902,
+      "log": "/tmp/d1-dye-channel023/final024/step02.log"
+    }
+  ],
+  "finished": 1793533350.6632934,
+  "binary_sha256": "93ffe9b3485d59c3afe630ba3d98769fe892428bfbaf6d788524ca3d700a902a",
+  "private_inputs": [
+    {
+      "path": "/tmp/d1-dye-channel023/final024/overlay-files/v2/internal/bap/visual_dye_channel023.go",
+      "sha256": "b7f2c064079281874b1e3b738173322181b6e39fabf35ddf757ea5bf58b0ed1b"
+    },
+    {
+      "path": "/tmp/d1-dye-channel023/final024/overlay-files/v2/internal/bap/visual_dye_channel023_test.go",
+      "sha256": "a09c32e5d7efce1a3970d30b951a95bda434566c257bfeeb5a9eba3f2260ccd5"
+    },
+    {
+      "path": "/tmp/d1-dye-channel023/final024/overlay-files/v2/internal/bap/server.go",
+      "sha256": "abb7c8d2c418a0e7e189e0ba40dc3495f1fefdfdb142b920b34078f51831a8c7"
+    },
+    {
+      "path": "/tmp/d1-dye-channel023/final024/overlay-files/v2/internal/bap/equipment_projection.go",
+      "sha256": "207d02a6cae847cb3d3b1188f6862986087087719366b87c6cfa8eca7177fbba"
+    }
+  ]
+}

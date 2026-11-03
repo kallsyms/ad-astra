@@ -1,0 +1,85 @@
+{
+  "id": "environment.world_reset_existing_respawn_review001",
+  "created_utc": "2026-10-29T08:38:19.865213+00:00",
+  "status": "bounded negative coverage: no reported reset-child observation; WorldReset.Phase remains unverified",
+  "case_id": "environment::ENV.FIELD.WorldResetState.Phase",
+  "source_id": "sym_5262748384d26aa80b95d471",
+  "nearest_original": {
+    "host": "a3950x",
+    "root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/personal-respawn-cold013-B7-reentry002",
+    "trace": "server/traces-run-001/decrypted_bap.jsonl",
+    "bytes": 840707,
+    "sha256": "a8a2970a378bbbe98c4c26587619d67ac8d51f73659930d07ee0b4d5ef7fa692",
+    "existing_review": "personal-respawn-cold-root-independent-review013.json",
+    "existing_subreview": "personal-respawn-cold013-B7-root-preliminary.json",
+    "reason": "One retained original contains ordinary respawn and renewed owner qualification before the second measured unrestricted death; no archive hunt."
+  },
+  "complete_native_decode": {
+    "schema": "80800c56; optional reset child+200/schema80800c21",
+    "method": "Every client kind0x15 on every connection; complete envelope length, four-byte prefix, outer presence, all native fields and final zero padding checked. Not a prefix-only reset-bit test.",
+    "C15_records": 36,
+    "complete_records": 36,
+    "decode_errors": 0,
+    "outer_present_records": 36,
+    "reset_child_present": 0,
+    "by_connection": {
+      "1": 18,
+      "2": 13,
+      "3": 5
+    },
+    "nearest_respawn_records": [
+      {
+        "frame": 1208,
+        "time": 1793216432.8488927,
+        "connection": 2,
+        "consumed_bits": 13,
+        "padding_zero_bits": 3,
+        "reset_child_present": false
+      },
+      {
+        "frame": 1213,
+        "time": 1793216432.931815,
+        "connection": 1,
+        "consumed_bits": 13,
+        "padding_zero_bits": 3,
+        "reset_child_present": false
+      },
+      {
+        "frame": 1214,
+        "time": 1793216432.9320924,
+        "connection": 3,
+        "consumed_bits": 13,
+        "padding_zero_bits": 3,
+        "reset_child_present": false
+      }
+    ],
+    "ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "reader": "world-reset-existing-respawn-review001.py.txt",
+    "reader_sha256": "4602e77e590a6b8eded4a099c00947a2f8d1c67af946ef2bdfa97ddebcba6337",
+    "full_decode_gzip": "world-reset-existing-respawn-C15-decode001.json.gz",
+    "full_decode_gzip_sha256": "345e408d643662053a0e7e0ea0e4eaafedecdae47bdac67207c5497cef1ca047",
+    "full_decode_raw_sha256": "d8be8a464763d7b4dcf862f7ff2c04b57e5871fea08297c0007d6e1194403334"
+  },
+  "respawn_context": {
+    "source": "setup/respawn-observe002.py",
+    "source_sha256": "d4f0da62a015fdaa245a7fa5e06df2b99cbb1d32c9fce3ba1626ed0d3e6f1964",
+    "ordinary_action": "Actual Square respawn input, followed by new full owner qualification and same-value7 gate; no fake death/reset sensor.",
+    "native_gate": "native/value-gate-respawn002.json",
+    "native_gate_sha256": "63cd69c272111b9a96cd2ce5f5b30973c47ce54f9f64c4dfde93ed7cb2cffcc3",
+    "native_owner_interval": [
+      1793216434.5305054,
+      1793216434.5458891
+    ],
+    "native_gate_record_time": 1793216434.9156313,
+    "owned_camera_mode": 4,
+    "visible_material": "Root207 already retains original GuardianDown/ready images and ordinary respawn chronology. The indexed respawn002-view.png is retained but has no independent capture bracket in this bounded check; file mtime is not used as exact screenshot time. No bulk video extraction/rehash added.",
+    "join_result": "No reset Phase value can be joined to visible respawn/reentry because no reset child was reported."
+  },
+  "limits": [
+    "Absence applies to the child in these36 complete C15 reports only. Sparse absence is not a zero/default value or proof that the native reset machine never changed.",
+    "Ordinary player respawn and slice/current transitions do not establish WorldReset.Phase semantics. No unrestricted-versus-darkness/wipe equivalence is inferred.",
+    "No per-value reset name, control byte, StartTick, reset/input effect, timing units, visual causality or readiness promotion.",
+    "No runtime/controller/build/RE query, extra archive sweep, canonical/status/ledger edits or new field pass."
+  ],
+  "next_boundary": "A separately indexed actual legal reset with a present complete+200 child and timed world/avatar outcome would be required. Parent requested no wider search; this check stops at the nearest B7 original."
+}

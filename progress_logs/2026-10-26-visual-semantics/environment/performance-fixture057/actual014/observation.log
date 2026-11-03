@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/run/evidence/tools/read_performance057.py", line 313, in <module>
+    main()
+  File "/run/evidence/tools/read_performance057.py", line 296, in main
+    record = dict(status="observed", result=observe())
+                                            ^^^^^^^^^
+  File "/run/evidence/tools/read_performance057.py", line 255, in observe
+    target = current_target(client, owner, 0x80FE78DC)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/run/tools/rpcs3_mission_target.py", line 64, in current_target
+    raise RuntimeError('target entity lifetime changed')
+RuntimeError: target entity lifetime changed

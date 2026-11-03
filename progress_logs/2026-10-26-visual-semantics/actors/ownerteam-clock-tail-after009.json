@@ -1,0 +1,31 @@
+{
+  "source": "progress_logs/2026-10-26-visual-semantics/actors/run_moon_ownerteam_continuous009.py",
+  "sha256": "bec6d4a176467a61480e6e3cfd26b60c8d5fb824bb7d69cfbafaa774d43815bf",
+  "cases": [
+    {
+      "case": "unchanged",
+      "accepted": true,
+      "refusal": null,
+      "raw_clock_retained": true
+    },
+    {
+      "case": "late-current",
+      "accepted": false,
+      "refusal": "AssertionError: ",
+      "raw_clock_retained": true
+    },
+    {
+      "case": "late-owner",
+      "accepted": false,
+      "refusal": "RuntimeError: player lifetime changed",
+      "raw_clock_retained": true
+    },
+    {
+      "case": "late-uuid",
+      "accepted": false,
+      "refusal": "AssertionError: ",
+      "raw_clock_retained": true
+    }
+  ],
+  "limit": "Mocked generated guard only; no subprocess, PINE or native access."
+}

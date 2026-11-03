@@ -1,0 +1,155 @@
+"""Derive closed009 identity, assistance, deadline and cleanup from originals."""
+import collections
+import gzip
+import hashlib
+import json
+import sqlite3
+from pathlib import Path
+
+BASE = Path('/home/nickgregory/d1-visual-semantics-20261026')
+RUNTIME = BASE / 'actors/moon-ownerteam007/runtime'
+ROOT = RUNTIME / 'evidence/probe/ownerteam-ordinary009'
+OUT = BASE / 'infrastructure/ownerteam009-independent-review001'
+
+
+def read(path):
+    return json.loads(path.read_text())
+
+
+def lines(path):
+    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+
+
+def reference(path):
+    return dict(path=str(path), bytes=path.stat().st_size,
+                sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+
+
+output = OUT / 'identity-deadline-assist-closure001.json'
+assert not output.exists()
+proof = json.loads(gzip.decompress((OUT / 'complete-C06-F12-proof001.json.gz').read_bytes()))
+journal = lines(ROOT / 'ownerteam001/controller-journal.jsonl')
+assert len(journal) == 206 and all(row['returncode'] == 0 for row in journal)
+guards = [dict(start=row['start'], end=row['end'], **json.loads(row['stdout']))
+          for row in journal if row['label'] == 'owned-source-guard']
+assert len(guards) == 32
+identity = guards[0]['identity']
+assert identity['process'] == [656, 147217544]
+assert identity['character_key'] == proof['character'] == '200000000ef35ec8'
+assert identity['guardian'] == 201032675 and proof['actual_team'] == 0
+assert all(row['identity'] == identity for row in guards)
+derived = []
+for row in guards:
+    raw = row['raw']
+    assert raw['component'] == raw['component_after'] == 1615782448
+    assert raw['component_header'] == raw['component_header_after'] == identity['component_header']
+    assert raw['target']['entity_handle'] == identity['entity'] == '0dfb8009'
+    assert raw['target']['sensed_generation'] == identity['generation'] == 1
+    assert raw['target']['sensed_has_live_entity']
+    assert raw['player']['camera']['camera_mode'] == raw['player_after']['camera']['camera_mode'] == 4
+    words = raw['component_words']
+    actual = dict(owner_team=words[0] >> 24, capturing_team=(words[0] >> 16) & 255,
+                  raw_contact_mask=words[11], effective_contact_mask=words[1],
+                  remaining_fixed=words[2], elapsed_seconds=(108000 - words[2]) / 600,
+                  rate_selector=words[3] >> 24, contested=words[4] >> 24,
+                  hold_reset=(words[4] >> 16) & 255, owner_reset=words[5],
+                  reset_revision=words[6], revision=words[7],
+                  filter=[words[8], words[9] >> 24, words[9] & 65535])
+    for key, value in actual.items():
+        assert raw['native'][key] == value, (key, value)
+    assert actual['owner_team'] == 254 and actual['capturing_team'] == 0
+    assert actual['contested'] == actual['owner_reset'] == actual['hold_reset'] == 0
+    assert actual['reset_revision'] == 3 and actual['revision'] == 1
+    assert actual['filter'] == [0x25211add, 33, 222]
+    derived.append(dict(start=row['start'], end=row['end'], **actual))
+
+baseline = read(ROOT / 'ownerteam001/ordinary/terminal/baseline.json')
+terminal = read(ROOT / 'ownerteam001/completed.json')['terminal']
+event = terminal['event']
+assert baseline['baseline']['deadline'] == event['deadline'] == 1793297275331
+assert event['completed_at'] == 1793297244566 and event['phase'] == 'success'
+assert event['native_capture']['owner_team'] == 0 and event['native_capture']['fraction_code'] == 0
+assert baseline['baseline']['phase'] == 'defend' and baseline['actual_F12_team'] == 0
+database = RUNTIME / 'server/actor-ownerteam009.sqlite'
+with sqlite3.connect(f'file:{database}?mode=ro', uri=True) as connection:
+    stored = connection.execute('SELECT state_json FROM game_instances WHERE id=?', (baseline['instance'],)).fetchone()
+assert stored
+snapshot = json.loads(stored[0])
+assert snapshot['activity'] == 'moon-patrol'
+actual_event = snapshot['state']['public_events']['state']['8']
+assert actual_event['site'] == event['site'] and actual_event['occurrence'] == 1
+assert actual_event['phase'] == 'scheduled' and actual_event['deadline'] == event['deadline']
+assert actual_event['completed_at'] == event['completed_at']
+assert actual_event['native_capture'] == event['native_capture']
+assert actual_event['next_at'] == event['completed_at'] + 600000
+capture = proof['target_capture']
+terminal_report = capture[-1]
+assert terminal_report['frame'] == 1214 and terminal_report['capture']['owner_team'] == 0
+assert terminal_report['capture']['fraction_code'] == 0
+assert 0 <= event['completed_at'] / 1000 - terminal_report['time'] < .01
+assert all(row['capture']['owner_team'] == -2 for row in capture[:-1])
+
+assist = lines(ROOT / 'native/vitality-combined.jsonl')
+statuses = dict(collections.Counter(row['status'] for row in assist))
+assert statuses == {'started': 1, 'observed': 1079, 'planned': 531, 'written': 531}
+assert {row['owner'] for row in assist} == {identity['guardian']}
+assert all(row.get('pid', 656) == 656 for row in assist)
+plans = [row for row in assist if row['status'] == 'planned']
+offsets = collections.Counter()
+for row in plans:
+    for operation, address, value in row['writes']:
+        assert operation == 'write32' and value == 0
+        offset = address - row['component']
+        assert offset in {0x4e0, 0x4ec, 0x508, 0x514}
+        assert not 1615782448 <= address < 1615782448 + 0x100
+        offsets[f'{offset:x}'] += 1
+observed = [row for row in assist if row['status'] == 'observed']
+assert all(row['limits'] == [6500., 6500., 8500., 8500.] for row in observed)
+scale = read(ROOT / 'native/vitality-scale.json')
+assert scale['owner'] == identity['guardian'] and scale['status'] == 'applied'
+assert scale['limits'] == [65., 65., 85., 85.]
+assert scale['requested'] == [6500., 6500., 8500., 8500.]
+stop, = [row for row in journal if row['label'] == 'stop-owned-refresh']
+stop_receipt = json.loads(stop['stdout'])
+assert stop_receipt['final'] in ['exited', 'Z']
+closure = read(ROOT / 'automatic-closure.json')
+handback = read(ROOT / 'stopped-gpu-handback.json')
+assert closure['process']['pid'] == 656 and closure['process']['start_ticks'] == 147217544
+assert closure['OwnerTeam_execution']['returncode'] == 0
+assert all(row['code'] == 0 for row in closure['teardown'])
+assert all(row['state'] == 'exited' and row['pid'] == 0 for row in handback['states'])
+assert handback['recording'] == 'exported' and not handback['request_exists']
+assert handback['private_journal_sha256'] == hashlib.sha256(b'').hexdigest()
+assert read(ROOT / 'fixture-launcher.json')['private_journal_before_sha256'] == handback['private_journal_sha256']
+assert handback['baseline_db_sha256'] == closure['baseline_DB_sha256'] == '380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab'
+recording = read(ROOT / 'recording001.json')
+assert recording['status'] == 'exported' and recording['probe']['format']['duration'] == '320.633000'
+inputs = ['ownerteam001/controller-journal.jsonl', 'baseline001/ordinary-binding.json',
+          'ownerteam001/ordinary/terminal/baseline.json', 'ownerteam001/completed.json',
+          'native/vitality-scale.json', 'native/vitality-combined.jsonl',
+          'automatic-closure.json', 'stopped-gpu-handback.json', 'fixture-launcher.json', 'recording001.json']
+result = dict(
+    source_inputs=[reference(ROOT / name) for name in inputs],
+    unique_identity=identity, original_controller_calls=len(journal), read_only_source_guards=derived,
+    contact_masks=sorted({(row['raw_contact_mask'], row['effective_contact_mask']) for row in derived}),
+    memory_scope='All32 guards precede the terminal, latest177.733native seconds/owner254. TerminalOwnerTeam0 is proved by original native C06, not a postterminal fixed-memory read.',
+    original_server_baseline=baseline, original_terminal=terminal, independent_closed_DB_event=actual_event,
+    final_DB_phase_scope='ClosedDB is already scheduled for the next event, retaining the same completion/terminal capture/deadline and next_at=completed_at+600000. Success is the original timed observer state, not the finalDB phase label.',
+    unchanged_server_wall_max_seconds=240, actual_defend_wall_seconds=(event['completed_at'] - (event['deadline'] - 240000)) / 1000,
+    margin_before_deadline_seconds=(event['deadline'] - event['completed_at']) / 1000,
+    actual_native_terminal_report=terminal_report,
+    assistance=dict(initial_scale=scale, statuses=statuses, owner=identity['guardian'],
+                    damage_write_offsets=dict(offsets), helper_stop=stop_receipt,
+                    limits='Player-only100x maxima plus cached damage-pool refresh. No capture fields, enemy state, timers, counters, event deadline or ownership written; no invulnerability guarantee.'),
+    private_journal_unchanged_empty=True, no_private_Filter_or_OwnerTeam_publication=True,
+    ordinary_setup='Known guarded floor relocation and ordinary controller Ghost/input; standalone009, not an earned full mission or a private Filter trial.',
+    inherited_result_wording='The completed.json limit phrase Disclosed prior Filter block is inherited boilerplate, not009 history. Original bytes preserved; actual journal and execution establish no private block.',
+    original_recording=recording, closure=closure, handback=handback,
+    limits=['No continuous raw/effective contact assertion: actual samples contain0/1.',
+            'No video frame-exact packet latency; recording start is host metadata.',
+            'No independent reward/earning/items audit, isolated sensed setter, gold banner or HUD dependency.'])
+output.write_text(json.dumps(result, indent=2) + '\n')
+print(json.dumps(dict(output=reference(output), guard_count=len(guards), contact_masks=result['contact_masks'],
+                     terminal_frame=terminal_report['frame'], deadline_margin=result['margin_before_deadline_seconds'],
+                     defense_wall=result['actual_defend_wall_seconds'], assist_statuses=statuses,
+                     helper_stopped=stop_receipt['final'], closure='all owned stopped')))

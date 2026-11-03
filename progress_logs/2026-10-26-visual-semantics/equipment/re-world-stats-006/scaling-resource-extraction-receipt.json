@@ -1,0 +1,84 @@
+{
+  "manifest": "/tmp/d1-visual-semantics-20261026/source/internal/manifest/content/ps3-51273.json",
+  "manifest_sha256": "f320b666edab90c257c37461c1fca974907532866a7663e089fcb65dd6c4da42",
+  "registered_view": "/tmp/d1-visual-semantics-20261026/equipment-damage-scaling-001",
+  "package_bindings": [
+    {
+      "registration": {
+        "namespace": 3489661115,
+        "name": "ps3_client_startup_globals_018d_0.pkg",
+        "id": 397,
+        "header_id": 4275439180293721749
+      },
+      "source": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202/USRDIR/packages/ps3_client_startup_globals_018d_0.pkg",
+      "header_sha256": "24a2efcbe91ce23fac47c82572cf8292557f652fe5dbc950239c998704506372"
+    },
+    {
+      "registration": {
+        "namespace": 2684354561,
+        "name": "ps3_client_startup_globals_018d_1.pkg",
+        "id": 397,
+        "header_id": 8059781054635982688
+      },
+      "source": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202/USRDIR/a0000001/packages/ps3_client_startup_globals_018d_1.pkg",
+      "header_sha256": "2bc03683bb107b8e22926a56e280cac5a387419d689d53a77ed069fc83bb9efb"
+    },
+    {
+      "registration": {
+        "namespace": 2684354561,
+        "name": "ps3_client_startup_globals_018d_2.pkg",
+        "id": 397,
+        "header_id": 12312256839701963719
+      },
+      "source": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202/USRDIR/a0000001/packages/ps3_client_startup_globals_018d_2.pkg",
+      "header_sha256": "2d8a3f6e7eacde1dda220cb16b03973557d7946dc75b24e76b8c8f735393e8d9"
+    },
+    {
+      "registration": {
+        "namespace": 2684354561,
+        "name": "ps3_client_startup_globals_018d_3.pkg",
+        "id": 397,
+        "header_id": 5788591492137004656
+      },
+      "source": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202/USRDIR/a0000001/packages/ps3_client_startup_globals_018d_3.pkg",
+      "header_sha256": "ea2ec6fc5bd59fcae8fabf3582c7b4a693742591df4571bd2e5f62dad2a0d92c"
+    },
+    {
+      "registration": {
+        "namespace": 2684354561,
+        "name": "ps3_client_startup_globals_018d_4.pkg",
+        "id": 397,
+        "header_id": 13389484295466362519
+      },
+      "source": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202/USRDIR/a0000001/packages/ps3_client_startup_globals_018d_4.pkg",
+      "header_sha256": "530d3035918b02f29e44727d20a0a186aba4f6f950c811df45fc45ddcaf6a024"
+    }
+  ],
+  "compressed_blocks": {
+    "tags": 1,
+    "blocks": 1,
+    "issues": []
+  },
+  "command": [
+    "taskset",
+    "-c",
+    "0,1",
+    "/home/nickgregory/d1-destination-core-20260926/tool/target/debug/examples/tag_meta",
+    "/tmp/d1-visual-semantics-20261026/equipment-damage-scaling-001",
+    "80b1a005",
+    "-v",
+    "d1_ttk",
+    "-p",
+    "ps3",
+    "--extract-dir",
+    "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/source-followup-013/scaling-resource-extract-001"
+  ],
+  "cwd": "/tmp/d1-visual-semantics-20261026/equipment-damage-scaling-001",
+  "tool_sha256": "7fc9d9a50d05b14e059c27b0416987647ceb8babd2ad8e740016134e0e52d6a5",
+  "payload": {
+    "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/source-followup-013/scaling-resource-extract-001/80b1a005_ref-808024f4_type-10_subtype-00.bin",
+    "bytes": 3920,
+    "sha256": "ea0da971f3e3759690a34e1d804005f888be63887fa8cd5a8c8eae0202db797a"
+  },
+  "scope": "Exact schema808024f4 metadata candidate from registered client_startup_globals package. Native manager type getter is source-qualified; current live resource handle has not been sampled. No scaling formula/visible result is inferred from schema alone."
+}

@@ -1,0 +1,66 @@
+package bap
+
+import (
+	"encoding/json"
+	"testing"
+)
+
+func TestVisualEncounterAnchorAllowsOwnActorStagingAndRejectsObjectiveDrift(t *testing.T) {
+	anchorKey := StorySensorKey{Key: 0x3c3ec728, Variant: 32, Index: 9}
+	actorKey := StorySensorKey{Key: 0x4c63792c, Variant: 2, Index: 28}
+	anchor := PlayerObjectiveState{Required: resourcePointer(int32(3))}
+	core := &selectedAccountCore{MissionAuthority: map[StorySensorKey]missionSensorState{anchorKey: anchor}}
+	blob, err := json.Marshal(anchor)
+	if err != nil {
+		t.Fatal(err)
+	}
+	guard := visualEncounterPublicationGuard{Baseline: visualProbeBaseline{Key: anchorKey}, Anchor: blob}
+	core.MissionAuthority[actorKey] = ActorSensorState{Generation: resourcePointer(uint32(1)), Enabled: true}
+	if err := guard.validateAnchor(core); err != nil {
+		t.Fatalf("own actor staging rejected: %v", err)
+	}
+	core.MissionAuthority[anchorKey] = PlayerObjectiveState{Required: resourcePointer(int32(4))}
+	if err := guard.validateAnchor(core); err == nil {
+		t.Fatal("changed objective anchor accepted")
+	}
+}
+
+func TestVisualEncounterFixtureIsSourceBoundAndDoesNotReplaceLiveActors(t *testing.T) {
+	if _, err := visualProbeEncounterCommands("objective.complete/devils_lair_refinery_wave_1"); err == nil {
+		t.Fatal("arbitrary source effect accepted")
+	}
+	commands, err := visualProbeEncounterCommands("refinery_shanks_1c")
+	if err != nil {
+		t.Fatal(err)
+	}
+	core := &selectedAccountCore{Catalog: "devils-lair", MissionAuthority: map[StorySensorKey]missionSensorState{}}
+	rows, err := visualProbeEncounterBefore(core, commands)
+	if err != nil || len(rows) != 10 || len(core.MissionAuthority) != 0 {
+		t.Fatalf("source fixture preparation mutated authority or failed: %v", err)
+	}
+	var actorKey, parentKey StorySensorKey
+	for _, command := range commands {
+		key, err := command.sensorKey(core.Catalog)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if command.Family == 2 {
+			actorKey = key
+		} else {
+			parentKey = key
+		}
+	}
+	core.MissionAuthority[actorKey] = ActorSensorState{Enabled: true}
+	if _, err := visualProbeEncounterBefore(core, commands); err == nil {
+		t.Fatal("fixture replaced an already enabled fixed actor")
+	}
+	core.MissionAuthority[actorKey] = ActorSensorState{}
+	core.MissionAuthority[parentKey] = SquadSensorState{DesiredMemberCounts: resourcePointer([]int16{1})}
+	if _, err := visualProbeEncounterBefore(core, commands); err == nil {
+		t.Fatal("fixture mixed with a parent's nonzero quota")
+	}
+	core.MissionAuthority[parentKey] = SquadSensorState{DesiredMemberCounts: resourcePointer([]int16{0})}
+	if _, err := visualProbeEncounterBefore(core, commands); err != nil {
+		t.Fatalf("disabled fixed actor and zero-quota parent rejected: %v", err)
+	}
+}

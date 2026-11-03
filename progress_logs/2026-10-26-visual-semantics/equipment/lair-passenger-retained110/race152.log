@@ -1,0 +1,16 @@
+=== RUN   TestF37EarnedAdmissionHeldWholeCommandAndNativeSequence
+2026/11/02 16:34:48 INFO mission instance created instance_id=devils-lair-760355278d91ee667aa95e2a77aa04b9 owner=local-account/titan-light8
+    visual_f37_caller_test.go:224: admitted socket=1 Current=&{Ordinal:16 Hash:4144797976 Index:16 Kind:0 Mode:0} pending=false handoff=false purge=true active=true
+--- PASS: TestF37EarnedAdmissionHeldWholeCommandAndNativeSequence (13.46s)
+=== RUN   TestF37DelayedFrozenWriterDeadlineCannotRenew
+2026/11/02 16:34:50 INFO mission instance created instance_id=devils-lair-760355278d91ee667aa95e2a77aa04b9 owner=local-account/titan-light8
+    visual_f37_caller_test.go:276: admitted socket=1 Current=&{Ordinal:16 Hash:4144797976 Index:16 Kind:0 Mode:0} pending=false handoff=false purge=true active=true
+--- PASS: TestF37DelayedFrozenWriterDeadlineCannotRenew (1.25s)
+=== RUN   TestF37DeferredHoldDoesNotSwallowForeignErrors
+2026/11/02 16:34:51 INFO mission instance created instance_id=devils-lair-760355278d91ee667aa95e2a77aa04b9 owner=local-account/titan-light8
+    visual_f37_caller_test.go:321: admitted socket=1 Current=&{Ordinal:16 Hash:4144797976 Index:16 Kind:0 Mode:0} pending=false handoff=false purge=true active=true
+--- PASS: TestF37DeferredHoldDoesNotSwallowForeignErrors (0.66s)
+=== RUN   TestF37ExactServingBindingModes
+--- PASS: TestF37ExactServingBindingModes (0.00s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	18.546s

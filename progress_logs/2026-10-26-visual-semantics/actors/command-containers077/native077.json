@@ -1,0 +1,297 @@
+{
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "original_elf_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "retained_source_plan": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/source-plan003.json",
+    "bytes": 11077,
+    "sha256": "455b36ac4411053cf2b31a4b2083d9cc99489129dc5368478e3da5bff2ea6ffa"
+  },
+  "retained_spans_reverified": [
+    {
+      "role": "revision comparison and supplied-position load",
+      "start_va": "00257164",
+      "end_va_exclusive": "00257228",
+      "bytes": 196,
+      "sha256": "ea33373525430589d5f1fabb110668985d4c173912c46cf0ac31c9103b26a8ad",
+      "hex": "807a0118809f00b07c6418102c0300004082005c63c3000048030c2d2c0300004082004c80ba011463c3000063a400007ca507b448030b1d63c3000048030c092c0300004182002863c30000638400004803116d2c0300004182001463c300006384000048030e814bffffd0807f00b0809a01187c03200041820080807f00b4907a0114807f00b0907a0118887f00062c03000041820064887a014c2c03000040820058807a01742c03ffff4182004c80bf00b463c3000063a400007ca507b448030a91",
+      "file_offset": 2388324,
+      "original_file_offset": 2388324
+    },
+    {
+      "role": "native loader active-count gates",
+      "start_va": "00287d18",
+      "end_va_exclusive": "00287da8",
+      "bytes": 144,
+      "sha256": "50680b566f8b45d2fb41025bef75a7797f2f326b556933d66f69ab5f52f02c4e",
+      "hex": "9bdf0850807f001090bf00087c0518004080004833a5ffff2c1d0000418000407ba336647f83f8147b9c0020307c0018480021712c0300044082000c3bc000014800001c33bdffff339cffc02c1d00004080ffdc480000083bc000019bdf085083df00082c1e000041800020807f00107c1e1800408000147fc407b430bf082063e300004bfffc493821009048b10cc4",
+      "file_offset": 2587928,
+      "original_file_offset": 2587928
+    },
+    {
+      "role": "has-current predicate",
+      "start_va": "00287da8",
+      "end_va_exclusive": "00287dc8",
+      "bytes": 32,
+      "sha256": "a12c59b2a78c14b0d51194521bf6039e037344eae08495d1298db244b41f2c14",
+      "hex": "606400003860000080a40008808400107c05200040800008386000014e800020",
+      "file_offset": 2588072,
+      "original_file_offset": 2588072
+    },
+    {
+      "role": "advance and next-position bounds",
+      "start_va": "0028807c",
+      "end_va_exclusive": "00288114",
+      "bytes": 152,
+      "sha256": "c659ddf279213516e092b9eb321b8785c6374986b2c787767121103c7e845c4d",
+      "hex": "837e00083ba00000807e0010309b00017c041800909e0008408000442c1b000041800040576330327f43f0147b5a0020307a001848001e092c0300044082000c3ba000014800001c337bffff335affc02c1b00004080ffdc480000083ba0000163a600009bbe085083be00082c1d000041800028807e00107c1d18004080001c7fa407b463c30000638500004bfff8dd88de085083be0008",
+      "file_offset": 2588796,
+      "original_file_offset": 2588796
+    },
+    {
+      "role": "native vector capacity header",
+      "start_va": "01162fd0",
+      "end_va_exclusive": "01162ff0",
+      "bytes": 32,
+      "sha256": "eb8b12199a945e4419d53d3dd8e707895c8bc2420c4188e15538c5fd9502a123",
+      "hex": "8080424200000800000008000000002000000020000000400000004000000001",
+      "file_offset": 18165712,
+      "original_file_offset": 18165712
+    },
+    {
+      "role": "cursor schema field",
+      "start_va": "0115cf74",
+      "end_va_exclusive": "0115cf9c",
+      "bytes": 40,
+      "sha256": "40b7594a1dc4f6c5d081b0f2e6ecaddcf2d467b90a2289ef1ee45ba668336e77",
+      "hex": "0000000400000004000000003f00000005000000ffffffff00000000000000060000000000000000",
+      "file_offset": 18141044,
+      "original_file_offset": 18141044
+    }
+  ],
+  "schema_descriptors": [
+    {
+      "schema": "80800868",
+      "root_va": "011ac38c",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 5,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 31,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 3,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 1,
+          "bit_width": 2,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 4,
+          "bit_or_hash": 4,
+          "tag": 0
+        },
+        {
+          "index": 2,
+          "type_id": 3,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 1,
+          "bit_width": 3,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 5,
+          "bit_or_hash": 5,
+          "tag": 0
+        },
+        {
+          "index": 3,
+          "type_id": 2,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 6,
+          "bit_or_hash": 6,
+          "tag": 0
+        },
+        {
+          "index": 4,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155877607,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 8,
+          "bit_or_hash": 8,
+          "tag": 1
+        },
+        {
+          "index": 5,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155874358,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 44,
+          "bit_or_hash": 44,
+          "tag": 12
+        },
+        {
+          "index": 6,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155873554,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 176,
+          "bit_or_hash": 176,
+          "tag": 13
+        },
+        {
+          "index": 7,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155874217,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 2240,
+          "bit_or_hash": 2240,
+          "tag": 46
+        }
+      ],
+      "raw_hex": "8080086800000908000009080000002f000000000000000000000000000000003f00000005010000ffffffff000000000000001f00000000000000000000000400000004000000003f00000003000000ffffffff000000010000000200000000000000000000000500000005000000003f00000003000000ffffffff000000010000000300000000000000000000000600000006000000003f00000002000000ffffffff000000000000000000000000000000000000000800000008000000013f00000001010000808014e7000000000000000000000000000000000000002c0000002c0000000c3f000000010100008080083600000000000000000000000000000000000000b0000000b00000000d3f000000010100008080051200000000000000000000000000000000000008c0000008c00000002e3f00000001010000808007a900000000000000000000000000000000000000a43fb17d8200000000",
+      "sha256": "88ec0841962630fb5d589de849313d9a1e8c1bf9a7c5c5b550c8b153a72a5c95",
+      "file_offset": 18465676,
+      "original_file_offset": 18465676
+    },
+    {
+      "schema": "80800512",
+      "root_va": "0115cf38",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 5,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 31,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 5,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 6,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 4,
+          "bit_or_hash": 4,
+          "tag": 0
+        },
+        {
+          "index": 2,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155889520,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 8,
+          "bit_or_hash": 8,
+          "tag": 0
+        }
+      ],
+      "raw_hex": "80800512000008100000081000000020000000000000000000000000000000003f00000005000000ffffffff000000000000001f00000000000000000000000400000004000000003f00000005000000ffffffff000000000000000600000000000000000000000800000008000000003f000000010000008080437000000000000000000000000000000000000000cc160d287100000000",
+      "sha256": "9027e128d7a8dd43d52d07cf2cd40104775afae06749668e419367b9655bfaa8",
+      "file_offset": 18140984,
+      "original_file_offset": 18140984
+    },
+    {
+      "schema": "80804370",
+      "root_va": "0117c060",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 5,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 6,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155889218,
+          "aux0": 16777216,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 8,
+          "bit_or_hash": 8,
+          "tag": 0
+        }
+      ],
+      "raw_hex": "80804370000008080000080800000020000000000000000000000000000000003f00000005000000ffffffff000000000000000600000000000000000000000800000008000000003f000000010000008080424201000000000000000000000000000000000000aca8559582008441ef",
+      "sha256": "b3527a8216c32de6714a48be517009ac698882c01f720d62fee974c2d42d8ad1",
+      "file_offset": 18268256,
+      "original_file_offset": 18268256
+    },
+    {
+      "schema": "80804242",
+      "root_va": "01162fd0",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 38,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 64,
+          "bit_or_hash": 64,
+          "tag": 1
+        }
+      ],
+      "raw_hex": "80804242000008000000080000000020000000200000004000000040000000013f00000026010000ffffffff000000000000000000000000000000000000007c34688b6b00000000",
+      "sha256": "28185f120dc29404dbe9e245f1b48fe51bf56d8d528317fdc2461943d019133e",
+      "file_offset": 18165712,
+      "original_file_offset": 18165712
+    }
+  ],
+  "boundary": "Descriptor inspection and byte bridging only. Generic NativeSchemaReader does not decode type38 bodies; no full record or runtime replay is claimed here."
+}

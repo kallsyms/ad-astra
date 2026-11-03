@@ -1,0 +1,76 @@
+{
+  "case": "eq-results-quantity-001",
+  "canonical_case_ids": [
+    "presentation::missionRewardItem.Quantity"
+  ],
+  "runtime_case": "equipment.native.results.outer_quantity",
+  "source_ids": [
+    "sym_3876702d5c71fc64b9a2ebe1"
+  ],
+  "status": "verified-causal",
+  "claim": "With the complete owned Weapon Parts State and Kind held, changing only the Results outer Quantity from 2 to 3 and restoring 2 changes the visible native tile count from 2 to 3 and back to 2.",
+  "native_frames": [
+    467,
+    862,
+    922
+  ],
+  "trace": "decrypted_bap.jsonl",
+  "native_schema": "808008d0",
+  "reward_schema": "808019a8",
+  "field_path": "/0/value/1/value/0/0/value/3/value/1/value/0/0/value/fields/1/value",
+  "held_item_key": "60000019d457b32f",
+  "held_kind": 34372,
+  "held_owned_stack_and_selected_meta0": 3,
+  "held_runtime_item_sha256": "9b0463be927a3c25b6ad8078eaa39d7bb099cb33bc234db8694128e7f2a53bab",
+  "private_binary_sha256": "01c17adb12864008316c57153293fe361d27581df7ca2aee71444addbe7cc670",
+  "account_key": "4000000007bad13f",
+  "character_key": "200000000ef35ec8",
+  "activity_session": "activity-ede35abc-3b2e-4631-89b9-330b74b34cc7",
+  "Current": 56,
+  "epoch": 0,
+  "generation": 1,
+  "fixture": "Disclosed unearned history overrides at source slots 42 and 527, followed by typed HUD Results setup. No mission completion, grant or purchase is claimed.",
+  "originals": [
+    "originals/A-quantity2.png",
+    "originals/B-quantity3.png",
+    "originals/A2-quantity2.png"
+  ],
+  "setup_notes": "The initial early A frame was unready. A later six-second settle produced readable count 2. Actual L1 to Advancement and R1 to Activity Rewards demonstrated page readiness. Measured B and A2 use the same bounded page cycle and settling time; the refreshed original A image is the comparison.",
+  "wire_limits": "All 101 F15 records were decoded completely. Only outer Quantity changes inside the complete reward row; full F15 also advances the independent clock member /5/0. The restored reward row equals A exactly. Full-record byte restoration is not claimed.",
+  "cleanup": "Explicit clear to empty Rewards and captured original Playing restoration acknowledged; both owned containers stopped and five global baseline hashes restored.",
+  "remaining_limit": "One legal owned material, one native Results tile, positive quantities 2 and 3. No earned or delivered quantity, inventory StackCount, other item/category/value, purchase, persistence policy or final CUI getter identity claim.",
+  "original_trial_root": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-results-quantity-001/trial-002",
+  "original_closed_DB": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-results-quantity-001/trial-002/closed-server.sqlite",
+  "prepared_source_DB": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/rewards-quantity-access-preparation-002/closed-access-source.sqlite",
+  "archive": {
+    "host": "a3950x",
+    "root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-018/results-quantity001",
+    "manifest": "manifest.json",
+    "manifest_sha256": "17a27c626945bd43b14386efb1be0b534b1b8d01e83655ddb1b544b470ff9377",
+    "files": 54,
+    "bytes": 3919300,
+    "all_remote_hashes_verified": true,
+    "immutable_file_mode": "0444"
+  },
+  "prior_failed_setup": {
+    "trial": "trial-001",
+    "status": "No Results or Quantity request; actual hovered Director star had no tooltip. Source42/527 native false histories preserved; replaced by disclosed typed access fixture."
+  },
+  "root_review": 183,
+  "root_review_evidence": "results-quantity-root-independent-review001.json",
+  "root_review_scope": "Only the outer Results Quantity field and one material tile count.",
+  "executor_lane": "equipment",
+  "owner_lane": "presentation",
+  "canonical_link_correction": {
+    "old_label": "equipment::sym_3876702d5c71fc64b9a2ebe1",
+    "canonical_case_id": "presentation::missionRewardItem.Quantity",
+    "executor_lane": "equipment",
+    "owner_lane": "presentation",
+    "source_id": "sym_3876702d5c71fc64b9a2ebe1",
+    "root_review": 183,
+    "reason": "The master roster already owns this exact AST field under presentation. This trial supplies executor evidence for that existing canonical; it creates no new field or second pass.",
+    "immutable_bundle_unchanged": true,
+    "manifest_sha256": "17a27c626945bd43b14386efb1be0b534b1b8d01e83655ddb1b544b470ff9377",
+    "initial_bundle_label_retained_as_provenance": "equipment::sym_3876702d5c71fc64b9a2ebe1"
+  }
+}

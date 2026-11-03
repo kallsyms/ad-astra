@@ -1,0 +1,11 @@
+--- visual_semantics_probe_fixture.go (private common-template copy)
++++ visual_semantics_probe_fixture.go (Last Array Enabled clone)
+@@
+ 	if request.ExpectedSessionID == "" || request.BaselineID == "" {
+ 		session.mu.Unlock()
+ 		return nil, fmt.Errorf("mutation/capture requires exact session ID and baseline ID")
+ 	}
++	if request.Domain == visualLastArrayLootDomain {
++		return fixture.applyLastArrayLootLocked(request, activity, session, core, contextRecord)
++	}
+ 	command := storySensorCommand{Role: 1, Registry: request.Registry, Name: request.SensorName, Family: request.Family}

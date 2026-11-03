@@ -1,0 +1,169 @@
+{
+  "id": "P31-peer-setup-neutral-names333",
+  "created_unix": 1793550195.96998,
+  "status": "proposal only; no production or canonical edit",
+  "proposed_changes": [
+    {
+      "owner_pointer": "presentation/inventory.json#/fields/100",
+      "source_id": "sym_490a9f9387649b4799c954c2",
+      "historical_symbol": "DirectorActivityRequest.PeerSetupIdentityState",
+      "proposed_symbol": "DirectorActivityRequest.PeerSetupUnknownField4",
+      "legacy_json_key": "PeerSetupIdentityState",
+      "storage_type": "[]byte",
+      "dynamic_result_held": "not_run"
+    },
+    {
+      "owner_pointer": "presentation/inventory.json#/fields/101",
+      "source_id": "sym_ead318017f19dee985251d0d",
+      "historical_symbol": "DirectorActivityRequest.PeerSetupPhase",
+      "proposed_symbol": "DirectorActivityRequest.PeerSetupUnknownField5",
+      "legacy_json_key": "PeerSetupPhase",
+      "storage_type": "uint64",
+      "dynamic_result_held": "not_run"
+    },
+    {
+      "owner_pointer": "presentation/inventory.json#/fields/102",
+      "source_id": "sym_30d541954e50889b314be35b",
+      "historical_symbol": "DirectorActivityRequest.PeerSetupPhasePresent",
+      "proposed_symbol": "DirectorActivityRequest.PeerSetupUnknownField5Present",
+      "legacy_json_key": "PeerSetupPhasePresent",
+      "storage_type": "bool",
+      "dynamic_result_held": "not_run"
+    }
+  ],
+  "manual_boolean_rows": [
+    {
+      "owner_pointer": "presentation/inventory.json#/enum_values/171",
+      "historical_id": "DirectorActivityRequest.PeerSetupPhasePresent=False",
+      "current_field": "DirectorActivityRequest.PeerSetupUnknownField5Present",
+      "value": false,
+      "dynamic_result_held": "not_run"
+    },
+    {
+      "owner_pointer": "presentation/inventory.json#/enum_values/172",
+      "historical_id": "DirectorActivityRequest.PeerSetupPhasePresent=True",
+      "current_field": "DirectorActivityRequest.PeerSetupUnknownField5Present",
+      "value": true,
+      "dynamic_result_held": "not_run"
+    }
+  ],
+  "basis": [
+    "Current directorActivityPeerSetupState walks C2a subtype2 nested8.2.1. It retains field4 only when length-delimited and field5 only when varint, separately retaining its presence. No identity transformation, phase-state machine or semantic consumer is implemented by this parser.",
+    "Exact native C2a serializer477d44 uses01306496. Its field8 points01306402, whose field2 points01306b09; that peer object field1 points01306a25. Inner field4 is a repeated native scalar record (size4, capacity32); inner field5 has one-byte native storage. These shapes do not establish IdentityState or Phase meanings.",
+    "Original commit342f3d93 introduced the three names and parser together. Its hardware-based tests check field4 nonzero20B and field5 present0/1 in frames13958/14071, plus handle absence in14152; they demonstrate retention/presence and temporal samples, not a named identity or phase semantic contract.",
+    "Current notes packet-map/friends/network material distinguishes Director peer records, activity endpoints, transaction/stage behavior and selected-account identity. The bounded source-name search supplies no independent identity/phase consumer for these two nested raw operands. This is not a claim that they are unused or have no semantic native effect.",
+    "Earlier environment retained-target003 and source-association010 already left these exact semantic roles unresolved. Neutral field-number naming removes the unsupported assertion while preserving the raw value and present/absent distinction; it is not a visual acceptance or new decoder capability."
+  ],
+  "planned_implementation": [
+    "Rename only the three DirectorActivityRequest fields, parser assignment/local variable spellings and their current Go test references. Add explicit json tags preserving PeerSetupIdentityState, PeerSetupPhase and PeerSetupPhasePresent exactly. Do not change wire field numbers/types, widths, data, value domain, first-match behavior or malformed nesting handling.",
+    "Keep directorActivityPeerSetupState as a neutral parser helper or rename its locals to field4Raw/field5/field5Present. Do not decode the opaque field4 array or invent field5 enumerators.",
+    "Add one small legacy-JSON roundtrip control and retain actual captured request parser assertions. Focused current BAP packet/native-capture tests plus pinned staticcheck on an exact production stage; no emulator boot or unrelated broad test rerun solely for this naming correction.",
+    "After root source/name review, integrate only fields100/101/102 and manual presence rows171/172 current-symbol/legacy-alias metadata. Frozen IDs/source IDs, original claims/history and nativeN remain held."
+  ],
+  "source_inputs": [
+    {
+      "path": "v2/internal/bap/packets.go",
+      "bytes": 31565,
+      "sha256": "44b5082f7fc04094c9013f7d5e496ab7cca2d8c6932024e39d3ac14da946026b"
+    },
+    {
+      "path": "v2/internal/bap/packets_test.go",
+      "bytes": 11086,
+      "sha256": "e8b5601518d5f840fc711e0a4c3057b6992bd0feb36c5b0903ff21bb14f2fbac"
+    },
+    {
+      "path": "notes/friends-and-fireteams.md",
+      "bytes": 24267,
+      "sha256": "afd99876121fed5c0806c01aa20bdc15f0a4a2ce1d4b81b47b24afd3a0afbd19"
+    },
+    {
+      "path": "notes/bap-packet-map.md",
+      "bytes": 93657,
+      "sha256": "87060ed681a6b79e0d6811987a71594a0e1766f5e5ea82c5ceca6d0bfc5d2ef8"
+    },
+    {
+      "path": "notes/network-observations.md",
+      "bytes": 31166,
+      "sha256": "8b164f5876267add3aa0d02b8cba68ee6cb8e37220923acb1297bdb7176b6610"
+    }
+  ],
+  "prior_proofs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P31-director-common-carriers332.json",
+      "bytes": 15696,
+      "sha256": "cb5509a4199d5c405fff0b7d96c001049c48adf7cede42e992cbb760aae81678"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/retained-target-proposals-003.json",
+      "bytes": 151055,
+      "sha256": "3e5ad7318591bce2fe8002cbb8bbc50f891abdfb62559994820d8971678fb0fb"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/retained-target-review-summary-003.json",
+      "bytes": 8121,
+      "sha256": "27937fdc4c31566d4e463b0470eb5e3ef11dda39e48e3c58abca2201259bbc8b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/inventory/infrastructure-source-association-review-010.json",
+      "bytes": 20838,
+      "sha256": "0ca8d2416d892f5adea42d3af7ff295c283e597e7619bade8944ac38cf0e8492"
+    }
+  ],
+  "original_commit": {
+    "id": "342f3d93",
+    "subject": "Complete server-driven Venus Moon and Mars loads",
+    "selected_two_file_patch_bytes": 4466,
+    "selected_two_file_patch_sha256": "533a340e687671882a9856737261c50edbbfc7e9bcc23241d329bed717b31a5e"
+  },
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "native_spans": [
+    {
+      "label": "request identity and descriptor",
+      "start": "00477d3c",
+      "end_exclusive": "00477d94",
+      "bytes": 88,
+      "sha256": "64da475cdb7145612cd9d267a3b84319a00c5c829761154939d6cf1f836e7fd0",
+      "raw_hex": "3860002a4e8000207c0802a648920cd5f821ff61f80100b033c1007060bd000060c40000611f000063c3000078e5002048784a713c80013063c300003084649663a5000048784d598081007c909f0000382100a048920cdc"
+    },
+    {
+      "label": "request field8",
+      "start": "0130651b",
+      "end_exclusive": "0130652e",
+      "bytes": 19,
+      "sha256": "2d6ce2eea1f1e9702ee6f01e468dfdfcb8acbcfb10bcbc8cfb8918fc77e5f09b",
+      "raw_hex": "000000081608f8000001f80000000001306402"
+    },
+    {
+      "label": "setup envelope",
+      "start": "01306402",
+      "end_exclusive": "0130644e",
+      "bytes": 76,
+      "sha256": "818912360a48f02af052f8ba830ace894786c1d0f6c2b7b16253defa7a9caba3",
+      "raw_hex": "000000011008f8000000080000000000000000000000021608f8000001d80000000001306b09000000031004fc00000004000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "label": "peer state reference",
+      "start": "01306b09",
+      "end_exclusive": "01306b42",
+      "bytes": 57,
+      "sha256": "188f0619557afb0843b2e7319f4e8341e32fc0dd6514bdf1cb1d7f5dbc7483a5",
+      "raw_hex": "000000011608f8000001500000000001306a25000000021604fc0000005800000000013069ff000000031501ff000000210000000000000000"
+    },
+    {
+      "label": "state scalar/vector descriptors",
+      "start": "01306a25",
+      "end_exclusive": "01306a84",
+      "bytes": 95,
+      "sha256": "601779b89bfee8ace3384641c081ba42e6eb2355bfba20082c28f11b169cc405",
+      "raw_hex": "000000011008f8000000080000000000000000000000031004fc000000040000000000000000000000042004fc000000040000002000000000000000051001ff000000010000000000000000000000061002fe000000040000000000000000"
+    }
+  ],
+  "limits": [
+    "Source/name narrowing only; underlying semantic meanings remain unknown.",
+    "No production unusedness, lifecycle equivalence, authentication/identity, Phase enum, native Boolean or visible label/status promotion.",
+    "Native repeated storage shape does not expand the current diagnostic parser or claim unpacked repeated-scalar handling."
+  ],
+  "new_experiments": 0,
+  "source_edits": 0,
+  "owner_edits": 0
+}

@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -19,31 +20,52 @@ import (
 )
 
 type RecordedEvent struct {
-	Event       game.Event     `json:"event"`
-	Error       string         `json:"error"`
-	Phase       any            `json:"phase"`
-	Completed   any            `json:"completed"`
-	StateSHA256 string         `json:"state_sha256"`
-	Commands    []game.Command `json:"commands"`
+	Event          game.Event     `json:"event"`
+	Error          string         `json:"error"`
+	Phase          any            `json:"phase"`
+	Completed      any            `json:"completed"`
+	StateSHA256    string         `json:"state_sha256"`
+	SnapshotSHA256 string         `json:"snapshot_sha256,omitempty"`
+	Commands       []game.Command `json:"commands"`
+}
+
+type DrainAttempt struct {
+	Command game.Command `json:"command"`
+	Error   string       `json:"error"`
+}
+
+// RecordedOperation occurs immediately before Events[BeforeEvent], or after
+// the last event when BeforeEvent equals len(Events). Reopens remain separately
+// scoped restored seeds; we do not infer an unobserved durable lineage.
+type RecordedOperation struct {
+	Kind           string         `json:"kind"`
+	BeforeEvent    int            `json:"before_event"`
+	Source         string         `json:"source,omitempty"`
+	Attempts       []DrainAttempt `json:"attempts,omitempty"`
+	Error          string         `json:"error"`
+	SnapshotSHA256 string         `json:"snapshot_sha256"`
 }
 
 type Seed struct {
-	Token      int             `json:"token"`
-	Test       string          `json:"test"`
-	Definition game.Definition `json:"definition"`
-	Initial    game.Snapshot   `json:"initial"`
-	Events     []RecordedEvent `json:"events"`
-	Passing    bool            `json:"passing"`
+	Token      int                 `json:"token"`
+	Test       string              `json:"test"`
+	Definition game.Definition     `json:"definition"`
+	Initial    game.Snapshot       `json:"initial"`
+	Events     []RecordedEvent     `json:"events"`
+	Operations []RecordedOperation `json:"operations,omitempty"`
+	Passing    bool                `json:"passing"`
 }
 
 type Collection struct {
-	RuntimeSHA256   string            `json:"runtime_sha256"`
-	CollectorSHA256 string            `json:"collector_sha256"`
-	TraceSHA256     string            `json:"trace_sha256"`
-	ReturnCode      int               `json:"return_code"`
-	Truncated       bool              `json:"truncated"`
-	TestOutcomes    map[string]string `json:"test_outcomes"`
-	Seeds           []Seed            `json:"-"`
+	FormatVersion      int               `json:"format_version"`
+	ObservedOperations []string          `json:"observed_operations,omitempty"`
+	RuntimeSHA256      string            `json:"runtime_sha256"`
+	CollectorSHA256    string            `json:"collector_sha256"`
+	TraceSHA256        string            `json:"trace_sha256"`
+	ReturnCode         int               `json:"return_code"`
+	Truncated          bool              `json:"truncated"`
+	TestOutcomes       map[string]string `json:"test_outcomes"`
+	Seeds              []Seed            `json:"-"`
 }
 
 func ReadCollection(directory string) (Collection, error) {
@@ -54,6 +76,12 @@ func ReadCollection(directory string) (Collection, error) {
 	}
 	if err = json.Unmarshal(manifest, &collection); err != nil {
 		return collection, err
+	}
+	if collection.FormatVersion > 2 {
+		return collection, fmt.Errorf("unsupported collection format %d", collection.FormatVersion)
+	}
+	if collection.FormatVersion == 2 && !reflect.DeepEqual(collection.ObservedOperations, []string{"open", "dispatch", "drain", "reload"}) {
+		return collection, fmt.Errorf("format 2 collection does not declare the complete operation observer")
 	}
 	trace, err := os.ReadFile(filepath.Join(directory, "domain-seeds.jsonl"))
 	if err != nil {
@@ -73,6 +101,9 @@ func ReadCollection(directory string) (Collection, error) {
 			Definition game.Definition `json:"definition"`
 			Initial    game.Snapshot   `json:"initial"`
 			RecordedEvent
+			BeforeEvent int            `json:"before_event"`
+			Source      string         `json:"source"`
+			Attempts    []DrainAttempt `json:"attempts"`
 		}
 		if err = json.Unmarshal(scanner.Bytes(), &row); err != nil {
 			return collection, err
@@ -91,7 +122,21 @@ func ReadCollection(directory string) (Collection, error) {
 			if seed == nil {
 				return collection, fmt.Errorf("event has no observed open: token %d", row.Token)
 			}
+			if collection.FormatVersion == 2 && row.SnapshotSHA256 == "" {
+				return collection, fmt.Errorf("format 2 event lacks exact snapshot fingerprint")
+			}
 			seed.Events = append(seed.Events, row.RecordedEvent)
+		case "drain", "reload":
+			seed := byToken[row.Token]
+			if seed == nil || row.BeforeEvent != len(seed.Events) {
+				return collection, fmt.Errorf("operation has no current observed position: token %d", row.Token)
+			}
+			if row.SnapshotSHA256 == "" {
+				return collection, fmt.Errorf("operation lacks exact snapshot fingerprint")
+			}
+			seed.Operations = append(seed.Operations, RecordedOperation{Kind: row.Kind,
+				BeforeEvent: row.BeforeEvent, Source: row.Source, Attempts: row.Attempts,
+				Error: row.Error, SnapshotSHA256: row.SnapshotSHA256})
 		case "truncated":
 			collection.Truncated = true
 		default:
@@ -136,29 +181,43 @@ type CorpusLimits struct {
 }
 
 type ReplayTrial struct {
-	Name                      string               `json:"name"`
-	SeedTest                  string               `json:"seed_test"`
-	SeedToken                 int                  `json:"seed_token"`
-	Dispatches                int                  `json:"dispatches"`
-	ExecutionStates           int                  `json:"execution_states"`
-	EventTypes                []string             `json:"event_types"`
-	FinalPhase                any                  `json:"final_phase,omitempty"`
-	Completed                 bool                 `json:"completed"`
-	CompletionCommands        int                  `json:"completion_commands"`
-	ResultsCommands           int                  `json:"results_commands"`
-	StateEqualsSeed           bool                 `json:"state_equals_seed"`
-	OutboxEqualsBaseline      bool                 `json:"outbox_equals_baseline"`
-	ReceiptsEqualBaseline     bool                 `json:"receipts_equal_baseline"`
-	BaselineStateMismatches   int                  `json:"baseline_state_mismatches"`
-	BaselineCommandMismatches int                  `json:"baseline_command_mismatches"`
-	UnexpectedErrors          []string             `json:"unexpected_errors,omitempty"`
-	PropertyFailures          []string             `json:"property_failures,omitempty"`
-	Classification            string               `json:"classification"`
-	PerturbationEffects       []PerturbationEffect `json:"perturbation_effects,omitempty"`
-	stateHashes               map[string]bool
-	before                    []map[string]any
-	finalPending              []game.Command
-	finalReceipts             map[string]bool
+	PerturbationAt              int                  `json:"perturbation_at"`
+	SwappedEvents               []game.Event         `json:"swapped_events,omitempty"`
+	ScopeRebindings             []ScopeRebinding     `json:"scope_rebindings,omitempty"`
+	Name                        string               `json:"name"`
+	SeedTest                    string               `json:"seed_test"`
+	SeedToken                   int                  `json:"seed_token"`
+	Dispatches                  int                  `json:"dispatches"`
+	ExecutionStates             int                  `json:"execution_states"`
+	EventTypes                  []string             `json:"event_types"`
+	FinalPhase                  any                  `json:"final_phase,omitempty"`
+	Completed                   bool                 `json:"completed"`
+	CompletionCommands          int                  `json:"completion_commands"`
+	ResultsCommands             int                  `json:"results_commands"`
+	StateEqualsSeed             bool                 `json:"state_equals_seed"`
+	OutboxEqualsBaseline        bool                 `json:"outbox_equals_baseline"`
+	ReceiptsEqualBaseline       bool                 `json:"receipts_equal_baseline"`
+	BaselineStateMismatches     int                  `json:"baseline_state_mismatches"`
+	BaselineCommandMismatches   int                  `json:"baseline_command_mismatches"`
+	BaselineSnapshotMismatches  int                  `json:"baseline_snapshot_mismatches"`
+	Operations                  int                  `json:"runtime_operations"`
+	BaselineOperationMismatches int                  `json:"baseline_operation_mismatches"`
+	BaselineMismatchDetails     []string             `json:"baseline_mismatch_details,omitempty"`
+	UnexpectedErrors            []string             `json:"unexpected_errors,omitempty"`
+	PropertyFailures            []string             `json:"property_failures,omitempty"`
+	Classification              string               `json:"classification"`
+	PerturbationEffects         []PerturbationEffect `json:"perturbation_effects,omitempty"`
+	stateHashes                 map[string]bool
+	before                      []map[string]any
+	finalPending                []game.Command
+	finalReceipts               map[string]bool
+}
+
+type ScopeRebinding struct {
+	EventID  string `json:"event_id"`
+	Field    string `json:"field"`
+	Original any    `json:"original"`
+	Current  any    `json:"current"`
 }
 
 // A receipt/revision alone is not an observable mission recovery effect.
@@ -175,6 +234,7 @@ type CorpusResult struct {
 	Activity                 string         `json:"activity"`
 	ActivityHash             uint32         `json:"activity_hash"`
 	ScriptSHA256             string         `json:"script_sha256"`
+	OperationFidelity        string         `json:"operation_fidelity"`
 	CandidateSeeds           int            `json:"candidate_seeds"`
 	VerifiedBaselines        int            `json:"verified_baselines"`
 	Rejected                 map[string]int `json:"rejected_seed_reasons"`
@@ -207,42 +267,21 @@ func ExploreCorpus(ctx context.Context, policyID string, definition game.Definit
 			"Room entry, combat, interaction, pickup and timer inputs are synthetic domain assumptions, not client feasibility witnesses.",
 			"Local perturbations do not exhaust legal continuations; differing or unfinished branches are unresolved, not proved soft locks.",
 			"Command outbox idempotence does not establish DB rewards, quest credit, BAP allocation, endpoint ACK or native lifecycle admission.",
-			"Original Drain/Reload calls are not observed; emitted vectors are compared per dispatch and retained outboxes against the deliberately undrained baseline.",
+			"Original Drain/Reload outcomes are replayed when collected in format 2; reopen lineages and external store faults remain separate, unmodeled inputs.",
 		},
+	}
+	if collection.FormatVersion < 2 {
+		result.OperationFidelity = "legacy-event-state-and-emission-only"
+		result.Unresolved = append(result.Unresolved, "Legacy or hand-built collection omits original Drain/Reload operations and exact snapshot fingerprints; only event-state/emission replay is qualified.")
+	} else {
+		result.OperationFidelity = "observed-dispatch-drain-reload-and-exact-snapshots"
 	}
 	if limits.Seeds < 1 || limits.Dispatches < 1 || limits.Reorders < 0 {
 		return result, fmt.Errorf("positive corpus bounds required")
 	}
-	var seeds []Seed
-	for _, seed := range collection.Seeds {
-		if seed.Definition.Activity != definition.Activity {
-			continue
-		}
-		switch {
-		case seed.Definition.Source != definition.Source:
-			result.Rejected["noncanonical-script"]++
-		case seed.Definition.ActivityHash != definition.ActivityHash || seed.Initial.ActivityHash != seed.Definition.ActivityHash:
-			result.Rejected["different-activity-hash"]++
-		case !reflect.DeepEqual(seed.Definition.Commands, definition.Commands):
-			result.Rejected["different-capability-definition"]++
-		case !seed.Passing:
-			result.Rejected["test-not-passing"]++
-		case seed.Initial.Activity != definition.Activity || seed.Initial.ID == "" || seed.Initial.Owner == "":
-			result.Rejected["different-instance-identity"]++
-		case seed.Initial.Revision != 0 || len(seed.Initial.State) != 1 || seed.Initial.State["phase"] != "loading" || len(seed.Initial.Pending) != 0 || len(seed.Initial.Seen) != 0:
-			result.Rejected["restored-or-preinitialized-prefix"]++
-		case len(seed.Events) == 0:
-			result.Rejected["no-input-events"]++
-		default:
-			seeds = append(seeds, seed)
-		}
-	}
+	seeds, rejected := CanonicalSeeds(definition, collection)
+	result.Rejected = rejected
 	result.CandidateSeeds = len(seeds)
-	// Prefer a completion witness, then longer
-	// seeds. This is selection of existing assumptions, never independent proof.
-	sort.SliceStable(seeds, func(i, j int) bool {
-		return seedScore(seeds[i]) > seedScore(seeds[j])
-	})
 	states := map[string]bool{}
 	events := map[string]bool{}
 	baselineEvents := map[string]bool{}
@@ -286,8 +325,8 @@ func ExploreCorpus(ctx context.Context, policyID string, definition game.Definit
 			return result, err
 		}
 		appendTrial(baseline)
-		if baseline.BaselineStateMismatches > 0 || baseline.BaselineCommandMismatches > 0 || len(baseline.UnexpectedErrors) > 0 {
-			result.Failures = append(result.Failures, fmt.Sprintf("baseline %s: %d state mismatches; %d command mismatches; %d error mismatches", seed.Test, baseline.BaselineStateMismatches, baseline.BaselineCommandMismatches, len(baseline.UnexpectedErrors)))
+		if baseline.BaselineStateMismatches > 0 || baseline.BaselineCommandMismatches > 0 || baseline.BaselineSnapshotMismatches > 0 || baseline.BaselineOperationMismatches > 0 || len(baseline.UnexpectedErrors) > 0 {
+			result.Failures = append(result.Failures, fmt.Sprintf("baseline %s: %d state mismatches; %d command mismatches; %d snapshot mismatches; %d operation mismatches; %d error mismatches", seed.Test, baseline.BaselineStateMismatches, baseline.BaselineCommandMismatches, baseline.BaselineSnapshotMismatches, baseline.BaselineOperationMismatches, len(baseline.UnexpectedErrors)))
 			continue
 		}
 		result.VerifiedBaselines++
@@ -342,6 +381,21 @@ func ExploreCorpus(ctx context.Context, policyID string, definition game.Definit
 				}
 			}
 			appendTrial(trial)
+			if variant.name == "fresh-id-semantic-duplicates" && reachedScriptGoal(baseline) && !reachedScriptGoal(trial) {
+				// Keep the original failed fixed suffix intact. This separate
+				// diagnostic asks whether freshly scoped reports, as required
+				// after a genuinely new manager, recover the original goal.
+				if result.Dispatches+len(seed.Events)*2 > limits.Dispatches {
+					result.Unresolved = append(result.Unresolved, "Per-policy dispatch budget exhausted before current-scope duplicate continuation.")
+					continue
+				}
+				continued, err := replaySeed(ctx, seed, "fresh-id-current-scope-continuation", -1, baseline.before)
+				if err != nil {
+					return result, err
+				}
+				continued.Classification = "bounded synthetic continuation with originally-current scene/epoch fields refreshed; original stale fields retained; native admission and future feasibility unproved"
+				appendTrial(continued)
+			}
 		}
 	}
 	result.ExecutionStates = len(states)
@@ -370,8 +424,75 @@ func ExploreCorpus(ctx context.Context, policyID string, definition game.Definit
 	return result, nil
 }
 
+// CanonicalSeeds uses the same source, capability, identity and cold-state
+// checks for every consumer of the collected original domain inputs.
+func CanonicalSeeds(definition game.Definition, collection Collection) ([]Seed, map[string]int) {
+	var seeds []Seed
+	rejected := map[string]int{}
+	for _, seed := range collection.Seeds {
+		if seed.Definition.Activity != definition.Activity {
+			continue
+		}
+		switch {
+		case seed.Definition.Source != definition.Source:
+			rejected["noncanonical-script"]++
+		case seed.Definition.ActivityHash != definition.ActivityHash || seed.Initial.ActivityHash != seed.Definition.ActivityHash:
+			rejected["different-activity-hash"]++
+		case !reflect.DeepEqual(seed.Definition.Commands, definition.Commands):
+			rejected["different-capability-definition"]++
+		case hasNoncanonicalReload(seed, definition.Source):
+			rejected["noncanonical-reload-source"]++
+		case !seed.Passing:
+			rejected["test-not-passing"]++
+		case seed.Initial.Activity != definition.Activity || seed.Initial.ID == "" || seed.Initial.Owner == "":
+			rejected["different-instance-identity"]++
+		case seed.Initial.Revision != 0 || len(seed.Initial.State) != 1 || seed.Initial.State["phase"] != "loading" || len(seed.Initial.Pending) != 0 || len(seed.Initial.Seen) != 0:
+			rejected["restored-or-preinitialized-prefix"]++
+		case len(seed.Events) == 0:
+			rejected["no-input-events"]++
+		default:
+			seeds = append(seeds, seed)
+		}
+	}
+
+	// Completion first, then longer inputs; these remain synthetic assumptions.
+	sort.SliceStable(seeds, func(i, j int) bool { return seedScore(seeds[i]) > seedScore(seeds[j]) })
+	return seeds, rejected
+}
+
+// ReplayStep contains snapshots surrounding an actual VM dispatch. Observers
+// receive copies and cannot change the mission or its expected baseline.
+type ReplayStep struct {
+	Index    int
+	Event    game.Event
+	Before   game.Snapshot
+	After    game.Snapshot
+	Commands []game.Command
+	Error    string
+}
+
+// ReplayBaseline reuses the corpus's original clock, identity and fingerprint
+// verification. Its observer adds independently scoped audits without creating
+// another subtly different replay implementation.
+func ReplayBaseline(ctx context.Context, seed Seed, observe func(ReplayStep)) (ReplayTrial, error) {
+	return replaySeedObserved(ctx, seed, "baseline", -1, nil, observe)
+}
+
+func hasNoncanonicalReload(seed Seed, source string) bool {
+	for _, operation := range seed.Operations {
+		if operation.Kind == "reload" && operation.Source != source {
+			return true
+		}
+	}
+	return false
+}
+
 func replaySeed(ctx context.Context, seed Seed, name string, at int, baselineBefore []map[string]any) (ReplayTrial, error) {
-	result := ReplayTrial{Name: name, SeedTest: seed.Test, SeedToken: seed.Token, stateHashes: map[string]bool{}, Classification: "synthetic-domain diagnostic; physical feasibility unknown"}
+	return replaySeedObserved(ctx, seed, name, at, baselineBefore, nil)
+}
+
+func replaySeedObserved(ctx context.Context, seed Seed, name string, at int, baselineBefore []map[string]any, observe func(ReplayStep)) (ReplayTrial, error) {
+	result := ReplayTrial{Name: name, PerturbationAt: at, SeedTest: seed.Test, SeedToken: seed.Token, stateHashes: map[string]bool{}, Classification: "synthetic-domain diagnostic; physical feasibility unknown"}
 	store := newMemoryStore()
 	now := int64(1700000000000)
 	openRun := func() (*game.Instance, error) {
@@ -400,6 +521,17 @@ func replaySeed(ctx context.Context, seed Seed, name string, at int, baselineBef
 		if len(snapshot.Pending) >= beforePending {
 			emitted = snapshot.Pending[beforePending:]
 		}
+		for _, command := range emitted {
+			if command.Type == "activity.complete" {
+				result.CompletionCommands++
+			}
+			if command.Type == "activity.results" {
+				result.ResultsCommands++
+			}
+		}
+		if observe != nil {
+			observe(ReplayStep{Index: result.Dispatches - 1, Event: copyJSON(event), Before: copyJSON(before), After: copyJSON(snapshot), Commands: copyJSON(emitted), Error: actualError})
+		}
 		if strings.HasPrefix(event.ID, "perturb/") {
 			result.PerturbationEffects = append(result.PerturbationEffects, PerturbationEffect{
 				EventType: event.Type, ChangedStateFields: changedStateFields(before.State, snapshot.State),
@@ -413,10 +545,12 @@ func replaySeed(ctx context.Context, seed Seed, name string, at int, baselineBef
 		state, _ := json.Marshal(snapshot.State)
 		if name == "baseline" && expectedState != "" && digest(state) != expectedState {
 			result.BaselineStateMismatches++
+			result.BaselineMismatchDetails = append(result.BaselineMismatchDetails, "state after "+event.ID+"/"+event.Type)
 		}
 		if name == "baseline" && expectedState != "" {
 			if !sameCommands(emitted, expectedCommands) {
 				result.BaselineCommandMismatches++
+				result.BaselineMismatchDetails = append(result.BaselineMismatchDetails, "emitted commands after "+event.ID+"/"+event.Type)
 			}
 		}
 		// Exact semantic execution state includes durable receipts and outbox IDs,
@@ -429,15 +563,66 @@ func replaySeed(ctx context.Context, seed Seed, name string, at int, baselineBef
 		}{snapshot.State, snapshot.Pending, store.receipts, now})
 		result.stateHashes[digest(payload)] = true
 	}
+	operationIndex := 0
+	applyOperations := func(position int) error {
+		for operationIndex < len(seed.Operations) && seed.Operations[operationIndex].BeforeEvent == position {
+			operation := seed.Operations[operationIndex]
+			operationIndex++
+			result.Operations++
+			var actualAttempts []DrainAttempt
+			var operationError error
+			switch operation.Kind {
+			case "drain":
+				operationError = run.Drain(ctx, func(command game.Command) error {
+					attempt := DrainAttempt{Command: command}
+					if len(actualAttempts) < len(operation.Attempts) {
+						attempt.Error = operation.Attempts[len(actualAttempts)].Error
+					}
+					actualAttempts = append(actualAttempts, attempt)
+					if attempt.Error != "" {
+						return errors.New(attempt.Error)
+					}
+					return nil
+				})
+			case "reload":
+				operationError = run.Reload(ctx, operation.Source)
+			default:
+				return fmt.Errorf("unsupported runtime operation %q", operation.Kind)
+			}
+			actualError := ""
+			if operationError != nil {
+				actualError = operationError.Error()
+			}
+			if actualError != operation.Error {
+				result.UnexpectedErrors = append(result.UnexpectedErrors, fmt.Sprintf("%s before event %d: expected=%q actual=%q", operation.Kind, position, operation.Error, actualError))
+			}
+			if name == "baseline" {
+				if operation.Kind == "drain" && !sameDrainAttempts(actualAttempts, operation.Attempts) {
+					result.BaselineOperationMismatches++
+					result.BaselineMismatchDetails = append(result.BaselineMismatchDetails, fmt.Sprintf("drain attempts before event %d", position))
+				}
+				snapshot, _ := json.Marshal(run.Snapshot())
+				if operation.SnapshotSHA256 != "" && digest(snapshot) != operation.SnapshotSHA256 {
+					result.BaselineSnapshotMismatches++
+					result.BaselineMismatchDetails = append(result.BaselineMismatchDetails, fmt.Sprintf("snapshot after %s before event %d", operation.Kind, position))
+				}
+			}
+		}
+		return nil
+	}
 	indices := make([]int, len(seed.Events))
 	for i := range indices {
 		indices[i] = i
 	}
 	if name == "adjacent-reorder" && at >= 0 && at+1 < len(indices) {
+		result.SwappedEvents = []game.Event{copyJSON(seed.Events[at].Event), copyJSON(seed.Events[at+1].Event)}
 		indices[at], indices[at+1] = indices[at+1], indices[at]
 	}
 	for position, index := range indices {
 		if err := ctx.Err(); err != nil {
+			return result, err
+		}
+		if err := applyOperations(position); err != nil {
 			return result, err
 		}
 		if position == at {
@@ -479,22 +664,37 @@ func replaySeed(ctx context.Context, seed Seed, name string, at int, baselineBef
 		event := copyJSON(recorded.Event)
 		before := run.Snapshot().State
 		result.before = append(result.before, copyJSON(before))
-		if (name == "observation-restart-readmit" || name == "death-personal-respawn" || name == "death-checkpoint-retry") && position >= at && index < len(baselineBefore) {
+		rebindCurrentScope := name == "fresh-id-current-scope-continuation" ||
+			((name == "observation-restart-readmit" || name == "death-personal-respawn" || name == "death-checkpoint-retry") && position >= at)
+		if rebindCurrentScope && index < len(baselineBefore) {
 			// Rebind only fields that were current in the original baseline.
 			// Deliberately stale/foreign negative fixtures retain their old values.
-			for field, key := range map[string]string{"scene": "scene", "epoch": "sceneEpoch", "observationEpoch": "observationEpoch"} {
+			for _, binding := range []struct{ field, key string }{
+				{"scene", "scene"}, {"epoch", "sceneEpoch"}, {"observationEpoch", "observationEpoch"},
+			} {
+				field, key := binding.field, binding.key
 				original, exists := event.Data[field]
 				originalCurrent, existedBefore := baselineBefore[index][key]
 				if exists && existedBefore && original != nil && reflect.DeepEqual(original, originalCurrent) {
 					event.Data[field] = before[key]
+					if !reflect.DeepEqual(original, before[key]) {
+						result.ScopeRebindings = append(result.ScopeRebindings, ScopeRebinding{EventID: event.ID, Field: field, Original: original, Current: before[key]})
+					}
 				}
 			}
 		}
 		dispatch(event, recorded.Error, recorded.StateSHA256, recorded.Commands)
+		if name == "baseline" && recorded.SnapshotSHA256 != "" {
+			snapshot, _ := json.Marshal(run.Snapshot())
+			if digest(snapshot) != recorded.SnapshotSHA256 {
+				result.BaselineSnapshotMismatches++
+				result.BaselineMismatchDetails = append(result.BaselineMismatchDetails, "snapshot after "+event.ID+"/"+event.Type)
+			}
+		}
 		if name == "same-id-retransmit-every-event" {
 			dispatch(event, recorded.Error, "", nil)
 		}
-		if name == "fresh-id-semantic-duplicates" && event.Type != "activity.created" {
+		if (name == "fresh-id-semantic-duplicates" || name == "fresh-id-current-scope-continuation") && event.Type != "activity.created" {
 			event.ID = "fresh/" + event.ID
 			dispatch(event, recorded.Error, "", nil)
 		}
@@ -505,6 +705,12 @@ func replaySeed(ctx context.Context, seed Seed, name string, at int, baselineBef
 			}
 		}
 	}
+	if err := applyOperations(len(seed.Events)); err != nil {
+		return result, err
+	}
+	if operationIndex != len(seed.Operations) {
+		return result, fmt.Errorf("runtime operations have invalid or unordered event positions")
+	}
 	final := run.Snapshot()
 	state, _ := json.Marshal(final.State)
 	result.StateEqualsSeed = len(seed.Events) > 0 && digest(state) == seed.Events[len(seed.Events)-1].StateSHA256
@@ -512,14 +718,6 @@ func replaySeed(ctx context.Context, seed Seed, name string, at int, baselineBef
 	result.Completed = final.State["completed"] == true
 	result.finalPending = final.Pending
 	result.finalReceipts = copyJSON(store.receipts)
-	for _, command := range final.Pending {
-		if command.Type == "activity.complete" {
-			result.CompletionCommands++
-		}
-		if command.Type == "activity.results" {
-			result.ResultsCommands++
-		}
-	}
 	if result.CompletionCommands > 1 || result.ResultsCommands > 1 {
 		result.PropertyFailures = append(result.PropertyFailures, "more than one mission completion or Results command in one launch")
 	}
@@ -529,6 +727,10 @@ func replaySeed(ctx context.Context, seed Seed, name string, at int, baselineBef
 	}
 	sort.Strings(result.EventTypes)
 	return result, nil
+}
+
+func reachedScriptGoal(trial ReplayTrial) bool {
+	return trial.CompletionCommands > 0 || trial.FinalPhase == "postgame"
 }
 
 func seedScore(seed Seed) int {
@@ -546,6 +748,18 @@ func seedScore(seed Seed) int {
 func sameCommands(left, right []game.Command) bool {
 	// Empty and nil vectors both mean no output. Every command field remains
 	// exact, including identity, arguments, deadlines and original issue time.
+	if len(left) != len(right) {
+		return false
+	}
+	for index := range left {
+		if !reflect.DeepEqual(left[index], right[index]) {
+			return false
+		}
+	}
+	return true
+}
+
+func sameDrainAttempts(left, right []DrainAttempt) bool {
 	if len(left) != len(right) {
 		return false
 	}

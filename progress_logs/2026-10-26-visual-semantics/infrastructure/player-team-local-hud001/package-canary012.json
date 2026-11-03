@@ -1,0 +1,60 @@
+{
+  "checks": [
+    {
+      "arguments": [
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "/run/local-tools",
+        "-p",
+        "test_local_team010.py"
+      ],
+      "started_unix": 1793528994.0825012,
+      "finished_unix": 1793528994.2944636,
+      "rc": 0,
+      "stdout": "",
+      "stderr": ".........\n----------------------------------------------------------------------\nRan 9 tests in 0.007s\n\nOK\n"
+    },
+    {
+      "arguments": [
+        "/run/local-tools/read_local_team003.py",
+        "--help"
+      ],
+      "started_unix": 1793528994.294465,
+      "finished_unix": 1793528994.4980912,
+      "rc": 0,
+      "stdout": "usage: read_local_team003.py [-h] --pid PID --start-ticks START_TICKS\n                             --character CHARACTER --phase {3} --expected-team\n                             {16,17} [--local-source LOCAL_SOURCE]\n                             [--admission ADMISSION] [--source SOURCE]\n                             [--code CODE] [--team-source TEAM_SOURCE]\n                             --output OUTPUT\n\nRead the fixed authored Anomaly/Salvage bonus recipient; never write or call\nguest code.\n\noptions:\n  -h, --help            show this help message and exit\n  --pid PID\n  --start-ticks START_TICKS\n  --character CHARACTER\n  --phase {3}\n  --expected-team {16,17}\n  --local-source LOCAL_SOURCE\n  --admission ADMISSION\n  --source SOURCE\n  --code CODE\n  --team-source TEAM_SOURCE\n  --output OUTPUT\n",
+      "stderr": ""
+    },
+    {
+      "arguments": [
+        "/run/run_local_team010.py",
+        "--help"
+      ],
+      "started_unix": 1793528994.4980931,
+      "finished_unix": 1793528994.6517906,
+      "rc": 0,
+      "stdout": "usage: run_local_team010.py [-h] {bootstrap,compare}\n\nFinite local Team comparison, derived from P17 and reviewed once057 requests.\nNo navigation, guest calls or native writes. Unknown delivery closes the\ntrial. The fixed entry is disclosed setup and remains until disposable\nteardown.\n\npositional arguments:\n  {bootstrap,compare}\n\noptions:\n  -h, --help           show this help message and exit\n",
+      "stderr": ""
+    },
+    {
+      "arguments": [
+        "actual-server009",
+        "serve",
+        "-h"
+      ],
+      "rc": 0,
+      "help_sha256": "31fcedc535b4d6fed43eb0bc494d7b930f1ec7ca728a2d89a0db6976d78506ea"
+    }
+  ],
+  "host_admission_imports": "PASS",
+  "shell_syntax": "PASS",
+  "every_package_pin": "PASS",
+  "actual_client_image": "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+  "actual_server_image": "sha256:31551adaf068c1fc45797ad85a9f79e3343d13aea7401546c7d5458ba7008be7",
+  "network": "none",
+  "mounts_readonly": true,
+  "game_started": false,
+  "package_sha256": "57db14d042bc08e797a94c9989f36b7c085e26e9f940faae93013d7a355889b0"
+}

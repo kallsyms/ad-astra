@@ -1,0 +1,159 @@
+package db
+
+// This operation exists only in the isolated capacity-fixture overlay. It is
+// deliberately limited to the retained native-created Warlock in this lane.
+type CapacityFixtureRemoval struct {
+	RemovedCharacterKey string   `json:"removed_character_key"`
+	DeletedItemKeys      []string `json:"deleted_item_keys"`
+	RetainedKeys         []string `json:"retained_keys"`
+	SelectedCharacterID  string   `json:"selected_character_id"`
+}
+
+func (s *Store) RemoveUnselectedCharacterForCapacityFixture(ctx context.Context) (CapacityFixtureRemoval, error) {
+	const targetID = "character-200000000ef38748"
+	const targetKey = "200000000ef38748"
+	var out CapacityFixtureRemoval
+	if s.accountID != "local-account" {
+		return out, fmt.Errorf("capacity fixture requires the owned account scope")
+	}
+	account, err := s.CurrentAccount(ctx)
+	if err != nil {
+		return out, err
+	}
+	if account.SelectedCharacterID != "titan-light8" {
+		return out, fmt.Errorf("capacity fixture requires the retained Titan selection")
+	}
+	character, err := s.Character(ctx, targetID)
+	if err != nil {
+		return out, err
+	}
+	var origin struct {
+		CreatedBy string `json:"created_by"`
+	}
+	if err := json.Unmarshal([]byte(character.ProgressionJSON), &origin); err != nil {
+		return out, err
+	}
+	if character.AccountID != s.accountID || character.RuntimeKeyHex != targetKey ||
+		character.Class != "warlock" || character.Level != 1 || origin.CreatedBy != "bap-0x01f5" {
+		return out, fmt.Errorf("capacity fixture target is not the expected native-created Warlock")
+	}
+	before, err := s.ListCharacters(ctx)
+	if err != nil {
+		return out, err
+	}
+	expected := map[string]bool{
+		"200000000ef35ec8": false,
+		"200000000ef38648": false,
+		targetKey:         false,
+	}
+	if len(before) != len(expected) {
+		return out, fmt.Errorf("capacity fixture requires exactly three owned characters")
+	}
+	for _, c := range before {
+		seen, ok := expected[c.RuntimeKeyHex]
+		if !ok || seen || c.AccountID != s.accountID {
+			return out, fmt.Errorf("capacity fixture membership mismatch")
+		}
+		expected[c.RuntimeKeyHex] = true
+	}
+
+	var foreignKeys int
+	if err := s.db.QueryRowContext(ctx, "PRAGMA foreign_keys").Scan(&foreignKeys); err != nil {
+		return out, err
+	}
+	if foreignKeys != 1 {
+		return out, fmt.Errorf("capacity fixture requires enforced foreign keys")
+	}
+	items, err := s.ItemsForCharacter(ctx, targetID)
+	if err != nil {
+		return out, err
+	}
+	// The existing Store deletion removes item-dependent rows through declared
+	// foreign keys. Account vault items survive character removal.
+	for _, item := range items {
+		if item.CharacterID != targetID || item.Container == "vault" {
+			continue
+		}
+		if item.OwnerAccountID != s.accountID {
+			return out, fmt.Errorf("capacity fixture found foreign inventory")
+		}
+	}
+	for _, item := range items {
+		if item.CharacterID != targetID || item.Container == "vault" {
+			continue
+		}
+		deleted, err := s.DeleteItemByRuntimeKey(ctx, item.RuntimeKeyHex)
+		if err != nil {
+			return out, err
+		}
+		if !deleted {
+			return out, fmt.Errorf("capacity fixture item removal did not affect its guarded row")
+		}
+		out.DeletedItemKeys = append(out.DeletedItemKeys, item.RuntimeKeyHex)
+	}
+
+	// There is no production Store character-delete method. This one private
+	// transaction supplies the missing setup operation after typed item removal.
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return out, err
+	}
+	defer tx.Rollback()
+	var remainingItems int
+	if err := tx.QueryRowContext(ctx,
+		"SELECT COUNT(*) FROM items WHERE character_id=? AND container<>'vault'",
+		targetID).Scan(&remainingItems); err != nil {
+		return out, err
+	}
+	if remainingItems != 0 {
+		return out, fmt.Errorf("capacity fixture still has character-owned inventory")
+	}
+	result, err := tx.ExecContext(ctx, `
+DELETE FROM characters
+WHERE id=? AND account_id=? AND runtime_key_hex=?
+  AND NOT EXISTS (
+    SELECT 1 FROM accounts WHERE id=? AND selected_character_id=?
+  )`, targetID, s.accountID, targetKey, s.accountID, targetID)
+	if err != nil {
+		return out, err
+	}
+	count, err := result.RowsAffected()
+	if err != nil {
+		return out, err
+	}
+	if count != 1 {
+		return out, fmt.Errorf("capacity fixture character guard did not match exactly one row")
+	}
+	var remainingCharacters int
+	if err := tx.QueryRowContext(ctx,
+		"SELECT COUNT(*) FROM characters WHERE account_id=?", s.accountID).Scan(&remainingCharacters); err != nil {
+		return out, err
+	}
+	if remainingCharacters != 2 {
+		return out, fmt.Errorf("capacity fixture did not produce exactly two owned characters")
+	}
+	if err := tx.Commit(); err != nil {
+		return out, err
+	}
+	out.RemovedCharacterKey = targetKey
+	out.SelectedCharacterID = account.SelectedCharacterID
+	after, err := s.ListCharacters(ctx)
+	if err != nil {
+		return out, err
+	}
+	for _, c := range after {
+		if c.AccountID != s.accountID || c.RuntimeKeyHex == targetKey || !expected[c.RuntimeKeyHex] {
+			return out, fmt.Errorf("capacity fixture post-removal membership mismatch")
+		}
+		out.RetainedKeys = append(out.RetainedKeys, c.RuntimeKeyHex)
+	}
+	rows, err := s.db.QueryContext(ctx, "PRAGMA foreign_key_check")
+	if err != nil {
+		return out, err
+	}
+	defer rows.Close()
+	if rows.Next() {
+		return out, fmt.Errorf("capacity fixture failed foreign-key integrity")
+	}
+	return out, rows.Err()
+}

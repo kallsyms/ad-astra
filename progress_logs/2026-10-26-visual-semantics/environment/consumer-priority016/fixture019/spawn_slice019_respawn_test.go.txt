@@ -1,0 +1,78 @@
+package bap
+
+import (
+	"encoding/hex"
+	"testing"
+)
+
+// These exact original C12 bodies are the actual019A2 death and displayed
+// Square respawn reports. The schema hashes/metadata are retained independently
+// in actual019-A2/selected-c12.json; no selected-account private header is kept.
+func TestSpawn019ActualC12DeathAndRespawnStayInOwnedActivity(t *testing.T) {
+	main, primary := spawn019EarnedPrimary(t)
+	activity := main.missionInstance()
+	if activity.checkpointPolicy() != nil {
+		t.Fatal("regression must exercise the legacy no-checkpoint Cayde path")
+	}
+	core := primary.selectedCore
+	before := activity.game.Snapshot()
+	bodies := []struct{ name, body, digest string }{
+		{"death", "212f2e633f444168f3e199b088000000047cd7b22ff7fc32d5736c3fcc064439eb456c016508800001a7e78fda00000004c00000000224500000000000000000000000020120000243998cf7ca43811c9dc5c08e4ee2c0000000000000002000000000000000100000000000000001811c9dc548660472771702393b8b2000000011f35ec8ceefe235164b6a80452eb2d4da96206e81106ed2740dd2f7fbaf5d3b8ebd3ccfef08f67838786e5db89f8d64c7ab400000000000000000", "b27fc6de92310568710df05399ba23b1e94f76ec1c19bbc56933b85e7b995c85"},
+		{"respawn", "18eadc4057098f3e199b288000000047cd7b219000000008f9af64073bbf88d4592daa00297596a6d4b1037548000000000000000040000000000000001fffffffffffffffe280000000000000000000000000", "ad03957044f636acfdb70ffde802883c2e87fe028de83e6c33baacdde4af427c"},
+	}
+	deathRevision := before.Revision
+	for _, item := range bodies {
+		body, err := hex.DecodeString(item.body)
+		if err != nil || spawn019SHA(body) != item.digest {
+			t.Fatal("original C12 body changed", item.name, err)
+		}
+		incident, err := DecodeStoryIncident(body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		serial := ""
+		if item.name == "death" {
+			kind, value, _ := classifyMissionCombat(incident)
+			if kind != "death" {
+				t.Fatal("actual death not classified", kind)
+			}
+			serial = value
+		} else {
+			value, ok := classifyMissionRespawn(incident)
+			if !ok {
+				t.Fatal("actual displayed Square report not classified")
+			}
+			serial = value
+		}
+		request := NewSelectedAccountRequest(primary.serviceToken, SAIncident, body, 0)
+		identity, admitted := activity.missionCombatEventIdentity(primary, request, item.name, serial)
+		if !admitted {
+			t.Fatal("actual owned C03/Current source was not admitted")
+		}
+		runCheckpointExpiryRequest(t, primary, request)
+		after := activity.game.Snapshot()
+		stats := after.State["stats"].(map[string]any)
+		if stats["deaths"] != float64(6) || stats["kills"] != float64(7) || after.State["phase"] != "climb" ||
+			after.State["scene"] != before.State["scene"] || after.State["sceneEpoch"] != before.State["sceneEpoch"] || after.State["interrupted"] != false {
+			t.Fatal("actual death/respawn changed held progress", after.State)
+		}
+		seen, err := main.server.Store.GameEventSeen(t.Context(), earnedCaydeStashInstanceID, identity, after.Revision)
+		if err != nil || !seen {
+			t.Fatal("actual lifecycle journal not committed", item.name, seen, err)
+		}
+		if item.name == "death" {
+			deathRevision = after.Revision
+		}
+		if item.name == "respawn" && after.Revision <= deathRevision {
+			t.Fatal("respawn handler did not commit")
+		}
+		if primary.selectedCore != core || primary.activity != activity || primary.closed.Load() {
+			t.Fatal("normal personal respawn replaced or closed the owning activity")
+		}
+		// A duplicate original incident must not add a second death or receipt.
+		runCheckpointExpiryRequest(t, primary, request)
+		if activity.game.Snapshot().Revision != after.Revision {
+			t.Fatal("duplicate actual C12 replayed")
+		}
+	}
+}

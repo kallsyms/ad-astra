@@ -1,0 +1,214 @@
+{
+  "trial": "p08-music-002",
+  "canonical_case_id": "presentation::MusicSensorState.Arguments",
+  "source_ids": [
+    "sym_268d77ae7a2c3ccc4152b72f"
+  ],
+  "root_review_status": "pending",
+  "runtime_cases": [
+    {
+      "case_id": "ENV.P08.Music.SABER.Mask4StartReleaseRestart.002",
+      "proposed_status": "verified-causal",
+      "claim": "In the qualified SABER Shore lifetime, the single-word mask [4] starts the pinned row2 intro then loop; [0] releases that audible music toward ambient; [4] restarts the same intro/loop and final [0] releases it again.",
+      "limits": [
+        "One configured row/descriptor in one scene, not every music mask or global engine state.",
+        "Source/descriptor/scene held fixed; no independent Source/StartTick/Arguments-count semantic claim.",
+        "Release is observed over55-second zero windows. The authored45000ms stop-delay property is not established as the actual audible release timing."
+      ]
+    },
+    {
+      "case_id": "ENV.P08.Music.SABER.Identical4Retention.002",
+      "proposed_status": "verified-observational",
+      "claim": "The identical [4] packet arrives during A1; the pinned intro continues at its existing playback phase and reaches the loop rather than restarting at that update.",
+      "limits": [
+        "Scoped acoustic continuity plus actual wire equality, not a recovered audio-handle or universal same-mask policy."
+      ]
+    }
+  ],
+  "fixture": {
+    "account": "local-account",
+    "character": "titan-light8",
+    "character_key": "200000000ef35ec8",
+    "level": 40,
+    "stored_light": 8,
+    "setup": "Disclosed unearned access offers222/223/248=3 plus owned incomplete kind39069 quest/objectivec1527dc3 at zero; no completion or checkpoint changes.",
+    "source_db_sha256": "d366bdb5d095d19fdff525a3aeb13d881a325df3a498d3a371a79670e65d3315",
+    "prepared_db_sha256": "ee9690d80a35e45b4ce3dd6bfac63263495e8cd50274ec1313e6788dcf9cd8ad",
+    "independent_diff": "All old items/talents/equipment/character/rewards/runtime/checkpoints preserved. Allocation counters advanced, one quest/reference added;20 old reference timestamps refreshed with all semantic columns equal. IntegrityOK/FK0.",
+    "runtime_qualifier": "Owned stopped continuation with prior unrelated runtime/award/Crota rows retained; no clean-runtime claim."
+  },
+  "binding": {
+    "session_id": "activity-830ab144-051c-499d-8598-4173239893cc",
+    "activity": "fallen-saber-5572fdb800b28e9fb019ceb819ccaaef",
+    "generation": 1,
+    "occurrence": 1,
+    "epoch": 0,
+    "current": {
+      "Ordinal": 88,
+      "Hash": 2166136261,
+      "Index": 88,
+      "Kind": 1,
+      "Mode": 0
+    },
+    "character_key": "200000000ef35ec8"
+  },
+  "controls": {
+    "registry": "43d0e587",
+    "family": 11,
+    "index": 45,
+    "name": "music",
+    "schema": "80803116",
+    "word_count": 1,
+    "measured_masks": [
+      4,
+      4,
+      0,
+      4,
+      0
+    ],
+    "before_measurement": "Ordinary mask1; disclosed setup zero then55s release; actual guarded jump/settle before measurement.",
+    "held": [
+      "Exact session/character/current/generation/occurrence/epoch",
+      "Cue descriptor80cc2eb8 and bank80cc2eb9",
+      "No mission travel, Ghost interaction, player attack, assist or progression during measured block",
+      "Cubeb/privateUnixPulse null sink48k stereo; MasterVolume100; profile preferences held"
+    ],
+    "publisher": "Existing approved cinematic-v5 typed writer; no new server build, production patch, global audio-state write or waveform playback.",
+    "server_sha256": "b742a082ef237b651ba70f407040b03b0f84c484802cdeecd93bdbda932567ac"
+  },
+  "native": {
+    "trace_sha256": "f320c1c440d4515ef09b30c32ca59c2f8b4f676dcc4e744f1bcdacf70361046e",
+    "total_target_records": 10,
+    "measured_and_setup": [
+      [
+        "setup-zero",
+        521,
+        814,
+        0
+      ],
+      [
+        "A1-mask4",
+        661,
+        1415,
+        4
+      ],
+      [
+        "A1-identical4",
+        686,
+        1524,
+        4
+      ],
+      [
+        "B-zero",
+        723,
+        1683,
+        0
+      ],
+      [
+        "A2-mask4",
+        845,
+        2244,
+        4
+      ],
+      [
+        "cleanup-zero",
+        905,
+        2504,
+        0
+      ]
+    ],
+    "tuple_columns": [
+      "case_suffix",
+      "original_frame_order",
+      "S05_sequence",
+      "decoded_Arguments_word"
+    ],
+    "record_bits": 36,
+    "original_wire_required": true,
+    "no_unexpected_producer_overwrite": true
+  },
+  "audio": {
+    "original_av_seconds": 175,
+    "original_A1_wav_seconds": 26.996271,
+    "sample_rate": 48000,
+    "channels": 2,
+    "PCM_check": "Original A1[i+600] equals AV-derived PCM[i] exactly for1295221 stereo frames; no rounding difference.",
+    "analysis": "Stereo mean, resample_poly16k, fourth-order causal Butterworth300..3500Hz, normalized waveform correlation with cumulative energy.",
+    "intro_reference_sha256": "47e2ce225d52ec16848f8a9e116ed48198306fa531663c8de8ea73224a5104aa",
+    "loop_reference_sha256": "c1770796a037d78dd7442c1a188cf8fdff5328a9185ef1e9c2707f2486a3f234",
+    "matches": {
+      "A1": {
+        "intro5": {
+          "seconds": 6.9875625,
+          "rho": 0.927974650399615
+        },
+        "intro10": {
+          "seconds": 11.9875625,
+          "rho": 0.9563688962827471
+        },
+        "intro15": {
+          "seconds": 16.9875625,
+          "rho": 0.9764964235915541
+        },
+        "loop0": {
+          "seconds": 21.9875625,
+          "rho": 0.9936274844149949
+        },
+        "loop5": {
+          "seconds": 26.9875625,
+          "rho": 0.9902647042535629
+        }
+      },
+      "A2": {
+        "intro5": {
+          "seconds": 89.952875,
+          "rho": 0.9312935130803802
+        },
+        "intro10": {
+          "seconds": 94.952875,
+          "rho": 0.9117713950738875
+        },
+        "intro15": {
+          "seconds": 99.952875,
+          "rho": 0.95861195522977
+        },
+        "loop0": {
+          "seconds": 104.952875,
+          "rho": 0.9479187517735761
+        },
+        "loop5": {
+          "seconds": 109.952875,
+          "rho": 0.9737666170797749
+        }
+      }
+    },
+    "release": "At the predicted ongoing loop phase, fitted source gain falls from~.40 to.343,.197,.066 then near0 in A1; A2 falls from~.40 to.343,.225,.079 then near0. Ambient remains. Full55s zero tails preserved.",
+    "timing_limit": "AV times are sample-relative. Native receipt minus recorder-Popen time is only an approximate cross-clock join; no exact packet-to-audio latency or universal fade duration."
+  },
+  "visual_limits": [
+    "Original175s full-frame AV and independent screenshots retain the same Shore view.",
+    "Existing texture corruption/pink sky predates treatment and is not attributed to F11.",
+    "LevelUp tutorial overlay held; no subtitle/line/HUD/color claim. Distant ambient actors/audio remain."
+  ],
+  "cleanup": {
+    "runtime_server_pulse_stopped": true,
+    "profile_config_rpcn_bytes_unchanged": true,
+    "server_launcher_restored": true,
+    "source_db_unchanged": true,
+    "final_mask": 0,
+    "journal_prefix_bytes": 220295,
+    "journal_prefix_sha256": "43b8a53ac0f67840742f0743037de4dd9bdfb3678ef44167fdb5abb31d2a6d64",
+    "journal_prefix_unchanged": true,
+    "suffix_bytes": 69797,
+    "suffix_sha256": "1e8bd806b42b16c1d81614f4eda437062726faa95702b6d5ab274a25b3f6cea8"
+  },
+  "paths": {
+    "remote_base": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002",
+    "plan": "environment/p08-f11-music-plan-002.json",
+    "preflight": "environment/p08-f11-preflight-002.json",
+    "native": "server/native-f11-joins-002.json",
+    "audio": "client/music-audio-analysis-002.json",
+    "release_fit": "client/music-release-fit-002.json",
+    "closed": "setup/closed-receipt.json"
+  }
+}

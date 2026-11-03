@@ -1,0 +1,268 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net"
+	"os"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+type statsSource054Conn struct {
+	net.Conn
+	mu       sync.Mutex
+	key      []byte
+	nonce    []byte
+	failNext bool
+	failed   int
+	writes   int
+	bytes    int
+	rows     []map[string]any
+}
+
+func (c *statsSource054Conn) SetWriteDeadline(time.Time) error { return nil }
+
+func (c *statsSource054Conn) Write(data []byte) (int, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.failNext {
+		c.failNext = false
+		c.failed++
+		return len(data) / 2, io.ErrClosedPipe
+	}
+	reader := bytes.NewReader(data)
+	for reader.Len() != 0 {
+		frame, err := ReadFrame(reader, defaultMaxBody)
+		if err != nil {
+			return 0, err
+		}
+		plain, err := bapwire.OpenClientFrame(c.key, c.nonce,
+			frame.Body[:bapGCMTagSize], frame.Body[bapGCMTagSize:])
+		if err != nil {
+			return 0, err
+		}
+		message, err := ParsePlaintext(plain)
+		if err != nil {
+			return 0, err
+		}
+		if message.ID == MsgSelectedAccountResp {
+			row, err := ParseSelectedAccountResponse(message.Payload)
+			if err != nil {
+				return 0, err
+			}
+			if row.RowKind == SASensorAuthUpdate {
+				c.rows = append(c.rows, map[string]any{
+					"context": message.Context, "body_hex": hex.EncodeToString(row.Body),
+					"transport_sha256": fmt.Sprintf("%x", sha256.Sum256(data)),
+					"transport_bytes":  len(data),
+				})
+			}
+		}
+	}
+	c.writes++
+	c.bytes += len(data)
+	return len(data), nil
+}
+
+func TestMissionStatsSource054(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 90*time.Second)
+	defer cancel()
+	fixturePath, outputPath := os.Getenv("MISSION_STATS_FIXTURE"), os.Getenv("MISSION_STATS_OUTPUT")
+	if fixturePath == "" || outputPath == "" {
+		t.Fatal("explicit fixture and output paths required")
+	}
+	data, err := os.ReadFile(fixturePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixture struct {
+		Rows []struct {
+			Frame int    `json:"frame"`
+			Kind  string `json:"expected_kind"`
+			Body  string `json:"incident_body_hex"`
+			Hash  string `json:"incident_body_sha256"`
+		} `json:"rows"`
+	}
+	if err := json.Unmarshal(data, &fixture); err != nil || len(fixture.Rows) != 65 {
+		t.Fatal("exact original Warmind incident cohort required", err)
+	}
+	firstBody, err := hex.DecodeString(fixture.Rows[0].Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	firstIncident, err := DecodeStoryIncident(firstBody)
+	if err != nil {
+		t.Fatal(err)
+	}
+	firstCombat, err := DecodeCombatIncident(firstIncident)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := firstCombat.Context.Header.Subject
+	main := newPeerPublicationSession(t, NewRegistry(), nil, "stats-source054")
+	_, character, err := main.accountProjectionState(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := main.server.Store.DB().ExecContext(ctx,
+		"UPDATE characters SET runtime_key_hex=? WHERE id=?", fmt.Sprintf("%016x", key), character.ID); err != nil {
+		t.Fatal(err)
+	}
+	_, _ = main.resourceActivity.selectActivity(warmindActivity)
+	if err := main.selectMissionInstance(ctx, true, 1, warmindActivity); err != nil {
+		t.Fatal(err)
+	}
+	activity := main.missionInstance()
+	primary, _ := admitGeneratedMissionForTest(t, main, "stats-source054-primary", warmindActivity)
+	if err := primary.attachGeneratedMission("warmind"); err != nil {
+		t.Fatal(err)
+	}
+	// The offline fixture supplies admission/readiness, not an actual native
+	// gameplay life or earned mission completion. Incident bodies stay original.
+	primary.selectedCore.Published = true
+	primary.selectedCore.ClientSceneInitialized = true
+	primary.selectedCore.Story.Started = true
+	var writers sync.WaitGroup
+	connections := map[*Session]*statsSource054Conn{}
+	for _, session := range []*Session{main, primary} {
+		session.lifetime = ctx
+		session.outbound = make(chan outboundBatch, 64)
+		session.crypto = newSessionCryptoFromPlaintext(sessionPlaintext())
+		session.cryptoReady = true
+		connection := &statsSource054Conn{key: session.crypto.key, nonce: session.crypto.txNonce}
+		session.conn = connection
+		connections[session] = connection
+		writers.Add(1)
+		go func(session *Session) {
+			defer writers.Done()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case batch := <-session.outbound:
+					err := session.writeMessages(batch.messages)
+					if batch.done != nil {
+						batch.done <- err
+					}
+				}
+			}
+		}(session)
+	}
+	t.Cleanup(func() { activity.checkpoint.cancel(); cancel(); writers.Wait() })
+	var timeline []map[string]any
+	readStats := func() missionStats {
+		encoded, err := json.Marshal(activity.game.Snapshot().State["stats"])
+		if err != nil {
+			t.Fatal(err)
+		}
+		var stats missionStats
+		if err := json.Unmarshal(encoded, &stats); err != nil {
+			t.Fatal(err)
+		}
+		return stats
+	}
+	input := func(index int) error {
+		row := fixture.Rows[index]
+		body, err := hex.DecodeString(row.Body)
+		if err != nil || fmt.Sprintf("%x", sha256.Sum256(body)) != row.Hash {
+			t.Fatal("original incident body changed", row.Frame, err)
+		}
+		activity.mu.Lock()
+		defer activity.mu.Unlock()
+		return activity.missionCombatInput(ctx, primary,
+			NewSelectedAccountRequest(primary.serviceToken, SAIncident, body, 0))
+	}
+	connections[primary].failNext = true
+	if err := input(0); err == nil || len(activity.game.Snapshot().Pending) == 0 {
+		t.Fatal("partial first publication must retain durable pending output", err)
+	}
+	failedStats := readStats()
+	if failedStats.Deaths != 1 || failedStats.Kills != 0 {
+		t.Fatal("first original is an owned death", failedStats)
+	}
+	if err := activity.drain(ctx); err != nil || len(activity.game.Snapshot().Pending) != 0 || readStats() != failedStats {
+		t.Fatal("whole-write retry must drain without adding a death", err)
+	}
+	for index := range fixture.Rows {
+		if err := input(index); err != nil {
+			t.Fatal("actual mission input/projector/writer", fixture.Rows[index].Frame, err)
+		}
+		snapshot := activity.game.Snapshot()
+		timeline = append(timeline, map[string]any{"frame": fixture.Rows[index].Frame,
+			"stats": readStats(), "revision": snapshot.Revision, "pending": len(snapshot.Pending)})
+	}
+	want := missionStats{Kills: 63, Precision: 6, Deaths: 2, Primary: 27}
+	if stats := readStats(); stats != want {
+		t.Fatal("independent hardware totals differ", stats, want)
+	}
+	revision := activity.game.Snapshot().Revision
+	for index := range fixture.Rows {
+		if err := input(index); err != nil {
+			t.Fatal("duplicate input", err)
+		}
+	}
+	if activity.game.Snapshot().Revision != revision || readStats() != want {
+		t.Fatal("same-admission replay changed statistics")
+	}
+	definition, ok := activity.policy.gameDefinition()
+	if !ok {
+		t.Fatal("ordinary Warmind runtime definition absent")
+	}
+	definition.ActivityHash = warmindActivity.ActivityHash
+	reopened, err := game.OpenDefinition(ctx, activity.id, activity.owner, definition, main.server.Store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	activity.game = reopened
+	for index := range fixture.Rows {
+		if err := input(index); err != nil {
+			t.Fatal("reopened duplicate input", err)
+		}
+	}
+	if activity.game.Snapshot().Revision != revision || readStats() != want || len(activity.game.Snapshot().Pending) != 0 {
+		t.Fatal("durable receipts/reopen changed totals or left output pending")
+	}
+	journal, err := main.server.Store.DB().QueryContext(ctx,
+		"SELECT revision,event_json FROM game_events WHERE instance_id=? ORDER BY revision", activity.id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var events []map[string]any
+	for journal.Next() {
+		var revision int
+		var body string
+		if err := journal.Scan(&revision, &body); err != nil {
+			t.Fatal(err)
+		}
+		events = append(events, map[string]any{"revision": revision, "event": json.RawMessage(body)})
+	}
+	if err := journal.Close(); err != nil {
+		t.Fatal(err)
+	}
+	connection := connections[primary]
+	connection.mu.Lock()
+	defer connection.mu.Unlock()
+	result := map[string]any{"fixture_sha256": fmt.Sprintf("%x", sha256.Sum256(data)),
+		"character_key": fmt.Sprintf("%016x", key), "timeline": timeline, "journal": events,
+		"final_stats": want, "final_revision": revision, "pending": 0,
+		"partial_write_failures": connection.failed, "whole_transport_writes": connection.writes,
+		"whole_transport_bytes": connection.bytes, "written_sensor_updates": connection.rows,
+		"same_admission_duplicates_idempotent": true, "reopen_duplicates_idempotent": true}
+	encoded, err := json.MarshalIndent(result, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(outputPath, append(encoded, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

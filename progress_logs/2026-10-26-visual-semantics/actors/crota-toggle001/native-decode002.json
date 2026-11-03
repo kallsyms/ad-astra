@@ -1,0 +1,198 @@
+{
+  "status": "three_real_ordinary_producer_records_fully_match_pristine_native_toggle_body",
+  "scope": "Offline source/adapter qualification only; no queued live receipt or visual acceptance. Revision advances are required command-execution covariates.",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "records_input_sha256": "0468baf629f5796c77a6f6abf0675f5c4d233c688ca74e4fbd555360d9de3559",
+  "records": [
+    {
+      "phase": "A-source",
+      "bits": 128,
+      "payload_sha256": "934985d271e5ae89c1602a7f423223016d0781353fa7744d789ef60561007236",
+      "generation": 1,
+      "outer_enabled": true,
+      "commands_revision": 1,
+      "cursor": 0,
+      "count": 1,
+      "key_schema": "8080079f",
+      "value_schema": "808007b3",
+      "native_key_body": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 386070397
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": 1
+        }
+      ],
+      "native_value_body": [],
+      "complete_actor": {
+        "authority_reset": false,
+        "authority_present": true,
+        "authority": {
+          "generation": 1,
+          "unknown_04": 0,
+          "unknown_05": 0,
+          "enabled": true,
+          "commands": {
+            "revision": 1,
+            "starting_cursor": 0,
+            "entries": [
+              {
+                "key_schema": "8080079f",
+                "value_schema": "808007b3",
+                "fields": {
+                  "unknown_00": 386070397,
+                  "unknown_04": true
+                },
+                "value_code": null
+              }
+            ]
+          }
+        },
+        "sensed_present": false
+      },
+      "zero_padding_bits": 0
+    },
+    {
+      "phase": "B-false",
+      "bits": 97,
+      "payload_sha256": "383dc87a78ac3e141df4c4447ee1a5191dc34fd438665f70211c203ab310720b",
+      "generation": null,
+      "outer_enabled": true,
+      "commands_revision": 2,
+      "cursor": 0,
+      "count": 1,
+      "key_schema": "8080079f",
+      "value_schema": "808007b3",
+      "native_key_body": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 386070397
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": 0
+        }
+      ],
+      "native_value_body": [],
+      "complete_actor": {
+        "authority_reset": false,
+        "authority_present": true,
+        "authority": {
+          "unknown_04": 0,
+          "unknown_05": 0,
+          "enabled": true,
+          "commands": {
+            "revision": 2,
+            "starting_cursor": 0,
+            "entries": [
+              {
+                "key_schema": "8080079f",
+                "value_schema": "808007b3",
+                "fields": {
+                  "unknown_00": 386070397,
+                  "unknown_04": false
+                },
+                "value_code": null
+              }
+            ]
+          }
+        },
+        "sensed_present": false
+      },
+      "zero_padding_bits": 7
+    },
+    {
+      "phase": "A2-true",
+      "bits": 97,
+      "payload_sha256": "78f4e780a88c601497ff4de5c695611687ba86f5ba6b23ec6793c0b3de53808f",
+      "generation": null,
+      "outer_enabled": true,
+      "commands_revision": 3,
+      "cursor": 0,
+      "count": 1,
+      "key_schema": "8080079f",
+      "value_schema": "808007b3",
+      "native_key_body": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 386070397
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": 1
+        }
+      ],
+      "native_value_body": [],
+      "complete_actor": {
+        "authority_reset": false,
+        "authority_present": true,
+        "authority": {
+          "unknown_04": 0,
+          "unknown_05": 0,
+          "enabled": true,
+          "commands": {
+            "revision": 3,
+            "starting_cursor": 0,
+            "entries": [
+              {
+                "key_schema": "8080079f",
+                "value_schema": "808007b3",
+                "fields": {
+                  "unknown_00": 386070397,
+                  "unknown_04": true
+                },
+                "value_code": null
+              }
+            ]
+          }
+        },
+        "sensed_present": false
+      },
+      "zero_padding_bits": 7
+    }
+  ],
+  "native_body_layouts": {
+    "8080079f": {
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 9,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 2,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 4,
+          "bit_or_hash": 4,
+          "tag": 0
+        }
+      ]
+    },
+    "808007b3": {
+      "fields": []
+    }
+  },
+  "failure_preserved": "execution001.json/test001.stdout: test compared unserialized inactive backing slots across JSON. Successor002 verifies the complete native record while the existing retention behavior test independently protects inactive slots. No helper/production behavior was changed to make the test pass."
+}

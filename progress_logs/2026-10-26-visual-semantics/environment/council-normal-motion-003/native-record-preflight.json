@@ -1,0 +1,354 @@
+{
+  "passed": true,
+  "source_original_trace_sha256": "61f9522c09ba7f7c0469bcb0da5c3f920031cc5fcc97957882a86e1696a8c681",
+  "source_frame": 329,
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "versions": [
+    {
+      "label": "baseline",
+      "bits": 414,
+      "payload_hex": "60000000702393b8a01fffdc04013cd40000000c00000001fc0000040000000400000000000000040000000c00000001fc000000",
+      "native": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 2147483649
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": 1
+        },
+        {
+          "offset": "8",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2166136261
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "6",
+              "present": true,
+              "value": 32767
+            }
+          ]
+        },
+        {
+          "offset": "10",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "10",
+              "present": true,
+              "value": [
+                [
+                  {
+                    "offset": "40",
+                    "present": true,
+                    "value": {
+                      "selector_present": true,
+                      "handle": "8080279a",
+                      "fields": [
+                        {
+                          "offset": "0",
+                          "present": true,
+                          "value": 2147483649
+                        },
+                        {
+                          "offset": "4",
+                          "present": true,
+                          "value": 2147483648
+                        },
+                        {
+                          "offset": "8",
+                          "present": true,
+                          "value": 1065353216
+                        },
+                        {
+                          "offset": "c",
+                          "present": true,
+                          "value": 2147483648
+                        },
+                        {
+                          "offset": "10",
+                          "present": true,
+                          "value": 2147483648
+                        },
+                        {
+                          "offset": "14",
+                          "present": true,
+                          "value": 0
+                        },
+                        {
+                          "offset": "18",
+                          "present": true,
+                          "value": 2147483649
+                        },
+                        {
+                          "offset": "1c",
+                          "present": true,
+                          "value": 2147483648
+                        },
+                        {
+                          "offset": "20",
+                          "present": true,
+                          "value": 1065353216
+                        }
+                      ]
+                    }
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "normal-hide",
+      "bits": 414,
+      "payload_hex": "60000000702393b8a01fffdc04013cd40000000c00000001fc000004000000040000000000000004000000140000000000000000",
+      "native": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 2147483649
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": 1
+        },
+        {
+          "offset": "8",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2166136261
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "6",
+              "present": true,
+              "value": 32767
+            }
+          ]
+        },
+        {
+          "offset": "10",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "10",
+              "present": true,
+              "value": [
+                [
+                  {
+                    "offset": "40",
+                    "present": true,
+                    "value": {
+                      "selector_present": true,
+                      "handle": "8080279a",
+                      "fields": [
+                        {
+                          "offset": "0",
+                          "present": true,
+                          "value": 2147483649
+                        },
+                        {
+                          "offset": "4",
+                          "present": true,
+                          "value": 2147483648
+                        },
+                        {
+                          "offset": "8",
+                          "present": true,
+                          "value": 1065353216
+                        },
+                        {
+                          "offset": "c",
+                          "present": true,
+                          "value": 2147483648
+                        },
+                        {
+                          "offset": "10",
+                          "present": true,
+                          "value": 2147483648
+                        },
+                        {
+                          "offset": "14",
+                          "present": true,
+                          "value": 0
+                        },
+                        {
+                          "offset": "18",
+                          "present": true,
+                          "value": 2147483650
+                        },
+                        {
+                          "offset": "1c",
+                          "present": true,
+                          "value": 2147483648
+                        },
+                        {
+                          "offset": "20",
+                          "present": true,
+                          "value": 0
+                        }
+                      ]
+                    }
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "sole_deltas": [
+        "/3/value/1/value/0/0/value/fields/6/value",
+        "/3/value/1/value/0/0/value/fields/8/value"
+      ]
+    },
+    {
+      "label": "normal-show",
+      "bits": 414,
+      "payload_hex": "60000000702393b8a01fffdc04013cd40000000c00000001fc0000040000000400000000000000040000001c00000001fc000000",
+      "native": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 2147483649
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": 1
+        },
+        {
+          "offset": "8",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2166136261
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "6",
+              "present": true,
+              "value": 32767
+            }
+          ]
+        },
+        {
+          "offset": "10",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "10",
+              "present": true,
+              "value": [
+                [
+                  {
+                    "offset": "40",
+                    "present": true,
+                    "value": {
+                      "selector_present": true,
+                      "handle": "8080279a",
+                      "fields": [
+                        {
+                          "offset": "0",
+                          "present": true,
+                          "value": 2147483649
+                        },
+                        {
+                          "offset": "4",
+                          "present": true,
+                          "value": 2147483648
+                        },
+                        {
+                          "offset": "8",
+                          "present": true,
+                          "value": 1065353216
+                        },
+                        {
+                          "offset": "c",
+                          "present": true,
+                          "value": 2147483648
+                        },
+                        {
+                          "offset": "10",
+                          "present": true,
+                          "value": 2147483648
+                        },
+                        {
+                          "offset": "14",
+                          "present": true,
+                          "value": 0
+                        },
+                        {
+                          "offset": "18",
+                          "present": true,
+                          "value": 2147483651
+                        },
+                        {
+                          "offset": "1c",
+                          "present": true,
+                          "value": 2147483648
+                        },
+                        {
+                          "offset": "20",
+                          "present": true,
+                          "value": 1065353216
+                        }
+                      ]
+                    }
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "sole_deltas": [
+        "/3/value/1/value/0/0/value/fields/6/value",
+        "/3/value/1/value/0/0/value/fields/8/value"
+      ]
+    }
+  ],
+  "field7_held_raw": "80000000",
+  "scope": "Independent pristine-native decoding of fixed full414bit test records. Actual new writer/wire must still be joined in runtime."
+}

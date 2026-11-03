@@ -1,0 +1,55 @@
+--- runtime-stage024
++++ runtime-stage027
+@@ -10,7 +10,7 @@
+ 
+ BASE = Path('/home/nickgregory/d1-visual-semantics-20261026/environment/nvidia-cold013')
+ PARENT = Path('/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/trial-001')
+-ROOT = PARENT / 'cinematic203-runtime024'
++ROOT = PARENT / 'cinematic203-runtime027'
+ CLIENT = 'd1-visual-semantics-environment-cold013-client'
+ SERVER = 'd1-visual-semantics-environment-cold013-server'
+ 
+@@ -39,9 +39,9 @@
+ master = BASE / 'server/hero-return-earned023-master.sqlite'
+ current = PARENT / 'cinematic203-earned023/current-master023.sqlite'
+ assert sha(current) == '29d61aaef835971bb0a0824c8574ac90a7ee420fcceaf47306efa860cc178cad'
+-assert not master.exists()
+-shutil.copyfile(current, master)
+-master.chmod(0o600)
++# The exact closed master was staged for024 and retained unchanged.
++# Reuse it after hashing; never overwrite the earned fixture.
++assert master.is_file() and not master.is_symlink()
+ assert sha(master) == '29d61aaef835971bb0a0824c8574ac90a7ee420fcceaf47306efa860cc178cad'
+ assert not any(Path(str(master) + suffix).exists() for suffix in ('-wal', '-shm'))
+ binary = BASE / 'bin/d1-v2-server-environment-cinematic203-v019'
+@@ -57,7 +57,7 @@
+ assert text.count('Adapter: AMD Radeon Graphics (RADV GFX1201)') == 1
+ config.write_text(text.replace('Adapter: AMD Radeon Graphics (RADV GFX1201)', 'Adapter: NVIDIA GeForce RTX 2060 SUPER'))
+ assert sha(config) == '6d1e99c504eab697151ee9dde1b19778f76a2857cc81b16d707932d6217d1aca'
+-db = BASE / 'server/cinematic203-runtime024.sqlite'
++db = BASE / 'server/cinematic203-runtime027.sqlite'
+ assert not db.exists()
+ shutil.copyfile(master, db)
+ db.chmod(0o666)
+@@ -70,17 +70,17 @@
+     selected=connection.execute('select selected_character_id from accounts where id=?', ('generated-destination',)).fetchone()[0]
+     assert selected == 'generated-destination:titan-light8'
+     assert connection.execute('select runtime_key_hex,level,light from characters where id=?', (selected,)).fetchone() == ('2000000011f35ec8',40,300)
+-game = (BASE / 'setup/completed-013-start-game.sh').read_text().replace('personal-respawn-cold013-A2', 'cinematic203-runtime024')
++game = (BASE / 'setup/completed-013-start-game.sh').read_text().replace('personal-respawn-cold013-A2', 'cinematic203-runtime027')
+ server = (BASE / 'setup/completed-013-start-server.sh').read_text()
+-server = server.replace('personal-respawn-cold013-A2', 'cinematic203-runtime024')
+-server = server.replace('cold013-A2.sqlite', 'cinematic203-runtime024.sqlite')
++server = server.replace('personal-respawn-cold013-A2', 'cinematic203-runtime027')
++server = server.replace('cold013-A2.sqlite', 'cinematic203-runtime027.sqlite')
+ server = server.replace('d1-v2-server-environment-personal-respawn012', 'd1-v2-server-environment-cinematic203-v019')
+ binding=BASE / 'server/environment-cinematic203-bindings.json'
+ assert not binding.exists()
+ binding.write_text(json.dumps({'172.30.234.20':'generated-destination'})+'\n')
+ server=server.replace('serve -insecure-local-auth', 'serve -insecure-local-auth -local-account-bindings /run/server/environment-cinematic203-bindings.json')
+ assert server.count('-local-account-bindings') == 1
+-server = server.rstrip() + ' > /run/evidence/cinematic203-runtime024/server/stdout.log 2>&1\n'
++server = server.rstrip() + ' > /run/evidence/cinematic203-runtime027/server/stdout.log 2>&1\n'
+ for name, content in [('start-game.sh', game), ('start-server.sh', server)]:
+     (BASE / name).write_text(content)
+     subprocess.run(['bash', '-n', str(BASE / name)], check=True)

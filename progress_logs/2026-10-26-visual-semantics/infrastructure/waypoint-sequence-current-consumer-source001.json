@@ -1,0 +1,441 @@
+{
+  "id": "waypoint-sequence-current-consumer-source001",
+  "created_utc": "2026-10-31T22:38:39.088147+00:00",
+  "status": "source_contract_proposal_only_no_new_visual_acceptance",
+  "contracts": [
+    {
+      "canonical": "presentation::ObjectiveWaypoint.Source",
+      "source_id": "sym_0a957c9a5b9ff6d00d740c2f",
+      "owner_pointer": "presentation/inventory.json#/fields/19",
+      "source_contract_status_proposed": "qualified",
+      "classification_proposed": "supporting_derived_reference_current_F32_route",
+      "dynamic_status": null,
+      "role": "Child wire reference remains encoded, but normalF32 application unconditionally replaces each effective Source with parentUnknown04 before registration. Effective nonnullSource supplies recipient-bit eligibility; null uses current-map equality. It is not an independently retained child override in this route.",
+      "limit": "No ignored-wire visual trial, no no-effect/all-route claim, no parentUnknown04 rename or generic reference-domain promotion."
+    },
+    {
+      "canonical": "presentation::SequenceSensorState.Source",
+      "source_id": "sym_562cd7485e6c1c92514385b4",
+      "owner_pointer": "presentation/inventory.json#/fields/225",
+      "source_contract_status_proposed": "qualified",
+      "classification_proposed": "lane_with_qualified_spatial_source_contract",
+      "dynamic_status": null,
+      "role": "Native808029a1+18 is copied into retained+120; on activation a valid reference is passed to00211190 to populate the staged child transform before0013f068 creation.",
+      "remaining_visual_name_edge": "AcceptedP08 holdsSource null; actual nonnull/source-dependent child or spatial endpoint still required. Source-only contract is not a visual positive."
+    },
+    {
+      "canonical": "presentation::SequenceSensorState.Arguments",
+      "source_id": "sym_0a50d131f4c28d5958a30621",
+      "owner_pointer": "presentation/inventory.json#/fields/224",
+      "source_contract_status_proposed": "qualified",
+      "classification_proposed": "lane_with_qualified_authored_selection_mask_contract",
+      "dynamic_status": null,
+      "role": "Native808029a1+8 carries up to3words. Shared00c8ead4 filters each configured slot mask against authored predicate choices, finds the highest retained set bit through000cdf98 and records changes. F5 then supplies that choice's authored name/value pair to005f93f8 on the created child.",
+      "remaining_visual_name_edge": "AcceptedF5 P08 heldArguments empty; F11 Music145 is a different recipient. Need one authoredF5 argument slot/child-sensitive endpoint. Configured slots are read independently of incoming count; empty vector is not a proven stop/clear."
+    }
+  ],
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "typed_sequence_bridge": {
+    "global": "018f1ebc",
+    "class_object": "01bd43e8",
+    "registry": "01382f98",
+    "type": {
+      "schema": "808029a1",
+      "guid": "c6156883",
+      "parent": null,
+      "size": 32,
+      "flags": "04000000",
+      "name_token": "00000000",
+      "index_address": "010be3a0",
+      "descriptor_address": "011ed94c"
+    }
+  },
+  "wire_layout": {
+    "sequence": [
+      {
+        "index": 0,
+        "type_id": 5,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 2147483648,
+        "bit_width": 32,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 0,
+        "bit_or_hash": 0,
+        "tag": 0
+      },
+      {
+        "index": 1,
+        "type_id": 7,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 0,
+        "bit_width": 8,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 4,
+        "bit_or_hash": 4,
+        "tag": 0
+      },
+      {
+        "index": 2,
+        "type_id": 1,
+        "has_presence": false,
+        "nested_handle": 2155896053,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 8,
+        "bit_or_hash": 8,
+        "tag": 0
+      },
+      {
+        "index": 3,
+        "type_id": 1,
+        "has_presence": false,
+        "nested_handle": 2155873457,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 24,
+        "bit_or_hash": 24,
+        "tag": 0
+      }
+    ],
+    "waypoint_Source": {
+      "index": 2,
+      "type_id": 1,
+      "has_presence": false,
+      "nested_handle": 2155873457,
+      "aux0": 0,
+      "bit_width": 0,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 4,
+      "bit_or_hash": 4,
+      "tag": 0
+    }
+  },
+  "consumer_details": {
+    "waypoint": "003a6ca8..c0 writes parent+114/+118/+11a over child+4/+8/+a before0057a7d8.0057b5b8 calls0021785c, which resolves the reference and reads resource+8; it tests1<<nativePlayer+44 and writes candidate+425. Null references take the separate map-equality branch.",
+    "sequence_Source": "00c8e244 copies32bytes to receiver+108.00c8db60..90 reads authority+18/+1c/+1e, checks00155f60 and calls00211190 with stagedChild+10.0013f068 then creates the child. This uses the reference transform API; legal-family and failed-lookup behavior is not globally expanded here.",
+    "sequence_Arguments": "00c8d840 supplies retained+110 to00c8ead4, with definition+58 and runtime selection state+138. Each configured group advances the input mask pointer by4 and retained state by8.000cdf98 scans high bits downward, not a population count.00c8d8b8..960 indexes the authored chosen12byte row and passes the pair to005f93f8. The shared helper does not merge Family5 and Family11 visible acceptance."
+  },
+  "raw_spans": [
+    {
+      "start": "003a6ca8",
+      "stop_exclusive": "003a6cd4",
+      "role": "replace_all_effective_child_sources_before_registration",
+      "raw_hex": "807d0114907b0154887d0118987b0158a07d011a93210034b07b015ac03f0054d03b0188e8610030481d3b09",
+      "sha256": "9f5915a30dd04168e39f24b209a356044de70e5920be5c11ba79a5657eea3048"
+    },
+    {
+      "start": "0057b580",
+      "stop_exclusive": "0057b608",
+      "role": "source_bit_eligibility_or_null_map_equality",
+      "raw_hex": "335b0004889b00007c84077478851f247ca428147c8428147c632014786400206343000088840019989e04244bbda9b52c03000041820028634300004bc9c2a17f84c8307c6320387c6300345479dffe6b3900019b3e042548000030334100704bbcff8160640000634300004bbd270980610070809b000c7c6418107c7900345739dffe9b3e0425",
+      "sha256": "3a996c41a09ea994340832c011040a1932dd3e67c37957cdd9a9a41b4991627b"
+    },
+    {
+      "start": "0021785c",
+      "stop_exclusive": "002178f8",
+      "role": "resolved_resource_word8_to_recipient_bitset",
+      "raw_hex": "7c0802a648b811c5f821ff71f80100a03be00000308100704bff8e4d2c030000418200703c600189808100707c856e70548404fe54a674be80636d5060c603ff7cc528388063000054a530327c63281480a100747863002080c300307c8431d680c30010806300347c8620147886002080c600087cc318387c6320107c832814788400202c0400004182000883e4000863e300003821009048b81194",
+      "sha256": "a7547829f329ac7d5f68de795ec733613df14e0a83a6f1ada223f5079b663450"
+    },
+    {
+      "start": "00c8e174",
+      "stop_exclusive": "00c8e19c",
+      "role": "typed_sequence_authority_lookup",
+      "raw_hex": "3ca0018f80c40000607e0000808400043061007880a51ebc90c100789081007c808500004b384775",
+      "sha256": "a2faa4346f84e38a53431ce3b6c0b23bcf0cd68ee6faf3d9e9a4ed1a1337ca21"
+    },
+    {
+      "start": "00c8e238",
+      "stop_exclusive": "00c8e24c",
+      "role": "copy_complete32byte_authority_to_retained108",
+      "raw_hex": "33fe01086364000063e3000038a000204bd10139",
+      "sha256": "51ffe02fa0090b799f56c7ec1a70d8be34a46f1390e56b80cc4475e8328dedf2"
+    },
+    {
+      "start": "00c8db60",
+      "stop_exclusive": "00c8dbb0",
+      "role": "nonnull_source_to_staged_child_transform_then_creation",
+      "raw_hex": "809c00183061008490810084889c001c98810088a09c001eb081008a4b4c83e52c03000041820010309b0010306100844b5836013c60ffff636400006063ffff38c0ffff78650020306100744b4b14bd",
+      "sha256": "9dcf52b491aa23b0ef28d8ef616df25e3fd3dcdc77035fc521337624b57db71a"
+    },
+    {
+      "start": "00c8d83c",
+      "stop_exclusive": "00c8d868",
+      "role": "sequence_arguments_into_shared_selection_helper",
+      "raw_hex": "7d052014309b01107909002030bb0138812900087d2318387c6340107ee338147af700203077005848001271",
+      "sha256": "d3deb99aa7793106c51f15f9daa84475417abd543fe3c329cfb9eea3d7225ec8"
+    },
+    {
+      "start": "00c8eb60",
+      "stop_exclusive": "00c8ebec",
+      "role": "incoming_masks_filtered_against_authored_predicate_choices",
+      "raw_hex": "811200047d03c8382c030000418200287c753814806300047c63c8382c0300004082006c7f23c8f87d031838907200044800005c7c753814806300047c63c8382c03000041820048331800307b180020630300004b4c73ad2c03000041820024630300004bfffb452c03000041820020807200047c63cb789072000448000010807200047c63cb7890720004",
+      "sha256": "d1b29ed670acfbff3b74e8709e6ab7c2d75326b76037cb2288a782085bfa24e6"
+    },
+    {
+      "start": "00c8ebf8",
+      "stop_exclusive": "00c8ec4c",
+      "role": "highest_bit_selected_and_changed_group_bit_recorded",
+      "raw_hex": "3880002063c300004b43f399889400087c8407747c041800418200287fe42e7057e506fe987400085484103a7e2328307c8407b47cba202e7ca31b787c7a212e32f7000c32b500043294000833ff00014bfffec0",
+      "sha256": "75563cc9617715654e6a091da25d11aeeed87585f6246d2be207e0aa27e98c5b"
+    },
+    {
+      "start": "000cdf98",
+      "stop_exclusive": "000ce030",
+      "role": "highest_set_bit_search_first_word",
+      "raw_hex": "30e4001f38a0ffff7ce72e702c070000408100f878e61764548406fe7cc330142c04000078c8002060a600008108fffc4182000c208400207cc624307d08303838c000013880001f2c0800004182004c608900007cca48307d0a50382c0a0000418200102c090000408000184800002c3129ffff2c0900004080ffdc4800001c78e52ea47ca9281430a5ffe07ca507b42c05ffff40820074",
+      "sha256": "e84db41ff8d590ed76f0b178307387754d2aaad0eeb7239376930bc0f2d7d639"
+    },
+    {
+      "start": "00c8d8b8",
+      "stop_exclusive": "00c8d964",
+      "role": "selected_authored_hash_value_pair_to_existing_child",
+      "raw_hex": "8077005c889f01407c7718147c84077430a3005c7c63e0147cc5e0147ce4201478c60020787900207ca5e0147c84381480660018788417648339006c7c6518147c8320143061007c789a002063a40000835a00284bf6087d8061007c306300012c03000041820048807b012c809e000c30a10078546304fe7c6321d6809e000880de00247c641814308100747867002080e70008932100747ce63038934100787c661810786300204b96ba99",
+      "sha256": "c128981c12a50b79297287a4b382797553b55f90c0d47b38bd49a1c6f13ce545"
+    },
+    {
+      "start": "018f1ebc",
+      "stop_exclusive": "018f1ec0",
+      "role": "authority_class_global",
+      "raw_hex": "01bd43e8",
+      "sha256": "5065324dda0d3aac7eb549d60f4f32e2b8d69ad1b0059c98697f0033906213c1"
+    },
+    {
+      "start": "01382f98",
+      "stop_exclusive": "01382fa0",
+      "role": "class_GUID_pair",
+      "raw_hex": "01bd43e8c6156883",
+      "sha256": "b5806335d0e021bbb45ac23b3377caaed2d9bfbd5cbdf5c71c30373bc5486a9a"
+    },
+    {
+      "start": "010be3a0",
+      "stop_exclusive": "010be3a8",
+      "role": "independent_native_type_index",
+      "raw_hex": "0012f5ac000109a1",
+      "sha256": "93f8f468a4957c3acc9002edc89a9aef17ba42223509fb46abf25dd7d2f90efb"
+    },
+    {
+      "start": "011ed94c",
+      "stop_exclusive": "011ed964",
+      "role": "native_type_descriptor_prefix",
+      "raw_hex": "000000f4c615688300000000ffffffff0000002004000000",
+      "sha256": "39abf269673d3324e6155981d90da3a96e38cdcba0f0d7ba6ed58af96efdc1bb"
+    }
+  ],
+  "current_Go_pins": [
+    {
+      "path": "v2/internal/bap/player_objective_state.go",
+      "sha256": "64d34236a50d16365e0c2b14f4257c6501b2dd3b8757eaa18190542439468f63"
+    },
+    {
+      "path": "v2/internal/bap/sensor_commands.go",
+      "sha256": "5527e93308a6fc2b3228e3b2f44c54877e733ba843054ce5b69e4198579af54a"
+    },
+    {
+      "path": "v2/internal/bap/music_sensor_state.go",
+      "sha256": "fd68daf46854f9025e984bf60b8963d1ff0625f450106a7f7170fad351b6f40b"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "sha256": "014f663a6a2d3e6f1f0965d4bf148a318551d75416b3f442b94c1a7a6a1c71b2"
+    }
+  ],
+  "retained_inputs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P01-waypoint-ui-source002.json",
+      "sha256": "38fc744363e97b7613b0a8e24c05b68ae6b1989d32aa8c0f454efe4549621e0b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P01-source-overwrite-comment-provenance001.json",
+      "sha256": "dab2ed7ee9c414cb6614c7159d9e2e78a2256ab1da5a492324a6c12de0a5a4d8"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/p08-result-cases.json",
+      "sha256": "664d8db4c37c6d61126453857fd664cabded616f19dd5218fdb297b0fa5f6c88"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/p08-f11-root-accepted-cases-002.json",
+      "sha256": "f7dc81af6f16bfd37f2908efe20f42534ceb4b5bd1e0a6328d16f532a7aaa823"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/dark-within/audio-source-bundle.json.gz",
+      "sha256": "05b875bfdf287f5673f6cb079ab954f14ff4903510e4cecf76db041a007ee5e1"
+    }
+  ],
+  "finite_installed_recipes": [
+    {
+      "role": "one_meaningful_argument_slot",
+      "controller": "8bd80dbe:5:14",
+      "name": "seq_m_cue1",
+      "sequence_resource": "80cc0303",
+      "source_definition": {
+        "object_tag": "80cc3a4e",
+        "object_sha256": "e03084ea6c385e7167755fa4766b355751019c53e8f2d0747023faf1c7e649f3",
+        "config_tag": "80cc3a8f",
+        "config_sha256": "f07a3465348285a3b7af9780c59e7d5f5741c458f1f4ef47979263bdf098b53f",
+        "descriptor_offset": 404,
+        "component_class": "808026b9",
+        "placed_tag": "80cc3a6e",
+        "placement_map": -1,
+        "placement_phase_hash": "811c9dc5",
+        "placement_phase_names": [],
+        "sequence_definition": {
+          "component_base": 404,
+          "resource_field_offset": 68,
+          "resource_tag": "80cc0303",
+          "duration_field_offset": 72,
+          "duration": 0.0,
+          "mode_field_offset": 84,
+          "mode": 2,
+          "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+          "target_in_verified_cohort": false,
+          "target_class": null,
+          "target_sha256": null,
+          "resource_word": "80cc0303",
+          "reference_state": "tag_reference_outside_verified_cohort"
+        }
+      },
+      "parameter_tables": [
+        {
+          "catalog": "dark-within",
+          "key": "8bd80dbe",
+          "index": 14,
+          "name": "seq_m_cue1",
+          "resource": "80cc0303",
+          "config_tag": "80cc3a8f",
+          "config_sha256": "f07a3465348285a3b7af9780c59e7d5f5741c458f1f4ef47979263bdf098b53f",
+          "descriptor_offset": 404,
+          "parameters": [
+            {
+              "index": 0,
+              "offset": 560,
+              "name_hash": "a26a34dd",
+              "choices": [
+                {
+                  "index": 0,
+                  "mask_bit": 1,
+                  "offset": 592,
+                  "value_hash": "4c66e1f7",
+                  "predicate_reference": {
+                    "key": "8bd80dbe",
+                    "packed": "3a000016",
+                    "family": 58,
+                    "unknown_08": 0,
+                    "index": 22
+                  }
+                },
+                {
+                  "index": 1,
+                  "mask_bit": 2,
+                  "offset": 604,
+                  "value_hash": "419c2c76",
+                  "predicate_reference": {
+                    "key": "8bd80dbe",
+                    "packed": "3a000017",
+                    "family": 58,
+                    "unknown_08": 0,
+                    "index": 23
+                  }
+                },
+                {
+                  "index": 2,
+                  "mask_bit": 4,
+                  "offset": 616,
+                  "value_hash": "bed9fdf0",
+                  "predicate_reference": {
+                    "key": "8bd80dbe",
+                    "packed": "3a000018",
+                    "family": 58,
+                    "unknown_08": 0,
+                    "index": 24
+                  }
+                },
+                {
+                  "index": 3,
+                  "mask_bit": 8,
+                  "offset": 628,
+                  "value_hash": "bed9fdf1",
+                  "predicate_reference": {
+                    "key": "8bd80dbe",
+                    "packed": "3a000019",
+                    "family": 58,
+                    "unknown_08": 0,
+                    "index": 25
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "child": {
+        "component_resource": "80cc0304",
+        "runtime_schema": "8080079a",
+        "definition_schema": "80800610",
+        "audio_descriptor": "80cc0305",
+        "audio_identifier": "45d7e8f5"
+      },
+      "next_qualification": "InstalledF5 seq_m_cue1 has1authored slot: a26a34dd choices1/2/4/8 map to four value hashes and F58 predicates22..25. Verify actual selected child/eligible predicate and audible sensitive branch before any mask-only contrast; current producer uses7, no universal7meaning."
+    },
+    {
+      "role": "meaningful_spatial_source_candidate",
+      "controller": "41d61614:5:45",
+      "name": "seq_hive_wave_announce",
+      "sequence_resource": "80cc07af",
+      "source_definition": {
+        "object_tag": "80cb889a",
+        "object_sha256": "e33423a1082a83fdbe9f1d20a3929abb2722ecf7505f3944b491c3c1800d868a",
+        "config_tag": "80cb88e4",
+        "config_sha256": "398c6d48163ff50c04551820e36abccbae72452e843ca8bae5c292d717350c4b",
+        "descriptor_offset": 404,
+        "component_class": "808026b9",
+        "placed_tag": "80cb88a0",
+        "placement_map": -1,
+        "placement_phase_hash": "811c9dc5",
+        "placement_phase_names": [],
+        "sequence_definition": {
+          "component_base": 404,
+          "resource_field_offset": 68,
+          "resource_tag": "80cc07af",
+          "duration_field_offset": 72,
+          "duration": 0.0,
+          "mode_field_offset": 84,
+          "mode": 0,
+          "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+          "target_in_verified_cohort": false,
+          "target_class": null,
+          "target_sha256": null,
+          "resource_word": "80cc07af",
+          "reference_state": "tag_reference_outside_verified_cohort"
+        }
+      },
+      "parameter_tables": [],
+      "child": {
+        "component_resource": "80cc07b0",
+        "runtime_schema": "8080079a",
+        "definition_schema": "80800610",
+        "audio_descriptor": "809d99ce",
+        "audio_identifier": "445ab4f9"
+      },
+      "current_producer": "story_effect_commands.go seq_hive_wave_announce starts with emptyArguments and Source41d61614:44:104.",
+      "next_qualification": "Bind this exact F44 alias to its actual initialized transform and created audio child. The current sensor-authority catalog alone does not contain the alias104 transform. Do not invent a source or infer spatial effect from audible playback alone."
+    }
+  ],
+  "limits": [
+    "No new HUD/audio/Source/Arguments visual pass, source-only relationship and recipe qualification only.",
+    "P08 F5 emptyArguments/nullSource and immediate-stop inconclusive limits remain unchanged. F11 mask4 acoustic result is not copied toF5.",
+    "Waypoint final eligibility role does not prove user-supplied child overrides work or that every source reference/family maps to the same recipient domain.",
+    "No broad catalog scan, live native read/call/write, controller, emulator, newGo execution, production edit, inventory/ledger change or master build."
+  ],
+  "new_visual_experiments": 0
+}

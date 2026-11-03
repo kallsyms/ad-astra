@@ -1,0 +1,14 @@
+{
+  "created_utc": "2026-10-28T20:08:55.231260+00:00",
+  "cause": "Raw table selected_count0 differs from Store.SelectedItemReference read-model header62. The exact frozen source query projects character_inventory_state.next_item_order into this Go/JSON member.",
+  "source": "raw-kind-source/v2/internal/db/store.go:1266",
+  "raw_reference_SHA": "41c58ec5e2d1e66e4c3c0d7a084e4457d15619457283b1c02b254248c64beb60",
+  "projected_reference_SHA": "13277a888654ebcb6155b8505e3b9c4957b44bfef3e11602f48c55919c5c8d5e",
+  "rejected_case": "eq-item-raw-kind001-A",
+  "no_write_proof": "Rejected result isnull, branch returns before baseline allocation/resource sequence allocation/queue write. Corrected-A script additionally requires exactly the initial target publication.",
+  "corrected_unique_case": "eq-item-raw-kind001-A-reference-projection001",
+  "unchanged": "Serving binary/privateguard/DB/profile/session unchanged. No restart, guard weakening, counter mutation or semantic inference.",
+  "test_scope_correction": "SourceFixtureHashes verifies typed JSON for the raw source row; it did not qualify the Store getter projection. Failed initial A remains setup-only.",
+  "helper_before_sha256": "a12797d59b39dbf0cbfd9b81d82c390e915e332a23c53a9694419c2a9c989bd4",
+  "helper_after_sha256": "d4dd2955ab6a178e346265da5bb1407613f4704aec06e0f174b8a1e2d3ddfdc2"
+}

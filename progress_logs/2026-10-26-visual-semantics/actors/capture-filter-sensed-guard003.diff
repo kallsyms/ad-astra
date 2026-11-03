@@ -1,0 +1,32 @@
+--- private-public-capture-filter-helper002.go.txt
++++ private-public-capture-filter-helper003.go.txt
+@@ -133,7 +133,13 @@
+ 		players[name] = state
+ 		if player, ok := state.(missionPlayerState); ok && player.CharacterKey == core.PlayerCharacterKey {
+ 			owned = true
+-			players[name+":effective"] = core.currentMissionPlayer(key)
++			// Retained authority is held in full. The sensed overlay's combat
++			// adjustments/level/other outputs are not eligibility inputs here.
++			// Keep effective character, definition/readiness source and team.
++			effective := core.currentMissionPlayer(key)
++			players[name+":effective_eligibility"] = map[string]any{
++				"CharacterKey": effective.CharacterKey, "Core": effective.Core, "Team": effective.Team,
++			}
+ 		}
+ 	}
+ 	if !owned || core.PlayerCharacterKey == 0 {
+@@ -352,6 +358,14 @@
+ 		"generation": source.resourceJoinGeneration, "object_generation": state.Generation,
+ 		"current": baseline.Current, "epoch": baseline.Epoch, "before": json.RawMessage(before),
+ 		"original": baseline.Original, "native_latch_is_observed_separately": true}
++	if filterTrial {
++		team, bound := publicEventPlayerTeam(core)
++		if !bound {
++			return nil, fmt.Errorf("capture Filter lacks the unique published F12 team")
++		}
++		result["player_character_key"] = fmt.Sprintf("%016x", core.PlayerCharacterKey)
++		result["player_team"] = team
++	}
+ 	if request.Action == "capture" {
+ 		fixture.PublicCaptures[request.BaselineID] = baseline
+ 		completed = true

@@ -1,0 +1,48 @@
+{
+  "id": "remaining-consumer-prose073",
+  "status": "Prepared source/test patch; no generated inventory or master output written",
+  "files": [
+    {
+      "path": "infrastructure/build_remaining_native_consumers.py",
+      "bytes": 19985,
+      "sha256": "1cc07147d8bab14dff698edbdeb545bebbec3cf41e02df76253fb9a71414d4b1"
+    },
+    {
+      "path": "infrastructure/test_remaining_native_consumers.py",
+      "bytes": 2353,
+      "sha256": "57b97142acf54d3624a5d342ae19d334d88d0e04c5fa77074d3fc836d114012a"
+    }
+  ],
+  "patch": {
+    "path": "identity/remaining-consumer-prose073.diff",
+    "bytes": 8187,
+    "sha256": "df4c77d7130582ad222f7319cdbdf127c4cc9f598777a63507f39bdbb9bca25b"
+  },
+  "preview": {
+    "path": "identity/remaining-consumer-prose073-preview.txt",
+    "bytes": 2752,
+    "sha256": "872ed4093faf3fb01f179b8770c9e24eae561d9d7f138fc5da4ccbdb302c7f60"
+  },
+  "preview_inputs": [
+    {
+      "path": "inventory/master-cases.jsonl",
+      "bytes": 8488885,
+      "sha256": "b6322fa53798efc73f8cf40b7f32375bc88f5f0967669503c46fbb84210d1681"
+    },
+    {
+      "path": "inventory/remaining-native-consumers.json",
+      "bytes": 609592,
+      "sha256": "872ea1413d074a6ddb6e5603f9b951cc73ae194d8bedce66c9cdd0347886d6d0"
+    }
+  ],
+  "change": "Replace only the five hardcoded historical actionable lane paragraphs with current exact-case summaries. Use existing resolved rows/current master statuses and dynamic eligibility, retaining scoped positive reuse, explicit follow-ups, noneligible classifications and one applicable owner-prerequisite example per lane. A previously accepted case cannot keep supplying an obsolete pending prerequisite merely because its owner row category/prose has not caught up.",
+  "validation": {
+    "command": "python3 -m unittest test_remaining_native_consumers",
+    "cwd": "progress_logs/2026-10-26-visual-semantics/infrastructure",
+    "tests": 1,
+    "result": "PASS",
+    "regression": "Change the exact Dye case from inconclusive to current reviewed-causal: pending count/prerequisite disappear, scoped causal reuse appears, explicit follow-up remains and the source allocator stays noneligible. Both input rows and case records remain unchanged."
+  },
+  "held": "All main case/source resolution, overrides before category counts, table/JSON assembly, accepted-scope text and native-export tail are byte-identical outside replacing those five paragraphs/calling the new formatter. No ledger/status/sourceID/owner edit or broad classification. No generator main, index README/Markdown/JSON or master regeneration executed. Root retains final batch generation and preservation of363/369/373/375/377 checkpoint overlays.",
+  "current_preview": "Identity5, Equipment1, Actors53, Presentation11 and Environment10 eligible unresolved linked cases. Exact reviewed C/O scopes are separately counted; this index subset is not a completion denominator or new trial list."
+}

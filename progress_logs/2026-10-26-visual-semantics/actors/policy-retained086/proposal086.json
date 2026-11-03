@@ -1,0 +1,83 @@
+{
+  "id": "patrol-scan-duration-retained086",
+  "case_id": "actors::source.policy.patrol_scan_duration",
+  "source_id": "sym_c97cd9275ac26c76c0012d73",
+  "proposed_grade": "observed",
+  "proposed_meaning": "Local ten-second analysis policy after one owned normal Verbal Space Program Ghost interaction; native completion/HUD/reward observed, not recovered retail scheduling.",
+  "pins": [
+    {
+      "path": "captures/rpcs3/analysis/20261005-patrol-diversity/native-c.json",
+      "bytes": 14266,
+      "sha256": "729c235976a6296ca5e7df3342b4d0313be894294c1a18815b94482924cb9cff"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/policy-retained086/scan-source-bridge086.json",
+      "bytes": 4450,
+      "sha256": "9de7653dd9294cb87d7e9cdeb7c3a1ef3f793a235cce0bc38f82b0eea57b23ed"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/policy-retained086/actual-native-c-patrol_scan.go.txt",
+      "bytes": 3900,
+      "sha256": "6368a9a773aa7d66325094a0f0301071944879f0d203e48ad1026b676a6c4d3b"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261005-patrol-diversity/verbal-space-program-complete.png",
+      "bytes": 771844,
+      "sha256": "14ca6e4192fc60f88fd56185de7ad5d02e005ff9b8b01370a7225eb1df07290c"
+    },
+    {
+      "path": "v2/internal/bap/patrol_scan.go",
+      "bytes": 3928,
+      "sha256": "c67cb0f190bd1535ed26ec13d4124946b5521fe450bfef14918247fd9345c1ae"
+    },
+    {
+      "path": "progress_logs/2026-10-05-patrol-diversity.md",
+      "bytes": 8823,
+      "sha256": "9c7e5bee54ad3689bd0283a0c77958ce5a822a9ab7e45f4e6d6219e950200476"
+    }
+  ],
+  "directly_viewed_original_image": "captures/rpcs3/analysis/20261005-patrol-diversity/verbal-space-program-complete.png",
+  "image_observed": "MISSION COMPLETE / VERBAL SPACE PROGRAM and +10 displayed.",
+  "native_run": {
+    "server_sha256": "4283718e353446e102ab655bd58aaab184807ce17334e45564e68916dd81e259",
+    "host": "a3950x",
+    "character": "generated-destination:titan-light8",
+    "activity": "cosmodrome-patrol",
+    "mission": "Verbal Space Program",
+    "assistance": {
+      "travel": "guarded measured player relocation",
+      "health": false,
+      "super": false,
+      "enemy_or_mission_writes": false
+    },
+    "start_frame": 661,
+    "completion_frame": 692,
+    "elapsed_seconds": 10.113121747970581,
+    "award": [
+      {
+        "instance_id": "cosmodrome-patrol-505cd82c49ecded01aace5b91f15fdbd",
+        "event_id": "patrol/4da5232f/complete",
+        "character_id": "generated-destination:titan-light8",
+        "receipt": {
+          "instance_id": "cosmodrome-patrol-505cd82c49ecded01aace5b91f15fdbd",
+          "event_id": "patrol/4da5232f/complete",
+          "account_id": "generated-destination",
+          "character_id": "generated-destination:titan-light8",
+          "progressions": [
+            {
+              "slot": 17,
+              "amount": 10
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "limits": [
+    "Actual completion publication is ~10.113s after native interaction; exact server ScanStartedAt sample is absent.",
+    "This is existing-run observational reuse, not a changed-duration counterfactual or all eight scan assignments.",
+    "Original full trace is not locally retained in this review; full old record extraction is retained in native-c, no new native-schema re-decode claimed.",
+    "No field-value counterfactual C, no GhostScan/F63 alias, no other duration policy or assignment scope.",
+    "No new runtime, tests, source or case-status changes in this review."
+  ]
+}

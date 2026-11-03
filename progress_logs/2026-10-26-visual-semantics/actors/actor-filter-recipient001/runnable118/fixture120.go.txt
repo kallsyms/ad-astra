@@ -1,0 +1,126 @@
+package main
+
+// Offline diagnostic access only. Use the normal checkpoint store policy on
+// an exclusive disposable clone; this is not earned gameplay or a reward.
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+const sourceHash = "48a3dc71bb3c684b38a9537a1b780f0769457aedf0ef303828e0a6ff26d8e903"
+const accountID = "generated-destination"
+const characterID = "generated-destination:titan-light8"
+const instanceID = "actor118-offline-council-checkpoint4"
+
+func must(err error) {
+	if err != nil {
+		panic(err)
+	}
+}
+
+func digest(path string) string {
+	data, err := os.ReadFile(path)
+	must(err)
+	value := sha256.Sum256(data)
+	return hex.EncodeToString(value[:])
+}
+
+func main() {
+	path := flag.String("db", "", "exclusive stopped diagnostic clone")
+	journal := flag.String("journal", "", "exclusive setup journal")
+	flag.Parse()
+	if filepath.Clean(*path) != "/dev/shm/d1-actor-fixture120/prepared120.sqlite" || *journal == "" || digest(*path) != sourceHash {
+		panic("exact unchanged private clone and new journal required")
+	}
+	file, err := os.OpenFile(*journal, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	must(err)
+	defer file.Close()
+	encoder := json.NewEncoder(file)
+	log := func(value any) { must(encoder.Encode(value)); must(file.Sync()) }
+	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+	defer cancel()
+	store, err := db.Open(ctx, *path, "none")
+	must(err)
+	defer store.Close()
+	account, err := store.CurrentAccount(ctx)
+	must(err)
+	if account.ID != accountID || account.SelectedCharacterID != characterID {
+		panic("selected source account/character differs")
+	}
+	scoped, err := store.WithAccount(ctx, accountID)
+	must(err)
+	character, err := scoped.Character(ctx, characterID)
+	must(err)
+	if character.RuntimeKeyHex != "2000000011f35ec8" || character.Level != 40 || character.Light != 300 || character.Power != 300 {
+		panic("source Titan identity/level/loadout aggregate differs")
+	}
+	flags, err := investment.CharacterUnlockFlags(character.ProgressionJSON)
+	must(err)
+	if investment.NativeHistoryFromLegacyProbe(flags[296]) != investment.HistoryTrue {
+		panic("Crota discovery is not already present; no unrelated unlock repair")
+	}
+	offers, err := scoped.AccountOffers(ctx)
+	must(err)
+	if len(offers) != investment.AccountOfferEntryCount || offers[222] != 3 {
+		panic("normal Crota offer is not already available")
+	}
+	// Separate ordinary schema migration from the diagnostic state mutation.
+	// VACUUM INTO is a consistent SQLite snapshot of this owned clone only.
+	_, err = store.DB().ExecContext(ctx, "VACUUM INTO '/dev/shm/d1-actor-fixture120/migrated-baseline120.sqlite'")
+	must(err)
+	previous, err := scoped.LoadGameState(ctx, instanceID)
+	must(err)
+	if previous != nil {
+		panic("diagnostic instance already exists")
+	}
+	log(map[string]any{"phase": "baseline", "source_sha256": sourceHash,
+		"account": accountID, "character": characterID, "runtime_character": character.RuntimeKeyHex,
+		"level": character.Level, "light": character.Light, "unearned_test_access": true})
+	state, err := json.Marshal(map[string]string{"owner": accountID + "/" + characterID, "activity": "crotas-end"})
+	must(err)
+	must(scoped.CommitGameState(ctx, instanceID, 0, state, []byte(`{"type":"unearned-actor118-checkpoint-fixture"}`)))
+	at := time.Now()
+	for index, mutation := range []db.CheckpointMutation{
+		{Operation: db.CheckpointAdmit, Ordinal: -1, LaunchStartedAtUnixNano: at.UnixNano()},
+		{Operation: db.CheckpointAdvance, Ordinal: 4},
+	} {
+		receipt, fresh, err := scoped.ApplyActivityAward(ctx, db.ActivityAward{InstanceID: instanceID,
+			EventID: fmt.Sprintf("ACTOR118-OFFLINE-CHECKPOINT-%d", index), AccountID: accountID,
+			CharacterID: characterID, CompletedAtUnixMilli: at.UnixMilli(), Checkpoint: &mutation})
+		must(err)
+		if !fresh || receipt.Checkpoint == nil || !receipt.Checkpoint.Applied || receipt.Checkpoint.Ordinal != mutation.Ordinal ||
+			len(receipt.Items) != 0 || len(receipt.CompletedHistory) != 0 || len(receipt.Progressions) != 0 {
+			panic("checkpoint-only diagnostic policy returned an unexpected award")
+		}
+		log(map[string]any{"phase": "checkpoint-policy", "receipt": receipt, "earned_progression": false})
+	}
+	var ordinal int
+	var period int64
+	must(store.DB().QueryRowContext(ctx, "SELECT ordinal,period_start FROM activity_checkpoints WHERE character_id=? AND activity='crotas-end'", characterID).Scan(&ordinal, &period))
+	if ordinal != 4 || period != db.DestinyWeeklyReset(at).Unix() {
+		panic("normal checkpoint4/current-week projection differs")
+	}
+	after, err := scoped.Character(ctx, characterID)
+	must(err)
+	if after.Level != character.Level || after.Light != character.Light || after.Power != character.Power || after.AppearanceJSON != character.AppearanceJSON {
+		panic("fixture changed held character/loadout/appearance")
+	}
+	var integrity string
+	must(store.DB().QueryRowContext(ctx, "PRAGMA integrity_check").Scan(&integrity))
+	if integrity != "ok" {
+		panic("fixture database integrity failed")
+	}
+	must(store.Close())
+	log(map[string]any{"phase": "closed", "checkpoint_ordinal": ordinal, "period_start": period,
+		"prepared_sha256": digest(*path), "earned_progression": false, "rewards": false})
+}

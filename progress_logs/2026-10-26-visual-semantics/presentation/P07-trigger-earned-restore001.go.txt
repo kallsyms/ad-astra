@@ -1,0 +1,385 @@
+package bap
+
+// Private exact-earned continuation. This file and its hook hunks never enter
+// shared production or the ordinary command-line surface.
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"os"
+	"reflect"
+	"sync"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+const earnedLastArrayID = "last-array-b778e17af9ddec7d8e5bbda9fc25e689"
+const earnedLastArrayOwner = "generated-destination/generated-destination:titan-light8"
+const earnedLastArraySnapshotSHA = "aa26a0c3bd3910e8c35c1091162f1d7b5451efecfc2e7f5441836333959bae5a"
+const earnedLastArrayOldScriptSHA = "018fd03efa0166b26f3bca057397c36d8f905305da35092dc9eb676a04c98137"
+const earnedLastArrayNewScriptSHA = "8201194c55c25f05b395122eaa1d9294ba1aca7d11d72ddefb4640adfe44ef58"
+const earnedLastArrayOldDefinitionSHA = "049e982c010a42289e0482957eb9b317ef89abc45a7ef29bf6b349f1cb74b6e6"
+const earnedLastArrayNewDefinitionSHA = "d44814bab2465cb655ef057dde34a8d5fe4a8305e7579c5bd809c1ce91d84968"
+
+var earnedLastArrayClaim struct {
+	sync.Mutex
+	main *Session
+}
+
+func earnedLastArrayEnabled() (bool, error) {
+	value := os.Getenv("D1_EARNED_LAST_ARRAY_RESTORE")
+	if value == "" {
+		return false, nil
+	}
+	if value != earnedLastArrayID {
+		return false, fmt.Errorf("private Last Array continuation requires its exact earned instance")
+	}
+	return true, nil
+}
+
+func earnedLastArrayOriginal(raw []byte) (game.Snapshot, error) {
+	var saved game.Snapshot
+	if fmt.Sprintf("%x", sha256.Sum256(raw)) != earnedLastArraySnapshotSHA {
+		return saved, fmt.Errorf("private Last Array original snapshot changed or absent")
+	}
+	if err := json.Unmarshal(raw, &saved); err != nil {
+		return saved, err
+	}
+	stats := map[string]any{"kills": float64(23), "deaths": float64(0), "precision": float64(4), "primary": float64(14)}
+	pickups := map[string]any{"2105114688": true, "2105114691": true, "1354288182": true}
+	if saved.ID != earnedLastArrayID || saved.Owner != earnedLastArrayOwner || saved.Activity != "last-array" ||
+		saved.ActivityHash != lastArraySelection.ActivityHash || saved.Revision != 1734 || len(saved.Pending) != 0 ||
+		saved.ScriptHash != earnedLastArrayOldScriptSHA || saved.DefinitionHash != earnedLastArrayOldDefinitionSHA ||
+		saved.State["phase"] != "finish" || saved.State["scene"] != "array" ||
+		saved.State["sceneEpoch"] != float64(6) || saved.State["observationEpoch"] != float64(1) ||
+		saved.State["ready"] != true || saved.State["recoveredGhosts"] != float64(3) ||
+		saved.State["wave"] != float64(3) || saved.State["stationCleared"] != true ||
+		saved.State["terminalComplete"] != true || saved.State["defenseComplete"] != true || saved.State["completed"] != false || saved.State["interrupted"] != false ||
+		!reflect.DeepEqual(saved.State["stats"], stats) || !reflect.DeepEqual(saved.State["ghostPickupSerials"], pickups) {
+		return saved, fmt.Errorf("private Last Array snapshot is not the exact earned incomplete finish prefix")
+	}
+	return saved, nil
+}
+
+func earnedLastArrayDefinition(ctx context.Context, mission game.Definition) error {
+	if mission.Activity != "last-array" || mission.ActivityHash != lastArraySelection.ActivityHash ||
+		fmt.Sprintf("%x", sha256.Sum256([]byte(mission.Source))) != earnedLastArrayNewScriptSHA {
+		return fmt.Errorf("private Last Array current policy mismatch")
+	}
+	probe, err := game.OpenDefinition(ctx, "private-last-array-authority", earnedLastArrayOwner, mission, nil)
+	if err != nil || probe.Snapshot().DefinitionHash != earnedLastArrayNewDefinitionSHA {
+		return fmt.Errorf("private Last Array current capabilities mismatch: %v", err)
+	}
+	return nil
+}
+
+func (s *Session) earnedLastArrayLaunchID(ctx context.Context, selection DirectorSelection, owner, ordinaryID string) (string, error) {
+	enabled, err := earnedLastArrayEnabled()
+	if err != nil || !enabled {
+		return ordinaryID, err
+	}
+	definition, known := activityDefinitions[selection]
+	if !known || definition.Kind != "last-array" {
+		return ordinaryID, nil
+	}
+	if selection != lastArraySelection || owner != earnedLastArrayOwner || s.server == nil ||
+		!s.server.RequireAuthentication || s.server.Store == nil || s.authenticatedAccountID != "generated-destination" {
+		return "", fmt.Errorf("private Last Array selection/authentication mismatch")
+	}
+	account, character, err := s.accountProjectionState(ctx)
+	if err != nil {
+		return "", err
+	}
+	if account.ID != "generated-destination" || character.ID != "generated-destination:titan-light8" ||
+		character.RuntimeKeyHex != "2000000011f35ec8" {
+		return "", fmt.Errorf("private Last Array character mismatch")
+	}
+	raw, err := s.server.Store.LoadGameState(ctx, earnedLastArrayID)
+	if err != nil {
+		return "", err
+	}
+	saved, err := earnedLastArrayOriginal(raw)
+	if err != nil {
+		return "", err
+	}
+	mission, ok := definition.gameDefinition()
+	if !ok {
+		return "", fmt.Errorf("private Last Array has no mission definition")
+	}
+	mission.ActivityHash = selection.ActivityHash
+	if err := earnedLastArrayDefinition(ctx, mission); err != nil {
+		return "", err
+	}
+	for _, id := range []string{"created", "opening-ready", "strike/pickup/2000000011f35ec8/ead551eb/35/6/da728072/7d798040", "strike/pickup/2000000011f35ec8/ead551eb/35/6/da728072/7d798043", "strike/pickup/2000000011f35ec8/ead551eb/35/6/da728072/50b8cc36", "strike/6/1/1/72/squad/sq_hive_assault_heavy03a/1/103", "strike/6/1/1/72/squad/sq_hive_assault_trooper03a/1/55", "strike/6/1/1/72/trigger/finish_approach/1354288194"} {
+		seen, err := s.server.Store.GameEventSeen(ctx, earnedLastArrayID, id, saved.Revision)
+		if err != nil || !seen {
+			return "", fmt.Errorf("private Last Array lacks original %s receipt: %v", id, err)
+		}
+	}
+	for _, check := range []struct {
+		table string
+		count int
+	}{{"game_events", 1734}, {"game_event_receipts", 1672}, {"activity_awards", 0},
+		{"activity_pending_rewards", 0}, {"activity_pending_stack_awards", 0}} {
+		var count int
+		if err := s.server.Store.DB().QueryRowContext(ctx, "SELECT count(*) FROM "+check.table+" WHERE instance_id=?", earnedLastArrayID).Scan(&count); err != nil || count != check.count {
+			return "", fmt.Errorf("private Last Array %s history mismatch: %v", check.table, err)
+		}
+	}
+	earnedLastArrayClaim.Lock()
+	defer earnedLastArrayClaim.Unlock()
+	if earnedLastArrayClaim.main != nil {
+		return "", fmt.Errorf("private Last Array launch already claimed")
+	}
+	earnedLastArrayClaim.main = s
+	return earnedLastArrayID, nil
+}
+
+// Only the exact old capability metadata is forwarded. Leave ScriptHash old so
+// ordinary Reload records script.reloaded with CAS. Earned state is unchanged.
+type earnedLastArrayMigrationStore struct{ game.Store }
+
+func (store earnedLastArrayMigrationStore) LoadGameState(ctx context.Context, id string) ([]byte, error) {
+	raw, err := store.Store.LoadGameState(ctx, id)
+	if err != nil || id != earnedLastArrayID {
+		return raw, err
+	}
+	saved, err := earnedLastArrayOriginal(raw)
+	if err != nil {
+		return nil, err
+	}
+	saved.DefinitionHash = earnedLastArrayNewDefinitionSHA
+	return json.Marshal(saved)
+}
+
+func earnedLastArrayStore(ctx context.Context, id, owner string, mission game.Definition, store game.Store) (game.Store, error) {
+	if id != earnedLastArrayID {
+		return store, nil
+	}
+	enabled, err := earnedLastArrayEnabled()
+	if err != nil || !enabled || owner != earnedLastArrayOwner || store == nil {
+		return nil, fmt.Errorf("private Last Array migration lacks exact owner/store/flag: %v", err)
+	}
+	if err := earnedLastArrayDefinition(ctx, mission); err != nil {
+		return nil, err
+	}
+	return earnedLastArrayMigrationStore{Store: store}, nil
+}
+
+func (s *Session) earnedLastArrayAdmission(selection DirectorSelection, definition *ActivityGlobalDefinition) (bool, missionStats, error) {
+	enabled, err := earnedLastArrayEnabled()
+	if err != nil || !enabled || selection != lastArraySelection || s.selectedAccountStreamRole() != SelectedAccountPrimaryStream {
+		return false, missionStats{}, err
+	}
+	main := s.associatedMain()
+	s.mu.Lock()
+	leased := s.resourceServiceOwned
+	s.mu.Unlock()
+	earnedLastArrayClaim.Lock()
+	claimed := main != nil && earnedLastArrayClaim.main == main
+	earnedLastArrayClaim.Unlock()
+	if !claimed || !leased || main.missionInstance() == nil {
+		return false, missionStats{}, fmt.Errorf("private Last Array admission lacks its authenticated saved launch")
+	}
+	a := main.missionInstance()
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.id != earnedLastArrayID || a.owner != earnedLastArrayOwner || a.selection != selection || a.retired || a.game == nil {
+		return false, missionStats{}, fmt.Errorf("private Last Array admission ownership mismatch")
+	}
+	var stats missionStats
+	raw, err := json.Marshal(a.game.Snapshot().State["stats"])
+	if err != nil {
+		return false, missionStats{}, err
+	}
+	if err := json.Unmarshal(raw, &stats); err != nil {
+		return false, missionStats{}, err
+	}
+	definition.InitialLoad = InitialActivityLoadIdle
+	// Exact resident Array player group, independently settled at row176.
+	definition.InitialInsertion, definition.InitialSpawnHash = 72, 0xfc3a2040
+	return true, stats, nil
+}
+
+func earnedLastArrayAdapter(adapter *missionAdapter) *missionAdapter {
+	copy := *adapter
+	var admission struct {
+		sync.Mutex
+		core *selectedAccountCore
+	}
+	copy.InitializeScene = func(core *selectedAccountCore, scene packageSceneDefinition) error {
+		if err := adapter.InitializeScene(core, scene); err != nil {
+			return err
+		}
+		if !core.earnedLastArrayRestore || core.earnedLastArrayInitialized || scene.MapBubble != 9 {
+			return nil
+		}
+		prepared := core.prepareMissionCommands()
+		commands, err := lastArrayObjective("finish")
+		if err != nil {
+			return err
+		}
+		commands = append(commands, lastArrayFinishTrigger(false))
+		for _, command := range commands {
+			key, err := command.sensorKey(core.Catalog)
+			if err != nil {
+				return err
+			}
+			if command.PlayerTokens != nil {
+				player := prepared.core.currentMissionPlayer(key)
+				player.ObjectTokens = append([]uint32(nil), (*command.PlayerTokens)...)
+				command.State = missionPlayerState{player}
+			}
+			if _, err := prepared.apply(key, command.State, command.Restart, core.MissionClock); err != nil {
+				return err
+			}
+		}
+		life := lastArrayLifetime(3)
+		life.Phase = ActivityLifetimeInitial
+		prepared.retain(core.lifetimeSensorKey(), life)
+		boardKey := core.scoreboardSensorKey()
+		board := prepared.core.admissionScoreboard(boardKey).(ActivityScoreboard)
+		if board.Players == nil || len(*board.Players) == 0 || (*board.Players)[0].CharacterKey == nil || *(*board.Players)[0].CharacterKey != core.Join.Identity.CharacterKey {
+			return fmt.Errorf("private Last Array scoreboard lacks freshly admitted player")
+		}
+		values, err := missionStatisticValues(core.earnedLastArrayStats, true)
+		if err != nil {
+			return err
+		}
+		players := append([]ActivityScoreboardPlayer(nil), (*board.Players)...)
+		players[0].Statistics = &values
+		board.Players = &players
+		prepared.retain(boardKey, board)
+		prepared.commit(core)
+		core.earnedLastArrayInitialized = true
+		return nil
+	}
+	copy.Project = func(ctx context.Context, a *activityInstance, command game.Command, state map[string]any) error {
+		if a.id != earnedLastArrayID {
+			return adapter.Project(ctx, a, command, state)
+		}
+		session := a.sockets[0]
+		if session == nil {
+			return errStoryStreamPending
+		}
+		session.mu.Lock()
+		core := session.selectedCore
+		admission.Lock()
+		live := !a.retired && !session.closed.Load() && core != nil && core.Story != nil && core.earnedLastArrayRestore
+		ready := live && admission.core == core
+		if live && !ready {
+			expected := int32(72)
+			if core.ResumedMission {
+				expected = core.ResumedScene
+			}
+			wire := session.restorationWire()
+			sensed, ok := core.Senses[core.primaryPlayerSensorKey()]
+			ready = core.Published && core.ClientSceneInitialized && !core.PeerWithdrawn &&
+				wire.current != nil && wire.current.Index == expected && wire.pendingScene == nil &&
+				(!wire.handoff || wire.purgeReceived) && core.Load.GoalPhase == 0 && !core.Publication.loadPending() &&
+				ok && sensed.PlayerState != nil && sensed.Sequence > 0 &&
+				sensed.PlayerState.Core.ContentOrdinal == expected>>3 && sensed.PlayerState.Core.Ready() && sensed.PlayerState.Core.Started()
+			if ready {
+				admission.core = core
+			}
+		}
+		admission.Unlock()
+		session.mu.Unlock()
+		if !ready {
+			return errStoryStreamPending
+		}
+		// Disclosed premeasurement suppression. The ordinary finish effect
+		// arms this trigger as soon as fresh Started arrives, and the initial
+		// spawn may already be inside its volume. Keep that exact authority
+		// false before any possible contact; do not fabricate/reject a report
+		// after completion. All other finish effects use the normal projector.
+		if command.Type == "encounter.activate" && command.Objective == "finish" {
+			commands, err := earnedLastArrayFinishBaseline(command, state)
+			if err != nil {
+				return err
+			}
+			return a.projectMissionPresentationCommands(ctx, command, state, commands, lastArraySpec().Scenes)
+		}
+		return adapter.Project(ctx, a, command, state)
+	}
+	return &copy
+}
+
+func earnedLastArrayFinishBaseline(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if state["phase"] != "finish" || state["recoveredGhosts"] != float64(3) || state["defenseComplete"] != true || state["completed"] != false {
+		return nil, fmt.Errorf("private finish suppression requires the earned incomplete prefix")
+	}
+	commands, err := lastArrayEffects(command, state)
+	if err != nil {
+		return nil, err
+	}
+	found := 0
+	for index := range commands {
+		key, err := commands[index].sensorKey("last-array")
+		if err != nil {
+			return nil, err
+		}
+		if key == (StorySensorKey{lastArrayMission, 29, 23}) {
+			trigger, ok := commands[index].State.(TriggerInitialState)
+			if !ok || !trigger.Enabled || commands[index].Restart {
+				return nil, fmt.Errorf("ordinary finish arm changed")
+			}
+			trigger.Enabled = false
+			commands[index].State = trigger
+			found++
+		}
+	}
+	if found != 1 {
+		return nil, fmt.Errorf("ordinary finish has %d exact trigger arms", found)
+	}
+	return commands, nil
+}
+
+// The earned continuation has no opening-film preparation. Bind this copy to
+// the one authenticated launch; ordinary Last Array policies remain unchanged.
+func earnedLastArrayPolicy(definition activityDefinition, id string) activityDefinition {
+	if id == earnedLastArrayID && definition.Mission != nil {
+		adapter := *definition.Mission
+		adapter.StartupPresentation = nil
+		definition.Mission = &adapter
+	}
+	return definition
+}
+
+// Caller holds normal activity/admission locks. Construct retained primary
+// baseline, then invalidate only old observations through the ordinary Resume.
+func (s *Session) restartEarnedLastArrayObservations(a *activityInstance, core *selectedAccountCore) error {
+	if !core.earnedLastArrayRestore || a.id != earnedLastArrayID {
+		return nil
+	}
+	if s.lifetime == nil || s.lifetime.Err() != nil {
+		return fmt.Errorf("private Last Array continuation requires a live transport")
+	}
+	s.mu.Lock()
+	if s.selectedCore != core || core.Role != SelectedAccountPrimaryStream || core.Catalog != "last-array" ||
+		core.Selection != lastArraySelection || s.closed.Load() {
+		s.mu.Unlock()
+		return fmt.Errorf("private Last Array cold admission ownership changed")
+	}
+	if core.earnedLastArrayInitialized {
+		s.mu.Unlock()
+		// Construction is once-only; durable observation invalidation may have
+		// failed independently and must retry its normal stable event ID.
+		return a.missionAdapter().Resume(s.lifetime, a, s.id)
+	}
+	if core.Globals.InsertionPoint != 72 || core.Startup != nil || core.ClientSceneInitialized || core.Definition.InitialLoad != InitialActivityLoadIdle {
+		s.mu.Unlock()
+		return fmt.Errorf("private Last Array cold admission is not initial resident Array")
+	}
+	scene, err := destinationPackageScene(core.Catalog, 72)
+	if err == nil {
+		err = core.initializeStoryScene(scene)
+	}
+	s.mu.Unlock()
+	if err != nil {
+		return err
+	}
+	return a.missionAdapter().Resume(s.lifetime, a, s.id)
+}

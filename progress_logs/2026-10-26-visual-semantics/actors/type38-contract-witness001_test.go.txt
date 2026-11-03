@@ -1,0 +1,96 @@
+// Offline execution of the production type38 writer, loaded by Go overlay.
+package bap
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"reflect"
+	"testing"
+)
+
+func TestActorType38StructuralContract001(t *testing.T) {
+	path := os.Getenv("D1_ACTOR_TYPE38_CONTRACT001")
+	if path == "" {
+		t.Fatal("exclusive offline output path required")
+	}
+	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	output := json.NewEncoder(file)
+	ref := SensorReference{Registry: 0x10203040, Family: 2, Index: -7}
+	keys := []struct {
+		schema uint32
+		value  ActorCommandKey
+	}{
+		{0x80800547, ActorReferenceCommand{Schema: 0x80800547, Reference: ref, Unknown08: 0xa5}},
+		{0x8080047d, ActorHashCommand{Unknown00: 0x12345678}},
+		{0x80800716, ActorRealCommand{Unknown00: -1.25}},
+		{0x8080040b, ActorReferenceCommand{Schema: 0x8080040b, Reference: ref, Unknown08: 0x5a, Unknown0C: true}},
+		{0x80800842, ActorEmptyCommand{}},
+		{0x80800335, ActorPairCommand{Unknown00: 3, Unknown01: 27}},
+		{0x8080079f, ActorToggleCommand{NameHash: 0x1702f77d, Enabled: true}},
+		{0x8080051e, ActorArgumentCommand{Name: 0x98765432, Values: [4]float32{1.5, -2, 0.25, 0}}},
+		{0x80800661, ActorReferenceCommand{Schema: 0x80800661, Reference: ref, Unknown08: 0x81}},
+		{0x808008d3, ActorPerformanceCommand{Unknown00: 0x2468ace0, Unknown04: 0x13579bdf, Unknown08: 0x89abcdef,
+			Reference: ref, Unknown14: 5, Unknown15: -23}},
+	}
+	values := []struct {
+		schema uint32
+		value  ActorCommandValue
+	}{
+		{0x808007b3, ActorEmptyValue{Schema: 0x808007b3}},
+		{0x80800453, ActorEmptyValue{Schema: 0x80800453}},
+		{0x8080046b, ActorQuantizedValue{Code: 1023}},
+	}
+	emit := func(keyIndex, valueIndex int, keySchema, valueSchema uint32, command ActorCommand) {
+		t.Helper()
+		var writer SchemaBitWriter
+		if err := command.write(&writer); err != nil {
+			t.Fatal(err)
+		}
+		generation := uint32(3)
+		state := ActorSensorState{Generation: &generation, Enabled: true,
+			Commands: &ActorCommandChanges{Revision: 9, StartingCursor: 2, Entries: []*ActorCommand{&command}}}
+		record, err := state.record(false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		row := map[string]any{
+			"key_index": keyIndex, "value_index": valueIndex, "key_schema": keySchema, "value_schema": valueSchema,
+			"key_type": reflect.TypeOf(command.Key).String(), "value_type": reflect.TypeOf(command.Value).String(),
+			"input": command, "command_hex": hex.EncodeToString(writer.Bytes()), "command_bits": writer.BitLen(),
+			"actor_record_hex": hex.EncodeToString(record.Data), "actor_record_bits": record.Bits,
+			"runtime_access": false, "serving_mutation": false,
+		}
+		if err := output.Encode(row); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for keyIndex, key := range keys {
+		for valueIndex, value := range values {
+			emit(keyIndex, valueIndex, key.schema, value.schema, ActorCommand{Key: key.value, Value: value.value})
+		}
+	}
+	for _, code := range []uint16{0, 2047} {
+		emit(4, 2, 0x80800842, 0x8080046b, ActorCommand{Key: ActorEmptyCommand{}, Value: ActorQuantizedValue{Code: code}})
+	}
+	for _, invalid := range []ActorCommand{
+		{Key: nil, Value: ActorEmptyValue{Schema: 0x808007b3}},
+		{Key: ActorEmptyCommand{}, Value: nil},
+		{Key: ActorReferenceCommand{Schema: 0x80800842}, Value: ActorEmptyValue{Schema: 0x808007b3}},
+		{Key: ActorEmptyCommand{}, Value: ActorEmptyValue{Schema: 0x8080046b}},
+		{Key: ActorPairCommand{Unknown00: 32}, Value: ActorEmptyValue{Schema: 0x808007b3}},
+		{Key: ActorEmptyCommand{}, Value: ActorQuantizedValue{Code: 2048}},
+	} {
+		var writer SchemaBitWriter
+		if err := invalid.write(&writer); err == nil {
+			t.Fatal("invalid command contract was accepted", invalid)
+		}
+	}
+	if err := file.Sync(); err != nil {
+		t.Fatal(err)
+	}
+}

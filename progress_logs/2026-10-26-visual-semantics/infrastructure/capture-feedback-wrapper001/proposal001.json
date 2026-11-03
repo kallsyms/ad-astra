@@ -1,0 +1,203 @@
+{
+  "id": "capture-feedback-wrapper001-proposal",
+  "created_utc": "2026-11-01T01:13:42.758305+00:00",
+  "status": "proposed exact two observational source-role reuse mappings plus one source-only retained-input contract; root review pending",
+  "mappings": [
+    {
+      "source_id": "sym_6e2239202be55977aeda5270",
+      "symbol": "publicEventCaptureProgress.FractionCode",
+      "case_ids": [
+        "actors::go.bap.publicEventCaptureProgress.FractionCode",
+        "presentation::publicEventCaptureProgress.FractionCode"
+      ],
+      "owner_pointers": [
+        "actors/inventory.json#/fields/372",
+        "presentation/inventory.json#/fields/297"
+      ],
+      "proposed_status": "verified-observational",
+      "original_review": {
+        "number": 164,
+        "id": "root-actors-capture-fraction-history001"
+      },
+      "verified_scope": "The controller retains the unchanged four-bit native capture fraction report under FractionCode. Actual retained codes1/2 parse into exactly the stored0..15 code, whose bins contain the native clock observations associated with readable Warsat3/8/13. Current parser/controller execution joins this exact stored-source role to the original164 endpoint only.",
+      "remaining_obligations": "No direct FractionCode-to-HUD setter, exact-percent/time units, timerMax, per-code visual control, code15 completion or unobserved report values. No new live field intervention."
+    },
+    {
+      "source_id": "sym_873c40d313bd3a2f11514814",
+      "symbol": "publicEventCaptureProgress.OwnerTeam",
+      "case_ids": [
+        "actors::go.bap.publicEventCaptureProgress.OwnerTeam",
+        "presentation::publicEventCaptureProgress.OwnerTeam"
+      ],
+      "owner_pointers": [
+        "actors/inventory.json#/fields/373",
+        "presentation/inventory.json#/fields/298"
+      ],
+      "proposed_status": "verified-observational",
+      "original_review": {
+        "number": 249,
+        "id": "root-actors-ownerteam-ordinary009"
+      },
+      "verified_scope": "The controller retains the sensed capture OwnerTeam unchanged. Exact actual009 frames1090/1214 report-2 then0, matching the same owned F12Team0 completion-ownership observation accepted249. The current decoder/controller stores the same transition under matched generation1/reset3/filter222 and actual selected-team context.",
+      "remaining_obligations": "No setter/causal/team-colored-widget inference, multiplayer ownership semantics, gold/success banner, rewards, full mission or generic timing claim. Storage and server completion policy do not independently prove the old visual endpoint."
+    },
+    {
+      "source_id": "sym_634db08cefca92a1d0d6341b",
+      "symbol": "publicEventCaptureProgress.ResetRevision",
+      "case_ids": [
+        "actors::go.bap.publicEventCaptureProgress.ResetRevision",
+        "presentation::publicEventCaptureProgress.ResetRevision"
+      ],
+      "owner_pointers": [
+        "actors/inventory.json#/fields/374",
+        "presentation/inventory.json#/fields/299"
+      ],
+      "proposed_classification": "supporting-retained-input",
+      "dynamic_status": null,
+      "source_contract_status": "qualified_current_received_capture_receipt",
+      "verified_scope": "Current controller stores the received ResetRevision exactly after qualification against the current published capture request. Actual complete packets carry2 while held and3 after release; original F4 authority records independently decode matching2/3. Wrong published reset, object generation, absent selected team and uncommitted report each refuse storage. This is a retained response/acknowledgement receipt, with no independent widget or new visual status.",
+      "remaining_obligations": "Underlying native ObjectCaptureSense.ResetRevision and request ResetRevision keep their own prior scopes. No isolated newer/equal/lower reset comparator, standalone revision causality or other generation/owner-reset sibling promotion."
+    }
+  ],
+  "actual_execution": {
+    "command": "GOMAXPROCS=2 go test -overlay /tmp/d1-capture-feedback-wrapper001/overlay002.json -p 2 ./v2/internal/bap -run ^TestCaptureFeedbackWrapperRetained001$ -count=1 -v",
+    "workdir": "epyc2:/tmp/d1-general-vault-take001/combined-private-source004",
+    "test": {
+      "path": "infrastructure/capture-feedback-wrapper001/controller_witness001_test.go.txt",
+      "bytes": 8995,
+      "sha256": "a7a1a9a65fda30f6404848cbabce03b66d12ad07efc1fff7a3d5c296b6007ad6"
+    },
+    "log": {
+      "path": "infrastructure/capture-feedback-wrapper001/test002.log",
+      "bytes": 166,
+      "sha256": "1547220559d3fe9812f1195280b85f39580d862a220de6629b60852c697c94b8"
+    },
+    "result": {
+      "path": "infrastructure/capture-feedback-wrapper001/controller-output002.json",
+      "bytes": 5141,
+      "sha256": "1360ff03a4c9ea91f4aec62fdf88156d4a1bb2bb711be697c0a5f9aa712f8b5d"
+    },
+    "complete_original_C08_C06_packets": 5,
+    "negative_guard_executions": 20,
+    "duplicate_sequence_checks": 5,
+    "method": "Actual ParseSelectedAccountEnvelope \u2192 DecodeStorySense \u2192 ObjectState/Capture \u2192 patrolPublicEvent.observe/captureObservation/applyCaptureObservation. The exact parsed target report is installed at the explicit committed-observation boundary with the original independently decoded request/F12 guard tuple. No transport/admission commit or full historical session replay is claimed.",
+    "source_snapshot": {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/capture-feedback-wrapper001/source-input002.json",
+      "bytes": 422862,
+      "sha256": "1d4fcdc9f8097a6f0d3dfa3bcae18aab920d5abc7fde2c87ffd457a572d74dfe"
+    },
+    "current_dependency_inputs": 2540,
+    "selected_current_sources": {
+      "path": "infrastructure/capture-feedback-wrapper001/source-pins002.json",
+      "bytes": 3779,
+      "sha256": "2baef5c8ca0a0ac9e92cb063e77fa5dba2205a652ac66329be8fbc34345bab32"
+    },
+    "new_visual_experiments": 0,
+    "runtime_or_memory_or_controller_actions": 0
+  },
+  "retained_original_inputs": {
+    "path": "infrastructure/capture-feedback-wrapper001/retained-fixture001.json",
+    "bytes": 17510,
+    "sha256": "5424256bd548e5d330c122a8e640c77baca618d515fc3af52ae63ac2ebd4e4a7"
+  },
+  "independent_complete_native_decode": {
+    "path": "infrastructure/capture-feedback-wrapper001/native-decode001.json",
+    "bytes": 7821,
+    "sha256": "0e0881bd819f27045e5531ce67b59b4dd0ee449a70138a76407cd9c3122c1868"
+  },
+  "fraction_quantization_and_clocks": {
+    "domain": "Native real32 endpoint-preserving4-bit code, not elapsed seconds or exact integer percent. Interior code k has bin[(k-1)/14,k/14] and midpoint(k-0.5)/14;0 and15 are reserved endpoints.",
+    "actual_current_stored_codes": [
+      0,
+      1,
+      2,
+      14,
+      0
+    ],
+    "code1_midpoint": 0.03571428571428571,
+    "code2_midpoint": 0.10714285714285714,
+    "native_capture_seconds": 180,
+    "server_maximum_defense_seconds": 240,
+    "distinction": "The native capture duration is an independent180-second installed receiver clock. The server240-second maximum is its wall deadline. Current event.Percent is a derived midpoint estimate,3/10 for codes1/2; original HUD3/8/13 reads the native clock and is not driven by this stored code or the server estimate. Terminal OwnerTeam0 arrives with fraction reset to0; no code15 terminal is claimed.",
+    "retained_visible_bin_joins": [
+      {
+        "label": "defend-inside-start",
+        "native_fraction": 0.031296296296296267,
+        "FractionCode": 1,
+        "bin": [
+          0.0,
+          0.07142857142857142
+        ],
+        "visible_percent": 3,
+        "original": {
+          "name": "defend-inside-start.png",
+          "original": "/home/nickgregory/d1-sleeper-warsats-20261015/client/shots/hud-progress-trial3/defend-inside-start.png",
+          "bytes": 1174664,
+          "sha256": "a7dbb2fc7d0563a1081528e11afb2f5a24e2b9c84bd4cd567ee761f8635ab88f"
+        },
+        "limits": "Original sequential native/image observations accepted164; not a frame-exact packet/image or stored-code-to-HUD setter claim."
+      },
+      {
+        "label": "defend-one-a",
+        "native_fraction": 0.07925925925925925,
+        "FractionCode": 2,
+        "bin": [
+          0.07142857142857142,
+          0.14285714285714285
+        ],
+        "visible_percent": 8,
+        "original": {
+          "name": "defend-one-a.png",
+          "original": "/home/nickgregory/d1-sleeper-warsats-20261015/client/shots/hud-progress-trial3/defend-one-a.png",
+          "bytes": 876487,
+          "sha256": "7212cc52edf04860a6aecfd261b22f3bbe6aaca16d0b9388d759a870568b38b6"
+        },
+        "limits": "Original sequential native/image observations accepted164; not a frame-exact packet/image or stored-code-to-HUD setter claim."
+      },
+      {
+        "label": "defend-one-b",
+        "native_fraction": 0.12981481481481483,
+        "FractionCode": 2,
+        "bin": [
+          0.07142857142857142,
+          0.14285714285714285
+        ],
+        "visible_percent": 13,
+        "original": {
+          "name": "defend-one-b.png",
+          "original": "/home/nickgregory/d1-sleeper-warsats-20261015/client/shots/hud-progress-trial3/defend-one-b.png",
+          "bytes": 795303,
+          "sha256": "275ae3580d46035d3d3d9115703f5dcaf674bf0e7fcb3bed100197c5e24c7801"
+        },
+        "limits": "Original sequential native/image observations accepted164; not a frame-exact packet/image or stored-code-to-HUD setter claim."
+      }
+    ]
+  },
+  "retained_owner_endpoint": {
+    "review": 249,
+    "evidence": "infrastructure/ownerteam009-completed-run-independent-review001.json",
+    "before": {
+      "frame": 1090,
+      "OwnerTeam": -2,
+      "FractionCode": 14
+    },
+    "terminal": {
+      "frame": 1214,
+      "OwnerTeam": 0,
+      "FractionCode": 0
+    },
+    "owned_F12_team": 0,
+    "native_capture_seconds": 180,
+    "maximum_wall_seconds": 240,
+    "visual": "Reuse only249 blue100/Transmitting WARSAT then HUD withdrawal; existing record has approximate movie alignment, disclosed player assists and no gold banner."
+  },
+  "history_and_limits": [
+    "First Go attempt stopped at package setup because a newly added unrelated starter test required its exact8473B go:embed fixture. No witness method ran. Successor002 added only the matching fce0b145 fixture; test passed. The failure log is retained.",
+    "An initial native guard assertion incorrectly compared old sensor sha256 to padded payload bytes. New decode preserves the old right-aligned/legacy record label and separately computes authority_payload_sha256 for actual MSB payload bytes. Original proofs remain unchanged.",
+    "Whole original selected packets and bodies match their retained actual-byte hashes. Full record termination and zero padding are independently decoded; no whole-media or whole-ELF rehash.",
+    "Current parser/controller source execution is new offline binding evidence; old accepted visible/native endpoints keep their original historical/current fixture limits. No automatic visual inheritance to other capture fields or wrappers.",
+    "No production Go or inventory/root ledger edit by this proposal. Frozen8599 and338 source universes held.",
+    "Minimal controller deadlines are constructed as sample time plus the current240-second maximum; this execution does not replay the original admission/deadline scheduler. Actual249 original deadline1793297275331 and30.765-second terminal margin remain separately established by the accepted original receipt, not inferred from this helper."
+  ],
+  "artifact_archive": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/capture-feedback-wrapper001"
+}

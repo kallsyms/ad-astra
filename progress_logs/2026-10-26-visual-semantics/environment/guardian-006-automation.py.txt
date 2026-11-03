@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Guardian006: bounded read-only readiness watch, then the exact reviewed block."""
+import datetime
+import json
+from pathlib import Path
+import sqlite3
+import subprocess
+import sys
+import time
+
+root = Path("/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/guardian-006")
+db = Path("/home/nickgregory/d1-visual-semantics-20261026/environment/server/server-environment-guardian-006.sqlite")
+after = float(sys.argv[1])
+deadline = after + 300
+base = ["docker", "exec", "-e", "DISPLAY=:99", "-e", "XDG_CONFIG_HOME=/run/client",
+        "-e", "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+        "d1-visual-semantics-environment-20261026-client", "python3", "/run/tools/rpcs3ctl.py"]
+summary = {"armed_unix": after, "deadline_unix": deadline, "phase3_requested": False}
+session = None
+video_started = False
+
+def send(request):
+    p = subprocess.run(["python3", str(root / "server/send-request.py")],
+                       input=json.dumps(request), capture_output=True, text=True, timeout=16)
+    try:
+        receipt = json.loads(p.stdout)
+    except json.JSONDecodeError:
+        receipt = {"helper_stdout": p.stdout, "helper_stderr": p.stderr}
+    return p.returncode, receipt
+
+def request(case, action, baseline=""):
+    return {"case_id": case, "action": action, "baseline_id": baseline,
+            "scope": "activity", "domain": "cinematic", "catalog": "guardian",
+            "expected_session_id": session, "registry": 0x992bb471, "family": 6,
+            "sensor_name": "cosmo_m0_phase00_highway_intro.pf_104_res._cinematic"}
+
+def capture(label):
+    start = time.time()
+    subprocess.run(base + ["screenshot", "/run/evidence/guardian-006/client/" + label + ".png", "--full-screen"],
+                   check=True, capture_output=True, text=True, timeout=10)
+    with (root / "client" / (label + ".capture.json")).open("x") as f:
+        json.dump({"capture_start": start, "capture_end": time.time(), "session": session}, f, indent=2)
+
+def start_video():
+    code = """from pathlib import Path
+import subprocess,json,time
+root=Path('/run/evidence/guardian-006/client')
+args=['ffmpeg','-nostdin','-n','-hide_banner','-loglevel','warning','-f','x11grab','-draw_mouse','0','-framerate','15','-video_size','1280x720','-i',':99','-t','60','-c:v','libx264','-preset','ultrafast','-crf','25','-pix_fmt','yuv420p','-an',str(root/'first-movie-contrast.mp4')]
+log=(root/'video-ffmpeg.log').open('x')
+start=time.time()
+p=subprocess.Popen(args,stdout=log,stderr=log,start_new_session=True)
+time.sleep(.5)
+assert p.poll() is None
+r={'pid':p.pid,'start':start,'start_ticks':Path('/proc/'+str(p.pid)+'/stat').read_text().split()[21],'args':args,'audio':False}
+(root/'video-start.json').open('x').write(json.dumps(r,indent=2)+'\\n')
+print(json.dumps(r))
+"""
+    p = subprocess.run(["docker", "exec", "-e", "DISPLAY=:99",
+                        "d1-visual-semantics-environment-20261026-client", "python3", "-c", code],
+                       check=True, capture_output=True, text=True, timeout=10)
+    return json.loads(p.stdout)
+
+def stop_video():
+    code = """from pathlib import Path
+import json,os,signal,time
+root=Path('/run/evidence/guardian-006/client')
+r=json.loads((root/'video-start.json').read_text())
+proc=Path('/proc/'+str(r['pid']))
+if proc.exists():
+ ticks=(proc/'stat').read_text().split()[21]
+ cmd=(proc/'cmdline').read_bytes()
+ assert ticks==r['start_ticks'] and b'ffmpeg' in cmd and b'first-movie-contrast.mp4' in cmd
+ os.kill(r['pid'],signal.SIGINT)
+(root/'video-stop.json').open('x').write(json.dumps({'time':time.time(),'pid':r['pid']})+'\\n')
+"""
+    return subprocess.run(["docker", "exec", "d1-visual-semantics-environment-20261026-client",
+                           "python3", "-c", code], capture_output=True, text=True, timeout=10).returncode
+
+try:
+    count = 0
+    while time.time() < deadline:
+        if session is None:
+            with sqlite3.connect("file:" + str(db) + "?mode=ro", uri=True) as d:
+                rows = d.execute("select id,created_at from activity_sessions where kind='activity' order by rowid desc limit 1").fetchall()
+            if rows and datetime.datetime.fromisoformat(rows[0][1].replace("Z", "+00:00")).timestamp() >= after:
+                session = rows[0][0]
+                summary["session"] = session
+                print("FRESH_ACTIVITY", session, flush=True)
+            else:
+                time.sleep(.5)
+                continue
+        count += 1
+        rc, result = send(request("CINE006-watch-" + str(count).zfill(3), "inspect"))
+        if rc:
+            raise RuntimeError("Read-only watcher refused: " + json.dumps(result))
+        state = result["result"]
+        if state.get("qualified") and state.get("phase") == 2 and state.get("movie_index") == 0:
+            summary["qualified_receipt"] = result
+            summary["qualified_unix"] = time.time()
+            print("FIRST_MOVIE_QUALIFIED", summary["qualified_unix"], flush=True)
+            break
+        if state.get("movie_index", 0) > 0:
+            raise RuntimeError("First movie window already passed; no field control")
+        time.sleep(.6)
+    else:
+        raise RuntimeError("Bounded first-movie watch expired; no field control")
+
+    summary["video"] = start_video()
+    video_started = True
+    p = subprocess.run(["python3", str(root / "server/precontrol.py"), session],
+                       capture_output=True, text=True, timeout=40)
+    summary["precontrol"] = {"returncode": p.returncode, "stdout": p.stdout, "stderr": p.stderr}
+    print(p.stdout, p.stderr, flush=True)
+    if p.returncode:
+        raise RuntimeError("Precontrol did not complete; no Phase3 request")
+    treatment = request("CINE006-06-stopping", "publish", "CINE006-held")
+    treatment.update(field="/Phase", value=3)
+    summary["phase3_requested"] = True
+    summary["treatment_send_unix"] = time.time()
+    rc, result = send(treatment)
+    summary["treatment_returncode"], summary["treatment_receipt"] = rc, result
+    print("PHASE3_RESULT", rc, result.get("status"), flush=True)
+    # A terminal response can change the owner after transport. Observe only;
+    # never retry a refused/uncertain terminal publication.
+    observed = time.time()
+    for index, offset in enumerate([0, 1, 3, 7]):
+        time.sleep(max(0, observed + offset - time.time()))
+        capture("CINE006-post-stop-" + str(index))
+    rc, result = send(request("CINE006-07-post-inspect", "inspect"))
+    summary["post_inspect"] = {"returncode": rc, "receipt": result}
+    summary["status"] = "block_complete_pending_native_wire_and_visual_review"
+except Exception as error:
+    summary["status"], summary["error"] = "stopped_without_retry", str(error)
+    print("STOPPED", str(error), flush=True)
+    try:
+        capture("CINE006-failure")
+    except Exception:
+        pass
+finally:
+    if video_started:
+        summary["video_stop_returncode"] = stop_video()
+    p = subprocess.run(base + ["stop"], capture_output=True, text=True, timeout=15)
+    summary["client_stop"] = {"returncode": p.returncode, "stdout": p.stdout, "stderr": p.stderr}
+    summary["finished_unix"] = time.time()
+    with (root / "server/automation-summary.json").open("x") as f:
+        json.dump(summary, f, indent=2)
+    print(summary["status"], flush=True)

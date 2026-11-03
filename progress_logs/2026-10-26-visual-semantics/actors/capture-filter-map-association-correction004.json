@@ -1,0 +1,44 @@
+{
+  "status": "focused_checks_passed_pending_review_no_runtime",
+  "preserved_case": "capture-filter001/setup-result001.json",
+  "correction": "ResourceGroups1 is not sensor+3c map association. Capture exact catalog raw association, require existing native applicability for held map1, and pin exact value across reads/legs.",
+  "runtime_cause": "Unknown: original mismatch sample was not persisted. Contract error is independently established from package parser and native001df644.",
+  "source": "sensor-catalog-map-association-source-review.json and tools/package_sensor_catalog.py:92-95",
+  "journal": "Selected original catalog entries and exact context refusal sample are written before re-raising; no exception suppression or fallback.",
+  "checks": [
+    {
+      "path": "capture-filter-context-preflight-map004.json",
+      "status": "passed",
+      "cases": 21
+    },
+    {
+      "path": "capture-filter-reader-preflight-map005.json",
+      "status": "passed",
+      "cases": 29
+    }
+  ],
+  "files": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/moon_capture_filter_context.py",
+      "sha256": "e38ef5b261f7b3d8d0a228bc09c453794a5c4be8f6ab25049649efadf4b21581"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/read_moon_capture_filter.py",
+      "sha256": "216ba83099a783b248dafa04b5e572e47eab27c39649596144b2578757ced331"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/qualify_moon_capture_filter.py",
+      "sha256": "1eb5ab290d4eda02457b3ebba4ceb681c3dc1a67155dbdcad293254c317248f5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/preflight_moon_filter_context001.py",
+      "sha256": "359763106e09768a4b3965a037958d58c39342f151f669577d9db68a590c1c1f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/preflight_moon_capture_filter_reader001.py",
+      "sha256": "4d467cdb7f158fd85aeb265258f846c678e8fc06097979c36e55768d2861295f"
+    }
+  ],
+  "serving_change": false,
+  "build_required": false
+}

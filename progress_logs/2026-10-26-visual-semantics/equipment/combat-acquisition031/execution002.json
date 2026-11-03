@@ -1,0 +1,92 @@
+{
+  "command": [
+    "go",
+    "test",
+    "-json",
+    "-p",
+    "2",
+    "-count=1",
+    "-run",
+    "^(TestQuestHiveKillRequiresOwnedCurrentStartedScene|TestQuestCombatAcquisitionAtomicSourceAndEmptyReplay)$",
+    "./v2/internal/bap",
+    "./v2/internal/db"
+  ],
+  "GOMAXPROCS": 2,
+  "exit_code": 0,
+  "elapsed_seconds": 47.076722145080566,
+  "test_passes": [
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/db",
+      "test": "TestQuestCombatAcquisitionAtomicSourceAndEmptyReplay"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestQuestHiveKillRequiresOwnedCurrentStartedScene/current"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestQuestHiveKillRequiresOwnedCurrentStartedScene/unrelated_publication"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestQuestHiveKillRequiresOwnedCurrentStartedScene/wrong_owner"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestQuestHiveKillRequiresOwnedCurrentStartedScene/wrong_destination"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestQuestHiveKillRequiresOwnedCurrentStartedScene/wrong_activity"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestQuestHiveKillRequiresOwnedCurrentStartedScene/public_stream"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestQuestHiveKillRequiresOwnedCurrentStartedScene/retired"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestQuestHiveKillRequiresOwnedCurrentStartedScene/not_published"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestQuestHiveKillRequiresOwnedCurrentStartedScene/not_initialized"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestQuestHiveKillRequiresOwnedCurrentStartedScene/not_started"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestQuestHiveKillRequiresOwnedCurrentStartedScene/ready_only"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestQuestHiveKillRequiresOwnedCurrentStartedScene/other_content"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestQuestHiveKillRequiresOwnedCurrentStartedScene/pending_load"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestQuestHiveKillRequiresOwnedCurrentStartedScene/pending_scene"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestQuestHiveKillRequiresOwnedCurrentStartedScene/handoff"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestQuestHiveKillRequiresOwnedCurrentStartedScene/withdrawn"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestQuestHiveKillRequiresOwnedCurrentStartedScene"
+    }
+  ],
+  "failures": []
+}

@@ -1,0 +1,145 @@
+package bap
+
+// Private physical eligibility for one car-b upper-door comparison. Existing
+// earned DB records stay intact. These fixed published inputs earn no ride,
+// mission, combat, checkpoint, statistic or reward result.
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+var deviceImmediateDoor = StorySensorKey{caydeStashBall, 4, 46}
+
+func deviceImmediateLifetime() ActivityLifetimeState {
+	life := caydeStashLifetime(3)
+	life.SpawnGroupName = 0x4fbe0667 // Existing earned gantry recovery group.
+	return life
+}
+
+func deviceImmediateDefinition() activityDefinition {
+	definition := caydeStashDefinition()
+	definition.Global.InitialInsertion = 8
+	definition.Global.InitialSpawnHash = 0x4fbe0667
+	definition.Global.InitialLoad = InitialActivityLoadIdle
+	definition.Completes = false
+	definition.RewardItems = nil
+	definition.Checkpoints = nil
+	mission := *definition.Mission
+	mission.Startup = nil
+	mission.Schedule = nil
+	mission.Input = nil
+	mission.CombatInput = false
+	mission.PrepareResults = false
+	mission.CompletionRewards = nil
+	ordinaryDefinition := mission.Definition
+	mission.Definition = func() game.Definition {
+		value := ordinaryDefinition()
+		commands := make([]game.CommandCapability, 0, len(value.Commands))
+		for _, command := range value.Commands {
+			switch command.Type {
+			case "activity.xp", "activity.stats", "activity.complete", "activity.results", "strike.quest.credit":
+				continue
+			}
+			commands = append(commands, command)
+		}
+		value.Commands = commands
+		return value
+	}
+	mission.Project = func(context.Context, *activityInstance, game.Command, map[string]any) error { return nil }
+	mission.InitializeScene = deviceImmediateInitialize
+	ordinaryReconcile := mission.ReconcileScene
+	mission.ReconcileScene = func(ctx context.Context, activity *activityInstance, session *Session) error {
+		if ordinaryReconcile != nil {
+			if err := ordinaryReconcile(ctx, activity, session); err != nil {
+				return err
+			}
+		}
+		// F12 Ready/Started admits this queued Playing handshake. Requiring
+		// an already-started gameplay clock here would make its own start
+		// publication unreachable for this normally paused story activity.
+		session.mu.Lock()
+		core, wire := session.selectedCore, session.restorationWire()
+		if core == nil || core.Catalog != "cayde-stash" || core.Selection != caydeStashSelection ||
+			!deviceImmediatePlayerReady(session, core) || wire.current.Index != 8 || wire.current.Ordinal != 8 {
+			session.mu.Unlock()
+			return nil
+		}
+		life, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+		want := deviceImmediateLifetime()
+		if ok && life.Phase == want.Phase && life.PhaseIndex == want.PhaseIndex &&
+			life.PhaseHash == want.PhaseHash && life.MapBubble == want.MapBubble && life.SpawnGroupName == want.SpawnGroupName {
+			session.mu.Unlock()
+			return nil
+		}
+		baseline := visualProbeBaseline{Session: session, Core: core, Activity: activity,
+			Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence,
+			Epoch: wire.sensorEpoch, Current: *wire.current}
+		id := fmt.Sprintf("device-immediate-eligibility/%s/%d", session.id, session.resourceJoinGeneration)
+		session.mu.Unlock()
+		return activity.projectStoryCommands(ctx, id, []storySensorCommand{{Role: 1,
+			Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: want,
+			PublicationGuard: visualProbePublicationGuard{Baseline: baseline, DeadlineUnixMilli: time.Now().Add(5 * time.Second).UnixMilli()}}})
+	}
+	definition.Mission = &mission
+	return definition
+}
+
+func init() { activityDefinitions[caydeStashSelection] = deviceImmediateDefinition() }
+
+func deviceImmediateInitialize(core *selectedAccountCore, scene packageSceneDefinition) error {
+	if core == nil || core.Role != SelectedAccountPrimaryStream || core.Catalog != "cayde-stash" ||
+		scene.MapBubble != 1 || scene.StateIndex != 0 || scene.StateHash != "53e28c7e" {
+		return fmt.Errorf("device fixture requires its exact primary Spire scene")
+	}
+	annotations, commands, err := caydeStashInitial(scene)
+	if err != nil {
+		return err
+	}
+	for index := range commands {
+		command := &commands[index]
+		if command.Family == 16 && command.Registry == storyCommonRegistry {
+			command.State = deviceImmediateLifetime()
+		}
+		if command.Family == 4 && command.Registry == caydeStashBall && command.Name == "specops_ball_elevator_b.o_door_top" {
+			state, ok := command.State.(ObjectInitialState)
+			if !ok || !state.Enabled {
+				return fmt.Errorf("existing top-door constructor absent")
+			}
+			state.Arguments = []ObjectInitialArgument{{Fields: &ObjectArgumentFields{Channel2Revision: 1, Channel2Target: 1}}}
+			command.State = state
+		}
+	}
+	// The selected car is held at its already-earned upper position. Its F22
+	// immediate setup avoids waiting for a58-second ride and is not an F4 result.
+	// All door controllers retain fixed matching normal inputs throughout.
+	for _, car := range []string{"a", "b", "c"} {
+		for _, member := range []string{"d_elevator", "d_door_bottom", "d_door_top"} {
+			state := deviceImmediateController(car, member)
+			commands = append(commands, storySensorCommand{Role: 1, Registry: caydeStashBall,
+				Name: caydeStashLiftName(car, member), Family: 22, State: state})
+		}
+	}
+	return core.initializeMissionScene(scene, annotations, commands)
+}
+
+func deviceImmediateController(car, member string) DeviceControllerState {
+	target := float32(0)
+	if member == "d_door_bottom" {
+		target = 1
+	}
+	if car == "b" {
+		if member == "d_elevator" || member == "d_door_top" {
+			target = 1
+		} else {
+			target = 0
+		}
+	}
+	state := DeviceControllerState{}
+	state.Channels[0] = DeviceControllerChannel{Target: target, Revision: 1,
+		Immediate: car == "b" && member == "d_elevator"}
+	return state
+}

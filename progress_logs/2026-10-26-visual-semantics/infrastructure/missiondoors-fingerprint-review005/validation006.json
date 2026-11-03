@@ -1,0 +1,24 @@
+{
+  "id": "missiondoors-exact-provenance-refresh-validation006",
+  "root_review": "Root approved review005 and exact17-path refresh after identity062 clearance.",
+  "independent_review": "identity/missiondoors-independent062.json",
+  "source_stage": "/tmp/d1-member-unknown20-name001/plain006",
+  "manifest": "/tmp/d1-member-unknown20-name001/effective-source006.json",
+  "manifest_sha256": "87e2ed0a49b194410c46b2c9385a5763fa4f01b4d70ffe6a22c25f2283571703",
+  "source_files_verified_before_and_after": 2566,
+  "Go_source_changes_since_full003": 0,
+  "contract_files_changed": 2,
+  "reviewed_source_paths": 17,
+  "digest_occurrences_changed": 110,
+  "all_nondigest_contract_bytes_held": true,
+  "command": "GOMAXPROCS=2 GOTOOLCHAIN=go1.26.3 GOFLAGS=-p=2 go test -json -count=1 ./v2/internal/missiondoors",
+  "exit_code": 0,
+  "top_level_pass": 16,
+  "including_subtests_pass": 23,
+  "test_log": {
+    "path": "/tmp/d1-member-unknown20-name001/missiondoors006.jsonl",
+    "bytes": 24135,
+    "sha256": "fd9f4741daf57cb5414b6be0deeaa79ec76d7656872117815be4325b0153b37a"
+  },
+  "aggregate": "Original full ./... plus changelog/investment missing-dependency retry and this missiondoors reviewed-contract retry all qualify. Not a single pristine full-run pass; no full-suite repeat or new gameplay/physical-feasibility acceptance."
+}

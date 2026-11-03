@@ -1,0 +1,87 @@
+{
+  "status": "passed",
+  "source_sha256": "b1ab6ef5f71a8db3881a1eaaa22fbfd5441ee8a793b7a5c1abf3b82ecb58a1ac",
+  "actual_source_pose": "capture-filter004-qualified-arrival-source.json",
+  "commands": [
+    {
+      "label": "known-floor-direct-hop",
+      "argv": [
+        "python3",
+        "ctl",
+        "memory",
+        "actor",
+        "--address",
+        "0x602dcb90",
+        "--physics-component",
+        "auto",
+        "--expect",
+        "-296.4812927246094",
+        "-350.14166259765625",
+        "-0.8425989151000977",
+        "--expect-angles",
+        "4.630000114440918",
+        "0.0",
+        "--position",
+        "-296.4812927246094",
+        "-350.14166259765625",
+        "-0.8425989151000977",
+        "--angles",
+        "4.630000114440918",
+        "0",
+        "--output",
+        "/run/evidence/probe/capture-filter005/native/known-floor-hop.json"
+      ],
+      "parsed_command": "memory"
+    },
+    {
+      "label": "bounded-stick-pulse-direct-00",
+      "argv": [
+        "python3",
+        "ctl",
+        "pad",
+        "stick",
+        "left",
+        "--x=0",
+        "--y=-0.3",
+        "--duration",
+        "0.18"
+      ],
+      "parsed_command": "pad"
+    },
+    {
+      "label": "spawn-physics-discovery",
+      "argv": [
+        "python3",
+        "ctl",
+        "memory",
+        "actor",
+        "--physics-component",
+        "auto"
+      ],
+      "parsed_command": "memory"
+    }
+  ],
+  "deadline_cases": [
+    {
+      "elapsed": 40,
+      "Square_allowed": true,
+      "remaining": 20
+    },
+    {
+      "elapsed": 45,
+      "Square_allowed": true,
+      "remaining": 15
+    },
+    {
+      "elapsed": 45.001,
+      "Square_allowed": false,
+      "remaining": 14.999000000000002
+    },
+    {
+      "elapsed": 58,
+      "Square_allowed": false,
+      "remaining": 2
+    }
+  ],
+  "limits": "Actual source AST expressions and branch executed; parser only, no emulator/body write or visual result. Existing memory actor ownership/physics guards remain active in live command."
+}

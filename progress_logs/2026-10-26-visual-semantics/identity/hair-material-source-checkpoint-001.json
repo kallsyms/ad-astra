@@ -1,0 +1,195 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "status": "bounded source resolution; final material binding pending",
+  "case_ids": [
+    "identity.appearance.HairColor[1]",
+    "identity.appearance.HairColor[2]"
+  ],
+  "source_id": "sym_bb25ac508ef8024caa4f3c2b",
+  "source_revision": "321cf163 with prior uncommitted work preserved",
+  "scope": "No new runtime, controller action or memory write in this follow-up. Keep appearance selectors separate from equipment per-instance Color/dyes.",
+  "authored_context": {
+    "Face": 584,
+    "HairIndex": 1,
+    "identity": "Human masculine",
+    "root": "80a58000",
+    "part_table": "80a5f22b",
+    "part_table_sha256": "ecf8773223c8395bb45d7f793716da1d48e45f930bffa7cb7a3f9e2bf035c3ca",
+    "parts": [
+      {
+        "category": 15,
+        "variant": 1,
+        "input_hash": "d0af3ebf"
+      },
+      {
+        "category": 16,
+        "variant": 1,
+        "input_hash": "e1daf0f1"
+      }
+    ],
+    "native_source": "0046e780 sends the two configured hair part categories and HairIndex to0046e6a8. The helper validates category/variant, then resolves the authored hash via002b6520.",
+    "color_inputs": "Appearance halfwords+0c/+0e/+10; corresponding config guard bytes+0b/+0c/+0d are0/1/3. Those values are presence guards here, not assigned named dye-channel roles.",
+    "prior_results": "Human hairstyle1 HairColor1/2 A/B/A remains inconclusive. Enabled guards and valid authored triples do not qualify a sensitive final material."
+  },
+  "resolved_lookup": {
+    "entry": "002b6520",
+    "interface_name": "Investment Assets Interface",
+    "debug_string_va": "012f0590",
+    "allocator": "002a172c passes that string and stores an interface wrapper pointer atDAT01899960.",
+    "readiness": "002a17d8 requires wrapper[0] != FFFFFFFF;002a17cc returns wrapper pointer.",
+    "resource_bridge": "002a18ac resolves wrapper[0] through the native resource pool, reads that resource's raw+10 child handle, and resolves the child.",
+    "table": "Child count word+4, relative pointer+8, eight-byte rows after the16-byte array header. E26534 compares the first word directly as an unsigned BE hash;002b65f4 returns the row's second word.",
+    "result_type_limit": "Returned word is an opaque asset lookup result until its actual table/type and downstream binding are qualified.",
+    "installation": "002a17f8 sets wrapper[0];002a14d8 forwards the root. Calls00531e60/1fa8/24e8/26ec are asset-kind dispatch branches.00531dd8 uses a12-byte row at base+kind*12 and passes row+8. InvestmentGlobals setter002a1518 is a separate branch; no root alias inferred.",
+    "decompiler_limit": "Ghidra reports completion but truncates002b6520 at an incorrectly non-returning register-save helper. Claims use raw instructions, not that truncated decompilation."
+  },
+  "native_provenance": {
+    "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "boot_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "windows": [
+      {
+        "start": "002b6520",
+        "stop_exclusive": "002b6604",
+        "label": "part_hash_binary_lookup",
+        "bytes": 228,
+        "sha256": "48e82ac97662dd05a2552ffa81b9dcda49f48657eb205415e7e82c84496927e2",
+        "hex": "7c0802a648ae24e5f821ff41f80100d0609d0000607f00003b60ffff4bfeb29d2c030000418200b44bfeb2854bfeb361607c000083bd00003bc0000080bc00082c050000418200107c7c281433c3000833de001063d80000833c0004636400002c190000418200547f230e7093a1007078641f24306100707f5820147b5a00206344000048b6ff912c030000408200147c7ed0107c641e707c8401944800001c2c0300004081000c331a00083339ffff7f390e704bffffa82c04ffff4182001c78831f24809c00087c9c20147c641814786300208363001c937f0000382100c048ae2458",
+        "boot_sha256": "48e82ac97662dd05a2552ffa81b9dcda49f48657eb205415e7e82c84496927e2",
+        "pristine_boot_identical": true
+      },
+      {
+        "start": "002a17cc",
+        "stop_exclusive": "002a17f8",
+        "label": "interface_getter_and_ready",
+        "bytes": 44,
+        "sha256": "99d53747dca3ba616ad3f676d01fd651e1198d0ba785c2501580e414e9343652",
+        "hex": "3c60018a806399604e8000203c80018a3860000080849960808400002c04ffff41820008386000014e800020",
+        "boot_sha256": "99d53747dca3ba616ad3f676d01fd651e1198d0ba785c2501580e414e9343652",
+        "pristine_boot_identical": true
+      },
+      {
+        "start": "002a17f8",
+        "stop_exclusive": "002a1898",
+        "label": "interface_root_setter",
+        "bytes": 160,
+        "sha256": "6813d2b0e7eb3daff352dabf2bfc01c192e7d92a2a247cca3be909a4c2a2759c",
+        "hex": "7c0802a648af7229f821ff81f80100903c80018a38a0ffff2c03ffff8084996090a40000418200743cc001897c656e7090640000546304fe54a774be80866d5060e703ff7ce5283854a53032808400007c8428147884002080a400307c6329d680a40010808400347c6518147865002080a500087ca420387c641810787f00204bf66e55809f000838a0000038c0000038e000004bf678853821008048af71f4",
+        "boot_sha256": "6813d2b0e7eb3daff352dabf2bfc01c192e7d92a2a247cca3be909a4c2a2759c",
+        "pristine_boot_identical": true
+      },
+      {
+        "start": "002a18ac",
+        "stop_exclusive": "002a1954",
+        "label": "lookup_child_resolver",
+        "bytes": 168,
+        "sha256": "1eebfd3aefab7192ae3e5bc8fdb9c681530d78b39f1cee1b7d7c724337f05d70",
+        "hex": "3c800189806300007c656e70546304fe54a674be80846d5060c603ff7cc528388084000054a530327ca4281478a5002080c500307c6331d680c5001080a500347c6618147866002080c600087cc528387c65181078630020806300107c656e70546304fe54a674be60c603ff7cc5283854a530327c8428147884002080a400307c6329d680a40010808400347c6518147865002080a500087ca420387c641810786300204e800020",
+        "boot_sha256": "1eebfd3aefab7192ae3e5bc8fdb9c681530d78b39f1cee1b7d7c724337f05d70",
+        "pristine_boot_identical": true
+      },
+      {
+        "start": "002a172c",
+        "stop_exclusive": "002a1780",
+        "label": "interface_allocation",
+        "bytes": 84,
+        "sha256": "f041d30c6987f64b5a5a59153cfa315316700effc91066620fb7c2b661650d76",
+        "hex": "f821ff917c0802a6f80100803ce0012f3d0001ab3c6000003880000130e7059038a0000438c00018310851486063ffff4be2e8693c80018a38a0ffff9064996090a30000e80100807c0803a6382100704e800020",
+        "boot_sha256": "f041d30c6987f64b5a5a59153cfa315316700effc91066620fb7c2b661650d76",
+        "pristine_boot_identical": true
+      },
+      {
+        "start": "00531dd8",
+        "stop_exclusive": "00531e78",
+        "label": "asset_kind_dispatch",
+        "bytes": 160,
+        "sha256": "f0bec0c27791722f5ef366347cf3f5e7d34b50e6b47291fd96b6268a652b6c65",
+        "hex": "7c0802a648866c49f821ff81f80100907ca4201430c4ffff7ca428142806000678a517647fe328147bff00204181006c3c60013178841764306352bc7c8407b47c63202e7c6903a64e8004204bcd68a9809f000838a0000038c0000138e000004bcd72d9480000344bcd688d809f000838a0000038c0000038e000004bcd72bd48000018807f00084bd6f6794800000c807f00084bd6f6ad3821008048866c14",
+        "boot_sha256": "f0bec0c27791722f5ef366347cf3f5e7d34b50e6b47291fd96b6268a652b6c65",
+        "pristine_boot_identical": true
+      },
+      {
+        "start": "00e26534",
+        "stop_exclusive": "00e26568",
+        "label": "unsigned_hash_comparator",
+        "bytes": 52,
+        "sha256": "956320c822250ca66e1d4a1c7d5b62f8b0e40775c652a87fd13764b2f1e4c0f7",
+        "hex": "606500003860000080a50000808400007c0520004182001c60830000388000017c051840408000083880ffff608300004e800020",
+        "boot_sha256": "956320c822250ca66e1d4a1c7d5b62f8b0e40775c652a87fd13764b2f1e4c0f7",
+        "pristine_boot_identical": true
+      },
+      {
+        "start": "012f0590",
+        "stop_exclusive": "012f05ab",
+        "label": "interface_debug_label",
+        "bytes": 27,
+        "sha256": "fa1650e89d7da7d8bf03948eca8329aaad28dbf76df18d3ce64f90d1a61d7b99",
+        "hex": "496e766573746d656e742041737365747320496e74657266616365",
+        "boot_sha256": "fa1650e89d7da7d8bf03948eca8329aaad28dbf76df18d3ce64f90d1a61d7b99",
+        "pristine_boot_identical": true
+      }
+    ],
+    "project": "Existing official Ghidra12.0.4 copied project, readOnly/noanalysis,49030 functions. No program mutation."
+  },
+  "bounded_candidate_reviews": [
+    {
+      "candidate": "Named investment_globals wrapper80a58000 raw+10→80a5f24d",
+      "file": "explicit-root-10-extract-004/80a5f24d_ref-8080344e_type-10_subtype-00.bin",
+      "bytes": 43344,
+      "sha256": "dad5d13320223fcd2e36192fa507c61ffb2a0fcce33f9f7deb11f92b0d6afeae",
+      "result": "Neither exact target hair hash occurs as an aligned BE word. The candidate is not joined to the InvestmentAssets interface.",
+      "limit": "No generic exclusion of this valid resource or any field; this only rejects the assumed table association."
+    },
+    {
+      "candidate": "Inner investment root80a58001 raw+10",
+      "sha256": "ceedf8ac2e084ab103791cf37fcfd617c534c48aa706f99fafc9dc82a5be91df",
+      "result": "Equipment's qualified read found00000000. No universal+4 adjustment or lookup-child inference."
+    },
+    {
+      "candidate": "Registered gear_player package named tables",
+      "receipt": "gear-player-named-metadata-005.json",
+      "sha256": "4d6095280d5122bb3b7407b518e2e8192bc47234fed9614d7d03544c08cc9b5f",
+      "result": "24 exact manifest/header-qualified files;7680 metadata bytes; zero named rows.",
+      "limit": "No payload scan or claim that the packages lack the target assets."
+    },
+    {
+      "candidate": "Named client_startup_globals root80b1a000",
+      "file": "startup-root-extract-008/80b1a000_ref-810620e5_type-80_subtype-00.bin",
+      "bytes": 192,
+      "sha256": "7c09ebb094a770a54e2730ebd85cc5451d1cdb79f3d281a03cb73a31162eda0b",
+      "result": "Twenty808005d7 hash/tag rows; no proven asset-kind root association. No random child traversal.",
+      "named_receipt": "startup-named-metadata-007.json",
+      "named_receipt_sha256": "e01b52881d40bda884c4ce3b777f85c52117d995de5e809259e7f2a6cb9002fd"
+    }
+  ],
+  "candidate_package_integrity": {
+    "receipt": "candidate-block-verification-009.json",
+    "sha256": "20b435d87ab725ca95605f57180cc84a7696889ecdbd98eabfbacbcabfc4dc53",
+    "tags": 2,
+    "blocks": 2,
+    "issues": [],
+    "view": "a3950x:/tmp/d1-visual-semantics-20261026/identity-hair-material-packages-001",
+    "policy": "New independent39-symlink view, exact registered namespace/header identity for012c/012f,gear_player and startup. Prior views and shared package bytes unchanged."
+  },
+  "exact_remaining_gap": {
+    "needed": "Identify the currently installed InvestmentAssets root handle and its raw+10 lookup child, then resolve only the two authored hashes to actual material inputs.",
+    "opportunistic_read": "At another owner's already-authorized stable same-build runtime boundary, two read-only PINE reads: global01899960→wrapper pointer, then wrapper[0]. Record exact addresses, values and runtime/game identity; no pointer-only semantic promotion.",
+    "equipment_timing": "Equipment had already completed its Color case and stopped/restored; no sample or new boot.",
+    "actors_timing": "Root authorized the same one sample during actors' already-starting restriction trial, only at a stable boundary without delaying its30-second batch. Owner queued it; pending.",
+    "next_if_sample_unavailable": "Seal this exact unresolved bridge; do not reopen identity or repeat palette/style values."
+  },
+  "raw_evidence_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-hair-material-001",
+  "raw_query_hashes": {
+    "part-hash-resolver-001.txt": "328394fc8436f71f9c5d697733fc5cf30d395763e90cf3eb57e37739017e2583",
+    "art-root-setter-refs-002.txt": "ce199e4dd227dbea8efe4c3342682805e6f9c9035aa7abb12311564f42e5ce2d",
+    "art-root-wrapper-refs-003.txt": "88a16e96ebf02f4b7a7f92d8a1403ec35251c918f0d9dd80bbbffc5f01b2f68a",
+    "asset-kind-installer-refs-006.txt": "fd0aa45a70f9a7dd52a31acb02d37bf5b6371d0607b521be62903209f0074625"
+  },
+  "limits": [
+    "No material-sensitive region established; no new live contrast is ready.",
+    "Known source guards/part tables do not independently establish which versioned application path is active in a live client.",
+    "Shared equipment material names are not aliases for these appearance channels.",
+    "Identity emulator/server remain stopped with the full original DB restored; no RE lease remains held."
+  ]
+}

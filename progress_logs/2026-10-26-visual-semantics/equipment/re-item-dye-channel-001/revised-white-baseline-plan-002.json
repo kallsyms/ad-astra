@@ -1,0 +1,50 @@
+{
+  "created_utc": "2026-10-27T15:47:00.754404+00:00",
+  "status": "Revised proposal only; no source/binary mutation or native launch.",
+  "experiment_id": "eq-native-dye-channel-roster-002",
+  "canonical_planned_case": "equipment.native.item.dye_channel.roster",
+  "source_ids": [
+    "sym_641f471225a8d6e8d370a0e0"
+  ],
+  "prior_attempt": "Attempt 001 stopped at A because its additional native-only pair 1 Color replacement 568\u2192567 did not preserve the required white upper plate. No Channel permutation was sent. Original trace, native card, screenshots, DB hashes and exact restoration are sealed.",
+  "updated_baseline": "Use the exact accepted white roster card from root 139: (0,3805),(1,568),(2,569). Preserve the ordinary cloth palette 568. Only the first Color differs from the untouched source DB default, exactly as in the accepted white witness; there is no new pair 1 palette preparation.",
+  "updated_oracle": "prospective-white-baseline-oracle-002.json",
+  "expected_A_sha256": "55eee2a71b428392a5a1aad3b0183e0a20e3ea77fe1f60b829cde05a8c6effaf",
+  "expected_B_sha256": "bff44c4fccdba800e20ea640c9e5b6e88b56858775cc562337736d5cffc9b41c",
+  "native_changes": [
+    {
+      "path": "/4/value/6/value/3/0/value/5/value/0/0/value/0/value",
+      "before": 128,
+      "after": 129
+    },
+    {
+      "path": "/4/value/6/value/3/0/value/5/value/1/0/value/0/value",
+      "before": 129,
+      "after": 128
+    }
+  ],
+  "changed_bits": [
+    1677,
+    1703
+  ],
+  "known_native_constraints": {
+    "record": "Six signed Channel/Color pairs. Active ordinals remain unique and cardinality/order fixed.",
+    "cache": "The exact cache reader matches Channel to configured ordinals 0/1, independently range-checks Color and resolves the same typed palette. Channel is not passed to the palette lookup, and the qualified cache constructor contains no palette-role comparison.",
+    "asset_layout": "Palettes 3805 and 568 both use schema 80801af4 and the same fixed layout. Their unexplained raw +8 bytes differ (0 versus 1); this is not assigned as a global region or validity rule.",
+    "actual_final_renderer_boundary": "The final material consumer of raw +8 and its relationship to the stored palette handles is not yet bound. No actual compatibility rejection condition has been identified. Lookup-domain validity is source-qualified; visible renderer behavior is an empirical gate and is not asserted from matching schema or absent authored examples."
+  },
+  "overwrite_check": "Complete original attempt001 and accepted-white streams contain only the roster response and the same later 9558-byte account resource body, SHA 7f022d48\u2026. Neither has a selected/world/runtime-item child or another occurrence of the target item key. This excludes a different later item-palette publication in those traces, without claiming every internal native cache is understood.",
+  "minimal_private_delta_if_approved": [
+    "Create a new independent source copy from the served/stopped attempt001 candidate; preserve its old binary/source and frozen originals.",
+    "Keep the ordinary 00ce typed adapter, existing writers, owned guards, persistent no-replay journal and acknowledgement mechanism. Change the fixed prepared pair 1 Color back to 568, the prepared/permuted SHA guards to this new independent oracle, and the phase-specific case-ID prefix to 002. Update only the corresponding comments/receipt and prospective test fixture.",
+    "Run the same five focused private checks plus four existing roster checks, then at most one explicitly approved 2-CPU build. No production source or private request is modified by this proposal."
+  ],
+  "future_trial_if_approved": [
+    "Prepare identical new disposable DB clones from the exact same closed source. No visual/item/talent DB mutation or grant; preserve source character, item and Default Shader hashes.",
+    "Use three fresh native clients with the same qualified runtime/profile/backend and exclusive paths. Deliver the adjusted card via the ordinary 00ce response, then use only roster hover.",
+    "First A must match the exact accepted white card and independently show its white upper plate. If it remains dark/blank/corrupted, stop as an unqualified renderer/cache-context boundary; do not send B.",
+    "If A qualifies, B swaps only the first two Channel values while Colors stay 3805/568/569; capture original response and image, then exact A2 restoration. Do not name a cloth/armor effect beforehand.",
+    "If B is insensitive or unsupported, preserve that bounded result and restoration; do not sweep palette values or channels. Compare the complete account/other-card bodies and all held DB tables, then restore original setup."
+  ],
+  "current_state": "Both owned containers remain stopped; original DB/config/launchers/expired request restored. Build slot released. No second build or new runtime is performed without root review of this revised proposal."
+}

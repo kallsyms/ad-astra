@@ -1,0 +1,15 @@
+{
+  "base_runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+  "variant_runtime_sha256": "4e0abb24abb95d644afa0ef74d07824fc183213d35fe5028eacb6ea6535bfc59",
+  "source_changes": [
+    {
+      "path": "rpcs3/Emu/RSX/Common/texture_cache_helpers.h",
+      "before_sha256": "38a134fa3d6ff77599aa2d4f0c605db4cfeb36287cf704fc01e74bddf892e07f",
+      "after_sha256": "b44dc4e1bd450161d40c19fc72b3a8e517588c6ec3c24f1726d2ee9f6003f583"
+    }
+  ],
+  "patch": "patches/rpcs3/rsx-describe-copied-depth-format.diff",
+  "build_exitcode": 0,
+  "cache_policy": "Owned identity profile Disable On-Disk Shader Cache true; fresh process for each A/B/A clears in-memory programs. No codegen rewrite marker or shader workaround.",
+  "qualification": "Generic correction established independently; cause/improvement of current NVIDIA preview remains unproven until controlled A/B/A."
+}

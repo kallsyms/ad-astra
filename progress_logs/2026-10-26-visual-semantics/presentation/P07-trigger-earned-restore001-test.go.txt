@@ -1,0 +1,472 @@
+package bap
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+func restoredLastArrayMain(t *testing.T) *Session {
+	t.Helper()
+	fixture := os.Getenv("D1_EARNED_LAST_ARRAY_FIXTURE")
+	if fixture == "" {
+		t.Fatal("private immutable DB fixture is required")
+	}
+	data, err := os.ReadFile(fixture)
+	if err != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != "4de9f7b8f3781ab879bf2d4df81a073d581f531b2ffa1e1ac377108d59b8c932" {
+		t.Fatal("original earned database differs", err)
+	}
+	path := filepath.Join(t.TempDir(), "disposable.sqlite")
+	if err := os.WriteFile(path, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	root, err := db.Open(t.Context(), path, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = root.Close() })
+	store, err := root.WithAccount(t.Context(), "generated-destination")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	main := &Session{id: "restored-main", role: "main", authenticatedAccountID: "generated-destination",
+		server: &Server{Store: store, Registry: NewRegistry(), RequireAuthentication: true}, lifetime: ctx,
+		outbound: make(chan outboundBatch, 8), conn: &storyPartialWriteConn{}, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	if _, err := store.UpsertActivitySession(t.Context(), db.ActivitySessionInput{ID: main.id, AccountID: "generated-destination", CharacterID: "generated-destination:titan-light8", Kind: "main"}); err != nil {
+		t.Fatal(err)
+	}
+	writerDone := make(chan struct{})
+	go func() {
+		defer close(writerDone)
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case batch := <-main.outbound:
+				err := main.writeMessages(batch.messages)
+				if batch.done != nil {
+					batch.done <- err
+				}
+			}
+		}
+	}()
+	t.Cleanup(func() { cancel(); <-writerDone })
+	main.server.Registry.register(main)
+	t.Setenv("D1_EARNED_LAST_ARRAY_RESTORE", earnedLastArrayID)
+	earnedLastArrayClaim.Lock()
+	earnedLastArrayClaim.main = nil
+	earnedLastArrayClaim.Unlock()
+	t.Cleanup(func() {
+		earnedLastArrayClaim.Lock()
+		earnedLastArrayClaim.main = nil
+		earnedLastArrayClaim.Unlock()
+	})
+	return main
+}
+
+func restoredLastArrayTableDigests(t *testing.T, main *Session) map[string]string {
+	t.Helper()
+	rows, err := main.server.Store.DB().QueryContext(t.Context(), "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var tables []string
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			t.Fatal(err)
+		}
+		tables = append(tables, name)
+	}
+	if err := rows.Close(); err != nil {
+		t.Fatal(err)
+	}
+	result := map[string]string{}
+	for _, name := range tables {
+		rows, err := main.server.Store.DB().QueryContext(t.Context(), `SELECT * FROM "`+strings.ReplaceAll(name, `"`, `""`)+`"`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		columns, err := rows.Columns()
+		if err != nil {
+			t.Fatal(err)
+		}
+		var records []string
+		for rows.Next() {
+			values := make([]any, len(columns))
+			pointers := make([]any, len(columns))
+			for i := range values {
+				pointers[i] = &values[i]
+			}
+			if err := rows.Scan(pointers...); err != nil {
+				t.Fatal(err)
+			}
+			encoded, err := json.Marshal(values)
+			if err != nil {
+				t.Fatal(err)
+			}
+			records = append(records, string(encoded))
+		}
+		if err := rows.Err(); err != nil {
+			t.Fatal(err)
+		}
+		if err := rows.Close(); err != nil {
+			t.Fatal(err)
+		}
+		slices.Sort(records)
+		encoded, err := json.Marshal(struct{ Columns, Rows []string }{columns, records})
+		if err != nil {
+			t.Fatal(err)
+		}
+		result[name] = fmt.Sprintf("%x", sha256.Sum256(encoded))
+	}
+	return result
+}
+
+func restoredLastArraySnapshot(t *testing.T, main *Session) game.Snapshot {
+	t.Helper()
+	raw, err := main.server.Store.LoadGameState(t.Context(), earnedLastArrayID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var result game.Snapshot
+	if err := json.Unmarshal(raw, &result); err != nil {
+		t.Fatal(err)
+	}
+	return result
+}
+
+func restoredLastArrayOldHistory(t *testing.T, main *Session) map[string]string {
+	t.Helper()
+	result := map[string]string{}
+	for table, fields := range map[string]string{"game_events": "revision,event_json", "game_event_receipts": "event_id,revision"} {
+		rows, err := main.server.Store.DB().QueryContext(t.Context(), "SELECT "+fields+" FROM "+table+" WHERE instance_id=? AND revision<=1734 ORDER BY "+fields, earnedLastArrayID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var records []string
+		for rows.Next() {
+			var one, two any
+			if err := rows.Scan(&one, &two); err != nil {
+				t.Fatal(err)
+			}
+			data, err := json.Marshal([]any{one, two})
+			if err != nil {
+				t.Fatal(err)
+			}
+			records = append(records, string(data))
+		}
+		if err := rows.Err(); err != nil {
+			t.Fatal(err)
+		}
+		if err := rows.Close(); err != nil {
+			t.Fatal(err)
+		}
+		data, err := json.Marshal(records)
+		if err != nil {
+			t.Fatal(err)
+		}
+		result[table] = fmt.Sprintf("%x", sha256.Sum256(data))
+	}
+	return result
+}
+
+func freshRestoredLastArrayPrimary(t *testing.T, main *Session, ids ...string) (*Session, SelectedAccountRequest) {
+	t.Helper()
+	account, character, err := main.accountProjectionState(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	accountKey, _ := parseHexUint64(account.ParentKeyHex)
+	characterKey, _ := parseHexUint64(character.RuntimeKeyHex)
+	ctx, cancel := context.WithCancel(main.lifetime)
+	id := "fresh-restored-primary"
+	if len(ids) != 0 {
+		id = ids[0]
+	}
+	primary := &Session{id: id, role: "activity", server: main.server,
+		authenticatedAccountID: main.authenticatedAccountID, lifetime: ctx, outbound: make(chan outboundBatch, 8)}
+	main.server.Registry.register(primary)
+	if err := primary.issueActivityServiceLease(nil); err != nil {
+		t.Fatal(err)
+	}
+	token := primary.currentServiceToken()
+	join := SelectedAccountJoin{ServiceToken: binary.BigEndian.Uint64(token[:]), Identity: SelectedAccountJoinIdentity{
+		AccountKey: accountKey, CharacterKey: characterKey, HardwareID: [8]byte{9, 8, 7, 6, 5, 4, 3, 2}, ConnectionIdentity: 981234,
+	}}
+	body, err := join.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := NewSelectedAccountRequest(token, SAJoinRequest, body, 0)
+	if err := primary.observeResourceJoin(t.Context(), request.Marshal()); err != nil {
+		t.Fatal(err)
+	}
+	if primary.selectedCore != nil {
+		t.Fatal("fresh C03 was pre-admitted")
+	}
+	t.Cleanup(func() {
+		cancel()
+		primary.mu.Lock()
+		primary.stopSensorIdle()
+		if primary.selectedCore != nil {
+			primary.selectedCore.Publication.stop()
+		}
+		primary.mu.Unlock()
+	})
+	runCheckpointExpiryRequest(t, primary, request)
+	return primary, request
+}
+
+func restoredLastArrayLaunch(t *testing.T, main *Session) *activityInstance {
+	t.Helper()
+	if _, err := main.resourceActivity.selectActivity(lastArraySelection); err != nil {
+		t.Fatal(err)
+	}
+	if err := main.selectMissionInstance(t.Context(), true, 4321, lastArraySelection); err != nil {
+		t.Fatal(err)
+	}
+	return main.missionInstance()
+}
+
+func assertRestoredLastArrayCounters(t *testing.T, core *selectedAccountCore, saved game.Snapshot) {
+	t.Helper()
+	var stats missionStats
+	raw, err := json.Marshal(saved.State["stats"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &stats); err != nil {
+		t.Fatal(err)
+	}
+	values, err := missionStatisticValues(stats, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	board, ok := core.MissionAuthority[core.scoreboardSensorKey()].(ActivityScoreboard)
+	if !ok || board.Players == nil || len(*board.Players) != 1 ||
+		(*board.Players)[0].CharacterKey == nil || *(*board.Players)[0].CharacterKey != core.Join.Identity.CharacterKey ||
+		!reflect.DeepEqual((*board.Players)[0].Statistics, &values) || board.ClockReference == nil ||
+		board.ClockReference.WorldID == nil || *board.ClockReference.WorldID != core.MissionSeed {
+		t.Fatal("earned counters replaced fresh roster/clock or were lost", board)
+	}
+}
+
+func TestEarnedLastArrayColdAdmissionRetainsDefenseAndRequiresFreshApproach(t *testing.T) {
+	main := restoredLastArrayMain(t)
+	original := restoredLastArraySnapshot(t, main)
+	history := restoredLastArrayOldHistory(t, main)
+	tables := restoredLastArrayTableDigests(t, main)
+	a := restoredLastArrayLaunch(t, main)
+	reloaded := a.game.Snapshot()
+	if a.id != earnedLastArrayID || reloaded.Revision != 1735 || reloaded.ScriptHash != earnedLastArrayNewScriptSHA ||
+		reloaded.DefinitionHash != earnedLastArrayNewDefinitionSHA || len(reloaded.Pending) != 0 ||
+		!reflect.DeepEqual(reloaded.State, original.State) || !reflect.DeepEqual(reloaded.Seen, original.Seen) {
+		t.Fatal("normal reload changed earned defense rather than exact script metadata", reloaded)
+	}
+	primary, join := freshRestoredLastArrayPrimary(t, main)
+	core := primary.selectedCore
+	if !core.earnedLastArrayRestore || !core.earnedLastArrayInitialized || core.Startup != nil ||
+		core.Globals.InsertionPoint != 72 || core.Definition.InitialSpawnHash != 0xfc3a2040 ||
+		core.ClientSceneInitialized || core.Story.Ready || core.Story.Started || len(core.Senses) != 0 || len(core.VisitedScenes) != 0 {
+		t.Fatal("new native manager inherited old transport or readiness")
+	}
+	assertRestoredLastArrayCounters(t, core, original)
+	life := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	key := StorySensorKey{lastArrayMission, 29, 23}
+	if life.Phase != ActivityLifetimeInitial || life.MapBubble != 9 || life.PhaseIndex != 3 ||
+		core.MissionAuthority[key].(TriggerInitialState).Enabled {
+		t.Fatal("cold finish published Playing or armed approach before native admission", life)
+	}
+	stable := a.game.Snapshot()
+	if stable.State["scene"] != "" || stable.State["ready"] != false || stable.State["observationEpoch"] != float64(2) ||
+		stable.State["recoveredGhosts"] != float64(3) || stable.State["defenseComplete"] != true ||
+		!reflect.DeepEqual(stable.State["ghostPickupSerials"], original.State["ghostPickupSerials"]) {
+		t.Fatal("Resume copied old readiness or discarded earned pickups/defense", stable.State)
+	}
+	runCheckpointExpiryRequest(t, primary, NewSelectedAccountRequest(join.ServiceToken, SAActivityClientRequestRefresh,
+		[]byte{0, 0, 0, 0, 0x80, 0, 0, 3}, 0))
+	if !reflect.DeepEqual(stable, a.game.Snapshot()) || core.Story.Ready || core.Story.Started || core.ClientSceneInitialized {
+		t.Fatal("cold C11 borrowed the prior native manager's admission")
+	}
+	runCheckpointExpiryRequest(t, primary, NewSelectedAccountRequest(join.ServiceToken, SASendClientHeartbeat, []byte{0}, 0))
+	startTriggerAdmissionWriter(t, primary)
+	current := worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{Ordinal: 72, Index: 72, Hash: 0xfc3a2040, Kind: 1}}, State: resourcePointer(int8(5))}
+	runTriggerAdmissionRequest(t, primary, postResetPreloadRequest(primary, current))
+	if core.Story.Started || a.game.Snapshot().State["scene"] != "" || core.MissionAuthority[key].(TriggerInitialState).Enabled {
+		t.Fatal("Current alone armed earned finish")
+	}
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 9, 1, true, false))
+	if !core.Story.Ready || core.Story.Started || a.game.Snapshot().State["scene"] != "" || core.MissionAuthority[key].(TriggerInitialState).Enabled {
+		t.Fatal("Ready-only granted Started or finish approach")
+	}
+	// Exact old9639 report is a negative before fresh admission. It is not
+	// replayed into the live continuation as earned completion.
+	fixture, err := os.ReadFile("testdata/last-array-finish-approach.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var recorded struct {
+		Body string `json:"schema_body_hex"`
+	}
+	if err := json.Unmarshal(fixture, &recorded); err != nil {
+		t.Fatal(err)
+	}
+	body, err := hex.DecodeString(recorded.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(join.ServiceToken, SAIncident, body, 0))
+	if a.game.Snapshot().State["completed"] == true {
+		t.Fatal("old approach supplied fresh completion")
+	}
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 9, 2, true, true))
+	state := a.game.Snapshot().State
+	if state["scene"] != "array" || state["ready"] != true || state["phase"] != "finish" ||
+		state["completed"] != false || core.MissionAuthority[key].(TriggerInitialState).Enabled {
+		t.Fatal("fresh Current/Ready/Started lost the pre-contact false baseline", state)
+	}
+	for key, authority := range core.MissionAuthority {
+		if _, ok := authority.(SquadSensorState); ok {
+			t.Fatal("earned finish allocated replay combat", key)
+		}
+		if object, ok := authority.(ObjectInitialState); ok && key.Key == lastArrayRoom && (key.Index == 68 || key.Index == 69) && object.Enabled {
+			t.Fatal("earned return required another Ghost deployment", key)
+		}
+	}
+	assertRestoredLastArrayCounters(t, core, original)
+	if !reflect.DeepEqual(history, restoredLastArrayOldHistory(t, main)) {
+		t.Fatal("original history or receipts changed")
+	}
+	afterTables := restoredLastArrayTableDigests(t, main)
+	for table, digest := range tables {
+		if slices.Contains([]string{"game_instances", "game_events", "game_event_receipts", "activity_sessions", "resource_sequences", "sqlite_sequence"}, table) {
+			continue
+		}
+		if afterTables[table] != digest {
+			t.Fatal("continuation changed unrelated table", table)
+		}
+	}
+	// Labelled policy unit stimulus, distinct from original9639. Only a new
+	// genuine native report may complete the real restarted gameplay trial.
+	data := map[string]any{"name": "finish_approach", "serial": 1354288195,
+		"scene": state["scene"], "epoch": state["sceneEpoch"], "observationEpoch": state["observationEpoch"]}
+	for range 2 {
+		if err := a.game.Dispatch(t.Context(), game.Event{ID: "unit/fresh-post-defense-return", Type: "strike.trigger", Data: data}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	complete := 0
+	for _, command := range a.game.Snapshot().Pending {
+		if command.Type == "activity.complete" {
+			complete++
+		}
+	}
+	if a.game.Snapshot().State["completed"] != true || complete != 1 {
+		t.Fatal("fresh unit return did not complete only once")
+	}
+}
+
+func TestEarnedLastArrayRejectsChangedAuthorizationWithoutMutation(t *testing.T) {
+	for _, name := range []string{"wrong flag", "owner", "auth", "strict auth", "changed snapshot", "missing receipt", "second claim"} {
+		t.Run(name, func(t *testing.T) {
+			main := restoredLastArrayMain(t)
+			owner := earnedLastArrayOwner
+			switch name {
+			case "wrong flag":
+				t.Setenv("D1_EARNED_LAST_ARRAY_RESTORE", "foreign")
+			case "owner":
+				owner = "foreign/character"
+			case "auth":
+				main.authenticatedAccountID = "foreign"
+			case "strict auth":
+				main.server.RequireAuthentication = false
+			case "changed snapshot":
+				if _, err := main.server.Store.DB().ExecContext(t.Context(), "UPDATE game_instances SET state_json=state_json||' ' WHERE id=?", earnedLastArrayID); err != nil {
+					t.Fatal(err)
+				}
+			case "missing receipt":
+				if _, err := main.server.Store.DB().ExecContext(t.Context(), "DELETE FROM game_event_receipts WHERE instance_id=?", earnedLastArrayID); err != nil {
+					t.Fatal(err)
+				}
+			case "second claim":
+				if _, err := main.earnedLastArrayLaunchID(t.Context(), lastArraySelection, owner, "ordinary"); err != nil {
+					t.Fatal(err)
+				}
+			}
+			before := restoredLastArrayTableDigests(t, main)
+			id, err := main.earnedLastArrayLaunchID(t.Context(), lastArraySelection, owner, "ordinary")
+			if err == nil || id == earnedLastArrayID {
+				t.Fatal("changed authorization/history was accepted", id, err)
+			}
+			if !reflect.DeepEqual(before, restoredLastArrayTableDigests(t, main)) {
+				t.Fatal("refusal changed database")
+			}
+		})
+	}
+}
+
+func TestEarnedLastArrayDisabledKeepsNormalMothyardsLaunch(t *testing.T) {
+	main := restoredLastArrayMain(t)
+	t.Setenv("D1_EARNED_LAST_ARRAY_RESTORE", "")
+	original := restoredLastArraySnapshot(t, main)
+	a := restoredLastArrayLaunch(t, main)
+	if a.id == earnedLastArrayID || !reflect.DeepEqual(original, restoredLastArraySnapshot(t, main)) {
+		t.Fatal("disabled hook restored or changed earned instance")
+	}
+	primary, _ := freshRestoredLastArrayPrimary(t, main)
+	if primary.selectedCore.earnedLastArrayRestore || primary.selectedCore.Definition.InitialInsertion != 56 || primary.selectedCore.Startup == nil {
+		t.Fatal("disabled hook changed ordinary startup")
+	}
+}
+
+func TestEarnedLastArrayAdmissionLatchDelegatesLaterSceneAndRejectsFreshCore(t *testing.T) {
+	main := restoredLastArrayMain(t)
+	a := restoredLastArrayLaunch(t, main)
+	primary, join := freshRestoredLastArrayPrimary(t, main)
+	core := primary.selectedCore
+	runCheckpointExpiryRequest(t, primary, NewSelectedAccountRequest(join.ServiceToken, SASendClientHeartbeat, []byte{0}, 0))
+	startTriggerAdmissionWriter(t, primary)
+	runTriggerAdmissionRequest(t, primary, postResetPreloadRequest(primary, worldAuthority{
+		Current: &worldReference{bubbleReference: bubbleReference{Ordinal: 72, Index: 72, Hash: 0xfc3a2040, Kind: 1}}, State: resourcePointer(int8(5))}))
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 9, 1, true, true))
+	delegated := errors.New("ordinary projection reached")
+	calls := 0
+	ordinary := *lastArraySpec().adapter()
+	ordinary.Project = func(context.Context, *activityInstance, game.Command, map[string]any) error {
+		calls++
+		return delegated
+	}
+	adapter := earnedLastArrayAdapter(&ordinary)
+	project := func() error {
+		return adapter.Project(t.Context(), a, game.Command{Type: "objective.activate", Objective: "station"}, a.game.Snapshot().State)
+	}
+	if err := project(); !errors.Is(err, delegated) || calls != 1 {
+		t.Fatal("actual saved-scene admission did not qualify", err)
+	}
+	// Explicit later-scene unit context: no future progress is written.
+	primary.towerBubble.current = &bubbleReference{Ordinal: 0, Index: 0, Hash: EmptyDefinitionHash}
+	if err := project(); !errors.Is(err, delegated) || calls != 2 {
+		t.Fatal("initial admission gate blocked later normal scene", err)
+	}
+	replacement := *core
+	replacement.Senses = map[StorySensorKey]StorySenseRecord{}
+	primary.selectedCore = &replacement
+	if err := project(); !errors.Is(err, errStoryStreamPending) || calls != 2 {
+		t.Fatal("new core inherited previous pointer's readiness latch", err)
+	}
+}

@@ -1,0 +1,491 @@
+{
+  "scope": "Prepared two-character snapshot versus stopped post-native clone; read-only immutable after no WAL/journal",
+  "table_count": 59,
+  "schema_and_columns_exact": true,
+  "checks": {
+    "quick_check": [
+      [
+        "ok"
+      ]
+    ],
+    "foreign_key_violations": [],
+    "character_keys": [
+      [
+        "200000000ef35ec8"
+      ],
+      [
+        "200000000ef38648"
+      ]
+    ]
+  },
+  "changed_tables": [
+    {
+      "table": "activity_sessions",
+      "before_count": 16,
+      "after_count": 19,
+      "before_sha256": "978a150968fde309f63b552da0b3d767135a75271746f3f1aa08bdc9986bfdba",
+      "after_sha256": "2274d41693d417561969c20dbc1e09ebc8c131dd436930cdace1adf7417a03da",
+      "removed_rows": 0,
+      "added_rows": 3,
+      "changed_columns": []
+    },
+    {
+      "table": "login_session_keys",
+      "before_count": 16,
+      "after_count": 6,
+      "before_sha256": "2c85a05bf64ffcae3ebce4e44000982be91246d74dc0f2d06ada5c4051058b81",
+      "after_sha256": "901430d7c82b0504470904e782b1747283c08365d9f1bafe02d7bafe6db2cce5",
+      "removed_rows": 16,
+      "added_rows": 6,
+      "changed_columns": []
+    },
+    {
+      "table": "login_sessions",
+      "before_count": 16,
+      "after_count": 6,
+      "before_sha256": "cafd7dddec65990a88e993faf21683661903f07acd826cb801d410ed603c4e01",
+      "after_sha256": "8bc9b6a5bb31b2fb4901e96ecc7c629b5a493877cd69c48026992d7d6df3142f",
+      "removed_rows": 16,
+      "added_rows": 6,
+      "changed_columns": []
+    },
+    {
+      "table": "resource_sequences",
+      "before_count": 40,
+      "after_count": 43,
+      "before_sha256": "9df3a8fe46a6e3d62d0fb4690db2ffc5bb224ff832628fcac9877b393cdac12d",
+      "after_sha256": "80d3acf33c277ab3df6951040eea2efba898d1ded7a90d3b31843cab4220637d",
+      "removed_rows": 0,
+      "added_rows": 3,
+      "changed_columns": []
+    }
+  ],
+  "tables": [
+    {
+      "table": "account_announcements",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "account_currencies",
+      "before_count": 1,
+      "after_count": 1,
+      "before_sha256": "300f57ad11d33ac9d32707e2908dbafb14bd6106975522f38d0a33d009fd3374",
+      "after_sha256": "300f57ad11d33ac9d32707e2908dbafb14bd6106975522f38d0a33d009fd3374"
+    },
+    {
+      "table": "account_history",
+      "before_count": 1,
+      "after_count": 1,
+      "before_sha256": "14531046edec5d2edbb22d188ca1334de3ebe4b047f8414cae1e5126e889ec8e",
+      "after_sha256": "14531046edec5d2edbb22d188ca1334de3ebe4b047f8414cae1e5126e889ec8e"
+    },
+    {
+      "table": "account_offers",
+      "before_count": 1,
+      "after_count": 1,
+      "before_sha256": "819252bebff9cf9fa20db219fa51a206448c4eb1645c9d0a7fc476c73b900434",
+      "after_sha256": "819252bebff9cf9fa20db219fa51a206448c4eb1645c9d0a7fc476c73b900434"
+    },
+    {
+      "table": "account_preferences",
+      "before_count": 1,
+      "after_count": 1,
+      "before_sha256": "960c31048cf6b4e7e7687b454ac32d65a0ea0300f339550d5543f1de132c509f",
+      "after_sha256": "960c31048cf6b4e7e7687b454ac32d65a0ea0300f339550d5543f1de132c509f"
+    },
+    {
+      "table": "account_weekly_award_counts",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "accounts",
+      "before_count": 1,
+      "after_count": 1,
+      "before_sha256": "2cb1d6f1b178200e946289c4b92be87896f005c34426de6503743cb9b33d117d",
+      "after_sha256": "2cb1d6f1b178200e946289c4b92be87896f005c34426de6503743cb9b33d117d"
+    },
+    {
+      "table": "activity_awards",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "activity_checkpoints",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "activity_pending_rewards",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "activity_pending_stack_awards",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "activity_sessions",
+      "before_count": 16,
+      "after_count": 19,
+      "before_sha256": "978a150968fde309f63b552da0b3d767135a75271746f3f1aa08bdc9986bfdba",
+      "after_sha256": "2274d41693d417561969c20dbc1e09ebc8c131dd436930cdace1adf7417a03da",
+      "removed_rows": 0,
+      "added_rows": 3,
+      "changed_columns": []
+    },
+    {
+      "table": "api_authorizations",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "api_imported_items",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "api_item_state",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "bounty_claims",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "bungie_account_imports",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "bungie_imports",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "bungie_item_receipts",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "character_equipment",
+      "before_count": 24,
+      "after_count": 24,
+      "before_sha256": "eed75a23d46ab29963e12d74dbd67527ab04635fd926a8d140f444abda52b483",
+      "after_sha256": "eed75a23d46ab29963e12d74dbd67527ab04635fd926a8d140f444abda52b483"
+    },
+    {
+      "table": "character_inventory_state",
+      "before_count": 2,
+      "after_count": 2,
+      "before_sha256": "cec2b5d275bcce1a023c0f06542c62bce7ba30729ae662d8abdb536a07fed622",
+      "after_sha256": "cec2b5d275bcce1a023c0f06542c62bce7ba30729ae662d8abdb536a07fed622"
+    },
+    {
+      "table": "characters",
+      "before_count": 2,
+      "after_count": 2,
+      "before_sha256": "f1bc5147b5023d736a6293dba7d3e5a673deaaa559892a2768e0786f14377d17",
+      "after_sha256": "f1bc5147b5023d736a6293dba7d3e5a673deaaa559892a2768e0786f14377d17"
+    },
+    {
+      "table": "containers",
+      "before_count": 8,
+      "after_count": 8,
+      "before_sha256": "fc8fa69ac9ffddee494b6577dd36af70120b2596bd5fafa2c48420f7a63070ba",
+      "after_sha256": "fc8fa69ac9ffddee494b6577dd36af70120b2596bd5fafa2c48420f7a63070ba"
+    },
+    {
+      "table": "debug_events",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "game_event_receipts",
+      "before_count": 1,
+      "after_count": 1,
+      "before_sha256": "448c549d5adde1436c3c2f802049c22d7c62048e5dfdf15cbd16abce11010518",
+      "after_sha256": "448c549d5adde1436c3c2f802049c22d7c62048e5dfdf15cbd16abce11010518"
+    },
+    {
+      "table": "game_events",
+      "before_count": 1,
+      "after_count": 1,
+      "before_sha256": "f1ca98e6532898cc84c7363462a535a9757f09305f08393f29d48c74ad00a0be",
+      "after_sha256": "f1ca98e6532898cc84c7363462a535a9757f09305f08393f29d48c74ad00a0be"
+    },
+    {
+      "table": "game_instances",
+      "before_count": 1,
+      "after_count": 1,
+      "before_sha256": "7ffb3166c942dd8cf1db3eae345f13eca0bf19fbf353f796f7527208f075ec30",
+      "after_sha256": "7ffb3166c942dd8cf1db3eae345f13eca0bf19fbf353f796f7527208f075ec30"
+    },
+    {
+      "table": "game_participants",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "imported_activity_access",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "imported_progressions",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "imported_quest_history",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "item_plugs",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "item_talent_state",
+      "before_count": 34,
+      "after_count": 34,
+      "before_sha256": "cd0ab588ad1a92cd4017a19f28cf190cff2f7ef42ca7abe04d98ad588e069a8a",
+      "after_sha256": "cd0ab588ad1a92cd4017a19f28cf190cff2f7ef42ca7abe04d98ad588e069a8a"
+    },
+    {
+      "table": "item_talent_upgrades",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "item_visual_state",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "items",
+      "before_count": 34,
+      "after_count": 34,
+      "before_sha256": "7814e197190388ccbe629127bd964b12203071ef7a1d45d878d6298fdd9bef63",
+      "after_sha256": "7814e197190388ccbe629127bd964b12203071ef7a1d45d878d6298fdd9bef63"
+    },
+    {
+      "table": "login_session_keys",
+      "before_count": 16,
+      "after_count": 6,
+      "before_sha256": "2c85a05bf64ffcae3ebce4e44000982be91246d74dc0f2d06ada5c4051058b81",
+      "after_sha256": "901430d7c82b0504470904e782b1747283c08365d9f1bafe02d7bafe6db2cce5",
+      "removed_rows": 16,
+      "added_rows": 6,
+      "changed_columns": []
+    },
+    {
+      "table": "login_sessions",
+      "before_count": 16,
+      "after_count": 6,
+      "before_sha256": "cafd7dddec65990a88e993faf21683661903f07acd826cb801d410ed603c4e01",
+      "after_sha256": "8bc9b6a5bb31b2fb4901e96ecc7c629b5a493877cd69c48026992d7d6df3142f",
+      "removed_rows": 16,
+      "added_rows": 6,
+      "changed_columns": []
+    },
+    {
+      "table": "native_activity_results",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "quest_acquisitions",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "quest_fact_receipts",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "quest_loot_allocations",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "quest_loot_counters",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "quest_loot_pickups",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "quest_progress",
+      "before_count": 2,
+      "after_count": 2,
+      "before_sha256": "6333970fc9c577eabc6c486beb76872c3cf803184d8a1dac1c29c1d9228f62e0",
+      "after_sha256": "6333970fc9c577eabc6c486beb76872c3cf803184d8a1dac1c29c1d9228f62e0"
+    },
+    {
+      "table": "quest_progress_events",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "quest_purchase_requests",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "quest_reward_claims",
+      "before_count": 1,
+      "after_count": 1,
+      "before_sha256": "bd57f8f6200e87fe3e11cccd4e5e8664b9c70a86abf27fcb8ce661cc30803ddf",
+      "after_sha256": "bd57f8f6200e87fe3e11cccd4e5e8664b9c70a86abf27fcb8ce661cc30803ddf"
+    },
+    {
+      "table": "quest_vendor_requests",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "resource_sequences",
+      "before_count": 40,
+      "after_count": 43,
+      "before_sha256": "9df3a8fe46a6e3d62d0fb4690db2ffc5bb224ff832628fcac9877b393cdac12d",
+      "after_sha256": "80d3acf33c277ab3df6951040eea2efba898d1ded7a90d3b31843cab4220637d",
+      "removed_rows": 0,
+      "added_rows": 3,
+      "changed_columns": []
+    },
+    {
+      "table": "reward_progression_layouts",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "reward_progressions",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "rpcn_identities",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "runtime_key_high_water",
+      "before_count": 2,
+      "after_count": 2,
+      "before_sha256": "ed6c301a0ba912cdad9ad8ea40bd438581f0efbea053aba91630bab36f3a9126",
+      "after_sha256": "ed6c301a0ba912cdad9ad8ea40bd438581f0efbea053aba91630bab36f3a9126"
+    },
+    {
+      "table": "schema_migrations",
+      "before_count": 22,
+      "after_count": 22,
+      "before_sha256": "e945b16f69bfb63e1a31ba70beb6ed73ebda6479aa7db7edc535b91a1d003b5a",
+      "after_sha256": "e945b16f69bfb63e1a31ba70beb6ed73ebda6479aa7db7edc535b91a1d003b5a"
+    },
+    {
+      "table": "selected_item_references",
+      "before_count": 34,
+      "after_count": 34,
+      "before_sha256": "cdc14c393d260b0df3e9ac5e205e4b10acc4b5c315e2eba5be346cae878b737b",
+      "after_sha256": "cdc14c393d260b0df3e9ac5e205e4b10acc4b5c315e2eba5be346cae878b737b"
+    },
+    {
+      "table": "sqlite_sequence",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "vendor_purchases",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "table": "weekly_award_claims",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "after_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+  ],
+  "original_db_sha256": "ee3e42157298d5c38fd13dec36fdbd66ba2fcc7a7f46901ad55edd440368104b"
+}

@@ -1,0 +1,90 @@
+package destinyapi
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/bap"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func TestInventoryForwardingBatch002(t *testing.T) {
+	server, alice, bob := apiSetup(t)
+	store, err := server.Store.WithAccount(t.Context(), alice.AccountID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	item, err := store.GrantItem(t.Context(), db.GrantItemInput{CharacterID: alice.ID, RuntimeKeyHex: "600000000000b251", RawBAPKind: 34372, PublicHash: 1898539128, Bucket: "material", Container: "backpack", StackCount: 5})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var records []map[string]any
+	capture := func(name string, input any) {
+		t.Helper()
+		payload, err := bap.BuildAPIInventoryUpdate(t.Context(), store, alice.ID, 47)
+		if err != nil {
+			t.Fatal(err)
+		}
+		list, err := bap.ParseResourceListPayload(payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		children := []map[string]any{}
+		for _, parent := range list.Parents {
+			for _, child := range parent.Children {
+				if child.Token != 0xeb4b8439 && child.Token != 0xb5df2907 && !(child.Token == 0x0eb6ac38 && child.Key == 0x600000000000b251) {
+					continue
+				}
+				children = append(children, map[string]any{"parent_type": parent.Type, "parent_key": fmt.Sprintf("%016x", parent.Key), "sequence": parent.Sequence, "token": fmt.Sprintf("%08x", child.Token), "key": fmt.Sprintf("%016x", child.Key), "body_hex": hex.EncodeToString(child.Body)})
+			}
+		}
+		stored, err := store.ItemByRuntimeKey(t.Context(), item.RuntimeKeyHex)
+		if err != nil {
+			t.Fatal(err)
+		}
+		records = append(records, map[string]any{"case": name, "input": input, "cid": alice.ID, "children": children, "items": []map[string]any{{"key": stored.RuntimeKeyHex, "kind": stored.RawBAPKind, "bucket": stored.Bucket, "container": stored.Container, "count": stored.StackCount, "locked": stored.Locked}}, "character_key": alice.RuntimeKeyHex})
+	}
+	capture("api_material_before", nil)
+	for _, step := range []struct {
+		name, action string
+		state, vault bool
+	}{
+		{"api_lock", "SetLockState", true, false},
+		{"api_unlock", "SetLockState", false, false},
+		{"api_store", "TransferItem", false, true},
+		{"api_take", "TransferItem", false, false},
+	} {
+		input := map[string]any{"membershipType": 2, "characterId": id(alice.RuntimeKeyHex), "itemId": id(item.RuntimeKeyHex), "state": step.state, "transferToVault": step.vault, "stackSize": 5}
+		body, _ := json.Marshal(input)
+		rec := call(server, "POST", "/D1/Platform/Destiny/"+step.action+"/", "alice", string(body))
+		if rec.Code != 200 {
+			t.Fatalf("%s status=%d body=%s", step.action, rec.Code, rec.Body.String())
+		}
+		capture(step.name, input)
+	}
+	// A foreign-character identity must not mutate the actual owner's item.
+	bad := map[string]any{"membershipType": 2, "characterId": id(bob.RuntimeKeyHex), "itemId": id(item.RuntimeKeyHex), "state": true}
+	body, _ := json.Marshal(bad)
+	rec := call(server, "POST", "/D1/Platform/Destiny/SetLockState/", "alice", string(body))
+	if rec.Code != 403 {
+		t.Fatal("foreign character accepted", rec.Code)
+	}
+	stored, err := store.ItemByRuntimeKey(t.Context(), item.RuntimeKeyHex)
+	if err != nil || stored.Locked {
+		t.Fatal("refused foreign mutation altered item", err)
+	}
+	output, err := os.Create(filepath.Join(os.Getenv("INVENTORY_FORWARDING_OUTPUT"), "destinyapi-records002.jsonl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer output.Close()
+	for _, record := range records {
+		if err := json.NewEncoder(output).Encode(record); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

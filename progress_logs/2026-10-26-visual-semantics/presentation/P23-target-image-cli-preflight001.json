@@ -1,0 +1,100 @@
+{
+  "status": "pass",
+  "scope": "CPU-only fresh-process mocked CLI; no live timing or field proof",
+  "python": "3.10.12 (main, Mar  3 2026, 11:56:32) [GCC 11.4.0]",
+  "source_sha256": {
+    "P23-timer-reader-base001.py": "baf3230a942a3ce23febca865bc71e506f46ec65f8f09897dc8b9b05a84841d6",
+    "P23-coalesced-timer001.py": "e5a0023b9ab347b06513666ef612ed9b8f398b8bdefd9941b9e99df821000810",
+    "P23-fake-memory001.py": "787ab6831976dbea762fdcc41864ddce7680fff687557495fb28391a8cdeef1f",
+    "P23-coalesced-cli-model001.py": "1dd2632cfe0063bcfb403af5a43325b3171ee38861cc6c892e7ae061e2b87a12",
+    "P23-cli-preflight001.py": "28dc11f650aa16357f52bd6c88edc0f333091bb7e7b523bf479a708a70c1af4b"
+  },
+  "runs": [
+    {
+      "model": "A",
+      "mode": "prepare",
+      "returncode": 0,
+      "expected_success": true,
+      "stdout": "{\"qualified\": true, \"commands\": 178, \"positive_A\": 3}",
+      "error_tail": "",
+      "output_sha256": "db81d0843c2bf982e3ec9213e738636a0e245af3456c10117f65ad4561b8afdb",
+      "records": 1
+    },
+    {
+      "model": "A",
+      "mode": "sample",
+      "returncode": 0,
+      "expected_success": true,
+      "stdout": "{\"qualified\": true, \"label\": \"A-unexpired\"}",
+      "error_tail": "",
+      "output_sha256": "d74a9a8025e28ed7243034cf8ef71cc4b55d71141acf7af6e711b2f0ccbaf962",
+      "records": 1
+    },
+    {
+      "model": "B",
+      "mode": "sample",
+      "returncode": 0,
+      "expected_success": true,
+      "stdout": "{\"qualified\": true, \"label\": \"B-completed\"}",
+      "error_tail": "",
+      "output_sha256": "12c53b1baf43523e34a68bdb0016e4a5d9bd0c2398f834fe8c05fb048dab3bdb",
+      "records": 1
+    },
+    {
+      "model": "wrong-owner",
+      "mode": "sample",
+      "returncode": 1,
+      "expected_success": false,
+      "stdout": "",
+      "error_tail": "st recent call last):\n  File \"/run/local-tools/P23-coalesced-cli-model001.py\", line 48, in <module>\n    runpy.run_path(sys.argv[0], run_name=\"__main__\")\n  File \"/usr/lib/python3.10/runpy.py\", line 289, in run_path\n    return _run_module_code(code, init_globals, run_name,\n  File \"/usr/lib/python3.10/runpy.py\", line 96, in _run_module_code\n    _run_code(code, mod_globals, init_globals,\n  File \"/usr/lib/python3.10/runpy.py\", line 86, in _run_code\n    exec(code, run_globals)\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 206, in <module>\n    main()\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 183, in main\n    result = sample(base, client, binding, plan, deps)\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 109, in sample\n    result = base.capture(snapshot, binding, \"u\", **deps)\n  File \"/run/local-tools/P23-timer-reader-base001.py\", line 190, in capture\n    return retained_call(_capture, client, binding, stage, **deps)\n  File \"/run/local-tools/P23-timer-reader-base001.py\", line 44, in retained_call\n    raise kind(str(error), raw, type(error).__name__) from error\nretained_timer_guard_base.ObservationRefused: timer source/header/full handle/owner differs\n"
+    },
+    {
+      "model": "retired",
+      "mode": "sample",
+      "returncode": 1,
+      "expected_success": false,
+      "stdout": "",
+      "error_tail": " (most recent call last):\n  File \"/run/local-tools/P23-coalesced-cli-model001.py\", line 48, in <module>\n    runpy.run_path(sys.argv[0], run_name=\"__main__\")\n  File \"/usr/lib/python3.10/runpy.py\", line 289, in run_path\n    return _run_module_code(code, init_globals, run_name,\n  File \"/usr/lib/python3.10/runpy.py\", line 96, in _run_module_code\n    _run_code(code, mod_globals, init_globals,\n  File \"/usr/lib/python3.10/runpy.py\", line 86, in _run_code\n    exec(code, run_globals)\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 206, in <module>\n    main()\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 183, in main\n    result = sample(base, client, binding, plan, deps)\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 109, in sample\n    result = base.capture(snapshot, binding, \"u\", **deps)\n  File \"/run/local-tools/P23-timer-reader-base001.py\", line 190, in capture\n    return retained_call(_capture, client, binding, stage, **deps)\n  File \"/run/local-tools/P23-timer-reader-base001.py\", line 44, in retained_call\n    raise kind(str(error), raw, type(error).__name__) from error\nretained_timer_guard_base.ObservationRefused: attack entity generation/liveness changed\n"
+    },
+    {
+      "model": "new-pointer",
+      "mode": "sample",
+      "returncode": 1,
+      "expected_success": false,
+      "stdout": "",
+      "error_tail": "t):\n  File \"/run/local-tools/P23-coalesced-cli-model001.py\", line 48, in <module>\n    runpy.run_path(sys.argv[0], run_name=\"__main__\")\n  File \"/usr/lib/python3.10/runpy.py\", line 289, in run_path\n    return _run_module_code(code, init_globals, run_name,\n  File \"/usr/lib/python3.10/runpy.py\", line 96, in _run_module_code\n    _run_code(code, mod_globals, init_globals,\n  File \"/usr/lib/python3.10/runpy.py\", line 86, in _run_code\n    exec(code, run_globals)\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 206, in <module>\n    main()\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 183, in main\n    result = sample(base, client, binding, plan, deps)\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 109, in sample\n    result = base.capture(snapshot, binding, \"u\", **deps)\n  File \"/run/local-tools/P23-timer-reader-base001.py\", line 190, in capture\n    return retained_call(_capture, client, binding, stage, **deps)\n  File \"/run/local-tools/P23-timer-reader-base001.py\", line 44, in retained_call\n    raise kind(str(error), raw, type(error).__name__) from error\nretained_timer_guard_base.ObservationRefused: prequalified read sequence changed; refuse new address or shape\n"
+    },
+    {
+      "model": "A",
+      "mode": "watch",
+      "returncode": 0,
+      "expected_success": true,
+      "stdout": "",
+      "error_tail": "",
+      "output_sha256": "4a8a8cc77a1d84dea8337fbd23c471e926403e24702ca25ca8119369a36e6909",
+      "records": 6
+    },
+    {
+      "model": "B",
+      "mode": "watch",
+      "returncode": 0,
+      "expected_success": true,
+      "stdout": "",
+      "error_tail": "",
+      "output_sha256": "d63f7d6658e7e888f943c6df0dd3bcd064fb175ab558df1b918d40bb725c97ba",
+      "records": 6
+    },
+    {
+      "model": "retired",
+      "mode": "watch",
+      "returncode": 1,
+      "expected_success": false,
+      "stdout": "",
+      "error_tail": "ack (most recent call last):\n  File \"/run/local-tools/P23-coalesced-cli-model001.py\", line 48, in <module>\n    runpy.run_path(sys.argv[0], run_name=\"__main__\")\n  File \"/usr/lib/python3.10/runpy.py\", line 289, in run_path\n    return _run_module_code(code, init_globals, run_name,\n  File \"/usr/lib/python3.10/runpy.py\", line 96, in _run_module_code\n    _run_code(code, mod_globals, init_globals,\n  File \"/usr/lib/python3.10/runpy.py\", line 86, in _run_code\n    exec(code, run_globals)\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 206, in <module>\n    main()\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 191, in main\n    row = sample(base, client, binding, plan, deps)\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 109, in sample\n    result = base.capture(snapshot, binding, \"u\", **deps)\n  File \"/run/local-tools/P23-timer-reader-base001.py\", line 190, in capture\n    return retained_call(_capture, client, binding, stage, **deps)\n  File \"/run/local-tools/P23-timer-reader-base001.py\", line 44, in retained_call\n    raise kind(str(error), raw, type(error).__name__) from error\nretained_timer_guard_base.ObservationRefused: attack entity generation/liveness changed\n",
+      "output_sha256": "64c44f3b32657cd513340b23052ad63e5d62d7bd008164c967608e8f0e7580d5",
+      "records": 1
+    }
+  ],
+  "live_memory_writes": 0,
+  "live_controller_inputs": 0
+}

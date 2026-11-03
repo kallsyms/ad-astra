@@ -20,7 +20,7 @@ func TestEquipmentMaterialsUseManifestDefaultsAndLockedPalettes(t *testing.T) {
 			t.Fatal("missing definition palettes", tc.kind, dyes)
 		}
 		for _, d := range dyes {
-			channel, ok := investment.DyeChannelHash(d.Channel)
+			channel, ok := investment.DyeChannelHash(d.PaletteLookupIndex)
 			if !ok {
 				t.Fatal(d)
 			}

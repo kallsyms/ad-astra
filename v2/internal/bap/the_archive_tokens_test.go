@@ -58,7 +58,7 @@ func TestTheArchiveTokensPreserveCurrentPlayerAndFrozenRetry(t *testing.T) {
 	defer cancel()
 	key := StorySensorKey{storyCommonRegistry, 12, 5}
 	live := initialPlayerSensorState(0x2000000011f35ec8)
-	live.Level = 40
+	live.LevelMetric = 40
 	live.Core = PlayerCore{ContentOrdinal: 26, DefinitionHash: 0xaabbccdd, Unknown08: true, Unknown09: true}
 	live.Adjustments = []PlayerAdjustment{{Unknown00: 3, Unknown04: 4}}
 	live.ObjectTokens = []uint32{0x54b8d9f7}
@@ -101,7 +101,7 @@ func TestTheArchiveTokensPreserveCurrentPlayerAndFrozenRetry(t *testing.T) {
 		t.Fatal(err)
 	}
 	current := core.MissionAuthority[key].(missionPlayerState).PlayerSensorState
-	if current.CharacterKey != live.CharacterKey || current.Core != live.Core || current.Level != 40 ||
+	if current.CharacterKey != live.CharacterKey || current.Core != live.Core || current.LevelMetric != 40 ||
 		!reflect.DeepEqual(current.Adjustments, live.Adjustments) || core.Senses[key].Sequence != 77 ||
 		!reflect.DeepEqual(*core.Senses[key].PlayerState, live) || !reflect.DeepEqual(current.ObjectTokens, []uint32{0x2a17e6ce}) {
 		t.Fatal("token replacement changed player identity, Ready, sequence or adjustments")

@@ -1,0 +1,33 @@
+{
+  "id": "P36-probe-deadline-source446",
+  "created_unix": 1793562468.092745,
+  "patch": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P36-probe-deadline446.diff",
+    "bytes": 8561,
+    "sha256": "7acde747ffa836c1f988e5f43d921d2a222457fcb7df4be3fab1ad7e83ab06bc"
+  },
+  "files": [
+    {
+      "path": "tools/visual_semantics_probe.go.tmpl",
+      "before_sha256": "b1d3689ca5100a993a5c4a62202ad72f68a972e7962de2873e23d8a0cd340a43",
+      "after_sha256": "9e6e974d4b77eab3c77af795127fbdf94934ff8b055e9bd33f693dac359042fe"
+    },
+    {
+      "path": "tools/visual_semantics_probe_test.go.tmpl",
+      "before_sha256": "525013f365f6b180d5e371007ac04d92bb17617317df933f1784eda92428d89d",
+      "after_sha256": "90cb6282d0e61dc8a662c5919308cc04a255605d8fb2b62c5f52a7d503da97bf"
+    },
+    {
+      "path": "tools/README.md",
+      "before_sha256": "3313138ed45830d216ed8a4d99f4da1173790cb254cb2f358095795d397a1b65",
+      "after_sha256": "788d137f0a2e35eafae7ceec52a095dcd739316c81fd98b76269253c9289d603"
+    }
+  ],
+  "source_contract": "Same ordinary selected Session/core/activity/generation/occurrence/epoch/Current guard now retains the immutable absolute request deadline. Existing project-stage, queued pre-encryption and whole-write commit validators apply it; frozen retries keep the old guard. Both main adapter and activity contexts expire at min(request deadline,5s cap).",
+  "controls": "One actual ordinary before-deadline positive, then a request queues before its real absolute deadline; hold until its clipped context expires, refuse encryption/write/receipt, and refuse frozen retry under a fresh caller context without consuming crypto.",
+  "limits": [
+    "Private installer/template only, no productionprotocol or runtime replay.",
+    "Started in-flight transport cannot be recalled; refusal does not prove zero bytes if a transport write had already begun.",
+    "Frozen executed F5private366 keeps oldtemplate. Actualblock's before-deadline proof435 remains independent; no inherited sourcefix validation."
+  ]
+}

@@ -1,0 +1,143 @@
+package bap
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/identity"
+)
+
+func TestProviderDyeNormalRosterWitness009(t *testing.T) {
+	// Independent installed table identities, not hashes obtained by reversing
+	// the production lookup under test. Native027 used the same Scoutmail kind
+	// and palette indices; this fixture has a new imported instance and no UI.
+	const channel0 = uint32(0x27785bd2)
+	const channel1 = uint32(0x5180a26b)
+	const white = uint32(0xfc540216)    // palette3805
+	const default0 = uint32(0x97f79ead) // palette567
+	base := []identity.Dye{{ChannelHash: channel0, DyeHash: white}, {ChannelHash: channel1, DyeHash: default0}}
+	type observation struct {
+		Name        string         `json:"name"`
+		Input       []identity.Dye `json:"input"`
+		Stored      []db.ItemDye   `json:"stored"`
+		Resolved    []db.ItemDye   `json:"resolved"`
+		Warnings    []string       `json:"warnings"`
+		ItemKey     string         `json:"item_key"`
+		Character   string         `json:"character_key"`
+		RosterHex   string         `json:"roster_hex"`
+		RawKind     int            `json:"raw_kind"`
+		Pattern     int            `json:"pattern"`
+		Arrangement int            `json:"arrangement"`
+	}
+	var observations []observation
+	for _, test := range []struct {
+		name  string
+		input []identity.Dye
+		want  []db.ItemDye
+		warn  bool
+	}{
+		{"known-hashes", base, []db.ItemDye{{PaletteLookupIndex: 0, Color: 3805}, {PaletteLookupIndex: 1, Color: 567}, {PaletteLookupIndex: 2, Color: 569}}, false},
+		{"reordered-provider-rows", []identity.Dye{base[1], base[0]}, []db.ItemDye{{PaletteLookupIndex: 0, Color: 3805}, {PaletteLookupIndex: 1, Color: 567}, {PaletteLookupIndex: 2, Color: 569}}, false},
+		{"swapped-channel-hashes", []identity.Dye{{ChannelHash: channel1, DyeHash: white}, {ChannelHash: channel0, DyeHash: default0}}, []db.ItemDye{{PaletteLookupIndex: 0, Color: 567}, {PaletteLookupIndex: 1, Color: 3805}, {PaletteLookupIndex: 2, Color: 569}}, false},
+		{"unknown-channel", []identity.Dye{{ChannelHash: 0, DyeHash: white}}, nil, true},
+		{"unknown-color", []identity.Dye{{ChannelHash: channel0, DyeHash: 0}}, nil, true},
+		{"duplicate-channel", []identity.Dye{{ChannelHash: channel0, DyeHash: white}, {ChannelHash: channel0, DyeHash: default0}}, nil, true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			ctx := context.Background()
+			root, err := db.Open(ctx, filepath.Join(t.TempDir(), "import.sqlite"), "none")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer root.Close()
+			account, err := root.ResolveRPCNAccount(ctx, "dye-provider", "synthetic", "Synthetic")
+			if err != nil {
+				t.Fatal(err)
+			}
+			store, err := root.WithAccount(ctx, account.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			snapshot := identity.Snapshot{
+				MembershipType: 1, MembershipID: "synthetic-provider",
+				Character:   identity.Character{Base: identity.CharacterBase{MembershipID: "synthetic-provider", CharacterID: "source", ClassType: 0, PowerLevel: 3}, Level: 40},
+				Progression: json.RawMessage(`{"levelProgression":{"progressionHash":1716568313,"currentProgress":346000}}`),
+				Inventory:   identity.Inventory{Buckets: map[string][]identity.Bucket{"Equippable": {{Items: []identity.Item{{Hash: 248874959, ID: "scoutmail", Equipped: true, Stack: 1, ItemLevel: 1, EquipRequiredLevel: 1, TalentGridHash: 4060377586, Nodes: []identity.TalentNode{{Hash: 0, Step: 0}}, Dyes: test.input}}}}}},
+			}
+			result, err := store.ImportBungieCharacter(ctx, snapshot)
+			if err != nil || result.ImportedItems != 1 || len(result.Skipped) != 0 {
+				t.Fatalf("import=%+v err=%v", result, err)
+			}
+			var dyeWarnings []string
+			for _, warning := range result.Warnings {
+				if strings.Contains(warning, " dyes:") {
+					dyeWarnings = append(dyeWarnings, warning)
+				}
+			}
+			if test.warn != (len(dyeWarnings) != 0) {
+				t.Fatalf("dye warnings=%v; full warnings=%v", dyeWarnings, result.Warnings)
+			}
+			if test.warn && !strings.Contains(strings.Join(result.Warnings, " "), "unknown or duplicate PS3 dye") {
+				t.Fatal(result.Warnings)
+			}
+			character, err := store.Character(ctx, result.CharacterID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			items, err := store.ItemsForCharacter(ctx, character.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var item *db.Item
+			for i := range items {
+				if items[i].PublicHash == 248874959 {
+					item = &items[i]
+				}
+			}
+			if item == nil || item.Container != "equipped" {
+				t.Fatal("missing equipped Scoutmail")
+			}
+			record, err := equipmentRecordForItem(*item, items, character.Class)
+			if err != nil || record.kind != 0x80d3 || record.arrangement != 197 || record.pattern != -1 {
+				t.Fatalf("record=%+v err=%v", record, err)
+			}
+			if test.warn {
+				if item.Dyes != nil {
+					t.Fatalf("invalid provider dyes persisted: %+v", item.Dyes)
+				}
+				want := []db.ItemDye{{PaletteLookupIndex: 0, Color: 567}, {PaletteLookupIndex: 1, Color: 568}, {PaletteLookupIndex: 2, Color: 569}}
+				if !reflect.DeepEqual(record.dyes, want) {
+					t.Fatalf("fallback=%+v", record.dyes)
+				}
+			} else if !reflect.DeepEqual(record.dyes, test.want) {
+				t.Fatalf("resolved=%+v want=%+v", record.dyes, test.want)
+			}
+			roster, err := BuildCharacterRoster(account, []db.Character{character}, 1, items...)
+			if err != nil {
+				t.Fatal(err)
+			}
+			observations = append(observations, observation{Name: test.name, Input: test.input, Stored: item.Dyes, Resolved: record.dyes, Warnings: result.Warnings, ItemKey: item.RuntimeKeyHex, Character: character.RuntimeKeyHex, RosterHex: hex.EncodeToString(roster), RawKind: record.kind, Pattern: record.pattern, Arrangement: record.arrangement})
+		})
+	}
+	if t.Failed() {
+		return
+	}
+	output := os.Getenv("D1_DYE_WITNESS_OUTPUT")
+	if output == "" {
+		t.Fatal("D1_DYE_WITNESS_OUTPUT is required")
+	}
+	encoded, err := json.MarshalIndent(observations, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile(output, append(encoded, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

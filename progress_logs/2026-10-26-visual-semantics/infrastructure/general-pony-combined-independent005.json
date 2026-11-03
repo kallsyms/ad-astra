@@ -1,0 +1,42 @@
+{
+  "status": "independently_checked_exact_combined_source_and_focused_tests_passed",
+  "source_manifest": "equipment/categories001/general-combined-source-manifest003.json",
+  "source_manifest_sha256": "58f5818f6439d02e34f76afee946f9983c52f61b0200065788742983015b6b6a",
+  "production_files_checked": 2521,
+  "production_bytes_checked": 159377151,
+  "current_local_match": true,
+  "remote_match": true,
+  "pony_sources_match_tested_hashes": true,
+  "appledouble": [],
+  "selected_embed_jsons_parsed": 186,
+  "production_base_restored": true,
+  "private_source": "/tmp/d1-general-vault-take001/combined-private-source004",
+  "private_delta": "equipment/categories001/private-http-adapter004.patch",
+  "private_delta_sha256": "1453b78b03ccf339adb0ba586f963371b9fab46f8bec4dab66cef01b063b50c9",
+  "private_delta_exact_files": [
+    "v2/internal/app/environment_pair_login.go",
+    "v2/internal/app/environment_pair_login_test.go",
+    "v2/internal/app/server.go",
+    "v2/internal/http/server.go"
+  ],
+  "private_errors": [],
+  "private_extra_files": [],
+  "adapter_review": "The existing private helper accepts only the exact two namespace252 socket peers and account bindings, ignores forwarded headers, and leaves unscoped ambiguity rejected. It is enabled only by the private source hook with insecure-local-auth, SharedTower and an explicit bindings file. No PublicSlots/F39 controls or production auth workaround were added to the current workspace.",
+  "tested_prerequisites": [
+    "Exact final pony source files including inherited successful-leave claim receipts, real C01f8 invalidation and neutral activity projection.",
+    "Current reviewed GeneralVault Take9a97 code and tests.",
+    "The unchanged private two-account HTTP adapter and pinned fc56 immutable fixture."
+  ],
+  "execution": "general-pony-combined-execution005.json",
+  "result": {
+    "bap_top_level_tests": 47,
+    "bap_tests_including_subtests": 242,
+    "private_signon_tests": 2,
+    "all_passed": true,
+    "GOMAXPROCS": 2,
+    "go_parallel_packages": 2
+  },
+  "resource_handoff": "Test job ended. Equipment owns the subsequent one server build/deployment and all dynamic controls. Infra may use one other separate bounded job.",
+  "runtime_access": false,
+  "no_commit_or_push": true
+}

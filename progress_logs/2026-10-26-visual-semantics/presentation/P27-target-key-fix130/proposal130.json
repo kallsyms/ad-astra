@@ -1,0 +1,26 @@
+{
+  "id": "P27-target-key-fix130",
+  "source": "P27-resource6-target-domain-source129.json",
+  "actual_wire": "P27-subject-compact-before117-safe129.json",
+  "scope": "Keep parent6/link keyed by authorized account; link target/details selected character key equals ordinary compact2/1 key; retain account member rows.",
+  "guard_scope": "Frozen subject character runtime key is part of captured scope, revalidated at writer; old withdrawal deletes old character key, replacement explicitly removes prior different child key. Existing authentication/admission/session/generation/queue guards held.",
+  "files": [
+    {
+      "path": "v2/internal/bap/public_peer_details.go",
+      "before": "2eba34e3b45f344d63a4abbc1392a0e335bb99f5ddeb9a8cb2176f8da23fb04d",
+      "after": "b4d90908da6940470c499ae9e6caf02a56524103f161e82ea28970d092e7988b"
+    },
+    {
+      "path": "v2/internal/bap/public_peer_details_test.go",
+      "before": "5eb7fc93b6d1be6c68b8b77e2513e158afbaf14cdc4edb3394281a2d8723fde1",
+      "after": "13eee1355ef08d8abfa86f674ba4f294a8f8e84d4b31fdc5b1961e4e2d567687"
+    }
+  ],
+  "patch_sha256": "31862a7925bca4f96134b0c40cef98b09a7b3e9c522dd68cef4c983a55f67468",
+  "validation": "pending focused/race and staticcheck; no runtime yet",
+  "tests": [
+    "TestPeerDetailsTargetMatchesCompactCharacterLookup",
+    "TestPeerDetailsQueuedC01f8SelectionAndWithdrawal",
+    "all existing TestPeerDetails and resource6 native fixtures"
+  ]
+}

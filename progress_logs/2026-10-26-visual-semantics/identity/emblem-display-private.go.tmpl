@@ -1,0 +1,101 @@
+package bap
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"sort"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+// This file exists only in the private World-display overlay. The shared
+// producer, selected/compact rows, participation and persistent state are intact.
+var privateIdentityEmblemPath = "/run/experiment/display-emblem.json"
+
+type privateIdentityEmblemRequest struct {
+	BaselineID   string `json:"baseline_id"`
+	AccountID    string `json:"account_id"`
+	CharacterKey string `json:"character_key"`
+	StateSHA256  string `json:"state_sha256"`
+	Value        int16  `json:"value"`
+}
+
+// Normalize only ordinary bookkeeping timestamps. Copy before sorting so the
+// caller-owned inventory and all fields used by the native writers stay intact.
+func privateIdentityEmblemStateHash(c db.Character, progress [][3]int32, items []db.Item) (string, error) {
+	c.CreatedAt, c.UpdatedAt = "", ""
+	owned := append([]db.Item(nil), items...)
+	for i := range owned {
+		owned[i].CreatedAt, owned[i].UpdatedAt = "", ""
+	}
+	sort.Slice(owned, func(i, j int) bool { return owned[i].RuntimeKeyHex < owned[j].RuntimeKeyHex })
+	state := struct {
+		Character    db.Character
+		Progressions [][3]int32
+		Items        []db.Item
+	}{c, progress, owned}
+	data, err := json.Marshal(state)
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("%x", sha256.Sum256(data)), nil
+}
+
+func privateIdentityEmblemDisplay(c db.Character, progress [][3]int32, items []db.Item) (bapwire.CharacterDisplay, error) {
+	display := storedCharacterDisplay(c, progress, items)
+	data, err := os.ReadFile(privateIdentityEmblemPath)
+	if os.IsNotExist(err) {
+		return display, nil
+	}
+	if err != nil {
+		return display, fmt.Errorf("private emblem fixture read: %w", err)
+	}
+	var request privateIdentityEmblemRequest
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&request); err != nil {
+		return display, fmt.Errorf("private emblem fixture decode: %w", err)
+	}
+	if err := decoder.Decode(new(any)); err != io.EOF {
+		return display, fmt.Errorf("private emblem fixture trailing data")
+	}
+	digest, err := hex.DecodeString(request.StateSHA256)
+	if request.BaselineID == "" || err != nil || len(digest) != sha256.Size ||
+		request.AccountID != "local-account" || request.CharacterKey != "200000000ef35ec8" ||
+		(request.Value != 826 && request.Value != 829) {
+		return display, fmt.Errorf("private emblem fixture request guard")
+	}
+	if c.ID != "titan-light8" || c.AccountID != request.AccountID || c.RuntimeKeyHex != request.CharacterKey ||
+		c.Class != "titan" || c.Race != "exo" || c.Gender != "masculine" || c.Level != 20 || c.Light != 335 ||
+		len(progress) <= 5 || progress[5][0] != 148000 || display.Emblem == nil || *display.Emblem != 826 {
+		return display, fmt.Errorf("private emblem fixture character/baseline guard")
+	}
+	emblems := 0
+	for _, item := range items {
+		if item.Container != "equipped" || item.Bucket != "emblem" {
+			continue
+		}
+		emblems++
+		if item.OwnerAccountID != c.AccountID || item.CharacterID != c.ID ||
+			item.RuntimeKeyHex != "60000019d42416ad" || item.RawBAPKind != 33594 || item.PublicHash != 1723894001 {
+			return display, fmt.Errorf("private emblem fixture equipped-item guard")
+		}
+	}
+	if emblems != 1 {
+		return display, fmt.Errorf("private emblem fixture equipped-item count guard")
+	}
+	stateHash, err := privateIdentityEmblemStateHash(c, progress, items)
+	if err != nil || stateHash != request.StateSHA256 {
+		return display, fmt.Errorf("private emblem fixture held-state guard")
+	}
+	// Replace only the local pointer; do not edit any shared or DB-owned state.
+	value := request.Value
+	display.Emblem = &value
+	return display, nil
+}

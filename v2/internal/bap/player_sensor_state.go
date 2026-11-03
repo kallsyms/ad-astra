@@ -6,9 +6,12 @@ import (
 )
 
 // PlayerCore is 80800540 (native16 bytes), shared by sensed and authoritative
-// player state. ContentOrdinal names a loaded content object; the following
-// definition hash can remain the empty-definition hash. Remaining names are
-// native offsets, not guesses based on a particular readiness trial.
+// player state. ContentOrdinal names a loaded content object. The own-player
+// sensed producer derives native+04 from the Team category13 definition's leading
+// resource+48 presentation key; an absent lookup retains its previous value.
+// The received+04 consumer remains unqualified. Remaining storage names are
+// native offsets.
+// Evidence: progress_logs/2026-10-26-visual-semantics/identity/player-core-producer578.json.
 type PlayerCore struct {
 	ContentOrdinal                  int32
 	DefinitionHash                  uint32
@@ -21,17 +24,24 @@ type PlayerAdjustment struct{ Unknown00, Unknown04 uint32 }
 // PlayerSensorState is 808022a5/80802c30. These schemas share all five children.
 // CharacterKey is authoritative; observations must never replace that binding.
 type PlayerSensorState struct {
-	Core                            PlayerCore
-	Adjustments                     []PlayerAdjustment // 80802619.+00, capacity4
-	Level                           float32            // 80802619.+24
+	Core        PlayerCore
+	Adjustments []PlayerAdjustment // 80802619.+00, capacity4
+	// LevelMetric occupies 80802619.+24. The sensed producer copies the World
+	// effective scalar, also matched by retail authority: 53.5 at displayed
+	// level 40/Light 335. Authority visual and combat effects remain unqualified.
+	// Preserve the historical JSON key used by captures and debug consumers.
+	LevelMetric                     float32 `json:"Level"`
 	Unknown38, Unknown39, Unknown3A bool
 	CharacterKey                    uint64 // 80800646.+00, containing native+3c
 	Unknown44                       uint8
-	Team                            int8     // native+45, bias3
-	ObjectTokens                    []uint32 // native+48, capacity8
-	Unknown6C                       bool
-	Unknown6E                       uint16
-	Unknown70                       int32
+	Team                            int8 // native+45, bias3
+	// ObjectTokens is a counted identifier list. Native Hash predicates test
+	// membership; in the qualified Lair console this gates Deploy Ghost.
+	// Other token uses remain context-specific. See notes/mission-player-interaction-state.md.
+	ObjectTokens []uint32 // native+48, capacity8
+	Unknown6C    bool
+	Unknown6E    uint16
+	Unknown70    int32
 }
 
 // PlayerSensorRecord includes the independent sensed-buffer reset and sequence.
@@ -83,7 +93,7 @@ func (s PlayerSensorState) write(w *SchemaBitWriter) error {
 		w.WriteUint(uint64(a.Unknown00), 32)
 		w.WriteUint(uint64(a.Unknown04), 32)
 	}
-	w.WriteUint(uint64(math.Float32bits(s.Level)), 32)
+	w.WriteUint(uint64(math.Float32bits(s.LevelMetric)), 32)
 	w.WriteBit(s.Unknown38)
 	w.WriteBit(s.Unknown39)
 	w.WriteBit(s.Unknown3A)
@@ -109,7 +119,7 @@ func readPlayerSensorState(r *bubbleReader) PlayerSensorState {
 	for range n {
 		s.Adjustments = append(s.Adjustments, PlayerAdjustment{uint32(r.u(32)), uint32(r.u(32))})
 	}
-	s.Level = math.Float32frombits(uint32(r.u(32)))
+	s.LevelMetric = math.Float32frombits(uint32(r.u(32)))
 	s.Unknown38 = r.bit()
 	s.Unknown39 = r.bit()
 	s.Unknown3A = r.bit()
@@ -174,8 +184,12 @@ func parsePlayerSensorRecord(record initialSensorRecord) (PlayerSensorRecord, er
 	return p, nil
 }
 
-// Ready and Started are80800540.+08/+09, used by the native activity admission handshake.
-func (c PlayerCore) Ready() bool   { return c.Unknown08 }
+// Ready exposes 80800540.+08 to server admission gates. The own-player sensed
+// producer latches it after content/provider prerequisites; its complete native
+// readiness meaning remains unqualified (player-core-producer578.json).
+func (c PlayerCore) Ready() bool { return c.Unknown08 }
+
+// Started exposes the separate 80800540.+09 startup observation.
 func (c PlayerCore) Started() bool { return c.Unknown09 }
 
 // initialPlayerSensorRecord initializes the independent sensed buffer only at

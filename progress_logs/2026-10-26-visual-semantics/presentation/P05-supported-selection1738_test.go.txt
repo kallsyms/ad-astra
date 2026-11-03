@@ -1,0 +1,44 @@
+package bap
+
+import (
+	"encoding/json"
+	"sort"
+	"testing"
+	"time"
+)
+
+// Read-only actual registered-map/ordinary builder export. No private field
+// override, provider, emulator, activity admission or player state is used.
+func TestScope1738ExportCurrentSelectionGlobals(t *testing.T) {
+	type selectionRow struct {
+		ActivityHash  uint32 `json:"activity_hash"`
+		ActivityType  uint32 `json:"activity_type"`
+		Kind          string `json:"kind"`
+		Active        int16  `json:"active_activity_index"`
+		Secondary     int16  `json:"secondary_index"`
+		Variant       int32  `json:"variant_index"`
+		StoryProtocol bool   `json:"story_protocol"`
+	}
+	rows := make([]selectionRow, 0, len(activityDefinitions))
+	for selection, definition := range activityDefinitions {
+		state, err := definition.Global.State(ActivityGlobalInputs{Role: SelectedAccountPrimaryStream, InstanceTime: time.Unix(1000, 0)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if state.Unknown62A != -1 || state.Unknown62C != -1 || state.ActiveActivityIndex != definition.Global.ActivityIndex {
+			t.Fatal("ordinary selector policy differs", selection, state.ActiveActivityIndex, state.Unknown62A, state.Unknown62C)
+		}
+		rows = append(rows, selectionRow{selection.ActivityHash, selection.ActivityType, definition.Kind, state.ActiveActivityIndex, state.Unknown62A, state.Unknown62C, definition.StoryProtocol})
+	}
+	sort.Slice(rows, func(i, j int) bool {
+		if rows[i].ActivityHash == rows[j].ActivityHash {
+			return rows[i].ActivityType < rows[j].ActivityType
+		}
+		return rows[i].ActivityHash < rows[j].ActivityHash
+	})
+	data, err := json.Marshal(rows)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("REGISTERED_SELECTION1738 %s", data)
+}

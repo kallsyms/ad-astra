@@ -1,0 +1,70 @@
+import sys,json,hashlib
+from pathlib import Path
+sys.path.insert(0,'tools')
+from offline_schema_record import NativeSchemaReader
+from resolve_bap7b_descriptors import ElfImageClient
+from verify_bubble_roundtrip import Bits
+from decode_service_select import decode_service_select
+from analyze_story_sensors import sensor_records
+root=Path('/tmp/d1-checkpoint-ordinal-review001')
+elf=Path('.d1/ps3-capture/EBOOT.1.24.elf')
+expected_elf='c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8'
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+assert sha(elf)==expected_elf
+reader=NativeSchemaReader(ElfImageClient(elf,0x10000))
+rows=[json.loads(l) for l in (root/'a1-decrypted_bap.jsonl').open()]
+def value(fields,offset):
+ xs=[f for f in fields if f['offset']==offset];assert len(xs)==1,(offset,len(xs));return xs[0]['value']
+results=[]
+for row in rows:
+ frame=row.get('frame_order')
+ if frame not in [230,231,232,283,285,289,293]:continue
+ payload=bytes.fromhex(row['payload_hex'])
+ out={k:row.get(k) for k in ['frame_order','frame_ts','conn_index','context','direction','id']}
+ out.update(payload_bytes=len(payload),payload_sha256=hashlib.sha256(payload).hexdigest())
+ if frame==230:
+  assert row['id']==6 and len(payload)==4111
+  out['service_select']=decode_service_select(payload)
+  start=1;block=payload[start:start+0xe0c]
+  length=int.from_bytes(block[0x202:0x204],'big')
+  body=block[0x204:0x204+length]
+  bits=Bits(body)
+  try:
+   fields=reader.read(bits,0x808009c5)
+   remaining=len(body)*8-bits.pos
+   assert 0<=remaining<=7 and bits.u(remaining)==0,remaining
+   out['full_host_schema']={'schema':'808009c5','consumed_bits':bits.pos-remaining,'zero_padding_bits':remaining,'native_fields':fields}
+  except Exception as e:
+   out['host_schema_limit']={'exception':type(e).__name__,'message':str(e),'bits_before_refusal':bits.pos,'body_bits':len(body)*8}
+ elif row['id'] in [8,9]:
+  start=21 if row['id']==8 else 17
+  assert len(payload)==start+int.from_bytes(payload[13:17],'big')
+  kind=int.from_bytes(payload[9:13],'big');body=payload[start:]
+  out.update(selected_kind=kind,body_bytes=len(body),body_sha256=hashlib.sha256(body).hexdigest(),header_hex=payload[:start].hex())
+  if frame==289:
+   assert kind==1
+   bits=Bits(body);fields=reader.read(bits,0x80800b8f);consumed=bits.pos;remaining=len(body)*8-consumed
+   assert 0<=remaining<=7 and bits.u(remaining)==0
+   extension=value(fields,'60');descriptor=value(extension,'594')
+   out['global']={'schema':'80800b8f','consumed_bits':consumed,'zero_padding_bits':remaining,'insertion':value(fields,'54')-1,'spawn_hash':value(fields,'58'),'resource_checksum':value(fields,'5c'),'descriptor_activity':value(descriptor,'2')-32768,'checkpoint_ordinal':value(descriptor,'4')-128,'active_activity':value(extension,'5c8')-32768,'native_fields':fields}
+  if frame==283:
+   assert kind==17 and len(body)==8
+   out['loaded']={'revision':int.from_bytes(body[:4],'big'),'map':int.from_bytes(body[4:],'big')-0x80000000}
+  if frame==293:
+   assert kind==5
+   sensors=sensor_records(body,include_payload=True);lives=[]
+   for record in sensors['records']:
+    if (record['key'],record['variant'],record['index'])!=('24c67333',16,3):continue
+    bits=Bits(bytes.fromhex(record['payload_hex']))
+    reset,authority=bits.u(1),bits.u(1);assert authority
+    fields=reader.read(bits,0x808008a3);assert bits.pos==record['bits']
+    lives.append({'key':record['key'],'variant':16,'index':3,'reset':reset,'bits':record['bits'],'phase':value(fields,'0')-1,'phase_index':value(fields,'4')-0x80000000,'map':value(fields,'c')-0x80000000,'slice':value(fields,'4c8')-1,'spawn_group':value(fields,'4cc'),'native_fields':fields})
+   out['lifetime']=lives
+ results.append(out)
+p=root/'independent-decode001.json';p.write_text(json.dumps({'elf_sha256':expected_elf,'trace_sha256':sha(root/'a1-decrypted_bap.jsonl'),'records':results},indent=2)+'\n')
+for r in results:
+ print(json.dumps({k:v for k,v in r.items() if k not in ['global','full_host_schema','lifetime']}))
+ if 'global'in r:print('GLOBAL',{k:v for k,v in r['global'].items() if k!='native_fields'})
+ if 'full_host_schema'in r:print('FULL_HOST',r['full_host_schema']['consumed_bits'],r['full_host_schema']['zero_padding_bits'])
+ if 'lifetime'in r:print('LIFETIME',[{k:v for k,v in x.items() if k!='native_fields'} for x in r['lifetime']])
+print('output',str(p),sha(p))

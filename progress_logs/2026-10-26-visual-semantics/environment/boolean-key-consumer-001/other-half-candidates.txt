@@ -1,0 +1,48 @@
+
+exact halfword candidate 00372adc
+00372ad0: 4200ffd4 bdnz 0x372aa4
+00372ad4: 3c600000 lis r3, 0
+00372ad8: 79140020 clrldi r20, r8, 0x20
+00372adc: 6063b3e0 ori r3, r3, 0xb3e0
+00372ae0: 30880210 addic r4, r8, 0x210
+00372ae4: 7cc11814 addc r6, r1, r3
+
+exact halfword candidate 00373198
+0037318c: 7c812014 addc r4, r1, r4
+00373190: e9470000 ld r10, 0(r7)
+00373194: 7ca12814 addc r5, r1, r5
+00373198: 6127b3e0 ori r7, r9, 0xb3e0
+0037319c: e9260000 ld r9, 0(r6)
+003731a0: 7cc13814 addc r6, r1, r7
+
+exact halfword candidate 00373b0c
+00373b00: 4180fe20 blt 0x373920
+00373b04: 3c600000 lis r3, 0
+00373b08: 38800015 li r4, 0x15
+00373b0c: 6063b3e0 ori r3, r3, 0xb3e0
+00373b10: 30f57568 addic r7, r21, 0x7568
+00373b14: 7d011814 addc r8, r1, r3
+
+exact halfword candidate 0070b414
+0070b408: ff400890 fmr f26, f1
+0070b40c: 3c800071 lis r4, 0x71
+0070b410: 3be00000 li r31, 0
+0070b414: 3884b3e0 addi r4, r4, -0x4c20
+0070b418: 60fa0000 ori r26, r7, 0
+0070b41c: 60db0000 ori r27, r6, 0
+
+exact halfword candidate 0070b44c
+0070b440: 3c6001b3 lis r3, 0x1b3
+0070b444: 3ca00071 lis r5, 0x71
+0070b448: 63e40000 ori r4, r31, 0
+0070b44c: 38a5b3e0 addi r5, r5, -0x4c20
+0070b450: 80638210 lwz r3, -0x7df0(r3)
+0070b454: 7fc3c814 addc r30, r3, r25
+
+exact halfword candidate 0070b630
+0070b624: 7c63c814 addc r3, r3, r25
+0070b628: 78640020 clrldi r4, r3, 0x20
+0070b62c: 3c600071 lis r3, 0x71
+0070b630: 3863b3e0 addi r3, r3, -0x4c20
+0070b634: d0440460 stfs f2, 0x460(r4)
+0070b638: c07e0760 lfs f3, 0x760(r30)

@@ -1,0 +1,131 @@
+--- a/v2/internal/app/server.go
++++ b/v2/internal/app/server.go
+@@ -119,10 +119,11 @@
+ 		if len(accountBindings) == 0 {
+ 			return fmt.Errorf("empty local account bindings")
+ 		}
+-		for ip, id := range accountBindings {
+-			if net.ParseIP(ip) == nil || id == "" {
+-				return fmt.Errorf("invalid local account binding %q", ip)
+-			}
++		accountBindings, err = normalizeLocalAccountBindings(accountBindings)
++		if err != nil {
++			return err
++		}
++		for _, id := range accountBindings {
+ 			if _, err := store.Account(ctx, id); err != nil {
+ 				return fmt.Errorf("local account %q: %w", id, err)
+ 			}
+@@ -325,6 +326,26 @@
+ 	return runErr
+ }
+ 
++// Normalize once before the same binding map is supplied to HTTP and BAP.
++func normalizeLocalAccountBindings(bindings map[string]string) (map[string]string, error) {
++	if bindings == nil {
++		return nil, nil
++	}
++	normalized := make(map[string]string, len(bindings))
++	for address, account := range bindings {
++		ip := net.ParseIP(address)
++		if ip == nil || account == "" {
++			return nil, fmt.Errorf("invalid local account binding %q", address)
++		}
++		canonical := ip.String()
++		if previous, ok := normalized[canonical]; ok && previous != account {
++			return nil, fmt.Errorf("conflicting local account bindings for %q", canonical)
++		}
++		normalized[canonical] = account
++	}
++	return normalized, nil
++}
++
+ func newGameHTTPHandler(cfg Config, accountBindings map[string]string, stores ...*db.Store) (*d1http.Server, error) {
+ 	bapIP, bapPort, err := advertisedBAPEndpoint(cfg.BAPMainAddr)
+ 	if err != nil {
+--- a/v2/internal/app/local_signon_bindings_test.go
++++ b/v2/internal/app/local_signon_bindings_test.go
+@@ -4,6 +4,7 @@
+ 	"bytes"
+ 	"context"
+ 	"errors"
++	"net"
+ 	"net/http"
+ 	"net/http/httptest"
+ 	"path/filepath"
+@@ -69,7 +70,16 @@
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+-	bindings := map[string]string{"192.0.2.10": first.ID, "192.0.2.11": second, "192.0.2.13": "unavailable-account"}
++	bindings, err := normalizeLocalAccountBindings(map[string]string{
++		"::ffff:192.0.2.10":      first.ID,
++		"192.0.2.11":             second,
++		"192.0.2.13":             "unavailable-account",
++		"2001:0db8:0:0:0:0:0:10": first.ID,
++		"2001:db8::11":           second,
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
+ 	handler, err := newGameHTTPHandler(Config{InsecureLocalAuth: true, BAPMainAddr: "127.0.0.1:10000", HTTPAddr: "127.0.0.1:8080"}, bindings, store)
+ 	if err != nil {
+ 		t.Fatal(err)
+@@ -79,6 +89,8 @@
+ 		{"192.0.2.10:1000", "192.0.2.11", first.ID},
+ 		{"192.0.2.11:1001", "192.0.2.10", second},
+ 		{"[::ffff:192.0.2.10]:1002", "192.0.2.11", first.ID},
++		{"[2001:db8::10]:1003", "2001:db8::11", first.ID},
++		{"[2001:0db8:0:0:0:0:0:11]:1004", "2001:db8::10", second},
+ 	} {
+ 		token := localSignOnRequest(t, handler, test.remote, test.forwarded, http.StatusOK)
+ 		account, err := store.AuthenticateLogin(ctx, token)
+@@ -99,6 +111,48 @@
+ 	}
+ 	if _, err := store.CurrentAccount(ctx); !errors.Is(err, db.ErrAmbiguousAccount) {
+ 		t.Fatal("request login changed the unscoped database selection", err)
++	}
++}
++
++func TestNormalizeLocalAccountBindings(t *testing.T) {
++	for _, test := range []struct {
++		name     string
++		bindings map[string]string
++		want     map[string]string
++		wantErr  bool
++	}{
++		{name: "absent"},
++		{name: "configured empty", bindings: map[string]string{}, want: map[string]string{}},
++		{name: "IPv6 aliases", bindings: map[string]string{"2001:0db8:0:0:0:0:0:10": "first", "2001:db8::10": "first"}, want: map[string]string{"2001:db8::10": "first"}},
++		{name: "mapped IPv4 aliases", bindings: map[string]string{"::ffff:192.0.2.10": "first", "192.0.2.10": "first"}, want: map[string]string{"192.0.2.10": "first"}},
++		{name: "conflicting IPv6 aliases", bindings: map[string]string{"2001:0db8:0:0:0:0:0:10": "first", "2001:db8::10": "second"}, wantErr: true},
++		{name: "conflicting mapped IPv4", bindings: map[string]string{"::ffff:192.0.2.10": "first", "192.0.2.10": "second"}, wantErr: true},
++		{name: "malformed address", bindings: map[string]string{"hostname": "first"}, wantErr: true},
++		{name: "missing account", bindings: map[string]string{"192.0.2.10": ""}, wantErr: true},
++	} {
++		t.Run(test.name, func(t *testing.T) {
++			got, err := normalizeLocalAccountBindings(test.bindings)
++			if (err != nil) != test.wantErr {
++				t.Fatalf("normalization error = %v, want error %v", err, test.wantErr)
++			}
++			if test.wantErr {
++				return
++			}
++			if (got == nil) != (test.want == nil) || len(got) != len(test.want) {
++				t.Fatalf("normalized binding extent = %v, want %v", got, test.want)
++			}
++			for address, account := range test.want {
++				if got[address] != account {
++					t.Fatal("normalized binding has wrong account")
++				}
++				// BAP receives the canonical host from the actual TCP peer address.
++				peer := (&net.TCPAddr{IP: net.ParseIP(address), Port: 10000}).String()
++				host, _, err := net.SplitHostPort(peer)
++				if err != nil || got[host] != account {
++					t.Fatal("canonical binding does not match the TCP peer host", err)
++				}
++			}
++		})
+ 	}
+ }
+ 

@@ -1,0 +1,92 @@
+{
+  "phase": "A2",
+  "containers": [
+    {
+      "role": "server",
+      "cid": "f982d4c3ffd801d725a43edd4e87fe35c13659eabceae52cf85f94ce27e21ee1",
+      "created": "2026-11-01T17:43:36.324918692Z",
+      "image": "sha256:31551adaf068c1fc45797ad85a9f79e3343d13aea7401546c7d5458ba7008be7",
+      "name": "/d1-environment-tower-state009-A2-server",
+      "security_opt": null,
+      "mounts": [
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/environment-tower-state009/A2",
+          "target": "/run",
+          "rw": true
+        },
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/environment-tower-state009/bin/server008",
+          "target": "/run/bin/server008",
+          "rw": false
+        },
+        {
+          "source": "/home/nickgregory/d1-strikes-20261008/certs",
+          "target": "/run/certs",
+          "rw": false
+        }
+      ],
+      "tmpfs": {}
+    },
+    {
+      "role": "client",
+      "cid": "ca8e332dc6be538df05bca7dcbdc2dcfff1ed5aca1ec1aeb8d75e788dbf9f20c",
+      "created": "2026-11-01T17:43:36.36254709Z",
+      "image": "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+      "name": "/d1-environment-tower-state009-A2-client",
+      "security_opt": [
+        "seccomp=unconfined"
+      ],
+      "mounts": [
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/environment-tower-state009/tools",
+          "target": "/run/tools",
+          "rw": false
+        },
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/rpcs3",
+          "target": "/run/bin/rpcn34/rpcs3",
+          "rw": false
+        },
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/environment-tower-state009/compiled-cache-A015/client",
+          "target": "/run/client/rpcs3/cache",
+          "rw": true
+        },
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/environment-tower-state009/compiled-cache-A015/xdg",
+          "target": "/root/.cache/rpcs3",
+          "rw": true
+        },
+        {
+          "source": "/home/nickgregory/d1c/rpcs3-config/dev_hdd0/game/NPUB31202",
+          "target": "/run/game-source",
+          "rw": false
+        },
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/game-view015/NPUB31202",
+          "target": "/run/client/rpcs3/dev_hdd0/game/NPUB31202",
+          "rw": false
+        },
+        {
+          "source": "/home/nickgregory/d1c/rpcs3-config/dev_flash",
+          "target": "/run/client/rpcs3/dev_flash",
+          "rw": false
+        },
+        {
+          "source": "/home/nickgregory/d1c/rpcs3-config/dev_hdd0/home/00000001/exdata",
+          "target": "/run/client/rpcs3/dev_hdd0/home/00000001/exdata",
+          "rw": false
+        },
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/environment-tower-state009/A2",
+          "target": "/run",
+          "rw": true
+        }
+      ],
+      "tmpfs": {}
+    }
+  ],
+  "source_and_binary_unchanged": true,
+  "cache_policy": "Serial reuse of own quiescent A compiled-code/shader cache, sameELF/config/custombinary; fresh originalprofile/DB/native; B fullyclosed before A2. Creator metadata tmpfs string is superseded by these exact actual bind mounts.",
+  "boot_script_sha256": "4ce7e69ddac4cb76e594d557bae4920b8bdff643ea01d08d0dde64795f5b7342"
+}

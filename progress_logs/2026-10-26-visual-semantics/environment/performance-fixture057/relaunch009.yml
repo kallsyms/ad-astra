@@ -1,0 +1,68 @@
+name: performance057-009-normal-relaunch
+# Actual retained008 originals guard every menu boundary. No world input.
+defaults: {timeout: 90, screenshot_interval: 1.0}
+steps:
+  - press: {button: cross, duration: 0.12}
+  - wait_image:
+      image: /run/evidence/client057/reentry057.png
+      region: {x: 320, y: 225, width: 650, height: 280}
+      threshold: 0.88
+  - press: {button: circle, duration: 0.12}
+  - wait_image:
+      image: /run/evidence/client057/offer223-character057.png
+      region: {x: 750, y: 285, width: 310, height: 65}
+      threshold: 0.85
+  - stick: {stick: left, x: 1.0, y: -0.4, duration: 0.3}
+  - wait: 0.5
+  - press: {button: cross, duration: 0.12}
+  - wait_image:
+      image: /run/evidence/client057/offer223-orbit057.png
+      region: {x: 620, y: 200, width: 580, height: 230}
+      threshold: 0.88
+  - press: {button: cross, duration: 0.12}
+  - wait_image:
+      image: /run/evidence/navigation057/open-director/004-stick.png
+      region: {x: 620, y: 200, width: 580, height: 230}
+      threshold: 0.88
+  - press: {button: cross, duration: 0.12}
+  - wait: 2.0
+  - stick: {stick: left, x: -1.0, y: 0.55, duration: 1.05}
+  - stick: {stick: left, x: -0.5, y: -0.75, duration: 0.3}
+  - wait_image:
+      image: /run/evidence/client057/offer223-destination-hover2-057.png
+      region: {x: 160, y: 390, width: 340, height: 130}
+      threshold: 0.82
+      timeout: 15
+  - press: {button: cross, duration: 0.12}
+  - wait_image:
+      image: /run/evidence/client057/director-map057.png
+      region: {x: 60, y: 570, width: 380, height: 80}
+      threshold: 0.85
+      timeout: 30
+  - stick: {stick: left, x: -1.0, y: -0.8, duration: 0.5}
+  - wait_image:
+      image: /run/evidence/navigation057/offer223-director-venus/004-wait.png
+      region: {x: 498, y: 48, width: 340, height: 138}
+      threshold: 0.85
+      timeout: 15
+  - press: {button: cross, duration: 0.12}
+  - wait: 5.0
+  - stick: {stick: left, x: 1.0, y: 0.0, duration: 0.55}
+  - wait_image:
+      image: /run/evidence/navigation057/offer223-venus-queens/004-wait.png
+      region: {x: 380, y: 250, width: 340, height: 350}
+      threshold: 0.85
+      timeout: 20
+  - press: {button: cross, duration: 0.12}
+  - wait_image:
+      image: /run/evidence/client057/queens-launch-hover057.png
+      region: {x: 135, y: 575, width: 550, height: 55}
+      threshold: 0.83
+      timeout: 20
+  - stick: {stick: left, x: 1.0, y: 0.45, duration: 0.9}
+  - wait_image:
+      image: /run/evidence/client057/queens-launch-hover057.png
+      region: {x: 908, y: 515, width: 250, height: 45}
+      threshold: 0.83
+      timeout: 15
+  - press: {button: cross, duration: 0.12}

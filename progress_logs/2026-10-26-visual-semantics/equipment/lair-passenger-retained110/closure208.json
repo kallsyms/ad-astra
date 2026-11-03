@@ -1,0 +1,77 @@
+{
+  "id": "F37-actual-carry-window-closure208",
+  "containers": [
+    {
+      "name": "/d1-f37-walker111-178-client",
+      "id": "232f9a93f084331114c6830cc3681db926b8a391c58bb4b291eaf4c881d4f488",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 137,
+        "Error": "",
+        "StartedAt": "2026-11-02T17:11:28.709022856Z",
+        "FinishedAt": "2026-11-02T17:33:06.704611325Z"
+      }
+    },
+    {
+      "name": "/d1-f37-walker111-178-server",
+      "id": "e782b14331976d4144689b818a81f085f0688e1a6410bcad820ea9e8dbd574b7",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-11-02T17:11:28.586762459Z",
+        "FinishedAt": "2026-11-02T17:32:51.70785584Z"
+      }
+    }
+  ],
+  "native_standard_stop": "evidence/setup/status207.command.json",
+  "no_controller_recorder_sampler_or_assist_remains": true,
+  "one_request": {
+    "case_id": "F37-WALKER-ENTRY111",
+    "expected_session_id": "activity-ef0c017d-8878-4527-88ce-a29f130280a9",
+    "deadline_unix_milli": 1793640661683
+  },
+  "begin_result": {
+    "case_id": "F37-WALKER-ENTRY111",
+    "session_id": "activity-ef0c017d-8878-4527-88ce-a29f130280a9",
+    "success": true,
+    "whole_existing_authored_command": true
+  },
+  "reader_samples": 51,
+  "wholly_qualified_samples": 2,
+  "reader_refusals": {
+    "weak full generation counter differs": 44,
+    "unsupported player camera/lifetime": 5
+  },
+  "first_lost_player_lifetime": "sample-045",
+  "assist_restore_refused": "evidence/setup/restore205.command.json; playable camera unavailable; native memory then destroyed by standard stop",
+  "final_DB": "/home/nickgregory/d1-visual-semantics-20261026/equipment/lair-passenger111/server/final-closed208.sqlite",
+  "final_DB_sha256": "069a9dc03ba75bdc67ddd147eab6f2e6115025b39e8077df642ea4ea6d4be892",
+  "trace": "/home/nickgregory/d1-visual-semantics-20261026/equipment/lair-passenger111/evidence/server178/traces/decrypted_bap.jsonl",
+  "trace_sha256": "7dcdcbd81e8c3fe63053ac527a91747af390f0ac5dedd3f61878a77212157b11",
+  "clip": "/run/user/1000/d1-f37-walker111-234/window/window204/continuous.mkv",
+  "clip_sha256": "034c51dbe0cbabfe8b344454549d6906f8a86962d9b18752ab56d631b251aa6f",
+  "clip_probe": {
+    "format": {
+      "duration": "51.433000",
+      "size": "26005858"
+    }
+  },
+  "limits": [
+    "No full engine entity/parent qualification: unchanged F2 weak0/0 mismatch, preserved diagnostics.",
+    "Incoming fire/death and diagnostic20x assist/refresh disclosed. No mission/combat completion claim.",
+    "Partial cache observations remain diagnostics, not wholly qualified entity samples."
+  ]
+}

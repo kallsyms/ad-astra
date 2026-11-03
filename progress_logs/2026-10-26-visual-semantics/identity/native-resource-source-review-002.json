@@ -1,0 +1,201 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "status": "source-review-complete; pending-root-integration",
+  "assignment": {
+    "path": "../inventory/native-resource-review-identity-002.json",
+    "sha256": "85509b215ebccc07b424cfc19ff3143dc8cc95d24cbd2335d10b13f79e43be0c",
+    "field_occurrences": 30,
+    "individual_enum_values": 14,
+    "claim_index": "../inventory/native-resource-claim-index.json",
+    "claim_index_sha256": "d2cc3a6cafeb686a7768c1eb7487b54045f5c0e6a13dae814346bad5a827fa19"
+  },
+  "outputs": {
+    "proposals": "native-resource-source-proposals-002.jsonl",
+    "definitions": "native-resource-case-definitions-002.json",
+    "fixture_evidence": "native-resource-fixture-evidence-002.json",
+    "decoder_correction": "conditional-operator-byte-source-review.json",
+    "historical_addendum": "native-resource-source-addendum-20261027.md"
+  },
+  "summary": {
+    "reviewed_source_ids": 44,
+    "authored_native_parameters_or_selectors": 21,
+    "derived_enum_name_views": 1,
+    "native_constant_annotations": 2,
+    "native_guard_annotations": 1,
+    "dispatch_or_name_index_containers": 5,
+    "consumer_families": 9,
+    "individually_retained_enum_values": 14,
+    "new_visual_acceptances": 0,
+    "mandatory_per_occurrence_trials_added": 0,
+    "production_tool_behavior_corrections": 1
+  },
+  "coverage": {
+    "expected": 44,
+    "proposals": 44,
+    "definitions": 44,
+    "cases": 9,
+    "overlap_with_batch001": 0,
+    "enum_values": 14,
+    "all_native_visual_statuses": "not-run"
+  },
+  "source_files_sha256_frozen": {
+    "tools/package_encounter_graph.py": "aafedb76215ac1fccd81b49a5bfe0d3fef41d21284ec88890f46efea30260762",
+    "tools/package_component_graph.py": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963",
+    "tools/package_expression_vm.py": "85a561fafab06f6399cb02253177a1403d3504ba2cb7541cc474da5864473861",
+    "tools/package_placement.py": "b890bbee310af839c8b9136f7764aa9a3e250320226e0c9e291774de759c6610",
+    "tools/package_squad_spatial.py": "a9762fe2b9e3885460ac39eaf2f5d43dbf0f6d9487b982cd81dc1517271271be",
+    "tools/rpcs3_enemy_vitality.py": "7d407d8c6759f021b1ae7d84fce4439451f490848bf4c6b8a1e1b32ed6313d43",
+    "tools/rpcs3_vitality_assist.py": "650189d258a0565a01bb53117e55b79f6e77482f286134de04fa3b076984011a",
+    "tools/offline_actor_record.py": "bceb0c29f8efaac2b444706802db8c44244056dfec57103fd42b7d8d9eca04e1",
+    "tools/rpcs3_squad_targets.py": "65efecc48051c8c4761a01e4d3f1f5c81a8d0aa1e87445c397bdd437502aba66",
+    "tools/rpcs3_mission_target.py": "75c1a9a80a857cd83b814d99eadc03aa44c694da0d1470e03cbe663120b48eef"
+  },
+  "source_files_sha256_current": {
+    "tools/package_encounter_graph.py": "2868d7a76c37bd7c632ae398d6c66ab3cc90c90cd6bb313729cd22881e60e8d5",
+    "tools/package_component_graph.py": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963",
+    "tools/package_expression_vm.py": "85a561fafab06f6399cb02253177a1403d3504ba2cb7541cc474da5864473861",
+    "tools/package_placement.py": "b890bbee310af839c8b9136f7764aa9a3e250320226e0c9e291774de759c6610",
+    "tools/package_squad_spatial.py": "a9762fe2b9e3885460ac39eaf2f5d43dbf0f6d9487b982cd81dc1517271271be",
+    "tools/rpcs3_enemy_vitality.py": "7d407d8c6759f021b1ae7d84fce4439451f490848bf4c6b8a1e1b32ed6313d43",
+    "tools/rpcs3_vitality_assist.py": "650189d258a0565a01bb53117e55b79f6e77482f286134de04fa3b076984011a",
+    "tools/offline_actor_record.py": "bceb0c29f8efaac2b444706802db8c44244056dfec57103fd42b7d8d9eca04e1",
+    "tools/rpcs3_squad_targets.py": "65efecc48051c8c4761a01e4d3f1f5c81a8d0aa1e87445c397bdd437502aba66",
+    "tools/rpcs3_mission_target.py": "75c1a9a80a857cd83b814d99eadc03aa44c694da0d1470e03cbe663120b48eef"
+  },
+  "source_changes_from_frozen": {
+    "tools/package_encounter_graph.py": {
+      "frozen": "aafedb76215ac1fccd81b49a5bfe0d3fef41d21284ec88890f46efea30260762",
+      "current": "2868d7a76c37bd7c632ae398d6c66ab3cc90c90cd6bb313729cd22881e60e8d5"
+    }
+  },
+  "frozen_comparison": {
+    "root": "epyc2:/tmp/d1-visual-semantics-20261026/helmet-check-source",
+    "baseline_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "comparison_source": "native-resource-source-review-001.json (same ten source files independently compared before this batch)",
+    "intentional_change": "Only package_encounter_graph.py differs: root-accepted signed-byte operator correction. Historical source IDs/coordinates/hashes retained; all30 actual named export expressions unchanged, current AST occurrence map explicit in fixture evidence."
+  },
+  "evidence_sha256": {
+    "tools/tests/test_package_encounter_graph.py": "062e6c2ca35744efb54e1065508116189b4d84e405bdd323e719ce38a122b446",
+    "tools/tests/test_package_expression_vm.py": "4a38391f543268d18e95027fd25982526518e8070544d5a132253877d9894e1b",
+    "tools/tests/fixtures/encounter-patterns.json": "07c46100a706ea2d581a4a7460d886c40e73b16821121b440f35c93ad36cf182",
+    "tools/tests/fixtures/taniks-expression-channels.json": "4dd8f4e221643ff614847113e861b803b1ef1ee23c4b31185dc00d533c301f68",
+    "captures/rpcs3/analysis/20261006-crotas-end/bridge-poison-patterns-ak.json": "03ec88d6964a52911a967cc9337941951f428591de3c026b3713dab278267691",
+    "captures/rpcs3/analysis/20261006-crotas-end/relic-timers-al.json": "f171e4735ebeb925c59c232cb61bfa16cafe39484a52661ed0f383e9cce526fc",
+    "captures/ps3/analysis/20261007-encounter-workflow/crota-immunity-consumers.json": "71ee64e99d4626287be6c54636273e03e41fc002a8b40a5432ab67809e1c0f13",
+    "notes/encounter-native-semantics.md": "181610974f3c1c36680908666f356d186e8d28c4a2e16114f7adca02c7b19319",
+    "notes/static-encounter-reconstruction.md": "53ce1b78c90ee46c48d74d818b5e7a4a6b93f63a622b8710494b9829bc868772",
+    "notes/crotas-end.md": "d122dce25030e235323834233f3d4c0bc0bf3342298dee0d09af8f68ea81c92d",
+    "tools/README.md": "a6a9e359d7e12a56474a33a5060d129192afc280dac9d4cd878c40204cf0bc90",
+    "progress_logs/2026-10-08-static-encounter-semantics.md": "4464c494778e1a49cbd8cf26ddc97e15224290532b8e83d741b8a1d5299fd6a0",
+    "progress_logs/2026-10-08-moon-strikes.md": "5ff4799f8b560f5cd251ee008dbf74b89168ad0066ad7536ac41eb06ac71b613"
+  },
+  "output_sha256": {
+    "identity/native-resource-source-proposals-002.jsonl": "84c8a0b8eb4da922777836eb87d2fc6ed3d501f777306b16756e7bd855555176",
+    "identity/native-resource-case-definitions-002.json": "3ae33bcab31e3dc7e70bdc357c096e9623378b14e89c65e890ae43486355362a",
+    "identity/native-resource-fixture-evidence-002.json": "8254f3125282e4002c31751feac0f83339a1a76161a5d860761f2a0dafca350b",
+    "identity/conditional-operator-byte-source-review.json": "80d6507bb8ef5f95db0091911481e7ff42f10308cd36c815e22bf39dd9edcff9",
+    "identity/native-resource-source-addendum-20261027.md": "85949437a4eef83c1a127dead2d9af0c90970c7ec200ed815c8fb2bb299488b5",
+    "inventory/native-resource-review-identity-002.json": "85509b215ebccc07b424cfc19ff3143dc8cc95d24cbd2335d10b13f79e43be0c",
+    "inventory/native-resource-claim-index.json": "d2cc3a6cafeb686a7768c1eb7487b54045f5c0e6a13dae814346bad5a827fa19"
+  },
+  "source_role_findings": [
+    {
+      "ids": [
+        "pyexport_88ea68a035b75cc8f070d100",
+        "pyexport_5f4c91072c43e53354cda436"
+      ],
+      "finding": "comparison is exactly the named map of comparison_code, not another native field. All six modes individually retained; lane0 and tolerance are native constants."
+    },
+    {
+      "ids": [
+        "pyexport_d4253601aef74481d4e0179b",
+        "pyexport_13abd2dddcdc5e7c4d82f2ee",
+        "pyexport_a68d9af47334ffe5d5d31848"
+      ],
+      "finding": "Two native constant annotations and one literal guard annotation have real consumers but no independently authored control. Do not schedule arbitrary mutations of these exported literals."
+    },
+    {
+      "ids": [
+        "pyexport_cff9c67d37308059993ec0c8",
+        "pyexport_94da23c0edee5a7e0085457f",
+        "pyexport_d27b514d6567e3b903c77d83"
+      ],
+      "finding": "Predicate/true/false containers support actual child controls and preserve separate target contexts. Container source association does not erase typed predicate or nested action obligations."
+    },
+    {
+      "ids": [
+        "pyexport_d83813c573c04610b8bb72f9",
+        "pyexport_b1daf3a3049c33d69b3171a9",
+        "pyexport_6e1e72b2e86fb07efa813460",
+        "pyexport_f1186621562f167eda6def34"
+      ],
+      "finding": "Known structural iterator/context selectors retained. Iterator1 role and caller context actor08/0c roles unresolved. No all-players/owner/instigator promotion."
+    },
+    {
+      "ids": [
+        "nativeenum.pattern_context_source.0",
+        "nativeenum.expression_actor_context.0"
+      ],
+      "finding": "Distinct enum domains: rebind0 selects context actor08, contextual expression0 selects current target. Same numeric value is not a shared semantic."
+    },
+    {
+      "ids": [
+        "pyexport_04a3227b7c3798d41061fa1b",
+        "pyexport_dac269016c1aaa0f57828020",
+        "pyexport_63be3d04b9d4449772194327"
+      ],
+      "finding": "Authored spatial empty-target flag is distinct from rebind's constant empty-context guard. Category vocabulary and owning center transform stay unresolved."
+    },
+    {
+      "ids": [
+        "pyexport_9311940293aac3768853696f",
+        "pyexport_66605a91d02a157b5c735006",
+        "pyexport_fea0133bd738b271e24a9883"
+      ],
+      "finding": "Fraction/minimum/maximum are real target-quota inputs, not bookkeeping exclusions. Optional ranking, alternate handler and rounding/bound policy remain unclaimed."
+    },
+    {
+      "ids": [
+        "pyexport_be6442a9d9f47670ec658ae7",
+        "pyexport_3aa3e0920db54ccc38cf2194",
+        "pyexport_9b7f05fa20df8f9b9633ab12",
+        "pyexport_a553512a6d906a527d25543d"
+      ],
+      "finding": "Timer duration/rate presence controls are independent; rate is a byte table ordinal, not a float rate. Only ordinal0pause/5multiplier1 receive source meaning here."
+    },
+    {
+      "ids": [
+        "pyexport_561a5c21f25b6c0b4579e0ca",
+        "pyexport_4700cd7c696a2ae533c40b25",
+        "pyexport_89e8147bf18a8e8313e05ff7"
+      ],
+      "finding": "Writable slot and separate scoped-name indexes have actual native writer/getter consumers. Negative expression slot does not exclude other scalar retained-argument setter paths; concrete name/channel children remain in scope."
+    }
+  ],
+  "decoder_correction": {
+    "status": "independently accepted by root",
+    "source_claim_id": "pyexport_edbca00e83a052701c03198b",
+    "change": "Signedbyte at definition+8, not a big-endian word. Native handler/evaluator do not read neighboring+9..+b; no padding assertion.",
+    "proof": "Four exact pristine/boot code/constant windows match, frozen in conditional-operator-byte-source-review.json. Original retained tag changed only byte52 from0to1 exports all→any with identical predicate/branch output; old word read yielded16777216.",
+    "focused_validation": "28 encounter-graph tests passed; no rerun requested by root.",
+    "documentation": "Current native note and tools README updated concisely; historical bridge JSON unchanged, dated addendum records byte0 inversion correction."
+  },
+  "validation": {
+    "exact_source_ids_complete": true,
+    "no_overlap_with_batch001": true,
+    "native_enums_individually_defined": 14,
+    "current_ast_occurrences": 30,
+    "current_ast_export_expressions_unchanged": 30,
+    "json_parse_and_definition_union": "passed",
+    "diff_check": "passed",
+    "new_runtime_or_emulator_runs": 0,
+    "no_root_ledgers_or_assignment_indexes_edited": true
+  },
+  "limits": [
+    "This is native-resource namespace source adjudication, not new Go AST coverage or visual acceptance.",
+    "No named native parameter excluded merely because not served by the Go server.",
+    "A real field may need native caller/recipient qualification before a grounded visible contrast; these definitions schedule no experiments.",
+    "No per-asset/channel catalog expansion, guessed context roles, guessed numeric sweeps, or wider mission-policy completeness audit."
+  ]
+}

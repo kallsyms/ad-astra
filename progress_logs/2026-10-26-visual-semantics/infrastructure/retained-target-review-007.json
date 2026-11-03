@@ -1,0 +1,265 @@
+{
+  "created_utc": "2026-10-28T00:16:21.435537+00:00",
+  "proposal_file": "infrastructure/retained-target-proposals-007.jsonl",
+  "proposal_sha256": "a2296ffa5900d1e06e4d992420ef12c131ea29b74435284e9917b3a031a6f36b",
+  "counts": {
+    "exact_case_ids": 47,
+    "by_owner": {
+      "actors": 5,
+      "equipment": 33,
+      "identity": 9
+    },
+    "source_forward_or_policy_rows_no_extra_native_field": 21,
+    "retained_distinct_named_native_claim_rows": 26
+  },
+  "case_ids": [
+    "actors::enum.ObjectFilterOperation.0",
+    "actors::enum.ObjectFilterOperation.1",
+    "actors::go.bap.ObjectCaptureArgument.Filter",
+    "actors::go.bap.ObjectCaptureArgument.Revision",
+    "actors::go.bap.PlayerFilterPredicate.Operation",
+    "equipment::eqenum_7eb3b5d0ba4dd50175ff",
+    "equipment::equipment.generated.summary.scalar_id",
+    "equipment::equipment.generated.summary.scalar_value",
+    "equipment::equipment.history.legacy_encoding",
+    "equipment::equipment.history.native_values",
+    "equipment::equipment.native.item.dye_color.channel1_level20_attempt",
+    "equipment::equipment.native.item.dye_color.level2_attempt",
+    "equipment::sym_16762204c3b54b24c6237d78",
+    "equipment::sym_17b526cd517c0ea2eaf83a30",
+    "equipment::sym_318fa2d4fa6ff338a346e7e9",
+    "equipment::sym_325c2188a7430c19254dc0ff",
+    "equipment::sym_46eb2edc08da08b592b3e0cc",
+    "equipment::sym_5a651b4de1828a1e5afa246a",
+    "equipment::sym_6268a0f515badc152dd2ba63",
+    "equipment::sym_6836227575f116578ae2ae8e",
+    "equipment::sym_8bd3408193c8cfb7c85391dc",
+    "equipment::sym_a37ae2df8a2c472e95bb9870",
+    "equipment::sym_ab82cfb7721cde703e47aa14",
+    "equipment::sym_ad303670b3e759fee3181fdc",
+    "equipment::sym_b7b939a7b44415dde532b9db",
+    "equipment::sym_c6b1e4675344991bcd76c357",
+    "equipment::sym_d3828f07543cedd0ccba59b6",
+    "equipment::sym_d552d99726490fb11eb0a819",
+    "equipment::sym_e695778ba6258f3c5a6d5b63",
+    "equipment::sym_ee405677a244a0ad542abcc4",
+    "equipment::sym_eecffd12ecbdeb03616be359",
+    "equipment::sym_f44f049ab314074489210451",
+    "equipment::sym_f81599b7e3633d02a17623e9",
+    "equipment::sym_f9706f68bd37f208552e55ed",
+    "equipment::sym_fc491410443586760dc8d85c",
+    "equipment::sym_fc61281288eecbc7acd77db3",
+    "equipment::sym_fdb6418ec29dbf48baa1301c",
+    "equipment::sym_fdb8b9265cca10125f7a329d",
+    "identity::identity.appearance.FeatureColor[0]",
+    "identity::identity.appearance.FeatureColor[1]",
+    "identity::identity.appearance.Personality",
+    "identity::identity.display.fractional_level",
+    "identity::identity.import.class",
+    "identity::identity.import.gender",
+    "identity::identity.import.racehash",
+    "identity::identity.name.account",
+    "identity::identity.sensor.level"
+  ],
+  "source_files": [
+    {
+      "path": "internal/bapwire/appearance.go",
+      "sha256": "633ccf376ddb2b2221f54fea0aec66ccaa470fe922fe6a6dade14314beceeca8"
+    },
+    {
+      "path": "internal/bapwire/generated_profile.go",
+      "sha256": "7a979b4faea770a7b4823aa69802d2f48380900bf4f6fc4ac8ac8925a453e3b0"
+    },
+    {
+      "path": "internal/bapwire/resource_lifecycle.go",
+      "sha256": "f8563889fae83347b52a6f40177be07b12e4394d705afc1e80e650ba9b7ed8a6"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/warsat-capture-revision-comment-result.json",
+      "sha256": "1d1ff3a8cea50d389ac88c0308529eab6ba49125037b685a716d87a13a6768c1"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/eq-emblem-001-result.json",
+      "sha256": "68ab2a0766fe67f79d3fb6ac10510cde5f85a376ba2ff00bf4b1154518f6dd68"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/eq-item-dye-001-result.json",
+      "sha256": "145ef7513c2e89c50ae1a7049adf9baddfacb841906f06339769b31fb2f0a054"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/eq-item-dye-channel1-002-result.json",
+      "sha256": "bffbe731de3e3fece3f104c256735b92a82403c30677d0b8d2d6dd11a98b1c5b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/generated-response-dispatch-case-definitions.json",
+      "sha256": "6e0a98e343c8bc63eaba62f280b06e175ad3bcf0f3f9740e367bf153fa733e7c"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/history-source-case-definitions.json",
+      "sha256": "9e3919026a3a4ba1dbd066e56b18dbda3c1f71493fc87b55b3876e3298c17a1d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/filter-operation-validation001.json",
+      "sha256": "2cbfaf75af8b5e64212b2a14e251905c52f5bf6a9890ff2ff4fb642412f29539"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/import-identity-source-forwarding.json",
+      "sha256": "f09d001570ab4f708d9489342a8aaf47571896fb7223c9d8419d86186c8051c4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/player-sensor-level-native-source.json",
+      "sha256": "db6eb8033dedcfcbb37442d211ff01f25462cd147c1ff8708423c915e13edbc5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/remaining-sensitive-contrast-summary.json",
+      "sha256": "5e4e5a4026faf0422265b68c547752b364b08db46e3f5680cc56531c2d765d1f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/unresolved-native-consumers.json",
+      "sha256": "2211c41034c80bb7747c164233790f648699ac78690eae6f7658a79e3e9fe4e4"
+    },
+    {
+      "path": "v2/internal/bap/account_history.go",
+      "sha256": "ac0120d51fa6a2c9043bb4edaba331dd43a1d4e2a3b5ad33e5704030e8e16671"
+    },
+    {
+      "path": "v2/internal/bap/account_offers.go",
+      "sha256": "1e0595a58a938b651121a710b5f66180df647879aa60f24349c51e45c6c871cb"
+    },
+    {
+      "path": "v2/internal/bap/character_history.go",
+      "sha256": "921f6b0c4c02a69bce230a3da14e5fd0621ab86fc8562656c57708a16e512c12"
+    },
+    {
+      "path": "v2/internal/bap/equipment_record.go",
+      "sha256": "e0d92f5f031e3d01b0a671e54c5b505bfb2c8b0f918194cea5fd8d123c8cea3e"
+    },
+    {
+      "path": "v2/internal/bap/generated_responses.go",
+      "sha256": "a0c1912f68d0eef36c88e2d407f2f182c5187199b12ce2f5a147e09418b158f6"
+    },
+    {
+      "path": "v2/internal/bap/import_account.go",
+      "sha256": "dbde591b94c83f14f71f0483f96c2028a1731005915a12ef0b64f1f23c01eac8"
+    },
+    {
+      "path": "v2/internal/bap/item_state.go",
+      "sha256": "ea2d07a3c01292bf5f48fe7d6acc3307d7c654f45f7c271eb7663d39becf8fc0"
+    },
+    {
+      "path": "v2/internal/bap/matchmaking.go",
+      "sha256": "7266c84033a0a8f44bee8611c875f513ff66327be4819aad31357dd055b18a7d"
+    },
+    {
+      "path": "v2/internal/bap/mission_control_sensors.go",
+      "sha256": "cd307b032f48cc4efe876aac903d242955d5c1ff4f62b8913a2954b79c5ce308"
+    },
+    {
+      "path": "v2/internal/bap/participation_state.go",
+      "sha256": "7a37a6b0ae0102a878572516b8650078eca233557c97d1abeb70418108078563"
+    },
+    {
+      "path": "v2/internal/bap/player_sensor_state.go",
+      "sha256": "f90442a238c8a7d088474008fd6d05b09cc4ac34f1174726cce53591832b5045"
+    },
+    {
+      "path": "v2/internal/bap/quest_inventory.go",
+      "sha256": "a461b9b7a8c63a422897e9b34dbf47fa5bab0baf4f0d3f4d1785adc78d847dc3"
+    },
+    {
+      "path": "v2/internal/bap/resource_state.go",
+      "sha256": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319"
+    },
+    {
+      "path": "v2/internal/bap/sensor_object_initialization.go",
+      "sha256": "583990c45ffdc16d2439a0b0ea155ec92c0522cfa59adb1a9723a9a00932ac56"
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8"
+    },
+    {
+      "path": "v2/internal/bap/stored_metadata.go",
+      "sha256": "4c8e6a4cc78f82ef0452ede52db6384d174d7264ba465fb3d8ed89068a0c0dd1"
+    },
+    {
+      "path": "v2/internal/bap/talent_upgrade.go",
+      "sha256": "243bbb1efa97d7e2789ee11eafdae6c38cf632aece726e40e8ee76a8709fb06d"
+    },
+    {
+      "path": "v2/internal/bap/tower_instance.go",
+      "sha256": "09abc048953aa9ddf2f317fadf8f3c57e3637b3daeec6564ce53ed1328492be2"
+    },
+    {
+      "path": "v2/internal/db/import.go",
+      "sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab"
+    },
+    {
+      "path": "v2/internal/db/import_appearance.go",
+      "sha256": "45023330566c651f6b0b87f708de5672359016ee83c45c67371661ec4397a119"
+    },
+    {
+      "path": "v2/internal/db/quest_eligibility.go",
+      "sha256": "3e7a3301434c1a541678d641cf0f4f0e81fbb939837c2283bc075f9d4fbb92a5"
+    },
+    {
+      "path": "v2/internal/db/quest_progress.go",
+      "sha256": "371a18a5289914e852d19f73ec21414e3459e88f4dc79cfc562db7df265c29af"
+    },
+    {
+      "path": "v2/internal/db/quest_rewards.go",
+      "sha256": "aaed1f1e5212a44920a94364c5703d83af2cb19e2202bbab61b430a6afc4018d"
+    },
+    {
+      "path": "v2/internal/db/quest_vendor_actions.go",
+      "sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+    },
+    {
+      "path": "v2/internal/db/store.go",
+      "sha256": "ce8b07c15430f1b8fc3df39aed3866f5320a25784c5af16be139617ed2136daa"
+    },
+    {
+      "path": "v2/internal/db/talent_upgrades.go",
+      "sha256": "c3e6ef12d480c23549ac06bc422ae3d6329d895b5b0b08f76015c3a22612e093"
+    },
+    {
+      "path": "v2/internal/identity/client.go",
+      "sha256": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860"
+    },
+    {
+      "path": "v2/internal/investment/account_history.go",
+      "sha256": "fa41b4eec1d41538cabe9e81a09ef67bcecd222f9856b1e346e1124c361d1716"
+    },
+    {
+      "path": "v2/internal/investment/api_items.go",
+      "sha256": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1"
+    },
+    {
+      "path": "v2/internal/investment/character.go",
+      "sha256": "0da1860e93ccb8ead2055f71d921f6676467c8b27242ca52638f74a33aff4444"
+    },
+    {
+      "path": "v2/internal/investment/character_history.go",
+      "sha256": "9fff2bc1ee31093f730beb0da9e56ea3702045a2af23d112d76f8093dd5b257a"
+    },
+    {
+      "path": "v2/internal/investment/quest_objectives.go",
+      "sha256": "b4c0b3789354e5cbd3e80bf33d6f8d5d092b599cc4c411784dbd70c60d21b6c6"
+    },
+    {
+      "path": "v2/internal/investment/quest_progression_policy.go",
+      "sha256": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f"
+    },
+    {
+      "path": "v2/internal/investment/reward_policies.go",
+      "sha256": "d3d7f04d9198aac4c4019e231c4bb7969021daae47f922205515fad7ebb50d49"
+    }
+  ],
+  "limits": [
+    "This closes the assigned33equipment+9identity+5actor roles only after root review; all active runtime results remain unpromoted.",
+    "Source1 scalars, selected signed32 values, account/character history, offers, tuple/choice/node fields and known native enums stay distinct.",
+    "F12 Level and capacity duplicates require exact shared AST identity; provider class/race/gender require their actual normalization, not name/type/value equality.",
+    "No metadata/receipt aliases or array-wide result promotion. Retain unsupported Inspect, nullable filter, shader/mesh and final display/widget/damage gaps."
+  ],
+  "pre_review_scope_refinement": "Shared source-ID citations are kept only in source_citation_context_only. Exact case/typed-target or independently bound Emblem context links are separate; no array/channel/route result inheritance."
+}

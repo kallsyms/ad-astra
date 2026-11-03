@@ -1,0 +1,104 @@
+{
+  "id": "local-signon-observed-peer-bindings-independent072",
+  "created_utc": "2026-11-01T08:36:51.604389+00:00",
+  "verdict": "Bounded source/test review clear; no blocking defect in the intended canonical-IP local binding setup.",
+  "scope": "Minimal normal production correction for the actual paired SignOn503. No reviewer source edits, Go execution, native controls or visual-result acceptance.",
+  "patch": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-local-signon-bindings072.patch",
+    "bytes": 8015,
+    "sha256": "fd4a861d25bc6ca2aa0305ba8a4b671fa98ae72061752831ae1bb1e969c7ac66"
+  },
+  "source_diff": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-local-signon-bindings072.json",
+    "bytes": 1780,
+    "sha256": "a24e2994076d2496fc8588dac46fee000e811fd9a79c79ba8b5cdee4df14a7ad"
+  },
+  "production_input": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-local-signon-production-input073.json",
+    "bytes": 462062,
+    "sha256": "c85e3770fc7cb1ffaa615560a868b69843b910ee82a1a5d7c5330c4fd79abedd"
+  },
+  "independent_integrity": {
+    "changed_current_pins_match": 5,
+    "inverse_existing_preimages_match": 4,
+    "inverse_new_test_removed": 1,
+    "remote_full_manifest_rehash": {
+      "stage": "/tmp/d1-presentation-resource-details032/production073",
+      "files": 2556,
+      "bytes": 159597814,
+      "mismatches": []
+    }
+  },
+  "reviewed_invariants": [
+    "HTTP clears any configured observed-IP default and parses only the actual r.RemoteAddr socket peer. Forwarded headers do not select identity. IPv4-mapped addresses normalize through net.IP.String().",
+    "The app supplies the same already-validated immutable startup IP/account map to HTTP and BAP. A nonnil map requires an exact key; unknown/malformed/unavailable targets fail closed.",
+    "Store.WithAccount creates a request-scoped view. IssueLocalLogin then binds the fresh credential to that account; it does not change the original store selection.",
+    "Only an absent nil map retains the prior sole-account local fallback. A configured empty map refuses requests.",
+    "The RPCN verifier/login branch and BAP/resource6 authority are unchanged; the existing BAP SignOn test receives a signature-compatible wrapper."
+  ],
+  "meaningful_tests": [
+    "Actual app HTTP factory alternates two socket peers and IPv4-mapped first peer, authenticates each returned token to its correct account and checks freshness.",
+    "Spoofed Forwarded/X-Forwarded-For does not select the bound account.",
+    "Unknown, malformed, hostname and unavailable-account peers return503 without inserting a login session.",
+    "Unscoped two-account store remains ambiguous after requests; nil sole-account fallback succeeds while explicit-empty bindings refuse."
+  ],
+  "independently_read_validation": {
+    "focused": {
+      "path": "epyc2:/tmp/d1-presentation-resource-details032/focused073.log",
+      "bytes": 283649,
+      "sha256": "833f4b13f0a89e4a2330e9e46cedb377c039d3f0769354d15ee4ce7bc4a682c6",
+      "top_level_passes": 33,
+      "packages_passed": {
+        "v2/internal/http": 5,
+        "v2/internal/app": 3,
+        "v2/internal/db": 5,
+        "internal/bapwire": 1,
+        "v2/internal/bap": 19
+      },
+      "failure_events": 0,
+      "command": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "-timeout",
+        "30m",
+        "./v2/internal/http",
+        "./v2/internal/app",
+        "./v2/internal/db",
+        "./v2/internal/bap",
+        "./internal/bapwire",
+        "-run",
+        "Test.*SignOn|Test.*Login|TestAuthenticationConfigurationFailsClosed|TestUnscopedAccountSelectionRejectsAmbiguity|TestAccountViewsSelectIndependently|TestPeerDetails|TestResourceDetailsNativeFixtures",
+        "-count=1",
+        "-json"
+      ],
+      "cwd": "/tmp/d1-presentation-resource-details032/production073",
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOFLAGS": "-p=2"
+      },
+      "exit_code": 0
+    },
+    "staticcheck": {
+      "path": "epyc2:/tmp/d1-presentation-resource-details032/staticcheck073.log",
+      "bytes": 76,
+      "sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60",
+      "command": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./..."
+      ],
+      "cwd": "/tmp/d1-presentation-resource-details032/production073",
+      "exit_code": 0,
+      "only_output": "go: honnef.co/go/tools@v0.8.1 requires go >= 1.26.0; switching to go1.26.10"
+    }
+  },
+  "limits": [
+    "Validation covers the exact manifested module stage, not historical standalone progress_logs Go snapshots or a full repository CI pass.",
+    "This focused correction does not replace the separately running broad resource6 suite or establish actual paired native SignOn success.",
+    "The preexisting startup map accepts noncanonical textual IPv6 keys without normalizing them; peer.String() may fail closed for such a key. The fixed pair uses canonical IPv4 addresses, and no broader normalization change is included.",
+    "Private literal/source fixture073 is separate from this normal production review."
+  ]
+}

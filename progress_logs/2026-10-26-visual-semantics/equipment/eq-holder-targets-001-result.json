@@ -1,0 +1,102 @@
+{
+  "case_id": "eq-holder-targets-001",
+  "canonical": "actors::go.bap.HolderSensorState.Targets",
+  "source_ids": [
+    "sym_10c1fb22f4b4325ceedd90cb"
+  ],
+  "owner_lane": "actors",
+  "executor_lane": "equipment",
+  "status": "verified-causal",
+  "root_review": {
+    "ledger_root": 225,
+    "path": "actors/holder-targets-root-independent-review001.json",
+    "sha256": "930077e00c31153af597a18d6104d2f1034fd01eb7695da7af80e8b6a3dd0dfc"
+  },
+  "observed_effect": "Under held canonical-null Filter, typed AllPlayers / absent / AllPlayers reversibly showed / removed / restored the owned solo Shielded HUD label.",
+  "measured_frames": [
+    550,
+    580,
+    601
+  ],
+  "source_context": {
+    "holder": "f72adf7f:24:54",
+    "authority": "8080065c",
+    "sense": "8080048a",
+    "current": 0,
+    "phase": 3,
+    "phase_index": 1,
+    "player": "24c67333:12:4",
+    "character": "200000000ef35ec8",
+    "native_union_words": "receiver+120 outer80800c8f and +130 nested80800e32; absent outerffffffff",
+    "setup_frame": 548,
+    "separate_cleanup_frames": [
+      617,
+      619
+    ]
+  },
+  "controls": [
+    "Unknown00=false and Unknown04=0",
+    "Canonical-null Filter during all measured legs",
+    "Complete original F33 Insidefalse vector",
+    "Complete retained/effective F12 authority and same native owner/generation/source/member",
+    "Exact player pose; no attacks, damage/health/AI/completion writes",
+    "Items/talents/equipment/reward/character/account/offer rows held across measured baseline/final"
+  ],
+  "originals": {
+    "NAS_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-031/holder-targets001",
+    "manifest": "manifest.json",
+    "manifest_sha256": "9cb638dc0c1cf41d18f4536b70403b05db7a70c5b2faa6bc63ef9d2085660164",
+    "listed_files": 241,
+    "bytes": 54754459,
+    "full_trace": "runtime/case001/traces/decrypted_bap.jsonl",
+    "trace_sha256": "3097581b045512cb4995c41593d9bdcd7195ac6cf8a8a3efc0358fc716e3d953",
+    "images": [
+      "runtime/case001/measured001/A-all-players/original-01.png",
+      "runtime/case001/measured001/B-absent/original-01.png",
+      "runtime/case001/measured001/A2-all-players/original-01.png"
+    ],
+    "video": "runtime/client/holder-targets001-original.mp4",
+    "all_listed_files_independently_NAS_verified": true,
+    "source_posthash_unchanged": true
+  },
+  "validation": {
+    "focused_top_level_tests": 13,
+    "actual_writer_native_bits": [
+      157,
+      92,
+      157,
+      92
+    ],
+    "original_F24_records_fully_decoded": 9,
+    "native_observations": 29,
+    "all_native_qualified_and_ready": true,
+    "database_tables_compared": 58,
+    "build_sha256": "54b82bcc96c2c15bb49d973f6b0079b9e9df86caf132824ef95ae8159177a2ae",
+    "independent_code_reader_review": "identity/holder-targets-independent-review001.json",
+    "host_rehearsal": "Actual-writer JSON full sequence, failed positive-A cleanup, uncertain-B no later publication."
+  },
+  "restoration": {
+    "Targets_absent_then_authored_Filter": true,
+    "native_and_original_cleanup": true,
+    "both_containers_exited_PID0": true,
+    "native_705_stopped": true,
+    "GPU_released": true,
+    "recording_exported": true,
+    "original_73_profile_hashes_mtimes_modes_held": true,
+    "client_container_exit_note": "Docker display container exit137 after successful native stop; OOMKilled=false. All four teardown commands returned0."
+  },
+  "limits": [
+    "Only the exact named Targets field and this null-Filter owned solo HUD recipient. No independent AllPlayers type/name, multiplayer or general collection promotion.",
+    "No immunity, damage protection, health, raid completion or earned reward claim.",
+    "B scene renderer artifact is disclosed and excluded; HUD label region is clear.",
+    "Inactive union payload is preserved raw but not treated as independent held semantic leaves; no complete native-cache byte-restore claim.",
+    "Diagnostic335 loadout and disclosed checkpoint1/access preparation held; no retail-valid item/stat claim.",
+    "Normal admission changes precede settled baseline. During measured interval44 natural raid.abyss.squad events advance four observation sequences plus revision/seen bookkeeping; no target/phase/checkpoint/objective/reward state claim from these rows."
+  ],
+  "source_provenance_corrections": [
+    "Initial dispatch rehearsal used undefined metadata; compile refused before any runtime. Final dispatch passes existing contextRecord.",
+    "Second test rehearsal accidentally called old Filter helper; failed tests preserved. Final tests call Targets helper and pass; behavior helper unchanged.",
+    "build001.go_manifest_sha256 is the canonical JSON content digest26abc87aeebf1c6da5d59bc8c1ed7b74e4fdff0f536323e3c9a742d840f6264e. Exact formatted build001-go-manifest.json fileSHA is fec88c70d1a3746e6a2f6a466c1d5e980d38bdd80321b7b6c0656273205f02b3; archive manifest pins actual file bytes.",
+    "First post-run decode incorrectly required every admission/reset record to byte-match cleanup. Correct bounded comparison uses the latest installed authored authority; all9 originals are retained and decoded."
+  ]
+}

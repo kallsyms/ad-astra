@@ -1,0 +1,126 @@
+// Run only in an isolated copy of the module under v2/cmd.
+// This exercises provider JSON ingress, persistence, and the actual roster
+// producer. It does not claim a new visual experiment.
+package main
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+
+	"github.com/kallsyms/ad-astra/v2/internal/bap"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/identity"
+)
+
+type inputCase struct {
+	Name     string `json:"name"`
+	Class    int    `json:"classType"`
+	RaceHash uint32 `json:"raceHash"`
+	Gender   int    `json:"genderType"`
+	RaceType int    `json:"raceType"`
+}
+
+type witness struct {
+	Input         inputCase       `json:"input"`
+	ProviderJSON  json.RawMessage `json:"providerJSON"`
+	Imported      db.ImportResult `json:"imported"`
+	Stored        db.Character    `json:"stored"`
+	ReopenedEqual bool            `json:"reopenedEqual"`
+	RosterHex     string          `json:"rosterHex"`
+	RosterCardHex string          `json:"rosterCardHex"`
+}
+
+func check(err error) {
+	if err != nil {
+		panic(err)
+	}
+}
+
+func main() {
+	if len(os.Args) != 3 {
+		panic("usage: helper inputs.json output-directory")
+	}
+	raw, err := os.ReadFile(os.Args[1])
+	check(err)
+	var cases []inputCase
+	check(json.Unmarshal(raw, &cases))
+	check(os.MkdirAll(os.Args[2], 0755))
+	ctx := context.Background()
+	for _, c := range cases {
+		dir := filepath.Join(os.Args[2], c.Name)
+		check(os.Mkdir(dir, 0755))
+		provider, err := json.Marshal(map[string]any{
+			"membershipType": 2,
+			"membershipId":   "synthetic-import-source",
+			"character": map[string]any{
+				"characterLevel": 1,
+				"characterBase": map[string]any{
+					"membershipId": "synthetic-import-source",
+					"characterId":  "synthetic-character",
+					"classType":    c.Class, "raceHash": c.RaceHash,
+					"genderType": c.Gender, "raceType": c.RaceType,
+					"powerLevel": 0,
+				},
+			},
+			"progression": map[string]any{
+				"levelProgression": map[string]any{
+					"progressionHash": 1716568313, "currentProgress": 0,
+				},
+			},
+		})
+		check(err)
+		var snapshot identity.Snapshot
+		check(json.Unmarshal(provider, &snapshot))
+		path := filepath.Join(dir, "import.sqlite")
+		root, err := db.Open(ctx, path, "none")
+		check(err)
+		account, err := root.ResolveRPCNAccount(ctx, "synthetic-issuer", "synthetic-user", "SyntheticImporter")
+		check(err)
+		view, err := root.WithAccount(ctx, account.ID)
+		check(err)
+		result, err := view.ImportBungieCharacter(ctx, snapshot)
+		check(err)
+		character, err := view.Character(ctx, result.CharacterID)
+		check(err)
+		check(root.Close())
+		root, err = db.Open(ctx, path, "none")
+		check(err)
+		view, err = root.WithAccount(ctx, account.ID)
+		check(err)
+		reopened, err := view.Character(ctx, result.CharacterID)
+		check(err)
+		account, err = view.CurrentAccount(ctx)
+		check(err)
+		items, err := view.ListItems(ctx)
+		check(err)
+		roster, err := bap.BuildCharacterRoster(account, []db.Character{reopened}, 1, items...)
+		check(err)
+		list, err := bap.ParseCharacterRoster(roster)
+		check(err)
+		var card []byte
+		for _, parent := range list.Parents {
+			for _, child := range parent.Children {
+				if child.Token == 0x7d473c17 {
+					if card != nil {
+						panic("ambiguous roster card")
+					}
+					card = child.Body
+				}
+			}
+		}
+		if card == nil {
+			panic("missing roster card")
+		}
+		check(root.Close())
+		w := witness{Input: c, ProviderJSON: provider, Imported: result, Stored: reopened,
+			ReopenedEqual: character == reopened, RosterHex: hex.EncodeToString(roster), RosterCardHex: hex.EncodeToString(card)}
+		encoded, err := json.MarshalIndent(w, "", "  ")
+		check(err)
+		check(os.WriteFile(filepath.Join(dir, "witness.json"), append(encoded, '\n'), 0644))
+		fmt.Println(c.Name)
+	}
+}

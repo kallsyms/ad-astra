@@ -16,7 +16,7 @@ func (core *selectedAccountCore) actorNamedArgumentState(key StorySensorKey, arg
 	if key.Variant != 2 || !ok || !old.Enabled || old.Generation == nil {
 		return ActorSensorState{}, fmt.Errorf("named arguments require an allocated actor authority")
 	}
-	route := ActorRouteState{Reference: nullSensorReference(), Operation: -1}
+	route := ActorRouteState{Reference: nullSensorReference(), ParameterIndex: -1}
 	if old.Route != nil {
 		route = *old.Route
 	}

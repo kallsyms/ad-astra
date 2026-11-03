@@ -1,0 +1,157 @@
+{
+  "id": "identity.light.remote_compact.006.validation001",
+  "status": "private source/check/build qualified; awaiting root deployment review; no runtime started",
+  "canonical_case": "identity::identity.light",
+  "source_id": "sym_7d9ab826db6a80c07deb8fbd",
+  "plan": "plan001.json",
+  "source": {
+    "root": "epyc2:/tmp/d1-visual-semantics-20261026/identity-remote-light-source",
+    "base": "c3faedef baseline+exact4HTTP-only files; historicalHTTP-only manifest e4216dd14a1b9c8e08503c5ce12dd1e2f189d402fbca6883da82a4e1a3ded743 reproduced",
+    "copy_receipt": "progress_logs/2026-10-26-visual-semantics/infrastructure/identity-remote-light-source-copy-001.json",
+    "base_files": 3491,
+    "current_files": 3494,
+    "exact_delta": "3added private BAP scope/fixture/test files; only2existing BAPfiles changed (server.go/public_peers.go); no removed/extra files or symlinks",
+    "history": "Mutable shared-check-source was not copied wholesale; its v3Name/Team hooks were excluded. Original source/main workspace serving files and shared launchers remain untouched."
+  },
+  "actual_implementation": {
+    "hook_order": "sendPublicPeerResource first reads the cached page, appends its ordinary live Join delta and performs initial marshal under peer.mu. After peer.mu unlock and nonempty-payload check, the private hook deep-copies the parent and matches exactly the captured full compact child body; it leaves the separate same-token/key Join child untouched. The ordinary liveCompact recipient sequence/remarshal and encrypted writer follow. This supersedes plan001 prose placing the hook before Join append.",
+    "override_scope": "An explicit context-local attempt only; natural C0c requests remain normal and may send sourceLight8. No persistent recipient/cache override was added.",
+    "typed_change": "Typed CompactCharacterActivity.Display.Light delta plus mergeSparseSchema80801810; no raw bit patch. Captured P0/P2 cache bodies and publicJoinState remain unchanged; only the exact observer-bound payload copy changes.",
+    "ordinary_transport": "publicPeerResource=true, ordinary public-peer sender locks and resourceSequences, one encryptedResourceList message, enqueueBatchAndWait; final guards before encryption and immediately before io.Copy; separate whole-write receipt.",
+    "original_cleanup": "A separate restore request merges the captured original Light8, requires an exact original full child/body in actual output, then invalidates the private baseline. This is separate from measured A2=8. Original source cache/DB were never modified; teardown restores the baseline server binding."
+  },
+  "focused_checks": {
+    "log": "focused-checks003.log",
+    "passed": [
+      "Actual asynchronous fixture.apply\u2192ordinary public sender\u2192queue\u2192encrypted writer\u2192client decrypt and typed native-resource decode for8/42/8/original cleanup.",
+      "Both subject and observer public source P0/P2 pages/Join remain exact; full compact body and link/Join companions restore exactly.",
+      "Seven queued/final-boundary zero-write refusals: closed subject, lost subscription, changed source, wrong predecessor, changed payload, changed context, predecessor changed from SetWriteDeadline between initial/final guards. Failed attempts invalidate the baseline.",
+      "Actual planned-receipt open failure prevents queue insertion/writes and invalidates capture.",
+      "Unknown/trailing JSON, missing baseline, wrong recipient/activity, expired deadline and unsupported43 all refused; receipt fsync/read tested."
+    ],
+    "ordinary_regressions": "TestPublicPeerCacheKeepsCurrentSparseState and TestStrikePublicPeerLookupAndResources passed; no unchanged broad suite repeated.",
+    "history": [
+      "focused-checks001.log preserves initial unused-import/DirectorSelection-type compile errors.",
+      "focused-checks002.log preserves shallow scanner rejecting missing retained child spans. The correction uses scanSelectedSchemaState(...,retainValues=true), with storyPadding still checked.",
+      "Only corrected exact tree passed focused003 and ordinary004 before build005."
+    ],
+    "synthetic_limit": "Test sessions intentionally have synthetic IDs, so app-sequence persistence warns sql:no rows. In-memory recipient sequence/encrypted output is exercised; this is not a real SignOn/session persistence witness."
+  },
+  "independent_native_check": {
+    "receipt": "native-writer-decode002.json",
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "method": "Four actual encrypted-writer test outputs were decrypted in Go, then independently parsed in Python with pristine native descriptors. No Go-generated schema metadata supplies the leaf meaning.",
+    "leaf": "80801810.field3\u2192808016f8.field1, native compact+10hex",
+    "raw_codes": "0x80000008\u21920x8000002a\u21920x80000008\u21920x80000008",
+    "bit_span": "Descriptor-derived Light value starts bit126, width32 inside the full compact child. Only full-child bits152/156 differ in B.",
+    "offline_shapes": {
+      "account_link": "81B/644nativebits+4zero padding",
+      "full_compact": "34B/270nativebits+2zero padding, same length in all4legs",
+      "Join_companion": "4B/32nativebits, identical in all4legs"
+    },
+    "prior_live005_shapes": {
+      "full_compact": "39B/310nativebits+2padding",
+      "Join_companion": "9B/72nativebits",
+      "difference": "Prior paired005 has publicJoinState Unknown04/Unknown08 present; their32+8 valuebits add40bits after the Light leaf. These are different source fixtures, not a length change within this test."
+    },
+    "runtime_gate": "Actual live full cached compact and separate Join children must be independently decoded and compared per leg. The offline bit offsets/body hashes are not automatic live evidence or a visible pass."
+  },
+  "locking_review": {
+    "private_mutex": "None. The single request loop owns baseline-map mutation; active/version/preceding controlled value use atomics, and the attempt payload is frozen before queue insertion.",
+    "held_across_send": "The ordinary sender holds subject.fireteamEvents\u2192observer.publicPeerSendMu. peer.mu has already been released before the private hook and enqueue wait.",
+    "final_guard": "Never takes either event/send lock. Scope checks take/release one main/activity Session.mu at a time, then room.mu; source/observer cache/subscription locks are taken separately after room check. No private mutex or paired Session.mu nesting is held by the waiting request goroutine.",
+    "exercise": "The asynchronous round-trip test completes4ordinary queued encrypted writes while sender event/send locks remain held. Final-boundary mutation proves the later guard can refuse before any io.Copy byte.",
+    "limit": "Bounded exact-path review and tests, not a global concurrency or membership-policy proof."
+  },
+  "build": {
+    "path": "/tmp/d1-visual-semantics-20261026/identity-remote-light-build001/remote-light006-server",
+    "bytes": 162563741,
+    "sha256": "ae466f7cdac1d6eacbf0e3c23b577294beb0fee508c74a969db609a428a12f75"
+  },
+  "build_environment": "Native Go1.26.3/GOMAXPROCS2/explicit-p2, native cache/temp; one server build exited0. Sequential2CPU slot released to infrastructure.",
+  "fixture_and_io": {
+    "clone": "stopped-fixture-clone007.json: new exclusive identity-remote-light006.sqlite, exactb47bb607...6842 source SHA; all59 table rows exact; integrityOK/FKempty; no source/target sidecars; original source bytes/mtime/hash unchanged. No DB/progression/talent/equipment/class changes.",
+    "actual_image_user": "Same exact shared-server image e76f5145...5be, UID/GID0, networknone/read-only image, only new control bind mounted; no RPCS3/server/GPU started.",
+    "permission_history": "control-io-preflight008 preserves actual write refusal at775. Only newly created remote-light006-control changed775\u2192777;009 passes exclusive create/fsync/read/existing-file refusal/delete on the exact mounted path. Container-created fileuid568 is recorded. Restore775 on case closure.",
+    "control_state": "New directory remains empty: no stale request or receipt file. NewRegistry startup requires that empty control directory and creates receipts exclusively. Original launchers/config/profile bindings remain unchanged."
+  },
+  "wire_ordering_rule": "Navigate and qualify the remote hover before explicit B. During the held A/B/A block, monitor every incoming observer P2 full compact Light. If an ordinary C0c refresh resends original8 after B, record superseding-wire evidence; never classify it as field insensitivity. Do not add persistent override behavior. A deliberate cursor leave/return may only be used as an identical bounded lifecycle if original traffic proves the desired value remains last; no Inspect.",
+  "snapshot": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/remote-light006/source/frozen-overlay001",
+    "manifest_sha256": "d8ab0e4aa5a8cf385a9495cc7e4ac5e132360644817715754e06574023fd8036",
+    "files": 12,
+    "mode": "files444,directory555"
+  },
+  "artifacts": [
+    {
+      "path": "private_fixture.go.tmpl",
+      "bytes": 16853,
+      "sha256": "cb8d571ea800cee8d2dd4908ec4803086598dcb58380e88128af218112fc3b1e"
+    },
+    {
+      "path": "private_scope.go.tmpl",
+      "bytes": 8115,
+      "sha256": "04fdc500a5f2541bc8d4927880f91a6e348511962d8ceffeec4619f334dbe49f"
+    },
+    {
+      "path": "private_fixture_test.go.tmpl",
+      "bytes": 16037,
+      "sha256": "a11edd6458ea13485d0e9bbed7749ad7d15b5596ca65ac6eff1fdcb3705b3e71"
+    },
+    {
+      "path": "private-serving-diff001.patch",
+      "bytes": 3221,
+      "sha256": "8074425eb98cc3039ee63af12af71b39cda4a57ef74a32ff82a61a59e436aa2b"
+    },
+    {
+      "path": "exact-source-delta006.json",
+      "bytes": 1780,
+      "sha256": "3093cf3e0f106973dcc1502f54724782851492a77383a8b778af79f8703e1290"
+    },
+    {
+      "path": "focused-checks003.log",
+      "bytes": 5503,
+      "sha256": "4c42943c80917aa29bd5f8cd486327359256f474b7e85dca3bcb02161b42d2a5"
+    },
+    {
+      "path": "ordinary-sender-checks004.log",
+      "bytes": 1083,
+      "sha256": "c596250f20a9dc62da8d45433993c949569581ff5e8c4f48822ede91f1083d28"
+    },
+    {
+      "path": "native-writer-decode002.json",
+      "bytes": 47823,
+      "sha256": "3471573df94797692468695582748b8fd3b52ce1691c919dae3307d275528c5c"
+    },
+    {
+      "path": "decode_checks.py",
+      "bytes": 7231,
+      "sha256": "73836fbb4af20d15e951296c854fda994d8a68812bd6b72d13b67fd37f648a69"
+    },
+    {
+      "path": "build-receipt005.json",
+      "bytes": 1899,
+      "sha256": "53cf194f9509b536a85a91b5cda62e25a002dabb2b5f4d2593e8d57829c6efba"
+    },
+    {
+      "path": "stopped-fixture-clone007.json",
+      "bytes": 2747,
+      "sha256": "7fc10a3519e86d2c1f4a19df70d123391281afcd5a3539634ac5ca176ca7c3bd"
+    },
+    {
+      "path": "control-io-preflight008.json",
+      "bytes": 973,
+      "sha256": "5c8346a51e0de19b1478163d5394380d3e54dd9dd3c202ec5f2251b7eeedd6a4"
+    },
+    {
+      "path": "control-io-preflight009.json",
+      "bytes": 1304,
+      "sha256": "876a7c1641baf3f0f9e9db9609d2f4ca1fb3f5b9b26bb44329f1cb3684b6a9b7"
+    }
+  ],
+  "current_boundary": {
+    "deployment": "none; new binary remains in /tmp build directory, not serving mount",
+    "runtime": "both shared games and server stopped; leases retained by identity",
+    "next": "Root source/receipt review before deployment. Complete/preflight the continuous capture/cleanup driver before any boot. No Class/clan/name/Inspect/persistent override expansion."
+  }
+}

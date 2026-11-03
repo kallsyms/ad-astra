@@ -1,0 +1,102 @@
+{
+  "status": "closed_fixture_all59_tables_compared_readonly",
+  "source_fixture_sha256": "4cc912872cae7bd8078fd7ff836033f10a51bcc102a878dcb588c13f6072409c",
+  "final_DB_sha256": "0b3e5dd5db8bb176155b9d84c94a1d7e7629bb15d093aceb6c1eac07ec7ede1b",
+  "table_count": 59,
+  "changed_tables": {
+    "account_preferences": {
+      "before": {
+        "rows": 1,
+        "sha256": "f647149afac2295cd6f511088e75404a2aa28c77d521d69ed384393e9995a8b5"
+      },
+      "after": {
+        "rows": 1,
+        "sha256": "616c2a667701519fbf84aae9723a2bde25503fd1b521958af76f00c85d134f5c"
+      }
+    },
+    "accounts": {
+      "before": {
+        "rows": 1,
+        "sha256": "fa44671a016d192d8ec185b0db3dbad0a81184a3a73798b029486d6c5bbcd22a"
+      },
+      "after": {
+        "rows": 1,
+        "sha256": "e1117e32c893895f7f6c6ba3bf7ff7da9b11523b046f875ac10c1441bf73247f"
+      }
+    },
+    "activity_sessions": {
+      "before": {
+        "rows": 36,
+        "sha256": "a6257f3c6f2926c9f8e2d4c96b0185d9d5c387fb0302a624e98a9ee43662b5d6"
+      },
+      "after": {
+        "rows": 40,
+        "sha256": "a1350bc058e731eda784e2f7165cc424340caf372637c95c90cb44a3b82b003c"
+      }
+    },
+    "game_event_receipts": {
+      "before": {
+        "rows": 2036,
+        "sha256": "ec4fd504a9969364663d31a91e2858356f0d12c43ace0c596cf7a1ac6a167194"
+      },
+      "after": {
+        "rows": 2108,
+        "sha256": "25b0264932490c5d47a8b13ff62671e66c352cb85287e14136dfe8e69d1ec054"
+      }
+    },
+    "game_events": {
+      "before": {
+        "rows": 2066,
+        "sha256": "2b94bc9268f5b81c544844c5a3cdbc7dc88c5dc1b2e68f766f71af40965a93e9"
+      },
+      "after": {
+        "rows": 2140,
+        "sha256": "3decf3c109483020845478567f8e39a88c951235df472cdbd503e8a979082a65"
+      }
+    },
+    "game_instances": {
+      "before": {
+        "rows": 9,
+        "sha256": "1f24a973709b87685f779fca71a14fbc6eef20743059f9922cc11fc0f2114fc3"
+      },
+      "after": {
+        "rows": 10,
+        "sha256": "c6435c81dbe918f422676d5b139497b0e76b8b9f8dd6236d7526adab93cca693"
+      }
+    },
+    "login_session_keys": {
+      "before": {
+        "rows": 6,
+        "sha256": "cfb864c2b737bb792ffc17eb9f8aa83c3a798db35e99b3bd64ae6201d25b5173"
+      },
+      "after": {
+        "rows": 2,
+        "sha256": "dce657673d77033f1a0ef71ecc8af73baa3af035e4b56ec5bc3569cef0cd4915"
+      }
+    },
+    "login_sessions": {
+      "before": {
+        "rows": 6,
+        "sha256": "71296aa3284330dc47c89ebb532a220fb72017f48cff3f4945f4aefbcdc06765"
+      },
+      "after": {
+        "rows": 2,
+        "sha256": "ca85cd25673625b56d0095797a093d728182133b67a2d477d6c9fb9673fe03df"
+      }
+    },
+    "resource_sequences": {
+      "before": {
+        "rows": 22,
+        "sha256": "c27c413d9d0f9ca337c081714545e1e5dd4e5eb80c356b95f0fcc168a9ecd06b"
+      },
+      "after": {
+        "rows": 25,
+        "sha256": "e5a95703972818513fe814112bab15cee27287d703c01f868a1c91815b4e7aa1"
+      }
+    }
+  },
+  "character_changed_columns": [],
+  "quick_check": "ok",
+  "foreign_key_check": [],
+  "limit": "Ordinary login/admission/travel bookkeeping differs; not an all-DB-unchanged claim. MapBubble adapter is in-memory typed authority publication; no synthetic XP/equipment/history preparation."
+}

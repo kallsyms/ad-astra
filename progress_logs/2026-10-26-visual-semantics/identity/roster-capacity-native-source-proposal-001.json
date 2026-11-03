@@ -1,0 +1,154 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "case_id": "identity.roster.capacity",
+  "source_ids": {
+    "wire_field": "sym_ee405677a244a0ad542abcc4",
+    "policy_constant": "sym_8af17f6b06498497cd593614"
+  },
+  "status": "source_descriptor_qualified; native visible consumer unresolved",
+  "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "boot_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "source": {
+    "root": "011e3bd8",
+    "capacity_field": {
+      "index": 2,
+      "type_id": 9,
+      "has_presence": true,
+      "nested_handle": 4294967295,
+      "aux0": 0,
+      "bit_width": 32,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 96,
+      "bit_or_hash": 96,
+      "tag": 2
+    },
+    "membership_field": {
+      "index": 1,
+      "type_id": 1,
+      "has_presence": true,
+      "nested_handle": 2155890209,
+      "aux0": 0,
+      "bit_width": 0,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 8,
+      "bit_or_hash": 8,
+      "tag": 1
+    },
+    "membership_schema": "80804621",
+    "membership_fields": [
+      {
+        "index": 0,
+        "type_id": 5,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 0,
+        "bit_width": 4,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 0,
+        "bit_or_hash": 0,
+        "tag": 0
+      },
+      {
+        "index": 1,
+        "type_id": 1,
+        "has_presence": false,
+        "nested_handle": 2155890567,
+        "aux0": 16777216,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 8,
+        "bit_or_hash": 8,
+        "tag": 0
+      }
+    ],
+    "capacity_descriptor_span": {
+      "start": "011e3c3c",
+      "stop_exclusive": "011e3c64",
+      "hex": "0000006000000060000000023f00000009010000ffffffff00000000000000200000000000000000",
+      "sha256": "613d6016eaf8da6f9d70ea4f3d3ad56134d14f651615d9d507671a9d09b290f2"
+    },
+    "source_files": [
+      {
+        "file": "v2/internal/bap/resource_state.go",
+        "sha256": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319"
+      },
+      {
+        "file": "v2/internal/db/store.go",
+        "sha256": "ce8b07c15430f1b8fc3df39aed3866f5320a25784c5af16be139617ed2136daa"
+      },
+      {
+        "file": "internal/bapwire/schema.json",
+        "sha256": "ae40cb9034cbc7bcf0681d298704136a0e824e86af3de5064cb553dfae0f4fd0"
+      },
+      {
+        "file": "tools/decode_bap_schema_bits.py",
+        "sha256": "b8f5bc2a7f3701f8cc2cde7ce2a2172d552c30e09ba7ecc2a273e435c48cf3ad"
+      }
+    ]
+  },
+  "exact_source_paths": [
+    {
+      "file": "v2/internal/bap/resource_state.go",
+      "line": 39,
+      "symbol": "AccountInvestmentState.CharacterCapacity",
+      "meaning_limit": "Named server field written as808018c7.field2; no native UI acceptance yet."
+    },
+    {
+      "file": "v2/internal/bap/resource_state.go",
+      "line": 174,
+      "symbol": "AccountInvestmentState.Marshal",
+      "transform": "Present=true, unchanged unsigned32. Membership is serialized separately before it."
+    },
+    {
+      "file": "v2/internal/bap/resource_state.go",
+      "line": 292,
+      "symbol": "loadAccountInvestmentState",
+      "transform": "Assigns literal3 independently of database policy constant."
+    },
+    {
+      "file": "v2/internal/db/store.go",
+      "line": 18,
+      "symbol": "MaxCharactersPerAccount",
+      "transform": "Constant3 is used by native CreateCharacter DB count/rejection. It does not directly feed CharacterCapacity."
+    }
+  ],
+  "alias_correction": "The current inventory lists db.MaxCharactersPerAccount as an alias. Source proves two independent producer/policy values equal3, not direct forwarding or a shared native reader. Keep both obligations distinct; no policy correctness test expansion.",
+  "native_review": {
+    "descriptor": "808018c7 at011e3bd8; field2 native unsigned32 at account object+60; membership80804621 starts+8 with a separate4-bit count and counted child keys.",
+    "candidates_not_promoted": [
+      {
+        "range": "007bb448..007bb4f8",
+        "result": "Matching+60 read follows item/widget/definition lookup and is not joined to the typed account object. Rejected as a capacity proof."
+      },
+      {
+        "range": "00790588..00790600",
+        "result": "CUI bootflow user-advance component delegates via0035d4bc/controller vfunc18/1c, with no bound account capacity read."
+      },
+      {
+        "range": "007906b0..00790800",
+        "result": "Character-creation data component enumerates installed class/race/gender catalogs through definition interface methods. No supplied capacity meaning established."
+      }
+    ],
+    "search_limits": "Bounded native offset/caller searches are investigative leads, not exhaustive proof that capacity is unused. The typed native account-resource/cache base feeding the Create Character affordance is unresolved.",
+    "hard_cap_or_ignored_field_proved": false,
+    "raw_evidence_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-roster-capacity-001"
+  },
+  "conditional_proposal": {
+    "status": "not executable until a typed reader and existing legal two-character fixture are qualified",
+    "control": "Existing legal two-character roster and all original keyed P3/P4 memberships held fixed; supplied capacity3.",
+    "treatment": "Only native808018c7.field2 becomes2 (both2/3 permit the held membership); all other fields/keys/card bodies/server policy fixed.",
+    "restoration": "Return only capacity to3 and require exact original field/body restoration.",
+    "visible_observer": "Existing Create Character affordance visibility/enabled state and immediate native focus/tooltip state; no selection of creation or deletion.",
+    "evidence": "Original full account publication bodies/source-level sole-leaf diff, membership and card hashes fixed, baseline/treatment/reverted screenshots. No-effect is inconclusive without a proven sensitive native consumer.",
+    "excluded": "No capacity1 with2members, arbitrary numeric sweep, create/delete, fourth-character policy test, new fixture construction or emulator action is authorized by this source proposal."
+  },
+  "fixture_availability": "Readable owned identity/server snapshots contain3characters per account. Infrastructure independently opened the four remaining stopped zero-WAL snapshots with mode=ro&immutable=1: all contain3, quick_check passes, exact file size/mtime/SHA256 unchanged. No two-character fixture found in this bounded owned set; no broader absence or hard-cap inference.",
+  "fixture_review": "../infrastructure/identity-two-character-snapshot-review.json",
+  "visual_status_change": false,
+  "next": "Preserve capacity as unqualified. Inspect compact peer class/name widget source while the precise account-cache reader gap remains explicit."
+}

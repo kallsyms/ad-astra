@@ -1,0 +1,101 @@
+{
+  "status": "passed",
+  "source_fixture_sha256": "e5d11088efc2635ae924f5cee82f81bf3ad4df5ee5815f19e83244db73ea9652",
+  "original_target": {
+    "Registry": 302030897,
+    "Family": 44,
+    "Index": 42
+  },
+  "native_null_target": {
+    "Registry": 2166136261,
+    "Family": -1,
+    "Index": -1
+  },
+  "json_differences": [
+    {
+      "path": [
+        "Waypoints",
+        0,
+        "Target",
+        "Registry"
+      ],
+      "A": 302030897,
+      "B": 2166136261
+    },
+    {
+      "path": [
+        "Waypoints",
+        0,
+        "Target",
+        "Family"
+      ],
+      "A": 44,
+      "B": -1
+    },
+    {
+      "path": [
+        "Waypoints",
+        0,
+        "Target",
+        "Index"
+      ],
+      "A": 42,
+      "B": -1
+    }
+  ],
+  "native_differences": [
+    {
+      "path": [
+        8,
+        "value",
+        0,
+        0,
+        "value",
+        5,
+        "value",
+        0,
+        "value"
+      ],
+      "A": 302030897,
+      "B": 2166136261
+    },
+    {
+      "path": [
+        8,
+        "value",
+        0,
+        0,
+        "value",
+        5,
+        "value",
+        1,
+        "value"
+      ],
+      "A": 45,
+      "B": 0
+    },
+    {
+      "path": [
+        8,
+        "value",
+        0,
+        0,
+        "value",
+        5,
+        "value",
+        2,
+        "value"
+      ],
+      "A": 32810,
+      "B": 32767
+    }
+  ],
+  "record_bits": 2481,
+  "target_start_bit": 205,
+  "target_width_bits": 55,
+  "A_sha256_left_aligned_bytes": "d95e71058d2b610c1b2cf6eb5921d2a017fe32800e1042033014147bd15daefd",
+  "B_sha256_left_aligned_bytes": "e978b815bb840cdcdcdb8aa08820fbb12bd86465cc8ac7c500df5818f0f8c1a1",
+  "A2_byte_identical": true,
+  "restore_policy": "captured full-A object; all three Target keys explicit, no omitted/JSON-null restore",
+  "limit": "Offline independent wire/schema and existing restore-source check; actual fresh publication/native UI remain required."
+}

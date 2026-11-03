@@ -1,0 +1,96 @@
+{
+  "id": "P39-target-compat1023",
+  "started_unix": 1793599516.835429,
+  "RPCS3_native_GPU_game_profile": false,
+  "calls": [
+    {
+      "argv": [
+        "python3",
+        "/suite/progress_logs/2026-10-26-visual-semantics/presentation/P39-one-shot-phase-controls924.py"
+      ],
+      "returncode": 0,
+      "stdout": "{\"case\": \"healthy\", \"passed\": true, \"qualified\": true, \"stage\": \"complete\", \"error\": null, \"reads\": 3164}\n{\"case\": \"uninitialized_optional_cache\", \"passed\": true, \"qualified\": true, \"stage\": \"complete\", \"error\": null, \"reads\": 3164}\n{\"case\": \"phase_not_started\", \"passed\": true, \"qualified\": false, \"stage\": \"exact_created_entity_audio_binding\", \"error\": \"exact one-shot event is not in its active callback phase\", \"reads\": 1106}\n{\"case\": \"phase_pending_delay\", \"passed\": true, \"qualified\": false, \"stage\": \"exact_created_entity_audio_binding\", \"error\": \"exact one-shot event is not in its active callback phase\", \"reads\": 1106}\n{\"case\": \"wrong_start_callback\", \"passed\": true, \"qualified\": false, \"stage\": \"exact_created_entity_audio_binding\", \"error\": \"loaded event/emitter source differs\", \"reads\": 1049}\n{\"case\": \"foreign_entity_generation\", \"passed\": true, \"qualified\": false, \"stage\": \"exact_created_entity_audio_binding\", \"error\": \"created entity full generation changed\", \"reads\": 1123}\n{\"case\": \"unexpected_persistent_handle\", \"passed\": true, \"qualified\": false, \"stage\": \"exact_created_entity_audio_binding\", \"error\": \"exact one-shot event has an unexpected persistent handle\", \"reads\": 1115}\n{\"case\": \"foreign_descriptor_sentinel\", \"passed\": true, \"qualified\": false, \"stage\": \"exact_created_entity_audio_binding\", \"error\": \"exact one-shot descriptor discriminator differs\", \"reads\": 1115}\n{\"case\": \"linked_transform_source\", \"passed\": true, \"qualified\": false, \"stage\": \"exact_created_entity_audio_binding\", \"error\": \"type2 source uses an unqualified linked transform\", \"reads\": 1125}\n{\"case\": \"nonfinite_entity_input\", \"passed\": true, \"qualified\": false, \"stage\": \"exact_created_entity_audio_binding\", \"error\": \"direct entity audio-input vectors are not finite\", \"reads\": 1133}\n{\"case\": \"foreign_Source\", \"passed\": true, \"qualified\": false, \"stage\": \"exact_F5_45\", \"error\": \"F5 arguments or Source differ from this exact candidate\", \"reads\": 351}\n{\"case\": \"misaligned_source\", \"passed\": true, \"qualified\": false, \"stage\": \"initialized_F44_104_transform\", \"error\": \"selected Source receiver is not16B-aligned for native lvx\", \"reads\": 388}\n{\"case\": \"null_event_node\", \"passed\": true, \"qualified\": false, \"stage\": \"exact_created_entity_audio_binding\", \"error\": \"runtime event0 has no relative node\", \"reads\": 1098}\n{\"case\": \"emitter_generation_drift\", \"passed\": true, \"qualified\": false, \"stage\": \"final_same_lifetime_source_bracket\", \"error\": \"native metadata changed during final reread\", \"reads\": 2088}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "/run/private/P39-natural-complete926.py",
+        "--help"
+      ],
+      "returncode": 0,
+      "stdout": "usage: P39-natural-complete926.py [-h] --pid PID --start-ticks START_TICKS\n                                  --guardian GUARDIAN --label LABEL\n\nOne ordinary first-wave attempt with prechecked context and fast child\npolling.\n\noptions:\n  -h, --help            show this help message and exit\n  --pid PID\n  --start-ticks START_TICKS\n  --guardian GUARDIAN\n  --label LABEL\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "/run/private/P39-source-complete927.py",
+        "--help"
+      ],
+      "returncode": 0,
+      "stdout": "usage: P39-source-complete927.py [-h] --pid PID --start-ticks START_TICKS\n                                 --guardian GUARDIAN --label LABEL\n                                 --natural-result NATURAL_RESULT\n                                 --firing-review FIRING_REVIEW\n\nPrepared Source104/null/104 comparison after an actual same-lifetime emitter\nwitness.\n\noptions:\n  -h, --help            show this help message and exit\n  --pid PID\n  --start-ticks START_TICKS\n  --guardian GUARDIAN\n  --label LABEL\n  --natural-result NATURAL_RESULT\n  --firing-review FIRING_REVIEW\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/audio-tools/usr/bin/pactl",
+        "info"
+      ],
+      "returncode": 0,
+      "stdout": "Server String: unix:/out/runtime1023/native\nLibrary Protocol Version: 35\nServer Protocol Version: 35\nIs Local: yes\nClient Index: 0\nTile Size: 65472\nUser Name: root\nHost Name: 53ebfde1f3aa\nServer Name: pulseaudio\nServer Version: 15.99.1\nDefault Sample Specification: s16le 2ch 44100Hz\nDefault Channel Map: front-left,front-right\nDefault Sink: d1_source\nDefault Source: d1_source.monitor\nCookie: 3da3:b27f\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/audio-tools/usr/bin/paplay",
+        "--device=d1_source",
+        "/audio-canary/tone1020.wav"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ffprobe",
+        "-v",
+        "error",
+        "-show_streams",
+        "-of",
+        "json",
+        "/run/evidence/client001/CPU-record1023/CPU-exact-recorder.mkv"
+      ],
+      "returncode": 0,
+      "stdout": "{\n    \"streams\": [\n        {\n            \"index\": 0,\n            \"codec_name\": \"h264\",\n            \"codec_long_name\": \"H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10\",\n            \"profile\": \"Constrained Baseline\",\n            \"codec_type\": \"video\",\n            \"codec_tag_string\": \"[0][0][0][0]\",\n            \"codec_tag\": \"0x0000\",\n            \"mime_codec_string\": \"avc1.42c01f\",\n            \"width\": 1280,\n            \"height\": 720,\n            \"coded_width\": 1280,\n            \"coded_height\": 720,\n            \"has_b_frames\": 0,\n            \"pix_fmt\": \"yuv420p\",\n            \"level\": 31,\n            \"color_range\": \"tv\",\n            \"chroma_location\": \"left\",\n            \"field_order\": \"progressive\",\n            \"is_avc\": \"true\",\n            \"nal_length_size\": \"4\",\n            \"r_frame_rate\": \"10/1\",\n            \"avg_frame_rate\": \"10/1\",\n            \"time_base\": \"1/1000\",\n            \"start_pts\": 0,\n            \"start_time\": \"0.000000\",\n            \"bits_per_raw_sample\": \"8\",\n            \"extradata_size\": 37,\n            \"disposition\": {\n                \"default\": 0,\n                \"dub\": 0,\n                \"original\": 0,\n                \"comment\": 0,\n                \"lyrics\": 0,\n                \"karaoke\": 0,\n                \"forced\": 0,\n                \"hearing_impaired\": 0,\n                \"visual_impaired\": 0,\n                \"clean_effects\": 0,\n                \"attached_pic\": 0,\n                \"timed_thumbnails\": 0,\n                \"non_diegetic\": 0,\n                \"captions\": 0,\n                \"descriptions\": 0,\n                \"metadata\": 0,\n                \"dependent\": 0,\n                \"still_image\": 0,\n                \"multilayer\": 0\n            },\n            \"tags\": {\n                \"ENCODER\": \"Lavc62.28.100 libx264\",\n                \"DURATION\": \"00:00:06.600000000\"\n            }\n        },\n        {\n            \"index\": 1,\n            \"codec_name\": \"pcm_s16le\",\n            \"codec_long_name\": \"PCM signed 16-bit little-endian\",\n            \"codec_type\": \"audio\",\n            \"codec_tag_string\": \"[0][0][0][0]\",\n            \"codec_tag\": \"0x0000\",\n            \"sample_fmt\": \"s16\",\n            \"sample_rate\": \"48000\",\n            \"channels\": 2,\n            \"bits_per_sample\": 16,\n            \"initial_padding\": 0,\n            \"r_frame_rate\": \"0/0\",\n            \"avg_frame_rate\": \"0/0\",\n            \"time_base\": \"1/1000\",\n            \"start_pts\": 0,\n            \"start_time\": \"0.000000\",\n            \"bit_rate\": \"1536000\",\n            \"disposition\": {\n                \"default\": 0,\n                \"dub\": 0,\n                \"original\": 0,\n                \"comment\": 0,\n                \"lyrics\": 0,\n                \"karaoke\": 0,\n                \"forced\": 0,\n                \"hearing_impaired\": 0,\n                \"visual_impaired\": 0,\n                \"clean_effects\": 0,\n                \"attached_pic\": 0,\n                \"timed_thumbnails\": 0,\n                \"non_diegetic\": 0,\n                \"captions\": 0,\n                \"descriptions\": 0,\n                \"metadata\": 0,\n                \"dependent\": 0,\n                \"still_image\": 0,\n                \"multilayer\": 0\n            },\n            \"tags\": {\n                \"ENCODER\": \"Lavc62.28.100 pcm_s16le\",\n                \"DURATION\": \"00:00:05.418000000\"\n            }\n        }\n    ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ffmpeg",
+        "-v",
+        "error",
+        "-i",
+        "/run/evidence/client001/CPU-record1023/CPU-exact-recorder.mkv",
+        "-map",
+        "0:a:0",
+        "-f",
+        "s16le",
+        "/out/ffmpeg-capture1023.s16le"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "reader_control_count": 14,
+  "constructor_and_current_override": "PASS; no observe/request/PINE call",
+  "status": "PASS_CPU_compatibility_only",
+  "rate": 48000,
+  "channels": 2,
+  "known_tone_Hz": 440,
+  "observed_Hz": 440.0038551739647,
+  "actual_recorder_API": "P39-source-block800.Block.record",
+  "scope": "No guest calls/writes, sensor request, RPCS3/native process, Cubeb input or Source/audio-effect qualification. Exact read guards and whole20s future window remain unchanged.",
+  "finished_unix": 1793599524.3453455
+}

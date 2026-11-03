@@ -1,0 +1,23 @@
+{
+  "dated_addendum_utc": "2026-10-27T13:55:26.505463+00:00",
+  "supersedes": "observer-stage-manifest.json is the chronological pre-XQueryKeymap stage. Its two offline tests remain valid; this addendum binds the subsequently approved read-only physical-key guard to the actual recovery run.",
+  "actual_files": [
+    {
+      "path": "observe_start_pulse.py",
+      "sha256": "6c72dbc5da09076179a836e0641d7ba5ea21a208717b29fa1ea2b1086335f8a4"
+    },
+    {
+      "path": "test_observe_start_pulse.py",
+      "sha256": "c5b1f26bb4e09c92ba60c08bcd3170074e5162cfd9c013880b64290a9eac387a"
+    }
+  ],
+  "runtime_evidence": "recovery-002-observer-result.json; immutable NAS trial-006/material-requirement-002/case/{observe_start_pulse.py,pre-pulse-keyboard.json,start-pad-readbacks.jsonl,observer-tests-final.log}",
+  "actual_overlay_masks": [
+    0,
+    16,
+    0
+  ],
+  "physical_pressed_keys_before_pulse": [],
+  "result": "Character remains visibly open after the standard configured 0.08-second Start pulse and five-second wait.",
+  "scope": "Combined fresh-client/mouse-warning/short-pulse recovery. No duration-only cause, guest-edge trace, emulator or common-helper modification is claimed."
+}

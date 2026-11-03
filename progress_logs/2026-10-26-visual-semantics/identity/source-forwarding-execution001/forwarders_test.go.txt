@@ -1,0 +1,281 @@
+// Offline evidence helper. Install only in an isolated exact production copy
+// as v2/internal/bap/visual_identity_forwarders001_test.go.
+package bap
+
+import (
+	"context"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/identity"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+func visualIdentityCheck(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func visualIdentityWrite(t *testing.T, path string, value any) {
+	t.Helper()
+	raw, err := json.MarshalIndent(value, "", "  ")
+	visualIdentityCheck(t, err)
+	visualIdentityCheck(t, os.WriteFile(path, append(raw, '\n'), 0600))
+}
+
+type visualIdentityResources struct {
+	RosterHex   string `json:"rosterHex"`
+	AccountHex  string `json:"accountHex"`
+	SelectedHex string `json:"selectedHex"`
+	SessionHex  string `json:"sessionHex"`
+}
+
+func visualIdentityProject(t *testing.T, store *db.Store, character db.Character) visualIdentityResources {
+	t.Helper()
+	ctx := context.Background()
+	account, err := store.CurrentAccount(ctx)
+	visualIdentityCheck(t, err)
+	items, err := store.ListItems(ctx)
+	visualIdentityCheck(t, err)
+	roster, err := BuildCharacterRoster(account, []db.Character{character}, 1, items...)
+	visualIdentityCheck(t, err)
+	accountWire, err := BuildAccountInvestmentResources(ctx, store, account, 0, 1)
+	visualIdentityCheck(t, err)
+	selected, err := BuildCharacterInvestmentResources(ctx, store, character.ID, 1, false)
+	visualIdentityCheck(t, err)
+	selectedList, err := ParseResourceListPayload(selected)
+	visualIdentityCheck(t, err)
+	characterKey, err := parseHexUint64(character.RuntimeKeyHex)
+	visualIdentityCheck(t, err)
+	selectedRows := 0
+	for _, parent := range selectedList.Parents {
+		for _, child := range parent.Children {
+			if parent.Type == ResourceParentInvestment && child.Token == BAP7BTokenSelectedActivity && child.Key == characterKey {
+				selectedRows++
+			}
+		}
+	}
+	if selectedRows != 1 {
+		t.Fatal("actual selected builder must publish exactly the requested character row")
+	}
+	session, err := BuildCharacterSessionResources(ctx, store, character.ID,
+		CharacterSessionState{ActivityIndex: -1})
+	visualIdentityCheck(t, err)
+	sessionWire, err := session.MarshalPayload()
+	visualIdentityCheck(t, err)
+	return visualIdentityResources{hex.EncodeToString(roster), hex.EncodeToString(accountWire),
+		hex.EncodeToString(selected), hex.EncodeToString(sessionWire)}
+}
+
+func visualIdentityCustomization(t *testing.T, helmet bool) map[string]any {
+	t.Helper()
+	out := map[string]any{
+		"hairIndex": 1, "featureIndex": 0, "decalIndex": 0,
+		"personality": uint32(0x811c9dc5), "wearHelmet": helmet,
+	}
+	for _, field := range []struct {
+		name  string
+		index int
+		face  bool
+	}{
+		{"face", 584, true}, {"skinColor", 2349, false},
+		{"lipColor", 2367, false}, {"eyeColor", 2187, false},
+		{"hairColor", 2412, false}, {"featureColor", 2385, false},
+		{"decalColor", 2322, false},
+	} {
+		hash, ok := investment.CustomizationHash(field.index, field.face)
+		if !ok {
+			t.Fatalf("registered customization index unavailable: %s=%d", field.name, field.index)
+		}
+		out[field.name] = hash
+	}
+	return out
+}
+
+func TestVisualIdentityForwarders001(t *testing.T) {
+	ctx := context.Background()
+	output := os.Getenv("VISUAL_IDENTITY_FORWARDERS_OUTPUT")
+	if output == "" {
+		t.Fatal("explicit fresh output required")
+	}
+	visualIdentityCheck(t, os.Mkdir(output, 0700))
+	for _, input := range []struct {
+		name          string
+		level, power  int
+		customization bool
+		helm          bool
+	}{
+		{"import-base", 2, 8, false, false},
+		{"import-level17", 17, 8, false, false},
+		{"import-light42", 2, 42, false, false},
+		{"import-customization-off", 2, 8, true, false},
+		{"import-customization-on", 2, 8, true, true},
+	} {
+		directory := filepath.Join(output, input.name)
+		visualIdentityCheck(t, os.Mkdir(directory, 0700))
+		base := map[string]any{
+			"membershipId": "synthetic-source", "characterId": "synthetic-character",
+			"classType": 0, "raceHash": 0, "raceType": 0, "genderType": 0,
+			"powerLevel": input.power,
+		}
+		if input.customization {
+			base["customization"] = visualIdentityCustomization(t, input.helm)
+		}
+		definition, ok := investment.ProgressionByHash(investment.ProgressionCharacterLevel)
+		if !ok || len(definition.Steps) <= input.level {
+			t.Fatal("character level progression unavailable")
+		}
+		var baselineXP int64
+		for _, step := range definition.Steps[:input.level] {
+			baselineXP += step
+		}
+		rank, _, _ := definition.Rank(baselineXP)
+		if rank != input.level {
+			t.Fatal("authored XP baseline does not select the requested level")
+		}
+		provider := map[string]any{
+			"membershipType": 2, "membershipId": "synthetic-source",
+			"character": map[string]any{"characterLevel": input.level, "characterBase": base},
+			"progression": map[string]any{"levelProgression": map[string]any{
+				"progressionHash": investment.ProgressionCharacterLevel, "currentProgress": baselineXP,
+			}},
+		}
+		raw, err := json.Marshal(provider)
+		visualIdentityCheck(t, err)
+		var snapshot identity.Snapshot
+		visualIdentityCheck(t, json.Unmarshal(raw, &snapshot))
+		database := filepath.Join(directory, "source.sqlite")
+		root, err := db.Open(ctx, database, "none")
+		visualIdentityCheck(t, err)
+		account, err := root.ResolveRPCNAccount(ctx, "synthetic-issuer", "synthetic-user", "SourceFixture")
+		visualIdentityCheck(t, err)
+		store, err := root.WithAccount(ctx, account.ID)
+		visualIdentityCheck(t, err)
+		imported, err := store.ImportBungieCharacter(ctx, snapshot)
+		visualIdentityCheck(t, err)
+		before, err := store.Character(ctx, imported.CharacterID)
+		visualIdentityCheck(t, err)
+		visualIdentityCheck(t, root.Close())
+		root, err = db.Open(ctx, database, "none")
+		visualIdentityCheck(t, err)
+		store, err = root.WithAccount(ctx, account.ID)
+		visualIdentityCheck(t, err)
+		character, err := store.Character(ctx, imported.CharacterID)
+		visualIdentityCheck(t, err)
+		if character != before || character.Level != input.level {
+			t.Fatal("reopened character/level mismatch")
+		}
+		appearance, err := db.CharacterAppearance(character.AppearanceJSON)
+		visualIdentityCheck(t, err)
+		if input.customization && len(appearance) != 30 {
+			t.Fatal("complete customization did not materialize native appearance", imported.Warnings)
+		}
+		resources := visualIdentityProject(t, store, character)
+		visualIdentityWrite(t, filepath.Join(directory, "witness.json"), map[string]any{
+			"name": input.name, "providerJSON": json.RawMessage(raw), "imported": imported,
+			"stored": character, "reopenedEqual": character == before,
+			"nativeAppearanceHex":   hex.EncodeToString(appearance),
+			"exportedCustomization": db.CharacterCustomization(character), "resources": resources,
+			"inputLevel": input.level, "inputPowerLevel": input.power,
+			"finalStoredLightEqualsInputPowerLevel": character.Light == input.power,
+			"finalStoredPowerEqualsInputPowerLevel": character.Power == input.power,
+		})
+		visualIdentityCheck(t, root.Close())
+		t.Log(input.name, "stored level/light/power", character.Level, character.Light, character.Power)
+	}
+
+	for _, input := range []struct {
+		name string
+		mode uint8
+		hex  string
+	}{
+		{"seed-settings-off", investment.HelmetOffInNonCombat, "05402800000000"},
+		{"seed-settings-on", investment.HelmetAlwaysOn, "05403000000000"},
+	} {
+		directory := filepath.Join(output, input.name)
+		visualIdentityCheck(t, os.Mkdir(directory, 0700))
+		database := filepath.Join(directory, "source.sqlite")
+		root, err := db.Open(ctx, database, "tower-solo-gold")
+		visualIdentityCheck(t, err)
+		account, character, err := root.SelectedAccount(ctx)
+		visualIdentityCheck(t, err)
+		store, err := root.WithAccount(ctx, account.ID)
+		visualIdentityCheck(t, err)
+		before := visualIdentityProject(t, store, character)
+		sessionID := "offline-" + input.name
+		_, err = store.UpsertActivitySession(ctx, db.ActivitySessionInput{
+			ID: sessionID, AccountID: account.ID, CharacterID: character.ID,
+			Kind: "main", SelectedAccountTokenHex: account.ServiceTokenHex,
+			TowerPhase: "boot", NextAppSequence: 1,
+		})
+		visualIdentityCheck(t, err)
+		session := &Session{id: sessionID, role: "main", server: &Server{Store: store},
+			outbound: make(chan outboundBatch, 1), nextAppSequence: 1}
+		selectedWire, err := hex.DecodeString(before.SelectedHex)
+		visualIdentityCheck(t, err)
+		session.observeOutboundResourcePayload(ctx, selectedWire)
+		worldWire, err := hex.DecodeString(before.SessionHex)
+		visualIdentityCheck(t, err)
+		session.observeOutboundResourcePayload(ctx, worldWire)
+		accountDelta, err := hex.DecodeString(input.hex)
+		visualIdentityCheck(t, err)
+		fields, err := schemaFieldSpans(accountDelta, SchemaAccountInvestment)
+		visualIdentityCheck(t, err)
+		var update SchemaBitWriter
+		copySchemaBits(&update, accountDelta, fields[5].Start+1, fields[5].End)
+		request := make([]byte, 2)
+		binary.BigEndian.PutUint16(request, GeneratedTokenSettingsWrite)
+		request = append(request, update.Bytes()...)
+		visualIdentityCheck(t, session.handleGenerated(ctx, Plaintext{Context: 9, Payload: request}))
+		var batch outboundBatch
+		select {
+		case batch = <-session.outbound:
+		case <-time.After(time.Second):
+			t.Fatal("settings did not emit its batch")
+		}
+		messages := make([]map[string]any, 0, len(batch.messages))
+		for _, message := range batch.messages {
+			messages = append(messages, map[string]any{
+				"messageID": message.msgID, "payloadHex": hex.EncodeToString(message.payload),
+			})
+		}
+		visualIdentityCheck(t, root.Close())
+		root, err = db.Open(ctx, database, "none")
+		visualIdentityCheck(t, err)
+		store, err = root.WithAccount(ctx, account.ID)
+		visualIdentityCheck(t, err)
+		character, err = store.Character(ctx, character.ID)
+		visualIdentityCheck(t, err)
+		appearance, err := db.CharacterAppearance(character.AppearanceJSON)
+		visualIdentityCheck(t, err)
+		if len(appearance) != 30 || appearance[29]>>6 != input.mode {
+			t.Fatal("reopened helmet preference did not reach appearance")
+		}
+		seed := investment.DemoInventory(false)
+		if db.CharacterGrimoireScore(character) != seed.GrimoireScore {
+			t.Fatal("actual demo Grimoire seed did not reach reopened character")
+		}
+		preferences, err := store.AccountPreferences(ctx)
+		visualIdentityCheck(t, err)
+		after := visualIdentityProject(t, store, character)
+		visualIdentityWrite(t, filepath.Join(directory, "witness.json"), map[string]any{
+			"name": input.name, "requestHex": hex.EncodeToString(request),
+			"generatedToken": GeneratedTokenSettingsWrite, "modeConstant": input.mode,
+			"retailAccountDeltaHex": input.hex, "outboundMessages": messages,
+			"stored": character, "preferencesHex": hex.EncodeToString(preferences),
+			"nativeAppearanceHex": hex.EncodeToString(appearance), "before": before, "resources": after,
+			"actualDemoGrimoireScore": seed.GrimoireScore,
+			"reopenedGrimoireScore":   db.CharacterGrimoireScore(character),
+		})
+		visualIdentityCheck(t, root.Close())
+		t.Log(input.name, "helmet mode", input.mode, "seed Grimoire", seed.GrimoireScore)
+	}
+}

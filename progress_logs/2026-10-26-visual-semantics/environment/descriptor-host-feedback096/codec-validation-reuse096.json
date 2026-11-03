@@ -1,0 +1,90 @@
+{
+  "log_sha256": "419385063ab0fa74b3509c09ab3bcbe79ce3ca4c102ef2a207fcdfdfaef5abae",
+  "events": [
+    {
+      "Time": "2026-11-02T05:28:29.606067102Z",
+      "Action": "run",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestServiceSelectDecodesDirectorIntent"
+    },
+    {
+      "Time": "2026-11-02T05:28:29.606208439Z",
+      "Action": "pass",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestServiceSelectDecodesDirectorIntent",
+      "Elapsed": 0
+    },
+    {
+      "Time": "2026-11-02T05:28:29.60622126Z",
+      "Action": "run",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestServiceLeaseRetainsOnlyPrimaryLaunchIntent"
+    },
+    {
+      "Time": "2026-11-02T05:28:29.647127621Z",
+      "Action": "pass",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestServiceLeaseRetainsOnlyPrimaryLaunchIntent",
+      "Elapsed": 0.04
+    },
+    {
+      "Time": "2026-11-02T05:28:29.647138411Z",
+      "Action": "run",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestServiceSelectHardwareCheckpoint"
+    },
+    {
+      "Time": "2026-11-02T05:28:29.647184784Z",
+      "Action": "pass",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestServiceSelectHardwareCheckpoint",
+      "Elapsed": 0
+    }
+  ],
+  "input_manifest_sha256": "b1ebed525da6634fa11191fb93d576d34e14969bdc600ba51105e8050d732338",
+  "scope": "Actual full071 parser/lease execution reused for exact shared ActivityDescriptor declarations. No new Go job.",
+  "prior_execution": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/full-execution071.json",
+  "prior_execution_sha256": "2ef9d5b4adf9bbf15f032bebcbc945830f6ea146f5071fa9657c62d5c8dacaa2",
+  "relevant_source": {
+    "v2/internal/bap/global_activity_state.go": {
+      "source071b_sha256": "37e91217ec96de0ff406a65d4e704729839a6365a16f6cadc987c90c38b6569a",
+      "current_sha256": "be699d45901c81691e41abbf035b4ab77530abd65772a137524436015d545646",
+      "relation": "Exact source after reversing only the known three-line AIAggression provenance comment; all descriptor code/declarations unchanged."
+    },
+    "v2/internal/bap/service_select_request.go": {
+      "source071b_sha256": "fabb6d7011040f55529835f02209f7d22092f15ddfdc01529ff217a85fee05bf",
+      "current_sha256": "fabb6d7011040f55529835f02209f7d22092f15ddfdc01529ff217a85fee05bf",
+      "relation": "byte-equal"
+    },
+    "v2/internal/bap/service_select_request_test.go": {
+      "source071b_sha256": "bb68107d5c65f36458095fba65cede779dcb08c3824ebc7bf818a3bb02b157f9",
+      "current_sha256": "bb68107d5c65f36458095fba65cede779dcb08c3824ebc7bf818a3bb02b157f9",
+      "relation": "byte-equal"
+    },
+    "v2/internal/bap/activity_service_lease.go": {
+      "source071b_sha256": "66624919c252a963262ac2f2c8a5cdf3119dd7f39bf41e83d0c567bb5d115159",
+      "current_sha256": "66624919c252a963262ac2f2c8a5cdf3119dd7f39bf41e83d0c567bb5d115159",
+      "relation": "byte-equal"
+    },
+    "v2/internal/bap/schema_bits.go": {
+      "source071b_sha256": "941440348e056ad51de8bc68da6c2714f806ea657274e0e7aaeccc9de9c1e53d",
+      "current_sha256": "941440348e056ad51de8bc68da6c2714f806ea657274e0e7aaeccc9de9c1e53d",
+      "relation": "byte-equal"
+    },
+    "v2/internal/bap/bubble.go": {
+      "source071b_sha256": "82824bbc2ca65e84de590dea568463bd2bbf1e66a2ed2da5249ca95fc5979081",
+      "current_sha256": "82824bbc2ca65e84de590dea568463bd2bbf1e66a2ed2da5249ca95fc5979081",
+      "relation": "byte-equal"
+    },
+    "v2/internal/bap/testdata/service_select_host_prefix.json": {
+      "source071b_sha256": "21b996c28b4ceade3e7da35b5519a93be50d7075cbbd300727324dd70cca898f",
+      "current_sha256": "21b996c28b4ceade3e7da35b5519a93be50d7075cbbd300727324dd70cca898f",
+      "relation": "byte-equal"
+    }
+  },
+  "limits": [
+    "No full current-tree suite or blanket historical binary equivalence is claimed.",
+    "The tests check captured empty identifier/hash values, checkpoint choices, malformed extents and lease identity retention. They do not exercise nonempty identifier resolution or a native hash algorithm.",
+    "The hardware test prefix is byte-matched against the complete original request by decode096, using pristine native descriptor decoding independently of the Go codec."
+  ]
+}

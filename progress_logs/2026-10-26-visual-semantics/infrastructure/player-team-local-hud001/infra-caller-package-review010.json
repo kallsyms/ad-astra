@@ -1,0 +1,68 @@
+{
+  "id": "local-player-Team-caller-package-independent-review010",
+  "reviewed_unix": 1793529222.940295,
+  "verdict": "PASS for guarded trial readiness; no native or visual acceptance",
+  "case": "presentation::PlayerSensorState.Team",
+  "source_id": "sym_d74058205844689aad102bdb",
+  "source_digest": "ee1e155f86a0f1f88174814e16acc925e617add55884704f09080c3399d9633a",
+  "binary_sha256": "84b75bea1dc83c4b5202b7507ed2d06c3d619d665879942630d9e624ed8ed1a0",
+  "inputs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/player-team-local-hud001/identity-source-independent-review004.json",
+      "sha256": "d0616104d25d269c5bdb53397702db66c36e8f24b96e47acba3ca04646884f2b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/player-team-local-hud001/run_local_team010.py",
+      "sha256": "4843f63d751bb8cd7b9d4d844fe08969bb932a03bc2231b3c07dbeae0a2fad96"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/player-team-local-hud001/test_local_team010.py",
+      "sha256": "2740bd81c2385b811d07b6a1f5aaf6add4276dd5f81469b8d1235c295e7517ce"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/player-team-local-hud001/read_admission010.py",
+      "sha256": "132dd62584d3eb676f262fbd4782ef6fae8e3186d391a7e9766707c66e763a4c"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/player-team-local-hud001/helper-derivation010.json",
+      "sha256": "5f0aeb62d99d27b4e0704cb8a75f965a7fb42cbccfa1b92106a1cb04ecc3ab6c"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/player-team-local-hud001/caller-package010.json",
+      "sha256": "f4f2f9d564f2f825d35a85b9f72aa73632b53df845ee4438c284b92dc07b65df"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/player-team-local-hud001/runtime-package010.json",
+      "sha256": "11fbded355cee5fa70258c71a97ea0beb33dda63b508d026d232b45cca9333d8"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/player-team-local-hud001/package-canary013.json",
+      "sha256": "a9a8b4fbd427ed9da59744c445cfccbaa59f5fe925b53cc1e1eccb779694059c"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/player-team-local-hud001/infra-package-verification010.json",
+      "sha256": "66f178352c69f7554b7dc8d19c820f42b0e7a6864fcb602811802a03ddd282f9"
+    }
+  ],
+  "independent_review": [
+    "Fresh native Team16 predecessor before A and B, Team17 before A2; exact normalized whole controls and adjacent clock checks before each sole request.",
+    "Sparse atomic requests use exact source/binary/request echo pairing, five-second queued deadline and eight-second receipt grace; pending/refused/uncertain delivery prevents further cases including A2.",
+    "Whole player metadata, full handles, provider bindings, allocations, F16, scoreboard Entry.Team16 and all other returned fields stay exact. Only F12 cache byte0x45, explicit local Team scalar, four F15 clock tick bytes and separately asserted HUD message/perspective vary.",
+    "Standard native stop and exact CID/image/trial-label/root/StartedAt container teardown on compare success or failure and bootstrap failure, including pad-clear failure; PID0 closure is required. No scoreboard restore exists; fixed Entry.Team16 is disclosed setup until teardown.",
+    "All46 staged package pins, binary/canonical ELF/DB hashes, DB integrity and foreign keys, exact retained account/character keys, CIDs/images/labels, namespace234 and selected read-only mounts independently matched actual7950 state; both final containers created/PID0.",
+    "Admission helper reads the exact server stdout010.log redirection. C03/S01 decoding remains complete; the retained C15 parser qualifies only the Current tuple with unparsed tail explicitly disclosed."
+  ],
+  "validation_attribution": {
+    "owner_actual_image_canary": "Nine caller controls passed on the actual client image, plus reader/caller CLI, server serve-h, host decoder imports, shell syntax and package pins. Results read and reviewed; no duplicate Go suite/build performed by infrastructure.",
+    "fixture_basis": "Original P17 A native snapshot plus explicitly modeled Team17/HUD changes for offline controls; no modeled data is claimed as a new native observation.",
+    "new_remote_verification": "infra-package-verification010.json uses only file hashes, read-only SQLite and docker inspect; zero runtime/UI controls."
+  },
+  "limits": [
+    "One fixed Entry.Team16 setup and local Player.Team16/17/16 only, synthetic ordinary cold-entry Anomaly128/Salvage96.",
+    "Prior Tower remote0/1/0 inconclusive scope and independent scoreboard Entry.Team root331 remain separate.",
+    "Actual normal bootstrap/admission, byte alias, notification-driven HUD text and final A2 restoration still require execution; no outcome/coverage/master changes."
+  ],
+  "sole_controller": "/root/visual_identity_completion",
+  "infrastructure_runtime_or_UI_controls": 0,
+  "shared_source_or_inventory_edits": 0
+}

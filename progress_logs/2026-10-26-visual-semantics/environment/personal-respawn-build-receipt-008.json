@@ -1,0 +1,147 @@
+{
+  "status": "PASS",
+  "source": "/tmp/d1-visual-semantics-20261026/environment-personal-respawn-source",
+  "gomaxprocs": 2,
+  "package_parallelism": 2,
+  "prior_failed_receipt": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/personal-respawn-build-008/receipt.json",
+  "prior_receipt_sha256": "5414a62d48bd309a96e8c0df9382928a20e944322e685e58c9b0cda5cf054af5",
+  "unchanged_code_delta": [
+    {
+      "source": "personal-respawn-key-008.go.txt",
+      "target": "v2/internal/bap/environment_personal_respawn.go",
+      "before_sha256": null,
+      "sha256": "401cf788f8d9a77f42c3475938ff0e6a7b87699038858636c5aca897b9564cf4"
+    },
+    {
+      "source": "personal-respawn-key-008-test.go.txt",
+      "target": "v2/internal/bap/environment_personal_respawn_test.go",
+      "before_sha256": null,
+      "sha256": "3eb781786b1a4993e99af1fe52254a8abc25c3bb76166e7494b9261694674e00"
+    },
+    {
+      "source": "personal-respawn-probe-fixture-008.go.txt",
+      "target": "v2/internal/bap/visual_semantics_probe_fixture.go",
+      "before_sha256": "7b0941fdb1082445e6d1d60b31ede1a68bb38678c0cf020f5968b5ffb034a6cc",
+      "sha256": "886f0a4ebdfe3e899ac02151d10afb2b6dd1c2d6f72223d9dffa355794945e42"
+    }
+  ],
+  "reuse_passed_steps": [
+    {
+      "name": "focused-checks",
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-json",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^TestEnvironmentPersonalRespawn",
+        "-count=1"
+      ],
+      "exit": 0,
+      "start_unix": 1793203864.1880083,
+      "end_unix": 1793203910.7143211,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/personal-respawn-build-008/focused-checks.jsonl",
+      "log_sha256": "9b4c4abe3746ece27ec7d74754791aee1fbaf7da6c029dc9839a05b59124a7b3"
+    },
+    {
+      "name": "pristine-native",
+      "argv": [
+        "python3",
+        "/tmp/d1-visual-semantics-20261026/personal-respawn-review-008/personal-respawn-pristine-008.py",
+        "--log",
+        "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/personal-respawn-build-008/focused-checks.jsonl",
+        "--output",
+        "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/personal-respawn-build-008/pristine-native-proof.json"
+      ],
+      "exit": 0,
+      "start_unix": 1793203910.8531623,
+      "end_unix": 1793203911.6315053,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/personal-respawn-build-008/pristine-native.jsonl",
+      "log_sha256": "22a7abf760472f61bd4f2281235c83ca6658bd9672abd3fb5a84c38b1e7cfc73"
+    }
+  ],
+  "existing_passed_before": [
+    "TestActivityGlobalsUseInvestmentHistoryTruthAndOverlayPrecedence",
+    "TestActivityGlobalsFollowAdmittedCharacterInsteadOfCurrentSelection",
+    "TestEnvironmentTrialWorldTimeSingleFieldControl",
+    "TestEnvironmentTrialWorldTimeRepeatedSerializationIsIdempotent",
+    "TestEnvironmentTrialWorldTimeRejectsSceneDrift",
+    "TestEnvironmentTrialWorldTimeRejectsNonClockDrift",
+    "TestEnvironmentTrialWorldTimeRejectsUnexpectedTimestamp",
+    "TestEnvironmentTrialWorldTimeDoesNotTouchAnotherStream",
+    "TestEnvironmentTrialWorldTimeRejectsUnknownFixtureField",
+    "TestEnvironmentTrialWorldTimeRealSelectedBatchWriter/same-admission",
+    "TestEnvironmentTrialWorldTimeRealSelectedBatchWriter/changed-current",
+    "TestEnvironmentTrialWorldTimeRealSelectedBatchWriter",
+    "TestGlobalActivityVariablesAndWorldRoleAreIndependent",
+    "TestSelectedAccountPublicationFreezesCoalescesAndCommitsOwnedWrites",
+    "TestSelectedAccountPublicationTimerAndRetirement",
+    "TestSelectedAccountPublicationFailedTimerWriteClosesTransport",
+    "TestVisualProbePatchChangesOnlyRequestedField",
+    "TestVisualProbePatchRejectsUnknownOrUnqualifiedParent",
+    "TestVisualProbeTypedCodecRetainsObjectiveAliasesAndRejectsInvalidPhase",
+    "TestVisualProbeJSONRejectsTrailingRequest",
+    "TestVisualProbeCannotPublishWithoutQualifiedAdmission",
+    "TestVisualProbeWriterRefusesChangedCurrentOrAdmission/admission",
+    "TestVisualProbeWriterRefusesChangedCurrentOrAdmission/occurrence",
+    "TestVisualProbeWriterRefusesChangedCurrentOrAdmission/withdrawal",
+    "TestVisualProbeWriterRefusesChangedCurrentOrAdmission/handoff",
+    "TestVisualProbeWriterRefusesChangedCurrentOrAdmission/current",
+    "TestVisualProbeWriterRefusesChangedCurrentOrAdmission/epoch",
+    "TestVisualProbeWriterRefusesChangedCurrentOrAdmission"
+  ],
+  "added_nonserving_test_fixture": {
+    "path": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+    "bytes": 18412247,
+    "sha256": "f2c98a8cb8e38ae4b87e1236e587d40cf514a71d3223fce2994ede1d78e52099",
+    "tracked_git_blob": "aa4701f4658a8a28e0220ed0c71ceb66be331e4f"
+  },
+  "source_before_sha256": "e095c0ff9094be97c58bdff69c8364293960aca6e291f89fb8a48c8e886b3a51",
+  "steps": [
+    {
+      "name": "unchanged-restoration-test",
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-json",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^TestRestorationLocalInitializationPreservesOwnershipAndGlobals$",
+        "-count=1"
+      ],
+      "exit": 0,
+      "start_unix": 1793204087.1702137,
+      "end_unix": 1793204091.538158,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/personal-respawn-build-008-002/unchanged-restoration-test.jsonl",
+      "log_sha256": "faeb45c646fdd10106ed681d5939cfd103502b46425e028cbadebda81463cf0b"
+    },
+    {
+      "name": "build",
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/home/nickgregory/d1-visual-semantics-20261026/environment/bin/d1-v2-server-environment-personal-respawn008",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit": 0,
+      "start_unix": 1793204091.587423,
+      "end_unix": 1793204107.669979,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/personal-respawn-build-008-002/build.jsonl",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_files": 3502,
+  "source_after_sha256": "e095c0ff9094be97c58bdff69c8364293960aca6e291f89fb8a48c8e886b3a51",
+  "binary": "/home/nickgregory/d1-visual-semantics-20261026/environment/bin/d1-v2-server-environment-personal-respawn008",
+  "binary_bytes": 162643378,
+  "binary_sha256": "3a1a1170ad1eb71df70f9c67c42ea1f491e4b9d969007bbb398802837fd948b1",
+  "native_proof": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/personal-respawn-build-008/pristine-native-proof.json",
+  "native_proof_sha256": "dd6352f000faa383035144ce0c46b75fc7973f398f6fab74645b1b876864d2a9"
+}

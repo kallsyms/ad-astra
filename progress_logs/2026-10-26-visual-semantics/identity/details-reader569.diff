@@ -1,0 +1,33 @@
+--- read_details484.py
++++ read_details569.py
+@@ -10,6 +10,7 @@
+ 
+ import read_received_compact022 as cache
+ 
++SOURCE_SHA256 = "25ccb8a90c81954ffd055f1b141cd190a2fc83d596327fea24cd5cbbfaa0cbab"
+ cache.MAX_READ_BYTES = 32768
+ 
+ 
+@@ -69,6 +70,12 @@
+         if (reader.many(value["key_locations"]) != value["keys"] or
+                 reader.many([("read32", descriptor + index) for index in range(0, 16, 4)]) != value["descriptor_words"]):
+             raise RuntimeError("details descriptor/key array changed during read")
++    for value in (link, details):
++        current = b"".join(struct.pack(">I", word) for word in reader.many([
++            ("read32", value["address"] + offset)
++            for offset in range(0, len(bytes.fromhex(value["raw_hex"])), 4)]))
++        if current.hex() != value["raw_hex"]:
++            raise RuntimeError("details link target/member payload changed after dynamic reads")
+     if reader.word(0x01AD5FA4) != manager:
+         raise RuntimeError("details manager changed during read")
+     return dict(manager=manager, account_key=f"{account:016x}", target_key=f"{target:016x}",
+@@ -101,7 +108,8 @@
+     args = parser.parse_args()
+     assert args.pid > 0 and args.start_ticks > 0 and 0 < args.account_key < 1 << 64 and 0 < args.target_key < 1 << 64
+     raw = args.source.read_bytes()
+-    assert hashlib.sha256(raw).hexdigest() == args.source_sha256
++    assert args.source_sha256 == SOURCE_SHA256
++    assert hashlib.sha256(raw).hexdigest() == SOURCE_SHA256
+     source = json.loads(raw)
+     assert source["id"] == "P27-kind6-provider031"
+     with args.output.open("x") as output:

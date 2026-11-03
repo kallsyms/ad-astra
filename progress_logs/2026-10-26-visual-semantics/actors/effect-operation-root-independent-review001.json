@@ -1,0 +1,58 @@
+{
+  "reviewer": "root",
+  "lane": "actors",
+  "review_id": "root-actors-effect-operation001",
+  "case_ids": [
+    "actors::go.bap.PlayerEffectFilterPredicate.Operation"
+  ],
+  "covered_source_ids": [
+    "sym_f722c4cd8d543881bbb1a171"
+  ],
+  "status": "verified-causal",
+  "acceptance_scope": "With Identifier e40065e2 and the original Player/Volume prefix held, the appended Effect predicate Operation Include0\u2192Exclude1\u2192Include0 retains/removes/restores the owned Shielded label. This verifies this predicate field in the qualified Crota Abyss recipient, not generic operations or damage immunity.",
+  "independent_review": [
+    "Root viewed and rehashed all three selected original PNGs: Shielded is present, absent, then restored. NPC/radar/tutorial and rendering artifacts differ and are excluded.",
+    "Equipment independently decoded all11 original F33 target records from the complete trace and joined setup2512/control2582/Exclude2602/restore2619/cleanup2636 to acknowledgements. Measured199bit bodies differ solely at Operation bits165/166; Identifier and prefix hold, C equals A, and cleanup restores the132bit original. No sensed-presence bit or F12/F24 republication occurs.",
+    "Equipment independently checked40 unique original native sets and50 post-baseline pose brackets: fresh owner1157333327/process138/start477296868, complete query and independent sources, held cache and pose. Prior case001 has no private publication and is preserved as setup-only; its idle exit precedes a fresh guardian.",
+    "Reviewed stopped/restored closure, immutable380c source, and disclosed synthetic access/checkpoint fixture. No combat, completion, reward or earned checkpoint claim."
+  ],
+  "not_claimed": [
+    "No shared Operation enum, other predicate types, Identifier, count, wildcard, damage immunity, effect activation or multiplayer promotion.",
+    "No rendering artifact diagnosis or claim that persistent74692c52 is unrelated to Shielded.",
+    "No whole-message/whole-runtimeDB equality; ordinary bookkeeping and scene activity are outside the held target contract."
+  ],
+  "evidence": [
+    "actors/effect-operation-root-independent-review001.json",
+    "equipment/effect-operation-original-independent-review001.json",
+    "actors/effect-operation-result001.json"
+  ],
+  "date": "2026-10-28",
+  "root_ledger_row": 231,
+  "selected_originals": [
+    {
+      "label": "A-Include-control",
+      "image": "probe/effect-operation001/case002/A-Include-control/original-01.png",
+      "image_sha256": "5c38838046509201a6d5330d751a45ca1819cfef2ef757ef80a9d32f81b1fd30",
+      "brackets": "probe/effect-operation001/case002/A-Include-control/brackets-01.json",
+      "brackets_sha256": "f0c4749ecf674461888b1233b04e230edd3e3806522691e13f2eb9e2e3eb9843"
+    },
+    {
+      "label": "B-Exclude",
+      "image": "probe/effect-operation001/case002/B-Exclude/original-01.png",
+      "image_sha256": "54a296cb559a976e9eca4611b2dda63d09951c90e6fa10cce0caac9d789bb15c",
+      "brackets": "probe/effect-operation001/case002/B-Exclude/brackets-01.json",
+      "brackets_sha256": "b7e8211645e1657f3b5930454ca302ea6948483a398997a6191d33a2f50a5c72"
+    },
+    {
+      "label": "C-Include-restored",
+      "image": "probe/effect-operation001/case002/C-Include-restored/original-01.png",
+      "image_sha256": "ed6a4d61f281818e3fc968afef770ca88e434516e4190792fc144177534bf2fc",
+      "brackets": "probe/effect-operation001/case002/C-Include-restored/brackets-01.json",
+      "brackets_sha256": "bb5a094ed72fae811d90fe474001415b5f05165c8ef6fee134511170ddf5e277"
+    }
+  ],
+  "trace_sha256": "b34ac26bdc22cd90289081a7d6070467f320fe6cb2bc9561666138a528017603",
+  "private_binary_sha256": "70ca6be4da32cfc49c4ad2b8943eb752009d677d76a6cdb80335c83d9864ee4c",
+  "result_sha256": "9bb298762252f3a07ac1f258ff75d1d6da9d10bec375053de2de5688035c372f",
+  "independent_receipt_sha256": "3932468233d9daa0c039421e7c5376465b0be5392d215a892809fed9a9f72a6c"
+}

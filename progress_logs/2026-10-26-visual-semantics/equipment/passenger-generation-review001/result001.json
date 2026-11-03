@@ -1,0 +1,67 @@
+{
+  "id": "equipment.passenger-generation.offline-review001",
+  "created_utc": "2026-10-31T04:18:00.575770+00:00",
+  "canonical_case": "actors::go.bap.ActorPassengerState.Generation",
+  "source_id": "sym_9d4a2e9809e00c3344428b7f",
+  "decision": "unresolved; source-only generation semantics, no new visual promotion or runtime readiness",
+  "prior_scope_preserved": "Root125 remains joint historical carrier/passenger allocation only. ActorSensorState.Generation, SquadSensorState.Generation and constructor/cache aliases are distinct.",
+  "source": {
+    "path": "v2/internal/bap/actor_sensor_state.go",
+    "current_line": 45,
+    "wire": "Unbiased31-bit uint32; passenger block is authority+8c0, Generation nested+44/authority+904.",
+    "authority_schema": "80800868",
+    "passenger_schema": "808007a9",
+    "passenger_root": "011ebfb8",
+    "generation_descriptor": {
+      "index": 1,
+      "type_id": 5,
+      "has_presence": false,
+      "nested_handle": 4294967295,
+      "aux0": 0,
+      "bit_width": 31,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 68,
+      "bit_or_hash": 68,
+      "tag": 0
+    },
+    "native": "00256788 compares authority+904 with actor runtime+138. Different generation arms active+13c and deferred stage+ a14 when actor eligibility permits. Equal generation with inactive+13c does not rearm; equal active generation can instead rearm on callback mismatch, so equality alone is not an unconditional no-op. 002587b0 clears active+13c. Deferred00256144 resolves listed squads and transport;00c962f0 copies the list and enters the carrier phase machine. Allocation additionally needs valid listed squads and a positive demand deficit.",
+    "existing_source": "captures/rpcs3/analysis/20260927-spawn-lifecycle/native-excerpts.json",
+    "ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8"
+  },
+  "retained_findings": {
+    "original_trace": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/server/spawn-stages-20260927-traces/decrypted_bap.jsonl",
+    "raw_trace_sha256": "e6cc2dc973678d4556eec0175970687c2ea2e22eb002584bb74e6287ac96681c",
+    "complete_command_receipt": "progress_logs/2026-10-26-visual-semantics/equipment/passenger-generation-review001/complete-command-lifecycle001.json",
+    "complete_command_sha256": "63754bd72d413f94a52c41692047bb5e25fc18aa829361134ef0a760ed9f1b99",
+    "record_count": 487,
+    "only_published_passenger_generation": [
+      1
+    ],
+    "first_drop": "Frame9295 changes the route;9296 adds squad14 and generation1 jointly with demand[3,1]. Native samples change generation0\u21921, phase3 then four members after0.724s on the same guarded carrier.",
+    "later_boundary": "Frame9333 changes command revision1\u21922/count7\u21925 and clears passenger squad list while keeping generation1. Later active0/phase0 retains four members; it is not completed-empty with a listed positive deficit.",
+    "second_drop": "Actor11 uses generation1 with different squads15/16 and demand. It is a different carrier, not a generation contrast.",
+    "identity_guards": "Retained watcher resolves full actor/entity/component/provider handles before and after each read and follows storage relocation separately. Same full first-carrier identity is retained through the selected samples; watcher stops at lifetime retirement. Historical guard is reused as evidence, not a current-session identity.",
+    "original_visible_evidence": [
+      "captures/rpcs3/analysis/20260927-spawn-stages/first-drop-ground-enemies.png",
+      "captures/rpcs3/analysis/20260927-spawn-stages/second-drop-ground-enemies.png"
+    ],
+    "visible_limit": "Existing pictures show attacking ground passengers after the joint sequence; they do not isolate rearm, every release animation or carrier route."
+  },
+  "minimal_future_contrast": {
+    "status": "Design only; not prepared or approved as runtime-ready. No elaborate empty-carrier fixture is being built.",
+    "prerequisite": "Same healthy warm carrier and valid nonempty squad list; first observe a completed empty generation g, then a stable positive demand deficit while g/runtime/active0 remain held. Any ordinary automatic population or identity/cursor/route drift refuses the comparison.",
+    "A": "Same-generation refresh with complete retained route, commands, cursor, squad list and demand held; observe no rearm and no new attached/released member.",
+    "B": "Change only passenger Generation g\u2192g+1, fresh within31-bit domain, with actor allocation generation and all other authority fields held. Read independent identities, active/stage/phase and new member allocations; require an actual visible attachment/release or rendered passenger consequence.",
+    "guards": "Exact character/activity/current/source key/schema, one carrier and listed squad, full actor/entity/component/provider ownership, complete native storage and source bytes, non-atomic before/after coherence, native-clock progress and sole controller. No generation rewind or cold guard bypass.",
+    "fixture_gap": "Generic private actor JSON cannot round-trip command interfaces. A dedicated typed generation patch of the already-retained actor state could preserve command unions/tail without reconstructing them, but it needs separate implementation and native empty-baseline qualification. It is not justified merely to repeat this historical witness.",
+    "cleanup": "Never restore an older generation. Any eventual lifetime cleanup must use ordinary monotonic/new-lifetime policy, not a rewind or copied actor identity."
+  },
+  "scope_actions": {
+    "runtime": 0,
+    "production_changes": 0,
+    "inventory_or_ledger_changes": 0,
+    "prior_Privacy252_files_changed": false
+  },
+  "next": "Choose a distinct ordinary inventory/menu field with a practical positive surface; do not promote this field from another cohort."
+}

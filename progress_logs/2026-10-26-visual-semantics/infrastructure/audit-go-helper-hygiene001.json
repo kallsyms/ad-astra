@@ -1,0 +1,434 @@
+{
+  "id": "audit-go-helper-hygiene001",
+  "created_utc": "2026-10-31T19:35:43.937675+00:00",
+  "authorization": "Root requested exact audit-created evidence-helper hygiene; no unrelated historical source cleanup.",
+  "renamed_byte_identically": [
+    {
+      "old": "progress_logs/2026-10-26-visual-semantics/equipment/categories001/prepare_categories001.go",
+      "new": "progress_logs/2026-10-26-visual-semantics/equipment/categories001/prepare_categories001.go.txt",
+      "sha256": "a570bb138e6e222af090203f99218dd2e18929eaace02187fd6a11119474ba7a",
+      "bytes": 3372,
+      "tracked_before": false
+    },
+    {
+      "old": "progress_logs/2026-10-26-visual-semantics/infrastructure/check_shared_tower_projections.go",
+      "new": "progress_logs/2026-10-26-visual-semantics/infrastructure/check_shared_tower_projections.go.txt",
+      "sha256": "f676d24093a2656ff487839b5feaf51127e52bf287b42fed2b285ee1bc082509",
+      "bytes": 4475,
+      "tracked_before": false
+    }
+  ],
+  "provenance": "Both progress_logs helpers were untracked files created in the current visual-semantics audit. There were no tracked progress_logs .go files.",
+  "current_references_updated": [
+    "progress_logs/2026-10-26-visual-semantics/resume-handoff-current.json",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/resume-handoff-current.json",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/shared-tower-preparation.md"
+  ],
+  "sealed_history": "Existing go-workspace-enumeration-blocker001.json and historical execution/source/one-time grants/root273 hashes are unchanged. A dated path note was appended to shared-tower-preparation.md. Executed remote v2 command paths and bytes are unchanged.",
+  "validation": {
+    "command": [
+      "go",
+      "list",
+      "-e",
+      "-f",
+      "{{if .Error}}{{.ImportPath}}|{{.Error.Pos}}|{{.Error.Err}}{{end}}",
+      "./..."
+    ],
+    "package_errors_before": 50,
+    "package_errors_after": 48,
+    "progress_logs_package_errors_before": 2,
+    "progress_logs_package_errors_after": 0,
+    "remaining_source_package_errors": [
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/ps3/analysis/20261012-chamber-night-initial-implementation/leaves/v2/internal/bap",
+        "position": "captures/ps3/analysis/20261012-chamber-night-initial-implementation/leaves/v2/internal/bap/chamber_night.go:7:2",
+        "source_file": "captures/ps3/analysis/20261012-chamber-night-initial-implementation/leaves/v2/internal/bap/chamber_night.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/ps3/analysis/20261012-chamber-night-shared-registration-credit/leaves/v2/cmd/d1-strike-quest-setup",
+        "position": "captures/ps3/analysis/20261012-chamber-night-shared-registration-credit/leaves/v2/cmd/d1-strike-quest-setup/main.go:13:2",
+        "source_file": "captures/ps3/analysis/20261012-chamber-night-shared-registration-credit/leaves/v2/cmd/d1-strike-quest-setup/main.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/db not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/ps3/analysis/20261012-the-dreadnaught-earned-passage-continuation/cold-ready-supersession",
+        "position": "captures/ps3/analysis/20261012-the-dreadnaught-earned-passage-continuation/cold-ready-supersession/earned_the_dreadnaught_restore.go:15:2",
+        "source_file": "captures/ps3/analysis/20261012-the-dreadnaught-earned-passage-continuation/cold-ready-supersession/earned_the_dreadnaught_restore.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/ps3/analysis/20261012-the-dreadnaught-earned-passage-continuation/cold-ready-supersession/final4",
+        "position": "captures/ps3/analysis/20261012-the-dreadnaught-earned-passage-continuation/cold-ready-supersession/final4/old-ready-behavior-helper.go:15:2",
+        "source_file": "captures/ps3/analysis/20261012-the-dreadnaught-earned-passage-continuation/cold-ready-supersession/final4/old-ready-behavior-helper.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/ps3/analysis/20261012-the-dreadnaught-earned-passage-continuation/cold-ready-supersession/final4/source/v2/internal/bap",
+        "position": "captures/ps3/analysis/20261012-the-dreadnaught-earned-passage-continuation/cold-ready-supersession/final4/source/v2/internal/bap/activity.go:12:2",
+        "source_file": "captures/ps3/analysis/20261012-the-dreadnaught-earned-passage-continuation/cold-ready-supersession/final4/source/v2/internal/bap/activity.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/ps3/analysis/20261013-a-kell-rising-initial-implementation/final9/owned-leaves/v2/internal/bap",
+        "position": "captures/ps3/analysis/20261013-a-kell-rising-initial-implementation/final9/owned-leaves/v2/internal/bap/a_kell_rising.go:7:2",
+        "source_file": "captures/ps3/analysis/20261013-a-kell-rising-initial-implementation/final9/owned-leaves/v2/internal/bap/a_kell_rising.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/ps3/analysis/20261013-a-kell-rising-initial-implementation/owned-leaves/v2/internal/bap",
+        "position": "captures/ps3/analysis/20261013-a-kell-rising-initial-implementation/owned-leaves/v2/internal/bap/a_kell_rising.go:7:2",
+        "source_file": "captures/ps3/analysis/20261013-a-kell-rising-initial-implementation/owned-leaves/v2/internal/bap/a_kell_rising.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/ps3/analysis/20261013-a-kell-rising-walker-terminal-implementation/owned-leaves/v2/internal/bap",
+        "position": "captures/ps3/analysis/20261013-a-kell-rising-walker-terminal-implementation/owned-leaves/v2/internal/bap/a_kell_rising.go:7:2",
+        "source_file": "captures/ps3/analysis/20261013-a-kell-rising-walker-terminal-implementation/owned-leaves/v2/internal/bap/a_kell_rising.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/ps3/analysis/20261013-a-key-awaits-cinematic-policy/source/v2/internal/bap",
+        "position": "captures/ps3/analysis/20261013-a-key-awaits-cinematic-policy/source/v2/internal/bap/a_key_awaits.go:6:2",
+        "source_file": "captures/ps3/analysis/20261013-a-key-awaits-cinematic-policy/source/v2/internal/bap/a_key_awaits.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/ps3/analysis/20261013-last-rites-abyss-lens-travel-source/payload/controls/old-go-travel",
+        "position": "captures/ps3/analysis/20261013-last-rites-abyss-lens-travel-source/payload/controls/old-go-travel/last_rites.go:7:2",
+        "source_file": "captures/ps3/analysis/20261013-last-rites-abyss-lens-travel-source/payload/controls/old-go-travel/last_rites.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/ps3/analysis/20261013-lost-light-crystal-intrinsic-eligibility/owner-two-leaf-supersession/after/v2/internal/bap",
+        "position": "captures/ps3/analysis/20261013-lost-light-crystal-intrinsic-eligibility/owner-two-leaf-supersession/after/v2/internal/bap/lost_to_light.go:8:2",
+        "source_file": "captures/ps3/analysis/20261013-lost-light-crystal-intrinsic-eligibility/owner-two-leaf-supersession/after/v2/internal/bap/lost_to_light.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/ps3/analysis/20261013-lost-light-crystal-intrinsic-eligibility/owner-two-leaf-supersession/before/v2/internal/bap",
+        "position": "captures/ps3/analysis/20261013-lost-light-crystal-intrinsic-eligibility/owner-two-leaf-supersession/before/v2/internal/bap/lost_to_light.go:8:2",
+        "source_file": "captures/ps3/analysis/20261013-lost-light-crystal-intrinsic-eligibility/owner-two-leaf-supersession/before/v2/internal/bap/lost_to_light.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/ps3/analysis/20261013-promethean-code-source/payload/source/v2/cmd/d1-strike-quest-setup",
+        "position": "captures/ps3/analysis/20261013-promethean-code-source/payload/source/v2/cmd/d1-strike-quest-setup/main.go:13:2",
+        "source_file": "captures/ps3/analysis/20261013-promethean-code-source/payload/source/v2/cmd/d1-strike-quest-setup/main.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/db not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/ps3/analysis/20261013-promethean-code-source/payload/source/v2/internal/bap",
+        "position": "captures/ps3/analysis/20261013-promethean-code-source/payload/source/v2/internal/bap/promethean_code.go:7:2",
+        "source_file": "captures/ps3/analysis/20261013-promethean-code-source/payload/source/v2/internal/bap/promethean_code.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/ps3/analysis/20261014-hero-return203-normal-composition/source/v2/internal/bap",
+        "position": "captures/ps3/analysis/20261014-hero-return203-normal-composition/source/v2/internal/bap/activity_definitions.go:3:8",
+        "source_file": "captures/ps3/analysis/20261014-hero-return203-normal-composition/source/v2/internal/bap/activity_definitions.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/ps3/analysis/20261014-queens-ransom-lift-power-correction/source",
+        "position": "captures/ps3/analysis/20261014-queens-ransom-lift-power-correction/source/queens_ransom.go:7:2",
+        "source_file": "captures/ps3/analysis/20261014-queens-ransom-lift-power-correction/source/queens_ransom.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/ps3/analysis/20261014-queens-ransom-timed-blocks-activation-owner/input",
+        "position": "captures/ps3/analysis/20261014-queens-ransom-timed-blocks-activation-owner/input/queens_ransom.before.go:7:2",
+        "source_file": "captures/ps3/analysis/20261014-queens-ransom-timed-blocks-activation-owner/input/queens_ransom.before.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261011-authored-trigger-occurrence-identity/metadata",
+        "position": "captures/rpcs3/analysis/20261011-authored-trigger-occurrence-identity/metadata/private-after-started-new-entry-test.go:18:2",
+        "source_file": "captures/rpcs3/analysis/20261011-authored-trigger-occurrence-identity/metadata/private-after-started-new-entry-test.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/db not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261011-last-array-finish-approach-composition/metadata/controls",
+        "position": "captures/rpcs3/analysis/20261011-last-array-finish-approach-composition/metadata/controls/last_array_old_initializer.go:7:2",
+        "source_file": "captures/rpcs3/analysis/20261011-last-array-finish-approach-composition/metadata/controls/last_array_old_initializer.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261011-siege-warmind-normal-composition",
+        "position": "captures/rpcs3/analysis/20261011-siege-warmind-normal-composition/premature-trigger-constructor.go:7:2",
+        "source_file": "captures/rpcs3/analysis/20261011-siege-warmind-normal-composition/premature-trigger-constructor.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261012-buried-city-normal-composition/leaves/v2/internal/bap",
+        "position": "captures/rpcs3/analysis/20261012-buried-city-normal-composition/leaves/v2/internal/bap/buried_city.go:7:2",
+        "source_file": "captures/rpcs3/analysis/20261012-buried-city-normal-composition/leaves/v2/internal/bap/buried_city.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261012-enemy-my-enemy-normal-composition/leaves/v2/cmd/d1-strike-quest-setup",
+        "position": "captures/rpcs3/analysis/20261012-enemy-my-enemy-normal-composition/leaves/v2/cmd/d1-strike-quest-setup/main.go:13:2",
+        "source_file": "captures/rpcs3/analysis/20261012-enemy-my-enemy-normal-composition/leaves/v2/cmd/d1-strike-quest-setup/main.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/db not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261012-enemy-my-enemy-normal-composition/leaves/v2/internal/bap",
+        "position": "captures/rpcs3/analysis/20261012-enemy-my-enemy-normal-composition/leaves/v2/internal/bap/enemy_of_my_enemy.go:7:2",
+        "source_file": "captures/rpcs3/analysis/20261012-enemy-my-enemy-normal-composition/leaves/v2/internal/bap/enemy_of_my_enemy.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261012-eye-gate-lord-normal-composition/leaves/v2/cmd/d1-strike-quest-setup",
+        "position": "captures/rpcs3/analysis/20261012-eye-gate-lord-normal-composition/leaves/v2/cmd/d1-strike-quest-setup/main.go:13:2",
+        "source_file": "captures/rpcs3/analysis/20261012-eye-gate-lord-normal-composition/leaves/v2/cmd/d1-strike-quest-setup/main.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/db not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261012-eye-gate-lord-normal-composition/leaves/v2/internal/bap",
+        "position": "captures/rpcs3/analysis/20261012-eye-gate-lord-normal-composition/leaves/v2/internal/bap/eye_gate_lord.go:7:2",
+        "source_file": "captures/rpcs3/analysis/20261012-eye-gate-lord-normal-composition/leaves/v2/internal/bap/eye_gate_lord.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261012-shrine-oryx-diagnostic-normal-composition/leaves/v2/internal/bap",
+        "position": "captures/rpcs3/analysis/20261012-shrine-oryx-diagnostic-normal-composition/leaves/v2/internal/bap/shrine_oryx.go:6:2",
+        "source_file": "captures/rpcs3/analysis/20261012-shrine-oryx-diagnostic-normal-composition/leaves/v2/internal/bap/shrine_oryx.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261012-story-initial-map-normal-composition/leaves/v2/internal/bap",
+        "position": "captures/rpcs3/analysis/20261012-story-initial-map-normal-composition/leaves/v2/internal/bap/a_strangers_call.go:7:2",
+        "source_file": "captures/rpcs3/analysis/20261012-story-initial-map-normal-composition/leaves/v2/internal/bap/a_strangers_call.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261012-wakening-native-checksum-normal-composition/leaves/v2/internal/bap",
+        "position": "captures/rpcs3/analysis/20261012-wakening-native-checksum-normal-composition/leaves/v2/internal/bap/the_wakening.go:7:2",
+        "source_file": "captures/rpcs3/analysis/20261012-wakening-native-checksum-normal-composition/leaves/v2/internal/bap/the_wakening.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261013-lost-light-normal-composition/integration/v2/cmd/d1-strike-quest-setup",
+        "position": "captures/rpcs3/analysis/20261013-lost-light-normal-composition/integration/v2/cmd/d1-strike-quest-setup/main.go:13:2",
+        "source_file": "captures/rpcs3/analysis/20261013-lost-light-normal-composition/integration/v2/cmd/d1-strike-quest-setup/main.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/db not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261013-shrine-oryx-core-terminal-completion-source/payload/v2/internal/bap",
+        "position": "captures/rpcs3/analysis/20261013-shrine-oryx-core-terminal-completion-source/payload/v2/internal/bap/shrine_oryx.go:6:2",
+        "source_file": "captures/rpcs3/analysis/20261013-shrine-oryx-core-terminal-completion-source/payload/v2/internal/bap/shrine_oryx.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261013-shrine-oryx-earned-core1488-continuation/source",
+        "position": "captures/rpcs3/analysis/20261013-shrine-oryx-earned-core1488-continuation/source/activity.go:12:2",
+        "source_file": "captures/rpcs3/analysis/20261013-shrine-oryx-earned-core1488-continuation/source/activity.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261013-shrine-oryx-pre-started-core-retention/source",
+        "position": "captures/rpcs3/analysis/20261013-shrine-oryx-pre-started-core-retention/source/shrine_oryx.go:6:2",
+        "source_file": "captures/rpcs3/analysis/20261013-shrine-oryx-pre-started-core-retention/source/shrine_oryx.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261014-queens-ransom-earned-hydra-continuation/source",
+        "position": "captures/rpcs3/analysis/20261014-queens-ransom-earned-hydra-continuation/source/activity.go:12:2",
+        "source_file": "captures/rpcs3/analysis/20261014-queens-ransom-earned-hydra-continuation/source/activity.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261014-queens-ransom-earned-lift-continuation/source",
+        "position": "captures/rpcs3/analysis/20261014-queens-ransom-earned-lift-continuation/source/activity.go:12:2",
+        "source_file": "captures/rpcs3/analysis/20261014-queens-ransom-earned-lift-continuation/source/activity.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261014-queens-ransom-earned-posture-continuation/private-source",
+        "position": "captures/rpcs3/analysis/20261014-queens-ransom-earned-posture-continuation/private-source/activity.go:12:2",
+        "source_file": "captures/rpcs3/analysis/20261014-queens-ransom-earned-posture-continuation/private-source/activity.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261014-queens-ransom-shield-motion-dispatch-correction/reviewer-build/source/v2/internal/bap",
+        "position": "captures/rpcs3/analysis/20261014-queens-ransom-shield-motion-dispatch-correction/reviewer-build/source/v2/internal/bap/earned_queens_ransom_restore.go:14:2",
+        "source_file": "captures/rpcs3/analysis/20261014-queens-ransom-shield-motion-dispatch-correction/reviewer-build/source/v2/internal/bap/earned_queens_ransom_restore.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261014-queens-ransom-shield-normal-correction",
+        "position": "captures/rpcs3/analysis/20261014-queens-ransom-shield-normal-correction/queens_ransom.go:7:2",
+        "source_file": "captures/rpcs3/analysis/20261014-queens-ransom-shield-normal-correction/queens_ransom.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261014-wolves-gambit-checkpoint-generation-source",
+        "position": "captures/rpcs3/analysis/20261014-wolves-gambit-checkpoint-generation-source/authored_strike.go:11:2",
+        "source_file": "captures/rpcs3/analysis/20261014-wolves-gambit-checkpoint-generation-source/authored_strike.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261014-wolves-gambit-checkpoint-generation-source/owner-checks",
+        "position": "captures/rpcs3/analysis/20261014-wolves-gambit-checkpoint-generation-source/owner-checks/wolves_gambit_test.final3.go:22:2",
+        "source_file": "captures/rpcs3/analysis/20261014-wolves-gambit-checkpoint-generation-source/owner-checks/wolves_gambit_test.final3.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261014-wolves-gambit-cold-generation-normal-composition/source/v2/internal/bap",
+        "position": "captures/rpcs3/analysis/20261014-wolves-gambit-cold-generation-normal-composition/source/v2/internal/bap/wolves_gambit.go:9:2",
+        "source_file": "captures/rpcs3/analysis/20261014-wolves-gambit-cold-generation-normal-composition/source/v2/internal/bap/wolves_gambit.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261014-wolves-gambit-cold-generation-normal-fix/source/v2/internal/bap",
+        "position": "captures/rpcs3/analysis/20261014-wolves-gambit-cold-generation-normal-fix/source/v2/internal/bap/wolves_gambit.go:9:2",
+        "source_file": "captures/rpcs3/analysis/20261014-wolves-gambit-cold-generation-normal-fix/source/v2/internal/bap/wolves_gambit.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261014-wolves-gambit-completed28655-presentation-preparation/source",
+        "position": "captures/rpcs3/analysis/20261014-wolves-gambit-completed28655-presentation-preparation/source/activity.go:12:2",
+        "source_file": "captures/rpcs3/analysis/20261014-wolves-gambit-completed28655-presentation-preparation/source/activity.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261014-wolves-gambit-earned-opening-continuation/source",
+        "position": "captures/rpcs3/analysis/20261014-wolves-gambit-earned-opening-continuation/source/activity.go:12:2",
+        "source_file": "captures/rpcs3/analysis/20261014-wolves-gambit-earned-opening-continuation/source/activity.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261014-wolves-gambit-earned-opening-generation-continuation/source/private-source",
+        "position": "captures/rpcs3/analysis/20261014-wolves-gambit-earned-opening-generation-continuation/source/private-source/activity.go:12:2",
+        "source_file": "captures/rpcs3/analysis/20261014-wolves-gambit-earned-opening-generation-continuation/source/private-source/activity.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261014-wolves-gambit-earned-opening-generation-continuation/source/reviewer-build/source/v2/internal/bap",
+        "position": "captures/rpcs3/analysis/20261014-wolves-gambit-earned-opening-generation-continuation/source/reviewer-build/source/v2/internal/bap/activity.go:12:2",
+        "source_file": "captures/rpcs3/analysis/20261014-wolves-gambit-earned-opening-generation-continuation/source/reviewer-build/source/v2/internal/bap/activity.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261014-wolves-gambit-earned20982-continuation/source-review/source/v2/internal/bap",
+        "position": "captures/rpcs3/analysis/20261014-wolves-gambit-earned20982-continuation/source-review/source/v2/internal/bap/earned_wolves_gambit_restore.go:14:2",
+        "source_file": "captures/rpcs3/analysis/20261014-wolves-gambit-earned20982-continuation/source-review/source/v2/internal/bap/earned_wolves_gambit_restore.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261014-wolves-gambit-first-seeded-captain-partial/independent-review",
+        "position": "captures/rpcs3/analysis/20261014-wolves-gambit-first-seeded-captain-partial/independent-review/wolves_gambit.go:9:2",
+        "source_file": "captures/rpcs3/analysis/20261014-wolves-gambit-first-seeded-captain-partial/independent-review/wolves_gambit.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/captures/rpcs3/analysis/20261014-wolves-queens-canonical-shield-platform-normal-composition/source/v2/internal/bap",
+        "position": "captures/rpcs3/analysis/20261014-wolves-queens-canonical-shield-platform-normal-composition/source/v2/internal/bap/authored_strike.go:11:2",
+        "source_file": "captures/rpcs3/analysis/20261014-wolves-queens-canonical-shield-platform-normal-composition/source/v2/internal/bap/authored_strike.go",
+        "tracked": false,
+        "audit_progress_helper": false,
+        "error": "use of internal package github.com/kallsyms/ad-astra/v2/internal/game not allowed"
+      }
+    ],
+    "remaining_git_status": "All48 reported source files under captures are currently untracked, not tracked/ignored. They are dated October12-14 and predate this audit; they were left untouched.",
+    "full_go_list_passed": false,
+    "local_compilation": false,
+    "note": "go list -e was used to collect every package error; its zero collection exit code does not mean the full package tree passes."
+  },
+  "small_scratch_cleanup": "Only six already-transferred task-owned ignored upload tar files were removed (1853440 bytes total); original inputs and verified remote copies remain. Root independently freed regenerated Go cache.",
+  "no_commit_or_push": true
+}

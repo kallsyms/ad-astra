@@ -1,0 +1,55 @@
+--- 012/v2/internal/bap/visual_semantics_anomaly_fixture.go
++++ 013/v2/internal/bap/visual_semantics_anomaly_fixture.go
+@@ -114,3 +114,11 @@
+ 	}
+ 	return worldIndex
+ }
++
++// The private layout is initially Playing, so use the existing already-playing
++// admission clock policy. The normal receipted baseline owns the clock start.
++func visualAnomalyClockPolicy(selection DirectorSelection, definition *ActivityGlobalDefinition) {
++	if selection == visualAnomalySelection && definition.ActivityIndex == 128 && definition.ActivityIdentifier == "pvp_anomaly" {
++		definition.GameplayClockInitiallyPaused = false
++	}
++}
+--- 012/v2/internal/bap/visual_semantics_anomaly_fixture_test.go
++++ 013/v2/internal/bap/visual_semantics_anomaly_fixture_test.go
+@@ -65,7 +65,7 @@
+ 	if definition.ActivityIndex != 128 || definition.ActivityIdentifier != "pvp_anomaly" ||
+ 		definition.InitialInsertion != 0 || definition.InitialSpawnHash != EmptyDefinitionHash ||
+ 		definition.PrimaryChecksum != 0x627186ae || definition.WorldChecksum != 0xc4647343 ||
+-		!definition.GameplayClockInitiallyPaused || !definition.HasGameplayStatistics {
++		definition.GameplayClockInitiallyPaused || !definition.HasGameplayStatistics {
+ 		t.Fatal("private definition differs from its fixed authored metadata", definition)
+ 	}
+ 	global, err := definition.State(ActivityGlobalInputs{Role: SelectedAccountPrimaryStream, InstanceTime: time.Unix(1700000000, 0)})
+@@ -125,6 +125,20 @@
+ 		core.scoreboardSensorKey() != (StorySensorKey{visualAnomalyRegistry, 15, 1}) {
+ 		t.Fatal("ordinary primary core did not retain the fixed typed fixture", core)
+ 	}
++	rows, err := primary.publishSelectedAccountCore(join)
++	if err != nil || len(rows) == 0 {
++		t.Fatal("ordinary scene publication missing", err)
++	}
++	if clock, _ := core.publicationGameplayClock(); clock.started {
++		t.Fatal("clock started before the complete scene write")
++	}
++	if err := primary.enqueueSelectedAccountResponsesAndWait(t.Context(), rows, false); err != nil {
++		t.Fatal("ordinary scene write failed", err)
++	}
++	clock, world := core.publicationGameplayClock()
++	if !clock.started || clock.stopped || clock.paused || world == 0 || clock.worldID != world {
++		t.Fatal("ordinary receipted already-playing admission did not start its owned clock", clock, world)
++	}
+ 	if _, ok := core.MissionAuthority[core.scoreboardSensorKey()].(ActivityScoreboard); !ok {
+ 		t.Fatal("typed primary scoreboard authority was not initialized")
+ 	}
+--- 012/v2/internal/bap/activity_global_definition.go
++++ 013/v2/internal/bap/activity_global_definition.go
+@@ -120,5 +120,6 @@
+ 	case directorActivityTypeStory, directorActivityTypeStrike, directorActivityTypeStrikePlaylist, directorActivityTypeNightfall, directorActivityTypeCinematic, directorActivityTypeHangarCinematic, directorActivityTypeMoonRaid:
+ 		d.GameplayClockInitiallyPaused = true
+ 	}
++	visualAnomalyClockPolicy(selection, &d)
+ 	return d, nil
+ }

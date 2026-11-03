@@ -1,0 +1,39 @@
+pristine_sha256=c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8 range=0x003ab980:0x003aba18
+0x003ab980: 390000f0  li r8, 0xf0
+0x003ab984: 7c4309ce  stvx v2, r3, r1
+0x003ab988: 98c100e4  stb r6, 0xe4(r1)
+0x003ab98c: 30a100e0  addic r5, r1, 0xe0
+0x003ab990: 8084179c  lwz r4, 0x179c(r4)
+0x003ab994: 38600052  li r3, 0x52
+0x003ab998: 90e10100  stw r7, 0x100(r1)
+0x003ab99c: 7c4809ce  stvx v2, r8, r1
+0x003ab9a0: 80840000  lwz r4, 0(r4)
+0x003ab9a4: 4bed1da1  bl 0x27d744
+0x003ab9a8: 48000158  b 0x3abb00
+0x003ab9ac: 80ba002c  lwz r5, 0x2c(r26)
+0x003ab9b0: 2c050000  cmpwi r5, 0
+0x003ab9b4: 4081000c  ble 0x3ab9c0
+0x003ab9b8: 3065ffff  addic r3, r5, -1
+0x003ab9bc: 907a002c  stw r3, 0x2c(r26)
+0x003ab9c0: 80ba0030  lwz r5, 0x30(r26)
+0x003ab9c4: 2c850000  cmpwi cr1, r5, 0
+0x003ab9c8: 4085002c  ble cr1, 0x3ab9f4
+0x003ab9cc: 3065ffff  addic r3, r5, -1
+0x003ab9d0: 2c030000  cmpwi r3, 0
+0x003ab9d4: 907a0030  stw r3, 0x30(r26)
+0x003ab9d8: 40820128  bne 0x3abb00
+0x003ab9dc: 3c8001ad  lis r4, 0x1ad
+0x003ab9e0: 30610148  addic r3, r1, 0x148
+0x003ab9e4: 8084c1ec  lwz r4, -0x3e14(r4)
+0x003ab9e8: 90810148  stw r4, 0x148(r1)
+0x003ab9ec: 481c7cd5  bl 0x5736c0
+0x003ab9f0: 48000110  b 0x3abb00
+0x003ab9f4: 4086010c  bne cr1, 0x3abb00
+0x003ab9f8: 4bfe9921  bl 0x395318
+0x003ab9fc: 2c030000  cmpwi r3, 0
+0x003aba00: 4082000c  bne 0x3aba0c
+0x003aba04: 63a50000  ori r5, r29, 0
+0x003aba08: 48000050  b 0x3aba58
+0x003aba0c: 63e30000  ori r3, r31, 0
+0x003aba10: 483873a5  bl 0x732db4
+0x003aba14: 60780000  ori r24, r3, 0

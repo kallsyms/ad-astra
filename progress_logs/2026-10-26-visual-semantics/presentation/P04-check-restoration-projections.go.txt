@@ -1,0 +1,172 @@
+// Offline fixture check, installed through a Go overlay on the frozen command.
+// It opens only a disposable verification copy, never either input or live DB.
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"strconv"
+
+	"github.com/kallsyms/ad-astra/internal/bitstream"
+	"github.com/kallsyms/ad-astra/v2/internal/bap"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func require(ok bool, message string) {
+	if !ok {
+		panic(message)
+	}
+}
+
+func scalar(r *bitstream.SchemaBitReader, width int) uint64 {
+	present, err := r.ReadBit()
+	require(err == nil && present, "missing expected optional scalar")
+	value, err := r.ReadUint(width)
+	require(err == nil, "truncated scalar")
+	return value
+}
+
+func main() {
+	require(len(os.Args) == 2, "expected a disposable verification database path")
+	ctx := context.Background()
+	store, err := db.Open(ctx, os.Args[1], "none")
+	if err != nil {
+		panic(err)
+	}
+	defer store.Close()
+	accounts, err := store.ListAccounts(ctx)
+	if err != nil {
+		panic(err)
+	}
+	characters, err := store.ListCharacters(ctx)
+	if err != nil {
+		panic(err)
+	}
+	items, err := store.ListItems(ctx)
+	if err != nil {
+		panic(err)
+	}
+	require(len(accounts) == 1 && len(characters) == 1 && len(items) == 41, "unexpected fixture counts")
+	require(accounts[0].ID == "generated-destination" && accounts[0].SelectedCharacterID == "generated-destination:titan-light8", "wrong extracted identity")
+	var results []map[string]any
+	for _, account := range accounts {
+		accountKey, err := strconv.ParseUint(account.ParentKeyHex, 16, 64)
+		if err != nil {
+			panic(err)
+		}
+		var owned []db.Character
+		for _, character := range characters {
+			if character.AccountID == account.ID {
+				owned = append(owned, character)
+			}
+		}
+		require(len(owned) == 1 && owned[0].ID == account.SelectedCharacterID, "wrong selected owner")
+		character := owned[0]
+		characterKey, err := strconv.ParseUint(character.RuntimeKeyHex, 16, 64)
+		if err != nil {
+			panic(err)
+		}
+		payload, err := bap.BuildCharacterRoster(account, characters, 0, items...)
+		if err != nil {
+			panic(err)
+		}
+		roster, err := bap.ParseCharacterRoster(payload)
+		if err != nil {
+			panic(err)
+		}
+		require(len(roster.Parents) == 1, "unexpected roster parent count")
+		parent := roster.Parents[0]
+		require(parent.Key == accountKey && len(parent.Children) == 2, "roster crosses account boundary")
+		r := bitstream.NewSchemaBitReader(parent.Children[0].Body)
+		require(scalar(r, 64) == accountKey, "roster account identity mismatch")
+		require(scalar(r, 4) == 1, "roster has foreign/missing character")
+		key, err := r.ReadUint(64)
+		require(err == nil && key == characterKey, "roster character identity mismatch")
+		require(parent.Children[1].Key == characterKey, "roster card key mismatch")
+		resources, err := bap.BuildCharacterSessionResources(ctx, store, character.ID, bap.CharacterSessionState{})
+		if err != nil {
+			panic(err)
+		}
+		require(len(resources.Parents) == 2, "expected compact and world resources")
+		var links []map[string]any
+		for _, resource := range resources.Parents {
+			require(resource.Key == accountKey && len(resource.Children) == 2, "session resource owner mismatch")
+			link := resource.Children[0]
+			require(link.Key == accountKey, "account link child key mismatch")
+			reader := bitstream.NewSchemaBitReader(link.Body)
+			require(scalar(reader, 64) == accountKey, "AccountCharacterLinks account mismatch")
+			require(scalar(reader, 64) == characterKey, "AccountCharacterLinks selected character mismatch")
+			require(resource.Children[1].Key == characterKey, "session resource character mismatch")
+			digest := sha256.Sum256(link.Body)
+			links = append(links, map[string]any{"parent_type": resource.Type, "account_key": fmt.Sprintf("%016x", accountKey), "selected_character": character.RuntimeKeyHex, "body_sha256": hex.EncodeToString(digest[:])})
+		}
+		receipt, found, err := store.ActivityAwardReceipt(ctx, "restoration-a6f9dd227ec8e80b082d797b63243a7c", "mission-complete", character.ID)
+		if err != nil {
+			panic(err)
+		}
+		require(found && len(receipt.Items) == 2, "original completed reward receipt missing")
+		pending, err := store.PendingActivityAwards(ctx, character.ID)
+		if err != nil {
+			panic(err)
+		}
+		require(len(pending) == 0, "old delivered rewards unexpectedly pending")
+		wanted := map[uint64]uint16{0x6316d81551565b54: 32975, 0x671dea8394b0abbe: 34791}
+		for _, item := range receipt.Items {
+			key, err := strconv.ParseUint(item.RuntimeKeyHex, 16, 64)
+			if err != nil {
+				panic(err)
+			}
+			require(wanted[key] == uint16(item.RawBAPKind) && item.StackCount == 1, "reward receipt identity/kind/quantity changed")
+		}
+		inventory, err := bap.ProjectCharacterInventory(ctx, store, character.ID, 1)
+		if err != nil {
+			panic(err)
+		}
+		resourceList, err := bap.ParseResourceListPayload(inventory)
+		if err != nil {
+			panic(err)
+		}
+		projected := map[uint64]bool{}
+		var rewards []map[string]any
+		for _, parent := range resourceList.Parents {
+			for _, child := range parent.Children {
+				kind, wantedItem := wanted[child.Key]
+				if !wantedItem || child.Token != bap.BAP7BTokenRuntimeItem {
+					continue
+				}
+				state, err := bap.DecodeRuntimeItemState(child.Body)
+				if err != nil {
+					panic(err)
+				}
+				require(state.Key == child.Key && state.RawKind == kind && !projected[child.Key], "owned projected reward differs or duplicates")
+				selected, err := store.SelectedItemReference(ctx, character.ID, fmt.Sprintf("%016x", child.Key))
+				if err != nil {
+					panic(err)
+				}
+				require(selected.RawBAPKind == int(kind), "selected membership kind changed")
+				digest := sha256.Sum256(child.Body)
+				rewards = append(rewards, map[string]any{"key_hex": fmt.Sprintf("%016x", child.Key), "kind": kind,
+					"quantity": 1, "selected_slot": selected.Slot, "state_bytes": len(child.Body),
+					"state_sha256": hex.EncodeToString(digest[:]), "resource_parent": parent.Type})
+				projected[child.Key] = true
+			}
+		}
+		require(len(projected) == 2, "missing projected owned reward items")
+		hash := sha256.Sum256(payload)
+		results = append(results, map[string]any{"account_id": account.ID, "character_id": character.ID,
+			"account_key": account.ParentKeyHex, "character_key": character.RuntimeKeyHex,
+			"class": character.Class, "race": character.Race, "gender": character.Gender,
+			"level": character.Level, "light": character.Light, "power": character.Power,
+			"owned_reward_snapshots": rewards, "original_reward_receipt_items": len(receipt.Items), "pending_awards": len(pending),
+			"roster_sha256": hex.EncodeToString(hash[:]), "roster_bytes": len(payload), "account_links": links})
+	}
+	encoder := json.NewEncoder(os.Stdout)
+	encoder.SetIndent("", "  ")
+	if err := encoder.Encode(map[string]any{"scope": "offline typed projection check; no native visual claim", "accounts": results, "checks_passed": true}); err != nil {
+		panic(err)
+	}
+}

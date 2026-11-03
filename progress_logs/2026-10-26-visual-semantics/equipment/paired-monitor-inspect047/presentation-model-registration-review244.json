@@ -1,0 +1,189 @@
+{
+  "id": "independent-Crota-model-header-registration-review244",
+  "status": "CLEAR_finite1822_1823_layout_source_scope",
+  "scope": "Read-only review requested by root; no owner file edits, Ghidra queries, Go jobs or native/runtime controls.",
+  "concrete_old_defect": "1795 assumed controller/sensor+14 held full resource handles. Actual1820 controller+14 is FFFFFFFF; sensor+14 is01000000 and byte+15 pending is0. These are not the catalog/captured handles. The old synthetic fixture wrote its own assumed+14 layout.",
+  "independent_actual_replay": {
+    "lookups": [
+      {
+        "handle": "7efa202e",
+        "bank": 977,
+        "stride": 12,
+        "mask": "ffffffff",
+        "resolved": "607c05c0"
+      },
+      {
+        "handle": "51f42029",
+        "bank": 929,
+        "stride": 72,
+        "mask": "00000000",
+        "resolved": "60aa1508"
+      },
+      {
+        "handle": "09fa2031",
+        "bank": 977,
+        "stride": 12,
+        "mask": "ffffffff",
+        "resolved": "607c4ef0"
+      },
+      {
+        "handle": "79f4202c",
+        "bank": 929,
+        "stride": 72,
+        "mask": "00000000",
+        "resolved": "60aa15e0"
+      }
+    ],
+    "bindings": [
+      {
+        "family": "15",
+        "actual_new_binding": "PASS",
+        "old_header": "refused_expected",
+        "controller14": "ffffffff",
+        "sensor14": "01000000",
+        "pending15": 0
+      },
+      {
+        "family": "16",
+        "actual_new_binding": "PASS",
+        "old_header": "refused_expected",
+        "controller14": "ffffffff",
+        "sensor14": "01000000",
+        "pending15": 0
+      }
+    ],
+    "resolver_AST_unchanged": true,
+    "scope": "Independent actual1820/1821 raw slots/header replay only; no model8/live/native effect claim"
+  },
+  "corrected_contract": [
+    "Unchanged source-qualified signed bank/slot-minus-indirect resolver. Both actual controller lookups use bank3d1/stride12/maskFFFFFFFF; both sensor lookups use bank3a1/stride72/mask0.",
+    "Fresh selected activity-registry identity and exact KEY/family/index/sense/auth/full registration handle/address are compared before and after each accepted sample.",
+    "Captured controller+104 full sensor link must remain exact and resolve to the registered typed sensor address/header. No universal+14 token or unrelated component-generation rule is added."
+  ],
+  "validation": {
+    "reader_controls": 13,
+    "reader_statuses": {
+      "ready": 2,
+      "wait": 4,
+      "refused": 7
+    },
+    "old_failure": "controller full generation or registration changed",
+    "caller_outcomes": [
+      {
+        "name": "ready",
+        "status": "ready",
+        "permits_finish_request": true,
+        "actual_reader_samples": 1,
+        "process_guards": 2,
+        "memory_writes": 0,
+        "guest_calls": 0,
+        "emitted_results_requests": 0
+      },
+      {
+        "name": "stale-cache",
+        "status": "expired",
+        "permits_finish_request": false,
+        "actual_reader_samples": 3,
+        "process_guards": 6,
+        "memory_writes": 0,
+        "guest_calls": 0,
+        "emitted_results_requests": 0
+      },
+      {
+        "name": "foreign-generation",
+        "status": "refused",
+        "permits_finish_request": false,
+        "actual_reader_samples": 1,
+        "process_guards": 1,
+        "memory_writes": 0,
+        "guest_calls": 0,
+        "emitted_results_requests": 0
+      },
+      {
+        "name": "cache-settles",
+        "status": "ready",
+        "permits_finish_request": true,
+        "actual_reader_samples": 2,
+        "process_guards": 4,
+        "memory_writes": 0,
+        "guest_calls": 0,
+        "emitted_results_requests": 0
+      }
+    ],
+    "independent": true,
+    "location": "local CPU controls; owner separately retains actual95d8 controls"
+  },
+  "limits": [
+    "The actual headers/slots are retained native inputs. Authority/cache8 positive values are synthetic CPU controls, not a live native model observation or visible result.",
+    "Full registration/link stability is the asserted fence; no independent whole-pool generation/capacity/occupancy claim is inferred.",
+    "This review does not transfer a native grade, assert a Results/Mission Summary visual outcome, or establish all possible model-loading shapes.",
+    "Initial+90 word terminology is not promoted to a universal Index-offset claim. Existing caller admission/context guards remain separate."
+  ],
+  "files": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P05-crota-model1795.py",
+      "bytes": 7572,
+      "sha256": "5c6be2b6a8a475bf9dbf77dd77953b107dbdd03d06bca25e781ff1d9b3c29a10"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P05-crota-model-source1795.json",
+      "bytes": 12734,
+      "sha256": "5bb7b6118c442635d6b4db4ca6a20b96fb5eb15db3951edf6cd02afed1034c0b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P05-crota-model1822.py",
+      "bytes": 8831,
+      "sha256": "95855bd1973fcfba15a694077c8203d1644ef67b5f8670ef3dd32a2acecce775"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P05-crota-model-controls1822.py",
+      "bytes": 7119,
+      "sha256": "22abbda71c8c6c71f6f4b89c4c86447bccd02b37fa8f0b7e6a7297da39786da6"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P05-crota-model-controls1822.json",
+      "bytes": 7122,
+      "sha256": "66bab682c75d41b1e2ffa22a510bb374ef388fbea38c24e30c25d39464c7f502"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P05-crota-headers1820.json",
+      "bytes": 1187,
+      "sha256": "f72e4e948137f25df2f4eb8705d724be0678b0b7af0903fecb240ee34705d384"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P05-crota-lookups1821.json",
+      "bytes": 1807,
+      "sha256": "aeaec0d33264e17bfd3bdf7b7dd293b8b87aae221c8ab964fed7d08933e12a68"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P05-crota-results-caller1823.py",
+      "bytes": 12944,
+      "sha256": "844265cc26521ec81d7540e989bd48061b906f78c146a645e0f699d4a0cb5260"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P05-crota-caller-controls1823.py",
+      "bytes": 2868,
+      "sha256": "95dbb3c60af350e827cb86126e46310cee741fa1114a7c4c2aae9444b9769f92"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P05-crota-caller-controls1823.json",
+      "bytes": 1210,
+      "sha256": "decad18e6f095aeb8a37bcaaf681cc9ba626e431ba3b3f524ef90f12b500672e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P05-read-summary-definition002.py",
+      "bytes": 8981,
+      "sha256": "45f5aa49af4b8e733c0c49f301bb9fd2ecc93951b94ba98badf8ec09be0f59ab"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-direct-wrapper-read192.py",
+      "bytes": 11414,
+      "sha256": "cb4d5c38103c4608cef87a2ed0ac5f9f9b85f93a1958dd3871e36f31a30b73f4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/paired-monitor-inspect047/presentation-model-registration-actual244.json",
+      "bytes": 1115,
+      "sha256": "931aa869ac65a88bc46f0c8ef49a1031fb2f55ad022e61e1bb1a65b38c3c0490"
+    }
+  ]
+}

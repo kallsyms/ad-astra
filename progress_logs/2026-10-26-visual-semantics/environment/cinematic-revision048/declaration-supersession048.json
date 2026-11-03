@@ -1,0 +1,31 @@
+{
+  "status": "current correction declarations classified without expanding frozen inventory",
+  "frozen_source_ids_preserved": true,
+  "new_visual_acceptances": 0,
+  "wire_alias": {
+    "previous": "CinematicPhase / CinematicSensorState.Phase",
+    "current": "CinematicRevision / CinematicSensorState.Revision",
+    "legacy_json": "Phase",
+    "original_source_id": "sym_af98ef02db303ee152b98662"
+  },
+  "private_first_cycle_revision_conventions": [
+    "cinematicInitialRevision=1",
+    "cinematicStartRevision=2",
+    "cinematicStopRevision=3",
+    "cinematicClearRevision=4"
+  ],
+  "local_server_lifecycle": [
+    "cinematicIdle",
+    "cinematicPlaying",
+    "cinematicStopping",
+    "cinematicRetired"
+  ],
+  "local_publication_intent": [
+    "cinematicUnchanged",
+    "cinematicStart",
+    "cinematicStop",
+    "cinematicClear"
+  ],
+  "classification": "Private server policy and publication bookkeeping, checked by meaningful command/receipt tests; these are not native playback enums or additional frozen visual cases.",
+  "F16_ActivityLifetimePhase_distinct": true
+}

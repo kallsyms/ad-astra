@@ -1,0 +1,74 @@
+{
+  "id": "temporary-bucket-source-prerequisites001",
+  "created_utc": "2026-10-31T18:37:14.183221+00:00",
+  "status": "Source-qualified hidden FIFO/membership and server award path; native notification/ack consumer remains unqualified.",
+  "public_and_installed_source": {
+    "source_manifest_sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+    "public_bucket": {
+      "bucketHash": 2422292810,
+      "scope": 0,
+      "category": 0,
+      "bucketOrder": 0,
+      "bucketIdentifier": "BUCKET_TEMPORARY",
+      "itemCount": 1,
+      "location": 1,
+      "hasTransferDestination": false,
+      "enabled": false,
+      "fifo": true,
+      "hash": 2422292810,
+      "index": 0,
+      "redacted": false
+    },
+    "installed_layout_source": "80a5f239 / 80801766, 80a5e1fd / 80801937",
+    "installed_layout_sha256": "67e90d4ed552713cc9bc0ebc02c9e76d23b994bba7d4965b6d40720c665de408",
+    "installed_layout": {
+      "hash": 2422292810,
+      "index": 19,
+      "start": 209,
+      "capacity": 1,
+      "shared": false
+    },
+    "component_raw_kinds": [
+      37367,
+      37368,
+      37369,
+      37370,
+      37371
+    ],
+    "qualification": "Installed source fixes index19/start209/capacity1; the public definition declares a disabled FIFO temporary bucket. Server replaces its previous component notice atomically while retaining earned history. Native temporary acknowledgement/expiry remains unqualified."
+  },
+  "normal_award_path": {
+    "source": "v2/internal/db/relic_components.go::applyRelicComponentRewardTx",
+    "required_core_raw_kind": 37366,
+    "requirements": [
+      "Exactly one owned original37366 core and no already-owned requested component.",
+      "Corresponding native history flag must be available and not already true3.",
+      "Upstream actual Archive/heavy-dismantle/patrol source event owns its own guards; calling the helper does not establish an earned event."
+    ],
+    "component_history_runtime_ids": {
+      "37367": 5094,
+      "37368": 5095,
+      "37369": 5096,
+      "37370": 5097,
+      "37371": 5098
+    },
+    "mutation": "Delete only the prior owned temporary item, grant the exact component through grantQuestRelicTx, then apply its native history flag. The current source verifies the installed bucket capacity1/sharedfalse."
+  },
+  "native_membership_path": {
+    "source": "v2/internal/db/import_references.go::rebuildCharacterReferencesTx; v2/internal/bap/resource_state.go selected reference publisher",
+    "target": "bucket temporary -> hash2422292810 -> installed index19/start209/capacity1 -> selected reference slot209 plus runtime item body for its exact key/kind.",
+    "independent_existing_check": "v2/internal/db/relic_components_test.go::TestCoreComponentsUseOneTemporarySlotAndRetainAllEarnedHistory checks actual persisted slot209/FIFO/history over5 components; this is offline policy evidence, not a native notice screenshot."
+  },
+  "retained_evidence_boundary": [
+    "progress_logs/2026-10-15-sleeper-warsats.md records actual Moon/Earth/Mars grants and FIFO replacements; original core repair tooltips prove earned history, not a readable temporary item tile.",
+    "The retained component-temporary-bucket research receipt explicitly leaves native temporary acknowledgement/expiry unqualified.",
+    "Root54 Shiplink proves physical allocation/pickup and quest counter, not automatically slot209 or this component-notice namespace."
+  ],
+  "bounded_next_observation": {
+    "first": "Read the existing original earned delivery interval only if a component-name notice and exact slot209/runtime key can be joined; do not rehash whole media.",
+    "prepared_membership_option": "For a category-only observation in the retained subject, one disclosed valid component definition37367..37371 can be prepared/published with the existing typed inventory producer into slot209. Keep unrelated items/history/core state held and do not call it earned or claim normal award eligibility. A visible exact-name acquisition notice plus complete received reference/runtime records would support only that hidden-category association.",
+    "boundary": "Normal drawer browsing cannot establish this disabled category. If the prepared membership produces no readable notice, stop as inconclusive; final native notification listener/trigger is the missing source edge. No field/flags sweep, forced client patch, guessed acknowledgement or expiry claim."
+  },
+  "no_runtime_or_inventory_edit_by_infrastructure": true,
+  "no_new_visual_acceptance": true
+}

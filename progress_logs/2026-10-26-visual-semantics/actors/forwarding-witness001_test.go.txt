@@ -1,0 +1,156 @@
+// Package-local offline witness, loaded only through the recorded Go overlay.
+// It executes current production constructors/builders and exports their bytes.
+package bap
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"reflect"
+	"testing"
+)
+
+func TestActorForwardingWitness001(t *testing.T) {
+	path := os.Getenv("D1_ACTOR_FORWARDING_WITNESS001")
+	if path == "" {
+		t.Fatal("exclusive offline witness output required")
+	}
+	output, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer output.Close()
+	encoder := json.NewEncoder(output)
+	emit := func(label, schema string, inputs any, data []byte, bits int) {
+		t.Helper()
+		row := map[string]any{"label": label, "schema": schema, "inputs": inputs,
+			"data_hex": hex.EncodeToString(data), "bit_length": bits,
+			"runtime_access": false, "serving_mutation": false}
+		if err := encoder.Encode(row); err != nil {
+			t.Fatal(err)
+		}
+		if err := output.Sync(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	initial := func(label, schema string, state SensorInitialState) {
+		t.Helper()
+		data, bits, err := encodeSensorInitial(SensorInitialDefinition{Name: label, AuthSchema: &schema}, state)
+		if err != nil {
+			t.Fatal(err)
+		}
+		emit(label, schema, state, data, bits)
+	}
+	for _, value := range []ActorInitialState{
+		{Generation: 1, Enabled: false}, {Generation: 1, Enabled: true},
+		{Generation: 2, Enabled: true},
+	} {
+		initial("ActorInitialState", "80800868", SensorInitialState{Actor: &value})
+	}
+	for _, value := range []ObjectInitialState{
+		{Generation: 1, Enabled: false}, {Generation: 1, Enabled: true},
+	} {
+		initial("ObjectInitialState", "808007d9", SensorInitialState{Object: &value})
+	}
+	for _, value := range []TriggerInitialState{
+		{Enabled: true, ActivationTick: 123}, {Enabled: true, ActivationTick: 124},
+	} {
+		initial("TriggerInitialState", "80800463", SensorInitialState{Trigger: &value})
+	}
+	for _, counts := range [][]int16{{0}, {1}, {5}} {
+		generation, attachment := uint32(2), int32(0)
+		value := SquadInitialState{AIObjective: StorySensorKey{Key: 0x4c63792c, Variant: 3, Index: 1},
+			DesiredMemberCounts: &counts, Generation: &generation, ObjectiveAttachment: &attachment}
+		initial("SquadInitialState", "8080071e", SensorInitialState{Squad: &value})
+	}
+	objective := zeroAIObjectiveInitialState()
+	initial("AIObjectiveInitialState-zero", "808004fa", SensorInitialState{AIObjective: objective})
+	value := uint8(1)
+	objective.PolicyRevisions[0], objective.TriggerRevision = &value, 1
+	initial("AIObjectiveInitialState-changed", "808004fa", SensorInitialState{AIObjective: objective})
+
+	// Compare the actual builder output to its named source-table inputs before
+	// serializing. This is forwarding evidence, not validation of mission policy.
+	population := func(label string, commands []storySensorCommand, expected map[string][]int16) {
+		t.Helper()
+		seen := map[string]bool{}
+		for _, command := range commands {
+			counts, wanted := expected[command.Name]
+			if !wanted || command.Family != 1 {
+				continue
+			}
+			state, ok := command.State.(SquadSensorState)
+			if !ok || state.DesiredMemberCounts == nil || !reflect.DeepEqual(*state.DesiredMemberCounts, counts) || seen[command.Name] {
+				t.Fatalf("%s/%s did not preserve its named source count", label, command.Name)
+			}
+			seen[command.Name] = true
+			record, err := state.record(false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			emit(label+"/"+command.Name, "8080071e", map[string]any{
+				"source_counts": counts, "registry": command.Registry,
+				"state": state, "restart": command.Restart}, record.Data, record.Bits)
+		}
+		if len(seen) != len(expected) {
+			t.Fatalf("%s source rows=%d actual rows=%d", label, len(expected), len(seen))
+		}
+	}
+	commands, handled, err := devilsLairLateCommands("encounter.activate/devils_lair_sepiks_guards")
+	if err != nil || !handled {
+		t.Fatalf("Sepiks builder: %v", err)
+	}
+	expected := map[string][]int16{}
+	for _, group := range devilsLairSepiksGuardCounts {
+		expected[group.Name] = group.Counts
+	}
+	population("devilsLairSepiksGuardCounts.Counts", commands, expected)
+
+	commands, err = fallenSaberPopulationCommands("arena_guards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	expected = map[string][]int16{}
+	for _, group := range fallenSaberPopulations["arena_guards"] {
+		expected[group.Name] = group.Counts
+	}
+	population("fallenSaberPopulation.Counts", commands, expected)
+
+	commands, err = nexusPopulation("nexus_guards")
+	if err != nil {
+		t.Fatal(err)
+	}
+	expected = map[string][]int16{}
+	for _, group := range nexusApproachGroups["nexus_guards"] {
+		expected[group.Name] = group.Counts
+	}
+	population("nexusApproachGroup.Counts", commands, expected)
+
+	commands, err = summoningPitsPopulation(112, summoningPitsArena, summoningPitsBossGuards)
+	if err != nil {
+		t.Fatal(err)
+	}
+	expected = map[string][]int16{}
+	for _, group := range summoningPitsBossGuards {
+		expected[group.Name] = group.Counts
+	}
+	population("summoningPitsSquad.Counts", commands, expected)
+
+	policy := ordinaryUndyingMindPolicy()
+	for _, actor := range policy.fixedActors() {
+		commands, err = policy.fixedActorCommands(actor.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		population("undyingMindFixedActor.Counts", commands, map[string][]int16{actor.Squad: actor.Counts})
+	}
+	commands, err = willOfCrotaEncounter("indoor_final")
+	if err != nil {
+		t.Fatal(err)
+	}
+	expected = map[string][]int16{}
+	for _, group := range willOfCrotaPopulations["indoor_final"] {
+		expected[group.Name] = group.Counts
+	}
+	population("willOfCrotaPopulation.Counts", commands, expected)
+}

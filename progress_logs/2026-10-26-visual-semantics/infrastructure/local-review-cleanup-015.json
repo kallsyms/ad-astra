@@ -1,0 +1,87 @@
+{
+  "created_utc": "2026-10-27T21:34:04.672299+00:00",
+  "authorization": "Root authorized reversible exact NAS archive of inactive historical run snapshots to recover at least 1 GiB headroom, retaining redirects. No active history, package, current client or source/build tree is included.",
+  "archive_host": "a3950x",
+  "archive_path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/local-review-cleanup-015",
+  "roots": [
+    {
+      "local_path": "/Users/nickgregory/dev/d1/.d1/runlogs/fireteam-dark-within-20261015",
+      "archive_prefix": "runlogs/fireteam-dark-within-20261015"
+    },
+    {
+      "local_path": "/Users/nickgregory/dev/d1/.d1/runlogs/guardian-intro-t",
+      "archive_prefix": "runlogs/guardian-intro-t"
+    },
+    {
+      "local_path": "/Users/nickgregory/dev/d1/.d1/runlogs/pits-population-20261016",
+      "archive_prefix": "runlogs/pits-population-20261016"
+    },
+    {
+      "local_path": "/Users/nickgregory/dev/d1/.d1/runlogs/winter-ordinary-trial3",
+      "archive_prefix": "runlogs/winter-ordinary-trial3"
+    },
+    {
+      "local_path": "/Users/nickgregory/dev/d1/.d1/runlogs/bounty-ui-f",
+      "archive_prefix": "runlogs/bounty-ui-f"
+    },
+    {
+      "local_path": "/Users/nickgregory/dev/d1/.d1/runlogs/tower-recovery-20260802-main",
+      "archive_prefix": "runlogs/tower-recovery-20260802-main"
+    },
+    {
+      "local_path": "/Users/nickgregory/dev/d1/.d1/runlogs/generated-acceptance-20260926",
+      "archive_prefix": "runlogs/generated-acceptance-20260926"
+    },
+    {
+      "local_path": "/Users/nickgregory/dev/d1/.d1/runlogs/winter-ordinary-trial2",
+      "archive_prefix": "runlogs/winter-ordinary-trial2"
+    }
+  ],
+  "protected_paths": [
+    "/tmp/d1_native_review.py",
+    "/tmp/d1-root-material-menu-review",
+    "/tmp/d1-root-p09-baseline020.png",
+    "/tmp/d1-root-p12-review",
+    "/tmp/d1-root-world-stat-review",
+    "/Users/nickgregory/dev/d1/.d1/runlogs/pkg-merged-packages-hard"
+  ],
+  "process_preflight": "lsof +D returned1 with empty stdout for every exact root before transfer; rechecked before deletion.",
+  "preflight_receipt": "progress_logs/2026-10-26-visual-semantics/infrastructure/local-review-cleanup-015-preflight.json",
+  "limits": "All files, scripts, DB/WAL/SHM, media and compact derivatives copied verbatim. No game, build, active log, session history, protected package or owner file is modified.",
+  "verification": {
+    "verified_files": 2140,
+    "verified_bytes": 372469409
+  },
+  "local_duplicates_removed": true,
+  "historical_run_redirects": [
+    ".d1/runlogs/fireteam-dark-within-20261015/NAS-ARCHIVE.json",
+    ".d1/runlogs/guardian-intro-t/NAS-ARCHIVE.json",
+    ".d1/runlogs/pits-population-20261016/NAS-ARCHIVE.json",
+    ".d1/runlogs/winter-ordinary-trial3/NAS-ARCHIVE.json",
+    ".d1/runlogs/bounty-ui-f/NAS-ARCHIVE.json",
+    ".d1/runlogs/tower-recovery-20260802-main/NAS-ARCHIVE.json",
+    ".d1/runlogs/generated-acceptance-20260926/NAS-ARCHIVE.json",
+    ".d1/runlogs/winter-ordinary-trial2/NAS-ARCHIVE.json"
+  ],
+  "free_bytes_before_deletion": 924303360,
+  "free_bytes_after": 1305927680,
+  "protected_paths_preserved": {
+    "/tmp/d1_native_review.py": true,
+    "/tmp/d1-root-material-menu-review": true,
+    "/tmp/d1-root-p09-baseline020.png": true,
+    "/tmp/d1-root-p12-review": true,
+    "/tmp/d1-root-world-stat-review": true,
+    "/Users/nickgregory/dev/d1/.d1/runlogs/pkg-merged-packages-hard": true
+  },
+  "full_manifest_on_NAS": {
+    "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/local-review-cleanup-015/archive-manifest.json",
+    "sha256": "f1a7048a47000ea5e9877817cbb61becb7d3e38135ce6e2ba2bcfe17eef3e0de",
+    "bytes": 872536,
+    "limit": "All 2,140 per-file size/SHA256 rows remain verbatim in the independently verified NAS manifest; this local receipt is compact."
+  },
+  "post_recovery_check": {
+    "checked_utc": "2026-10-27T21:45:38.444654+00:00",
+    "all_protected_paths_present": true,
+    "all_eight_redirects_present_as_only_remaining_root_entry": true
+  }
+}

@@ -1,0 +1,43 @@
+--- before/visual_semantics_probe_fixture.go
++++ after/visual_semantics_probe_fixture.go
+@@ -20,9 +20,9 @@
+ 	"time"
+ )
+ 
+-const visualProbeRequestPath = "/run/server/environment-probe-request.json"
+-const visualProbeReceiptPath = "/run/evidence/environment-live-v3/server/probe-receipts.jsonl"
+-const visualProbeSourceDigest = "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659"
++const visualProbeRequestPath = "/run/server/object-timer-request.json"
++const visualProbeReceiptPath = "/run/evidence/object-timer006/server/probe-receipts.jsonl"
++const visualProbeSourceDigest = "5a3c5b89f41d438d6e2790e54171b814da440c29e4c351820780efc418f7cc71"
+ 
+ var errVisualProbePending = errors.New("qualified primary is not ready")
+ 
+@@ -100,6 +100,7 @@
+ 
+ type visualProbeFixture struct {
+ 	Registry                  *Registry
++	ObjectTimerTrial          *environmentObjectTimerTrial
+ 	Baselines                 map[string]visualProbeBaseline
+ 	Seen                      map[string]string
+ 	BinarySHA                 string
+@@ -320,6 +321,9 @@
+ }
+ 
+ func (fixture *visualProbeFixture) apply(request visualSemanticsProbeRequest) (any, error) {
++	if request.Domain != "object_timer_enabled" {
++		return nil, fmt.Errorf("this private build only accepts its object timer domain")
++	}
+ 	if request.CaseID == "" || len(request.CaseID) > 128 || request.DeadlineUnixMilli <= time.Now().UnixMilli() {
+ 		return nil, fmt.Errorf("case ID and unexpired explicit request deadline required")
+ 	}
+@@ -381,6 +385,9 @@
+ }
+ 
+ func (fixture *visualProbeFixture) applyActivity(request visualSemanticsProbeRequest, activity *activityInstance, session *Session) (any, error) {
++	if request.Domain == "object_timer_enabled" {
++		return fixture.applyEnvironmentObjectTimer(request, activity, session)
++	}
+ 	if request.Domain == "global_time" {
+ 		return fixture.applyEnvironmentGlobal(request, activity, session)
+ 	}

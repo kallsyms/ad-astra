@@ -1,0 +1,1723 @@
+--- a/v2/internal/bap/server.go
++++ b/v2/internal/bap/server.go
+@@ -69,6 +69,7 @@
+ 	selectedPublication         *selectedAccountPublicationReceipt
+ 	invalidateSelectedResources bool // native cache teardown; never rehydrate tombstones
+ 	publicPeerResource          bool // already projected for another account; never rewrite as self
++	peerDetailsPublication      *peerDetailsPublication
+ 	// Set only after a validated, committed bounty/quest claim; applied after resource generation.
+ 	bountyClaimKey uint64
+ 	frameKind      byte
+@@ -120,6 +121,8 @@
+ 	publicResources         map[publicResourceKey]ResourceParent // public pages 0/2 only, protected by mu
+ 	publicPeerSendMu        sync.Mutex                           // compact subscription snapshots, live deltas, and unsubscription
+ 	publicPeerSubscriptions map[publicResourceKey]bool           // protected by mu
++	peerDetailsSendMu       sync.Mutex                           // resource6 snapshots, updates and withdrawals
++	peerDetails             map[uint64]*peerDetailsSubscription  // bounded, including inactive sequence owners; protected by mu
+ 	id                      string
+ 	role                    string
+ 	remote                  string
+@@ -620,6 +623,7 @@
+ 		}
+ 		session.closeMissionCheckpoint(checkpointExpiry)
+ 		session.closeFireteamTarget()
++		session.revokeOwnedPeerDetails(context.Background())
+ 		registry.matchmaker.remove(session)
+ 		session.closeTowerGeneration()
+ 		if session.role == "main" {
+@@ -797,6 +801,14 @@
+ 	wires := make([][]byte, 0, len(messages))
+ 	totalLen := 0
+ 	for _, msg := range messages {
++		if !s.validPeerDetailsPublication(context.Background(), msg.peerDetailsPublication) {
++			// An obsolete standalone observation is not a transport failure. No
++			// encryption or write occurred, and its receipt remains unwritten.
++			if len(messages) == 1 && msg.msgID == MsgResourceList && msg.publicPeerResource && msg.peerDetailsPublication != nil {
++				return nil
++			}
++			return fmt.Errorf("resource6 publication lost its owner in a compound batch")
++		}
+ 		if err := s.validateSelectedAccountPublication(msg.selectedPublication); err != nil {
+ 			return err
+ 		}
+@@ -853,6 +865,9 @@
+ 	s.commitMissionMembershipWireRows(groupCore, groupRows)
+ 	s.commitMissionJoinWireRows(missionJoin, groupRows)
+ 	for _, msg := range messages {
++		if msg.peerDetailsPublication != nil {
++			msg.peerDetailsPublication.written.Store(true)
++		}
+ 		s.commitActivityCompletion(msg.activityCompletion)
+ 		s.finishSensorWrite(msg.sensorWrite, true)
+ 		s.commitMissionPublication(msg.missionPublication)
+@@ -1149,6 +1164,9 @@
+ 	case 0x0e:
+ 		s.unsubscribeFireteamTarget(plain.Payload)
+ 		s.unsubscribePublicPeer(plain.Payload)
++		if err := s.unsubscribePeerDetails(ctx, plain.Payload); err != nil {
++			return err
++		}
+ 		return s.sendEncryptedStatus(ctx, 0x0f, plain.Context, StatusOK)
+ 	case 0x12:
+ 		return s.handleClientConfig12(ctx, plain)
+@@ -1177,6 +1195,9 @@
+ 		return err
+ 	}
+ 	if handled, err := s.subscribeFireteamTarget(ctx, plain.Payload); handled || err != nil {
++		return err
++	}
++	if handled, err := s.subscribePeerDetails(ctx, plain.Payload); handled || err != nil {
+ 		return err
+ 	}
+ 	if handled, err := s.sendPublicPeerResources(ctx, plain); handled || err != nil {
+@@ -2176,6 +2197,10 @@
+ 	want := fmt.Sprintf("%016x", runtimeKey)
+ 	for _, character := range characters {
+ 		if strings.EqualFold(character.RuntimeKeyHex, want) {
++			var oldDetails peerDetailsCharacterLifetime
++			if s.role == "main" {
++				oldDetails = s.detailsCharacterLifetime(ctx)
++			}
+ 			if err := s.server.Store.SelectCharacter(ctx, character.ID); err != nil {
+ 				return err
+ 			}
+@@ -2192,11 +2217,15 @@
+ 				}
+ 				s.mu.Unlock()
+ 				s.resourcePublishMu.Unlock()
++				newDetails := s.detailsCharacterLifetime(ctx)
+ 				// Reconnect evaluates persisted conditions and repairs complete steps.
+ 				// The following login snapshot remains a read-only projection.
+ 				s.questSyncMu.Lock()
+ 				_, _, err := s.reconcileCurrentQuestState(ctx, character.AccountID, character.ID)
+ 				s.questSyncMu.Unlock()
++				if oldDetails != newDetails {
++					s.revokeCharacterPeerDetails(ctx, oldDetails)
++				}
+ 				return err
+ 			}
+ 			return nil
+--- a/v2/internal/bap/fireteam.go
++++ b/v2/internal/bap/fireteam.go
+@@ -144,6 +144,9 @@
+ 		}
+ 	}
+ 	for _, subscriber := range s.server.Registry.sessionsForRole("main") {
++		if err := subscriber.refreshPeerDetails(ctx, s); err != nil {
++			slog.Warn("public details update failed", "session_id", subscriber.id, "err", err)
++		}
+ 		if publicChanged && subscriber != s {
+ 			if err := subscriber.sendPublicJoinState(ctx, key, publicChild); err != nil {
+ 				slog.Warn("public joinability update failed", "session_id", subscriber.id, "err", err)
+--- a/v2/internal/bap/tower_instance.go
++++ b/v2/internal/bap/tower_instance.go
+@@ -224,7 +224,14 @@
+ 	// snapshot is read without holding the room mutex.
+ 	a.mu.Lock()
+ 	world := a.world
++	oldDetailsMembers := retiringDetailsRoomMembers(a, main)
+ 	a.mu.Unlock()
++	for i := range oldDetailsMembers {
++		activity := oldDetailsMembers[i].activity
++		activity.mu.Lock()
++		oldDetailsMembers[i].generation = activity.resourceJoinGeneration
++		activity.mu.Unlock()
++	}
+ 	var owners [65]bubbleSensorOwner
+ 	var clock sensorClockState
+ 	if world != nil {
+@@ -344,6 +351,7 @@
+ 		s.sharedTowerDeparted = true
+ 		main.sharedTower, main.sharedTowerMain = nil, nil
+ 	}
++	retired := a.retired
+ 	a.mu.Unlock()
+ 	if successor != nil {
+ 		successor.mu.Lock()
+@@ -354,6 +362,10 @@
+ 	r.towerMu.Unlock()
+ 	// Snapshot immutable generation bindings before releasing the lock. A late
+ 	// close from this generation cannot retire a newly admitted world host.
++	main.revokeTowerPeerDetails(context.Background(), a, oldDetailsMembers)
++	if retired {
++		main.revokeRoomPeerDetails(context.Background(), a)
++	}
+ 	for _, peer := range closing {
+ 		if peer.conn != nil {
+ 			_ = peer.conn.Close()
+--- a/v2/internal/bap/character_change.go
++++ b/v2/internal/bap/character_change.go
+@@ -20,6 +20,9 @@
+ 	if err != nil || c.ID == "" {
+ 		return fmt.Errorf("change-character requires selected character: %v", err)
+ 	}
++	s.mu.Lock()
++	oldDetails := peerDetailsCharacterLifetime{character: c.ID, generation: s.resourceActivity.Generation}
++	s.mu.Unlock()
+ 	ak, err := parseHexUint64(a.ParentKeyHex)
+ 	if err != nil {
+ 		return err
+@@ -100,5 +103,6 @@
+ 	if s.server.Registry != nil {
+ 		s.server.Registry.noteCharacterSelected(time.Now(), s.registryAccountID())
+ 	}
++	s.revokeCharacterPeerDetails(ctx, oldDetails)
+ 	return nil
+ }
+--- a/internal/bapwire/schema.json
++++ b/internal/bapwire/schema.json
+@@ -1 +1 @@
+-{"2155872263":{"fields":[{"presence":false,"width":32}]},"2155872659":{"capacity":3,"fields":[{"presence":false,"width":32}]},"2155872981":{"capacity":32,"fields":[{"presence":false,"width":64}]},"2155873111":{"fields":[{"presence":true,"width":31},{"presence":true,"width":31},{"presence":true,"width":31},{"presence":true,"width":6},{"presence":true,"width":7},{"presence":true,"width":31},{"presence":false,"width":2},{"presence":false,"width":3},{"presence":false,"width":1},{"presence":false,"width":1},{"nested":2155889234,"presence":true},{"nested":2155889567,"presence":true}]},"2155873162":{"fields":[{"presence":true,"width":6},{"presence":true,"width":31},{"presence":true,"width":31},{"presence":false,"width":1}]},"2155873185":{"capacity":2,"fields":[{"presence":false,"width":32}]},"2155873400":{"fields":[{"presence":false,"width":1},{"presence":false,"width":64}]},"2155873418":{"fields":[{"presence":false,"width":32},{"presence":false,"width":1}]},"2155873457":{"fields":[{"presence":false,"width":32},{"presence":false,"width":7},{"presence":false,"width":16}]},"2155873592":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32}]},"2155873600":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":1},{"presence":false,"width":1},{"presence":false,"width":1},{"presence":false,"width":3},{"presence":false,"width":2}]},"2155873622":{"fields":[{"nested":2155873592,"presence":true},{"nested":2155888941,"presence":true}]},"2155873627":{"fields":[{"presence":false,"width":32},{"presence":true,"width":64}]},"2155873731":{"fields":[{"presence":false,"width":1},{"presence":false,"width":1},{"presence":false,"width":32},{"presence":false,"width":32}]},"2155873753":{"fields":[{"presence":true,"width":31},{"presence":true,"width":9},{"presence":true,"width":31},{"nested":2155873162,"presence":true},{"nested":2155877855,"presence":true},{"presence":true,"width":31},{"presence":false,"width":2},{"presence":true,"width":31},{"presence":true,"width":4},{"presence":true,"width":4},{"presence":false,"width":1},{"presence":false,"width":1}]},"2155873778":{"fields":[{"presence":false,"width":2},{"nested":2155873457,"presence":false}]},"2155873850":{"fields":[]},"2155873862":{"fields":[{"presence":false,"width":64},{"presence":false,"width":8},{"presence":false,"width":6},{"nested":2155889050,"presence":false}]},"2155874016":{"fields":[{"presence":true,"width":64},{"presence":false,"width":1},{"nested":2155890461,"presence":true},{"nested":2155888855,"presence":true}]},"2155874078":{"fields":[{"nested":2155873457,"presence":true},{"nested":2155873457,"presence":true},{"nested":2155889868,"presence":true},{"nested":2155895673,"presence":true},{"nested":2155877857,"presence":true},{"presence":true,"width":31},{"presence":true,"width":32},{"presence":true,"width":32},{"nested":2155873457,"presence":true},{"nested":2155873457,"presence":true},{"presence":true,"width":31},{"presence":true,"width":31},{"presence":true,"width":6},{"presence":true,"width":5},{"presence":true,"width":31},{"presence":false,"width":2},{"presence":false,"width":3},{"presence":true,"width":32}]},"2155874085":{"fields":[{"nested":2155874995,"presence":false},{"presence":false,"width":1},{"presence":false,"width":32}]},"2155874174":{"capacity":2,"fields":[{"presence":false,"width":32}]},"2155874352":{"fields":[{"nested":2155889060,"presence":true},{"presence":true,"width":31},{"presence":true,"width":32}]},"2155874412":{"fields":[{"presence":true,"width":7},{"presence":false,"width":1},{"nested":2155888923,"presence":true}]},"2155874466":{"fields":[{"presence":true,"width":6},{"nested":2155889418,"presence":true}]},"2155874467":{"fields":[{"presence":false,"width":4},{"presence":false,"width":3},{"presence":false,"width":1},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"nested":2155893565,"presence":false},{"presence":false,"width":32},{"presence":false,"width":10},{"presence":false,"width":32},{"presence":false,"width":1},{"presence":false,"width":32},{"presence":false,"width":32},{"nested":2155873457,"presence":false},{"presence":false,"width":32},{"nested":2155889868,"presence":false}]},"2155874512":{"fields":[{"nested":2155888908,"presence":true},{"nested":2155889190,"presence":true},{"nested":2155889204,"presence":true},{"nested":2155889365,"presence":true},{"presence":true,"width":32},{"nested":2155873627,"presence":true}]},"2155874714":{"fields":[{"presence":true,"width":32},{"presence":true,"width":64},{"presence":true,"width":6}]},"2155874744":{"fields":[{"presence":false,"width":3},{"presence":false,"width":64}]},"2155874797":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"nested":2155893502,"presence":false},{"nested":2155875287,"presence":true},{"presence":true,"width":20},{"presence":true,"width":20},{"presence":true,"width":20}]},"2155874873":{"fields":[{"nested":2155875373,"presence":true},{"nested":2155875414,"presence":true},{"presence":true,"width":4}]},"2155874995":{"fields":[{"presence":false,"width":1},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32}]},"2155875096":{"fields":[{"presence":false,"width":8},{"presence":false,"width":2},{"nested":2155889596,"presence":false},{"presence":false,"width":64}]},"2155875103":{"fields":[{"presence":true,"width":4},{"nested":2155888726,"presence":true},{"presence":true,"width":64},{"presence":true,"width":64},{"presence":true,"width":64},{"presence":true,"width":64},{"presence":true,"width":32},{"presence":true,"width":32},{"nested":2155888734,"presence":true}]},"2155875215":{"fields":[{"presence":false,"width":1},{"presence":false,"width":1},{"presence":false,"width":1},{"presence":false,"width":64},{"presence":false,"width":32},{"nested":2155888720,"presence":false},{"presence":false,"width":10},{"presence":false,"width":32},{"presence":false,"width":32},{"nested":2155875525,"presence":false}]},"2155875287":{"fields":[{"nested":2155893246,"presence":false},{"nested":2155875475,"presence":false},{"nested":2155875321,"presence":false},{"nested":2155888734,"presence":true}]},"2155875321":{"fields":[{"presence":false,"width":3},{"nested":2155875850,"presence":false}]},"2155875361":{"fields":[{"presence":false,"width":3},{"presence":false,"width":8},{"presence":false,"width":32}]},"2155875373":{"fields":[{"nested":2155888734,"presence":false},{"nested":2155888734,"presence":false},{"presence":false,"width":64},{"presence":false,"width":64},{"presence":false,"width":64}]},"2155875414":{"fields":[{"nested":2155875103,"presence":true},{"nested":2155875743,"presence":true},{"nested":2155875361,"presence":true},{"nested":2155875742,"presence":true}]},"2155875439":{"fields":[{"presence":false,"width":32},{"presence":false,"width":2},{"nested":2155875914,"presence":false},{"presence":false,"width":20},{"nested":2155875487,"presence":false}]},"2155875475":{"fields":[{"presence":false,"width":8},{"presence":false,"width":3},{"presence":false,"width":32}]},"2155875487":{"fields":[{"presence":false,"width":8},{"presence":false,"width":20},{"nested":2155893905,"presence":false},{"nested":2155889596,"presence":false},{"presence":false,"width":64}]},"2155875525":{"fields":[{"presence":false,"width":1},{"nested":2155893565,"presence":false},{"presence":false,"width":32},{"presence":false,"width":1},{"presence":false,"width":64},{"nested":2155890305,"presence":false},{"nested":2155878798,"presence":false},{"presence":false,"width":16},{"presence":false,"width":16},{"presence":false,"width":32},{"nested":2155888799,"presence":false}]},"2155875590":{"fields":[{"dynamic":true,"presence":false}]},"2155875607":{"fields":[{"presence":false,"width":32},{"dynamic":true,"presence":false}]},"2155875714":{"fields":[{"presence":false,"width":10},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":2},{"presence":false,"width":2},{"presence":true,"width":8},{"nested":2155875096,"presence":true}]},"2155875742":{"fields":[{"presence":false,"width":3},{"nested":2155875850,"presence":false},{"presence":false,"width":32}]},"2155875743":{"fields":[{"nested":2155875714,"presence":true},{"nested":2155875714,"presence":true},{"presence":true,"width":8},{"presence":true,"width":8},{"presence":true,"width":3}]},"2155875850":{"fields":[{"presence":false,"width":8},{"presence":false,"width":10},{"presence":false,"width":32}]},"2155875914":{"fields":[{"presence":false,"width":8},{"presence":false,"width":2},{"presence":false,"width":5},{"presence":false,"width":1}]},"2155876457":{"fields":[{"presence":true,"width":32},{"presence":true,"width":32}]},"2155876482":{"capacity":64,"fields":[{"presence":true,"width":64}]},"2155876486":{"capacity":128,"fields":[{"presence":true,"width":32}]},"2155876487":{"fields":[{"presence":true,"width":32},{"nested":2155876489,"presence":true}]},"2155876489":{"capacity":326,"fields":[{"nested":2155878112,"presence":false}]},"2155876501":{"capacity":20,"fields":[{"nested":2155878344,"presence":false}]},"2155877855":{"fields":[{"nested":2155890604,"presence":true},{"presence":true,"width":32}]},"2155877857":{"fields":[{"presence":false,"width":2},{"presence":false,"width":2},{"presence":false,"width":2},{"presence":false,"width":3}]},"2155878098":{"capacity":3,"fields":[{"presence":true,"width":32}]},"2155878103":{"fields":[{"presence":true,"width":64},{"presence":true,"width":16},{"nested":2155890316,"presence":true},{"presence":true,"width":4}]},"2155878112":{"fields":[{"presence":true,"width":16},{"presence":true,"width":64},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32}]},"2155878136":{"fields":[{"presence":true,"width":32},{"presence":true,"width":32},{"nested":2155878691,"presence":true}]},"2155878145":{"fields":[{"presence":true,"width":32},{"nested":2155890289,"presence":true},{"nested":2155878710,"presence":true},{"nested":2155878376,"presence":true}]},"2155878148":{"fields":[{"presence":true,"width":8},{"presence":true,"width":16}]},"2155878149":{"capacity":2,"fields":[{"nested":2155878597,"presence":true}]},"2155878152":{"fields":[{"nested":2155878821,"presence":false},{"presence":false,"width":8}]},"2155878161":{"fields":[{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":16}]},"2155878164":{"fields":[{"presence":true,"width":64},{"nested":2155878396,"presence":true},{"nested":2155878426,"presence":true},{"nested":2155891224,"presence":true},{"nested":2155878911,"presence":true},{"nested":2155890138,"presence":true},{"nested":2155878329,"presence":true},{"nested":2155878716,"presence":true},{"nested":2155890599,"presence":true},{"nested":2155878229,"presence":true},{"nested":2155878145,"presence":true},{"nested":2155891745,"presence":true},{"nested":2155895751,"presence":true},{"nested":2155876482,"presence":true},{"nested":2155878180,"presence":true},{"nested":2155878587,"presence":true},{"nested":2155890475,"presence":true},{"nested":2155878136,"presence":true}]},"2155878166":{"fields":[{"nested":2155878188,"presence":true},{"nested":2155878358,"presence":true}]},"2155878180":{"fields":[{"presence":true,"width":64},{"nested":2155878786,"presence":true}]},"2155878188":{"fields":[{"nested":2155890633,"presence":true},{"nested":2155889091,"presence":true}]},"2155878194":{"fields":[{"presence":true,"width":64},{"nested":2155878688,"presence":true},{"nested":2155878161,"presence":true},{"presence":true,"width":16},{"nested":2155878470,"presence":true},{"nested":2155895304,"presence":true},{"nested":2155892389,"presence":true}]},"2155878223":{"fields":[{"presence":true,"width":32},{"nested":2155890402,"presence":true}]},"2155878229":{"fields":[{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":64},{"presence":true,"width":64},{"presence":true,"width":64},{"nested":2155878324,"presence":true}]},"2155878251":{"fields":[{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":16}]},"2155878273":{"fields":[{"nested":2155896239,"presence":true},{"presence":true,"width":2},{"nested":2155878807,"presence":true},{"presence":true,"width":16},{"presence":true,"width":32},{"presence":true,"width":64},{"presence":true,"width":64}]},"2155878302":{"fields":[{"nested":2155878098,"presence":true},{"nested":2155889091,"presence":true},{"presence":true,"width":32}]},"2155878324":{"fields":[{"presence":true,"width":1},{"presence":true,"width":64}]},"2155878329":{"fields":[{"presence":false,"width":16},{"presence":false,"width":16},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":64},{"presence":false,"width":1}]},"2155878344":{"fields":[{"nested":2155890459,"presence":true},{"presence":true,"width":8}]},"2155878358":{"fields":[{"nested":2155878149,"presence":true},{"nested":2155878384,"presence":true},{"nested":2155878953,"presence":true}]},"2155878371":{"fields":[{"presence":true,"width":8},{"presence":true,"width":32}]},"2155878376":{"fields":[{"presence":false,"width":32},{"presence":false,"width":64}]},"2155878384":{"fields":[{"presence":true,"width":1},{"presence":true,"width":4},{"presence":true,"width":3},{"presence":true,"width":4},{"presence":true,"width":2},{"presence":true,"width":2},{"presence":true,"width":2},{"presence":true,"width":3},{"presence":true,"width":2},{"presence":true,"width":3},{"presence":true,"width":2},{"presence":true,"width":3},{"presence":true,"width":4},{"presence":true,"width":4},{"presence":true,"width":1},{"presence":true,"width":1},{"presence":true,"width":1},{"presence":true,"width":1},{"presence":true,"width":1},{"presence":true,"width":1},{"presence":true,"width":3}]},"2155878396":{"fields":[{"presence":true,"width":8},{"presence":true,"width":8},{"presence":true,"width":8}]},"2155878397":{"fields":[{"presence":true,"width":64},{"nested":2155878396,"presence":true},{"nested":2155878426,"presence":true},{"nested":2155878485,"presence":true},{"nested":2155878691,"presence":true}]},"2155878405":{"fields":[{"nested":2155890012,"presence":true},{"nested":2155895475,"presence":true},{"nested":2155895408,"presence":true}]},"2155878407":{"fields":[{"presence":true,"width":64},{"nested":2155890648,"presence":false}]},"2155878416":{"fields":[{"presence":true,"width":64},{"presence":true,"width":16},{"presence":true,"width":8},{"nested":2155878136,"presence":true},{"nested":2155878619,"presence":true}]},"2155878426":{"fields":[{"presence":false,"width":16},{"presence":false,"width":8},{"presence":false,"width":8},{"presence":false,"width":8},{"presence":false,"width":16},{"presence":false,"width":16},{"presence":false,"width":16},{"nested":2155890437,"presence":false},{"nested":2155890437,"presence":false},{"presence":false,"width":16},{"presence":false,"width":32},{"presence":false,"width":2}]},"2155878441":{"fields":[{"presence":true,"width":16},{"presence":true,"width":32},{"presence":true,"width":4},{"nested":2155878655,"presence":true},{"nested":2155878522,"presence":true}]},"2155878460":{"fields":[{"presence":true,"width":64},{"presence":true,"width":16},{"presence":true,"width":16},{"presence":true,"width":16},{"nested":2155876457,"presence":true},{"nested":2155890364,"presence":true}]},"2155878470":{"fields":[{"nested":2155878251,"presence":true},{"nested":2155890217,"presence":true},{"presence":true,"width":16},{"nested":2155889606,"presence":true},{"nested":2155888734,"presence":true},{"presence":true,"width":8}]},"2155878485":{"fields":[{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32},{"nested":2155894035,"presence":true},{"nested":2155888849,"presence":true},{"nested":2155890137,"presence":true},{"nested":2155890093,"presence":true},{"nested":2155895194,"presence":true},{"nested":2155890116,"presence":true},{"nested":2155890116,"presence":true},{"nested":2155890116,"presence":true},{"nested":2155890435,"presence":true},{"nested":2155890435,"presence":true},{"nested":2155890435,"presence":true},{"nested":2155890435,"presence":true}]},"2155878492":{"fields":[{"presence":true,"width":16},{"presence":true,"width":2}]},"2155878522":{"fields":[{"nested":2155878161,"presence":true},{"presence":true,"width":8}]},"2155878537":{"fields":[{"presence":true,"width":8},{"presence":true,"width":64}]},"2155878582":{"fields":[{"presence":true,"width":8},{"presence":true,"width":32}]},"2155878583":{"fields":[{"presence":true,"width":64},{"presence":true,"width":64},{"nested":2155895538,"presence":true},{"nested":2155890450,"presence":true}]},"2155878587":{"fields":[{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":16},{"nested":2155878674,"presence":true},{"nested":2155878674,"presence":true},{"nested":2155890407,"presence":true},{"nested":2155892833,"presence":true},{"presence":true,"width":1},{"presence":true,"width":1},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32}]},"2155878597":{"capacity":2,"fields":[{"presence":false,"width":32}]},"2155878599":{"fields":[{"presence":true,"width":64},{"nested":2155890209,"presence":true},{"presence":true,"width":32},{"presence":true,"width":64},{"nested":2155878854,"presence":true},{"nested":2155878166,"presence":true},{"nested":2155876487,"presence":true},{"nested":2155878911,"presence":true},{"nested":2155890475,"presence":true},{"nested":2155890501,"presence":true},{"nested":2155891468,"presence":true},{"nested":2155895737,"presence":true},{"nested":2155880112,"presence":true},{"nested":2155880102,"presence":true},{"nested":2155878407,"presence":true},{"presence":true,"width":3},{"nested":2155895538,"presence":true},{"nested":2155890450,"presence":true},{"nested":2155878944,"presence":true},{"nested":2155890213,"presence":true},{"presence":true,"width":16},{"presence":true,"width":32},{"nested":2155878223,"presence":true},{"nested":2155896756,"presence":true},{"nested":2155872981,"presence":true},{"presence":true,"width":32}]},"2155878619":{"fields":[{"nested":2155878629,"presence":true},{"presence":true,"width":32},{"presence":true,"width":8}]},"2155878621":{"fields":[{"nested":2155878619,"presence":true},{"nested":2155878695,"presence":true},{"nested":2155878654,"presence":true},{"presence":true,"width":32},{"nested":2155878405,"presence":true}]},"2155878629":{"fields":[{"presence":false,"width":8},{"presence":false,"width":8},{"presence":false,"width":3},{"presence":false,"width":5}]},"2155878654":{"fields":[{"nested":2155889596,"presence":true},{"presence":true,"width":64}]},"2155878655":{"fields":[{"nested":2155878376,"presence":false},{"presence":false,"width":32}]},"2155878674":{"fields":[{"presence":true,"width":1},{"nested":2155890536,"presence":true}]},"2155878688":{"fields":[{"presence":false,"width":64},{"presence":false,"width":2}]},"2155878689":{"fields":[{"presence":true,"width":64},{"presence":true,"width":64},{"nested":2155895538,"presence":true},{"nested":2155890450,"presence":true}]},"2155878691":{"fields":[{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":16}]},"2155878695":{"fields":[{"nested":2155890414,"presence":true},{"presence":true,"width":64},{"presence":true,"width":64},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":8},{"presence":true,"width":8}]},"2155878710":{"fields":[{"presence":true,"width":32},{"nested":2155876486,"presence":true},{"nested":2155876501,"presence":true}]},"2155878716":{"fields":[{"nested":2155878302,"presence":true},{"nested":2155878621,"presence":true}]},"2155878764":{"fields":[{"presence":true,"width":8},{"nested":2155895716,"presence":true}]},"2155878786":{"fields":[{"presence":true,"width":16},{"presence":true,"width":32}]},"2155878798":{"fields":[{"presence":false,"width":3},{"presence":false,"width":16},{"presence":false,"width":8},{"nested":2155888799,"presence":false},{"presence":false,"width":32}]},"2155878807":{"fields":[{"presence":true,"width":16},{"presence":true,"width":64},{"presence":true,"width":32}]},"2155878821":{"capacity":2,"fields":[{"presence":false,"width":8}]},"2155878854":{"capacity":2,"fields":[{"presence":true,"width":64}]},"2155878911":{"fields":[{"presence":true,"width":16},{"presence":true,"width":16},{"nested":2155894987,"presence":true}]},"2155878914":{"fields":[{"presence":true,"width":16},{"presence":true,"width":32},{"presence":true,"width":4},{"presence":true,"width":2}]},"2155878944":{"fields":[{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":3}]},"2155878953":{"capacity":4,"fields":[{"presence":false,"width":16}]},"2155878972":{"fields":[{"presence":true,"width":16},{"presence":true,"width":32}]},"2155880072":{"fields":[{"presence":false,"width":64},{"presence":false,"width":32}]},"2155880102":{"fields":[{"nested":2155896227,"presence":false},{"nested":2155896228,"presence":false}]},"2155880112":{"fields":[{"presence":true,"width":64},{"nested":2155896761,"presence":false},{"nested":2155896751,"presence":false}]},"2155880119":{"fields":[{"presence":true,"width":8},{"presence":true,"width":64}]},"2155880552":{"fields":[{"presence":false,"width":1}]},"2155881101":{"fields":[{"presence":false,"width":31},{"nested":2155873457,"presence":false}]},"2155881125":{"fields":[{"nested":2155873600,"presence":false},{"nested":2155882009,"presence":false},{"nested":2155873862,"presence":false},{"nested":2155881381,"presence":false},{"presence":false,"width":32}]},"2155881381":{"fields":[{"presence":false,"width":1},{"presence":false,"width":16}]},"2155881402":{"fields":[{"presence":false,"width":1},{"nested":2155895916,"presence":false},{"nested":2155895855,"presence":false},{"presence":false,"width":32}]},"2155881805":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":1},{"presence":false,"width":1},{"nested":2155873457,"presence":false},{"presence":false,"width":6},{"nested":2155891747,"presence":false},{"nested":2155891674,"presence":false},{"presence":false,"width":32}]},"2155882009":{"fields":[{"nested":2155895864,"presence":false},{"presence":false,"width":32},{"presence":false,"width":1},{"presence":false,"width":1},{"presence":false,"width":1}]},"2155882076":{"capacity":2,"fields":[{"presence":false,"width":32}]},"2155882284":{"fields":[{"presence":false,"width":1}]},"2155882338":{"fields":[{"presence":false,"width":4},{"presence":false,"width":6},{"presence":false,"width":32},{"presence":false,"width":5},{"presence":false,"width":5},{"presence":false,"width":6},{"presence":false,"width":1}]},"2155882468":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32}]},"2155882921":{"fields":[]},"2155883006":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":1},{"presence":false,"width":32},{"nested":2155873457,"presence":false}]},"2155883247":{"fields":[{"nested":2155891548,"presence":false},{"nested":2155892297,"presence":false}]},"2155883288":{"fields":[{"nested":2155892297,"presence":false}]},"2155883568":{"fields":[{"nested":2155873600,"presence":false},{"nested":2155882009,"presence":false},{"nested":2155873862,"presence":false},{"nested":2155881381,"presence":false},{"presence":false,"width":32}]},"2155883656":{"fields":[{"presence":false,"width":32},{"nested":2155883860,"presence":false},{"nested":2155883850,"presence":false},{"nested":2155884044,"presence":false},{"nested":2155884462,"presence":false},{"nested":2155884178,"presence":false},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":1}]},"2155883679":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"nested":2155889001,"presence":false}]},"2155883761":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":8}]},"2155883850":{"capacity":6,"fields":[{"presence":false,"width":32}]},"2155883860":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":64},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":64},{"presence":false,"width":32},{"presence":false,"width":32}]},"2155883902":{"fields":[{"presence":false,"width":64},{"presence":false,"width":32},{"presence":false,"width":16}]},"2155883916":{"fields":[{"nested":2155885210,"presence":false},{"presence":false,"width":64}]},"2155883975":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32}]},"2155884044":{"fields":[{"presence":false,"width":64},{"presence":false,"width":64},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32}]},"2155884178":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":1}]},"2155884199":{"fields":[{"presence":false,"width":1},{"presence":false,"width":1},{"presence":false,"width":32}]},"2155884365":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"nested":2155889001,"presence":false},{"nested":2155889001,"presence":false},{"nested":2155889001,"presence":false},{"nested":2155894541,"presence":false}]},"2155884368":{"fields":[{"presence":false,"width":1},{"presence":false,"width":32},{"presence":false,"width":16},{"nested":2155892661,"presence":false},{"presence":false,"width":4},{"nested":2155884420,"presence":true},{"nested":2155894617,"presence":true},{"nested":2155894687,"presence":true},{"presence":true,"width":32},{"nested":2155883860,"presence":true},{"nested":2155883850,"presence":true},{"nested":2155884044,"presence":true},{"nested":2155884462,"presence":true},{"nested":2155884199,"presence":true},{"nested":2155884637,"presence":true},{"nested":2155894753,"presence":true},{"nested":2155894585,"presence":true},{"nested":2155896267,"presence":true},{"nested":2155884365,"presence":true},{"presence":true,"width":64},{"nested":2155882076,"presence":true},{"nested":2155889868,"presence":true},{"nested":2155896287,"presence":true},{"nested":2155896289,"presence":true},{"nested":2155894844,"presence":true},{"nested":2155894777,"presence":true},{"nested":2155894603,"presence":true},{"nested":2155895555,"presence":true},{"nested":2155896303,"presence":true},{"nested":2155896310,"presence":true},{"nested":2155896275,"presence":true},{"nested":2155896301,"presence":true},{"nested":2155885115,"presence":true}]},"2155884395":{"fields":[{"presence":false,"width":64},{"nested":2155872659,"presence":false},{"nested":2155872659,"presence":false},{"presence":false,"width":1},{"presence":false,"width":32},{"nested":2155872659,"presence":false},{"presence":false,"width":32}]},"2155884420":{"fields":[{"nested":2155888734,"presence":false},{"presence":false,"width":64},{"presence":false,"width":64},{"presence":false,"width":64},{"presence":false,"width":64},{"presence":false,"width":5},{"presence":false,"width":64},{"presence":false,"width":32},{"presence":false,"width":1}]},"2155884462":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":1},{"presence":false,"width":1},{"presence":false,"width":1},{"presence":false,"width":1}]},"2155884520":{"fields":[{"presence":false,"width":32},{"nested":2155883860,"presence":false},{"nested":2155884044,"presence":false},{"nested":2155884178,"presence":false},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32}]},"2155884637":{"capacity":2,"fields":[{"presence":false,"width":32}]},"2155884748":{"fields":[{"presence":false,"width":32},{"presence":false,"width":1}]},"2155884894":{"fields":[{"presence":false,"width":1},{"presence":false,"width":32},{"presence":false,"width":32}]},"2155884903":{"fields":[{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32}]},"2155884974":{"fields":[{"presence":false,"width":32},{"nested":2155873457,"presence":false}]},"2155885079":{"fields":[{"presence":false,"width":32},{"presence":false,"width":16},{"presence":false,"width":1},{"presence":false,"width":32},{"presence":false,"width":16},{"presence":false,"width":1},{"presence":false,"width":32},{"presence":false,"width":16},{"presence":false,"width":1}]},"2155885093":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32}]},"2155885115":{"capacity":3,"fields":[{"presence":false,"width":32}]},"2155885116":{"capacity":3,"fields":[{"presence":false,"width":32}]},"2155885134":{"fields":[{"nested":2155885210,"presence":false},{"nested":2155885116,"presence":false},{"presence":false,"width":32}]},"2155885172":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":2},{"presence":false,"width":2}]},"2155885174":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32}]},"2155885191":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32}]},"2155885208":{"fields":[{"presence":false,"width":32},{"nested":2155883850,"presence":false}]},"2155885210":{"fields":[{"presence":false,"width":32},{"nested":2155874744,"presence":false},{"presence":false,"width":32},{"nested":2155883860,"presence":false},{"nested":2155883850,"presence":false},{"nested":2155884044,"presence":false},{"nested":2155884462,"presence":false},{"nested":2155884199,"presence":false},{"nested":2155894753,"presence":false},{"nested":2155894585,"presence":false},{"presence":false,"width":32},{"presence":false,"width":32}]},"2155885221":{"capacity":3,"fields":[{"presence":false,"width":32}]},"2155888648":{"capacity":128,"fields":[{"presence":false,"width":8}]},"2155888720":{"capacity":64,"fields":[{"presence":false,"width":8}]},"2155888726":{"fields":[{"nested":2155888648,"presence":false}]},"2155888734":{"capacity":8,"fields":[{"presence":false,"width":8}]},"2155888799":{"fields":[{"nested":2155889574,"presence":false}]},"2155888849":{"capacity":32,"fields":[{"presence":false,"width":32}]},"2155888855":{"fields":[{"presence":false,"width":3},{"counted":true,"nested":2155889405,"presence":false}]},"2155888908":{"fields":[{"presence":false,"width":5},{"counted":true,"nested":2155889527,"presence":false}]},"2155888923":{"capacity":24,"fields":[{"presence":true,"width":6}]},"2155888926":{"capacity":12,"fields":[{"presence":true,"width":32}]},"2155888941":{"fields":[{"presence":false,"width":3},{"counted":true,"nested":2155889454,"presence":false}]},"2155888991":{"capacity":128,"fields":[{"presence":false,"width":8}]},"2155889001":{"capacity":3,"fields":[{"presence":false,"width":32}]},"2155889050":{"fields":[{"presence":false,"width":4},{"counted":true,"nested":2155889477,"presence":false}]},"2155889060":{"capacity":24,"fields":[{"nested":2155874412,"presence":false}]},"2155889091":{"capacity":4,"fields":[{"presence":false,"width":32}]},"2155889113":{"capacity":2,"fields":[{"nested":2155874714,"presence":false}]},"2155889190":{"fields":[{"presence":false,"width":4},{"counted":true,"nested":2155889355,"presence":false}]},"2155889204":{"fields":[{"presence":false,"width":5},{"counted":true,"nested":2155889676,"presence":false}]},"2155889234":{"fields":[{"presence":false,"width":4},{"counted":true,"nested":2155889370,"presence":false}]},"2155889355":{"capacity":8,"fields":[{"nested":2155874466,"presence":false}]},"2155889365":{"fields":[{"presence":false,"width":2},{"counted":true,"nested":2155889113,"presence":false}]},"2155889370":{"capacity":8,"fields":[{"presence":false,"width":32}]},"2155889405":{"capacity":4,"fields":[{"dynamic":true,"presence":false}]},"2155889418":{"fields":[{"presence":false,"width":4},{"counted":true,"nested":2155888926,"presence":false}]},"2155889454":{"capacity":4,"fields":[{"nested":2155873185,"presence":false}]},"2155889477":{"capacity":8,"fields":[{"presence":false,"width":32}]},"2155889527":{"capacity":16,"fields":[{"nested":2155874016,"presence":false}]},"2155889567":{"capacity":24,"fields":[{"presence":true,"width":7}]},"2155889574":{"capacity":40,"fields":[{"presence":false,"width":8}]},"2155889596":{"fields":[{"presence":false,"width":8},{"counted":true,"nested":2155888991,"presence":false}]},"2155889606":{"capacity":36,"fields":[{"presence":false,"width":8}]},"2155889676":{"capacity":24,"fields":[{"presence":true,"width":32}]},"2155889727":{"fields":[{"presence":false,"width":2}]},"2155889868":{"fields":[{"presence":false,"width":3},{"counted":true,"nested":2155889961,"presence":false}]},"2155889961":{"capacity":6,"fields":[{"presence":false,"width":32}]},"2155890012":{"capacity":10,"fields":[{"presence":false,"width":32}]},"2155890093":{"capacity":8,"fields":[{"nested":2155878537,"presence":false}]},"2155890116":{"capacity":16,"fields":[{"presence":true,"width":16}]},"2155890137":{"capacity":20,"fields":[{"nested":2155878460,"presence":false}]},"2155890138":{"capacity":20,"fields":[{"presence":false,"width":64}]},"2155890198":{"fields":[{"presence":false,"width":2}]},"2155890209":{"fields":[{"presence":false,"width":4},{"counted":true,"nested":2155890567,"presence":false}]},"2155890213":{"capacity":256,"fields":[{"presence":true,"width":32}]},"2155890217":{"capacity":5,"fields":[{"nested":2155878152,"presence":false}]},"2155890229":{"capacity":64,"fields":[{"presence":true,"width":32}]},"2155890289":{"capacity":64,"fields":[{"nested":2155878441,"presence":false}]},"2155890305":{"fields":[{"presence":false,"width":6},{"counted":true,"nested":2155890455,"presence":false}]},"2155890316":{"capacity":17,"fields":[{"presence":false,"width":16}]},"2155890364":{"capacity":6,"fields":[{"nested":2155878148,"presence":false}]},"2155890402":{"capacity":30,"fields":[{"nested":2155878273,"presence":false}]},"2155890407":{"fields":[{"presence":false,"width":5},{"counted":true,"nested":2155890499,"presence":false}]},"2155890414":{"capacity":20,"fields":[{"nested":2155878103,"presence":false}]},"2155890435":{"capacity":16,"fields":[{"nested":2155878371,"presence":false}]},"2155890437":{"capacity":3,"fields":[{"presence":false,"width":16}]},"2155890450":{"capacity":5,"fields":[{"presence":false,"width":16}]},"2155890455":{"capacity":50,"fields":[{"nested":2155878492,"presence":false}]},"2155890459":{"capacity":12,"fields":[{"presence":true,"width":32}]},"2155890461":{"fields":[{"presence":false,"width":7},{"counted":true,"nested":2155890229,"presence":false}]},"2155890475":{"capacity":128,"fields":[{"presence":true,"width":32}]},"2155890499":{"capacity":20,"fields":[{"nested":2155878492,"presence":false}]},"2155890501":{"capacity":127,"fields":[{"nested":2155878251,"presence":false}]},"2155890536":{"capacity":7,"fields":[{"nested":2155878582,"presence":false}]},"2155890567":{"capacity":10,"fields":[{"presence":false,"width":64}]},"2155890599":{"fields":[{"presence":false,"width":7},{"counted":true,"nested":2155890501,"presence":false}]},"2155890604":{"capacity":4,"fields":[{"presence":true,"width":31}]},"2155890633":{"capacity":128,"fields":[{"presence":true,"width":64}]},"2155890648":{"capacity":256,"fields":[{"presence":true,"width":2}]},"2155891224":{"fields":[{"presence":true,"width":32},{"nested":2155893885,"presence":true}]},"2155891468":{"capacity":2560,"fields":[{"presence":true,"width":2}]},"2155891548":{"fields":[{"presence":false,"width":6},{"counted":true,"nested":2155892344,"presence":false}]},"2155891674":{"fields":[{"presence":false,"width":3},{"counted":true,"nested":2155892292,"presence":false}]},"2155891745":{"capacity":2048,"fields":[{"presence":true,"width":2}]},"2155891747":{"fields":[{"presence":false,"width":5},{"counted":true,"nested":2155891983,"presence":false}]},"2155891864":{"capacity":16,"fields":[{"presence":true,"width":32}]},"2155891983":{"capacity":16,"fields":[{"presence":false,"width":64}]},"2155892049":{"capacity":512,"fields":[{"presence":false,"width":8}]},"2155892292":{"capacity":6,"fields":[{"presence":false,"width":64}]},"2155892297":{"fields":[{"presence":false,"width":5},{"counted":true,"nested":2155891864,"presence":false}]},"2155892344":{"capacity":32,"fields":[{"nested":2155882338,"presence":true}]},"2155892389":{"capacity":8,"fields":[{"presence":false,"width":32}]},"2155892661":{"fields":[{"nested":2155892049,"presence":false}]},"2155892833":{"fields":[{"presence":false,"width":5},{"counted":true,"nested":2155895256,"presence":false}]},"2155893246":{"capacity":40,"fields":[{"nested":2155875439,"presence":false}]},"2155893291":{"capacity":50,"fields":[{"nested":2155875607,"presence":false}]},"2155893502":{"capacity":20,"fields":[{"nested":2155874873,"presence":false}]},"2155893565":{"fields":[{"presence":false,"width":6},{"counted":true,"nested":2155893291,"presence":false}]},"2155893885":{"capacity":320,"fields":[{"nested":2155878112,"presence":false}]},"2155893905":{"capacity":20,"fields":[{"presence":false,"width":8}]},"2155894035":{"capacity":5,"fields":[{"nested":2155878764,"presence":false}]},"2155894481":{"capacity":70,"fields":[{"nested":2155883656,"presence":false}]},"2155894515":{"capacity":50,"fields":[{"nested":2155883975,"presence":false}]},"2155894537":{"capacity":10,"fields":[{"nested":2155883916,"presence":false}]},"2155894541":{"fields":[{"presence":false,"width":5},{"counted":true,"nested":2155894913,"presence":false}]},"2155894585":{"capacity":3,"fields":[{"nested":2155883761,"presence":false}]},"2155894603":{"fields":[{"presence":false,"width":7},{"counted":true,"nested":2155894481,"presence":false}]},"2155894617":{"capacity":20,"fields":[{"nested":2155883902,"presence":false}]},"2155894663":{"capacity":3,"fields":[{"nested":2155884395,"presence":false}]},"2155894687":{"fields":[{"presence":false,"width":6},{"counted":true,"nested":2155894515,"presence":false}]},"2155894753":{"capacity":6,"fields":[{"nested":2155884178,"presence":false}]},"2155894777":{"fields":[{"presence":false,"width":2},{"counted":true,"nested":2155894663,"presence":false}]},"2155894844":{"fields":[{"presence":false,"width":4},{"counted":true,"nested":2155894537,"presence":false}]},"2155894913":{"capacity":30,"fields":[{"nested":2155883679,"presence":false}]},"2155894987":{"capacity":16,"fields":[{"nested":2155878914,"presence":false}]},"2155895194":{"capacity":32,"fields":[{"presence":true,"width":16}]},"2155895256":{"capacity":20,"fields":[{"nested":2155878972,"presence":false}]},"2155895304":{"capacity":8,"fields":[{"presence":false,"width":16}]},"2155895408":{"capacity":5,"fields":[{"presence":false,"width":32}]},"2155895475":{"capacity":320,"fields":[{"presence":false,"width":32}]},"2155895538":{"capacity":27,"fields":[{"presence":false,"width":16}]},"2155895555":{"fields":[{"presence":false,"width":4},{"counted":true,"nested":2155895556,"presence":false}]},"2155895556":{"capacity":12,"fields":[{"nested":2155884520,"presence":false}]},"2155895673":{"fields":[{"presence":false,"width":4},{"counted":true,"nested":2155895721,"presence":false}]},"2155895716":{"capacity":16,"fields":[{"presence":false,"width":32}]},"2155895721":{"capacity":8,"fields":[{"presence":false,"width":16}]},"2155895737":{"capacity":256,"fields":[{"presence":false,"width":32}]},"2155895751":{"capacity":1024,"fields":[{"presence":false,"width":32}]},"2155895807":{"capacity":4,"fields":[{"nested":2155882468,"presence":false}]},"2155895815":{"capacity":4,"fields":[{"nested":2155884974,"presence":false}]},"2155895855":{"fields":[{"presence":false,"width":3},{"counted":true,"nested":2155895815,"presence":false}]},"2155895864":{"fields":[{"presence":false,"width":3},{"counted":true,"nested":2155895807,"presence":false}]},"2155895916":{"fields":[{"presence":false,"width":4},{"counted":true,"nested":2155895958,"presence":false}]},"2155895958":{"capacity":8,"fields":[{"nested":2155885093,"presence":false}]},"2155896227":{"capacity":64,"fields":[{"presence":false,"width":64}]},"2155896228":{"capacity":64,"fields":[{"nested":2155880072,"presence":false}]},"2155896239":{"fields":[{"presence":false,"width":3},{"counted":true,"nested":2155896242,"presence":false}]},"2155896242":{"capacity":6,"fields":[{"nested":2155878807,"presence":false}]},"2155896256":{"capacity":10,"fields":[{"nested":2155885191,"presence":false}]},"2155896261":{"capacity":25,"fields":[{"nested":2155885172,"presence":false}]},"2155896265":{"capacity":40,"fields":[{"nested":2155885134,"presence":false}]},"2155896267":{"capacity":3,"fields":[{"nested":2155885174,"presence":false}]},"2155896275":{"fields":[{"presence":false,"width":4},{"counted":true,"nested":2155896256,"presence":false}]},"2155896287":{"fields":[{"presence":false,"width":5},{"counted":true,"nested":2155896313,"presence":false}]},"2155896288":{"capacity":8,"fields":[{"nested":2155885221,"presence":false}]},"2155896289":{"fields":[{"presence":false,"width":6},{"counted":true,"nested":2155896265,"presence":false}]},"2155896301":{"fields":[{"presence":false,"width":4},{"counted":true,"nested":2155896288,"presence":false}]},"2155896303":{"fields":[{"presence":false,"width":5},{"counted":true,"nested":2155896306,"presence":false}]},"2155896306":{"capacity":30,"fields":[{"nested":2155885208,"presence":false}]},"2155896310":{"fields":[{"presence":false,"width":5},{"counted":true,"nested":2155896261,"presence":false}]},"2155896313":{"capacity":20,"fields":[{"nested":2155885210,"presence":false}]},"2155896751":{"fields":[{"presence":false,"width":7},{"counted":true,"nested":2155896759,"presence":false}]},"2155896756":{"capacity":32,"fields":[{"nested":2155880119,"presence":false}]},"2155896759":{"capacity":64,"fields":[{"nested":2155878972,"presence":false}]},"2155896761":{"fields":[{"presence":false,"width":7},{"counted":true,"nested":2155896770,"presence":false}]},"2155896770":{"capacity":64,"fields":[{"nested":2155878492,"presence":false}]}}
++{"2155872263":{"fields":[{"presence":false,"width":32}]},"2155872659":{"capacity":3,"fields":[{"presence":false,"width":32}]},"2155872981":{"capacity":32,"fields":[{"presence":false,"width":64}]},"2155873111":{"fields":[{"presence":true,"width":31},{"presence":true,"width":31},{"presence":true,"width":31},{"presence":true,"width":6},{"presence":true,"width":7},{"presence":true,"width":31},{"presence":false,"width":2},{"presence":false,"width":3},{"presence":false,"width":1},{"presence":false,"width":1},{"nested":2155889234,"presence":true},{"nested":2155889567,"presence":true}]},"2155873162":{"fields":[{"presence":true,"width":6},{"presence":true,"width":31},{"presence":true,"width":31},{"presence":false,"width":1}]},"2155873185":{"capacity":2,"fields":[{"presence":false,"width":32}]},"2155873400":{"fields":[{"presence":false,"width":1},{"presence":false,"width":64}]},"2155873418":{"fields":[{"presence":false,"width":32},{"presence":false,"width":1}]},"2155873457":{"fields":[{"presence":false,"width":32},{"presence":false,"width":7},{"presence":false,"width":16}]},"2155873592":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32}]},"2155873600":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":1},{"presence":false,"width":1},{"presence":false,"width":1},{"presence":false,"width":3},{"presence":false,"width":2}]},"2155873622":{"fields":[{"nested":2155873592,"presence":true},{"nested":2155888941,"presence":true}]},"2155873627":{"fields":[{"presence":false,"width":32},{"presence":true,"width":64}]},"2155873731":{"fields":[{"presence":false,"width":1},{"presence":false,"width":1},{"presence":false,"width":32},{"presence":false,"width":32}]},"2155873753":{"fields":[{"presence":true,"width":31},{"presence":true,"width":9},{"presence":true,"width":31},{"nested":2155873162,"presence":true},{"nested":2155877855,"presence":true},{"presence":true,"width":31},{"presence":false,"width":2},{"presence":true,"width":31},{"presence":true,"width":4},{"presence":true,"width":4},{"presence":false,"width":1},{"presence":false,"width":1}]},"2155873778":{"fields":[{"presence":false,"width":2},{"nested":2155873457,"presence":false}]},"2155873850":{"fields":[]},"2155873862":{"fields":[{"presence":false,"width":64},{"presence":false,"width":8},{"presence":false,"width":6},{"nested":2155889050,"presence":false}]},"2155874016":{"fields":[{"presence":true,"width":64},{"presence":false,"width":1},{"nested":2155890461,"presence":true},{"nested":2155888855,"presence":true}]},"2155874078":{"fields":[{"nested":2155873457,"presence":true},{"nested":2155873457,"presence":true},{"nested":2155889868,"presence":true},{"nested":2155895673,"presence":true},{"nested":2155877857,"presence":true},{"presence":true,"width":31},{"presence":true,"width":32},{"presence":true,"width":32},{"nested":2155873457,"presence":true},{"nested":2155873457,"presence":true},{"presence":true,"width":31},{"presence":true,"width":31},{"presence":true,"width":6},{"presence":true,"width":5},{"presence":true,"width":31},{"presence":false,"width":2},{"presence":false,"width":3},{"presence":true,"width":32}]},"2155874085":{"fields":[{"nested":2155874995,"presence":false},{"presence":false,"width":1},{"presence":false,"width":32}]},"2155874174":{"capacity":2,"fields":[{"presence":false,"width":32}]},"2155874352":{"fields":[{"nested":2155889060,"presence":true},{"presence":true,"width":31},{"presence":true,"width":32}]},"2155874412":{"fields":[{"presence":true,"width":7},{"presence":false,"width":1},{"nested":2155888923,"presence":true}]},"2155874466":{"fields":[{"presence":true,"width":6},{"nested":2155889418,"presence":true}]},"2155874467":{"fields":[{"presence":false,"width":4},{"presence":false,"width":3},{"presence":false,"width":1},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"nested":2155893565,"presence":false},{"presence":false,"width":32},{"presence":false,"width":10},{"presence":false,"width":32},{"presence":false,"width":1},{"presence":false,"width":32},{"presence":false,"width":32},{"nested":2155873457,"presence":false},{"presence":false,"width":32},{"nested":2155889868,"presence":false}]},"2155874512":{"fields":[{"nested":2155888908,"presence":true},{"nested":2155889190,"presence":true},{"nested":2155889204,"presence":true},{"nested":2155889365,"presence":true},{"presence":true,"width":32},{"nested":2155873627,"presence":true}]},"2155874714":{"fields":[{"presence":true,"width":32},{"presence":true,"width":64},{"presence":true,"width":6}]},"2155874744":{"fields":[{"presence":false,"width":3},{"presence":false,"width":64}]},"2155874797":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"nested":2155893502,"presence":false},{"nested":2155875287,"presence":true},{"presence":true,"width":20},{"presence":true,"width":20},{"presence":true,"width":20}]},"2155874873":{"fields":[{"nested":2155875373,"presence":true},{"nested":2155875414,"presence":true},{"presence":true,"width":4}]},"2155874995":{"fields":[{"presence":false,"width":1},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32}]},"2155875096":{"fields":[{"presence":false,"width":8},{"presence":false,"width":2},{"nested":2155889596,"presence":false},{"presence":false,"width":64}]},"2155875103":{"fields":[{"presence":true,"width":4},{"nested":2155888726,"presence":true},{"presence":true,"width":64},{"presence":true,"width":64},{"presence":true,"width":64},{"presence":true,"width":64},{"presence":true,"width":32},{"presence":true,"width":32},{"nested":2155888734,"presence":true}]},"2155875215":{"fields":[{"presence":false,"width":1},{"presence":false,"width":1},{"presence":false,"width":1},{"presence":false,"width":64},{"presence":false,"width":32},{"nested":2155888720,"presence":false},{"presence":false,"width":10},{"presence":false,"width":32},{"presence":false,"width":32},{"nested":2155875525,"presence":false}]},"2155875287":{"fields":[{"nested":2155893246,"presence":false},{"nested":2155875475,"presence":false},{"nested":2155875321,"presence":false},{"nested":2155888734,"presence":true}]},"2155875321":{"fields":[{"presence":false,"width":3},{"nested":2155875850,"presence":false}]},"2155875361":{"fields":[{"presence":false,"width":3},{"presence":false,"width":8},{"presence":false,"width":32}]},"2155875373":{"fields":[{"nested":2155888734,"presence":false},{"nested":2155888734,"presence":false},{"presence":false,"width":64},{"presence":false,"width":64},{"presence":false,"width":64}]},"2155875414":{"fields":[{"nested":2155875103,"presence":true},{"nested":2155875743,"presence":true},{"nested":2155875361,"presence":true},{"nested":2155875742,"presence":true}]},"2155875439":{"fields":[{"presence":false,"width":32},{"presence":false,"width":2},{"nested":2155875914,"presence":false},{"presence":false,"width":20},{"nested":2155875487,"presence":false}]},"2155875475":{"fields":[{"presence":false,"width":8},{"presence":false,"width":3},{"presence":false,"width":32}]},"2155875487":{"fields":[{"presence":false,"width":8},{"presence":false,"width":20},{"nested":2155893905,"presence":false},{"nested":2155889596,"presence":false},{"presence":false,"width":64}]},"2155875525":{"fields":[{"presence":false,"width":1},{"nested":2155893565,"presence":false},{"presence":false,"width":32},{"presence":false,"width":1},{"presence":false,"width":64},{"nested":2155890305,"presence":false},{"nested":2155878798,"presence":false},{"presence":false,"width":16},{"presence":false,"width":16},{"presence":false,"width":32},{"nested":2155888799,"presence":false}]},"2155875590":{"fields":[{"dynamic":true,"presence":false}]},"2155875607":{"fields":[{"presence":false,"width":32},{"dynamic":true,"presence":false}]},"2155875714":{"fields":[{"presence":false,"width":10},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":2},{"presence":false,"width":2},{"presence":true,"width":8},{"nested":2155875096,"presence":true}]},"2155875742":{"fields":[{"presence":false,"width":3},{"nested":2155875850,"presence":false},{"presence":false,"width":32}]},"2155875743":{"fields":[{"nested":2155875714,"presence":true},{"nested":2155875714,"presence":true},{"presence":true,"width":8},{"presence":true,"width":8},{"presence":true,"width":3}]},"2155875850":{"fields":[{"presence":false,"width":8},{"presence":false,"width":10},{"presence":false,"width":32}]},"2155875914":{"fields":[{"presence":false,"width":8},{"presence":false,"width":2},{"presence":false,"width":5},{"presence":false,"width":1}]},"2155876457":{"fields":[{"presence":true,"width":32},{"presence":true,"width":32}]},"2155876482":{"capacity":64,"fields":[{"presence":true,"width":64}]},"2155876486":{"capacity":128,"fields":[{"presence":true,"width":32}]},"2155876487":{"fields":[{"presence":true,"width":32},{"nested":2155876489,"presence":true}]},"2155876489":{"capacity":326,"fields":[{"nested":2155878112,"presence":false}]},"2155876501":{"capacity":20,"fields":[{"nested":2155878344,"presence":false}]},"2155877855":{"fields":[{"nested":2155890604,"presence":true},{"presence":true,"width":32}]},"2155877857":{"fields":[{"presence":false,"width":2},{"presence":false,"width":2},{"presence":false,"width":2},{"presence":false,"width":3}]},"2155878098":{"capacity":3,"fields":[{"presence":true,"width":32}]},"2155878103":{"fields":[{"presence":true,"width":64},{"presence":true,"width":16},{"nested":2155890316,"presence":true},{"presence":true,"width":4}]},"2155878112":{"fields":[{"presence":true,"width":16},{"presence":true,"width":64},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32}]},"2155878136":{"fields":[{"presence":true,"width":32},{"presence":true,"width":32},{"nested":2155878691,"presence":true}]},"2155878145":{"fields":[{"presence":true,"width":32},{"nested":2155890289,"presence":true},{"nested":2155878710,"presence":true},{"nested":2155878376,"presence":true}]},"2155878148":{"fields":[{"presence":true,"width":8},{"presence":true,"width":16}]},"2155878149":{"capacity":2,"fields":[{"nested":2155878597,"presence":true}]},"2155878152":{"fields":[{"nested":2155878821,"presence":false},{"presence":false,"width":8}]},"2155878161":{"fields":[{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":16}]},"2155878164":{"fields":[{"presence":true,"width":64},{"nested":2155878396,"presence":true},{"nested":2155878426,"presence":true},{"nested":2155891224,"presence":true},{"nested":2155878911,"presence":true},{"nested":2155890138,"presence":true},{"nested":2155878329,"presence":true},{"nested":2155878716,"presence":true},{"nested":2155890599,"presence":true},{"nested":2155878229,"presence":true},{"nested":2155878145,"presence":true},{"nested":2155891745,"presence":true},{"nested":2155895751,"presence":true},{"nested":2155876482,"presence":true},{"nested":2155878180,"presence":true},{"nested":2155878587,"presence":true},{"nested":2155890475,"presence":true},{"nested":2155878136,"presence":true}]},"2155878166":{"fields":[{"nested":2155878188,"presence":true},{"nested":2155878358,"presence":true}]},"2155878180":{"fields":[{"presence":true,"width":64},{"nested":2155878786,"presence":true}]},"2155878188":{"fields":[{"nested":2155890633,"presence":true},{"nested":2155889091,"presence":true}]},"2155878194":{"fields":[{"presence":true,"width":64},{"nested":2155878688,"presence":true},{"nested":2155878161,"presence":true},{"presence":true,"width":16},{"nested":2155878470,"presence":true},{"nested":2155895304,"presence":true},{"nested":2155892389,"presence":true}]},"2155878223":{"fields":[{"presence":true,"width":32},{"nested":2155890402,"presence":true}]},"2155878229":{"fields":[{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":64},{"presence":true,"width":64},{"presence":true,"width":64},{"nested":2155878324,"presence":true}]},"2155878251":{"fields":[{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":16}]},"2155878273":{"fields":[{"nested":2155896239,"presence":true},{"presence":true,"width":2},{"nested":2155878807,"presence":true},{"presence":true,"width":16},{"presence":true,"width":32},{"presence":true,"width":64},{"presence":true,"width":64}]},"2155878302":{"fields":[{"nested":2155878098,"presence":true},{"nested":2155889091,"presence":true},{"presence":true,"width":32}]},"2155878324":{"fields":[{"presence":true,"width":1},{"presence":true,"width":64}]},"2155878329":{"fields":[{"presence":false,"width":16},{"presence":false,"width":16},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":64},{"presence":false,"width":1}]},"2155878344":{"fields":[{"nested":2155890459,"presence":true},{"presence":true,"width":8}]},"2155878358":{"fields":[{"nested":2155878149,"presence":true},{"nested":2155878384,"presence":true},{"nested":2155878953,"presence":true}]},"2155878371":{"fields":[{"presence":true,"width":8},{"presence":true,"width":32}]},"2155878376":{"fields":[{"presence":false,"width":32},{"presence":false,"width":64}]},"2155878384":{"fields":[{"presence":true,"width":1},{"presence":true,"width":4},{"presence":true,"width":3},{"presence":true,"width":4},{"presence":true,"width":2},{"presence":true,"width":2},{"presence":true,"width":2},{"presence":true,"width":3},{"presence":true,"width":2},{"presence":true,"width":3},{"presence":true,"width":2},{"presence":true,"width":3},{"presence":true,"width":4},{"presence":true,"width":4},{"presence":true,"width":1},{"presence":true,"width":1},{"presence":true,"width":1},{"presence":true,"width":1},{"presence":true,"width":1},{"presence":true,"width":1},{"presence":true,"width":3}]},"2155878396":{"fields":[{"presence":true,"width":8},{"presence":true,"width":8},{"presence":true,"width":8}]},"2155878397":{"fields":[{"presence":true,"width":64},{"nested":2155878396,"presence":true},{"nested":2155878426,"presence":true},{"nested":2155878485,"presence":true},{"nested":2155878691,"presence":true}]},"2155878405":{"fields":[{"nested":2155890012,"presence":true},{"nested":2155895475,"presence":true},{"nested":2155895408,"presence":true}]},"2155878407":{"fields":[{"presence":true,"width":64},{"nested":2155890648,"presence":false}]},"2155878416":{"fields":[{"presence":true,"width":64},{"presence":true,"width":16},{"presence":true,"width":8},{"nested":2155878136,"presence":true},{"nested":2155878619,"presence":true}]},"2155878426":{"fields":[{"presence":false,"width":16},{"presence":false,"width":8},{"presence":false,"width":8},{"presence":false,"width":8},{"presence":false,"width":16},{"presence":false,"width":16},{"presence":false,"width":16},{"nested":2155890437,"presence":false},{"nested":2155890437,"presence":false},{"presence":false,"width":16},{"presence":false,"width":32},{"presence":false,"width":2}]},"2155878441":{"fields":[{"presence":true,"width":16},{"presence":true,"width":32},{"presence":true,"width":4},{"nested":2155878655,"presence":true},{"nested":2155878522,"presence":true}]},"2155878460":{"fields":[{"presence":true,"width":64},{"presence":true,"width":16},{"presence":true,"width":16},{"presence":true,"width":16},{"nested":2155876457,"presence":true},{"nested":2155890364,"presence":true}]},"2155878470":{"fields":[{"nested":2155878251,"presence":true},{"nested":2155890217,"presence":true},{"presence":true,"width":16},{"nested":2155889606,"presence":true},{"nested":2155888734,"presence":true},{"presence":true,"width":8}]},"2155878485":{"fields":[{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32},{"nested":2155894035,"presence":true},{"nested":2155888849,"presence":true},{"nested":2155890137,"presence":true},{"nested":2155890093,"presence":true},{"nested":2155895194,"presence":true},{"nested":2155890116,"presence":true},{"nested":2155890116,"presence":true},{"nested":2155890116,"presence":true},{"nested":2155890435,"presence":true},{"nested":2155890435,"presence":true},{"nested":2155890435,"presence":true},{"nested":2155890435,"presence":true}]},"2155878492":{"fields":[{"presence":true,"width":16},{"presence":true,"width":2}]},"2155878522":{"fields":[{"nested":2155878161,"presence":true},{"presence":true,"width":8}]},"2155878537":{"fields":[{"presence":true,"width":8},{"presence":true,"width":64}]},"2155878538":{"fields":[{"presence":true,"width":64},{"nested":2155878695,"presence":true}]},"2155878582":{"fields":[{"presence":true,"width":8},{"presence":true,"width":32}]},"2155878583":{"fields":[{"presence":true,"width":64},{"presence":true,"width":64},{"nested":2155895538,"presence":true},{"nested":2155890450,"presence":true}]},"2155878587":{"fields":[{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":16},{"nested":2155878674,"presence":true},{"nested":2155878674,"presence":true},{"nested":2155890407,"presence":true},{"nested":2155892833,"presence":true},{"presence":true,"width":1},{"presence":true,"width":1},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32}]},"2155878597":{"capacity":2,"fields":[{"presence":false,"width":32}]},"2155878599":{"fields":[{"presence":true,"width":64},{"nested":2155890209,"presence":true},{"presence":true,"width":32},{"presence":true,"width":64},{"nested":2155878854,"presence":true},{"nested":2155878166,"presence":true},{"nested":2155876487,"presence":true},{"nested":2155878911,"presence":true},{"nested":2155890475,"presence":true},{"nested":2155890501,"presence":true},{"nested":2155891468,"presence":true},{"nested":2155895737,"presence":true},{"nested":2155880112,"presence":true},{"nested":2155880102,"presence":true},{"nested":2155878407,"presence":true},{"presence":true,"width":3},{"nested":2155895538,"presence":true},{"nested":2155890450,"presence":true},{"nested":2155878944,"presence":true},{"nested":2155890213,"presence":true},{"presence":true,"width":16},{"presence":true,"width":32},{"nested":2155878223,"presence":true},{"nested":2155896756,"presence":true},{"nested":2155872981,"presence":true},{"presence":true,"width":32}]},"2155878619":{"fields":[{"nested":2155878629,"presence":true},{"presence":true,"width":32},{"presence":true,"width":8}]},"2155878620":{"fields":[{"presence":true,"width":64},{"presence":false,"width":64}]},"2155878621":{"fields":[{"nested":2155878619,"presence":true},{"nested":2155878695,"presence":true},{"nested":2155878654,"presence":true},{"presence":true,"width":32},{"nested":2155878405,"presence":true}]},"2155878629":{"fields":[{"presence":false,"width":8},{"presence":false,"width":8},{"presence":false,"width":3},{"presence":false,"width":5}]},"2155878654":{"fields":[{"nested":2155889596,"presence":true},{"presence":true,"width":64}]},"2155878655":{"fields":[{"nested":2155878376,"presence":false},{"presence":false,"width":32}]},"2155878674":{"fields":[{"presence":true,"width":1},{"nested":2155890536,"presence":true}]},"2155878688":{"fields":[{"presence":false,"width":64},{"presence":false,"width":2}]},"2155878689":{"fields":[{"presence":true,"width":64},{"presence":true,"width":64},{"nested":2155895538,"presence":true},{"nested":2155890450,"presence":true}]},"2155878691":{"fields":[{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":16}]},"2155878695":{"fields":[{"nested":2155890414,"presence":true},{"presence":true,"width":64},{"presence":true,"width":64},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":8},{"presence":true,"width":8}]},"2155878710":{"fields":[{"presence":true,"width":32},{"nested":2155876486,"presence":true},{"nested":2155876501,"presence":true}]},"2155878716":{"fields":[{"nested":2155878302,"presence":true},{"nested":2155878621,"presence":true}]},"2155878764":{"fields":[{"presence":true,"width":8},{"nested":2155895716,"presence":true}]},"2155878786":{"fields":[{"presence":true,"width":16},{"presence":true,"width":32}]},"2155878798":{"fields":[{"presence":false,"width":3},{"presence":false,"width":16},{"presence":false,"width":8},{"nested":2155888799,"presence":false},{"presence":false,"width":32}]},"2155878807":{"fields":[{"presence":true,"width":16},{"presence":true,"width":64},{"presence":true,"width":32}]},"2155878821":{"capacity":2,"fields":[{"presence":false,"width":8}]},"2155878854":{"capacity":2,"fields":[{"presence":true,"width":64}]},"2155878911":{"fields":[{"presence":true,"width":16},{"presence":true,"width":16},{"nested":2155894987,"presence":true}]},"2155878914":{"fields":[{"presence":true,"width":16},{"presence":true,"width":32},{"presence":true,"width":4},{"presence":true,"width":2}]},"2155878944":{"fields":[{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":3}]},"2155878953":{"capacity":4,"fields":[{"presence":false,"width":16}]},"2155878972":{"fields":[{"presence":true,"width":16},{"presence":true,"width":32}]},"2155880072":{"fields":[{"presence":false,"width":64},{"presence":false,"width":32}]},"2155880102":{"fields":[{"nested":2155896227,"presence":false},{"nested":2155896228,"presence":false}]},"2155880112":{"fields":[{"presence":true,"width":64},{"nested":2155896761,"presence":false},{"nested":2155896751,"presence":false}]},"2155880119":{"fields":[{"presence":true,"width":8},{"presence":true,"width":64}]},"2155880552":{"fields":[{"presence":false,"width":1}]},"2155881101":{"fields":[{"presence":false,"width":31},{"nested":2155873457,"presence":false}]},"2155881125":{"fields":[{"nested":2155873600,"presence":false},{"nested":2155882009,"presence":false},{"nested":2155873862,"presence":false},{"nested":2155881381,"presence":false},{"presence":false,"width":32}]},"2155881381":{"fields":[{"presence":false,"width":1},{"presence":false,"width":16}]},"2155881402":{"fields":[{"presence":false,"width":1},{"nested":2155895916,"presence":false},{"nested":2155895855,"presence":false},{"presence":false,"width":32}]},"2155881805":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":1},{"presence":false,"width":1},{"nested":2155873457,"presence":false},{"presence":false,"width":6},{"nested":2155891747,"presence":false},{"nested":2155891674,"presence":false},{"presence":false,"width":32}]},"2155882009":{"fields":[{"nested":2155895864,"presence":false},{"presence":false,"width":32},{"presence":false,"width":1},{"presence":false,"width":1},{"presence":false,"width":1}]},"2155882076":{"capacity":2,"fields":[{"presence":false,"width":32}]},"2155882284":{"fields":[{"presence":false,"width":1}]},"2155882338":{"fields":[{"presence":false,"width":4},{"presence":false,"width":6},{"presence":false,"width":32},{"presence":false,"width":5},{"presence":false,"width":5},{"presence":false,"width":6},{"presence":false,"width":1}]},"2155882468":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32}]},"2155882921":{"fields":[]},"2155883006":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":1},{"presence":false,"width":32},{"nested":2155873457,"presence":false}]},"2155883247":{"fields":[{"nested":2155891548,"presence":false},{"nested":2155892297,"presence":false}]},"2155883288":{"fields":[{"nested":2155892297,"presence":false}]},"2155883568":{"fields":[{"nested":2155873600,"presence":false},{"nested":2155882009,"presence":false},{"nested":2155873862,"presence":false},{"nested":2155881381,"presence":false},{"presence":false,"width":32}]},"2155883656":{"fields":[{"presence":false,"width":32},{"nested":2155883860,"presence":false},{"nested":2155883850,"presence":false},{"nested":2155884044,"presence":false},{"nested":2155884462,"presence":false},{"nested":2155884178,"presence":false},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":1}]},"2155883679":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"nested":2155889001,"presence":false}]},"2155883761":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":8}]},"2155883850":{"capacity":6,"fields":[{"presence":false,"width":32}]},"2155883860":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":64},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":64},{"presence":false,"width":32},{"presence":false,"width":32}]},"2155883902":{"fields":[{"presence":false,"width":64},{"presence":false,"width":32},{"presence":false,"width":16}]},"2155883916":{"fields":[{"nested":2155885210,"presence":false},{"presence":false,"width":64}]},"2155883975":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32}]},"2155884044":{"fields":[{"presence":false,"width":64},{"presence":false,"width":64},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32}]},"2155884178":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":1}]},"2155884199":{"fields":[{"presence":false,"width":1},{"presence":false,"width":1},{"presence":false,"width":32}]},"2155884365":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"nested":2155889001,"presence":false},{"nested":2155889001,"presence":false},{"nested":2155889001,"presence":false},{"nested":2155894541,"presence":false}]},"2155884368":{"fields":[{"presence":false,"width":1},{"presence":false,"width":32},{"presence":false,"width":16},{"nested":2155892661,"presence":false},{"presence":false,"width":4},{"nested":2155884420,"presence":true},{"nested":2155894617,"presence":true},{"nested":2155894687,"presence":true},{"presence":true,"width":32},{"nested":2155883860,"presence":true},{"nested":2155883850,"presence":true},{"nested":2155884044,"presence":true},{"nested":2155884462,"presence":true},{"nested":2155884199,"presence":true},{"nested":2155884637,"presence":true},{"nested":2155894753,"presence":true},{"nested":2155894585,"presence":true},{"nested":2155896267,"presence":true},{"nested":2155884365,"presence":true},{"presence":true,"width":64},{"nested":2155882076,"presence":true},{"nested":2155889868,"presence":true},{"nested":2155896287,"presence":true},{"nested":2155896289,"presence":true},{"nested":2155894844,"presence":true},{"nested":2155894777,"presence":true},{"nested":2155894603,"presence":true},{"nested":2155895555,"presence":true},{"nested":2155896303,"presence":true},{"nested":2155896310,"presence":true},{"nested":2155896275,"presence":true},{"nested":2155896301,"presence":true},{"nested":2155885115,"presence":true}]},"2155884395":{"fields":[{"presence":false,"width":64},{"nested":2155872659,"presence":false},{"nested":2155872659,"presence":false},{"presence":false,"width":1},{"presence":false,"width":32},{"nested":2155872659,"presence":false},{"presence":false,"width":32}]},"2155884420":{"fields":[{"nested":2155888734,"presence":false},{"presence":false,"width":64},{"presence":false,"width":64},{"presence":false,"width":64},{"presence":false,"width":64},{"presence":false,"width":5},{"presence":false,"width":64},{"presence":false,"width":32},{"presence":false,"width":1}]},"2155884462":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":1},{"presence":false,"width":1},{"presence":false,"width":1},{"presence":false,"width":1}]},"2155884520":{"fields":[{"presence":false,"width":32},{"nested":2155883860,"presence":false},{"nested":2155884044,"presence":false},{"nested":2155884178,"presence":false},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32}]},"2155884637":{"capacity":2,"fields":[{"presence":false,"width":32}]},"2155884748":{"fields":[{"presence":false,"width":32},{"presence":false,"width":1}]},"2155884894":{"fields":[{"presence":false,"width":1},{"presence":false,"width":32},{"presence":false,"width":32}]},"2155884903":{"fields":[{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32},{"presence":true,"width":32}]},"2155884974":{"fields":[{"presence":false,"width":32},{"nested":2155873457,"presence":false}]},"2155885079":{"fields":[{"presence":false,"width":32},{"presence":false,"width":16},{"presence":false,"width":1},{"presence":false,"width":32},{"presence":false,"width":16},{"presence":false,"width":1},{"presence":false,"width":32},{"presence":false,"width":16},{"presence":false,"width":1}]},"2155885093":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32}]},"2155885115":{"capacity":3,"fields":[{"presence":false,"width":32}]},"2155885116":{"capacity":3,"fields":[{"presence":false,"width":32}]},"2155885134":{"fields":[{"nested":2155885210,"presence":false},{"nested":2155885116,"presence":false},{"presence":false,"width":32}]},"2155885172":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":2},{"presence":false,"width":2}]},"2155885174":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32}]},"2155885191":{"fields":[{"presence":false,"width":32},{"presence":false,"width":32},{"presence":false,"width":32}]},"2155885208":{"fields":[{"presence":false,"width":32},{"nested":2155883850,"presence":false}]},"2155885210":{"fields":[{"presence":false,"width":32},{"nested":2155874744,"presence":false},{"presence":false,"width":32},{"nested":2155883860,"presence":false},{"nested":2155883850,"presence":false},{"nested":2155884044,"presence":false},{"nested":2155884462,"presence":false},{"nested":2155884199,"presence":false},{"nested":2155894753,"presence":false},{"nested":2155894585,"presence":false},{"presence":false,"width":32},{"presence":false,"width":32}]},"2155885221":{"capacity":3,"fields":[{"presence":false,"width":32}]},"2155888648":{"capacity":128,"fields":[{"presence":false,"width":8}]},"2155888720":{"capacity":64,"fields":[{"presence":false,"width":8}]},"2155888726":{"fields":[{"nested":2155888648,"presence":false}]},"2155888734":{"capacity":8,"fields":[{"presence":false,"width":8}]},"2155888799":{"fields":[{"nested":2155889574,"presence":false}]},"2155888849":{"capacity":32,"fields":[{"presence":false,"width":32}]},"2155888855":{"fields":[{"presence":false,"width":3},{"counted":true,"nested":2155889405,"presence":false}]},"2155888908":{"fields":[{"presence":false,"width":5},{"counted":true,"nested":2155889527,"presence":false}]},"2155888923":{"capacity":24,"fields":[{"presence":true,"width":6}]},"2155888926":{"capacity":12,"fields":[{"presence":true,"width":32}]},"2155888941":{"fields":[{"presence":false,"width":3},{"counted":true,"nested":2155889454,"presence":false}]},"2155888991":{"capacity":128,"fields":[{"presence":false,"width":8}]},"2155889001":{"capacity":3,"fields":[{"presence":false,"width":32}]},"2155889050":{"fields":[{"presence":false,"width":4},{"counted":true,"nested":2155889477,"presence":false}]},"2155889060":{"capacity":24,"fields":[{"nested":2155874412,"presence":false}]},"2155889091":{"capacity":4,"fields":[{"presence":false,"width":32}]},"2155889113":{"capacity":2,"fields":[{"nested":2155874714,"presence":false}]},"2155889190":{"fields":[{"presence":false,"width":4},{"counted":true,"nested":2155889355,"presence":false}]},"2155889204":{"fields":[{"presence":false,"width":5},{"counted":true,"nested":2155889676,"presence":false}]},"2155889234":{"fields":[{"presence":false,"width":4},{"counted":true,"nested":2155889370,"presence":false}]},"2155889355":{"capacity":8,"fields":[{"nested":2155874466,"presence":false}]},"2155889365":{"fields":[{"presence":false,"width":2},{"counted":true,"nested":2155889113,"presence":false}]},"2155889370":{"capacity":8,"fields":[{"presence":false,"width":32}]},"2155889405":{"capacity":4,"fields":[{"dynamic":true,"presence":false}]},"2155889418":{"fields":[{"presence":false,"width":4},{"counted":true,"nested":2155888926,"presence":false}]},"2155889454":{"capacity":4,"fields":[{"nested":2155873185,"presence":false}]},"2155889477":{"capacity":8,"fields":[{"presence":false,"width":32}]},"2155889527":{"capacity":16,"fields":[{"nested":2155874016,"presence":false}]},"2155889567":{"capacity":24,"fields":[{"presence":true,"width":7}]},"2155889574":{"capacity":40,"fields":[{"presence":false,"width":8}]},"2155889596":{"fields":[{"presence":false,"width":8},{"counted":true,"nested":2155888991,"presence":false}]},"2155889606":{"capacity":36,"fields":[{"presence":false,"width":8}]},"2155889676":{"capacity":24,"fields":[{"presence":true,"width":32}]},"2155889727":{"fields":[{"presence":false,"width":2}]},"2155889868":{"fields":[{"presence":false,"width":3},{"counted":true,"nested":2155889961,"presence":false}]},"2155889961":{"capacity":6,"fields":[{"presence":false,"width":32}]},"2155890012":{"capacity":10,"fields":[{"presence":false,"width":32}]},"2155890093":{"capacity":8,"fields":[{"nested":2155878537,"presence":false}]},"2155890116":{"capacity":16,"fields":[{"presence":true,"width":16}]},"2155890137":{"capacity":20,"fields":[{"nested":2155878460,"presence":false}]},"2155890138":{"capacity":20,"fields":[{"presence":false,"width":64}]},"2155890198":{"fields":[{"presence":false,"width":2}]},"2155890209":{"fields":[{"presence":false,"width":4},{"counted":true,"nested":2155890567,"presence":false}]},"2155890213":{"capacity":256,"fields":[{"presence":true,"width":32}]},"2155890217":{"capacity":5,"fields":[{"nested":2155878152,"presence":false}]},"2155890229":{"capacity":64,"fields":[{"presence":true,"width":32}]},"2155890289":{"capacity":64,"fields":[{"nested":2155878441,"presence":false}]},"2155890305":{"fields":[{"presence":false,"width":6},{"counted":true,"nested":2155890455,"presence":false}]},"2155890316":{"capacity":17,"fields":[{"presence":false,"width":16}]},"2155890364":{"capacity":6,"fields":[{"nested":2155878148,"presence":false}]},"2155890402":{"capacity":30,"fields":[{"nested":2155878273,"presence":false}]},"2155890407":{"fields":[{"presence":false,"width":5},{"counted":true,"nested":2155890499,"presence":false}]},"2155890414":{"capacity":20,"fields":[{"nested":2155878103,"presence":false}]},"2155890435":{"capacity":16,"fields":[{"nested":2155878371,"presence":false}]},"2155890437":{"capacity":3,"fields":[{"presence":false,"width":16}]},"2155890450":{"capacity":5,"fields":[{"presence":false,"width":16}]},"2155890455":{"capacity":50,"fields":[{"nested":2155878492,"presence":false}]},"2155890459":{"capacity":12,"fields":[{"presence":true,"width":32}]},"2155890461":{"fields":[{"presence":false,"width":7},{"counted":true,"nested":2155890229,"presence":false}]},"2155890475":{"capacity":128,"fields":[{"presence":true,"width":32}]},"2155890499":{"capacity":20,"fields":[{"nested":2155878492,"presence":false}]},"2155890501":{"capacity":127,"fields":[{"nested":2155878251,"presence":false}]},"2155890536":{"capacity":7,"fields":[{"nested":2155878582,"presence":false}]},"2155890567":{"capacity":10,"fields":[{"presence":false,"width":64}]},"2155890599":{"fields":[{"presence":false,"width":7},{"counted":true,"nested":2155890501,"presence":false}]},"2155890604":{"capacity":4,"fields":[{"presence":true,"width":31}]},"2155890633":{"capacity":128,"fields":[{"presence":true,"width":64}]},"2155890648":{"capacity":256,"fields":[{"presence":true,"width":2}]},"2155891224":{"fields":[{"presence":true,"width":32},{"nested":2155893885,"presence":true}]},"2155891468":{"capacity":2560,"fields":[{"presence":true,"width":2}]},"2155891548":{"fields":[{"presence":false,"width":6},{"counted":true,"nested":2155892344,"presence":false}]},"2155891674":{"fields":[{"presence":false,"width":3},{"counted":true,"nested":2155892292,"presence":false}]},"2155891745":{"capacity":2048,"fields":[{"presence":true,"width":2}]},"2155891747":{"fields":[{"presence":false,"width":5},{"counted":true,"nested":2155891983,"presence":false}]},"2155891864":{"capacity":16,"fields":[{"presence":true,"width":32}]},"2155891983":{"capacity":16,"fields":[{"presence":false,"width":64}]},"2155892049":{"capacity":512,"fields":[{"presence":false,"width":8}]},"2155892292":{"capacity":6,"fields":[{"presence":false,"width":64}]},"2155892297":{"fields":[{"presence":false,"width":5},{"counted":true,"nested":2155891864,"presence":false}]},"2155892344":{"capacity":32,"fields":[{"nested":2155882338,"presence":true}]},"2155892389":{"capacity":8,"fields":[{"presence":false,"width":32}]},"2155892661":{"fields":[{"nested":2155892049,"presence":false}]},"2155892833":{"fields":[{"presence":false,"width":5},{"counted":true,"nested":2155895256,"presence":false}]},"2155893246":{"capacity":40,"fields":[{"nested":2155875439,"presence":false}]},"2155893291":{"capacity":50,"fields":[{"nested":2155875607,"presence":false}]},"2155893502":{"capacity":20,"fields":[{"nested":2155874873,"presence":false}]},"2155893565":{"fields":[{"presence":false,"width":6},{"counted":true,"nested":2155893291,"presence":false}]},"2155893885":{"capacity":320,"fields":[{"nested":2155878112,"presence":false}]},"2155893905":{"capacity":20,"fields":[{"presence":false,"width":8}]},"2155894035":{"capacity":5,"fields":[{"nested":2155878764,"presence":false}]},"2155894481":{"capacity":70,"fields":[{"nested":2155883656,"presence":false}]},"2155894515":{"capacity":50,"fields":[{"nested":2155883975,"presence":false}]},"2155894537":{"capacity":10,"fields":[{"nested":2155883916,"presence":false}]},"2155894541":{"fields":[{"presence":false,"width":5},{"counted":true,"nested":2155894913,"presence":false}]},"2155894585":{"capacity":3,"fields":[{"nested":2155883761,"presence":false}]},"2155894603":{"fields":[{"presence":false,"width":7},{"counted":true,"nested":2155894481,"presence":false}]},"2155894617":{"capacity":20,"fields":[{"nested":2155883902,"presence":false}]},"2155894663":{"capacity":3,"fields":[{"nested":2155884395,"presence":false}]},"2155894687":{"fields":[{"presence":false,"width":6},{"counted":true,"nested":2155894515,"presence":false}]},"2155894753":{"capacity":6,"fields":[{"nested":2155884178,"presence":false}]},"2155894777":{"fields":[{"presence":false,"width":2},{"counted":true,"nested":2155894663,"presence":false}]},"2155894844":{"fields":[{"presence":false,"width":4},{"counted":true,"nested":2155894537,"presence":false}]},"2155894913":{"capacity":30,"fields":[{"nested":2155883679,"presence":false}]},"2155894987":{"capacity":16,"fields":[{"nested":2155878914,"presence":false}]},"2155895194":{"capacity":32,"fields":[{"presence":true,"width":16}]},"2155895256":{"capacity":20,"fields":[{"nested":2155878972,"presence":false}]},"2155895304":{"capacity":8,"fields":[{"presence":false,"width":16}]},"2155895408":{"capacity":5,"fields":[{"presence":false,"width":32}]},"2155895475":{"capacity":320,"fields":[{"presence":false,"width":32}]},"2155895538":{"capacity":27,"fields":[{"presence":false,"width":16}]},"2155895555":{"fields":[{"presence":false,"width":4},{"counted":true,"nested":2155895556,"presence":false}]},"2155895556":{"capacity":12,"fields":[{"nested":2155884520,"presence":false}]},"2155895673":{"fields":[{"presence":false,"width":4},{"counted":true,"nested":2155895721,"presence":false}]},"2155895716":{"capacity":16,"fields":[{"presence":false,"width":32}]},"2155895721":{"capacity":8,"fields":[{"presence":false,"width":16}]},"2155895737":{"capacity":256,"fields":[{"presence":false,"width":32}]},"2155895751":{"capacity":1024,"fields":[{"presence":false,"width":32}]},"2155895807":{"capacity":4,"fields":[{"nested":2155882468,"presence":false}]},"2155895815":{"capacity":4,"fields":[{"nested":2155884974,"presence":false}]},"2155895855":{"fields":[{"presence":false,"width":3},{"counted":true,"nested":2155895815,"presence":false}]},"2155895864":{"fields":[{"presence":false,"width":3},{"counted":true,"nested":2155895807,"presence":false}]},"2155895916":{"fields":[{"presence":false,"width":4},{"counted":true,"nested":2155895958,"presence":false}]},"2155895958":{"capacity":8,"fields":[{"nested":2155885093,"presence":false}]},"2155896227":{"capacity":64,"fields":[{"presence":false,"width":64}]},"2155896228":{"capacity":64,"fields":[{"nested":2155880072,"presence":false}]},"2155896239":{"fields":[{"presence":false,"width":3},{"counted":true,"nested":2155896242,"presence":false}]},"2155896242":{"capacity":6,"fields":[{"nested":2155878807,"presence":false}]},"2155896256":{"capacity":10,"fields":[{"nested":2155885191,"presence":false}]},"2155896261":{"capacity":25,"fields":[{"nested":2155885172,"presence":false}]},"2155896265":{"capacity":40,"fields":[{"nested":2155885134,"presence":false}]},"2155896267":{"capacity":3,"fields":[{"nested":2155885174,"presence":false}]},"2155896275":{"fields":[{"presence":false,"width":4},{"counted":true,"nested":2155896256,"presence":false}]},"2155896287":{"fields":[{"presence":false,"width":5},{"counted":true,"nested":2155896313,"presence":false}]},"2155896288":{"capacity":8,"fields":[{"nested":2155885221,"presence":false}]},"2155896289":{"fields":[{"presence":false,"width":6},{"counted":true,"nested":2155896265,"presence":false}]},"2155896301":{"fields":[{"presence":false,"width":4},{"counted":true,"nested":2155896288,"presence":false}]},"2155896303":{"fields":[{"presence":false,"width":5},{"counted":true,"nested":2155896306,"presence":false}]},"2155896306":{"capacity":30,"fields":[{"nested":2155885208,"presence":false}]},"2155896310":{"fields":[{"presence":false,"width":5},{"counted":true,"nested":2155896261,"presence":false}]},"2155896313":{"capacity":20,"fields":[{"nested":2155885210,"presence":false}]},"2155896751":{"fields":[{"presence":false,"width":7},{"counted":true,"nested":2155896759,"presence":false}]},"2155896756":{"capacity":32,"fields":[{"nested":2155880119,"presence":false}]},"2155896759":{"capacity":64,"fields":[{"nested":2155878972,"presence":false}]},"2155896761":{"fields":[{"presence":false,"width":7},{"counted":true,"nested":2155896770,"presence":false}]},"2155896770":{"capacity":64,"fields":[{"nested":2155878492,"presence":false}]}}
+--- /dev/null
++++ b/internal/bapwire/resource_details.go
+@@ -0,0 +1,36 @@
++package bapwire
++
++import "github.com/kallsyms/ad-astra/internal/bitstream"
++
++// ResourceDetailsLink is native 808018dc. TargetKey selects class1 in resource6;
++// the optional leading word has not been assigned an independent meaning.
++type ResourceDetailsLink struct {
++	Unknown00 *uint64
++	TargetKey uint64
++}
++
++func (s ResourceDetailsLink) Marshal() []byte {
++	var w bitstream.SchemaBitWriter
++	optionalResourceScalar(&w, s.Unknown00, 64, 0)
++	w.WriteUint(s.TargetKey, 64)
++	return w.Bytes()
++}
++
++// ResourcePlayerDetails is native 8080188a. Its roster uses exactly the same
++// schema as selected participation, but belongs to a separate resource namespace.
++type ResourcePlayerDetails struct {
++	Unknown00 *uint64
++	Roster    *ParticipationRoster
++}
++
++func (s ResourcePlayerDetails) Marshal() ([]byte, error) {
++	var w bitstream.SchemaBitWriter
++	optionalResourceScalar(&w, s.Unknown00, 64, 0)
++	w.WriteBit(s.Roster != nil)
++	if s.Roster != nil {
++		if err := s.Roster.WriteTo(&w); err != nil {
++			return nil, err
++		}
++	}
++	return w.Bytes(), nil
++}
+--- /dev/null
++++ b/internal/bapwire/resource_details_test.go
+@@ -0,0 +1,70 @@
++package bapwire
++
++import (
++	"bytes"
++	_ "embed"
++	"encoding/hex"
++	"encoding/json"
++	"testing"
++)
++
++// These literal records were independently checked against the pristine native
++// 808018dc/8080188a descriptors, including exact bit limits and truncation.
++//
++//go:embed testdata/resource-details-native.json
++var resourceDetailsNativeFixtures []byte
++
++func TestResourceDetailsNativeFixtures(t *testing.T) {
++	var document struct {
++		Fixtures []struct {
++			Name         string   `json:"name"`
++			Schema       string   `json:"schema"`
++			Unknown00    *uint64  `json:"unknown00"`
++			TargetKey    uint64   `json:"target_key"`
++			HasRoster    bool     `json:"has_roster"`
++			HasMember    bool     `json:"has_member"`
++			MemberKey    uint64   `json:"member_key"`
++			MemberEmblem int16    `json:"member_emblem"`
++			MemberUnits  []uint16 `json:"member_units"`
++			Hex          string   `json:"hex"`
++		}
++	}
++	if err := json.Unmarshal(resourceDetailsNativeFixtures, &document); err != nil {
++		t.Fatal(err)
++	}
++	if len(document.Fixtures) != 7 {
++		t.Fatal("native fixture count changed")
++	}
++	for _, fixture := range document.Fixtures {
++		t.Run(fixture.Name, func(t *testing.T) {
++			var body []byte
++			if fixture.Schema == "808018dc" {
++				body = (ResourceDetailsLink{Unknown00: fixture.Unknown00, TargetKey: fixture.TargetKey}).Marshal()
++			} else {
++				var roster *ParticipationRoster
++				if fixture.HasRoster {
++					roster = &ParticipationRoster{}
++				}
++				if fixture.HasMember {
++					members := new([20]ParticipationMember)
++					var name [17]uint16
++					if len(fixture.MemberUnits) != len(name) {
++						t.Fatal("native name width changed")
++					}
++					copy(name[:], fixture.MemberUnits)
++					members[0] = ParticipationMember{AccountKey: &fixture.MemberKey, Emblem: &fixture.MemberEmblem, DisplayName: &name}
++					roster.Members = members
++				}
++				var err error
++				body, err = (ResourcePlayerDetails{Unknown00: fixture.Unknown00, Roster: roster}).Marshal()
++				if err != nil {
++					t.Fatal(err)
++				}
++			}
++			want, err := hex.DecodeString(fixture.Hex)
++			if err != nil || !bytes.Equal(body, want) {
++				t.Fatalf("native record mismatch: got%x want%x error%v", body, want, err)
++			}
++		})
++	}
++}
+--- /dev/null
++++ b/internal/bapwire/testdata/resource-details-native.json
+@@ -0,0 +1,241 @@
++{
++  "id": "P27-resource6-native-fixtures033",
++  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
++  "fixture_generator_sha256": "d8fcb118abeb0cfc38b3363fc8a02b49cb33095498f783b1b73e319ce3232e93",
++  "fixtures": [
++    {
++      "name": "link-absent-zero",
++      "schema": "808018dc",
++      "unknown00": null,
++      "target_key": 0,
++      "has_roster": false,
++      "has_member": false,
++      "member_key": 4611686018557071679,
++      "member_emblem": 1,
++      "member_units": [
++        65,
++        937,
++        55357,
++        56960,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0
++      ],
++      "bits": 65,
++      "hex": "000000000000000000",
++      "zero_padding_bits": 7,
++      "native_complete_and_truncation_checks": true
++    },
++    {
++      "name": "link-present-account",
++      "schema": "808018dc",
++      "unknown00": 4611686018557071679,
++      "target_key": 4611686018557071679,
++      "has_roster": false,
++      "has_member": false,
++      "member_key": 4611686018557071679,
++      "member_emblem": 1,
++      "member_units": [
++        65,
++        937,
++        55357,
++        56960,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0
++      ],
++      "bits": 129,
++      "hex": "a000000003dd689fa000000003dd689f80",
++      "zero_padding_bits": 7,
++      "native_complete_and_truncation_checks": true
++    },
++    {
++      "name": "link-high-bits",
++      "schema": "808018dc",
++      "unknown00": 17298946664678735070,
++      "target_key": 18446744073709551615,
++      "has_roster": false,
++      "has_member": false,
++      "member_key": 4611686018557071679,
++      "member_emblem": 1,
++      "member_units": [
++        65,
++        937,
++        55357,
++        56960,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0
++      ],
++      "bits": 129,
++      "hex": "f8091a2b3c4d5e6f7fffffffffffffff80",
++      "zero_padding_bits": 7,
++      "native_complete_and_truncation_checks": true
++    },
++    {
++      "name": "details-absent",
++      "schema": "8080188a",
++      "unknown00": null,
++      "target_key": null,
++      "has_roster": false,
++      "has_member": false,
++      "member_key": 4611686018557071679,
++      "member_emblem": 1,
++      "member_units": [
++        65,
++        937,
++        55357,
++        56960,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0
++      ],
++      "bits": 2,
++      "hex": "00",
++      "zero_padding_bits": 6,
++      "native_complete_and_truncation_checks": true
++    },
++    {
++      "name": "details-identity",
++      "schema": "8080188a",
++      "unknown00": 17298946664678735070,
++      "target_key": null,
++      "has_roster": false,
++      "has_member": false,
++      "member_key": 4611686018557071679,
++      "member_emblem": 1,
++      "member_units": [
++        65,
++        937,
++        55357,
++        56960,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0
++      ],
++      "bits": 66,
++      "hex": "f8091a2b3c4d5e6f00",
++      "zero_padding_bits": 6,
++      "native_complete_and_truncation_checks": true
++    },
++    {
++      "name": "details-empty-roster",
++      "schema": "8080188a",
++      "unknown00": 4611686018557071679,
++      "target_key": null,
++      "has_roster": true,
++      "has_member": false,
++      "member_key": 4611686018557071679,
++      "member_emblem": 1,
++      "member_units": [
++        65,
++        937,
++        55357,
++        56960,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0
++      ],
++      "bits": 73,
++      "hex": "a000000003dd689fc000",
++      "zero_padding_bits": 7,
++      "native_complete_and_truncation_checks": true
++    },
++    {
++      "name": "details-member",
++      "schema": "8080188a",
++      "unknown00": 4611686018557071679,
++      "target_key": null,
++      "has_roster": true,
++      "has_member": true,
++      "member_key": 4611686018557071679,
++      "member_emblem": 1,
++      "member_units": [
++        65,
++        937,
++        55357,
++        56960,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0
++      ],
++      "bits": 505,
++      "hex": "a000000003dd689ff4000000007bad13fc000e01060ea560f57a0200020002000200020002000200020002000200020002000200000000000000000000000000",
++      "zero_padding_bits": 7,
++      "native_complete_and_truncation_checks": true
++    }
++  ],
++  "limits": [
++    "Synthetic structural fixtures; no hardware defaults, privacy policy, Unicode policy or visible result."
++  ]
++}
+--- /dev/null
++++ b/v2/internal/bap/public_peer_details.go
+@@ -0,0 +1,527 @@
++package bap
++
++import (
++	"bytes"
++	"context"
++	"sync/atomic"
++
++	"github.com/kallsyms/ad-astra/internal/bapwire"
++)
++
++const (
++	ResourceParentDetails    uint32 = 6
++	BAP7BTokenDetailsLink    uint32 = 0x7c570c6c // 808018dc
++	BAP7BTokenPlayerDetails  uint32 = 0xcd35804d // 8080188a
++	maxPeerDetailsIdentities        = 256
++)
++
++type peerDetailsMember struct {
++	activity   *Session
++	slot       int
++	identity   [40]byte
++	generation uint64
++}
++
++// A details page is a small public projection, not another account's investment
++// page. The initial implementation permits self and already admitted Tower peers.
++// JoinPolicy.Privacy governs joining; it is not reused as a disclosure policy.
++type peerDetailsScope struct {
++	requester, subject                     *Session
++	requesterAccount, subjectAccount       string
++	requesterCharacter, subjectCharacter   string
++	requesterGeneration, subjectGeneration uint64
++	room                                   *towerInstance
++	requesterMember, subjectMember         peerDetailsMember
++}
++
++type peerDetailsSubscription struct {
++	account uint64
++	scope   peerDetailsScope
++	active  atomic.Bool
++	last    []byte // minimized source roster, protected by peerDetailsSendMu
++}
++
++// Inactive entries retain their sequence history. The cap includes withdrawals
++// and unavailable-key queries, so churn cannot grow resourceSequences forever.
++type peerDetailsPublication struct {
++	subscription *peerDetailsSubscription
++	source       []byte
++	withdrawal   bool
++	written      atomic.Bool
++}
++
++func (s *Session) detailsAccount(ctx context.Context) (string, string, uint64, uint64, bool) {
++	if s == nil || s.closed.Load() || s.role != "main" || s.server == nil || s.server.Registry == nil || s.server.Store == nil {
++		return "", "", 0, 0, false
++	}
++	if s.server.RequireAuthentication {
++		if s.authenticatedAccountID == "" {
++			return "", "", 0, 0, false
++		}
++	} else if bound := s.server.LocalAccountBindings[connectionHost(s.remote)]; bound == "" || bound != s.registryAccountID() {
++		// The legacy insecure single-account mode also records a metrics ID.
++		// That bookkeeping alone is not an explicit disclosure authorization.
++		return "", "", 0, 0, false
++	}
++	account, character, err := s.accountProjectionState(ctx)
++	if err != nil || character.ID == "" || s.registryAccountID() == "" || s.registryAccountID() != account.ID {
++		return "", "", 0, 0, false
++	}
++	key, err := parseHexUint64(account.ParentKeyHex)
++	if err != nil || key == 0 {
++		return "", "", 0, 0, false
++	}
++	s.mu.Lock()
++	generation, deselected := s.resourceActivity.Generation, s.resourceActivity.CharacterDeselected
++	s.mu.Unlock()
++	return account.ID, character.ID, key, generation, !deselected
++}
++
++func detailsRoomMember(a *towerInstance, main *Session) (peerDetailsMember, bool) {
++	var result peerDetailsMember
++	found := false
++	for activity, slot := range a.streams {
++		if activity.closed.Load() || activity.sharedTowerMain != main || slot < 0 || slot >= len(a.state.Slots) {
++			continue
++		}
++		group := a.state.Slots[slot]
++		if len(group.Identity) != 40 || group.Authority == nil || group.Authority.Current == nil || group.Authority.Current.Index != 24 {
++			continue
++		}
++		member := peerDetailsMember{activity: activity, slot: slot}
++		copy(member.identity[:], group.Identity)
++		if !found || slot < result.slot || slot == result.slot && activity.id < result.activity.id {
++			result, found = member, true
++		}
++	}
++	return result, found
++}
++
++// Retirement uses the old room bindings even after Current was cleared or the
++// activity closed. Positive disclosure still uses detailsRoomMember above.
++func retiringDetailsRoomMembers(a *towerInstance, main *Session) []peerDetailsMember {
++	var members []peerDetailsMember
++	for activity, slot := range a.streams {
++		if activity.sharedTowerMain != main || slot < 0 || slot >= len(a.state.Slots) || len(a.state.Slots[slot].Identity) != 40 {
++			continue
++		}
++		member := peerDetailsMember{activity: activity, slot: slot}
++		copy(member.identity[:], a.state.Slots[slot].Identity)
++		members = append(members, member)
++	}
++	return members
++}
++
++func capturePeerDetailsScope(ctx context.Context, requester, subject *Session, key uint64) (peerDetailsScope, bool) {
++	var scope peerDetailsScope
++	ra, rc, _, rg, ok := requester.detailsAccount(ctx)
++	if !ok {
++		return scope, false
++	}
++	sa, sc, sk, sg, ok := subject.detailsAccount(ctx)
++	if !ok || sk != key || requester.server.Registry != subject.server.Registry {
++		return scope, false
++	}
++	r := requester.server.Registry
++	r.mu.RLock()
++	registered := r.sessions[requester.id] == requester && r.sessions[subject.id] == subject
++	for _, other := range r.sessions {
++		if other.role == "main" && !other.closed.Load() &&
++			(other != requester && other.registryAccountID() == ra || other != subject && other.registryAccountID() == sa) {
++			registered = false
++		}
++	}
++	r.mu.RUnlock()
++	if !registered {
++		return scope, false
++	}
++	scope = peerDetailsScope{requester: requester, subject: subject, requesterAccount: ra, subjectAccount: sa,
++		requesterCharacter: rc, subjectCharacter: sc, requesterGeneration: rg, subjectGeneration: sg}
++	if requester == subject {
++		return scope, true
++	}
++	// Reservation alone does not authorize another player's roster. Both exact
++	// main streams must still have a loaded Current24 in the admitted room.
++	r.towerMu.Lock()
++	a := requester.sharedTower
++	if a == nil || subject.sharedTower != a || requester.sharedTowerLeaving || subject.sharedTowerLeaving || requester.sharedTowerDeparted || subject.sharedTowerDeparted {
++		r.towerMu.Unlock()
++		return peerDetailsScope{}, false
++	}
++	a.mu.Lock()
++	if a.retired || !a.members[requester] || !a.members[subject] {
++		a.mu.Unlock()
++		r.towerMu.Unlock()
++		return peerDetailsScope{}, false
++	}
++	requesterMember, requesterOK := detailsRoomMember(a, requester)
++	subjectMember, subjectOK := detailsRoomMember(a, subject)
++	a.mu.Unlock()
++	r.towerMu.Unlock()
++	if !requesterOK || !subjectOK {
++		return peerDetailsScope{}, false
++	}
++	// Match the existing Tower ownership snapshot order: no live Session.mu is
++	// acquired under room.mu. Recheck room-owned bindings after reading epochs.
++	requesterMember.activity.mu.Lock()
++	requesterMember.generation = requesterMember.activity.resourceJoinGeneration
++	requesterMember.activity.mu.Unlock()
++	subjectMember.activity.mu.Lock()
++	subjectMember.generation = subjectMember.activity.resourceJoinGeneration
++	subjectMember.activity.mu.Unlock()
++	r.towerMu.Lock()
++	a.mu.Lock()
++	rm, rok := detailsRoomMember(a, requester)
++	sm, sok := detailsRoomMember(a, subject)
++	stable := !a.retired && a.members[requester] && a.members[subject] &&
++		requester.sharedTower == a && subject.sharedTower == a &&
++		!requester.sharedTowerLeaving && !subject.sharedTowerLeaving &&
++		!requester.sharedTowerDeparted && !subject.sharedTowerDeparted &&
++		rok && sok && rm.activity == requesterMember.activity && rm.slot == requesterMember.slot && rm.identity == requesterMember.identity &&
++		sm.activity == subjectMember.activity && sm.slot == subjectMember.slot && sm.identity == subjectMember.identity
++	a.mu.Unlock()
++	r.towerMu.Unlock()
++	if !stable {
++		return peerDetailsScope{}, false
++	}
++	scope.room, scope.requesterMember, scope.subjectMember = a, requesterMember, subjectMember
++	return scope, true
++}
++
++func (s *Session) detailsSubject(ctx context.Context, key uint64) *Session {
++	var subject *Session
++	for _, peer := range s.server.Registry.sessionsForRole("main") {
++		_, _, peerKey, _, ok := peer.detailsAccount(ctx)
++		if !ok || peerKey != key {
++			continue
++		}
++		if subject != nil {
++			return nil // ambiguous/superseded account streams are not a new owner
++		}
++		subject = peer
++	}
++	return subject
++}
++
++func publicDetailsRoster(ctx context.Context, subject *Session, account uint64) (bapwire.ParticipationRoster, error) {
++	owned, err := subject.ownedParticipationRoster(ctx)
++	if err != nil {
++		return bapwire.ParticipationRoster{}, err
++	}
++	// The current owned producer has one authoritative self row. Do not forward
++	// client-proposed members, flags, or the six unrelated trailing scalars.
++	members := new([20]bapwire.ParticipationMember)
++	if owned.Members != nil {
++		for _, member := range owned.Members {
++			if member.AccountKey == nil || *member.AccountKey != account || member.DisplayName == nil {
++				continue
++			}
++			name := *member.DisplayName
++			members[0] = bapwire.ParticipationMember{AccountKey: resourcePointer(account), DisplayName: &name}
++			if member.Emblem != nil {
++				members[0].Emblem = resourcePointer(*member.Emblem)
++			}
++			break
++		}
++	}
++	return bapwire.ParticipationRoster{Members: members}, nil
++}
++
++func detailsRosterBytes(roster bapwire.ParticipationRoster) ([]byte, error) {
++	var w SchemaBitWriter
++	if err := roster.WriteTo(&w); err != nil {
++		return nil, err
++	}
++	return w.Bytes(), nil
++}
++
++func (s *Session) validPeerDetailsPublication(ctx context.Context, receipt *peerDetailsPublication) bool {
++	if receipt == nil {
++		return true
++	}
++	sub := receipt.subscription
++	s.mu.Lock()
++	current := s.peerDetails[sub.account] == sub
++	s.mu.Unlock()
++	if !current || s.closed.Load() {
++		return false
++	}
++	if receipt.withdrawal {
++		return !sub.active.Load()
++	}
++	if !sub.active.Load() {
++		return false
++	}
++	scope, ok := capturePeerDetailsScope(ctx, s, sub.scope.subject, sub.account)
++	if !ok || scope != sub.scope {
++		return false
++	}
++	roster, err := publicDetailsRoster(ctx, scope.subject, sub.account)
++	if err != nil {
++		return false
++	}
++	body, err := detailsRosterBytes(roster)
++	if err != nil || !bytes.Equal(body, receipt.source) {
++		return false
++	}
++	// The projection reads may wait for the DB. Recheck admission and the exact
++	// subscription after them; unsubscribe/selection can retire it meanwhile.
++	finalScope, ok := capturePeerDetailsScope(ctx, s, sub.scope.subject, sub.account)
++	if !ok || finalScope != sub.scope {
++		return false
++	}
++	s.mu.Lock()
++	current = s.peerDetails[sub.account] == sub && sub.active.Load()
++	s.mu.Unlock()
++	return current && !s.closed.Load()
++}
++
++func (s *Session) sendPeerDetails(ctx context.Context, sub *peerDetailsSubscription, roster *bapwire.ParticipationRoster) (bool, error) {
++	account := sub.account
++	target := uint64(0)
++	receipt := &peerDetailsPublication{subscription: sub, withdrawal: roster == nil}
++	children := []ResourceChild{{Token: BAP7BTokenPlayerDetails, Key: account}}
++	if roster != nil {
++		target = account
++		var err error
++		receipt.source, err = detailsRosterBytes(*roster)
++		if err != nil {
++			return false, err
++		}
++		body, err := (bapwire.ResourcePlayerDetails{Unknown00: &account, Roster: roster}).Marshal()
++		if err != nil {
++			return false, err
++		}
++		children[0].Body = body
++	}
++	link := (bapwire.ResourceDetailsLink{Unknown00: &account, TargetKey: target}).Marshal()
++	children = append([]ResourceChild{{Token: BAP7BTokenDetailsLink, Key: account, Body: link}}, children...)
++	// Account-scoped row keys are server policy, as for resource7; no retail
++	// identity/default/key-domain claim is made for the neutral Unknown00 word.
++	list := ResourceList{Parents: []ResourceParent{{Type: ResourceParentDetails, Key: account, Flags: 1, Children: children}}}
++	messages, err := s.ownedResourceMessages(ctx, list)
++	if err != nil {
++		return false, err
++	}
++	for i := range messages {
++		messages[i].publicPeerResource = true
++		messages[i].peerDetailsPublication = receipt
++	}
++	if err := s.enqueueBatchAndWait(ctx, messages); err != nil {
++		return false, err
++	}
++	if receipt.written.Load() && roster != nil {
++		sub.last = append(sub.last[:0], receipt.source...)
++	}
++	return receipt.written.Load(), nil
++}
++
++func (s *Session) subscribePeerDetails(ctx context.Context, payload []byte) (bool, error) {
++	request, err := ParseResourceSubscriptionRequest(payload)
++	if err != nil || uint32(request.ParentKind) != ResourceParentDetails || s.server == nil || !s.server.SharedTower || s.server.Registry == nil {
++		return false, nil
++	}
++	if request.ParentKey == 0 {
++		return true, nil
++	}
++	if _, _, _, _, ok := s.detailsAccount(ctx); !ok {
++		return true, nil
++	}
++	s.peerDetailsSendMu.Lock()
++	defer s.peerDetailsSendMu.Unlock()
++	s.mu.Lock()
++	if s.peerDetails == nil {
++		s.peerDetails = make(map[uint64]*peerDetailsSubscription)
++	}
++	previous := s.peerDetails[request.ParentKey]
++	full := previous == nil && len(s.peerDetails) >= maxPeerDetailsIdentities
++	s.mu.Unlock()
++	if full {
++		return true, nil // status was already sent; allocate no sequence/state
++	}
++	if previous != nil {
++		previous.active.Store(false)
++	}
++	sub := &peerDetailsSubscription{account: request.ParentKey}
++	if subject := s.detailsSubject(ctx, request.ParentKey); subject != nil {
++		if scope, ok := capturePeerDetailsScope(ctx, s, subject, request.ParentKey); ok {
++			sub.scope = scope
++			sub.active.Store(true)
++		}
++	}
++	s.mu.Lock()
++	s.peerDetails[request.ParentKey] = sub
++	s.mu.Unlock()
++	// Install before sampling. A prior source change is in this snapshot; a
++	// later source change sees this subscription and refreshes after this send.
++	var roster *bapwire.ParticipationRoster
++	if sub.active.Load() {
++		projection, err := publicDetailsRoster(ctx, sub.scope.subject, request.ParentKey)
++		if err != nil {
++			sub.active.Store(false)
++			return true, err
++		}
++		roster = &projection
++	}
++	_, err = s.sendPeerDetails(ctx, sub, roster)
++	return true, err
++}
++
++func (s *Session) unsubscribePeerDetails(ctx context.Context, payload []byte) error {
++	request, err := ParseResourceSubscriptionRequest(payload)
++	if err != nil || uint32(request.ParentKind) != ResourceParentDetails {
++		return nil
++	}
++	s.mu.Lock()
++	sub := s.peerDetails[request.ParentKey]
++	if sub != nil {
++		sub.active.Store(false) // revoke before waiting for a queued writer
++	}
++	s.mu.Unlock()
++	if sub == nil {
++		return nil
++	}
++	s.peerDetailsSendMu.Lock()
++	defer s.peerDetailsSendMu.Unlock()
++	_, err = s.sendPeerDetails(ctx, sub, nil)
++	return err
++}
++
++func (s *Session) refreshPeerDetails(ctx context.Context, subject *Session) error {
++	s.peerDetailsSendMu.Lock()
++	defer s.peerDetailsSendMu.Unlock()
++	s.mu.Lock()
++	var subscriptions []*peerDetailsSubscription
++	for _, sub := range s.peerDetails {
++		if sub.active.Load() && sub.scope.subject == subject {
++			subscriptions = append(subscriptions, sub)
++		}
++	}
++	s.mu.Unlock()
++	for _, sub := range subscriptions {
++		scope, ok := capturePeerDetailsScope(ctx, s, subject, sub.account)
++		if !ok || scope != sub.scope {
++			sub.active.Store(false)
++			if _, err := s.sendPeerDetails(ctx, sub, nil); err != nil {
++				return err
++			}
++			continue
++		}
++		roster, err := publicDetailsRoster(ctx, subject, sub.account)
++		if err != nil {
++			return err
++		}
++		body, err := detailsRosterBytes(roster)
++		if err != nil {
++			return err
++		}
++		if !bytes.Equal(body, sub.last) {
++			if _, err := s.sendPeerDetails(ctx, sub, &roster); err != nil {
++				return err
++			}
++		}
++	}
++	return nil
++}
++
++func (s *Session) revokePeerDetails(ctx context.Context, owner *Session) error {
++	return s.revokeMatchingPeerDetails(ctx, func(sub *peerDetailsSubscription) bool {
++		return s == owner || sub.scope.subject == owner
++	})
++}
++
++func (s *Session) revokeMatchingPeerDetails(ctx context.Context, matches func(*peerDetailsSubscription) bool) error {
++	s.mu.Lock()
++	var subscriptions []*peerDetailsSubscription
++	for _, sub := range s.peerDetails {
++		if sub.active.Load() && matches(sub) {
++			sub.active.Store(false)
++			subscriptions = append(subscriptions, sub)
++		}
++	}
++	s.mu.Unlock()
++	if len(subscriptions) == 0 || s.closed.Load() {
++		return nil
++	}
++	s.peerDetailsSendMu.Lock()
++	defer s.peerDetailsSendMu.Unlock()
++	for _, sub := range subscriptions {
++		if _, err := s.sendPeerDetails(ctx, sub, nil); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
++func (s *Session) revokeOwnedPeerDetails(ctx context.Context) {
++	if s == nil || s.server == nil || s.server.Registry == nil {
++		return
++	}
++	for _, peer := range s.server.Registry.sessionsForRole("main") {
++		_ = peer.revokePeerDetails(ctx, s)
++	}
++}
++
++type peerDetailsCharacterLifetime struct {
++	character  string
++	generation uint64
++}
++
++func (s *Session) detailsCharacterLifetime(ctx context.Context) peerDetailsCharacterLifetime {
++	_, character, err := s.accountProjectionState(ctx)
++	if err != nil {
++		return peerDetailsCharacterLifetime{}
++	}
++	s.mu.Lock()
++	generation := s.resourceActivity.Generation
++	s.mu.Unlock()
++	return peerDetailsCharacterLifetime{character: character.ID, generation: generation}
++}
++
++// Capture this lifetime before changing the selection. A delayed old selection
++// callback must not withdraw a subscription already created for its successor.
++func (s *Session) revokeCharacterPeerDetails(ctx context.Context, old peerDetailsCharacterLifetime) {
++	if old.character == "" || s == nil || s.server == nil || s.server.Registry == nil {
++		return
++	}
++	for _, peer := range s.server.Registry.sessionsForRole("main") {
++		_ = peer.revokeMatchingPeerDetails(ctx, func(sub *peerDetailsSubscription) bool {
++			scope := sub.scope
++			return scope.requester == s && scope.requesterCharacter == old.character && scope.requesterGeneration == old.generation ||
++				scope.subject == s && scope.subjectCharacter == old.character && scope.subjectGeneration == old.generation
++		})
++	}
++}
++
++// Capture the old room binding under room.mu and its activity generation outside
++// room.mu before departure. A later admission on the same main cannot match it.
++func (s *Session) revokeTowerPeerDetails(ctx context.Context, room *towerInstance, old []peerDetailsMember) {
++	if len(old) == 0 || s == nil || s.server == nil || s.server.Registry == nil {
++		return
++	}
++	matches := func(member peerDetailsMember) bool {
++		for _, previous := range old {
++			if member == previous {
++				return true
++			}
++		}
++		return false
++	}
++	for _, peer := range s.server.Registry.sessionsForRole("main") {
++		_ = peer.revokeMatchingPeerDetails(ctx, func(sub *peerDetailsSubscription) bool {
++			scope := sub.scope
++			return scope.room == room && (scope.requester == s && matches(scope.requesterMember) || scope.subject == s && matches(scope.subjectMember))
++		})
++	}
++}
++
++func (s *Session) revokeRoomPeerDetails(ctx context.Context, room *towerInstance) {
++	if s == nil || s.server == nil || s.server.Registry == nil {
++		return
++	}
++	for _, peer := range s.server.Registry.sessionsForRole("main") {
++		_ = peer.revokeMatchingPeerDetails(ctx, func(sub *peerDetailsSubscription) bool {
++			return sub.scope.room == room
++		})
++	}
++}
+--- /dev/null
++++ b/v2/internal/bap/public_peer_details_test.go
+@@ -0,0 +1,663 @@
++package bap
++
++import (
++	"bytes"
++	"context"
++	"encoding/binary"
++	"errors"
++	"io"
++	"testing"
++	"time"
++	"unicode/utf16"
++
++	"github.com/kallsyms/ad-astra/internal/bapwire"
++	"github.com/kallsyms/ad-astra/v2/internal/db"
++)
++
++type peerDetailsTrial struct {
++	ctx                context.Context
++	requester, subject *Session
++	room               *towerInstance
++	requesterActivity  *Session
++	subjectActivity    *Session
++	account            uint64
++}
++
++func newPeerDetailsTrial(t *testing.T) peerDetailsTrial {
++	t.Helper()
++	ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
++	t.Cleanup(cancel)
++	r := NewRegistry()
++	requester := newPeerPublicationSession(t, r, nil, "details-requester")
++	subject := newPeerPublicationSession(t, r, nil, "details-subject")
++	for _, main := range []*Session{requester, subject} {
++		main.server.SharedTower = true
++		main.localOnlineName = main.id
++		main.outbound = make(chan outboundBatch, 32)
++		main.conn = &storyPartialWriteConn{}
++		main.connIndex = -1
++		main.cryptoReady = true
++		main.crypto = newSessionCryptoFromPlaintext(sessionPlaintext())
++	}
++	a := &towerInstance{host: subject, members: map[*Session]bool{requester: true, subject: true}, streams: map[*Session]int{}}
++	r.towers = []*towerInstance{a}
++	activities := make([]*Session, 2)
++	for slot, main := range []*Session{subject, requester} {
++		activity := &Session{id: main.id + "-activity", role: "activity", server: main.server,
++			sharedTower: a, sharedTowerMain: main, resourceJoinGeneration: uint64(slot + 11)}
++		activities[slot] = activity
++		main.sharedTower, main.sharedTowerMain = a, main
++		a.streams[activity] = slot
++		a.state.Slots[slot].Identity = bytes.Repeat([]byte{byte(slot + 1)}, 40)
++		a.state.Slots[slot].Authority = &worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{Index: 24}}}
++		r.register(activity)
++	}
++	a.world = activities[0]
++	_, _, key, _, ok := subject.detailsAccount(ctx)
++	if !ok {
++		t.Fatal("fixture subject identity unavailable")
++	}
++	return peerDetailsTrial{ctx: ctx, requester: requester, subject: subject, room: a,
++		requesterActivity: activities[1], subjectActivity: activities[0], account: key}
++}
++
++func detailsRequest(key uint64) []byte {
++	return (ResourceSubscriptionRequest{ParentKind: byte(ResourceParentDetails), ParentKey: key}).Marshal()
++}
++
++func startDetailsSubscription(trial peerDetailsTrial) <-chan error {
++	done := make(chan error, 1)
++	go func() {
++		done <- trial.requester.handleBootstrapResourceGate(trial.ctx, Plaintext{Context: 61, Payload: detailsRequest(trial.account)})
++	}()
++	return done
++}
++
++func nextDetailsBatch(t *testing.T, trial peerDetailsTrial) outboundBatch {
++	t.Helper()
++	for {
++		batch := nextStoryBatch(t, trial.ctx, trial.requester)
++		if len(batch.messages) == 1 && batch.messages[0].peerDetailsPublication != nil {
++			return batch
++		}
++		err := trial.requester.writeMessages(batch.messages)
++		if batch.done != nil {
++			batch.done <- err
++		}
++		if err != nil {
++			t.Fatal(err)
++		}
++	}
++}
++
++func finishDetailsBatch(t *testing.T, trial peerDetailsTrial, batch outboundBatch) ResourceParent {
++	t.Helper()
++	list, err := ParseResourceListPayload(batch.messages[0].payload)
++	if err != nil || len(list.Parents) != 1 || list.Parents[0].Type != ResourceParentDetails {
++		t.Fatal("details envelope", list, err)
++	}
++	if err := finishStoryBatch(trial.requester, batch); err != nil {
++		t.Fatal(err)
++	}
++	return list.Parents[0]
++}
++
++func detailsName(t *testing.T, parent ResourceParent) string {
++	t.Helper()
++	if len(parent.Children) != 2 || parent.Children[0].Token != BAP7BTokenDetailsLink || parent.Children[1].Token != BAP7BTokenPlayerDetails {
++		t.Fatal("unexpected details children", parent.Children)
++	}
++	link, err := schemaFieldSpans(parent.Children[0].Body, 0x808018dc)
++	if err != nil || len(link) != 2 {
++		t.Fatal("link schema", link, err)
++	}
++	if link[1].Value == 0 {
++		if len(parent.Children[1].Body) != 0 {
++			t.Fatal("withdrawal carried a roster")
++		}
++		return ""
++	}
++	if link[1].Value != parent.Key || parent.Children[1].Key != parent.Key {
++		t.Fatal("server account-scoped details policy changed")
++	}
++	body := parent.Children[1].Body
++	fields, err := schemaFieldSpans(body, 0x8080188a)
++	if err != nil || len(fields) != 2 || !fields[1].Present {
++		t.Fatal("details schema", fields, err)
++	}
++	r := newBubbleReader(body)
++	r.Position = fields[1].Start + 1
++	if !r.bit() || !r.bit() || r.u(64) != parent.Key || !r.bit() {
++		t.Fatal("missing authoritative self row")
++	}
++	r.u(16) // current emblem; independently biased by the existing member codec
++	if !r.bit() {
++		t.Fatal("missing member name")
++	}
++	var units []uint16
++	for range 17 {
++		units = append(units, uint16(r.u(16))^0x8000)
++	}
++	if r.bit() {
++		t.Fatal("private member flags were forwarded")
++	}
++	for range 19 {
++		for range 4 {
++			if r.bit() {
++				t.Fatal("unowned member was forwarded")
++			}
++		}
++	}
++	for range 6 {
++		if r.bit() {
++			t.Fatal("unrelated private roster scalar was forwarded")
++		}
++	}
++	if r.err != nil || r.Position != fields[1].End {
++		t.Fatal("roster schema extent", r.Position, fields[1].End, r.err)
++	}
++	for i, unit := range units {
++		if unit == 0 {
++			units = units[:i]
++			break
++		}
++	}
++	return string(utf16.Decode(units))
++}
++
++func waitDetailsCondition(t *testing.T, ctx context.Context, condition func() bool) {
++	t.Helper()
++	for !condition() {
++		select {
++		case <-ctx.Done():
++			t.Fatal("details condition timed out")
++		case <-time.After(time.Millisecond):
++		}
++	}
++}
++
++func TestPeerDetailsAuthorizedHandlerAndMinimizedProjection(t *testing.T) {
++	trial := newPeerDetailsTrial(t)
++	secret := uint64(0xdeadbeef)
++	flags := uint8(15)
++	trial.subject.participationRoster = bapwire.ParticipationRoster{Unknown3C0: &secret, Members: new([20]bapwire.ParticipationMember)}
++	trial.subject.participationRoster.Members[0] = bapwire.ParticipationMember{AccountKey: &trial.account, Unknown2C: &flags}
++	foreignKey := trial.account + 99
++	foreignName := participationDisplayName("untrusted-member")
++	trial.subject.participationRoster.Members[7] = bapwire.ParticipationMember{AccountKey: &foreignKey, DisplayName: &foreignName, Unknown2C: &flags}
++	done := startDetailsSubscription(trial)
++	parent := finishDetailsBatch(t, trial, nextDetailsBatch(t, trial))
++	if err := <-done; err != nil || detailsName(t, parent) != "details-subject" {
++		t.Fatal("normal C0c6 did not publish the owned name", err)
++	}
++	if len(trial.requester.publicResources) != 0 {
++		t.Fatal("remote details contaminated own public resource cache")
++	}
++}
++
++func TestPeerDetailsUnavailableAndForeignTargets(t *testing.T) {
++	for _, kind := range []string{"unavailable", "not-admitted", "retired-room", "unbound"} {
++		t.Run(kind, func(t *testing.T) {
++			trial := newPeerDetailsTrial(t)
++			switch kind {
++			case "unavailable":
++				trial.account++
++			case "not-admitted":
++				delete(trial.room.members, trial.subject)
++			case "retired-room":
++				trial.room.retired = true
++			case "unbound":
++				trial.subject.authenticatedAccountID = ""
++			}
++			done := startDetailsSubscription(trial)
++			parent := finishDetailsBatch(t, trial, nextDetailsBatch(t, trial))
++			if err := <-done; err != nil || detailsName(t, parent) != "" {
++				t.Fatal("unauthorized query exposed details", err)
++			}
++		})
++	}
++}
++
++func TestPeerDetailsQueuedUnsubscribeDuringGuardRead(t *testing.T) {
++	trial := newPeerDetailsTrial(t)
++	done := startDetailsSubscription(trial)
++	queued := nextDetailsBatch(t, trial)
++	sub := queued.messages[0].peerDetailsPublication.subscription
++	database := trial.subject.server.Store.DB()
++	database.SetMaxOpenConns(1)
++	held, err := database.Conn(trial.ctx)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer held.Close()
++	waits := database.Stats().WaitCount
++	before := append([]byte(nil), trial.requester.crypto.txNonce...)
++	written := make(chan error, 1)
++	go func() { written <- trial.requester.writeMessages(queued.messages) }()
++	waitDetailsCondition(t, trial.ctx, func() bool { return database.Stats().WaitCount > waits })
++	unsubscribed := make(chan error, 1)
++	go func() {
++		unsubscribed <- trial.requester.unsubscribePeerDetails(trial.ctx, detailsRequest(trial.account))
++	}()
++	waitDetailsCondition(t, trial.ctx, func() bool { return !sub.active.Load() })
++	if err := held.Close(); err != nil {
++		t.Fatal(err)
++	}
++	if err := <-written; err != nil {
++		t.Fatal("ordinary stale observation became a transport failure", err)
++	}
++	if queued.messages[0].peerDetailsPublication.written.Load() || !bytes.Equal(before, trial.requester.crypto.txNonce) {
++		t.Fatal("revoked queued observation encrypted or committed")
++	}
++	queued.done <- nil
++	if err := <-done; err != nil {
++		t.Fatal(err)
++	}
++	withdrawal := nextDetailsBatch(t, trial)
++	if detailsName(t, finishDetailsBatch(t, trial, withdrawal)) != "" {
++		t.Fatal("unsubscribe did not withdraw")
++	}
++	if err := <-unsubscribed; err != nil {
++		t.Fatal(err)
++	}
++}
++
++func TestPeerDetailsSourceUpdateAfterInitialSnapshot(t *testing.T) {
++	trial := newPeerDetailsTrial(t)
++	done := startDetailsSubscription(trial)
++	queued := nextDetailsBatch(t, trial)
++	trial.subject.mu.Lock()
++	trial.subject.localOnlineName = "updated-name"
++	trial.subject.mu.Unlock()
++	updated := make(chan error, 1)
++	go func() { updated <- trial.subject.observeFireteamTarget(trial.ctx, []byte{0}) }()
++	finishDetailsBatch(t, trial, queued)
++	if queued.messages[0].peerDetailsPublication.written.Load() {
++		t.Fatal("stale initial source snapshot committed")
++	}
++	if err := <-done; err != nil {
++		t.Fatal(err)
++	}
++	parent := finishDetailsBatch(t, trial, nextDetailsBatch(t, trial))
++	if detailsName(t, parent) != "updated-name" {
++		t.Fatal("source update was lost behind initial subscription")
++	}
++	if err := <-updated; err != nil {
++		t.Fatal(err)
++	}
++}
++
++func TestPeerDetailsQueuedC01f8SelectionAndWithdrawal(t *testing.T) {
++	trial := newPeerDetailsTrial(t)
++	_, before, err := trial.subject.accountProjectionState(trial.ctx)
++	if err != nil {
++		t.Fatal(err)
++	}
++	character, err := trial.subject.server.Store.CreateCharacter(trial.ctx, db.CreateCharacterInput{Class: "hunter"})
++	if err != nil {
++		t.Fatal(err)
++	}
++	// CreateCharacter selects its new character. Restore only this offline
++	// fixture's original selection before exercising the real C01f8 handler.
++	if err := trial.subject.server.Store.SelectCharacter(trial.ctx, before.ID); err != nil || before.ID == character.Character.ID {
++		t.Fatal("fixture must start on a distinct selected character", err)
++	}
++	done := startDetailsSubscription(trial)
++	queued := nextDetailsBatch(t, trial)
++	key, err := parseHexUint64(character.Character.RuntimeKeyHex)
++	if err != nil {
++		t.Fatal(err)
++	}
++	payload := binary.BigEndian.AppendUint16(nil, GeneratedTokenSelectCharacter)
++	payload = binary.BigEndian.AppendUint64(payload, key)
++	payload = append(payload, 0)
++	selected := make(chan error, 1)
++	go func() { selected <- trial.subject.handleGenerated(trial.ctx, Plaintext{Context: 71, Payload: payload}) }()
++	waitDetailsCondition(t, trial.ctx, func() bool {
++		_, current, err := trial.subject.accountProjectionState(trial.ctx)
++		return err == nil && current.ID == character.Character.ID
++	})
++	finishDetailsBatch(t, trial, queued)
++	if queued.messages[0].peerDetailsPublication.written.Load() {
++		t.Fatal("old character details survived direct C01f8 without a generation increment")
++	}
++	if err := <-done; err != nil {
++		t.Fatal(err)
++	}
++	if detailsName(t, finishDetailsBatch(t, trial, nextDetailsBatch(t, trial))) != "" {
++		t.Fatal("selection did not withdraw old details")
++	}
++	// Remaining ordinary inventory/status output belongs to the subject's queue.
++	if err := <-selected; err != nil {
++		t.Fatal(err)
++	}
++}
++
++func TestPeerDetailsOrdinaryLeaveAndSourceClosure(t *testing.T) {
++	for _, event := range []string{"leave", "cleared-current-leave", "closed-activity-leave", "close"} {
++		t.Run(event, func(t *testing.T) {
++			trial := newPeerDetailsTrial(t)
++			done := startDetailsSubscription(trial)
++			first := finishDetailsBatch(t, trial, nextDetailsBatch(t, trial))
++			if err := <-done; err != nil {
++				t.Fatal(err)
++			}
++			retired := make(chan struct{})
++			go func() {
++				if event != "close" {
++					if event == "cleared-current-leave" {
++						trial.room.mu.Lock()
++						trial.room.state.Slots[1].Authority.Current.Index = -1
++						trial.room.mu.Unlock()
++					}
++					if event == "closed-activity-leave" {
++						trial.requesterActivity.closed.Store(true)
++					}
++					trial.requesterActivity.leaveSharedTower()
++				} else {
++					trial.subject.closed.Store(true)
++					trial.subject.revokeOwnedPeerDetails(trial.ctx)
++				}
++				close(retired)
++			}()
++			last := finishDetailsBatch(t, trial, nextDetailsBatch(t, trial))
++			if detailsName(t, last) != "" || last.Sequence <= first.Sequence {
++				t.Fatal("retirement did not monotonically withdraw the page")
++			}
++			<-retired
++			if err := trial.requester.refreshPeerDetails(trial.ctx, trial.subject); err != nil {
++				t.Fatal(err)
++			}
++			if len(trial.requester.outbound) != 0 {
++				t.Fatal("retired subscription resurrected")
++			}
++		})
++	}
++}
++
++func TestPeerDetailsQueuedRoomRetirement(t *testing.T) {
++	for _, event := range []string{"ordinary-leave", "new-admission-generation"} {
++		t.Run(event, func(t *testing.T) {
++			trial := newPeerDetailsTrial(t)
++			done := startDetailsSubscription(trial)
++			queued := nextDetailsBatch(t, trial)
++			sub := queued.messages[0].peerDetailsPublication.subscription
++			retired := make(chan error, 1)
++			if event == "ordinary-leave" {
++				go func() { trial.requesterActivity.leaveSharedTower(); retired <- nil }()
++				waitDetailsCondition(t, trial.ctx, func() bool { return !sub.active.Load() })
++			} else {
++				trial.subjectActivity.mu.Lock()
++				trial.subjectActivity.resourceJoinGeneration++
++				trial.subjectActivity.mu.Unlock()
++				go func() { retired <- trial.requester.refreshPeerDetails(trial.ctx, trial.subject) }()
++			}
++			before := append([]byte(nil), trial.requester.crypto.txNonce...)
++			finishDetailsBatch(t, trial, queued)
++			if queued.messages[0].peerDetailsPublication.written.Load() || !bytes.Equal(before, trial.requester.crypto.txNonce) {
++				t.Fatal("queued old room/admission observation encrypted")
++			}
++			if err := <-done; err != nil {
++				t.Fatal(err)
++			}
++			if detailsName(t, finishDetailsBatch(t, trial, nextDetailsBatch(t, trial))) != "" {
++				t.Fatal("room retirement did not withdraw")
++			}
++			if err := <-retired; err != nil {
++				t.Fatal(err)
++			}
++		})
++	}
++}
++
++func TestPeerDetailsDelayedDeparturePreservesFreshAdmission(t *testing.T) {
++	trial := newPeerDetailsTrial(t)
++	done := startDetailsSubscription(trial)
++	finishDetailsBatch(t, trial, nextDetailsBatch(t, trial))
++	if err := <-done; err != nil {
++		t.Fatal(err)
++	}
++	r := trial.requester.server.Registry
++	r.towerMu.Lock()
++	trial.room.mu.Lock()
++	oldMember, ok := detailsRoomMember(trial.room, trial.requester)
++	trial.room.mu.Unlock()
++	oldMember.activity.mu.Lock()
++	oldMember.generation = oldMember.activity.resourceJoinGeneration
++	oldMember.activity.mu.Unlock()
++	r.towerMu.Unlock()
++	if !ok {
++		t.Fatal("old admitted binding missing")
++	}
++	left := make(chan struct{})
++	go func() { trial.requesterActivity.leaveSharedTower(); close(left) }()
++	if detailsName(t, finishDetailsBatch(t, trial, nextDetailsBatch(t, trial))) != "" {
++		t.Fatal("ordinary departure did not withdraw the old binding")
++	}
++	<-left
++	// Reenter through the ordinary Director admission path, then provide the
++	// fixture's loaded Current24 for a distinct activity stream in that room.
++	trial.subject.sharedTowerPeer = make([]byte, 60)
++	trial.subject.sharedTowerName = "details-host"
++	trial.requester.sharedTowerSelected = true
++	trial.requester.towerDirector(DirectorActivityRequest{Subtype: DirectorActivitySubtypePeerReservation})
++	next := &Session{id: "details-fresh-activity", role: "activity", server: trial.requester.server,
++		remote: trial.requester.remote, authenticatedAccountID: trial.requester.authenticatedAccountID, resourceJoinGeneration: 27}
++	r.register(next)
++	next.bindTowerStream()
++	r.towerMu.Lock()
++	trial.room.mu.Lock()
++	trial.room.streams[next] = oldMember.slot
++	trial.room.state.Slots[oldMember.slot].Identity = bytes.Repeat([]byte{3}, 40)
++	trial.room.state.Slots[oldMember.slot].Authority = &worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{Index: 24}}}
++	admitted := trial.room.members[trial.requester] && next.sharedTower == trial.room
++	trial.room.mu.Unlock()
++	r.towerMu.Unlock()
++	if !admitted {
++		t.Fatal("ordinary fresh admission failed")
++	}
++	done = startDetailsSubscription(trial)
++	fresh := nextDetailsBatch(t, trial)
++	finishDetailsBatch(t, trial, fresh)
++	if err := <-done; err != nil {
++		t.Fatal(err)
++	}
++	// Replay the old callback after installing the fresh loaded-admission fixture.
++	// Its captured room member must not match the successor's activity binding.
++	retired := make(chan struct{})
++	go func() {
++		trial.requester.revokeTowerPeerDetails(trial.ctx, trial.room, []peerDetailsMember{oldMember})
++		close(retired)
++	}()
++	select {
++	case <-retired:
++	case batch := <-trial.requester.outbound:
++		finishDetailsBatch(t, trial, batch)
++		<-retired
++		t.Fatal("delayed departure withdrew the fresh admission")
++	case <-trial.ctx.Done():
++		t.Fatal("delayed departure did not finish")
++	}
++	if !fresh.messages[0].peerDetailsPublication.subscription.active.Load() || len(trial.requester.outbound) != 0 {
++		t.Fatal("fresh admission was revoked")
++	}
++}
++
++func TestPeerDetailsDelayedSelectionPreservesNewCharacter(t *testing.T) {
++	trial := newPeerDetailsTrial(t)
++	old := trial.subject.detailsCharacterLifetime(trial.ctx)
++	character, err := trial.subject.server.Store.CreateCharacter(trial.ctx, db.CreateCharacterInput{Class: "hunter"})
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := trial.subject.server.Store.SelectCharacter(trial.ctx, old.character); err != nil {
++		t.Fatal(err)
++	}
++	key, err := parseHexUint64(character.Character.RuntimeKeyHex)
++	if err != nil {
++		t.Fatal(err)
++	}
++	payload := binary.BigEndian.AppendUint16(nil, GeneratedTokenSelectCharacter)
++	payload = binary.BigEndian.AppendUint64(payload, key)
++	payload = append(payload, 0)
++	if err := trial.subject.handleGenerated(trial.ctx, Plaintext{Context: 71, Payload: payload}); err != nil {
++		t.Fatal(err)
++	}
++	done := startDetailsSubscription(trial)
++	fresh := nextDetailsBatch(t, trial)
++	finishDetailsBatch(t, trial, fresh)
++	if err := <-done; err != nil {
++		t.Fatal(err)
++	}
++	retired := make(chan struct{})
++	go func() { trial.subject.revokeCharacterPeerDetails(trial.ctx, old); close(retired) }()
++	select {
++	case <-retired:
++	case batch := <-trial.requester.outbound:
++		finishDetailsBatch(t, trial, batch)
++		<-retired
++		t.Fatal("delayed selection withdrew the new character")
++	case <-trial.ctx.Done():
++		t.Fatal("delayed selection did not finish")
++	}
++	// A repeated C01f8 for the unchanged character/generation also preserves it.
++	if err := trial.subject.handleGenerated(trial.ctx, Plaintext{Context: 72, Payload: payload}); err != nil {
++		t.Fatal(err)
++	}
++	if !fresh.messages[0].peerDetailsPublication.subscription.active.Load() || len(trial.requester.outbound) != 0 {
++		t.Fatal("unchanged selection revoked current details")
++	}
++}
++
++func TestPeerDetailsBoundIncludesUnavailableQueriesAndChurn(t *testing.T) {
++	trial := newPeerDetailsTrial(t)
++	for i := range maxPeerDetailsIdentities + 12 {
++		key := uint64(0xf000000000000000) + uint64(i)
++		done := make(chan error, 1)
++		go func() { _, err := trial.requester.subscribePeerDetails(trial.ctx, detailsRequest(key)); done <- err }()
++		if i < maxPeerDetailsIdentities {
++			if detailsName(t, finishDetailsBatch(t, trial, nextDetailsBatch(t, trial))) != "" {
++				t.Fatal("unavailable query exposed a row")
++			}
++		}
++		if err := <-done; err != nil {
++			t.Fatal(err)
++		}
++	}
++	if len(trial.requester.peerDetails) != maxPeerDetailsIdentities || len(trial.requester.resourceSequences) != maxPeerDetailsIdentities {
++		t.Fatal("retained resource6 identity/sequence state exceeded cap")
++	}
++}
++
++func TestPeerDetailsObsoleteWithdrawalCannotClearReplacement(t *testing.T) {
++	trial := newPeerDetailsTrial(t)
++	done := startDetailsSubscription(trial)
++	firstBatch := nextDetailsBatch(t, trial)
++	old := firstBatch.messages[0].peerDetailsPublication.subscription
++	first := finishDetailsBatch(t, trial, firstBatch)
++	if err := <-done; err != nil {
++		t.Fatal(err)
++	}
++	done = startDetailsSubscription(trial)
++	replacementBatch := nextDetailsBatch(t, trial)
++	replacement := finishDetailsBatch(t, trial, replacementBatch)
++	if err := <-done; err != nil || replacement.Sequence <= first.Sequence {
++		t.Fatal("replacement lost sequence history", err)
++	}
++	before := append([]byte(nil), trial.requester.crypto.txNonce...)
++	cleared := make(chan error, 1)
++	go func() {
++		trial.requester.peerDetailsSendMu.Lock()
++		defer trial.requester.peerDetailsSendMu.Unlock()
++		_, err := trial.requester.sendPeerDetails(trial.ctx, old, nil)
++		cleared <- err
++	}()
++	obsolete := nextDetailsBatch(t, trial)
++	finishDetailsBatch(t, trial, obsolete)
++	if err := <-cleared; err != nil {
++		t.Fatal(err)
++	}
++	if obsolete.messages[0].peerDetailsPublication.written.Load() || !bytes.Equal(before, trial.requester.crypto.txNonce) {
++		t.Fatal("old withdrawal encrypted or cleared a replacement")
++	}
++	if !replacementBatch.messages[0].peerDetailsPublication.subscription.active.Load() {
++		t.Fatal("old withdrawal revoked the new owner")
++	}
++}
++
++func TestPeerDetailsRecipientFailureDoesNotFailSource(t *testing.T) {
++	trial := newPeerDetailsTrial(t)
++	done := startDetailsSubscription(trial)
++	finishDetailsBatch(t, trial, nextDetailsBatch(t, trial))
++	if err := <-done; err != nil {
++		t.Fatal(err)
++	}
++	trial.requester.conn.(*storyPartialWriteConn).fail = true
++	trial.subject.mu.Lock()
++	trial.subject.localOnlineName = "new-source-name"
++	trial.subject.mu.Unlock()
++	updated := make(chan error, 1)
++	go func() { updated <- trial.subject.observeFireteamTarget(trial.ctx, []byte{0}) }()
++	failed := nextDetailsBatch(t, trial)
++	err := trial.requester.writeMessages(failed.messages)
++	failed.done <- err
++	if !errors.Is(err, io.ErrClosedPipe) {
++		t.Fatal("fixture did not fail actual recipient transport", err)
++	}
++	if err := <-updated; err != nil || trial.subject.closed.Load() || failed.messages[0].peerDetailsPublication.written.Load() {
++		t.Fatal("recipient failure affected source or committed its receipt", err)
++	}
++}
++
++func TestPeerDetailsRejectsUnboundRequester(t *testing.T) {
++	trial := newPeerDetailsTrial(t)
++	trial.requester.authenticatedAccountID = ""
++	if handled, err := trial.requester.subscribePeerDetails(trial.ctx, detailsRequest(trial.account)); !handled || err != nil {
++		t.Fatal(handled, err)
++	}
++	if len(trial.requester.outbound) != 0 || len(trial.requester.peerDetails) != 0 {
++		t.Fatal("unbound caller acquired a details page")
++	}
++}
++
++func TestPeerDetailsExplicitBindingAndLegacyMetricsIdentity(t *testing.T) {
++	for _, name := range []string{"legacy-metrics-only", "binding-mismatch", "explicit-local-binding"} {
++		t.Run(name, func(t *testing.T) {
++			trial := newPeerDetailsTrial(t)
++			main := trial.requester
++			account := main.authenticatedAccountID
++			main.server.RequireAuthentication = false
++			main.authenticatedAccountID, main.metricsAccountID = "", account
++			main.remote = "192.0.2.10:1000"
++			if name == "explicit-local-binding" {
++				main.server.LocalAccountBindings = map[string]string{"192.0.2.10": account}
++			} else if name == "binding-mismatch" {
++				main.server.LocalAccountBindings = map[string]string{"192.0.2.10": "another-account"}
++			}
++			if name != "explicit-local-binding" {
++				if handled, err := main.subscribePeerDetails(trial.ctx, detailsRequest(trial.account)); !handled || err != nil || len(main.outbound) != 0 {
++					t.Fatal("metrics identity authorized resource6", handled, err)
++				}
++				return
++			}
++			done := startDetailsSubscription(trial)
++			parent := finishDetailsBatch(t, trial, nextDetailsBatch(t, trial))
++			if err := <-done; err != nil || detailsName(t, parent) != "details-subject" {
++				t.Fatal("explicit local binding was not admitted", err)
++			}
++		})
++	}
++}
++
++func TestPeerDetailsMalformedBoundIdentity(t *testing.T) {
++	trial := newPeerDetailsTrial(t)
++	if _, err := trial.subject.server.Store.DB().ExecContext(trial.ctx,
++		"UPDATE accounts SET parent_key_hex = ? WHERE id = ?", "not-a-runtime-key", trial.subject.authenticatedAccountID); err != nil {
++		t.Fatal(err)
++	}
++	done := startDetailsSubscription(trial)
++	parent := finishDetailsBatch(t, trial, nextDetailsBatch(t, trial))
++	if err := <-done; err != nil || detailsName(t, parent) != "" {
++		t.Fatal("malformed source identity exposed a member name", err)
++	}
++}

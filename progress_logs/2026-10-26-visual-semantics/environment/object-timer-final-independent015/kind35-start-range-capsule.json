@@ -1,0 +1,27 @@
+{
+  "command": [
+    "flock",
+    "-n",
+    "/tmp/d1-visual-semantics-20261026/re/query.lock",
+    "/tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/support/analyzeHeadless",
+    "/tmp/d1-visual-semantics-20261026/re/project",
+    "destiny",
+    "-readOnly",
+    "-noanalysis",
+    "-process",
+    "EBOOT.1.24.elf",
+    "-max-cpu",
+    "2",
+    "-scriptPath",
+    "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/object-timer-expiry004",
+    "-postScript",
+    "GhidraDecompileRanges.java",
+    "0x454904",
+    "0x454a28"
+  ],
+  "start": 1793417012.8221586,
+  "end": 1793417019.0170836,
+  "exit_code": 0,
+  "script_sha256": "3cb2749de18e89f7fe59c20abba4f0e3f274d244e115aea9daa56345d7c6a105",
+  "log_sha256": "cc8621c9868a3dd0f7fe3cb48aaa655ffa73ab03f74e744336038a9836b931fc"
+}

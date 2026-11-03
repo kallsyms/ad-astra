@@ -33,7 +33,7 @@ func (d *missionPlayerSequenceDomain) pendingLoadMatches(core *selectedAccountCo
 		load.receipt.core == core && load.receipt.generation == d.generation &&
 		load.receipt.written.Load() && !load.receipt.retired.Load() &&
 		(core.Load.GoalPhase == 2 || core.Load.GoalPhase == 3) && core.Load.Goal == load.target &&
-		core.Globals.InsertionPoint == load.target.Index && core.Globals.SpawnHash == load.target.Hash
+		core.Globals.ReferenceIndex == load.target.Index && core.Globals.ReferenceHash == load.target.Hash
 }
 
 func (d *missionPlayerSequenceDomain) owns(core *selectedAccountCore, s *Session) bool {
@@ -45,8 +45,8 @@ func (d *missionPlayerSequenceDomain) owns(core *selectedAccountCore, s *Session
 
 func (core *selectedAccountCore) prepareMissionPlayerSequenceLoad(s *Session, receipt *missionPublicationReceipt, target WorldLoadReference) {
 	if receipt == nil || receipt.core != core || receipt.generation != s.resourceJoinGeneration ||
-		core.Load.GoalPhase != 2 || core.Load.Goal != target || core.Globals.InsertionPoint != target.Index ||
-		core.Globals.SpawnHash != target.Hash || core.Role != SelectedAccountPrimaryStream || s.towerBubble.current == nil ||
+		core.Load.GoalPhase != 2 || core.Load.Goal != target || core.Globals.ReferenceIndex != target.Index ||
+		core.Globals.ReferenceHash != target.Hash || core.Role != SelectedAccountPrimaryStream || s.towerBubble.current == nil ||
 		s.towerBubble.current.Index < 0 || s.towerBubble.current.Index == target.Index {
 		return // Same-current publications cannot rewind a received highwater.
 	}

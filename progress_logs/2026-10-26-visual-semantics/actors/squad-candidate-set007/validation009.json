@@ -1,0 +1,47 @@
+{
+  "source": "/tmp/d1-crota-candidate003/source009",
+  "manifest_sha256": "74d52865307bab42076765b55b86bc0ade84976525d24631b740c20a69912b49",
+  "results": [
+    {
+      "label": "focused009",
+      "argv": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "-count=1",
+        "-v",
+        "-run",
+        "^TestCandidate007",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "seconds": 52.99389457702637
+    },
+    {
+      "label": "race009",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-p",
+        "2",
+        "-count=1",
+        "-run",
+        "^TestCandidate007",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "seconds": 105.14776110649109
+    },
+    {
+      "label": "staticcheck009",
+      "argv": [
+        "/home/nickgregory/go/bin/staticcheck",
+        "./..."
+      ],
+      "exit": 127,
+      "error": "[Errno 2] No such file or directory: '/home/nickgregory/go/bin/staticcheck'"
+    }
+  ]
+}

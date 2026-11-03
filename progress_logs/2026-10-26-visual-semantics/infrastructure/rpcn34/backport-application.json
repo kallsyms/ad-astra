@@ -1,0 +1,88 @@
+{
+  "removed_prior_constant_only_override": "32->30 before real upstream chain",
+  "applications": [
+    {
+      "sha": "cb175278b61c0845247be8afbc448374df84cda3",
+      "selected": [
+        "rpcs3/Emu/Cell/Modules/sceNpTrophy.cpp",
+        "rpcs3/Emu/NP/np_handler.cpp",
+        "rpcs3/Emu/NP/np_handler.h",
+        "rpcs3/Emu/NP/rpcn_client.cpp",
+        "rpcs3/Emu/NP/rpcn_client.h",
+        "rpcs3/Emu/NP/rpcn_types.h"
+      ],
+      "excluded": [
+        "rpcs3/Emu/RSX/Overlays/Trophies/overlay_trophy_list_dialog.cpp",
+        "rpcs3/Emu/RSX/Overlays/Trophies/overlay_trophy_list_dialog.h",
+        "rpcs3/Emu/localized_string_id.h",
+        "rpcs3/rpcs3qt/localized_emu.h"
+      ],
+      "exclude_reason": "Unrelated Qt trophy-management/overlay UI and separate p2p zero-length fix not required for protocol34 native networking/API compatibility."
+    },
+    {
+      "sha": "bab81aa23e66ea0014ddcfe506caea640db6569a",
+      "selected": [
+        "rpcs3/Emu/NP/rpcn_client.cpp"
+      ],
+      "excluded": [],
+      "exclude_reason": "Unrelated Qt trophy-management/overlay UI and separate p2p zero-length fix not required for protocol34 native networking/API compatibility."
+    },
+    {
+      "sha": "8fd2ae954d80d867fd2d58795848c77d1954574b",
+      "selected": [
+        "rpcs3/Emu/NP/rpcn_client.cpp"
+      ],
+      "excluded": [],
+      "exclude_reason": "Unrelated Qt trophy-management/overlay UI and separate p2p zero-length fix not required for protocol34 native networking/API compatibility."
+    },
+    {
+      "sha": "42e9eda2c57c326985f688c3032bbaff0108c8e9",
+      "selected": [
+        "rpcs3/Emu/NP/rpcn_client.cpp",
+        "rpcs3/Emu/NP/rpcn_client.h",
+        "rpcs3/Emu/NP/rpcn_types.h"
+      ],
+      "excluded": [
+        "rpcs3/rpcs3qt/rpcn_settings_dialog.cpp",
+        "rpcs3/rpcs3qt/trophy_manager_dialog.cpp",
+        "rpcs3/rpcs3qt/trophy_manager_dialog.h"
+      ],
+      "exclude_reason": "Unrelated Qt trophy-management/overlay UI and separate p2p zero-length fix not required for protocol34 native networking/API compatibility."
+    },
+    {
+      "sha": "431b169358debead4c4113a52ceae4ce8a79d315",
+      "selected": [
+        "rpcs3/Emu/NP/rpcn_client.cpp"
+      ],
+      "excluded": [
+        "rpcs3/Emu/Cell/lv2/sys_net/lv2_socket_p2ps.cpp"
+      ],
+      "exclude_reason": "Unrelated Qt trophy-management/overlay UI and separate p2p zero-length fix not required for protocol34 native networking/API compatibility."
+    },
+    {
+      "sha": "e97200a8841c1dfb17bb0614be06d62e9d08b901",
+      "selected": [
+        "rpcs3/Emu/NP/rpcn_client.cpp"
+      ],
+      "excluded": [],
+      "exclude_reason": "Unrelated Qt trophy-management/overlay UI and separate p2p zero-length fix not required for protocol34 native networking/API compatibility."
+    },
+    {
+      "sha": "1a9dca3a3a84a18df866e3021918322bd295160a",
+      "selected": [
+        "rpcs3/Emu/Cell/Modules/sceNp.cpp",
+        "rpcs3/Emu/Cell/Modules/sceNpTus.cpp",
+        "rpcs3/Emu/NP/np_contexts.cpp",
+        "rpcs3/Emu/NP/np_contexts.h",
+        "rpcs3/Emu/NP/np_handler.cpp",
+        "rpcs3/Emu/NP/np_handler.h",
+        "rpcs3/Emu/NP/np_requests.cpp",
+        "rpcs3/Emu/NP/rpcn_client.cpp",
+        "rpcs3/Emu/NP/rpcn_client.h",
+        "rpcs3/Emu/NP/rpcn_types.h"
+      ],
+      "excluded": [],
+      "exclude_reason": "Unrelated Qt trophy-management/overlay UI and separate p2p zero-length fix not required for protocol34 native networking/API compatibility."
+    }
+  ]
+}

@@ -108,7 +108,7 @@ func fallenSaberBossCommands(phase int32, create bool) ([]storySensorCommand, er
 	if create {
 		definition.FixedActors = []missionFixedActorDefinition{{Name: "test_squad_anchor__ultra", SquadIndex: 55,
 			MemberNameHash: 0x357db49d, State: ActorSensorState{Enabled: true, Route: &ActorRouteState{
-				Reference: nullSensorReference(), Operation: -1,
+				Reference: nullSensorReference(), ParameterIndex: -1,
 				Arguments: []ActorRouteArgument{{Name: saberBossPhaseName}},
 			}}}}
 	}

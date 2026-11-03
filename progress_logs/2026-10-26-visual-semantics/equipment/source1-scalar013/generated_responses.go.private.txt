@@ -1,0 +1,76 @@
+package bap
+
+import (
+	"context"
+	"time"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+)
+
+// The bounded Unknown fields and scalar37 value2 agree across May–July
+// hardware captures. Scalar37's individual meaning remains unresolved. Runtime
+// unlock flags are derived from registered activity policy; character
+// progression remains in its own investment resource.
+func generatedSummaryState(now time.Time) bapwire.GeneratedSummaryState {
+	return bapwire.GeneratedSummaryState{
+		Unknown00:    0x7fffffffffffffff,
+		ServerTime:   uint64(now.Unix()),
+		UnlockFlags:  activityAvailabilityFlags(now),
+		UnlockValues: []bapwire.RuntimeUnlockValue{{ID: 37, Value: 2}},
+		Unknown2DC:   14,
+	}
+}
+
+func (s *Session) generatedCompletionMessage(token uint16, responseContext uint32) (outboundMessage, error) {
+	return s.generatedCompletionMessage013(context.Background(), token, responseContext)
+}
+
+func (s *Session) generatedCompletionMessage013(ctx context.Context, token uint16, responseContext uint32) (outboundMessage, error) {
+	if token == GeneratedTokenCharacterRoster {
+		return s.characterRosterMessage(context.Background(), responseContext)
+	}
+	var payload []byte
+	var err error
+	var source1Guard *source1Guard013
+	switch token {
+	case GeneratedTokenSummary:
+		state, guard, stateErr := s.source1Summary013(ctx, time.Now())
+		if stateErr != nil {
+			return outboundMessage{}, stateErr
+		}
+		source1Guard = guard
+		payload, err = (bapwire.GeneratedSummaryResponse{
+			Status: StatusOK, State: state,
+		}).Marshal()
+	case GeneratedTokenProfileGate:
+		account, _, accountErr := s.rosterDatabaseState(context.Background())
+		if accountErr != nil {
+			return outboundMessage{}, accountErr
+		}
+		key, keyErr := parseHexUint64(account.ParentKeyHex)
+		if keyErr != nil {
+			return outboundMessage{}, keyErr
+		}
+		state, guard, stateErr := s.source1Summary013(ctx, time.Now())
+		if stateErr != nil {
+			return outboundMessage{}, stateErr
+		}
+		source1Guard = guard
+		payload, err = (bapwire.GeneratedProfileResponse{
+			Status: StatusOK, Sequence: int32(s.nextGeneratedSequence() >> 4),
+			AccountKey: key, Unknown10: 0x98895613, Unknown14: 0x9f5b1e4d,
+			State: state,
+		}).Marshal()
+	default:
+		// 02be participation and 0068 Director preparation both return
+		// 80801796, including after creation and on activity streams.
+		// Their state-bearing side effects are separate resource messages.
+		payload = NewGeneratedStatus(token, s.nextGeneratedSequence()).Marshal()
+	}
+	if err != nil {
+		return outboundMessage{}, err
+	}
+	message := outboundEncryptedMessage(MsgGeneratedResponse, responseContext, payload)
+	message.source1Guard013 = source1Guard
+	return message, nil
+}

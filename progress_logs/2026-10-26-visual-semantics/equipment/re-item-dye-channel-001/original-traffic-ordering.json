@@ -1,0 +1,410 @@
+{
+  "status": "Closed original trace comparison; no new runtime or field-result promotion.",
+  "current_A": {
+    "trace": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-native-dye-channel-roster-001/phase-A/decrypted_bap.frozen.jsonl",
+    "nonheartbeat_frames": [
+      {
+        "frame_order": 0,
+        "frame_ts": 1793114828.5019329,
+        "direction": "client_to_server",
+        "id": 30,
+        "context": 0,
+        "conn_index": 0,
+        "bytes": 128
+      },
+      {
+        "frame_order": 1,
+        "frame_ts": 1793114828.502079,
+        "direction": "server_to_client",
+        "id": 31,
+        "context": 0,
+        "conn_index": 0,
+        "bytes": 130
+      },
+      {
+        "frame_order": 2,
+        "frame_ts": 1793114828.5350828,
+        "direction": "client_to_server",
+        "id": 25,
+        "context": 1,
+        "conn_index": 0,
+        "bytes": 36
+      },
+      {
+        "frame_order": 3,
+        "frame_ts": 1793114828.5352573,
+        "direction": "server_to_client",
+        "id": 26,
+        "context": 1,
+        "conn_index": 0,
+        "bytes": 86
+      },
+      {
+        "frame_order": 4,
+        "frame_ts": 1793114828.5691094,
+        "direction": "client_to_server",
+        "id": 121,
+        "context": 2,
+        "conn_index": 0,
+        "bytes": 0
+      },
+      {
+        "frame_order": 5,
+        "frame_ts": 1793114828.5691562,
+        "direction": "server_to_client",
+        "id": 122,
+        "context": 2,
+        "conn_index": 0,
+        "bytes": 2
+      },
+      {
+        "frame_order": 6,
+        "frame_ts": 1793114828.6016994,
+        "direction": "client_to_server",
+        "id": 302,
+        "context": 3,
+        "conn_index": 0,
+        "bytes": 40
+      },
+      {
+        "frame_order": 7,
+        "frame_ts": 1793114828.6017568,
+        "direction": "server_to_client",
+        "id": 303,
+        "context": 3,
+        "conn_index": 0,
+        "bytes": 2
+      },
+      {
+        "frame_order": 8,
+        "frame_ts": 1793114829.7025192,
+        "direction": "client_to_server",
+        "id": 10,
+        "context": 4,
+        "conn_index": 0,
+        "bytes": 47,
+        "method": "01f7"
+      },
+      {
+        "frame_order": 9,
+        "frame_ts": 1793114829.7036307,
+        "direction": "server_to_client",
+        "id": 11,
+        "context": 4,
+        "conn_index": 0,
+        "bytes": 63,
+        "response_prefix": "00c801f7"
+      },
+      {
+        "frame_order": 10,
+        "frame_ts": 1793114829.901574,
+        "direction": "client_to_server",
+        "id": 10,
+        "context": 5,
+        "conn_index": 0,
+        "bytes": 11,
+        "method": "00ce"
+      },
+      {
+        "frame_order": 11,
+        "frame_ts": 1793114830.0268497,
+        "direction": "server_to_client",
+        "id": 11,
+        "context": 5,
+        "conn_index": 0,
+        "bytes": 1095,
+        "target_key_bit_offsets": [
+          2643
+        ],
+        "response_prefix": "00c800ce"
+      },
+      {
+        "frame_order": 12,
+        "frame_ts": 1793114830.0356157,
+        "direction": "client_to_server",
+        "id": 12,
+        "context": 6,
+        "conn_index": 0,
+        "bytes": 9
+      },
+      {
+        "frame_order": 13,
+        "frame_ts": 1793114830.0357437,
+        "direction": "server_to_client",
+        "id": 13,
+        "context": 6,
+        "conn_index": 0,
+        "bytes": 2
+      },
+      {
+        "frame_order": 14,
+        "frame_ts": 1793114830.040454,
+        "direction": "server_to_client",
+        "id": 123,
+        "context": 7,
+        "conn_index": 0,
+        "bytes": 9599,
+        "children": [
+          {
+            "parent": 4,
+            "parent_key": "4000000007bad13f",
+            "sequence": 55,
+            "token": "b5df2907",
+            "key": "4000000007bad13f",
+            "body_bytes": 9558
+          }
+        ]
+      },
+      {
+        "frame_order": 15,
+        "frame_ts": 1793114830.168642,
+        "direction": "client_to_server",
+        "id": 32,
+        "context": 7,
+        "conn_index": 0,
+        "bytes": 0
+      },
+      {
+        "frame_order": 16,
+        "frame_ts": 1793114830.1694021,
+        "direction": "server_to_client",
+        "id": 33,
+        "context": 7,
+        "conn_index": 0,
+        "bytes": 4
+      },
+      {
+        "frame_order": 17,
+        "frame_ts": 1793114830.2355993,
+        "direction": "client_to_server",
+        "id": 21,
+        "context": 8,
+        "conn_index": 0,
+        "bytes": 620
+      },
+      {
+        "frame_order": 18,
+        "frame_ts": 1793114830.2356896,
+        "direction": "server_to_client",
+        "id": 22,
+        "context": 8,
+        "conn_index": 0,
+        "bytes": 2
+      }
+    ]
+  },
+  "accepted_white": {
+    "trace": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-005/dye-roster-001/B/traces/decrypted_bap.jsonl",
+    "nonheartbeat_frames": [
+      {
+        "frame_order": 0,
+        "frame_ts": 1793099477.1267385,
+        "direction": "client_to_server",
+        "id": 30,
+        "context": 0,
+        "conn_index": 0,
+        "bytes": 128
+      },
+      {
+        "frame_order": 1,
+        "frame_ts": 1793099477.1268659,
+        "direction": "server_to_client",
+        "id": 31,
+        "context": 0,
+        "conn_index": 0,
+        "bytes": 130
+      },
+      {
+        "frame_order": 2,
+        "frame_ts": 1793099477.1600983,
+        "direction": "client_to_server",
+        "id": 25,
+        "context": 1,
+        "conn_index": 0,
+        "bytes": 36
+      },
+      {
+        "frame_order": 3,
+        "frame_ts": 1793099477.1602285,
+        "direction": "server_to_client",
+        "id": 26,
+        "context": 1,
+        "conn_index": 0,
+        "bytes": 86
+      },
+      {
+        "frame_order": 4,
+        "frame_ts": 1793099477.1940248,
+        "direction": "client_to_server",
+        "id": 121,
+        "context": 2,
+        "conn_index": 0,
+        "bytes": 0
+      },
+      {
+        "frame_order": 5,
+        "frame_ts": 1793099477.1940634,
+        "direction": "server_to_client",
+        "id": 122,
+        "context": 2,
+        "conn_index": 0,
+        "bytes": 2
+      },
+      {
+        "frame_order": 6,
+        "frame_ts": 1793099477.2267601,
+        "direction": "client_to_server",
+        "id": 302,
+        "context": 3,
+        "conn_index": 0,
+        "bytes": 40
+      },
+      {
+        "frame_order": 7,
+        "frame_ts": 1793099477.2268283,
+        "direction": "server_to_client",
+        "id": 303,
+        "context": 3,
+        "conn_index": 0,
+        "bytes": 2
+      },
+      {
+        "frame_order": 8,
+        "frame_ts": 1793099478.3269389,
+        "direction": "client_to_server",
+        "id": 10,
+        "context": 4,
+        "conn_index": 0,
+        "bytes": 47,
+        "method": "01f7"
+      },
+      {
+        "frame_order": 9,
+        "frame_ts": 1793099478.3280575,
+        "direction": "server_to_client",
+        "id": 11,
+        "context": 4,
+        "conn_index": 0,
+        "bytes": 63,
+        "response_prefix": "00c801f7"
+      },
+      {
+        "frame_order": 10,
+        "frame_ts": 1793099478.52668,
+        "direction": "client_to_server",
+        "id": 10,
+        "context": 5,
+        "conn_index": 0,
+        "bytes": 11,
+        "method": "00ce"
+      },
+      {
+        "frame_order": 11,
+        "frame_ts": 1793099478.5275269,
+        "direction": "server_to_client",
+        "id": 11,
+        "context": 5,
+        "conn_index": 0,
+        "bytes": 1095,
+        "target_key_bit_offsets": [
+          2643
+        ],
+        "response_prefix": "00c800ce"
+      },
+      {
+        "frame_order": 12,
+        "frame_ts": 1793099478.6606061,
+        "direction": "client_to_server",
+        "id": 12,
+        "context": 6,
+        "conn_index": 0,
+        "bytes": 9
+      },
+      {
+        "frame_order": 13,
+        "frame_ts": 1793099478.6607935,
+        "direction": "server_to_client",
+        "id": 13,
+        "context": 6,
+        "conn_index": 0,
+        "bytes": 2
+      },
+      {
+        "frame_order": 14,
+        "frame_ts": 1793099478.6657827,
+        "direction": "server_to_client",
+        "id": 123,
+        "context": 7,
+        "conn_index": 0,
+        "bytes": 9599,
+        "children": [
+          {
+            "parent": 4,
+            "parent_key": "4000000007bad13f",
+            "sequence": 55,
+            "token": "b5df2907",
+            "key": "4000000007bad13f",
+            "body_bytes": 9558
+          }
+        ]
+      },
+      {
+        "frame_order": 15,
+        "frame_ts": 1793099478.810226,
+        "direction": "client_to_server",
+        "id": 32,
+        "context": 7,
+        "conn_index": 0,
+        "bytes": 0
+      },
+      {
+        "frame_order": 16,
+        "frame_ts": 1793099478.8109362,
+        "direction": "server_to_client",
+        "id": 33,
+        "context": 7,
+        "conn_index": 0,
+        "bytes": 4
+      },
+      {
+        "frame_order": 17,
+        "frame_ts": 1793099478.8771086,
+        "direction": "client_to_server",
+        "id": 21,
+        "context": 8,
+        "conn_index": 0,
+        "bytes": 620
+      },
+      {
+        "frame_order": 18,
+        "frame_ts": 1793099478.8771858,
+        "direction": "server_to_client",
+        "id": 22,
+        "context": 8,
+        "conn_index": 0,
+        "bytes": 2
+      }
+    ]
+  },
+  "post_roster_account_body": {
+    "schema": "80801803",
+    "A": {
+      "label": "A",
+      "frame": 14,
+      "body_bytes": 9558,
+      "body_sha256": "7f022d4822325059bd2ddc2e9b68fbf4e169a8fd6d54405bb721dbd042702425"
+    },
+    "accepted_white": {
+      "label": "accepted-white",
+      "frame": 14,
+      "body_bytes": 9558,
+      "body_sha256": "7f022d4822325059bd2ddc2e9b68fbf4e169a8fd6d54405bb721dbd042702425"
+    },
+    "full_body_equal": true
+  },
+  "limits": [
+    "Neither stream contains selected/world/runtime-item children. The only ordinary resource child is an identical parent-4 account body after roster frame 11.",
+    "The target item key appears only inside the 00ce roster response in each complete decrypted stream. This excludes a different later keyed item-palette publication in these traces; it does not prove every native cache or final material role.",
+    "Source input from accepted white to prepared A differs solely in chest pair 1 Color 568→567. No measured Channel permutation was sent."
+  ]
+}

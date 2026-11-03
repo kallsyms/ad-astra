@@ -1,0 +1,69 @@
+{
+  "unix": 1793659028.3016346,
+  "scope": "Native8632 standard-stopped after safe Orbit; normal60B server closed. Owned display retained.",
+  "commands": [
+    {
+      "unix": 1793659027.80861,
+      "argv": [
+        "pad",
+        "clear",
+        "--all"
+      ],
+      "returncode": 0,
+      "stdout": "ok\n",
+      "stderr": ""
+    },
+    {
+      "unix": 1793659027.9150462,
+      "argv": [
+        "stop"
+      ],
+      "returncode": 0,
+      "stdout": "stopped RPCS3 pids=[8632]\n",
+      "stderr": ""
+    },
+    {
+      "unix": 1793659028.0271242,
+      "argv": [
+        "status"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"ipc_socket\": \"/tmp/runtime-root/rpcs3.sock\",\n  \"pine_error\": \"RPCS3 is not running.\",\n  \"processes\": [],\n  \"tracked_pid\": null\n}\n",
+      "stderr": ""
+    }
+  ],
+  "containers": [
+    {
+      "Id": "48824e8b17880dfaddca5a50b6ba3f94130a97fb1ad3878a56070a025e7f382c",
+      "State": {
+        "Status": "running",
+        "Running": true,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 1342556,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-11-02T21:55:06.421418029Z",
+        "FinishedAt": "2026-11-02T21:40:25.279171058Z"
+      }
+    },
+    {
+      "Id": "a3fbabece45c2fe1139d7144b5870bf31ff9417275712041b271a95c017b8d22",
+      "State": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-11-02T22:12:38.059160853Z",
+        "FinishedAt": "2026-11-02T22:37:08.103590671Z"
+      }
+    }
+  ]
+}

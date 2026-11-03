@@ -1,0 +1,74 @@
+{
+  "id": "identity.object-timer-enabled.helper-independent-review002",
+  "date": "2026-10-29T19:11:14.153179+00:00",
+  "status": "CLEAR frozen helper008/actual queued-writer checks; thin reader/driver runtime readiness remains separate",
+  "previous": "identity/object-timer-enabled-source-plan-independent-review001.json",
+  "inputs": [
+    {
+      "path": "environment/object-timer-private007.go.txt",
+      "bytes": 14330,
+      "sha256": "2455a054df8aa51e1f309a524254d0dc0232314322af427f88398efdb6eacdaa"
+    },
+    {
+      "path": "environment/object-timer-private008.go.txt",
+      "bytes": 16160,
+      "sha256": "7f8ab5413ed95ac42b1894c8f8221831e45b384092a5bfc7c7a964f0fd673983"
+    },
+    {
+      "path": "environment/object-timer-private008-test.go.txt",
+      "bytes": 19561,
+      "sha256": "7928ab434982f4747c6c1d1c90c91d8185e4116562fc164ce835d16f76ead5d3"
+    },
+    {
+      "path": "environment/object-timer-focused008.json",
+      "bytes": 964,
+      "sha256": "25433dd0d234bfdd4671933a97c345d0093834cbb787ed6877cf4a267d1cb769"
+    },
+    {
+      "path": "environment/object-timer-native-proof008.py",
+      "bytes": 3518,
+      "sha256": "b6413ef44d1d18290f31aaf99674f58b3e04b49490c40ff4e22d136f6dbb436e"
+    },
+    {
+      "path": "environment/object-timer-pristine-native-proof008.json",
+      "bytes": 15954,
+      "sha256": "a4c9937d3bf799f2b26f0c322bbc16e6cf5824a3c25a03ec1b86c31d0f115217"
+    },
+    {
+      "path": "environment/object-timer-build008.json",
+      "bytes": 1031,
+      "sha256": "4177c3208bf43a75794f6b6707a893ebd9373684e94d5ade0355df45a09b0894"
+    },
+    {
+      "path": "environment/object-timer-enabled-plan-addendum002.json",
+      "bytes": 2679,
+      "sha256": "4c555ad691ce0f8ec1a4a26ea8cf5b45bb531c65ebe8b1f4b6432c6e60e4ddd9"
+    }
+  ],
+  "resolved_lock_finding": {
+    "007": "Session.mu was held across environmentObjectTimerWaiting\u2192game.Snapshot/Instance.mu.",
+    "008": "Fixed serving observer now captures exact guard stamp while Session.mu held, releases it for the waiting Snapshot under already-held activity.mu, then relocks and revalidates idle Scope plus exact core/session/activity/join/token/server/current/goal/generation/epoch/occurrence/F4/F17/lifetime/deadline. Writer has no Instance lock/read.",
+    "focused_regression": "Nine lock-free/drift subcases exercise actual observation helper with a disclosed observer-only seam. All pass in focused008; serving path fixes callback to environmentObjectTimerWaiting. Common fixture.apply exact source retains activity.mu around applyActivity."
+  },
+  "guard_and_sequence": "Exact private domain/sensor/action/stage/request shape; selected account4000000007bad13f/character200000000ef35ec8, isolated234.20 local-auth mode, owned primary/token, same server/one-main/nonblocking Registry.TryRLock, Current32/Goal32/lifetimePlaying phase5 map4, waiting Finale/no oversoul/deadline. Single capture; U and completedA precede B/A2; cleanup only after a known successful prepared stage. No generic object path or retry after uncertainty.",
+  "state_and_failure_safety": "Timer/source pointers are privately cloned for this constrained original no-argument fixture. Per-operation atomic permit is checked first at final writer; every projector error revokes it and retires Stage255 before outer activity unlock. Partial write, prequeue timeout, late writer and ordinary resume negatives show no new transport after revocation. Entered partial transport remains uncertain; cleanup is denied, not retried.",
+  "ordinary_snapshot_dependency": {
+    "source": "Exact four frozen clone files match current reviewed local hashes; no new detached rewrite needed.",
+    "hashes": {
+      "mission_snapshot_publication.go": "9868bf2066ebd976d01313e4511379a16feb73e1690a2f4cb1773041fe1e2935",
+      "destination_sensors.go": "02c93a89f637010bd3abaa6ba93f78676715f2f3f6d29d627164148fb03cc2c0",
+      "story_delivery.go": "28c132188e2137101774e3a187079c87e94be13e6ff24e0c492b05b0cb15bed2",
+      "story_projection.go": "f1534d4333f185bdc6330819c2b7c242f29f56c279901185d823d1bd4cc68488"
+    },
+    "basis": "Ordinary path stages After with MissionPublishing; buildDestinationSensorSnapshot defers then, and guarded flush/recovery retains the last published baseline. The shared permit also guards retained resume/snapshot publication. Existing production dependency, not a new private framework."
+  },
+  "actual_checks": {
+    "focused": "Exit0; Go1.26.3/GOMAXPROCS2/-p2 exact focused008 stdout b270d67fdf6833631f14b6f5997f0250e4afb1087634e54f475aa3bceeafcb75, source6379aa3b918f801b022b2c636766b8fa9ccea2d9dc3851704eeb748c085a2e38.",
+    "coverage": "Queued owner/authority/lifecycle/clock/deadline/auth/main-count drift, final registry contention, partial transport, prequeue and late timeout/resume, no real JS oversoul/deadline, no stage replay and join rebasing; sole Enabled/restoration/monotonic cleanup.",
+    "native_proof": "Pristine c096 reader fully consumes actual queued-writer U/A/B/A2/cleanup F4 records. First4 are321bits/resetfalse/authtrue with7zero padding; A/B differ only innerEnabled bit125 and A2 payload equalsA. Gen8 held across measured legs; cleanup returns original outer/arguments atGen9 after explicit Restart. Source script and decoded fields inspected; no independent live ACK/cache/visible effect claimed.",
+    "build": "Exit0 private binary563ab3b71e48512d0ca3a66382e79cb683e9da56dde4b0decd9bdfcda9b891d4 from same6379 source manifest. Reviewed remote hook digest exactly matches helper7f8ab541\u20263983."
+  },
+  "plan_correction": "Append-only addendum002 correctly replaces rollback/exact-pre-setup-generation claim with monotonic Restart cleanup; records current typed checkpoint5, null optional callbacks, same clock domain, combined expiry scope and living/HUD limitations.",
+  "remaining": "Reader008 tail mutation gap was independently reproduced and sent to ENV. Successor009 plus actual CLI/refusal fixtures is under separate review; no runtime clearance yet.",
+  "no_new_lane_actions": "Reviewer performed source/receipt/exact dependency reads only, no Go run/build, native/GPU/controller, inventory/ledger/master changes."
+}

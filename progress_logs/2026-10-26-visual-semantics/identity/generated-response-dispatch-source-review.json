@@ -1,0 +1,118 @@
+{
+  "date": "2026-10-27",
+  "status": "source-proposals-ready; pending-root-integration",
+  "review_owner": "identity",
+  "input_lane": "equipment",
+  "input": {
+    "path": "../inventory/case-definition-gaps/equipment.json",
+    "sha256": "24f632a9d2f7b80f2ed4cd4073ddb68b0d9a347e23b5c5152c162c5f4c76952c",
+    "assigned_source_rows": 13,
+    "scope": "Exactly five generated_profile fields, two shared-wire method constants, five server method constants and one talent-switch constant."
+  },
+  "outputs": {
+    "proposals": "generated-response-dispatch-source-proposals.jsonl",
+    "definitions": "generated-response-dispatch-case-definitions.json",
+    "native_reader": "generated-summary-source1-native-reader.json"
+  },
+  "summary": {
+    "source_rows": 13,
+    "supporting_containers": 3,
+    "supporting_operation_selectors": 8,
+    "pending_native_scalar_leaves": 2,
+    "separate_not_run_switch_context": 1,
+    "new_visual_acceptances": 0,
+    "source_changes_by_this_review": 0
+  },
+  "source_sha256": {
+    "internal/bapwire/generated_profile.go": "7a979b4faea770a7b4823aa69802d2f48380900bf4f6fc4ac8ac8925a453e3b0",
+    "internal/bapwire/generated.go": "0459d5a95077437907a6edbc0d09b329caf7f3c6d838ebde5cb7a016f1591544",
+    "v2/internal/bap/generated.go": "f38ab0571d1cb99013085bdb0798b73d9f6d6a1de0b85dc0f5596aff826b63ad",
+    "v2/internal/bap/generated_responses.go": "a0c1912f68d0eef36c88e2d407f2f182c5187199b12ce2f5a147e09418b158f6",
+    "v2/internal/bap/server.go": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8",
+    "v2/internal/bap/inventory_actions.go": "050a07d524df39fa4c075bf3df8fe133c914ad4d9eb67edf35e4cfc4e742cf5a",
+    "v2/internal/bap/bounties.go": "74af167b284d0809e0832e214df9835cf6519481058f56c2470af7ef3cb77264",
+    "v2/internal/bap/item_dismantles.go": "82a3ecdad0a64119f0e7599fefa9b22fe00dde663a306d87b9b98227d028f323",
+    "v2/internal/bap/quest_rewards.go": "cf875e2c1bb534ce8f113717d07bbcf5f51403f1a0a917df186448fbc904fd3c",
+    "v2/internal/bap/vendor_purchase.go": "7c09895dfff09d804bc1ebabcec5eb102fed0a2ed7237055016633c800df6245",
+    "v2/internal/bap/talent_upgrade.go": "243bbb1efa97d7e2789ee11eafdae6c38cf632aece726e40e8ee76a8709fb06d",
+    "v2/internal/db/talent_upgrades.go": "c3e6ef12d480c23549ac06bc422ae3d6329d895b5b0b08f76015c3a22612e093",
+    "v2/internal/db/relic_talents.go": "b243ec212e597153d777d31c87781349c83effa5cafa1ee8c1fda6a91f976568"
+  },
+  "frozen_source_sha256": {
+    "internal/bapwire/generated_profile.go": "7a979b4faea770a7b4823aa69802d2f48380900bf4f6fc4ac8ac8925a453e3b0",
+    "internal/bapwire/generated.go": "0459d5a95077437907a6edbc0d09b329caf7f3c6d838ebde5cb7a016f1591544",
+    "v2/internal/bap/generated.go": "3de739ab22d9293b005b847fc55acdd292e3dc96853102dbd99b8297ddcea5d5",
+    "v2/internal/bap/generated_responses.go": "a0c1912f68d0eef36c88e2d407f2f182c5187199b12ce2f5a147e09418b158f6",
+    "v2/internal/bap/server.go": "652f4e67e8272882e7ff1860053aa90e4e12f877c0637455e3d9a23d467b105c",
+    "v2/internal/bap/inventory_actions.go": "050a07d524df39fa4c075bf3df8fe133c914ad4d9eb67edf35e4cfc4e742cf5a",
+    "v2/internal/bap/bounties.go": "91c0611f9c42ebf948b90d3c33b77161cc1615b81600bbbb39bc6b85cb9edf33",
+    "v2/internal/bap/item_dismantles.go": "f36f33ef0cfa6004de0271d5a378cc77497b5949e8f15063d05e809d918b5396",
+    "v2/internal/bap/quest_rewards.go": "cf875e2c1bb534ce8f113717d07bbcf5f51403f1a0a917df186448fbc904fd3c",
+    "v2/internal/bap/vendor_purchase.go": "7c09895dfff09d804bc1ebabcec5eb102fed0a2ed7237055016633c800df6245",
+    "v2/internal/bap/talent_upgrade.go": "243bbb1efa97d7e2789ee11eafdae6c38cf632aece726e40e8ee76a8709fb06d",
+    "v2/internal/db/talent_upgrades.go": "c3e6ef12d480c23549ac06bc422ae3d6329d895b5b0b08f76015c3a22612e093",
+    "v2/internal/db/relic_talents.go": "b243ec212e597153d777d31c87781349c83effa5cafa1ee8c1fda6a91f976568"
+  },
+  "frozen_root": "epyc2:/tmp/d1-visual-semantics-20261026/helmet-check-source",
+  "baseline_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "exact_source_checks": {
+    "frozen_ast_ids_found": 13,
+    "source_id_name_location_type_frozen_value_mismatches": [],
+    "missing_ids": [],
+    "extra_ids": [],
+    "alias_constants": [
+      {
+        "source_id": "sym_2dbd4be2e2498362e0eaadb4",
+        "expression": "bapwire.GeneratedTokenEquipItem",
+        "resolved_value": 403
+      },
+      {
+        "source_id": "sym_8e13cc1d22db9bd971697b5c",
+        "expression": "bapwire.GeneratedTokenVaultTransfer",
+        "resolved_value": 405
+      }
+    ],
+    "alias_limit": "These selector expressions were null in the census value column; null does not mean unknown wire value."
+  },
+  "preexisting_changed_file_context": {
+    "files": [
+      "v2/internal/bap/generated.go",
+      "v2/internal/bap/server.go",
+      "v2/internal/bap/bounties.go",
+      "v2/internal/bap/item_dismantles.go"
+    ],
+    "current_git_diff_sha256": "dffa4da675cf17c46bf12675cca13fbc77e263ef87bda0effdb04e47492a00d6",
+    "rename_provenance": "../equipment/0192-rename-provenance.json",
+    "rename_provenance_sha256": "7802246d02bc911c4f3a8300a8a721f476f55a1eca122c8c277cd28bd5ef24ea",
+    "all_four_frozen_hashes_match_provenance_before": true,
+    "all_four_current_hashes_match_provenance_after": true,
+    "source_id_preserved": "sym_ab9f4cba9b9a1a8a0961fb44",
+    "historical_symbol": "GeneratedTokenUseRewardPackage",
+    "current_symbol": "GeneratedTokenUseItem",
+    "wire_value": "0x0192 unchanged",
+    "limit": "Approved existing rename retained. No behavior or parser change was made by this review."
+  },
+  "actual_path_proofs": [
+    "Summary and profile responses both invoke the exact same State.writeTo; envelope/sequence/account-key/clock/result obligations remain separate.",
+    "0193 and0195 shared-wire constants are exact server aliases; token-specific parsers feed actual EquipItem/TransferItem mutations and current inventory publication.",
+    "0192 is the shared item-use parser/dispatch; bounty/package and weapon-dismantle consumers are both present, while unsupported branches remain unsupported.",
+    "0385 routes vendor/sale/timestamp to qualified vendor purchase handlers;0388 routes vendor/event/action/sale to quest vendor actions. Their child inputs/policies remain independent.",
+    "0322 sets SwitchOnly=true. Accepted0321 Lift purchase is not switch evidence; current switch support is the source-qualified relic branch."
+  ],
+  "concrete_children_preserved": [
+    "GeneratedSummaryState.Unknown00/ServerTime/Unknown10/UnlockFlags/UnlockValues/Unknown29C/Unknown2DC/Unknown2E0 retain each prior child classification; State wrappers certify none as visible.",
+    "RuntimeUnlockValue.ID/Value are separate pending leaves in source1. Selected field12/source7, schedule statuses and all history/account scopes remain independent.",
+    "EquipItemRequest.ItemKey/Tail and VaultTransferRequest.Operation/ItemKey/Tail retain separate encodings and action-policy obligations.",
+    "Vendor/sale/timestamp, quest vendor/event/action/sale, and talent item/node/acquisition/switch policy are not certified by a method-selector association."
+  ],
+  "coordination": {
+    "equipment_confirmed": "No existing canonical RuntimeUnlockValue leaf cases. Retain0322 route separately from accepted0321 Lift purchase; existing0192 rename provenance supplied.",
+    "source_only_scope": true,
+    "root_ledgers_untouched": true
+  },
+  "limits": [
+    "No independent visual trial is required solely for a typed State container or duplicated operation selector.",
+    "No new emulator run, source build, catalog expansion, business-policy test or source edit.",
+    "One bounded static code query confirmed source1's actual native branch; the current scalar37 visible meaning remains unresolved."
+  ]
+}

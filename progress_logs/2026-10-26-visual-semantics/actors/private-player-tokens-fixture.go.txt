@@ -1,0 +1,236 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"time"
+)
+
+const visualPlayerObjectToken uint32 = 0x1c450a3d
+
+type visualPlayerTokensSnapshot struct {
+	Retained  PlayerSensorState `json:"retained"`
+	Effective PlayerSensorState `json:"effective"`
+	Console   json.RawMessage   `json:"console"`
+	Filter    json.RawMessage   `json:"filter"`
+}
+
+// Resolve the actual primary player and the already-qualified Lair consumer.
+// This does not construct a player state or supply a replacement sensed state.
+func visualPlayerTokensCurrent(core *selectedAccountCore, key StorySensorKey) (visualPlayerTokensSnapshot, error) {
+	var snapshot visualPlayerTokensSnapshot
+	if core.Catalog != "devils-lair" || key != core.primaryPlayerSensorKey() ||
+		key != (StorySensorKey{Key: 0x4786c0e0, Variant: 12, Index: 5}) || core.Join.Identity.CharacterKey == 0 {
+		return snapshot, fmt.Errorf("token control requires the exact owned Lair primary player")
+	}
+	retained, ok := core.MissionAuthority[key].(missionPlayerState)
+	if !ok || retained.CharacterKey != core.Join.Identity.CharacterKey {
+		return snapshot, fmt.Errorf("primary player authority lacks the owned character binding")
+	}
+	snapshot.Retained, snapshot.Effective = retained.PlayerSensorState, core.currentMissionPlayer(key)
+	if snapshot.Effective.CharacterKey != retained.CharacterKey {
+		return snapshot, fmt.Errorf("effective player changed character binding")
+	}
+	console, ok := core.MissionAuthority[StorySensorKey{Key: 0x4c63792c, Variant: 4, Index: 66}].(ObjectInitialState)
+	if !ok || !console.Enabled || console.Generation <= 0 {
+		return snapshot, fmt.Errorf("qualified Lair console is not retained and enabled")
+	}
+	filters := 0
+	for _, argument := range console.Arguments {
+		if filter := argument.Filter; filter != nil {
+			filters++
+			if filter.Field0 != ObjectFilterRequireExternal || filter.Field2 != 0 || filter.Field3 ||
+				filter.Reference == nil || *filter.Reference != (StorySensorKey{Key: 0x4c63792c, Variant: 33, Index: 67}) {
+				return snapshot, fmt.Errorf("console external filter, revision or active state changed")
+			}
+		}
+	}
+	filter, ok := core.MissionAuthority[StorySensorKey{Key: 0x4c63792c, Variant: 33, Index: 67}].(ObjectFilterState)
+	if !ok || filters != 1 || len(filter.Predicates) != 1 {
+		return snapshot, fmt.Errorf("console requires its single authored Hash predicate")
+	}
+	hash, ok := filter.Predicates[0].(HashFilterPredicate)
+	if !ok || hash.Unknown00 != 0 || hash.Hash != visualPlayerObjectToken {
+		return snapshot, fmt.Errorf("console Hash predicate is not the qualified token")
+	}
+	var err error
+	snapshot.Console, err = json.Marshal(console)
+	if err == nil {
+		snapshot.Filter, err = json.Marshal(filter)
+	}
+	return snapshot, err
+}
+
+func visualPlayerWithoutTokens(player PlayerSensorState) PlayerSensorState {
+	player.ObjectTokens = nil
+	return player
+}
+
+func visualPlayerTokensCommand(request visualSemanticsProbeRequest, baseline visualProbeBaseline, current visualPlayerTokensSnapshot) (storySensorCommand, error) {
+	var command storySensorCommand
+	var captured visualPlayerTokensSnapshot
+	if err := visualProbeDecode(baseline.State, &captured); err != nil {
+		return command, err
+	}
+	if len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+		return command, fmt.Errorf("token adapter has no setup state or arbitrary parameters")
+	}
+	present := true
+	switch request.Action {
+	case "publish":
+		var requested *bool
+		if request.Field != "/ObjectTokens" || visualProbeDecode(request.Value, &requested) != nil || requested == nil {
+			return command, fmt.Errorf("publish accepts only an ObjectTokens presence Boolean")
+		}
+		present = *requested
+	case "restore":
+		if request.Field != "" || len(request.Value) != 0 {
+			return command, fmt.Errorf("restore accepts only the captured token list")
+		}
+	default:
+		return command, fmt.Errorf("token adapter supports capture, publish and restore only")
+	}
+	if !bytes.Equal(current.Console, captured.Console) || !bytes.Equal(current.Filter, captured.Filter) ||
+		!reflect.DeepEqual(visualPlayerWithoutTokens(current.Retained), visualPlayerWithoutTokens(captured.Retained)) ||
+		!reflect.DeepEqual(visualPlayerWithoutTokens(current.Effective), visualPlayerWithoutTokens(captured.Effective)) {
+		return command, fmt.Errorf("uncontrolled player or console/filter state changed; qualify a fresh baseline")
+	}
+	original := captured.Effective.ObjectTokens
+	var without []uint32
+	matches := 0
+	for _, token := range original {
+		if token == visualPlayerObjectToken {
+			matches++
+		} else {
+			without = append(without, token)
+		}
+	}
+	if matches != 1 || len(original) > 8 || !reflect.DeepEqual(current.Retained.ObjectTokens, current.Effective.ObjectTokens) ||
+		(!reflect.DeepEqual(current.Effective.ObjectTokens, original) && !reflect.DeepEqual(current.Effective.ObjectTokens, without)) {
+		return command, fmt.Errorf("token list is not the exact captured list or its one-token removal")
+	}
+	// The same-token control may expose the ordinary projector's sensed-field
+	// merge. Removal/restoration requires that merge to have settled first.
+	if (!present || request.Action == "restore") && !reflect.DeepEqual(current.Retained, current.Effective) {
+		return command, fmt.Errorf("player merge is unsettled; complete a same-token control and recapture")
+	}
+	tokens := append([]uint32(nil), original...)
+	if !present {
+		tokens = append([]uint32(nil), without...)
+	}
+	after := current
+	after.Effective.ObjectTokens = tokens
+	after.Retained = after.Effective
+	command = storySensorCommand{Role: 1, Registry: baseline.Key.Key, Name: "players[0]", Family: 12,
+		PlayerTokens: &tokens, PublicationGuard: &visualPlayerTokensPublicationGuard{
+			Baseline: baseline, Before: current, After: after, Deadline: request.DeadlineUnixMilli}}
+	return command, nil
+}
+
+// Before commit, require the exact observed authority and effective player.
+// After commit, require the exact result of the ordinary PlayerTokens path.
+type visualPlayerTokensPublicationGuard struct {
+	Baseline      visualProbeBaseline
+	Before, After visualPlayerTokensSnapshot
+	Deadline      int64
+	BeforeChecked bool
+}
+
+func (guard *visualPlayerTokensPublicationGuard) validatePlayerState(core *selectedAccountCore) error {
+	if time.Now().UnixMilli() >= guard.Deadline {
+		return fmt.Errorf("token publication deadline expired")
+	}
+	current, err := visualPlayerTokensCurrent(core, guard.Baseline.Key)
+	if err != nil {
+		return err
+	}
+	expected := guard.Before
+	if guard.BeforeChecked {
+		expected = guard.After
+	}
+	if !reflect.DeepEqual(current, expected) {
+		return fmt.Errorf("token publication drifted outside its exact planned transition")
+	}
+	guard.BeforeChecked = true
+	return nil
+}
+
+func (guard *visualPlayerTokensPublicationGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if err := (visualProbePublicationGuard{Baseline: guard.Baseline}).validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	return guard.validatePlayerState(core)
+}
+
+// Called with session.mu held. Intercept this domain before the generic typed
+// state patcher, so it never offers a whole-player State replacement.
+func (fixture *visualProbeFixture) applyPlayerTokensLocked(request visualSemanticsProbeRequest, activity *activityInstance, session *Session, core *selectedAccountCore, contextRecord map[string]any) (any, error) {
+	command := storySensorCommand{Role: 1, Registry: request.Registry, Name: request.SensorName, Family: request.Family}
+	key, err := command.sensorKey(core.Catalog)
+	wire := session.restorationWire()
+	if err != nil || request.Action == "inspect" || request.Catalog != "devils-lair" || request.Registry != 0x4786c0e0 ||
+		request.Family != 12 || request.SensorName != "players[0]" || request.ExpectedSessionID != session.id ||
+		wire.current == nil || wire.current.Index != 152 || len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("token adapter requires the exact owned Current 152 primary player")
+	}
+	current, err := visualPlayerTokensCurrent(core, key)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	if request.Action == "capture" {
+		_, exists := fixture.Baselines[request.BaselineID]
+		if exists || request.Field != "" || len(request.Value) != 0 {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("capture requires an unused baseline ID and no mutation")
+		}
+		state, err := json.Marshal(current)
+		if err != nil {
+			session.mu.Unlock()
+			return nil, err
+		}
+		fixture.Baselines[request.BaselineID] = visualProbeBaseline{Session: session, Core: core, Activity: activity,
+			Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence, Epoch: wire.sensorEpoch,
+			Current: *wire.current, Key: key, Domain: request.Domain, State: state}
+		contextRecord["baseline"] = current
+		session.mu.Unlock()
+		return contextRecord, nil
+	}
+	baseline, exists := fixture.Baselines[request.BaselineID]
+	if !exists || baseline.Key != key || baseline.Domain != request.Domain || baseline.Activity != activity ||
+		(visualProbePublicationGuard{Baseline: baseline}).validateStoryPublication(session, core) != nil {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("token baseline no longer owns exact admission/current/player")
+	}
+	command, err = visualPlayerTokensCommand(request, baseline, current)
+	session.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	contextRecord["before"] = current
+	contextRecord["captured_baseline"] = baseline.State
+	contextRecord["requested_tokens"] = *command.PlayerTokens
+	contextRecord["scope_limit"] = "Only ordinary PlayerTokens projection; no State, Restart, sensed state or memory write. Original S05 remains required evidence."
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "request_sha256": fixture.RequestSHA,
+		"planned_unix_milli": time.Now().UnixMilli(), "request": request, "result": contextRecord})
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, []storySensorCommand{command}); err != nil {
+		return contextRecord, err
+	}
+	session.mu.Lock()
+	defer session.mu.Unlock()
+	committed := core.MissionAuthority[key]
+	contextRecord["committed"] = committed
+	contextRecord["sensor_sequence_after"], contextRecord["response_context_after"] = wire.sensorSequence, wire.responseContext
+	if record, err := missionCommandRecord(committed, false); err == nil {
+		contextRecord["committed_record_bits"], contextRecord["committed_record_hex"] = record.Bits, hex.EncodeToString(record.Data)
+		contextRecord["committed_record_evidence"] = "re-encoded retained authority; original S05 trace is independent required evidence"
+	}
+	return contextRecord, nil
+}

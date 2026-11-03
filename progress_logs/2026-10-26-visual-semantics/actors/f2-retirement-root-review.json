@@ -1,0 +1,987 @@
+{
+  "review_id": "root-actors-f2-retirement002",
+  "reviewer": "root",
+  "lane": "actors",
+  "case_ids": [
+    "actors::dynamic.actor.retired",
+    "actors::runtime.f2.retired_lifecycle_observation"
+  ],
+  "status": "verified-observational",
+  "covered_source_ids": [],
+  "acceptance_scope": "One actual fixed Shank kill is followed by sensed retired=1 and native controller unbinding while its burning corpse remains visibly on the floor. Retirement is a distinct lifecycle observation, not proof of corpse disappearance.",
+  "source_coverage_limit": "Dynamic native F2 field10/controller+14c; no invented Go declaration ID, death-only definition, exact retirement delay, other actor classes or replacement-life claim.",
+  "evidence": [
+    "actors/f2-retirement-manifest.json",
+    "actors/f2-retirement-artifact-hashes.json",
+    "actors/f2-retirement-closure.json",
+    "actors/f2-retirement-result.md",
+    "actors/f2-retirement-root-review.json"
+  ],
+  "independent_review": [
+    "Verified manifestd76f14ae2638836e2f338299f1bda35ee1c1d89a25dfd189408f962689e22579 and376-artifact ledgerd729c892ed973d23401ed444467d2b99a85a0ac53a797819ea64d69457b9bbfa, then47 downloaded originals against hashes, including closed trace8988d3cca421039792234401e826a5741742d549383275d701aee73121bd8c43.",
+    "Viewed original alive PNG, extracted video frames014/018 and original continuation cleanup00: full-red hovering Shank, actual21 damage/final hits, collapse, then burning body on floor. Render artifacts/incoming player damage are excluded.",
+    "Independently decoded202 full C06 batches including padding using pristine native descriptors;51 exact4c63792c:2:28 records. Tail frames937/941/943 report Body4/1/0 and retired0/0/1 with sequence49/50/51.",
+    "Independently decoded original C12 frame939 as80803021/1595bits, events606/1484/1893/2396/1990/658/3044/667 and selected-character subject. No allocation generation exists in that packet.",
+    "Read original baseline and seven post-kill aggregate native snapshots: PID281714/start465178751/guardian1392214747/Current152 held; source28 handle51f58007/entity4dfb804e becomes explicitffffffff, retired latch0 to1, generation1 held; seven peers stay unbound.",
+    "Reviewed owned teardown/original launcher/DB restoration, source DB unchanged; no Restart/new-life or health/sense/counter writes."
+  ],
+  "not_claimed": [
+    "This is natural lifecycle correspondence, not an isolated retired-bit intervention or a death-only semantic proof.",
+    "Retirement/unbinding precedes disappearance of the visible corpse; no corpse lifetime/removal timing established.",
+    "First retirement001 partial-damage/idle-watchdog failure is tooling-only and not visual acceptance.",
+    "No shield, respawn/revive, replacement generation, reward or mission completion claim."
+  ],
+  "independent_native_decode": {
+    "C06_batches": 202,
+    "source28": [
+      {
+        "frame": 663,
+        "seq": 1,
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 733,
+        "seq": 2,
+        "v": [
+          1,
+          null,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 742,
+        "seq": 3,
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 743,
+        "seq": 4,
+        "v": [
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 746,
+        "seq": 5,
+        "v": [
+          null,
+          null,
+          2,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 748,
+        "seq": 6,
+        "v": [
+          null,
+          null,
+          3,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 752,
+        "seq": 7,
+        "v": [
+          null,
+          12,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 753,
+        "seq": 8,
+        "v": [
+          null,
+          511,
+          4,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 754,
+        "seq": 9,
+        "v": [
+          null,
+          11,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 756,
+        "seq": 10,
+        "v": [
+          null,
+          511,
+          5,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 757,
+        "seq": 11,
+        "v": [
+          null,
+          11,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 758,
+        "seq": 12,
+        "v": [
+          null,
+          10,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 759,
+        "seq": 13,
+        "v": [
+          null,
+          511,
+          6,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 760,
+        "seq": 14,
+        "v": [
+          null,
+          10,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 761,
+        "seq": 15,
+        "v": [
+          null,
+          511,
+          7,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 762,
+        "seq": 16,
+        "v": [
+          null,
+          9,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 763,
+        "seq": 17,
+        "v": [
+          null,
+          511,
+          8,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 765,
+        "seq": 18,
+        "v": [
+          null,
+          8,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 766,
+        "seq": 19,
+        "v": [
+          null,
+          511,
+          9,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 770,
+        "seq": 20,
+        "v": [
+          null,
+          8,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 771,
+        "seq": 21,
+        "v": [
+          null,
+          511,
+          10,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 772,
+        "seq": 22,
+        "v": [
+          null,
+          7,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 773,
+        "seq": 23,
+        "v": [
+          null,
+          511,
+          11,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 775,
+        "seq": 24,
+        "v": [
+          null,
+          7,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 776,
+        "seq": 25,
+        "v": [
+          null,
+          511,
+          12,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 777,
+        "seq": 26,
+        "v": [
+          null,
+          6,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 779,
+        "seq": 27,
+        "v": [
+          null,
+          511,
+          13,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 780,
+        "seq": 28,
+        "v": [
+          null,
+          5,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 783,
+        "seq": 29,
+        "v": [
+          null,
+          511,
+          14,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 784,
+        "seq": 30,
+        "v": [
+          null,
+          5,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 785,
+        "seq": 31,
+        "v": [
+          null,
+          4,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 789,
+        "seq": 32,
+        "v": [
+          null,
+          511,
+          15,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 790,
+        "seq": 33,
+        "v": [
+          null,
+          3,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 791,
+        "seq": 34,
+        "v": [
+          null,
+          2,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 792,
+        "seq": 35,
+        "v": [
+          null,
+          511,
+          16,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 793,
+        "seq": 36,
+        "v": [
+          null,
+          2,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 794,
+        "seq": 37,
+        "v": [
+          null,
+          1,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 795,
+        "seq": 38,
+        "v": [
+          null,
+          2,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 797,
+        "seq": 39,
+        "v": [
+          null,
+          1,
+          17,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 798,
+        "seq": 40,
+        "v": [
+          null,
+          511,
+          18,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 799,
+        "seq": 41,
+        "v": [
+          null,
+          0,
+          19,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 808,
+        "seq": 42,
+        "v": [
+          null,
+          1,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 813,
+        "seq": 43,
+        "v": [
+          null,
+          null,
+          20,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 814,
+        "seq": 44,
+        "v": [
+          null,
+          31,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 817,
+        "seq": 45,
+        "v": [
+          null,
+          1,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          null,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 836,
+        "seq": 46,
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          12,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 837,
+        "seq": 47,
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          9,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 839,
+        "seq": 48,
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          7,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 937,
+        "seq": 49,
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          4,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 941,
+        "seq": 50,
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          1,
+          null,
+          0,
+          1
+        ]
+      },
+      {
+        "frame": 943,
+        "seq": 51,
+        "v": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          1,
+          null,
+          0,
+          null,
+          1,
+          1
+        ]
+      }
+    ],
+    "kill": {
+      "frame": 939,
+      "time": 1793119328.3280747,
+      "events": [
+        606,
+        1484,
+        1893,
+        2396,
+        1990,
+        658,
+        3044,
+        667
+      ],
+      "bits": 1595,
+      "identity": {
+        "subject": "200000000ef35ec8",
+        "actors": [
+          {
+            "unknown04": "811c9dc5",
+            "player_key": "200000000ef35ec8",
+            "matches_subject": true
+          },
+          {
+            "unknown04": "be5ed7cd",
+            "player_key": "0000000000000000",
+            "matches_subject": false
+          }
+        ]
+      }
+    }
+  }
+}

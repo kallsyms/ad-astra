@@ -116,12 +116,12 @@ func TestTheDreadnaughtNormalIntroWaitsForFreshPlayableStarted(t *testing.T) {
 	advanceLaterMovieRequest(t, s, startupPlayerSensorRequest(t, request, core.primaryPlayerSensorKey(), 16, 1, true, false))
 	advanceLaterMovieRequest(t, s, startupLoadRequest(request, 3, initial))
 	advanceLaterMovieRequest(t, s, startupLoadRequest(request, 0, initial))
-	if startup.Cinematic.Phase != CinematicIdle || startup.PlayableRequested {
+	if startup.Cinematic.Revision != cinematicInitialRevision || startup.PlayableRequested {
 		t.Fatal("intro Ready-only feedback started or retired the film")
 	}
 	noLandingPopulation()
 	advanceLaterMovieRequest(t, s, startupPlayerSensorRequest(t, request, core.primaryPlayerSensorKey(), 16, 2, true, true))
-	if startup.Cinematic.Phase != CinematicPlaying || core.Story.Started {
+	if startup.Cinematic.Revision != cinematicStartRevision || core.Story.Started {
 		t.Fatal("intro Started did not play its movie or started gameplay early")
 	}
 	noLandingPopulation()

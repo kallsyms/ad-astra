@@ -1,0 +1,115 @@
+{
+  "review_id": "root-director-activity-types001",
+  "reviewer": "root",
+  "lane": "presentation",
+  "case_ids": [
+    "presentation::DirectorSelection.ActivityType",
+    "presentation::DirectorSelection.ActivityType=1686739444",
+    "presentation::DirectorSelection.ActivityType=1589650888",
+    "presentation::DirectorSelection.ActivityType=4110605575",
+    "presentation::DirectorSelection.ActivityType=1299744814",
+    "presentation::DirectorSelection.ActivityType=2201105581",
+    "presentation::DirectorSelection.ActivityType=3497767639",
+    "presentation::DirectorSelection.ActivityType=837773392"
+  ],
+  "status": "verified-observational",
+  "covered_source_ids": [
+    "sym_2fe1dc1be65b59f61569f203",
+    "sym_7ff2802b92be047360ba495a",
+    "sym_8289ec0fb678139832187f88",
+    "sym_89c392bd56645c6348e3f6bb",
+    "sym_973c311e00fb0224865c70a0",
+    "sym_9e057cf1b195c8c3f3df8645",
+    "sym_c5ed0db0097991724200c650",
+    "sym_f4f2e2d5a57cf7e3115ded1f"
+  ],
+  "acceptance_scope": "Seven exact named category/activity-hash pairs are observed in original client selections, acknowledged on matching connection/context, and associated with same-run activity cards or cinematic frames. Five current-audit contexts and two historical cinematic contexts; not category-only causality.",
+  "source_coverage_limit": "Story/Restoration, Social/Tower, Strike/SABER, Patrol/Moon, MoonRaid/Crota; historical Cinematic/City Oct2 and HangarCinematic/Cayde Hangar Oct11. Playlist/Nightfall remain unverified.",
+  "evidence": [
+    "environment/director-type-evidence-map-001.json",
+    "environment/director-type-evidence-seal-001.json",
+    "environment/director-type-root-independent-review001.json"
+  ],
+  "independent_review": [
+    "Verified20 original trace/image files totaling14218717bytes against supplied full-file hashes, including seven complete original traces.",
+    "Independently parsed each exact original C2A outer protobuf subtype4 and complete nested field11 selection: field1 ActivityHash and field2 ActivityType match all seven named values. No category inferred from server convenience strings.",
+    "Independently joined all seven C2B replies to exact request connection/context; status00c8 and full response payload digests match.",
+    "Viewed eight original images: current Restoration Level2 Story, Tower/SABER/Moon Patrol/Crota launch cards, two historical letterboxed City-film terrain camera views and historical Cayde/Amanda Hangar cinematic. Render artifacts/blur and obscuring upgrade banners remain disclosed.",
+    "Read source map and provenance distinctions; current private fixture probes do not alter Director category. Historical builds do not establish current end-to-end cinematic behavior."
+  ],
+  "not_claimed": [
+    "ActivityHash covaries with ActivityType; no isolated category mutation or generic all-content behavior proof.",
+    "No Playlist or Nightfall witness; no other enum value accepted by analogy.",
+    "No inferred matchmaking, difficulty, rewards, mission completion, automatic progression or unsupported entry-incident handling proof.",
+    "City-film frames show letterboxed moving-terrain context, not a readable City label or exact content identification independent of packet/source binding."
+  ],
+  "independent_decodes": [
+    {
+      "name": "Story",
+      "native": {
+        "frame": 184,
+        "connection": 0,
+        "activity_hash": 3120351939,
+        "activity_type": 1686739444
+      }
+    },
+    {
+      "name": "Social",
+      "native": {
+        "frame": 142,
+        "connection": 0,
+        "activity_hash": 3743955707,
+        "activity_type": 1589650888
+      }
+    },
+    {
+      "name": "Strike",
+      "native": {
+        "frame": 130,
+        "connection": 0,
+        "activity_hash": 34327100,
+        "activity_type": 4110605575
+      }
+    },
+    {
+      "name": "Cinematic",
+      "native": {
+        "frame": 177,
+        "connection": 0,
+        "activity_hash": 1856964953,
+        "activity_type": 1299744814
+      }
+    },
+    {
+      "name": "HangarCinematic",
+      "native": {
+        "frame": 387,
+        "connection": 0,
+        "activity_hash": 252347595,
+        "activity_type": 2201105581
+      }
+    },
+    {
+      "name": "Patrol",
+      "native": {
+        "frame": 190,
+        "connection": 0,
+        "activity_hash": 1234230734,
+        "activity_type": 3497767639
+      }
+    },
+    {
+      "name": "MoonRaid",
+      "native": {
+        "frame": 216,
+        "connection": 0,
+        "activity_hash": 1836893116,
+        "activity_type": 837773392
+      }
+    }
+  ],
+  "historical_cases": [
+    "presentation::DirectorSelection.ActivityType=1299744814",
+    "presentation::DirectorSelection.ActivityType=2201105581"
+  ]
+}

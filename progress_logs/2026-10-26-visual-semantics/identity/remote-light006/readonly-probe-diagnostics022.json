@@ -1,0 +1,33 @@
+{
+  "id": "identity.light.remote_compact.refusal-diagnostics022",
+  "status": "future offline-only diagnostics correction validated; never run against a game",
+  "canonical_case": "identity::identity.light",
+  "prior_refusal": "runtime004-adaptive-hover-result.json; immutable original probe021 and runtime004 generic refusal retained unchanged",
+  "reason": "Probe021 read descriptor words but raised a generic guard error before serializing them. Original004 values were not recorded and cannot be recovered after teardown.",
+  "changes": [
+    "Separate022 reader retains bounded descriptor words already read after initial ownership and source checks. It includes exact checks-completed flags, manager/descriptor, raw header, native signed16 count, stride and read-byte count.",
+    "Refusal diagnostics explicitly remain unqualified when final source/owner/coherence checks have not completed. No row, tooltip or field-meaning acceptance follows.",
+    "No additional guest read, input, write, call, retry, deadline/budget change or server build; all existing process/socket/native-source and successful double-snapshot guards remain."
+  ],
+  "focused_checks": {
+    "methods": 7,
+    "result": "pass locally and in exact runtime image",
+    "new_check": "Synthetic stride32 refusal serializes independently specified raw header and initial/final guard flags; original021/new022 memory request lists match exactly (336 bytes). Initial source mismatch gets no guarded cache diagnostics.",
+    "retained_checks": "Six prior schema/original-wire, optional-self, bounds, target ambiguity, ownership and race cases pass.",
+    "host": "probe-host-preflight022.json",
+    "log": "probe-offline-checks022.log"
+  },
+  "source_hashes": {
+    "read_received_compact022.py": "b389ec089f98384486d2bd3e3b559b80fb44eec15a18b0cdeb81ddbe575813fa",
+    "test_read_received_compact022.py": "7987822df842ffa39cee6641183598aac72b760a85901def9e5da848417afe50",
+    "readonly-probe-diagnostics022.patch": "23e7857d492b38b2f8dde79d58bcae69f5b8cd0ddad13a191fe3b84757c44118",
+    "probe-host-preflight022.json": "c77f089691d9545e3da391acc43c33122b73cb08ddf9802477ffa7b9b00d91ed",
+    "probe-offline-checks022.log": "2a16c2542699fef2d3244e7a6882f3aa13371c884c52c5db712a797a351b3037"
+  },
+  "remote_snapshot": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/remote-light006/source/probe022-frozen001",
+  "remote_snapshot_manifest_sha256": "0c6074d629ef75c273d374ee8c565b402cc1fb174465f894cb612f14bbcf2b8d",
+  "limits": [
+    "Not a source-model correction: actual004 offset/count/stride remain unknown. No layout or address guessed.",
+    "No new runtime, extra boot or authorizing premise. Both shared leases remain handed back."
+  ]
+}

@@ -1,0 +1,61 @@
+--- 009/v2/internal/bap/visual_semantics_anomaly_fixture.go
++++ 010/v2/internal/bap/visual_semantics_anomaly_fixture.go
+@@ -10,7 +10,9 @@
+ // authored map/mode for Results UI, without a PvP gameplay or reward policy.
+ const visualAnomalyRegistry uint32 = 0xc2dacaf7
+ 
+-var visualAnomalySelection = DirectorSelection{ActivityHash: 0x3e5612af, ActivityType: 0xebb81a5f}
++// The actual C02a field11 is 08afa5d8f20310e7d2cabb0d. Director category
++// d772a967 is distinct from selected scoreboard/config category ebb81a5f.
++var visualAnomalySelection = DirectorSelection{ActivityHash: 0x3e5612af, ActivityType: 0xd772a967}
+ 
+ func visualAnomalyPolicyFlags(flags []bapwire.RuntimeUnlockFlag) []bapwire.RuntimeUnlockFlag {
+ 	for _, flag := range flags {
+--- 009/v2/internal/bap/visual_semantics_anomaly_fixture_test.go
++++ 010/v2/internal/bap/visual_semantics_anomaly_fixture_test.go
+@@ -1,11 +1,27 @@
+ package bap
+ 
+ import (
++	"encoding/hex"
+ 	"testing"
+ 	"time"
+ 
+ 	"github.com/kallsyms/ad-astra/internal/wire"
+ )
++
++func capturedClashSelection(t *testing.T) []byte {
++	t.Helper()
++	// Actual failed pre-admission C02a frame260, field11; do not regenerate
++	// this independent input from the fixture's own constants.
++	raw, err := hex.DecodeString("08afa5d8f20310e7d2cabb0d")
++	if err != nil {
++		t.Fatal(err)
++	}
++	selection, err := ParseDirectorSelection(raw)
++	if err != nil || selection != visualAnomalySelection || selection.ActivityType == 0xebb81a5f {
++		t.Fatal("private Director selection differs from captured category", selection, err)
++	}
++	return raw
++}
+ 
+ func TestVisualAnomalyAuthoredConstructor(t *testing.T) {
+ 	ordinary := activityDefinitions[restorationActivity]
+@@ -88,7 +104,7 @@
+ 	request.Varint(1, 2)
+ 	request.Varint(2, uint64(DirectorActivitySubtypeDirectorSelection))
+ 	request.Varint(3, 0x1234)
+-	request.Bytes(11, visualAnomalySelection.Marshal())
++	request.Bytes(11, capturedClashSelection(t))
+ 	if err := main.handleDirector(t.Context(), Plaintext{ID: MsgDirectorActivityReq, Context: 10, Payload: request.BytesValue()}); err != nil {
+ 		t.Fatal("ordinary Director selection", err)
+ 	}
+@@ -137,7 +153,7 @@
+ 	request.Varint(1, 2)
+ 	request.Varint(2, uint64(DirectorActivitySubtypeDirectorSelection))
+ 	request.Varint(3, 0x2345)
+-	request.Bytes(11, visualAnomalySelection.Marshal())
++	request.Bytes(11, capturedClashSelection(t))
+ 	if err := main.handleDirector(t.Context(), Plaintext{ID: MsgDirectorActivityReq, Context: 20, Payload: request.BytesValue()}); err != nil {
+ 		t.Fatal(err)
+ 	}

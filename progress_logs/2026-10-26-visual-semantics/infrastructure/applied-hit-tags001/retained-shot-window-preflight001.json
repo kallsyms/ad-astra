@@ -1,0 +1,57 @@
+{
+  "id": "applied-hit-tags-retained-shot-window-preflight001",
+  "status": "no-qualifying-incident-in-three-bounded-retained-windows; field remains unresolved",
+  "source_id": "sym_216cd6d0a6d63eea3b929333",
+  "owner_pointer": "actors/inventory.json#/fields/188",
+  "source_endpoint_proof": "equipment/native-stat-index012/proof016.json",
+  "weapon_context": "Equipment independently identifies raw8e17/public727840013 as Auto Rifle/itemSubType6. The initial shotgun candidate inference was corrected before any field claim or proposal; tag80 cannot be reused.",
+  "windows": [
+    {
+      "phase": "A",
+      "trace_path": "/mnt/srv/tmp/d1-visual-semantics-20261026/equipment/native-stat-index012/runtime012/retry016/phase-A/server/traces/decrypted_bap.jsonl",
+      "shot_unix": 1793501758.882304,
+      "window_seconds": 4,
+      "selected_kind_counts": {
+        "6": 63,
+        "47": 1
+      },
+      "first_frame": 1487,
+      "last_frame": 1557,
+      "actual_incident_kind0x12_count": 0
+    },
+    {
+      "phase": "B",
+      "trace_path": "/mnt/srv/tmp/d1-visual-semantics-20261026/equipment/native-stat-index012/runtime012/retry016/phase-B/server/traces/decrypted_bap.jsonl",
+      "shot_unix": 1793503879.941738,
+      "window_seconds": 4,
+      "selected_kind_counts": {
+        "6": 68,
+        "37": 1
+      },
+      "first_frame": 1162,
+      "last_frame": 1236,
+      "actual_incident_kind0x12_count": 0
+    },
+    {
+      "phase": "A2",
+      "trace_path": "/mnt/srv/tmp/d1-visual-semantics-20261026/equipment/native-stat-index012/runtime012/retry016/phase-A2/server/traces/decrypted_bap.jsonl",
+      "shot_unix": 1793505420.605764,
+      "window_seconds": 4,
+      "selected_kind_counts": {
+        "6": 58
+      },
+      "first_frame": 905,
+      "last_frame": 969,
+      "actual_incident_kind0x12_count": 0
+    }
+  ],
+  "query": "Read existing three trace files on EPYC NAS, filter only bap_frame/client_to_server/id8 within inclusive shot\u00b14seconds; count full selected-account kind at payload bytes9:13 and retain candidate kind0x12 packets. No such incident occurs.",
+  "limits": [
+    "No new runtime, controller action, field mutation, Go execution, owner/status/ledger change or new inconclusive experiment.",
+    "These bounded windows do not establish global non-use or absence of incidents elsewhere. No wider trace scan or arbitrary class-tag guesses were performed.",
+    "The visible damage and F2 HP sensor endpoint remain exact root342 evidence and do not substitute for an AppliedHitTags report.",
+    "AppliedHitTags name/attack-classification visible association remains a separate pending source/recipient question."
+  ],
+  "raw_query_output_sha256": "ae4e75fbf3b5aa1e40e2840c6afbc2291aa3867ec1cbd67cc353fbe2db73dade",
+  "raw_query_output_scope": "Three bounded read-only inventories; no incident payload exists, so the compact frame ranges/counts/timestamps suffice to repeat this check."
+}

@@ -1,0 +1,13 @@
+--- 002/v2/internal/bap/mission_stats.go
++++ 003/v2/internal/bap/mission_stats.go
+@@ -119,7 +119,9 @@
+ 	}
+ 	if kind == "respawn" {
+ 		event.Type, event.Data = "player.respawned", nil
+-		if a.checkpointPolicy() != nil {
++		// The private019 legacy Cayde base has no checkpoint policy, but its
++		// existing respawn handler still consumes the actual scene and epoch.
++		if a.checkpointPolicy() != nil || (spawn019Enabled() && a.kind == "cayde-stash") {
+ 			state := a.game.Snapshot().State
+ 			event.Data = map[string]any{"scene": state["scene"], "epoch": state["sceneEpoch"]}
+ 		}

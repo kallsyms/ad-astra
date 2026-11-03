@@ -1,0 +1,206 @@
+{
+  "id": "P24-F17-parent-retained189-role-proposal024",
+  "status": "proposed verified-observational carrier/prerequisite role; root review pending",
+  "canonical_case_ids": [
+    "presentation::missionTimerState.ActivityTimerState"
+  ],
+  "source_ids": [
+    "sym_d2683cbed3f1b4d3da5fe0a2"
+  ],
+  "proposed_scope": "The embedded ActivityTimerState is the full family17 mission-lifetime timing snapshot forwarded by missionTimerState.record. In retained Restoration it carries the prepared paused positive timer held while the actual Mission End / Seconds remaining30 display is visible. Exact authored lifetime reference selects this timer, and the native remaining-time consumer feeds UI model data and an integer CUI getter. This establishes the parent timing-state carrier association; no isolated timer-to-pixel causality is proposed.",
+  "source_producer": {
+    "current": {
+      "path": "presentation/P24-F17-authored-reference020.json",
+      "bytes": 10548,
+      "sha256": "c92f569ea97cbaf29deda9cc407f7355c7860b66723f8b1e07e117579e9f4259"
+    },
+    "file": "v2/internal/bap/mission_control.go",
+    "file_sha256": "69f952f0f81bbad972b992244f7852d242008dc217e4ff65d344bbaaacf2d711",
+    "declaration": "type missionTimerState struct{ ActivityTimerState }",
+    "forwarder": "missionTimerState.record(reset) returns s.ActivityTimerState.record(reset) unchanged",
+    "executed_retained_fixture": "environment/countdown6-isolation-002.go.txt:environmentCountdown6Timer constructs missionTimerState{ActivityTimerState{MaxElapsedTicks:300,RemainingTicks:300,Rate:1}}; setup publishes that typed wrapper to common family17 index2 through the guarded real queued writer",
+    "retained_fixture_sha256": "ada7c8e7b8ce4c24aadd8d4c6fa5ab4be887627c273bd384ff28348aabd44ed8",
+    "source_compatibility": "Current parent declaration and one-line record forwarder preserve the retained executed semantics; no producer execution or causal grade is inherited by sibling ActivityTimerState fields."
+  },
+  "authored_join": {
+    "receipt": "presentation/P24-F17-authored-reference020.json",
+    "all_five_selected_tag_bytes_retained": true,
+    "catalog_hash_match": true,
+    "common_object": "80cd0ce0",
+    "lifetime_placement": "80cd0ce6",
+    "lifetime_configuration": "80cd0d0e",
+    "lifetime_component_schema": "8080039d",
+    "lifetime_descriptor_offset": 1616,
+    "lifetime_definition_plus_0x44": "4786c0e011000002",
+    "reference_decoded": {
+      "key": "4786c0e0",
+      "family": 17,
+      "index": 2
+    },
+    "timer_placement": "80cd0ce5",
+    "timer_configuration": "80cd0d0d",
+    "timer_component_schema": "80800497",
+    "timer_descriptor_offset": 364,
+    "timer_authority_schema": "80800725",
+    "namespace_limit": "Authored content tags, component schemas, wire authority schemas, family/index and CUI class/property UIDs are separate namespaces."
+  },
+  "native_consumer": {
+    "selection": "00c08384 selects registered family16 ordinal0, resolves its definition via00c0f98c, reads its reference at+0x44 and selects the referenced timer with00155c50. The authored common lifetime definition resolves to exact4786c0e0:17:2.",
+    "application": "00c100b0 resolves incoming typed authority and copies0x24 bytes to timer receiver+0x108; getter00c101b0 builds the scene clock context and calls00c153e0 for remaining integer seconds.",
+    "UI_model": "003920e8 calls00c08384 and003920f0 stores the result at model+0x40e0.007a525c obtains that model via003931dc and returns+0x40e0; generated getter00f20f70 exports the integer.",
+    "supporting_CUI_class": {
+      "class_uid": "561ab5d320c7b719",
+      "class_descriptor": "018e6ec8",
+      "factory": "00f20794",
+      "scope_initializer": "007a5808",
+      "property_index": 10,
+      "property_uid": "e6d5b7ff2ab1fbb3",
+      "getter_member_pair": "018a9118",
+      "getter_opd": "0186a628",
+      "getter_code": "007a525c"
+    },
+    "limits": [
+      "The final authored text binding from this CUI getter to the displayed Mission End digits is not recovered. This supporting source path is not proof that this exact class instance was loaded in the retained screenshot.",
+      "The model may add1 under separate flags at0039215c..00392170. No exclusive arithmetic-to-pixel or exact ratio claim is made.",
+      "Global-property class-string span01c61b00 in014 is SHT_NOBITS and excluded by023; no semantic claim uses those bytes. Native class UID/factory and file-backed code are independently validated."
+    ]
+  },
+  "actual_retained_witness": {
+    "root_review_id": "root-environment-countdown6-002",
+    "ledger_line": 189,
+    "prior_accepted_scope": "F16Phase3/6/3 causal presentation only; the prior review explicitly withheld a separate F17 result",
+    "original_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/countdown6-002",
+    "manifest_sha256": "33c2a7affbf1d3861e09e4f8cfc69474e381877db13a6ed21ff3c152d4458721",
+    "trace_bytes": 809746,
+    "trace_sha256": "0b1ee55743075b9749e017663e0689fca185b4a311cb4897cba7c6b12835cef5",
+    "full_native_proof_sha256": "e9f626e4edfc0cede7ba1683ee8d3dad84e478d366a37e50aebb1fb53191e883",
+    "complete_relevant_records": 185,
+    "setup": {
+      "frame": 456,
+      "connection": 1,
+      "context": 54,
+      "epoch": 0,
+      "sequence": 490,
+      "family": 17,
+      "index": 2,
+      "bits": 228,
+      "schema": "80800725",
+      "payload_hex": "500000001000002590000000100000259000000007f000000800000000",
+      "core": {
+        "Running": false,
+        "MinElapsedTicks": 0,
+        "MaxElapsedTicks": 300,
+        "ElapsedTicks": 0,
+        "RemainingTicks": 300,
+        "SampleTick": 0,
+        "Rate": 1
+      },
+      "extensions": {
+        "Unknown1C": false,
+        "Unknown20": 0
+      }
+    },
+    "F16_measured_frames": [
+      460,
+      986,
+      1083
+    ],
+    "full_F17_held_during_block": true,
+    "original_viewed_now": {
+      "path": "client/B-countdown-late.png",
+      "bytes": 1026815,
+      "sha256": "dd6b4fc5f0e7f275bb46482654c4a46744a5ad3530fb3df8ffa963a1b19978a1",
+      "observation": "Readable MISSION END / Seconds remaining:30; persistent green/purple rendering corruption and a Level Up tutorial overlay are visible."
+    },
+    "native_cache_limit": "Full actual emitted native-schema records and publication receipts were qualified; no direct guest F17 cache/clock context/CUI instance read was retained in189.",
+    "cleanup": "Original fullF16 restored; originalF17 authority fields restored, with disclosed record resetbit1\u21920. Both owned runtime and server were closed."
+  },
+  "not_claimed": [
+    "No F17-only intervention or causal/scalar Running/Remaining/Rate/SampleTick/unit result.",
+    "No acceptance of ObjectTimerArgument.Timer, hard-wipe timer, respawn timer or another ActivityTimerState recipient from this witness.",
+    "No completion, reward, exact-duration, retail30-second policy, loaded CUI-class or final text-binding claim.",
+    "No new runtime, no new state mutation, no current P23 counterfactual pass, no inventory/ledger/master edit."
+  ],
+  "proofs": [
+    {
+      "path": "presentation/P24-F17-native-accessors002.json",
+      "bytes": 4290,
+      "sha256": "ffd2f51e4cc3bff868c966dfbfd625038e112f417536b028e5679e1ffb96e72a"
+    },
+    {
+      "path": "presentation/P24-F17-selection005.json",
+      "bytes": 1855,
+      "sha256": "dc769dd55b35d57f0a9de0f9ebfdf60198da1294f349b96b7bce135b6a9b205f"
+    },
+    {
+      "path": "presentation/P24-F17-model40e0-readers007.json",
+      "bytes": 3135,
+      "sha256": "0f1432653c1ee56bb334ed99661d650b28d46bdc4f94d5be9be14bebd013b945"
+    },
+    {
+      "path": "presentation/P24-F17-countdown-getter008.json",
+      "bytes": 3667,
+      "sha256": "4e34e4eaf846d54f1164693949449462264bcde2f55e1d115208cd8c92fa0b01"
+    },
+    {
+      "path": "presentation/P24-F17-integer-property012.json",
+      "bytes": 1592,
+      "sha256": "20ab84b0721ca18fd4a9128be2d380288e1b77e6d10ddbf77e0d97e0fb1fe04a"
+    },
+    {
+      "path": "presentation/P24-F17-global-property-init014.json",
+      "bytes": 7227,
+      "sha256": "94d0418a5e48dd2e6f16b0748f48707b404010d051ae7cb1f5a0e6d05923a4ca"
+    },
+    {
+      "path": "presentation/P24-F17-property-name015.json",
+      "bytes": 2544,
+      "sha256": "18004822e44719d7258f97f79e4c39db6ffdf6ade22b1660d4fb4ea614239154"
+    },
+    {
+      "path": "presentation/P24-F17-recall-class016.json",
+      "bytes": 1451,
+      "sha256": "6f2485d8c41970998524ac6d3aa02d9ef372bd9e8c3b2630e446846801d41bd1"
+    },
+    {
+      "path": "presentation/P24-F17-authored-reference020.json",
+      "bytes": 10548,
+      "sha256": "c92f569ea97cbaf29deda9cc407f7355c7860b66723f8b1e07e117579e9f4259"
+    },
+    {
+      "path": "presentation/P24-F17-countdown-model-update021.json",
+      "bytes": 2915,
+      "sha256": "380016b4a6265c9e29786f50a31266bc2c684dd35256cb049c5d849b0fb13b0a"
+    },
+    {
+      "path": "presentation/P24-F17-retained-native022.json",
+      "bytes": 14262,
+      "sha256": "05b86d1f552e6e6f30e02ae3781428e0f385b0d60ef2d8ad7f1bc4a8022b7db2"
+    },
+    {
+      "path": "presentation/P24-F17-source-validation023.json",
+      "bytes": 8871,
+      "sha256": "927d7e53ce6b872e86d5179af1150df2a5a7f6c649c1337766c5269286130ec0"
+    },
+    {
+      "path": "environment/countdown6-root-independent-review002.json",
+      "bytes": 4971,
+      "sha256": "970ba59b115f90ab1978bb264c5b313c59230699025a1579dede153b79783db6"
+    },
+    {
+      "path": "environment/countdown6-result-002.json",
+      "bytes": 11705,
+      "sha256": "b61f9442700b72ce813c209efd027e0ed41ff8cd8fd2c1a1170f0af9af095b93"
+    },
+    {
+      "path": "environment/countdown6-source-revision-003.json",
+      "bytes": 2624,
+      "sha256": "ae2d7ff5ec9d12e2a7a153a2e8a28e90fc4076d43804b3d366714960bcab52f4"
+    },
+    {
+      "path": "environment/countdown6-isolation-002.go.txt",
+      "bytes": 6765,
+      "sha256": "ada7c8e7b8ce4c24aadd8d4c6fa5ab4be887627c273bd384ff28348aabd44ed8"
+    }
+  ]
+}

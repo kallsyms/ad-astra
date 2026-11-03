@@ -1,0 +1,47 @@
+{
+  "status": "offline tested correction; independent review pending; not deployed",
+  "files": {
+    "cinematic203-receiver013.py.txt": "9f9e8c2c5a7aab2a05fca9e46499654516162ca71f03224b71630f9590570a28",
+    "cinematic203-receiver014-test.py.txt": "fb41bf2e84148d6b1152365c846806679dab1cbd147674631e97095b3d1ca7b8"
+  },
+  "baseline_reader011_sha256": "fd0e5f297093207a34824b4f7b42980fe20d08efb3cb4f50c43715f23d5c9e09",
+  "shared_helper_sha256": "4155eeb00af10ca51a4d85ddcc47a8edea122d0efce08c72f383b496dc0db3bb",
+  "source_file": "/tmp/d1-visual-semantics-20261026/source/tools/rpcs3_ammo_pickups.py",
+  "shared_helper_bounds": "0x10000<=ptr andptr+span<=0xbffffe00,4bytealigned; numericdomain alone is not source/type validity",
+  "source_contract": "captures/ps3/analysis/20261014-heroes-return203-source/source-contract.json",
+  "typed_asset_checks": {
+    "80c3e01b": {
+      "bytes": 749,
+      "raw_sha256": "e62e0d8d663089c9f9d6d62e527564b0743a835f4fb5ddbcd0aeabceb5228bbb",
+      "self_ref_offset": 544,
+      "self_ref": "80c3e01b",
+      "class_offset": 552,
+      "class": "80802286"
+    },
+    "80c3e02e": {
+      "bytes": 39932,
+      "raw_sha256": "206f282a6a640dc603e659149d58a87bd99c086adf4d8521361e6b73115712c0",
+      "self_ref_offset": 25364,
+      "self_ref": "80c3e02e",
+      "class_offset": 25372,
+      "class": "80802b63"
+    },
+    "80aa9a07": {
+      "bytes": 512,
+      "raw_sha256": "3746faaab904526000ab8b5c72df117e44e453b2d95387c61048592c1aa0b782",
+      "class_offset": 8,
+      "class": "80800957",
+      "count": 29,
+      "relative": 16
+    }
+  },
+  "tests014": "PASS7methods; prior011 guards and positivecases retained, high0x72 source-bound fixture plus6header wrongsize/type/selfref,5pointer boundary and2pre-I/O span refusals. Synthetic/read-only only.",
+  "draft_history": "Reader012/test012 first execution found a test helper still calling Resources without the newly mandatory diagnostic context; test013 fixed that call and passed6methods. Reader013 then added pre-header-I/O full-span validation and test014 covers it, passing7. No runtime/deployed changes in these drafts.",
+  "raw_test_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-reader012",
+  "not_claimed": [
+    "No actual0x72 native pointer/type/extent qualification yet",
+    "No field publication, callback invocation, visual stop/drain/audio or canonical status change",
+    "No new servingbuild or renderer/runtime change"
+  ],
+  "ownership": "OwnA native/server/display stopped/restored; actors owns3950GPU. Future deployment requires review and coordinatedhandoff."
+}

@@ -1,0 +1,125 @@
+{
+  "id": "P38-preparation631",
+  "created_unix": 1793573604.5521972,
+  "status": "private source and controls passed; containers stopped; no native/result",
+  "inputs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-marker255-source615.json",
+      "bytes": 18249,
+      "sha256": "0cfddb02ca9fe839afd7d76c7f0ca307d60d87707da9df998725e3a278969009"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-marker255-stop-plan616.json",
+      "bytes": 7028,
+      "sha256": "928a7918a11a5bf9b0667925a341472ec044c41365baf45b0990ae2739b6b723"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-f5-stop-read617.py",
+      "bytes": 15810,
+      "sha256": "a6e18b230a979c8605951e20de7c84b8324c11ad8e30dd070d37500355dff1d4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-marker255-trigger-liveness623.json",
+      "bytes": 13256,
+      "sha256": "e18345937a5c6a6f6dcefd8d4af68fb7c388ba88f1c024ca149049157fdee610"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-render-private624.py",
+      "bytes": 8810,
+      "sha256": "bb55f2a0ceed02c0b23c32cac561571cbf3e8ba2f9436a8a6f2191c19556b93b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-private-scope625.go",
+      "bytes": 4317,
+      "sha256": "ea3a42c153f7f260362bcb6273d421d50329d1a6304a316fb2099701682e37e1"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-read-controls626.py",
+      "bytes": 7655,
+      "sha256": "4161a6d4b36a9b9d37f768a330ede2c889ad748170ff9a54805676524b4b45c7"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-stage-runtime628.py",
+      "bytes": 7167,
+      "sha256": "5edd9efae0717935b492ec958e4e10ee44a87b7089d379c6ef45efed124bd0f9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-stop-block629.py",
+      "bytes": 12189,
+      "sha256": "6574a1e3fed70d56fcc54e9285a739cd8731822780b3a1bedfe69d436f28b743"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-build627/validation627.json",
+      "bytes": 3194,
+      "sha256": "3035688f6c9b8eb43fa159a79b9356a9a5a8392106c58cf6092d6ab533e39684"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-build627/private624.json",
+      "bytes": 1646,
+      "sha256": "4638052647a33305e3c4be5a3f290e7b0b31076a40984ed6d10217ddb6d19ea1"
+    }
+  ],
+  "independent_reviews": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/marker255-independent-review040.json",
+      "bytes": 9721,
+      "sha256": "dd86f0240d426eaac099531b116f442624ba5ac72412e6f26071cebef1623e0e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/marker255-liveness-independent-review042.json",
+      "bytes": 4016,
+      "sha256": "2ee0f47a4ce1260b4bbfedc9d8d7128743256ef999b44a6a1f9ae27396c89e8a"
+    }
+  ],
+  "reader_controls": {
+    "actual_entrypoint_cases": 12,
+    "passed": 12,
+    "positive": [
+      "healthy",
+      "natural_countdown"
+    ],
+    "negative": [
+      "foreign_character",
+      "nonempty_source",
+      "wrong_controller",
+      "wrong_prerequisite",
+      "child_generation",
+      "expired_trigger",
+      "cancelled_trigger",
+      "latched_successor",
+      "partial_vector",
+      "late_owner_drift"
+    ],
+    "execution": "actual local Python CLI run returned0 and printed12 passed cases; no native access or write"
+  },
+  "go_validation": {
+    "focused_top": 9,
+    "focused_total": 22,
+    "race_top": 2,
+    "race_total": 2,
+    "failures": 0,
+    "staticcheck": "pinned0.8.1 affected BAP package exit0",
+    "build": "one private binary79ca76a41a997116b90ff7e430ee68dc88f07190fa81f6fbf26a8838624a689c",
+    "broad": "not rerun for this private hook; pure024 closure separate"
+  },
+  "runtime": {
+    "host": "a7950x",
+    "root": "/home/nickgregory/d1-visual-semantics-20261026/presentation/marker255-stop624",
+    "client": "d1-presentation-marker624-client",
+    "client_id": "105fa6f9822548f1561b7d3b6a6d6164f7c19d79f9b0e8432970b47093070bfa",
+    "server": "d1-presentation-marker624-server",
+    "server_id": "afb0e5552cfeecc0ea6242ed02149f15bdd8b40e54ab4fb9a074b29d54580751",
+    "namespace": 234,
+    "rpcn_row": 3,
+    "donors_preserved": true,
+    "controller": "presentation only",
+    "assists": "none",
+    "cold_fixture": "copied owned closed P12 profile/DB, pure current024+exact private publisher. Normal Buried City195, no actor091/SABER hook"
+  },
+  "limits": [
+    "No visual grade before actual whole-S05/native/source/original comparison.",
+    "Normal stop pairs Marker255/StartTick-1. Caption successor is a positive conditional recipient, not immediate audio mute/caption erase.",
+    "Actual trigger count/counter/flags and fresh15 attempt0/pending1 are mandatory. Duration/media metadata is not a liveness guarantee.",
+    "No additional runtime approval requested; exact scope/staging follows existing root authorization."
+  ]
+}

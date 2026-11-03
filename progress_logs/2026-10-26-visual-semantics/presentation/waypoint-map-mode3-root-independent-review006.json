@@ -1,0 +1,66 @@
+{
+  "review_id": "root-presentation-waypoint-map-mode3-006",
+  "reviewer": "root",
+  "status": "verified-causal",
+  "remote_originals": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-waypoint-mode3-006",
+  "manifest_sha256": "798ac532ec2ce27186e1e52da64ec0e7cc2f8f4ea184e87ba605ee1e1e97e9ac",
+  "original_files_verified": 85,
+  "trace_sha256": "22ab9e00338a36d70f3c036ea29e6245de3715b0831928fb39412453eea8da19",
+  "scope": "Authored mode3 Moon Warsat F32 MapBubble2/currentmap1 mismatch shows center shield marker; map1 match suppresses; capturedmap2 restores. Originalmap1 restored separately.",
+  "native_review": [
+    "Pristine ELF decoded all10 exactF32records conn2/key25211add/family32/index0, complete3160-bit full records.",
+    "Frame361 original to371prep2 to375B1 to378A22 to384cleanup1 differs only plain/8/0/0/3. A/A2 and original/cleanup full payloads identical.",
+    "Compared all4 original native snapshots: sameprocess138221/start1082667864/owner1308327940,playerbinding,current8/map1,mode3,source/target,position/quaternion/angles held. Camera sway is explicit.",
+    "Candidate/UI count0\u21921\u21920\u21921 and exactselectedregistration79fa2125:336 match the white center shield marker changes; A/A2 UI bytes match."
+  ],
+  "visual_review": "Viewed three original PNGs. Center shield present/absent/present; other patrol markers remain. Timer55/53/52, Ghost animation, LevelUp overlay and JOINED banner fade are incidental covariates.",
+  "request_timing": [
+    {
+      "kind": "request_finished",
+      "time_unix": 1793161513.2775831,
+      "case_id": "P01-MAP-MODE3-006-capture",
+      "status": "observed",
+      "started_unix_milli": 1793161513255,
+      "finished_unix_milli": 1793161513256
+    },
+    {
+      "kind": "request_finished",
+      "time_unix": 1793161513.580631,
+      "case_id": "P01-MAP-MODE3-006-positive-prep-map2",
+      "status": "written",
+      "started_unix_milli": 1793161513504,
+      "finished_unix_milli": 1793161513505
+    },
+    {
+      "kind": "request_finished",
+      "time_unix": 1793161515.855976,
+      "case_id": "P01-MAP-MODE3-006-B-map1",
+      "status": "written",
+      "started_unix_milli": 1793161515755,
+      "finished_unix_milli": 1793161515756
+    },
+    {
+      "kind": "request_finished",
+      "time_unix": 1793161517.8113055,
+      "case_id": "P01-MAP-MODE3-006-A2-captured-map2",
+      "status": "written",
+      "started_unix_milli": 1793161517754,
+      "finished_unix_milli": 1793161517756
+    },
+    {
+      "kind": "request_finished",
+      "time_unix": 1793161519.816594,
+      "case_id": "P01-MAP-MODE3-006-cleanup-captured-original1",
+      "status": "written",
+      "started_unix_milli": 1793161519755,
+      "finished_unix_milli": 1793161519756
+    }
+  ],
+  "cleanup": "Capturedoriginal1 write at1793161519756ms;50.509s before ordinarydeadline. Block7.615s; no uncertain send. Closure reports native/server stopped, exact private request disabled, normal235/.10 endpoint and baseline launcher/profile/DB restored.",
+  "limits": [
+    "Exact mode3/currentmap1/Kind8 consumer only; previous mode0 inconclusive result remains.",
+    "No Source/Position/Kind semantics or universal map visibility rule promoted.",
+    "Disclosed40/300 historicalfixture, guarded safe-floor hop/health refresh/NavMode; no earned event/completion/reward claim.",
+    "No whole-screen equality or incidental timer/title causality."
+  ]
+}

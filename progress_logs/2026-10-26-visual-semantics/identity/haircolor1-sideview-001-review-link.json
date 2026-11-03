@@ -1,0 +1,38 @@
+{
+  "date": "2026-10-27",
+  "case_id": "identity.appearance.HairColor[1].sideview001",
+  "canonical_semantic_case": "identity.appearance.HairColor[1]",
+  "canonical_source_id": "sym_bb25ac508ef8024caa4f3c2b",
+  "status": "root176_reviewed_scoped_inconclusive",
+  "result": "haircolor1-sideview-001-result.json",
+  "remote_immutable_snapshot": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/trial-001/cases/haircolor1-sideview-001",
+  "manifest": "haircolor1-sideview-001-manifest.json",
+  "manifest_sha256": "bc7bbfe65a5df5e8ef00c23e38899574d7ca711abb4adc8bde6fe664b912a6e6",
+  "palette_readback": "haircolor1-sideview-001-palette-readback.json",
+  "closure": "haircolor1-sideview-001-closure.json",
+  "final_state": {
+    "server": "exited",
+    "client": "exited",
+    "original_launcher_restored": true,
+    "original_db_unchanged": true
+  },
+  "native_material_input": {
+    "palette_raw_80": "group28 vec4 -> material output4; RGB differs,alpha1 held",
+    "palette_raw_90": "group28 vec5 -> material output5; RGB differs,alpha1 held",
+    "source": "hair-material-source-followup-008.json",
+    "limit": "No live cache/pixel shader or visible-region alias promotion."
+  },
+  "limits": [
+    "No clear reversible difference in held readable back-three-quarter Human Face584/HairIndex1 appearance. Sensitivity remains unqualified despite exact native publication and a valid differing material-input pair.",
+    "Earlier frontal HairColor1/2 scoped inconclusive cases remain historical.",
+    "No HairColor2,globalhair-name,unusedness or naming-mismatch conclusion.",
+    "No production behavior/source change or new Go build/test; baseline server/runtime/profile unchanged."
+  ],
+  "local_receipt_hashes": {
+    "haircolor1-sideview-001-result.json": "474a86c8063c557fd381afe24052089dabcc7195942f51239125698f6e3fca4c",
+    "haircolor1-sideview-001-palette-readback.json": "5ac7cf1b00baa65c344a8f8ea151a90393c6ec5d334729dd91d8d27ab915703f",
+    "haircolor1-sideview-001-closure.json": "531d8062af73a0a86b8a55df5bfb257bda18c021d2b08d4e08fc31dce1093610"
+  },
+  "root_review": "haircolor1-sideview-root-independent-review001.json",
+  "root_review_summary": "Root176 independently verified20files, bit53 embeddedP3/actualP4/world solebits and fullrestoration, viewed3originals; agrees no clear reversible visible contrast."
+}

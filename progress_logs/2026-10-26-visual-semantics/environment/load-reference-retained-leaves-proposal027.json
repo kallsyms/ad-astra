@@ -1,0 +1,232 @@
+{
+  "id": "environment.load-reference-exact-retained-leaves027",
+  "date": "2026-10-31",
+  "status": "proposal_only_pending_root_review",
+  "new_runtime": 0,
+  "new_experiments": 0,
+  "inventory_ledger_master_changes": false,
+  "scope": "Exact direct wire leaves and their existing source/load/current/visible contexts. No alias, companion, namespace or value-range propagation.",
+  "native_roles": {
+    "WorldLoadReference": "Schema80800e0a has native+0byte,+4biased10-bitIndex,+8u32Hash. Retained membership808009ed+2e48\u219280800bd7+21c8\u219280800bf9+4 supplies it to003adf8c. That machine copies the complete tuple into local+4/+8/+c;003ae048..64 passes Index and the independent Hash pointer through0035097c. Local phase2 compares the copied index with current via00350a8c/00158e1c. No universal meaning for the control byte is proposed.",
+    "bubbleReference": "Native schema80800d82 is160bytes: Ordinal+0 (biased10 wire),Hash+4,Index+8 (biased32 wire),Kind+c,Mode+d,Extra+e,Peer+10. Transition installer00352138 stores destination indexr5 at requested+0 and via identity helper at requested+8; independent pointerr6 supplies Hash+4. The complete Current/Requested snapshot passes through0033c054..0033c170\u219200273e50\u219200272090..0027217c/C15. The equal17/32 values are scoped snapshots, not a universal equivalence between the fields."
+  },
+  "evidence": [
+    "environment/goalphase-native-review001.json",
+    "environment/goalphase-existing-acceptance-proposal001.json",
+    "environment/goalphase-root-existing-review001.json",
+    "environment/initial-load-policy-retained-result016.json",
+    "environment/initial-load-retained016/decoded-loads016.json",
+    "environment/initial-load-policy-independent-review016.json",
+    "environment/world-slice-transition-root-existing-review028.json",
+    "infrastructure/cinematic028-lifecycle-existing-evidence-proposal001.json",
+    "progress_logs/mission-input-20260917-evidence/world-reference-construction.json",
+    "infrastructure/world-load-pending-hash-installer-source028.json"
+  ],
+  "source_provenance": {
+    "world_load_state.go": {
+      "current_sha256": "cb38276ba19bb151028f6a36492c65230bf5c796499ce92c2e892052ba273bc8",
+      "frozen_Guardian006_sha256": "cb38276ba19bb151028f6a36492c65230bf5c796499ce92c2e892052ba273bc8",
+      "exact_match": true
+    },
+    "bubble.go": {
+      "current_sha256": "8864fc6930870db71e3e856569c237d50a9e4aed831161d4b6eece3bcf1ea6a5",
+      "frozen_Guardian006_sha256": "8864fc6930870db71e3e856569c237d50a9e4aed831161d4b6eece3bcf1ea6a5",
+      "exact_match": true
+    },
+    "frozen_source_index": "environment/launch-source-joins-proposals.json#/baseline/source_sha256",
+    "native_schema_ELF": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "native_updater_source": "goalphase-native-review001.json exact28/36/36/44/396-byte instruction windows; no new ELF/media hash"
+  },
+  "complete_retained_memberships": [
+    {
+      "fixture": "cinematic203",
+      "frame_order": 216,
+      "frame_time": 1793244630.0848415,
+      "context": 24,
+      "membership_revision": 6,
+      "load": {
+        "Epoch": 0,
+        "Phase": 0,
+        "Counter": 0,
+        "GoalPhase": 2,
+        "Goal": {
+          "Unknown00": 1,
+          "Index": 17,
+          "Hash": 2166136261
+        }
+      },
+      "own_slot0_current": {
+        "Ordinal": 17,
+        "Hash": 2166136261,
+        "Index": 17,
+        "Kind": 0,
+        "Mode": 0
+      }
+    },
+    {
+      "fixture": "cinematic203",
+      "frame_order": 244,
+      "frame_time": 1793244631.6907132,
+      "context": 42,
+      "membership_revision": 12,
+      "load": {
+        "Epoch": 0,
+        "Phase": 0,
+        "Counter": 0,
+        "GoalPhase": 2,
+        "Goal": {
+          "Unknown00": 1,
+          "Index": 17,
+          "Hash": 2166136261
+        }
+      },
+      "own_slot0_current": {
+        "Ordinal": 17,
+        "Hash": 2166136261,
+        "Index": 17,
+        "Kind": 0,
+        "Mode": 0
+      }
+    },
+    {
+      "fixture": "cinematic203",
+      "frame_order": 262,
+      "frame_time": 1793244632.5356717,
+      "context": 50,
+      "membership_revision": 16,
+      "load": {
+        "Epoch": 0,
+        "Phase": 0,
+        "Counter": 0,
+        "GoalPhase": 2,
+        "Goal": {
+          "Unknown00": 1,
+          "Index": 17,
+          "Hash": 2166136261
+        }
+      },
+      "own_slot0_current": {
+        "Ordinal": 17,
+        "Hash": 2166136261,
+        "Index": 17,
+        "Kind": 0,
+        "Mode": 0
+      }
+    },
+    {
+      "fixture": "ordinary_crota15",
+      "frame_order": 213,
+      "frame_time": 1793416480.8561177,
+      "context": 21,
+      "membership_revision": 5,
+      "load": {
+        "Epoch": 0,
+        "Phase": 0,
+        "Counter": 0,
+        "GoalPhase": 0,
+        "Goal": {
+          "Unknown00": 0,
+          "Index": -1,
+          "Hash": 2166136261
+        }
+      },
+      "own_slot0_current": {
+        "Ordinal": 32,
+        "Hash": 2166136261,
+        "Index": 32,
+        "Kind": 0,
+        "Mode": 0
+      }
+    }
+  ],
+  "complete_client_feedback": {
+    "source": "infrastructure/cinematic028-lifecycle-existing-evidence-proposal001.json#/complete_C15_transition_timeline",
+    "qualification": "All13 originalC15 bodies complete including outer presence and exact zero padding. Frames215/231 carry CurrentOrdinal17/Index17; frame221 carries explicit emptyCurrent(-1/-1), not an omitted zero. Current snapshots then reach the same owned membership slot0.",
+    "film_join": "F16Cinematic4 frame281 at1793244633.4194114; original A-identical-control.png1793244638.7747598..1793244639.424704 shows HeroReturn sky/subtitle. Root229/233/255 already viewed and qualified the same file."
+  },
+  "originals": [
+    {
+      "path": "captures/rpcs3/analysis/20261030-initial-load016/cinematic203-playing016.png",
+      "existing_sha256": "a363a220b36a26c81acc3a3af358430ad311e5d1f7ff337ecd321a56157284f3",
+      "observed": "Authored letterboxed film sky/yellow subtitle after the scene17 load."
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261030-initial-load016/ordinary-crota-before-probe016.png",
+      "existing_sha256": "bd730c39521cebda116e80f357871ae636b1c67c8ad94c3f43fbfe62c4e1d78a",
+      "observed": "Playable first-person room/weapon/HUD after Current32; before Timer inspect/setup."
+    }
+  ],
+  "rows": [
+    {
+      "case_id": "environment::ENV.FIELD.WorldLoadReference.Index",
+      "source_id": "sym_7736ba6645a9c05afc8a82b4",
+      "declaration": "v2/internal/bap/world_load_state.go:33",
+      "proposed_status": "verified-observational",
+      "proposed_scope": "Biased10-bit requested load target. Source-assigned17/emptyHash yields full GoalPhase2/reference17, actual Current17 and visible HeroReturn film; Guardian006 independently carries113/eaec2335 through the admitted movie load.",
+      "values": "17;113",
+      "row_limit": "active requested target only; idleGoal-1 is supporting absence, not a new absence-semantics acceptance",
+      "original_reviews": [
+        238,
+        233,
+        255
+      ]
+    },
+    {
+      "case_id": "environment::ENV.FIELD.WorldLoadReference.Hash",
+      "source_id": "sym_fc5f5cb3a2c4bf23ea2089e1",
+      "declaration": "v2/internal/bap/world_load_state.go:34",
+      "proposed_status": "verified-observational",
+      "proposed_scope": "Independent u32 hashed load-reference operand. Guardian006 source InitialSpawnHasheaec2335 reaches all three fully decoded GoalPhase2/3/0 reference113 tuples, the qualified loader reference path and the originally owned first-movie Started/imagery. HeroReturn17 retains the explicit EmptyDefinitionHash default as supporting context.",
+      "values": "eaec2335;811c9dc5 default supporting",
+      "row_limit": "opaque hash operand in this original load; no exact spawn-group/connection preimage or independent hash-only visible effect",
+      "original_reviews": [
+        238,
+        233,
+        255
+      ]
+    },
+    {
+      "case_id": "environment::ENV.FIELD.bubbleReference.Ordinal",
+      "source_id": "sym_0615742dd253a86644e2e7fa",
+      "declaration": "v2/internal/bap/bubble.go:58",
+      "proposed_status": "verified-observational",
+      "proposed_scope": "Biased10-bit ordinal in the native current-reference snapshot. Complete C15/membership scene17 and complete membership scene32 agree with source-qualified movie/playable endpoints, through the distinct native+0 builder/snapshot path.",
+      "values": "17;32",
+      "row_limit": "snapshot ordinal for these contexts only; no universal equality with32-bitIndex",
+      "original_reviews": [
+        238,
+        233,
+        255
+      ]
+    },
+    {
+      "case_id": "environment::ENV.FIELD.bubbleReference.Index",
+      "source_id": "sym_cfc0715df0e05f49427e882c",
+      "declaration": "v2/internal/bap/bubble.go:60",
+      "proposed_status": "verified-observational",
+      "proposed_scope": "Biased32-bit destination/current slice index in native+8 snapshot. Complete C15/membership scene17 and complete membership scene32 match actual film/playable endpoints and the known target-index constructor path.",
+      "values": "17;32",
+      "row_limit": "actual slice selection/current report in these original contexts; no alias with either10-bit field",
+      "original_reviews": [
+        238,
+        233,
+        255
+      ]
+    }
+  ],
+  "limits": [
+    "Observational source/complete-packet/visible associations only; no isolated field/value causal intervention.",
+    "WorldLoadReference.Index10, bubbleReference.Ordinal10 and bubbleReference.Index32 remain different exact declarations/codecs/native offsets; equal17/32 values do not establish global aliases.",
+    "HeroReturn203 includes the already-disclosed private participant-vector normalization before visible playback. The load and Current17 precede it; this pass does not establish playback sufficiency without it.",
+    "Crota32 is the disclosed synthetic checkpoint5/access fixture with guarded travel/100x vitality assistance, not earned progress or natural-survival proof.",
+    "Current/Requested sparse omission is preserved; explicit null/empty Current is distinct from zero. No exact visual phase latency or current-native-address extension.",
+    "Kind,Mode,unnamed bytes,other reference contexts,spawn/connection preimages,InitialLoad field,global S01 insertion/spawn pair,Ready/Reset,return/results policy and whole-domain closure are excluded.",
+    "No new original-media pass or bulk rehash. Existing reviewed image/decode/trace hashes are referenced, not regenerated."
+  ],
+  "finite_hash_edge": {
+    "receipt": "infrastructure/world-load-pending-hash-installer-source028.json",
+    "sha256": "620b0c99b68c7f946d8b5a886a38d330ffae4553a729b5159de6b2eb3f57d103",
+    "edge": "0035097c dereferences Hashr4 and stores pending Index/Hash/flag at manager+3a4/+3a8/+3ac.003536f8 at0035373c..60 loads Index/Hash and calls00352138 with signedIndexr5, Hash pointerr6 and status6. Installer00352294 stores Index atthis+130;003522dc/e0 stores the independently preserved raw Hash word atthis+134. No recomputation/substitution.",
+    "guards": "Setter requires0071aba4 result0 and manager+88 nonzero. Consumer requires status+89<6, byte+80=0 and pendingIndex!=-1. No native invocation or isolated Hash-value causal inference."
+  }
+}

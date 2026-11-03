@@ -1,0 +1,39 @@
+section= va=0x10230 range=0x5ba408:0x5ba4a0
+0x005ba408: 7c0802a6  mflr r0
+0x005ba40c: 3181fff0  addic r12, r1, -0x10
+0x005ba410: 487de6c1  bl 0xd98ad0
+0x005ba414: 487de711  bl 0xd98b24
+0x005ba418: f821ff31  stdu r1, -0xd0(r1)
+0x005ba41c: f80100e0  std r0, 0xe0(r1)
+0x005ba420: 3c800040  lis r4, 0x40
+0x005ba424: 388486b8  addi r4, r4, -0x7948
+0x005ba428: 607f0000  ori r31, r3, 0
+0x005ba42c: 54be063e  clrlwi r30, r5, 0x18
+0x005ba430: c0440000  lfs f2, 0(r4)
+0x005ba434: c3e40004  lfs f31, 4(r4)
+0x005ba438: fc21106e  fsel f1, f1, f1, f2
+0x005ba43c: c3df0198  lfs f30, 0x198(r31)
+0x005ba440: 2c1e0000  cmpwi r30, 0
+0x005ba444: ec41f828  fsubs f2, f1, f31
+0x005ba448: ffe20fee  fsel f31, f2, f31, f1
+0x005ba44c: d3ff0198  stfs f31, 0x198(r31)
+0x005ba450: 41820028  beq 0x5ba478
+0x005ba454: 33bf03fc  addic r29, r31, 0x3fc
+0x005ba458: d3ff0190  stfs f31, 0x190(r31)
+0x005ba45c: 63a30000  ori r3, r29, 0
+0x005ba460: 4802a1a9  bl 0x5e4608
+0x005ba464: 2c030000  cmpwi r3, 0
+0x005ba468: 41820010  beq 0x5ba478
+0x005ba46c: 63a30000  ori r3, r29, 0
+0x005ba470: c03f0190  lfs f1, 0x190(r31)
+0x005ba474: 4802a3cd  bl 0x5e4840
+0x005ba478: efdff028  fsubs f30, f31, f30
+0x005ba47c: 3c600040  lis r3, 0x40
+0x005ba480: 38a00000  li r5, 0
+0x005ba484: 386386b8  addi r3, r3, -0x7948
+0x005ba488: 60a40000  ori r4, r5, 0
+0x005ba48c: c3e30008  lfs f31, 8(r3)
+0x005ba490: ffc0f210  fabs f30, f30
+0x005ba494: fc1ef800  fcmpu cr0, f30, f31
+0x005ba498: 4cc11382  cror cr1eq, cr0gt, cr0eq
+0x005ba49c: 41860008  beq cr1, 0x5ba4a4

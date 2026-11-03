@@ -1,0 +1,219 @@
+{
+  "scope": "Held-index read-only baseline; no F16 request or treatment.",
+  "normal_fire_count": 1,
+  "manual_recovery_inputs": [
+    1793570307.430691
+  ],
+  "samples": [
+    {
+      "scheduled_after_fire": 4,
+      "file": "death-eligibility-1.json",
+      "returncode": 0,
+      "stderr": "",
+      "native_status": "sampled",
+      "native_index": 0,
+      "eligible": true
+    },
+    {
+      "scheduled_after_fire": 10,
+      "file": "death-eligibility-2.json",
+      "returncode": 0,
+      "stderr": "",
+      "native_status": "sampled",
+      "native_index": 0,
+      "eligible": true
+    },
+    {
+      "scheduled_after_fire": 16,
+      "file": "death-eligibility-3.json",
+      "returncode": 0,
+      "stderr": "",
+      "native_status": "sampled",
+      "native_index": 0,
+      "eligible": true
+    },
+    {
+      "scheduled_after_fire": 20,
+      "file": "death-eligibility-4.json",
+      "returncode": 0,
+      "stderr": "",
+      "native_status": "sampled",
+      "native_index": 0,
+      "eligible": true
+    }
+  ],
+  "before_read": {
+    "returncode": 0,
+    "stderr": ""
+  },
+  "recording": {
+    "host_pid": 1854761,
+    "time": 1793570283.2765954,
+    "argv": [
+      "docker",
+      "exec",
+      "d1-environment-phase-index025-client",
+      "ffmpeg",
+      "-hide_banner",
+      "-nostdin",
+      "-y",
+      "-thread_queue_size",
+      "1024",
+      "-f",
+      "x11grab",
+      "-framerate",
+      "30",
+      "-video_size",
+      "1280x720",
+      "-i",
+      ":99.0",
+      "-t",
+      "45",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "veryfast",
+      "-threads",
+      "2",
+      "-crf",
+      "20",
+      "-pix_fmt",
+      "yuv420p",
+      "-an",
+      "/run/evidence/client/held-index025.mkv"
+    ]
+  },
+  "observed_lifecycle": [
+    {
+      "scheduled_after_fire": 4,
+      "revision": 7,
+      "state": {
+        "phase": "hellmouth-descent",
+        "scene": "hellmouth-descent",
+        "sceneEpoch": 1,
+        "observationEpoch": 0,
+        "stats": {
+          "deaths": 1,
+          "kills": 0,
+          "precision": 0,
+          "primary": 0
+        },
+        "interrupted": false,
+        "checkpointRequired": false
+      }
+    },
+    {
+      "scheduled_after_fire": 10,
+      "revision": 7,
+      "state": {
+        "phase": "hellmouth-descent",
+        "scene": "hellmouth-descent",
+        "sceneEpoch": 1,
+        "observationEpoch": 0,
+        "stats": {
+          "deaths": 1,
+          "kills": 0,
+          "precision": 0,
+          "primary": 0
+        },
+        "interrupted": false,
+        "checkpointRequired": false
+      }
+    },
+    {
+      "scheduled_after_fire": 16,
+      "revision": 7,
+      "state": {
+        "phase": "hellmouth-descent",
+        "scene": "hellmouth-descent",
+        "sceneEpoch": 1,
+        "observationEpoch": 0,
+        "stats": {
+          "deaths": 1,
+          "kills": 0,
+          "precision": 0,
+          "primary": 0
+        },
+        "interrupted": false,
+        "checkpointRequired": false
+      }
+    },
+    {
+      "scheduled_after_fire": 20,
+      "revision": 7,
+      "state": {
+        "phase": "hellmouth-descent",
+        "scene": "hellmouth-descent",
+        "sceneEpoch": 1,
+        "observationEpoch": 0,
+        "stats": {
+          "deaths": 1,
+          "kills": 0,
+          "precision": 0,
+          "primary": 0
+        },
+        "interrupted": false,
+        "checkpointRequired": false
+      }
+    }
+  ],
+  "manual_recovery_receipt": {
+    "revision": 8,
+    "event": {
+      "event_id": "combat/1/0000000000000001/032b638ae4f2347dfdd2e8101b91a6253b09a1bc351adc051bdf536cff793091/respawn/6c63dbea",
+      "type": "player.respawned",
+      "data": {
+        "epoch": 1,
+        "scene": "hellmouth-descent"
+      }
+    }
+  },
+  "final_revision": 8,
+  "final_state": {
+    "abyssFinale": {
+      "stage": -1
+    },
+    "abyssRegion": "lower",
+    "abyssSquads": [
+      {},
+      {},
+      {},
+      {}
+    ],
+    "abyssStarted": false,
+    "bridgeStarted": false,
+    "checkpointAdmitted": true,
+    "checkpointRequired": false,
+    "entranceActivated": false,
+    "entranceBuildPublished": false,
+    "interrupted": false,
+    "lensBridge": {
+      "direction": 0,
+      "plates": {},
+      "progressMillis": 0,
+      "revision": 0,
+      "segments": 0
+    },
+    "observationEpoch": 0,
+    "participantStats": {
+      "generated-destination/generated-destination:titan-light8": {
+        "deaths": 1,
+        "kills": 0,
+        "precision": 0,
+        "primary": 0
+      }
+    },
+    "phase": "hellmouth-descent",
+    "scene": "hellmouth-descent",
+    "sceneEpoch": 1,
+    "started": true,
+    "stats": {
+      "deaths": 1,
+      "kills": 0,
+      "precision": 0,
+      "primary": 0
+    }
+  },
+  "capture_finished_unix": 1793570328.455596,
+  "client_left_running_for_supervisor": true
+}

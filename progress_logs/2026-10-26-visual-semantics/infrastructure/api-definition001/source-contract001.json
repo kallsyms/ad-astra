@@ -1,0 +1,265 @@
+{
+  "id": "api-definition-source-contract001",
+  "status": "proposed-source-only",
+  "mappings": [
+    {
+      "source_id": "sym_4dee5fcb5e35b1da4cff716b",
+      "symbol": "APIItemDefinition.Icon",
+      "owner_pointer": "equipment/inventory.json#/declarations/983",
+      "proposed_classification": "supporting-external-or-provenance",
+      "source_contract_status": "qualified_current_api_contract",
+      "dynamic_status": null,
+      "scope": "The public definition icon path is emitted, mapped to the Bungie image URL and assigned to the actual img source. The real browser requested selected paths; this fixture blocked the external requests and used the existing fallback. Qualified image-resource URL role only, no actual icon-content rendering or native icon producer.",
+      "source_references": [
+        "investment/api_items.go:14",
+        "destinyapi/definitions.go:18-25",
+        "accountservice/web/inventory-api.mjs:30",
+        "accountservice/web/inventory.js:49-55",
+        "accountservice/web/inventory-model.mjs:30"
+      ]
+    },
+    {
+      "source_id": "sym_6485f234e466c6dfae5d6531",
+      "symbol": "APIItemDefinition.MaxStack",
+      "owner_pointer": "equipment/inventory.json#/declarations/989",
+      "proposed_classification": "server-policy-input",
+      "source_contract_status": "qualified_current_api_contract",
+      "dynamic_status": null,
+      "scope": "Declared maximum per stack is enforced in real import validation and used as the cap for matching-stack fill/new-stack splitting in grantStacksTx, with related purchase/salvage checks. The actual web item model never copies/reads maxStackSize and exposes no maximum-stack widget. Raw diagnostic GrantItem is not a universal cap-enforcement claim. Static consumer contract only; no new award/import execution claimed here.",
+      "source_references": [
+        "investment/api_items.go:20",
+        "db/import.go:190",
+        "db/stack_awards.go:24-75",
+        "db/quest_purchases.go:51",
+        "db/quest_rewards.go:310"
+      ]
+    },
+    {
+      "source_id": "sym_7b8191d6f73fe736076212e3",
+      "symbol": "StatLight",
+      "owner_pointer": "equipment/inventory.json#/declarations/1061",
+      "proposed_classification": "supporting-external-or-provenance",
+      "source_contract_status": "qualified_current_api_contract",
+      "dynamic_status": null,
+      "scope": "Public D1 stat identity2391494160 is named Light in the retained D1 StatDefinition table and is assigned to API STAT_LIGHT metadata. The current web header uses characterBase.powerLevel, not this statHash. Typed API identity contract only; no native stat-index0 or hash-driven widget acceptance. Exact StatLight response bytes were not retained by the focused inventory-response listener.",
+      "source_references": [
+        "investment/character.go:146",
+        "destinyapi/projection.go:32,108"
+      ]
+    },
+    {
+      "source_id": "sym_b8a7e9ea6201adbb71c782a8",
+      "symbol": "StatAttack",
+      "owner_pointer": "equipment/inventory.json#/declarations/1062",
+      "proposed_classification": "supporting-external-or-provenance",
+      "source_contract_status": "qualified_current_api_contract",
+      "dynamic_status": null,
+      "scope": "Public D1 stat identity368428387 is named Attack in the retained StatDefinition table. Real item_state selects it for ItemTypeWeapon3 and actual weapon API items in this fixture carry that primaryStat.statHash. The web prints Attack from the weapon bucket test, not from the hash. Qualified API identity/type binding only; native stat-index11 and a hash-caused label remain separate.",
+      "source_references": [
+        "investment/character.go:147",
+        "destinyapi/item_state.go:40-48",
+        "accountservice/web/inventory.js:148-155"
+      ]
+    },
+    {
+      "source_id": "sym_13e4247ac32ed71da6ea94f6",
+      "symbol": "StatDefense",
+      "owner_pointer": "equipment/inventory.json#/declarations/1063",
+      "proposed_classification": "supporting-external-or-provenance",
+      "source_contract_status": "qualified_current_api_contract",
+      "dynamic_status": null,
+      "scope": "Public D1 stat identity3897883278 is named Defense in the retained StatDefinition table. Real item_state uses it for nonweapon definitions contributing to Light; actual helmet API items in this fixture carry that primaryStat.statHash. Web Defense text is selected independently from bucket, so this is an API identity contract, not a native index or hash-driven visual pass.",
+      "source_references": [
+        "investment/character.go:148",
+        "destinyapi/item_state.go:40-48",
+        "investment/light.go:34",
+        "accountservice/web/inventory.js:148-155"
+      ]
+    }
+  ],
+  "source_pins": {
+    "v2/internal/investment/api_items.go": {
+      "bytes": 4685,
+      "sha256": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1"
+    },
+    "v2/internal/investment/character.go": {
+      "bytes": 2901,
+      "sha256": "0da1860e93ccb8ead2055f71d921f6676467c8b27242ca52638f74a33aff4444"
+    },
+    "v2/internal/investment/light.go": {
+      "bytes": 1373,
+      "sha256": "da7e96c540234808a57388f9c07e7ec1e2c7cecd151d8554d5e0df63c4e09756"
+    },
+    "v2/internal/destinyapi/definitions.go": {
+      "bytes": 1483,
+      "sha256": "2ed63fdd5062f3e4d70b2efc1ac47d439c1a55502610f6156b751007e9cd7938"
+    },
+    "v2/internal/destinyapi/projection.go": {
+      "bytes": 11818,
+      "sha256": "92692f182fecbfee7609896a90e4d7d518bfdfdec12833b947e288a7bb1d6ebf"
+    },
+    "v2/internal/destinyapi/item_state.go": {
+      "bytes": 3375,
+      "sha256": "d20f32818ad3b88e1e1bc3ef3ae55a4085a3c95fec16dd34006ca8fd847674b4"
+    },
+    "v2/internal/db/import.go": {
+      "bytes": 15332,
+      "sha256": "a6a3902202121cf1b5d67f13e3a0c0d3daa94113e3559e50396194d5c7139d7e"
+    },
+    "v2/internal/db/stack_awards.go": {
+      "bytes": 3027,
+      "sha256": "c0963e201eb5c0aa688513b3e5c75849e3e50fc248d7924b10d5a5904b6fb37d"
+    },
+    "v2/internal/db/quest_purchases.go": {
+      "bytes": 9526,
+      "sha256": "97d318746d8d6cf32170483400902adf9add8ef416fae49d3ebd2ddd3b1eece5"
+    },
+    "v2/internal/db/quest_rewards.go": {
+      "bytes": 19022,
+      "sha256": "aaed1f1e5212a44920a94364c5703d83af2cb19e2202bbab61b430a6afc4018d"
+    },
+    "v2/internal/accountservice/web/inventory-api.mjs": {
+      "bytes": 4763,
+      "sha256": "549391ab69472a9a2a05c312b046604aae910113de089fef7e3b20cab5be3da3"
+    },
+    "v2/internal/accountservice/web/inventory-model.mjs": {
+      "bytes": 2530,
+      "sha256": "ffad96272e0dd521a70eeaf61aa759e7be3126e23482a920aeb9d1ec785a14f2"
+    },
+    "v2/internal/accountservice/web/inventory.js": {
+      "bytes": 15438,
+      "sha256": "e81c07523afab69d33dee7b69075bfb624611af0383d6ea7580b2291a59988e8"
+    }
+  },
+  "public_stat_definitions": {
+    "artifact": ".d1/recovered-public-manifest-20261014/world_sql_content_39adcbfdc2021172e8ccf4720ca76023.content",
+    "known_prior_verified_sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+    "access": "SQLite mode=ro&immutable=1; only three indexed rows selected, no new whole-asset hash pass",
+    "rows": [
+      {
+        "statHash": 2391494160,
+        "statName": "Light",
+        "original_row_sha256": "edea884a007109564f041849176c1d86c6fde6fa73d31907ab2e5f3997e5d150",
+        "durable_original": "stat-definition-light-original001.json",
+        "sqlite_signed_id": -1903473136,
+        "bytes": 377
+      },
+      {
+        "statHash": 368428387,
+        "statName": "Attack",
+        "original_row_sha256": "e447727ba38f39f560886b638a56f7d5ccf9ad67047e1ef5c0de234c4a6f27f4",
+        "durable_original": "stat-definition-attack-original001.json",
+        "sqlite_signed_id": 368428387,
+        "bytes": 305
+      },
+      {
+        "statHash": 3897883278,
+        "statName": "Defense",
+        "original_row_sha256": "cc6c3748a2e8f12c60bc8c6fa043124dba0dbd92e180bcd5d8c977f97ec57ed0",
+        "durable_original": "stat-definition-defense-original001.json",
+        "sqlite_signed_id": -397084018,
+        "bytes": 299
+      }
+    ]
+  },
+  "actual_API_stat_examples": [
+    {
+      "item": "Zhurong Type 0",
+      "primaryStat": {
+        "maximumValue": 0,
+        "statHash": 3897883278,
+        "value": 0
+      }
+    },
+    {
+      "item": "Her Revenge",
+      "primaryStat": {
+        "maximumValue": 0,
+        "statHash": 368428387,
+        "value": 0
+      }
+    },
+    {
+      "item": "Hard Light",
+      "primaryStat": {
+        "maximumValue": 0,
+        "statHash": 368428387,
+        "value": 0
+      }
+    }
+  ],
+  "icon_request_examples": [
+    {
+      "item": "The Votes Are In",
+      "definition_icon": "/common/destiny_content/icons/9541566eda9d9ebd26c53d4b21d4d0b2.jpg",
+      "actual_blocked_request_observed": true
+    },
+    {
+      "item": "Warping Claws",
+      "definition_icon": "/common/destiny_content/icons/48718102b660b5577e619cf71bb09f6a.jpg",
+      "actual_blocked_request_observed": true
+    },
+    {
+      "item": "Weapon Parts",
+      "definition_icon": "/common/destiny_content/icons/f2572a4949fb16df87ba9760f713dac3.jpg",
+      "actual_blocked_request_observed": true
+    },
+    {
+      "item": "Zhurong Type 0",
+      "definition_icon": "/common/destiny_content/icons/2050da42a18e95ea7a746ebc7dd0f4c4.jpg",
+      "actual_blocked_request_observed": true
+    },
+    {
+      "item": "Decoherent Engram",
+      "definition_icon": "/common/destiny_content/icons/dae87a226855838b1eab7bc5effaf505.jpg",
+      "actual_blocked_request_observed": true
+    },
+    {
+      "item": "Her Revenge",
+      "definition_icon": "/common/destiny_content/icons/30b94c9718865895dba9824f2addc318.jpg",
+      "actual_blocked_request_observed": true
+    },
+    {
+      "item": "Hard Light",
+      "definition_icon": "/common/destiny_content/icons/5b503f30ffed95cb2bd52a101bfcb40c.jpg",
+      "actual_blocked_request_observed": true
+    },
+    {
+      "item": "Gunslinger",
+      "definition_icon": "/common/destiny_content/icons/e560f1db0bb25c5cc94e6bd6d511bef3.jpg",
+      "actual_blocked_request_observed": true
+    }
+  ],
+  "already_accepted_roles_preserved": [
+    {
+      "source_id": "sym_7e5ad6beca18f39331acb754",
+      "review": 69,
+      "role": "ClassAny3 public item-eligibility namespace; real native equips all3classes already qualified. Not a fourth playable class."
+    },
+    {
+      "source_ids": [
+        "sym_1237a838e0d1d28e5569dbf0",
+        "sym_c27eb15b08ae781b178fff35"
+      ],
+      "review": 84,
+      "role": "ItemTypeArmor2/Weapon3 exact installed definition/native-label associations; do not invent new type widgets for their exotic-group/primary-stat policy consumers."
+    },
+    {
+      "source_id": "sym_3259afc88b22e9960412db73",
+      "review": 86,
+      "role": "TierExotic6 already has an exact native label association. This fixture independently supplies the public web label, without exotic-policy expansion."
+    },
+    {
+      "source_id": "sym_42b1e5611afaa52c0c8bcb2e",
+      "review": 85,
+      "role": "ItemSubType6/14 exact native type-label association remains. Current API serializes itemSubType metadata but web selects itemTypeName instead; no direct numeric-subtype selector is claimed."
+    }
+  ],
+  "limits": [
+    "Five exact source-only contracts only; visual/dynamic statuses remain unchanged.",
+    "No current-source field is globally declared unused: emission, backend policy, external metadata and native recipients are distinct.",
+    "No universal MaxStack grant guarantee, imported API execution, icon content, stat units/curve or statHash-driven label.",
+    "Preserve all previously accepted native source roles and their original limits; this source review does not replace them.",
+    "No new source IDs, cases, experiments, production behavior, ledger edit or master rebuild."
+  ]
+}

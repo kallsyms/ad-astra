@@ -1,0 +1,291 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"io"
+	"reflect"
+	"testing"
+	"time"
+)
+
+func visualCaptureFilterTrial(t *testing.T) (*visualProbeFixture, *activityInstance, *Session, visualSemanticsProbeRequest) {
+	t.Helper()
+	fixture, activity, source, request := visualPublicCaptureTrial(t)
+	request.Domain, request.BaselineID = visualCaptureFilterDomain, "moon-filter"
+	key := StorySensorKey{0xeaaf16e2, 12, 0}
+	player := source.selectedCore.MissionAuthority[key].(missionPlayerState)
+	player.ObjectTokens = []uint32{0x12345678}
+	player.Adjustments = []PlayerAdjustment{{Unknown00: 3, Unknown04: 4}}
+	source.selectedCore.MissionAuthority[key] = player
+	if _, err := visualCaptureApply(t, fixture, activity, source, request); err != nil {
+		t.Fatal(err)
+	}
+	return fixture, activity, source, request
+}
+
+func visualCaptureFilterWrite(t *testing.T, fixture *visualProbeFixture, activity *activityInstance, source *Session, request visualSemanticsProbeRequest) {
+	t.Helper()
+	done := make(chan error, 1)
+	go func() {
+		_, err := visualCaptureApply(t, fixture, activity, source, request)
+		done <- err
+	}()
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	batch := nextStoryBatch(t, ctx, source)
+	if request.Action == "setup" {
+		visualCaptureFilterSnapshotHasNoB(t, source)
+	}
+	rows := feedbackBatchRows(t, batch)
+	if len(rows) != 1 {
+		t.Fatal("Filter publication must use one ordinary S05 row")
+	}
+	parsed, err := parseSensorInitializationRecords(rows[0].Body)
+	if err != nil || len(parsed.Records) != 1 {
+		t.Fatal("Filter output did not fully reparse to one target", err)
+	}
+	target := visualPublicCaptureKey
+	if request.Action == "setup" {
+		target = visualCaptureFilterAlternative
+	}
+	if parsed.Records[0].Key != target {
+		t.Fatal("publication changed a different controller", parsed.Records[0].Key)
+	}
+	record := parsed.Records[0]
+	t.Logf("CAPTURE_FILTER_WIRE leg=%s body_hex=%x record_bits=%d record_hex=%x", request.CaseID, rows[0].Body, record.Bits, record.Data)
+	if err := finishStoryBatch(source, batch); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(source.selectedCore.PublicWorld.Scenes[8].Authority[target], source.selectedCore.MissionAuthority[target]) {
+		t.Fatal("whole-write replacement authority differs from committed core")
+	}
+}
+
+// Exercise the real ordinary full-snapshot path while the private B write is
+// pending/refused. Default initialization framing is allowed; typed B is not.
+func visualCaptureFilterSnapshotHasNoB(t *testing.T, source *Session) {
+	t.Helper()
+	source.mu.Lock()
+	defer source.mu.Unlock()
+	if _, exists := source.selectedCore.MissionAuthority[visualCaptureFilterAlternative]; exists {
+		t.Fatal("unwritten B entered shared core authority")
+	}
+	rows, err := source.destinationCoreSensorSnapshotLocked(source.serviceToken)
+	if err != nil || len(rows) == 0 {
+		t.Fatal("ordinary full snapshot did not execute", err)
+	}
+	found := false
+	for _, row := range rows {
+		parsed, err := parseSensorInitializationRecords(row.Body)
+		if err != nil {
+			t.Fatal("ordinary full snapshot did not fully parse", err)
+		}
+		for _, record := range parsed.Records {
+			if record.Key == visualCaptureFilterAlternative {
+				found = true
+				if record.Bits > 2 {
+					t.Fatal("ordinary full snapshot exposed unwritten B authority", record.Bits)
+				}
+			}
+		}
+	}
+	if !found {
+		t.Fatal("ordinary full snapshot never reached the registered B controller")
+	}
+	if _, exists := source.selectedCore.MissionAuthority[visualCaptureFilterAlternative]; exists {
+		t.Fatal("ordinary snapshot initialization manufactured private B authority")
+	}
+}
+
+func TestVisualCaptureFilterActualWriterOnlyReferenceAndExactRestore(t *testing.T) {
+	fixture, activity, source, request := visualCaptureFilterTrial(t)
+	original, _ := json.Marshal(source.selectedCore.MissionAuthority[visualPublicCaptureKey])
+	players, _ := visualCaptureFilterPlayers(source.selectedCore)
+	request.CaseID, request.Action = "setup-B", "setup"
+	visualCaptureFilterWrite(t, fixture, activity, source, request)
+	for _, step := range []struct {
+		name string
+		key  StorySensorKey
+	}{{"N-control", StorySensorKey{0x25211add, 33, 222}}, {"B-excluded", visualCaptureFilterAlternative}, {"C-original", StorySensorKey{0x25211add, 33, 222}}} {
+		request.CaseID, request.Action, request.Field = step.name, "publish", "/Filter"
+		request.Value, _ = json.Marshal(step.key)
+		visualCaptureFilterWrite(t, fixture, activity, source, request)
+		current, _ := json.Marshal(source.selectedCore.MissionAuthority[visualPublicCaptureKey])
+		var state ObjectInitialState
+		if visualProbeDecode(current, &state) != nil {
+			t.Fatal("current full F4 did not decode")
+		}
+		argument, err := visualPublicCaptureArgumentForFilter(&state, true)
+		if err != nil || *argument.Filter != step.key {
+			t.Fatal("requested reference did not commit", err)
+		}
+		key := StorySensorKey{0x25211add, 33, 222}
+		argument.Filter = &key
+		held, _ := json.Marshal(state)
+		if !bytes.Equal(held, original) {
+			t.Fatal("an unrelated F4 field changed")
+		}
+		if step.name == "C-original" && !bytes.Equal(current, original) {
+			t.Fatal("primary authority was not restored exactly")
+		}
+		if got, _ := visualCaptureFilterPlayers(source.selectedCore); !bytes.Equal(got, players) {
+			t.Fatal("Filter test changed retained/effective F12")
+		}
+		if !reflect.DeepEqual(source.selectedCore.MissionAuthority[visualCaptureFilterAlternative], visualCaptureFilterExcludedPlayers()) {
+			t.Fatal("fixed B scaffold changed")
+		}
+	}
+}
+
+func TestVisualCaptureFilterQueuedHeldChangesRefuse(t *testing.T) {
+	for _, change := range []string{"A-predicate", "B-predicate", "player-token-in-place", "player-adjustment-in-place", "F4-argument", "owner", "wave"} {
+		t.Run(change, func(t *testing.T) {
+			fixture, activity, source, request := visualCaptureFilterTrial(t)
+			request.CaseID, request.Action = "setup", "setup"
+			visualCaptureFilterWrite(t, fixture, activity, source, request)
+			request.CaseID, request.Action, request.Field = change, "publish", "/Filter"
+			request.Value, _ = json.Marshal(visualCaptureFilterAlternative)
+			done := make(chan error, 1)
+			go func() { _, err := visualCaptureApply(t, fixture, activity, source, request); done <- err }()
+			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+			defer cancel()
+			batch := nextStoryBatch(t, ctx, source)
+			source.mu.Lock()
+			switch change {
+			case "A-predicate":
+				source.selectedCore.MissionAuthority[StorySensorKey{0x25211add, 33, 222}] = ObjectFilterState{}
+			case "B-predicate":
+				source.selectedCore.MissionAuthority[visualCaptureFilterAlternative] = ObjectFilterState{}
+			case "player-token-in-place":
+				player := source.selectedCore.MissionAuthority[StorySensorKey{0xeaaf16e2, 12, 0}].(missionPlayerState)
+				player.ObjectTokens[0]++
+			case "player-adjustment-in-place":
+				player := source.selectedCore.MissionAuthority[StorySensorKey{0xeaaf16e2, 12, 0}].(missionPlayerState)
+				player.Adjustments[0].Unknown04++
+			case "F4-argument":
+				state := source.selectedCore.MissionAuthority[visualPublicCaptureKey].(ObjectInitialState)
+				state.Arguments[0].Filter.Field3 = false
+			case "owner":
+				source.resourceJoinGeneration++
+			case "wave":
+				activity.publicEvents.Events[8].Wave = 1
+			}
+			source.mu.Unlock()
+			if err := finishStoryBatch(source, batch); !errors.Is(err, errStoryStreamPending) {
+				t.Fatal("queued drift reached transport", err)
+			}
+			if err := <-done; err == nil || !fixture.PublicCaptures[request.BaselineID].Retired.Load() {
+				t.Fatal("refused publication did not retire its baseline", err)
+			}
+		})
+	}
+}
+
+func TestVisualCaptureFilterRefusesUnknownReferenceAndUnusedInput(t *testing.T) {
+	for _, invalid := range []string{"null", "different-registry", "different-family", "different-index", "different-field", "setup-state", "arbitrary-parameter"} {
+		t.Run(invalid, func(t *testing.T) {
+			fixture, activity, source, request := visualCaptureFilterTrial(t)
+			request.Action, request.CaseID = "setup", "setup"
+			visualCaptureFilterWrite(t, fixture, activity, source, request)
+			request.Action, request.Field = "publish", "/Filter"
+			key := visualCaptureFilterAlternative
+			switch invalid {
+			case "different-registry":
+				key.Key++
+			case "different-family":
+				key.Variant = 4
+			case "different-index":
+				key.Index++
+			case "different-field":
+				request.Field = "/ResetRevision"
+			case "setup-state":
+				request.SetupState = json.RawMessage(`{}`)
+			case "arbitrary-parameter":
+				request.Parameters = json.RawMessage(`{"occurrence":1,"object_generation":9,"expected_reset_revision":3,"expected_hold_reset":false,"counter":1}`)
+			}
+			request.Value, _ = json.Marshal(key)
+			if invalid == "null" {
+				request.Value = json.RawMessage("null")
+			}
+			before, _ := json.Marshal(source.selectedCore.MissionAuthority[visualPublicCaptureKey])
+			if _, err := visualCaptureApply(t, fixture, activity, source, request); err == nil || len(source.outbound) != 0 {
+				t.Fatal("invalid request queued a publication", invalid)
+			}
+			after, _ := json.Marshal(source.selectedCore.MissionAuthority[visualPublicCaptureKey])
+			if !bytes.Equal(before, after) {
+				t.Fatal("refusal changed F4")
+			}
+		})
+	}
+}
+
+func TestVisualCaptureFilterTimeoutAndPartialRevokeLateWriter(t *testing.T) {
+	for _, failure := range []string{"partial", "timeout-queued", "timeout-before-enqueue"} {
+		t.Run(failure, func(t *testing.T) {
+			fixture, activity, source, request := visualCaptureFilterTrial(t)
+			request.CaseID, request.Action = failure, "setup"
+			request.DeadlineUnixMilli = time.Now().Add(time.Minute).UnixMilli()
+			if failure == "timeout-before-enqueue" {
+				source.outbound = make(chan outboundBatch)
+			}
+			worldBefore := source.selectedCore.PublicWorld.Scenes[8].Authority[visualCaptureFilterAlternative]
+			done := make(chan error, 1)
+			go func() { _, err := visualCaptureApply(t, fixture, activity, source, request); done <- err }()
+			var batch outboundBatch
+			if failure != "timeout-before-enqueue" {
+				ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+				defer cancel()
+				batch = nextStoryBatch(t, ctx, source)
+				visualCaptureFilterSnapshotHasNoB(t, source)
+			}
+			if failure == "partial" {
+				source.conn.(*storyPartialWriteConn).fail = true
+				if err := finishStoryBatch(source, batch); !errors.Is(err, io.ErrClosedPipe) {
+					t.Fatal(err)
+				}
+			}
+			select {
+			case err := <-done:
+				if err == nil {
+					t.Fatal("expected uncertain transport failure")
+				}
+			case <-time.After(7 * time.Second):
+				t.Fatal("bounded writer timeout did not return")
+			}
+			activity.mu.Lock()
+			activity.mu.Unlock()
+			baseline := fixture.PublicCaptures[request.BaselineID]
+			if !baseline.Retired.Load() {
+				t.Fatal("uncertain baseline remained live")
+			}
+			visualCaptureFilterSnapshotHasNoB(t, source)
+			source.outbound = make(chan outboundBatch, 4)
+			if err := source.resumePendingMissionPublications(t.Context()); err != nil {
+				t.Fatal(err)
+			}
+			if len(source.outbound) != 0 {
+				t.Fatal("ordinary resume enqueued a second publication")
+			}
+			if failure == "timeout-queued" {
+				if err := finishStoryBatch(source, batch); err == nil {
+					t.Fatal("late queued writer accepted revoked permit")
+				}
+				if source.conn.(*storyPartialWriteConn).writes != 0 {
+					t.Fatal("late writer reached transport")
+				}
+			}
+			if !reflect.DeepEqual(source.selectedCore.PublicWorld.Scenes[8].Authority[visualCaptureFilterAlternative], worldBefore) {
+				t.Fatal("uncertain write committed world replacement")
+			}
+			if _, err := visualCaptureApply(t, fixture, activity, source, request); err == nil || len(source.outbound) != 0 {
+				t.Fatal("retired private action retried")
+			}
+		})
+	}
+}

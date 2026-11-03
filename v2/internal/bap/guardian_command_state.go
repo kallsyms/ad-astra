@@ -27,15 +27,28 @@ func (core *selectedAccountCore) applyGuardianCommand(command storySensorCommand
 	if err != nil {
 		return key, missionSensorApplication{}, err
 	}
-	return core.applyMissionSensorCommand(key, command.State, command.Restart, clock)
+	return core.applyMissionSensorCommand(key, command.State, command.Restart, clock, command.Cinematic)
 }
 
-func (core *selectedAccountCore) applyMissionSensorCommand(key StorySensorKey, nextState missionSensorState, restart bool, clock uint32) (StorySensorKey, missionSensorApplication, error) {
+func (core *selectedAccountCore) applyMissionSensorCommand(key StorySensorKey, nextState missionSensorState, restart bool, clock uint32, cinematic ...cinematicCommandIntent) (StorySensorKey, missionSensorApplication, error) {
 	if nextState == nil {
 		return key, missionSensorApplication{}, fmt.Errorf("mission command has no state")
 	}
+	intent := cinematicUnchanged
+	if len(cinematic) == 1 {
+		intent = cinematic[0]
+	} else if len(cinematic) > 1 {
+		return key, missionSensorApplication{}, fmt.Errorf("multiple cinematic intents")
+	}
+	if intent > cinematicClear {
+		return key, missionSensorApplication{}, fmt.Errorf("unsupported cinematic intent")
+	}
+	if _, cinematicState := nextState.(CinematicSensorState); intent != cinematicUnchanged && !cinematicState {
+		return key, missionSensorApplication{}, fmt.Errorf("cinematic intent requires cinematic authority")
+	}
 	previous := core.MissionAuthority[key]
 	var state missionSensorState
+	var cinematicPhase *cinematicLifecycle
 	publication := nextState
 	switch next := nextState.(type) {
 	case ActivityLifetimeState:
@@ -170,16 +183,36 @@ func (core *selectedAccountCore) applyMissionSensorCommand(key StorySensorKey, n
 		publication, state = delta, next
 	case CinematicSensorState:
 		old, _ := previous.(CinematicSensorState)
-		if next.Phase == CinematicPlaying {
-			if old.Phase == CinematicPlaying {
-				next.Unknown00 = old.Unknown00
-			} else {
-				next.Unknown00 = int32(clock)
+		switch intent {
+		case cinematicStart:
+			phase := core.cinematicLifecycle[key]
+			if phase == cinematicPlaying || phase == cinematicStopping || old.Unknown08 || !next.Unknown08 {
+				return key, missionSensorApplication{}, fmt.Errorf("cinematic start requires stop/drain before another command")
 			}
-		}
-		if next.Phase == CinematicStopping {
+			if clock > math.MaxInt32 {
+				return key, missionSensorApplication{}, fmt.Errorf("cinematic clock exceeds signed range")
+			}
+			next.Unknown00 = int32(clock)
+			next.Revision = cinematicCommandRevision(old.Revision, next.Revision)
+			cinematicPhase = resourcePointer(cinematicPlaying)
+		case cinematicStop:
+			if next.Unknown08 {
+				return key, missionSensorApplication{}, fmt.Errorf("cinematic stop requires playback false")
+			}
+			next.Revision = cinematicCommandRevision(old.Revision, next.Revision)
 			next.Unknown00 = old.Unknown00
 			next.Unknown18 = []uint64{core.Join.Identity.CharacterKey}
+			cinematicPhase = resourcePointer(cinematicStopping)
+		case cinematicClear:
+			if next.Unknown08 {
+				return key, missionSensorApplication{}, fmt.Errorf("cinematic clear requires playback false")
+			}
+			next.Revision = cinematicCommandRevision(old.Revision, next.Revision)
+			next.Unknown00 = 0
+			cinematicPhase = resourcePointer(cinematicRetired)
+		case cinematicUnchanged:
+		default:
+			return key, missionSensorApplication{}, fmt.Errorf("unsupported cinematic intent")
 		}
 		state = next
 		publication = next
@@ -222,10 +255,16 @@ func (core *selectedAccountCore) applyMissionSensorCommand(key StorySensorKey, n
 			}
 			next.Generation = &generation
 		}
+		if next.Route == nil && restart && old.Route != nil &&
+			old.Route.Unknown00 == 0 && actorRouteHasInputs(*old.Route) {
+			// A legacy retained configuration with marker0 would match the
+			// generation-reset native cache. Publish its initialized marker.
+			next.Route = old.Route
+		}
 		if next.Route != nil {
-			route := *next.Route
-			if old.Route != nil {
-				route.Unknown00 = old.Route.Unknown00
+			route, err := normalizeActorRoute(old.Route, *next.Route)
+			if err != nil {
+				return key, missionSensorApplication{}, err
 			}
 			next.Route = &route
 		}
@@ -287,6 +326,9 @@ func (core *selectedAccountCore) applyMissionSensorCommand(key StorySensorKey, n
 		return key, missionSensorApplication{}, err
 	}
 	core.retainMissionSensorState(key, state)
+	if cinematicPhase != nil {
+		core.setCinematicLifecycle(key, *cinematicPhase)
+	}
 	return key, missionSensorApplication{Retained: state, Publication: publication}, nil
 }
 

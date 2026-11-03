@@ -1,0 +1,17 @@
+from pathlib import Path
+import sys
+sys.path.insert(0, "/tmp/d1-visual-semantics-20261026/source/tools")
+from elf_ppc_refs import parse_sections
+from capstone import Cs, CS_ARCH_PPC, CS_MODE_64, CS_MODE_BIG_ENDIAN
+elf=Path("/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf")
+data=elf.read_bytes()
+sections=parse_sections(data)
+cs=Cs(CS_ARCH_PPC, CS_MODE_64|CS_MODE_BIG_ENDIAN)
+for start,stop in [(0x003ab020,0x003ab578),(0x00c30710,0x00c307c0)]:
+ print(f"RANGE {start:08x} {stop:08x}")
+ section=next(s for s in sections if s.addr<=start<stop<=s.addr+s.size)
+ for address in range(start,stop,4):
+  off=section.offset+address-section.addr
+  raw=data[off:off+4]
+  instruction=next(cs.disasm(raw,address),None)
+  print(f"{address:08x} {raw.hex()} "+(f"{instruction.mnemonic} {instruction.op_str}" if instruction else "UNKNOWN_WORD"))

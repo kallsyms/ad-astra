@@ -1,0 +1,86 @@
+{
+  "id": "equipment-independent-actor-field-contract-review043",
+  "scope": "Exactly PlayerCore.DefinitionHash/Unknown08, historical PlayerSensorState.Level and LootSensorState.Source. Independent CPU source/claim review only; coordinated with trial_callers, performance and identity. No runtime, Go/Ghidra job, owner/source/inventory edit, new grade or case.",
+  "cases": [
+    {
+      "case_id": "actors::go.bap.PlayerCore.DefinitionHash",
+      "source_id": "sym_0ab58f5c2a101ed069b57d0c",
+      "owner_pointer": "actors/inventory.json#/fields/243",
+      "owner_object_sha256": "99f1da8272c02f87f1e60718f260e816cdb88dab418fa616cac96ade6e838fb8",
+      "current_name": "PlayerCore.DefinitionHash",
+      "supported_contract": "Shared80800540 raw32 at nativeCore+4, separately preserved by sensed/authority codecs. Initial and admitted-player producers use EmptyDefinitionHash811c9dc5. Current Guardian ship-cinematic readiness also compares this exact field to that constant.",
+      "actual_claim_vs_storage": "The definition-reference role is an existing named unresolved claim, explicitly retained by root scope2212 and actor audit043. A constant with the same value as other empty-definition fields and whole-Core pointer/copy paths do not establish what this field references.",
+      "accepted_prior_limit": "Root407 accepted ContentOrdinal/Started/raw0A only; DefinitionHash243 remainsN. Its retained actual decode is constant811c9dc5 and supplies no independent+4 reader/definition lookup.",
+      "remaining_concrete_edge": "One exact nativeCore+4 consumer/lookup or a separately grounded definition-binding producer and legal nonempty context. Retained091 full-state consumers do not provide it; no guessed hash/domain mutation is ready.",
+      "decision": "Keep current named-reference gap and priorN. No source-only reclassification, rename or native grade is proposed from this review. The generic raw32 representation is supported, but substituting it for the explicit existing reference claim would erase the unresolved question without new evidence."
+    },
+    {
+      "case_id": "actors::go.bap.PlayerCore.Unknown08",
+      "source_id": "sym_3b4ac4dd2e895b814e63d916",
+      "owner_pointer": "actors/inventory.json#/fields/244",
+      "owner_object_sha256": "215a570219cef227aa4525f8f13822655a5cd0e7caebc3270806792a0ffd9391",
+      "current_name": "PlayerCore.Unknown08 / Ready()",
+      "supported_contract": "NativeCore+8 is a serialized Boolean. The current Ready() accessor returns it, and primary startup requires it with publication, exact Current/content ordinal and identity. Mission interaction, pickup and lifecycle handlers also test Ready together with Started and context guards.",
+      "actual_claim_vs_storage": "The offset spelling does not make the field merely opaque: production explicitly uses a readiness/admission role. This is a concrete server interpretation with a pending independent native meaning, not a universal alive/body-present flag.",
+      "accepted_prior_limit": "The045 amendment withdrew the draftReadyO. ActualCore+8 stayedtrue through both loaded/dead contexts; root407 explicitly held244N. Source091 identifies Core-byte use but does not name this bit's native semantics.",
+      "remaining_concrete_edge": "A native producer/consumer that explains the readiness condition, or an attributed ordinary admission transition that discriminates the bit with the actual Current/owner/lifetime prerequisites. Constanttrue during death or another generic flag flip cannot supply this evidence.",
+      "decision": "Retain the named admission/readiness obligation and priorN. No blanket numeric-name exclusion, forwarded-Boolean grade or inferred alive meaning. No new trial is prepared."
+    },
+    {
+      "case_id": "actors::go.bap.PlayerSensorState.Level",
+      "source_id": "sym_42106f13fb8a958a6c0fedf0",
+      "owner_pointer": "actors/inventory.json#/fields/253",
+      "owner_object_sha256": "0b2ffbd0274e5bfb3a8210dd5e4634a89cd7a24464a0f006fcd8784b28cc2513",
+      "current_name": "PlayerSensorState.LevelMetric; legacy JSONLevel",
+      "canonical_existing_case": "identity::identity.sensor.level",
+      "supported_contract": "The80802619 child+24/full-state+34 scalar is World-derived level/Light metric feedback, not ordinary integer level. Current producers use characterEffectiveRank, matching qualified retail authority and the native sensed source through player+151c. Root408 accepted exact native-sensed53.5/40.0 feedback observationally for the canonical identity case.",
+      "accurate_name_preserved": "LevelMetric is current descriptive source terminology. It must not be scoped away as arbitrary float forwarding or renamed to hide a real scalar-use gap. The frozen actors row's replicated float player level wording predates the current correction and should be read through that correction, not as a new enemy-level/UI claim.",
+      "accepted_prior_limit": "Two retained owned contexts have different equipment/companions and351/656-second World-to-report gaps; sensed CharacterKey0 is attributed via the exact owned stream/World join. Root408 does not establish received-authority arithmetic, UI, combat, Director effects or general echo behavior.",
+      "remaining_concrete_edge": "A semantic read of the actual selected full-state+34/child+24, with its actual received-versus-sensed buffer and attached context joined.091 finds Core copies, not this scalar;093 explains source selection and whole-child mirroring;095 bounds one context-registration route without identifying a current F12 entry or scalar recipient.",
+      "decision": "Retain accepted identity408 feedbackO and the independent incoming-authority use gap. Do not transfer an extra actors visual grade, duplicate the existing sensed feedback trial or classify the accurate scalar name as representation-only. A future metadata-only canonical/current-name link may be useful, but no owner edit is proposed here."
+    },
+    {
+      "case_id": "actors::go.bap.LootSensorState.Source",
+      "source_id": "sym_68a0dd08d19cc3daae622d4d",
+      "owner_pointer": "actors/inventory.json#/fields/280",
+      "owner_object_sha256": "c00a94a37f24a005b00b03132c9cbad9d243bd6d68feec792d31e9179a266aad",
+      "current_name": "LootSensorState.Source",
+      "supported_contract": "The80802317 authority has an eight-byte808004b1 reference at native+4. Current ordinary producers send the explicit null tuple; they do not provide a nonnull source-trigger context. The codec preserves the tuple independently of Enabled/Unknown0C.",
+      "new_exact_native_edge": "00c8bc20 caches the whole authority at component+198. Enabled production00c8c270 checks the optional reference at+19c via00155f60; for a present resolved reference,002106c0 supplies its component and002161c4/002160ac tests a recipient-backing-handle membership before later loot processing. False returns to00c8cb5c. This is actual field-specific native use, beyond whole-record forwarding.",
+      "semantic_boundary": "Syntactic reference presence, resolution and the observed handle/member comparison are supported. The semantic type of the member list and exact source-trigger/victim/owner role are not established by these spans. Source is not shown to be an inventory item, grant seed, pickup target, drop probability or counter.",
+      "accepted_prior_limit": "Root234 qualifies only Enabled's scoped Last Array association. Its explicit not-claimed scope excludes arbitrary Source semantics. Existing authored drop entity/pattern and consumeTarget provenance are different fields and do not identify this authority reference.",
+      "remaining_concrete_edge": "An authored or captured legal nonnull Source tuple joined to the actual referenced controller/member-list meaning and eligible recipient. Then a field-specific producer/publication/native/drop observation could test it. Current null-only production, an Enabled trial or an unrelated Source field does not supply that context.",
+      "decision": "Retain unresolved280 rather than classify it as mere unused/opaque forwarding. The newly identified gate is a concrete source prerequisite, not a native visual pass or justified rename. Do not test malformed/foreign references or invent a loot-source allocation solely to create a contrast."
+    }
+  ],
+  "new_native_evidence": {
+    "path": "equipment/actor-loot-source-native043.json",
+    "bytes": 5753,
+    "sha256": "c919d38658357394d6a2f22e4d48aa7ffeed1105f3049b1e3500507e1e04eab8",
+    "method": "Six exact ranges/888B from canonical ELF, unique file-backed PT_LOAD cross-checked with shared VA mapper and disassembled through existing Capstone helper. No live memory, new generic resolver, Ghidra or runtime."
+  },
+  "source_scope_proposals": [],
+  "conclusion": "None of these four fields is justified as a new generic source-only exclusion merely from storage spelling, constant observations or existing sibling forwarding. DefinitionHash and Ready retain explicit native-meaning gaps; current LevelMetric retains an accepted sensed-feedback role plus a different authority-use gap; Loot.Source now has a concrete optional-reference production gate but no qualified legitimate nonnull source-trigger context. Stop duplicate sibling/constant trials and preserve all prior decisions/grades/statuses.",
+  "evidence_pins": [
+    {"path": "progress_logs/2026-10-26-visual-semantics/infrastructure/actor-semantic-scope-audit043.json", "bytes": 16091, "sha256": "7d98f7f69eb4a70518d85f26085e42cd8769125d3f73fd775e4171651361a61f"},
+    {"path": "progress_logs/2026-10-26-visual-semantics/infrastructure/player-core-lifecycle045/proposal045-Ready-amendment002.json", "bytes": 5215, "sha256": "d82acc7214486127671a65f761c855bdf607230f3ec2970f0e3964b450efb6c6"},
+    {"path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-native-feedback116-proposal.json", "bytes": 35621, "sha256": "19edeb9bc2a3ca46cc4d4aadc75bd3c370856e6ea0ba1cb8b7a5ec57de54e002"},
+    {"path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric408-owner-integration117.json", "bytes": 2516, "sha256": "71025617f26e272a62be5f5003673f1db3061cd75f494956c3142666b6410542"},
+    {"path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/full-state-consumer-boundary091.json", "bytes": 7456, "sha256": "21c3166bd097f7193f311637525b51aa96fbea99eae1fb2459a641e23d645a8e"},
+    {"path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/selection-context-source093.json", "bytes": 5686, "sha256": "0fadb6205a54e6a81cee22c49266c64600268b48a5e1150eb3bc76656773e930"},
+    {"path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/activity-context-registration095.json", "bytes": 4949, "sha256": "0d07fd8580f339fcfef94ea74fbc7d3979678a269b31dcddb26a420656c50f30"},
+    {"path": "progress_logs/2026-10-26-visual-semantics/actors/loot-enabled-root-independent-review002.json", "bytes": 4254, "sha256": "22d6aba804660e820c1d9a9103ab32b1d4efacd72371aa103b0da419739bed7f"},
+    {"path": "v2/internal/bap/player_sensor_state.go", "bytes": 6925, "sha256": "443c30c5c83ace30ae42238b434f1f5c45a54e375728f26aba6ad18da2ca6de9"},
+    {"path": "v2/internal/bap/story_command_state.go", "bytes": 7373, "sha256": "3c0f0db14a58eb89b2205482f3199b36d04eacfa5fce1418313c1793c0c90fec"},
+    {"path": "v2/internal/bap/mission_player_initial.go", "bytes": 1849, "sha256": "4d8cb3466354ec0138e0b8745ce17181e665313c4cd2792431d2375b15e5c496"},
+    {"path": "v2/internal/bap/story_generation.go", "bytes": 19074, "sha256": "2decb8258bc311424cefb428c64b3aeb948fecb0b6e3bc686f5cf88b206925b8"},
+    {"path": "v2/internal/bap/guardian_final.go", "bytes": 9063, "sha256": "85d1f5e24c135b413b7d68647c4077c75d7b7702744d0155a0c1271b3077d809"},
+    {"path": "v2/internal/bap/last_array.go", "bytes": 14311, "sha256": "f571ec6463e6d17f47c7cd0782efeb96b1b059dfa151af872fc5cb508df147f2"},
+    {"path": "v2/internal/bap/activity_admission_state.go", "bytes": 13784, "sha256": "95be26d00a3657aa75b3ff8e99b144fdf87b4a3079b447f9c47c89f88d774350"}
+  ],
+  "root_review_line_pins": [
+    {"path": "inventory/root-result-reviews.jsonl:234", "review_id": "root-actors-loot-enabled-lastarray002", "raw_line_without_newline_sha256": "cf97af4cfe364f9fce117e9c15c7f6369b3784aa8c97d0dc4982340086535729"},
+    {"path": "inventory/root-result-reviews.jsonl:407", "review_id": "root-player-core-lifecycle045", "raw_line_without_newline_sha256": "62aa6db33295d5685d4b24756c4702493f10c5c77a40a187742ce1a3547a0cff"},
+    {"path": "inventory/root-result-reviews.jsonl:408", "review_id": "root-levelmetric-native-feedback116", "raw_line_without_newline_sha256": "48e390bc5c035ebb96c5e3f6a11284dfa3fa64cd4310aa46ff7a94d73a27446b"}
+  ]
+}

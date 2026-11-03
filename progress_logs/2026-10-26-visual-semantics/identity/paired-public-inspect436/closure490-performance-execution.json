@@ -1,0 +1,170 @@
+{
+  "delegated_by": "visual_identity_completion/root; original3950 rows1/2 cleanup only",
+  "ssh_alias": "a3950x",
+  "one_bounded_attempt": true,
+  "local_started": 1793648698.3219619,
+  "local_finished": 1793648721.481421,
+  "returncode": 0,
+  "provided_script_sha256": "2358cb72b4997fe57ad8e29dbbd79dadaed4e4cba7a1b3b66b1e2edfc4c69b54",
+  "local_remote_stdout_sha256": "487d161c51592663eae0528f69a10c02b38f544df38d299aaedb78b06b2b116f",
+  "result": {
+    "closure": "/home/nickgregory/d1-visual-semantics-20261026/identity/paired-public-inspect436c/server/closure490.json",
+    "sha256": "ab9a918b062616b8014302c65b4d96982c15033f2379c6483b68fc1369c4bc63",
+    "all_closed": true,
+    "started": 1793648698.9079983,
+    "finished": 1793648721.4845998,
+    "containers": {
+      "observer": {
+        "id": "1c7df0c60636bc437827faaf82ef95a126671d2f162bcef012035624f7fbc7d5",
+        "state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 137,
+          "Error": "",
+          "StartedAt": "2026-11-02T16:40:18.626449667Z",
+          "FinishedAt": "2026-11-02T19:45:10.980875072Z"
+        }
+      },
+      "subject": {
+        "id": "cd16ea508986fa759f0a77b4b17856385981591126827b626db3587257ecf98c",
+        "state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 137,
+          "Error": "",
+          "StartedAt": "2026-11-02T16:40:17.961275501Z",
+          "FinishedAt": "2026-11-02T19:45:21.169222532Z"
+        }
+      },
+      "server": {
+        "id": "3bb8055ba21e2b214c94590cb8cf70503363987ce59da972e7d55d02dd5202a6",
+        "state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 0,
+          "Error": "",
+          "StartedAt": "2026-11-02T17:05:21.846330273Z",
+          "FinishedAt": "2026-11-02T19:45:21.368460376Z"
+        }
+      }
+    },
+    "events": [
+      {
+        "role": "observer",
+        "command": [
+          "python3",
+          "/run/tools/rpcs3ctl.py",
+          "pad",
+          "clear",
+          "--all"
+        ],
+        "exit": 0
+      },
+      {
+        "role": "observer",
+        "command": [
+          "xdotool",
+          "keyup",
+          "Left",
+          "Right",
+          "Up",
+          "Down",
+          "Return",
+          "space",
+          "Shift_L",
+          "Shift_R",
+          "Control_L",
+          "Control_R",
+          "Alt_L",
+          "Alt_R"
+        ],
+        "exit": 0
+      },
+      {
+        "role": "observer",
+        "command": [
+          "python3",
+          "/run/tools/rpcs3ctl.py",
+          "stop"
+        ],
+        "exit": 0
+      },
+      {
+        "role": "observer",
+        "command": [
+          "python3",
+          "/run/tools/rpcs3ctl.py",
+          "status"
+        ],
+        "exit": 0
+      },
+      {
+        "role": "subject",
+        "command": [
+          "python3",
+          "/run/tools/rpcs3ctl.py",
+          "pad",
+          "clear",
+          "--all"
+        ],
+        "exit": 0
+      },
+      {
+        "role": "subject",
+        "command": [
+          "xdotool",
+          "keyup",
+          "Left",
+          "Right",
+          "Up",
+          "Down",
+          "Return",
+          "space",
+          "Shift_L",
+          "Shift_R",
+          "Control_L",
+          "Control_R",
+          "Alt_L",
+          "Alt_R"
+        ],
+        "exit": 0
+      },
+      {
+        "role": "subject",
+        "command": [
+          "python3",
+          "/run/tools/rpcs3ctl.py",
+          "stop"
+        ],
+        "exit": 0
+      },
+      {
+        "role": "subject",
+        "command": [
+          "python3",
+          "/run/tools/rpcs3ctl.py",
+          "status"
+        ],
+        "exit": 0
+      }
+    ],
+    "stop_status_outputs_retained_in_remote_receipt": true
+  },
+  "scope": "Executed unchanged provided closure490.py via Python stdin; exact original3containers only. No restart/profile/cache/DB/media/source changes; no further3950 lease claimed.",
+  "actual_status_limit": "Both standard stop/status commands returned0; their raw output is in the remote closure490 receipt. This local record reports exact final container states without claiming a parsed PINE process list."
+}

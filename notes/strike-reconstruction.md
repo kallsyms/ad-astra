@@ -97,6 +97,20 @@ gameplay trials. Check their exact authored scenario, modifier and completion
 policies statically and with behavior tests. A passing ordinary launch does not
 constitute a native validation of the other modes.
 
+The October 27 field audit independently observed ordinary selectable
+**Vanguard Legacy** and **Vanguard Nightfall** cards and their original client
+Director selections. The Legacy parent is hash `a80c8b92` / category `ac34f818`;
+the Nightfall parent is hash `6841edf8` / category `224e8c03`. Both green Launch
+actions reached `Session.handleDirector`, whose concrete mission-profile guard
+rejected them before matchmaking or child/world admission; the native client
+then showed Weasel, with no matching-context C2B. Registered child aliases do
+not establish working native parent selection/resolution. These are scoped
+category/card observations, not successful playlist or Nightfall launches,
+modifier behavior, completion or reward validation. Original packet/image
+hashes and the independent reviews are in
+[the Playlist receipt](../progress_logs/2026-10-26-visual-semantics/environment/director-playlist-root-independent-review002.json)
+and [the Nightfall receipt](../progress_logs/2026-10-26-visual-semantics/environment/director-nightfall-root-independent-review003.json).
+
 The Activity-node identifier is the relative string at node+`2c`. The word at
 node+`5c` is `b9d966e7` in every direct Strike node, matching the previously
 Lair-specific player-event field48. The same descriptor location holds the

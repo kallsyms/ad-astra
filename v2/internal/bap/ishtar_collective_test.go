@@ -337,7 +337,7 @@ func TestIshtarCollectiveGhostAuthorizationRetriesFrozenWholeWrite(t *testing.T)
 	defer cancel()
 	key := StorySensorKey{storyCommonRegistry, 12, 5}
 	live := initialPlayerSensorState(0x2000000011f35ec8)
-	live.Level = 40
+	live.LevelMetric = 40
 	live.Core = PlayerCore{ContentOrdinal: 21, DefinitionHash: 0xaabbccdd, Unknown08: true, Unknown09: true}
 	live.ObjectTokens = []uint32{0xdeadbeef}
 	core := &selectedAccountCore{Catalog: "ishtar-collective", Role: SelectedAccountPrimaryStream,
@@ -380,7 +380,7 @@ func TestIshtarCollectiveGhostAuthorizationRetriesFrozenWholeWrite(t *testing.T)
 		t.Fatal(err)
 	}
 	current := core.MissionAuthority[key].(missionPlayerState).PlayerSensorState
-	if current.Core != live.Core || current.CharacterKey != live.CharacterKey || current.Level != live.Level ||
+	if current.Core != live.Core || current.CharacterKey != live.CharacterKey || current.LevelMetric != live.LevelMetric ||
 		core.Senses[key].Sequence != 17 || !reflect.DeepEqual(*core.Senses[key].PlayerState, live) ||
 		!reflect.DeepEqual(current.ObjectTokens, []uint32{ishtarAnalyzeToken}) {
 		t.Fatal("phase token replacement changed current player/Ready/sequence", current)

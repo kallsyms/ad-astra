@@ -22,11 +22,25 @@ func (s *Session) claimReservedMissionServiceLease(main *Session, join SelectedA
 	if a == nil || a.playerLimit() < 2 {
 		return nil
 	}
-	if s.server == nil || !s.server.RequireAuthentication {
+	if s.server == nil {
 		return nil // Detached historical codecs retain their explicit role binding.
 	}
-	if s.authenticatedAccountID == "" || s.authenticatedAccountID != main.authenticatedAccountID {
-		return fmt.Errorf("direct mission join has no authenticated investment owner")
+	if s.server.RequireAuthentication {
+		if s.authenticatedAccountID == "" || s.authenticatedAccountID != main.authenticatedAccountID {
+			return fmt.Errorf("direct mission join has no authenticated investment owner")
+		}
+	} else {
+		if len(s.server.LocalAccountBindings) == 0 {
+			return nil // Legacy single-account codecs do not gain a peer lease.
+		}
+		// Explicit local IP bindings are a supported harness policy, not
+		// authentication. Both transports must retain the same resolved DB
+		// account; a metrics ID without that binding is insufficient.
+		account := s.server.LocalAccountBindings[connectionHost(s.remote)]
+		if account == "" || account != s.registryAccountID() || account != main.registryAccountID() ||
+			main.server == nil || main.server.LocalAccountBindings[connectionHost(main.remote)] != account {
+			return fmt.Errorf("direct mission join has no explicit local investment binding")
+		}
 	}
 	main.mu.Lock()
 	selection, generation := main.resourceActivity.Selection, main.resourceActivity.Generation
@@ -57,14 +71,14 @@ func (s *Session) claimReservedMissionServiceLease(main *Session, join SelectedA
 			}
 			if roomKey != "" {
 				g.mu.Unlock()
-				return fmt.Errorf("direct mission join matches multiple authenticated managers")
+				return fmt.Errorf("direct mission join matches multiple authorized managers")
 			}
 			roomKey, roomGeneration, primary = key, room.state.Groups, room.primary
 		}
 	}
 	g.mu.Unlock()
 	if roomKey == "" {
-		return fmt.Errorf("direct mission join does not claim its live authenticated host reservation")
+		return fmt.Errorf("direct mission join does not claim its live host reservation")
 	}
 	var token [8]byte
 	binary.BigEndian.PutUint64(token[:], join.ServiceToken)

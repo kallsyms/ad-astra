@@ -1,0 +1,88 @@
+{
+  "id": "environment-reference-hash-owner-integration031",
+  "owner_inventory": "progress_logs/2026-10-26-visual-semantics/environment/inventory.json",
+  "review_id": "root-reference-hash-name031",
+  "root_scope_adjudication_line": 2560,
+  "changed_only_production_field_index": 7,
+  "case_id": "environment::ENV.FIELD.GlobalActivityState.SpawnHash",
+  "source_id": "sym_a16087601c82c78495326255",
+  "before_sha256": "d588c02bada014dc612982878c7671ee525fd0b056cd5676ac1201dd7b06168d",
+  "after_sha256": "5e5a2ba1cb1a6456490296e8b50bee4920c55602ea4c5862b06081fe487cab27",
+  "all_siblings_and_top_sections_deep_equal": true,
+  "historical_ids_types_runtime_grade_lane_disposition_counts_held": true,
+  "new_runtime_or_case": false,
+  "before_row": {
+    "id": "ENV.FIELD.GlobalActivityState.SpawnHash",
+    "source": "v2/internal/bap/global_activity_state.go",
+    "line": 121,
+    "type": "GlobalActivityState",
+    "field": "SpawnHash",
+    "go_type": "uint32",
+    "group": "ENV-G03",
+    "disposition": "visual-candidate",
+    "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+    "encoding_units_null": "required definition hash u32",
+    "claim": "Authored activity/bubble selection and initial insertion/spawn; content-dependent world or objective behavior.",
+    "experiment": "ENV-G03",
+    "runtime_status": "not-run",
+    "consumer_evidence": [
+      "notes/global-activity-state.md:104",
+      "native001d8470 validates count, accepts selector-1/0, rejects positive selectors",
+      "native00c3d6fc checkpoint ordinal resolution",
+      "v2/internal/bap/activity_global_definition.go:42"
+    ],
+    "ast_id": "sym_a16087601c82c78495326255"
+  },
+  "after_row": {
+    "id": "ENV.FIELD.GlobalActivityState.SpawnHash",
+    "source": "v2/internal/bap/global_activity_state.go",
+    "line": 121,
+    "type": "GlobalActivityState",
+    "field": "SpawnHash",
+    "go_type": "uint32",
+    "group": "ENV-G03",
+    "disposition": "visual-candidate",
+    "reason": "Use the established reference role instead of the unsupported spawn-specific interpretation. Frozen identity, visual-candidate disposition, lane and runtime not-run remain; no native visual grade is transferred.",
+    "encoding_units_null": "required definition hash u32",
+    "claim": "Independent hash operand at native S01+58 seeds the pending world-controller reference and is reported in normal C15 current/requested reference hashes. The server also echoes later Current.Hash. Current Go name ReferenceHash retains legacy JSON SpawnHash; native spawn-selection meaning remains unresolved.",
+    "experiment": "ENV-G03",
+    "runtime_status": "not-run",
+    "consumer_evidence": [
+      "infrastructure/reference-hash-name031/native-role031.json:exact S01+58 to pending/active reference+4 and normal C15 path",
+      "infrastructure/reference-hash-name031/result-proposal031.json:14-file mechanical recovery plus full S01/legacy JSON compatibility validation",
+      "notes/global-activity-state.md:current ReferenceHash role and unresolved spawn relation"
+    ],
+    "ast_id": "sym_a16087601c82c78495326255",
+    "prior_source_assessment_before_reference_hash031": {
+      "claim": "Authored activity/bubble selection and initial insertion/spawn; content-dependent world or objective behavior.",
+      "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+      "consumer_evidence": [
+        "notes/global-activity-state.md:104",
+        "native001d8470 validates count, accepts selector-1/0, rejects positive selectors",
+        "native00c3d6fc checkpoint ordinal resolution",
+        "v2/internal/bap/activity_global_definition.go:42"
+      ]
+    },
+    "current_symbol": "GlobalActivityState.ReferenceHash",
+    "current_field": "ReferenceHash",
+    "legacy_json_name": "SpawnHash",
+    "source_contract_reference_hash031": {
+      "review_id": "root-reference-hash-name031",
+      "root_scope_adjudication_line": 2560,
+      "review_status": "accepted-source-only",
+      "source_contract_status": "qualified_reference_hash_name",
+      "scope": "Native S01+58 seeds a separate hash in the initial pending world-controller reference, can become active, and is carried in normal C15 references. The server also echoes Current.Hash. This does not establish spawn-group selection.",
+      "evidence": "infrastructure/reference-hash-name031/result-proposal031.json",
+      "evidence_sha256": "817b1ce35904121be12e6473be2b462a5d9947b2d1da6ce602b8ba881863740e",
+      "limits": [
+        "Historical frozen case/source IDs and label retained, no recensus.",
+        "Legacy JSON SpawnHash, field type and wire bytes unchanged.",
+        "NativeN/lane held; retained Tower correspondence is observational, no new experiment.",
+        "InsertionPoint and config InitialSpawnHash unchanged; general C15 Ordinal/Index equivalence is not claimed.",
+        "Native spawn-selection relationship remains unresolved."
+      ],
+      "no_new_visual_acceptance": true
+    }
+  },
+  "no_other_file_written_by_integration": true
+}

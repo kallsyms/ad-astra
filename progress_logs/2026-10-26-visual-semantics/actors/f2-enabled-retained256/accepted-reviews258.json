@@ -1,0 +1,66 @@
+[
+  {
+    "review_id": "root-actors-f2-enabled007-cold-allocation",
+    "reviewer": "root",
+    "lane": "actors",
+    "case_ids": [
+      "actors::runtime.f2.enabled_cold_allocation"
+    ],
+    "status": "verified-causal",
+    "covered_source_ids": [
+      "sym_525a9aef529e3497cc5e9827"
+    ],
+    "acceptance_scope": "Eight source-authored fixed controllers received generation 1 and Enabled=false and remained unbound through four coupled samples. Changing only source 28 Enabled to true allocated one exact actor; it approached the qualified room and rendered as the lone firing Shank. The seven peers remained unbound.",
+    "source_coverage_limit": "Indirect allocation control on this fixed-Shank route, with rendered output independently observed. The observer was aimed after allocation, so the cold contrast is not a pure same-camera visibility test. Other generations, actor types and control enums remain outside this result.",
+    "evidence": [
+      "actors/f2-enabled-single.md",
+      "actors/f2-enabled-single-manifest.json",
+      "actors/f2-enabled-single-artifact-hashes.json",
+      "actors/f2-enabled-current-source-identity.json"
+    ],
+    "independent_review": [
+      "Verified407 downloaded original artifacts against the441-entry ledger, including all16PNG, all bracket records and original C06 joins. Verified closed trace SHAed6f249006068004a9b46439ee6ecccd1643bccd37754be1e042c104a01fd528.",
+      "Independently nativeELF decoded original S05 frame1314 complete45-bit source28 generation1/false and four14-bit sparse updates1341/1445/1470/1496: only Enabled true/false/true/false, generation omitted, no reset or sensed state.",
+      "Independently nativeELF decoded actual C06 frame1315: all8actor records acknowledge generation1. All44 frozen original C06 records match closed trace rows.",
+      "Checked all32 before/after eight-member sample brackets: baseline0bound, later only source28 with identical actor17f58007/owner20fb804e; seven peers unbound. Warm phases hold player view; cold baseline uses another aim.",
+      "Viewed originals A00,B01,C00,D00: empty baseline, then lone Shank visibly firing during enabled, disabled and restored phases. Cold aim change retained as an explicit limitation.",
+      "Verified1244-byte canonical ELF allocation-consumer span SHA c66f170a9617b2584cfb0bfd67084098964ff3720158f942d2ba47054511eb59; read generation copy and Enabled+6/actor-handle branches."
+    ],
+    "not_claimed": [
+      "Universal despawn/visibility/AI flag, all actor types, new generation, death or other command/route semantics.",
+      "Pure same-camera cold visibility contrast, earned progression or rewards."
+    ]
+  },
+  {
+    "review_id": "root-actors-f2-enabled007-warm-retention",
+    "reviewer": "root",
+    "lane": "actors",
+    "case_ids": [
+      "actors::runtime.f2.enabled_warm_retention_visible"
+    ],
+    "status": "verified-observational",
+    "covered_source_ids": [
+      "sym_525a9aef529e3497cc5e9827"
+    ],
+    "acceptance_scope": "After allocation, changing Enabled true \u2192 false \u2192 true at unchanged generation 1 retained the exact actor and entity owner 20fb804e. Four coupled samples per phase show the lone Shank remaining visible and firing. All seven peers remain unbound, and only Enabled changes in actual 14-bit sparse authority.",
+    "source_coverage_limit": "This rejects a general same-generation despawn, immediate visibility switch or firing-disable interpretation in this fixed-Shank context. It does not prove every actor/enum branch, a Generation effect, death, or a universal allocation-only flag. All originals, including frames with render artifacts, are retained.",
+    "evidence": [
+      "actors/f2-enabled-single.md",
+      "actors/f2-enabled-single-manifest.json",
+      "actors/f2-enabled-single-artifact-hashes.json",
+      "actors/f2-enabled-current-source-identity.json"
+    ],
+    "independent_review": [
+      "Verified407 downloaded original artifacts against the441-entry ledger, including all16PNG, all bracket records and original C06 joins. Verified closed trace SHAed6f249006068004a9b46439ee6ecccd1643bccd37754be1e042c104a01fd528.",
+      "Independently nativeELF decoded original S05 frame1314 complete45-bit source28 generation1/false and four14-bit sparse updates1341/1445/1470/1496: only Enabled true/false/true/false, generation omitted, no reset or sensed state.",
+      "Independently nativeELF decoded actual C06 frame1315: all8actor records acknowledge generation1. All44 frozen original C06 records match closed trace rows.",
+      "Checked all32 before/after eight-member sample brackets: baseline0bound, later only source28 with identical actor17f58007/owner20fb804e; seven peers unbound. Warm phases hold player view; cold baseline uses another aim.",
+      "Viewed originals A00,B01,C00,D00: empty baseline, then lone Shank visibly firing during enabled, disabled and restored phases. Cold aim change retained as an explicit limitation.",
+      "Verified1244-byte canonical ELF allocation-consumer span SHA c66f170a9617b2584cfb0bfd67084098964ff3720158f942d2ba47054511eb59; read generation copy and Enabled+6/actor-handle branches."
+    ],
+    "not_claimed": [
+      "Universal despawn/visibility/AI flag, all actor types, new generation, death or other command/route semantics.",
+      "Pure same-camera cold visibility contrast, earned progression or rewards."
+    ]
+  }
+]

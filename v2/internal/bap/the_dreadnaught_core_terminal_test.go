@@ -187,9 +187,25 @@ func TestTheDreadnaughtNormalInputCorrelatesActualTerminalThenRemoval(t *testing
 				t.Fatal("serving core lifetime was not committed")
 			}
 			adapter.Project = func(context.Context, *activityInstance, game.Command, map[string]any) error { return nil }
+			rejectedWrongScene := false
 			input := func(role string) {
 				t.Helper()
-				if err := adapter.Input(ctx, activity, session, requests[role]); err != nil {
+				request := requests[role]
+				request.ServiceToken = join.ServiceToken
+				if request.Kind == SAKind06 {
+					// Preserve the independent native schema/values, framing them
+					// under this fixture's admitted current load epoch and lease.
+					request.Body = append([]byte(nil), request.Body...)
+					writeMSBUintBits(request.Body, 0, 10, uint64(session.restorationWire().sensorEpoch)<<1)
+					if _, err := session.destinationCoreSensorFeedback(request); err != nil {
+						if scenario == "foreign scene" && role == "removal" && err.Error() == "destination observation outside current authored resource scope" {
+							rejectedWrongScene = true
+							return // Rejected ingress must never reach the adapter.
+						}
+						t.Fatal(role, "owned whole-packet ingress", err)
+					}
+				}
+				if err := adapter.Input(ctx, activity, session, request); err != nil {
 					t.Fatal(role, err)
 				}
 			}
@@ -275,6 +291,9 @@ func TestTheDreadnaughtNormalInputCorrelatesActualTerminalThenRemoval(t *testing
 				}
 			}
 			input("removal")
+			if scenario == "foreign scene" && !rejectedWrongScene {
+				t.Fatal("foreign Cores removal bypassed ordinary resource-scope admission")
+			}
 			got := theDreadnaughtCoreFlag(trial.runtime.Snapshot().State, "coreDead", "passage")
 			if got != (scenario == "actual ordered inputs" || scenario == "neutral player packetization") {
 				t.Fatal("terminal/removal scope differs", scenario, trial.runtime.Snapshot().State)

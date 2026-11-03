@@ -1,0 +1,106 @@
+{
+  "started": 1793411684.476706,
+  "owner": "environment isolated234/RPCN3",
+  "no_other_namespace_controls": true,
+  "entry": {
+    "command": [
+      "docker",
+      "exec",
+      "-e",
+      "XDG_CONFIG_HOME=/run/client",
+      "-e",
+      "DISPLAY=:99",
+      "d1-visual-semantics-environment-cold013-client-ownerteam002-closed",
+      "python3",
+      "/run/evidence/object-timer006/setup/object-timer-entry010.py",
+      "run"
+    ],
+    "started": 1793411684.4767106,
+    "ended": 1793411714.8591733,
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/run/evidence/object-timer006/setup/object-timer-entry010.py\", line 170, in <module>\n    preflight() if args.mode == \"preflight\" else run()\n  File \"/run/evidence/object-timer006/setup/object-timer-entry010.py\", line 110, in run\n    checked(command, \"known-upper-platform-command\")\n  File \"/run/evidence/object-timer006/setup/object-timer-entry010.py\", line 45, in checked\n    raise RuntimeError(\"owned setup command refused: \" + label)\nRuntimeError: owned setup command refused: known-upper-platform-command\n"
+  },
+  "native-stop": {
+    "command": [
+      "docker",
+      "exec",
+      "-e",
+      "XDG_CONFIG_HOME=/run/client",
+      "d1-visual-semantics-environment-cold013-client-ownerteam002-closed",
+      "python3",
+      "/run/tools/rpcs3ctl.py",
+      "stop"
+    ],
+    "started": 1793411714.864683,
+    "ended": 1793411715.1582825,
+    "exit_code": 0,
+    "stdout": "stopped RPCS3 pids=[56]\n",
+    "stderr": ""
+  },
+  "native-status": {
+    "command": [
+      "docker",
+      "exec",
+      "-e",
+      "XDG_CONFIG_HOME=/run/client",
+      "d1-visual-semantics-environment-cold013-client-ownerteam002-closed",
+      "python3",
+      "/run/tools/rpcs3ctl.py",
+      "status"
+    ],
+    "started": 1793411715.1596658,
+    "ended": 1793411715.3360753,
+    "exit_code": 0,
+    "stdout": "{\n  \"ipc_socket\": \"/tmp/rpcs3.sock\",\n  \"pine_error\": \"RPCS3 is not running.\",\n  \"processes\": [],\n  \"tracked_pid\": null\n}\n",
+    "stderr": ""
+  },
+  "server-stop": {
+    "command": [
+      "docker",
+      "stop",
+      "-t",
+      "10",
+      "d1-visual-semantics-environment-cold013-server"
+    ],
+    "started": 1793411715.3382003,
+    "ended": 1793411715.5658472,
+    "exit_code": 0,
+    "stdout": "d1-visual-semantics-environment-cold013-server\n",
+    "stderr": ""
+  },
+  "client-stop": {
+    "command": [
+      "docker",
+      "stop",
+      "-t",
+      "5",
+      "d1-visual-semantics-environment-cold013-client-ownerteam002-closed"
+    ],
+    "started": 1793411715.56722,
+    "ended": 1793411720.7352376,
+    "exit_code": 0,
+    "stdout": "d1-visual-semantics-environment-cold013-client-ownerteam002-closed\n",
+    "stderr": ""
+  },
+  "stopped": {
+    "d1-visual-semantics-environment-cold013-client-ownerteam002-closed": {
+      "status": "exited",
+      "pid": 0,
+      "running": false
+    },
+    "d1-visual-semantics-environment-cold013-server": {
+      "status": "exited",
+      "pid": 0,
+      "running": false
+    }
+  },
+  "config_restored": true,
+  "prepare_restored": true,
+  "rpcn_held": true,
+  "launchers_absent": true,
+  "source_380c_held": true,
+  "db_integrity": "ok",
+  "db_fk_errors": 0,
+  "ended": 1793411721.0572667
+}

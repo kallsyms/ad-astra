@@ -1,0 +1,39 @@
+=== RUN   TestPatrolReference303ActualSelectCharacterAndOwnBootstrapStable
+--- PASS: TestPatrolReference303ActualSelectCharacterAndOwnBootstrapStable (2.85s)
+=== RUN   TestPatrolReference303ActualAdmissionWholeWriterAndRestore
+2026/11/03 00:40:01 INFO mission instance created instance_id=cosmodrome-patrol-3b50ad649e2ec3e6e3458a1be340c29f owner=pair-leader/pair-leader:generated-destination:titan-light8
+    visual_patrol_reference_test.go:40: requested activity/checkpoint does not match selection
+--- FAIL: TestPatrolReference303ActualAdmissionWholeWriterAndRestore (3.37s)
+=== RUN   TestPatrolReference303RefusalsDoNotPublish
+=== RUN   TestPatrolReference303RefusalsDoNotPublish/uncertain
+2026/11/03 00:40:03 INFO mission instance created instance_id=cosmodrome-patrol-b50b134be2a6adbf352701dbb700ea83 owner=pair-leader/pair-leader:generated-destination:titan-light8
+    visual_patrol_reference_test.go:108: requested activity/checkpoint does not match selection
+=== RUN   TestPatrolReference303RefusalsDoNotPublish/expired
+2026/11/03 00:40:05 INFO mission instance created instance_id=cosmodrome-patrol-f57973a35a2cd973bf68c8eb0aaab5c6 owner=pair-leader/pair-leader:generated-destination:titan-light8
+    visual_patrol_reference_test.go:108: requested activity/checkpoint does not match selection
+=== RUN   TestPatrolReference303RefusalsDoNotPublish/changed-generation
+2026/11/03 00:40:07 INFO mission instance created instance_id=cosmodrome-patrol-8802e7d3c36a18c2a178a00f367d0a83 owner=pair-leader/pair-leader:generated-destination:titan-light8
+    visual_patrol_reference_test.go:108: requested activity/checkpoint does not match selection
+=== RUN   TestPatrolReference303RefusalsDoNotPublish/changed-filter
+2026/11/03 00:40:09 INFO mission instance created instance_id=cosmodrome-patrol-0b4a117c194085b9bf5be604339e10b0 owner=pair-leader/pair-leader:generated-destination:titan-light8
+    visual_patrol_reference_test.go:108: requested activity/checkpoint does not match selection
+=== RUN   TestPatrolReference303RefusalsDoNotPublish/foreign-host
+2026/11/03 00:40:10 INFO mission instance created instance_id=cosmodrome-patrol-ff171b1e6d5e8ceae2c616e3b5e8e932 owner=pair-leader/pair-leader:generated-destination:titan-light8
+    visual_patrol_reference_test.go:108: requested activity/checkpoint does not match selection
+=== RUN   TestPatrolReference303RefusalsDoNotPublish/wrong-field
+2026/11/03 00:40:12 INFO mission instance created instance_id=cosmodrome-patrol-a93b2f66f1e5222b5d1abff1c11013c4 owner=pair-leader/pair-leader:generated-destination:titan-light8
+    visual_patrol_reference_test.go:108: requested activity/checkpoint does not match selection
+=== RUN   TestPatrolReference303RefusalsDoNotPublish/invalid-value
+2026/11/03 00:40:14 INFO mission instance created instance_id=cosmodrome-patrol-7d09531a559f82a6c9f055fff07dc5b2 owner=pair-leader/pair-leader:generated-destination:titan-light8
+    visual_patrol_reference_test.go:108: requested activity/checkpoint does not match selection
+--- FAIL: TestPatrolReference303RefusalsDoNotPublish (12.67s)
+    --- FAIL: TestPatrolReference303RefusalsDoNotPublish/uncertain (1.74s)
+    --- FAIL: TestPatrolReference303RefusalsDoNotPublish/expired (2.50s)
+    --- FAIL: TestPatrolReference303RefusalsDoNotPublish/changed-generation (1.51s)
+    --- FAIL: TestPatrolReference303RefusalsDoNotPublish/changed-filter (1.66s)
+    --- FAIL: TestPatrolReference303RefusalsDoNotPublish/foreign-host (1.51s)
+    --- FAIL: TestPatrolReference303RefusalsDoNotPublish/wrong-field (1.75s)
+    --- FAIL: TestPatrolReference303RefusalsDoNotPublish/invalid-value (2.00s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	19.350s
+FAIL

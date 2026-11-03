@@ -1,0 +1,23 @@
+func TestDreadPolicy086ColdVariantsKeepCapabilityAndHeldPolicy(t *testing.T) {
+	baseline := game.DreadPatrolDefinition()
+	baseline.ActivityHash = dreadPatrolSelection.ActivityHash
+	base, err := game.OpenDefinition(t.Context(), "policy-baseline", earnedDreadPatrolOwner, baseline, nil)
+	if err != nil { t.Fatal(err) }
+	for _, name := range []string{"baseline", "normal60", "decay0", "target20"} {
+		t.Run(name, func(t *testing.T) {
+			definition, err := dreadPolicy086DefinitionFor(name)
+			if err != nil { t.Fatal(err) }
+			if !reflect.DeepEqual(definition.Commands, baseline.Commands) || definition.Activity != baseline.Activity {
+				t.Fatal("policy variant changed command capabilities or activity")
+			}
+			definition.ActivityHash = dreadPatrolSelection.ActivityHash
+			run, err := game.OpenDefinition(t.Context(), "policy-"+name, earnedDreadPatrolOwner, definition, nil)
+			if err != nil { t.Fatal(err) }
+			if run.Snapshot().DefinitionHash != base.Snapshot().DefinitionHash { t.Fatal("policy changed definition capability identity") }
+			if name == "baseline" && definition.Source != baseline.Source { t.Fatal("baseline source changed") }
+			if name != "baseline" && run.Snapshot().ScriptHash == base.Snapshot().ScriptHash { t.Fatal("treatment source did not change") }
+			if !strings.Contains(definition.Source, "goldCharge:25") { t.Fatal("held gold policy changed") }
+		})
+	}
+	if _, err := dreadPolicy086DefinitionFor("gold50"); err == nil { t.Fatal("accepted an unqualified gold leg") }
+}

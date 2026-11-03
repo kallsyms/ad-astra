@@ -1,0 +1,192 @@
+{
+  "format_version": 1,
+  "id": "player-monitor-readiness046",
+  "status": "runnable_bounded_read_only_helper_and_normal_paired_recipe_ready_no_runtime_result",
+  "scope": "Only offline implementation/controls and immutable file-image verification. No actor inventory/source/ledger/grade or runtime mutation, no Go build, no new case.",
+  "exact_held_cases": [
+    {
+      "case_id": "actors::go.bap.PlayerMonitorState.Filter",
+      "source_id": "sym_41a1cdbfd0dc13e3d8abc22d",
+      "inventory_location": "actors/inventory.json#/fields/165",
+      "object_sha256": "b31a1aad883b31080052a0e3457f8f4c9c9f79045c69c5acc6ab607d203c6f77",
+      "status": "not_run_current_task",
+      "classification": "lane"
+    },
+    {
+      "case_id": "actors::go.bap.PlayerMonitorSense.AnyMatched",
+      "source_id": "sym_58515ad6765a822bd2bbad12",
+      "inventory_location": "actors/inventory.json#/fields/167",
+      "object_sha256": "cdfc8d6b11ff8194edb77888604ba3285fba9a4b617c9f26bf1e4462e16ad74f",
+      "status": "not_run_current_task",
+      "classification": "lane"
+    },
+    {
+      "case_id": "actors::go.bap.PlayerMonitorSense.AllMatched",
+      "source_id": "sym_72e9a20b40180dc6d3987e5e",
+      "inventory_location": "actors/inventory.json#/fields/168",
+      "object_sha256": "94d28c7bc09fb1786e50be0a93b74a3cfee40c051c9b5e8227aa098c80f05165",
+      "status": "not_run_current_task",
+      "classification": "lane"
+    }
+  ],
+  "implementation": {
+    "entry": "read_monitor046.py; real CLI with exact PID/start, own/other CharacterKeys, signed image/hash and exclusive output. --expect holds baseline identities and masks across samples.",
+    "guards": "Existing custom-build UUID, process/start/PINEpeer and standard player/current ownership; exact loaded code, registered source descriptors and compact full resource tokens; full engine generation/retirement after final dynamic reads; coherent bounded contacts and masks.",
+    "mask_model": "Source F4:41 contact/entity/interface path \u2192native player+4c; Filter PlayerInclude0 \u2192registered active players+44; actual context Q/R restriction uses exact opaque64 equality. Two chosen participants must independently cover the actual two-bit effective selection. No local/remote0/1 assumption.",
+    "interface_mode": "147340\u21921fc408 passes activation mode0. The reader does not apply the other mode\u2019s activation-bit filter; an explicit CPU control covers this distinction.",
+    "coherence": "Dynamic contact/list/backing/flags and standard same-owner pose races discard the whole sample with bounded retry. Full identity failures remain fatal, including when a later context read is unsettled. Exact failure tuples and last bounded reads are retained.",
+    "budgets": {
+      "max_scalar_requests_per_sample": 8192,
+      "read_seconds": 5,
+      "retry_window_seconds": 8,
+      "max_attempts": 3,
+      "max_component_nodes": 64,
+      "max_contacts": 64,
+      "max_expanded_entities": 256,
+      "max_link_edges": 8
+    },
+    "fixture_read_count_with_complete_code_guard": 3770,
+    "cached_sense_limit": "Predicted masks and cached sense words are not an actual fresh whole-wire C06 result or a native/visual grade."
+  },
+  "validation": {
+    "command": "python3 -m unittest -v test_monitor046.py",
+    "top_level_tests": 36,
+    "result": "PASS",
+    "controls": [
+      "Complete CLI argument\u2192scope\u2192reader with changed expected CharacterKey and PID, not a decoder-only check; unqualified baseline rejected before client creation.",
+      "Five partial/full/restoration states with persistent identity anchors and reversed Source4c/Filter44 bit assignments, plus inactive-owner Source lookup distinct from active Filter iterator.",
+      "Q0 restriction/exclusion, nonzero/absent context, foreign generations/metadata, late source replacement and retirement, wrong source family, unsupported context/mode, callback/image mismatch.",
+      "Native mode0 interface query ignores other-mode activation mask; linear hash probing; graph/cap/read-budget refusals.",
+      "Contact backing relocation discards then qualifies a fresh coherent read without rebinding full identities; late remote replacement after final dynamic tail is caught; a later coherence refusal cannot downgrade that fatal error."
+    ],
+    "python_compile": "PASS for reader/tests; checker executed successfully on3950 immutable file.",
+    "immutable_target_image": {
+      "status": "PASS",
+      "host": "a3950x",
+      "sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+      "windows": 24,
+      "native_bytes": 6436,
+      "guest_reads": 0,
+      "profile_reads": 0,
+      "controls": 0,
+      "method": "Standalone check_image046.py executed against the exact shared signed ELF, using shared mapper and unique PT_LOAD; temporary source-only directory removed after check."
+    },
+    "readonly_audit": {
+      "direct_client_methods": [
+        "query_string",
+        "read",
+        "status"
+      ],
+      "guest_write_or_input_or_private_HTTP_API": false
+    },
+    "limits": "All memory fixtures are synthetic/source-modeled CPU controls. File-image verification is not execution of the reader on a live guest. No live virtual getter, pair membership, source contact, whole actual C06 or UI is qualified here."
+  },
+  "runtime_preparation": {
+    "recipe": "trial-recipe046.json; measured1602 floor/ordinary approach, normal visible Ghost/contact and outside\u2192one\u2192both\u2192one\u2192outside; no private latch/reset/publisher inheritance.",
+    "normal_server": "No private request/dispatcher or old-IP allowlist exists in this reader. Use a root-qualified pure normal server with private new paired DB/config/trace roots.",
+    "required_actual_deployment_preflight": "After explicit pair handoff, freeze actual new addresses/profile routing/account bindings and the exact normal server argv/source/binary. Exercise both actual C01f8/selected/self/bootstrap paths against that DB and verify actual signed/explicit identity ownership before boot. This actual chosen deployment is not yet staged or claimed tested by the CPU fixtures.",
+    "db_copy_rule": "Use SQLite backup API/explicit close, preserve donors and full baseline audit; no main-file-only copy while WAL may contain committed state.",
+    "assists": "Existing bounded player vitality100x/maximum120s refresh only if needed, separately disclosed/journaled/restored; no Source/contact/progress/timer/Monitor writes.",
+    "lease": "None. Candidate142 retains3950 row1 until explicit clean release; root tentatively assigns later rows1/2. Old row2 closed436c is clone-only. Current495 is not extended.",
+    "consumer_limit": "Moon Any normal server presence and parallel GuardiansLinked context are distinct. Independent All gameplay/widget effect remains a separate consumer; a report-role proposal alone cannot inherit that grade."
+  },
+  "remaining_dynamic_limits": [
+    "Actual context service callback must match the frozen image and one supported simple pure pointer getter form. Alternate Source conversion or unknown callback/type/traversal refuses with exact tuple; no global unused/invalid conclusion.",
+    "Normal pair Moon admission and two native participant bits after actual Q/R must be observed; no copied remote addresses or roster-only proof.",
+    "Ordinary same-placement grounded Source, fresh coherent contact states and full actual feedback/UI still require the future paired trial; no completion or reward is requested.",
+    "Meaningful independent All gameplay/UI consumer is not established by the parallel Warsat caption."
+  ],
+  "elf_provenance": {
+    "canonical_source_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "canonical_patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "signed_target_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "signed_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json"
+  },
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/player-monitor-plan045/read_monitor046.py",
+      "sha256": "e3d6c6bad2a10c48622485c91372fcf1301fbab157210ac5ef3f90a43dd58605",
+      "bytes": 40858,
+      "role": "Frozen runnable reader; no private serving API."
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/player-monitor-plan045/check_image046.py",
+      "sha256": "0053ab98e667e61398dc6bd143dd8b8b7532ef33733447877833287259d8fb19",
+      "bytes": 2786,
+      "role": "Standalone immutable image checker, executed with actual target path/arguments."
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/player-monitor-plan045/test_monitor046.py",
+      "sha256": "68b9eb75586c0267cac31b3c2b74cdd07c5e66542e1b72107149e143fe979d0a",
+      "bytes": 30380,
+      "role": "Complete reader/CLI/source-modeled negative controls."
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/player-monitor-plan045/native-source046.json",
+      "sha256": "1da1133100c29e14b22a25b8955c91eb26e084fd45d4ce449f161daf978fe1f9",
+      "bytes": 22016,
+      "role": "24 unique-mapped native source ranges6436B and exact F4 descriptor."
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/player-monitor-plan045/validation046.log",
+      "sha256": "d900832f39faa277dc5d587e202dc395d6abb7fd912cf5d8ae5ed9cbb6400532",
+      "bytes": 5377,
+      "role": "Final36 top-level tests PASS."
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/player-monitor-plan045/image-control046-release.json",
+      "sha256": "7202c93d541ee0719577b8cae88ff0ced259c84a29af44fb80697df0bbc1da61",
+      "bytes": 5461,
+      "role": "Exact final checker/reader hash bridge to actual3950 signed file."
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/player-monitor-plan045/README046.md",
+      "sha256": "531a9a4318cf314c8da2ec881ba5638b9eb33b1b1401aee77d8dcd23aa6a676f",
+      "bytes": 7090,
+      "role": "Invocation, retry/fatal distinctions, scope and normal entry usage."
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/player-monitor-plan045/trial-recipe046.json",
+      "sha256": "ea4f3547cb939f7dbb2321d2a107006e6d659b84e784da342a4c96009b96aab4",
+      "bytes": 11763,
+      "role": "Normal paired Moon preparation and consumer limits."
+    },
+    {
+      "path": "tools/rpcs3_assist_probe.py",
+      "sha256": "1e271d4ba1dc762c337cee7c0aeb208f01b8383c48f4f2cc34dd58e553fec0a8",
+      "bytes": 10285,
+      "role": "Existing read-only process/player lifetime guards and qualified same-owner read-race class."
+    },
+    {
+      "path": "tools/rpcs3_transition_state.py",
+      "sha256": "b7ec564fdffc6f42771fd9e4f9a01c7cdf8dfb8457820c55888149ea698701e5",
+      "bytes": 4650,
+      "role": "Existing PINE-peer guard."
+    },
+    {
+      "path": "tools/rpcs3_memory.py",
+      "sha256": "c10c356a21d5b086e439c8d338287f7fbba8402eb408d79422e86edb968301a5",
+      "bytes": 41052,
+      "role": "Existing player/camera/transform guards used by player_snapshot."
+    },
+    {
+      "path": "tools/rpcs3ctl.py",
+      "sha256": "f499d12e0c61f4c8ec7a32bd8675c7aede54d446bc8893ca6ff9b446cdb9cae2",
+      "bytes": 112532,
+      "role": "Standard custom PINE/control surface; reader calls only read/query/status."
+    },
+    {
+      "path": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+      "sha256": "c9f38cd65980787eb9750f7f1c425e5d60ca4d72c548e4084fd482f3fbe2aa39",
+      "bytes": 788,
+      "role": "Canonical CA-only source provenance."
+    },
+    {
+      "path": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+      "sha256": "93396c5e58ed0dfe550ab86dae931aecbed487e4fa60963200cae88e789ee3a6",
+      "bytes": 1516,
+      "role": "Exact target signed-image provenance."
+    }
+  ],
+  "history_preserved": "plan045/native-source045 and earlier image controls retain their original hashes/limits. image-control046-release is the exact final runnable package bridge. No old result is relabeled as a pass."
+}

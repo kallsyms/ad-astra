@@ -1,0 +1,176 @@
+{
+  "id": "infrastructure.checkpoint252_final_validation001",
+  "created_utc": "2026-10-31T04:10:44.218361+00:00",
+  "checkpoint": {
+    "path": "infrastructure/checkpoint-refresh-252.json",
+    "bytes": 25645,
+    "sha256": "6fb0c5239d566321d26e3ec3f3bf4388dec3120486cb856c4bc40ab77141828a"
+  },
+  "status": "passed",
+  "git_diff_check": {
+    "command": "git diff --check",
+    "exit_code": 0,
+    "completed_after_pointer_and_document_writes": true
+  },
+  "untracked_generated_metadata_whitespace_checked": true,
+  "existing_regressions": {
+    "command": "python3 -m unittest tools.tests.test_merge_visual_semantics_inventory",
+    "tests": 34,
+    "passed": true
+  },
+  "builders": {
+    "existing_four": true,
+    "all_exit_zero": true,
+    "runs_each": 1
+  },
+  "source_inputs_verified": {
+    "master": 61,
+    "owner_readers": 5,
+    "total": 66,
+    "additional_F39_source_only_planning_receipts": 2
+  },
+  "zero_integrity_and_link_warnings": {
+    "definition_gaps": 0,
+    "unresolved_case_links": 0,
+    "unlinked_results": 0,
+    "open_handoffs": 0,
+    "ownership_cycles": 0,
+    "review_conflicts": 0,
+    "warnings": 0,
+    "unresolved_consumer_joins": 0
+  },
+  "all_status_warnings_zero": true,
+  "same_scoped338_IDs_and281_planning_IDs": true,
+  "all_other_scoped_source_and_planning_rows_unchanged": true,
+  "all_other_master_case_rows_unchanged": true,
+  "frozen8599_census_and6_postfrozen_occurrences_separate": true,
+  "immutable251_and_all_prior_hashes_unchanged": true,
+  "prior_immutable_hashes_checked": 47,
+  "root192_210_prior245_and_all_other_negative_positive_scopes_preserved": true,
+  "only_changed_canonical_case_status": [
+    [
+      "presentation::JoinPolicy.Privacy",
+      "not-run",
+      "verified-causal"
+    ]
+  ],
+  "all8_Privacy_enum_rows_unchanged_not_run": true,
+  "Privacy252_scope_limits": {
+    "source_id": "sym_27a7e6f6b709999c3d3905df",
+    "canonical_field_only": true,
+    "bounded_oneway1_to0": true,
+    "reversal_recorded": false,
+    "exact_enabled_image_clock": false,
+    "native_friendship_denial_object_sample": false,
+    "enum_or_companion_alias_promotion": false
+  },
+  "current_ownership": {
+    "source": "Explicit root/owner handoffs; no host polling",
+    "all_prior_owned_runtime_closed": true,
+    "only_offline_assignment": [
+      {
+        "owner": "presentation",
+        "worker": "visual_presentation_resume",
+        "task": "F39 offline append-only explicit-start fixture planning; source-only bridge, default7 queue-clear only",
+        "mode": "offline planning only; source-only, no new positive result",
+        "runtime_assignment": false
+      }
+    ],
+    "equipment_Privacy_complete": true,
+    "new_runtime_Go_or_host_actions": false
+  },
+  "F39_source_only": {
+    "inputs": [
+      {
+        "path": "presentation/P13-f39-source002/native-command-proof002.json",
+        "bytes": 14126,
+        "sha256": "39086da1807c26bb5151054743e6ec8249fb207e7a281002418a14397edb2bd8"
+      },
+      {
+        "path": "presentation/P13-f39-source002/authored-sequence002.json",
+        "bytes": 6963,
+        "sha256": "71c50980af46674b77ba75412d771a72a4b7ef035f9eeec8c8ee079d11d489b1"
+      }
+    ],
+    "current_default7_queue_clear_only": true,
+    "explicit_start_fixture_planning_only": true,
+    "new_positive": false,
+    "master_case_status": "not-run"
+  },
+  "counts": {
+    "root": {
+      "verified-causal": 140,
+      "verified-observational": 83,
+      "inconclusive": 29
+    },
+    "scoped_positive_IDs": 87,
+    "causal_IDs": 43,
+    "observational_only_IDs": 44,
+    "without_positive_IDs": 251,
+    "pending_eligible_cases": 567,
+    "planning_groups": 356
+  },
+  "handoff_changes": {
+    "resume-handoff-current.json": {
+      "changed_keys": [
+        "accepted_checkpoint",
+        "accepted_new_results",
+        "active",
+        "authoritative_checkpoint",
+        "current_offline_assignments",
+        "current_readiness_addendum",
+        "final_validation",
+        "limits",
+        "mutable_coordination_updated_utc",
+        "next_distinct_visible_checks",
+        "resource_coordination",
+        "resume_handoff_versioned",
+        "reviews_since_master240",
+        "root_result_reviews"
+      ],
+      "unrelated_top_level_keys_preserved": [
+        "canonical_protections",
+        "git",
+        "id",
+        "new_tooling",
+        "restart_recovery",
+        "root241_pending_master_refresh",
+        "updated_utc"
+      ],
+      "before_sha256": "4f922edd0b2ba0400d3e39fc545a096d2b20fee02e3519578663008e0d3b34ea",
+      "after_sha256_before_final_validation_pointer": "8eff6d92b2aadff884b5f0ec911c46ed9752bc21a95068721e21f558ab7369f4"
+    },
+    "infrastructure/resume-handoff-current.json": {
+      "changed_keys": [
+        "accepted_checkpoint",
+        "accepted_new_results",
+        "active",
+        "authoritative_checkpoint",
+        "completed_stopped",
+        "completed_stopped_scope",
+        "current_offline_assignments",
+        "current_readiness_addendum",
+        "final_validation",
+        "limits",
+        "live_coordination_override",
+        "mutable_coordination_updated_utc",
+        "next_distinct_visible_checks",
+        "pending_source_ids",
+        "resource_coordination",
+        "resume_handoff_versioned",
+        "root_result_reviews",
+        "runtime_closed_lanes"
+      ],
+      "unrelated_top_level_keys_preserved": [
+        "canonical_protections",
+        "git",
+        "id",
+        "updated_utc"
+      ],
+      "before_sha256": "520996247c5d25ec0c9edc6ed00bcdf4e9b73a277eda5255ca0d3efaf4822ae3",
+      "after_sha256_before_final_validation_pointer": "d6ee02c94ca6e95adff03c1d8c75444bd4c28939811e96d65d3c48d2b094c5df"
+    }
+  },
+  "metadata_only_no_Go_fullsuite_emulator_or_media_rehash": true,
+  "no_further_master_until_new_accepted_result": true
+}

@@ -1,0 +1,60 @@
+{
+  "created_utc": "2026-10-28T17:50:07.846673+00:00",
+  "status": "Focused regression and race checks passed; one exact production-fix binary built. No runtime deployed at receipt creation.",
+  "source_baseline": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "baseline_files": 3489,
+  "baseline_manifest_sha256": "a6c52112a6d1f97cce767adb287ec0b5f8e60fb0ca2d3f8be9867149290f3985",
+  "test_source": "a7950x equipment/departure-claim-test-source",
+  "delta_sha256": "8c7bf268189a7e0b5ce4c6ce1ed6646e73e1125976d831ba70493dbfe207c857",
+  "changed_files": {
+    "v2/internal/bap/entity_authority.go": "bc382aa4ab1494ccee201e5b96a5736fcb5ddcbc2807770a37bb74f429223a46",
+    "v2/internal/bap/selected_account_leave.go": "bc41072dada32640d2882d64c75d128f91645308774159cfb1be8ea25906d4c7",
+    "v2/internal/bap/selected_account_departure_ack.go": "4bdfd5aef3cc2cc8c13a34897ddcfb674f6eafc33e2b804e395e1dd5f23d51ea",
+    "v2/internal/bap/selected_account_departure_claim_purge_test.go": "8b6c508853b245822fdaaf76caa65712bfda31ed164ae3d4e0795cc04acdee03",
+    "v2/internal/bap/testdata/tower-post-leave-claim-purge.json": "db963c385b4ec8815ba248efa166c2a949d0ceb51a3ba790bcc90d153e07c67e"
+  },
+  "external_test_fixtures": {
+    "testdata/research/ps3/analysis/20261009-checkpoint-release/will-auxiliary-retained-recipient.json": {
+      "sha256": "1677d249b995aa0c6b48ae7703b7f76af2ea4cf517c701a925ebaa38c0ec2c4d",
+      "bytes": 183520
+    },
+    "testdata/research/rpcs3/analysis/20261009-earth-native-recovery/ordinary-preload-boundary.json": {
+      "sha256": "6efba50a427b5cf912b2f4d241e76186716449750ba73e914e54bba0def765e8",
+      "bytes": 9136
+    },
+    "captures/rpcs3/analysis/20261016-fireteam-launch-order/candidate10-bare-auxiliary-request-order.json": {
+      "sha256": "3a5d9d5f17413e15d3827f8c239fa5fa00e20fcf5ec1658ceb882c65eaf8a0dd",
+      "bytes": 8432
+    },
+    "captures/rpcs3/analysis/20261016-fireteam-launch-order/native-request-order.json": {
+      "sha256": "b61e458b01caf098f36436eff33bfd65dd7ae0d7ce0f047ab5d00ed86ea5fea6",
+      "bytes": 10125
+    }
+  },
+  "tests": {
+    "departure-claim-tests004.jsonl": {
+      "sha256": "68ee08c08a829483576e088a50195549fe45f60b54faadcec19b05bddf1871a1",
+      "package_seconds": 7.442,
+      "top_level_tests": 41,
+      "subtests": 171
+    },
+    "departure-claim-race001.jsonl": {
+      "sha256": "7783f36502bcfc30760f6d9d85b23527f3f047d8b8aba4a6599944812571cdc4",
+      "package_seconds": 1.8239999999999998,
+      "top_level_tests": 5,
+      "subtests": 10
+    }
+  },
+  "commands": [
+    "GOTOOLCHAIN=go1.26.3 GOMAXPROCS=2 go test -p 2 ./v2/internal/bap -run ^Test(Departed|Leave|EntityAuthority|CompoundWithdrawal) -count=1 -timeout=180s -json",
+    "GOTOOLCHAIN=go1.26.3 GOMAXPROCS=2 go test -race -p 2 ./v2/internal/bap -run ^TestDepartedClaimPurge -count=1 -timeout=180s -json",
+    "GOTOOLCHAIN=go1.26.3 GOMAXPROCS=2 go build -p 2 -o equipment/bin/d1-v2-server-departure-claim001 ./v2/cmd/d1-v2-server"
+  ],
+  "binary_sha256": "bc983239e6d90cc9cfc3d801cd852562bce58576eacbcf1674e2c0abb62f2076",
+  "earlier_failures": "The first new test run lacked an admitted service lease in its fixture; the setup was corrected to issue the real lease. Broader runs stopped on four missing existing external JSON fixtures, copied exactly without production changes. Broader failed logs 001/002/003 are retained; the initial fixture-context error was reported in tool output and is documented here. set -eu prevented race/build after all failed checks.",
+  "scope": "Only successful own-source whole-written claim receipts allow silent matching retired purges. Existing Results behavior and active authority unchanged. No production test flag, generic endpoint or quest replay.",
+  "receipt_correction": {
+    "prior_sha256": "b157def13c54ba0ebb83df641ee33c1ec89dd9e237affac1b426c7866aeeece5",
+    "reason": "Clarify which failed logs are durable files; no code, checks or result change."
+  }
+}

@@ -1,0 +1,389 @@
+--- baseline/dump_contact_trace025.py
++++ proposal/dump_contact_trace027.py
+@@ -1,40 +1,90 @@
+ #!/usr/bin/env python3
+-"""Guard one existing dump-only RSP invocation; no tracing/debugger framework."""
++"""Guard the existing dump-only tool for one disclosed interpreter diagnostic."""
+ 
+ import argparse
++import contextlib
+ import hashlib
++import importlib.util
+ import json
+ import os
+ from pathlib import Path
+-import subprocess
++import re
++import signal
+ import sys
+ import time
+ 
+-TOOL_SHA256 = "e24d9befb930b51060e198234978ecdbb882b175d395416feabadfe9d04bc3a9"
+-RUNTIME_SHA256 = "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a"
+-UUID = "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+-
+-
+-def listener_inode(pid):
+-    # Linux procfs TCP tables expose listeners for this container namespace.
+-    rows = []
+-    for line in Path(f"/proc/{pid}/net/tcp").read_text().splitlines()[1:]:
+-        fields = line.split()
+-        if fields[1] == "0100007F:0929" and fields[3] == "0A":
+-            rows.append(fields[9])
+-    if len(rows) != 1:
+-        raise RuntimeError("unique loopback2345 listener required")
+-    owned = set()
+-    for fd in Path(f"/proc/{pid}/fd").iterdir():
+-        try:
+-            target = os.readlink(fd)
+-        except FileNotFoundError:
+-            continue
+-        if target.startswith("socket:["):
+-            owned.add(target[8:-1])
+-    if rows[0] not in owned:
+-        raise RuntimeError("RSP listener is not owned by qualified RPCS3")
+-    return rows[0]
++from dump_contact_trace025 import TOOL_SHA256, RUNTIME_SHA256, UUID, listener_inode
++
++CONTROL_PC = 0x000F7CF8
++PCS = {CONTROL_PC, 0x0088ADA4, 0x00F5A700}
++ENV_PCS = "000f7cf8,0088ada4,00f5a700"
++CONTROL_START = 0x000F7CE8
++# Matching pristine/boot instructions from the documented recurring control PC.
++CONTROL_WORDS = [0x38800000, 0x4BFF93AD, 0x88630012, 0x546307FE, 0x2C030000,
++                 0x4182000C, 0x3BE00000, 0x4800000C, 0x30610070, 0x4BFEF41D]
++
++
++def arm_successes(log):
++    return {int(value, 16) for value in re.findall(
++        r"D1 prearmed tracepoint 0x([0-9a-fA-F]{8})\.", log)}
++
++
++def qualified_counts(log):
++    replies = [line.split(" -> ", 1)[1] for line in log.splitlines()
++               if line.startswith("Qd1TraceCounts -> ")]
++    if len(replies) != 1 or not replies[0].startswith("counts;"):
++        raise RuntimeError("one supported counts reply required")
++    entries = [entry.split("=", 1) for entry in replies[0].split(";")[1:]]
++    if len(entries) != 3:
++        raise RuntimeError("exact three-PC count set required")
++    counts = {int(key, 16): int(value) for key, value in entries}
++    if set(counts) != PCS or any(value < 0 for value in counts.values()):
++        raise RuntimeError("unexpected trace count set/value")
++    if counts[CONTROL_PC] <= 0:
++        raise RuntimeError("positive executed control required")
++    return counts
++
++
++def require_continuity(previous, counts, pid, start_ticks):
++    if (previous.get("status") != "captured"
++            or (previous.get("pid"), previous.get("start_ticks")) != (pid, start_ticks)
++            or previous.get("runtime_sha256") != RUNTIME_SHA256):
++        raise RuntimeError("previous trace owner/result differs")
++    old = {int(key, 16): value for key, value in previous["counts"].items()}
++    if set(old) != PCS or old[CONTROL_PC] <= 0:
++        raise RuntimeError("previous positive trace control missing")
++    if any(counts[pc] < old[pc] for pc in PCS):
++        raise RuntimeError("trace count reset across detach")
++
++
++def invoke_tool(tool, args, ownership, detachments, on_connect=lambda: None):
++    """Reuse the exact Remote implementation; inspect lifecycle only around D."""
++    original_remote = tool.Remote
++
++    class LifecycleRemote(original_remote):
++        def __init__(self, *arguments, **kwargs):
++            super().__init__(*arguments, **kwargs)
++            on_connect()
++
++        def send(self, packet, **kwargs):
++            if packet != "D":
++                return super().send(packet, **kwargs)
++            record = {}
++            detachments.append(record)
++            try:
++                record["before"] = ownership()
++                reply = super().send(packet, **kwargs)
++                record["after"] = ownership()
++                return reply
++            except Exception as error:
++                record["error"] = str(error)
++                raise
++
++    tool.Remote = LifecycleRemote
++    try:
++        return tool.main(args)
++    finally:
++        tool.Remote = original_remote
+ 
+ 
+ def main():
+@@ -42,14 +92,18 @@
+     parser.add_argument("--pid", type=int, required=True)
+     parser.add_argument("--start-ticks", type=int, required=True)
+     parser.add_argument("--directory", type=Path, required=True)
++    parser.add_argument("--phase", choices=("counts", "targets"), required=True)
++    parser.add_argument("--previous", type=Path)
+     args = parser.parse_args()
+     if args.pid <= 0 or args.start_ticks <= 0:
+-        parser.error("positive actual PID/start required")
+-    # Exclusive writable output is required before even a transport attachment.
++        parser.error("positive actual process token required")
++    if args.phase == "targets" and args.previous is None:
++        parser.error("target capture requires previous positive/continuous receipt")
+     args.directory.mkdir(exist_ok=False)
+-    started = time.time()
+-    receipt = dict(pid=args.pid, start_ticks=args.start_ticks, started=started,
+-                   tool_sha256=TOOL_SHA256, attached=False)
++    receipt = dict(pid=args.pid, start_ticks=args.start_ticks, started=time.time(),
++                   runtime_sha256=RUNTIME_SHA256, phase=args.phase,
++                   mode="observer PPU Interpreter (static); SPU Recompiler (LLVM)",
++                   tool_sha256=TOOL_SHA256, attached=False, detachments=[])
+     try:
+         sys.path.insert(0, "/run/tools")
+         from rpcs3_assist_probe import process_identity
+@@ -58,59 +112,104 @@
+ 
+         if process_identity() != (args.pid, args.start_ticks):
+             raise RuntimeError("owned process differs before transport")
+-        runtime = Path(f"/proc/{args.pid}/exe")
+-        with runtime.open("rb") as stream:
++        with Path(f"/proc/{args.pid}/exe").open("rb") as stream:
+             if hashlib.file_digest(stream, "sha256").hexdigest() != RUNTIME_SHA256:
+                 raise RuntimeError("owned executable differs")
+         environment = dict(entry.split(b"=", 1) for entry in
+                            Path(f"/proc/{args.pid}/environ").read_bytes().split(b"\0") if b"=" in entry)
+         if (environment.get(b"RPCS3_D1_GDB_NO_PAUSE_ON_ATTACH") != b"1"
+-                or environment.get(b"RPCS3_D1_TRACE") != b"0088ada4,00f5a700"):
+-            raise RuntimeError("exact no-pause/two-PC prearm environment required")
+-        tool = Path("/run/tools/rpcs3_rsp_probe.py")
+-        if hashlib.sha256(tool.read_bytes()).hexdigest() != TOOL_SHA256:
+-            raise RuntimeError("dump-only tool differs")
++                or environment.get(b"RPCS3_D1_TRACE") != ENV_PCS.encode()):
++            raise RuntimeError("exact no-pause/three-PC prearm required")
++        log = Path("/run/client/rpcs3/RPCS3.log").read_text(errors="replace")
++        if ("PPU Decoder: Interpreter (static)" not in log
++                or "SPU Decoder: Recompiler (LLVM)" not in log):
++            raise RuntimeError("disclosed PPU-static/SPU-LLVM diagnostic required")
++        if arm_successes(log) != PCS:
++            raise RuntimeError("actual exact three-PC arm success required")
++        receipt["actual_arm_success"] = sorted(f"{pc:08x}" for pc in PCS)
++        tool_path = Path("/run/tools/rpcs3_rsp_probe.py")
++        if hashlib.sha256(tool_path.read_bytes()).hexdigest() != TOOL_SHA256:
++            raise RuntimeError("existing dump-only tool differs")
+         client = PineClient(28012, timeout=0.5)
+ 
+         def ownership():
+             if process_identity() != (args.pid, args.start_ticks):
+                 raise RuntimeError("owned process token changed")
+             verify_peer(28012, args.pid)
++            status = client.status()["status"]
++            observed = dict(at=time.time(), status=status, listener_inode=listener_inode(args.pid))
+             if (client.query_string("id") != "NPUB31202"
+                     or client.query_string("game-version") != "01.24"
+-                    or client.query_string("uuid") != UUID
+-                    or client.status()["status"] != "running"):
+-                raise RuntimeError("native identity/lifecycle changed")
+-            return listener_inode(args.pid)
+-
+-        before = ownership()
+-        receipt.update(initial_owner=True, listener_inode=before)
+-        command = [sys.executable, str(tool), "memtrace-only", "--trace-dump-only",
+-                   "--trace-no-default-memory", "--trace-dump-filter-pc", "0x0088ada4",
+-                   "--trace-dump-filter-pc", "0x00f5a700", "--trace-dump-limit", "16",
+-                   "--connect-deadline", "2", "--socket-timeout", "1"]
+-        receipt.update(command=command, attached=True)
+-        with (args.directory / "trace.log").open("x") as log:
+-            result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, timeout=12)
+-            log.flush()
+-            os.fsync(log.fileno())
+-        after = ownership()
+-        if after != before:
+-            raise RuntimeError("owned listener changed across dump")
+-        receipt.update(final_owner=True, exit_code=result.returncode,
+-                       status="captured" if result.returncode == 0 else "refused",
+-                       limits="Exit0 is transport only; counts/hits require independent validation")
++                    or client.query_string("uuid") != UUID or status != "running"):
++                receipt.setdefault("lifecycle_refusals", []).append(observed)
++                raise RuntimeError("owned native identity/lifecycle changed")
++            return observed
++
++        receipt["initial_owner"] = ownership()
++
++        def verify_control_source():
++            words = client.read_many([("read32", CONTROL_START + 4 * i)
++                                      for i in range(len(CONTROL_WORDS))])
++            receipt["control_code_bytes_requested"] = receipt.get("control_code_bytes_requested", 0) + 40
++            if words != CONTROL_WORDS:
++                raise RuntimeError("known control native instructions differ")
++
++        verify_control_source()
++        tool_args = ["memtrace-only", "--trace-dump-only", "--trace-no-default-memory",
++                     "--connect-deadline", "2", "--socket-timeout", "1"]
++        if args.phase == "counts":
++            tool_args.append("--trace-counts-only")
++        else:
++            tool_args += ["--trace-dump-filter-pc", "0x0088ada4", "--trace-dump-filter-pc",
++                          "0x00f5a700", "--trace-dump-limit", "16"]
++        receipt["tool_args"] = tool_args
++        spec = importlib.util.spec_from_file_location("contact_trace_existing027", tool_path)
++        tool = importlib.util.module_from_spec(spec)
++        sys.modules[spec.name] = tool
++        spec.loader.exec_module(tool)
++
++        def expired(signum, frame):
++            raise TimeoutError("bounded dump deadline exceeded")
++
++        previous_handler = signal.signal(signal.SIGALRM, expired)
++        try:
++            signal.setitimer(signal.ITIMER_REAL, 12)
++            receipt["transport_attempted"] = True
++            with (args.directory / "trace.log").open("x") as output:
++                with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
++                    exit_code = invoke_tool(tool, tool_args, ownership, receipt["detachments"],
++                                            lambda: receipt.update(attached=True))
++                output.flush()
++                os.fsync(output.fileno())
++        finally:
++            signal.setitimer(signal.ITIMER_REAL, 0)
++            signal.signal(signal.SIGALRM, previous_handler)
++        receipt["final_owner"] = ownership()
++        verify_control_source()
++        receipt["final_owner"] = ownership()
++        if (exit_code != 0 or len(receipt["detachments"]) != 1
++                or set(receipt["detachments"][0]) != {"before", "after"}):
++            raise RuntimeError("dump result/detach observation incomplete")
++        if any(observed["listener_inode"] != receipt["initial_owner"]["listener_inode"]
++               for observed in (receipt["final_owner"], *receipt["detachments"][0].values())):
++            raise RuntimeError("owned listener changed across dump/detach")
++        counts = qualified_counts((args.directory / "trace.log").read_text())
++        if args.previous:
++            previous_bytes = args.previous.read_bytes()
++            require_continuity(json.loads(previous_bytes), counts, args.pid, args.start_ticks)
++            receipt["previous_sha256"] = hashlib.sha256(previous_bytes).hexdigest()
++        receipt.update(status="captured", counts={f"{pc:08x}": counts[pc] for pc in sorted(PCS)})
+     except Exception as error:
+         receipt.update(status="refused", error_type=type(error).__name__, error=str(error))
+     receipt["finished"] = time.time()
+     trace = args.directory / "trace.log"
+     if trace.exists():
+         receipt["trace_sha256"] = hashlib.sha256(trace.read_bytes()).hexdigest()
+-    with (args.directory / "execution.json").open("x") as stream:
+-        json.dump(receipt, stream, indent=2)
+-        stream.write("\n")
+-        stream.flush()
+-        os.fsync(stream.fileno())
++    with (args.directory / "execution.json").open("x") as output:
++        json.dump(receipt, output, indent=2)
++        output.write("\n")
++        output.flush()
++        os.fsync(output.fileno())
+     print(json.dumps(receipt))
+     return 0 if receipt["status"] == "captured" else 2
+ 
+--- baseline/read_contact_provider025.py
++++ proposal/read_contact_provider027.py
+@@ -15,6 +15,7 @@
+ UUID = "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+ PROVIDER_PC = 0x0088ADA4
+ GETTER_PC = 0x00F5A700
++CONTROL_PC = 0x000F7CF8
+ ACCOUNT = 0x4000000007BAD13F
+ CHARACTER = 0x200000000EF35EC8
+ MAX_BYTES = 8192
+@@ -85,16 +86,20 @@
+             for entry in first.split(";")[1:]:
+                 key, value = entry.split("=", 1)
+                 counts[int(key, 16)] = int(value)
+-            if set(counts) != {PROVIDER_PC, GETTER_PC} or any(v < 0 for v in counts.values()):
++            if set(counts) != {CONTROL_PC, PROVIDER_PC, GETTER_PC} or any(v < 0 for v in counts.values()):
+                 raise ValueError("unexpected active tracepoint set/counts")
++            if counts[CONTROL_PC] <= 0:
++                raise ValueError("positive execution control missing")
+             hits = [values for values, _ in parse_hits(response, pc)]
+             if len(hits) > 16:
+                 raise ValueError("trace hit limit exceeded")
+-            result[pc] = dict(count=counts[pc], hits=hits)
++            result[pc] = dict(count=counts[pc], hits=hits, control_count=counts[CONTROL_PC])
+         return result
+ 
+     first, last = parse(before), parse(after)
+     for pc in (PROVIDER_PC, GETTER_PC):
++        if last[pc]["control_count"] < first[pc]["control_count"]:
++            raise ValueError("positive control reset across target window")
+         if last[pc]["count"] <= first[pc]["count"] or not last[pc]["hits"]:
+             raise ValueError("no new getter/provider hits in the owned hover window")
+     for hit in last[PROVIDER_PC]["hits"]:
+@@ -196,6 +201,7 @@
+     parser.add_argument("--source", type=Path, required=True)
+     parser.add_argument("--before-trace", type=Path, required=True)
+     parser.add_argument("--after-trace", type=Path, required=True)
++    parser.add_argument("--readiness", type=Path, required=True)
+     parser.add_argument("--output", type=Path, required=True)
+     args = parser.parse_args()
+     if args.pid <= 0 or args.start_ticks <= 0:
+@@ -205,7 +211,18 @@
+     with args.output.open("x") as output:
+         started = time.time()
+         try:
++            readiness = json.loads(args.readiness.read_bytes())
++            if (readiness.get("status") != "captured" or readiness.get("phase") != "counts"
++                    or not readiness.get("previous_sha256")
++                    or readiness.get("runtime_sha256") != RUNTIME_SHA256
++                    or readiness.get("mode") != "observer PPU Interpreter (static); SPU Recompiler (LLVM)"
++                    or (readiness.get("pid"), readiness.get("start_ticks")) != (args.pid, args.start_ticks)
++                    or readiness.get("actual_arm_success") != ["000f7cf8", "0088ada4", "00f5a700"]
++                    or readiness.get("counts", {}).get("000f7cf8", 0) <= 0):
++                raise RuntimeError("same-owner positive/continuous readiness proof required")
+             window = trace_window(args.before_trace, args.after_trace)
++            if any(value["control_count"] < readiness["counts"]["000f7cf8"] for value in window.values()):
++                raise RuntimeError("positive control reset after readiness")
+             from rpcs3_assist_probe import process_identity
+             from rpcs3_transition_state import verify_peer
+             from rpcs3ctl import PineClient
+@@ -232,9 +249,11 @@
+             result = dict(status="refused", error=str(error), error_type=type(error).__name__,
+                           diagnostics=getattr(error, "diagnostics", None))
+         result.update(started=started, finished=time.time(), pid=args.pid,
++                      mode="observer PPU Interpreter (static); SPU Recompiler (LLVM)",
+                       start_ticks=args.start_ticks, source_sha256=SOURCE_SHA256,
+                       before_trace_sha256=hashlib.sha256(args.before_trace.read_bytes()).hexdigest(),
+-                      after_trace_sha256=hashlib.sha256(args.after_trace.read_bytes()).hexdigest())
++                      after_trace_sha256=hashlib.sha256(args.after_trace.read_bytes()).hexdigest(),
++                      readiness_sha256=hashlib.sha256(args.readiness.read_bytes()).hexdigest())
+         json.dump(result, output, indent=2)
+         output.write("\n")
+         output.flush()
+--- baseline/test_contact_provider025.py
++++ proposal/test_contact_provider027.py
+@@ -6,7 +6,7 @@
+ import tempfile
+ import unittest
+ 
+-import read_contact_provider025 as probe
++import read_contact_provider027 as probe
+ 
+ TOOLS = Path("/run/tools") if Path("/run/tools").exists() else Path(__file__).resolve().parents[4] / "tools"
+ sys.path.insert(0, str(TOOLS))
+@@ -127,7 +127,7 @@
+ 
+     def test_trace_window_needs_supported_fresh_exact_pcs(self):
+         def log(count, extra=""):
+-            counts = f"counts;0088ada4={count};00f5a700={count}" + extra
++            counts = f"counts;000f7cf8=100;0088ada4={count};00f5a700={count}" + extra
+             return (f"Qd1TraceDump:0088ada4:10 -> {counts}|hit,0088ada4,1,0,0,r24=30000118,r27=32000000,r28=31000000\n"
+                     f"Qd1TraceDump:00f5a700:10 -> {counts}|hit,00f5a700,1,0,0,r3=30000120\n")
+         with tempfile.TemporaryDirectory() as directory:
+@@ -137,6 +137,12 @@
+             self.assertEqual(probe.trace_window(before, after)[probe.GETTER_PC]["count"], 2)
+             after.write_text(log(1))
+             with self.assertRaisesRegex(ValueError, "no new"):
++                probe.trace_window(before, after)
++            after.write_text(log(2).replace("000f7cf8=100", "000f7cf8=0"))
++            with self.assertRaisesRegex(ValueError, "positive execution"):
++                probe.trace_window(before, after)
++            after.write_text(log(2).replace("000f7cf8=100", "000f7cf8=99"))
++            with self.assertRaisesRegex(ValueError, "control reset"):
+                 probe.trace_window(before, after)
+             after.write_text(log(2, ";00012344=1"))
+             with self.assertRaisesRegex(ValueError, "unexpected active"):

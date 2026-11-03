@@ -1,0 +1,137 @@
+{
+  "review_id": "actual-Tower007-leased-admission-and-departed-claim-cleanup",
+  "source_result": "progress_logs/2026-10-31-tower-change-character-departure/tower-service-lease008-result.json",
+  "server_binary_sha256": "9f160edf7c7c912776dbdfd70d25f4c4b878a93e43a323a4a7e7a36af04deb52",
+  "private_trace": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime007/server/trace007/decrypted_bap.jsonl",
+  "copied_trace_sha256": "e7f3f6b0e6f49e394fa26736ae85999684e997e7c4999c330d894cd93f6d391b",
+  "captured_window_unix": [
+    1793479253.747,
+    1793479263.218
+  ],
+  "admission": {
+    "request_frame": 132,
+    "request_variant": 3,
+    "request_bytes": 4111,
+    "request_sha256": "6226b37826fdfaef8394d902941f63b56349de9fa0440190f19ad7b345d01da0",
+    "requested_activity_index": 1,
+    "checkpoint_ordinal": -1,
+    "status_frame": 133,
+    "status_code": 200,
+    "status_bytes": 139,
+    "join_frame": 134,
+    "C03_envelope_and_body_tokens_equal_new_S07": true,
+    "lease_assignment": "Exact reviewed Msg06 Tower branch issues service lease and binds stream before this S07. No private token bytes exported."
+  },
+  "departure_order": [
+    {
+      "frame": 579,
+      "role": "main character deselection01f9"
+    },
+    {
+      "frame": 589,
+      "role": "Tower C20 authority abdication"
+    },
+    {
+      "frame": 592,
+      "role": "whole S17 claim"
+    },
+    {
+      "frame": 594,
+      "role": "whole S17 claim"
+    },
+    {
+      "frame": 596,
+      "role": "C0e leave"
+    },
+    {
+      "frame": 597,
+      "role": "main roster00ce"
+    },
+    {
+      "frame": 599,
+      "role": "C1a cleanup"
+    },
+    {
+      "frame": 600,
+      "role": "C1a cleanup"
+    }
+  ],
+  "purges": [
+    {
+      "frame": 599,
+      "body_sha256": "747880f1a5b066884486f5d72470656e8af84b21578291c00de8182cad5968fc",
+      "token_matches_admitted_lifetime": true,
+      "claim_joins": [
+        {
+          "claim_frame": 592,
+          "claim_sha256": "1584a868259facff655c87ebd8f7115d0ef84663fbe7ca3f810175c96381fb34",
+          "claim_epoch": 1,
+          "claim_kind": 4,
+          "kind_matches": true,
+          "purge_subset": true,
+          "nonempty_intersection": true,
+          "matches": true
+        },
+        {
+          "claim_frame": 594,
+          "claim_sha256": "aa1378cf0d113e1fc1e5b68290a9985818cd9b7f02d548cd4a9e38a04f4ab1aa",
+          "claim_epoch": 1,
+          "claim_kind": 4,
+          "kind_matches": true,
+          "purge_subset": false,
+          "nonempty_intersection": false,
+          "matches": false
+        }
+      ]
+    },
+    {
+      "frame": 600,
+      "body_sha256": "dbbc2216480b013863c370e618fdbaf8ab511ee3caef0bded619cc85c4163b7e",
+      "token_matches_admitted_lifetime": true,
+      "claim_joins": [
+        {
+          "claim_frame": 592,
+          "claim_sha256": "1584a868259facff655c87ebd8f7115d0ef84663fbe7ca3f810175c96381fb34",
+          "claim_epoch": 1,
+          "claim_kind": 4,
+          "kind_matches": true,
+          "purge_subset": false,
+          "nonempty_intersection": false,
+          "matches": false
+        },
+        {
+          "claim_frame": 594,
+          "claim_sha256": "aa1378cf0d113e1fc1e5b68290a9985818cd9b7f02d548cd4a9e38a04f4ab1aa",
+          "claim_epoch": 1,
+          "claim_kind": 4,
+          "kind_matches": true,
+          "purge_subset": true,
+          "nonempty_intersection": true,
+          "matches": true
+        }
+      ]
+    }
+  ],
+  "activity_C15_observed": false,
+  "safe_log_events": [
+    {
+      "time": "2026-10-31T20:40:56.182Z",
+      "level": "INFO",
+      "msg": "shared Tower client departed",
+      "closed_streams": "0"
+    },
+    {
+      "time": "2026-10-31T20:40:56.297Z",
+      "level": "INFO",
+      "msg": "v2 bap session closed",
+      "role": "activity"
+    }
+  ],
+  "result": "Both captured C1a requests retain the new admitted token and match a whole-written claim; the old activity closes normally without a completed-leave mismatch. Owner reports character select, followed by ordinary reselection validation.",
+  "limits": [
+    "C15 has focused behavior tests only in this run.",
+    "Main generation and private lease object values were not separately instrumented; correlation joins captured tokens, reviewed issuance path, accepted cleanup, and clean transport closure.",
+    "No new visual field acceptance."
+  ],
+  "private_data_exported": false
+}

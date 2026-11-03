@@ -1,0 +1,101 @@
+{
+  "id": "saber-scalar-reader-source-corrections082",
+  "date": "2026-11-01",
+  "prior": "reader-review081.json",
+  "status": "source-exact reader corrections executed in same healthy session; production/fixture/writer unchanged",
+  "corrections": [
+    "Signed srawi13/srwi18/or3ff/and pool bank for high-bit definition references; positive runtime handle formula unchanged.",
+    "File-backed exact definition reference retains existing resolver<80000000 domain; provider/authority runtime bounds stay<70000000.",
+    "Incoming authority uses exact bound sensor+2c namespace per001de520, independently captured/fenced from selected provider namespace."
+  ],
+  "prior_wrong_assumptions": [
+    "081 inherited positive-only bank truncation was inappropriate for definition80cc2001.",
+    "081 runtime70000000 pointer ceiling was inappropriate for file-backed definition.",
+    "081 sensor authority namespace equality with selected provider namespace was unsupported."
+  ],
+  "preserved_live_refusals": [
+    "setup001/scalar-prepare059.command.json",
+    "client001/scalar-prepare059.json",
+    "setup001/definition-diagnostic064.command.json",
+    "client001/scalar-prepare063.json",
+    "client001/scalar-prepare066.json",
+    "setup001/authority-diagnostic067.command.json"
+  ],
+  "native_source": [
+    "command-consumer-gates076.json#0020f878..c4",
+    "registry-source080.json#00155e58..a4",
+    "command-consumer-gates076.json#001de520..54"
+  ],
+  "tests": {
+    "argv": [
+      "/opt/homebrew/opt/python@3.14/bin/python3.14",
+      "-m",
+      "unittest",
+      "test_command_buffer078",
+      "test_read_scalar002",
+      "test_native_reader001",
+      "test_call_scalar002",
+      "-v"
+    ],
+    "returncode": 0,
+    "started_unix": 1793536120.569129,
+    "finished_unix": 1793536122.0782669,
+    "expected_methods": 38,
+    "actual_image": "26 successor command/caller methods passed in setup001/resolver-tests069.command.json; other unchanged reader controls run locally"
+  },
+  "preimages": [
+    {
+      "path": "native_reader002.py",
+      "sha256": "247c95d6d31cfec6577fa15b35e4b3fe109b3032c77edb3f8eb22bb9c911a08d"
+    },
+    {
+      "path": "read_command_buffer078.py",
+      "sha256": "92a54429a2b79f135c9f777161c6694f77c1e6708f06c4d6e53778c9d9c04fcb"
+    },
+    {
+      "path": "test_command_buffer078.py",
+      "sha256": "9a1c126ec51d6012dfdc5d12f77260dd1cd865906ccb55b97bdbf366535a3130"
+    }
+  ],
+  "files": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/native_reader002.py",
+      "bytes": 14815,
+      "sha256": "7b1b6bfef24d6c0af78051eb8fc6029e0f5fd190f3f52014728718331f9c5498"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/read_command_buffer078.py",
+      "bytes": 10373,
+      "sha256": "246e58482e02d78d9416f8d424eb580e760dfcb2e67fb245627bf261ff097878"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/test_command_buffer078.py",
+      "bytes": 13009,
+      "sha256": "1998c7c9e9fed04ca2b8c3c9286106ff66d7951df404d6e9964eec73c080375d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/call_scalar002.py",
+      "bytes": 12824,
+      "sha256": "c6f0b28ad129a02e0b8e4da730f4dbf26daf74708ec29ae9cc4789da0c095f75"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/reader-corrections082.patch",
+      "bytes": 9393,
+      "sha256": "a3869e382895a5632a6f81d79ccddccab5637926d7d4c7ce982525bdf0bda51c"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/offline-reader082.stdout",
+      "bytes": 1817,
+      "sha256": "f111a5f7025c75b205d610683a086c4fc692d8013ba08114fd094e1414146a16"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/offline-reader082.stderr",
+      "bytes": 6205,
+      "sha256": "6d5047b643a57d3b3c19fd26998c34595e96e73e41affb639a119c3e37d05c1c"
+    }
+  ],
+  "limits": [
+    "No broad helper changes, production edits, field guard widening or extra treatment/reboot.",
+    "Synthetic independent high-bit/positive/file-domain/different-namespace controls; actual diagnostics are separately identified."
+  ]
+}

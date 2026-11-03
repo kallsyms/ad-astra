@@ -1,0 +1,295 @@
+{
+  "id": "shared-name-routes-source001",
+  "status": "proposed-host-source-contract; two primary native-name recipient gaps retained",
+  "scope": "Three existing source roles only. No new source IDs/cases, runtime, test, widget, master or ledger edits.",
+  "source_elf_sha256_from_existing_qualification": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "current_source_pins": [
+    {
+      "path": "v2/internal/worldhost/identity.go",
+      "bytes": 1457,
+      "sha256": "18a390c1a7b75144f608082874042bf67a6675ee4aeb9c4510ce52a4d67ffe0f"
+    },
+    {
+      "path": "v2/internal/bap/selected_account_host_state.go",
+      "bytes": 7080,
+      "sha256": "d64226cbb06306ab994b71fc16dbb45706a5e8f4141e681141edc009b92aaa54"
+    },
+    {
+      "path": "v2/internal/bap/selected_account_join_result.go",
+      "bytes": 2592,
+      "sha256": "047d6a864debac2bd18b3b729aee2eec3c89c39f1ae98e9652c1203e5656cba4"
+    },
+    {
+      "path": "internal/bapwire/director.go",
+      "bytes": 3538,
+      "sha256": "f3768558f9ecb4ab33f7796aa499439438c5b91933c468fff07b9923a157c534"
+    },
+    {
+      "path": "internal/bapwire/resource_lifecycle.go",
+      "bytes": 12107,
+      "sha256": "0667450a18b6e102b886be7e98af078d570249f2b285c8779509bdcf405af872"
+    },
+    {
+      "path": "v2/internal/bap/participation_state.go",
+      "bytes": 4022,
+      "sha256": "7a37a6b0ae0102a878572516b8650078eca233557c97d1abeb70418108078563"
+    }
+  ],
+  "current_source_windows": [
+    {
+      "path": "v2/internal/worldhost/identity.go",
+      "start_line": 17,
+      "end_line": 39,
+      "text": "type Identity struct {\n\tRecord          worldwire.PeerRecord\n\tName            string\n\tadvertisementMu sync.RWMutex\n\tadvertisement   peerprofile.Advertisement\n}\n\nfunc NewIdentity(endpoint worldwire.SockAddr) (*Identity, error) {\n\tvar host Identity\n\t// No activity or locally controlled players exist before publication.\n\thost.advertisement, _ = peerprofile.EmptyAdvertisement(0x811c9dc5, 0, 0)\n\tif _, err := rand.Read(host.Record.SecurityID[:]); err != nil {\n\t\treturn nil, fmt.Errorf(\"world host security ID: %w\", err)\n\t}\n\tif _, err := rand.Read(host.Record.SecurityKey[:]); err != nil {\n\t\treturn nil, fmt.Errorf(\"world host security key: %w\", err)\n\t}\n\thost.Record.Address = worldwire.PeerAddress{Private: endpoint, Public: endpoint, PrivateMetadata: [12]byte{1: 255, 3: 255, 7: 255, 9: 255}}\n\t// Public metadata is unowned until the local transport has a corresponding\n\t// value; do not copy a hardware MAC/account span into the local identity.\n\thost.Name = \"ad-astra-\" + hex.EncodeToString(host.Record.SecurityID[:4])\n\treturn &host, nil\n}\n",
+      "sha256": "1d55152e68c9c2de4079633d792cd757bbd4ae40e5ecf8a4401387fd96e6fe0e"
+    },
+    {
+      "path": "v2/internal/bap/selected_account_host_state.go",
+      "start_line": 27,
+      "end_line": 42,
+      "text": "func (h SelectedAccountHostState) JoinResult(join SelectedAccountJoin) (SelectedAccountJoinResult, error) {\n\tif len(h.Name) > 128 {\n\t\treturn SelectedAccountJoinResult{}, fmt.Errorf(\"selected-account host name exceeds native capacity\")\n\t}\n\tout := SelectedAccountJoinResult{Join: join, ReplicationEpoch: h.ReplicationEpoch, Unknown184: h.Unknown184, Unknown188: h.Unknown188, Unknown18C: h.Unknown18C, ClockAnchorTicks: h.ClockAnchorTicks, Unknown196: h.Unknown196, Unknown198: h.Unknown198, Unknown19C: h.Unknown19C, Unknown1A0: h.Unknown1A0, Unknown1A4: h.Unknown1A4}\n\tcopy(out.HostTag[:], h.Name)\n\treturn out, nil\n}\n\nfunc (s *Session) selectedAccountHostState(epoch byte, clock uint32) SelectedAccountHostState {\n\tname := \"ad-astra\"\n\tif s.server != nil && s.server.WorldHost != nil {\n\t\tname = s.server.WorldHost.Name\n\t}\n\treturn SelectedAccountHostState{Name: name, ReplicationEpoch: epoch, ClockAnchorTicks: int32(clock), Unknown196: 2000, Unknown198: 2000, Unknown19C: 0x972fc43d}\n}\n",
+      "sha256": "2ed75dc78c6f95dee574a5ffa7d98431ab0350528af75e739103ec2d2f3b0429"
+    },
+    {
+      "path": "v2/internal/bap/selected_account_join_result.go",
+      "start_line": 8,
+      "end_line": 14,
+      "text": "// Native00270e4c correlates Join.CorrelationID and installs this snapshot.\ntype SelectedAccountJoinResult struct {\n\tJoin                   SelectedAccountJoin\n\tResult                 int8      // native+100, biased by1; zero is successful\n\tHostTag                [128]byte // native+101, biased UTF-8 units\n\tUnknown184             uint32\n\tUnknown188             int32\n",
+      "sha256": "28cc42980e243293020172b80323cbcc726d1ba4dabcbb3a54c701e894cd06ca"
+    },
+    {
+      "path": "v2/internal/bap/selected_account_join_result.go",
+      "start_line": 23,
+      "end_line": 35,
+      "text": "func (s SelectedAccountJoinResult) Marshal() ([]byte, error) {\n\tif s.Result < -1 || s.Result > 6 {\n\t\treturn nil, fmt.Errorf(\"join result outside native range\")\n\t}\n\tvar w SchemaBitWriter\n\tif err := s.Join.write(&w); err != nil {\n\t\treturn nil, err\n\t}\n\tw.WriteUint(uint64(s.Result+1), 3)\n\tfor _, v := range s.HostTag {\n\t\tw.WriteUint(uint64(v^0x80), 8)\n\t}\n\tw.WriteUint(uint64(s.Unknown184), 32)\n",
+      "sha256": "ebef746f6b47af500fec5cf3b57404708bcdba544190e01bf2aee336e9c42aca"
+    },
+    {
+      "path": "internal/bapwire/director.go",
+      "start_line": 103,
+      "end_line": 119,
+      "text": "type DirectorPeer struct {\n\tRecord        worldwire.PeerRecord\n\tName          string\n\tUnknownField3 float32\n\tUnknownField5 float32\n}\n\nfunc (p DirectorPeer) Marshal() []byte {\n\trecord := wire.NewEncoder()\n\trecord.Bytes(1, p.Record.Marshal())\n\te := wire.NewEncoder()\n\te.Bytes(1, record.BytesValue())\n\te.Bytes(2, []byte(p.Name))\n\te.Fixed32(3, math.Float32bits(p.UnknownField3))\n\te.Fixed32(5, math.Float32bits(p.UnknownField5))\n\treturn e.BytesValue()\n}\n",
+      "sha256": "3e5d28c1c07ac8da8d81c316eedf0395891da482d787706a77c4f67b238f862e"
+    },
+    {
+      "path": "v2/internal/bap/participation_state.go",
+      "start_line": 103,
+      "end_line": 135,
+      "text": "\tkey, err := parseHexUint64(account.ParentKeyHex)\n\tif err != nil {\n\t\treturn bapwire.ParticipationRoster{}, err\n\t}\n\titems, err := s.server.Store.ItemsForCharacter(ctx, character.ID)\n\tif err != nil {\n\t\treturn bapwire.ParticipationRoster{}, err\n\t}\n\tdisplay := storedCharacterDisplay(character, nil, items)\n\ts.mu.Lock()\n\troster := s.participationRoster\n\tname := s.localOnlineName\n\ts.mu.Unlock()\n\tif name == \"\" {\n\t\tname = account.DisplayName\n\t}\n\t// Membership admission is owned by the server. Until a peer is admitted,\n\t// untrusted client roster keys cannot install other accounts' member rows.\n\tmembers := new([20]bapwire.ParticipationMember)\n\tself := bapwire.ParticipationMember{AccountKey: &key, Emblem: display.Emblem, DisplayName: resourcePointer(participationDisplayName(name))}\n\tif roster.Members != nil {\n\t\tfor _, m := range roster.Members {\n\t\t\tif m.AccountKey != nil && *m.AccountKey == key {\n\t\t\t\tself.Unknown2C = m.Unknown2C\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t}\n\tmembers[0] = self\n\troster.Members = members\n\treturn roster, nil\n}\n",
+      "sha256": "0f64b2561ba5dff2c1c5392c3f8d7f6e540f663d5548b4db8d60fb9d4fe81614"
+    }
+  ],
+  "prior_proof_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/director-peer-name-codec-source002.json",
+      "bytes": 3987,
+      "sha256": "03fa572dd7196b1026dca942697c6df8179a3a71483591171cf470cfd11b4b13"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/director-peer-name-native-source-followup-001.json",
+      "bytes": 13092,
+      "sha256": "20ca022d9a92724c34dd0841b861f231fa1ac0288b5f987a14adb23f98053165"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P06-name-consumer-source-review-001.json",
+      "bytes": 2225,
+      "sha256": "d83e15100c3f311ae4ddb443a494dff2f693f9469597c0d482dcc54040870d5f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P06-name004-result.json",
+      "bytes": 4691,
+      "sha256": "186f868e6b50c905fe4f7e2b64497877c159d742901e0c91e91d7552c0747dfb"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/name-cache-writer040/source-result007.json",
+      "bytes": 5244,
+      "sha256": "f70e84e43fcc082709d1d021efd76fb83daf07af1780f6fedf975985e741831c"
+    }
+  ],
+  "raw_spans": [
+    {
+      "label": "native service getter",
+      "start": "0048eb7c",
+      "end_exclusive": "0048eb9c",
+      "raw_hex": "3c8001ad3860000080a4648c2c0500004082000c3064648c806300044e800020",
+      "sha256": "8723c0545a22f9bc6dcfe03ecfe5d42d979fb5555753ad2a68c8db1dd4e01be9"
+    },
+    {
+      "label": "Director candidate provider interface wrapper",
+      "start": "005b5084",
+      "end_exclusive": "005b50dc",
+      "raw_hex": "f821ff917c0802a6f80100806086000060a4000038a000002c8600022f0600012c060000408100104099000c4185000838a000011ca51cf07c63281430631688786300204bedc085e80100807c0803a6382100704e800020",
+      "sha256": "9aa4367c3efe6d4dd855c04ab24c3dd1680248af72a6691f15d162358781854a"
+    },
+    {
+      "label": "provider OPD and table slot",
+      "start": "0185ea80",
+      "end_exclusive": "0185ea88",
+      "raw_hex": "005b508401891798",
+      "sha256": "351d8bc78b3733f173521a1a9634735ddf9ccb5cceadae7be5117a9a6c7a142e"
+    },
+    {
+      "label": "provider slot pointer",
+      "start": "013edc64",
+      "end_exclusive": "013edc68",
+      "raw_hex": "0185ea80",
+      "sha256": "50be1bf179781446c7cc7999ae48a169f36f2a46a7b891df2180891cd86fb924"
+    },
+    {
+      "label": "exact candidate lookup callsite",
+      "start": "00946298",
+      "end_exclusive": "009462c4",
+      "raw_hex": "4bb488e580c3000030a1008c809900007c8407b480c6002c80c600007cc903a64e9e04212c030000418203f8",
+      "sha256": "2060f1ce8aac807bb9bc729235c6563a63274b392c7e93e65e32f4489dd7724f"
+    },
+    {
+      "label": "separate name/record/score input selection",
+      "start": "009463dc",
+      "end_exclusive": "00946418",
+      "raw_hex": "8081008c63fa0000607c0000635b00002c040000408100ec3f0001363ac000ec3aa000f032e100907ec1b0147ea1a81433188f306383000030970028",
+      "sha256": "addc77332d9150e56152e1077a02299f85392342ff045e3de0fd6615f913d87c"
+    },
+    {
+      "label": "search-record insertion call and row stride",
+      "start": "009464ac",
+      "end_exclusive": "009464dc",
+      "raw_hex": "c036000030d7002062e30000c05500004bf68ecd335a00018081008c32f7006432d6006432b500647c1a20004180ff38",
+      "sha256": "34281b03e051b81ef80111e4975b03a480485a85ee23b98ca44b45e5956f1ddd"
+    },
+    {
+      "label": "search insertion wrapper",
+      "start": "008af388",
+      "end_exclusive": "008af3b8",
+      "raw_hex": "f821ff917c0802a6f80100803ca001b76064000060c700003065ad804bfffd55e80100807c0803a6382100704e800020",
+      "sha256": "15b227d6c537a8d09c7c799d8c50e469a2e8daf35f31e56aa152e7f848fd046c"
+    },
+    {
+      "label": "search insertion input preservation",
+      "start": "008af110",
+      "end_exclusive": "008af140",
+      "raw_hex": "607c0000ffc0109060fb0000ffe00890609900003be0000083dc00102c1e0019408002441c7e11f0809c00187fc41814",
+      "sha256": "b17cadd0523ef13d6a40522704ec00a678a9d4c35a1b60439a3c3a9192ded5c1"
+    },
+    {
+      "label": "bounded name and separate score/record storage",
+      "start": "008af1b8",
+      "end_exclusive": "008af210",
+      "raw_hex": "307e00016324000038a000114b80b9293860001ed3fe0014333e0020d3de001863e500007c6903a67c65d8147cc5c8147d1b28ae786300207c85f01478c6002030e50002886300017ce507b499040020986600014200ffd4",
+      "sha256": "552a896ff7470be142a280364f11ea983b1c90eab957feae3f8301692c31eac0"
+    },
+    {
+      "label": "participation model resource selection",
+      "start": "007a6758",
+      "end_exclusive": "007a67c8",
+      "raw_hex": "63c300004b8d76556065000063c3000063e60000388000064bcd7c5d607f00002c1f0000418204a0e87f000833bf00082c2300004182024863c300004b8ffa8d6065000063c300003880000663a600004bcd7c25607e00002c1e00004182022062e4000092e10388339e0008337e03c8",
+      "sha256": "34d83f23eb5b57358d4d1d3d58b759cb15c8078a241379095faba46a24ad56fc"
+    },
+    {
+      "label": "participation17-unit name copy",
+      "start": "007a6850",
+      "end_exclusive": "007a68bc",
+      "raw_hex": "e87c000032bc000af87a000862a4000062c30000a0bc0008b0ba00644b9147352c03000041820068333a00342c1500007b3900204182003c62c3000062a4000038a000114b9148412c0300004182004062c3000062a4000038a000114b9148e163230000626400004bfc44a9",
+      "sha256": "56f4961f3152bebcad1a86ed7f7264987abd34ad649e7851d43c5886abba4a72"
+    }
+  ],
+  "roles": [
+    {
+      "source_id": "sym_2e1f9ade885092b03a42eb8c",
+      "symbol": "worldhost.Identity.Name",
+      "case_id": "presentation::Identity.Name",
+      "owner_pointer": "presentation/inventory.json#/fields/509",
+      "prior_owner_row": {
+        "id": "Identity.Name",
+        "source": "v2/internal/worldhost/identity.go",
+        "line": 19,
+        "group": "P06",
+        "contract": "P06",
+        "type": "string",
+        "ast_id": "sym_2e1f9ade885092b03a42eb8c",
+        "wire_width": "policy/native-producer alias;not independently serialized by this declaration",
+        "units": "source-specific;see handoff review",
+        "claimed_meaning": "Authoritative host label enters selected-account host state;actual on-screen consumer unresolved.",
+        "meaning_status": "policy_alias_pending_visual",
+        "disposition": "candidate_indirect_social_name",
+        "dynamic_result": "not_run"
+      },
+      "source_contract": "The current constructor creates an ephemeral local host label ad-astra- plus eight hex digits from the first four bytes of its generated SecurityID. Its only production field read is selectedAccountHostState, which forwards this string to SelectedAccountHostState.Name; JoinResult bounds it to128bytes and copies it into SelectedAccountJoinResult.HostTag. The join-result writer emits those128 label bytes independently using byte XOR0x80. Identity.Name is a local producer/forwarding label, not an independently serialized field or display-name source.",
+      "proposed_classification": "source-binding",
+      "proposed_disposition": "source-only-host-label-forwarding",
+      "dynamic_status": null,
+      "limits": [
+        "No on-screen host label or actual native HostTag semantic consumer is qualified. The downstream128-byte field remains distinct from Director candidate Name and17UTF16 participation names.",
+        "The current generated label is17 ASCII bytes; no general UTF8/Unicode validation, truncation, secure identity, uniqueness across all lifetimes or authentication claim follows.",
+        "This is the current selectedAccountHostState use of server.WorldHost; it does not equate every pool/world owner or prove all admission paths use the same host object.",
+        "No independent widget obligation is proposed for this pure producer alias; retain any actual downstream HostTag question separately."
+      ],
+      "finite_use_audit": "rg over current v2 Go sources: worldhost/identity.go writes host.Name once; selected_account_host_state.go:39 is the sole production read of server.WorldHost.Name. identity_test.go only compares independently generated labels. No new execution."
+    },
+    {
+      "source_id": "sym_29ba57e3610e086fcde4bcc7",
+      "symbol": "DirectorPeer.Name",
+      "case_id": "presentation::DirectorPeer.Name",
+      "owner_pointer": "presentation/inventory.json#/fields/90",
+      "prior_owner_row": {
+        "id": "DirectorPeer.Name",
+        "group": "P05",
+        "source": "internal/bapwire/director.go",
+        "line": 105,
+        "type": "string",
+        "json_alias": null,
+        "source_comment": "",
+        "claimed_meaning": "Name",
+        "meaning_status": "source_named_pending_visual",
+        "wire_width": "protobuf bytes field2",
+        "units": "UTF8 peer name; visible consumer unresolved",
+        "disposition": "candidate_pending_visual",
+        "dynamic_result": "not_run",
+        "contract": "P05",
+        "embedded": false,
+        "ast_id": "sym_29ba57e3610e086fcde4bcc7"
+      },
+      "source_contract": "Existing typed protobuf optional field2 is a bounded candidate byte label, not36B NPID. In the qualified native Director provider,0049114c/005b5084 returns output rows with Name+4, separate60B PeerRecord+24 and score words. A concrete consumer00946298 invokes the service interface slot+2c into a stack result at+8c. The loop begins its name pointer at stack+90, record pointer+20 from that name and independent score pointers+ec/+f0; rows advance0x64. On its insertion branch009464ac..bc, it calls008af388\u2192008af0f8. The latter bounds the label to17bytes (at most16 data plus NUL) at search record+1, separately stores scores+14/+18 and60B PeerRecord+20.",
+      "recommendation": "Keep the Name spelling. Add precise native candidate/search-record support metadata if useful, while keeping dynamic_result not_run and the actual visible recipient gap active.",
+      "receiver_boundary": "The new consumer invokes the known Director-service interface getter0048eb7c and slot+2c. The exact qualified implementation table013edc38+2c\u21920185ea80\u2192005b5084 is retained. No dynamic receiver/vtable capture was made, so this is a source path through that installed implementation, not proof every runtime backend uses it.",
+      "remaining_visible_obligation": "No actual candidate label widget or other claimed visible endpoint is joined; no UI name, selection causality, complete search behavior or contact/participation/NPID alias is promoted. Insertion can be bypassed by the separate candidate-identity branch; no blanket global non-use assertion.",
+      "dynamic_status_held": "not_run"
+    },
+    {
+      "source_id": "sym_161856bac480371817069003",
+      "symbol": "ParticipationMember.DisplayName",
+      "case_id": "presentation::ParticipationMember.DisplayName",
+      "owner_pointer": "presentation/inventory.json#/fields/160",
+      "prior_owner_row": {
+        "id": "ParticipationMember.DisplayName",
+        "group": "P06",
+        "source": "internal/bapwire/resource_lifecycle.go",
+        "line": 225,
+        "type": "*[17]uint16",
+        "json_alias": null,
+        "source_comment": "",
+        "claimed_meaning": "DisplayName",
+        "meaning_status": "source_named_pending_visual",
+        "wire_width": 272,
+        "units": "fixed17 UTF16 units with terminator; biased16 scalars",
+        "disposition": "candidate_pending_visual",
+        "dynamic_result": "inconclusive",
+        "contract": "P06",
+        "embedded": false,
+        "ast_id": "sym_161856bac480371817069003",
+        "dynamic_receipt": "P06-name004-result.json",
+        "dynamic_limit": "Actual encoded field changes and restoration qualified; tested Tower UI did not establish render sensitivity. No global no-effect inference."
+      },
+      "source_contract": "The current source chooses localOnlineName, or account.DisplayName as fallback, converts to16 usable UTF16units plusNUL and emits the17-unit participation member field. Existing native007a6644 selects resource kind6/slot0 by model+50 key, then kind6/slot1 by the returned row+8 key, and walks20rows from returned record+8 in0x30 strides. It reads key+0, emblem+8 and17UTF16units+0xa, comparing/copying through000bafa0/000bb0d4/000bb18c. This supplements the prior bounded model-copy proof; the final actual self-menu use remains unqualified.",
+      "recommendation": "Retain the prior inconclusive recipient result and explicit missing context. No automatic source-only exclusion of this primary named display field.",
+      "remaining_visible_obligation": "The tested self FIRETEAM/GAME/header remained the RPCN string despite qualified changed native units and restoration. The resource/model selector context, final rendered recipient and possible override are not solved by these copies. Network-membership name-cache040 uses distinct20-row stride0xe0 records and is not an alias to this0x30 member vector.",
+      "dynamic_status_held": "inconclusive"
+    }
+  ],
+  "no_claims": [
+    "No new visual acceptance or reclassification of the two unresolved primary native names.",
+    "No repeated Ready scan; unresolved producer remains documented in peer-reader001/participation-ready-local-refresh005.json.",
+    "No source edits, new test framework, code execution, runtime, bulk media or game copy."
+  ],
+  "requested_root_adjudication": "Only host Identity.Name509 is proposed as source-binding. The other two retain their existing visual dispositions and become more precise source support records, if root agrees."
+}

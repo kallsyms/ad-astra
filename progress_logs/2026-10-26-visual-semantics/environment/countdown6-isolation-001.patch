@@ -1,0 +1,390 @@
+--- a/v2/internal/bap/visual_semantics_probe_fixture.go
++++ b/v2/internal/bap/visual_semantics_probe_fixture.go
+@@ -518,6 +518,13 @@
+ 		return nil, fmt.Errorf("typed codec rejected request: %w", err)
+ 	}
+ 	command.PublicationGuard = visualProbePublicationGuard{Baseline: baseline}
++	commands, err := environmentCountdown6Commands(request, baseline, command)
++	if err != nil {
++		return nil, err
++	}
++	if request.CaseID == environmentCountdown6Prefix+"setup" {
++		contextRecord["countdown6_disclosed_prerequisite"] = environmentCountdown6Timer()
++	}
+ 	contextRecord["before"] = json.RawMessage(currentJSON)
+ 	contextRecord["captured_baseline"] = baseline.State
+ 	contextRecord["requested"] = json.RawMessage(desired)
+@@ -526,7 +533,7 @@
+ 		"result": contextRecord})
+ 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+ 	defer cancel()
+-	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, []storySensorCommand{command}); err != nil {
++	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, commands); err != nil {
+ 		return contextRecord, err
+ 	}
+ 	session.mu.Lock()
+--- /dev/null
++++ b/v2/internal/bap/environment_countdown6.go
+@@ -0,0 +1,137 @@
++package bap
++
++import (
++	"bytes"
++	"fmt"
++	"strings"
++	"time"
++)
++
++const environmentCountdown6Prefix = "ENV-COUNTDOWN6-001-"
++
++// This is a fixed HUD prerequisite, not a timer-field experiment. The native
++// nonrunning getter returns stored RemainingTicks without advancing or clamping.
++// A positive stored value avoids a deadline or resampling during Phase3/6/3.
++func environmentCountdown6Timer() missionTimerState {
++	return missionTimerState{ActivityTimerState{
++		MaxElapsedTicks: 300, RemainingTicks: 300, Rate: 1,
++	}}
++}
++
++func environmentCountdown6Lifetime(phase ActivityLifetimePhase) ActivityLifetimeState {
++	state := initialActivityLifetimeState(phase)
++	state.Unknown01 = 0
++	state.Unknown02 = false
++	state.PhaseIndex = 3
++	state.MapBubble = 7
++	state.Parameters = []ActivityLifetimeParameter{{
++		Key: 0x6620573f, Value: &SensorParameter{Boolean: true},
++	}}
++	return state
++}
++
++func environmentCountdown6SameRecord(a, b missionSensorState) bool {
++	x, xerr := a.record(false)
++	y, yerr := b.record(false)
++	return xerr == nil && yerr == nil && x.Bits == y.Bits && bytes.Equal(x.Data, y.Data)
++}
++
++type environmentCountdown6Guard struct {
++	visualProbePublicationGuard
++	priorLifetime ActivityLifetimeState
++	setup         bool
++	deadline      int64
++}
++
++func (guard environmentCountdown6Guard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
++	if err := guard.visualProbePublicationGuard.validateStoryPublication(session, core); err != nil {
++		return err
++	}
++	if time.Now().UnixMilli() >= guard.deadline || core.Catalog != "restoration" ||
++		core.Role != SelectedAccountPrimaryStream || core.Join.Identity.CharacterKey != 0x200000000ef35ec8 ||
++		core.lifetimeSensorKey() != (StorySensorKey{storyCommonRegistry, 16, 3}) ||
++		core.activityTimerSensorKey() != (StorySensorKey{storyCommonRegistry, 17, 2}) {
++		return errStoryPublicationScope
++	}
++	lifetime, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
++	if !ok || !environmentCountdown6SameRecord(lifetime, guard.priorLifetime) {
++		return fmt.Errorf("Countdown6 predecessor lifetime changed before publication")
++	}
++	timer, exists := core.MissionAuthority[core.activityTimerSensorKey()]
++	if guard.setup {
++		if exists {
++			return fmt.Errorf("Countdown6 setup acquired another owned timer")
++		}
++		return nil
++	}
++	held, typed := timer.(missionTimerState)
++	if !exists || !typed || !environmentCountdown6SameRecord(held, environmentCountdown6Timer()) {
++		return fmt.Errorf("Countdown6 held timer changed before publication")
++	}
++	return nil
++}
++
++// Only this exact private setup may establish the otherwise absent retained
++// timer. Ordinary requests and normal Results publication remain unchanged.
++// Setup emits F17 plus F16 through the existing projector and shared writer;
++// every measured leg emits F16 alone with a guarded, unchanged positive F17.
++func environmentCountdown6Commands(request visualSemanticsProbeRequest, baseline visualProbeBaseline, command storySensorCommand) ([]storySensorCommand, error) {
++	if !strings.HasPrefix(request.CaseID, environmentCountdown6Prefix) {
++		return []storySensorCommand{command}, nil
++	}
++	setup := false
++	phase, predecessor := ActivityLifetimePlaying, ActivityLifetimePlaying
++	switch request.CaseID {
++	case environmentCountdown6Prefix + "setup":
++		setup = true
++	case environmentCountdown6Prefix + "A-control3":
++	case environmentCountdown6Prefix + "B-countdown6":
++		phase = ActivityLifetimeCountdown
++	case environmentCountdown6Prefix + "A2-playing3":
++		predecessor = ActivityLifetimeCountdown
++	default:
++		return nil, fmt.Errorf("unknown Countdown6 private case")
++	}
++	probeGuard, ok := command.PublicationGuard.(visualProbePublicationGuard)
++	if !ok || probeGuard.Baseline.Core != baseline.Core || probeGuard.Baseline.Session != baseline.Session ||
++		request.Domain != "lifetime" || request.Catalog != "restoration" ||
++		request.Registry != storyCommonRegistry || request.Family != 16 || request.SensorName != "lifetime" ||
++		request.ExpectedSessionID == "" || request.DeadlineUnixMilli <= time.Now().UnixMilli() ||
++		command.Role != 1 || command.Registry != storyCommonRegistry || command.Family != 16 || command.Name != "lifetime" ||
++		command.Restart || command.RetainWorld || command.ResumeAllocation ||
++		baseline.Core == nil || baseline.Core.Catalog != "restoration" || baseline.Core.Role != SelectedAccountPrimaryStream ||
++		baseline.Core.Join.Identity.CharacterKey != 0x200000000ef35ec8 ||
++		baseline.Domain != "lifetime" || baseline.Key != (StorySensorKey{storyCommonRegistry, 16, 3}) ||
++		baseline.Current.Index != 56 || baseline.Current.Ordinal != 56 || baseline.Current.Hash != 782826392 ||
++		baseline.Epoch != 0 {
++		return nil, fmt.Errorf("Countdown6 case lacks its exact Restoration ownership")
++	}
++	if setup && request.Action != "setup" || !setup && (request.Action != "publish" || request.Field != "/Phase") {
++		return nil, fmt.Errorf("Countdown6 case has the wrong operation")
++	}
++	want := environmentCountdown6Lifetime(phase)
++	actual, ok := command.State.(ActivityLifetimeState)
++	if !ok || !environmentCountdown6SameRecord(actual, want) {
++		return nil, fmt.Errorf("Countdown6 case changed a held lifetime field")
++	}
++	var captured ActivityLifetimeState
++	if err := visualProbeDecode(baseline.State, &captured); err != nil {
++		return nil, err
++	}
++	prior := environmentCountdown6Lifetime(predecessor)
++	if setup {
++		prior = captured
++	} else if !environmentCountdown6SameRecord(captured, environmentCountdown6Lifetime(ActivityLifetimePlaying)) {
++		return nil, fmt.Errorf("Countdown6 measured baseline is not the prepared playable state")
++	}
++	guard := environmentCountdown6Guard{probeGuard, prior, setup, request.DeadlineUnixMilli}
++	command.PublicationGuard = guard
++	if !setup {
++		return []storySensorCommand{command}, nil
++	}
++	timer := storySensorCommand{
++		Role: 1, Registry: storyCommonRegistry, Family: 17, Name: "lifetime_timer",
++		State: environmentCountdown6Timer(), PublicationGuard: guard,
++	}
++	return []storySensorCommand{timer, command}, nil
++}
+--- /dev/null
++++ b/v2/internal/bap/environment_countdown6_test.go
+@@ -0,0 +1,222 @@
++package bap
++
++import (
++	"bytes"
++	"context"
++	"encoding/hex"
++	"encoding/json"
++	"reflect"
++	"testing"
++	"time"
++)
++
++func environmentCountdown6TestContext(t *testing.T) (*activityInstance, *Session, visualProbeBaseline) {
++	t.Helper()
++	key := StorySensorKey{storyCommonRegistry, 16, 3}
++	state := initialActivityLifetimeState(ActivityLifetimePlaying)
++	blob, err := json.Marshal(state)
++	if err != nil {
++		t.Fatal(err)
++	}
++	core := &selectedAccountCore{Catalog: "restoration", Role: SelectedAccountPrimaryStream,
++		Published: true, ClientSceneInitialized: true,
++		Admission:        &ActivityAdmissionLayout{Registry: storyCommonRegistry, Lifetime: 3, Timer: 2, ExperienceIndex: -1},
++		Join:             SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: 0x200000000ef35ec8}},
++		MissionAuthority: map[StorySensorKey]missionSensorState{key: state}}
++	activity := &activityInstance{kind: "restoration"}
++	session := &Session{selectedCore: core, selectedCoreOwned: true, activity: activity, restorationSocket: 1,
++		outbound: make(chan outboundBatch, 1), conn: &storyPartialWriteConn{}, cryptoReady: true,
++		crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
++	session.towerBubble.current = &bubbleReference{Ordinal: 56, Index: 56, Hash: 782826392, Kind: 1}
++	activity.sockets[0] = session
++	baseline := visualProbeBaseline{Session: session, Core: core, Activity: activity,
++		Current: *session.towerBubble.current, Key: key, Domain: "lifetime", State: blob}
++	return activity, session, baseline
++}
++
++func environmentCountdown6TestRequest(caseID string) visualSemanticsProbeRequest {
++	request := visualSemanticsProbeRequest{CaseID: environmentCountdown6Prefix + caseID,
++		Action: "publish", Domain: "lifetime", Catalog: "restoration", Registry: storyCommonRegistry,
++		Family: 16, SensorName: "lifetime", ExpectedSessionID: "countdown6-test-session", Field: "/Phase",
++		DeadlineUnixMilli: time.Now().Add(5 * time.Second).UnixMilli()}
++	if caseID == "setup" {
++		request.Action, request.Field = "setup", ""
++	}
++	return request
++}
++
++func environmentCountdown6TestCommand(baseline visualProbeBaseline, phase ActivityLifetimePhase) storySensorCommand {
++	return storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16,
++		State: environmentCountdown6Lifetime(phase), PublicationGuard: visualProbePublicationGuard{baseline}}
++}
++
++func environmentCountdown6TestWrite(t *testing.T, activity *activityInstance, session *Session, request visualSemanticsProbeRequest, baseline visualProbeBaseline, phase ActivityLifetimePhase) []orderedInitialSensorRecord {
++	t.Helper()
++	commands, err := environmentCountdown6Commands(request, baseline, environmentCountdown6TestCommand(baseline, phase))
++	if err != nil {
++		t.Fatal(err)
++	}
++	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
++	defer cancel()
++	done := make(chan error, 1)
++	go func() { done <- activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, commands) }()
++	batch := nextStoryBatch(t, ctx, session)
++	if err := finishStoryBatch(session, batch); err != nil {
++		t.Fatal(err)
++	}
++	if err := <-done; err != nil {
++		t.Fatal(err)
++	}
++	// finishStoryBatch exercises actual writeMessages reparse/re-Marshal and
++	// encryption. These are the serialized rows, not a direct record() call.
++	rows := feedbackBatchRows(t, batch)
++	if len(rows) != 1 || rows[0].RowKind != SASensorAuthUpdate {
++		t.Fatal("Countdown6 publication added another resource row", rows)
++	}
++	stream, _, _, _ := admissionStreamForTest(t, rows[0].Body)
++	return stream.Records
++}
++
++func TestEnvironmentCountdown6RealWriterOnlyPhaseChanges(t *testing.T) {
++	activity, session, baseline := environmentCountdown6TestContext(t)
++	setup := environmentCountdown6TestWrite(t, activity, session, environmentCountdown6TestRequest("setup"), baseline, ActivityLifetimePlaying)
++	if len(setup) != 2 || setup[0].Key != (StorySensorKey{storyCommonRegistry, 17, 2}) || setup[1].Key != baseline.Key {
++		t.Fatal("setup did not serialize exactly timer then lifetime", setup)
++	}
++	timer, err := readActivityTimerRecord(setup[0].initialSensorRecord)
++	if err != nil || timer != environmentCountdown6Timer().ActivityTimerState || timer.Running || timer.RemainingTicks != 300 {
++		t.Fatal("setup is not the exact stored positive countdown", timer, err)
++	}
++	t.Logf("synthetic Countdown6 setup F17 bits=%d hex=%s; paused positive300 prerequisite", setup[0].Bits, hex.EncodeToString(setup[0].Data))
++	blob, err := json.Marshal(environmentCountdown6Lifetime(ActivityLifetimePlaying))
++	if err != nil {
++		t.Fatal(err)
++	}
++	baseline.State = blob
++	var actual []initialSensorRecord
++	for index, leg := range []struct {
++		id    string
++		phase ActivityLifetimePhase
++	}{{"A-control3", ActivityLifetimePlaying}, {"B-countdown6", ActivityLifetimeCountdown}, {"A2-playing3", ActivityLifetimePlaying}} {
++		records := environmentCountdown6TestWrite(t, activity, session, environmentCountdown6TestRequest(leg.id), baseline, leg.phase)
++		if len(records) != 1 || records[0].Key != baseline.Key {
++			t.Fatal("measured leg added F17 or another sensor", records)
++		}
++		record := records[0].initialSensorRecord
++		lifetime, err := readActivityLifetimeRecord(record)
++		if err != nil || !environmentCountdown6SameRecord(lifetime, environmentCountdown6Lifetime(leg.phase)) {
++			t.Fatal("measured lifetime changed a held field", lifetime, err)
++		}
++		held, ok := session.selectedCore.MissionAuthority[session.selectedCore.activityTimerSensorKey()].(missionTimerState)
++		if !ok || held.ActivityTimerState != timer {
++			t.Fatal("measured phase changed retained timer", held)
++		}
++		t.Logf("synthetic Countdown6 leg%d F16 bits=%d hex=%s; F17 unchanged", index, record.Bits, hex.EncodeToString(record.Data))
++		actual = append(actual, record)
++	}
++	if actual[0].Bits != actual[2].Bits || !bytes.Equal(actual[0].Data, actual[2].Data) {
++		t.Fatal("A2 is not byte-identical to A1")
++	}
++	var changed []int
++	for bit := 0; bit < actual[0].Bits; bit++ {
++		mask := byte(1 << (7 - bit%8))
++		if actual[0].Data[bit/8]&mask != actual[1].Data[bit/8]&mask {
++			changed = append(changed, bit)
++		}
++	}
++	if len(changed) != 2 || changed[0] != 4 || changed[1] != 5 {
++		t.Fatal("full F16 changed outside Phase3/6 bits", changed)
++	}
++}
++
++func TestEnvironmentCountdown6RejectsWrongCaseAndHeldFields(t *testing.T) {
++	_, _, baseline := environmentCountdown6TestContext(t)
++	for _, wrong := range []string{"unknown-case", "catalog", "character", "current", "epoch", "action", "field", "phase-index", "guard", "deadline"} {
++		t.Run(wrong, func(t *testing.T) {
++			_, _, b := environmentCountdown6TestContext(t)
++			b.State, _ = json.Marshal(environmentCountdown6Lifetime(ActivityLifetimePlaying))
++			request := environmentCountdown6TestRequest("B-countdown6")
++			command := environmentCountdown6TestCommand(b, ActivityLifetimeCountdown)
++			switch wrong {
++			case "unknown-case":
++				request.CaseID = environmentCountdown6Prefix + "not-allowed"
++			case "catalog":
++				request.Catalog = "tower"
++			case "character":
++				b.Core.Join.Identity.CharacterKey++
++			case "current":
++				b.Current.Index++
++			case "epoch":
++				b.Epoch++
++			case "action":
++				request.Action = "setup"
++			case "field":
++				request.Field = "/PhaseIndex"
++			case "phase-index":
++				state := command.State.(ActivityLifetimeState)
++				state.PhaseIndex++
++				command.State = state
++			case "guard":
++				command.PublicationGuard = nil
++			case "deadline":
++				request.DeadlineUnixMilli = 1
++			}
++			if _, err := environmentCountdown6Commands(request, b, command); err == nil {
++				t.Fatal("invalid private request accepted")
++			}
++		})
++	}
++	request := environmentCountdown6TestRequest("setup")
++	request.CaseID = "ordinary-unrelated-case"
++	command := environmentCountdown6TestCommand(baseline, ActivityLifetimePlaying)
++	commands, err := environmentCountdown6Commands(request, baseline, command)
++	if err != nil || len(commands) != 1 || !reflect.DeepEqual(commands[0], command) {
++		t.Fatal("ordinary case entered the private initializer", commands, err)
++	}
++}
++
++func TestEnvironmentCountdown6QueuedWriterRejectsDrift(t *testing.T) {
++	for _, drift := range []string{"timer", "lifetime", "current", "epoch", "generation", "occurrence", "character"} {
++		t.Run(drift, func(t *testing.T) {
++			activity, session, baseline := environmentCountdown6TestContext(t)
++			core := session.selectedCore
++			core.MissionAuthority[core.activityTimerSensorKey()] = environmentCountdown6Timer()
++			core.MissionAuthority[baseline.Key] = environmentCountdown6Lifetime(ActivityLifetimePlaying)
++			baseline.State, _ = json.Marshal(environmentCountdown6Lifetime(ActivityLifetimePlaying))
++			request := environmentCountdown6TestRequest("B-countdown6")
++			commands, err := environmentCountdown6Commands(request, baseline, environmentCountdown6TestCommand(baseline, ActivityLifetimeCountdown))
++			if err != nil {
++				t.Fatal(err)
++			}
++			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
++			defer cancel()
++			done := make(chan error, 1)
++			go func() { done <- activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, commands) }()
++			batch := nextStoryBatch(t, ctx, session)
++			switch drift {
++			case "timer":
++				changed := environmentCountdown6Timer()
++				changed.RemainingTicks--
++				core.MissionAuthority[core.activityTimerSensorKey()] = changed
++			case "lifetime":
++				changed := environmentCountdown6Lifetime(ActivityLifetimePlaying)
++				changed.PhaseIndex++
++				core.MissionAuthority[baseline.Key] = changed
++			case "current":
++				session.towerBubble.current.Index++
++			case "epoch":
++				session.towerBubble.sensorEpoch++
++			case "generation":
++				session.resourceJoinGeneration++
++			case "occurrence":
++				core.PhaseScenes.occurrence++
++			case "character":
++				core.Join.Identity.CharacterKey++
++			}
++			err = finishStoryBatch(session, batch)
++			if err == nil || <-done == nil || session.conn.(*storyPartialWriteConn).writes != 0 {
++				t.Fatal("queued drift reached transport", err)
++			}
++		})
++	}
++}

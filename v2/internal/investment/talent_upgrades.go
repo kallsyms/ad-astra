@@ -21,6 +21,15 @@ type TalentNodeUpgradePolicy struct {
 	Sources             []string `json:"sources"`
 }
 
+// NodeSetHash is the node's own exclusive set (native node+0x1c), not the
+// activation's prerequisite RequiredNodeSetHash. Only independently qualified
+// free, deterministic, single-step members can be selected by a switch.
+type TalentNodeSwitchPolicy struct {
+	TalentNodeUpgradePolicy
+	NodeSetHash  uint32 `json:"nodeSetHash"`
+	SameSetNodes []int  `json:"sameSetNodes"`
+}
+
 // The native unset content hash means there is no required node set. A real
 // set is satisfied by any acquired member, independently of explicit required
 // nodes, which must all be acquired (00c54a24).
@@ -81,4 +90,61 @@ func TalentNodeUpgradePolicyByGridNode(gridHash uint32, nodeIndex int) (TalentNo
 		}
 	}
 	return TalentNodeUpgradePolicy{}, false
+}
+
+var talentNodeSwitchPolicies = func() map[[2]uint32]TalentNodeSwitchPolicy {
+	var catalog struct {
+		Version  int                      `json:"version"`
+		Policies []TalentNodeSwitchPolicy `json:"switchPolicies"`
+	}
+	if err := json.Unmarshal(talentNodeUpgradeJSON, &catalog); err != nil {
+		panic(err)
+	}
+	if catalog.Version != 1 {
+		panic("unsupported native talent switch policy version")
+	}
+	out := make(map[[2]uint32]TalentNodeSwitchPolicy)
+	for _, policy := range catalog.Policies {
+		grid, known := TalentGridByHash(policy.GridHash)
+		key := [2]uint32{policy.GridHash, uint32(policy.NodeIndex)}
+		if !known || policy.NodeIndex < 0 || policy.NodeIndex >= len(grid.Nodes) || policy.NodeIndex >= 36 ||
+			policy.NativeStep != 0 || policy.XPIndex < 0 || policy.XPIndex >= 3 || policy.MinimumXP < 0 ||
+			policy.DefinitionVersion == "" || len(policy.Sources) == 0 || out[key].DefinitionVersion != "" ||
+			policy.NodeSetHash == 0 || policy.NodeSetHash == NoRequiredTalentNodeSet || len(policy.SameSetNodes) < 2 {
+			panic("invalid native talent switch policy")
+		}
+		node := grid.Nodes[policy.NodeIndex]
+		if node.StepCount != 1 || node.Variable != -1 || len(node.Steps) != 1 || node.Steps[0].Step != 0 ||
+			node.Steps[0].Property != 0 || node.Steps[0].PropertyCount != 1 ||
+			(policy.RequiredNodeSetHash == NoRequiredTalentNodeSet) != (len(policy.RequiredAnyNodes) == 0) || policy.RequiredNodeSetHash == 0 {
+			panic("unsupported native talent switch step")
+		}
+		for _, indices := range [][]int{policy.SameSetNodes, policy.RequiredNodes, policy.RequiredAnyNodes} {
+			seen := map[int]bool{}
+			for _, index := range indices {
+				if index < 0 || index >= len(grid.Nodes) || index >= 36 || seen[index] {
+					panic("invalid native talent switch node set")
+				}
+				seen[index] = true
+			}
+		}
+		member := false
+		for _, index := range policy.SameSetNodes {
+			member = member || index == policy.NodeIndex
+		}
+		if !member {
+			panic("native talent switch set omits its own node")
+		}
+		out[key] = policy
+	}
+	return out
+}()
+
+func TalentNodeSwitchPolicyByGridNode(gridHash uint32, nodeIndex int) (TalentNodeSwitchPolicy, bool) {
+	policy, known := talentNodeSwitchPolicies[[2]uint32{gridHash, uint32(nodeIndex)}]
+	policy.RequiredNodes = append([]int(nil), policy.RequiredNodes...)
+	policy.RequiredAnyNodes = append([]int(nil), policy.RequiredAnyNodes...)
+	policy.Sources = append([]string(nil), policy.Sources...)
+	policy.SameSetNodes = append([]int(nil), policy.SameSetNodes...)
+	return policy, known
 }

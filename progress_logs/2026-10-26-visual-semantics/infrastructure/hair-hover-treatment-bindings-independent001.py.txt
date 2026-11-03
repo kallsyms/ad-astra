@@ -1,0 +1,59 @@
+import sys,json,gzip,hashlib,struct
+from pathlib import Path
+sys.path.insert(0,'/tmp/d1-hair-hover-review001')
+import inspect_rrc_v6 as rrc
+import qualify_hair_draw001 as q
+root=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/identity')
+palroot=root/'re-hair-material-001/hair-palette-data-extract-035'
+palettes={2413:palroot/'80a7361d_ref-80801af4_type-10_subtype-00.bin',2414:palroot/'80a72ece_ref-80801af4_type-10_subtype-00.bin',2416:palroot/'80a6eff9_ref-80801af4_type-10_subtype-00.bin',2417:palroot/'80a6f813_ref-80801af4_type-10_subtype-00.bin'}
+indices={'Hair1':root/'hair-rsx001/hair1-buffer-source002/payloads/80a03e57_ref-ffffffff_type-01_subtype-06.bin','Hair2':root/'re-hair2-decal-001/mesh0-buffer-payloads-006/raw/809f9f23_ref-ffffffff_type-01_subtype-06.bin'}
+streams={'Hair1':[(0,root/'hair-rsx001/hair1-buffer-source002/payloads/809f9527_ref-ffffffff_type-01_subtype-04.bin'),(2,root/'hair-rsx001/hair1-buffer-source002/payloads/80a072c1_ref-ffffffff_type-01_subtype-04.bin')],'Hair2':[(0,root/'re-hair2-decal-001/mesh0-buffer-payloads-006/raw/809f9522_ref-ffffffff_type-01_subtype-04.bin'),(8,root/'re-hair2-decal-001/mesh0-buffer-payloads-006/raw/809f9523_ref-ffffffff_type-01_subtype-04.bin')]}
+def sha(data):return hashlib.sha256(data).hexdigest()
+def fp_words(raw):
+ return [(((w<<8)&0xff00ff00)|((w>>8)&0x00ff00ff))&0xffffffff for w in struct.unpack('<4I',raw)]
+result={'status':'four_registered_draw_bindings_and_palette_literals_verified','parser_sha256':sha(Path(rrc.__file__).read_bytes()),'qualifier_sha256':sha(Path(q.__file__).read_bytes()),'legs':[],'capture_or_media_rehashed':False,'runtime_access':False}
+for leg,wanted in [('B',[(1815,'Hair1',2413),(11111,'Hair2',2417)]),('H1B',[(6814,'Hair1',2416),(11441,'Hair2',2414)])]:
+ path=root/'hair-hover002'/leg/'attempt002/draw-application001.json';report=json.loads(path.read_text())
+ with gzip.open(report['capture'],'rb') as f:data=f.read(rrc.MAX_BYTES+1)
+ assert len(data)<=rrc.MAX_BYTES and len(data)==report['uncompressed_bytes']
+ parsed=rrc.parse(data);assert len(parsed['commands'])==report['commands'] and len(parsed['blocks'])==report['memory_states']
+ associations=rrc.inspect(data,parsed,{str(p):p.read_bytes() for p in indices.values()})
+ selected=[]
+ for command,mesh,palette in wanted:
+  row=next(x for x in report['matched_draws'] if x['command']==command)
+  draw=next(x for x in associations if x['command_index']==command)
+  assert draw['method']=='1808' and draw['value']=='00000000'
+  assert draw['base_offset']=='00000000' and draw['base_index']=='00000000' and draw['index_dma']=='00000010'
+  source=indices[mesh];start,count=(718,1442) if mesh=='Hair1' else (190,1016)
+  assert len(draw['memory_matches'])==1 and draw['memory_matches'][0]['matches']==[{'source':str(source),'source_offset':start,'bytes':count,'captured_block_sha256':sha(source.read_bytes()[start:start+count])}]
+  registers,_,_,_=q.reconstruct(parsed,command);linked=parsed['commands'][command][2]
+  def captured(state):
+   block=parsed['blocks'][state];offset,size=parsed['contents'][block['data_state']]
+   return block,bytes(data[offset:offset+size])
+  idx=draw['memory_matches'][0];state=int(idx['memory_state'],16);block,raw=captured(state)
+  assert block['offset']==registers[0x181c//4] and raw==source.read_bytes()[start:start+count]
+  stream_checks=[]
+  for attribute,p in streams[mesh]:
+   address=registers[0x1680//4+attribute]
+   candidates=[s for s in linked if parsed['blocks'][s]['offset']==address and parsed['blocks'][s]['location']==0]
+   assert len(candidates)==1
+   block,raw=captured(candidates[0]);original=p.read_bytes()
+   assert len(raw)==len(original)+4 and raw[:len(original)]==original
+   stream_checks.append({'attribute':attribute,'source':str(p),'declared_bytes':len(original),'captured_bytes':len(raw),'full_source_prefix_matches':True})
+  fpstate=row['shader_memory_state'];assert fpstate in linked
+  block,fp=captured(fpstate);bound=registers[0x8e4//4]
+  assert block['offset']==bound&~3 and bound&3==1 and block['location']==0
+  assert len(fp)==row['shader_bytes'] and sha(fp)==row['shader_sha256']
+  literals=[];paldata=palettes[palette].read_bytes()
+  for instr,paloff in ([(92,0x80),(104,0x90)] if mesh=='Hair1' else [(16,0x80)]):
+   words=fp_words(fp[instr*16:(instr+1)*16]);value=struct.pack('>4I',*fp_words(fp[(instr+1)*16:(instr+2)*16]))
+   expected_op=2 if mesh=='Hair1' else 4
+   assert ((words[0]>>24)&63)==expected_op and words[0]>>31==1
+   assert any((w&3)==2 for w in words[1:])
+   assert value==paldata[paloff:paloff+16]
+   literals.append({'instruction_16byte_index':instr,'literal_16byte_index':instr+1,'opcode':'MUL_sat' if mesh=='Hair1' else 'MAD_sat','palette_offset':paloff,'literal_hex':value.hex()})
+  selected.append({'command':command,'mesh':mesh,'palette_selector':palette,'index_source_offset':start,'index_bytes':count,'fragment_bound_register':f'{bound:08x}','fragment_state':fpstate,'fragment_bytes':len(fp),'fragment_sha256':sha(fp),'streams':stream_checks,'literal_matches':literals})
+ result['legs'].append({'leg':leg,'application_report_sha256':sha(path.read_bytes()),'capture':report['capture'],'uncompressed_bytes':len(data),'draws':selected})
+result['palette_sources']={str(k):{'path':str(p),'bytes':p.stat().st_size,'sha256':sha(p.read_bytes())} for k,p in palettes.items()}
+out=Path('/tmp/d1-hair-hover-review001/result001.json');out.write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({'path':str(out),'four_draws_passed':True,'sha256':sha(out.read_bytes())}))
+

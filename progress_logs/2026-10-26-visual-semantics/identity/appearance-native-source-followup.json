@@ -1,0 +1,89 @@
+{
+  "fields": [
+    "Appearance.FeatureIndex",
+    "Appearance.FeatureColor[0]",
+    "Appearance.FeatureColor[1]",
+    "Appearance.FeatureColor[2]",
+    "Appearance.Personality"
+  ],
+  "status": "Legitimate layout-matched application found; native visual meaning/alternate setter unresolved",
+  "schema": "8080181a fixed234bits/native36bytes",
+  "native_copy": {
+    "range": "00c4dd04..00c4ddbc",
+    "layout": "Copies three identity bytes then all twelve appearance fields into an expanded record at+4.",
+    "fields": [
+      {
+        "symbol": "FeatureIndex",
+        "source_offset": "0x03",
+        "destination_offset": "0x07",
+        "instructions": [
+          "00c4dd3c lbz r3,3(r27)",
+          "00c4dd40 stb r3,7(r25)"
+        ]
+      },
+      {
+        "symbol": "FeatureColor[0..2]",
+        "source_offsets": [
+          "0x12",
+          "0x14",
+          "0x16"
+        ],
+        "destination_offsets": [
+          "0x16",
+          "0x18",
+          "0x1a"
+        ],
+        "instructions": "00c4dd84..00c4dd94 copies3halfwords without numeric conversion"
+      },
+      {
+        "symbol": "Personality",
+        "source_offset": "0x1c",
+        "destination_offset": "0x20",
+        "instructions": [
+          "00c4dda8 lwz r3,0x1c(r27)",
+          "00c4ddac stw r3,0x20(r25)"
+        ]
+      }
+    ],
+    "raw_output": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-appearance/appearance-typed-reader-027.txt",
+    "limit": "A concrete whole-appearance application/forwarding path; the expanded record consumer/material behavior is not recovered, so this is not visual proof."
+  },
+  "native_creator": {
+    "registration": [
+      "00790900 c_cui_character_creation_data_component",
+      "00795420 cui::c_character_creation_selection_handler_component"
+    ],
+    "catalog_accessor": "002a3f04 bounds an ordinal and returns0x114stride rows from002a3e20 root+58 lookup.",
+    "reset_dispatch": "007929a8..00792b74 visits selector positions3..14; eight branches read catalog counts at+30,+44,+6c,+80,+94,+a8,+bc,+e4. Other cases default/skip. Exact unresolved-field binding to those internal UI slots is not established.",
+    "existing_qualified_endpoint": "native-creator-exo-spikes/receipt.json remains HeadFeature\u2192HairIndex6/HairColor0=2145, FeatureIndex0 and allFeatureColor-1.",
+    "limit": "No new legitimate alternate Feature/Personality UI value identified. No inferred FeatureIndex/FeatureColor labels from slot order alone."
+  },
+  "limits": [
+    "Public Feature/personality names remain preserved. No speculative rename or unused-field claim.",
+    "No material consumer or alternate valid field value has been qualified; previous inconclusive cases remain unchanged.",
+    "A generic layout-matched copy is explicit forwarding evidence only, not a visible HeadFeature label or client rendering proof.",
+    "No live contrast proposed: require a valid native field-specific source and a sensitive consumer first."
+  ],
+  "provenance": "source-followup/provenance.json",
+  "package_candidates_not_established": [
+    {
+      "tag": "80a5e20c",
+      "class": "80802070",
+      "size": 84,
+      "sha256": "f8a63cb13cc7943de5f054de9f11b7f5120c0f826a3ca12c9ce55de36d77dbef",
+      "receipt": "../infrastructure/customization-source-receipt.json",
+      "limit": "Qualified coherent012f_4 extract, but not established as the creator catalog/root. It cannot itself contain offset58. Do not use the neighboring tag number as a semantic association."
+    },
+    {
+      "tag": "80a5e211",
+      "source_relation": "Explicit ref at20c file+50",
+      "registered_package": "012f_4",
+      "type": "20/subtype01",
+      "entry_reference": "80a5e212",
+      "size": 88,
+      "sha256": "c9cb150e0f25daa079e1fadb395fb416a2d21daa111a22315d77ef91eba5d9ae",
+      "receipt": "../infrastructure/customization-source-001/80a5e211-receipt.json (NAS)",
+      "limit": "Explicit qualification only. Payload not established as0x114-stride catalog. Entryref212 not followed; bounded branch stopped without a graphics/type or unused-field inference."
+    }
+  ]
+}

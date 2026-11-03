@@ -1,0 +1,134 @@
+{
+  "review_id": "root-equipment-roster-arrangement001",
+  "reviewer": "root",
+  "lane": "equipment",
+  "case_ids": [
+    "equipment::sym_a9644bc9023f9397f446d986"
+  ],
+  "covered_source_ids": [
+    "sym_a9644bc9023f9397f446d986"
+  ],
+  "status": "verified-causal",
+  "acceptance_scope": "The roster equipmentRecord.arrangement index selects chest art independently of item identity in this Titan preview: Scoutmail197\u2192Armamentarium780\u2192Scoutmail197, with key, raw kind, pattern, palettes and all other card fields held.",
+  "evidence": [
+    "equipment/roster-arrangement-root-independent-review001.json",
+    "equipment/eq-roster-arrangement-001-result.json",
+    "equipment/re-roster-arrangement-001/source-review001.json",
+    "equipment/re-roster-arrangement-001/private-build-receipt001.json"
+  ],
+  "independent_review": [
+    "Root viewed all three full original settled roster images. The baseline black chest plate and pale side panels change to a chest with a cartridge strip and paired canisters, then restore. Existing head/weapon rendering artifacts and idle pose differences are outside the claim.",
+    "Root independently decoded all three original00ce responses at frame11 with pristine native80801951/80801954 schemas, including every resource child and padding. The only native leaf delta is /4/6/3/0/3 encoded32965\u219233548, corresponding to197\u2192780; full original response and both children restore exactly.",
+    "Root joined each response hash to its phase-specific acknowledged writer journal. Each phase has one planned/written pair; later journals are cumulative and were filtered by exact case ID.",
+    "Root checked DB integrity/foreign keys and independently compared six relevant closed DB tables across phases: character, items, talents, equipment, visuals and currencies remain identical. Ordinary login/resource bookkeeping is not whole-DB equality.",
+    "Root checked all five source hashes and the exact authored Titan Chest definitions and reviewed the narrow private typed roster override. The held three palette channels are compatible; no item grant or equip operation occurred.",
+    "Root independently rehashed all220 sealed artifacts on NAS and24 selected local originals/receipts. Each closure records both owned containers stopped and five global hashes restored."
+  ],
+  "not_claimed": [
+    "Only the roster chest-art consumer, not World equipment, inventory/public identity, abilities, exotic effects or all arrangements/classes/slots.",
+    "No claim that the mixed original item/palette plus alternative art is a retail-authored item combination. Supported same-class/slot/channel-set art is the disclosed diagnostic contrast.",
+    "Earlier joint armor-swap evidence remains separate; this result isolates arrangement only.",
+    "B initial model-loading image is setup, not evidence of missing geometry; the settled original is the reviewed result."
+  ],
+  "archive": {
+    "host": "a3950x",
+    "root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-023/roster-arrangement001",
+    "manifest_sha256": "bea6c1b20b895ced08df1a3e7c05a1a6c2b4e760b2fc7fcbdc96143faee4ca61",
+    "verified_files": 220,
+    "verified_bytes": 53985900,
+    "local_verified_artifacts": 24
+  },
+  "root_native_review": {
+    "records": {
+      "A": {
+        "frame": 11,
+        "ts": 1793198058.53868,
+        "payload_sha256": "24a7e6aaf03de59a451706f3232fbb6c7bc61b2fccb1322744f59c3a7c7d411b",
+        "children": [
+          {
+            "token": "0xa2ac2c74",
+            "key": "0x4000000007bad13f",
+            "bytes": 81,
+            "sha256": "6343da7043543e2ef10dae2918af0c9598a1a51001183eb73ced009c8c06f4dd",
+            "bits": 648
+          },
+          {
+            "token": "0x7d473c17",
+            "key": "0x200000000ef35ec8",
+            "bytes": 950,
+            "sha256": "90c0f56aa9317ec2d7c1df2749c25fd1d7e1d58fd963ce917b04667af8b56fab",
+            "bits": 7595
+          }
+        ]
+      },
+      "B": {
+        "frame": 11,
+        "ts": 1793198276.0645292,
+        "payload_sha256": "1d6a335e410aeda1487a01799a4b97013428dbb0f3ab090a879ed4186b14b638",
+        "children": [
+          {
+            "token": "0xa2ac2c74",
+            "key": "0x4000000007bad13f",
+            "bytes": 81,
+            "sha256": "6343da7043543e2ef10dae2918af0c9598a1a51001183eb73ced009c8c06f4dd",
+            "bits": 648
+          },
+          {
+            "token": "0x7d473c17",
+            "key": "0x200000000ef35ec8",
+            "bytes": 950,
+            "sha256": "061fab0a5b1e298c05df45469ea92896a3ef69035bdfd7bf12044d33864080fd",
+            "bits": 7595
+          }
+        ]
+      },
+      "A2": {
+        "frame": 11,
+        "ts": 1793198499.6863189,
+        "payload_sha256": "24a7e6aaf03de59a451706f3232fbb6c7bc61b2fccb1322744f59c3a7c7d411b",
+        "children": [
+          {
+            "token": "0xa2ac2c74",
+            "key": "0x4000000007bad13f",
+            "bytes": 81,
+            "sha256": "6343da7043543e2ef10dae2918af0c9598a1a51001183eb73ced009c8c06f4dd",
+            "bits": 648
+          },
+          {
+            "token": "0x7d473c17",
+            "key": "0x200000000ef35ec8",
+            "bytes": 950,
+            "sha256": "90c0f56aa9317ec2d7c1df2749c25fd1d7e1d58fd963ce917b04667af8b56fab",
+            "bits": 7595
+          }
+        ]
+      }
+    },
+    "only_native_delta": [
+      [
+        "/4/6/3/0/3",
+        32965,
+        33548
+      ]
+    ],
+    "held_DB_rows_equal_across_phases": true,
+    "complete_restoration": true,
+    "all_three_written_and_stopped": true
+  },
+  "originals": [
+    {
+      "phase": "A",
+      "sha256": "ebe7d48896075e3063f3f7d14f4735e076b983e8091826e53d05441ecdd2a25f"
+    },
+    {
+      "phase": "B",
+      "sha256": "2b7efae9622749ed39f27e6034eda8aa29a17b269e5f85fb7822b8596c2dec60"
+    },
+    {
+      "phase": "A2",
+      "sha256": "cf1ed6eaaf4a001de0cec3199649b638eb45bf5d2ab23ae63865ef4b3aad455b"
+    }
+  ],
+  "private_binary_sha256": "d7de50c0ab29316ae4257b116fcba76610112ba7f6bb2e4dd4069bd21d0ac23e",
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659"
+}

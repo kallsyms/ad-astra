@@ -1,0 +1,809 @@
+[
+  {
+    "case": "ENV-G01-v3-A0",
+    "requested_wire_timestamp": 1793065453,
+    "received_native_timestamps": [
+      1793065453
+    ],
+    "receiver_matches": true,
+    "receipt": {
+      "binary_sha256": "d772ef466fecb00ed890a629d07701190bdf06ceacc84c6cc7567a8a44fe504f",
+      "case_id": "ENV-G01-v3-A0",
+      "finished_unix_milli": 1793065641260,
+      "request": {
+        "case_id": "ENV-G01-v3-A0",
+        "action": "publish",
+        "scope": "owned_activity",
+        "domain": "global_time",
+        "expected_session_id": "activity-8142b102-1402-4569-9fd9-e365e00e15ef",
+        "catalog": "",
+        "registry": 0,
+        "family": 0,
+        "sensor_name": "",
+        "baseline_id": "ENV-G01-v3-tower-baseline-001",
+        "field": "/WorldServerTime",
+        "value": 1793065453,
+        "setup_state": null,
+        "parameters": null,
+        "deadline_unix_milli": 1793065656138
+      },
+      "request_sha256": "d8557a54519794d35fc1253b8c98830f31b32d4163c522d5408291d7392f8977",
+      "result": {
+        "active_activity_index": 1,
+        "activity": "",
+        "cached_body_sha256": "bb6c0a0fe77c7f99a86b1793710a8878e20d6c33775f4bf2768d95aa1b0e2cc7",
+        "cached_s01_mutated": false,
+        "cached_worldserver_time": 1793065453,
+        "catalog": "",
+        "checksum": 3751180037,
+        "core_client_scene_initialized": true,
+        "core_published": true,
+        "core_role": 0,
+        "core_snapshot_mutated": false,
+        "current": {
+          "Ordinal": 24,
+          "Hash": 2166136261,
+          "Index": 24,
+          "Kind": 0,
+          "Mode": 1
+        },
+        "epoch": 0,
+        "generation": 1,
+        "insertion": 24,
+        "occurrence": 1,
+        "ready": true,
+        "requested_wire_time": 1793065453,
+        "response_context": 100,
+        "scripted_activity_present": false,
+        "service_token_sha256": "df2f0196002c1448b88587f47e8547dc31f82ed09dd84f8007ed27c672057acd",
+        "session_id": "activity-8142b102-1402-4569-9fd9-e365e00e15ef"
+      },
+      "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+      "started_unix_milli": 1793065641234,
+      "status": "written"
+    },
+    "native": {
+      "wall_timestamp_for_evidence_order_only": 1793065644.5880878,
+      "process": [
+        26227,
+        1073038166
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+      "receivers": [
+        {
+          "role": 0,
+          "slot_index": 0,
+          "selected_handle": 16572416,
+          "selected_account": 867865344,
+          "global_ready": true,
+          "wrapper": 1612965760,
+          "core": 1612974720,
+          "global_valid": 1,
+          "worldserver_time_raw_u64": 1793065453,
+          "active_activity_index": 1
+        }
+      ],
+      "controllers": [
+        {
+          "slot": 0,
+          "pointer": 811925856,
+          "mode": 6,
+          "native_identifier": 0,
+          "clock_offset_valid": 1,
+          "clock_offset_raw_u64": 18446744073709356269,
+          "clock_offset_signed_ms": -195347,
+          "member8_descriptor": 811954368,
+          "member8_valid": true,
+          "activity_index": 1,
+          "activity_nonce": 8858344361046318697,
+          "instance_id": 17238151504547084211,
+          "current_random_seed_u32": 4010596451,
+          "queued_random_seed_u32": 0
+        },
+        {
+          "slot": 1,
+          "pointer": 811962976,
+          "mode": 0,
+          "native_identifier": -1,
+          "clock_offset_valid": 0,
+          "clock_offset_raw_u64": 0,
+          "clock_offset_signed_ms": 0
+        },
+        {
+          "slot": 2,
+          "pointer": 812000104,
+          "mode": 6,
+          "native_identifier": 1,
+          "clock_offset_valid": 1,
+          "clock_offset_raw_u64": 18446744073709047712,
+          "clock_offset_signed_ms": -503904,
+          "member8_descriptor": 812028616,
+          "member8_valid": true,
+          "activity_index": 1,
+          "activity_nonce": 13042550169990860724,
+          "instance_id": 17238151504547084211,
+          "current_random_seed_u32": 4010596451,
+          "queued_random_seed_u32": 0
+        },
+        {
+          "slot": 3,
+          "pointer": 812037224,
+          "mode": 0,
+          "native_identifier": -1,
+          "clock_offset_valid": 0,
+          "clock_offset_raw_u64": 0,
+          "clock_offset_signed_ms": 0
+        },
+        {
+          "slot": 4,
+          "pointer": 812074352,
+          "mode": 0,
+          "native_identifier": -1,
+          "clock_offset_valid": 0,
+          "clock_offset_raw_u64": 0,
+          "clock_offset_signed_ms": 0
+        },
+        {
+          "slot": 5,
+          "pointer": 812111472,
+          "mode": 0,
+          "native_identifier": -1,
+          "clock_offset_valid": 0,
+          "clock_offset_raw_u64": 0,
+          "clock_offset_signed_ms": 0
+        }
+      ],
+      "cached_clock_ready": 0,
+      "current_native_clock_ms": null,
+      "current_clock_source": "fallback_thread_local_unobserved",
+      "pose": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 0,
+        "position": [
+          0.09643185138702393,
+          -44.82763671875,
+          0.43607097864151
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": [
+          0.023539839312434196,
+          0.999722957611084,
+          0.0
+        ],
+        "up": [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "writes": 0,
+      "inputs_sent": 0
+    },
+    "actor": {
+      "address": 1613592272,
+      "position": [
+        -0.4390834867954254,
+        -42.50377655029297,
+        -1.3448556661605835
+      ],
+      "head_position": [
+        -0.4390834867954254,
+        -42.50377655029297,
+        0.3051443099975586
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.698734700679779,
+        0.7153809070587158
+      ],
+      "camera": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 0,
+        "position": [
+          0.09643185138702393,
+          -44.82763671875,
+          0.43607097864151
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": [
+          0.023539839312434196,
+          0.999722957611084,
+          0.0
+        ],
+        "up": [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "angles_address": 812184968,
+      "angles": [
+        1.5472544431686401,
+        0.0
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+      "physics": {
+        "component": 1615932272,
+        "body": 845552384,
+        "owner": 989561711,
+        "positions": [
+          [
+            -0.4390834867954254,
+            -42.50377655029297,
+            -1.3448556661605835,
+            0.0
+          ],
+          [
+            -0.4390834867954254,
+            -42.50377655029297,
+            -0.23485568165779114,
+            39.63323211669922
+          ],
+          [
+            -0.4390834867954254,
+            -42.50377655029297,
+            -0.23485568165779114,
+            0.0
+          ]
+        ],
+        "quaternion": [
+          0.0,
+          0.0,
+          0.698734700679779,
+          0.7153809070587158
+        ]
+      }
+    }
+  },
+  {
+    "case": "ENV-G01-v3-B60",
+    "requested_wire_timestamp": 1793065513,
+    "received_native_timestamps": [
+      1793065513
+    ],
+    "receiver_matches": true,
+    "receipt": {
+      "binary_sha256": "d772ef466fecb00ed890a629d07701190bdf06ceacc84c6cc7567a8a44fe504f",
+      "case_id": "ENV-G01-v3-B60",
+      "finished_unix_milli": 1793065646753,
+      "request": {
+        "case_id": "ENV-G01-v3-B60",
+        "action": "publish",
+        "scope": "owned_activity",
+        "domain": "global_time",
+        "expected_session_id": "activity-8142b102-1402-4569-9fd9-e365e00e15ef",
+        "catalog": "",
+        "registry": 0,
+        "family": 0,
+        "sensor_name": "",
+        "baseline_id": "ENV-G01-v3-tower-baseline-001",
+        "field": "/WorldServerTime",
+        "value": 1793065513,
+        "setup_state": null,
+        "parameters": null,
+        "deadline_unix_milli": 1793065661523
+      },
+      "request_sha256": "3cae5df810bcf976618bf4cf552c5756dbbb993368abceb9d6a66cdead12fa19",
+      "result": {
+        "active_activity_index": 1,
+        "activity": "",
+        "cached_body_sha256": "bb6c0a0fe77c7f99a86b1793710a8878e20d6c33775f4bf2768d95aa1b0e2cc7",
+        "cached_s01_mutated": false,
+        "cached_worldserver_time": 1793065453,
+        "catalog": "",
+        "checksum": 3751180037,
+        "core_client_scene_initialized": true,
+        "core_published": true,
+        "core_role": 0,
+        "core_snapshot_mutated": false,
+        "current": {
+          "Ordinal": 24,
+          "Hash": 2166136261,
+          "Index": 24,
+          "Kind": 0,
+          "Mode": 1
+        },
+        "epoch": 0,
+        "generation": 1,
+        "insertion": 24,
+        "occurrence": 1,
+        "ready": true,
+        "requested_wire_time": 1793065513,
+        "response_context": 103,
+        "scripted_activity_present": false,
+        "service_token_sha256": "df2f0196002c1448b88587f47e8547dc31f82ed09dd84f8007ed27c672057acd",
+        "session_id": "activity-8142b102-1402-4569-9fd9-e365e00e15ef"
+      },
+      "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+      "started_unix_milli": 1793065646734,
+      "status": "written"
+    },
+    "native": {
+      "wall_timestamp_for_evidence_order_only": 1793065650.1022365,
+      "process": [
+        26227,
+        1073038166
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+      "receivers": [
+        {
+          "role": 0,
+          "slot_index": 0,
+          "selected_handle": 16572416,
+          "selected_account": 867865344,
+          "global_ready": true,
+          "wrapper": 1612965760,
+          "core": 1612974720,
+          "global_valid": 1,
+          "worldserver_time_raw_u64": 1793065513,
+          "active_activity_index": 1
+        }
+      ],
+      "controllers": [
+        {
+          "slot": 0,
+          "pointer": 811925856,
+          "mode": 6,
+          "native_identifier": 0,
+          "clock_offset_valid": 1,
+          "clock_offset_raw_u64": 18446744073709356269,
+          "clock_offset_signed_ms": -195347,
+          "member8_descriptor": 811954368,
+          "member8_valid": true,
+          "activity_index": 1,
+          "activity_nonce": 8858344361046318697,
+          "instance_id": 17238151504547084211,
+          "current_random_seed_u32": 4010596451,
+          "queued_random_seed_u32": 0
+        },
+        {
+          "slot": 1,
+          "pointer": 811962976,
+          "mode": 0,
+          "native_identifier": -1,
+          "clock_offset_valid": 0,
+          "clock_offset_raw_u64": 0,
+          "clock_offset_signed_ms": 0
+        },
+        {
+          "slot": 2,
+          "pointer": 812000104,
+          "mode": 6,
+          "native_identifier": 1,
+          "clock_offset_valid": 1,
+          "clock_offset_raw_u64": 18446744073709047712,
+          "clock_offset_signed_ms": -503904,
+          "member8_descriptor": 812028616,
+          "member8_valid": true,
+          "activity_index": 1,
+          "activity_nonce": 13042550169990860724,
+          "instance_id": 17238151504547084211,
+          "current_random_seed_u32": 4010596451,
+          "queued_random_seed_u32": 0
+        },
+        {
+          "slot": 3,
+          "pointer": 812037224,
+          "mode": 0,
+          "native_identifier": -1,
+          "clock_offset_valid": 0,
+          "clock_offset_raw_u64": 0,
+          "clock_offset_signed_ms": 0
+        },
+        {
+          "slot": 4,
+          "pointer": 812074352,
+          "mode": 0,
+          "native_identifier": -1,
+          "clock_offset_valid": 0,
+          "clock_offset_raw_u64": 0,
+          "clock_offset_signed_ms": 0
+        },
+        {
+          "slot": 5,
+          "pointer": 812111472,
+          "mode": 0,
+          "native_identifier": -1,
+          "clock_offset_valid": 0,
+          "clock_offset_raw_u64": 0,
+          "clock_offset_signed_ms": 0
+        }
+      ],
+      "cached_clock_ready": 1,
+      "current_native_clock_ms": 717539,
+      "current_clock_source": "cached_native",
+      "pose": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 0,
+        "position": [
+          0.09643185138702393,
+          -44.82763671875,
+          0.43607097864151
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": [
+          0.023539839312434196,
+          0.999722957611084,
+          0.0
+        ],
+        "up": [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "writes": 0,
+      "inputs_sent": 0
+    },
+    "actor": {
+      "address": 1613592272,
+      "position": [
+        -0.4390834867954254,
+        -42.50377655029297,
+        -1.3448556661605835
+      ],
+      "head_position": [
+        -0.4390834867954254,
+        -42.50377655029297,
+        0.3051443099975586
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.698734700679779,
+        0.7153809070587158
+      ],
+      "camera": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 0,
+        "position": [
+          0.09643185138702393,
+          -44.82763671875,
+          0.43607097864151
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": [
+          0.023539839312434196,
+          0.999722957611084,
+          0.0
+        ],
+        "up": [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "angles_address": 812184968,
+      "angles": [
+        1.5472544431686401,
+        0.0
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+      "physics": {
+        "component": 1615932272,
+        "body": 845552384,
+        "owner": 989561711,
+        "positions": [
+          [
+            -0.4390834867954254,
+            -42.50377655029297,
+            -1.3448556661605835,
+            0.0
+          ],
+          [
+            -0.4390834867954254,
+            -42.50377655029297,
+            -0.23485568165779114,
+            39.63323211669922
+          ],
+          [
+            -0.4390834867954254,
+            -42.50377655029297,
+            -0.23485568165779114,
+            0.0
+          ]
+        ],
+        "quaternion": [
+          0.0,
+          0.0,
+          0.698734700679779,
+          0.7153809070587158
+        ]
+      }
+    }
+  },
+  {
+    "case": "ENV-G01-v3-A1",
+    "requested_wire_timestamp": 1793065453,
+    "received_native_timestamps": [
+      1793065453
+    ],
+    "receiver_matches": true,
+    "receipt": {
+      "binary_sha256": "d772ef466fecb00ed890a629d07701190bdf06ceacc84c6cc7567a8a44fe504f",
+      "case_id": "ENV-G01-v3-A1",
+      "finished_unix_milli": 1793065652257,
+      "request": {
+        "case_id": "ENV-G01-v3-A1",
+        "action": "restore",
+        "scope": "owned_activity",
+        "domain": "global_time",
+        "expected_session_id": "activity-8142b102-1402-4569-9fd9-e365e00e15ef",
+        "catalog": "",
+        "registry": 0,
+        "family": 0,
+        "sensor_name": "",
+        "baseline_id": "ENV-G01-v3-tower-baseline-001",
+        "field": "",
+        "value": null,
+        "setup_state": null,
+        "parameters": null,
+        "deadline_unix_milli": 1793065667046
+      },
+      "request_sha256": "27cd873c735ae33a6f40e3c3a80101409d24e7b6a532ae851a52c1bb7ed355e7",
+      "result": {
+        "active_activity_index": 1,
+        "activity": "",
+        "cached_body_sha256": "bb6c0a0fe77c7f99a86b1793710a8878e20d6c33775f4bf2768d95aa1b0e2cc7",
+        "cached_s01_mutated": false,
+        "cached_worldserver_time": 1793065453,
+        "catalog": "",
+        "checksum": 3751180037,
+        "core_client_scene_initialized": true,
+        "core_published": true,
+        "core_role": 0,
+        "core_snapshot_mutated": false,
+        "current": {
+          "Ordinal": 24,
+          "Hash": 2166136261,
+          "Index": 24,
+          "Kind": 0,
+          "Mode": 1
+        },
+        "epoch": 0,
+        "generation": 1,
+        "insertion": 24,
+        "occurrence": 1,
+        "ready": true,
+        "requested_wire_time": null,
+        "response_context": 106,
+        "scripted_activity_present": false,
+        "service_token_sha256": "df2f0196002c1448b88587f47e8547dc31f82ed09dd84f8007ed27c672057acd",
+        "session_id": "activity-8142b102-1402-4569-9fd9-e365e00e15ef"
+      },
+      "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+      "started_unix_milli": 1793065652234,
+      "status": "written"
+    },
+    "native": {
+      "wall_timestamp_for_evidence_order_only": 1793065655.6125069,
+      "process": [
+        26227,
+        1073038166
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+      "receivers": [
+        {
+          "role": 0,
+          "slot_index": 0,
+          "selected_handle": 16572416,
+          "selected_account": 867865344,
+          "global_ready": true,
+          "wrapper": 1612965760,
+          "core": 1612974720,
+          "global_valid": 1,
+          "worldserver_time_raw_u64": 1793065453,
+          "active_activity_index": 1
+        }
+      ],
+      "controllers": [
+        {
+          "slot": 0,
+          "pointer": 811925856,
+          "mode": 6,
+          "native_identifier": 0,
+          "clock_offset_valid": 1,
+          "clock_offset_raw_u64": 18446744073709356269,
+          "clock_offset_signed_ms": -195347,
+          "member8_descriptor": 811954368,
+          "member8_valid": true,
+          "activity_index": 1,
+          "activity_nonce": 8858344361046318697,
+          "instance_id": 17238151504547084211,
+          "current_random_seed_u32": 4010596451,
+          "queued_random_seed_u32": 0
+        },
+        {
+          "slot": 1,
+          "pointer": 811962976,
+          "mode": 0,
+          "native_identifier": -1,
+          "clock_offset_valid": 0,
+          "clock_offset_raw_u64": 0,
+          "clock_offset_signed_ms": 0
+        },
+        {
+          "slot": 2,
+          "pointer": 812000104,
+          "mode": 6,
+          "native_identifier": 1,
+          "clock_offset_valid": 1,
+          "clock_offset_raw_u64": 18446744073709047712,
+          "clock_offset_signed_ms": -503904,
+          "member8_descriptor": 812028616,
+          "member8_valid": true,
+          "activity_index": 1,
+          "activity_nonce": 13042550169990860724,
+          "instance_id": 17238151504547084211,
+          "current_random_seed_u32": 4010596451,
+          "queued_random_seed_u32": 0
+        },
+        {
+          "slot": 3,
+          "pointer": 812037224,
+          "mode": 0,
+          "native_identifier": -1,
+          "clock_offset_valid": 0,
+          "clock_offset_raw_u64": 0,
+          "clock_offset_signed_ms": 0
+        },
+        {
+          "slot": 4,
+          "pointer": 812074352,
+          "mode": 0,
+          "native_identifier": -1,
+          "clock_offset_valid": 0,
+          "clock_offset_raw_u64": 0,
+          "clock_offset_signed_ms": 0
+        },
+        {
+          "slot": 5,
+          "pointer": 812111472,
+          "mode": 0,
+          "native_identifier": -1,
+          "clock_offset_valid": 0,
+          "clock_offset_raw_u64": 0,
+          "clock_offset_signed_ms": 0
+        }
+      ],
+      "cached_clock_ready": 0,
+      "current_native_clock_ms": null,
+      "current_clock_source": "fallback_thread_local_unobserved",
+      "pose": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 0,
+        "position": [
+          0.09643185138702393,
+          -44.82763671875,
+          0.43607097864151
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": [
+          0.023539839312434196,
+          0.999722957611084,
+          0.0
+        ],
+        "up": [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "writes": 0,
+      "inputs_sent": 0
+    },
+    "actor": {
+      "address": 1613592272,
+      "position": [
+        -0.4390834867954254,
+        -42.50377655029297,
+        -1.3448556661605835
+      ],
+      "head_position": [
+        -0.4390834867954254,
+        -42.50377655029297,
+        0.3051443099975586
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.698734700679779,
+        0.7153809070587158
+      ],
+      "camera": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 0,
+        "position": [
+          0.09643185138702393,
+          -44.82763671875,
+          0.43607097864151
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": [
+          0.023539839312434196,
+          0.999722957611084,
+          0.0
+        ],
+        "up": [
+          -0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "angles_address": 812184968,
+      "angles": [
+        1.5472544431686401,
+        0.0
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+      "physics": {
+        "component": 1615932272,
+        "body": 845552384,
+        "owner": 989561711,
+        "positions": [
+          [
+            -0.4390834867954254,
+            -42.50377655029297,
+            -1.3448556661605835,
+            0.0
+          ],
+          [
+            -0.4390834867954254,
+            -42.50377655029297,
+            -0.23485568165779114,
+            39.63323211669922
+          ],
+          [
+            -0.4390834867954254,
+            -42.50377655029297,
+            -0.23485568165779114,
+            0.0
+          ]
+        ],
+        "quaternion": [
+          0.0,
+          0.0,
+          0.698734700679779,
+          0.7153809070587158
+        ]
+      }
+    }
+  }
+]

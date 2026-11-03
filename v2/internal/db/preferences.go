@@ -40,7 +40,7 @@ func (s *Store) updateAccountPreferencesAttempt(ctx context.Context, update func
 	if s.accountID == "" {
 		return nil, fmt.Errorf("preferences require an account view")
 	}
-	if len(helmetMode) > 1 || (len(helmetMode) == 1 && helmetMode[0] != investment.HelmetHideInSocial && helmetMode[0] != investment.HelmetAlwaysOn) {
+	if len(helmetMode) > 1 || (len(helmetMode) == 1 && helmetMode[0] != investment.HelmetOffInNonCombat && helmetMode[0] != investment.HelmetAlwaysOn) {
 		return nil, fmt.Errorf("invalid helmet mode")
 	}
 	tx, err := s.db.BeginTx(ctx, nil)

@@ -1,0 +1,95 @@
+{
+  "id": "player-core-lifecycle-owner-integration122",
+  "review_id": "root-player-core-lifecycle045",
+  "root_result_review": "inventory/root-result-reviews.jsonl:407",
+  "only_changed_rows": [
+    242,
+    245,
+    246
+  ],
+  "source_ids": [
+    "sym_1cfa76772e4bfc48dff7c128",
+    "sym_a2661588816471856d067068",
+    "sym_13945569b08336c797eb42af"
+  ],
+  "root_result_record": {
+    "review_id": "root-player-core-lifecycle045",
+    "reviewer": "root",
+    "lane": "actors",
+    "status": "verified-observational",
+    "case_ids": [
+      "actors::go.bap.PlayerCore.ContentOrdinal",
+      "actors::go.bap.PlayerCore.Unknown09",
+      "actors::go.bap.PlayerCore.Unknown0A"
+    ],
+    "covered_source_ids": [
+      "sym_1cfa76772e4bfc48dff7c128",
+      "sym_a2661588816471856d067068",
+      "sym_13945569b08336c797eb42af"
+    ],
+    "acceptance_scope": "Exact owned Crota entrance sensed-core observations: ContentOrdinal2 corresponds to Current16 packed content index; Started09 changes false-to-true during initial admission and stays true; raw0A changes false-to-true on real death and back to false on ordinary Square respawn. These are contextual observations, not isolated flag causality.",
+    "per_case_scopes": [
+      {
+        "owner_row": 242,
+        "case_id": "actors::go.bap.PlayerCore.ContentOrdinal",
+        "source_id": "sym_1cfa76772e4bfc48dff7c128",
+        "proposed_status": "verified-observational",
+        "accepted_scope": "Native C06 Core ContentOrdinal is explicitly2 throughout the exact owned Crota entrance load, real death and ordinary respawn; complete C15 Current.Index16 and native local Current16 agree with2=16>>3.",
+        "limits": "No other content ordinal, Director activity index, CurrentReference.Ordinal domain, or authored content lookup is qualified.",
+        "new_visual_experiments": 0
+      },
+      {
+        "owner_row": 245,
+        "case_id": "actors::go.bap.PlayerCore.Unknown09",
+        "source_id": "sym_a2661588816471856d067068",
+        "proposed_status": "verified-observational",
+        "accepted_scope": "Current Started() storage bit nativeCore+9 explicitly changesfalse\u2192true during initial Crota loaded-context admission and remains true through the real death/ordinary respawn. The first native469 initial-body report follows the true report.",
+        "limits": "Exact loaded-context association; no universal world-start/alive definition or proof that this bit causes body/UI transitions.",
+        "new_visual_experiments": 0
+      },
+      {
+        "owner_row": 246,
+        "case_id": "actors::go.bap.PlayerCore.Unknown0A",
+        "source_id": "sym_13945569b08336c797eb42af",
+        "proposed_status": "verified-observational",
+        "accepted_scope": "Exact owned Crota entrance F12 nativeCore+0a is false alive, true on same-character C12 death serial6c63dbe8 and no-avatar/Guardian Down observation, then false following ordinary Square respawn/C12 serial6c63dbea, restored owned body and live camera.",
+        "limits": "Incident/context/owner/generation-qualified correlation only; no universal dead getter, flag intervention, causal sensor effect, revive policy or generic completion meaning.",
+        "new_visual_experiments": 0
+      }
+    ],
+    "independent_review": [
+      "Root verified23 original proposal pins plus4 amendment pins and read complete native fields/presence, source ownership joins, actual incident timelines and whole-state comparisons.",
+      "All9 F12 C06 records are complete native-descriptor states with every Core field explicitly present; no missing/default field inference. Exact authoritative character, C03 authenticated hardware, owner/generation1/manager epoch0 and complete C15Current16 join sensed CharacterKey0 safely.",
+      "PrimaryA025: Startedfalse\u2192true precedes initial-body incident; realdeath serial6c63dbe8 precedes raw0Atrue; ordinarySquare precedes respawn serial6c63dbea and full started-state restoration. Prior root-reviewed originals/native death/body samples retained.",
+      "B026 corroborates values but uses synthetic index-driven body recreation; it is not counted as ordinary missionrespawn evidence. IntermediateAUnknown38 companion change is disclosed."
+    ],
+    "not_claimed": [
+      "Ready08 remainsN: constanttrue through loaded/dead context does not establish readiness semantics from server naming.",
+      "DefinitionHash243 remainsN: decodedconstant811c9dc5 does not establish a definition-reference consumer.",
+      "ContentOrdinal association only for this exact2/Current16 context; no other index domains or authored lookup.",
+      "No universal Started/world-start/alive definition, universal dead getter, isolatedbit causal effect, revivepolicy or missioncompletion meaning.",
+      "No new gameplay experiment, unrelatedF12field/source alias or companionflag promotion."
+    ],
+    "evidence": [
+      "infrastructure/player-core-lifecycle045/proposal045-Ready-amendment002.json",
+      "infrastructure/player-core-lifecycle045/native-proof045.json"
+    ],
+    "evidence_pins": [
+      {
+        "path": "infrastructure/player-core-lifecycle045/proposal045-Ready-amendment002.json",
+        "sha256": "d82acc7214486127671a65f761c855bdf607230f3ec2970f0e3964b450efb6c6"
+      },
+      {
+        "path": "infrastructure/player-core-lifecycle045/native-proof045.json",
+        "sha256": "cd5e8d86d6ba18973f9289aa102de8d7d6a0bb5baf2799bf5c7768316e33370b"
+      }
+    ],
+    "new_visual_experiments": 0,
+    "evidence_kind": "complete-sensed-state-and-real-lifecycle-observation-reuse"
+  },
+  "inventory_before_sha256": "4051dbf7b9c5e31acd35846e27f58117cd8ed2cbaf0cf4082f11202e869619d0",
+  "inventory_after_sha256": "5cffca069e9f87082a1ef05515502b4d91af0c9a246df21e4b53419c0c7fc94c",
+  "Ready244_Definition243_all_siblings_sections_deep_held": true,
+  "prior_statuses_source_contracts_metadata_retained": true,
+  "no_new_experiment_source_or_runtime_change": true
+}

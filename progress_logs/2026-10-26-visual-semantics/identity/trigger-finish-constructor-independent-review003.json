@@ -1,0 +1,71 @@
+{
+  "id": "identity.trigger-finish-constructor-independent-review003",
+  "created_utc": "2026-10-29T10:31:37.968780+00:00",
+  "decision": "narrow_private_constructor_correction_clear_for_already_authorized_successor_build",
+  "capsule": {
+    "path": "presentation/P07-trigger-constructor004-review-capsule.json",
+    "sha256": "886f97da685bb2b615d4ce84153a7b7358fa97de954cbc924f74a2d0f7b8fccd",
+    "verified_files": 8
+  },
+  "artifacts": [
+    {
+      "path": "presentation/P07-trigger-earned-restore004.go.txt",
+      "sha256": "273c8aa119418cbbf74e719f65afcbbf7e80a9a912f76c632fcb95766cdc5ce3"
+    },
+    {
+      "path": "presentation/P07-trigger-paired-helper004.go.txt",
+      "sha256": "4c185902abc80abe4223864a9d16c9661da81c7298484efe21300e338ba795a1"
+    },
+    {
+      "path": "presentation/P07-trigger-constructor004-test.go.txt",
+      "sha256": "e713cefc3225d58e7994a4b725ef5a00d602dc2a1bf5a0b335de2eeefd7932e4"
+    },
+    {
+      "path": "presentation/P07-trigger-earned-constructor004.diff",
+      "sha256": "a4948aa4ddd4ef2f8415b21b1138527709c19253ad5467b0e6ff69c653fe4792"
+    },
+    {
+      "path": "presentation/P07-trigger-refusal-logging004.diff",
+      "sha256": "0177428d61da844f66414a9ae3b488008bb68037de935c836f93ca58e5815a14"
+    },
+    {
+      "path": "presentation/P07-trigger-offline004/constructor004-safe-summary.json",
+      "sha256": "9d985e89b489829877ab67d02e75dfd008448a4bea193ea4840102fbc978afad"
+    },
+    {
+      "path": "presentation/P07-trigger-offline004/constructor004.json",
+      "sha256": "510397624d614b32a3bc89f5fd7ee4ec49257fd0bcac7ad90b15cd37b718baeb"
+    }
+  ],
+  "prior_clearance": "identity/trigger-finish-independent-review002.json",
+  "verified": [
+    "The exact full diffs match the reviewed002/003 preimages. Private earned scope adds only actual constructor compatibility, an explicit parent-key check and non-secret refusal diagnostics; paired publication changes only diagnostics.",
+    "Strict mode still requires RequireAuthentication=true, exact credential account and no local bindings, matching the normal strict constructor. Local mode requires empty credential authID, immutable registryAccountID generated-destination, singleton172.30.235.20 binding to that account, same remote host and nonnil constructor-scoped Store. It is explicitly local research scope, not credential authentication.",
+    "The same typed account projection immediately checks exact account, parent400000000abad13f, selected generated-destination:titan-light8 and runtime2000000011f35ec8. Original saved owner/instance/hash/history/once-only claim and all earned-state checks remain. No default-account or arbitrary-client fallback.",
+    "Actual regression constructs Server.handleConn/handleAdmittedConn with the real singleton mode over a fixed own TCP peer wrapper, performs ordinary preface/local login/service crypto, then transmits the unchanged native C2A652/context322 through encrypted socket/dispatch/Director. The test does not assign authID/metricsID/scoped Store/service token/session directly.",
+    "Regression verifies exact earned instance at revision1735 via ordinary script reload, unchanged old State/Seen/history and omitted opening presentation. There is no C03, source contact or gameplay event in this constructor test.",
+    "Independent privacy-filtered original-log read confirms hash e6e110ef7bdf82d6befaaa34bc9ef8cacffb99316d61bf1906b37ae09511dcca and19pass events: actual constructor/Director,7local scope refusals,7original strict/history refusals and unchanged actual paired writer. The three full35bit payloads remain false0/true10/false0.",
+    "New refusal diagnostics contain only compared IDs/selection/owner/remote host, booleans/counts, hashes and request lengths. No service/login tokens, crypto, credential values, raw bodies or whole DB rows are added. Existing normal-close private log remains on NAS/ignored scratch; it was not copied into tracked evidence."
+  ],
+  "original_log": {
+    "private_locator": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P07-trigger-finish001/constructor004.stdout",
+    "sha256": "e6e110ef7bdf82d6befaaa34bc9ef8cacffb99316d61bf1906b37ae09511dcca",
+    "bytes": 62991,
+    "review_access": "Remote parse emits explicit whitelisted non-secret fields and outcomes only; raw log never forwarded"
+  },
+  "source_binding": {
+    "frozen_manifest": "f4a0c9f4bbe103431d5575f6a2e9a80fe12379a88368c92515c1cbae9e94d667",
+    "effective_overlay_manifest": "5e2882efa2e2f3f0cdbe2bd04db1a0d484fcfe85a0d0f2fbb27c7d0f80ba50f4",
+    "effective_files": 3496
+  },
+  "preserved_limit": "The first serving attempt refused before activity/field. Zero field writes remain setup-only; this is a constructor prerequisite correction, not native trigger/clock/visible completion or production-auth proof.",
+  "remaining_existing_gates": "Routine actual build/deployment/UID/profile checks and source/latch/contact/native2665/Mission End gates from priorreview002 remain; no unrelated framework changes or new approval gate.",
+  "reviewer_actions": {
+    "source_and_safe_evidence_read_only": true,
+    "Go_tests": false,
+    "serving_build": false,
+    "runtime": false,
+    "GPU_or_RE_lease": false,
+    "production_or_status_edits": false
+  }
+}

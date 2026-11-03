@@ -1,0 +1,233 @@
+{
+  "id": "membership-control-counter033-native-boundary",
+  "case_id": "environment::ENV.FIELD.MembershipLoadState.Counter",
+  "source_id": "sym_9fba630525b9f04b2d0c6dd1",
+  "owner_row": 48,
+  "canonical_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "schema_join": {
+    "membership_handle": "808009ed",
+    "membership_root": "0118983c",
+    "field3": {
+      "index": 3,
+      "type_id": 1,
+      "has_presence": true,
+      "nested_handle": 2155875287,
+      "aux0": 0,
+      "bit_width": 0,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 11848,
+      "bit_or_hash": 11688,
+      "tag": 500
+    },
+    "members_child_handle": "80800bd7",
+    "members_child_root": "011c0d30",
+    "control_field": {
+      "index": 1,
+      "type_id": 1,
+      "has_presence": false,
+      "nested_handle": 2155875475,
+      "aux0": 0,
+      "bit_width": 0,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 8640,
+      "bit_or_hash": 7360,
+      "tag": 0
+    },
+    "control_handle": "80800c93",
+    "control_root": "011792bc",
+    "control_fields": [
+      {
+        "index": 0,
+        "type_id": 7,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 0,
+        "bit_width": 8,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 0,
+        "bit_or_hash": 0,
+        "tag": 0
+      },
+      {
+        "index": 1,
+        "type_id": 3,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 1,
+        "bit_width": 3,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 1,
+        "bit_or_hash": 1,
+        "tag": 0
+      },
+      {
+        "index": 2,
+        "type_id": 5,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 2147483648,
+        "bit_width": 32,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 4,
+        "bit_or_hash": 4,
+        "tag": 0
+      }
+    ],
+    "counter_native_membership_offset": "500c",
+    "activity_client_formula": "Activityclient+68 wrapper header8 +native root500c =activityclient+507c. The received control begins+5078.",
+    "distinct_feedback_handle": "80800c21",
+    "distinct_feedback_root": "01179dd0",
+    "distinct_feedback_fields": [
+      {
+        "index": 0,
+        "type_id": 3,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 1,
+        "bit_width": 3,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 0,
+        "bit_or_hash": 0,
+        "tag": 0
+      },
+      {
+        "index": 1,
+        "type_id": 7,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 0,
+        "bit_width": 8,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 1,
+        "bit_or_hash": 1,
+        "tag": 0
+      },
+      {
+        "index": 2,
+        "type_id": 5,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 2147483648,
+        "bit_width": 32,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 4,
+        "bit_or_hash": 4,
+        "tag": 0
+      }
+    ]
+  },
+  "source_spans": [
+    {
+      "start": "002764bc",
+      "end_exclusive": "002764e0",
+      "role": "membership wrapper reserves8bytes before native5038Broot",
+      "raw_hex": "f821ff917c0802a6f8010080306300084bf64531e80100807c0803a6382100704e800020",
+      "sha256": "e577974bf883d2060e3d3608f7f2457ad93464106a5f3921946a7cae1f225688"
+    },
+    {
+      "start": "001da894",
+      "end_exclusive": "001da8d4",
+      "role": "activityclient membership ingress",
+      "raw_hex": "7c0802a648bbe185f821ff71f80100a0607f000060be000033bf006863a300004809bc8d63a3000063c400004809bd1538600001987f00643821009048bbe19c",
+      "sha256": "8d2a14d9d353047574ac73a38ce63b6e450f9016d584805d3f5f9829d6c6bdf1"
+    },
+    {
+      "start": "002765d4",
+      "end_exclusive": "002765f8",
+      "role": "wrapper forwards payload after8bytes",
+      "raw_hex": "f821ff917c0802a6f8010080306300084bf64781e80100807c0803a6382100704e800020",
+      "sha256": "61722f28efab97e626759d778d3fef54ef8ec3a95b762de7dc1cf68d7d124913"
+    },
+    {
+      "start": "001dad64",
+      "end_exclusive": "001dad88",
+      "role": "whole5038B native payload copy",
+      "raw_hex": "f821ff917c0802a6f801008038a05038487c360de80100807c0803a6382100704e800020",
+      "sha256": "8b4d2ef57f811396afa65706badf0acbfe5605bb64188ac5ce5d2efbb8e76811"
+    },
+    {
+      "start": "001da1d4",
+      "end_exclusive": "001da238",
+      "role": "dispatch received control atowner+5078 and distinct feedback at+18",
+      "raw_hex": "7c0802a648bbe84df821ff81f8010090607f00004bf7bf8580e3000030bf507863e4000030df001880e7007c80e700007ce903a64e9e04214bf7bf6180e3000030bf508063e4000030df002080e7008480e700007ce903a64e9e04213821008048bbe854",
+      "sha256": "7b58998558ddf1333dbd4a44aab8c76d2e9b60910a97683c44b317292972d1f0"
+    },
+    {
+      "start": "001da148",
+      "end_exclusive": "001da19c",
+      "role": "separate secondary dispatcher uses interface+80 with same control and feedback pointers",
+      "raw_hex": "7c0802a648bbe8d9f821ff81f8010090607f0000887f00052c030000418200304bf7c0058083000030bf507830df001880e4008063e4000080e700007ce903a64e9e042138600000987f00053821008048bbe8f0",
+      "sha256": "a7a04c3d3b4942dcf89f3b6696b01edb8b454a48c03420eba0d809ff071e0bcb"
+    },
+    {
+      "start": "0057c458",
+      "end_exclusive": "0057c4b0",
+      "role": "two exact reset adapter wrappers",
+      "raw_hex": "f821ff917c0802a6f80100806083000060a4000060c500004be14c91e80100807c0803a6382100704e800020f821ff917c0802a6f80100806083000060a4000060c500004be14fede80100807c0803a6382100704e800020",
+      "sha256": "8f22f1830462a44d356d924ed7132e2a13f2e194062701c9a11fdfdf671c7f8c"
+    },
+    {
+      "start": "00391100",
+      "end_exclusive": "00391480",
+      "role": "complete reset tick consumes control epoch/phase; samples separate feedbackStartTick",
+      "raw_hex": "7c0802a63181fff048a079c548a07a19f821ff31f80100e060be0000609d000038c00000607c000060df000088fe0000891d00017ce707747d0807742f0700002c080000418200143068fffc2c0300004182000838c000012c860000409a0008418603103c6000393f6001ad386310f42c8600002c0700004c461342337bbdc0c3c300004182004c38600001889d0000987e0000989e00014bd9eaf5907e00044bfbf7712c030000418202c84bff97d53cc001adfc20f090308100706365000080c6bdb890c100704bff9909480002a43067ffff2c030000408200c8306100744bda5989806100742c03ffff418200783c8001ab306100888084951c908100884be82c59808100742c0300004182002c3ca0018f80a50b7080c3000480a500007ca530102c05000040820010886300082c030000408200303c6001a2548404fe3063d72080a3000c7ca429d680630008388000017c63281478630020806300544bd9d53d887e0000306300017c6407743084fffb987e00002c040000408200089bfe00004bdc4ee9808300008084005c808400007c8903a64e9e0421480001d43067fffe2c030000408200804bff96d53ca001ad3081007880a5bdb890a100784bffa0752c0300004182003c4bff96b53ca001ad3081007c80a5bdb890a1007c4bffa001ec21f0283c600039386310f4c0430004fc200a10fc0110004cc1138241860170887e0000306300017c6407743084fffb987e00002c040000408201549bfe00004800014c3067fffd2c030000408200a03c6000393c8001ab38a310f430610084808494e4c3e50008908100844be82b092c030000418200243c80018f80840b9480a30004808400007c8428102c04000040820008c3e3000863830000fc20f8904be49035607d0000fc20f0904bd9e93d809e00047c6418147fa3e8144bd9e8ed7c03e800418000c8887e0000306300017c6407743084fffb987e00002c040000408200ac9bfe0000480000a43067fffc2c0300004082009848876a5163e600002c0300034182000c2c0300044082000838c00001887d00012c8600007c6307743063fffc2c0300004c461342418200604bdc4d598083000080840028808400007c8903a64e9e042148397f014bff95513cc001adfc20f090308100806365000080c6bdb890c100804bff9805887e0000306300017c640774987e00003064fffb2c030000408200089bfe0000382100d03181fff048a076f148a07758",
+      "sha256": "37c3178ae0db3302b7870bad43fcf9f1843c0c4ba5ff80347a11aa79d14d3bc3"
+    },
+    {
+      "start": "00391488",
+      "end_exclusive": "00391508",
+      "role": "reset secondary callback does not load received control fields",
+      "raw_hex": "7c0802a648a07599f821ff81f80100903c60002f3be3dac04bff94e13ca001ad3081007080a5bdb890a100704bff9e2dc05f0000fc0110004cc013824186003c4bf288812c030000418200304bff94ad3c8001ad3ca0002f3cc001ad38e5dac080a4bdb83081007490a1007430a6bdc0c02700044bff97553821008048a07584",
+      "sha256": "5010cc44f18449c2519f55c7fe53bd7c844459936dd78501484d81ed2bedb64c"
+    },
+    {
+      "start": "001da3b8",
+      "end_exclusive": "001da3e4",
+      "role": "deadline duration converter readsowner+14, not the controlCounter",
+      "raw_hex": "3c800012c043001438841e30c0640000ec431024ec2100b2fc20081ed821fff08061fff47c6307b44e800020",
+      "sha256": "bae20ebdd04e1be765efa5b85335a8633404df2c1a6e5edf241bb45d1ee078ea"
+    },
+    {
+      "start": "002b9de8",
+      "end_exclusive": "002b9dfc",
+      "role": "simulation clock source for feedbackStartTick",
+      "raw_hex": "3c6001ab806367108063000c7c6307b44e800020",
+      "sha256": "58ace06f47fda2df7c5f8c6ef9deb797ac4a7098f23f4597da509568222ee000"
+    }
+  ],
+  "established": [
+    "Required signed32 control operand has native bias80000000; current Go calls it Counter.",
+    "Membership ingress1da894\u21922765d4\u21921dad64 replaces the complete5038-byte decoded root, including the control word.",
+    "1da1d4 dispatches receivedcontrol+5078 through interface+7c\u219257c458\u2192391100; separate1da148 uses interface+80\u219257c484\u2192391488. Both pass feedback record owner+18 as a different argument.",
+    "The full391100 body reads incoming epoch+0/phase+1. It writes feedback+4 from12fc8c at39119c and later reads that separate feedback+4 at391394 for the deadline. It does not load received control+4.",
+    "391488 does not load any of its incoming control arguments. The deadline duration helper1da3b8 readsowner+14. These bounded paths do not establish consumption/units of the received Counter.",
+    "Current checkpointLoad assigns publicationClock into Counter; this is current server policy, not proof of native units or an alias with feedbackStartTick."
+  ],
+  "remaining_native_edge": "Any field-specific downstream reader of the received controlCounter, beyond aggregate schema storage/forwarding or hidden aliases/global callbacks. No such predicate is established by this review.",
+  "practical_trial_assessment": "No sensitive Counter contrast is yet grounded. Existing wipe/reset phase evidence must not be promoted to Counter48 merely because the word is present in the same tuple; do not change guessed clock/counter values to seek an effect.",
+  "classification_runtime_name_proposal": "Keep current generic Counter spelling, nativeN/lane and existing visual obligation for now. This is a bounded prerequisite finding, not unusedness/no-visible-effect or a scope exclusion.",
+  "source_pins": [
+    {
+      "path": "v2/internal/bap/world_load_state.go",
+      "sha256": "cb38276ba19bb151028f6a36492c65230bf5c796499ce92c2e892052ba273bc8"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint.go",
+      "sha256": "955285a6308f23392d9cc0b2f876f783781b95feecacaa116d1afa7a5d96dcd5"
+    },
+    {
+      "path": "notes/combat-checkpoint-protocol.md",
+      "sha256": "bbd8257b499122879cca2f0692feaf63c68ef5ea9f67a53eefae7e212f6c5d17"
+    }
+  ],
+  "runtime_go_source_owner_ledger_master_changes": false,
+  "no_new_test_or_runtime": true
+}

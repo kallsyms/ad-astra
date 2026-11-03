@@ -1,0 +1,83 @@
+{
+  "host": "epyc2",
+  "root": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001",
+  "evidence": "/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001",
+  "network": "d1-visual-semantics-shared-tower-20261026",
+  "server_container": "d1-visual-semantics-shared-tower-20261026-server",
+  "server_owner": "environment",
+  "server_address": "172.30.236.10",
+  "stun_addresses": [
+    "172.30.236.11",
+    "172.30.236.12"
+  ],
+  "database": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/server/server.sqlite",
+  "database_initial_sha256": "fc56c67fe53ab50756db628797a362516576c0cff0424a78650b597a3438b844",
+  "server_sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+  "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+  "boot_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "clients": [
+    {
+      "owner": "environment",
+      "root": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/environment",
+      "profile": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/environment/client/rpcs3",
+      "evidence": "/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/environment",
+      "container": "d1-visual-semantics-shared-tower-20261026-environment-client",
+      "address": "172.30.236.20",
+      "mac": "02:42:ac:1e:ec:14",
+      "credential_row": 3,
+      "cache_copies": [
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/environment/client/rpcs3/cache",
+          "destination": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/environment/client/rpcs3/cache",
+          "files": 4617,
+          "bytes": 61666751,
+          "manifest_sha256": "df52843ddc6893ddccf0e5fa12d653ce1ec67894cafa9e55af8322af143ef703",
+          "qualification": "same epyc2 CPU, runtime fe2b034, settings, installed game; independent files"
+        },
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/environment/cache",
+          "destination": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/environment/cache",
+          "files": 0,
+          "bytes": 0,
+          "manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "qualification": "same epyc2 CPU, runtime fe2b034, settings, installed game; independent files"
+        }
+      ],
+      "config_sha256": "eb79f5317a4a16bd2c3fa698a337562724b09a438c622b875e40a881f4033dd1",
+      "credential_policy": "assigned own original rpcn.yml copied privately; no secret hash/value in receipt"
+    },
+    {
+      "owner": "presentation",
+      "root": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/presentation",
+      "profile": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/presentation/client/rpcs3",
+      "evidence": "/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/presentation",
+      "container": "d1-visual-semantics-shared-tower-20261026-presentation-client",
+      "address": "172.30.236.21",
+      "mac": "02:42:ac:1e:ec:15",
+      "credential_row": 4,
+      "cache_copies": [
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/presentation/client/rpcs3/cache",
+          "destination": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/presentation/client/rpcs3/cache",
+          "files": 2237,
+          "bytes": 59751323,
+          "manifest_sha256": "9b9e2c02e2120817f83b3af2d6ae2b3ed495bd3cee8cbd8c9e8ecdba647ec4bf",
+          "qualification": "same epyc2 CPU, runtime fe2b034, settings, installed game; independent files"
+        },
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/presentation/cache",
+          "destination": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/presentation/cache",
+          "files": 97,
+          "bytes": 10528831,
+          "manifest_sha256": "aeadb9c26ad760c047426a2241a50ee80d73eae0d780a2d4ea75d565418e3014",
+          "qualification": "same epyc2 CPU, runtime fe2b034, settings, installed game; independent files"
+        }
+      ],
+      "config_sha256": "eb79f5317a4a16bd2c3fa698a337562724b09a438c622b875e40a881f4033dd1",
+      "credential_policy": "assigned own original rpcn.yml copied privately; no secret hash/value in receipt"
+    }
+  ],
+  "auth_limit": "public RPCN identities distinct; insecure-local-auth source-IP bindings are test routing",
+  "state": "created, all new containers stopped; no client or server launch by infrastructure"
+}

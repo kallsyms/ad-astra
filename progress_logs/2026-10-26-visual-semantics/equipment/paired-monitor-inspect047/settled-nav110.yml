@@ -1,0 +1,10 @@
+defaults:
+  pad_neutral_ttl_ms: 60000
+steps:
+  - press: {button: circle, duration: 0.2, preconnect: 0.5}
+  - wait: 0.5
+  - press: {button: circle, duration: 0.2, preconnect: 0.5}
+  - wait: 0.5
+  - press: {button: select, duration: 0.2, preconnect: 0.5}
+  - wait: 1
+  - screenshot: /run/evidence/settled-nav110.png

@@ -1,0 +1,95 @@
+{
+  "id": "P12-fresh-CLI-preflight193",
+  "image": "e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+  "fresh_subprocess_each": true,
+  "network": "none",
+  "gpu": false,
+  "rows": [
+    {
+      "mode": "help",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "start": 1793536299.2885551,
+      "end": 1793536299.538759,
+      "stderr": "",
+      "stdout": "usage: P12-direct-wrapper-read192.py [-h] --pid PID --start-ticks START_TICKS\n                                     --owner OWNER --character CHARACTER\n                                     --output OUTPUT\n\nObserve the exact owned P12 HUD wrapper and interface dispatch, without calls\nor writes.\n\noptions:\n  -h, --help            show this help message and exit\n  --pid PID\n  --start-ticks START_TICKS\n  --owner OWNER\n  --character CHARACTER\n  --output OUTPUT\n"
+    },
+    {
+      "mode": "good",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "start": 1793536299.5387905,
+      "end": 1793536299.753065,
+      "stderr": "",
+      "stdout": "{\"id\": \"P12-direct-owned-wrapper-read192\", \"status\": \"qualified_read_only_dispatch\", \"pid\": 1, \"owner\": 305418241}\n"
+    },
+    {
+      "mode": "virtual",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "start": 1793536299.7530968,
+      "end": 1793536299.9614975,
+      "stderr": "",
+      "stdout": "{\"id\": \"P12-direct-owned-wrapper-read192\", \"status\": \"qualified_read_only_dispatch\", \"pid\": 1, \"owner\": 305418241}\n"
+    },
+    {
+      "mode": "bad-code",
+      "expected_exit": 2,
+      "exit_code": 2,
+      "start": 1793536299.9615254,
+      "end": 1793536300.1850328,
+      "stderr": "",
+      "stdout": "{\"id\": \"P12-direct-owned-wrapper-read192\", \"status\": \"refused\", \"pid\": 1, \"owner\": 305418241}\n"
+    },
+    {
+      "mode": "bad-character",
+      "expected_exit": 2,
+      "exit_code": 2,
+      "start": 1793536300.1850615,
+      "end": 1793536300.404695,
+      "stderr": "",
+      "stdout": "{\"id\": \"P12-direct-owned-wrapper-read192\", \"status\": \"refused\", \"pid\": 1, \"owner\": 305418241}\n"
+    },
+    {
+      "mode": "bad-owner",
+      "expected_exit": 2,
+      "exit_code": 2,
+      "start": 1793536300.4047227,
+      "end": 1793536300.6155338,
+      "stderr": "",
+      "stdout": "{\"id\": \"P12-direct-owned-wrapper-read192\", \"status\": \"refused\", \"pid\": 1, \"owner\": 305418241}\n"
+    },
+    {
+      "mode": "bad-generation",
+      "expected_exit": 2,
+      "exit_code": 2,
+      "start": 1793536300.6155608,
+      "end": 1793536300.8005478,
+      "stderr": "",
+      "stdout": "{\"id\": \"P12-direct-owned-wrapper-read192\", \"status\": \"refused\", \"pid\": 1, \"owner\": 305418241}\n"
+    },
+    {
+      "mode": "changed-wrapper",
+      "expected_exit": 2,
+      "exit_code": 2,
+      "start": 1793536300.8005743,
+      "end": 1793536301.0168197,
+      "stderr": "",
+      "stdout": "{\"id\": \"P12-direct-owned-wrapper-read192\", \"status\": \"refused\", \"pid\": 1, \"owner\": 305418241}\n"
+    },
+    {
+      "mode": "retired-vitality",
+      "expected_exit": 2,
+      "exit_code": 2,
+      "start": 1793536301.0168455,
+      "end": 1793536301.2147815,
+      "stderr": "",
+      "stdout": "{\"id\": \"P12-direct-owned-wrapper-read192\", \"status\": \"refused\", \"pid\": 1, \"owner\": 305418241}\n"
+    }
+  ],
+  "all_passed": true,
+  "source_pins": {
+    "P12-direct-wrapper-read192.py": "af7c68c83033b98cbb2bbcdfa3945b8aa37994324fc57a9d8fed765cd93051f8",
+    "P12-wrapper-cli-preflight193.py": "2a2b5041b064fdeec91f1be9fdf2aaf9d031af246787170f817d886cb4e679bc"
+  }
+}

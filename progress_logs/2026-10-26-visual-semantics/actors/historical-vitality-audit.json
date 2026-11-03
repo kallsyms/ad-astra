@@ -1,0 +1,15 @@
+{
+  "status": "historical_review_insufficient_visual_separation",
+  "accepted_visual_cases": 0,
+  "body_claim": "dynamic.actor.bodyVitality",
+  "shield_claim": "dynamic.actor.shieldVitality",
+  "source_fixtures": [
+    "captures/ps3/analysis/20261009-dreadnaught-trials/sunless-darkblade-terminal-getters.json",
+    "captures/ps3/analysis/20261009-dreadnaught-trials/sunless-trial6-darkblade-positive-assist-combat.json",
+    "captures/rpcs3/analysis/20261009-undying-replay/mind-health-gates-terminal-getters.json"
+  ],
+  "source_images": "epyc2:/home/nickgregory/d1-dreadnaught-20261009/client/shots/trial6-darkblade-{first1,after-super1,after-super2,after-super3,after-super4,dead-no-completion1}.png",
+  "finding": "Original body-only journals and raw getters show body 14 to 2 to 1 to retired 0 while other pools remain fixed. The checked originals confound the target with glare, offscreen views or the third-person Super. The white/red upper bar is the player health display and was excluded. Only after-super3 clearly displays the boss label; no clean paired target UI contrast was established. Shield feedback remains 0 and does not isolate shield meaning. Checked Mind shot windows did not retain a usable original combat image.",
+  "next": "Source-authored whole-encounter fixture for warm F2 allocation and actual controlled unshielded combat; shield requires a separate shielded context.",
+  "limit": "No unchanged decoder or state journal is promoted into visual proof."
+}

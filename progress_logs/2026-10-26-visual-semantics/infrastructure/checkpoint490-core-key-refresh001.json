@@ -1,0 +1,32 @@
+{
+  "id": "checkpoint490-core-key-refresh001",
+  "created_utc": "2026-11-03T02:40:55.308092+00:00",
+  "root_reviews": [
+    489,
+    490
+  ],
+  "changes": [
+    {
+      "case_id": "actors::go.bap.PlayerCore.DefinitionHash",
+      "before": "not-run",
+      "after": "verified-observational"
+    }
+  ],
+  "counts": {
+    "verified-observational": 493,
+    "verified-causal": 279,
+    "not-run": 2443,
+    "inconclusive": 20,
+    "eligible_pending_rows": 22
+  },
+  "refresh_checks": {
+    "case_ids_held": 3235,
+    "frozen_declarations": 8599,
+    "master_input_hashes": 62,
+    "historical_overlays": 20
+  },
+  "limits": [
+    "Core key association is sensed native feedback only, no received-field or rendered-effect result.",
+    "Monitor489 is runnable review only; no field status changes."
+  ]
+}

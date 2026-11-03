@@ -1,0 +1,150 @@
+{
+  "id": "environment.reset246_distinct_control_reuse_proposal001",
+  "created_utc": "2026-10-29T15:50:39.107648+00:00",
+  "status": "Source/original-evidence proposal only; no status, inventory, source, runtime or master edits.",
+  "ledger_check": {
+    "path": "progress_logs/2026-10-26-visual-semantics/inventory/root-result-reviews.jsonl",
+    "sha256": "54d55aa60058e8606a503fa463337c786f02b276af213171fcf633e44928a528",
+    "rows": 247,
+    "exact_named_candidates": [
+      "environment::ENV.FIELD.MembershipLoadState.Phase",
+      "environment::ENV.FIELD.bubbleMember.Ready"
+    ],
+    "covered_source_ids": [
+      "sym_73bc8c40f42a07270f2dc248",
+      "sym_969f9ff1da102cd7533dcbc5"
+    ],
+    "prior_exact_acceptances": [],
+    "preserve_existing": "WorldResetState.Phase246 feedback and GoalPhase238 load-goal associations are separate accepted fields, not aliases for these candidates."
+  },
+  "recommended_single_candidate": {
+    "primary_id": "environment::ENV.FIELD.MembershipLoadState.Phase",
+    "source_id": "sym_73bc8c40f42a07270f2dc248",
+    "inventory_pointer": "environment/inventory.json#/production_fields/47",
+    "proposed_level": "verified-observational if root accepts this independent control-consumer join",
+    "scope": "MembershipLoadState.Phase is the server-control input used by the checkpoint reset machine. In the genuine Lair reset, ordinary full membership publications supply control1/2/3/4/0; native client feedback proceeds2/3/4/0 and ends with the same character newly owned and input-responsive at the checkpoint. This is a distinct input role from accepted WorldResetState.Phase feedback.",
+    "independent_native_join": [
+      "Native S0B808009ed+2e48\u219280800bd7+21c0\u219280800c93+1. The accepted existing membership-loader windows place decoded root at activitycore+70, so this byte is core+5079 (tuple starts+5078).",
+      "Retained checkpoint-native-evidence001da1f0 passes activitycore+5078 to interface+7c;0057c458 moves that argument to r4 and calls00391100. These are exact retained instructions, not new ordinal inference.",
+      "0039111c retains the control pointer in r29;00391130 reads control+1 separately from local client phase at0039112c. Control neither0 nor4 starts idle reset. At client phase4,003913f8..00391410 requires that control byte to equal4 plus lifetime3/4;0039142c invokes0072932c and0039146c resets local phase0. This supplies a concrete completion decision independent of naming or packet adjacency.",
+      "Current world_load_state.go writes MembershipLoadState.Phase+1 as3bits and parses it independently of GoalPhase. checkpoint.go checkpointLoad maps its state argument to that Phase; ordinary planner publishes Load3 only after actual owned-player readiness, then Load4 following reset feedback4 and finally Load0 after feedback0."
+    ],
+    "original_packet_join": {
+      "root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/world-reset001/runtime001",
+      "decode": "derived/complete-native-decode002.json",
+      "ordered_join": "derived/ordered-reset-join002.json",
+      "ordered_join_sha256": "43995df8323bb823d3c7cab8a585ecd1666c41684d7b981de689405a9edafcc4",
+      "trace_sha256": "6643f4365bfde57e999df191c95fd7da732e557569d3a43db2e1fbd07305ffa2",
+      "same_connection": 1,
+      "token": "deb0444de6eeab54",
+      "control_publications": [
+        {
+          "frame": 1184,
+          "phase": 1
+        },
+        {
+          "frame": 1186,
+          "phase": 2
+        },
+        {
+          "frame": 1215,
+          "phase": 3
+        },
+        {
+          "frame": 1225,
+          "phase": 4
+        },
+        {
+          "frame": 1229,
+          "phase": 0
+        }
+      ],
+      "completion_order": "Native feedback4 frame1224/time1793283496.8993015\u2192server control4 frame1225/time1793283496.9018607\u2192native feedback0 frame1228/time1793283497.2356398\u2192server control0 frame1229. Fresh living native owner appears1793283498.9722764.",
+      "held": "Load epoch1/counter2454; target-reference152/hash998176502 after target capture. Sparse control3 omits authority, not an asserted feedback clear. All full records/padding already independently reviewed for root246."
+    },
+    "visible_join": {
+      "existing_root": 246,
+      "frames": [
+        "derived/transition-frames/frame-02.png",
+        "derived/transition-frames/frame-03.png",
+        "derived/transition-frames/frame-04.png",
+        "evidence/client/reconstructed-responsive.png"
+      ],
+      "meaning": "Actual GuardianDown\u2192Restarting Last Checkpoint\u2192rebuilt Refinery/player. Post-reset ordinary0.4s input moved0.333444m with actual new-owner/same-character guards.",
+      "limits": "Uses the same original lifecycle sequence, not separate visual meanings for control1/2/3/4/0 or pixel boundaries. No isolated intervention/causality, native invocation trace or input-byte live cache read is claimed."
+    },
+    "limits": [
+      "Only one ordinary Lair checkpoint-control recipient; no generic phase command or universal loading meaning.",
+      "Separate server control from client reset feedback and from GoalPhase/transition-state fields. No sibling or numeric enum promotion.",
+      "Frozenv5/current exact-file compatibility, approximate video timing, read races, LevelUp banner and death-background renderer artifact limits from246 remain unchanged.",
+      "No new runtime or repeated reset is proposed."
+    ]
+  },
+  "member_ready_assessment": {
+    "primary_id": "environment::ENV.FIELD.bubbleMember.Ready",
+    "source_id": "sym_969f9ff1da102cd7533dcbc5",
+    "inventory_pointer": "environment/inventory.json#/production_fields/66",
+    "disposition": "Concrete source/ordinary-wire availability association, but defer a visual/actual-branch claim from246 alone.",
+    "native_binding": "80800c6f nested80800e4a at+8, Readybool+11 (=member+19).00351df0 matches requested Index and group generation, copies0xd8 member to outer+490;00354acc reads Ready atouter+4a9 to permit local-world fallback/schedule0x20 only under0071aba4=false andouter+81=0. Exact retained Queen20 native receipt/fields provide this binding.",
+    "wire_binding": "Full S0B path root+2e48+0[slot0]+d8+8+11. Same member Index152, Kind0, Flags1, Owner1, Group0, mask1 hasReadytrue1196\u2192false1202\u2192true1207.1196\u21921202 also changes group generation3\u21924;1202\u21921207 changes only Ready in the entire target member.",
+    "actual_producer_distinction": "C15frame1194 reports State2/generation4 and valid requested target; acquisition publishes Readyfalse1202. C15frame1205 reports State5/Goal0/current acquisition completion; checkpoint.go341\u2013347 explicitly sets Readytrue in the scene-completion membership1207. This is not evidence that worldMemberReadyAtStage3/4 was the producing branch for the observed true value.",
+    "not_player_readiness": "Ready is world-member availability. Separate WaitForPlayer gates later server Load3 after fresh owned F12; do not rename this bit player/respawn ready.",
+    "exact_gap": "No sampled applied outer+490/+4a9, outer+81,0071aba4 or scheduler flags. At the true1207 update the client has reached the Current/Goal0 completion path; this does not prove the conditional requested-world fallback read/hit. Packet delivery plus successful rebuild does not isolate which Ready consumer ran in this private reset context.",
+    "smallest_additional_evidence": "An already-qualified ordinary requested-world life with the exact applied requested-member snapshot and both conditional mode predicates bracketed at the Ready update, or an existing retained source route showing an unconditional exercised availability consumer. No fresh trial or broad search requested here.",
+    "derived_existing_decode": "a3950x NAS environment/world-reset001/runtime001/derived/readiness-reuse001.json",
+    "derived_sha256": "c0c302e9c7e2e26f30c8a5c4cad19ae2e776f83e391b7f575dd76e0dad3e2005"
+  },
+  "other246_fields": "Epoch, Counter, operation Unknown01/StartTick and member identity/generation remain supporting companions here. GoalPhase238 already positive; no duplicate candidate or new runtime alias.",
+  "inputs": [
+    {
+      "path": "v2/internal/bap/world_load_state.go",
+      "sha256": "cb38276ba19bb151028f6a36492c65230bf5c796499ce92c2e892052ba273bc8",
+      "bytes": 4429
+    },
+    {
+      "path": "v2/internal/bap/checkpoint.go",
+      "sha256": "955285a6308f23392d9cc0b2f876f783781b95feecacaa116d1afa7a5d96dcd5",
+      "bytes": 28282
+    },
+    {
+      "path": "v2/internal/bap/bubble.go",
+      "sha256": "8864fc6930870db71e3e856569c237d50a9e4aed831161d4b6eece3bcf1ea6a5",
+      "bytes": 17669
+    },
+    {
+      "path": "captures/ps3/analysis/20261003-workaround-research/checkpoint-native-evidence.txt",
+      "sha256": "ea50c475576ac22e9e99070d5ec2e3e467a0694d7712e8bf407e63c6fd51025b",
+      "bytes": 14215
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/goalphase-native-review001.json",
+      "sha256": "a61f497d9b3985d85687bbd0e9d90fc1fe34e3452e65251fd88acb34aeed6df4",
+      "bytes": 10523
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen20-normal-slot/receipt.json",
+      "sha256": "a92a49bc97a3b125332b86fd8e486b6b02cd3fb01d98fdd977f117289d818593",
+      "bytes": 10102
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen20-normal-slot/native-member-fields.json",
+      "sha256": "a5a99d0f6bec1f88d373bac90ecc36e2fdc6c824a95895da0d483e1efbc46669",
+      "bytes": 2391
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen20-normal-slot/native-evidence.txt",
+      "sha256": "f727aad011cdab8dc0043bbafb1656302d6ba640c92c49aa1d7e3db49be0558c",
+      "bytes": 20084
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/world-reset-root-review001.json",
+      "sha256": "475384bb83927bb7f7326731d0b48b5d3aa84a1268a8205806be7b528d5ee002",
+      "bytes": 7056
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/world-reset-observation001.json",
+      "sha256": "b7a03f29ef24655cd6cd670208608c00dfbfaa2d32d11eca35f729fbacc4a352",
+      "bytes": 21030
+    }
+  ]
+}

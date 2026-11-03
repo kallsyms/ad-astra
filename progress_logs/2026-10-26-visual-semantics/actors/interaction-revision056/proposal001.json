@@ -1,0 +1,116 @@
+{
+  "id": "interaction-revision056-source-proposal001",
+  "date": "2026-11-01",
+  "status": "source-only native-watermark clarification; no dynamic promotion",
+  "case_id": "actors::go.bap.ObjectInteractionSenseState.Revision",
+  "source_id": "sym_3c2fe2f937478494a51963b0",
+  "owner_pointer": "actors/inventory.json#/fields/133",
+  "proposed_classification": "lane (held)",
+  "proposed_source_contract_status": "qualified_native_accepted_interaction_state_revision",
+  "native_visual_status": "not_run_current_task (held)",
+  "pending_visual_obligation": true,
+  "name_assessment": "Keep the generic Revision name and existing JSON/wire. The authority-only description is narrower than the native updater: this is an accepted interaction-state revision cache, not the real-interaction receipt count.",
+  "proposed_claimed_meaning": "Accepted interaction-state revision cached at runtime+0x1c8 and emitted as 80802021+4. A newer supplied sensed entry or a newer authority entry can update it; it is not an interaction count.",
+  "source_findings": [
+    "ObjectInteractionSenseState.Revision is the cached accepted interaction-state revision at runtime+0x1c8, emitted by 00c8273c as 80802021 native+4. It is not the separate interaction receipt word at+0x1d0.",
+    "In 00c8261c, a strictly newer supplied 80802021 entry can update the cache first. A strictly newer 80802140 authority entry then overrides cached Active and Revision. Both comparisons use signed cmpw; equal or older values do not apply in this function.",
+    "If supplied sensed and authority revisions tie above the old cache, the sensed branch applies first and the equal authority branch does not overwrite it. This is a source branch property, not a dynamic or network-origin test.",
+    "The real 00c82594 interaction increments+0x1d0 and may change Active through 00c82424 without a direct+0x1c8 increment in the shown path. The retained real interaction reports Active true at held Revision 2."
+  ],
+  "current_production_assessment": "No demonstrated production behavior bug. Typed object authority publication explicitly omits sensed initialization; the exact upstream native supplied-bank origin remains unqualified. Current authored-strike and Warsat consumers use matching authority revision plus additional generation/readiness/arming fences, not revision equality alone as proof of player action.",
+  "existing_capture": {
+    "root_review": 167,
+    "review_id": "root-actors-saber-interaction-history001",
+    "accepted_field": "ObjectInteractionSenseState.Active",
+    "target": "31978f1d:4:111",
+    "baseline_authority_frame": 1753,
+    "baseline_feedback_frame": 1754,
+    "real_incident_frame": 2724,
+    "active_feedback_frame": 2725,
+    "held_revision": 2,
+    "following_authorities": [
+      2726,
+      2727
+    ],
+    "cleanup_feedback_frame": 2729,
+    "cleanup_revision": 3,
+    "selected_full_decode": "actors/interaction-revision056/retained-native-decode001.json",
+    "scope": "All nine selected authority records and three complete C06 bodies were independently re-decoded. Every selected authority requests Active=false and omits sensed initialization. The real Active change holds Revision 2; later Revision 3 cochanges cleanup and does not isolate the comparator."
+  },
+  "suggested_source_comment": [
+    "// ObjectInteractionSenseState is dynamic value 80802021. Native component",
+    "// 808028db emits Active from runtime+0x1c6 and its accepted interaction-state",
+    "// revision from+0x1c8 (00c8273c). The updater 00c8261c accepts a strictly newer",
+    "// supplied sensed entry before applying a strictly newer authority 80802140.",
+    "// Real interaction changes Active through 00c82594/00c82424 and increments a",
+    "// separate+0x1d0 word. Matching Revision alone does not prove player input."
+  ],
+  "limits": [
+    "Lane classification, current native not-run status and actionable visual obligation stay unchanged. No Revision observational/causal result is inherited from Active.",
+    "No upstream sensed-bank network/peer/lifecycle origin or complete S05 application path is claimed. Current encoder omission does not prove the native supplied bank is always empty.",
+    "No dynamic equal/stale/newer comparator, rollover, all-modes, per-interaction counter or authority-safety trial. Signed comparisons are source facts only.",
+    "The later stale revision1 authority has no isolated intervening C06 before cleanup revision3. It is not a demonstrated stale-rejection experiment.",
+    "No new grades or names for raw Field2/Field3, Active, mode, generation, filter or parent object values.",
+    "Existing root167 Active scope, historical assists and cleanup limits remain intact. No new UI, Go, emulator, memory access, packet publication, owner or production behavior change."
+  ],
+  "proof_pins": [
+    {
+      "file": "actors/interaction-revision056/source-proof001.json",
+      "sha256": "df6d8ff2d66a78b0afd400dc2709fb970af3f322f7d6e1d9d5ebde335b7789fa"
+    },
+    {
+      "file": "actors/interaction-revision056/retained-native-decode001.json",
+      "sha256": "3e0671cd51789e0a73c2902c16d2350319f6e7854c3f5a5b2c8a2e4253180e13"
+    }
+  ],
+  "current_source_pins": [
+    {
+      "file": "v2/internal/bap/object_sense_state.go",
+      "sha256": "48be891fa6468b56d71018683b15fb8f7d2491cfc7a8dead85335f01dd475b48"
+    },
+    {
+      "file": "v2/internal/bap/sensor_object_initialization.go",
+      "sha256": "d1baeb1c2b90bd08ef8cd53a3273af83c685dc72f0833120d5d3c2566a7f636b"
+    },
+    {
+      "file": "v2/internal/bap/sensor_initialization.go",
+      "sha256": "335171d9511231ba6b89d0331acf73e21c7a35d8103285bc82d4ecc91670f8cc"
+    },
+    {
+      "file": "v2/internal/bap/sensor_commands.go",
+      "sha256": "e9965dc0f4515725853e63bf4873deab81c0e1aab6a5c92df217ea5c426959a6"
+    },
+    {
+      "file": "v2/internal/bap/authored_strike_input.go",
+      "sha256": "e2451880ccb73d0b3f02c0150b015651a484102cba7af6c88b6564ac3985cf6e"
+    },
+    {
+      "file": "v2/internal/game/scripts/authored_strike.js",
+      "sha256": "3f85519e263bea398bc82596cb859c44b47d1e03a7aaa3afe8fbacbe25ae7faa"
+    },
+    {
+      "file": "v2/internal/bap/public_events.go",
+      "sha256": "fb7ce39ace98718278877032fa2d1739fce7af4b266df9974fa92712d8207e0f"
+    },
+    {
+      "file": "v2/internal/bap/restoration_presentation.go",
+      "sha256": "8028aa66ca522090e18fcaffd9a708581d099f48d8f5bba4c3b7f4daffb0c686"
+    }
+  ],
+  "retained_evidence_pins": [
+    {
+      "file": "actors/saber-interaction-historical-review.json",
+      "sha256": "99c374d047502ec55904ac98fab31bb3070c1b5c3de66cf7ac4f940d44839e9f"
+    },
+    {
+      "file": "actors/saber-interaction-root-independent-review001.json",
+      "sha256": "de41a04f083762cf30538c12586ffda02ccc5c2da0d5980c8cda70ec66e8e388"
+    },
+    {
+      "file": "actors/saber-interaction-historical-native-join.json",
+      "sha256": "328ac234874e1c9af2cf5cc19c9e28768ba5289442e33d0aeb49a6dc73487f3e"
+    }
+  ],
+  "new_visual_experiments": 0,
+  "new_source_ids": 0
+}

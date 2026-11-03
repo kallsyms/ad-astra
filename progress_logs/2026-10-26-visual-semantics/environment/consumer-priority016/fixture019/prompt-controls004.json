@@ -1,0 +1,69 @@
+{
+  "status": "PASS",
+  "sequences": [
+    {
+      "name": "countdown-unreadable-ready-repeat",
+      "sequence": [
+        [
+          0,
+          "RESPAWN IN 2"
+        ],
+        [
+          0,
+          "unreadable"
+        ],
+        [
+          0,
+          "RESPAWN"
+        ],
+        [
+          0,
+          "GUARDIAN DOWN RESPAWN"
+        ]
+      ],
+      "square_decisions": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "count": 1
+    },
+    {
+      "name": "countdown-only",
+      "sequence": [
+        [
+          0,
+          "RESPAWN IN 2"
+        ],
+        [
+          0,
+          "RESPAWN IN 1"
+        ]
+      ],
+      "square_decisions": [
+        false,
+        false
+      ],
+      "count": 0
+    },
+    {
+      "name": "ocr-failure",
+      "sequence": [
+        [
+          1,
+          "RESPAWN"
+        ]
+      ],
+      "square_decisions": [
+        false
+      ],
+      "count": 0
+    }
+  ],
+  "actual_executor_once019_calls": 1,
+  "actual_executor_r1_calls": 1,
+  "source003_unchanged": true,
+  "native_death_epoch_guard_held": true,
+  "scope": "ordinary UI scheduler only; no field resend or guard change"
+}

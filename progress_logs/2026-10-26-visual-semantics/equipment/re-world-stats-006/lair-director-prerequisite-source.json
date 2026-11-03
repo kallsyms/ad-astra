@@ -1,0 +1,164 @@
+{
+  "source_graph": "captures/ps3/analysis/20261016-unlock-expression-contexts/contexts.json.gz",
+  "sha256": "fce47838def2d0c179832ada667641a8a88cbc6166b0783eb9b4b0d122b1d356",
+  "group": [
+    {
+      "id": "director:80a5e244:881eb920:member:0",
+      "kind": "director_member_condition",
+      "tag": "80a5e244",
+      "group": "881eb920",
+      "offset": 2576,
+      "activity": {
+        "node_index": 299,
+        "public_hash": "fbfdf050",
+        "name": "The Devils' Lair"
+      },
+      "expression_field_offset": 2584,
+      "label": "Director member: The Devils' Lair",
+      "expression": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "read_flags": [],
+      "read_scalars": []
+    },
+    {
+      "id": "director:80a5e244:881eb920:state:0",
+      "kind": "director_group_state",
+      "tag": "80a5e244",
+      "group": "881eb920",
+      "offset": 2624,
+      "state": 2,
+      "activities": [
+        {
+          "node_index": 299,
+          "public_hash": "fbfdf050",
+          "name": "The Devils' Lair"
+        }
+      ],
+      "expression_field_offset": 2628,
+      "label": "Director state 2: The Devils' Lair",
+      "expression": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "read_flags": [],
+      "read_scalars": []
+    },
+    {
+      "id": "director:80a5e244:881eb920:state:1",
+      "kind": "director_group_state",
+      "tag": "80a5e244",
+      "group": "881eb920",
+      "offset": 2636,
+      "state": 3,
+      "activities": [
+        {
+          "node_index": 299,
+          "public_hash": "fbfdf050",
+          "name": "The Devils' Lair"
+        }
+      ],
+      "expression_field_offset": 2640,
+      "label": "Director state 3: The Devils' Lair",
+      "expression": "d57ad813f764d3ecb8e762119d0122c9a913dc1e1ce70a584ede27406c150ae0",
+      "read_flags": [
+        3592
+      ],
+      "read_scalars": []
+    },
+    {
+      "id": "director:80a5e244:881eb920:state:2",
+      "kind": "director_group_state",
+      "tag": "80a5e244",
+      "group": "881eb920",
+      "offset": 2648,
+      "state": 3,
+      "activities": [
+        {
+          "node_index": 299,
+          "public_hash": "fbfdf050",
+          "name": "The Devils' Lair"
+        }
+      ],
+      "expression_field_offset": 2652,
+      "label": "Director state 3: The Devils' Lair",
+      "expression": "f8bc0b7873591bbe4d6fe43364b7fb5c6f81f58dae9b50f3221f03b6e169e8dd",
+      "read_flags": [
+        2551
+      ],
+      "read_scalars": []
+    },
+    {
+      "id": "director:80a5e244:881eb920:state:3",
+      "kind": "director_group_state",
+      "tag": "80a5e244",
+      "group": "881eb920",
+      "offset": 2660,
+      "state": 4,
+      "activities": [
+        {
+          "node_index": 299,
+          "public_hash": "fbfdf050",
+          "name": "The Devils' Lair"
+        }
+      ],
+      "expression_field_offset": 2664,
+      "label": "Director state 4: The Devils' Lair",
+      "expression": "0d75533f2ffacac604388c86e5e17d726cb400f4379bd5118d4cb5d667362919",
+      "read_flags": [
+        186
+      ],
+      "read_scalars": []
+    }
+  ],
+  "expressions": {
+    "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945": {
+      "steps": [],
+      "tree": [
+        "empty"
+      ]
+    },
+    "d57ad813f764d3ecb8e762119d0122c9a913dc1e1ce70a584ede27406c150ae0": {
+      "steps": [
+        [
+          1,
+          3592
+        ]
+      ],
+      "tree": [
+        "flag",
+        3592
+      ]
+    },
+    "f8bc0b7873591bbe4d6fe43364b7fb5c6f81f58dae9b50f3221f03b6e169e8dd": {
+      "steps": [
+        [
+          1,
+          2551
+        ]
+      ],
+      "tree": [
+        "flag",
+        2551
+      ]
+    },
+    "0d75533f2ffacac604388c86e5e17d726cb400f4379bd5118d4cb5d667362919": {
+      "steps": [
+        [
+          1,
+          186
+        ]
+      ],
+      "tree": [
+        "flag",
+        186
+      ]
+    }
+  },
+  "source_flag": {
+    "scope": "character_history",
+    "slot": 71,
+    "runtime_id": "00ba",
+    "public_hash": "8b589f41"
+  },
+  "reextracted_group": {
+    "receipt": "progress_logs/2026-10-26-visual-semantics/infrastructure/equipment-lair-access-source-receipt-001.json",
+    "payload_sha256": "8c510e3ca61beda47f2d076024cfeb5dd1c7a7cf1a1c1235309d415fc6a5ec43"
+  },
+  "native_result_consumer": "00c367b4 walks states backwards, choosing last matching row. 002b8840 only considers member activities when state > 2. See notes/unlock-expression-contexts.md."
+}

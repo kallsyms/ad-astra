@@ -1,0 +1,67 @@
+package bap
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func TestBountyRank004OrdinaryPublication(t *testing.T) {
+	ctx := t.Context()
+	root := os.Getenv("D1_BOUNTY_RANK_ROOT")
+	blob, err := os.ReadFile(filepath.Join(root, "producer004.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var input struct {
+		Account   string                     `json:"account"`
+		Character string                     `json:"character"`
+		Result    db.QuestVendorActionResult `json:"acquisition_result"`
+	}
+	if err := json.Unmarshal(blob, &input); err != nil {
+		t.Fatal(err)
+	}
+	var records []map[string]any
+	for _, phase := range []string{"A", "B", "A2", "acquired"} {
+		store, err := db.Open(ctx, filepath.Join(root, phase+".sqlite"), "none")
+		if err != nil {
+			t.Fatal(err)
+		}
+		view, err := store.WithAccount(ctx, input.Account)
+		if err != nil {
+			store.Close()
+			t.Fatal(err)
+		}
+		valuesChanged := phase == "acquired" && input.Result.NativeValuesUpdated
+		payload, err := BuildQuestInventoryUpdate(ctx, view, input.Character, 913, nil, valuesChanged)
+		store.Close()
+		if err != nil {
+			t.Fatal(phase, err)
+		}
+		list, err := ParseResourceListPayload(payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var children []map[string]any
+		for _, parent := range list.Parents {
+			for _, child := range parent.Children {
+				children = append(children, map[string]any{"parent": parent.Type,
+					"token": child.Token, "key": child.Key, "body_hex": hex.EncodeToString(child.Body)})
+			}
+		}
+		records = append(records, map[string]any{"phase": phase,
+			"whole_resource_hex": hex.EncodeToString(payload), "children": children,
+			"native_values_updated": valuesChanged})
+	}
+	output, err := json.MarshalIndent(records, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "wire004.json"), append(output, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

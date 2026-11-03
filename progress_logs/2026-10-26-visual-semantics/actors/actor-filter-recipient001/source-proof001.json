@@ -1,0 +1,257 @@
+{
+  "id": "actor-filter-recipient-source001",
+  "status": "exact source consumer and retained packet association; visual status unchanged",
+  "case_id": "actors::go.bap.ActorFilterPredicate.Actor",
+  "source_id": "sym_87af127e8d1e0af43189d764",
+  "owner_pointer": "actors/inventory.json#/fields/157",
+  "source": {
+    "path": "v2/internal/bap/mission_control_sensors.go",
+    "sha256": "137dbf24665b3021eae257e07351c539ea1ec84f535683b8be18caf491886457",
+    "declaration": "ActorFilterPredicate.Actor SensorReference",
+    "producer": "writeFilter selects8080091d then writes the same SensorReference; no target conversion."
+  },
+  "elf": {
+    "path": ".d1/ps3-capture/EBOOT.1.24.ca.elf",
+    "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json"
+  },
+  "schema": {
+    "handle": "8080091d",
+    "root": "011af5bc",
+    "token": "4557c73f",
+    "native_type": {
+      "schema": "8080091d",
+      "guid": "4557c73f",
+      "parent": "8080094b",
+      "size": 12,
+      "flags": "04000000",
+      "name_token": "00000000",
+      "index_address": "010afc80",
+      "descriptor_address": "011af57c"
+    },
+    "fields": [
+      {
+        "index": 0,
+        "type_id": 3,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 1,
+        "bit_width": 2,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 0,
+        "bit_or_hash": 0,
+        "tag": 0
+      },
+      {
+        "index": 1,
+        "type_id": 1,
+        "has_presence": false,
+        "nested_handle": 2155873457,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 4,
+        "bit_or_hash": 4,
+        "tag": 0
+      }
+    ]
+  },
+  "registration": {
+    "global": "018defe0",
+    "object": "01aad5e0",
+    "object_token_pair": "012ebcb8",
+    "token": "4557c73f",
+    "append": "00286650..00286690",
+    "registry_global": "01aa4858",
+    "opd": "018526c8",
+    "consumer": "00286c5c",
+    "dispatch": "00286778 matches the predicate token and invokes the registered OPD.",
+    "signed_address_check": "lis0x18e plus lwz displacement-0x1020 is018defe0. An exploratory read of18eefe0 addressed an unrelated object; no namespace mismatch remains."
+  },
+  "consumer": {
+    "reference": "00286c74 passes predicate+0x14 (header0x10 + payload+4) to002106c0.",
+    "resolution": "002106c0 calls00155c50 and returns no match if unresolved. The qualified authored reference is family2.",
+    "actor": "00286cec calls00255ba8; the latter returns resolved F2 controller+0x174 actor handle.",
+    "entity": "The actor table is indexed through01a1e160, then00191960 returns actor+0x30 entity ID.",
+    "set_update": "Non-null entity is passed with signed operation at predicate+0x10 to002867f4. Operation0 adds;1 removes from the existing ordered set.",
+    "nulls": "Unresolved reference, absent actor handle or absent entity produces no set mutation.",
+    "boundaries": "This does not enumerate players, all members of a squad, or every entity with a name. No arbitrary-family reference safety or player-as-actor behavior is qualified."
+  },
+  "actual": {
+    "path": "captures/ps3/analysis/guardian-intro/reassembled-through-first-weapon.jsonl",
+    "sha256": "d0ef76eb2a093d904de50c3171dca463738286b8fd60bbe0b4f74ca2607a842c",
+    "connection": 1,
+    "frame_order": 1069,
+    "frame_index": 161,
+    "frame_ts": 1780038214.091452,
+    "payload_sha256": "22fef6d3f130ee72fbb7728d24bfff589be5337972c6624a3b7602923bf56585",
+    "selected_complete_records_in_order": [
+      {
+        "key": "fc0e45a3",
+        "variant": 2,
+        "index": 95,
+        "bits": 45,
+        "sha256": "bc4730784e3341fcf13de410fcb090d49c20b8fb97fc1f42ee468ab0706246e0",
+        "payload_hex": "600000005300",
+        "payload_sha256": "57b2ed5b1c80a196b121cc618e2c435fef9c9b0be62781239fcefe3efd0a228f"
+      },
+      {
+        "key": "fc0e45a3",
+        "variant": 24,
+        "index": 101,
+        "bits": 92,
+        "sha256": "990f1f0a4704713576c4899b5a65b74ae04d3fba11759d12fa2251fd2707ac22",
+        "payload_hex": "d00000001f81c8b468a01f00",
+        "payload_sha256": "5e7936c66a842d4f499ad28bb009015865fd4cd126bfc51e347c0c94e1c5f200"
+      },
+      {
+        "key": "fc0e45a3",
+        "variant": 33,
+        "index": 124,
+        "bits": 96,
+        "sha256": "2b75313f697ca8519d5f5d790655ae2d63cfe597dc6d6fe5171a2c14aae717a2",
+        "payload_hex": "c70100123afe0722d183805f",
+        "payload_sha256": "2b75313f697ca8519d5f5d790655ae2d63cfe597dc6d6fe5171a2c14aae717a2"
+      }
+    ],
+    "independent_filter_parse": {
+      "operation": 0,
+      "actor": {
+        "registry": "fc0e45a3",
+        "family": 2,
+        "index": 95
+      },
+      "consumed_bits": 96
+    },
+    "independent_holder_parse": {
+      "filter": {
+        "registry": "fc0e45a3",
+        "family": 33,
+        "index": 124
+      },
+      "consumed_bits": 92,
+      "trailing_sense_present": false
+    },
+    "catalog": {
+      "path": "captures/ps3/analysis/sensor-catalog-20260917/guardian-catalog.json",
+      "sha256": "0d5ba391bb59ac094266d3d014289478dd6f026ca3ef50b1d22cdae81a98d173",
+      "slots": [
+        {
+          "key": "fc0e45a3",
+          "variant": 2,
+          "index": 95,
+          "name": "sq_nux_ghost__ghost",
+          "name_fnv1": "d4888048"
+        },
+        {
+          "key": "fc0e45a3",
+          "variant": 24,
+          "index": 101,
+          "name": "ho_ghostlight",
+          "name_fnv1": "3fc717f6"
+        },
+        {
+          "key": "fc0e45a3",
+          "variant": 33,
+          "index": 124,
+          "name": "of_ghostlight",
+          "name_fnv1": "a9ebcff2"
+        }
+      ]
+    }
+  },
+  "spans": [
+    {
+      "label": "wire token global",
+      "start": "018defe0",
+      "bytes": 4,
+      "sha256": "f45beccd17891719e7f1b05e8c44a495589b87248a302bcb0dc29e0e291d1dae",
+      "raw_hex": "01aad5e0"
+    },
+    {
+      "label": "object token pair",
+      "start": "012ebcb8",
+      "bytes": 8,
+      "sha256": "549e6257bd7f6bf0cb8abac90550100b1169ce10884386886ec50ee8845069d7",
+      "raw_hex": "01aad5e04557c73f"
+    },
+    {
+      "label": "wire codec metadata",
+      "start": "011af57c",
+      "bytes": 176,
+      "sha256": "fba3ef723ee3af68eb053162376ab6feef60dd3d7c27a6b1f1bc27a4ba9e6434",
+      "raw_hex": "000000a44557c73f000000008080094b0000000c040000000004040000103c100000000000000000000dd72c00071cc80000000c808000508080010a000000028080091d0000000c0000000c00000000000000000000000000000000000000003f00000003000000ffffffff000000010000000200000000000000000000000400000004000000003f00000001000000808004b10000000000000000000000000000000000000084457dc73400844bcb"
+    },
+    {
+      "label": "registration append",
+      "start": "00286650",
+      "bytes": 68,
+      "sha256": "282f5cb0f0fb94cedc5579594a70e333ef9a5607d93580f3b0d1a75b861eadb0",
+      "raw_hex": "308426c890c9000490a9000880a3485880c7efe03ce0018e8105000080c6000055091838310800017d25481479290020910500003ca0018530a526d090c9000490890008"
+    },
+    {
+      "label": "registered OPD",
+      "start": "018526c8",
+      "bytes": 8,
+      "sha256": "dad1973d9430bef3f1a4cedeafad6ff83618561f9d6141838e3ee5135ed1918f",
+      "raw_hex": "00286c5c01891798"
+    },
+    {
+      "label": "predicate dispatcher",
+      "start": "00286778",
+      "bytes": 124,
+      "sha256": "930b5e6ed11dcae5bf677d260eb9f016ed0737f2fba37f6ab4541ebd0b9815eb",
+      "raw_hex": "f821ff917c0802a6f80100803d0001aa38e00000810848586105000080c800002c0600004081004881230000814500047d2a48102c0900004082002454e518387ca8281478a5002080a5000880a500007ca903a64e9e04214800001430e7000130a500087c0730004180ffc0e80100807c0803a6382100704e800020"
+    },
+    {
+      "label": "actor reference predicate",
+      "start": "00286c5c",
+      "bytes": 236,
+      "sha256": "013ce77f8202dd514cf9da9aea787692bb3cad90b90c9033461bd7ba44d44c2e",
+      "raw_hex": "7c0802a648b11dc1f821ff61f80100b0607e0000609f0000307e0014308100784bf89a452c030000418200bc3c600189808100787c856e70548404fe54a674be80636d5060c603ff7cc528388063000054a530327c63281480a1007c7863002080c300307c8431d680c3001080e300347c862014306100707886002080c600087cc638387c8620107c842814788400204bfceebd808100702c04ffff418200483c6001a2548404fe30a3e1603061007480c5000c7c8431d680a500087c852014788400204bf0ac41808100742c04ffff4182001488be001063e300007ca507744bfffab9382100a048b11d40"
+    },
+    {
+      "label": "reference resolver",
+      "start": "002106c0",
+      "bytes": 140,
+      "sha256": "7c7eca2e4a93ccacda29becd2f9703c23586ce632976cb0b2b591f1bec509c04",
+      "raw_hex": "7c0802a648b8835df821ff81f801009088a30004609e00007ca507743be000002c85002a2c0500294c423382418200242c05002d4182001c2c05002c418200142c0500394182000c2c05003a408200143880000163c500004bf45539480000103880000063c500004bf455292c030000408200143880ffff909e000093fe0004909e00083821008048b8833c"
+    },
+    {
+      "label": "bound actor getter",
+      "start": "00255ba8",
+      "bytes": 12,
+      "sha256": "155cd6d0aa1a3a492f8a4e00c9951b49ffe3feadd7d171bd5027014ce4ad8c9e",
+      "raw_hex": "80840174908300004e800020"
+    },
+    {
+      "label": "entity getter",
+      "start": "00191960",
+      "bytes": 12,
+      "sha256": "09590cce78755ee0a82537970c598310dad5838f6afa261f3463a7f7cc1a4477",
+      "raw_hex": "80840030908300004e800020"
+    },
+    {
+      "label": "ordered set operation",
+      "start": "002867f4",
+      "bytes": 228,
+      "sha256": "8dc93826265ba19bc08fc0d537a609f1e599ac723a7a4ce8762f5e20054ce5f8",
+      "raw_hex": "6067000060a60000394000002f0600012c8600006145000080c700003920000160ab0000606800002c0600004081004c818800047d8460102c0c00004082002c612b0000409a00345546103a3900ffff7cc73014612b000078c600209106000480c7000048000014314a0001310800047c0a30004180ffbc2f0b0000408600642c860000409a005c4085003881030004310800012c0800004082001854a3103a7c67181478630020908300044800003430a50001306300047c0530004180ffd02c0600204080001c54c3103a30a600017c6718147863002090a70000908300044e800020"
+    }
+  ],
+  "verified_scope": "The named Actor field selects the referenced allocated actor entity as one filter-set operand; the retained Guardian packet names the same Ghost actor that is enabled in its companion record.",
+  "remaining_obligations": [
+    "No contemporaneous matched original demonstrates a visible change caused by this field alone.",
+    "The Guardian holder/light and performance publications are joint context, not isolated Actor-field causality.",
+    "Sepiks boss-filter usage is a reconstructed policy reuse, not a native Sepiks or visible-immunity witness.",
+    "A future visual contrast requires a source-qualified sensitive attached effect and same actor/controller lifetime; no new runtime is proposed by this proof."
+  ],
+  "owner_action": "No inventory edit or visual promotion. Update exact consumer evidence only after root review; preserve not_run_current_task and all sibling statuses.",
+  "previous_evidence": [
+    "notes/crotas-end.md",
+    "progress_logs/2026-09-18-sepiks-filter-and-door-followup.md",
+    "v2/internal/bap/devils_lair_sepiks_filter_test.go"
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "id": "P26-objective-phase-parent-role-proposal002",
+  "status": "bounded parent naming-role reconciliation proposed; root review pending",
+  "canonical_case_ids": [
+    "presentation::PlayerObjectiveState.Phase"
+  ],
+  "source_ids": [
+    "sym_85e62b44304e40b06d5a21cb"
+  ],
+  "proposed_status": "verified-causal",
+  "proposed_scope": "The Phase field is an objective-presentation phase selector in the qualified Restoration opening NavMode recipient: Phase3 shows the title, description and left objective icon; Phase0 hides them; Phase3 restoration returns the panel. This is the exact already-reviewed same-field3\u21920\u21923 causal contrast, now attached to the parent naming role. It does not identify other numeric phases or a broader lifecycle.",
+  "existing_result": {
+    "review_id": "root-presentation-phase-0-3-001",
+    "ledger_line": 8,
+    "case_ids": [
+      "presentation::PlayerObjectiveState.Phase=0",
+      "presentation::PlayerObjectiveState.Phase=3"
+    ],
+    "exact_source_id_already_covered": [
+      "sym_85e62b44304e40b06d5a21cb"
+    ],
+    "original_limit_preserved": "Two values and one native objective context only; parent Phase and other values remain open.",
+    "no_new_case_or_runtime_experiment": true
+  },
+  "current_producer": {
+    "file": "v2/internal/bap/player_objective_state.go",
+    "sha256": "64d34236a50d16365e0c2b14f4257c6501b2dd3b8757eaa18190542439468f63",
+    "declaration": "PlayerObjectiveState.Phase int8",
+    "codec": "record: reset/authority-present/!OmitPhase then WriteUint(uint64(s.Phase+1),3); remaining fields follow unchanged",
+    "association": "The field AST is the same frozen source ID already covered at root8; this is not inheritance from a shared type, F16 Phase or another holder.",
+    "native_bridge": "presentation/P26-objective-phase-native-bridge001.json:80802a1b field offset0, optional,3bits,bias1; actual plain3/0/3 encodes native4/1/4."
+  },
+  "actual_evidence": {
+    "whole_native_proof": "presentation/P01-phase-actual-wire-native.json",
+    "schema": "80802a1b",
+    "trace_snapshot_sha256": "f934f0d42b6d00d4c351a3e682cf4059d26860697aab794fe466b37366b621a9",
+    "actual_frames": [
+      {
+        "frame": 1399,
+        "time": 1793064062.4295216,
+        "context": 47,
+        "epoch": 0,
+        "sequence": 413,
+        "record": {
+          "key": "1200a031",
+          "variant": 32,
+          "index": 1,
+          "bits": 2481,
+          "sha256": "53c726f2b8508021afb63984dd9e626b7a7ee0d94535745d69df3958d2c6b9a6",
+          "payload_hex": "7005460472771403fffc0000003e153e9cb621179cba086348e89005018ad802a09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc000"
+        }
+      },
+      {
+        "frame": 1658,
+        "time": 1793064146.5611715,
+        "context": 82,
+        "epoch": 0,
+        "sequence": 1253,
+        "record": {
+          "key": "1200a031",
+          "variant": 32,
+          "index": 1,
+          "bits": 2481,
+          "sha256": "77995d73b9e703e07e01f2c35176a7c596065fc1f380cc802ce61d693422fc9e",
+          "payload_hex": "6405460472771403fffc0000003e153e9cb621179cba086348e89005018ad802a09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc000"
+        }
+      },
+      {
+        "frame": 1690,
+        "time": 1793064157.812007,
+        "context": 86,
+        "epoch": 0,
+        "sequence": 1365,
+        "record": {
+          "key": "1200a031",
+          "variant": 32,
+          "index": 1,
+          "bits": 2481,
+          "sha256": "53c726f2b8508021afb63984dd9e626b7a7ee0d94535745d69df3958d2c6b9a6",
+          "payload_hex": "7005460472771403fffc0000003e153e9cb621179cba086348e89005018ad802a09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc000"
+        }
+      }
+    ],
+    "raw_phase_codes": [
+      4,
+      1,
+      4
+    ],
+    "other_native_fields_identical": true,
+    "ordinary_clock_cofactor": "F15 scoreboard41-bit sparse ClockReference.Ticks only, native808008d0 offset4460.child0 raw2147484490\u21922147484602 (ticks842\u2192954); worldID absent; vectors/definition absent. Ordinary projector clock, not another displayed HUD manipulation.",
+    "images": [
+      {
+        "stage": "A1",
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P01-phase-A1.png",
+        "sha256": "255aa1d43846698c28453965370fbd79b4cae6e9e27492e0adcd9bac9f3eb2ad",
+        "file_completion_unix": 1793064127.8374748
+      },
+      {
+        "stage": "B0",
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P01-phase-B0.png",
+        "sha256": "134779b88f082e95962e9676960133880f27a5833e2a0f9cb7c1b16e3a946d7c",
+        "file_completion_unix": 1793064148.3773434
+      },
+      {
+        "stage": "A2",
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P01-phase-A2.png",
+        "sha256": "82e6c415b1bfed1ee14f6a803ab0188d8c0c08e3b66e9ea5216dae2e4bf6eac8",
+        "file_completion_unix": 1793064159.6252716
+      }
+    ],
+    "root_original_review": "Root8 viewed and SHA-verified all three original A/B/A frames and inspected native application/timing; no new re-rendered/cropped substitute is used.",
+    "fixture": "unearned source slots42+527 disclosed in restoration-access-native-receipt.json; no mission completion/reward assertion",
+    "assist": "bounded600s player-owned damage-fraction refresh, unchanged across A/B/A; no enemy edits, no health/death interpretation"
+  },
+  "prior_owner_assessment": {
+    "id": "PlayerObjectiveState.Phase",
+    "group": "P01",
+    "source": "v2/internal/bap/player_objective_state.go",
+    "line": 13,
+    "type": "int8",
+    "json_alias": null,
+    "source_comment": "",
+    "claimed_meaning": "Phase",
+    "meaning_status": "source_named_pending_visual",
+    "wire_width": 3,
+    "units": "native enum value +1",
+    "disposition": "candidate_pending_visual",
+    "dynamic_result": "inconclusive",
+    "contract": "P01",
+    "embedded": false,
+    "ast_id": "sym_85e62b44304e40b06d5a21cb",
+    "evidence": [
+      "presentation/P01-phase-first-result.json",
+      "presentation/P01-phase-actual-wire-native.json",
+      "presentation/P01-phase-receipts.jsonl"
+    ],
+    "observed_values": [
+      0,
+      3
+    ],
+    "remaining_values": [
+      -1,
+      1,
+      2,
+      4,
+      5,
+      6
+    ],
+    "partial_result": "Values0/3 causally contrasted for objective panel visibility only; six other values pending."
+  },
+  "limits": [
+    "The original inconclusive/open parent assessment and the older explicit parent-open restriction remain history, superseded only for this bounded naming role if accepted.",
+    "Other values\u22121/1/2/4/5/6 and their lifecycle semantics are not identified. No complete lifecycle, mission-completion, reward, global phase or F16/Cinematic interpretation follows.",
+    "Source bounds\u22121..6 do not give semantic labels to all values. No numeric value matrix or new boot is requested.",
+    "Original ordinary F15 clock advancement, rendering artifacts, assists and screenshot completion-time limits remain held."
+  ],
+  "proofs": [
+    {
+      "path": "presentation/P26-objective-phase-native-bridge001.json",
+      "bytes": 1153,
+      "sha256": "0d541b9822a1ee3c59b60f79545f98962131031e6307f282fdca5e1e903c9b7a"
+    },
+    {
+      "path": "presentation/P01-phase-first-result.json",
+      "bytes": 3688,
+      "sha256": "2efbf18ec873ce406b3130e2209fe0ee84deae345dda65c9a118e831645736df"
+    },
+    {
+      "path": "presentation/P01-phase-actual-wire-native.json",
+      "bytes": 73954,
+      "sha256": "21f0309c7d08585addfcb60fb9fcb433c33a7f3f0d9fd362ff57c138fb69f0e8"
+    },
+    {
+      "path": "presentation/P01-phase-receipts.jsonl",
+      "bytes": 38846,
+      "sha256": "b6d934a24d4c170825ade088a5fa19f56c0e983cf60291154f45795494519c38"
+    }
+  ],
+  "no_new_runtime_source_change_tests_or_owner_edit": true
+}

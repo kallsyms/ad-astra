@@ -1,0 +1,50 @@
+{
+  "tag": "80a6a11f",
+  "binding": "Exact player-owned vitality component definition constant in qualified unchanged rpcs3_vitality_assist.py, root151 and guardedshared005read.",
+  "payload": {
+    "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/p12-component-source-001/80a6a11f_ref-80800861_type-10_subtype-00.bin",
+    "bytes": 7201,
+    "sha256": "4c5a062bf454c4325e94da85dba467b627e89e5ee9eb3173af7616a78e7b2f83"
+  },
+  "layout": {
+    "initial_state": {
+      "offset": 60,
+      "schema": "8080080f"
+    },
+    "runtime": {
+      "offset": 80,
+      "schema": "80aabd3f"
+    },
+    "definition": {
+      "offset": 1924,
+      "schema": "80aabd40"
+    },
+    "interfaces": [
+      {
+        "offset": 80,
+        "schema": "8080236c",
+        "unknown_08": 458760
+      }
+    ]
+  },
+  "header96_hex": "00001c2100000038000000480000077800000000000000000000000100001bc4822a4186ffffffff000009a80000001800100008050100008080080f0000000000000000000000000000000080aabd3f80a6a11f0000078480aabd4000000000",
+  "registered_view": "/tmp/d1-visual-semantics-20261026/equipment-configured-pattern5-packages-001",
+  "block_integrity": {
+    "tags": 1,
+    "blocks": 1,
+    "issues": []
+  },
+  "command": [
+    "/home/nickgregory/d1-destination-core-20260926/tool/target/debug/examples/tag_meta",
+    "/tmp/d1-visual-semantics-20261026/equipment-configured-pattern5-packages-001",
+    "80a6a11f",
+    "-v",
+    "d1_ttk",
+    "-p",
+    "ps3",
+    "--extract-dir",
+    "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/p12-component-source-001"
+  ],
+  "layout_reader_sha256": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963",
+  "limit": "Serialized resource layout is not automatically a live allocation extent or native type-index entry; only exact validated fixed-field bounds may support a later targeted read."
+}

@@ -1,0 +1,38 @@
+{
+  "parser": "acorn",
+  "parser_version": "8.8.1",
+  "files": 66,
+  "rows": 40132,
+  "candidates": 10391,
+  "kinds": {
+    "object_property": 1319,
+    "call_argument_literal": 3874,
+    "member_property": 27747,
+    "comparison_literal": 4056,
+    "binding_literal": 69,
+    "assignment_literal": 2392,
+    "property_literal": 641,
+    "dynamic_template": 34
+  },
+  "missing_lexical_token_joins": 240,
+  "lexical_join_kinds": {
+    "exact_token": 39826,
+    "unary_operand": 6,
+    "missing": 4,
+    "computed_expression_anchor": 1,
+    "enclosing_template_token": 59,
+    "file_not_in_original_lexical_scope": 236
+  },
+  "files_not_in_original_lexical_scope": [
+    "v2/internal/accountservice/web/inventory-api.mjs",
+    "v2/internal/accountservice/web/inventory-model.mjs"
+  ],
+  "errors": [],
+  "limits": [
+    "Syntax and literal binding only; JavaScript runtime type/alias/dataflow is not inferred.",
+    "Computed dynamic keys/templates remain explicit unresolved candidates.",
+    "Methods, generic operations, object schemas, content selectors and actual visible consumer fields require separate lane classification.",
+    "Comparison numbers can be thresholds rather than enums; a literal domain is not automatically a native enumeration.",
+    "Lexical IDs join the original complete census; Acorn IDs identify exact richer syntax occurrences."
+  ]
+}

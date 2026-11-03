@@ -1,0 +1,122 @@
+{
+  "started": 1793416461.947905,
+  "owner": "environment isolated234/RPCN3",
+  "no_other_namespace_controls": true,
+  "entry": {
+    "command": [
+      "docker",
+      "exec",
+      "-e",
+      "XDG_CONFIG_HOME=/run/client",
+      "-e",
+      "DISPLAY=:99",
+      "-e",
+      "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+      "-e",
+      "QT_QPA_PLATFORM_PLUGIN_PATH=/usr/plugins/platforms",
+      "d1-visual-semantics-environment-cold013-client-ownerteam002-closed",
+      "python3",
+      "/run/evidence/object-timer006/setup/object-timer-entry014.py",
+      "run"
+    ],
+    "started": 1793416461.9479096,
+    "ended": 1793416517.7675338,
+    "exit_code": 1,
+    "stdout": "{\"preflight\": true, \"native_started\": false, \"imports\": true, \"exact_binary\": \"4770e7b0ba18c51acfd2150d01bb85ffac6c73441a412dd1df54ecfd360e04c5\", \"known_floor\": [-618.5614013671875, 795.8711547851562, -1133.8280029296875], \"outputs\": {\"effective_uid\": 0, \"output_directories\": [\"/run/evidence/object-timer006\", \"/run/evidence/object-timer006/setup\", \"/run/evidence/object-timer006/client\", \"/run/evidence/object-timer006/server\", \"/run/evidence/object-timer006/native015\", \"/run/evidence/object-timer006/display\"], \"runtime_log\": \"/run/client/rpcs3/RPCS3.log\", \"runtime_log_required\": true}}\n",
+    "stderr": "Traceback (most recent call last):\n  File \"/run/evidence/object-timer006/setup/object-timer-reader010.py\", line 39, in retained_call\n    return function(*args, raw=raw, **kwargs)\n  File \"/run/evidence/object-timer006/setup/object-timer-reader010.py\", line 217, in _capture\n    require(target[\"entity_handle\"] == binding[\"target_owner\"] and target[\"sensed_has_live_entity\"],\n  File \"/run/evidence/object-timer006/setup/object-timer-reader010.py\", line 49, in require\n    raise RuntimeError(message)\nRuntimeError: attack entity generation/liveness changed\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/run/evidence/object-timer006/setup/object-timer-entry014.py\", line 214, in <module>\n    preflight() if args.mode == \"preflight\" else run()\n  File \"/run/evidence/object-timer006/setup/object-timer-entry014.py\", line 156, in run\n    outcome[\"block\"] = block.execute(io)\n  File \"/run/evidence/object-timer006/setup/object-timer-block012.py\", line 72, in execute\n    return execute_block(io)\n  File \"/run/evidence/object-timer006/setup/object-timer-block012.py\", line 99, in execute_block\n    b = io.wait_fraction(\"b\", 1)\n  File \"/run/evidence/object-timer006/setup/object-timer-block012.py\", line 318, in wait_fraction\n    sample = self.observe(stage)\n  File \"/run/evidence/object-timer006/setup/object-timer-block012.py\", line 296, in observe\n    result = self.read(lambda: self.reader.capture(self.client, self.binding, stage, **self.deps))\n  File \"/run/evidence/object-timer006/setup/object-timer-block012.py\", line 249, in read\n    return action()\n  File \"/run/evidence/object-timer006/setup/object-timer-block012.py\", line 296, in <lambda>\n    result = self.read(lambda: self.reader.capture(self.client, self.binding, stage, **self.deps))\n  File \"/run/evidence/object-timer006/setup/object-timer-reader010.py\", line 190, in capture\n    return retained_call(_capture, client, binding, stage, **deps)\n  File \"/run/evidence/object-timer006/setup/object-timer-reader010.py\", line 44, in retained_call\n    raise kind(str(error), raw, type(error).__name__) from error\ntimer_reader.ObservationRefused: attack entity generation/liveness changed\n"
+  },
+  "native-stop014": {
+    "command": [
+      "docker",
+      "exec",
+      "-e",
+      "XDG_CONFIG_HOME=/run/client",
+      "-e",
+      "DISPLAY=:99",
+      "-e",
+      "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+      "-e",
+      "QT_QPA_PLATFORM_PLUGIN_PATH=/usr/plugins/platforms",
+      "d1-visual-semantics-environment-cold013-client-ownerteam002-closed",
+      "python3",
+      "/run/tools/rpcs3ctl.py",
+      "stop"
+    ],
+    "started": 1793416517.7700312,
+    "ended": 1793416518.052263,
+    "exit_code": 0,
+    "stdout": "stopped RPCS3 pids=[10507]\n",
+    "stderr": ""
+  },
+  "native-status014": {
+    "command": [
+      "docker",
+      "exec",
+      "-e",
+      "XDG_CONFIG_HOME=/run/client",
+      "-e",
+      "DISPLAY=:99",
+      "-e",
+      "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+      "-e",
+      "QT_QPA_PLATFORM_PLUGIN_PATH=/usr/plugins/platforms",
+      "d1-visual-semantics-environment-cold013-client-ownerteam002-closed",
+      "python3",
+      "/run/tools/rpcs3ctl.py",
+      "status"
+    ],
+    "started": 1793416518.0531929,
+    "ended": 1793416518.2315617,
+    "exit_code": 0,
+    "stdout": "{\n  \"ipc_socket\": \"/tmp/rpcs3.sock\",\n  \"pine_error\": \"RPCS3 is not running.\",\n  \"processes\": [],\n  \"tracked_pid\": null\n}\n",
+    "stderr": ""
+  },
+  "server-stop014": {
+    "command": [
+      "docker",
+      "stop",
+      "-t",
+      "10",
+      "d1-visual-semantics-environment-cold013-server"
+    ],
+    "started": 1793416518.2326288,
+    "ended": 1793416518.4063647,
+    "exit_code": 0,
+    "stdout": "d1-visual-semantics-environment-cold013-server\n",
+    "stderr": ""
+  },
+  "client-stop014": {
+    "command": [
+      "docker",
+      "stop",
+      "-t",
+      "5",
+      "d1-visual-semantics-environment-cold013-client-ownerteam002-closed"
+    ],
+    "started": 1793416518.407832,
+    "ended": 1793416523.551677,
+    "exit_code": 0,
+    "stdout": "d1-visual-semantics-environment-cold013-client-ownerteam002-closed\n",
+    "stderr": ""
+  },
+  "stopped": {
+    "d1-visual-semantics-environment-cold013-client-ownerteam002-closed": {
+      "status": "exited",
+      "pid": 0,
+      "running": false
+    },
+    "d1-visual-semantics-environment-cold013-server": {
+      "status": "exited",
+      "pid": 0,
+      "running": false
+    }
+  },
+  "config_restored": true,
+  "prepare_restored": true,
+  "rpcn_held": true,
+  "launchers_absent": true,
+  "source_380c_held": true,
+  "db_integrity": "ok",
+  "db_fk_errors": 0,
+  "ended": 1793416523.7687066
+}

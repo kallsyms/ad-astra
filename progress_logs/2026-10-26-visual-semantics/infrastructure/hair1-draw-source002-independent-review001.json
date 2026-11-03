@@ -1,0 +1,39 @@
+{
+  "id": "infrastructure.hair1_draw_source002_independent_review001",
+  "created_utc": "2026-10-31T17:45:42.243346+00:00",
+  "decision": "supports the exact retained draw/source/palette-input association; source-only, no visual field promotion",
+  "owner_result": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/hair1-selected-draw-source002.json",
+    "sha256": "af448b3055aebb5e37595bf219205ddfd0abe9a806f2c3845f1db827cd627d7a"
+  },
+  "independent_proof": {
+    "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/hair1-draw-source002-independent-proof001.json",
+    "sha256": "9721f4327ab31fa3cd9658d07319a68445d89b8ad30e2e8afc23050a6d573d2e"
+  },
+  "method": "Reparsed the same bounded RRC with the previously reviewed unchanged v6 parser; reconstructed real command state through completed draw7094 using the reviewed counted-packet rules. No new capture, media hash pass, replay, guest call or runtime control.",
+  "exact_join": {
+    "index": "Selected registered state5138 equals installed80a03e57 bytes718..2159, exact first359/count721/u16. Actual index address/location match. Restart enabled65535,71 restart markers;438 distinct used indices0..457.",
+    "source_streams": "Installed809f9527 full5496B equals selected state5140 prefix5500B at actual attribute0; installed80a072c1 full7328B equals selected state5142 prefix7332B at actual attribute2. Each excludes only the source-explained4B capture extra. Attribute8 is attribute0+4 and is not stream1. Buffer sizes458\u00d712/458\u00d716 agree with highest used vertex457.",
+    "model": "Installed809f951b mesh3 rawbase512 explicitly references headers809f9521/80a072c0 and index80a03e56; part984 material80a07546, index359/721, byte+1e=8 (category4) exactly match.",
+    "fragment": "Selected state5128 contains complete2016B program-7094.fp. Reconstructed SET_SHADER_PROGRAM0dd6a1c1 resolves exact offset0dd6a1c0/location0 for that captured state by local native RSX source.",
+    "palette": "Actual MUL_sat at16-byte word indices92/104 consumes following literal vectors bit-identical to palette2413/tag80a7361d vectors+80/+90. The raw words and literal bytes are retained in the proof. Indices are16-byte instruction/literal units, not semantic instruction counts.",
+    "registered_sources": "Both source extraction stages record returncode0,3tags/3blocks/no issues each; source header extents/strides agree with the complete payload prefixes. Loader-cwd setup failures and first attribute8 assumption refusal remain in original receipts."
+  },
+  "prior_source_context": "Hair-material-source-followup-008.json qualifies category4\u2192palette1 raw vectors\u2192group28/material inputs. Hair2 category3/group30 and its source/draw remain separate.",
+  "limits": [
+    "Association is from the single retained Character-preview capture; a clean roster-hover visible contrast and its current source/receiver application are separate evidence.",
+    "This review does not reconstruct all shader branches, skinning, rasterization, zero-weight fetches, postprocess/composite or final sensitive pixels.",
+    "Literal equality and a captured mesh do not establish an eye consumer, a global hair/highlight name or all meshes/LODs.",
+    "Prior valid side/back HairColor1 no-clear-effect result remains scoped inconclusive.",
+    "No HairColor1, HairColor2, FeatureColor, Personality, F12Level, enum or policy promotion is made by this source review."
+  ],
+  "qualifier_scripts_unchanged": {
+    "inspect_rrc_v6.py": "0f69308b6736fb5e443c58a596ec950e7f16ed519cbc687d8e079b281b975506",
+    "qualify_hair_draw001.py": "50985b4516c3568b3d5d39f2d22c37c9e6a507ca8379195e0640f3f00908f586"
+  },
+  "scope_actions": {
+    "runtime": 0,
+    "production_changes": 0,
+    "inventory_or_ledger_changes": 0
+  }
+}

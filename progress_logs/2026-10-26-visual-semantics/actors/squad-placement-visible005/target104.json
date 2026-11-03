@@ -1,0 +1,55 @@
+{
+  "status": "pass",
+  "returncode": 0,
+  "seconds": 4.4564502239227295,
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--cpus",
+    "2",
+    "--memory",
+    "512m",
+    "--entrypoint",
+    "python3",
+    "--mount",
+    "type=bind,src=/run/user/1000/d1-lair-visible005-254/review104,dst=/input,readonly",
+    "--mount",
+    "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/environment-tower-state009/tools,dst=/run/tools,readonly",
+    "--mount",
+    "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/actors/squad-placement-visible005/frozen-tools/rpcs3_memory.py,dst=/run/tools/rpcs3_memory.py,readonly",
+    "-e",
+    "PYTHONPATH=/run/tools:/input/actors/squad-placement-visible005:/input/actors/ai-objective-reference003",
+    "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+    "/input/actors/squad-placement-visible005/check_visible104.py"
+  ],
+  "controls": 12,
+  "pins": [
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-placement-visible005/input/call_visible104.py",
+      "sha256": "406186e1733d75a6431138389f3646acf55e8a6b4fed60db828f82f03ea7b2b9"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-placement-visible005/input/check_visible104.py",
+      "sha256": "427e0fdc4dadbd69ae016d4887ab61efde8d32776f490cb1d23b112b28ecce8f"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-placement-visible005/input/setup104.json",
+      "sha256": "737c1e98fdc4809f50581ba7f9f4a68714900000407c9f90eabfc5b0e9592c09"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-placement-visible005/input/north-end-floor104.json",
+      "sha256": "44cacecc7814d3ce4c6d67aec1e17c2a789ec99c6777966e42356f1ba196d43b"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-placement-visible005/input/north-inner-floor104.json",
+      "sha256": "8bf048b6d6ac7cbcdef4826c602fa099dc1012117367276038b5e27ab0261135"
+    }
+  ],
+  "runtime": false,
+  "network": "none",
+  "GPU": false,
+  "profile_mount": false
+}

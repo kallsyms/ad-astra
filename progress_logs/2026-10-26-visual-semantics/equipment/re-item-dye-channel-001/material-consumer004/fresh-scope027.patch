@@ -1,0 +1,78 @@
+--- SAME_MAIN025/visual_dye_roster025.go
++++ FRESH027/visual_dye_roster025.go
+@@ -47,7 +47,7 @@
+ 	prior, ok := map[string]string{"A": "ordinary", "B": "A", "A2": "B", "restore": "A2"}[request.Phase]
+ 	remaining := request.DeadlineUnixMilli - now.UnixMilli()
+ 	if !ok || request.ExpectedPredecessor != prior || request.CaseID != "dye025-"+request.Phase ||
+-		request.ExpectedSessionID == "" || remaining <= 0 || remaining > (15*time.Minute).Milliseconds() {
++		remaining <= 0 || remaining > (15*time.Minute).Milliseconds() {
+ 		return request, fmt.Errorf("exact phase/predecessor/session/bounded deadline required")
+ 	}
+ 	return request, nil
+@@ -158,7 +158,6 @@
+ 	sync.Mutex
+ 	phase  string
+ 	source string
+-	mainID string
+ 	seen   map[string]bool
+ }
+ 
+@@ -246,8 +245,8 @@
+ 		dye025State.phase = "ordinary"
+ 		dye025State.seen = map[string]bool{}
+ 	}
+-	if dye025State.seen[request.CaseID] || request.ExpectedPredecessor != dye025State.phase || request.ExpectedSessionID != s.id {
+-		return true, fmt.Errorf("exact unused roster phase/predecessor/main required")
++	if dye025State.seen[request.CaseID] || request.ExpectedPredecessor != dye025State.phase || (request.ExpectedSessionID != "" && request.ExpectedSessionID != s.id) {
++		return true, fmt.Errorf("exact unused roster phase/predecessor/request binding required")
+ 	}
+ 	dye025State.seen[request.CaseID] = true
+ 	deadline := time.UnixMilli(request.DeadlineUnixMilli)
+@@ -278,8 +277,8 @@
+ 		return true, err
+ 	}
+ 	source := dye025SHA(input)
+-	if dye025State.phase != "ordinary" && (source != dye025State.source || s.id != dye025State.mainID) {
+-		return true, fmt.Errorf("held roster source/main changed")
++	if dye025State.phase != "ordinary" && source != dye025State.source {
++		return true, fmt.Errorf("held roster source changed")
+ 	}
+ 	ordinary, err := dye025RosterPayload(account, characters, items, nil)
+ 	if err != nil {
+@@ -301,6 +300,6 @@
+ 		return true, err
+ 	}
+ 	record["status"], record["whole_write_completed"] = "written", true
+-	dye025State.phase, dye025State.source, dye025State.mainID = request.Phase, source, s.id
++	dye025State.phase, dye025State.source = request.Phase, source
+ 	return true, nil
+ }
+--- SAME_MAIN025/visual_dye_roster025_test.go
++++ FRESH027/visual_dye_roster025_test.go
+@@ -265,7 +265,13 @@
+ 	if _, err := dye025Decode(blob, now); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	for _, mutate := range []func(*dye025Request){func(r *dye025Request) { r.Phase = "C" }, func(r *dye025Request) { r.ExpectedPredecessor = "B" }, func(r *dye025Request) { r.ExpectedSessionID = "" }, func(r *dye025Request) { r.DeadlineUnixMilli = now.Add(-time.Second).UnixMilli() }, func(r *dye025Request) { r.DeadlineUnixMilli = now.Add(time.Hour).UnixMilli() }} {
++	fresh := base
++	fresh.ExpectedSessionID = ""
++	rawFresh, _ := json.Marshal(fresh)
++	if _, err := dye025Decode(rawFresh, now); err != nil {
++		t.Fatal("fixed next-owned-Roster request must permit a not-yet-created main", err)
++	}
++	for _, mutate := range []func(*dye025Request){func(r *dye025Request) { r.Phase = "C" }, func(r *dye025Request) { r.ExpectedPredecessor = "B" }, func(r *dye025Request) { r.DeadlineUnixMilli = now.Add(-time.Second).UnixMilli() }, func(r *dye025Request) { r.DeadlineUnixMilli = now.Add(time.Hour).UnixMilli() }} {
+ 		request := base
+ 		mutate(&request)
+ 		blob, _ := json.Marshal(request)
+@@ -334,6 +340,11 @@
+ 	if err := s.writeMessages([]outboundMessage{message}); err == nil {
+ 		t.Fatal("retired session accepted")
+ 	}
++	foreign := &Session{id: "another-authenticated-main", role: "main", server: s.server, conn: conn, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
++	message.dye025Guard = &dye025PublicationGuard{session: s, characterID: dye025Character, deadline: time.Now().Add(time.Second)}
++	if err := foreign.writeMessages([]outboundMessage{message}); err == nil {
++		t.Fatal("captured request guard accepted another main session")
++	}
+ 	if conn.writes != 0 || !reflect.DeepEqual(cryptoBefore, s.crypto) {
+ 		t.Fatal("retired/foreign frame encrypted or wrote bytes")
+ 	}

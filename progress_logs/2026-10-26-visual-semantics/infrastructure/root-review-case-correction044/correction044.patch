@@ -1,0 +1,320 @@
+--- a/tools/merge_visual_semantics_inventory.py
++++ b/tools/merge_visual_semantics_inventory.py
+@@ -9,6 +9,7 @@
+ 
+ import argparse
+ import collections
++import copy
+ import datetime
+ import hashlib
+ import json
+@@ -125,7 +126,7 @@
+ 
+ 
+ def accepted_scope_record(review, status):
+-    return {
++    record = {
+         "root_review": review["source"],
+         "review_id": review.get("review_id"),
+         "status": status,
+@@ -135,6 +136,9 @@
+         "remaining_witnesses": review.get("remaining_witnesses", []),
+         "not_claimed": review.get("not_claimed", []),
+     }
++    if "case_target_correction" in review:
++        record["case_target_correction"] = copy.deepcopy(review["case_target_correction"])
++    return record
+ 
+ 
+ def is_accepted_root_review(row):
+@@ -152,6 +156,121 @@
+         if key in cases:
+             keys.append(key)
+     return keys
++
++
++def correction_ids(value, label):
++    if (not isinstance(value, list) or not value
++            or any(not isinstance(item, str) or not item for item in value)
++            or len(value) != len(set(value))):
++        raise ValueError(label + " must be a nonempty list of unique IDs")
++    return set(value)
++
++
++def correction_review_targets(row):
++    targets = []
++    for key in ("semantic_case_ids", "case_ids", "case_id"):
++        if key in row:
++            value = [row[key]] if key == "case_id" else row[key]
++            targets.append(correction_ids(value, key))
++    if not targets or any(value != targets[0] for value in targets[1:]):
++        raise ValueError("Case-target correction requires unambiguous original case IDs")
++    return targets[0]
++
++
++def correction_review_sources(row):
++    sources = [correction_ids(row[key], key)
++               for key in ("covered_ast_ids", "covered_source_ids") if key in row]
++    if not sources or any(value != sources[0] for value in sources[1:]):
++        raise ValueError("Case-target correction requires unambiguous covered source IDs")
++    return sources[0]
++
++
++def correct_root_review_case_targets(records, cases):
++    """Retarget an absent historical case only by explicit root correction.
++
++    The append-only inputs remain intact. The corrected copy then passes through
++    the ordinary supersession checks; this adapter cannot create cases or change
++    result status, covered sources, or accepted scope.
++    """
++    corrected = copy.deepcopy(records)
++    by_id = collections.defaultdict(list)
++    for index, record in enumerate(corrected):
++        if record.get("review_id"):
++            by_id[record["review_id"]].append((index, record))
++    corrected_sources = set()
++    fields = {"review_id", "from_case_ids", "to_case_ids", "covered_source_ids"}
++    for index, record in enumerate(corrected):
++        if "case_target_corrections" not in record:
++            continue
++        mappings = record["case_target_corrections"]
++        if not isinstance(mappings, list) or not mappings:
++            raise ValueError("case_target_corrections must be a nonempty list")
++        if (record.get("reviewer") != "root" or not is_accepted_root_review(record)
++                or record.get("accepted_status", record.get("status")) not in STATUSES
++                or len(by_id[record.get("review_id")]) != 1):
++            raise ValueError("Case-target correction requires a unique, accepted root replacement")
++        reason = record.get("correction_reason")
++        if not isinstance(reason, str) or not reason.strip():
++            raise ValueError("Case-target correction requires a correction reason")
++        replacement_targets = correction_review_targets(record)
++        for mapping in mappings:
++            if not isinstance(mapping, dict) or set(mapping) != fields:
++                raise ValueError("Case-target correction must name review, from/to cases and covered sources")
++            target = mapping["review_id"]
++            if not isinstance(target, str) or not target:
++                raise ValueError("Case-target correction requires a nonempty review ID")
++            matches = by_id[target]
++            if len(matches) != 1 or matches[0][0] >= index:
++                raise ValueError("Case-target correction target must be one unique earlier review: " + target)
++            prior = matches[0][1]
++            if prior["source"] in corrected_sources:
++                raise ValueError("Review case target already corrected: " + target)
++            supersedes = record.get("supersedes_review_ids", [])
++            if not isinstance(supersedes, list) or target not in supersedes:
++                raise ValueError("Case-target correction must explicitly supersede the earlier review")
++            if prior.get("reviewer") != "root" or not is_accepted_root_review(prior):
++                raise ValueError("Case-target correction target must be an accepted root review")
++            from_ids = correction_ids(mapping["from_case_ids"], "from_case_ids")
++            to_ids = correction_ids(mapping["to_case_ids"], "to_case_ids")
++            if from_ids != correction_review_targets(prior):
++                raise ValueError("Case-target correction from IDs must exactly match the earlier review")
++            lane_prefix = str(record.get("lane")) + "::"
++            if (record.get("lane") not in LANES or prior.get("lane") != record.get("lane")
++                    or any(not key.startswith(lane_prefix) or key == lane_prefix for key in from_ids | to_ids)):
++                raise ValueError("Case-target correction requires canonical case IDs in the same lane")
++            if from_ids.intersection(cases):
++                raise ValueError("Case-target correction cannot remove an existing live case")
++            if not to_ids.issubset(cases) or not to_ids.issubset(replacement_targets):
++                raise ValueError("Case-target correction destination must exist and be targeted by the replacement")
++            covered = correction_ids(mapping["covered_source_ids"], "covered_source_ids")
++            if covered != correction_review_sources(prior) or covered != correction_review_sources(record):
++                raise ValueError("Case-target correction must preserve the exact covered source IDs")
++            destination_sources = set()
++            for key in to_ids:
++                case_sources = set(cases[key]["ast_ids"])
++                if not covered.intersection(case_sources):
++                    raise ValueError("Case-target correction destination has unrelated source IDs")
++                destination_sources.update(case_sources)
++            if not covered.issubset(destination_sources):
++                raise ValueError("Case-target correction destination must cover all reported source IDs")
++            if (prior.get("accepted_status", prior.get("status")) != record.get("accepted_status", record.get("status"))
++                    or prior.get("scope", prior.get("acceptance_scope", {}))
++                    != record.get("scope", record.get("acceptance_scope", {}))):
++                raise ValueError("Case-target correction must preserve result status and accepted scope")
++            original_target = {key: prior[key] for key in ("lane", "semantic_case_ids", "case_ids", "case_id") if key in prior}
++            for key in ("semantic_case_ids", "case_ids", "case_id"):
++                prior.pop(key, None)
++            prior["case_ids"] = list(mapping["to_case_ids"])
++            prior["case_target_correction"] = {
++                "original_target": original_target,
++                "corrected_case_ids": list(mapping["to_case_ids"]),
++                "covered_source_ids": list(mapping["covered_source_ids"]),
++                "corrected_by": record["source"],
++                "corrected_by_review_id": record["review_id"],
++                "reason": reason,
++            }
++            corrected_sources.add(prior["source"])
++    return corrected
+ 
+ 
+ def resolve_root_review_supersessions(records, cases):
+@@ -661,6 +780,7 @@
+     if root_review_path.exists():
+         records = [{**row, "source": f"inventory/root-result-reviews.jsonl:{line}"}
+                    for line, row in enumerate(read(root_review_path, True), 1)]
++        records = correct_root_review_case_targets(records, cases)
+         superseded = resolve_root_review_supersessions(records, cases)
+         for record in records:
+             row = record
+--- a/tools/tests/test_merge_visual_semantics_inventory.py
++++ b/tools/tests/test_merge_visual_semantics_inventory.py
+@@ -1,3 +1,4 @@
++import copy
+ import importlib.util
+ import json
+ from pathlib import Path
+@@ -333,6 +334,153 @@
+                 with self.assertRaises(ValueError):
+                     INVENTORY.build_index(self.root)
+ 
++    def case_target_correction_reviews(self):
++        original = {
++            "review_id": "original", "reviewer": "root", "lane": "identity",
++            "case_ids": ["identity::absent"], "status": "verified-causal",
++            "covered_source_ids": [FIELD_ID], "evidence": ["trial/original.json"],
++            "acceptance_scope": "The same exact accepted effect",
++        }
++        correction = {
++            **original, "review_id": "correction", "case_ids": ["identity::case"],
++            "supersedes_review_ids": ["original"], "correction_reason": "Wrong case address, same source and effect",
++            "case_target_corrections": [{
++                "review_id": "original", "from_case_ids": ["identity::absent"],
++                "to_case_ids": ["identity::case"], "covered_source_ids": [FIELD_ID],
++            }],
++        }
++        return original, correction
++
++    def test_explicit_case_target_correction_reuses_existing_case_and_preserves_history(self):
++        self.identity_case()
++        original, correction = self.case_target_correction_reviews()
++        path = self.root / "inventory/root-result-reviews.jsonl"
++        write_lines(path, [original, correction])
++        original_bytes = path.read_bytes()
++        records = [{**row, "source": str(index)} for index, row in enumerate((original, correction))]
++        before_records = copy.deepcopy(records)
++        corrected = INVENTORY.correct_root_review_case_targets(records, {
++            "identity::case": {"ast_ids": [FIELD_ID]},
++        })
++        self.assertEqual(records, before_records)
++        self.assertEqual(corrected[0]["case_ids"], ["identity::case"])
++        self.assertEqual(corrected[0]["status"], original["status"])
++        self.assertEqual(corrected[0]["covered_source_ids"], original["covered_source_ids"])
++        declarations, cases, _, unlinked, _, _, _ = INVENTORY.build_index(self.root)
++        self.assertEqual(path.read_bytes(), original_bytes)
++        self.assertEqual([row["case_id"] for row in cases], ["identity::case"])
++        self.assertEqual(unlinked, [])
++        self.assertEqual(cases[0]["status"], "verified-causal")
++        self.assertEqual(cases[0]["root_review"], "inventory/root-result-reviews.jsonl:2")
++        self.assertEqual(declarations[0]["direct_result_reviews"], ["inventory/root-result-reviews.jsonl:2"])
++        history = cases[0]["superseded_root_reviews"]
++        self.assertEqual(len(history), 1)
++        self.assertEqual(history[0]["review_id"], "original")
++        self.assertEqual(history[0]["status"], original["status"])
++        self.assertEqual(history[0]["accepted_scope"], original["acceptance_scope"])
++        self.assertEqual(history[0]["case_target_correction"], {
++            "original_target": {"lane": "identity", "case_ids": ["identity::absent"]},
++            "corrected_case_ids": ["identity::case"], "covered_source_ids": [FIELD_ID],
++            "corrected_by": "inventory/root-result-reviews.jsonl:2",
++            "corrected_by_review_id": "correction", "reason": correction["correction_reason"],
++        })
++
++    def test_absent_case_is_never_automatically_retargeted_by_matching_source(self):
++        self.identity_case()
++        original, correction = self.case_target_correction_reviews()
++        path = self.root / "inventory/root-result-reviews.jsonl"
++        write_lines(path, [original])
++        declarations, cases, _, unlinked, _, _, _ = INVENTORY.build_index(self.root)
++        self.assertEqual(len(cases), 1)
++        self.assertEqual(cases[0]["status"], "not-run")
++        self.assertEqual(declarations[0]["direct_result_reviews"], [])
++        self.assertEqual(unlinked[0]["root_review"]["case_ids"], ["identity::absent"])
++        correction.pop("case_target_corrections")
++        write_lines(path, [original, correction])
++        with self.assertRaisesRegex(ValueError, "cover every case"):
++            INVENTORY.build_index(self.root)
++
++    def test_case_target_correction_rejects_missing_ambiguous_and_forward_reviews(self):
++        self.identity_case()
++        original, correction = self.case_target_correction_reviews()
++        missing = copy.deepcopy(correction)
++        missing["case_target_corrections"][0]["review_id"] = "missing"
++        for rows in ([original, missing], [original, original, correction],
++                     [correction, original], [original, correction, correction]):
++            with self.subTest(review_ids=[row["review_id"] for row in rows]):
++                write_lines(self.root / "inventory/root-result-reviews.jsonl", rows)
++                with self.assertRaises(ValueError):
++                    INVENTORY.build_index(self.root)
++
++    def test_case_target_correction_rejects_invalid_mapping_or_replacement(self):
++        self.identity_case()
++        for mapping_changes, replacement_changes in [
++            ({"from_case_ids": ["identity::wrong"]}, {}),
++            ({"from_case_ids": []}, {}),
++            ({"from_case_ids": ["absent"]}, {}),
++            ({"to_case_ids": ["identity::missing"]}, {"case_ids": ["identity::missing"]}),
++            ({"to_case_ids": ["identity::case", "identity::case"]}, {}),
++            ({"covered_source_ids": [ALIAS_ID]}, {}),
++            ({}, {"covered_source_ids": [ALIAS_ID]}),
++            ({}, {"covered_ast_ids": [ALIAS_ID]}),
++            ({}, {"case_ids": []}),
++            ({}, {"case_ids": ["identity::other"]}),
++            ({}, {"supersedes_review_ids": []}),
++            ({}, {"correction_reason": ""}),
++            ({}, {"reviewer": "identity", "decision": "accepted"}),
++            ({}, {"decision": "rejected"}),
++            ({}, {"lane": "equipment"}),
++            ({}, {"status": "verified-observational"}),
++            ({}, {"acceptance_scope": "A different accepted effect"}),
++        ]:
++            with self.subTest(mapping=mapping_changes, replacement=replacement_changes):
++                original, correction = self.case_target_correction_reviews()
++                correction["case_target_corrections"][0].update(mapping_changes)
++                correction.update(replacement_changes)
++                write_lines(self.root / "inventory/root-result-reviews.jsonl", [original, correction])
++                with self.assertRaises(ValueError):
++                    INVENTORY.build_index(self.root)
++
++    def test_case_target_correction_rejects_cross_source_destination_even_with_equal_review_sources(self):
++        write_lines(self.root / "inventory/go-symbols.jsonl", [declaration(FIELD_ID), declaration(ALIAS_ID)])
++        self.identity_case(ast_ids=[ALIAS_ID])
++        original, correction = self.case_target_correction_reviews()
++        write_lines(self.root / "inventory/root-result-reviews.jsonl", [original, correction])
++        with self.assertRaisesRegex(ValueError, "unrelated source IDs"):
++            INVENTORY.build_index(self.root)
++
++    def test_case_target_correction_cannot_erase_existing_case_or_retarget_twice(self):
++        self.identity_case()
++        original, correction = self.case_target_correction_reviews()
++        write_json(self.root / "identity/runtime-semantic-cases.json", {
++            "cases": [{"id": "absent", "ast_ids": [FIELD_ID], "claimed_meaning": "Distinct live case"}],
++        })
++        path = self.root / "inventory/root-result-reviews.jsonl"
++        write_lines(path, [original, correction])
++        with self.assertRaisesRegex(ValueError, "existing live case"):
++            INVENTORY.build_index(self.root)
++        (self.root / "identity/runtime-semantic-cases.json").unlink()
++        correction["case_target_corrections"] *= 2
++        write_lines(path, [original, correction])
++        with self.assertRaisesRegex(ValueError, "already corrected"):
++            INVENTORY.build_index(self.root)
++
++    def test_case_target_correction_preserves_all_original_target_spellings(self):
++        self.identity_case()
++        original, correction = self.case_target_correction_reviews()
++        original.update({"semantic_case_ids": original["case_ids"], "case_id": "identity::absent"})
++        path = self.root / "inventory/root-result-reviews.jsonl"
++        write_lines(path, [original, correction])
++        _, cases, _, _, _, _, _ = INVENTORY.build_index(self.root)
++        history = cases[0]["superseded_root_reviews"][0]["case_target_correction"]
++        self.assertEqual(history["original_target"], {
++            key: original[key] for key in ("lane", "semantic_case_ids", "case_ids", "case_id")
++        })
++        original["case_id"] = "identity::different"
++        write_lines(path, [original, correction])
++        with self.assertRaisesRegex(ValueError, "unambiguous original case IDs"):
++            INVENTORY.build_index(self.root)
++
+     def test_ownership_route_requires_actual_receiving_review(self):
+         write_lines(self.root / "identity/ast-reconciliation.jsonl", [{
+             "ast_id": FIELD_ID, "disposition": "transferred", "target": "equipment"

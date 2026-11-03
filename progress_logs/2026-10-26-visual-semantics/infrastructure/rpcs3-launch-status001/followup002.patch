@@ -1,0 +1,82 @@
+--- a/tools/rpcs3ctl.py
++++ b/tools/rpcs3ctl.py
+@@ -1379,6 +1379,12 @@
+     log_path = Path(args.log or LOG_FILE).expanduser().resolve()
+     for directory in dict.fromkeys((STATE_DIR, log_path.parent)):
+         check_launch_output_directory(directory)
++    if PID_FILE.exists() or PID_FILE.is_symlink():
++        if not PID_FILE.is_file():
++            raise ValueError(f"RPCS3 PID target is not a regular file: {PID_FILE}")
++        # Check the existing target as this user without truncating stale data.
++        descriptor = os.open(PID_FILE, os.O_WRONLY)
++        os.close(descriptor)
+     env, applied_env = launch_env_for_rpcs3(rpcs3_bin)
+     with log_path.open("ab") as log_file:
+         proc = subprocess.Popen(
+--- a/tools/tests/test_rpcs3ctl_launch.py
++++ b/tools/tests/test_rpcs3ctl_launch.py
+@@ -82,10 +82,50 @@
+ 
+     def test_output_probe_writes_flushes_and_removes_its_canary(self):
+         directory = self.root / "actual-output"
+-        with mock.patch.object(ctl.os, "fsync", wraps=os.fsync) as fsync:
+-            ctl.check_launch_output_directory(directory)
+-        fsync.assert_called_once()
++        ctl.check_launch_output_directory(directory)
+         self.assertEqual(list(directory.iterdir()), [])
++
++    def test_unwritable_existing_pid_refuses_before_spawn_and_preserves_contents(self):
++        self.state.mkdir()
++        original = b"87654321\n"
++        self.pid.write_bytes(original)
++        original_open = os.open
++
++        def deny_pid(path, flags, *args, **kwargs):
++            if Path(path) == self.pid:
++                raise PermissionError("PID target owner")
++            return original_open(path, flags, *args, **kwargs)
++
++        with mock.patch.object(ctl.os, "open", side_effect=deny_pid), \
++                mock.patch.object(ctl.subprocess, "Popen") as popen:
++            with self.assertRaisesRegex(PermissionError, "PID target owner"):
++                ctl.cmd_start(self.args)
++        popen.assert_not_called()
++        self.assertEqual(self.pid.read_bytes(), original)
++        self.assertEqual(list(self.state.iterdir()), [self.pid])
++
++    def test_writable_existing_pid_contents_survive_preflight_until_spawn(self):
++        self.state.mkdir()
++        original = b"87654321\n"
++        self.pid.write_bytes(original)
++        self.args.wait_pine = 0
++
++        def spawn(*args, **kwargs):
++            self.assertEqual(self.pid.read_bytes(), original)
++            return self.process
++
++        with mock.patch.object(ctl.subprocess, "Popen", side_effect=spawn), \
++                contextlib.redirect_stdout(self.output):
++            self.assertEqual(ctl.cmd_start(self.args), 0)
++        self.assertEqual(self.pid.read_text(), "12345\n")
++
++    def test_nonregular_existing_pid_refuses_before_spawn(self):
++        self.pid.mkdir(parents=True)
++        with mock.patch.object(ctl.subprocess, "Popen") as popen:
++            with self.assertRaisesRegex(ValueError, "not a regular file"):
++                ctl.cmd_start(self.args)
++        popen.assert_not_called()
++        self.assertTrue(self.pid.is_dir())
+ 
+     def test_early_child_exit_is_failure_without_waiting_for_pine(self):
+         self.process.poll.return_value = 42
+--- a/tools/README.md
++++ b/tools/README.md
+@@ -294,6 +294,8 @@
+ running and tracked for inspection after a timeout. Without that wait, startup
+ remains asynchronous. Supply the existing image's Qt/runtime environment and
+ the intended ELF as usual; the helper preserves that configuration.
++An existing PID file must be writable; preflight preserves its old contents
++until the new process starts.
+ 
+ Check process and PINE state:
+ 

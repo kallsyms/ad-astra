@@ -1,0 +1,410 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	_ "embed"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"io"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/internal/wire"
+)
+
+//go:embed testdata/local-team-p17-native-c06.json
+var localTeamNativeJSON []byte
+
+type localTeamNativeFixture struct {
+	Records []struct {
+		Frame      int    `json:"frame"`
+		BodyHex    string `json:"body_hex"`
+		BodySHA256 string `json:"body_sha256"`
+	} `json:"records"`
+	Admission []struct {
+		Kind    uint32 `json:"kind"`
+		BodyHex string `json:"body_hex"`
+	} `json:"original_admission_requests"`
+}
+
+func localTeamActualFixture(t *testing.T) localTeamNativeFixture {
+	t.Helper()
+	var fixture localTeamNativeFixture
+	if err := json.Unmarshal(localTeamNativeJSON, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	for _, row := range fixture.Records {
+		body, err := hex.DecodeString(row.BodyHex)
+		if err != nil || len(body) != 43 {
+			t.Fatal("original complete C06 extent differs", row.Frame, err)
+		}
+		sum := sha256.Sum256(body)
+		if hex.EncodeToString(sum[:]) != row.BodySHA256 {
+			t.Fatal("original complete C06 hash differs", row.Frame)
+		}
+	}
+	return fixture
+}
+
+type localTeamGateWriter struct {
+	hold    atomic.Bool
+	queued  chan struct{}
+	release chan struct{}
+}
+
+func (gate *localTeamGateWriter) start(t *testing.T, session *Session) {
+	t.Helper()
+	ctx, cancel := context.WithCancel(t.Context())
+	session.conn = &storyPartialWriteConn{}
+	session.crypto, session.cryptoReady = newSessionCryptoFromPlaintext(sessionPlaintext()), true
+	session.outbound = make(chan outboundBatch, 8)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case batch := <-session.outbound:
+				if gate.hold.Load() {
+					gate.queued <- struct{}{}
+					select {
+					case <-gate.release:
+					case <-ctx.Done():
+						return
+					}
+				}
+				err := session.writeMessages(batch.messages)
+				if batch.done != nil {
+					batch.done <- err
+				}
+			}
+		}
+	}()
+	t.Cleanup(func() {
+		cancel()
+		select {
+		case <-done:
+		case <-time.After(5 * time.Second):
+			t.Error("owned delayed writer did not stop")
+		}
+	})
+}
+
+func localTeamAdmitted(t *testing.T, gates ...*localTeamGateWriter) (*Session, *visualProbeFixture) {
+	t.Helper()
+	main := newPeerPublicationSession(t, NewRegistry(), nil, "local-team001")
+	main.outbound = make(chan outboundBatch, 8)
+	account, character, err := main.accountProjectionState(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Test-only DB identity matches the independent original P17 C03. The
+	// production admission still reads it and creates its normal service lease.
+	if _, err := main.server.Store.DB().ExecContext(t.Context(), "UPDATE accounts SET parent_key_hex=? WHERE id=?", "400000001abad13f", account.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := main.server.Store.DB().ExecContext(t.Context(), "UPDATE characters SET runtime_key_hex=? WHERE id=?", "2000000021f35ec8", character.ID); err != nil {
+		t.Fatal(err)
+	}
+	request := wire.NewEncoder()
+	request.Varint(1, 2)
+	request.Varint(2, uint64(DirectorActivitySubtypeDirectorSelection))
+	request.Varint(3, 0x1337)
+	request.Bytes(11, capturedColdEntrySelection(t))
+	if err := main.handleDirector(t.Context(), Plaintext{ID: MsgDirectorActivityReq, Context: 10, Payload: request.BytesValue()}); err != nil {
+		t.Fatal("ordinary retained Director selection", err)
+	}
+	primary, join := admitGeneratedMissionForTest(t, main, "local-team-primary001", visualAnomalySelection)
+	if len(gates) == 0 {
+		startupDeliveryWriter(t, primary)
+	} else {
+		gates[0].start(t, primary)
+	}
+	if handled, err := primary.handleSelectedAccountCore(t.Context(), join); !handled || err != nil {
+		t.Fatal("ordinary primary join", handled, err)
+	}
+	rows, err := primary.publishSelectedAccountCore(join)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := primary.enqueueSelectedAccountResponsesAndWait(t.Context(), rows, false); err != nil {
+		t.Fatal(err)
+	}
+	fixture := localTeamActualFixture(t)
+	for _, row := range fixture.Admission {
+		if row.Kind != 0x15 {
+			continue
+		}
+		body, err := hex.DecodeString(row.BodyHex)
+		if err != nil {
+			t.Fatal(err)
+		}
+		req := NewSelectedAccountRequest(primary.currentServiceToken(), SAClientAuthoritativeDataUpdate, body, 0)
+		if handled, err := primary.handleSelectedAccountCore(t.Context(), req); !handled || err != nil {
+			t.Fatal("original complete C15 through normal handler", handled, err)
+		}
+	}
+	for _, row := range fixture.Records {
+		if row.Frame != 208 {
+			continue
+		}
+		body, _ := hex.DecodeString(row.BodyHex)
+		req := NewSelectedAccountRequest(primary.currentServiceToken(), SAKind06, body, 0)
+		if handled, err := primary.handleSelectedAccountCore(t.Context(), req); !handled || err != nil {
+			t.Fatal("original complete C06 through normal handler", handled, err)
+		}
+	}
+	core := primary.selectedCore
+	if len(core.PlayerSenseOwners) != 0 {
+		t.Fatal("ordinary primary admission unexpectedly fabricated ambient ownership")
+	}
+	if core.Join.Identity.CharacterKey != localTeamCharacter || core.PlayerCharacterKey != localTeamCharacter {
+		t.Fatal("ordinary C03 did not bind the exact authenticated character")
+	}
+	if core.Senses[localTeamPlayerKey].PlayerState.CharacterKey != 0 || !visualProbeReady(primary, core) {
+		t.Fatal("original P17 sensed state or ordinary receipted readiness differs")
+	}
+	return primary, &visualProbeFixture{Registry: primary.server.Registry, Baselines: map[string]visualProbeBaseline{}, Seen: map[string]string{}}
+}
+
+func localTeamRequestFor(s *Session, id, action string) visualSemanticsProbeRequest {
+	return visualSemanticsProbeRequest{CaseID: id, Action: action, Scope: "activity", Domain: "player",
+		ExpectedSessionID: s.id, Catalog: "pvp_anomaly", Registry: visualAnomalyRegistry,
+		Family: 12, SensorName: "players[0]", BaselineID: "LTEAM001-player", Field: "/Team",
+		DeadlineUnixMilli: time.Now().Add(5 * time.Second).UnixMilli()}
+}
+
+func localTeamPrepareEntry(t *testing.T, s *Session, probe *visualProbeFixture) {
+	t.Helper()
+	request := localTeamRequestFor(s, "LTEAM001-board-capture", "capture")
+	request.Domain, request.Family, request.SensorName = "scoreboard", 15, "scoreboard"
+	request.BaselineID, request.Field = "LTEAM001-board", "/Unknown4438"
+	if _, err := probe.apply(request); err != nil {
+		t.Fatal("fixed entry baseline capture", err)
+	}
+	board := s.selectedCore.MissionAuthority[localTeamBoardKey].(ActivityScoreboard)
+	board.Unknown4438 = resourcePointer(localTeamEntries())
+	request.CaseID, request.Action = "LTEAM001-board-setup", "setup"
+	request.SetupState, _ = json.Marshal(board)
+	if _, err := probe.apply(request); err != nil {
+		t.Fatal("fixed entry setup through ordinary whole writer", err)
+	}
+}
+
+func TestLocalTeamOriginalAdmissionAndSensedBuffer(t *testing.T) {
+	s, probe := localTeamAdmitted(t)
+	if err := localTeamScope(s, s.selectedCore, false, false); err != nil {
+		t.Fatal(err)
+	}
+	localTeamPrepareEntry(t, s, probe)
+	if err := localTeamScope(s, s.selectedCore, true, false); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestLocalTeamStrictRequestScope(t *testing.T) {
+	base := localTeamRequestFor(&Session{id: "owner"}, "LTEAM001-B", "publish")
+	base.Value = json.RawMessage("17")
+	if err := localTeamRequest(base); err != nil {
+		t.Fatal(err)
+	}
+	for _, change := range []struct {
+		name string
+		edit func(*visualSemanticsProbeRequest)
+	}{
+		{"other case", func(r *visualSemanticsProbeRequest) { r.CaseID = "LTEAM001-B-again" }},
+		{"other field", func(r *visualSemanticsProbeRequest) { r.Field = "/CharacterKey" }},
+		{"other player", func(r *visualSemanticsProbeRequest) { r.SensorName = "players[1]" }},
+		{"other registry", func(r *visualSemanticsProbeRequest) { r.Registry = storyCommonRegistry }},
+		{"other value", func(r *visualSemanticsProbeRequest) { r.Value = json.RawMessage("18") }},
+		{"explicit null setup", func(r *visualSemanticsProbeRequest) { r.SetupState = json.RawMessage("null") }},
+		{"extra parameters", func(r *visualSemanticsProbeRequest) { r.Parameters = json.RawMessage("{}") }},
+	} {
+		t.Run(change.name, func(t *testing.T) {
+			request := base
+			change.edit(&request)
+			if err := localTeamRequest(request); err == nil {
+				t.Fatal("accepted an unplanned request")
+			}
+		})
+	}
+}
+
+func TestLocalTeamWholeWriterSequenceAndHeldCompanions(t *testing.T) {
+	s, probe := localTeamAdmitted(t)
+	localTeamPrepareEntry(t, s, probe)
+	capture := localTeamRequestFor(s, "LTEAM001-player-capture", "capture")
+	if _, err := probe.apply(capture); err != nil {
+		t.Fatal(err)
+	}
+	before := s.selectedCore.MissionAuthority[localTeamPlayerKey].(missionPlayerState)
+	for _, leg := range []struct {
+		id, action string
+		value      int8
+	}{{"LTEAM001-A", "publish", 16}, {"LTEAM001-B", "publish", 17}, {"LTEAM001-A2", "restore", 16}} {
+		request := localTeamRequestFor(s, leg.id, leg.action)
+		if leg.action == "publish" {
+			request.Value, _ = json.Marshal(leg.value)
+		}
+		if _, err := probe.apply(request); err != nil {
+			t.Fatal(leg.id, err)
+		}
+		now := s.selectedCore.MissionAuthority[localTeamPlayerKey].(missionPlayerState)
+		wanted := before
+		wanted.Team = leg.value
+		a, _ := json.Marshal(wanted)
+		b, _ := json.Marshal(now)
+		if !bytes.Equal(a, b) {
+			t.Fatal("whole writer changed a non-target player leaf", leg.id)
+		}
+		if err := localTeamScope(s, s.selectedCore, true, false); err != nil {
+			t.Fatal("held entry or admission changed", leg.id, err)
+		}
+	}
+}
+
+func TestLocalTeamCurrentScopeRefusals(t *testing.T) {
+	for _, change := range []struct {
+		name string
+		edit func(*Session)
+	}{
+		{"primary character", func(s *Session) { s.selectedCore.PlayerCharacterKey++ }},
+		{"sensed key", func(s *Session) {
+			record := s.selectedCore.Senses[localTeamPlayerKey]
+			record.Sensor.Index++
+			s.selectedCore.Senses[localTeamPlayerKey] = record
+		}},
+		{"sensed epoch", func(s *Session) {
+			record := s.selectedCore.Senses[localTeamPlayerKey]
+			record.LoadEpoch++
+			s.selectedCore.Senses[localTeamPlayerKey] = record
+		}},
+		{"sensed Started", func(s *Session) {
+			record := s.selectedCore.Senses[localTeamPlayerKey]
+			copy := *record.PlayerState
+			copy.Core.Unknown09 = false
+			record.PlayerState = &copy
+			s.selectedCore.Senses[localTeamPlayerKey] = record
+		}},
+		{"closed owner", func(s *Session) { s.closed.Store(true) }},
+		{"different scene", func(s *Session) { s.restorationWire().current.Index++ }},
+	} {
+		t.Run(change.name, func(t *testing.T) {
+			s, probe := localTeamAdmitted(t)
+			localTeamPrepareEntry(t, s, probe)
+			change.edit(s)
+			if err := localTeamScope(s, s.selectedCore, true, false); err == nil {
+				t.Fatal("accepted a stale or mismatched primary scope")
+			}
+		})
+	}
+}
+
+func TestLocalTeamGuardRetainsImmutableCompanions(t *testing.T) {
+	s, probe := localTeamAdmitted(t)
+	localTeamPrepareEntry(t, s, probe)
+	player := s.selectedCore.MissionAuthority[localTeamPlayerKey].(missionPlayerState)
+	player.ObjectTokens = []uint32{0x1c450a3d}
+	s.selectedCore.MissionAuthority[localTeamPlayerKey] = player
+	capture := localTeamRequestFor(s, "LTEAM001-player-capture", "capture")
+	if _, err := probe.apply(capture); err != nil {
+		t.Fatal(err)
+	}
+	baseline := probe.Baselines[capture.BaselineID]
+	request := localTeamRequestFor(s, "LTEAM001-B", "publish")
+	request.Value = json.RawMessage("17")
+	current, _ := json.Marshal(player)
+	desired := player
+	desired.Team = 17
+	guard, err := localTeamPublicationGuard(request, baseline, current, desired)
+	if err != nil {
+		t.Fatal(err)
+	}
+	player.ObjectTokens[0]++
+	if err := guard.validateStoryPublication(s, s.selectedCore); err == nil {
+		t.Fatal("queued guard borrowed a mutable companion slice")
+	}
+}
+
+func TestLocalTeamPartialWriteDoesNotQualifyDelivery(t *testing.T) {
+	s, probe := localTeamAdmitted(t)
+	localTeamPrepareEntry(t, s, probe)
+	capture := localTeamRequestFor(s, "LTEAM001-player-capture", "capture")
+	if _, err := probe.apply(capture); err != nil {
+		t.Fatal(err)
+	}
+	conn := s.conn.(*storyPartialWriteConn)
+	conn.fail = true
+	request := localTeamRequestFor(s, "LTEAM001-B", "publish")
+	request.Value = json.RawMessage("17")
+	if _, err := probe.apply(request); !errors.Is(err, io.ErrClosedPipe) {
+		t.Fatal("partial transport did not retain an uncertain failure", err)
+	}
+	if s.selectedCore.MissionAuthority[localTeamPlayerKey].(missionPlayerState).Team != 17 || !s.selectedCore.MissionPublishing {
+		t.Fatal("partial transport lost the existing planner's prepared authority")
+	}
+	if s.activity.storyApplied["visual-probe/LTEAM001-B"] || len(s.activity.storyPending) != 1 {
+		t.Fatal("partial transport lost its single frozen plan")
+	}
+	plan := s.activity.storyPending["visual-probe/LTEAM001-B"]
+	if plan.next != 0 || len(plan.batches) != 1 || plan.batches[0].receipt.written.Load() {
+		t.Fatal("partial transport incorrectly qualified a complete delivery")
+	}
+	// Runtime policy tears down after uncertainty. Inspect the frozen internal
+	// retry's guard separately; do not send another request or restore blindly.
+	conn.fail = false
+	s.selectedCore.PlayerCharacterKey++
+	ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+	defer cancel()
+	s.activity.mu.Lock()
+	err := s.activity.deliverStoryPlan(ctx, "visual-probe/LTEAM001-B", s.activity.storyPending["visual-probe/LTEAM001-B"])
+	s.activity.mu.Unlock()
+	if err == nil {
+		t.Fatal("frozen retry accepted a different authenticated primary character")
+	}
+}
+
+func TestLocalTeamDelayedQueueExpiresBeforeActualWrite(t *testing.T) {
+	gate := &localTeamGateWriter{queued: make(chan struct{}, 1), release: make(chan struct{})}
+	s, probe := localTeamAdmitted(t, gate)
+	localTeamPrepareEntry(t, s, probe)
+	capture := localTeamRequestFor(s, "LTEAM001-player-capture", "capture")
+	if _, err := probe.apply(capture); err != nil {
+		t.Fatal(err)
+	}
+	request := localTeamRequestFor(s, "LTEAM001-B", "publish")
+	request.Value = json.RawMessage("17")
+	request.DeadlineUnixMilli = time.Now().Add(300 * time.Millisecond).UnixMilli()
+	beforeWrites := s.conn.(*storyPartialWriteConn).writes
+	gate.hold.Store(true)
+	result := make(chan error, 1)
+	go func() { _, err := probe.apply(request); result <- err }()
+	select {
+	case <-gate.queued:
+	case <-time.After(2 * time.Second):
+		t.Fatal("actual Team writer batch was not queued")
+	}
+	remaining := time.Until(time.UnixMilli(request.DeadlineUnixMilli))
+	if remaining > 0 {
+		time.Sleep(remaining + 10*time.Millisecond)
+	}
+	close(gate.release)
+	if err := <-result; err == nil {
+		t.Fatal("delayed queue accepted a request after its exact deadline")
+	}
+	if s.conn.(*storyPartialWriteConn).writes != beforeWrites {
+		t.Fatal("expired queued request emitted transport bytes")
+	}
+	plan := s.activity.storyPending["visual-probe/LTEAM001-B"]
+	if plan == nil || plan.next != 0 || plan.batches[0].receipt.written.Load() || s.activity.storyApplied["visual-probe/LTEAM001-B"] {
+		t.Fatal("expired queue incorrectly qualified delivery or discarded uncertainty")
+	}
+	if err := plan.batches[0].receipt.validateGuards(s, s.selectedCore); err == nil {
+		t.Fatal("same expired frozen guard accepted a later retry")
+	}
+}

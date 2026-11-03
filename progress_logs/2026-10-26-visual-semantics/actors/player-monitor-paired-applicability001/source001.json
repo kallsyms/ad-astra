@@ -1,0 +1,260 @@
+{
+  "id": "f28-paired-darkwithin-source-applicability001",
+  "scope": "CPU-only exact installed source candidates; no live read/control/field/publisher/runtime lease or grade.",
+  "candidate": {
+    "binding": {
+      "placed_tag": "80cca871",
+      "key": "d7f68da0",
+      "variant": 28,
+      "index": 64,
+      "config_tag": "80ccaa76",
+      "descriptor_offset": 352,
+      "component_class": "808006d5",
+      "map_bubble": 7,
+      "sense_schema": "808005c3",
+      "auth_schema": "808006eb"
+    },
+    "definition_schema": "808005b9",
+    "definition_root": 352,
+    "source_field_offset": 68,
+    "source_reference": "d7f68da0:58:94",
+    "volume": {
+      "name": "amb_ptrl_smpl_road01._trigger_volume",
+      "key": "d7f68da0:58:94",
+      "map_bubble": 7,
+      "offset": 2960,
+      "minimum": [
+        -123.26611328125,
+        -755.0014038085938,
+        0.2109527587890625
+      ],
+      "maximum": [
+        -21.72600555419922,
+        -660.17919921875,
+        20.210952758789062
+      ],
+      "vertices": [
+        [
+          -123.26611328125,
+          -690.9415283203125,
+          0.2109537124633789
+        ],
+        [
+          -101.86841583251953,
+          -723.390380859375,
+          0.2109537124633789
+        ],
+        [
+          -77.8758544921875,
+          -736.1344604492188,
+          0.2109537124633789
+        ],
+        [
+          -45.530540466308594,
+          -754.4902954101562,
+          0.2109537124633789
+        ],
+        [
+          -22.59320831298828,
+          -755.0014038085938,
+          0.2109527587890625
+        ],
+        [
+          -21.72600555419922,
+          -723.6439819335938,
+          0.2109527587890625
+        ],
+        [
+          -40.39444351196289,
+          -693.5381469726562,
+          0.2109537124633789
+        ],
+        [
+          -59.62907409667969,
+          -663.6484985351562,
+          0.2109527587890625
+        ],
+        [
+          -93.4800796508789,
+          -660.17919921875,
+          0.2109537124633789
+        ]
+      ],
+      "transform": {
+        "quaternion": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0
+      }
+    }
+  },
+  "secondary": [
+    {
+      "binding": {
+        "placed_tag": "80cca876",
+        "key": "d7f68da0",
+        "variant": 28,
+        "index": 73,
+        "config_tag": "80ccaa7b",
+        "descriptor_offset": 352,
+        "component_class": "808006d5",
+        "map_bubble": 7,
+        "sense_schema": "808005c3",
+        "auth_schema": "808006eb"
+      },
+      "definition_schema": "808005b9",
+      "definition_root": 352,
+      "source_field_offset": 68,
+      "source_reference": "d7f68da0:58:91",
+      "volume": {
+        "name": "tv_underground_hive_spawner",
+        "key": "d7f68da0:58:91",
+        "map_bubble": 7,
+        "offset": 2720,
+        "minimum": [
+          -62.414608001708984,
+          -768.7353515625,
+          -12.351115226745605
+        ],
+        "maximum": [
+          -9.234451293945312,
+          -677.3526000976562,
+          -1.3511152267456055
+        ],
+        "vertices": [
+          [
+            -61.50938415527344,
+            -677.622802734375,
+            -12.351115226745605
+          ],
+          [
+            -62.414608001708984,
+            -767.145751953125,
+            -12.351115226745605
+          ],
+          [
+            -36.810760498046875,
+            -768.7353515625,
+            -12.351115226745605
+          ],
+          [
+            -31.544544219970703,
+            -762.7822265625,
+            -12.351115226745605
+          ],
+          [
+            -30.85177993774414,
+            -749.2507934570312,
+            -12.351115226745605
+          ],
+          [
+            -9.234451293945312,
+            -745.2649536132812,
+            -12.351115226745605
+          ],
+          [
+            -11.83383560180664,
+            -677.3526000976562,
+            -12.351115226745605
+          ]
+        ],
+        "transform": {
+          "quaternion": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": 1.0
+        }
+      }
+    }
+  ],
+  "opening_context": {
+    "activity": "The Dark Within",
+    "Current": 56,
+    "map_ordinal": 7,
+    "private_lunar_route": [
+      56,
+      48,
+      64
+    ]
+  },
+  "known_route_outside_point": {
+    "position": [
+      -182.78961181640625,
+      -713.6121826171875,
+      -3.3823204040527344
+    ],
+    "source": "tools/input_examples/routes/dark_within_approach.json#western-loading-boundary",
+    "why_outside": "X below volume94 minimum\u2212123.266; Z also below minimum0.21095.",
+    "limit": "This route crosses to Current48 after ordinary movement. It is not a fresh monitor/current/participant measurement or a safe interior point."
+  },
+  "missing": [
+    "Actual installed F28/source full-generation/type ownership in both pair lifetimes.",
+    "Two distinct native participant slots and final effective selection mask; fireteam roster membership alone is insufficient.",
+    "Known safe reachable interior and exterior points in Current56 with source-volume containment and ordinary movement.",
+    "Actual source occupancy vs selected mask gives Any=true/All=false for partial and Any=true/All=true for full. Empty selection requires separately legal filter.",
+    "Field165 Filter needs its own actual reference/selected-set evidence; Any/All source equations do not promote it."
+  ],
+  "limits": [
+    "Source geometry is not a safe player landing or proof the ambient monitor is enabled.",
+    "No controlled Any/All or Filter result from catalog presence.",
+    "Do not divert pair controls during its current fireteam admission correction."
+  ],
+  "inputs": [
+    {
+      "path": ".d1/devils-lair-destination-catalog.json",
+      "bytes": 4556376,
+      "sha256": "3aa37c54107094b28fcb46493e7172c484536a48350b3d023f2dc4068ecf4b38"
+    },
+    {
+      "path": ".d1/lair-generation-tags/80ccaa4d_ref-80800861_type-10_subtype-00.bin",
+      "bytes": 10687,
+      "sha256": "7580f0901d4672d5040e25131fde5620562afe8f63193e6f3149de57e4e12da4"
+    },
+    {
+      "path": "v2/internal/bap/content/dark-within_sensor_catalog.json",
+      "bytes": 1356949,
+      "sha256": "f64e33fb7790d322c76ff6c5bf0bd5b8ac90b34f696142de9b3e9425b30ac573"
+    },
+    {
+      "path": "tools/input_examples/routes/dark_within_approach.json",
+      "bytes": 2385,
+      "sha256": "7cd67aa494b58cfbfa32f89442c6fca8f86a01c298a355bec262d5f8425cadbb"
+    },
+    {
+      "path": "tools/package_trigger_volumes.py",
+      "bytes": 3150,
+      "sha256": "480ae187bbf1f2170a7c42a9108c373b4aeabf4046644c40b9a421fe3b1be69e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/player-monitor-predicates055/proposal001.json",
+      "bytes": 7854,
+      "sha256": "786976c3e5a02a8db7d5795eb24b62b0017b3bc00770e01d404d64c08da18568"
+    },
+    {
+      "path": ".d1/lair-generation-tags/80ccaa76_ref-80800861_type-10_subtype-00.bin",
+      "bytes": 565,
+      "sha256": "fe4688d828c4c9e1766226a1d5918ded7b90b266b1a4789b208d3f5a760c781c"
+    },
+    {
+      "path": ".d1/lair-generation-tags/80ccaa7b_ref-80800861_type-10_subtype-00.bin",
+      "bytes": 556,
+      "sha256": "d3f5689f43e72c8ef4a805e10734d6c0c9754c39bebc4d0aaadaf59095504ffe"
+    }
+  ]
+}

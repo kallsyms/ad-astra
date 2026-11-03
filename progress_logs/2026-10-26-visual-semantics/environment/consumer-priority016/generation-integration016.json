@@ -1,0 +1,73 @@
+{
+  "status": "exact Generation source-role integrated; runtime status unchanged",
+  "root_review_id": "root-performance-generation016",
+  "root_scope_adjudication_line": 2487,
+  "inventory": "progress_logs/2026-10-26-visual-semantics/environment/inventory.json",
+  "before_sha256": "d958898a5f2b1d7e1965024d87305b347e313469ccdee863edd6c6053e8a9097",
+  "after_sha256": "130754ea97063b44e784ef1036880bd5fb54e8ed011143964c93e735c1169f9f",
+  "row_before": {
+    "id": "ENV.FIELD.PerformanceCommand.Generation",
+    "source": "v2/internal/bap/sensor_commands.go",
+    "line": 44,
+    "type": "PerformanceCommand",
+    "field": "Generation",
+    "go_type": "int32",
+    "group": "ENV-G07",
+    "disposition": "visual-candidate",
+    "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+    "encoding_units_null": "required biased s32; server increments per new command",
+    "claim": "Authored performance graph task/state and argument updates can select animation or lighting reactions. No general direct brightness claim.",
+    "experiment": "ENV-G07",
+    "runtime_status": "not-run",
+    "consumer_evidence": [
+      "v2/internal/bap/sensor_commands.go:66 serializer",
+      "v2/internal/bap/guardian_command_state.go:94 merge and generation increment",
+      "v2/internal/bap/sensor_initialization.go:138 startup adapter",
+      "v2/internal/bap/guardian_effect_commands.go:479 lights-* argument updates (target effect unresolved)"
+    ],
+    "ast_id": "sym_8bc5e4da72f0fe6010cad370"
+  },
+  "row_after": {
+    "id": "ENV.FIELD.PerformanceCommand.Generation",
+    "source": "v2/internal/bap/sensor_commands.go",
+    "line": 44,
+    "type": "PerformanceCommand",
+    "field": "Generation",
+    "go_type": "int32",
+    "group": "ENV-G07",
+    "disposition": "supporting-command-sequencing",
+    "reason": "Root source-only adjudication qualifies native sequence/acknowledgement gating; this field has no independent authored visual parameter in the recovered path.",
+    "encoding_units_null": "required biased s32; server increments per new command",
+    "claim": "Signed command sequence compared with the bound AI acknowledged sequence; only a newer sequence emits Task input83 and enters the task/status acknowledgement path. It is not a separate authored visual parameter.",
+    "experiment": "ENV-G07",
+    "runtime_status": "not-run",
+    "consumer_evidence": [
+      "v2/internal/bap/sensor_commands.go:66 serializer",
+      "v2/internal/bap/guardian_command_state.go:94 merge and generation increment",
+      "v2/internal/bap/sensor_initialization.go:138 startup adapter",
+      "v2/internal/bap/guardian_effect_commands.go:479 lights-* argument updates (target effect unresolved)"
+    ],
+    "ast_id": "sym_8bc5e4da72f0fe6010cad370",
+    "historical_group_claim": "Authored performance graph task/state and argument updates can select animation or lighting reactions. No general direct brightness claim.",
+    "source_contract016": {
+      "review": "consumer-priority016/generation-adjudication016.json",
+      "root_review_id": "root-performance-generation016",
+      "root_scope_adjudication_line": 2487,
+      "classification": "supporting-command-sequencing",
+      "scope": "accepted source-only signed sequence and conditional acknowledgement; no visual grade",
+      "limits": [
+        "Ack does not prove task resolution or completion: failed lookup acknowledges too.",
+        "A pending false State predicate leaves ack behind; this source does not promise exactly-once task emission while a command remains pending.",
+        "Signed comparison is established; wraparound policy, all sequence values and every provider are not qualified.",
+        "Actual014 Gen2/ack0/task18 activation is sequencing context only; no independent Generation intervention or inherited Task/Command grade.",
+        "Historical Tower Generation trial remains inconclusive. No alias, startup or sibling promotion."
+      ]
+    }
+  },
+  "only_other_change": "counts.dispositions moves one visual-candidate to supporting-command-sequencing",
+  "runtime_cases_changed": 0,
+  "production_code_changed": false,
+  "new_cases": 0,
+  "new_experiments": 0,
+  "production_comment_decision": "Current Generation belongs to mission instance comment does not claim animation meaning or exactly-once behavior; no comment edit required."
+}

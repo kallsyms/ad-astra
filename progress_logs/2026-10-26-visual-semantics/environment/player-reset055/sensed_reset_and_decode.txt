@@ -1,0 +1,62 @@
+
+.d1/ps3-capture/EBOOT.1.24.ca.elf:	file format elf64-powerpc
+
+Disassembly of section :
+
+0000000000010230 <>:
+  1df870: 62 bd 00 00  	ori 29, 21, 0
+  1df874: 2c 1f 00 00  	cmpwi	31, 0
+  1df878: 41 82 00 d8  	bt	2, 0x1df950 <+0x1cf720>
+  1df87c: 62 bd 00 00  	ori 29, 21, 0
+  1df880: 2c 1c ff ff  	cmpwi	28, -1
+  1df884: 41 82 00 cc  	bt	2, 0x1df950 <+0x1cf720>
+  1df888: 62 e3 00 00  	ori 3, 23, 0
+  1df88c: 48 a0 f9 59  	bl 0xbef1e4 <+0xbdefb4>
+  1df890: 62 bd 00 00  	ori 29, 21, 0
+  1df894: 2c 03 00 00  	cmpwi	3, 0
+  1df898: 41 82 00 b8  	bt	2, 0x1df950 <+0x1cf720>
+  1df89c: 62 e3 00 00  	ori 3, 23, 0
+  1df8a0: 48 a0 f9 45  	bl 0xbef1e4 <+0xbdefb4>
+  1df8a4: 60 7d 00 00  	ori 29, 3, 0
+  1df8a8: 62 e3 00 00  	ori 3, 23, 0
+  1df8ac: 48 a0 f9 39  	bl 0xbef1e4 <+0xbdefb4>
+  1df8b0: 60 73 00 00  	ori 19, 3, 0
+  1df8b4: 30 61 00 7c  	addic 3, 1, 124
+  1df8b8: 63 84 00 00  	ori 4, 28, 0
+  1df8bc: 4b f4 b7 b1  	bl 0x12b06c <+0x11ae3c>
+  1df8c0: 80 a1 00 7c  	lwz 5, 124(1)
+  1df8c4: 63 c3 00 00  	ori 3, 30, 0
+  1df8c8: 7c a4 07 b4  	extsw 4, 5
+  1df8cc: 90 a1 00 78  	stw 5, 120(1)
+  1df8d0: 4b ff ec 89  	bl 0x1de558 <+0x1ce328>
+  1df8d4: 60 79 00 00  	ori 25, 3, 0
+  1df8d8: 2c 13 00 00  	cmpwi	19, 0
+  1df8dc: 41 82 00 14  	bt	2, 0x1df8f0 <+0x1cf6c0>
+  1df8e0: 63 83 00 00  	ori 3, 28, 0
+  1df8e4: 63 24 00 00  	ori 4, 25, 0
+  1df8e8: 4b ff c3 d5  	bl 0x1dbcbc <+0x1cba8c>
+  1df8ec: 48 00 00 18  	b 0x1df904 <+0x1cf6d4>
+  1df8f0: 88 7e 00 15  	lbz 3, 21(30)
+  1df8f4: 2c 03 00 00  	cmpwi	3, 0
+  1df8f8: 41 82 00 0c  	bt	2, 0x1df904 <+0x1cf6d4>
+  1df8fc: 33 21 30 48  	addic 25, 1, 12360
+  1df900: 62 ba 00 00  	ori 26, 21, 0
+  1df904: 62 e3 00 00  	ori 3, 23, 0
+  1df908: 4b e3 32 a9  	bl 0x12bb0 <+0x2980>
+  1df90c: 62 e3 00 00  	ori 3, 23, 0
+  1df910: 30 a1 00 78  	addic 5, 1, 120
+  1df914: 63 24 00 00  	ori 4, 25, 0
+  1df918: 63 86 00 00  	ori 6, 28, 0
+  1df91c: 38 e0 00 01  	li 7, 1
+  1df920: 4b ff ba 2d  	bl 0x1db34c <+0x1cb11c>
+  1df924: 2c 03 00 00  	cmpwi	3, 0
+  1df928: 41 82 00 20  	bt	2, 0x1df948 <+0x1cf718>
+  1df92c: 62 e3 00 00  	ori 3, 23, 0
+  1df930: 4b e3 32 81  	bl 0x12bb0 <+0x2980>
+  1df934: 62 e3 00 00  	ori 3, 23, 0
+  1df938: 38 80 00 20  	li 4, 32
+  1df93c: 48 a0 f7 99  	bl 0xbef0d4 <+0xbdeea4>
+  1df940: 90 7e 00 10  	stw 3, 16(30)
+  1df944: 48 00 00 0c  	b 0x1df950 <+0x1cf720>
+  1df948: 62 bf 00 00  	ori 31, 21, 0
+  1df94c: 63 fa 00 00  	ori 26, 31, 0

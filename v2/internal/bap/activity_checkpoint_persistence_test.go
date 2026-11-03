@@ -66,7 +66,7 @@ func TestEarnedDirectorCheckpointControlsInitialAdmission(t *testing.T) {
 			phaseIndex := max(int(ordinal), 0)
 			phase := crotasEndPhases[phaseIndex]
 			core := primary.selectedCore
-			if core.Globals.InsertionPoint != phase.MapBubble<<3 || core.Definition.InitialInsertion != phase.MapBubble<<3 || core.Globals.Descriptor.CheckpointOrdinal != ordinal {
+			if core.Globals.ReferenceIndex != phase.MapBubble<<3 || core.Definition.InitialInsertion != phase.MapBubble<<3 || core.Globals.Descriptor.CheckpointOrdinal != ordinal {
 				t.Fatal("checkpoint admission selected wrong native load", core.Globals)
 			}
 			if got := activity.game.Snapshot().State["phase"]; got != phase.ID {
@@ -77,7 +77,7 @@ func TestEarnedDirectorCheckpointControlsInitialAdmission(t *testing.T) {
 				if !ok || life.PhaseIndex != int32(phaseIndex) || life.Phase != ActivityLifetimeInitial {
 					t.Fatal("initial native phase not retained", life)
 				}
-				if phase.SpawnPointName != 0 && life.SpawnPointName != phase.SpawnPointName {
+				if phase.SpawnGroupName != 0 && life.SpawnGroupName != phase.SpawnGroupName {
 					t.Fatal("checkpoint lost authored spawn group")
 				}
 			}

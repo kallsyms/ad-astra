@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "/usr/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-parallel",
+    "1",
+    "-count=1",
+    "-timeout=60s",
+    "-run",
+    "^Test(IncidentHeaderSourceWitness001|CombatActorAttribution|DarkWithinCapturedGhostSeparatesSimulatorAndInitiator)$",
+    "-overlay",
+    "/tmp/d1-incident-header-witness001/overlay001.json",
+    "./v2/internal/bap"
+  ],
+  "cwd": "/tmp/d1-general-vault-take001/combined-private-source004",
+  "environment_overrides": {
+    "GOMAXPROCS": "2",
+    "D1_INCIDENT_HEADER_WITNESS001": "/tmp/d1-incident-header-witness001/actual-records001.jsonl"
+  },
+  "started_unix": 1793473383.078252,
+  "finished_unix": 1793473428.0816348,
+  "exit_code": 0,
+  "helper_sha256": "2f2c85e383e2b77914bbabb32e78c4b0c74324dbbebc439090b5f7b7840673f0",
+  "runtime_access": false,
+  "production_files_modified": false
+}

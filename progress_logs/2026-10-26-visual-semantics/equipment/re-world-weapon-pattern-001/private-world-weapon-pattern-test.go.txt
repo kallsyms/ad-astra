@@ -1,0 +1,245 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func visualWeaponPatternFixture(t *testing.T) WorldCharacterState {
+	t.Helper()
+	raw, err := os.ReadFile("testdata/visual_weapon_pattern_context.json")
+	if err != nil || visualWeaponPatternSHA(raw) != "8a8ce6db209e5031da2ffca949c9f7946e10ee23c82d2299c8b215ae79c97c7d" {
+		t.Fatalf("original typed context differs: %v", err)
+	}
+	var context struct {
+		Character    db.Character         `json:"character"`
+		Items        []db.Item            `json:"items"`
+		Talents      []db.ItemTalentState `json:"talents"`
+		Progressions [][3]int32           `json:"progressions"`
+	}
+	if err := json.Unmarshal(raw, &context); err != nil {
+		t.Fatal(err)
+	}
+	state := WorldCharacterState{Investment: CharacterInvestmentState{
+		Character: context.Character, Items: context.Items,
+	}, Talents: context.Talents}
+	for _, values := range context.Progressions {
+		state.Investment.Progressions = append(state.Investment.Progressions,
+			CharacterProgression{Values: values, DefinitionIndex: -1})
+	}
+	appearance, err := db.CharacterAppearance(context.Character.AppearanceJSON)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if appearance != nil {
+		decoded, err := bapwire.DecodeAppearance(appearance)
+		if err != nil {
+			t.Fatal(err)
+		}
+		state.Investment.Appearance = &decoded
+	}
+	return state
+}
+
+func visualWeaponPatternTestProbe(t *testing.T, leg string) *visualWeaponPatternProbe {
+	t.Helper()
+	dir := t.TempDir()
+	if err := os.Mkdir(filepath.Join(dir, leg), 0700); err != nil {
+		t.Fatal(err)
+	}
+	pattern := 5
+	if leg == "B" {
+		pattern = 8
+	}
+	request := visualWeaponPatternRequest{CaseID: visualWeaponPatternCase, Leg: leg,
+		Pattern: pattern, DeadlineUnixMilli: time.Now().Add(20 * time.Minute).UnixMilli()}
+	raw, err := json.Marshal(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(dir, "request.json")
+	if err := os.WriteFile(path, raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	return &visualWeaponPatternProbe{requestPath: path, journalRoot: dir}
+}
+
+func TestVisualWeaponPatternRequestBounds(t *testing.T) {
+	now := time.UnixMilli(1000)
+	for _, raw := range []string{
+		`{"case_id":"other","leg":"A","pattern":5,"deadline_unix_milli":2000}`,
+		`{"case_id":"eq-world-weapon-pattern-001","leg":"B","pattern":5,"deadline_unix_milli":2000}`,
+		`{"case_id":"eq-world-weapon-pattern-001","leg":"A","pattern":5,"deadline_unix_milli":2000,"field":"other"}`,
+		`{"case_id":"eq-world-weapon-pattern-001","leg":"A","pattern":5,"deadline_unix_milli":1000}`,
+		`{"case_id":"eq-world-weapon-pattern-001","leg":"A","pattern":5,"deadline_unix_milli":2000}{}`,
+	} {
+		if _, err := parseVisualWeaponPatternRequest([]byte(raw), now); err == nil {
+			t.Fatal("unreviewed request accepted")
+		}
+	}
+}
+
+func TestVisualWeaponPatternCompleteNativeOracleAndRestore(t *testing.T) {
+	state := visualWeaponPatternFixture(t)
+	before, err := json.Marshal(state)
+	if err != nil {
+		t.Fatal(err)
+	}
+	original, err := os.ReadFile("testdata/visual_weapon_pattern_world.body")
+	if err != nil || visualWeaponPatternSHA(original) != visualWeaponPatternOrdinarySHA {
+		t.Fatalf("original native World fixture differs: %v", err)
+	}
+	ordinary, err := state.marshalWithWeaponPatternControl(nil)
+	if err != nil || !bytes.Equal(ordinary, original) {
+		t.Fatalf("ordinary typed World differs from captured original: %v", err)
+	}
+	var outputs [][]byte
+	for _, leg := range []string{"A", "B", "A2"} {
+		probe := visualWeaponPatternTestProbe(t, leg)
+		body, err := probe.world(state)
+		if err != nil {
+			t.Fatalf("leg %s: %v", leg, err)
+		}
+		want := visualWeaponPatternOrdinarySHA
+		if leg == "B" {
+			want = visualWeaponPatternAlternateSHA
+		}
+		if visualWeaponPatternSHA(body) != want {
+			t.Fatal("typed output differs from independent pristine-native oracle")
+		}
+		journal, err := os.ReadFile(filepath.Join(probe.journalRoot, leg, "builder.jsonl"))
+		if err != nil || !bytes.Contains(journal, []byte(`"status":"builder_output_only"`)) {
+			t.Fatalf("construction-only provenance missing: %v", err)
+		}
+		outputs = append(outputs, body)
+	}
+	if !bytes.Equal(outputs[0], outputs[2]) || len(outputs[0]) != len(outputs[1]) {
+		t.Fatal("full World extent or exact A2 restoration failed")
+	}
+	var bits []int
+	for bit := range len(outputs[0]) * 8 {
+		if (outputs[0][bit/8]^outputs[1][bit/8])&(1<<uint(7-bit%8)) != 0 {
+			bits = append(bits, bit)
+		}
+	}
+	if !reflect.DeepEqual(bits, []int{5209, 5210, 5212}) {
+		t.Fatalf("unexpected native scalar bits: %v", bits)
+	}
+	after, err := json.Marshal(state)
+	if err != nil || !bytes.Equal(before, after) {
+		t.Fatal("source character/item/talent state mutated")
+	}
+}
+
+func TestVisualWeaponPatternWrongSourceRefusesOutput(t *testing.T) {
+	for _, label := range []string{"character", "owner", "item", "talent", "other World field", "duplicate Primary"} {
+		t.Run(label, func(t *testing.T) {
+			state := visualWeaponPatternFixture(t)
+			switch label {
+			case "character":
+				state.Investment.Character.AccountID = "other"
+			case "owner", "item", "duplicate Primary":
+				for i, item := range state.Investment.Items {
+					if item.RuntimeKeyHex != visualWeaponPatternItem {
+						continue
+					}
+					if label == "owner" {
+						state.Investment.Items[i].OwnerAccountID = "other"
+					} else if label == "item" {
+						state.Investment.Items[i].PowerLevel++
+					} else {
+						state.Investment.Items = append(state.Investment.Items, item)
+					}
+					break
+				}
+			case "talent":
+				for i, talent := range state.Talents {
+					if talent.RuntimeKeyHex == visualWeaponPatternItem {
+						state.Talents[i].State.RequiredLevel++
+					}
+				}
+			case "other World field":
+				state.Investment.Character.Gender = "feminine"
+			}
+			body, err := visualWeaponPatternTestProbe(t, "B").world(state)
+			if err == nil || body != nil {
+				t.Fatal("changed source returned publishable output")
+			}
+		})
+	}
+}
+
+func TestVisualWeaponPatternOrdinaryAndImmutableRequest(t *testing.T) {
+	state := visualWeaponPatternFixture(t)
+	ordinary, err := state.marshalWithWeaponPatternControl(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	missing := &visualWeaponPatternProbe{requestPath: filepath.Join(t.TempDir(), "absent")}
+	actual, err := missing.world(state)
+	if err != nil || !bytes.Equal(actual, ordinary) {
+		t.Fatal("missing request changed ordinary behavior")
+	}
+	probe := visualWeaponPatternTestProbe(t, "A")
+	if _, err := probe.world(state); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(probe.requestPath, []byte(`{}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := probe.world(state); err == nil || out != nil {
+		t.Fatal("changed immutable phase accepted")
+	}
+}
+
+func TestVisualWeaponPatternJournalFailureStopsOutput(t *testing.T) {
+	probe := visualWeaponPatternTestProbe(t, "B")
+	blocker := filepath.Join(probe.journalRoot, "blocker")
+	if err := os.WriteFile(blocker, []byte("held"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	probe.journalRoot = blocker
+	if body, err := probe.world(visualWeaponPatternFixture(t)); err == nil || body != nil || len(probe.recorded) != 0 {
+		t.Fatal("journal failure returned output or recorded success")
+	}
+}
+
+func TestVisualWeaponPatternEmitWholeOutputs(t *testing.T) {
+	directory := os.Getenv("VISUAL_WEAPON_PATTERN_OUTPUT")
+	if directory == "" {
+		return
+	}
+	if err := os.Mkdir(directory, 0700); err != nil {
+		t.Fatal(err)
+	}
+	state := visualWeaponPatternFixture(t)
+	// The unchanged stored_inventory.go constructor uses this metadata and
+	// absent-selector tuple for a nonquest weapon, then applies saved talents.
+	itemState := RuntimeItemState{Key: 0x60000019d4484597, RawKind: 0x8e17,
+		MetadataState: 1, Talents: visualWeaponPatternExpectedTalent()}
+	for i := range itemState.ObjectiveSelectors {
+		itemState.ObjectiveSelectors[i] = -1
+	}
+	item := BuildRuntimeItemState(itemState)
+	for _, leg := range []string{"A", "B", "A2"} {
+		body, err := visualWeaponPatternTestProbe(t, leg).world(state)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for suffix, raw := range map[string][]byte{".world.bin": body, ".item.bin": item} {
+			if err := os.WriteFile(filepath.Join(directory, leg+suffix), raw, 0600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		t.Logf("native %s World=%s item=%s", leg, visualWeaponPatternSHA(body), hex.EncodeToString(item))
+	}
+}

@@ -1,0 +1,51 @@
+{
+  "status": "finite original-source and two-event tail followup; no runtime changes",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "spans": [
+    {
+      "start": "00580640",
+      "stop": "0058081c",
+      "role": "whole shared cinematic incident emitter",
+      "raw_hex": "7c0802a6488183d9f821ff01f8010110607e0000609f0000306100c04bbb650d808100c02c04ffff418201ac3c60013e33a100d030a370e063a3000090a100d04bcf05053c60811c3ca0018e60639dc530810070906100b08065f410806300004bceaf453081008863a300004bceb7f53c600189809e00007c856e70548404fe54a674be80636d5060c603ff7cc528388063000054a530327c63281480be00047863002080c300307c8431d680c30010806300347c8620147886002080c600087cc318387c6320107c6328147864002063c3000080a4002490a100b088a4002898a100b4a084002ab08100b64bc8f42d3c8001aa906100b8807f0000808449447c032000408200a03c600189809e00007c856e70548404fe54a674be80636d5060c603ff7cc528388063000054a530327c63281480be00047863002080c300307c8431d680c300107c86201480c3003478870020306100c480e700087ce630387c8620107fc428147bde0020809e0044908100c44bea59013c8000502c030000388470b8c024000040820014809e0044306100c8908100c84bea57b9fc400890480000103c600050386370b8c04300043c80018ed04100bc306100cc80df000030a100708084f41090c100cc808400004bceab893821010048818254",
+      "sha256": "63318e353d6753a3927e1291890575470d2b16b4d67d2b759dd0a578b45a06b6",
+      "disassembly": "incident-tail-00580640.txt"
+    },
+    {
+      "start": "0020fb58",
+      "stop": "0020fbfc",
+      "role": "whole emitter tail supplier",
+      "raw_hex": "7c0802a648b88ec9f821ff81f80100903c80018980a300003be000007ca66e7054a504fe54c774be80846d5060e703ff7ce630388084000054c630327c84301480c30004788400203061007480e400307ca539d680e40010808400347ca7281478a7002080e700087ce420387c8428107c84301430840024788400204bf461bd806100744bfc5af52c0300004182000c4bfcaa81607f000063e300003821008048b88e90",
+      "sha256": "4d997e586eddbe5874fe8e789e572eb567121774694f16ef9df2d642e61823c8",
+      "disassembly": "incident-tail-0020fb58.txt"
+    },
+    {
+      "start": "001da668",
+      "stop": "001da794",
+      "role": "supplier leaf with sampled rate/base/time arithmetic",
+      "raw_hex": "7c0802a63181fff848bbe46948bbe4b5f821ff61f80100b03c80001e607f00003864a658809f0038c03f0014c3e30000807f00502c03ffff418200884bf555e9809f00507c6418107c7e07b44bf53c811c9e03e87c6307b4f88100183c80001ec03f0014c841001838a4a658f8610018fc40169c38800000c0650004fc011800c8610018fc601e9cfc4010184cc01382fc601818ec42182441860020ec220824487bc7c9fc20081cd8210070c03f0014e88100705484003e807f00387c8320147c8307b4f86100183c60001ec05f003c3863a658c0630008c8810018fc80269cec6100f2fc802018ec84f82aec84f828ec6400f2ec831028fc4410eed05f003cc063000cec230824ec220072fc20081ed82100188061001c7c6307b4382100a03181fff848bbe3e948bbe448",
+      "sha256": "9cfdc46f38329bc0f26d779fe9cdc76d5bf26812b2ac18a841121e89a0c7054a",
+      "disassembly": "incident-tail-001da668.txt"
+    }
+  ],
+  "observations": [
+    {
+      "event": 2120,
+      "frame": 950,
+      "tail": 3245,
+      "matching_publication_sequence": 3245
+    },
+    {
+      "event": 734,
+      "frame": 960,
+      "tail": 3335,
+      "matching_publication_sequence": 3335
+    }
+  ],
+  "findings": [
+    "The single Started tail3245 equals B stream sequence3245; the Retired tail3335 equals cleanup stream sequence3335. These are two event kinds in one activation/cleanup trial.",
+    "0058072c calls0020fb58 with the F6 component, then00580734 stores its result at stack+b8, incident+48 because the incident begins atstack+70. The emitter does not load the F6 revision atcomponent+10c.",
+    "0020fb58 resolves the placed definition and its reference atdefinition+24 through00155d90/001d56d0, then invokes001da668 on a selected supplier. It does not read F6 authority+4/component+10c or activation+108.",
+    "001da668 performs rate/base/platform-time and float accumulation arithmetic on its own supplier record before integer conversion. A clock/time-supplier interpretation is supported; output units, exact source type, sequence equality beyond these events, and a trustworthy command-generation identity are not established."
+  ],
+  "policy": "Keep Unknown48 neutral and unused as an activation/revision authorization token. Owner/core/sensor/serial/local-command/whole-write guards remain separate. Fresh-serial delayed-prior-command ambiguity remains disclosed."
+}

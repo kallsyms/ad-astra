@@ -1,0 +1,226 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+// The known legal-menu donor never acquired the Striker Path. Disclosed item
+// XP preparation leaves its Super unavailable; a real ordinary reward crosses
+// availability without purchasing the node or changing the fixed policy flag.
+func TestConditionTriggered026OrdinaryBountyAvailability(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 60*time.Second)
+	defer cancel()
+	directory := os.Getenv("D1_CONDITION_TRIGGERED026_OUTPUT")
+	if directory == "" {
+		t.Fatal("isolated output directory required")
+	}
+	const accountID = "local-account"
+	const cid = "titan-light8"
+	path := filepath.Join(directory, "working.sqlite")
+	base, err := db.Open(ctx, path, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer base.Close()
+	store, err := base.WithAccount(ctx, accountID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	account, character, err := store.SelectedAccount(ctx)
+	if err != nil || account.ID != accountID || character.ID != cid || character.Level != 20 || character.Light != 1 {
+		t.Fatal("known earned235 menu donor changed", err)
+	}
+	var policy investment.QuestAcquisitionPolicy
+	for _, candidate := range investment.QuestAcquisitions() {
+		if candidate.ID == "available-super-path-38849" {
+			policy = candidate
+		}
+	}
+	if !policy.ConditionTriggered || policy.StartKind != 38849 || policy.QuestHash != 3894626424 ||
+		policy.Reacquire != investment.QuestReacquireNever || len(policy.Eligibility.AvailableTalents) != 1 ||
+		policy.Eligibility.AvailableTalents[0].GridHash != 4027063972 ||
+		policy.Eligibility.AvailableTalents[0].NodeIndex != 20 {
+		t.Fatal("actual fixed Striker availability acquisition policy changed", policy)
+	}
+	initialAcquisitions, err := store.ListQuestAcquisitions(ctx, cid)
+	if err != nil || len(initialAcquisitions) != 0 {
+		t.Fatal("fresh never-acquired donor required", initialAcquisitions, err)
+	}
+	items, err := store.ItemsForCharacter(ctx, cid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var current db.Item
+	for _, item := range items {
+		if item.RawBAPKind >= 38849 && item.RawBAPKind <= 38868 {
+			t.Fatal("donor already owns a Titan Path step", item)
+		}
+		if item.RawBAPKind == 0x82c6 && item.Container == "equipped" {
+			current = item
+		}
+	}
+	if current.ID == "" {
+		t.Fatal("ordinary equipped Striker missing")
+	}
+	talents, err := store.ItemTalents(ctx, current.ID)
+	if err != nil || talents.Grid != 132 || talents.Progression != 109 || talents.Nodes[20] != 0 ||
+		talents.XP != [3]int32{5000, 0, 0} {
+		t.Fatal("known unpurchased Striker donor state changed", talents, err)
+	}
+	talents.XP[0] = 9999
+	encoded, err := json.Marshal(talents)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.DB().ExecContext(ctx, `UPDATE item_talent_state SET state_json=? WHERE item_id=?`, string(encoded), current.ID); err != nil {
+		t.Fatal(err)
+	}
+	level, ok := investment.ProgressionByHash(investment.ProgressionCharacterLevel)
+	if !ok || len(level.Steps) <= 20 || level.Steps[20] <= 2500 {
+		t.Fatal("held level20 reward interval unavailable")
+	}
+	var floor int64
+	for _, cost := range level.Steps[:20] {
+		floor += cost
+	}
+	characterXP := floor + (level.Steps[20]-2500)/2
+	beforeRank, _, _ := level.Rank(characterXP)
+	afterRank, _, _ := level.Rank(characterXP + 2500)
+	if beforeRank != 20 || afterRank != 20 {
+		t.Fatal("character rank must stay20 around normal reward", characterXP)
+	}
+	for _, progression := range investment.CharacterXPProgressions() {
+		if err := store.InitializeRewardProgression(ctx, cid, db.RewardProgression{
+			EntryCount: len(investment.ProgressionDefinitions()), Slot: progression.Slot,
+			Values: [3]int32{int32(characterXP), 0, 0},
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	definition, ok := investment.QuestByRawKind(0x96fe)
+	if !ok {
+		t.Fatal("ordinary Invincible definition missing")
+	}
+	bounty, err := store.GrantItem(ctx, db.GrantItemInput{
+		OwnerAccountID: accountID, CharacterID: cid, RawBAPKind: 0x96fe,
+		PublicHash: int64(definition.PublicHash), Bucket: "bounty", Container: "inventory", StackCount: 1,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var objectives []db.QuestObjectiveChange
+	for _, objective := range definition.Objectives {
+		objectives = append(objectives, db.QuestObjectiveChange{Hash: objective.Hash, Value: objective.Target})
+	}
+	if _, _, err := store.ApplyQuestProgress(ctx, db.QuestProgressMutation{
+		CharacterID: cid, RuntimeKeyHex: bounty.RuntimeKeyHex,
+		EventID: "disclosed-condition-triggered026-precompleted-bounty", Mode: "set", Objectives: objectives,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if result, applied, err := store.ReconcileQuestConditions(ctx, accountID, cid); err != nil || applied || len(result.Acquisitions) != 0 {
+		t.Fatal("below-threshold available node must not acquire Path", result, applied, err)
+	}
+	snapshot := func() map[string]any {
+		t.Helper()
+		character, err := store.Character(ctx, cid)
+		if err != nil {
+			t.Fatal(err)
+		}
+		acquisitions, err := store.ListQuestAcquisitions(ctx, cid)
+		if err != nil {
+			t.Fatal(err)
+		}
+		items, err := store.ItemsForCharacter(ctx, cid)
+		if err != nil {
+			t.Fatal(err)
+		}
+		talents, err := store.ItemTalents(ctx, current.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		progress, err := store.ListQuestProgress(ctx, cid)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return map[string]any{"character": character, "acquisitions": acquisitions,
+			"items": items, "talents": talents, "quest_progress": progress}
+	}
+	backup := func(name string) {
+		t.Helper()
+		code := "import sqlite3,sys\ns=sqlite3.connect('file:'+sys.argv[1]+'?mode=ro',uri=True)\nt=sqlite3.connect(sys.argv[2])\ntry:s.backup(t)\nfinally:t.close();s.close()\n"
+		command := exec.CommandContext(ctx, "python3", "-c", code, path, filepath.Join(directory, name+".sqlite"))
+		if output, err := command.CombinedOutput(); err != nil {
+			t.Fatal("SQLite backup API failed", err, string(output))
+		}
+	}
+	before := snapshot()
+	initial, err := BuildCharacterInvestmentResources(ctx, store, cid, 901, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	backup("prepared")
+	request, err := hex.DecodeString("0192b000000cebebdd84cb7f4000000080")
+	if err != nil {
+		t.Fatal(err)
+	}
+	key, err := parseHexUint64(bounty.RuntimeKeyHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeMSBUintBits(request, 17, 64, key)
+	parsed, ok := ParseUseItemRequest(request)
+	if !ok || parsed.ItemKey != key || parsed.RawKind != 0x96fe || parsed.Count != 1 {
+		t.Fatal("normal0192 request changed", parsed)
+	}
+	session := &Session{id: "condition-triggered026", role: "main", server: &Server{Store: store},
+		outbound: make(chan outboundBatch, 1), generatedTokenCounts: map[uint16]int{}}
+	publishInitialMissionLevelForTest(t, session, account, character)
+	batch := runGeneratedMutationRequest(t, ctx, session, 902, request, nil)
+	if len(batch.messages) != 2 || batch.messages[0].msgID != MsgResourceList ||
+		!bytes.Equal(batch.messages[1].payload, NewGeneratedStatus(GeneratedTokenUseItem, 0).Marshal()) {
+		t.Fatal("ordinary reward did not publish before success")
+	}
+	after := snapshot()
+	finalCharacter := after["character"].(db.Character)
+	finalTalents := after["talents"].(investment.TalentState)
+	acquisitions := after["acquisitions"].([]db.QuestAcquisitionReceipt)
+	if finalCharacter.Level != 20 || finalCharacter.Light != 1 || finalTalents.Nodes[20] != 0 ||
+		finalTalents.XP != [3]int32{12499, 2500, 2500} || len(acquisitions) != 1 ||
+		acquisitions[0].PolicyID != policy.ID || acquisitions[0].RawKind != 38849 {
+		t.Fatal("reward availability/new Path must remain distinct from node purchase", finalCharacter, finalTalents, acquisitions)
+	}
+	backup("claimed")
+	var messages []map[string]any
+	for _, message := range batch.messages {
+		messages = append(messages, map[string]any{"id": message.msgID, "context": message.context,
+			"payload_hex": hex.EncodeToString(message.payload)})
+	}
+	result := map[string]any{"status": "ordinary0192_condition_acquisition_offline_pass",
+		"policy": policy, "character_XP_before": characterXP, "bounty_key": bounty.RuntimeKeyHex,
+		"subclass_key": current.RuntimeKeyHex, "new_path_key": acquisitions[0].RuntimeKeyHex,
+		"request_hex": hex.EncodeToString(request), "initial_publication_hex": hex.EncodeToString(initial),
+		"before": before, "after": after, "messages": messages,
+		"limits": []string{"fixed true policy input role, not isolated Boolean intervention",
+			"disclosed cumulative subclassXP9999, held rank20 counters and precompleted bounty setup",
+			"normal2500XP and reputation companions retained, node20 remains unpurchased",
+			"offline handler/harnessACK only; actual absence/new-quest native UI remains pending"}}
+	encoded, err = json.MarshalIndent(result, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(directory, "producer001.json"), append(encoded, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

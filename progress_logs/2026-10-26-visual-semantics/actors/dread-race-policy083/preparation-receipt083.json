@@ -1,0 +1,86 @@
+{
+  "id": "dread-policy-fixture-preparation083",
+  "scope": "Offline current-reducer and explicit earned-fixture capability migration only; no native grade or serving build.",
+  "inputs": [
+    {
+      "path": "captures/rpcs3/analysis/20261015-dread-race-policy-rearm-continuation/source-proof/earned-source-identity.json",
+      "bytes": 29245,
+      "sha256": "ea5b124b13e73e95809f8471a5095d683c4cccb09f2a9fc922af19bdf74410a5"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261015-dread-race-policy-rearm-continuation/earned-maus-clone-receipt.json",
+      "bytes": 8585,
+      "sha256": "89def9a5c481decd3ec0230aebe9979411a8a627b76dc4e1870f70b56deaee52"
+    }
+  ],
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/replay083.go.txt",
+      "bytes": 5931,
+      "sha256": "2d42a659156503d14a4718bc7803d98f81d39733941d26d703743026b827fd9d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/source083.json",
+      "bytes": 22208,
+      "sha256": "4a5308ad32bce533f98813684c4c67613903665a3be65cc13425fba65f2f501c"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/current-reducer083.json",
+      "bytes": 35630,
+      "sha256": "c6aeb3cfdeb0667c2d81aad46224822aeb9804d4a41a48eacc3fe0f3615a0f66"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/migrate083.py",
+      "bytes": 8345,
+      "sha256": "6efbb57b39ab084d8d904206ca62f1ed95d148ed552417e8311bd82edd4ef2b5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/check_migration083.py",
+      "bytes": 2545,
+      "sha256": "d7b3b3bd4e294345e0b9e2cb534a7559e3470323a3d5b50a737b5193d9cc21e9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/migration-controls083.json",
+      "bytes": 592,
+      "sha256": "dc254067862d2646a67f6f7bd0f2a0eddfee4027266469c1137999cad132da0e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/fixture-comparison083.json",
+      "bytes": 18045,
+      "sha256": "ca70b3403738ceadae279532a5ee812f0aa4e55773c6a998e185d6a1a78fd86a"
+    }
+  ],
+  "commands": {
+    "replay": "cd .d1/runlogs/dread-policy083/source && GOMAXPROCS=2 go run -p=2 ./v2/cmd/d1-dread-replay083 -input /Users/nickgregory/dev/d1/captures/rpcs3/analysis/20261015-dread-race-policy-rearm-continuation/source-proof/earned-source-identity.json -output /Users/nickgregory/dev/d1/.d1/runlogs/dread-policy083/replay083-with-restore.json",
+    "migration": "python3 progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/migrate083.py --source .d1/runlogs/dread-policy083/original-revision67.private.sqlite --replay .d1/runlogs/dread-policy083/replay083-with-restore.json --destination NEW_PRIVATE.sqlite --receipt NEW_RECEIPT.json",
+    "controls": "python3 progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/check_migration083.py --source .d1/runlogs/dread-policy083/original-revision67.private.sqlite --later-working-db .d1/runlogs/dread-policy083/original-earned.private.sqlite --replay .d1/runlogs/dread-policy083/replay083-with-restore.json --output NEW_CONTROLS.json"
+  },
+  "passed": {
+    "actual_ingress_events": 25,
+    "old_delivery_records_retained_separately": 42,
+    "current_generated_commands_offline_sink_only": 87,
+    "restored_earned_facts_equal": 13,
+    "tables_total": 58,
+    "unrelated_tables_equal": 56,
+    "original_events_equal": 67,
+    "original_receipts_equal": 25,
+    "meaningful_actual_input_controls": 3
+  },
+  "migration": {
+    "old_definition_hash": "1658e2d0d21bf555307534cc68484d1c2aa15916ead9b2b5fd34c815e5ea4952",
+    "current_definition_hash": "f66e06cbf943234e487107ce063418cf78a036bc4562b7b28ef3a1b86bc303f7",
+    "current_script_hash": "bd374ad118b49964d84573befaac7ba63bd19d3f9eec2b0e937b0e87e764739d",
+    "explicit_revision": 68,
+    "original_source_sha256": "c783e5d7f1fad121a8115a7f0b793ae46e2f77cf1e2bc38232e4208052f8ae2e",
+    "fixture_sha256": "90801257ea78817b3802d09f5574e76b770dd9fe311972ae3d9437b52995c1e9",
+    "private_path": ".d1/runlogs/dread-policy083/current-earned083.private.sqlite"
+  },
+  "scope_limits": [
+    "Offline command drain is not network delivery or native consumption; current presentation commands were not played.",
+    "Current replay transient7.5/checkpoint16 differs from old zero; ordinary restart and scene-ready preview clear it with all13 earned facts matching.",
+    "Actual fresh admission/Current/player Ready+Started and beacon1 interaction remain required.",
+    "No original DB/history/earned rewards are edited; only a separate private clone receives the explicit migration.",
+    "Current database-schema opening and exact current private earned-launch adapter remain to be staged before a serving build/runtime.",
+    "One bounded2CPU offline Go slot was used and released; no runtime lease."
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-env-performance057/overlay009-baseline.json",
+    "./v2/internal/bap",
+    "-run",
+    "^(TestPerformance057WriterAcceptsOnlyItsPreparedCommand|TestPerformance057PrimaryOwnerUsesNormalAdmittedPlayer)$",
+    "-count=1",
+    "-timeout",
+    "90s",
+    "-json"
+  ],
+  "cwd": "/home/nickgregory/d1-env-cinematic-revision048-migration",
+  "environment": {
+    "GOMAXPROCS": "2",
+    "GOFLAGS": "-p=2",
+    "GOTOOLCHAIN": "go1.26.3"
+  },
+  "begin": 1793521174.073063,
+  "end": 1793521220.1752884,
+  "returncode": 1,
+  "expected": "old guard fails new actual-primary controls",
+  "manifest_sha256": "cdbf9f17261c4b04f8b8af32d50424ab38c4dc09f23aa25f8cf497758b187116",
+  "verified_source_files": 2556,
+  "output_sha256": "b8e3084ab331ab8f70bc490c943aeac0fac2011b22f7a86fa764837fe2bdd76e"
+}

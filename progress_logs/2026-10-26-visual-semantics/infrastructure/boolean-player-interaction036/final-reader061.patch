@@ -1,0 +1,157 @@
+--- read_receiver060.py
++++ read_receiver061.py
+@@ -17,7 +17,7 @@
+ 
+ UUID = "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+ KEY = 0x7EA192D2
+-SOURCE_SHA = "fe34e8796cc6c771bb72f7c5cb05fcf58bbb3472bac246806a925ac14edba073"
++SOURCE_SHA = "33cc60c508ac318184139870de9779a79afc2ce77d76e5fb8806e29b1b4661e8"
+ ABSENT = 0xFFFFFFFF
+ ARENA = (0x60000000, 0x68000000)
+ 
+@@ -27,8 +27,8 @@
+         raise RuntimeError(message)
+ 
+ 
+-def bounded(address, size=4, alignment=4, arena=False):
+-    low, high = ARENA if arena else (0x10000, 0x70000000)
++def bounded(address, size=4, alignment=4, arena=False, installed=False):
++    low, high = ARENA if arena else (0x10000, 0x80000000 if installed else 0x70000000)
+     require(address % alignment == 0 and 0 < size <= 1 << 20
+             and low <= address <= high - size, "bounded native pointer required")
+     return address
+@@ -53,7 +53,9 @@
+     def read(self, operation, address):
+         require(len(self.reads) < 8192, "bounded read budget exceeded")
+         size = {"read8": 1, "read16": 2, "read32": 4, "read64": 8}[operation]
+-        bounded(address, size, 1)
++        # Transport range only. Pointer-following sites separately retain the
++        # runtime arena or explicit file-backed definition domain.
++        bounded(address, size, 1, installed=True)
+         value = self.client.read(operation, address)
+         self.reads.append((operation, address, value))
+         return value
+@@ -98,7 +100,7 @@
+         require(self.u(address) == marker, "interaction-owner allocation marker changed")
+         return address
+ 
+-    def resource(self, handle):
++    def resource(self, handle, installed=False):
+         """The native resource resolver; generation is checked at the recipient."""
+         require(handle != ABSENT, "absent resource handle")
+         root = bounded(self.u(0x01896D50))
+@@ -106,9 +108,10 @@
+         table = bounded(tables + pool_index(handle) * 64, 64)
+         data, stride, mask = self.u(table + 0x10), self.u(table + 0x30), self.u(table + 0x34)
+         require(0 < stride <= 1 << 20, "unsupported resource pool stride")
+-        slot = bounded(data + (handle & 0x1FFF) * stride, 12, arena=True)
++        slot = bounded(data + (handle & 0x1FFF) * stride, 12,
++                       arena=not installed, installed=installed)
+         return bounded((slot - (self.u(slot + 8) & mask)) & 0xFFFFFFFF,
+-                       0x20, arena=True)
++                       0x20, arena=not installed, installed=installed)
+ 
+     def player(self, identity):
+         """Join character/hardware to one current logical player and full userdata."""
+@@ -127,6 +130,20 @@
+             matches.append((index, row))
+         require(len(matches) == 1, "paired identity must join exactly one native player")
+         index, row = matches[0]
++        manager, capacity, generation_offset, generation_stride, generation_mask, flags = (
++            self.u(0x01A1D720 + offset) for offset in (0, 16, 24, 28, 32, 48))
++        require(0 < capacity <= 20 and index < capacity and 0 < generation_stride <= 4096,
++                "logical player pool bounds differ")
++        bitmap_owner = bounded(self.u(bounded(manager, 12) + 8), 12)
++        bitmap = bounded(self.u(bitmap_owner + 8))
++        require(self.u(bitmap + (index // 32) * 4) & (1 << (index % 32)),
++                "native logical player slot is inactive")
++        generation = self.u(bounded(table + generation_offset + index * generation_stride)) & generation_mask
++        if flags & 0x40000000:
++            full_handle = 0x80000000 | ((generation << 27) & 0x38000000) | ((flags << 13) & 0x07FFE000)
++        else:
++            full_handle = ((generation << 23) & 0x7F800000) | ((flags << 13) & 0x007FE000)
++        full_handle = (full_handle | index) & 0xFFFFFFFF
+         datum = self.u(row + 0x4C)
+         header = bounded(self.u(0x01B29450), 16)
+         data, item_stride, count = self.u(header + 4), self.u(header + 8), self.u(header + 12)
+@@ -136,13 +153,13 @@
+         generation = self.half(userdata)
+         require(datum not in (0, ABSENT) and generation != 0 and generation == datum >> 16,
+                 "full userdata generation changed")
+-        return dict(index=index, row=row, datum=datum, userdata=userdata,
++        return dict(index=index, row=row, full_handle=full_handle, datum=datum, userdata=userdata,
+                     reference_hex=self.raw(row + 0x18, 8).hex(),
+                     avatar=self.u(userdata + 0x644))
+ 
+     def interface_records(self, description, type_id):
+         """Native 284e28/2049e0: exact runtime type hash lookup, no name match."""
+-        table = bounded(description + 0x1C, 0x20)
++        table = bounded(description + 0x1C, 0x20, installed=True)
+         seed, capacity, offset = self.u(table), self.u(table + 4), self.u(table + 8)
+         require(0 < capacity <= 4096 and capacity & (capacity - 1) == 0,
+                 "unsupported type-hash capacity")
+@@ -152,14 +169,14 @@
+         value ^= value >> 13
+         index = value & (capacity - 1)
+         for _ in range(capacity):
+-            bucket = bounded(table + offset + 0x18 + index * 8, 8)
++            bucket = bounded(table + offset + 0x18 + index * 8, 8, installed=True)
+             key, start, packed_count = self.u(bucket), self.half(bucket + 4), self.half(bucket + 6)
+             if key == type_id:
+                 require(start < 0x8000, "negative type record index")
+                 count = packed_count & 0x7FFF
+                 require(0 < count <= 64, "bounded exact interface count required")
+                 records = table + self.u(table + 0x10) + 0x20 + start * 0x1C
+-                bounded(records, count * 0x1C)
++                bounded(records, count * 0x1C, installed=True)
+                 return [records + item * 0x1C for item in range(count)]
+             if not packed_count & 0x8000:
+                 return []
+@@ -175,7 +192,9 @@
+         require(self.u(entity + 0xC) == owner, "interaction entity full generation changed")
+         require(self.u(0x018F18B8) == 0x01BCE1D8, "exact interaction type object changed")
+         type_id = self.u(0x01BCE1D8)
+-        require(type_id == self.u(0x018C0330) and type_id != ABSENT,
++        # Zero also equals the static pre-initialization registry row. Refuse
++        # that ambiguity without asserting zero is invalid in the native domain.
++        require(type_id == self.u(0x018C0330) and type_id not in (0, ABSENT),
+                 "runtime type ID no longer joins registered exact class")
+         require(self.words(0x018C0334, 2) == [0x01368230, 17],
+                 "exact interaction methods changed")
+@@ -192,8 +211,8 @@
+                             0x20, arena=True)
+             next_handle = self.u(slot + 0x14)
+             if not self.u(group) & 2:  # Native1fbbe0 skips this exact group flag.
+-                definition = self.resource(self.u(group + 4)) + self.u(group + 8)
+-                for record in self.interface_records(bounded(definition, 0x3C), type_id):
++                definition = self.resource(self.u(group + 4), installed=True) + self.u(group + 8)
++                for record in self.interface_records(bounded(definition, 0x3C, installed=True), type_id):
+                     component = bounded(self.resource(handle) + self.u(record + 4),
+                                         0x280, arena=True)
+                     require(self.u(component + 0x14) == handle and self.u(component + 0x1C) == owner,
+@@ -214,15 +233,18 @@
+         if self.u(row + 0x54) != ABSENT:
+             value = self.byte(row + 0x90)
+         else:
+-            # Exact158110: follow only the two recorded resource references.
+-            first = self.u(row + 0x50)
+-            if first == ABSENT:
++            # Exact158110 and5819e0: primary F12, then its own received record.
++            handle = self.u(row + 0x50)
++            if handle == ABSENT:
+                 return -1
+-            first = self.resource(first)
++            first = self.resource(handle)
++            require([self.u(first + offset) for offset in (4, 8, 0x14, 0x1C, 0x130)]
++                    == [0x27C, 0x8080295E, 0x80802236, handle, player["full_handle"]],
++                    "primary F12 class, resource or logical player generation differs")
+             second, offset = self.u(first + 0x13C), self.u(first + 0x140)
+-            if second == ABSENT:
+-                return -1
+-            value = self.byte(bounded(self.resource(second) + offset, 10, 1) + 9)
++            require(second == handle and self.resource(second) + offset == first + 0x180,
++                    "primary F12 received-record reference differs")
++            value = self.byte(first + 0x180 + 9)
+         return value - 256 if value & 128 else value
+ 
+     def effective_boolean(self):

@@ -160,7 +160,7 @@ func TestStartupWaitsForLoadApplicationWrite(t *testing.T) {
 								if err != nil {
 									t.Fatal(err)
 								}
-								if cinematic.Phase == CinematicPlaying {
+								if cinematic.Revision == cinematicStartRevision {
 									if !application && !batchApplication {
 										t.Fatal("movie escaped its owned load operation")
 									}
@@ -346,7 +346,7 @@ func TestStartupLoadReplacementPreservesOrderedApplications(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					playing = state.Phase == CinematicPlaying
+					playing = state.Revision == cinematicStartRevision
 				}
 			}
 			if !playing {

@@ -1,0 +1,224 @@
+{
+  "id": "collectible-policy-retained105",
+  "proposed_grade": "observed",
+  "cases": [
+    {
+      "case_id": "actors::source.policy.collectible_respawn",
+      "source_ids": [
+        "sym_e802437ec20b78ab63847180"
+      ],
+      "proposed_meaning": "Explicit local four-minute recreation delay after one actual credited collectible harvest. Current source schedules RespawnAt after award and later increments generation/enables; retained native Spinmetal samples show generation1 live\u21922 absent\u21923 live/new candidate about244s after harvest. This is a bounded semantic/timing association, not changed-delay causality or current-runtime validation.",
+      "actual_lifecycle": [
+        {
+          "line": 262,
+          "connection": 2,
+          "frame_order": 258,
+          "frame_ts": 1791236285.4384131,
+          "record_index": 47,
+          "prefix": 0,
+          "key": "70c1fc84",
+          "record": {
+            "sensor": {
+              "key": 1891761284,
+              "variant": 4,
+              "index": 3
+            },
+            "state": 1,
+            "enabled": true,
+            "counter": 15,
+            "words": [
+              32768,
+              0
+            ],
+            "values": null,
+            "sequence": 1
+          }
+        },
+        {
+          "line": 541,
+          "connection": 2,
+          "frame_order": 537,
+          "frame_ts": 1791236365.104105,
+          "record_index": 1,
+          "prefix": 0,
+          "key": "70c1fc84",
+          "record": {
+            "sensor": {
+              "key": 1891761284,
+              "variant": 4,
+              "index": 3
+            },
+            "state": 2,
+            "enabled": false,
+            "counter": 15,
+            "words": [
+              32768,
+              0
+            ],
+            "values": null,
+            "sequence": 2
+          }
+        },
+        {
+          "line": 1165,
+          "connection": 2,
+          "frame_order": 1161,
+          "frame_ts": 1791236606.7718976,
+          "record_index": 1,
+          "prefix": 0,
+          "key": "70c1fc84",
+          "record": {
+            "sensor": {
+              "key": 1891761284,
+              "variant": 4,
+              "index": 3
+            },
+            "state": 3,
+            "enabled": true,
+            "counter": 3,
+            "words": [
+              32776,
+              0
+            ],
+            "values": null,
+            "sequence": 3
+          }
+        }
+      ],
+      "interval": {
+        "incident_time": 1791236363.1781988,
+        "first_disabled_sample_time": 1791236365.104105,
+        "respawn_sample_time": 1791236606.7718976,
+        "incident_to_respawn_sample_seconds": 243.5936987400055,
+        "disabled_to_respawn_sample_seconds": 241.66779255867004,
+        "meaning": "Sampling brackets consistent with a240s local delay, not an exact server-commit/expiry timestamp or retail timer."
+      }
+    },
+    {
+      "case_id": "actors::source.policy.collectible_claim_context",
+      "source_ids": [
+        "sym_6d7bc75e341074a0e17c74a7",
+        "sym_1ccc8e6196f385c3a85e1bff",
+        "sym_b924d4e50949dc8e302a3be2",
+        "sym_528f5f699cb3392f0afc5cce"
+      ],
+      "proposed_meaning": "The authored placement vector and native reported target/position/map form a matched credit context. Three actual normal collectible interactions carry one character, matching target/current authored map/position, followed by retained resource/chest/discovery awards and readable original reward notices. Current source distinguishes static-discovery matching from observed enabled dynamic-candidate/generation matching. This qualifies successful named context roles only, not every admission/rejection predicate or a tolerance-boundary causal effect.",
+      "actual_matches": "decoded105.json",
+      "visual_originals": [
+        {
+          "path": "captures/rpcs3/analysis/20261005-collectibles/ordinary-chest-grant.png",
+          "directly_viewed": "Opened ordinary chest with readable Spinmetal2 and+50 Glimmer reward notifications."
+        },
+        {
+          "path": "captures/rpcs3/analysis/20261005-collectibles/gold-chest-grant.png",
+          "directly_viewed": "Opened Dock13 chest area and readable Gatewatch equipment reward notification."
+        }
+      ],
+      "retained_awards": {
+        "spinmetal": "0\u21921 material; actual native candidate15/gen1 context matches current exact placement.",
+        "ordinary_chest": "1\u21923 material and50\u2192100 Glimmer; retained receipt collectible:00b02852:5:1.",
+        "gold_chest": "One Gatewatch item, exact gold-chest:72079a33 receipt and history276 false\u2192true."
+      }
+    }
+  ],
+  "historical_provenance": {
+    "server_sha256": "1a73fa7e3982308579ed7f798fada9056c26e676df16480f23e0f39a8c126660",
+    "character": "generated-destination:titan-light8",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "source_equivalence": "Full old per-file manifest/current-tree equality is unresolved. This joins current exact roles to independent retained real gameplay behavior without claiming current end-to-end runtime.",
+    "assistance": "Disclosed measured guarded player travel and ordinary Square interactions; no enemy/incident/award memory edits. Resource/gold harvest had no vitality assistance; prior chest-navigation vitality helper expired before later ordinary chest interaction per chronological log."
+  },
+  "reproduction": {
+    "command": "python3 progress_logs/2026-10-26-visual-semantics/actors/collectible-retained105/decode105.py",
+    "actual_bodies": 3,
+    "bits_each": 588,
+    "zero_padding_bits_each": 4,
+    "result": "Each report subject/actor character2000000011f35ec8. Spinmetal targetde9cb611/map7/candidate15; ordinarye0b355e5/map6/candidate6; gold72079a33/map7/fixedplacement. All three current authored position distances exactly0.",
+    "scope": "Re-decodes only preserved complete incident payloads, not full transport trace, current authority/admission, runtime memory or inventory serialization."
+  },
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/collectible-retained105/current-source105.json",
+      "bytes": 11516,
+      "sha256": "a2a8d11d43c72c441f99be149480435e1dd7d4520ca9d9a64bdf1f569d561ebd"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/collectible-retained105/decode105.py",
+      "bytes": 4130,
+      "sha256": "2c5eb3132fa71e3393181ca327f3290e7a30b44b65abad6b1141de37ca20e135"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/collectible-retained105/decoded105.json",
+      "bytes": 3602,
+      "sha256": "27471d752f5f86867ff795ea5975ad80f368eab960ca83c61669ba42715f0365"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261005-collectibles/spinmetal-grant.json",
+      "bytes": 3031,
+      "sha256": "c2b77e9461e65ca53170d59a2645be50e844865795ff25c58a309bd01c36035f"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261005-collectibles/ordinary-chest-grant.json",
+      "bytes": 1279,
+      "sha256": "f2c3ada66951e032efe3cd502ecbcd22628e64a92be2fbeacaa9276ab8ec8db6"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261005-collectibles/gold-chest-grant.json",
+      "bytes": 2324,
+      "sha256": "382d3e15435cd067497c1bf3ae2198cc284a48510868d84ad1e3fcd3c4904420"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261005-collectibles/ordinary-chest-grant.png",
+      "bytes": 703724,
+      "sha256": "c8193cfe204e12a0fdab9c1eb76b8f559e66ac2e7ada6577546c57a26c22b45d"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261005-collectibles/gold-chest-grant.png",
+      "bytes": 442006,
+      "sha256": "ef445577b7e544366c4c086324db6a955cd76e0891dddc6aaf768ebd96c2caf7"
+    },
+    {
+      "path": "v2/internal/bap/collectible_state.go",
+      "bytes": 4307,
+      "sha256": "f3e9b91d1031111d7f96de753646687133f7dcc7a6e6642b49fb2e5be247961e"
+    },
+    {
+      "path": "v2/internal/bap/collectible_awards.go",
+      "bytes": 7322,
+      "sha256": "605a224a31b705a5f0c90616ff35219ba9e43c3a8a165f6c649aef0089fcd5b9"
+    },
+    {
+      "path": "v2/internal/bap/collectible_incident.go",
+      "bytes": 3482,
+      "sha256": "a80df37aaaa43cc59a82cccbf13a946c35f9a3f8c8ce517e644904e66fd0c684"
+    },
+    {
+      "path": "v2/internal/bap/sensor_incident.go",
+      "bytes": 5145,
+      "sha256": "3985ef05a1424c5311930dd924cbe0bf73c18349431953d90856b860d895d0af"
+    },
+    {
+      "path": "v2/internal/bap/content/patrol_world_collectibles.json",
+      "bytes": 278710,
+      "sha256": "89b0b4e26f779972ee10c358b6569972337580fbefbe8ea898948eb1607655f2"
+    },
+    {
+      "path": "tools/verify_bubble_roundtrip.py",
+      "bytes": 18053,
+      "sha256": "c046abe6400ed70354035ea16a1515924fe68e270a7693d1b01c98bbcfcf13c1"
+    },
+    {
+      "path": "progress_logs/2026-10-05-world-collectibles.md",
+      "bytes": 15921,
+      "sha256": "b267840acc357ae307f57f1e08fddcbacf52a67d797af2d91eae0280dfc4a860"
+    }
+  ],
+  "limits": [
+    "No historicalbinary=currenttree, new current native/end-to-end pass, fresh full transport-trace replay, or all-node/all-planet/material coverage.",
+    "Retained actual native lifecycle and reward records plus current exact role support O only. No independently isolated RespawnAt/tolerance/map/target/position counterfactual C.",
+    "Respawn enabled/live/candidate is the retained sensed-record observation; this review has no original direct-viewed four-minute recreated-node frame and no exact source commit/expiry timestamp.",
+    "Claim-context association does not prove every owner/source-generation/replay/ambiguous/foreign/off-map denial, two-unit tolerance boundary, universal actor-reference codec, or retail reward/respawn policy.",
+    "Prior accepted Target/Position/Map child roles and their original probe/graphics limits remain separate; no automatic grade inheritance from them.",
+    "No new runtime, Go job, production change or owner-case edit in this proposal."
+  ]
+}

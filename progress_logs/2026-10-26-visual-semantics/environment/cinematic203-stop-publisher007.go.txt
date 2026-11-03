@@ -1,0 +1,287 @@
+package bap
+
+// Private, terminal Hero's Return203 contrast. This does not grant admission,
+// change mission policy, manufacture feedback, or make a production endpoint.
+
+import (
+	"bytes"
+	"context"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"slices"
+	"sync/atomic"
+	"time"
+)
+
+const environmentHeroReturnPrefix = "ENV-CINE203-006-"
+const environmentHeroReturnBaseline = "ENV-CINE203-006"
+const environmentHeroReturnCharacter uint64 = 0x200000000ef35ec8
+const environmentHeroReturnSensor = "cine_123a_end_phase.cine_123a_end._cinematic"
+
+// This case reuses the explicitly isolated local-auth visual-trial setup.
+// Platform authentication is not under test. The entry path additionally
+// verifies the sole persisted account and selected character, without changing
+// production authentication behavior or accepting an unknown identity mode.
+func environmentHeroReturnLocalServer(session *Session) bool {
+	return session != nil && session.server != nil && !session.server.RequireAuthentication &&
+		session.authenticatedAccountID == "" && len(session.server.LocalAccountBindings) == 0 &&
+		connectionHost(session.remote) == "172.30.234.20"
+}
+
+type environmentHeroReturnStage uint8
+
+const (
+	environmentHeroReturnUnprepared environmentHeroReturnStage = iota
+	environmentHeroReturnNormalized
+	environmentHeroReturnCaptured
+	environmentHeroReturnControlled
+	environmentHeroReturnStopped
+	environmentHeroReturnBlocked
+)
+
+// The writer reads Session-owned data and the registry's read-locked role list.
+// Activity movie feedback is checked separately while the caller holds its mu.
+func environmentHeroReturnScope(session *Session, core *selectedAccountCore) error {
+	if !environmentHeroReturnLocalServer(session) || core == nil || session.closed.Load() || session.selectedCore != core ||
+		!session.selectedCoreOwned || !core.Published || !core.ClientSceneInitialized || core.PeerWithdrawn ||
+		core.Role != SelectedAccountPrimaryStream || session.resourceJoinRole != SelectedAccountPrimaryStream ||
+		session.resourceJoinGeneration == 0 || core.Catalog != heroReturnCatalog || core.Selection != heroReturnSelection ||
+		core.Join.Identity.AccountKey != 0x4000000007bad13f || core.Join.Identity.CharacterKey != environmentHeroReturnCharacter || session.resourceJoin == nil ||
+		session.resourceJoin.Identity != core.Join.Identity || session.resourceJoin.ServiceToken != core.Join.ServiceToken ||
+		binary.BigEndian.Uint64(session.serviceToken[:]) != core.Join.ServiceToken {
+		return fmt.Errorf("Hero's Return requires its pinned isolated-local primary owner/join")
+	}
+	if session.server.Registry == nil {
+		return fmt.Errorf("Hero's Return lacks its isolated registry")
+	}
+	main := session.server.Registry.sessionsForRole("main")
+	if len(main) != 1 || !environmentHeroReturnLocalServer(main[0]) {
+		return fmt.Errorf("Hero's Return requires the one owned row3 client")
+	}
+	wire := session.restorationWire()
+	if wire.current == nil || wire.current.Index != heroReturnSlice || wire.current.Ordinal != heroReturnSlice ||
+		wire.pendingScene != nil || wire.handoff && !wire.purgeReceived || core.Publication.loadPending() ||
+		core.Load.GoalPhase != 0 || core.Load.Goal.Index != heroReturnSlice ||
+		core.Globals.InsertionPoint != heroReturnSlice || core.Definition.InitialInsertion != heroReturnSlice {
+		return fmt.Errorf("Hero's Return scene17 has not settled")
+	}
+	player := core.Senses[core.primaryPlayerSensorKey()]
+	if player.Sequence == 0 || player.LoadEpoch != wire.sensorEpoch || player.PlayerState == nil ||
+		player.PlayerState.Core.ContentOrdinal != 2 || !player.PlayerState.Core.Ready() || !player.PlayerState.Core.Started() {
+		return fmt.Errorf("Hero's Return lacks actual owned content2 Ready/Started")
+	}
+	life, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	if !ok || life.Phase != ActivityLifetimeCinematic || life.PhaseIndex != 0 || life.PhaseHash != heroReturnPhase || life.MapBubble != 2 {
+		return fmt.Errorf("Hero's Return does not hold its authored cinematic lifetime")
+	}
+	return nil
+}
+
+// The activity and session locks are both held. The authentic Started report
+// must already have passed the ordinary owned-sensor/serial handler and writer.
+func environmentHeroReturnPlaying(activity *activityInstance, session *Session) (CinematicSensorState, error) {
+	var zero CinematicSensorState
+	core := session.selectedCore
+	if err := environmentHeroReturnScope(session, core); err != nil {
+		return zero, err
+	}
+	state := activity.cinematic
+	key := StorySensorKey{heroReturnMovie, 6, 0}
+	if activity.retired || activity.sockets[0] != session || session.activity != activity ||
+		activity.kind != heroReturnCatalog || activity.selection != heroReturnSelection ||
+		activity.owner != "local-account/titan-light8" ||
+		state == nil || state.core != core || state.owner != environmentHeroReturnCharacter || state.key != key ||
+		!state.playing || state.completed || state.returned || !state.feedback.Started ||
+		state.feedback.LastSerial == nil || state.delivered == nil || *state.feedback.LastSerial != *state.delivered ||
+		state.definition.Name != "end" || state.definition.Registry != heroReturnMovie ||
+		state.definition.SensorName != environmentHeroReturnSensor || state.definition.Scene.Index != heroReturnSlice ||
+		state.definition.Return != nil || state.definition.Result != missionCinematicResultAfterRetirement ||
+		len(activity.storyPending) != 0 || core.MissionPublishing {
+		return zero, fmt.Errorf("Hero's Return lacks an idle, written, genuinely Started movie")
+	}
+	movie, ok := core.MissionAuthority[key].(CinematicSensorState)
+	if !ok || movie.Phase != CinematicPlaying || !movie.Unknown08 || movie.Unknown09 ||
+		!reflect.DeepEqual(movie.Source, nullSensorReference()) || movie.Team != -1 {
+		return zero, fmt.Errorf("Hero's Return typed movie is not the held Playing baseline")
+	}
+	// A disclosed normalization may have changed only the participant vector in
+	// retained core authority. The ordinary feedback state itself is untouched.
+	feedbackMovie := state.movie
+	feedbackMovie.Unknown18 = movie.Unknown18
+	if !reflect.DeepEqual(feedbackMovie, movie) {
+		return zero, fmt.Errorf("Hero's Return feedback and typed authority drifted")
+	}
+	return movie, nil
+}
+
+type environmentHeroReturnGuard struct {
+	Baseline visualProbeBaseline
+	Identity SelectedAccountJoinIdentity
+	Token    uint64
+	Server   *Server
+	Goal     WorldLoadReference
+	Before   CinematicSensorState
+	After    CinematicSensorState
+	LifeJSON []byte
+	Timer    missionSensorState
+	Deadline int64
+	Permit   *atomic.Bool
+}
+
+func (guard environmentHeroReturnGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	baseline := guard.Baseline
+	if guard.Permit == nil || !guard.Permit.Load() {
+		return errStoryPublicationScope
+	}
+	if session == nil || core == nil || time.Now().UnixMilli() >= guard.Deadline || session != baseline.Session || core != baseline.Core ||
+		session.server != guard.Server || session.activity != baseline.Activity || session.resourceJoinGeneration != baseline.Generation ||
+		core.PhaseScenes.occurrence != baseline.Occurrence || core.Join.Identity != guard.Identity || core.Join.ServiceToken != guard.Token {
+		return errStoryPublicationScope
+	}
+	if err := environmentHeroReturnScope(session, core); err != nil {
+		return err
+	}
+	wire := session.restorationWire()
+	if wire.sensorEpoch != baseline.Epoch || *wire.current != baseline.Current || core.Load.Goal != guard.Goal {
+		return errStoryPublicationScope
+	}
+	expected := guard.Before
+	if core.MissionPublishing {
+		// The ordinary projector commits the prepared After before its queued
+		// writer. The pre-stage invocation must still match exactly Before.
+		expected = guard.After
+	}
+	if !reflect.DeepEqual(core.MissionAuthority[baseline.Key], expected) ||
+		!reflect.DeepEqual(core.MissionAuthority[core.activityTimerSensorKey()], guard.Timer) {
+		return fmt.Errorf("Hero's Return movie/timer drifted at the publication boundary")
+	}
+	life, err := json.Marshal(core.MissionAuthority[core.lifetimeSensorKey()])
+	if err != nil || !bytes.Equal(life, guard.LifeJSON) {
+		return fmt.Errorf("Hero's Return lifetime drifted at the publication boundary")
+	}
+	return nil
+}
+
+func environmentHeroReturnClone(movie CinematicSensorState) CinematicSensorState {
+	movie.Unknown18 = slices.Clone(movie.Unknown18)
+	movie.Unknown9C = slices.Clone(movie.Unknown9C)
+	return movie
+}
+
+func environmentHeroReturnRequest(request visualSemanticsProbeRequest, stage environmentHeroReturnStage) (environmentHeroReturnStage, error) {
+	if request.Scope != "activity" || request.Domain != "hero_return_stop" || request.Catalog != heroReturnCatalog ||
+		request.Registry != heroReturnMovie || request.Family != 6 || request.SensorName != environmentHeroReturnSensor ||
+		request.ExpectedSessionID == "" || request.BaselineID != environmentHeroReturnBaseline || request.Field != "" ||
+		len(request.Value) != 0 || len(request.SetupState) != 0 || len(request.Parameters) != 0 ||
+		request.DeadlineUnixMilli <= time.Now().UnixMilli() || request.DeadlineUnixMilli > time.Now().Add(30*time.Second).UnixMilli() {
+		return stage, fmt.Errorf("Hero's Return requires its exact bounded typed request")
+	}
+	for _, step := range []struct {
+		action string
+		before environmentHeroReturnStage
+		after  environmentHeroReturnStage
+	}{
+		{"setup", environmentHeroReturnUnprepared, environmentHeroReturnNormalized},
+		{"capture", environmentHeroReturnNormalized, environmentHeroReturnCaptured},
+		{"control", environmentHeroReturnCaptured, environmentHeroReturnControlled},
+		{"stop", environmentHeroReturnControlled, environmentHeroReturnStopped},
+	} {
+		if request.Action == step.action && request.CaseID == environmentHeroReturnPrefix+step.action && stage == step.before {
+			return step.after, nil
+		}
+	}
+	return stage, fmt.Errorf("Hero's Return case/stage is not allowed; no replay or restore")
+}
+
+// Caller holds activity.mu. All commands use the existing typed binder,
+// projector, queued writer, full-write acknowledgement and ordinary feedback.
+func (fixture *visualProbeFixture) applyEnvironmentHeroReturnStop(request visualSemanticsProbeRequest, activity *activityInstance, session *Session) (any, error) {
+	nextStage, err := environmentHeroReturnRequest(request, fixture.HeroReturnStage)
+	if err != nil {
+		return nil, err
+	}
+	session.mu.Lock()
+	core, wire := session.selectedCore, session.restorationWire()
+	if session.id != request.ExpectedSessionID {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("Hero's Return session changed")
+	}
+	before, err := environmentHeroReturnPlaying(activity, session)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	key := StorySensorKey{heroReturnMovie, 6, 0}
+	encoded, err := json.Marshal(before)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	baseline := visualProbeBaseline{Session: session, Core: core, Activity: activity,
+		Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence,
+		Epoch: wire.sensorEpoch, Current: *wire.current, Key: key, Domain: request.Domain, State: encoded}
+	if request.Action == "capture" {
+		if len(before.Unknown18) != 1 || before.Unknown18[0] != environmentHeroReturnCharacter {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("Hero's Return requires disclosed normalization before baseline")
+		}
+		fixture.Baselines[request.BaselineID] = baseline
+		fixture.HeroReturnStage = nextStage
+		session.mu.Unlock()
+		return map[string]any{"baseline": before, "current": baseline.Current, "epoch": baseline.Epoch}, nil
+	}
+	if request.Action != "setup" {
+		captured, exists := fixture.Baselines[request.BaselineID]
+		if !exists || captured.Session != session || captured.Core != core || captured.Activity != activity ||
+			captured.Generation != baseline.Generation || captured.Occurrence != baseline.Occurrence ||
+			captured.Epoch != baseline.Epoch || captured.Current != baseline.Current || !bytes.Equal(captured.State, encoded) {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("Hero's Return captured authority or admission drifted")
+		}
+		baseline = captured
+	}
+	after := environmentHeroReturnClone(before)
+	if request.Action == "setup" {
+		after.Unknown18 = []uint64{environmentHeroReturnCharacter}
+	}
+	if request.Action == "stop" {
+		after.Phase, after.Unknown08 = CinematicStopping, false
+	}
+	life, err := json.Marshal(core.MissionAuthority[core.lifetimeSensorKey()])
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	permit := &atomic.Bool{}
+	permit.Store(true)
+	guard := environmentHeroReturnGuard{Baseline: baseline, Identity: core.Join.Identity, Token: core.Join.ServiceToken, Server: session.server,
+		Goal: core.Load.Goal, Before: environmentHeroReturnClone(before), After: environmentHeroReturnClone(after),
+		LifeJSON: life, Timer: core.MissionAuthority[core.activityTimerSensorKey()], Deadline: request.DeadlineUnixMilli, Permit: permit}
+	contextRecord := map[string]any{"session_id": session.id, "character": fmt.Sprintf("%016x", core.Join.Identity.CharacterKey),
+		"current": baseline.Current, "epoch": baseline.Epoch, "generation": baseline.Generation,
+		"before": before, "requested": after, "last_started_serial": *activity.cinematic.feedback.LastSerial,
+		"qualification_only": request.Action == "setup"}
+	session.mu.Unlock()
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "request_sha256": fixture.RequestSHA,
+		"planned_unix_milli": time.Now().UnixMilli(), "request": request, "result": contextRecord})
+	command := storySensorCommand{Role: 1, Registry: heroReturnMovie, Name: environmentHeroReturnSensor, Family: 6,
+		State: after, PublicationGuard: guard}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, []storySensorCommand{command}); err != nil {
+		// Revoke before releasing activity.mu. A retained ordinary delivery plan
+		// and a queued writer both keep this exact atomic permit.
+		permit.Store(false)
+		fixture.HeroReturnStage = environmentHeroReturnBlocked
+		return contextRecord, err
+	}
+	session.mu.Lock()
+	contextRecord["committed"] = core.MissionAuthority[key]
+	contextRecord["sensor_sequence_after"] = session.restorationWire().sensorSequence
+	contextRecord["response_context_after"] = session.restorationWire().responseContext
+	session.mu.Unlock()
+	fixture.HeroReturnStage = nextStage
+	return contextRecord, nil
+}

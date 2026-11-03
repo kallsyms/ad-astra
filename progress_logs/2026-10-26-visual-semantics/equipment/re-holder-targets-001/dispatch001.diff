@@ -1,0 +1,12 @@
+--- frozen-build16/visual_semantics_probe_fixture.go
++++ holder-targets/visual_semantics_probe_fixture.go
+@@ -399,6 +399,9 @@
+ 		session.mu.Unlock()
+ 		return nil, fmt.Errorf("mutation/capture requires exact session ID and baseline ID")
+ 	}
++	if request.Domain == visualHolderTargetsDomain {
++		return fixture.applyHolderTargetsLocked(request, activity, session, core, contextRecord)
++	}
+ 	if request.Domain == visualHolderFilterDomain {
+ 		return fixture.applyHolderFilterLocked(request, activity, session, core, contextRecord)
+ 	}

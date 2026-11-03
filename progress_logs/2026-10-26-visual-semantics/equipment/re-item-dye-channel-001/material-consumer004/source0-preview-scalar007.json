@@ -1,0 +1,238 @@
+{
+  "date": "2026-11-01",
+  "status": "qualified_scalar_property_edge_not_provider_assignment",
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "source_patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "authored_source": "preview-named-source006.json",
+  "authored_source_sha256": "f1e32fe9142945ff1979c87b1baa531c1c74ff3012f1ae88446700d5db7ec8b5",
+  "exact_bindings": [
+    {
+      "program": "80822083",
+      "program_sha256": "f135abceb96599fd3ba70b9649c13a3a9819e6e4599239cc7a5a23086929f937",
+      "preview_name": "2dbb28ac",
+      "preview_uid": "5c3d6b4e5b48dce2",
+      "destination_component_id": 219,
+      "binding": {
+        "index": 36,
+        "offset": 13696,
+        "source_component": 0,
+        "destination_component": 219,
+        "source_path": {
+          "offset": 13700,
+          "prefix_offset": 1616,
+          "pairs": [
+            {
+              "offset": 13704,
+              "code": 1547,
+              "argument": 0,
+              "scope_index": 3,
+              "property_index": 11
+            }
+          ]
+        },
+        "destination_path": {
+          "offset": 13712,
+          "prefix_offset": 1616,
+          "pairs": [
+            {
+              "offset": 13716,
+              "code": 1,
+              "argument": 0,
+              "scope_index": 0,
+              "property_index": 1
+            }
+          ]
+        },
+        "raw_source_reserved": "0000",
+        "raw_destination_reserved": "0000",
+        "raw_variant_tail": "0000000000000000"
+      },
+      "raw32": "00000000ffffd0cc060b000000db0000ffffd0c0000100000000000000000000"
+    },
+    {
+      "program": "8082200f",
+      "program_sha256": "36ce70c6b8ea567cb80d3dc366634c9e944a0f1610ddb330535070a42a2fdbd5",
+      "preview_name": "2dbb28ac",
+      "preview_uid": "5c3d6b4e5b48dce2",
+      "destination_component_id": 127,
+      "binding": {
+        "index": 19,
+        "offset": 16400,
+        "source_component": 0,
+        "destination_component": 127,
+        "source_path": {
+          "offset": 16404,
+          "prefix_offset": 1760,
+          "pairs": [
+            {
+              "offset": 16408,
+              "code": 1547,
+              "argument": 0,
+              "scope_index": 3,
+              "property_index": 11
+            }
+          ]
+        },
+        "destination_path": {
+          "offset": 16416,
+          "prefix_offset": 1760,
+          "pairs": [
+            {
+              "offset": 16420,
+              "code": 1,
+              "argument": 0,
+              "scope_index": 0,
+              "property_index": 1
+            }
+          ]
+        },
+        "raw_source_reserved": "0000",
+        "raw_destination_reserved": "0000",
+        "raw_variant_tail": "0000000000000000"
+      },
+      "raw32": "00000000ffffc6cc060b0000007f0000ffffc6c0000100000000000000000000"
+    }
+  ],
+  "source0_getter": {
+    "prerequisite": "Source0 must be the qualified screen context. This is static binding qualification, not an observed loaded-program invocation.",
+    "prior_receipt": "progress_logs/2026-10-26-visual-semantics/infrastructure/rahool-source0-screen-getters012.json",
+    "prior_receipt_sha256": "3ce71ccf81be6bbf55327e922ea18b77e282e4ba4145a0a3f8be66f719166b49",
+    "all_prior_native_spans_independently_rechecked": 12,
+    "scope": "Screen own scope01c60630, depth3; physical row11 is0189faf8.",
+    "path": "060b\u2192getterOPD01863f40\u219200e9ab30\u2192member0189f690/OPD01863af8\u219200e988e4",
+    "operation": "Copies screen+19c word and wraps it through00e960ac. No object/provider pointer is returned."
+  },
+  "destination_property1": {
+    "path": "Preview vtable013f2b40+20\u2192OPD01869640\u219200793ca0\u219200f08980\u219200f07ce8 with local base0.",
+    "branch": "Packed property1 selects00f07c28; argument0 and empty suffix qualify the scalar path. This branch returns through00f08978 rather than falling into property2.",
+    "conversion": "00ea3b6c produces one byte;00f07c28 loads it and extsb promotes it before member dispatch. Its generic word-variant branch accepts0..7 or\u22121; no gameplay enum names are assigned.",
+    "member": "Record018a85f0=[OPD01869688,adjustment0]\u219200f08a30 stores r4 at preview+98.",
+    "supported_role": "A signed-byte-converted word-backed scalar selector at preview+98; semantic name remains unknown."
+  },
+  "distinct_provider_property2": {
+    "branch": "Property2 selects00f07b30; its member record018a85f8=[OPD01869698,adjustment0]\u219200f08a38.",
+    "operation": "00f08a38 requires metadata ancestry018e6c70 and stores the accepted object at preview+94, or clears it forNULL.",
+    "conclusion": "The source0/060b\u2192preview1 binding does not assign the typed provider at+94."
+  },
+  "boundary": "Stop this source0 edge: scalar route is qualified. Actual provider assignment/creation and selected-armor/material receiver still need a different concrete source edge or the deferred owner-guarded named snapshot.",
+  "limits": [
+    "No live binding/getter/setter invocation or accepted visual result.",
+    "No invented player-index, viewport, material-region or rank semantics for+98.",
+    "No provider population, selected armor or final material association inferred from this binding.",
+    "No new boot/controller/read, production change, inventory status, alias or ledger promotion."
+  ],
+  "raw_native_spans": [
+    {
+      "name": "preview_setter_vtable_slot",
+      "address": "013f2b60",
+      "bytes": 4,
+      "hex": "01869640",
+      "sha256": "3247d30f16b055650d374a15d777d12d86a67398edff4c0733438c34a2d79e14"
+    },
+    {
+      "name": "preview_setter_OPD",
+      "address": "01869640",
+      "bytes": 8,
+      "hex": "00793ca001891798",
+      "sha256": "ba77850e7485ebcd3648579ada73956372d09fea9a570c593886c96550becd3d"
+    },
+    {
+      "name": "preview_setter_dispatch",
+      "address": "00793ca0",
+      "bytes": 60,
+      "hex": "f821ff917c0802a6f801008080e400008104000438c000007c0740004182000c48774cc16066000060c30000e80100807c0803a6382100704e800020",
+      "sha256": "2e96afcd7c7e96995f6a474e23e6594659c2699ba92d65d9f5d2e7deacbb3332"
+    },
+    {
+      "name": "preview_scope_zero_delegate",
+      "address": "00f08980",
+      "bytes": 36,
+      "hex": "f821ff917c0802a6f801008038c000004bfff359e80100807c0803a6382100704e800020",
+      "sha256": "de4ababc8d51c53029e9800fde544abd44e202950a180db8e3042991be0fdb58"
+    },
+    {
+      "name": "property1_and_property2_branch_selection",
+      "address": "00f07ce8",
+      "bytes": 172,
+      "hex": "7c0802a64819a495f821fef1f801012083c4000060b90000607a0000a0be00007ca507347c0530004082000c3860000048000c603066000133fe00047c05180040820034a0fe000230a1009c80840004634300007ce7073493e1009c908100a06326000078e7002060e400004bfffed548000c20306600027c05180040820030a0fe00028104000430a100a47ce7073493e100a463430000910100a86326000078e400204bfffda548000be8",
+      "sha256": "3f34ad793edbd4016883c787adb0cccc7063200b873d3bd3d5390762bf7ab3b6"
+    },
+    {
+      "name": "property1_conversion_and_member_dispatch",
+      "address": "00f07c28",
+      "bytes": 192,
+      "hex": "7c0802a64819a565f821ff61f80100b060be0000607f000060dd00003b80000030a100704bffe5112c0300004182008863c30000639e000080830000806300047c0418004082006c63a30000308100704bf9bef58ba100702c030000418200543c60018b308385f0806385f080840004546507fe7c9f2014607f0000788300202c05000041820018808300007c84f814788400203084ffff83e4000080bf00007fa407747ca903a64e9e04213bc0000163dc000063830000382100a04819a4fc",
+      "sha256": "6eb7f8195f3d0221d30813b500b4af6dde243d618ca129d487288d1338e4dd22"
+    },
+    {
+      "name": "argument_zero_scalar_access",
+      "address": "00f0615c",
+      "bytes": 140,
+      "hex": "7c0802a64819c03df821ff81f80100906086000060bf00003880000028060001408000603c80018b30a485c0808485c080a50004548607fe7ca32814608300002c06000078a400204182001880a400007c651814786300203063ffff80630000606500003061007080a500007ca903a64e9e04218061007038800001987f000060830000382100804819c01c",
+      "sha256": "7bd11d8d17b492182121759a620940f0df37c9c1d836a14ca17c5edb9d898b8e"
+    },
+    {
+      "name": "signed_byte_variant_conversion",
+      "address": "00ea3b6c",
+      "bytes": 148,
+      "hex": "606600003ce001c638a0000130e7431038600000810600007c0838004082001460a3000080a6001498a40000480000643d0001c68126000431083d107c8938007c0940004082003c80c6001498c400007cc607742c8600072c0600004c402b824182000860a300002c03000040820010306600017c6300345463dffe480000144086001060a3000088a6001498a400004e800020",
+      "sha256": "57db799412c64256a538c462670f851de16ef475b659c42a59951810f8e70a4a"
+    },
+    {
+      "name": "source_word_variant_construction",
+      "address": "00e960ac",
+      "bytes": 188,
+      "hex": "7c0802a64820c0e1f821ff71f80100a0607e00003f8001c6609f0000339c4308807e00007c03e0004082001838600000907e0008807f0000907e001448000074807e000433be00102c03000041820028887e000c2c0300004082001c809e001063a3000080840000808400007c8903a64e9e04213c6001c6939e00003880000030633d1038a000012c1d0000907e0004909e000898be000c418200183c60013f809f00003063f700907e0010909e0014382100904820c0807c0802a6",
+      "sha256": "cb14305db9933415a4bda3f72ef25b951161dae59df779476434a18a8776de2c"
+    },
+    {
+      "name": "property1_member_record",
+      "address": "018a85f0",
+      "bytes": 8,
+      "hex": "0186968800000000",
+      "sha256": "9d4afd575dd46cba80f324e21cbc4cd185c02dc58436d2ee684212a7bd081984"
+    },
+    {
+      "name": "property1_member_OPD",
+      "address": "01869688",
+      "bytes": 8,
+      "hex": "00f08a3001891798",
+      "sha256": "947af9adf908a6b0ab9173236cb4c2481800f881210ed26f7eb79f0f75acadb7"
+    },
+    {
+      "name": "property1_store_word98",
+      "address": "00f08a30",
+      "bytes": 8,
+      "hex": "908300984e800020",
+      "sha256": "60126c05681e2efc5e1d10b28c389fdefa21c28ff8428305f17eaa410b725ccd"
+    },
+    {
+      "name": "separate_property2_object_setter_dispatch",
+      "address": "00f07b30",
+      "bytes": 248,
+      "hex": "7c0802a64819a659f821ff61f80100b03b60000060bc0000607f000030a100709361007060dd00004bffe5792c030000418200bc807c0000637e0000809c00047c832000408600143081007063a300004bf8de814800003c306100702c030000418200886363000080a100704186002460a300006384000063a5000080c3000080c6002080c600007cc903a64e9e04212c030000418200543c60018b308385f8806385f880840004546507fe7c9f2014607f00002c0500007883002041820018808300007c84f814788400203084ffff83e400008081007080bf00007ca903a64e9e04213bc0000163db000063630000382100a04819a5b8",
+      "sha256": "e1238cd1f570a895cf1d6b103d65cc09eab5e80d96cb4119517740082d2ef3a8"
+    },
+    {
+      "name": "property2_member_record",
+      "address": "018a85f8",
+      "bytes": 8,
+      "hex": "0186969800000000",
+      "sha256": "0f60547e4286031e7e0c2cae3dabb592b1e07b545caff2234857eda136204275"
+    },
+    {
+      "name": "property2_member_OPD",
+      "address": "01869698",
+      "bytes": 8,
+      "hex": "00f08a3801891798",
+      "sha256": "378360534cd225ec3abc1b8a5ab750c66cc7883e29115e3a28eae5bfe7eec191"
+    },
+    {
+      "name": "property2_typed_provider_setter",
+      "address": "00f08a38",
+      "bytes": 88,
+      "hex": "7c0802a64819975df821ff81f8010090609f0000607e00002c1f00004182002c3c60018e30636c70e8a30008807f000860a400004b848f7d2c0300004182001493fe00944800000c38600000907e00943821008048199770",
+      "sha256": "2d70859cb72b2538eee884cdb0008be9f96551d67fbf01dedaf308307c56071f"
+    }
+  ]
+}

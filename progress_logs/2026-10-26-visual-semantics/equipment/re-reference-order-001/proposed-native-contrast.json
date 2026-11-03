@@ -1,0 +1,85 @@
+{
+  "created_utc": "2026-10-27T16:36:53.989781+00:00",
+  "status": "Feasible plan only; no DB clones, writes, builds, client/server launch or controller input.",
+  "proposed_experiment_id": "eq-reference-item-order-001",
+  "canonical_case_id": "equipment::sym_f6f769eeaf5b22b4842a509f",
+  "field": "db.SelectedItemReference.ItemOrder",
+  "source_ids": [
+    "sym_f6f769eeaf5b22b4842a509f"
+  ],
+  "distinct_held_field": {
+    "case_id": "equipment::sym_3ec6b26e7cffdd22e0ce76ac",
+    "field": "CharacterInvestmentState.NextItemOrder",
+    "value": 59,
+    "scope": "Independent allocation header, held. No visible NextItemOrder meaning is claimed by an ItemOrder permutation."
+  },
+  "source_fixture": {
+    "path": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/server/variant2-run002-final-closed-20261027/server.sqlite",
+    "sha256": "bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39",
+    "character_id": "titan-light8",
+    "character_key": "200000000ef35ec8",
+    "character": "Existing prepared level20 Exo Male Titan. This is the same closed inventory used by prior accepted equipped-item cases. It is not earned-state or new-grant evidence.",
+    "context_receipt": "fixture-context.json"
+  },
+  "pair": [
+    {
+      "key": "60000019d457b335",
+      "raw_kind": 36372,
+      "public_hash": 1579021061,
+      "name": "Trax Callum II",
+      "bucket": "primary",
+      "container": "backpack",
+      "slot": 95,
+      "item_order_A": 40,
+      "item_order_B": 57,
+      "item_order_A2": 40
+    },
+    {
+      "key": "60000019d4579372",
+      "raw_kind": 36366,
+      "public_hash": 481987224,
+      "name": "Khvostov 7G-02",
+      "bucket": "primary",
+      "container": "backpack",
+      "slot": 93,
+      "item_order_A": 57,
+      "item_order_B": 40,
+      "item_order_A2": 57
+    }
+  ],
+  "pair_qualification": "Both existing entries are ClassAny/common primary weapons with different readable names/icons. Their Auto Rifle/Scout Rifle subtype and other definition/talent inputs remain fixed across phases. The different subtypes do not create a changed-variable confound, but an unqualified subtype-first comparator could make this pair insensitive; a negative remains inconclusive.",
+  "held_state": "All six carried primary identities, counts, raw kinds, reference slots, Meta0, Meta2/locks, native runtime item bodies, owned equipment key Marshal-A, talent state, currencies, level/history/progression and every other DB semantic row remain held. The only prepared B database cells are the two existing meta1 values. No equipped/container/key exchange, grant, purchase, stack touch or counter allocation occurs.",
+  "publisher": "Reuse the existing unmodified shared baseline binary /run/bin/d1-v2-server, SHA dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f (source snapshot c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659). Normal native character Log In/full selected publication supplies the actual stored references. No diagnostic endpoint, new adapter, raw-byte edit, build or serving-source change is needed.",
+  "offline_preparation": [
+    "At a stopped boundary verify both exact owned container identities/PID0, every restored original baseline hash and the immutable closed source SHA. Refuse preexisting case/phase/trace paths.",
+    "Create three independent consistent SQLite backups A/B/A2 from the source. Record integrity/FKs, every table hash and source bytes; A2 initial state must equal A exactly. Preserve the source and global baseline DB.",
+    "In only B, start one transaction, compare-and-set the two exact character/key/kind/slot/meta tuples, swap meta1 40 and57, assert one changed row each, then commit. Do not rewrite timestamps, selected_count or the shared next_item_order row. Verify exact two-cell diff and all other table state equal. Every active ItemOrder remains unique and below59.",
+    "Retain three unique launchers and trace directories with exclusive mkdir and exact binary/phase DB guards. Preserve the original config/launchers/expired private request. Use the disclosed quoted Null headless prerequisite and same Vulkan/LLVM custom client for all phases; restore original Cubeb config afterward."
+  ],
+  "illustrative_guarded_B_transaction": [
+    "BEGIN IMMEDIATE",
+    "Assert header59, Trax slot95/kind36372/order40/meta0=1/meta2=0, and Khv slot93/kind36366/order57/meta0=1/meta2=0 for character titan-light8; verify all item/owner/count/container tuples against the receipt.",
+    "UPDATE selected_item_references SET meta1=57 WHERE character_id='titan-light8' AND runtime_key_hex='60000019d457b335' AND raw_bap_kind=36372 AND slot=95 AND meta1=40",
+    "Assert changes()=1.",
+    "UPDATE selected_item_references SET meta1=40 WHERE character_id='titan-light8' AND runtime_key_hex='60000019d4579372' AND raw_bap_kind=36366 AND slot=93 AND meta1=57",
+    "Assert changes()=1, exact post-tuples, unchanged header59 and all other semantic state; COMMIT. Any mismatch rolls back and blocks activation."
+  ],
+  "native_steps": [
+    "Fresh A server/client, actual Vulkan/LLVM/Null/PINE executable/game identity qualification and ordinary title/Not Now/sole Titan Log In. No in-world activity or grant. Native selected publication must contain the full exact existing inventory, header59 and the two expected ItemOrder members before measured UI observations.",
+    "Use existing standard rpcs3ctl/menu_action controls to open Character and its Primary drawer. Reuse the known primary-hover path, gated by the actual original frame rather than assumed cursor position. Require all six carried item icons and both target names readable in stable, distinct drawer cells. Freeze the neutral full-grid frame and one hover tooltip for each target. No Equip/Cross while hovering the pair.",
+    "If A is clean and both identities/slots/current publications qualify, close/seal A and verify all non-lifecycle DB rows remain at the prepared baseline. Start fresh B with the same fixed profile/cache and exact two-cell B state. Repeat the same drawer/neutral/tooltip controls; record actual grid positions without presuming sort direction.",
+    "Close B and run fresh A2 from the untouched A-equivalent clone. Repeat the same observations and native/DB checks, then stop both owned processes and restore all original setup hashes. Do not restart a phase into an existing trace directory."
+  ],
+  "positive_oracle": "Both original item tooltips and their native reference/runtime identities agree; exchanging only the two ItemOrder values exchanges their visible drawer cells (or another separately described reproducible visual order effect), and A2 restores the original locations. Four unchanged carried siblings provide the control. A positive claim is limited to the observed ordering consumer; it does not infer a global sort formula, subtype/rarity precedence or immutable acquisition age.",
+  "negative_or_stop_oracle": "If A cannot show both targets clearly, stop before B as unqualified setup. If qualified B/A2 preserve the same order, record scoped inconclusive and stop; do not add grants, sweep numeric orders, change subtypes or claim unused fields. Unexpected non-lifecycle writes, current-binding failures or unrelated native publications block interpretation rather than being silently allowed.",
+  "wire_checks": "Independently decode the original full selected child eb4b8439 using pristine/boot ELF schema80801714 (80801743 is the direct wrapper). Compare the entire reference subtree: header3.0 must remain59; membership320-array slots93/95 keep kinds/keys/Meta0/Meta2 and only their field3 ItemOrder changes40/57. A2 reference subtree restores exactly. Inspect every other child/account/world/runtime publication; disclose any actual unrelated differences and stop if relevant state cannot be held. Save actual whole-publication/normal admission receipts independently from screenshots.",
+  "next_item_order_boundary": "Do not infer NextItemOrder from this drawer result. Its native assignment/increment/full-bucket-eviction consumer is source-qualified. A header-only59/60/59 snapshot can provide only a bounded negative display observation and is not scheduled here. A separate native add/touch consumer would need concrete admission/visible-event linkage before a meaningful isolated header trial; no acquisition/eviction policy workload is added.",
+  "existing_visibility_support": {
+    "original": "client/355-type-labels-Trax-hover/002-wait.png",
+    "archive": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/type-labels-001",
+    "scope": "Original viewed read-only: clean Character Primary drawer with named Trax tooltip and distinct carried icons. It supports a feasible surface, not an ItemOrder effect."
+  },
+  "restoration": "Stop only owned server/client; preserve closed original traces/DB snapshots; restore exact original global DB/config/launchers/expired request. No main source/variant/framework change. Both containers are currently stopped.",
+  "not_run": true,
+  "no_commit_push": true
+}

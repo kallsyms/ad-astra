@@ -76,6 +76,19 @@ func TestWarmindSparrowDeltaBuildersIncludeEquipmentAndOwnedHistory(t *testing.T
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The fixture's Ship and Primary discoveries remain true; actual Sparrow
+	// delivery adds613. Inventory may publish only these owned bucket facts,
+	// separately from the Warmind story/history flags asserted above.
+	discoveries := apiDiscoveryHistoryForTest(t, delta)
+	wantDiscoveries := map[int]uint64{610: 3, 613: 3, 615: 3}
+	if len(discoveries) != len(wantDiscoveries) {
+		t.Fatalf("unexpected discovery history: %v", discoveries)
+	}
+	for slot, want := range wantDiscoveries {
+		if discoveries[slot] != want {
+			t.Fatalf("discovery history%d=%d want%d", slot, discoveries[slot], want)
+		}
+	}
 	equipped := false
 	for _, p := range list.Parents {
 		for _, child := range p.Children {
@@ -86,7 +99,7 @@ func TestWarmindSparrowDeltaBuildersIncludeEquipmentAndOwnedHistory(t *testing.T
 			if err != nil {
 				t.Fatal(err)
 			}
-			if fields[6].Present || fields[7].Present || fields[11].Present {
+			if fields[6].Present || fields[7].Present {
 				t.Fatal("inventory reinstalls unrelated state")
 			}
 			equipment, has, err := selectedEquipmentPrefix(child.Body)

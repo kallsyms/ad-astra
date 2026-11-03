@@ -1,0 +1,373 @@
+{
+  "status": "corrected server behavior validated; awaiting coordinating review",
+  "utc": "2026-11-01T06:03:38.231476+00:00",
+  "problem": "Transport rebase resampled a partially published activation from22 to26, stranding exact ownership on a normally admitted replacement.",
+  "correction": "Fix the first prepared activation sample per logical command, retain its complete prepared authority independently from desired feedback, and require original whole-write receipt plus fresh admission and exact authority equality before ownership transfer.",
+  "owned_files": [
+    {
+      "path": "v2/internal/bap/mission_world_publication.go",
+      "sha256": "b1c1a4f000d05b7a4be7cbc583fa0cd0570b4ff7337617883106ed3db4cd7250"
+    },
+    {
+      "path": "v2/internal/bap/guardian_startup_publication.go",
+      "sha256": "88b0bdad9ef44c2fac3288ae75fec0c6638083e61ba62ffd337b42c046252fbe"
+    },
+    {
+      "path": "v2/internal/bap/mission_cinematic.go",
+      "sha256": "fce7a33d69216469d1ac318b0f61af144425f91dbefcb66213f2998b06198b10"
+    },
+    {
+      "path": "v2/internal/bap/cinematic_partial_replacement_test.go",
+      "sha256": "c9ff9e6268e58d89a36a96be11925270102813b6e199b4181ce7abeb1c6a70f4"
+    }
+  ],
+  "minimal_diff": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/cinematic-reconnect055/final-diff055.patch",
+    "sha256": "bd7dc9d333cde97a8dd4fb02d3388c8126ab1268f56772d65cea1c6bcdd1d7cd"
+  },
+  "baseline": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/cinematic-reconnect055/baseline-reproduction055.json",
+    "sha256": "1cf75e8e58227ed63dc03e83b8b045a7d1041e0a1b0735537b07e2ee1e04ac48",
+    "result": "all four cases fail on unchanged production; no-feedback, Started, Ended, Retired"
+  },
+  "source": {
+    "manifest006": "progress_logs/2026-10-26-visual-semantics/environment/cinematic-reconnect055/effective-source006.json",
+    "effective_files_hash006": "7208e4b181ee8ec8502a1c23248a5ec2391f13a7e25ac4244480dc1ab36be559",
+    "manifest007": "progress_logs/2026-10-26-visual-semantics/environment/cinematic-reconnect055/effective-source007.json",
+    "manifest007_sha256": "b055de462896993998c98960288ff9dbf07d215e8db65700be7da8ecbf425818",
+    "effective_files_hash007": "230c49cd008f802b03703baebdc473da5e81c7d470e79da8d46011b0c6d35480",
+    "files": 2551,
+    "local_and_plain_remote_hashes_rechecked": true,
+    "delta006_to007": "seven explicitly enumerated participation naming files; locals, diagnostics and comments only; no branch or wire literal changes",
+    "plain_final": {
+      "status": "plain immutable final2551-file source materialized and all bytes rechecked",
+      "path": "/home/nickgregory/d1-env-cinematic-reconnect055-final007",
+      "files": 2551,
+      "effective_files_hash": "230c49cd008f802b03703baebdc473da5e81c7d470e79da8d46011b0c6d35480",
+      "external_capture_fixtures": "not part of source archive; focused execution retains qualified prior base fixture working directory"
+    }
+  },
+  "test_summary": {
+    "complete-bap006": {
+      "pass_tests_and_subtests": 9285,
+      "pass_packages": 2,
+      "fail": 0,
+      "skip_tests_and_subtests": 0
+    },
+    "focused007": {
+      "pass_tests_and_subtests": 76,
+      "pass_packages": 2,
+      "fail": 0,
+      "skip_tests_and_subtests": 0
+    }
+  },
+  "executions": {
+    "complete-bap006": {
+      "argv": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "./internal/bapwire",
+        "-count=1",
+        "-timeout",
+        "20m",
+        "-json"
+      ],
+      "cwd": "/home/nickgregory/d1-env-cinematic-revision048-migration",
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOTOOLCHAIN": "go1.26.3",
+        "GOFLAGS": "-p=2 -overlay=/tmp/d1-cinematic-reconnect055/overlay006.json"
+      },
+      "source_manifest_sha256": "83716a00ae61573f87d5f0224c7b25ea5cfe8532d3f0fd2c2c479827533fad12",
+      "overlay_sha256": "245748cdbeda26e22253eb013b99355cb338585112c9a6fb3fd1eb825a21f318",
+      "begin": 1793512162.5734234,
+      "end": 1793512644.547865,
+      "returncode": 0,
+      "output_sha256": "82bda71ca0ed6f88c1bb22b99d3418ac3523edcca33c1426df4e8cec026e329c"
+    },
+    "focused007": {
+      "argv": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "-overlay",
+        "/tmp/d1-cinematic-reconnect055/overlay007.json",
+        "./v2/internal/bap",
+        "./internal/bapwire",
+        "-run",
+        "^(TestParticipationUnknown3D9PreservesSignedWireAndLegacyJSON|TestSessionMemberSlotsPreserveLegacyJSON|TestParticipationRejectsTruncation|TestParticipationFinalByteDoesNotPublishActivityCompletion|TestActivityResourcesPrepareCurrentSelectionAndRejectRetiredCallbacks|TestActivityPreparationRetriesAndBindsLatestOwnedConnection|TestAuxiliaryActivityJoinsCannotReplacePrimaryBindings|Test.*Cinematic.*)$",
+        "-count=1",
+        "-timeout",
+        "10m",
+        "-json"
+      ],
+      "cwd": "/home/nickgregory/d1-env-cinematic-revision048-migration",
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOTOOLCHAIN": "go1.26.3",
+        "GOFLAGS": "-p=2"
+      },
+      "source_manifest_sha256": "b055de462896993998c98960288ff9dbf07d215e8db65700be7da8ecbf425818",
+      "begin": 1793512710.291596,
+      "end": 1793512759.2281542,
+      "returncode": 0,
+      "output_sha256": "6ec93c491f4810c54dda7493765a3d3edc29ae1506cd4075b054dfa09f688da2"
+    },
+    "staticcheck007": {
+      "argv": [
+        "go",
+        "run",
+        "-p",
+        "2",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap",
+        "./internal/bapwire"
+      ],
+      "cwd": "/home/nickgregory/d1-env-cinematic-reconnect055-final007",
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOTOOLCHAIN": "go1.26.3",
+        "GOFLAGS": "-p=2"
+      },
+      "source_manifest_sha256": "b055de462896993998c98960288ff9dbf07d215e8db65700be7da8ecbf425818",
+      "begin": 1793512759.2285824,
+      "end": 1793512846.3769147,
+      "returncode": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "build007": {
+      "argv": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/tmp/d1-cinematic-reconnect055/d1-v2-server-cinematic055",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "cwd": "/home/nickgregory/d1-env-cinematic-reconnect055-final007",
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOTOOLCHAIN": "go1.26.3",
+        "GOFLAGS": "-p=2"
+      },
+      "source_manifest_sha256": "b055de462896993998c98960288ff9dbf07d215e8db65700be7da8ecbf425818",
+      "begin": 1793512846.3771346,
+      "end": 1793512849.7606122,
+      "returncode": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "formatting": {
+    "owned_four_go_files": "gofmt clean",
+    "owned_go_diff": "git diff --check clean"
+  },
+  "staticcheck_overlay_attempt": {
+    "result": "loader failure retained, resolved by materializing and verifying all2551 final inputs in plain tree",
+    "log": "staticcheck006.log",
+    "detail": "go/packages raw-file reads disagreed with virtual overlay field names and new files; final pinned staticcheck on plain source passed"
+  },
+  "archive": {
+    "host": "epyc2",
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-reconnect055",
+    "filesystem": "NFS 192.168.1.8:/mnt/Tank/srv mounted at /mnt/srv",
+    "receipt_sha256": "39bf6ac35bc206939493fbfdb99d26393a769f11e8247f3a97eafc0998ddf9fc",
+    "archived_members": 33,
+    "members": [
+      {
+        "name": "archive-source007.json",
+        "bytes": 518,
+        "sha256": "cef3c5cde8cda042045024c06975f9a101a6f0344f2bcd8109b75b18ed2ca6b5"
+      },
+      {
+        "name": "baseline003-execution.json",
+        "bytes": 462,
+        "sha256": "49eca52c18247547866ca5082ed89c50834aa6ed3245cc2559e4b58f430fbbe5"
+      },
+      {
+        "name": "baseline003.json",
+        "bytes": 5921,
+        "sha256": "4476bd0e603abc3c04bc35a0458ffff6101425cdf1eabb3e5929379042b16050"
+      },
+      {
+        "name": "baseline003.jsonl",
+        "bytes": 15410,
+        "sha256": "10e76aa761e33d2768868978af39357c4f36344d1a6ec3a9e363f388ed3d34ae"
+      },
+      {
+        "name": "baseline005-execution.json",
+        "bytes": 463,
+        "sha256": "59602ef8cdaf8308965e050a705d94bee23b0424d1bd251ca284d4ea6866ccca"
+      },
+      {
+        "name": "baseline005.json",
+        "bytes": 5921,
+        "sha256": "63e6bf44e2b7616aad02e8f60670146ee5e5b5c1f430b765013f1ce33f06777f"
+      },
+      {
+        "name": "baseline005.jsonl",
+        "bytes": 20128,
+        "sha256": "aa1da4f71409a2eb7dbe318b0d2226b3743f1f840f3f7460ec631010ed6cb268"
+      },
+      {
+        "name": "build007-execution.json",
+        "bytes": 595,
+        "sha256": "09c868d03cc960864f17051b790c16cc2b14b91879e781a2bfc7225bc8a46e2f"
+      },
+      {
+        "name": "build007.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "complete-bap006-execution.json",
+        "bytes": 741,
+        "sha256": "22333b80bbb21fed02612f2d7c02061dbc96e31c795a5c40a678dc91679a94f1"
+      },
+      {
+        "name": "complete-bap006.log",
+        "bytes": 14076332,
+        "sha256": "82bda71ca0ed6f88c1bb22b99d3418ac3523edcca33c1426df4e8cec026e329c"
+      },
+      {
+        "name": "d1-v2-server-cinematic055",
+        "bytes": 162625960,
+        "sha256": "4bfdee9af2029e4a388372bf8f8bd4acb513a479e262342e014a4410abc9e510"
+      },
+      {
+        "name": "effective-source-final055.json",
+        "bytes": 460074,
+        "sha256": "83716a00ae61573f87d5f0224c7b25ea5cfe8532d3f0fd2c2c479827533fad12"
+      },
+      {
+        "name": "effective-source006.json",
+        "bytes": 459980,
+        "sha256": "64d27ea6fb90fd3d1dbc0a6471f773722a2762dd7620c876c80a39c1320e5477"
+      },
+      {
+        "name": "effective-source007.json",
+        "bytes": 461879,
+        "sha256": "b055de462896993998c98960288ff9dbf07d215e8db65700be7da8ecbf425818"
+      },
+      {
+        "name": "effective-source055.json",
+        "bytes": 459963,
+        "sha256": "bae38b8fa75c835fbf73f77fa8fb2bdf388d8c68a9799dd42ce645927835cc22"
+      },
+      {
+        "name": "fixed002-execution.json",
+        "bytes": 462,
+        "sha256": "6caf99440b64f877bbf3ad7d04baf0be234b87d054406d5e26d8fc6bd5028bf1"
+      },
+      {
+        "name": "fixed002.jsonl",
+        "bytes": 13324,
+        "sha256": "a327cecce892014c39bf5cefe9eb00c50934f55c0ea07988c5b8fbd6249352c0"
+      },
+      {
+        "name": "fixed004-execution.json",
+        "bytes": 462,
+        "sha256": "e7996312dec6b1a1bf3d4fa104b0b181c1274eb7a2ce85f4329b56e4a79208c9"
+      },
+      {
+        "name": "fixed004.jsonl",
+        "bytes": 17350,
+        "sha256": "3db4fd38ffd5d597f2b6bc489fdfd7e4f89c5a902108e4841e592cd063bddfe3"
+      },
+      {
+        "name": "focused007-execution.json",
+        "bytes": 1088,
+        "sha256": "7579671e193a2741e9aaebfc9a121b6fcaf16f923337e1571c56e4497d747307"
+      },
+      {
+        "name": "focused007.log",
+        "bytes": 142107,
+        "sha256": "6ec93c491f4810c54dda7493765a3d3edc29ae1506cd4075b054dfa09f688da2"
+      },
+      {
+        "name": "overlay001.json",
+        "bytes": 6448,
+        "sha256": "9755ed0ec508bd5c797a48d00de0a2bac3e5d64157919349f6b28aee1467d9a5"
+      },
+      {
+        "name": "overlay002.json",
+        "bytes": 6451,
+        "sha256": "2454d9eb6cd7f6348094988c2737a47a248f075c1f5688cca881d7626fb5a11b"
+      },
+      {
+        "name": "overlay004.json",
+        "bytes": 6454,
+        "sha256": "718581764b49e3cbfc6c2321ec3fb453852032bb3391e6f22cbea22a367c0cb5"
+      },
+      {
+        "name": "overlay006.json",
+        "bytes": 8022,
+        "sha256": "245748cdbeda26e22253eb013b99355cb338585112c9a6fb3fd1eb825a21f318"
+      },
+      {
+        "name": "overlay007.json",
+        "bytes": 8022,
+        "sha256": "34d3b67964d052decae59976214a3ae5dc644a6f336dd622f23445e21ca5ef6c"
+      },
+      {
+        "name": "plain-stage007.json",
+        "bytes": 409,
+        "sha256": "0cf2c5696ddc78d62c1a3391fbe2d053bce2018982970451fcbf72a043123184"
+      },
+      {
+        "name": "staticcheck006-execution.json",
+        "bytes": 734,
+        "sha256": "6ef9a5e1386e3bd739d472c2f9f7ac879846a4a0f27b545720e9b961b76c37e3"
+      },
+      {
+        "name": "staticcheck006.log",
+        "bytes": 548,
+        "sha256": "f386f9269a0182c71758805bdf5107fa197e9b12b83c31aa5595ba2cef3087e6"
+      },
+      {
+        "name": "staticcheck007-execution.json",
+        "bytes": 590,
+        "sha256": "b5172d962d6725768d86947e810bbb751f8a0b8df516347b1ef323d8d7b13ccf"
+      },
+      {
+        "name": "staticcheck007.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "test001.jsonl",
+        "bytes": 14165,
+        "sha256": "0907bfe9a176c3f32d3742b8d98c544a37858b6b7b996ea2b283d2e7cef97afc"
+      }
+    ],
+    "source_archive": {
+      "status": "all final effective source archive members re-read and hash verified",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-reconnect055/exact-source007.tar.gz",
+      "files": 2551,
+      "bytes": 20133543,
+      "sha256": "92c428ef1d86e38c7b5cac08bc9784662ff6ec9be1c3551392b002b03fc74e52",
+      "effective_files_hash": "230c49cd008f802b03703baebdc473da5e81c7d470e79da8d46011b0c6d35480",
+      "source_manifest_sha256": "b055de462896993998c98960288ff9dbf07d215e8db65700be7da8ecbf425818"
+    },
+    "every_member_size_and_sha256_rechecked": true
+  },
+  "preserved_guards": [
+    "logical command identity and pending/applied whole-write receipts",
+    "complete activation authority DeepEqual",
+    "character, selected core, catalog, selection, scene and stream role",
+    "native player readiness and fresh F12 Started acknowledgement",
+    "owned sensor and incident serial ordering"
+  ],
+  "limits": [
+    "Package validation for BAP and bapwire, not full-repository CI, PostgreSQL matrix, or inventory UI validation.",
+    "No new emulator/native gameplay and no built binary launch.",
+    "No numeric wire Revision lifecycle interpretation or Unknown48 authorization.",
+    "Delayed previous-command incidents carrying a fresh serial remain an explicitly unresolved correlation limit."
+  ],
+  "root_ledgers_edited": false,
+  "commit_or_push": false
+}

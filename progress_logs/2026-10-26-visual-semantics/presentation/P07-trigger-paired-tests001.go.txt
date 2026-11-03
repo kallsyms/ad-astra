@@ -1,0 +1,139 @@
+package bap
+
+import (
+ "context"
+ "encoding/hex"
+ "encoding/json"
+ "fmt"
+ "reflect"
+ "sync"
+ "sync/atomic"
+ "testing"
+ "time"
+ "github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+// These are offline protocol stimuli on a disposable copy of the exact earned
+// store. They are never fed into a native gameplay run as earned completion.
+type visualTriggerTestWriter struct { mu sync.Mutex; rows []SelectedAccountResponse; hold atomic.Bool; held chan outboundBatch }
+func newVisualTriggerTestWriter(t *testing.T, s *Session) *visualTriggerTestWriter {
+ t.Helper()
+ collector:=&visualTriggerTestWriter{held:make(chan outboundBatch,2)}
+ ctx,cancel:=context.WithCancel(t.Context())
+ s.lifetime=ctx;s.conn=&storyPartialWriteConn{};s.cryptoReady=true;s.crypto=newSessionCryptoFromPlaintext(sessionPlaintext())
+ done:=make(chan struct{})
+ go func(){defer close(done);for {select {case <-ctx.Done():return;case batch:= <-s.outbound:
+  if collector.hold.Load() {collector.held<-batch;continue}
+  rows:=feedbackBatchRows(t,batch)
+  collector.mu.Lock();collector.rows=append(collector.rows,rows...);collector.mu.Unlock()
+  err:=s.writeMessages(batch.messages);if batch.done!=nil {batch.done<-err}
+ }}}()
+ t.Cleanup(func(){cancel();<-done;s.retireSelectedAccountCore()})
+ return collector
+}
+func (w *visualTriggerTestWriter) snapshot() []SelectedAccountResponse { w.mu.Lock();defer w.mu.Unlock();return append([]SelectedAccountResponse(nil),w.rows...) }
+
+func readyVisualTriggerFinish(t *testing.T) (*Session,*activityInstance,*visualTriggerTestWriter) {
+ t.Helper();main:=restoredLastArrayMain(t);a:=restoredLastArrayLaunch(t,main)
+ s,join:=freshRestoredLastArrayPrimary(t,main)
+ runCheckpointExpiryRequest(t,s,NewSelectedAccountRequest(join.ServiceToken,SASendClientHeartbeat,[]byte{0},0))
+ writer:=newVisualTriggerTestWriter(t,s)
+ current:=worldAuthority{Current:&worldReference{bubbleReference:bubbleReference{Ordinal:72,Index:72,Hash:0xfc3a2040,Kind:1}},State:resourcePointer(int8(5))}
+ runTriggerAdmissionRequest(t,s,postResetPreloadRequest(s,current))
+ runTriggerAdmissionRequest(t,s,startupPlayerSensorRequest(t,join,s.selectedCore.primaryPlayerSensorKey(),9,1,true,false))
+ runTriggerAdmissionRequest(t,s,startupPlayerSensorRequest(t,join,s.selectedCore.primaryPlayerSensorKey(),9,2,true,true))
+ core:=s.selectedCore
+ currentTrigger,ok:=core.MissionAuthority[visualTriggerFinishKey].(TriggerInitialState)
+ if !ok||currentTrigger.Enabled||a.game.Snapshot().State["completed"]!=false||a.missionAdapter().StartupPresentation!=nil { t.Fatal("false-before-contact earned setup failed") }
+ return s,a,writer
+}
+func visualTriggerRequest(s *Session) visualSemanticsProbeRequest {
+ return visualSemanticsProbeRequest{CaseID:"trigger-capture",Action:"capture",Scope:"activity",Domain:visualTriggerFinishDomain,ExpectedSessionID:s.id,Catalog:"last-array",Registry:lastArrayMission,Family:29,SensorName:visualTriggerFinishName,BaselineID:"earned-false",DeadlineUnixMilli:time.Now().Add(time.Minute).UnixMilli()}
+}
+func callVisualTrigger(t *testing.T,f *visualProbeFixture,r visualSemanticsProbeRequest,s *Session,a *activityInstance)(any,error){
+ t.Helper();a.mu.Lock();defer a.mu.Unlock();s.mu.Lock()
+ metadata:=map[string]any{"session_id":s.id,"catalog":s.selectedCore.Catalog,"activity":a.id,"selection":s.selectedCore.Selection,"generation":s.resourceJoinGeneration,"occurrence":s.selectedCore.PhaseScenes.occurrence,"epoch":s.restorationWire().sensorEpoch,"current":*s.restorationWire().current,"character_key":fmt.Sprintf("%016x",s.selectedCore.Join.Identity.CharacterKey)}
+ return f.applyTriggerFinishLocked(r,a,s,s.selectedCore,metadata)
+}
+func TestVisualTriggerFinishActualWriterPairedStampAndRawEnvelope(t *testing.T){
+ s,a,writer:=readyVisualTriggerFinish(t)
+ f:=&visualProbeFixture{Baselines:map[string]visualProbeBaseline{}}
+ r:=visualTriggerRequest(s)
+ mark:=len(writer.snapshot())
+ result,err:=callVisualTrigger(t,f,r,s,a);if err!=nil {t.Fatal(err)}
+ emit:=func(status string,result any){raw,e:=json.Marshal(map[string]any{"case_id":r.CaseID,"request":r,"status":status,"result":result});if e!=nil {t.Fatal(e)};t.Logf("TRIGGER_ACTUAL_ENVELOPE %s",raw)}
+ emit("observed",result)
+ baseline:=s.selectedCore.MissionAuthority[visualTriggerFinishKey].(TriggerInitialState)
+ for i,leg:=range []struct{action,value string;enabled bool}{{"publish","false",false},{"publish","true",true},{"restore","",false}}{
+  r.CaseID=fmt.Sprintf("trigger-leg-%d",i);r.Action=leg.action;r.Field="";r.Value=nil
+  if leg.action=="publish" {r.Field="/Enabled";r.Value=json.RawMessage(leg.value)}
+  before,err:=visualTriggerFinishCurrent(s.selectedCore,visualTriggerFinishKey);if err!=nil{t.Fatal(err)}
+  result,err=callVisualTrigger(t,f,r,s,a);if err!=nil {t.Fatal(err)}
+  emit("written",result)
+  after,err:=visualTriggerFinishCurrent(s.selectedCore,visualTriggerFinishKey);if err!=nil{t.Fatal(err)}
+  wanted:=before;wanted.Trigger=after.Trigger
+  if !reflect.DeepEqual(wanted,after)||after.Trigger.Enabled!=leg.enabled {t.Fatal("uncontrolled sibling change",before,after)}
+  if leg.enabled {if after.Trigger.ActivationTick==baseline.ActivationTick||after.Trigger.ActivationTick<=baseline.ActivationTick {t.Fatal("true did not receive the ordinary fresh clock stamp",after.Trigger,s.selectedCore.MissionClock)}} else if after.Trigger!=baseline {t.Fatal("captured false did not restore full authority",after.Trigger,baseline)}
+ }
+ records:=0
+ for _,row:=range writer.snapshot()[mark:] {
+  if row.RowKind!=SASensorAuthUpdate {continue}
+  parsed,err:=parseSensorInitializationRecords(row.Body);if err!=nil{t.Fatal(err)}
+  for _,record:=range parsed.Records {
+   if record.Key!=visualTriggerFinishKey {t.Fatal("uncontrolled companion record",record.Key)}
+   records++;if record.Bits!=35 {t.Fatal("not the complete F29 record",record.Bits)}
+   t.Logf("TRIGGER_ACTUAL_WIRE %s",mustTriggerJSON(t,map[string]any{"key":record.Key,"bits":record.Bits,"hex":hex.EncodeToString(record.Data),"body_hex":hex.EncodeToString(row.Body)}))
+  }
+ }
+ if records!=3 {t.Fatal("not three complete actual writer records",records)}
+ if a.game.Snapshot().State["completed"]!=false {t.Fatal("test publication fabricated completion")}
+}
+func mustTriggerJSON(t *testing.T,v any)string{t.Helper();raw,err:=json.Marshal(v);if err!=nil{t.Fatal(err)};return string(raw)}
+
+func TestVisualTriggerFinishSuppressionChangesOnlyOrdinaryArm(t *testing.T){
+ state:=map[string]any{"phase":"finish","recoveredGhosts":float64(3),"defenseComplete":true,"completed":false}
+ command:=game.Command{Type:"encounter.activate",Objective:"finish"}
+ ordinary,err:=lastArrayEffects(command,state);if err!=nil{t.Fatal(err)}
+ private,err:=earnedLastArrayFinishBaseline(command,state);if err!=nil{t.Fatal(err)}
+ count:=0
+ for i:=range ordinary {a,b:=ordinary[i],private[i];if a.Family==29 {count++;trigger:=a.State.(TriggerInitialState);trigger.Enabled=false;a.State=trigger};if !reflect.DeepEqual(a,b){t.Fatal("suppression changed other earned finish output",i)}}
+ if count!=1 {t.Fatal(count)}
+}
+
+func TestVisualTriggerFinishPendingAndFailedArmCannotLeakThroughOrdinarySnapshot(t *testing.T){
+ for _,failure:=range []string{"partial","queued-owner-drift"}{t.Run(failure,func(t *testing.T){
+  s,a,writer:=readyVisualTriggerFinish(t);f:=&visualProbeFixture{Baselines:map[string]visualProbeBaseline{}};r:=visualTriggerRequest(s)
+  if _,err:=callVisualTrigger(t,f,r,s,a);err!=nil{t.Fatal(err)}
+  original:=s.selectedCore.MissionAuthority[visualTriggerFinishKey].(TriggerInitialState)
+  assertSnapshot:=func(label string){
+   t.Helper();s.mu.Lock();rows,err:=s.destinationCoreSensorSnapshotLocked(s.serviceToken);s.mu.Unlock();if err!=nil{t.Fatal(label,err)}
+   expected,err:=original.record(false);if err!=nil{t.Fatal(err)};found:=0
+   for _,row:=range rows{if row.RowKind!=SASensorAuthUpdate{continue};parsed,err:=parseSensorInitializationRecords(row.Body);if err!=nil{t.Fatal(err)};for _,record:=range parsed.Records{if record.Key==visualTriggerFinishKey{found++;if record.Bits!=expected.Bits||!reflect.DeepEqual(record.Data,expected.Data){t.Fatal(label,"ordinary snapshot leaked pending true",hex.EncodeToString(record.Data))}}}}
+   if found!=1{t.Fatal(label,"snapshot lacks exact original F29",found)}
+  }
+  writer.hold.Store(true);r.CaseID="failed-arm";r.Action="publish";r.Field="/Enabled";r.Value=json.RawMessage("true")
+  done:=make(chan error,1);go func(){_,err:=callVisualTrigger(t,f,r,s,a);done<-err}()
+  var batch outboundBatch;select{case batch= <-writer.held:case<-time.After(5*time.Second):t.Fatal("arm did not queue")}
+  if s.selectedCore.MissionAuthority[visualTriggerFinishKey]!=original{t.Fatal("prepared arm escaped before whole write")}
+  assertSnapshot("pending")
+  if failure=="partial"{s.conn.(*storyPartialWriteConn).fail=true}else{s.mu.Lock();s.resourceJoinGeneration++;s.mu.Unlock()}
+  if err:=finishStoryBatch(s,batch);err==nil{t.Fatal("write failure/guard drift accepted")}
+  if err:= <-done;err==nil{t.Fatal("host accepted failed arm")}
+  if _,ok:=f.Baselines[r.BaselineID];ok{t.Fatal("uncertain baseline retained")}
+  assertSnapshot("after failure")
+  if len(batch.messages)==0{t.Fatal("empty actual batch")}
+  if err:=s.writeMessages(batch.messages);err==nil{t.Fatal("retired queued arm replayed")}
+  if s.selectedCore.MissionAuthority[visualTriggerFinishKey]!=original{t.Fatal("failed arm changed retained false")}
+ })}
+}
+
+func TestVisualTriggerFinishOnlyBooleanAndOwnedUnchangedPrefix(t *testing.T){
+ s,a,_:=readyVisualTriggerFinish(t);f:=&visualProbeFixture{Baselines:map[string]visualProbeBaseline{}};r:=visualTriggerRequest(s)
+ if _,err:=callVisualTrigger(t,f,r,s,a);err!=nil{t.Fatal(err)}
+ b:=f.Baselines[r.BaselineID];current,err:=visualTriggerFinishCurrent(s.selectedCore,b.Key);if err!=nil{t.Fatal(err)}
+ r.Action="publish";r.Field="/Enabled"
+ for _,raw:=range []string{"null","1",`"true"`,"{}"}{r.Value=json.RawMessage(raw);if _,err:=visualTriggerFinishCommand(r,b,current);err==nil{t.Fatal("invalid value accepted",raw)}}
+ r.Value=json.RawMessage("true");r.Field="/ActivationTick";if _,err:=visualTriggerFinishCommand(r,b,current);err==nil{t.Fatal("arbitrary tick setter accepted")}
+ r.Field="/Enabled";current.Team++;if _,err:=visualTriggerFinishCommand(r,b,current);err==nil{t.Fatal("changed owned team accepted")};current.Team--
+ current.Trigger.ActivationTick++;if _,err:=visualTriggerFinishCommand(r,b,current);err==nil{t.Fatal("uncaptured trigger drift accepted")}
+}

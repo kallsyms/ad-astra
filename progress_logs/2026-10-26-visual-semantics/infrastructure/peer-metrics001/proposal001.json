@@ -1,0 +1,104 @@
+{
+  "id": "peer-native-metric-name-contract001",
+  "status": "proposed-source-only-protocol-metrics",
+  "source_ids": [
+    "sym_f3ea32045cdbd6b8f6d5b976",
+    "sym_46754bf27f15756c56728b0a"
+  ],
+  "frozen_source_rows": [
+    {
+      "id": "sym_f3ea32045cdbd6b8f6d5b976",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "internal/worldwire/probe.go",
+        "line": 112,
+        "column": 2,
+        "end_line": 112
+      },
+      "package": "worldwire",
+      "owner": "PlayerSet",
+      "name": "DifficultyDeltaCode",
+      "type": "uint32",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_46754bf27f15756c56728b0a",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "internal/worldwire/connection.go",
+        "line": 168,
+        "column": 2,
+        "end_line": 168
+      },
+      "package": "worldwire",
+      "owner": "ExtendedPeerState",
+      "name": "ScoreCode",
+      "type": "*uint32",
+      "test": false,
+      "status": "unreviewed"
+    }
+  ],
+  "proposed_classification": "nonvisual_transport_trace_codec_or_metrics",
+  "owner_mappings": [
+    {
+      "pointer": "presentation/inventory.json#/fields/213",
+      "source_id": "sym_f3ea32045cdbd6b8f6d5b976",
+      "symbol": "PlayerSet.DifficultyDeltaCode",
+      "scope": "Raw quantization code for exactly the native least-qualified-player difficulty-delta channel. Native string qualifies the name; float units, computed policy and any HUD/gameplay effect are not established."
+    },
+    {
+      "pointer": "presentation/inventory.json#/fields/594",
+      "source_id": "sym_46754bf27f15756c56728b0a",
+      "symbol": "ExtendedPeerState.ScoreCode",
+      "scope": "Optional raw quantization code for exactly the native mm-session-score channel preceding shared PeerState. No HUD points, rank, activity score, user-visible control or units are asserted."
+    }
+  ],
+  "current_source_pins": [
+    {
+      "path": "internal/worldwire/probe.go",
+      "bytes": 4829,
+      "sha256": "a4871bf32d26b9ca16945190e99b752ada01785f86e4ce63eef08f7000a32207"
+    },
+    {
+      "path": "internal/worldwire/connection.go",
+      "bytes": 5101,
+      "sha256": "eecc38d42af554fc30cbc731102da052aed335b528576d09bd3f9b3b8710acff"
+    },
+    {
+      "path": "internal/worldwire/control.go",
+      "bytes": 12102,
+      "sha256": "c3ace0fdebddb748c078aecbd5fa32a2c1b363906808319ac2eadee2992d3f89"
+    },
+    {
+      "path": "v2/internal/worldhost/advertisement.go",
+      "bytes": 2508,
+      "sha256": "03022881b241976771c73b3c86140fad6fb3f0506a0f7286dcf0ffba7943da73"
+    }
+  ],
+  "native_contract": {
+    "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/peer-metrics001/native-contract001.json",
+    "bytes": 3607,
+    "sha256": "f3cf3bb9216cbde22f6c8ad4a09692099e33113853c0605889898c5351f14f35"
+  },
+  "independent_prior_provenance": {
+    "path": "progress_logs/2026-09-26-peer-transport-generation.md",
+    "section": "Native evidence, Player-set serializer008a9f08/body008a9f18 quantizer label",
+    "scope": "Independent original naming rationale for DifficultyDeltaCode. The current audit rechecks exact native code+string for both metrics, not mere old source comments."
+  },
+  "current_codec_bindings": [
+    "PlayerSet.WriteTo writes three11-bit biased scalars followed by exact19-bit DifficultyDeltaCode; peer reader in control.go reads the same raw19-bit code.",
+    "ExtendedPeerState.WriteTo writes the optional13-bit first field, then optional20-bit ScoreCode, then sharedPeerState; join-request reader in control.go preserves that raw code.",
+    "Worldhost advertisement validates the19-bit width. These current functions do not convert the codes to user-facing numbers or supply a displayed game-score/difficulty recipient."
+  ],
+  "limits": [
+    "Qualified names remain unchanged: independent native strings support them, unlike unsupported Ready/Totals labels.",
+    "No float-unit, rounding/curve, matchmaking selection policy, HUD score, combat difficulty, raw-domain matrix or native-visible acceptance.",
+    "The exact source-only scope closes protocol metric names, not an asserted absence of possible downstream effects.",
+    "No production/code/test/owner/ledger/master edit or runtime occurred. Existing case/source IDs and raw code widths stay held."
+  ],
+  "new_visual_experiments": 0,
+  "source_universe_expansion": false
+}

@@ -1,0 +1,299 @@
+{
+  "files": {
+    "run_moon_capture_batch.py": "2d402e85115c6949f274531acb6651b5f40fc7d296193894bfc14a1787998fef",
+    "read_moon_capture.py": "880bc5b34ac94f20fd8d9411608e9a4a59e3ea456663381f827e72d63b62930d",
+    "preflight_moon_capture_reader.py": "09982eae84d0d6a1f8d90d60633887c0f95704ffe7be91d96fcf96caac46a764",
+    "preflight_moon_capture_batch.py": "a260c1620185a1071b65f436fe4060c0dba33853243654a29b7cd614726bca89"
+  },
+  "cases": [
+    {
+      "case": "success",
+      "kind": "success",
+      "requests": [
+        "CAPTURE001-A-capture",
+        "CAPTURE001-N-newer-same-false",
+        "CAPTURE001-B-equal-true",
+        "CAPTURE001-C-newer-true",
+        "CAPTURE001-D-equal-false",
+        "CAPTURE001-E-newer-false"
+      ],
+      "samples": 63,
+      "screenshots": 6,
+      "elapsed": 13.28,
+      "final_reset": 6,
+      "final_held": false
+    },
+    {
+      "case": "wrong_receipt_session",
+      "kind": "refusal",
+      "error": "typed receipt does not match the qualified admission",
+      "requests": [
+        "CAPTURE001-A-capture"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 3,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 0.1
+    },
+    {
+      "case": "wrong_binary",
+      "kind": "refusal",
+      "error": "publication refused/uncertain or binary changed",
+      "requests": [
+        "CAPTURE001-A-capture"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 3,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 0.1
+    },
+    {
+      "case": "uncertain_writer",
+      "kind": "refusal",
+      "error": "publication refused/uncertain or binary changed",
+      "requests": [
+        "CAPTURE001-A-capture",
+        "CAPTURE001-N-newer-same-false"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 0.7799999999999999
+    },
+    {
+      "case": "contact_loss",
+      "kind": "refusal",
+      "error": "capture no longer has the same one eligible contact",
+      "requests": [
+        "CAPTURE001-A-capture",
+        "CAPTURE001-N-newer-same-false",
+        "CAPTURE001-B-equal-true"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": true,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 2.16
+    },
+    {
+      "case": "elapsed_bound",
+      "kind": "refusal",
+      "error": "capture exceeded the bounded native elapsed interval",
+      "requests": [
+        "CAPTURE001-A-capture",
+        "CAPTURE001-N-newer-same-false"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 0.7799999999999999
+    },
+    {
+      "case": "owner_change",
+      "kind": "refusal",
+      "error": "wrong capture receiver class/definition/full owner",
+      "requests": [
+        "CAPTURE001-A-capture",
+        "CAPTURE001-N-newer-same-false"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 0.7799999999999999
+    },
+    {
+      "case": "pose_change",
+      "kind": "refusal",
+      "error": "owned fixed player pose/view changed",
+      "requests": [
+        "CAPTURE001-A-capture",
+        "CAPTURE001-N-newer-same-false"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 0.7799999999999999
+    },
+    {
+      "case": "scene_change",
+      "kind": "refusal",
+      "error": "owned Moon scene changed",
+      "requests": [
+        "CAPTURE001-A-capture",
+        "CAPTURE001-N-newer-same-false"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 0.7799999999999999
+    },
+    {
+      "case": "process_change",
+      "kind": "refusal",
+      "error": "owned process lifetime changed",
+      "requests": [
+        "CAPTURE001-A-capture",
+        "CAPTURE001-N-newer-same-false"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 0.7799999999999999
+    },
+    {
+      "case": "recorder_stops",
+      "kind": "refusal",
+      "error": "owned continuous original recorder is not active",
+      "requests": [
+        "CAPTURE001-A-capture",
+        "CAPTURE001-N-newer-same-false"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 0.7799999999999999
+    },
+    {
+      "case": "newer_control_resets",
+      "kind": "refusal",
+      "error": "same-false newer control unexpectedly reset elapsed progress",
+      "requests": [
+        "CAPTURE001-A-capture",
+        "CAPTURE001-N-newer-same-false"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 2.06
+    },
+    {
+      "case": "frozen_clock",
+      "kind": "refusal",
+      "error": "sensitive ordinary progress did not advance",
+      "requests": [
+        "CAPTURE001-A-capture"
+      ],
+      "final_authority": {
+        "Revision": 1,
+        "ResetRevision": 3,
+        "HoldReset": false,
+        "Unknown0C": 0,
+        "Filter": {
+          "Key": 622926557,
+          "Variant": 33,
+          "Index": 222
+        }
+      },
+      "elapsed": 0.6799999999999999
+    },
+    {
+      "case": "wrong_container",
+      "kind": "recorder_refusal",
+      "error": "owned continuous original recorder is not active"
+    },
+    {
+      "case": "wrong_pid_command",
+      "kind": "recorder_refusal",
+      "error": "owned continuous original recorder is not active"
+    },
+    {
+      "case": "empty_video",
+      "kind": "recorder_refusal",
+      "error": "owned continuous original recorder is not active"
+    },
+    {
+      "case": "other_directory",
+      "kind": "recorder_refusal",
+      "error": "owned continuous original recorder is not active"
+    }
+  ],
+  "checks": "All six actual file-request/receipt/phase paths run offline, with the complete source/contact/rate/elapsed reader. Timed success restores only authored Boolean with monotonic revision; twelve phase/writer/ownership/progress failures and four recorder failures stop without automatic further requests or restoration.",
+  "limits": "Synthetic read-only memory, server receipts, time and screenshots. No native/visual result. Actual PID/PINE/recording process and readable oracle remain live launch qualifications."
+}

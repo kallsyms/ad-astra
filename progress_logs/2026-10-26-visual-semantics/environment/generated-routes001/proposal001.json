@@ -1,0 +1,154 @@
+{
+  "proposal_id": "generated-request-routes-source001",
+  "date": "2026-10-31",
+  "status": "actual_producer_and_native_shape_complete; root_source_scope_review_requested",
+  "scope": "Two generated-request discriminants as supporting operation selectors; no visual acceptance or endpoint reuse.",
+  "source_rows": [
+    {
+      "source_id": "sym_0d579c4165adbf0c6716be5b",
+      "symbol": "GeneratedTokenSummary",
+      "location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 12,
+        "column": 2,
+        "end_line": 12
+      },
+      "value_hex": "00cd",
+      "native_completion_schema": "80801827",
+      "proposed_role": "supporting-operation-selector",
+      "existing_semantic_case_id": "environment::ENV.FIELD.GeneratedSummaryState.UnlockFlags",
+      "existing_semantic_case_status_retained": "not-run"
+    },
+    {
+      "source_id": "sym_4cacb40bca922f0ed5e4b033",
+      "symbol": "GeneratedTokenProfileGate",
+      "location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 14,
+        "column": 2,
+        "end_line": 14
+      },
+      "value_hex": "01f7",
+      "native_completion_schema": "80801825",
+      "proposed_role": "supporting-operation-selector",
+      "existing_semantic_case_id": "environment::ENV.FIELD.GeneratedSummaryState.UnlockFlags",
+      "existing_semantic_case_status_retained": "not-run"
+    }
+  ],
+  "actual_execution": {
+    "entrypoint": "Session.handleGenerated",
+    "requests": [
+      "00cd",
+      "01f7",
+      "00cd",
+      "01f7"
+    ],
+    "request_form": "Two-byte discriminator-only requests; no retail request body or native request encoder is qualified.",
+    "fixture": "Fresh scoped account through actual login/store APIs, empty roster, no selected character, ordinary main stream and no Guardian/create flow.",
+    "result": "Four single-message generated completions preserve request token, response kind0b, status200 and request contexts900..903; no character is created. Missing discriminator is refused without output.",
+    "focused_tests": [
+      "--- PASS: TestGeneratedRepliesWithoutCaptureWorkingDirectory (0.02s)",
+      "--- PASS: TestVisualGeneratedRoutesWitness001 (0.02s)"
+    ],
+    "remote_source": "/tmp/d1-general-vault-take001/combined-private-source004",
+    "remote_root": "/tmp/d1-generated-routes-witness001",
+    "cpu_bound": "GOMAXPROCS=2; go test -p2; job complete"
+  },
+  "native_contract": {
+    "method": "Complete independent descriptor decode of each actual emitted body from the pristine ELF, including counted vectors and zero padding.",
+    "summary": "Token00cd selects native80801827: biased application result plus shared80801941 state;308 body bits and4 zero padding bits.",
+    "profile": "Token01f7 selects native80801825: native80801796 completion header, actual scoped account key, two fixed scalar fields and shared80801941 state;468 body bits and4 zero padding bits.",
+    "sequence": "Only the two Profile outputs consume session sequence, decoding0x123 then0x124; final shifted internal sequence0x1250.",
+    "time": "Each native shared-state server timestamp lies inside its actual producer call bracket.",
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8"
+  },
+  "verified_scope": [
+    "The exact declared token values route the ordinary dispatcher to their distinct typed completion producers.",
+    "Actual response envelopes match their complete installed native schemas.",
+    "Scoped Profile account identity, completion sequence, live shared clock and whole body framing are structurally retained."
+  ],
+  "remaining_obligations": [
+    "GeneratedSummaryState.UnlockFlags remains not-run in its own global-summary native/visible context.",
+    "No individual unlock ID/status, activity availability policy, scalar37 meaning or visible gate is qualified.",
+    "No visual or gameplay consequence of the name ProfileGate is claimed.",
+    "Guardian/create-flow variants and full retail request-body validation were not exercised.",
+    "No equivalence with character history/discovery producers or the seven bubbleReference/WorldLoad native leaves."
+  ],
+  "recommended_integration": "Append only the two exact source-only supporting-operation-selector adjudications after root review. Keep the existing endpoint case and all native visual statuses unchanged. Do not add a root visual acceptance entry.",
+  "source_files": [
+    {
+      "path": "v2/internal/bap/generated.go",
+      "sha256": "f38ab0571d1cb99013085bdb0798b73d9f6d6a1de0b85dc0f5596aff826b63ad"
+    },
+    {
+      "path": "v2/internal/bap/generated_responses.go",
+      "sha256": "a0c1912f68d0eef36c88e2d407f2f182c5187199b12ce2f5a147e09418b158f6"
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "sha256": "4e7dad3142e2fc1bab23d0510c8957c0c1f3d31b6457f09d6ac8f0284694180b"
+    },
+    {
+      "path": "v2/internal/bap/guardian.go",
+      "sha256": "eca27cab64d1c1c88a018fc5a009f2b0a2b34b5217c8af1df0cfc17ffa9c6bdb"
+    },
+    {
+      "path": "internal/bapwire/generated_profile.go",
+      "sha256": "7a979b4faea770a7b4823aa69802d2f48380900bf4f6fc4ac8ac8925a453e3b0"
+    },
+    {
+      "path": "v2/internal/bap/generated_responses_test.go",
+      "sha256": "4642986fcc3d38adca91a48c427eda436d89b3c9e9c14fb079d1228b773f9d8e"
+    },
+    {
+      "path": "go.mod",
+      "sha256": "2df60de3dadefac2c91812ae0fe37e63fcce1f30748bd2deef61134cc18d6e7b"
+    },
+    {
+      "path": "go.sum",
+      "sha256": "4bc38a42eaa95319e1ef2bb337a2361768b50bd71d882be5cafe17c910aede69"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/generated-routes001/preparation001.json",
+      "sha256": "b15f57c4ea0bf7f1c96a310a618bb8c49e6264937c1acb8b692f7ba451e13eb5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/generated-routes001/execution001.json",
+      "sha256": "f94a976890053f08130f6ea5ccf8261a9065d9a61431ad14ecbf08d2f9a25d1b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/generated-routes001/actual-output001.json",
+      "sha256": "4713ddadbe904bd77c5a0dbd60f32c1390b78e15d16c88c60a99a0967da03c5c"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/generated-routes001/native-decoded001.json",
+      "sha256": "1d9c8e76c1549d404c00dd5d4ba1bcc43d5863ce5848da43af8c640113d4dc7c"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/generated_routes_witness001_test.go.txt",
+      "sha256": "73209a8b7beff69e3d665ded243f19e67dbe1eb3808800d6cfcdab11c97b74a8"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/decode_generated_routes001.py",
+      "sha256": "eb18173304eb8ea03dada419a0ecc5d0da08a70a171e74812e5ff1bb5a276fb8"
+    },
+    {
+      "path": "tools/offline_schema_record.py",
+      "sha256": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb"
+    },
+    {
+      "path": "tools/decode_bap_schema_bits.py",
+      "sha256": "b8f5bc2a7f3701f8cc2cde7ce2a2172d552c30e09ba7ecc2a273e435c48cf3ad"
+    },
+    {
+      "path": "tools/resolve_bap7b_descriptors.py",
+      "sha256": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5"
+    },
+    {
+      "path": "tools/verify_bubble_roundtrip.py",
+      "sha256": "c046abe6400ed70354035ea16a1515924fe68e270a7693d1b01c98bbcfcf13c1"
+    }
+  ]
+}

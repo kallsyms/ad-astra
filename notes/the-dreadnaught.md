@@ -276,3 +276,44 @@ menu gaps. Neither establishes first availability or a safe callback. The native
 beacon exchange owns its action delays; no simultaneous advice or fitted delay
 is introduced. Existing F11 choice16 remains eligible while requesting inactive
 State; all three-node progression and accepted music masks are preserved.
+
+## Core observer recovery (October23 offline solvability supplement)
+
+Observation replacement can remove the current core live witness after an
+earned scan while the same native F4 allocation subsequently reports bound-dead.
+The old policy admitted that getter without credit but published Enabled-only
+restoration at the unchanged generation, leaving no supported ordinary core
+checkpoint recovery: Cores72 is unrestricted; the Darkness Zone begins at the
+earned Hull beacon/Goliath encounter. The regression against the old script and
+adapter fails because its actual selected-writer F4 generation does not advance.
+
+The mission retains a separate prior-live generation as replacement permission
+only. It never corroborates destruction. A current admitted, scanned, unearned
+same-life bound-dead getter lacking the current observation's live witness emits
+one existing core-state request. Projection binds to that getter's stable source
+command and independently checks the latest accepted getter, enabled published
+F4 lifetime, owned Cores admission and current player readiness before requesting
+one Restart. Earned cores and sibling authority remain intact. A replacement
+still requires a fresh current live observation before a later death can count;
+stale, foreign, unbound, never-live and healthy observations cannot authorize it.
+Only the three primary core bindings opt into authenticated object-source
+identity. Their event receipts include the committed producer character, and
+requests retain its character and join as exact hex strings. Join counters and
+object sequences can collide across participants. Source handoff invalidates
+only transient per-source observations; another receiver keeps ordinary state
+projection and cannot block the owning source with its own readiness or borrow
+its Restart. Uncommitted decoded packets cannot supply these identities.
+
+Temporary readiness holds retain the outbox; partial writes retry their original
+immutable allocation. Crossing cancels obsolete delivery without inventing a
+successful receipt and preserves newer constructors. Backtracking clears the
+source request and current death witness while retaining noncrediting prior-life
+permission, allowing a newly admitted getter to repair the same retained dead
+allocation on return. A cancelled old command cannot adopt the new request.
+Ordinary unrestricted personal respawn preserves its current live witness and
+does not require a restart. The focused encoded-ingress/whole-writer controls
+cover these boundaries in
+`v2/internal/bap/the_dreadnaught_core_recovery_test.go`; script controls are in
+`v2/internal/game/mission_solvability_dreadnaught_test.go`. These prove offline
+admission, recovery publication and credit rules, not new native core allocation,
+client destruction, route feasibility or an RPCS3 playthrough.

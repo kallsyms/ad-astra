@@ -1,0 +1,267 @@
+{
+  "scope": "actual original full S05/receipt/native descriptors; received/task execution and visible effect remain separate",
+  "input_sha256": "cb32d0aa4636dfbff3e602e541c9e8949bd467c5f50a958472a6c0b048b9d672",
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "writes": [
+    {
+      "action": "setup",
+      "sequence": 1139,
+      "complete_original_S05_body_hex": "0000000239a841207c80a001400000289c08e4ee2807fff23000080000001ea0f20050024a10481f2038006000000b3600000005340000000000108240f91cc02180000000814786c0e021000000000052830000040e00",
+      "all_framed_records": [
+        {
+          "key": "420903e4",
+          "variant": 1,
+          "index": 5,
+          "bits": 162,
+          "sha256": "c094cb085f33603b4fff5a475b481a1d26d52a7f367b49a00b754d0dfc85add4",
+          "payload_hex": "702393b8a01fffc8c000200000007a83c801400900",
+          "payload_sha256": "9c8c20901cbc43ea10b7a2617665441e602b32df83dd3774ae292fe20aad5aa9"
+        },
+        {
+          "key": "420903e4",
+          "variant": 2,
+          "index": 6,
+          "bits": 179,
+          "sha256": "e71d93736685c9bcb186dba564edb777395a499a1a26a05da14ef9d4b9a52fe4",
+          "payload_hex": "600000005340000000000108240f91cc02180000000800",
+          "payload_sha256": "d33b1ffba286e5d7c51e70e686558017501c5b21406c65910b2f59dd93f46560"
+        },
+        {
+          "key": "4786c0e0",
+          "variant": 15,
+          "index": 0,
+          "bits": 41,
+          "sha256": "450abf3a5ea00b6fd2559bdab0e22d512ecc59f7046ab19512a8c57aeca18ed7",
+          "payload_hex": "418000020700",
+          "payload_sha256": "b8951c8328dc8ced95497e2f782489f3c124a088ab9bdf35407b366784e4e026"
+        }
+      ],
+      "complete_actor": {
+        "authority_reset": false,
+        "authority_present": true,
+        "authority": {
+          "generation": 1,
+          "unknown_04": 0,
+          "unknown_05": 0,
+          "enabled": true,
+          "route": {
+            "unknown_00": 0,
+            "unknown_04": 0,
+            "unknown_05": 0,
+            "unknown_08": [],
+            "reference": {
+              "key": "420903e4",
+              "family": 56,
+              "index": 67
+            },
+            "operation": 0,
+            "arguments": []
+          }
+        },
+        "sensed_present": false
+      },
+      "native_command_bodies": [],
+      "actor_extent_bits": 179,
+      "padding_bits": 5,
+      "scoreboard_companion_framing_only": true,
+      "frame": 463,
+      "connection": 1,
+      "request_sha256": "e70bf314e1052352e99751ab7d34629f31b14e989577801755db1cd9afbe5a35",
+      "original_payload_sha256": "65ed1448f4bca0b9f96450aedfa776e22cedb7a7ade6b266fbae26a3bc2990fb"
+    },
+    {
+      "action": "publish",
+      "sequence": 1164,
+      "complete_original_S05_body_hex": "00000002462841207c80e0018000005a12680000000000210481f239804300000001100000002003a41fafcd515e0eca6a047277160472771403fff88028f0d81c0420000000000a506000008800",
+      "all_framed_records": [
+        {
+          "key": "420903e4",
+          "variant": 2,
+          "index": 6,
+          "bits": 360,
+          "sha256": "63c47a89d0011683cd05cccb849b4599e64ad8f0dfaa36b95a59ee5a2a56ee29",
+          "payload_hex": "49a00000000000841207c8e6010c0000000440000000800e907ebf3545783b29a811c9dc5811c9dc500fffe200",
+          "payload_sha256": "63c47a89d0011683cd05cccb849b4599e64ad8f0dfaa36b95a59ee5a2a56ee29"
+        },
+        {
+          "key": "4786c0e0",
+          "variant": 15,
+          "index": 0,
+          "bits": 41,
+          "sha256": "de4afd121c74e0f1c92f426025d13adacc8646eb0866c29b52367f5c92007f77",
+          "payload_hex": "418000022000",
+          "payload_sha256": "bb366f1c61829291688e9b67fed147325d0e3aeeccb34c8a80dda142e9f50fa0"
+        }
+      ],
+      "complete_actor": {
+        "authority_reset": false,
+        "authority_present": true,
+        "authority": {
+          "unknown_04": 0,
+          "unknown_05": 0,
+          "enabled": true,
+          "route": {
+            "unknown_00": 0,
+            "unknown_04": 0,
+            "unknown_05": 0,
+            "unknown_08": [],
+            "reference": {
+              "key": "420903e4",
+              "family": 56,
+              "index": 67
+            },
+            "operation": 0,
+            "arguments": []
+          },
+          "commands": {
+            "revision": 1,
+            "starting_cursor": 0,
+            "entries": [
+              {
+                "key_schema": "808008d3",
+                "value_schema": "808007b3",
+                "fields": {
+                  "unknown_00": 132903764,
+                  "unknown_04": 1468248730,
+                  "unknown_08": 2166136261,
+                  "reference": {
+                    "key": "811c9dc5",
+                    "family": -1,
+                    "index": -1
+                  },
+                  "unknown_14": -1,
+                  "unknown_15": 0
+                },
+                "value_code": null
+              }
+            ]
+          }
+        },
+        "sensed_present": false
+      },
+      "native_command_bodies": [
+        {
+          "start_bit": 190,
+          "end_bit": 358,
+          "native_key": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 132903764
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 1468248730
+            },
+            {
+              "offset": "8",
+              "present": true,
+              "value": 2166136261
+            },
+            {
+              "offset": "c",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 2166136261
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "6",
+                  "present": true,
+                  "value": 32767
+                }
+              ]
+            },
+            {
+              "offset": "14",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "15",
+              "present": true,
+              "value": 128
+            }
+          ],
+          "native_value": [],
+          "legacy": {
+            "key_schema": "808008d3",
+            "value_schema": "808007b3",
+            "fields": {
+              "unknown_00": 132903764,
+              "unknown_04": 1468248730,
+              "unknown_08": 2166136261,
+              "reference": {
+                "key": "811c9dc5",
+                "family": -1,
+                "index": -1
+              },
+              "unknown_14": -1,
+              "unknown_15": 0
+            },
+            "value_code": null
+          }
+        }
+      ],
+      "actor_extent_bits": 360,
+      "padding_bits": 0,
+      "scoreboard_companion_framing_only": true,
+      "frame": 470,
+      "connection": 1,
+      "request_sha256": "f0156cd1ffe3b4a114bc57c2bd5ceab9014ca09d39964653c3bb3ee2cae0c71c",
+      "original_payload_sha256": "1b1127e97dcc2e830bd0e2b17d61149008df0485a5d2c598d22edfd68003e1ea"
+    },
+    {
+      "action": "restore",
+      "sequence": 1186,
+      "complete_original_S05_body_hex": "00000002512841207c80e0018000000b5800000024814786c0e021000000000052830000046c00",
+      "all_framed_records": [
+        {
+          "key": "420903e4",
+          "variant": 2,
+          "index": 6,
+          "bits": 45,
+          "sha256": "d3cc027a203e33d91f9815106adf946b36f87b5cfdb0d88aff66f111fd0348a5",
+          "payload_hex": "600000009200",
+          "payload_sha256": "1015e2ad49591f2053927c7de127755d52363d87e0234d7ea2334893a20d0978"
+        },
+        {
+          "key": "4786c0e0",
+          "variant": 15,
+          "index": 0,
+          "bits": 41,
+          "sha256": "5b47677ba70205f716b73bb36beb000cdb878fa52b116a077ec81235e788d2a5",
+          "payload_hex": "418000023600",
+          "payload_sha256": "b516d062c62be932557201ea01d945e447b880285b5f0c5e5630ba064acd5b7b"
+        }
+      ],
+      "complete_actor": {
+        "authority_reset": false,
+        "authority_present": true,
+        "authority": {
+          "generation": 2,
+          "unknown_04": 0,
+          "unknown_05": 0,
+          "enabled": false
+        },
+        "sensed_present": false
+      },
+      "native_command_bodies": [],
+      "actor_extent_bits": 45,
+      "padding_bits": 3,
+      "scoreboard_companion_framing_only": true,
+      "frame": 484,
+      "connection": 1,
+      "request_sha256": "d70316340030c4d73b110a4653484873b73befaf1c32859f6ba0f1553e1d249b",
+      "original_payload_sha256": "cbfb8c0f7bf0ef752ba790429175c7d0f20f3895170d4e4e62efef62648f0c45"
+    }
+  ]
+}

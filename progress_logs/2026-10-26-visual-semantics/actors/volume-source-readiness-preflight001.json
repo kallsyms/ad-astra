@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "case": "distinct-second-triplet-and-signed-bank",
+      "outcome": "qualified"
+    },
+    {
+      "case": "absent-volume-source",
+      "outcome": "VolumeSourceUnready",
+      "message": "fixed reference has no initialized source"
+    },
+    {
+      "case": "no-physical-instance",
+      "outcome": "VolumeSourceUnready",
+      "message": "volume has no physical instance"
+    },
+    {
+      "case": "no-contact-cache",
+      "outcome": "VolumeSourceUnready",
+      "message": "volume contact cache is not initialized"
+    },
+    {
+      "case": "foreign-F33-source",
+      "outcome": "RuntimeError",
+      "message": "reference context does not own the exact live F33 resource"
+    },
+    {
+      "case": "wrong-controller",
+      "outcome": "RuntimeError",
+      "message": "fixed controller key/schema changed"
+    },
+    {
+      "case": "volume-index-out-of-span",
+      "outcome": "RuntimeError",
+      "message": "fixed reference is outside its source span"
+    }
+  ],
+  "reader_sha256": "d025ed91ad0a91aa648d7a00af7512bdc30ce64f3b0b1b3ba6d6c8052587b5db",
+  "limit": "Synthetic namespace/readiness checks only; no native volume, contact membership, live guard or visible effect acceptance."
+}

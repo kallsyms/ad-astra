@@ -1,0 +1,185 @@
+{
+  "date": "2026-11-02",
+  "status": "Source/caller name correction applied and focused compatibility/compile checks PASS; no native grade",
+  "targets": [
+    {
+      "owner_row": 150,
+      "case_id": "environment::ENV.FIELD.ActivityTimes.GlobalTicks",
+      "source_id": "sym_7e7275b94d94c4b089e68c3c",
+      "old_field": "GlobalTicks",
+      "current_field": "Unknown08",
+      "current_symbol": "ActivityTimes.Unknown08",
+      "legacy_json_name": "GlobalTicks",
+      "native_offset": "08",
+      "producer": "Registry elapsed in125ms units /8Hz"
+    },
+    {
+      "owner_row": 151,
+      "case_id": "environment::ENV.FIELD.ActivityTimes.SelectedTicks",
+      "source_id": "sym_c54bfae7152a97fdedc3f92e",
+      "old_field": "SelectedTicks",
+      "current_field": "Unknown0C",
+      "current_symbol": "ActivityTimes.Unknown0C",
+      "legacy_json_name": "SelectedTicks",
+      "native_offset": "0c",
+      "producer": "Selected-account character-selection elapsed in250ms units /4Hz"
+    },
+    {
+      "owner_row": 152,
+      "case_id": "environment::ENV.FIELD.ActivityTimes.UnixTime",
+      "source_id": "sym_5950de5d5343a73d445b50e4",
+      "old_field": "UnixTime",
+      "current_field": "Unknown10",
+      "current_symbol": "ActivityTimes.Unknown10",
+      "legacy_json_name": "UnixTime",
+      "native_offset": "10",
+      "producer": "uint32 Unix seconds widened unchanged to uint64"
+    }
+  ],
+  "source_changes": "Only the wire ActivityTimes member names and their direct resourceClockDelta caller change. Legacy JSON tags preserveold keys withoutomitempty; WriteTo order/presence/width/bias and Go types are unchanged. Internal sessionResourceClocks producer names and policies remain intact.",
+  "source_comments": "Wire comment distinguishes producer labels from native units. Caller explicitly maps8Hz/4Hz/Unix policy to unresolved+08/+0c/+10. One existing80801755 note paragraph records the same distinction.",
+  "native_mapping": "Pristine80801714 field9/+3b98 nests80801755. Independent optional signed32 fields+08/+0c and unsigned64+10 retain all representation. Native final recipient/units/model registration remain unqualified; optionalTimes038 is not treated as a live type/semantic result.",
+  "compatibility": "The identical one-off helper uses three literal legacy JSON inputs against exact preimage/current package code, including absent pointers, signed32 extrema, uint64 maximum and all nested optional fields. Actual WriteTo bytes and marshaled JSON are byte-exact pre/post. No new mirrored-name tests were added.",
+  "checks": {
+    "serialization": "PASS, byte-identical SHA3d1abfc14c2a796e47577e80ca2a6f8f097a5a673191223c667df5ecf348b101",
+    "existing_codec_tests": "PASS ./internal/bapwire,8top-level/20all passes",
+    "producer_and_tests_compile": "PASS ./v2/internal/bap -run ^$",
+    "staticcheck": "PASS pinned0.8.1 ./internal/bapwire ./v2/internal/bap",
+    "formatting": "gofmt and git diff --check PASS"
+  },
+  "physical_source": "Two isolated2574-input snapshots of qualified pure434b. Exact preimages of both changed files byte-equal434b. Before/after differ only in these two files; every physical input was rehashed after checks, base preserved. Identity492 draft paths excluded. Current affected-file hashes match the testedafter snapshot.",
+  "validation_limit": "Focused two-file change over qualified pure434b only. No full current-tree suite/build or validation of other owners current drafts; no server binary/runtime was produced.",
+  "recommended_source_scope": {
+    "classification": "unknown",
+    "runtime_status": "not-run",
+    "grade": "N",
+    "reason": "Current wire member names explicitly identify unresolved native offsets. The old temporal names describe server producer choices, retained separately and as legacyJSON; they do not assert native clock/UI semantics. This does not establish unusedness, no-visible-effect, correct defaults or an absence of future consumers."
+  },
+  "owner_integration_proposal": "Keep frozen IDs/source IDs/statuses/history; add current_symbol/current_field/legacy_json_name and precise producer mapping only to150\u2013152. If root accepts currentunknown scope, preserve full prior rows and source020 limits. No other scalar/type or internal producer is renamed.",
+  "limits": [
+    "No native pass, visual/cadence/daylight/playtime/UI effect or clock alias transfer from S02/S04/scoreboard/WorldServerTime.",
+    "No field-width/default/policy change, new raw clock injection, bootstrap/read boot, controller/DB/profile/cache operation or runtime lease.",
+    "Frozen case/source IDs and nativeN remain. Original source020/history and pending receiver evidence are preserved.",
+    "Only current native names are neutralized; internalproducer labels keep their verified source roles."
+  ],
+  "new_visual_experiments": 0,
+  "owner_inventory_changed": false,
+  "Go_slot_released": true,
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/activity-times-name101/source-change101.json",
+      "sha256": "39b4ecc555e3594045514766b43758a0fc71b8e2d64f01d0bf5cd14f906628fe",
+      "bytes": 1336
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/activity-times-name101/times101.patch",
+      "sha256": "496668d5a0a575fec7a160b9402812e8ee383f4c3d81c4061874806a30fe22b6",
+      "bytes": 2582
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/activity-times-name101/resource_lifecycle.before101.go.txt",
+      "sha256": "09a3200f2af7354c3b61c03108ed56d542fe9341a357f39ea0b42abc87e9397b",
+      "bytes": 12447
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/activity-times-name101/resource_lifecycle.after101.go.txt",
+      "sha256": "17c08f0eacef5b8c9f4142197710652643f4d717d2d9268366fe1409997b99e1",
+      "bytes": 12578
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/activity-times-name101/activity_resource_state.before101.go.txt",
+      "sha256": "db8c01fa5a3832fca8f7fd0d558931f58662fd8a28e3b1641d50ebb457e99976",
+      "bytes": 16670
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/activity-times-name101/activity_resource_state.after101.go.txt",
+      "sha256": "6d274dffef98c9bc56ec88c8dda80563a7e504b2cb86124db1055ae514ea097a",
+      "bytes": 16911
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/activity-times-name101/serialize101.go.txt",
+      "sha256": "8de4ef720439b20fcbc2f8eeb019a245ad081ecc78361f942377a3fd50990c14",
+      "bytes": 1319
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/activity-times-name101/stage101.py",
+      "sha256": "a660e1ebfed76655f7abec09bd124f40a2b073c6d4f3fe1e3ab76e63832b713a",
+      "bytes": 4365
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/activity-times-name101/run101.py",
+      "sha256": "5497278e3b003fe038b2c3b13a6e1b5231ac01f8b7f5ddd07a7660aba32418bd",
+      "bytes": 3710
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/activity-times-name101/staging101.json",
+      "sha256": "db51f875cc57a5b9924255e992141ac9ffd2c4a05ab597634d4fc9f23b4de75d",
+      "bytes": 725
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/activity-times-name101/validation101.json",
+      "sha256": "cffbfe6b3761a4a8a9c268a2d025d9a998a117dd50f0aac781b9952d8f9e4f63",
+      "bytes": 2798
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/activity-times-name101/serialization101.json",
+      "sha256": "e42de9af9e5c09645cc819f2ec1417d8fa5d690fa4aca93ff9b7987b1034d700",
+      "bytes": 1763
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/activity-times-name101/physical-validation101.json",
+      "sha256": "89793d9fb0ce0c655fa060656e71b8a665429c8bbc16e0ca0d0107b341c317a2",
+      "bytes": 2115
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/activity-times-name101/verify_mapping101.py",
+      "sha256": "cc8c5aa4b93b9295e554a1c0af3bd59dda547aae5d00bbc01138a1cf4654928e",
+      "bytes": 3173
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/activity-times-name101/native-mapping101.json",
+      "sha256": "c139be192441b4d7e01c8d4ba6ed7c50f85d46a318af991000dafcac026bf281",
+      "bytes": 1982
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/activity-times-name101/current-note101.json",
+      "sha256": "addf090e2610ff0cb0300442120e4e660b5469e837c0d7a2f9387e5b6803b19d",
+      "bytes": 398
+    },
+    {
+      "path": "internal/bapwire/resource_lifecycle.go",
+      "sha256": "17c08f0eacef5b8c9f4142197710652643f4d717d2d9268366fe1409997b99e1",
+      "bytes": 12578
+    },
+    {
+      "path": "v2/internal/bap/activity_resource_state.go",
+      "sha256": "6d274dffef98c9bc56ec88c8dda80563a7e504b2cb86124db1055ae514ea097a",
+      "bytes": 16911
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "sha256": "aecd2a2d07adcbac87514cb2108b0ac497a8b8aed8c627944b8f748152a422e1",
+      "bytes": 76215
+    },
+    {
+      "path": "notes/bap-schema-bitstream.md",
+      "sha256": "9cdeffcbda21030e260db7b58042920fe00b6bd645e85b9afbbc27d2af09a8ec",
+      "bytes": 60833
+    },
+    {
+      "path": "tools/offline_schema_record.py",
+      "sha256": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb",
+      "bytes": 3678
+    },
+    {
+      "path": "tools/resolve_bap7b_descriptors.py",
+      "sha256": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5",
+      "bytes": 34771
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/activity-times-source020/source-path020.json",
+      "sha256": "cbec575d0dc4cb1d84f050cbd999b4f5de02d0ffe4eff937771c6674b3cb7f56",
+      "bytes": 17874
+    }
+  ]
+}

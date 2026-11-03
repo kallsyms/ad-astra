@@ -1,0 +1,110 @@
+{
+  "case_id": "identity.subclass-slot.003",
+  "canonical_case": "equipment::eqenum_f2cd9898570c7ae18679",
+  "supporting_case": "equipment::sym_41ea5fcad9374958d6da491a",
+  "status": "Root182 accepted native subclass slot0 selection only",
+  "claim": "Native equipment array slot0 carries the selected subclass item in this Titan Character-menu context.",
+  "fixture": {
+    "character": "titan-light8 / 200000000ef35ec8 / Titan Exo Male",
+    "held_level": 20,
+    "held_light": 335,
+    "held_character_level_xp": 148000,
+    "A": {
+      "name": "Striker",
+      "key": "60000019d42416a9",
+      "raw_kind": "82c6",
+      "grid": 132
+    },
+    "B": {
+      "name": "Defender",
+      "key": "60000019d42416aa",
+      "raw_kind": "82c7",
+      "grid": 133
+    },
+    "preparation": "Fresh independent stopped copy of prior level20/XP148000 fixture. Existing typed UpdateAccountHistory changes precisely account source1212 from1 to3. Its installed public label is Level15. All58 other tables unchanged; full59-table preflight/FK checks passed. No earning/reward claim.",
+    "class_prerequisite": "Derived TitanClass runtime2517 is qualified through native source11 and exact installed class/race row; no service or memory override."
+  },
+  "source_contract": "subclass-slot-eligibility-source003.json",
+  "observations": [
+    {
+      "leg": "A",
+      "image": "run/09-A-striker.png",
+      "selected_frame": 28,
+      "world_frame": 48,
+      "key": "60000019d42416a9",
+      "name": "Striker"
+    },
+    {
+      "leg": "B",
+      "image": "run/15-B-equipped-defender.png",
+      "request_frame": 104,
+      "request_context": 46,
+      "request_payload": "019360000019d42416aa00",
+      "selected_frame": 106,
+      "world_frame": 105,
+      "success_frame": 107,
+      "key": "60000019d42416aa",
+      "name": "Defender"
+    },
+    {
+      "leg": "A2",
+      "image": "run/18-A2-equipped-striker.png",
+      "request_frame": 146,
+      "request_context": 66,
+      "request_payload": "019360000019d42416a900",
+      "selected_frame": 148,
+      "world_frame": 147,
+      "success_frame": 149,
+      "key": "60000019d42416a9",
+      "name": "Striker"
+    }
+  ],
+  "native_paths": {
+    "selected": "80801714 /5[0]/0",
+    "world_key": "808017fd /3/6[0]/0/0",
+    "world_kind": "808017fd /3/6[0]/0/1",
+    "account_prerequisite": "808018c7 /10[1212]/0 wire3, frames14/106/148"
+  },
+  "restoration": {
+    "other_19_slots": "All identical across A/B/A2 in both consumers.",
+    "subclass_arrays": "A/A2 exact decoded arrays.",
+    "world_build_display": "InitialA and A2 decoded root3/4 exact; initialA is full root0..4, later native equip publications are sparse3/4. No whole initial-body equality claim.",
+    "DB": "Talents, selected references and reward progression snapshots A/A2 byte-value exact. Character/items/equipment return to same values except updated_at.",
+    "separate_original_cleanup": "Stopped native client and both owned containers, restored original launcher/DB/profile binding. Their exact hashes and the retained source DB hash are unchanged. Prepared account fact remains only in archived disposable clone."
+  },
+  "menu_lifecycle": "Each actual equip briefly blanked subclass icons/stale hover. Ordinary Circle to Orbit followed by reopening Character produced settled equipped-name/icon observations. No repeated mutation or extra reload hook. A2 also uses this menu lifecycle; pose/UI layout differs across screenshots, no whole-image restoration claim.",
+  "companion_publications": [
+    "World ability-pattern /3/4/0/0/0 and passive-perk /3/9[0..5]/0 also differ with subclass selection, as ordinary projection companions. Their gameplay effects are not tested."
+  ],
+  "evidence": {
+    "root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/trial-001/cases/subclass-slot003",
+    "manifest": "manifest.json",
+    "manifest_sha256": "40cf78540ae27d4c0a51367ec9e156afb34496d923c1959e69f44b949670c2ca",
+    "immutable_file_count": 42,
+    "full_trace": "trace/decrypted_bap.jsonl",
+    "trace_sha256": "7d803318887bbb742269553030085af4c0ee3e161fafffcdeff308c3a964fabf",
+    "trace_bytes": 246482,
+    "native_body_receipt": "run/native-original-resources003.json",
+    "packet_decoder": "source/inspect_equip_trace.py",
+    "schema": "source/schema.json",
+    "closure": "run/closure003.json"
+  },
+  "provenance": {
+    "server_sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+    "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "boot_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "settings": "LLVM PPU and SPU, Vulkan; no diagnostic client memory write or new serving binary."
+  },
+  "limits": [
+    "Slot0 selection only; no subclass combat, ability, passive-perk or0322 switch claim.",
+    "No general level/unlock milestone policy, all subclass assets, class restrictions or API/native eligibility parity claim.",
+    "Prior redRequires15 runs remain preserved prerequisites. Account Level15 readiness on this manually prepared character is a separate fixture fact, not proof of an earned production defect."
+  ],
+  "root_review": "subclass-slot-root-independent-review003.json",
+  "root_review_id": "root-equipment-subclass-slot003",
+  "accepted_case_ids": [
+    "equipment::eqenum_f2cd9898570c7ae18679"
+  ],
+  "prerequisite_policy_limit": "Account-history1212 is a sourced prepared Level15 prerequisite distinct from character level. Its earned milestone policy remains unresolved; no production defect is established."
+}

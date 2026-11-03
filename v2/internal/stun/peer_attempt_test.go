@@ -3,6 +3,7 @@ package stun
 import (
 	"bytes"
 	"encoding/binary"
+	"encoding/hex"
 	"fmt"
 	"net"
 	"testing"
@@ -12,6 +13,28 @@ import (
 	"github.com/kallsyms/ad-astra/internal/worldwire"
 	"github.com/kallsyms/ad-astra/v2/internal/worldhost"
 )
+
+func TestInvalidLaterCloseCannotMutateCurrentPeer(t *testing.T) {
+	// Native-valid reason0 addresses this peer first. A later reason14 is
+	// outside native's enum domain; the entire linked packet must be refused.
+	body, err := hex.DecodeString("c8000c1020304050607080048000c1020304050607080700")
+	if err != nil {
+		t.Fatal(err)
+	}
+	carrier := uint32(123)
+	a := &peerConnectionAttempt{
+		connection:           peerprofile.ConnectionAttempt{Generation: 0x10203040},
+		phase:                peerEstablished,
+		establishmentPending: true,
+		establishmentCarrier: &carrier,
+	}
+	if responses := a.handleControl(body, 0); len(responses) != 0 {
+		t.Fatal("invalid linked packet produced a response")
+	}
+	if a.phase != peerEstablished || !a.establishmentPending || a.establishmentCarrier != &carrier || carrier != 123 {
+		t.Fatal("earlier valid close mutated the peer before later-message validation")
+	}
+}
 
 func TestPeerAttemptUsesCurrentSenderAndDoesNotInventWorldJoin(t *testing.T) {
 	host, err := worldhost.NewIdentity(worldwire.SockAddr{IP: [4]byte{10, 0, 0, 1}, PortLE: 30000})

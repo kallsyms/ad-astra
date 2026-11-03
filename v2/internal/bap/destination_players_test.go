@@ -26,19 +26,19 @@ func TestAmbientPlayerInitializationRetainsObservedStateWithoutRefreshReset(t *t
 		t.Fatal("ambient initialization lost independent sensed defaults")
 	}
 	live := *initial.Authority
-	live.Level = 12.5
+	live.LevelMetric = 12.5
 	live.Core.Unknown08 = true
 	core.Senses = map[StorySensorKey]StorySenseRecord{key: {Sensor: key, PlayerState: &live, Sequence: 6}}
 	core.PlayerSenseOwners = map[StorySensorKey]uint64{key: 77}
 	committed := core.ambientPlayerRecord(key, characters[1], true, true)
-	if committed.Sense != nil || core.Senses[key].Sequence != 6 || committed.Authority.Level != live.Level || committed.Authority.CharacterKey != 77 {
+	if committed.Sense != nil || core.Senses[key].Sequence != 6 || committed.Authority.LevelMetric != live.LevelMetric || committed.Authority.CharacterKey != 77 {
 		t.Fatal("committed snapshot lost retained server observation")
 	}
 	// Ownership comes from admitted ingestion, even when a sensed buffer's
 	// character field is empty. Authority keeps the admitted character.
 	live.CharacterKey = 0
 	refresh := core.ambientPlayerRecord(key, characters[1], false, false)
-	if refresh.Reset || refresh.Sense != nil || refresh.Authority.Level != live.Level || refresh.Authority.CharacterKey != 77 {
+	if refresh.Reset || refresh.Sense != nil || refresh.Authority.LevelMetric != live.LevelMetric || refresh.Authority.CharacterKey != 77 {
 		t.Fatal("refresh reset sensed state or lost live authority")
 	}
 	empty := initialPlayerSensorState(0)
@@ -48,7 +48,7 @@ func TestAmbientPlayerInitializationRetainsObservedStateWithoutRefreshReset(t *t
 	core.Senses[key] = StorySenseRecord{Sensor: key, PlayerState: &stale, Sequence: 9}
 	core.PlayerSenseOwners[key] = 99
 	replaced := core.ambientPlayerRecord(key, 77, true, true)
-	if replaced.Authority.CharacterKey != 77 || replaced.Authority.Level != 0 || replaced.Sense == nil || replaced.Sense.Sequence != 0 {
+	if replaced.Authority.CharacterKey != 77 || replaced.Authority.LevelMetric != 0 || replaced.Sense == nil || replaced.Sense.Sequence != 0 {
 		t.Fatal("empty or stale retained slot overwrote the joining player")
 	}
 	// A retained sensor assignment takes precedence over the initial group
@@ -150,7 +150,7 @@ func TestAmbientPlayerObservationUsesAdmittedOwner(t *testing.T) {
 		t.Fatal("duplicate observation republished ambient player", err)
 	}
 	player := core.ambientPlayerRecord(key, character, false, false)
-	if player.Authority.CharacterKey != character || player.Authority.Level != live.PlayerState.Level || player.Authority.Core != live.PlayerState.Core {
+	if player.Authority.CharacterKey != character || player.Authority.LevelMetric != live.PlayerState.LevelMetric || player.Authority.Core != live.PlayerState.Core {
 		t.Fatal("live values lost or captured identity used as authority")
 	}
 }

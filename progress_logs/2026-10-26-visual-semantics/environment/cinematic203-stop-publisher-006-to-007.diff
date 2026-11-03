@@ -1,0 +1,105 @@
+--- cinematic203-stop-publisher006.go.txt
++++ cinematic203-stop-publisher007.go.txt
+@@ -11,6 +11,7 @@
+ 	"fmt"
+ 	"reflect"
+ 	"slices"
++	"sync/atomic"
+ 	"time"
+ )
+ 
+@@ -18,6 +19,16 @@
+ const environmentHeroReturnBaseline = "ENV-CINE203-006"
+ const environmentHeroReturnCharacter uint64 = 0x200000000ef35ec8
+ const environmentHeroReturnSensor = "cine_123a_end_phase.cine_123a_end._cinematic"
++
++// This case reuses the explicitly isolated local-auth visual-trial setup.
++// Platform authentication is not under test. The entry path additionally
++// verifies the sole persisted account and selected character, without changing
++// production authentication behavior or accepting an unknown identity mode.
++func environmentHeroReturnLocalServer(session *Session) bool {
++	return session != nil && session.server != nil && !session.server.RequireAuthentication &&
++		session.authenticatedAccountID == "" && len(session.server.LocalAccountBindings) == 0 &&
++		connectionHost(session.remote) == "172.30.234.20"
++}
+ 
+ type environmentHeroReturnStage uint8
+ 
+@@ -30,18 +41,24 @@
+ 	environmentHeroReturnBlocked
+ )
+ 
+-// Only Session.mu-owned data is read here, including at the actual writer.
++// The writer reads Session-owned data and the registry's read-locked role list.
+ // Activity movie feedback is checked separately while the caller holds its mu.
+ func environmentHeroReturnScope(session *Session, core *selectedAccountCore) error {
+-	if session == nil || core == nil || session.closed.Load() || session.selectedCore != core ||
++	if !environmentHeroReturnLocalServer(session) || core == nil || session.closed.Load() || session.selectedCore != core ||
+ 		!session.selectedCoreOwned || !core.Published || !core.ClientSceneInitialized || core.PeerWithdrawn ||
+-		session.authenticatedAccountID != "local-account" ||
+ 		core.Role != SelectedAccountPrimaryStream || session.resourceJoinRole != SelectedAccountPrimaryStream ||
+ 		session.resourceJoinGeneration == 0 || core.Catalog != heroReturnCatalog || core.Selection != heroReturnSelection ||
+ 		core.Join.Identity.AccountKey != 0x4000000007bad13f || core.Join.Identity.CharacterKey != environmentHeroReturnCharacter || session.resourceJoin == nil ||
+ 		session.resourceJoin.Identity != core.Join.Identity || session.resourceJoin.ServiceToken != core.Join.ServiceToken ||
+ 		binary.BigEndian.Uint64(session.serviceToken[:]) != core.Join.ServiceToken {
+-		return fmt.Errorf("Hero's Return requires its exact authenticated primary owner/join")
++		return fmt.Errorf("Hero's Return requires its pinned isolated-local primary owner/join")
++	}
++	if session.server.Registry == nil {
++		return fmt.Errorf("Hero's Return lacks its isolated registry")
++	}
++	main := session.server.Registry.sessionsForRole("main")
++	if len(main) != 1 || !environmentHeroReturnLocalServer(main[0]) {
++		return fmt.Errorf("Hero's Return requires the one owned row3 client")
+ 	}
+ 	wire := session.restorationWire()
+ 	if wire.current == nil || wire.current.Index != heroReturnSlice || wire.current.Ordinal != heroReturnSlice ||
+@@ -103,18 +120,23 @@
+ 	Baseline visualProbeBaseline
+ 	Identity SelectedAccountJoinIdentity
+ 	Token    uint64
++	Server   *Server
+ 	Goal     WorldLoadReference
+ 	Before   CinematicSensorState
+ 	After    CinematicSensorState
+ 	LifeJSON []byte
+ 	Timer    missionSensorState
+ 	Deadline int64
++	Permit   *atomic.Bool
+ }
+ 
+ func (guard environmentHeroReturnGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+ 	baseline := guard.Baseline
++	if guard.Permit == nil || !guard.Permit.Load() {
++		return errStoryPublicationScope
++	}
+ 	if session == nil || core == nil || time.Now().UnixMilli() >= guard.Deadline || session != baseline.Session || core != baseline.Core ||
+-		session.activity != baseline.Activity || session.resourceJoinGeneration != baseline.Generation ||
++		session.server != guard.Server || session.activity != baseline.Activity || session.resourceJoinGeneration != baseline.Generation ||
+ 		core.PhaseScenes.occurrence != baseline.Occurrence || core.Join.Identity != guard.Identity || core.Join.ServiceToken != guard.Token {
+ 		return errStoryPublicationScope
+ 	}
+@@ -232,9 +254,11 @@
+ 		session.mu.Unlock()
+ 		return nil, err
+ 	}
+-	guard := environmentHeroReturnGuard{Baseline: baseline, Identity: core.Join.Identity, Token: core.Join.ServiceToken,
++	permit := &atomic.Bool{}
++	permit.Store(true)
++	guard := environmentHeroReturnGuard{Baseline: baseline, Identity: core.Join.Identity, Token: core.Join.ServiceToken, Server: session.server,
+ 		Goal: core.Load.Goal, Before: environmentHeroReturnClone(before), After: environmentHeroReturnClone(after),
+-		LifeJSON: life, Timer: core.MissionAuthority[core.activityTimerSensorKey()], Deadline: request.DeadlineUnixMilli}
++		LifeJSON: life, Timer: core.MissionAuthority[core.activityTimerSensorKey()], Deadline: request.DeadlineUnixMilli, Permit: permit}
+ 	contextRecord := map[string]any{"session_id": session.id, "character": fmt.Sprintf("%016x", core.Join.Identity.CharacterKey),
+ 		"current": baseline.Current, "epoch": baseline.Epoch, "generation": baseline.Generation,
+ 		"before": before, "requested": after, "last_started_serial": *activity.cinematic.feedback.LastSerial,
+@@ -247,6 +271,9 @@
+ 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+ 	defer cancel()
+ 	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, []storySensorCommand{command}); err != nil {
++		// Revoke before releasing activity.mu. A retained ordinary delivery plan
++		// and a queued writer both keep this exact atomic permit.
++		permit.Store(false)
+ 		fixture.HeroReturnStage = environmentHeroReturnBlocked
+ 		return contextRecord, err
+ 	}

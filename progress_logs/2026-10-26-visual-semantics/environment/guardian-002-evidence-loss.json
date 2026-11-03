@@ -1,0 +1,67 @@
+{
+  "observed_utc": "2026-10-27T02:55:06.921227+00:00",
+  "trial": "guardian-002",
+  "lost_path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/guardian-002/server/traces/decrypted_bap.jsonl",
+  "observed_size": 0,
+  "cause": "Cross-device Path.rename of final request raised EXDEV; following unchecked shell command launched unchanged guardian-002 start script. Server startup truncates trace. No new native login followed; pair stopped immediately.",
+  "owned_restarted_client_pid": 61502,
+  "surviving_artifacts": [
+    {
+      "path": "trial-binding.json",
+      "size": 1579,
+      "sha256": "8c40472451631f12f2889deb091f918edfddedc2db8c65e1f9dd4a374e289153"
+    },
+    {
+      "path": "probe-receipts.jsonl",
+      "size": 72633,
+      "sha256": "6c51823cbe6fb210efff6040c2ba2b11f9064bfed78aaefe8d772bbdc91e9f7f"
+    },
+    {
+      "path": "server/lifecycle-wire-observations.json",
+      "size": 7677,
+      "sha256": "06ba1679f3aa683ee19408bc21802fade0898038c2d54fbb6a69b6702a6a49e4"
+    },
+    {
+      "path": "lifetime-ready1-results.json",
+      "size": 25883,
+      "sha256": "c39fce263b77434a9f9539450e0709887ccfab2af20080e4f3de3e95f6d10b07"
+    },
+    {
+      "path": "lifetime-enum-results.json",
+      "size": 85421,
+      "sha256": "99d13cd61728c12de8034fd9f56c5b136a10ec2c9df3d96247debe61e9cda8f5"
+    },
+    {
+      "path": "clips/clip-timing-and-hashes.json",
+      "size": 951,
+      "sha256": "4d8931ce3904975ff17f41b67b83cea2af25ee2c633a96e0f14e1a2ff7cbe5d0"
+    },
+    {
+      "path": "clips/character-selection-intro.mp4",
+      "size": 44451948,
+      "sha256": "c2583494d3d8c121acd2649e2b36f694bfbf109df37ed0dd3e4ddbce5d013057"
+    },
+    {
+      "path": "clips/prologue-end-and-admission.mp4",
+      "size": 58012253,
+      "sha256": "4b7a31b58e4cd45ecb12da6e155fd81ba95290e26135237a283f692adb93e33b"
+    },
+    {
+      "path": "clips/guardian-authored-return.mp4",
+      "size": 40583933,
+      "sha256": "5e3d77bd21b43f3dfc20533729b933474a20cd2b1a6cae2bac80035917acc673"
+    }
+  ],
+  "additional_survivors": "Original screenshots, camera/actor observations, control drivers and original DB snapshots remain. Runtime native log and client-stdout are not assumed preserved after stale boot.",
+  "affected_claims": [
+    "All Guardian-002 phase publication-to-native/wire joins lack the original raw trace and remain unverified",
+    "Natural cinematic feedback extract survives only as derived evidence; no missing raw bytes are reconstructed",
+    "Phase8 terminal effect remains an observed diagnostic, without root semantic acceptance",
+    "No-impact contrasts will not be repeated solely for coverage"
+  ],
+  "unaffected": [
+    "Earlier Tower clock/camera/boundary immutable traces and root reviews",
+    "Guardian-003 preboot SQLite backup and binding"
+  ],
+  "remediation": "Separate checked prepare/verify/start steps; start script refuses existing trace path. Preserve immutable closed raw trace before any later restart."
+}

@@ -1,0 +1,62 @@
+{
+  "historical_schema_file": "/home/nickgregory/d1-saber-endpoint0-restoration-20261010-sol/source/internal/bapwire/schema.json",
+  "historical_schema_sha256": "17f2f3700afb00fff02a107d661b12aff858a8c36f7ef8ac703a9e42ad976995",
+  "f22_schema_subtree_identical": true,
+  "current_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "native_spans_identical": [
+    {
+      "start": "00c8ad34",
+      "end_exclusive": "00c8ae78",
+      "sha256": "85b4030b432594827855ebdc4b02b080cee5c0e2591ebc79a9a6a1598cbd3ca0",
+      "meaning": "F22 authority offsets140/144 select motion setter005bca7c; positive newer revision required."
+    },
+    {
+      "start": "005bca7c",
+      "end_exclusive": "005bcb24",
+      "sha256": "3ba9e56205dbb49bdb0632408d91c3e6e5590f7cc8d57d2b68d47f0e5e441eac",
+      "meaning": "Motion setter invokes005ba408, publishes group motion, retains revision at physical+3f0."
+    },
+    {
+      "start": "005ba408",
+      "end_exclusive": "005ba710",
+      "sha256": "51d02d2d2437ce5a21076030b903bb49a301eb62e4ca0404bc9c06ec1d0b1aad",
+      "meaning": "Clamp target to0..1 at physical+198; immediate additionally copies physical+190 and valid clip cursor."
+    },
+    {
+      "start": "005bb07c",
+      "end_exclusive": "005bb578",
+      "sha256": "5a39a37d0aebbc813b5329176844f2f329223050bd88b3b8ca579db50db0c935",
+      "meaning": "Interpolate motion current toward target using definition+230 profile; update bound named clip cursor from current."
+    },
+    {
+      "start": "005baaf0",
+      "end_exclusive": "005badac",
+      "sha256": "7f9336037b97567d025431cb1e4fc102f255bfd41451e32f1f1fb4d8abb109a7",
+      "meaning": "Normalized current-to-target interpolation uses profile+10 duration; no autonomous target reversal."
+    },
+    {
+      "start": "005e4608",
+      "end_exclusive": "005e4660",
+      "sha256": "54b7c4586e3ee32168ac1442bdcf47fa54b77cedd3749d52fbd74cb149327157",
+      "meaning": "Named binding valid when three fields+c,+14,+18 are nonempty; constructor resets them."
+    },
+    {
+      "start": "005e4840",
+      "end_exclusive": "005e4864",
+      "sha256": "08402b699613cb192fb0c1d8cf7e0e2888f72901e80ab9ad1e2ee0fc21670d34",
+      "meaning": "Clamp named clip cursor to0..1."
+    },
+    {
+      "start": "005e4868",
+      "end_exclusive": "005e4a84",
+      "sha256": "30c1b509b3bbc5e1aca75c867637a87a74f7a4fd534f3c3d428c4168f288bf91",
+      "meaning": "Update normalized clip cursor and dispatch crossed clip events, using event count at resource+e8."
+    }
+  ],
+  "scope": "Unchanged F22 wire representation and exact current consumer bytes; historical image/wire join still separate",
+  "encoder": {
+    "path": "v2/internal/bap/device_controller_state.go",
+    "historical_sha256": "28e0636a495082d3469e54e355fe969487edff5e047bb95efab2078d09f0eeaf",
+    "current_sha256": "28e0636a495082d3469e54e355fe969487edff5e047bb95efab2078d09f0eeaf"
+  }
+}

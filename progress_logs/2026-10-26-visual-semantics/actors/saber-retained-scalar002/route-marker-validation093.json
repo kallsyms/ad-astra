@@ -1,0 +1,488 @@
+{
+  "id": "saber-route-marker-validation093",
+  "date": "2026-11-01",
+  "source": [
+    {
+      "path": "v2/internal/bap/guardian_command_state.go",
+      "bytes": 14679,
+      "sha256": "354b6a461404e0e6238c99a14c16f16d453ef5d0fe62edf24a344969e1d18712"
+    },
+    {
+      "path": "v2/internal/bap/actor_route_revision.go",
+      "bytes": 1484,
+      "sha256": "9879967d72ae3bb3991e257c818c4d9fc4cfcf768f98f897af8f3fce902a5425"
+    },
+    {
+      "path": "v2/internal/bap/actor_route_revision_test.go",
+      "bytes": 7282,
+      "sha256": "a4be78c1fd2e4d1c939d2b13760a15673abc03e37844f283911c34817276f84f"
+    },
+    {
+      "path": "v2/internal/bap/actor_named_arguments_test.go",
+      "bytes": 4033,
+      "sha256": "998afd2ac47cd50d5e588e84e1581dedfb0d54b1ce63e22d9f035aceec140dcf"
+    },
+    {
+      "path": "v2/internal/bap/silent_fang_av_test.go",
+      "bytes": 13000,
+      "sha256": "f1cbe2e17a797effd1c57951a1e7ddb1b24fdf920d196457d83f9e83fdea1523"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/probe003.go.txt",
+      "bytes": 17134,
+      "sha256": "f2c02cd401992dc7ffb50326f2b9c1676f7eb82e80dc2574b78ff4e5372f8878"
+    }
+  ],
+  "results": {
+    "/tmp/d1-actor-route-marker086/focused086-result.json": {
+      "argv": [
+        "taskset",
+        "-c",
+        "2,3",
+        "go",
+        "test",
+        "-p",
+        "2",
+        "-json",
+        "-count=1",
+        "-timeout=5m",
+        "./v2/internal/bap",
+        "-run",
+        "^Test(Actor|FallenSaberPopulation|SunlessCell|StoryResumeActor|StoryResumeAllocation|StoryDeliveryRetries|StoryReplacementReset)"
+      ],
+      "source": "/tmp/d1-actor-route-marker086/source",
+      "cpus": [
+        2,
+        3
+      ],
+      "started_unix": 1793537113.084951,
+      "finished_unix": 1793537165.1684756,
+      "returncode": 0,
+      "passed_top_level": 36,
+      "passed_including_subtests": 110,
+      "failed": [],
+      "input_sha256": "769c0600f2f6373019c166851982bfc6826673630d9b6abc5cc50e15831894eb"
+    },
+    "/tmp/d1-actor-route-marker086/race086-result.json": {
+      "label": "race086",
+      "argv": [
+        "taskset",
+        "-c",
+        "2,3",
+        "go",
+        "test",
+        "-race",
+        "-p",
+        "2",
+        "-json",
+        "-count=1",
+        "-timeout=5m",
+        "./v2/internal/bap",
+        "-run",
+        "^Test(ActorRouteMarker|ActorNamedArgumentsQueued|ActorNamedPhase)"
+      ],
+      "started_unix": 1793537296.447717,
+      "finished_unix": 1793537671.0050845,
+      "returncode": 1,
+      "passed_top_level": 2,
+      "passed_including_subtests": 18,
+      "failed": [
+        null
+      ],
+      "log_sha256": "762eb92b45ee39900127a9626bb56f955a8c0da2dede24ba8edf1fc999e8d9d4",
+      "input_sha256": "769c0600f2f6373019c166851982bfc6826673630d9b6abc5cc50e15831894eb"
+    },
+    "/tmp/d1-actor-route-marker086/race087-result.json": {
+      "label": "race087",
+      "argv": [
+        "taskset",
+        "-c",
+        "2,3",
+        "go",
+        "test",
+        "-race",
+        "-p",
+        "2",
+        "-json",
+        "-count=1",
+        "-timeout=5m",
+        "./v2/internal/bap",
+        "-run",
+        "^Test(ActorRouteMarker|ActorNamedArgumentsQueued|ActorNamedPhase)"
+      ],
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOFLAGS": "-overlay=/tmp/d1-actor-route-marker086/overlay087.json"
+      },
+      "started_unix": 1793537803.6394377,
+      "finished_unix": 1793537885.0842392,
+      "returncode": 0,
+      "passed_top_level": 3,
+      "passed_including_subtests": 19,
+      "failed": [],
+      "log_sha256": "1a91c630832ce4644b20274c56b4614149ffcb06b2132b55b6a6c5fd179f536c",
+      "input_sha256": "c9f5ae8279b6e194e69281da620a509e99e61bb35b498f78bfd837945b0b068d"
+    },
+    "/tmp/d1-actor-route-marker086/broad087-result.json": {
+      "label": "broad087",
+      "argv": [
+        "taskset",
+        "-c",
+        "2,3",
+        "go",
+        "test",
+        "-p",
+        "2",
+        "-json",
+        "-count=1",
+        "-timeout=30m",
+        "./v2/internal/bap"
+      ],
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOFLAGS": "-overlay=/tmp/d1-actor-route-marker086/overlay087.json"
+      },
+      "started_unix": 1793537885.0864377,
+      "finished_unix": 1793538358.3225565,
+      "returncode": 1,
+      "passed_top_level": 2667,
+      "passed_including_subtests": 9344,
+      "failed": [
+        "TestSilentFangAVExportWithoutPresentationAssertions",
+        null
+      ],
+      "log_sha256": "8ab31cab7834f55ee79fdbe0fa670123ed86df2e745d50fc29b62e81cfa47368",
+      "input_sha256": "c9f5ae8279b6e194e69281da620a509e99e61bb35b498f78bfd837945b0b068d"
+    },
+    "/tmp/d1-actor-route-marker086/fang-baseline089-result.json": {
+      "argv": [
+        "taskset",
+        "-c",
+        "2,3",
+        "go",
+        "test",
+        "-p",
+        "2",
+        "-json",
+        "-count=1",
+        "-timeout=4m",
+        "./v2/internal/bap",
+        "-run",
+        "^TestSilentFangAVExportWithoutPresentationAssertions$"
+      ],
+      "environment": {
+        "GOFLAGS": "-overlay=/tmp/d1-actor-route-marker086/baseline089-overlay.json",
+        "GOMAXPROCS": "2"
+      },
+      "returncode": 0,
+      "started_unix": 1793538644.8888235,
+      "finished_unix": 1793538690.6960907,
+      "log_sha256": "a10e250d99cd1d559bc184598af15001d55e6958bc8a36fb70f8c057e6ffb974"
+    },
+    "/tmp/d1-actor-route-marker086/fang-changed089-result.json": {
+      "argv": [
+        "taskset",
+        "-c",
+        "2,3",
+        "go",
+        "test",
+        "-p",
+        "2",
+        "-json",
+        "-count=1",
+        "-timeout=4m",
+        "./v2/internal/bap",
+        "-run",
+        "^TestSilentFangAVExportWithoutPresentationAssertions$"
+      ],
+      "environment": {
+        "GOFLAGS": "-overlay=/tmp/d1-actor-route-marker086/overlay087.json",
+        "GOMAXPROCS": "2"
+      },
+      "returncode": 0,
+      "started_unix": 1793538690.6966946,
+      "finished_unix": 1793538695.070697,
+      "log_sha256": "1c9f5b3069581423d5092920d5fce416cdb5863f9b2ae5c5f244132f45f80bd6"
+    },
+    "/tmp/d1-actor-route-marker086/normal-staticcheck089-result.json": {
+      "label": "normal-staticcheck089",
+      "argv": [
+        "taskset",
+        "-c",
+        "4,5",
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./..."
+      ],
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOFLAGS": "-overlay=/tmp/d1-actor-route-marker086/overlay087.json",
+        "SABER_SCALAR_FIXTURE_DB": "/home/nickgregory/d1-visual-semantics-20261026/actors/crota-toggle001/server/frozen-name-aligned007.sqlite"
+      },
+      "started_unix": 1793538915.280467,
+      "finished_unix": 1793539058.3494694,
+      "returncode": 0,
+      "passed_top_level": 0,
+      "passed_including_subtests": 0,
+      "failed": [],
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_digest": null,
+      "input_sha256": "c9f5ae8279b6e194e69281da620a509e99e61bb35b498f78bfd837945b0b068d"
+    },
+    "/tmp/d1-actor-route-marker086/fang-diagnostic090-result.json": {
+      "argv": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-timeout=3m",
+        "-run",
+        "^TestSilentFangAVExportWithoutPresentationAssertions$",
+        "./v2/internal/bap"
+      ],
+      "returncode": 0,
+      "started_unix": 1793539720.5994506,
+      "ended_unix": 1793539766.4990375,
+      "overlay_sha256": "6424982412de92131f4e5276e20bc4bd65dc5d60e850994b7478dfc6bdc7c341",
+      "diagnostic_test_sha256": "21a618bfcf18cbcacd59061f106968f27d151ead00f3a876cca076040e0c2aa2",
+      "stdout_sha256": "c3d4e21f58d830ff3d27bf70c2ed3073d074572c5872892538d9005bbc73996f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "/tmp/d1-actor-route-marker086/fang-focused091-result.json": {
+      "argv": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-timeout=4m",
+        "-run",
+        "^TestSilentFangAVExportWithoutPresentationAssertions$",
+        "./v2/internal/bap"
+      ],
+      "returncode": 0,
+      "started_unix": 1793539938.0096996,
+      "ended_unix": 1793539984.5445106,
+      "test_sha256": "c70ec4ae7c1455c5e05fe6613a3fb410f5a506cfcf6f8c74565438381af47e4c",
+      "overlay_sha256": "6afcea1cd999912e796d2ee58717fb75525f0548680e76e6ed3d97e135ea0794",
+      "stdout_sha256": "888b5f93973b4c9e2c847d8c5964b996c6272990998258106b4aefe86160e7f2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "/tmp/d1-actor-route-marker086/fang-race091-result.json": {
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "-timeout=4m",
+        "-run",
+        "^TestSilentFangAVExportWithoutPresentationAssertions$",
+        "./v2/internal/bap"
+      ],
+      "returncode": 1,
+      "started_unix": 1793539984.5455205,
+      "ended_unix": 1793540065.160934,
+      "test_sha256": "c70ec4ae7c1455c5e05fe6613a3fb410f5a506cfcf6f8c74565438381af47e4c",
+      "overlay_sha256": "6afcea1cd999912e796d2ee58717fb75525f0548680e76e6ed3d97e135ea0794",
+      "stdout_sha256": "5724b88a22e0338b1bbaa4920b74b8802ab9d0aa15342a918f0e92f4e6981ec9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "/tmp/d1-actor-route-marker086/fang-focused092-result.json": {
+      "argv": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-timeout=4m",
+        "-run",
+        "^TestSilentFangAVExportWithoutPresentationAssertions$",
+        "./v2/internal/bap"
+      ],
+      "returncode": 0,
+      "started_unix": 1793540121.3000937,
+      "ended_unix": 1793540167.5412815,
+      "test_sha256": "f1cbe2e17a797effd1c57951a1e7ddb1b24fdf920d196457d83f9e83fdea1523",
+      "overlay_sha256": "f144f8b6b6df6f4115390c323bc482dc3307ce9c7aaace89b531d59333308e29",
+      "stdout_sha256": "a188e256e3792afb2c3e212a2a268fba491a061d814c0cf5c5e536845f1f9545",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "/tmp/d1-actor-route-marker086/fang-race092-result.json": {
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-json",
+        "-count=1",
+        "-timeout=4m",
+        "-run",
+        "^TestSilentFangAVExportWithoutPresentationAssertions$",
+        "./v2/internal/bap"
+      ],
+      "returncode": 0,
+      "started_unix": 1793540167.5420492,
+      "ended_unix": 1793540249.1891828,
+      "test_sha256": "f1cbe2e17a797effd1c57951a1e7ddb1b24fdf920d196457d83f9e83fdea1523",
+      "overlay_sha256": "f144f8b6b6df6f4115390c323bc482dc3307ce9c7aaace89b531d59333308e29",
+      "stdout_sha256": "010b5576e924a0367beb8f053212ea0fa50a2ffc3300e7e86b4dbcb6c3cb3ce3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "/tmp/d1-saber-scalar089/focused089-result.json": {
+      "label": "focused089",
+      "argv": [
+        "taskset",
+        "-c",
+        "4,5",
+        "go",
+        "test",
+        "-p",
+        "2",
+        "-json",
+        "-count=1",
+        "-timeout=5m",
+        "./v2/internal/bap",
+        "-run",
+        "^TestSaberScalar"
+      ],
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOFLAGS": "-overlay=/tmp/d1-saber-scalar089/overlay089.json",
+        "SABER_SCALAR_FIXTURE_DB": "/home/nickgregory/d1-visual-semantics-20261026/actors/crota-toggle001/server/frozen-name-aligned007.sqlite"
+      },
+      "started_unix": 1793539058.3509264,
+      "finished_unix": 1793539104.8676798,
+      "returncode": 0,
+      "passed_top_level": 7,
+      "passed_including_subtests": 14,
+      "failed": [],
+      "log_sha256": "6ffb5e79abbc0add34af686e14617cf2f87f919a97d6abc76f07b5ab73e13af7",
+      "source_digest": "a2dd2941cab643fdf65933f465139356d1b88075107e9678c3d1887add2b3a48",
+      "input_sha256": "77099b5f28000f895f2ccf4e678b8a75c239bc5db6156d3ee4387f6d6fa03023"
+    },
+    "/tmp/d1-saber-scalar089/race089-result.json": {
+      "label": "race089",
+      "argv": [
+        "taskset",
+        "-c",
+        "4,5",
+        "go",
+        "test",
+        "-race",
+        "-p",
+        "2",
+        "-json",
+        "-count=1",
+        "-timeout=5m",
+        "./v2/internal/bap",
+        "-run",
+        "^TestSaberScalar"
+      ],
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOFLAGS": "-overlay=/tmp/d1-saber-scalar089/overlay089.json",
+        "SABER_SCALAR_FIXTURE_DB": "/home/nickgregory/d1-visual-semantics-20261026/actors/crota-toggle001/server/frozen-name-aligned007.sqlite"
+      },
+      "started_unix": 1793539104.8690255,
+      "finished_unix": 1793539191.171483,
+      "returncode": 0,
+      "passed_top_level": 7,
+      "passed_including_subtests": 14,
+      "failed": [],
+      "log_sha256": "ab44bb1b49e9ea06d5d07f25c1a35edd0c43a642aa2817b759c0dff029f5a3b9",
+      "source_digest": "a2dd2941cab643fdf65933f465139356d1b88075107e9678c3d1887add2b3a48",
+      "input_sha256": "77099b5f28000f895f2ccf4e678b8a75c239bc5db6156d3ee4387f6d6fa03023"
+    },
+    "/tmp/d1-saber-scalar089/staticcheck089-result.json": {
+      "label": "staticcheck089",
+      "argv": [
+        "taskset",
+        "-c",
+        "4,5",
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOFLAGS": "-overlay=/tmp/d1-saber-scalar089/overlay089.json",
+        "SABER_SCALAR_FIXTURE_DB": "/home/nickgregory/d1-visual-semantics-20261026/actors/crota-toggle001/server/frozen-name-aligned007.sqlite"
+      },
+      "started_unix": 1793539191.172816,
+      "finished_unix": 1793539235.2859626,
+      "returncode": 1,
+      "passed_top_level": 0,
+      "passed_including_subtests": 0,
+      "failed": [],
+      "log_sha256": "7e5e37b8622315067f768ff342303ed6afa3a0d5e17d06a57d05c8b4a9fcca57",
+      "source_digest": "a2dd2941cab643fdf65933f465139356d1b88075107e9678c3d1887add2b3a48",
+      "input_sha256": "77099b5f28000f895f2ccf4e678b8a75c239bc5db6156d3ee4387f6d6fa03023"
+    },
+    "/tmp/d1-saber-scalar090/staticcheck090-result.json": {
+      "argv": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "returncode": 1,
+      "started_unix": 1793539708.2491603,
+      "ended_unix": 1793539796.0275211,
+      "input_sha256": "75cf050f4c35ff68516f9a75c93f8c587a344786774da84df29471ab9f95ef05",
+      "stdout_sha256": "2a6afd9b1cfafe7b69fbaacb4752fc4c1651227851c062ec277cc8f43965addf",
+      "stderr_sha256": "243cf7488e7b879e4ec09a4f804976ccaa4864bac49cf12d8551169a1b69dfc6"
+    },
+    "/tmp/d1-saber-scalar091/staticcheck091-result.json": {
+      "argv": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "returncode": 0,
+      "started_unix": 1793539967.2418275,
+      "ended_unix": 1793540056.6653285,
+      "input_sha256": "82d07ae5a09395aa962491e49688679e50a3931734d05c339b60b2c1c0bada6d",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+    },
+    "/tmp/d1-saber-scalar091/build091-result.json": {
+      "argv": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-saber-scalar091/d1-v2-server-saber-scalar091",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "returncode": 0,
+      "started_unix": 1793540056.666536,
+      "ended_unix": 1793540075.3915746,
+      "input_sha256": "82d07ae5a09395aa962491e49688679e50a3931734d05c339b60b2c1c0bada6d",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "production_scope": "Only route-marker-production086; actor-route test-only cold catalog setup087. Current SilentFang093 correction is test-only and not part of the runtime binary.",
+  "full_BAP": {
+    "status": "one full invocation failed its single SilentFang helper count assertion; 2667 top-level passes and 9344 incl subtests. No full-suite pass claimed.",
+    "original_log": "/tmp/d1-actor-route-marker086/broad087.jsonl",
+    "original_failure": "TestSilentFangAVExportWithoutPresentationAssertions helper activity.results count0 despite completed reward assertions. Original occurrence not individually instrumented.",
+    "diagnosis": "One isolated diagnostic saw postgame/pending0/wholeWritten1/journalDelivered1/lifetime7/helper1. Separate race091 concretely detected helper a.drain and deadline cancellation outside required activity.mu versus ordinary Results callback. That actual helper defect is fixed; root cause of the original broad occurrence remains untraced.",
+    "deterministic_control": "Dispatch then actual production drain under activity.mu before helper observation; helper counts0 while exactly one whole-write storyApplied ID, matching durable command.delivered journal event, Results lifetime and empty Pending pass.",
+    "corrected_focused_and_race": "Both normal helper-observed and production-drain-before-helper pass092; no race warnings."
+  },
+  "private": {
+    "status": "focused/race0897top/14 checks pass, pinned staticcheck and build091 pass",
+    "virtual_discovery_failure": "staticcheck089 could not open an added virtual file. Physical exact-byte090 disclosed unused private visualProbePatch. Removed only unused generic function/two imports in probe003; no private publisher/guard change.",
+    "physical_input": "/tmp/d1-saber-scalar091/input091.json",
+    "physical_input_sha256": "82d07ae5a09395aa962491e49688679e50a3931734d05c339b60b2c1c0bada6d",
+    "source_digest": "33944d94521a13cbd899768667d26f7920b9e6d8e347ff34358f0f377214b76a",
+    "binary": "/tmp/d1-saber-scalar091/d1-v2-server-saber-scalar091",
+    "binary_sha256": "8bd2c693d26e5fefc3a7062ea7160e877206e31739bb5b8cdfd76c845f444a59"
+  },
+  "limits": [
+    "No push/full CI claim; later Unknown60/PaletteLookupIndex naming changes are excluded from exact frozen input.",
+    "Source086 production behavior and its route controls remain unchanged by SilentFang/helper corrections.",
+    "New dynamic scalar004 is pending; no scalar/name/visible grade inherited."
+  ]
+}

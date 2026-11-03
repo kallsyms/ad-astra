@@ -1,0 +1,136 @@
+{
+  "instance": "crotas-end-a507221f3906619955e6ca0a4ce707cf",
+  "revision": 8,
+  "final_state": {
+    "abyssFinale": {
+      "stage": -1
+    },
+    "abyssRegion": "lower",
+    "abyssSquads": [
+      {},
+      {},
+      {},
+      {}
+    ],
+    "abyssStarted": false,
+    "bridgeStarted": false,
+    "checkpointAdmitted": true,
+    "checkpointRequired": false,
+    "entranceActivated": false,
+    "entranceBuildPublished": false,
+    "interrupted": false,
+    "lensBridge": {
+      "direction": 0,
+      "plates": {},
+      "progressMillis": 0,
+      "revision": 0,
+      "segments": 0
+    },
+    "observationEpoch": 0,
+    "participantStats": {
+      "generated-destination/generated-destination:titan-light8": {
+        "deaths": 1,
+        "kills": 0,
+        "precision": 0,
+        "primary": 0
+      }
+    },
+    "phase": "hellmouth-descent",
+    "scene": "hellmouth-descent",
+    "sceneEpoch": 1,
+    "started": true,
+    "stats": {
+      "deaths": 1,
+      "kills": 0,
+      "precision": 0,
+      "primary": 0
+    }
+  },
+  "events": [
+    {
+      "revision": 1,
+      "event": {
+        "event_id": "created",
+        "type": "activity.created",
+        "data": null
+      }
+    },
+    {
+      "revision": 2,
+      "event": {
+        "event_id": "checkpoint-admission",
+        "type": "activity.checkpoint.admitted",
+        "data": {
+          "phase": ""
+        }
+      }
+    },
+    {
+      "revision": 3,
+      "event": {
+        "event_id": "opening-ready",
+        "type": "activity.ready",
+        "data": null
+      }
+    },
+    {
+      "revision": 4,
+      "event": {
+        "event_id": "opening-ready/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "revision": 5,
+      "event": {
+        "event_id": "combat/player/0000000000000001/8565f767ffe95dc8c55a0042885ea7651ffb074f50e2b9107c65eb0d09e7e41c/death/318cdf11",
+        "type": "combat.death-statistics",
+        "data": {
+          "kind": "death",
+          "participant": "generated-destination/generated-destination:titan-light8"
+        }
+      }
+    },
+    {
+      "revision": 6,
+      "event": {
+        "event_id": "combat/player/0000000000000001/8565f767ffe95dc8c55a0042885ea7651ffb074f50e2b9107c65eb0d09e7e41c/death/318cdf11/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "revision": 7,
+      "event": {
+        "event_id": "combat/1/0000000000000001/8565f767ffe95dc8c55a0042885ea7651ffb074f50e2b9107c65eb0d09e7e41c/death/318cdf11",
+        "type": "combat.report",
+        "data": {
+          "atUnixMilli": 1793574252502,
+          "checkpointWipe": true,
+          "epoch": 1,
+          "kind": "death",
+          "participant": "generated-destination/generated-destination:titan-light8",
+          "personal": true,
+          "precision": false,
+          "primary": false,
+          "solo": true,
+          "statisticsRecorded": true,
+          "teamWipe": false,
+          "xp": 0
+        }
+      }
+    },
+    {
+      "revision": 8,
+      "event": {
+        "event_id": "combat/1/0000000000000001/8565f767ffe95dc8c55a0042885ea7651ffb074f50e2b9107c65eb0d09e7e41c/respawn/318cdf13",
+        "type": "player.respawned",
+        "data": {
+          "epoch": 1,
+          "scene": "hellmouth-descent"
+        }
+      }
+    }
+  ]
+}

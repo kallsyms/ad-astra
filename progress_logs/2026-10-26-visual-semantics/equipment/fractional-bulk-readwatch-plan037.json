@@ -1,0 +1,115 @@
+{
+  "id": "fractional-bulk-receiver-readwatch-plan037",
+  "case_id": "identity::identity.display.fractional_level",
+  "status": "Concrete static-copy exclusion; proposed exact-build read-watch, not implemented/runtime-ready",
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "producer": "Keep052 retail12body composition and fractional_level name/source role; N/grade unchanged.",
+  "bulk_finding": "Entry82e550 initializesr3 to literal0082d7f0 via lis0083/addi-2810. All1335 instructions82e5d4..82fab0 preserve r3 and contain no branches/calls. The identified82fa98+c48 load therefore reads static0082e438 and storesglobal01c64900. This initializer path is not a qualified dynamic player copy; followingglobal4904 would not establish received fractional provenance. No global-unusedness/alternate-entry claim.",
+  "native_spans": [
+    {
+      "start": "0082e550",
+      "stop_exclusive": "0082e5d4",
+      "file_offset": 8512848,
+      "bytes": 132,
+      "sha256": "5abd6bb09730d5f21ec6352a80246c92b145b60cf0c0892e653b02cb51b49f34",
+      "role": "Initializer prologue/literalr3=0082d7f0",
+      "raw_hex": "7c0802a64856a48df821ff31f80100e03ca001b438e000043880000638c000073900000998e5775830a577583920000538e0000839600000398000019885000198c5000238800002990500037d860034992500043940000398e5000554c6dffe996500063c600083998500073ce001b49885000868c600013c8001b4994500093863d7f0"
+    },
+    {
+      "start": "0082e5d4",
+      "stop_exclusive": "0082fab0",
+      "file_offset": 8512980,
+      "bytes": 5340,
+      "sha256": "0602a9491125c2f2ce2ab2f169d8145648c758c308c94b4300f068bf4b7f37c6",
+      "role": "Complete straight-line prefix throughbulk+c48",
+      "instructions": 1335,
+      "opcodes": {
+        "15": 415,
+        "14": 3,
+        "36": 5,
+        "58": 394,
+        "62": 394,
+        "24": 124
+      },
+      "allowed": "ld/std,addi(li),addis(lis),ori,stw; independently Capstone-decoded1335/1335 earlier",
+      "r3_writes": 0,
+      "branch_or_call_count": 0
+    },
+    {
+      "start": "0082fa90",
+      "stop_exclusive": "0082fac8",
+      "file_offset": 8518288,
+      "bytes": 56,
+      "sha256": "a047d075e2435cbb0cc113631344e8aacafe66900900bddec3a34c5044543577",
+      "role": "Bulk64 source+c40/c48/c50 toglobal01c648f8/4900/4908",
+      "raw_hex": "e8a30c403d0001c6e9230c483d8001c63f6001c6f8ab48f8f92749003d6001c6e8a30c503ce001c6e9230c583f8001c63fa001c6f8aa4908"
+    }
+  ],
+  "plan": {
+    "later_boundary": "Only a later legitimate owned world/preview lifetime; no new boot or scalar perturbation for this proposal.",
+    "bind": "Current PID/start/UUID/peer/selectedCID/runtimekey and actual typed80801855 first16bytes. Resolve the player handle through its own qualified01b29450/2930 path, not F2/heap/float scans. Known00e912e4 copy plus caller can supply a bounded source/destination pointer trace; raw storage is not numerical meaning.",
+    "target": "Exactly Build+4/player+c4c fourbytes, with full16byteblock player+c48 and owner/current/pool stable before/after. Transient assembled/profile copies require their own typed allocation identity.",
+    "capability": "Existing--watch-abs isZ2 write-only. Local ignored GDB source has optionalZ3, but shown interpreter check tests only read-start and does not prove LLVM/vector coverage. Local source is not proof of remote fe2b binary behavior; verify actual source/binary first.",
+    "minimal_private_hook": "If actualLLVM lacks a proven read watch, propose a private PPUTranslator::ReadMemory hook with byte-range overlap [access,access+width) against the four watched bytes. Local central method is used by32/64bit andLVX/LVLX/LVRX16byte reads; exact target source and exceptional load paths must be checked. No hook/flag/build is created here.",
+    "capture": "Nonpausing bounded ring for overlapping reads only: PC,thread,LR,accessaddress/width,addressregisters and source16bytes. Max32distinctPC/64events/20seconds; stop on any lifetime/current/selection change. No guest getter calls, writes or arbitrary pointer following.",
+    "canary": "Require exact-build scalar4,64bit and16byte-vector overlap positives and adjacent non-overlap negative. Starts can precede+4; start-only checks do not qualify. A nohit is not an absence result unless coverage and natural-boundary liveness both pass.",
+    "interpretation": "Map first concrete hit to pristine source: distinguish copies/serialization/equality from numerical/cache/recipient use. Only follow an attributed derivative; raw read itself earns no grade. If stoppingZ3 is the only proven path, retain firsthit and standardclose rather than assume reliable resume.",
+    "ownership": "Future sole controller/isolated instrumented build+cache only. No current runtime/host/GDB lease, no signal-policy changes or crossworker attach."
+  },
+  "evidence": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/fractional-bounded-exclusions432.json",
+      "bytes": 5264,
+      "sha256": "a4926396829309ff7dd6ab6c8d64cf5c70bc28f28727c139c6525349141ce1dd"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/world-fractional-consumer-followup288.json",
+      "bytes": 15874,
+      "sha256": "158cde06a76595ee37e92334d8a91eefe132bdf493329ba3fe0583cb053b2ce9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/fractional-level-composition052.json",
+      "bytes": 9369,
+      "sha256": "bf22e8200b0fd4da4eed5f6d55480e6c9b92dd8f38f84e0523dcb9e1f270810f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/re-world-stats-002/copy-chain-source-review.json",
+      "bytes": 10434,
+      "sha256": "6576a241da0897b253b9b1a79220327679b783047142dbac60b23e3172359026"
+    },
+    {
+      "path": "tools/rpcs3_rsp_probe.py",
+      "bytes": 1233120,
+      "sha256": "e24d9befb930b51060e198234978ecdbb882b175d395416feabadfe9d04bc3a9"
+    },
+    {
+      "path": "tools/README.md",
+      "bytes": 473670,
+      "sha256": "d1929827a4979a8224b44a050cce7556a952a98e1953aed298569945ed0d2e91"
+    }
+  ],
+  "local_capability_source_only": [
+    {
+      "path": ".d1/rpcs3-src/rpcs3/Emu/GDB.cpp",
+      "bytes": 74914,
+      "sha256": "bb652d6f9e73cf27bef2ac4e5dc923135d212a1e84fca2b5e5483ee4b48630b4"
+    },
+    {
+      "path": ".d1/rpcs3-src/rpcs3/Emu/Cell/PPUInterpreter.cpp",
+      "bytes": 198315,
+      "sha256": "52047de1563b86c96675caf0c45f020bb1f19d0e95b8b91f86722ae9a41e5884"
+    },
+    {
+      "path": ".d1/rpcs3-src/rpcs3/Emu/Cell/PPUTranslator.cpp",
+      "bytes": 169332,
+      "sha256": "f51b3991018cd6d49ad35836a82714a5e304033f3064b3128cea193d406e189f"
+    }
+  ],
+  "query": {
+    "path": ".d1/fractional-bulk037/query001.log",
+    "sha256": "7dc3f1eafc0733ffee1ba52cfbc0c7576817cb7589b858269de1ed2d44034f03",
+    "result": "readOnly/noanalysis/maxCPU2 exit0/discard;82fa98 no_existing_function is not absence evidence; lease released."
+  },
+  "no_runtime_no_Go_no_guest_write_no_owner_edits": true,
+  "next": "Stop fractional static sweep here; investigate exact received root5 ValueSelectors accessor independently."
+}

@@ -1,0 +1,33 @@
+{
+  "elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "dispatcher": "002346bc",
+  "opcode_read": "00234708 byte native+26",
+  "table": "012e09a0",
+  "table_raw_sha256": "2c4c16bc4dfc72d03bd9c15af09b4d73a157ebc8e4174293908fcf671cd75ed3",
+  "selected_rows": [
+    {
+      "opcode": "66",
+      "entry_va": "012e0b38",
+      "target": "00235ea4"
+    },
+    {
+      "opcode": "67",
+      "entry_va": "012e0b3c",
+      "target": "00235f0c"
+    },
+    {
+      "opcode": "7f",
+      "entry_va": "012e0b9c",
+      "target": "00235f70"
+    }
+  ],
+  "state_predicate_path": [
+    "opcode67? table row authoritative below",
+    "case235f0c reads three argument values via002378a0",
+    "235f64 calls0023ca60",
+    "23cbe4 resolves category/task through0022fc48",
+    "23cc10 calls0095e320 with third hash",
+    "same0095e320 called by F40ack gate at21e9d0"
+  ],
+  "limit": "This recovers a predicate call path, not its concrete interface implementation or a visual effect; State hash preimages remain unknown."
+}

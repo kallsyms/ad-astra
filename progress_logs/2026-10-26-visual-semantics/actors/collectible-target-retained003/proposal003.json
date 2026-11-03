@@ -1,0 +1,531 @@
+{
+  "id": "collectible-target-retained003",
+  "created_utc": "2026-10-31T21:30:33.957749+00:00",
+  "status": "proposed_bounded_observational_name_role_for_root_review",
+  "canonical_proposed": "actors::go.bap.CollectibleIncident.Target",
+  "source_id": "sym_1ccc8e6196f385c3a85e1bff",
+  "missing_case_repair": {
+    "existing_source_universe_unchanged": true,
+    "new_source_or_experiment": false,
+    "existing_parent": "actors::source.policy.collectible_claim_context",
+    "parent_pointer": "actors/source-gap-case-definitions-reviewed-001.json#/cases/9",
+    "original_parent_scope": "Owned native interaction must match an authored target, map scope and finite object position before credit; dynamic collectibles additionally need observation/generation/enabled/unclaimed guards.",
+    "repair": "One exact child for the already frozen Target declaration; parent status remains not-run and other operands/credit policies are not promoted."
+  },
+  "scope": "Target is the authored Spinmetal component interaction token de9cb611 reported during actual visible harvest. Distinct observed nodes share the token, so it is not a unique node/actor/inventory identity.",
+  "whole_observed_reports": [
+    {
+      "label": "live3646",
+      "source": {
+        "path": "captures/rpcs3/analysis/20260911-collection/spinmetal-live-pickup.json",
+        "sha256": "2f16b6e65b036a904d2f918e4dcc998dfe154964de3ce9e4c540048a08e35685",
+        "bytes": 1509
+      },
+      "frame": 3646,
+      "connection": 3,
+      "time": 1789191105.627318,
+      "events": [
+        1504,
+        2677
+      ],
+      "arguments": [],
+      "payload_hex": "284304284400000001de6bd909400110408e4ee2c08e4ee2c08e4ee2900000000779af64060001e26ed45b8e509e28b6132017a1c03de9cb611c3b0c1a0c40f482c412beb5e800000060",
+      "payload_sha256": "19eba20acdd7b1b29e4a2faec6da70438009083129cd033d15673503b3c9a96e",
+      "header": {
+        "serial": "28430428",
+        "subject_kind_raw": 2,
+        "subject_key": "200000000ef35ec8"
+      },
+      "actor": {
+        "opaque_reference25": 9699345,
+        "flags": [
+          0,
+          0,
+          0
+        ],
+        "unknown0b_raw": 0,
+        "names": [
+          "811c9dc5",
+          "811c9dc5",
+          "811c9dc5"
+        ],
+        "character_key": "200000000ef35ec8",
+        "team_raw": 3,
+        "unknown28": "0000f1376a2dc728",
+        "unknown30_raw": 2,
+        "unknown31_raw": 1,
+        "unknown38": "e28b6132017a1c03"
+      },
+      "Target": "de9cb611",
+      "Position": [
+        -353.5126953125,
+        -573.127685546875,
+        10.744962692260742
+      ],
+      "MapBubble": 6,
+      "consumed_bits": 588,
+      "zero_padding_bits": 4
+    },
+    {
+      "label": "clean1952",
+      "source": {
+        "path": "captures/rpcs3/analysis/20260911-collection/spinmetal-clean-activation.json",
+        "sha256": "1618cc56be1f15a547b11be1d5a042782c069ad263234a54f526dc463209d313",
+        "bytes": 3493
+      },
+      "frame": 1952,
+      "connection": 3,
+      "time": 1789191812.044898,
+      "events": [
+        1504,
+        2677
+      ],
+      "arguments": [],
+      "payload_hex": "7b93b6604400000001de6bd909400100408e4ee2c08e4ee2c08e4ee2900000000779af64060001e26ed45b8e50944b511e2c68bdd05de9cb611c3c61bf2c415754141147f88800000060",
+      "payload_sha256": "f0e3f6c21d161be0c713af6d3e5cb0c62974a96693b8623d5db89d56632507d0",
+      "header": {
+        "serial": "7b93b660",
+        "subject_kind_raw": 2,
+        "subject_key": "200000000ef35ec8"
+      },
+      "actor": {
+        "opaque_reference25": 9699344,
+        "flags": [
+          0,
+          0,
+          0
+        ],
+        "unknown0b_raw": 0,
+        "names": [
+          "811c9dc5",
+          "811c9dc5",
+          "811c9dc5"
+        ],
+        "character_key": "200000000ef35ec8",
+        "team_raw": 3,
+        "unknown28": "0000f1376a2dc728",
+        "unknown30_raw": 2,
+        "unknown31_raw": 1,
+        "unknown38": "44b511e2c68bdd05"
+      },
+      "Target": "de9cb611",
+      "Position": [
+        -396.21832275390625,
+        -597.8320922851562,
+        9.281135559082031
+      ],
+      "MapBubble": 6,
+      "consumed_bits": 588,
+      "zero_padding_bits": 4
+    },
+    {
+      "label": "hardware6696",
+      "source": {
+        "path": "captures/ps3/analysis/20260911-spinmetal/pickup-position.json",
+        "sha256": "f579df4d07681cb80cc1ff44cd18b4177968cf1f7539d30911b0b5025bbbb55f",
+        "bytes": 837
+      },
+      "frame": 6696,
+      "connection": 4,
+      "time": 1789181651.449089,
+      "events": [
+        1504,
+        2677
+      ],
+      "arguments": [],
+      "payload_hex": "4fd8f8134400000001de6bd909400000408e4ee2c08e4ee2c08e4ee2900000000779af64060001e26e0e1d62e09633b519baa34c43cde9cb611c38ab437c42b2eaa40f930fd800000060",
+      "payload_sha256": "b2cb3b5efac2146bbb99662dc01990c8963dbca8cf26eace0401d22956ca47a4",
+      "header": {
+        "serial": "4fd8f813",
+        "subject_kind_raw": 2,
+        "subject_key": "200000000ef35ec8"
+      },
+      "actor": {
+        "opaque_reference25": 9699328,
+        "flags": [
+          0,
+          0,
+          0
+        ],
+        "unknown0b_raw": 0,
+        "names": [
+          "811c9dc5",
+          "811c9dc5",
+          "811c9dc5"
+        ],
+        "character_key": "200000000ef35ec8",
+        "team_raw": 3,
+        "unknown28": "0000f137070eb170",
+        "unknown30_raw": 2,
+        "unknown31_raw": 1,
+        "unknown38": "633b519baa34c43c"
+      },
+      "Target": "de9cb611",
+      "Position": [
+        -277.4079284667969,
+        -684.7291259765625,
+        7.787230014801025
+      ],
+      "MapBubble": 6,
+      "consumed_bits": 588,
+      "zero_padding_bits": 4
+    }
+  ],
+  "source_binding": {
+    "current_decoder": {
+      "path": "v2/internal/bap/collectible_incident.go",
+      "sha256": "a80df37aaaa43cc59a82cccbf13a946c35f9a3f8c8ce517e644904e66fd0c684",
+      "bytes": 3482
+    },
+    "comment_only_delta_from_preexisting_source_sha256": "c1d1c779e7122121914d1feb6e3ada7980f212ba571bdcb5e074502af0160c68",
+    "assignment": "decodeCollectibleContext retains the observed25-bit actor reference opaque; after99 header+329 actor bits, Target reads the32-bit span428:460. Native80800cb6 field+58 is an unbiased32-bit token.",
+    "native_layouts": {
+      "80800cb6": {
+        "root": "01165d70",
+        "fields": [
+          {
+            "index": 0,
+            "type_id": 1,
+            "has_presence": false,
+            "nested_handle": 2155873647,
+            "aux0": 0,
+            "bit_width": 0,
+            "aux1": 0,
+            "aux2": 0,
+            "object_offset": 0,
+            "bit_or_hash": 0,
+            "tag": 0
+          },
+          {
+            "index": 1,
+            "type_id": 1,
+            "has_presence": false,
+            "nested_handle": 2155875952,
+            "aux0": 0,
+            "bit_width": 0,
+            "aux1": 0,
+            "aux2": 0,
+            "object_offset": 24,
+            "bit_or_hash": 24,
+            "tag": 0
+          },
+          {
+            "index": 2,
+            "type_id": 9,
+            "has_presence": false,
+            "nested_handle": 4294967295,
+            "aux0": 0,
+            "bit_width": 32,
+            "aux1": 0,
+            "aux2": 0,
+            "object_offset": 88,
+            "bit_or_hash": 96,
+            "tag": 0
+          },
+          {
+            "index": 3,
+            "type_id": 13,
+            "has_presence": false,
+            "nested_handle": 4294967295,
+            "aux0": 128,
+            "bit_width": 0,
+            "aux1": 0,
+            "aux2": 0,
+            "object_offset": 96,
+            "bit_or_hash": 112,
+            "tag": 0
+          },
+          {
+            "index": 4,
+            "type_id": 5,
+            "has_presence": false,
+            "nested_handle": 4294967295,
+            "aux0": 2147483648,
+            "bit_width": 32,
+            "aux1": 0,
+            "aux2": 0,
+            "object_offset": 112,
+            "bit_or_hash": 128,
+            "tag": 0
+          }
+        ]
+      },
+      "80800e70": {
+        "root": "011a0270",
+        "fields": [
+          {
+            "index": 0,
+            "type_id": 25,
+            "has_presence": false,
+            "nested_handle": 4294967295,
+            "aux0": 0,
+            "bit_width": 0,
+            "aux1": 0,
+            "aux2": 0,
+            "object_offset": 0,
+            "bit_or_hash": 0,
+            "tag": 0
+          },
+          {
+            "index": 1,
+            "type_id": 2,
+            "has_presence": false,
+            "nested_handle": 4294967295,
+            "aux0": 0,
+            "bit_width": 0,
+            "aux1": 0,
+            "aux2": 0,
+            "object_offset": 8,
+            "bit_or_hash": 16,
+            "tag": 0
+          },
+          {
+            "index": 2,
+            "type_id": 2,
+            "has_presence": false,
+            "nested_handle": 4294967295,
+            "aux0": 0,
+            "bit_width": 0,
+            "aux1": 0,
+            "aux2": 0,
+            "object_offset": 9,
+            "bit_or_hash": 17,
+            "tag": 0
+          },
+          {
+            "index": 3,
+            "type_id": 2,
+            "has_presence": false,
+            "nested_handle": 4294967295,
+            "aux0": 0,
+            "bit_width": 0,
+            "aux1": 0,
+            "aux2": 0,
+            "object_offset": 10,
+            "bit_or_hash": 18,
+            "tag": 0
+          },
+          {
+            "index": 4,
+            "type_id": 3,
+            "has_presence": false,
+            "nested_handle": 4294967295,
+            "aux0": 1,
+            "bit_width": 2,
+            "aux1": 0,
+            "aux2": 0,
+            "object_offset": 11,
+            "bit_or_hash": 19,
+            "tag": 0
+          },
+          {
+            "index": 5,
+            "type_id": 9,
+            "has_presence": false,
+            "nested_handle": 4294967295,
+            "aux0": 0,
+            "bit_width": 32,
+            "aux1": 0,
+            "aux2": 0,
+            "object_offset": 12,
+            "bit_or_hash": 20,
+            "tag": 0
+          },
+          {
+            "index": 6,
+            "type_id": 9,
+            "has_presence": false,
+            "nested_handle": 4294967295,
+            "aux0": 0,
+            "bit_width": 32,
+            "aux1": 0,
+            "aux2": 0,
+            "object_offset": 16,
+            "bit_or_hash": 24,
+            "tag": 0
+          },
+          {
+            "index": 7,
+            "type_id": 9,
+            "has_presence": false,
+            "nested_handle": 4294967295,
+            "aux0": 0,
+            "bit_width": 32,
+            "aux1": 0,
+            "aux2": 0,
+            "object_offset": 20,
+            "bit_or_hash": 28,
+            "tag": 0
+          },
+          {
+            "index": 8,
+            "type_id": 35,
+            "has_presence": false,
+            "nested_handle": 4294967295,
+            "aux0": 0,
+            "bit_width": 0,
+            "aux1": 0,
+            "aux2": 0,
+            "object_offset": 24,
+            "bit_or_hash": 32,
+            "tag": 0
+          },
+          {
+            "index": 9,
+            "type_id": 3,
+            "has_presence": false,
+            "nested_handle": 4294967295,
+            "aux0": 3,
+            "bit_width": 6,
+            "aux1": 0,
+            "aux2": 0,
+            "object_offset": 32,
+            "bit_or_hash": 40,
+            "tag": 0
+          },
+          {
+            "index": 10,
+            "type_id": 10,
+            "has_presence": false,
+            "nested_handle": 4294967295,
+            "aux0": 0,
+            "bit_width": 64,
+            "aux1": 0,
+            "aux2": 0,
+            "object_offset": 40,
+            "bit_or_hash": 48,
+            "tag": 0
+          },
+          {
+            "index": 11,
+            "type_id": 3,
+            "has_presence": false,
+            "nested_handle": 4294967295,
+            "aux0": 1,
+            "bit_width": 3,
+            "aux1": 0,
+            "aux2": 0,
+            "object_offset": 48,
+            "bit_or_hash": 56,
+            "tag": 0
+          },
+          {
+            "index": 12,
+            "type_id": 3,
+            "has_presence": false,
+            "nested_handle": 4294967295,
+            "aux0": 1,
+            "bit_width": 2,
+            "aux1": 0,
+            "aux2": 0,
+            "object_offset": 49,
+            "bit_or_hash": 57,
+            "tag": 0
+          },
+          {
+            "index": 13,
+            "type_id": 10,
+            "has_presence": false,
+            "nested_handle": 4294967295,
+            "aux0": 0,
+            "bit_width": 64,
+            "aux1": 0,
+            "aux2": 0,
+            "object_offset": 56,
+            "bit_or_hash": 64,
+            "tag": 0
+          }
+        ]
+      }
+    },
+    "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "common_producer": "005b0a48 receives a separate target pointer in r5;005b0ae0/ae8 copy its word to payload+58 (stack+c8, payload base stack+70). Typed entity publisher receives the421f2f2b class independently indexed as80800cb6. This is a common typed payload path; no particular callback was dynamically sampled.",
+    "common_producer_span": {
+      "start": "005b0a48",
+      "stop_exclusive": "005b0b38",
+      "raw_hex": "7c0802a6487e7fc5f821fea1f801017033a100f0607c0000609f000063a3000060be0000388000014bc19d913c60811c3f60018e60639dc5334100706344000090610094906100989061009c906100c8807bf3c4806300004bcbab4530610110638400004bb861013c60013e3381011c8081011030a370e06383000090a1011c4bcc00bd63830000308100884beb477d386000d07c40f8ce809e000033e10114908100c87c4309ce4bb9aa716064000063e300004bb9d1f93c8001a280c101143061011880fbf3c46345000090c100e0808407a490810118808700004bcba87563a300004bc19d2138210160487e7f2c",
+      "sha256": "9a8c85a8343acb97e767de7e3f0906b2df0a538e87371267a41c788342230988"
+    },
+    "prior_common_type_binding": "captures/ps3/analysis/20261011-last-array-drop-pickup-producer/source-contract.json",
+    "limit": "LastArray2863 and Shiplink54 are not substituted for actual event1504 applicability or reward semantics."
+  },
+  "authored_binding": {
+    "catalog": {
+      "path": "v2/internal/bap/content/patrol_world_collectibles.json",
+      "sha256": "89b0b4e26f779972ee10c358b6569972337580fbefbe8ea898948eb1607655f2",
+      "bytes": 278710
+    },
+    "template": "80ccbef0",
+    "component": {
+      "component": "80ccbef3",
+      "target": "de9cb611",
+      "sha256": "c1f77b9286ba097dce9ac523c48ad1c38b6b8bdefec20b4324086187576bdcaa"
+    },
+    "exporter": {
+      "path": "tools/package_collectibles.py",
+      "sha256": "f677fcb8a583770a1c00d9ad97aa81a26cc7285eb586b6a0ea070879382f714f",
+      "bytes": 6791
+    },
+    "definition_role": "808034a1 extends808033f2; the package exporter reads its root+194 as the authored target, independently equal to the observed de9cb611.",
+    "placement_matches": [
+      {
+        "report": "live3646",
+        "controller": "bdf9e3c6:4:3",
+        "candidate": 6
+      },
+      {
+        "report": "clean1952",
+        "controller": "bdf9e3c6:4:3",
+        "candidate": 3
+      },
+      {
+        "report": "hardware6696",
+        "controller": "bdf9e3c6:4:6",
+        "candidate": 17
+      }
+    ],
+    "limit": "Placement matches qualify context only; this proposal does not separately accept Position, MapBubble or all exported component semantics."
+  },
+  "selected_originals": [
+    {
+      "path": "captures/rpcs3/analysis/20260911-collection/spinmetal-visible.png",
+      "sha256": "851eb8f670e05a67d74cc1a7a0f908e17ef6156b55b1b0a59d7a081c54514465",
+      "bytes": 1206506
+    },
+    {
+      "path": "captures/rpcs3/analysis/20260911-collection/spinmetal-after-interaction.png",
+      "sha256": "222ededfe822f7ce79138c004138d1adf7735e6c36fc42f170a0ff9500470e33",
+      "bytes": 1144577
+    }
+  ],
+  "visual_observation": "Original before frame shows the visible plant and literal Collect Spinmetal Leaves prompt. After interaction the plant and prompt are absent in the same viewed area. Original live-pickup receipt joins actual report3646/node position; image-to-report latency is not independently qualified.",
+  "actual_current_Go_validation": {
+    "remote_base": "epyc2:/tmp/d1-general-vault-take001/combined-source003",
+    "overlay": "epyc2:/tmp/d1-collectible-target003/overlay003.json",
+    "command": "GOMAXPROCS=2 go test -overlay=/tmp/d1-collectible-target003/overlay003.json -p 2 ./v2/internal/bap -run ^TestHardwareHarvestMatchesAuthoredPlacementAndOwnedActor$ -count=1 -json",
+    "passes": [
+      {
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+        "Test": "TestHardwareHarvestMatchesAuthoredPlacementAndOwnedActor",
+        "Elapsed": 0.02
+      },
+      {
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+        "Elapsed": 0.386
+      }
+    ],
+    "test_input": "Exact retained pickup-position.json bytes. Only the existing test fixture path is redirected to an isolated remote copy; production code has no fixture hook.",
+    "test_scope": "Actual DecodeCollectibleIncident, owned-actor checks, matching authored controller/candidate and existing server claim guards; no new native/runtime action."
+  },
+  "not_claimed": [
+    "Opaque actor25-bit reference semantics/general dynamic reference codec remain unresolved. Complete588-bit consumption here is the bounded observed74-byte form, not an independently recovered universal type25 width.",
+    "No isolated Target treatment, unique node/entity identity, positioning/map field acceptance, reward/inventory/quest credit, all-material category or token catalogue coverage.",
+    "Live historical activation used a disclosed fixed S05 probe; clean1952 used only one explicit activation and normal bootstrap. The retired probe and original patched runtime provenance remain in the original receipts.",
+    "No inventory update was observed after the cited live pickups. This does not establish unusedness or lack of retail awards.",
+    "Native publisher/static catalog joins are source/context evidence, not a dynamically sampled callback/register trace.",
+    "Existing first-person render corruption and native-image limitations remain; only the literal prompt/node presence are used."
+  ],
+  "new_visual_experiments": 0,
+  "no_inventory_or_ledger_changes": true
+}

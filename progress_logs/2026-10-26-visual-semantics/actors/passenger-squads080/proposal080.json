@@ -1,0 +1,77 @@
+{
+  "id": "passenger-squads-list080",
+  "status": "source-only proposal; owner/status unchanged",
+  "row": 16,
+  "case_id": "actors::go.bap.ActorPassengerState.Squads",
+  "source_id": "sym_5c596ae5e2914e25d7289d13",
+  "proposed_classification": "supporting-passenger-cohort-reference-list",
+  "original_owner_row": {
+    "id": "go.bap.ActorPassengerState.Squads",
+    "source": {
+      "path": "v2/internal/bap/actor_sensor_state.go",
+      "line": 36
+    },
+    "type": "ActorPassengerState",
+    "field": "Squads",
+    "go_type": "[]SensorReference",
+    "group": "f2.actor_control",
+    "schema": "80800868+8c0",
+    "native_visual_status": "not_run_current_task",
+    "source_claim_status": "reviewed_production_name",
+    "claimed_meaning": "Up to eight referenced authored squads for carrier attachment/reservations; distinct from dynamic demand.",
+    "scenario": "actor_passengers",
+    "effect_kind": "allocation",
+    "units": null,
+    "lifetime": null,
+    "consumer": "native 00256144",
+    "ast_id": "sym_5c596ae5e2914e25d7289d13"
+  },
+  "source_excerpts": [
+    {
+      "path": "v2/internal/bap/actor_sensor_state.go",
+      "bytes": 10771,
+      "sha256": "8e05d6232343a35aad4a9c52eb40fc46806cce9802b5c0978dddbad21ff792a8",
+      "first_line": 49,
+      "last_line": 51,
+      "text": "type ActorPassengerState struct {\n\tSquads     []SensorReference\n\tGeneration uint32 // Native+44: a different value rearms passenger processing; equality alone retains completion.",
+      "text_sha256": "116e5b5c719aa192bf59bc619ad9845612572c62ee01836ab8ebbdec96de7256"
+    },
+    {
+      "path": "v2/internal/bap/actor_sensor_state.go",
+      "bytes": 10771,
+      "sha256": "8e05d6232343a35aad4a9c52eb40fc46806cce9802b5c0978dddbad21ff792a8",
+      "first_line": 291,
+      "last_line": 305,
+      "text": "\tw.WriteBit(s.Passengers != nil)\n\tif p := s.Passengers; p != nil {\n\t\tif len(p.Squads) > 8 || p.Generation > 0x7fffffff {\n\t\t\treturn fmt.Errorf(\"actor passengers outside bounds\")\n\t\t}\n\t\tw.WriteUint(uint64(len(p.Squads)), 4)\n\t\tfor _, ref := range p.Squads {\n\t\t\tif err := ref.write(w); err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t}\n\t\tw.WriteUint(uint64(p.Generation), 31)\n\t}\n\treturn nil\n}",
+      "text_sha256": "6f31880a73cbc266824143f26c2eb09a617ed67800b1d10b9277c4560ddb3e40"
+    },
+    {
+      "path": "v2/internal/bap/guardian_command_state.go",
+      "bytes": 14679,
+      "sha256": "354b6a461404e0e6238c99a14c16f16d453ef5d0fe62edf24a344969e1d18712",
+      "first_line": 279,
+      "last_line": 289,
+      "text": "\t\tif next.Passengers != nil {\n\t\t\tpassengers := *next.Passengers\n\t\t\tif old.Passengers != nil {\n\t\t\t\tpassengers.Generation = old.Passengers.Generation\n\t\t\t}\n\t\t\tif len(passengers.Squads) != 0 {\n\t\t\t\tpassengers.Generation++\n\t\t\t}\n\t\t\tnext.Passengers = &passengers\n\t\t}\n\t\tpublication = next",
+      "text_sha256": "b161206f71e462a194d8db677589e67ffa9b8021a3e48885da7e5bd8ed87f07e"
+    }
+  ],
+  "native_proof": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/passenger-squads080/native-source080.json",
+    "bytes": 14066,
+    "sha256": "2ed6fbda298004a3f48a788225ce1575b3fbff2197a36fba6059e545ff465190"
+  },
+  "source_role": "Counted maximum8 list of authored squad controller references for deferred passenger-cohort processing. Native resolves the supplied references and presents their handle/offset vector to the currently bound carrier method; it is not a dynamic member-demand vector, sensed passenger identities or a guaranteed immediate attachment.",
+  "current_name_assessment": "Squads is supported for the exact authored/observed F1 references14/16/15 and the squad reservation fallback. No global acceptance of every syntactically representable SensorReference class or new downstream effect is implied by the name.",
+  "generation_and_actor_separation": "Generation17 independently rearms this deferred process under061 conditions. F37 PassengerSensorState.Actor161/164 instead names the passenger actor; it is not this list or a carrier-reference alias. Do not transfer either grade.",
+  "meaningful_remaining_obligation": "A new causal attachment/list-content claim would need a live source-qualified carrier and actual referenced squad membership/demand/candidate/capacity evidence under a held eligible generation state. The historical carrier sequence jointly changed route/cohort/demand, so it cannot isolate Squads or prove per-entry/order/clear/rearm behavior. No repeated identical gameplay is requested merely for a duplicate container spelling.",
+  "limits": [
+    "All nativeN/full history/current IDs/counts/other fields remain held; no new runtime or root091/gen17/F37/historical O/C transfer.",
+    "No universal spawn/flight/release animation/ordering/capacity-allocation, content-policy or actual attachment completion grade.",
+    "Source helper resolution/dispatch and exact existing legal tuples only; no new native read/write, server build, Go job or behavior test."
+  ],
+  "integration_requested": "Exact16 source-role/classification metadata plus full prior preservation if accepted. Existing current claim/status/history/siblings remain unchanged; no native result promotion.",
+  "new_runtime": false,
+  "new_Go_job": false,
+  "new_tests": false,
+  "production_changes": false
+}

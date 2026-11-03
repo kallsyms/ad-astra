@@ -1,0 +1,78 @@
+{
+  "schema": "80800f32",
+  "source": "Explicit bit strings independently read from pristine native descriptors, not retail packets or semantic assignments.",
+  "cases": [
+    {
+      "body_hex": "7ffe800500",
+      "meaningful_bits": 33,
+      "optional_present": false,
+      "optional_raw_code": null,
+      "native_consumed_bits": 33,
+      "native_tree": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 32766
+        },
+        {
+          "offset": "2",
+          "present": true,
+          "value": 32773
+        },
+        {
+          "offset": "4",
+          "present": false,
+          "value": null
+        }
+      ]
+    },
+    {
+      "body_hex": "7ffe8005c00000",
+      "meaningful_bits": 49,
+      "optional_present": true,
+      "optional_raw_code": 32768,
+      "native_consumed_bits": 49,
+      "native_tree": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 32766
+        },
+        {
+          "offset": "2",
+          "present": true,
+          "value": 32773
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": 32768
+        }
+      ]
+    },
+    {
+      "body_hex": "7ffe8005bfff80",
+      "meaningful_bits": 49,
+      "optional_present": true,
+      "optional_raw_code": 32767,
+      "native_consumed_bits": 49,
+      "native_tree": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 32766
+        },
+        {
+          "offset": "2",
+          "present": true,
+          "value": 32773
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": 32767
+        }
+      ]
+    }
+  ]
+}

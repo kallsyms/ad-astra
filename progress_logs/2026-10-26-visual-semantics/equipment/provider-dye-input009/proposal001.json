@@ -1,0 +1,82 @@
+{
+  "status": "source_only_provider_contract_proposed",
+  "classification": "supporting-provider-input",
+  "cases": [
+    {
+      "case_id": "equipment::sym_9a327d5ffb425c2987cb8401",
+      "source_id": "sym_9a327d5ffb425c2987cb8401",
+      "owner_pointer": "equipment/inventory.json#/declarations/921",
+      "name": "identity.Dye.ChannelHash"
+    },
+    {
+      "case_id": "equipment::sym_b5fce35833ba4c6afd43110a",
+      "source_id": "sym_b5fce35833ba4c6afd43110a",
+      "owner_pointer": "equipment/inventory.json#/declarations/922",
+      "name": "identity.Dye.DyeHash"
+    }
+  ],
+  "claim": "Distinct provider hashes select the native lookup index and palette index through two independent installed tables; executed actual importer/persistence/normalRoster route confirms the pair. Scope limited to tested Scoutmail0/1 and3805/567 with default2/569.",
+  "visual_status": "Held; no new native UI observation or inherited grade.",
+  "native_status": "N held",
+  "source_contract": "identity.Item.Dyes[] -> Store.ImportBungieCharacter -> importDyes; valid visual JSON persisted in item_visual_state; ordinary ItemsForCharacter loads Item.Dyes -> equipmentRecordForItem/resolvedEquipmentDyes -> writeRosterEquipment -> writeEquipmentDyes -> normal parent3/7d473c17/80801954/4.6[3].0.5.",
+  "evidence_pins": [
+    {
+      "path": "equipment/provider-dye-input009/source-contract001.json",
+      "bytes": 5083,
+      "sha256": "7798713e231156107708b7980cc440e14998fa167ed49c400e1c5ed7bf93a27c"
+    },
+    {
+      "path": "equipment/provider-dye-input009/installed-hash-inputs001.json",
+      "bytes": 1534,
+      "sha256": "7076f5ca3b5861f0e2dfc9a44cae77fe19a19f13e2ae99f9ca44eaf796e86f96"
+    },
+    {
+      "path": "equipment/provider-dye-input009/execution002.json",
+      "bytes": 1441,
+      "sha256": "2b4b3eaa66b9e120c53b839e6a43379c2b5a5cd1797fc4486f8d3f63982b0da9"
+    },
+    {
+      "path": "equipment/provider-dye-input009/producer002.json",
+      "bytes": 15905,
+      "sha256": "ec9da77ebe855843ee86188e8b8242e30b8d28a90737d173142e4b21532a3339"
+    },
+    {
+      "path": "equipment/provider-dye-input009/native-proof001.json",
+      "bytes": 9082,
+      "sha256": "34d6273c00e7b9bd76570012717b5b0b9f277c6a7d973cfcfd5f4124750cf760"
+    },
+    {
+      "path": "equipment/provider-dye-input009/provider_dye_witness002_test.go.txt",
+      "bytes": 6118,
+      "sha256": "4ea3ba6a9022a71dc2f5d9578c094ad1b37282cd41a3e8b3e6eb7b2e475be5de"
+    },
+    {
+      "path": "equipment/provider-dye-input009/decode_native001.py",
+      "bytes": 4279,
+      "sha256": "4231a561ddd7c713a29c7f2eef3cc488879499866977759518db48f6ab5d3e8e"
+    },
+    {
+      "path": "equipment/re-item-dye-channel-001/material-consumer004/result027.json",
+      "bytes": 10801,
+      "sha256": "45d26ebe294d231aac2969f87a4178461a46ff1b080e28cd654d45b140803d09"
+    },
+    {
+      "path": "equipment/re-item-dye-channel-001/material-consumer004/actual-wire-native027.json",
+      "bytes": 5568,
+      "sha256": "7c12fcd6680c96e59b000c1cea7ad7b95a4af648dbfe8e3a877b1f16f8528dfd"
+    }
+  ],
+  "limits": [
+    "CharacterBase.PeerView.Equipment fallback unexecuted",
+    "allchannels/allcolors",
+    "alloverrideprecedence",
+    "earned appearance or new UI",
+    "APIhashes-as-native indices",
+    "intrinsic material category",
+    "wholehistorical card/instance equivalence",
+    "Same normalized palette assignments do not imply byte-identical historical B card: row order and instance identity differ.",
+    "Only exact two child declarations; no parent/DefinitionDye.ChannelHash/APIotherchild promotion."
+  ],
+  "new_visual_experiments": 0,
+  "production_behavior_changes": 0
+}

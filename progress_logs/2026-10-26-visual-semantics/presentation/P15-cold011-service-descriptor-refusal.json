@@ -1,0 +1,33 @@
+{
+  "id": "P15-cold011-service-descriptor-refusal",
+  "status": "pre_admission_setup_refusal_no_Results_mutation",
+  "cold_entry": {
+    "Director_hash": "b9fccac3",
+    "Director_category": "648999f4",
+    "literal_field11": "08c395f3cf0b10f4b3a6a406"
+  },
+  "source_world": {
+    "map_node": 128,
+    "mode_node": 95
+  },
+  "actual_service_request": {
+    "frame": 136,
+    "connection": 1,
+    "variant": 3,
+    "payload_bytes": 4111,
+    "payload_sha256": "41fdeaa33bc108626f94573862fbb2bc601eb9672a24add381eda2f0211b6fa9",
+    "HostRequest.Descriptor.ResolvedIndex": 163,
+    "CheckpointOrdinal": -1
+  },
+  "existing_validator": "activity_service_lease.go issueActivityServiceLease: requested descriptor must equal selected ActivitySelection index, checkpoint>=-1",
+  "actual_refusal": "requested activity/checkpoint does not match selection",
+  "actual_C10": true,
+  "actual_C03": false,
+  "visible_error": "honeydew",
+  "original": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/results-team001/runtime007/client/cold011-launch-01.png",
+  "original_sha256": "68a1a1aa0d9c178e10b8a6a13c1ecce78ddd72d9c6f92a06e430e85c373217b2",
+  "private_literal": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/results-team001/runtime007/preflight/C06-frame136-private.bin",
+  "no_field_publication": true,
+  "next_fix": "Private selected descriptor163 independent from authored S01world128, validator unchanged; actual full C06 literal used in private offline test.",
+  "limit": "No Team or Results field result; no normal Clash matchmaking conclusion."
+}

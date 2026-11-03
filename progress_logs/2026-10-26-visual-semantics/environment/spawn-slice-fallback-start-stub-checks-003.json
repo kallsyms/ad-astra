@@ -1,0 +1,92 @@
+{
+  "scope": "Actual fixed-path startup wrapper tested with stubbed subprocesses; no Docker/PINE/start call executed.",
+  "wrapper_sha256": "e99b0c2c31a62658d3d8d43cfe05ea5aca1720b0e8ef31a7bb8e2a8137268f32",
+  "scenarios": [
+    {
+      "scenario": "preflight_failure",
+      "calls": [
+        [
+          "python3",
+          "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-slice-fallback-qualification-003/setup/preflight.py"
+        ]
+      ],
+      "exception": "CalledProcessError",
+      "passed": true
+    },
+    {
+      "scenario": "server_start_failure",
+      "calls": [
+        [
+          "python3",
+          "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-slice-fallback-qualification-003/setup/preflight.py"
+        ],
+        [
+          "docker",
+          "start",
+          "d1-visual-semantics-environment-20261026-server"
+        ]
+      ],
+      "exception": "CalledProcessError",
+      "passed": true
+    },
+    {
+      "scenario": "server_not_running",
+      "calls": [
+        [
+          "python3",
+          "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-slice-fallback-qualification-003/setup/preflight.py"
+        ],
+        [
+          "docker",
+          "start",
+          "d1-visual-semantics-environment-20261026-server"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{.State.Running}}",
+          "d1-visual-semantics-environment-20261026-server"
+        ]
+      ],
+      "exception": "RuntimeError",
+      "passed": true
+    },
+    {
+      "scenario": "ready_success",
+      "calls": [
+        [
+          "python3",
+          "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-slice-fallback-qualification-003/setup/preflight.py"
+        ],
+        [
+          "docker",
+          "start",
+          "d1-visual-semantics-environment-20261026-server"
+        ],
+        [
+          "docker",
+          "inspect",
+          "--format",
+          "{{.State.Running}}",
+          "d1-visual-semantics-environment-20261026-server"
+        ],
+        [
+          "docker",
+          "exec",
+          "-e",
+          "XDG_CONFIG_HOME=/run/client",
+          "-e",
+          "DISPLAY=:99",
+          "-e",
+          "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+          "d1-visual-semantics-environment-20261026-client",
+          "bash",
+          "/run/start-game.sh"
+        ]
+      ],
+      "exception": null,
+      "passed": true
+    }
+  ]
+}

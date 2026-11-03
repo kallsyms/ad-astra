@@ -1,0 +1,293 @@
+--- a/v2/internal/bap/guardian.go
++++ b/v2/internal/bap/guardian.go
+@@ -11,6 +11,7 @@
+ 	"time"
+ 
+ 	"github.com/kallsyms/ad-astra/v2/internal/db"
++	"github.com/kallsyms/ad-astra/v2/internal/investment"
+ )
+ 
+ func (s *Session) guardianIntro(ctx context.Context) bool {
+@@ -160,6 +161,9 @@
+ 	granted, err := s.server.Store.GrantMissionWeaponOnce(ctx, db.GrantItemInput{
+ 		OwnerAccountID: account.ID, CharacterID: character.ID, RuntimeKeyHex: key,
+ 		PublicHash: 0x1cba8a98, RawBAPKind: 0x8e0e, Name: "KHVOSTOV 7G-02", Bucket: "primary", PowerLevel: 5, StackCount: 1,
++		// Retail first acquisition: 20260528-235922 BAP frame1202. The complete
++		// native item is creation1/required1/quality0; its Attack5 is separate.
++		NativeCreation: &investment.ItemCreationParameters{ItemLevel: 1, RequiredLevel: 1, QualityLevel: 0},
+ 	})
+ 	if err != nil {
+ 		return err
+--- a/v2/internal/bap/guardian_weapon_delivery_test.go
++++ b/v2/internal/bap/guardian_weapon_delivery_test.go
+@@ -1,14 +1,23 @@
+ package bap
+ 
+ import (
++	"bytes"
+ 	"context"
++	"crypto/sha256"
++	_ "embed"
++	"encoding/hex"
++	"encoding/json"
+ 	"fmt"
++	"strconv"
+ 	"sync/atomic"
+ 	"testing"
+ 	"time"
+ 
+ 	"github.com/kallsyms/ad-astra/v2/internal/db"
+ )
++
++//go:embed testdata/guardian-first-weapon-retail.json
++var guardianFirstWeaponRetailFixture []byte
+ 
+ func TestGuardianWeaponGrantKeepsIdentityAndRetriesPublication(t *testing.T) {
+ 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+@@ -42,6 +51,7 @@
+ 	s.crypto = newSessionCryptoFromPlaintext(sessionPlaintext())
+ 	var fail atomic.Bool
+ 	fail.Store(true)
++	published := make(chan outboundMessage, 16)
+ 	go func() {
+ 		for {
+ 			select {
+@@ -49,6 +59,10 @@
+ 				var err error
+ 				if fail.Load() {
+ 					err = fmt.Errorf("injected investment write failure")
++				} else {
++					for _, message := range batch.messages {
++						published <- message
++					}
+ 				}
+ 				if batch.done != nil {
+ 					batch.done <- err
+@@ -91,6 +105,11 @@
+ 	if s.selectedCore.Guardian.weaponDeliveryPending || !s.restorationSent["guardian-weapon-granted"] {
+ 		t.Fatal("successful retry did not acknowledge pickup")
+ 	}
++	assertGuardianFreshWeaponMatchesRetail(t, ctx, published, weaponKey)
++	stored, err := main.server.Store.ItemByRuntimeKey(ctx, weaponKey)
++	if err != nil || stored.PowerLevel != 5 {
++		t.Fatal("native creation recipe changed the independent stored power", stored.PowerLevel, err)
++	}
+ 	if err := s.retryGuardianWeapon(ctx, req); err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -103,3 +122,51 @@
+ 		t.Fatal("grant changed unrelated showcase item", err)
+ 	}
+ }
++
++func assertGuardianFreshWeaponMatchesRetail(t *testing.T, ctx context.Context, published <-chan outboundMessage, weaponKey string) {
++	t.Helper()
++	// Hardware 20260528-235922 frame1202: complete 80801732 first acquisition.
++	// The fixture also supplies the historical metadata; pin its independent
++	// bytes so changing a template cannot silently change this expected recipe.
++	var fixture struct {
++		BodyHex string `json:"body_hex"`
++	}
++	if err := json.Unmarshal(guardianFirstWeaponRetailFixture, &fixture); err != nil {
++		t.Fatal(err)
++	}
++	body, err := hex.DecodeString(fixture.BodyHex)
++	if err != nil || fmt.Sprintf("%x", sha256.Sum256(body)) != "4c48a2e11bbf90560bfe5b6c24ae33eabd309b3cf5f1eff1853da2aae4abcc3a" {
++		t.Fatal("independent retail first-weapon body changed")
++	}
++	expected, err := DecodeRuntimeItemState(body)
++	if err != nil {
++		t.Fatal(err)
++	}
++	key, err := strconv.ParseUint(weaponKey, 16, 64)
++	if err != nil {
++		t.Fatal(err)
++	}
++	expected.Key = key
++	for {
++		select {
++		case message := <-published:
++			if message.msgID != 0x7b {
++				continue
++			}
++			list, err := ParseResourceListPayload(message.payload)
++			if err != nil {
++				t.Fatal(err)
++			}
++			actual, ok := findResourceChild(list, runtimeItemChildToken, key)
++			if !ok {
++				continue
++			}
++			if !bytes.Equal(actual.Body, BuildRuntimeItemState(expected)) {
++				t.Fatal("fresh grant differs from the complete retail item after identity normalization")
++			}
++			return
++		case <-ctx.Done():
++			t.Fatal("no successful fresh weapon publication", ctx.Err())
++		}
++	}
++}
+--- /dev/null
++++ b/v2/internal/bap/testdata/guardian-first-weapon-retail.json
+@@ -0,0 +1,7 @@
++{
++  "source": "captures/ps3/traffic/20260528-235922/decrypted/decrypted_bap.jsonl",
++  "frame": 1202,
++  "schema": "80801732",
++  "body_sha256": "4c48a2e11bbf90560bfe5b6c24ae33eabd309b3cf5f1eff1853da2aae4abcc3a",
++  "body_hex": "b000000cea2bc9b940000000000000001e00000007000000038000c707780000000c0000000600000002ffff7f7f7f7f7f7f7f7f7f7f7f7f7f7f7fc08bc040000000000000000000000000000000000000000000000000000000000000000000002000000000000000100bfffbfffbfffbfffbfffbfffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000"
++}
+--- a/v2/internal/db/store.go
++++ b/v2/internal/db/store.go
+@@ -151,6 +151,9 @@
+ 	Locked              bool                        `json:"locked"`
+ 	Plugs               []GrantPlugInput            `json:"plugs"`
+ 	SelectedRef         *SelectedItemReferenceInput `json:"selected_reference,omitempty"`
++	// NativeCreation is an internal authored recipe, independent of PowerLevel.
++	// It initializes new talent state without replacing saved same-kind state.
++	NativeCreation *investment.ItemCreationParameters `json:"-"`
+ }
+ 
+ type GrantPlugInput struct {
+@@ -1058,6 +1061,9 @@
+ }
+ 
+ func grantItemWithPoliciesTx(ctx context.Context, tx *transaction, item GrantItemInput, now string, rebuild, replace bool) error {
++	if creation := item.NativeCreation; creation != nil && (creation.ItemLevel < 0 || creation.RequiredLevel < 0 || creation.QualityLevel < 0) {
++		return errors.New("negative native item creation parameter")
++	}
+ 	if ref := item.SelectedRef; ref != nil {
+ 		if ref.CharacterID != "" && ref.CharacterID != item.CharacterID || ref.RuntimeKeyHex != "" && ref.RuntimeKeyHex != item.RuntimeKeyHex {
+ 			return errors.New("selected reference must identify the granted item and character")
+@@ -1182,6 +1188,11 @@
+ 	// state survives re-grants; the source definition supplies initial defaults.
+ 	state := investment.InitialTalentState(uint16(item.RawBAPKind))
+ 	state.ItemLevel = item.PowerLevel
++	if creation := item.NativeCreation; creation != nil {
++		state.ItemLevel = int(creation.ItemLevel)
++		state.RequiredLevel = int(creation.RequiredLevel)
++		state.QualityLevel = int(creation.QualityLevel)
++	}
+ 	encoded, err := json.Marshal(state)
+ 	if err != nil {
+ 		return err
+--- /dev/null
++++ b/v2/internal/db/item_creation_test.go
+@@ -0,0 +1,99 @@
++package db
++
++import (
++	"context"
++	"path/filepath"
++	"testing"
++
++	"github.com/kallsyms/ad-astra/v2/internal/investment"
++)
++
++func TestGrantNativeCreationIsIndependentAndPreservesSavedTalents(t *testing.T) {
++	ctx := context.Background()
++	store, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "creation.sqlite"), "guardian-intro")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer store.Close()
++	account, character, err := store.SelectedAccount(ctx)
++	if err != nil {
++		t.Fatal(err)
++	}
++	input := GrantItemInput{
++		OwnerAccountID: account.ID, CharacterID: character.ID, RuntimeKeyHex: "60000019fc000001",
++		RawBAPKind: 0x8e0e, PublicHash: 0x1cba8a98, Bucket: "primary", Container: "backpack", PowerLevel: 5, StackCount: 1,
++		NativeCreation: &investment.ItemCreationParameters{ItemLevel: 1, RequiredLevel: 1, QualityLevel: 0},
++	}
++	item, err := store.GrantItem(ctx, input)
++	if err != nil {
++		t.Fatal(err)
++	}
++	want := investment.InitialTalentState(0x8e0e)
++	want.ItemLevel, want.RequiredLevel, want.QualityLevel = 1, 1, 0
++	state, err := store.ItemTalents(ctx, item.ID)
++	if err != nil || state != want || item.PowerLevel != 5 {
++		t.Fatal("native recipe and stored power were conflated", item.PowerLevel, state, err)
++	}
++	// A same-kind retry preserves every earned/saved leaf, including scalars.
++	want.ItemLevel, want.RequiredLevel, want.QualityLevel = 3, 1, 5
++	want.XP[0], want.Nodes[0] = 27, 2
++	writeTalentFixture(t, store, item, want)
++	input.NativeCreation = &investment.ItemCreationParameters{ItemLevel: 0, RequiredLevel: 40, QualityLevel: 0}
++	if _, err := store.GrantItem(ctx, input); err != nil {
++		t.Fatal(err)
++	}
++	if got, err := store.ItemTalents(ctx, item.ID); err != nil || got != want {
++		t.Fatal("same-kind grant reset saved talent state", got, err)
++	}
++	// Unspecified callers retain their old policy; no global Power conversion.
++	input.RuntimeKeyHex = "60000019fc000002"
++	input.NativeCreation = nil
++	item, err = store.GrantItem(ctx, input)
++	if err != nil {
++		t.Fatal(err)
++	}
++	want = investment.InitialTalentState(0x8e0e)
++	want.ItemLevel = 5
++	if got, err := store.ItemTalents(ctx, item.ID); err != nil || got != want {
++		t.Fatal("unrelated grant fallback changed", got, err)
++	}
++	// Explicit zero is valid and is distinct from an omitted recipe.
++	input.RuntimeKeyHex = "60000019fc000003"
++	input.NativeCreation = &investment.ItemCreationParameters{RequiredLevel: 40}
++	item, err = store.GrantItem(ctx, input)
++	if err != nil {
++		t.Fatal(err)
++	}
++	want.ItemLevel, want.RequiredLevel = 0, 40
++	if got, err := store.ItemTalents(ctx, item.ID); err != nil || got != want {
++		t.Fatal("explicit creation zero or independent requirement lost", got, err)
++	}
++}
++
++func TestGrantNativeCreationRejectsNegativeParametersAtomically(t *testing.T) {
++	for _, parameters := range []investment.ItemCreationParameters{
++		{ItemLevel: -1}, {RequiredLevel: -1}, {QualityLevel: -1},
++	} {
++		t.Run("negative-parameter", func(t *testing.T) {
++			store, err := openBackendStore(t, t.Context(), filepath.Join(t.TempDir(), "creation.sqlite"), "guardian-intro")
++			if err != nil {
++				t.Fatal(err)
++			}
++			defer store.Close()
++			account, character, err := store.SelectedAccount(t.Context())
++			if err != nil {
++				t.Fatal(err)
++			}
++			key := "60000019fc000004"
++			_, err = store.GrantItem(t.Context(), GrantItemInput{OwnerAccountID: account.ID, CharacterID: character.ID,
++				RuntimeKeyHex: key, RawBAPKind: 0x8e0e, Bucket: "primary", Container: "backpack", NativeCreation: &parameters})
++			if err == nil {
++				t.Fatal("negative authored creation parameter accepted")
++			}
++			var count int
++			if err := store.DB().QueryRowContext(t.Context(), "SELECT count(*) FROM items WHERE runtime_key_hex=?", key).Scan(&count); err != nil || count != 0 {
++				t.Fatal("refused grant left an item", count, err)
++			}
++		})
++	}
++}
+--- a/v2/internal/investment/talents.go
++++ b/v2/internal/investment/talents.go
+@@ -27,6 +27,15 @@
+ 	ProgressionHash uint32       `json:"progressionHash"`
+ 	Limits          []int        `json:"limits"`
+ 	Nodes           []TalentNode `json:"nodes"`
++}
++
++// ItemCreationParameters supplies the three independent native 80801711 inputs
++// for an authored grant. They are not the provider primary stat or stored Power.
++// Omitted grant parameters retain the existing caller-specific fallback policy.
++type ItemCreationParameters struct {
++	ItemLevel     int32
++	RequiredLevel int32
++	QualityLevel  int16
+ }
+ 
+ // TalentState is the materialized 80801846 state, separate from provider JSON.

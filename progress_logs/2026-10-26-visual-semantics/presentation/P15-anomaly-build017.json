@@ -1,0 +1,69 @@
+{
+  "id": "P15-cold-Anomaly-already-playing-clock-build017",
+  "base_build": "P15-anomaly-build016.json",
+  "changed_files": [
+    {
+      "path": "v2/internal/bap/visual_semantics_anomaly_fixture.go",
+      "base_sha256": "8c123b42e91b74e1502b73784920e067db9093176f65ee50532d7d711cd68255",
+      "sha256": "a61143a6acdbafa416728f4b919c7b105daf5599532abe72cb3602c1a1f590d6"
+    },
+    {
+      "path": "v2/internal/bap/visual_semantics_anomaly_fixture_test.go",
+      "base_sha256": "a1e649fe0267e39dc96ba6413e65fff894aee1afedc155549e675b411d01869f",
+      "sha256": "e8107cd01040f9a3527034fa548c8bd8ef5707b9c86a5f19ca7ee4beec8bc8f1"
+    },
+    {
+      "path": "v2/internal/bap/activity_global_definition.go",
+      "base_sha256": "19bc68e99c49a6b1ae3265286fac1d2ca17361db7fc56bed5fe674ba67c55e13",
+      "sha256": "a4cb3c2e201a3222cf928cc1679c94a37c52eb0e2390dffbc21795413dc18e5c"
+    }
+  ],
+  "all_other_source_files_identical": true,
+  "delta_sha256": "42a0587f5481d960223662519064cc9657c2b16254018b0eed685a819d625851",
+  "unchanged_guards": [
+    {
+      "path": "activity_service_lease.go",
+      "sha256": "66624919c252a963262ac2f2c8a5cdf3119dd7f39bf41e83d0c567bb5d115159"
+    },
+    {
+      "path": "visual_semantics_probe_fixture.go",
+      "sha256": "c0d2c4962142626c2fa9aad1763cac9c85bd2f9eec25a16c037e664a5c9d0b91"
+    },
+    {
+      "path": "mission_publication_stages.go",
+      "sha256": "7ee476e57f0377a096ec481eccc2ebe3ecd8fb70487198d0aa60951a15bc00ef"
+    }
+  ],
+  "offline_check": {
+    "started_unix": 1793491638.9530118,
+    "finished_unix": 1793491685.6300068,
+    "returncode": 0,
+    "stdout": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t2.558s\n",
+    "stderr": "",
+    "changed_files": [
+      "v2/internal/bap/visual_semantics_anomaly_fixture.go",
+      "v2/internal/bap/visual_semantics_anomaly_fixture_test.go",
+      "v2/internal/bap/activity_global_definition.go"
+    ],
+    "lease_readiness_publication_guards_unchanged": true,
+    "clock_test": "Requires no start before scene write, then normal complete enqueue/receipt starts exact admitted world"
+  },
+  "build": {
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "",
+    "binary": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/build-anomaly-results013/d1-v2-server-anomaly013",
+      "bytes": 162750382,
+      "sha256": "c026bde4f79b4ff69aebca4f875c8c7172cc3d590bd647cd5ddbd70aab68a909"
+    }
+  },
+  "clock_policy": "Only exact private Restoration-entry/Anomaly128 definition uses existing already-playing admission; the clock begins at normal complete scene write receipt.",
+  "failed_test_retained": "offline-check017-failed01.json tested before the scene publication; corrected test now actually enqueues normal scene rows and checks before/after write.",
+  "limits": [
+    "No readiness, lease/token/generation or writer drift guard change.",
+    "No direct clock/native write, new protocol or production policy.",
+    "Receipt source_digest remains original base source hash; actual frozen build is this binary plus chained source deltas.",
+    "012 idle return occurred with zero field treatment; no stale update or cleanup published."
+  ]
+}

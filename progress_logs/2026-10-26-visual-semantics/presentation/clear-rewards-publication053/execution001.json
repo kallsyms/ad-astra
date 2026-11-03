@@ -1,0 +1,23 @@
+{
+  "base": "/home/nickgregory/d1-env-cinematic-reconnect055-final007",
+  "argv": [
+    "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-clear-rewards053/overlay.json",
+    "./v2/internal/bap",
+    "-run",
+    "^TestClearRewardsSource053$",
+    "-count=1",
+    "-v"
+  ],
+  "started": 1793521181.6269436,
+  "finished": 1793521225.296645,
+  "returncode": 0,
+  "overlay_sha256": "d8e4fb8098ec6d4e3d05a3ba33acb04ca08d21d69defa214218c3021ef1d687d",
+  "parent_overlay_sha256": "0b0261a9fd40462ea9478c07e59ed364818aafec71df938c40afe98c362ad225",
+  "stdout": "=== RUN   TestClearRewardsSource053\n=== RUN   TestClearRewardsSource053/nil_false_omits\n=== RUN   TestClearRewardsSource053/nil_true_empty\n=== RUN   TestClearRewardsSource053/nonnil_empty_false\n=== RUN   TestClearRewardsSource053/nonnil_empty_true\n--- PASS: TestClearRewardsSource053 (0.00s)\n    --- PASS: TestClearRewardsSource053/nil_false_omits (0.00s)\n    --- PASS: TestClearRewardsSource053/nil_true_empty (0.00s)\n    --- PASS: TestClearRewardsSource053/nonnil_empty_false (0.00s)\n    --- PASS: TestClearRewardsSource053/nonnil_empty_true (0.00s)\nPASS\nok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t0.374s\n",
+  "scope": "Exact current activity_scoreboard.go and mission_rewards.go plus isolated test; other dependencies inherit sealed Alert production overlay. No full-current-tree or serving claim."
+}

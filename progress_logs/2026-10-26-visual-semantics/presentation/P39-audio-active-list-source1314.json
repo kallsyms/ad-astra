@@ -1,0 +1,62 @@
+{
+  "id": "P39-audio-active-list-source1314",
+  "status": "CPU_source_only_reader_not_yet_runtime_qualified",
+  "canonical": "presentation::SequenceSensorState.Source",
+  "facts": [
+    "1155 exact5eac70 registers full source/voice handle in the typed indexed list H=M+1660. Payload(index)=u32[H+0]+H+index*u32[H+8]; its allocated index is retained asBEu16 voice+8.",
+    "0010a794/0010ac84 prove separate link storage: links=H+4+u32[H+4],4bytes perindex. Each node containsBEu16 newer at+0 and older at+2. Capacity isBEu16 H+c.",
+    "Each8B cursor contains tail:u16 at+0,head:u16 at+2,count:u32 at+4. Walk fromhead viaolder links(+2), requiring reverse newer links(+0), exactcount/tail/capacity and no cycles. Both M+1980 andM+1988 are used by retained audio source; their semantic labels remain unspecified.",
+    "Read the two current typed lists, not a heap or free-slot scan. Each payload fullhandle must match its own M+15e0 namespace generation and retained voice+8 listindex. Reuse021/192 full-own-pool counter/identity and signed generic-bank compaction; runtime+14 is not a universal object token.",
+    "Current voice+104 contains the source-qualified linked full audio-record handles (1155). Resolve each through own M+1990 pool/fullgeneration and native globalbank, then exact event445ab4f9/descriptor809d99ce/sourcevoicehandle discriminators. Nonzero record+14 is accepted command submission, not rendered or audible completion.",
+    "Retained voice converted vectors+80/+90 can survive the short-lived controller child. New reader must recheck target record/voice generation, linked membership/IDs and manager/process/selected-player lifetime. No result is inherited from the failed1090 final child reread."
+  ],
+  "raw_spans": [
+    {
+      "start": "0010a794",
+      "end": "0010a91c",
+      "file_offset": 1025940,
+      "bytes": 392,
+      "sha256": "074384bffe5204bb1798f49131768c518c5198bc1ea973d53ff0f9ec703a1eeb",
+      "raw_hex": "5484063e2c0400003c8000006084ffff41820090a0c300187c062000418200808103000454c7103a7d2340148103001c312900043148ffff7ce938142c0a000078e70020a10700009143001c7c882000b103001840820008b083001a41860014550813ba7d09401479080020b0880002b0870000b0870002a103000c8123001ca0e300147d0940105508043e7c0838004181000860e80000b10300144800008ca0c3001a7c062000418200808103000454c7103a7d2340148103001c312900043148ffff7ce938142c0a000078e70020a10700029143001cb103001a7c88200040820008b083001841860014550813ba7d09401479080020b0880000b0870000b0870002a0e3000c8103001c7d083810a0e300145508043e7c0838004181000860e80000b10300147c062000418200548123000454c7103a7c6348146088000030630004a085000278630020b0c500027c0440007ce3381478e70020b0870002418200105484103a7cc3232e48000008b0c5000080650004306300019065000460c300004e800020",
+      "actual_signed_file_equal": true
+    },
+    {
+      "start": "0010ac84",
+      "end": "0010ad38",
+      "file_offset": 1027204,
+      "bytes": 180,
+      "sha256": "a508957916e73681ce6d7a30cc57d5128e2910604b85a2d4079e3eedfb75cd6a",
+      "raw_hex": "3d20000054cb043e6129ffff7c0b4800418200a054c813ba80c300047c63301431430004794a00207cea401478e700207c6a422e7c034800a18700027c8c4800418200185466103a7cca301478c60020b186000248000008b1840002418600105586103a7c6a332e48000008b0640000806400043063ffff906400047d2a432ea0850002b1650002b08700027c044800418200105483103a7d6a1b2e48000008b16500008065000430630001906500044e800020",
+      "actual_signed_file_equal": true
+    }
+  ],
+  "native_ELF_SHA256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "actual_ELF_SHA256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "exports": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-audio-list1314/active-list1313b.log.gz",
+      "bytes": 1953,
+      "sha256": "840d6afe9c0eb3870e3bf6be927b3f0549d6dd6c8396b12dc86af0cafea3d281"
+    }
+  ],
+  "prior_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-one-shot-submission-gates1155.json",
+      "sha256": "fea5bccfb26641a189b35c126ed864db88a89f6ab90360a329c9260fcf6cb275"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/re-item-dye-channel-001/material-consumer004/generic-object-pool-guard-source021.json",
+      "sha256": "f55bde64208b5d159c88638cdf7f72f453b8e3128a362b6be1b09118f8082cea"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/re-item-dye-channel-001/material-consumer004/read_player_gear_registry021.py",
+      "sha256": "d6b484001c1edde9076d9a7159813207fe81485c243ba17e93085b347db56638"
+    }
+  ],
+  "execution": "Existing project readOnly/noanalysis, corrected function-iterator wrapper; first scriptAPI compilation refused before source export. Exact bounded successful export discarded and lease released.",
+  "limits": [
+    "Source/layout support only; no new audio firing/media/Source225 effect or native grade.",
+    "Reader bounds and guard controls still need implementation before a new runtime.",
+    "Neither a registeredSDKevent nor a nonzero commandID proves all media resident or playback audible."
+  ]
+}

@@ -1,0 +1,258 @@
+package missionexplore
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"reflect"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+func TestDoorCheckpointContinuations(t *testing.T) {
+	const root = "/mnt/nas/srv/tmp/d1-solvability-20261023/"
+	collection, err := ReadCollection(root + "replay/verified-seeds")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(root + "replay/verified-exploration.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var report struct {
+		Policies []struct {
+			ID          string       `json:"id"`
+			Kind        string       `json:"kind"`
+			Exploration CorpusResult `json:"exploration"`
+		} `json:"policies"`
+	}
+	if err := json.Unmarshal(raw, &report); err != nil {
+		t.Fatal(err)
+	}
+	seeds := make(map[int]Seed)
+	for _, seed := range collection.Seeds {
+		seeds[seed.Token] = seed
+	}
+	type probe struct {
+		Policy               string          `json:"policy"`
+		Kind                 string          `json:"kind"`
+		Trial                string          `json:"trial"`
+		SeedToken            int             `json:"seed_token"`
+		SeedTest             string          `json:"seed_test"`
+		InjectionBefore      map[string]any  `json:"injection_before"`
+		SuffixEvents         []game.Event    `json:"suffix_events"`
+		Final                game.Snapshot   `json:"final"`
+		Result               ReplayTrial     `json:"result"`
+		Continuation         []game.Event    `json:"continuation,omitempty"`
+		ContinuationFinal    map[string]any  `json:"continuation_final,omitempty"`
+		ContinuationCommands []game.Command  `json:"continuation_commands"`
+		Initial              game.Snapshot   `json:"cold_initial"`
+		Definition           game.Definition `json:"canonical_definition"`
+		History              []game.Event    `json:"cold_history"`
+	}
+	selected := map[int]bool{831: true, 833: true, 611: true, 970: true, 979: true, 980: true, 562: true, 823: true}
+	var output []probe
+	for _, policy := range report.Policies {
+		completed := make(map[int]bool)
+		for _, trial := range policy.Exploration.Trials {
+			if trial.Name == "baseline" && (trial.CompletionCommands > 0 || trial.FinalPhase == "postgame") {
+				completed[trial.SeedToken] = true
+			}
+		}
+		for _, trial := range policy.Exploration.Trials {
+			if !completed[trial.SeedToken] || trial.CompletionCommands > 0 || trial.FinalPhase == "postgame" ||
+				(trial.Name != "death-checkpoint-retry" || !selected[trial.SeedToken]) {
+				continue
+			}
+			seed := seeds[trial.SeedToken]
+			baseline, err := replaySeed(t.Context(), seed, "baseline", -1, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			at := len(seed.Events) / 2
+			row := probe{Policy: policy.ID, Kind: policy.Kind, Trial: trial.Name, SeedToken: seed.Token,
+				SeedTest: seed.Test, InjectionBefore: baseline.before[at], Initial: seed.Initial, Definition: seed.Definition}
+			var steps []ReplayStep
+			row.Result, err = replaySeedObserved(t.Context(), seed, trial.Name, at, baseline.before,
+				func(step ReplayStep) { row.Final = step.After; steps = append(steps, step) })
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, step := range steps {
+				row.History = append(row.History, step.Event)
+			}
+			for _, event := range seed.Events[at:] {
+				row.SuffixEvents = append(row.SuffixEvents, event.Event)
+			}
+			{
+				if row.Result.Operations != 0 {
+					t.Fatal("continuation probe omits operations")
+				}
+				now := int64(1700000000000)
+				run, err := game.OpenDefinitionWithClock(t.Context(), seed.Initial.ID, seed.Initial.Owner, seed.Definition, newMemoryStore(), func() time.Time { return time.UnixMilli(now) })
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, step := range steps {
+					if len(step.Commands) > 0 {
+						now = step.Commands[0].IssuedAtUnixMilli
+					}
+					err := run.Dispatch(t.Context(), step.Event)
+					if (err != nil) != (step.Error != "") {
+						t.Fatal("cold diagnostic reproduction changed expected error")
+					}
+				}
+				if !reflect.DeepEqual(run.Snapshot(), row.Final) {
+					t.Fatal("cold diagnostic reproduction changed final snapshot")
+				}
+				row.Continuation = doorLegalContinuation(t, policy.Kind, run)
+				row.ContinuationFinal = run.Snapshot().State
+				row.ContinuationCommands = run.Snapshot().Pending[len(row.Final.Pending):]
+				complete, results := 0, 0
+				for _, command := range row.ContinuationCommands {
+					if command.Type == "activity.complete" {
+						complete++
+					}
+					if command.Type == "activity.results" {
+						results++
+					}
+				}
+				if row.ContinuationFinal["phase"] != "postgame" || complete != 1 || results != 1 {
+					t.Fatalf("continuation failed %s/%s: phase=%v complete=%d results=%d", policy.Kind, trial.Name, row.ContinuationFinal["phase"], complete, results)
+				}
+			}
+			output = append(output, row)
+		}
+	}
+	encoded, err := json.MarshalIndent(output, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(root+"doors/checkpoint-continuation-proofs.json", append(encoded, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if len(output) != 8 {
+		t.Fatalf("expected8checkpointcases, got%d", len(output))
+	}
+	t.Logf("Proved%d exact checkpoint continuations", len(output))
+}
+
+// These are bounded synthetic domain witnesses with a fresh illustrative
+// generation9 after a source-reviewed stage request. They do not allocate
+// actors, publish BAP state or acknowledge native collision endpoints.
+func doorLegalContinuation(t *testing.T, kind string, run *game.Instance) []game.Event {
+	t.Helper()
+	var events []game.Event
+	send := func(kind string, data map[string]any) {
+		if data == nil {
+			data = map[string]any{}
+		}
+		state := run.Snapshot().State
+		for field, key := range map[string]string{"scene": "scene", "epoch": "sceneEpoch", "observationEpoch": "observationEpoch"} {
+			if _, ok := data[field]; !ok {
+				data[field] = state[key]
+			}
+		}
+		data["sequence"] = 200000 + len(events)
+		if _, ok := data["atUnixMilli"]; !ok {
+			data["atUnixMilli"] = 1700001000000 + len(events)
+		}
+		event := game.Event{ID: fmt.Sprintf("door-legal-continuation/%d", len(events)), Type: kind, Data: data}
+		if err := run.Dispatch(t.Context(), event); err != nil {
+			t.Fatal(err)
+		}
+		events = append(events, event)
+	}
+	expect := func(id string) {
+		for _, c := range run.Snapshot().Pending {
+			if c.Type == "encounter.activate" && c.Objective == id {
+				return
+			}
+		}
+		t.Fatalf("%s lacks actual stage request %s: %+v", kind, id, run.Snapshot().State)
+	}
+	quota := func(name string, counts []int) {
+		send("strike.squad", map[string]any{"name": name, "generation": 9, "authorityGeneration": 9, "quota": counts, "consumedByTemplate": counts})
+	}
+	actor := func(name string, body int) {
+		send("strike.actor", map[string]any{"name": name, "generation": 9, "authorityGeneration": 9, "bodyVitality": body, "retired": false})
+	}
+	kill := func(name string) {
+		send("strike.actor.killed", map[string]any{"name": name, "authorityGeneration": 9, "killed": true, "requiresDeathWitness": true})
+		actor(name, 0)
+	}
+	deposit := func(name string) {
+		send("strike.object", map[string]any{"name": name + "_carry", "generation": 9, "authorityGeneration": 9, "hasLiveEntity": true, "hasParent": true, "parentCharacterKey": "2000000011f35ec8", "parentIsSelectedCharacter": true, "parentPlayerSensor": map[string]any{"registry": 0x4786c0e0, "family": 12, "index": 5}})
+		send("strike.object", map[string]any{"name": name, "generation": 9, "authorityGeneration": 9, "hasLiveEntity": true, "authorityInteractionRevision": 3, "authorityInteractionActive": false, "interactionRevision": 3, "interactionActive": true})
+	}
+	if run.Snapshot().State["interrupted"] == true {
+		send("strike.checkpoint.retry", map[string]any{"epoch": run.Snapshot().State["sceneEpoch"].(float64) + 1})
+	}
+	switch kind {
+	case "nexus":
+		expect("nexus_guards")
+		for i := 1; i <= 6; i++ {
+			quota(fmt.Sprintf("guard_%d", i), []int{1})
+		}
+		expect("nexus_boss")
+		actor("sekrion", 14)
+		kill("sekrion")
+	case "echo-chamber":
+		expect("arena_initial")
+		// These exact four-category desired counts come from current BAP source.
+		quota("sq_initial_harpies[0]", []int{1, 1, 1, 1})
+		if run.Snapshot().State["phase"] == "arena" {
+			quota("sq_initial_harpies[1]", []int{1, 1, 1, 1})
+		}
+		expect("initial_charge")
+		deposit("initial_deposit")
+		expect("boss_summon")
+		deposit("boss_deposit_0")
+		if run.Snapshot().State["bossWindowOpen"] != true {
+			t.Fatal("native damage producer has no current open-window contract")
+		}
+		actor("restorative_mind", 14)
+		kill("restorative_mind")
+	case "shadow-thief":
+		expect("walker")
+		actor("walker", 14)
+		kill("walker")
+		expect("chase")
+		actor("chase-taniks", 14)
+		actor("chase-taniks", 6)
+		expect("chase-retreat")
+		send("strike.trigger", map[string]any{"name": "final-room"})
+		expect("final")
+		actor("final-taniks", 14)
+		kill("final-taniks")
+	case "shield-brothers":
+		expect("arena_reset")
+		expect("arena_initial")
+		quota("sq_psions01", []int{4})
+		quota("sq_phalanx01", []int{3})
+		quota("sq_legionary01", []int{4})
+		expect("scan_arm")
+		send("strike.object", map[string]any{"name": "scan", "generation": 9, "authorityGeneration": 9, "hasLiveEntity": true, "authorityInteractionRevision": 1, "authorityInteractionActive": false, "interactionRevision": 1, "interactionActive": true})
+		expect("melee")
+		actor("melee", 14)
+		actor("melee", 6)
+		expect("intermission_1")
+		quota("sq_enforcers_lite01", []int{1, 2, 2})
+		quota("sq_legionary02", []int{4})
+		expect("mortar")
+		actor("mortar", 14)
+		actor("mortar", 6)
+		expect("intermission_2")
+		quota("sq_enforcers_heavy01", []int{1, 3, 1})
+		quota("sq_centurion01", []int{3, 1})
+		expect("joint")
+		kill("melee")
+		kill("mortar")
+	default:
+		t.Fatalf("unexpectedkind %s", kind)
+	}
+	send("mission.countdown.elapsed", nil)
+	return events
+}

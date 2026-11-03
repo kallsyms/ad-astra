@@ -1,0 +1,161 @@
+--- a/v2/internal/bap/inventory_actions.go
++++ b/v2/internal/bap/inventory_actions.go
+@@ -12,14 +12,15 @@
+ )
+ 
+ // Definition action selectors observed in native Primary weapon and Chest Armor
+-// vault round trips, and General Vault Store/Take. These describe bucket contexts,
+-// not generic weapon/armor operations: Special weapon Store sends the distinct,
+-// currently unsupported selector 0x9a83. These are not item kinds. Deposit/withdraw
+-// must not be inferred by toggling location: retrying a deposit is never a withdrawal.
++// round trips, General Vault Store/Take requests, and Special weapon Store. These describe bucket
++// contexts, not generic weapon/armor operations or item kinds. Unobserved selectors
++// are not inferred. Deposit/withdraw must not be inferred by toggling location:
++// retrying a deposit is never a withdrawal.
+ type InventoryAction uint16
+ 
+ const (
+ 	InventoryDepositPrimaryWeapon  InventoryAction = 0x9a82
++	InventoryDepositSpecialWeapon  InventoryAction = 0x9a83
+ 	InventoryDepositGeneral        InventoryAction = 0x9a85
+ 	InventoryDepositChestArmor     InventoryAction = 0x9a89
+ 	InventoryWithdrawChestArmor    InventoryAction = 0x9a96
+@@ -57,7 +58,7 @@
+ 			return failure("unsupported container action")
+ 		}
+ 		switch InventoryAction(req.Operation) {
+-		case InventoryDepositPrimaryWeapon, InventoryDepositChestArmor, InventoryDepositGeneral:
++		case InventoryDepositPrimaryWeapon, InventoryDepositSpecialWeapon, InventoryDepositChestArmor, InventoryDepositGeneral:
+ 			mutation.ToVault = true
+ 		case InventoryWithdrawPrimaryWeapon, InventoryWithdrawChestArmor, InventoryWithdrawGeneral:
+ 			mutation.ToVault = false
+@@ -70,6 +71,9 @@
+ 		}
+ 		if int(binary.BigEndian.Uint16(req.Tail[:2])) != item.RawBAPKind {
+ 			return failure("item kind mismatch")
++		}
++		if InventoryAction(req.Operation) == InventoryDepositSpecialWeapon && item.Bucket != "special" {
++			return failure("item is not a Special weapon")
+ 		}
+ 		if (InventoryAction(req.Operation) == InventoryDepositGeneral || InventoryAction(req.Operation) == InventoryWithdrawGeneral) &&
+ 			investment.VaultBucketHash(item.Bucket) != investment.GeneralVaultBucketHash {
+--- /dev/null
++++ b/v2/internal/bap/inventory_actions_special_test.go
+@@ -0,0 +1,117 @@
++package bap
++
++import (
++	"context"
++	"encoding/binary"
++	"encoding/hex"
++	"reflect"
++	"testing"
++	"time"
++
++	"github.com/kallsyms/ad-astra/v2/internal/db"
++	"github.com/kallsyms/ad-astra/v2/internal/investment"
++)
++
++func TestNativeSpecialVaultStoreUsesCapturedSelector(t *testing.T) {
++	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
++	defer cancel()
++	store, account, character := newQuestMutationTestStore(t, ctx)
++	item := grantSpecialStoreTestItem(t, ctx, store, account.ID, character.ID, 34786)
++	main := &Session{id: "special-vault-store", role: "main", server: &Server{Store: store}, outbound: make(chan outboundBatch, 2)}
++	// Retained native frame9256: Preacher Mk.11 / Special Store. Its distinct
++	// selector was refused by the old handler; no withdrawal selector is inferred.
++	request, err := hex.DecodeString("01959a8360000019d457b34287e28000000100")
++	if err != nil {
++		t.Fatal(err)
++	}
++	batch := runGeneratedMutationRequest(t, ctx, main, 93, request, nil)
++	after, err := store.ItemByRuntimeKey(ctx, item.RuntimeKeyHex)
++	if err != nil || after.Container != "vault" || after.CharacterID != "" || after.StackCount != 1 {
++		t.Fatal("captured Special Store did not move the owned item", after, err)
++	}
++	if len(batch.messages) == 0 || batch.done == nil {
++		t.Fatal("Special Store did not await inventory publication")
++	}
++	for _, message := range batch.messages {
++		if message.msgID != MsgResourceList {
++			t.Fatal("Special Store emitted completion before inventory publication")
++		}
++	}
++	select {
++	case completion := <-main.outbound:
++		if len(completion.messages) != 1 || completion.messages[0].msgID != MsgGeneratedResponse || completion.messages[0].context != 93 {
++			t.Fatal("Special Store lost its generated completion")
++		}
++		reader := newBubbleReader(completion.messages[0].payload)
++		if reader.u(16) != StatusOK || reader.u(16) != uint64(GeneratedTokenVaultTransfer) || reader.u(4) != 1 {
++			t.Fatal("Special Store did not report success")
++		}
++		reader.u(32)
++		if !reader.padding() {
++			t.Fatal("Special Store completion padding is invalid")
++		}
++	case <-ctx.Done():
++		t.Fatal(ctx.Err())
++	}
++	retry := runGeneratedMutationRequest(t, ctx, main, 94, request, nil)
++	if len(retry.messages) != 1 || retry.messages[0].msgID != MsgGeneratedResponse {
++		t.Fatal("retried Special Store published inventory")
++	}
++	assertGeneratedFailure(t, retry.messages[0].payload, GeneratedTokenVaultTransfer)
++	held, err := store.ItemByRuntimeKey(ctx, item.RuntimeKeyHex)
++	if err != nil || !reflect.DeepEqual(held, after) {
++		t.Fatal("retried Special Store changed the stored item", held, after, err)
++	}
++}
++
++func TestNativeSpecialVaultStoreRejectsWrongCategoryAndAmount(t *testing.T) {
++	for _, trial := range []struct {
++		name   string
++		kind   uint16
++		amount int32
++	}{
++		{name: "Primary category", kind: 36366, amount: 1},
++		{name: "General category", kind: 34372, amount: 1},
++		{name: "zero amount", kind: 34786},
++		{name: "negative amount", kind: 34786, amount: -1},
++		{name: "more than stack", kind: 34786, amount: 2},
++	} {
++		t.Run(trial.name, func(t *testing.T) {
++			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
++			defer cancel()
++			store, account, character := newQuestMutationTestStore(t, ctx)
++			before := grantSpecialStoreTestItem(t, ctx, store, account.ID, character.ID, trial.kind)
++			main := &Session{id: "special-vault-refusal", role: "main", server: &Server{Store: store}, outbound: make(chan outboundBatch, 2)}
++			request := make([]byte, 19)
++			binary.BigEndian.PutUint16(request, GeneratedTokenVaultTransfer)
++			binary.BigEndian.PutUint16(request[2:], 0x9a83)
++			binary.BigEndian.PutUint64(request[4:], 0x60000019d457b342)
++			binary.BigEndian.PutUint16(request[12:], trial.kind)
++			binary.BigEndian.PutUint32(request[14:], uint32(trial.amount)^0x80000000)
++			batch := runGeneratedMutationRequest(t, ctx, main, 95, request, nil)
++			if len(batch.messages) != 1 || batch.messages[0].msgID != MsgGeneratedResponse {
++				t.Fatal("refused Special Store published inventory")
++			}
++			assertGeneratedFailure(t, batch.messages[0].payload, GeneratedTokenVaultTransfer)
++			after, err := store.ItemByRuntimeKey(ctx, before.RuntimeKeyHex)
++			if err != nil || !reflect.DeepEqual(before, after) {
++				t.Fatal("refused Special Store changed the item", before, after, err)
++			}
++		})
++	}
++}
++
++func grantSpecialStoreTestItem(t *testing.T, ctx context.Context, store *db.Store, owner, character string, kind uint16) db.Item {
++	t.Helper()
++	definition, ok := investment.APIItemByRawKind(kind)
++	if !ok {
++		t.Fatal("missing installed item definition", kind)
++	}
++	item, err := store.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: owner, CharacterID: character,
++		RuntimeKeyHex: "60000019d457b342", PublicHash: int64(definition.Hash), RawBAPKind: int(kind),
++		Name: definition.Name, Bucket: investment.BucketName(definition.BucketHash), Container: "backpack", StackCount: 1})
++	if err != nil {
++		t.Fatal(err)
++	}
++	return item
++}

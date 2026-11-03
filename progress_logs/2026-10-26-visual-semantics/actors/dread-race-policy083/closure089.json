@@ -1,0 +1,116 @@
+{
+  "unix": 1793655625.6203535,
+  "reason": "native Current152/ship camera9 without sceneReady; no beacon/contact/treatment",
+  "commands": [
+    {
+      "unix": 1793655609.8837836,
+      "argv": [
+        "docker",
+        "exec",
+        "48824e8b17880dfaddca5a50b6ba3f94130a97fb1ad3878a56070a025e7f382c",
+        "env",
+        "XDG_RUNTIME_DIR=/tmp/runtime-root",
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "pad",
+        "clear",
+        "--all"
+      ],
+      "returncode": 0,
+      "stdout": "ok\n",
+      "stderr": ""
+    },
+    {
+      "unix": 1793655610.1184547,
+      "argv": [
+        "docker",
+        "exec",
+        "48824e8b17880dfaddca5a50b6ba3f94130a97fb1ad3878a56070a025e7f382c",
+        "env",
+        "XDG_RUNTIME_DIR=/tmp/runtime-root",
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "stop"
+      ],
+      "returncode": 0,
+      "stdout": "stopped RPCS3 pids=[48]\n",
+      "stderr": ""
+    },
+    {
+      "unix": 1793655610.2495983,
+      "argv": [
+        "docker",
+        "exec",
+        "48824e8b17880dfaddca5a50b6ba3f94130a97fb1ad3878a56070a025e7f382c",
+        "env",
+        "XDG_RUNTIME_DIR=/tmp/runtime-root",
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "status"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"ipc_socket\": \"/tmp/runtime-root/rpcs3.sock\",\n  \"pine_error\": \"RPCS3 is not running.\",\n  \"processes\": [],\n  \"tracked_pid\": null\n}\n",
+      "stderr": ""
+    },
+    {
+      "unix": 1793655625.4186842,
+      "argv": [
+        "docker",
+        "stop",
+        "--time",
+        "15",
+        "48824e8b17880dfaddca5a50b6ba3f94130a97fb1ad3878a56070a025e7f382c"
+      ],
+      "returncode": 0,
+      "stdout": "Flag --time has been deprecated, use --timeout instead\n48824e8b17880dfaddca5a50b6ba3f94130a97fb1ad3878a56070a025e7f382c\n",
+      "stderr": ""
+    },
+    {
+      "unix": 1793655625.6092432,
+      "argv": [
+        "docker",
+        "stop",
+        "--time",
+        "15",
+        "a6bd2f79aafe3a009f8c09fabe3ab80a7c151b3656259b9cc1eba307bfdb18f1"
+      ],
+      "returncode": 0,
+      "stdout": "Flag --time has been deprecated, use --timeout instead\na6bd2f79aafe3a009f8c09fabe3ab80a7c151b3656259b9cc1eba307bfdb18f1\n",
+      "stderr": ""
+    }
+  ],
+  "containers": [
+    {
+      "Id": "48824e8b17880dfaddca5a50b6ba3f94130a97fb1ad3878a56070a025e7f382c",
+      "State": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 137,
+        "Error": "",
+        "StartedAt": "2026-11-02T21:14:40.017269363Z",
+        "FinishedAt": "2026-11-02T21:40:25.279171058Z"
+      }
+    },
+    {
+      "Id": "a6bd2f79aafe3a009f8c09fabe3ab80a7c151b3656259b9cc1eba307bfdb18f1",
+      "State": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-11-02T21:14:39.870799831Z",
+        "FinishedAt": "2026-11-02T21:40:25.450726042Z"
+      }
+    }
+  ]
+}

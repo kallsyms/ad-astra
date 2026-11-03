@@ -1,0 +1,150 @@
+{
+  "status": "completed_matched_fresh_lifetime_4_5_4_native_contrast",
+  "primary": {
+    "case_id": "equipment::sym_8d3165d6550d4f47ecfa3957",
+    "source_id": "sym_8d3165d6550d4f47ecfa3957",
+    "owner": "equipment/inventory.json#/declarations/127",
+    "symbol": "bap.CharacterProgression.Values",
+    "requested": "verified-causal",
+    "scope": "Component0 of native selected progression slot5, fixed definition117, supplies the XP total used to compute CharacterLevel rank and the Bounty Hunter rank5 vendor/dialog gate."
+  },
+  "phases": [
+    {
+      "phase": "A",
+      "native_pid": 33,
+      "rank": 4,
+      "values": [
+        10000,
+        0,
+        0
+      ],
+      "definition_index": 117,
+      "visible": "Bounty Tracker: no items available; no quest dialog",
+      "original": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/equipment/bounty-rank006/originals/Xander-A-settled006.png",
+        "bytes": 497030,
+        "sha256": "4eb885c5231d99b20e738917241d560c0455be23b00177e5706401f4661f9cc5"
+      }
+    },
+    {
+      "phase": "B",
+      "native_pid": 19860,
+      "rank": 5,
+      "values": [
+        16000,
+        0,
+        0
+      ],
+      "definition_index": 117,
+      "visible": "BOUNTY HUNTER quest dialog and available bounties; normal acceptance produced named acquisition notice",
+      "original": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/equipment/bounty-rank006/originals/Xander-B-settled006.png",
+        "bytes": 466428,
+        "sha256": "4784d2fce95a13222d7b0d0cf278616c126156e69f837095d5d577a7da0d5c4a"
+      }
+    },
+    {
+      "phase": "A2",
+      "native_pid": 27537,
+      "rank": 4,
+      "values": [
+        10000,
+        0,
+        0
+      ],
+      "definition_index": 117,
+      "visible": "Bounty Tracker: no items available; no quest dialog",
+      "original": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/equipment/bounty-rank006/originals/Xander-A2-settled006.png",
+        "bytes": 563744,
+        "sha256": "86bb6001fb8adcfc8cea983dc2e8c67e6b4b5823018d523d15d444d6587b9857"
+      }
+    }
+  ],
+  "controls": {
+    "same_fixture": "Closed Dye027 single-account row3 profile/40-269 character, privately cloned; original DB byte hash unchanged",
+    "character_key": "2000000021f35ec8",
+    "cached_level": 40,
+    "cached_light": 269,
+    "initial_source25": 0,
+    "initial_history18": 1,
+    "initial_history1530": 1,
+    "initial_native_progression_count": 37,
+    "complete_initial_resource_records_per_leg": 41,
+    "complete_initial_selected_body_bytes": 12901,
+    "A_B": "All complete initial resource records held except one XP leaf, root8.slot5.Values[0]. Complete selected body independently decoded; all other fields held.",
+    "A_A2": "Whole initial resource list byte-identical, including every child and companion.",
+    "fixtures": "A/B/A2 game tables differ only reward_progressions.value0; schema_migrations timestamps differ outside native game projection.",
+    "assistance": "Guarded own-player travel only: existing Cryptarch/Gunsmith anchors during initial route discovery, then measured Xander floor in B/A2. No vitality, super, enemy, NPC, quest, counter or palette runtime write.",
+    "client_lifetime_scope": "Same privately cloned profile and warm emulator caches reused across fresh native processes; no claim that local GUI/preferences were byte-identical. Complete game projection equality was independently verified."
+  },
+  "native_chain": [
+    "Current ordinary Store counter/layout\u2192loadCharacterProgressions\u2192CharacterProgression.Values/DefinitionIndex\u2192selected80801714 root8",
+    "Native00c46e58/00c47094 reads XP and signed definition index, resolves definition117 via investment service, computes rank;00c46818 floors it",
+    "Native source8 enables the first rank-count authored step flags; fifth CharacterLevel step enables0a09=2569 at rank5",
+    "Actual installed Xander event1/action0/sale\u22121 requires0a09 plus source25=0 and NOT history18/1530 true",
+    "A/B/A2 vendor views show absent/present/absent; B ordinary token0388 exactly matches retained retail request"
+  ],
+  "ordinary_acquisition": {
+    "request_frame": 506,
+    "request_hex": "038887800180007fffffff00",
+    "publication_frame": 507,
+    "complete_publication_bodies": 49,
+    "completion_frame": 508,
+    "status": 200,
+    "new_item_key": "60000021f00091f7",
+    "raw_kind": 38700,
+    "native_item_bytes": 155,
+    "native_item_consumed_bits": 1238,
+    "native_item_padding_bits": 2,
+    "notice_original": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/equipment/bounty-rank006/originals/Acquired-B006.png",
+      "bytes": 530930,
+      "sha256": "dbb98821e0e9e6a161da1f7d60b21eef8e8dd21421cb4223c31d8ff8bca94794"
+    },
+    "scope": "One normal quest acquisition on disclosed rank fixture; no bounty completion or earned XP claim."
+  },
+  "validation": {
+    "pure_server_build": "PASS; a2368af0c9b5839ccb623a119e41ce1b21f0bec82b938036497f4a67d92e2130",
+    "focused_db_and_native_export_tests": "Both PASS; execution006.json",
+    "offline_export": "190 complete native bodies decoded, A=A2, single XP leaf delta",
+    "actual_initial": "123 complete native bodies decoded across three legs; complete resource A=A2",
+    "actual_acquisition": "49 complete bodies decoded; matching200 completion follows publication",
+    "current_vs_served": "16 exact field dependency files equal",
+    "canonical_vs_runtime": "12 exact code/table spans equal; separate game/runtime patch manifests retained"
+  },
+  "preserved_failures": [
+    "Preparation004 inserted the counter without a publication layout: DB eligibility changed but writer exported no counters. Preserved fixture omission, not production failure.005/006 use InitializeRewardProgression and assert publisher input.",
+    "First two006 starts lacked donor Docker DeviceRequests (--gpus all), causing Vulkan fallback/OpenGL failure before BAP. First full failure log retained; correcting actual container GPU request restored normal Vulkan. No field failure inferred.",
+    "B measured relocation passed physics/ownership but final name OCR failed because the first Xander glyph rendered as a block. Original screenshot shows Bounty Tracker/Approach; ordinary vendor UI then names BOUNTY HUNTER. The OCR failure remains preserved, not relabeled route_passed.",
+    "Prior root220 Rahool slot13 Values[0] insensitive result and missing reputation supplier remain separate/open."
+  ],
+  "limits": [
+    "Matched fresh native/server lifetimes, not sole in-place ABA. Initial game state is equal apart from XP; ordinary B acquisition remains in its separate DB. A2 is a fresh unacquired baseline, not live quest rollback.",
+    "Only Values[0] in this exact CharacterLevel slot5/definition117 route is causal. No meaning or effect is established for components1/2, other progression definitions, daily/weekly windows, Rahool rank model or earned reputation.",
+    "Cached Level/Light stayed40/269. No general cached-level formula, XP-earning policy or whole CharacterProgression semantics are promoted.",
+    "DefinitionIndex117 and server prerequisite Hash/MinRank were held; no causal grade for those fields.",
+    "Runtime UI has neon/occlusion/glyph artifacts. Semantic dialog/list contrast is readable; no global rendering pass.",
+    "Current source closure is scoped to16 field dependencies, not whole current server or full CI. No production behavior edit was required.",
+    "Counter/definition tuples were verified in complete actual outbound wire; no direct RAM counter readback is claimed. The predicted native dialog contrast and fresh negative restoration qualify the bounded effect."
+  ],
+  "cleanup": "closure006.json: all owned native processes/controllers/helpers stopped, all containersPID0, original donor DB unchanged, row3/234/GPU/shared caches released.",
+  "evidence": [
+    "actual-initial-resources006.json",
+    "actual-full-initial-ABA006.json",
+    "actual-full-initial-A-B006.json",
+    "selected-native-records006.json",
+    "actual-acquisition-B006.json",
+    "native-source006.json",
+    "current-served-bridge006.json",
+    "runtime-provenance006.json",
+    "native-proof006.json",
+    "execution006.json",
+    "source-input006.json",
+    "originals006.json",
+    "closure006.json",
+    "approach-A-observation006.json",
+    "approach-B-replay006.json",
+    "approach-A2-replay006.json"
+  ]
+}

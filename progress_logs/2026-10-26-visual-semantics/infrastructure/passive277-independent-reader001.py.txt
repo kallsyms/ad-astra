@@ -1,0 +1,111 @@
+"""Independent closed Passive277 ordinary item/source/DB association review."""
+import hashlib
+import json
+import sqlite3
+import sys
+from pathlib import Path
+
+ROOT = Path('/home/nickgregory/d1-visual-semantics-20261026/equipment/passive277001/runtime002')
+OUT = Path('/home/nickgregory/d1-visual-semantics-20261026/infrastructure/passive277-independent-review001')
+OUT.mkdir(exist_ok=False)
+sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+trace = ROOT / 'evidence/server/case002/traces/decrypted_bap.jsonl'
+assert sha(trace) == '0b0decd87e67a45c0ee908e3601de14ecf8991cba3092efa5f646184eb8b9eb8'
+elf = Path('/home/nickgregory/d1c/rpcs3-config/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.ca.elf')
+assert sha(elf) == 'c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8'
+sys.path.insert(0, '/home/nickgregory/d1-visual-semantics-20261026/shared/tools')
+from analyze_bap7b_capture import parse_bap7b_payload
+from offline_schema_record import NativeSchemaReader
+from resolve_bap7b_descriptors import ElfImageClient
+from verify_bubble_roundtrip import Bits
+
+client = ElfImageClient(elf, 0x10000)
+reader = NativeSchemaReader(client)
+frames = [json.loads(line) for line in trace.read_text().splitlines()]
+target = 0x6001ea0000000001
+decoded = []
+envelopes = []
+handles = {}
+for frame in frames:
+    if frame.get('kind') != 'bap_frame' or frame.get('direction') != 'server_to_client':
+        continue
+    payload = bytes.fromhex(frame.get('payload_hex', ''))
+    resource = None
+    if frame.get('id') == 123:
+        resource = payload
+    elif frame.get('id') == 11 and payload.startswith(bytes.fromhex('00c800ce')):
+        bits = Bits(payload)
+        bits.u(32)
+        if bits.u(5) == 3:
+            count = bits.u(16)
+            resource = bytes(bits.u(8) for _ in range(count))
+            padding = len(payload) * 8 - bits.pos
+            assert 0 <= padding < 8 and bits.u(padding) == 0
+    if resource is None:
+        continue
+    parents = parse_bap7b_payload(frame, resource)
+    envelopes.append(dict(frame=frame['frame_order'], time=frame['frame_ts'], resource_bytes=len(resource), parents=len(parents)))
+    for parent in parents:
+        for child in parent.children:
+            if not child.payload or not (child.token == 0xeb4b8439 or child.key == target):
+                continue
+            if child.token not in handles:
+                handles[child.token] = client.schema_handle_for_token(child.token)
+            handle, schema_root = handles[child.token]
+            bits = Bits(child.payload)
+            fields = reader.read(bits, handle)
+            padding = len(child.payload) * 8 - bits.pos
+            assert 0 <= padding <= 7 and bits.u(padding) == 0
+            decoded.append(dict(frame=frame['frame_order'], time=frame['frame_ts'], context=frame.get('context'), connection=frame.get('conn_index'), parent_type=parent.parent_type, parent_key=f'{parent.parent_key:016x}', sequence=parent.sequence, flags=parent.flags, token=f'{child.token:08x}', key=f'{child.key:016x}', schema=f'{handle:08x}', schema_root=f'{schema_root:08x}', bytes=len(child.payload), bits=len(child.payload)*8-padding, zero_padding_bits=padding, payload_sha256=hashlib.sha256(child.payload).hexdigest(), fields=fields))
+
+items = [row for row in decoded if row['token'] == '0eb6ac38']
+selected = [row for row in decoded if row['token'] == 'eb4b8439']
+assert items and selected
+for row in items:
+    assert row['fields'][0]['value'] == target
+    assert row['fields'][3]['value'] == 33832
+
+def database(path, expected):
+    assert sha(path) == expected
+    db = sqlite3.connect(f'file:{path}?mode=ro&immutable=1', uri=True)
+    db.row_factory = sqlite3.Row
+    assert tuple(db.execute('PRAGMA quick_check').fetchone()) == ('ok',)
+    assert not db.execute('PRAGMA foreign_key_check').fetchall()
+    tables = {}
+    for name, sql in db.execute("SELECT name,sql FROM sqlite_master WHERE type='table' ORDER BY name"):
+        quoted = '"' + name.replace('"', '""') + '"'
+        rows = sorted(repr(tuple(row)) for row in db.execute('SELECT * FROM ' + quoted))
+        tables[name] = dict(schema_sha256=hashlib.sha256(sql.encode()).hexdigest(), count=len(rows), rows_sha256=hashlib.sha256('\n'.join(rows).encode()).hexdigest())
+    item = dict(db.execute('SELECT id,runtime_key_hex,public_hash,raw_bap_kind,name,bucket,container,power_level,stack_count FROM items WHERE runtime_key_hex=?', (f'{target:016x}',)).fetchone())
+    talent = json.loads(db.execute('SELECT state_json FROM item_talent_state WHERE item_id=?', (item['id'],)).fetchone()[0])
+    reference = dict(db.execute('SELECT raw_bap_kind,slot,selected_count,meta0,meta1,meta2 FROM selected_item_references WHERE runtime_key_hex=?', (f'{target:016x}',)).fetchone())
+    assert item['public_hash'] == 2272644375 and item['raw_bap_kind'] == 33832
+    assert reference == dict(raw_bap_kind=33832,slot=65,selected_count=0,meta0=1,meta1=62,meta2=0)
+    return dict(path=str(path), sha256=sha(path), tables=tables, item=item, talent=talent, reference=reference)
+
+prepared = database(ROOT/'server/case002-source.sqlite', '1b00a0305cac8723ef8a59b9dce0fa27ec6db7a988f9ecf5624285847333737a')
+closed = database(ROOT/'server/case002.sqlite', 'bdb88496b252b3c0b21f863b4236963bb7b03ed3e4482c506e50c4ce44fb6581')
+backup = database(ROOT/'server/case002-final.sqlite', '139c44dc5d05643f5b607d7194cca1e8b1dfe960f7f337f966822b17cf956735')
+assert len(prepared['tables']) == len(closed['tables']) == len(backup['tables']) == 59
+assert closed['tables'] == backup['tables']
+changed = [name for name in prepared['tables'] if prepared['tables'][name] != closed['tables'][name]]
+assert changed == ['accounts', 'activity_sessions', 'login_session_keys', 'login_sessions', 'resource_sequences']
+for key in ['item', 'talent', 'reference']:
+    assert prepared[key] == closed[key] == backup[key]
+
+proof = json.loads(Path('/tmp/passive277-source-proof003.json').read_text())
+for check in proof['checks'].values():
+    start = int(check['address'], 16) - 0x10000
+    expected = bytes.fromhex(check['expected_and_actual'])
+    assert client.data[start:start+len(expected)] == expected
+for window in proof['source_windows']:
+    start = int(window['start'],16)-0x10000
+    assert hashlib.sha256(client.data[start:start+window['bytes']]).hexdigest() == window['sha256']
+
+post = json.loads((ROOT/'evidence/preflight/case002-post-native-status.json').read_text())
+handback = json.loads((ROOT/'evidence/preflight/case002-runtime-handback.json').read_text())
+assert post['processes'] == []
+result = dict(trace=dict(path=str(trace),sha256=sha(trace),bytes=trace.stat().st_size,records=len(frames)), pristine_ELF_sha256=sha(elf), envelopes=envelopes, decoded=decoded, DB=dict(prepared=prepared,closed=closed,backup=backup,runtime_changed_tables=changed,all_target_and_durable_tables_held=True), static_native_checks=dict(constants=len(proof['checks']),windows=len(proof['source_windows']),proof_sha256=sha(Path('/tmp/passive277-source-proof003.json'))), native_post_status=post, handback=handback, scope='Ordinary delivered item/selected state and installed passive-list descriptive tooltip association only; no transmitted literal277, equip, grenade-capacity or isolated causal assertion.')
+path = OUT/'native-db-source-review001.json'
+path.write_text(json.dumps(result,indent=2)+'\n')
+print(json.dumps(dict(output=str(path),sha256=sha(path),records=len(frames),envelopes=len(envelopes),item_records=[{key:row[key]for key in ['frame','bytes','bits','zero_padding_bits']}for row in items],selected_records=[{key:row[key]for key in ['frame','bytes','bits','zero_padding_bits']}for row in selected],target_talent=closed['talent'],reference=closed['reference'],changed_tables=changed)))

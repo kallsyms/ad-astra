@@ -1,0 +1,54 @@
+{
+  "scope": "Full host batch executed with stubs only; no native/server/controller actions.",
+  "runner_sha256": "20cfab6e597d90f7d073fd04398aba9279b6b00045a1ff7239c2d3672131faa3",
+  "outcomes": [
+    {
+      "failure": null,
+      "merge": false,
+      "rejected": false,
+      "requests": 5,
+      "images": 4,
+      "native_reads": 16
+    },
+    {
+      "failure": null,
+      "merge": true,
+      "rejected": false,
+      "requests": 5,
+      "images": 4,
+      "native_reads": 16
+    },
+    {
+      "failure": "uncertain",
+      "merge": false,
+      "rejected": true,
+      "requests": 4,
+      "images": 2,
+      "native_reads": 8
+    },
+    {
+      "failure": "unrelated",
+      "merge": false,
+      "rejected": true,
+      "requests": 4,
+      "images": 2,
+      "native_reads": 8
+    },
+    {
+      "failure": "native drift",
+      "merge": false,
+      "rejected": true,
+      "requests": 4,
+      "images": 2,
+      "native_reads": 10
+    },
+    {
+      "failure": "pose",
+      "merge": false,
+      "rejected": true,
+      "requests": 4,
+      "images": 2,
+      "native_reads": 9
+    }
+  ]
+}

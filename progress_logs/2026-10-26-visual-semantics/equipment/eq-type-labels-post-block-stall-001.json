@@ -1,0 +1,38 @@
+{
+  "experiment_id": "eq-type-labels-post-block-stall-001",
+  "date": "2026-10-27 UTC",
+  "status": "Preserved post-measurement stall and restarted only owned client. New baseline qualification in progress.",
+  "owned_pid_before": 152775,
+  "owned_pid_after": 174639,
+  "boundary": "All measured type/rarity screenshots and A/A2 snapshots were captured before the post-block failed exit. No fixture mutation occurred after the stalled exit.",
+  "bounded_controls": [
+    "362-type-labels-return-Orbit: native Circle left the Scoutmail tooltip visible.",
+    "363-type-labels-post-block-Start-control: native Start left precisely the same PNG/RGB as 362."
+  ],
+  "identical_controls": {
+    "png_sha256": "23935f95e939b4f9ac5edf8fdea371ab3077ad401283da212aa97cc955034dfe",
+    "rgb_sha256": "19c4881477c1c6bf15d97f6b0c3bd520c84ddf4156d1d0c6df6695e21d73155b"
+  },
+  "qualification": "PINE still reported running NPUB31202; no owned menu or flow helper remained; focus was the owned Vulkan game window. Those facts do not prove native progression.",
+  "log_snapshot_before_stop": {
+    "path": "client/pid152775-closed/RPCS3.log",
+    "bytes": 39873788,
+    "sha256": "303e6a54dde7ac9c7d963c2938ee9c476a18fb942b0b0b4be89240b8a9ec044f",
+    "bulk_location": "Owned a7950x evidence only; not copied to local workspace."
+  },
+  "new_headless_prerequisite": {
+    "old_config_sha256": "7a89218e4a81c321d9ea3531bc172770073a66e98b43226a40790bd004d48fff",
+    "new_config_sha256": "921091eb545a0591cebe45580df57d7fd52bb351b9217daa084b901ea0c0425c",
+    "one_semantic_change": "Audio.Renderer YAML null changed to quoted string Null. Parsed configuration equality was checked after replacing only this scalar.",
+    "actual_new_log": "cellAudio initializing. Backend: Null",
+    "retained_settings": "Same custom RPCN34 binary SHA fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a; Vulkan; LLVM PPU/SPU.",
+    "scope": "Disclosed headless prerequisite for the next fresh baseline. Neither the presence of Cubeb errors nor restarting with Null proves the stall cause. Audio is outside subsequent equipment visual claims."
+  },
+  "startup_control_limits": [
+    "The first screenshot attempt omitted required Linux --full-screen and produced no file; the corrected attempt captured original 364.",
+    "Original 364 qualifies the native Experimental Build Warning; owned X11 Yes click dismisses it and the window tree confirms removal.",
+    "Input 365 occurred during the boot transition, before the actual title was observed. It is not a title-progress witness.",
+    "Original 366 qualifies the actual title; input 367 advances to Join and Conquer. Circle 368 reaches Verifying Content."
+  ],
+  "restoration": "The working trial DB remains unchanged across restart. At final teardown preserve current closed originals and restore the consistent pretrial DB snapshot, original Cubeb configuration and screensaver timeout."
+}

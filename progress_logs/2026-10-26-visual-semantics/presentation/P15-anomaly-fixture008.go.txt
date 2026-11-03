@@ -1,0 +1,88 @@
+package bap
+
+import "fmt"
+
+// This file exists only in the disposable audit source tree. It registers one
+// authored map/mode for Results UI, without a PvP gameplay or reward policy.
+const visualAnomalyRegistry uint32 = 0xc2dacaf7
+
+var visualAnomalySelection = DirectorSelection{ActivityHash: 0x3e5612af, ActivityType: 0xebb81a5f}
+
+func visualAnomalyPublicationKind(core *selectedAccountCore) string {
+	if core == nil || core.Role != SelectedAccountPrimaryStream ||
+		core.Selection != visualAnomalySelection || core.Catalog != "pvp_anomaly" {
+		return ""
+	}
+	return activityDefinitions[visualAnomalySelection].Kind
+}
+
+func init() {
+	if _, exists := activityDefinitions[visualAnomalySelection]; exists {
+		panic("private Anomaly fixture would replace an existing selection")
+	}
+	activityDefinitions[visualAnomalySelection] = activityDefinition{
+		Kind: "anomaly-results-fixture", Catalog: "pvp_anomaly", WorldCatalog: "pvp_anomaly_world",
+		Destination: "pvp_anomaly", PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
+		// This fixture supplies the existing typed service-policy override used
+		// by the authored Clash Director member, rather than a persisted unlock.
+		Availability: &activityAvailability{Flag: 434},
+		Global: ActivityGlobalDefinition{
+			ActivityIndex: 128, ActivityIdentifier: "pvp_anomaly", BubbleCount: 1,
+			InitialInsertion: 0, InitialSpawnHash: EmptyDefinitionHash,
+			PrimaryChecksum: 0x627186ae, WorldChecksum: 0xc4647343,
+		},
+	}
+}
+
+func visualAnomalyGlobal(d ActivityGlobalDefinition, state *GlobalActivityState) {
+	if d.ActivityIndex == 128 && d.ActivityIdentifier == "pvp_anomaly" {
+		state.Unknown62A, state.Unknown62C = 95, 0
+	}
+}
+
+func visualAnomalyLayout(scene packageSceneDefinition, layout *ActivityAdmissionLayout) {
+	if layout.Registry == visualAnomalyRegistry && scene.StateHash == "e5b0f262" && scene.MapBubble == 0 {
+		layout.PlayerSlots = 12
+		layout.LifetimePhase = ActivityLifetimePlaying
+	}
+}
+
+func visualAnomalyAdmissionPlayer(character uint64, layout ActivityAdmissionLayout) PlayerSensorState {
+	state := initialPlayerSensorState(character)
+	if layout.Registry == visualAnomalyRegistry && character != 0 {
+		// Source006 qualifies this fixed service's ordinal0->ID16 mapping.
+		// Actual native definitions must still qualify before Results treatment.
+		state.Team = 16
+	}
+	return state
+}
+
+func visualAnomalyCore(core *selectedAccountCore) error {
+	if core.Selection != visualAnomalySelection {
+		return nil
+	}
+	if core.Catalog != "pvp_anomaly" && core.Catalog != "pvp_anomaly_world" {
+		return fmt.Errorf("private Anomaly admission has an unexpected catalog")
+	}
+	scene, err := destinationPackageScene(core.Catalog, 0)
+	if err != nil {
+		return err
+	}
+	layout, err := destinationAdmissionLayout(scene)
+	if err != nil {
+		return err
+	}
+	layout.HasGameplayStatistics = core.Definition.HasGameplayStatistics
+	core.Admission = &layout
+	if core.Role != SelectedAccountPrimaryStream {
+		return nil
+	}
+	if layout.Registry != visualAnomalyRegistry || layout.PlayerSlots != 12 || layout.Scoreboard != 1 {
+		return fmt.Errorf("private Anomaly primary differs from its authored layout")
+	}
+	if core.MissionAuthority != nil {
+		return fmt.Errorf("private Anomaly constructor would replace retained authority")
+	}
+	core.MissionAuthority = activityAdmissionAuthorities(core.missionPlayerCharacters(), layout)
+	return nil
+}

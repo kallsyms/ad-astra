@@ -1,0 +1,89 @@
+{
+  "activity": "hangar-stakes",
+  "baseline": "321cf163",
+  "decisions": [
+    {
+      "id": "HS3-IDENTITY",
+      "question": "Does automatic post-Cayde selection resolve the exact installed film?",
+      "prior": {
+        "first_report": "progress_logs/2026-10-22-story-av-pass/hangar-stakes/README.md",
+        "second_report": "progress_logs/2026-10-23-mission-second-pass/hangar-stakes/README.md"
+      },
+      "current_observation": "Current node226 hash/category0f0a84cb/833234ad matches captured selector08cb89aa7810ade9c89908; selected map2/state1 phase6859bd82 owns0329a724:F6:0 atslice17. Fresh hash/extent verification confirms all nine complete embedded raw resources and catalog hash.",
+      "evidence": [
+        "v2/internal/bap/hangar_stakes.go",
+        "v2/internal/bap/hangar_stakes_registration_test.go",
+        "progress_logs/2026-10-23-reconstruction-convergence/hangar-stakes/raw-fixture-rehash.json"
+      ],
+      "proposed_behavior": "Retain exact one-film successor identity; no City/category substitution.",
+      "classification": "corroborated",
+      "confidence": "high",
+      "missing_discriminator": "New native version comparison would be needed to broaden platform parity.",
+      "validation": "Fresh Python embedded source hash/extent check; inherited exact registration negatives/historical automatic selection.",
+      "production_reversals": 0
+    },
+    {
+      "id": "HS3-OWNERSHIP",
+      "question": "Should visible actors, dialogue or score become standalone producers?",
+      "prior": {
+        "first_report": "progress_logs/2026-10-22-story-av-pass/hangar-stakes/README.md",
+        "second_report": "progress_logs/2026-10-23-mission-second-pass/hangar-stakes/README.md"
+      },
+      "current_observation": "Selected source has22 controllers/106 placements: oneF6,16F12 and common lifetime/controllers; noF1/F2/F5/F11/F40. Fresh Results1294\u2192ship1303/Amanda1308 and Cayde1386\u2192wide1395\u2192nearblack1396 match film presentation. No gameplay encounter or standalone speech/music interface is qualified.",
+      "evidence": [
+        "progress_logs/2026-10-23-mission-second-pass/hangar-stakes/source-review.json",
+        "progress_logs/2026-10-23-reconstruction-convergence/hangar-stakes/targeted-frames.json"
+      ],
+      "proposed_behavior": "Retain film-owned presentation with no replicated soundtrack/population/timer.",
+      "classification": "corroborated",
+      "confidence": "high for selected source ownership; moderate for acoustic completeness",
+      "missing_discriminator": "Soundtrack decode/audible branch validation remains absent; zero standalone declarations is not silence.",
+      "validation": "Six retained visual samples freshly viewed; no continuous listening, score fingerprint or raw media copy.",
+      "production_reversals": 0
+    },
+    {
+      "id": "HS3-READMISSION",
+      "question": "Do both replacements retain movie state only after fresh F12 acknowledgment?",
+      "prior": {
+        "first_report": "progress_logs/2026-10-22-story-av-pass/hangar-stakes/README.md",
+        "second_report": "progress_logs/2026-10-23-mission-second-pass/hangar-stakes/README.md"
+      },
+      "current_observation": "First pass repaired admission-before-movie ordering and per-manager acknowledgment identity; second retained. Current repeated-C03 test has two independent replacements, Ready-only negative and actual successful newF12 Started acknowledgments before binding exact retained typed movie. Failed frozen acknowledgment recovery remains separately guarded.",
+      "evidence": [
+        "v2/internal/bap/mission_cinematic_readmission_test.go",
+        "progress_logs/2026-10-23-mission-second-pass/hangar-stakes/fixed-serving-comparison.json"
+      ],
+      "proposed_behavior": "Retain accepted shared admission/occurrence repair; no reversal.",
+      "classification": "corroborated",
+      "confidence": "high for bounded server contract",
+      "missing_discriminator": "Native reconnect playback continuity remains separate.",
+      "validation": "Inherited two damaging prepass/per-core-ID removal controls; current combined baseline suite includes unchanged test.",
+      "production_reversals": 0
+    },
+    {
+      "id": "HS3-PLAYHEAD",
+      "question": "Does typed retention prove native film/audio continuity?",
+      "prior": {
+        "first_report": "progress_logs/2026-10-22-story-av-pass/hangar-stakes/README.md",
+        "second_report": "progress_logs/2026-10-23-mission-second-pass/hangar-stakes/README.md"
+      },
+      "current_observation": "Historical custom-server capture proves cold automatic film Started/Retired/Orbit, not a replacement playback test. The PS4 reference ends nearblack1396 without Orbit. Exact typed state and F12 writes contain no native playhead/acoustic witness.",
+      "evidence": [
+        "progress_logs/2026-10-23-mission-second-pass/hangar-stakes/native-review.json",
+        "progress_logs/2026-10-23-mission-second-pass/hangar-stakes/viewing-review.json"
+      ],
+      "proposed_behavior": "Keep native reconnect playhead continuity unresolved.",
+      "classification": "unresolved",
+      "confidence": "high for evidence limitation",
+      "missing_discriminator": "A controlled native reconnect with frame/audio/playhead evidence.",
+      "validation": "No RPCS3 authorized; no new continuity test or inferred film-duration timer.",
+      "production_reversals": 0
+    }
+  ],
+  "classification_counts": {
+    "corroborated": 3,
+    "unresolved": 1
+  },
+  "production_changes": 0,
+  "production_reversals": 0
+}

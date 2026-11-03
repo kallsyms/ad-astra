@@ -1,0 +1,150 @@
+{
+  "review_id": "root-equipment-world-weapon-pattern001",
+  "reviewer": "root",
+  "lane": "equipment",
+  "case_ids": [
+    "equipment::sym_d5e36cea6038c1c93e440a7a"
+  ],
+  "covered_source_ids": [
+    "sym_d5e36cea6038c1c93e440a7a"
+  ],
+  "status": "verified-causal",
+  "acceptance_scope": "Received World Primary equipmentRecord.pattern 5\u21928\u21925 selects single-round\u2192three-round\u2192single-round discharge from the same released 0.08-second R1 pulse, with Marshal identity, art and World stats held. Exact consumer and two legal installed patterns only.",
+  "evidence": [
+    "equipment/world-weapon-pattern-root-independent-review001.json",
+    "equipment/eq-world-weapon-pattern-001-result.json",
+    "equipment/re-world-weapon-pattern-001/source-review001.json",
+    "equipment/re-world-weapon-pattern-001/private-build-receipt001.json"
+  ],
+  "independent_review": [
+    "Root viewed all six original pre/post screenshots and B video frames at4.4/4.6/4.8 seconds. B visibly fires while ammunition advances23\u219222\u219221; baseline and restoration consume one round. Icon changes are downstream observations, not independent enumeration proof.",
+    "Root independently decoded every original target World and item body using pristine native schemas and exact padding. Full World12927bits differs only /3/6/6/0/2 encoded32773\u219232776, bits5209/5210/5212. All three later239bit appearance-only updates are identical and contain no equipment replacement; A2 full World equals A. Marshal item1238bits/155bytes remains identical.",
+    "Root independently checked pre-shot and four delayed native readbacks per phase: received and assembled pattern, owner/generation/keys, art, stats and weapon handles remain coherent. Four delayed readings remain21; reserve and native weapon handles stay fixed within each phase. Same submitted pulse duration and neutral release are journaled, without claiming a measured guest edge timestamp.",
+    "Root independently checked three DB integrity/foreign-key results and compared six relevant whole tables; character, items, talents, equipment, visuals and currencies remain equal across phases. Ordinary login and resource bookkeeping is outside this equality.",
+    "Root reviewed the narrow typed private World projection: only Primary pattern changes, original full body and owned identity are guarded, and builder provenance is explicitly not delivery acknowledgement. Original trace plus received/assembled readbacks supply application evidence.",
+    "Root rehashed all359 sealed NAS files totaling157493521bytes and50 local originals. All three teardown receipts record both owned containers stopped, five global hashes restored and prepared source DB unchanged."
+  ],
+  "not_claimed": [
+    "No target, damage, element, loot, public kind, equip, roster/API alias, rate-of-fire formula or general pattern-value claim.",
+    "Fresh lifetimes have different activity, owner and generation identities and different scene clock/lighting. The same owned source and item key are qualified independently in each lifetime.",
+    "Actor position and yaw are identical. Small pitch differences from the same ordinary right-stick setup are reported.",
+    "The runner labels the view empty floor. Originals show unobstructed empty entry scenery and a stop sign; no enemy is used.",
+    "A requested quoted Null in its preserved config. The gzip archive under A actually belongs to B by its header; the dated correction excludes it as A effective-backend proof. B and A2 have their own actual Null log prefixes.",
+    "B initializes magazine capacity 24, loaded 24, reserve 206 and native weapon definition 80a6a093. A/A2 initialize capacity 22, loaded 22, reserve 189 and definition 80a6a09d. These are observed downstream pattern-selected covariates, not held inputs. No ammo writes occurred.",
+    "No roster/API pattern aliases, installed catalog fields, item kind, public hash, damage element or independent damage/stat units are promoted.",
+    "Earlier allocation/camera refusals and the omitted log environment in one read are setup-only and retained. There were no R1 retries or additional treatment values."
+  ],
+  "archive": {
+    "host": "a3950x",
+    "root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-024/world-weapon-pattern001",
+    "manifest_sha256": "159a2399800618409e38b2b19086ae02087dc105fbc4bbece614757a2ecaffe7",
+    "verified_files": 359,
+    "verified_bytes": 157493521,
+    "local_verified_artifacts": 50
+  },
+  "root_native_review": {
+    "phases": {
+      "A": {
+        "worlds": [
+          {
+            "frame": 118,
+            "bits": 12927,
+            "bytes": 1616,
+            "sha256": "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9"
+          },
+          {
+            "frame": 148,
+            "bits": 239,
+            "bytes": 30,
+            "sha256": "0c321ef36bde2226c9ccb9c751017a76637939e6034b7f013189961806194acb"
+          }
+        ],
+        "item_records": [
+          {
+            "frame": 98,
+            "bits": 1238,
+            "sha256": "9630c9dcfa101f301a535e9dfda982e89ff2881045ee0a7a81d50b8c06a6cf4c"
+          }
+        ],
+        "native_owner": 201032400,
+        "pid": 60,
+        "pattern": 5,
+        "rounds": 1,
+        "four_delayed_samples_held": true
+      },
+      "B": {
+        "worlds": [
+          {
+            "frame": 50,
+            "bits": 12927,
+            "bytes": 1616,
+            "sha256": "6ed46dfd6b38c001d3941a7dfb56180be6b04c4b912d62b920354ff7a0424b78"
+          },
+          {
+            "frame": 80,
+            "bits": 239,
+            "bytes": 30,
+            "sha256": "0c321ef36bde2226c9ccb9c751017a76637939e6034b7f013189961806194acb"
+          }
+        ],
+        "item_records": [
+          {
+            "frame": 30,
+            "bits": 1238,
+            "sha256": "9630c9dcfa101f301a535e9dfda982e89ff2881045ee0a7a81d50b8c06a6cf4c"
+          }
+        ],
+        "native_owner": 184255192,
+        "pid": 58,
+        "pattern": 8,
+        "rounds": 3,
+        "four_delayed_samples_held": true
+      },
+      "A2": {
+        "worlds": [
+          {
+            "frame": 52,
+            "bits": 12927,
+            "bytes": 1616,
+            "sha256": "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9"
+          },
+          {
+            "frame": 62,
+            "bits": 239,
+            "bytes": 30,
+            "sha256": "0c321ef36bde2226c9ccb9c751017a76637939e6034b7f013189961806194acb"
+          }
+        ],
+        "item_records": [
+          {
+            "frame": 36,
+            "bits": 1238,
+            "sha256": "9630c9dcfa101f301a535e9dfda982e89ff2881045ee0a7a81d50b8c06a6cf4c"
+          }
+        ],
+        "native_owner": 1308327946,
+        "pid": 60,
+        "pattern": 5,
+        "rounds": 1,
+        "four_delayed_samples_held": true
+      }
+    },
+    "sole_native_delta": [
+      [
+        "/3/6/6/0/2",
+        32773,
+        32776
+      ]
+    ],
+    "changed_bits_MSB0": [
+      5209,
+      5210,
+      5212
+    ],
+    "six_DB_tables_held": true,
+    "received_and_assembled_sources_held": true,
+    "complete_world_A2_equal_A": true
+  },
+  "private_binary_sha256": "58bf5a07fb4031df461a4b677b52e02f265122c9f29e25b243a26b72d0dc534b",
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659"
+}

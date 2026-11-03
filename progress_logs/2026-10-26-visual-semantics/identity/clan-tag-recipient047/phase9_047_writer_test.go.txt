@@ -1,0 +1,135 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"testing"
+	"time"
+)
+
+func identityClan047WriterContext(t *testing.T) (*activityInstance, *Session, visualProbePublicationGuard) {
+	t.Helper()
+	key := StorySensorKey{storyCommonRegistry, 16, 3}
+	state := identityClan047Lifetime()
+	blob, err := json.Marshal(state)
+	if err != nil {
+		t.Fatal(err)
+	}
+	core := &selectedAccountCore{Catalog: "restoration", Role: SelectedAccountPrimaryStream,
+		Published: true, ClientSceneInitialized: true,
+		Admission:        &ActivityAdmissionLayout{Registry: storyCommonRegistry, Lifetime: 3, Timer: 2, ExperienceIndex: -1},
+		Join:             SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{CharacterKey: 0x200000000ef35ec8}},
+		MissionAuthority: map[StorySensorKey]missionSensorState{key: state}}
+	activity := &activityInstance{kind: "restoration"}
+	session := &Session{selectedCore: core, selectedCoreOwned: true, activity: activity, restorationSocket: 1,
+		outbound: make(chan outboundBatch, 1), conn: &storyPartialWriteConn{}, cryptoReady: true,
+		crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	session.towerBubble.current = &bubbleReference{Ordinal: 56, Index: 56, Hash: 782826392, Kind: 1}
+	activity.sockets[0] = session
+	guard := visualProbePublicationGuard{Baseline: visualProbeBaseline{Session: session, Core: core, Activity: activity,
+		Current: *session.towerBubble.current, Key: key, Domain: "lifetime", State: blob}}
+	return activity, session, guard
+}
+
+func identityClan047WriterCommand(guard visualProbePublicationGuard, phase ActivityLifetimePhase) storySensorCommand {
+	state := identityClan047Lifetime()
+	state.Phase = phase
+	return storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16,
+		State: state, PublicationGuard: &identityClan047PublicationGuard{guard, time.Now().Add(5*time.Second).UnixMilli()}}
+}
+
+func TestIdentityClan047RealWriterKeepsPhase9Isolated(t *testing.T) {
+	activity, session, guard := identityClan047WriterContext(t)
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	var records []initialSensorRecord
+	for index, leg := range []struct {
+		id    string
+		phase ActivityLifetimePhase
+	}{{"A-control3", ActivityLifetimePlaying}, {"eligible9", ActivityLifetimePhase(9)}, {"A2-playing3", ActivityLifetimePlaying}} {
+		done := make(chan error, 1)
+		go func() {
+			done <- activity.projectStoryCommands(ctx, "visual-probe/ID-CLAN047-"+leg.id,
+				[]storySensorCommand{identityClan047WriterCommand(guard, leg.phase)})
+		}()
+		batch := nextStoryBatch(t, ctx, session)
+		if err := finishStoryBatch(session, batch); err != nil {
+			t.Fatal(err)
+		}
+		if err := <-done; err != nil {
+			t.Fatal(err)
+		}
+		// writeMessages reparses and re-Marshals these payloads in place before
+		// encryption; inspect that actual serialization, not a direct codec call.
+		rows := feedbackBatchRows(t, batch)
+		if len(rows) != 1 || rows[0].RowKind != SASensorAuthUpdate {
+			t.Fatal("phase-only write added another resource row", rows)
+		}
+		stream, _, _, _ := admissionStreamForTest(t, rows[0].Body)
+		if len(stream.Records) != 1 || stream.Records[0].Key != guard.Baseline.Key {
+			t.Fatal("phase-only write added F17 or another sensor", stream.Records)
+		}
+		record := stream.Records[0].initialSensorRecord
+		actual, err := readActivityLifetimeRecord(record)
+		if err != nil || !identityClan047SameLifetime(actual, identityClan047WriterCommand(guard, leg.phase).State.(ActivityLifetimeState)) {
+			t.Fatal("normalized or serialized lifetime changed a held field", actual, err)
+		}
+		if _, exists := session.selectedCore.MissionAuthority[missionCountdownKey]; exists {
+			t.Fatal("field experiment created a countdown")
+		}
+		t.Logf("synthetic actual-writer leg%d F16 bits=%d hex=%s; F17 absent from batch and retained authority", index, record.Bits, hex.EncodeToString(record.Data))
+		records = append(records, record)
+	}
+	if records[0].Bits != records[2].Bits || !bytes.Equal(records[0].Data, records[2].Data) {
+		t.Fatal("A2 differs from A1")
+	}
+	var changed []int
+	for bit := 0; bit < records[0].Bits; bit++ {
+		mask := byte(1 << (7 - bit%8))
+		if records[0].Data[bit/8]&mask != records[1].Data[bit/8]&mask {
+			changed = append(changed, bit)
+		}
+	}
+	if len(changed) != 3 || changed[0] != 2 || changed[1] != 3 || changed[2] != 4 {
+		t.Fatal("full F16 differs outside native Phase bits", changed)
+	}
+}
+
+func TestIdentityClan047RealWriterRefusesChangedOwnership(t *testing.T) {
+	for _, drift := range []string{"current", "epoch", "admission", "occurrence", "deadline"} {
+		t.Run(drift, func(t *testing.T) {
+			activity, session, guard := identityClan047WriterContext(t)
+			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+			defer cancel()
+			done := make(chan error, 1)
+			command := identityClan047WriterCommand(guard, ActivityLifetimePhase(9))
+			go func() {
+				done <- activity.projectStoryCommands(ctx, "visual-probe/ID-CLAN047-eligible9",
+					[]storySensorCommand{command})
+			}()
+			batch := nextStoryBatch(t, ctx, session)
+			switch drift {
+			case "deadline":
+				command.PublicationGuard.(*identityClan047PublicationGuard).DeadlineUnixMilli = 0
+			case "current":
+				session.towerBubble.current.Index++
+			case "epoch":
+				session.towerBubble.sensorEpoch++
+			case "admission":
+				session.resourceJoinGeneration++
+			case "occurrence":
+				session.selectedCore.PhaseScenes.occurrence++
+			}
+			err := finishStoryBatch(session, batch)
+			if err == nil || <-done == nil || session.conn.(*storyPartialWriteConn).writes != 0 {
+				t.Fatal("changed queued ownership reached transport", err)
+			}
+			if !errors.Is(err, errStoryStreamPending) && !errors.Is(err, errStoryPublicationScope) {
+				t.Fatal("ownership failure returned an unrelated error", err)
+			}
+		})
+	}
+}

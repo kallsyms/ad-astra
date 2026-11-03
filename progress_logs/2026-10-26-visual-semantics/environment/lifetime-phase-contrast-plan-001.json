@@ -1,0 +1,108 @@
+{
+  "plan_id": "environment-lifetime-phase-001",
+  "date_utc": "2026-10-27",
+  "status": "root-approved conditional existing-publisher contrast; offline preparation only so far",
+  "case_ids": [
+    "ENV.FIELD.ActivityLifetimeState.Phase",
+    "ENV.ENUM.ActivityLifetimePhase.ActivityLifetimePlaying",
+    "ENV.ENUM.ActivityLifetimePhase.ActivityLifetimeResults"
+  ],
+  "source_ids": [
+    "sym_9f22cca9e5b904af826f73cd",
+    "sym_18bff6be61ffc3acd9cabd0b",
+    "sym_d44767fdf0e26c78fda64e0d"
+  ],
+  "question": "With the complete prepared F16 state and canonical F17 held, does Phase3→7→3 switch responsive playable view→Results UI→responsive playable view?",
+  "source": {
+    "elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "phase_getter": "00c07e2c reads F16 native+108",
+    "results_predicate": "00336eb8 returns Phase==7;00336e88 separately returns Phase==8",
+    "ui_consumer": "00817130..160 tests7/8 and explicitly sets derived mode4 for Phase7. Concrete mode label not inferred from that number.",
+    "flow_consumer": "00360f34 and0036106c test the exact Results predicate. No terminal Phase8 control is proposed.",
+    "raw_artifact_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/initial-selector-consumer-001",
+    "prior_result": "presentation/P03-results-observational-case.json; root112 remains whole-setup observational",
+    "preparation_source": "presentation/results-setup-v5.go.tmpl",
+    "preparation_source_sha256": "582f79cc97fe1b21e2969c56b0e9a2f19a0cd01cbe2864f6f851df6778dae8e6",
+    "compatibility": "Presentation owner confirmed the exact frozen lifetime/countdown recipe and no prior Phase-only reverse witness. Generic row3 v5 already supports lifetime/timer setup, capture, single-field publish and restore; do not copy presentation's case-specific hook/ID."
+  },
+  "fixture": {
+    "source": "epyc2:/home/nickgregory/d1-visual-semantics-20261026/environment/server/p08-sequence-001.closed.sqlite",
+    "source_sha256": "0da8f963a9fe91550864d4299ca02343c323946e66ccacaac8ac170e8bdb3c0d",
+    "bytes": 565248,
+    "tables": 59,
+    "account": "local-account",
+    "character": "titan-light8",
+    "native_key": "200000000ef35ec8",
+    "level": 2,
+    "light": 8,
+    "power": 8,
+    "provenance": "Stopped disclosed unearned tower-solo-gold continuation with exact legacy source42+527 access flags; ordinary P08 Restoration spawn was qualified. Preserve all rows; no progression, equipment, quest, stat or reward setup.",
+    "source_integrity": "ok",
+    "source_foreign_keys": [],
+    "copy": "Fresh owned stopped SQLite backup; compare schema/all table rows, source pre/post hash and target independent hash. Never require backup-file byte hash equality."
+  },
+  "runtime": {
+    "owner": "environment",
+    "host": "epyc2",
+    "server": "d1-visual-semantics-environment-20261026-server",
+    "client": "d1-visual-semantics-environment-20261026-client",
+    "network": "172.30.234.10 server/.11-.12 STUN/.20 client; original isolated row3",
+    "binary": "/home/nickgregory/d1-visual-semantics-20261026/environment/bin/d1-v2-server-environment-cinematic-v5",
+    "binary_sha256": "b742a082ef237b651ba70f407040b03b0f84c484802cdeecd93bdbda932567ac",
+    "publisher_source_sha256": "7b0941fdb1082445e6d1d60b31ede1a68bb38678c0cf020f5968b5ffb034a6cc",
+    "new_build": false,
+    "profile": "Owned row3 only; Vulkan/LLVM PPU+SPU/custom RPCN34. Preserve config/RPCN/launchers, original profiles and all shared236 artifacts.",
+    "audio": "Reuse qualified P08 private Unix Pulse/null-sink configuration under a new owned runtime/log path so Cubeb has a valid device. No audio field claim, host audio or row4 changes.",
+    "journal": "Existing append-only environment-live-v3/server/probe-receipts.jsonl: freeze/hash exact prefix + byte offset before start, retain appended suffix and verify prefix unchanged at closure.",
+    "evidence": "New exclusive environment/trial-001/lifetime-phase-001 and fresh server trace/stdout; refuse existing outputs and semantic request files."
+  },
+  "controls": {
+    "lifetime": {
+      "registry": "4786c0e0",
+      "family": 16,
+      "index": 3,
+      "name": "lifetime",
+      "domain": "lifetime",
+      "setup": "Frozen Results lifetime fixture with Phase3: Unknown01=0,Unknown02=false,PhaseIndex3,PhaseHash811c9dc5,Parameters[{Key6620573f,Booleantrue}], other explicit initial sentinels. MapBubble may be reconciled by ordinary projector; capture actual committed full state and hold it.",
+      "A1": 3,
+      "B": 7,
+      "A2": 3,
+      "field": "/Phase",
+      "required_equality": "Capture the actual prepared A, explicitly republish unchanged3 control, then publish7 and3 using the same baseline. Zeroing Phase must make all three committed/native states equal; A1/A2 full F16 record must match, including reset/presence/parameters/spawn/source."
+    },
+    "timer": {
+      "registry": "4786c0e0",
+      "family": 17,
+      "index": 2,
+      "name": "lifetime_timer",
+      "domain": "timer",
+      "setup": "missionCountdownState(0,current admitted sample): Runningtrue,MinElapsed0,MaxElapsed0,Elapsed0,Remaining0,Rate1,SampleTick=current owning sensor clock; extension defaults held.",
+      "required_equality": "Capture actual committed canonical F17 and retain all fields unchanged throughout measured block. The zero bounds keep the native timer clamped0 without phase-dependent resampling."
+    },
+    "held": "Same session/core/activity/generation/occurrence/epoch/Current56/character/physics owner/floor, full lifetime fields except Phase, timer, HUD stats/rewards/objectives and ordinary scene. No client memory, completion sensor, earned progress or reward writes."
+  },
+  "sequence": [
+    "Offline rehearse actual small host orchestration success and refusal/uncertain-write branches; validate every CLI/output path and full-state comparison before boot. No new general harness.",
+    "Fresh clone/trace/journal prefix, original binary/source/profile guards, private audio sink and strict checked dependency chain; start only owned234 pair after preparation success.",
+    "Ordinary title→own Titan2/Light8→Restoration Restart/Launch; use warm prior route and source-qualified access, no mission travel/combat. Qualify owned playable camera, real movement/jump and exact current controller.",
+    "Capture original lifetime/timer as cleanup baselines. Prepare canonical F17 and frozen lifetime with Phase3 through existing setup actions only, record all setup covariates. Capture actual prepared A states.",
+    "Require A1 original full-frame playable world plus bounded ordinary jump/land under the same owner and no menu. Publish unchanged Phase3 control and capture A1.",
+    "Publish only Phase7 once. Preserve original S05, committed full state, timed original full frames/video and held F17. Accept B sensitivity only if actual Results UI renders within the bounded5s window.",
+    "Publish only Phase3 once from the same baseline. Preserve original S05 and A2 view; require responsive owned playable camera plus ordinary jump/land. No force re-entry, alternate PhaseIndex/Hash or extra enum value if UI latches.",
+    "Restore original full lifetime then original timer through exact captured baselines if guards still hold. No blind retry after unknown/partial publication. Stop only owned RPCS3/server/Pulse; preserve original wire/receipt suffix/DB and restore original launchers/config."
+  ],
+  "failure_stops": [
+    "Preparation failure prevents dependent startup.",
+    "Unexpected context/ownership/current/epoch/lifetime fields, canonical timer overwrite or source request refusal stops mutation.",
+    "A1 not responsive after setup: no measured Phase7 treatment.",
+    "No Results sensitivity, latched/no-return A2, loss of readiness or refusal: scoped inconclusive; no force re-entry or replay.",
+    "Actual native full-record difference beyond Phase, or changed F17, invalidates the isolated claim even if images differ."
+  ],
+  "limits": [
+    "HUD-only fixture; no earned completion, reward, gameplay success or retail timing claim.",
+    "Native current clock/F15 ticks may progress normally and are separately journaled; no clock-field promotion.",
+    "Result remains conditional on actual complete native record comparison and visible reverse; source or packet delivery alone is insufficient.",
+    "Initial S01 cold24/16 plan remains withheld: local launch override and unqualified cold-Hangar spawn safety. Independent Slice remains not-run after empty fallback stop."
+  ]
+}

@@ -1,0 +1,139 @@
+package bap
+
+import (
+	"encoding/json"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"reflect"
+	"sort"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func TestActivityCompleted028PrepareEarned190(t *testing.T) {
+	output := os.Getenv("D1_ACTIVITY_COMPLETED028_OUTPUT")
+	if output == "" {
+		t.Fatal("isolated output directory required")
+	}
+	source := os.Getenv("D1_EARNED_GATE_LORD_EXIT_FIXTURE")
+	working := filepath.Join(output, "working190.sqlite")
+	copyDB := func(from, to string) {
+		t.Helper()
+		code := "import sqlite3,sys\ns=sqlite3.connect('file:'+sys.argv[1]+'?mode=ro',uri=True)\nd=sqlite3.connect(sys.argv[2])\ntry:s.backup(d)\nfinally:d.close();s.close()\n"
+		cmd := exec.CommandContext(t.Context(), "python3", "-c", code, from, to)
+		if raw, err := cmd.CombinedOutput(); err != nil {
+			t.Fatal(err, string(raw))
+		}
+	}
+	copyDB(source, working)
+	root, err := db.Open(t.Context(), working, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	store, err := root.WithAccount(t.Context(), "generated-destination")
+	if err != nil {
+		t.Fatal(err)
+	}
+	main := &Session{server: &Server{Store: store}}
+	if err := main.validateEarnedGateLordExitAwards(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	old, err := store.LoadGameState(t.Context(), earnedGateLordExitInstanceID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := earnedGateLordExitOriginal(old); err != nil {
+		t.Fatal(err)
+	}
+	before := restoredGateLordExitTableDigests(t, main)
+	claimsBefore, err := store.ListQuestRewardClaims(t.Context(), "generated-destination:titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	changes, applied, err := store.ReconcileQuestTransitions(t.Context(), "generated-destination", "generated-destination:titan-light8")
+	if err != nil || !applied {
+		t.Fatal("normal earned39136 transition unavailable", changes, err)
+	}
+	after := restoredGateLordExitTableDigests(t, main)
+	for _, table := range []string{"game_instances", "game_events", "game_event_receipts", "activity_awards", "reward_progressions"} {
+		if before[table] == "" || before[table] != after[table] {
+			t.Fatal("original completed190 state/awards/XP changed", table)
+		}
+	}
+	if err := main.validateEarnedGateLordExitAwards(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := store.LoadGameState(t.Context(), earnedGateLordExitInstanceID)
+	if err != nil || string(raw) != string(old) {
+		t.Fatal("original7124 snapshot changed", err)
+	}
+	const oldKey = "60000019d757b33f"
+	if len(changes.RetiredKeys) != 1 || changes.RetiredKeys[0] != oldKey || len(changes.GrantedKeys) != 1 {
+		t.Fatal("fixture preparation changed unrelated owned quests", changes)
+	}
+	items, err := store.ItemsForCharacter(t.Context(), "generated-destination:titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := ""
+	for _, item := range items {
+		if item.RuntimeKeyHex == oldKey {
+			t.Fatal("original completed39136 not transitioned")
+		}
+		if item.RawBAPKind == 39137 {
+			if key != "" {
+				t.Fatal("ambiguous current39137")
+			}
+			key = item.RuntimeKeyHex
+		}
+	}
+	if key == "" || key != changes.GrantedKeys[0] {
+		t.Fatal("expected current39137 missing", key, changes)
+	}
+	character, err := store.Character(t.Context(), "generated-destination:titan-light8")
+	if err != nil || character.Level != 40 || character.Light != 300 {
+		t.Fatal("original40/300 changed", character, err)
+	}
+	var progression map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(character.ProgressionJSON), &progression); err != nil {
+		t.Fatal(err)
+	}
+	var values []int32
+	if err := json.Unmarshal(progression["native_values"], &values); err != nil || len(values) != 1024 || values[86] != 600 {
+		t.Fatal("current39137 stage600 missing", err)
+	}
+	claimsAfter, err := store.ListQuestRewardClaims(t.Context(), character.ID)
+	if err != nil || len(claimsAfter) != len(claimsBefore)+1 {
+		t.Fatal("unexpected current quest claims", err)
+	}
+	for _, claim := range claimsBefore {
+		found := false
+		for _, candidate := range claimsAfter {
+			if reflect.DeepEqual(claim, candidate) {
+				found = true
+			}
+		}
+		if !found {
+			t.Fatal("original quest claim changed", claim.RuntimeKeyHex)
+		}
+	}
+	copyDB(working, filepath.Join(output, "prepared190-current004.sqlite"))
+	var changed []string
+	for table, digest := range before {
+		if after[table] != digest {
+			changed = append(changed, table)
+		}
+	}
+	sort.Strings(changed)
+	result := map[string]any{"id": "activity-completed028-earned190-preparation004", "status": "normal_current39136_to39137_fixture_preparation_pass", "original_snapshot_and_events_and_awards_and_XP_held": true, "original_instance": earnedGateLordExitInstanceID, "revision": 7124, "old_key": oldKey, "current_39137_key": key, "level_light_held": []int{40, 300}, "source86": 600, "changed_current_tables": changed, "current_table_count": len(before), "normal_transition": changes, "before_table_digests": before, "after_table_digests": after, "limits": []string{"Current policy transition of already-earned original39136 is disclosed setup, not new mission completion", "Source original immutable snapshot remains untouched; current clone schema migration and one quest transition are expected", "Actual normal192 retirement/result and39137 transition remain native obligations"}}
+	encoded, err := json.MarshalIndent(result, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(output, "earned190-preparation004.json"), append(encoded, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

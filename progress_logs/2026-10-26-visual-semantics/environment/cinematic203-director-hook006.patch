@@ -1,0 +1,23 @@
+--- a/v2/internal/bap/server.go
++++ b/v2/internal/bap/server.go
+@@ -1827,6 +1827,11 @@
+ 	case DirectorActivitySubtypeDirectorSelection:
+ 		launchSelection := len(req.SelectionRaw) > 0
+ 		selection, _ := ParseDirectorSelection(req.SelectionRaw)
++		launchContext := plain.Context
++		selection, launchContext, err = environmentHeroReturnDirectorEntry(ctx, s, launchContext, selection)
++		if err != nil {
++			return err
++		}
+ 		definition := activityDefinitions[selection]
+ 		kind := definition.Kind
+ 		s.mu.Lock()
+@@ -1837,7 +1842,7 @@
+ 		if kind == "guardian-intro" {
+ 			selected = selected && s.guardianIntro(ctx)
+ 		}
+-		if err := s.selectMissionInstance(ctx, selected, plain.Context, selection); err != nil {
++		if err := s.selectMissionInstance(ctx, selected, launchContext, selection); err != nil {
+ 			return err
+ 		}
+ 		s.markDirectorSelection(launchSelection)

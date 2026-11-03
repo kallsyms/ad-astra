@@ -1,0 +1,2156 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "case": "actual-operation-json-delayed-success",
+      "failure": null,
+      "error": null,
+      "requests": [
+        {
+          "label": "capture-original",
+          "action": "capture",
+          "value": null
+        },
+        {
+          "label": "setup-owned-include",
+          "action": "setup",
+          "value": null
+        },
+        {
+          "label": "A-include-control",
+          "action": "publish",
+          "value": false
+        },
+        {
+          "label": "B-exclude",
+          "action": "publish",
+          "value": true
+        },
+        {
+          "label": "C-include-restored",
+          "action": "publish",
+          "value": false
+        },
+        {
+          "label": "cleanup-authored-original",
+          "action": "restore",
+          "value": null
+        }
+      ],
+      "measured": [
+        "Q-original",
+        "A-include-control",
+        "B-exclude",
+        "C-include-restored",
+        "Z-authored-original"
+      ],
+      "cleanup": {
+        "required": true,
+        "publication_uncertain": false,
+        "wrote": true,
+        "native_original_ready": true,
+        "result": {
+          "activity": "",
+          "before": {
+            "retained": {
+              "Core": {
+                "ContentOrdinal": 19,
+                "DefinitionHash": 305419896,
+                "Unknown08": true,
+                "Unknown09": true,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                474286653
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "effective": {
+              "Core": {
+                "ContentOrdinal": 19,
+                "DefinitionHash": 305419896,
+                "Unknown08": true,
+                "Unknown09": true,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                474286653
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "console": {
+              "generation": 3,
+              "enabled": true,
+              "arguments": [
+                {
+                  "filter": {
+                    "field0": 1,
+                    "reference": {
+                      "key": 1281587500,
+                      "variant": 33,
+                      "index": 67
+                    },
+                    "field2": 0,
+                    "field3": false
+                  }
+                },
+                {
+                  "fields": {
+                    "field0": 0,
+                    "field1": 0,
+                    "field2": 1,
+                    "field3": 0,
+                    "field4": 0,
+                    "field5": 0,
+                    "field6": 0,
+                    "field7": 0,
+                    "field8": 0
+                  }
+                }
+              ]
+            },
+            "filter": {
+              "Predicates": [
+                {
+                  "Unknown00": 0,
+                  "Hash": 474286653
+                },
+                {
+                  "Operation": 0,
+                  "Player": {
+                    "Registry": 1200013536,
+                    "Family": 12,
+                    "Index": 5
+                  }
+                }
+              ]
+            },
+            "original": false,
+            "player": {
+              "Registry": 1200013536,
+              "Family": 12,
+              "Index": 5
+            },
+            "operation": 0
+          },
+          "captured_original": {
+            "retained": {
+              "Core": {
+                "ContentOrdinal": 19,
+                "DefinitionHash": 305419896,
+                "Unknown08": true,
+                "Unknown09": true,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                474286653
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "effective": {
+              "Core": {
+                "ContentOrdinal": 19,
+                "DefinitionHash": 305419896,
+                "Unknown08": true,
+                "Unknown09": true,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                474286653
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "console": {
+              "generation": 3,
+              "enabled": true,
+              "arguments": [
+                {
+                  "filter": {
+                    "field0": 1,
+                    "reference": {
+                      "key": 1281587500,
+                      "variant": 33,
+                      "index": 67
+                    },
+                    "field2": 0,
+                    "field3": false
+                  }
+                },
+                {
+                  "fields": {
+                    "field0": 0,
+                    "field1": 0,
+                    "field2": 1,
+                    "field3": 0,
+                    "field4": 0,
+                    "field5": 0,
+                    "field6": 0,
+                    "field7": 0,
+                    "field8": 0
+                  }
+                }
+              ]
+            },
+            "filter": {
+              "Predicates": [
+                {
+                  "Unknown00": 0,
+                  "Hash": 474286653
+                }
+              ]
+            },
+            "original": true,
+            "player": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            },
+            "operation": 0
+          },
+          "catalog": "devils-lair",
+          "character_key": "200000000ef35ec8",
+          "committed": {
+            "Predicates": [
+              {
+                "Unknown00": 0,
+                "Hash": 474286653
+              }
+            ]
+          },
+          "current": {
+            "Ordinal": 152,
+            "Hash": 998176502,
+            "Index": 152,
+            "Kind": 0,
+            "Mode": 0
+          },
+          "epoch": 0,
+          "generation": 7,
+          "occurrence": 2,
+          "record_limit": "Re-encoded retained state only; original outgoingS05 and native cache required independently.",
+          "requested_filter": {
+            "Predicates": [
+              {
+                "Unknown00": 0,
+                "Hash": 474286653
+              }
+            ]
+          },
+          "response_context_after": 5,
+          "retained_record_bits": 73,
+          "retained_record_hex": "c7010012a48e22851e80",
+          "sensor_sequence_after": 5,
+          "session_id": "owned-token-session"
+        },
+        "original_authority_restored": true,
+        "original_restored": true
+      },
+      "samples": [
+        {
+          "kind": "guard",
+          "stage": "original",
+          "measured": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-setup-owned-include",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-setup-owned-include",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-setup-owned-include",
+          "stage": "include",
+          "ready": true
+        },
+        {
+          "kind": "direct-positive-setup"
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-A-include-control",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-A-include-control",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-A-include-control",
+          "stage": "include",
+          "ready": true
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": true
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-C-include-restored",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-C-include-restored",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-C-include-restored",
+          "stage": "include",
+          "ready": true
+        },
+        {
+          "kind": "guard",
+          "stage": null,
+          "measured": false
+        },
+        {
+          "kind": "guard",
+          "stage": "original",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-cleanup-original",
+          "stage": "original",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "original",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-cleanup-original",
+          "stage": "original",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "original",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-cleanup-original",
+          "stage": "original",
+          "ready": true
+        }
+      ]
+    },
+    {
+      "case": "pose-after-B",
+      "failure": "pose-after-B",
+      "error": "rejected pose tuple retained",
+      "requests": [
+        {
+          "label": "capture-original",
+          "action": "capture",
+          "value": null
+        },
+        {
+          "label": "setup-owned-include",
+          "action": "setup",
+          "value": null
+        },
+        {
+          "label": "A-include-control",
+          "action": "publish",
+          "value": false
+        },
+        {
+          "label": "B-exclude",
+          "action": "publish",
+          "value": true
+        },
+        {
+          "label": "cleanup-authored-original",
+          "action": "restore",
+          "value": null
+        }
+      ],
+      "measured": [
+        "Q-original",
+        "A-include-control",
+        "B-exclude",
+        "Z-authored-original"
+      ],
+      "cleanup": {
+        "required": true,
+        "publication_uncertain": false,
+        "wrote": true,
+        "native_original_ready": true,
+        "result": {
+          "activity": "",
+          "before": {
+            "retained": {
+              "Core": {
+                "ContentOrdinal": 19,
+                "DefinitionHash": 305419896,
+                "Unknown08": true,
+                "Unknown09": true,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                474286653
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "effective": {
+              "Core": {
+                "ContentOrdinal": 19,
+                "DefinitionHash": 305419896,
+                "Unknown08": true,
+                "Unknown09": true,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                474286653
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "console": {
+              "generation": 3,
+              "enabled": true,
+              "arguments": [
+                {
+                  "filter": {
+                    "field0": 1,
+                    "reference": {
+                      "key": 1281587500,
+                      "variant": 33,
+                      "index": 67
+                    },
+                    "field2": 0,
+                    "field3": false
+                  }
+                },
+                {
+                  "fields": {
+                    "field0": 0,
+                    "field1": 0,
+                    "field2": 1,
+                    "field3": 0,
+                    "field4": 0,
+                    "field5": 0,
+                    "field6": 0,
+                    "field7": 0,
+                    "field8": 0
+                  }
+                }
+              ]
+            },
+            "filter": {
+              "Predicates": [
+                {
+                  "Unknown00": 0,
+                  "Hash": 474286653
+                },
+                {
+                  "Operation": 1,
+                  "Player": {
+                    "Registry": 1200013536,
+                    "Family": 12,
+                    "Index": 5
+                  }
+                }
+              ]
+            },
+            "original": false,
+            "player": {
+              "Registry": 1200013536,
+              "Family": 12,
+              "Index": 5
+            },
+            "operation": 1
+          },
+          "captured_original": {
+            "retained": {
+              "Core": {
+                "ContentOrdinal": 19,
+                "DefinitionHash": 305419896,
+                "Unknown08": true,
+                "Unknown09": true,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                474286653
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "effective": {
+              "Core": {
+                "ContentOrdinal": 19,
+                "DefinitionHash": 305419896,
+                "Unknown08": true,
+                "Unknown09": true,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                474286653
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "console": {
+              "generation": 3,
+              "enabled": true,
+              "arguments": [
+                {
+                  "filter": {
+                    "field0": 1,
+                    "reference": {
+                      "key": 1281587500,
+                      "variant": 33,
+                      "index": 67
+                    },
+                    "field2": 0,
+                    "field3": false
+                  }
+                },
+                {
+                  "fields": {
+                    "field0": 0,
+                    "field1": 0,
+                    "field2": 1,
+                    "field3": 0,
+                    "field4": 0,
+                    "field5": 0,
+                    "field6": 0,
+                    "field7": 0,
+                    "field8": 0
+                  }
+                }
+              ]
+            },
+            "filter": {
+              "Predicates": [
+                {
+                  "Unknown00": 0,
+                  "Hash": 474286653
+                }
+              ]
+            },
+            "original": true,
+            "player": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            },
+            "operation": 0
+          },
+          "catalog": "devils-lair",
+          "character_key": "200000000ef35ec8",
+          "committed": {
+            "Predicates": [
+              {
+                "Unknown00": 0,
+                "Hash": 474286653
+              }
+            ]
+          },
+          "current": {
+            "Ordinal": 152,
+            "Hash": 998176502,
+            "Index": 152,
+            "Kind": 0,
+            "Mode": 0
+          },
+          "epoch": 0,
+          "generation": 7,
+          "occurrence": 2,
+          "record_limit": "Re-encoded retained state only; original outgoingS05 and native cache required independently.",
+          "requested_filter": {
+            "Predicates": [
+              {
+                "Unknown00": 0,
+                "Hash": 474286653
+              }
+            ]
+          },
+          "response_context_after": 5,
+          "retained_record_bits": 73,
+          "retained_record_hex": "c7010012a48e22851e80",
+          "sensor_sequence_after": 5,
+          "session_id": "owned-token-session"
+        },
+        "original_authority_restored": true,
+        "original_restored": true
+      },
+      "samples": [
+        {
+          "kind": "guard",
+          "stage": "original",
+          "measured": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-setup-owned-include",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-setup-owned-include",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-setup-owned-include",
+          "stage": "include",
+          "ready": true
+        },
+        {
+          "kind": "direct-positive-setup"
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-A-include-control",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-A-include-control",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-A-include-control",
+          "stage": "include",
+          "ready": true
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": true
+        },
+        {
+          "kind": "guard",
+          "stage": null,
+          "measured": false
+        },
+        {
+          "kind": "guard",
+          "stage": "original",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-cleanup-original",
+          "stage": "original",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "original",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-cleanup-original",
+          "stage": "original",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "original",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-cleanup-original",
+          "stage": "original",
+          "ready": true
+        }
+      ]
+    },
+    {
+      "case": "owner-after-B",
+      "failure": "owner-after-B",
+      "error": "real ownership change",
+      "requests": [
+        {
+          "label": "capture-original",
+          "action": "capture",
+          "value": null
+        },
+        {
+          "label": "setup-owned-include",
+          "action": "setup",
+          "value": null
+        },
+        {
+          "label": "A-include-control",
+          "action": "publish",
+          "value": false
+        },
+        {
+          "label": "B-exclude",
+          "action": "publish",
+          "value": true
+        }
+      ],
+      "measured": [
+        "Q-original",
+        "A-include-control"
+      ],
+      "cleanup": {
+        "required": true,
+        "publication_uncertain": false,
+        "wrote": false,
+        "native_original_ready": false,
+        "error": "RuntimeError('real ownership change')"
+      },
+      "samples": [
+        {
+          "kind": "guard",
+          "stage": "original",
+          "measured": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-setup-owned-include",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-setup-owned-include",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-setup-owned-include",
+          "stage": "include",
+          "ready": true
+        },
+        {
+          "kind": "direct-positive-setup"
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-A-include-control",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-A-include-control",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-A-include-control",
+          "stage": "include",
+          "ready": true
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        }
+      ]
+    },
+    {
+      "case": "permanent-B-pending",
+      "failure": "permanent-B-pending",
+      "error": "known write did not reach coherent expected native state; no resend",
+      "requests": [
+        {
+          "label": "capture-original",
+          "action": "capture",
+          "value": null
+        },
+        {
+          "label": "setup-owned-include",
+          "action": "setup",
+          "value": null
+        },
+        {
+          "label": "A-include-control",
+          "action": "publish",
+          "value": false
+        },
+        {
+          "label": "B-exclude",
+          "action": "publish",
+          "value": true
+        },
+        {
+          "label": "cleanup-authored-original",
+          "action": "restore",
+          "value": null
+        }
+      ],
+      "measured": [
+        "Q-original",
+        "A-include-control",
+        "Z-authored-original"
+      ],
+      "cleanup": {
+        "required": true,
+        "publication_uncertain": false,
+        "wrote": true,
+        "native_original_ready": true,
+        "result": {
+          "activity": "",
+          "before": {
+            "retained": {
+              "Core": {
+                "ContentOrdinal": 19,
+                "DefinitionHash": 305419896,
+                "Unknown08": true,
+                "Unknown09": true,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                474286653
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "effective": {
+              "Core": {
+                "ContentOrdinal": 19,
+                "DefinitionHash": 305419896,
+                "Unknown08": true,
+                "Unknown09": true,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                474286653
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "console": {
+              "generation": 3,
+              "enabled": true,
+              "arguments": [
+                {
+                  "filter": {
+                    "field0": 1,
+                    "reference": {
+                      "key": 1281587500,
+                      "variant": 33,
+                      "index": 67
+                    },
+                    "field2": 0,
+                    "field3": false
+                  }
+                },
+                {
+                  "fields": {
+                    "field0": 0,
+                    "field1": 0,
+                    "field2": 1,
+                    "field3": 0,
+                    "field4": 0,
+                    "field5": 0,
+                    "field6": 0,
+                    "field7": 0,
+                    "field8": 0
+                  }
+                }
+              ]
+            },
+            "filter": {
+              "Predicates": [
+                {
+                  "Unknown00": 0,
+                  "Hash": 474286653
+                },
+                {
+                  "Operation": 1,
+                  "Player": {
+                    "Registry": 1200013536,
+                    "Family": 12,
+                    "Index": 5
+                  }
+                }
+              ]
+            },
+            "original": false,
+            "player": {
+              "Registry": 1200013536,
+              "Family": 12,
+              "Index": 5
+            },
+            "operation": 1
+          },
+          "captured_original": {
+            "retained": {
+              "Core": {
+                "ContentOrdinal": 19,
+                "DefinitionHash": 305419896,
+                "Unknown08": true,
+                "Unknown09": true,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                474286653
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "effective": {
+              "Core": {
+                "ContentOrdinal": 19,
+                "DefinitionHash": 305419896,
+                "Unknown08": true,
+                "Unknown09": true,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                474286653
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "console": {
+              "generation": 3,
+              "enabled": true,
+              "arguments": [
+                {
+                  "filter": {
+                    "field0": 1,
+                    "reference": {
+                      "key": 1281587500,
+                      "variant": 33,
+                      "index": 67
+                    },
+                    "field2": 0,
+                    "field3": false
+                  }
+                },
+                {
+                  "fields": {
+                    "field0": 0,
+                    "field1": 0,
+                    "field2": 1,
+                    "field3": 0,
+                    "field4": 0,
+                    "field5": 0,
+                    "field6": 0,
+                    "field7": 0,
+                    "field8": 0
+                  }
+                }
+              ]
+            },
+            "filter": {
+              "Predicates": [
+                {
+                  "Unknown00": 0,
+                  "Hash": 474286653
+                }
+              ]
+            },
+            "original": true,
+            "player": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            },
+            "operation": 0
+          },
+          "catalog": "devils-lair",
+          "character_key": "200000000ef35ec8",
+          "committed": {
+            "Predicates": [
+              {
+                "Unknown00": 0,
+                "Hash": 474286653
+              }
+            ]
+          },
+          "current": {
+            "Ordinal": 152,
+            "Hash": 998176502,
+            "Index": 152,
+            "Kind": 0,
+            "Mode": 0
+          },
+          "epoch": 0,
+          "generation": 7,
+          "occurrence": 2,
+          "record_limit": "Re-encoded retained state only; original outgoingS05 and native cache required independently.",
+          "requested_filter": {
+            "Predicates": [
+              {
+                "Unknown00": 0,
+                "Hash": 474286653
+              }
+            ]
+          },
+          "response_context_after": 5,
+          "retained_record_bits": 73,
+          "retained_record_hex": "c7010012a48e22851e80",
+          "sensor_sequence_after": 5,
+          "session_id": "owned-token-session"
+        },
+        "original_authority_restored": true,
+        "original_restored": true
+      },
+      "samples": [
+        {
+          "kind": "guard",
+          "stage": "original",
+          "measured": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-setup-owned-include",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-setup-owned-include",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-setup-owned-include",
+          "stage": "include",
+          "ready": true
+        },
+        {
+          "kind": "direct-positive-setup"
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-A-include-control",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-A-include-control",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-A-include-control",
+          "stage": "include",
+          "ready": true
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": null,
+          "measured": false
+        },
+        {
+          "kind": "guard",
+          "stage": "original",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-cleanup-original",
+          "stage": "original",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "original",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-cleanup-original",
+          "stage": "original",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "original",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-cleanup-original",
+          "stage": "original",
+          "ready": true
+        }
+      ]
+    },
+    {
+      "case": "uncertain-B",
+      "failure": "uncertain-B",
+      "error": "actual terminal receipt unavailable",
+      "requests": [
+        {
+          "label": "capture-original",
+          "action": "capture",
+          "value": null
+        },
+        {
+          "label": "setup-owned-include",
+          "action": "setup",
+          "value": null
+        },
+        {
+          "label": "A-include-control",
+          "action": "publish",
+          "value": false
+        },
+        {
+          "label": "B-exclude",
+          "action": "publish",
+          "value": true
+        }
+      ],
+      "measured": [
+        "Q-original",
+        "A-include-control"
+      ],
+      "cleanup": {
+        "required": true,
+        "publication_uncertain": true,
+        "wrote": false,
+        "native_original_ready": false,
+        "original_restored": false
+      },
+      "samples": [
+        {
+          "kind": "guard",
+          "stage": "original",
+          "measured": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-setup-owned-include",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-setup-owned-include",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-setup-owned-include",
+          "stage": "include",
+          "ready": true
+        },
+        {
+          "kind": "direct-positive-setup"
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-A-include-control",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-A-include-control",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-A-include-control",
+          "stage": "include",
+          "ready": true
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        }
+      ]
+    },
+    {
+      "case": "uncertain-cleanup",
+      "failure": "uncertain-cleanup",
+      "error": "cleanup transport uncertain",
+      "requests": [
+        {
+          "label": "capture-original",
+          "action": "capture",
+          "value": null
+        },
+        {
+          "label": "setup-owned-include",
+          "action": "setup",
+          "value": null
+        },
+        {
+          "label": "A-include-control",
+          "action": "publish",
+          "value": false
+        },
+        {
+          "label": "B-exclude",
+          "action": "publish",
+          "value": true
+        },
+        {
+          "label": "C-include-restored",
+          "action": "publish",
+          "value": false
+        },
+        {
+          "label": "cleanup-authored-original",
+          "action": "restore",
+          "value": null
+        }
+      ],
+      "measured": [
+        "Q-original",
+        "A-include-control",
+        "B-exclude",
+        "C-include-restored"
+      ],
+      "cleanup": {
+        "required": true,
+        "publication_uncertain": true,
+        "wrote": false,
+        "native_original_ready": false,
+        "error": "RuntimeError('cleanup transport uncertain')"
+      },
+      "samples": [
+        {
+          "kind": "guard",
+          "stage": "original",
+          "measured": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-setup-owned-include",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-setup-owned-include",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": false
+        },
+        {
+          "kind": "native",
+          "phase": "await-setup-owned-include",
+          "stage": "include",
+          "ready": true
+        },
+        {
+          "kind": "direct-positive-setup"
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-A-include-control",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-A-include-control",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-A-include-control",
+          "stage": "include",
+          "ready": true
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-B-exclude",
+          "stage": "exclude",
+          "ready": true
+        },
+        {
+          "kind": "guard",
+          "stage": "exclude",
+          "measured": true
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-C-include-restored",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-C-include-restored",
+          "stage": "include",
+          "ready": false
+        },
+        {
+          "kind": "guard",
+          "stage": "include",
+          "measured": true
+        },
+        {
+          "kind": "native",
+          "phase": "await-C-include-restored",
+          "stage": "include",
+          "ready": true
+        },
+        {
+          "kind": "guard",
+          "stage": null,
+          "measured": false
+        }
+      ]
+    }
+  ],
+  "actual_json_sha256": "e0d5c6f2934b23d1922bda7a6cb40f2f2a2384f36db7a6258dda256f343bad25",
+  "batch_sha256": "66b16bd8ddc5a5b20cec2b88ab0c7141ece485eb44c103134977273bdee1c109",
+  "limit": "Offline actual-writer JSON and existing continuous/finally helper only; no runtime or visible result."
+}

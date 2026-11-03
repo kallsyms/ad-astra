@@ -1,0 +1,247 @@
+package bap
+
+// Private disposable-source adapter. It publishes one cached offer leaf and
+// never changes the database, platform licenses, or character progression.
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"time"
+)
+
+const offer248Control = "/run/evidence/server/offers248-control"
+
+type offer248Request struct {
+	CaseID            string `json:"case_id"`
+	Phase             int    `json:"phase"`
+	ExpectedSessionID string `json:"expected_session_id"`
+	ExpectedProfile   string `json:"expected_profile_sha256"`
+	ExpectedSource    string `json:"expected_source_offers_sha256"`
+	ExpectedBody      string `json:"expected_previous_body_sha256"`
+	Deadline          int64  `json:"deadline_unix_milli"`
+}
+
+type offer248Fixture struct {
+	registry *Registry
+	session  *Session
+	profile  string
+	source   string
+	phase    int
+	blocked  bool
+}
+
+func offer248SHA(data []byte) string {
+	sum := sha256.Sum256(data)
+	return hex.EncodeToString(sum[:])
+}
+
+func offer248Values(phase int) (uint8, uint8, error) {
+	switch phase {
+	case 0:
+		return 3, 3, nil
+	case 1:
+		return 3, 2, nil
+	case 2:
+		return 2, 3, nil
+	default:
+		return 0, 0, fmt.Errorf("only the three ordered A/B/A2 publications are allowed")
+	}
+}
+
+func offer248Body(source []uint8, value uint8) ([]byte, error) {
+	if len(source) != 256 || source[221] != 3 || source[248] != 3 ||
+		source[1] != 2 || source[231] != 2 || value != 2 && value != 3 {
+		return nil, fmt.Errorf("exact admitted companion offers and value2/3 required")
+	}
+	copyOfSource := bytes.Clone(source)
+	copyOfSource[248] = value
+	return buildAccountOffersDelta(copyOfSource)
+}
+
+func decodeOffer248Request(data []byte) (offer248Request, error) {
+	var request offer248Request
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&request); err != nil {
+		return request, err
+	}
+	if err := decoder.Decode(new(any)); err != io.EOF {
+		return request, fmt.Errorf("one complete request required")
+	}
+	if request.CaseID == "" || len(request.CaseID) > 80 || request.ExpectedSessionID == "" ||
+		request.Deadline <= time.Now().UnixMilli() {
+		return request, fmt.Errorf("explicit case/session and unexpired deadline required")
+	}
+	if _, _, err := offer248Values(request.Phase); err != nil {
+		return request, err
+	}
+	for _, digest := range []string{request.ExpectedProfile, request.ExpectedSource, request.ExpectedBody} {
+		decoded, err := hex.DecodeString(digest)
+		if err != nil || len(decoded) != sha256.Size {
+			return request, fmt.Errorf("complete profile/source/previous body hashes required")
+		}
+	}
+	return request, nil
+}
+
+func (fixture *offer248Fixture) apply(request offer248Request) (map[string]any, error) {
+	previous, next, err := offer248Values(request.Phase)
+	if err != nil || fixture.blocked || request.Phase != fixture.phase ||
+		request.Deadline <= time.Now().UnixMilli() {
+		return nil, fmt.Errorf("fixture phase, deadline or prior write no longer qualifies")
+	}
+	var session *Session
+	for _, candidate := range fixture.registry.sessionsForRole("main") {
+		if candidate.id == request.ExpectedSessionID && !candidate.closed.Load() {
+			if session != nil {
+				return nil, fmt.Errorf("ambiguous main session")
+			}
+			session = candidate
+		}
+	}
+	if session == nil || session.server == nil || session.server.Store == nil ||
+		fixture.session != nil && fixture.session != session {
+		return nil, fmt.Errorf("exact healthy original main session required")
+	}
+	deadline := time.UnixMilli(request.Deadline)
+	if limit := time.Now().Add(5 * time.Second); deadline.After(limit) {
+		deadline = limit
+	}
+	ctx, cancel := context.WithDeadline(context.Background(), deadline)
+	defer cancel()
+	account, character, err := session.accountProjectionState(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if account.ID != "pair-leader" || character.ID != "pair-leader:generated-destination:titan-light8" ||
+		character.RuntimeKeyHex != "2000000021f35ec8" || character.Class != "titan" ||
+		character.Level != 40 || character.Light != 300 || character.Power != 300 {
+		return nil, fmt.Errorf("exact disclosed Count-compatible Titan fixture required")
+	}
+	store, err := session.server.Store.WithAccount(ctx, account.ID)
+	if err != nil {
+		return nil, err
+	}
+	source, err := store.AccountOffers(ctx)
+	if err != nil {
+		return nil, err
+	}
+	profileSHA, sourceSHA := offer248SHA([]byte(character.ProgressionJSON)), offer248SHA(source)
+	if profileSHA != request.ExpectedProfile || sourceSHA != request.ExpectedSource ||
+		fixture.profile != "" && fixture.profile != profileSHA || fixture.source != "" && fixture.source != sourceSHA {
+		return nil, fmt.Errorf("complete profile or source offers changed")
+	}
+	before, err := offer248Body(source, previous)
+	if err != nil || offer248SHA(before) != request.ExpectedBody {
+		return nil, fmt.Errorf("previous complete typed offer body differs")
+	}
+	body, err := offer248Body(source, next)
+	if err != nil {
+		return nil, err
+	}
+	key, err := parseHexUint64(account.ParentKeyHex)
+	if err != nil || key != 0x400000001abad13f {
+		return nil, fmt.Errorf("owned account resource key required")
+	}
+	list := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: key,
+		Children: []ResourceChild{{Token: BAP7BTokenAccountContainer, Key: key, Body: body}}}}}
+	result := map[string]any{"session_id": session.id, "phase": fixture.phase,
+		"source_profile_sha256": profileSHA, "source_offers_sha256": sourceSHA,
+		"previous_value": previous, "next_value": next, "source_slot": 248,
+		"runtime_flag": "138b", "other_255_values_held": true,
+		"before_body_sha256": offer248SHA(before), "body_sha256": offer248SHA(body),
+		"body_hex": hex.EncodeToString(body), "whole_write_completed": false,
+		"database_mutation": false, "license_authority_claim": false}
+	// From sequence allocation onward a failure is retained as uncertain and
+	// prevents another publication; the controller must not retry it blindly.
+	fixture.blocked = true
+	messages, err := session.ownedResourceMessages(ctx, list)
+	if err != nil || len(messages) != 1 {
+		return result, fmt.Errorf("single allocated resource record required: %v", err)
+	}
+	decoded, err := ParseResourceListPayload(messages[0].payload)
+	if err != nil || len(decoded.Parents) != 1 || len(decoded.Parents[0].Children) != 1 {
+		return result, fmt.Errorf("allocated envelope differs: %v", err)
+	}
+	parent := decoded.Parents[0]
+	child := parent.Children[0]
+	if parent.Type != ResourceParentInvestment || parent.Key != key || child.Key != key ||
+		child.Token != BAP7BTokenAccountContainer || !bytes.Equal(child.Body, body) {
+		return result, fmt.Errorf("allocated recipient or body differs")
+	}
+	result["resource_sequence"], result["application_context"] = parent.Sequence, messages[0].context
+	result["whole_payload_hex"] = hex.EncodeToString(messages[0].payload)
+	result["whole_payload_sha256"] = offer248SHA(messages[0].payload)
+	if err := session.enqueueBatchAndWait(ctx, messages); err != nil {
+		return result, fmt.Errorf("write failed or is uncertain; no automatic retry: %w", err)
+	}
+	result["whole_write_completed"] = true
+	afterAccount, afterCharacter, err := session.accountProjectionState(ctx)
+	if err != nil || session.closed.Load() || afterAccount.ID != account.ID ||
+		afterAccount.ParentKeyHex != account.ParentKeyHex || afterCharacter.ID != character.ID ||
+		afterCharacter.RuntimeKeyHex != character.RuntimeKeyHex || afterCharacter.Class != character.Class ||
+		afterCharacter.Level != character.Level || afterCharacter.Light != character.Light ||
+		afterCharacter.Power != character.Power || afterCharacter.ProgressionJSON != character.ProgressionJSON {
+		return result, fmt.Errorf("owner/profile changed across completed publication")
+	}
+	afterSource, err := store.AccountOffers(ctx)
+	if err != nil || !bytes.Equal(source, afterSource) {
+		return result, fmt.Errorf("source offers changed across completed publication")
+	}
+	fixture.session, fixture.profile, fixture.source = session, profileSHA, sourceSHA
+	fixture.phase++
+	fixture.blocked = false
+	return result, nil
+}
+
+func startOffer248Fixture(registry *Registry) {
+	fixture := &offer248Fixture{registry: registry}
+	go func() {
+		ticker := time.NewTicker(250 * time.Millisecond)
+		defer ticker.Stop()
+		seen := map[string]bool{}
+		lastDigest := ""
+		for range ticker.C {
+			data, err := os.ReadFile(filepath.Join(offer248Control, "request.json"))
+			if err != nil || len(data) > 16*1024 {
+				continue
+			}
+			digest := offer248SHA(data)
+			if digest == lastDigest {
+				continue
+			}
+			lastDigest = digest
+			request, err := decodeOffer248Request(data)
+			var result map[string]any
+			if err == nil && seen[request.CaseID] {
+				err = fmt.Errorf("case ID already consumed")
+			}
+			if err == nil {
+				seen[request.CaseID] = true
+				result, err = fixture.apply(request)
+			}
+			receipt := map[string]any{"time_unix_milli": time.Now().UnixMilli(), "request_sha256": digest,
+				"request": request, "result": result, "status": "written"}
+			if err != nil {
+				receipt["status"], receipt["error"] = "refused", err.Error()
+			}
+			file, openErr := os.OpenFile(filepath.Join(offer248Control, "receipts.jsonl"), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
+			if openErr != nil {
+				fixture.blocked = true
+				continue
+			}
+			if json.NewEncoder(file).Encode(receipt) != nil {
+				fixture.blocked = true
+			}
+			if file.Close() != nil {
+				fixture.blocked = true
+			}
+		}
+	}()
+}

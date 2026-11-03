@@ -1,0 +1,118 @@
+{
+  "id": "P19-Results-CharacterKey-retained-observation001",
+  "status": "pending_root_review",
+  "case_id": "presentation::ActivityScoreboardPlayer.CharacterKey",
+  "source_id": "sym_3bddfa3330418bfa8850f3ed",
+  "owner_index": 51,
+  "proposed_grade": "observational",
+  "scope": "In the retained solo Restoration Results witness, the single player row CharacterKey equals the actual selected/admitted character200000000ef35ec8 and selects the displayed own-character Results row. Source closes raw64 authority identity\u2192local UI row\u2192native character-metadata lookup; no alternate-key causal contrast.",
+  "exact_primary_boundary": {
+    "producer": "ActivityScoreboard.marshal iterates Players and calls writeJoinScalar(&w,p.CharacterKey,64,0) before the distinct Boolean/statistics/rewards branches.",
+    "wire_native": "808008d0 Players present/count1; sole raw64 key200000000ef35ec8 in complete independently decoded records592/1539/1584, all1662bits consumed. Same actual C03 connection1/frame124 names selected character200000000ef35ec8.",
+    "authority_to_UI": "003a461c computes authorityPlayer=authority+ordinal*420 and copies its8 keybytes from+10..17 to outputModel+row*3f0+58..5f at003a4730..476c. This is the same key, not a nearby row identity or packet alias.",
+    "UI_to_metadata": "003a3b04 computes localRow+8 then pointer+50 (fullrow+58) and passes it to001361f4 at003a3b54; -1 lookup or null001581e0 context exits before row presentation. For the actual rendered row those source-required eligibility conditions were satisfied; no sampled call/register trace is invented.",
+    "metadata_presentation": "The successful character handle selects native player metadata from01a1d720;003a3c00 stores its identity, subsequent instructions copy metadata row fields and call the existing player presentation lookup7291ec. This proposal covers the CharacterKey row association, not those independent name/level/class producers."
+  },
+  "raw_native_source": {
+    "path": "presentation/P19-CharacterKey-native-windows001.json",
+    "sha256": "907b4a8bf3cfe2f4842c9f8a3a716c216eab728f5a6376eee2aab3a8c27d3756",
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json"
+  },
+  "supporting_source": {
+    "path": "presentation/P15-player-team-UI-eligibility-source001.json",
+    "sha256": "518e570a8a063810ac8e99575dcffae4033ad9b84f16d78af6b9d2ee149e218b"
+  },
+  "retained_complete_native_and_admission": {
+    "path": "presentation/P16-parent-player-retained-proof001.json",
+    "sha256": "ec9bcbc42cb0ccf319ecc7df1d610b9eb52255c06af16bcf1687ef6d90658085",
+    "original_native_sha256": "8ad146390d41d5e12ef08b38dec434e1223f61a90bb98872c4c17cf736a879b9",
+    "original_trace_sha256": "717b6c1b5a385aaa948367f3ce34d10167f6a54c858f597ea726b0194c5b0720",
+    "record_frames": [
+      592,
+      1539,
+      1584
+    ],
+    "CharacterKey": "200000000ef35ec8",
+    "C03_joins": [
+      {
+        "connection": 1,
+        "frame": 124,
+        "account_key": "4000000007bad13f",
+        "CharacterKey": "200000000ef35ec8",
+        "complete_original_C03": true
+      }
+    ]
+  },
+  "accepted_nearby_anchor": {
+    "review_id": "root-presentation-stats013-slot0",
+    "ledger_line": 118,
+    "scope": "Kills8/12/8 only; retained visible row is reused observationally for exact CharacterKey carrier, no inherited key causality",
+    "parent_review": 288
+  },
+  "selected_original": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot0-reentry013-002-B-view.reentry013.counter-page.png",
+    "sha256": "e0fb8d0385362d22d0703eab1a925cf4aed4433c4c4d3f133335eadaa10f4d6d",
+    "bytes": 564393,
+    "capture_started_unix": 1793087183.270637,
+    "file_completed_unix": 1793087184.6376264,
+    "latest_full_F15_before_capture": {
+      "connection": 1,
+      "frame": 1539,
+      "time": 1793087170.0967588,
+      "context": 211,
+      "schema": "808008d0",
+      "schema_start_bit": 2,
+      "bits": 1662,
+      "reset": 0,
+      "authority": 1,
+      "payload_left_aligned_sha256": "e4c457f9218b655df2db6be399faef690803b72e5e2f2d8534c03ce0ff494d88",
+      "statistics": [
+        12.0,
+        0.0,
+        0.0,
+        0.0,
+        0.25,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        6.0,
+        0.75,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        2.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "clock": {
+        "ticks": 4452,
+        "world_id_decimal": "15638734819890561078",
+        "world_id_hex": "d907f2760c1c0036"
+      }
+    }
+  },
+  "visual_inspection": {
+    "owner_viewed_original": true,
+    "actual": "One selected own-character row with class/emblem/nameplate and Kills12/PrecisionKills2/Deaths1; source key equal to actual admission. Name text is retained privately, not exported.",
+    "name_or_identity_producer_promotion": false
+  },
+  "producer_source_current_sha256": "85913fd214fcc70a973507db34f380a5051501e8391cc52db598c5d6c2318266",
+  "frozen_runtime_source_limit": "Current Entry DefinitionKey raw32 fix/rename is outside Players.CharacterKey branch; historical trial/proof source hashes remain immutable.",
+  "limits": [
+    "One own-character association in a single-player Results context; no alternate keys, missing metadata, cross-account or multi-player permutation test.",
+    "No isolated CharacterKey intervention; grade is observational.",
+    "No account DisplayName/NPID/ClanTag/Compact Level or Light producer coverage; visible identity uses already-present metadata.",
+    "Synthetic Results statistics and ordinary clock progression; no earned mission/reward/kill claim.",
+    "No Totals, reward.State or other named sibling promotion."
+  ],
+  "new_runtime_or_code_change": false,
+  "inventory_edited": false
+}

@@ -1,0 +1,129 @@
+{
+  "id": "equipment-provenance106-owner-integration107",
+  "lease": "Explicit equipment owner release; exactly four declarations only; all current sibling corrections preserved",
+  "before_inventory_sha256": "81d312b167a03ca3c92f795e8da7af7d8aa50929f417b3230e042236068f93c0",
+  "after_inventory_sha256": "e9ed34b8512a54d84b2f7ebb42d89d06dff6aaee6803721cdd7ae527740cddda",
+  "proposal": {
+    "path": "identity/equipment-vendor-recipe-provenance106-proposal.json",
+    "sha256": "8538e80b7ad1c9481c467f7e819ae860d6aa7e625e22217da9d9e9484cc3066e"
+  },
+  "rows": [
+    {
+      "row": 1424,
+      "source_id": "sym_d3828f07543cedd0ccba59b6",
+      "review_id": "root-vendor-recipe-provenance106-1424",
+      "root_line": 2576,
+      "root_line_sha256": "b16f1a89e7dc21417ab34c8774de45982cfd52233810983a37066ca742195518",
+      "prior_metadata": {
+        "claimed_meaning": "Public source sale identity",
+        "visual_scope": "candidate_native_or_indirect",
+        "classification": null,
+        "source_role": null
+      },
+      "current_metadata": {
+        "claimed_meaning": "Original public recipe-input item identity retained when generation replaces a native sale input with final reward items; not the current native sale selector or final granted item hash.",
+        "visual_scope": "source_metadata",
+        "classification": "source-binding",
+        "source_role": "supporting-catalog-metadata"
+      },
+      "held_status": {
+        "status": "unreviewed",
+        "assessment_status": "unverified",
+        "current_run": {
+          "status": "not_started",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "row": 1425,
+      "source_id": "sym_c6b1e4675344991bcd76c357",
+      "review_id": "root-vendor-recipe-provenance106-1425",
+      "root_line": 2577,
+      "root_line_sha256": "4557aadfcf6a4655ba56e0da69e80387015420cdbaffe8c4ec5e489bf1f6615a",
+      "prior_metadata": {
+        "claimed_meaning": "Matching compact source sale kind",
+        "visual_scope": "candidate_native_or_indirect",
+        "classification": null,
+        "source_role": null
+      },
+      "current_metadata": {
+        "claimed_meaning": "Original compact recipe-input kind retained alongside SaleItemHash after qualified recipe replacement; distinct from final reward kinds and the native sale row index.",
+        "visual_scope": "source_metadata",
+        "classification": "source-binding",
+        "source_role": "supporting-catalog-metadata"
+      },
+      "held_status": {
+        "status": "unreviewed",
+        "assessment_status": "unverified",
+        "current_run": {
+          "status": "not_started",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "row": 1432,
+      "source_id": "sym_318fa2d4fa6ff338a346e7e9",
+      "review_id": "root-vendor-recipe-provenance106-1432",
+      "root_line": 2578,
+      "root_line_sha256": "f283cf85be50bef0d80ca3c49b19d8f31ed529afecf067dbd4df2e070df85f8e",
+      "prior_metadata": {
+        "claimed_meaning": "Public vendor identity;not native vendor index",
+        "visual_scope": "candidate_native_or_indirect",
+        "classification": null,
+        "source_role": null
+      },
+      "current_metadata": {
+        "claimed_meaning": "Public vendor provenance retained with the generated reward policy after its vendor/category choice pool is constructed; current native action matching uses separate VendorBindings indices.",
+        "visual_scope": "source_metadata",
+        "classification": "source-binding",
+        "source_role": "supporting-catalog-metadata"
+      },
+      "held_status": {
+        "status": "unreviewed",
+        "assessment_status": "unverified",
+        "current_run": {
+          "status": "not_started",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "row": 1460,
+      "source_id": "sym_1912813deff8f61ddaf547d4",
+      "review_id": "root-vendor-recipe-provenance106-1460",
+      "root_line": 2579,
+      "root_line_sha256": "b191830292cb0c6b30d491b7ce6c3de107d2a927a484d2f16625e0a255c26ee7",
+      "prior_metadata": {
+        "claimed_meaning": "Exact installed native vendor row provenance",
+        "visual_scope": "candidate_native_or_indirect",
+        "classification": null,
+        "source_role": null
+      },
+      "current_metadata": {
+        "claimed_meaning": "Installed vendor resource-row tag retained as binding extraction provenance alongside its digest; current handlers match the derived native tuple, while catalog validation requires nonzero provenance.",
+        "visual_scope": "source_metadata",
+        "classification": "source-binding",
+        "source_role": "supporting-catalog-metadata"
+      },
+      "held_status": {
+        "status": "unreviewed",
+        "assessment_status": "unverified",
+        "current_run": {
+          "status": "not_started",
+          "evidence": []
+        }
+      }
+    }
+  ],
+  "changed_row_indices": [
+    1424,
+    1425,
+    1432,
+    1460
+  ],
+  "deep_held_except_selected_rows_sha256": "0fa0f9146cc92d0479c1d5512087cf3819098e3a2d7eba6904a243aae9d12027",
+  "validation": "All nonselected declarations including current Amanda138 and all other top-level sections deep equal; original text outside four row objects retained. Selected IDs/owners/locations/names/source_review/all statuses/current_run/controlled_experiment/required evidence held. Exact source-binding/source role/current-claim/scope metadata only, with prior metadata preserved. No C/O/native Boolean,007 visual inheritance, root result/experiment/count or production/runtime change.",
+  "production_or_runtime_edits": false
+}

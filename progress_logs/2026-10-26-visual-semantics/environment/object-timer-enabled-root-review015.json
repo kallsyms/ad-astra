@@ -1,0 +1,88 @@
+{
+  "review_number": 251,
+  "created_utc": "2026-10-31T03:34:53.079695+00:00",
+  "decision": "accept-partial-observational-expiry-onset",
+  "review": {
+    "reviewer": "root",
+    "lane": "environment",
+    "review_id": "root-environment-object-timer-enabled015",
+    "case_ids": [
+      "presentation::ObjectTimerArgument.Enabled"
+    ],
+    "covered_source_ids": [
+      "sym_7e146f1814e670d2b9e43837"
+    ],
+    "status": "verified-observational",
+    "acceptance_scope": "For the prepared Crota Finale attack timer, inner Enabled gates the expiry-triggering input: acknowledged false-to-true with the same completed paused timer core is followed by a visible world whiteout and pink/red treatment. Authored expiry also requests retirement of the event owner, consistent with the target disappearing before a post-B timer read. This is a partial observational expiry/onset association, not the full planned U/A/B/A2 causal contract.",
+    "independent_review": [
+      "Root individually viewed original U, A and B003/B004/B007 images. U/A and B+0.108s show the readable room; B+0.208s shows a world whiteout and B+0.741s pink/red treatment while HUD and crosshair remain. Originals were decoded without color changes or interpolation; write-to-frame timing is not asserted as exact native latency.",
+      "Independent complete native-schema decoding of actual A/B F4 records confirms321 bits and7 zero padding bits with only MSB-first bit125 changed: inner Enabled0-to-1. Outer Enabled, generation1, source, all timer core words, Unknown20 and placement fields remain held. The whole-stream companion carries ordinary scoreboard clock ticks, not another scene/effect mutation.",
+      "U has14 qualified living/source samples spanning11.8 native seconds at30Hz, inner enabled with paused unexpired core and fraction0, separating the earlier10-second birth effect. A has3 qualified living/source samples over1.833 native seconds with inner disabled and the completed paused core, fraction0. B is fully acknowledged on wire; the first B timer read refuses because the same handle/generation is no longer live, so no B native Enabled/fraction1 sample is claimed.",
+      "Exact authored threshold expiry creates child8108e50b/event8108e587/kind20resource8108e658 for6 simulation seconds and co-triggers other actions. Kind35 with flags0/1/0 and0.1-second delay invokes event-owner retirement through00454904 and qualified lifecycle callees. This supports legitimate self-retirement rather than attributing source loss to foreign state or player death; the precise executed retirement branch was not sampled.",
+      "Fresh admission and persisted post-B state retain Finale/current32/map4/stagewaiting, no ordinary JavaScript Oversoul deadline, deaths0 and empty pending actions. Same owned player remains living at the measured platform in the refusal evidence. Synthetic checkpoint/access fixture and guarded travel/player100x vitality assistance are disclosed; no earned raid progress, enemy-health or game-clock changes are claimed.",
+      "No further mutation was attempted after the source-liveness refusal. A2, six-second decay and Timer semantic cleanup were not observed. Owned native/server/client/recorder were stopped, player vitality and profile/prepare state restored, original380c master and RPCN held; no unsafe retry or guard relaxation occurred."
+    ],
+    "not_claimed": [
+      "No full causal/reversible contrast, native fraction1 observation, successful A2, readable restoration, six-second effect duration measurement or cancellation semantics.",
+      "No isolated kind20 pixel contribution, universal Enabled behavior, generic Timer units, sibling/alias/enum promotion or precise live retirement branch.",
+      "No successful Timer cleanup after refusal, ordinary unassisted survival, enemy kill or earned raid-completion claim. Prior failed setup attempts remain distinct and preserved."
+    ],
+    "evidence": [
+      "environment/object-timer-enabled-root-review015.json",
+      "environment/object-timer-enabled-partial-result015.json",
+      "environment/object-timer-enabled-independent-review015.json",
+      "environment/object-timer-runtime015/final-evidence-index015.json",
+      "environment/object-timer-expiry-source-followup005.json"
+    ]
+  },
+  "source_receipts": [
+    {
+      "path": "environment/object-timer-enabled-partial-result015.json",
+      "bytes": 8618,
+      "sha256": "b2119afe4765049aeeaa43ab8bff59f0bb8f565a65aa747064ab7b5418a50dc4"
+    },
+    {
+      "path": "environment/object-timer-enabled-independent-review015.json",
+      "bytes": 15369,
+      "sha256": "2a56fe6abb3fbb60de435f3362014ea1cea104b00bee004a0c496fbe400407ea"
+    },
+    {
+      "path": "environment/object-timer-runtime015/final-evidence-index015.json",
+      "bytes": 8374,
+      "sha256": "ef8b8a977052d63947bf70b8258a7f046fc3201e350f544b7e8165a64d5ba1cd"
+    },
+    {
+      "path": "environment/object-timer-expiry-source-followup005.json",
+      "bytes": 8738,
+      "sha256": "117fb26584fafdf032f961ef4a254ed37f353c9bf796dbcc34b84390c5aa083a"
+    }
+  ],
+  "original_images": [
+    {
+      "path": "captures/rpcs3/analysis/20261030-visual-semantics-object-timer015/U-unexpired-birth-settled.png",
+      "sha256": "5c00d701b6b6f48c1f83b69b1f66752e608cf40100b5d238684c3d1907ac4082",
+      "root_individually_viewed": true
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261030-visual-semantics-object-timer015/A-completed-disabled.png",
+      "sha256": "0d13677996a4f64f368cb3129ac983e939ad2bdceed0498c89e8544947e8e5ae",
+      "root_individually_viewed": true
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261030-visual-semantics-object-timer015/original-B-003.png",
+      "sha256": "b5d47e33a9623b9f323bfd3e9f100a82d034b0cacd13b0fa97aae37f0fb9e84f",
+      "root_individually_viewed": true
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261030-visual-semantics-object-timer015/original-B-004.png",
+      "sha256": "f07c55901fbe076025346cf3ea8b3097500e7297c7693ae34f3ff4b02399d5f7",
+      "root_individually_viewed": true
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261030-visual-semantics-object-timer015/original-B-007.png",
+      "sha256": "8556f3426afb3bdbcadbd17129e1c37dd855265bebcbb0d00da57a7266094e52",
+      "root_individually_viewed": true
+    }
+  ],
+  "full_planned_contrast_complete": false
+}

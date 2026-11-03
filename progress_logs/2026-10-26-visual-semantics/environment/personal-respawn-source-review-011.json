@@ -1,0 +1,30 @@
+{
+  "status": "bounded static source follow-up; no additional live result",
+  "time": 1793208702.13038,
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "remote_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/personal-respawn-source-011",
+  "files": [
+    {
+      "path": "personal-respawn-source-011/configuration-callback.txt",
+      "bytes": 1717,
+      "sha256": "c55105280a57f9398c960afbae7650b84cc73a8973465d6ba0bdbf2e3ae35c31"
+    },
+    {
+      "path": "personal-respawn-source-011/three-exact-target-refs.txt",
+      "bytes": 324,
+      "sha256": "93ac5c8a377659850bfe1f81279207002af04dbb4dac62d9a9b1bdbe922ac8b2"
+    },
+    {
+      "path": "personal-respawn-source-011/normalized-original-contract.json",
+      "bytes": 963,
+      "sha256": "8ece622eca3ea28e063f80af7a6fc3378526fd6eda1c8da3b6cce19cdd769656"
+    }
+  ],
+  "findings": [
+    "003adbb0 is an internal block of003adb74; callback resolves initialized type018df208, stores startup resource, obtains current simulation state and calls configuration selection/effective-map rebuild003ad704.",
+    "Exact references: callback003adb74 has OPD01856b78; effective-map rebuild interface0057c188 has OPD0185d570 in vtable013eca48+28. Zero directbranches in this exact-ref lookup is not an unused-code or global-absence claim.",
+    "No proved hot S01\u2192current mirror/rebuild path or VariableStateHash gate. Avoid repeating hot resends or assigning a guessed hash.",
+    "Independent original008 frame525 fullnative decoding locates WorldServerTime at1375/64bits; zero-only timestamp original SHA fdaaca4398bb74f19143655018c3dbce3588c5422b7643d452e346d0f4539536 supplies strict cold initial input contract."
+  ],
+  "next": "Root-approved cold012 initial publication, unchanged ordinary cache/writer, mandatory wire/current-mirror/effective-map value before any death."
+}

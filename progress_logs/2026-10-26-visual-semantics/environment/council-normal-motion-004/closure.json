@@ -1,0 +1,51 @@
+{
+  "time": 1793171951.2460282,
+  "status": "closed-no-publication-readiness-failure",
+  "server_stop": {
+    "argv": [
+      "docker",
+      "stop",
+      "d1-visual-semantics-environment-20261026-server"
+    ],
+    "returncode": 0,
+    "stdout": "d1-visual-semantics-environment-20261026-server\n",
+    "stderr": "",
+    "time": 1793171950.012293
+  },
+  "final_status": {
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "XDG_CONFIG_HOME=/run/client",
+      "d1-visual-semantics-environment-20261026-client",
+      "python3",
+      "/run/tools/rpcs3ctl.py",
+      "status"
+    ],
+    "returncode": 0,
+    "stdout": "{\n  \"ipc_socket\": \"/tmp/rpcs3.sock\",\n  \"pine_error\": \"RPCS3 is not running.\",\n  \"processes\": [],\n  \"tracked_pid\": null\n}\n",
+    "stderr": "",
+    "time": 1793171949.1642995
+  },
+  "launchers_restored": {
+    "start-server.sh": "a9ea1686e5b596c39cb818e90cb8ba1d31e22e82cbb0082bf13003dff3d7c10c",
+    "start-game.sh": "7c2f62d8a4a19aba0fea09bdd7b229041a02c339578575b1592920218d44f9cc"
+  },
+  "closed_log": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/council-normal-motion-004/client/RPCS3.closed.log",
+    "bytes": 27350396,
+    "sha256": "b8cf76a0868a55a2e70af410e0aca8b24b2bd7a04d1526455405efdacea93433"
+  },
+  "source_fixture_unchanged": "d366bdb5d095d19fdff525a3aeb13d881a325df3a498d3a371a79670e65d3315",
+  "journal_unchanged": {
+    "bytes": 380565,
+    "sha256": "30b8831f347d28ddd5bfb410cc5d1580bf9f8c4c8b72047d5d7ebeec609b46e1"
+  },
+  "experimental_requests": 0,
+  "semantics_writes": 0,
+  "setup_pose_write": "native/pane-view-relocation-002.json",
+  "shared_capture_namespace": "council-normal-motion-005",
+  "field_outcome": "none; ImmediateRevision not run",
+  "no_further_boot": true
+}

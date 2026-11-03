@@ -1,0 +1,28 @@
+{
+  "created_utc": "2026-10-27T18:40:07.366443+00:00",
+  "status": "exact descriptor namespace and observed layout association; no guard widened",
+  "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "static_token_descriptor_address": "0x1161efc",
+  "token": "30d274d2",
+  "registered_resource_class_word": "0x808017dc",
+  "embedded_wire_codec": "0x808017fd",
+  "embedded_wire_root": "0x1161f3c",
+  "decoded_stride": "0x908",
+  "descriptor_region_bytes": "0000011c30d274d200000000808017dc00000908080000000004040000103c30000000000000000000134e70000c27b80000000c808000508080010a00000005808017fd00000908000009020000029d00000000000000000000000000000000",
+  "descriptor_region_sha256": "187482e80534e1e806b576b8cc925a185e08db7dfdf817365991c4788c4f45b1",
+  "boot_and_pristine_region_equal": true,
+  "observed_native_descriptor_words": [
+    1600,
+    20,
+    2312,
+    2155878397
+  ],
+  "observed_native_schema": "0x808017fd",
+  "observed_native_stride": "0x908",
+  "guards": "Unchanged sampler requires actual 808017fd and stride 0x908 before any body read; the separate static 808017dc class word is not substituted into that guard.",
+  "initial_refusal_correction": "No earlier full body probe was executed or refused. A possible class-versus-codec conflict was checked by metadata-only reads before the sole full sample.",
+  "limits": [
+    "Shared constant getter 000a6220 is not a standalone type proof.",
+    "Metadata source only. No visible Attack or damage effect."
+  ]
+}

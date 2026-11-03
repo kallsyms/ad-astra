@@ -1,0 +1,207 @@
+{
+  "id": "P30-participation-member-carriers-source241",
+  "created_unix": 1793540599.764333,
+  "status": "source-only supporting carrier contracts proposed; no owner change",
+  "owner_rows": {
+    "158": {
+      "id": "ParticipationMember.AccountKey",
+      "source_id": "sym_57612fa631fef6268b0e69d2",
+      "role": "account identity of one native participation member; nonzero row eligibility and identity copied to UI collection row"
+    },
+    "162": {
+      "id": "ParticipationRoster.Members",
+      "source_id": "sym_f03bd222a468903cc03590d1",
+      "role": "optional fixed20-member sparse vector supplied to the selected remote-details collection"
+    }
+  },
+  "dynamic_result_held": "not_run for both",
+  "facts": [
+    "Exact registered resource6/1 schema8080188a has nested80801927 at+8. Its optional first field is808046ee, a fixed20-child wrapper with native stride30 and child808016d7. The member first field is optional raw64 at0.031 supplies exact service registration, not only shape coincidence.",
+    "Current ownedParticipationRoster resolves the selected DB account ParentKeyHex and creates a self ParticipationMember.AccountKey. publicDetailsRoster includes only a matching authoritative account row, minimizes its name/emblem and returns ParticipationRoster.Members; it forwards no arbitrary client roster or trailing scalar. Shared WriteTo emits this existing20-slot field and each member AccountKey through their exact codecs.",
+    "Native7a67c0..c4 bounds the source vector at returned+8..+3c8.7a67f4..fc skips a row whose first64-bit identity iszero.7a6850..58 copies the nonzero member account into UI row+8, while the distinct name and emblem go to+10/+64. It advances stride30 and exports at most6 nonzero rows;20source capacity and6UI bound are distinct.",
+    "Actual whole S7b5565/native179 have sole slot0 account4000000007bad13f in this vector, distinct from resource6 selected-character details key200000000ef35ec8. Other19 slots are fully absent. The current normal005 repeat2251/native223 independently confirms the same account/vector relationship with normal member text kept private.",
+    "Native collection refresh7a6914/00f24d74 and authored model149 property1\u2192list140 were independently qualified by029 and the accepted Name160 recipient. These are carrier prerequisites for that actual row, not an independent rendered number or name parameter."
+  ],
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "typed_schema_chain": [
+    {
+      "schema": "8080188a",
+      "root": "011f0f60",
+      "field": {
+        "index": 1,
+        "type_id": 1,
+        "has_presence": true,
+        "nested_handle": 2155878695,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 8,
+        "bit_or_hash": 8,
+        "tag": 1
+      },
+      "raw": {
+        "start": "011f0fa8",
+        "bytes": 40,
+        "label": "selected typed nested/member descriptor",
+        "raw_hex": "3f00000001010000808019270000000000000000000000000000000000000084cd3e3c8d0084345c",
+        "sha256": "15562b460f38a954e808613521d8024d6e3e9f644b13bbac054c499e22589b8c"
+      }
+    },
+    {
+      "schema": "80801927",
+      "root": "01168ef0",
+      "field": {
+        "index": 0,
+        "type_id": 1,
+        "has_presence": true,
+        "nested_handle": 2155890414,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 0,
+        "bit_or_hash": 0,
+        "tag": 0
+      },
+      "raw": {
+        "start": "01168f10",
+        "bytes": 40,
+        "label": "selected typed nested/member descriptor",
+        "raw_hex": "3f00000001010000808046ee00000000000000000000000000000000000003c0000003c000000051",
+        "sha256": "ae2f5ff611442bc2e559354f9de78118497f184abbfe793cee4dc14d295f7726"
+      }
+    },
+    {
+      "schema": "808046ee",
+      "root": "0117d7d8",
+      "field": {
+        "index": 0,
+        "type_id": 1,
+        "has_presence": false,
+        "nested_handle": 2155878103,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 48,
+        "bit_or_hash": 48,
+        "tag": 4
+      },
+      "raw": {
+        "start": "0117d7f8",
+        "bytes": 40,
+        "label": "selected typed nested/member descriptor",
+        "raw_hex": "3f00000001000000808016d700000000000000000000000000000000000000ccaf77696300000000",
+        "sha256": "c611d7a2baf8e65bd099ecc995ab28a8b1ca7fecbf3b9a06d28d2df21dd28612"
+      }
+    },
+    {
+      "schema": "808016d7",
+      "root": "011c6384",
+      "field": {
+        "index": 0,
+        "type_id": 6,
+        "has_presence": true,
+        "nested_handle": 4294967295,
+        "aux0": 0,
+        "bit_width": 64,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 0,
+        "bit_or_hash": 0,
+        "tag": 0
+      },
+      "raw": {
+        "start": "011c63a4",
+        "bytes": 40,
+        "label": "selected typed nested/member descriptor",
+        "raw_hex": "3f00000006010000ffffffff00000000000000400000000000000000000000080000000800000001",
+        "sha256": "eaa79ff7bcea3d7e7a0d715cdc54c9302eb4594772dcecc58413bbf4aed6e2a5"
+      }
+    }
+  ],
+  "native_spans": [
+    {
+      "start": "007a67c0",
+      "bytes": 64,
+      "label": "exact fixed20 bounds and nonzero key gate",
+      "raw_hex": "339e0008337e03c8609a00007c1cd80041820128306100e83c80ffff3243ffff3e80013f6083ffff32943ba05652003878730020e87c00002c230000418200e0",
+      "sha256": "28f78620f9818c754643ef3dca99ae90b4a02761c6b5da05eb26ce9fce77e29e"
+    },
+    {
+      "start": "007a6850",
+      "bytes": 32,
+      "label": "account identity to UI row+8, separate name/emblem",
+      "raw_hex": "e87c000032bc000af87a000862a4000062c30000a0bc0008b0ba00644b914735",
+      "sha256": "e21103139ccfc552751d677ed6af042a37669009de0225a6d24023ea794fd7b8"
+    },
+    {
+      "start": "007a68dc",
+      "bytes": 68,
+      "label": "stride30, maximum6 and actual collection refresh",
+      "raw_hex": "80810388609a00002c1a000641820010339c00307c1cd8004082ff0060870000308103c5306100e030b800d490f8014030d8010830e103c64877e461889e03e180b80140",
+      "sha256": "369b62b696c03583951400dbfc33175b44f59482f2aee802fbcf89c1349ba2a2"
+    }
+  ],
+  "current_producers": [
+    {
+      "path": "internal/bapwire/resource_lifecycle.go",
+      "bytes": 12314,
+      "sha256": "d349bddeeded4d78e85bbe17560dc704589723f6caf4bcc7694e1082f7a0ec18"
+    },
+    {
+      "path": "v2/internal/bap/participation_state.go",
+      "bytes": 4032,
+      "sha256": "f481f60fe7733198e76701c01e18d13645a2a930e560d71e55b629fac0db268e"
+    },
+    {
+      "path": "v2/internal/bap/public_peer_details.go",
+      "bytes": 19141,
+      "sha256": "b4d90908da6940470c499ae9e6caf02a56524103f161e82ea28970d092e7988b"
+    }
+  ],
+  "proofs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-kind6-provider031.json",
+      "bytes": 15503,
+      "sha256": "25ccb8a90c81954ffd055f1b141cd190a2fc83d596327fea24cd5cbbfaa0cbab"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-character-key-wire-native182.json",
+      "bytes": 31450,
+      "sha256": "13d074d0068fcdbdca41dc3c761848050fc12244f867364e9c7ea5dc74974137"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-character-key-native179.json",
+      "bytes": 2935,
+      "sha256": "7e1f24fee5653216022f61f5b2ca84659bd6362144645e01575e2badfc0be26a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-normal005-wire-native230.json",
+      "bytes": 3124,
+      "sha256": "841cf9d7a2f2f1cdb8f1ff6204f45dbdda9aaae5f2362ace9154bcf6a0cb399a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-normal005-native223-safe.json",
+      "bytes": 740,
+      "sha256": "74ac2fea2973a7d24a31269890db7006c592a4d5bb8063cea51c8231118a5a4b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-participation-name-recipient-source029.json",
+      "bytes": 7133,
+      "sha256": "7e76fc55da0390ccbc4202acfb431cf202190825822238a4f35ab4bc2c7afd29"
+    }
+  ],
+  "limits": [
+    "Both fields retain runtime N/source-only contracts. No new visual or causal grade and no inheritance of Name160 text, list count or all-member behavior.",
+    "This is the actual resource6 consumer of shared existing member/vector types. SelectedActivityDelta.Roster123 and newly introduced resource6 wrapper fields remain separate and unpromoted.",
+    "The full20 member vector has sparse fields. Nil or absent members do not prove clearing of old cached rows; live disconnect tested null link plus deletion, not text erasure.",
+    "No arbitrary foreign member/account injection, membership/progression earning, friendship/offline access,20playerdisplay or6slotcapacity semantics.",
+    "No new emulator/controller/DB write, source behavior or Go tests."
+  ],
+  "runtime_actions": 0,
+  "memory_writes": 0,
+  "owner_edits": 0,
+  "new_experiments": 0
+}

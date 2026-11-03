@@ -1,0 +1,73 @@
+{
+  "time_unix": 1793523396.7011576,
+  "owned": [
+    {
+      "name": "d1-equipment-dye015-client",
+      "id": "399a5d765817ac02cbaab6aff80d6e964b8171ab19d0f99d78147c06a1856336",
+      "ip": "172.30.234.20",
+      "image": "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a"
+    },
+    {
+      "name": "d1-equipment-dye015-server",
+      "id": "21f929aec94b0c16b76c7fd96960b0bdcd63d3d29531e141227559962fcf6e7f",
+      "ip": "172.30.234.10",
+      "image": "sha256:31551adaf068c1fc45797ad85a9f79e3343d13aea7401546c7d5458ba7008be7"
+    }
+  ],
+  "steps": [
+    {
+      "label": "pad_clear",
+      "returncode": 0,
+      "stdout": "ok\n",
+      "stderr": ""
+    },
+    {
+      "label": "native_stop",
+      "returncode": 0,
+      "stdout": "stopped RPCS3 pids=[27]\n",
+      "stderr": ""
+    },
+    {
+      "label": "native_status",
+      "returncode": 0,
+      "stdout": "{\n  \"ipc_socket\": \"/tmp/rpcs3.sock\",\n  \"pine_error\": \"RPCS3 is not running.\",\n  \"processes\": [],\n  \"tracked_pid\": null\n}\n",
+      "stderr": ""
+    },
+    {
+      "label": "client_stop",
+      "returncode": 0,
+      "stdout": "d1-equipment-dye015-client\n",
+      "stderr": ""
+    },
+    {
+      "label": "server_stop",
+      "returncode": 0,
+      "stdout": "d1-equipment-dye015-server\n",
+      "stderr": ""
+    }
+  ],
+  "final_states": [
+    {
+      "name": "d1-equipment-dye015-client",
+      "id": "399a5d765817ac02cbaab6aff80d6e964b8171ab19d0f99d78147c06a1856336",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Pid": 0,
+        "OOMKilled": false,
+        "ExitCode": 137
+      }
+    },
+    {
+      "name": "d1-equipment-dye015-server",
+      "id": "21f929aec94b0c16b76c7fd96960b0bdcd63d3d29531e141227559962fcf6e7f",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Pid": 0,
+        "OOMKilled": false,
+        "ExitCode": 0
+      }
+    }
+  ]
+}

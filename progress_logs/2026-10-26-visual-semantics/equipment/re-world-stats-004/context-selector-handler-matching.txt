@@ -1,0 +1,142 @@
+004f1644 7c0802a6 mflr     r0
+004f1648 488a73b9 bl       0xd98a00
+004f164c f821ff41 stdu     r1, -0xc0(r1)
+004f1650 f80100d0 std      r0, 0xd0(r1)
+004f1654 607b0000 ori      r27, r3, 0
+004f1658 60ba0000 ori      r26, r5, 0
+004f165c 83bb0008 lwz      r29, 8(r27)
+004f1660 2c1dffff cmpwi    r29, -1
+004f1664 4182020c beq      0x4f1870
+004f1668 3c600189 lis      r3, 0x189
+004f166c 7fa56e70 srawi    r5, r29, 0xd
+004f1670 54a674be srwi     r6, r5, 0x12
+004f1674 81036d50 lwz      r8, 0x6d50(r3)
+004f1678 60c603ff ori      r6, r6, 0x3ff
+004f167c 7cc32838 and      r3, r6, r5
+004f1680 57a504fe clrlwi   r5, r29, 0x13
+004f1684 54633032 slwi     r3, r3, 6
+004f1688 83e80000 lwz      r31, 0(r8)
+004f168c 7c7f1814 addc     r3, r31, r3
+004f1690 78630020 clrldi   r3, r3, 0x20
+004f1694 80c30030 lwz      r6, 0x30(r3)
+004f1698 7ca531d6 mullw    r5, r5, r6
+004f169c 80c30010 lwz      r6, 0x10(r3)
+004f16a0 80630034 lwz      r3, 0x34(r3)
+004f16a4 7ca62814 addc     r5, r6, r5
+004f16a8 78a60020 clrldi   r6, r5, 0x20
+004f16ac 80c60008 lwz      r6, 8(r6)
+004f16b0 7cc31838 and      r3, r6, r3
+004f16b4 7fa32810 subfc    r29, r3, r5
+004f16b8 7bbd0020 clrldi   r29, r29, 0x20
+004f16bc 887d0014 lbz      r3, 0x14(r29)
+004f16c0 7c630774 extsb    r3, r3
+004f16c4 3063ffff addic    r3, r3, -1
+004f16c8 2c030000 cmpwi    r3, 0
+004f16cc 408201a4 bne      0x4f1870
+004f16d0 80dd000c lwz      r6, 0xc(r29)
+004f16d4 2c06ffff cmpwi    r6, -1
+004f16d8 41820058 beq      0x4f1730
+004f16dc 7cc36e70 srawi    r3, r6, 0xd
+004f16e0 546574be srwi     r5, r3, 0x12
+004f16e4 60a503ff ori      r5, r5, 0x3ff
+004f16e8 7ca31838 and      r3, r5, r3
+004f16ec 54c504fe clrlwi   r5, r6, 0x13
+004f16f0 54633032 slwi     r3, r3, 6
+004f16f4 7c7f1814 addc     r3, r31, r3
+004f16f8 78630020 clrldi   r3, r3, 0x20
+004f16fc 80c30030 lwz      r6, 0x30(r3)
+004f1700 7ca531d6 mullw    r5, r5, r6
+004f1704 80c30010 lwz      r6, 0x10(r3)
+004f1708 80630034 lwz      r3, 0x34(r3)
+004f170c 7ca62814 addc     r5, r6, r5
+004f1710 78a60020 clrldi   r6, r5, 0x20
+004f1714 80c60008 lwz      r6, 8(r6)
+004f1718 7cc31838 and      r3, r6, r3
+004f171c 7c632810 subfc    r3, r3, r5
+004f1720 78630020 clrldi   r3, r3, 0x20
+004f1724 a0630004 lhz      r3, 4(r3)
+004f1728 2c030000 cmpwi    r3, 0
+004f172c 40820144 bne      0x4f1870
+004f1730 807b0000 lwz      r3, 0(r27)
+004f1734 3b800000 li       r28, 0
+004f1738 7c656e70 srawi    r5, r3, 0xd
+004f173c 546304fe clrlwi   r3, r3, 0x13
+004f1740 54a674be srwi     r6, r5, 0x12
+004f1744 60c603ff ori      r6, r6, 0x3ff
+004f1748 7cc52838 and      r5, r6, r5
+004f174c 54a53032 slwi     r5, r5, 6
+004f1750 7cbf2814 addc     r5, r31, r5
+004f1754 78a50020 clrldi   r5, r5, 0x20
+004f1758 63980000 ori      r24, r28, 0
+004f175c 80c50030 lwz      r6, 0x30(r5)
+004f1760 7c6331d6 mullw    r3, r3, r6
+004f1764 80c50010 lwz      r6, 0x10(r5)
+004f1768 80a50034 lwz      r5, 0x34(r5)
+004f176c 7c661814 addc     r3, r6, r3
+004f1770 83bd0004 lwz      r29, 4(r29)
+004f1774 78660020 clrldi   r6, r3, 0x20
+004f1778 80c60008 lwz      r6, 8(r6)
+004f177c 7cc52838 and      r5, r6, r5
+004f1780 7fe51810 subfc    r31, r5, r3
+004f1784 7bff0020 clrldi   r31, r31, 0x20
+004f1788 83df0020 lwz      r30, 0x20(r31)
+004f178c 2c1e0000 cmpwi    r30, 0
+004f1790 408100e0 ble      0x4f1870
+004f1794 63990000 ori      r25, r28, 0
+004f1798 32ff0024 addic    r23, r31, 0x24
+004f179c 7c960774 extsb    r22, r4
+004f17a0 807f0024 lwz      r3, 0x24(r31)
+004f17a4 63040000 ori      r4, r24, 0
+004f17a8 7ce3b814 addc     r7, r3, r23
+004f17ac 7ce7c814 addc     r7, r7, r25
+004f17b0 78e60020 clrldi   r6, r7, 0x20
+004f17b4 80c60010 lwz      r6, 0x10(r6)
+004f17b8 2c060000 cmpwi    r6, 0
+004f17bc 4182000c beq      0x4f17c8
+004f17c0 7c873014 addc     r4, r7, r6
+004f17c4 30840010 addic    r4, r4, 0x10
+004f17c8 78830020 clrldi   r3, r4, 0x20
+004f17cc 3880ffff li       r4, -1
+004f17d0 88a30001 lbz      r5, 1(r3)
+004f17d4 2c050000 cmpwi    r5, 0
+004f17d8 4182005c beq      0x4f1834
+004f17dc 63a40000 ori      r4, r29, 0
+004f17e0 79080020 clrldi   r8, r8, 0x20
+004f17e4 7c856e70 srawi    r5, r4, 0xd
+004f17e8 54a674be srwi     r6, r5, 0x12
+004f17ec 60c603ff ori      r6, r6, 0x3ff
+004f17f0 80e80000 lwz      r7, 0(r8)
+004f17f4 7cc52838 and      r5, r6, r5
+004f17f8 548604fe clrlwi   r6, r4, 0x13
+004f17fc 54a53032 slwi     r5, r5, 6
+004f1800 7ca72814 addc     r5, r7, r5
+004f1804 78a50020 clrldi   r5, r5, 0x20
+004f1808 80e50030 lwz      r7, 0x30(r5)
+004f180c 7cc639d6 mullw    r6, r6, r7
+004f1810 80e50010 lwz      r7, 0x10(r5)
+004f1814 80a50034 lwz      r5, 0x34(r5)
+004f1818 7cc73014 addc     r6, r7, r6
+004f181c 78c70020 clrldi   r7, r6, 0x20
+004f1820 80e70008 lwz      r7, 8(r7)
+004f1824 7ce52838 and      r5, r7, r5
+004f1828 7ca53010 subfc    r5, r5, r6
+004f182c 78a50020 clrldi   r5, r5, 0x20
+004f1830 83a50028 lwz      r29, 0x28(r5)
+004f1834 88a30000 lbz      r5, 0(r3)
+004f1838 7ca50774 extsb    r5, r5
+004f183c 7cb62810 subfc    r5, r22, r5
+004f1840 2c050000 cmpwi    r5, 0
+004f1844 4082001c bne      0x4f1860
+004f1848 78850020 clrldi   r5, r4, 0x20
+004f184c 63640000 ori      r4, r27, 0
+004f1850 63460000 ori      r6, r26, 0
+004f1854 480da03d bl       0x5cb890
+004f1858 3d000189 lis      r8, 0x189
+004f185c 81086d50 lwz      r8, 0x6d50(r8)
+004f1860 339c0001 addic    r28, r28, 1
+004f1864 33390004 addic    r25, r25, 4
+004f1868 7c1cf000 cmpw     r28, r30
+004f186c 4180ff34 blt      0x4f17a0
+004f1870 382100c0 addi     r1, r1, 0xc0
+004f1874 488a71dc b        0xd98a50
+004f1878 7c0802a6 mflr     r0

@@ -1,0 +1,521 @@
+{
+  "id": "object-argument-branches075",
+  "status": "source-only proposal; owner rows/statuses unchanged",
+  "fields": [
+    {
+      "row": 84,
+      "case_id": "actors::go.bap.ObjectInitialArgument.Patrol",
+      "source_id": "sym_726c7caff6ca290b879db87f",
+      "declared_type": "*PatrolTerminalArgument",
+      "native_dynamic_schema": "80802ba1",
+      "proposed_classification": "supporting-typed-argument-branch",
+      "source_role": "Selects the typed patrol-terminal argument payload. Its child values are serialized unchanged in the80802ba1 dynamic branch; it is not a second availability Boolean or separate marker command.",
+      "existing_child_endpoint_review": {
+        "path": "progress_logs/2026-10-26-visual-semantics/actors/patrol-available004-root-independent-review.json",
+        "bytes": 4100,
+        "sha256": "f4ae0c0761256f659eea64a492cc7b4132bfd82d59ab1744882093e8c1887a62"
+      },
+      "endpoint_limit": "root186 qualified unused Steppes terminal Available marker/distance-label contrast; acceptance and other fields remain untested.",
+      "native_status_held": "not_run_current_task",
+      "original_owner_row": {
+        "id": "go.bap.ObjectInitialArgument.Patrol",
+        "source": {
+          "path": "v2/internal/bap/sensor_object_initialization.go",
+          "line": 15
+        },
+        "type": "ObjectInitialArgument",
+        "field": "Patrol",
+        "go_type": "*PatrolTerminalArgument",
+        "group": "f4.object_arguments",
+        "schema": null,
+        "native_visual_status": "not_run_current_task",
+        "source_claim_status": "reviewed_production_name",
+        "classification": "structural_container_or_unresolved_named",
+        "claimed_meaning": null,
+        "exclusion": "Structural name identifies representation/container only, or requires consumer work before a visual semantic claim can be accepted.",
+        "ast_id": "sym_726c7caff6ca290b879db87f"
+      }
+    },
+    {
+      "row": 85,
+      "case_id": "actors::go.bap.ObjectInitialArgument.Timer",
+      "source_id": "sym_08cf729729843c739eddbfb5",
+      "declared_type": "*ObjectTimerArgument",
+      "native_dynamic_schema": "808027e9",
+      "proposed_classification": "supporting-typed-argument-branch",
+      "source_role": "Selects the typed object-timer argument payload: Enabled, the80800ab3 core via writeCore, and separate Unknown20. It is not a second timer, a deadline policy or an additional display gate.",
+      "existing_child_endpoint_review": {
+        "path": "progress_logs/2026-10-26-visual-semantics/environment/object-timer-enabled-root-review015.json",
+        "bytes": 6368,
+        "sha256": "ea217266999a5a084df0bd060e8a9b0bd32eb99b688ab6f77d1c7de047105c92"
+      },
+      "endpoint_limit": "root251 bounded observed expiry/onset association in prepared Crota Finale; no full U/A/B/A2 causal, cancellation/rearm or direct B cache/fraction acceptance.",
+      "native_status_held": "not_run_current_task",
+      "original_owner_row": {
+        "id": "go.bap.ObjectInitialArgument.Timer",
+        "source": {
+          "path": "v2/internal/bap/sensor_object_initialization.go",
+          "line": 16
+        },
+        "type": "ObjectInitialArgument",
+        "field": "Timer",
+        "go_type": "*ObjectTimerArgument",
+        "group": "f4.object_arguments",
+        "schema": null,
+        "native_visual_status": "not_run_current_task",
+        "source_claim_status": "reviewed_production_name",
+        "classification": "structural_container_or_unresolved_named",
+        "claimed_meaning": null,
+        "exclusion": "Structural name identifies representation/container only, or requires consumer work before a visual semantic claim can be accepted.",
+        "ast_id": "sym_08cf729729843c739eddbfb5"
+      }
+    },
+    {
+      "row": 86,
+      "case_id": "actors::go.bap.ObjectInitialArgument.Capture",
+      "source_id": "sym_85c17a1f249a610a76e0b6a2",
+      "declared_type": "*ObjectCaptureArgument",
+      "native_dynamic_schema": "808029fe",
+      "proposed_classification": "supporting-typed-argument-branch",
+      "source_role": "Selects the typed capture-component argument payload: Revision, ResetRevision, HoldReset, Unknown0C and Filter reference. It is not a second reset revision or capture-progress scalar.",
+      "existing_child_endpoint_review": {
+        "path": "progress_logs/2026-10-26-visual-semantics/actors/capture-reset013-root-independent-review.json",
+        "bytes": 6028,
+        "sha256": "5899e48df6f376caf3bfa4de65266aafdd1e473ad21cd17dad6a271ab4d3a4e4"
+      },
+      "endpoint_limit": "root184 qualified Moon Warsat ResetRevision/HoldReset latch; no generic capture-mode/comparator/filter/duration meaning.",
+      "native_status_held": "not_run_current_task",
+      "original_owner_row": {
+        "id": "go.bap.ObjectInitialArgument.Capture",
+        "source": {
+          "path": "v2/internal/bap/sensor_object_initialization.go",
+          "line": 17
+        },
+        "type": "ObjectInitialArgument",
+        "field": "Capture",
+        "go_type": "*ObjectCaptureArgument",
+        "group": "f4.object_arguments",
+        "schema": null,
+        "native_visual_status": "not_run_current_task",
+        "source_claim_status": "reviewed_production_name",
+        "classification": "structural_container_or_unresolved_named",
+        "claimed_meaning": null,
+        "exclusion": "Structural name identifies representation/container only, or requires consumer work before a visual semantic claim can be accepted.",
+        "ast_id": "sym_85c17a1f249a610a76e0b6a2"
+      }
+    }
+  ],
+  "source_excerpts": [
+    {
+      "path": "v2/internal/bap/sensor_object_initialization.go",
+      "bytes": 10887,
+      "sha256": "99be5969f92369ea751e095f730fe70305b2ea3b8eb3063d242bb8e5ca1335df",
+      "first_line": 8,
+      "last_line": 21,
+      "text": "// ObjectInitialArgument is one typed dynamic argument of schema808007d9.\n// Exactly one branch is required. These are server-owned arguments; sensed\n// interaction state and captured player identities are never included.\ntype ObjectInitialArgument struct {\n\tFilter     *ObjectFilterArgument   `json:\"filter,omitempty\"`\n\tFields     *ObjectArgumentFields   `json:\"fields,omitempty\"`\n\tFields14E4 *ObjectArgument14E4     `json:\"fields_14e4,omitempty\"`\n\tPatrol     *PatrolTerminalArgument `json:\"patrol,omitempty\"`\n\tTimer      *ObjectTimerArgument    `json:\"timer,omitempty\"`\n\tCapture    *ObjectCaptureArgument  `json:\"capture,omitempty\"`\n\t// Empty schema8080063a asks native0021546c to append80800478 while the\n\t// object retains a valid, nonremoved entity. It has no scalar payload.\n\tReportBoundEntity bool `json:\"report_bound_entity,omitempty\"`\n}",
+      "text_sha256": "b4292db0708027f00ed5c3cdd2891ae86e4de63f4338620c8ddab0e10d008efa"
+    },
+    {
+      "path": "v2/internal/bap/sensor_initialization.go",
+      "bytes": 8235,
+      "sha256": "335171d9511231ba6b89d0331acf73e21c7a35d8103285bc82d4ecc91670f8cc",
+      "first_line": 150,
+      "last_line": 159,
+      "text": "\t\tcase state.Object != nil:\n\t\t\tif *def.AuthSchema != \"808007d9\" {\n\t\t\t\treturn nil, 0, fmt.Errorf(\"invalid object schema for %s\", def.Name)\n\t\t\t}\n\t\t\tw.WriteUint(uint64(uint32(state.Object.Generation)^0x80000000), 32)\n\t\t\tw.WriteBit(state.Object.Enabled)\n\t\t\tif err := writeObjectInitialArguments(&w, state.Object); err != nil {\n\t\t\t\treturn nil, 0, fmt.Errorf(\"invalid object initialization for %s: %w\", def.Name, err)\n\t\t\t}\n\t\tcase state.Trigger != nil:",
+      "text_sha256": "ace57d41a10305291f56d68b85b88090b9a349a39885e3724cd4a086e61546b7"
+    },
+    {
+      "path": "v2/internal/bap/sensor_object_initialization.go",
+      "bytes": 10887,
+      "sha256": "99be5969f92369ea751e095f730fe70305b2ea3b8eb3063d242bb8e5ca1335df",
+      "first_line": 158,
+      "last_line": 192,
+      "text": "func writeObjectInitialArguments(w *SchemaBitWriter, state *ObjectInitialState) error {\n\tif len(state.Arguments) > 3 {\n\t\treturn fmt.Errorf(\"too many dynamic arguments\")\n\t}\n\tif err := writeObjectInitialReference(w, state.Source); err != nil {\n\t\treturn err\n\t}\n\tw.WriteUint(uint64(len(state.Arguments)), 2)\n\tfor _, argument := range state.Arguments {\n\t\tbranches := 0\n\t\tif argument.Filter != nil {\n\t\t\tbranches++\n\t\t}\n\t\tif argument.Fields != nil {\n\t\t\tbranches++\n\t\t}\n\t\tif argument.Fields14E4 != nil {\n\t\t\tbranches++\n\t\t}\n\t\tif argument.Patrol != nil {\n\t\t\tbranches++\n\t\t}\n\t\tif argument.Timer != nil {\n\t\t\tbranches++\n\t\t}\n\t\tif argument.Capture != nil {\n\t\t\tbranches++\n\t\t}\n\t\tif argument.ReportBoundEntity {\n\t\t\tbranches++\n\t\t}\n\t\tif branches != 1 {\n\t\t\treturn fmt.Errorf(\"exactly one dynamic argument schema required\")\n\t\t}\n\t\tw.WriteBit(true)",
+      "text_sha256": "a936ace47d31bc31c8041125015d8af572659a727688bb2a882552348c1a6e83"
+    },
+    {
+      "path": "v2/internal/bap/sensor_object_initialization.go",
+      "bytes": 10887,
+      "sha256": "99be5969f92369ea751e095f730fe70305b2ea3b8eb3063d242bb8e5ca1335df",
+      "first_line": 193,
+      "last_line": 204,
+      "text": "\t\tif capture := argument.Capture; capture != nil {\n\t\t\tw.WriteUint(0x808029fe, 32)\n\t\t\tw.WriteUint(uint64(uint32(capture.Revision)^0x80000000), 32)\n\t\t\tw.WriteUint(uint64(uint32(capture.ResetRevision)^0x80000000), 32)\n\t\t\tw.WriteBit(capture.HoldReset)\n\t\t\tw.WriteUint(uint64(uint32(capture.Unknown0C)^0x80000000), 32)\n\t\t\tif err := writeObjectInitialReference(w, capture.Filter); err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t\tcontinue\n\t\t}\n\t\tif argument.ReportBoundEntity {",
+      "text_sha256": "f1405706f3acb13d98210c66ccf2c5b5fea8561aae1952abe10b2a52646bcd34"
+    },
+    {
+      "path": "v2/internal/bap/sensor_object_initialization.go",
+      "bytes": 10887,
+      "sha256": "99be5969f92369ea751e095f730fe70305b2ea3b8eb3063d242bb8e5ca1335df",
+      "first_line": 208,
+      "last_line": 218,
+      "text": "\t\tif timer := argument.Timer; timer != nil {\n\t\t\tif math.IsNaN(float64(timer.Timer.Rate)) || math.IsInf(float64(timer.Timer.Rate), 0) {\n\t\t\t\treturn fmt.Errorf(\"nonfinite object timer rate\")\n\t\t\t}\n\t\t\tw.WriteUint(0x808027e9, 32)\n\t\t\tw.WriteBit(timer.Enabled)\n\t\t\ttimer.Timer.writeCore(w)\n\t\t\tw.WriteBit(timer.Unknown20)\n\t\t\tcontinue\n\t\t}\n\t\tif p := argument.Patrol; p != nil {",
+      "text_sha256": "c181c93cbae3e18130030fcc65913fb2cef586f051823a6a113647623a2653e3"
+    },
+    {
+      "path": "v2/internal/bap/sensor_object_initialization.go",
+      "bytes": 10887,
+      "sha256": "99be5969f92369ea751e095f730fe70305b2ea3b8eb3063d242bb8e5ca1335df",
+      "first_line": 218,
+      "last_line": 234,
+      "text": "\t\tif p := argument.Patrol; p != nil {\n\t\t\tif p.Unknown0C < -1 || p.Unknown0C > 30 || math.IsNaN(float64(p.Unknown18)) || math.IsInf(float64(p.Unknown18), 0) || math.IsNaN(float64(p.Unknown1C)) || math.IsInf(float64(p.Unknown1C), 0) {\n\t\t\t\treturn fmt.Errorf(\"invalid patrol terminal argument\")\n\t\t\t}\n\t\t\tw.WriteUint(0x80802ba1, 32)\n\t\t\tw.WriteBit(p.Available)\n\t\t\tif err := writeObjectInitialReference(w, p.Reference); err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t\tw.WriteUint(uint64(p.Unknown0C+1), 5)\n\t\t\tw.WriteUint(uint64(p.Unknown10), 32)\n\t\t\tw.WriteUint(uint64(uint32(p.Unknown14)^0x80000000), 32)\n\t\t\tw.WriteUint(uint64(math.Float32bits(p.Unknown18)), 32)\n\t\t\tw.WriteUint(uint64(math.Float32bits(p.Unknown1C)), 32)\n\t\t\tcontinue\n\t\t}\n\t\tif f := argument.Filter; f != nil {",
+      "text_sha256": "116b97b05f9af65497613730286844b44f2414a7fbf8763f17ba184c5905d9ca"
+    }
+  ],
+  "retained_typed_tag_evidence": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/patrol-available004-native-original-s05-decode.json",
+      "bytes": 165071,
+      "sha256": "9b7d5d94f22f579ce3f3daae8217c00a0409e4b352b346857d1964aa90e4f9e3",
+      "tag": "80802ba1",
+      "json_pointers": [
+        "/records/0/native_authority/3/value/1/value/1/0/value/handle",
+        "/records/1/native_authority/3/value/1/value/1/0/value/handle",
+        "/records/2/native_authority/3/value/1/value/1/0/value/handle",
+        "/records/3/native_authority/3/value/1/value/1/0/value/handle",
+        "/records/4/native_authority/3/value/1/value/1/0/value/handle",
+        "/records/5/native_authority/3/value/1/value/1/0/value/handle"
+      ],
+      "evidence_kind": "retained complete actual-wire native decode"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/object-timer-final-independent015/actual-wire-native015.json",
+      "bytes": 27722,
+      "sha256": "7c8f1e810b162230893d30917b3bc6907b6d2d77262f2948a65a7e16f9202ebd",
+      "tag": "808027e9",
+      "json_pointers": [
+        "/records/4/fields/3/value/1/value/0/0/value/handle",
+        "/records/5/fields/3/value/1/value/0/0/value/handle",
+        "/records/6/fields/3/value/1/value/0/0/value/handle",
+        "/selected/U/fields/3/value/1/value/0/0/value/handle",
+        "/selected/A/fields/3/value/1/value/0/0/value/handle",
+        "/selected/B/fields/3/value/1/value/0/0/value/handle"
+      ],
+      "evidence_kind": "retained complete actual-wire native decode"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/capture-reset-native-writer-records002.json",
+      "bytes": 29415,
+      "sha256": "a33c6dc6065fe690ffdfa3065663c255b75cb42a40a98a1be9e78949c52d0206",
+      "tag": "808029fe",
+      "json_pointers": [
+        "/records/0/native_fields/3/value/1/value/1/0/value/handle",
+        "/records/1/native_fields/3/value/1/value/1/0/value/handle",
+        "/records/2/native_fields/3/value/1/value/1/0/value/handle",
+        "/records/3/native_fields/3/value/1/value/1/0/value/handle",
+        "/records/4/native_fields/3/value/1/value/1/0/value/handle"
+      ],
+      "evidence_kind": "retained offline actual-Go-writer complete native decode; not a new live sample"
+    }
+  ],
+  "same_source_branch_rule": "The common writer accepts at most3 arguments. Each entry must select exactly one of7 explicit known branches, then writes a present dynamic tag and that typed payload. A nil pointer omits that branch; no reflection or generic payload decoder supplies another meaning. All entries remain subject to the same outer object Generation/Enabled/Source and schema check.",
+  "already_accepted_roles_reused": [
+    {
+      "ledger": "progress_logs/2026-10-26-visual-semantics/inventory/root-scope-adjudications.jsonl",
+      "line": 1823,
+      "line_sha256": "83deae6e6975b78c4d5f8e734293074970ba6497770fe9f6de1fb3757802b635",
+      "entry": {
+        "proposal_id": "infra-source-assoc009-sym_d459b7fd25bff583152082ae",
+        "source_id": "sym_d459b7fd25bff583152082ae",
+        "symbol": "storySensorCommand.Restart",
+        "location": {
+          "file": "v2/internal/bap/story_command_state.go",
+          "line": 23,
+          "column": 2,
+          "end_line": 23
+        },
+        "existing_family_ids": [
+          "family_af7c82ecb737d046",
+          "family_edd1eb025e4aeff9"
+        ],
+        "proposed_classification": "supporting-publication-policy",
+        "proposal_kind": "exact-mission-command-lifecycle-timer-consumer-association",
+        "semantic_case_ids": [
+          "actors::go.bap.ObjectInitialState.Generation",
+          "actors::go.bap.SquadSensorState.Generation",
+          "actors::go.bap.ActorSensorState.Generation",
+          "actors::go.bap.PassengerSensorState.Unknown00",
+          "presentation::SequenceSensorState.StartTick"
+        ],
+        "reason": "Internal application policy is passed to the typed state dispatcher. Object/actor/squad/passenger allocation/revision and F5 publication sample have distinct implementation branches. F5 Restart resamples StartTick but identical Marker does not thereby prove a native playback restart. There is no generic native Restart Boolean.",
+        "source_evidence": [
+          "v2/internal/bap/story_command_state.go:20-42",
+          "v2/internal/bap/story_projection.go:175-242,273-297",
+          "v2/internal/bap/guardian_command_state.go:33-98,171-205",
+          "v2/internal/bap/mission_world_publication.go:113-149",
+          "v2/internal/bap/mission_object_timer_publication.go:10-60",
+          "v2/internal/bap/mission_objective_timer_publication.go:9-54"
+        ],
+        "source_sha256": "5a5fe92ea8cd485240434d49c6d0912a5b9d3dc5b309cef3d47c03d105653cf2",
+        "review_manifest": "infrastructure/source-association-batch-009.json",
+        "review_status": "accepted-source-only",
+        "review_owner": "infrastructure",
+        "evidence_kind": "source-review-only",
+        "dynamic_status": null,
+        "original_case_ids": [
+          "actors::go.bap.storySensorCommand.Restart",
+          "presentation::storySensorCommand.Restart"
+        ],
+        "limits": [
+          "Source association only; no native status change, field-wide promotion or independent trial count.",
+          "Generation and timer/sequence effects retain their separate canonical cases and accepted scope; no duplicate Restart-widget trial."
+        ],
+        "reviewer": "root",
+        "acceptance": "Root checked42 source hashes and real host command parsing/outbox IDs, startup clock conversion, final object timer publication binding, cinematic sample retention, F40 typed argument codec and reward entry distinction. Named native enums and genuine distinct consumers remain lane; source command validation/clock annotations/containers are not extra wire controls. No new visual pass, cross-timer equivalence or F40 hash role established."
+      }
+    },
+    {
+      "ledger": "progress_logs/2026-10-26-visual-semantics/inventory/root-scope-adjudications.jsonl",
+      "line": 1824,
+      "line_sha256": "1bcb4af07103826c8895f0faa1bef78f59f80e608336a4896ee99a1942f09241",
+      "entry": {
+        "proposal_id": "infra-source-assoc009-sym_fea287df6f51444509a0f03f",
+        "source_id": "sym_fea287df6f51444509a0f03f",
+        "symbol": "storySensorCommand.ObjectTimerDeadlineUnixMilli",
+        "location": {
+          "file": "v2/internal/bap/story_command_state.go",
+          "line": 32,
+          "column": 2,
+          "end_line": 32
+        },
+        "existing_family_ids": [
+          "family_57e32e14af39972e"
+        ],
+        "proposed_classification": "supporting-publication-policy",
+        "proposal_kind": "exact-mission-command-lifecycle-timer-consumer-association",
+        "semantic_case_ids": [
+          "presentation::ObjectTimerArgument.Timer"
+        ],
+        "reason": "Used only with SampleObjectTimer to bind an exact object timer argument at the final reserved publication tick. A positive Unix-ms deadline updates capped remaining/elapsed scene ticks; zero only resamples SampleTick. This is source clock conversion, not a second native timer field.",
+        "source_evidence": [
+          "v2/internal/bap/story_command_state.go:20-42",
+          "v2/internal/bap/story_projection.go:175-242,273-297",
+          "v2/internal/bap/guardian_command_state.go:33-98,171-205",
+          "v2/internal/bap/mission_world_publication.go:113-149",
+          "v2/internal/bap/mission_object_timer_publication.go:10-60",
+          "v2/internal/bap/mission_objective_timer_publication.go:9-54"
+        ],
+        "source_sha256": "5a5fe92ea8cd485240434d49c6d0912a5b9d3dc5b309cef3d47c03d105653cf2",
+        "review_manifest": "infrastructure/source-association-batch-009.json",
+        "review_status": "accepted-source-only",
+        "review_owner": "infrastructure",
+        "evidence_kind": "source-review-only",
+        "dynamic_status": null,
+        "original_case_ids": [
+          "actors::go.bap.storySensorCommand.ObjectTimerDeadlineUnixMilli",
+          "presentation::storySensorCommand.ObjectTimerDeadlineUnixMilli"
+        ],
+        "limits": [
+          "Source association only; no native status change, field-wide promotion or independent trial count.",
+          "Generation and timer/sequence effects retain their separate canonical cases and accepted scope; no duplicate Restart-widget trial."
+        ],
+        "reviewer": "root",
+        "acceptance": "Root checked42 source hashes and real host command parsing/outbox IDs, startup clock conversion, final object timer publication binding, cinematic sample retention, F40 typed argument codec and reward entry distinction. Named native enums and genuine distinct consumers remain lane; source command validation/clock annotations/containers are not extra wire controls. No new visual pass, cross-timer equivalence or F40 hash role established."
+      }
+    },
+    {
+      "ledger": "progress_logs/2026-10-26-visual-semantics/inventory/root-scope-adjudications.jsonl",
+      "line": 1825,
+      "line_sha256": "d1e78919226093ead5bf6e7440f3bc042e074924f11be67b677a94ac47e247d1",
+      "entry": {
+        "proposal_id": "infra-source-assoc009-sym_90e072258d6cc3fe884e80d9",
+        "source_id": "sym_90e072258d6cc3fe884e80d9",
+        "symbol": "storySensorCommand.ObjectiveTimerDeadlineUnixMilli",
+        "location": {
+          "file": "v2/internal/bap/story_command_state.go",
+          "line": 33,
+          "column": 2,
+          "end_line": 33
+        },
+        "existing_family_ids": [
+          "family_57e32e14af39972e"
+        ],
+        "proposed_classification": "supporting-publication-policy",
+        "proposal_kind": "exact-mission-command-lifecycle-timer-consumer-association",
+        "semantic_case_ids": [
+          "presentation::PlayerObjectiveState.Timer"
+        ],
+        "reason": "Requires a PlayerObjectiveState with Timer, then binds that core at final family32 publication using the same bounded deadline conversion. It shares arithmetic with object timers but has a different native interface/visible consumer.",
+        "source_evidence": [
+          "v2/internal/bap/story_command_state.go:20-42",
+          "v2/internal/bap/story_projection.go:175-242,273-297",
+          "v2/internal/bap/guardian_command_state.go:33-98,171-205",
+          "v2/internal/bap/mission_world_publication.go:113-149",
+          "v2/internal/bap/mission_object_timer_publication.go:10-60",
+          "v2/internal/bap/mission_objective_timer_publication.go:9-54"
+        ],
+        "source_sha256": "5a5fe92ea8cd485240434d49c6d0912a5b9d3dc5b309cef3d47c03d105653cf2",
+        "review_manifest": "infrastructure/source-association-batch-009.json",
+        "review_status": "accepted-source-only",
+        "review_owner": "infrastructure",
+        "evidence_kind": "source-review-only",
+        "dynamic_status": null,
+        "original_case_ids": [
+          "actors::go.bap.storySensorCommand.ObjectiveTimerDeadlineUnixMilli",
+          "presentation::storySensorCommand.ObjectiveTimerDeadlineUnixMilli"
+        ],
+        "limits": [
+          "Source association only; no native status change, field-wide promotion or independent trial count.",
+          "Generation and timer/sequence effects retain their separate canonical cases and accepted scope; no duplicate Restart-widget trial."
+        ],
+        "reviewer": "root",
+        "acceptance": "Root checked42 source hashes and real host command parsing/outbox IDs, startup clock conversion, final object timer publication binding, cinematic sample retention, F40 typed argument codec and reward entry distinction. Named native enums and genuine distinct consumers remain lane; source command validation/clock annotations/containers are not extra wire controls. No new visual pass, cross-timer equivalence or F40 hash role established."
+      }
+    },
+    {
+      "ledger": "progress_logs/2026-10-26-visual-semantics/inventory/root-scope-adjudications.jsonl",
+      "line": 1826,
+      "line_sha256": "a4c6142ea3d2b4c1fcbe4f969e91677049c401b3bc4de4f326081d7c31cb6cf4",
+      "entry": {
+        "proposal_id": "infra-source-assoc009-sym_96077b8386a21178f527b82f",
+        "source_id": "sym_96077b8386a21178f527b82f",
+        "symbol": "storySensorCommand.SampleObjectTimer",
+        "location": {
+          "file": "v2/internal/bap/story_command_state.go",
+          "line": 34,
+          "column": 2,
+          "end_line": 34
+        },
+        "existing_family_ids": [
+          "family_57e32e14af39972e"
+        ],
+        "proposed_classification": "supporting-publication-policy",
+        "proposal_kind": "exact-mission-command-lifecycle-timer-consumer-association",
+        "semantic_case_ids": [
+          "presentation::ObjectTimerArgument.Timer"
+        ],
+        "reason": "Requests final-publication sampling of exactly one existing ObjectTimerArgument; non-object state, missing/multiple timer arguments or wrong family are refused. Annotation is not sent as a native Boolean. Its object timer consumer does not inherit F32 timer display acceptance.",
+        "source_evidence": [
+          "v2/internal/bap/story_command_state.go:20-42",
+          "v2/internal/bap/story_projection.go:175-242,273-297",
+          "v2/internal/bap/guardian_command_state.go:33-98,171-205",
+          "v2/internal/bap/mission_world_publication.go:113-149",
+          "v2/internal/bap/mission_object_timer_publication.go:10-60",
+          "v2/internal/bap/mission_objective_timer_publication.go:9-54"
+        ],
+        "source_sha256": "5a5fe92ea8cd485240434d49c6d0912a5b9d3dc5b309cef3d47c03d105653cf2",
+        "review_manifest": "infrastructure/source-association-batch-009.json",
+        "review_status": "accepted-source-only",
+        "review_owner": "infrastructure",
+        "evidence_kind": "source-review-only",
+        "dynamic_status": null,
+        "original_case_ids": [
+          "actors::go.bap.storySensorCommand.SampleObjectTimer",
+          "presentation::storySensorCommand.SampleObjectTimer"
+        ],
+        "limits": [
+          "Source association only; no native status change, field-wide promotion or independent trial count.",
+          "Generation and timer/sequence effects retain their separate canonical cases and accepted scope; no duplicate Restart-widget trial."
+        ],
+        "reviewer": "root",
+        "acceptance": "Root checked42 source hashes and real host command parsing/outbox IDs, startup clock conversion, final object timer publication binding, cinematic sample retention, F40 typed argument codec and reward entry distinction. Named native enums and genuine distinct consumers remain lane; source command validation/clock annotations/containers are not extra wire controls. No new visual pass, cross-timer equivalence or F40 hash role established."
+      }
+    },
+    {
+      "ledger": "progress_logs/2026-10-26-visual-semantics/inventory/root-scope-adjudications.jsonl",
+      "line": 2028,
+      "line_sha256": "418e98a26a49fbfb47eb7f4f57a77e542a4578204f59ec070d9aeeed0c1de272",
+      "entry": {
+        "proposal_id": "infra-source-assoc011-sym_e972f1d03f23ac727bf5f27b",
+        "source_id": "sym_e972f1d03f23ac727bf5f27b",
+        "symbol": "ObjectInitialState.Arguments",
+        "location": {
+          "file": "v2/internal/bap/sensor_initialization.go",
+          "line": 34,
+          "column": 2,
+          "end_line": 34
+        },
+        "existing_family_ids": [
+          "family_9823ec68258387d5"
+        ],
+        "proposed_classification": "supporting-typed-container",
+        "proposal_kind": "exact-actor-object-squad-device-player-forwarding-association",
+        "semantic_case_ids": [
+          "actors::go.bap.ObjectInitialArgument.Filter",
+          "actors::go.bap.ObjectInitialArgument.Fields",
+          "actors::go.bap.ObjectInitialArgument.Fields14E4",
+          "actors::go.bap.ObjectInitialArgument.Patrol",
+          "actors::go.bap.ObjectInitialArgument.Timer",
+          "actors::go.bap.ObjectInitialArgument.Capture",
+          "actors::go.bap.ObjectInitialArgument.ReportBoundEntity"
+        ],
+        "reason": "Counted maximum3 heterogeneous dynamic arguments each require exactly one selected schema branch. Exact filter, device fields, patrol, timer, capture or bound-entity-request child is emitted by its own serializer. The container has no additional visual scalar; each native argument/component and family context keeps its separate pending or accepted scope.",
+        "source_evidence": [
+          "v2/internal/bap/sensor_initialization.go:28-75,147-206",
+          "v2/internal/bap/sensor_commands.go:97-107",
+          "v2/internal/bap/guardian_command_state.go:64-91",
+          "v2/internal/bap/sensor_object_initialization.go:131-260"
+        ],
+        "source_sha256": "fc7606981e300f70a55fcdaaa11c3ec50de6a2be09205fca10a01e7c1aefda66",
+        "review_manifest": "infrastructure/source-association-batch-011.json",
+        "review_status": "accepted-source-only",
+        "review_owner": "infrastructure",
+        "evidence_kind": "source-review-only",
+        "dynamic_status": null,
+        "original_case_ids": [
+          "actors::go.bap.ObjectInitialState.Arguments"
+        ],
+        "limits": [
+          "Source association only; no native status change, whole-struct promotion or new independent trial count."
+        ],
+        "reviewer": "root",
+        "acceptance": "Checked33 source hashes and actual mission demand/candidate/fixed-member joins, F4/F22 target dispatch, object sensed accessors, typed command generation/trigger timing, and AI policy revision publication. Exact leaves and family/lifetime distinctions retained; named unresolved consumers stay lane. No new visual result or quantity/placement/name equivalence."
+      }
+    },
+    {
+      "ledger": "progress_logs/2026-10-26-visual-semantics/inventory/root-scope-adjudications.jsonl",
+      "line": 2038,
+      "line_sha256": "ccea6ef15d02e95b8f2d0c28c861ea065593200ff2d567f7885dd7e273ef8be8",
+      "entry": {
+        "proposal_id": "infra-source-assoc011-sym_ac4e98fbe148fb35cddea047",
+        "source_id": "sym_ac4e98fbe148fb35cddea047",
+        "symbol": "storySensorCommand.ResumeAllocation",
+        "location": {
+          "file": "v2/internal/bap/story_command_state.go",
+          "line": 27,
+          "column": 2,
+          "end_line": 27
+        },
+        "existing_family_ids": [
+          "family_af7c82ecb737d046"
+        ],
+        "proposed_classification": "supporting-publication-policy",
+        "proposal_kind": "exact-actor-object-squad-device-player-forwarding-association",
+        "semantic_case_ids": [
+          "actors::go.bap.ActorSensorState.Generation",
+          "actors::go.bap.ActorSensorState.Enabled",
+          "actors::go.bap.SquadSensorState.Generation",
+          "actors::go.bap.SquadSensorState.DesiredMemberCounts"
+        ],
+        "reason": "Internal opt-in policy decides whether a previously published F1/F2 allocation is retained or a first/new enabled allocation receives a restart. It rejects mixed/repeated targets and preserves identical restored actor commands. No ResumeAllocation Boolean is serialized; actual generation/demand/Enabled leaves retain their accepted or unresolved scopes.",
+        "source_evidence": [
+          "v2/internal/bap/story_command_state.go:17-98",
+          "v2/internal/bap/story_projection.go:175-240",
+          "v2/internal/bap/guardian_command_state.go:33-91,150-250"
+        ],
+        "source_sha256": "5a5fe92ea8cd485240434d49c6d0912a5b9d3dc5b309cef3d47c03d105653cf2",
+        "review_manifest": "infrastructure/source-association-batch-011.json",
+        "review_status": "accepted-source-only",
+        "review_owner": "infrastructure",
+        "evidence_kind": "source-review-only",
+        "dynamic_status": null,
+        "original_case_ids": [
+          "actors::go.bap.storySensorCommand.ResumeAllocation"
+        ],
+        "limits": [
+          "Source association only; no native status change, whole-struct promotion or new independent trial count."
+        ],
+        "reviewer": "root",
+        "acceptance": "Checked33 source hashes and actual mission demand/candidate/fixed-member joins, F4/F22 target dispatch, object sensed accessors, typed command generation/trigger timing, and AI policy revision publication. Exact leaves and family/lifetime distinctions retained; named unresolved consumers stay lane. No new visual result or quantity/placement/name equivalence."
+      }
+    }
+  ],
+  "current_name_assessment": "Patrol/Timer/Capture are typed branch names matching the declared child argument and emitted native schema. Current owner meanings are null; no conflicting additional world/UI claim was found. Their exact child leaf scopes remain authoritative. No extra identical visual run is required solely for these wrapper member spellings.",
+  "cold_lifecycle_boundary": "A populated branch can configure an existing or newly constructed recipient. This source role does not prove arbitrary component presence, constructor/reset behavior, ordering, cancellation, receiver sensitivity, source lifetime, or new native execution. No dynamic grade, alias equivalence or accepted child grade transfers to these rows.",
+  "separate_timing_obligations": "Timer Enabled88 already has current-obligation metadata293 linking the exact same declaration to bounded root251; preserve that limit instead of a generic repeat. Deadline275/276 and SampleObjectTimer277 already have source-policy scopes009; source arithmetic/final-write sampling is not a second native timer field. Any new timing/continuation claim still requires the actual receiver/clock/durable-deadline conditions, not administrative exclusion for being policy.",
+  "excluded_from_this_proposal": "ObjectInitialState.Arguments71 is already supporting-typed-container under exact source011. Fields82/Fields14E4 retain numeric-name exclusions; Reset/Available/Timer values, object allocation/reset/generation and other children keep their existing independent statuses. Restart269/ResumeAllocation270 and population policies381\u2013384 already have exact source-only roles; no new classification or status is requested for those.",
+  "requested_integration": "Only84/85/86 source-role/classification metadata if root accepts. Preserve all original properties/nativeN/history/IDs and siblings; no runtime, case-count, enum or source-code changes.",
+  "new_tests": false,
+  "new_Go_job": false,
+  "new_runtime": false,
+  "production_code_changed": false
+}

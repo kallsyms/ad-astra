@@ -1,0 +1,285 @@
+{
+  "id": "P12-native-model-maxima-range-source195",
+  "created_unix": 1793538316.975486,
+  "status": "bounded native source binding; no runtime or visual maximum result",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "prior": [
+    "P12-direct-owned-HUD-wrapper-source189.json",
+    "P12-frontend-cache-reader-source190.json",
+    "P12-CUI-maxima-dirty-source191.json"
+  ],
+  "facts": [
+    "782310 constructs UID57375d793c3628fc with prototype1c61218. Initialization78b3e0..f8 gives180 properties and scope1; base remains null. Metadata lookup755324 selects fixed0x30 row by scope/index; generic getter754a88 calls row+20.",
+    "Actual2d7df0 local cache is compared at786114 and copied as2650B to model+60 at786128. Therefore direct EEBDE4 model+64 and EEBE04 model+70 read the exact cache maximum_health+4 and maximum_shield+10; EEBDDC+60 and EEBDFC+6c are current health/shield companions.",
+    "Model property18 metadata18a55b8 getter OPD1868118\u2192EEE43C reads member descriptor18a4b30\u2192OPD1867918\u2192EEBDE4; property21 metadata18a5648 getter1868130\u2192EEE598 reads18a4b48\u21921867938\u2192EEBE04. No numerical offset alias is substituted for this descriptor bridge.",
+    "Property18 UID484869c60f9a6a87 and property21 UIDb20897d2caa66676 are initialized from788b78/788b90. Both receive notification mask20000000, shared with other properties. Earlier191 max comparisons drive this mask and actual787d0c\u219276af14 subscriber notifications.",
+    "Compiled authored bindings are pinned separately in196: model scope1 properties18/17 and21/20 feed two distinct UIDc332e44f objects at scope3 properties1/2.",
+    "UIDc332e44f factory101ed60 initializes range lower+98=0 and upper+9c=1. Property1 setter101f4c0\u219218b9948/1876068\u2192101efcc stores upper+9c; property2 setter101f5bc\u219218b9958/1876078\u2192101f090 updates the actual base property8 value. Both notify and schedule ordinary UI update.",
+    "865da0 update computes abs((effective current\u2212lower)/abs(upper\u2212lower)) when the range is nonzero; it includes the native property8 scale branch and zero-range/inversion branch.865e9c..e4 then multiplies each linked original integer+10 by that normalized value and stores integer+14. This is source normalization/output, not a pixel measurement or a fully identified renderer.",
+    "Authored root handoff is exact: screen UIDddd40627a1d59ce5 prototype1c64d30 has parent1c64cf0 and scope4. Its property3 setter100d990\u219218b7160/1874890\u2192100c76c stores input pointer in screen+bc; property4 getter100da1c\u219218b7168/1874898\u2192FF2ED8 returns the address of that same+bc object reference. Thus196 write2051/read2052 is a source-qualified same-context path.",
+    "Correction to exploratory address caution: 018a5258..018b99xx lies file-backed SHT_PROGBITS section33 (base01890b00,size708a4), not BSS. Getter OPDs in these metadata rows are pristine file bytes while UID/type/masks are populated at initialization. Global01c6xxxx prototypes are BSS. No BSS file bytes support this receipt."
+  ],
+  "limitations": [
+    "The concrete292670 interface e8 implementation and its exact owned vitality receiver still await guarded read192.",
+    "No live instance of this CUI model/range pair has been sampled; registered package source is not proof of loaded revision or actual pixels.",
+    "No max/current treatment, scalar causality, dynamic status, enum or inventory row promotion. Shared dirty masks do not isolate one scalar.",
+    "UID3e2af5c3ffb55091 at first metadata row is not a maximum label; its getter reads model+54. The maximum mapping uses exact rows18/21 above."
+  ],
+  "raw_spans": [
+    {
+      "start": "018e69f0",
+      "bytes": 32,
+      "label": "model class UID and factory",
+      "raw_hex": "000000000000000057375d793c3628fc00000041018673f80186372000000000",
+      "sha256": "559fcf63928a76acac37c4745b7f47dfa387a8478ec2f28b8880cabe8159cceb"
+    },
+    {
+      "start": "00782320",
+      "bytes": 64,
+      "label": "model constructor descriptor/prototype and vtable",
+      "raw_hex": "3c80018e3ca001c6607c000060750000308469f030a512184bfd267d3c60013f3c80013f30631da03b60ffff30841dfc3fc0811c907c00003b000006937c0054",
+      "sha256": "a09d418dca775c0a136d8874bf410c979ce7a477b696e51e0b4218660ee2da5d"
+    },
+    {
+      "start": "00789fc8",
+      "bytes": 24,
+      "label": "constant pool reloaded at788860",
+      "raw_hex": "3c600079f9c10148388000023863886093e8010838a04000",
+      "sha256": "531e66be4e97d9807c3cd96e14400a9d00fbe138b314eb0362b7e2d4a8c5dba9"
+    },
+    {
+      "start": "0078a120",
+      "bytes": 152,
+      "label": "model properties17/18/20/21 UID and masks",
+      "raw_hex": "e8a303109388033893e8033c90880340f8a8033090c803443ca0200093e80348e8c303189388036893e8036c9088037090a80374f8c8036093e80378e8c303209388039893e8039c908803a0908803a4f8c8039093e803a8e8c30328938803c893e803cc908803d0f8c803c0912803d493e803d8e8c3033039200008938803f893e803fc90880400f8c803f090a804043cc0004093e80408",
+      "sha256": "5b1570d7758f7198f12b3dca3ff6179d42b25b8888b7d71c6a274ed3b482b09d"
+    },
+    {
+      "start": "00788b70",
+      "bytes": 40,
+      "label": "model property UID literals17 through21",
+      "raw_hex": "d5196dac9ae54527484869c60f9a6a876c4222ce8554e08b8bedd807625256b5b20897d2caa66676",
+      "sha256": "1d9ec3ace179c27edb1357dcbcc081b235effa92f30ca64e6bfc74eb4205475c"
+    },
+    {
+      "start": "018a55b8",
+      "bytes": 192,
+      "label": "file-backed metadata properties18..21 and exact getter OPDs",
+      "raw_hex": "000000000000000000000000000000000000000000000000000000000000000001868118018638c00186378000000000000000000000000000000000000000000000000000000000000000000000000001868120018638c00186378000000000000000000000000000000000000000000000000000000000000000000000000001868128018638c00186378000000000000000000000000000000000000000000000000000000000000000000000000001868130018638c00186378000000000",
+      "sha256": "c6ceb025cad995724fca7738ecfde64174ba27aef7b617c7c3bb0ef64d2d794f"
+    },
+    {
+      "start": "01868110",
+      "bytes": 40,
+      "label": "model current/max getter OPDs",
+      "raw_hex": "00eee3c80189179800eee43c0189179800eee4b00189179800eee5240189179800eee59801891798",
+      "sha256": "d97d87f3ee6d16ecfd648c0443c4e48c5762928623d27e5f4fa33f3f3ff75d65"
+    },
+    {
+      "start": "00eee43c",
+      "bytes": 116,
+      "label": "typed maximum health getter thunk",
+      "raw_hex": "7c0802a6481b3d5df821ff81f80100903c80018a60bf000030c44b3080844b3080a60004548607fe7c6328142c060000786300204182001880a300007c852014788400203084ffff80840000808400007c8903a64e9e042163e30000d0210070308100704bfa7cc53860000138210080481b3d54",
+      "sha256": "858abf21e3fae05f71c99a1b15178cea8f919e39bd1246807c9d19d499f0f456"
+    },
+    {
+      "start": "00eee598",
+      "bytes": 116,
+      "label": "typed maximum shield getter thunk",
+      "raw_hex": "7c0802a6481b3c01f821ff81f80100903c80018a60bf000030c44b4880844b4880a60004548607fe7c6328142c060000786300204182001880a300007c852014788400203084ffff80840000808400007c8903a64e9e042163e30000d0210070308100704bfa7b693860000138210080481b3bf8",
+      "sha256": "f46fbb47f6ce16e5ddbd6a554e92654667abdffffa0f0f09ab371ad9369a0c33"
+    },
+    {
+      "start": "018a4b28",
+      "bytes": 40,
+      "label": "current/max member-function descriptors",
+      "raw_hex": "01867910000000000186791800000000018679200000000001867930000000000186793800000000",
+      "sha256": "9584a6658f98a7f18859c7eee19ed139deab714bd86a9aed4b15b9f120299d7f"
+    },
+    {
+      "start": "01867910",
+      "bytes": 48,
+      "label": "current/max member OPDs",
+      "raw_hex": "00eebddc0189179800eebde40189179800eebdec0189179800eebdf40189179800eebdfc0189179800eebe0401891798",
+      "sha256": "879497ba786f567a372fe8b9691d41082c221a5d3432ee08d7fab59f9f0ee5dd"
+    },
+    {
+      "start": "00eebddc",
+      "bytes": 48,
+      "label": "direct current/max model float getters",
+      "raw_hex": "c02300604e800020c02300644e800020c02300684e8000208863008c4e800020c023006c4e800020c02300704e800020",
+      "sha256": "a64615c61a76ba876fca1b68923648a21633e0099cd3bf3d478a83e14f65197b"
+    },
+    {
+      "start": "0078610c",
+      "bytes": 36,
+      "label": "compare then copy local cache into model+60",
+      "raw_hex": "63c5000063e600004bfff2fd7f5a1b7863c3000063e4000038a026504821825962630000",
+      "sha256": "44d282efe1709f955130f1acc79865e1c8af959d53a96d7b11f428b7ac0000e1"
+    },
+    {
+      "start": "00787cf8",
+      "bytes": 36,
+      "label": "model mask passed to notifier",
+      "raw_hex": "4859610933bd00047bbd00207c1de0004082fef83070004062a400004bfe320162030000",
+      "sha256": "2e6f637bb631ccf866ffca20c261262bcd9000a1cbe97d3dfc9125c2f7f6b19c"
+    },
+    {
+      "start": "0076af14",
+      "bytes": 192,
+      "label": "actual subscription notification dispatch",
+      "raw_hex": "7c0802a64862db01f821ff71f80100a0609e00002c1e0000418200c8888300082c04000041820014808300047c84f37890830004480000ac83e300002c1f0000418200a063fc0000639d0000807d000c7c63f0382c0300004182007c887c00122c0300004182007080bc0000a0dc00106383000063c4000030c6000180a50000b0dc001080a500007ca903a64e9e0421a0bd0010839c000830a5ffff887d00122c030000b0bd00104082003054a3043e2c03000040820024809d000063a30000",
+      "sha256": "2e3dec99edf871c98fb53a8152cbf32d9cdb49ede23c0a130f4a9821fdd6c6a0"
+    },
+    {
+      "start": "018e7d70",
+      "bytes": 32,
+      "label": "range class UID and factory",
+      "raw_hex": "000000000000000000000000c332e44f00000046018760280186372000000000",
+      "sha256": "fb72a2fa291335b6e4cb5cf5e02b9044988b3b92500fc5c36873709f7fa6558e"
+    },
+    {
+      "start": "0101ede4",
+      "bytes": 80,
+      "label": "range constructor descriptor/prototype and defaults",
+      "raw_hex": "3c80018e3ca001c763c3000030847d7030a59ca04b7338b13c60014093fe00983c803f803ca001403063946830a594d830de00a4909e009c907e000090be004c9bfe00a090de00a490de00a89bfe00ac",
+      "sha256": "bbf86c007f853c781ccfcd815d14a5840a904a18038a2fe98081d1d6783b5473"
+    },
+    {
+      "start": "008661a0",
+      "bytes": 56,
+      "label": "range prototype six properties and inherited scope",
+      "raw_hex": "30639ca0f90500f0908500f83d00018c93a500fc308905f090c501003d20013490e5010430c89aa093a501083109569038e000064beeedb1",
+      "sha256": "b4e5fdf719ba045a963b48f4f626330eac36e1c803e7303ec7b862a3238b3769"
+    },
+    {
+      "start": "018b99b0",
+      "bytes": 96,
+      "label": "range upper/value metadata getter/setter OPDs",
+      "raw_hex": "0000000000000000000000000000000000000000000000000000000000000000018760b0018760b801863780000000000000000000000000000000000000000000000000000000000000000000000000018760c0018760c80186378000000000",
+      "sha256": "f79119f168513448dfe6693fef57d2fcd326e9e6bc2438c1d15edffd21e40127"
+    },
+    {
+      "start": "0101f4f0",
+      "bytes": 72,
+      "label": "upper setter member function resolution",
+      "raw_hex": "3c60018c308399488063994880840004546507fe7c9f2014607f0000788300202c05000041820018808300007c84f814788400203084ffff83e40000809f00007c8903a64e9e0421",
+      "sha256": "ffe265ffc451a64523168a8b34544a50dd65c31e17c1781940a0fbf5dedea55e"
+    },
+    {
+      "start": "0101f5ec",
+      "bytes": 72,
+      "label": "value setter member function resolution",
+      "raw_hex": "3c60018c308399588063995880840004546507fe7c9f2014607f0000788300202c05000041820018808300007c84f814788400203084ffff83e40000809f00007c8903a64e9e0421",
+      "sha256": "c4e10a4e5f420c8390b263d980409cadfee69381729cca07699abb7123f1d663"
+    },
+    {
+      "start": "018b9948",
+      "bytes": 24,
+      "label": "range upper/value member descriptors",
+      "raw_hex": "018760680000000001876070000000000187607800000000",
+      "sha256": "7c11769556aeaa52eabf7e45dde07b2762d7c38be6445fe82671f0498c0f4671"
+    },
+    {
+      "start": "01876068",
+      "bytes": 24,
+      "label": "range upper/value member OPDs",
+      "raw_hex": "0101efcc018917980101f018018917980101f09001891798",
+      "sha256": "2adbbd3b6c4af5e4a0b1b593b557647c09a1ecd2a34d7a405e1db2be6fdfce70"
+    },
+    {
+      "start": "0101efcc",
+      "bytes": 68,
+      "label": "upper setter writes+9c and notifies",
+      "raw_hex": "7c0802a6480831cdf821ff81f8010090607f0000c05f009cfc02080041820020307f00403c800009d03f009c4b74bf1d63e30000388000014b731f3938210080480831f4",
+      "sha256": "2345de3a5014d10662ba144f9e0dce1aa453345a3ee2c9c57ad98676fd5346e0"
+    },
+    {
+      "start": "0101f090",
+      "bytes": 168,
+      "label": "current value setter via actual property8",
+      "raw_hex": "7c0802a63181ffe8480831b5480831fdf821ff61f80100b03c800004607e0000ffc008903ba4b5c033fe00543880000863e300004b748e59ffa00890c03d0000807e0058ffe00890546303de2c0300004182001063e30000388000084b748e85ec3d0072fc1e08004182003c63e30000fc20f090388000084b748d0563e30000fc20f890388000084b748d49307e00403c80000a4b74bdf163c30000388000014b731e0d382100a0",
+      "sha256": "c66fa7f9874f0420ca87783c8ed3f3cd9fb1a98ffe873efac83513aced6a19aa"
+    },
+    {
+      "start": "00865d78",
+      "bytes": 12,
+      "label": "normalization constants zero/one",
+      "raw_hex": "000000003f80000041efffff",
+      "sha256": "4b6fc32bab7154f55d86b70452757550b2b0028e73af6cf61d236da694014b6c"
+    },
+    {
+      "start": "00865dc8",
+      "bytes": 132,
+      "label": "range normalization numerator and denominator",
+      "raw_hex": "c05e0000c3ff009cc03f0098887f00a0efff08282c030000fc201090418200103c60008638635d78c0430004fc1f08004182005033df00543880000863c300004bf021153c600086809f0058ffc0089038635d78548403de2c040000c02300044182001063c30000388000084bf0213dc07f0098fc40fa10ec3e1878ec411024887f00ac",
+      "sha256": "b532b2c16127f0b3e48413de20a6ba0929c1fcf39dfbd3bdc8aae900424f16b2"
+    },
+    {
+      "start": "00865e9c",
+      "bytes": 72,
+      "label": "normalized value scales each linked integer output",
+      "raw_hex": "83ff00a47c7ef8102c0300004182003c807f001078630020f8610018807f0000c8210018fc200e9cfc200818ec2107f2fc200e5ed82100188081001c909f0014607f00004bffffc0",
+      "sha256": "e6dd5f513d07f3875db76c93d169cde9775d4152c0ee42b3b0b4df4b922332e1"
+    },
+    {
+      "start": "018e7c38",
+      "bytes": 32,
+      "label": "screen class UID",
+      "raw_hex": "0000000000000000ddd40627a1d59ce500000166018747d80186372000000000",
+      "sha256": "8283a5e060c040bf878dd7c24b7d2109070eb90aa52cb5df3e33beed24268785"
+    },
+    {
+      "start": "0100bd64",
+      "bytes": 28,
+      "label": "screen descriptor/prototype constructor",
+      "raw_hex": "3c80018e3ca001c663c3000038c0200030847c3830a54d304b83a195",
+      "sha256": "4764991ad826e18c36762e6b992d0d5773076a602b65bf5732fd61a79935eba3"
+    },
+    {
+      "start": "00849a3c",
+      "bytes": 32,
+      "label": "screen prototype parent and18-property extent",
+      "raw_hex": "30874cf090c503483ce0013430c875b83107462430634d3038e000124bf0b52d",
+      "sha256": "efe5c654e4cf8c7842626316e204e7450a2427297466dc466d7bfc7356a8c01b"
+    },
+    {
+      "start": "018b72e8",
+      "bytes": 96,
+      "label": "screen scope4 property3/4 metadata",
+      "raw_hex": "000000000000000000000000000000000000000000000000000000000000000001874998018749a001863780000000000000000000000000000000000000000000000000000000000000000000000000018749a8018749b00186378000000000",
+      "sha256": "17758027ed735e04decc2f349dbbcc56c36c5c6912d1cdfffa07d54918e5831f"
+    },
+    {
+      "start": "018b7160",
+      "bytes": 16,
+      "label": "screen context member descriptors",
+      "raw_hex": "01874890000000000187489800000000",
+      "sha256": "9f43807ad8cd8f2f1040c5b1d16da84e35447120e86d9099d5d2d55d6c774424"
+    },
+    {
+      "start": "01874890",
+      "bytes": 16,
+      "label": "screen context member OPDs",
+      "raw_hex": "0100c76c0189179800ff2ed801891798",
+      "sha256": "3da19267886b91e2c4e505529bc4716f19e5a915831ddadde657145d386d802e"
+    },
+    {
+      "start": "0100c76c",
+      "bytes": 128,
+      "label": "screen property3 source pointer assigned to+bc",
+      "raw_hex": "7c0802a648095a1df821ff61f80100b0609c0000607e00007c1cf00041820218807e00b033be00407c7c18103be000002c9d00002c03000041820018939e00b04186001063a300003c8000014b75e75d63fb00002c1c000041820008639b0000807e00bc339e003c7c1b1800418200d8807e00c0937e00bc2c03000093fe00c0",
+      "sha256": "76282beb0b6d0e6bbf1a2a6f8a8f234315c886a1c1467e8d36d59f7596731428"
+    },
+    {
+      "start": "00ff2ed8",
+      "bytes": 8,
+      "label": "screen property4 returns address of same+bc",
+      "raw_hex": "306300bc4e800020",
+      "sha256": "e92e2610e5540e741d4325d4e49a7ba625825b8fdcb6fb980019e8be9c3b29e8"
+    }
+  ],
+  "runtime_actions": 0,
+  "memory_writes": 0,
+  "case_status_changes": 0
+}

@@ -1,0 +1,43 @@
+{
+  "created_utc": "2026-10-27T15:53:17.085808+00:00",
+  "source": "/tmp/d1-visual-semantics-20261026/environment-cold-clock-source",
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "baseline_files": 3489,
+  "changed_files": [
+    {
+      "path": "v2/internal/bap/selected_account_core.go",
+      "before_sha256": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b",
+      "sha256": "7f1dd2f1a540a4e02e67c3bf925a144145325be0d028ea9cf99cca35d153cecb"
+    }
+  ],
+  "new_files": [
+    {
+      "path": "v2/internal/bap/environment_cold_clock_fixture.go",
+      "bytes": 6871,
+      "sha256": "3a27d9ce0b15deea937d42a649e0c2655fa55fe49e13885edbf72a213943f3a7"
+    },
+    {
+      "path": "v2/internal/bap/environment_cold_clock_fixture_test.go",
+      "bytes": 10710,
+      "sha256": "b98a420712620d404ff9f29d399c2f51e46e7a110a7b0b8f7d3896ce65be261e"
+    }
+  ],
+  "all_other_baseline_files_unchanged": 3488,
+  "diff": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-cold-source-review-002/private-cold-clock.diff",
+    "sha256": "02c98dc62e6309a1178361dd9952fcef276394464a8164b007ca4733b8dec8c1"
+  },
+  "status": "root approved focused checks/build; route scope refined as requested; no tests/build/runtime yet",
+  "proposed_checks": [
+    "GOMAXPROCS=2 go test -p 2 ./v2/internal/bap -run '^TestEnvironmentColdClock' -count=1",
+    "GOMAXPROCS=2 go test -p 2 ./v2/internal/bap -run '^Test(GeneratedTowerAdmissionOwnsIdentityAndLifetime|TowerRefreshRetainsObservedPlayerWithoutReset|OwnedTowerTelemetryAndDepartureDoNotReplay|SharedTowerRefreshUsesCurrentMembersAndSenses|Generated.*Global|GlobalActivityState)' -count=1",
+    "GOMAXPROCS=2 go build -p 2 -o /home/nickgregory/d1-visual-semantics-20261026/environment/bin/d1-v2-server-environment-cold-clock ./v2/cmd/d1-v2-server"
+  ],
+  "output_binary": "/home/nickgregory/d1-visual-semantics-20261026/environment/bin/d1-v2-server-environment-cold-clock",
+  "review_limits": [
+    "Private startup fixture only; field identity is WorldServerTime, visual daylight effect unproven",
+    "Fixture is deliberately restricted to exact captured Tower body after zeroing timestamp; future drift refuses admission",
+    "Native random-seed equality is measured per leg, not forced by this adapter",
+    "Other files/serving binaries/profiles/fixtures untouched"
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "47": {
+    "id": "go.bap.SquadSensorState.DesiredMemberCounts",
+    "source": {
+      "path": "v2/internal/bap/squad_sensor_state.go",
+      "line": 16
+    },
+    "type": "SquadSensorState",
+    "field": "DesiredMemberCounts",
+    "go_type": "*[]int16",
+    "group": "f1.population",
+    "schema": "8080071e",
+    "native_visual_status": "partial_core_context_evidence",
+    "source_claim_status": "reviewed_production_name",
+    "claimed_meaning": "Per-category spawn demand, independent of candidate alternatives, living count, consumed quota, and fixed actors. Zero alone stops replenishment without retiring existing actors.",
+    "scenario": "squad_population",
+    "effect_kind": "allocation",
+    "units": "nonnegative signed16 count",
+    "lifetime": "retained sparse authority",
+    "consumer": "native 0020c218/0020d1dc; mission_population.go",
+    "ast_id": "sym_9620a2507f25c66470be90a9",
+    "current_evidence": {
+      "manifest": "f1-controlled-core-manifest.json",
+      "fixture": "devils-lair Refinery Current152 epoch1,4c63792c:1:24",
+      "qualification": "Real Ghost-started wave, fixed seed828497807,selector6,attachment4,Unknown75=2; fresh generation2 zero-demand baseline after native acknowledgement. No individual meaning assigned to these jointly qualified routing fields.",
+      "scope_limit": "Category0 nonnegative quota and generation-triggered retirement at zero demand. Other categories, candidate sets, killed actors, restart recovery and F2 independence remain unverified."
+    },
+    "runtime_case_ids": [
+      "actors::runtime.f1.quota_category0",
+      "actors::runtime.f1.positive_reallocation_restoration"
+    ],
+    "current_obligation_relation": {
+      "case_id": "actors::go.bap.SquadSensorState.DesiredMemberCounts",
+      "canonical_case": "actors::runtime.f1.quota_category0",
+      "canonical_location": "actors/runtime-semantic-cases.json#/cases/0",
+      "relation": "accepted_same_field_native_role_with_explicit_scene_and_scope_limits",
+      "scope": "Same AST sym_9620a2507f25c66470be90a9 /8080071e demand vector: qualified Refinery squad24 category0 quota5 allocates five identities/rendered attacking Dregs; same-generation5\u21920 retains all five/attacks (root10). Root27 fresh-lifetime restoration at quota5 yields five disjoint replacement handles with visible movement/attacks. Current writer remains optional capacity8 vector with signed16 values.",
+      "remaining": "Other categories, candidate modes, seed/placement/AI meanings and kill/death/reward behavior remain separate. This is spawn demand, not an instantaneous living count. Positive restoration changes quota and generation together; earlier isolated comparison supplies distinction.",
+      "historical_status_preserved": "not-run",
+      "no_status_transfer": true,
+      "secondary_accepted_cases": [
+        "actors::runtime.f1.positive_reallocation_restoration"
+      ],
+      "review": "root-retained-actor-role296",
+      "proposal": "identity/retained-actor-role-review296.json"
+    }
+  },
+  "49": {
+    "id": "go.bap.SquadSensorState.Generation",
+    "source": {
+      "path": "v2/internal/bap/squad_sensor_state.go",
+      "line": 18
+    },
+    "type": "SquadSensorState",
+    "field": "Generation",
+    "go_type": "*uint32",
+    "group": "f1.population",
+    "schema": "8080071e",
+    "native_visual_status": "partial_core_context_evidence",
+    "source_claim_status": "reviewed_production_name",
+    "claimed_meaning": "Fresh squad controller generation resets local cohort state; distinct from SpawnSeed.",
+    "scenario": "squad_generation",
+    "effect_kind": "indirect_lifecycle",
+    "units": "31-bit unsigned",
+    "lifetime": "one squad allocation generation",
+    "consumer": "native 0024808c; mission_population.go",
+    "ast_id": "sym_54e187594346111306247d4b",
+    "current_evidence": {
+      "manifest": "f1-controlled-core-manifest.json",
+      "fixture": "devils-lair Refinery Current152 epoch1,4c63792c:1:24",
+      "qualification": "Real Ghost-started wave, fixed seed828497807,selector6,attachment4,Unknown75=2; fresh generation2 zero-demand baseline after native acknowledgement. No individual meaning assigned to these jointly qualified routing fields.",
+      "scope_limit": "Category0 nonnegative quota and generation-triggered retirement at zero demand. Other categories, candidate sets, killed actors, restart recovery and F2 independence remain unverified."
+    },
+    "runtime_case_ids": [
+      "actors::runtime.f1.generation_zero_demand_retirement",
+      "actors::runtime.f1.positive_reallocation_restoration"
+    ],
+    "current_obligation_relation": {
+      "case_id": "actors::go.bap.SquadSensorState.Generation",
+      "canonical_case": "actors::runtime.f1.generation_zero_demand_retirement",
+      "canonical_location": "actors/runtime-semantic-cases.json#/cases/1",
+      "relation": "accepted_same_field_native_role_with_explicit_scene_and_scope_limits",
+      "scope": "Same AST sym_54e187594346111306247d4b /8080071e generation: with quota0/routing held,2\u21923 removes five squad24 bindings and nearby rendered models; same-generation quota0 had retained them (root11). Root27 retires under fresh zero-quota lifetime then restores original configuration with another fresh generation and five new handles. Current writer retains optional31-bit generation independently of32-bit SpawnSeed.",
+      "remaining": "Other controllers/categories/allocation modes and retirement-versus-death/reward remain unqualified. Positive restoration cochanges generation/quota and is not a byte-identical old-lifetime replay. No generic generation clock, seed or all-context reset claim.",
+      "historical_status_preserved": "not-run",
+      "no_status_transfer": true,
+      "secondary_accepted_cases": [
+        "actors::runtime.f1.positive_reallocation_restoration"
+      ],
+      "review": "root-retained-actor-role296",
+      "proposal": "identity/retained-actor-role-review296.json"
+    }
+  }
+}

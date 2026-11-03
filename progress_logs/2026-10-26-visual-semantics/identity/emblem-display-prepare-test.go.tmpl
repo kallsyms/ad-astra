@@ -1,0 +1,71 @@
+package bap
+
+import (
+	"context"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+// This test-only setup entry reads the real typed inputs on an exclusive copy.
+// It is absent from the serving binary and never opens a retained original DB.
+func TestVisualEmblemPrepareRequests(t *testing.T) {
+	path := filepath.Clean(os.Getenv("VISUAL_EMBLEM_SETUP_DB"))
+	output := os.Getenv("VISUAL_EMBLEM_SETUP_OUTPUT")
+	if !strings.HasPrefix(path, "/tmp/d1-visual-semantics-20261026/identity-emblem-fixture001/") || output == "" {
+		t.Fatal("exclusive private setup DB/output required")
+	}
+	if info, err := os.Lstat(path); err != nil || !info.Mode().IsRegular() {
+		t.Fatal("existing regular setup clone required")
+	}
+	for _, suffix := range []string{"-wal", "-shm", "-journal"} {
+		if _, err := os.Stat(path + suffix); !os.IsNotExist(err) {
+			t.Fatalf("setup clone has a sidecar or stat error: %s/%v", suffix, err)
+		}
+	}
+	store, err := db.Open(context.Background(), path, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	state, err := loadCharacterInvestmentState(context.Background(), store, "titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	progress := make([][3]int32, len(state.Progressions))
+	for i, row := range state.Progressions {
+		progress[i] = row.Values
+	}
+	digest, err := privateIdentityEmblemStateHash(state.Character, progress, state.Items)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(output, 0755); err != nil {
+		t.Fatal(err)
+	}
+	oldPath := privateIdentityEmblemPath
+	privateIdentityEmblemPath = filepath.Join(t.TempDir(), "request.json")
+	defer func() { privateIdentityEmblemPath = oldPath }()
+	for i, value := range []int16{826, 829, 826} {
+		request := privateIdentityEmblemRequest{"emblem001-" + digest[:12], "local-account", "200000000ef35ec8", digest, value}
+		data, err := json.MarshalIndent(request, "", "  ")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(privateIdentityEmblemPath, data, 0600); err != nil {
+			t.Fatal(err)
+		}
+		display, err := privateIdentityEmblemDisplay(state.Character, progress, state.Items)
+		if err != nil || display.Emblem == nil || *display.Emblem != value {
+			t.Fatalf("typed real-fixture request refused: %v", err)
+		}
+		name := []string{"A.json", "B.json", "A2.json"}[i]
+		if err := os.WriteFile(filepath.Join(output, name), append(data, '\n'), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

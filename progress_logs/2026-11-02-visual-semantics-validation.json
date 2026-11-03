@@ -1,0 +1,130 @@
+{
+  "validated_tree": "503b38eba590aba108aa495a7656d7087df9732d",
+  "source_match": {
+    "checked": 32195,
+    "mismatches": []
+  },
+  "checks": [
+    {
+      "name": "sqlite",
+      "argv": [
+        "taskset",
+        "-c",
+        "28,29",
+        "go",
+        "test",
+        "-json",
+        "./..."
+      ],
+      "exit": 0,
+      "start": 1793680705.0800297,
+      "finish": 1793680732.5963216,
+      "sha256": "c9a1b29cf227a7870a3e7a3b18932d34555af2e05012b510d5f326066531c72f"
+    },
+    {
+      "name": "postgres",
+      "argv": [
+        "taskset",
+        "-c",
+        "30,31",
+        "go",
+        "test",
+        "-json",
+        "./..."
+      ],
+      "exit": 0,
+      "start": 1793680705.0804114,
+      "finish": 1793680707.3876312,
+      "sha256": "a9c06eb0d0e18b2ed90595705afe4f3f7a25a9b7e91715b6cf38cc50e8a83fa4"
+    },
+    {
+      "name": "staticcheck",
+      "argv": [
+        "taskset",
+        "-c",
+        "28,29",
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./..."
+      ],
+      "exit": 0,
+      "start": 1793680732.6190164,
+      "finish": 1793680734.841729,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "python",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/tests"
+      ],
+      "exit": 0,
+      "start": 1793680705.0811605,
+      "finish": 1793680709.6599452,
+      "sha256": "623d2b4bb7b3f6887a457af0fcd2582be3892d69d8048e1079423fd3dc7885b4"
+    },
+    {
+      "name": "inventory-model",
+      "argv": [
+        "node",
+        "--test",
+        "tools/tests/inventory_model.test.mjs"
+      ],
+      "exit": 0,
+      "start": 1793680709.6602514,
+      "finish": 1793680709.7785895,
+      "sha256": "379c34f41d25be1dbc7ed85c6a0113a5c192cb8b0d464b9471806ab89d18111a"
+    },
+    {
+      "name": "inventory-browser",
+      "argv": [
+        "taskset",
+        "-c",
+        "30,31",
+        "python",
+        "tools/tests/inventory_browser.py",
+        "--offline-icons",
+        "--output-dir",
+        "/dev/shm/d1-winddown-ci/evidence-final/browser"
+      ],
+      "exit": 0,
+      "start": 1793680707.413196,
+      "finish": 1793680714.7448387,
+      "sha256": "d884be0d0257120facf1bb58c86f3a4e56262b01e439e159a37e1089d2dd2227"
+    }
+  ],
+  "go_summary": {
+    "sqlite": {
+      "test_and_subtest_passes": 11617,
+      "packages_passed": 34,
+      "skipped_tests": [
+        "TestInventoryBrowserFixture",
+        "TestIndependentAccountsCanWriteConcurrently"
+      ]
+    },
+    "postgres": {
+      "test_and_subtest_passes": 11618,
+      "packages_passed": 34,
+      "skipped_tests": [
+        "TestInventoryBrowserFixture"
+      ]
+    }
+  },
+  "python_tests": 793,
+  "python_skipped": 14,
+  "inventory_model_tests": 11,
+  "environment": "CPU-only isolated source, Go1.26.3, staticcheck0.8.1, PostgreSQL17-alpine, Playwright1.63.0; two bounded Go jobs",
+  "archive": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/wind-down-ci-20261103/validation-evidence.tar.gz",
+    "sha256": "bafbe5855026a5a2586babe374bd0f82d1aabe7863a2c1fbff0f4979c0e31e2a",
+    "bytes": 5363251,
+    "verified_regular_members": 44
+  },
+  "initial_failures": "Two omitted Python package-contract fixtures; one omitted mission-door source fixture; 53 stale fingerprints after comment-only Loot Source qualification. Fixed; original failures retained.",
+  "limits": "No new RPCS3 validation during final checks. Documentation-only closeout receipt follows the validated tree; existing capture bulk excluded."
+}

@@ -1,0 +1,54 @@
+{
+  "scope": "ordinary subclass same-set switching implementation; no runtime or serving build",
+  "files": [
+    {
+      "path": "tools/package_talent_upgrade_policies.py",
+      "bytes": 5989,
+      "sha256": "019ca74ad6053d217d8f689cba871f39f6701f7eb0d853dcf787a648fd3c3d82"
+    },
+    {
+      "path": "v2/internal/investment/talent_upgrades.go",
+      "bytes": 6397,
+      "sha256": "1773e0da6c002322ab81e20fe3e9f5bdc89b0de45519b2f88948b2fa8564fcc0"
+    },
+    {
+      "path": "v2/internal/investment/talent_node_upgrades.json",
+      "bytes": 85866,
+      "sha256": "8461f0f2cb6e6de8f83dce52abf45cd3e4ec358beae04fb1464d1ecfd4aa6572"
+    },
+    {
+      "path": "v2/internal/db/talent_upgrades.go",
+      "bytes": 12458,
+      "sha256": "9a77383e645abcbb3f1630b3048fc159bb1ec529bb75dcf7e6c6ca5c8da59f6f"
+    },
+    {
+      "path": "v2/internal/investment/talent_switches_test.go",
+      "bytes": 3743,
+      "sha256": "b07497802911784a1227c974d72f05a39c4c45d566ff4fb8512d04a6d050aee4"
+    },
+    {
+      "path": "v2/internal/db/talent_switches_test.go",
+      "bytes": 6903,
+      "sha256": "875a62e6bdf04909125c33c72f6677045bfd3b463843b8f6b53006547c76b47a"
+    },
+    {
+      "path": "v2/internal/db/testdata/subclass_switch_retail.json",
+      "bytes": 3415,
+      "sha256": "4d5311430e6f3142b1bac3aaa1ab49cc0952fc578e728f32d63e9d4e1ff4d179"
+    },
+    {
+      "path": "v2/internal/bap/talent_switch_test.go",
+      "bytes": 5066,
+      "sha256": "b9fb97782c6d4c6983abe92a4d6523dbb26e542179b5ce72808f990582144659"
+    }
+  ],
+  "patch": "ability-patterns-switch-draft001.patch",
+  "patch_sha256": "31ed0d016f3912b00b4fd1732e80843a69e9a11ac2fbe4ad3f601c424d70eb6d",
+  "metadata": "ability-patterns-switch-metadata001.json",
+  "upgrade_policies_unchanged": 30,
+  "switch_policies": 144,
+  "source_fixture": "v2/internal/investment/testdata/talent_activation_sources.json",
+  "independent_retail_fixture": "v2/internal/db/testdata/subclass_switch_retail.json",
+  "focused_checks": "running on exact3512path current-source copy,Go1.26.3/GOMAXPROCS2/-p2",
+  "created": 1793274228.2284539
+}

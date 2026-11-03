@@ -1,0 +1,54 @@
+{
+  "status": "offline exact Python/import/recorder chain passed",
+  "started": 1793301931.7862127,
+  "ended": 1793301935.1707492,
+  "python": "3.10.12 (main, Mar  3 2026, 11:56:32) [GCC 11.4.0]",
+  "imports": {
+    "PIL": "/usr/lib/python3/dist-packages/PIL/__init__.py",
+    "yaml": "/usr/lib/python3/dist-packages/yaml/__init__.py",
+    "rpcs3ctl": "/run/tools/rpcs3ctl.py",
+    "rpcs3_assist_probe": "/run/tools/rpcs3_assist_probe.py",
+    "rpcs3_memory": "/run/tools/rpcs3_memory.py",
+    "rpcs3_transition_state": "/run/tools/rpcs3_transition_state.py",
+    "rpcs3_sensor_catalog": "/run/tools/rpcs3_sensor_catalog.py",
+    "rpcs3_interaction_target": "/run/tools/rpcs3_interaction_target.py",
+    "rpcs3_vitality_assist": "/run/tools/rpcs3_vitality_assist.py",
+    "rpcs3_vitals": "/run/tools/rpcs3_vitals.py",
+    "analyze_story_sensors": "/run/tools/analyze_story_sensors.py",
+    "offline_schema_record": "/run/tools/offline_schema_record.py",
+    "resolve_bap7b_descriptors": "/run/tools/resolve_bap7b_descriptors.py"
+  },
+  "checks": [
+    {
+      "command": [
+        "/usr/bin/python3",
+        "/run/probe/object-timer-reader009-test.py"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "273b13b827c7a56505bcf82e626e72bf0d58fbd02cee03754ff8277090a29554"
+    },
+    {
+      "command": [
+        "/usr/bin/python3",
+        "/run/probe/object-timer-block009-test.py"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "166364ee6cc65afb0ae5d239c240c12ae78af55c5c5c0529db524f0ba6307ffa"
+    }
+  ],
+  "source_sha256": {
+    "object-timer-actual-writer-envelopes009.json": "b7f21a8d8626719e9d2701a2d1d4e3ded1af454ced33b65735f366cef960f309",
+    "object-timer-block009-test.py": "0f147ccb4eb39a7efee02eac8f08c5ffe7b85d43e2e71a1f375cd035f3aa15e8",
+    "object-timer-block009.py": "155b259c61a794f06dce307054749c4d48b10b233d1c9a2a05568a7786725ac7",
+    "object-timer-preflight009.py": "e97858bafa501cc2a636151f264da0f922c6fdb6ba88aaf37927757a040d9658",
+    "object-timer-reader009-test.py": "0b6ea10caef6347983e186234141e73292f93138f8805dd5f7814c41d3e95c40",
+    "object-timer-reader009.py": "aae01d0270e46168d4f49d99a0cd09d7250cb6eaad65bd4e9e2f09aeb15ab790",
+    "object-timer-recorder009.py": "dc5160cac5d722e57baaf10675d4abbf2df1658bdf346d081859251d3ba76c88"
+  },
+  "native_started": false,
+  "gpu_access": false,
+  "network": false,
+  "limit": "Synthetic memory/visual callbacks only; real Go writer results and file transport are exercised, not native readiness or a field outcome."
+}

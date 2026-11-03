@@ -1,0 +1,94 @@
+{
+  "start": 1793676270.2595158,
+  "completed": false,
+  "observations": [
+    {
+      "label": "initial-actor",
+      "original": "/run/evidence/actor118-block/initial-actor-attempt0.json",
+      "qualified": true,
+      "file_mtime": 1793676270.4581263
+    },
+    {
+      "label": "A-same-actor-before",
+      "original": "/run/evidence/actor118-block/A-same-actor-before-attempt0.json",
+      "qualified": true,
+      "file_mtime": 1793676270.6711257
+    },
+    {
+      "label": "A-same-actor-applied",
+      "original": "/run/evidence/actor118-block/A-same-actor-applied-attempt0.json",
+      "qualified": true,
+      "file_mtime": 1793676270.8851252
+    },
+    {
+      "label": "B-null-before",
+      "original": "/run/evidence/actor118-block/B-null-before-attempt0.json",
+      "qualified": true,
+      "file_mtime": 1793676270.8951252
+    },
+    {
+      "label": "B-null-applied",
+      "original": "/run/evidence/actor118-block/B-null-applied-attempt0.json",
+      "qualified": false,
+      "file_mtime": 1793676271.1561246
+    },
+    {
+      "label": "cleanup-authored-original-before",
+      "original": "/run/evidence/actor118-block/cleanup-authored-original-before-attempt0.json",
+      "qualified": false,
+      "file_mtime": 1793676271.1611247
+    }
+  ],
+  "requests": [
+    {
+      "label": "capture-original",
+      "action": "capture",
+      "field": "",
+      "value": null
+    },
+    {
+      "label": "A-same-actor",
+      "action": "publish",
+      "field": "/Predicates/0/Actor",
+      "value": {
+        "Registry": 1372727977,
+        "Family": 2,
+        "Index": 37
+      }
+    },
+    {
+      "label": "B-null",
+      "action": "publish",
+      "field": "/Predicates/0/Actor",
+      "value": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      }
+    }
+  ],
+  "cleanup": {
+    "required": true,
+    "publication_uncertain": false,
+    "last_known_state": "null",
+    "restored": false,
+    "error": "RuntimeError('read-only native qualification refused')"
+  },
+  "scope": "native target membership only",
+  "applied": [
+    {
+      "label": "A-same-actor",
+      "actor_entity": 1861976851,
+      "recipients": [
+        {
+          "handle": 1811751007,
+          "node": 1612281824,
+          "next_handle": 4294967295,
+          "target_entity": 1861976851
+        }
+      ]
+    }
+  ],
+  "refusal": "RuntimeError('read-only native qualification refused')",
+  "end": 1793676271.1627097
+}

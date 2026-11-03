@@ -60,7 +60,8 @@ func nativeBareMissionRequests(t *testing.T) map[string]SelectedAccountRequest {
 func bareMissionTransport(t *testing.T, main *Session, name string) *Session {
 	t.Helper()
 	ctx, cancel := context.WithCancel(t.Context())
-	s := &Session{id: name, role: "activity", server: main.server, authenticatedAccountID: main.authenticatedAccountID,
+	s := &Session{id: name, role: "activity", remote: main.remote, server: main.server,
+		authenticatedAccountID: main.authenticatedAccountID, metricsAccountID: main.registryAccountID(),
 		lifetime: ctx, outbound: make(chan outboundBatch, 32), conn: &storyPartialWriteConn{}, cryptoReady: true,
 		crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
 	main.server.Registry.register(s)
@@ -81,6 +82,132 @@ func bareMissionTransport(t *testing.T, main *Session, name string) *Session {
 	}()
 	t.Cleanup(func() { s.closed.Store(true); cancel(); <-done })
 	return s
+}
+
+func bindMissionPairLocally(t *testing.T, leader, follower *Session) {
+	t.Helper()
+	bindings := map[string]string{
+		"192.0.2.10": leader.registryAccountID(),
+		"192.0.2.11": follower.registryAccountID(),
+	}
+	for index, main := range []*Session{leader, follower} {
+		main.server.Registry.unregister(main.id)
+		main.metricsAccountID = main.authenticatedAccountID
+		main.authenticatedAccountID = ""
+		main.remote = []string{"192.0.2.10:10000", "192.0.2.11:10001"}[index]
+		main.server.RequireAuthentication = false
+		main.server.LocalAccountBindings = bindings
+		main.server.Registry.register(main)
+	}
+}
+
+func admitLocalMissionService(t *testing.T, main *Session, name string, join SelectedAccountJoin) *Session {
+	t.Helper()
+	stream := bareMissionTransport(t, main, name)
+	if err := stream.issueActivityServiceLease(nil); err != nil {
+		t.Fatal(err)
+	}
+	token := stream.currentServiceToken()
+	join.ServiceToken = binary.BigEndian.Uint64(token[:])
+	request := bareMissionJoinRequest(t, join)
+	if err := stream.observeResourceJoin(t.Context(), request.Marshal()); err != nil {
+		t.Fatal(err)
+	}
+	if err := stream.handleGeneratedStory(t.Context(), request); err != nil {
+		t.Fatal(err)
+	}
+	return stream
+}
+
+func TestMissionGroupLocalBoundBareGuestRetainsPrimaryBeforeAuxiliary(t *testing.T) {
+	requests := nativeBareMissionRequests(t)
+	hostTemplate, err := ParseSelectedAccountJoin(requests["native_leader_primary_join"].Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	guestTemplate, err := ParseSelectedAccountJoin(requests["native_guest_bare_primary_join"].Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	leader, follower, _, _ := newMissionGroupPair(t)
+	bindMissionPairLocally(t, leader, follower)
+	host := admitLocalMissionService(t, leader, "local-host", missionGroupJoinIdentity(t, leader, hostTemplate, 1))
+	join := missionGroupJoinIdentity(t, follower, guestTemplate, 2)
+	join.ServiceToken = host.selectedCore.Join.ServiceToken
+	reservation := missionGroupReservation(t, host, requests["native_leader_reserves_guest"], 1, join.Identity)
+	if err := host.handleGeneratedStory(t.Context(), reservation); err != nil {
+		t.Fatal(err)
+	}
+	guest := bareMissionTransport(t, follower, "local-bare-primary")
+	request := bareMissionJoinRequest(t, join)
+	if err := guest.observeResourceJoin(t.Context(), request.Marshal()); err != nil {
+		t.Fatal(err)
+	}
+	if err := guest.handleGeneratedStory(t.Context(), request); err != nil {
+		t.Fatal(err)
+	}
+	view := follower.missionInstance()
+	auxiliaryTemplate, err := ParseSelectedAccountJoin(requests["native_guest_auxiliary_join"].Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	auxiliary := admitLocalMissionService(t, follower, "local-auxiliary", missionGroupJoinIdentity(t, follower, auxiliaryTemplate, 2))
+	lease, exists := follower.activityServiceLeases[guest.id]
+	if !exists || !guest.resourceServiceOwned || lease.Role != SelectedAccountPrimaryStream ||
+		lease.MissionRoomKey != "primary" || lease.Token != host.currentServiceToken() ||
+		guest.selectedCore.MissionGroupSlot != 1 || guest.selectedCore.MissionProjection != view ||
+		view == leader.missionInstance() ||
+		auxiliary.selectedCore.Role != SelectedAccountCurrentWorldStream || view.sockets[0] != guest ||
+		auxiliary.selectedCore.MissionGroupSlot != 1 || auxiliary.selectedCore.MissionRoomKey == "primary" ||
+		guest.closed.Load() || host.closed.Load() {
+		t.Fatal("later local service displaced the live reserved primary")
+	}
+}
+
+func TestMissionGroupLocalBoundBareGuestRejectsInvalidBindingAndReservation(t *testing.T) {
+	for _, negative := range []string{"unbound-stream", "foreign-binding", "unbound-main", "foreign-main-binding", "foreign-recorded-account", "foreign-token", "unreserved", "foreign-character"} {
+		t.Run(negative, func(t *testing.T) {
+			leader, follower, template, reservation := newMissionGroupPair(t)
+			bindMissionPairLocally(t, leader, follower)
+			host := admitLocalMissionService(t, leader, "local-host", missionGroupJoinIdentity(t, leader, template, 1))
+			join := missionGroupJoinIdentity(t, follower, template, 2)
+			join.ServiceToken = host.selectedCore.Join.ServiceToken
+			if negative != "unreserved" {
+				if err := host.handleGeneratedStory(t.Context(), missionGroupReservation(t, host, reservation, 1, join.Identity)); err != nil {
+					t.Fatal(err)
+				}
+			}
+			stream := bareMissionTransport(t, follower, "local-negative")
+			switch negative {
+			case "unbound-stream":
+				delete(stream.server.LocalAccountBindings, connectionHost(stream.remote))
+			case "foreign-binding":
+				stream.server.LocalAccountBindings[connectionHost(stream.remote)] = leader.registryAccountID()
+			case "unbound-main", "foreign-main-binding":
+				// Keep the stream binding intact while changing only its main's
+				// address policy; associatedMain still resolves the original IP.
+				copyServer := *follower.server
+				copyServer.LocalAccountBindings = map[string]string{}
+				if negative == "foreign-main-binding" {
+					copyServer.LocalAccountBindings[connectionHost(follower.remote)] = leader.registryAccountID()
+				}
+				follower.server = &copyServer
+			case "foreign-recorded-account":
+				stream.metricsAccountID = leader.registryAccountID()
+			case "foreign-token":
+				join.ServiceToken++
+			case "foreign-character":
+				join.Identity.CharacterKey++
+			}
+			if err := stream.observeResourceJoin(t.Context(), bareMissionJoinRequest(t, join).Marshal()); err == nil {
+				t.Fatal("unqualified local direct join obtained admission")
+			}
+			if stream.resourceServiceOwned || stream.selectedCore != nil || len(follower.activityServiceLeases) != 0 ||
+				follower.missionInstance().sockets[0] != nil || host.selectedCore.MissionGroupSlot != 0 {
+				t.Fatal("rejected local join changed a service lease or primary owner")
+			}
+		})
+	}
 }
 
 func bareMissionJoinRequest(t *testing.T, join SelectedAccountJoin) SelectedAccountRequest {

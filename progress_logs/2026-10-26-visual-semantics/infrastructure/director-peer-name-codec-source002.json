@@ -1,0 +1,53 @@
+{
+  "id": "director-peer-name-codec-source002",
+  "created_utc": "2026-10-31T23:14:52.749094+00:00",
+  "status": "source-only-qualified-candidate-label-no-visual-result",
+  "canonical": "presentation::DirectorPeer.Name",
+  "source_id": "sym_29ba57e3610e086fcde4bcc7",
+  "owner_pointer": "presentation/inventory.json#/fields/90",
+  "prior_source": {
+    "path": "identity/director-peer-name-native-source-followup-001.json",
+    "sha256": "20ca022d9a92724c34dd0841b861f231fa1ac0288b5f987a14adb23f98053165"
+  },
+  "finding": "Name is a bounded reservation-candidate byte string. It is not the36B NP-ID representation used by JoiningPlayer.NPID; no rename is supported.",
+  "exact_native_contract": {
+    "input": "01306590 optional protobuf field2, kind5/max32; parent reservation013065ef has repeated elements, stride0x8c/cap50. Accepted reservation is copied by004913f4.",
+    "getter": "0049114c requires owner state2 and presence+20. Each candidate separately copies60B PeerRecord from source+34 to output+24. Name presence+84 selects string+85, copied to output+4 via000baaec(limit32); an absent Name uses literal UNKNOWN. Output rows advance0x64; source rows advance0x8c. Scores are independent.",
+    "string_helper": "000baaec reads bytes until NUL or limit, invokes009a43c4 with limit-1, then zero-pads the remaining bytes or writes NUL at destination+limit-1. The output contains at most31 data bytes plus NUL. No Unicode normalization, pixels or valid UTF8 interpretation is claimed.",
+    "separate_identity_contract": "JoiningPlayer.NPID calls00118ec4 to write288 raw bits and00118e18 to read them; neither is used by this Name getter. A common account origin does not establish a codec alias."
+  },
+  "native_descriptor_raw": "000000011604fc0000005800000000013069ff000000021501ff000000200000000000000000000000031203fd000000040000000000000000000000051204fc00000004000000000000000000000000000000000000000000000000000000",
+  "raw_spans": [
+    {
+      "label": "bounded candidate-name getter",
+      "start": "004911bc",
+      "end_exclusive": "004911ec",
+      "raw_hex": "887a00842c03000041820018309a00856323000038a000204bc2991948000014632300006384000038a000204bc29905"
+    },
+    {
+      "label": "bounded byte-string copy",
+      "start": "000baaec",
+      "end_exclusive": "000bab80",
+      "raw_hex": "7c0802a648cddf29f821ff71f80100a060be00003b8000002c1e0000607d000060860000639f0000408100208866000030c600012c03000041820010339c00017c1cf0004180ffe830beffff63a3000078a50020488e98857c1cf000408000207c7de0147cbcf0107863002078a5002038800000488ec90d480000107c7df014786300209be3ffff63a300003821009048cddeec"
+    },
+    {
+      "label": "fallback literal",
+      "start": "012d68f0",
+      "end_exclusive": "012d68f8",
+      "raw_hex": "554e4b4e4f574e00"
+    }
+  ],
+  "current_Go_pin": {
+    "path": "internal/bapwire/director.go",
+    "sha256": "f3768558f9ecb4ab33f7796aa499439438c5b91933c468fff07b9923a157c534",
+    "encoder": "DirectorPeer.Marshal writes protobuf bytes field2 from Name; PeerRecord and score fields serialize independently."
+  },
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "remaining_required_boundary": "Exact actual candidate label consumer/widget or other claimed visible recipient remains unqualified. No reuse of contact header, compact/investment name,17UTF16 ParticipationMember orJoiningPlayerNPID.",
+  "limits": [
+    "Source-only current codec/getter role. No new visual acceptance, O/C trial, sourceID/case, protocol change or display-name spelling correction.",
+    "Current string-copy boundary is31 data bytes plus NUL in32B output. This does not establish a universal input encoder limit or safe Unicode truncation policy.",
+    "Prior exact interface caller005b5084/table013edc38 remains a getter interface, not a constructed or observed widget. No wider factory/registry walk was performed."
+  ]
+}

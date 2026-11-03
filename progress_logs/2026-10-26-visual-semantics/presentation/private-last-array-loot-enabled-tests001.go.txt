@@ -1,0 +1,328 @@
+package bap
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"testing"
+	"time"
+)
+
+func visualLastArrayLootTestInput(t *testing.T) (visualSemanticsProbeRequest, visualProbeBaseline) {
+	t.Helper()
+	scene, err := destinationPackageScene("last-array", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	layout, err := destinationAdmissionLayout(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	core := &selectedAccountCore{Catalog: "last-array", Selection: lastArraySelection, Role: SelectedAccountPrimaryStream,
+		Published: true, ClientSceneInitialized: true, Admission: &layout,
+		Story:            &storyMissionState{Kind: "last-array", Ready: true, Started: true},
+		MissionAuthority: map[StorySensorKey]missionSensorState{visualLastArrayLootKey: LootSensorState{Enabled: true, Source: nullSensorReference()}}}
+	core.Join.Identity.CharacterKey = 0x2000000011f35ec8
+	core.PlayerCharacterKey = core.Join.Identity.CharacterKey
+	core.PhaseScenes.occurrence = 2
+	commands, err := lastArrayObjective("recover_ghosts")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, command := range commands {
+		if command.State == nil {
+			continue
+		}
+		key, err := command.sensorKey("last-array")
+		if err != nil {
+			t.Fatal(err)
+		}
+		core.MissionAuthority[key] = command.State
+	}
+	player := initialPlayerSensorState(core.Join.Identity.CharacterKey)
+	player.Core = PlayerCore{ContentOrdinal: 0, DefinitionHash: EmptyDefinitionHash, Unknown08: true, Unknown09: true}
+	player.Level, player.Team = 53.5, 2
+	player.ObjectTokens = []uint32{7, 9}
+	player.Adjustments = []PlayerAdjustment{{Unknown00: 7, Unknown04: 9}}
+	core.MissionAuthority[core.primaryPlayerSensorKey()] = missionPlayerState{player}
+	activity := &activityInstance{kind: "last-array", selection: lastArraySelection}
+	session := &Session{id: "owned-last-array-loot", activity: activity, selectedCore: core, selectedCoreOwned: true,
+		resourceJoinGeneration: 7, restorationSocket: 1, outbound: make(chan outboundBatch, 2),
+		conn: &storyPartialWriteConn{}, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	current := bubbleReference{Ordinal: 0, Index: 0, Hash: EmptyDefinitionHash}
+	session.towerBubble.current = &current
+	activity.sockets[0] = session
+	snapshot, err := visualLastArrayLootCurrent(core, visualLastArrayLootKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := json.Marshal(snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseline := visualProbeBaseline{Session: session, Core: core, Activity: activity, Generation: 7, Occurrence: 2,
+		Current: current, Key: visualLastArrayLootKey, Domain: visualLastArrayLootDomain, State: state}
+	request := visualSemanticsProbeRequest{CaseID: "loot-control", BaselineID: "loot-original", Action: "publish", Scope: "activity",
+		Domain: visualLastArrayLootDomain, Catalog: "last-array", Registry: lastArrayMission, Family: 35,
+		SensorName: visualLastArrayLootName, ExpectedSessionID: session.id, Field: "/Enabled", Value: json.RawMessage("true"),
+		DeadlineUnixMilli: time.Now().Add(time.Minute).UnixMilli()}
+	return request, baseline
+}
+
+func visualLastArrayLootTestMetadata(b visualProbeBaseline) map[string]any {
+	return map[string]any{"session_id": b.Session.id, "catalog": b.Core.Catalog, "activity": b.Activity.id,
+		"generation": b.Generation, "occurrence": b.Occurrence, "epoch": b.Epoch, "current": b.Current,
+		"character_key": fmt.Sprintf("%016x", b.Core.Join.Identity.CharacterKey)}
+}
+
+func TestVisualLastArrayLootActualWriterAndAPIJSON(t *testing.T) {
+	r, b := visualLastArrayLootTestInput(t)
+	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{}}
+	r.Action, r.Field, r.Value = "capture", "", nil
+	b.Activity.mu.Lock()
+	b.Session.mu.Lock()
+	captured, err := fixture.applyLastArrayLootLocked(r, b.Activity, b.Session, b.Core, visualLastArrayLootTestMetadata(b))
+	b.Activity.mu.Unlock()
+	if err != nil {
+		t.Fatal(err)
+	}
+	b = fixture.Baselines[r.BaselineID]
+	encoded, err := json.Marshal(map[string]any{"status": "observed", "result": captured})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("LAST_ARRAY_LOOT_CAPTURE_JSON %s", encoded)
+	for index, leg := range []struct {
+		action string
+		value  string
+		state  bool
+	}{{"publish", "true", true}, {"publish", "false", false}, {"restore", "", true}} {
+		r.CaseID, r.Action, r.Field, r.Value = fmt.Sprintf("loot-leg-%d", index), leg.action, "", nil
+		if leg.action == "publish" {
+			r.Field, r.Value = "/Enabled", json.RawMessage(leg.value)
+		}
+		type outcome struct {
+			result any
+			err    error
+		}
+		done := make(chan outcome, 1)
+		b.Activity.mu.Lock()
+		b.Session.mu.Lock()
+		go func() {
+			result, err := fixture.applyLastArrayLootLocked(r, b.Activity, b.Session, b.Core, visualLastArrayLootTestMetadata(b))
+			done <- outcome{result, err}
+		}()
+		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+		batch := nextStoryBatch(t, ctx, b.Session)
+		rows := feedbackBatchRows(t, batch)
+		if len(rows) != 1 || rows[0].RowKind != SASensorAuthUpdate {
+			t.Fatal("expected one complete S05")
+		}
+		parsed, err := parseSensorInitializationRecords(rows[0].Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		expected, err := (LootSensorState{Enabled: leg.state, Source: nullSensorReference()}).record(false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := 0
+		for _, record := range parsed.Records {
+			if record.Key == b.Key {
+				found++
+				if record.Bits != expected.Bits || !reflect.DeepEqual(record.Data, expected.Data) {
+					t.Fatal("actual F35 differs from the sole typed Boolean contrast")
+				}
+			} else if record.Key.Variant != 15 {
+				t.Fatal("uncontrolled companion controller", record.Key)
+			}
+		}
+		if found != 1 {
+			t.Fatal("missing or duplicate F35")
+		}
+		if err := finishStoryBatch(b.Session, batch); err != nil {
+			t.Fatal(err)
+		}
+		result := <-done
+		cancel()
+		b.Activity.mu.Unlock()
+		if result.err != nil || !b.Activity.storyApplied["visual-probe/"+r.CaseID] {
+			t.Fatal("actual writer did not acknowledge the whole action", result.err)
+		}
+		current, err := visualLastArrayLootCurrent(b.Core, b.Key)
+		if err != nil || current.Loot.Enabled != leg.state || current.Loot.Source != nullSensorReference() || current.Loot.Unknown0C != 0 {
+			t.Fatal("wrong committed F35", current, err)
+		}
+		encoded, err := json.Marshal(map[string]any{"case_id": r.CaseID, "status": "written", "result": result.result,
+			"body_hex": hex.EncodeToString(rows[0].Body), "record_hex": hex.EncodeToString(expected.Data), "record_bits": expected.Bits})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("LAST_ARRAY_LOOT_API_JSON %s", encoded)
+	}
+}
+
+func TestVisualLastArrayLootRequestAndQueuedRefusals(t *testing.T) {
+	for _, value := range []string{"null", "1", `"true"`, "{}"} {
+		r, b := visualLastArrayLootTestInput(t)
+		current, _ := visualLastArrayLootCurrent(b.Core, b.Key)
+		r.Value = json.RawMessage(value)
+		if _, err := visualLastArrayLootCommand(r, b, current); err == nil {
+			t.Fatal("unlisted Enabled value accepted", value)
+		}
+	}
+	for _, field := range []string{"/Source", "/Unknown0C", "Enabled"} {
+		r, b := visualLastArrayLootTestInput(t)
+		current, _ := visualLastArrayLootCurrent(b.Core, b.Key)
+		r.Field = field
+		if _, err := visualLastArrayLootCommand(r, b, current); err == nil {
+			t.Fatal("unlisted field accepted", field)
+		}
+	}
+	r, b := visualLastArrayLootTestInput(t)
+	current, _ := visualLastArrayLootCurrent(b.Core, b.Key)
+	r.Value = json.RawMessage("false")
+	command, err := visualLastArrayLootCommand(r, b, current)
+	if err != nil {
+		t.Fatal(err)
+	}
+	guard := command.PublicationGuard.(*visualLastArrayLootGuard)
+	if err := guard.validateStoryPublication(b.Session, b.Core); err != nil {
+		t.Fatal(err)
+	}
+	b.Core.MissionAuthority[b.Key] = command.State
+	if err := guard.validateStoryPublication(b.Session, b.Core); err != nil {
+		t.Fatal("staged After refused", err)
+	}
+	player := b.Core.MissionAuthority[b.Core.primaryPlayerSensorKey()].(missionPlayerState)
+	player.ObjectTokens[0] ^= 1
+	if err := guard.validateStoryPublication(b.Session, b.Core); err == nil {
+		t.Fatal("queued in-place player drift accepted")
+	}
+	player.ObjectTokens[0] ^= 1
+	loot := command.State.(LootSensorState)
+	loot.Unknown0C = 1
+	b.Core.MissionAuthority[b.Key] = loot
+	if err := guard.validateStoryPublication(b.Session, b.Core); err == nil {
+		t.Fatal("queued unknown-word drift accepted")
+	}
+	b.Core.MissionAuthority[b.Key] = command.State
+	b.Session.resourceJoinGeneration++
+	if err := guard.validateStoryPublication(b.Session, b.Core); err == nil {
+		t.Fatal("replaced admission accepted")
+	}
+	b.Session.resourceJoinGeneration--
+	guard.Permit.Store(false)
+	if err := guard.validateStoryPublication(b.Session, b.Core); err != errStoryPublicationScope {
+		t.Fatal("revoked permit accepted", err)
+	}
+}
+
+func TestVisualLastArrayLootPartialWriteRetiresBaseline(t *testing.T) {
+	r, b := visualLastArrayLootTestInput(t)
+	r.Action, r.Field, r.Value = "publish", "/Enabled", json.RawMessage("false")
+	r.CaseID, r.BaselineID = "loot-partial", "loot-original"
+	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{r.BaselineID: b}}
+	type outcome struct {
+		result any
+		err    error
+	}
+	done := make(chan outcome, 1)
+	b.Activity.mu.Lock()
+	defer b.Activity.mu.Unlock()
+	b.Session.mu.Lock()
+	go func() {
+		result, err := fixture.applyLastArrayLootLocked(r, b.Activity, b.Session, b.Core, map[string]any{})
+		done <- outcome{result, err}
+	}()
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	batch := nextStoryBatch(t, ctx, b.Session)
+	b.Session.conn.(*storyPartialWriteConn).fail = true
+	if err := finishStoryBatch(b.Session, batch); err == nil {
+		t.Fatal("partial write reported success")
+	}
+	result := <-done
+	metadata, ok := result.result.(map[string]any)
+	_, retained := fixture.Baselines[r.BaselineID]
+	if result.err == nil || !ok || metadata["publication_uncertain"] != true || metadata["baseline_retired"] != true ||
+		retained || b.Activity.storyApplied["visual-probe/"+r.CaseID] {
+		t.Fatal("partial write lost uncertainty or allowed baseline reuse", result.err)
+	}
+	if !reflect.DeepEqual(b.Core.MissionAuthority[b.Key], (LootSensorState{Enabled: false, Source: nullSensorReference()})) {
+		t.Fatal("ordinary core staging was not exercised")
+	}
+	b.Activity.mu.Unlock()
+	resumeErr := b.Session.resumePendingMissionPublications(t.Context())
+	b.Activity.mu.Lock()
+	if resumeErr != nil {
+		t.Fatal(resumeErr)
+	}
+	select {
+	case <-b.Session.outbound:
+		t.Fatal("partial-write loot plan was enqueued again")
+	default:
+	}
+	t.Log("LAST_ARRAY_LOOT_PARTIAL_WRITE staged=false success=false uncertain=true baseline_retired=true")
+}
+
+func TestVisualLastArrayLootTimeoutRevokesQueuedAndUnqueuedPlans(t *testing.T) {
+	for _, queued := range []bool{false, true} {
+		t.Run(map[bool]string{false: "before-enqueue", true: "queued-late-writer"}[queued], func(t *testing.T) {
+			r, b := visualLastArrayLootTestInput(t)
+			r.Action, r.Field, r.Value = "publish", "/Enabled", json.RawMessage("false")
+			r.CaseID, r.BaselineID = "loot-timeout", "loot-original"
+			r.DeadlineUnixMilli = time.Now().Add(time.Minute).UnixMilli()
+			fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{r.BaselineID: b}}
+			if !queued {
+				b.Session.outbound = make(chan outboundBatch)
+			}
+			done := make(chan error, 1)
+			go func() {
+				b.Activity.mu.Lock()
+				defer b.Activity.mu.Unlock()
+				b.Session.mu.Lock()
+				_, err := fixture.applyLastArrayLootLocked(r, b.Activity, b.Session, b.Core, map[string]any{})
+				done <- err
+			}()
+			var batch outboundBatch
+			if queued {
+				ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+				defer cancel()
+				batch = nextStoryBatch(t, ctx, b.Session)
+			}
+			select {
+			case err := <-done:
+				_, retained := fixture.Baselines[r.BaselineID]
+				if err == nil || retained {
+					t.Fatal("unacknowledged loot action retained its baseline", err)
+				}
+			case <-time.After(7 * time.Second):
+				t.Fatal("bounded projector timeout did not return")
+			}
+			// Match ENV203's retained-plan test: wait for the activity unlock so
+			// ordinary resume cannot skip the plan solely due to TryLock.
+			b.Activity.mu.Lock()
+			b.Activity.mu.Unlock()
+			b.Session.outbound = make(chan outboundBatch, 4)
+			if err := b.Session.resumePendingMissionPublications(t.Context()); err != nil {
+				t.Fatal(err)
+			}
+			select {
+			case <-b.Session.outbound:
+				t.Fatal("revoked loot timeout plan was enqueued again")
+			default:
+			}
+			if queued {
+				if err := finishStoryBatch(b.Session, batch); err == nil {
+					t.Fatal("late queued loot write acquired authority after revocation")
+				}
+			}
+			if b.Session.conn.(*storyPartialWriteConn).writes != 0 {
+				t.Fatal("revoked loot plan reached the transport")
+			}
+		})
+	}
+}

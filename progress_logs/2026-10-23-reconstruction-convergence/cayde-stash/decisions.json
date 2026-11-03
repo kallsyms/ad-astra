@@ -1,0 +1,89 @@
+{
+  "activity": "cayde-stash",
+  "baseline": "321cf163",
+  "decisions": [
+    {
+      "id": "CS3-ECHO",
+      "question": "Does held retirement restore only the unavailable required Echo life?",
+      "prior": {
+        "first_report": "progress_logs/2026-10-22-story-av-pass/cayde-stash/README.md",
+        "second_report": "progress_logs/2026-10-23-mission-second-pass/cayde-stash/README.md"
+      },
+      "current_observation": "Current passive opt-in and generation/epoch receipt preserve an unavailable life before observation invalidation. Actor recovery restarts only the fixed Echo F2 and cannot satisfy actorDead/cache. Actual-ingress test covers held G1 then separately published G2, including before first active getter; living parent/music are retained.",
+      "evidence": [
+        "progress_logs/2026-10-23-mission-second-pass/cayde-stash/fixed-oracle-receipt.json",
+        "v2/internal/bap/cayde_stash_second_pass_test.go"
+      ],
+      "proposed_behavior": "Retain second-pass passive-proof correction.",
+      "classification": "corroborated",
+      "confidence": "high for bounded ingress/writer contract",
+      "missing_discriminator": "New native ordinary boss death/reentry coverage; no broad retail parity from this fixture.",
+      "validation": "Inherited exact old-active-getter and omitted-opt-in failures, living twins and G1\u2192G2\u2192G3 writer.",
+      "production_reversals": 0
+    },
+    {
+      "id": "CS3-RING",
+      "question": "Do ring contacts establish a second Phalanx squad?",
+      "prior": {
+        "first_report": "progress_logs/2026-10-22-story-av-pass/cayde-stash/README.md",
+        "second_report": "progress_logs/2026-10-23-mission-second-pass/cayde-stash/README.md"
+      },
+      "current_observation": "Fresh A1000s labels Taken Phalanx; sampled A984/1016/1036 and B600/630 cannot distinguish more living members than the two already requested by group01. Source group02 is distinct; one more body is not one more two-category squad.",
+      "evidence": [
+        "progress_logs/2026-10-23-mission-second-pass/cayde-stash/source-recheck.json",
+        "progress_logs/2026-10-23-reconstruction-convergence/cayde-stash/targeted-frames.json"
+      ],
+      "proposed_behavior": "Retain source-volume stages and keep second ring allocation unresolved.",
+      "classification": "unresolved",
+      "confidence": "moderate for observed contacts, low for source group assignment",
+      "missing_discriminator": "Distinct simultaneous living roster beyond current two plus placement/activation join.",
+      "validation": "Eight retained samples freshly inspected; prior denser windows reused as history.",
+      "production_reversals": 0
+    },
+    {
+      "id": "CS3-VO",
+      "question": "Can missing Lair/gantry/midride lines use nearby travel inputs?",
+      "prior": {
+        "first_report": "progress_logs/2026-10-22-story-av-pass/cayde-stash/README.md",
+        "second_report": "progress_logs/2026-10-23-mission-second-pass/cayde-stash/README.md"
+      },
+      "current_observation": "F5:4/10/20 use distinct F58:42/46/47; retained complete scoped census has no F28/F29 consuming these. F5:19 has no prerequisite but still no specific earned producer. B270 lift and B300 Scan for Power confirm separate travel contexts without establishing cue activation.",
+      "evidence": [
+        "progress_logs/2026-10-23-mission-second-pass/cayde-stash/source-recheck.json",
+        "progress_logs/2026-10-23-reconstruction-convergence/cayde-stash/targeted-frames.json"
+      ],
+      "proposed_behavior": "Retain missing speech producers; no bottom/top substitution or prearmed finite midride cue.",
+      "classification": "unresolved",
+      "confidence": "high for scoped source census, low for all-owner absence",
+      "missing_discriminator": "Actual actor/player predicate or original activation for each missing controller; native overlap timing.",
+      "validation": "Source rows re-read; no new acoustic score or callback proof.",
+      "production_reversals": 0
+    },
+    {
+      "id": "CS3-MUSIC",
+      "question": "Does earned death own ending separately from cache release?",
+      "prior": {
+        "first_report": "progress_logs/2026-10-22-story-av-pass/cayde-stash/README.md",
+        "second_report": "progress_logs/2026-10-23-mission-second-pass/cayde-stash/README.md"
+      },
+      "current_observation": "Script enters ending256 only after common.actorDead; cache interaction is separately guarded and emits0. One descriptor80cc12e0 retains native handle;31s/45s authored audio times do not define server deadlines.",
+      "evidence": [
+        "v2/internal/game/scripts/cayde_stash.js",
+        "v2/internal/bap/cayde_stash_music.go",
+        "progress_logs/2026-10-22-story-av-pass/cayde-stash/branch-media-map.json"
+      ],
+      "proposed_behavior": "Retain128\u2192256\u21920 and finite ending ownership.",
+      "classification": "corroborated",
+      "confidence": "high for ownership/code; moderate for retail anchor",
+      "missing_discriminator": "Original retail ending activation and audible playlist admission.",
+      "validation": "Inherited registered actual writer and frozen28compatible/19missing/483unresolved F5 ledger; F11 ungraded.",
+      "production_reversals": 0
+    }
+  ],
+  "classification_counts": {
+    "corroborated": 2,
+    "unresolved": 2
+  },
+  "production_changes": 0,
+  "production_reversals": 0
+}

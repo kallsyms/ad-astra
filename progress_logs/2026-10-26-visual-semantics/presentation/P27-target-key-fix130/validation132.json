@@ -1,0 +1,58 @@
+{
+  "id": "P27-target-key-fix-validation132",
+  "normal_base": "P27-local-signon-production-input073.json",
+  "normal_effective": "immutableproduction073 +exact2file overlay130; each effective input hash verified before tests",
+  "focused": {
+    "top_passes": 18,
+    "subtest_passes": 20,
+    "failures": 0
+  },
+  "race": {
+    "top_passes": 18,
+    "subtest_passes": 20,
+    "failures": 0,
+    "race_warnings": 0
+  },
+  "staticcheck": "v0.8.1 ./... PASS with GOFLAGS including overlay so subprocess package loading sees130; initial compiler-onlyoverlay receipt retained/superseded, no130pass inherited from it",
+  "private": "same normal130 +sole retained3line authorized P27ALPHA projection and test; branch removal exactly recovers normalfile; smoke andbuild PASS",
+  "binary": {
+    "path": "epyc2:/tmp/d1-presentation-resource-details032/target-key130/d1-v2-server-name160-130",
+    "bytes": 162684793,
+    "sha256": "34dbdd9354c55df8b941a0f8c5f95af39d90f3f9da68d68f13b2704526ed1759"
+  },
+  "pins": [
+    {
+      "file": "proposal130.json",
+      "sha256": "d6bbe82effb95728b84a53c1137834bf5542155e2679a305ac9036bc1bd6667c"
+    },
+    {
+      "file": "target-key130.patch",
+      "sha256": "31862a7925bca4f96134b0c40cef98b09a7b3e9c522dd68cef4c983a55f67468"
+    },
+    {
+      "file": "focused130-result.json",
+      "sha256": "4707866d16741f524ec59f53c90602fc20482497052ecd65dbaf1ca0e5a3fb05"
+    },
+    {
+      "file": "race130-result.json",
+      "sha256": "44a6173b6bc320325b9645f922f842e49bdd02d380d48c0941ae2402d8ab0311"
+    },
+    {
+      "file": "staticcheck130-effective-result.json",
+      "sha256": "41a1263053b8196ed7ebb4f10dd471942589f9d2018fbf5ff977603533ce3f62"
+    },
+    {
+      "file": "private-input130.json",
+      "sha256": "3f52342f4569a255404a2bc012a590d901b673f0918a797ee29f1c007d971c6d"
+    },
+    {
+      "file": "private-smoke130-result.json",
+      "sha256": "e9db734dad21e8e55f8536199403c2db238c1a113216a6cf23dac6d60e46d3b3"
+    },
+    {
+      "file": "private-build130-result.json",
+      "sha256": "9ff74eeb5bcb0c989d640d6de740ef1f66cf7a9147a3a187318734f901794e68"
+    }
+  ],
+  "runtime": "pending controlled paired recheck; existing127O remains unchanged; no fullBAP repeat"
+}

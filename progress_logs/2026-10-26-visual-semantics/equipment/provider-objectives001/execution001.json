@@ -1,0 +1,43 @@
+{
+  "started": 1793517353.2686102,
+  "base": "/home/nickgregory/d1-env-cinematic-reconnect055-final007",
+  "production_file_count": 2556,
+  "current_source_hash": "546fbdd946d801633714dedc9601c860248ffd7341d86361b6bc0288c80c6e38",
+  "private_helper_sha256": "5d1a70313a9f90bac2d83a6838516769a821cd8cea0a92b3aaa250f17f99492c",
+  "overlay_sha256": "df10c99067251870e30342b9ab561ae6c1d88443c88f24cb526481842712d680",
+  "GOMAXPROCS": 2,
+  "steps": [
+    {
+      "argv": [
+        "go",
+        "test",
+        "-c",
+        "-p",
+        "2",
+        "-overlay",
+        "/tmp/d1-provider-objectives001/overlay001.json",
+        "-o",
+        "/tmp/d1-provider-objectives001/bap001.test",
+        "./v2/internal/bap"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 45.681864738464355,
+      "log": "/tmp/d1-provider-objectives001/step-00.log"
+    },
+    {
+      "argv": [
+        "/tmp/d1-provider-objectives001/bap001.test",
+        "-test.run",
+        "^TestProviderObjectivesNativeWitness001$",
+        "-test.parallel=1",
+        "-test.count=1",
+        "-test.timeout=90s",
+        "-test.v"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.5784871578216553,
+      "log": "/tmp/d1-provider-objectives001/step-01.log"
+    }
+  ],
+  "finished": 1793517399.5298688
+}

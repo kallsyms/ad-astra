@@ -1,0 +1,37 @@
+{
+  "status": "setup_refused_closed_no_field_write",
+  "error": "RuntimeError: ordinary_world_readiness: Traceback (most recent call last):\n  File \"<string>\", line 14, in <module>\n  File \"/run/tools/rpcs3_vitality_assist.py\", line 98, in inspect\n    actor = actor_snapshot(client, discover_actor_address(client))\n  File \"/run/tools/rpcs3_memory.py\", line 169, in discover_actor_address\n    raise RuntimeError(\"playable camera required for actor discovery\")\nRuntimeError: playable camera required for actor discovery\n",
+  "records": [
+    {
+      "label": "ordinary_world_readiness",
+      "command": [
+        "docker",
+        "exec",
+        "-e",
+        "DISPLAY=:99",
+        "-e",
+        "PYTHONPATH=/run/tools:/run/observers/actors/object-source275",
+        "-e",
+        "QT_QPA_PLATFORM_PLUGIN_PATH=/usr/plugins/platforms",
+        "-e",
+        "RPCS3_BIN=/run/rpcs3",
+        "-e",
+        "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+        "-e",
+        "XDG_CONFIG_HOME=/run/client",
+        "-e",
+        "XDG_RUNTIME_DIR=/tmp/runtime-root",
+        "d1-object-source375-client",
+        "python3",
+        "-c",
+        "import json,time,sys\nfrom pathlib import Path\nfrom rpcs3ctl import PineClient\nfrom rpcs3_assist_probe import process_identity,player_snapshot\nfrom rpcs3_vitality_assist import inspect\nc=PineClient(28012);expected=int(sys.argv[1]);deadline=time.monotonic()+180;seen=None\nwhile True:\n p=process_identity()\n if p[0]!=expected:raise RuntimeError('owned native PID changed')\n root=c.read('read32',0x01abc8ac)\n if 0x10000<=root<0x70000000-0x94 and root%4==0 and c.read('read32',root+0x90)==32:\n  if seen is None:seen=time.monotonic()\n  try:\n   state=inspect(c);player,guardian=player_snapshot(c);break\n  except RuntimeError:\n   if time.monotonic()-seen>=5:raise\n if time.monotonic()>=deadline:raise RuntimeError('ordinary Current32 readiness expired')\n time.sleep(.25)\nresult={'process':list(p),'guardian':guardian,'inspect':state,'player':player,'unix':time.time()}\nPath('/run/observations/world386.json').write_text(json.dumps(result,indent=2)+'\\n')\n",
+        "97"
+      ],
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 14, in <module>\n  File \"/run/tools/rpcs3_vitality_assist.py\", line 98, in inspect\n    actor = actor_snapshot(client, discover_actor_address(client))\n  File \"/run/tools/rpcs3_memory.py\", line 169, in discover_actor_address\n    raise RuntimeError(\"playable camera required for actor discovery\")\nRuntimeError: playable camera required for actor discovery\n",
+      "finished_unix": 1793678157.0681806
+    }
+  ],
+  "finished_unix": 1793678159.0350745
+}

@@ -1,0 +1,165 @@
+{
+  "review_id": "environment-p08-sequence-root-accepted-001",
+  "date_utc": "2026-10-27",
+  "owner": "presentation",
+  "executor": "environment",
+  "sealed_bundle": "p08-root-review-bundle.json",
+  "sealed_bundle_sha256": "b2dfe9f223d50e055a72647d7e960b264a3a75dde5f4d0a5493f8f40118d3c0f",
+  "policy": "Companion acceptance sidecar; immutable original bundle is unchanged. Only exact root-reviewed scopes are promoted.",
+  "cases": [
+    {
+      "id": "presentation::SequenceSensorState.Marker",
+      "source_ids": [
+        "sym_5dc2c0fb5a67e060246529bf"
+      ],
+      "dynamic_status": "verified-causal",
+      "scope": "Eligible joint fresh start with ordinary automatically resampled StartTick only.",
+      "root_review_ids": [
+        "root-presentation-sequence-start-output001",
+        "root-presentation-sequence-identical-retention001",
+        "root-presentation-sequence-stop-continuation001"
+      ],
+      "remaining": "Immediate child-audio/caption stop remains inconclusive; independent marker-only causality not claimed."
+    },
+    {
+      "id": "presentation::SequenceSensorState.StartTick",
+      "source_ids": [
+        "sym_465102ab343e18ce21e708ae"
+      ],
+      "dynamic_status": "verified-observational",
+      "scope": "Identical-marker update retains exact StartTick/record bytes while outer publication sequence advances.",
+      "independent_dynamic_status": "not-run",
+      "root_review_ids": [
+        "root-presentation-sequence-identical-retention001"
+      ]
+    },
+    {
+      "id": "presentation::SequenceSensorState.Arguments",
+      "source_ids": [
+        "sym_0a50d131f4c28d5958a30621"
+      ],
+      "dynamic_status": "not-run",
+      "scope": "Held empty; no independent effect tested."
+    },
+    {
+      "id": "presentation::SequenceSensorState.Source",
+      "source_ids": [
+        "sym_562cd7485e6c1c92514385b4"
+      ],
+      "dynamic_status": "not-run",
+      "scope": "Held unset; no independent effect tested."
+    },
+    {
+      "id": "presentation::MusicSensorState.Arguments",
+      "source_ids": [
+        "sym_268d77ae7a2c3ccc4152b72f"
+      ],
+      "dynamic_status": "not-run",
+      "scope": "Independent Family11 consumer; not tested by Family5 sequence block."
+    }
+  ],
+  "associated_enum": {
+    "semantic_label": "SequenceSensorState.Marker=255 / SequenceStoppedMarker",
+    "source_ids": [
+      "sym_4887828cde13cb403b15a04a"
+    ],
+    "dynamic_status": "inconclusive",
+    "scope": "Actual255/-1 packets/cleanup proven; immediate child stop and full stop semantics remain unverified."
+  },
+  "root_reviews": [
+    {
+      "review_id": "root-presentation-sequence-start-output001",
+      "reviewer": "root",
+      "lane": "presentation",
+      "executor": "environment",
+      "case_ids": [
+        "presentation::SequenceSensorState.Marker"
+      ],
+      "status": "verified-causal",
+      "covered_source_ids": [
+        "sym_5dc2c0fb5a67e060246529bf"
+      ],
+      "acceptance_scope": "Restoration sequence F5:3 eligible fresh Marker0 with ordinary resampled StartTick produces Ghost speaker/caption presence and sound matching the same cue reference. Joint start-operation scope only.",
+      "source_coverage_limit": "Single authored sequence and joint start policy. Retain explicit independent-consumer limits.",
+      "evidence": [
+        "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/p08-root-review-bundle.json"
+      ],
+      "independent_review": [
+        "Verified immutable bundle SHA b2dfe9f223d50e055a72647d7e960b264a3a75dde5f4d0a5493f8f40118d3c0f and21 downloaded original/derived artifact hashes including both original recordings and closed trace.",
+        "Independently decoded8 measured/qualification F5 publications through native808029a1, exactly99bits each. Outer reset1, empty Arguments and unset Source held. Marker/StartTick pairs match the receipt; frames1599/1602 have identical record bytes despite outer sequence4894→4904.",
+        "Viewed original-video-derived baseline/start/stop and passive-tail frames. Ghost speaker and caption pixels appear after start; text is occluded by tutorial. Renderer corruption predates treatment.",
+        "Independently decoded original AV audio to16k mono. Platform resampler rounding differs by at most1LSB in90/1920000 reference and20/400000 query samples. Independent cumulative-energy correlation reproduces peaks0.9768115 at3.0738125s and0.9949182 at11.8205s; null maximum0.0723025."
+      ],
+      "not_claimed": [
+        "No readable subtitle-line identity; persistent tutorial occludes text.",
+        "StartTick is automatically resampled with fresh Marker0; no independent marker-only or tick-only causality.",
+        "Waveform alignment is not acoustic onset or proof of child/cue-handle identity. Late repeat cannot be assigned to a particular start or stop.",
+        "Source and Arguments are held, not verified; music controls are not tested by this sequence block.",
+        "Prepared fixture and private audio sink; owned native/server/Pulse stopped and preferences/launchers restored per receipt."
+      ]
+    },
+    {
+      "review_id": "root-presentation-sequence-identical-retention001",
+      "reviewer": "root",
+      "lane": "presentation",
+      "executor": "environment",
+      "case_ids": [
+        "presentation::SequenceSensorState.Marker",
+        "presentation::SequenceSensorState.StartTick"
+      ],
+      "status": "verified-observational",
+      "covered_source_ids": [
+        "sym_5dc2c0fb5a67e060246529bf",
+        "sym_465102ab343e18ce21e708ae"
+      ],
+      "acceptance_scope": "Identical Marker0 refresh retains exact native StartTick4893/record bytes while outer publication sequence advances. No immediate acoustic-prefix repeat in the declared observation window; no runtime child-handle lifetime proven.",
+      "source_coverage_limit": "Single authored sequence and joint start policy. Retain explicit independent-consumer limits.",
+      "evidence": [
+        "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/p08-root-review-bundle.json"
+      ],
+      "independent_review": [
+        "Verified immutable bundle SHA b2dfe9f223d50e055a72647d7e960b264a3a75dde5f4d0a5493f8f40118d3c0f and21 downloaded original/derived artifact hashes including both original recordings and closed trace.",
+        "Independently decoded8 measured/qualification F5 publications through native808029a1, exactly99bits each. Outer reset1, empty Arguments and unset Source held. Marker/StartTick pairs match the receipt; frames1599/1602 have identical record bytes despite outer sequence4894→4904.",
+        "Viewed original-video-derived baseline/start/stop and passive-tail frames. Ghost speaker and caption pixels appear after start; text is occluded by tutorial. Renderer corruption predates treatment.",
+        "Independently decoded original AV audio to16k mono. Platform resampler rounding differs by at most1LSB in90/1920000 reference and20/400000 query samples. Independent cumulative-energy correlation reproduces peaks0.9768115 at3.0738125s and0.9949182 at11.8205s; null maximum0.0723025."
+      ],
+      "not_claimed": [
+        "No readable subtitle-line identity; persistent tutorial occludes text.",
+        "StartTick is automatically resampled with fresh Marker0; no independent marker-only or tick-only causality.",
+        "Waveform alignment is not acoustic onset or proof of child/cue-handle identity. Late repeat cannot be assigned to a particular start or stop.",
+        "Source and Arguments are held, not verified; music controls are not tested by this sequence block.",
+        "Prepared fixture and private audio sink; owned native/server/Pulse stopped and preferences/launchers restored per receipt."
+      ]
+    },
+    {
+      "review_id": "root-presentation-sequence-stop-continuation001",
+      "reviewer": "root",
+      "lane": "presentation",
+      "executor": "environment",
+      "case_ids": [
+        "presentation::SequenceSensorState.Marker"
+      ],
+      "status": "inconclusive",
+      "covered_source_ids": [],
+      "acceptance_scope": "Marker255/-1 publications and cleanup are proven, but immediate child-audio/caption-stop semantics remain unverified. Ghost/caption persist after stop and matching acoustic material recurs more than4s after final255; later24s sample has no Ghost overlay.",
+      "source_coverage_limit": "Single authored sequence and joint start policy. Retain explicit independent-consumer limits.",
+      "evidence": [
+        "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/p08-root-review-bundle.json"
+      ],
+      "independent_review": [
+        "Verified immutable bundle SHA b2dfe9f223d50e055a72647d7e960b264a3a75dde5f4d0a5493f8f40118d3c0f and21 downloaded original/derived artifact hashes including both original recordings and closed trace.",
+        "Independently decoded8 measured/qualification F5 publications through native808029a1, exactly99bits each. Outer reset1, empty Arguments and unset Source held. Marker/StartTick pairs match the receipt; frames1599/1602 have identical record bytes despite outer sequence4894→4904.",
+        "Viewed original-video-derived baseline/start/stop and passive-tail frames. Ghost speaker and caption pixels appear after start; text is occluded by tutorial. Renderer corruption predates treatment.",
+        "Independently decoded original AV audio to16k mono. Platform resampler rounding differs by at most1LSB in90/1920000 reference and20/400000 query samples. Independent cumulative-energy correlation reproduces peaks0.9768115 at3.0738125s and0.9949182 at11.8205s; null maximum0.0723025."
+      ],
+      "not_claimed": [
+        "No readable subtitle-line identity; persistent tutorial occludes text.",
+        "StartTick is automatically resampled with fresh Marker0; no independent marker-only or tick-only causality.",
+        "Waveform alignment is not acoustic onset or proof of child/cue-handle identity. Late repeat cannot be assigned to a particular start or stop.",
+        "Source and Arguments are held, not verified; music controls are not tested by this sequence block.",
+        "Prepared fixture and private audio sink; owned native/server/Pulse stopped and preferences/launchers restored per receipt."
+      ]
+    }
+  ],
+  "P12_status": "unchanged; all four cases not-run"
+}

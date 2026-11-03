@@ -1,0 +1,126 @@
+{
+  "date": "2026-10-30",
+  "status": "common_bound_online_name_mismatch_isolates_missing_self_identity_resolution",
+  "finding": "Both failed clean fixtures bind a DB display name different from the actual client own-name C17 query. SharedTower exact-name lookup returns Status200 with account key0. On the same presentation client and server binary, the compatible Count fixture matches that query and returns its actual account key; own type0/type2 subscriptions immediately follow and full character pages restore40/300. This is a concrete account/profile setup incompatibility preceding either field trial.",
+  "actual_wire": [
+    {
+      "trial": "F39 old clean fixture",
+      "host": "a7950x",
+      "root": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-f39-start002",
+      "trace": "evidence/server/traces/decrypted_bap.jsonl",
+      "selected_account": "local-account",
+      "account_key": "4000000007bad13f",
+      "selected_character": "200000000ef35ec8",
+      "C17_frame": 59,
+      "S18_frame": 60,
+      "lookup_count": 1,
+      "status": 200,
+      "requested_name_equals_bound_DB_display": false,
+      "returned_parent_key": "0000000000000000",
+      "C0c_subscriptions": [
+        {
+          "frame": 12,
+          "kind": 4,
+          "account_key": "4000000007bad13f"
+        }
+      ],
+      "full_own_P0_P2_published": false
+    },
+    {
+      "trial": "PublicSlots failed clean fixture",
+      "host": "a3950x",
+      "root": "/home/nickgregory/d1-visual-semantics-20261026/equipment/publicslots001",
+      "trace": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime001/server/trace001/decrypted_bap.jsonl",
+      "selected_account": "local-account",
+      "account_key": "4000000007bad13f",
+      "selected_character": "200000000ef35ec8",
+      "C17_frame": 61,
+      "S18_frame": 62,
+      "lookup_count": 1,
+      "status": 200,
+      "requested_name_equals_bound_DB_display": false,
+      "returned_parent_key": "0000000000000000",
+      "C0c_subscriptions": [
+        {
+          "frame": 12,
+          "kind": 4,
+          "account_key": "4000000007bad13f"
+        }
+      ],
+      "full_own_P0_P2_published": false
+    },
+    {
+      "trial": "F39 compatible Count fixture, same profile/native892 and server821f83",
+      "host": "a7950x",
+      "root": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-f39-start002",
+      "trace": "evidence/server/traces-compatible003/decrypted_bap.jsonl",
+      "selected_account": "pair-leader",
+      "account_key": "400000001abad13f",
+      "selected_character": "2000000021f35ec8",
+      "C17_frame": 31,
+      "S18_frame": 32,
+      "lookup_count": 1,
+      "status": 200,
+      "requested_name_equals_bound_DB_display": true,
+      "returned_parent_key": "400000001abad13f",
+      "C0c_subscriptions": [
+        {
+          "frame": 12,
+          "kind": 4,
+          "account_key": "400000001abad13f"
+        },
+        {
+          "frame": 35,
+          "kind": 0,
+          "account_key": "400000001abad13f"
+        },
+        {
+          "frame": 37,
+          "kind": 2,
+          "account_key": "400000001abad13f"
+        }
+      ],
+      "full_P2_frame": 39,
+      "full_P0_frame": 40,
+      "owner_observed_orbit_level_light": [
+        40,
+        300
+      ]
+    }
+  ],
+  "source_contract": [
+    {
+      "source": "v2/internal/bap/server.go:session construction",
+      "operation": "For explicit LocalAccountBindings/RequireAuthentication, session.localOnlineName is initialized from the selected bound account.DisplayName."
+    },
+    {
+      "source": "v2/internal/bap/public_peers.go:handleLocalIdentityLookup",
+      "operation": "SharedTower name queries resolve only by exact equality to each live main session.localOnlineName, then return that session account.ParentKeyHex. Unmatched names retain key0."
+    },
+    {
+      "source": "v2/internal/bap/packets.go:ParseIdentityLookupNames / IdentityLookupStatus.Marshal",
+      "operation": "Validated u16 count1, request length4+36 entries; read only the16-byte name for private equality comparison. Verified the response echoes the entire request, Status200, exact response length2+request+8 and decoded appended parent key. No names or credentials exported."
+    },
+    {
+      "source": "v2/internal/bap/server.go:handleBootstrapResourceGate / noteGeneratedAckGate",
+      "operation": "Initial participation marks a two-subscription publication gate. Failed traces never supply the later own0/2 subscriptions; full session P2/P0 remain unpublished. Count supplies them and full pages follow."
+    }
+  ],
+  "frozen_source_checks": {
+    "both_sources_same_roster_go_sha256": "9a92416b983fb2a8b60cfae77a29edbb44f29d6cc9a239d29ec3f2e9e98d8c22",
+    "both_sources_same_resource_lifecycle_go_sha256": "d394014588dcc152e9e6fd33f6483a92780f8f4fad31cf00999b9aadc2046ca5",
+    "both_sources_same_resource_state_go_sha256": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319",
+    "both_sources_same_auth_go_sha256": "3823ebb867325e9119be046428e7c7b81362f5161496b9eb26cb0561fd602a13",
+    "F39_frozen_server_go_sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8",
+    "PublicSlots_frozen_server_go_sha256": "cf93c486e263ae238b5d256cdd61c67dd17d924e64b37b200c8379904090b800",
+    "different_server_public_peers_full_hashes": "Private recipient hook differences remain in full-file hashes; the initial exact-name resolution/session-binding contracts are the relevant shared paths, not blanket source equivalence."
+  },
+  "diagnostic_corrections": [
+    "Failed PublicSlots DOES have P3 inside generated00ce response frame11: Status200/tag3,1029 embedded bytes, parenttype3/account4000000007bad13f, valid zero padding. Top-level7b-only diagnostics omitted it; absence of P3 is not the defect.",
+    "fixture_runtime_key_aliases is characters.progression_json data, not a SQLtable. Source reads it only in legacy demo materialization; both failed/proven selected rows already inventory_state_version1 and migration exits first. Its absence is not a justified direct launch cause.",
+    "Equipment reports b47closed vsfc56initial gameplay/progression/item/preference tables identical; accounts differ only updated_at, other deltas are ordinary session/resource sequence tables. A blind closed-snapshot swap does not correct mismatched assigned RPCN names."
+  ],
+  "minimal_owned_setup_correction": "On the disposable owned fixture only, set each bound account.display_name to the exact current client own-name (prefer the actual captured C17 name; keep it private). Refresh that owned main connection so session.localOnlineName is rebuilt. Preserve account/character runtime keys, loadout, progression, auth bindings and all field-treatment guards. For the unbooted observer use the actual assigned profile identity privately and confirm its first C17/S18 resolves to its expected bound parent. No alias edits, field mutation, acknowledgement injection, source guard relaxation or repeated UI Launch presses are needed to correct this setup.",
+  "verification_frontier": "Owners are implementing. Required concrete observation is nonzero correct own S18 key followed by own C0c0/2 and complete P2/P0, then ordinary activity request/admission. The Count swap demonstrates card/public-page recovery but is not a name-only isolated intervention or proof of Tower admission. This reviewer made no DB/source/controller/emulator mutations.",
+  "coordination": "Root and both presentation/equipment owners received exact actual frame findings and setup recommendation immediately. No new framework, build, native RE or field acceptance."
+}

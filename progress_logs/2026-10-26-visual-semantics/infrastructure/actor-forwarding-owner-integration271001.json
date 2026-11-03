@@ -1,0 +1,111 @@
+{
+  "id": "actor-forwarding-owner-integration271001",
+  "created_utc": "2026-10-31T18:13:46.753994+00:00",
+  "root_review": 271,
+  "review_id": "root-actor-forwarding-execution003",
+  "exact_case_mapping": "actors/forwarding-bindings-execution001-exact-case-integration.json",
+  "five_existing_rows": [
+    {
+      "owner_pointer": "actors/inventory.json#/fields/66",
+      "case_id": "actors::go.bap.ActorInitialState.Generation",
+      "source_ids": [
+        "sym_2a25462d7a3ddf575ef157fd"
+      ]
+    },
+    {
+      "owner_pointer": "actors/inventory.json#/fields/67",
+      "case_id": "actors::go.bap.ActorInitialState.Enabled",
+      "source_ids": [
+        "sym_0f290f6ba291ffe0a53f3224"
+      ]
+    },
+    {
+      "owner_pointer": "actors/inventory.json#/fields/73",
+      "case_id": "actors::go.bap.TriggerInitialState.ActivationTick",
+      "source_ids": [
+        "sym_d71609494ff7ec6a765c6bdc"
+      ]
+    },
+    {
+      "owner_pointer": "actors/inventory.json#/fields/75",
+      "case_id": "actors::go.bap.SquadInitialState.DesiredMemberCounts",
+      "source_ids": [
+        "sym_c663924a490c4b20fe3b55d2"
+      ]
+    },
+    {
+      "owner_pointer": "actors/inventory.json#/fields/76",
+      "case_id": "actors::go.bap.SquadInitialState.Generation",
+      "source_ids": [
+        "sym_bcf61b6cff0da88a3eaf13a3"
+      ]
+    }
+  ],
+  "six_appended_scoped_wrappers": [
+    {
+      "case_id": "actors::source-forwarding.devilsLairSepiksGuardCounts.Counts",
+      "source_ids": [
+        "sym_f443308175f0d921d37b9f4b"
+      ]
+    },
+    {
+      "case_id": "actors::source-forwarding.fallenSaberPopulation.Counts",
+      "source_ids": [
+        "sym_b855fdc573d9a9cf94b8887b"
+      ]
+    },
+    {
+      "case_id": "actors::source-forwarding.nexusApproachGroup.Counts",
+      "source_ids": [
+        "sym_c7f73158b42d2154a28ba80e"
+      ]
+    },
+    {
+      "case_id": "actors::source-forwarding.summoningPitsSquad.Counts",
+      "source_ids": [
+        "sym_dd23f3249d1a6955a862ce4a"
+      ]
+    },
+    {
+      "case_id": "actors::source-forwarding.undyingMindFixedActor.Counts",
+      "source_ids": [
+        "sym_ceae9098b7df6a11d03afeb1"
+      ]
+    },
+    {
+      "case_id": "actors::source-forwarding.willOfCrotaPopulation.Counts",
+      "source_ids": [
+        "sym_16cce2a18bcb5bda2054db8c"
+      ]
+    }
+  ],
+  "status": "11bounded observational forwarding roles integrated; no new runtime experiment",
+  "protected_generic_parent": {
+    "case_id": "actors::go.bap.SquadSensorState.DesiredMemberCounts",
+    "unchanged": true,
+    "current_status": "not-run; original runtime subcases and other-context obligations remain"
+  },
+  "remaining_actor_primary_bindings": 37,
+  "malok_policy_addendum": "actors/forwarding-bindings-execution001-malok-policy-addendum.json",
+  "validation": [
+    "Deep comparison: only exact5 existing inventory rows changed; all other fields/sections held.",
+    "Exactly6 scoped runtime-definition wrappers appended; all existing runtime rows/metadata held.",
+    "Existing make_case/explicit_status helper checks exact11 canonical/source/status/scope mappings, no main or builder invoked.",
+    "Generic SquadSensorState.DesiredMemberCounts row byte-equivalent as parsed; no source ID from that parent assigned to wrappers."
+  ],
+  "files": [
+    {
+      "path": "actors/inventory.json",
+      "before_sha256": "2ce7f0445060e01cb3a52b25010ef24a3e634a94560dfc8cceabcc3408a8b06f",
+      "after_sha256": "c16203858867226dc34dddc61c7b3763f291491c89b9aebaefe93893ca88011f"
+    },
+    {
+      "path": "actors/runtime-semantic-cases.json",
+      "before_sha256": "cd9c3985348c5861df4ba88fad3d73fc0a114f93bc8903b8d99c3dd9af5db0f5",
+      "after_sha256": "093939ad5faff5dcdd7c6938c72f0090236a80809951dd2432e86c80d10104f0"
+    }
+  ],
+  "master_regenerated": false,
+  "runtime_control": false,
+  "no_new_frozen_source_ID": true
+}

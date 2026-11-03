@@ -1,0 +1,112 @@
+"""Closed three-lifetime Channel routing trial: full card and SQLite proof."""
+import gzip
+import hashlib
+import json
+import sqlite3
+import sys
+from pathlib import Path
+
+ROOT=Path('/home/nickgregory/d1-visual-semantics-20261026/equipment/passive277001/runtime002/dye-channel003')
+OUT=Path('/home/nickgregory/d1-visual-semantics-20261026/infrastructure/channel003-independent-review001')
+OUT.mkdir(exist_ok=False)
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+summary_path=ROOT/'cohort-native-db-summary003.json'
+assert sha(summary_path)=='069e037979dff54e17c9b617e4abda5db39049c8482314e535bba396778a9319'
+summary=json.loads(summary_path.read_text())
+sys.path.insert(0,'/home/nickgregory/d1-visual-semantics-20261026/shared/tools')
+from analyze_bap7b_capture import parse_bap7b_payload
+from offline_schema_record import NativeSchemaReader
+from resolve_bap7b_descriptors import ElfImageClient
+from verify_bubble_roundtrip import Bits
+elf=Path('/home/nickgregory/d1c/rpcs3-config/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.ca.elf')
+assert sha(elf)=='c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8'
+client=ElfImageClient(elf,0x10000);reader=NativeSchemaReader(client)
+
+def database(path,expected):
+    assert sha(path)==expected
+    db=sqlite3.connect(f'file:{path}?mode=ro&immutable=1',uri=True);db.row_factory=sqlite3.Row
+    assert db.execute('PRAGMA quick_check').fetchone()[0]=='ok' and not db.execute('PRAGMA foreign_key_check').fetchall()
+    schema=list(map(tuple,db.execute("SELECT type,name,tbl_name,sql FROM sqlite_master ORDER BY type,name")))
+    tables={}
+    for name, in db.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"):
+        quoted='"'+name.replace('"','""')+'"'
+        rows=sorted(repr(tuple(x))for x in db.execute('SELECT * FROM '+quoted))
+        tables[name]=dict(rows=len(rows),sha256=hashlib.sha256('\n'.join(rows).encode()).hexdigest())
+    visuals=[dict(item_id=x['item_id'],state=json.loads(x['state_json']))for x in db.execute('SELECT * FROM item_visual_state ORDER BY item_id')]
+    item=dict(db.execute('SELECT id,runtime_key_hex,raw_bap_kind,public_hash,bucket,container FROM items WHERE id=?',('60000019d457a789',)).fetchone())
+    return db,dict(path=str(path),sha256=sha(path),schema_sha256=hashlib.sha256(repr(schema).encode()).hexdigest(),tables=tables,visuals=visuals,item=item)
+
+def differences(a,b,path=''):
+    if type(a)!=type(b):return [dict(path=path,before=a,after=b)]
+    if isinstance(a,dict):
+        assert a.keys()==b.keys()
+        return [d for k in a for d in differences(a[k],b[k],path+'/'+str(k))]
+    if isinstance(a,list):
+        assert len(a)==len(b)
+        return [d for k in range(len(a))for d in differences(a[k],b[k],path+'/'+str(k))]
+    return []if a==b else [dict(path=path,before=a,after=b)]
+
+phases=[]
+for row,phase,channel,expected_pairs,pid in zip(summary['phases'],['A','B','A2'],[0,1,0],[[[0,3805],[1,568],[2,569]],[[0,567],[1,3805],[2,569]],[[0,3805],[1,568],[2,569]]],[700,1187,1573]):
+    assert row['phase']==phase
+    trace=Path(row['original_trace']['path']);assert sha(trace)==row['original_trace']['sha256']
+    frames=[json.loads(x)for x in trace.read_text().splitlines()]
+    requests=[x for x in frames if x.get('direction')=='client_to_server'and x.get('id')==10 and x.get('payload_hex','').startswith('00ce')]
+    assert len(requests)==1 and requests[0]['frame_order']==10 and requests[0]['payload_hex']=='00ce44000000007bad13f0'
+    assert not any(x.get('direction')=='client_to_server'and x.get('id')==10 and x.get('payload_hex','').startswith(('01f8','0193','0321','0322','0388'))for x in frames)
+    response=next(x for x in frames if x.get('frame_order')==11)
+    raw=bytes.fromhex(response['payload_hex']);bits=Bits(raw)
+    assert bits.u(16)==200 and bits.u(16)==0xce and bits.u(5)==3
+    length=bits.u(16);resource=bytes(bits.u(8)for _ in range(length))
+    outer_padding=len(raw)*8-bits.pos;assert 0<=outer_padding<8 and bits.u(outer_padding)==0
+    assert response['context']==requests[0]['context']==5 and response['conn_index']==0
+    parents=parse_bap7b_payload(response,resource)
+    cards=[]
+    for parent in parents:
+        for child in parent.children:
+            if child.key!=0x200000000ef35ec8 or len(child.payload)!=950:continue
+            handle,root=client.schema_handle_for_token(child.token);assert handle==0x80801954
+            b=Bits(child.payload);fields=reader.read(b,handle);padding=len(child.payload)*8-b.pos
+            assert 0<=padding<=7 and b.u(padding)==0
+            cards.append(dict(parent_type=parent.parent_type,parent_key=f'{parent.parent_key:016x}',sequence=parent.sequence,flags=parent.flags,token=f'{child.token:08x}',key=f'{child.key:016x}',body_sha256=hashlib.sha256(child.payload).hexdigest(),bytes=950,bits=7600-padding,zero_padding_bits=padding,fields=fields))
+    assert len(cards)==1
+    card=cards[0];assert card['parent_key']=='4000000007bad13f'and card['sequence']==0 and card['flags']==1
+    assert card['body_sha256']==row['native_card']['body_sha256']
+    chest=card['fields'][4]['value'][6]['value'][3][0]['value']
+    assert chest[0]['value']==0x60000019d457a789 and chest[1]['value']==32979 and chest[3]['value']-32768==197
+    pairs=[[x[0]['value'][0]['value']-128,x[0]['value'][1]['value']-32768]for x in chest[5]['value']]
+    assert pairs==expected_pairs+[[-1,-1]]*3
+    db,prepared=database(Path(row['prepared_database']['path']),row['prepared_database']['sha256'])
+    closed_db,closed=database(Path(row['closed_database']['path']),row['closed_database']['sha256'])
+    assert len(prepared['tables'])==len(closed['tables'])==59 and prepared['schema_sha256']==closed['schema_sha256']
+    assert prepared['visuals']==closed['visuals']==[dict(item_id='60000019d457a789',state=[dict(channel=channel,color=3805)])]
+    changed=[k for k in prepared['tables']if prepared['tables'][k]!=closed['tables'][k]]
+    assert changed==['activity_sessions','login_session_keys','login_sessions','resource_sequences']
+    native=json.loads((ROOT/f'corrected002/evidence/{phase}/client/native-status.json').read_text())
+    assert native['pine']['emulator']['status']=='running'and native['pine']['uuid']=='PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a' and native['pine']['game-version']=='01.24'
+    assert {x['pid']for x in native['processes']}=={pid}
+    assert row['closure']['before_pid']==pid and row['closure']['native_stopped']and row['closure']['server_stopped']and row['closure']['original_login_not_clicked']
+    logs=row['runtime_log_lines'];assert any('Renderer: Vulkan'in x for x in logs)and any('Renderer initialized on device'in x for x in logs)
+    assert any('PPU Decoder: Recompiler (LLVM)'in x for x in logs)and any('SPU Decoder: Recompiler (LLVM)'in x for x in logs)
+    phases.append(dict(phase=phase,trace_sha256=sha(trace),request=requests[0],outer_padding_zero_bits=outer_padding,card=card,pairs=pairs,prepared=prepared,closed=closed,ordinary_changed_tables=changed,native_identity=dict(pid=pid,uuid=native['pine']['uuid'],game_version=native['pine']['game-version']),closure=row['closure'],image=row['original_image']))
+
+assert phases[0]['card']['fields']==phases[2]['card']['fields']
+delta=differences(phases[0]['card']['fields'],phases[1]['card']['fields'])
+assert len(delta)==2 and {d['path']for d in delta}=={'/4/value/6/value/3/0/value/5/value/0/0/value/1/value','/4/value/6/value/3/0/value/5/value/1/0/value/1/value'}
+assert phases[0]['prepared']['tables']==phases[2]['prepared']['tables']
+assert [k for k in phases[0]['prepared']['tables']if phases[0]['prepared']['tables'][k]!=phases[1]['prepared']['tables'][k]]==['item_visual_state']
+visual_delta=differences(phases[0]['prepared']['visuals'],phases[1]['prepared']['visuals'])
+assert visual_delta==[dict(path='/0/state/0/channel',before=0,after=1)]
+preparation=json.loads((ROOT/'preparation/preparation-receipt003.json').read_text())
+source=Path(preparation['source']);source_stat=source.stat()
+source_db,source_summary=database(source,'bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39')
+assert source_summary['schema_sha256']==phases[0]['prepared']['schema_sha256']
+assert [k for k in source_summary['tables']if source_summary['tables'][k]!=phases[0]['prepared']['tables'][k]]==['accounts','item_visual_state']
+assert not source_summary['visuals']
+assert source_summary['item']==phases[0]['prepared']['item']==phases[1]['prepared']['item']==phases[2]['prepared']['item']
+assert sha(source)=='bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39'and(source.stat().st_size,source.stat().st_mtime_ns)==(source_stat.st_size,source_stat.st_mtime_ns)
+handback=summary['handback'];assert handback['native_processes_empty_before_container_stop']and all(x['Pid']==0 and not x['Running']for x in handback['containers'].values())
+result=dict(summary_sha256=sha(summary_path),pristine_ELF_sha256=sha(elf),phases=phases,complete_native_delta=delta,DB_visual_delta=visual_delta,source=source_summary,handback=handback,scope='Inconclusive visual result. Sole stored Channel change routes3805 across two resolved Color leaves; emitted Channel indices remain0/1/2. Wire/data restoration does not prove a visible regional effect or contradict root139.')
+raw=(json.dumps(result,indent=2)+'\n').encode();p=OUT/'complete-card-db-guard-proof001.json.gz'
+p.write_bytes(gzip.compress(raw,mtime=0));assert gzip.decompress(p.read_bytes())==raw
+print(json.dumps(dict(proof=str(p),gzip_sha256=sha(p),decoded_sha256=hashlib.sha256(raw).hexdigest(),decoded_bytes=len(raw),cards=[dict(phase=x['phase'],bits=x['card']['bits'],padding=x['card']['zero_padding_bits'],sha256=x['card']['body_sha256'],pairs=x['pairs'])for x in phases],native_delta=delta,DB_delta=visual_delta)))

@@ -43,6 +43,8 @@ type ActivityStateCommon struct {
 	ModePrefix uint16 // Native decoded offset 0x78, wire offset 0x68.
 }
 
+// These discriminate the native address-union encodings; they do not select a
+// direct or relayed network path. Mode16's address semantics remain unresolved.
 const (
 	ActivityStateModeIPv4    = 4
 	ActivityStateMode16Value = 16

@@ -1,0 +1,69 @@
+{
+  "id": "P12-health-recovery-plan1216",
+  "status": "finite_delta_controls_pass_waiting_independent_small_review",
+  "canonical": "presentation::rpcs3_vitals.snapshot.maximum_health",
+  "field": 471,
+  "retained_prior_result": "1212 refusal; both stores coherently regenerated .75 to .7604166865, no B; exact original restoration/fresh1207/closure1211.",
+  "change": "Only preparation acceptance changes: after full same-owner/generation/source observation and exact limits, accept measured coherent health fraction within requested0.75..0.80 (+2e-5 float tolerance), sampled within0.25s after write return. Shield and excluded fractions stay exact. Conservative trial gates, not native rate or continuous bound. Requested and actual fractions remain separate.",
+  "authority": "Source1005 normal44b1e8 recovery reads/writes typed+dynamic copies. Same checked source/writes/target math. Observed moving gameplay state is measured rather than pretending .75 stayed held.",
+  "unchanged": [
+    "A receipt remains prepared/pending; stale cache cannot authorize B.",
+    "A-observe still requires fresh native/cache coherence, partial ratio0.5..0.85 and zero shield.",
+    "B requalifies fresh sensitivity/owner and halves its freshly measured source fraction while doubling matching maximum.",
+    "Quiet caller source math, measured entry/floor, full video, native windows and chronological partial recovery remain unchanged.",
+    "No A2/optional reads/cache or dirty writes. One prepared retry only after finite review; no obstruction retry."
+  ],
+  "controls": "13 actual full-CLI outcomes: captured coherent recovery with stale cache, upper cap, 8 distinct guard failures (excess/damage/split/shield/full/delay/foreignlimit/owner), fresh measured A, current-preserving B, exact original restoration.",
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-health-quiet-actual1212.json",
+      "sha256": "baa9982b510ded8aa4083cc18a0bdc21e98b0f503591880692db6d96e76319e7",
+      "bytes": 27580
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-health-recovery1213.py",
+      "sha256": "c5357acd9dad223cf96ec4221851786a31e8fea3f9be4ea8b16e8a37253dd263",
+      "bytes": 27420
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-health-recovery-controls1214.py",
+      "sha256": "652f0313d1660f3277b4da8ce299d39f9b3937cd4e0b7407d0c0a3516fc8ac3e",
+      "bytes": 15974
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-health-recovery-validation1215.py",
+      "sha256": "5b791fa3e457a6afe01345e233cfb53a94914ee3b42552f068e08c1dc20828d7",
+      "bytes": 3378
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-health-recovery-validation1215.json",
+      "sha256": "63ea933caa34be92b13bd209413e9585cc0afb0c6a042a7c179070f86ca29684",
+      "bytes": 1669
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-health-recovery-result1215.json",
+      "sha256": "cb29769b1cb7b7cfcb583f0def73001fac2809c4d49a7a5a5f22b4e3a7d055d6",
+      "bytes": 10184
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-health-recovery-delta1213.diff",
+      "sha256": "70483509208b4b5a7462d0f48fa8a38e84d11215e71f32235aeb8afb844fbfa6",
+      "bytes": 3122
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-health-recovery-block1217.py",
+      "sha256": "a27c0c6b7d49167147afaa7ef8eb81e5f41a71e1951aea7b0afb8fed7b205300",
+      "bytes": 12590
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-health-quiet-block1160.py",
+      "sha256": "4ebcbc2f6ab46a83eabc62badd1ee04c1b1c1a22d20fb149c1159a12be63b6f1",
+      "bytes": 12578
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-fraction-producer-source1005.json",
+      "sha256": "2c340f994ebb06087b81976c64c322e1bc19dae9c8d3ebf0d862fe0a940ff214",
+      "bytes": 13725
+    }
+  ]
+}

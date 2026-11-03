@@ -9,13 +9,20 @@ import "fmt"
 type SquadSensorState struct {
 	// These annotations are server provenance, never native schema fields.
 	// They travel with an already earned allocation across supported recovery.
-	passengerAllocationEpoch         string
-	passengerAllocation              *earnedPassengerSquadAllocation
-	AIObjective, Unknown08           *SensorReference
-	Unknown10                        *[]uint32
-	DesiredMemberCounts              *[]int16
-	MemberSelection                  *SquadMemberSelection
-	Generation, SpawnSeed, Unknown4C *uint32
+	passengerAllocationEpoch string
+	passengerAllocation      *earnedPassengerSquadAllocation
+	AIObjective, Unknown08   *SensorReference
+	Unknown10                *[]uint32
+	// DesiredMemberCounts is quota for each template, not an instantaneous
+	// living count. Lowering it alone retained existing actors in the qualified
+	// Refinery fixture.
+	DesiredMemberCounts *[]int16
+	MemberSelection     *SquadMemberSelection
+	// Generation identifies the allocation lifetime. A fresh lifetime retired
+	// and reallocated the qualified cohort; retirement does not establish death.
+	// Evidence: progress_logs/2026-10-26-visual-semantics/actors/f1-controlled-core.md.
+	Generation           *uint32
+	SpawnSeed, Unknown4C *uint32
 	// PlacementSource names another authored squad whose direct points/regions
 	// supply candidates. Native 0020e7b8 reads authority+0x50; 00247530 resolves
 	// it through 002106c0 before selection. The historical JSON key is retained.

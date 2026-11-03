@@ -1,0 +1,89 @@
+package bap
+
+import (
+	"bytes"
+	"testing"
+	"time"
+)
+
+func contactCompactFilterFixture(t *testing.T) (*contactCompactFixture, *Session, []byte) {
+	t.Helper()
+	fixture, scope, _ := contactCompactTestFixture(t)
+	fixture.FilterUntilUnixMilli = time.Now().Add(time.Minute).UnixMilli()
+	contactCompactFixtures.Store(fixture.Registry, fixture)
+	t.Cleanup(func() { contactCompactFixtures.Delete(fixture.Registry) })
+	baseline := fixture.Baselines["contact030-baseline"]
+	payload, err := (ResourceList{Parents: []ResourceParent{baseline.World, baseline.Compact}}).MarshalPayload()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return fixture, scope.Observer.Main, payload
+}
+
+func TestContactCompactFilterEncryptedWriter(t *testing.T) {
+	fixture, observer, payload := contactCompactFilterFixture(t)
+	original := append([]byte(nil), payload...)
+	message := outboundMessage{frameKind: FrameKindEncrypted, msgID: MsgResourceList,
+		context: 9, payload: payload, publicPeerResource: true}
+	if err := observer.writeMessages([]outboundMessage{message}); err != nil {
+		t.Fatal(err)
+	}
+	connection := observer.conn.(*contactCompactCaptureConn)
+	frame, err := ReadFrame(bytes.NewReader(connection.Bytes()), defaultMaxBody)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client := newTestClientCrypto()
+	plain, err := client.openClientFrame(frame.Body[:bapGCMTagSize], frame.Body[bapGCMTagSize:])
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := ParsePlaintext(plain)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := ParseResourceListPayload(decoded.Payload)
+	if err != nil || len(list.Parents) != 2 {
+		t.Fatal("prepared parent list changed", err)
+	}
+	baseline := fixture.Baselines["contact030-baseline"]
+	want := contactCompactClone(baseline.World)
+	want.Children = want.Children[:1]
+	left, _ := contactCompactParentBytes(list.Parents[0])
+	right, _ := contactCompactParentBytes(want)
+	if !bytes.Equal(left, right) || len(want.Children) != 1 || want.Children[0].Token != BAP7BTokenType0Link {
+		t.Fatal("P0 preparation did not retain the exact account link")
+	}
+	left, _ = contactCompactParentBytes(list.Parents[1])
+	right, _ = contactCompactParentBytes(baseline.Compact)
+	if !bytes.Equal(left, right) || !bytes.Equal(payload, original) {
+		t.Fatal("P2 companion or original source payload changed")
+	}
+	t.Logf("CONTACT_FILTER_OUTPUT payload_hex=%x", decoded.Payload)
+}
+
+func TestContactCompactFilterZeroWriteRefusals(t *testing.T) {
+	for _, kind := range []string{"account", "connection", "expired", "malformed", "final-deadline"} {
+		t.Run(kind, func(t *testing.T) {
+			fixture, observer, payload := contactCompactFilterFixture(t)
+			connection := observer.conn.(*contactCompactCaptureConn)
+			switch kind {
+			case "account":
+				observer.metricsAccountID = "other-account"
+			case "connection":
+				observer.remote = "172.30.254.22:40000"
+			case "expired":
+				fixture.FilterUntilUnixMilli = time.Now().Add(-time.Second).UnixMilli()
+			case "malformed":
+				payload = []byte{0}
+			case "final-deadline":
+				connection.deadlineHook = func() { fixture.FilterUntilUnixMilli = time.Now().Add(-time.Second).UnixMilli() }
+			}
+			err := observer.writeMessages([]outboundMessage{{frameKind: FrameKindEncrypted,
+				msgID: MsgResourceList, context: 9, payload: payload, publicPeerResource: true}})
+			if err == nil || connection.Len() != 0 {
+				t.Fatal("preparation guard allowed a write", err)
+			}
+		})
+	}
+}

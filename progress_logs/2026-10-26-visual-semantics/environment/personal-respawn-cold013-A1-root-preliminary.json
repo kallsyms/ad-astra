@@ -1,0 +1,85 @@
+{
+  "status": "A1 reviewed; full3/7/3 comparison pending",
+  "independent_visual": "Original first-dead-camera shows Guardian Down/Shank/RESPAWN IN2; ready shows RESPAWN. No exact3 screenshot claim yet.",
+  "native": {
+    "samples": 274,
+    "process": [
+      80,
+      474368649
+    ],
+    "clock_hz": 30,
+    "normal_seconds": 3,
+    "first_positive_counter": 90,
+    "first_positive_tick": 8807,
+    "first_observed_zero_tick": 8899,
+    "restricted": false,
+    "scope": "Game-clock seconds; sample granularity means first observed zero is92ticks later, not a precise90tick endpoint/wall-time proof."
+  },
+  "wire": {
+    "schema": "80800b8f",
+    "complete_original_records": 22,
+    "primary_core_prefix": "012a44dfa0f5a39325",
+    "primary_frames": [
+      415,
+      425,
+      450,
+      474,
+      483,
+      518,
+      623,
+      1372,
+      1420,
+      2048
+    ],
+    "primary_body_sha256": "2f1d2dd9385beb9a8aad31ad2dae377d7f50bcac218fb39e7c3f800fdaa5d5be",
+    "primary_body_bits": 2305,
+    "primary_padding": 7,
+    "other_core_records": 12,
+    "other_core_variable_counts": 0,
+    "all_full_native_padding_pass": true
+  },
+  "closure": "Original closure records native/server stopped, private initial control removed and stopped DB integrity/FKs checked.",
+  "artifacts": [
+    {
+      "path": "death-samples.jsonl",
+      "sha256": "672c72e81e090df7efa8c915084c27e6a2d7df84ff408072cad3803a60f0339e",
+      "archive_relative_path": "native/death-samples.jsonl"
+    },
+    {
+      "path": "root-wire-summary.json",
+      "sha256": "7dcd88bc1ec7964c5863705d72ee9afed65078dbf607c5cd6792e141e6ee7f0c",
+      "role": "root temporary derived summary; complete relevant findings embedded in this receipt"
+    },
+    {
+      "path": "ready.png",
+      "sha256": "5ba16e162da80d44be3c28475f8471e417d21d59c123a57e1d01b2072a09fb6a",
+      "archive_relative_path": "client/death-screens/ready.png"
+    },
+    {
+      "path": "value-gate.json",
+      "sha256": "8fd0716e5c6f3aa7cb06a1948bd8684b994f97ae606b1a804c9898cf83b7f928",
+      "archive_relative_path": "native/value-gate.json"
+    },
+    {
+      "path": "initial-wire-gate.json",
+      "sha256": "f97890f2ffb98ddf2ae261b2f59e5ad78bc9960fcdf546a6d808d8cac20004f3",
+      "archive_relative_path": "server/initial-wire-gate.json"
+    },
+    {
+      "path": "first-dead-camera.png",
+      "sha256": "6c38201ffaa88adaa63ebeebb0852bda620a43280b22a5483860ddc5a7bb96c9",
+      "archive_relative_path": "client/death-screens/first-dead-camera.png"
+    },
+    {
+      "path": "trace.jsonl",
+      "sha256": "c8a4ddabf67dfcbadea26305fdbfcff41985eb64d48497f341fbc30b56f915e2",
+      "archive_relative_path": "server/traces-run-001/decrypted_bap.jsonl"
+    },
+    {
+      "path": "closure.json",
+      "sha256": "43c0939fa5dc5b128c34ab3d6037dcfe851b8a62280aff7781d60d7ad75c3dc9",
+      "archive_relative_path": "setup/closure.json"
+    }
+  ],
+  "archive": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/personal-respawn-cold013-A1"
+}

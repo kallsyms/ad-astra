@@ -1,0 +1,222 @@
+{
+  "id": "ghost-event-role-retained003",
+  "created_utc": "2026-10-31T21:48:44.686652+00:00",
+  "status": "proposed_exact_two_named_enum_roles_for_root_review",
+  "members": [
+    {
+      "source_id": "sym_cd0f163e3fd2283656e0854d",
+      "named_value": "IncidentGhostInteractionShort",
+      "value": 2934,
+      "canonical": "actors::enum.GhostInteractionEvent.2934",
+      "owner_pointer": "actors/inventory.json#/enums/10/values/0",
+      "frame": 8834,
+      "proposed_status": "verified-observational",
+      "accepted_scope_proposed": "Header-only99-bit Ghost interaction event observed immediately before the target-bearing report during the qualified real postretry console interaction.",
+      "frozen_declaration": {
+        "id": "sym_cd0f163e3fd2283656e0854d",
+        "kind": "constant",
+        "name": "IncidentGhostInteractionShort",
+        "type": "uint16",
+        "value": "2934"
+      }
+    },
+    {
+      "source_id": "sym_86d887dc6087373ccfa2bebf",
+      "named_value": "IncidentGhostInteractionTarget",
+      "value": 2805,
+      "canonical": "actors::enum.GhostInteractionEvent.2805",
+      "owner_pointer": "actors/inventory.json#/enums/10/values/1",
+      "frame": 8835,
+      "proposed_status": "verified-observational",
+      "accepted_scope_proposed": "Target-bearing463-bit Ghost interaction event carrying authored token3ea60d3d during the qualified real postretry console interaction.",
+      "frozen_declaration": {
+        "id": "sym_86d887dc6087373ccfa2bebf",
+        "kind": "constant",
+        "name": "IncidentGhostInteractionTarget",
+        "type": "uint16",
+        "value": "2805"
+      }
+    }
+  ],
+  "retained_positive": {
+    "path": "actors/interaction-target-retained002/proposal002.json",
+    "sha256": "03ebfc5b28f224a460e8bc4fa99539daecfd003acc772df11a40639898c21a57",
+    "root_review": 291,
+    "reuse": "Same original prompt/shutter images, actual authored target and F4 activation. No media copy/rehash, runtime or new experiment."
+  },
+  "actual_pair": [
+    {
+      "frame": 8834,
+      "connection": 4,
+      "time": 1792280286.3889441,
+      "event": 2934,
+      "C12_body_hex": "0dbb01a427a09e8880000000c7cd7b2000",
+      "C12_body_sha256": "b06d0fd4e3e5f1adca0f3b1f3f6fcf03839eef7dc5c92b1710c742112ff2f011",
+      "event_value_bits": "5:17",
+      "payload_hex": "213d04f444000000063e6bd900",
+      "payload_sha256": "eab5b93a2ca23c6849e0a869ea431de8ff710891a1aa6b27e5a51ed0b5b6fe19",
+      "native_schema": "80800c87",
+      "consumed_bits": 99,
+      "zero_padding_bits": 5,
+      "native_complete_decode": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 557647092
+            },
+            {
+              "offset": "8",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 2
+                },
+                {
+                  "offset": "8",
+                  "present": true,
+                  "value": 2305843010051727048
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 8835,
+      "connection": 4,
+      "time": 1792280286.393893,
+      "event": 2805,
+      "C12_body_hex": "0d7a874427a09ea880000000c7cd7b2080000000c7cd7b2032e070134d9900143f2b007353b0303da24fa9834f7102d6ecf105190f508922c0f0760bbb00",
+      "C12_body_sha256": "d9afa8aba3fa0c8e4e835c9b41ff60374962483da6e73bf4e51a013f22c6b21e",
+      "event_value_bits": "5:17",
+      "payload_hex": "213d04f544000000063e6bd904000000063e6bd9019703809a6cc800a1f958039a9d8181ed127d4c1a7b8816b7678828c87a8449160783b05dd8",
+      "payload_sha256": "122aa224c4799b6e396db2e5c767b0fc74356b2b8a2854a7dca5bce2f949b8f5",
+      "native_schema": "80802f35",
+      "consumed_bits": 463,
+      "zero_padding_bits": 1,
+      "native_complete_decode": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 557647093
+            },
+            {
+              "offset": "8",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 2
+                },
+                {
+                  "offset": "8",
+                  "present": true,
+                  "value": 2305843010051727048
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "offset": "18",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2305843010051727048
+            },
+            {
+              "offset": "8",
+              "present": true,
+              "value": 3
+            },
+            {
+              "offset": "10",
+              "present": true,
+              "value": 3316620977081680195
+            },
+            {
+              "offset": "18",
+              "present": true,
+              "value": 17487485278284350426
+            },
+            {
+              "offset": "20",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "21",
+              "present": true,
+              "value": 2
+            },
+            {
+              "offset": "22",
+              "present": true,
+              "value": 1
+            }
+          ]
+        },
+        {
+          "offset": "40",
+          "present": true,
+          "value": 1051069757
+        },
+        {
+          "offset": "50",
+          "present": true,
+          "value": 60672793160445552867936602883
+        },
+        {
+          "offset": "60",
+          "present": true,
+          "value": 3252170476
+        }
+      ]
+    }
+  ],
+  "source_context": {
+    "file": "v2/internal/bap/interaction_incident.go",
+    "sha256": "b7af0e0b0196b89c4ff97940da9457bc5d3276c1419d1e5079384f4fb54c6a21",
+    "constant_binding": "Existing declarations assign2934 to IncidentGhostInteractionShort and2805 to IncidentGhostInteractionTarget. DecodeGhostInteractionReport handles2934 with readIncidentHeader and2805 via DecodeInteractionIncident; no generic event-only target inference.",
+    "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "actual_prior_Go_execution": {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/incident-header-actual-records001.jsonl",
+      "sha256": "acc0eab17fd8c0d8f3a571f0d2570e1b2874eb8873721037e08c71786f236826",
+      "bytes": 7817
+    },
+    "prior_complete_native_decode": {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/incident-header-native-decode001.json",
+      "sha256": "195d96c2ca1ca7757d06e22140dade46d247046bb34142bbf84c161bca1f0daf",
+      "bytes": 18975
+    },
+    "fresh_8834_source": "Read only the exact frame8834 C12 body from the same immutable candidate21-restored-ghost prefix named in291; payload SHA matches its original ghost-interactions.json record.",
+    "envelope_decoder": {
+      "path": "tools/analyze_collection_trial.py",
+      "sha256": "a3c8a31813236ab41a74b6ec426c3cf9eedf9c87db7aab7e308607f06dd2d43a"
+    }
+  },
+  "visible_join": "Original console prompt before actual Square/Ghost; event2934/frame8834 then2805/frame8835, exact token3ea60d3d, F4:41d61614:4:46 activated8836/8844; raised-shutter/passage original after. Existing291 independently qualified this action chain.",
+  "not_claimed": [
+    "Observational same-action association only; neither event is proven sufficient by itself to advance the mission, open a door or identify every mission interaction.",
+    "Short contains the common header only; it does not carry a hidden target/Player vector. Target-bearing2805 has its separate full body; header Subject and initiating Player remain distinct namespaces.",
+    "No new InteractionIncident.Position, Unknown60, universal ownership/credit, map or event domain claim. Prior paired5409 mixed-subject failure remains; it is used only for prior codec execution, not substituted for the successful8835 context.",
+    "No additional runtime, controller, live native call, source change, Go execution, ledger or inventory edit."
+  ],
+  "new_visual_experiments": 0,
+  "no_inventory_or_ledger_changes": true
+}

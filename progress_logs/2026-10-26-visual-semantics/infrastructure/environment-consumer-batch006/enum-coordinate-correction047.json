@@ -1,0 +1,32 @@
+{
+  "id": "environment-enum-coordinate-clarification047",
+  "at_UTC": "2026-11-01T23:21:52.207057+00:00",
+  "append_only_correction_to": {
+    "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/environment-consumer-batch006/enum-native-join006.json",
+    "sha256": "b3e6043c4f4b965cb12ad1c7a5fd66ad4579a70d54e1ca5ee91c784962bf80ff",
+    "bytes": 4658
+  },
+  "basis": {
+    "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/typed-alternative-reuse046.json",
+    "sha256": "994280616de2c1cacfcc6aafc453521550c01ae4ddc737e8de2ee5124895b336",
+    "bytes": 15258
+  },
+  "correction": [
+    {
+      "schema": "8080443f",
+      "descriptor_root_VA": "011dc688",
+      "ELF_file_offset": "011cc688"
+    },
+    {
+      "schema": "80804616",
+      "descriptor_root_VA": "011cf438",
+      "ELF_file_offset": "011bf438"
+    }
+  ],
+  "explanation": "006 stored descriptor file offsets in fields labelled roots/VA. Its old_root011dc688 is the correct native Tier VA; the claim that this address lacks the schema was wrong when evaluated as VA. Correct mapping is file_offset=section.offset+VA-section.addr. Original006 is preserved unchanged.",
+  "source_proof": "046 verifies each schema handle at its exact canonical ELF section-derived VA/file offset. Width2, bias1, signed byte -1..2, getter/code/source claims and all runtimeN/lane statuses remain held.",
+  "original_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "current_notes": "No occurrence of the four disputed addresses in notes/; no current-note edit needed.",
+  "remaining_owner_metadata": "Environment row31 currently quotes the mistaken006 address correction; owner may append this provenance correction without a result/classification change after an exact row lease. No owner edit here.",
+  "no_original_history_inventory_source_runtime_or_aggregate_rewrite": true
+}

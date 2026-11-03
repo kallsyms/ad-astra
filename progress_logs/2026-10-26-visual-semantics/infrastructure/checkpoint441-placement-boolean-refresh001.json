@@ -1,0 +1,42 @@
+{
+  "id": "checkpoint441-placement-boolean-refresh001",
+  "created_utc": "2026-11-02T15:18:31.393830+00:00",
+  "root_reviews": [
+    440,
+    441
+  ],
+  "changes": [
+    "environment::ENV.FIELD.ActivityVariableValue.Boolean",
+    "actors::go.bap.SquadSensorState.SpawnSeed",
+    "actors::go.bap.SquadSensorState.PlacementSource"
+  ],
+  "status_change": "not-run\u2192verified-observational",
+  "refresh_checks": {
+    "case_ids_held": 3235,
+    "frozen_declarations": 8599,
+    "status_changes": 3,
+    "classification_changes": 0,
+    "master_input_hashes": 61,
+    "historical_overlays": 20,
+    "loader_tests": 3,
+    "diff_check": "PASS"
+  },
+  "counts": {
+    "verified-observational": 450,
+    "verified-causal": 274,
+    "not-run": 2493,
+    "inconclusive": 18,
+    "eligible_pending_rows": 113
+  },
+  "evidence": [
+    "actors/squad-placement-view006/result134.json",
+    "actors/squad-placement-view006/owner-integration137.json",
+    "infrastructure/boolean-player-interaction036/result083.json",
+    "infrastructure/boolean-player-interaction036/owner-integration441.json"
+  ],
+  "limits": [
+    "Placement images show later moving allocated members, not creation-instant or isolated-camera relocation.",
+    "Boolean B checkpoint ordinal differs from A; native typed source and recipient observed, no sole-field causal pixel claim.",
+    "No broad context, other variant or sibling field grade transfer."
+  ]
+}

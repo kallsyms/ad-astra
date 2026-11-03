@@ -1,0 +1,50 @@
+{
+  "id": "P39-retained-audio-settings1138",
+  "RPCS3_pid": 63,
+  "actual_sinks": {
+    "index": 0,
+    "sink": 0,
+    "mute": false,
+    "volume": {
+      "front-left": {
+        "value": 65536,
+        "value_percent": "100%",
+        "db": "0.00 dB"
+      },
+      "front-right": {
+        "value": 65536,
+        "value_percent": "100%",
+        "db": "0.00 dB"
+      }
+    },
+    "sample_specification": "float32le 2ch 48000Hz"
+  },
+  "properties": {
+    "media.name": "Main stream",
+    "application.name": "RPCS3",
+    "application.process.id": "63",
+    "application.process.binary": "rpcs3"
+  },
+  "emulator_audio_config": [
+    "  Audio Channel Layout: Automatic",
+    "  Audio Device: '@@@default@@@'",
+    "  Audio Format: Stereo",
+    "  Audio Formats: '0'",
+    "  Audio Provider: CellAudio",
+    "  Convert to 16 bit: 'false'",
+    "  Desired Audio Buffer Duration: '34'",
+    "  Disable Sampling Skip: 'false'",
+    "  Dump to file: false",
+    "  Enable Buffering: 'true'",
+    "  Enable Time Stretching: 'false'",
+    "  Master Volume: '100'",
+    "  Microphone Devices: '@@@@@@@@@@@@'",
+    "  Microphone Type: 'Null'",
+    "  Music Handler: Qt",
+    "  RSXAudio Avport: HDMI 0",
+    "  Renderer: Cubeb",
+    "  Time Stretching Threshold: '75'"
+  ],
+  "scope": "Retained emulator/master/Cubeb stream settings only; per-game FX gains or Wwise bank-loaded/playback result were not sampled and remain unqualified.",
+  "selection": "Actual first sample descriptor[92,445ab4f9,811c9dc5] matches retained bank event445ab4f9\u2192Play711451249\u2192RanSeq382357251\u21923 expected media. Callback5f9548 is registered, not witnessed completed."
+}

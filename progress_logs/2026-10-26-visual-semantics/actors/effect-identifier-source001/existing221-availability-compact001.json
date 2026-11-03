@@ -1,0 +1,502 @@
+{
+  "format_version": 1,
+  "status": "Existing original attachment availability only; no new visual or Identifier acceptance",
+  "source_file": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/source/effect-filter-identifier001/existing221-darkness-holder-availability001.json",
+  "source_sha256": "ab38fb5023fe878e3795fdcaa9a1ed9559d8a7328635554c18c5f15cb93ed692",
+  "trace": "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/server/traces-holder-filter001/decrypted_bap.jsonl",
+  "trace_sha256": "0bf8fe27dbaa1d7a5f727d1f190ea3bc6824d3097d9c232f595cde06542b4835",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "catalog_sha256": "ef1a5cb539ef16cbe6032a46945cf553c4f35765251527a499a0a5a036120552",
+  "catalog_rows": [
+    {
+      "key": "f72adf7f",
+      "variant": 33,
+      "index": 93,
+      "name": "of_darkness_snare",
+      "sense_schema": null,
+      "auth_schema": "80800750",
+      "global_placement": true,
+      "resource_groups": [
+        2
+      ]
+    },
+    {
+      "key": "f72adf7f",
+      "variant": 24,
+      "index": 52,
+      "name": "ho_darkness_snare",
+      "sense_schema": "8080048a",
+      "auth_schema": "8080065c",
+      "global_placement": false,
+      "resource_groups": [
+        2
+      ]
+    }
+  ],
+  "complete_c06_batch_count": 144,
+  "darkness_holder_c06": [
+    {
+      "frame": {
+        "kind": "bap_frame",
+        "direction": "client_to_server",
+        "frame_kind": 1,
+        "id": 8,
+        "context": 53,
+        "payload_hex": "1e325c444cee1d5401000000060000005200000000003ee55befe0a006e10e4a902000000000000efb956fbf82801c84892800000017f72adf7f05003b0832548f0000000000006fdcab7dfccc01a60000000200000003f72adf7f33006d800000008000000080",
+        "frame_ts": 1793228794.7798011,
+        "frame_order": 258,
+        "conn_index": 1,
+        "frame_offset": 258
+      },
+      "parsed": {
+        "frame": 258,
+        "time": 1793228794.7798011,
+        "connection": 1,
+        "prefix": 0,
+        "records": [
+          {
+            "key": "f72adf7f",
+            "family": 1,
+            "index": 27,
+            "sequence": 14,
+            "schema": "80800357",
+            "bits": 53
+          },
+          {
+            "key": "f72adf7f",
+            "family": 1,
+            "index": 28,
+            "sequence": 11,
+            "schema": "80800357",
+            "bits": 22
+          },
+          {
+            "key": "f72adf7f",
+            "family": 1,
+            "index": 29,
+            "sequence": 13,
+            "schema": "80800357",
+            "bits": 53
+          },
+          {
+            "key": "f72adf7f",
+            "family": 24,
+            "index": 52,
+            "sequence": 1,
+            "schema": "8080048a",
+            "bits": 33
+          },
+          {
+            "key": "f72adf7f",
+            "family": 24,
+            "index": 54,
+            "sequence": 1,
+            "schema": "8080048a",
+            "bits": 33
+          }
+        ],
+        "padding": 6,
+        "body_sha256": "ce9feccb69437b2e73078539fbbc292e16b8a72c893ba375497be8f5a2f0fd62"
+      },
+      "target": [
+        {
+          "sequence": 1,
+          "fields": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2147483648
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 1
+            }
+          ]
+        }
+      ],
+      "body_hex": "003ee55befe0a006e10e4a902000000000000efb956fbf82801c84892800000017f72adf7f05003b0832548f0000000000006fdcab7dfccc01a60000000200000003f72adf7f33006d800000008000000080"
+    }
+  ],
+  "original_darkness_holder_filter_s05": [
+    {
+      "frame": 156,
+      "time": 1793228766.017887,
+      "key": [
+        "f72adf7f",
+        24,
+        52
+      ],
+      "record": {
+        "key": "f72adf7f",
+        "variant": 24,
+        "index": 52,
+        "bits": 92,
+        "sha256": "9e710833104c1336b8150d1368d0b5fe7f2ff37f66e328ed7e4d281de942cc5e",
+        "payload_hex": "d00000001ee55befe8a01740"
+      },
+      "reset": 1,
+      "fields": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 0
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": 2147483648
+        },
+        {
+          "offset": "8",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 4146782079
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 34
+            },
+            {
+              "offset": "6",
+              "present": true,
+              "value": 32861
+            }
+          ]
+        },
+        {
+          "offset": "10",
+          "present": true,
+          "value": {
+            "selector_present": false,
+            "handle": "ffffffff"
+          }
+        }
+      ]
+    },
+    {
+      "frame": 156,
+      "time": 1793228766.017887,
+      "key": [
+        "f72adf7f",
+        33,
+        93
+      ],
+      "record": {
+        "key": "f72adf7f",
+        "variant": 33,
+        "index": 93,
+        "bits": 41,
+        "sha256": "ff4b6107b867d1bf81dec3b448f515078f9256b4623e4957a121779c0634cede",
+        "payload_hex": "c7010011e480"
+      },
+      "reset": 1,
+      "fields": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "10",
+              "present": true,
+              "value": [
+                [
+                  {
+                    "offset": "30",
+                    "present": true,
+                    "value": {
+                      "selector_present": true,
+                      "handle": "808008f2",
+                      "fields": [
+                        {
+                          "offset": "0",
+                          "present": true,
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 201,
+      "time": 1793228783.0162442,
+      "key": [
+        "f72adf7f",
+        24,
+        52
+      ],
+      "record": {
+        "key": "f72adf7f",
+        "variant": 24,
+        "index": 52,
+        "bits": 92,
+        "sha256": "0d782200198256f7b4c6ec8054198945e40c52c55fd4e305dc9fc4959ef8a0b5",
+        "payload_hex": "500000001ee55befe8a01740"
+      },
+      "reset": 0,
+      "fields": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 0
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": 2147483648
+        },
+        {
+          "offset": "8",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 4146782079
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 34
+            },
+            {
+              "offset": "6",
+              "present": true,
+              "value": 32861
+            }
+          ]
+        },
+        {
+          "offset": "10",
+          "present": true,
+          "value": {
+            "selector_present": false,
+            "handle": "ffffffff"
+          }
+        }
+      ]
+    },
+    {
+      "frame": 201,
+      "time": 1793228783.0162442,
+      "key": [
+        "f72adf7f",
+        33,
+        93
+      ],
+      "record": {
+        "key": "f72adf7f",
+        "variant": 33,
+        "index": 93,
+        "bits": 41,
+        "sha256": "ff4b6107b867d1bf81dec3b448f515078f9256b4623e4957a121779c0634cede",
+        "payload_hex": "c7010011e480"
+      },
+      "reset": 1,
+      "fields": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "10",
+              "present": true,
+              "value": [
+                [
+                  {
+                    "offset": "30",
+                    "present": true,
+                    "value": {
+                      "selector_present": true,
+                      "handle": "808008f2",
+                      "fields": [
+                        {
+                          "offset": "0",
+                          "present": true,
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 205,
+      "time": 1793228783.0206807,
+      "key": [
+        "f72adf7f",
+        24,
+        52
+      ],
+      "record": {
+        "key": "f72adf7f",
+        "variant": 24,
+        "index": 52,
+        "bits": 92,
+        "sha256": "9e710833104c1336b8150d1368d0b5fe7f2ff37f66e328ed7e4d281de942cc5e",
+        "payload_hex": "d00000001ee55befe8a01740"
+      },
+      "reset": 1,
+      "fields": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 0
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": 2147483648
+        },
+        {
+          "offset": "8",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 4146782079
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 34
+            },
+            {
+              "offset": "6",
+              "present": true,
+              "value": 32861
+            }
+          ]
+        },
+        {
+          "offset": "10",
+          "present": true,
+          "value": {
+            "selector_present": false,
+            "handle": "ffffffff"
+          }
+        }
+      ]
+    },
+    {
+      "frame": 205,
+      "time": 1793228783.0206807,
+      "key": [
+        "f72adf7f",
+        33,
+        93
+      ],
+      "record": {
+        "key": "f72adf7f",
+        "variant": 33,
+        "index": 93,
+        "bits": 41,
+        "sha256": "ff4b6107b867d1bf81dec3b448f515078f9256b4623e4957a121779c0634cede",
+        "payload_hex": "c7010011e480"
+      },
+      "reset": 1,
+      "fields": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "10",
+              "present": true,
+              "value": [
+                [
+                  {
+                    "offset": "30",
+                    "present": true,
+                    "value": {
+                      "selector_present": true,
+                      "handle": "808008f2",
+                      "fields": [
+                        {
+                          "offset": "0",
+                          "present": true,
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "limit": "F24 feedback supports ordinary attachment availability but is not a complete owned808027dc identifier list or proof that0 is absent.",
+  "retained_darkness_entity_components": {
+    "tag": "8108e0c6",
+    "payload_sha256": "e16b3d7a4fa3caf0f4a1c6280200733d78b9ab5c4bf3ef9518a8f722eb901f4d",
+    "parser": "tools/package_sensor_catalog.py::array(blob,16,0x80800715,12)",
+    "rows": [
+      {
+        "offset": "0x70",
+        "words": [
+          "80aad031",
+          "00000000",
+          "00000000"
+        ]
+      },
+      {
+        "offset": "0x7c",
+        "words": [
+          "8108e0f9",
+          "00000000",
+          "00000000"
+        ]
+      },
+      {
+        "offset": "0x88",
+        "words": [
+          "8108e0f8",
+          "00000000",
+          "00000000"
+        ]
+      },
+      {
+        "offset": "0x94",
+        "words": [
+          "80aad2ae",
+          "00000000",
+          "00000000"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "status": "focused_checks_native_decode_and_private_build_passed_runtime_not_started",
+  "base_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "base_files_checked_before_and_after": 3489,
+  "base_changed": [],
+  "base_manifest_sha256": "a6c52112a6d1f97cce767adb287ec0b5f8e60fb0ca2d3f8be9867149290f3985",
+  "source": "/tmp/d1-visual-semantics-20261026/identity-emblem-overlay002",
+  "archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/trial-001/source/emblem-display001",
+  "go": "go1.26.3/GOMAXPROCS2/-p2",
+  "focused_command": "go test -p 2 -overlay=overlay.json ./v2/internal/bap -run ^TestVisualEmblem -count=1 -timeout=120s -json",
+  "passed_tests": [
+    "TestVisualEmblemWorldOnlyRoundTrip",
+    "TestVisualEmblemGuardRefusals/wrong_rank",
+    "TestVisualEmblemGuardRefusals/foreign_account",
+    "TestVisualEmblemGuardRefusals/malformed_digest",
+    "TestVisualEmblemGuardRefusals/wrong_XP",
+    "TestVisualEmblemGuardRefusals/wrong_equipped_instance",
+    "TestVisualEmblemGuardRefusals/foreign_key",
+    "TestVisualEmblemGuardRefusals/missing_baseline",
+    "TestVisualEmblemGuardRefusals/unsupported_scalar",
+    "TestVisualEmblemGuardRefusals/held_state_changed",
+    "TestVisualEmblemGuardRefusals",
+    "TestVisualEmblemStateHashPreservesInputs"
+  ],
+  "build_command": "go build -p 2 -overlay=overlay.json -o d1-v2-server-emblem-world001 ./v2/cmd/d1-v2-server",
+  "binary": {
+    "sha256": "594f0d815999a3439ed1c4bc108bdcebda5a67735dad02af64bdc3f34a41df60",
+    "bytes": 162480126
+  },
+  "files": {
+    "overlay.json": {
+      "sha256": "b5f5065b7963a37c9505407a56ab5147bd56d9f2d505b6b7bbdebfedd56627a0",
+      "bytes": 597
+    },
+    "pristine-schema.json": {
+      "sha256": "ae40cb9034cbc7bcf0681d298704136a0e824e86af3de5064cb553dfae0f4fd0",
+      "bytes": 42606
+    },
+    "d1-v2-server-emblem-world001": {
+      "sha256": "594f0d815999a3439ed1c4bc108bdcebda5a67735dad02af64bdc3f34a41df60",
+      "bytes": 162480126
+    },
+    "focused-checks.jsonl": {
+      "sha256": "ed44b42cecd760b8bf5ff00c87692e387c28b4840fa4699fb8b81fbad1fefee8",
+      "bytes": 10471
+    },
+    "source-receipt.json": {
+      "sha256": "8d891944598789f5de4f0eaf550120c7f4eac8c0f6139388908071a8538d5394",
+      "bytes": 15850
+    },
+    "visual_identity_emblem_test.go": {
+      "sha256": "738c488ec65aabc4273d9661603e28edd393780956d613154e62d0ccbc23cbfd",
+      "bytes": 8645
+    },
+    "native-output-review.json": {
+      "sha256": "876553dd38ae9077b831217346693e2682d03e1da9b9f8f21e4a591cdb754ca9",
+      "bytes": 2465
+    },
+    "build.stdout": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "inspect_equip_trace.py": {
+      "sha256": "4130985716af141dc2f1cf7300e8830e72bdab854e69b4bf7e927f9b5ed0fead",
+      "bytes": 5356
+    },
+    "visual_identity_emblem.go": {
+      "sha256": "37878bee3e182e4e5aed48bc88545bd1ef9e2e07ca2856236da73961244356d0",
+      "bytes": 3789
+    },
+    "go-native-outputs.json": {
+      "sha256": "9d961d3135b0c66d87de5dd2fc8600641a49899aa2981a718a4371808c8d2bb5",
+      "bytes": 26819
+    },
+    "decode_emblem_outputs.py": {
+      "sha256": "580725a0041fec547635643db51b0f4584f8ddb8a1be62281a1ac3bfa5e1c727",
+      "bytes": 5122
+    },
+    "base-preflight.json": {
+      "sha256": "e492fb647ffd2ffdd16f3396963813c8a460f359f126956ffd62897be6619ea1",
+      "bytes": 325
+    },
+    "emblem-display-offline-fixture001.json": {
+      "sha256": "1a7b66bb58833e0c61e376ff642145f2144d6e1b0b85785d06cf65806675f7a0",
+      "bytes": 3802
+    },
+    "build_emblem_overlay.py": {
+      "sha256": "f93e78126734d20bd6aabb038f062fc204bfc9fb5421e7fcb0a1b6cd32768a4d",
+      "bytes": 3301
+    },
+    "stored_metadata.go": {
+      "sha256": "2d6cadda6c4de92cbb93ea2dcefd375ec8daae558c0c27b79d8b81e5b60593b5",
+      "bytes": 5577
+    }
+  },
+  "scope": "Only World /4/2, signed826/829, shared producer/selected/compact/participation/DB unchanged",
+  "runtime_gate": "Wait for root allocation and environment3950A release; no current deployment or native actions",
+  "implementation_note": "Initial same3 focused tests passed before adding explicit disabled-fixture output; final recorded tests include four exported bodies. Only one server binary build."
+}

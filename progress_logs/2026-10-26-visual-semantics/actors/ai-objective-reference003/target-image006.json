@@ -1,0 +1,141 @@
+{
+  "id": "ai-objective-target-image-controls006",
+  "started_unix": 1793595818.9043539,
+  "finished_unix": 1793595819.4816325,
+  "image": "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+  "create_command": [
+    "docker",
+    "create",
+    "--name",
+    "d1-aiobjective-target-controls006",
+    "--network",
+    "none",
+    "--runtime",
+    "runc",
+    "--cpus",
+    "2",
+    "--memory",
+    "1g",
+    "--read-only",
+    "--user",
+    "0:0",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges:true",
+    "--tmpfs",
+    "/tmp:rw,nosuid,nodev,size=67108864",
+    "-e",
+    "PYTHONDONTWRITEBYTECODE=1",
+    "-e",
+    "PYTHONPATH=/source/tools:/source/progress_logs/2026-10-26-visual-semantics/actors/ai-objective-reference003",
+    "-e",
+    "SABER_NATIVE_ELF=/canonical/EBOOT.elf",
+    "--mount",
+    "type=bind,src=/tmp/d1-aiobjective-target006,dst=/source/progress_logs/2026-10-26-visual-semantics/actors/ai-objective-reference003,readonly",
+    "--mount",
+    "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/actors/squad-objective-assignment002/tools,dst=/source/tools,readonly",
+    "--mount",
+    "type=bind,src=/home/nickgregory/d1c/rpcs3-config/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.ca.elf,dst=/canonical/EBOOT.elf,readonly",
+    "--entrypoint",
+    "python3",
+    "95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+    "-c",
+    "import subprocess,sys,json\nfor name in ['check_reference005.py','check_reference_block005.py']:\n p=subprocess.run([sys.executable,'/source/progress_logs/2026-10-26-visual-semantics/actors/ai-objective-reference003/'+name],capture_output=True,text=True)\n print(json.dumps({'script':name,'returncode':p.returncode,'stdout':p.stdout,'stderr':p.stderr}),flush=True)\n if p.returncode:raise SystemExit(p.returncode)\n"
+  ],
+  "container_removed": true,
+  "no_gpu": true,
+  "no_network": true,
+  "no_profile_mounts": true,
+  "returncode": 0,
+  "tests": [
+    {
+      "script": "check_reference005.py",
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "test_absent_assignment_is_recorded_without_positive_applicability (__main__.AssignmentControls) ... ok\ntest_accepted_target_change_invalidates_entire_sample (__main__.AssignmentControls) ... ok\ntest_alternate_objective_keeps_row4_and_independent_selector6 (__main__.AssignmentControls) ... ok\ntest_both_parent_bindings_are_required_even_with_original_selected (__main__.AssignmentControls) ... ok\ntest_foreign_area_handle_is_not_an_accepted_assignment (__main__.AssignmentControls) ... ok\ntest_generation_change_inside_authority_is_never_discardable_assignment (__main__.AssignmentControls) ... ok\ntest_held_attachment_change_is_not_a_discardable_reference_update (__main__.AssignmentControls) ... ok\ntest_instruction_derived_signed_bank_retains_runtime_arena_guard (__main__.AssignmentControls) ... ok\ntest_late_area_generation_replacement_invalidates_sample (__main__.AssignmentControls) ... ok\ntest_member_generation_failure_propagates (__main__.AssignmentControls) ... ok\ntest_mode0_decoy_cannot_satisfy_missing_mode1_binding (__main__.AssignmentControls) ... ok\ntest_normal_row4_uses_mode1_area_bindings_and_source_mask4 (__main__.AssignmentControls) ... ok\ntest_other_authored_reference_is_not_implicitly_allowed (__main__.AssignmentControls) ... ok\ntest_owner_failure_wins_over_simultaneous_goal_coherence_drift (__main__.AssignmentControls) ... ok\ntest_owner_replacement_during_final_goal_read_propagates (__main__.AssignmentControls) ... ok\ntest_reference_change_has_exact_transient_after_full_owner_checks (__main__.AssignmentControls) ... ok\ntest_single_set_treatment_does_not_accept_slot_one (__main__.AssignmentControls) ... ok\ntest_treatment_parent_sensor_generation_change_is_fatal (__main__.AssignmentControls) ... ok\ntest_unused_treatment_parent_is_qualified_before_control_capture (__main__.AssignmentControls) ... ok\ntest_wrong_parent_definition_refuses_before_goal_observation (__main__.AssignmentControls) ... ok\n\n----------------------------------------------------------------------\nRan 20 tests in 0.016s\n\nOK\n"
+    },
+    {
+      "script": "check_reference_block005.py",
+      "returncode": 0,
+      "stdout": "{\"output\": \"/tmp/tmpo7bchvga/evidence/reference-control\", \"status\": \"uncertain_write_no_retry\", \"accepted_step\": 0, \"uncertain\": true}\n{\"output\": \"/tmp/tmpbxzrecb0/evidence/reference-control\", \"status\": \"uncertain_write_no_retry\", \"accepted_step\": 0, \"uncertain\": true}\n",
+      "stderr": "test_binding_snapshot_without_selected_assignment_is_not_sensitive (__main__.BlockControls) ... ok\ntest_malformed_written_receipt_through_actual_main_never_restores_or_retries (__main__.BlockControls) ... ok\ntest_original_native_record_decoder_fixtures (__main__.BlockControls) ... ok\ntest_pre_B_geometry_refuses_a_member_that_moved_into_the_new_region (__main__.BlockControls) ... ok\ntest_sampler_discards_only_exact_bracket_and_propagates_owner_loss (__main__.BlockControls) ... ok\ntest_sampler_ninth_consecutive_coherence_miss_exceeds_bound (__main__.BlockControls) ... ok\ntest_stop_marker_failure_does_not_skip_owned_sampler_or_recorder_cleanup (__main__.BlockControls) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.306s\n\nOK\n"
+    }
+  ],
+  "input_files": [
+    {
+      "name": "call_support009.py",
+      "bytes": 5170,
+      "sha256": "dc50478af2cc864a5b8bc8be7d025ee95f973d7f10984a264bfcc73258f14697"
+    },
+    {
+      "name": "bounded_recording009.py",
+      "bytes": 3819,
+      "sha256": "046b861aca98190e3df441c39d6b2274d8420e3bdbfabb543cc7e8c78406c13a"
+    },
+    {
+      "name": "read_reference005.py",
+      "bytes": 24072,
+      "sha256": "485dc038b42c5e8b20e5de0be6831859730c3dc959b881f53e8379c812cd481f"
+    },
+    {
+      "name": "decode_assignment005.py",
+      "bytes": 2555,
+      "sha256": "025c1933ad96bc0921dbdd32ebd2eac7db7df8e64d35f6b0a61be93df9856116"
+    },
+    {
+      "name": "call_reference005.py",
+      "bytes": 13784,
+      "sha256": "93195495033b8cc309be7ed084deb32fd104103e5c70a2d9caf275bc6499ae1d"
+    },
+    {
+      "name": "sample_reference005.py",
+      "bytes": 4026,
+      "sha256": "fc095007bc3ac16cfe874b97fd44e3007a707a856d76ea3e689bbce83f0d1058"
+    },
+    {
+      "name": "source001.json",
+      "bytes": 9695,
+      "sha256": "a7a8028cfcfc8cd668a95c6e5294fcaa8f2883a71150e6d1cacdbcb355b413bc"
+    },
+    {
+      "name": "check_reference005.py",
+      "bytes": 17693,
+      "sha256": "ba169a22c09adf0c23970f628b7d321c192db85db5b15ac826b660113cb2ce6e"
+    },
+    {
+      "name": "check_reference_block005.py",
+      "bytes": 9272,
+      "sha256": "f8c5faa736aa182457b2af978960c20f7aeee0cffb2afcce99c3e56b38f531eb"
+    },
+    {
+      "name": "object-timer-reader010.py",
+      "bytes": 18778,
+      "sha256": "ba2130337c9e48aab44208880edcae48e9b7dda1f576295e1bdcf3d1c9581f1f"
+    },
+    {
+      "name": "native-decoder-fixture005.json",
+      "bytes": 1437,
+      "sha256": "2218c430d19658d7715b66b5d6f491b3c608781802bcb8cc1e536747cfe44286"
+    }
+  ],
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "dependency_tools": [
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-objective-assignment002/tools/rpcs3_squad_targets.py",
+      "sha256": "65efecc48051c8c4761a01e4d3f1f5c81a8d0aa1e87445c397bdd437502aba66"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-objective-assignment002/tools/rpcs3ctl.py",
+      "sha256": "f499d12e0c61f4c8ec7a32bd8675c7aede54d446bc8893ca6ff9b446cdb9cae2"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-objective-assignment002/tools/offline_schema_record.py",
+      "sha256": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-objective-assignment002/tools/resolve_bap7b_descriptors.py",
+      "sha256": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5"
+    }
+  ]
+}

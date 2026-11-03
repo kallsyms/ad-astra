@@ -119,7 +119,7 @@ func newConfiguredDestinationStartup(core *selectedAccountCore, definition desti
 			return nil, err
 		}
 		startup.CinematicKey = &key
-		startup.Cinematic = CinematicSensorState{Phase: CinematicIdle, Source: nullSensorReference(), Team: -1}
+		startup.Cinematic = CinematicSensorState{Revision: cinematicInitialRevision, Source: nullSensorReference(), Team: -1}
 	}
 	if core.MissionAuthority == nil {
 		core.MissionAuthority = make(map[StorySensorKey]missionSensorState)
@@ -197,9 +197,10 @@ func (core *selectedAccountCore) advanceDestinationStartup(clock uint32) (bool, 
 		if startup.CinematicKey == nil {
 			core.activateDestinationObjective()
 		} else {
-			if err := startCinematic(&startup.Cinematic, &clock); err != nil {
+			if err := startCinematic(&startup.Cinematic, core.cinematicLifecycle[*startup.CinematicKey], &clock); err != nil {
 				return false, err
 			}
+			core.setCinematicLifecycle(*startup.CinematicKey, cinematicPlaying)
 			startup.Lifetime.Phase = ActivityLifetimeCinematic
 		}
 		changed = true
@@ -212,11 +213,12 @@ func (core *selectedAccountCore) observeDestinationCinematic(event uint16, in Ci
 		return false, nil
 	}
 	key := *startup.CinematicKey
-	feedback, changed, accepted := applyCinematicIncident(&startup.Cinematic, cinematicFeedback{LastSerial: startup.LastIncident}, core.Join.Identity.CharacterKey, key, false, event, in)
+	feedback, changed, accepted := applyCinematicIncident(&startup.Cinematic, cinematicFeedback{Lifecycle: core.cinematicLifecycle[key], LastSerial: startup.LastIncident}, core.Join.Identity.CharacterKey, key, false, event, in)
 	if !accepted {
 		return false, nil
 	}
 	startup.LastIncident = feedback.LastSerial
+	core.setCinematicLifecycle(key, feedback.Lifecycle)
 	if !changed {
 		return false, nil
 	}
@@ -226,8 +228,8 @@ func (core *selectedAccountCore) observeDestinationCinematic(event uint16, in Ci
 		startup.observed = make(map[StorySensorKey]observedCinematicState)
 	}
 	startup.nextObservation++
-	observed := observedCinematicState{state: startup.Cinematic, revision: startup.nextObservation}
-	if startup.Cinematic.Phase == CinematicStopping {
+	observed := observedCinematicState{state: startup.Cinematic, revision: startup.nextObservation, lifecycle: feedback.Lifecycle}
+	if feedback.Lifecycle == cinematicStopping {
 		observed.activationKnown, observed.activation = true, startup.Cinematic.Unknown00
 	}
 	startup.observed[key] = observed
@@ -316,12 +318,12 @@ func (s *Session) prepareDestinationStatePublication(token [8]byte, loadChanged 
 		return nil, err
 	}
 	observed, pending := startup.observed[*startup.CinematicKey]
-	movie, valid := observed.state.(CinematicSensorState)
-	if loadChanged && pending && valid && movie.Phase == CinematicRetired && !startup.PlayableRequested {
+	_, valid := observed.state.(CinematicSensorState)
+	if loadChanged && pending && valid && observed.lifecycle == cinematicRetired && !startup.PlayableRequested {
 		load := core.Load
 		load.GoalPhase, load.Goal = 2, startup.Playable
 		globals := core.Globals
-		globals.InsertionPoint, globals.SpawnHash = startup.Playable.Index, startup.Playable.Hash
+		globals.ReferenceIndex, globals.ReferenceHash = startup.Playable.Index, startup.Playable.Hash
 		body, err := globals.Marshal()
 		if err != nil {
 			return nil, err
@@ -333,7 +335,7 @@ func (s *Session) prepareDestinationStatePublication(token [8]byte, loadChanged 
 		publication.rows = append(publication.rows,
 			publication.wire.generatedResponse(token, SAGlobalActivityState, body),
 			publication.wire.generatedResponse(token, SAReplicateMembership, membership.marshal()))
-		publication.destinationLoad = &destinationPlayablePublication{before: core.Load, load: load, insertion: globals.InsertionPoint, spawn: globals.SpawnHash, priorInsertion: core.Globals.InsertionPoint, priorSpawn: core.Globals.SpawnHash, revision: membership.Revision}
+		publication.destinationLoad = &destinationPlayablePublication{before: core.Load, load: load, referenceIndex: globals.ReferenceIndex, referenceHash: globals.ReferenceHash, priorReferenceIndex: core.Globals.ReferenceIndex, priorReferenceHash: core.Globals.ReferenceHash, revision: membership.Revision}
 		// Reserve the outgoing revision so a client acknowledgment arriving
 		// before the writer callback can be retained by the ordinary C24 path.
 		core.Membership.Revision = membership.Revision
@@ -342,10 +344,10 @@ func (s *Session) prepareDestinationStatePublication(token [8]byte, loadChanged 
 }
 
 type destinationPlayablePublication struct {
-	before, load              MembershipLoadState
-	insertion, priorInsertion int32
-	spawn, priorSpawn         uint32
-	revision                  uint32
+	before, load                        MembershipLoadState
+	referenceIndex, priorReferenceIndex int32
+	referenceHash, priorReferenceHash   uint32
+	revision                            uint32
 }
 
 func (core *selectedAccountCore) acknowledgeDestinationObservations(revisions map[StorySensorKey]uint64, load *destinationPlayablePublication) {
@@ -363,8 +365,8 @@ func (core *selectedAccountCore) acknowledgeDestinationObservations(revisions ma
 		if core.Load.Goal == load.before.Goal && core.Load.GoalPhase == load.before.GoalPhase {
 			core.Load.GoalPhase, core.Load.Goal = load.load.GoalPhase, load.load.Goal
 		}
-		if core.Globals.InsertionPoint == load.priorInsertion && core.Globals.SpawnHash == load.priorSpawn {
-			core.Globals.InsertionPoint, core.Globals.SpawnHash = load.insertion, load.spawn
+		if core.Globals.ReferenceIndex == load.priorReferenceIndex && core.Globals.ReferenceHash == load.priorReferenceHash {
+			core.Globals.ReferenceIndex, core.Globals.ReferenceHash = load.referenceIndex, load.referenceHash
 		}
 		core.Membership.Load = core.Load.Marshal()
 		core.Membership.Revision = max(core.Membership.Revision, load.revision)

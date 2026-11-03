@@ -1,0 +1,81 @@
+{
+  "id": "F37-actual-coldhash-refusal175",
+  "native_stop": "evidence/setup/status174.command.json",
+  "containers": [
+    {
+      "name": "/d1-f37-walker111-154-client",
+      "id": "a6e1669f913795b8957f604b3f52705aa6a24befd26cd715c082d866490e3774",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 137,
+        "Error": "",
+        "StartedAt": "2026-11-02T16:39:49.65433698Z",
+        "FinishedAt": "2026-11-02T16:57:26.262561634Z"
+      }
+    },
+    {
+      "name": "/d1-f37-walker111-154-server",
+      "id": "c2a2edc54dac8df9c4d43b3ce69d83fa41c544ebf1eeb693df0731c18955b985",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-11-02T16:39:49.544256374Z",
+        "FinishedAt": "2026-11-02T16:57:11.264944713Z"
+      }
+    }
+  ],
+  "no_begin": true,
+  "no_assists_or_hops": true,
+  "diagnostic": {
+    "closed": false,
+    "core": {
+      "client_scene_initialized": true,
+      "clock_started": true,
+      "clock_stopped": false,
+      "clock_world_matches": true,
+      "goal_phase": 0,
+      "peer_withdrawn": false,
+      "publication_pending": false,
+      "published": true,
+      "role": 0
+    },
+    "current": {
+      "Ordinal": 16,
+      "Hash": 2166136261,
+      "Index": 16,
+      "Kind": 0,
+      "Mode": 0
+    },
+    "handoff": false,
+    "owned": true,
+    "pending_scene": false,
+    "purge": false,
+    "ready": false,
+    "reason": "F37 settled owned Blast16 required",
+    "session_id": "activity-f212a3e9-a8f6-46f1-a1f2-5de58f4c8c67",
+    "story": {
+      "ready": true,
+      "started": true
+    }
+  },
+  "diagnostic_sha256": "e0f7f2cbb1c318636cf24576a56c8a1949530b33352489be9016a976564afc3d",
+  "trace": "/home/nickgregory/d1-visual-semantics-20261026/equipment/lair-passenger111/evidence/server154/traces/decrypted_bap.jsonl",
+  "trace_bytes": 511688,
+  "trace_sha256": "70be7e1301dd1fea6f3d1ffbf8fda0d1eb9021c3801115f7129b04fde321bc65",
+  "DB": "/home/nickgregory/d1-visual-semantics-20261026/equipment/lair-passenger111/server/failed-coldhash175.sqlite",
+  "DB_sha256": "2b2ab6dcf091b6e0347c4e603841f71c97f613c62aad9e5f0da92a3b51139551",
+  "limit": "Coldfixture guard mismatch; no F37 field intervention/visual result"
+}

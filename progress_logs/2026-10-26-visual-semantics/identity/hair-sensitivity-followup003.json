@@ -1,0 +1,111 @@
+{
+  "date": "2026-10-31",
+  "status": "source-only consumer/material support; visual names remain unconfirmed",
+  "case_ids": [
+    "identity.appearance.HairColor[1]",
+    "identity.appearance.HairColor[2]"
+  ],
+  "source_id": "sym_bb25ac508ef8024caa4f3c2b",
+  "history": [
+    "hair-selected-draw-result001.json",
+    "hair1-selected-draw-source002.json",
+    "hair-hover002-result001.json",
+    "hair-hover003-result001.json"
+  ],
+  "artifact_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/hair-hover003/setup",
+  "geometry": {
+    "script": "inspect_hair_source_silhouette001.py",
+    "receipts": [
+      "silhouette001/model-space-silhouette001.json",
+      "silhouette001/model-space-silhouette001.png"
+    ],
+    "guards": "Exact retained source index slices and complete declared stream prefix; actual CMP format/BE fetch and c21 position MAD; model constants, outside-BEGIN_END writes; actual restart65535 enabled and triangle-strip6. No arbitrary position format or material search.",
+    "Hair1": {
+      "draw": 7094,
+      "unique_vertices": 438,
+      "vertex_index_range": [
+        0,
+        457
+      ],
+      "triangles": 402,
+      "shape_inference": "Narrow, raised longitudinal strip/cap, consistent with the visible mohawk. Inference from unskinned model-space shape, not final visible pixels."
+    },
+    "Hair2": {
+      "draw": 10284,
+      "unique_vertices": 196,
+      "vertex_index_range": [
+        0,
+        195
+      ],
+      "triangles": 313,
+      "shape_inference": "Lower wider cap with side openings, consistent with a scalp surface. Asset RGB atlas resemblance does not make this an eye-color field."
+    },
+    "limits": [
+      "No full skinning/camera/depth/coverage/final compositor implemented.",
+      "Multiple material passes share exact source geometry; labels refer to the selected palette-bound programs, not every pass."
+    ],
+    "final_precision_addendum": {
+      "receipt": "silhouette002/model-space-silhouette001.json",
+      "script_carries_endpoint_caveat": true,
+      "Hair1_signed_minimum_components": [
+        {
+          "vertex": 175,
+          "component": "X"
+        },
+        {
+          "vertex": 343,
+          "component": "X"
+        }
+      ],
+      "Hair2_signed_minimum_components": [],
+      "maximum_coordinate_delta_if_physical_PS3_clamps_endpoint": 3.7237868578385168e-06,
+      "limit": "Plot follows inspected RPCS3 explicit division; physical PS3 endpoint clamp is not independently checked. This tiny coordinate caveat does not establish native-exact pixels or visibility."
+    }
+  },
+  "Hair1_shader": {
+    "receipt": "shader-contribution-source001.json",
+    "palette_operations": "MUL_sat pc92 and104 (16B units), sum106, final RGB MAD109 are unconditional and resultscale0 in actual bound program.",
+    "weighting": "Native instructions compute view/normal-related powers with exponents50 and24.71, plus a material-texture factor. Actual interpolated coefficients are not calculated.",
+    "texture": "Actual enabled units3/4 share captured512x512 BC1 texture state5136. It is not a zero dummy texture; base mip R0..222. Actual source UV MAD and c22 bind used vertices to the upper-right strand region.",
+    "UV_inspection": "hair1-UV-mask-inspection001.json and hair1-UV-mask-inspection001.png:438 used vertex UVs,426 have nonzero nearest first-mip R,12 zero. Inspection only; native sampling/filter/mip/interpolants and surviving fragments remain separate.",
+    "meaning": "A blanket disabled-predicate or uniformly-zero-texture explanation is excluded for these selected source paths. A negligible visible specular contribution, clipping/overdraw, later material passes and renderer/dye behavior remain unresolved."
+  },
+  "Hair2_shader": {
+    "receipt": "shader-contribution-source001.json",
+    "palette_operations": "Actual palette MAD_sat pc16 and final RGB combination pc63 are unconditional, resultscale0.",
+    "conditional_copy": "MOV pc33 uses LE on cc0.x; exact only preceding setter pc7 unconditionally writes cc0.x=0 and has no intervening condition setter. This finite condition path is true; no generic shader interpreter is used.",
+    "uniform_texture": "texture-coefficient-inspection001.json: actual unit1 first16x16 BC1 mip has all RGB texels66/65/66; source/capture extents were independently matched previously. Native remapAAE4 is identity, address00710101 requests RGB gamma, no bias/ARGB-signed conversion.",
+    "source_layouts": [
+      ".d1/rpcs3-src/rpcs3/Emu/RSX/RSXTexture.cpp:178",
+      ".d1/rpcs3-src/rpcs3/Emu/RSX/color_utils.h:148",
+      ".d1/rpcs3-src/rpcs3/Emu/RSX/Common/TextureUtils.cpp:1280",
+      ".d1/rpcs3-src/rpcs3/Emu/RSX/Program/GLSLSnippets/RSXProg/RSXFragmentPrologue.glsl:104",
+      ".d1/rpcs3-src/rpcs3/Emu/RSX/Program/FragmentProgramDecompiler.cpp:93"
+    ],
+    "partial_tint_term": {
+      "normalized_texel_RGB": [
+        0.25882352941176473,
+        0.2549019607843137,
+        0.25882352941176473
+      ],
+      "sRGB_to_linear_RGB": [
+        0.05448027644244237,
+        0.052860647023180246,
+        0.05448027644244237
+      ],
+      "MUL_sat4_factor_RGB": [
+        0.21792110576976947,
+        0.21144258809272098,
+        0.21792110576976947
+      ],
+      "ADD_sat_texel_minus_quarter_RGB": [
+        0,
+        0,
+        0
+      ],
+      "meaning": "Nonzero ~0.21 coefficient at the recorded material tint MAD for this uniform source texture, before later instructions/coverage/depth/composition. This is a finite expression, not a pixel prediction."
+    },
+    "meaning": "No globally-zero palette coefficient or predicate suppression is established. The actual source draw is scalp-like; its visible recipient sensitivity remains unresolved."
+  },
+  "decision": "Retain both as inconclusive/unresolved rendering or sensitivity in Human/Masculine HairIndex1. No name correction, no eye renaming and no further same-style palette tests from this evidence. Continue other named producer bindings; another style/context requires bounded source+visual sensitivity review."
+}

@@ -1,0 +1,45 @@
+{
+  "id": "checkpoint459-feedback-and-startup-refresh001",
+  "created_utc": "2026-11-02T20:02:21.632434+00:00",
+  "root_reviews": [
+    458,
+    459
+  ],
+  "changes": [
+    {
+      "case_id": "actors::go.bap.SquadSenseState.ReferenceMatchedMemberCount",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "actors::go.bap.SquadSenseState.ConsumedByTemplate",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "presentation::MissionCommon.presentation.ownership=scene",
+      "before": "not-run",
+      "after": "verified-observational"
+    }
+  ],
+  "counts": {
+    "verified-observational": 471,
+    "verified-causal": 275,
+    "not-run": 2469,
+    "inconclusive": 20,
+    "eligible_pending_rows": 52
+  },
+  "refresh_checks": {
+    "case_ids_held": 3235,
+    "frozen_declarations": 8599,
+    "master_input_hashes": 62,
+    "historical_overlays": 20,
+    "merger_tests": 56,
+    "loader_tests": 3,
+    "diff_check": "PASS"
+  },
+  "limits": [
+    "Bounded feedback-role observations and positive default scene-owned subtitle only.",
+    "Broad startup interval/cancellation/reconnect case remains pending with positive support; no obligation silently removed."
+  ]
+}

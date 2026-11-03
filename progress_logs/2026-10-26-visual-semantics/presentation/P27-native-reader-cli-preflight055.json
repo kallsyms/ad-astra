@@ -1,0 +1,47 @@
+{
+  "id": "P27-native-reader-cli-preflight055",
+  "time_unix": 1793519805.3520937,
+  "checks": [
+    {
+      "role": "subject",
+      "case": "positive",
+      "exit_code": 0,
+      "expected_refusal": false
+    },
+    {
+      "role": "subject",
+      "case": "bad-schema",
+      "exit_code": 1,
+      "expected_refusal": true
+    },
+    {
+      "role": "subject",
+      "case": "bad-key",
+      "exit_code": 1,
+      "expected_refusal": true
+    },
+    {
+      "role": "observer",
+      "case": "positive",
+      "exit_code": 0,
+      "expected_refusal": false
+    },
+    {
+      "role": "observer",
+      "case": "bad-schema",
+      "exit_code": 1,
+      "expected_refusal": true
+    },
+    {
+      "role": "observer",
+      "case": "bad-key",
+      "exit_code": 1,
+      "expected_refusal": true
+    }
+  ],
+  "actual_fresh_python_processes": true,
+  "actual_unmocked_help_imports_both_images": true,
+  "PYTHONPATH": "/run/tools",
+  "live_memory_calls": false,
+  "reader_sha256": "2b1ff1bdeb3b181920adc393c8213cef8b30f7c2172d1e8d6e166b9a23f9b3e3"
+}

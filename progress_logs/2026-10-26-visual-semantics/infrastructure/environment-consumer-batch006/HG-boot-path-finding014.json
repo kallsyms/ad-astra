@@ -1,0 +1,81 @@
+{
+  "id": "cold-tower-HG-canonical-boot-finding014",
+  "status": "Explicit known-good .elf path reaches expectedPPU andTitle; EBOOT.BIN alias failed prePPU in three preservedlifetimes.",
+  "source_git_revision": "8c36f4a682cb985e93f5d4c8dbc7862625c7a4dd",
+  "custom_binary_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+  "same_ELF_sha256_both_paths": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "actual_canonical_paths": [
+    {
+      "logical": "/run/client/rpcs3/dev_hdd0/game/NPUB31202",
+      "canonical": "/run/client/rpcs3/dev_hdd0/game/NPUB31202",
+      "canonical_length": 41
+    },
+    {
+      "logical": "/run/client/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN",
+      "canonical": "/run/game-source/USRDIR/EBOOT.BIN",
+      "canonical_length": 33
+    },
+    {
+      "logical": "/run/client/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf",
+      "canonical": "/run/game-source/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf",
+      "canonical_length": 64
+    }
+  ],
+  "actual_failure_category": "HG",
+  "source_route": "Qt resolve_path uses QFileInfo.canonicalFilePath. IsPathInsideDir compares canonical roots, so the out-of-root EBOOT symlink is outside logicalhdd0. The HG argv path then derives a suffix with resolved_path.substr(canonicalGameDir.size());33-character canonicalBIN is shorter than41-character canonicalgameDir. The explicit signedmanifest.elf canonicalpath has64characters and matches the successful Bounty launch.",
+  "inference_limit": "This is a source-supported explanation consistent with crash beforeppu_load_exec/UUID, not a captured nativeexception/backtrace or a generalpathlength workaround. Keep exact known-good explicitpath; do not rename binaries to arbitrarylong names.",
+  "outcome": "ActualA014 expectedPPU16bfd19/running, normalTitle thenSigningIn; no inworld, nativefield or visualsemanticacceptance. SourceGo/binary/ELF and freshfixture held. Stack64MiB/seccompunconfined were recipe corrections, neither proved the crashcause and both were held in the last failed and successful comparison.",
+  "source_windows": [
+    {
+      "file": ".d1/rpcs3-src/rpcs3/Emu/System.cpp",
+      "first_line": 1558,
+      "last_line": 1567,
+      "text": "\n\t\t\tsys_log.notice(\"Restored executable path: \\'%s\\'\", m_path);\n\t\t}\n\n\t\tconst std::string resolved_path = GetCallbacks().resolve_path(m_path);\n\t\tif (!launching_from_disc_archive && is_iso_file(m_path))\n\t\t{\n\t\t\tsys_log.notice(\"Loading iso archive '%s'\", m_path);\n\n\t\t\tload_iso(m_path);",
+      "file_sha256": "80e3fd21ec26d5a2a9711872797caf55643e90fb80c96fa609598f4e083ec861"
+    },
+    {
+      "file": ".d1/rpcs3-src/rpcs3/Emu/System.cpp",
+      "first_line": 2568,
+      "last_line": 2586,
+      "text": "\t\t\t\telse if (!m_title_id.empty() && m_cat == \"HG\")\n\t\t\t\t{\n\t\t\t\t\tstd::string game_dir = m_sfo_dir;\n\n\t\t\t\t\t// Remove the C00 suffix\n\t\t\t\t\tif (game_dir.ends_with(\"/C00\") || game_dir.ends_with(\"\\\\C00\"))\n\t\t\t\t\t{\n\t\t\t\t\t\tgame_dir = game_dir.substr(0, game_dir.size() - 4);\n\t\t\t\t\t}\n\n\t\t\t\t\tconst std::string dir = std::string(fmt::trim_sv(std::string_view(game_dir).substr(fs::get_parent_dir_view(game_dir).size() + 1), fs::delim));\n\n\t\t\t\t\tm_dir = \"/dev_hdd0/game/\" + dir + '/';\n\t\t\t\t\targv[0] = m_dir + unescape(resolved_path.substr(GetCallbacks().resolve_path(game_dir).size()));\n\t\t\t\t\tsys_log.notice(\"Boot path: %s\", m_dir);\n\t\t\t\t}\n\t\t\t\telse if (g_cfg.vfs.host_root)\n\t\t\t\t{\n\t\t\t\t\t// For homebrew",
+      "file_sha256": "80e3fd21ec26d5a2a9711872797caf55643e90fb80c96fa609598f4e083ec861"
+    },
+    {
+      "file": ".d1/rpcs3-src/rpcs3/Emu/System.cpp",
+      "first_line": 4663,
+      "last_line": 4671,
+      "text": "bool Emulator::IsPathInsideDir(std::string_view path, std::string_view dir, bool check_if_exists) const\n{\n\tconst std::string dir_path = check_if_exists ? GetCallbacks().resolve_path(dir) : GetCallbacks().resolve_path_may_not_exist(dir);\n\tconst std::string resolved_path = check_if_exists ? GetCallbacks().resolve_path(path) : GetCallbacks().resolve_path_may_not_exist(path);\n\n\treturn !dir_path.empty() && !resolved_path.empty() && (resolved_path + '/').starts_with((dir_path.back() == '/') ? dir_path : (dir_path + '/'));\n}\n\ngame_boot_result Emulator::VerifyPathCasing(",
+      "file_sha256": "80e3fd21ec26d5a2a9711872797caf55643e90fb80c96fa609598f4e083ec861"
+    },
+    {
+      "file": ".d1/rpcs3-src/rpcs3/main_application.cpp",
+      "first_line": 381,
+      "last_line": 386,
+      "text": "\tcallbacks.resolve_path = [](std::string_view sv)\n\t{\n\t\t// May result in an empty string if path does not exist\n\t\treturn QFileInfo(QString::fromUtf8(sv.data(), static_cast<int>(sv.size()))).canonicalFilePath().toStdString();\n\t};\n",
+      "file_sha256": "d80a58ab7a5e63754cd7bcb2d052880b83ffd12228b9fcc933cc87c716f33289"
+    }
+  ],
+  "pins": [
+    {
+      "path": "PPU-milestone014.json",
+      "sha256": "b092485916fb15af68d82cdc684fa31295933df8e3b46ae0bbf2f2f077e2ab6a"
+    },
+    {
+      "path": "boot-path-canonical-lengths014.json",
+      "sha256": "f36aef7a458e7fd897e6344753307ec615efb5aa8099a16326209a406f2cfa51"
+    },
+    {
+      "path": "resolved-boot-paths014.json",
+      "sha256": "5556ba34267bca0988c3ce21cc7ec2919d5b08c7bcadbc726402d5d38ea89ff1"
+    },
+    {
+      "path": "bootstrap-comparison013.json",
+      "sha256": "e52a9e3bdd54fcdd6bba18a81fce9f6cc38287ca6d1504e41f63992fd37391db"
+    },
+    {
+      "path": "profile-comparison013.json",
+      "sha256": "cde265e27f25924e84b36aa706e5a87d29bd453e8be88c79041f822781b71c69"
+    }
+  ]
+}

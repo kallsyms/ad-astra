@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-02",
+  "source": "v2/internal/bap/bubble.go",
+  "before_sha256": "82824bbc2ca65e84de590dea568463bd2bbf1e66a2ed2da5249ca95fc5979081",
+  "after_sha256": "1ba2e7ed03fb0cd142fb5cc96610548f45b69f7fb4b411421b5baf205b945cc3",
+  "delta": "Three factual comment lines above unchanged Kind/Mode declaration plus gofmt alignment only.",
+  "exact_inverse": "Remove exactly the quoted comment block, run gofmt: byte-exact preimage hash reproduced.",
+  "comment": "\t// The normal native builder derives Kind 0/1 from \"in-public-bubble\".\n\t// Kind -1 and 2, and Mode meanings, remain unresolved. No social or\n\t// join-privacy equivalence is established.\n",
+  "gofmt_passed": true,
+  "source_or_codec_behavior_changed": false,
+  "tests": "No new Go/runtime required for comment-only correction. Existing092/093 codec/test execution pins remain historical; exact preimage is reconstructible.",
+  "frozen_source_IDs_and_names_values_held": true
+}

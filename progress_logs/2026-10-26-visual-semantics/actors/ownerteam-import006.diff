@@ -1,0 +1,55 @@
+--- closed005
++++ import-repair006
+@@ -2,6 +2,7 @@
+ """Actor-owned callbacks for ENV's reviewed ordinary terminal observer."""
+ import argparse
+ import json
++import os
+ from pathlib import Path
+ import signal
+ import subprocess
+@@ -17,6 +18,26 @@
+      '-e', 'RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log',
+      '-e', 'PYTHONPATH=/run/evidence/tools:/run/tools', CLIENT]
+ CONTROL = D + ['python3', '/run/tools/rpcs3ctl.py']
++
++
++def decode_owned_team(trace, receipt_path, output_dir):
++    """Run the real offline decoder with its reviewed capsule and common imports."""
++    tools = Path('/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/source/capture-filter001/decoder-tools')
++    common_tools = '/tmp/d1-visual-semantics-20261026/source/tools'
++    environment = os.environ.copy()
++    previous_path = environment.get('PYTHONPATH')
++    environment['PYTHONPATH'] = common_tools + (os.pathsep + previous_path if previous_path else '')
++    command = [sys.executable, str(Path(__file__).with_name('decode_moon_owned_team001.py')),
++        '--trace', str(trace), '--receipt', str(receipt_path), '--tools', str(tools),
++        '--elf', '/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf',
++        '--output', str(output_dir / 'fresh-owned-F12.json')]
++    started = time.time()
++    decoded = subprocess.run(command, capture_output=True, text=True, env=environment)
++    (output_dir / 'F12-decode-execution.json').write_text(json.dumps(dict(command=command,
++        PYTHONPATH=environment['PYTHONPATH'], start=started, end=time.time(),
++        returncode=decoded.returncode, stdout=decoded.stdout, stderr=decoded.stderr), indent=2) + '\n')
++    decoded.check_returncode()
++    return json.loads((output_dir / 'fresh-owned-F12.json').read_text())
+ 
+ 
+ def main():
+@@ -46,16 +67,7 @@
+                          json.loads(path.read_text()).get('status') == 'written'), None)
+     if receipt_path is None:
+         raise RuntimeError('fresh completed source row unavailable for F12 connection join')
+-    tools = Path('/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/source/capture-filter001/decoder-tools')
+-    command = [sys.executable, str(Path(__file__).with_name('decode_moon_owned_team001.py')),
+-        '--trace', str(args.trace), '--receipt', str(receipt_path), '--tools', str(tools),
+-        '--elf', '/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf',
+-        '--output', str(args.output / 'fresh-owned-F12.json')]
+-    decoded = subprocess.run(command, capture_output=True, text=True)
+-    (args.output / 'F12-decode-execution.json').write_text(json.dumps(dict(command=command,
+-        returncode=decoded.returncode, stdout=decoded.stdout, stderr=decoded.stderr), indent=2) + '\n')
+-    decoded.check_returncode()
+-    team = json.loads((args.output / 'fresh-owned-F12.json').read_text())
++    team = decode_owned_team(args.trace, receipt_path, args.output)
+     identity = dict(process=qualifier['process'], uuid='PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a',
+         character_key=team['character_key'], guardian=qualifier['guardian'], current=8, map=1,
+         entity=held['target']['entity_handle'], generation=held['target']['sensed_generation'],

@@ -1,0 +1,144 @@
+package bap
+
+// Private eligibility only: normal Malok arena admission and one authored boss.
+// No Husk, worshiper clear, mission completion or reward is earned here.
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+var malokPhaseSelection = installedStrikeActivities[335].Selection
+var malokPhaseActor = StorySensorKey{blightedChaliceShrine, 2, 6}
+var malokPhaseSquad = StorySensorKey{blightedChaliceShrine, 1, 5}
+
+func malokPhaseLifetimeMatches(life ActivityLifetimeState) bool {
+	want := blightedChaliceLifetime(6)
+	return life.Phase == want.Phase && life.PhaseIndex == want.PhaseIndex &&
+		life.PhaseHash == want.PhaseHash && life.MapBubble == want.MapBubble
+}
+
+func malokPhaseDefinition() activityDefinition {
+	definition := blightedChaliceDefinition(335, 36)
+	definition.Global.InitialInsertion = 72
+	definition.Global.InitialSpawnHash = 0x21b54d87
+	definition.Global.InitialLoad = InitialActivityLoadIdle
+	definition.Completes = false
+	definition.RewardItems = nil
+	definition.Checkpoints = nil
+	mission := *definition.Mission
+	mission.Startup = nil
+	mission.Schedule = nil
+	mission.CombatInput = false
+	mission.PrepareResults = false
+	mission.CompletionRewards = nil
+	ordinaryDefinition := mission.Definition
+	mission.Definition = func() game.Definition {
+		value := ordinaryDefinition()
+		commands := make([]game.CommandCapability, 0, len(value.Commands))
+		for _, command := range value.Commands {
+			switch command.Type {
+			case "activity.xp", "activity.stats", "activity.complete", "activity.results", "strike.quest.credit":
+				continue
+			}
+			commands = append(commands, command)
+		}
+		value.Commands = commands
+		return value
+	}
+	mission.Project = func(context.Context, *activityInstance, game.Command, map[string]any) error {
+		return nil
+	}
+	mission.InitializeScene = malokPhaseInitialize
+	ordinaryReconcile := mission.ReconcileScene
+	mission.ReconcileScene = func(ctx context.Context, activity *activityInstance, session *Session) error {
+		if ordinaryReconcile != nil {
+			if err := ordinaryReconcile(ctx, activity, session); err != nil {
+				return err
+			}
+		}
+		// Normal Ready/Started replaces the cold lifetime. Restore only the
+		// disclosed fixed eligibility through the ordinary queued projector.
+		session.mu.Lock()
+		core, wire := session.selectedCore, session.restorationWire()
+		if core == nil || core.Catalog != "blighted-chalice" || core.Selection != malokPhaseSelection ||
+			!visualProbeReady(session, core) || wire.current.Index != 72 || wire.current.Ordinal != 72 {
+			session.mu.Unlock()
+			return nil
+		}
+		life, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+		if ok && malokPhaseLifetimeMatches(life) {
+			session.mu.Unlock()
+			return nil
+		}
+		baseline := visualProbeBaseline{Session: session, Core: core, Activity: activity,
+			Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence,
+			Epoch: wire.sensorEpoch, Current: *wire.current}
+		commandID := fmt.Sprintf("malok-phase-eligibility/%s/%d", session.id, session.resourceJoinGeneration)
+		session.mu.Unlock()
+		return activity.projectStoryCommands(ctx, commandID, []storySensorCommand{{Role: 1,
+			Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: blightedChaliceLifetime(6),
+			PublicationGuard: visualProbePublicationGuard{Baseline: baseline}}})
+	}
+	definition.Mission = &mission
+	return definition
+}
+
+func init() {
+	// Reuse the normal installed descriptor metadata rather than inventing a
+	// launch selector or inheriting an older private registration.
+	definitions := map[DirectorSelection]activityDefinition{}
+	if err := registerInstalledStrike(definitions, 335, malokPhaseDefinition()); err != nil {
+		panic(err)
+	}
+	activityDefinitions[malokPhaseSelection] = definitions[malokPhaseSelection]
+}
+
+func malokPhaseInitialize(core *selectedAccountCore, scene packageSceneDefinition) error {
+	if core == nil || core.Role != SelectedAccountPrimaryStream || core.Catalog != "blighted-chalice" ||
+		scene.MapBubble != 9 || scene.StateIndex != 0 || scene.StateHash != "41a5545b" {
+		return fmt.Errorf("malok scalar fixture requires its exact primary arena scene")
+	}
+	annotations, commands, err := blightedChaliceDirectorInitial(scene)
+	if err != nil {
+		return err
+	}
+	for index := range commands {
+		if commands[index].Family == 16 && commands[index].Registry == storyCommonRegistry {
+			commands[index].State = blightedChaliceLifetime(6)
+		}
+	}
+	if err := core.initializeMissionScene(scene, annotations, commands); err != nil {
+		return err
+	}
+	// Unlike SABER, the ordinary Chalice scene initializer need not publish
+	// this fixed actor before its boss constructor runs. Use that constructor
+	// for absence as well as an unallocated baseline; never fabricate a core.
+	if existing, present := core.MissionAuthority[malokPhaseActor]; present {
+		actor, ok := existing.(ActorSensorState)
+		if !ok {
+			return fmt.Errorf("malok fixed actor has an unexpected authority type")
+		}
+		if actor.Generation != nil {
+			return nil
+		}
+	}
+	// This is the existing fixed-boss constructor only. Phase-change producers
+	// are limited to the retained argument. Miasma/reward policy is not exercised.
+	commands, err = blightedChaliceBossPopulation(false, true)
+	if err != nil {
+		return err
+	}
+	for _, command := range commands {
+		key, err := command.sensorKey(core.Catalog)
+		if err != nil {
+			return err
+		}
+		if _, _, err := core.applyMissionSensorCommand(key, command.State, command.Restart, core.MissionClock); err != nil {
+			return err
+		}
+	}
+	return nil
+}

@@ -1,0 +1,126 @@
+{
+  "steps": [
+    {
+      "label": "pad-clear",
+      "argv": [
+        "docker",
+        "exec",
+        "-w",
+        "/run",
+        "107541b61ac857dbbb3863e9e08d7b48bf95ed8cb0d7e1110c8cfa20dddf4610",
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "pad",
+        "clear",
+        "--all"
+      ],
+      "exit": 0,
+      "stdout": "ok\n",
+      "stderr": ""
+    },
+    {
+      "label": "x-keyup",
+      "argv": [
+        "docker",
+        "exec",
+        "107541b61ac857dbbb3863e9e08d7b48bf95ed8cb0d7e1110c8cfa20dddf4610",
+        "xdotool",
+        "keyup",
+        "Return",
+        "KP_Enter"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "native-stop",
+      "argv": [
+        "docker",
+        "exec",
+        "-w",
+        "/run",
+        "107541b61ac857dbbb3863e9e08d7b48bf95ed8cb0d7e1110c8cfa20dddf4610",
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "stop"
+      ],
+      "exit": 0,
+      "stdout": "stopped RPCS3 pids=[21]\n",
+      "stderr": ""
+    },
+    {
+      "label": "native-status",
+      "argv": [
+        "docker",
+        "exec",
+        "-w",
+        "/run",
+        "107541b61ac857dbbb3863e9e08d7b48bf95ed8cb0d7e1110c8cfa20dddf4610",
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "status"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"ipc_socket\": \"/tmp/runtime-root/rpcs3.sock\",\n  \"pine_error\": \"RPCS3 is not running.\",\n  \"processes\": [],\n  \"tracked_pid\": null\n}\n",
+      "stderr": ""
+    },
+    {
+      "label": "server-stop",
+      "argv": [
+        "docker",
+        "stop",
+        "-t",
+        "15",
+        "48eac3fcbc8a30eb535bd3e6ca011d37b550428d463b10b851df36244050ecdb"
+      ],
+      "exit": 0,
+      "stdout": "48eac3fcbc8a30eb535bd3e6ca011d37b550428d463b10b851df36244050ecdb\n",
+      "stderr": ""
+    },
+    {
+      "label": "client-stop",
+      "argv": [
+        "docker",
+        "stop",
+        "-t",
+        "15",
+        "107541b61ac857dbbb3863e9e08d7b48bf95ed8cb0d7e1110c8cfa20dddf4610"
+      ],
+      "exit": 0,
+      "stdout": "107541b61ac857dbbb3863e9e08d7b48bf95ed8cb0d7e1110c8cfa20dddf4610\n",
+      "stderr": ""
+    }
+  ],
+  "states": {
+    "client": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 137,
+      "Error": "",
+      "StartedAt": "2026-11-03T01:13:33.670436945Z",
+      "FinishedAt": "2026-11-03T01:26:30.354932245Z"
+    },
+    "server": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-03T01:13:33.538887477Z",
+      "FinishedAt": "2026-11-03T01:26:15.192538178Z"
+    }
+  },
+  "finished_unix": 1793669190.4984558,
+  "native_field_writes": 0,
+  "assists_used": false
+}

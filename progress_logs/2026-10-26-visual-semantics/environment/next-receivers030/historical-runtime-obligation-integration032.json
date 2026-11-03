@@ -1,0 +1,130 @@
+{
+  "id": "historical-runtime-obligation-owner-integration032",
+  "created_unix": 1793578414,
+  "root_review": "root-historical-runtime-obligation-links032",
+  "root_review_location": "inventory/root-scope-adjudications.jsonl:2590",
+  "root_review_raw_line_sha256": "33c9c88c5e355993147756e7d78182a7a99e29c2852a947358b35ef9b67ed2e6",
+  "files": [
+    {
+      "path": "actors/runtime-semantic-cases.json",
+      "changed_paths": [
+        "/cases/8/current_obligation_relation"
+      ],
+      "before_sha256": "794bfa80f092ef9f3f5c241725864c8badab890626911f91c0b0bc0d17fe4ec1",
+      "after_sha256": "a2b3cd0bc9c9b0bbc6a8de4ad4a263c3efa013ca7fc8be85e32c1fa1ab7da91d",
+      "case_count_unchanged": 51,
+      "original_cases": {
+        "8": {
+          "id": "actors::runtime.f2.body_cohort_half_unresolved",
+          "experiment_id": "actors.refinery.f2-body-cohort-001",
+          "result": "inconclusive_visual_claim_not_promoted",
+          "evidence": "f2-body-cohort-inconclusive-manifest.json",
+          "host_evidence_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001",
+          "source_ids": [],
+          "semantic_ids": [
+            "dynamic.actor.bodyVitality"
+          ],
+          "parent_scenario": "actor_vitality",
+          "claim": "Eight exact source-bound Shanks received the same Body-copy treatment from 1 to 0.5 and returned to 1, while the second kind-3 pool stayed at 1. Actual C06 field 8 changed to 7 and then 15 for every member. The centered visible red bar remained full in all three tapes.",
+          "limit": "No visible health-bar semantics are accepted. Raw writes bypass native dirty notification; no ordinary hit followed the treatment in this window. Individual nameplate identity remains unqualified, and these Shanks have no shield-kind pool.",
+          "image_paths": [
+            "probe/b6b-body-window002/A-full",
+            "probe/b6b-body-window002/B-half-tape",
+            "probe/b6b-body-window002/A-restored-tape"
+          ],
+          "wire_paths": [
+            "bundles/b6b-body-cohort001/original-c06.json",
+            "bundles/b6b-body-cohort001/original-s05.json"
+          ]
+        }
+      },
+      "deep_checks": {
+        "all_original_target_properties_unchanged": true,
+        "all_siblings_and_top_sections_unchanged": true,
+        "all_statuses_evidence_claims_and_IDs_unchanged": true,
+        "case_count_unchanged": true
+      }
+    },
+    {
+      "path": "equipment/runtime-semantic-cases.json",
+      "changed_paths": [
+        "/cases/13/current_obligation_relation",
+        "/cases/17/current_obligation_relation",
+        "/cases/58/current_obligation_relation",
+        "/cases/83/current_obligation_relation"
+      ],
+      "before_sha256": "ff1c8f3f4fe7682d18cd39562ddd0c72e148ebf30cbef9ced3d918a803f47025",
+      "after_sha256": "b374c5f0cef0bc5f680ddf81cf8a735194abfa237c8a26e7f4c3baae05b3f56b",
+      "case_count_unchanged": 84,
+      "original_cases": {
+        "13": {
+          "id": "equipment.native.item.dye_color.level2_attempt",
+          "source_ids": [
+            "sym_bea630da444096034d651957",
+            "sym_b7cfc9c4f0e2d5e82e6bb7e8"
+          ],
+          "result": "inconclusive_visibility_context",
+          "claim": "The same equipped Scoutmail receives one Color override at channel0, 567\u21923805\u2192567. Independent native world bodies change only that palette entry and return exactly. The current Character preview does not provide a clear distinct material response, including after a menu reopen.",
+          "limit": "Wire/data restoration is established; visual Color meaning is not yet qualified. Palette contrast and the preview consumer/cache context require qualification. No no-effect or naming-error conclusion. Channel was held fixed and remains untested.",
+          "experiment_id": "eq-item-dye-001",
+          "evidence": "eq-item-dye-001-result.json"
+        },
+        "17": {
+          "id": "equipment.native.item.dye_color.channel1_level20_attempt",
+          "source_ids": [
+            "sym_bea630da444096034d651957",
+            "sym_b7cfc9c4f0e2d5e82e6bb7e8"
+          ],
+          "result": "inconclusive_visibility_context",
+          "claim": "Same equipped Scoutmail at fixed level20 receives one Color override on held channel1,568\u21923806\u2192original default. Native world body changes only Color and returns exactly after the original absent row is restored. Character preview has no clear material response, including after reopen.",
+          "limit": "No visually qualified Color meaning or no-effect conclusion. The successful shader definition selection does not establish that this menu surface consumes per-instance world dye overrides. Channel was not manipulated.",
+          "experiment_id": "eq-item-dye-channel1-002",
+          "evidence": "eq-item-dye-channel1-002-result.json"
+        },
+        "58": {
+          "id": "equipment.native.item.dye_channel.roster",
+          "source_ids": [
+            "sym_641f471225a8d6e8d370a0e0"
+          ],
+          "claim": "The actual native roster card receives a unique Channel 0/1 permutation with fixed Colors/order/cardinality, then exactly restores. Clean A/B/A2 previews all retain the white upper chest plate; no clear visible Channel effect is observed.",
+          "result": "inconclusive_scoped_no_clear_visual_difference",
+          "root_review_status": "Independently reviewed scoped inconclusive; no visual promotion.",
+          "limit": "Only the fresh native roster consumer was measured. The normal DB resolver was not mutated; no unused-field, body-region, all-channel/palette, menu/peer/gameplay or API claim.",
+          "evidence": "eq-native-dye-channel-roster-002-result.json",
+          "experiment_id": "eq-native-dye-channel-roster-002",
+          "root_review": 153,
+          "root_review_evidence": "dye-channel-root-review002.json"
+        },
+        "83": {
+          "id": "equipment.native.item.dye_channel.db_routing_roster",
+          "canonical_case_id": "equipment::sym_641f471225a8d6e8d370a0e0",
+          "source_ids": [
+            "sym_641f471225a8d6e8d370a0e0"
+          ],
+          "owner_lane": "equipment",
+          "executor_lane": "equipment",
+          "result": "inconclusive_scoped_no_clear_visual_difference",
+          "claim": "Sole saved DB Channel0\u21921\u21920 with palette3805 held routes through the normal resolver and fully restores. All settled roster originals retain white upper chest/brown center; no reliable material-region reversal is qualified.",
+          "limit": "DB routing changes two emitted Color leaves; native channel indices stay0/1/2. No positive visual verification, isolated wire Channel effect, material application/cache cause, unused-field or retail interchangeability conclusion. Root139 Color and root243 DefaultDyes are preserved.",
+          "experiment_id": "eq-item-dye-channel-routing-003",
+          "root_review": 247,
+          "root_review_status": "inconclusive",
+          "root_decision": "needs-more-evidence",
+          "root_review_evidence": "item-dye-channel-root-inconclusive003.json",
+          "evidence": "item-dye-channel-root247-owner-link003.json"
+        }
+      },
+      "deep_checks": {
+        "all_original_target_properties_unchanged": true,
+        "all_siblings_and_top_sections_unchanged": true,
+        "all_statuses_evidence_claims_and_IDs_unchanged": true,
+        "case_count_unchanged": true
+      }
+    }
+  ],
+  "native_grades_changed": 0,
+  "new_experiments": 0,
+  "new_cases": 0,
+  "new_source_ID_coverage": 0,
+  "lease": "Both actor and equipment exact-row metadata leases confirmed; released after these writes."
+}

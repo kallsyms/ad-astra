@@ -1,0 +1,9 @@
+[100094f0] ( )    Depth: write: true
+
+·F 0:01:07.326666 {RSX [0x100094a8]} SIG: Thread terminated due to fatal error: Verification failed (object: 0x0)
+(in file /rpcs3/rpcs3/Emu/RSX/VK/../NV47/FW/draw_call.hpp:302[:4], in function 'const draw_range_t &rsx::draw_clause::get_range() const') (errno=11=Resource temporarily unavailable)
+·W 0:01:07.326882 {RSX [0x100094a8]} SYS: Emulation has been frozen! You can either use debugger tools to inspect current emulation state or terminate it.
+·E 0:01:07.327845 {cellAudio Thread} Cubeb: Pause() called uninitialized
+·E 0:01:07.337896 {cellAudio Thread} Cubeb: Pause() called uninitialized
+·! 0:01:07.338445 {rsx::thread} SIG: Thread time: 65.715074s (0.000000Gc); Faults: 0 [rsx:0, spu:0]; [soft:40118 hard:0]; Switches:[vol:6092 unvol:436]; Wait:[0.000s, spur:0]
+·W 0:01:07.338656 {CPU Thread Cleanup Logger} SYS: CPU Thread 'rsx::thread' terminated abnormally!

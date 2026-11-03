@@ -1,0 +1,492 @@
+{
+  "id": "P36-f5-argument-sensitive-pair357",
+  "created_unix": 1793556450.361221,
+  "status": "Source-qualified sensitive candidate pair; no live predicate/child/audio qualification or visual grade",
+  "owner_pointer": "presentation/inventory.json#/fields/224",
+  "source_id": "sym_0a50d131f4c28d5958a30621",
+  "symbol": "SequenceSensorState.Arguments",
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "current_source_pins": [
+    {
+      "path": "v2/internal/bap/sensor_commands.go",
+      "bytes": 4140,
+      "sha256": "e9965dc0f4515725853e63bf4873deab81c0e1aab6a5c92df217ea5c426959a6"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "bytes": 106916,
+      "sha256": "7459c54c3892f200d8acc1ecbdfd09efc9a20f7a58f66cec0f7f3b5244aa4896"
+    },
+    {
+      "path": "v2/internal/bap/content/dark-within_sensor_catalog.json",
+      "bytes": 1356949,
+      "sha256": "f64e33fb7790d322c76ff6c5bf0bd5b8ac90b34f696142de9b3e9425b30ac573"
+    }
+  ],
+  "prior_proof_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/sequence-authored-source-recipe002.json",
+      "bytes": 7800,
+      "sha256": "f4dd743c1279b94062ff71404eb3fbe125538301372f49c1f930ec9f305444ac"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/waypoint-sequence-current-consumer-source001.json",
+      "bytes": 19859,
+      "sha256": "bc6e40824368baeb620f8fcca401bd1830cf6f2257771e920dc612c03854690e"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/dark-within/music-cue1-verified.json.gz",
+      "bytes": 29643,
+      "sha256": "c8a0acc3b2672f5ede7da524346c33a14b9b39cb4a3b10c313f3c6989bb81d46"
+    }
+  ],
+  "extraction_receipts": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P36-extract356.json",
+      "bytes": 6821,
+      "sha256": "dae1ed68e2482b0561110101544ffe42b205220810faed00eb0b7b54f2f06d40"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P36-bank356.json",
+      "bytes": 1740,
+      "sha256": "e487164de162c3fec5b623058e207d5a3556952918dcf49ad5b4a9a3380a63aa"
+    }
+  ],
+  "inspector_pins": [
+    {
+      "path": "tools/package_trigger_volumes.py",
+      "bytes": 3150,
+      "sha256": "480ae187bbf1f2170a7c42a9108c373b4aeabf4046644c40b9a421fe3b1be69e"
+    },
+    {
+      "path": "tools/package_sensor_catalog.py",
+      "bytes": 23644,
+      "sha256": "e7bba90054d13fd0c709e7f08c58c6c5ffe7cb0d860918488bb69b8a9ec29e3b"
+    },
+    {
+      "path": "tools/package_component_graph.py",
+      "bytes": 11219,
+      "sha256": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963"
+    },
+    {
+      "path": "tools/package_event_graph.py",
+      "bytes": 8093,
+      "sha256": "ea796aab5aaeb0ae2c707b2af5c6fa454db52f282998e14dc6a63aea9e9aed8c"
+    }
+  ],
+  "source_bridge": [
+    "Current DarkWithin player-ready producer starts F5 seq_m_cue1 (8bd80dbe:5:14) with mask3; later earned policy updates use7/15 while retaining activation age. These are allowed-choice masks, not definition-hash identities or per-wave ordinals.",
+    "Registered config80cc3a8f has one authored slot a26a34dd; choices bit1/value4c66e1f7/F58:22 and bit2/value419c2c76/F58:23 are exact. Shared helper00c8ead4 admits newly requested bits after predicate resolution, retains them until incoming mask clears them, and chooses the highest retained bit. This native retention makes simple movement-only eligibility assumptions insufficient.",
+    "F58 predicates take00c8e708 family58 branch\u21920021785c resource+8 bits and test the current owned native-player ordinal. The two exact authored volumes are in80cc3a91, placed globally through80cc3a70. Their identity transforms and planar polygons overlap at the declared point; this is geometry, not a safe landing or actual loaded contact.",
+    "F5 resource80cc0303 contains child component80cc0304. Its definition80800610 at0x360 has one audio one-shot80801f00 at0x568, dispatch kind2, directly referencing audio descriptor80cc0305. The one-shot parameter array at+2c/+30 has one hash a26a34dd at raw0x5c0.",
+    "005f93f8 enumerates matching dispatch-kind2 events (not a conflation with an event-namespace ordinal), finds the authored name hash, and updates that event runtime parameter value. If its active audio handle exists it calls005f3ac4\u2192005f38a0\u2192005f6584, which passes group/value and object ID to00a3c730. The latter enqueues command type8 retaining those values. Inactive handle behavior differs and must be sampled before a live effect claim.",
+    "Current registered audio descriptor80cc0305 points to bank80cc0307. Its freshly verified8678B payload hash equals the prior independently verified bank. The matching Switch tree uses a26a34dd plus independent State556e3739. Under State2ca33bdb, bits1/2 select different leaf containers with disjoint referenced stream-ID sets; this is a structural sensitivity candidate, not actual audible playback or distinct-waveform proof."
+  ],
+  "authored_volumes": [
+    {
+      "name": "tv_m_cue1",
+      "key": "8bd80dbe:58:22",
+      "map_bubble": -1,
+      "offset": 3360,
+      "minimum": [
+        -642.2869262695312,
+        -602.7308349609375,
+        36.97349548339844
+      ],
+      "maximum": [
+        -537.89697265625,
+        -519.6870727539062,
+        73.97349548339844
+      ],
+      "vertices": [
+        [
+          -544.14990234375,
+          -520.2769775390625,
+          36.97349548339844
+        ],
+        [
+          -641.7529296875,
+          -519.6870727539062,
+          36.97349548339844
+        ],
+        [
+          -642.2869262695312,
+          -602.7308349609375,
+          36.97349548339844
+        ],
+        [
+          -538.2527465820312,
+          -602.0699462890625,
+          36.97349548339844
+        ],
+        [
+          -537.89697265625,
+          -560.946533203125,
+          36.97349548339844
+        ],
+        [
+          -542.5541381835938,
+          -560.90625,
+          36.97349548339844
+        ],
+        [
+          -542.2698974609375,
+          -526.2846069335938,
+          36.97349548339844
+        ],
+        [
+          -544.2021484375,
+          -526.27783203125,
+          36.97349548339844
+        ]
+      ],
+      "transform": {
+        "quaternion": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0
+      }
+    },
+    {
+      "name": "tv_m_cue1_alt",
+      "key": "8bd80dbe:58:23",
+      "map_bubble": -1,
+      "offset": 3600,
+      "minimum": [
+        -568.2090454101562,
+        -601.9172973632812,
+        21.45856475830078
+      ],
+      "maximum": [
+        -558.60986328125,
+        -571.9544677734375,
+        61.45856475830078
+      ],
+      "vertices": [
+        [
+          -568.2090454101562,
+          -601.9122924804688,
+          21.45856475830078
+        ],
+        [
+          -558.60986328125,
+          -601.9172973632812,
+          21.45856475830078
+        ],
+        [
+          -562.9915771484375,
+          -592.11962890625,
+          21.45856475830078
+        ],
+        [
+          -562.8660278320312,
+          -571.9544677734375,
+          21.45856475830078
+        ],
+        [
+          -568.1453857421875,
+          -571.9544677734375,
+          21.45856475830078
+        ]
+      ],
+      "transform": {
+        "quaternion": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": 1.0
+      }
+    }
+  ],
+  "overlap_candidate": {
+    "point": [
+      -565.0,
+      -580.0,
+      55.0
+    ],
+    "strict_polygon_and_height_inclusion": true,
+    "not_safe_landing_or_live_eligibility": true
+  },
+  "child_audio": {
+    "component": "80cc0304",
+    "definition_offset": 864,
+    "one_shot": {
+      "index": 0,
+      "offset": 1384,
+      "schema": "80801f00",
+      "name_hash": "811c9dc5",
+      "dispatch_kind": 2,
+      "delay_seconds": [
+        0.0,
+        0.0
+      ],
+      "duration_seconds": [
+        0.0,
+        0.0
+      ],
+      "unknown_04": "00000000",
+      "flags_08": "08000000",
+      "unknown_1d": "000000",
+      "audio_resource": "80cc0305",
+      "unknown_24": "00000000",
+      "unknown_28": "00000000",
+      "expression_index_count": 0,
+      "parameter_name_hashes_unresolved": [
+        "a26a34dd"
+      ],
+      "payload_unresolved": true
+    },
+    "parameter_count": 1,
+    "parameter_relative": 24,
+    "parameter_hash_offset": 1472,
+    "audio_descriptor": "80cc0305",
+    "bank": "80cc0307",
+    "bank_sha256": "83b9b2094c2af10145086ef5e63aafe941ee944d2bc43650aeb017221aec3c49"
+  },
+  "branches": [
+    {
+      "mask": 1,
+      "value_hash": "4c66e1f7",
+      "predicate": {
+        "key": "8bd80dbe",
+        "packed": "3a000016",
+        "family": 58,
+        "unknown_08": 0,
+        "index": 22
+      },
+      "tree": "21646c60",
+      "other_state": {
+        "group": "556e3739",
+        "value": "2ca33bdb"
+      },
+      "leaf": "043f9962",
+      "descendant_ids": [
+        "043f9962",
+        "125db4f6",
+        "13cc3936",
+        "144a6e98",
+        "2041eacf",
+        "22964024",
+        "23f9d581",
+        "28ca32d6",
+        "2c14d0a9",
+        "2cace7b2",
+        "3e4020c7"
+      ],
+      "referenced_stream_ids": [
+        "0718fa37",
+        "1725314a",
+        "22096d1e",
+        "2516c4cb"
+      ]
+    },
+    {
+      "mask": 2,
+      "value_hash": "419c2c76",
+      "predicate": {
+        "key": "8bd80dbe",
+        "packed": "3a000017",
+        "family": 58,
+        "unknown_08": 0,
+        "index": 23
+      },
+      "tree": "21646c60",
+      "other_state": {
+        "group": "556e3739",
+        "value": "2ca33bdb"
+      },
+      "leaf": "04493173",
+      "descendant_ids": [
+        "043a2e6c",
+        "04493173",
+        "0b15f449",
+        "10b75d60",
+        "172e8a7a",
+        "1e623d9b",
+        "1ea2b01b",
+        "227d9b59",
+        "2bcd084a",
+        "31fb90df",
+        "36c7e1d9",
+        "36e6d9d5",
+        "39feff48"
+      ],
+      "referenced_stream_ids": [
+        "0491bb50",
+        "08a84d75",
+        "10107674",
+        "107dc991",
+        "366f6009"
+      ]
+    }
+  ],
+  "metadata_correction_proposed": {
+    "owner_units_before": "up to3 definition hashes;2-bit count and32-bit elements",
+    "owner_units_proposed": "Up to3 uint32 allowed-choice masks;2-bit count and32-bit words. Each configured authored slot selects a retained eligible choice.",
+    "status": "No canonical/source edit. Existing units describe hashes, but the words are masks; selected authored name/value hashes are downstream results."
+  },
+  "native_spans": [
+    {
+      "label": "predicate family58 dispatch",
+      "start": "00c8e718",
+      "end_exclusive": "00c8e738",
+      "file_offset": 13100824,
+      "bytes": 32,
+      "sha256": "8d5cdadcc59915c9e9f2c240102f69eab581e61ef097705b35a6f1ac7ce1f1c3",
+      "raw_hex": "888300043be000007c8407742c8400052f0400202f8400212c04003a41820130"
+    },
+    {
+      "label": "F58 resource bitset/current native-player bit predicate",
+      "start": "00c8e864",
+      "end_exclusive": "00c8e8c0",
+      "file_offset": 13101156,
+      "bytes": 92,
+      "sha256": "64090951bf2cde5d6c3afe286711f16b0b2f6c5bca0405024fad180516cb32df",
+      "raw_hex": "4b588ff9607e0000306100784b4a82f9806100782c03ffff418201e83c8001a2546304fe3084d72080a4000c7c6329d68084000838a000017c641814786300208063004c7ca318307fc318382c030000418201b03be00001480001a8"
+    },
+    {
+      "label": "requested masks/retained eligibility/highest-bit selection",
+      "start": "00c8eb60",
+      "end_exclusive": "00c8ec44",
+      "file_offset": 13101920,
+      "bytes": 228,
+      "sha256": "58cf88716eceeb8672b0c4088dcb9f09eff640faf1eefbe5d4b140f1582b2b75",
+      "raw_hex": "811200047d03c8382c030000418200287c753814806300047c63c8382c0300004082006c7f23c8f87d031838907200044800005c7c753814806300047c63c8382c03000041820048331800307b180020630300004b4c73ad2c03000041820024630300004bfffb452c03000041820020807200047c63cb789072000448000010807200047c63cb789072000432d6000c33bd00014bffff3c3880002063c300004b43f399889400087c8407747c041800418200287fe42e7057e506fe987400085484103a7e2328307c8407b47cba202e7ca31b787c7a212e32f7000c32b5000432940008"
+    },
+    {
+      "label": "created child audio-event named parameter update",
+      "start": "005f93f8",
+      "end_exclusive": "005f9548",
+      "file_offset": 6198264,
+      "bytes": 336,
+      "sha256": "60aa98f7ca6a2c0a190e030d049cf06b3a4b6e29d6253682d6787b940f7d0e9e",
+      "raw_hex": "7c0802a64879f5f5f821fef1f801012060bc0000609b00008263001430a10078388000024bbfa4658281007c3a4000002c14ffff625e00004182010c3be0000133a100887e8507b463a30000626400004bbfb6dd63a3000082bb000063d4000082dc00004bbfb4bd6077000063a300004bbfb66960780000629a0000634600008338002c60dd00002c190000408100902c06000040820088807800307c7818147c63e81478630020806300407c03a8004082005c809700102c04ffff41820038807700187c7718147c63e81478630020806300287c03b0004182001c92a1007030a1007030c1007492c10074386000004bffa5dd8077001863e600007c7718147c63e8147863002092c30028335a000133bd00047c1ac8004180ff787e4333782c0300004182000863f4000062920000306100784bbfb6c98281007c2c14ffff4082ff0062430000382101104879f4fc"
+    },
+    {
+      "label": "event iterator delegates with kind selector",
+      "start": "001f3880",
+      "end_exclusive": "001f38c0",
+      "file_offset": 1980544,
+      "bytes": 64,
+      "sha256": "d8079f6f6fb111d6da3219c6a8dd94e353ea84efa5f5b64011dd9444cbbfbbe9",
+      "raw_hex": "7c0802a648ba51a1f821ff81f801009060bf00007c8507748083001463e300004800142d807f0004306300017c6300345463dffe686300013821008048ba51cc"
+    },
+    {
+      "label": "iterator compares actual event dispatch-kind byte",
+      "start": "001f4d74",
+      "end_exclusive": "001f4ddc",
+      "file_offset": 1985908,
+      "bytes": 104,
+      "sha256": "62052b501b3f9edc6d9b154b9036c71935519345210681a2547498532442965b",
+      "raw_hex": "812600c02c09000040810058808600c47ca707747cc6201478c4002080a400d4610b00002c0500004182000c7d662814316b00d47965002088a5001c7ca507747ca728102c0500004182001c314a00013084000430c600047c0a48004180ffc03940ffff91430004"
+    },
+    {
+      "label": "iterator obtains authored event definition",
+      "start": "001f4ad0",
+      "end_exclusive": "001f4b24",
+      "file_offset": 1985232,
+      "bytes": 84,
+      "sha256": "e3b2ee2d9c6370f3aaadfb5190555be4871e055f1fb7553d9cc3a1020edde588",
+      "raw_hex": "7c0802a648ba3f51f821ff81f8010090607f00004bffff51809f000080a300c45484103a7c63281438a000007c63201478640020808400d42c0400004182000c7ca3201430a500d478a300203821008048ba3f68"
+    },
+    {
+      "label": "group/value setter wrapper",
+      "start": "005f3ac4",
+      "end_exclusive": "005f3b0c",
+      "file_offset": 6175428,
+      "bytes": 72,
+      "sha256": "36f04e12a0aca33b6dcf32c454e62cd53a20d8c33e7fdc3ec36005bf0e70acab",
+      "raw_hex": "f821ff817c0802a6f80100902c04ffff4182002860a8000060c7000030a1007030c10074810800009101007080e7000090e100744bfffda9e80100907c0803a6382100804e800020"
+    },
+    {
+      "label": "active audio handle dispatch or zero-object fallback",
+      "start": "005f3a70",
+      "end_exclusive": "005f3ac4",
+      "file_offset": 6175344,
+      "bytes": 84,
+      "sha256": "4e32ab65520bc449dca8015e3a1dd5afd7b0d4ed8313fb7b018be3378161f754",
+      "raw_hex": "810800102c08ffff4182002860870000606600003081007430a1007890e100746103000090c1007848002aed4800002060860000606500003061007c3081008090c1007c90a1008048002bf9382100b0487a4fa8"
+    },
+    {
+      "label": "group/value/object ID sound-engine call",
+      "start": "005f6584",
+      "end_exclusive": "005f65c0",
+      "file_offset": 6186372,
+      "bytes": 60,
+      "sha256": "e8490b26722bf200f10e2aee1e10769b5e7c93910b6ae9e9a3e2289dcd2e97fc",
+      "raw_hex": "f821ff917c0802a6f801008060660000806400008085000060c50000484461913063ffff7c6300345463dffee80100807c0803a6382100704e800020"
+    },
+    {
+      "label": "sound-engine command8 enqueues group/value/object ID",
+      "start": "00a3c730",
+      "end_exclusive": "00a3c790",
+      "file_offset": 10667824,
+      "bytes": 96,
+      "sha256": "d4ab605abed3573e7cdfa2ce72fedda14b3b83dfefcb3fb87d158f390f895d63",
+      "raw_hex": "81228d2c7c0802a6f821ff31f80100e038000008fba100b883a90028b001007290a10078908100809061007c4b6b47456000000078650420388100707ba300204800435960000000e80100e0eba100b8786300207c0803a6382100d04e800020"
+    }
+  ],
+  "selected_asset_spans": [
+    {
+      "tag": "80cc3a8f",
+      "label": "slot/choices name hashes and exact F58 predicates",
+      "offset": 560,
+      "bytes": 80,
+      "sha256": "25d1657bbb957510125b484252b702764b8f35d74d21893804bda329a36a2980",
+      "raw_hex": "a26a34dd000000040000000880800184000000048080318000000000000000004c66e1f78bd80dbe3a000016419c2c768bd80dbe3a000017bed9fdf08bd80dbe3a000018bed9fdf18bd80dbe3a000019"
+    },
+    {
+      "tag": "80cc3a70",
+      "label": "global volume config reference",
+      "offset": 0,
+      "bytes": 48,
+      "sha256": "d128c6ed09546e175c4f56383207013f7efc981743f1b2ab23a3f3dc0e7bdf4b",
+      "raw_hex": "00000030811c9dc580cc3a9180cc3a910000003c80800937000000000000000000000000000000000000000000000000"
+    },
+    {
+      "tag": "80cc0304",
+      "label": "audio event/parameter count/hash",
+      "offset": 1384,
+      "bytes": 92,
+      "sha256": "985558b73b228c69597f10c2763b1b7402c8dd49f57fa104255d41721a6e785a",
+      "raw_hex": "811c9dc50000000008000000000000000000000000000000000000000200000080cc030500000000000000000000000100000018000000000000000000000000000000008080018400000001808000700000000000000000a26a34dd"
+    },
+    {
+      "tag": "80cc0305",
+      "label": "audio descriptor and bank tag",
+      "offset": 0,
+      "bytes": 40,
+      "sha256": "7b14d660faa28a0e40405b9de31cff67e7f943898ee08af53d4d930b7f76b8fa",
+      "raw_hex": "0000009c45d7e8f511181a570000000000000000000000000000000080cc030680cc030700000013"
+    }
+  ],
+  "runtime_prerequisites": [
+    "Ordinary source-correct DarkWithin admission with current owned player and live F5 controller/created child; exact fresh process/session/player/authority/source validation. No forced F58, child, dirty, model or Wwise state writes.",
+    "Reach a previously qualified safe floor naturally within both exact F58 contacts. The declared polygon point is not a memory-hop destination or a route recipe. Read both live volume bits and current native-player ordinal before any phase.",
+    "Require same active child audio-event handle and property a26a34dd at baseline. Capture readable context plus real game audio, and qualify an audible branch before B. State556e3739 and active music ownership remain independent; do not fabricate or force them.",
+    "Use existing guarded ordinary publisher for Arguments[0] only:1\u21922\u21921 with vector count1, Marker/StartTick/Source and all companions retained; pin full actual native/wire bodies. Restore the complete original authority under its same lifetime; no blind retry after uncertain output.",
+    "Authored cross-container rules can defer transitions. Select observation windows from those rules and actual emitted audio; do not infer a silent no-effect or instantaneous transition. Keep purposeful bounded ordinary input outside critical sampling intervals."
+  ],
+  "limits": [
+    "No new visual/audio grade, canonical edit, experiment, build or emulator action. Current field224 dynamicN and all prior F5/F11 scopes held.",
+    "Distinct media IDs are a candidate signal, not guaranteed waveform differences or playback. No actual active child, initialized volume bits, safe in-world overlap point or independent bank State has been sampled.",
+    "No all-content/value matrix, Source225 spatial result, Marker255 stop result or F11 inheritance. Argument count0 is not a proven clear/stop."
+  ],
+  "new_experiments": 0
+}

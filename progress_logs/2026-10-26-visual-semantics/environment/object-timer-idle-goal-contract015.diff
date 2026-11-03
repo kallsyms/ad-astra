@@ -1,0 +1,25 @@
+--- a/v2/internal/bap/visual_semantics_object_timer006.go
++++ b/v2/internal/bap/visual_semantics_object_timer006.go
+@@ -81,8 +81,10 @@
+ 	}
+ 	ready := *core
+ 	ready.MissionPublishing = false
++	// Goal describes a server-requested load, not the committed Current below.
++	// Ordinary Crota admission starts idle with an absent goal (index -1).
+ 	if !visualProbeReady(session, &ready) || core.Publication.loadPending() ||
+-		core.Load.GoalPhase != 0 || core.Load.Goal.Index != 32 {
++		core.Load.GoalPhase != 0 {
+ 		return errStoryPublicationScope
+ 	}
+ 	wire := session.restorationWire()
+@@ -306,7 +308,9 @@
+ 	ready.MissionPublishing = false
+ 	flags["ready_without_publishing"] = visualProbeReady(session, &ready)
+ 	flags["publication_load_pending"] = core.Publication.loadPending()
+-	flags["load_goal_matches"] = core.Load.GoalPhase == 0 && core.Load.Goal.Index == 32
++	flags["load_idle"] = core.Load.GoalPhase == 0
++	flags["load_goal_phase"] = core.Load.GoalPhase
++	flags["load_goal_reference"] = core.Load.Goal
+ 	wire := session.restorationWire()
+ 	flags["current_matches"] = wire.current != nil && wire.current.Index == 32 && wire.current.Ordinal == 32
+ 	flags["published"] = core.Published

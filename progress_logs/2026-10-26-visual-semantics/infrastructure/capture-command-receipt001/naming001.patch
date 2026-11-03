@@ -1,0 +1,94 @@
+--- a/v2/internal/bap/object_capture_sense.go
++++ b/v2/internal/bap/object_capture_sense.go
+@@ -5,11 +5,15 @@
+ // terminal. FractionCode is an optional four-bit quantized fraction, not an
+ // exact elapsed time and not a completion witness.
+ type ObjectCaptureSense struct {
+-	OwnerTeam          int8
+-	HoldReset          bool
+-	ResetRevision      int32
+-	OwnerResetRevision int32
+-	FractionCode       *uint8
++	OwnerTeam     int8
++	HoldReset     bool
++	ResetRevision int32
++	// AppliedCommandRevision echoes the accepted authority Unknown0C watermark.
++	// Native00397fa4 dispatches its callback only for a strictly newer command.
++	// The callback effect is unresolved; this is not the capture ResetRevision
++	// or proof that ownership or capture progress was reset.
++	AppliedCommandRevision int32 `json:"OwnerResetRevision"`
++	FractionCode           *uint8
+ }
+ 
+ type objectCaptureFraction struct {
+@@ -55,7 +59,7 @@
+ 		}
+ 		result = ObjectCaptureSense{
+ 			OwnerTeam: int8(value.Integers[0]), HoldReset: value.Bool,
+-			ResetRevision: value.Integers[1], OwnerResetRevision: value.Integers[2],
++			ResetRevision: value.Integers[1], AppliedCommandRevision: value.Integers[2],
+ 			FractionCode: value.Unknown0CQuantized,
+ 		}
+ 		found = true
+@@ -86,7 +90,7 @@
+ 		argument = value.Capture
+ 	}
+ 	if argument == nil || argument.ResetRevision != sense.ResetRevision ||
+-		argument.HoldReset != sense.HoldReset || argument.Unknown0C != sense.OwnerResetRevision {
++		argument.HoldReset != sense.HoldReset || argument.Unknown0C != sense.AppliedCommandRevision {
+ 		return ObjectCaptureSense{}, nil, false
+ 	}
+ 	return sense, argument, true
+--- a/v2/internal/bap/authored_strike_capture.go
++++ b/v2/internal/bap/authored_strike_capture.go
+@@ -117,7 +117,7 @@
+ 	}
+ 	data := map[string]any{
+ 		"revision": argument.Revision, "resetRevision": sense.ResetRevision,
+-		"holdReset": sense.HoldReset, "ownerResetRevision": sense.OwnerResetRevision,
++		"holdReset": sense.HoldReset, "ownerResetRevision": sense.AppliedCommandRevision,
+ 		"ownerTeam": sense.OwnerTeam, "playerTeam": team,
+ 	}
+ 	if sense.FractionCode != nil {
+--- a/v2/internal/bap/public_events_capture_test.go
++++ b/v2/internal/bap/public_events_capture_test.go
+@@ -44,13 +44,38 @@
+ 		if !present {
+ 			continue
+ 		}
+-		if found || sense.OwnerTeam != -2 || !sense.HoldReset || sense.ResetRevision != 1 || sense.OwnerResetRevision != 1 || sense.FractionCode == nil || *sense.FractionCode != 0 {
++		if found || sense.OwnerTeam != -2 || !sense.HoldReset || sense.ResetRevision != 1 || sense.AppliedCommandRevision != 1 || sense.FractionCode == nil || *sense.FractionCode != 0 {
+ 			t.Fatal("typed capture response changed independent native fields", sense)
+ 		}
+ 		found = true
+ 	}
+ 	if !found {
+ 		t.Fatal("hardware capture response absent")
++	}
++}
++
++func TestObjectCaptureSenseAppliedCommandRevisionLegacyJSON(t *testing.T) {
++	const legacy = `{"OwnerTeam":-2,"HoldReset":true,"ResetRevision":7,"OwnerResetRevision":13}`
++	var sense ObjectCaptureSense
++	if err := json.Unmarshal([]byte(legacy), &sense); err != nil {
++		t.Fatal(err)
++	}
++	if sense.ResetRevision != 7 || sense.AppliedCommandRevision != 13 {
++		t.Fatalf("legacy fields changed or were conflated: %+v", sense)
++	}
++	encoded, err := json.Marshal(sense)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var fields map[string]json.RawMessage
++	if err := json.Unmarshal(encoded, &fields); err != nil {
++		t.Fatal(err)
++	}
++	if string(fields["OwnerResetRevision"]) != "13" || string(fields["ResetRevision"]) != "7" {
++		t.Fatalf("legacy JSON keys changed: %s", encoded)
++	}
++	if _, present := fields["AppliedCommandRevision"]; present {
++		t.Fatalf("current Go name leaked into legacy JSON: %s", encoded)
+ 	}
+ }
+ 

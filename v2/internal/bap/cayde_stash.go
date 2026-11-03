@@ -46,7 +46,7 @@ func caydeStashDefinition() activityDefinition {
 		// boss spawn, after the bridge and ascent have already been earned.
 		Checkpoints: spec.checkpointPolicy(caydeStashSelection, map[string]checkpointEncounter{
 			"spire": {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 3,
-				SpawnPointName: 0xf2714b62}, Phases: []string{"boss"}},
+				SpawnGroupName: 0xf2714b62}, Phases: []string{"boss"}},
 		}, 4*time.Second, caydeStashLifetime),
 	}
 }
@@ -313,7 +313,7 @@ func caydeStashObjective(id string, state map[string]any) ([]storySensorCommand,
 			known = true
 			objectiveState.Phase = 3
 			life := caydeStashLifetime(objective.phase)
-			checkpointScenePolicy{Index: 8, SpawnPointName: caydeStashSpawnPoint(id, state)}.applySpawnOverride(&life)
+			checkpointScenePolicy{Index: 8, SpawnGroupName: caydeStashSpawnPoint(id, state)}.applySpawnOverride(&life)
 			commands = append(commands, storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: life})
 		}
 		commands = append(commands, storySensorCommand{Role: 1, Registry: caydeStashMission, Name: objective.name, Family: 32, State: objectiveState})

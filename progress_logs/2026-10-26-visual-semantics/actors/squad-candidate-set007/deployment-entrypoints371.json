@@ -1,0 +1,96 @@
+{
+  "id": "Candidate353-deployment-entrypoints371",
+  "status": "closed353 retained; actual host CLI and chained helper pre-I/O checks pass; no new runtime",
+  "problem": "Actual366 invoked the frozen caller without host tools PYTHONPATH. Its top-level offline_schema_record import failed before main. Outer unconditional cleanup then closed the healthy native; no field request existed.",
+  "correction": "launch_candidate368 sets one explicit host PYTHONPATH and cwd for both its exact eventual full command and its --help preflight. A preflight refusal exits before field execution and cleanup. Once actual field entry starts, there is no retry and owned standard cleanup remains.",
+  "exact_host": {
+    "command": [
+      "/usr/bin/python3",
+      "/dev/shm/d1-candidate353-252/observers/actors/squad-candidate-set007/call_candidate248.py",
+      "--root",
+      "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-candidate353",
+      "--proof",
+      "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-candidate353/evidence/proof011.json",
+      "--view",
+      "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-candidate353/evidence/A365-view-reviewed.json",
+      "--tools",
+      "/dev/shm/d1-candidate353-252/tools",
+      "--run-id",
+      "actual366"
+    ],
+    "cwd": "/dev/shm/d1-candidate353-252/observers/actors/squad-candidate-set007",
+    "pythonpath": "/dev/shm/d1-candidate353-252/tools:/dev/shm/d1-candidate353-252/observers/actors/squad-candidate-set007:/dev/shm/d1-candidate353-252/observers/actors/ai-objective-reference003",
+    "preflight": [
+      "/usr/bin/python3",
+      "/dev/shm/d1-candidate353-252/observers/actors/squad-candidate-set007/call_candidate248.py",
+      "--root",
+      "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-candidate353",
+      "--proof",
+      "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-candidate353/evidence/proof011.json",
+      "--view",
+      "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-candidate353/evidence/A365-view-reviewed.json",
+      "--tools",
+      "/dev/shm/d1-candidate353-252/tools",
+      "--run-id",
+      "actual366",
+      "--help"
+    ],
+    "returncode": 0
+  },
+  "checks": {
+    "guest_cli_commands": 11,
+    "anonymous_exact_script_syntax": 3,
+    "host_helpers_and_decoder": 4,
+    "actual_main_cli": 1,
+    "image": "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328"
+  },
+  "limits": [
+    "CPU guest substitutes an isolated no-network/no-GPU container for the stopped runtime CID; exact image, guest environment, helper code and mounted read-only code paths are retained. No profiles/game/PINE/display were mounted.",
+    "--help proves imports and argument-parser dispatch only, not native identity, geometry, application or field effect. Anonymous recorder/stop scripts were imported and syntax-compiled; no recorder/helper process was started. ffmpeg libx264 help was checked.",
+    "Before the next native boot, repeat this exact launcher/helper preflight against that deployment namespace. Fresh native/scope/model checks remain mandatory.",
+    "353 A365 directly shows Knight; no Wizard/Candidate publication or new field grade. Field62 stays inconclusive."
+  ],
+  "handoff": "Equipment owns3950 rows1/2 for Monitor; no automatic restart/reservation. It released all Candidate353 donor/RAM dependencies.",
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/launch_candidate368.py",
+      "sha256": "f8bd3bfda75c83a0330da02e28bc2cb9b2079fa1fb7433285cec63bdaae95275",
+      "bytes": 3572
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/preflight_chain369.py",
+      "sha256": "8d6bad960819d490e9d4e7ab49a64d29c089bc0cf2a2796a820376c81a2580a5",
+      "bytes": 5165
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/chain369.json",
+      "sha256": "92e5934de4fdc8b256d6f97e752e3fe04bbbfbbdd23ceb4b35fa7c4953a82017",
+      "bytes": 25391
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/host-chain370.json",
+      "sha256": "d4a06b87b2858a5d6d3b58d2540027c0b3ea90fbd152a4a5b54c34193aaa90a9",
+      "bytes": 4535
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/entrypoint368-1793672976267470325.json",
+      "sha256": "2dc89fb3d4c1d0bff8d05bc9982a4d1efa87a964b1b81e8bf17ec928b539c641",
+      "bytes": 2048
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/actual353/A365-view-reviewed.json",
+      "sha256": "f825ef3aa895d4e3bc0f60242501624d2e04ad239ddb16a37dee32c9c04dd45d",
+      "bytes": 46512
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/actual353/actual366-command.json",
+      "sha256": "fd876a90bc6cecdd4641d55fcc04007a0e7acd4cd0113b07d8662ace84283e29",
+      "bytes": 1146
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/actual353/closure367.json",
+      "sha256": "6b3ec65777a970270e5cd2c9296e8a7006cd001ddef892bf9c6d5ebc8b80305c",
+      "bytes": 2033
+    }
+  ]
+}

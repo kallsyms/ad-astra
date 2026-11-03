@@ -1,0 +1,100 @@
+{
+  "id": "infrastructure.resume_handoff363",
+  "created_utc": "2026-11-01T08:38:04.120557+00:00",
+  "accepted_checkpoint": 363,
+  "root_review_statuses": {
+    "verified-causal": 164,
+    "verified-observational": 167,
+    "inconclusive": 32
+  },
+  "effective_review_statuses": {
+    "verified-causal": 164,
+    "verified-observational": 166,
+    "inconclusive": 32
+  },
+  "priorities": "infrastructure/next-consumer-priorities-363.json",
+  "runtime_and_lease_authority": "../resume-handoff-current.json",
+  "new_reviewed_results": [
+    {
+      "root_review": 359,
+      "review_id": "root-stored-power-input001-627",
+      "status": "verified-observational",
+      "case_ids": [
+        "equipment::sym_740f0587d487b8f58b0bee47"
+      ],
+      "covered_source_ids": [
+        "sym_740f0587d487b8f58b0bee47"
+      ],
+      "effective": true,
+      "new_visual_experiments": 0,
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-363.jsonl#line359"
+    },
+    {
+      "root_review": 360,
+      "review_id": "root-stored-power-input001-662",
+      "status": "verified-observational",
+      "case_ids": [
+        "equipment::sym_b1c38c2dd86e0a85e2c7673f"
+      ],
+      "covered_source_ids": [
+        "sym_b1c38c2dd86e0a85e2c7673f"
+      ],
+      "effective": true,
+      "new_visual_experiments": 0,
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-363.jsonl#line360"
+    },
+    {
+      "root_review": 361,
+      "review_id": "root-provider-objective-child002-948",
+      "status": "verified-observational",
+      "case_ids": [
+        "equipment::sym_73ff66d30875a3ed246df13c"
+      ],
+      "covered_source_ids": [
+        "sym_73ff66d30875a3ed246df13c"
+      ],
+      "effective": true,
+      "new_visual_experiments": 0,
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-363.jsonl#line361"
+    },
+    {
+      "root_review": 362,
+      "review_id": "root-provider-objective-child002-949",
+      "status": "verified-observational",
+      "case_ids": [
+        "equipment::sym_c8eea2ac3ed0e27a27f54aca"
+      ],
+      "covered_source_ids": [
+        "sym_c8eea2ac3ed0e27a27f54aca"
+      ],
+      "effective": true,
+      "new_visual_experiments": 0,
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-363.jsonl#line362"
+    },
+    {
+      "root_review": 363,
+      "review_id": "root-squad-alert-contemporaneous007",
+      "status": "verified-observational",
+      "case_ids": [
+        "actors::go.bap.SquadSenseState.AlertState"
+      ],
+      "covered_source_ids": [
+        "sym_3a6b3e55d02600959aad1fd6"
+      ],
+      "effective": true,
+      "new_visual_experiments": 1,
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-363.jsonl#line363"
+    }
+  ],
+  "limits": [
+    "Fixed8599 Go declarations,338 scoped register IDs,3235 owner cases and pending planning rows are distinct units; no completion percentage is implied.",
+    "359 stored Item.PowerLevel and360 NativeStat.Value are exact observational current producer/input roles. Creation1/1/0 is retained and differs from historical1812/2/5; Light2/18 cochanges. No new current UI, tooltip, damage causality or global level/default curve is accepted.",
+    "360 canonical sourceb1c38 is distinct from181 causal source36ee15 and its existing native-field/runtime cases. Those older C scopes remain C; current producer O is not relabelled a causal alias.",
+    "361/362 qualify only provider ItemObjective.Hash948 and Progress949 through executed import/hashmapping/orderedroot6 joins to historical136. No new UI, earned progress, arbitrary objective domain, parent-wide or Complete950/ValueSelectors promotion.",
+    "363 AlertState141 is bounded observational contemporaneous native read/attack association. Native byte/high-bit distinctions, no isolated treatment and sampled proximity/context limits remain; no broad alert labels or causal aggression state.",
+    "ClearRewards053 is a source optional-vector publication hint, not a native Boolean/enum. Field55 and manualFalse/True cases167/168 retain not-run grades and source-binding classification. Actual equality/omission and originalP04 vector proof add no new visual acceptance.",
+    "Resource6 supplemental041/AST043 remain post-frozen association evidence, not added8599 IDs;067 validates exact050 production source only. Later private pairing/name work has no inherited Name160 visual grade.",
+    "Prior C recipient scopes and282 O forwarding remain additive;311 stays superseded with314Account/316OnlineID exact. Hair finalI, DyeI, indexedFeatureColor050, manualfraction052 canonicalN/reader limits and all other unknown/source-only boundaries remain.",
+    "No source census, case expansion, new GPU or GoCI was run by this refresh. Unreviewed Dye/Performance/Name160/missionStats results and runtime leases remain solely in the root handoff."
+  ]
+}

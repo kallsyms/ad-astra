@@ -1,0 +1,113 @@
+{
+  "proposal_id": "infra-director-selection-subtype4-reuse-001",
+  "created_utc": "2026-10-27T17:24:22.686751+00:00",
+  "proposal_kind": "narrow-existing-root-review-coverage-association",
+  "existing_root_review_id": "root-director-activity-types001",
+  "existing_review_ordinal": 156,
+  "canonical_case_id": "presentation::DirectorActivitySubtype=4",
+  "covered_source_ids": [
+    "sym_f56b3484cbfa89629f46eb63"
+  ],
+  "frozen_symbol": ".DirectorActivitySubtypeDirectorSelection",
+  "frozen_location": {
+    "file": "v2/internal/bap/packets.go",
+    "line": 760,
+    "column": 2,
+    "end_line": 760
+  },
+  "source_path": "v2/internal/bap/packets.go",
+  "current_source_sha256": "8862ba85bce35b2413137216187e34e1e237f9424841b9d8ef5ab03cedb2f2a5",
+  "proposed_status": "verified-observational",
+  "scope": "Reuse only the already independently decoded native C2a subtype4 selection operation and matching C2b acknowledgement in Root156 seven exact category/activity pairs. This associates the named operation DirectorSelection with its observed request/ack/card-or-film contexts; not an isolated opcode mutation or proof of all Director branches.",
+  "proof": [
+    "ParseDirectorActivityRequest reads outer protobuf field2 into DirectorActivityRequest.Subtype; named DirectorActivitySubtypeDirectorSelection equals4.",
+    "handleDirector subtype4 validates nested field11 selection, applies supported admission, and BuildDirectorSelectionStatus returns its typed policy status.",
+    "Root156 independently decoded subtype4 for all seven exact original requests, joined corresponding replies on connection/context and viewed same-run cards/film frames."
+  ],
+  "source_evidence": [
+    "v2/internal/bap/packets.go:749-817,947-962",
+    "v2/internal/bap/server.go:1780-1847",
+    "v2/internal/bap/director_policy.go:56-66"
+  ],
+  "existing_original_witness_index": [
+    {
+      "name": "Story",
+      "native": {
+        "frame": 184,
+        "connection": 0,
+        "activity_hash": 3120351939,
+        "activity_type": 1686739444
+      }
+    },
+    {
+      "name": "Social",
+      "native": {
+        "frame": 142,
+        "connection": 0,
+        "activity_hash": 3743955707,
+        "activity_type": 1589650888
+      }
+    },
+    {
+      "name": "Strike",
+      "native": {
+        "frame": 130,
+        "connection": 0,
+        "activity_hash": 34327100,
+        "activity_type": 4110605575
+      }
+    },
+    {
+      "name": "Cinematic",
+      "native": {
+        "frame": 177,
+        "connection": 0,
+        "activity_hash": 1856964953,
+        "activity_type": 1299744814
+      }
+    },
+    {
+      "name": "HangarCinematic",
+      "native": {
+        "frame": 387,
+        "connection": 0,
+        "activity_hash": 252347595,
+        "activity_type": 2201105581
+      }
+    },
+    {
+      "name": "Patrol",
+      "native": {
+        "frame": 190,
+        "connection": 0,
+        "activity_hash": 1234230734,
+        "activity_type": 3497767639
+      }
+    },
+    {
+      "name": "MoonRaid",
+      "native": {
+        "frame": 216,
+        "connection": 0,
+        "activity_hash": 1836893116,
+        "activity_type": 837773392
+      }
+    }
+  ],
+  "root_independent_receipt": {
+    "path": "environment/director-type-root-independent-review001.json",
+    "sha256": "e36c63b43b7919df1f5d804c1388aa0d21b79fdb3f89a913597dc57aca44dc8d"
+  },
+  "original_artifact_map": {
+    "path": "environment/director-type-evidence-map-001.json",
+    "sha256": "a2d5e66db1f5c1770a107b3171b10d6148ca55c6773cdc2f9a22bc3a8759ece3"
+  },
+  "limits": [
+    "No new runtime, fixture, case, field, independent trial count or automatic status edit. Proposed root156 coverage amendment only.",
+    "No coverage for other three Director subtype enum constants, setup phases/identity-state/handle, search timeout, transaction-token meaning, candidate score or peer-name UI.",
+    "Five current-audit and two historical cinematic contexts remain distinguished; no all-content or category-only causality.",
+    "Playlist/Nightfall still lack accepted native category witnesses."
+  ],
+  "dynamic_status_change": false,
+  "review_status": "proposed-for-root-review"
+}

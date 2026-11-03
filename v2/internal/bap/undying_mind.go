@@ -386,7 +386,7 @@ func (p undyingMindPolicy) objectiveState(name string, snapshot map[string]any) 
 	if name == "upper" && snapshot["scene"] == "lower" && snapshot["lowerCleared"] == true && snapshot["upperCleared"] != true {
 		// The original guide keeps this restriction until the later Oculator
 		// terminal. Native00c08078's map getter feeds restriction/last-standing;
-		// spawn selection uses the separate SpawnOverrideSlice/SpawnPointName.
+		// spawn selection uses the separate SpawnOverrideSlice/SpawnGroupName.
 		// Keep the owned lower map while the upper objective is already shown.
 		// Actual upper arrival publishes its own map25 lifetime normally.
 		lifetime.MapBubble = 13

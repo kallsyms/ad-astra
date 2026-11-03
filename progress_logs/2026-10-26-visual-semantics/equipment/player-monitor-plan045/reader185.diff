@@ -1,0 +1,120 @@
+--- progress_logs/2026-10-26-visual-semantics/equipment/player-monitor-plan045/read_monitor046.py
++++ progress_logs/2026-10-26-visual-semantics/equipment/player-monitor-plan045/read_monitor185.py
+@@ -186,7 +186,7 @@
+         self.headers = elf64_program_headers(self.raw)
+ 
+     def verify_critical(self, read):
+-        proof = json.loads(Path(__file__).with_name("native-source046.json").read_text())
++        proof = json.loads(Path(__file__).with_name("native-source185.json").read_text())
+         for span in proof["critical_windows"]:
+             address = int(span["start"], 16)
+             expected = list(struct.unpack(">" + "I" * (span["bytes"] // 4),
+@@ -325,11 +325,10 @@
+         row = pointer(pool + index * stride, stride)
+         owner = read.word(row + 0x54)
+         opaque = read.values([("read64", row + 0x30)])[0]
+-        bit44, bit4c = read.word(row + 0x44), read.word(row + 0x4C)
++        bit44 = read.word(row + 0x44)
++        source_word4c = read.word(row + 0x4C)
+         if owner != INVALID or opaque != 0:
+             require(0 <= bit44 < 32, "native player Filter bit outside supported domain")
+-        if owner != INVALID:
+-            require(0 <= bit4c < 32, "native player Source bit outside supported domain")
+         character = read.values([("read64", row + 0x18)])[0]
+         if owner != INVALID:
+             entity(read, owner)
+@@ -337,7 +336,7 @@
+         rows.append(dict(index=index, row=row, guardian=owner, character=character,
+                          opaque_nonzero=opaque != 0,
+                          opaque_hash=hashlib.sha256(struct.pack(">Q", opaque)).hexdigest(),
+-                         bit44=bit44, bit4c=bit4c))
++                         bit44=bit44, source_word4c=source_word4c))
+     own = [item for item in rows if item["character"] == own_character]
+     other = [item for item in rows if item["character"] == other_character]
+     identity_require(len(own) == len(other) == 1, "two exact active CharacterKeys are required")
+@@ -394,7 +393,7 @@
+ 
+ 
+ def simple_context_getter(read, image, diagnostic):
+-    """Only the actual213e58 virtual getter; match image before modeling loads."""
++    """Only source-pinned pure getters; match image before modeling loads."""
+     service = pointer(read.word(0x01897C80))
+     vtable = pointer(read.word(service))
+     opd = read.word(vtable + 0x1C)
+@@ -413,6 +412,16 @@
+     elif first >> 16 == 0x3C60 and third == 0x4E800020 and second >> 16 in (0x3063, 0x3863, 0x8063):
+         address = (((first & 0xFFFF) << 16) + signed(second & 0xFFFF, 16)) & INVALID
+         result = read.word(pointer(address)) if second >> 16 == 0x8063 else address
++    elif code == 0x0057C174 and code_words == [0x3C6001AD, 0x3063C25C, 0x80630004]:
++        # Actual213e58 ->15616c virtual+1c; canonical and signed81d agree.
++        # lis/addic form the global base, then lwz+4 returns the context table.
++        fourth = read.word(code + 12)
++        require(fourth == 0x4E800020 and [fourth] == image.words(code + 12, 1),
++                "exact four-instruction context getter return differs")
++        code_words.append(fourth)
++        address = (((first & 0xFFFF) << 16) + signed(second & 0xFFFF, 16)
++                   + signed(third & 0xFFFF, 16)) & INVALID
++        result = read.word(pointer(address))
+     else:
+         raise Refused("actual context getter is outside supported exact-image forms")
+     diagnostic["source_context_getter"] = dict(service=service, vtable=vtable,
+@@ -576,6 +585,14 @@
+     return result
+ 
+ 
++def slw_one(operand):
++    """Exact32-bit PPC slw with left operand1; not a sourceword ordinal."""
++    require(isinstance(operand, int) and 0 <= operand <= INVALID,
++            "Source slw operand is not a32-bit word")
++    shift6 = operand & 63
++    return (1 << shift6) if shift6 < 32 else 0
++
++
+ def source_mask(read, roots, players, diagnostic):
+     by_owner = {row["guardian"]: row for row in players["rows"]
+                 if row["guardian"] != INVALID}
+@@ -600,18 +617,21 @@
+         matching = [index for index, handle in enumerate(players["mapping_handles"])
+                     if handle == owner]
+         require(len(matching) <= 1, "Source owner mapping is ambiguous")
+-        source_bit = None
++        source_word = None
+         if matching:
+             row_address = pointer(players["pool"] + matching[0] * players["stride"],
+                                   players["stride"])
+-            source_bit = read.word(row_address + 0x4C)
+-            require(0 <= source_bit < 32, "Source player bit outside supported domain")
+-        mask = (1 << source_bit) if source_bit is not None else 0
++            source_word = read.word(row_address + 0x4C)
++        #00158470 loads the complete word;00158474 uses PPC slw. High26 bits
++        #do not invalidate that operation. Bit5 of its low6 yields zero.
++        mask = slw_one(source_word) if source_word is not None else 0
+         mask |= convert(link34, stack + [owner])
+         mask |= convert(link30, stack + [owner])
+         observed[owner] = dict(entity=owner, address=row, link30=link30,
+                                link34=link34, active_player=player is not None,
+-                               source_bit=source_bit, mask=mask)
++                               source_word4c=source_word,
++                               source_shift6=(source_word & 63) if source_word is not None else None,
++                               mask=mask)
+         return mask
+ 
+     contributions = [convert(players[label]["guardian"], [])
+@@ -661,7 +681,7 @@
+         players = player_rows(read, characters[0], characters[1], before["guardian"])
+         diagnostic["players"] = players
+         anchor(sticky, "players", [{key: players[label][key] for key in
+-               ("index", "guardian", "character", "bit44", "bit4c")}
++               ("index", "guardian", "character", "bit44", "source_word4c")}
+                for label in ("own", "other")], diagnostic)
+         masks = effective_mask(read, namespace, players)
+         diagnostic["effective_mask"] = masks
+@@ -751,7 +771,7 @@
+     require(not args.output.exists() and args.output.parent.is_dir(),
+             "new output path in an existing owned directory is required")
+     reader_sha256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+-    proof_sha256 = hashlib.sha256(Path(__file__).with_name("native-source046.json").read_bytes()).hexdigest()
++    proof_sha256 = hashlib.sha256(Path(__file__).with_name("native-source185.json").read_bytes()).hexdigest()
+     sticky = {}
+     try:
+         if args.expect is not None:

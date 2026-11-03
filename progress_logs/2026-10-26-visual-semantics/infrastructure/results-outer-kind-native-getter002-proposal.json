@@ -1,0 +1,150 @@
+{
+  "id": "results-outer-kind-native-getter002-proposal",
+  "status": "root_review_requested_existing_visible_witness_reuse_only",
+  "source_id": "sym_3a3f61e27aba836c92f52945",
+  "case_id": "presentation::missionRewardItem.Kind",
+  "owner_pointer": "presentation/inventory.json#/fields/65",
+  "pristine_elf_sha256_existing_pin": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "prior_cache_bridge": {
+    "path": "infrastructure/results-outer-kind-display-cache-source001.json",
+    "sha256": "c49ff72ca721567dadfc5783f7465bf76a116a1f42fd075b90def1b45831a250"
+  },
+  "binding": {
+    "authority_to_display": "003a3b04 copies the complete schema808019a8 payload from the qualified player reward row into displayModel+player*3f0+130; outerKind is at the resulting full row+1dc.",
+    "display_to_CUI_cache": "007fe9bc obtains the same Results local player model via003931dc. It clones player rows atstride3f0 into receiver+348;007fea44/4c set destinationbase+350 and sourcebase+8. Each reward payload is copied and007fee18/20 explicitly copies its trailing16bit Kind at relative+1d4. No read of inner State.RawKind supplies this assignment.",
+    "selected_reward": "007ff73c..58 chooses cached player index*3f0 and setsr27=receiver+index*3f0+350. At007ff9f8 r30=r27. Reward loop addsb0 per row at007ffaec.",
+    "outer_kind_consumer": "007ffa28 loads lhz(r30+1d4) into stack+bc, sign-extends it at007ffa68, passes it asr4 to0085a5c4 at007ffa74 with type2. The same value is passed asr4 to007fe600 at007ffa90; that helper retains it inr29 and uses it as an installed item-table index, then passes it asr3 to008238a4 at007fe768.",
+    "item_presentation_data": "0085a5c4 passes signedKind to00859228, whose cache lookup compares it to entry+10 (008592bc/f4); new cache entries store the requested kind at+10 (008595fc/600). The resulting cached data object is retained by the CUI item-presentation context constructor007d9890 via inputr7 at+58/+5c.",
+    "independent_typed_resolver": "The source-type4 branch008215a4 obtains003931dc, requires an existing matching character key at localrow+58 and an in-range reward index, computesr28=localrow+rewardIndex*b0, and exports outerKind atfullrow+1dc tooutput+0 (00821724/28) separately fromQuantity at+1d8 tooutput+10 (0082172c/30)."
+  },
+  "eligibility": [
+    "Retained Quantity trial has actual rendered Weapon Parts tiles; no claim the currently staged synthetic Team fixture passes these gates.",
+    "The CUI reward branch requires receiver+4890 nonzero, nonnull investment item services and a positive bounded reward count (clamped4). These are inspected source gates, not sampled live addresses.",
+    "003a3b04 first requires actual player lookup1361f4 and1581e0 to succeed, as independently pinned by presentation/P15-player-team-UI-eligibility-source001.json. The retained Quantity tiles qualify their historical context only."
+  ],
+  "retained_witness": {
+    "root_review": 183,
+    "source_proof": "equipment/re-results-quantity-001/source-review001.json",
+    "native_proof": "equipment/re-results-quantity-001/native-original-quantity-review001.json",
+    "root_independent_review": "equipment/results-quantity-root-independent-review001.json",
+    "observed": "Actual owned Weapon Parts tile with outer Quantity2/3/2; exact source/wire outerKind held34372/0x8644 while complete embeddedState also remains held.",
+    "encoded_domain_limit": "The Go/wire Kind is the raw biased16 value0x8644. Native schema field+ac has bias0x8000, so the ordinary decoded signed item-definition index is0x0644 (1604). No direct native memory sample is invented."
+  },
+  "proposed_acceptance": "Bounded observational role: this outer Kind is the separately retained item-definition selector supplied to the Results reward-item presentation context for the observed Weapon Parts tile. Existing183 visual witness plus the exact native consumer, not an isolated Kind treatment or an assertion that embeddedState.RawKind is ignored.",
+  "naming_recommendation": "A concise source comment may identify Kind as the outer raw BAP item-definition selector, separately encoded from State.RawKind. No rename or global behavior change is enacted by this proposal.",
+  "limits": [
+    "No new visual experiment, causalKind contrast, all-item/catalog coverage or reward earning/delivery assertion.",
+    "No blanket equivalence between outerKind and embeddedState.RawKind; production validates equality but these are distinct native fields and consumers.",
+    "Static data flow is not a sampled call/register trace or live receiver identity.",
+    "Final screen layout, localized label and icon pixels are the existing scoped tile observations; no new icon/name getter or arbitrary reward policy acceptance."
+  ],
+  "raw_native_spans": [
+    {
+      "role": "Actual Results display-model input",
+      "address": "007fe9bc",
+      "bytes": 156,
+      "raw_hex": "4bb94821607f00003ac000022c1f0000418206a8807f000062ba000063f90000629e00009075034880790008907a0350e8790010f87a0358e8790018f87a0360887900208899002188b9002288d90023987a0368989a036998ba036a98da036b887900248899002588b9002688d90027987a036c989a036d98ba036e98da036f3a600008e8790028331a0350e899003032f90008e8b90038629d0000",
+      "sha256": "c18977033a78c45768df57c5d93ebe40babfe480eda935cf867fb30f2b5cfd4a"
+    },
+    {
+      "role": "Reward copy into CUI cache",
+      "address": "007fec60",
+      "bytes": 40,
+      "raw_hex": "80790128907a0470e8d70128307801303398012838a0000933770128f8d80128309701304819f6fd",
+      "sha256": "f25d5923a073a9251518bf305d8d86df016b8c3c679ac0840e53695e5dc0e3a4"
+    },
+    {
+      "role": "Exact trailingKind copied separately",
+      "address": "007fedf0",
+      "bytes": 88,
+      "raw_hex": "7e6903a6807b0088337b0004907c0088339c00044200fff0807701d033bd0001907801d0281d0004a07701d432f700b0b07801d4331800b04180fe40c03903f033de0001d03a0738281e0010333903f0335a03f04180fba0",
+      "sha256": "13da33ebaea5fbd77d05be8a7f66111ec94875b36134ff62aec8920fbbf87960"
+    },
+    {
+      "role": "Selected cached player/reward base",
+      "address": "007ff73c",
+      "bytes": 48,
+      "raw_hex": "7a6326e42c11000020830000786336647f0418147f15c014337803507b7b002041800540807547ec7c11180040800534",
+      "sha256": "9ceff9288df1a676069a14bc630d83052e3148a69936acbe7e265959bfeb9924"
+    },
+    {
+      "role": "Reward visibility/count eligibility",
+      "address": "007ff9a4",
+      "bytes": 112,
+      "raw_hex": "887548902c0300004182014c80611de82c9200002c0300004c423382418201387b03002062890000830304702c18000440810008392000013ae000042c9800002c0900004182000c62f800004800000840850104637e0000629f0000333e00503355489c337550a03395571c7e3d0774",
+      "sha256": "dfccb817843ac663284edb9bb451bf09f7ba9e435ea743f1b91d36f02010918d"
+    },
+    {
+      "role": "OuterKind read and item data cache request",
+      "address": "007ffa24",
+      "bytes": 180,
+      "raw_hex": "63230000a09e01d493e100b0b08100bc4b82c12de883000061c30000f88100a09ae100c74bfc11192c030000e9c11e0841820094a08100bc92811d6030611d6092811d647c84073438a0000238c000004805ab51a08100bc6243000038a00001636700007c840734634600004bffeb7180611d3078643e24786526e4306300017c8520107c84801490611d30788300202c030000418200208895455830a1009030e11d6063a60000638800007c8407744bfd9dbd",
+      "sha256": "4c1743ca6ae6fc32725c69101a7263da268cfe776171df996672863b5ec16056"
+    },
+    {
+      "role": "Item data cache helper",
+      "address": "0085a5c4",
+      "bytes": 308,
+      "raw_hex": "7c0802a64853e451f821ff61f80100b060c7000060a600007c850734607e00003be000012c05ffff4082002438800000807e00042c030000909e0000909e0004418200e8484c37f9480000e0809e00002c04000041820018a06400107c6307347c6518102c030000418200c03c6001b63ba0000063bc0000886364e42c030000418200543c6001b530635af830830003306100705484003a4bffebcd83a10074838100702c1d000041820018809d000463a3000030840001909d0004484c37812c1d000041820010807d000430630001907d0004807e0004939e000093be00042c03000041820008484c37552c1d00004182000c63a30000484c3745807e00003880ffff2c030000418200083880000060830000388000002c03ffff4182000863e40000609f000063e30000382100a04853e374",
+      "sha256": "b282738047bb9e8dab47dc0e2f25141a7e4946202a6ea5e0b3f2d761f4bee102"
+    },
+    {
+      "role": "Cache identity keyed by signed item kind",
+      "address": "00859228",
+      "bytes": 228,
+      "raw_hex": "7c0802a64853f7e1f821ff31f80100e0607b0000386000007ca8073460f900002c08ffff907b0000609a0000907b0004418205703d4000003fc00000614ae40863dee40c7ffaf0147c7a502e63ec0000546b103a2c8301007d7a58147d2bf014613d0000912100707c0ce8004182004c7c7fe8107c6316707c6301947c630e707c630194786317647f9f18147b9c0020807c0000a06300107c6307347c0340004080000c33fc000448000008639d00007c1fe8004082ffbc7c1f480093e10074418200247be3002080630000a06300107c6307347c0818004180000c33e1007448000008",
+      "sha256": "82da29bc0fc36511a4ad5cef59cdd0884e0ab16f7061b1ad278f65443b5a0cf1"
+    },
+    {
+      "role": "Item kind stored on cache entry",
+      "address": "008595c8",
+      "bytes": 60,
+      "raw_hex": "38600000308b0004906b0000908b0004908b000888610084986b000c88610085986b000d88610086986b000e88610087986b000fa0610088b06b0010",
+      "sha256": "aea511fe9e2e1464f87a7d05e5ff1e9dfa7b4e67ab995925010832e0dd6a3505"
+    },
+    {
+      "role": "Item presentation detail helper input",
+      "address": "007fe600",
+      "bytes": 104,
+      "raw_hex": "7c0802a64859a409f821fc91f801038060be000060fc000057c5063e60df00007c9d07342c050001408200a87c9de81480a300207c9d20147c6328147c8420147c63201478630020a08300307c840734306400012c03000041820078807c02002c0300404182006c",
+      "sha256": "6161ceeef439df553979f8d6e48ad20d5bcc6c657a664acaa6a3e3671306bd7a"
+    },
+    {
+      "role": "Same kind passed to item presentation details resolver",
+      "address": "007fe710",
+      "bytes": 92,
+      "raw_hex": "3061013880a103347fc407743383ffff93610080306100b49361008481010130579c003a33c3ffff54a5103a57de003a5508103a7cdc28147d3e401430e100803141008478c6002063a300006385000063c80000792900204802513d",
+      "sha256": "82a21fe3d1f594101a265dfecf4c4784d945214457673a6988bac0b9361a3b20"
+    },
+    {
+      "role": "Returned item presentation context constructor",
+      "address": "007d9890",
+      "bytes": 188,
+      "raw_hex": "7c0802a6485bf191f821ffc1f80100503d20013f39400001312954b891230000988300043d20811ce8850000e9650008e985001061299dc5ebe50018f8830008f963001038800000f9830018fbe30020e96500203980ffffebe50028e8a50030f9630028fbe30030f8a3003898c30040912300489103004c99430054918300449883005580a700009183005090a3005880a7000490a3005c2c0500004182001080c5000430c6000190c5000490830060908300649883006838210040",
+      "sha256": "c4eb36fbbded833a0d0295d4d9639869069fc56973ea51ac719553a455e5626d"
+    },
+    {
+      "role": "Independent Results-source resolver guard and address",
+      "address": "008215a4",
+      "bytes": 132,
+      "raw_hex": "2c050004408203484bb71c312c030000418206ec8303000063f700002c180000408106dc60760000307600584b80a591e8630000e89400107c232000408202fc80760128829400207c9418002c1400004c402342418206a87c74a0147a843e247c7418142c130000786326e47c6418147f96181432dc01307b9c00207ad6002041820110",
+      "sha256": "2125bab2c946582e281994f0e707e7c4a422d299e13e30505aaaa4ba364a3db2"
+    },
+    {
+      "role": "Independent outerKind and Quantity export",
+      "address": "00821714",
+      "bytes": 32,
+      "raw_hex": "6263000063c4000038a000204817cc61a07c01dcb0730000807c01d890730010",
+      "sha256": "a9b96df5b3cae907853f1520581f9e4d22c1fead54d10d7ce70c784302cc5e39"
+    },
+    {
+      "role": "Ordinary memcpy core",
+      "address": "0099e380",
+      "bytes": 104,
+      "raw_hex": "2ba5000778630020788400207c6b1b78419d00702c2500004d82002028a5000f4085002478ace8c27d8903a6e8e4000038a5fff838840008f8eb0000396b00084200ffec2c2500004d8200207ca903a68804000038840001980b0000396b00014200fff04e800020",
+      "sha256": "2b5eb83183bbf90038bd62dad2ac295a359ba06572ada2aa1fcb438a3e7fe1f3"
+    }
+  ],
+  "no_runtime_inventory_or_production_change": true
+}

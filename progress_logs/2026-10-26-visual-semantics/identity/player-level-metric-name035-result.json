@@ -1,0 +1,307 @@
+{
+  "id": "identity-player-level-metric-name035-result",
+  "date": "2026-10-31",
+  "status": "Root-approved naming correction implemented and focused checks passed; visual status unchanged",
+  "source_id": "sym_42106f13fb8a958a6c0fedf0",
+  "canonical_case": "identity::identity.sensor.level",
+  "owner_pointer": "identity/inventory.json#/rows/42",
+  "old_go_symbol": "bap.PlayerSensorState.Level",
+  "current_go_symbol": "bap.PlayerSensorState.LevelMetric",
+  "historical_json_key": "Level",
+  "approved_proposal": "player-level-metric-name035-proposal.json",
+  "decision": "LevelMetric is a conservative source name for the native float that can differ from displayed integer/fractional level and matches an upstream Light-related metric on the qualified sensed path. Rank remains a descriptive reconstruction rather than a recovered native symbol.",
+  "changes": {
+    "preexisting_files": 21,
+    "selector_references": 59,
+    "new_test": "v2/internal/bap/player_sensor_json_test.go",
+    "personality_comment": "internal/bapwire/appearance.go records public customization key provenance and unverified native visual role."
+  },
+  "validation": {
+    "source_files": 2149,
+    "source_manifest_sha256": "cf1ceb5b8b40ed65c354b1f43fe332ed6f1555c245fb1b3c0edcb9dd3cee961d",
+    "top_level_tests_passed": 10,
+    "tests_including_subtests_passed": 13,
+    "test_names": [
+      "TestAmbientPlayerInitializationRetainsObservedStateWithoutRefreshReset",
+      "TestAmbientPlayerDepartureDoesNotLeakIntoRejoin",
+      "TestAmbientPlayerObservationUsesAdmittedOwner",
+      "TestGuardianShipCinematicWaitsForMatchingContentAndDoesNotRestart",
+      "TestMissionGroupPrimaryRefreshRetainsOwnGuestPlayerFeedback/campaign-guest1",
+      "TestMissionGroupPrimaryRefreshRetainsOwnGuestPlayerFeedback/campaign-guest2",
+      "TestMissionGroupPrimaryRefreshRetainsOwnGuestPlayerFeedback/social-offset",
+      "TestMissionGroupPrimaryRefreshRetainsOwnGuestPlayerFeedback",
+      "TestPlayerSensorLevelMetricPreservesHistoricalJSON",
+      "TestTowerRefreshRetainsObservedPlayerWithoutReset",
+      "TestTowerPlayerSceneUsesMembershipSlots",
+      "TestTowerPlayerReadinessRetailMirror",
+      "TestTowerPlayerDeltaPreservesControllerState"
+    ],
+    "terminal_package_pass": true,
+    "no_stderr": true,
+    "exact_source_reverse_matches": 21,
+    "changed_preexisting_files": 21,
+    "tests002_sha256": "017c419cfe29664ec02fbbd975f603297d46275fa78023dfc1448cd5b603cad6",
+    "reverse_check_sha256": "d7f22926b3c2f8107a6f3ddedee2828fa5d77409e603f364b2e9424b214e8734",
+    "retained_packet_fixture_sha256": "df43345e23979fffe015458a0a19c3580ac78741bb086b1e0f8d8a3e71e19e4b",
+    "archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/player-level035"
+  },
+  "exact_change_scope": {
+    "method": "Reverse only .LevelMetric selector spelling, the declaration/JSON tag and replacement source comment, then gofmt. All21 resulting bytes match their earlier exact preexisting source manifest.",
+    "checks": [
+      {
+        "file": "v2/internal/bap/destination_sensors.go",
+        "new_sha256": "d835ebf21da312b19a1621ffdb7ed5af96521187dca4559e66a869d9b711971c",
+        "reversed_sha256": "02c93a89f637010bd3abaa6ba93f78676715f2f3f6d29d627164148fb03cc2c0",
+        "baseline_sha256": "02c93a89f637010bd3abaa6ba93f78676715f2f3f6d29d627164148fb03cc2c0",
+        "exact_reverse_to_preexisting_source": true
+      },
+      {
+        "file": "v2/internal/bap/mission_group_player_publication_test.go",
+        "new_sha256": "307d4fd2323e492382c5bdab89237f5c3f22b7108633dd0bd6758f0521b879ba",
+        "reversed_sha256": "21b90bc6999a9618b69f0910a43e81251d5ef3d1e9d53fab54841ff5b3f0b44f",
+        "baseline_sha256": "21b90bc6999a9618b69f0910a43e81251d5ef3d1e9d53fab54841ff5b3f0b44f",
+        "exact_reverse_to_preexisting_source": true
+      },
+      {
+        "file": "v2/internal/bap/story_generation_test.go",
+        "new_sha256": "d8816848a4b57d75de229be0b7037e2accf6dc4d92c3803429478cc726dcee24",
+        "reversed_sha256": "ab59f538bb9bb148ade0b78f0c3b47a898e12fab6a4f296456b0d532375e8d27",
+        "baseline_sha256": "ab59f538bb9bb148ade0b78f0c3b47a898e12fab6a4f296456b0d532375e8d27",
+        "exact_reverse_to_preexisting_source": true
+      },
+      {
+        "file": "v2/internal/bap/scourge_of_winter_publication_test.go",
+        "new_sha256": "216251af7453afe8128ee5761a55ae0052f3b227f03ac32f1ecab7668d27f617",
+        "reversed_sha256": "575d200bdf4c3db7f35c2ab4dcc5f56abc3ed5d9b4be19940df52de88dc9f5d7",
+        "baseline_sha256": "575d200bdf4c3db7f35c2ab4dcc5f56abc3ed5d9b4be19940df52de88dc9f5d7",
+        "exact_reverse_to_preexisting_source": true
+      },
+      {
+        "file": "v2/internal/bap/destination_players_test.go",
+        "new_sha256": "7a38029c99a342a250ee3f7d4fc24199bc42a102e45316aaedaee1143f6eba63",
+        "reversed_sha256": "09dab7b63adfcfc7bf91aed7942a32918294583f676a9ecc98bf40e0f0abb471",
+        "baseline_sha256": "09dab7b63adfcfc7bf91aed7942a32918294583f676a9ecc98bf40e0f0abb471",
+        "exact_reverse_to_preexisting_source": true
+      },
+      {
+        "file": "v2/internal/bap/selected_account_core_test.go",
+        "new_sha256": "ac1fff2f4cef124243aa06afd64c4ae0063567dc32739d566233b1edb6224cc2",
+        "reversed_sha256": "0d19bcfc40942419305e96060723339e836670cf3d1bdc184231973eec5a9dbf",
+        "baseline_sha256": "0d19bcfc40942419305e96060723339e836670cf3d1bdc184231973eec5a9dbf",
+        "exact_reverse_to_preexisting_source": true
+      },
+      {
+        "file": "v2/internal/bap/player_sensor_state.go",
+        "new_sha256": "96575d632479e123a4abbff537791a5f8c8749fb6a078536be53631b74a478c7",
+        "reversed_sha256": "f90442a238c8a7d088474008fd6d05b09cc4ac34f1174726cce53591832b5045",
+        "baseline_sha256": "f90442a238c8a7d088474008fd6d05b09cc4ac34f1174726cce53591832b5045",
+        "exact_reverse_to_preexisting_source": true
+      },
+      {
+        "file": "v2/internal/bap/black_garden_portal_activation_test.go",
+        "new_sha256": "e46d2a9dda3a6d39afffca2d05922731aaf58c2ca93a591af323f3aa2f2c5df1",
+        "reversed_sha256": "cd083d1ef62181cd899d8eae1a994c7a115ffbeb1e48a11624927f3cd93b174c",
+        "baseline_sha256": "cd083d1ef62181cd899d8eae1a994c7a115ffbeb1e48a11624927f3cd93b174c",
+        "exact_reverse_to_preexisting_source": true
+      },
+      {
+        "file": "v2/internal/bap/destination_players.go",
+        "new_sha256": "146dddb6f02da61a0cb3cf0ab2d38ffdafa4d20ee0e8ce0df2f8a8334a02fa74",
+        "reversed_sha256": "47523195dfa5a3d9baa3967b206659b4bb4814519b22a5015915ba5cadf712c1",
+        "baseline_sha256": "47523195dfa5a3d9baa3967b206659b4bb4814519b22a5015915ba5cadf712c1",
+        "exact_reverse_to_preexisting_source": true
+      },
+      {
+        "file": "v2/internal/bap/eye_gate_lord_test.go",
+        "new_sha256": "5e22f2597a8af6a3e3da4375bdf606ae8ccd84c2eb05d9996d4f6bb4057f0288",
+        "reversed_sha256": "bae4954109a6331ab7e177c123a615a04b69b6fdcea17b29e3336b31b8051f0e",
+        "baseline_sha256": "bae4954109a6331ab7e177c123a615a04b69b6fdcea17b29e3336b31b8051f0e",
+        "exact_reverse_to_preexisting_source": true
+      },
+      {
+        "file": "v2/internal/bap/tower_players_test.go",
+        "new_sha256": "ebb80c850c2e72c70b89ac9861da64e351f29a106face345dfbb1d76c3750495",
+        "reversed_sha256": "3ca1a882e2a7d7ca9b120c44720609bde800d600bcc23f6ea9b4bd4d1996c6bc",
+        "baseline_sha256": "3ca1a882e2a7d7ca9b120c44720609bde800d600bcc23f6ea9b4bd4d1996c6bc",
+        "exact_reverse_to_preexisting_source": true
+      },
+      {
+        "file": "v2/internal/bap/mission_player_initial.go",
+        "new_sha256": "74f86bde4d474e2960da022273da98c0a393324c20fb4f8169cecaf1e74f2c7d",
+        "reversed_sha256": "2a36f421b85f9c2de81abbdb9c204b34a6e388d5d265a497328f4ae3e873e7b3",
+        "baseline_sha256": "2a36f421b85f9c2de81abbdb9c204b34a6e388d5d265a497328f4ae3e873e7b3",
+        "exact_reverse_to_preexisting_source": true
+      },
+      {
+        "file": "v2/internal/bap/the_archive_tokens_test.go",
+        "new_sha256": "6e30d27df4d4c84f2627db4a0f992127f87bc70e0bc825af77d0b280c0e39be7",
+        "reversed_sha256": "87a7be3744624e3e4eda2070c898ca767614dccf1178482d43451014dc1eb5c0",
+        "baseline_sha256": "87a7be3744624e3e4eda2070c898ca767614dccf1178482d43451014dc1eb5c0",
+        "exact_reverse_to_preexisting_source": true
+      },
+      {
+        "file": "v2/internal/bap/story_projection.go",
+        "new_sha256": "946b27e122ac813bee4a1f5af8a30727e017f959231d34f2de39887320395d53",
+        "reversed_sha256": "f1534d4333f185bdc6330819c2b7c242f29f56c279901185d823d1bd4cc68488",
+        "baseline_sha256": "f1534d4333f185bdc6330819c2b7c242f29f56c279901185d823d1bd4cc68488",
+        "exact_reverse_to_preexisting_source": true
+      },
+      {
+        "file": "v2/internal/bap/a_strangers_call_tokens_test.go",
+        "new_sha256": "7314e347f8a69337eaf65f760d06c95c33671291059eb4113eeeae91ce7fbfc6",
+        "reversed_sha256": "b4f9476832f44d53a205d685284512c55d6d47863658327228c70db108c47b60",
+        "baseline_sha256": "b4f9476832f44d53a205d685284512c55d6d47863658327228c70db108c47b60",
+        "exact_reverse_to_preexisting_source": true
+      },
+      {
+        "file": "v2/internal/bap/ishtar_collective_test.go",
+        "new_sha256": "b70c6e5997e902f852af7e82f7fd5e0642adfdaeb41410dbd1763a33e02f9c3f",
+        "reversed_sha256": "736aaae1164a0db6dbfef55d20bced090a744947869aa79abb29f3183636e0ce",
+        "baseline_sha256": "736aaae1164a0db6dbfef55d20bced090a744947869aa79abb29f3183636e0ce",
+        "exact_reverse_to_preexisting_source": true
+      },
+      {
+        "file": "v2/internal/bap/tower_core_sensors.go",
+        "new_sha256": "48f95e975a9e4b2a3de2b7812ca11b7a1cdddb4b446b4cda9c46710d83e33b38",
+        "reversed_sha256": "c832b715a3592481a49556b14589f5b957da9d2b8a26c84922a45719e1fc8fbf",
+        "baseline_sha256": "c832b715a3592481a49556b14589f5b957da9d2b8a26c84922a45719e1fc8fbf",
+        "exact_reverse_to_preexisting_source": true
+      },
+      {
+        "file": "v2/internal/bap/tower_shared_lifecycle_test.go",
+        "new_sha256": "6e45596a18149600d56e7e73ee14e3ceed8d48bcc934f5d97d74d567681e98f4",
+        "reversed_sha256": "419a828703dc181914f6f667237c698fe025d6c8058a981e60f350db88a6d058",
+        "baseline_sha256": "419a828703dc181914f6f667237c698fe025d6c8058a981e60f350db88a6d058",
+        "exact_reverse_to_preexisting_source": true
+      },
+      {
+        "file": "v2/internal/bap/tower_observation_ownership_test.go",
+        "new_sha256": "868c673e7b68c2b1eeb414b3fd2ff2d5f2a2a8ddb7b5ea941e1ba890e93ca35c",
+        "reversed_sha256": "cfb7e7a9200dfdbbe904cf67a7c3b56645d9820b3a72c2b91f8cd0182777974f",
+        "baseline_sha256": "cfb7e7a9200dfdbbe904cf67a7c3b56645d9820b3a72c2b91f8cd0182777974f",
+        "exact_reverse_to_preexisting_source": true
+      },
+      {
+        "file": "v2/internal/bap/tower_players.go",
+        "new_sha256": "ab71a849d422c8500db2f43610ad9f20f7817d7a5d6ee9da31d211a398497cd1",
+        "reversed_sha256": "2ae1fcc034be73b04bd1d64cd4607676e7e41806e9ab2d60bf8d71e58b77c5d6",
+        "baseline_sha256": "2ae1fcc034be73b04bd1d64cd4607676e7e41806e9ab2d60bf8d71e58b77c5d6",
+        "exact_reverse_to_preexisting_source": true
+      },
+      {
+        "file": "v2/internal/bap/guardian_final.go",
+        "new_sha256": "de6677a962d4b69a2a476cb24fcc95428b6bed4c912e1adaa362c1845cb9d107",
+        "reversed_sha256": "82d50566164123f4ccd68e9b6f25e39102250fc3e23757abe67838865b6ab2a3",
+        "baseline_sha256": "82d50566164123f4ccd68e9b6f25e39102250fc3e23757abe67838865b6ab2a3",
+        "exact_reverse_to_preexisting_source": true
+      }
+    ],
+    "wire_initializers_and_values": "Unchanged; no formula or admission range changed. JSON exported Level remains explicit."
+  },
+  "packaging_history": {
+    "first_attempt": "9 of10 top-level checks passed; TestAmbientPlayerObservationUsesAdmittedOwner refused missing testdata/venus-prelude-senses.json.",
+    "correction": "Copied exact858-byte tracked runtime fixture, included it in final2149-file manifest, reran the full approved batch.",
+    "final": "10top-level/13including subtests pass; compiler checks all regular BAP test sources. Both attempts retained in archive."
+  },
+  "limits": [
+    "No new native LevelMetric recipient or authority/combat effect is accepted.",
+    "The current guardian initializer still uses integer+storedXPfraction; changing it to the native upstream composition is a separate behavior task.",
+    "No code deployment, emulator/native read/write or sourceID/case reassignment.",
+    "Historical captures and JSON/wire spelling stay unchanged."
+  ],
+  "evidence_archive": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/player-level035",
+  "current_source_hashes": [
+    {
+      "file": "v2/internal/bap/destination_sensors.go",
+      "sha256": "d835ebf21da312b19a1621ffdb7ed5af96521187dca4559e66a869d9b711971c"
+    },
+    {
+      "file": "v2/internal/bap/mission_group_player_publication_test.go",
+      "sha256": "307d4fd2323e492382c5bdab89237f5c3f22b7108633dd0bd6758f0521b879ba"
+    },
+    {
+      "file": "v2/internal/bap/story_generation_test.go",
+      "sha256": "d8816848a4b57d75de229be0b7037e2accf6dc4d92c3803429478cc726dcee24"
+    },
+    {
+      "file": "v2/internal/bap/scourge_of_winter_publication_test.go",
+      "sha256": "216251af7453afe8128ee5761a55ae0052f3b227f03ac32f1ecab7668d27f617"
+    },
+    {
+      "file": "v2/internal/bap/destination_players_test.go",
+      "sha256": "7a38029c99a342a250ee3f7d4fc24199bc42a102e45316aaedaee1143f6eba63"
+    },
+    {
+      "file": "v2/internal/bap/selected_account_core_test.go",
+      "sha256": "ac1fff2f4cef124243aa06afd64c4ae0063567dc32739d566233b1edb6224cc2"
+    },
+    {
+      "file": "v2/internal/bap/player_sensor_state.go",
+      "sha256": "96575d632479e123a4abbff537791a5f8c8749fb6a078536be53631b74a478c7"
+    },
+    {
+      "file": "v2/internal/bap/black_garden_portal_activation_test.go",
+      "sha256": "e46d2a9dda3a6d39afffca2d05922731aaf58c2ca93a591af323f3aa2f2c5df1"
+    },
+    {
+      "file": "v2/internal/bap/destination_players.go",
+      "sha256": "146dddb6f02da61a0cb3cf0ab2d38ffdafa4d20ee0e8ce0df2f8a8334a02fa74"
+    },
+    {
+      "file": "v2/internal/bap/eye_gate_lord_test.go",
+      "sha256": "5e22f2597a8af6a3e3da4375bdf606ae8ccd84c2eb05d9996d4f6bb4057f0288"
+    },
+    {
+      "file": "v2/internal/bap/tower_players_test.go",
+      "sha256": "ebb80c850c2e72c70b89ac9861da64e351f29a106face345dfbb1d76c3750495"
+    },
+    {
+      "file": "v2/internal/bap/mission_player_initial.go",
+      "sha256": "74f86bde4d474e2960da022273da98c0a393324c20fb4f8169cecaf1e74f2c7d"
+    },
+    {
+      "file": "v2/internal/bap/the_archive_tokens_test.go",
+      "sha256": "6e30d27df4d4c84f2627db4a0f992127f87bc70e0bc825af77d0b280c0e39be7"
+    },
+    {
+      "file": "v2/internal/bap/story_projection.go",
+      "sha256": "946b27e122ac813bee4a1f5af8a30727e017f959231d34f2de39887320395d53"
+    },
+    {
+      "file": "v2/internal/bap/a_strangers_call_tokens_test.go",
+      "sha256": "7314e347f8a69337eaf65f760d06c95c33671291059eb4113eeeae91ce7fbfc6"
+    },
+    {
+      "file": "v2/internal/bap/ishtar_collective_test.go",
+      "sha256": "b70c6e5997e902f852af7e82f7fd5e0642adfdaeb41410dbd1763a33e02f9c3f"
+    },
+    {
+      "file": "v2/internal/bap/tower_core_sensors.go",
+      "sha256": "48f95e975a9e4b2a3de2b7812ca11b7a1cdddb4b446b4cda9c46710d83e33b38"
+    },
+    {
+      "file": "v2/internal/bap/tower_shared_lifecycle_test.go",
+      "sha256": "6e45596a18149600d56e7e73ee14e3ceed8d48bcc934f5d97d74d567681e98f4"
+    },
+    {
+      "file": "v2/internal/bap/tower_observation_ownership_test.go",
+      "sha256": "868c673e7b68c2b1eeb414b3fd2ff2d5f2a2a8ddb7b5ea941e1ba890e93ca35c"
+    },
+    {
+      "file": "v2/internal/bap/tower_players.go",
+      "sha256": "ab71a849d422c8500db2f43610ad9f20f7817d7a5d6ee9da31d211a398497cd1"
+    },
+    {
+      "file": "v2/internal/bap/guardian_final.go",
+      "sha256": "de6677a962d4b69a2a476cb24fcc95428b6bed4c912e1adaa362c1845cb9d107"
+    },
+    {
+      "file": "v2/internal/bap/player_sensor_json_test.go",
+      "sha256": "a7cda38256e5ab2a24c553710fe5f53e44ddae90f72048842bd22e51f287f008"
+    },
+    {
+      "file": "internal/bapwire/appearance.go",
+      "sha256": "71d376c85d87aa7c15bea6c4c72ece743cbb83cc0ebc2672b7b86e8d43b3f72c"
+    }
+  ]
+}

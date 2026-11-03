@@ -1,0 +1,59 @@
+{
+  "status": "candidate_before_shared_source_edits",
+  "root_review": 372,
+  "frozen_source_id": "sym_641f471225a8d6e8d370a0e0",
+  "frozen_owner": "equipment/inventory.json#/declarations/614",
+  "old_symbol": "db.ItemDye.Channel",
+  "proposed_current_symbol": "db.ItemDye.PaletteLookupIndex",
+  "legacy_tag": "json:\"channel\"",
+  "wire": "optional biased signed8, bytes unchanged",
+  "files": [
+    {
+      "path": "v2/internal/accountservice/import_test.go",
+      "before_sha256": "4371fde36a39755ad952433fd9d9e4507b37467cb0ce295a6094fbc823bfe9f5",
+      "candidate_sha256": "2dbfbc16fea043c0aae4bd65d7b0f5bbbb58ccb585f3c04f0757ad4f0ea935ba"
+    },
+    {
+      "path": "v2/internal/bap/equipment_dyes.go",
+      "before_sha256": "076898ceb3705154432ab01feb65df9ac26df290723bc746035d7b783f5b06b4",
+      "candidate_sha256": "df16697f8214949c4c624a09dd40ae6d214c4b04aa775a4bc89f65c350ddb46f"
+    },
+    {
+      "path": "v2/internal/bap/equipment_dyes_test.go",
+      "before_sha256": "b84d77f7271a643abc2525826aa14fbd907549d882c5bf78630f755134e4474a",
+      "candidate_sha256": "ea872de56f6cd7e8eef34994975e8da3e18ca82313a7a2fb70b58ef4c18f8d3c"
+    },
+    {
+      "path": "v2/internal/bap/import_talents_test.go",
+      "before_sha256": "9d64697408a417364780fa8af644ed76740e762242e16e07305968102541859b",
+      "candidate_sha256": "5b0e13f616304374b81e61e2fd9c4069ddf21be9274f9cdedcf3fbcba8453604"
+    },
+    {
+      "path": "v2/internal/bap/installed_ghost_equipment_test.go",
+      "before_sha256": "d8080d0dc9815122ec7670fd04818d1bf85603cbcf51c871d2ea0921a7a862c5",
+      "candidate_sha256": "4ece3be0f6a900fa085c91a74c2d818104335250b940ed656f4b3abdf8c5819c"
+    },
+    {
+      "path": "v2/internal/bap/roster_equipment.go",
+      "before_sha256": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506",
+      "candidate_sha256": "bc250f23d2adb9f4a50f9d9d80cea2304fe7122f37784bc8adaf2f8b3f74c6dc"
+    },
+    {
+      "path": "v2/internal/db/import_dyes.go",
+      "before_sha256": "0602b2c0cadeeab34b3b61540c88c0383f4da842ac6e8971667821f4a75ae75d",
+      "candidate_sha256": "3877249a96af57d3dabd61faf6850a3486b93b40a12ccabba4f7f64aba49f5f1"
+    },
+    {
+      "path": "v2/internal/db/store.go",
+      "before_sha256": "f37baad4618ac1d4fa3baa04b1496522e7256c05c9abdd5539e4d6b8ed57b490",
+      "candidate_sha256": "df084bb8837cd87bc3342715e322085836009577e09fb12ebb95c52045aec47b"
+    },
+    {
+      "path": "v2/internal/destinyapi/item_state.go",
+      "before_sha256": "dcdfe74a9c097156c2aa5f68a4a0c453b283f4858dbc3d2fba2a4689c27c3b86",
+      "candidate_sha256": "0a57d83431084e7b5a65bb855809f38f969c52482336a14252d93373e13c7d44"
+    }
+  ],
+  "no_broad_log_replace": true,
+  "new_test": "Legacy nonzero JSON \u2192 typed field \u2192 exact captured157-bit Roster027 B dye block, with legacy JSON re-encoding exact. Existing import/default/locked/Ghost tests retained."
+}

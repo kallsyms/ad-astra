@@ -1,0 +1,48 @@
+{
+  "experiment_id": "eq-roster-arrangement-001",
+  "case_id": "equipment.native.roster.arrangement",
+  "target_canonical": "equipment::sym_a9644bc9023f9397f446d986",
+  "source_ids": [
+    "sym_a9644bc9023f9397f446d986"
+  ],
+  "status": "Closed A/B/A2; source/checks/native and original chest-art reversal qualified by equipment executor. Independent root review pending.",
+  "question": "Does the single transmitted chest arrangement scalar select different visible armor art in the fresh own roster preview?",
+  "source_review": "source-review001.json",
+  "fixture": {
+    "source_db": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/server/variant2-run002-final-closed-20261027/server.sqlite",
+    "sha256": "bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39",
+    "owner": "local-account/titan-light8",
+    "character_key": "200000000ef35ec8",
+    "class_race_gender": "Titan Exo Male",
+    "rank_light": "20 / 1",
+    "chest": "Scoutmail key60000019d457a789/raw32979/public248874959",
+    "ordinary_card_sha256": "90c0f56aa9317ec2d7c1df2749c25fd1d7e1d58fd963ce917b04667af8b56fab",
+    "no_preparation_mutation": "Use identical fresh disposable source clones. No grants, equip, nodes, history, progression, purchases or DB visual mutations."
+  },
+  "treatment": {
+    "A": 197,
+    "B": 780,
+    "A2": 197,
+    "only_field": "equipmentRecord.arrangement at own roster equipment slot3, native8080183c field3.",
+    "held": "Key, rawkind, pattern-1, three resolved pairs[(0,567),(1,568),(2,569)], DefaultShader, all other equipment slots, identity/appearance, all progression/Light/stat fields, all other roster/account card bytes and six held DB table groups.",
+    "origin": "780 comes from The Armamentarium public2272644375/raw33832, authored Titan Chest arrangement; it does not change inventory/public item identity or confer exotic perks."
+  },
+  "adapter": "Fresh c3fa private source only. Reuse the exact narrow ordinary00ce response guard/journal/ack pattern. Add explicit optional typed control through buildRosterCard/writeRosterEquipment; after ordinary record resolution and exact target validation, replace only slot3 record.arrangement. Missing request uses ordinary path. No byte patch, generic endpoint, production flag or item DB write.",
+  "offline_checks": [
+    "Independent pristine ELF field walk locates arrangement in pinned original950B card; offline oracle changes only signed16 field3 from197 to780, A2 exact. Runtime must use typed writer, not oracle byte edit.",
+    "Focused actual typed output must equal independent whole-card A/B/A2 oracles and non-target account/other card bytes must match. Verify all record fields, owner/item/shader and fixed legal phase/deadline, persistent no-replay/whole-write uncertainty handling.",
+    "Build exact private source with nativeGo1.26.3/GOMAXPROCS2/-p2 after infrastructure source/slot handoff. Preserve clean source digest, all deltas, binary hash and tests."
+  ],
+  "runtime": [
+    "Preflight both owned containers stopped and exact five globals/sourceDB/binary; prepare exclusive trace path with atomic refusal, exact quotedNull/customfe2/LLVM profile and correct display/helper imports.",
+    "Fresh native title/content-to-roster A, hover same Titan and require readable Scoutmail chest. Do not log in or equip. Preserve original roster response and settled original image.",
+    "After A native and visible qualification, stop/restore and use identical fresh B clone with only arrangement780 treatment; repeat same roster view. Preserve all full native cards/account children/DB held groups.",
+    "Fresh A2 restores197. Require exact full target card and account/other card restoration, original chest-art restoration if B differs. Stop owned containers and restore exact globals."
+  ],
+  "limits": [
+    "Causal result, if observed, belongs to the exact roster equipmentRecord.arrangement art consumer. No public ItemArtArrangement.Index/ArtArrangement fallback mutation, classHash predicate, inventory selection/equip, rarity/abilities/perks, gameplay/remote/peer route or all-arrangement semantics.",
+    "Ordinary fresh-session envelope/auth/counter values can differ and are reported. No complete stream or DB byte equality assumed.",
+    "If readable A fails, preserve setup refusal and do not interpret B. If qualified B is insensitive, stop once and record inconclusive; no palette/index sweep."
+  ],
+  "private_build": "private-build-receipt001.json"
+}

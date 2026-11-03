@@ -1,0 +1,26 @@
+{
+  "id": "p3-executable-listener-lesson283",
+  "executed_stager": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/p3-fractional205/stage_runtime210-executed-before283.py.txt",
+    "sha256": "f896674d6316e80b3e09aa00edc765dda5fc93e86184502e4d75da56de4d0363",
+    "bytes": 10490
+  },
+  "future_stager": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/p3-fractional205/stage_runtime210.py",
+    "sha256": "0c7029439ffb22c1fbba343870100afbaf694bff98990f0d69eaf7590867601e",
+    "bytes": 10599
+  },
+  "exact_change": "One executable-permission assertion after the existing binary hash check. Future staging only; executed preimage retained.",
+  "runtime_correction": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/p3-fractional205/execute-mode-correction224.json",
+    "sha256": "f198de9aa731304d01f6e531258683fca903dfb82820cce1115632d0c76d90c1",
+    "bytes": 662
+  },
+  "notes": {
+    "path": "notes/rpcs3-world-driving.md",
+    "sha256": "2b54a0dbd457c5b143bfb31d92079d5a7633e237d52a27c178cf74633c40c4bc",
+    "bytes": 30132
+  },
+  "verification": "AST parses; exact one-line addition verified. Notes diff whitespace check passes. No Go/source behavior changed or unchanged test suite rerun.",
+  "lesson": "Verify executable permission and actual owned server/listeners before native start. Hash equality alone does not establish launchability. The first A failure was pre-field tooling, not a fractional-field result."
+}

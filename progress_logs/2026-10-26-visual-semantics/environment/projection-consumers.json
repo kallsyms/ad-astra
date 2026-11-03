@@ -1,0 +1,418 @@
+{
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "source_root": "Private full independent extraction before mutation",
+  "search": "Case-insensitive last.?destination|orbit.?background|destination.?projection.?mode across all snapshotGo/JS/TS/TSX/Python/JSON/SQL with explicit dot search root, excluding test/historical/capture files only; no source-directory shortlist.",
+  "match_count": 76,
+  "files": [
+    {
+      "path": "tools/rpcs3ctl.py",
+      "sha256": "0ef804451985ddab58be4d691ea3b61445161706192a96f77de1a514a5816d1e"
+    },
+    {
+      "path": "v2/internal/bap/metrics.go",
+      "sha256": "7310048c49b95251b2759f69edb9d2adf73308072c276e8568c2f77893a77492"
+    },
+    {
+      "path": "v2/internal/bap/projector.go",
+      "sha256": "78dd451eb5681032c84caedb0e9e58123a53392e2ac1cad95e41c0ac28993dc3"
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "sha256": "652f4e67e8272882e7ff1860053aa90e4e12f877c0637455e3d9a23d467b105c"
+    },
+    {
+      "path": "v2/internal/debugapi/requests.go",
+      "sha256": "ae2a442fb60bb1da96d82a806db7447997a89af96b755ffde3369248086ff760"
+    },
+    {
+      "path": "v2/internal/debugapi/server.go",
+      "sha256": "39c274957e962b865ffb8f7fbd67aed04b54c280891b526ba906008d9de70dea"
+    },
+    {
+      "path": "v2/internal/observability/routes.go",
+      "sha256": "335b696ee403b1c725425e0e578ed86e3433a9483760038e4449ce54161a5134"
+    }
+  ],
+  "matches": [
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 60,
+      "text": "type lastDestinationRequest struct {"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 63,
+      "text": "\tOrbitBackground string `json:\"orbit_background\"`"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 228,
+      "text": "\tcase r.Method == http.MethodPost && operation == \"last_destination\":"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 229,
+      "text": "\t\ts.handleLastDestination(w, r)"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 1920,
+      "text": "func (s *Server) handleLastDestination(w http.ResponseWriter, r *http.Request) {"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 1921,
+      "text": "\tvar req lastDestinationRequest"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 1926,
+      "text": "\tcharacter, destination, patch, err := s.prepareLastDestination(r.Context(), req)"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 1931,
+      "text": "\torbitProven := lastDestinationLiveVerified(destination, patch[\"destination_projection_mode\"])"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 1932,
+      "text": "\tunlockProven := lastDestinationUnlockVerified(destination, patch[\"destination_projection_mode\"])"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 1933,
+      "text": "\tprojection := lastDestinationProjection(destination, patch[\"destination_projection_mode\"])"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 1939,
+      "text": "\t\t\"projection_mode\":                patch[\"destination_projection_mode\"],"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 1940,
+      "text": "\t\t\"live_orbit_background_proven\":   orbitProven,"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 1948,
+      "text": "\t\t\"evidence\":       lastDestinationEvidence(),"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 1950,
+      "text": "\t\t\"required_state\": lastDestinationRequiredState(),"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 1951,
+      "text": "\t\t\"reason\":         lastDestinationReason(destination),"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 1954,
+      "text": "\t\tslog.Info(\"debug last_destination dry-run\","
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 1972,
+      "text": "\tslog.Info(\"debug last_destination persisted\","
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 1975,
+      "text": "\t\t\"projection_mode\", patch[\"destination_projection_mode\"])"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 1979,
+      "text": "func (s *Server) prepareLastDestination(ctx context.Context, req lastDestinationRequest) (db.Character, string, map[string]any, error) {"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 1992,
+      "text": "\t\tdestination = normalizeDestinationName(req.OrbitBackground)"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 1995,
+      "text": "\t\treturn db.Character{}, \"\", nil, fmt.Errorf(\"destination or orbit_background is required\")"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 1998,
+      "text": "\t\t\"last_destination\":           destination,"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 1999,
+      "text": "\t\t\"orbit_background\":           destination,"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 2000,
+      "text": "\t\t\"last_destination_debug_set\": true,"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 2003,
+      "text": "\t\tpatch[\"destination_projection_mode\"] = nil"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 2007,
+      "text": "\t\tmode, err := bap.NormalizeDestinationProjectionMode(req.ProjectionMode)"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 2011,
+      "text": "\t\tpatch[\"destination_projection_mode\"] = mode"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 2013,
+      "text": "\t\tpatch[\"destination_projection_mode\"] = bap.DestinationProjectionModeMarsExclusionZoneFullCompanions"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 2036,
+      "text": "func lastDestinationEvidence() []string {"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 2039,
+      "text": "func lastDestinationRequiredState() []string {"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 2042,
+      "text": "func lastDestinationLiveVerified(destination string, modeValue any) bool   { return false }"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 2043,
+      "text": "func lastDestinationUnlockVerified(destination string, modeValue any) bool { return false }"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 2044,
+      "text": "func lastDestinationProjection(destination string, modeValue any) map[string]any {"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 2045,
+      "text": "\tmode, _ := bap.NormalizeDestinationProjectionMode(modeValue)"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 2048,
+      "text": "\t\t\"live_orbit_background\": false, \"live_destination_unlock\": false,"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 2050,
+      "text": "\t\t\"supported_projection_modes\": bap.SupportedDestinationProjectionModes()}"
+    },
+    {
+      "file": "v2/internal/debugapi/server.go",
+      "line": 2053,
+      "text": "func lastDestinationReason(destination string) string {"
+    },
+    {
+      "file": "v2/internal/debugapi/requests.go",
+      "line": 37,
+      "text": "\tcase \"characters\", \"items\", \"quests\", \"quests/progress\", \"quests/vendor_actions\", \"bounties\", \"bounties/progress\", \"character_unlock_flags\", \"unlock_flags\", \"item_received\", \"quest_progression\", \"last_destination\", \"events\":"
+    },
+    {
+      "file": "v2/internal/debugapi/requests.go",
+      "line": 130,
+      "text": "\tcase *lastDestinationRequest:"
+    },
+    {
+      "file": "tools/rpcs3ctl.py",
+      "line": 2246,
+      "text": "            url = \"http://127.0.0.1:8080/Sandbox/last_destination\""
+    },
+    {
+      "file": "tools/rpcs3ctl.py",
+      "line": 2251,
+      "text": "            url = str(mapping.get(\"url\", \"http://127.0.0.1:8080/Sandbox/last_destination\"))"
+    },
+    {
+      "file": "v2/internal/observability/routes.go",
+      "line": 41,
+      "text": "var sandboxRoutes = []string{\"/characters\", \"/items\", \"/quests\", \"/quests/progress\", \"/bounties\", \"/bounties/progress\", \"/unlock_flags\", \"/character_unlock_flags\", \"/item_received\", \"/quest_progression\", \"/last_destination\", \"/events\"}"
+    },
+    {
+      "file": "v2/internal/bap/metrics.go",
+      "line": 14,
+      "text": "// persisted last destination (which can remain set while the player is in orbit)."
+    },
+    {
+      "file": "v2/internal/bap/metrics.go",
+      "line": 16,
+      "text": "\tmode := s.destinationProjectionMode(ctx)"
+    },
+    {
+      "file": "v2/internal/bap/metrics.go",
+      "line": 27,
+      "text": "\tcase mode == \"\" || mode == DestinationProjectionModeTowerInventory:"
+    },
+    {
+      "file": "v2/internal/bap/server.go",
+      "line": 1559,
+      "text": "func (s *Session) destinationProjectionMode(ctx context.Context) string {"
+    },
+    {
+      "file": "v2/internal/bap/server.go",
+      "line": 1567,
+      "text": "\treturn CharacterDestinationProjectionMode(ctx, s.server.Store, character.ID)"
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 26,
+      "text": "\tDestinationProjectionModeTowerInventory                  = \"tower_inventory\""
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 27,
+      "text": "\tDestinationProjectionModeMoonInventory                   = \"moon_inventory\""
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 28,
+      "text": "\tDestinationProjectionModeMoonP0                          = \"moon_p0\""
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 29,
+      "text": "\tDestinationProjectionModeMoonP0P2                        = \"moon_p0_p2\""
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 30,
+      "text": "\tDestinationProjectionModeMoonP0P2P4                      = \"moon_p0_p2_p4\""
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 31,
+      "text": "\tDestinationProjectionModeMoonPre2A                       = \"moon_pre2a\""
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 32,
+      "text": "\tDestinationProjectionModeMoonFullCompanions              = \"moon_full_companions\""
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 33,
+      "text": "\tDestinationProjectionModeMarsExclusionZoneFullCompanions = \"mars_exclusion_zone_full_companions\""
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 34,
+      "text": "\tDestinationProjectionModeVenusMission                    = \"venus_20260728_mission\""
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 35,
+      "text": "\tDestinationProjectionModeReefInventory                   = \"reef_20260731_inventory\""
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 42,
+      "text": "func CharacterDestinationProjectionMode(ctx context.Context, store *db.Store, characterID string) string {"
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 44,
+      "text": "\tdestination := normalizeProjectedDestination(progression[\"last_destination\"])"
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 46,
+      "text": "\t\tdestination = normalizeProjectedDestination(progression[\"orbit_background\"])"
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 49,
+      "text": "\t\treturn DestinationProjectionModeVenusMission"
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 52,
+      "text": "\t\treturn DestinationProjectionModeMarsExclusionZoneFullCompanions"
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 57,
+      "text": "\tmode, err := NormalizeDestinationProjectionMode(progression[\"destination_projection_mode\"])"
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 62,
+      "text": "\t\treturn DestinationProjectionModeReefInventory"
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 100,
+      "text": "func SupportedDestinationProjectionModes() []string {"
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 101,
+      "text": "\treturn []string{DestinationProjectionModeTowerInventory, DestinationProjectionModeMoonInventory,"
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 102,
+      "text": "\t\tDestinationProjectionModeMoonP0, DestinationProjectionModeMoonP0P2, DestinationProjectionModeMoonP0P2P4,"
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 103,
+      "text": "\t\tDestinationProjectionModeMoonPre2A, DestinationProjectionModeMoonFullCompanions,"
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 104,
+      "text": "\t\tDestinationProjectionModeReefInventory, DestinationProjectionModeVenusMission,"
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 105,
+      "text": "\t\tDestinationProjectionModeMarsExclusionZoneFullCompanions}"
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 107,
+      "text": "func NormalizeDestinationProjectionMode(value any) (string, error) {"
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 116,
+      "text": "\t\treturn DestinationProjectionModeMoonInventory, nil"
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 118,
+      "text": "\t\treturn DestinationProjectionModeTowerInventory, nil"
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 120,
+      "text": "\t\treturn DestinationProjectionModeReefInventory, nil"
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 122,
+      "text": "\t\treturn DestinationProjectionModeVenusMission, nil"
+    },
+    {
+      "file": "v2/internal/bap/projector.go",
+      "line": 124,
+      "text": "\tfor _, mode := range SupportedDestinationProjectionModes() {"
+    }
+  ]
+}

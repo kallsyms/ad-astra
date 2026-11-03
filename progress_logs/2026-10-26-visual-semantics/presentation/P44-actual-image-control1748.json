@@ -1,0 +1,43 @@
+{
+  "image": "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+  "returncode": 0,
+  "started_unix": 1793665938.978142,
+  "finished_unix": 1793665939.5626073,
+  "argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--cpus",
+    "1",
+    "--memory",
+    "256m",
+    "--pids-limit",
+    "64",
+    "--read-only",
+    "--tmpfs",
+    "/tmp:rw,size=33554432",
+    "-v",
+    "/dev/shm/d1-p44-offline1748:/input:ro",
+    "-v",
+    "/dev/shm/d1-p44-offline1748/out:/out:rw",
+    "-v",
+    "/dev/shm/d1-presentation-policy1628-234/tools:/run/tools:ro",
+    "--entrypoint",
+    "python3",
+    "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+    "/input/control1748.py"
+  ],
+  "result": [
+    {
+      "step": 0,
+      "returncode": 0
+    },
+    {
+      "step": 1,
+      "returncode": 0
+    }
+  ],
+  "scope": "Networkless GPU-free CPU-only actual95d8 control; fake native/physics/recording I/O. No PINE/game/profile/cache/native mounts or calls."
+}

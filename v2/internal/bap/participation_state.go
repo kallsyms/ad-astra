@@ -69,7 +69,7 @@ func decodeParticipationRoster(body []byte, previous bapwire.ParticipationRoster
 	out.Unknown3D0 = readParticipationScalar(r, out.Unknown3D0, 32, 0x80000000)
 	out.Unknown3D4 = readParticipationScalar(r, out.Unknown3D4, 32, 0x80000000)
 	out.Unknown3D8 = readParticipationScalar(r, out.Unknown3D8, 8, 0x80)
-	out.Ready = readParticipationScalar(r, out.Ready, 8, 0x80)
+	out.Unknown3D9 = readParticipationScalar(r, out.Unknown3D9, 8, 0x80)
 	if r.err != nil {
 		return previous, r.err
 	}

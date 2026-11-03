@@ -1,0 +1,79 @@
+{
+  "id": "saber-scalar004-closed095",
+  "closed_unix": 1793541905.0041344,
+  "containers": [
+    {
+      "name": "d1-visual-semantics-saber-scalar004-client",
+      "id": "48b319d7469bc894540a14a112b5e6c72bfac5a0507016b6d58929963944c6b3",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 137,
+        "Error": "",
+        "StartedAt": "2026-11-01T13:39:00.252644221Z",
+        "FinishedAt": "2026-11-01T14:03:43.484304181Z"
+      }
+    },
+    {
+      "name": "d1-visual-semantics-saber-scalar004-server",
+      "id": "493966dac00b4163a54b52e3defeeb3196d311b7fac068e407417b839503c247",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-11-01T13:39:00.075297664Z",
+        "FinishedAt": "2026-11-01T14:03:33.507790238Z"
+      }
+    }
+  ],
+  "native": {
+    "ipc_socket": "/tmp/rpcs3.sock",
+    "pine_error": "RPCS3 is not running.",
+    "processes": [],
+    "tracked_pid": null
+  },
+  "assistance_restored": {
+    "owner": 1257996289,
+    "requested": [
+      65.0,
+      65.0,
+      85.0,
+      85.0
+    ],
+    "status": "restored"
+  },
+  "refresh": {
+    "record": {
+      "pid": 5107,
+      "start_ticks": 1120664880,
+      "argv": [
+        "/usr/bin/python3",
+        "/run/tools/rpcs3_vitality_assist.py",
+        "--refresh-seconds",
+        "240",
+        "--output",
+        "/run/evidence/client001/vitality-refresh040.jsonl"
+      ],
+      "owner": 1257996289,
+      "native_pid": 151,
+      "native_start_ticks": 1120589052,
+      "started_unix": 1793541178.4780977
+    },
+    "finished_unix": 1793541799.621944,
+    "status": "already_exited"
+  },
+  "sampler_closed": true,
+  "semantic_restore": "scalar0 and applied marker3 observed; marker3 differs from captured marker1 by intended update sequence",
+  "no_controller_or_helper_remaining": true
+}

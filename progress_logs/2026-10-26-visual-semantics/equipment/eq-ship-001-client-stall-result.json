@@ -1,0 +1,58 @@
+{
+  "recorded_utc": "2026-10-27T05:10:57.207193+00:00",
+  "experiment_id": "eq-ship-001-preflight",
+  "result": "blocked_by_client_stall_before_measured_ship_equip",
+  "runtime_pid": 86389,
+  "main_session": "main-3f54a6b0-092e-4c66-a228-d505b77bd37f",
+  "last_completed_semantic_block": "Emblem native selection and restoration; source results are frozen separately.",
+  "prepared_unearned_item": {
+    "key": "60000019d457b334",
+    "name": "Kestrel Class AX0",
+    "raw_kind": 36264,
+    "public_hash": 1068518404,
+    "container": "backpack",
+    "grant_receipt": "cases/eq-ship-001/ship-Kestrel-fixture-grant-receipt.json"
+  },
+  "equipped_state": "Original Arcadia ship and Officer Crest emblem remain equipped. No measured native ship equip occurred.",
+  "pixel_control": {
+    "paths": [
+      "client/295-ship-A-Arcadia-Orbit.png",
+      "client/296-ship-A-Character-open/002-wait.png",
+      "client/297-ship-A-equipment-open/008-wait.png",
+      "client/298-ship-stall-focus-Start-control/002-wait.png"
+    ],
+    "all_png_sha256": "85c9c1a06843281401606177c4bfc5372db1a3f9dc7beb3fa8c43eae358093cd",
+    "all_rgb_sha256": "7d0cd54a2ae358cedd0af5a02c3f909e5d1f3b74a583db6c3762691d9459ac84",
+    "qualification": "Start and bounded stick/Cross flow produced identical pixels. Focus correction plus a new bounded Start control also left the same image.",
+    "input_limit": "The equipment navigation flow297 ran after Start296 had failed to open the menu. It is retained as a failed navigation control and proves no equipment behavior."
+  },
+  "read_only_controls": {
+    "pine": "Reported running Destiny NPUB31202 on exact tracked PID 86389; not accepted as game liveness.",
+    "pad_helpers": "No remaining menu_action or rpcs3ctl flow process.",
+    "focus": "Owned game window 0x200007 was focused before the final negative control.",
+    "audio": "Effective Cubeb, held throughout. No audio or idle-cause attribution."
+  },
+  "preserved_log": {
+    "path": "client/pid86389-closed/RPCS3.log",
+    "bytes": 117324319,
+    "sha256": "f02e463efc1789c9a7e5af1e7a8db4f0f1b4c6d3bb51c2b33ebb62981086e3ed",
+    "limit": "A copy made immediately before stopping; the original live log may contain a short additional tail."
+  },
+  "frozen_trace": {
+    "path": "cases/eq-ship-001/client-stall-86389-frozen-bap.jsonl",
+    "bytes": 2605283,
+    "sha256": "5f5eb67158e2937b8eab2bb284d39154891e0ade040f555038384e24cddf5dc3"
+  },
+  "recovery": "Stopped only tracked owned RPCS3 PID86389 via rpcs3ctl. Restarted the unchanged owned binary/profile as PID152775. Current native title/Cross/Join popup progressed; full session and ship baseline remain pending.",
+  "assistance": "No config/audio/binary/source or DB restoration change during recovery. The server remains on the same guarded trace path and private variant.",
+  "no_field_result_claimed": true,
+  "recovery_addendum": {
+    "new_pid": 152775,
+    "main_session": "main-c70a67fc-2fd2-423e-ae9d-091e1cd18f4d",
+    "status": "Recovered with actual native menu and ship actions.",
+    "evidence": "eq-ship-002-result.json",
+    "baseline_investment_sha256": "0a878fb171f5ef678226c6297a29b99d0c0c58f3d6c1f769ba8a4beee2f9a993",
+    "baseline_unchanged_across_restart": true,
+    "audio_limit": "Effective Cubeb remained unchanged; no audio cause is claimed."
+  }
+}

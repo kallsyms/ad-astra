@@ -1,0 +1,98 @@
+{
+  "status": "passed",
+  "cases": 15,
+  "outcomes": [
+    {
+      "case": "authored-ready",
+      "qualified": true,
+      "ready": true,
+      "refusal": null
+    },
+    {
+      "case": "zero-ready",
+      "qualified": true,
+      "ready": true,
+      "refusal": null
+    },
+    {
+      "case": "prior-authored-unready",
+      "qualified": true,
+      "ready": false,
+      "refusal": null
+    },
+    {
+      "case": "prior-zero-unready",
+      "qualified": true,
+      "ready": false,
+      "refusal": null
+    },
+    {
+      "case": "pending-dispatch",
+      "qualified": true,
+      "ready": false,
+      "refusal": null
+    },
+    {
+      "case": "hash-transition-unready",
+      "qualified": true,
+      "ready": false,
+      "refusal": null
+    },
+    {
+      "case": "compact-hash-transition-unready",
+      "qualified": true,
+      "ready": false,
+      "refusal": null
+    },
+    {
+      "case": "other-hash-refused",
+      "qualified": false,
+      "ready": false,
+      "refusal": "RuntimeError: Hash trial lost the singleton predicate, operation or scalar whitelist"
+    },
+    {
+      "case": "other-operation-refused",
+      "qualified": false,
+      "ready": false,
+      "refusal": "RuntimeError: Hash trial lost the singleton predicate, operation or scalar whitelist"
+    },
+    {
+      "case": "extra-predicate-refused",
+      "qualified": false,
+      "ready": false,
+      "refusal": "RuntimeError: Hash trial lost the singleton predicate, operation or scalar whitelist"
+    },
+    {
+      "case": "wrong-callback-refused",
+      "qualified": false,
+      "ready": false,
+      "refusal": "RuntimeError: loaded Hash/player-reference callback registration differs"
+    },
+    {
+      "case": "wrong-owner-refused",
+      "qualified": false,
+      "ready": false,
+      "refusal": "RuntimeError: owned process lifetime differs"
+    },
+    {
+      "case": "wrong-current-refused",
+      "qualified": false,
+      "ready": false,
+      "refusal": "RuntimeError: not qualified Refinery Current152"
+    },
+    {
+      "case": "unrelated-cache-refused",
+      "qualified": false,
+      "ready": false,
+      "refusal": "RuntimeError: unrelated F33 cache fields changed during the observation"
+    },
+    {
+      "case": "wrong-console-reference-refused",
+      "qualified": false,
+      "ready": false,
+      "refusal": "RuntimeError: held F4 external requirement/reference changed"
+    }
+  ],
+  "reader_sha256": "c88a68fbac645c044408c3ccaa5291496ce94cd454512633e07a9c07d65d2f20",
+  "limit": "Offline source-qualified reader guard rehearsal only; no native callbacks, prompt or runtime result."
+}

@@ -1,0 +1,51 @@
+{
+  "id": "rpcs3-launch-status-followup002",
+  "created_utc": "2026-11-01T10:35:42.427161+00:00",
+  "predecessor": "validation001.json /fix001.patch retained",
+  "status": "root-requested existing PID write check and behavior-focused test correction complete",
+  "files": [
+    {
+      "path": "tools/rpcs3ctl.py",
+      "before_sha256": "fb56aeee8a719d2ea34921d17b1b32fda17dd4bedf6d2afe42416422df0f5569",
+      "after_sha256": "f499d12e0c61f4c8ec7a32bd8675c7aede54d446bc8893ca6ff9b446cdb9cae2"
+    },
+    {
+      "path": "tools/tests/test_rpcs3ctl_launch.py",
+      "before_sha256": "8d975f3b0691b5458cd359f701bf3f3d6ec231e09e3d8746ed1a57b130135b3e",
+      "after_sha256": "940e046a446bad6575201d7a94c29a43e780a2139b031086733dfb6fa8094387"
+    },
+    {
+      "path": "tools/README.md",
+      "before_sha256": "c04e48cf8cc383ccb41b346882aa5fe62b84fcfd1df43d8a63d2e13aa69c2085",
+      "after_sha256": "2bee862e226081c2d982f29d751d59c910b3aa9edc8850f894719e9784b5717e"
+    }
+  ],
+  "patch_sha256": "724121e345b685c1cbae9a2e656c1ab5b158e728d613609009e500bf50206145",
+  "behavior": "Before Popen, an existing regular PID target is actually opened O_WRONLY without create/truncate and closed. Unwritable/nonregular targets refuse; stale contents survive until successful spawn. Removed fsync call-count assertion; actual canary cleanup/output-failure checks remain.",
+  "validation": {
+    "argv": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools/tests",
+      "-p",
+      "test_rpcs3ctl_launch.py",
+      "-v"
+    ],
+    "exit_code": 0,
+    "methods": 13,
+    "new_controls": [
+      "Directory probe succeeds but existing PID target denies write: no spawn and original bytes held.",
+      "Writable existing tracker: original bytes visible at Popen boundary, new PID only afterward.",
+      "Nonregular existing tracker refuses before Popen."
+    ],
+    "git_diff_check_exit": 0
+  },
+  "limits": [
+    "No Remote/env/Qt/server flag changes.",
+    "No emulator/GPU/native launch; existing pinned runtime copies remain unchanged.",
+    "SABER remains pending explicit ENV lease clear."
+  ]
+}

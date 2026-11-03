@@ -1,0 +1,48 @@
+{
+  "id": "identity.capture-filter-implementation-review002",
+  "created_utc": "2026-10-29T07:52:55.068201+00:00",
+  "decision": "source_delta_clear_for_focused_checks_and_native_decode; execution outcomes still pending",
+  "preserved_finding": {
+    "path": "identity/capture-filter-implementation-review001.json",
+    "sha256": "82a829d218bfbd9004ea2120c3560db823073bdd0461e4884ece7e09596dec85"
+  },
+  "artifacts": [
+    {
+      "path": "actors/private-public-capture-filter-helper002.go.txt",
+      "sha256": "fc2a425e4f60d6868bf9b6c72e91a8cf4fdef13fd12e7adda0660f3bc8326616"
+    },
+    {
+      "path": "actors/private-public-capture-filter-tests002.go.txt",
+      "sha256": "8cabd0dea029dd992e78c98c58614704bda623dc50de6162e303c6a2e072e850"
+    },
+    {
+      "path": "actors/private-public-capture-filter-correction002.diff",
+      "sha256": "e6fc8fe72aeb4bc90e11905e92962b783a79f7a6cdf17120ef364e2d6fa582c9"
+    },
+    {
+      "path": "actors/private-public-capture-filter-entry001.diff",
+      "sha256": "7f65e456f12c2a63606583aaf11437fc1b73c078d31c6ebb08767faf96c4d90a"
+    }
+  ],
+  "correction_verified": [
+    "The new domain builds detached prepared records with missionCommandRecord, marshalSensorUpdates and ordinary sensorResponse after the same current-scene registration/ownership checks. It does not call commitWithDeferredWorld before transport.",
+    "Actual core.MissionAuthority and public-world replacement authority remain Before while queued. The batch carries existing receipt.commitStates plus worldAuthority, committed only after whole-write success under the existing source/owner/private Before guard.",
+    "The queued guard retains independent Before bytes. After receipt.written, a separate local guard copy checks After without mutating the queued guard. Shared atomic permit/baseline retirement still rejects uncertain or late writers.",
+    "Actual destinationCoreSensorSnapshotLocked/buildDestinationSensorSnapshot tests now run during pending B setup and after refusal/partial/timeout. They parse registered B framing and require no typed B/core authority, closing the independent ordinary-snapshot path.",
+    "The old public_capture branch retains its previous preparation/feedback behavior. No production event policy or generic publication framework changes."
+  ],
+  "other_review": [
+    "Exact fixed A222/B226 only; complete source snapshots, F12 retained/effective byte snapshots and full F4 held-field normalization remain separate from native applied outcomes.",
+    "Actual writer tests cover same-value control, reference change, exact primary restoration, queued predicate/F12/F4/owner/wave drift, no-write invalid requests and late queued transport refusal. No persistent final-set cache/native call is invented.",
+    "B scaffold has no fabricated reset. It is retired by owned lifetime teardown; uncertain sends remain uncertain rather than rolled back/retried."
+  ],
+  "remaining_validation": [
+    "Focused actual writer and failure tests must pass; reviewer did not execute Go.",
+    "Independent pristine full F4/F33 decode of actual Go writer outputs must establish sole reference delta, truthful B setup framing and exact primary restoration.",
+    "Phase-aware reader/host scope and actual fresh native B allocation remain later gates; no runtime is cleared here."
+  ],
+  "operational_limit": "An ordinary snapshot built from legitimate Before while an F4 change is queued could supersede that treatment later on wire. Actual traffic/native cache brackets must detect such refreshes; no field-insensitivity claim follows. This is not a request for a persistent override or another framework.",
+  "runtime_or_build_executed_by_reviewer": false,
+  "shared_RE_or_GPU_lease": false,
+  "owner_or_root_status_edits": false
+}

@@ -1,0 +1,44 @@
+{
+  "id": "filter-program062-owner-integration064",
+  "date": "2026-11-02",
+  "root_reviews": [
+    438,
+    439
+  ],
+  "before_inventory_sha256": "e310981e33981552d0cdd343d66c3e604255d97b44694976cfb89eb2310a1861",
+  "after_inventory_sha256": "89016c9ccf9ab12788ead1851c58313a54bc6b6ada7cce406ad60373444f5637",
+  "integrations": [
+    {
+      "row": 147,
+      "id": "go.bap.ObjectFilterState.Predicates",
+      "source_id": "sym_0f941f08049fea3c776944a6",
+      "root_review": 438,
+      "review_line_sha256": "ee5e06679dfe474281fba573677c29a4013202b81942dec704caa27a63bc534b",
+      "status": "verified-causal",
+      "prior_row_preserved": true
+    },
+    {
+      "row": 153,
+      "id": "go.bap.VolumeFilterPredicate.Operation",
+      "source_id": "sym_e2f6fcc864cce5b9d5965ee5",
+      "root_review": 438,
+      "review_line_sha256": "ee5e06679dfe474281fba573677c29a4013202b81942dec704caa27a63bc534b",
+      "status": "verified-causal",
+      "prior_row_preserved": true
+    },
+    {
+      "row": 155,
+      "id": "go.bap.VolumeFilterPredicate.Volume",
+      "source_id": "sym_9f435cf41ddade90a2068ef8",
+      "root_review": 439,
+      "review_line_sha256": "1ff1062e55f1d84e9e855e256349c79d778227422bde85cb8c3ff3b0449a3287",
+      "status": "verified-causal",
+      "prior_row_preserved": true
+    }
+  ],
+  "only_rows_147_153_155_changed": true,
+  "all_sibling_rows_top_sections_counts_frozen_identities_held": true,
+  "volume_after_frame_idle_noA2_no_inworld_restore_limits_held": true,
+  "root_result_ledger_aggregate_runtime_source_untouched": true,
+  "validation": "Deep equality outside exact three current rows, exact full prior-row preservation and frozen identity checks. Metadata-only; no tests or gameplay replay."
+}

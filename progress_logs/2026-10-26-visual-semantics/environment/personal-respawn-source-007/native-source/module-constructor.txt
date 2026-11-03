@@ -1,0 +1,27 @@
+pristine_sha256=c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8 range=0x003adddc:0x003ade44
+0x003adddc: 3c60013f  lis r3, 0x13f
+0x003adde0: 3c8001ad  lis r4, 0x1ad
+0x003adde4: 30639248  addic r3, r3, -0x6db8
+0x003adde8: 9064c25c  stw r3, -0x3da4(r4)
+0x003addec: 4e800020  blr
+0x003addf0: 38600001  li r3, 1
+0x003addf4: 3ca001ad  lis r5, 0x1ad
+0x003addf8: 7c630034  cntlzw r3, r3
+0x003addfc: 38c00000  li r6, 0
+0x003ade00: 5463dffe  rlwinm r3, r3, 0x1b, 0x1f, 0x1f
+0x003ade04: 3ce001ad  lis r7, 0x1ad
+0x003ade08: 68630001  xori r3, r3, 1
+0x003ade0c: 3c8001ad  lis r4, 0x1ad
+0x003ade10: 3d00013f  lis r8, 0x13f
+0x003ade14: 90c5c258  stw r6, -0x3da8(r5)
+0x003ade18: 3d2001ad  lis r9, 0x1ad
+0x003ade1c: 31089248  addic r8, r8, -0x6db8
+0x003ade20: 30a4c25c  addic r5, r4, -0x3da4
+0x003ade24: 9067c250  stw r3, -0x3db0(r7)
+0x003ade28: 3d40013f  lis r10, 0x13f
+0x003ade2c: 30eaca48  addic r7, r10, -0x35b8
+0x003ade30: 9069c254  stw r3, -0x3dac(r9)
+0x003ade34: 9104c25c  stw r8, -0x3da4(r4)
+0x003ade38: 90c50004  stw r6, 4(r5)
+0x003ade3c: 90e5000c  stw r7, 0xc(r5)
+0x003ade40: 4e800020  blr

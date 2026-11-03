@@ -1,0 +1,2308 @@
+{
+  "id": "actors-combat-identity-retained356",
+  "date": "2026-11-01",
+  "scope": "Proposed observational roles of exact fields203/220/221 only; retained actual accepted Guardian death/kill evidence, no new experiment/source coverage.",
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "inputs": [
+    {
+      "path": "captures/rpcs3/analysis/20261004-review-repairs/guardian-combat/wire.jsonl",
+      "bytes": 15635,
+      "sha256": "f906b87a2e440cb6ff01c26e42dcdbf2be782ebe67c805667d63164e82a70668"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261004-review-repairs/guardian-combat/wire-manifest.json",
+      "bytes": 1154,
+      "sha256": "aad6fa2f4cf72ae21539b8a2de73bf808aec217367e0440e6e0faef74d90d64f"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261004-review-repairs/guardian-combat/native-decoded.json",
+      "bytes": 24584,
+      "sha256": "0e00ef83fd697031c5b22fa0777695e678323e783fbe18f0f1f13fb1fc79b9ca"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261004-review-repairs/guardian-combat/proof.json",
+      "bytes": 4563,
+      "sha256": "b059f403a33cdf934ca496f9755fa85caabef00c0833709027591771a6aac852"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261004-review-repairs/guardian-combat/README.md",
+      "bytes": 3901,
+      "sha256": "140bbfedbea9c1486569d1501cc2e5151c26aad86043db35ea3e36fbd9b1da64"
+    },
+    {
+      "path": "v2/internal/bap/combat_incident.go",
+      "bytes": 6655,
+      "sha256": "a620c994a92a90ef37b317f024a1bad8f823628a4366f4451d72ddb56e033a37"
+    },
+    {
+      "path": "v2/internal/bap/mission_stats.go",
+      "bytes": 16708,
+      "sha256": "7489b089010ad14f8735c771f473526d89b40cdaca843ccb2eea2b454f13604a"
+    },
+    {
+      "path": "v2/internal/bap/testdata/combat-actor-reports.json",
+      "bytes": 10404,
+      "sha256": "ad8843a5fbcdf09163fe24c8c6f311dbf7d74496499d6589c284782db9207a0e"
+    },
+    {
+      "path": "v2/internal/bap/testdata/guardian-death-20261004.json",
+      "bytes": 2604,
+      "sha256": "1963b8e5e2c9630eaaeabd6b40ea26d1c9a179051b1e2a6f71dacff8c82cc719"
+    },
+    {
+      "path": "tools/audit_combat_checkpoint.py",
+      "bytes": 9956,
+      "sha256": "9360e63ce85c6d3f8aaacfbf325f0168e811318df50844cec73071fccd327872"
+    },
+    {
+      "path": "tools/offline_schema_record.py",
+      "bytes": 3678,
+      "sha256": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb"
+    }
+  ],
+  "existing_audit_reexecution": {
+    "counts": {
+      "combat_reports": 10,
+      "combat_1_candidates": 10,
+      "combat_schema_80803021": 10,
+      "c15_complete": 2
+    },
+    "classifications": {
+      "other/subject_match=[False, True]": 1,
+      "current_owned_kill_tags/subject_match=[True, False]": 9
+    },
+    "failures": []
+  },
+  "seven_existing_fixture_reexecution_pass": true,
+  "proposed_fields": [
+    {
+      "field_index": 203,
+      "ast_id": "sym_24b35325bb4fefa1166f064f",
+      "symbol": "CombatActor.CharacterKey",
+      "proposed_grade": "verified-observational",
+      "scope": "Exact retained Guardian native run: actual enemy death2454, ordinary respawn, nine controller kills3277..5059. Contextual actor+14 key matches owned subject on victim side for death and attacker side for kills; no new runtime."
+    },
+    {
+      "field_index": 220,
+      "ast_id": "sym_2b27df34cb05390637160178",
+      "symbol": "CombatIncident.Attacker",
+      "proposed_grade": "verified-observational",
+      "scope": "Exact retained Guardian native run: actual enemy death2454, ordinary respawn, nine controller kills3277..5059. Contextual actor+14 key matches owned subject on victim side for death and attacker side for kills; no new runtime."
+    },
+    {
+      "field_index": 221,
+      "ast_id": "sym_da5b1f189678da715e21dbb3",
+      "symbol": "CombatIncident.Victim",
+      "proposed_grade": "verified-observational",
+      "scope": "Exact retained Guardian native run: actual enemy death2454, ordinary respawn, nine controller kills3277..5059. Contextual actor+14 key matches owned subject on victim side for death and attacker side for kills; no new runtime."
+    }
+  ],
+  "native_descriptors": {
+    "80803021": {
+      "root": "011ee740",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155884580,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155884576,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 96,
+          "bit_or_hash": 96,
+          "tag": 5
+        },
+        {
+          "index": 2,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155884576,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 144,
+          "bit_or_hash": 144,
+          "tag": 11
+        },
+        {
+          "index": 3,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155895641,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 192,
+          "bit_or_hash": 192,
+          "tag": 17
+        },
+        {
+          "index": 4,
+          "type_id": 11,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 32,
+          "aux2": 0,
+          "object_offset": 704,
+          "bit_or_hash": 628,
+          "tag": 0
+        },
+        {
+          "index": 5,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155890517,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 708,
+          "bit_or_hash": 632,
+          "tag": 17
+        },
+        {
+          "index": 6,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155890517,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 772,
+          "bit_or_hash": 696,
+          "tag": 17
+        },
+        {
+          "index": 7,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155890517,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 836,
+          "bit_or_hash": 760,
+          "tag": 17
+        },
+        {
+          "index": 8,
+          "type_id": 9,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 900,
+          "bit_or_hash": 824,
+          "tag": 0
+        },
+        {
+          "index": 9,
+          "type_id": 9,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 904,
+          "bit_or_hash": 828,
+          "tag": 0
+        }
+      ],
+      "array": null
+    },
+    "80803023": {
+      "root": "011a7784",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155884580,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155884574,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 96,
+          "bit_or_hash": 96,
+          "tag": 5
+        },
+        {
+          "index": 2,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155884574,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 144,
+          "bit_or_hash": 144,
+          "tag": 11
+        },
+        {
+          "index": 3,
+          "type_id": 9,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 192,
+          "bit_or_hash": 192,
+          "tag": 17
+        },
+        {
+          "index": 4,
+          "type_id": 9,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 196,
+          "bit_or_hash": 196,
+          "tag": 18
+        },
+        {
+          "index": 5,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155895643,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 200,
+          "bit_or_hash": 200,
+          "tag": 19
+        },
+        {
+          "index": 6,
+          "type_id": 11,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 32,
+          "aux2": 0,
+          "object_offset": 712,
+          "bit_or_hash": 636,
+          "tag": 0
+        },
+        {
+          "index": 7,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155890517,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 716,
+          "bit_or_hash": 640,
+          "tag": 19
+        },
+        {
+          "index": 8,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155890517,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 780,
+          "bit_or_hash": 704,
+          "tag": 19
+        },
+        {
+          "index": 9,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155890517,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 844,
+          "bit_or_hash": 768,
+          "tag": 19
+        },
+        {
+          "index": 10,
+          "type_id": 9,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 908,
+          "bit_or_hash": 832,
+          "tag": 0
+        },
+        {
+          "index": 11,
+          "type_id": 9,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 912,
+          "bit_or_hash": 836,
+          "tag": 0
+        }
+      ],
+      "array": null
+    },
+    "80803020": {
+      "root": "0115abac",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155874694,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 3,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 1,
+          "bit_width": 2,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 11,
+          "bit_or_hash": 11,
+          "tag": 0
+        },
+        {
+          "index": 2,
+          "type_id": 9,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 12,
+          "bit_or_hash": 12,
+          "tag": 1
+        },
+        {
+          "index": 3,
+          "type_id": 9,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 16,
+          "bit_or_hash": 16,
+          "tag": 2
+        },
+        {
+          "index": 4,
+          "type_id": 35,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 20,
+          "bit_or_hash": 20,
+          "tag": 3
+        },
+        {
+          "index": 5,
+          "type_id": 10,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 64,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 32,
+          "bit_or_hash": 32,
+          "tag": 4
+        },
+        {
+          "index": 6,
+          "type_id": 10,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 64,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 40,
+          "bit_or_hash": 40,
+          "tag": 5
+        }
+      ],
+      "array": null
+    },
+    "8080301e": {
+      "root": "0117edb0",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155874694,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 3,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 1,
+          "bit_width": 2,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 11,
+          "bit_or_hash": 11,
+          "tag": 0
+        },
+        {
+          "index": 2,
+          "type_id": 9,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 12,
+          "bit_or_hash": 12,
+          "tag": 1
+        },
+        {
+          "index": 3,
+          "type_id": 9,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 16,
+          "bit_or_hash": 16,
+          "tag": 2
+        },
+        {
+          "index": 4,
+          "type_id": 35,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 20,
+          "bit_or_hash": 20,
+          "tag": 3
+        },
+        {
+          "index": 5,
+          "type_id": 10,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 64,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 32,
+          "bit_or_hash": 32,
+          "tag": 4
+        },
+        {
+          "index": 6,
+          "type_id": 10,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 64,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 40,
+          "bit_or_hash": 40,
+          "tag": 5
+        }
+      ],
+      "array": null
+    },
+    "80800986": {
+      "root": "01187c3c",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 2,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 2,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 1,
+          "bit_or_hash": 1,
+          "tag": 0
+        },
+        {
+          "index": 2,
+          "type_id": 2,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 2,
+          "bit_or_hash": 2,
+          "tag": 0
+        },
+        {
+          "index": 3,
+          "type_id": 9,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 4,
+          "bit_or_hash": 4,
+          "tag": 0
+        },
+        {
+          "index": 4,
+          "type_id": 3,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 1,
+          "bit_width": 3,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 8,
+          "bit_or_hash": 8,
+          "tag": 0
+        },
+        {
+          "index": 5,
+          "type_id": 3,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 1,
+          "bit_width": 2,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 9,
+          "bit_or_hash": 9,
+          "tag": 0
+        },
+        {
+          "index": 6,
+          "type_id": 3,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 3,
+          "bit_width": 6,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 10,
+          "bit_or_hash": 10,
+          "tag": 0
+        }
+      ],
+      "array": null
+    },
+    "80803024": {
+      "root": "01194938",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155874754,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 5,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 2147483648,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 60,
+          "bit_or_hash": 60,
+          "tag": 0
+        },
+        {
+          "index": 2,
+          "type_id": 3,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 1,
+          "bit_width": 3,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 64,
+          "bit_or_hash": 64,
+          "tag": 0
+        },
+        {
+          "index": 3,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155883192,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 65,
+          "bit_or_hash": 65,
+          "tag": 4
+        },
+        {
+          "index": 4,
+          "type_id": 2,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 67,
+          "bit_or_hash": 67,
+          "tag": 0
+        },
+        {
+          "index": 5,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155888894,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 68,
+          "bit_or_hash": 68,
+          "tag": 5
+        },
+        {
+          "index": 6,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155888894,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 75,
+          "bit_or_hash": 75,
+          "tag": 5
+        },
+        {
+          "index": 7,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155888894,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 82,
+          "bit_or_hash": 82,
+          "tag": 5
+        }
+      ],
+      "array": null
+    },
+    "808009c2": {
+      "root": "0118bb70",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155873647,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 3,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 128,
+          "bit_width": 8,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 24,
+          "bit_or_hash": 24,
+          "tag": 0
+        },
+        {
+          "index": 2,
+          "type_id": 3,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 128,
+          "bit_width": 8,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 25,
+          "bit_or_hash": 25,
+          "tag": 1
+        },
+        {
+          "index": 3,
+          "type_id": 13,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 128,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 32,
+          "bit_or_hash": 32,
+          "tag": 0
+        },
+        {
+          "index": 4,
+          "type_id": 4,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 32768,
+          "bit_width": 16,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 48,
+          "bit_or_hash": 48,
+          "tag": 2
+        },
+        {
+          "index": 5,
+          "type_id": 11,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 32,
+          "aux2": 0,
+          "object_offset": 52,
+          "bit_or_hash": 52,
+          "tag": 3
+        },
+        {
+          "index": 6,
+          "type_id": 9,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 56,
+          "bit_or_hash": 56,
+          "tag": 0
+        }
+      ],
+      "array": null
+    }
+  },
+  "native_dispatch_spans": [
+    {
+      "address": "00e45664",
+      "end_exclusive": "00e456d0",
+      "hex": "7c0802a64825cb31f821ff81f801009060df0000607e00004b3861b12c030000418200283c60018f63e4000063c5000063c6000038e000008063b5c8806300004b395b05480000243c60018e63e4000063c5000063c6000038e000008063ed7c806300004b395ae138210080",
+      "sha256": "a2e707ced576d6c1bf4a87bd2b0be13f90fe6336f0fe0685a120145263919d15",
+      "meaning_limit": "Existing contextual type35 dispatch; no universal64-bit type35 interpretation."
+    }
+  ],
+  "actual_reports": [
+    {
+      "frame": 2454,
+      "time": 1791131011.586447,
+      "connection": 1,
+      "events": [
+        606,
+        1484,
+        1662,
+        2185
+      ],
+      "schema": "80803021",
+      "payload_hex": "5a50178844000000021e6bf917fbfa15624cae208ee3420860d2ae00b27f05b05d055c4b690000001ae0000000003100000020000031000000000001004800012a99f5738515c08e4ee2e047277160000000000000001000000000000000080000000000000000c08e4ee2a83302393b8b811c9dc5900000000879afe4794993156afa5ea961394829c0be1d8420836115a66ee707da4ebf50786b52560524ebf50786b52560527b3c1c3c306ca39ab4e2d67f400000000000000000",
+      "payload_sha256": "ab4f082e6f03b48ebf0e145f4d9353015aacbafa29b9823b1882e7f03c163656",
+      "body_hex": "212f2e633f444978b4a02f1088000000043cd7f22ff7f42ac4995c411dc68410c1a55c0164fe0b60ba0ab896d200000035c0000000006200000040000062000000000002009000025533eae70a2b811c9dc5c08e4ee2c0000000000000002000000000000000100000000000000001811c9dc550660472771702393b8b2000000010f35fc8f293262ad5f4bd52c2729053817c3b084106c22b4cddce0fb49d7ea0f0d6a4ac0a49d7ea0f0d6a4ac0a4f678387860d9473569c5acfe800000000000000000",
+      "body_sha256": "872e3fa5f49eb78d0d2df61bbad001e231ef2a766a78a2f8cfb4f73b464bac57",
+      "bits": 1499,
+      "zero_padding_bits": 5,
+      "identity": {
+        "subject": "2000000010f35fc8",
+        "actors": [
+          {
+            "unknown04": "54cfab9c",
+            "player_key": "0000000000000000",
+            "matches_subject": false
+          },
+          {
+            "unknown04": "811c9dc5",
+            "player_key": "2000000010f35fc8",
+            "matches_subject": true
+          }
+        ]
+      },
+      "decoded_combat": {
+        "header": {
+          "serial": "5a501788",
+          "subject_kind": 1,
+          "subject_key": "2000000010f35fc8"
+        },
+        "context": {
+          "unknown18": -1,
+          "unknown19": -1,
+          "position": [
+            86.14371490478516,
+            -583.44384765625,
+            8.756428718566895
+          ],
+          "unknown30": 44,
+          "unknown34": 1.0222222805023193,
+          "unknown38": "82ae25b4",
+          "unknown3c": 13,
+          "unknown40": 2,
+          "unknown41": [
+            0,
+            0
+          ],
+          "unknown43": false,
+          "unknown44": "00000018800000",
+          "applied_hit_tags": "10000018800000",
+          "unknown52": "00000080240000"
+        },
+        "attacker": {
+          "identity_flags": [
+            true,
+            false,
+            false
+          ],
+          "name_hash": "54cfab9c",
+          "unknown08": 0,
+          "unknown09": 0,
+          "unknown0a": 2,
+          "unknown0b": 0,
+          "unknown0c": "811c9dc5",
+          "unknown10": "811c9dc5",
+          "character_key": "0000000000000000",
+          "unknown20": "0000000000000000",
+          "unknown28": "0000000000000000"
+        },
+        "victim": {
+          "identity_flags": [
+            false,
+            false,
+            false
+          ],
+          "name_hash": "811c9dc5",
+          "unknown08": 1,
+          "unknown09": 1,
+          "unknown0a": 0,
+          "unknown0b": -1,
+          "unknown0c": "811c9dc5",
+          "unknown10": "811c9dc5",
+          "character_key": "2000000010f35fc8",
+          "unknown20": "e5264c55abe97aa5",
+          "unknown28": "09ca414e05f0ec21"
+        },
+        "compatible_tails": [
+          {
+            "schema": "80803021",
+            "contributors": [],
+            "unknown2c0": 22.067785263061523,
+            "unknown2c4": [
+              2000174802,
+              1979352003,
+              1519562793
+            ],
+            "unknown304": [
+              1979352003,
+              1519562793
+            ],
+            "unknown344": [
+              3655393761,
+              2204441813,
+              2803282938
+            ],
+            "unknown384": 0,
+            "unknown388": 0,
+            "bits": 1499
+          }
+        ],
+        "attacker_owned": false,
+        "victim_owned": true,
+        "mission_kind": "death"
+      },
+      "retained_outcome": "death"
+    },
+    {
+      "frame": 3277,
+      "time": 1791131403.8278499,
+      "connection": 1,
+      "events": [
+        606,
+        1484,
+        1893,
+        1073,
+        2547,
+        3044
+      ],
+      "schema": "80803021",
+      "payload_hex": "5a50178b44000000021e6bf917fc3a154f0526208cfafa084f686e00427f000001055c4b690000001a6000000001004800002000010048000000000031000000302393b8aa0cc08e4ee2e047277164000000021e6bf91e5264c55abe97aa584e520a702f87610caa67d5ce145702393b8b811c9dc5800000000000000040000000000000002000000000000000008284fa528ee707da5b3c1c3c306ca39ab4e2d67f47b3c1c3c306ca39ab4e2d67f44ebf50786b525605200000000000000000",
+      "payload_sha256": "d17998fee7b53b4d7efec7fcfe7b79811cf87ae6b6edab4b2aedebde37f1c2d0",
+      "body_hex": "312f2e63b2a18cf9df2180b4a02f1688000000043cd7f22ff8742a9e0a4c4119f5f4109ed0dc0084fe0000020ab896d200000034c000000002009000004000020090000000000062000000604727715419811c9dc5c08e4ee2c8000000043cd7f23ca4c98ab57d2f54b09ca414e05f0ec21954cfab9c28ae0472771702393b8b000000000000000080000000000000004000000000000000010509f4a51dce0fb4b678387860d9473569c5acfe8f678387860d9473569c5acfe89d7ea0f0d6a4ac0a400000000000000000",
+      "body_sha256": "8901b8caa5389a1a99808e4ae7e423bf75fd1f756f6a671c20d5a030af803215",
+      "bits": 1531,
+      "zero_padding_bits": 5,
+      "identity": {
+        "subject": "2000000010f35fc8",
+        "actors": [
+          {
+            "unknown04": "811c9dc5",
+            "player_key": "2000000010f35fc8",
+            "matches_subject": true
+          },
+          {
+            "unknown04": "54cfab9c",
+            "player_key": "0000000000000000",
+            "matches_subject": false
+          }
+        ]
+      },
+      "decoded_combat": {
+        "header": {
+          "serial": "5a50178b",
+          "subject_kind": 1,
+          "subject_key": "2000000010f35fc8"
+        },
+        "context": {
+          "unknown18": -1,
+          "unknown19": 7,
+          "position": [
+            84.93875122070312,
+            -582.4901733398438,
+            8.620373725891113
+          ],
+          "unknown30": 16,
+          "unknown34": 1.0,
+          "unknown38": "82ae25b4",
+          "unknown3c": 13,
+          "unknown40": 0,
+          "unknown41": [
+            0,
+            0
+          ],
+          "unknown43": false,
+          "unknown44": "00000080240000",
+          "applied_hit_tags": "10000080240000",
+          "unknown52": "00000018800000"
+        },
+        "attacker": {
+          "identity_flags": [
+            false,
+            false,
+            false
+          ],
+          "name_hash": "811c9dc5",
+          "unknown08": 1,
+          "unknown09": 1,
+          "unknown0a": 0,
+          "unknown0b": -1,
+          "unknown0c": "811c9dc5",
+          "unknown10": "811c9dc5",
+          "character_key": "2000000010f35fc8",
+          "unknown20": "e5264c55abe97aa5",
+          "unknown28": "09ca414e05f0ec21"
+        },
+        "victim": {
+          "identity_flags": [
+            true,
+            false,
+            false
+          ],
+          "name_hash": "54cfab9c",
+          "unknown08": 0,
+          "unknown09": 0,
+          "unknown0a": 2,
+          "unknown0b": 0,
+          "unknown0c": "811c9dc5",
+          "unknown10": "811c9dc5",
+          "character_key": "0000000000000000",
+          "unknown20": "0000000000000000",
+          "unknown28": "0000000000000000"
+        },
+        "compatible_tails": [
+          {
+            "schema": "80803021",
+            "contributors": [],
+            "unknown2c0": 12.155556678771973,
+            "unknown2c4": [
+              2000174802,
+              3655393761,
+              2204441813,
+              2803282938
+            ],
+            "unknown304": [
+              3655393761,
+              2204441813,
+              2803282938
+            ],
+            "unknown344": [
+              1979352003,
+              1519562793
+            ],
+            "unknown384": 0,
+            "unknown388": 0,
+            "bits": 1531
+          }
+        ],
+        "attacker_owned": true,
+        "victim_owned": false,
+        "mission_kind": "kill"
+      },
+      "retained_outcome": "kill"
+    },
+    {
+      "frame": 4124,
+      "time": 1791131876.333032,
+      "connection": 1,
+      "events": [
+        606,
+        1484,
+        1893,
+        2396,
+        1948,
+        1990,
+        2633,
+        3044,
+        3053,
+        1105
+      ],
+      "schema": "80803021",
+      "payload_hex": "5a50178c44000000021e6bf9186bfa15096efe209f33da08c1175e00667f000001055c4b690000001a6000000001004800004001a10048080800000112000000302393b8aa0cc08e4ee2e047277164000000021e6bf91e5264c55abe97aa584e520a702f87610cf85c0cfa145702393b8b811c9dc58000000000000000400000000000000020000000000000000083038516f2c5d4337bdcb31fdb3c1c3c306ca39ab4e2d67f5798ac325b58cf1667b3c1c3c306ca39ab4e2d67f44e97bfdd7ae9dc75e00000000000000000",
+      "payload_sha256": "83cd00495ede81fe6eb7c14cae9e8295bdee2cd17303e4bfb35c26a785d4dc8c",
+      "body_hex": "512f2e63b2cae3ce3e3524df25f6a28998b4a02f1888000000043cd7f230d7f42a12ddfc413e67b411822ebc00ccfe0000020ab896d200000034c000000002009000008003420090101000000224000000604727715419811c9dc5c08e4ee2c8000000043cd7f23ca4c98ab57d2f54b09ca414e05f0ec219f0b819f428ae0472771702393b8b0000000000000000800000000000000040000000000000000106070a2de58ba866f7b9663fb678387860d9473569c5acfeaf315864b6b19e2ccf678387860d9473569c5acfe89d2f7fbaf5d3b8ebc00000000000000000",
+      "body_sha256": "cb3ac9eb1ffa7cb4ce2b344eaf4b181b30240151ee4e6038082e0d044286bb60",
+      "bits": 1627,
+      "zero_padding_bits": 5,
+      "identity": {
+        "subject": "2000000010f35fc8",
+        "actors": [
+          {
+            "unknown04": "811c9dc5",
+            "player_key": "2000000010f35fc8",
+            "matches_subject": true
+          },
+          {
+            "unknown04": "f0b819f4",
+            "player_key": "0000000000000000",
+            "matches_subject": false
+          }
+        ]
+      },
+      "decoded_combat": {
+        "header": {
+          "serial": "5a50178c",
+          "subject_kind": 1,
+          "subject_key": "2000000010f35fc8"
+        },
+        "context": {
+          "unknown18": 6,
+          "unknown19": -1,
+          "position": [
+            80.58959197998047,
+            -591.6012573242188,
+            9.508524894714355
+          ],
+          "unknown30": 25,
+          "unknown34": 1.0,
+          "unknown38": "82ae25b4",
+          "unknown3c": 13,
+          "unknown40": 0,
+          "unknown41": [
+            0,
+            0
+          ],
+          "unknown43": false,
+          "unknown44": "00000080240000",
+          "applied_hit_tags": "2000d080240404",
+          "unknown52": "00000089000000"
+        },
+        "attacker": {
+          "identity_flags": [
+            false,
+            false,
+            false
+          ],
+          "name_hash": "811c9dc5",
+          "unknown08": 1,
+          "unknown09": 1,
+          "unknown0a": 0,
+          "unknown0b": -1,
+          "unknown0c": "811c9dc5",
+          "unknown10": "811c9dc5",
+          "character_key": "2000000010f35fc8",
+          "unknown20": "e5264c55abe97aa5",
+          "unknown28": "09ca414e05f0ec21"
+        },
+        "victim": {
+          "identity_flags": [
+            true,
+            false,
+            false
+          ],
+          "name_hash": "f0b819f4",
+          "unknown08": 0,
+          "unknown09": 0,
+          "unknown0a": 2,
+          "unknown0b": 0,
+          "unknown0c": "811c9dc5",
+          "unknown10": "811c9dc5",
+          "character_key": "0000000000000000",
+          "unknown20": "0000000000000000",
+          "unknown28": "0000000000000000"
+        },
+        "compatible_tails": [
+          {
+            "schema": "80803021",
+            "contributors": [],
+            "unknown2c0": 16.21999168395996,
+            "unknown2c4": [
+              2519638427,
+              3739588862,
+              3655393761,
+              2204441813,
+              2803282938,
+              3167052178,
+              3670440115
+            ],
+            "unknown304": [
+              3655393761,
+              2204441813,
+              2803282938
+            ],
+            "unknown344": [
+              1958608619,
+              3612271535
+            ],
+            "unknown384": 0,
+            "unknown388": 0,
+            "bits": 1627
+          }
+        ],
+        "attacker_owned": true,
+        "victim_owned": false,
+        "mission_kind": "kill"
+      },
+      "retained_outcome": "kill"
+    },
+    {
+      "frame": 4322,
+      "time": 1791131997.8125963,
+      "connection": 1,
+      "events": [
+        606,
+        1484,
+        1893,
+        2396,
+        1948,
+        1990,
+        2547,
+        3044,
+        3053,
+        1105
+      ],
+      "schema": "80803021",
+      "payload_hex": "5a50178d44000000021e6bf9186bfa14e9c47e207d952a07d8219600427f000001055c4b690000001a6000000001004800004001a10048080800000031000000302393b8aa0cc08e4ee2e047277164000000021e6bf91e5264c55abe97aa584e520a702f87610caa67d5ce145702393b8b811c9dc58000000000000000400000000000000020000000000000000083e88f3ef2c5d4337bdcb31fdb3c1c3c306ca39ab4e2d67f5798ac325b58cf1667b3c1c3c306ca39ab4e2d67f44ebf50786b525605200000000000000000",
+      "payload_sha256": "0f2b6a76c9b1735055d3ae5c2eee7aa859678a848d156d5a443d44d1ae30ff96",
+      "body_hex": "512f2e63b2cae3ce3e34f9df25f6a28998b4a02f1a88000000043cd7f230d7f429d388fc40fb2a540fb0432c0084fe0000020ab896d200000034c000000002009000008003420090101000000062000000604727715419811c9dc5c08e4ee2c8000000043cd7f23ca4c98ab57d2f54b09ca414e05f0ec21954cfab9c28ae0472771702393b8b0000000000000000800000000000000040000000000000000107d11e7de58ba866f7b9663fb678387860d9473569c5acfeaf315864b6b19e2ccf678387860d9473569c5acfe89d7ea0f0d6a4ac0a400000000000000000",
+      "body_sha256": "6f82f6b5b3b4d4130291418c19a0dbdddf4ab7fe6d8aa446c39df115a12c4fa2",
+      "bits": 1627,
+      "zero_padding_bits": 5,
+      "identity": {
+        "subject": "2000000010f35fc8",
+        "actors": [
+          {
+            "unknown04": "811c9dc5",
+            "player_key": "2000000010f35fc8",
+            "matches_subject": true
+          },
+          {
+            "unknown04": "54cfab9c",
+            "player_key": "0000000000000000",
+            "matches_subject": false
+          }
+        ]
+      },
+      "decoded_combat": {
+        "header": {
+          "serial": "5a50178d",
+          "subject_kind": 1,
+          "subject_key": "2000000010f35fc8"
+        },
+        "context": {
+          "unknown18": 6,
+          "unknown19": -1,
+          "position": [
+            78.61046600341797,
+            -574.7913208007812,
+            7.84426212310791
+          ],
+          "unknown30": 16,
+          "unknown34": 1.0,
+          "unknown38": "82ae25b4",
+          "unknown3c": 13,
+          "unknown40": 0,
+          "unknown41": [
+            0,
+            0
+          ],
+          "unknown43": false,
+          "unknown44": "00000080240000",
+          "applied_hit_tags": "2000d080240404",
+          "unknown52": "00000018800000"
+        },
+        "attacker": {
+          "identity_flags": [
+            false,
+            false,
+            false
+          ],
+          "name_hash": "811c9dc5",
+          "unknown08": 1,
+          "unknown09": 1,
+          "unknown0a": 0,
+          "unknown0b": -1,
+          "unknown0c": "811c9dc5",
+          "unknown10": "811c9dc5",
+          "character_key": "2000000010f35fc8",
+          "unknown20": "e5264c55abe97aa5",
+          "unknown28": "09ca414e05f0ec21"
+        },
+        "victim": {
+          "identity_flags": [
+            true,
+            false,
+            false
+          ],
+          "name_hash": "54cfab9c",
+          "unknown08": 0,
+          "unknown09": 0,
+          "unknown0a": 2,
+          "unknown0b": 0,
+          "unknown0c": "811c9dc5",
+          "unknown10": "811c9dc5",
+          "character_key": "0000000000000000",
+          "unknown20": "0000000000000000",
+          "unknown28": "0000000000000000"
+        },
+        "compatible_tails": [
+          {
+            "schema": "80803021",
+            "contributors": [],
+            "unknown2c0": 30.534971237182617,
+            "unknown2c4": [
+              2519638427,
+              3739588862,
+              3655393761,
+              2204441813,
+              2803282938,
+              3167052178,
+              3670440115
+            ],
+            "unknown304": [
+              3655393761,
+              2204441813,
+              2803282938
+            ],
+            "unknown344": [
+              1979352003,
+              1519562793
+            ],
+            "unknown384": 0,
+            "unknown388": 0,
+            "bits": 1627
+          }
+        ],
+        "attacker_owned": true,
+        "victim_owned": false,
+        "mission_kind": "kill"
+      },
+      "retained_outcome": "kill"
+    },
+    {
+      "frame": 4426,
+      "time": 1791132075.0434089,
+      "connection": 1,
+      "events": [
+        606,
+        1484,
+        1893,
+        2396,
+        1948,
+        1990,
+        2547,
+        3044,
+        3053,
+        1105
+      ],
+      "schema": "80803021",
+      "payload_hex": "5a50178e44000000021e6bf9186bfa148c9d1e20627a9a07a49c5e00427f000001055c4b690000001a6000000001004800004001a10048080800000031000000302393b8aa0cc08e4ee2e047277164000000021e6bf91e5264c55abe97aa584e520a702f87610caa67d5ce145702393b8b811c9dc58000000000000000400000000000000020000000000000000081271818f2c5d4337bdcb31fdb3c1c3c306ca39ab4e2d67f5798ac325b58cf1667b3c1c3c306ca39ab4e2d67f44ebf50786b525605200000000000000000",
+      "payload_sha256": "1012e7f8ffa1c3188ac29b301f22e43d1f682aa810947dc070840ef1d99e5c49",
+      "body_hex": "512f2e63b2cae3ce3e34f9df25f6a28998b4a02f1c88000000043cd7f230d7f429193a3c40c4f5340f4938bc0084fe0000020ab896d200000034c000000002009000008003420090101000000062000000604727715419811c9dc5c08e4ee2c8000000043cd7f23ca4c98ab57d2f54b09ca414e05f0ec21954cfab9c28ae0472771702393b8b00000000000000008000000000000000400000000000000001024e3031e58ba866f7b9663fb678387860d9473569c5acfeaf315864b6b19e2ccf678387860d9473569c5acfe89d7ea0f0d6a4ac0a400000000000000000",
+      "body_sha256": "a28b1be2c5be0bb68b1872c45421bb9e0e8b815215f6d8c6c5f0a677384dbf23",
+      "bits": 1627,
+      "zero_padding_bits": 5,
+      "identity": {
+        "subject": "2000000010f35fc8",
+        "actors": [
+          {
+            "unknown04": "811c9dc5",
+            "player_key": "2000000010f35fc8",
+            "matches_subject": true
+          },
+          {
+            "unknown04": "54cfab9c",
+            "player_key": "0000000000000000",
+            "matches_subject": false
+          }
+        ]
+      },
+      "decoded_combat": {
+        "header": {
+          "serial": "5a50178e",
+          "subject_kind": 1,
+          "subject_key": "2000000010f35fc8"
+        },
+        "context": {
+          "unknown18": 6,
+          "unknown19": -1,
+          "position": [
+            72.7883529663086,
+            -561.2394409179688,
+            7.64301061630249
+          ],
+          "unknown30": 16,
+          "unknown34": 1.0,
+          "unknown38": "82ae25b4",
+          "unknown3c": 13,
+          "unknown40": 0,
+          "unknown41": [
+            0,
+            0
+          ],
+          "unknown43": false,
+          "unknown44": "00000080240000",
+          "applied_hit_tags": "2000d080240404",
+          "unknown52": "00000018800000"
+        },
+        "attacker": {
+          "identity_flags": [
+            false,
+            false,
+            false
+          ],
+          "name_hash": "811c9dc5",
+          "unknown08": 1,
+          "unknown09": 1,
+          "unknown0a": 0,
+          "unknown0b": -1,
+          "unknown0c": "811c9dc5",
+          "unknown10": "811c9dc5",
+          "character_key": "2000000010f35fc8",
+          "unknown20": "e5264c55abe97aa5",
+          "unknown28": "09ca414e05f0ec21"
+        },
+        "victim": {
+          "identity_flags": [
+            true,
+            false,
+            false
+          ],
+          "name_hash": "54cfab9c",
+          "unknown08": 0,
+          "unknown09": 0,
+          "unknown0a": 2,
+          "unknown0b": 0,
+          "unknown0c": "811c9dc5",
+          "unknown10": "811c9dc5",
+          "character_key": "0000000000000000",
+          "unknown20": "0000000000000000",
+          "unknown28": "0000000000000000"
+        },
+        "compatible_tails": [
+          {
+            "schema": "80803021",
+            "contributors": [],
+            "unknown2c0": 4.610845565795898,
+            "unknown2c4": [
+              2519638427,
+              3739588862,
+              3655393761,
+              2204441813,
+              2803282938,
+              3167052178,
+              3670440115
+            ],
+            "unknown304": [
+              3655393761,
+              2204441813,
+              2803282938
+            ],
+            "unknown344": [
+              1979352003,
+              1519562793
+            ],
+            "unknown384": 0,
+            "unknown388": 0,
+            "bits": 1627
+          }
+        ],
+        "attacker_owned": true,
+        "victim_owned": false,
+        "mission_kind": "kill"
+      },
+      "retained_outcome": "kill"
+    },
+    {
+      "frame": 4540,
+      "time": 1791132149.5795536,
+      "connection": 1,
+      "events": [
+        606,
+        1484,
+        1893,
+        2396,
+        1948,
+        1990,
+        2547,
+        3044,
+        3053,
+        1105
+      ],
+      "schema": "80803021",
+      "payload_hex": "5a50178f44000000021e6bf9186bfa147bf73e205e68da082ac2be00427f000001055c4b690000001a6000000001004800004001a10048080800000031000000302393b8aa0cc08e4ee2e047277164000000021e6bf91e5264c55abe97aa584e520a702f87610caa67d5ce145702393b8b811c9dc58000000000000000400000000000000020000000000000000082b039e0f2c5d4337bdcb31fdb3c1c3c306ca39ab4e2d67f5798ac325b58cf1667b3c1c3c306ca39ab4e2d67f44ebf50786b525605200000000000000000",
+      "payload_sha256": "b495a06fedb7c06de324c391426be3ea927579ba69e1b0aca2d912a8793a5d7c",
+      "body_hex": "512f2e63b2cae3ce3e34f9df25f6a28998b4a02f1e88000000043cd7f230d7f428f7ee7c40bcd1b41055857c0084fe0000020ab896d200000034c000000002009000008003420090101000000062000000604727715419811c9dc5c08e4ee2c8000000043cd7f23ca4c98ab57d2f54b09ca414e05f0ec21954cfab9c28ae0472771702393b8b00000000000000008000000000000000400000000000000001056073c1e58ba866f7b9663fb678387860d9473569c5acfeaf315864b6b19e2ccf678387860d9473569c5acfe89d7ea0f0d6a4ac0a400000000000000000",
+      "body_sha256": "7ec8bfb881bc57a769fca8d77a37dcb2d7b579e79e7b657f31e394f1be2bdd5d",
+      "bits": 1627,
+      "zero_padding_bits": 5,
+      "identity": {
+        "subject": "2000000010f35fc8",
+        "actors": [
+          {
+            "unknown04": "811c9dc5",
+            "player_key": "2000000010f35fc8",
+            "matches_subject": true
+          },
+          {
+            "unknown04": "54cfab9c",
+            "player_key": "0000000000000000",
+            "matches_subject": false
+          }
+        ]
+      },
+      "decoded_combat": {
+        "header": {
+          "serial": "5a50178f",
+          "subject_kind": 1,
+          "subject_key": "2000000010f35fc8"
+        },
+        "context": {
+          "unknown18": 6,
+          "unknown19": -1,
+          "position": [
+            71.74785614013672,
+            -559.2047729492188,
+            8.334067344665527
+          ],
+          "unknown30": 16,
+          "unknown34": 1.0,
+          "unknown38": "82ae25b4",
+          "unknown3c": 13,
+          "unknown40": 0,
+          "unknown41": [
+            0,
+            0
+          ],
+          "unknown43": false,
+          "unknown44": "00000080240000",
+          "applied_hit_tags": "2000d080240404",
+          "unknown52": "00000018800000"
+        },
+        "attacker": {
+          "identity_flags": [
+            false,
+            false,
+            false
+          ],
+          "name_hash": "811c9dc5",
+          "unknown08": 1,
+          "unknown09": 1,
+          "unknown0a": 0,
+          "unknown0b": -1,
+          "unknown0c": "811c9dc5",
+          "unknown10": "811c9dc5",
+          "character_key": "2000000010f35fc8",
+          "unknown20": "e5264c55abe97aa5",
+          "unknown28": "09ca414e05f0ec21"
+        },
+        "victim": {
+          "identity_flags": [
+            true,
+            false,
+            false
+          ],
+          "name_hash": "54cfab9c",
+          "unknown08": 0,
+          "unknown09": 0,
+          "unknown0a": 2,
+          "unknown0b": 0,
+          "unknown0c": "811c9dc5",
+          "unknown10": "811c9dc5",
+          "character_key": "0000000000000000",
+          "unknown20": "0000000000000000",
+          "unknown28": "0000000000000000"
+        },
+        "compatible_tails": [
+          {
+            "schema": "80803021",
+            "contributors": [],
+            "unknown2c0": 13.507064819335938,
+            "unknown2c4": [
+              2519638427,
+              3739588862,
+              3655393761,
+              2204441813,
+              2803282938,
+              3167052178,
+              3670440115
+            ],
+            "unknown304": [
+              3655393761,
+              2204441813,
+              2803282938
+            ],
+            "unknown344": [
+              1979352003,
+              1519562793
+            ],
+            "unknown384": 0,
+            "unknown388": 0,
+            "bits": 1627
+          }
+        ],
+        "attacker_owned": true,
+        "victim_owned": false,
+        "mission_kind": "kill"
+      },
+      "retained_outcome": "kill"
+    },
+    {
+      "frame": 4633,
+      "time": 1791132214.992846,
+      "connection": 1,
+      "events": [
+        606,
+        1484,
+        1893,
+        2396,
+        1990,
+        658,
+        3044,
+        667
+      ],
+      "schema": "80803021",
+      "payload_hex": "5a50179044000000021e6bf9186bfa1529846e2070107a07fcafe6005a7f000001055c4b690000001a6000000001004800000001a100480808000000d9000000302393b8aa0cc08e4ee2e047277164000000021e6bf91e5264c55abe97aa584e520a702f87610cdf2f6be6945702393b8b811c9dc58000000000000000400000000000000020000000000000000080f88c28dbdcb31fdb3c1c3c306ca39ab4e2d67f5798ac325b58cf1667b3c1c3c306ca39ab4e2d67f456c10a650b525605200000000000000000",
+      "payload_sha256": "bd4b0d80ea32522e3a57d41199ef848c341db35ffc44edef6aa0a13a867a7149",
+      "body_hex": "412f2e63b2cae3e31495f214d990b4a02f2088000000043cd7f230d7f42a5308dc40e020f40ff95fcc00b4fe0000020ab896d200000034c0000000020090000000034200901010000001b2000000604727715419811c9dc5c08e4ee2c8000000043cd7f23ca4c98ab57d2f54b09ca414e05f0ec219be5ed7cd28ae0472771702393b8b0000000000000000800000000000000040000000000000000101f11851b7b9663fb678387860d9473569c5acfeaf315864b6b19e2ccf678387860d9473569c5acfe8ad8214ca16a4ac0a400000000000000000",
+      "body_sha256": "dcdb5b0915f2878858e9ac31611212a91d29a1fcfe8f8506f497240d80002d54",
+      "bits": 1595,
+      "zero_padding_bits": 5,
+      "identity": {
+        "subject": "2000000010f35fc8",
+        "actors": [
+          {
+            "unknown04": "811c9dc5",
+            "player_key": "2000000010f35fc8",
+            "matches_subject": true
+          },
+          {
+            "unknown04": "be5ed7cd",
+            "player_key": "0000000000000000",
+            "matches_subject": false
+          }
+        ]
+      },
+      "decoded_combat": {
+        "header": {
+          "serial": "5a501790",
+          "subject_kind": 1,
+          "subject_key": "2000000010f35fc8"
+        },
+        "context": {
+          "unknown18": 6,
+          "unknown19": -1,
+          "position": [
+            82.5948257446289,
+            -568.0321655273438,
+            7.987058639526367
+          ],
+          "unknown30": 22,
+          "unknown34": 1.0,
+          "unknown38": "82ae25b4",
+          "unknown3c": 13,
+          "unknown40": 0,
+          "unknown41": [
+            0,
+            0
+          ],
+          "unknown43": false,
+          "unknown44": "00000080240000",
+          "applied_hit_tags": "0000d080240404",
+          "unknown52": "0000006c800000"
+        },
+        "attacker": {
+          "identity_flags": [
+            false,
+            false,
+            false
+          ],
+          "name_hash": "811c9dc5",
+          "unknown08": 1,
+          "unknown09": 1,
+          "unknown0a": 0,
+          "unknown0b": -1,
+          "unknown0c": "811c9dc5",
+          "unknown10": "811c9dc5",
+          "character_key": "2000000010f35fc8",
+          "unknown20": "e5264c55abe97aa5",
+          "unknown28": "09ca414e05f0ec21"
+        },
+        "victim": {
+          "identity_flags": [
+            true,
+            false,
+            false
+          ],
+          "name_hash": "be5ed7cd",
+          "unknown08": 0,
+          "unknown09": 0,
+          "unknown0a": 2,
+          "unknown0b": 0,
+          "unknown0c": "811c9dc5",
+          "unknown10": "811c9dc5",
+          "character_key": "0000000000000000",
+          "unknown20": "0000000000000000",
+          "unknown28": "0000000000000000"
+        },
+        "compatible_tails": [
+          {
+            "schema": "80803021",
+            "contributors": [],
+            "unknown2c0": 3.941777229309082,
+            "unknown2c4": [
+              3739588862,
+              3655393761,
+              2204441813,
+              2803282938,
+              3167052178,
+              3670440115
+            ],
+            "unknown304": [
+              3655393761,
+              2204441813,
+              2803282938
+            ],
+            "unknown344": [
+              3053998888,
+              1519562793
+            ],
+            "unknown384": 0,
+            "unknown388": 0,
+            "bits": 1595
+          }
+        ],
+        "attacker_owned": true,
+        "victim_owned": false,
+        "mission_kind": "kill"
+      },
+      "retained_outcome": "kill"
+    },
+    {
+      "frame": 4727,
+      "time": 1791132270.9615877,
+      "connection": 1,
+      "events": [
+        606,
+        1484,
+        1893,
+        2396,
+        1990,
+        658,
+        3044,
+        667
+      ],
+      "schema": "80803021",
+      "payload_hex": "5a50179144000000021e6bf9186bfa1569582e2074752a0840d436005a7f000001055c4b690000001a6000000001004800000001a100480808000000d9000000302393b8aa0cc08e4ee2e047277164000000021e6bf91e5264c55abe97aa584e520a702f87610cdf2f6be6945702393b8b811c9dc58000000000000000400000000000000020000000000000000082d7ae12dbdcb31fdb3c1c3c306ca39ab4e2d67f5798ac325b58cf1667b3c1c3c306ca39ab4e2d67f456c10a650b525605200000000000000000",
+      "payload_sha256": "f7a8ef11183505fc0c5e3471b075521c2309c49436163120502218d6c461d924",
+      "body_hex": "412f2e63b2cae3e31495f214d990b4a02f2288000000043cd7f230d7f42ad2b05c40e8ea541081a86c00b4fe0000020ab896d200000034c0000000020090000000034200901010000001b2000000604727715419811c9dc5c08e4ee2c8000000043cd7f23ca4c98ab57d2f54b09ca414e05f0ec219be5ed7cd28ae0472771702393b8b0000000000000000800000000000000040000000000000000105af5c25b7b9663fb678387860d9473569c5acfeaf315864b6b19e2ccf678387860d9473569c5acfe8ad8214ca16a4ac0a400000000000000000",
+      "body_sha256": "dad2cf023ea7d1dfa400cbe01b251a42ae19e84179136a725a50c241575cd38a",
+      "bits": 1595,
+      "zero_padding_bits": 5,
+      "identity": {
+        "subject": "2000000010f35fc8",
+        "actors": [
+          {
+            "unknown04": "811c9dc5",
+            "player_key": "2000000010f35fc8",
+            "matches_subject": true
+          },
+          {
+            "unknown04": "be5ed7cd",
+            "player_key": "0000000000000000",
+            "matches_subject": false
+          }
+        ]
+      },
+      "decoded_combat": {
+        "header": {
+          "serial": "5a501791",
+          "subject_kind": 1,
+          "subject_key": "2000000010f35fc8"
+        },
+        "context": {
+          "unknown18": 6,
+          "unknown19": -1,
+          "position": [
+            86.58402252197266,
+            -570.2288208007812,
+            8.506475448608398
+          ],
+          "unknown30": 22,
+          "unknown34": 1.0,
+          "unknown38": "82ae25b4",
+          "unknown3c": 13,
+          "unknown40": 0,
+          "unknown41": [
+            0,
+            0
+          ],
+          "unknown43": false,
+          "unknown44": "00000080240000",
+          "applied_hit_tags": "0000d080240404",
+          "unknown52": "0000006c800000"
+        },
+        "attacker": {
+          "identity_flags": [
+            false,
+            false,
+            false
+          ],
+          "name_hash": "811c9dc5",
+          "unknown08": 1,
+          "unknown09": 1,
+          "unknown0a": 0,
+          "unknown0b": -1,
+          "unknown0c": "811c9dc5",
+          "unknown10": "811c9dc5",
+          "character_key": "2000000010f35fc8",
+          "unknown20": "e5264c55abe97aa5",
+          "unknown28": "09ca414e05f0ec21"
+        },
+        "victim": {
+          "identity_flags": [
+            true,
+            false,
+            false
+          ],
+          "name_hash": "be5ed7cd",
+          "unknown08": 0,
+          "unknown09": 0,
+          "unknown0a": 2,
+          "unknown0b": 0,
+          "unknown0c": "811c9dc5",
+          "unknown10": "811c9dc5",
+          "character_key": "0000000000000000",
+          "unknown20": "0000000000000000",
+          "unknown28": "0000000000000000"
+        },
+        "compatible_tails": [
+          {
+            "schema": "80803021",
+            "contributors": [],
+            "unknown2c0": 14.739998817443848,
+            "unknown2c4": [
+              3739588862,
+              3655393761,
+              2204441813,
+              2803282938,
+              3167052178,
+              3670440115
+            ],
+            "unknown304": [
+              3655393761,
+              2204441813,
+              2803282938
+            ],
+            "unknown344": [
+              3053998888,
+              1519562793
+            ],
+            "unknown384": 0,
+            "unknown388": 0,
+            "bits": 1595
+          }
+        ],
+        "attacker_owned": true,
+        "victim_owned": false,
+        "mission_kind": "kill"
+      },
+      "retained_outcome": "kill"
+    },
+    {
+      "frame": 4811,
+      "time": 1791132322.613261,
+      "connection": 1,
+      "events": [
+        606,
+        1484,
+        1893,
+        2396,
+        1990,
+        2547,
+        3044,
+        667
+      ],
+      "schema": "80803021",
+      "payload_hex": "5a50179244000000021e6bf9186bfa1424df76205cab2a08c8159e00427f000001055c4b690000001a6000000001004800000001a10048080800000031000000302393b8aa0cc08e4ee2e047277164000000021e6bf91e5264c55abe97aa584e520a702f87610caa67d5ce145702393b8b811c9dc5800000000000000040000000000000002000000000000000007f11b93edbdcb31fdb3c1c3c306ca39ab4e2d67f5798ac325b58cf1667b3c1c3c306ca39ab4e2d67f44ebf50786b525605200000000000000000",
+      "payload_sha256": "fbc9e7cb4550c37ee15993e85f13a06f83d4e4f81a815415f2e581f9f107f854",
+      "body_hex": "412f2e63b2cae3e34f9df214d990b4a02f2488000000043cd7f230d7f42849beec40b9565411902b3c0084fe0000020ab896d200000034c000000002009000000003420090101000000062000000604727715419811c9dc5c08e4ee2c8000000043cd7f23ca4c98ab57d2f54b09ca414e05f0ec21954cfab9c28ae0472771702393b8b00000000000000008000000000000000400000000000000000fe23727db7b9663fb678387860d9473569c5acfeaf315864b6b19e2ccf678387860d9473569c5acfe89d7ea0f0d6a4ac0a400000000000000000",
+      "body_sha256": "4430d7b0e68d8de85ecf290768d0ec9798beb18f5bbc7f8bec7a5b02830448ac",
+      "bits": 1595,
+      "zero_padding_bits": 5,
+      "identity": {
+        "subject": "2000000010f35fc8",
+        "actors": [
+          {
+            "unknown04": "811c9dc5",
+            "player_key": "2000000010f35fc8",
+            "matches_subject": true
+          },
+          {
+            "unknown04": "54cfab9c",
+            "player_key": "0000000000000000",
+            "matches_subject": false
+          }
+        ]
+      },
+      "decoded_combat": {
+        "header": {
+          "serial": "5a501792",
+          "subject_kind": 1,
+          "subject_key": "2000000010f35fc8"
+        },
+        "context": {
+          "unknown18": 6,
+          "unknown19": -1,
+          "position": [
+            66.30455017089844,
+            -558.3342895507812,
+            9.563158988952637
+          ],
+          "unknown30": 16,
+          "unknown34": 1.0,
+          "unknown38": "82ae25b4",
+          "unknown3c": 13,
+          "unknown40": 0,
+          "unknown41": [
+            0,
+            0
+          ],
+          "unknown43": false,
+          "unknown44": "00000080240000",
+          "applied_hit_tags": "0000d080240404",
+          "unknown52": "00000018800000"
+        },
+        "attacker": {
+          "identity_flags": [
+            false,
+            false,
+            false
+          ],
+          "name_hash": "811c9dc5",
+          "unknown08": 1,
+          "unknown09": 1,
+          "unknown0a": 0,
+          "unknown0b": -1,
+          "unknown0c": "811c9dc5",
+          "unknown10": "811c9dc5",
+          "character_key": "2000000010f35fc8",
+          "unknown20": "e5264c55abe97aa5",
+          "unknown28": "09ca414e05f0ec21"
+        },
+        "victim": {
+          "identity_flags": [
+            true,
+            false,
+            false
+          ],
+          "name_hash": "54cfab9c",
+          "unknown08": 0,
+          "unknown09": 0,
+          "unknown0a": 2,
+          "unknown0b": 0,
+          "unknown0c": "811c9dc5",
+          "unknown10": "811c9dc5",
+          "character_key": "0000000000000000",
+          "unknown20": "0000000000000000",
+          "unknown28": "0000000000000000"
+        },
+        "compatible_tails": [
+          {
+            "schema": "80803021",
+            "contributors": [],
+            "unknown2c0": 1.0692328214645386,
+            "unknown2c4": [
+              3739588862,
+              3655393761,
+              2204441813,
+              2803282938,
+              3167052178,
+              3670440115
+            ],
+            "unknown304": [
+              3655393761,
+              2204441813,
+              2803282938
+            ],
+            "unknown344": [
+              1979352003,
+              1519562793
+            ],
+            "unknown384": 0,
+            "unknown388": 0,
+            "bits": 1595
+          }
+        ],
+        "attacker_owned": true,
+        "victim_owned": false,
+        "mission_kind": "kill"
+      },
+      "retained_outcome": "kill"
+    },
+    {
+      "frame": 5059,
+      "time": 1791132477.4254222,
+      "connection": 1,
+      "events": [
+        606,
+        1484,
+        1893,
+        2396,
+        1948,
+        1990,
+        3044,
+        3053,
+        2226,
+        1105
+      ],
+      "schema": "80803021",
+      "payload_hex": "5a50179344000000021e6bf9186bfa1519fc36209c935208ceff6e00e67f000001055c4b690000001a6000000001004800004001a1004a08080000001b000000302393b8aa0cc08e4ee2e047277164000000021e6bf91e5264c55abe97aa584e520a702f87610c8c031836945702393b8b811c9dc5800000000000000040000000000000002000000000000000008209ffdd12c5d4337bdcb31fdb3c1c3c306ca39ab4e2d67f4f7efbab3798ac325b58cf1667b3c1c3c306ca39ab4e2d67f449b895597af260c0600000000000000000",
+      "payload_sha256": "65e883346819751feadecdbb03075e27867a3ffb70ed393171d9e29e8cb2a980",
+      "body_hex": "512f2e63b2cae3ce3e35f25f6c592289a0b4a02f2688000000043cd7f230d7f42a33f86c413926a4119dfedc01ccfe0000020ab896d200000034c000000002009000008003420094101000000036000000604727715419811c9dc5c08e4ee2c8000000043cd7f23ca4c98ab57d2f54b09ca414e05f0ec2191806306d28ae0472771702393b8b000000000000000080000000000000004000000000000000010413ffba258ba866f7b9663fb678387860d9473569c5acfe9efdf7566f315864b6b19e2ccf678387860d9473569c5acfe893712ab2f5e4c180c00000000000000000",
+      "body_sha256": "c512f1d98bfd2b85abfb1d1da64357e90c1d59118ca9461d5ebac49bd9a946a5",
+      "bits": 1659,
+      "zero_padding_bits": 5,
+      "identity": {
+        "subject": "2000000010f35fc8",
+        "actors": [
+          {
+            "unknown04": "811c9dc5",
+            "player_key": "2000000010f35fc8",
+            "matches_subject": true
+          },
+          {
+            "unknown04": "1806306d",
+            "player_key": "0000000000000000",
+            "matches_subject": false
+          }
+        ]
+      },
+      "decoded_combat": {
+        "header": {
+          "serial": "5a501793",
+          "subject_kind": 1,
+          "subject_key": "2000000010f35fc8"
+        },
+        "context": {
+          "unknown18": 6,
+          "unknown19": -1,
+          "position": [
+            81.62406921386719,
+            -590.2877197265625,
+            9.617169380187988
+          ],
+          "unknown30": 57,
+          "unknown34": 1.0,
+          "unknown38": "82ae25b4",
+          "unknown3c": 13,
+          "unknown40": 0,
+          "unknown41": [
+            0,
+            0
+          ],
+          "unknown43": false,
+          "unknown44": "00000080240000",
+          "applied_hit_tags": "2000d080250404",
+          "unknown52": "0000000d800000"
+        },
+        "attacker": {
+          "identity_flags": [
+            false,
+            false,
+            false
+          ],
+          "name_hash": "811c9dc5",
+          "unknown08": 1,
+          "unknown09": 1,
+          "unknown0a": 0,
+          "unknown0b": -1,
+          "unknown0c": "811c9dc5",
+          "unknown10": "811c9dc5",
+          "character_key": "2000000010f35fc8",
+          "unknown20": "e5264c55abe97aa5",
+          "unknown28": "09ca414e05f0ec21"
+        },
+        "victim": {
+          "identity_flags": [
+            true,
+            false,
+            false
+          ],
+          "name_hash": "1806306d",
+          "unknown08": 0,
+          "unknown09": 0,
+          "unknown0a": 2,
+          "unknown0b": 0,
+          "unknown0c": "811c9dc5",
+          "unknown10": "811c9dc5",
+          "character_key": "0000000000000000",
+          "unknown20": "0000000000000000",
+          "unknown28": "0000000000000000"
+        },
+        "compatible_tails": [
+          {
+            "schema": "80803021",
+            "contributors": [],
+            "unknown2c0": 8.312482833862305,
+            "unknown2c4": [
+              2519638427,
+              3739588862,
+              3655393761,
+              2204441813,
+              2803282938,
+              2079841625,
+              3167052178,
+              3670440115
+            ],
+            "unknown304": [
+              3655393761,
+              2204441813,
+              2803282938
+            ],
+            "unknown344": [
+              1304734411,
+              3616736771
+            ],
+            "unknown384": 0,
+            "unknown388": 0,
+            "bits": 1659
+          }
+        ],
+        "attacker_owned": true,
+        "victim_owned": false,
+        "mission_kind": "kill"
+      },
+      "retained_outcome": "kill"
+    }
+  ],
+  "unrelated_report_negative": {
+    "frame": 970,
+    "events": [
+      606,
+      1165
+    ],
+    "payload_hex": "7b11d85f44000000021e6bf917fbfa1f0db30e221403b20c4fa11e00427f000000882a2b85000000066000000000000000000000000000800000000031000000302393b8a509c08e4ee2e047277160000000000000001000000000000000080000000000000004aa67d5ce145702393b8b9d23bbbd800000000000000040000000000000002000000000000000008535dbbe2d5a0e81604ebf50786b525605200000000000000000",
+    "native_bits": 1339,
+    "identity": {
+      "subject": "2000000010f35fc8",
+      "actors": [
+        {
+          "unknown04": "811c9dc5",
+          "player_key": "0000000000000000",
+          "matches_subject": false
+        },
+        {
+          "unknown04": "54cfab9c",
+          "player_key": "0000000000000000",
+          "matches_subject": false
+        }
+      ]
+    },
+    "owned_terminal": false
+  },
+  "retained_actual_acceptance": {
+    "status": "passed_bounded_native_acceptance",
+    "source_manifest_sha256": "e338af625be199e04e6c70f74e2e74c10126819423360cc0068f4566a1dc89bc",
+    "server_sha256": "859858274ded4c2a7b70c351aad81621cf1d7e33d01aedfec3ad0e1af9d5c4f6",
+    "source_trace_sha256": "9e10c1978f2065148945bb082f2f7af95d13a6b8d5aa3180cc5a67800ba0c831",
+    "runtime": "a3950x, customRPCS3 0.0.42-1-8c36f4a6, LLVM PPU/SPU, signedRPCN auth",
+    "actual_death": {
+      "frame": 2454,
+      "events": [
+        606,
+        1484,
+        1662,
+        2185
+      ],
+      "bytes": 188,
+      "native_schema": "80803021",
+      "bits": 1499,
+      "zero_padding_bits": 5,
+      "subject_and_victim": "2000000010f35fc8"
+    },
+    "ordinary_respawn": {
+      "frame": 2622,
+      "revision": 229,
+      "stale_state2_did_not_clear_groups": true
+    },
+    "actual_combat": {
+      "kill_frames": [
+        3277,
+        4124,
+        4322,
+        4426,
+        4540,
+        4633,
+        4727,
+        4811,
+        5059
+      ],
+      "kills": 9,
+      "deaths": 1,
+      "precision": 5,
+      "primary": 8,
+      "all_native_actor_reports_match_persisted_credit": true
+    },
+    "assistance": [
+      "Guarded relocation along measured travel route, with ordinary movement across triggers/boundaries.",
+      "Bounded player-only100x vitality plus damage refresh for travel/combat. Originallimits restored before deliberate actual enemydeath. Fresh ownership resolved after normalrespawn. No enemyhealth, counters, sensors or progression writes.",
+      "One Luna fast/low controller conversation for combat, followed by bounded guarded camera aiming at observed enemies and real controller fire/melee. Target disappearance/guardexit was not treated as a kill.",
+      "OrdinaryresultsContinue and nativeCity cinematic skip inputs; no destinationselection or completionstate edits."
+    ]
+  },
+  "limits": [
+    "Exact retained Guardian report contexts only; no universal type35 width, optional presence/zero rules for other contexts, account-key interpretation or generation carried by C12.",
+    "Attacker/victim names are observational roles established by retained actual death versus controller kills; native incident producer/event registration is not newly recovered.",
+    "NativeSchemaReader uses contextual64-bit type35 decoding here, corroborated by exact complete payload consumption and shared known character identity; no general schema-code change.",
+    "Victim combatant hash/class does not supply individual allocation identity, eligibility, damage attribution, pixel identity or globally unique actor mapping.",
+    "No new tag category/element/weapon labels, mission-credit/policy correctness, sibling Header/Identity/Context/contributor wrapper or shared enum promotion.",
+    "Original unrelated606/1165 report970 matches neither actor; reporting subject alone does not establish kill credit.",
+    "Retained native trial used guarded measured relocation, real controller fire/melee and bounded own-player vitality assistance; no enemy-health, mission-sensor or completion writes. Original accepted run limits remain."
+  ]
+}

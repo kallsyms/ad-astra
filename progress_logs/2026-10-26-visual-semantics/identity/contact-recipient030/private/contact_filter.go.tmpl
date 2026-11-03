@@ -1,0 +1,112 @@
+package bap
+
+// Disposable cold-recipient preparation. This never changes subject caches or
+// account links. The server source copy has no production configuration flag.
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"sync"
+	"time"
+)
+
+var contactCompactFixtures sync.Map // Exact private Registry -> fixture.
+
+func (fixture *contactCompactFixture) armFilter() error {
+	var control struct {
+		ExpiresUnixMilli int64  `json:"expires_unix_milli"`
+		SourceManifest   string `json:"source_manifest"`
+	}
+	raw, err := os.ReadFile(filepath.Join(contactCompactControlDir, "filter.json"))
+	if err != nil {
+		return err
+	}
+	if len(raw) > 4096 {
+		return fmt.Errorf("private filter control exceeds bound")
+	}
+	if err := contactCompactDecode(raw, &control); err != nil {
+		return err
+	}
+	now := time.Now().UnixMilli()
+	if control.SourceManifest != contactCompactSource || control.ExpiresUnixMilli <= now || control.ExpiresUnixMilli > now+45*60*1000 {
+		return fmt.Errorf("private filter source or bounded deadline differs")
+	}
+	fixture.FilterUntilUnixMilli = control.ExpiresUnixMilli
+	contactCompactFixtures.Store(fixture.Registry, fixture)
+	return nil
+}
+
+func filterContactCompactMessages(sender *Session, messages []outboundMessage) ([]outboundMessage, error) {
+	if sender.server == nil || sender.server.Registry == nil {
+		return messages, nil
+	}
+	value, ok := contactCompactFixtures.Load(sender.server.Registry)
+	if !ok {
+		return messages, nil
+	}
+	fixture := value.(*contactCompactFixture)
+	// Both main and activity connections belong to the cold observer. A P0
+	// resource on either connection must not bypass preparation.
+	account := sender.registryAccountID()
+	host := connectionHost(sender.remote)
+	if account != "presentation-shared" && host != "172.30.254.21" {
+		return messages, nil
+	}
+	if account != "presentation-shared" || host != "172.30.254.21" || sender.closed.Load() {
+		return nil, fmt.Errorf("private observer account/connection ownership differs")
+	}
+	if time.Now().UnixMilli() >= fixture.FilterUntilUnixMilli {
+		return nil, fmt.Errorf("private observer preparation expired; refusing unfiltered output")
+	}
+	out := append([]outboundMessage(nil), messages...)
+	for index := range out {
+		message := &out[index]
+		if message.msgID != MsgResourceList {
+			continue
+		}
+		if message.frameKind != FrameKindEncrypted {
+			return nil, fmt.Errorf("private observer resource must use ordinary encrypted transport")
+		}
+		list, err := ParseResourceListPayload(message.payload)
+		if err != nil {
+			return nil, err
+		}
+		removed := 0
+		for parentIndex := range list.Parents {
+			parent := &list.Parents[parentIndex]
+			if parent.Type != ResourceParentWorld || parent.Key != 0x4000000007bad13f {
+				continue
+			}
+			children := make([]ResourceChild, 0, len(parent.Children))
+			for _, child := range parent.Children {
+				if child.Token == BAP7BTokenCharacterState && child.Key == 0x200000000ef35ec8 {
+					removed++
+					continue
+				}
+				children = append(children, child)
+			}
+			if removed != 0 && len(children) == 0 && parent.Flags&1 != 0 {
+				return nil, fmt.Errorf("refusing full-parent reset without a held account link")
+			}
+			parent.Children = children
+		}
+		if removed == 0 {
+			continue
+		}
+		if removed != 1 || message.contactCompact != nil {
+			return nil, fmt.Errorf("private preparation must remove one independent World child")
+		}
+		message.payload, err = list.MarshalPayload()
+		if err != nil {
+			return nil, err
+		}
+		if err := fixture.receipt(map[string]any{
+			"status": "P0_child_withheld_before_encryption", "session": sender.id,
+			"context": message.context, "remaining_children": list.ChildCount(),
+		}); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}

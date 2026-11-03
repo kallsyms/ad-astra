@@ -1,0 +1,39 @@
+{
+  "id": "P44-one-shot-duration-correction1734",
+  "kind": "source-only correction and bounded current-usage audit; no historical rewrite",
+  "prior_misstatement": {
+    "path": "presentation/P38-caption-source736.json",
+    "finding_index": 2,
+    "phrase": "passes event age",
+    "held_sha256": "d1f4f7b73cd979cd9785970695b3c77d50176910a4cfe0f22dbefc97f6d3283d"
+  },
+  "correct_role": "One-shot runtime+4 is selectedDuration (IEEE754 f32), not elapsed activation age.001ee8d4/001ee8e4 read authored duration minimum/maximum at descriptor+14/+18;001ee924 writes the selected duration to runtime+4.001ee93c/40 converts it for runtime counter+8.00455128 subsequently reads runtime+4 for the kind5 dialogue duration argument.",
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P39-one-shot-phase-source922.json",
+      "bytes": 37245,
+      "sha256": "175eea42e5c0ca93da5033c73b00279a7b0319f46345273ca7e41e9f32409848"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P44-native-gap-source1730.json",
+      "bytes": 21031,
+      "sha256": "97399973193ed3354c0bef2cb1d738f05c8747434c56d1977200496a32e87a2f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-caption-source736.json",
+      "bytes": 11034,
+      "sha256": "d1f4f7b73cd979cd9785970695b3c77d50176910a4cfe0f22dbefc97f6d3283d"
+    },
+    {
+      "path": "tools/package_event_graph.py",
+      "bytes": 8093,
+      "sha256": "ea796aab5aaeb0ae2c707b2af5c6fa454db52f282998e14dc6a63aea9e9aed8c"
+    }
+  ],
+  "current_usage_audit": {
+    "scope": "Current P36/P38/P39/P44 Python readers and plans, package audio/event/sequence tools and current audio notes; searched bounded age/event-age names and manually checked923 emitter+phase path.",
+    "result": "Only historical736 assigns this operand the false event-age name. Current923 exposes raw event words/phase/counter but uses no runtime+4 elapsed-age guard; existing source timing/arrival guards use separate F5 clock/authority metadata. No executable current guard or comment was found to remove. New1732 observation explicitly exposes selectedDuration and prohibits using it as fresh-age authority.",
+    "not_reinterpreted": "F5 owning-clock StartTick elapsed seek remains a distinct valid native source calculation; this correction does not relabel that path."
+  },
+  "future_age_boundary": "A delayed private capability must wait before real projection/planning; actual later whole F5 StartTick must be sampled from fresh publication, not a frozen crossing-time plan. Native mode0/no-prerequisite classifier acceptance and fresh full-generation child timing supply additional bounded validity; selectedDuration does not."
+}

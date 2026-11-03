@@ -1,0 +1,187 @@
+{
+  "id": "identity-subclass-switch-independent-review001",
+  "created_utc": "2026-10-29T12:11:47.558192+00:00",
+  "reviewer": "identity",
+  "disposition": "clear-no-material-findings",
+  "scope": "Focused final002 ordinary subclass same-set switch source and offline-check review; no production patch edits, Go execution, serving build, runtime or named-field promotion by reviewer.",
+  "input": {
+    "capsule": "presentation/ability-patterns-switch-final002.json",
+    "capsule_sha256": "22f60fc3622dc2d5c242040b28005ab4b4b54cfaa29b73d321c6218013730dbe",
+    "patch_bytes": 116872,
+    "patch_sha256": "a97da137eb3677edae211b069b1a4632e26a9d83a8f50278f967729150f3cfd6",
+    "changed_files_independently_matched": [
+      {
+        "path": "tools/package_talent_upgrade_policies.py",
+        "bytes": 5989,
+        "sha256": "019ca74ad6053d217d8f689cba871f39f6701f7eb0d853dcf787a648fd3c3d82"
+      },
+      {
+        "path": "v2/internal/investment/talent_upgrades.go",
+        "bytes": 6397,
+        "sha256": "1773e0da6c002322ab81e20fe3e9f5bdc89b0de45519b2f88948b2fa8564fcc0"
+      },
+      {
+        "path": "v2/internal/investment/talent_node_upgrades.json",
+        "bytes": 85866,
+        "sha256": "8461f0f2cb6e6de8f83dce52abf45cd3e4ec358beae04fb1464d1ecfd4aa6572"
+      },
+      {
+        "path": "v2/internal/db/talent_upgrades.go",
+        "bytes": 13482,
+        "sha256": "93de91e42f92d7d60e73b6c59866d6da023103b81793a53f62995242ef5f86c1"
+      },
+      {
+        "path": "v2/internal/investment/talent_switches_test.go",
+        "bytes": 3743,
+        "sha256": "b07497802911784a1227c974d72f05a39c4c45d566ff4fb8512d04a6d050aee4"
+      },
+      {
+        "path": "v2/internal/db/talent_switches_test.go",
+        "bytes": 7340,
+        "sha256": "799f4f2c270c45ebf1f958412d365914033be3211379212b58a2da8acc6d66b3"
+      },
+      {
+        "path": "v2/internal/db/testdata/subclass_switch_retail.json",
+        "bytes": 3415,
+        "sha256": "4d5311430e6f3142b1bac3aaa1ab49cc0952fc578e728f32d63e9d4e1ff4d179"
+      },
+      {
+        "path": "v2/internal/bap/talent_switch_test.go",
+        "bytes": 6685,
+        "sha256": "cd4e0cb8ec5cf6923811ec90da188a40ea9df8f269c14ebfda17dcf95874f907"
+      },
+      {
+        "path": "tools/README.md",
+        "bytes": 463214,
+        "sha256": "794d486db6ce22c9b8dcbe371f2bc805016ca6c4570e60bc3beb07049a39766a"
+      }
+    ],
+    "worker_remote_source": "epyc2:/tmp/d1-visual-semantics-20261026/presentation-ordinary-talent-switch-source001",
+    "worker_full_manifest_sha256": "89f4c0953289d57bd2c465406895a524850a78e56c7f59cea0660d4fcb6999a6",
+    "worker_paths": 3513,
+    "manifest_limit": "Reviewer matched9changed local files and exact patch; the worker3513path before/after census remains a separately attributed receipt."
+  },
+  "checks": [
+    {
+      "item": "loader and array bounds",
+      "result": "clear",
+      "detail": "Loader bounds target, every own-set/prerequisite index and XPIndex to grid/state capacities; requires deterministic nonvariable single-step/property0 and own target membership. Runtime separately requires a supported active-member policy with the same own-set hash before accessing old/new Steps[0]. Ability slot/index conversions are bounded. Policy getter copies all slices."
+    },
+    {
+      "item": "installed metadata",
+      "result": "clear",
+      "detail": "Independently compared all144 policies/48own sets to6SHA-pinned raw grids: complete own memberships at native node+1c, separate activation+10 prerequisite hashes/member lists, zero costs/conditions/random restrictions and exact progression-derived XP minima. All own-set members have separately qualified switch policies. All30 purchase policies are content-equal to HEAD. No grenade-specific serving branch."
+    },
+    {
+      "item": "eligibility and state",
+      "result": "clear",
+      "detail": "Existing account/selected-character/item/class identity and character transaction lock remain. Target XP and explicit-all/required-set-any acquired predicates run before selection. None/multiple active same-set nodes or step bytes>1 refuse. next copies the full value and changes only old/target Nodes and concrete declared triples; unrelated nodes/XP/Rolls/level scalars/abilities are retained."
+    },
+    {
+      "item": "same-target and negative-pattern modifiers",
+      "result": "clear",
+      "detail": "An eligible same-target request clears/reinstalls identical triples and leaves Nodes1; next==state returns changed=false before SQL/reconciliation. All86 negative ability records in the qualified policies are exactly signed-1. They are skipped without stealing concrete active slots, matching captured modifier-set Nodes-only switches. Inconsistent old selections, duplicate declarations and collisions with another set refuse."
+    },
+    {
+      "item": "transaction and idempotency",
+      "result": "clear",
+      "detail": "New helper uses existing owned-character transaction and finishTalentUpgradeTx immutable request/receipt path. Denials remain original decisions; encoding/SQL/reconciliation errors roll back. Changed-operand request-ID reuse refuses. Replaying an earlier success does not reapply old talents: unchanged handler reads current inventory/World. No new lock acquisition/publication mechanism."
+    },
+    {
+      "item": "captured behavior",
+      "result": "clear",
+      "detail": "New fixture matches the previous retained receipt7592c20024d2f8894600035a3d11ae3622a7d282604a324e4980d9f7b08dec33 and body hashes. Independently decoded all4 before/after38-byte bodies using pristine c096 native80801732/80801846 descriptors: only item4/talent3 present,301bits consumed,3zero padding,all36nodes exact. Actual0322 operands27/22 match full deltas25\u219227 and8\u219222. DB test rebinds only item key and compares complete TalentState."
+    },
+    {
+      "item": "ordinary publication test independence",
+      "result": "clear",
+      "detail": "Actual normal handler/store test fully decodes complete current runtime item (including required-field/zero-padding validation) and compares entire TalentState to a manually updated fixture. World schema scan reads all5pattern bytes against literal[23,-1,7,-1,13] then[32,-1,7,-1,13], plus actual perk208 presence/removal. Expected values do not call the production pattern/projector helper. Reverse and old-request replay must emit current32, not stale23. Ordinary0322 completion retained. World checks cover complete structural scan and affected fields, not unrelated bookkeeping byte equality."
+    }
+  ],
+  "independent_native_decode": {
+    "pristine_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "tools": [
+      "tools/offline_schema_record.py:NativeSchemaReader",
+      "tools/resolve_bap7b_descriptors.py:ElfImageClient",
+      "tools/verify_bubble_roundtrip.py:Bits"
+    ],
+    "fixture": "v2/internal/db/testdata/subclass_switch_retail.json",
+    "fixture_sha256": "4d5311430e6f3142b1bac3aaa1ab49cc0952fc578e728f32d63e9d4e1ff4d179",
+    "cases": [
+      {
+        "request_frame": 45126,
+        "request_hex": "032260000019d42416a99b00",
+        "before": 36871,
+        "after": 45128,
+        "delta": [
+          [
+            25,
+            1,
+            0
+          ],
+          [
+            27,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "request_frame": 51732,
+        "request_hex": "032260000019d42416a99600",
+        "before": 45128,
+        "after": 51735,
+        "delta": [
+          [
+            8,
+            1,
+            0
+          ],
+          [
+            22,
+            0,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  "actual_logs": {
+    "root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/ability-patterns-switch001",
+    "independently_rehashed_and_parsed": {
+      "focused003.jsonl": {
+        "sha256": "2c1be559382beab908cc434aedc6bc745a003f97fddbf9f4aa364d8d960c9d67",
+        "pass_events": 18,
+        "all3packages": "pass"
+      },
+      "regression001.jsonl": {
+        "sha256": "d70bcbcb8b61581133f6067a0e0d971268aee371d5285c4914e2e7782f920aae",
+        "pass_events": 67,
+        "original_failure": "TestWorldBuildUsesOwnedTalentsAndClearsPreviousAbilities at stored_metadata_test.go13 prints<nil>; source at that branch requires available guardian-ack-2 fixture. Original run is not wholly passing."
+      },
+      "fixture-refusals004.jsonl": {
+        "sha256": "5ab58b6da67866d1839fb671e2a5df41ba935674919f368d43f92431b2930631",
+        "pass_events": 14,
+        "bothpackages": "pass",
+        "scope": "Original failed World test plus final12refusal subcases after exact repository capture supplied; unchanged test/source."
+      }
+    },
+    "new_reviewer_Go_runs": 0
+  },
+  "references": {
+    "presentation/ability-patterns-switch-final002.json": "22f60fc3622dc2d5c242040b28005ab4b4b54cfaa29b73d321c6218013730dbe",
+    "presentation/ability-patterns-switch-final002.patch": "a97da137eb3677edae211b069b1a4632e26a9d83a8f50278f967729150f3cfd6",
+    "presentation/ability-patterns-switch-checks004.json": "6358889dc13228ba3eba7d15a9015af44e585db0a9037b3c92d918efe6770bd6",
+    "presentation/ability-patterns-switch-source-manifest002.json": "89f4c0953289d57bd2c465406895a524850a78e56c7f59cea0660d4fcb6999a6",
+    "presentation/ability-patterns-switch-metadata001.json": "a6aec67509c3a2da03878e3689fa33b2baec397c99a3b1d75cb6a211154acd6e",
+    "equipment/re-talent-nodes-001/retail-switch-receipt002.json": "7592c20024d2f8894600035a3d11ae3622a7d282604a324e4980d9f7b08dec33",
+    "equipment/re-talent-nodes-001/same-set-policy-review002.json": "4dcdd7e6b7ec2ae6756f381b10047fd8f0f8f083f3ae46f2762f659cb1b287f8",
+    "equipment/re-talent-gameplay-consumer001/source-review001.json": "dd4006bc0918f4cf47f3d9fc98dcc50a381165fe17ca236dfd31fab1232896df"
+  },
+  "limits": [
+    "Offline implementation clearance only; no live selection/throw/combat or named AbilityPatterns visual acceptance.",
+    "Normal Flashbang/Pulse switch also removes/adds passive208; future observation must preserve that coeffect rather than claim isolated pattern intervention.",
+    "0321 purchase behavior/domain remains unchanged, including its separate sibling-retention risk. No ordinary legality claim for old both-nonzero fixtures.",
+    "No full-tree CI or push clearance. Pinned focused/bounded regressions reviewed; disk-limited local attempt is not a pass."
+  ]
+}

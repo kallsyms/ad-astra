@@ -1,0 +1,279 @@
+{
+  "date": "2026-10-28",
+  "review_owner": "presentation supporting environment",
+  "scope": "Private ENV203 entry normalization and complete offline request-chain readiness. No runtime, field evidence, source edits, serving build or host lease by this reviewer.",
+  "staged_inputs": [
+    {
+      "path": "../environment/cinematic203-diagnostic-entry014.go.txt",
+      "bytes": 12770,
+      "sha256": "1afdf381320c9ff4deac47901b00638739998262ff8ed6f4b1e9cfa2c1c02a14"
+    },
+    {
+      "path": "../environment/cinematic203-director-chain014.patch",
+      "bytes": 888,
+      "sha256": "dc6b21946b0b2c295f31f365705f73567770bf8436b39eb03a15bfb8197264f7"
+    },
+    {
+      "path": "../environment/cinematic203-lease014.patch",
+      "bytes": 530,
+      "sha256": "4b1a376e323f24549e1607ae428dea7fabc0900c6060dc35b4268fe9da94e5f2"
+    },
+    {
+      "path": "../environment/cinematic203-chain014-test.go.txt",
+      "bytes": 17217,
+      "sha256": "f907e8e76504708f5a8f1680cba8d552349552800eeb9f817d9fc5a2c9925450",
+      "disposition": "Original failed harness preserved; serving code did not fail."
+    },
+    {
+      "path": "../environment/cinematic203-chain015-test.go.txt",
+      "bytes": 19466,
+      "sha256": "9c4b6f26d02ecc2c7af2373278c24fc1d7a5ab0e5e5326848df5d15e74af1f38"
+    },
+    {
+      "path": "../environment/cinematic203-chain016-test.go.txt",
+      "bytes": 20195,
+      "sha256": "bc76d80ff7e9d81add0af6cf6b243152e2514fd547f69067d4ca06d6b50d132a",
+      "disposition": "Original failed harness retained."
+    },
+    {
+      "path": "../environment/cinematic203-diagnostic-entry017.go.txt",
+      "bytes": 13096,
+      "sha256": "26c29c0b62637f1816efca8d97b629660fef0d4628f98037cfbd3b93190f20a7",
+      "disposition": "Final reviewed private entry source."
+    },
+    {
+      "path": "../environment/cinematic203-chain017-test.go.txt",
+      "bytes": 21960,
+      "sha256": "70acca7954a10cdf4722c47fcf77162546831f2c62e176631ae432f6925590c6",
+      "disposition": "Final passing full-path and refusal test."
+    }
+  ],
+  "independently_verified_originals": {
+    "extraction": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-chain014-inputs/requests.json",
+    "extraction_sha256": "81c28e623ea939af48b4f5fc7dfecf14fe2c4116d71a786b7946a53287ec27fd",
+    "extraction_bytes": 14127,
+    "current_trace": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-runtime013/server/traces-run-001/decrypted_bap.jsonl",
+    "current_trace_sha256": "fd65732c6f1d91927d2ba8e681f0ef167029e86f6a02bf8add970290c03e5eec",
+    "current_trace_bytes": 176060,
+    "current_frames": [
+      134,
+      138,
+      140,
+      146,
+      150,
+      158,
+      162
+    ],
+    "current_extracted_frames_exactly_match_original": true,
+    "prior_trace": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/personal-respawn-cold013-A1/server/traces-run-001/decrypted_bap.jsonl",
+    "prior_trace_sha256": "c8a4ddabf67dfcbadea26305fdbfcff41985eb64d48497f341fbc30b56f915e2",
+    "prior_trace_bytes": 1185343,
+    "native_join_candidates": [
+      408,
+      488,
+      1387
+    ],
+    "native_join_candidates_exactly_match_original": true,
+    "used_native_join": 408,
+    "stopped_master_sha256": "0da8f963a9fe91550864d4299ca02343c323946e66ccacaac8ac170e8bdb3c0d",
+    "stopped_master_bytes": 565248,
+    "source_master": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-chain014-inputs/source-master.sqlite"
+  },
+  "original_C06_independent_decode": {
+    "frame": 158,
+    "connection": 1,
+    "context": 2,
+    "id": 6,
+    "bytes": 4111,
+    "sha256": "64babf872a80c2c53c0131287f38ac261d9e539f6241b7534dd77b4a3038d842",
+    "variant": 3,
+    "selector_hex": "0517800140",
+    "host_bytes": 1649,
+    "host_prefix": {
+      "Unknown00": 4,
+      "Unknown04": 58897,
+      "Unknown08": 0
+    },
+    "descriptor": {
+      "Unknown01": 0,
+      "ResolvedIndex": 1,
+      "CheckpointOrdinal": -1,
+      "Identifier": "40 zero bytes",
+      "IdentifierHash": "811c9dc5"
+    },
+    "parsed_prefix_and_descriptor_bits": 417,
+    "remaining_unknown_host_bits": 12775,
+    "result": "The ordinary validator rejects requested index1 against retained203. Unknown tail fields are not assigned semantics."
+  },
+  "source_review": [
+    "The serving Director wrapper still passes its fixed private entry function. The test-only file path closure enters the same full handler body; it does not preseed selection, mission or resource state.",
+    "The normal activity lease hook runs under the existing main resource-publication and session locks. Only a descriptor-local copy is normalized; original C06 bytes, prefix, variant, selector and unknown tail are untouched.",
+    "Normalization requires the captured exact main and live activity, exact private server/host/owner, one main, nonzero selection generation, original launch context, unchanged bounded marker file/digest and unexpired deadline. TryLock refusals avoid reverse lock acquisition.",
+    "Production app wiring constructs separate main/activity listener Server objects sharing Registry, Store and WorldHosts. serveConnection then makes a distinct Server copy with a Store.WithAccount view for each connection and assigns immutable metricsAccountID before registration.",
+    "The initial014 cross-connection Server-pointer equality was wrong and would have rejected live activity streams. Final017 instead requires shared Registry and Store.DB, both strict private local-server policies and both immutable account bindings equal local-account. Same-source captured publisher Server-pointer equality remains unchanged.",
+    "Exact activity retirement, selection, kind and owner are checked before and after marker file I/O.",
+    "Only the captured fresh Tower descriptor control0/index1/checkpoint−1/zero identifier/EmptyHash becomes the authored203 descriptor control1/index203/checkpoint−1/zero identifier/EmptyHash.",
+    "The ordinary strict descriptor/checkpoint validation, primary/auxiliary role allocation, service token creation, retry equality, C03 token/generation validation and selected account/character ownership checks remain intact.",
+    "Standalone203 constructs ordinary heroes-return global/core state and uses its mission cinematic adapter. It has no destinationStartup, City or Guardian adapter. Current17 and content2 Ready/Started are distinct from selection/admission; no fake report or native call is authorized by the test.",
+    "A source-only offline chain cannot prove that a future native client admits203, initializes the receiver, enters playback or visibly stops a film."
+  ],
+  "full_path_test_review": [
+    "The positive test now mirrors production constructors: each connection has a distinct Server and WithAccount Store view, shared underlying Registry/DB, initialized metrics/account label, service token, sequence state and persisted session row. It explicitly asserts the distinct-view/shared-owner premise.",
+    "Actual original Director frames are replayed in recorded order relative to C06: pre-service frames134/138/140/146/150, C06 frame158, then LaunchGate162.",
+    "Raw C06 uses handleEncrypted→issueActivityServiceLease; exact token publication and same-token retry are checked through the actual queued writer.",
+    "Native owned C03 frame408 is parsed and all decoded fields are retained, with only the new issued service token rebound in envelope and body. It uses handleEncrypted→handleSelectedAccount→observeResourceJoin→normal generated admission.",
+    "Cold C03 must construct203/checksums/current insertion17 without Started or movie state. The normal first heartbeat, rather than C03 alone, publishes S01; its actual written body is decoded and checked.",
+    "Existing ordinary Current17, content2 Ready-only, load acknowledgments and Started reports drive the same source handlers and writer. The private publisher must still refuse before the F6 Started incident.",
+    "The same live claim accepts an auxiliary service as current-world without replacing primary role or original launch intent.",
+    "Fifteen negative lease-boundary conditions, including foreign account, plus the final registry-contention check reject malformed scope without issuing lease authority or changing original request/launch intent.",
+    "After recorded Director statuses are drained, the existing standalone cinematic persistent MAIN writer runs concurrently through C03, heartbeat and startup. It acknowledges actual writeMessages results and is stopped/joined before the copied Store closes. Activity helpers drain only already-queued final statuses through the real writer."
+  ],
+  "source_binding": {
+    "baseline_manifest_sha256": "a2e657963447c3ae62d76e72e3cdb5cad22857339369ff28f946e7597f3d4960",
+    "original_baseline_files": 3504,
+    "after014_files": 3505,
+    "added": [
+      "v2/internal/bap/environment_hero_return_chain_test.go"
+    ],
+    "changed": [
+      "v2/internal/bap/activity_service_lease.go",
+      "v2/internal/bap/server.go",
+      "v2/internal/bap/environment_hero_return_entry.go"
+    ],
+    "removed": [],
+    "independently_reproduced_patch_results": [
+      {
+        "path": "v2/internal/bap/server.go",
+        "before_sha256": "77fbb281ac6a50c70e21d0277aab6a70c85302df1913325a46af4701ba5d60e4",
+        "after_sha256": "c7335c3a482c0c41511b401572bafd7390ca3f114d04c89a83dcadbddce0b15f"
+      },
+      {
+        "path": "v2/internal/bap/activity_service_lease.go",
+        "before_sha256": "66624919c252a963262ac2f2c8a5cdf3119dd7f39bf41e83d0c567bb5d115159",
+        "after_sha256": "36f51bf90fe5e2ce9dc3576cf7ff133a7b5b3d434792d2ea9e4b119fe5d63cfd"
+      }
+    ],
+    "seven_ordinary_files_independently_matched_frozen_source": true,
+    "final_manifest_sha256": "7dbc5ebf8b771f2bb65aa22d3cd2cb69d0f445416debce04ec115565dced5889",
+    "final_files": 3505,
+    "independent_final_rehash": {
+      "all_manifest_files_read": true,
+      "files": 3505,
+      "mismatches": [],
+      "added": [
+        "v2/internal/bap/environment_hero_return_chain_test.go"
+      ],
+      "removed": [],
+      "changed": [
+        "v2/internal/bap/activity_service_lease.go",
+        "v2/internal/bap/environment_hero_return_entry.go",
+        "v2/internal/bap/server.go"
+      ]
+    },
+    "final_bindings": [
+      {
+        "path": "v2/internal/bap/server.go",
+        "bytes": 74678,
+        "sha256": "c7335c3a482c0c41511b401572bafd7390ca3f114d04c89a83dcadbddce0b15f"
+      },
+      {
+        "path": "v2/internal/bap/activity_service_lease.go",
+        "bytes": 7487,
+        "sha256": "36f51bf90fe5e2ce9dc3576cf7ff133a7b5b3d434792d2ea9e4b119fe5d63cfd"
+      },
+      {
+        "path": "v2/internal/bap/environment_hero_return_entry.go",
+        "bytes": 13096,
+        "sha256": "26c29c0b62637f1816efca8d97b629660fef0d4628f98037cfbd3b93190f20a7"
+      },
+      {
+        "path": "v2/internal/bap/environment_hero_return_chain_test.go",
+        "bytes": 21960,
+        "sha256": "70acca7954a10cdf4722c47fcf77162546831f2c62e176631ae432f6925590c6"
+      }
+    ]
+  },
+  "limits": [
+    "This is source and offline tooling readiness only; no native admission, visual effect, F6 field semantics, method invocation or earned progression is accepted.",
+    "Original013 remains setup-only: rejected service request, no S01, no Started and no field publication.",
+    "Prior014/015/016 failures remain preserved. Test fixes and the final017 production-style server-ownership correction are distinguished; none justify relaxing native identity, readiness, field, timing or cleanup guards.",
+    "Native owner, source, receiver, actual Ready/Started, publication, timing, screenshot and cleanup gates remain required for any separately authorized live trial."
+  ],
+  "runtime_by_reviewer": false,
+  "source_or_build_changes_by_reviewer": false,
+  "host_or_controller_lease_claimed": false,
+  "canonical_status_edits": false,
+  "status": "source_and_full_offline_request_chain_review_passed",
+  "final_revision": "Entry017 with chain017 test; Director and lease hook patches from014 are unchanged.",
+  "prior_failed_checks": [
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-chain014",
+      "source_manifest_sha256": "4d1e25bc4a8d3ead9d9382f72160d884173552aea77d8bd64ba0948ae637b345",
+      "focused_stdout_sha256": "d0285832224b672d4ce7fcd5b94a03a0161c32e3802215f596b9a044e25e361e",
+      "exit_code": 1,
+      "exact_failure": "actual C03 writer never emitted full S01",
+      "diagnosis": "The harness asserted before the ordinary primary heartbeat publication and replaced Store without recreating session rows. The source did not fail admission.",
+      "correction": "Test-only015 mirrors normal copied-store session persistence, runs the ordinary first heartbeat before S01 inspection, and drains already-queued statuses through real writeMessages. Serving014 code remains unchanged.",
+      "other_review_corrections": "The draft replay originally moved later LaunchGate162 before C06; final014 preserves original order. The immutable-master self-comparison was replaced with a final pinned hash check.",
+      "receipt_sha256": "0d47d6c3235d19ebe634888e29d3b7114cab5b27deb7141bbe82d35e4217c368"
+    },
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-chain015",
+      "receipt_sha256": "280bd362d56eb6c8561f382e5e7573db7ab683b1a31ef925016fd55179ef9ad5",
+      "source_manifest_sha256": "541a350f7fc17e96db7a85c6fdcce80f594f4f7d880b6c77643410ac80327fee",
+      "stdout_sha256": "46fe5885e278b60692010469d91cc7128ccb048884930a929bf8661960a6a349",
+      "exit_code": 1,
+      "diagnosis": "The first heartbeat awaited ordinary resource preparation on MAIN, but the harness did not retain its concurrent writer. Test016 restores the existing standaloneCinematicTrial main-writer pattern; serving code was unchanged at this step."
+    },
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-chain016",
+      "receipt_sha256": "0108e12cbca2c855472504450a55eb4fb21f839b7704e297403f0abce7e3d0dd",
+      "source_manifest_sha256": "071f6f79b0cbdec7c4b24b9e5b36f6f7b77a90af11c467f9ff0aa6b6c0d27b16",
+      "stdout_sha256": "fd85f7c63998d83673f70bfa1b9bd7b3c2187e69bb2896e40b3551c53a22217f",
+      "exit_code": 1,
+      "exact_failure": "peer publication account ownership mismatch",
+      "diagnosis": "The test omitted normal immutable metricsAccountID constructor initialization. Reviewing this boundary also exposed the real cross-connection Server-pointer mistake in private014. Entry017 fixes the ownership comparison; test017 uses full separate bound Server/Store views and normal registry labels. peerScope itself remains unchanged."
+    }
+  ],
+  "actual_passing_checks": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-chain017",
+    "receipt": "checks017.json",
+    "receipt_sha256": "0d7c6b513e6ce0c89485dd478cb329b968a665b5997bb72d68d802afcc329185",
+    "environment": "Go1.26.3, GOMAXPROCS=2, explicit -p2, -count=1, -timeout180s; environment executed checks; presentation independently read/rehashed stdout, stderr and all source-manifest files.",
+    "source_unchanged_during_checks": true,
+    "checks": [
+      {
+        "name": "actual-chain017",
+        "run": "^TestEnvironmentHeroReturnActualCapturedAdmissionChain$",
+        "exit_code": 0,
+        "stdout_sha256": "1ece82975739cc8829087860faf6e4b9db10296b6edbf2f6b2d08e59e5f81a38",
+        "passed_tests_subtests": 1,
+        "package_pass": true,
+        "fail_events": 0,
+        "warnings": 0
+      },
+      {
+        "name": "focused017",
+        "run": "^TestEnvironmentHeroReturn",
+        "exit_code": 0,
+        "stdout_sha256": "506af206a6ea33da2e22f19b55dfd994dd25ce0940cefa4fc99bd927d453a642",
+        "passed_tests_subtests": 47,
+        "package_pass": true,
+        "fail_events": 0,
+        "warnings": 0
+      },
+      {
+        "name": "unchanged017",
+        "run": "^TestHeroReturn",
+        "exit_code": 0,
+        "stdout_sha256": "cac6fa2d8174f5f50ee81c84bcb41ec6c8ee5c6beecbb13ff9c486baa59363a6",
+        "passed_tests_subtests": 6,
+        "package_pass": true,
+        "fail_events": 0,
+        "warning_limit": "Existing HeroReturn fixture logs still include missing-session persistence warnings. No such warnings occur in the new actual-chain or focused fixture checks; no clean-warning claim is made for the unchanged legacy tests."
+      }
+    ],
+    "stderr_all_empty": true,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

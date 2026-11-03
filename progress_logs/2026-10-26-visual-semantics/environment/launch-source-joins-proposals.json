@@ -1,0 +1,186 @@
+{
+  "date": "2026-10-27",
+  "status": "source-associations-and-observations-proposed-for-root-review",
+  "baseline": {
+    "head": "321cf163 with frozen initial uncommitted changes",
+    "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "reviewed_source_base": "epyc2:/tmp/d1-visual-semantics-20261026/environment-source",
+    "source_sha256": {
+      "v2/internal/bap/activity_global_definition.go": "f44bb7f49422aee6e8aca7d2eca567dcad6b473d68110a1b790bdb8796af2a99",
+      "v2/internal/bap/selected_account_core.go": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b",
+      "v2/internal/bap/world_load_state.go": "cb38276ba19bb151028f6a36492c65230bf5c796499ce92c2e892052ba273bc8",
+      "v2/internal/bap/tower_membership.go": "076409a62fc553bc6a51880563e006b6b76b9841c38fe34bfd3bc1b71a4e0ed8",
+      "v2/internal/bap/guardian_generation.go": "6b5737121becdea7ad198313388c8fddacfb4bb4752d172b5464d5f4a9e53a09",
+      "v2/internal/bap/activity_admission_state.go": "fc24b4b4614290523173e2d45afd3041bcbc5e87aa66337b0739be869f742956",
+      "v2/internal/bap/bubble.go": "8864fc6930870db71e3e856569c237d50a9e4aed831161d4b6eece3bcf1ea6a5",
+      "v2/internal/bap/activity_definitions.go": "eb183384517376d63d693170c11a593b167caed8c4e94f12730d5279d537284f",
+      "tools/offline_schema_record.py": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb",
+      "tools/decode_bap_schema_bits.py": "b8f5bc2a7f3701f8cc2cde7ce2a2172d552c30e09ba7ecc2a273e435c48cf3ad",
+      "tools/analyze_story_sensors.py": "4f74c97a28abe11c99c354f22fc02c54d2e0ae5ec38af5a30669f679806ccc1e",
+      "tools/verify_bubble_roundtrip.py": "adaec90f208c5272ff8f168c1a194677f3f3ceaf7ed08b416d640e2f08f46043"
+    }
+  },
+  "native_decode": {
+    "counts": {
+      "guardian006": {
+        "membership": 9,
+        "client_refresh": 4,
+        "global": 6,
+        "lifetime": 8,
+        "client_authority": 7,
+        "client_authority_unparsed": 1
+      },
+      "tower_v3": {
+        "membership": 15,
+        "client_refresh": 4,
+        "global": 20,
+        "lifetime": 5,
+        "client_authority": 12
+      }
+    },
+    "tower_global_pairs": [
+      [
+        24,
+        2166136261
+      ]
+    ],
+    "tool_hashes": {
+      "offline_schema_record.py": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb",
+      "decode_bap_schema_bits.py": "b8f5bc2a7f3701f8cc2cde7ce2a2172d552c30e09ba7ecc2a273e435c48cf3ad",
+      "analyze_story_sensors.py": "4f74c97a28abe11c99c354f22fc02c54d2e0ae5ec38af5a30669f679806ccc1e",
+      "verify_bubble_roundtrip.py": "adaec90f208c5272ff8f168c1a194677f3f3ceaf7ed08b416d640e2f08f46043"
+    }
+  },
+  "reader": "launch-source-joins-reader.py.txt",
+  "native_summary": "launch-source-joins-native-summary.json",
+  "review": "launch-source-joins-review.md",
+  "groups": [
+    {
+      "id": "ENV.SOURCE.InitialLoad.Guardian006",
+      "case_ids": [
+        "ENV.FIELD.ActivityGlobalDefinition.InitialLoad",
+        "ENV.ENUM.InitialActivityLoad.InitialActivityLoadCinematic",
+        "ENV.FIELD.ActivityGlobalDefinition.InitialInsertion",
+        "ENV.FIELD.ActivityGlobalDefinition.InitialSpawnHash",
+        "ENV.FIELD.GlobalActivityState.InsertionPoint",
+        "ENV.FIELD.GlobalActivityState.SpawnHash",
+        "ENV.FIELD.MembershipLoadState.GoalPhase",
+        "ENV.FIELD.MembershipLoadState.Goal",
+        "ENV.FIELD.WorldLoadReference.Index",
+        "ENV.FIELD.WorldLoadReference.Hash"
+      ],
+      "ast_ids": [
+        "sym_8c87c303311dd517b39fd0f0",
+        "sym_6fe7123ba6e7f078b0d60591",
+        "sym_62d341ece966c96f399694aa",
+        "sym_529a5edf3a014df43c1ed9a0",
+        "sym_9feff15915097de4ccfe8c79",
+        "sym_a16087601c82c78495326255",
+        "sym_bd1d195cdab6e045491135d5",
+        "sym_2a18bf79da43d5a6bfe045bb",
+        "sym_7736ba6645a9c05afc8a82b4",
+        "sym_fc5f5cb3a2c4bf23ea2089e1"
+      ],
+      "source_consumers": [
+        "activity_global_definition.go:ActivityGlobalDefinition.State",
+        "selected_account_core.go:Session.admitSelectedAccountCore initial load",
+        "world_load_state.go:MembershipLoadState.write / WorldLoadReference.write",
+        "native membership808009ed.2e48/80800bd7.21c8/80800bf9.4/80800e0a"
+      ],
+      "evidence_frames": {
+        "guardian006": [
+          98,
+          101,
+          124,
+          138,
+          144,
+          149,
+          157,
+          159,
+          161,
+          167,
+          173,
+          176
+        ]
+      },
+      "status": "not-run",
+      "classification": "Representation/source forwarding with ordinary load correspondence; no isolated field/enum causality."
+    },
+    {
+      "id": "ENV.SOURCE.GlobalPair.TowerRetained",
+      "case_ids": [
+        "ENV.FIELD.GlobalActivityState.InsertionPoint",
+        "ENV.FIELD.GlobalActivityState.SpawnHash"
+      ],
+      "ast_ids": [
+        "sym_9feff15915097de4ccfe8c79",
+        "sym_a16087601c82c78495326255"
+      ],
+      "source_consumers": [
+        "bubble.go:towerBubbleState.observe",
+        "bubble.go:towerBubbleState.updates",
+        "bubble.go:Session.handleTowerBubble"
+      ],
+      "status": "not-run",
+      "classification": "All20 actual S01 pairs remain24/811c9dc5 across Current24/16/24. Generated-core Current forwarding is not a Tower invariant."
+    },
+    {
+      "id": "ENV.SOURCE.MapFields.Contexts",
+      "case_ids": [
+        "ENV.FIELD.ActivityLifetimeState.MapBubble",
+        "ActivityClientRefresh.MapBubbleIndex"
+      ],
+      "ast_ids": [
+        "sym_4ab90e2da6aa1d8a5218cb9e",
+        "sym_b883284289d602e35d6f6021"
+      ],
+      "source_consumers": [
+        "guardian_generation.go:newGuardianMissionState",
+        "activity_admission_state.go:ActivityLifetimeState.record"
+      ],
+      "status": "not-run",
+      "classification": "Guardian F16 map14 and loaded client14 observed; Tower F16 -1 while C11 reports3/2/3. Keep already root-accepted loaded-map feedback case separate."
+    },
+    {
+      "id": "ENV.SOURCE.BubbleCountAndStates.Defaults",
+      "case_ids": [
+        "ENV.FIELD.ActivityGlobalDefinition.BubbleCount",
+        "ENV.FIELD.GlobalActivityState.BubbleCount",
+        "ENV.FIELD.GlobalActivityState.BubbleStates"
+      ],
+      "ast_ids": [
+        "sym_e0dd08852b0441ae1132d9db",
+        "sym_bd18c2ff59bb18fbadf974d7",
+        "sym_fd6b05735b34e5bc42eae2a7"
+      ],
+      "source_consumers": [
+        "activity_global_definition.go:ActivityGlobalDefinition.State"
+      ],
+      "status": "not-run",
+      "classification": "Actual Guardian22/Tower5 counts and corresponding zero/-1 initializer patterns, no isolated count/selector/disabled-bubble effect."
+    },
+    {
+      "id": "ENV.SOURCE.SpawnFields.DefaultOnly",
+      "case_ids": [
+        "ENV.FIELD.ActivityLifetimeState.SpawnOverrideSlice",
+        "ENV.FIELD.ActivityLifetimeState.SpawnPointName"
+      ],
+      "ast_ids": [
+        "sym_3f61b0d3b373e06869d07ac6",
+        "sym_1a1a2fbc002a4d14e881091a"
+      ],
+      "source_consumers": [
+        "activity_admission_state.go:initialActivityLifetimeState / ActivityLifetimeState.record",
+        "native00c0849c/003a9718 before candidate fitness/collision ranking; native00c16b04 mode2 group filter",
+        "notes/static-encounter-reconstruction.md:Authored player spawn groups"
+      ],
+      "status": "not-run",
+      "classification": "Both trials retain defaults -1/811c9dc5; named group selection, position, orientation and re-entry effects remain unverified."
+    }
+  ],
+  "limits": [
+    "Proposed associations do not add independently verified visual field meanings.",
+    "No tests or live gameplay required for this read-only evidence analysis; native full-consumption/hash assertions passed.",
+    "Original typed files, traces, screenshots, videos and prior canonical runtime results are unchanged."
+  ]
+}

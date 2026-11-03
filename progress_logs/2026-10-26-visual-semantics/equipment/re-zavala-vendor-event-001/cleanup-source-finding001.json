@@ -1,0 +1,51 @@
+{
+  "status": "Source-qualified production cleanup defect; minimal fix authorized, tests in progress",
+  "original_trial": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-zavala-vendor-event-001/trial-002",
+  "original_trace_sha256": "55dbc6c458f0c71170326cce73746cbca683a517c014a8d150ac1c0a45e0d3f2",
+  "ordinary_server_sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+  "sequence": [
+    {
+      "frame": 1852,
+      "event": "Only native 0388 request, context 317, Vendor 9 / Event 28 / Action 0 / Sale 113"
+    },
+    {
+      "frame": 1853,
+      "event": "Whole inventory/quest resource publication, 28079 bytes"
+    },
+    {
+      "frame": 1854,
+      "event": "Success completion 00c803881800000000, context 317"
+    },
+    {
+      "frame": 1861,
+      "event": "Whole-written S17 kind 4, epoch 1, 1538-byte body"
+    },
+    {
+      "frame": 1865,
+      "event": "Native C0e leave; normal handler drains publication and retires the selected core"
+    },
+    {
+      "frame": 1867,
+      "event": "Native C1a kind 5, 1537-byte body, exact same nonempty mask as S17, zero padding"
+    },
+    {
+      "event": "Server rejects the departed purge and closes the activity connection; original post-action image is Pony"
+    }
+  ],
+  "cleanup_masks_exact_equal": true,
+  "claim_body_sha256": "1584a868259facff655c87ebd8f7115d0ef84663fbe7ca3f810175c96381fb34",
+  "purge_body_sha256": "747880f1a5b066884486f5d72470656e8af84b21578291c00de8182cad5968fc",
+  "same_branch_in_current_main_before_fix": true,
+  "pre_fix_source_hashes": {
+    "v2/internal/bap/selected_account_departure_ack.go": "78bdb751da2c29894173f59270c486b12fca927aa0e94d75984c61ec4fbd9846",
+    "v2/internal/bap/selected_account_leave.go": "da504b9bfe0412d1a85eea723ff38f552c83e24546084c30ae8d3dd806e6c60e",
+    "v2/internal/bap/entity_authority.go": "487c800da2ecd311432268fec121e0757343d997e1a6944177181a28bb50fe83"
+  },
+  "exact_rejecting_condition": "terminalDepartedEntityPurge requires primary Story, a completing activity definition and Results. Tower cannot satisfy it, even when its exact ordinary claim was written before successful leave.",
+  "minimum_fix": "Snapshot only committed claims from the departing source map after publication drain; attach copied values only to the successful leave receipt. Consume only a matching nonempty kind/mask inertly under the existing owner/token/generation/selection/no-new-admission guards. Preserve the separate Results path.",
+  "limits": [
+    "The later cleanup rejection does not explain why the native client first left after the reward publication.",
+    "No completed reward UI claim; no action retry, no second reward, no earned progression claim.",
+    "A post-commit ordinary reconnect may inspect persistence without repeating Acquire. No serving tree has been deployed with the fix."
+  ]
+}

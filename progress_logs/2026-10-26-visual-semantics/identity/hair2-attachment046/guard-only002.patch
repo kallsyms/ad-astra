@@ -1,0 +1,69 @@
+--- hair1-017
++++ hair2-046
+@@ -1272,7 +1272,7 @@
+ 	load_program_env();
+ 	m_frame_stats.setup_time += m_profiler.duration();
+ 
+-	// Private replay diagnostic: capture one exact aggregate hair draw, never a game.
++	// Private replay diagnostic: capture one exact aggregate HairColor[2]-bound draw, never a game.
+ 	struct hair_attachment_readback
+ 	{
+ 		std::string phase;
+@@ -1295,14 +1295,15 @@
+ 		hair_probe_dir && *hair_probe_dir && hair_probe_arm && *hair_probe_arm &&
+ 		fs::is_dir(hair_probe_dir) && fs::is_file(hair_probe_arm) &&
+ 		g_fxo->try_get<named_thread<rsx::rsx_replay_thread>>() &&
+-		(rsx::method_registers.registers[gcm::NV4097_SET_SHADER_PROGRAM] & 0x7fffffff) == 0x0dd6a1c1 &&
+-		rsx::method_registers.index_array_address() == 0x05aa494e &&
++		(rsx::method_registers.registers[gcm::NV4097_SET_SHADER_PROGRAM] & 0x7fffffff) == 0x0dde7f81 &&
++		rsx::method_registers.index_array_address() == 0x05a1cdbe &&
+ 		rsx::method_registers.registers[gcm::NV4097_SET_INDEX_ARRAY_DMA] == 0x10 &&
+-		rsx::method_registers.registers[gcm::NV4097_SET_VERTEX_ATTRIB_INPUT_MASK] == 0x410d &&
++		rsx::method_registers.registers[gcm::NV4097_SET_VERTEX_ATTRIB_INPUT_MASK] == 0x4187 &&
+ 		rsx::method_registers.registers[gcm::NV4097_SET_VERTEX_DATA_ARRAY_FORMAT + 0] == 0x0c16 &&
+ 		rsx::method_registers.registers[gcm::NV4097_SET_VERTEX_DATA_ARRAY_FORMAT + 2] == 0x1016 &&
+-		rsx::method_registers.registers[gcm::NV4097_SET_VERTEX_DATA_ARRAY_FORMAT + 3] == 0x1044 &&
+-		rsx::method_registers.registers[gcm::NV4097_SET_VERTEX_DATA_ARRAY_FORMAT + 8] == 0x0c41 &&
++		rsx::method_registers.registers[gcm::NV4097_SET_VERTEX_DATA_ARRAY_FORMAT + 1] == 0x0c44 &&
++		rsx::method_registers.registers[gcm::NV4097_SET_VERTEX_DATA_ARRAY_FORMAT + 7] == 0x0c47 &&
++		rsx::method_registers.registers[gcm::NV4097_SET_VERTEX_DATA_ARRAY_FORMAT + 8] == 0x1021 &&
+ 		rsx::method_registers.registers[gcm::NV4097_SET_VERTEX_DATA_ARRAY_FORMAT + 14] == 0x1041 &&
+ 		rsx::method_registers.restart_index_enabled() && rsx::method_registers.restart_index() == 65535 &&
+ 		rsx::method_registers.current_draw_clause.primitive == rsx::primitive_type::triangle_strip &&
+@@ -1319,7 +1320,7 @@
+ 			hair_probe_elements = clause.get_elements_count();
+ 			hair_probe_first = clause.min_index();
+ 			hair_probe_passes = clause.pass_count();
+-			return hair_probe_first == 0 && hair_probe_elements == 721;
++			return hair_probe_first == 0 && hair_probe_elements == 508;
+ 		}();
+ 
+ 	bool hair_probe_queued = false;
+@@ -1501,7 +1502,7 @@
+ 			m_framebuffer_layout.height == 624 && colors[0] == 0xce8e0000 &&
+ 			colors[1] == 0xcde10000 && m_framebuffer_layout.zeta_address == 0xcf400000 &&
+ 			rsx::method_registers.registers[gcm::NV4097_SET_SURFACE_COLOR_TARGET] == 0x13 &&
+-			current_fragment_program.get_data() && current_fragment_program.ucode_length == 2016)
++			current_fragment_program.get_data() && current_fragment_program.ucode_length == 1040)
+ 		{
+ 			hair_probe_record(fmt::format(
+ 				"selected\tdraw=%u\tfp=0x%x\tucode_bytes=%u\tindex=0x%x\tcount=%u\twidth=%u\theight=%u\n",
+@@ -1513,7 +1514,8 @@
+ 				hair_probe_first, hair_probe_elements, hair_probe_passes));
+ 			for (const u32 method : {0x200u, 0x204u, 0x208u, 0x210u, 0x214u, 0x218u,
+ 				0x220u, 0x324u, 0x328u, 0x32cu, 0x330u, 0x334u, 0x338u, 0x348u,
+-				0x34cu, 0x350u, 0x354u, 0x358u, 0x370u, 0xa6cu, 0xa70u, 0xa74u, 0x1d60u})
++				0x34cu, 0x350u, 0x354u, 0x358u, 0x370u, 0x380u, 0x8c0u, 0x8c4u,
++				0xa6cu, 0xa70u, 0xa74u, 0x1830u, 0x1834u, 0x183cu, 0x1d60u})
+ 			{
+ 				hair_probe_record(fmt::format("state\t0x%x\t0x%x\n", method,
+ 					rsx::method_registers.registers[method / 4]));
+@@ -1639,7 +1641,7 @@
+ 		complete &= hair_readbacks.size() == 8;
+ 		hair_probe_record(fmt::format("complete\t%u\taspects=%u\tallocated_bytes=%u\n",
+ 			complete ? 1u : 0u, static_cast<u32>(hair_readbacks.size()), static_cast<u32>(hair_probe_total_bytes)));
+-		rsx_log.notice("D1 selected hair attachments: complete=%u draw=%u aspects=%u bytes=%u",
++		rsx_log.notice("D1 selected Hair2 attachments: complete=%u draw=%u aspects=%u bytes=%u",
+ 			complete ? 1u : 0u, m_frame_stats.draw_calls, static_cast<u32>(hair_readbacks.size()), static_cast<u32>(hair_probe_total_bytes));
+ 	}
+ 

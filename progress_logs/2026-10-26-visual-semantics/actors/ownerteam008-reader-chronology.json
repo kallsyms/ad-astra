@@ -1,0 +1,461 @@
+{
+  "commands": [
+    {
+      "phase": "ordinary-Ghost",
+      "command": [
+        "docker",
+        "exec",
+        "-e",
+        "DISPLAY=:99",
+        "-e",
+        "XDG_CONFIG_HOME=/run/client",
+        "-e",
+        "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+        "-e",
+        "PYTHONPATH=/run/evidence/tools:/run/tools",
+        "d1-visual-semantics-actors-20261026-client",
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "pad",
+        "press",
+        "square",
+        "--duration",
+        "2"
+      ],
+      "start": 1793289209.2726328,
+      "end": 1793289211.398376,
+      "returncode": 0
+    },
+    {
+      "phase": "ordinary-defense-qualification",
+      "command": [
+        "docker",
+        "exec",
+        "-e",
+        "DISPLAY=:99",
+        "-e",
+        "XDG_CONFIG_HOME=/run/client",
+        "-e",
+        "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+        "-e",
+        "PYTHONPATH=/run/evidence/tools:/run/tools",
+        "d1-visual-semantics-actors-20261026-client",
+        "python3",
+        "/run/evidence/tools/qualify_moon_ordinary_defense001.py",
+        "--qualification",
+        "/run/evidence/probe/ownerteam-ordinary008/held001/qualification.json",
+        "--binding",
+        "/run/evidence/probe/ownerteam-ordinary008/held001/binding.json",
+        "--held-baseline",
+        "/run/evidence/probe/ownerteam-ordinary008/held001/held-native.json",
+        "--recording",
+        "/run/evidence/probe/ownerteam-ordinary007/recording001.json",
+        "--filter-context",
+        "/run/evidence/probe/ownerteam-ordinary008/held001/filter-context.json",
+        "--character",
+        "0x200000000ef35ec8",
+        "--session",
+        "activity-6ca5214f-a039-4ce4-9394-097e4072960f",
+        "--binary-sha",
+        "74af5dc6b325979b5bfed14585de67bef08069f296fdf763a09fd2896e85c3b0",
+        "--output",
+        "/run/evidence/probe/ownerteam-ordinary008/baseline001"
+      ],
+      "start": 1793289211.398773,
+      "end": 1793289212.04995,
+      "returncode": 1
+    }
+  ],
+  "budget": {
+    "deployed_at": 1793289170.796,
+    "observed_at": 1793289209.2725713,
+    "original_deadline": 1793289230.796,
+    "remaining_seconds": 21.523433685302734,
+    "minimum_remaining": 15,
+    "limit": "Original ordinary Deploy deadline only; no extension or injected acknowledgement."
+  },
+  "event": {
+    "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+    "occurrence": 1,
+    "phase": "defend",
+    "next_at": 1793289170218,
+    "deadline": 1793289451921,
+    "progress_millis": 0,
+    "native_capture": {
+      "fraction_code": 0,
+      "owner_team": -2,
+      "reset_revision": 2,
+      "observed_at": 1793289211921
+    },
+    "completed_at": 0,
+    "participated": true,
+    "rewarded": false,
+    "pending": true,
+    "percent": 0,
+    "wave": 0
+  },
+  "server_log_lines": [
+    "time=2026-10-29T15:51:58.786Z level=INFO msg=\"mission instance created\" instance_id=moon-patrol-764d15399e06b4c26e1b857800220999 owner=local-account/titan-light8",
+    "time=2026-10-29T15:52:50.796Z level=INFO msg=\"public event deploy\" instance=moon-patrol-764d15399e06b4c26e1b857800220999 site=moon_world/1/25211add/pf_event_countdown_dropship[0] occurrence=1"
+  ],
+  "preGhost": {
+    "time": 1793289208.3925595,
+    "component": 1615629488,
+    "component_handle": 620416681,
+    "component_header": [
+      2158658922,
+      512,
+      2155882747,
+      620416681,
+      989560838
+    ],
+    "target": {
+      "key": "25211add",
+      "variant": 4,
+      "index": 41,
+      "definition": "80d5e3bc",
+      "resource_address": 1618996256,
+      "sensor_address": 1621878832,
+      "entity_handle": "3afb8006",
+      "entity_address": 1613424512,
+      "entity_flags": "0009d020",
+      "position": [
+        -297.29290771484375,
+        -359.6213073730469,
+        -0.5
+      ],
+      "rotation_quaternion": [
+        -0.11507556587457657,
+        -0.04766586050391197,
+        -0.9166847467422485,
+        0.3797032833099365
+      ],
+      "safe_player_landing": false,
+      "sensed_generation": 5,
+      "sensed_has_live_entity": true,
+      "sensed_selected_placement": 0,
+      "sensed_used_placements": [
+        1,
+        0
+      ],
+      "combat_destruction_proven": false
+    }
+  },
+  "failure": {
+    "stage": "native-rejected",
+    "time": 1793289212.038279,
+    "phase": "post-Ghost-setup",
+    "monotonic_elapsed": 0.5173473830800503,
+    "qualified": false,
+    "expected_guardian": 821789658,
+    "expected_player": {
+      "address": 1613612816,
+      "position": [
+        -296.6352233886719,
+        -352.0106506347656,
+        -0.8677385449409485
+      ],
+      "head_position": [
+        -296.6353454589844,
+        -352.0119934082031,
+        0.7818692922592163
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        -0.7355570793151855,
+        0.6774627566337585
+      ],
+      "camera": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 4,
+        "position": [
+          -296.6353454589844,
+          -352.0119934082031,
+          0.7818692922592163
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": [
+          -0.08490703254938126,
+          -0.9825447201728821,
+          -0.1655193716287613
+        ],
+        "up": [
+          -0.014250318519771099,
+          -0.16490477323532104,
+          0.9862065315246582
+        ]
+      },
+      "angles_address": 812184968,
+      "angles": [
+        4.626187801361084,
+        0.16628529131412506
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+    },
+    "player": {
+      "address": 1613612816,
+      "position": [
+        -296.6352233886719,
+        -352.0106506347656,
+        -0.8677385449409485
+      ],
+      "head_position": [
+        -296.6353454589844,
+        -352.0119934082031,
+        0.7818692922592163
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        -0.7355570793151855,
+        0.6774627566337585
+      ],
+      "camera": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 4,
+        "position": [
+          -296.6353454589844,
+          -352.0119934082031,
+          0.7818692922592163
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": [
+          -0.08490703254938126,
+          -0.9825447201728821,
+          -0.1655193716287613
+        ],
+        "up": [
+          -0.014250318519771099,
+          -0.16490477323532104,
+          0.9862065315246582
+        ]
+      },
+      "angles_address": 812184968,
+      "angles": [
+        4.626187801361084,
+        0.16628529131412506
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+    },
+    "guardian": 821789658,
+    "player_after": null,
+    "guardian_after": null,
+    "native": {
+      "target": {
+        "key": "25211add",
+        "variant": 4,
+        "index": 41,
+        "definition": "80d5e3bc",
+        "resource_address": 1618996256,
+        "sensor_address": 1621878832,
+        "entity_handle": "3afb8006",
+        "entity_address": 1613424512,
+        "entity_flags": "0009d020",
+        "position": [
+          -297.29290771484375,
+          -359.6213073730469,
+          -0.5
+        ],
+        "rotation_quaternion": [
+          -0.11507556587457657,
+          -0.04766586050391197,
+          -0.9166847467422485,
+          0.3797032833099365
+        ],
+        "safe_player_landing": false,
+        "sensed_generation": 5,
+        "sensed_has_live_entity": true,
+        "sensed_selected_placement": 0,
+        "sensed_used_placements": [
+          1,
+          0
+        ],
+        "combat_destruction_proven": false
+      },
+      "target_after": {
+        "key": "25211add",
+        "variant": 4,
+        "index": 41,
+        "definition": "80d5e3bc",
+        "resource_address": 1618996256,
+        "sensor_address": 1621878832,
+        "entity_handle": "3afb8006",
+        "entity_address": 1613424512,
+        "entity_flags": "0009d020",
+        "position": [
+          -297.29290771484375,
+          -359.6213073730469,
+          -0.5
+        ],
+        "rotation_quaternion": [
+          -0.11507556587457657,
+          -0.04766586050391197,
+          -0.9166847467422485,
+          0.3797032833099365
+        ],
+        "safe_player_landing": false,
+        "sensed_generation": 5,
+        "sensed_has_live_entity": true,
+        "sensed_selected_placement": 0,
+        "sensed_used_placements": [
+          1,
+          0
+        ],
+        "combat_destruction_proven": false
+      },
+      "component_header": [
+        2158658922,
+        512,
+        2155882747,
+        620416681,
+        989560838
+      ],
+      "identity_after": {
+        "component": 1615611936,
+        "component_header": [
+          0,
+          0,
+          0,
+          0,
+          4294967295
+        ],
+        "controller_header": [
+          2161501116,
+          820,
+          2155874269
+        ],
+        "sensor_handle": 1962139846,
+        "generation": 5,
+        "enabled": 1
+      },
+      "source_after": {
+        "scene_clock": 1610636544,
+        "ticks_per_second": 30,
+        "asset": [
+          1918185440,
+          {
+            "manager": 808514448,
+            "pools": 808251648,
+            "bank": 1364,
+            "descriptor": 808338944,
+            "data": 1081117696,
+            "stride": 16,
+            "mask": 4294967295,
+            "slot": 1081139872
+          }
+        ],
+        "duration_word": 1127481344,
+        "selectors": [
+          5,
+          6,
+          7,
+          7,
+          7,
+          7,
+          0
+        ],
+        "rate_words": [
+          0,
+          1036831949,
+          1048576000,
+          1056964608,
+          1061158912,
+          1065353216,
+          1067450368,
+          1069547520,
+          1071644672,
+          1073741824
+        ]
+      },
+      "native": {
+        "remaining_fixed": 1065353216,
+        "remaining_ticks": 53267660,
+        "configured_fixed": 108000,
+        "configured_ticks": 5400,
+        "elapsed_seconds": -1775408.6933333334,
+        "percent": -986338.162962963,
+        "rate_selector": 61,
+        "effective_contact_mask": 4,
+        "raw_contact_mask": 0,
+        "owner_team": 255,
+        "capturing_team": 255,
+        "contested": 255,
+        "hold_reset": 255,
+        "owner_reset": 4294967295,
+        "reset_revision": 0,
+        "revision": 0,
+        "filter": [
+          0,
+          255,
+          65535
+        ]
+      },
+      "compact_words": [
+        4294967295,
+        4,
+        1065353216,
+        1032358025,
+        4294967295,
+        4294967295,
+        0,
+        0,
+        0,
+        4294967295,
+        4294967295,
+        0
+      ],
+      "late": {
+        "remaining_fixed": 1065353216,
+        "remaining_ticks": 53267660,
+        "configured_fixed": 108000,
+        "configured_ticks": 5400,
+        "elapsed_seconds": -1775408.6933333334,
+        "percent": -986338.162962963,
+        "rate_selector": 61,
+        "effective_contact_mask": 4,
+        "raw_contact_mask": 0,
+        "owner_team": 255,
+        "capturing_team": 255,
+        "contested": 255,
+        "hold_reset": 255,
+        "owner_reset": 4294967295,
+        "reset_revision": 0,
+        "revision": 0,
+        "filter": [
+          0,
+          255,
+          65535
+        ]
+      },
+      "late_words": [
+        4294967295,
+        4,
+        1065353216,
+        1032358025,
+        4294967295,
+        4294967295,
+        0,
+        0,
+        0,
+        4294967295,
+        4294967295,
+        0
+      ]
+    },
+    "error": "CaptureObservationRejected('capture identity or source changed during observation')"
+  },
+  "limits": "Failed read omitted initial component address/newly resolved header; no inferred allocator cause or valid garbage-state semantics. The setup loop succeeded internally before observe failure but did not persist its accepted native sample."
+}

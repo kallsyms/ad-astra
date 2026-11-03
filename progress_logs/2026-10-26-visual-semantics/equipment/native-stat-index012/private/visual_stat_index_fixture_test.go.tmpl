@@ -1,0 +1,248 @@
+package bap
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+func visualStatIndexTestInputs() (db.Character, []db.Item, []db.ItemTalentState, map[int][]investment.NativeStat) {
+	c := db.Character{ID: "titan-light8", AccountID: "local-account", RuntimeKeyHex: visualStatIndexCharacter,
+		Class: "titan", Level: 20, Light: 1, ProgressionJSON: "{}"}
+	items := []db.Item{{ID: visualStatIndexItem, OwnerAccountID: c.AccountID, CharacterID: c.ID,
+		RuntimeKeyHex: visualStatIndexItem, PublicHash: 727840013, RawBAPKind: 0x8e17,
+		Bucket: "primary", Container: "equipped", PowerLevel: 2, StackCount: 1}}
+	talents := []db.ItemTalentState{{RuntimeKeyHex: visualStatIndexItem, State: visualStatIndexExpectedTalent()}}
+	return c, items, talents, visualStatIndexExpectedWeaponStats()
+}
+
+func visualStatIndexTestProbe(t *testing.T, leg string, value int32) *visualStatIndexProbe {
+	t.Helper()
+	dir := t.TempDir()
+	request := visualStatIndexRequest{CaseID: visualStatIndexCase, Leg: leg, RawIndex: value,
+		DeadlineUnixMilli: time.Now().Add(time.Hour).UnixMilli()}
+	raw, err := json.Marshal(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(dir, "phase.json")
+	if err := os.WriteFile(path, raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	return &visualStatIndexProbe{requestPath: path, journalDir: dir}
+}
+
+func TestVisualStatIndexRequestBounds(t *testing.T) {
+	now := time.UnixMilli(1000)
+	for _, test := range []struct {
+		name string
+		raw  string
+	}{
+		{"unknown case", `{"case_id":"other","leg":"A","raw_index":11,"deadline_unix_milli":2000}`},
+		{"wrong value", `{"case_id":"eq-native-stat-index-012","leg":"B","raw_index":11,"deadline_unix_milli":2000}`},
+		{"unsigned alias of empty", `{"case_id":"eq-native-stat-index-012","leg":"B","raw_index":255,"deadline_unix_milli":2000}`},
+		{"unsigned alias of Attack", `{"case_id":"eq-native-stat-index-012","leg":"A","raw_index":267,"deadline_unix_milli":2000}`},
+		{"unknown field", `{"case_id":"eq-native-stat-index-012","leg":"A","raw_index":11,"deadline_unix_milli":2000,"field":"anything"}`},
+		{"expired", `{"case_id":"eq-native-stat-index-012","leg":"A","raw_index":11,"deadline_unix_milli":1000}`},
+		{"trailing object", `{"case_id":"eq-native-stat-index-012","leg":"A","raw_index":11,"deadline_unix_milli":2000}{}`},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			if _, err := parseVisualStatIndexRequest([]byte(test.raw), now); err == nil {
+				t.Fatal("accepted invalid request")
+			}
+		})
+	}
+}
+
+func TestVisualStatIndexGuardRefusesBeforeVectorMutation(t *testing.T) {
+	for _, name := range []string{"character", "item", "talent", "sibling stat", "duplicate Index", "duplicate Primary"} {
+		t.Run(name, func(t *testing.T) {
+			c, items, talents, stats := visualStatIndexTestInputs()
+			switch name {
+			case "character":
+				c.Level++
+			case "item":
+				items[0].PowerLevel++
+			case "talent":
+				talents[0].State.RequiredLevel++
+			case "sibling stat":
+				stats[13][1].Value++
+			case "duplicate Index":
+				stats[13][1].Index = 11
+			case "duplicate Primary":
+				items = append(items, items[0])
+			}
+			before := slices.Clone(stats[13])
+			if _, err := visualStatIndexTestProbe(t, "A", 11).prepare(c, items, talents, stats); err == nil {
+				t.Fatal("accepted changed fixture")
+			}
+			if !slices.Equal(before, stats[13]) {
+				t.Fatal("refusal changed input vector")
+			}
+		})
+	}
+}
+
+func TestVisualStatIndexOtherCharacterDoesNotReadRequest(t *testing.T) {
+	c, items, talents, stats := visualStatIndexTestInputs()
+	c.RuntimeKeyHex = "2000000000000001"
+	probe := &visualStatIndexProbe{requestPath: "/this-path-must-not-be-read"}
+	before := slices.Clone(stats[13])
+	prepared, err := probe.prepare(c, items, talents, stats)
+	if err != nil || prepared != nil || !slices.Equal(before, stats[13]) {
+		t.Fatalf("other character changed or read request: %v", err)
+	}
+}
+
+func visualStatIndexValueSpan(t *testing.T, body []byte) (int, int, int32, int32) {
+	t.Helper()
+	r := newBubbleReader(body)
+	roots, err := scanSelectedSchema(r, SchemaWorldCharacter, -1, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.Position = roots[3].Start + 1
+	fields, err := scanSelectedSchema(r, SchemaCharacterBuild, -1, 0)
+	if err != nil || !fields[13].Present {
+		t.Fatalf("missing Primary vector: %v", err)
+	}
+	r.Position = fields[13].Start + 1
+	if !r.bit() {
+		t.Fatal("missing first stat Index")
+	}
+	start := r.Position
+	index := int32(r.u(8)) - 128
+	stop := r.Position
+	if !r.bit() {
+		t.Fatal("missing first stat Value")
+	}
+	value := int32(uint32(r.u(32)) ^ 0x80000000)
+	if r.err != nil {
+		t.Fatal(r.err)
+	}
+	return start, stop, index, value
+}
+
+type visualStatIndexOriginalContext struct {
+	Character    db.Character         `json:"character"`
+	Items        []db.Item            `json:"items"`
+	Talents      []db.ItemTalentState `json:"talents"`
+	Progressions [][3]int32           `json:"progressions"`
+}
+
+func visualStatIndexReadOriginalContext(t *testing.T) visualStatIndexOriginalContext {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join("testdata", "visual_stat_index_context.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	digest := sha256.Sum256(raw)
+	if hex.EncodeToString(digest[:]) != "c4bc30b8948270a1ab9ee0138daa3bb085445222181dbbfb9cdd69aa45a038a1" {
+		t.Fatal("changed original typed builder context")
+	}
+	var context visualStatIndexOriginalContext
+	if err := json.Unmarshal(raw, &context); err != nil {
+		t.Fatal(err)
+	}
+	return context
+}
+
+func TestVisualStatIndexBuilderJournalFailureStopsOutput(t *testing.T) {
+	body, err := os.ReadFile(filepath.Join("testdata", "visual_stat_index_world.body"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	probe := visualStatIndexTestProbe(t, "A", 11)
+	blocked := filepath.Join(probe.journalDir, "held-file")
+	if err := os.WriteFile(blocked, []byte("held"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	probe.journalDir = blocked // A file cannot serve as the journal directory.
+	oldProbe := visualStatIndexTrial
+	visualStatIndexTrial = probe
+	t.Cleanup(func() { visualStatIndexTrial = oldProbe })
+	context := visualStatIndexReadOriginalContext(t)
+	out, err := projectStoredWorldMetadata(body, context.Character, context.Progressions,
+		context.Items, context.Talents, true)
+	if err == nil || out != nil || len(probe.recorded) != 0 {
+		t.Fatal("journal failure returned publishable output or a success record")
+	}
+	held, err := os.ReadFile(blocked)
+	if err != nil || string(held) != "held" {
+		t.Fatal("journal failure altered the blocking input")
+	}
+}
+
+func TestVisualStatIndexCompleteWorldSoleScalarAndRestore(t *testing.T) {
+	body, err := os.ReadFile(filepath.Join("testdata", "visual_stat_index_world.body"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantHash := "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9"
+	digest := sha256.Sum256(body)
+	if hex.EncodeToString(digest[:]) != wantHash {
+		t.Fatal("changed original full World fixture")
+	}
+	oldProbe := visualStatIndexTrial
+	t.Cleanup(func() { visualStatIndexTrial = oldProbe })
+	context := visualStatIndexReadOriginalContext(t)
+	ordinaryCharacter := context.Character
+	ordinaryCharacter.RuntimeKeyHex = "2000000000000001" // Skip only the private exact-owner hook.
+	ordinary, err := projectStoredWorldMetadata(slices.Clone(body), ordinaryCharacter,
+		context.Progressions, context.Items, context.Talents, true)
+	if err != nil || !bytes.Equal(ordinary, body) {
+		t.Fatalf("ordinary typed reprojection did not preserve the original complete body: %v", err)
+	}
+	t.Logf("VISUAL_STAT_INDEX_BODY original %s", hex.EncodeToString(ordinary))
+	var outputs [][]byte
+	for _, leg := range []struct {
+		name  string
+		value int32
+	}{{"A", 11}, {"B", -1}, {"A2", 11}} {
+		visualStatIndexTrial = visualStatIndexTestProbe(t, leg.name, leg.value)
+		out, err := projectStoredWorldMetadata(slices.Clone(body), context.Character,
+			context.Progressions, context.Items, context.Talents, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, _, got, heldValue := visualStatIndexValueSpan(t, out)
+		if got != leg.value || heldValue != 100 {
+			t.Fatal("wrong output value")
+		}
+		journal, err := os.ReadFile(filepath.Join(visualStatIndexTrial.journalDir, "builder-"+leg.name+".jsonl"))
+		if err != nil || !bytes.Contains(journal, []byte(`"status":"builder_output_only"`)) {
+			t.Fatalf("builder provenance missing: %v", err)
+		}
+		outputs = append(outputs, out)
+		t.Logf("VISUAL_STAT_INDEX_BODY %s %s", leg.name, hex.EncodeToString(out))
+	}
+	start, stop, _, _ := visualStatIndexValueSpan(t, outputs[0])
+	if len(outputs[0]) != len(outputs[1]) || !bytes.Equal(outputs[0], outputs[2]) {
+		t.Fatal("body extent changed or A2 did not exactly restore A")
+	}
+	changed := 0
+	for i, value := range outputs[0] {
+		for bit := range 8 {
+			if (value^outputs[1][i])&(1<<(7-bit)) == 0 {
+				continue
+			}
+			changed++
+			position := i*8 + bit
+			if position < start || position >= stop {
+				t.Fatalf("non-stat bit %d changed", position)
+			}
+		}
+	}
+	if changed == 0 || stop-start != 8 {
+		t.Fatal("no controlled 8-bit Index difference")
+	}
+}

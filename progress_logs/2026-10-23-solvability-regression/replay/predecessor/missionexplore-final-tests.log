@@ -1,0 +1,81 @@
+=== RUN   TestCorpusReplaysPartialDrainReloadAndTrailingDelivery
+--- PASS: TestCorpusReplaysPartialDrainReloadAndTrailingDelivery (0.01s)
+=== RUN   TestCorpusOmittedDrainCannotHideBehindEqualState
+--- PASS: TestCorpusOmittedDrainCannotHideBehindEqualState (0.00s)
+=== RUN   TestCorpusOmittedReloadLosesClosureReset
+--- PASS: TestCorpusOmittedReloadLosesClosureReset (0.00s)
+=== RUN   TestCorpusRejectsChangedReloadSource
+--- PASS: TestCorpusRejectsChangedReloadSource (0.00s)
+=== RUN   TestCorpusDrainAttemptRetainsExactCommandTimeAndIdentity
+--- PASS: TestCorpusDrainAttemptRetainsExactCommandTimeAndIdentity (0.00s)
+=== RUN   TestCorpusReorderProvenanceSurvivesSkippedCandidate
+--- PASS: TestCorpusReorderProvenanceSurvivesSkippedCandidate (0.01s)
+=== RUN   TestCorpusCurrentScopeContinuationKeepsOriginalStaleNegative
+--- PASS: TestCorpusCurrentScopeContinuationKeepsOriginalStaleNegative (0.01s)
+=== RUN   TestCorpusComparesEmittedCommandsWithoutStateChange
+--- PASS: TestCorpusComparesEmittedCommandsWithoutStateChange (0.00s)
+=== RUN   TestCorpusPreservesOutboxAndReceiptsAcrossRetransmitAndReopen
+--- PASS: TestCorpusPreservesOutboxAndReceiptsAcrossRetransmitAndReopen (0.00s)
+=== RUN   TestCorpusRejectsChangedVariantScriptAndRestoredPrefix
+--- PASS: TestCorpusRejectsChangedVariantScriptAndRestoredPrefix (0.00s)
+=== RUN   TestCorpusContinuesCheckingAfterTerminal
+--- PASS: TestCorpusContinuesCheckingAfterTerminal (0.00s)
+=== RUN   TestCollectionFingerprintsRejectCurrentSourceDrift
+--- PASS: TestCollectionFingerprintsRejectCurrentSourceDrift (0.00s)
+=== RUN   TestCorpusDoesNotFabricateRestartBeforeCreation
+--- PASS: TestCorpusDoesNotFabricateRestartBeforeCreation (0.00s)
+=== RUN   TestCorpusReorderRetainsDestinationAdmissionPrerequisite
+--- PASS: TestCorpusReorderRetainsDestinationAdmissionPrerequisite (0.00s)
+=== RUN   TestCorpusLabelsInjectedNoOpSeparatelyFromRecovery
+--- PASS: TestCorpusLabelsInjectedNoOpSeparatelyFromRecovery (0.00s)
+=== RUN   TestExplorerKeepsContinuousClosureStateAndExplicitRestore
+--- PASS: TestExplorerKeepsContinuousClosureStateAndExplicitRestore (0.00s)
+=== RUN   TestExplorerReceiptsDistinguishSameIDFromFreshSemanticDuplicate
+--- PASS: TestExplorerReceiptsDistinguishSameIDFromFreshSemanticDuplicate (0.00s)
+=== RUN   TestExplorerPreservesDeadlineClockAndOutboxAcrossReopen
+--- PASS: TestExplorerPreservesDeadlineClockAndOutboxAcrossReopen (0.00s)
+=== RUN   TestExplorerDoesNotCallBoundedOrUnknownFrontierDeadlocked
+--- PASS: TestExplorerDoesNotCallBoundedOrUnknownFrontierDeadlocked (0.00s)
+=== RUN   TestReverseReachabilityDistinguishesCyclesWithExitFromTrapsAndUnknowns
+--- PASS: TestReverseReachabilityDistinguishesCyclesWithExitFromTrapsAndUnknowns (0.00s)
+=== RUN   TestShadowExternalDoorCircularMutationCannotInventRoomEntry
+=== RUN   TestShadowExternalDoorCircularMutationCannotInventRoomEntry/correct-upstream-release
+    explore_test.go:303: correct-upstream-release: states=4 transitions=3 replay_dispatches=81 vm_opens=4 goals=1 trapped=0 unresolved=0 invariant_failures=0 complete_finite_model=true
+=== RUN   TestShadowExternalDoorCircularMutationCannotInventRoomEntry/mutant-release-only-after-final-entry
+    explore_test.go:303: mutant-release-only-after-final-entry: states=2 transitions=1 replay_dispatches=40 vm_opens=2 goals=0 trapped=2 unresolved=0 invariant_failures=0 complete_finite_model=true
+=== RUN   TestShadowExternalDoorCircularMutationCannotInventRoomEntry/command-only-without-endpoint
+    explore_test.go:303: command-only-without-endpoint: states=2 transitions=1 replay_dispatches=40 vm_opens=2 goals=0 trapped=0 unresolved=2 invariant_failures=0 complete_finite_model=false
+--- PASS: TestShadowExternalDoorCircularMutationCannotInventRoomEntry (0.37s)
+    --- PASS: TestShadowExternalDoorCircularMutationCannotInventRoomEntry/correct-upstream-release (0.08s)
+    --- PASS: TestShadowExternalDoorCircularMutationCannotInventRoomEntry/mutant-release-only-after-final-entry (0.23s)
+    --- PASS: TestShadowExternalDoorCircularMutationCannotInventRoomEntry/command-only-without-endpoint (0.04s)
+=== RUN   TestLastArrayActualRuntimeRecoveryFailureMutationIsDetected
+=== RUN   TestLastArrayActualRuntimeRecoveryFailureMutationIsDetected/modern=false
+=== RUN   TestLastArrayActualRuntimeRecoveryFailureMutationIsDetected/modern=false/mutant=false
+    explore_test.go:372: last-array-respawn: states=4 transitions=3 replay_dispatches=30 vm_opens=6 goals=2 trapped=0 unresolved=0 invariant_failures=0 complete_finite_model=true
+=== RUN   TestLastArrayActualRuntimeRecoveryFailureMutationIsDetected/modern=false/mutant=true
+    explore_test.go:372: last-array-respawn: states=5 transitions=7 replay_dispatches=65 vm_opens=13 goals=0 trapped=5 unresolved=0 invariant_failures=0 complete_finite_model=true
+=== RUN   TestLastArrayActualRuntimeRecoveryFailureMutationIsDetected/modern=true
+=== RUN   TestLastArrayActualRuntimeRecoveryFailureMutationIsDetected/modern=true/mutant=false
+    explore_test.go:372: last-array-respawn: states=4 transitions=3 replay_dispatches=30 vm_opens=6 goals=2 trapped=0 unresolved=0 invariant_failures=0 complete_finite_model=true
+=== RUN   TestLastArrayActualRuntimeRecoveryFailureMutationIsDetected/modern=true/mutant=true
+    explore_test.go:372: last-array-respawn: states=5 transitions=7 replay_dispatches=65 vm_opens=13 goals=0 trapped=5 unresolved=0 invariant_failures=0 complete_finite_model=true
+--- PASS: TestLastArrayActualRuntimeRecoveryFailureMutationIsDetected (0.19s)
+    --- PASS: TestLastArrayActualRuntimeRecoveryFailureMutationIsDetected/modern=false (0.10s)
+        --- PASS: TestLastArrayActualRuntimeRecoveryFailureMutationIsDetected/modern=false/mutant=false (0.03s)
+        --- PASS: TestLastArrayActualRuntimeRecoveryFailureMutationIsDetected/modern=false/mutant=true (0.06s)
+    --- PASS: TestLastArrayActualRuntimeRecoveryFailureMutationIsDetected/modern=true (0.10s)
+        --- PASS: TestLastArrayActualRuntimeRecoveryFailureMutationIsDetected/modern=true/mutant=false (0.03s)
+        --- PASS: TestLastArrayActualRuntimeRecoveryFailureMutationIsDetected/modern=true/mutant=true (0.06s)
+=== RUN   TestLastArrayBadProgressionOrderMutationFailsInvariant
+=== RUN   TestLastArrayBadProgressionOrderMutationFailsInvariant/mutant=false
+    explore_test.go:415: last-array-progression: states=5 transitions=4 replay_dispatches=21 vm_opens=5 goals=0 trapped=0 unresolved=5 invariant_failures=0 complete_finite_model=false
+=== RUN   TestLastArrayBadProgressionOrderMutationFailsInvariant/mutant=true
+    explore_test.go:415: last-array-progression: states=5 transitions=4 replay_dispatches=21 vm_opens=5 goals=0 trapped=0 unresolved=5 invariant_failures=1 complete_finite_model=false
+--- PASS: TestLastArrayBadProgressionOrderMutationFailsInvariant (0.05s)
+    --- PASS: TestLastArrayBadProgressionOrderMutationFailsInvariant/mutant=false (0.02s)
+    --- PASS: TestLastArrayBadProgressionOrderMutationFailsInvariant/mutant=true (0.02s)
+=== RUN   TestReplayPreservesReceiptAndClockAcrossReopen
+--- PASS: TestReplayPreservesReceiptAndClockAcrossReopen (0.00s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/missionexplore	0.652s

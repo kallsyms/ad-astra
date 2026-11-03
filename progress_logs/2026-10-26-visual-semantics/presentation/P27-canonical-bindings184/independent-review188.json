@@ -1,0 +1,19 @@
+{
+  "id": "P27-canonical-bindings-independent188",
+  "verdict": "clear at exact startup canonicalization scope",
+  "validation187_sha256": "8380083a2b310c92253be1ce89ab47976ef370270d4553d9de4280b44d83ff00",
+  "source_current_pins_verified": 4,
+  "proof_file_pins_verified": 9,
+  "independent_log_counts": {
+    "top_level_passes": 9,
+    "subtests": 12,
+    "packages": 5,
+    "failures": 0
+  },
+  "staticcheck": "Pinned0.8.1 effective GOFLAGS overlay result exit0 verified; no rerun by reviewer",
+  "reason": "Normalize once before startup fanout; exact copied canonical map supplied to both HTTP and BAP. Same-account aliases collapse; different-account aliases refuse. Existing file/nonempty/DB account and nil-only fallback rules retained. Actual HTTP peer IP and TCPAddr host cases cover mapped/expanded IPv6; spoofed headers remain ignored.",
+  "limits": [
+    "No new runtime, broad suite or concurrency behavior claimed.",
+    "No source edit or inventory promotion by reviewer."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "case": "whole-main-confirm-publish-restore-teardown",
+      "requests": 5,
+      "teardown_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "actual_confirmation_branch_exercised": true
+    },
+    {
+      "case": "original-EOF-before-any-request",
+      "requests": 0,
+      "teardown_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "actual_confirmation_branch_exercised": true
+    }
+  ],
+  "actual_native_fixture_sha256": "97a122be1fc127da9f89aa51874afcd9b8eb79b1fb7ff6d9f044fd11211c0e7e",
+  "actual_writer_fixture": "volume-inside-actual-api-json001.json",
+  "transport_rehearsal": "Actual ssh -tt plus exec tty true accepted positive and returned confirmed before any second startup.",
+  "limit": "All external commands and time are stubbed; actual wrapper main/input/receipt/cleanup/launcher restore branches execute. No native action."
+}

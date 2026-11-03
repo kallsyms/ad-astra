@@ -1,0 +1,37 @@
+{
+  "status": "changed existing host-control path offline rehearsal passed; no runtime",
+  "script": "environment/countdown6-controls-001.py",
+  "script_sha256": "7b3b813ca25618c2223047715345b4dea05c62d32242fea57488a82e81536f8b",
+  "base": "environment/lifetime-phase-controls-002.py (prior qualified real transport)",
+  "source_revision": "environment/countdown6-source-revision-003.json",
+  "validation": "environment/countdown6-validation-001.json",
+  "command": [
+    "python3",
+    "environment/countdown6-controls-001.py",
+    "offline"
+  ],
+  "stdout": {
+    "status": "passed",
+    "checks": [
+      "staged setup F17+F16, Phase3/6/3 and separate cleanup IDs",
+      "held positive F17 drift stops before publication",
+      "publisher failure propagates without retry"
+    ],
+    "runtime": false,
+    "build": false
+  },
+  "original_native_prerequisite": "Before setup, freeze and hash completed original trace prefix, decode initial full228-bit F17 with pristine native schema and own Current56/character proof; pass exact inactive typed state via server/initial-native-qualification.json. No fabricated Boolean-only native proof.",
+  "gate_files": [
+    "client/A-playable.json beforeB, explicit qualified+session and label absence",
+    "client/B-countdown-visible.json beforeA2, original frame and positive Mission End counter"
+  ],
+  "cleanup": [
+    "Ordinary guarded restore originalF16, then typed setup captured timer baseline to exact initial inactiveF17; cleanup IDs outside experiment prefix.",
+    "Retained server timer is newly present/inactive after native restore until disposable server shutdown; no authority deletion."
+  ],
+  "runtime_holds": [
+    "Identity explicit RPCN3/row3 stopped/restored handback",
+    "Fresh exact clone/trace/request/journal-prefix/profile and recorder final-argv preflight",
+    "No new runtime/config/network action performed by this preflight"
+  ]
+}

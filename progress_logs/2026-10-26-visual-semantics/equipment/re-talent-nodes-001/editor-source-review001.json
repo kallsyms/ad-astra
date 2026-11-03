@@ -1,0 +1,89 @@
+{
+  "status": "Source-only interpretation accompanying the completed editor byte control. No additional runtime, mutation or policy fix.",
+  "result": "eq-talent-nodes-001-result.json",
+  "source_id": "sym_0dfe23e5ae17686eb79763c3",
+  "native_source_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-020/talent-nodes-source001",
+  "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "exact_reader": [
+    {
+      "routine": "007f9210 \u2192 007f7740",
+      "evidence": "captures/ps3/analysis/20261014-story-quest-progression-base-dark-howl/talent-ui-prerequisite-native.txt",
+      "finding": "The current item widget refresh resolves the owned item talent pointer at widget+0x788 and passes it with the hovered node. The renderer copies talent+0x22+node directly into its node display member at renderer+0x669."
+    },
+    {
+      "routine": "00c57104 \u2192 00c56f20",
+      "evidence": "captures/ps3/analysis/20261014-super-node-action-classification/native-classification.txt",
+      "finding": "The editor action classifier distinguishes nodes with a nonempty installed node-set hash. That path calls the separate same-set Swap eligibility helper 00c55244; it is not the simple zero/nonzero purchase branch."
+    },
+    {
+      "routine": "00c53e04",
+      "evidence": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-020/talent-nodes-source001/wordwise.txt",
+      "finding": "The helper enumerates all other grid nodes whose definition node+0x1c set hash equals the hovered node hash, excluding the node itself and the unset 0x811c9dc5 hash."
+    },
+    {
+      "routine": "00c55244 at 00c55358..00c553a8",
+      "evidence": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-020/talent-nodes-source001/wordwise.txt",
+      "finding": "After enumerating same-set siblings, the helper selects a nonzero sibling Nodes byte at talent+0x22+sibling; if none is found, it retains the target index and refuses this Swap route. The later routine applies definition, XP, condition, cost and owned-item checks."
+    },
+    {
+      "routine": "00c539e0",
+      "evidence": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-020/talent-nodes-source001/query.log",
+      "finding": "For a deterministic single-step node, Nodes zero resolves candidate step 0. With count 1 at the sole step limit and node flag8 clear, this next-step resolver returns -1. This is a next-step calculation, not proof of durable purchase history."
+    }
+  ],
+  "fixture_legality": {
+    "prepared_A_A2": "Flashbang Nodes[15]=1 and Pulse Nodes[16]=1 coexist; stored Abilities and World hold Flashbang. This was deliberately prepared before root185, then reused unchanged for this editor experiment.",
+    "installed_set": "Striker grid132/tag80a631f2 has the same set 587580340 for grenade alternatives1/15/16, as independently enumerated by the retained activation-source derivation.",
+    "current_server": "UpgradeItemTalent sets the requested Nodes count and all declared selected ability triples, without clearing sibling Nodes. It rejects SwitchOnly for ordinary subclasses. This proves current implementation behavior only.",
+    "native_boundary": "The exact native Swap classifier is sibling-sensitive and the result is compatible with a possibly inconsistent both-nonzero A fixture. Native legality and ordinary mutation invariants are not established by this synthetic UI contrast.",
+    "withdrawn_assumption": "The plan label legal unselected acquisition is not a proven native contract. The neutral Nodes field name remains; no acquired-count interpretation is accepted from this trial."
+  },
+  "prior_real_actions": {
+    "Lift": "eq-talent-Lift-fresh-002-result.json proves one ordinary0321 request, Nodes[0]0\u21921 plus Abilities[3] absent\u2192[0,0,0] and a menu change. It did not contrast same-set grenade alternatives.",
+    "historical_native111": "historical-semantic-cases.json records ordinary Flashbang15, Lift0 and Fist20 purchases. These also do not prove a grenade alternative swap.",
+    "relic": "The retained native-transceiver-inputs.json contains actual0322 and source-qualified exclusive code switching. It belongs to a different relic grid and cannot establish Striker acquisition persistence or subclass switch policy."
+  },
+  "decompiler_limits": [
+    "The new readOnly/noanalysis query did not normalize register-save trampolines. Its apparent short 00c53518 body and unreachable portions of00c55244 are not authoritative. Pristine wordwise bytes preserve those branches.",
+    "The bounded C52d5c and C53eac exports are source context only; no completed clearing/persistence conclusion is inferred from their partial windows."
+  ],
+  "next_bounded_question": "Follow the exact ordinary same-set mutation and retained retail original item transitions to distinguish durable purchase history from active native step/exclusion state. No additional live trial is required for the current editor result.",
+  "source_files": [
+    {
+      "path": "v2/internal/investment/talents.go",
+      "sha256": "25a0fdccf917cf2db32c374d1ae43a8d97ab97841f288d34a21a754149b3df52"
+    },
+    {
+      "path": "v2/internal/db/talent_upgrades.go",
+      "sha256": "c3e6ef12d480c23549ac06bc422ae3d6329d895b5b0b08f76015c3a22612e093"
+    },
+    {
+      "path": "v2/internal/db/relic_talents.go",
+      "sha256": "b243ec212e597153d777d31c87781349c83effa5cafa1ee8c1fda6a91f976568"
+    },
+    {
+      "path": "v2/internal/bap/talent_upgrade.go",
+      "sha256": "243bbb1efa97d7e2789ee11eafdae6c38cf632aece726e40e8ee76a8709fb06d"
+    },
+    {
+      "path": "captures/ps3/analysis/20261014-story-quest-progression-base-dark-howl/talent-ui-prerequisite-native.txt",
+      "sha256": "baf828981ed04b5db1127fbfefe0e8141ddd8b3fb5e3570de01d58cfffe3007e"
+    },
+    {
+      "path": "captures/ps3/analysis/20261014-story-quest-progression-base-dark-howl/talent-node-upgrade-native.txt",
+      "sha256": "d60889dacc18d0da344f2dc229e4c4901a853cb3893b2c93516c000bc4669d2c"
+    },
+    {
+      "path": "captures/ps3/analysis/20261014-super-node-action-classification/native-classification.txt",
+      "sha256": "f1f2cdc563ee4dd25897534f919453f7683699be8d3fb24474d4f2ab5441a504"
+    },
+    {
+      "path": "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/decoded-activation-rows.json",
+      "sha256": "dcf543312f7adff47dac55ad0493f056aea3c933b7384d5c657de7061fbe72a5"
+    },
+    {
+      "path": "v2/testdata/research/ps3/analysis/20261015-sleeper/native-transceiver-inputs.json",
+      "sha256": "2414778ae0e955cf26f306412f4a18fd7705f76d9264004fa218430e209b5a1b"
+    }
+  ]
+}

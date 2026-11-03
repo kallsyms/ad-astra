@@ -82,8 +82,8 @@ func storedVaultItemBody(item db.Item, states map[string]investment.TalentState)
 	if saved, ok := states[item.RuntimeKeyHex]; ok {
 		state.Talents = saved
 	}
-	for n := range state.ObjectiveSelectors {
-		state.ObjectiveSelectors[n] = -1
+	for n := range state.ValueSelectors {
+		state.ValueSelectors[n] = -1
 	}
 	return BuildRuntimeItemState(state)
 }
@@ -91,7 +91,7 @@ func storedVaultItemBody(item db.Item, states map[string]investment.TalentState)
 // 80801714.root.3 and 808018c7.root.6 share 32-byte inventory references.
 // Native lock handler 007c1e90 reads bit zero of reference +0x18 (Meta2);
 // 007e12fc operations 8/9 set/clear it. Other flags are independent.
-const inventoryReferenceLocked int32 = 1
+const inventoryReferenceLocked int32 = investment.ItemStateLocked
 
 func inventoryReferenceFlags(flags int32, locked bool) int32 {
 	flags &^= inventoryReferenceLocked

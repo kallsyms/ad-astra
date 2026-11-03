@@ -87,7 +87,7 @@ func TestRegisteredStoryInitialLifetimeUsesDeclaredScene(t *testing.T) {
 							t.Fatal("complete native lifetime", err)
 						}
 						if life.MapBubble != scene.MapBubble || life.Phase != ActivityLifetimeInitial ||
-							life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
+							life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
 							t.Fatalf("cold scene%d/map%d borrowed a phase map or advanced admission: %+v", index, scene.MapBubble, life)
 						}
 						if core.Story != nil && (core.Story.Ready || core.Story.Started) {

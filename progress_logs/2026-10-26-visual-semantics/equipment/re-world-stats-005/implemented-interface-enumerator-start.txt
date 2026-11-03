@@ -1,0 +1,52 @@
+001fbf00 7c0802a6 mflr     r0
+001fbf04 48b9cb21 bl       0xd98a24
+001fbf08 f821ff81 stdu     r1, -0x80(r1)
+001fbf0c f8010090 std      r0, 0x90(r1)
+001fbf10 607f0000 ori      r31, r3, 0
+001fbf14 3860ffff li       r3, -1
+001fbf18 38e00000 li       r7, 0
+001fbf1c 3d200189 lis      r9, 0x189
+001fbf20 7ca86e70 srawi    r8, r5, 0xd
+001fbf24 907f060c stw      r3, 0x60c(r31)
+001fbf28 54a504fe clrlwi   r5, r5, 0x13
+001fbf2c 90ff0604 stw      r7, 0x604(r31)
+001fbf30 550374be srwi     r3, r8, 0x12
+001fbf34 90ff0614 stw      r7, 0x614(r31)
+001fbf38 98df0618 stb      r6, 0x618(r31)
+001fbf3c 80c96d50 lwz      r6, 0x6d50(r9)
+001fbf40 606303ff ori      r3, r3, 0x3ff
+001fbf44 90ff0608 stw      r7, 0x608(r31)
+001fbf48 7c634038 and      r3, r3, r8
+001fbf4c 54633032 slwi     r3, r3, 6
+001fbf50 80c60000 lwz      r6, 0(r6)
+001fbf54 7c661814 addc     r3, r6, r3
+001fbf58 78630020 clrldi   r3, r3, 0x20
+001fbf5c 2c04ffff cmpwi    r4, -1
+001fbf60 80c30030 lwz      r6, 0x30(r3)
+001fbf64 7ca531d6 mullw    r5, r5, r6
+001fbf68 80c30010 lwz      r6, 0x10(r3)
+001fbf6c 80630034 lwz      r3, 0x34(r3)
+001fbf70 7ca62814 addc     r5, r6, r5
+001fbf74 78a60020 clrldi   r6, r5, 0x20
+001fbf78 80c60008 lwz      r6, 8(r6)
+001fbf7c 7cc31838 and      r3, r6, r3
+001fbf80 7c632810 subfc    r3, r3, r5
+001fbf84 78630020 clrldi   r3, r3, 0x20
+001fbf88 80630004 lwz      r3, 4(r3)
+001fbf8c 909f0610 stw      r4, 0x610(r31)
+001fbf90 907f0600 stw      r3, 0x600(r31)
+001fbf94 41820018 beq      0x1fbfac
+001fbf98 63e30000 ori      r3, r31, 0
+001fbf9c 4bfffc45 bl       0x1fbbe0
+001fbfa0 807f0610 lwz      r3, 0x610(r31)
+001fbfa4 2c03ffff cmpwi    r3, -1
+001fbfa8 4082fff0 bne      0x1fbf98
+001fbfac 63e30000 ori      r3, r31, 0
+001fbfb0 4bfffcf1 bl       0x1fbca0
+001fbfb4 30830001 addic    r4, r3, 1
+001fbfb8 907f060c stw      r3, 0x60c(r31)
+001fbfbc 7c830034 cntlzw   r3, r4
+001fbfc0 5463dffe rlwinm   r3, r3, 0x1b, 0x1f, 0x1f
+001fbfc4 68630001 xori     r3, r3, 1
+001fbfc8 38210080 addi     r1, r1, 0x80
+001fbfcc 48b9cabc b        0xd98a88

@@ -1,0 +1,87 @@
+--- qualified-P04/visual_semantics_rewards_fixture_test.go
++++ private-quantity/visual_semantics_rewards_fixture_test.go
+@@ -17,12 +17,12 @@
+ func visualRewardsTestOwned() []missionRewardItem {
+ 	var items []missionRewardItem
+ 	for _, expected := range visualRewardsItems {
+-		items = append(items, missionRewardItem{State: RuntimeItemState{Key: expected.Key, RawKind: expected.Kind}, Quantity: 1, Kind: expected.Kind})
++		items = append(items, missionRewardItem{State: RuntimeItemState{Key: expected.Key, RawKind: expected.Kind}, Quantity: visualRewardsBaselineQuantity, Kind: expected.Kind})
+ 	}
+ 	return items
+ }
+ 
+-func TestVisualRewardsVectorPresentEmptyAndExactRestore(t *testing.T) {
++func TestVisualQuantityTwoThreeTwoAndExactRestore(t *testing.T) {
+ 	owned := visualRewardsTestOwned()
+ 	empty := visualRewardsTestBoard(t, nil)
+ 	setup, err := visualRewardsTransition("setup", empty, empty, owned)
+@@ -34,16 +34,18 @@
+ 		t.Fatal(err)
+ 	}
+ 	cleared, err := visualRewardsTransition("publish", setup, setup, owned)
+-	if err != nil || (*cleared.Players)[0].Rewards == nil || len(*(*cleared.Players)[0].Rewards) != 0 {
+-		t.Fatal("treatment must be present-empty, never absent", err)
++	if err != nil || (*cleared.Players)[0].Rewards == nil || len(*(*cleared.Players)[0].Rewards) != 1 || (*(*cleared.Players)[0].Rewards)[0].Quantity != visualRewardsTreatmentQuantity {
++		t.Fatal("treatment must retain the sole row and change only outer quantity", err)
+ 	}
+ 	record, err := cleared.marshal(false)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	decoded, _, err := parseActivityScoreboard(record)
+-	if err != nil || !(*decoded.Players)[0].ClearRewards || (*decoded.Players)[0].Rewards != nil {
+-		t.Fatal("native parser must observe present zero-count reward vector", err)
++	if err != nil || decoded.Players == nil || (*decoded.Players)[0].ClearRewards ||
++		(*decoded.Players)[0].Rewards == nil || len(*(*decoded.Players)[0].Rewards) != 1 ||
++		(*(*decoded.Players)[0].Rewards)[0].Quantity != visualRewardsTreatmentQuantity {
++		t.Fatal("native parser must observe the one-row quantity treatment", err)
+ 	}
+ 	restored, err := visualRewardsTransition("restore", setup, cleared, owned)
+ 	if err != nil {
+@@ -58,7 +60,7 @@
+ 	}
+ }
+ 
+-func TestVisualRewardsControlsRejectNonTargetChanges(t *testing.T) {
++func TestVisualQuantityControlsRejectNonTargetChanges(t *testing.T) {
+ 	for _, change := range []string{"counter", "character", "world", "backwards", "definition", "team"} {
+ 		t.Run(change, func(t *testing.T) {
+ 			owned := visualRewardsTestOwned()
+@@ -96,7 +98,7 @@
+ 	}
+ }
+ 
+-func TestVisualRewardsTransitionRequiresExactPriorVector(t *testing.T) {
++func TestVisualQuantityTransitionRequiresExactPriorVector(t *testing.T) {
+ 	owned := visualRewardsTestOwned()
+ 	board := visualRewardsTestBoard(t, &owned)
+ 	if _, err := visualRewardsTransition("setup", board, board, owned); err == nil {
+@@ -109,15 +111,15 @@
+ 		t.Fatal("publish accepted an absent prior reward field")
+ 	}
+ 	changed := append([]missionRewardItem(nil), owned...)
+-	changed[0].Quantity = 2
++	changed[0].Quantity = 1
+ 	if _, err := visualRewardsTransition("publish", board, visualRewardsTestBoard(t, &changed), owned); err == nil {
+ 		t.Fatal("quantity drift escaped exact prior-vector check")
+ 	}
+ }
+ 
+-func TestVisualRewardsRequestRejectsPayloadAndOtherScope(t *testing.T) {
+-	request := visualSemanticsProbeRequest{CaseID: "P04-REWARDS-003-B", Action: "publish", Domain: "rewards", Catalog: "restoration",
+-		Registry: storyCommonRegistry, Family: 15, SensorName: "scoreboard", Field: "/Players/0/Rewards"}
++func TestVisualQuantityRequestRejectsPayloadAndOtherScope(t *testing.T) {
++	request := visualSemanticsProbeRequest{CaseID: "EQ-RESULTS-QUANTITY-001-B", Action: "publish", Domain: "rewards", Catalog: "restoration",
++		Registry: storyCommonRegistry, Family: 15, SensorName: "scoreboard", Field: "/Players/0/Rewards/0/Quantity"}
+ 	if err := validateVisualRewardsRequest(request); err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -145,7 +147,7 @@
+ 	}
+ }
+ 
+-func TestVisualRewardsWriterRechecksExactCurrentAndPriorVector(t *testing.T) {
++func TestVisualQuantityWriterRechecksExactCurrentAndPriorVector(t *testing.T) {
+ 	for _, change := range []string{"none", "same_owner_roles", "current", "epoch", "owner", "participant", "reserved_peer", "unknown_membership", "member_identity", "playing", "timer", "counter", "rewards"} {
+ 		t.Run(change, func(t *testing.T) {
+ 			owned := visualRewardsTestOwned()

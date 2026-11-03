@@ -1,0 +1,5086 @@
+{
+  "review_id": "presentation-mission-common-source-001",
+  "status": "source_review_proposed; pending_root_acceptance; no_dynamic_status_change",
+  "source_file": "v2/internal/game/scripts/mission_common.js",
+  "source_sha256": {
+    "v2/internal/game/scripts/mission_common.js": "c7673b325c2a608a5f1e8c60aff9d7cd2a955fdab96453c38267f62c2212840d",
+    "v2/internal/game/runtime.go": "af84994f38a19058da8be33a55151ae9443a59c801a2809a2bdbdc63f3a46d40",
+    "v2/internal/bap/activity.go": "fd480247f5c9ae897524a20841c5f1468e767efaac05a5c9a8040d546e5235cd",
+    "v2/internal/bap/mission_stats.go": "7489b089010ad14f8735c771f473526d89b40cdaca843ccb2eea2b454f13604a",
+    "v2/internal/bap/mission_xp.go": "790f488c0af810deed901d44029dffa1300818fac0149ead10e003094942beda",
+    "v2/internal/bap/mission_startup_presentation.go": "7241802e6ab880feae15645d1f0070de2bbb07c1bec07da0958d5f081526086a",
+    "v2/internal/bap/mission_presentation.go": "9b295c3212bc8104357b4774fb2de4bb9b832dca3c58ca4742eb3d1a69985002"
+  },
+  "scope": "Whole271-line file read, with all223 assigned exact JS candidate IDs and all actual occurrence contexts from the frozen Acorn roster. Already-reviewed334ctx.emit API-boundary groups excluded by input queue.",
+  "input_queue": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/supplement-review-004/presentation-mission-common-candidates.jsonl",
+  "raw_context": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/script-review/mission-common-review-context-001.json",
+  "families": {
+    "language_guard_support": {
+      "classification": "supporting_container",
+      "reason": "ECMAScript standard-library/type/length/numeric guard syntax. These expressions validate the documented policies, without an independent named native visual field.",
+      "go_cases": [],
+      "source_ids": [
+        "jsc_b986794cb31c941cb1cc073f",
+        "jsc_3d36695b8f6479d0eb06ef75",
+        "jsc_bac67db490fa61a381f15104",
+        "jsc_7fba610fb2a42b285ae5f1c7",
+        "jsc_1bddfaad9844e95951f2e73a",
+        "jsc_c3dcc586367f4197d90bef2e",
+        "jsc_3055a24080848b2fd4b8510a",
+        "jsc_86da124e67ee2caff018a864",
+        "jsc_c8bf0fb5eacd8ae534d273c6",
+        "jsc_40c896aa882a2486807c78c9",
+        "jsc_7cab322537756344c31c50d7",
+        "jsc_187ee7db00a61b1aa61950fb",
+        "jsc_5e57f1a651e34d2ba71ad9f5",
+        "jsc_e47d8b57175085de71737471",
+        "jsc_ee148699e5bf37ccbff334e3",
+        "jsc_a6d3f83c5ef94d219cf84a40",
+        "jsc_a7e68cb7701a33d796f90ffd",
+        "jsc_1c8392963549fe345da30a0d",
+        "jsc_abf4c23a06a3a66af2364a7d",
+        "jsc_39eba884c2ced3a793b94053",
+        "jsc_d7bbbed8c11e921259bb36df",
+        "jsc_0b897f997051643028402f8a",
+        "jsc_2d31df891a060ba94091ec3f",
+        "jsc_1b4ee0f872198639d38d8b1f"
+      ],
+      "root_review_status": "source_reviewed"
+    },
+    "helper_declaration_support": {
+      "classification": "supporting_container",
+      "reason": "Named shared JS helper declarations. Concrete fields and branches are reviewed in the respective policy/consumer families.",
+      "go_cases": [],
+      "source_ids": [
+        "jsc_47f07ef73d4edf2161364a35",
+        "jsc_22a6db3a1455a38798cce1cc",
+        "jsc_37337317b33feae9423a1696",
+        "jsc_2b83ada2e7002ec436254309",
+        "jsc_6fae109ff266c7b0a1c71f8c",
+        "jsc_b2a48de01ae8b1a684280f43",
+        "jsc_f08206f6b7819716079a7e01",
+        "jsc_48b300ae5ef96654974ea18f",
+        "jsc_50aaead2f6949407365d1106",
+        "jsc_86bd2b9ef838b026a11b77e5",
+        "jsc_0edaf591c2c6a64fb269cb48",
+        "jsc_4abf32e0e331a979dbd2cd2c",
+        "jsc_2857542a2d2396835903da1d",
+        "jsc_8ca7d23417c6e3cacbc7651a",
+        "jsc_8837a1724fc3fae5f92d718b",
+        "jsc_67308a5c2228ab3d25424aa7",
+        "jsc_8f79c12b3c467fa977b63ce0",
+        "jsc_23fd508687023f1afa0e27dc",
+        "jsc_2b585ea893636dfe2303ee58"
+      ],
+      "root_review_status": "source_reviewed"
+    },
+    "startup_presentation": {
+      "classification": "go_source_alias_semantic_case_pending",
+      "reason": "Durable startup-cue scheduling/provenance, not F32 timer state. Go arming computes target native tick/deadline; JS pending/retired/issued routes exact one-shot landing intent; Go proof and ordinary sequence projector enforce current scene/epoch/occurrence/seed.",
+      "cases": [
+        "P-POLICY-startup-presentation"
+      ],
+      "source_ids": [
+        "jsc_dbc4588b86d48bda8ea25b35",
+        "jsc_74b67033b282be35614eabc8",
+        "jsc_39cddfde7779d81ce75361a0",
+        "jsc_74ed7f1980ca5048fda5c328",
+        "jsc_4b436b2ae13d79524630711b",
+        "jsc_ab4b2a8c295a03e2a7eb05f1",
+        "jsc_29604c3dc9d96881313de909",
+        "jsc_87605dff1c0078b1a119e2bb",
+        "jsc_1a98c2b924ed65e00bae0810",
+        "jsc_f70549fc7e7868a0b13b88ea",
+        "jsc_f62462a83ca53de86f9a21af",
+        "jsc_0c8cb01aa0364e2f16862986",
+        "jsc_9157a80d5ef1ee2e6ae1f6eb",
+        "jsc_d4bf91e51b9c8bc94a6c812a",
+        "jsc_ff1bc575800e2914423e7b71",
+        "jsc_787c401d51d297338f75feec",
+        "jsc_360bb2e6c03fc3330e2ebd7d",
+        "jsc_f5801330271b6d04577fe5c4",
+        "jsc_1cfdb0a6cd0ba98b417e9987",
+        "jsc_1ffbe1cf3e87329faa7c32ba",
+        "jsc_68afe1c7d617269d84eb4eab",
+        "jsc_f5f49dd51300ff4ce27ab668",
+        "jsc_be108a07d1e01e8a7e79ce5b",
+        "jsc_173d7cdddd057932ac10c98a",
+        "jsc_2d5ff63f6438c582436b74cc",
+        "jsc_e2508e04dbfac7c732d42d11"
+      ],
+      "root_review_status": "source_reviewed"
+    },
+    "presentation_source": {
+      "classification": "go_source_alias_semantic_case_pending",
+      "reason": "One-shot presentation cue source ownership is scene or activity. Cues keyed by presentation/id suppress repeats; scene-owned source stores scene/epoch and is retired on supersession by the native-ready projector. Neither commit nor sequence write acknowledges audible/visible playback.",
+      "cases": [
+        "P-POLICY-presentation-source-ownership"
+      ],
+      "source_ids": [
+        "jsc_2228fdb1f54ebc8d5dc5e00e",
+        "jsc_747d79e02be23d18b0875193",
+        "jsc_293a7f90b0b1cfe2870903ac",
+        "jsc_9c8ac0bc5e6b0a0f201ebbc0",
+        "jsc_45b80c5b37dfd572dff8a009",
+        "jsc_06c89b34810d5fc270d36dc6",
+        "jsc_cbacc2f5abc5d2f034b32315",
+        "jsc_ec7063cd7d0720b98a994468",
+        "jsc_824768d7ec9e20a0fe7731ac"
+      ],
+      "root_review_status": "source_reviewed"
+    },
+    "combat_statistics": {
+      "classification": "source_alias",
+      "reason": "Actual typed death/kill events feed numeric aggregate/personal counters, then activity.stats -> projectParticipantMissionStats -> missionStats -> exact scoreboard slots. Actor incident qualification and participant ownership remain separate. No current native results-UI promotion.",
+      "cases": [
+        "missionStats.Kills",
+        "missionStats.Primary",
+        "missionStats.Precision",
+        "missionStats.Deaths",
+        "ActivityScoreboardPlayer.Statistics"
+      ],
+      "source_ids": [
+        "jsc_90fc45805bbfa9ea5932c0ea",
+        "jsc_472dbfc96c6d983d74f0504e",
+        "jsc_c3557910b637d21fabe882a3",
+        "jsc_cd8ed144ab65b0c22d2814f6",
+        "jsc_ffc6caac71f368c21c3bc3e0",
+        "jsc_45524b0d37639553f8abb973",
+        "jsc_aa4ca4d6b3685621b5992fac",
+        "jsc_e476c8b826c7387955e33495",
+        "jsc_625701c18a1e841bb36675a5",
+        "jsc_49a0514f1aa5776164bd8c84",
+        "jsc_687ae4995cc669ce29a3aa8d",
+        "jsc_8dbb06377eca9dcdf860fab8",
+        "jsc_e6cc55042a0526d023422745",
+        "jsc_b75265fa56a2e1a3d84d3945",
+        "jsc_90a15b560b6d5f17fef6143b",
+        "jsc_eca6242c1cf0de78e3339c57",
+        "jsc_6d7d34b34b816351361c3bda",
+        "jsc_cdc1cc0856844f7ae1e72fe4",
+        "jsc_2584232e1fec70536c9c5579",
+        "jsc_f721e7c7a23651866723d3aa",
+        "jsc_5f533c15275642ed870db7f9",
+        "jsc_9900fcbec64f2af660a4ca41",
+        "jsc_b2957cc8c562cecdc3f0cb4c",
+        "jsc_3a4b2c2fbb15b5a6c3979e58",
+        "jsc_c2c9d60952b165e944f885cf",
+        "jsc_15f38f4b9dd43456466678dc",
+        "jsc_adb48e8699ac091f7929d4fa",
+        "jsc_7beb5ea1b021ad5980f4b1d9",
+        "jsc_1be8ab5a3adce62c4963b46a",
+        "jsc_ba902f5fc40b2755aa6ec700",
+        "jsc_bad76bae4823f02118beae61",
+        "jsc_50eb2ce92161d2ddf91b1c1e",
+        "jsc_89c5bf525c3c9621d6ca04b4",
+        "jsc_be8518ee151a800a5ac71d67",
+        "jsc_8dfad638970243d845de4700",
+        "jsc_5fac163bba9ab2fdb3f8e880",
+        "jsc_9fa48ce9c5088025bc13a66c",
+        "jsc_8adc68de30fde290cf3567e1",
+        "jsc_7b22c1acd505b60e0a6e7adc",
+        "jsc_dfab02ce703940441d65f11a",
+        "jsc_4cf11c97bbe1fd8e557c6bcd",
+        "jsc_0c4dc18a2bcd3155ca3f09dc",
+        "jsc_c70f3c1a90a4e2d9574aaac0",
+        "jsc_11577acca1a6502213808aff",
+        "jsc_d6af12c3c0d1550de08859db",
+        "jsc_b64c3af1af04616a1b950617",
+        "jsc_c8585a701cfc8faf1844a35b",
+        "jsc_11865d680b481e84c4ff7730",
+        "jsc_e989f784b04c55d830c551ff",
+        "jsc_926df4c8e2d43386accbb495",
+        "jsc_193502641becab067d7acb50"
+      ],
+      "root_review_status": "source_reviewed"
+    },
+    "normalized_combat_compatibility": {
+      "classification": "supporting_container",
+      "reason": "strictPrecision chooses ===true vs truthiness; missionCombatInput currently always supplies precision bool. initialPrimary chooses numeric++ vs (value||0)+1; accountCombat initializes all four counters. Under these valid typed producer invariants the switches do not produce an independent visible contrast; retained malformed/legacy inputs are not a qualified native case.",
+      "cases": [
+        "missionStats.Precision",
+        "missionStats.Primary"
+      ],
+      "source_ids": [
+        "jsc_0ea0d107b6d3a087ed447d29",
+        "jsc_817204665ae849111001181b",
+        "jsc_d5368034fec2da41e6b62139",
+        "jsc_0c7af583e0501b43288a363c",
+        "jsc_12db1ea2672c99829ce8c15f",
+        "jsc_fed3a9ce5f8238c6761f517a",
+        "jsc_4fc8548568cec8ca64e0ac4f",
+        "jsc_22b3d6379faa042257ed1bb9",
+        "jsc_570f25d9329281552689ae95",
+        "jsc_e071a2f2a545e6c889b74673"
+      ],
+      "root_review_status": "source_reviewed"
+    },
+    "combat_xp_policy": {
+      "classification": "go_source_alias_semantic_case_pending",
+      "reason": "awardXP gates an actual positive kill XP command. Source story policy true and strike false route differently to persistent progression awards; this policy is not validated merely by a numeric progression/HUD fixture.",
+      "cases": [
+        "P-POLICY-combat-awardXP"
+      ],
+      "source_ids": [
+        "jsc_4766c1b1da49b7f7310382c2",
+        "jsc_a891089488b0324996bd7fde",
+        "jsc_6cefde030ab9839acaad167a",
+        "jsc_64a8c897bd6c2ba54d3b4d65",
+        "jsc_a4ffaf633fe1b00e9010fdf7"
+      ],
+      "root_review_status": "source_reviewed"
+    },
+    "combat_command_alias": {
+      "classification": "source_alias",
+      "reason": "emitCombat builds award object then passes that same object to ctx.emit(activity.xp). Runtime copies id->Command.Objective, amount->Command.Amount, participant->Command.Participant. Go awardMissionXP validates command/participant and commits owned DB progression awards before ordinary resource publication.",
+      "cases": [
+        "game.Command.Objective",
+        "game.Command.Amount",
+        "game.Command.Participant"
+      ],
+      "source_ids": [
+        "jsc_1a47c4b5c92712e58a3476c7",
+        "jsc_8a79f2f7ea326324979bacb6",
+        "jsc_a38756b18f532d64ae637822"
+      ],
+      "root_review_status": "source_reviewed"
+    },
+    "command_content_selector": {
+      "classification": "content_selector_mapping",
+      "reason": "The current/combat command selector literals choose existing stats/XP policy routes, not native caption text or independently rendered content IDs.",
+      "cases": [],
+      "source_ids": [
+        "jsc_171dd40b3a2952c54f0d7d5a",
+        "jsc_f8424537eb9f20fbfa25ec13"
+      ],
+      "root_review_status": "source_reviewed"
+    },
+    "checkpoint_scope": {
+      "classification": "go_source_alias_semantic_case_pending",
+      "reason": "Qualified checkpoint target, retry and cancellation predicates. The phase here is script policy state; scene/index/epoch and checkpoint permission control reconstruction/lifecycle. Transfer to actors for underlying checkpoint source review; not a F32 numeric Phase alias or a new presentation visual pass.",
+      "cases": [],
+      "transfer": "actors",
+      "source_ids": [
+        "jsc_075c00b194979b6ada446ea5",
+        "jsc_39229b00f47b73b7edfe74d3",
+        "jsc_c86003f48b80d462f5d07207",
+        "jsc_1cd7f97217344e469583e22c",
+        "jsc_f48529e4a63d9cc6f2c35072",
+        "jsc_855fe8f2c77fca944ee3b25d",
+        "jsc_cfddf54f69847417090d48af",
+        "jsc_f68ccbbf9e78a3da46c022d1",
+        "jsc_ff43107746f1c931577d032b",
+        "jsc_1b84e09a1e656e23c35acf6a",
+        "jsc_76ae3d2277cc2af3077a7d78",
+        "jsc_5a3c47316d24cd88c1ddb633",
+        "jsc_0e665a693859c0a05d8f28db",
+        "jsc_6f6285ac61a732ca598468a2",
+        "jsc_4c57b63a3ee18dceeab748ea",
+        "jsc_5224f6fa7103d83201ea701b",
+        "jsc_cbacc76cadf452db603b0094",
+        "jsc_a099a8d0b90f42adf81270d5",
+        "jsc_a8ed2265732dedce14dea1dc",
+        "jsc_5e48ea21e1cc0fc0f5730d2c",
+        "jsc_258e18a528e34d530696714e",
+        "jsc_d93c0ef2fb9bc8985be978c1",
+        "jsc_cc1593d27551e92833dbbd19",
+        "jsc_62462cba95dd534faec1645d",
+        "jsc_a9bfe3d875d33ae945fd018b",
+        "jsc_cea7ed617062a0e6c55d6f34",
+        "jsc_697ee36e41270cd8d6012ba6",
+        "jsc_152a0c191652bb4e95d051c6",
+        "jsc_e2c7cd0223e935e18341d34f",
+        "jsc_e85306f692e31b8068d9e095",
+        "jsc_019941ede4d14b14f861a411",
+        "jsc_a9522425e5fe56a49e225283",
+        "jsc_bc365cbaef022b4bfdc45463"
+      ],
+      "owner_source_case_association_pending": true,
+      "root_review_status": "source_reviewed"
+    },
+    "squad_observation": {
+      "classification": "go_source_alias_semantic_case_pending",
+      "reason": "Shared squad observation/retry/population/quota policy. Exact consumed-generation vectors, native state observations and independent memberCount drive earned clear predicates. Transfer to actors for F1 policy/source cases; helper-derived cleared is not itself native F32 UI.",
+      "cases": [],
+      "transfer": "actors",
+      "source_ids": [
+        "jsc_620459fbf8e0a8c58ddaa13b",
+        "jsc_bd3d29bd32447742dfebd0fb",
+        "jsc_9a6073258eede0256f9af5c3",
+        "jsc_0c947332d5fc4a5851c75344",
+        "jsc_ca159dea9e1b50cf0e270d9e",
+        "jsc_1af839cc1dadb61a0e361de3",
+        "jsc_efccbbad68422bf6180f18db",
+        "jsc_2fb47765983b9ddf7f02027e",
+        "jsc_26d9978e27dcea7a1c2cfed3",
+        "jsc_9debff5442108c6a09565b3f",
+        "jsc_4787af1a93e1678bc7145360",
+        "jsc_32febb01b4e17aa961c813a6",
+        "jsc_0487569fd8e955808ab042a8",
+        "jsc_f8a0671d8500df93e20e87eb",
+        "jsc_0cb47516a506b4bf5399f203",
+        "jsc_f86321419999e7a9e8206795",
+        "jsc_f995bfb85616b055a430dc56",
+        "jsc_6ad4385e2f1869c219527244",
+        "jsc_cc420edc43a00b95f9ac1f90",
+        "jsc_74a14f6348afc833224a28ee",
+        "jsc_49079f4714d8881f20d7afef",
+        "jsc_cb6e72e58b80e9a41fcb5a48",
+        "jsc_5e51b24c311f8ceea0663449",
+        "jsc_d618e59b2c53952982206471",
+        "jsc_3dc4d4f613a66d1e11b261ee",
+        "jsc_d879f902c32b31d6f5994957",
+        "jsc_ae06b141252ed2165fde49a2",
+        "jsc_ee9896354c8ce06b1a80edbd",
+        "jsc_a1fc125b095069a62ffedd3a",
+        "jsc_6f926d95ba14b74e4337213b",
+        "jsc_83eb4b4474cad64759c21ade",
+        "jsc_db9baa2dbb6e0189241a0e43",
+        "jsc_c2664c742ead3437956ec308",
+        "jsc_dc8e25fe5cc6f9b3ca2e1e59",
+        "jsc_460d4e1fd9cd147e9f831e4d"
+      ],
+      "owner_source_case_association_pending": true,
+      "root_review_status": "source_reviewed"
+    },
+    "shared_policy_accessor": {
+      "classification": "supporting_container",
+      "reason": "One AST candidate spans multiple reviewed policy functions (for example ctx.state/event.kind/helper call references). Preserve every source role rather than equating unrelated fields by spelling; concrete leaf controls remain in those families.",
+      "cases": [
+        "P-POLICY-startup-presentation",
+        "P-POLICY-presentation-source-ownership"
+      ],
+      "source_ids": [
+        "jsc_7f75bcd24dee4b985af0f168",
+        "jsc_438e89d0ce1f0b145bc778be",
+        "jsc_59b29a40eff84c45c9c04847",
+        "jsc_f045dc089ba6e58a11c48cbf",
+        "jsc_b3480de96bbb9305f8ebd335",
+        "jsc_e6798b0911d1f9e43c47c33d"
+      ],
+      "root_review_status": "source_reviewed"
+    }
+  },
+  "typed_native_mapping": {
+    "kills": 0,
+    "primary": 10,
+    "precision": 18,
+    "deaths": [
+      20,
+      22
+    ],
+    "derived_precision_fraction": 4,
+    "derived_primary_fraction": 11
+  },
+  "source_evidence": [
+    "mission_common.js:7-24 +mission_startup_presentation.go:33-70/81-102/133-240 startup policy and retained native proof",
+    "mission_common.js:31-50 +mission_presentation.go:21-35/114-163/173-240 ownership/readiness/sequence publication",
+    "mission_common.js:116-181 +mission_stats.go:80-153/230-263/301-350 typed incident/counters/participant scoreboard",
+    "runtime.go:244-307 amount/participant/id command copy and authorization",
+    "activity.go:272-273 stats routing; mission_xp.go:12-53 owned progression award",
+    "mission_common.js:53-115 and183-270 reviewed shared checkpoint/squad policy; underlying actor consumer joins require actor owner acceptance"
+  ],
+  "go_ast_ids": [
+    {
+      "id": "sym_73dc60cc9ffe81d0b3f9afc0",
+      "language": "go",
+      "kind": "type_definition",
+      "location": {
+        "file": "v2/internal/bap/mission_startup_presentation.go",
+        "line": 18,
+        "column": 6,
+        "end_line": 22
+      },
+      "package": "bap",
+      "owner": "",
+      "name": "missionStartupPresentationPolicy",
+      "type": "struct {\n\tAfterPlayingTicks uint32\n\tInitialCommands   []storySensorCommand\n\tCommands          []storySensorCommand\n}",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_6cccbfb69410e5bcc3d6dae7",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/bap/mission_startup_presentation.go",
+        "line": 19,
+        "column": 2,
+        "end_line": 19
+      },
+      "package": "bap",
+      "owner": "missionStartupPresentationPolicy",
+      "name": "AfterPlayingTicks",
+      "type": "uint32",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_6f0caa5e6163aa8e96f959c5",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/bap/mission_startup_presentation.go",
+        "line": 20,
+        "column": 2,
+        "end_line": 20
+      },
+      "package": "bap",
+      "owner": "missionStartupPresentationPolicy",
+      "name": "InitialCommands",
+      "type": "[]storySensorCommand",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_f443a52df25b42d8886ffe7a",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/bap/mission_startup_presentation.go",
+        "line": 21,
+        "column": 2,
+        "end_line": 21
+      },
+      "package": "bap",
+      "owner": "missionStartupPresentationPolicy",
+      "name": "Commands",
+      "type": "[]storySensorCommand",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_0e27a7ccbdaff0658cc169a7",
+      "language": "go",
+      "kind": "type_definition",
+      "location": {
+        "file": "v2/internal/bap/mission_stats.go",
+        "line": 15,
+        "column": 6,
+        "end_line": 20
+      },
+      "package": "bap",
+      "owner": "",
+      "name": "missionStats",
+      "type": "struct {\n\tKills     int `json:\"kills\"`\n\tPrecision int `json:\"precision\"`\n\tDeaths    int `json:\"deaths\"`\n\tPrimary   int `json:\"primary\"`\n}",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_71470cda8e926cc676743cea",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/bap/mission_stats.go",
+        "line": 16,
+        "column": 2,
+        "end_line": 16
+      },
+      "package": "bap",
+      "owner": "missionStats",
+      "name": "Kills",
+      "type": "int",
+      "tag": "`json:\"kills\"`",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_76f88046ec91753684f1e699",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/bap/mission_stats.go",
+        "line": 17,
+        "column": 2,
+        "end_line": 17
+      },
+      "package": "bap",
+      "owner": "missionStats",
+      "name": "Precision",
+      "type": "int",
+      "tag": "`json:\"precision\"`",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_d65668347bf91e2b1f9cad96",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/bap/mission_stats.go",
+        "line": 18,
+        "column": 2,
+        "end_line": 18
+      },
+      "package": "bap",
+      "owner": "missionStats",
+      "name": "Deaths",
+      "type": "int",
+      "tag": "`json:\"deaths\"`",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_71e7ae629626c5470cc17369",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/bap/mission_stats.go",
+        "line": 19,
+        "column": 2,
+        "end_line": 19
+      },
+      "package": "bap",
+      "owner": "missionStats",
+      "name": "Primary",
+      "type": "int",
+      "tag": "`json:\"primary\"`",
+      "test": false,
+      "status": "unreviewed"
+    }
+  ],
+  "groups": [
+    {
+      "id": "jsc_47f07ef73d4edf2161364a35",
+      "kind": "object_property",
+      "binding": "MissionCommon.bindStartupPresentation",
+      "name": "bindStartupPresentation",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        7
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "helper_declaration_support",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_7f75bcd24dee4b985af0f168",
+      "kind": "call_argument_literal",
+      "binding": "ctx.on.arg0",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        8,
+        16,
+        120
+      ],
+      "scopes": [
+        "bindDeathStatistics",
+        "bindStartupPresentation"
+      ],
+      "family": "shared_policy_accessor",
+      "roles": [
+        "startup_presentation",
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_438e89d0ce1f0b145bc778be",
+      "kind": "member_property",
+      "binding": "ctx.on",
+      "name": "on",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        8,
+        16,
+        120
+      ],
+      "scopes": [
+        "bindDeathStatistics",
+        "bindStartupPresentation"
+      ],
+      "family": "shared_policy_accessor",
+      "roles": [
+        "startup_presentation",
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_dbc4588b86d48bda8ea25b35",
+      "kind": "member_property",
+      "binding": "ctx.state.startupPresentation",
+      "name": "startupPresentation",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        9,
+        10,
+        17
+      ],
+      "scopes": [
+        "{function@16:56}",
+        "{function@8:54}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_59b29a40eff84c45c9c04847",
+      "kind": "member_property",
+      "binding": "ctx.state",
+      "name": "state",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        9,
+        10,
+        17,
+        22,
+        34,
+        39,
+        40,
+        42,
+        43,
+        121,
+        122,
+        125
+      ],
+      "scopes": [
+        "presentation",
+        "{function@120:43}",
+        "{function@16:56}",
+        "{function@8:54}"
+      ],
+      "family": "shared_policy_accessor",
+      "roles": [
+        "startup_presentation",
+        "presentation_source",
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_74b67033b282be35614eabc8",
+      "kind": "object_property",
+      "binding": "ctx.state.startupPresentation.deadline",
+      "name": "deadline",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        11
+      ],
+      "scopes": [
+        "{function@8:54}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_39cddfde7779d81ce75361a0",
+      "kind": "member_property",
+      "binding": "event.deadline",
+      "name": "deadline",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        11,
+        18
+      ],
+      "scopes": [
+        "{function@16:56}",
+        "{function@8:54}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_74ed7f1980ca5048fda5c328",
+      "kind": "object_property",
+      "binding": "ctx.state.startupPresentation.targetTick",
+      "name": "targetTick",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        11
+      ],
+      "scopes": [
+        "{function@8:54}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_4b436b2ae13d79524630711b",
+      "kind": "member_property",
+      "binding": "event.targetTick",
+      "name": "targetTick",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        11
+      ],
+      "scopes": [
+        "{function@8:54}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_ab4b2a8c295a03e2a7eb05f1",
+      "kind": "object_property",
+      "binding": "ctx.state.startupPresentation.sceneIndex",
+      "name": "sceneIndex",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        12
+      ],
+      "scopes": [
+        "{function@8:54}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_29604c3dc9d96881313de909",
+      "kind": "member_property",
+      "binding": "event.sceneIndex",
+      "name": "sceneIndex",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        12
+      ],
+      "scopes": [
+        "{function@8:54}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_87605dff1c0078b1a119e2bb",
+      "kind": "object_property",
+      "binding": "ctx.state.startupPresentation.nativeEpoch",
+      "name": "nativeEpoch",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        12
+      ],
+      "scopes": [
+        "{function@8:54}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_1a98c2b924ed65e00bae0810",
+      "kind": "member_property",
+      "binding": "event.nativeEpoch",
+      "name": "nativeEpoch",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        12
+      ],
+      "scopes": [
+        "{function@8:54}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_f70549fc7e7868a0b13b88ea",
+      "kind": "object_property",
+      "binding": "ctx.state.startupPresentation.occurrence",
+      "name": "occurrence",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        13
+      ],
+      "scopes": [
+        "{function@8:54}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_f62462a83ca53de86f9a21af",
+      "kind": "member_property",
+      "binding": "event.occurrence",
+      "name": "occurrence",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        13
+      ],
+      "scopes": [
+        "{function@8:54}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_0c8cb01aa0364e2f16862986",
+      "kind": "object_property",
+      "binding": "ctx.state.startupPresentation.seed",
+      "name": "seed",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        13
+      ],
+      "scopes": [
+        "{function@8:54}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_9157a80d5ef1ee2e6ae1f6eb",
+      "kind": "member_property",
+      "binding": "event.seed",
+      "name": "seed",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        13
+      ],
+      "scopes": [
+        "{function@8:54}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_d4bf91e51b9c8bc94a6c812a",
+      "kind": "object_property",
+      "binding": "ctx.state.startupPresentation.status",
+      "name": "status",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        13
+      ],
+      "scopes": [
+        "{function@8:54}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_ff1bc575800e2914423e7b71",
+      "kind": "property_literal",
+      "binding": "ctx.state.startupPresentation.status",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        13
+      ],
+      "scopes": [
+        "{function@8:54}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_787c401d51d297338f75feec",
+      "kind": "comparison_literal",
+      "binding": "pending.status",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        18
+      ],
+      "scopes": [
+        "{function@16:56}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_360bb2e6c03fc3330e2ebd7d",
+      "kind": "member_property",
+      "binding": "pending.status",
+      "name": "status",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        18,
+        19,
+        23
+      ],
+      "scopes": [
+        "{function@16:56}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_f5801330271b6d04577fe5c4",
+      "kind": "member_property",
+      "binding": "pending.deadline",
+      "name": "deadline",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        18,
+        20
+      ],
+      "scopes": [
+        "{function@16:56}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_1cfdb0a6cd0ba98b417e9987",
+      "kind": "comparison_literal",
+      "binding": "event.cancelled",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        19
+      ],
+      "scopes": [
+        "{function@16:56}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_1ffbe1cf3e87329faa7c32ba",
+      "kind": "member_property",
+      "binding": "event.cancelled",
+      "name": "cancelled",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        19
+      ],
+      "scopes": [
+        "{function@16:56}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_68afe1c7d617269d84eb4eab",
+      "kind": "assignment_literal",
+      "binding": "pending.status",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        19,
+        23
+      ],
+      "scopes": [
+        "{function@16:56}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_f5f49dd51300ff4ce27ab668",
+      "kind": "member_property",
+      "binding": "event.atUnixMilli",
+      "name": "atUnixMilli",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        20
+      ],
+      "scopes": [
+        "{function@16:56}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_be108a07d1e01e8a7e79ce5b",
+      "kind": "call_argument_literal",
+      "binding": "MissionCommon.presentation.arg1",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        21
+      ],
+      "scopes": [
+        "{function@16:56}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_173d7cdddd057932ac10c98a",
+      "kind": "member_property",
+      "binding": "MissionCommon.presentation",
+      "name": "presentation",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        21
+      ],
+      "scopes": [
+        "{function@16:56}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_2d5ff63f6438c582436b74cc",
+      "kind": "member_property",
+      "binding": "pending.issuedObservationEpoch",
+      "name": "issuedObservationEpoch",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        22
+      ],
+      "scopes": [
+        "{function@16:56}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_e2508e04dbfac7c732d42d11",
+      "kind": "member_property",
+      "binding": "ctx.state.observationEpoch",
+      "name": "observationEpoch",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        22
+      ],
+      "scopes": [
+        "{function@16:56}"
+      ],
+      "family": "startup_presentation",
+      "roles": [
+        "startup_presentation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_22a6db3a1455a38798cce1cc",
+      "kind": "object_property",
+      "binding": "MissionCommon.presentation",
+      "name": "presentation",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        31
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "helper_declaration_support",
+      "roles": [
+        "presentation_source"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_b986794cb31c941cb1cc073f",
+      "kind": "comparison_literal",
+      "binding": "{UnaryExpression@32:13}",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        32
+      ],
+      "scopes": [
+        "presentation"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "presentation_source"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_2228fdb1f54ebc8d5dc5e00e",
+      "kind": "member_property",
+      "binding": "ctx.state.presentationCues",
+      "name": "presentationCues",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        34
+      ],
+      "scopes": [
+        "presentation"
+      ],
+      "family": "presentation_source",
+      "roles": [
+        "presentation_source"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_3d36695b8f6479d0eb06ef75",
+      "kind": "member_property",
+      "binding": "Object.prototype.hasOwnProperty.call",
+      "name": "call",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        35,
+        64,
+        74,
+        110
+      ],
+      "scopes": [
+        "checkpointScene",
+        "interruptCheckpoint",
+        "isCheckpointWipe",
+        "presentation"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "presentation_source",
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_bac67db490fa61a381f15104",
+      "kind": "member_property",
+      "binding": "Object.prototype.hasOwnProperty",
+      "name": "hasOwnProperty",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        35,
+        64,
+        74,
+        110
+      ],
+      "scopes": [
+        "checkpointScene",
+        "interruptCheckpoint",
+        "isCheckpointWipe",
+        "presentation"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "presentation_source",
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_7fba610fb2a42b285ae5f1c7",
+      "kind": "member_property",
+      "binding": "Object.prototype",
+      "name": "prototype",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        35,
+        64,
+        74,
+        110
+      ],
+      "scopes": [
+        "checkpointScene",
+        "interruptCheckpoint",
+        "isCheckpointWipe",
+        "presentation"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "presentation_source",
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_747d79e02be23d18b0875193",
+      "kind": "object_property",
+      "binding": "source.owner",
+      "name": "owner",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        37
+      ],
+      "scopes": [
+        "presentation"
+      ],
+      "family": "presentation_source",
+      "roles": [
+        "presentation_source"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_293a7f90b0b1cfe2870903ac",
+      "kind": "comparison_literal",
+      "binding": "ownership",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        38,
+        44
+      ],
+      "scopes": [
+        "presentation"
+      ],
+      "family": "presentation_source",
+      "roles": [
+        "presentation_source"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_1bddfaad9844e95951f2e73a",
+      "kind": "comparison_literal",
+      "binding": "{UnaryExpression@39:17}",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        39
+      ],
+      "scopes": [
+        "presentation"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "presentation_source"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_9c8ac0bc5e6b0a0f201ebbc0",
+      "kind": "member_property",
+      "binding": "ctx.state.scene",
+      "name": "scene",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        39,
+        42
+      ],
+      "scopes": [
+        "presentation"
+      ],
+      "family": "presentation_source",
+      "roles": [
+        "presentation_source"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_c3dcc586367f4197d90bef2e",
+      "kind": "member_property",
+      "binding": "Number.isSafeInteger",
+      "name": "isSafeInteger",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        40,
+        58
+      ],
+      "scopes": [
+        "checkpointEventTarget",
+        "presentation"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "presentation_source",
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_45b80c5b37dfd572dff8a009",
+      "kind": "member_property",
+      "binding": "ctx.state.sceneEpoch",
+      "name": "sceneEpoch",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        40,
+        43
+      ],
+      "scopes": [
+        "presentation"
+      ],
+      "family": "presentation_source",
+      "roles": [
+        "presentation_source"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_06c89b34810d5fc270d36dc6",
+      "kind": "comparison_literal",
+      "binding": "ctx.state.sceneEpoch",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        40
+      ],
+      "scopes": [
+        "presentation"
+      ],
+      "family": "presentation_source",
+      "roles": [
+        "presentation_source"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_cbacc2f5abc5d2f034b32315",
+      "kind": "member_property",
+      "binding": "source.scene",
+      "name": "scene",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        42
+      ],
+      "scopes": [
+        "presentation"
+      ],
+      "family": "presentation_source",
+      "roles": [
+        "presentation_source"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_ec7063cd7d0720b98a994468",
+      "kind": "member_property",
+      "binding": "source.epoch",
+      "name": "epoch",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        43
+      ],
+      "scopes": [
+        "presentation"
+      ],
+      "family": "presentation_source",
+      "roles": [
+        "presentation_source"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_f045dc089ba6e58a11c48cbf",
+      "kind": "member_property",
+      "binding": "ctx.emit",
+      "name": "emit",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        47,
+        175,
+        180
+      ],
+      "scopes": [
+        "emitCombat",
+        "presentation"
+      ],
+      "family": "shared_policy_accessor",
+      "roles": [
+        "presentation_source",
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_824768d7ec9e20a0fe7731ac",
+      "kind": "member_property",
+      "binding": "cues.{dynamic}",
+      "name": "{dynamic}",
+      "dynamic": true,
+      "values": [],
+      "lines": [
+        48
+      ],
+      "scopes": [
+        "presentation"
+      ],
+      "family": "presentation_source",
+      "roles": [
+        "presentation_source"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_37337317b33feae9423a1696",
+      "kind": "object_property",
+      "binding": "MissionCommon.checkpointEventTarget",
+      "name": "checkpointEventTarget",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        53
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "helper_declaration_support",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_075c00b194979b6ada446ea5",
+      "kind": "comparison_literal",
+      "binding": "event.checkpointWipe",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        54,
+        63,
+        111
+      ],
+      "scopes": [
+        "checkpointEventTarget",
+        "checkpointScene",
+        "isCheckpointWipe"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_39229b00f47b73b7edfe74d3",
+      "kind": "member_property",
+      "binding": "event.checkpointWipe",
+      "name": "checkpointWipe",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        54,
+        63,
+        111
+      ],
+      "scopes": [
+        "checkpointEventTarget",
+        "checkpointScene",
+        "isCheckpointWipe"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_c86003f48b80d462f5d07207",
+      "kind": "member_property",
+      "binding": "event.checkpointTarget",
+      "name": "checkpointTarget",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        54,
+        55
+      ],
+      "scopes": [
+        "checkpointEventTarget"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_3055a24080848b2fd4b8510a",
+      "kind": "comparison_literal",
+      "binding": "{UnaryExpression@56:13}",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        56
+      ],
+      "scopes": [
+        "checkpointEventTarget"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_1cd7f97217344e469583e22c",
+      "kind": "member_property",
+      "binding": "target.scene",
+      "name": "scene",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        56,
+        71,
+        77
+      ],
+      "scopes": [
+        "checkpointEventTarget",
+        "checkpointScene",
+        "interruptCheckpoint"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_86da124e67ee2caff018a864",
+      "kind": "member_property",
+      "binding": "Number.isInteger",
+      "name": "isInteger",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        57,
+        208,
+        210
+      ],
+      "scopes": [
+        "checkpointEventTarget",
+        "counter",
+        "observeQuotaClear"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "checkpoint_scope",
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_f48529e4a63d9cc6f2c35072",
+      "kind": "member_property",
+      "binding": "target.index",
+      "name": "index",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        57,
+        78
+      ],
+      "scopes": [
+        "checkpointEventTarget",
+        "interruptCheckpoint"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_855fe8f2c77fca944ee3b25d",
+      "kind": "comparison_literal",
+      "binding": "target.index",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        57
+      ],
+      "scopes": [
+        "checkpointEventTarget"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_cfddf54f69847417090d48af",
+      "kind": "member_property",
+      "binding": "target.epoch",
+      "name": "epoch",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        58,
+        59,
+        70,
+        78
+      ],
+      "scopes": [
+        "checkpointEventTarget",
+        "checkpointScene",
+        "interruptCheckpoint"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_f68ccbbf9e78a3da46c022d1",
+      "kind": "comparison_literal",
+      "binding": "target.epoch",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        58
+      ],
+      "scopes": [
+        "checkpointEventTarget"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_ff43107746f1c931577d032b",
+      "kind": "member_property",
+      "binding": "target.phase",
+      "name": "phase",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        59,
+        71,
+        77
+      ],
+      "scopes": [
+        "checkpointEventTarget",
+        "checkpointScene",
+        "interruptCheckpoint"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_1b84e09a1e656e23c35acf6a",
+      "kind": "member_property",
+      "binding": "state.phase",
+      "name": "phase",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        59,
+        71
+      ],
+      "scopes": [
+        "checkpointEventTarget",
+        "checkpointScene"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_76ae3d2277cc2af3077a7d78",
+      "kind": "member_property",
+      "binding": "state.sceneEpoch",
+      "name": "sceneEpoch",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        59,
+        70,
+        86,
+        103
+      ],
+      "scopes": [
+        "beginCheckpointRetry",
+        "checkpointEventTarget",
+        "checkpointScene",
+        "finishCheckpointCancellation"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_2b83ada2e7002ec436254309",
+      "kind": "object_property",
+      "binding": "MissionCommon.checkpointScene",
+      "name": "checkpointScene",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        62
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "helper_declaration_support",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_c8bf0fb5eacd8ae534d273c6",
+      "kind": "call_argument_literal",
+      "binding": "Object.prototype.hasOwnProperty.call.arg1",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        64,
+        74,
+        110
+      ],
+      "scopes": [
+        "checkpointScene",
+        "interruptCheckpoint",
+        "isCheckpointWipe"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_5a3c47316d24cd88c1ddb633",
+      "kind": "member_property",
+      "binding": "this.checkpointEventTarget",
+      "name": "checkpointEventTarget",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        65,
+        75
+      ],
+      "scopes": [
+        "checkpointScene",
+        "interruptCheckpoint"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_0e665a693859c0a05d8f28db",
+      "kind": "member_property",
+      "binding": "incoming.scene",
+      "name": "scene",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        66
+      ],
+      "scopes": [
+        "checkpointScene"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_6f6285ac61a732ca598468a2",
+      "kind": "member_property",
+      "binding": "state.checkpointTarget",
+      "name": "checkpointTarget",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        68,
+        77,
+        84,
+        90,
+        91,
+        95,
+        96,
+        102,
+        104
+      ],
+      "scopes": [
+        "beginCheckpointRetry",
+        "checkpointScene",
+        "finishCheckpointCancellation",
+        "interruptCheckpoint",
+        "retireCheckpointTarget"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_4c57b63a3ee18dceeab748ea",
+      "kind": "member_property",
+      "binding": "state.scene",
+      "name": "scene",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        69,
+        90
+      ],
+      "scopes": [
+        "beginCheckpointRetry",
+        "checkpointScene"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_5224f6fa7103d83201ea701b",
+      "kind": "comparison_literal",
+      "binding": "state.checkpointRequired",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        71,
+        99
+      ],
+      "scopes": [
+        "checkpointScene",
+        "retireCheckpointTarget"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_cbacc76cadf452db603b0094",
+      "kind": "member_property",
+      "binding": "state.checkpointRequired",
+      "name": "checkpointRequired",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        71,
+        99
+      ],
+      "scopes": [
+        "checkpointScene",
+        "retireCheckpointTarget"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_6fae109ff266c7b0a1c71f8c",
+      "kind": "object_property",
+      "binding": "MissionCommon.interruptCheckpoint",
+      "name": "interruptCheckpoint",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        73
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "helper_declaration_support",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_a099a8d0b90f42adf81270d5",
+      "kind": "object_property",
+      "binding": "state.checkpointTarget.scene",
+      "name": "scene",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        77
+      ],
+      "scopes": [
+        "interruptCheckpoint"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_a8ed2265732dedce14dea1dc",
+      "kind": "object_property",
+      "binding": "state.checkpointTarget.phase",
+      "name": "phase",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        77
+      ],
+      "scopes": [
+        "interruptCheckpoint"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_5e48ea21e1cc0fc0f5730d2c",
+      "kind": "object_property",
+      "binding": "state.checkpointTarget.index",
+      "name": "index",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        78
+      ],
+      "scopes": [
+        "interruptCheckpoint"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_258e18a528e34d530696714e",
+      "kind": "object_property",
+      "binding": "state.checkpointTarget.epoch",
+      "name": "epoch",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        78
+      ],
+      "scopes": [
+        "interruptCheckpoint"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_d93c0ef2fb9bc8985be978c1",
+      "kind": "assignment_literal",
+      "binding": "state.interrupted",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        80,
+        99
+      ],
+      "scopes": [
+        "interruptCheckpoint",
+        "retireCheckpointTarget"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_cc1593d27551e92833dbbd19",
+      "kind": "member_property",
+      "binding": "state.interrupted",
+      "name": "interrupted",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        80,
+        85,
+        99
+      ],
+      "scopes": [
+        "beginCheckpointRetry",
+        "interruptCheckpoint",
+        "retireCheckpointTarget"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_b2a48de01ae8b1a684280f43",
+      "kind": "object_property",
+      "binding": "MissionCommon.beginCheckpointRetry",
+      "name": "beginCheckpointRetry",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        83
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "helper_declaration_support",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_62462cba95dd534faec1645d",
+      "kind": "member_property",
+      "binding": "event.scene",
+      "name": "scene",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        85,
+        103
+      ],
+      "scopes": [
+        "beginCheckpointRetry",
+        "finishCheckpointCancellation"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_a9bfe3d875d33ae945fd018b",
+      "kind": "member_property",
+      "binding": "this.checkpointScene",
+      "name": "checkpointScene",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        85,
+        103
+      ],
+      "scopes": [
+        "beginCheckpointRetry",
+        "finishCheckpointCancellation"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_cea7ed617062a0e6c55d6f34",
+      "kind": "member_property",
+      "binding": "event.epoch",
+      "name": "epoch",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        86,
+        103
+      ],
+      "scopes": [
+        "beginCheckpointRetry",
+        "finishCheckpointCancellation"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_697ee36e41270cd8d6012ba6",
+      "kind": "member_property",
+      "binding": "state.checkpointTarget.scene",
+      "name": "scene",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        90
+      ],
+      "scopes": [
+        "beginCheckpointRetry"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_f08206f6b7819716079a7e01",
+      "kind": "object_property",
+      "binding": "MissionCommon.retireCheckpointTarget",
+      "name": "retireCheckpointTarget",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        94
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "helper_declaration_support",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_48b300ae5ef96654974ea18f",
+      "kind": "object_property",
+      "binding": "MissionCommon.finishCheckpointCancellation",
+      "name": "finishCheckpointCancellation",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        101
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "helper_declaration_support",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_152a0c191652bb4e95d051c6",
+      "kind": "comparison_literal",
+      "binding": "event.checkpointCancelled",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        102
+      ],
+      "scopes": [
+        "finishCheckpointCancellation"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_e2c7cd0223e935e18341d34f",
+      "kind": "member_property",
+      "binding": "event.checkpointCancelled",
+      "name": "checkpointCancelled",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        102
+      ],
+      "scopes": [
+        "finishCheckpointCancellation"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_50aaead2f6949407365d1106",
+      "kind": "object_property",
+      "binding": "MissionCommon.isCheckpointWipe",
+      "name": "isCheckpointWipe",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        106
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "helper_declaration_support",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_b3480de96bbb9305f8ebd335",
+      "kind": "comparison_literal",
+      "binding": "event.kind",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        107,
+        121,
+        132,
+        152,
+        166,
+        174,
+        176
+      ],
+      "scopes": [
+        "accountCombat",
+        "emitCombat",
+        "isCheckpointWipe",
+        "{function@120:43}"
+      ],
+      "family": "shared_policy_accessor",
+      "roles": [
+        "checkpoint_scope",
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_e6798b0911d1f9e43c47c33d",
+      "kind": "member_property",
+      "binding": "event.kind",
+      "name": "kind",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        107,
+        121,
+        132,
+        152,
+        166,
+        174,
+        176
+      ],
+      "scopes": [
+        "accountCombat",
+        "emitCombat",
+        "isCheckpointWipe",
+        "{function@120:43}"
+      ],
+      "family": "shared_policy_accessor",
+      "roles": [
+        "checkpoint_scope",
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_e85306f692e31b8068d9e095",
+      "kind": "comparison_literal",
+      "binding": "event.solo",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        114
+      ],
+      "scopes": [
+        "isCheckpointWipe"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_019941ede4d14b14f861a411",
+      "kind": "member_property",
+      "binding": "event.solo",
+      "name": "solo",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        114
+      ],
+      "scopes": [
+        "isCheckpointWipe"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_a9522425e5fe56a49e225283",
+      "kind": "comparison_literal",
+      "binding": "event.teamWipe",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        114
+      ],
+      "scopes": [
+        "isCheckpointWipe"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_bc365cbaef022b4bfdc45463",
+      "kind": "member_property",
+      "binding": "event.teamWipe",
+      "name": "teamWipe",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        114
+      ],
+      "scopes": [
+        "isCheckpointWipe"
+      ],
+      "family": "checkpoint_scope",
+      "roles": [
+        "checkpoint_scope"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_90fc45805bbfa9ea5932c0ea",
+      "kind": "object_property",
+      "binding": "MissionCommon.storyCombat",
+      "name": "storyCombat",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        116
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_0ea0d107b6d3a087ed447d29",
+      "kind": "object_property",
+      "binding": "MissionCommon.storyCombat.strictPrecision",
+      "name": "strictPrecision",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        116
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "normalized_combat_compatibility",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_817204665ae849111001181b",
+      "kind": "property_literal",
+      "binding": "MissionCommon.storyCombat.strictPrecision",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        116
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "normalized_combat_compatibility",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_d5368034fec2da41e6b62139",
+      "kind": "object_property",
+      "binding": "MissionCommon.storyCombat.initialPrimary",
+      "name": "initialPrimary",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        116
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "normalized_combat_compatibility",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_0c7af583e0501b43288a363c",
+      "kind": "property_literal",
+      "binding": "MissionCommon.storyCombat.initialPrimary",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        116
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "normalized_combat_compatibility",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_4766c1b1da49b7f7310382c2",
+      "kind": "object_property",
+      "binding": "MissionCommon.storyCombat.awardXP",
+      "name": "awardXP",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        116
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "combat_xp_policy",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_a891089488b0324996bd7fde",
+      "kind": "property_literal",
+      "binding": "MissionCommon.storyCombat.awardXP",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        116
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "combat_xp_policy",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_472dbfc96c6d983d74f0504e",
+      "kind": "object_property",
+      "binding": "MissionCommon.strikeCombat",
+      "name": "strikeCombat",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        117
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_12db1ea2672c99829ce8c15f",
+      "kind": "object_property",
+      "binding": "MissionCommon.strikeCombat.strictPrecision",
+      "name": "strictPrecision",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        117
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "normalized_combat_compatibility",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_fed3a9ce5f8238c6761f517a",
+      "kind": "property_literal",
+      "binding": "MissionCommon.strikeCombat.strictPrecision",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        117
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "normalized_combat_compatibility",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_4fc8548568cec8ca64e0ac4f",
+      "kind": "object_property",
+      "binding": "MissionCommon.strikeCombat.initialPrimary",
+      "name": "initialPrimary",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        117
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "normalized_combat_compatibility",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_22b3d6379faa042257ed1bb9",
+      "kind": "property_literal",
+      "binding": "MissionCommon.strikeCombat.initialPrimary",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        117
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "normalized_combat_compatibility",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_6cefde030ab9839acaad167a",
+      "kind": "object_property",
+      "binding": "MissionCommon.strikeCombat.awardXP",
+      "name": "awardXP",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        117
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "combat_xp_policy",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_64a8c897bd6c2ba54d3b4d65",
+      "kind": "property_literal",
+      "binding": "MissionCommon.strikeCombat.awardXP",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        117
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "combat_xp_policy",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_86bd2b9ef838b026a11b77e5",
+      "kind": "object_property",
+      "binding": "MissionCommon.bindDeathStatistics",
+      "name": "bindDeathStatistics",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        118
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "helper_declaration_support",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_c3557910b637d21fabe882a3",
+      "kind": "member_property",
+      "binding": "this.originalOwner",
+      "name": "originalOwner",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        119
+      ],
+      "scopes": [
+        "bindDeathStatistics"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_cd8ed144ab65b0c22d2814f6",
+      "kind": "member_property",
+      "binding": "ctx.owner",
+      "name": "owner",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        119
+      ],
+      "scopes": [
+        "bindDeathStatistics"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_ffc6caac71f368c21c3bc3e0",
+      "kind": "member_property",
+      "binding": "ctx.state.completed",
+      "name": "completed",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        121
+      ],
+      "scopes": [
+        "{function@120:43}"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_45524b0d37639553f8abb973",
+      "kind": "comparison_literal",
+      "binding": "ctx.state.phase",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        121
+      ],
+      "scopes": [
+        "{function@120:43}"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_aa4ca4d6b3685621b5992fac",
+      "kind": "member_property",
+      "binding": "ctx.state.phase",
+      "name": "phase",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        121
+      ],
+      "scopes": [
+        "{function@120:43}"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_e476c8b826c7387955e33495",
+      "kind": "member_property",
+      "binding": "MissionCommon.accountCombat",
+      "name": "accountCombat",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        125
+      ],
+      "scopes": [
+        "{function@120:43}"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_625701c18a1e841bb36675a5",
+      "kind": "member_property",
+      "binding": "MissionCommon.strikeCombat",
+      "name": "strikeCombat",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        125,
+        126
+      ],
+      "scopes": [
+        "{function@120:43}"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_49a0514f1aa5776164bd8c84",
+      "kind": "member_property",
+      "binding": "MissionCommon.emitCombat",
+      "name": "emitCombat",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        126
+      ],
+      "scopes": [
+        "{function@120:43}"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_0edaf591c2c6a64fb269cb48",
+      "kind": "object_property",
+      "binding": "MissionCommon.accountCombat",
+      "name": "accountCombat",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        129
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "helper_declaration_support",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_687ae4995cc669ce29a3aa8d",
+      "kind": "comparison_literal",
+      "binding": "event.statisticsRecorded",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        132,
+        174
+      ],
+      "scopes": [
+        "accountCombat",
+        "emitCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_8dbb06377eca9dcdf860fab8",
+      "kind": "member_property",
+      "binding": "event.statisticsRecorded",
+      "name": "statisticsRecorded",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        132,
+        174
+      ],
+      "scopes": [
+        "accountCombat",
+        "emitCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_e6cc55042a0526d023422745",
+      "kind": "member_property",
+      "binding": "state.stats",
+      "name": "stats",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        133,
+        142,
+        143,
+        153,
+        156,
+        157,
+        161,
+        167
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_b75265fa56a2e1a3d84d3945",
+      "kind": "object_property",
+      "binding": "state.stats.kills",
+      "name": "kills",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        133
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_90a15b560b6d5f17fef6143b",
+      "kind": "property_literal",
+      "binding": "state.stats.kills",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        133
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_eca6242c1cf0de78e3339c57",
+      "kind": "object_property",
+      "binding": "state.stats.primary",
+      "name": "primary",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        133
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_6d7d34b34b816351361c3bda",
+      "kind": "property_literal",
+      "binding": "state.stats.primary",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        133
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_cdc1cc0856844f7ae1e72fe4",
+      "kind": "object_property",
+      "binding": "state.stats.precision",
+      "name": "precision",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        133
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_2584232e1fec70536c9c5579",
+      "kind": "property_literal",
+      "binding": "state.stats.precision",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        133
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_f721e7c7a23651866723d3aa",
+      "kind": "object_property",
+      "binding": "state.stats.deaths",
+      "name": "deaths",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        133
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_5f533c15275642ed870db7f9",
+      "kind": "property_literal",
+      "binding": "state.stats.deaths",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        133
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_40c896aa882a2486807c78c9",
+      "kind": "comparison_literal",
+      "binding": "{UnaryExpression@135:13}",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        135
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_9900fcbec64f2af660a4ca41",
+      "kind": "member_property",
+      "binding": "event.participant",
+      "name": "participant",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        135,
+        146,
+        149,
+        178,
+        179
+      ],
+      "scopes": [
+        "accountCombat",
+        "emitCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_7cab322537756344c31c50d7",
+      "kind": "comparison_literal",
+      "binding": "event.participant.length",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        135,
+        178
+      ],
+      "scopes": [
+        "accountCombat",
+        "emitCombat"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_187ee7db00a61b1aa61950fb",
+      "kind": "member_property",
+      "binding": "event.participant.length",
+      "name": "length",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        135,
+        178
+      ],
+      "scopes": [
+        "accountCombat",
+        "emitCombat"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_b2957cc8c562cecdc3f0cb4c",
+      "kind": "member_property",
+      "binding": "state.participantStats",
+      "name": "participantStats",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        136,
+        140,
+        141,
+        146,
+        149
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_3a4b2c2fbb15b5a6c3979e58",
+      "kind": "member_property",
+      "binding": "state.participantStats.{dynamic}",
+      "name": "{dynamic}",
+      "dynamic": true,
+      "values": [],
+      "lines": [
+        141,
+        146,
+        149
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_c2c9d60952b165e944f885cf",
+      "kind": "member_property",
+      "binding": "MissionCommon.originalOwner",
+      "name": "originalOwner",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        141
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_15f38f4b9dd43456466678dc",
+      "kind": "object_property",
+      "binding": "state.participantStats.{dynamic}.kills",
+      "name": "kills",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        142
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_adb48e8699ac091f7929d4fa",
+      "kind": "member_property",
+      "binding": "state.stats.kills",
+      "name": "kills",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        142,
+        153
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_7beb5ea1b021ad5980f4b1d9",
+      "kind": "object_property",
+      "binding": "state.participantStats.{dynamic}.primary",
+      "name": "primary",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        142
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_1be8ab5a3adce62c4963b46a",
+      "kind": "member_property",
+      "binding": "state.stats.primary",
+      "name": "primary",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        142,
+        156,
+        157
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_ba902f5fc40b2755aa6ec700",
+      "kind": "object_property",
+      "binding": "state.participantStats.{dynamic}.precision",
+      "name": "precision",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        143
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_bad76bae4823f02118beae61",
+      "kind": "member_property",
+      "binding": "state.stats.precision",
+      "name": "precision",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        143,
+        161
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_50eb2ce92161d2ddf91b1c1e",
+      "kind": "object_property",
+      "binding": "state.participantStats.{dynamic}.deaths",
+      "name": "deaths",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        143
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_89c5bf525c3c9621d6ca04b4",
+      "kind": "member_property",
+      "binding": "state.stats.deaths",
+      "name": "deaths",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        143,
+        167
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_be8518ee151a800a5ac71d67",
+      "kind": "object_property",
+      "binding": "personal.kills",
+      "name": "kills",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        148
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_8dfad638970243d845de4700",
+      "kind": "property_literal",
+      "binding": "personal.kills",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        148
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_5fac163bba9ab2fdb3f8e880",
+      "kind": "object_property",
+      "binding": "personal.primary",
+      "name": "primary",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        148
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_9fa48ce9c5088025bc13a66c",
+      "kind": "property_literal",
+      "binding": "personal.primary",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        148
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_8adc68de30fde290cf3567e1",
+      "kind": "object_property",
+      "binding": "personal.precision",
+      "name": "precision",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        148
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_7b22c1acd505b60e0a6e7adc",
+      "kind": "property_literal",
+      "binding": "personal.precision",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        148
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_dfab02ce703940441d65f11a",
+      "kind": "object_property",
+      "binding": "personal.deaths",
+      "name": "deaths",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        148
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_4cf11c97bbe1fd8e557c6bcd",
+      "kind": "property_literal",
+      "binding": "personal.deaths",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        148
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_0c4dc18a2bcd3155ca3f09dc",
+      "kind": "member_property",
+      "binding": "personal.kills",
+      "name": "kills",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        154
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_c70f3c1a90a4e2d9574aaac0",
+      "kind": "comparison_literal",
+      "binding": "event.primary",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        155
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_11577acca1a6502213808aff",
+      "kind": "member_property",
+      "binding": "event.primary",
+      "name": "primary",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        155
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_570f25d9329281552689ae95",
+      "kind": "member_property",
+      "binding": "policy.initialPrimary",
+      "name": "initialPrimary",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        156
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "normalized_combat_compatibility",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_d6af12c3c0d1550de08859db",
+      "kind": "member_property",
+      "binding": "personal.primary",
+      "name": "primary",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        158
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_e071a2f2a545e6c889b74673",
+      "kind": "member_property",
+      "binding": "policy.strictPrecision",
+      "name": "strictPrecision",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        160
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "normalized_combat_compatibility",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_b64c3af1af04616a1b950617",
+      "kind": "comparison_literal",
+      "binding": "event.precision",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        160
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_c8585a701cfc8faf1844a35b",
+      "kind": "member_property",
+      "binding": "event.precision",
+      "name": "precision",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        160
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_11865d680b481e84c4ff7730",
+      "kind": "member_property",
+      "binding": "personal.precision",
+      "name": "precision",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        162
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_e989f784b04c55d830c551ff",
+      "kind": "member_property",
+      "binding": "personal.deaths",
+      "name": "deaths",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        168
+      ],
+      "scopes": [
+        "accountCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_4abf32e0e331a979dbd2cd2c",
+      "kind": "object_property",
+      "binding": "MissionCommon.emitCombat",
+      "name": "emitCombat",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        173
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "helper_declaration_support",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_171dd40b3a2952c54f0d7d5a",
+      "kind": "property_literal",
+      "binding": "ctx.emit(arg1,selector=\"activity.stats\").id",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        175
+      ],
+      "scopes": [
+        "emitCombat"
+      ],
+      "family": "command_content_selector",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_a4ffaf633fe1b00e9010fdf7",
+      "kind": "member_property",
+      "binding": "policy.awardXP",
+      "name": "awardXP",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        176
+      ],
+      "scopes": [
+        "emitCombat"
+      ],
+      "family": "combat_xp_policy",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_926df4c8e2d43386accbb495",
+      "kind": "comparison_literal",
+      "binding": "event.xp",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        176
+      ],
+      "scopes": [
+        "emitCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_193502641becab067d7acb50",
+      "kind": "member_property",
+      "binding": "event.xp",
+      "name": "xp",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        176,
+        177
+      ],
+      "scopes": [
+        "emitCombat"
+      ],
+      "family": "combat_statistics",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_1a47c4b5c92712e58a3476c7",
+      "kind": "object_property",
+      "binding": "award.id",
+      "name": "id",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        177
+      ],
+      "scopes": [
+        "emitCombat"
+      ],
+      "family": "combat_command_alias",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_f8424537eb9f20fbfa25ec13",
+      "kind": "property_literal",
+      "binding": "award.id",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        177
+      ],
+      "scopes": [
+        "emitCombat"
+      ],
+      "family": "command_content_selector",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_8a79f2f7ea326324979bacb6",
+      "kind": "object_property",
+      "binding": "award.amount",
+      "name": "amount",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        177
+      ],
+      "scopes": [
+        "emitCombat"
+      ],
+      "family": "combat_command_alias",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_5e57f1a651e34d2ba71ad9f5",
+      "kind": "comparison_literal",
+      "binding": "{UnaryExpression@178:17}",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        178
+      ],
+      "scopes": [
+        "emitCombat"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_a38756b18f532d64ae637822",
+      "kind": "member_property",
+      "binding": "award.participant",
+      "name": "participant",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        179
+      ],
+      "scopes": [
+        "emitCombat"
+      ],
+      "family": "combat_command_alias",
+      "roles": [
+        "combat_statistics"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_2857542a2d2396835903da1d",
+      "kind": "object_property",
+      "binding": "MissionCommon.newerSequence",
+      "name": "newerSequence",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        183
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "helper_declaration_support",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_620459fbf8e0a8c58ddaa13b",
+      "kind": "member_property",
+      "binding": "previous.sequence",
+      "name": "sequence",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        184
+      ],
+      "scopes": [
+        "newerSequence"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_8ca7d23417c6e3cacbc7651a",
+      "kind": "object_property",
+      "binding": "MissionCommon.observeState",
+      "name": "observeState",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        186
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "helper_declaration_support",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_bd3d29bd32447742dfebd0fb",
+      "kind": "member_property",
+      "binding": "this.newerSequence",
+      "name": "newerSequence",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        187,
+        215
+      ],
+      "scopes": [
+        "observeQuotaClear",
+        "observeState"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_9a6073258eede0256f9af5c3",
+      "kind": "member_property",
+      "binding": "event.sequence",
+      "name": "sequence",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        187,
+        188,
+        210,
+        215,
+        216
+      ],
+      "scopes": [
+        "observeQuotaClear",
+        "observeState"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_0c947332d5fc4a5851c75344",
+      "kind": "member_property",
+      "binding": "squad.sequence",
+      "name": "sequence",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        188,
+        216
+      ],
+      "scopes": [
+        "observeQuotaClear",
+        "observeState"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_ca159dea9e1b50cf0e270d9e",
+      "kind": "member_property",
+      "binding": "squad.state",
+      "name": "state",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        189,
+        194,
+        200
+      ],
+      "scopes": [
+        "interruptSquad",
+        "observeState",
+        "resumeSquad"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_1af839cc1dadb61a0e361de3",
+      "kind": "member_property",
+      "binding": "event.state",
+      "name": "state",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        189,
+        233,
+        237,
+        243,
+        253,
+        257,
+        268
+      ],
+      "scopes": [
+        "observePopulationClear",
+        "observeSimpleClear",
+        "observeState"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_8837a1724fc3fae5f92d718b",
+      "kind": "object_property",
+      "binding": "MissionCommon.interruptSquad",
+      "name": "interruptSquad",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        192
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "helper_declaration_support",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_efccbbad68422bf6180f18db",
+      "kind": "member_property",
+      "binding": "squad.{dynamic}",
+      "name": "{dynamic}",
+      "dynamic": true,
+      "values": [],
+      "lines": [
+        193,
+        199,
+        235
+      ],
+      "scopes": [
+        "interruptSquad",
+        "observeSimpleClear",
+        "resumeSquad"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_2fb47765983b9ddf7f02027e",
+      "kind": "member_property",
+      "binding": "squad.active",
+      "name": "active",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        193,
+        195,
+        199,
+        200,
+        234,
+        237,
+        245,
+        254,
+        259,
+        260,
+        268
+      ],
+      "scopes": [
+        "interruptSquad",
+        "observePopulationClear",
+        "observeSimpleClear",
+        "resumeSquad"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_26d9978e27dcea7a1c2cfed3",
+      "kind": "member_property",
+      "binding": "squad.cleared",
+      "name": "cleared",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        193,
+        194,
+        196,
+        200,
+        237,
+        244,
+        268
+      ],
+      "scopes": [
+        "interruptSquad",
+        "observePopulationClear",
+        "observeSimpleClear",
+        "resumeSquad"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_9debff5442108c6a09565b3f",
+      "kind": "assignment_literal",
+      "binding": "squad.state",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        194
+      ],
+      "scopes": [
+        "interruptSquad"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_4787af1a93e1678bc7145360",
+      "kind": "assignment_literal",
+      "binding": "squad.active",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        195,
+        234,
+        245,
+        254,
+        260
+      ],
+      "scopes": [
+        "interruptSquad",
+        "observePopulationClear",
+        "observeSimpleClear"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_32febb01b4e17aa961c813a6",
+      "kind": "assignment_literal",
+      "binding": "squad.cleared",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        196
+      ],
+      "scopes": [
+        "interruptSquad"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_67308a5c2228ab3d25424aa7",
+      "kind": "object_property",
+      "binding": "MissionCommon.resumeSquad",
+      "name": "resumeSquad",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        198
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "helper_declaration_support",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_0487569fd8e955808ab042a8",
+      "kind": "comparison_literal",
+      "binding": "squad.state",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        200
+      ],
+      "scopes": [
+        "resumeSquad"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_8f79c12b3c467fa977b63ce0",
+      "kind": "object_property",
+      "binding": "MissionCommon.observeQuotaClear",
+      "name": "observeQuotaClear",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        207
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "helper_declaration_support",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_e47d8b57175085de71737471",
+      "kind": "comparison_literal",
+      "binding": "value",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        208
+      ],
+      "scopes": [
+        "counter"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_ee148699e5bf37ccbff334e3",
+      "kind": "member_property",
+      "binding": "Array.isArray",
+      "name": "isArray",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        209
+      ],
+      "scopes": [
+        "vector"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_a6d3f83c5ef94d219cf84a40",
+      "kind": "comparison_literal",
+      "binding": "value.length",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        209
+      ],
+      "scopes": [
+        "vector"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_a7e68cb7701a33d796f90ffd",
+      "kind": "member_property",
+      "binding": "value.length",
+      "name": "length",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        209
+      ],
+      "scopes": [
+        "vector"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_1c8392963549fe345da30a0d",
+      "kind": "member_property",
+      "binding": "value.every",
+      "name": "every",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        209
+      ],
+      "scopes": [
+        "vector"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_f8a0671d8500df93e20e87eb",
+      "kind": "comparison_literal",
+      "binding": "event.sequence",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        210
+      ],
+      "scopes": [
+        "observeQuotaClear"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_0cb47516a506b4bf5399f203",
+      "kind": "member_property",
+      "binding": "event.authorityGeneration",
+      "name": "authorityGeneration",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        211,
+        217,
+        218,
+        224,
+        225,
+        229
+      ],
+      "scopes": [
+        "observeQuotaClear"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_f86321419999e7a9e8206795",
+      "kind": "member_property",
+      "binding": "event.quota",
+      "name": "quota",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        211,
+        212,
+        227,
+        228
+      ],
+      "scopes": [
+        "observeQuotaClear"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_abf4c23a06a3a66af2364a7d",
+      "kind": "member_property",
+      "binding": "event.quota.some",
+      "name": "some",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        212
+      ],
+      "scopes": [
+        "observeQuotaClear"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_39eba884c2ced3a793b94053",
+      "kind": "comparison_literal",
+      "binding": "count",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        212
+      ],
+      "scopes": [
+        "{function@212:31}"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_f995bfb85616b055a430dc56",
+      "kind": "member_property",
+      "binding": "event.generation",
+      "name": "generation",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        213,
+        223
+      ],
+      "scopes": [
+        "observeQuotaClear"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_6ad4385e2f1869c219527244",
+      "kind": "member_property",
+      "binding": "event.consumedByTemplate",
+      "name": "consumedByTemplate",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        214,
+        226
+      ],
+      "scopes": [
+        "observeQuotaClear"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_cc420edc43a00b95f9ac1f90",
+      "kind": "member_property",
+      "binding": "squad.authorityGeneration",
+      "name": "authorityGeneration",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        217,
+        218
+      ],
+      "scopes": [
+        "observeQuotaClear"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_74a14f6348afc833224a28ee",
+      "kind": "member_property",
+      "binding": "squad.generation",
+      "name": "generation",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        219,
+        223,
+        224
+      ],
+      "scopes": [
+        "observeQuotaClear"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_49079f4714d8881f20d7afef",
+      "kind": "member_property",
+      "binding": "squad.consumedByTemplate",
+      "name": "consumedByTemplate",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        220,
+        226,
+        227,
+        228
+      ],
+      "scopes": [
+        "observeQuotaClear",
+        "{function@228:32}"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_cb6e72e58b80e9a41fcb5a48",
+      "kind": "member_property",
+      "binding": "squad.completedGeneration",
+      "name": "completedGeneration",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        221,
+        225,
+        229
+      ],
+      "scopes": [
+        "observeQuotaClear"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_d7bbbed8c11e921259bb36df",
+      "kind": "member_property",
+      "binding": "squad.consumedByTemplate.length",
+      "name": "length",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        227
+      ],
+      "scopes": [
+        "observeQuotaClear"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_0b897f997051643028402f8a",
+      "kind": "member_property",
+      "binding": "event.quota.length",
+      "name": "length",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        227
+      ],
+      "scopes": [
+        "observeQuotaClear"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_2d31df891a060ba94091ec3f",
+      "kind": "member_property",
+      "binding": "event.quota.every",
+      "name": "every",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        228
+      ],
+      "scopes": [
+        "observeQuotaClear"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_5e51b24c311f8ceea0663449",
+      "kind": "member_property",
+      "binding": "squad.consumedByTemplate.{dynamic}",
+      "name": "{dynamic}",
+      "dynamic": true,
+      "values": [],
+      "lines": [
+        228
+      ],
+      "scopes": [
+        "{function@228:32}"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_23fd508687023f1afa0e27dc",
+      "kind": "object_property",
+      "binding": "MissionCommon.observeSimpleClear",
+      "name": "observeSimpleClear",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        232
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "helper_declaration_support",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_d618e59b2c53952982206471",
+      "kind": "comparison_literal",
+      "binding": "event.state",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        233,
+        237,
+        243,
+        253,
+        257,
+        268
+      ],
+      "scopes": [
+        "observePopulationClear",
+        "observeSimpleClear"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_3dc4d4f613a66d1e11b261ee",
+      "kind": "assignment_literal",
+      "binding": "squad.{dynamic}",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        235
+      ],
+      "scopes": [
+        "observeSimpleClear"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_2b585ea893636dfe2303ee58",
+      "kind": "object_property",
+      "binding": "MissionCommon.observePopulationClear",
+      "name": "observePopulationClear",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        242
+      ],
+      "scopes": [
+        "{top-level}"
+      ],
+      "family": "helper_declaration_support",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_d879f902c32b31d6f5994957",
+      "kind": "member_property",
+      "binding": "policy.reopenOnPresence",
+      "name": "reopenOnPresence",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        244
+      ],
+      "scopes": [
+        "observePopulationClear"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_ae06b141252ed2165fde49a2",
+      "kind": "member_property",
+      "binding": "squad.savedClear",
+      "name": "savedClear",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        244,
+        246,
+        255,
+        261
+      ],
+      "scopes": [
+        "observePopulationClear"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_ee9896354c8ce06b1a80edbd",
+      "kind": "assignment_literal",
+      "binding": "squad.savedClear",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        246,
+        255,
+        261
+      ],
+      "scopes": [
+        "observePopulationClear"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_a1fc125b095069a62ffedd3a",
+      "kind": "member_property",
+      "binding": "squad.memberCount",
+      "name": "memberCount",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        247,
+        252,
+        258,
+        264,
+        267,
+        269
+      ],
+      "scopes": [
+        "observePopulationClear"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_6f926d95ba14b74e4337213b",
+      "kind": "member_property",
+      "binding": "squad.populationWitness",
+      "name": "populationWitness",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        248,
+        256,
+        259,
+        263,
+        269
+      ],
+      "scopes": [
+        "observePopulationClear"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_83eb4b4474cad64759c21ade",
+      "kind": "member_property",
+      "binding": "policy.trackEveryCount",
+      "name": "trackEveryCount",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        252,
+        258,
+        263,
+        267
+      ],
+      "scopes": [
+        "observePopulationClear"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_db9baa2dbb6e0189241a0e43",
+      "kind": "member_property",
+      "binding": "event.memberCount",
+      "name": "memberCount",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        252,
+        258,
+        263,
+        264
+      ],
+      "scopes": [
+        "observePopulationClear"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_c2664c742ead3437956ec308",
+      "kind": "assignment_literal",
+      "binding": "squad.populationWitness",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        256,
+        259
+      ],
+      "scopes": [
+        "observePopulationClear"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_dc8e25fe5cc6f9b3ca2e1e59",
+      "kind": "member_property",
+      "binding": "policy.positiveState3",
+      "name": "positiveState3",
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        257
+      ],
+      "scopes": [
+        "observePopulationClear"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_1b4ee0f872198639d38d8b1f",
+      "kind": "comparison_literal",
+      "binding": "{ConditionalExpression@258:14}",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        258
+      ],
+      "scopes": [
+        "observePopulationClear"
+      ],
+      "family": "language_guard_support",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    },
+    {
+      "id": "jsc_460d4e1fd9cd147e9f831e4d",
+      "kind": "comparison_literal",
+      "binding": "squad.memberCount",
+      "name": null,
+      "dynamic": false,
+      "values": [],
+      "lines": [
+        267,
+        269
+      ],
+      "scopes": [
+        "observePopulationClear"
+      ],
+      "family": "squad_observation",
+      "roles": [
+        "squad_observation"
+      ],
+      "review_status": "source_review_proposed; no_dynamic_promotion"
+    }
+  ],
+  "limits": [
+    "No numeric F32.Phase alias from policy phase/status strings.",
+    "Computed cues/participant/earnedField/template-index keys retain their exact expressions and are not invented named native fields.",
+    "Native visual status stays unchanged for every alias and policy.",
+    "No tests/emulator required for this read-only source review; local source hashes matched frozen source."
+  ],
+  "root_review": {
+    "status": "all_twelve_families_source_reviewed",
+    "reviewed_groups": 223,
+    "pending_actor_groups": 0,
+    "dynamic_status_change": false,
+    "evidence": "Root independently read completeJS and typed consumer chain and checked all seven frozen source hashes.",
+    "actor_owner_review": "actors/mission-common-source-review-001.json",
+    "final_acceptance_reported_by": "infrastructure"
+  }
+}

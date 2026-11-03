@@ -1,0 +1,254 @@
+{
+  "source_before": "a7950x:/home/nickgregory/d1-wakening-rpcs3-recovery-20261012/source-final6-recovery2/",
+  "source_after": "epyc2:/tmp/d1-visual-semantics-20261026/rpcn34/source/",
+  "common_rpcn_functions": 114,
+  "unchanged_function_names": [
+    "add_friend",
+    "add_packet",
+    "connect",
+    "create_user",
+    "createjoin_room",
+    "createjoin_room_gui",
+    "delete_account",
+    "disconnect",
+    "error_and_disconnect",
+    "error_and_disconnect_notice",
+    "forge_send",
+    "forge_send_reply",
+    "get_addr_local",
+    "get_addr_sig",
+    "get_avatar_url",
+    "get_board_infos",
+    "get_friend_by_index",
+    "get_friend_presence_by_index",
+    "get_friend_presence_by_npid",
+    "get_friends",
+    "get_friends_and_register_cb",
+    "get_instance",
+    "get_message",
+    "get_messages_and_register_cb",
+    "get_network_time",
+    "get_new_messages",
+    "get_notifications",
+    "get_num_blocks",
+    "get_num_friends",
+    "get_online_name",
+    "get_port_sig",
+    "get_presence_states",
+    "get_presence_updates",
+    "get_replies",
+    "get_reply",
+    "get_room_info_gui",
+    "get_room_list_gui",
+    "get_room_member_data_external_list",
+    "get_room_search_flag_gui",
+    "get_roomdata_external_list",
+    "get_roomdata_internal",
+    "get_roommemberdata_internal",
+    "get_rpcn_state",
+    "get_score_data",
+    "get_score_friend",
+    "get_score_npid",
+    "get_score_range",
+    "get_server_list",
+    "get_wolfssl_error",
+    "handle_friend_notification",
+    "handle_output",
+    "is_authentified",
+    "is_connected",
+    "join_room",
+    "join_room_gui",
+    "leave_room",
+    "leave_room_gui",
+    "mark_message_used",
+    "ping_room_owner",
+    "quickmatch_gui",
+    "record_score",
+    "recvn",
+    "register_friend_cb",
+    "remove_friend",
+    "remove_friend_cb",
+    "remove_message_cb",
+    "req_sign_infos",
+    "req_ticket",
+    "resend_token",
+    "reset_password",
+    "reset_state",
+    "rpcn_reader_thread",
+    "rpcn_thread",
+    "rpcn_writer_thread",
+    "search_room",
+    "searchjoin_gui",
+    "send_packet",
+    "send_presence",
+    "send_reset_token",
+    "send_room_message",
+    "server_infos_updated",
+    "set_room_info_gui",
+    "set_room_search_flag_gui",
+    "set_roomdata_external",
+    "set_roomdata_internal",
+    "set_roommemberdata_internal",
+    "set_userinfo",
+    "terminate_connection",
+    "tus_add_and_get_variable",
+    "tus_delete_multislot_data",
+    "tus_delete_multislot_variable",
+    "tus_get_data",
+    "tus_get_friends_data_status",
+    "tus_get_friends_variable",
+    "tus_get_multislot_data_status",
+    "tus_get_multislot_variable",
+    "tus_get_multiuser_data_status",
+    "tus_get_multiuser_variable",
+    "tus_set_data",
+    "tus_set_multislot_variable",
+    "tus_try_and_set_variable",
+    "update_local_addr",
+    "wait_for_authentified",
+    "wait_for_connection",
+    "write_communication_id"
+  ],
+  "changed_functions": {
+    "handle_input": {
+      "before": {
+        "sha256": "d750660e4b8de9ecb71d4d91714bcc472bcc339170dd199b45c45946456c873d",
+        "line": 613
+      },
+      "after": {
+        "sha256": "9f21bfc42ea0e676091068a2a8633b8a232d07c3d0b197772018f67b88941fb8",
+        "line": 617
+      }
+    },
+    "login": {
+      "before": {
+        "sha256": "3c9604ebb8a018245bfde82264f1870e584a4014027d2e5c7cbf3456da1bb24c",
+        "line": 1175
+      },
+      "after": {
+        "sha256": "ffd397e2c5ae4987231b67fc7a9ac7e87ff97ac5cb8edd85c0b2c7ee8ff271d7",
+        "line": 1190
+      }
+    },
+    "get_world_list": {
+      "before": {
+        "sha256": "4df3b2f583cbf799e1924735183a9346466d195b15eef827b3132edae81bb4cf",
+        "line": 1652
+      },
+      "after": {
+        "sha256": "56ee8048839441c5c83e8c0874939432de4a0c552d7a72513bfcf48c204ca9be",
+        "line": 1698
+      }
+    },
+    "send_message": {
+      "before": {
+        "sha256": "860051dd6a3e2bbc65722296d22962a3f115f47f3ec7ad2234ad77d48f6aba21",
+        "line": 2183
+      },
+      "after": {
+        "sha256": "5b1838d6766ccb449ad323cea1c83ad3bcd773e88abf7d88587dbc0c17919c9a",
+        "line": 2229
+      }
+    },
+    "record_score_data": {
+      "before": {
+        "sha256": "9ed7628271470a7e0bdfa61aee6f9f6f9430715c96a791bd28ac6bb28abb8098",
+        "line": 2295
+      },
+      "after": {
+        "sha256": "4af1319ff27b1c3f3f09ccccfc16a3237e34c2bc2885852c80dce4968a73d944",
+        "line": 2341
+      }
+    },
+    "forge_request_with_com_id": {
+      "before": {
+        "sha256": "c1ab927480afa2115d06649a3b0e41f02bac53d4fe3e5141c855a7552689791b",
+        "line": 2862
+      },
+      "after": {
+        "sha256": "e2c1e2dd67cb5e4c5b97e16e489d92e6bc863f9667c8b7f653d63459d969ec09",
+        "line": 2975
+      }
+    },
+    "forge_request_with_data": {
+      "before": {
+        "sha256": "13d85b73951e90db99a46a820c3439f87149fa5ea7efc6c58225daf01f28689c",
+        "line": 2875
+      },
+      "after": {
+        "sha256": "7fe9e9ef0b9f0e4fe5ee3841d5a00a3cc970380bbbc9dc02cbb926374db9df77",
+        "line": 2988
+      }
+    },
+    "forge_request": {
+      "before": {
+        "sha256": "936cb1e589c2aee1b002da30b5c4b22c323deae62fb43d5510847213c643a477",
+        "line": 2886
+      },
+      "after": {
+        "sha256": "65d97a1a9db36afc9fb0deda7fc6c33d1ec589c03cd1f2ccae89de9dde1f2303",
+        "line": 2999
+      }
+    },
+    "handle_message": {
+      "before": {
+        "sha256": "69e60c0fe672302c9233e5999d5b86d07f2ba74272230c0c2317068cb9f3ef3e",
+        "line": 3128
+      },
+      "after": {
+        "sha256": "0473bef9354ed2f77619874373a14ec6aef92441c1ae3705391b41c0bf6f42ff",
+        "line": 3241
+      }
+    }
+  },
+  "new_functions": {
+    "delete_trophies": {
+      "sha256": "6f78625875bfa7776bdebbd1113b9341dd7de5c633c5891cef21ef10621d1b01",
+      "line": 1487
+    },
+    "get_tss": {
+      "sha256": "0339c6fe01fc9dfb67f9e99c59a0afb011c7f2879acb32bac46733c134ccb0d8",
+      "line": 2640
+    },
+    "unlock_trophy": {
+      "sha256": "84e1caf3b4bc92262b7f5625b55880d188f7bc07c36c4b9f05cf24d3ee80a1ae",
+      "line": 2663
+    },
+    "sync_trophies": {
+      "sha256": "33b261e7fd0764de003156d1bf0ba59969a3f6e131178aa907122d26f6e6c3a0",
+      "line": 2672
+    }
+  },
+  "command_ordinals": {
+    "existing_count": 63,
+    "old_prefix_preserved": true,
+    "new_commands": [
+      {
+        "name": "UnlockTrophy",
+        "ordinal": 63
+      },
+      {
+        "name": "SyncTrophies",
+        "ordinal": 64
+      },
+      {
+        "name": "DeleteTrophies",
+        "ordinal": 65
+      },
+      {
+        "name": "GetTss",
+        "ordinal": 66
+      }
+    ]
+  },
+  "unchanged_enums": {
+    "NotificationType": true,
+    "PacketType": true,
+    "ErrorType": true
+  },
+  "limits": [
+    "Source equality is static compatibility evidence, not native login acceptance.",
+    "Trophy wire APIs/native hooks and complete TSS/lookup handlers are included; unrelated Qt trophy-management/overlay UI is intentionally omitted.",
+    "Public native RPCN canary still must authenticate and obtain a real game ticket before rollout."
+  ]
+}

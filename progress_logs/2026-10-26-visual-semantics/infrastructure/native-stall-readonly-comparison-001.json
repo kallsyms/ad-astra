@@ -1,0 +1,1040 @@
+{
+  "id": "infrastructure.native-stall-readonly-comparison001",
+  "status": "bounded comparison complete; one root-authorized monitored solo014 now active, no cause or fix claim",
+  "readonly_scope": "Only exact owner-provided logs/config selected keys and read-only host/Docker/kernel statistics. No emulator/server controls, config/source/build changes, RSP/PINE attach, memory writes or semantic requests.",
+  "cases": [
+    {
+      "case": "equipment7950 Tower admission001 vs retry002",
+      "source": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-zavala-vendor-event-001",
+      "owner_evidence": "closed-admission-result001.json, RPCS3-live-log-prefix.log, input-journal.jsonl; retry admission-observer001.jsonl plus live log",
+      "observed": "First flight image unchanged through Start; C08 stopped after20 while S09 continued. Unchanged retry2 reached actual Tower camera0 and moved.",
+      "basis": "Owner structured receipts/screenshots; infrastructure independently read boot logs/config headers.",
+      "limits": "Healthy retry is not a fix; live retry log changed during the bounded read and is not sealed as an immutable byte hash."
+    },
+    {
+      "case": "identity028 shared236 observer+subject",
+      "source": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/remote-light006/runtime007/sealed-getter028001",
+      "owner_evidence": "identity/remote-light006/getter028-runtime007-result.json and getter028-liveness-handoff029.json; NAS stall-timeline-source029.json",
+      "observed": "Main lastCFA subject1793207549.757, observer1793207550.424 (0.667s apart); later identical subject PNGs and unresponsive Orbit, PINE running. Subject never RSP attached; observer diagnostic static PPU while subject LLVM.",
+      "basis": "CFA/image timing from owner handoff; infrastructure independently read both original boot logs and original configs.",
+      "limits": "No target/provider read, no remote Light result; lack of a subject RSP attach does not rule out every pair-level interaction."
+    },
+    {
+      "case": "presentation235 Position013 vs successful012",
+      "source": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-waypoint-position-013",
+      "owner_evidence": "runtime/orbit-liveness013.json, original RPCS3.log, trace SHA217fcd9b519f3657155fee6b18780aa8e69205900b1f5a41e152b3663371ddc6; baseline closed-waypoint-position-012",
+      "observed": "Title/roster inputs worked, then Venus OK modal unchanged under bounded scripts/Cross/Start. PINE running at1793208177.2434816; lastCFA1793208081.8690503 (95.3744313s) and trace unchanged.",
+      "basis": "Owner timing/response artifacts; infrastructure independently read original013/012 logs and scoped configuration.",
+      "limits": "No stall-time task/resource sample, RSP, experiment request, route/assist or reader call in013; matching config and a prior success do not identify the failing native thread."
+    }
+  ],
+  "established_distinctions": [
+    "PINE/process/render presence is weaker than guest/network/UI progress. Retained heartbeat loss makes a pure focus-only explanation insufficient.",
+    "Same scoped normalLLVM Core/Video/input settings appear in presentation012success/013failure and equipment001failure/002success; no deterministic setting difference found.",
+    "All inspected video renderers are Vulkan. Audio.Renderer is Cubeb on epyc2 and Null on7950; a flat Renderer parser would conflate them.",
+    "GPU platforms differ: epyc2 AMD RADV GFX1201/25.2.8,7950 NVIDIA RTX3060Ti/580.178.4. No common hardware-driver cause established.",
+    "No matched real device-lost/fatal/unknown-SPU-STOP error in exact selected logs; normal exception-export names, VK_EXT_device_fault capability and Show-fatal-hints settings are not fault events.",
+    "Kernel journals since16:00UTC show no filtered GPU-reset/OOM event; current hosts have ample available memory. This is not a historical no-pressure proof.",
+    "Initial compile/cache messages and a brief host-wide CPU spike cannot prove an active stalled compiler. No stalled-process task/guest-stack sample was retained."
+  ],
+  "hypotheses": [
+    {
+      "name": "guest/application thread stalled or blocked in RSX/synchronization/compile",
+      "standing": "consistent with UI plus CFA loss; not localized"
+    },
+    {
+      "name": "shared GPU reset/OOM/resource exhaustion",
+      "standing": "not supported by inspected kernel/current resource evidence; historical transient or unlogged device hang remains possible"
+    },
+    {
+      "name": "input focus/port routing alone",
+      "standing": "weakened by early input success, port0/background enabled and independent CFA loss; exact consumption timestamps remain unobserved"
+    },
+    {
+      "name": "RSP attach alone",
+      "standing": "not necessary across all failures: presentation013had noRSP and identity subject never attached"
+    },
+    {
+      "name": "deterministic invalid fixture/server route",
+      "standing": "weakened by unchanged retry success; case-specific server/pair interactions remain open"
+    }
+  ],
+  "safe_log_comparisons": [
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-waypoint-position-013/RPCS3.log",
+      "exists": true,
+      "sha256": "41bb1a5131e31ab37c0d42de05f9f2957f1553a83dd273067d7f60740d449794",
+      "size_before": 10953147,
+      "size_after": 10953147,
+      "stable_size_mtime": true,
+      "scoped_config": {
+        "Core.PPU Decoder": "Recompiler (LLVM)",
+        "Core.PPU Threads": "2",
+        "Core.Thread Scheduler Mode": "Operating System",
+        "Core.SPU Decoder": "Recompiler (LLVM)",
+        "Core.Preferred SPU Threads": "0",
+        "Core.SPU Block Size": "Safe",
+        "Core.SPU Cache": "true",
+        "Core.Sleep Timers Accuracy": "As Host",
+        "Video.Renderer": "Vulkan",
+        "Video.Frame limit": "Auto",
+        "Video.Write Color Buffers": "true",
+        "Video.Read Color Buffers": "true",
+        "Video.Strict Rendering Mode": "false",
+        "Video.Multithreaded RSX": "false",
+        "Video.Shader Compiler Threads": "0",
+        "Video.Driver Wake-Up Delay": "0",
+        "Video.Vulkan.Adapter": "AMD Radeon Graphics (RADV GFX1201)",
+        "Video.Vulkan.Asynchronous Texture Streaming": "false",
+        "Audio.Renderer": "Cubeb",
+        "Input/Output.Background input enabled": "true",
+        "Miscellaneous.Start games in fullscreen mode": "false"
+      },
+      "alerts": [],
+      "counts": {
+        "compile_events": 95
+      },
+      "compile_first": [
+        "·W 0:00:00.727515 PPU: Block 0x1ea0000 will be compiled on per-instruction basis (size=0x40)",
+        "·W 0:00:00.727522 PPU: Block 0x1ea0044 will be compiled on per-instruction basis (size=0x38)",
+        "·! 0:00:00.727872 PPU: 30 instructions will be compiled on per-instruction basis in total"
+      ],
+      "compile_last": [
+        "·W 0:00:22.269223 {PPU[0x1000000] Thread (main_thread) [libfs: 0x01f31ee4]} sys_fs: sys_fs_stat(path=“/dev_hdd1/km_cache.txt”, sb=*0xd003ecd8)",
+        "·W 0:00:22.269242 {PPU[0x1000000] Thread (main_thread) [libfs: 0x01f31ee4]} sys_fs: 'sys_fs_stat' failed with 0x80010006 : CELL_ENOENT, “/dev_hdd1/km_cache.txt” [1]",
+        "·W 0:02:02.076980 {PPU[0x1000007] Thread (job #0/2) [0x009a6edc]} sys_fs: sys_fs_unlink(path=“/dev_hdd1/km_cache.txt”)",
+        "·W 0:02:02.077051 {PPU[0x1000007] Thread (job #0/2) [0x009a6edc]} sys_fs: 'sys_fs_unlink' failed with 0x80010006 : CELL_ENOENT, “/dev_hdd1/km_cache.txt” [1]",
+        "·W 0:02:02.077307 {PPU[0x1000007] Thread (job #0/2) [libfs: 0x01f31ee4]} sys_fs: sys_fs_stat(path=“/dev_hdd1/km_cache.txt”, sb=*0xd010d318)",
+        "·W 0:02:02.077318 {PPU[0x1000007] Thread (job #0/2) [libfs: 0x01f31ee4]} sys_fs: 'sys_fs_stat' failed with 0x80010006 : CELL_ENOENT, “/dev_hdd1/km_cache.txt” [1]"
+      ],
+      "perf_first": [
+        {
+          "elapsed": "0:00:00.766163",
+          "host_total_cpu_percent": 2.8,
+          "host_ram_MB": 65469
+        },
+        {
+          "elapsed": "0:00:10.766232",
+          "host_total_cpu_percent": 28.4,
+          "host_ram_MB": 63498
+        }
+      ],
+      "perf_last": [
+        {
+          "elapsed": "0:04:09.766467",
+          "host_total_cpu_percent": 17.8,
+          "host_ram_MB": 66120
+        },
+        {
+          "elapsed": "0:04:19.766815",
+          "host_total_cpu_percent": 15.4,
+          "host_ram_MB": 67621
+        },
+        {
+          "elapsed": "0:04:29.766793",
+          "host_total_cpu_percent": 100,
+          "host_ram_MB": 86428
+        },
+        {
+          "elapsed": "0:04:39.766899",
+          "host_total_cpu_percent": 19,
+          "host_ram_MB": 62616
+        },
+        {
+          "elapsed": "0:04:49.766888",
+          "host_total_cpu_percent": 17.6,
+          "host_ram_MB": 62711
+        },
+        {
+          "elapsed": "0:04:59.767038",
+          "host_total_cpu_percent": 19.3,
+          "host_ram_MB": 66412
+        },
+        {
+          "elapsed": "0:05:09.766969",
+          "host_total_cpu_percent": 19,
+          "host_ram_MB": 64333
+        },
+        {
+          "elapsed": "0:05:19.766942",
+          "host_total_cpu_percent": 16.6,
+          "host_ram_MB": 63341
+        }
+      ],
+      "header": [
+        "﻿RPCS3 v0.0.42-1-8c36f4a6-typeless-final6-recovery Alpha | wakening-typeless-final6-recovery"
+      ]
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-waypoint-position-012/RPCS3.log",
+      "exists": true,
+      "sha256": "c88670f02d40329d7ff73e556c92dda80c2b908d353dcda0d0f83403b8e6f4bf",
+      "size_before": 13202409,
+      "size_after": 13202409,
+      "stable_size_mtime": true,
+      "scoped_config": {
+        "Core.PPU Decoder": "Recompiler (LLVM)",
+        "Core.PPU Threads": "2",
+        "Core.Thread Scheduler Mode": "Operating System",
+        "Core.SPU Decoder": "Recompiler (LLVM)",
+        "Core.Preferred SPU Threads": "0",
+        "Core.SPU Block Size": "Safe",
+        "Core.SPU Cache": "true",
+        "Core.Sleep Timers Accuracy": "As Host",
+        "Video.Renderer": "Vulkan",
+        "Video.Frame limit": "Auto",
+        "Video.Write Color Buffers": "true",
+        "Video.Read Color Buffers": "true",
+        "Video.Strict Rendering Mode": "false",
+        "Video.Multithreaded RSX": "false",
+        "Video.Shader Compiler Threads": "0",
+        "Video.Driver Wake-Up Delay": "0",
+        "Video.Vulkan.Adapter": "AMD Radeon Graphics (RADV GFX1201)",
+        "Video.Vulkan.Asynchronous Texture Streaming": "false",
+        "Audio.Renderer": "Cubeb",
+        "Input/Output.Background input enabled": "true",
+        "Miscellaneous.Start games in fullscreen mode": "false"
+      },
+      "alerts": [],
+      "counts": {
+        "compile_events": 95
+      },
+      "compile_first": [
+        "·W 0:00:00.623861 PPU: Block 0x1ea0000 will be compiled on per-instruction basis (size=0x40)",
+        "·W 0:00:00.623869 PPU: Block 0x1ea0044 will be compiled on per-instruction basis (size=0x38)",
+        "·! 0:00:00.624229 PPU: 30 instructions will be compiled on per-instruction basis in total"
+      ],
+      "compile_last": [
+        "·W 0:00:22.508676 {PPU[0x1000000] Thread (main_thread) [libfs: 0x01f31ee4]} sys_fs: sys_fs_stat(path=“/dev_hdd1/km_cache.txt”, sb=*0xd003ecd8)",
+        "·W 0:00:22.508692 {PPU[0x1000000] Thread (main_thread) [libfs: 0x01f31ee4]} sys_fs: 'sys_fs_stat' failed with 0x80010006 : CELL_ENOENT, “/dev_hdd1/km_cache.txt” [1]",
+        "·W 0:02:04.415512 {PPU[0x1000007] Thread (job #0/2) [0x009a6edc]} sys_fs: sys_fs_unlink(path=“/dev_hdd1/km_cache.txt”)",
+        "·W 0:02:04.415563 {PPU[0x1000007] Thread (job #0/2) [0x009a6edc]} sys_fs: 'sys_fs_unlink' failed with 0x80010006 : CELL_ENOENT, “/dev_hdd1/km_cache.txt” [1]",
+        "·W 0:02:04.415654 {PPU[0x1000007] Thread (job #0/2) [libfs: 0x01f31ee4]} sys_fs: sys_fs_stat(path=“/dev_hdd1/km_cache.txt”, sb=*0xd010d318)",
+        "·W 0:02:04.415659 {PPU[0x1000007] Thread (job #0/2) [libfs: 0x01f31ee4]} sys_fs: 'sys_fs_stat' failed with 0x80010006 : CELL_ENOENT, “/dev_hdd1/km_cache.txt” [1]"
+      ],
+      "perf_first": [
+        {
+          "elapsed": "0:00:00.658503",
+          "host_total_cpu_percent": 2.8,
+          "host_ram_MB": 62333
+        },
+        {
+          "elapsed": "0:00:01.161088",
+          "host_total_cpu_percent": 54.4,
+          "host_ram_MB": 62578
+        }
+      ],
+      "perf_last": [
+        {
+          "elapsed": "0:04:45.657453",
+          "host_total_cpu_percent": 28,
+          "host_ram_MB": 66776
+        },
+        {
+          "elapsed": "0:04:47.657669",
+          "host_total_cpu_percent": 26.8,
+          "host_ram_MB": 66840
+        },
+        {
+          "elapsed": "0:04:51.157872",
+          "host_total_cpu_percent": 27.4,
+          "host_ram_MB": 66891
+        },
+        {
+          "elapsed": "0:04:51.657451",
+          "host_total_cpu_percent": 30.5,
+          "host_ram_MB": 66953
+        },
+        {
+          "elapsed": "0:04:54.157416",
+          "host_total_cpu_percent": 32.8,
+          "host_ram_MB": 67075
+        },
+        {
+          "elapsed": "0:04:54.657846",
+          "host_total_cpu_percent": 33,
+          "host_ram_MB": 67131
+        },
+        {
+          "elapsed": "0:04:55.657569",
+          "host_total_cpu_percent": 31.4,
+          "host_ram_MB": 67181
+        },
+        {
+          "elapsed": "0:05:05.657522",
+          "host_total_cpu_percent": 28.2,
+          "host_ram_MB": 66990
+        }
+      ],
+      "header": [
+        "﻿RPCS3 v0.0.42-1-8c36f4a6-typeless-final6-recovery Alpha | wakening-typeless-final6-recovery"
+      ]
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/remote-light006/runtime007/sealed-getter028001/observer/presentation-RPCS3.log",
+      "exists": true,
+      "sha256": "81d127c8f177ad368dcbc511b735efa4351c6c9c4451e618137c6220059c5808",
+      "size_before": 16802059,
+      "size_after": 16802059,
+      "stable_size_mtime": true,
+      "scoped_config": {
+        "Core.PPU Decoder": "Interpreter (static)",
+        "Core.PPU Threads": "2",
+        "Core.Thread Scheduler Mode": "Operating System",
+        "Core.SPU Decoder": "Recompiler (LLVM)",
+        "Core.Preferred SPU Threads": "0",
+        "Core.SPU Block Size": "Safe",
+        "Core.SPU Cache": "true",
+        "Core.Sleep Timers Accuracy": "As Host",
+        "Video.Renderer": "Vulkan",
+        "Video.Frame limit": "Auto",
+        "Video.Write Color Buffers": "true",
+        "Video.Read Color Buffers": "true",
+        "Video.Strict Rendering Mode": "false",
+        "Video.Multithreaded RSX": "false",
+        "Video.Shader Compiler Threads": "0",
+        "Video.Driver Wake-Up Delay": "0",
+        "Video.Vulkan.Adapter": "AMD Radeon Graphics (RADV GFX1201)",
+        "Video.Vulkan.Asynchronous Texture Streaming": "false",
+        "Audio.Renderer": "Cubeb",
+        "Input/Output.Background input enabled": "true",
+        "Miscellaneous.Start games in fullscreen mode": "false"
+      },
+      "alerts": [],
+      "counts": {
+        "compile_events": 95
+      },
+      "compile_first": [
+        "·W 0:00:00.650394 PPU: Block 0x1ea0000 will be compiled on per-instruction basis (size=0x40)",
+        "·W 0:00:00.650401 PPU: Block 0x1ea0044 will be compiled on per-instruction basis (size=0x38)",
+        "·! 0:00:00.650838 PPU: 30 instructions will be compiled on per-instruction basis in total"
+      ],
+      "compile_last": [
+        "·W 0:00:16.987491 {PPU[0x1000000] Thread (main_thread) [libfs: 0x01f31ee4]} sys_fs: sys_fs_stat(path=“/dev_hdd1/km_cache.txt”, sb=*0xd003ecd8)",
+        "·W 0:00:16.987508 {PPU[0x1000000] Thread (main_thread) [libfs: 0x01f31ee4]} sys_fs: 'sys_fs_stat' failed with 0x80010006 : CELL_ENOENT, “/dev_hdd1/km_cache.txt” [1]",
+        "·W 0:03:17.130163 {PPU[0x1000007] Thread (job #0/2) [0x009a6edc]} sys_fs: sys_fs_unlink(path=“/dev_hdd1/km_cache.txt”)",
+        "·W 0:03:17.130235 {PPU[0x1000007] Thread (job #0/2) [0x009a6edc]} sys_fs: 'sys_fs_unlink' failed with 0x80010006 : CELL_ENOENT, “/dev_hdd1/km_cache.txt” [1]",
+        "·W 0:03:17.131023 {PPU[0x1000007] Thread (job #0/2) [libfs: 0x01f31ee4]} sys_fs: sys_fs_stat(path=“/dev_hdd1/km_cache.txt”, sb=*0xd010d318)",
+        "·W 0:03:17.131035 {PPU[0x1000007] Thread (job #0/2) [libfs: 0x01f31ee4]} sys_fs: 'sys_fs_stat' failed with 0x80010006 : CELL_ENOENT, “/dev_hdd1/km_cache.txt” [1]"
+      ],
+      "perf_first": [
+        {
+          "elapsed": "0:00:00.686851",
+          "host_total_cpu_percent": 2.8,
+          "host_ram_MB": 61439
+        },
+        {
+          "elapsed": "0:00:06.686765",
+          "host_total_cpu_percent": 29.4,
+          "host_ram_MB": 61531
+        }
+      ],
+      "perf_last": [
+        {
+          "elapsed": "0:14:03.686947",
+          "host_total_cpu_percent": 27.9,
+          "host_ram_MB": 67497
+        },
+        {
+          "elapsed": "0:14:13.686998",
+          "host_total_cpu_percent": 26.6,
+          "host_ram_MB": 67385
+        },
+        {
+          "elapsed": "0:14:23.687257",
+          "host_total_cpu_percent": 31.5,
+          "host_ram_MB": 66817
+        },
+        {
+          "elapsed": "0:14:33.687100",
+          "host_total_cpu_percent": 99.9,
+          "host_ram_MB": 88724
+        },
+        {
+          "elapsed": "0:14:43.687210",
+          "host_total_cpu_percent": 26.6,
+          "host_ram_MB": 69803
+        },
+        {
+          "elapsed": "0:14:53.687348",
+          "host_total_cpu_percent": 29.8,
+          "host_ram_MB": 68471
+        },
+        {
+          "elapsed": "0:15:03.687274",
+          "host_total_cpu_percent": 27.3,
+          "host_ram_MB": 67367
+        },
+        {
+          "elapsed": "0:15:13.687280",
+          "host_total_cpu_percent": 27.7,
+          "host_ram_MB": 66757
+        }
+      ],
+      "header": [
+        "﻿RPCS3 v0.0.42-1-8c36f4a6-typeless-final6-recovery Alpha | wakening-typeless-final6-recovery"
+      ]
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/remote-light006/runtime007/sealed-getter028001/subject/environment-RPCS3.log",
+      "exists": true,
+      "sha256": "1b7951f06a437a051efe95e2c34510ad5387b3943c66bb68b14882f07ffdf69d",
+      "size_before": 12031340,
+      "size_after": 12031340,
+      "stable_size_mtime": true,
+      "scoped_config": {
+        "Core.PPU Decoder": "Recompiler (LLVM)",
+        "Core.PPU Threads": "2",
+        "Core.Thread Scheduler Mode": "Operating System",
+        "Core.SPU Decoder": "Recompiler (LLVM)",
+        "Core.Preferred SPU Threads": "0",
+        "Core.SPU Block Size": "Safe",
+        "Core.SPU Cache": "true",
+        "Core.Sleep Timers Accuracy": "As Host",
+        "Video.Renderer": "Vulkan",
+        "Video.Frame limit": "Auto",
+        "Video.Write Color Buffers": "true",
+        "Video.Read Color Buffers": "true",
+        "Video.Strict Rendering Mode": "false",
+        "Video.Multithreaded RSX": "false",
+        "Video.Shader Compiler Threads": "0",
+        "Video.Driver Wake-Up Delay": "0",
+        "Video.Vulkan.Adapter": "AMD Radeon Graphics (RADV GFX1201)",
+        "Video.Vulkan.Asynchronous Texture Streaming": "false",
+        "Audio.Renderer": "Cubeb",
+        "Input/Output.Background input enabled": "true",
+        "Miscellaneous.Start games in fullscreen mode": "false"
+      },
+      "alerts": [],
+      "counts": {
+        "compile_events": 95
+      },
+      "compile_first": [
+        "·W 0:00:00.686737 PPU: Block 0x1ea0000 will be compiled on per-instruction basis (size=0x40)",
+        "·W 0:00:00.686745 PPU: Block 0x1ea0044 will be compiled on per-instruction basis (size=0x38)",
+        "·! 0:00:00.687345 PPU: 30 instructions will be compiled on per-instruction basis in total"
+      ],
+      "compile_last": [
+        "·W 0:00:26.182073 {PPU[0x1000000] Thread (main_thread) [libfs: 0x01f31ee4]} sys_fs: sys_fs_stat(path=“/dev_hdd1/km_cache.txt”, sb=*0xd003ecd8)",
+        "·W 0:00:26.182082 {PPU[0x1000000] Thread (main_thread) [libfs: 0x01f31ee4]} sys_fs: 'sys_fs_stat' failed with 0x80010006 : CELL_ENOENT, “/dev_hdd1/km_cache.txt” [1]",
+        "·W 0:02:50.221242 {PPU[0x1000007] Thread (job #0/2) [0x009a6edc]} sys_fs: sys_fs_unlink(path=“/dev_hdd1/km_cache.txt”)",
+        "·W 0:02:50.221296 {PPU[0x1000007] Thread (job #0/2) [0x009a6edc]} sys_fs: 'sys_fs_unlink' failed with 0x80010006 : CELL_ENOENT, “/dev_hdd1/km_cache.txt” [1]",
+        "·W 0:02:50.221431 {PPU[0x1000007] Thread (job #0/2) [libfs: 0x01f31ee4]} sys_fs: sys_fs_stat(path=“/dev_hdd1/km_cache.txt”, sb=*0xd010d318)",
+        "·W 0:02:50.221438 {PPU[0x1000007] Thread (job #0/2) [libfs: 0x01f31ee4]} sys_fs: 'sys_fs_stat' failed with 0x80010006 : CELL_ENOENT, “/dev_hdd1/km_cache.txt” [1]"
+      ],
+      "perf_first": [
+        {
+          "elapsed": "0:00:00.638324",
+          "host_total_cpu_percent": 2.8,
+          "host_ram_MB": 62518
+        },
+        {
+          "elapsed": "0:00:02.138057",
+          "host_total_cpu_percent": 19.1,
+          "host_ram_MB": 62569
+        }
+      ],
+      "perf_last": [
+        {
+          "elapsed": "0:08:26.138514",
+          "host_total_cpu_percent": 29.2,
+          "host_ram_MB": 66729
+        },
+        {
+          "elapsed": "0:08:36.138649",
+          "host_total_cpu_percent": 99.9,
+          "host_ram_MB": 84360
+        },
+        {
+          "elapsed": "0:08:36.638689",
+          "host_total_cpu_percent": 99.9,
+          "host_ram_MB": 88814
+        },
+        {
+          "elapsed": "0:08:37.138809",
+          "host_total_cpu_percent": 100,
+          "host_ram_MB": 89206
+        },
+        {
+          "elapsed": "0:08:47.138462",
+          "host_total_cpu_percent": 26.6,
+          "host_ram_MB": 69802
+        },
+        {
+          "elapsed": "0:08:57.138885",
+          "host_total_cpu_percent": 28.9,
+          "host_ram_MB": 68471
+        },
+        {
+          "elapsed": "0:09:07.138489",
+          "host_total_cpu_percent": 26.7,
+          "host_ram_MB": 67367
+        },
+        {
+          "elapsed": "0:09:17.138869",
+          "host_total_cpu_percent": 27.3,
+          "host_ram_MB": 66757
+        }
+      ],
+      "header": [
+        "﻿RPCS3 v0.0.42-1-8c36f4a6-typeless-final6-recovery Alpha | wakening-typeless-final6-recovery"
+      ]
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-zavala-vendor-event-001/trial-001/RPCS3-live-log-prefix.log",
+      "exists": true,
+      "sha256": "a4d5332062a9e9d39061819d7ba9767944a67581c81187f0274c5d6759941b57",
+      "size_before": 10531150,
+      "size_after": 10531150,
+      "stable_size_mtime": true,
+      "scoped_config": {
+        "Core.PPU Decoder": "Recompiler (LLVM)",
+        "Core.PPU Threads": "2",
+        "Core.Thread Scheduler Mode": "Operating System",
+        "Core.SPU Decoder": "Recompiler (LLVM)",
+        "Core.Preferred SPU Threads": "0",
+        "Core.SPU Block Size": "Safe",
+        "Core.SPU Cache": "true",
+        "Core.Sleep Timers Accuracy": "As Host",
+        "Video.Renderer": "Vulkan",
+        "Video.Frame limit": "Auto",
+        "Video.Write Color Buffers": "true",
+        "Video.Read Color Buffers": "true",
+        "Video.Strict Rendering Mode": "false",
+        "Video.Multithreaded RSX": "false",
+        "Video.Shader Compiler Threads": "0",
+        "Video.Driver Wake-Up Delay": "0",
+        "Video.Vulkan.Adapter": "NVIDIA GeForce RTX 3060 Ti",
+        "Video.Vulkan.Asynchronous Texture Streaming": "false",
+        "Audio.Renderer": "Null",
+        "Input/Output.Background input enabled": "true",
+        "Miscellaneous.Start games in fullscreen mode": "false"
+      },
+      "alerts": [],
+      "counts": {
+        "compile_events": 95
+      },
+      "compile_first": [
+        "·W 0:00:01.156252 PPU: Block 0x1ea0000 will be compiled on per-instruction basis (size=0x40)",
+        "·W 0:00:01.156256 PPU: Block 0x1ea0044 will be compiled on per-instruction basis (size=0x38)",
+        "·! 0:00:01.156428 PPU: 30 instructions will be compiled on per-instruction basis in total"
+      ],
+      "compile_last": [
+        "·W 0:00:27.564718 {PPU[0x1000000] Thread (main_thread) [libfs: 0x01f31ee4]} sys_fs: sys_fs_stat(path=“/dev_hdd1/km_cache.txt”, sb=*0xd003ecd8)",
+        "·W 0:00:27.564724 {PPU[0x1000000] Thread (main_thread) [libfs: 0x01f31ee4]} sys_fs: 'sys_fs_stat' failed with 0x80010006 : CELL_ENOENT, “/dev_hdd1/km_cache.txt” [1]",
+        "·W 0:02:11.899765 {PPU[0x1000007] Thread (job #0/2) [0x009a6edc]} sys_fs: sys_fs_unlink(path=“/dev_hdd1/km_cache.txt”)",
+        "·W 0:02:11.899785 {PPU[0x1000007] Thread (job #0/2) [0x009a6edc]} sys_fs: 'sys_fs_unlink' failed with 0x80010006 : CELL_ENOENT, “/dev_hdd1/km_cache.txt” [1]",
+        "·W 0:02:11.899835 {PPU[0x1000007] Thread (job #0/2) [libfs: 0x01f31ee4]} sys_fs: sys_fs_stat(path=“/dev_hdd1/km_cache.txt”, sb=*0xd010d318)",
+        "·W 0:02:11.899838 {PPU[0x1000007] Thread (job #0/2) [libfs: 0x01f31ee4]} sys_fs: 'sys_fs_stat' failed with 0x80010006 : CELL_ENOENT, “/dev_hdd1/km_cache.txt” [1]"
+      ],
+      "perf_first": [
+        {
+          "elapsed": "0:00:00.630721",
+          "host_total_cpu_percent": 7,
+          "host_ram_MB": 12440
+        },
+        {
+          "elapsed": "0:00:01.130619",
+          "host_total_cpu_percent": 3.7,
+          "host_ram_MB": 12844
+        }
+      ],
+      "perf_last": [
+        {
+          "elapsed": "0:09:45.630263",
+          "host_total_cpu_percent": 23.6,
+          "host_ram_MB": 16198
+        },
+        {
+          "elapsed": "0:09:55.630219",
+          "host_total_cpu_percent": 23.7,
+          "host_ram_MB": 16183
+        },
+        {
+          "elapsed": "0:10:05.630226",
+          "host_total_cpu_percent": 23.3,
+          "host_ram_MB": 16180
+        },
+        {
+          "elapsed": "0:10:15.630224",
+          "host_total_cpu_percent": 22.7,
+          "host_ram_MB": 16201
+        },
+        {
+          "elapsed": "0:10:25.630225",
+          "host_total_cpu_percent": 23.4,
+          "host_ram_MB": 16255
+        },
+        {
+          "elapsed": "0:10:35.630207",
+          "host_total_cpu_percent": 22.7,
+          "host_ram_MB": 16228
+        },
+        {
+          "elapsed": "0:10:45.630203",
+          "host_total_cpu_percent": 23,
+          "host_ram_MB": 16234
+        },
+        {
+          "elapsed": "0:10:55.630197",
+          "host_total_cpu_percent": 23.8,
+          "host_ram_MB": 16237
+        }
+      ],
+      "header": [
+        "﻿RPCS3 v0.0.42-1-8c36f4a6-typeless-final6-recovery Alpha | wakening-typeless-final6-recovery"
+      ]
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/client/rpcs3/RPCS3.log",
+      "exists": true,
+      "sha256": "827e21d0384bf6f6ca482da2354ec1d6e4e094a415f6a1d118942e147e4862ea",
+      "size_before": 29167120,
+      "size_after": 29168268,
+      "stable_size_mtime": false,
+      "scoped_config": {
+        "Core.PPU Decoder": "Recompiler (LLVM)",
+        "Core.PPU Threads": "2",
+        "Core.Thread Scheduler Mode": "Operating System",
+        "Core.SPU Decoder": "Recompiler (LLVM)",
+        "Core.Preferred SPU Threads": "0",
+        "Core.SPU Block Size": "Safe",
+        "Core.SPU Cache": "true",
+        "Core.Sleep Timers Accuracy": "As Host",
+        "Video.Renderer": "Vulkan",
+        "Video.Frame limit": "Auto",
+        "Video.Write Color Buffers": "true",
+        "Video.Read Color Buffers": "true",
+        "Video.Strict Rendering Mode": "false",
+        "Video.Multithreaded RSX": "false",
+        "Video.Shader Compiler Threads": "0",
+        "Video.Driver Wake-Up Delay": "0",
+        "Video.Vulkan.Adapter": "NVIDIA GeForce RTX 3060 Ti",
+        "Video.Vulkan.Asynchronous Texture Streaming": "false",
+        "Audio.Renderer": "Null",
+        "Input/Output.Background input enabled": "true",
+        "Miscellaneous.Start games in fullscreen mode": "false"
+      },
+      "alerts": [],
+      "counts": {
+        "compile_events": 122
+      },
+      "compile_first": [
+        "·W 0:00:01.157501 PPU: Block 0x1ea0000 will be compiled on per-instruction basis (size=0x40)",
+        "·W 0:00:01.157505 PPU: Block 0x1ea0044 will be compiled on per-instruction basis (size=0x38)",
+        "·! 0:00:01.157663 PPU: 30 instructions will be compiled on per-instruction basis in total"
+      ],
+      "compile_last": [
+        "·S 0:06:41.022488 {SPUW.21} SPU: New SPU block compiled successfully (size=11)",
+        "·S 0:06:41.022968 {SPUW.20} SPU: New SPU block compiled successfully (size=22)",
+        "·S 0:06:41.026011 {SPUW.2} SPU: New SPU block compiled successfully (size=48)",
+        "·S 0:06:41.028287 {SPUW.23} SPU: New SPU block compiled successfully (size=56)",
+        "·S 0:20:56.148600 {SPUW.3} SPU: New SPU block compiled successfully (size=4)",
+        "·S 0:20:56.163364 {SPUW.4} SPU: New SPU block compiled successfully (size=182)"
+      ],
+      "perf_first": [
+        {
+          "elapsed": "0:00:00.626178",
+          "host_total_cpu_percent": 7.1,
+          "host_ram_MB": 12308
+        },
+        {
+          "elapsed": "0:00:01.126169",
+          "host_total_cpu_percent": 3.6,
+          "host_ram_MB": 12623
+        }
+      ],
+      "perf_last": [
+        {
+          "elapsed": "0:26:53.125038",
+          "host_total_cpu_percent": 23.2,
+          "host_ram_MB": 17311
+        },
+        {
+          "elapsed": "0:27:03.125017",
+          "host_total_cpu_percent": 27.2,
+          "host_ram_MB": 17332
+        },
+        {
+          "elapsed": "0:27:13.124993",
+          "host_total_cpu_percent": 23.9,
+          "host_ram_MB": 17291
+        },
+        {
+          "elapsed": "0:27:23.124988",
+          "host_total_cpu_percent": 23.9,
+          "host_ram_MB": 17303
+        },
+        {
+          "elapsed": "0:27:33.125028",
+          "host_total_cpu_percent": 23.7,
+          "host_ram_MB": 17295
+        },
+        {
+          "elapsed": "0:27:43.124953",
+          "host_total_cpu_percent": 23.5,
+          "host_ram_MB": 17310
+        },
+        {
+          "elapsed": "0:27:53.124969",
+          "host_total_cpu_percent": 23.7,
+          "host_ram_MB": 17302
+        },
+        {
+          "elapsed": "0:28:03.124986",
+          "host_total_cpu_percent": 23.9,
+          "host_ram_MB": 17323
+        }
+      ],
+      "header": [
+        "﻿RPCS3 v0.0.42-1-8c36f4a6-typeless-final6-recovery Alpha | wakening-typeless-final6-recovery"
+      ]
+    }
+  ],
+  "host_observations": {
+    "epyc2": {
+      "utc_ns": "1793208388753385038",
+      "cpu_count": 64,
+      "load": [
+        4.0986328125,
+        16.01953125,
+        19.677734375
+      ],
+      "memory": {
+        "MemTotal": "528004672 kB",
+        "MemAvailable": "466916400 kB",
+        "SwapTotal": "8388604 kB",
+        "SwapFree": "8137072 kB",
+        "Dirty": "6556 kB",
+        "Writeback": "0 kB"
+      },
+      "pressure": {
+        "cpu": "some avg10=0.01 avg60=0.29 avg300=1.27 total=23023534883\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+        "memory": "some avg10=0.02 avg60=0.05 avg300=0.01 total=1991122646\nfull avg10=0.02 avg60=0.05 avg300=0.01 total=1987794580",
+        "io": "some avg10=0.37 avg60=0.40 avg300=0.30 total=6117194475\nfull avg10=0.37 avg60=0.39 avg300=0.29 total=5990605244"
+      },
+      "kernel_log_access": {
+        "exit": 0,
+        "stderr": "",
+        "total_lines_read": 103,
+        "filtered_events": []
+      },
+      "current_docker_stats": [
+        {
+          "BlockIO": "112MB / 579MB",
+          "CPUPerc": "0.00%",
+          "Container": "1df71d744673",
+          "ID": "1df71d744673",
+          "MemPerc": "0.01%",
+          "MemUsage": "35.76MiB / 503.5GiB",
+          "Name": "d1-visual-semantics-shared-tower-20261026-presentation-client",
+          "NetIO": "49.8MB / 47.2MB",
+          "PIDs": "15"
+        },
+        {
+          "BlockIO": "326MB / 751MB",
+          "CPUPerc": "0.00%",
+          "Container": "934dcad50da7",
+          "ID": "934dcad50da7",
+          "MemPerc": "0.01%",
+          "MemUsage": "33.95MiB / 503.5GiB",
+          "Name": "d1-visual-semantics-shared-tower-20261026-environment-client",
+          "NetIO": "47.8MB / 49.3MB",
+          "PIDs": "15"
+        },
+        {
+          "BlockIO": "382MB / 1.38GB",
+          "CPUPerc": "0.00%",
+          "Container": "6215a802820e",
+          "ID": "6215a802820e",
+          "MemPerc": "0.21%",
+          "MemUsage": "50.55MiB / 24GiB",
+          "Name": "d1-visual-semantics-presentation-20261026-client",
+          "NetIO": "9.46MB / 7.16MB",
+          "PIDs": "3"
+        },
+        {
+          "BlockIO": "1.43GB / 2.36GB",
+          "CPUPerc": "0.00%",
+          "Container": "7893bf59761f",
+          "ID": "7893bf59761f",
+          "MemPerc": "0.40%",
+          "MemUsage": "98.83MiB / 24GiB",
+          "Name": "d1-visual-semantics-environment-20261026-client",
+          "NetIO": "125MB / 7.31MB",
+          "PIDs": "5"
+        }
+      ],
+      "selected_containers": [
+        {
+          "name": "d1-visual-semantics-presentation-20261026-waypointposition013-server",
+          "state": {
+            "Status": "exited",
+            "Running": false,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 0,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-10-28T17:18:16.694301659Z",
+            "FinishedAt": "2026-10-28T17:23:42.381259896Z"
+          },
+          "limits": {
+            "Memory": 0,
+            "MemorySwap": 0,
+            "NanoCpus": 0,
+            "CpuQuota": 0,
+            "CpuPeriod": 0,
+            "CpusetCpus": "",
+            "ShmSize": 67108864,
+            "PidsLimit": null
+          }
+        },
+        {
+          "name": "d1-visual-semantics-shared-tower-20261026-presentation-client",
+          "state": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 1092788,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-10-27T04:31:11.081081291Z",
+            "FinishedAt": "0001-01-01T00:00:00Z"
+          },
+          "limits": {
+            "Memory": 0,
+            "MemorySwap": 0,
+            "NanoCpus": 0,
+            "CpuQuota": 0,
+            "CpuPeriod": 0,
+            "CpusetCpus": "",
+            "ShmSize": 2147483648,
+            "PidsLimit": null
+          }
+        },
+        {
+          "name": "d1-visual-semantics-shared-tower-20261026-environment-client",
+          "state": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 1090252,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-10-27T04:29:33.845790872Z",
+            "FinishedAt": "0001-01-01T00:00:00Z"
+          },
+          "limits": {
+            "Memory": 0,
+            "MemorySwap": 0,
+            "NanoCpus": 0,
+            "CpuQuota": 0,
+            "CpuPeriod": 0,
+            "CpusetCpus": "",
+            "ShmSize": 2147483648,
+            "PidsLimit": null
+          }
+        },
+        {
+          "name": "d1-visual-semantics-presentation-20261026-client",
+          "state": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 1267908,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-10-27T06:58:11.608561285Z",
+            "FinishedAt": "2026-10-27T04:07:05.695749284Z"
+          },
+          "limits": {
+            "Memory": 25769803776,
+            "MemorySwap": 51539607552,
+            "NanoCpus": 0,
+            "CpuQuota": 0,
+            "CpuPeriod": 0,
+            "CpusetCpus": "",
+            "ShmSize": 2147483648,
+            "PidsLimit": null
+          }
+        },
+        {
+          "name": "d1-visual-semantics-environment-20261026-client",
+          "state": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 681659,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-10-27T00:20:47.332196099Z",
+            "FinishedAt": "2026-10-27T00:00:01.39400978Z"
+          },
+          "limits": {
+            "Memory": 25769803776,
+            "MemorySwap": 51539607552,
+            "NanoCpus": 0,
+            "CpuQuota": 0,
+            "CpuPeriod": 0,
+            "CpusetCpus": "",
+            "ShmSize": 2147483648,
+            "PidsLimit": null
+          }
+        }
+      ],
+      "current_running_native_processes": [],
+      "zombie_native_processes": 22,
+      "limit": "Post-closure/current observations; no stalled-process task sample exists. Docker display container running does not prove native process running. PERF log CPU/RAM values are host aggregates."
+    },
+    "a7950x": {
+      "utc_ns": "1793208387009588294",
+      "cpu_count": 32,
+      "load": [
+        7.9580078125,
+        7.86669921875,
+        7.04443359375
+      ],
+      "memory": {
+        "MemTotal": "64943920 kB",
+        "MemAvailable": "46632184 kB",
+        "SwapTotal": "0 kB",
+        "SwapFree": "0 kB",
+        "Dirty": "5956 kB",
+        "Writeback": "0 kB"
+      },
+      "pressure": {
+        "cpu": "some avg10=0.00 avg60=0.00 avg300=0.00 total=2153439302\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+        "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=903252\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=896871",
+        "io": "some avg10=0.00 avg60=0.00 avg300=0.00 total=616159284\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=594036413"
+      },
+      "kernel_log_access": {
+        "exit": 0,
+        "stderr": "",
+        "total_lines_read": 330,
+        "filtered_events": []
+      },
+      "current_docker_stats": [
+        {
+          "BlockIO": "27.8MB / 352MB",
+          "CPUPerc": "757.10%",
+          "Container": "6bbded1d40cc",
+          "ID": "6bbded1d40cc",
+          "MemPerc": "26.71%",
+          "MemUsage": "3.739GiB / 14GiB",
+          "Name": "d1-visual-semantics-equipment-20261026-client",
+          "NetIO": "289kB / 346kB",
+          "PIDs": "128"
+        },
+        {
+          "BlockIO": "32.8kB / 23.5MB",
+          "CPUPerc": "0.55%",
+          "Container": "ecd290335ec9",
+          "ID": "ecd290335ec9",
+          "MemPerc": "2.80%",
+          "MemUsage": "85.98MiB / 3GiB",
+          "Name": "d1-visual-semantics-equipment-20261026-server",
+          "NetIO": "328kB / 258kB",
+          "PIDs": "29"
+        }
+      ],
+      "selected_containers": [
+        {
+          "name": "d1-visual-semantics-equipment-20261026-client",
+          "state": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 628200,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-10-28T17:01:17.81227215Z",
+            "FinishedAt": "2026-10-28T17:00:42.710137134Z"
+          },
+          "limits": {
+            "Memory": 15032385536,
+            "MemorySwap": 30064771072,
+            "NanoCpus": 0,
+            "CpuQuota": 0,
+            "CpuPeriod": 0,
+            "CpusetCpus": "",
+            "ShmSize": 2147483648,
+            "PidsLimit": null
+          }
+        },
+        {
+          "name": "d1-visual-semantics-equipment-20261026-server",
+          "state": {
+            "Status": "running",
+            "Running": true,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 628064,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-10-28T17:01:17.700396255Z",
+            "FinishedAt": "2026-10-28T17:00:41.847104411Z"
+          },
+          "limits": {
+            "Memory": 3221225472,
+            "MemorySwap": 6442450944,
+            "NanoCpus": 0,
+            "CpuQuota": 0,
+            "CpuPeriod": 0,
+            "CpusetCpus": "",
+            "ShmSize": 2147483648,
+            "PidsLimit": null
+          }
+        }
+      ],
+      "current_running_native_processes": [
+        "628165  628064 Sl    0.6  0.3   28    1506 d1-v2-server",
+        "628534  628200 SLsl  700  9.3  113    1505 rpcs3"
+      ],
+      "zombie_native_processes": 68,
+      "limit": "Post-closure/current observations; no stalled-process task sample exists. Docker display container running does not prove native process running. PERF log CPU/RAM values are host aggregates."
+    }
+  },
+  "next_trial": {
+    "root_authorized": true,
+    "owner": "presentation",
+    "case": "solo014/own235",
+    "binary": "b1909b775cccfffa6d36aa193001a905b2072e94f1caafb08e54051046a8d49c",
+    "source_profile": "unchanged012success/013failure",
+    "no_RSP": true,
+    "no_experiment_requests_through": "responsive roster/Orbit readiness",
+    "monitor": {
+      "host_pid": 239808,
+      "native_pid": 197066,
+      "start_ticks": "1087427281",
+      "script": "epyc2:/tmp/d1-native-liveness-position014-001.py",
+      "script_sha256": "0508b0d17e4a8d15c110b7722b638306e903bc95dddaa54837f2740c0d7c7db2",
+      "output": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/native-liveness-position014-001",
+      "trigger": "First CFA gap after3observed intervals at max5s/3xmedian, or owner trigger-nonresponse; two /proc task samples1s apart, then kernel/docker stats before more buttons/teardown.",
+      "stop": "Namespaced stop-monitor ends watcher only; no client/server signals."
+    },
+    "discriminate": "Compare first failed thread CPUticks/wchan with responsive baseline; distinguish spinning guest tasks, sleeping/futex/RSX waits, compile work and host pressure without RSP timing changes.",
+    "if_healthy": "Continuous input and heartbeat qualification through Moon permits already-staged Position013 in same lifetime per root; no forced extra boot and no fix claim."
+  },
+  "source_status_changes": 0,
+  "visual_results_added": 0
+}

@@ -1,0 +1,95 @@
+{
+  "case_id": "P01.waypoint.kind9-0-9.restoration.navmode.005",
+  "status": "verified-causal",
+  "semantic_ids": [
+    "ObjectiveWaypoint.Kind=0",
+    "ObjectiveWaypoint.Kind=9"
+  ],
+  "field_ast_id": "sym_595c94a0d4924022b4be8ed8",
+  "scope": "First waypoint only in the existing Restoration opening F32/NavMode target/map context. Kind0 suppresses the white in-world diamond; Kind9 displays it. No general style/type meaning inferred for other codes.",
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "private_server_sha256": "99d9f49d779f0de08a33ce9f6cff777da6724fec8e49b297ca17a35d250fb15f",
+  "custom_rpcs3_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "actual_wire": "P01-marker-actual-native-deltas-005.json",
+  "receipts": "P01-marker-receipts-005.jsonl",
+  "evidence": [
+    "presentation/P01-marker-result-005.json",
+    "presentation/P01-marker-actual-native-deltas-005.json",
+    "presentation/P01-marker-receipts-005.jsonl",
+    "presentation/P01-marker-manifest-005.json"
+  ],
+  "native_field": "80802a1b +40 waypoints, first8080293c Kind +0;5-bit biased raw10\u21921\u219210",
+  "native_other_fields_equal": true,
+  "baseline_wire": {
+    "frame": 6794,
+    "time": 1793066944.648841,
+    "conn_index": 6,
+    "record": {
+      "key": "1200a031",
+      "variant": 32,
+      "index": 1,
+      "bits": 2481,
+      "sha256": "53c726f2b8508021afb63984dd9e626b7a7ee0d94535745d69df3958d2c6b9a6",
+      "payload_hex": "7005460472771403fffc0000003e153e9cb621179cba086348e89005018ad802a09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc000"
+    }
+  },
+  "actual_s05": [
+    {
+      "case_id": "P01-marker-kind-B0-005",
+      "frame": 7944,
+      "frame_ts": 1793067389.5622685,
+      "conn_index": 6,
+      "context": 202,
+      "sequence": 4842,
+      "epoch": 0,
+      "native_differences_from_baseline": [
+        {
+          "path": "$[8].value[0][0].value[0].value",
+          "before": 10,
+          "after": 1
+        }
+      ]
+    },
+    {
+      "case_id": "P01-marker-kind-A9restore-005",
+      "frame": 7957,
+      "frame_ts": 1793067394.3115458,
+      "conn_index": 6,
+      "context": 204,
+      "sequence": 4890,
+      "epoch": 0,
+      "native_differences_from_baseline": []
+    }
+  ],
+  "screenshots": [
+    {
+      "case_id": "P01-marker-kind-A9-005",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P01-marker-kind-A9-005.png",
+      "sha256": "959f052a6cc38683b5deda1794bf695a50c589ddd247f6d8cc7c04b4923252c7",
+      "file_completion_unix": 1793067389.2006435
+    },
+    {
+      "case_id": "P01-marker-kind-B0-005",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P01-marker-kind-B0-005.png",
+      "sha256": "c9b3dfe58cb0133c791d8c64b4e61f6bce16e3be22db5c8e7bcf398649b5b724",
+      "file_completion_unix": 1793067393.8726137
+    },
+    {
+      "case_id": "P01-marker-kind-A9restore-005",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P01-marker-kind-A9restore-005.png",
+      "sha256": "7eea99cb3af30073994b5bf3c78f2b3c3dfd8b8057d176d16d2fad568338193a",
+      "file_completion_unix": 1793067398.664583
+    }
+  ],
+  "visible": "A9 in-world white diamond appears below Ghost body; B0 diamond absent; A9restore returns diamond. Ghost and objective heading/description persist across all three.",
+  "controls": "Same primary activity-f3afd544/current56/epoch0/occurrence1/generation1, target1200a031:44:42,map7,position[-83.91325,-651.8061,8.775662],source null and fixed view. No controller movement within the atomic A/B/A.",
+  "measured_movement": "P01-measured-movement-005.jsonl: actual0.141619m lateral movement and return before re-establishing this baseline. It does not establish an idle threshold/prevention.",
+  "assist": "Bounded player damage-fraction refresh active throughout block; no enemy/progress writes or death test.",
+  "limits": [
+    "Other raw Kind values and the source claim for authored area Kind3 remain unverified.",
+    "Periodic unrelated geometry/bloom artifacts; full original screenshots retained under unique filenames and hashes.",
+    "S05 includes ordinary sparse scoreboard clock co-publication; only one objective authority member differs.",
+    "Native inactivity later retired the lifetime. Clearer movement checkpoint006 refused before input on nonplayable camera. No post-retirement publication was accepted."
+  ]
+}

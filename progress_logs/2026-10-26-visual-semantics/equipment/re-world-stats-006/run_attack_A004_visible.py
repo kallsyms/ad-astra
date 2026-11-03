@@ -1,0 +1,226 @@
+"""Bounded foreground-view gate and at most one ordinary A pulse; never B."""
+
+import argparse
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import subprocess
+import time
+
+
+ROOT = Path("/home/nickgregory/d1-visual-semantics-20261026/equipment")
+CASE = ROOT / "evidence/cases/eq-world-attack-native-001/lair-baseline-004"
+PHASE = CASE / "phase-A"
+NATIVE = "/run/evidence/cases/eq-world-attack-native-001/lair-baseline-004"
+CLIENT = "d1-visual-semantics-equipment-20261026-client"
+EXEC = ["docker", "exec", "-e", "DISPLAY=:99", "-e", "PYTHONPATH=/run/tools",
+        "-e", "XDG_CONFIG_HOME=/run/client", "-e",
+        "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log", CLIENT]
+CONTROL = NATIVE + "/source/attack_route_control_v2.py"
+
+
+def require_A_source(row, guardian):
+    world = row["world_source"]
+    vectors = (world["world_primary_stats"], world["assembled_primary_stats"])
+    if (row["player_owner"] != guardian or row["item_runtime_key"] != "60000019d4484597"
+            or row["weapon_snapshot"]["active_slot"] != 0
+            or not world["world_and_assembled_vectors_equal"]
+            or any([p for p in vector if p["index"] == 11] != [dict(index=11, value=5)]
+                   for vector in vectors)
+            or any(value != 1.0 for value in (
+                world["materialized_attack_rating"], row["item_rating"], row["provider_rating"]))
+            or (row["provider_output_words"][8] >> 8) & 255 != 1):
+        raise RuntimeError("exact active Marshal A source, guardian, or rating differs")
+    primary = row["weapon_snapshot"]["weapons"][0]
+    if primary["loaded"] < 1 or primary["definition"] != "80a6a09d":
+        raise RuntimeError("no qualified ordinary Primary round")
+    return primary
+
+
+def require_nonlethal_hit(before, after, ammo_before, ammo_after):
+    old, new = before["targets"]["28"], after["targets"]["28"]
+    if (old["owner"] != new["owner"]
+            or old["fixed_actor_handle"] != new["fixed_actor_handle"]
+            or old["received_generation"] != new["received_generation"]
+            or before["selected_provider"]["effective_target_rating"] !=
+            after["selected_provider"]["effective_target_rating"]):
+        raise RuntimeError("target identity, generation or rating changed")
+    for index in (0, 2):
+        if old["body"]["fractions"][index] != 1 or not 0 < new["body"]["fractions"][index] < 1:
+            raise RuntimeError("selected target has no qualified nonlethal Body decrease")
+    if (ammo_before["loaded"] - ammo_after["loaded"] != 1
+            or ammo_before["reserve"] != ammo_after["reserve"]
+            or ammo_before["weapon_owner"] != ammo_after["weapon_owner"]
+            or ammo_before["state_handle"] != ammo_after["state_handle"]):
+        raise RuntimeError("the single ordinary round is not independently qualified")
+
+
+def require_visual_clear(gate, digest, target, deadline, now):
+    if now >= deadline or gate != dict(image_sha256=digest, target_owner=target,
+                                      visible_unobstructed_foreground=True):
+        raise RuntimeError("visual gate is expired or does not bind this exact original/owner")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pid", required=True, type=int)
+    parser.add_argument("--guardian", required=True, type=int)
+    parser.add_argument("--session", required=True)
+    args = parser.parse_args()
+    if os.geteuid() != 0:
+        raise RuntimeError("run the entire host batch and redirects via the qualified sudo-n shell")
+    output = PHASE / "calibration"
+    output.mkdir(exist_ok=False)
+    guest = NATIVE + "/phase-A/calibration"
+    result = dict(status="started", pid=args.pid, guardian=args.guardian,
+                  session=args.session, started=time.time(), shot_pulses_submitted=0,
+                  B_ran=False, qualified_nonlethal_single_round=False)
+    video = None
+    video_log = None
+
+    def run(command, label, timeout=20):
+        print(label, flush=True)
+        with (output / (label + ".log")).open("x") as stream:
+            environment = dict(os.environ, PYTHONPATH=str(ROOT.parent / "shared/tools"))
+            completed = subprocess.run(command, stdout=stream, stderr=subprocess.STDOUT,
+                                       timeout=timeout, env=environment)
+        if completed.returncode:
+            raise RuntimeError(label + " refused; no mutation retry")
+
+    def source(label):
+        run(EXEC + ["python3", NATIVE + "/source/read_owned_weapon_provider.py",
+                    "--pid", str(args.pid), "--output", guest + "/" + label + ".json"], label)
+        return json.loads((output / (label + ".json")).read_text())
+
+    try:
+        before = source("owned-before")
+        ammo_before = require_A_source(before, args.guardian)
+        run(EXEC + ["python3", NATIVE + "/source/read_attack_scaling_source.py",
+                    "--pid", str(args.pid), "--output", guest + "/scaling-before.json"],
+            "scaling-before")
+        overrides = json.loads((output / "scaling-before.json").read_text())["runtime_overrides"]["overrides"]
+        if any(overrides[key]["effective_value"] != expected for key, expected in (
+                ("f958f59e", 0.0), ("015902f0", 0.0), ("0dfed454", -10.0))):
+            raise RuntimeError("current scaling overrides differ from the held baseline")
+        run(["python3", str(CASE / "source/guard_original_attack_A.py"),
+             "--phase", str(PHASE)], "original-A-guard")
+        for action in ("capture", "prepare_encounter"):
+            run(["python3", str(CASE / "source/submit_attack_shanks_request.py"),
+                 action, "--session-id", args.session], "target-" + action, timeout=28)
+        result["prepared_at"] = time.time()
+        video_log = (output / "video.log").open("x")
+        video = subprocess.Popen(EXEC + ["ffmpeg", "-nostdin", "-n", "-f", "x11grab",
+            "-framerate", "15", "-video_size", "1280x720", "-i", ":99", "-t", "40",
+            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-pix_fmt",
+            "yuv420p", guest + "/ordinary-A.mp4"], stdout=video_log, stderr=subprocess.STDOUT)
+        time.sleep(3)
+        selected_command = EXEC + ["python3", NATIVE + "/source/read_attack_shank28_v2.py",
+                                   "--pid", str(args.pid), "--guardian", str(args.guardian)]
+        run(selected_command + ["--require-full-body", "--output", guest + "/target-before.json"],
+            "target-before")
+        selected = json.loads((output / "target-before.json").read_text())
+        target = selected["targets"]["28"]["owner"]
+        result["target_owner"] = target
+        # The known source point is initially behind the doorway at about44m.
+        # Wait for this same uninjured owner to approach the accepted foreground
+        # geometry. Neither allocation nor numerical distance proves visibility.
+        for index in range(16):
+            if 12 <= selected["selected_geometry"]["distance_m"] <= 18:
+                break
+            time.sleep(1)
+            label = f"target-approach-{index:02d}"
+            run(selected_command + ["--require-full-body", "--expected-owner", str(target),
+                "--output", guest + "/" + label + ".json"], label)
+            selected = json.loads((output / (label + ".json")).read_text())
+        else:
+            raise RuntimeError("same target did not enter bounded foreground geometry; no shot")
+        immediate = source("owned-immediate")
+        ammo_before = require_A_source(immediate, args.guardian)
+        run(EXEC + ["python3", NATIVE + "/source/aim_attack_shank28.py", "--pid", str(args.pid),
+                    "--guardian", str(args.guardian), "--target", str(target),
+                    "--baseline", guest + "/target-before.json", "--output", guest + "/aim.json"],
+            "aim-only")
+        run(EXEC + ["python3", CONTROL, "screenshot", "--full-screen",
+                    guest + "/pre-shot-view.png"], "pre-shot-view")
+        view = output / "pre-shot-view.png"
+        digest = hashlib.sha256(view.read_bytes()).hexdigest()
+        ready = dict(status="awaiting_original_visible_unobstructed_target_review",
+                     image=str(view), image_sha256=digest, target_owner=target,
+                     geometry=selected["selected_geometry"], ready_at=time.time())
+        ready["deadline"] = ready["ready_at"] + 8
+        with (output / "view-ready.json").open("x") as stream:
+            json.dump(ready, stream, indent=2)
+            stream.write("\n")
+        print(json.dumps(ready), flush=True)
+        gate_path = output / "visual-clear.json"
+        while not gate_path.exists() and time.time() < ready["deadline"]:
+            time.sleep(0.05)
+        if not gate_path.exists() or time.time() >= ready["deadline"]:
+            raise RuntimeError("no timely original visible-target qualification; no shot")
+        gate = json.loads(gate_path.read_text())
+        require_visual_clear(gate, digest, target, ready["deadline"], time.time())
+        run(selected_command + ["--require-full-body", "--expected-owner", str(target),
+            "--output", guest + "/target-final-before.json"], "target-final-before")
+        final_before = json.loads((output / "target-final-before.json").read_text())
+        if (not 10 <= final_before["selected_geometry"]["distance_m"] <= 18
+                or math.dist(final_before["selected_geometry"]["target_position"],
+                             selected["selected_geometry"]["target_position"]) > 2):
+            raise RuntimeError("target moved outside the reviewed foreground geometry")
+        if time.time() - result["prepared_at"] > 30 or video.poll() is not None:
+            raise RuntimeError("bounded calibration window or original video failed before firing")
+        run(EXEC + ["python3", NATIVE + "/source/aim_attack_shank28.py", "--pid", str(args.pid),
+                    "--guardian", str(args.guardian), "--target", str(target),
+                    "--baseline", guest + "/target-final-before.json",
+                    "--output", guest + "/aim-final.json"], "aim-final")
+        # Exactly one ordinary controller pulse. Its result must be verified
+        # by native ammo and target Body; there is no automatic second shot.
+        result["shot_pulses_submitted"] = 1
+        result["shot_submitted_at"] = time.time()
+        run(EXEC + ["python3", CONTROL, "pad", "press", "r1", "--duration", "0.04"], "ordinary-R1")
+        delayed = []
+        for index, delay in enumerate((0.4, 1.0, 1.5)):
+            time.sleep(delay)
+            run(EXEC + ["python3", CONTROL, "screenshot", "--full-screen",
+                        guest + f"/after-{index}.png"], f"after-{index}")
+            label = f"target-after-{index}"
+            run(selected_command + ["--expected-owner", str(target), "--output",
+                guest + "/" + label + ".json"], label)
+            delayed.append(json.loads((output / (label + ".json")).read_text()))
+        after = source("owned-after")
+        ammo_after = require_A_source(after, args.guardian)
+        failures = []
+        for observed in delayed:
+            try:
+                require_nonlethal_hit(final_before, observed, ammo_before, ammo_after)
+                break
+            except RuntimeError as error:
+                failures.append(str(error))
+        else:
+            raise RuntimeError("all delayed same-owner hit reads refused: " + "; ".join(failures))
+        result["status"] = "native_single_round_and_nonlethal_body_observed_needs_original_visual_review"
+        result["native_nonlethal_single_round_observed"] = True
+        result["limit"] = "This is not the B activation receipt. Readable original hit evidence must be reviewed separately."
+    except Exception as error:
+        result.update(status="refused_no_retry_no_B", error=str(error))
+        raise
+    finally:
+        if video is not None:
+            if video.poll() is None:
+                try:
+                    video.wait(timeout=25)
+                except subprocess.TimeoutExpired:
+                    video.terminate()
+                    video.wait(timeout=5)
+            result["video_exit_code"] = video.returncode
+        if video_log is not None:
+            video_log.close()
+        result["finished"] = time.time()
+        with (output / "observations.json").open("x") as stream:
+            json.dump(result, stream, indent=2)
+            stream.write("\n")
+
+
+if __name__ == "__main__":
+    main()

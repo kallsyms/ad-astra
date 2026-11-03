@@ -130,7 +130,7 @@ func (core *selectedAccountCore) ambientPlayerRecord(key StorySensorKey, charact
 	player := initialPlayerSensorRecord(authority, resetAuthority, initializeSense)
 	if live, ok := core.Senses[key]; ok && live.PlayerState != nil && character != 0 && core.PlayerSenseOwners[key] == character {
 		state := *live.PlayerState
-		authority.Core, authority.Adjustments, authority.Level = state.Core, state.Adjustments, state.Level
+		authority.Core, authority.Adjustments, authority.LevelMetric = state.Core, state.Adjustments, state.LevelMetric
 		authority.Unknown38, authority.Unknown39, authority.Unknown3A = state.Unknown38, state.Unknown39, state.Unknown3A
 		player.Authority = &authority
 		// C06 supplies state and sequence, not the S05 UnknownFlag. Do not
@@ -155,7 +155,7 @@ func (core *selectedAccountCore) observeAmbientPlayer(key StorySensorKey) bool {
 	}
 	next := *player.Authority
 	if old, ok := core.MissionAuthority[key].(missionPlayerState); ok &&
-		old.Core == next.Core && old.Level == next.Level &&
+		old.Core == next.Core && old.LevelMetric == next.LevelMetric &&
 		old.Unknown38 == next.Unknown38 && old.Unknown39 == next.Unknown39 && old.Unknown3A == next.Unknown3A &&
 		slices.Equal(old.Adjustments, next.Adjustments) {
 		return false

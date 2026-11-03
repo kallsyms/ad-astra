@@ -1,0 +1,23 @@
+{
+  "date": "2026-10-28",
+  "status": "focused source correction clear; no remaining material finding",
+  "previous_review": "lifetime-map-independent-review001.json",
+  "reviewed_inputs": {
+    "../infrastructure/lifetime-map-source-revision002.json": "ebc2a144597ae03d24ba510c3207421901cbc6666808b481d88568a993fb9cce",
+    "../infrastructure/lifetime-map-private002.go.txt": "0848235ad24c65a0c6488c30e98c6ff214f107d78afef7ad279a9f16b8224648",
+    "../infrastructure/lifetime-map-private-hooks002.diff": "2922798957e74555ea71d5248e581d8fa10de4626e483bc30aec4f5c1f59ebfb",
+    "../infrastructure/lifetime-map-lock-correction002.diff": "4ca9ce3b614a9e9b3d3c99cdbe6fb1caebc3199cf3ed4fefe244cf44bf4196f9"
+  },
+  "resolution": [
+    "The only game.Snapshot call is safe ingress: Session.mu is released while the existing outer activity.mu remains held, then the exact core/session/activity/current is revalidated after reacquisition. Ownership, actual writer and commit guards acquire no Instance.mu.",
+    "The ordinary reconcile hook receives its existing immutable policy state, hashes it without another game lock and atomically invalidates the captured scope on semantic-state mismatch.",
+    "Primary and distinct follow-up snapshot guards share the operation's atomic permit. Deferred revocation runs before the helper returns and outer activity serialization releases on success, timeout or error. Snapshot guards retain ownership/map bounds after After commits and do not incorrectly require primary Before.",
+    "Pending/no-second-ingress and whole-write Before-to-After semantics remain. A first transport write already entered cannot be recalled; an uncertain result is not restoration or nondelivery proof. No incidental allocator or physics equality is required."
+  ],
+  "coordination": {
+    "root_instruction": "Root explicitly delegated clearance of the already-approved focused offline test/build work once this material correction was addressed.",
+    "clearance_sent": "Infrastructure may proceed with exclusive source-copy gates, focused checks/native outputs and serving build after those checks pass, coordinating its bounded CPU slot.",
+    "runtime": "No runtime/host/profile/GPU takeover authorized by this review. Existing fixture, native/readiness and later runtime gates remain.",
+    "reviewer_actions": "Source/hash review and identity sidecar only; no tests, build, runtime or production/owner/root ledger edits."
+  }
+}

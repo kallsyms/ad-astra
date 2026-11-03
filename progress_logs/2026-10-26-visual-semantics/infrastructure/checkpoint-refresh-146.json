@@ -1,0 +1,86 @@
+{
+  "created_utc": "2026-10-27T13:06:14.162510+00:00",
+  "root_result_reviews": 146,
+  "root_supplement_families": 175,
+  "source_inputs": [
+    {
+      "path": "inventory/root-result-reviews.jsonl",
+      "bytes": 279066,
+      "sha256": "bc0e346830b228e24c8027698c2872f95e4f928d567bc9f36ca783889808c18c"
+    },
+    {
+      "path": "inventory/master-summary.json",
+      "bytes": 24799,
+      "sha256": "6e8ed82a8af162156299acf229e6a5c8cfb9906bc7710ea3b547de094923ea5d"
+    },
+    {
+      "path": "inventory/remaining-native-consumers.json",
+      "bytes": 321220,
+      "sha256": "4eb7dacedd5f184a566bcfddbcf617719b379d5d9ea3750911cec99df8d804cb"
+    },
+    {
+      "path": "inventory/runtime-executor-assignments.jsonl",
+      "bytes": 12617,
+      "sha256": "55ea59e42f04ed1ac928b0956ca6f0cf09db3ccf0f72a4aed10d24b84db5879c"
+    },
+    {
+      "path": "inventory/planned-native-probes.json",
+      "bytes": 2844,
+      "sha256": "f7e658659bf9dd8fbedda9c74b87fa1581154357344433efb52edec6dd4339bc"
+    },
+    {
+      "path": "identity/remaining-sensitive-contrast-summary.json",
+      "bytes": 3110,
+      "sha256": "f64be9c2fa00d043f20a83c42a05796d9fcba4afad4cc683805e59a06d026d0d"
+    },
+    {
+      "path": "environment/p08-f11-root-accepted-cases-002.json",
+      "bytes": 3469,
+      "sha256": "f7dc81af6f16bfd37f2908efe20f42534ceb4b5bd1e0a6328d16f532a7aaa823"
+    },
+    {
+      "path": "environment/p08-f11-root-independent-review.json",
+      "bytes": 13173,
+      "sha256": "3681d7ddb3eb42978032cc2f8a9296ca9ac16724d8a3110831514c62ea8b646b"
+    },
+    {
+      "path": "infrastructure/f11-review-archive-preflight.json",
+      "bytes": 1093,
+      "sha256": "33778d02b08b0fd62370872cddabe49b8a62ef5aedcae1eb6250dfcd008140e3"
+    },
+    {
+      "path": "infrastructure/local-review-cleanup-005.json",
+      "bytes": 9726,
+      "sha256": "4f9d274929ef828befe76a066e36e3b3904a429138049a01082fdc03d636a131"
+    }
+  ],
+  "music_result_history": {
+    "root-presentation-music-mask-start-release002": "verified-causal",
+    "root-presentation-music-identical-retention002": "verified-observational"
+  },
+  "music_executor": "environment",
+  "canonical_music_case": "presentation::MusicSensorState.Arguments",
+  "identity_sensitive_contrasts_ready": 0,
+  "zero_gap_checks": {
+    "declarations_without_case_definition": 0,
+    "open_handoff_unique_source_ids": 0,
+    "review_conflicts": 0,
+    "unlinked_runtime_results": 0
+  },
+  "unresolved_consumer_joins": [],
+  "cleanup": {
+    "roots_removed": [
+      "/tmp/d1-root-f11-review"
+    ],
+    "verified_files": 38,
+    "verified_bytes": 146649152,
+    "native_helper_preserved": true,
+    "all_other_review_roots_preserved": true
+  },
+  "validation": "Merger code unchanged since34 passing tests; no tests repeated. Result/status/namespace assertions and scoped diff-check passed.",
+  "limits": [
+    "F11 causal and observational scopes remain separate; no global mask/vector/delay/audio-handle promotion.",
+    "Source-only identity/P12/Attack gaps remain visible; no new canonical case created.",
+    "No new runtime/build or operational audit."
+  ]
+}

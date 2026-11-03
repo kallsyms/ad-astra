@@ -1,0 +1,79 @@
+{
+  "status": "four_draw_bindings_match_registered_sources_and_expected_treatment_palette_literals",
+  "scope": "Independent read-only replay of frozen RRCv6 parsing and packet/register reconstruction on the two final treatment captures. It verifies renderer inputs on source-linked draw calls, not a visible pixel effect.",
+  "proof": "hair-hover-treatment-bindings-independent001-proof.json",
+  "proof_sha256": "636303d3dffa5d682d326b7f3f04df12e5a9907286ff9252d145b8753f12411e",
+  "recipe": "hair-hover-treatment-bindings-independent001.py.txt",
+  "parser_sha256": "0f69308b6736fb5e443c58a596ec950e7f16ed519cbc687d8e079b281b975506",
+  "qualifier_sha256": "50985b4516c3568b3d5d39f2d22c37c9e6a507ca8379195e0640f3f00908f586",
+  "B": {
+    "Hair2": {
+      "draw": 11111,
+      "changed_palette": 2417,
+      "fragment_state": 5269,
+      "literal_16byte_index": 17
+    },
+    "Hair1": {
+      "draw": 1815,
+      "held_palette": 2413,
+      "fragment_state": 4664,
+      "literal_16byte_indices": [
+        93,
+        105
+      ]
+    }
+  },
+  "H1B": {
+    "Hair1": {
+      "draw": 6814,
+      "changed_palette": 2416,
+      "fragment_state": 6518,
+      "literal_16byte_indices": [
+        93,
+        105
+      ]
+    },
+    "Hair2": {
+      "draw": 11441,
+      "restored_palette": 2414,
+      "fragment_state": 6650,
+      "literal_16byte_index": 17
+    }
+  },
+  "verified": [
+    "Exact installed index slices: Hair1 offset 718 / 1442 bytes and Hair2 offset 190 / 1016 bytes, on completed draw-end packets.",
+    "Both complete declared vertex-stream prefixes match installed source bytes; only the source-explained extra 4 captured bytes are excluded.",
+    "Actual fragment-program register points to the exact draw-linked memory block; full program bytes match each retained application report.",
+    "Hair1 MUL_sat literals equal the selected palette asset vectors at +0x80 / +0x90; Hair2 MAD_sat literal equals its selected palette vector at +0x80.",
+    "Treatment and held/restored sibling are distinct on both captures."
+  ],
+  "limits": [
+    "The owner reports no obvious frontal visible change. This source-input review does not overturn that observation.",
+    "No pixel/region, lighting, compositing, animation, cache-staleness or final visual-causality claim.",
+    "No frame replay, capture/media rehash, native write, new capture or controller action.",
+    "No wire-only-field contrast or whole A/B/A UI proof is requalified here; owner retains those separate results."
+  ],
+  "source_palette_paths": {
+    "2413": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-hair-material-001/hair-palette-data-extract-035/80a7361d_ref-80801af4_type-10_subtype-00.bin",
+      "bytes": 274,
+      "sha256": "605f832d3c9ff1a50494668a1888495e07354be080d709e1393a34f7f061f362"
+    },
+    "2414": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-hair-material-001/hair-palette-data-extract-035/80a72ece_ref-80801af4_type-10_subtype-00.bin",
+      "bytes": 275,
+      "sha256": "1fe3f5614bd53e846d2d74983d4c846f09b6f9e58fc67cae9ec45310a0a97686"
+    },
+    "2416": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-hair-material-001/hair-palette-data-extract-035/80a6eff9_ref-80801af4_type-10_subtype-00.bin",
+      "bytes": 274,
+      "sha256": "d70898c433812f4c9c3aac6d0eb46356ead49272bc5f787f8f84800f7cd914eb"
+    },
+    "2417": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-hair-material-001/hair-palette-data-extract-035/80a6f813_ref-80801af4_type-10_subtype-00.bin",
+      "bytes": 275,
+      "sha256": "75b56e7673105d912fe2d532924732d168ee56458acb6e3f55d1ba37f0417694"
+    }
+  },
+  "runtime_access": false
+}

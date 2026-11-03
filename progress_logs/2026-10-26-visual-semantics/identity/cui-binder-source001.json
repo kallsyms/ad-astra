@@ -1,0 +1,226 @@
+{
+  "id": "identity.cui-binder.source001",
+  "recorded_at": "2026-10-29T14:34:36.725110+00:00",
+  "status": "source-only reusable decoder and bounded authored-binding result; no field disposition change",
+  "canonical": "presentation::AccountCharacterLinks.ClanTag",
+  "source_id": "sym_b21d9701b5371b6b564a717d",
+  "prior_reviews_preserved": [
+    "identity/clan-name-root-independent-review001.json (root227 causal shared field)",
+    "identity/clan-tag-root-independent-review001.json (root228 inconclusive/needs-more-evidence)",
+    "identity/clan-tag-authored-source003.json (literal misses were explicitly unqualified)"
+  ],
+  "scope": "Known compiled contact-template loader/path/binding source and four already retained assets only; no extraction, runtime, memory reads, native calls or metadata/status edits.",
+  "source": {
+    "elf": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf",
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "extraction_capsule": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/remote-light006/source/tooltip-source024-frozen001",
+    "extraction_manifest_sha256": "3db30e5f048ed249393eedff9db7d798e0c7e2a3e5013146db6b8ee98265f983",
+    "rooted_contact_proof": "tooltip-ui024/actual-contact-rooted-template-proof038.json",
+    "rooted_contact_proof_sha256": "1849a9e3df72c818a838a12f0c986a58bcd5f437ba445ef4b05ab7eaf484233a",
+    "qualified_arrays": [
+      {
+        "field": "program+04/+08",
+        "schema": "80802cbc",
+        "stride": 8,
+        "role": "child tag and native component start/count"
+      },
+      {
+        "field": "program+0c/+10",
+        "schema": "80802c6d",
+        "stride": 16,
+        "role": "class UID and instance name records"
+      },
+      {
+        "field": "program+24/+28",
+        "schema": "8080313a",
+        "stride": 8,
+        "role": "shared path-prefix descriptors"
+      },
+      {
+        "field": "prefix count/relative",
+        "schema": "808031cc",
+        "stride": 4,
+        "role": "signed16 property code/argument pairs"
+      },
+      {
+        "field": "program+9c/+a0",
+        "schema": "80802005",
+        "stride": 32,
+        "role": "source/destination component bindings"
+      }
+    ],
+    "root_class_limit": "80802dd5 comes from the frozen extraction provenance. Declared length and typed arrays alone do not authenticate root class."
+  },
+  "native_joins": [
+    {
+      "path": "00751828 / 007518e4",
+      "finding": "Binary search the actual pointer-array bounds held by globals0189f510/01b3a3dc for descriptor UID+8; latter calls descriptor+14 factory OPD. The globals are not a numeric descriptor-address interval.",
+      "artifact": "class-factory-window004.json"
+    },
+    {
+      "path": "0082b694\u21920082b42c\u21920082b130\u21920082999c",
+      "finding": "Wrapper+0c supplies program handle; recursive allocation and recorded child ranges establish current component indices. Binding loop uses32B entries from program+9c/+a0.",
+      "artifacts": [
+        "program-followup-prefix007.json",
+        "program-apply-and-hierarchy008.json",
+        "program-binding-prefixes009.json"
+      ]
+    },
+    {
+      "path": "00881d58 / 00881558..5a0 / 008812c8..310",
+      "finding": "Binding constructor retains source object+8 and destination object+14. Source preparation reads record+4; destination preparation reads record+10. Record+18..1f is retained as opaque variant bytes, not followed as another path.",
+      "artifacts": [
+        "binding-constructor-pathview011.json",
+        "binding-path-prepare020.json"
+      ]
+    },
+    {
+      "path": "0088cbe4 / 0088cc40 / 0088ce04 / 0082d718",
+      "finding": "Resolve relative shared-prefix descriptor, iterate its four-byte pairs, then the inline final pair at path+4. Last pair copied unchanged.",
+      "artifact": "path-resolver-prefix014.json"
+    },
+    {
+      "path": "00754fa8 / 00755204",
+      "finding": "Scope initialization recursively sets scopeIndex=parentIndex+1 (root1); UID lookup yields (signed8 scopeIndex<<9)+48B property row index. Negative path codes stay opaque.",
+      "artifacts": [
+        "scope-prepare024.json",
+        "scope-lookup-ordinal019.json"
+      ]
+    },
+    {
+      "path": "contact scope01c62ea8\u219201c64cf0\u219201c605f0\u219201c60650",
+      "finding": "Existing contact initializer plus exact parent/root constructors give depth4/packed0800. Factory00f90c70 caches UID15ff8ec2233b0533 through00754c9c;007ef658/007ef744 consume that property and delegate through widget+29c.",
+      "artifacts": [
+        "contact-primary-dispatch016.json",
+        "contact-delegate-construction017.json",
+        "scope-parent-chain030.json",
+        "contact-scope-root031.json"
+      ],
+      "prior_artifact": "tooltip-native024/contact-properties-registration005.json (SHA5c3bb3eda8afbb5c37475fa1e5199d2ea5ac27a5e678761c70765012eea87064)"
+    }
+  ],
+  "independent_known_binding": {
+    "program": "80aa2e40",
+    "program_sha256": "e9b9db9499c1071dde278fe04f894bf97bfc1296130b070995670302c1be5332",
+    "binding_index": 4,
+    "binding_offset": 6192,
+    "source_component": 79,
+    "source_class_uid": "fae11f289bc18ba9",
+    "source_path": [
+      [
+        2048,
+        0
+      ],
+      [
+        9,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        4,
+        0
+      ]
+    ],
+    "provider": "Native contact widget delegate\u2192observer property0\u2192contact-data Name property4; independently recovered in source024/source002.",
+    "destination_component": 13,
+    "destination_path": [
+      [
+        1030,
+        0
+      ]
+    ],
+    "destination": "Child80aaf728 local widget12 (flattened13), UID000000000ce30d0b. Descriptor018e8390+14\u2192OPD018782e0\u2192factory01037c38; exact initializer literal01347398 is c_text_widget. Own scope01c6a0c8 parent01c60650 gives scope2; property6 UID00000000f0de1808/type01c63d48. No invented property-name or visibility/formatter claim.",
+    "second_fixture": "80aa202d binding6: source component29 reaches the same known Name4\u2192destination13/0406 using a different shared-prefix location.",
+    "artifacts": [
+      "text-target-factories021.json",
+      "text-scope-initializer-full025.json",
+      "text-property-initializer-evaluation029.json",
+      "text-destination-registration033.json"
+    ],
+    "evaluation_limit": "Bounded straight-line constant folding only. Exact pre-call stack local1c6a0b8 seeded from0087c42c..c43c; literal reads limited0087c2c0..c390. Reports initialized-byte counts; only initialized UID/type fields are used. No native calls simulated. Failed preparation attempts026\u2013028 remain in remote capsule."
+  },
+  "tooling": {
+    "files": [
+      {
+        "path": "tools/inspect_cui_program.py",
+        "bytes": 7124,
+        "sha256": "c0c8e35d9c4dc901cfba9e9db5a8a101cfb0eb0836115068d1c3fa77a945d3fd"
+      },
+      {
+        "path": "tools/tests/test_inspect_cui_program.py",
+        "bytes": 6976,
+        "sha256": "e844fef80917149a685b157609a42b1fe4dc8f73c00e9a105105eb5952f5769a"
+      },
+      {
+        "path": "tools/tests/fixtures/cui_contact_program_windows.json",
+        "bytes": 11940,
+        "sha256": "7594883e7bde9e61ef0b52942d8cbf6db475d596133b0a8f024299f5b1700ed5"
+      }
+    ],
+    "readme": "tools/README.md (appended usage/families/limits only; prior edits preserved)",
+    "tests": "python3 -m unittest tools.tests.test_inspect_cui_program -v",
+    "result": "10 tests passed; actual four full original resources separately parsed",
+    "fixture_limit": "4352 exact retained bytes across three assets, at original offsets; unretained bytes are explicitly zero-filled in tests, not represented as original assets.",
+    "log": "identity/cui-binder-source001/focused-tests001.log",
+    "actual_assets": "identity/cui-binder-source001/actual-program-check001.json",
+    "native_window_verification": "identity/cui-binder-source001/native-window-verification034.json",
+    "native_window_result": "36 retained windows/12834B match pristine ELF byte-for-byte through independent section VA mapping."
+  },
+  "bounded_tag_result": {
+    "programs": [
+      {
+        "tag": "80aa2016",
+        "sha256": "18ea4fd01f7a56db89b90a295de53b1957ff9130d0475486b07d89f1ca653d9b",
+        "contacts": [
+          {
+            "local_index": 4,
+            "component_index": 6,
+            "source_binding_count": 10
+          }
+        ]
+      },
+      {
+        "tag": "80aa202d",
+        "sha256": "6845878ae12a60004d1f807b8ea30c40fd25ca69a9f235226613ddbafb36cade",
+        "contacts": [
+          {
+            "local_index": 1,
+            "component_index": 29,
+            "source_binding_count": 14
+          }
+        ]
+      },
+      {
+        "tag": "80aa2e40",
+        "sha256": "e9b9db9499c1071dde278fe04f894bf97bfc1296130b070995670302c1be5332",
+        "contacts": [
+          {
+            "local_index": 6,
+            "component_index": 79,
+            "source_binding_count": 28
+          }
+        ]
+      }
+    ],
+    "direct_contact_source_rows": 52,
+    "observation": "No direct contact-source path0800/9/0/5 occurs in these three already-rooted instances. Name4, Level7 and Light9 do occur. Shared-prefix encoding explains why previous literal searches missed the known positive paths.",
+    "limits": [
+      "This is not global ClanTag absence, unused/wrong-name evidence, or a loaded-instance claim.",
+      "Other source objects/forwarded templates, conversions, visibility and binding variant tails remain outside this pass.",
+      "No populated-Name or remote/world prerequisite is inferred. No further blind solo trial is proposed."
+    ]
+  },
+  "objective_count_reuse": "Presentation is independently applying this same parser to its seven already-retained HUD programs and exact ObjectiveCount class/property anchors. Separate follow-up receipt will record that outcome without reopening a graph census.",
+  "capsule": {
+    "remote_root": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/cui-binder-source001",
+    "manifest": "identity/cui-binder-source001/sealed-manifest001.json",
+    "manifest_sha256": "639daca54a8a0bf609cd6b0bed3deeeb95fbd137bd75cb799e449bb7238e9b00",
+    "files": 48,
+    "bytes": 406098,
+    "local_copy": "Selected compact exact native/source outputs copied under identity/cui-binder-source001; all copied hashes checked against remote manifest."
+  },
+  "remaining_boundary": "No concrete authored ClanTag5\u2192display/visibility binding is established. Reuse the grounded decoder for a separately rooted eligible recipient; do not reserve a pair or repeat compact/Tag-only UI contrast without such a recipient."
+}

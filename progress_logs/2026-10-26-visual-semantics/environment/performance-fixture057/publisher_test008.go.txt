@@ -1,0 +1,159 @@
+package bap
+
+import (
+	"encoding/json"
+	"errors"
+	"io"
+	"testing"
+	"time"
+)
+
+func performance057WriterFixture(t *testing.T) (*Session, visualProbeBaseline, PerformanceSensorState) {
+	t.Helper()
+	session := performance057Admitted(t)
+	core := session.selectedCore
+	// Constructed server guard inputs, not claims of an actual native receipt.
+	session.metricsAccountID = "pair-leader"
+	session.authenticatedAccountID = ""
+	session.remote = "172.30.233.20:10000"
+	session.server.RequireAuthentication = false
+	session.server.LocalAccountBindings = map[string]string{"172.30.233.20": "pair-leader"}
+	core.Join.Identity.AccountKey = 0x400000001abad13f
+	core.Join.Identity.CharacterKey = 0x2000000021f35ec8
+	session.resourceJoin.Identity = core.Join.Identity
+	core.PlayerSenseOwners = map[StorySensorKey]uint64{core.primaryPlayerSensorKey(): core.Join.Identity.CharacterKey}
+	actor := core.MissionAuthority[performance057Actor].(ActorSensorState)
+	core.actorGenerationProofs = map[StorySensorKey]nativeActorGeneration{performance057Actor: {
+		Generation: *actor.Generation, AuthorityGeneration: *actor.Generation}}
+	actorJSON, err := performance057Scope(session, core, true)
+	if err != nil {
+		t.Fatal("qualified constructed writer scope refused", err, core.MissionAuthority[core.lifetimeSensorKey()])
+	}
+	state := core.MissionAuthority[performance057Sensor].(PerformanceSensorState)
+	before, err := json.Marshal(state)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wire := session.restorationWire()
+	baseline := visualProbeBaseline{Session: session, Core: core, Activity: session.activity,
+		Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence,
+		Epoch: wire.sensorEpoch, Current: *wire.current, Key: performance057Sensor,
+		Domain: "performance", State: before, ActorState: actorJSON}
+	desired := PerformanceSensorState{Command: &PerformanceCommand{
+		Task: 0xd5b8056c, State: 0x9a5f60c9, Generation: state.Command.Generation + 1}, Arguments: state.Arguments}
+	return session, baseline, desired
+}
+
+func TestPerformance057WriterAcceptsOnlyItsPreparedCommand(t *testing.T) {
+	session, baseline, desired := performance057WriterFixture(t)
+	guard, err := newPerformance057Guard(baseline, baseline.State, desired)
+	if err != nil {
+		t.Fatal(err)
+	}
+	command := storySensorCommand{Role: 1, Registry: queensRansomTop, Name: "boss_capture_performance",
+		Family: 40, State: desired, PublicationGuard: guard}
+	if err := session.activity.projectStoryCommands(t.Context(), "performance057-test-command", []storySensorCommand{command}); err != nil {
+		t.Fatal("normal queued writer rejected its own normalized authority", err)
+	}
+	if !session.activity.storyApplied["performance057-test-command"] || len(session.activity.storyPending) != 0 {
+		t.Fatal("whole-write receipt missing")
+	}
+	current := session.selectedCore.MissionAuthority[performance057Sensor].(PerformanceSensorState)
+	if current.Command == nil || *current.Command != *desired.Command {
+		t.Fatal("queued writer changed the retained authored command", current)
+	}
+	if _, err := newPerformance057Guard(baseline, mustPerformance057JSON(t, current), desired); err == nil {
+		t.Fatal("active command reused an idle capture as a fresh publication")
+	}
+}
+
+func mustPerformance057JSON(t *testing.T, state any) []byte {
+	t.Helper()
+	data, err := json.Marshal(state)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
+}
+
+func TestPerformance057WriterRejectsStaleOwnerActorAndTransport(t *testing.T) {
+	changes := map[string]func(*Session){
+		"owner":       func(s *Session) { s.selectedCore.Join.Identity.CharacterKey++ },
+		"current":     func(s *Session) { s.restorationWire().current.Index++ },
+		"epoch":       func(s *Session) { s.restorationWire().sensorEpoch++ },
+		"admission":   func(s *Session) { s.resourceJoinGeneration++ },
+		"native-seed": func(s *Session) { delete(s.selectedCore.actorGenerationProofs, performance057Actor) },
+		"actor": func(s *Session) {
+			actor := s.selectedCore.MissionAuthority[performance057Actor].(ActorSensorState)
+			actor.Enabled = false
+			s.selectedCore.MissionAuthority[performance057Actor] = actor
+		},
+	}
+	for name, change := range changes {
+		t.Run(name, func(t *testing.T) {
+			session, baseline, desired := performance057WriterFixture(t)
+			guard, err := newPerformance057Guard(baseline, baseline.State, desired)
+			if err != nil {
+				t.Fatal(err)
+			}
+			change(session)
+			if err := guard.validateStoryPublication(session, session.selectedCore); err == nil {
+				t.Fatal("changed owner/actor/transport passed the queued writer guard")
+			}
+		})
+	}
+}
+
+func TestPerformance057PartialWriteRetainsOnlyItsFrozenCommand(t *testing.T) {
+	session, baseline, desired := performance057WriterFixture(t)
+	guard, err := newPerformance057Guard(baseline, baseline.State, desired)
+	if err != nil {
+		t.Fatal(err)
+	}
+	command := storySensorCommand{Role: 1, Registry: queensRansomTop, Name: "boss_capture_performance",
+		Family: 40, State: desired, PublicationGuard: guard}
+	connection := session.conn.(*storyPartialWriteConn)
+	connection.fail = true
+	activity := session.activity
+	if err := activity.projectStoryCommands(t.Context(), "performance057-partial", []storySensorCommand{command}); !errors.Is(err, io.ErrClosedPipe) {
+		t.Fatal("failed writer did not preserve its publication error", err)
+	}
+	if activity.storyApplied["performance057-partial"] || activity.storyPending["performance057-partial"] == nil {
+		t.Fatal("partial write claimed a whole receipt or discarded its pending command")
+	}
+	connection.fail = false
+	if err := activity.projectStoryCommands(t.Context(), "performance057-partial", []storySensorCommand{command}); err != nil {
+		t.Fatal("same pending command could not finish its frozen write", err)
+	}
+	current := session.selectedCore.MissionAuthority[performance057Sensor].(PerformanceSensorState)
+	if !activity.storyApplied["performance057-partial"] || len(activity.storyPending) != 0 ||
+		current.Command == nil || *current.Command != *desired.Command {
+		t.Fatal("retry resampled generation or failed to commit the complete receipt", current)
+	}
+}
+
+func TestPerformance057RequestRejectsCounterfactualsAndOtherControllers(t *testing.T) {
+	request := visualSemanticsProbeRequest{CaseID: "ENV-PERFORMANCE057-one", Action: "publish", Scope: "activity",
+		Domain: "performance", Catalog: "queens-ransom", Registry: queensRansomTop, Family: 40,
+		SensorName: "boss_capture_performance", Field: "/Command",
+		Value:             json.RawMessage(`{"Task":3585607020,"State":2589941961,"Generation":2}`),
+		DeadlineUnixMilli: time.Now().Add(time.Minute).UnixMilli()}
+	if err := performance057Request(request); err != nil {
+		t.Fatal(err)
+	}
+	for _, change := range []func(*visualSemanticsProbeRequest){
+		func(r *visualSemanticsProbeRequest) { r.Action = "setup" },
+		func(r *visualSemanticsProbeRequest) { r.Action = "restore" },
+		func(r *visualSemanticsProbeRequest) { r.Registry++ },
+		func(r *visualSemanticsProbeRequest) { r.Field = "/Arguments" },
+		func(r *visualSemanticsProbeRequest) {
+			r.Value = json.RawMessage(`{"Task":3585607020,"State":0,"Generation":2}`)
+		},
+	} {
+		changed := request
+		change(&changed)
+		if err := performance057Request(changed); err == nil {
+			t.Fatal("unsupported field, state or controller request passed")
+		}
+	}
+}

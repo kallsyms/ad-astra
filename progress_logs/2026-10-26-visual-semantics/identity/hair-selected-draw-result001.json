@@ -1,0 +1,384 @@
+{
+  "id": "identity.hair-selected-draw001.result",
+  "date": "2026-10-31",
+  "status": "source_only_actual_capture_join; no field acceptance",
+  "case_ids": [
+    "identity.appearance.HairColor[2]"
+  ],
+  "canonical_source_id": "sym_bb25ac508ef8024caa4f3c2b",
+  "plan": "hair-selected-draw-plan001.json",
+  "remote_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/hair-rsx001",
+  "capture": {
+    "original_path": "/home/nickgregory/d1-visual-semantics-20261026/identity-hair-rsx001/client/rpcs3/captures/NPUB31202_20261031164423_capture.rrc.gz",
+    "retained_path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/hair-rsx001/capture.rrc.gz",
+    "bytes": 22557006,
+    "sha256": "5671e979bc6834b651feb7edbc4aeaa2436f3a8de68fea4580ac5f7c235b982f",
+    "mtime_ns": 1793465067121533261,
+    "copy_equal": true,
+    "copy_after_owned_native_and_server_closed": true
+  },
+  "fixture": {
+    "prepared_copy_only": true,
+    "source_snapshot": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/hair-rsx001/setup/source-human-hair1-002.sqlite",
+    "source_clone_sha256": "c932b907c85f69502dd9ac041d960fb6df32620566b4f62f0064de2591cf875e",
+    "fixture_identity": [
+      "titan",
+      "human",
+      "masculine"
+    ],
+    "level_light": [
+      2,
+      8
+    ],
+    "appearance": {
+      "Face": 584,
+      "HairIndex": 1,
+      "HairColor": [
+        2412,
+        2413,
+        2414
+      ]
+    },
+    "appearance_hex": "8248818080892d893f888b896c896d896e7fff7fff89518912811c9dc540",
+    "account_name_matches_row2_profile": true,
+    "changed_from_qualified_snapshot": [
+      "accounts.local-account.display_name"
+    ],
+    "no_private_name_or_credentials_exported": true
+  },
+  "original_images": [
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/hair-rsx001/client/titan-hover001.png",
+      "bytes": 681968,
+      "mtime_ns": 1793464879555259928,
+      "sha256": "ded41f6afba981b37624b2b83785d9158dbd42aed9e7a6e3cbb2da62969b51a5"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/hair-rsx001/client/preview-before-capture001.png",
+      "bytes": 452190,
+      "mtime_ns": 1793465061898030665,
+      "sha256": "eed1774a2a59fee5d87d14ad202e648df5d1eff1d1b3ae6f8b361b5cab9e9149"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/hair-rsx001/client/after-resume-orbit002.png",
+      "bytes": 913490,
+      "mtime_ns": 1793465146541460043,
+      "sha256": "2461e169b804cfb230845b2b510392e1a91d59aa5a321f88974b0fd81a4c4edd"
+    }
+  ],
+  "closure": {
+    "time": 1793465192.1288285,
+    "native114_stopped_by_standard_helper": true,
+    "all_owned_containers_exited_PID0": true,
+    "records": [
+      {
+        "role": "client",
+        "container": "d1-visual-semantics-identity-hair-rsx001-client",
+        "state": "exited",
+        "PID": 0,
+        "exit_code": 137
+      },
+      {
+        "role": "server",
+        "container": "d1-visual-semantics-identity-hair-rsx001-server",
+        "state": "exited",
+        "PID": 0,
+        "exit_code": 0
+      }
+    ],
+    "original_profiles_servers_unchanged": true,
+    "temporary_assists": false,
+    "palette_mutations": 0,
+    "explicit_resume_and_settled_orbit_original": "client/after-resume-orbit002.png",
+    "offline_capture_decode_pending": true
+  },
+  "preflight": {
+    "path": "setup/identity-preflight001.json",
+    "C01f8_frame": 135,
+    "C17_S18_frames": [
+      145,
+      146
+    ],
+    "own_subscriptions": [
+      151,
+      153
+    ],
+    "full_pages": [
+      155,
+      156
+    ],
+    "C17_S18_nonzero": true,
+    "queried_name_profile_account_match": true
+  },
+  "native_runtime": {
+    "binary_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "server_sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+    "actual_used_renderer": "AMD Radeon Graphics (RADV GFX1201)",
+    "LLVM_PPU_SPU": true,
+    "private_row": 2,
+    "namespace": 233,
+    "palette_treatments": 0,
+    "guest_writes": 0,
+    "ordinary_resume_and_settled_orbit": true
+  },
+  "qualifier": {
+    "path": "qualify_hair_draw001.py",
+    "sha256": "50985b4516c3568b3d5d39f2d22c37c9e6a507ca8379195e0640f3f00908f586",
+    "result": "selected-draw-qualifier001.json",
+    "parser_sha256": "0f69308b6736fb5e443c58a596ec950e7f16ed519cbc687d8e079b281b975506",
+    "independent_review_pending": true
+  },
+  "actual_draw": {
+    "command_index": 10284,
+    "method": "1808",
+    "index_first": 95,
+    "index_count": 508,
+    "index_memory_state": 5272,
+    "index_captured_bytes": 1016,
+    "index_sha256": "471fe721de7d48abec511899883411837edf94b86abfde36ae9901d60f407423",
+    "model": "809f951b",
+    "mesh_offset": 80,
+    "part_offset": 724,
+    "part_material": "80a07a2a",
+    "category": 3,
+    "full_source_stream_matches": [
+      {
+        "memory_state": 5274,
+        "offset": 94477696,
+        "source": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-hair2-decal-001/mesh0-buffer-payloads-006/raw/809f9522_ref-ffffffff_type-01_subtype-04.bin",
+        "declared_bytes": 2352,
+        "sha256": "aaf082deab1458aa502911fa93469ff9752338c96a73b70ac61ea3c39b5a60c3",
+        "captured_bytes": 2356,
+        "excluded_capture_extra_hex": "00000000"
+      },
+      {
+        "memory_state": 5282,
+        "offset": 94480128,
+        "source": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-hair2-decal-001/mesh0-buffer-payloads-006/raw/809f9523_ref-ffffffff_type-01_subtype-04.bin",
+        "declared_bytes": 3136,
+        "sha256": "4d13e32681df58065ed642cd2a0f5e4ce0b95f5c1a66d454b492aeb39f51184a",
+        "captured_bytes": 3140,
+        "excluded_capture_extra_hex": "00000000"
+      }
+    ],
+    "vertex_formats": [
+      "00000c16",
+      "00000c44",
+      "00001016",
+      "00000002",
+      "00000002",
+      "00000002",
+      "00000002",
+      "00000c47",
+      "00001021",
+      "00000002",
+      "00000002",
+      "00000002",
+      "00000002",
+      "00000002",
+      "00001041",
+      "00000002"
+    ],
+    "vertex_offsets": [
+      "05a19d80",
+      "05a19d84",
+      "05a1a704",
+      "05a6668c",
+      "00000000",
+      "00000000",
+      "00000000",
+      "05a19d88",
+      "05a1a700",
+      "00000000",
+      "04424410",
+      "00000000",
+      "00000000",
+      "00000000",
+      "05a1a708",
+      "00000000"
+    ],
+    "vertex_input_mask": "00004187",
+    "native_BE_source": "Core/RSXDrawCommands.cpp always sets swap_storage_mask; RSXVertexFetch.glsl implements source fetch",
+    "program_instructions": 43,
+    "UV_MAD": "o10.xyzw = v8.xyxy * c22.xyxy + c22.zwzw",
+    "position_MAD": "r3.xyz = v0.xyz * c21.wwww + c21.xyz",
+    "constant_values": {
+      "21": [
+        -0.0008497238159179688,
+        7.450580596923828e-09,
+        1.7823084592819214,
+        0.12201732397079468
+      ],
+      "22": [
+        0.5016680955886841,
+        0.5016680955886841,
+        0.501575231552124,
+        0.5035385489463806
+      ]
+    },
+    "constant_words": {
+      "21": [
+        "ba5ec000",
+        "32000000",
+        "3fe422af",
+        "3df9e438"
+      ],
+      "22": [
+        "3f006d52",
+        "3f006d52",
+        "3f00673c",
+        "3f00e7e7"
+      ]
+    },
+    "constant_model_offsets": {
+      "21": 96,
+      "22": 112
+    },
+    "last_constants_written_outside_BEGIN_END": true
+  },
+  "actual_fragment_input": {
+    "path": "program-10284.fp",
+    "memory_state": 5268,
+    "bytes": 1040,
+    "sha256": "62abe78600471d93d7999c1448745983901c2dd6c5c2f18371cdb6072602b9c1",
+    "literal_instruction_index16": 16,
+    "literal_raw_hex": "0f103eeb3bfb3ecbbda03e9f00003f80",
+    "literal_RGBA": [
+      0.45909929275512695,
+      0.39694198966026306,
+      0.3119935989379883,
+      1.0
+    ],
+    "palette_selector": 2414,
+    "palette_tag": "80a72ece",
+    "prior_exact_source": "hair2-decal-source-followup-001.json",
+    "operation": "MAD_sat H2.xyz = R1 * literal + R0",
+    "primary_atlas_usage": "tex0 sampled only into H3.w; iris-looking RGB image cannot establish eye-color meaning",
+    "detailed_receipts": [
+      "captured-fragment-programs001.json",
+      "fragment-palette-texture-binding001.json",
+      "fragment-texture-match-correction002.json",
+      "program-10284-corrected001.txt"
+    ],
+    "correction": "First limits sentence in fragment-palette-texture-binding001.json prematurely asserted a texture match while its raw full-payload searches returned -1. Correction002 pins complete shorter captured extents and exclusions; literal proof unaffected."
+  },
+  "texture_matches": [
+    {
+      "unit": 0,
+      "source": "80a06daa",
+      "captured_offset": 65536,
+      "matched_bytes": 21840,
+      "source_bytes": 21872,
+      "excluded_source_tail": 32
+    },
+    {
+      "unit": 1,
+      "source": "80a73bf9",
+      "matched_bytes": 168,
+      "source_bytes": 184,
+      "excluded_source_tail": 16
+    },
+    {
+      "unit": 2,
+      "source": "80a73ce7",
+      "matched_bytes": 12,
+      "source_bytes": 12
+    }
+  ],
+  "projection": {
+    "status": "provisional source analysis; not exact visible rasterization",
+    "surface_size": [
+      1024,
+      624
+    ],
+    "surface_bounds": [
+      [
+        498.7251459493343,
+        537.5026633871557
+      ],
+      [
+        94.96051094024094,
+        139.19679166417782
+      ]
+    ],
+    "camera_constants": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "weighted_rows": "c24..26 +3*bone; all nonzero-weight rows captured, all196 weight sums1",
+    "zero_weight_out_of_range_fetches": 481,
+    "zero_weight_fetch_behavior_unqualified": true,
+    "later_composite_command": 35338,
+    "final_surface_size": [
+      1280,
+      720
+    ],
+    "illustrative_final_bounds": [
+      [
+        623.406432436668,
+        671.8783292339447
+      ],
+      [
+        109.56982031566262,
+        160.61168268943595
+      ]
+    ],
+    "raw_geometry": "source-geometry-inspection001.json",
+    "plot": "effective-weight-projection-inspection001.png",
+    "full_postprocess_and_zero_fetch_proof_pending": true,
+    "limits": [
+      "Only nonzero-weight skin rows interpreted; zero-weight out-of-range constant fetch behavior unqualified.",
+      "Final annotation assumes affine composite; finite actual final VP/FP recovered, full prior postprocess chain not interpreted.",
+      "Screenshot precedes frame capture; no exact frame or fixed animation correspondence.",
+      "Head-area association does not distinguish scalp, eyebrows or eye consumer."
+    ]
+  },
+  "source_files_sha256": {
+    "Core/RSXDrawCommands.cpp": "8ee93286a2a0ae39c4c8c5b97b56dddf8bae8b74630f5d9327ef40bdf8e33a53",
+    "Program/GLSLSnippets/RSXProg/RSXVertexFetch.glsl": "376c74cdfb2f96e272f2758780edb20984f7d617f52929128b695c6288cc8e02",
+    "NV47/HW/nv4097.cpp": "a642168f9b8495be949070a8b6659394666fec9ad453f31ad99a8492d236c882",
+    "Program/RSXVertexProgram.h": "3525237ed79de2f3cdfa5042690feb5b6efeb11fbf5e3999f4087546d1df4af6",
+    "Program/VertexProgramDecompiler.cpp": "d341208c496a02a3db1988fa2c3dfe2a092d2ef0530f8bf581d73a29cdc03766",
+    "Program/RSXFragmentProgram.h": "adf3b0b0183787c358ce5c8b7220009bd746e2f916d4c5cf17a0db80f036b791",
+    "Program/FragmentProgramDecompiler.cpp": "8d49d2637c4429a52e60d1ca3b243fa89299ad3b7d1a48fc8ad3f7769e2ae4af",
+    "Program/Assembler/FPOpcodes.h": "73ee50a6f416e78f230874fe7611ac540cc13f17a012f5877208e8ad33562cd8",
+    "Program/GLSLCommon.cpp": "19732c28a0891a5f50c4d1997a2f02fcc00ed2752c37ea54cfc3f84ff2ed7524",
+    "Program/GLSLSnippets/RSXProg/RSXVertexPrologue.glsl": "e7de749e1de082e744060020f3fdaa5bf177f29f4aec0cd68e23bb2e79e5912a",
+    "VK/VKVertexProgram.cpp": "4bbfa54be55e110fcf7a46aaedce2680c761b23dba8c4689020e0e21029f49ad"
+  },
+  "tool_correction": {
+    "file": "tools/fp_disasm.py",
+    "test": "tools/test_fp_disasm.py",
+    "problem": "SRC0.abs used bit18 instead of native29; onlySRC2 owns indexed-input flags.",
+    "test_result": "4 focused independent native-union layout checks passed",
+    "scope": "Disassembly text corrected; no runtime/server change."
+  },
+  "remaining": [
+    "Sensitive clean original visible surface and exact same-field draw-parameter contrast required before field acceptance.",
+    "Pink/white Character hair artifact prevents assuming palette sensitivity from this capture.",
+    "No HairColor1/FeatureIndex/FeatureColor/Personality/PlayerSensor.Level/fractional_level promotion."
+  ],
+  "review_addendum": {
+    "date": "2026-10-31",
+    "root_review": "Root accepted source-only scope and authorized clean roster-hover same-field2414/2417 contrast, subject to explicit ENV timing. No field acceptance.",
+    "independent_review": "../infrastructure/hair-draw001-independent-source-review.json",
+    "independent_review_sha256": "8609c08d02b51561b98c2161ffca7a5322b9132cef677ee796c2f7bd8b102118",
+    "independent_review_complete": true,
+    "prior_pending_flag_is_historical": true,
+    "actual_restart": {
+      "enabled": true,
+      "index": 65535,
+      "markers_in_508_index_slice": 39,
+      "remaining_unique_vertices": 196,
+      "valid_index_range": [
+        0,
+        195
+      ]
+    },
+    "closure_clarification": "All owned containers exited with PID0; client Docker exit code137 and server exit code0. PID0 is not an exit-code0 claim.",
+    "literal_index_units": "MAD is at16*16=256 bytes of captured fragment program; the following RGBA literal begins272. Indices are16-byte word indices, not semantic-instruction counts.",
+    "next": "hair-hover002 offline prep; no second native client until ENV explicit handback because AMD VRAM headroom is insufficient."
+  }
+}

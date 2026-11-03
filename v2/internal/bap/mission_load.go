@@ -31,7 +31,7 @@ func (c *missionLoadContinuation) finish(ctx context.Context, owner *storyDelive
 			}
 			prepared.Load.GoalPhase, prepared.Load.Goal = 2, c.target
 			prepared.Membership.Load = prepared.Load.Marshal()
-			prepared.Globals.InsertionPoint, prepared.Globals.SpawnHash = c.target.Index, c.target.Hash
+			prepared.Globals.ReferenceIndex, prepared.Globals.ReferenceHash = c.target.Index, c.target.Hash
 		}
 		wire := *s.restorationWire()
 		rows, membership, err := prepared.activityLoadRows(&wire, s.serviceToken)

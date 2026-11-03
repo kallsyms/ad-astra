@@ -1,0 +1,4040 @@
+diff --git a/tools/package_talent_upgrade_policies.py b/tools/package_talent_upgrade_policies.py
+index 726ed47e..0f4d1cbf 100644
+--- a/tools/package_talent_upgrade_policies.py
++++ b/tools/package_talent_upgrade_policies.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Extract the free deterministic prerequisite closure of native Super nodes.
++"""Extract free deterministic upgrades and same-set subclass switch policies.
+ 
+ Inputs retain complete pinned grid rows and exact progression row/step bytes.
+ The property array header is activation-8, not the activation itself. Native
+@@ -34,12 +34,7 @@ def decode_grid(source):
+     if word(row, 0) != progression["hash"] or len(records) != word(row, 8) * 8:
+         raise ValueError("progression source row mismatch")
+     amounts = [word(records, index * 8) for index in range(word(row, 8))]
+-    pending, seen, policies, evidence = [source["superNode"]], set(), [], []
+-    while pending:
+-        index = pending.pop(0)
+-        if index in seen:
+-            continue
+-        seen.add(index)
++    def decode_node(index):
+         node = nodes[index]
+         activation = node + word(data, node + 16) + 40
+         property_header = activation - 8
+@@ -53,7 +48,6 @@ def decode_grid(source):
+         members = [] if required_set == NO_SET else [i for i, address in enumerate(nodes) if word(data, address + 28) == required_set]
+         if (required_set != NO_SET and not members) or index in members:
+             raise ValueError("unresolved or self-dependent native node set")
+-        pending.extend(members)
+         rank = data[activation + 20]
+         if rank > len(amounts):
+             raise ValueError("activation rank exceeds source progression")
+@@ -62,13 +56,41 @@ def decode_grid(source):
+                       definitionVersion="ps3-1.24-free-talent-upgrade-v2", sources=[SOURCE])
+         if members:
+             policy["requiredAnyNodes"] = members
+-        policies.append(policy)
+-        evidence.append(dict(node=index, nodeOffset=node, activationOffset=activation,
++        evidence = dict(node=index, nodeOffset=node, activationOffset=activation,
+                              propertyHeaderOffset=property_header, minimumGridRank=rank,
+                              requiredNodeSetHash=required_set, requiredAnyNodes=members,
+                              explicitPrerequisiteCount=0, materialCount=0, conditionCount=0,
+-                             alternateActionFlag=0, boundItemRestrictionRelative=0, nodeFlags=0))
+-    return policies, evidence
++                             alternateActionFlag=0, boundItemRestrictionRelative=0, nodeFlags=0)
++        return policy, evidence
++
++    pending, seen, policies, evidence = [source["superNode"]], set(), [], []
++    while pending:
++        index = pending.pop(0)
++        if index in seen:
++            continue
++        seen.add(index)
++        policy, proof = decode_node(index)
++        pending.extend(policy.get("requiredAnyNodes", []))
++        policies.append(policy)
++        evidence.append(proof)
++
++    switches, switch_evidence = [], []
++    for index, node in enumerate(nodes):
++        own_set = word(data, node + 28)
++        members = [i for i, address in enumerate(nodes) if word(data, address + 28) == own_set]
++        if own_set in (0, NO_SET) or len(members) < 2:
++            continue
++        try:
++            policy, proof = decode_node(index)
++        except ValueError:
++            # Unsupported costs, conditions, random/sequential steps remain
++            # outside the switch domain, even if a sibling is supported.
++            continue
++        policy.update(nodeSetHash=own_set, sameSetNodes=members,
++                      definitionVersion="ps3-1.24-free-talent-switch-v1")
++        switches.append(policy)
++        switch_evidence.append(dict(proof, nodeSetHash=own_set, sameSetNodes=members))
++    return policies, evidence, switches, switch_evidence
+ 
+ 
+ def main():
+@@ -78,15 +100,18 @@ def main():
+     parser.add_argument("--evidence", type=Path, required=True)
+     args = parser.parse_args()
+     fixture = json.loads(args.fixture.read_text())
+-    policies, grids = [], []
++    policies, switches, grids = [], [], []
+     for source in fixture["grids"]:
+-        decoded, evidence = decode_grid(source)
++        decoded, evidence, switch_rows, switch_evidence = decode_grid(source)
+         policies.extend(decoded)
+-        grids.append(dict(gridHash=source["gridHash"], source=source["source"], nodes=evidence))
++        switches.extend(switch_rows)
++        grids.append(dict(gridHash=source["gridHash"], source=source["source"], nodes=evidence,
++                          switches=switch_evidence))
+     policies.sort(key=lambda policy: (policy["gridHash"], policy["nodeIndex"]))
+-    args.output.write_text(json.dumps(dict(version=1, policies=policies), indent=2) + "\n")
++    switches.sort(key=lambda policy: (policy["gridHash"], policy["nodeIndex"]))
++    args.output.write_text(json.dumps(dict(version=1, policies=policies, switchPolicies=switches), indent=2) + "\n")
+     args.evidence.write_text(json.dumps(dict(grids=grids, fixtureSHA256=hashlib.sha256(args.fixture.read_bytes()).hexdigest()), indent=2) + "\n")
+-    print(f"{len(policies)} source-qualified free deterministic nodes across {len(grids)} grids")
++    print(f"{len(policies)} upgrade and {len(switches)} switch policies across {len(grids)} grids")
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/v2/internal/db/talent_upgrades.go b/v2/internal/db/talent_upgrades.go
+index acfc0443..7698c365 100644
+--- a/v2/internal/db/talent_upgrades.go
++++ b/v2/internal/db/talent_upgrades.go
+@@ -95,12 +95,16 @@ func (s *Store) UpgradeItemTalent(ctx context.Context, request TalentNodeUpgrade
+ 			}
+ 			return finishTalentUpgradeTx(ctx, tx, request, encodedRequest, decision, changed)
+ 		}
+-		if request.SwitchOnly {
+-			return fail(fmt.Errorf("talent switching is not qualified for this item"))
+-		}
+ 		if bucket != "subclass" && bucket != "class_ability" || definition.ClassType < 0 || definition.ClassType > 2 || []string{"titan", "hunter", "warlock"}[definition.ClassType] != character.Class {
+ 			return fail(fmt.Errorf("owned subclass talent source identity mismatch"))
+ 		}
++		if request.SwitchOnly {
++			decision, changed, err := s.switchSubclassTalentTx(ctx, tx, request, itemID, state, definition.TalentGridHash)
++			if err != nil {
++				return fail(err)
++			}
++			return finishTalentUpgradeTx(ctx, tx, request, encodedRequest, decision, changed)
++		}
+ 		policy, supported := investment.TalentNodeUpgradePolicyByGridNode(definition.TalentGridHash, request.NodeIndex)
+ 		grid, gridKnown := investment.TalentGridByHash(definition.TalentGridHash)
+ 		if !supported || !gridKnown || policy.GridHash != grid.Hash || policy.NodeIndex != request.NodeIndex || policy.XPIndex < 0 || policy.XPIndex >= 3 || policy.MinimumXP < 0 || request.NodeIndex >= len(grid.Nodes) {
+@@ -146,6 +150,84 @@ func (s *Store) UpgradeItemTalent(ctx context.Context, request TalentNodeUpgrade
+ 	})
+ }
+ 
++func (s *Store) switchSubclassTalentTx(ctx context.Context, tx *transaction, request TalentNodeUpgradeRequest, itemID string, state investment.TalentState, gridHash uint32) (talentUpgradeDecision, bool, error) {
++	policy, supported := investment.TalentNodeSwitchPolicyByGridNode(gridHash, request.NodeIndex)
++	grid, known := investment.TalentGridByHash(gridHash)
++	decision := talentUpgradeDecision{DefinitionVersion: policy.DefinitionVersion,
++		Result: QuestVendorActionResult{CharacterID: request.CharacterID, Outcome: "talent-node-selected"}}
++	deny := func(reason string) (talentUpgradeDecision, bool, error) {
++		decision.Rejection = reason
++		return decision, false, nil
++	}
++	if !supported || !known || state.Grid != grid.Index || state.Progression != grid.Progression {
++		return deny("subclass switch lacks a qualified source grid and step")
++	}
++	active := -1
++	members := map[int]bool{}
++	for _, index := range policy.SameSetNodes {
++		members[index] = true
++		if state.Nodes[index] > 1 || state.Nodes[index] != 0 && active != -1 {
++			return deny("subclass switch requires one unambiguous active same-set step")
++		}
++		if state.Nodes[index] != 0 {
++			active = index
++		}
++	}
++	previous, supported := investment.TalentNodeSwitchPolicyByGridNode(gridHash, active)
++	if active == -1 || !supported || previous.NodeSetHash != policy.NodeSetHash {
++		return deny("subclass switch requires a qualified active alternative")
++	}
++	if int64(state.XP[policy.XPIndex]) < int64(policy.MinimumXP) || !talentPrerequisitesAcquired(state, policy.TalentNodeUpgradePolicy) {
++		return deny("subclass switch target is not eligible at the owned item XP and prerequisites")
++	}
++	oldStep, newStep := grid.Nodes[active].Steps[0], grid.Nodes[request.NodeIndex].Steps[0]
++	next := state
++	// Remove only the declared selection of this set. An inconsistent selection
++	// must not be normalized into a purchase or overwrite another set's ability.
++	for slot, selection := range state.Abilities {
++		if !members[int(selection[0])] {
++			continue
++		}
++		valid := false
++		for _, ability := range oldStep.Abilities {
++			valid = valid || selection == [3]int8{int8(active), 0, int8(ability[1])} && ability[0] == slot
++		}
++		if !valid {
++			return deny("subclass switch has inconsistent active ability selections")
++		}
++		next.Abilities[slot] = [3]int8{-1, -1, -1}
++	}
++	for _, ability := range oldStep.Abilities {
++		if ability[0] < 0 || ability[0] >= len(state.Abilities) || ability[1] < 0 || ability[1] > 127 ||
++			state.Abilities[ability[0]] != [3]int8{int8(active), 0, int8(ability[1])} {
++			return deny("subclass switch lost the active declared ability")
++		}
++	}
++	for _, ability := range newStep.Abilities {
++		if ability[0] < 0 || ability[0] >= len(next.Abilities) || ability[1] < 0 || ability[1] > 127 || next.Abilities[ability[0]] != [3]int8{-1, -1, -1} {
++			return deny("subclass switch would overwrite another ability selection")
++		}
++		next.Abilities[ability[0]] = [3]int8{int8(request.NodeIndex), 0, int8(ability[1])}
++	}
++	next.Nodes[active], next.Nodes[request.NodeIndex] = 0, 1
++	if next == state {
++		return decision, false, nil
++	}
++	encoded, err := json.Marshal(next)
++	if err != nil {
++		return decision, false, err
++	}
++	if _, err := tx.ExecContext(ctx, `UPDATE item_talent_state SET state_json=? WHERE item_id=?`, string(encoded), itemID); err != nil {
++		return decision, false, err
++	}
++	changes, _, err := s.reconcileQuestConditionsTx(ctx, tx, request.AccountID, request.CharacterID)
++	if err != nil {
++		return decision, false, err
++	}
++	mergeQuestChanges(&decision.Result, changes)
++	return decision, true, nil
++}
++
+ func finishTalentUpgradeTx(ctx context.Context, tx *transaction, request TalentNodeUpgradeRequest, encodedRequest []byte, decision talentUpgradeDecision, changed bool) (QuestVendorActionResult, bool, error) {
+ 	encoded, err := json.Marshal(decision)
+ 	if err != nil {
+diff --git a/v2/internal/investment/talent_node_upgrades.json b/v2/internal/investment/talent_node_upgrades.json
+index 11e0c9e2..a8df6bc0 100644
+--- a/v2/internal/investment/talent_node_upgrades.json
++++ b/v2/internal/investment/talent_node_upgrades.json
+@@ -409,5 +409,3085 @@
+         0
+       ]
+     }
++  ],
++  "switchPolicies": [
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 1,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 31000,
++      "requiredNodeSetHash": 2166136261,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "nodeSetHash": 587580340,
++      "sameSetNodes": [
++        1,
++        16,
++        17
++      ]
++    },
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 2,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 400000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        12
++      ],
++      "nodeSetHash": 1981844955,
++      "sameSetNodes": [
++        2,
++        11,
++        23
++      ]
++    },
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 3,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 49000,
++      "requiredNodeSetHash": 161255983,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        20
++      ],
++      "nodeSetHash": 1265324894,
++      "sameSetNodes": [
++        3,
++        18,
++        19
++      ]
++    },
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 4,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 127000,
++      "requiredNodeSetHash": 1902129783,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        26,
++        28,
++        29
++      ],
++      "nodeSetHash": 2798109548,
++      "sameSetNodes": [
++        4,
++        5,
++        6
++      ]
++    },
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 5,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 535000,
++      "requiredNodeSetHash": 1902129783,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        26,
++        28,
++        29
++      ],
++      "nodeSetHash": 2798109548,
++      "sameSetNodes": [
++        4,
++        5,
++        6
++      ]
++    },
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 6,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 85000,
++      "requiredNodeSetHash": 1902129783,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        26,
++        28,
++        29
++      ],
++      "nodeSetHash": 2798109548,
++      "sameSetNodes": [
++        4,
++        5,
++        6
++      ]
++    },
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 7,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 103000,
++      "requiredNodeSetHash": 1902129782,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        21,
++        25,
++        27
++      ],
++      "nodeSetHash": 2188307435,
++      "sameSetNodes": [
++        7,
++        8,
++        9
++      ]
++    },
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 8,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 67000,
++      "requiredNodeSetHash": 1902129782,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        21,
++        25,
++        27
++      ],
++      "nodeSetHash": 2188307435,
++      "sameSetNodes": [
++        7,
++        8,
++        9
++      ]
++    },
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 9,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 445000,
++      "requiredNodeSetHash": 1902129782,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        21,
++        25,
++        27
++      ],
++      "nodeSetHash": 2188307435,
++      "sameSetNodes": [
++        7,
++        8,
++        9
++      ]
++    },
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 11,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 220000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        12
++      ],
++      "nodeSetHash": 1981844955,
++      "sameSetNodes": [
++        2,
++        11,
++        23
++      ]
++    },
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 14,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 310000,
++      "requiredNodeSetHash": 3471915293,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        0
++      ],
++      "nodeSetHash": 18352244,
++      "sameSetNodes": [
++        14,
++        15,
++        22
++      ]
++    },
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 15,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 40000,
++      "requiredNodeSetHash": 3471915293,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        0
++      ],
++      "nodeSetHash": 18352244,
++      "sameSetNodes": [
++        14,
++        15,
++        22
++      ]
++    },
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 16,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 900,
++      "requiredNodeSetHash": 2166136261,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "nodeSetHash": 587580340,
++      "sameSetNodes": [
++        1,
++        16,
++        17
++      ]
++    },
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 17,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 145000,
++      "requiredNodeSetHash": 2166136261,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "nodeSetHash": 587580340,
++      "sameSetNodes": [
++        1,
++        16,
++        17
++      ]
++    },
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 18,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 355000,
++      "requiredNodeSetHash": 161255983,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        20
++      ],
++      "nodeSetHash": 1265324894,
++      "sameSetNodes": [
++        3,
++        18,
++        19
++      ]
++    },
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 19,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 190000,
++      "requiredNodeSetHash": 161255983,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        20
++      ],
++      "nodeSetHash": 1265324894,
++      "sameSetNodes": [
++        3,
++        18,
++        19
++      ]
++    },
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 21,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 265000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        12
++      ],
++      "nodeSetHash": 1902129782,
++      "sameSetNodes": [
++        21,
++        25,
++        27
++      ]
++    },
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 22,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 166000,
++      "requiredNodeSetHash": 3471915293,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        0
++      ],
++      "nodeSetHash": 18352244,
++      "sameSetNodes": [
++        14,
++        15,
++        22
++      ]
++    },
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 23,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 58000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        12
++      ],
++      "nodeSetHash": 1981844955,
++      "sameSetNodes": [
++        2,
++        11,
++        23
++      ]
++    },
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 25,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 23000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        12
++      ],
++      "nodeSetHash": 1902129782,
++      "sameSetNodes": [
++        21,
++        25,
++        27
++      ]
++    },
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 26,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 112000,
++      "requiredNodeSetHash": 2188307435,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        7,
++        8,
++        9
++      ],
++      "nodeSetHash": 1902129783,
++      "sameSetNodes": [
++        26,
++        28,
++        29
++      ]
++    },
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 27,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 94000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        12
++      ],
++      "nodeSetHash": 1902129782,
++      "sameSetNodes": [
++        21,
++        25,
++        27
++      ]
++    },
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 28,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 490000,
++      "requiredNodeSetHash": 2188307435,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        7,
++        8,
++        9
++      ],
++      "nodeSetHash": 1902129783,
++      "sameSetNodes": [
++        26,
++        28,
++        29
++      ]
++    },
++    {
++      "gridHash": 329013260,
++      "nodeIndex": 29,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 76000,
++      "requiredNodeSetHash": 2188307435,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        7,
++        8,
++        9
++      ],
++      "nodeSetHash": 1902129783,
++      "sameSetNodes": [
++        26,
++        28,
++        29
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 1,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 900,
++      "requiredNodeSetHash": 2166136261,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "nodeSetHash": 587580340,
++      "sameSetNodes": [
++        1,
++        15,
++        16
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 2,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 220000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        10
++      ],
++      "nodeSetHash": 1981844955,
++      "sameSetNodes": [
++        2,
++        11,
++        22
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 3,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 49000,
++      "requiredNodeSetHash": 161255983,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        19
++      ],
++      "nodeSetHash": 1265324894,
++      "sameSetNodes": [
++        3,
++        17,
++        18
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 4,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 535000,
++      "requiredNodeSetHash": 1902129783,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        23,
++        28,
++        29
++      ],
++      "nodeSetHash": 2798109548,
++      "sameSetNodes": [
++        4,
++        5,
++        6
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 5,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 127000,
++      "requiredNodeSetHash": 1902129783,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        23,
++        28,
++        29
++      ],
++      "nodeSetHash": 2798109548,
++      "sameSetNodes": [
++        4,
++        5,
++        6
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 6,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 85000,
++      "requiredNodeSetHash": 1902129783,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        23,
++        28,
++        29
++      ],
++      "nodeSetHash": 2798109548,
++      "sameSetNodes": [
++        4,
++        5,
++        6
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 7,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 445000,
++      "requiredNodeSetHash": 1902129782,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        24,
++        26,
++        27
++      ],
++      "nodeSetHash": 2188307435,
++      "sameSetNodes": [
++        7,
++        8,
++        9
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 8,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 67000,
++      "requiredNodeSetHash": 1902129782,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        24,
++        26,
++        27
++      ],
++      "nodeSetHash": 2188307435,
++      "sameSetNodes": [
++        7,
++        8,
++        9
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 9,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 103000,
++      "requiredNodeSetHash": 1902129782,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        24,
++        26,
++        27
++      ],
++      "nodeSetHash": 2188307435,
++      "sameSetNodes": [
++        7,
++        8,
++        9
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 11,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 400000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        10
++      ],
++      "nodeSetHash": 1981844955,
++      "sameSetNodes": [
++        2,
++        11,
++        22
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 13,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 310000,
++      "requiredNodeSetHash": 3471915293,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        0
++      ],
++      "nodeSetHash": 18352244,
++      "sameSetNodes": [
++        13,
++        14,
++        21
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 14,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 40000,
++      "requiredNodeSetHash": 3471915293,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        0
++      ],
++      "nodeSetHash": 18352244,
++      "sameSetNodes": [
++        13,
++        14,
++        21
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 15,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 145000,
++      "requiredNodeSetHash": 2166136261,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "nodeSetHash": 587580340,
++      "sameSetNodes": [
++        1,
++        15,
++        16
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 16,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 31000,
++      "requiredNodeSetHash": 2166136261,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "nodeSetHash": 587580340,
++      "sameSetNodes": [
++        1,
++        15,
++        16
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 17,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 190000,
++      "requiredNodeSetHash": 161255983,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        19
++      ],
++      "nodeSetHash": 1265324894,
++      "sameSetNodes": [
++        3,
++        17,
++        18
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 18,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 355000,
++      "requiredNodeSetHash": 161255983,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        19
++      ],
++      "nodeSetHash": 1265324894,
++      "sameSetNodes": [
++        3,
++        17,
++        18
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 21,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 166000,
++      "requiredNodeSetHash": 3471915293,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        0
++      ],
++      "nodeSetHash": 18352244,
++      "sameSetNodes": [
++        13,
++        14,
++        21
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 22,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 58000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        10
++      ],
++      "nodeSetHash": 1981844955,
++      "sameSetNodes": [
++        2,
++        11,
++        22
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 23,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 112000,
++      "requiredNodeSetHash": 2188307435,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        7,
++        8,
++        9
++      ],
++      "nodeSetHash": 1902129783,
++      "sameSetNodes": [
++        23,
++        28,
++        29
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 24,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 23000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        10
++      ],
++      "nodeSetHash": 1902129782,
++      "sameSetNodes": [
++        24,
++        26,
++        27
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 26,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 94000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        10
++      ],
++      "nodeSetHash": 1902129782,
++      "sameSetNodes": [
++        24,
++        26,
++        27
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 27,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 265000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        10
++      ],
++      "nodeSetHash": 1902129782,
++      "sameSetNodes": [
++        24,
++        26,
++        27
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 28,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 490000,
++      "requiredNodeSetHash": 2188307435,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        7,
++        8,
++        9
++      ],
++      "nodeSetHash": 1902129783,
++      "sameSetNodes": [
++        23,
++        28,
++        29
++      ]
++    },
++    {
++      "gridHash": 1354605290,
++      "nodeIndex": 29,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 76000,
++      "requiredNodeSetHash": 2188307435,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        7,
++        8,
++        9
++      ],
++      "nodeSetHash": 1902129783,
++      "sameSetNodes": [
++        23,
++        28,
++        29
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 1,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 145000,
++      "requiredNodeSetHash": 2166136261,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "nodeSetHash": 587580340,
++      "sameSetNodes": [
++        1,
++        16,
++        17
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 2,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 400000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        11
++      ],
++      "nodeSetHash": 1981844955,
++      "sameSetNodes": [
++        2,
++        12,
++        23
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 3,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 49000,
++      "requiredNodeSetHash": 161255983,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        20
++      ],
++      "nodeSetHash": 1265324894,
++      "sameSetNodes": [
++        3,
++        18,
++        19
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 4,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 85000,
++      "requiredNodeSetHash": 1902129783,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        26,
++        28,
++        29
++      ],
++      "nodeSetHash": 2798109548,
++      "sameSetNodes": [
++        4,
++        5,
++        6
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 5,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 535000,
++      "requiredNodeSetHash": 1902129783,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        26,
++        28,
++        29
++      ],
++      "nodeSetHash": 2798109548,
++      "sameSetNodes": [
++        4,
++        5,
++        6
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 6,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 127000,
++      "requiredNodeSetHash": 1902129783,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        26,
++        28,
++        29
++      ],
++      "nodeSetHash": 2798109548,
++      "sameSetNodes": [
++        4,
++        5,
++        6
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 7,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 445000,
++      "requiredNodeSetHash": 1902129782,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        13,
++        25,
++        27
++      ],
++      "nodeSetHash": 2188307435,
++      "sameSetNodes": [
++        7,
++        8,
++        9
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 8,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 103000,
++      "requiredNodeSetHash": 1902129782,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        13,
++        25,
++        27
++      ],
++      "nodeSetHash": 2188307435,
++      "sameSetNodes": [
++        7,
++        8,
++        9
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 9,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 67000,
++      "requiredNodeSetHash": 1902129782,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        13,
++        25,
++        27
++      ],
++      "nodeSetHash": 2188307435,
++      "sameSetNodes": [
++        7,
++        8,
++        9
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 12,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 58000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        11
++      ],
++      "nodeSetHash": 1981844955,
++      "sameSetNodes": [
++        2,
++        12,
++        23
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 13,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 265000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        11
++      ],
++      "nodeSetHash": 1902129782,
++      "sameSetNodes": [
++        13,
++        25,
++        27
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 14,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 40000,
++      "requiredNodeSetHash": 3471915293,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        0
++      ],
++      "nodeSetHash": 18352244,
++      "sameSetNodes": [
++        14,
++        15,
++        22
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 15,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 310000,
++      "requiredNodeSetHash": 3471915293,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        0
++      ],
++      "nodeSetHash": 18352244,
++      "sameSetNodes": [
++        14,
++        15,
++        22
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 16,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 900,
++      "requiredNodeSetHash": 2166136261,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "nodeSetHash": 587580340,
++      "sameSetNodes": [
++        1,
++        16,
++        17
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 17,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 31000,
++      "requiredNodeSetHash": 2166136261,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "nodeSetHash": 587580340,
++      "sameSetNodes": [
++        1,
++        16,
++        17
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 18,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 190000,
++      "requiredNodeSetHash": 161255983,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        20
++      ],
++      "nodeSetHash": 1265324894,
++      "sameSetNodes": [
++        3,
++        18,
++        19
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 19,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 355000,
++      "requiredNodeSetHash": 161255983,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        20
++      ],
++      "nodeSetHash": 1265324894,
++      "sameSetNodes": [
++        3,
++        18,
++        19
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 22,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 166000,
++      "requiredNodeSetHash": 3471915293,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        0
++      ],
++      "nodeSetHash": 18352244,
++      "sameSetNodes": [
++        14,
++        15,
++        22
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 23,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 220000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        11
++      ],
++      "nodeSetHash": 1981844955,
++      "sameSetNodes": [
++        2,
++        12,
++        23
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 25,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 23000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        11
++      ],
++      "nodeSetHash": 1902129782,
++      "sameSetNodes": [
++        13,
++        25,
++        27
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 26,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 112000,
++      "requiredNodeSetHash": 2188307435,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        7,
++        8,
++        9
++      ],
++      "nodeSetHash": 1902129783,
++      "sameSetNodes": [
++        26,
++        28,
++        29
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 27,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 94000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        11
++      ],
++      "nodeSetHash": 1902129782,
++      "sameSetNodes": [
++        13,
++        25,
++        27
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 28,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 490000,
++      "requiredNodeSetHash": 2188307435,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        7,
++        8,
++        9
++      ],
++      "nodeSetHash": 1902129783,
++      "sameSetNodes": [
++        26,
++        28,
++        29
++      ]
++    },
++    {
++      "gridHash": 1457455054,
++      "nodeIndex": 29,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 76000,
++      "requiredNodeSetHash": 2188307435,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        7,
++        8,
++        9
++      ],
++      "nodeSetHash": 1902129783,
++      "sameSetNodes": [
++        26,
++        28,
++        29
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 0,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 166000,
++      "requiredNodeSetHash": 3471915293,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        14
++      ],
++      "nodeSetHash": 18352244,
++      "sameSetNodes": [
++        0,
++        8,
++        15
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 1,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 31000,
++      "requiredNodeSetHash": 2166136261,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "nodeSetHash": 587580340,
++      "sameSetNodes": [
++        1,
++        16,
++        17
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 2,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 220000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        11
++      ],
++      "nodeSetHash": 1981844955,
++      "sameSetNodes": [
++        2,
++        12,
++        24
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 3,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 190000,
++      "requiredNodeSetHash": 161255983,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        20
++      ],
++      "nodeSetHash": 1265324894,
++      "sameSetNodes": [
++        3,
++        18,
++        19
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 4,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 103000,
++      "requiredNodeSetHash": 1902129782,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        21,
++        23,
++        27
++      ],
++      "nodeSetHash": 2188307435,
++      "sameSetNodes": [
++        4,
++        9,
++        25
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 5,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 127000,
++      "requiredNodeSetHash": 1902129783,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        26,
++        28,
++        29
++      ],
++      "nodeSetHash": 2798109548,
++      "sameSetNodes": [
++        5,
++        6,
++        7
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 6,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 535000,
++      "requiredNodeSetHash": 1902129783,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        26,
++        28,
++        29
++      ],
++      "nodeSetHash": 2798109548,
++      "sameSetNodes": [
++        5,
++        6,
++        7
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 7,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 85000,
++      "requiredNodeSetHash": 1902129783,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        26,
++        28,
++        29
++      ],
++      "nodeSetHash": 2798109548,
++      "sameSetNodes": [
++        5,
++        6,
++        7
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 8,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 310000,
++      "requiredNodeSetHash": 3471915293,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        14
++      ],
++      "nodeSetHash": 18352244,
++      "sameSetNodes": [
++        0,
++        8,
++        15
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 9,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 67000,
++      "requiredNodeSetHash": 1902129782,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        21,
++        23,
++        27
++      ],
++      "nodeSetHash": 2188307435,
++      "sameSetNodes": [
++        4,
++        9,
++        25
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 12,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 400000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        11
++      ],
++      "nodeSetHash": 1981844955,
++      "sameSetNodes": [
++        2,
++        12,
++        24
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 15,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 40000,
++      "requiredNodeSetHash": 3471915293,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        14
++      ],
++      "nodeSetHash": 18352244,
++      "sameSetNodes": [
++        0,
++        8,
++        15
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 16,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 145000,
++      "requiredNodeSetHash": 2166136261,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "nodeSetHash": 587580340,
++      "sameSetNodes": [
++        1,
++        16,
++        17
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 17,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 900,
++      "requiredNodeSetHash": 2166136261,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "nodeSetHash": 587580340,
++      "sameSetNodes": [
++        1,
++        16,
++        17
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 18,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 355000,
++      "requiredNodeSetHash": 3471915293,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        14
++      ],
++      "nodeSetHash": 1265324894,
++      "sameSetNodes": [
++        3,
++        18,
++        19
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 19,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 49000,
++      "requiredNodeSetHash": 161255983,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        20
++      ],
++      "nodeSetHash": 1265324894,
++      "sameSetNodes": [
++        3,
++        18,
++        19
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 21,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 265000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        11
++      ],
++      "nodeSetHash": 1902129782,
++      "sameSetNodes": [
++        21,
++        23,
++        27
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 23,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 23000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        11
++      ],
++      "nodeSetHash": 1902129782,
++      "sameSetNodes": [
++        21,
++        23,
++        27
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 24,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 58000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        11
++      ],
++      "nodeSetHash": 1981844955,
++      "sameSetNodes": [
++        2,
++        12,
++        24
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 25,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 445000,
++      "requiredNodeSetHash": 1902129782,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        21,
++        23,
++        27
++      ],
++      "nodeSetHash": 2188307435,
++      "sameSetNodes": [
++        4,
++        9,
++        25
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 26,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 112000,
++      "requiredNodeSetHash": 2188307435,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        4,
++        9,
++        25
++      ],
++      "nodeSetHash": 1902129783,
++      "sameSetNodes": [
++        26,
++        28,
++        29
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 27,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 94000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        11
++      ],
++      "nodeSetHash": 1902129782,
++      "sameSetNodes": [
++        21,
++        23,
++        27
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 28,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 490000,
++      "requiredNodeSetHash": 2188307435,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        4,
++        9,
++        25
++      ],
++      "nodeSetHash": 1902129783,
++      "sameSetNodes": [
++        26,
++        28,
++        29
++      ]
++    },
++    {
++      "gridHash": 2164667995,
++      "nodeIndex": 29,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 76000,
++      "requiredNodeSetHash": 2188307435,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        4,
++        9,
++        25
++      ],
++      "nodeSetHash": 1902129783,
++      "sameSetNodes": [
++        26,
++        28,
++        29
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 1,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 145000,
++      "requiredNodeSetHash": 2166136261,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "nodeSetHash": 587580340,
++      "sameSetNodes": [
++        1,
++        15,
++        16
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 2,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 400000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        10
++      ],
++      "nodeSetHash": 1981844955,
++      "sameSetNodes": [
++        2,
++        11,
++        23
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 3,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 190000,
++      "requiredNodeSetHash": 161255983,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        20
++      ],
++      "nodeSetHash": 1265324894,
++      "sameSetNodes": [
++        3,
++        17,
++        18
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 4,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 127000,
++      "requiredNodeSetHash": 1902129783,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        26,
++        28,
++        29
++      ],
++      "nodeSetHash": 2798109548,
++      "sameSetNodes": [
++        4,
++        5,
++        6
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 5,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 85000,
++      "requiredNodeSetHash": 1902129783,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        26,
++        28,
++        29
++      ],
++      "nodeSetHash": 2798109548,
++      "sameSetNodes": [
++        4,
++        5,
++        6
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 6,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 535000,
++      "requiredNodeSetHash": 1902129783,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        26,
++        28,
++        29
++      ],
++      "nodeSetHash": 2798109548,
++      "sameSetNodes": [
++        4,
++        5,
++        6
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 7,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 445000,
++      "requiredNodeSetHash": 1902129782,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        19,
++        25,
++        27
++      ],
++      "nodeSetHash": 2188307435,
++      "sameSetNodes": [
++        7,
++        8,
++        22
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 8,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 67000,
++      "requiredNodeSetHash": 1902129782,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        19,
++        25,
++        27
++      ],
++      "nodeSetHash": 2188307435,
++      "sameSetNodes": [
++        7,
++        8,
++        22
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 11,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 58000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        10
++      ],
++      "nodeSetHash": 1981844955,
++      "sameSetNodes": [
++        2,
++        11,
++        23
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 13,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 40000,
++      "requiredNodeSetHash": 3471915293,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        0
++      ],
++      "nodeSetHash": 18352244,
++      "sameSetNodes": [
++        13,
++        14,
++        21
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 14,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 310000,
++      "requiredNodeSetHash": 3471915293,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        0
++      ],
++      "nodeSetHash": 18352244,
++      "sameSetNodes": [
++        13,
++        14,
++        21
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 15,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 900,
++      "requiredNodeSetHash": 2166136261,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "nodeSetHash": 587580340,
++      "sameSetNodes": [
++        1,
++        15,
++        16
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 16,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 31000,
++      "requiredNodeSetHash": 2166136261,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "nodeSetHash": 587580340,
++      "sameSetNodes": [
++        1,
++        15,
++        16
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 17,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 355000,
++      "requiredNodeSetHash": 161255983,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        20
++      ],
++      "nodeSetHash": 1265324894,
++      "sameSetNodes": [
++        3,
++        17,
++        18
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 18,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 49000,
++      "requiredNodeSetHash": 161255983,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        20
++      ],
++      "nodeSetHash": 1265324894,
++      "sameSetNodes": [
++        3,
++        17,
++        18
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 19,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 265000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        10
++      ],
++      "nodeSetHash": 1902129782,
++      "sameSetNodes": [
++        19,
++        25,
++        27
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 21,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 166000,
++      "requiredNodeSetHash": 3471915293,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        0
++      ],
++      "nodeSetHash": 18352244,
++      "sameSetNodes": [
++        13,
++        14,
++        21
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 22,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 103000,
++      "requiredNodeSetHash": 1902129782,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        19,
++        25,
++        27
++      ],
++      "nodeSetHash": 2188307435,
++      "sameSetNodes": [
++        7,
++        8,
++        22
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 23,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 220000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        10
++      ],
++      "nodeSetHash": 1981844955,
++      "sameSetNodes": [
++        2,
++        11,
++        23
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 25,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 23000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        10
++      ],
++      "nodeSetHash": 1902129782,
++      "sameSetNodes": [
++        19,
++        25,
++        27
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 26,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 112000,
++      "requiredNodeSetHash": 2188307435,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        7,
++        8,
++        22
++      ],
++      "nodeSetHash": 1902129783,
++      "sameSetNodes": [
++        26,
++        28,
++        29
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 27,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 94000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        10
++      ],
++      "nodeSetHash": 1902129782,
++      "sameSetNodes": [
++        19,
++        25,
++        27
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 28,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 490000,
++      "requiredNodeSetHash": 2188307435,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        7,
++        8,
++        22
++      ],
++      "nodeSetHash": 1902129783,
++      "sameSetNodes": [
++        26,
++        28,
++        29
++      ]
++    },
++    {
++      "gridHash": 4027063972,
++      "nodeIndex": 29,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 76000,
++      "requiredNodeSetHash": 2188307435,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        7,
++        8,
++        22
++      ],
++      "nodeSetHash": 1902129783,
++      "sameSetNodes": [
++        26,
++        28,
++        29
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 1,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 900,
++      "requiredNodeSetHash": 2166136261,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "nodeSetHash": 587580340,
++      "sameSetNodes": [
++        1,
++        16,
++        17
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 2,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 220000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        11
++      ],
++      "nodeSetHash": 1981844955,
++      "sameSetNodes": [
++        2,
++        12,
++        23
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 3,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 49000,
++      "requiredNodeSetHash": 161255983,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        20
++      ],
++      "nodeSetHash": 1265324894,
++      "sameSetNodes": [
++        3,
++        18,
++        19
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 4,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 127000,
++      "requiredNodeSetHash": 1902129783,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        21,
++        28,
++        29
++      ],
++      "nodeSetHash": 2798109548,
++      "sameSetNodes": [
++        4,
++        6,
++        8
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 5,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 67000,
++      "requiredNodeSetHash": 1902129782,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        25,
++        26,
++        27
++      ],
++      "nodeSetHash": 2188307435,
++      "sameSetNodes": [
++        5,
++        7,
++        9
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 6,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 535000,
++      "requiredNodeSetHash": 1902129783,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        21,
++        28,
++        29
++      ],
++      "nodeSetHash": 2798109548,
++      "sameSetNodes": [
++        4,
++        6,
++        8
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 7,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 445000,
++      "requiredNodeSetHash": 1902129782,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        25,
++        26,
++        27
++      ],
++      "nodeSetHash": 2188307435,
++      "sameSetNodes": [
++        5,
++        7,
++        9
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 8,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 85000,
++      "requiredNodeSetHash": 1902129783,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        21,
++        28,
++        29
++      ],
++      "nodeSetHash": 2798109548,
++      "sameSetNodes": [
++        4,
++        6,
++        8
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 9,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 103000,
++      "requiredNodeSetHash": 1902129782,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        25,
++        26,
++        27
++      ],
++      "nodeSetHash": 2188307435,
++      "sameSetNodes": [
++        5,
++        7,
++        9
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 12,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 58000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        11
++      ],
++      "nodeSetHash": 1981844955,
++      "sameSetNodes": [
++        2,
++        12,
++        23
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 14,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 166000,
++      "requiredNodeSetHash": 3471915293,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        0
++      ],
++      "nodeSetHash": 18352244,
++      "sameSetNodes": [
++        14,
++        15,
++        22
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 15,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 310000,
++      "requiredNodeSetHash": 3471915293,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        0
++      ],
++      "nodeSetHash": 18352244,
++      "sameSetNodes": [
++        14,
++        15,
++        22
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 16,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 31000,
++      "requiredNodeSetHash": 2166136261,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "nodeSetHash": 587580340,
++      "sameSetNodes": [
++        1,
++        16,
++        17
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 17,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 145000,
++      "requiredNodeSetHash": 2166136261,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "nodeSetHash": 587580340,
++      "sameSetNodes": [
++        1,
++        16,
++        17
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 18,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 355000,
++      "requiredNodeSetHash": 161255983,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        20
++      ],
++      "nodeSetHash": 1265324894,
++      "sameSetNodes": [
++        3,
++        18,
++        19
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 19,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 190000,
++      "requiredNodeSetHash": 161255983,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        20
++      ],
++      "nodeSetHash": 1265324894,
++      "sameSetNodes": [
++        3,
++        18,
++        19
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 21,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 112000,
++      "requiredNodeSetHash": 2188307435,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        5,
++        7,
++        9
++      ],
++      "nodeSetHash": 1902129783,
++      "sameSetNodes": [
++        21,
++        28,
++        29
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 22,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 40000,
++      "requiredNodeSetHash": 3471915293,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        0
++      ],
++      "nodeSetHash": 18352244,
++      "sameSetNodes": [
++        14,
++        15,
++        22
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 23,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 400000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        11
++      ],
++      "nodeSetHash": 1981844955,
++      "sameSetNodes": [
++        2,
++        12,
++        23
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 25,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 23000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        11
++      ],
++      "nodeSetHash": 1902129782,
++      "sameSetNodes": [
++        25,
++        26,
++        27
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 26,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 94000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        11
++      ],
++      "nodeSetHash": 1902129782,
++      "sameSetNodes": [
++        25,
++        26,
++        27
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 27,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 265000,
++      "requiredNodeSetHash": 2626875802,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        11
++      ],
++      "nodeSetHash": 1902129782,
++      "sameSetNodes": [
++        25,
++        26,
++        27
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 28,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 490000,
++      "requiredNodeSetHash": 2188307435,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        5,
++        7,
++        9
++      ],
++      "nodeSetHash": 1902129783,
++      "sameSetNodes": [
++        21,
++        28,
++        29
++      ]
++    },
++    {
++      "gridHash": 4105408709,
++      "nodeIndex": 29,
++      "nativeStep": 0,
++      "xpIndex": 0,
++      "minimumXP": 76000,
++      "requiredNodeSetHash": 2188307435,
++      "definitionVersion": "ps3-1.24-free-talent-switch-v1",
++      "sources": [
++        "captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json"
++      ],
++      "requiredAnyNodes": [
++        5,
++        7,
++        9
++      ],
++      "nodeSetHash": 1902129783,
++      "sameSetNodes": [
++        21,
++        28,
++        29
++      ]
++    }
+   ]
+ }
+diff --git a/v2/internal/investment/talent_upgrades.go b/v2/internal/investment/talent_upgrades.go
+index 2d3cba1d..d63e028d 100644
+--- a/v2/internal/investment/talent_upgrades.go
++++ b/v2/internal/investment/talent_upgrades.go
+@@ -21,6 +21,15 @@ type TalentNodeUpgradePolicy struct {
+ 	Sources             []string `json:"sources"`
+ }
+ 
++// NodeSetHash is the node's own exclusive set (native node+0x1c), not the
++// activation's prerequisite RequiredNodeSetHash. Only independently qualified
++// free, deterministic, single-step members can be selected by a switch.
++type TalentNodeSwitchPolicy struct {
++	TalentNodeUpgradePolicy
++	NodeSetHash  uint32 `json:"nodeSetHash"`
++	SameSetNodes []int  `json:"sameSetNodes"`
++}
++
+ // The native unset content hash means there is no required node set. A real
+ // set is satisfied by any acquired member, independently of explicit required
+ // nodes, which must all be acquired (00c54a24).
+@@ -82,3 +91,60 @@ func TalentNodeUpgradePolicyByGridNode(gridHash uint32, nodeIndex int) (TalentNo
+ 	}
+ 	return TalentNodeUpgradePolicy{}, false
+ }
++
++var talentNodeSwitchPolicies = func() map[[2]uint32]TalentNodeSwitchPolicy {
++	var catalog struct {
++		Version  int                      `json:"version"`
++		Policies []TalentNodeSwitchPolicy `json:"switchPolicies"`
++	}
++	if err := json.Unmarshal(talentNodeUpgradeJSON, &catalog); err != nil {
++		panic(err)
++	}
++	if catalog.Version != 1 {
++		panic("unsupported native talent switch policy version")
++	}
++	out := make(map[[2]uint32]TalentNodeSwitchPolicy)
++	for _, policy := range catalog.Policies {
++		grid, known := TalentGridByHash(policy.GridHash)
++		key := [2]uint32{policy.GridHash, uint32(policy.NodeIndex)}
++		if !known || policy.NodeIndex < 0 || policy.NodeIndex >= len(grid.Nodes) || policy.NodeIndex >= 36 ||
++			policy.NativeStep != 0 || policy.XPIndex < 0 || policy.XPIndex >= 3 || policy.MinimumXP < 0 ||
++			policy.DefinitionVersion == "" || len(policy.Sources) == 0 || out[key].DefinitionVersion != "" ||
++			policy.NodeSetHash == 0 || policy.NodeSetHash == NoRequiredTalentNodeSet || len(policy.SameSetNodes) < 2 {
++			panic("invalid native talent switch policy")
++		}
++		node := grid.Nodes[policy.NodeIndex]
++		if node.StepCount != 1 || node.Variable != -1 || len(node.Steps) != 1 || node.Steps[0].Step != 0 ||
++			node.Steps[0].Property != 0 || node.Steps[0].PropertyCount != 1 ||
++			(policy.RequiredNodeSetHash == NoRequiredTalentNodeSet) != (len(policy.RequiredAnyNodes) == 0) || policy.RequiredNodeSetHash == 0 {
++			panic("unsupported native talent switch step")
++		}
++		for _, indices := range [][]int{policy.SameSetNodes, policy.RequiredNodes, policy.RequiredAnyNodes} {
++			seen := map[int]bool{}
++			for _, index := range indices {
++				if index < 0 || index >= len(grid.Nodes) || index >= 36 || seen[index] {
++					panic("invalid native talent switch node set")
++				}
++				seen[index] = true
++			}
++		}
++		member := false
++		for _, index := range policy.SameSetNodes {
++			member = member || index == policy.NodeIndex
++		}
++		if !member {
++			panic("native talent switch set omits its own node")
++		}
++		out[key] = policy
++	}
++	return out
++}()
++
++func TalentNodeSwitchPolicyByGridNode(gridHash uint32, nodeIndex int) (TalentNodeSwitchPolicy, bool) {
++	policy, known := talentNodeSwitchPolicies[[2]uint32{gridHash, uint32(nodeIndex)}]
++	policy.RequiredNodes = append([]int(nil), policy.RequiredNodes...)
++	policy.RequiredAnyNodes = append([]int(nil), policy.RequiredAnyNodes...)
++	policy.Sources = append([]string(nil), policy.Sources...)
++	policy.SameSetNodes = append([]int(nil), policy.SameSetNodes...)
++	return policy, known
++}
+diff --git a/v2/internal/investment/talent_switches_test.go b/v2/internal/investment/talent_switches_test.go
+new file mode 100644
+index 00000000..ac5ab85f
+--- /dev/null
++++ b/v2/internal/investment/talent_switches_test.go
+@@ -0,0 +1,103 @@
++package investment
++
++import (
++	"crypto/sha256"
++	"encoding/binary"
++	"encoding/hex"
++	"encoding/json"
++	"os"
++	"reflect"
++	"testing"
++)
++
++func TestTalentSwitchPoliciesMatchIndependentNativeDefinitions(t *testing.T) {
++	var fixture struct {
++		Grids []struct {
++			GridHash    uint32                  `json:"gridHash"`
++			GridHex     string                  `json:"gridHex"`
++			Source      struct{ SHA256 string } `json:"source"`
++			Progression struct {
++				StepRecordsHex string `json:"stepRecordsHex"`
++			} `json:"progression"`
++		} `json:"grids"`
++	}
++	data, err := os.ReadFile("testdata/talent_activation_sources.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := json.Unmarshal(data, &fixture); err != nil {
++		t.Fatal(err)
++	}
++	verified := 0
++	for _, source := range fixture.Grids {
++		raw, err := hex.DecodeString(source.GridHex)
++		if err != nil {
++			t.Fatal(err)
++		}
++		digest := sha256.Sum256(raw)
++		if hex.EncodeToString(digest[:]) != source.Source.SHA256 {
++			t.Fatal("native fixture changed")
++		}
++		word := func(at int) uint32 { return binary.BigEndian.Uint32(raw[at:]) }
++		amounts, err := hex.DecodeString(source.Progression.StepRecordsHex)
++		if err != nil {
++			t.Fatal(err)
++		}
++		start := int(word(12)) + 28
++		for index := 0; index < int(word(8)); index++ {
++			policy, supported := TalentNodeSwitchPolicyByGridNode(source.GridHash, index)
++			if !supported {
++				continue
++			}
++			verified++
++			node := start + 36*index
++			activation := node + int(word(node+16)) + 40
++			ownSet, requiredSet := word(node+28), word(activation+16)
++			var own, required []int
++			for candidate := 0; candidate < int(word(8)); candidate++ {
++				set := word(start + 36*candidate + 28)
++				if set == ownSet {
++					own = append(own, candidate)
++				}
++				if requiredSet != NoRequiredTalentNodeSet && set == requiredSet {
++					required = append(required, candidate)
++				}
++			}
++			if ownSet == NoRequiredTalentNodeSet || len(own) < 2 || policy.NodeSetHash != ownSet || !reflect.DeepEqual(policy.SameSetNodes, own) || policy.RequiredNodeSetHash != requiredSet || !reflect.DeepEqual(policy.RequiredAnyNodes, required) {
++				t.Fatalf("grid%d node%d own/prerequisite sets differ from source", source.GridHash, index)
++			}
++			if word(node+4) != 0 || word(node+12) != 1 || word(node+20) != 0 || raw[node+32] != 0 || word(activation-8) != 1 || word(activation) != 0 || word(activation+8) != 0 || word(activation+52) != 0 || raw[activation+21] != 0 {
++				t.Fatal("switch permits unresolved costs/conditions/random/sequential step")
++			}
++			var xp int32
++			for rank := 0; rank < int(raw[activation+20]); rank++ {
++				xp += int32(binary.BigEndian.Uint32(amounts[rank*8:]))
++			}
++			if policy.MinimumXP != xp || policy.XPIndex != 0 {
++				t.Fatal("switch XP differs from native progression")
++			}
++		}
++	}
++	if verified != 144 {
++		t.Fatalf("verified%d policies, expected144 exact free same-set members", verified)
++	}
++}
++
++func TestTalentSwitchPolicyOwnSetAndCopiesRemainSeparate(t *testing.T) {
++	policy, known := TalentNodeSwitchPolicyByGridNode(4027063972, 27)
++	if !known || policy.NodeSetHash != 0x71603276 || policy.RequiredNodeSetHash != 0x9c92f19a || !reflect.DeepEqual(policy.SameSetNodes, []int{19, 25, 27}) {
++		t.Fatal("own set was replaced with prerequisite set", policy)
++	}
++	policy.SameSetNodes[0] = 0
++	policy.RequiredAnyNodes[0] = 0
++	current, _ := TalentNodeSwitchPolicyByGridNode(4027063972, 27)
++	if current.SameSetNodes[0] != 19 || current.RequiredAnyNodes[0] == 0 {
++		t.Fatal("caller changed shared switch metadata")
++	}
++	if _, known := TalentNodeSwitchPolicyByGridNode(4027063972, 9); known {
++		t.Fatal("unsupported sequential step admitted")
++	}
++	if _, known := TalentNodeUpgradePolicyByGridNode(4027063972, 27); known {
++		t.Fatal("switch metadata broadened purchase support")
++	}
++}
+diff --git a/v2/internal/db/talent_switches_test.go b/v2/internal/db/talent_switches_test.go
+new file mode 100644
+index 00000000..c711bc08
+--- /dev/null
++++ b/v2/internal/db/talent_switches_test.go
+@@ -0,0 +1,166 @@
++package db
++
++import (
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"os"
++	"reflect"
++	"testing"
++
++	"github.com/kallsyms/ad-astra/v2/internal/investment"
++)
++
++func subclassSwitchFixture(t *testing.T) (*Store, string, string, Item, investment.TalentState) {
++	t.Helper()
++	store, account, cid, _ := freshQuestCharacterStore(t)
++	items, err := store.ItemsForCharacter(t.Context(), cid)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, item := range items {
++		if item.RawBAPKind == 0x82c6 {
++			state, err := store.ItemTalents(t.Context(), item.ID)
++			if err != nil {
++				t.Fatal(err)
++			}
++			state.XP = [3]int32{1000000, 123, 456}
++			state.Rolls = [8]byte{1, 2, 3, 4, 5, 6, 7, 8}
++			return store, account, cid, item, state
++		}
++	}
++	t.Fatal("owned Striker missing")
++	return nil, "", "", Item{}, investment.TalentState{}
++}
++
++func TestSubclassSwitchMatchesCompleteCapturedNodeVectors(t *testing.T) {
++	var fixture struct {
++		Cases []struct {
++			RequestHex    string   `json:"request_hex"`
++			BeforeNodes   [36]byte `json:"before_nodes"`
++			AfterNodes    [36]byte `json:"after_nodes"`
++			BeforeBodyHex string   `json:"before_body_hex"`
++			AfterBodyHex  string   `json:"after_body_hex"`
++			BeforeHash    string   `json:"before_body_sha256"`
++			AfterHash     string   `json:"after_body_sha256"`
++		} `json:"cases"`
++	}
++	raw, err := os.ReadFile("testdata/subclass_switch_retail.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := json.Unmarshal(raw, &fixture); err != nil {
++		t.Fatal(err)
++	}
++	for index, captured := range fixture.Cases {
++		t.Run(fmt.Sprint(index), func(t *testing.T) {
++			for _, body := range []struct{ hex, hash string }{{captured.BeforeBodyHex, captured.BeforeHash}, {captured.AfterBodyHex, captured.AfterHash}} {
++				bytes, err := hex.DecodeString(body.hex)
++				if err != nil || fmt.Sprintf("%x", sha256.Sum256(bytes)) != body.hash {
++					t.Fatal("captured body changed", err)
++				}
++			}
++			store, account, cid, item, state := subclassSwitchFixture(t)
++			state.Nodes = captured.BeforeNodes
++			state.Abilities[0] = [3]int8{16, 0, 0}
++			state.Abilities[1] = [3]int8{20, 0, 0}
++			state.Abilities[3] = [3]int8{0, 0, 0}
++			writeTalentFixture(t, store, item, state)
++			request, err := hex.DecodeString(captured.RequestHex)
++			if err != nil || len(request) != 12 || request[0] != 3 || request[1] != 0x22 {
++				t.Fatal("not actual0322 request", err)
++			}
++			// Only the item key is rebound to this isolated owned Store fixture.
++			result, changed, err := store.UpgradeItemTalent(t.Context(), TalentNodeUpgradeRequest{AccountID: account, CharacterID: cid, RequestID: "captured-switch", ItemKey: item.RuntimeKeyHex, NodeIndex: int(request[10]) - 128, SwitchOnly: true})
++			if err != nil || !changed || result.Outcome != "talent-node-selected" {
++				t.Fatal(result, changed, err)
++			}
++			want := state
++			want.Nodes = captured.AfterNodes
++			got, err := store.ItemTalents(t.Context(), item.ID)
++			if err != nil || got != want {
++				t.Fatal("complete captured vector or held fields differ", got, want, err)
++			}
++		})
++	}
++}
++
++func TestSubclassSwitchGrenadeSelectionAndReplay(t *testing.T) {
++	store, account, cid, item, state := subclassSwitchFixture(t)
++	state.Nodes[15] = 1
++	state.Abilities[0] = [3]int8{15, 0, 0}
++	writeTalentFixture(t, store, item, state)
++	original := state
++	request := TalentNodeUpgradeRequest{AccountID: account, CharacterID: cid, RequestID: "to-pulse", ItemKey: item.RuntimeKeyHex, NodeIndex: 16, SwitchOnly: true}
++	if _, changed, err := store.UpgradeItemTalent(t.Context(), request); err != nil || !changed {
++		t.Fatal(changed, err)
++	}
++	want := state
++	want.Nodes[15], want.Nodes[16] = 0, 1
++	want.Abilities[0] = [3]int8{16, 0, 0}
++	got, err := store.ItemTalents(t.Context(), item.ID)
++	if err != nil || got != want || investment.ActiveAbilityPatterns(got)[0] != 23 {
++		t.Fatal(got, want, err)
++	}
++	if reflect.DeepEqual(investment.ActivePassivePerks(original), investment.ActivePassivePerks(got)) {
++		t.Fatal("ordinary switch retained old Flashbang passive contribution")
++	}
++	reverse := request
++	reverse.NodeIndex = 15
++	reverse.RequestID = "to-flashbang"
++	if _, changed, err := store.UpgradeItemTalent(t.Context(), reverse); err != nil || !changed {
++		t.Fatal(changed, err)
++	}
++	if _, changed, err := store.UpgradeItemTalent(t.Context(), request); err != nil || changed {
++		t.Fatal("replay reselected an old snapshot", changed, err)
++	}
++	got, err = store.ItemTalents(t.Context(), item.ID)
++	if err != nil || got != original || investment.ActiveAbilityPatterns(got)[0] != 32 {
++		t.Fatal("replay/reverse lost held state", got, original, err)
++	}
++	reverse.RequestID = "already-selected"
++	if _, changed, err := store.UpgradeItemTalent(t.Context(), reverse); err != nil || changed {
++		t.Fatal("already selected switch mutated state", changed, err)
++	}
++}
++
++func TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState(t *testing.T) {
++	for _, trial := range []struct {
++		name   string
++		mutate func(*investment.TalentState, *TalentNodeUpgradeRequest)
++	}{
++		{"no-active", func(s *investment.TalentState, _ *TalentNodeUpgradeRequest) { s.Nodes[15] = 0 }},
++		{"ambiguous", func(s *investment.TalentState, _ *TalentNodeUpgradeRequest) { s.Nodes[16] = 1 }},
++		{"invalid-step", func(s *investment.TalentState, _ *TalentNodeUpgradeRequest) { s.Nodes[15] = 2 }},
++		{"low-xp", func(s *investment.TalentState, _ *TalentNodeUpgradeRequest) { s.XP[0] = 30999 }},
++		{"wrong-grid", func(s *investment.TalentState, _ *TalentNodeUpgradeRequest) { s.Grid++ }},
++		{"wrong-progression", func(s *investment.TalentState, _ *TalentNodeUpgradeRequest) { s.Progression++ }},
++		{"unsupported-sequential", func(_ *investment.TalentState, r *TalentNodeUpgradeRequest) { r.NodeIndex = 9 }},
++		{"wrong-selection", func(s *investment.TalentState, _ *TalentNodeUpgradeRequest) { s.Abilities[0] = [3]int8{16, 0, 0} }},
++		{"foreign-item", func(_ *investment.TalentState, r *TalentNodeUpgradeRequest) { r.ItemKey = "6000000000000001" }},
++	} {
++		t.Run(trial.name, func(t *testing.T) {
++			store, account, cid, item, state := subclassSwitchFixture(t)
++			state.Nodes[15] = 1
++			state.Abilities[0] = [3]int8{15, 0, 0}
++			request := TalentNodeUpgradeRequest{AccountID: account, CharacterID: cid, RequestID: trial.name, ItemKey: item.RuntimeKeyHex, NodeIndex: 16, SwitchOnly: true}
++			trial.mutate(&state, &request)
++			writeTalentFixture(t, store, item, state)
++			if _, changed, err := store.UpgradeItemTalent(t.Context(), request); err == nil || changed {
++				t.Fatal("invalid switch accepted", changed, err)
++			}
++			got, err := store.ItemTalents(t.Context(), item.ID)
++			if err != nil || got != state {
++				t.Fatal("refusal changed owned talents", got, state, err)
++			}
++			if trial.name == "low-xp" {
++				state.XP[0] = 1000000
++				writeTalentFixture(t, store, item, state)
++				if _, changed, err := store.UpgradeItemTalent(t.Context(), request); err == nil || changed {
++					t.Fatal("old denial became a new purchase", changed, err)
++				}
++			}
++		})
++	}
++}
+diff --git a/v2/internal/db/testdata/subclass_switch_retail.json b/v2/internal/db/testdata/subclass_switch_retail.json
+new file mode 100644
+index 00000000..b037341b
+--- /dev/null
++++ b/v2/internal/db/testdata/subclass_switch_retail.json
+@@ -0,0 +1,189 @@
++{
++  "source": "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl",
++  "source_sha256": "3d57d29347e62609ac18883943a3865703539d4c7b655f9938eac311e78897ae",
++  "source_receipt": "progress_logs/2026-10-26-visual-semantics/equipment/re-talent-nodes-001/retail-switch-receipt002.json",
++  "source_receipt_sha256": "7592c20024d2f8894600035a3d11ae3622a7d282604a324e4980d9f7b08dec33",
++  "identity": {
++    "item_key": "60000019d42416a9",
++    "kind": 33478,
++    "grid": 132
++  },
++  "cases": [
++    {
++      "request_frame": 45126,
++      "request_hex": "032260000019d42416a99b00",
++      "before_frame": 36871,
++      "after_frame": 45128,
++      "before_nodes": [
++        1,
++        0,
++        0,
++        0,
++        0,
++        1,
++        0,
++        0,
++        1,
++        1,
++        1,
++        1,
++        1,
++        1,
++        0,
++        0,
++        1,
++        0,
++        1,
++        0,
++        1,
++        0,
++        0,
++        0,
++        1,
++        1,
++        0,
++        0,
++        0,
++        1,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0
++      ],
++      "after_nodes": [
++        1,
++        0,
++        0,
++        0,
++        0,
++        1,
++        0,
++        0,
++        1,
++        1,
++        1,
++        1,
++        1,
++        1,
++        0,
++        0,
++        1,
++        0,
++        1,
++        0,
++        1,
++        0,
++        0,
++        0,
++        1,
++        0,
++        0,
++        1,
++        0,
++        1,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0
++      ],
++      "before_body_hex": "0880800000000080000080808080808000008000800080000000808000000080000000000000",
++      "after_body_hex": "0880800000000080000080808080808000008000800080000000800000800080000000000000",
++      "before_body_sha256": "946f22e41a069b62bda7e941894b13fabde848507fef3efa3a7f2cd8bda79f54",
++      "after_body_sha256": "26b3377ef89836ebbfdece0244875003ceebf48fbaca2fdc28329343d2269b5d",
++      "schema": "80801732",
++      "native_bits": 301
++    },
++    {
++      "request_frame": 51732,
++      "request_hex": "032260000019d42416a99600",
++      "before_frame": 45128,
++      "after_frame": 51735,
++      "before_nodes": [
++        1,
++        0,
++        0,
++        0,
++        0,
++        1,
++        0,
++        0,
++        1,
++        1,
++        1,
++        1,
++        1,
++        1,
++        0,
++        0,
++        1,
++        0,
++        1,
++        0,
++        1,
++        0,
++        0,
++        0,
++        1,
++        0,
++        0,
++        1,
++        0,
++        1,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0
++      ],
++      "after_nodes": [
++        1,
++        0,
++        0,
++        0,
++        0,
++        1,
++        0,
++        0,
++        0,
++        1,
++        1,
++        1,
++        1,
++        1,
++        0,
++        0,
++        1,
++        0,
++        1,
++        0,
++        1,
++        0,
++        1,
++        0,
++        1,
++        0,
++        0,
++        1,
++        0,
++        1,
++        0,
++        0,
++        0,
++        0,
++        0,
++        0
++      ],
++      "before_body_hex": "0880800000000080000080808080808000008000800080000000800000800080000000000000",
++      "after_body_hex": "0880800000000080000000808080808000008000800080008000800000800080000000000000",
++      "before_body_sha256": "26b3377ef89836ebbfdece0244875003ceebf48fbaca2fdc28329343d2269b5d",
++      "after_body_sha256": "cb4f08aeed9033723bd16e6ae439ec69386640f1b2ffc313e3309b438579b80c",
++      "schema": "80801732",
++      "native_bits": 301
++    }
++  ]
++}
+diff --git a/v2/internal/bap/talent_switch_test.go b/v2/internal/bap/talent_switch_test.go
+new file mode 100644
+index 00000000..64429606
+--- /dev/null
++++ b/v2/internal/bap/talent_switch_test.go
+@@ -0,0 +1,175 @@
++package bap
++
++import (
++	"context"
++	"encoding/binary"
++	"encoding/hex"
++	"encoding/json"
++	"os"
++	"testing"
++	"time"
++
++	"github.com/kallsyms/ad-astra/v2/internal/db"
++	"github.com/kallsyms/ad-astra/v2/internal/investment"
++)
++
++func worldSwitchPattern(t *testing.T, body []byte, slot int) int8 {
++	t.Helper()
++	r := newBubbleReader(body)
++	root, err := scanSelectedSchema(r, SchemaWorldCharacter, -1, 0)
++	if err != nil {
++		t.Fatal(err)
++	}
++	r.Position = root[3].Start + 1
++	build, err := scanSelectedSchema(r, SchemaCharacterBuild, -1, 0)
++	if err != nil {
++		t.Fatal(err)
++	}
++	r.Position = build[4].Start + 1
++	patterns, err := scanSelectedSchema(r, 0x80805513, -1, 0)
++	if err != nil {
++		t.Fatal(err)
++	}
++	r.Position = patterns[slot].Start
++	if !r.bit() {
++		t.Fatal("ordinary World omitted selected pattern")
++	}
++	return int8(r.u(8) ^ 128)
++}
++
++func TestOrdinarySubclassSwitchPublishesCurrentItemAndWorld(t *testing.T) {
++	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
++	defer cancel()
++	store, account, character := newQuestMutationTestStore(t, ctx)
++	items, err := store.ItemsForCharacter(ctx, character.ID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var item db.Item
++	for _, candidate := range items {
++		if candidate.RawBAPKind == 0x82c6 {
++			item = candidate
++		}
++	}
++	if item.ID == "" {
++		t.Fatal("owned Striker missing")
++	}
++	state, err := store.ItemTalents(ctx, item.ID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	state.XP[0] = 31000
++	state.Nodes[15] = 1
++	state.Abilities[0] = [3]int8{15, 0, 0}
++	encoded, err := json.Marshal(state)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, err := store.DB().ExecContext(ctx, `UPDATE item_talent_state SET state_json=? WHERE item_id=?`, string(encoded), item.ID); err != nil {
++		t.Fatal(err)
++	}
++	key, err := parseHexUint64(item.RuntimeKeyHex)
++	if err != nil {
++		t.Fatal(err)
++	}
++	main := &Session{id: "ordinary-subclass-switch", role: "main", server: &Server{Store: store}, outbound: make(chan outboundBatch, 2)}
++	request := func(node int) []byte {
++		p := make([]byte, 12)
++		binary.BigEndian.PutUint16(p, GeneratedTokenTalentNodeSwitch)
++		binary.BigEndian.PutUint64(p[2:], key)
++		p[10] = byte(node + 128)
++		return p
++	}
++	for _, leg := range []struct {
++		context uint32
++		node    int
++		pattern int8
++	}{{1, 16, 23}, {2, 15, 32}, {1, 16, 32}} {
++		batch := runGeneratedMutationRequest(t, ctx, main, leg.context, request(leg.node), nil)
++		if leg.context == 1 && leg.pattern == 23 {
++			state.Nodes[15], state.Nodes[16] = 0, 1
++			state.Abilities[0] = [3]int8{16, 0, 0}
++		}
++		if leg.node == 15 {
++			state.Nodes[15], state.Nodes[16] = 1, 0
++			state.Abilities[0] = [3]int8{15, 0, 0}
++		}
++		assertNativeTalentUpgradePublication(t, batch, key, state)
++		world := false
++		for _, message := range batch.messages {
++			if message.msgID != MsgResourceList {
++				continue
++			}
++			list, err := ParseResourceListPayload(message.payload)
++			if err != nil {
++				t.Fatal(err)
++			}
++			for _, parent := range list.Parents {
++				for _, child := range parent.Children {
++					if parent.Type == ResourceParentWorld && child.Token == BAP7BTokenCharacterState {
++						world = true
++						if got := worldSwitchPattern(t, child.Body, 0); got != leg.pattern {
++							t.Fatalf("ordinary/replayed World pattern%d want%d", got, leg.pattern)
++						}
++					}
++				}
++			}
++		}
++		if !world {
++			t.Fatal("ordinary switch published no World companion")
++		}
++		select {
++		case completion := <-main.outbound:
++			if len(completion.messages) != 1 || completion.messages[0].msgID != MsgGeneratedResponse || binary.BigEndian.Uint16(completion.messages[0].payload[2:4]) != GeneratedTokenTalentNodeSwitch {
++				t.Fatal("lost normal0322 completion")
++			}
++		case <-ctx.Done():
++			t.Fatal(ctx.Err())
++		}
++	}
++}
++
++func TestCapturedSubclassSwitchRequestsAndSparseNodeBodies(t *testing.T) {
++	var fixture struct {
++		Cases []struct {
++			RequestHex string   `json:"request_hex"`
++			BeforeBody string   `json:"before_body_hex"`
++			AfterBody  string   `json:"after_body_hex"`
++			Before     [36]byte `json:"before_nodes"`
++			After      [36]byte `json:"after_nodes"`
++		} `json:"cases"`
++	}
++	raw, err := os.ReadFile("../db/testdata/subclass_switch_retail.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := json.Unmarshal(raw, &fixture); err != nil {
++		t.Fatal(err)
++	}
++	for _, trial := range fixture.Cases {
++		p, err := hex.DecodeString(trial.RequestHex)
++		if err != nil {
++			t.Fatal(err)
++		}
++		r, ok := parseTalentNodeRequest(p, GeneratedTokenTalentNodeSwitch)
++		if !ok || r.ItemKey != 0x60000019d42416a9 {
++			t.Fatal("captured normal0322 request changed")
++		}
++		for _, record := range []struct {
++			body  string
++			nodes [36]byte
++		}{{trial.BeforeBody, trial.Before}, {trial.AfterBody, trial.After}} {
++			body, err := hex.DecodeString(record.body)
++			if err != nil {
++				t.Fatal(err)
++			}
++			state, err := DecodeRuntimeItemState(body)
++			if err != nil || state.Talents.Nodes != record.nodes {
++				t.Fatal("captured sparse native vector differs", state.Talents.Nodes, record.nodes, err)
++			}
++		}
++		if trial.Before[r.NodeIndex] != 0 || trial.After[r.NodeIndex] != 1 {
++			t.Fatal("captured switch target did not activate")
++		}
++	}
++}

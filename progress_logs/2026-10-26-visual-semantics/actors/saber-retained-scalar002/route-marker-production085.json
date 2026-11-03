@@ -1,0 +1,73 @@
+{
+  "id": "actor-route-native-update-marker-production085",
+  "date": "2026-11-01",
+  "status": "reviewable unexecuted production fix; no deployment or GPU",
+  "problem": "Shared actor normalizer always retained route marker even when named arguments changed; native257c88 equality gate therefore skipped25697c despite actual incoming1 and true applicability.",
+  "source_proof": "route-marker-source084.json",
+  "live_proof": "successor-live083.json",
+  "behavior": [
+    "Normalize flags/list/named arguments in shared actor command application, independent of mission/name.",
+    "First configured payload obtains nonzero marker; explicit first nonzero marker retained. Changed consumed payload advances31-bit nonzero marker with max->1 wrap, unchanged/omitted retain.",
+    "Reference/ParameterIndex remain separately supplied and do not invalidate native flag/list/argument setter; no navigation semantics added.",
+    "Generation, command execution revision/cursor, passengers, prepared/retained publication and frozen retry ownership unchanged."
+  ],
+  "tests": [
+    "Actual shared normalizer -> record -> independent native80800868 parse for initialization/restart/wrap/duplicate/omission.",
+    "Actual queued projectStoryCommands named-argument update -> deliberate partial writer failure -> frozen byte-identical retry -> duplicate -> reverse argument.",
+    "Existing named phase test now checks marker5/6/6 while preserving other route fields/generation; source contains old explicit4 baseline."
+  ],
+  "preimages": [
+    {
+      "path": "v2/internal/bap/guardian_command_state.go",
+      "bytes": 14354,
+      "sha256": "ebad9713f5ed84ba7100760d6034d13be003fbaa6178f2dd29301e89180fb657"
+    },
+    {
+      "path": "v2/internal/bap/actor_named_arguments_test.go",
+      "bytes": 3909,
+      "sha256": "ae4ad34ff29e4c1fe419195e7cc9f91c1ce6b991d1c6343ebf45c2579c20dd3c"
+    },
+    {
+      "path": "v2/internal/bap/actor_route_revision.go",
+      "bytes": 0,
+      "sha256": null
+    },
+    {
+      "path": "v2/internal/bap/actor_route_revision_test.go",
+      "bytes": 0,
+      "sha256": null
+    }
+  ],
+  "postimages": [
+    {
+      "path": "v2/internal/bap/guardian_command_state.go",
+      "bytes": 14391,
+      "sha256": "8e69e43f6d83bbca006906d4e23d6f9f32d1f901df76c0fb4b84c358aa42555a"
+    },
+    {
+      "path": "v2/internal/bap/actor_named_arguments_test.go",
+      "bytes": 4033,
+      "sha256": "998afd2ac47cd50d5e588e84e1581dedfb0d54b1ce63e22d9f035aceec140dcf"
+    },
+    {
+      "path": "v2/internal/bap/actor_route_revision.go",
+      "bytes": 1414,
+      "sha256": "ac9e07eb37bc7548e2bc1a937c97a4dfb1e88010f0d4cd730012a0fae44df3ea"
+    },
+    {
+      "path": "v2/internal/bap/actor_route_revision_test.go",
+      "bytes": 6628,
+      "sha256": "08f8cf720d2bf50f2e05e78c4a3a42fc9327df7cb500e34574c56414a8b56389"
+    }
+  ],
+  "patch": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/route-marker-production085.patch",
+    "bytes": 9820,
+    "sha256": "789e974cd2dd0845b769979835b09be7425ebb524e4bb8b946d2e21983d12004"
+  },
+  "limits": [
+    "No field rename/owner inventory promotion; Unknown00/legacy JSON remains.",
+    "No new scalar trial until production fix source/tests reviewed.",
+    "Final native cached marker/setter execution remains unobserved in prior negative run."
+  ]
+}

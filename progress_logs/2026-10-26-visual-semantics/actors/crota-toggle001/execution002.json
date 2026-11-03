@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "/usr/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-crota-toggle001/overlay002.json",
+    "./v2/internal/bap",
+    "-run",
+    "^(TestPrivateCrotaToggle|TestActorCommandsDistinguishOmissionClearAndInactiveSlots|TestCrotasEndFinale)",
+    "-count=1",
+    "-v"
+  ],
+  "cwd": "/tmp/d1-general-vault-take001/combined-source003",
+  "env": {
+    "GOMAXPROCS": "2",
+    "CROTA_TOGGLE_NATIVE_OUTPUT": "/tmp/d1-crota-toggle001/output002/native-records002.json"
+  },
+  "started_unix": 1793485925.0098662,
+  "finished_unix": 1793485971.201994,
+  "exit_code": 0,
+  "overlay_sha256": "37476c9b2d49bde34c0ed93e6e5cfc69c8586f235e02d5fe9f907f31f837c1e0",
+  "test_sha256": "86003681a44434b08cacb71c44ba566554bf181d7ec0881dba5ba0bb155159d7",
+  "prior_execution": "execution001.json retained unchanged"
+}

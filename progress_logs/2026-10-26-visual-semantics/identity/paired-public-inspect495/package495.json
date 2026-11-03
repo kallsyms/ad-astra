@@ -1,0 +1,227 @@
+{
+  "id": "public-inspect495-CPU-staging-package",
+  "status": "Immutable normal binary/clean fixture and source scripts staged on EPYC realNAS; no7950 profile clone, container creation, clients or inputs. Row3 released; row4 still owned by Candidate009.",
+  "host": "a7950x",
+  "future_root": "/home/nickgregory/d1-visual-semantics-20261026/identity/paired-public-inspect495",
+  "future_RAM": "/run/user/1000/d1-public-inspect495",
+  "NAS": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/paired-public-inspect495",
+  "source_correction": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/public-profile-link-validation492.json",
+    "bytes": 14393,
+    "sha256": "d5fe5c7380bb58bdf1bded313c9d0b0d9df534fb0555eb4745524c463270970a"
+  },
+  "keyed_readiness": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/public-profile-keyed-readiness493.json",
+    "bytes": 5464,
+    "sha256": "13b99f5a6982e097c98e0cc42b330df3e0653767fa93a88de5803a400882afbe"
+  },
+  "immutable_inputs": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/paired-public-inspect495/immutable-inputs495.json",
+    "bytes": 1120,
+    "sha256": "476f72390982befb7ce8f4cac05ef0cf5756db77a575acb6cc4721f2b660c19b",
+    "normal_binary_sha256": "7f11f412e517b7883a4c933a7df654cc02102c7c7f79b21407d5e02e843e77c9",
+    "clean_fixture_sha256": "3bf2fa74300ccc242443a50f1f7ea9d0cfd90999240346af8cbbc4014448475a",
+    "total_bytes": 211197783
+  },
+  "network": {
+    "name": "d1-identity-public-inspect495",
+    "subnet": "172.31.195.0/24",
+    "addresses": {
+      "server": "172.31.195.10",
+      "stun_primary": "172.31.195.11",
+      "stun_alternate": "172.31.195.12",
+      "subject": "172.31.195.20",
+      "observer": "172.31.195.21"
+    },
+    "guards": "Before future creation verify subnet/name unused. New server container only receives NET_ADMIN for its two owned alias addresses; no host/Ceph/network-policy change."
+  },
+  "accounts": {
+    "subject": {
+      "row": 3,
+      "account": "pair-leader",
+      "parent": "400000001abad13f",
+      "character": "2000000021f35ec8",
+      "ip": "172.31.195.20"
+    },
+    "observer": {
+      "row": 4,
+      "account": "pair-follower",
+      "parent": "400000002abad13f",
+      "character": "2000000031f35ec8",
+      "ip": "172.31.195.21"
+    }
+  },
+  "row3_handback": {
+    "root": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/presentation/warsat-success1587",
+    "client": "1d9fb58b14537ae461d89e60c2f535869f9bf65f0836592ba7e91b6b5b6b35b4",
+    "server": "d27287e6f7ecbb866041812383c43a4f378b53c6cfad1c2072383eb9ca4332b5",
+    "closure": "evidence/window1602/result1602.json",
+    "stopped_inspects": [
+      "inspect-client1602.private.json",
+      "inspect-server1602.private.json"
+    ],
+    "RAM_profile": "/run/user/1000/d1-warsat-success1587-234/client/rpcs3",
+    "bootstrap": "own/bootstrap17files",
+    "tools": "own/tools",
+    "cache": "quiescent released nvidia-position015 compiled pair",
+    "scope": "Clone-only profile/bootstrap/tools; never the success DB/private server binary. Owner archival/reclaim may free media/log/bin; protected inputs retained until verified clone release."
+  },
+  "row4_handback": "PENDING explicit Candidate009 native/container/helper/cache closure and full stopped inspect/profile/cache/bootstrap pointers; no live clone or runtime staging before both releases.",
+  "server_argv": [
+    "/run/server492",
+    "serve",
+    "-insecure-local-auth",
+    "-shared-tower",
+    "-local-account-bindings",
+    "/run/bindings.json",
+    "-seed",
+    "none",
+    "-db",
+    "/run/working.sqlite",
+    "-http",
+    "0.0.0.0:8080",
+    "-https",
+    "0.0.0.0:8443",
+    "-cert",
+    "/run/certs/signon-wildcard.crt",
+    "-key",
+    "/run/certs/signon-wildcard.key",
+    "-bap-main",
+    "172.31.195.10:10000",
+    "-bap-activity",
+    "172.31.195.10:30001",
+    "-stun",
+    "172.31.195.11:3478,172.31.195.11:3074",
+    "-stun-alternate-ip",
+    "172.31.195.12",
+    "-world-udp",
+    "172.31.195.10:3074",
+    "-content-base-url",
+    "http://172.31.195.10:8080/retail/v1",
+    "-trace-dir",
+    "/run/active-traces495",
+    "-metrics",
+    "",
+    "-changelog-git-dir",
+    "",
+    "-log-level",
+    "debug"
+  ],
+  "server_recipe_provenance": "New495 setup reconstructed from tracked063 generator, explicit current-shared-Tower/localIP mapping, normal492 CLI. The inaccessible byte-exact071 startup script is not claimed reused.",
+  "environment": "Derive from each final stopped donor inspect, retaining the COMPLETE environment, devices AND DeviceRequests, customfe2b, physicalELF81d, actual image ID and loaded LLVM/LLVM/Vulkan configuration. Never a lossy environment whitelist or copied-only-YAML claim. Materialize all three compiled/cache/bootstrap mounts privately and hash before/copy/after. Review every remaining writable mount; no private trial helper/server/DB inheritance.",
+  "storage": "Normal492 binary, thin private profiles, cache/bootstrap, client logs/media in owned RAM with its SSH lifetime; active working DB and bounded trace/stdout on owned local filesystem. No live NAS trace/log/executable sink. Archive closed prefixes/media to realNAS with reread hashes. Record actual mount locations, disk/tmpfs/MemAvailable and settled first-client RSS before second boot.",
+  "prelaunch": [
+    "Wait for BOTH explicit row3/4 releases and validate all donor CIDs stopped/PID0 plus no cache/profile writers. No3950 probe/control or reuse of still-open row1/2.",
+    "Create fresh own working SQLite from exact clean input. Only align the two display-name cells privately to qualified released profiles, keep parents/chars/gameplay/items unchanged and unique. Use explicit IP/account bindings; do not infer signed provider authority from display names or inherited rpcn rows.",
+    "Against that final aligned fixture, run the existing actual C01f8/C02be/own0+2 bootstrap canary on isolated492 source with private test only; preserve before/after. Basic integrity/key/noaward/nocheckpoint checks already pass on the immutable input, not a substitute for this final canary.",
+    "Derive stopped495 containers from full actual donor image/mount/env recipe. Actual-image full CLI--help/output-refusal/493controls plus ip/Vulkan/NVIDIA/config/executable/ELF/listener checks before game launch. Scripts are a reviewed starting point; actual donor-specific stopped setup remains pending row4.",
+    "Sequential normal boot and ordinary title/character/Tower paths with one controller/flock per client; keep purposeful bounded input during natural gaps. Qualify BOTH actual C01f8/C17/own0+2 and loadedCurrent24 admission before peer actions."
+  ],
+  "measurement": [
+    "Ordinary labeled peer hover\u2192TriangleInspect once; capture actual C0c kind1 and complete corresponding7b parent/children. No class/name/appearance/quest/world/progression mutations.",
+    "Run493 with fresh actual process generation, exact request parent and selected-character keys. Join all20 references/item bodies to actual whole wire. Descriptor count alone is insufficient. Record actual preview first-key only if a qualified bounded input pointer is available; otherwise keep that source gap explicit.",
+    "Retain labeled ordinary Inspect originals and type6 Details/name evidence separately. No presumed spinner fix or rendered assembly from a received-cache-only observation. If model/equipment remains incomplete, preserve exact cache/request/lifetime and I/O context; do not invent omitted auxiliary needs."
+  ],
+  "closure": "Standard native stop/status, pad/global key release, owned helpers stopped and all three495 CIDs PID0. Hash/archive closed active evidence, verify caches then explicit clone-only handback; original3950 pair still open until separately confirmed cleanup.",
+  "files": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/paired-public-inspect495/start-server495.sh",
+      "bytes": 895,
+      "sha256": "daba063419ba92ed8ff5af149f4458f67907368293261f837a1977cbdb352bb7"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/paired-public-inspect495/start-client495.sh",
+      "bytes": 378,
+      "sha256": "e60d5bde854695fbd495171f8e55f3e4d7e6784ba786140f2d20293952c6f9ad"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/paired-public-inspect495/configure-addresses495.py",
+      "bytes": 1075,
+      "sha256": "f444dcc42dc3b937ae2ae04faeb5b39e0f3307271ba91a8252eea32ad557a2bd"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/paired-public-inspect436/prepare436.py",
+      "bytes": 19203,
+      "sha256": "4585e2281c8976e2043b8737bd8ef35568b7176290de16c31026f902a0f912bd"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/paired-public-inspect436/control436.py",
+      "bytes": 6673,
+      "sha256": "39e45258afeb1fe01309fafb4d969efc0f7e2953a047f75745751e8d89f3674a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/paired-public-inspect436/read_assembly493.py",
+      "bytes": 10176,
+      "sha256": "7f8857cb8433b90eb8a83694e27d38dfffd57e680fe41a6af2ea4696c95f01f3"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/paired-public-inspect436/read_profile486.py",
+      "bytes": 7129,
+      "sha256": "d0eedc8998a830d5a28f7ee2433761f3622194c6cd320004a5dee0a116dc104f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/paired-public-inspect436/read_details484.py",
+      "bytes": 7331,
+      "sha256": "1a62818168ab0bb1c456560ab76e5314dfbf8a2f4a96c6a1a3199e260205a8dd"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/paired-public-inspect436/test_assembly493.py",
+      "bytes": 7856,
+      "sha256": "cdfe9e365a9db04f88c73c583278aa13fe5f18c3ac16f989dc01d22ef0cfff19"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/paired-public-inspect436/test_profile486.py",
+      "bytes": 4506,
+      "sha256": "06a7835fe2a8176989c63a300f87dbc79902f97b4d95c12826effff28b2eab96"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/paired-public-inspect436/keyed-payload-source493.json",
+      "bytes": 2683,
+      "sha256": "e5e2d88dd3c04055bb26d37d14967cd4c65d48306a8648a2947c4bfef843a166"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/remote-light006/read_received_compact022.py",
+      "bytes": 9661,
+      "sha256": "b389ec089f98384486d2bd3e3b559b80fb44eec15a18b0cdeb81ddbe575813fa"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/peer-profile-type1-native-source433.json",
+      "bytes": 13567,
+      "sha256": "611e55b3c09c493b18ae20b8713ea44ca8324c54dd3672d8cbbdc80d45674541"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/public-profile-assembly-source491.json",
+      "bytes": 3665,
+      "sha256": "778318c72f3cde28336489b1d375693b9035d129438c59e1ba1346c8fef1ee43"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-kind6-provider031.json",
+      "bytes": 15503,
+      "sha256": "25ccb8a90c81954ffd055f1b141cd190a2fc83d596327fea24cd5cbbfaa0cbab"
+    },
+    {
+      "path": "tools/input_examples/title_signin_once_headless.d1script",
+      "bytes": 198,
+      "sha256": "09e959a88f5fd20e2cdeaa8566bb344bb3b96f93b54acd0a8e247f61d028c4fa"
+    },
+    {
+      "path": "tools/input_examples/from_charselect_titan_orbit_nogate.yml",
+      "bytes": 603,
+      "sha256": "d6946d6213003ae09320a0f98c57b81287f05d9c1d61c10ddaaaea485ec69643"
+    },
+    {
+      "path": "tools/input_examples/orbit_launch_tower_nogate.yml",
+      "bytes": 1128,
+      "sha256": "9515075ffcb446c649bda23fc811cf3d74e0bb785c1d044ad3de8495f48543cb"
+    }
+  ],
+  "CPU_checks": {
+    "scripts_bash_n": true,
+    "all_new_python_310_grammar": true,
+    "normal492_real_serve_help_exit": 0,
+    "every_planned_flag_present_in_normal_binary_help": true,
+    "isolated_unique_network_addresses": true,
+    "legacy_subnets_absent_from_server_arguments": true
+  },
+  "runtime_ready": false
+}

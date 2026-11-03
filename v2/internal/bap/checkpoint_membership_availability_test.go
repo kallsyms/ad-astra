@@ -151,8 +151,8 @@ func TestCheckpointMembershipAvailabilityCapturedStateThree(t *testing.T) {
 	trial := newCheckpointAvailabilityTrial(t)
 	trial.replay(t, 1435, 1441) // Original full C15 envelope/actual State3 body.
 	member := trial.outgoingTarget(t)
-	if !member.Ready || member.Owner != 1 || member.Count != 1 || member.GroupStates[0] != 6 {
-		t.Fatalf("validated State3 did not publish ordinary target availability: ready=%t owner=%d count=%d version=%d", member.Ready, member.Owner, member.Count, member.GroupStates[0])
+	if !member.Ready || member.Owner != 1 || member.Unknown20 != 1 || member.GroupStates[0] != 6 {
+		t.Fatalf("validated State3 did not publish ordinary target availability: ready=%t owner=%d unknown20=%d version=%d", member.Ready, member.Owner, member.Unknown20, member.GroupStates[0])
 	}
 	trial.requireAcquiredOnly(t)
 }

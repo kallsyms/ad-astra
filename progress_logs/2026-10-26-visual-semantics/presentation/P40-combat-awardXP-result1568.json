@@ -1,0 +1,448 @@
+{
+  "id": "P40-combat-awardXP-result1568",
+  "created_unix": 1793636877.430732,
+  "status": "closed_two_leg_positive_kill_policy_contrast_for_root_review",
+  "owner_location": "progress_logs/2026-10-26-visual-semantics/presentation/mission-common-policy-cases-001.json#/cases/2",
+  "case_id": "P-POLICY-combat-awardXP",
+  "scope": "In the installed DarkWithin story fixture, the same positive15-XP owned Thrall terminal reached the ordinary typed producer in both cold legs. The true story policy credited slots3/5 and visibly advanced Character39\u219240; the false story policy logged the positive kill but suppressed its activity XP award, held counters/rank39, and still processed ordinary quest acquisition. This qualifies the policy gate through its native progression recipient within this fixture.",
+  "source_control": {
+    "A": "normal sourceA1410, storyCombat.awardXP=true",
+    "B": "sourceB1410, single storyCombat.awardXP literal true\u2192false; inverse byte-exact",
+    "all_other_production_inputs": "held in paired2572-input stages, all5144 pins rechecked after builds",
+    "other_policies": "strictPrecision=false and initialPrimary=false held; strikeCombat unchanged",
+    "source_bridge": "mission_common.js emitCombat \u2192 activity.xp/owned participant and amount \u2192 mission_xp.go \u2192 Store.ApplyActivityAward \u2192 selected progression and World metadata publication",
+    "source_ids": [
+      "jsc_4766c1b1da49b7f7310382c2",
+      "jsc_a891089488b0324996bd7fde",
+      "jsc_6cefde030ab9839acaad167a",
+      "jsc_64a8c897bd6c2ba54d3b4d65",
+      "jsc_a4ffaf633fe1b00e9010fdf7"
+    ]
+  },
+  "fixture": {
+    "original": "closed combat031 prelaunch input033.sqlite; all43 items, equipment, quests and namespace held",
+    "setup": "Unearned diagnostic below-cap level39 and XP345985 in slots3/5,15 below level40. Initial fallback progression fields updated coherently; no earned XP/rank or mission-completion claim.",
+    "common_DB": "a3950x:/home/nickgregory/d1-visual-semantics-20261026/presentation/combat-xp1417/server/common1417.sqlite",
+    "common_DB_sha256": "f37c3cbe99273a7b74adda43b4a2542c3c9e16beeb351b11ded7555ec17ee5e1",
+    "cold_baseline": "A/B initial DB byte-identical; full selected prelaunch snapshots deep-equal after removing only policy label",
+    "identity": "Same account4000000007bad13f/character200000000ef35ec8, actual C17/selected/own pages independently qualified in136/138. Explicit client-IP binding; no signed row2 provider tuple inferred from inherited rpcn_identities."
+  },
+  "runtime": {
+    "host": "a3950x",
+    "namespace": "233/RPCNrow2",
+    "root": "/home/nickgregory/d1-visual-semantics-20261026/presentation/combat-xp1417",
+    "custom_RPC3_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "ELF_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "actual_modes": "Vulkan,PPU LLVM,SPU LLVM; complete original Env, five NVIDIA devices and DeviceRequests, stack65536, explicit profileconfig",
+    "A_native": {
+      "pid": 43,
+      "start_ticks": 516479314
+    },
+    "B_native": {
+      "pid": 43,
+      "start_ticks": 516713759
+    },
+    "no_third_boot": true
+  },
+  "actual": [
+    {
+      "leg": "A",
+      "policy": true,
+      "kill_frame": 6169,
+      "positive_xp": 15,
+      "kill_count": 1,
+      "deaths": 2,
+      "precision": false,
+      "primary": true,
+      "award_rows": 1,
+      "slots3_and5_before": [
+        345985,
+        0,
+        0
+      ],
+      "slots3_and5_after": [
+        346000,
+        15,
+        15
+      ],
+      "levels": [
+        39,
+        40
+      ],
+      "selected_publication_frames": [
+        6171,
+        6172
+      ],
+      "world_integer_level_update": 40,
+      "ordinary_input": "One .7s R1 burst1485 had no kill; fresh ordinary target-tracked .35s L1/R1 burst1486 produced the sole terminal. No enemy-state or XP memory writes."
+    },
+    {
+      "leg": "B",
+      "policy": false,
+      "kill_frame": 4418,
+      "positive_xp": 15,
+      "kill_count": 1,
+      "deaths": 1,
+      "precision": true,
+      "primary": true,
+      "award_rows": 0,
+      "slots3_and5_before": [
+        345985,
+        0,
+        0
+      ],
+      "slots3_and5_after": [
+        345985,
+        0,
+        0
+      ],
+      "levels": [
+        39,
+        39
+      ],
+      "selected_publication_frames": [
+        4420
+      ],
+      "world_integer_level_update": null,
+      "ordinary_input": "Fresh qualified target-tracked .9s L1/R1 burst1552 produced the sole terminal. No enemy-state or XP memory writes."
+    }
+  ],
+  "native_join": {
+    "proof": "P40-whole-kill-native-progression1567.json",
+    "exact_body_schema": "C12 incident8080097d envelope plus combat80803021; complete consumption/zero padding, alternate80803023 refused",
+    "both_ownership": "subject and player actor match selected char0, victim7f0881b5, unique supported class2942 gives15XP",
+    "publications": "Every selected/world child body exported by finite selector decoded completely with zero padding; unrelated whole-parent children not decoded here. Slot3 repeat/display XP and slot5 level-step XP remain distinct."
+  },
+  "original_frames": [
+    {
+      "phase": "A-before",
+      "review_copy": "/tmp/P40-before-rank39-1450.png",
+      "original": {
+        "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/combat-xp1417/evidence/A/client/before-rank39-1450.png",
+        "bytes": 477977,
+        "sha256": "697ff6a2c44dcb1b75a97d074aa859b8a9097468dad4c242c7e4b4cb0b2bb486"
+      },
+      "readable_Character_large_and_header_level": 39,
+      "directly_viewed": true
+    },
+    {
+      "phase": "A-after",
+      "review_copy": "/tmp/P40-after-rank40-1491.png",
+      "original": {
+        "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/combat-xp1417/evidence/A/client/after-rank40-1491.png",
+        "bytes": 474755,
+        "sha256": "a7b2e38e4f04fa8a8e941f95031fe3d5a4c74c3088f6720e525c61f95a906f23"
+      },
+      "readable_Character_large_and_header_level": 40,
+      "directly_viewed": true
+    },
+    {
+      "phase": "B-before",
+      "review_copy": "/tmp/P40-B-before1521.png",
+      "original": {
+        "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/combat-xp1417/evidence/B/client/before-rank39-1521.png",
+        "bytes": 477707,
+        "sha256": "04c1d153c010ad3070a9c584e144ca67a6a23bb8c3875fb9880ab3c358e2a818"
+      },
+      "readable_Character_large_and_header_level": 39,
+      "directly_viewed": true
+    },
+    {
+      "phase": "B-after",
+      "review_copy": "/tmp/P40-B-after1556.png",
+      "original": {
+        "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/combat-xp1417/evidence/B/client/after-rank39-1556.png",
+        "bytes": 506997,
+        "sha256": "959fde12c43ce57458c318a333cd864fd25c9f12f83a0f461b57b956516cf80e"
+      },
+      "readable_Character_large_and_header_level": 39,
+      "directly_viewed": true
+    }
+  ],
+  "assistance_and_restore": {
+    "A": "Bounded20x diagnostic vitality scaling. First approach refusal1437 restored original. Later owned33524986120x body retired after kill; fresh1778090500 body read original65/65/85/85. Restore1494 correctly refused old-owner authority; no explicit restoration of retired body claimed. Standard native exit destroyed that diagnostic memory.",
+    "B": "Initial20x assist restored1540. Existing bounded180s combined helper maintained100x maxima and refreshed owned damage pools on1929085381; disclosed throughout. Its actual original\u2192planned\u2192written\u2192observed journal derived exact standard restore authority1557; unchanged standard restore1559 and fresh inspect1560 proved original65/65/85/85 on same body. No damage/history rollback.",
+    "helpers": "All recorder/assist/clock/controller work stopped before owned standard native stop; both clients and servers PID0/OOMfalse."
+  },
+  "closure": [
+    {
+      "id": "P40-A-closed1499",
+      "unix": 1793633872.1496148,
+      "native": {
+        "pid": 43,
+        "start_ticks": 516479314,
+        "processes": [],
+        "tracked_pid": null
+      },
+      "containers": [
+        {
+          "id": "c27c3645a14f76e10f04470158589b397bc7d576f223136d439d653e407d1c52",
+          "status": {
+            "Status": "exited",
+            "Running": false,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 0,
+            "ExitCode": 137,
+            "Error": "",
+            "StartedAt": "2026-11-02T15:01:38.71636866Z",
+            "FinishedAt": "2026-11-02T15:36:57.224044432Z"
+          }
+        },
+        {
+          "id": "d13778bcaac52a356807eca07e76d8bf9e495edf0ed06d814983fa6c80cd3d89",
+          "status": {
+            "Status": "exited",
+            "Running": false,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 0,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-02T15:01:38.577791593Z",
+            "FinishedAt": "2026-11-02T15:36:42.233256962Z"
+          }
+        }
+      ],
+      "positive_input": "exactly one persisted ownedThrall kill xp15; one setup death and a post-kill ordinary death retained",
+      "level_XP": "39/345985\u219240/346000 in slots3/5, windows15/15",
+      "assistance": "1437 original restore passed on first guard refusal.1475 belongs later body335249861; post-kill owner1778090500 has original65/65/85/85; old1475 restore strictly refused1494, no explicit restoration of retired body claimed. Nativeexit destroys diagnostic memory.",
+      "final_DB": {
+        "path": "/run/user/1000/d1-combat-xp1417-233/A/snapshots/final1499.sqlite",
+        "bytes": 634880,
+        "sha256": "89c7b4886221ce351a23c7ce02bf28a377ac4c15a4b0e90cb987a16c450dad79"
+      },
+      "B_initial_DB_byte_hold": true,
+      "source_binary_sha256": "52ec9f8bc6a10c3d6b8cbc89a558dacc6c87ce1a05a90baf98d8cbdc411aae98",
+      "no_policy_grade_from_A_alone": true
+    },
+    {
+      "id": "P40-B-closed1565",
+      "unix": 1793636074.4305778,
+      "native": {
+        "pid": 43,
+        "start_ticks": 516713759,
+        "processes": [],
+        "tracked_pid": null
+      },
+      "containers": [
+        {
+          "id": "312ce4ef5bd49872d4222216a872d9ce172ca631f3dc3786c6a8c6916917036f",
+          "state": {
+            "Status": "exited",
+            "Running": false,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 0,
+            "ExitCode": 137,
+            "Error": "",
+            "StartedAt": "2026-11-02T15:39:37.145455185Z",
+            "FinishedAt": "2026-11-02T16:13:35.449251638Z"
+          }
+        },
+        {
+          "id": "6749db7f601dc46e508db67f7a5b8c643143b10dae6b6a5725858e965189785d",
+          "state": {
+            "Status": "exited",
+            "Running": false,
+            "Paused": false,
+            "Restarting": false,
+            "OOMKilled": false,
+            "Dead": false,
+            "Pid": 0,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-02T15:39:37.016062389Z",
+            "FinishedAt": "2026-11-02T16:13:20.588641054Z"
+          }
+        }
+      ],
+      "owned_player_original_restore": {
+        "owner": 1929085381,
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "restore": "restore-original1559",
+        "fresh_inspection": "inspect-original1560",
+        "authority": "actual combined1541 original\u2192planned100x\u2192written\u2192observed100x journal, exact derived1557 for unchanged standard restore; only four maxima restored, no incoming damage/history rollback"
+      },
+      "positive_input": "one persisted ownedThrall kill xp15, precisiontrue, primarytrue; one setup death retained",
+      "level_XP": "39/345985 held in slots3/5, windows0/0, no activity_awards row",
+      "final_DB": {
+        "path": "/run/user/1000/d1-combat-xp1417-233/B/snapshots/final1565.sqlite",
+        "bytes": 634880,
+        "sha256": "100b1b9434a6fb15de997c98c4f4af15f97394e4dad511356ea007ef88524946"
+      },
+      "binary_sha256": "e5459daf210169e12f2c427f31e64f4877cdbf8bd6441a7e4b0281fb21d7c19b",
+      "no_third_boot": true
+    }
+  ],
+  "limits": [
+    "Controlled policy contrast in one positive15-XP story fixture; no independent positive-XP strike runtime or general reward balancing claim.",
+    "Precision, assistance duration/scaling, input durations, deaths and instance identities differ; both typed producer inputs are nevertheless owned same-class15XP kills. No frame-identical combat or event-ID identity claim.",
+    "Normal quest acquisition, subclass-XP and other policy companions retained. A award receipt includes normal subclass15 and quest changes; B false suppresses that activity.xp award path, not all unrelated rewards.",
+    "Below-cap initial XP and level were diagnostic DB setup, not earned play; actual terminal kills and displayed39\u219240/39 were ordinary runtime observations.",
+    "No mission completion, XP-bar proportion, isolated numeric display-field, F12 LevelMetric or causal precision/assistance claim.",
+    "Prior failed approach, death, stale-owner restore and CIFS SQLite-backup refusal are preserved. No guard was bypassed or uncertain hop write blindly retried."
+  ],
+  "evidence_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P40-combat-awardXP-source-disposition1397.json",
+      "bytes": 9054,
+      "sha256": "ebe8a7e9847d9b0e5f92332f08efbc837fde9da73126f3318a1410d0745c937d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P40-two-leg-positive-kill-plan1411.json",
+      "bytes": 11466,
+      "sha256": "961225b37cc681eba6acc6e5cf5d3613c2d200ad744ae3dc77086985f294b551"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P40-current-input1410.json",
+      "bytes": 3341,
+      "sha256": "0ee79bdcb27bf33dd7bbfadb5944f38399e4a6b25dde34f3bbd4bf3c40d0da49"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P40-build1410.json",
+      "bytes": 1440,
+      "sha256": "083feea2e39f65431c5e4bdaca49fa687e3c5b01d494185881415854292c2b79"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P40-offline-validation1410.json",
+      "bytes": 5152,
+      "sha256": "f38a914d51d9d610ae7c83248b4b9b477ce0f2305a75d573e57047d1f510a1fe"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P40-offline-ready1416.json",
+      "bytes": 7435,
+      "sha256": "d8d96cc1dc0d0af0e7d721f39f724b754f08bd74293d7fb0449b85cdce3286a4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P40-awardXP-off1406.patch",
+      "bytes": 592,
+      "sha256": "6815fc40810b68816810915a712a9c64208369699af260273d5c0985f354eacf"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P40-bootstrap-fixture1419_test.go.txt",
+      "bytes": 5785,
+      "sha256": "b39b9953ed014e1ec0ca1d17866516d94aa911f60835d7cf47c31b45a491edb4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P40-select-closed1566.py",
+      "bytes": 4728,
+      "sha256": "3d294a00b136aa8974d63a64ddb8010e3ada1604e3c044021afa673fe322e833"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P40-decode-closed1567.py",
+      "bytes": 6000,
+      "sha256": "fbe4c87883cc70564396055e02bfe4c6a65714f19193ee12672c2541fd522b15"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P40-whole-kill-native-progression1567.json",
+      "bytes": 46975,
+      "sha256": "bc4a293bf82dfa5b1e6206b9db1896fe68bed01e54b08d339ce2a297aea7f884"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-placement-view006/identity-xpa136.json",
+      "bytes": 1661,
+      "sha256": "9cc4b43143afa145b23b9df4dded03de4f72a7861d52337a0077bb6a25d2193f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-placement-view006/identity-xpb138.json",
+      "bytes": 1657,
+      "sha256": "5d563fd6fe0bea7b356279613a37dbb90341d233fd9c9310338bc7ae92958004"
+    },
+    {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/combat-xp1417/evidence/A/closure1499.json",
+      "bytes": 1938,
+      "sha256": "6f2da328a7f949c7e3753e4bfe9ae4618137ca01785f4e744b22e8cc91b60c4a"
+    },
+    {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/combat-xp1417/evidence/A/client/before-rank39-1450.png",
+      "bytes": 477977,
+      "sha256": "697ff6a2c44dcb1b75a97d074aa859b8a9097468dad4c242c7e4b4cb0b2bb486"
+    },
+    {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/combat-xp1417/evidence/A/client/after-rank40-1491.png",
+      "bytes": 474755,
+      "sha256": "a7b2e38e4f04fa8a8e941f95031fe3d5a4c74c3088f6720e525c61f95a906f23"
+    },
+    {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/combat-xp1417/evidence/A/client/track-burst1486.jsonl",
+      "bytes": 3913,
+      "sha256": "b7d74b0bc6024473a62b9e720bf6672b57a90d192ad1cd4e8bba39d7d5c0e92a"
+    },
+    {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/combat-xp1417/evidence/A/client/approach-restore1437.json",
+      "bytes": 1676,
+      "sha256": "d33e70347c1f92b0061f76ffc37f0164a1b1cfdb85c27da343a79082c6706f6c"
+    },
+    {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/combat-xp1417/evidence/B/closure1565.json",
+      "bytes": 2042,
+      "sha256": "e16c6714b9e84a1fdd9ca6ac41311483049528485972f77c1492b8ccfe6331c2"
+    },
+    {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/combat-xp1417/evidence/B/client/before-rank39-1521.png",
+      "bytes": 477707,
+      "sha256": "04c1d153c010ad3070a9c584e144ca67a6a23bb8c3875fb9880ab3c358e2a818"
+    },
+    {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/combat-xp1417/evidence/B/client/after-rank39-1556.png",
+      "bytes": 506997,
+      "sha256": "959fde12c43ce57458c318a333cd864fd25c9f12f83a0f461b57b956516cf80e"
+    },
+    {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/combat-xp1417/evidence/B/client/track-burst1552.jsonl",
+      "bytes": 7127,
+      "sha256": "179823309e301e1abab7ce92a0cbd6698fca664333bc6fe7e133d61bf18c12ac"
+    },
+    {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/combat-xp1417/evidence/B/client/restore-original1559.json",
+      "bytes": 1624,
+      "sha256": "da109f6ec7871c7d4dd6e4ba5b777e4c68b5a7d5f21f642d629227ac49109864"
+    },
+    {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/combat-xp1417/evidence/B/client/combined-derived-restore1557.json",
+      "bytes": 700,
+      "sha256": "f511266c593104fbc90ef17ace7a4e288618d7930faba33b56e48907cdbca2e8"
+    },
+    {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/combat-xp1417/evidence/B/client/combined1541.json",
+      "bytes": 266712,
+      "sha256": "bec5a809ee6ba5baf54c21e29f2f51d4adad0018a9f19d412ae6711b949092fe"
+    },
+    {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/combat-xp1417/evidence/A/setup/inspect-after1493.json",
+      "bytes": 1633,
+      "sha256": "846db9b645a947f24c37bc201a3b0ff3246dd13460b98d3b150e293b7863dbeb"
+    },
+    {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/combat-xp1417/evidence/A/setup/restore-old1494.json",
+      "bytes": 1399,
+      "sha256": "5584e3baece6e3f9fa80330b6f11abdfef534753afd581e767b6795d37c959ec"
+    },
+    {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/combat-xp1417/evidence/B/setup/inspect-original1560.json",
+      "bytes": 1727,
+      "sha256": "3bc844e9ff5b50ee3fe1867dbeb4934af1491134fc4613d98fcede719c5e0a06"
+    },
+    {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/combat-xp1417/evidence/B/setup/combined-stop1557.json",
+      "bytes": 3702,
+      "sha256": "a5252ab9e372dcf2aaac6ee0b492b1fe81130622afdb591f123cc1b96bd83d29"
+    }
+  ],
+  "privacy": "Whole name-bearing traces/profile/DB snapshots remain private on remote RAM/NAS; selected numeric proof and booleans only are local. Original UI frames are preserved unaltered for review.",
+  "archive": "Both closed per-leg traces and selected originals already on real3950 NAS; bulk RAM media/profile/snapshots pending closed-copy archive. Do not delete RAM until identity clone and archive verification complete.",
+  "ownership_after_closure": "233/row2 explicitly handed to identity for separate normal434 paired Inspect; clone-only released B profile/cache/tools. No XP runtime/source/controller/Go lease retained.",
+  "grade": "Proposal only; inventory and master unchanged pending root acceptance."
+}

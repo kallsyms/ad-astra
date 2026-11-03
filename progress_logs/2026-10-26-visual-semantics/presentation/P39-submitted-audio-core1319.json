@@ -1,0 +1,122 @@
+{
+  "id": "P39-submitted-audio-controls1318",
+  "status": "PASS",
+  "results": [
+    {
+      "name": "valid_independent_separate_link_fixture",
+      "status": "qualified_core_snapshot",
+      "target_count": 1
+    },
+    {
+      "name": "voice_generation",
+      "status": "refused",
+      "error": "audio object full generation changed"
+    },
+    {
+      "name": "record_generation",
+      "status": "refused",
+      "error": "audio object full generation changed"
+    },
+    {
+      "name": "retained_index",
+      "status": "refused",
+      "error": "source/voice retained list index differs"
+    },
+    {
+      "name": "voice_cycle",
+      "status": "refused",
+      "error": "typed voice-list tail/count differs"
+    },
+    {
+      "name": "list_overlap",
+      "status": "refused",
+      "error": "typed voice-list cycle, overlap or extent differs"
+    },
+    {
+      "name": "list_count",
+      "status": "refused",
+      "error": "typed voice-list cycle, overlap or extent differs"
+    },
+    {
+      "name": "list_extent",
+      "status": "refused",
+      "error": "typed voice-list cycle, overlap or extent differs"
+    },
+    {
+      "name": "reverse_edge",
+      "status": "refused",
+      "error": "typed voice-list reverse edge differs"
+    },
+    {
+      "name": "record_cycle",
+      "status": "refused",
+      "error": "source/voice record-chain cycle or bound exceeded"
+    },
+    {
+      "name": "foreign_source_voice",
+      "status": "refused",
+      "error": "audio record belongs to a different source/voice"
+    },
+    {
+      "name": "zero_refcount",
+      "status": "refused",
+      "error": "current source/voice refcount is outside native positive range"
+    },
+    {
+      "name": "sdk_bucket_cycle",
+      "status": "refused",
+      "error": "SDK event bucket cycle or bound exceeded"
+    },
+    {
+      "name": "listener_extent",
+      "status": "refused",
+      "error": "audio listener advertised indices differ"
+    },
+    {
+      "name": "nonfinite_vector",
+      "status": "refused",
+      "error": "nonfinite audio vector"
+    },
+    {
+      "name": "wrong_generic_bank",
+      "status": "refused",
+      "error": "own-pool and native generic-bank metadata differ"
+    },
+    {
+      "name": "late_submission_ID",
+      "status": "refused",
+      "error": "native metadata changed during final reread"
+    },
+    {
+      "name": "late_manager",
+      "status": "refused",
+      "error": "native metadata changed during final reread"
+    },
+    {
+      "name": "late_generation",
+      "status": "refused",
+      "error": "native metadata changed during final reread"
+    },
+    {
+      "name": "other_event",
+      "status": "qualified_core_snapshot",
+      "target_count": 0
+    },
+    {
+      "name": "zero_submission_ID",
+      "status": "qualified_core_snapshot",
+      "target_count": 1
+    },
+    {
+      "name": "listener_motion_is_measured",
+      "status": "qualified_core_snapshot",
+      "target_count": 1
+    },
+    {
+      "name": "linked_type2_diagnostic",
+      "status": "qualified_core_snapshot",
+      "target_count": 1
+    }
+  ],
+  "scope": "Actual new typed-list/pool/record core, independent synthetic source-derived fixture. No native observation, full readiness CLI, media or Source grade."
+}

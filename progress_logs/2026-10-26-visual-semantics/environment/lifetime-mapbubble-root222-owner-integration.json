@@ -1,0 +1,48 @@
+{
+  "root_review": "environment/lifetime-mapbubble-root-independent-review001.json",
+  "root_review_sha256": "a35724089486a5c5cc7c5d3a206479948a63841f5c9fc0671be8548848149567",
+  "root_final_trace_addendum": "environment/lifetime-mapbubble-root-closure-trace-addendum001.json",
+  "root_final_trace_addendum_sha256": "8f63d8233ecf1c632731374c1a5e9ccbb5fd7f628f1087177a3584e132f3603e",
+  "canonical_path": "inventory.json#/production_fields/112",
+  "canonical_id": "ENV.FIELD.ActivityLifetimeState.MapBubble",
+  "source_id": "sym_4ab90e2da6aa1d8a5218cb9e",
+  "inventory_before_sha256": "3c90b42aa103aaa17439b44c691af2dde35e611f1cab7165ae2d71b9ef69c864",
+  "inventory_after_sha256": "232fb2efe6c068edba47fd3bfdc4894238979de477c9d2b59921cb6cdc7eb240",
+  "only_existing_MapBubble_row_changed": true,
+  "prior_MapBubble_row": {
+    "id": "ENV.FIELD.ActivityLifetimeState.MapBubble",
+    "source": "v2/internal/bap/activity_admission_state.go",
+    "line": 187,
+    "type": "ActivityLifetimeState",
+    "field": "MapBubble",
+    "go_type": "int32",
+    "group": "ENV-G05",
+    "disposition": "visual-candidate",
+    "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+    "encoding_units_null": "biased s32; default -1",
+    "claim": "Lifecycle control selects gameplay/cinematic/countdown/results and constrains named-group spawning.",
+    "experiment": "ENV-G05",
+    "runtime_status": "not-run",
+    "consumer_evidence": [
+      "v2/internal/bap/activity_admission_state.go:181",
+      "v2/internal/bap/guardian_command_state.go:42 retained lifetime merge",
+      "native00c0849c/003a9718 ordinary named-group spawn restriction"
+    ],
+    "ast_id": "sym_4ab90e2da6aa1d8a5218cb9e"
+  },
+  "remaining_before_sha256": "c6f3cae02163bfa8a3afd9c0f59e5c4fcb65e7482f49192ca8d091ecfff079e0",
+  "remaining_after_sha256": "f07cb085ba2b65502ea4ed0f8ad8148bca4f55c88c10d2425be03945ff87282a",
+  "existing_remaining_rows_unchanged": true,
+  "accepted_companion": "lifetime-mapbubble-accepted001.json",
+  "accepted_companion_sha256": "6245dad7c63a4abc255b9ce67fb8f04f2f4c7fb38af00cb4a007d9e6fbe6551c",
+  "runtime_registry_sha256_unchanged": "dea8296ddbb02421495afcd50206950f4c084952763c5fa396d057b3620ff59f",
+  "runtime_alias_added": false,
+  "master_or_ledger_written": false,
+  "current_note_hashes": {
+    "notes/combat-checkpoint-protocol.md": "5c4025c0ec6594d876049a342525ea9b2a6b4bd9666b28358b368f3eb2f79b00",
+    "progress_logs/2026-10-26-visual-semantics/environment/README.md": "1ecfd69afc2e6d9b65a41814d5ee4bd830299a213c207d54a46b97dcdd7f33a8"
+  },
+  "remaining_readiness_after222_sha256": "f79c3e480de38b5c3f793a565699466cb33ee875a6a78c8428c0071e98045217",
+  "mutable_handoff_sha256": "3a83b73ec8358b50e740acbb8df9951c9525c154b8caa99d54529ef6c0252de2",
+  "accepted_checkpoint_still_220_master_regeneration_deferred": true
+}

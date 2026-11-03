@@ -124,7 +124,7 @@ func TestChamberNightRealGateApproachMovieRequiresNewManagersAndReturnStarted(t 
 	chamberNightAdvancePendingMovie(t, primary)
 	runTriggerAdmissionRequest(t, primary, startupLoadRequest(join, 0, state.definition.Scene))
 	chamberNightAdvancePendingMovie(t, primary)
-	if !state.playing || state.movie.Phase != CinematicPlaying {
+	if !state.playing || state.movie.Revision != cinematicStartRevision {
 		core, wire := primary.selectedCore, primary.restorationWire()
 		player := core.Senses[key]
 		t.Fatal("fresh movie current/load/Started did not publish typed playback",

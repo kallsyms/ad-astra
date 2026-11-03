@@ -1,0 +1,221 @@
+{
+  "id": "P39-submission-window1382",
+  "started_unix": 1793622311.5831594,
+  "finished_unix": 1793622334.6143117,
+  "status": "refused_or_incomplete",
+  "error": "RuntimeError: prepared ordinary stage refused: ['/usr/bin/python3', '/run/tools/rpcs3ctl.py', 'memory', 'actor', '--physics-component', 'auto']",
+  "Source_writes": 0,
+  "recording_started_unix": 1793622312.3634434,
+  "ordinary_activation_started_unix": 1793622312.4643908,
+  "ordinary_approach_finished_unix": 1793622314.2992609,
+  "minimum_media_seconds_after_approach": 20,
+  "quiet_returned_unix": null,
+  "complete_media_finished_unix": 1793622334.6134062,
+  "recorder_returncode": 255,
+  "armed": {
+    "id": "P39-audio-baseline-armed1322",
+    "qualified_baseline": true,
+    "time_unix": 1793622312.4615412,
+    "pid": 45,
+    "start_ticks": 179675080,
+    "guardian": 519798788,
+    "character": 2305843009783291592,
+    "manager": 811481424,
+    "registration": {
+      "registered": true,
+      "wrapper": 29274708,
+      "table": 849827064,
+      "node": 853832160,
+      "bucket": 65,
+      "key": 1146795257
+    },
+    "baseline_record_IDs": [],
+    "limit": "Typed baseline ready only; registration/media/firing and Source effect remain separate."
+  },
+  "sampler": {
+    "pid": 978,
+    "argv": [
+      "/usr/bin/python3",
+      "/run/private/P39-submitted-audio-reader1380.py",
+      "--ready-reader",
+      "/run/private/P39-source-readiness923.py",
+      "--base-reader",
+      "/run/private/P12-direct-wrapper-read192.py",
+      "--binding-reader",
+      "/run/private/read_binding001.py",
+      "--utility-reader",
+      "/run/private/P36-f5-readiness399.py",
+      "--source",
+      "/run/private/P39-one-shot-phase-source922.json",
+      "--gates",
+      "/run/private/P39-one-shot-submission-gates1155.json",
+      "--list-source",
+      "/run/private/P39-audio-active-list-source1314.json",
+      "--pid",
+      "45",
+      "--start-ticks",
+      "179675080",
+      "--guardian",
+      "519798788",
+      "--character",
+      "0x2000000021f35ec8",
+      "--seconds",
+      "20",
+      "--armed-output",
+      "/run/evidence/client001/natural1383/armed1380.json",
+      "--output",
+      "/run/evidence/client001/natural1383/submitted1380.json"
+    ],
+    "started_unix": 1793622312.3638968,
+    "returncode": 0
+  },
+  "recording": {
+    "steps": [
+      {
+        "kind": "recording",
+        "label": "natural-submission",
+        "path": "/run/evidence/client001/natural1383/natural-submission.mkv",
+        "started_unix": 1793622311.762763
+      }
+    ]
+  },
+  "steps": [
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/run/tools/rpcs3_vitality_assist.py"
+      ],
+      "started_unix": 1793622311.5903437,
+      "finished_unix": 1793622311.6644526,
+      "returncode": 0,
+      "stdout": "{\"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\", \"pid\": 45, \"owner\": 519798788, \"component\": 1614225952, \"limits\": [6500.0, 6500.0, 8500.0, 8500.0], \"actor\": {\"address\": 1613424272, \"position\": [-563.7825927734375, -598.0531005859375, 39.28398132324219], \"head_position\": [-563.7825927734375, -598.0531005859375, 40.933982849121094], \"quaternion\": [-0.0, -0.0, -0.9682210087776184, 0.2500961422920227], \"camera\": {\"address\": 812553232, \"director\": 812551024, \"player_index\": 0, \"camera_mode\": 4, \"position\": [-563.7825927734375, -598.0531005859375, 40.933982849121094], \"velocity\": [0.0, 0.0, 0.0], \"forward\": [-0.874847948551178, -0.4843977391719818, 0.0], \"up\": [0.0, 0.0, 1.0]}, \"angles_address\": 812184968, \"angles\": [3.6472666263580322, 0.0], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\"}}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/run/tools/rpcs3ctl.py",
+        "memory",
+        "actor",
+        "--physics-component",
+        "auto"
+      ],
+      "started_unix": 1793622311.6646938,
+      "finished_unix": 1793622311.7622452,
+      "returncode": 0,
+      "stdout": "{\"address\": 1613424272, \"position\": [-563.7825927734375, -598.0531005859375, 39.28398132324219], \"head_position\": [-563.7825927734375, -598.0531005859375, 40.933982849121094], \"quaternion\": [-0.0, -0.0, -0.9682210087776184, 0.2500961422920227], \"camera\": {\"address\": 812553232, \"director\": 812551024, \"player_index\": 0, \"camera_mode\": 4, \"position\": [-563.7825927734375, -598.0531005859375, 40.933982849121094], \"velocity\": [0.0, 0.0, 0.0], \"forward\": [-0.874847948551178, -0.4843977391719818, 0.0], \"up\": [0.0, 0.0, 1.0]}, \"angles_address\": 812184968, \"angles\": [3.6472666263580322, 0.0], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\", \"physics\": {\"component\": 1614215664, \"body\": 845697664, \"owner\": 519798788, \"positions\": [[-563.7825927734375, -598.0531005859375, 39.28398132324219, 0.0], [-563.7825927734375, -598.0531005859375, 40.39398193359375, 44.26649475097656], [-563.7825927734375, -598.0531005859375, 40.39398193359375, 0.0]], \"quaternion\": [0.0, 0.0, -0.9998060464859009, 0.01969289220869541]}}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/run/tools/rpcs3ctl.py",
+        "memory",
+        "actor",
+        "--physics-component",
+        "auto"
+      ],
+      "started_unix": 1793622312.4645534,
+      "finished_unix": 1793622312.5655751,
+      "returncode": 0,
+      "stdout": "{\"address\": 1613424272, \"position\": [-563.7825927734375, -598.0531005859375, 39.28398132324219], \"head_position\": [-563.7825927734375, -598.0531005859375, 40.933982849121094], \"quaternion\": [-0.0, -0.0, -0.9682210087776184, 0.2500961422920227], \"camera\": {\"address\": 812553232, \"director\": 812551024, \"player_index\": 0, \"camera_mode\": 4, \"position\": [-563.7825927734375, -598.0531005859375, 40.933982849121094], \"velocity\": [0.0, 0.0, 0.0], \"forward\": [-0.874847948551178, -0.4843977391719818, 0.0], \"up\": [0.0, 0.0, 1.0]}, \"angles_address\": 812184968, \"angles\": [3.6472666263580322, 0.0], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\", \"physics\": {\"component\": 1614215664, \"body\": 845697664, \"owner\": 519798788, \"positions\": [[-563.7825927734375, -598.0531005859375, 39.28398132324219, 0.0], [-563.7825927734375, -598.0531005859375, 40.39398193359375, 44.26649475097656], [-563.7825927734375, -598.0531005859375, 40.39398193359375, 0.0]], \"quaternion\": [0.0, 0.0, -0.9998060464859009, 0.01969289220869541]}}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/run/tools/rpcs3ctl.py",
+        "memory",
+        "actor",
+        "--physics-component",
+        "auto",
+        "--expect",
+        "-563.7825927734375",
+        "-598.0531005859375",
+        "39.28398132324219",
+        "--position",
+        "-604.8899536132812",
+        "-572.0977783203125",
+        "51.29785919189453",
+        "--expect-angles",
+        "3.6472666263580322",
+        "0.0",
+        "--angles",
+        "4.71238898038469",
+        "0",
+        "--output",
+        "/run/evidence/client001/natural1383/known-first-wave-hop.json"
+      ],
+      "started_unix": 1793622312.5658655,
+      "finished_unix": 1793622313.6999526,
+      "returncode": 0,
+      "stdout": "{\"before\": {\"address\": 1613424272, \"position\": [-563.7825927734375, -598.0531005859375, 39.28398132324219], \"head_position\": [-563.7825927734375, -598.0531005859375, 40.933982849121094], \"quaternion\": [-0.0, -0.0, -0.9682210087776184, 0.2500961422920227], \"camera\": {\"address\": 812553232, \"director\": 812551024, \"player_index\": 0, \"camera_mode\": 4, \"position\": [-563.7825927734375, -598.0531005859375, 40.933982849121094], \"velocity\": [0.0, 0.0, 0.0], \"forward\": [-0.874847948551178, -0.4843977391719818, 0.0], \"up\": [0.0, 0.0, 1.0]}, \"angles_address\": 812184968, \"angles\": [3.6472666263580322, 0.0], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\", \"physics\": {\"component\": 1614215664, \"body\": 845697664, \"owner\": 519798788, \"positions\": [[-563.7825927734375, -598.0531005859375, 39.28398132324219, 0.0], [-563.7825927734375, -598.0531005859375, 40.39398193359375, 44.26649475097656], [-563.7825927734375, -598.0531005859375, 40.39398193359375, 0.0]], \"quaternion\": [0.0, 0.0, -0.9998060464859009, 0.01969289220869541]}}, \"requested\": [-604.8899536132812, -572.0977783203125, 51.29785919189453], \"requested_angles\": [4.71238898038469, 0.0], \"writes\": [[\"write32\", 1613424272, 3289856245], [\"write32\", 1613424276, 3289318978], [\"write32\", 1613424280, 1112355074], [\"write32\", 845697952, 3289856245], [\"write32\", 845697956, 3289318978], [\"write32\", 845697960, 1112355074], [\"write32\", 845697968, 3289856245], [\"write32\", 845697972, 3289318978], [\"write32\", 845697976, 1112646054], [\"write32\", 845697984, 3289856245], [\"write32\", 845697988, 3289318978], [\"write32\", 845697992, 1112646054], [\"write32\", 812184968, 1083624420], [\"write32\", 812184972, 0]], \"status\": \"planned\", \"write_call_returned\": false, \"time\": 1793622312.6622713, \"verification_lifetime\": {\"process\": [45, 179675080], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\", \"owner\": 519798788}}\n{\"address\": 1613424272, \"position\": [-604.8899536132812, -572.0977783203125, 51.29785919189453], \"head_position\": [-604.8899536132812, -572.0977783203125, 52.94786071777344], \"quaternion\": [0.0, 0.0, -0.7068902254104614, 0.7073233127593994], \"camera\": {\"address\": 812553232, \"director\": 812551024, \"player_index\": 0, \"camera_mode\": 4, \"position\": [-604.8899536132812, -572.0977783203125, 52.94786071777344], \"velocity\": [0.0, 0.0, 0.0], \"forward\": [0.0, -1.0, 0.0], \"up\": [0.0, 0.0, 1.0]}, \"angles_address\": 812184968, \"angles\": [4.71238899230957, 0.0], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\", \"physics\": {\"component\": 1614215664, \"body\": 845697664, \"owner\": 519798788, \"positions\": [[-604.8899536132812, -572.0977783203125, 51.29785919189453, 0.0], [-604.8899536132812, -572.0977783203125, 52.407859802246094, 44.26649475097656], [-604.8899536132812, -572.0977783203125, 52.407859802246094, 0.0]], \"quaternion\": [0.0, 0.0, -0.9998060464859009, 0.01969289220869541]}}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/run/tools/rpcs3ctl.py",
+        "memory",
+        "actor",
+        "--physics-component",
+        "auto"
+      ],
+      "started_unix": 1793622313.7001088,
+      "finished_unix": 1793622313.8006546,
+      "returncode": 0,
+      "stdout": "{\"address\": 1613424272, \"position\": [-604.8899536132812, -572.0977783203125, 51.29785919189453], \"head_position\": [-604.8899536132812, -572.0977783203125, 52.94786071777344], \"quaternion\": [0.0, 0.0, -0.7068902254104614, 0.7073233127593994], \"camera\": {\"address\": 812553232, \"director\": 812551024, \"player_index\": 0, \"camera_mode\": 4, \"position\": [-604.8899536132812, -572.0977783203125, 52.94786071777344], \"velocity\": [0.0, 0.0, 0.0], \"forward\": [0.0, -1.0, 0.0], \"up\": [0.0, 0.0, 1.0]}, \"angles_address\": 812184968, \"angles\": [4.71238899230957, 0.0], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\", \"physics\": {\"component\": 1614215664, \"body\": 845697664, \"owner\": 519798788, \"positions\": [[-604.8899536132812, -572.0977783203125, 51.29785919189453, 0.0], [-604.8899536132812, -572.0977783203125, 52.407859802246094, 44.26649475097656], [-604.8899536132812, -572.0977783203125, 52.407859802246094, 0.0]], \"quaternion\": [0.0, 0.0, -0.9998060464859009, 0.01969289220869541]}}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/run/tools/rpcs3ctl.py",
+        "pad",
+        "stick",
+        "left",
+        "--x",
+        "0",
+        "--y",
+        "-1",
+        "--duration",
+        ".35"
+      ],
+      "started_unix": 1793622313.8008993,
+      "finished_unix": 1793622314.2281163,
+      "returncode": 0,
+      "stdout": "ok\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/run/tools/rpcs3ctl.py",
+        "pad",
+        "clear",
+        "--all"
+      ],
+      "started_unix": 1793622314.2281203,
+      "finished_unix": 1793622314.2992587,
+      "returncode": 0,
+      "stdout": "ok\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/run/tools/rpcs3ctl.py",
+        "memory",
+        "actor",
+        "--physics-component",
+        "auto"
+      ],
+      "started_unix": 1793622314.2994537,
+      "finished_unix": 1793622314.4098513,
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "error: expected one live player physics body, found component targets: {}\n"
+    }
+  ],
+  "original_sha256": "f83e340d6082f2a5049fc9a6fccdba9f29fa88df0f2b189dc654e62964175ee1"
+}

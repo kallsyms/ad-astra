@@ -1,0 +1,1386 @@
+{
+  "id": "P40-whole-kill-native-progression1567",
+  "status": "pass",
+  "baseline_equal_except_policy_label": true,
+  "selected_original": {
+    "remote": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/combat-xp1417/evidence/closed-selected1566.json",
+    "bytes": 178449,
+    "sha256": "2272594f6707ea798feee9eb8cb79338655aef676e30dd1a0924b1b2033dae3e"
+  },
+  "canonical_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "legs": [
+    {
+      "leg": "A",
+      "policy": "true",
+      "kill": {
+        "frame_order": 6169,
+        "frame_ts": 1793633543.6524847,
+        "conn_index": 1,
+        "id": 8,
+        "context": 4583,
+        "whole_request_sha256": "f3be15a3fe2dc15cbbadf31a82ec01ff14344adaa5806eed6a2d42e706b21c16",
+        "whole_request_bytes": 235
+      },
+      "incident": {
+        "events": [
+          606,
+          1484,
+          1893,
+          2396,
+          1990,
+          2942,
+          1910,
+          1667
+        ],
+        "arguments": [],
+        "schema": "80803021",
+        "consumed_bits": 1595,
+        "zero_padding_bits": 5,
+        "identity": {
+          "subject": "200000000ef35ec8",
+          "actors": [
+            {
+              "unknown04": "811c9dc5",
+              "player_key": "200000000ef35ec8",
+              "matches_subject": true
+            },
+            {
+              "unknown04": "7f0881b5",
+              "player_key": "0000000000000000",
+              "matches_subject": false
+            }
+          ]
+        },
+        "alternate_schema_80803023_refusal": "truncated schema"
+      },
+      "levels": [
+        39,
+        40
+      ],
+      "counters": [
+        {
+          "phase": "before",
+          "rows": [
+            {
+              "slot": 3,
+              "values": [
+                345985,
+                0,
+                0
+              ]
+            },
+            {
+              "slot": 5,
+              "values": [
+                345985,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "phase": "after",
+          "rows": [
+            {
+              "slot": 3,
+              "values": [
+                346000,
+                15,
+                15
+              ]
+            },
+            {
+              "slot": 5,
+              "values": [
+                346000,
+                15,
+                15
+              ]
+            }
+          ]
+        }
+      ],
+      "combat": [
+        {
+          "event_id": "combat/player/0000000000000001/c5bad793faeb69df8287cc811b4ac400cdfb352d3db0bffb3c5824bbe600d267/death/0fcee5be/lifecycle",
+          "type": "combat.report",
+          "data": {
+            "checkpointTarget": {
+              "epoch": 3,
+              "index": 64,
+              "phase": "enter_hive",
+              "scene": "lunar"
+            },
+            "checkpointWipe": true,
+            "kind": "death",
+            "participant": "local-account/titan-light8",
+            "precision": false,
+            "primary": false,
+            "solo": true,
+            "statisticsRecorded": true,
+            "teamWipe": false,
+            "xp": 0
+          }
+        },
+        {
+          "event_id": "combat/1/0000000000000001/c5bad793faeb69df8287cc811b4ac400cdfb352d3db0bffb3c5824bbe600d267/kill/0fcee5c7",
+          "type": "combat.report",
+          "data": {
+            "kind": "kill",
+            "participant": "local-account/titan-light8",
+            "precision": false,
+            "primary": true,
+            "quest_combat_fact": {
+              "destination": "cosmodrome",
+              "combatant_hash": 2131263925,
+              "payload_sha256": "5c0fd4c1d166c04ee20ec013aa4bbeb18a5a3a1bbc7986881133ab498cf9fa3a",
+              "source_serial": 265217479,
+              "source_character": 2305843009464524488,
+              "lifetime_id": "c5bad793faeb69df8287cc811b4ac400cdfb352d3db0bffb3c5824bbe600d267/185a795ef1af4334/8"
+            },
+            "xp": 15
+          }
+        },
+        {
+          "event_id": "combat/player/0000000000000001/c5bad793faeb69df8287cc811b4ac400cdfb352d3db0bffb3c5824bbe600d267/death/0fcee5c8/lifecycle",
+          "type": "combat.report",
+          "data": {
+            "checkpointTarget": {
+              "epoch": 4,
+              "index": 64,
+              "phase": "enter_hive",
+              "scene": "lunar"
+            },
+            "checkpointWipe": true,
+            "kind": "death",
+            "participant": "local-account/titan-light8",
+            "precision": false,
+            "primary": false,
+            "solo": true,
+            "statisticsRecorded": true,
+            "teamWipe": false,
+            "xp": 0
+          }
+        }
+      ],
+      "new_awards": [
+        {
+          "instance_id": "dark-within-e24892bb0d51a4ab08697ccd222ee0eb",
+          "event_id": "combat/1/0000000000000001/c5bad793faeb69df8287cc811b4ac400cdfb352d3db0bffb3c5824bbe600d267/kill/0fcee5c7/1",
+          "character_id": "titan-light8",
+          "receipt_json": "{\"quest_changes\":{\"character_id\":\"titan-light8\",\"outcome\":\"credited\"},\"subclass_xp\":{\"item_key\":\"60000019d42416a9\",\"amount\":15,\"before\":[5000,0,0],\"after\":[5015,15,15],\"definition_version\":\"equipped-subclass-base-xp-v1\"},\"instance_id\":\"dark-within-e24892bb0d51a4ab08697ccd222ee0eb\",\"event_id\":\"combat/1/0000000000000001/c5bad793faeb69df8287cc811b4ac400cdfb352d3db0bffb3c5824bbe600d267/kill/0fcee5c7/1\",\"account_id\":\"local-account\",\"character_id\":\"titan-light8\",\"progressions\":[{\"slot\":3,\"amount\":15},{\"slot\":5,\"amount\":15}]}"
+        }
+      ],
+      "records": [
+        {
+          "frame_order": 72,
+          "frame_ts": 1793632039.2106934,
+          "conn_index": 0,
+          "id": 123,
+          "context": 36,
+          "whole_parent_sha256": "ccd557aac68f10061997448bdd232e11a7e7a82a5ef821256b8c0d4a68db7554",
+          "whole_parent_bytes": 20323,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 1,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "0194e9da0e52540825e622febb25d7b91d35b8a2ba1bc1eaaa24a6aef18437b3",
+          "schema": "80801714",
+          "bytes": 12901,
+          "consumed_bits": 103202,
+          "zero_padding_bits": 6,
+          "progressions": [
+            {
+              "slot": 3,
+              "values": [
+                345985,
+                0,
+                0
+              ],
+              "raw_definition_index": 32883
+            },
+            {
+              "slot": 5,
+              "values": [
+                345985,
+                0,
+                0
+              ],
+              "raw_definition_index": 32885
+            }
+          ]
+        },
+        {
+          "frame_order": 81,
+          "frame_ts": 1793632041.9650333,
+          "conn_index": 0,
+          "id": 123,
+          "context": 41,
+          "whole_parent_sha256": "f8aa1049f89848467b353bf4967fd9b8f929e14850d49f48139a4fe49b91fcb0",
+          "whole_parent_bytes": 221,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "4d9f73ff689f76072b21e02fba61c6c404614e4ce1a72ca2f5ce8d54d2a6e564",
+          "schema": "80801714",
+          "bytes": 180,
+          "consumed_bits": 1437,
+          "zero_padding_bits": 3
+        },
+        {
+          "frame_order": 88,
+          "frame_ts": 1793632042.1429224,
+          "conn_index": 0,
+          "id": 123,
+          "context": 43,
+          "whole_parent_sha256": "d1eaf2c58d9cc6a07bea500ea2bac0f99375b2bd099e32f49a19bfb20eff5c95",
+          "whole_parent_bytes": 1754,
+          "parent_type": 0,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 1,
+          "token": "30d274d2",
+          "key": "200000000ef35ec8",
+          "sha256": "6c991b4f29e90a59092da3caab65a33e38c98bb9b713f1e1a161ed6673925229",
+          "schema": "808017fd",
+          "bytes": 1616,
+          "consumed_bits": 12927,
+          "zero_padding_bits": 1,
+          "world_build": {
+            "integer_level": 39,
+            "fractional_level": 39.99924850463867,
+            "path": "808017fd.root3/80801855.fields0,1"
+          }
+        },
+        {
+          "frame_order": 91,
+          "frame_ts": 1793632043.032078,
+          "conn_index": 0,
+          "id": 123,
+          "context": 45,
+          "whole_parent_sha256": "85bf84c96df77a1ae27692e4d433e6d126cf4c72cec0dd0fda8442562cc78728",
+          "whole_parent_bytes": 221,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "34c2948ac81939d6194e342b047280854f0ac2f89d5069feecc811f66a654ac1",
+          "schema": "80801714",
+          "bytes": 180,
+          "consumed_bits": 1437,
+          "zero_padding_bits": 3
+        },
+        {
+          "frame_order": 97,
+          "frame_ts": 1793632043.7943714,
+          "conn_index": 0,
+          "id": 123,
+          "context": 46,
+          "whole_parent_sha256": "c2d14f0cb81beb8a2ddff14464c7e676d0f86bde82e3406608866f3ae8f719bc",
+          "whole_parent_bytes": 69,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "c6784cef33896d1f41e2b5641c5a8be22a30e404ed022eab4eae51fb4283fcec",
+          "schema": "80801714",
+          "bytes": 28,
+          "consumed_bits": 220,
+          "zero_padding_bits": 4
+        },
+        {
+          "frame_order": 112,
+          "frame_ts": 1793632073.2985952,
+          "conn_index": 0,
+          "id": 123,
+          "context": 53,
+          "whole_parent_sha256": "dd3bc212e45f31032583b358e2fca2903710729f4aa6c51ff9505b819d16ba15",
+          "whole_parent_bytes": 222,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "ace861411363591c64c1935a28e826a5aa35d6e4bdf978613919afe7932b3d2c",
+          "schema": "80801714",
+          "bytes": 181,
+          "consumed_bits": 1441,
+          "zero_padding_bits": 7
+        },
+        {
+          "frame_order": 372,
+          "frame_ts": 1793632701.8734503,
+          "conn_index": 0,
+          "id": 123,
+          "context": 182,
+          "whole_parent_sha256": "f22d1e908557b008da2caba4aba8666ccbb5f1d295d12be5853d9cd8c2bc0d70",
+          "whole_parent_bytes": 89,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "fede297cff2cb7a26f9512b19d76572cd981120cf1a2f4f8c3d12112ecd01ec2",
+          "schema": "80801714",
+          "bytes": 48,
+          "consumed_bits": 381,
+          "zero_padding_bits": 3
+        },
+        {
+          "frame_order": 380,
+          "frame_ts": 1793632702.9162962,
+          "conn_index": 0,
+          "id": 123,
+          "context": 184,
+          "whole_parent_sha256": "ee706aa4655f2205d43a91b51439cea93635c4744787feca18fec3eb5c854e7a",
+          "whole_parent_bytes": 222,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "dfe0465f6e30930854ba726b926c089fa3ba4243a67cb71ce3d6e3f8c1b1cb66",
+          "schema": "80801714",
+          "bytes": 181,
+          "consumed_bits": 1441,
+          "zero_padding_bits": 7
+        },
+        {
+          "frame_order": 398,
+          "frame_ts": 1793632704.8221915,
+          "conn_index": 0,
+          "id": 123,
+          "context": 186,
+          "whole_parent_sha256": "116ae2ec267f52efd7d7b2234fe4c3fe0d2c25d742d27625e94b3742bdfd662a",
+          "whole_parent_bytes": 89,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "ae3aa6a85086d0674a9c9951f4135460a21385d4da7f385897627e68b8f9b5ee",
+          "schema": "80801714",
+          "bytes": 48,
+          "consumed_bits": 381,
+          "zero_padding_bits": 3
+        },
+        {
+          "frame_order": 417,
+          "frame_ts": 1793632712.73531,
+          "conn_index": 0,
+          "id": 123,
+          "context": 189,
+          "whole_parent_sha256": "f94093a19a1f6a72f8ad967b11c69c2003ae7e2514c6e5448c5306c896113849",
+          "whole_parent_bytes": 222,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "6198a0a7f4566b671a22fd39200afc49bdb1ce7e20be2c0ec070fcb21a4d902b",
+          "schema": "80801714",
+          "bytes": 181,
+          "consumed_bits": 1441,
+          "zero_padding_bits": 7
+        },
+        {
+          "frame_order": 576,
+          "frame_ts": 1793632738.1392412,
+          "conn_index": 0,
+          "id": 123,
+          "context": 196,
+          "whole_parent_sha256": "60bb47998727646f5617e19bf846158489835997c89ef7c9f5ae9f3ec84162ec",
+          "whole_parent_bytes": 222,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "8a1f5b34c064156cf80dc7ccd770fefac175ebc4f819175c58bdfa74f57c0bbc",
+          "schema": "80801714",
+          "bytes": 181,
+          "consumed_bits": 1441,
+          "zero_padding_bits": 7
+        },
+        {
+          "frame_order": 936,
+          "frame_ts": 1793632773.0841703,
+          "conn_index": 0,
+          "id": 123,
+          "context": 207,
+          "whole_parent_sha256": "2bd28a70c8efe284b73b83065a1d9492c57a8c872b8b59285b30b6c9c3fc8436",
+          "whole_parent_bytes": 222,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "8ef88af9c73be03db2c25607d1bc3445abd25df50cf49f3d3d6749801c70c9d8",
+          "schema": "80801714",
+          "bytes": 181,
+          "consumed_bits": 1441,
+          "zero_padding_bits": 7
+        },
+        {
+          "frame_order": 1245,
+          "frame_ts": 1793632807.0010762,
+          "conn_index": 0,
+          "id": 123,
+          "context": 214,
+          "whole_parent_sha256": "86f0aaa86f6a8fd5dc002026f7529626ee97847b44735a51407497bb47a27737",
+          "whole_parent_bytes": 71,
+          "parent_type": 0,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "30d274d2",
+          "key": "200000000ef35ec8",
+          "sha256": "0c321ef36bde2226c9ccb9c751017a76637939e6034b7f013189961806194acb",
+          "schema": "808017fd",
+          "bytes": 30,
+          "consumed_bits": 239,
+          "zero_padding_bits": 1
+        },
+        {
+          "frame_order": 1246,
+          "frame_ts": 1793632807.0020204,
+          "conn_index": 0,
+          "id": 123,
+          "context": 215,
+          "whole_parent_sha256": "d967736c6da8041f4cd3cba28581402089376fcf2294abad31cff85431bf64b3",
+          "whole_parent_bytes": 1182,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 1,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "937c7b11631e76801e7141643fdc54bc35ed26beea8cadaf4e1280f2093d4ed4",
+          "schema": "80801714",
+          "bytes": 32,
+          "consumed_bits": 252,
+          "zero_padding_bits": 4
+        },
+        {
+          "frame_order": 6171,
+          "frame_ts": 1793633543.7515683,
+          "conn_index": 0,
+          "id": 123,
+          "context": 409,
+          "whole_parent_sha256": "6209174872ff4dcc6993c2c83ed3176b76d2b0c4527db00e0ae7e104b1759dc9",
+          "whole_parent_bytes": 28783,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "54145bf4eb69509f76515a0527fd00e6b112f08dbf790402f0c9e4237b8ac014",
+          "schema": "80801714",
+          "bytes": 7247,
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "frame_order": 6171,
+          "frame_ts": 1793633543.7515683,
+          "conn_index": 0,
+          "id": 123,
+          "context": 409,
+          "whole_parent_sha256": "6209174872ff4dcc6993c2c83ed3176b76d2b0c4527db00e0ae7e104b1759dc9",
+          "whole_parent_bytes": 28783,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 1,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "c4bc7dd6badb78803a8685813f72de3383b0fffc7caf80651c2eeb9572697b21",
+          "schema": "80801714",
+          "bytes": 163,
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "frame_order": 6171,
+          "frame_ts": 1793633543.7515683,
+          "conn_index": 0,
+          "id": 123,
+          "context": 409,
+          "whole_parent_sha256": "6209174872ff4dcc6993c2c83ed3176b76d2b0c4527db00e0ae7e104b1759dc9",
+          "whole_parent_bytes": 28783,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 46,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "f33d3c0cb32e36d092e966c6655e95043de1293362aa175ad943efd869c398c2",
+          "schema": "80801714",
+          "bytes": 260,
+          "consumed_bits": 2078,
+          "zero_padding_bits": 2
+        },
+        {
+          "frame_order": 6171,
+          "frame_ts": 1793633543.7515683,
+          "conn_index": 0,
+          "id": 123,
+          "context": 409,
+          "whole_parent_sha256": "6209174872ff4dcc6993c2c83ed3176b76d2b0c4527db00e0ae7e104b1759dc9",
+          "whole_parent_bytes": 28783,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 48,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "c86c488e1d42e38fd649559a79ff40e30e4c95108fb68ffd8777fce5274fd3f9",
+          "schema": "80801714",
+          "bytes": 46,
+          "consumed_bits": 365,
+          "zero_padding_bits": 3,
+          "progressions": [
+            {
+              "slot": 3,
+              "values": [
+                346000,
+                15,
+                15
+              ],
+              "raw_definition_index": null
+            },
+            {
+              "slot": 5,
+              "values": [
+                346000,
+                15,
+                15
+              ],
+              "raw_definition_index": null
+            }
+          ]
+        },
+        {
+          "frame_order": 6171,
+          "frame_ts": 1793633543.7515683,
+          "conn_index": 0,
+          "id": 123,
+          "context": 409,
+          "whole_parent_sha256": "6209174872ff4dcc6993c2c83ed3176b76d2b0c4527db00e0ae7e104b1759dc9",
+          "whole_parent_bytes": 28783,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 49,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "1ea36e44e5ae77dc013d18fa7579a8c3cb2a82bc13ee2b446429cab50672921c",
+          "schema": "80801714",
+          "bytes": 771,
+          "consumed_bits": 6162,
+          "zero_padding_bits": 6
+        },
+        {
+          "frame_order": 6171,
+          "frame_ts": 1793633543.7515683,
+          "conn_index": 0,
+          "id": 123,
+          "context": 409,
+          "whole_parent_sha256": "6209174872ff4dcc6993c2c83ed3176b76d2b0c4527db00e0ae7e104b1759dc9",
+          "whole_parent_bytes": 28783,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 52,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "6a43f46010065d6ba8aa709bc89956a0d06f273ad6b6e605d8a4e407cecb302e",
+          "schema": "80801714",
+          "bytes": 4099,
+          "consumed_bits": 32786,
+          "zero_padding_bits": 6
+        },
+        {
+          "frame_order": 6171,
+          "frame_ts": 1793633543.7515683,
+          "conn_index": 0,
+          "id": 123,
+          "context": 409,
+          "whole_parent_sha256": "6209174872ff4dcc6993c2c83ed3176b76d2b0c4527db00e0ae7e104b1759dc9",
+          "whole_parent_bytes": 28783,
+          "parent_type": 0,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "30d274d2",
+          "key": "200000000ef35ec8",
+          "sha256": "b16b7d9f6e754101ca0bf5c67d1ca95a625fe4ad7aa40696d0194bd3995f8a2c",
+          "schema": "808017fd",
+          "bytes": 19,
+          "consumed_bits": 152,
+          "zero_padding_bits": 0,
+          "world_build": {
+            "integer_level": 40,
+            "fractional_level": 40.0,
+            "path": "808017fd.root3/80801855.fields0,1"
+          }
+        },
+        {
+          "frame_order": 6172,
+          "frame_ts": 1793633543.8054924,
+          "conn_index": 0,
+          "id": 123,
+          "context": 410,
+          "whole_parent_sha256": "f92f3d114acf4257aa39c757851aa7dd4f01f4ca980ac2f3ac5e00955e15e602",
+          "whole_parent_bytes": 28727,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "54145bf4eb69509f76515a0527fd00e6b112f08dbf790402f0c9e4237b8ac014",
+          "schema": "80801714",
+          "bytes": 7247,
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "frame_order": 6172,
+          "frame_ts": 1793633543.8054924,
+          "conn_index": 0,
+          "id": 123,
+          "context": 410,
+          "whole_parent_sha256": "f92f3d114acf4257aa39c757851aa7dd4f01f4ca980ac2f3ac5e00955e15e602",
+          "whole_parent_bytes": 28727,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 1,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "c4bc7dd6badb78803a8685813f72de3383b0fffc7caf80651c2eeb9572697b21",
+          "schema": "80801714",
+          "bytes": 163,
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "frame_order": 6172,
+          "frame_ts": 1793633543.8054924,
+          "conn_index": 0,
+          "id": 123,
+          "context": 410,
+          "whole_parent_sha256": "f92f3d114acf4257aa39c757851aa7dd4f01f4ca980ac2f3ac5e00955e15e602",
+          "whole_parent_bytes": 28727,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 46,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "f33d3c0cb32e36d092e966c6655e95043de1293362aa175ad943efd869c398c2",
+          "schema": "80801714",
+          "bytes": 260,
+          "consumed_bits": 2078,
+          "zero_padding_bits": 2
+        },
+        {
+          "frame_order": 6172,
+          "frame_ts": 1793633543.8054924,
+          "conn_index": 0,
+          "id": 123,
+          "context": 410,
+          "whole_parent_sha256": "f92f3d114acf4257aa39c757851aa7dd4f01f4ca980ac2f3ac5e00955e15e602",
+          "whole_parent_bytes": 28727,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 48,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "c86c488e1d42e38fd649559a79ff40e30e4c95108fb68ffd8777fce5274fd3f9",
+          "schema": "80801714",
+          "bytes": 46,
+          "consumed_bits": 365,
+          "zero_padding_bits": 3,
+          "progressions": [
+            {
+              "slot": 3,
+              "values": [
+                346000,
+                15,
+                15
+              ],
+              "raw_definition_index": null
+            },
+            {
+              "slot": 5,
+              "values": [
+                346000,
+                15,
+                15
+              ],
+              "raw_definition_index": null
+            }
+          ]
+        },
+        {
+          "frame_order": 6172,
+          "frame_ts": 1793633543.8054924,
+          "conn_index": 0,
+          "id": 123,
+          "context": 410,
+          "whole_parent_sha256": "f92f3d114acf4257aa39c757851aa7dd4f01f4ca980ac2f3ac5e00955e15e602",
+          "whole_parent_bytes": 28727,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 49,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "1ea36e44e5ae77dc013d18fa7579a8c3cb2a82bc13ee2b446429cab50672921c",
+          "schema": "80801714",
+          "bytes": 771,
+          "consumed_bits": 6162,
+          "zero_padding_bits": 6
+        },
+        {
+          "frame_order": 6172,
+          "frame_ts": 1793633543.8054924,
+          "conn_index": 0,
+          "id": 123,
+          "context": 410,
+          "whole_parent_sha256": "f92f3d114acf4257aa39c757851aa7dd4f01f4ca980ac2f3ac5e00955e15e602",
+          "whole_parent_bytes": 28727,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 52,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "6a43f46010065d6ba8aa709bc89956a0d06f273ad6b6e605d8a4e407cecb302e",
+          "schema": "80801714",
+          "bytes": 4099,
+          "consumed_bits": 32786,
+          "zero_padding_bits": 6
+        }
+      ],
+      "pins": [
+        {
+          "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/combat-xp1417/evidence/A/server/traces/decrypted_bap.jsonl",
+          "bytes": 3022205,
+          "sha256": "f5ea80c2b9f34682457d2a2bc044661689f1b3c98e6c80decfab47d8786b9e0c"
+        },
+        {
+          "path": "/run/user/1000/d1-combat-xp1417-233/A/snapshots/baseline1447/policy-state1414.private.json",
+          "bytes": 37927,
+          "sha256": "4a52c071ed97d55669561cef74834a96e021b0d8b878339463c77737868944c1"
+        },
+        {
+          "path": "/run/user/1000/d1-combat-xp1417-233/A/snapshots/after1490/policy-state1414.private.json",
+          "bytes": 65498,
+          "sha256": "79ab5fb49d6218da3db33eda8ea009e00def5aadd7f986e7092f30e66c2dc518"
+        }
+      ]
+    },
+    {
+      "leg": "B",
+      "policy": "false",
+      "kill": {
+        "frame_order": 4418,
+        "frame_ts": 1793635747.5498123,
+        "conn_index": 1,
+        "id": 8,
+        "context": 2926,
+        "whole_request_sha256": "995a3e3eab9fe4a14667ef980477012cf79502432f718e06f93464c6b0c8f6a4",
+        "whole_request_bytes": 246
+      },
+      "incident": {
+        "events": [
+          606,
+          1484,
+          1893,
+          2396,
+          1948,
+          1990,
+          2942,
+          1910,
+          3053,
+          2268
+        ],
+        "arguments": [],
+        "schema": "80803021",
+        "consumed_bits": 1659,
+        "zero_padding_bits": 5,
+        "identity": {
+          "subject": "200000000ef35ec8",
+          "actors": [
+            {
+              "unknown04": "811c9dc5",
+              "player_key": "200000000ef35ec8",
+              "matches_subject": true
+            },
+            {
+              "unknown04": "7f0881b5",
+              "player_key": "0000000000000000",
+              "matches_subject": false
+            }
+          ]
+        },
+        "alternate_schema_80803023_refusal": "truncated schema"
+      },
+      "levels": [
+        39,
+        39
+      ],
+      "counters": [
+        {
+          "phase": "before",
+          "rows": [
+            {
+              "slot": 3,
+              "values": [
+                345985,
+                0,
+                0
+              ]
+            },
+            {
+              "slot": 5,
+              "values": [
+                345985,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "phase": "after",
+          "rows": [
+            {
+              "slot": 3,
+              "values": [
+                345985,
+                0,
+                0
+              ]
+            },
+            {
+              "slot": 5,
+              "values": [
+                345985,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ],
+      "combat": [
+        {
+          "event_id": "combat/player/0000000000000001/243b54142dfc5007b03dcc368dca24d1d352edacf817485b6d555d5d28741b9f/death/17d0a0f3/lifecycle",
+          "type": "combat.report",
+          "data": {
+            "checkpointTarget": {
+              "epoch": 3,
+              "index": 64,
+              "phase": "enter_hive",
+              "scene": "lunar"
+            },
+            "checkpointWipe": true,
+            "kind": "death",
+            "participant": "local-account/titan-light8",
+            "precision": false,
+            "primary": false,
+            "solo": true,
+            "statisticsRecorded": true,
+            "teamWipe": false,
+            "xp": 0
+          }
+        },
+        {
+          "event_id": "combat/1/0000000000000001/243b54142dfc5007b03dcc368dca24d1d352edacf817485b6d555d5d28741b9f/kill/17d0a0fc",
+          "type": "combat.report",
+          "data": {
+            "kind": "kill",
+            "participant": "local-account/titan-light8",
+            "precision": true,
+            "primary": true,
+            "quest_combat_fact": {
+              "destination": "cosmodrome",
+              "combatant_hash": 2131263925,
+              "payload_sha256": "e0e76d84d3a807ffc1b5e016bf738b5b632457862c3b5743b7c9a49f490b5e22",
+              "source_serial": 399548668,
+              "source_character": 2305843009464524488,
+              "lifetime_id": "243b54142dfc5007b03dcc368dca24d1d352edacf817485b6d555d5d28741b9f/26327bf8e674ab95/8"
+            },
+            "xp": 15
+          }
+        }
+      ],
+      "new_awards": [],
+      "records": [
+        {
+          "frame_order": 60,
+          "frame_ts": 1793634521.1437964,
+          "conn_index": 0,
+          "id": 123,
+          "context": 30,
+          "whole_parent_sha256": "ccd557aac68f10061997448bdd232e11a7e7a82a5ef821256b8c0d4a68db7554",
+          "whole_parent_bytes": 20323,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 1,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "0194e9da0e52540825e622febb25d7b91d35b8a2ba1bc1eaaa24a6aef18437b3",
+          "schema": "80801714",
+          "bytes": 12901,
+          "consumed_bits": 103202,
+          "zero_padding_bits": 6,
+          "progressions": [
+            {
+              "slot": 3,
+              "values": [
+                345985,
+                0,
+                0
+              ],
+              "raw_definition_index": 32883
+            },
+            {
+              "slot": 5,
+              "values": [
+                345985,
+                0,
+                0
+              ],
+              "raw_definition_index": 32885
+            }
+          ]
+        },
+        {
+          "frame_order": 67,
+          "frame_ts": 1793634522.5291095,
+          "conn_index": 0,
+          "id": 123,
+          "context": 34,
+          "whole_parent_sha256": "06ee77101a6aa6d119a1cb566a23e22b14680438e5c403f7f59446781a8dce43",
+          "whole_parent_bytes": 221,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "e4c9faa9f9bce43df6e41c83293d7ddf2bc86db326d831698e598b1458ed4aee",
+          "schema": "80801714",
+          "bytes": 180,
+          "consumed_bits": 1437,
+          "zero_padding_bits": 3
+        },
+        {
+          "frame_order": 73,
+          "frame_ts": 1793634523.9963546,
+          "conn_index": 0,
+          "id": 123,
+          "context": 36,
+          "whole_parent_sha256": "0523e1d179106a86baa7320a64ca8da1dd21aa5c7dd697093325daeee74e8717",
+          "whole_parent_bytes": 221,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "4d9f73ff689f76072b21e02fba61c6c404614e4ce1a72ca2f5ce8d54d2a6e564",
+          "schema": "80801714",
+          "bytes": 180,
+          "consumed_bits": 1437,
+          "zero_padding_bits": 3
+        },
+        {
+          "frame_order": 80,
+          "frame_ts": 1793634524.1693022,
+          "conn_index": 0,
+          "id": 123,
+          "context": 38,
+          "whole_parent_sha256": "d1eaf2c58d9cc6a07bea500ea2bac0f99375b2bd099e32f49a19bfb20eff5c95",
+          "whole_parent_bytes": 1754,
+          "parent_type": 0,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 1,
+          "token": "30d274d2",
+          "key": "200000000ef35ec8",
+          "sha256": "6c991b4f29e90a59092da3caab65a33e38c98bb9b713f1e1a161ed6673925229",
+          "schema": "808017fd",
+          "bytes": 1616,
+          "consumed_bits": 12927,
+          "zero_padding_bits": 1,
+          "world_build": {
+            "integer_level": 39,
+            "fractional_level": 39.99924850463867,
+            "path": "808017fd.root3/80801855.fields0,1"
+          }
+        },
+        {
+          "frame_order": 83,
+          "frame_ts": 1793634525.0967941,
+          "conn_index": 0,
+          "id": 123,
+          "context": 40,
+          "whole_parent_sha256": "84b88e3849cfdbb9bf70f00c564f0dbbef3ccbb19b652710eaa72b073f7f01fe",
+          "whole_parent_bytes": 221,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "5c03e00c6a751446d71b4782c792cc1d4f08866f9ac1e4443d6d72e1a5b98112",
+          "schema": "80801714",
+          "bytes": 180,
+          "consumed_bits": 1437,
+          "zero_padding_bits": 3
+        },
+        {
+          "frame_order": 89,
+          "frame_ts": 1793634525.8598297,
+          "conn_index": 0,
+          "id": 123,
+          "context": 41,
+          "whole_parent_sha256": "0f4f082ea8b842afdfc8e8139e3ede33090c72f48f7c36696aebca9246d28821",
+          "whole_parent_bytes": 69,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "41372e70a1cbde8a7b27ba3c21a40f4f7527ce2a0678ecc402a620edc8b5475f",
+          "schema": "80801714",
+          "bytes": 28,
+          "consumed_bits": 220,
+          "zero_padding_bits": 4
+        },
+        {
+          "frame_order": 104,
+          "frame_ts": 1793634555.3633034,
+          "conn_index": 0,
+          "id": 123,
+          "context": 48,
+          "whole_parent_sha256": "f6de5d08eaa9cfb47ffe8d9667e3395d11cbc481909c9e066d6f0acde981f7d4",
+          "whole_parent_bytes": 222,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "92c668422fca732cd3c1c166b03bab55af151601bf8ec013e26dbc904323e4f1",
+          "schema": "80801714",
+          "bytes": 181,
+          "consumed_bits": 1441,
+          "zero_padding_bits": 7
+        },
+        {
+          "frame_order": 260,
+          "frame_ts": 1793634926.214011,
+          "conn_index": 0,
+          "id": 123,
+          "context": 125,
+          "whole_parent_sha256": "e2daee8d1dc3c8053ab76578b6d4a3ee28d3058871f3306240c0a9b4576d0132",
+          "whole_parent_bytes": 89,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "fdeb8403b477edb22d6bd5413039de59fa367d3f082996e4871e01ca7788003c",
+          "schema": "80801714",
+          "bytes": 48,
+          "consumed_bits": 381,
+          "zero_padding_bits": 3
+        },
+        {
+          "frame_order": 268,
+          "frame_ts": 1793634927.279767,
+          "conn_index": 0,
+          "id": 123,
+          "context": 127,
+          "whole_parent_sha256": "8f0a2bb460c1b8ec0f7541d5140addd607f61f1c79005ad3eb01a11007f7a059",
+          "whole_parent_bytes": 222,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "1ec683b534231c229ab980995de03393be626eb26bb4cad28df697381a249065",
+          "schema": "80801714",
+          "bytes": 181,
+          "consumed_bits": 1441,
+          "zero_padding_bits": 7
+        },
+        {
+          "frame_order": 286,
+          "frame_ts": 1793634929.0512593,
+          "conn_index": 0,
+          "id": 123,
+          "context": 129,
+          "whole_parent_sha256": "4787063bed1abfd15a69262b440dfa29110790fbd77a50e6df995aaaded11a08",
+          "whole_parent_bytes": 89,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "b0c180a82f530f81e20a47d5891b88e77640ab10d3e673b79c9cd987e326db71",
+          "schema": "80801714",
+          "bytes": 48,
+          "consumed_bits": 381,
+          "zero_padding_bits": 3
+        },
+        {
+          "frame_order": 304,
+          "frame_ts": 1793634936.9464288,
+          "conn_index": 0,
+          "id": 123,
+          "context": 132,
+          "whole_parent_sha256": "22af89d5be6bf24dbbeb77cd141b6fcd358a4bcca4939ee1ed4c6400fec74c4b",
+          "whole_parent_bytes": 222,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "dbcb34db66414bfd2c95854ca9a50fe3cdf32e395ec9fd04711b9c12669ca89d",
+          "schema": "80801714",
+          "bytes": 181,
+          "consumed_bits": 1441,
+          "zero_padding_bits": 7
+        },
+        {
+          "frame_order": 458,
+          "frame_ts": 1793634962.0172007,
+          "conn_index": 0,
+          "id": 123,
+          "context": 139,
+          "whole_parent_sha256": "680f502f490e53d5b141f41ae1342718d46df502c894c667f4ee44659040d7d4",
+          "whole_parent_bytes": 222,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "c2d6369d304a601c0de4f0e9a751f10fe4a4a8708f7a74c912a901f555274b0d",
+          "schema": "80801714",
+          "bytes": 181,
+          "consumed_bits": 1441,
+          "zero_padding_bits": 7
+        },
+        {
+          "frame_order": 831,
+          "frame_ts": 1793634997.0491924,
+          "conn_index": 0,
+          "id": 123,
+          "context": 150,
+          "whole_parent_sha256": "16c677aa59a3d5cde6e2be4fbde163561a2275e41a911dd75e49758f092fe56b",
+          "whole_parent_bytes": 222,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "3d5ddd83c42d9fe02c919518f9e012f81f5836c7319a32a5b279bf2f692e3495",
+          "schema": "80801714",
+          "bytes": 181,
+          "consumed_bits": 1441,
+          "zero_padding_bits": 7
+        },
+        {
+          "frame_order": 1128,
+          "frame_ts": 1793635032.198326,
+          "conn_index": 0,
+          "id": 123,
+          "context": 157,
+          "whole_parent_sha256": "86f0aaa86f6a8fd5dc002026f7529626ee97847b44735a51407497bb47a27737",
+          "whole_parent_bytes": 71,
+          "parent_type": 0,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "30d274d2",
+          "key": "200000000ef35ec8",
+          "sha256": "0c321ef36bde2226c9ccb9c751017a76637939e6034b7f013189961806194acb",
+          "schema": "808017fd",
+          "bytes": 30,
+          "consumed_bits": 239,
+          "zero_padding_bits": 1
+        },
+        {
+          "frame_order": 1129,
+          "frame_ts": 1793635032.1992507,
+          "conn_index": 0,
+          "id": 123,
+          "context": 158,
+          "whole_parent_sha256": "82bc88216c168924c7d7037c910eed7923df1b365219130a826f8300ac567e7e",
+          "whole_parent_bytes": 1182,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 1,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "937c7b11631e76801e7141643fdc54bc35ed26beea8cadaf4e1280f2093d4ed4",
+          "schema": "80801714",
+          "bytes": 32,
+          "consumed_bits": 252,
+          "zero_padding_bits": 4
+        },
+        {
+          "frame_order": 4420,
+          "frame_ts": 1793635747.6152234,
+          "conn_index": 0,
+          "id": 123,
+          "context": 361,
+          "whole_parent_sha256": "2d8b21e76ce5e0be685892c09c3354b270ac419d579de25f537daf5d50b22f9b",
+          "whole_parent_bytes": 28727,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "54145bf4eb69509f76515a0527fd00e6b112f08dbf790402f0c9e4237b8ac014",
+          "schema": "80801714",
+          "bytes": 7247,
+          "consumed_bits": 57972,
+          "zero_padding_bits": 4
+        },
+        {
+          "frame_order": 4420,
+          "frame_ts": 1793635747.6152234,
+          "conn_index": 0,
+          "id": 123,
+          "context": 361,
+          "whole_parent_sha256": "2d8b21e76ce5e0be685892c09c3354b270ac419d579de25f537daf5d50b22f9b",
+          "whole_parent_bytes": 28727,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 1,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "c4bc7dd6badb78803a8685813f72de3383b0fffc7caf80651c2eeb9572697b21",
+          "schema": "80801714",
+          "bytes": 163,
+          "consumed_bits": 1298,
+          "zero_padding_bits": 6
+        },
+        {
+          "frame_order": 4420,
+          "frame_ts": 1793635747.6152234,
+          "conn_index": 0,
+          "id": 123,
+          "context": 361,
+          "whole_parent_sha256": "2d8b21e76ce5e0be685892c09c3354b270ac419d579de25f537daf5d50b22f9b",
+          "whole_parent_bytes": 28727,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 46,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "f33d3c0cb32e36d092e966c6655e95043de1293362aa175ad943efd869c398c2",
+          "schema": "80801714",
+          "bytes": 260,
+          "consumed_bits": 2078,
+          "zero_padding_bits": 2
+        },
+        {
+          "frame_order": 4420,
+          "frame_ts": 1793635747.6152234,
+          "conn_index": 0,
+          "id": 123,
+          "context": 361,
+          "whole_parent_sha256": "2d8b21e76ce5e0be685892c09c3354b270ac419d579de25f537daf5d50b22f9b",
+          "whole_parent_bytes": 28727,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 48,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "7cbd27c16d61b7631c3c974b026796b45f787d953d892f7b42e0a4258cc2da83",
+          "schema": "80801714",
+          "bytes": 46,
+          "consumed_bits": 365,
+          "zero_padding_bits": 3,
+          "progressions": [
+            {
+              "slot": 3,
+              "values": [
+                345985,
+                0,
+                0
+              ],
+              "raw_definition_index": null
+            },
+            {
+              "slot": 5,
+              "values": [
+                345985,
+                0,
+                0
+              ],
+              "raw_definition_index": null
+            }
+          ]
+        },
+        {
+          "frame_order": 4420,
+          "frame_ts": 1793635747.6152234,
+          "conn_index": 0,
+          "id": 123,
+          "context": 361,
+          "whole_parent_sha256": "2d8b21e76ce5e0be685892c09c3354b270ac419d579de25f537daf5d50b22f9b",
+          "whole_parent_bytes": 28727,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 49,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "1ea36e44e5ae77dc013d18fa7579a8c3cb2a82bc13ee2b446429cab50672921c",
+          "schema": "80801714",
+          "bytes": 771,
+          "consumed_bits": 6162,
+          "zero_padding_bits": 6
+        },
+        {
+          "frame_order": 4420,
+          "frame_ts": 1793635747.6152234,
+          "conn_index": 0,
+          "id": 123,
+          "context": 361,
+          "whole_parent_sha256": "2d8b21e76ce5e0be685892c09c3354b270ac419d579de25f537daf5d50b22f9b",
+          "whole_parent_bytes": 28727,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "child_ordinal": 52,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "sha256": "6a43f46010065d6ba8aa709bc89956a0d06f273ad6b6e605d8a4e407cecb302e",
+          "schema": "80801714",
+          "bytes": 4099,
+          "consumed_bits": 32786,
+          "zero_padding_bits": 6
+        }
+      ],
+      "pins": [
+        {
+          "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/combat-xp1417/evidence/B/server/traces/decrypted_bap.jsonl",
+          "bytes": 2557551,
+          "sha256": "14b3fe13c0a7638e27288d436c1d6c249a6e58f71d2b4bd834e1abb1d3e5da41"
+        },
+        {
+          "path": "/run/user/1000/d1-combat-xp1417-233/B/snapshots/baseline1516/policy-state1414.private.json",
+          "bytes": 37928,
+          "sha256": "49073259049f4b914de7dc4da2bfa8bb2486a582849c67af11ea291a2e0561f4"
+        },
+        {
+          "path": "/run/user/1000/d1-combat-xp1417-233/B/snapshots/after1555/policy-state1414.private.json",
+          "bytes": 61303,
+          "sha256": "ffce113cec0282be0a5179fcce757e98e2efd4838f9c898e6323e881404c4a75"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Full combat and selected/world child bodies consumed with only zero padding.",
+    "Whole parent framing parsed remotely; unrelated child bodies are not decoded here.",
+    "B has no later World level update; its held rank is independently visible and persisted.",
+    "Precision, assistance, setup deaths and ordinary quest companions differ and are retained."
+  ]
+}

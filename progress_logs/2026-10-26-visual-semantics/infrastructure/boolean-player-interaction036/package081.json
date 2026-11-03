@@ -1,0 +1,115 @@
+{
+  "id": "solo233-observer-stall-diagnostic081",
+  "root": "a3950x:/home/nickgregory/d1-visual-semantics-20261026/infrastructure/solo233-stall081",
+  "scope": "Normal solo same-map48 diagnostic, not a Boolean or native field experiment",
+  "native": "not booted at preparation seal",
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/prepare_solo081.py",
+      "sha256": "0656a4f56686ae27b615a8c0d8c755f1c3475bc51cff9b30fd4d2d1cef2896fc"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/run_solo081.py",
+      "sha256": "f1000a65501c2c2ba65f9cf8b0d5d2c54665303f5a59de1db5c287f1773cf155"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/map48-route081.json",
+      "sha256": "355902557f521dafd7b60d30188d2179f1cfbce52fadd0f17c7d57b656d2aba0"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/solo-floor081.md",
+      "sha256": "8a230136e8a9427cb160b6694f0ba379be87896fee8edc984e0bfe1b8556a6b5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/stall_threads081.py",
+      "sha256": "deec86ca14b8684e55d5ec40a5b838fcdb9d6d92a139343f2b2a1fde0763f9aa"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/actor-discovery080.json",
+      "sha256": "aa6e3718cb2bc39bb6309cddc9f5c97958f70933232768359858f0da199119ec"
+    },
+    {
+      "path": "tools/rpcs3_memory.py",
+      "sha256": "c10c356a21d5b086e439c8d338287f7fbba8402eb408d79422e86edb968301a5"
+    },
+    {
+      "path": "tools/rpcs3_mission_route.py",
+      "sha256": "d1669185c24a729ed9a040f79f3892a0ba2875b1b708e8468c70f20b49c3b7da"
+    },
+    {
+      "path": "tools/rpcs3_inactivity_probe.py",
+      "sha256": "e84a5f65e2f517b7304337bf4c32f0699cbf73caedb9ac57415c63cc48dceb41"
+    }
+  ],
+  "remote_pins": [
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/infrastructure/solo233-stall081/control_solo081.py",
+      "bytes": 6639,
+      "sha256": "22e0b3347b0c9bff552df66273c4303bc5dd34172a00a1560f9ba68abf1896aa"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/infrastructure/solo233-stall081/staged081.json",
+      "bytes": 1844,
+      "sha256": "8df02c9520046503924947fb01b24e5f072139f2036ba64d3d2cb1f6fe9e2698"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/infrastructure/solo233-stall081/staging-amendment081a.json",
+      "bytes": 959,
+      "sha256": "8bf04b8bdc103984cad085dba50f0948a69e4d388a31a879b17c3adac63c0fe7"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/infrastructure/solo233-stall081/leases081.json",
+      "bytes": 643,
+      "sha256": "ec9a5f384086dd8cb8c44fd5fcfa7a47d3ae89544a82c61ec68860c26d83fc40"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/infrastructure/solo233-stall081/observer/client/rpcs3/config.yml",
+      "bytes": 8368,
+      "sha256": "f7d0952f240c3a27c064bfea0dcf3096aec8a37155f782cef874bb91f9c89518"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/infrastructure/solo233-stall081/observer/start081.sh",
+      "bytes": 386,
+      "sha256": "0228704f84ee5d0829fb50efad1dd3147e65818f577944fbc27feb8aef18343b"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/infrastructure/solo233-stall081/server/start-server081.sh",
+      "bytes": 716,
+      "sha256": "e245a6d99088bd77c10a9c5ed2340fd54e26ad86e97b0192e3c891bfbb22e88d"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/infrastructure/solo233-stall081/input/prepare_solo081.py",
+      "bytes": 8880,
+      "sha256": "9e54838e24727eb380b745f201665c1e6cc5acec401b47d6655cff0fc755c3d7"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/infrastructure/solo233-stall081/input/stall_threads081.py",
+      "bytes": 2410,
+      "sha256": "deec86ca14b8684e55d5ec40a5b838fcdb9d6d92a139343f2b2a1fde0763f9aa"
+    }
+  ],
+  "source": "Exact pure071 normal server, no private hook; current080 memory helper overlaid read-only only in this container",
+  "identity": "Own cloned row2 RPCN profile, exact local IP/account fixture pair-follower/char2000000031f35ec8, no subject/party/auth alias",
+  "staging_amendments": [
+    "Inherited lease config digest corrected to actual copied network config before boot; old staged receipt retained.",
+    "Readiness-only IP literals corrected from179 to181 before boot; first refused check retained, actual server recipe already181."
+  ],
+  "sequence": [
+    "Ordinary roster/orbit/DarkWithin launch with actual hover and complete C03 identity.",
+    "Exact first two reviewed route hops to Current48/second wreck only, source/owner/physics/fresh-traffic guards held.",
+    "Before/after bounded visual ordinary Select and safe near-floor stick, inspect actual displacement, original activity traffic and existing native input clocks.",
+    "If stalled: preserve original images/pose/traffic and bounded existing-GDB thread/PC/LR observation, detach then standard stop.",
+    "Close after finite diagnostic; no next route/death/assist/Boolean or inferred pair causality."
+  ],
+  "resource": {
+    "last_free_bytes": 1719455744,
+    "last_available_memory_bytes": 8183775232,
+    "video": false,
+    "new_binary_copy": false
+  },
+  "limits": [
+    "One solo success cannot prove pair-context causality.",
+    "079 mission silence began before the failed relocation; foreign sole discovery is a distinct confirmed tooling issue.",
+    "No active252 profiles, controller, port namespace, source or cache touched."
+  ]
+}

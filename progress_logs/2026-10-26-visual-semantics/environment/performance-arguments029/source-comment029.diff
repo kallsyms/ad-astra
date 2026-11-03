@@ -1,0 +1,14 @@
+--- before/v2/internal/bap/sensor_commands.go
++++ after/v2/internal/bap/sensor_commands.go
+@@ -57,8 +57,9 @@
+ }
+ 
+ // PerformanceSensorState is family40/schema80800556. Absent fields retain
+-// existing state; an explicit empty Arguments vector clears it. Lighting and
+-// animation updates commonly change arguments without restarting the task.
++// existing state; an explicit empty Arguments vector clears it. Native
++// 0021e664 emits pairs through AI policy input84 outside the newer-Generation
++// Task branch; this does not establish their graph or rendered effects.
+ // Guardian captures append argument pairs while retaining earlier pairs.
+ // These are server-published commands, not client completion callbacks or a
+ // recovered duration table; neither hash in PerformanceArgument has a proven role.

@@ -1,0 +1,56 @@
+{
+  "scope": "Focused actual AST wait/latch replay only. No live reads/inputs. Broader source/owner implementation belongs to identity review.",
+  "entry_sha256": "93b25e3bd4d8a1d20950779307382060cb6e1476903af05de00fc78f92685c3f",
+  "reader_sha256": "8e9f907d7b96c572b6d612fd29cd918abff0f69fe014f1793666bc7c6b25fca0",
+  "cases": [
+    {
+      "case": "held_prior",
+      "outcome": false
+    },
+    {
+      "case": "released_next",
+      "outcome": true
+    },
+    {
+      "case": "held_new",
+      "outcome": "refuse"
+    },
+    {
+      "case": "false_prior",
+      "outcome": "refuse"
+    },
+    {
+      "case": "unrelated_new",
+      "outcome": "refuse"
+    },
+    {
+      "case": "discarded_pending",
+      "outcome": false
+    },
+    {
+      "case": "already_released",
+      "outcome": "released",
+      "read_calls": 1,
+      "all_commands_read_only": true
+    },
+    {
+      "case": "held_then_released",
+      "outcome": "released",
+      "read_calls": 2,
+      "all_commands_read_only": true
+    },
+    {
+      "case": "held_timeout",
+      "outcome": "refused",
+      "read_calls": 4,
+      "all_commands_read_only": true
+    },
+    {
+      "case": "hard_source_refusal",
+      "outcome": "refused",
+      "read_calls": 1,
+      "all_commands_read_only": true
+    }
+  ],
+  "passed": 10
+}

@@ -1,0 +1,42 @@
+--- ordinary001
++++ ordinary002
+@@ -14,7 +14,7 @@
+ CLIENT = 'd1-visual-semantics-actors-20261026-client'
+ SERVER = 'd1-visual-semantics-actors-20261026-server'
+ BINARY = '74af5dc6b325979b5bfed14585de67bef08069f296fdf763a09fd2896e85c3b0'
+-GUEST = '/run/evidence/probe/ownerteam-ordinary001'
++GUEST = '/run/evidence/probe/ownerteam-ordinary002'
+ CONTROL = '/run/tools/rpcs3ctl.py'
+ DOCKER = ['docker', 'exec', '-e', 'DISPLAY=:99', '-e', 'XDG_CONFIG_HOME=/run/client',
+           '-e', 'RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log',
+@@ -148,20 +148,21 @@
+             '--position', '-296.4812927246094', '-350.14166259765625', '-0.8425989151000977',
+             '--angles', '4.630000114440918', '0',
+             '--output', GUEST + '/native/known-floor-hop.json'])
+-        try:
+-            call('bounded-stick-pulse-direct-00', DOCKER + ['python3', CONTROL,
+-                'pad', 'stick', 'left', '--x=0', '--y=-0.3', '--duration', '0.18'])
+-        finally:
+-            call('after-direct-pulse-neutral', DOCKER + ['python3', CONTROL, 'pad', 'set',
+-                '--lx', '128', '--ly', '128', '--rx', '128', '--ry', '128', '--ttl-ms', '1500'])
+-        sleep(.12)
+-        after_hop = json.loads(call('known-floor-ordinary-arrival', guard).stdout)
++        # Meaningful ordinary movement within the already measured corridor.
++        # The existing feedback helper acknowledges neutral before each read.
++        from ownerteam_corridor_pulses_actor004 import walk_capture_corridor
++        arrival = walk_capture_corridor(call, guard, original_player, docker=DOCKER, control=CONTROL)
++        call('arrival-neutral', DOCKER + ['python3', CONTROL, 'pad', 'set',
++            '--lx', '128', '--ly', '128', '--rx', '128', '--ry', '128', '--ttl-ms', '1500'])
++        after_hop = arrival['arrival_observation']
++        ordinary_start = json.loads((args.output / 'walk-pose-00.stdout').read_text())
+         if after_hop['guardian'] != original_player['guardian']:
+             raise RuntimeError('owned player changed after known floor movement')
+         (args.output / 'navigation.json').write_text(json.dumps(dict(
+             kind='one guarded known-floor hop plus short ordinary movement',
+             source='capture-filter004 held001/qualification.json and positive original prompt',
+-            before=before_hop, after=after_hop,
++            before=before_hop, after=after_hop, corridor=arrival,
++            ordinary_displacement_m=math.dist(ordinary_start['player']['position'], after_hop['player']['position']),
+             limit='Assisted travel only. Fresh actual contact/prompt/defense gates still decide eligibility.'
+         ), indent=2) + '\n')
+         call('held-qualification', DOCKER + ['python3', '/run/evidence/tools/qualify_moon_capture_filter.py',

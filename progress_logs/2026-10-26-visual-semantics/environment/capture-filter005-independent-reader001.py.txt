@@ -1,0 +1,232 @@
+"""Read only closed Filter005 originals; never imports a live client helper."""
+import base64
+import copy
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+TOOLS = Path("/tmp/d1-visual-semantics-20261026/source/tools")
+sys.path.insert(0, str(TOOLS))
+from analyze_story_sensors import sensor_records
+from offline_schema_record import NativeSchemaReader
+from resolve_bap7b_descriptors import ElfImageClient
+from verify_bubble_roundtrip import Bits
+
+ROOT = Path("/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001")
+RUN = ROOT / "probe/capture-filter005"
+ELF = Path("/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf")
+TRACE = ROOT / "server/traces-capture-filter005/decrypted_bap.jsonl"
+sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+assert sha(RUN / "sealed-manifest.json") == "1fc9fbc232f278c19f516fdd6f9ab468db9e9b6167097c9b695d233a95b9c519"
+assert sha(TRACE) == "4f5924c43b8e1ca3196835b6ec4963a05722325ff3219865a137f5652d40c397"
+assert TRACE.stat().st_size == 451093
+assert sha(ELF) == "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8"
+native = NativeSchemaReader(ElfImageClient(ELF, 0x10000))
+
+
+def field(fields, offset):
+    matches = [row for row in fields if row["offset"] == offset]
+    assert len(matches) == 1 and matches[0]["present"]
+    return matches[0]["value"]
+
+
+def dynamic(value, handle):
+    found = []
+    if isinstance(value, dict):
+        if value.get("handle") == handle:
+            found.append(value["fields"])
+        for child in value.values():
+            found.extend(dynamic(child, handle))
+    elif isinstance(value, list):
+        for child in value:
+            found.extend(dynamic(child, handle))
+    return found
+
+
+def decode(record):
+    bits = Bits(bytes.fromhex(record["payload_hex"]))
+    reset, present = bool(bits.u(1)), bool(bits.u(1))
+    family = record["variant"]
+    result = dict(reset=reset, authority_present=present)
+    if present:
+        result["authority"] = native.read(bits, {4: 0x808007D9, 12: 0x808022A5, 33: 0x80800750}[family])
+    if family != 33 and record["bits"] > 2:
+        result["sense_present"] = bool(bits.u(1))
+        if result["sense_present"]:
+            result["sense_flags"] = [bits.u(1), bits.u(1)]
+            if bits.u(1):
+                result["sense"] = native.read(bits, 0x80800387 if family == 4 else 0x80802C30)
+            result["sense_sequence"] = bits.u(32)
+    assert bits.pos == record["bits"]
+    padding = len(bits.data) * 8 - bits.pos
+    assert 0 <= padding <= 7 and bits.u(padding) == 0
+    result.update(consumed_bits=record["bits"], zero_padding_bits=padding)
+    return result
+
+
+messages = []
+targets = []
+for line in TRACE.read_bytes().splitlines(keepends=True):
+    assert line.endswith(b"\n")
+    row = json.loads(line)
+    if row.get("id") != 9:
+        continue
+    raw = bytes.fromhex(row["payload_hex"])
+    if len(raw) < 17 or int.from_bytes(raw[9:13], "big") != 5:
+        continue
+    assert len(raw) == 17 + int.from_bytes(raw[13:17], "big")
+    records = sensor_records(raw[17:], True)["records"]
+    message = dict(frame=row["frame_order"], time=row["frame_ts"], connection=row["conn_index"],
+                   service_token=raw[:8].hex(), body=raw[17:], records=records)
+    messages.append(message)
+    for record in records:
+        if record["key"] == "25211add" and (record["variant"], record["index"]) in ((4, 41), (33, 222), (33, 226)):
+            targets.append(dict(frame=message["frame"], time=message["time"], connection=message["connection"],
+                                original=record, native=decode(record)))
+
+joins = []
+controls = []
+for leg, frame in [("setup-unused-B", 625), ("N-original-control", 626), ("B-excluded", 634), ("C-original", 640)]:
+    receipt = json.loads((RUN / "case001" / ("CAPTURE_FILTER005-" + leg + ".json")).read_text())
+    assert receipt["status"] == "written"
+    result = receipt["result"]
+    assert result["player_character_key"] == "200000000ef35ec8" and result["player_team"] == 0
+    assert result["session_id"] == "activity-c646f1a8-c4e6-40bf-b611-62b4c23586b6"
+    assert result["activity"] == "moon-patrol-874e05e26fc4ac36dfc0bb0ec021b450"
+    assert len(result["rows"]) == 1
+    body = base64.b64decode(result["rows"][0]["Body"], validate=True)
+    matches = [message for message in messages if message["body"] == body]
+    assert len(matches) == 1 and matches[0]["frame"] == frame
+    message = matches[0]
+    assert len(message["records"]) == 1
+    record = message["records"][0]
+    decoded = decode(record)
+    assert not decoded.get("sense_present", False)
+    assert result["requested"] == result["prepared"] == result["committed"]
+    if leg == "setup-unused-B":
+        assert (record["variant"], record["index"], decoded["reset"], record["bits"]) == (33, 226, True, 76)
+        predicates = field(field(decoded["authority"], "0"), "10")
+        assert field(field(decoded["authority"], "0"), "0") == 2
+        selectors = [field(predicate, "30") for predicate in predicates]
+        assert [value["handle"] for value in selectors] == ["808008f2", "808008f2"]
+        assert [field(value["fields"], "0") - 1 for value in selectors] == [0, 1]
+    else:
+        assert (record["variant"], record["index"], decoded["reset"], record["bits"]) == (4, 41, False, 401)
+        capture, = dynamic(decoded["authority"], "808029fe")
+        reference = field(capture, "10")
+        index = 226 if leg == "B-excluded" else 222
+        assert [field(reference, "0"), field(reference, "4") - 1, field(reference, "6") - 32768] == [0x25211ADD, 33, index]
+        assert [field(capture, offset) - 0x80000000 for offset in ("0", "4", "c")] == [1, 3, 0]
+        assert field(capture, "8") == 0
+        normalized = copy.deepcopy(decoded["authority"])
+        selected, = dynamic(normalized, "808029fe")
+        next(row for row in selected if row["offset"] == "10")["value"] = None
+        controls.append(dict(leg=leg, authority=decoded["authority"], normalized=normalized,
+                             payload=bytes.fromhex(record["payload_hex"])))
+    joins.append(dict(leg=leg, frame=frame, time=message["time"], connection=message["connection"],
+                      request_sha256=receipt["request_sha256"], body_sha256=hashlib.sha256(body).hexdigest(),
+                      consumed_bits=decoded["consumed_bits"], original=record, native=decoded))
+assert len({join["connection"] for join in joins}) == 1
+assert controls[0]["normalized"] == controls[1]["normalized"] == controls[2]["normalized"]
+assert controls[0]["payload"] == controls[2]["payload"]
+changes = [bit for bit in range(401) if (controls[0]["payload"][bit // 8] ^ controls[1]["payload"][bit // 8]) & (1 << (7 - bit % 8))]
+assert changes == [394, 395, 396, 397]
+
+connection = joins[0]["connection"]
+owned = []
+for message in messages:
+    if message["connection"] != connection:
+        continue
+    for record in message["records"]:
+        if record["key"] != "eaaf16e2" or record["variant"] != 12 or record["bits"] <= 2:
+            continue
+        decoded = decode(record)
+        if not decoded["authority_present"]:
+            continue
+        player = field(decoded["authority"], "3c")
+        if field(player, "0") == 0x200000000EF35EC8:
+            team = field(player, "9") - 3
+            assert team == 0
+            owned.append(dict(frame=message["frame"], time=message["time"], index=record["index"],
+                              bits=record["bits"], padding=decoded["zero_padding_bits"],
+                              character_key="200000000ef35ec8", team=team))
+assert len(owned) == 7 and len({row["index"] for row in owned}) == 1
+
+samples = [json.loads(line) for line in (RUN / "case001/native.jsonl").read_text().splitlines()]
+assert len(samples) == 36
+fixed_keys = ["target", "controller", "controller_header", "component", "component_handle", "component_header",
+              "definition", "source_asset", "source_asset_bank", "duration_seconds", "rate_selectors",
+              "rate_words", "scene_conversion_object", "ticks_per_second", "player_candidates", "predicate_selectors",
+              "filter_references_before"]
+held = {key: samples[0][key] for key in fixed_keys}
+pose_keys = ["position", "angles", "quaternion", "address", "uuid"]
+pose = {key: samples[0]["player"][key] for key in pose_keys}
+phases = {}
+cache = None
+for sample in samples:
+    assert sample["ready"] and sample["process"] == [60, 480768529] and sample["guardian"] == 855343113
+    assert sample["target"] == sample["target_after"]
+    assert all(sample[key] == value for key, value in held.items())
+    assert sample["player_candidates"] == sample["player_candidates_after"]
+    assert sample["player_candidates"]["candidates"] == [855343113]
+    assert sample["filter_references_before"] == sample["filter_references_after"]
+    tail = sample["identity_after"]
+    assert tail["component"] == sample["component"] and tail["component_header"] == sample["component_header"]
+    assert tail["controller_header"] == sample["controller_header"]
+    assert all(tail[key] == sample["controller"][key] for key in ("sensor_handle", "generation", "enabled"))
+    source_tail = sample["source_after"]
+    assert source_tail["scene_clock"] == sample["scene_conversion_object"]
+    assert source_tail["ticks_per_second"] == sample["ticks_per_second"]
+    assert source_tail["asset"] == [sample["source_asset"], sample["source_asset_bank"]]
+    assert source_tail["duration_word"] == 1127481344
+    assert source_tail["selectors"] == sample["rate_selectors"] and source_tail["rate_words"] == sample["rate_words"]
+    for state in (sample["player"], sample["player_after"]):
+        assert all(state[key] == value for key, value in pose.items())
+        assert state["camera"]["camera_mode"] == 4 and state["camera"]["player_index"] == 0
+    n = sample["native"]
+    assert (n["raw_contact_mask"], n["revision"], n["reset_revision"], n["hold_reset"], n["owner_reset"], n["contested"], n["owner_team"], n["capturing_team"]) == (1, 1, 3, 0, 0, 0, 254, 0)
+    assert n["configured_fixed"] == 108000 and sample["duration_seconds"] == 180 and sample["ticks_per_second"] == 30
+    c = sample["coherence"]
+    assert c["compact_before"] == c["compact_after"] and c["compact_words"] == c["late_words"]
+    assert c["dispatch_before"] == c["dispatch_after"] == [0, 0] and c["catalog_pending"] == [False, False]
+    index = n["filter"][2]
+    assert index in (222, 226)
+    assert n["filter"][:2] == [0x25211ADD, 33]
+    assert (n["effective_contact_mask"], n["rate_selector"]) == ((0, 0) if index == 226 else (1, 5))
+    if sample["filter_pair"] is not None:
+        pair = {key: row["cache_words"] for key, row in sample["filter_pair"].items()}
+        if cache is None:
+            cache = pair
+        assert pair == cache
+        assert pair["222"][0] == 1 and pair["222"][4] == 0x808008F2 and pair["222"][8] >> 24 == 0
+        assert pair["226"][0] == 2 and pair["226"][4] == pair["226"][16] == 0x808008F2
+        assert pair["226"][8] >> 24 == 0 and pair["226"][20] >> 24 == 1
+        for row in sample["filter_pair"].values():
+            assert row["cache_words"] == row["tail"]["cache"]
+            assert row["pending_before"] == row["pending_after"] == row["tail"]["pending"] == [0, 0]
+    phases.setdefault(sample["phase"], []).append(sample)
+phase_summary = {}
+for name, rows in phases.items():
+    phase_summary[name] = dict(samples=len(rows), start=rows[0]["time"], end=rows[-1]["time"],
+                               remaining_start=rows[0]["native"]["remaining_fixed"],
+                               remaining_end=rows[-1]["native"]["remaining_fixed_end"],
+                               native_states=sorted({tuple(row["native"][key] for key in ("raw_contact_mask", "effective_contact_mask", "rate_selector")) for row in rows}))
+for name in ("A-linked-one", "C-linked-one-restored"):
+    phase = phase_summary[name]
+    assert phase["remaining_end"] < phase["remaining_start"] and phase["native_states"] == [(1, 1, 5)]
+b = phase_summary["B-linked-zero"]
+assert b["remaining_start"] == b["remaining_end"] == 106840 and b["native_states"] == [(1, 0, 0)]
+complete = json.loads((RUN / "case001/completed.json").read_text())
+assert complete["original"] == complete["final_authority"] and complete["wall_seconds"] < 20
+closed = json.loads((RUN / "automatic-closure.json").read_text())
+assert all(row["code"] == 0 for row in closed["teardown"])
+assert closed["OwnerTeam_execution"]["returncode"] == 1
+
+print(json.dumps(dict(status="passed bounded independent closed-original review", trace_sha256=sha(TRACE),
+                      joins=joins, target_records=targets, changed_record_bits=changes,
+                      owned_F12=owned, native_sample_count=len(samples), held_native=held,
+                      player_pose=pose, phases=phase_summary, predicate_caches=cache,
+                      whole_authority_restored=True, measured_wall_seconds=complete["wall_seconds"],
+                      teardown_codes=[row["code"] for row in closed["teardown"]],
+                      excluded=["bulk media rehash", "serverPercent as native timer", "OwnerTeam result", "renderer brightness/weapon changes"]), indent=2))

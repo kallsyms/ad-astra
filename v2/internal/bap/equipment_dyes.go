@@ -42,15 +42,15 @@ func resolvedEquipmentDyes(item db.Item, equipped []db.Item) []db.ItemDye {
 	}
 	// Imported/native overrides describe this instance's active appearance.
 	for _, dye := range item.Dyes {
-		colors[dye.Channel] = dye.Color
+		colors[dye.PaletteLookupIndex] = dye.Color
 	}
 	if ok && def.Visual != nil {
 		apply(def.Visual.LockedDyes, false)
 	}
 	out := make([]db.ItemDye, 0, len(colors))
 	for channel, color := range colors {
-		out = append(out, db.ItemDye{Channel: channel, Color: color})
+		out = append(out, db.ItemDye{PaletteLookupIndex: channel, Color: color})
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Channel < out[j].Channel })
+	sort.Slice(out, func(i, j int) bool { return out[i].PaletteLookupIndex < out[j].PaletteLookupIndex })
 	return out
 }

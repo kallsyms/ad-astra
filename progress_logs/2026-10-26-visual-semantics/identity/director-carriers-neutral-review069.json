@@ -1,0 +1,200 @@
+{
+  "id": "director-carrier-neutral-name-independent069",
+  "reviewer": "visual_identity_completion",
+  "recommendation": "Accept exact332 ten supporting carrier roles and333 neutral parser-only names; no new native/visual grades.334 minimal implementation diff is sound; focused/staticcheck execution receipt remains pending, not claimed by this source review.",
+  "proposals": [
+    {
+      "path": "presentation/P31-director-common-carriers332.json",
+      "bytes": 15696,
+      "sha256": "cb5509a4199d5c405fff0b7d96c001049c48adf7cede42e992cbb760aae81678"
+    },
+    {
+      "path": "presentation/P31-peer-setup-neutral-names333.json",
+      "bytes": 9174,
+      "sha256": "0d3cc9088c1d8d28fcc9644df4ae78dc1f0995d1ca43b41a7f1d7e6b6572e298"
+    }
+  ],
+  "implementation": [
+    {
+      "path": "presentation/P31-peer-setup-neutral-patch334.json",
+      "bytes": 1354,
+      "sha256": "1f5a5cbbbb124db0820e34ffc5a04971ab187e92d2848e01d414be47d00807cb"
+    },
+    {
+      "path": "presentation/P31-peer-setup-neutral-patch334.diff",
+      "bytes": 7844,
+      "sha256": "f5f1e20d8470f5464d3c5c713e4fe25deb2c83ac74c3f2257311054e9e70968a"
+    }
+  ],
+  "checks": {
+    "source_and_prior_pin_checks": 20,
+    "native_spans": 18,
+    "ELF_mapping": "Explicit ELF64 big-endian PT_LOAD mapping p_offset+(VA-p_vaddr), not raw VA slicing. Canonical ELF SHA verified by proposal pin; every raw span/hash matches these mapped bytes.",
+    "PT_LOAD": [
+      {
+        "file_offset": 0,
+        "virtual_address": 65536,
+        "file_bytes": 25350520,
+        "flags": 4194309
+      },
+      {
+        "file_offset": 25362432,
+        "virtual_address": 25427968,
+        "file_bytes": 791460,
+        "flags": 6291462
+      }
+    ],
+    "mapped_spans": {
+      "P31-director-common-carriers332.json": [
+        {
+          "VA": "013e9d98",
+          "file_offset": "013d9d98",
+          "bytes": 56,
+          "sha256": "eac0045e2b6414325bdb19e3e14438454fb3873f4431196966b0cc7a786d52c6"
+        },
+        {
+          "VA": "01858d70",
+          "file_offset": "01848d70",
+          "bytes": 64,
+          "sha256": "fd021083571213ffff9bd46f2d17f2eb666bd519d88024ef1a2b8d4506e52517"
+        },
+        {
+          "VA": "00477d3c",
+          "file_offset": "00467d3c",
+          "bytes": 180,
+          "sha256": "7e514b0fe5a11785ece9c84ef5d035358fbc6b77042e6c3396d6c307fc209a11"
+        },
+        {
+          "VA": "01306496",
+          "file_offset": "012f6496",
+          "bytes": 228,
+          "sha256": "7f84f4ca72bcf9b1e240e5ba2463002bcc75b898adb4fac2c835db43780e71a1"
+        },
+        {
+          "VA": "01306402",
+          "file_offset": "012f6402",
+          "bytes": 76,
+          "sha256": "818912360a48f02af052f8ba830ace894786c1d0f6c2b7b16253defa7a9caba3"
+        },
+        {
+          "VA": "01306b09",
+          "file_offset": "012f6b09",
+          "bytes": 76,
+          "sha256": "227ed1e03c4a4be8dd9bbf8d4d941e64f2f58898aa1ed98fd315f26140a3cec8"
+        },
+        {
+          "VA": "01306454",
+          "file_offset": "012f6454",
+          "bytes": 57,
+          "sha256": "9c44ad03d756e46798a035cebe080753442e27310adf822f55a97f3d058cb07c"
+        },
+        {
+          "VA": "01306900",
+          "file_offset": "012f6900",
+          "bytes": 133,
+          "sha256": "40b25e9850a4733be2a4e9d2ff2ba701ddbf5e189eece4f7f43287b6fdc37a2c"
+        },
+        {
+          "VA": "01306110",
+          "file_offset": "012f6110",
+          "bytes": 38,
+          "sha256": "2d8d578116a8e7821e9e3288ec35dfbb4ce422d69b7aa3146d34a3b41588520c"
+        },
+        {
+          "VA": "0048f1c8",
+          "file_offset": "0047f1c8",
+          "bytes": 100,
+          "sha256": "744082eede398e07215f6449c86eb3205707fc1a4606c944769a8c8fb6f898ba"
+        },
+        {
+          "VA": "0048f22c",
+          "file_offset": "0047f22c",
+          "bytes": 24,
+          "sha256": "c55185886f114f3ca917620127e7ef70c897ccce6934310307cca9344030295a"
+        },
+        {
+          "VA": "0048fb18",
+          "file_offset": "0047fb18",
+          "bytes": 56,
+          "sha256": "15c1ceb77613098eedb54ad2178ea7eb3d111be4f462647b131bad64742df4e6"
+        },
+        {
+          "VA": "0048f938",
+          "file_offset": "0047f938",
+          "bytes": 64,
+          "sha256": "e80e60319574f7881b5525376093d84a032eec570c81a171c397fbf6bb9a501a"
+        }
+      ],
+      "P31-peer-setup-neutral-names333.json": [
+        {
+          "VA": "00477d3c",
+          "file_offset": "00467d3c",
+          "bytes": 88,
+          "sha256": "64da475cdb7145612cd9d267a3b84319a00c5c829761154939d6cf1f836e7fd0"
+        },
+        {
+          "VA": "0130651b",
+          "file_offset": "012f651b",
+          "bytes": 19,
+          "sha256": "2d6ce2eea1f1e9702ee6f01e468dfdfcb8acbcfb10bcbc8cfb8918fc77e5f09b"
+        },
+        {
+          "VA": "01306402",
+          "file_offset": "012f6402",
+          "bytes": 76,
+          "sha256": "818912360a48f02af052f8ba830ace894786c1d0f6c2b7b16253defa7a9caba3"
+        },
+        {
+          "VA": "01306b09",
+          "file_offset": "012f6b09",
+          "bytes": 57,
+          "sha256": "188f0619557afb0843b2e7319f4e8341e32fc0dd6514bdf1cb1d7f5dbc7483a5"
+        },
+        {
+          "VA": "01306a25",
+          "file_offset": "012f6a25",
+          "bytes": 95,
+          "sha256": "601779b89bfee8ace3384641c081ba42e6eb2355bfba20082c28f11b169cc405"
+        }
+      ]
+    },
+    "common_roles": "Field2 C2a subtype/field1 S2b subtype are operation discriminators for the known shared stages, distinct from dispatch context. Requestfield3/statusfield2 preserve the numeric uint64 transaction token. SelectionRaw owns the copiedfield11 bytes; ParseDirectorSelection requires exactly fieldnumbers1/2 once each with nonzero uint32 values, not that those values differ. Presence-controlled setuphandle reuse/allocation, copied60B peerrecord with companion-name gating, decoded diagnostic Fields and already-encoded statusBody match the actual source roles.",
+    "captured_pairs": "Independently parsed all3 accepted minimized stage003 pairs (private reservation, private setuprefresh, separate retailrelease): numeric subtypes and full numeric tokens match request/status. Source003 remains the original actual protocol provenance; no new experiment or peer-name acceptance.",
+    "field100": "Descriptor01306a4b is field4, repeated scalar flags20, native element size4/capacity32, no nested descriptor. Current Go intentionally retains only length-delimited []byte. That representation does not establish IdentityState meaning or a new typed array decoder.",
+    "field101_102": "Descriptor01306a5e is field5, scalarflags10/native storage1byte. Current Go retains parsed uint64 value and an independent presence Boolean. No Phase state-machine or enum meaning is established; current Go/JSON numeric domain remains unchanged.",
+    "hardware_samples": [
+      {
+        "source": "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl",
+        "frame_order": 13958,
+        "payload_sha256": "fe59ce3bad2416f44125f4f3ede856d58cd313ab61406c5e380243dacd3f9e81",
+        "field4_raw_bytes": 20,
+        "field5_present": true,
+        "field5": 0
+      },
+      {
+        "frame_order": 14071,
+        "payload_sha256": "31e3d06e833fee030c855e531d437d646cde60800d1c872f9bfb0e6eb66e72a8",
+        "field4_raw_bytes": 20,
+        "field5_present": true,
+        "field5": 1
+      },
+      {
+        "frame_order": 14152,
+        "payload_sha256": "340126c5723e6b4f2c317949f95ee8a354d4b43748b54416aa34b9b874ab9131",
+        "field4_raw_bytes": 0,
+        "field5_present": false
+      }
+    ],
+    "name_origin": "Reproduced git show342f3d93 selected2-file diff:4466B/SHA533a340e687671882a9856737261c50edbbfc7e9bcc23241d329bed717b31a5e. Original code introduced the names together with retention assertions; those observations do not independently qualify identity/phase meaning.",
+    "mechanical_guard": "Inverse334 patch in private scratch restores both exact before hashes. Independently reversing only production identifiers, explicit legacy JSON tags and the one new comment then gofmt restores packets.go byte-exact. Parser field numbers/types, copy ownership, numeric widths, nested first-match/malformed handling and value domains are unchanged.",
+    "compatibility_tests_reviewed": "Two focused additions preserve literal field4 raw bytes and zero-vs-absent field5, plus exact legacy JSON keys/base64/null and existing uint64 domain. Retained hardware parser assertions still use the same capture frames. Reviewer did not execute Go or claim worker focused/staticcheck results."
+  },
+  "scope_limits": [
+    "Only332 rows95/96/97/98/99/103/105/106/107/108 source carrier roles; not nested child UI or gameplay acceptance. Known subtype widths/stages do not imply native support for arbitrary Go uint64 values.",
+    "333 changes only current neutral symbols for fields100/101/102 and the exact presence rows171/172 metadata after root review. Frozen sourceIDs/caseIDs/history and native not-run remain unchanged.",
+    "No field4 unpacking, capacity/domain enforcement, generic malformed-packet guarantee, identity transform, Phase meaning, authentication, matching/admission success or PeerName104 visible grade.",
+    "A bounded source-use search is not an unusedness claim. Implementation execution validation is a separate pending receipt."
+  ],
+  "source_or_inventory_edits_by_reviewer": 0,
+  "runtime_or_build_actions": 0
+}

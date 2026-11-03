@@ -2,10 +2,11 @@ package bap
 
 import "math"
 
-// GhostLinkState is family63 authority808030cc. Native00c83780→00c84020
-// applies a newer signed revision by resetting physical scan progress; Enabled
-// arms the interaction only while that progress is below the authored duration.
-// Repeating an enabled completed revision does not restart the scan.
+// GhostLinkState is family 63 authority schema 808030cc. Native
+// 00c83780→00c84020 applies a newer signed revision by resetting physical scan
+// progress; Enabled arms interaction below the authored duration. In the bound
+// SABER scanner, equal completed revision 1 retained completion, while revision 2
+// reset progress and restored Scan. See notes/earth-strikes.md for trial limits.
 type GhostLinkState struct {
 	RestartRevision int32
 	Enabled         bool
@@ -21,9 +22,9 @@ func (state GhostLinkState) record(reset bool) (initialSensorRecord, error) {
 	return initialSensorRecord{writer.Bytes(), writer.BitLen()}, nil
 }
 
-// GhostLinkSense is8080315e. Native00c838d4→00c84124 reports physical
-// scanning, progress/duration and the acknowledged restart revision. Completion
-// clears Scanning; the last progress can exceed1 because the tick is unclamped.
+// GhostLinkSense is schema 8080315e. Native 00c838d4→00c84124 reports physical
+// scanning, progress/duration and the accepted restart revision. Completion
+// clears Scanning; the last progress can exceed 1 because the tick is unclamped.
 type GhostLinkSense struct {
 	Scanning           bool
 	NormalizedProgress float32

@@ -41,7 +41,7 @@ func sharedCrossingRoom(t *testing.T) (*towerInstance, *Session, *Session) {
 			peer.towerBubble.sensorOwners[index] = bubbleSensorOwner{enabled: slot == 0, owner: 1, generation: 1}
 		}
 	}
-	room.state.Members[0] = bubbleMember{Index: 24, Group: 0, Owner: 1, Count: 3, Ready: true}
+	room.state.Members[0] = bubbleMember{Index: 24, Group: 0, Owner: 1, Unknown20: 3, Ready: true}
 	return room, host, guest
 }
 
@@ -138,14 +138,14 @@ func TestSharedTowerHostAndGuestCrossingRetainOtherPlayers(t *testing.T) {
 				}
 				assertSharedDestination(t, output, mover, want)
 			}
-			counts := map[int32]uint32{}
+			groupBits := map[int32]uint32{}
 			for _, member := range room.state.Members {
 				if member.Index >= 0 {
-					counts[member.Index] = member.Count
+					groupBits[member.Index] = member.Unknown20
 				}
 			}
-			if counts[16] != 1<<slot || counts[24] != 1<<(1-slot) || mover.towerBubble.current.Index != 16 || mover.towerBubble.sharedScene.Index != 16 {
-				t.Fatal("shared crossing lost current scene or other participant", counts)
+			if groupBits[16] != 1<<slot || groupBits[24] != 1<<(1-slot) || mover.towerBubble.current.Index != 16 || mover.towerBubble.sharedScene.Index != 16 {
+				t.Fatal("shared crossing lost current scene or other participant", groupBits)
 			}
 			output, err := sharedCrossingRequest(t, mover, host, guest, SAClientAuthoritativeDataUpdate, sharedCrossingAuthority(worldAuthority{Current: ref}), false)
 			if err != nil {

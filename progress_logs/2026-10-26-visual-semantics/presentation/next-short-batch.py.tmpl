@@ -1,0 +1,259 @@
+"""Private host-side batch; render session/run literals only after admission.
+
+Uses the owned presentation lane, ordinary rpcs3ctl inputs and read-only poses.
+All visual results remain pending review. No emulator memory/idle writes.
+"""
+
+import copy
+import hashlib
+import json
+import math
+import pathlib
+import subprocess
+import time
+
+SESSION = SESSION_LITERAL
+RUN = RUN_LITERAL
+MODE = MODE_LITERAL
+ROOT = pathlib.Path("/home/nickgregory/d1-visual-semantics-20261026/presentation")
+BASE = ROOT / "server/visual-probe"
+MEDIA = pathlib.Path("/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client")
+CLIENT = "d1-visual-semantics-presentation-20261026-client"
+SERVER = "d1-visual-semantics-presentation-20261026-server"
+CTL = "/run/tools/rpcs3ctl.py"
+SERVER_SHA = "99d9f49d779f0de08a33ce9f6cff777da6724fec8e49b297ca17a35d250fb15f"
+FIXTURE_ANCHOR = [47.2226, -738.7314, 10.2712]
+JOURNAL = BASE / ("short-batch-" + RUN + ".jsonl")
+JOURNAL.open("x").close()
+last_checkpoint = None
+
+
+def record(kind, **data):
+    row = {"kind": kind, "time_unix": time.time(), **data}
+    with JOURNAL.open("a") as output:
+        output.write(json.dumps(row, separators=(",", ":")) + "\n")
+    print(json.dumps(row), flush=True)
+
+
+def docker(*arguments):
+    return subprocess.run(
+        ["docker", "exec", "-e", "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+         "-e", "XDG_CONFIG_HOME=/run/client", CLIENT, *arguments],
+        check=True, capture_output=True, text=True,
+    ).stdout
+
+
+def pad(*arguments):
+    docker("python3", CTL, "pad", *arguments)
+
+
+def pose():
+    script = """
+import json,sys
+sys.path.insert(0,"/run/tools")
+from rpcs3ctl import PineClient
+from rpcs3_memory import actor_snapshot,discover_actor_address
+client=PineClient(28012)
+state=actor_snapshot(client,discover_actor_address(client))
+if state['uuid']!='PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a' or state['camera']['camera_mode']!=4:
+ raise RuntimeError('owned supported first-person player required')
+print(json.dumps({'position':state['position'],'angles':state['angles'],'uuid':state['uuid'],
+ 'owner':client.read('read32',state['address']-0x90+0xc),'address':state['address']}))
+"""
+    return json.loads(docker("python3", "-c", script))
+
+
+def distance(left, right):
+    return math.sqrt(sum((a - b) ** 2 for a, b in zip(left, right)))
+
+
+def request(case, action, baseline="", **extra):
+    if action != "inspect":
+        if last_checkpoint is None or time.time() - last_checkpoint["finished_unix"] > 90:
+            raise RuntimeError("fresh measured movement checkpoint required")
+    body = {
+        "case_id": case, "action": action, "scope": "activity",
+        "domain": "objective", "expected_session_id": SESSION,
+        "catalog": "restoration", "registry": 0x1200A031, "family": 32,
+        "sensor_name": "cosmo_m0_5_phase00_delta_s.obj_m0_5_o1._player_objective",
+        "baseline_id": baseline, "deadline_unix_milli": int(time.time() * 1000) + 15000,
+        **extra,
+    }
+    archived = BASE / "requests" / (case + ".json")
+    with archived.open("x") as output:
+        json.dump(body, output)
+        output.write("\n")
+    temporary = BASE / "request.json.tmp"
+    temporary.write_text(archived.read_text())
+    temporary.replace(BASE / "request.json")
+    stop = time.monotonic() + 7
+    while time.monotonic() < stop:
+        rows = [json.loads(line) for line in (BASE / "receipts.jsonl").read_text().splitlines()]
+        found = [row for row in rows if row.get("case_id") == case]
+        if found and found[-1]["status"] != "planned":
+            final = found[-1]
+            if final["status"] not in ("written", "observed") or final["binary_sha256"] != SERVER_SHA:
+                raise RuntimeError("publication failed or server binary differs: " + str(final))
+            record("request_finished", case_id=case, status=final["status"])
+            return final
+        time.sleep(0.1)
+    raise TimeoutError("no blind retry after uncertain publication: " + case)
+
+
+def screenshot(case, stage):
+    destination = MEDIA / (case + "." + stage + ".png")
+    if destination.exists():
+        raise FileExistsError("refusing existing capture: " + str(destination))
+    started = time.time()
+    docker("python3", CTL, "screenshot", "/run/evidence/client/" + destination.name, "--full-screen")
+    record("capture", case_id=case, stage=stage, path=str(destination),
+           sha256=hashlib.sha256(destination.read_bytes()).hexdigest(),
+           capture_started_unix=started, file_completion_unix=destination.stat().st_mtime,
+           visual_status="pending_offline_review")
+
+
+def movement_checkpoint(label, nav_open):
+    global last_checkpoint
+    context = request(label + "-inspect", "inspect")["result"]
+    if context["current"]["Index"] != 56 or context["epoch"] != 0:
+        raise RuntimeError("qualified starting-floor admission changed")
+    if nav_open:
+        pad("press", "select", "--duration", "0.12")
+        time.sleep(0.8)
+    pad("clear", "--all")
+    before = pose()
+    if distance(before["position"], FIXTURE_ANCHOR) > 3:
+        raise RuntimeError("outside the qualified starting-floor neighborhood")
+    record("movement_planned", case_id=label, before=before, context=context)
+    pad("stick", "left", "--x", "0.65", "--y", "0", "--duration", "0.60")
+    pad("clear", "--all")
+    time.sleep(0.25)
+    moved = pose()
+    displacement = distance(before["position"], moved["position"])
+    if moved["owner"] != before["owner"] or not 0.5 <= displacement <= 2.5:
+        raise RuntimeError("clear native walking displacement not qualified")
+    if abs(moved["position"][2] - before["position"][2]) > 0.75:
+        raise RuntimeError("left the qualified floor")
+    pad("stick", "left", "--x", "-0.65", "--y", "0", "--duration", "0.60")
+    pad("clear", "--all")
+    time.sleep(0.6)
+    settled = pose()
+    pad("press", "cross", "--duration", "0.12")
+    time.sleep(0.25)
+    airborne = pose()
+    time.sleep(0.25)
+    airborne_second = pose()
+    jump_height = max(airborne["position"][2], airborne_second["position"][2]) - settled["position"][2]
+    if jump_height < 0.1:
+        raise RuntimeError("real jump not observed; stop rather than repeat")
+    stop = time.monotonic() + 3
+    while time.monotonic() < stop:
+        time.sleep(0.2)
+        landed = pose()
+        if abs(landed["position"][2] - settled["position"][2]) < 0.15:
+            break
+    else:
+        raise RuntimeError("settled landing not observed")
+    if landed["owner"] != before["owner"] or distance(landed["position"], FIXTURE_ANCHOR) > 3:
+        raise RuntimeError("ownership or safe floor changed")
+    pad("press", "r1", "--duration", "0.20")
+    pad("clear", "--all")
+    last_checkpoint = {
+        "expected_session_id": SESSION, "catalog": "restoration",
+        "current": context["current"], "epoch": context["epoch"],
+        "before": before, "moved": moved, "settled": settled,
+        "airborne": airborne, "airborne_second": airborne_second, "landed": landed,
+        "measured_displacement_metres": displacement, "observed_jump_height_metres": jump_height,
+        "finished_unix": time.time(), "status": "observed_walk_and_jump",
+    }
+    record("movement_finished", case_id=label, checkpoint=last_checkpoint)
+    screenshot(label, "settled")
+
+
+def rate_block():
+    prefix = "P02-short-rate-" + RUN
+    movement_checkpoint(prefix + "-movement", nav_open=False)
+    original = request(prefix + "-original", "capture", prefix + "-original-baseline")
+    state = copy.deepcopy(original["result"]["baseline"])
+    sample = original["result"]["sensor_sequence"] + int((time.time() * 1000 - original["finished_unix_milli"]) / 100)
+    state["Timer"] = {
+        "Running": True, "MinElapsedTicks": 0, "MaxElapsedTicks": 2400,
+        "ElapsedTicks": 0, "RemainingTicks": 1200, "SampleTick": sample,
+        "Rate": 1, "Unknown1C": False, "Unknown20": 0,
+    }
+    state["Unknown2C"] = True
+    request(prefix + "-qualification", "setup", prefix + "-original-baseline", setup_state=state)
+    baseline = prefix + "-qualified-baseline"
+    request(prefix + "-capture", "capture", baseline)
+    pad("press", "select", "--duration", "0.12")
+    time.sleep(2)
+    screenshot(prefix, "A1")
+    for value in (2, 0):
+        case = prefix + "-B" + str(value)
+        request(case, "publish", baseline, field="/Timer/Rate", value=value)
+        started = time.monotonic()
+        for elapsed in (2, 4, 6):
+            time.sleep(max(0, started + elapsed - time.monotonic()))
+            screenshot(case, "t" + str(elapsed))
+        case = prefix + "-Aafter" + str(value)
+        request(case, "restore", baseline)
+        time.sleep(2)
+        screenshot(case, "restored")
+    request(prefix + "-explicit-hide", "publish", baseline, field="/Unknown2C", value=False)
+    record("block_finished", block="rate", scope="pending exact native wire and visual review")
+
+
+def position_block(nav_open):
+    prefix = "P01-short-position-" + RUN
+    movement_checkpoint(prefix + "-movement", nav_open=nav_open)
+    original_id = prefix + "-original-baseline"
+    original = request(prefix + "-original", "capture", original_id)
+    state = copy.deepcopy(original["result"]["baseline"])
+    state["Unknown2C"] = False
+    point = state["Waypoints"][0]
+    point["Kind"] = 3
+    point["Target"] = {"Registry": 2166136261, "Family": -1, "Index": -1}
+    request(prefix + "-qualification", "setup", original_id, setup_state=state)
+    baseline = prefix + "-qualified-baseline"
+    request(prefix + "-capture", "capture", baseline)
+    pad("press", "select", "--duration", "0.12")
+    time.sleep(2)
+    screenshot(prefix, "qualification-A")
+    contrasts = [
+        ("X", "/Waypoints/0/Position/0", point["Position"][0] + 50),
+        ("Y", "/Waypoints/0/Position/1", point["Position"][1] + 50),
+        ("Z", "/Waypoints/0/Position/2", point["Position"][2] + 25),
+        ("MapBubble", "/Waypoints/0/MapBubble", 8),
+    ]
+    for label, field, value in contrasts:
+        case = prefix + "-B" + label
+        request(case, "publish", baseline, field=field, value=value)
+        time.sleep(2)
+        screenshot(case, "changed")
+        case = prefix + "-Aafter" + label
+        request(case, "restore", baseline)
+        time.sleep(2)
+        screenshot(case, "restored")
+    request(prefix + "-original-restore", "restore", original_id)
+    time.sleep(2)
+    screenshot(prefix, "original-restored")
+    record("block_finished", block="position", qualification="pending offline visible-marker review; no positive marker means no coordinate promotion")
+
+
+try:
+    if MODE not in ("rate", "position", "both"):
+        raise ValueError("unknown prepared mode")
+    if MODE in ("rate", "both"):
+        rate_block()
+    if MODE in ("position", "both"):
+        position_block(nav_open=MODE == "both")
+    record("batch_finished", status="pending_offline_review")
+except Exception as error:
+    record("batch_failed", error=str(error), rule="no blind retry; preserve uncertain publication")
+    raise
+finally:
+    try:
+        pad("clear", "--all")
+        docker("python3", CTL, "stop")
+    finally:
+        subprocess.run(["docker", "stop", SERVER], check=False, capture_output=True, text=True)

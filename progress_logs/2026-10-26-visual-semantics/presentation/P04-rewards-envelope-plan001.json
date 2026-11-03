@@ -1,0 +1,115 @@
+{
+  "plan_id": "P04-REWARDS-envelope-plan001",
+  "status": "source_grounded_plan_only_no_extraction_hook_build_or_runtime",
+  "native_case": {
+    "case_id": "P04-REWARDS-envelope-001",
+    "canonical_case_id": "presentation::ActivityScoreboardPlayer.Rewards",
+    "source_ids": [
+      "sym_d96a2df7c2b708580815f739"
+    ]
+  },
+  "clear_policy_alias": {
+    "case_id": "presentation::ActivityScoreboardPlayer.ClearRewards",
+    "source_ids": [
+      "sym_0ea6f98b0fef838bebc733ee"
+    ],
+    "classification": "source-only publication policy selecting the optional Rewards vector; no separate native Boolean",
+    "conditions": {
+      "Rewards_non_nil": "Its vector is serialized regardless of ClearRewards; nonnil wins.",
+      "Rewards_nil_ClearRewards_false": "The native rewards field is absent, retaining client state.",
+      "Rewards_nil_ClearRewards_true": "The native rewards field is present with zero count, clearing the vector."
+    },
+    "dynamic_test": "No independent Boolean trial. Native vector empty/restore witness can support this exact encoder-policy alias; keep source-only classification.",
+    "source_evidence": "activity_scoreboard.go marshal/read; nonempty decode sets ClearRewardsfalse even though native rewards presence bit wastrue."
+  },
+  "wire": {
+    "scoreboard_schema": "808008d0",
+    "sensor_family": 15,
+    "reward_field": "Per-player optional vector;1presencebit then3bitcount, capacity4",
+    "entry": "Present tagged dynamic row808019a8 embedding complete RuntimeItemState80801732, quantity32biased, kind16",
+    "validation": "Quantity>0<=7fffffff, Kind!=0, State.RawKind==Kind; preserve projected item states verbatim.",
+    "encoder_oracle": "TestMissionRewardEncodingMatchesHardware uses captures/ps3/analysis/20260912-mission-reconciliation/reward-record.json"
+  },
+  "producer_consumer_evidence": {
+    "producer": "mission_completion.go projects committed owned inventory, admits selected resource/membership first, then builds the F15 reward delta and retains the matching own scoreboard rewards.",
+    "projection": "mission_stats.go preserves committed rewards by exact character identity when replacing statistics; local Results player is first.",
+    "native_positive_reference": "captures/rpcs3/analysis/20261010-story-restoration-current40/results-rewards.jpg",
+    "native_positive_sha256": "d2117627e2f48eb2debfb496dfdb575a63d493ccbae70097102f2bf0cc44f959",
+    "historical_independent_review": "captures/rpcs3/analysis/20261010-story-restoration-native-review/final-independent-review.json",
+    "historical_scope": "Actual level40 Restoration163 Results:14kills/1precision/1death and two reward tiles, same committed Scoutmail/Calcutta identities. Historical positive sensitivity reference, not an assumed current visual pass."
+  },
+  "archive_candidate": {
+    "database": "epyc2:/home/nickgregory/d1-strikes-20261008/story-trials/restoration163-normal-20261010/accepted-orbit-backup/server.sqlite",
+    "sha256": "8783f53888509fa19ac01ffb461db6f1116a314351a4f08ffb80fb259e5fdff3",
+    "bytes": 48336896,
+    "accounts": 5,
+    "characters": 4,
+    "target_account": "generated-destination",
+    "target_character": "generated-destination:titan-light8",
+    "target_runtime_character_hex": "2000000011f35ec8",
+    "target_account_characters": 1,
+    "target_character_items": 41,
+    "integrity": "ok",
+    "foreign_key_violations": 0,
+    "mode": "read_only_no_extraction_migration_or_runtime",
+    "items": [
+      {
+        "key_hex": "6316d81551565b54",
+        "name": "Scoutmail",
+        "raw_kind": 32975,
+        "bucket": "gauntlets",
+        "container": "backpack",
+        "quantity": 1,
+        "selected_slot": 56,
+        "selected_meta1": 343
+      },
+      {
+        "key_hex": "671dea8394b0abbe",
+        "name": "Calcutta-LR1",
+        "raw_kind": 34791,
+        "bucket": "special",
+        "container": "backpack",
+        "quantity": 1,
+        "selected_slot": 105,
+        "selected_meta1": 344
+      }
+    ]
+  },
+  "required_fixture_qualification": [
+    "Extract exactly target tenant/character and required owned rows into a new disposable DB using the existing qualified typed extraction approach. Whole5accountDB must not be attached to unscoped server. No old profile, credentials or sessions.",
+    "Open/migrate a separate current-store copy; independently verify roster/account links, exact item keys/kinds/quantities/selected membership and all relevant foreign keys. Preserve original archive and earned reward ledger. No regrant, item mutation or new completion receipt.",
+    "Resolve the old-completed versus fresh-admission path before runtime: prefer ordinary fresh Restoration replay admission with the existing private HUD-only canonicalF17/Results route, using the archived already-owned item snapshots. The old completed instance/awards remain unchanged; do not assume Director automatically resumes old Results.",
+    "Fresh actual C03/Current/role/epoch/generation/character and both item resource/membership admissions must qualify. Use actual Current hash rather than authored-state-hash inference.",
+    "Fresh nonempty Results must visibly show two tiles before contrast. The archived card only defines expected sensitivity. No blank-panel inference if assets, membership or page latch is not qualified."
+  ],
+  "proposed_typed_path": {
+    "scope": "Private isolated source overlay over the existing reviewed Results fixture; no production flag/API or general path setter.",
+    "item_snapshot": "Read exact two owned RuntimeItemState snapshots through ordinary ProjectCharacterInventory/DecodeRuntimeItemState and DB quantity/kind; no fixture-supplied opaque item body.",
+    "writer": "Retain owned scoreboard state and use ordinary typed ActivityScoreboard/F15 builder and actual ready projector/selected-account writer, mirroring the existing completion delta path without invoking award/completion policy.",
+    "guard": "Exact fresh account/character/session/service token/role/catalog/Current/epoch/load occurrence and selected item membership; stable one-player roster, full captured statistics and other scoreboard fields.",
+    "clock": "Same exact WorldID string/hex and normal monotonic ClockReference ticks only as an explicit covariate, matching the existing qualified Results clock scope.",
+    "uint64_provenance": "Character/item/world keys remain exact hex or decimal strings in orchestration/evidence; no JS Number round-trip."
+  },
+  "bounded_contrast": [
+    "A:two existing owned reward snapshots; qualify two visible native tiles. Underlying item inventory and award ledger held unchanged.",
+    "B:explicit empty Rewards vector through typed clear policy. Only the per-player native rewards optional/vector changes; no item revoke/grant.",
+    "A2:restore the exact two captured owned snapshots.",
+    "Use the already qualified symmetric Results\u2192Playing\u2192Results page refresh if required; do not assume hot updates refresh reward cards. Record every F16 and F15 record and stop if an ordinary producer changes another player field or clears the vector unexpectedly.",
+    "No separate scalar tests for ClearRewards, Quantity, Kind, item appearance or content IDs; item internals remain equipment scope."
+  ],
+  "acceptance": "Original legible two\u2192zero\u2192two reward tiles with exact native F15 vector changes and explicit restoration, stable selected identities and unchanged inventory/reward receipts. If page does not latch/update, preserve inconclusive result without a new framework.",
+  "negative_controls": [
+    "Actual current selected item membership and resource bodies remain admitted; no offline fake item identity.",
+    "Statistics/roster/activity summary and item internals held, with only documented normal clock progression.",
+    "No new award/quest/history/progression changes; before/after typed DB audit.",
+    "ClearRewards nil/empty byte-equivalence is an encoder/source assertion, not a second native field."
+  ],
+  "source_hashes": {
+    "v2/internal/bap/activity_scoreboard.go": "29e6c5e138dbc3694757608337639ef60159e9a11d21611bb9b6f031610c14f8",
+    "v2/internal/bap/mission_rewards.go": "54910ba20235d9ae660d8e808527c5cd25e36632784a662953d9fa57f40ee567",
+    "v2/internal/bap/mission_completion.go": "a4f36d88122ee187b06a1bcddf6299ee174e7436173f2b970b1c10fe04b3addb",
+    "v2/internal/bap/mission_stats.go": "7489b089010ad14f8735c771f473526d89b40cdaca843ccb2eea2b454f13604a",
+    "v2/internal/bap/mission_rewards_test.go": "08de6f48bf35cb0317ff2ce48b6c04d759cd161c3a9a269cdb69c3eb35d4b350"
+  },
+  "boundaries": "No runtime, extraction, private hook implementation or build is authorized by this plan file itself; parent review covers next concrete step."
+}

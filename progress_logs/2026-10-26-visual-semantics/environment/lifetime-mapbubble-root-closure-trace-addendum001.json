@@ -1,0 +1,24 @@
+{
+  "date": "2026-10-28",
+  "root_review": 222,
+  "corrects": "environment/lifetime-mapbubble-root-independent-review001.json",
+  "correction": "The trace hash ba1adc9c in the original receipt identifies the exact 837532-byte pre-closure prefix independently reviewed by root, not the complete final trace. This addendum binds the final sealed full trace and supersedes the word complete for that earlier hash. Visual/field acceptance scope is unchanged.",
+  "final_trace": {
+    "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/lifetime-map001/run001/case001/traces/decrypted_bap.jsonl",
+    "bytes": 847855,
+    "sha256": "1424e02d41ad3516a81938f300fc9d77cf1252923509f4e1feef8c0c3df7e9ac"
+  },
+  "root_check": {
+    "original_prefix_bytes": 837532,
+    "original_prefix_sha256": "ba1adc9c20a8d8ff1cf01d31b96726f154b0a4bf24ab9b4a60ae9fefb1b3239e",
+    "prefix_exactly_matches_final_trace_start": true,
+    "all_final_S05_envelopes_and_tails_parsed": 196,
+    "measured_records_independently_redecoded": [
+      1050,
+      1059,
+      1067
+    ],
+    "measured_authority_bytes_unchanged": true
+  },
+  "new_runtime_or_acceptance": false
+}

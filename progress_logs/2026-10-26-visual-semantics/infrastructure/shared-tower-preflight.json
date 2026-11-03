@@ -1,0 +1,75 @@
+{
+  "containers": [
+    {
+      "name": "/d1-visual-semantics-shared-tower-20261026-server",
+      "state": "created",
+      "networks": {
+        "d1-visual-semantics-shared-tower-20261026": {
+          "IPAddress": "",
+          "MacAddress": ""
+        }
+      },
+      "configured_ipv4": {
+        "d1-visual-semantics-shared-tower-20261026": {
+          "IPv4Address": "172.30.236.10"
+        }
+      },
+      "configured_mac": null,
+      "ipc": "private",
+      "readonly_assets": [
+        "/run/tools",
+        "/run/bin/d1-v2-server",
+        "/run/certs"
+      ]
+    },
+    {
+      "name": "/d1-visual-semantics-shared-tower-20261026-environment-client",
+      "state": "created",
+      "networks": {
+        "d1-visual-semantics-shared-tower-20261026": {
+          "IPAddress": "",
+          "MacAddress": "02:42:ac:1e:ec:14"
+        }
+      },
+      "configured_ipv4": {
+        "d1-visual-semantics-shared-tower-20261026": {
+          "IPv4Address": "172.30.236.20"
+        }
+      },
+      "configured_mac": "02:42:ac:1e:ec:14",
+      "ipc": "private",
+      "readonly_assets": [
+        "/run/client/rpcs3/dev_hdd0/game/NPUB31202",
+        "/run/client/rpcs3/dev_flash",
+        "/run/client/rpcs3/dev_hdd0/home/00000001/exdata",
+        "/run/tools",
+        "/run/bin/rpcn34/rpcs3"
+      ]
+    },
+    {
+      "name": "/d1-visual-semantics-shared-tower-20261026-presentation-client",
+      "state": "created",
+      "networks": {
+        "d1-visual-semantics-shared-tower-20261026": {
+          "IPAddress": "",
+          "MacAddress": "02:42:ac:1e:ec:15"
+        }
+      },
+      "configured_ipv4": {
+        "d1-visual-semantics-shared-tower-20261026": {
+          "IPv4Address": "172.30.236.21"
+        }
+      },
+      "configured_mac": "02:42:ac:1e:ec:15",
+      "ipc": "private",
+      "readonly_assets": [
+        "/run/client/rpcs3/dev_flash",
+        "/run/client/rpcs3/dev_hdd0/game/NPUB31202",
+        "/run/client/rpcs3/dev_hdd0/home/00000001/exdata",
+        "/run/tools",
+        "/run/bin/rpcn34/rpcs3"
+      ]
+    }
+  ],
+  "source_input_hashes_still_match": true
+}

@@ -1,0 +1,207 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/binary"
+	"encoding/json"
+	"io"
+	"net"
+	"reflect"
+	"testing"
+	"time"
+)
+
+func environmentGuardianMovieFixture() (*Session, *selectedAccountCore, StorySensorKey) {
+	key := StorySensorKey{0x992bb471, 6, 1}
+	movie := CinematicSensorState{Unknown00: 222, Phase: CinematicPlaying, Unknown08: true, Source: nullSensorReference(), Team: -1}
+	core := &selectedAccountCore{Published: true, Catalog: "guardian", Selection: guardianActivity,
+		Role: SelectedAccountPrimaryStream, MissionAuthority: map[StorySensorKey]missionSensorState{
+			key: movie, {storyCommonRegistry, 16, 3}: ActivityLifetimeState{Phase: ActivityLifetimeCinematic}},
+		Guardian: &guardianMissionState{MovieKeys: [3]StorySensorKey{key}, Started: map[StorySensorKey]bool{key: true}}}
+	core.Definition.InitialInsertion = 113
+	core.Globals.InsertionPoint = 113
+	core.Load.Goal.Index = 113
+	core.Join = SelectedAccountJoin{ServiceToken: 123, Identity: SelectedAccountJoinIdentity{
+		AccountKey: 0x4000000007bad13f, CharacterKey: environmentGuardianMovieCharacter}}
+	join := core.Join
+	activity := &activityInstance{}
+	session := &Session{id: "guardian-movie", activity: activity, selectedCore: core, selectedCoreOwned: true,
+		resourceJoin: &join, resourceJoinGeneration: 1, resourceJoinRole: SelectedAccountPrimaryStream}
+	activity.sockets[0] = session
+	binary.BigEndian.PutUint64(session.serviceToken[:], core.Join.ServiceToken)
+	session.towerBubble.current = &bubbleReference{Ordinal: 113, Index: 113}
+	return session, core, key
+}
+
+func TestEnvironmentGuardianMovieScopeUsesAuthenticStartedContext(t *testing.T) {
+	session, core, key := environmentGuardianMovieFixture()
+	if core.ClientSceneInitialized {
+		t.Fatal("movie fixture must remain distinct from playable readiness")
+	}
+	if _, err := environmentGuardianMovieScope(session, core); err != nil {
+		t.Fatal(err)
+	}
+	changes := map[string]func(*Session, *selectedAccountCore){
+		"missing_started":   func(_ *Session, c *selectedAccountCore) { c.Guardian.Started[key] = false },
+		"later_movie":       func(_ *Session, c *selectedAccountCore) { c.Guardian.Movie = 1 },
+		"foreign_character": func(_ *Session, c *selectedAccountCore) { c.Join.Identity.CharacterKey++ },
+		"service_token":     func(s *Session, _ *selectedAccountCore) { s.serviceToken[7]++ },
+		"loading":           func(_ *Session, c *selectedAccountCore) { c.Load.GoalPhase = 2 },
+		"current":           func(s *Session, _ *selectedAccountCore) { s.towerBubble.current.Index++ },
+		"retirement": func(_ *Session, c *selectedAccountCore) {
+			c.MissionAuthority[key] = CinematicSensorState{Phase: CinematicRetired}
+		},
+		"pending_observation": func(_ *Session, c *selectedAccountCore) {
+			c.Guardian.observed = map[StorySensorKey]observedCinematicState{key: {state: c.MissionAuthority[key]}}
+		},
+	}
+	for name, change := range changes {
+		t.Run(name, func(t *testing.T) {
+			session, core, _ := environmentGuardianMovieFixture()
+			change(session, core)
+			info, err := environmentGuardianMovieScope(session, core)
+			if err == nil || len(info) == 0 {
+				t.Fatal("unqualified first movie accepted without predicate diagnostics")
+			}
+		})
+	}
+}
+
+func TestEnvironmentGuardianMovieOnlyDisclosedSetupAndPhase(t *testing.T) {
+	_, core, key := environmentGuardianMovieFixture()
+	before := core.MissionAuthority[key].(CinematicSensorState)
+	setup := before
+	setup.Unknown18 = []uint64{environmentGuardianMovieCharacter}
+	request := visualSemanticsProbeRequest{Action: "setup"}
+	if err := environmentGuardianMovieRequest(request, before, setup); err != nil {
+		t.Fatal(err)
+	}
+	wrong := setup
+	wrong.Unknown00++
+	if err := environmentGuardianMovieRequest(request, before, wrong); err == nil {
+		t.Fatal("setup changed activation")
+	}
+	request.Action, request.Field = "publish", "/Phase"
+	stop := setup
+	stop.Phase = CinematicStopping
+	if err := environmentGuardianMovieRequest(request, setup, stop); err != nil {
+		t.Fatal(err)
+	}
+	if err := environmentGuardianMovieRequest(request, before, stop); err == nil {
+		t.Fatal("stopping control accepted without held normalization")
+	}
+	wrong = stop
+	wrong.Unknown08 = !wrong.Unknown08
+	if err := environmentGuardianMovieRequest(request, setup, wrong); err == nil {
+		t.Fatal("measured treatment changed another field")
+	}
+	request.Action = "restore"
+	if err := environmentGuardianMovieRequest(request, setup, setup); err == nil {
+		t.Fatal("Playing restart mislabeled a simple restore")
+	}
+}
+
+func TestEnvironmentGuardianMovieActualProjectorKeepsActivationAndOnlyPhaseBit(t *testing.T) {
+	_, core, key := environmentGuardianMovieFixture()
+	before := core.MissionAuthority[key].(CinematicSensorState)
+	before.Unknown18 = []uint64{environmentGuardianMovieCharacter}
+	core.MissionAuthority[key] = before
+	var records [2]initialSensorRecord
+	for index, phase := range []CinematicPhase{CinematicPlaying, CinematicStopping} {
+		next := before
+		next.Phase = phase
+		encoded, err := json.Marshal(next)
+		if err != nil {
+			t.Fatal(err)
+		}
+		state, err := visualProbeTypedState("cinematic", encoded)
+		if err != nil {
+			t.Fatal(err)
+		}
+		prepared := core.prepareMissionCommands()
+		result, err := prepared.apply(key, state, false, 999)
+		if err != nil {
+			t.Fatal(err)
+		}
+		record, err := missionCommandRecord(result.Publication, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		batch := []orderedInitialSensorRecord{{Key: key, initialSensorRecord: record}}
+		stage := missionPublicationStage{cinematics: []missionCinematicPublication{{index: 0, state: result.Publication.(CinematicSensorState)}}}
+		_, err = stage.bindCinematicPublications(batch, core.MissionAuthority, 1000)
+		if err != nil {
+			t.Fatal(err)
+		}
+		decoded, err := readCinematicSensorRecord(batch[0].initialSensorRecord)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(decoded, next) {
+			t.Fatalf("actual command/binder changed activation or another held field: got %+v want %+v", decoded, next)
+		}
+		records[index] = batch[0].initialSensorRecord
+	}
+	if records[0].Bits != records[1].Bits {
+		t.Fatal("phase-only treatment changed record length")
+	}
+	var changed []int
+	for index := 0; index < records[0].Bits; index++ {
+		if bitAt(records[0].Data, index) != bitAt(records[1].Data, index) {
+			changed = append(changed, index)
+		}
+	}
+	// Independent schema location: reset1 + authority1 + activation32 +
+	// Phase32. Numeric 2 versus3 changes only the last bit of that field.
+	if !reflect.DeepEqual(changed, []int{65}) {
+		t.Fatalf("non-Phase bit delta: %v", changed)
+	}
+}
+
+type environmentGuardianMovieConn struct{ bytes.Buffer }
+
+func (c *environmentGuardianMovieConn) Read([]byte) (int, error)         { return 0, io.EOF }
+func (c *environmentGuardianMovieConn) Close() error                     { return nil }
+func (c *environmentGuardianMovieConn) LocalAddr() net.Addr              { return nil }
+func (c *environmentGuardianMovieConn) RemoteAddr() net.Addr             { return nil }
+func (c *environmentGuardianMovieConn) SetDeadline(time.Time) error      { return nil }
+func (c *environmentGuardianMovieConn) SetReadDeadline(time.Time) error  { return nil }
+func (c *environmentGuardianMovieConn) SetWriteDeadline(time.Time) error { return nil }
+
+func TestEnvironmentGuardianMovieQueuedWriterRefusesStartedOrActivationDrift(t *testing.T) {
+	for _, drift := range []string{"none", "started", "activation", "epoch"} {
+		t.Run(drift, func(t *testing.T) {
+			session, core, key := environmentGuardianMovieFixture()
+			activation := core.MissionAuthority[key].(CinematicSensorState).Unknown00
+			baseline := visualProbeBaseline{Session: session, Core: core, Activity: session.activity,
+				Generation: 1, Current: *session.towerBubble.current, Key: key, Domain: "cinematic", CinematicActivation: &activation}
+			guard := visualProbePublicationGuard{Baseline: baseline}
+			if err := guard.validateStoryPublication(session, core); err != nil {
+				t.Fatal(err)
+			}
+			switch drift {
+			case "started":
+				core.Guardian.Started[key] = false
+			case "activation":
+				movie := core.MissionAuthority[key].(CinematicSensorState)
+				movie.Unknown00++
+				core.MissionAuthority[key] = movie
+			case "epoch":
+				session.towerBubble.sensorEpoch++
+			}
+			conn := &environmentGuardianMovieConn{}
+			session.conn, session.connIndex, session.cryptoReady = conn, -1, true
+			session.crypto = newSessionCryptoFromPlaintext(sessionPlaintext())
+			message := outboundEncryptedMessage(MsgKeepaliveStatus, 1, nil)
+			message.missionPublication = &missionPublicationReceipt{core: core, generation: 1, guards: []storyPublicationGuard{guard}}
+			err := session.writeMessages([]outboundMessage{message})
+			if drift == "none" {
+				if err != nil || conn.Len() == 0 {
+					t.Fatalf("valid guarded writer refused: %v", err)
+				}
+			} else if err == nil || conn.Len() != 0 {
+				t.Fatalf("stale movie reached actual writer: error=%v bytes=%d", err, conn.Len())
+			}
+		})
+	}
+}

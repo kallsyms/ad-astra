@@ -1,0 +1,93 @@
+{
+  "id": "actor-performance-terminal572",
+  "scope": "New canonical source edges beyond actor-performance-key9-source-boundary001. No runtime, visual grade or inferred animation label.",
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "prior_boundary": "actors/actor-performance-key9-source-boundary001.json",
+  "new_edges": [
+    "The slot14 query is called through 002589d4 \u2192 00287ff4; the latter calls the current command interface at +14 only while cursor < active count.",
+    "0021e0c8 handles prepared action opcode4a. At0021e268 it queries that exact interface into stack80/84 hashes, signed selector88 and vector70. The two hashes feed0021b238 at0021e2d8; successful lookup stores resolved category/action indexes in the action body and copies the signed selector/vector. A missing actor, absent current command or failed lookup writes invalid indexes.",
+    "0021b238 resolves the actor AI interface from actor-table entry+1c and calls0022fc48. That helper matches the first hash against the interface category rows at +40 (20-byte rows from count+24/relative+28), then matches the second against that category\u2019s action hashes at +58. An811c9dc5 second hash accepts the category with action index left\u22121.",
+    "The separate current-command query consumer003b47b4 calls the same wrapper at003b487c and category/action lookup at003b48ac, then uses the resolved category index in its actor data table and calls the generic interface method dispatcher00290564. This establishes a category/action interpreter, not a direct transform or animation write.",
+    "0022d764 prepares eligible action4a through0021e0c8 at0022d7f0. This is a concrete action preparation edge, separate from F40 command authority/generation and from key1 hash-only sequence dispatch."
+  ],
+  "native_spans": [
+    {
+      "start": "002589d4",
+      "end_exclusive": "002589f8",
+      "bytes": 36,
+      "file_offset": 2394580,
+      "role": "actor command query wrapper adds command runtime+180",
+      "raw_hex": "f821ff917c0802a6f8010080306301804802f611e80100807c0803a6382100704e800020",
+      "sha256": "57b40a6fde85ed798c451cd156607a4acd655bf61288f6846dbdc7c4b516bd04"
+    },
+    {
+      "start": "00287ff4",
+      "end_exclusive": "00288048",
+      "bytes": 84,
+      "file_offset": 2588660,
+      "role": "active iterator guard and virtual slot14 call",
+      "raw_hex": "f821ff917c0802a6f80100808123000881430010390000007c0950004080002460680000306808208108082081080014810800007d0903a64e9e04216068000061030000e80100807c0803a6382100704e800020",
+      "sha256": "34f18ddea0a98ff449d4901b8edde93b2bd926e3c038043364ca273307f557cf"
+    },
+    {
+      "start": "0021e0c8",
+      "end_exclusive": "0021e378",
+      "bytes": 688,
+      "file_offset": 2154696,
+      "role": "opcode3f/4a preparation; key9 query outputs feed category/action lookup",
+      "raw_hex": "7c0802a648b7a951f821ff41f80100d0609f0000607e000054a3063e3ca00189889f00027c8407742c84004a2f04003e2c04003f4181000c409902704800000c418600b4480002643c6001a2809e00003063e160548404fe80c3000c7c8431d68063000880c56d507ce3201478e7002080a700402c05ffff418200687ca36e7080c60000546474be608403ff7c83183854a404fe5463303280a700447c6618147863002080c300307c8431d680c30010806300347cc62014309f000478c7002080e700087ce318387c6330107c632814786300204803a8152c030000408200103c60811c60639dc5907f000438600001480001b83c6001a2809e00003063e160548404fe33bf000480c3000c7c8431d68063000880e56d507d0320143c60811c7908002060639dc5906100809061008480a800402c05ffff418201187ca36e7080c7000081080044546474be608403ff7c83183854a404fe546330327c6618147863002080a300307c8429d680a30010806300347ce520143081008078e6002030a100848126000830c100887d2318387c63381030e100707c634014786300204803a76d2c030000418200a83860ffff3880007038c000183900001c907f001039200020907f001430a100908061008830ff0008987f000c7c4408ce3081008c1060128c1081128c1042128c7c66f98e7c88f98e7c49f98e63a60000807e000081010080812100849101008c912100904bffcf612c03000041820038809e00003061009488bf000c7ca50774480109f98081009430610098489cfd99806100988081009c907f0010909f0014480000581041038c3860ffff3c80010a38a077001040134a907f000438c00018907f0008987f000c907f0010907f00147c6520ce3860001c3880002010421c441060128c1081128c1042128c7c66f98e7c83f98e7c44f98e38600001382100c048b7a6f8",
+      "sha256": "56cf71fb6cf383997e15ab9b5d3031462e9a0b36a296b3c503afa9397967e937"
+    },
+    {
+      "start": "0021b238",
+      "end_exclusive": "0021b2e8",
+      "bytes": 176,
+      "file_offset": 2142776,
+      "role": "actual actor AI interface lookup wrapper",
+      "raw_hex": "f821ff817c0802a6f80100903d0001a2546304fe3108e1603d2001898148000c7c6351d68108000881296d507c68181478630020810900008063001c7c696e70546304fe552a74be614a03ff7d494838552930327d0848148124000079080020808800307c6321d680880010810800347c64181430810070786a0020814a0008912100707d48403880a500007c68181090a100747863002030a1007448014975e80100907c0803a6382100804e800020",
+      "sha256": "98164a5011384a88da9384b40180c23f63e85dadc3aaf8bf95de23a2fb53f291"
+    },
+    {
+      "start": "0022fc48",
+      "end_exclusive": "0022fd30",
+      "bytes": 232,
+      "file_offset": 2227272,
+      "role": "category hash and action hash lookup with explicit sentinel fallback",
+      "raw_hex": "7c0802a648b68dcdf821ffb1f80100603900ffff607e000039600000910600006169000091070000819e0024612300002c0c0000607f0000408100a8811e002883a400007d5e40147d4af81479480020838800407c1ce800408200783d80811c9166000038800001618c9dc5816500007cac58102c0500004182005080a80044612600002c05000040810058818800487d8a60147d8c4814798c0020818c00587c0c5800408200106083000090c700004800003030c60001312900047c0628004180ffcc4800001c6083000048000014316b000133ff00147c0b60004180ff603821005048b68d3c",
+      "sha256": "21bf86359f7a097ae56827a8033e6c4cf5323e0c426ca3f020f2ce240fef27b7"
+    },
+    {
+      "start": "003b47b4",
+      "end_exclusive": "003b49bc",
+      "bytes": 520,
+      "file_offset": 3819444,
+      "role": "second query consumer and resolved-category generic-method dispatch",
+      "raw_hex": "7c0802a6489e4265f821ff31f80100e0607f00003c6001a23ba000003063e16083df002057c404fe80a3000c7c8429d6806300083ca001897c6320147863002080856d5080c3004080a300442c06ffff418201ac60a30000808400007cc56e7054c604fe54a774be60e703ff7ce5283854a530327c8428147884002080a400307ca629d680c4001080e400347d0628143cc0811c7905002060c99dc53081008080c500089121008030a100847cc738389121008430c100887ce740107c67181430e10070786300204bea41592c0300004182012c8101008063c30000812100843081008c9101008c30a1009030c100949121009030e100984be6698d2c030000418200fc808100943c60018980bf02b078862ea478841f247cbf28147c8620147c8520147884002080a402d880c402dc7ca76e70810402e054a504fe814402e454e974be9ba100b080636d50612403ff7c8438385484303280e300007c8720147cc96e7078840020552b74be616b03ff80e400307ca539d680e40010808400347ca7281478a7002080e700087ce420387d6748387c84281054e530329081009c8063000054c404fe7c6328147863002080a300307c8429d680a3001080e300347ca52014808100983061009c78a900207c8407b48129000890c100a47d273838910100a8914100ac7ca728107ca5401490a100a04bedbbbd607d000063a30000382100d0489e40b4",
+      "sha256": "19eb3f9d0aa86f0b93c17867c95f6dfc2a82ac78ed5f8899b7260e93d4a7d697"
+    },
+    {
+      "start": "0022d764",
+      "end_exclusive": "0022d808",
+      "bytes": 164,
+      "file_offset": 2217828,
+      "role": "eligible action4a preparation reaches exact command query",
+      "raw_hex": "7c0802a648b6b2a1f821fef1f801012060df0000607e000063e3000060bc0000609b000054fd063e480265792c030000408202e8889f0002307b23d07c8407742c8400082f04003c2f84003f2c04004a41820034419e0010419a00b041860048480002b863e4000063a500004bff08f97fa31b787c630034547ddffe6bbd00014800029863e4000063a500004bff08d97fa31b787c630034547ddffe6bbd000148000278",
+      "sha256": "8d75e3c6badd5a357cd410b600aa0d19c1cf3cc7a26a82048ef86e87e7ba4116"
+    }
+  ],
+  "method": "Exact target direct-branch scan of executable PT_LOAD ranges supplied callers missing from incomplete existing Ghidra analysis. Four read-only/noanalysis/discard existing-project queries created no definitions. Save-thunk truncated decompilation supplies no absence or semantic proof. Canonical raw PPC supplies all semantics above.",
+  "installed_binding_boundary": {
+    "retained_source": "actors/route-parameter065/installed-source065.json",
+    "qualified_binding": "420903e4:2:6 \u2192 parent squad420903e4:1:5, member6dcfb1b9 \u2192 entity80d0bf36",
+    "production_context": "exclusionZoneTransportCommands uses captured category07ebf354/action5783b29a together with route/reference/argument/cursor changes. This is not an isolated key9 witness.",
+    "bounded_extraction": "Three exact entity components80d0bf37/80d132ec/80d0bf38 were extracted with the qualified tag_meta binary7fc9d9a5\u202652d6a5. They are typed80801a80/80800493/80802663 resources, not a qualified80801308 AI definition. Applying the latter\u2019s +190 layout to them is invalid; no interface/task join is inferred from those bytes.",
+    "remaining": "The actually bound pilot AI interface and its category/action rows, effective pending-command graph/opcode4a admission, and actual task/animation application/visible interval remain to be joined. Current source supports category/action hash-query behavior only."
+  },
+  "limits": [
+    "No semantic rename or promotion for Unknown00/04/08/14/15 is requested; the exact two queried hash roles are scoped to this native interface method.",
+    "No F40/graph96/route-parameter visual evidence is inherited.",
+    "The supplied vector can be a referenced transform or fallback query output; it is not established as a physical velocity or direct ship motion command.",
+    "No current known installed sensitive key9 contrast is ready for runtime. The next bounded step is an exact AI interface binding, not a blind action/hash sweep."
+  ]
+}

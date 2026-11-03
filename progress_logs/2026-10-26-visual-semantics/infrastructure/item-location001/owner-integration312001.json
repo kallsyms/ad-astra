@@ -1,0 +1,54 @@
+{
+  "id": "item-location-owner-integration312001",
+  "root_review": 312,
+  "review_id": "root-item-location-api-web001",
+  "proposal": "infrastructure/item-location001/proposal001.json",
+  "proposal_sha256": "e4afde60d8ec76590d57f22a11b226bbcca9fcf30a2c5d749dd82e3c567414f9",
+  "changed_existing_rows": [
+    {
+      "pointer": "equipment/inventory.json#/declarations/1057",
+      "id": "sym_3ae45d139ee8247929e3f5f5",
+      "status": "verified-observational"
+    },
+    {
+      "pointer": "equipment/inventory.json#/supplement/22",
+      "id": "eqenum_dd819316d8f33ab1c38d",
+      "status": "verified-observational"
+    },
+    {
+      "pointer": "equipment/inventory.json#/declarations/1058",
+      "id": "sym_93d82767b613b8a14d2c489f",
+      "status": "verified-observational"
+    },
+    {
+      "pointer": "equipment/inventory.json#/supplement/23",
+      "id": "eqenum_781028f8e235720ef227",
+      "status": "verified-observational"
+    },
+    {
+      "pointer": "equipment/inventory.json#/declarations/1060",
+      "id": "sym_3aa1d8a27ac7e8e535de235f",
+      "status": "verified-observational"
+    },
+    {
+      "pointer": "equipment/inventory.json#/supplement/25",
+      "id": "eqenum_3525c01d49b55a0358b2",
+      "status": "verified-observational"
+    }
+  ],
+  "inventory_before_sha256": "fcb6a62d87588ffd044bcfba2e85153b580706ef3ad45685ccf8dda29bd5c812",
+  "inventory_after_sha256": "87d9e1ddd4604bac9834fc8a845250d5552ac77eb5c1ee9350ceae8e8d18b59d",
+  "assertions": {
+    "exact_six_rows_only": true,
+    "all_other_rows_sections_deep_equal": true,
+    "vendor_unknown_rows_deep_equal": true,
+    "existing_ids_claims_values_source_locations_held": true,
+    "actual_merger_make_case_all_six_observational": true,
+    "native_behavior_not_promoted": true,
+    "no_master_builders": true,
+    "no_ledger_edits": true,
+    "new_source_ids": 0,
+    "new_cases": 0,
+    "experiments": "one grouped API/web fixture, same as root312; no added experiment during integration"
+  }
+}

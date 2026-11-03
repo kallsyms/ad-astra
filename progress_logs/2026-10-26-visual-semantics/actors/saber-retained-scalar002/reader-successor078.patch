@@ -1,0 +1,555 @@
+--- native_reader001.py
++++ native_reader002.py
+@@ -15,6 +15,10 @@
+ import time
+ 
+ sys.path.insert(0, "/run/tools")
++
++from read_command_buffer078 import (
++    CommandBufferReader, sample_with_dispatch, require_dispatch_baseline,
++)
+ 
+ from read_scalar002 import (
+     ScalarReader, ActorPending, IncoherentRead, COMPONENT, DEFINITION, ENTITY, stable_actor,
+@@ -228,8 +232,17 @@
+ 
+     reader = ScalarReader(client, resolve_component, guarded_actor,
+                           binding["scalar_handle"], binding["actor"]["owner"])
++    dispatch = CommandBufferReader(client, resolve_resource, guarded_actor,
++                                   binding["registry"], binding.get("dispatch"))
+     if args.action == "prepare":
+-        sample = reader.read()
++        try:
++            sample = sample_with_dispatch(reader, dispatch)
++            require_dispatch_baseline(sample)
++        except Exception as error:
++            args.output.write_text(json.dumps(dict(status="refused_before_field",
++                context=first, error=str(error), dispatch_diagnostic=dispatch.diagnostic), indent=2) + "\n")
++            raise
++        binding["dispatch"] = dispatch.expected
+         if sample["value"] != 0:
+             raise RuntimeError("new fixture scalar is not its authored zero baseline")
+         args.binding.write_text(json.dumps(binding, indent=2) + "\n")
+@@ -243,12 +256,14 @@
+     with args.output.open("x") as output:
+         while time.monotonic() < end and not args.output.with_suffix(".stop").exists():
+             try:
+-                sample = dict(status="sample", **reader.read())
++                sample = dict(status="sample", **sample_with_dispatch(reader, dispatch))
+                 sample["controller"] = dict(last_actor)
+                 sample["player_context"] = context()
+             except (ActorPending, IncoherentRead) as error:
+                 # Discard only this read. No field command is issued/retried.
+-                sample = dict(status="unqualified_read", time=time.time(), reason=str(error))
++                sample = dict(status="unqualified_read", time=time.time(), reason=str(error),
++                              dispatch_diagnostic=dispatch.diagnostic,
++                              dispatch_brackets=getattr(error, "dispatch_brackets", None))
+             output.write(json.dumps(sample) + "\n")
+             output.flush()
+             time.sleep(.05)
+--- call_scalar001.py
++++ call_scalar002.py
+@@ -11,6 +11,7 @@
+ import time
+ 
+ from read_scalar002 import immediate_post_write
++from read_command_buffer078 import require_dispatch_baseline
+ 
+ 
+ class UncertainWrite(RuntimeError):
+@@ -115,13 +116,13 @@
+     # child. Target only our Python PID with exact start time and output argv.
+     cleanup = '''import json,os,pathlib,signal,sys
+ output=pathlib.Path(sys.argv[1]);record=json.loads((output.parent/'sampler-process.json').read_text())
+-assert record['output']==str(output) and record['script']=='native_reader001.py'
++assert record['output']==str(output) and record['script']=='native_reader002.py'
+ p=pathlib.Path('/proc')/str(record['pid'])
+ if p.exists():
+  fields=(p/'stat').read_text().rsplit(')',1)[1].split()
+  argv=(p/'cmdline').read_bytes().split(bytes([0]))
+  assert int(fields[19])==record['start_ticks'] and str(output).encode() in argv
+- assert any(pathlib.Path(arg.decode()).name=='native_reader001.py' for arg in argv if arg)
++ assert any(pathlib.Path(arg.decode()).name=='native_reader002.py' for arg in argv if arg)
+  os.kill(record['pid'],signal.SIGTERM)
+ '''
+     subprocess.run(["docker", "exec", container, "python3", "-c", cleanup, container_output],
+@@ -147,7 +148,7 @@
+     command = ["docker", "exec"]
+     for key, value in sorted(environment.items()):
+         command += ["-e", key + "=" + value]
+-    command += [proof["client_container"], "python3", "/run/local-tools/native_reader001.py", "sample",
++    command += [proof["client_container"], "python3", "/run/local-tools/native_reader002.py", "sample",
+                 "--pid", str(proof["pid"]), "--start-ticks", str(proof["start_ticks"]),
+                 "--guardian", str(proof["guardian"]), "--binding", proof["container_binding"],
+                 "--output", "/run/evidence/" + output.name + "/samples.jsonl", "--seconds", "55"]
+@@ -169,6 +170,8 @@
+         return exchange(args.root, proof, item, output)
+ 
+     def publish(action, label, value):
++        if action == "publish":
++            require_dispatch_baseline(await_value(samples, process, 0))
+         receipt = request(action, label, value)
+         frame = written_frame(proof, receipt)
+         result["actual_writes"].append(dict(label=label, frame=frame, receipt=receipt))
+@@ -189,10 +192,12 @@
+             before = await_value(samples, process, 0)
+             if time.time() - before["read_end_unix"] > .5:
+                 raise RuntimeError("fresh native zero required before capture")
++            require_dispatch_baseline(before)
+             result["capture"] = request("capture", "capture")
+             publish("publish", "control", 0)
+             # A written receipt is authoritative transport evidence even if a
+             # later collection step fails. Keep its flag before decoding/reads.
++            require_dispatch_baseline(await_value(samples, process, 0))
+             receipt = request("publish", "one", 1)
+             treatment_written = True
+             frame = written_frame(proof, receipt)
+--- /dev/null
++++ read_command_buffer078.py
+@@ -0,0 +1,170 @@
++"""Read the source-derived SABER argument buffer and dispatch mask, without calls.
++
++0020f858/00155d90 select a registered provider by the definition's key.
++001d8e5c tests its two mask bits. 001de520 locates the incoming authority.
++The exact actor/controller/lifetime checks remain the caller's guard function.
++"""
++import time
++
++from read_scalar002 import IncoherentRead, stable_actor
++
++ABSENT = 0xFFFFFFFF
++AUTHORITY_BYTES = 0x908
++NAME = 0xED8750E2
++
++
++def pointer(value, size):
++    if value % 4 or not 0x10000 <= value <= 0x70000000 - size:
++        raise RuntimeError("dispatch typed pointer outside its bounded address space")
++    return value
++
++
++def words(client, address, count):
++    pointer(address, count * 4)
++    values = client.read_many([("read32", address + index * 4) for index in range(count)])
++    if len(values) != count:
++        raise RuntimeError("incomplete dispatch typed read")
++    return values
++
++
++class CommandBufferReader:
++    def __init__(self, client, resolve, guard, registry_binding, expected=None):
++        self.client, self.resolve, self.guard = client, resolve, guard
++        self.registry_binding = registry_binding
++        self.expected = expected
++        self.diagnostic = {}
++
++    def targets(self, actor):
++        client, saved = self.client, self.registry_binding
++        index = client.read("read16", 0x01A1DEC0)
++        header = words(client, 0x01917100, 3)
++        if index != saved["index"] or header != saved["header"]:
++            raise RuntimeError("dispatch activity registry changed")
++        location = pointer(0x01917100 + header[0] + index * header[2] + 0x30, 4)
++        registry = pointer(client.read("read32", location), 0x510)
++        count = client.read("read32", registry + 4)
++        if count != saved["count"] or not 0 < count <= 64:
++            raise RuntimeError("dispatch registry key count changed")
++
++        definition_handle, definition_offset, _ = actor["resource_prefix"]
++        if not 0 <= definition_offset < 1 << 20:
++            raise RuntimeError("dispatch definition offset exceeds the controller bound")
++        definition = pointer(self.resolve(client, definition_handle) + definition_offset, 0x30)
++        reference_key = client.read("read32", definition + 0x24)
++        mask_index = client.read("read32", definition + 0x2C)
++        self.diagnostic["definition_reference"] = dict(address=definition, key=reference_key,
++                                                        mask_index=mask_index)
++        if not 0 <= mask_index < 128:
++            # 0020f954 has another fallback resolver. Its input contract is
++            # outside this bounded direct-index observation; never guess it.
++            raise RuntimeError("dispatch mask index needs the unqualified fallback")
++        matches = []
++        for key_index in range(count):
++            key_row = words(client, registry + 8 + key_index * 20, 5)
++            if key_row[2] == reference_key:
++                matches.append((key_index, key_row[3]))
++        if len(matches) != 1 or matches[0][1] == ABSENT:
++            raise RuntimeError("definition provider key is missing or ambiguous")
++        key_index, provider_handle = matches[0]
++        self.diagnostic["provider"] = dict(key_index=key_index, handle=provider_handle)
++        provider = pointer(self.resolve(client, provider_handle), 0x860)
++
++        sensor = actor["sensor_address"]
++        authority_size, relative = words(client, sensor + 0x24, 2)
++        authority_index = client.read("read16", sensor + 0x2C)
++        self.diagnostic["authority_location"] = dict(size=authority_size, relative=relative,
++                                                      registry_index=authority_index)
++        if authority_size != AUTHORITY_BYTES or authority_index != index:
++            raise RuntimeError("incoming authority size or registry ownership changed")
++        authority = pointer(registry + relative, AUTHORITY_BYTES)
++        logical = dict(definition_handle=definition_handle, definition_offset=definition_offset,
++                       reference_key=reference_key, mask_index=mask_index, provider_key_index=key_index,
++                       provider_handle=provider_handle, authority_size=authority_size,
++                       authority_relative=relative, authority_registry_index=authority_index)
++        if self.expected is not None and logical != self.expected:
++            raise RuntimeError("dispatch logical binding changed")
++        return dict(logical=logical, registry=registry, registry_location=location,
++                    definition=definition, provider=provider, authority=authority,
++                    resource=actor["resource_address"], sensor=sensor)
++
++    def values(self, targets, actor):
++        client, authority = self.client, targets["authority"]
++        generation = client.read("read32", authority)
++        enum04 = client.read("read8", authority + 4)
++        enum05 = client.read("read8", authority + 5)
++        enabled = client.read("read8", authority + 6)
++        row = words(client, authority + 0x5C, 6)
++        self.diagnostic["raw_incoming"] = dict(address=authority, generation=generation,
++                                                 enum04=enum04, enum05=enum05,
++                                                 enabled=enabled, count_name_vector=row)
++        if generation != actor["generation"] or enabled != 1:
++            raise RuntimeError("incoming authority does not own the enabled actor generation")
++        if row[:2] != [1, NAME] or row[2] not in (0, 0x3F800000) or row[3:] != [0, 0, 0]:
++            raise RuntimeError("incoming authority is not the exact held zero/one argument")
++        bit_index = targets["logical"]["mask_index"]
++        bit = 1 << (bit_index & 31)
++        word_offset = (bit_index >> 5) * 4
++        first = client.read("read32", targets["provider"] + 0x844 + word_offset)
++        second = client.read("read32", targets["provider"] + 0x850 + word_offset)
++        return dict(generation=generation, enum04=enum04, enum05=enum05, enabled=enabled,
++                    count=row[0], name=row[1], vector_words=row[2:],
++                    mask_index=bit_index, mask_bit=bit,
++                    mask844_word=first, mask850_word=second,
++                    mask844_set=bool(first & bit), mask850_set=bool(second & bit),
++                    dispatch_gate=bool(first & bit) and not bool(second & bit))
++
++    @staticmethod
++    def signature(value):
++        # Other provider bits belong to other entries. Record their words,
++        # but do not require unrelated background bits to stay unchanged.
++        return {key: item for key, item in value.items()
++                if key not in ("mask844_word", "mask850_word")}
++
++    def read(self):
++        started = time.time()
++        self.diagnostic = {}
++        before_actor = self.guard()
++        before = self.targets(before_actor)
++        first = self.values(before, before_actor)
++        self.diagnostic["first_value"] = first
++        after_actor = self.guard()
++        if stable_actor(before_actor) != stable_actor(after_actor):
++            raise RuntimeError("dispatch actor ownership changed")
++        after = self.targets(after_actor)
++        if before != after:
++            raise IncoherentRead("dispatch storage moved within the read bracket")
++        last = self.values(after, after_actor)
++        self.diagnostic["last_value"] = last
++        if self.signature(first) != self.signature(last):
++            raise IncoherentRead("incoming argument or target mask changed within the read bracket")
++        if self.expected is None:
++            self.expected = before["logical"]
++        return dict(read_start_unix=started, read_end_unix=time.time(),
++                    logical=before["logical"], addresses={key: before[key] for key in
++                        ("registry", "definition", "provider", "authority", "resource", "sensor")},
++                    value=first, final_mask_words=[last["mask844_word"], last["mask850_word"]])
++
++
++def sample_with_dispatch(scalar_reader, dispatch_reader):
++    before = dispatch_reader.read()
++    sample = scalar_reader.read()
++    after = dispatch_reader.read()
++    if (before["logical"] != after["logical"] or
++            CommandBufferReader.signature(before["value"]) !=
++            CommandBufferReader.signature(after["value"])):
++        error = IncoherentRead("incoming argument or target mask changed across the scalar read")
++        error.dispatch_brackets = dict(before=before, after=after)
++        raise error
++    sample.update(incoming_before=before, incoming=after)
++    return sample
++
++
++def require_dispatch_baseline(sample):
++    bracket = sample.get("incoming", {})
++    incoming = bracket.get("value", {})
++    if incoming.get("vector_words") != [0, 0, 0, 0] or incoming.get("dispatch_gate") is not True:
++        raise RuntimeError("fresh incoming zero and true native dispatch gate required before mutation")
++    now = time.time()
++    if any(not isinstance(end, (int, float)) or not 0 <= now - end <= .5
++           for end in (sample.get("read_end_unix"), bracket.get("read_end_unix"))):
++        raise RuntimeError("incoming zero or native dispatch gate observation is stale")
+--- /dev/null
++++ test_command_buffer078.py
+@@ -0,0 +1,219 @@
++"""Source-shaped fixtures for the missing dispatch observation, not live bytes."""
++import copy
++import unittest
++
++from read_command_buffer078 import CommandBufferReader, NAME, sample_with_dispatch
++from read_scalar002 import IncoherentRead
++
++
++class Memory:
++    def __init__(self):
++        self.values = {}
++        self.hook = None
++
++    def read(self, operation, address):
++        if self.hook is not None:
++            self.hook(operation, address)
++        return self.values[operation, address]
++
++    def read_many(self, requests):
++        return [self.read(*request) for request in requests]
++
++    def put(self, address, values):
++        for index, value in enumerate(values):
++            self.values["read32", address + index * 4] = value
++
++
++class CommandBufferTests(unittest.TestCase):
++    def setUp(self):
++        self.memory = Memory()
++        self.registry = 0x60008000
++        self.definition = 0x10000A64
++        self.provider = 0x60050000
++        self.sensor = 0x60002600
++        self.authority = self.registry + 0x13580
++        self.registry_location = 0x01917100 + 0x100 + 345 * 0x40 + 0x30
++        self.memory.values["read16", 0x01A1DEC0] = 345
++        self.memory.put(0x01917100, [0x100, 0, 0x40])
++        self.memory.values["read32", self.registry_location] = self.registry
++        self.memory.values["read32", self.registry + 4] = 1
++        self.memory.values["read32", 0x60009004] = 0
++        self.memory.put(self.registry + 8, [57, 0, 0xD420FC29, 0x2088, 0])
++        self.memory.values["read32", self.definition + 0x24] = 0xD420FC29
++        self.memory.values["read32", self.definition + 0x2C] = 2
++        self.memory.put(self.sensor + 0x24, [0x908, 0x13580])
++        self.memory.values["read16", self.sensor + 0x2C] = 345
++        self.memory.values["read32", self.authority] = 1
++        for offset, value in [(4, 0), (5, 0), (6, 1)]:
++            self.memory.values["read8", self.authority + offset] = value
++        self.memory.put(self.authority + 0x5C, [1, NAME, 0, 0, 0, 0])
++        self.memory.put(self.provider + 0x844, [4])
++        self.memory.put(self.provider + 0x850, [0])
++        self.actor = dict(owner=0x3DFB8125, unit_handle=0x4CFAC0C9,
++                          definition=0x80CC20BE, actor_handle=0x28F58000,
++                          generation=1, retired=0, initial_pending=False,
++                          update_pending=False, resource_address=0x608D8CB0,
++                          sensor_address=self.sensor,
++                          resource_prefix=[0x80CC2001, 0xA64, 0x80800904])
++        self.binding = dict(index=345, header=[0x100, 0, 0x40], count=1)
++        self.locations = {0x80CC2001: 0x10000000, 0x2088: self.provider}
++        self.guard_calls = 0
++
++    def guard(self):
++        self.guard_calls += 1
++        return copy.deepcopy(self.actor)
++
++    def reader(self, expected=None):
++        return CommandBufferReader(self.memory, lambda _client, handle: self.locations[handle],
++                                   self.guard, self.binding, expected)
++
++    def test_zero_then_native_buffer_one_is_observable_without_scalar_claim(self):
++        reader = self.reader()
++        first = reader.read()
++        self.assertEqual(first["value"]["vector_words"], [0, 0, 0, 0])
++        self.assertTrue(first["value"]["dispatch_gate"])
++        self.memory.values["read32", self.authority + 0x64] = 0x3F800000
++        second = reader.read()
++        self.assertEqual(second["value"]["vector_words"], [0x3F800000, 0, 0, 0])
++        self.assertEqual(first["logical"], second["logical"])
++        self.assertNotIn("scalar_applied", second)
++
++    def test_both_mask_bits_are_required_and_false_is_retained(self):
++        for first, second, wanted in [(0, 0, False), (4, 4, False), (4, 0, True)]:
++            with self.subTest(first=first, second=second):
++                self.memory.values["read32", self.provider + 0x844] = first
++                self.memory.values["read32", self.provider + 0x850] = second
++                self.assertEqual(self.reader().read()["value"]["dispatch_gate"], wanted)
++
++    def test_unrelated_provider_bits_do_not_create_false_drift(self):
++        count = 0
++
++        def background(_operation, address):
++            nonlocal count
++            if address == self.provider + 0x844:
++                count += 1
++                if count == 2:
++                    self.memory.values["read32", address] = 12
++
++        self.memory.hook = background
++        result = self.reader().read()
++        self.assertTrue(result["value"]["dispatch_gate"])
++        self.assertEqual(result["final_mask_words"], [12, 0])
++
++    def test_target_mask_or_argument_change_inside_bracket_discards(self):
++        for offset, replacement in [(0x844, 0), (0x64, 0x3F800000)]:
++            with self.subTest(offset=offset):
++                self.setUp()
++                address = self.provider + offset if offset == 0x844 else self.authority + offset
++                count = 0
++
++                def change(_operation, current):
++                    nonlocal count
++                    if current == address:
++                        count += 1
++                        if count == 2:
++                            self.memory.values["read32", address] = replacement
++
++                self.memory.hook = change
++                with self.assertRaises(IncoherentRead):
++                    self.reader().read()
++
++    def test_provider_may_move_between_samples_but_not_inside_one(self):
++        reader = self.reader()
++        first = reader.read()
++        self.memory.put(0x60060000 + 0x844, [4])
++        self.memory.put(0x60060000 + 0x850, [0])
++        self.locations[0x2088] = 0x60060000
++        second = reader.read()
++        self.assertEqual(first["logical"], second["logical"])
++        self.assertNotEqual(first["addresses"]["provider"], second["addresses"]["provider"])
++
++        original_guard = self.guard
++
++        def move():
++            result = original_guard()
++            if self.guard_calls % 2 == 0:
++                self.locations[0x2088] = self.provider
++            return result
++
++        reader.guard = move
++        with self.assertRaises(IncoherentRead):
++            reader.read()
++
++    def test_missing_or_foreign_provider_and_changed_registry_refuse(self):
++        for address, operation, replacement in [
++                (self.registry + 0x10, "read32", 0x12345678),
++                (self.registry + 0x14, "read32", 0xFFFFFFFF),
++                (self.sensor + 0x2C, "read16", 344),
++                (self.sensor + 0x24, "read32", 0x900),
++                (self.registry_location, "read32", 0x60009000)]:
++            with self.subTest(address=hex(address)):
++                self.setUp()
++                self.memory.values[operation, address] = replacement
++                with self.assertRaises(RuntimeError):
++                    self.reader().read()
++
++    def test_direct_index_bound_and_argument_identity_refuse(self):
++        for address, replacement in [
++                (self.definition + 0x2C, 128),
++                (self.definition + 0x2C, 0xFFFFFFFF),
++                (self.authority, 2),
++                (self.authority + 0x5C, 5),
++                (self.authority + 0x60, 0xDEADBEEF),
++                (self.authority + 0x64, 0x7FC00000),
++                (self.authority + 0x68, 1)]:
++            with self.subTest(address=hex(address), replacement=replacement):
++                self.setUp()
++                self.memory.values["read32", address] = replacement
++                with self.assertRaises(RuntimeError):
++                    self.reader().read()
++
++    def test_disabled_wrong_owner_and_new_generation_refuse(self):
++        self.memory.values["read8", self.authority + 6] = 0
++        with self.assertRaises(RuntimeError):
++            self.reader().read()
++        self.setUp()
++        original_guard = self.guard
++
++        def wrong_owner():
++            value = original_guard()
++            if self.guard_calls == 2:
++                value["owner"] += 1
++            return value
++
++        reader = self.reader()
++        reader.guard = wrong_owner
++        with self.assertRaises(RuntimeError):
++            reader.read()
++
++    def test_saved_logical_binding_cannot_follow_a_replaced_provider(self):
++        reader = self.reader()
++        expected = reader.read()["logical"]
++        self.memory.values["read32", self.registry + 0x14] = 0x2089
++        self.locations[0x2089] = self.provider
++        with self.assertRaises(RuntimeError):
++            self.reader(expected).read()
++
++    def test_scalar_read_is_surrounded_by_matching_incoming_brackets(self):
++        from types import SimpleNamespace
++        import time
++        reader = self.reader()
++        self.memory.values["read32", self.authority + 0x64] = 0x3F800000
++        sample = sample_with_dispatch(SimpleNamespace(read=lambda: {
++            "value": 0.0, "read_end_unix": time.time()}), reader)
++        self.assertEqual(sample["value"], 0.0)
++        self.assertEqual(sample["incoming"]["value"]["vector_words"][0], 0x3F800000)
++        self.assertTrue(sample["incoming"]["value"]["dispatch_gate"])
++
++        def changing_scalar():
++            self.memory.values["read32", self.authority + 0x64] = 0
++            return {"value": 0.0}
++
++        with self.assertRaises(IncoherentRead) as caught:
++            sample_with_dispatch(SimpleNamespace(read=changing_scalar), reader)
++        self.assertIn("before", caught.exception.dispatch_brackets)
++        self.assertIn("after", caught.exception.dispatch_brackets)
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- /dev/null
++++ test_call_scalar002.py
+@@ -0,0 +1,51 @@
++"""Exercise the actual successor CLI with the retained opaque-output harness."""
++import copy
++import time
++from unittest.mock import patch
++
++import call_scalar002 as caller
++import test_call_scalar001 as legacy
++
++
++class Pipeline(legacy.Pipeline):
++    def append(self, path, row):
++        if path == self.samples and row.get("status") == "sample":
++            row = copy.deepcopy(row)
++            gate = self.mode != "false_gate"
++            if self.mode == "gate_lost_after_control" and len(self.seen) >= 2:
++                gate = False
++            word = 0x3F800000 if self.value else 0
++            if self.mode == "wrong_incoming_baseline":
++                word = 0x3F800000
++            end = time.time() - (1 if self.mode == "stale_dispatch" else 0)
++            row["incoming"] = dict(read_end_unix=end,
++                                   value=dict(dispatch_gate=gate, vector_words=[word, 0, 0, 0]))
++        return super().append(path, row)
++
++
++class CallerTests(legacy.CallerTests):
++    def run_main(self, mode):
++        with patch.object(legacy, "caller", caller), patch.object(legacy, "Pipeline", Pipeline):
++            return super().run_main(mode)
++
++    def test_false_gate_wrong_buffer_or_stale_dispatch_refuses_before_capture(self):
++        for mode in ("false_gate", "wrong_incoming_baseline", "stale_dispatch"):
++            with self.subTest(mode=mode):
++                code, result, seen = self.run_main(mode)
++                self.assertEqual(code, 1)
++                self.assertEqual(seen, [])
++                self.assertFalse(result["treatment_whole_write"])
++                self.assertFalse(result["restoration_attempted"])
++                self.assertTrue(result["sampler_closed"])
++
++    def test_gate_lost_after_control_does_not_send_one(self):
++        code, result, seen = self.run_main("gate_lost_after_control")
++        self.assertEqual(code, 1)
++        self.assertEqual([row["label"] for row in result["actual_writes"]], ["control"])
++        self.assertEqual(len(seen), 2)
++        self.assertFalse(result["treatment_whole_write"])
++
++
++if __name__ == "__main__":
++    import unittest
++    unittest.main()

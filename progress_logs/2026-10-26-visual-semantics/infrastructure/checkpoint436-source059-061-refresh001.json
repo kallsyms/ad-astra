@@ -1,0 +1,55 @@
+{
+  "root_review": 436,
+  "source_only": [
+    "activity-phase-incident059",
+    "passenger-generation061"
+  ],
+  "metadata_only": [
+    "Personality/FeatureColor/FeatureIndex415\u2013419",
+    "passenger-reference422/423",
+    "presentation-action1316",
+    "actor-action072"
+  ],
+  "cases": 3235,
+  "source_declarations": 8599,
+  "stable_case_ids": true,
+  "status_changes": [
+    {
+      "case_id": "equipment::sym_3b4b3201e0115b89878b33d1",
+      "before": "not-run",
+      "after": "verified-observational"
+    }
+  ],
+  "classification_changes": [
+    {
+      "case_id": "environment::ENV.FIELD.ActivityPhaseIncident.ActivityIndex",
+      "before": "lane",
+      "after": "supporting-incident-context-and-filter-identity"
+    },
+    {
+      "case_id": "environment::ENV.FIELD.ActivityPhaseIncident.PhaseHash",
+      "before": "lane",
+      "after": "supporting-incident-context-and-filter-identity"
+    },
+    {
+      "case_id": "actors::go.bap.ActorPassengerState.Generation",
+      "before": "lane",
+      "after": "supporting-passenger-cohort-rearm"
+    }
+  ],
+  "counts": {
+    "verified-observational": 446,
+    "verified-causal": 271,
+    "not-run": 2500,
+    "inconclusive": 18
+  },
+  "input_hashes_verified": 61,
+  "overlays_preserved": 20,
+  "eligible_pending_rows": 123,
+  "limits": [
+    "OnlyCombatBindings1337 gains bounded observational result; no policy causality or missioncompletion.",
+    "Three source-only classifications retain nativeN/history.",
+    "Nativeplacement064 remains visualopen; no statuspromotion.",
+    "Opaque/disabled identity fields and stat11 missing visible recipient retain pending status; closeddefault routes are documented separately."
+  ]
+}

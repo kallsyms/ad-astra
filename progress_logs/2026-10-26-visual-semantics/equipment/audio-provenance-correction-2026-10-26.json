@@ -1,0 +1,26 @@
+{
+  "date": "2026-10-26",
+  "kind": "dated_provenance_addendum",
+  "original_diagnostic_receipt": "trial-003-null-audio-diagnostic.json",
+  "original_diagnostic_receipt_sha256": "80b0a9a95182f2b79523cc36c763d2d518a4980513496d42aac06b2dc43381ef",
+  "requested_text": "Audio.Renderer: Null (unquoted)",
+  "python_yaml_value": null,
+  "valid_enum_representation": "Audio.Renderer: \"Null\" (quoted string)",
+  "effective_audio_backend": "Cubeb",
+  "independent_review": "infrastructure read-only exact custom source/config audit: Utilities/Config.cpp YAML string conversion rejects null and system_config.h default remainsCubeb; custom_configs empty; activePID41157 logs cellAudio initializing BackendCubeb",
+  "affected_lifetimes": [
+    18796,
+    27185,
+    41157
+  ],
+  "correction": "Earlier AudioNull/disabled-audio assistance labels were incorrect. Only a requested config diagnostic and client restart occurred; effectiveCubeb remained fixed through each A/B comparison. No audio/recovery-cause claim is supported.",
+  "semantic_effect": "Owned controller actions, screenshots, exact item/talent mutations, independent native publications and restoration evidence remain valid; none qualified audible behavior.",
+  "original_result_sha256": {
+    "eq-equip-primary-001-result.json": "2f335ed02e4c28f69f0410713a12e2fda9fd00463530908b3bb5a8d792d6d9f8",
+    "eq-lock-001-result.json": "1480c76b7613187bd4e30a4219dc067100fc443f5b901c087021bed4a9ca8a3b",
+    "eq-baselevel-001-result.json": "3339b28a5af87c3ce7989d625119d27847832e1a50d57f28b9007ef69965da5a",
+    "eq-quality-001-result.json": "f9fce7b330ac39b9b25680f25e8719815a6cdeada287795ce601faf862f14dfd",
+    "eq-required-001-result.json": "96f24382a35a1eb8e0f6e8eb9f1aa4cd86cc96d9da1416b533bd14e7c3006c10"
+  },
+  "next_stopped_boundary": "Keep the qualified current effectiveCubeb configuration stable. Only if a later technical reason requiresNull, quote it as a YAML string at an owned stopped boundary and verify selected BackendNull before claiming assistance. Restore originalCubeb config on final teardown."
+}

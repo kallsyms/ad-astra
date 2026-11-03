@@ -1,0 +1,54 @@
+diff --git a/progress_logs/2026-10-26-visual-semantics/presentation/P12-health-dual1062.py b/progress_logs/2026-10-26-visual-semantics/presentation/P12-health-recovery1213.py
+index 7bfb5a88..b64f1757 100644
+--- a/progress_logs/2026-10-26-visual-semantics/presentation/P12-health-dual1062.py
++++ b/progress_logs/2026-10-26-visual-semantics/presentation/P12-health-recovery1213.py
+@@ -23,6 +23,10 @@ OFFSETS = (0x20, 0x24, 0x98, 0x9C)
+ ABSENT = 0xFFFFFFFF
+ HEALTH_BASELINE_SCALE = 100.0
+ HEALTH_BASELINE_FRACTION = 0.75
++# Conservative observation gates, not a claimed native regeneration rate.
++PREPARATION_MAX_SECONDS = 0.25
++PREPARATION_MAX_RECOVERY = 0.05
++FRACTION_TOLERANCE = 0.00002
+ BASELINES = ((65.0, 65.0, 85.0, 85.0), (82.5, 82.5, 85.0, 85.0))
+ PREVIOUS_PHASES = {
+     "health-A-prepare": ("inspect", "restore"),
+@@ -403,14 +407,35 @@ def run(client, args, module, result):
+     result["write_attempted"] = True
+     client.write_many(writes)
+     result["write_finished_unix"] = time.time()
++    write_finished_monotonic = time.monotonic()
+     after = observe(client, args, module)
+     result["after"] = after
+     if after["limits"] != target["limits"]:
+         raise ValueError("native target did not retain exact limit values")
+     if args.phase == "health-A-prepare":
+-        if (after["scalars"] != target["scalars"]
+-                or after["recovery_fractions"] != target["recovery_fractions"]):
+-            raise ValueError("prepared partial-health source was not retained")
++        elapsed = time.monotonic() - write_finished_monotonic
++        requested = target["scalars"][1]
++        measured = after["scalars"][1]
++        recovery = after["recovery_fractions"][1]
++        result["preparation_recovery_observation"] = {
++            "requested_health_fraction": requested,
++            "measured_health_fraction": measured,
++            "measured_recovery_fraction": recovery,
++            "seconds_since_write_return": elapsed,
++            "maximum_seconds": PREPARATION_MAX_SECONDS,
++            "maximum_fraction_increase": PREPARATION_MAX_RECOVERY,
++            "scope": "Fresh sampled recovery within conservative gates; no continuous bound or unchanged requested fraction.",
++        }
++        lower = requested - FRACTION_TOLERANCE
++        upper = requested + PREPARATION_MAX_RECOVERY + FRACTION_TOLERANCE
++        if (not 0 <= elapsed <= PREPARATION_MAX_SECONDS
++                or not lower <= measured <= upper
++                or abs(measured - recovery) > FRACTION_TOLERANCE
++                or after["scalars"][0] != target["scalars"][0]
++                or after["recovery_fractions"][0] != target["recovery_fractions"][0]
++                or after["scalars"][2:] != target["scalars"][2:]
++                or after["recovery_fractions"][2:] != target["recovery_fractions"][2:]):
++            raise ValueError("prepared source exceeds bounded coherent recovery observation")
+         # The prepared source deliberately precedes the ordinary notifier.
+         # This is not a visible/coherent HUD result and cannot authorize B.
+         result.pop("endpoint_after", None)

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "lane": "equipment",
+  "host_lease": "../infrastructure/equipment-lease.json",
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "fixture": "tower-solo-gold; exact account/character and materialized DB state must be read after login",
+  "assist": "No combat, vitality, super, teleport or idle assistance for initial menu/equip cases",
+  "controller_owner": "equipment lane only",
+  "current_run": "not_started; infrastructure final readiness pending",
+  "cases": [
+    {
+      "id": "eq-baseline-001",
+      "hypothesis": "The supplied seed admits its actual owned Titan and presents its materialized inventory",
+      "method": "Inspect custom RPCS3 discover/status/network/config hashes, start owned server and client, complete deterministic title/character/orbit flow, capture inventory and item details",
+      "readbacks": ["source and executable hashes", "actual native NPUB31202+1.24 and LLVM PPU/SPU", "account/character/item/reference/talent rows", "native generated character-selection traffic and p4/page0 inventory resources"],
+      "acceptance_limit": "Admission and baseline are prerequisites, not a one-variable proof for all fields"
+    },
+    {
+      "id": "eq-equip-primary-001",
+      "hypothesis": "A real native equip request moves the selected carried primary into the active slot and replaces the previous equipped identity coherently",
+      "baseline_candidates": {
+        "equipped": {"runtime_key_hex": "60000019d4484597", "raw_kind": "8e17", "definition": "Marshal-A"},
+        "carried": {"runtime_key_hex": "60000019d4579372", "raw_kind": "8e0e", "definition": "Khvostov 7G-02"}
+      },
+      "method": "Revalidate exact owned keys and current containers; use native item menu Cross to equip carried primary; observe request0193, committed inventory, selected slot6 and world slot6, then close/reopen menu and inspect active weapon",
+      "negative": "Keep all sibling equipment fixed and confirm the previously equipped primary becomes carried without losing membership; perform the reverse equip as A/B/A restoration",
+      "required_visible": ["before item menu showing actual baseline equipped marker", "after item menu showing changed equipped marker", "active in-world weapon after ordinary native action where available", "restored baseline"],
+      "required_state": ["before/after DB item+reference+talent snapshots", "exact generated0193 request key", "selected equipped key slot6", "world-facing key/kind record slot6 and corresponding current weapon vector"],
+      "field_limit": "This qualifies equipment membership/selection and coherent aliases. Different item models/stats/element after a whole-item equip are not an isolated proof of each definition field."
+    },
+    {
+      "id": "eq-lock-reference-001",
+      "hypothesis": "Changing the owned lock flag changes native reference Meta2 bit0 and the client's lock/dismantle affordance",
+      "method": "Use supported public SetLockState if a scoped trial API principal is available, or the coordinated isolated typed APIMutation callback; exact owned item and expected baseline guards required",
+      "negative": "At fixed item identity/kind/talents compare unlocked, locked and unlocked again; inspect unchanged runtime MetadataState separately",
+      "required_visible": ["same item details unlocked", "same item details locked and native dismantle affordance", "restored unlocked"],
+      "required_state": ["items.locked0/1/0", "reference Meta2 bit0 only change", "API or isolated callback receipt and current-state push", "unchanged runtime item Metadata/MetadataState"],
+      "field_limit": "No arbitrary runtime metadata substitution; a persisted lock change without native UI evidence stays unverified. Actual destructive dismantling uses a separate disposable fixture."
+    }
+  ],
+  "evidence_policy": "Original screenshots/traces/DB snapshots stay on owned host and NAS relay. Small nonsecret review receipts and per-case symbol results remain tracked. No credentials or game/license material is copied."
+}

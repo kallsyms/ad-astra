@@ -1,0 +1,165 @@
+{
+  "id": "private-spawn019-respawn-context-003-independent-review081",
+  "created_unix": 1793557791.286923,
+  "verdict": "PASS exact private003 compatibility bridge; no concrete source/readiness blocker or new runtime gate",
+  "prior_independent002_review": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/spawn-slice019-independent-review072.json",
+    "bytes": 10547,
+    "sha256": "b0a074901b07a5cce9986486b7e03df96782ceb411d2f9f34f85ca3553cd2fe0"
+  },
+  "source_receipt": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/fixture019/source-receipt003.json",
+    "bytes": 518,
+    "sha256": "6fc0b92968e36641f1b1511cf0d4c729f8454d0535b4707a54a17fb40ceff1ff"
+  },
+  "tiny_delta": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/fixture019/bridge003.diff",
+    "bytes": 581,
+    "sha256": "a4b5b4ca8a16062153b8ebfd023a8c092ffdcef2caab1ee503983caf6bdf71e5"
+  },
+  "selected_local_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/fixture019/mission_stats.go.txt",
+      "bytes": 10390,
+      "sha256": "678a97fd309547cb6cc11e61d5f7c743e4fd799d915abaf2909c26e295dcc3ab"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/fixture019/spawn_slice019_respawn_test.go.txt",
+      "bytes": 3591,
+      "sha256": "1be83a9811d0920aa17283cb5368533e6b1f425e31c1635bf84d36e4811e908b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/fixture019/regression002-before-queued.log",
+      "bytes": 3048,
+      "sha256": "72ffe39a3ba33fe067ce37b65737c8027f5821357284b009a3f8208c82b97bf9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/fixture019/regression003-after.log",
+      "bytes": 2914,
+      "sha256": "e04bb915c2a3ff64178a92049ceaaa5b820daab1c89db4de8d6bdf17d7a612cd"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/fixture019/validation019.json",
+      "bytes": 168499,
+      "sha256": "0a0c3b9081adde05e1f1dc7927afe5e1655e0676e594d87d3bc04066122e6f7a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/fixture019/validation003.json",
+      "bytes": 1496,
+      "sha256": "f17435b2401473687962b52ae52c1a53759fdea17d47a16809c6b8bd70f82ceb"
+    }
+  ],
+  "independent_manifest_and_physical_checks": {
+    "base_manifest_sha256": "fba91828c11b84542ab881329505057bb330aeb7766beb345512d72290d943e3",
+    "current_manifest_sha256": "b87554272a489b77fa3ccbdd465cba542681384dd5babcf64abf1d76a2c004fc",
+    "base_files": 9175,
+    "current_files": 9176,
+    "exact_delta": [
+      "v2/internal/bap/mission_stats.go",
+      "v2/internal/bap/spawn_slice019_respawn_test.go"
+    ],
+    "focused": {
+      "top": 29,
+      "all": 79,
+      "failures": 0
+    },
+    "selected_physical_pins": [
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/environment/spawn-slice019/source/v2/internal/bap/mission_stats.go",
+        "bytes": 10390,
+        "sha256": "678a97fd309547cb6cc11e61d5f7c743e4fd799d915abaf2909c26e295dcc3ab"
+      },
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/environment/spawn-slice019/source/v2/internal/bap/spawn_slice019_respawn_test.go",
+        "bytes": 3591,
+        "sha256": "1be83a9811d0920aa17283cb5368533e6b1f425e31c1635bf84d36e4811e908b"
+      },
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/environment/spawn-slice019/bin/d1-v2-server-spawn-slice019-003",
+        "bytes": 121828598,
+        "sha256": "611b0ebc667711d734f094c1e35f7052d0167f831c3226867a35628131b7d84a"
+      }
+    ]
+  },
+  "scope_review": [
+    "The only behavior change is the existing respawn event.Data scene/epoch population condition gaining (spawn019Enabled() && a.kind == cayde-stash). spawn019Enabled is the existing exact D1_SPAWN_SLICE019=1 private opt-in; normal non-private/non-Cayde paths and existing checkpoint-policy branch are unchanged.",
+    "The branch runs only after actual incident classification and owned mission combat admission, at player.respawned event creation. It copies scene and sceneEpoch from the current game snapshot; it does not invent a client epoch, new target, completion/death, checkpoint or respawn permission. Existing downstream lifecycle/dispatch paths remain untouched.",
+    "The legacy private Cayde base has no checkpoint policy although its existing JS respawn handler dereferences event.data.scene. Current production already supplies this context with checkpoint policy. This is a private fixture compatibility bridge, not a production lifecycle-policy correction.",
+    "The selected two-path manifest diff is exactly mission_stats.go and the new package-local regression test. All9174 other manifest entries, including JS and original snapshot/fixture paths, are equal to accepted002. The reviewer did not rescan or rehash the entire1.18GB source tree.",
+    "The test reuses normal earned Cayde admission/current/readiness. Both exact actual A2 C12 schema bodies are hash-checked and delivered through the existing selected-account/mission handler; it does not bypass with a direct fabricated player.respawned event.",
+    "The regression verifies death count5->6 once with kills7/phaseclimb/scene/epoch held, interruptedfalse, committed journal identity, increased respawn revision and identical core/activity/open lifetime. Replaying each original incident does not increment revision. This is offline handler behavior, not a new native respawn observation."
+  ],
+  "actual_C12_provenance": {
+    "source": {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/actual019-A2/selected-c12.json",
+      "bytes": 2175,
+      "sha256": "45e0ad9fc1f61434ee093912df90e608d97c0c9c9328ccdde01d796e7f54e725"
+    },
+    "exact_test_literals_match_selected_actual_schemas": [
+      {
+        "name": "death",
+        "frame": 1006,
+        "schema_bytes": 188,
+        "sha256": "b27fc6de92310568710df05399ba23b1e94f76ec1c19bbc56933b85e7b995c85"
+      },
+      {
+        "name": "respawn",
+        "frame": 1077,
+        "schema_bytes": 83,
+        "sha256": "ad03957044f636acfdb70ffde802883c2e87fe028de83e6c33baacdde4af427c"
+      }
+    ],
+    "private_envelope": "Original selected-account private headers are not copied; ordinary owned request wrapping supplies the current fixture service token."
+  },
+  "failure_and_success": {
+    "before": "Accepted002 branch reproduces exact TypeError Cannot read property scene of undefined at <eval>:621:19 on captured respawn. Preserved before log includes that exact failed test, not an unrelated setup failure.",
+    "after": "Same captured incident regression passes after the single condition change; no JS/snapshot migration."
+  },
+  "validation": {
+    "source_digest": "a9fe473ab535543b7593c3aff7460c70d0134850933c91981d05afae464722bf",
+    "checks": [
+      {
+        "check": "format",
+        "returncode": 0,
+        "seconds": 0.5702033042907715,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "check": "focused",
+        "returncode": 0,
+        "seconds": 11.918824911117554,
+        "log_sha256": "1f2e9013fbac511c8a3efb18d7043618502c6288e79f8b12569f237fcbe3f250"
+      },
+      {
+        "check": "staticcheck",
+        "returncode": 0,
+        "seconds": 18.558342695236206,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "check": "build",
+        "returncode": 0,
+        "seconds": 2.3287808895111084,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "focused_top": 29,
+    "focused_including_subtests": 79,
+    "focused_failures": 0,
+    "format_empty": true,
+    "staticcheck_version": "0.8.1",
+    "staticcheck_scope": "./v2/internal/bap",
+    "binary": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/environment/spawn-slice019/bin/d1-v2-server-spawn-slice019-003",
+      "bytes": 121828598,
+      "sha256": "611b0ebc667711d734f094c1e35f7052d0167f831c3226867a35628131b7d84a"
+    },
+    "source_unchanged": true,
+    "reviewer_extra_Go_or_GPU_runs": false
+  },
+  "limits": [
+    "No broad base audit, production patch, altered JS/snapshot, enum/visual grade or fresh native lifecycle acceptance.",
+    "Accepted002 atomic staging/expiry/queued-writer constraints and retained019 runtime plan remain; this condition does not loosen them.",
+    "No actor source, ownership, GPU/controller/attach or runtime action by reviewer. Actual A3 staging/launch and final native result remain with its sole owner under root authorization."
+  ]
+}

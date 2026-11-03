@@ -1,0 +1,22 @@
+--- progress_logs/2026-10-26-visual-semantics/presentation/P12-health-scaled930-before936.py.txt
++++ progress_logs/2026-10-26-visual-semantics/presentation/P12-health-scaled930.py
+@@ -291,6 +291,19 @@
+         allowed_limits = [target_for(original, phase)["limits"] for phase in ("restore", "health-A-prepare", "health-B")]
+         if before["limits"] not in allowed_limits:
+             raise ValueError("foreign limit intervention prevents restoration")
++    if args.phase in ("health-B", "health-A2"):
++        # A prior A receipt cannot authorize treatment after natural recovery.
++        # Both the fresh cache bracket and final source must expose health.
++        cache = sample["cache_values"]
++        if (not 0 < cache[0] < cache[1] or abs(cache[2]) > 0.002
++                or not 0 < before["scalars"][1] < 1
++                or abs(before["limits"][1] * before["scalars"][0]) > 0.002):
++            raise ValueError("fresh prewrite partial health requires zero shield")
++        result["prewrite_health_sensitivity"] = {
++            "cache_values": cache,
++            "final_source_fractions": before["scalars"][:2],
++            "qualified_unix": time.time(),
++        }
+     target = target_for(original, args.phase, before)
+     result["expected"] = target
+     component = before["component"]

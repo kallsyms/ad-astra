@@ -1,0 +1,605 @@
+{
+  "case_id": "ENV.FIELD.SensorParameter.Boolean",
+  "source_id": "sym_660278b657ca2abdd20c9099",
+  "status": "paired-causal-proposal-awaiting-root-review",
+  "scope": "Exact F16 inline taggedBoolean6fe14f01 is a conditional body-recreation gate for a later changed-index notification; false remainsDown and true recreates an owned body withoutSquare.",
+  "declaring_path": "ActivityLifetimeState.Parameters[] \u2192 ActivityLifetimeParameter.Value \u2192 SensorParameter.Boolean; native808008a3+10\u21928080533d\u21928080522b(50\u00d724B80800d17)\u2192type41 selector80800004 Boolean.",
+  "source": "source027.json +boot-equality027.json; callback and guarded consumer reuse049/phase-index-spawn001. Index notification precedes parameter-map rebuild, so stagealive/readback and laterindex are independent writes.",
+  "controlled_setup": {
+    "host": "a3950x",
+    "namespace": 252,
+    "rpcn_row": 1,
+    "character": "2000000011f35ec8",
+    "level_light": "40/284",
+    "preparedDB_sha256": "f703fa7ea09114eeb694d665133d174ed87ba160a65781d8196cce1eea493375",
+    "same_immutable026_binary_sha256": "aeef9ea8c48413211eedf3ad7538b2dbdbae3d2d5cc5ab97a495acffbd815ca3",
+    "source_digest": "a4dacb0f8328219b87cf0f5ea403164393c2b0a87bf3641f3d865c86cea926c3",
+    "PPU_SPU": "LLVM",
+    "tuple_held": "Phase3, PhaseHash904f3e56, MapBubble2, SpawnOverrideSlice-1, SpawnGroupName811c9dc5, allotherauthoritysiblings; later index0\u21921 same in bothlegs",
+    "parameter_stages": "Both one-entry key6fe14f01/type80800004/count1; onlyBooleanfalse/true differs. Native final effective map read beforedeath and immediately beforeindex."
+  },
+  "pair_controls": {
+    "case_id": "ENV.FIELD.SensorParameter.Boolean",
+    "source_id": "sym_660278b657ca2abdd20c9099",
+    "map_other_words_sha256_equal": true,
+    "map_other_words_sha256": "fdd6149fd0f9a13a825d3fb0cc237187697903c278fd02e9c9a0785001486dea",
+    "original_records": {
+      "stage": {
+        "bits": 407,
+        "differing_bit_offsets": [
+          177
+        ],
+        "A_frame": 256,
+        "B_frame": 281,
+        "authority_difference": "Only tagged Boolean80800004 payload0\u21921; full decoded authorities retained perleg."
+      },
+      "index": {
+        "bits": 407,
+        "differing_bit_offsets": [
+          177
+        ],
+        "A_frame": 271,
+        "B_frame": 295,
+        "authority_difference": "Only tagged Boolean80800004 payload0\u21921; full decoded authorities retained perleg."
+      }
+    }
+  },
+  "legs": [
+    {
+      "leg": "A",
+      "boolean": false,
+      "process": [
+        57,
+        510700021
+      ],
+      "activity": "crotas-end-a507221f3906619955e6ca0a4ce707cf",
+      "Current": 16,
+      "sceneEpoch": 1,
+      "observationEpoch": 0,
+      "phase": "hellmouth-descent",
+      "stage_write": {
+        "action": "parameters",
+        "frame_order": 256,
+        "frame_ts": 1793574249.7005322,
+        "sequence": 787,
+        "write_started_ms": 1793574249698,
+        "write_finished_ms": 1793574249700,
+        "authority_difference": [
+          [
+            {
+              "offset": "10",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": []
+                }
+              ]
+            },
+            {
+              "offset": "10",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 1
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": [
+                    [
+                      {
+                        "offset": "18",
+                        "present": true,
+                        "value": [
+                          {
+                            "offset": "0",
+                            "present": true,
+                            "value": 1877036801
+                          },
+                          {
+                            "offset": "4",
+                            "present": true,
+                            "value": {
+                              "selector_present": true,
+                              "handle": "80800004",
+                              "fields": [
+                                {
+                                  "offset": "0",
+                                  "present": true,
+                                  "value": 0
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        ],
+        "actual_reset": true,
+        "receipt_reencode_reset": false,
+        "authority_equal": true
+      },
+      "index_write": {
+        "action": "publish",
+        "frame_order": 271,
+        "frame_ts": 1793574257.449188,
+        "sequence": 865,
+        "write_started_ms": 1793574257447,
+        "write_finished_ms": 1793574257449,
+        "authority_difference": [
+          [
+            {
+              "offset": "4",
+              "present": true,
+              "value": 2147483648
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 2147483649
+            }
+          ]
+        ],
+        "actual_reset": true,
+        "receipt_reencode_reset": false,
+        "authority_equal": true
+      },
+      "real_death_C12": {
+        "frame": 260,
+        "unix": 1793574252.4983418,
+        "events": [
+          606,
+          534,
+          1662,
+          2835,
+          2184
+        ]
+      },
+      "pre_index": {
+        "completed_unix": 1793574256.7797117,
+        "native_index": 0,
+        "avatar": "ffffffff",
+        "typed_effective_Boolean": false,
+        "blocking_predicate": false,
+        "F16_parameter": {
+          "index": 0,
+          "key": "6fe14f01",
+          "type": "80800004",
+          "words": [
+            1877036801,
+            2155872260,
+            0,
+            0,
+            0,
+            0
+          ],
+          "boolean": false
+        }
+      },
+      "first_post": {
+        "completed_unix": 1793574258.064176,
+        "index": 1,
+        "avatar": "ffffffff",
+        "seconds_after_original_index": 0.6149880886077881
+      },
+      "all_five_post_indices": 1,
+      "post_avatar_result": "no-avatar through measuredwindow",
+      "fresh_body_after_measured": {
+        "reader_returncode": 1,
+        "owner": null,
+        "camera": null
+      },
+      "ordinary_Square_after_measurement": [
+        1793574277.1235316
+      ],
+      "mission_player_respawned_events": 1,
+      "deaths": 1,
+      "kills": 0,
+      "frame_handler_errors": [],
+      "same_admission_connection_epochs_held": true,
+      "clip": {
+        "duration": 45.0,
+        "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/phase-index021/runtime-BooleanA027/evidence/client/boolean-index027.mkv",
+        "sha256": "40fb561eda500c9fb79b8b1c3d5f8e8cab189923141497efa84f3abe53ddf54e",
+        "Popen_unix": 1793574251.4422355
+      }
+    },
+    {
+      "leg": "B",
+      "boolean": true,
+      "process": [
+        57,
+        510744053
+      ],
+      "activity": "crotas-end-136cab8a67aac1c26bbfde9ea208ab38",
+      "Current": 16,
+      "sceneEpoch": 1,
+      "observationEpoch": 0,
+      "phase": "hellmouth-descent",
+      "stage_write": {
+        "action": "parameters",
+        "frame_order": 281,
+        "frame_ts": 1793574696.9667828,
+        "sequence": 1047,
+        "write_started_ms": 1793574696965,
+        "write_finished_ms": 1793574696966,
+        "authority_difference": [
+          [
+            {
+              "offset": "10",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": []
+                }
+              ]
+            },
+            {
+              "offset": "10",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 1
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": [
+                    [
+                      {
+                        "offset": "18",
+                        "present": true,
+                        "value": [
+                          {
+                            "offset": "0",
+                            "present": true,
+                            "value": 1877036801
+                          },
+                          {
+                            "offset": "4",
+                            "present": true,
+                            "value": {
+                              "selector_present": true,
+                              "handle": "80800004",
+                              "fields": [
+                                {
+                                  "offset": "0",
+                                  "present": true,
+                                  "value": 1
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        ],
+        "actual_reset": true,
+        "receipt_reencode_reset": false,
+        "authority_equal": true
+      },
+      "index_write": {
+        "action": "publish",
+        "frame_order": 295,
+        "frame_ts": 1793574704.4675488,
+        "sequence": 1122,
+        "write_started_ms": 1793574704465,
+        "write_finished_ms": 1793574704467,
+        "authority_difference": [
+          [
+            {
+              "offset": "4",
+              "present": true,
+              "value": 2147483648
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 2147483649
+            }
+          ]
+        ],
+        "actual_reset": true,
+        "receipt_reencode_reset": false,
+        "authority_equal": true
+      },
+      "real_death_C12": {
+        "frame": 286,
+        "unix": 1793574700.0843692,
+        "events": [
+          606,
+          534,
+          1662,
+          2835,
+          2184
+        ]
+      },
+      "pre_index": {
+        "completed_unix": 1793574703.9808483,
+        "native_index": 0,
+        "avatar": "ffffffff",
+        "typed_effective_Boolean": true,
+        "blocking_predicate": false,
+        "F16_parameter": {
+          "index": 0,
+          "key": "6fe14f01",
+          "type": "80800004",
+          "words": [
+            1877036801,
+            2155872260,
+            16777216,
+            0,
+            0,
+            0
+          ],
+          "boolean": true
+        }
+      },
+      "first_post": {
+        "completed_unix": 1793574705.0930896,
+        "index": 1,
+        "avatar": "55fac72a",
+        "seconds_after_original_index": 0.6255407333374023
+      },
+      "all_five_post_indices": 1,
+      "post_avatar_result": "new owned avatar55fac72a in allfiveposts",
+      "fresh_body_after_measured": {
+        "reader_returncode": 0,
+        "owner": 83591170,
+        "camera": 4
+      },
+      "ordinary_Square_after_measurement": [],
+      "mission_player_respawned_events": 0,
+      "deaths": 1,
+      "kills": 0,
+      "frame_handler_errors": [],
+      "same_admission_connection_epochs_held": true,
+      "clip": {
+        "duration": 45.0,
+        "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/phase-index021/runtime-BooleanB027/evidence/client/boolean-index027.mkv",
+        "sha256": "38da7b6a3844795f86bd8353e507267b8d9200b6e3522565497bdfca6ebb9d56",
+        "Popen_unix": 1793574698.650697
+      }
+    }
+  ],
+  "original_images": [
+    "actualA/original-PTS20027.png",
+    "actualB/original-PTS3027.png",
+    "actualB/original-PTS8027.png",
+    "actualB/original-PTS20027.png"
+  ],
+  "visible_result": "A PTS20 GuardianDown/Respawn; B PTS3 GuardianDown thenPTS8 revived/materializing andPTS20 firstpersonGjall. Only A has ordinarySquare, after the measured window. B has no postdeathcontroller input.",
+  "validation": "caller-preflight027.json actualimage/networknone/noGPU:30request+6thinreader+8full-main controlsPASS. Root finite caller review028 clear; no newGo/serverbuild. Original027 source/reader/callerpins held.",
+  "assistance": "Each leg uses same existing typed-ownedGjall loadout/preparedDB; one guardedreservefill, ordinaryreload, oneR1selfrocket. No vitality/super/teleport/pose/death/sensor/mission-state writes. Initial location is ordinary fresh Crota entrance, no new earnedprogress.",
+  "limits": [
+    "Only exactkey6fe14f01/F16inlineBoolean, concreteCurrent16/no-avatar/0071aba4false and laterlegalindexnotification. No genericBooleanpolarity or otherkey/domain claim.",
+    "Separate declaration/writer from S01 ActivityVariableValue.Boolean; no inheritance into that pending family despite shared80800004 representation/effective map.",
+    "113Parameters/123Key/124Value remain supporting container/identity; no newcase/experiment or separategrade for them.",
+    "Synthetic index0\u21921 with entrance hash/map/spawn held; no authoredAbyss progression, numeric phase-array lookup, rewards or missioncompletion.",
+    "No transient action52/pendingkind3 was sampled. B emits no player.respawned mission event; observed native body recreation is distinct from ordinary manualrespawn telemetry.",
+    "No exact video latency: x11grab framePTS and Popen clocks are different boundaries; exactoriginalS05/native timestamps bound interpretation. Natural scene seeds/lighting are not a renderer contrast.",
+    "Actual original recordreset=true in bothlegs/priorrecords. Receipt re-encoding resetfalse is separately labeled; full decoded authorities and actual sequence/wholewriter clocks match.",
+    "Raw fullsession/auth/hardware/DB/clip remain privateNAS; safe selectedF16/C12schema, hashedhardware identity, compactnativejoins and unmodified originalframes retained."
+  ],
+  "closure": "Both owned natives57 standard-stopped/processes[]/trackednull; all4exactcontainers exited/PID0/OOMfalse; both45srecorders0/noresidentassists;252/row1released.",
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualA/ammo-fill027.jsonl",
+      "bytes": 2714,
+      "sha256": "e6d87d2d079ea8226f7f7d4515c01017cb192e63a1ca3d6f5715cea06902e11c"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualA/ammo-ready027.json",
+      "bytes": 1248,
+      "sha256": "9e9cb6b48de8c70c8d070869881be7762163bf10d9c43aeea41e9c6d0f79e85b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualA/clip-probe027.json",
+      "bytes": 685,
+      "sha256": "f780c426d80dbfdd1f572d3128065f38029ad7ed559d29edb4c059a0fec29138"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualA/closure027.json",
+      "bytes": 761,
+      "sha256": "587087eb9d37abf9437da220cb17cd319ecf463458595caf84dd4f749dd5aff8"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualA/context027.json",
+      "bytes": 315,
+      "sha256": "916dd71034a2bb6ed32e43bc7004a5b2116095aa90c1435036c30b85b8353216"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualA/controller-actions027.json",
+      "bytes": 3418,
+      "sha256": "fb27bbf2c2c63fd3ccada25812d94177f1c09148535e07c26c93b07019541883"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualA/index-request027.json",
+      "bytes": 408,
+      "sha256": "8609431f472c43b3bdaaf3b73319027d3937ffadd467d52e7b320908db7d5089"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualA/index-whole-write027.json",
+      "bytes": 4500,
+      "sha256": "b27b48d1e867cd989ce5a153f13d042356453ee7f57787beb09ee4f6c4ca8b9d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualA/journal027.json",
+      "bytes": 3297,
+      "sha256": "95cd1967a11ac904196d0d4b203fe0374deb9507dba4a641628a2c4559e11b5d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualA/native-join027.json",
+      "bytes": 111104,
+      "sha256": "4b999d129e58ab3a84684811ac9b6bae37fbf1480d21dc9d2935f6dc85d028e6"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualA/original-PTS20027.png",
+      "bytes": 424136,
+      "sha256": "6be2dbe6343fe4bf2d0127bc29d07f08814bc9a89164396e503f5ce005e646d4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualA/paired-wire-map027.json",
+      "bytes": 780,
+      "sha256": "38a618cea8de85b0ce52e48f30168e258fe21e70a9191b7e55766093339bd3d9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualA/parameter-request027.json",
+      "bytes": 506,
+      "sha256": "77538bb6db19d03a0ffde5326001f40ac7871229aa11bf0e058df0aff181ccec"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualA/parameter-whole-write027.json",
+      "bytes": 4383,
+      "sha256": "8a7c01ea866cd87ddeba71129b4852c15fd5ef9eb47dde3e5c283704ae99466d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualA/selected-wire027.json",
+      "bytes": 26178,
+      "sha256": "3a6a4a8113f6ebc41bfbc1db5dd971703d16fdd791413b338888a530618f0935"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualA/server-check027.json",
+      "bytes": 251,
+      "sha256": "5947f68269de75144436d0b6b209682fdd07ded6ac4949440f80821661cd5074"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualA/staging027.json",
+      "bytes": 1203,
+      "sha256": "039d08f58b8ab02d74894fbd1a5d4df605491ff091173c603e9a31c9e0be0580"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualA/window-result027.json",
+      "bytes": 14763,
+      "sha256": "adfddc3ac3c5baa9c4d0b0482b512317c43e4a9aba681a8db2bfdf0997949446"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualB/ammo-fill027.jsonl",
+      "bytes": 2716,
+      "sha256": "f52f8df50edd9e43572afe7b57bb8ea487942e601e6c8c967812deffd037d825"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualB/ammo-ready027.json",
+      "bytes": 1249,
+      "sha256": "52309512f390993b9a8c83077ff8367109466b581e952c8df37c8c600f5f35fd"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualB/clip-probe027.json",
+      "bytes": 685,
+      "sha256": "a6ce6b78bc29bb3e4a74009f78c9d898c94fa92c39d5b9bade590ca377376d85"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualB/closure027.json",
+      "bytes": 698,
+      "sha256": "4d48272969b2a0c637c2391ea68c827ec142541048512450f49a3f52d64ea956"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualB/context027.json",
+      "bytes": 315,
+      "sha256": "6003b393631f5e6e7aea21aeefca1898a423d901c2616565f4889f92aef344bf"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualB/controller-actions027.json",
+      "bytes": 3095,
+      "sha256": "c08aa6eccba97301ea1a02738421e50c8ed4f7d5abef4d93e73577de6bed1dab"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualB/index-request027.json",
+      "bytes": 408,
+      "sha256": "e258732075b744dfb7636a7d432b32bc31f64cd832a917a1963b0aefd4860eb8"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualB/index-whole-write027.json",
+      "bytes": 4499,
+      "sha256": "c4208decf67491b8c08b42e8092f3a77011b9704244de7eec58667f7f599f5a4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualB/journal027.json",
+      "bytes": 2982,
+      "sha256": "001d7bdaf7eb5a6a251167e70a8e24e113c0e8b6aa61987715d2f8a831a5b01d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualB/native-join027.json",
+      "bytes": 110831,
+      "sha256": "1cfd70acdf92c332777ae876142a3b31c038649f8a14274995fb48f27547ec9e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualB/original-PTS20027.png",
+      "bytes": 745166,
+      "sha256": "63215ceca5bfa7bb2a89244ccd7e2bb206ea4eca38e64990076de0a4f3387eb1"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualB/original-PTS3027.png",
+      "bytes": 588961,
+      "sha256": "0680a3a54d3a146d68c0ac45f2d5b195e27efe917dad877d3ad6faefdf4a0504"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualB/original-PTS8027.png",
+      "bytes": 788543,
+      "sha256": "58be88bbad96610a9a245521dddbefef4273f57214cb3013ee60f6fed0d34ac8"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualB/paired-wire-map027.json",
+      "bytes": 780,
+      "sha256": "38a618cea8de85b0ce52e48f30168e258fe21e70a9191b7e55766093339bd3d9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualB/parameter-request027.json",
+      "bytes": 505,
+      "sha256": "1973de3d1a53521e450ac3c87d142fe35c32327cfd9e6f7651e369b50a5bb7b7"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualB/parameter-whole-write027.json",
+      "bytes": 4383,
+      "sha256": "a58458f17aa7f3382ff37d847f040f341a434c9cd75fae34956653b7ad48f310"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualB/selected-wire027.json",
+      "bytes": 25495,
+      "sha256": "345c2dd1e6efc58f5aa092d51cd479d6c461718178dee8173c5b4b7c62342390"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualB/server-check027.json",
+      "bytes": 251,
+      "sha256": "ca9392844676916df06063496b237c804753313e9c84aeacd77c687c31bc82eb"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualB/staging027.json",
+      "bytes": 1202,
+      "sha256": "3e59377fbf11939ab3524f3a8c5a270a0bbf6680af32366fb472d5532b1235c6"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/actualB/window-result027.json",
+      "bytes": 14216,
+      "sha256": "a52221f1542a1066cf6206f4310a98a63b3d4654fd916ffa39e05f8270f1e669"
+    }
+  ]
+}

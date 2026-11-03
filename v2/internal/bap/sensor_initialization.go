@@ -36,8 +36,8 @@ type ObjectInitialState struct {
 
 type TriggerInitialState struct {
 	Enabled bool `json:"enabled"`
-	// Time-like signed field; zero matches the observed enabled triggers.
-	// Its behavior for nonzero values has not been established.
+	// Signed rearm stamp; native evaluates only when its last report clock is lower.
+	// True publications stamp the publication clock; units and stamp-only effects remain unverified.
 	ActivationTick int32 `json:"activation_tick"`
 }
 

@@ -1,0 +1,24 @@
+--- window043.py
++++ window044.py
+@@ -24,10 +24,10 @@
+     common = ["--binding", "/run/evidence/client/taniks-binding.json", "--linked-reader", "/run/observer/read_receiver061.py",
+               "--tools", "/run/observer/reader-tools", "--output", target]
+     if kind == "UI":
+-        command = BASE + ["/run/observer/read_taniks_ui043.py", "--source040", "/run/observer/native-consumer040.json",
++        command = BASE + ["/run/observer/read_taniks_ui044.py", "--source040", "/run/observer/native-consumer040.json",
+                           "--source041", "/run/observer/reader-source041.json", "--hud-reader", "/run/observer/P12-direct-wrapper-read192.py"] + common
+     else:
+-        command = BASE + ["/run/observer/read_controller043.py", "--generation", str(generation), "--revision", str(revision)] + common
++        command = BASE + ["/run/observer/read_controller044.py", "--generation", str(generation), "--revision", str(revision)] + common
+     started = time.time()
+     try:
+         result = subprocess.run(command, capture_output=True, text=True, timeout=12)
+@@ -45,7 +45,7 @@
+ 
+ 
+ def request(action, ui, controller):
+-    argv = ["python3", str(ROOT / "observer/request043.py"), action, "--config", str(ROOT / "caller-config.json"),
++    argv = ["python3", str(ROOT / "observer/request044.py"), action, "--config", str(ROOT / "caller-config.json"),
+             "--binding", str(ROOT / "evidence/client/taniks-binding.json"), "--controller", str(controller)]
+     if ui is not None and ui.exists():
+         argv.extend(["--ui", str(ui)])

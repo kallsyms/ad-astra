@@ -1,0 +1,104 @@
+[
+  {
+    "name": "expected-before",
+    "tree": "source-before071b",
+    "command": [
+      "go",
+      "test",
+      "-p",
+      "2",
+      "./v2/internal/bap",
+      "-run",
+      "^TestMissionGroupLocalBoundBareGuestRetainsPrimaryBeforeAuxiliary$",
+      "-count=1",
+      "-json"
+    ],
+    "exit": 1,
+    "seconds": 49.00043702125549,
+    "log_sha256": "1bb7b006952a49114d635d88a3add9a39643c2b5da35da7065545498c9d05eb8",
+    "top_level_passes": 0,
+    "test_passes_including_subtests": 0,
+    "failures": [
+      "TestMissionGroupLocalBoundBareGuestRetainsPrimaryBeforeAuxiliary",
+      "package"
+    ]
+  },
+  {
+    "name": "focused",
+    "tree": "source071b",
+    "command": [
+      "go",
+      "test",
+      "-p",
+      "2",
+      "./v2/internal/bap",
+      "-run",
+      "^(TestMissionGroup.*(BareGuest|NativeBareGuest)|TestGeneratedMission|TestSharedTowerReservedFireteamModeZeroAdmission)",
+      "-count=1",
+      "-json"
+    ],
+    "exit": 0,
+    "seconds": 49.79683542251587,
+    "log_sha256": "b021769cb16ca5ac7be608efd5633b8a1b856e6478d24cf49d43f80fdaf87c5e",
+    "top_level_passes": 6,
+    "test_passes_including_subtests": 25,
+    "failures": []
+  },
+  {
+    "name": "race",
+    "tree": "source071b",
+    "command": [
+      "go",
+      "test",
+      "-race",
+      "-p",
+      "2",
+      "./v2/internal/bap",
+      "-run",
+      "^TestMissionGroup(LocalBoundBareGuest|NativeBareGuest)",
+      "-count=1",
+      "-json"
+    ],
+    "exit": 0,
+    "seconds": 96.26057958602905,
+    "log_sha256": "33c466f80bbddbcfc7782013ffc6cf89f360d2846300ab55c07142182225ea8d",
+    "top_level_passes": 3,
+    "test_passes_including_subtests": 11,
+    "failures": []
+  },
+  {
+    "name": "staticcheck",
+    "tree": "source071b",
+    "command": [
+      "go",
+      "run",
+      "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+      "./v2/internal/bap"
+    ],
+    "exit": 0,
+    "seconds": 85.41233253479004,
+    "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60",
+    "top_level_passes": 0,
+    "test_passes_including_subtests": 0,
+    "failures": []
+  },
+  {
+    "name": "build",
+    "tree": "source071b",
+    "command": [
+      "go",
+      "build",
+      "-p",
+      "2",
+      "-o",
+      "/tmp/d1-mission-local-lease071/server071",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit": 0,
+    "seconds": 17.761494874954224,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "top_level_passes": 0,
+    "test_passes_including_subtests": 0,
+    "failures": []
+  }
+]

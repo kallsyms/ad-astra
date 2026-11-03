@@ -1,0 +1,187 @@
+package bap
+
+// Private source-copy control. Never install in production serving source.
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"sync"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+const visualCharacterProgressionDomain = "equipment_character_progression_values"
+
+type visualCharacterProgressionValue struct {
+	ExpectedCurrent *int32 `json:"expected_last_published_current"`
+	NextCurrent     *int32 `json:"next_current"`
+	ExpectedBodySHA string `json:"expected_last_published_body_sha256"`
+}
+
+type visualCharacterProgressionParameters struct {
+	CharacterID             string `json:"character_id"`
+	ExpectedProfileSHA      string `json:"expected_profile_sha256"`
+	ExpectedSourceValuesSHA string `json:"expected_source_values_sha256"`
+}
+
+type visualCharacterProgressionBaseline struct {
+	Session    *Session
+	ProfileSHA string
+	ValuesSHA  string
+	Current    int32
+	Blocked    bool
+}
+
+var (
+	visualCharacterProgressionMu        sync.Mutex
+	visualCharacterProgressionBaselines = map[string]visualCharacterProgressionBaseline{}
+)
+
+func init() {
+	visualSemanticsMainHandlers[visualCharacterProgressionDomain] = visualCharacterProgressionSelector
+}
+
+func visualCharacterProgressionSHA(body []byte) string {
+	sum := sha256.Sum256(body)
+	return hex.EncodeToString(sum[:])
+}
+
+func visualCharacterProgressionAllowed(value int32) bool { return value == 0 || value == 1500 }
+
+func visualCharacterProgressionInputs(request visualSemanticsProbeRequest) (visualCharacterProgressionValue, visualCharacterProgressionParameters, error) {
+	var value visualCharacterProgressionValue
+	var parameters visualCharacterProgressionParameters
+	if request.Domain != visualCharacterProgressionDomain || request.Action != "publish" ||
+		request.Scope != "main" || request.Field != "/Progressions/13/Values/0" ||
+		request.BaselineID == "" || len(request.BaselineID) > 128 ||
+		request.Catalog != "" || request.Registry != 0 || request.Family != 0 || request.SensorName != "" || len(request.SetupState) != 0 {
+		return value, parameters, fmt.Errorf("exact typed current-reputation publish context required")
+	}
+	if err := visualProbeDecode(request.Value, &value); err != nil {
+		return value, parameters, err
+	}
+	if err := visualProbeDecode(request.Parameters, &parameters); err != nil {
+		return value, parameters, err
+	}
+	if value.ExpectedCurrent == nil || value.NextCurrent == nil ||
+		!visualCharacterProgressionAllowed(*value.ExpectedCurrent) || !visualCharacterProgressionAllowed(*value.NextCurrent) ||
+		parameters.CharacterID != "titan-light8" {
+		return value, parameters, fmt.Errorf("only the owned slot 13 current total 0/1500 control is allowed")
+	}
+	for _, encoded := range []string{value.ExpectedBodySHA, parameters.ExpectedProfileSHA, parameters.ExpectedSourceValuesSHA} {
+		digest, err := hex.DecodeString(encoded)
+		if err != nil || len(digest) != 32 {
+			return value, parameters, fmt.Errorf("exact source/profile/last publication hashes required")
+		}
+	}
+	return value, parameters, nil
+}
+
+func visualCharacterProgressionBody(current int32) ([]byte, error) {
+	if !visualCharacterProgressionAllowed(current) {
+		return nil, fmt.Errorf("only current totals 0 and 1500 allowed")
+	}
+	return buildBountyProgressionDelta([]db.RewardProgression{{EntryCount: 37, Slot: 13, Values: [3]int32{current, 0, 0}}}, nil), nil
+}
+
+func visualCharacterProgressionSelector(ctx context.Context, session *Session, request visualSemanticsProbeRequest) (any, error) {
+	visualCharacterProgressionMu.Lock()
+	defer visualCharacterProgressionMu.Unlock()
+	value, parameters, err := visualCharacterProgressionInputs(request)
+	if err != nil {
+		return nil, err
+	}
+	if session.role != "main" || session.server == nil || session.server.Store == nil || request.ExpectedSessionID != session.id {
+		return nil, fmt.Errorf("exact owned main session required")
+	}
+	account, character, err := session.accountProjectionState(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if account.ID != "local-account" || character.ID != parameters.CharacterID || character.RuntimeKeyHex != "200000000ef35ec8" ||
+		character.Class != "titan" || character.Level != 20 || character.Light != 1 {
+		return nil, fmt.Errorf("exact owned Titan fixture required")
+	}
+	store, err := session.server.Store.WithAccount(ctx, account.ID)
+	if err != nil {
+		return nil, err
+	}
+	values, count, err := loadCharacterProgressions(ctx, store, character)
+	if err != nil {
+		return nil, err
+	}
+	if count != 37 || len(values) != 127 || values[13] != [3]int32{} {
+		return nil, fmt.Errorf("exact admitted zero source tuple and 37-entry layout required")
+	}
+	definition, known := investment.ProgressionByHash(529303302)
+	if !known || definition.Slot != 13 || definition.Runtime != 126 || definition.Name != "faction_cryptarch" || !definition.Repeat ||
+		len(definition.Steps) < 3 || definition.Steps[0] != 1500 || definition.Steps[1] != 2500 || definition.Steps[2] != 3000 {
+		return nil, fmt.Errorf("exact embedded Cryptarch progression definition required")
+	}
+	rawValues, err := json.Marshal(values[:count])
+	if err != nil {
+		return nil, err
+	}
+	profileSHA := visualCharacterProgressionSHA([]byte(character.ProgressionJSON))
+	valuesSHA := visualCharacterProgressionSHA(rawValues)
+	if profileSHA != parameters.ExpectedProfileSHA || valuesSHA != parameters.ExpectedSourceValuesSHA {
+		return nil, fmt.Errorf("complete source profile or source progression vector changed")
+	}
+	baseline, known := visualCharacterProgressionBaselines[request.BaselineID]
+	if !known {
+		if *value.ExpectedCurrent != 0 || *value.NextCurrent != 0 {
+			return nil, fmt.Errorf("first control must publish the admitted zero baseline")
+		}
+		baseline = visualCharacterProgressionBaseline{Session: session, ProfileSHA: profileSHA, ValuesSHA: valuesSHA}
+	}
+	if baseline.Blocked || baseline.Session != session || baseline.ProfileSHA != profileSHA || baseline.ValuesSHA != valuesSHA || baseline.Current != *value.ExpectedCurrent {
+		return nil, fmt.Errorf("source/session baseline changed or prior publication is uncertain")
+	}
+	before, err := visualCharacterProgressionBody(baseline.Current)
+	if err != nil || visualCharacterProgressionSHA(before) != value.ExpectedBodySHA {
+		return nil, fmt.Errorf("last successful fixture body differs")
+	}
+	body, err := visualCharacterProgressionBody(*value.NextCurrent)
+	if err != nil || len(body) != 34 || !selectedProgressionPresent(body) {
+		return nil, fmt.Errorf("typed sparse progression body differs")
+	}
+	parentKey, characterKey, err := ownedInvestmentKeys(ctx, store, character.ID)
+	if err != nil || parentKey != 0x4000000007bad13f || characterKey != 0x200000000ef35ec8 {
+		return nil, fmt.Errorf("exact owned resource keys required: %v", err)
+	}
+	list := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: parentKey,
+		Children: []ResourceChild{{Token: BAP7BTokenSelectedActivity, Key: characterKey, Body: body}}}}}
+	result := map[string]any{
+		"whole_selected_progression_write_completed": false, "progression_database_commit": false,
+		"source_profile_sha256": profileSHA, "source_values_sha256": valuesSHA,
+		"entry_count": count, "slot": 13, "definition_index_held": 126,
+		"before_tuple": [3]int32{baseline.Current, 0, 0}, "after_tuple": [3]int32{*value.NextCurrent, 0, 0},
+		"before_body_sha256": value.ExpectedBodySHA, "after_body_sha256": visualCharacterProgressionSHA(body),
+		"parent_key_hex": fmt.Sprintf("%016x", parentKey), "character_key_hex": character.RuntimeKeyHex,
+		"limit": "Only the selected slot 13 current reputation component changes. Daily/weekly zero counters and admitted definition index 126 remain held; no World, item, history or DB progression mutation. The threshold crossing is diagnostic and not earned reputation. Last published values track acknowledged fixture writes, not a native cache read. Native application and visible effect require original evidence.",
+	}
+	messages, err := session.ownedResourceMessages(ctx, list)
+	if err != nil {
+		return result, err
+	}
+	if len(messages) != 1 {
+		return result, fmt.Errorf("exactly one selected progression publication required")
+	}
+	encoded, err := ParseResourceListPayload(messages[0].payload)
+	if err != nil || len(encoded.Parents) != 1 {
+		return result, fmt.Errorf("allocated resource envelope differs")
+	}
+	result["resource_sequence"], result["application_context"] = encoded.Parents[0].Sequence, messages[0].context
+	if err := session.enqueueBatchAndWait(ctx, messages); err != nil {
+		baseline.Blocked = true
+		visualCharacterProgressionBaselines[request.BaselineID] = baseline
+		return result, fmt.Errorf("publication failed or is uncertain; no automatic retry: %w", err)
+	}
+	baseline.Current = *value.NextCurrent
+	visualCharacterProgressionBaselines[request.BaselineID] = baseline
+	result["whole_selected_progression_write_completed"] = true
+	return result, nil
+}

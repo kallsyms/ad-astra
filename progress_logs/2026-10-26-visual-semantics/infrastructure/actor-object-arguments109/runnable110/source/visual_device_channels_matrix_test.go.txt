@@ -1,0 +1,68 @@
+package bap
+
+import (
+	"testing"
+)
+
+// This literal table is the reviewed twelve-control plan, independent of the
+// publisher's switch. It includes equal-revision target and stale Immediate.
+func TestDeviceChannelsExactReviewedMatrix(t *testing.T) {
+	want := [13][9]int32{
+		{1, 0, 1, 1, 0, 0, 1, 0, 1},
+		{2, 0, 1, 1, 0, 0, 1, 0, 1},
+		{2, 0, 0, 1, 0, 0, 1, 0, 1},
+		{3, 0, 0, 1, 0, 0, 1, 0, 1},
+		{4, 0, 1, 1, 0, 0, 1, 0, 1},
+		{5, 1, 0, 1, 0, 0, 1, 0, 1},
+		{6, 0, 1, 1, 0, 0, 1, 0, 1},
+		{6, 0, 1, 2, 0, 0, 1, 0, 1},
+		{6, 0, 1, 2, 0, 1, 1, 0, 1},
+		{6, 0, 1, 3, 0, 1, 1, 0, 1},
+		{6, 0, 1, 4, 0, 0, 1, 0, 1},
+		{6, 0, 1, 5, 1, 1, 1, 0, 1},
+		{6, 0, 1, 6, 0, 0, 1, 0, 1},
+	}
+	for step, expected := range want {
+		fields, err := deviceChannelsFields(step)
+		if err != nil {
+			t.Fatal(err)
+		}
+		actual := [9]int32{fields.Channel0Revision, fields.Channel0ImmediateRevision, int32(fields.Channel0Target),
+			fields.Channel1Revision, fields.Channel1ImmediateRevision, int32(fields.Channel1Target),
+			fields.Channel2Revision, fields.Channel2ImmediateRevision, int32(fields.Channel2Target)}
+		if actual != expected {
+			t.Fatalf("step%d: got%v want%v", step, actual, expected)
+		}
+	}
+	for _, step := range []int{-1, 13} {
+		if _, err := deviceChannelsFields(step); err == nil {
+			t.Fatal("out-of-sequence step admitted")
+		}
+	}
+}
+
+func TestDeviceChannelsExactLocalBindingSupportsActualDeployment(t *testing.T) {
+	for _, host := range []string{"172.30.234.20", "172.30.185.20"} {
+		session := &Session{server: &Server{LocalAccountBindings: map[string]string{host: "generated-destination"}},
+			remote: host + ":10001", metricsAccountID: "generated-destination"}
+		if !deviceChannelsLocalBinding(session) {
+			t.Fatal("actual exact local binding refused", host)
+		}
+		session.remote = "172.30.201.20:10001"
+		if deviceChannelsLocalBinding(session) {
+			t.Fatal("foreign client authorized")
+		}
+	}
+	if deviceChannelsLocalBinding(nil) {
+		t.Fatal("nil session authorized")
+	}
+	for _, bindings := range []map[string]string{
+		nil, {"172.30.185.20": "foreign-account"},
+		{"172.30.185.20": "generated-destination", "172.30.185.21": "generated-destination"},
+	} {
+		session := &Session{server: &Server{LocalAccountBindings: bindings}, remote: "172.30.185.20:10001", metricsAccountID: "generated-destination"}
+		if deviceChannelsLocalBinding(session) {
+			t.Fatal("missing/foreign/ambiguous binding authorized")
+		}
+	}
+}

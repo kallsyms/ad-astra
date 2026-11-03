@@ -1,0 +1,162 @@
+{
+  "date": "2026-10-30",
+  "primary_id": "presentation::ObjectTimerArgument.Enabled",
+  "status": "partial_observational_visible_expiry_onset_and_compatible_owner_retirement",
+  "ledger_promotion": false,
+  "conclusion": "Independent review supports a positive visible onset after the exact prepared inner Enabled0->1 change: a readable world through B+0.108s, whiteout at+0.208s and pink/orange treatment at+0.608/+0.741s with HUD/crosshair retained. Authored expiry co-triggers visual effects and requests event-owner retirement. Same-parent liveness loss is compatible with that intended expiry, and is not evidence of absent visual effect or player death. Full planned A/B/A2 acceptance remains incomplete.",
+  "owner_result": "progress_logs/2026-10-26-visual-semantics/environment/object-timer-enabled-partial-result015.json",
+  "scope": "Read-only final source/wire/native/original-image join only; no runtime, source, guard, ledger or production changes in this review.",
+  "exact_wire": {
+    "recipient": "f8b8a075:F4:3 / dark_lens.o_lens_attack / definition8108e38a",
+    "schema": "808007d9 -> one dynamic808027e9 Timer argument",
+    "qualified_native_schema_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "actual_trace_sha256": "a14baffd624766cab0694d34daf14cab1c70ae68b2223c169df4cdd8499fd9a5",
+    "A": {
+      "frame_order": 320,
+      "context": 43,
+      "sequence": 436,
+      "record_bits": 321,
+      "inner_enabled": 0
+    },
+    "B": {
+      "frame_order": 326,
+      "context": 45,
+      "sequence": 476,
+      "record_bits": 321,
+      "inner_enabled": 1
+    },
+    "difference": "Complete selected F4 records differ at only MSB-first bit125; reset0/authority1/sense-absent, seven zero padding bits. Generation1, outer Enabled1, all source/placement/argument-presence fields, core and both relevant Unknown20 fields held. Omitted earlier authority records were retained as omissions, never decoded as zero.",
+    "core": {
+      "running": true,
+      "min": 0,
+      "max": 300,
+      "elapsed": 300,
+      "remaining": 0,
+      "sample_tick": 251,
+      "rate": 0
+    },
+    "whole_stream_companion": "Both selected S05 streams contain exactly two records. The other is24c67333:15:0 ActivityScoreboard ClockReference: U60,A237,B277 monotonic ticks. Other fields and WorldID are omitted, retaining predecessor values. The one-bit assertion applies to the complete F4 record, not the complete S05 stream.",
+    "ack": "B receipt statuswritten, attempt_count1, requested equals committed, sole JSON difference inner Enabledfalse->true. Firstseen6516.507, finished6516.509, caller acknowledgement6516.5815763 (all179341xxxx seconds).",
+    "proofs": [
+      "object-timer-final-independent015/actual-wire-native015.json",
+      "object-timer-final-independent015/actual-wire-companion015.json",
+      "object-timer-runtime015/requests/b.receipt.json"
+    ]
+  },
+  "native_controls_and_guard": {
+    "U": "14 living/source-bracketed samples: Enabled1, paused unexpired core[0,300,0,300,251,0], fraction0. Native30Hz tick559->913 gives11.8 simulation seconds before direct U frame, exceeding authored10s birth effect.",
+    "A": "Three living/source-bracketed samples: Enabled0, completed paused core[0,300,300,0,251,0], fraction0, seconds0; lasttick1038. Direct frame readable.",
+    "B_first_read": "Started1793416516.5816264 and refused1793416517.002749 before Timer read. Same source key/address/placement, same attack handle10fb82d9, sensed generation1 but sensed_has_live_entityfalse. Broad raw entity flags02dbfefe are preserved; no exact teardown-bit delta is claimed.",
+    "player": "Process[10507,494916976], guardian486244352, body1962590311, datum3966763008, character200000000ef35ec8 remain the qualified living identity; exact measured pose retained. Cache health85/85 shield65/65, first-person playerindex0 and HUD/crosshair remain; no death-camera interpretation.",
+    "guard_behavior": "Caller correctly refused further target reads/mutations. No A2, semantic cleanup, automatic retry or weakened liveness guard. Owned client/server closed; vitality/profile restored and helpers stopped according to closure014.",
+    "proofs": [
+      "object-timer-runtime015/native-samples.jsonl",
+      "object-timer-runtime015/native-binding.json",
+      "object-timer-runtime015/commands.jsonl",
+      "object-timer-runtime015/closure014.json"
+    ]
+  },
+  "authored_expiry_and_retirement": {
+    "branch": "Exact parent event8108e466 input0 timer_value in[1,FLT_MAX] -> trigger2 -> actions1/2/3/4. Kind10 action2 immediately creates entity8108e50b -> event8108e587 -> kind20 image/color treatment resource8108e658 duration6 simulation seconds. Kind26 contact/damage and kind2 audio are co-triggered; visual pixels are not assigned exclusively to kind20.",
+    "kind35": "Action1 offset2476/schema80802b6b is kind35, delay0.10000000149 simulation seconds; exact bytes+1d/+1e/+1f=0/1/0. Static registration004510c0 maps kind35 to OPD01858490 ->00454904,TOC01891798.",
+    "callback": "00454904 obtains event runtime via001c1d64 and action via001f4ad0, takes owner from runtime+1c. With +1e=1 it requests owner retirement through00212eb0 for one entity-category branch or0013f4b8 for the other. +1d/+1f optional operations are disabled for this exact asset.",
+    "bounded_callee_qualification": "00212eb0 either calls0013f4b8 or marks source-component+62c and requests deferred handling.0013f4b8 processes attached lifecycle entries, sets the entity-row retirement bit4 and queues lifecycle teardown. This qualifies a retirement request; exact native category/deferred branch execution was not sampled.",
+    "actual_join": "Same attack handle becomes nonlive after B; persisted Seen contains source spawn/retire observations /oversoul/3/1/1 and /oversoul/3/2/1. These agree with authored owner retirement, without proving a particular callee path or an attack success/damage result.",
+    "source_analysis_limits": "Decompile views normalize the GCC save trampoline only in discarded read-only Ghidra analysis. Original bounded code windows and qualified pristine ELF hash are retained. No full engine lifecycle proof or six-second child survival observation is claimed.",
+    "proofs": [
+      "object-timer-final-independent015/expiry-parent-event.json",
+      "object-timer-final-independent015/kind35-static-registration.json",
+      "object-timer-final-independent015/kind35-start-window.json",
+      "object-timer-final-independent015/kind35-start-range-capsule.log",
+      "object-timer-final-independent015/kind35-retirement-callee-windows.json",
+      "object-timer-final-independent015/kind35-retirement-ranges.log",
+      "object-timer-expiry-source-followup004.json",
+      "object-timer-expiry-source-followup005.json"
+    ]
+  },
+  "other_producer_bounds": {
+    "birth": "U held11.8 native seconds before contrast; authored birth image duration10s/solar flare5s/contact4s settled, with U and A readable.",
+    "ordinary_server": "B receipt stillCurrent32/Ordinal32, epoch0, sceneFinale/stagewaiting, ordinary_oversoul_deadlinefalse. Closed final DB revision11 at03:15:17.151549299Z retains startedtrue/interruptedfalse, crota.stagewaiting/revision0, deaths0,pending[], no JS oversoul/deadline fields. Source observations in Seen are not labelled a JS attack start.",
+    "remaining": "This excludes the documented ordinary JS oversoul clock as producer in the captured state; it does not prove the absence of every render influence. Authored expiry coeffects and documented bounded vitality assistance remain disclosed.",
+    "proof": "object-timer-runtime015/persisted-final-state015.json"
+  },
+  "original_image_join": {
+    "directory": "captures/rpcs3/analysis/20261030-visual-semantics-object-timer015/",
+    "independently_viewed": [
+      "U-unexpired-birth-settled.png",
+      "A-completed-disabled.png",
+      "original-B-001.png",
+      "original-B-003.png",
+      "original-B-004.png",
+      "original-B-006.png",
+      "original-B-007.png"
+    ],
+    "observations": [
+      {
+        "frame": "original-B-003.png",
+        "pts_unix": 1793416516.617,
+        "relative_to_write_s": 0.108,
+        "visible": "Readable room."
+      },
+      {
+        "frame": "original-B-004.png",
+        "pts_unix": 1793416516.717,
+        "relative_to_write_s": 0.208,
+        "visible": "World whiteout, HUD/crosshair retained."
+      },
+      {
+        "frame": "original-B-006.png",
+        "pts_unix": 1793416517.117,
+        "relative_to_write_s": 0.608,
+        "visible": "Pink/pale world wash, HUD/crosshair retained."
+      },
+      {
+        "frame": "original-B-007.png",
+        "pts_unix": 1793416517.25,
+        "relative_to_write_s": 0.741,
+        "visible": "Pink/orange world wash, HUD/crosshair retained."
+      }
+    ],
+    "mapping": "Exact decoded original frames with preserved index/PTS in B-original-frame-proof.json. No interpolation, retiming or color alteration; write completion is not exact native/render onset.",
+    "movie_sha256": "8258972a50008379252ffdc4240582c80548ec035bf8dce594505eadfd8b8584",
+    "retention": "Original NAS movie retained; review does not copy bulk media or game binaries."
+  },
+  "limits": [
+    "No native B Timer.Enabled1 or fraction1 sample: source-liveness guard refused before that read.",
+    "No A2, reversibility/readable restoration, semantic cleanup or six-second ordinary effect decay was recorded; only0.741s of original video follows B write.",
+    "No isolated kind20 pixel attribution, exact effect onset latency, generic Timer units, precise retirement branch, enemy damage/kill or earned raid progress claim.",
+    "This supports the named field as a partial observational expiry/onset candidate, not the complete causal U/A/B/A2 contract or a ledger promotion."
+  ],
+  "validation": "Assertions independently checked sole JSON mutation/requested=committed, one F4 bit difference, actual companion framing/padding/monotonic ticks, native U/A counts/fraction0/source liveness, living B partial, and final ordinary JS waiting state. Small copied source/wire proofs and referenced local originals are SHA256-indexed below; no new live test.",
+  "input_sha256": {
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-enabled-partial-result015.json": "b2119afe4765049aeeaa43ab8bff59f0bb8f565a65aa747064ab7b5418a50dc4",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-expiry-source-followup004.json": "3e120d19f711ed2187c8a1c85840f738020765435bcf42e266af320df8da97a5",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-expiry-source-followup005.json": "117fb26584fafdf032f961ef4a254ed37f353c9bf796dbcc34b84390c5aa083a",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-runtime015/requests/b.json": "d39e967c6211792af61c17b291257d6bd9078a60ed4e409d16e2bb113ff1d3c0",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-runtime015/requests/b.receipt.json": "6fd76490943df1f510204a9ea1bf72c9a82615a78b4ab6847285413659e8d154",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-runtime015/native-binding.json": "6a8f6a97c8c722993ceda58f8585227a9b90bc88611be8723173270490a84165",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-runtime015/native-samples.jsonl": "8cedff9c563381047d0ef9ce97c2295d827d55b1e9f9031ddacfccaae6fc10e4",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-runtime015/commands.jsonl": "e39d9993b75a134ba150e5135f4ad21fa397ed0553e95f23e5c5ce592990f112",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-runtime015/closure014.json": "249bbff3f7a8c784cb07c093c0008bd0f3a9f30d435896f577bf78d10b63f61c",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-runtime015/persisted-final-state015.json": "75515acf0a0ef2a752de999c1e0d195ceda43557f56c928cd8409d310525dff3",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-runtime015/final-evidence-index015.json": "ef8b8a977052d63947bf70b8258a7f046fc3201e350f544b7e8165a64d5ba1cd",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-final-independent015/actual-wire-companion015.json": "e4617d5726aa01a58239cd20f9b0038b10b501013dcac6578339125f578df8a3",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-final-independent015/actual-wire-native015.json": "7c8f1e810b162230893d30917b3bc6907b6d2d77262f2948a65a7e16f9202ebd",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-final-independent015/expiry-parent-event.json": "e568fb6b6bcdeb7eafbe073ec00a347c08279c5da0337315c2917b0ed27e251a",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-final-independent015/kind35-retirement-callee-windows.json": "5618d287c9fd1cd28284e9883e85cb0eca836851c5fa0cbf9fbd552c909ed51a",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-final-independent015/kind35-retirement-ranges.json": "42df1aa2483c720f85d9dfa26329c22d9c52d3427ce407e9f2246b49e336b3d6",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-final-independent015/kind35-retirement-ranges.log": "780f44a3d93f4a896be17d3a3af389c7c0fd2edd449f10d06919cad9e2dbfe7a",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-final-independent015/kind35-start-range-capsule.json": "dc8fddca9e3033cee05f874c7d6eb39876efe160199dfde60e64869504eafc1a",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-final-independent015/kind35-start-range-capsule.log": "cc8621c9868a3dd0f7fe3cb48aaa655ffa73ab03f74e744336038a9836b931fc",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-final-independent015/kind35-start-window.json": "96bb7f8bfe0300d80295e5e9d13f9353faa785cd2a63374b4f8a68293a09b98b",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-final-independent015/kind35-static-registration.json": "6995f0d7002101df424b67607165ecfffc8145c7209cfb3c59f8be01f029c044",
+    "captures/rpcs3/analysis/20261030-visual-semantics-object-timer015/B-original-frame-proof.json": "c456963dd612f84913866a376cec3e21b1707a145177a22189cb4e10fb8652ff",
+    "captures/rpcs3/analysis/20261030-visual-semantics-object-timer015/U-unexpired-birth-settled.png": "5c00d701b6b6f48c1f83b69b1f66752e608cf40100b5d238684c3d1907ac4082",
+    "captures/rpcs3/analysis/20261030-visual-semantics-object-timer015/A-completed-disabled.png": "0d13677996a4f64f368cb3129ac983e939ad2bdceed0498c89e8544947e8e5ae",
+    "captures/rpcs3/analysis/20261030-visual-semantics-object-timer015/original-B-001.png": "8475a4af78780c13a3c1fe3d7ed2ff432e0b64c7d1526290550fcc2ae2607776",
+    "captures/rpcs3/analysis/20261030-visual-semantics-object-timer015/original-B-003.png": "b5d47e33a9623b9f323bfd3e9f100a82d034b0cacd13b0fa97aae37f0fb9e84f",
+    "captures/rpcs3/analysis/20261030-visual-semantics-object-timer015/original-B-004.png": "f07c55901fbe076025346cf3ea8b3097500e7297c7693ae34f3ff4b02399d5f7",
+    "captures/rpcs3/analysis/20261030-visual-semantics-object-timer015/original-B-006.png": "90a652d276f6f6350ece88ae07ac8b72225f778b57cd83657d78d78f14257976",
+    "captures/rpcs3/analysis/20261030-visual-semantics-object-timer015/original-B-007.png": "8556f3426afb3bdbcadbd17129e1c37dd855265bebcbb0d00da57a7266094e52"
+  }
+}

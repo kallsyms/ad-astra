@@ -1,0 +1,54 @@
+--- a/internal/bapwire/resource_lifecycle.go
++++ b/internal/bapwire/resource_lifecycle.go
+@@ -352,11 +352,13 @@
+ // unqualified. These are separate from S02/S04 and scoreboard clocks. Remaining
+ // fields are independently optional native scalars.
+ type ActivityTimes struct {
+-	Unknown00, Unknown04       *int32
+-	GlobalTicks, SelectedTicks *int32
+-	UnixTime                   *uint64
+-	Unknown18, Unknown20       *uint64
+-	Unknown28                  *ActivityTimeFlag
++	Unknown00, Unknown04 *int32
++	// Legacy JSON names describe server producer policy, not native units.
++	Unknown08            *int32  `json:"GlobalTicks"`
++	Unknown0C            *int32  `json:"SelectedTicks"`
++	Unknown10            *uint64 `json:"UnixTime"`
++	Unknown18, Unknown20 *uint64
++	Unknown28            *ActivityTimeFlag
+ }
+ 
+ type ActivityTimeFlag struct {
+@@ -365,10 +367,10 @@
+ }
+ 
+ func (s ActivityTimes) WriteTo(w *bitstream.SchemaBitWriter) {
+-	for _, p := range []*int32{s.Unknown00, s.Unknown04, s.GlobalTicks, s.SelectedTicks} {
++	for _, p := range []*int32{s.Unknown00, s.Unknown04, s.Unknown08, s.Unknown0C} {
+ 		optionalResourceScalar(w, p, 32, 0x80000000)
+ 	}
+-	for _, p := range []*uint64{s.UnixTime, s.Unknown18, s.Unknown20} {
++	for _, p := range []*uint64{s.Unknown10, s.Unknown18, s.Unknown20} {
+ 		optionalResourceScalar(w, p, 64, 0)
+ 	}
+ 	w.WriteBit(s.Unknown28 != nil)
+--- a/v2/internal/bap/activity_resource_state.go
++++ b/v2/internal/bap/activity_resource_state.go
+@@ -121,13 +121,16 @@
+ 	return s.resourceActivity.Activity, s.resourceActivity.Generation
+ }
+ 
++// resourceClockDelta publishes our source policy into unresolved wire fields:
++// +08 gets server elapsed at 8 Hz, +0c gets character-selection elapsed at 4 Hz,
++// and +10 gets uint32 Unix seconds widened to uint64. Native units are unqualified.
+ func (s *Session) resourceClockDelta(now time.Time) bapwire.SelectedActivityDelta {
+ 	ticks := sessionResourceClocks{Unix: uint32(now.Unix())}
+ 	if s.server != nil && s.server.Registry != nil {
+ 		ticks = s.server.Registry.sessionResourceClocks(now, s.registryAccountID())
+ 	}
+ 	return bapwire.SelectedActivityDelta{
+-		Times:    &bapwire.ActivityTimes{GlobalTicks: resourcePointer(int32(ticks.GlobalTicks)), SelectedTicks: resourcePointer(int32(ticks.SelectedTicks)), UnixTime: resourcePointer(uint64(ticks.Unix))},
++		Times:    &bapwire.ActivityTimes{Unknown08: resourcePointer(int32(ticks.GlobalTicks)), Unknown0C: resourcePointer(int32(ticks.SelectedTicks)), Unknown10: resourcePointer(uint64(ticks.Unix))},
+ 		WallTime: resourcePointer(uint64(ticks.Unix)),
+ 	}
+ }

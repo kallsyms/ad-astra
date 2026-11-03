@@ -1,0 +1,96 @@
+{
+  "status": "source-grounded naming clarification; proposed compatibility-preserving comment, no tool edit or new runtime",
+  "field": "tools/rpcs3_sensor_catalog.py catalog().sensors[].activity",
+  "source_location": "sensor + 0x3c, returned as an unsigned raw word",
+  "consumer": "001df644 compares the signed word with the current map slice-set index; equality, negative values and values greater than 127 pass this filter. Initial and dirty-state eligibility remain separate conditions.",
+  "getter_chain": "0014b560 supplies the current context; 0014dcf4 reads its packed slice at the nested context + 0x110c and calls 00158dbc, which returns -1 for ffffffff or (slice >> 3) & 63. The same getter is used by the owner-slot path at 001d92b4.",
+  "boot_identity": {
+    "path": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf",
+    "sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "windows": [
+      {
+        "start": "001df790",
+        "end_exclusive": "001df7c0",
+        "raw_hex": "4bf6bdd160640000306100884bf6e55980be003c806100887c051800418200142c0500004180000c2c050080418001d4",
+        "sha256": "86b9079607722252f36c297cbf5afba8f6332e67c1c8030a023b0a2eabd086b9",
+        "same_pristine_and_boot_bytes": true
+      },
+      {
+        "start": "0014dcf4",
+        "end_exclusive": "0014dd28",
+        "raw_hex": "7c0802a648c4ad2df821ff81f8010090607f000080840004306100703084110c4800b0a980610070907f00003821008048c4ad64",
+        "sha256": "afbd6f2f5767f7f64aa91b257de8f7eb64f564fbc3e0612c7f6d48af8f33d766",
+        "same_pristine_and_boot_bytes": true
+      },
+      {
+        "start": "00158dbc",
+        "end_exclusive": "00158dd8",
+        "raw_hex": "8084000038a0ffff2c04ffff418200085485eebe90a300004e800020",
+        "sha256": "16d9d2b1c1f3bb1f582e1c4818f7838ba2fd3574ae425acbf1146bccc640dc34",
+        "same_pristine_and_boot_bytes": true
+      },
+      {
+        "start": "001d92b4",
+        "end_exclusive": "001d9300",
+        "raw_hex": "338100704bf722a960640000638300004bf74a313c60012e80a100703063c9302c0500004180006c2c050080408000647fa42a785484063e2c040000408200983c8001a23cc001a288840ee8",
+        "sha256": "e2cd9cc898705b625e40e34912d61b85450fe8d5ac1a63818550af5ced6309d8",
+        "same_pristine_and_boot_bytes": true
+      }
+    ]
+  },
+  "source_provenance": {
+    "captures/ps3/analysis/sensor-catalog-20260917/native-owner-excerpts.txt": {
+      "sha256": "ca490a148e39b945bf8a51767d9ee14ae38e575d19b4fe9a53d2429e42eea8cd",
+      "bytes": 2685
+    },
+    "captures/ps3/analysis/peer-parity-20260929/sensor-placement-native.txt": {
+      "sha256": "dda482492436593637c95e43cf5741770063b14a072e8e2f720199c726021495",
+      "bytes": 2933
+    },
+    "captures/ps3/analysis/20261009-fixed-actor-lifetime-wire/lifetime-wire-native.txt": {
+      "sha256": "1250ea5a97afd538d4d0d82d48917ced595e97960ab45b70bfe0be73d7a1c0cb",
+      "bytes": 30959
+    },
+    "captures/ps3/analysis/20261009-fixed-actor-lifetime-wire/lifetime-wire-contract.json": {
+      "sha256": "9499ba25c4b27f5b6ffb163a3d30adf469307c24c3f5c7cfd343e0c4c6e6e641",
+      "bytes": 52395
+    },
+    "captures/ps3/analysis/20261009-echo-initial-harpy-review/tracker-volume-default-lifetime.json": {
+      "sha256": "bba1d9409120ed23f5c6eccb8ab3f74f7eb8ffaf19494244aef99608cfee26a2",
+      "bytes": 130983
+    },
+    "progress_logs/2026-10-26-visual-semantics/actors/catalog-association-native-query001.log": {
+      "sha256": "586ea2c1a392a0aa898d62fcef402f7ae02e02b40d8e865490bf29f363bd5bf0",
+      "bytes": 12035
+    },
+    "tools/rpcs3_sensor_catalog.py": {
+      "sha256": "7715076dfd2a4ca46ac8235b7efc1efb937a827fc29c71bfcdda60ed091d8fd7",
+      "bytes": 4469
+    }
+  },
+  "historical_intermediate_getter_window_equal": true,
+  "ghidra_limit": "The new query of 0014dcf4 in the unmodified project decompilation stops at the register-save thunk due to its existing no-return annotation. The preserved corrected excerpt is backed by an exact unchanged instruction window; no new Ghidra analysis or project mutation was performed.",
+  "observational_cross_links": [
+    {
+      "scene": "Lair Refinery",
+      "Current": 152,
+      "local_sensor_word": 19
+    },
+    {
+      "scene": "Crota Council",
+      "Current": 32,
+      "local_sensor_word": 4
+    },
+    {
+      "scene": "Lair common F16/F34",
+      "raw_sensor_word": 4294967295,
+      "limit": "Negative signed value bypasses this map filter; no universal all-sentinels meaning inferred."
+    }
+  ],
+  "proposed_comment": "Legacy JSON key: this raw sensor+0x3c word is its map slice-set association, not the Director activity ID. Native 001df644 compares the signed value with the current map; negative or >127 values bypass that filter. Preserve the raw word and existing serialized key.",
+  "limits": [
+    "No serialized key or helper contract change is proposed.",
+    "This identifies the native map-eligibility consumer. It does not assign every numeric value, infer placement geometry, or promote any actor/device runtime field.",
+    "The exact constructor that supplies every possible association value is not separately recovered here."
+  ]
+}

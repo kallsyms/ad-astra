@@ -1,0 +1,266 @@
+{
+  "format_version": 1,
+  "owner": "environment",
+  "canonical_case_id": "actors::go.bap.ObjectArgumentFields.Channel2ImmediateRevision",
+  "source_ids": [
+    "sym_1d477fefe74cdda766a894f0"
+  ],
+  "status": "source-qualified; no Immediate runtime result",
+  "source": {
+    "elf": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf",
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "runtime_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "unchanged_windows": "actors/council-shield-native-window-identity.json",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json"
+  },
+  "counter_semantics": {
+    "representation": "int32 field7; wire uint32(value) XOR 80000000, distinct from field6 Revision",
+    "independent_comparison": "005bc010..005bc024 compares incoming Channel2ImmediateRevision signed > retained device+3f4; a greater value stores it and sets r24=1. r24 was initialized to0 at005bbefc. Earlier channel changes update other registers, not this flag.",
+    "conjunctive_application": "005bc030..005bc048 invokes005ba408 only if incoming Revision signed > retained+3f0. The call passes the channel2 immediate comparison result in r5. An ImmediateRevision-only update can be retained without invoking the target setter. No equality with Revision is required by this native reader.",
+    "setter": "005ba44c writes clamped target+198;005ba450..005ba458 also writes current+190 only when immediate flag is nonzero.",
+    "old_decompiler_limit": "The historical decompiled bVar1 appears shared across channels. Exact raw r24/r26/r27 separates the immediate flags from shared dirty tracking; the earlier source-check sentence that earlier channels can affect the later immediate flag is not supported by these exact instructions. Do not rewrite the historical artifact."
+  },
+  "authored_recipient": {
+    "key": "f8b8a075:4:8",
+    "name": "barriers.o_side_barrier",
+    "config": "8108e391",
+    "entity": "8108e392",
+    "device": "810b107d",
+    "definition_offset": "4b4",
+    "device_schema": "808025e3",
+    "native_current": "190",
+    "native_target": "198",
+    "native_revision": "3f0",
+    "native_immediate_revision": "3f4",
+    "motion_definition_base": "230",
+    "duration_offset": "240",
+    "duration_tag_absolute_offset": "6f4",
+    "duration_raw": "3dcccccd",
+    "duration_float": 0.10000000149011612,
+    "duration_source_sha256": "73d9f579e2bf68ac546d97d55f63255806174a9c23ebb4c491a3cc3dd016ae66",
+    "pending_delay_offset": "304",
+    "pending_delay_raw": "00000000",
+    "selector_threshold_offset": "2b4",
+    "selector_threshold_raw": "3ee66666",
+    "selector_threshold_float": 0.44999998807907104,
+    "selector": "vis / position_on when current>threshold, position_off otherwise",
+    "observability": "A continuously interpolated native current is source-qualified. Continuous mesh motion/opacity is not: the qualified visual path is a threshold-selected pane. Prior80 physical observations all have absent group handle and not-ready motion wrapper."
+  },
+  "timing": {
+    "interpolator": "005bb07c passes device+180 and definition+230 to005baaf0.005bab30 reads definition+240;005bab58..5c forms reciprocal.005bac64..80 multiplies by update record+4 and advances current; overshoot clamps to target.",
+    "units": "Duration is in the time units of the supplied update-record delta. Existing known activity interface0012e2fc -> vtable013e7cf0/OPD01853de8 ->002fb464 ->002b9e0c yields seconds per tick from (*01ab6710)+8; actual Council interface/update argument must not be assumed from another scene.",
+    "nominal_prediction": "At measured-default1/30-second updates this is about3 updates, with a1->0 selector threshold crossing on approximately the second update. This is a prediction, not measured active Council timing.",
+    "prior_image_cadence": {
+      "source": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/bundles/f4-council-revision001/all-brackets.json",
+      "sha256": "e17e69a0c340df7facbfd9a68acea48246228799c6641f4dd16008edf74b360a",
+      "images": 20,
+      "physical_samples": 80,
+      "before_after_wall_seconds": [
+        1.58201003074646,
+        1.7589821815490723,
+        1.8637421131134033
+      ],
+      "successive_images_wall_seconds": [
+        2.803230047225952,
+        3.01285719871521,
+        3.111255168914795
+      ],
+      "old_post_write_settle_seconds": 2,
+      "sufficient_for_immediate": false,
+      "group_handle_present_count": 0,
+      "motion_wrapper_ready_count": 0
+    },
+    "required_evidence": "Anchor application to native applied revision/target/current in fast samples, not S05 write completion/C06 receipt. Original video PTS and native tick/wall brackets must demonstrate transition timing above combined sampling/presentation uncertainty. A nominal60fps recorder alone does not prove60 distinct game frames."
+  },
+  "readiness_plan": {
+    "authorization": "Root approved bounded owned epyc2 A readiness only. No Immediate mutation or serving variant.",
+    "fixture": "Reuse own server-environment-spawn-fixture.sqlite exact stopped clone and ordinary Crota normal Resume4, Current32, map4. No new progression preparation if current checkpoint remains valid.",
+    "first_gate": "Exact fresh native F4/resource/entity/device identity and settled endpoint. Read active group/motion wrapper first. If absent/not-ready, stop without publishing even a normal target; report the concrete unsupported recipient condition.",
+    "if_gate_passes": "Read native current/target/counters plus simulation pointer/ticks/seconds-per-tick under same-owner guards and record original video timestamps. Only a separately reviewed normal transition may establish sensitivity; no Immediate update in this readiness run.",
+    "no_promotion": "No collision, frame-accurate latency, duration visual proof, other-channel/F22, completion or all-counter-domain result."
+  },
+  "conditional_matched_transition_plan": {
+    "status": "not approved/executable until the readiness and timing gates pass",
+    "pattern": "normal1->0; restore1; immediate1->0; restore1; normal1->0; restore1. Revision strictly increases for each setter call; immediate counter increases only for the immediate leg and is held thereafter.",
+    "example_from_fresh_r1_i0": "r2/i0/t0 (A1),r3/i0/t1 (reset),r4/i1/t0 (B),r5/i1/t1 (reset),r6/i1/t0 (A2),r7/i1/t1 (cleanup).",
+    "comparison": "Each measured leg begins at same physical current/target1 and ends0. Absolute monotonic revisions necessarily differ; disclose this gate covariate. Do not decrement either retained counter or claim a sole-bit A/B/A.",
+    "held": "All channel0/1 values, Generation, Enabled, arguments, source/placement, neighbor:9, full authority/Current/epoch/occurrence, physical owner/handle and actual player/camera pose.",
+    "stop": "Missing current interpolation, only threshold-toggle art below frame sensitivity, changed ownership, policy overwrite or ambiguous publication -> inconclusive; no sweep/retry."
+  },
+  "evidence": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/council-immediate-source-001/f4-reader.txt",
+      "sha256": "503452f895641a62943d91ab31aac3b38a2dd0cdbe98ec53727dfa3879a072c7",
+      "bytes": 4713,
+      "range": [
+        "0x5bbea4",
+        "0x5bc09c"
+      ],
+      "command": [
+        "ssh",
+        "epyc2",
+        "/tmp/d1-visual-semantics-20261026/re-disasm-venv/bin/python /tmp/d1-visual-semantics-20261026/source/tools/disasm_ppc_elf.py /mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf 0x5bbea4 0x5bc09c"
+      ]
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/council-immediate-source-001/target-setter.txt",
+      "sha256": "625cefe0561981cc1f853f643b0c16305a1bd118782a707b1af608c1b3097503",
+      "bytes": 1505,
+      "range": [
+        "0x5ba408",
+        "0x5ba4a0"
+      ],
+      "command": [
+        "ssh",
+        "epyc2",
+        "/tmp/d1-visual-semantics-20261026/re-disasm-venv/bin/python /tmp/d1-visual-semantics-20261026/source/tools/disasm_ppc_elf.py /mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf 0x5ba408 0x5ba4a0"
+      ]
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/council-immediate-source-001/interpolation-rate.txt",
+      "sha256": "a4f334b93410ee60f01fd068db33f679f70f5a04bc4ece85e15a116b2e4d5b2a",
+      "bytes": 1727,
+      "range": [
+        "0x5baaf0",
+        "0x5baba0"
+      ],
+      "command": [
+        "ssh",
+        "epyc2",
+        "/tmp/d1-visual-semantics-20261026/re-disasm-venv/bin/python /tmp/d1-visual-semantics-20261026/source/tools/disasm_ppc_elf.py /mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf 0x5baaf0 0x5baba0"
+      ]
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/council-immediate-source-001/interpolation-step.txt",
+      "sha256": "db5bee1a92c5cc9140edf7b0c828af8e2478d29e3e17162f3880007178460562",
+      "bytes": 1535,
+      "range": [
+        "0x5bac64",
+        "0x5bacfc"
+      ],
+      "command": [
+        "ssh",
+        "epyc2",
+        "/tmp/d1-visual-semantics-20261026/re-disasm-venv/bin/python /tmp/d1-visual-semantics-20261026/source/tools/disasm_ppc_elf.py /mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf 0x5bac64 0x5bacfc"
+      ]
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/council-immediate-source-001/selector-threshold.txt",
+      "sha256": "37e4d165d2eb301f450eb41425f5f115884b15d6cbceff2d2f33a758120cc738",
+      "bytes": 2238,
+      "range": [
+        "0x5bade8",
+        "0x5baed0"
+      ],
+      "command": [
+        "ssh",
+        "epyc2",
+        "/tmp/d1-visual-semantics-20261026/re-disasm-venv/bin/python /tmp/d1-visual-semantics-20261026/source/tools/disasm_ppc_elf.py /mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf 0x5bade8 0x5baed0"
+      ]
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/council-immediate-source-001/timestep-interface.txt",
+      "sha256": "54ad361275b0b56e6331660fd3d493651b3e1d8f19b269ceed4ba92a5ac8a1bf",
+      "bytes": 538,
+      "range": [
+        "0x12e2fc",
+        "0x12e334"
+      ],
+      "command": [
+        "ssh",
+        "epyc2",
+        "/tmp/d1-visual-semantics-20261026/re-disasm-venv/bin/python /tmp/d1-visual-semantics-20261026/source/tools/disasm_ppc_elf.py /mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf 0x12e2fc 0x12e334"
+      ]
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/council-immediate-source-001/concrete-timestep.txt",
+      "sha256": "7f85ac73b48552fea19dda7883fb6b5151635dc724cb831c76d19fc2e14a37b4",
+      "bytes": 296,
+      "range": [
+        "0x2fb464",
+        "0x2fb480"
+      ],
+      "command": [
+        "ssh",
+        "epyc2",
+        "/tmp/d1-visual-semantics-20261026/re-disasm-venv/bin/python /tmp/d1-visual-semantics-20261026/source/tools/disasm_ppc_elf.py /mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf 0x2fb464 0x2fb480"
+      ]
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/council-immediate-source-001/game-time-fields.txt",
+      "sha256": "7c1e2656ef4606a98fe8d5a8fc0c2b278c3aa5c01727f11d4825cd5e2debd38f",
+      "bytes": 500,
+      "range": [
+        "0x2b9de8",
+        "0x2b9e1c"
+      ],
+      "command": [
+        "ssh",
+        "epyc2",
+        "/tmp/d1-visual-semantics-20261026/re-disasm-venv/bin/python /tmp/d1-visual-semantics-20261026/source/tools/disasm_ppc_elf.py /mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf 0x2b9de8 0x2b9e1c"
+      ]
+    },
+    {
+      "path": "v2/internal/bap/sensor_object_initialization.go",
+      "bytes": 10325,
+      "sha256": "583990c45ffdc16d2439a0b0ea155ec92c0522cfa59adb1a9723a9a00932ac56"
+    },
+    {
+      "path": "v2/internal/bap/object_device_commands.go",
+      "bytes": 2498,
+      "sha256": "15f7b588ea11240dbd7b1d9b97902ec6131e7429454cdea8dd889905c5d044e4"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/private24-door-consumer/native-evidence.txt",
+      "bytes": 42904,
+      "sha256": "85bd92943cac147f6d9d099d6897f4e37bcbffa37e2edf71c8e16618c6aafb8d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-channel2-revision-source-check.json",
+      "bytes": 7442,
+      "sha256": "63e4cd351273ee4ecafc9bcf7f028871ca6bdb64ae7e2dc5aec672a7f67344d3"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-channel2-revision-root-review.json",
+      "bytes": 43506,
+      "sha256": "29504dfc7db57caeb38da9a3c4e8b992bea35ecbc4c36f71aa5c228532ce6ab5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-channel2-revision-manifest.json",
+      "bytes": 7926,
+      "sha256": "6d980ef99fe482cfdc2008f7fe88eb28d69c1c340a755ccd5c0bc7479c9092fe"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-council-shield-target-plan-001.json",
+      "bytes": 12792,
+      "sha256": "6e086b432fddc8dbf87eb06ea27876b59261ddb178a15b445288dde4d9442970"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/read_council_shield.py",
+      "bytes": 11186,
+      "sha256": "0bb5ac938e9db5c89fbb32a25b397928b76a9c4a816e63bfb9d3a59adfd8ae6f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/council-device-source-receipt.json",
+      "bytes": 4469,
+      "sha256": "6a0d1422a1868083a81f9fa3897f626ca7b967fcd31d0c310a3c620044dba737"
+    },
+    {
+      "path": "captures/ps3/analysis/20261007-encounter-workflow/shield-device-polarity.json",
+      "bytes": 5327,
+      "sha256": "1d885abe7ecccfd81b40f7df2baf6e5a3470c079ec95546515968e48ee277b6b"
+    },
+    {
+      "path": "notes/device-motion.md",
+      "bytes": 3719,
+      "sha256": "e6fd9ca34203c6f796138ee32ff0667ddcfec36afcd0bf2889fdcb04d9e84558"
+    },
+    {
+      "path": "notes/rpcs3-60fps-re.md",
+      "bytes": 16739,
+      "sha256": "7bdde9748e6f17b741bddb8a36d02d932cedc38795fd1f27572a8d037143d98a"
+    }
+  ],
+  "runtime_started": false,
+  "source_or_canonical_edits": false
+}

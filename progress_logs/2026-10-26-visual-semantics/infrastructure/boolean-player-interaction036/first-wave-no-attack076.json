@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "mission": "The Dark Within \u2014 trigger-checked first wave",
+  "selector_hex": "08c295f3cf0b10f4b3a6a406",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "note": "Conditional known first-wave landing after actual47 if its first scare cohort does not provide a real attack. No attack input, no kill/completion claim.",
+  "hops": [
+    {
+      "id": "first-hive-wave",
+      "position": [
+        -604.8899536132812,
+        -572.0977783203125,
+        51.29785919189453
+      ],
+      "angles": [
+        4.71238898038469,
+        0
+      ],
+      "from_bubble": 64,
+      "to_bubble": 64,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "dwell_seconds": 3,
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 0.35
+        }
+      ],
+      "source": "captures/rpcs3/analysis/20260912-mission-reconciliation/lunar-first-wave-checkpoint.json",
+      "note": "Original measured first-room landing. Only ordinary0.35s step; original Super/attack/wait actions removed. Requires actual47 and physically crossed Ghost door before this known hop. No enemy coordinates or unknown-floor landing.",
+      "required_loaded_bubble": 64
+    }
+  ]
+}

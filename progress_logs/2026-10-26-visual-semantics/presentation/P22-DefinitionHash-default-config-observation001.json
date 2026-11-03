@@ -1,0 +1,131 @@
+{
+  "id": "P22-DefinitionHash-default-config-observation001",
+  "status": "pending_root_review",
+  "case_id": "presentation::ActivityScoreboard.DefinitionHash",
+  "source_id": "sym_784be42def95581a30263980",
+  "owner_index": 49,
+  "proposed_grade": "observational",
+  "scope": "In retained qualified Restoration Results with actual asset80aa3d87, held DefinitionHash811c9dc5 is the configuration-row key whose authored top indices0/18/22 select the displayed Kills/PrecisionKills/Deaths columns. One-value source/packet/visible association; no isolated key contrast or asset-handle interpretation.",
+  "direct_producer": "ActivityScoreboard.DefinitionHash optional raw32 is emitted by writeJoinScalar with bias0. Native808008d0 field+445c is distinct from native selected asset+4470; current code comment already preserves this distinction.",
+  "exact_native_selection": [
+    "003a3e94 reads authority+445c and compares it to the selected definition configuration keys (count+18, relative+1c, stride32; key atbase+relative+2c). Its selected index controls per-row configuration application.",
+    "The complete Results metadata/header builder003a4778 reads the same authority+445c at003a48b8.003a49a4..49e0 performs the exact same keyed search.",
+    "After a match,003a4a18 reads selected configuration count and its inline stat indices.003a4a24..4ab8 resolves each selected player-stat descriptor and copies text keys/format fields into outgoing Results model+3fdc/3fe0..;003a4ad0..4b00 also retains the selected column mapping.",
+    "If no selected configuration is found this branch emits no configured columns; the model was initialized separately in003a4f10. The displayed matching3 columns are the observational witness for that selector role, not a sampled conditional/register trace."
+  ],
+  "packet_and_native_asset_join": {
+    "path": "presentation/P22-retained-primary-default-key-proof001.json",
+    "sha256": "ac88167db7fc76c6776966771de1ca46a8100e640b4394c4ecf5a3902154df34",
+    "records": [
+      {
+        "frame": 1387,
+        "consumed_bits": 1662,
+        "DefinitionHash": {
+          "offset": "445c",
+          "present": true,
+          "value": 2166136261
+        }
+      },
+      {
+        "frame": 2833,
+        "consumed_bits": 1662,
+        "DefinitionHash": {
+          "offset": "445c",
+          "present": true,
+          "value": 2166136261
+        }
+      },
+      {
+        "frame": 3200,
+        "consumed_bits": 1662,
+        "DefinitionHash": {
+          "offset": "445c",
+          "present": true,
+          "value": 2166136261
+        }
+      }
+    ],
+    "actual_native_definition_handle": "80aa3d87",
+    "actual_native_descriptor_snapshot_sha256": "6fcde124f19f3351d6df4676e22c1606df43693f50952259ee963676b18cd3ea",
+    "header_and_all23_descriptor_rows_match_package": "Prior native-package-known-fields-join003.json, pinned by P05-definition-namespace-source003.json;12 header words also compared directly here.",
+    "config_row_sampling_limit": "Actual live config-row bytes were not captured. The default row is immutable package source; its selection is inferred from the exact native lookup and displayed matching columns. No full loaded-revision identity beyond the frozen header/23-descriptor join is claimed."
+  },
+  "selected_authored_configuration": {
+    "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/P05-summary-recipient-source003/definitions/80aa3d87_ref-8080099c_type-10_subtype-00.bin",
+    "sha256": "f1fd664a62157517a98d480fabaf40b26ea1e27211a9a746ad9957d0ab5093c3",
+    "header_hex": "00001b2480aac484811c9dc5811c9dc5811c9dc5ffffffff0000000100000044000000140000007c0000001700000224",
+    "config_row_offset": 112,
+    "config_row_hex": "811c9dc500000003001216000000000000000000000000000000000000000000",
+    "selected_descriptors": [
+      {
+        "index": 0,
+        "raw_hex": "232708fc811c9dc5811c9dc500000500811c9dc5"
+      },
+      {
+        "index": 18,
+        "raw_hex": "0ea6079d811c9dc5811c9dc500000500811c9dc5"
+      },
+      {
+        "index": 22,
+        "raw_hex": "cfc7f8d0811c9dc5811c9dc500000500811c9dc5"
+      }
+    ],
+    "top_column_indices": [
+      0,
+      18,
+      22
+    ],
+    "row_key": "811c9dc5",
+    "one_config_row_in_this_asset": true
+  },
+  "source_windows": [
+    {
+      "path": "presentation/P22-config-selector-native-window001.json",
+      "sha256": "f58b8b75cd63f125617b1d51b0b60b7a5fba72a2d4e4bd1f852f7948567d1424"
+    },
+    {
+      "path": "presentation/P18-Totals-native-windows004.json",
+      "sha256": "27a65f82fc69e0200f14774b686780129d41ef7d79381d6a52e3848e0c81062d",
+      "selected_range": "003a4778..003a4b98 only"
+    }
+  ],
+  "prior_namespace_source": {
+    "path": "presentation/P05-definition-namespace-source003.json",
+    "sha256": "72174656b418ba6e595304bd9358a7ac8fda3f73f68dcfe123a98a828d94ce8c"
+  },
+  "selected_original": {
+    "phase": "A",
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-primary-002/originals/P05-PRIMARY-002-A-observed-ready-001.png",
+    "bytes": 627614,
+    "sha256": "6b3a636769d65f9708e18e1261c3dc2672c3214dfce0329a47c6ccaf3e0cee65",
+    "capture_started_unix": 1793130122.3042293,
+    "capture_finished_unix": 1793130123.8794804,
+    "visible_primary_weapon_kills": 6,
+    "visible_held_values": {
+      "Kills": 8,
+      "Precision_Kills": 2,
+      "Deaths": 1,
+      "Orbs_Generated": 0
+    }
+  },
+  "original_host": "epyc2",
+  "owner_visual_inspection": "Original hash checked and re-viewed: top Kills8/PrecisionKills2/Deaths1 columns appear in authored0/18/22 order; lower PrimaryWeaponKills6/Orbs0 are independent featured rows and are not attributed to this key.",
+  "accepted_nearby_anchor": "presentation/primary-root-independent-review002.json (Primary6/3/6 only, not inherited key causality)",
+  "content_IDs_separate": {
+    "DefinitionHash": "811c9dc5 default configuration key",
+    "selected_definition_asset": "80aa3d87",
+    "bank": "80aac484",
+    "Kills_label": "232708fc",
+    "PrecisionKills_label": "0ea6079d",
+    "Deaths_label": "cfc7f8d0"
+  },
+  "limits": [
+    "One default configuration key only; no alternate-key mutation, invalid-key behavior, fallback/domain or causal selection contrast.",
+    "The template asset and config-row key remain separate namespaces; publishing a different asset handle as DefinitionHash is not qualified.",
+    "Package configuration row was not sampled live; actual packet key, native header/23 descriptors and visible columns support the stated bounded association.",
+    "No new statistics11/20, featured-selection seed/weights, Totals, Team or other-asset coverage.",
+    "Synthetic Results/statistics context with ordinary clock progression; no earned kills/completion/reward claim."
+  ],
+  "new_runtime_or_code_change": false,
+  "inventory_edited": false
+}

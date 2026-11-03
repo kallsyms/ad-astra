@@ -1,0 +1,471 @@
+{
+  "format_version": 1,
+  "owner": "actors",
+  "status": "source-reviewed; exact Category historical observational scope accepted, individual Kind/Quantity and completion-result cases not run",
+  "source_acceptance": {
+    "review": "root ledger scope 804",
+    "accepted_source_rows": 36,
+    "native_result_promotion": false
+  },
+  "inputs": {
+    "progress_logs/2026-10-26-visual-semantics/inventory/loot-pickup-source-case-proposals.json": "80535791cc8cfd2e98d72f3b719dbc3b45ebbb5a06a502054779a9ad00adb920",
+    "progress_logs/2026-10-26-visual-semantics/inventory/case-definition-gaps/loot-pickup-source-proposals.jsonl": "dda3e910f0575dcd6dec9e87a8af0e7b8cca3934604927d377e1785d59d2d298"
+  },
+  "source_sha256": {
+    "v2/internal/bap/loot_pickup.go": "43af69a87c08632a29488b920c71bbe4de3c6536883f916c5f31fe0ce581b6c6",
+    "v2/internal/db/quest_loot.go": "a74a223b08aff69e7c3e527dcd2f0a39868d7e5ff5772f2ae2c64a3d66f28297",
+    "v2/internal/investment/quest_loot.go": "6bf42e0302b9659e6f9b6a901606d0ac9e1144f5491ac4d8ff7555624e000055",
+    "v2/internal/bap/quest_loot.go": "494ddbf6e8da631642124842a622f80e2fd12d6f2e90f7a90e9a764ee3901821",
+    "v2/internal/investment/quest_objectives.go": "b4c0b3789354e5cbd3e80bf33d6f8d5d092b599cc4c411784dbd70c60d21b6c6"
+  },
+  "source_rows": [
+    "sym_26dae8e650d1cb474138fb20",
+    "sym_9ce874cecd72caaad8a306fc",
+    "sym_4bbda5e79cbf7a69927268df",
+    "sym_af9b3c1b276d4cfc75b61caf",
+    "sym_f2c1ca5802c080a617e4234a",
+    "sym_b76d8d92e8c9969f72246ec8",
+    "sym_e9dc255926aab5968b681deb",
+    "sym_47c8886fb68d725ee447af46",
+    "sym_94f535c2820a77ebb815d6a6",
+    "sym_994f53d063b7a224a8308039",
+    "sym_852f49a4179441ccd6c3d1fd",
+    "sym_590826e282089c15ceac1a60",
+    "sym_dfc119cc70f34a897f0cd3b6",
+    "sym_bf6258fdf52fb59b1e52a253",
+    "sym_54a79177f262ae2e3a7b6ac2",
+    "sym_8cef2bf7ab76988352b9e714",
+    "sym_f214f5cc97725e2100e029ff",
+    "sym_30e40e903b02558425f99248",
+    "sym_c26c9c1c429120b2618d0a67",
+    "sym_c564244577c11fefda54cffc",
+    "sym_62033a720610eb2d31fcf111",
+    "sym_e575e78730238dd073041016",
+    "sym_36b601065706eeaace40a6a6",
+    "sym_fe3a488faf28b4660a014d83",
+    "sym_9ecf09264f2b384d95f04676",
+    "sym_66ce8935b78823269eaf4603",
+    "sym_343f0741ff62c354bd69de19",
+    "sym_5c57f7fb3b784474847c5514",
+    "sym_ba95248c17aeb0ecb7f4c5b4",
+    "sym_b96bafd84cfddbfc30124388",
+    "sym_0ed7524bebff2e277069e367",
+    "sym_be2d8c5dbb64f167dc6a5720",
+    "sym_b048591802e06c11448fd55c",
+    "sym_91b1281c260a36749347ad6d",
+    "sym_3dea91b3c168a8d700f5e11d",
+    "sym_680d3c1ce90c4a5c36f1773c"
+  ],
+  "preserved_historical_case": "equipment::equipment.native.quest_loot.native4.shiplink_historical",
+  "limits": [
+    "Only Category has its own root345 observational name-role acceptance. Kind/Quantity retain root54 joint historical scopes, with individual dynamic_status not-run; completion_result remains not-run.",
+    "The historical Shiplink witness changed Slot, RawKind and Quantity jointly. It does not isolate these fields.",
+    "Category 5 and completion results 0/1 retain their scoped source meanings; no broader native enum qualification is claimed.",
+    "Nonce, counter and Slot wrappers remain identity or allocation bookkeeping. HasExtras has no qualified semantic meaning."
+  ],
+  "cases": [
+    {
+      "case_id": "native.loot_allocation.kind",
+      "canonical_owner": "actors",
+      "kind": "consumer_qualified_case_definition",
+      "source_ids": [
+        "sym_26dae8e650d1cb474138fb20"
+      ],
+      "claimed_meaning": "Installed biased 16-bit compact kind selects a physical descriptor; -1 encodes 0x7fff to disable its slot. This is separate from an inventory item grant.",
+      "wire_contract": "Selected root.field10 / 80801701.field1[slot] / 81829.field0, uint16.",
+      "dynamic_status": "verified-observational",
+      "producer_consumer": [
+        "v2/internal/bap/loot_pickup.go:46-56 native request parser;79-151 selected field10 encoder;154-190 inverse decoder",
+        "v2/internal/bap/quest_loot.go:79-107 exact DB projection;114-153 owned request conversion/outcomes",
+        "v2/internal/db/quest_loot.go:153-242 allocation;276-328 original-bound objective credit;330-429 pickup"
+      ],
+      "scenario": {
+        "accepted_context": "Retained native4 fixedKind35893/compact3125\u2192installedShiplink descriptor and visible physical-drop marker/pickable allocation\u2192ordinary matching0259. No new runtime.",
+        "broader_followup": "No isolated Kind/disabled-word causality, three-variant difference, all-kind domain, pixel ownership or current ownership/dedup behavior is inferred or required for this fixed-input O scope."
+      },
+      "limits": [
+        "Starting owned Scattered Pack/known access is a disclosed disposable prerequisite fixture.",
+        "Deterministic qualifying-drop quantity4, canonical Shiplink variant and hidden quest consumption are explicit preservation policies; no retail RNG parity claim.",
+        "Native gameplay used qualified bounded vitality/super assistance and guarded known travel; actual controller kill and physical pickup earned credit.",
+        "One real pickup and progress4/100 validated; full Scattered Pack completion is not claimed.",
+        "Earlier failed traces/allocation1 preserved; no departed-purge guard relaxation.",
+        "Disabled slot is a joint Kind/Quantity/Category/nonce transition required by current encoder, not an isolated one-word Kind intervention.",
+        "No complete class/enum domain, retail RNG/yield, current ownership/participation/dedup behavior pass, generic descriptor/collision or all-item render promotion.",
+        "Quantity carrier/credit roles and CompletionResult1 remain separately pending as301a. All source/case IDs and original evidence/history preserved.",
+        "Allocation535 to pickup1290 is345.1893323s; exact nonce/active persisted binding survives until the real pickup, not a continuous native sampler or same-frame screenshot join.",
+        "Physical-drop marker and post-pickup tooltip are accepted original run images, not an uninterrupted movie or identical-camera ABA.",
+        "Known three installed Shiplink kinds35893\u201395 share the same gameplay/visual; only35893 occurs in this fixed proof and no variant difference is invented."
+      ],
+      "existing_joint_historical_acceptances": [
+        {
+          "root_review": "inventory/root-result-reviews.jsonl:54",
+          "review_id": "root-equipment-native4-shiplink-historical",
+          "status": "verified-observational",
+          "linked_case_ids": [
+            "equipment::equipment.native.quest_loot.native4.shiplink_historical"
+          ],
+          "source_ids": [
+            "sym_26dae8e650d1cb474138fb20"
+          ],
+          "scope": "Historical real Venus Vandal kill produces a physical Shiplink allocation; a real0259 pickup jointly disables that slot and publishes the original quest's4/100 counter observation.",
+          "source_coverage_limit": "Joint historical observation only; listed fields remain distinct and are not independently qualified by this witness.",
+          "individual_case_dynamic_status": "not-run",
+          "evidence": [
+            "infrastructure/physical-loot-role001/proposal001.json",
+            "infrastructure/physical-loot-role001/current-source-bridge001.json"
+          ],
+          "not_claimed": [
+            "Joint historical observation; no independent causality for each quantity, nonce/category or counter member and no whole loot struct acceptance.",
+            "Current ownership/participation/dedup guards changed; this is not a current behavior pass.",
+            "One real pickup and4/100 only; no full quest completion, retail drop RNG or variant parity.",
+            "Owned starting quest/access, deterministic quantity4, canonical variant, vitality/super assistance and guarded travel remain disclosed."
+          ]
+        }
+      ],
+      "quantity_units_note": "Quantity is persisted quest credit in this exact policy, not the number of spawned physical baubles.",
+      "prior_assessment_before428": {
+        "case_id": "native.loot_allocation.kind",
+        "canonical_owner": "actors",
+        "kind": "consumer_qualified_case_definition",
+        "source_ids": [
+          "sym_26dae8e650d1cb474138fb20"
+        ],
+        "claimed_meaning": "Installed biased 16-bit compact kind selects a physical descriptor; -1 encodes 0x7fff to disable its slot. This is separate from an inventory item grant.",
+        "wire_contract": "Selected root.field10 / 80801701.field1[slot] / 81829.field0, uint16.",
+        "dynamic_status": "not-run",
+        "producer_consumer": [
+          "v2/internal/bap/loot_pickup.go:46-56 native request parser;79-151 selected field10 encoder;154-190 inverse decoder",
+          "v2/internal/bap/quest_loot.go:79-107 exact DB projection;114-153 owned request conversion/outcomes",
+          "v2/internal/db/quest_loot.go:153-242 allocation;276-328 original-bound objective credit;330-429 pickup"
+        ],
+        "scenario": {
+          "controls": "Known representative installed kind versus disabled slot, same owned context.",
+          "observations": "Actual qualified native world/completion consumer, original wire and owned state. Packets alone are not visual proof."
+        },
+        "limits": [
+          "No per-content-ID trial. Current ownership/dedup behavior is not established by the historical witness.",
+          "Definition only; no native result promotion.",
+          "Historical Shiplink is a separate joint Slot/RawKind/Quantity observation."
+        ],
+        "existing_joint_historical_acceptances": [
+          {
+            "root_review": "inventory/root-result-reviews.jsonl:54",
+            "review_id": "root-equipment-native4-shiplink-historical",
+            "status": "verified-observational",
+            "linked_case_ids": [
+              "equipment::equipment.native.quest_loot.native4.shiplink_historical"
+            ],
+            "source_ids": [
+              "sym_26dae8e650d1cb474138fb20"
+            ],
+            "scope": "Historical real Venus Vandal kill produces a physical Shiplink allocation; a real0259 pickup jointly disables that slot and publishes the original quest's4/100 counter observation.",
+            "source_coverage_limit": "Joint historical observation only; listed fields remain distinct and are not independently qualified by this witness.",
+            "individual_case_dynamic_status": "not-run",
+            "evidence": [
+              "infrastructure/physical-loot-role001/proposal001.json",
+              "infrastructure/physical-loot-role001/current-source-bridge001.json"
+            ],
+            "not_claimed": [
+              "Joint historical observation; no independent causality for each quantity, nonce/category or counter member and no whole loot struct acceptance.",
+              "Current ownership/participation/dedup guards changed; this is not a current behavior pass.",
+              "One real pickup and4/100 only; no full quest completion, retail drop RNG or variant parity.",
+              "Owned starting quest/access, deterministic quantity4, canonical variant, vitality/super assistance and guarded travel remain disclosed."
+            ]
+          }
+        ],
+        "quantity_units_note": "Quantity is persisted quest credit in this exact policy, not the number of spawned physical baubles."
+      },
+      "root_review": 428,
+      "root_review_id": "root-fixed-loot-kind302",
+      "accepted_scope": "On the retained native4 Venus Vandal\u2192physical Shiplink pickup route, fixed wire Kind35893 (native compact3125) occurs in the exact allocation2/slot0 that subsequently produces the source-qualified visible drop marker/pickable object context and real0259 request with matching nonce. Installed descriptor lookup maps this fixed input to the shared Shiplink gameplay/loot visual. The ordinary pickup jointly publishes the coherent disabled slot. This is a bounded observed Kind/content-descriptor/allocation role, not isolated Kind causality.",
+      "evidence": [
+        "identity/fixed-kind-observation-reuse302.json",
+        "infrastructure/physical-loot-role001/native-source001.json",
+        "infrastructure/physical-loot-role001/native-decode001.json",
+        "captures/rpcs3/analysis/20261014-scattered-pack-native-auxiliary-loot/independent-native4-acceptance-review.json"
+      ]
+    },
+    {
+      "case_id": "native.loot_allocation.quantity",
+      "canonical_owner": "actors",
+      "kind": "consumer_qualified_case_definition",
+      "source_ids": [
+        "sym_4bbda5e79cbf7a69927268df"
+      ],
+      "claimed_meaning": "Signed native allocation carrier for the persisted bound quest-credit amount in this exact policy; server pickup applies the original binding quantity, without an inventory item grant. Physical multiplicity and independent native arithmetic remain unqualified.",
+      "wire_contract": "81829.field1: signed 32-bit via sign-bit XOR; live quantity > 0, disabled quantity 0.",
+      "dynamic_status": "verified-observational",
+      "producer_consumer": [
+        "v2/internal/bap/loot_pickup.go:46-56 native request parser;79-151 selected field10 encoder;154-190 inverse decoder",
+        "v2/internal/bap/quest_loot.go:79-107 exact DB projection;114-153 owned request conversion/outcomes",
+        "v2/internal/db/quest_loot.go:153-242 allocation;276-328 original-bound objective credit;330-429 pickup"
+      ],
+      "scenario": {
+        "accepted_context": "Observed exact signed native allocation Quantity1 as the carrier of the original persisted quest-credit amount: one real personal Vandal kill allocates it, ordinary proximity0259 consumes it, and ScatteredPack visibly advances4\u21925/100. Server binding supplies the credit; native physical-object multiplicity/arithmetic remains unqualified.",
+        "observations": "Fresh real personal Vandal kill4549\u2192allocation3 Quantity1/drop4550\u2192one ordinary proximity0259 frame5845\u2192whole resource5846\u2192result0 frame5847; original quest visibly4/100\u21925/100, revision2\u21923, same Titan40/284. Original earned4 donor/quest-access fixture and private pre-admission quantity1 policy are disclosed.",
+        "chronology": "Request was0.719s after Lift394 returned and50.654s before backstep397 began; previous attribution to397 is withdrawn, and397 only confirmed persisted5.",
+        "broader_followup": "No matched quantity4 control, native quantity arithmetic, physical object count, independent render causality or complete policy/domain claim."
+      },
+      "limits": [
+        "Quantity is replicated persisted quest credit in this exact policy, not proven bauble count or independent native arithmetic. No isolated wire-word/render C, retail yield/RNG, all-quest/all-kind, Category/nonce/result semantics, or denominator100 promotion.",
+        "Retained quantity4 and Kind428/result310 scopes stay separate. Source/static associations do not transfer another native grade; no owner/ledger edits are made by this result.",
+        "47/47 nonempty actual resource bodies (drop1+pickup46), complete0259 request/result and complete incident envelope consumed with zero sub-byte padding. Actual kill envelope SHA equals bound source. Event-specific kill body is not newly native-schema-qualified: attempted retained8-event80803021 template refused on this9-event variant and is excluded; unchanged strict handler/content join reused.",
+        "Ordinary travel first established safe floor; after ordinary respawn, guarded travel returned to that exact measured floor. Player100\u00d7 vitality scaling/finite refresh and bounded camera aim used, with journals; no enemy health, mission sensor, outcome or quest-counter writes.",
+        "One early L2+R2 command was a mistaken fire mapping (Super combination); activation not established and no allocation resulted. Subsequent rifle misses/visual apparent defeat were not accepted. Exactly one source-qualified Vandal kill/drop and one0259 are proved.",
+        "Initial180/60/30s planning budgets did not describe the longer continued ordinary guarded approach/recovery. Individual helpers/recorders remained finite; additional short playback clips retained. Pickup387600s recording covers actual collection; there is no uninterrupted kill\u2192pickup\u2192final-UI video claim. Original UI and physical-drop PNGs plus exact wire/DB chain carry this O scope.",
+        "Catalog quantity4\u21921 is disclosed private pre-admission policy; the same persisted binding supplies server credit. This does not isolate native physical multiplicity or client quantity arithmetic.",
+        "Earned4/100 donor and initial quest/access fixture remain disclosed; original native60 refusal/death/respawn retained. Exactoriginal playerlimits restored and584/clients closed before234handoff."
+      ],
+      "existing_joint_historical_acceptances": [
+        {
+          "root_review": "inventory/root-result-reviews.jsonl:54",
+          "review_id": "root-equipment-native4-shiplink-historical",
+          "status": "verified-observational",
+          "linked_case_ids": [
+            "equipment::equipment.native.quest_loot.native4.shiplink_historical"
+          ],
+          "source_ids": [
+            "sym_4bbda5e79cbf7a69927268df"
+          ],
+          "scope": "Historical real Venus Vandal kill produces a physical Shiplink allocation; a real0259 pickup jointly disables that slot and publishes the original quest's4/100 counter observation.",
+          "source_coverage_limit": "Joint historical observation only; listed fields remain distinct and are not independently qualified by this witness.",
+          "individual_case_dynamic_status": "not-run",
+          "evidence": [
+            "infrastructure/physical-loot-role001/proposal001.json",
+            "infrastructure/physical-loot-role001/current-source-bridge001.json"
+          ],
+          "not_claimed": [
+            "Joint historical observation; no independent causality for each quantity, nonce/category or counter member and no whole loot struct acceptance.",
+            "Current ownership/participation/dedup guards changed; this is not a current behavior pass.",
+            "One real pickup and4/100 only; no full quest completion, retail drop RNG or variant parity.",
+            "Owned starting quest/access, deterministic quantity4, canonical variant, vitality/super assistance and guarded travel remain disclosed."
+          ]
+        }
+      ],
+      "quantity_units_note": "Quantity is persisted quest credit in this exact policy, not the number of spawned physical baubles.",
+      "prior_assessment_before434": {
+        "case_id": "native.loot_allocation.quantity",
+        "canonical_owner": "actors",
+        "kind": "consumer_qualified_case_definition",
+        "source_ids": [
+          "sym_4bbda5e79cbf7a69927268df"
+        ],
+        "claimed_meaning": "Physical allocation signed quantity. Current pickup also increments the original bound quest objective by that persisted quantity, without an inventory grant.",
+        "wire_contract": "81829.field1: signed 32-bit via sign-bit XOR; live quantity > 0, disabled quantity 0.",
+        "dynamic_status": "not-run",
+        "producer_consumer": [
+          "v2/internal/bap/loot_pickup.go:46-56 native request parser;79-151 selected field10 encoder;154-190 inverse decoder",
+          "v2/internal/bap/quest_loot.go:79-107 exact DB projection;114-153 owned request conversion/outcomes",
+          "v2/internal/db/quest_loot.go:153-242 allocation;276-328 original-bound objective credit;330-429 pickup"
+        ],
+        "scenario": {
+          "controls": "Representative quantity contrast at qualified physical/objective consumer; hold kind/context.",
+          "observations": "Actual qualified native world/completion consumer, original wire and owned state. Packets alone are not visual proof."
+        },
+        "limits": [
+          "Historical 4/100 is joint pickup/quantity evidence, not individual quantity causality.",
+          "Definition only; no native result promotion.",
+          "Historical Shiplink is a separate joint Slot/RawKind/Quantity observation."
+        ],
+        "existing_joint_historical_acceptances": [
+          {
+            "root_review": "inventory/root-result-reviews.jsonl:54",
+            "review_id": "root-equipment-native4-shiplink-historical",
+            "status": "verified-observational",
+            "linked_case_ids": [
+              "equipment::equipment.native.quest_loot.native4.shiplink_historical"
+            ],
+            "source_ids": [
+              "sym_4bbda5e79cbf7a69927268df"
+            ],
+            "scope": "Historical real Venus Vandal kill produces a physical Shiplink allocation; a real0259 pickup jointly disables that slot and publishes the original quest's4/100 counter observation.",
+            "source_coverage_limit": "Joint historical observation only; listed fields remain distinct and are not independently qualified by this witness.",
+            "individual_case_dynamic_status": "not-run",
+            "evidence": [
+              "infrastructure/physical-loot-role001/proposal001.json",
+              "infrastructure/physical-loot-role001/current-source-bridge001.json"
+            ],
+            "not_claimed": [
+              "Joint historical observation; no independent causality for each quantity, nonce/category or counter member and no whole loot struct acceptance.",
+              "Current ownership/participation/dedup guards changed; this is not a current behavior pass.",
+              "One real pickup and4/100 only; no full quest completion, retail drop RNG or variant parity.",
+              "Owned starting quest/access, deterministic quantity4, canonical variant, vitality/super assistance and guarded travel remain disclosed."
+            ]
+          }
+        ],
+        "quantity_units_note": "Quantity is persisted quest credit in this exact policy, not the number of spawned physical baubles."
+      },
+      "root_review": 434,
+      "root_review_id": "root-physical-quantity314-result410",
+      "accepted_scope": "Observed exact signed native allocation Quantity1 as the carrier of the original persisted quest-credit amount: one real personal Vandal kill allocates it, ordinary proximity0259 consumes it, and ScatteredPack visibly advances4\u21925/100. Server binding supplies the credit; native physical-object multiplicity/arithmetic remains unqualified.",
+      "evidence": [
+        "identity/physical-quantity314/result410.json",
+        "identity/physical-quantity314/actual-native-proof408.json",
+        "identity/physical-quantity314/final-state405.json",
+        "identity/physical-quantity314/closure404.json"
+      ]
+    },
+    {
+      "case_id": "native.loot_allocation.category",
+      "canonical_owner": "actors",
+      "kind": "consumer_qualified_case_definition",
+      "source_ids": [
+        "sym_f2c1ca5802c080a617e4234a",
+        "sym_62033a720610eb2d31fcf111"
+      ],
+      "claimed_meaning": "Biased four-bit allocation category separately copied into native pickup. Actual Shiplink Category5/code6 is echoed by the real0259 request. Native physical reconciliation accepts3/5; no human-readable names are assigned to those values.",
+      "wire_contract": "81829.field2 and 80801757 request prefix: uint4 = value + 1.",
+      "dynamic_status": "verified-observational",
+      "producer_consumer": [
+        "v2/internal/bap/loot_pickup.go:46-56 native request parser;79-151 selected field10 encoder;154-190 inverse decoder",
+        "v2/internal/bap/quest_loot.go:79-107 exact DB projection;114-153 owned request conversion/outcomes",
+        "v2/internal/db/quest_loot.go:153-242 allocation;276-328 original-bound objective credit;330-429 pickup"
+      ],
+      "scenario": {
+        "accepted_context": "Exact historical real Venus Vandal Shiplink allocation535 and native pickup1290, alongside the prior54 physical-drop and quest4/100 originals.",
+        "observations": "Whole resource framing and exact selected bodies close under pristine native descriptors; Category5 is echoed with the exact owned nonce. Independent prefix bits96:100 carry code6;1290 request carries the same code6.",
+        "broader_followup": "No independent Category causal contrast is claimed or required for this bounded name-role acceptance."
+      },
+      "limits": [
+        "No named category5 generic-drop label or meaning for category3/all other values.",
+        "No isolated category causality, independent pickup permission, whole loot struct or retail RNG/variant parity.",
+        "No new current ownership/participation/dedup acceptance, full quest completion or completion-result UI meaning.",
+        "Quantity is persisted quest credit in this policy, not physical bauble count; no new independent Kind/Quantity visual acceptance."
+      ],
+      "prior_case_assessment": {
+        "case_id": "native.loot_allocation.category",
+        "canonical_owner": "actors",
+        "kind": "consumer_qualified_case_definition",
+        "source_ids": [
+          "sym_f2c1ca5802c080a617e4234a",
+          "sym_62033a720610eb2d31fcf111"
+        ],
+        "claimed_meaning": "Biased four-bit allocation category echoed by native pickup. Source accepts only 5, observed as generic-drop; other encoded values have no claimed names.",
+        "wire_contract": "81829.field2 and 80801757 request prefix: uint4 = value + 1.",
+        "dynamic_status": "not-run",
+        "producer_consumer": [
+          "v2/internal/bap/loot_pickup.go:46-56 native request parser;79-151 selected field10 encoder;154-190 inverse decoder",
+          "v2/internal/bap/quest_loot.go:79-107 exact DB projection;114-153 owned request conversion/outcomes",
+          "v2/internal/db/quest_loot.go:153-242 allocation;276-328 original-bound objective credit;330-429 pickup"
+        ],
+        "scenario": {
+          "controls": "Qualify the category 5 association; establish a real consumer before an independent contrast.",
+          "observations": "Actual qualified native world/completion consumer, original wire and owned state. Packets alone are not visual proof."
+        },
+        "limits": [
+          "No expansion into 15 named enum cases or a generic pickup permission.",
+          "Definition only; no native result promotion.",
+          "Historical Shiplink is a separate joint Slot/RawKind/Quantity observation."
+        ]
+      },
+      "coordinator_review": {
+        "root_review": "inventory/root-result-reviews.jsonl:345",
+        "review_id": "root-physical-loot-category001",
+        "status": "verified-observational",
+        "scope": "Only the prior54 actual Shiplink physical allocation/pickup: allocation Category5 (biased four-bit code6) is independently decoded in535 and echoed by real native0259 request1290 alongside the exact owned nonce. Native reconciliation admits Category3/5 and its request constructor copies Category separately. This qualifies the generic category field and request/echo association jointly with the previously accepted physical pickup/quest4/100 endpoint.",
+        "covered_source_ids": [
+          "sym_62033a720610eb2d31fcf111",
+          "sym_f2c1ca5802c080a617e4234a"
+        ],
+        "new_visual_experiments": 0
+      },
+      "evidence": [
+        "infrastructure/physical-loot-role001/proposal001.json",
+        "infrastructure/physical-loot-role001/native-decode001.json",
+        "captures/rpcs3/analysis/20261014-scattered-pack-native-auxiliary-loot/independent-native4-acceptance-review.json"
+      ]
+    },
+    {
+      "case_id": "native.loot_pickup.completion_result",
+      "canonical_owner": "actors",
+      "kind": "consumer_qualified_case_definition",
+      "source_ids": [
+        "sym_5c57f7fb3b784474847c5514",
+        "sym_ba95248c17aeb0ecb7f4c5b4"
+      ],
+      "claimed_meaning": "Generated pickup completion result: successful 0 is captured; rejected 1 is reconstructed generic non-success, with the exact retail error name unresolved.",
+      "wire_contract": "Go uint8 encoded in a native four-bit generated completion result; the completion source nonce is zero, not an item key.",
+      "dynamic_status": "not-run",
+      "producer_consumer": [
+        "v2/internal/bap/loot_pickup.go:46-56 native request parser;79-151 selected field10 encoder;154-190 inverse decoder",
+        "v2/internal/bap/quest_loot.go:79-107 exact DB projection;114-153 owned request conversion/outcomes",
+        "v2/internal/db/quest_loot.go:153-242 allocation;276-328 original-bound objective credit;330-429 pickup"
+      ],
+      "scenario": {
+        "controls": "Current ordinary0259 scope is source-only protocol completion. No standalone forced result1 visual trial is supported merely to decorate transient ticket bookkeeping. A separate installed caller with a real follow-on callback requires its own recipient join.",
+        "observations": "Exact shared pool/callback registration, result compare and cleanup plus absent follow-on binding are source-qualified. Actual entry-PC/register invocation and full native WS601\u2192808017ab registration are incomplete; optional method-selected tracking consequences remain unqualified. Existing resource/slot/quest observations remain separate."
+      },
+      "limits": [
+        "No captured retail-specific rejection enum name or native error UI.",
+        "Definition only; no native result promotion.",
+        "Historical Shiplink is a separate joint Slot/RawKind/Quantity observation.",
+        "Source310 is accepted supporting-protocol-completion metadata only; preserve current not-run/N, original history and both source IDs. No result-grade, Kind/Quantity/Category or source-census promotion.",
+        "No actual entry-PC/register sample or full native incoming0x0b context-to-callback/WS601\u2192808017ab descriptor mapping is claimed.",
+        "Optional method-selected tracking from response+4 may have wider publication/readiness consequences; its activation and consequences for this exact0259 request remain unqualified.",
+        "The absent follow-on callback is specific to this ordinary physical sender. No global-unused, all-method no-UI, result1 retry/error-display or physical-removal claim follows."
+      ],
+      "values": [
+        {
+          "symbol": "lootPickupSucceeded",
+          "value": 0,
+          "claim": "Observed successful completion; current visual effect pending."
+        },
+        {
+          "symbol": "lootPickupRejected",
+          "value": 1,
+          "claim": "Reconstructed non-success policy; retail-specific name unqualified."
+        }
+      ],
+      "prior_assessment_before_source310": {
+        "case_id": "native.loot_pickup.completion_result",
+        "canonical_owner": "actors",
+        "kind": "consumer_qualified_case_definition",
+        "source_ids": [
+          "sym_5c57f7fb3b784474847c5514",
+          "sym_ba95248c17aeb0ecb7f4c5b4"
+        ],
+        "claimed_meaning": "Generated pickup completion result: successful 0 is captured; rejected 1 is reconstructed generic non-success, with the exact retail error name unresolved.",
+        "wire_contract": "Go uint8 encoded in a native four-bit generated completion result; the completion source nonce is zero, not an item key.",
+        "dynamic_status": "not-run",
+        "producer_consumer": [
+          "v2/internal/bap/loot_pickup.go:46-56 native request parser;79-151 selected field10 encoder;154-190 inverse decoder",
+          "v2/internal/bap/quest_loot.go:79-107 exact DB projection;114-153 owned request conversion/outcomes",
+          "v2/internal/db/quest_loot.go:153-242 allocation;276-328 original-bound objective credit;330-429 pickup"
+        ],
+        "scenario": {
+          "controls": "Identify actual native completion/error feedback before claiming a visible effect.",
+          "observations": "Actual qualified native world/completion consumer, original wire and owned state. Packets alone are not visual proof."
+        },
+        "limits": [
+          "No captured retail-specific rejection enum name or native error UI.",
+          "Definition only; no native result promotion.",
+          "Historical Shiplink is a separate joint Slot/RawKind/Quantity observation."
+        ],
+        "values": [
+          {
+            "symbol": "lootPickupSucceeded",
+            "value": 0,
+            "claim": "Observed successful completion; current visual effect pending."
+          },
+          {
+            "symbol": "lootPickupRejected",
+            "value": 1,
+            "claim": "Reconstructed non-success policy; retail-specific name unqualified."
+          }
+        ]
+      },
+      "current_source_classification": "source-binding",
+      "current_source_role": "supporting-protocol-completion-outcome",
+      "current_source_claim": "For this ordinary0259 caller, the four-bit generic application result feeds the shared transient completion-ticket callback; the caller installs no follow-on entity callback. Success0 is captured; reconstructed generic rejection1 has no established retail-specific error UI, retry or physical-removal meaning.",
+      "source_review310": {
+        "evidence": "identity/physical-pickup-completion-source310.json",
+        "sha256": "6fb5fcf3e78b1c5f15d15c61e3acb9c45165f5e36528257193a0f2b51eec779f",
+        "root_review_ids": [
+          "root-physical-completion-source310-sym_5c57f7fb3b784474847c5514",
+          "root-physical-completion-source310-sym_ba95248c17aeb0ecb7f4c5b4"
+        ],
+        "dynamic_promotion": false
+      }
+    }
+  ]
+}

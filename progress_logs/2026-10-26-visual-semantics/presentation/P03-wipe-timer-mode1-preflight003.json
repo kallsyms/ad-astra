@@ -1,0 +1,79 @@
+{
+  "pass_all": true,
+  "cases": [
+    {
+      "case": "settled",
+      "outcome": "pass",
+      "observed": [
+        [
+          0,
+          4,
+          null
+        ],
+        [
+          1,
+          5,
+          null
+        ],
+        [
+          1,
+          5,
+          null
+        ],
+        [
+          1,
+          1,
+          null
+        ],
+        [
+          1,
+          1,
+          20
+        ]
+      ]
+    },
+    {
+      "case": "mode5_timeout",
+      "outcome": "timeout",
+      "observed": [
+        [
+          1,
+          5,
+          null
+        ],
+        [
+          1,
+          5,
+          null
+        ],
+        [
+          1,
+          5,
+          null
+        ],
+        [
+          1,
+          5,
+          null
+        ],
+        [
+          1,
+          5,
+          null
+        ],
+        [
+          1,
+          5,
+          null
+        ]
+      ]
+    },
+    {
+      "case": "binding_refusal",
+      "outcome": "refuse",
+      "observed": []
+    }
+  ],
+  "reader_sha256": "bca2823cd2fe9929c38545e2ca9b1d9cdc0ee709e376eb47e04c8be5ae79e6ab",
+  "scope": "Only wait readiness adds exact observed camera1; all snapshot identity/native fields and serving capture/publication guards unchanged. Mode5 never triggers a capture-ready return."
+}

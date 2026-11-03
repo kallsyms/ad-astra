@@ -1,0 +1,223 @@
+package bap
+
+import (
+	"context"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"io"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+type pause032Clock struct {
+	Started      bool   `json:"started"`
+	World        uint64 `json:"world"`
+	Origin       uint32 `json:"origin"`
+	Ticks        int32  `json:"ticks"`
+	Paused       bool   `json:"paused"`
+	SegmentStart uint32 `json:"segment_start"`
+	Revision     uint64 `json:"revision"`
+}
+
+func pause032State(core *selectedAccountCore) pause032Clock {
+	clock, world := core.publicationGameplayClock()
+	return pause032Clock{clock.started, world, clock.origin, clock.ticks, clock.paused, clock.segmentStart, clock.revision}
+}
+
+func pause032Rows(t *testing.T, label string, rows []SelectedAccountResponse) []map[string]any {
+	t.Helper()
+	var output []map[string]any
+	for _, row := range rows {
+		if row.RowKind != SASensorAuthUpdate {
+			continue
+		}
+		stream, err := parseSensorInitializationRecords(row.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, record := range stream.Records {
+			if record.Key.Variant != 15 {
+				continue
+			}
+			board, reset, err := parseActivityScoreboard(record.initialSensorRecord)
+			if err != nil {
+				t.Fatal(err)
+			}
+			output = append(output, map[string]any{
+				"stage": label, "context": row.Context, "sequence": stream.Header.Sequence,
+				"stream_start": stream.Header.StreamStart, "epoch": stream.Header.Epoch,
+				"record_key": record.Key, "record_bits": record.Bits,
+				"record_hex": hex.EncodeToString(record.Data), "reset": reset,
+				"payload_hex": hex.EncodeToString(row.Marshal()), "clock": board.ClockReference,
+			})
+		}
+	}
+	return output
+}
+
+// Both cases use one private test selection and an otherwise identical copy of
+// Restoration's definition. Patrol category prevents the ordinary story policy
+// from forcing true, so the real constructor receives each declared Boolean.
+// This fixture never launches a client or changes production registrations.
+func TestVisualGameplayInitiallyPaused032(t *testing.T) {
+	selection := DirectorSelection{ActivityHash: 0xf0320001, ActivityType: directorActivityTypePatrol}
+	if _, exists := activityDefinitions[selection]; exists {
+		t.Fatal("private fixture selection collision")
+	}
+	defer delete(activityDefinitions, selection)
+	var outcomes []map[string]any
+	for _, initiallyPaused := range []bool{false, true} {
+		entry := activityDefinitions[restorationActivity]
+		entry.Global.GameplayClockInitiallyPaused = initiallyPaused
+		activityDefinitions[selection] = entry
+
+		join := SelectedAccountJoin{ServiceToken: 700, Identity: SelectedAccountJoinIdentity{CharacterKey: 901, HardwareID: [8]byte{3, 2, 1}}}
+		body, err := join.Marshal()
+		if err != nil {
+			t.Fatal(err)
+		}
+		var token [8]byte
+		binary.BigEndian.PutUint64(token[:], join.ServiceToken)
+		request := NewSelectedAccountRequest(token, SAJoinRequest, body, 0)
+		connection := &storyPartialWriteConn{}
+		session := &Session{role: "activity", resourceJoinRole: SelectedAccountPrimaryStream,
+			resourceJoinGeneration: 1, restorationSocket: 1, conn: connection, cryptoReady: true,
+			crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+		session.serviceToken = token
+		admission, err := session.admitSelectedAccountCore(context.Background(), request, selection)
+		if err != nil {
+			t.Fatal(err)
+		}
+		core := session.selectedCore
+		if core.ResumedMission || core.Role != SelectedAccountPrimaryStream || core.Catalog == "" || core.Definition.GameplayClockInitiallyPaused != initiallyPaused {
+			t.Fatal("constructor did not retain the exact fresh primary test definition")
+		}
+		if got := pause032State(core); got.Started {
+			t.Fatal("constructor started clock before any publication receipt", got)
+		}
+		result := map[string]any{"initially_paused": initiallyPaused, "constructor": pause032State(core)}
+		records := pause032Rows(t, "admission_prepared", admission)
+
+		// Future At freezes automatic wall-time advancement. Explicit sequence
+		// floors below are deterministic inputs to the real publication methods.
+		anchor := time.Date(2099, 1, 1, 0, 0, 0, 0, time.UTC)
+		session.towerBubble.restoreSensorClock(sensorClockState{Sequence: 100, Frame: 100, At: anchor})
+		published, err := session.publishSelectedAccountCore(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		result["scene_prepared"] = pause032State(core)
+		if pause032State(core).Started {
+			t.Fatal("scene preparation committed clock before write")
+		}
+		messages := selectedAccountResponseBatch(published)
+		connection.fail = true
+		if err := session.writeMessages(messages); !errors.Is(err, io.ErrClosedPipe) {
+			t.Fatal("expected actual partial-write refusal", err)
+		}
+		if pause032State(core).Started {
+			t.Fatal("failed scene burst committed clock")
+		}
+		result["scene_failed_write"] = pause032State(core)
+		connection.fail = false
+		if err := session.writeMessages(messages); err != nil {
+			t.Fatal(err)
+		}
+		afterScene := pause032State(core)
+		if afterScene.Started == initiallyPaused {
+			t.Fatal("first committed scene did not distinguish initial pause policy", afterScene)
+		}
+		result["scene_committed"] = afterScene
+		actualScene := feedbackBatchRows(t, outboundBatch{messages: messages})
+		records = append(records, pause032Rows(t, "scene_committed", actualScene)...)
+
+		lifeKey := core.lifetimeSensorKey()
+		baseline, err := core.storyBaselineAuthorities()
+		if err != nil {
+			t.Fatal(err)
+		}
+		life, ok := baseline[lifeKey].(ActivityLifetimeState)
+		if !ok {
+			t.Fatal("admitted scene lacks a typed initial lifetime")
+		}
+		previous := life.Phase
+		life.Phase = ActivityLifetimePlaying
+		stage, changed, err := core.prepareStartupLifetimeStage(previous, life)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if stage.startsGameplay != initiallyPaused {
+			t.Fatal("first Playing candidate does not carry the declared policy")
+		}
+		wire := *session.restorationWire()
+		wire.restoreSensorClock(sensorClockState{Sequence: 1000, Frame: 1000, At: anchor})
+		clock, world := core.publicationGameplayClock()
+		playing, candidate, err := stage.responseWithGameplayClock(&wire, token, clock, world)
+		if err != nil {
+			t.Fatal(err)
+		}
+		receipt := &missionPublicationReceipt{core: core, generation: session.resourceJoinGeneration, clock: candidate, commitStates: changed}
+		playing.missionPublication = receipt
+		*session.restorationWire() = wire
+		result["Playing_prepared"] = pause032State(core)
+		playingMessages := selectedAccountResponseBatch([]SelectedAccountResponse{playing})
+		connection.fail = true
+		if err := session.writeMessages(playingMessages); !errors.Is(err, io.ErrClosedPipe) {
+			t.Fatal("expected actual Playing partial-write refusal", err)
+		}
+		if receipt.written.Load() || pause032State(core) != afterScene {
+			t.Fatal("failed Playing write changed origin or state")
+		}
+		result["Playing_failed_write"] = pause032State(core)
+		connection.fail = false
+		if err := session.writeMessages(playingMessages); err != nil {
+			t.Fatal(err)
+		}
+		afterPlaying := pause032State(core)
+		if !receipt.written.Load() || !afterPlaying.Started || afterPlaying.World != 700 {
+			t.Fatal("successful Playing did not commit the same world")
+		}
+		if initiallyPaused && afterPlaying.Origin != wire.sensorSequence || !initiallyPaused && afterPlaying.Origin != afterScene.Origin {
+			t.Fatal("Playing replaced the wrong origin", afterPlaying)
+		}
+		result["Playing_committed"] = afterPlaying
+
+		session.towerBubble.restoreSensorClock(sensorClockState{Sequence: 1300, Frame: 1300, At: anchor})
+		sample, err := session.gameplayStatusResponse(token, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sampleMessages := selectedAccountResponseBatch([]SelectedAccountResponse{sample})
+		if err := session.writeMessages(sampleMessages); err != nil {
+			t.Fatal(err)
+		}
+		sampled := pause032State(core)
+		if sampled.Origin != afterPlaying.Origin || sampled.Ticks != int32(session.towerBubble.sensorSequence-sampled.Origin) {
+			t.Fatal("sample did not retain the committed origin", sampled)
+		}
+		result["sample_committed"] = sampled
+		actualSample := feedbackBatchRows(t, outboundBatch{messages: sampleMessages})
+		records = append(records, pause032Rows(t, "sample_committed", actualSample)...)
+		result["actual_F15_records"] = records
+		outcomes = append(outcomes, result)
+	}
+	path := os.Getenv("D1_VISUAL_PAUSE032_OUTPUT")
+	if path == "" {
+		t.Fatal("witness output path is required")
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	encoded, err := json.MarshalIndent(map[string]any{"scope": "real constructor/publication/whole-write execution; synthetic private definition and deterministic logical sequence inputs", "cases": outcomes}, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, append(encoded, '\n'), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("recorded real constructor, scene and first Playing commits plus final F15 at %s", path)
+}

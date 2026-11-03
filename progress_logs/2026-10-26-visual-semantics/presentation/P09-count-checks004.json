@@ -1,0 +1,35 @@
+{
+  "id": "P09-count-focused004",
+  "status": "PASS",
+  "tests": [
+    "TestVisualCountPairedActualWriterAndExactCleanup",
+    "TestVisualCountQueuedDriftRefusesAndRetires/owner",
+    "TestVisualCountQueuedDriftRefusesAndRetires/epoch",
+    "TestVisualCountQueuedDriftRefusesAndRetires/generation",
+    "TestVisualCountQueuedDriftRefusesAndRetires/deadline",
+    "TestVisualCountQueuedDriftRefusesAndRetires/wave",
+    "TestVisualCountQueuedDriftRefusesAndRetires/pending",
+    "TestVisualCountQueuedDriftRefusesAndRetires/contact",
+    "TestVisualCountQueuedDriftRefusesAndRetires/source",
+    "TestVisualCountQueuedDriftRefusesAndRetires/timer",
+    "TestVisualCountQueuedDriftRefusesAndRetires/waypoint-in-place",
+    "TestVisualCountQueuedDriftRefusesAndRetires/world",
+    "TestVisualCountQueuedDriftRefusesAndRetires",
+    "TestVisualCountPartialAndTimeoutNeverReplayOrLeak/partial",
+    "TestVisualCountPartialAndTimeoutNeverReplayOrLeak/queued-timeout",
+    "TestVisualCountPartialAndTimeoutNeverReplayOrLeak/unqueued-timeout",
+    "TestVisualCountPartialAndTimeoutNeverReplayOrLeak",
+    "TestVisualCountRefusesHotValuesAndUnpairedSequence",
+    "TestVisualCountReplacementActivityRefusesBeforeSavedEventAccess"
+  ],
+  "source_unchanged": true,
+  "source_files": 3493,
+  "source_manifest_sha256": "ba59e32dc241630211fe820fdb4c7f3b812c0b03fb49ab5da7faa2dec6cddfaa",
+  "focused_sha256": "0b6f0de411ecd28e21ab40e8e0e32a5c9cf492de6240f0edf94470aad3716595",
+  "notes": [
+    "001 compile refusal: test Remaining name corrected to RemainingTicks",
+    "002 fixture refused missing world baseline; corrected test uses actual ordinary deploy publisher",
+    "003 all8 bodies/cleanup passed, queued scope errors were correctly rejected but plain; helper003 now wraps standard scope sentinel",
+    "No runtime or visual result"
+  ]
+}

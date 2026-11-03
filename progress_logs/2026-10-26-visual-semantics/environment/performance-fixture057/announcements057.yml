@@ -1,0 +1,12 @@
+name: performance057-visible-venus-then-mars
+# Begin only at the observed Venus notice. Mars uses its retained original ROI.
+steps:
+  - press: {button: cross, duration: 0.12}
+  - wait_image:
+      image: /run/evidence/navigation057/open-director/004-stick.png
+      region: {x: 620, y: 200, width: 580, height: 230}
+      threshold: 0.90
+      timeout: 20
+      interval: 1.0
+  - press: {button: cross, duration: 0.12}
+  - wait: 2.0

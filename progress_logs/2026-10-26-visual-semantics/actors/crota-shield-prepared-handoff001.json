@@ -1,0 +1,102 @@
+{
+  "id": "actors.crota_shield_prepared_handoff001",
+  "created_utc": "2026-10-31T17:33:36.067614+00:00",
+  "status": "offline_prepared_runtime_not_started",
+  "host_staging": {
+    "host": "a7950x",
+    "fixture": "/home/nickgregory/d1-visual-semantics-20261026/actors/shield-prep001/checkpoint5-fixture001.sqlite",
+    "sha256": "ce5f75f65a929c4bd3c0e45dc99602d802a8d60d354ca7e44525083ba64bd631",
+    "bytes": 847872,
+    "original_B007_unchanged": true,
+    "serving": false,
+    "helpers": {
+      "read_crota_shield_v4.py": "b34e081628fbdd8867452d58a478377cdeeaa27a6870461971104a958cf46ac1",
+      "preflight_crota_shield_v4.py": "6478c66369c59510075d349c65107509a8e1b2e6be19067b09cddeeb903087ba"
+    }
+  },
+  "runtime_owner": "visual_presentation_resume; retain their existing control ownership until root handoff",
+  "serving_source": "Normal production initializer. Do not reuse the F39 diagnostic NUX initializer. No new field writer/server helper is needed for an ordinary shield observation.",
+  "bundle": {
+    "staged_root": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/actors/shield-prep001/bundle",
+    "expected_runtime_mount": "/run/evidence (read-only bundle tools and source-tags)",
+    "reader": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/actors/shield-prep001/read_crota_shield_v4.py",
+    "standard_import_root": "/run/tools; existing current repo helper bundle",
+    "ipc_port": 28012,
+    "arguments": [
+      "--pid",
+      "ACTUAL_PID",
+      "--start-ticks",
+      "ACTUAL_PROCESS_START",
+      "--guardian",
+      "ACTUAL_FULL_PLAYER_OWNER",
+      "--seconds",
+      "BOUNDED_SECONDS_0_TO_90",
+      "--output",
+      "NEW_WRITABLE_OUTPUT.jsonl"
+    ],
+    "fixed_actor_snapshot_alias": "retirement-fixed-actor-reader.py is staged byte-identically as bundle/tools/fixed_actor_snapshot.py; SHA b8d4c9aa28fbc57cb86281241ee2b33736034714a9f6c69040f8b98ec96ce6d0"
+  },
+  "qualification_remaining": [
+    "Actual serving image imports/output paths under the effective UID, using the shared environment for every subprocess.",
+    "Ordinary Director Resume5, Current32/Finale and actual registry cbf226c5:2:10/source config8108e2d9, same living player/native/controller/allocation/generation.",
+    "Fresh continuous original video and complete original S05/C06 actor feedback plus actual selected/world/runtime weapon identity; use character2000000021f35ec8 and heavy60000019e757b33c, not old collector constants.",
+    "Visible ordinarily summoned Crota, safe established route/firing view, actual equipped gun tooltip and ammunition.",
+    "Ordinary aimed gun burst, shield decrease and natural recovery with Body held; no enemy/sensed/mission writes. Player-only assist, if used, is held and journaled."
+  ],
+  "source_context": "f2-shield-source-fixture-qualification-001.json; stale pre-earned-inventory prerequisite is superseded by this preserved existing loadout and root authorization for disclosed disposable setup.",
+  "reader_validation": {
+    "focused_cases": 7,
+    "native_access": false,
+    "write_api_available_in_replay": false,
+    "full_source_layout": "Actual extracted entity/damage contract",
+    "limits": "Synthetic caller replay verifies guard ordering/refusals; actual performance, first native qualification, non-atomic read coherence and visible sensitivity remain runtime work."
+  },
+  "artifacts": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/crota-shield-fixture-preparation001.json",
+      "sha256": "fdb0ab3b8084fcb57bd0bc3126f0e18be9c118029133fe8c49da1a12e95846d0",
+      "bytes": 6723
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/crota-shield-fixture-prep001.go.txt",
+      "sha256": "96e811428351e596f35f8693664bbf91519b2a4b6ade253c3e744af1fc21ffda",
+      "bytes": 6214
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/crota-shield-checkpoint-journal001.jsonl",
+      "sha256": "4a14588a146d0b4b99aedcd25bb27eb441c65072bd7493fc2349550f21f7d42a",
+      "bytes": 1709
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/crota-shield-preparation-dependencies001.json",
+      "sha256": "04e92a9fe7f91112f74643bf247c57c3a7aff306e09bd4125239451ae3b69ec0",
+      "bytes": 53701
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/read_crota_shield_v4.py",
+      "sha256": "b34e081628fbdd8867452d58a478377cdeeaa27a6870461971104a958cf46ac1",
+      "bytes": 9104
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/preflight_crota_shield_v4.py",
+      "sha256": "6478c66369c59510075d349c65107509a8e1b2e6be19067b09cddeeb903087ba",
+      "bytes": 7136
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/crota-shield-reader-preflight004.json",
+      "sha256": "fc4ea8c74d273741e72b2d60319d7cc51be9ae2480868c78e0f026e13bf0c795",
+      "bytes": 2756
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/retirement-fixed-actor-reader.py",
+      "sha256": "b8d4c9aa28fbc57cb86281241ee2b33736034714a9f6c69040f8b98ec96ce6d0",
+      "bytes": 3472
+    }
+  ],
+  "not_claimed": [
+    "Earned gameplay checkpoint or rewards",
+    "Attack stat from ItemLevel",
+    "A completed shield visual trial or any ledger promotion",
+    "Host/runtime stopped or modified by this support worker"
+  ]
+}

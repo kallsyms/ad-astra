@@ -1,0 +1,177 @@
+{
+  "status": "source_only_active_server_policy_contracts_proposed",
+  "fields": [
+    {
+      "source_id": "sym_c3cc31925dd6941eb3e0ec85",
+      "owner": "equipment/inventory.json#/declarations/1312",
+      "symbol": "QuestEligibility.Progressions",
+      "contract": "Conjunctive server-authoring requirements over the computed stored rank of each specified public progression. Each rank must be known and at least its required MinRank; this does not publish a progression widget."
+    },
+    {
+      "source_id": "sym_04b09ece281faeae9ebf48e5",
+      "owner": "equipment/inventory.json#/declarations/1300",
+      "symbol": "QuestProgressionRequirement.Hash",
+      "contract": "Public progression-definition lookup key for this eligibility prerequisite. The actual reader resolves the definition and its storage Slot before computing rank from the owned character progression total; not a native compact index or item talent-grid hash."
+    },
+    {
+      "source_id": "sym_a38a23ad512bc18822b8bc8c",
+      "owner": "equipment/inventory.json#/declarations/1301",
+      "symbol": "QuestProgressionRequirement.MinRank",
+      "contract": "Inclusive lower bound on the computed progression rank; questEligibilityTx compares rank >= MinRank with known baseline required. Distinct from QuestEligibility.MinLevel and cached Character.Level."
+    }
+  ],
+  "classification": "supporting-server-policy",
+  "authored_active_policy": {
+    "id": "native-vendor-7-1-quest-3251537717",
+    "questHash": 3251537717,
+    "startKind": 38700,
+    "definitionVersion": "ps3-1.24-quest-progression-v1",
+    "vendorBindings": [
+      {
+        "vendorIndex": 7,
+        "eventIndex": 1,
+        "actionIndex": 0,
+        "saleIndex": -1,
+        "choiceHash": 0,
+        "completionFlag": 1201,
+        "packageTag": 2158375866,
+        "packageSHA256": "7575324ad231043c01cb66495cf39a8dc88b7768ae92a0cf21628137d06123ad"
+      }
+    ],
+    "eligibility": {
+      "allOf": [
+        {
+          "nativeValues": [
+            {
+              "runtimeID": 433,
+              "sourceSlot": 25,
+              "value": 0,
+              "comparison": "equal"
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "allOf": [
+                {
+                  "progressions": [
+                    {
+                      "hash": 1716568313,
+                      "minRank": 5
+                    }
+                  ]
+                },
+                {
+                  "not": {
+                    "nativeFlags": [
+                      {
+                        "runtimeID": 75,
+                        "scope": "character_history",
+                        "sourceSlot": 18,
+                        "value": 3
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "not": {
+                "nativeFlags": [
+                  {
+                    "runtimeID": 5931,
+                    "scope": "character_history",
+                    "sourceSlot": 1530,
+                    "value": 3
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "reacquire": "never",
+    "sources": [
+      "captures/ps3/analysis/20261014-story-quest-progression-base-dark-howl/rule-proposal-with-vendors.json"
+    ],
+    "nativeValues": [
+      {
+        "runtimeID": 433,
+        "sourceSlot": 25,
+        "value": 100
+      }
+    ]
+  },
+  "authoring_fact": "The real current Bounty Hunter acquisition requires progressionHash1716568313 minimumrank5 alongside its other exact scalar/history guards. No new policy or condition is synthesized.",
+  "readers": [
+    {
+      "path": "v2/internal/db/quest_acquisition.go:106",
+      "role": "Actual declared acquisition eligibility calls questEligibilityTx; unknown or false refuses before acquisition."
+    },
+    {
+      "path": "v2/internal/db/quest_eligibility.go:103",
+      "role": "For each condition.Progressions, require known rank >= requirement.MinRank."
+    },
+    {
+      "path": "v2/internal/db/quest_eligibility.go:244",
+      "role": "Resolve requirement.Hash via ProgressionByHash; read reward_progressions.value0 at definition.Slot. If absent, read profile.initial_progressions; missing non-authored baseline is unknown. Authored fresh-character zero is known."
+    },
+    {
+      "path": "v2/internal/investment/progressions.go:67",
+      "role": "Definition.Rank(total) consumes the declared step curve to produce rank; cached character.Level is not read in this helper."
+    }
+  ],
+  "existing_behavior_regression": "TestQuestComputedProgressionBoundaryIgnoresRosterCache directly checks computed XP rank boundaries4/5/37/38/39/40 while database characters.level=40. It builds evaluator-level test conditions, not a native/vendor visual observation and not a newly executed whole authored policy in this source block.",
+  "source_pins": [
+    {
+      "path": "v2/internal/investment/quest_progression_policy.go",
+      "bytes": 21701,
+      "sha256": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f"
+    },
+    {
+      "path": "v2/internal/investment/quest_progression_policies.json",
+      "bytes": 955370,
+      "sha256": "83dec757ca2221fae160340a06efa07cdbe853222bf26f49170f2d11a378c0b2"
+    },
+    {
+      "path": "v2/internal/investment/progressions.go",
+      "bytes": 2240,
+      "sha256": "847ccbcd3f78f3388e7df41bbe704563e0eb04baffb8f9468071c847cbc5d52e"
+    },
+    {
+      "path": "v2/internal/investment/import_progressions.json",
+      "bytes": 14335,
+      "sha256": "abb365264d23c26e7b3fd854233d5d1f64d8fa1bfeac45b36300d7e36911e6c8"
+    },
+    {
+      "path": "v2/internal/db/quest_eligibility.go",
+      "bytes": 9453,
+      "sha256": "3e7a3301434c1a541678d641cf0f4f0e81fbb939837c2283bc075f9d4fbb92a5"
+    },
+    {
+      "path": "v2/internal/db/quest_acquisition.go",
+      "bytes": 9080,
+      "sha256": "404dba8f0dc8032897620aa5989b7d290b80321e8c275b510e92844146f795a9"
+    },
+    {
+      "path": "v2/internal/db/quest_progression_behavior_test.go",
+      "bytes": 42197,
+      "sha256": "e61c243e9ec5821d57a8d1679b54f163bd4950ed654abecba76b11abcfdc734d"
+    }
+  ],
+  "nearby_hardware_receipt": {
+    "path": "captures/ps3/analysis/20261014-story-quest-progression-base-dark-howl/bounty-claim-hardware-receipt.json",
+    "sha256": "5743faa54c57154d7ec5161b984ab0d9f08a7b6fb3700eba69b72672198821ad",
+    "scope": "Already owned38700\u219238701 after a bounty claim, not initial acquisition or minimum-rank gate. Not reused as visual acceptance."
+  },
+  "missing_visual_edge": "No exact initial native vendor7/event1 offer eligibility screenshot or sole progression-rank contrast is qualified. The policy reader is source-qualified; no new native visual association is proposed.",
+  "native_visual_states": "All three existing current_run not_started/nativeN remain unchanged.",
+  "new_tests_mutations_or_runtime": false,
+  "limits": [
+    "Exact source-only server-policy roles, not rank/XP bar UI, earned progression, direct wire hashes, minimum displayed level, or acquisition authority by arbitrary caller.",
+    "No primitive aliases, other progression domains, NextItemOrder, Rahool Values/DefinitionIndex, talent purchase or History/MinLevel visual inheritance.",
+    "No new execution is claimed; existing evaluator regression and hardware later-step receipt keep their explicit distinct scopes."
+  ]
+}

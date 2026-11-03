@@ -1,0 +1,27 @@
+{
+  "label": "focused130",
+  "argv": [
+    "go",
+    "test",
+    "-overlay=/tmp/d1-presentation-resource-details032/target-key130/overlay130.json",
+    "-p",
+    "2",
+    "-timeout",
+    "30m",
+    "./internal/bapwire",
+    "./v2/internal/bap",
+    "-run",
+    "TestPeerDetails|TestResourceDetailsNativeFixtures",
+    "-count=1",
+    "-json"
+  ],
+  "cwd": "/tmp/d1-presentation-resource-details032/production073",
+  "env": {
+    "GOMAXPROCS": "2",
+    "GOFLAGS": "-p=2"
+  },
+  "start_unix": 1793528509.248345,
+  "end_unix": 1793528556.0826542,
+  "exit_code": 0,
+  "log_sha256": "c77eafe55527233ce06ba3d693f3d65568f9487f6a20e56f53e5722c8a8117e2"
+}

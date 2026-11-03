@@ -1,0 +1,64 @@
+{
+  "scope": "Exact client-reported descriptor metadata in native C06 host requests; no received S01 effect or nonempty resolution.",
+  "decoder_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "schemas": {
+    "host_request": "808009c5",
+    "descriptor": "8080198e"
+  },
+  "records": [
+    {
+      "context": "original hardware Venus checkpoint request",
+      "source": "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl",
+      "source_line": 2048,
+      "frame": 13806,
+      "time": 1785267028.164494,
+      "variant": 3,
+      "host_request_bytes": 1649,
+      "descriptor": {
+        "resolver_control": 0,
+        "resolved_activity_index": 184,
+        "checkpoint_ordinal": 0,
+        "identifier_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "identifier_hash": "811c9dc5"
+      },
+      "descriptor_bits": 379,
+      "prefix_bits": 417,
+      "all_descriptor_fields_required_and_explicit": true,
+      "remaining_host_bits_uninterpreted": 12775,
+      "payload_sha256": "3d87025b6b91196ff7a0bc746c10c2d1c235364f24366fb810ff4dc309a353d1",
+      "source_sha256": "0c2043242759c2a7b76ed61ed23ee0013dbfc7dcc67283743051068f61ec8f12",
+      "source_bytes": 8205833
+    },
+    {
+      "context": "original closed Crota selection017 request",
+      "source": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/spawn-selection017/evidence/server/traces/decrypted_bap.jsonl",
+      "source_sha256": "e431e735d3a6db286d814b7de3c915a52fc8ed31ddc4a13a7bf53cc2ebc59392",
+      "source_bytes": 1132749,
+      "frame": 902,
+      "time": 1793539166.5901222,
+      "connection": 3,
+      "variant": 3,
+      "host_request_bytes": 1649,
+      "descriptor": {
+        "resolver_control": 0,
+        "resolved_activity_index": 15,
+        "checkpoint_ordinal": 4,
+        "identifier_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "identifier_hash": "811c9dc5"
+      },
+      "descriptor_bits": 379,
+      "prefix_bits": 417,
+      "all_descriptor_fields_required_and_explicit": true,
+      "remaining_host_bits_uninterpreted": 12775,
+      "payload_sha256": "1da75a237b3e1ab47f745d69ec7a2d037c5bfa62d2cb85ca85270854ae9042fd"
+    }
+  ],
+  "prior_selected_proof": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/actual017/service-select-selected017.json",
+  "prior_selected_proof_sha256": "5d90c25330dd85f7a212e8577ef60e94e69246fb636bba44a22354e181a0d8e4",
+  "privacy": "Only descriptor values and body hashes are retained; full C06/service selector/unknown tail or account credentials are excluded.",
+  "limits": [
+    "The required379-bit descriptor is complete; the remaining host-schema fields are bounded but deliberately uninterpreted.",
+    "Both identifiers are empty and hashes811c9dc5. No nonempty identifier resolution, hash algorithm or retail label is established.",
+    "Exact shared ActivityDescriptor field declarations only. No container/sibling, other identifier/hash, scene/spawn or pixel grade transfer."
+  ]
+}

@@ -14,7 +14,7 @@ const crotasEndScenarioRegistry uint32 = 0xf8b8a075
 type crotasEndPhaseDefinition struct {
 	ID, Name, Objective string
 	MapBubble           int32
-	SpawnPointName      uint32
+	SpawnGroupName      uint32 `json:"SpawnPointName"`
 }
 
 // Authored order in scenario8108e004's 8080073f phase array. The array
@@ -31,7 +31,7 @@ var crotasEndPhases = [...]crotasEndPhaseDefinition{
 func crotasEndPhaseCheckpoint(index int, registry uint32) checkpointScenePolicy {
 	phase := crotasEndPhases[index]
 	return checkpointScenePolicy{Index: phase.MapBubble << 3, Registry: registry,
-		EntryPhaseIndex: int32(index), SpawnPointName: phase.SpawnPointName}
+		EntryPhaseIndex: int32(index), SpawnGroupName: phase.SpawnGroupName}
 }
 
 func crotasEndPhaseLifetime(index int) ActivityLifetimeState {

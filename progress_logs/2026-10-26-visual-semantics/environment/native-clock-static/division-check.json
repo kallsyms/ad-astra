@@ -1,0 +1,52 @@
+{
+  "constant_address": "0x012cbed8",
+  "constant_hex": "0x20c49ba5e353f7cf",
+  "meaning": "Signed positive-domain divide1000 beforelow32 truncation; exact units anchored by imported sys_time_get_system_time",
+  "checks": [
+    {
+      "us": 0,
+      "mulhd_shift7": 0,
+      "expected_ms": 0
+    },
+    {
+      "us": 1,
+      "mulhd_shift7": 0,
+      "expected_ms": 0
+    },
+    {
+      "us": 999,
+      "mulhd_shift7": 0,
+      "expected_ms": 0
+    },
+    {
+      "us": 1000,
+      "mulhd_shift7": 1,
+      "expected_ms": 1
+    },
+    {
+      "us": 1001,
+      "mulhd_shift7": 1,
+      "expected_ms": 1
+    },
+    {
+      "us": 1000000,
+      "mulhd_shift7": 1000,
+      "expected_ms": 1000
+    },
+    {
+      "us": 4294967296,
+      "mulhd_shift7": 4294967,
+      "expected_ms": 4294967
+    },
+    {
+      "us": 1000000000000,
+      "mulhd_shift7": 1000000000,
+      "expected_ms": 1000000000
+    },
+    {
+      "us": 9007199254740991,
+      "mulhd_shift7": 9007199254740,
+      "expected_ms": 9007199254740
+    }
+  ]
+}

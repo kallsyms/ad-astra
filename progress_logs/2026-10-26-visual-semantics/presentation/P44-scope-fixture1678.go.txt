@@ -1,0 +1,49 @@
+package bap
+
+import (
+	"context"
+	"fmt"
+	"strings"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+// Private diagnostic definition only. The normal scene handler supplies the
+// transition; this does not create a scene, enemy, kill or mission completion.
+func scopeDefinition1623(owner string) game.Definition {
+	definition, ok := game.BuiltinDefinition("dark-within")
+	if !ok {
+		panic("missing normal Dark Within definition")
+	}
+	anchor := "        delete ctx.state.checkpointTarget;\n        ctx.state.scene = event.id;"
+	if strings.Count(definition.Source, anchor) != 1 {
+		panic("scene handler no longer has the exact diagnostic seam")
+	}
+	addition := fmt.Sprintf(`        if (ctx.state.scene === "route-7-0" && event.id === "route-6-0") {
+            var first = MissionCommon.presentation(ctx, "scope-proof", %q);
+            var duplicate = MissionCommon.presentation(ctx, "scope-proof", %q);
+            ctx.state.scopeDiagnostic1623 = {first:first, duplicate:duplicate};
+        }
+`, owner, owner)
+	definition.Source = strings.Replace(definition.Source, anchor, addition+anchor, 1)
+	definition.Commands = append(definition.Commands, game.CommandCapability{
+		Type: "encounter.activate", Names: []string{"presentation/scope-proof"},
+	})
+	return definition
+}
+
+// Both treatments use this identical legal capability/source mapping. It does
+// not inspect the owner decision. The real helper, projector and writer do so.
+func scopeAdapter1623() *missionAdapter {
+	adapter := darkWithinPresentationAdapter()
+	ordinary := adapter.Project
+	scenes := []authoredStrikeScene{{ID: "route-7-0", Index: 56}, {ID: "route-6-0", Index: 48}}
+	adapter.Project = func(ctx context.Context, activity *activityInstance, command game.Command, state map[string]any) error {
+		if command.Type == "encounter.activate" && command.Objective == "presentation/scope-proof" {
+			commands := []storySensorCommand{primarySequenceCommand(0x8bd80dbe, "seq_d_o1_s015", 0)}
+			return activity.projectMissionPresentationCommands(ctx, command, state, commands, scenes)
+		}
+		return ordinary(ctx, activity, command, state)
+	}
+	return adapter
+}

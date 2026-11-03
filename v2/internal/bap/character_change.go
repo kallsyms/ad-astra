@@ -20,6 +20,9 @@ func (s *Session) handleChangeCharacter(ctx context.Context, plain Plaintext) er
 	if err != nil || c.ID == "" {
 		return fmt.Errorf("change-character requires selected character: %v", err)
 	}
+	s.mu.Lock()
+	oldDetails := peerDetailsCharacterLifetime{character: c.ID, generation: s.resourceActivity.Generation}
+	s.mu.Unlock()
 	ak, err := parseHexUint64(a.ParentKeyHex)
 	if err != nil {
 		return err
@@ -79,10 +82,16 @@ func (s *Session) handleChangeCharacter(ctx context.Context, plain Plaintext) er
 	if err := s.enqueueBatch(ctx, batch); err != nil {
 		return err
 	}
+	s.resourcePublishMu.Lock()
 	s.mu.Lock()
 	s.publicResources = nil
 	s.generatedTokenCounts = make(map[uint16]int)
-	s.resourceActivity = activityResourceState{}
+	// Keep this lease generation until its activity finishes C0e/C1a. A new
+	// selection advances it, so an old socket cannot become current again.
+	s.resourceActivity = activityResourceState{
+		Generation: s.resourceActivity.Generation, CharacterDeselected: true,
+		Activity: bapwire.ActivitySelection{ActivityIndex: -1, Unknown02: -1},
+	}
 	s.createFlowActive, s.pendingCreateRoster = false, false
 	s.createdCharacterID = ""
 	s.ackGateResourcePending, s.ackGateResourcesSent, s.ackGateSeen = false, false, 0
@@ -90,8 +99,10 @@ func (s *Session) handleChangeCharacter(ctx context.Context, plain Plaintext) er
 	s.pendingDirectorStatus20, s.pendingDirector0068 = false, false
 	s.pendingDirectorStatus20Context, s.pendingDirector0068Context = 0, 0
 	s.mu.Unlock()
+	s.resourcePublishMu.Unlock()
 	if s.server.Registry != nil {
 		s.server.Registry.noteCharacterSelected(time.Now(), s.registryAccountID())
 	}
+	s.revokeCharacterPeerDetails(ctx, oldDetails)
 	return nil
 }

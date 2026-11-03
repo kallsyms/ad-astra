@@ -1,0 +1,206 @@
+{
+  "id": "dread-race-actual-baseline082",
+  "status": "retained actual baseline evidence; no grade/status change",
+  "cases": [
+    "actors::source.policy.dread_race_target",
+    "actors::source.policy.dread_race_normal_charge",
+    "actors::source.policy.dread_race_gold_charge",
+    "actors::source.policy.dread_race_decay"
+  ],
+  "original_runtime": {
+    "path": "captures/rpcs3/analysis/20261015-dread-normal10-earned-race-hall/receipt.json",
+    "bytes": 2712,
+    "sha256": "b4adb885c1355e347d69f735689c4171a3921fb330bfacb5d9bc7dfd0fd9a9da"
+  },
+  "actual_contacts": {
+    "path": "captures/rpcs3/analysis/20261015-dread-normal10-earned-race-hall/actual-race-contacts.json",
+    "bytes": 1877,
+    "sha256": "688b2a7ef55637f7c247c2ebf35a752a3b2498d353b5067d90a2f2e06878f8a0"
+  },
+  "actual_earned_journal": {
+    "path": "captures/rpcs3/analysis/20261015-dread-normal10-earned-race-hall/earned-race-state.json",
+    "bytes": 4875,
+    "sha256": "769ae285b73f0fff8f87466c85efcf2e8142e4cf31c80f6c4e33640f88667b9e"
+  },
+  "wire": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy082/original-wire082.json",
+    "bytes": 965012,
+    "sha256": "a36c0b4c5eb54a2b15d9bb93931a4bd017c06c81d3f4df1f4c911a6c2db6e51a"
+  },
+  "decoder": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy082/decode_wire082.py",
+    "bytes": 5093,
+    "sha256": "67f8d23a7ca6efe599b4f7e10142caa5d5f9285a1c7136ae9234a8b28858bc93"
+  },
+  "source_bridge": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy082/source-bridge082.json",
+    "bytes": 4793,
+    "sha256": "00e2b317e6540a2e5e8daf2d1e28492d257186efc154ce07e235091a517b2936"
+  },
+  "joined_baseline_contacts": [
+    {
+      "checkpoint": "race-normal-7",
+      "native_family": 29,
+      "native_index": 57,
+      "scene": "mausoleum",
+      "scene_epoch": 2,
+      "event_id": "strike/trigger-report/2000000011f35ec8/2fe3797f/29/57/732165641",
+      "event_revision": 28,
+      "event_unix_millis": 1792056679065,
+      "stored_charge": 30,
+      "elapsed_seconds_since_previous": 0,
+      "unclamped_reconstructed_charge": 30.0,
+      "fitted_decay_per_second_from_unclamped_interval": null,
+      "race_complete": false,
+      "immediate_original_output": {
+        "frame": 1031,
+        "unix": 1792056679.06737,
+        "sequence": 5387,
+        "logical": {
+          "Phase": 3,
+          "Completed": 30,
+          "Required": 100
+        }
+      }
+    },
+    {
+      "checkpoint": "race-normal-8",
+      "native_family": 29,
+      "native_index": 58,
+      "scene": "mausoleum",
+      "scene_epoch": 2,
+      "event_id": "strike/trigger-report/2000000011f35ec8/2fe3797f/29/58/732165642",
+      "event_revision": 49,
+      "event_unix_millis": 1792056685512,
+      "stored_charge": 45.49425,
+      "elapsed_seconds_since_previous": 6.447,
+      "unclamped_reconstructed_charge": 45.49425,
+      "fitted_decay_per_second_from_unclamped_interval": 2.25,
+      "race_complete": false,
+      "immediate_original_output": {
+        "frame": 1058,
+        "unix": 1792056685.5143833,
+        "sequence": 5452,
+        "logical": {
+          "Phase": 3,
+          "Completed": 45,
+          "Required": 100
+        }
+      }
+    },
+    {
+      "checkpoint": "race-normal-12",
+      "native_family": 29,
+      "native_index": 62,
+      "scene": "mausoleum",
+      "scene_epoch": 2,
+      "event_id": "strike/trigger-report/2000000011f35ec8/2fe3797f/29/62/732165644",
+      "event_revision": 70,
+      "event_unix_millis": 1792056691919,
+      "stored_charge": 61.078500000000005,
+      "elapsed_seconds_since_previous": 6.407,
+      "unclamped_reconstructed_charge": 61.078500000000005,
+      "fitted_decay_per_second_from_unclamped_interval": 2.2499999999999982,
+      "race_complete": false,
+      "immediate_original_output": {
+        "frame": 1089,
+        "unix": 1792056691.9215934,
+        "sequence": 5516,
+        "logical": {
+          "Phase": 3,
+          "Completed": 61,
+          "Required": 100
+        }
+      }
+    },
+    {
+      "checkpoint": "race-normal-16",
+      "native_family": 29,
+      "native_index": 66,
+      "scene": "mausoleum",
+      "scene_epoch": 2,
+      "event_id": "strike/trigger-report/2000000011f35ec8/2fe3797f/29/66/732165646",
+      "event_revision": 91,
+      "event_unix_millis": 1792056698784,
+      "stored_charge": 75.63225,
+      "elapsed_seconds_since_previous": 6.865,
+      "unclamped_reconstructed_charge": 75.63225,
+      "fitted_decay_per_second_from_unclamped_interval": 2.250000000000001,
+      "race_complete": false,
+      "immediate_original_output": {
+        "frame": 1116,
+        "unix": 1792056698.7858865,
+        "sequence": 5585,
+        "logical": {
+          "Phase": 3,
+          "Completed": 75,
+          "Required": 100
+        }
+      }
+    },
+    {
+      "checkpoint": "race-normal-2",
+      "native_family": 29,
+      "native_index": 52,
+      "scene": "mausoleum",
+      "scene_epoch": 2,
+      "event_id": "strike/trigger-report/2000000011f35ec8/2fe3797f/29/52/732165647",
+      "event_revision": 115,
+      "event_unix_millis": 1792056705811,
+      "stored_charge": 89.8215,
+      "elapsed_seconds_since_previous": 7.027,
+      "unclamped_reconstructed_charge": 89.8215,
+      "fitted_decay_per_second_from_unclamped_interval": 2.25,
+      "race_complete": false,
+      "immediate_original_output": {
+        "frame": 1150,
+        "unix": 1792056705.8136888,
+        "sequence": 5657,
+        "logical": {
+          "Phase": 3,
+          "Completed": 89,
+          "Required": 100
+        }
+      }
+    },
+    {
+      "checkpoint": "race-normal-15",
+      "native_family": 29,
+      "native_index": 65,
+      "scene": "mausoleum",
+      "scene_epoch": 2,
+      "event_id": "strike/trigger-report/2000000011f35ec8/2fe3797f/29/65/732165650",
+      "event_revision": 136,
+      "event_unix_millis": 1792056711864,
+      "stored_charge": 100,
+      "elapsed_seconds_since_previous": 6.053,
+      "unclamped_reconstructed_charge": 106.20225,
+      "fitted_decay_per_second_from_unclamped_interval": null,
+      "race_complete": true,
+      "immediate_original_output": {
+        "frame": 1182,
+        "unix": 1792056711.8663402,
+        "sequence": 5717,
+        "logical": {
+          "Phase": 0,
+          "Completed": 0,
+          "Required": 0
+        }
+      }
+    }
+  ],
+  "scope": "Six original normal native F29 contacts match persisted owned events and37 complete delivered F32 authorities. First charge30 and four unclamped event intervals reproduce2.25/sec; final unclamped106.20225 clamps to100 and transitions out of race. This is actual server policy execution/output evidence, not a new independent parameter contrast.",
+  "limits": [
+    "No actual gold contact, gold25 observation or all-checkpoint/content coverage.",
+    "No independently sampled applied F32 cache, readable charge HUD or parameter-only A/B/A2 in this retained window. Actual pre/post images are context only, not a charge contrast.",
+    "Final race objective output clears toPhase0/Completed0/Required0; stored100 must not be described as an observed delivered/displayed100 field.",
+    "Retained retail PS4/XboxOne video supports calibration context only, not the PS3 generated policy.",
+    "No native, mission, event, charge, reward, server clock or policy source was modified in this review. All four eligible case statuses remain held pending root adjudication."
+  ],
+  "short_practical_followup": "Reuse legitimate earned beacon0/Scout/beacon1 and a normal rearmed race; the already-measured blue7 contact can supply one genuine first charge, followed by a short decay interval with prearmed original input/state/output/image capture. Current earned-fixture admission/reload and actual charge UI/cache sensitivity must qualify before any one-parameter normalCharge or decay contrast. No full mission replay or arbitrary trigger/counter injection.",
+  "context_views": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy082/view-context082.json",
+    "bytes": 1613,
+    "sha256": "d4c7e0084cf402f6c3748b384e8c7fea9052e5a91eafb29c30d0b8fc82a7ec58"
+  }
+}

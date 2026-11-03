@@ -1,0 +1,203 @@
+{
+  "case_id": "source.policy.dread_race_decay",
+  "source_id": "sym_156c2db797136c6ee2f02fc9",
+  "proposed_status": "C",
+  "proposed_scope": "Two cold runs on the same earned fixture and same named objective show the visible effect of local race decay: baseline2.25/sec declines30\u219212\u21920 and resets; decay0 retains readable30 and complete emittedCompleted30/Required100 through the fixed observation. No retail rate or other timer claim.",
+  "policy_only_change": {
+    "same_binary_sha256": "46bc3e3877f92a7ff72dd282c83bc238432ce0aa2e2027042d38e0a534150411",
+    "same_source_manifest_sha256": "73d1455399b0851212feee93112c0c134a11f37911091c02cd5012f389ce8626",
+    "same_prepared_database_sha256": "90801257ea78817b3802d09f5574e76b770dd9fe311972ae3d9437b52995c1e9",
+    "cold_environment": "D1_DREAD_POLICY086_LEG=decay0",
+    "exact_closed_adapter_replacement": [
+      "decayPerSecond:2.25",
+      "decayPerSecond:0"
+    ],
+    "baseline_program_hash": "bd374ad118b49964d84573befaac7ba63bd19d3f9eec2b0e937b0e87e764739d",
+    "decay0_program_hash": "6e62fd71340b3bc05915073d74d63a65b02026d2a0d2727de2b3d1266f002096",
+    "normal_charge_held": 30,
+    "target_held": 100,
+    "no_policy_change_midrun": true,
+    "normal_serializers_unchanged": true
+  },
+  "same_fixture_recipient": {
+    "instance": "dread-patrol-c26771dedb6ecb4b5e69e2190eca030f",
+    "owner": "generated-destination/generated-destination:titan-light8",
+    "character": "2000000011f35ec8",
+    "Current": 152,
+    "F12_ContentOrdinal": 19,
+    "ownership_slot": 19,
+    "ownership_generation": 1,
+    "S05_epoch": 0,
+    "mission_observation_epoch": 2,
+    "objective": "2fe3797f:32:17",
+    "authority_schema": "80802a1b",
+    "actual_checkpoint": "race-normal-7 / 2fe3797f:29:57 / incident2665",
+    "earned_beacons": [
+      true,
+      true,
+      false
+    ],
+    "Scout_complete_held": true,
+    "ordinary_restart_sceneReady_clears_transient_race": true
+  },
+  "baseline_A2": {
+    "accepted_normal_charge_result": "actors/dread-race-policy083/actual-A2095/result095.json",
+    "result_sha256": "7315a6b1b5289b0fa9e1d1cf61ce7641221979bc19d9bd74097cc14a6c4dec61",
+    "contact_unix": 1793660203.0102272,
+    "original30_emission_unix": 1793660204.490304,
+    "original12_emission_unix": 1793660213.258607,
+    "original0_video_PTS_seconds": 25,
+    "complete_F32_records": 15,
+    "baseline_decay_context_was_not_separately_graded_by_root471": true
+  },
+  "decay0_B": {
+    "native_pid": 29001,
+    "physics_full_owner": 1962639361,
+    "fresh_Ready_then_Started_and_explicit_ownership": "native-context097.json",
+    "actual_contact_observed_unix": 1793662213.072096,
+    "initial_charge": 30,
+    "first_original30_emission_unix": 1793662214.6556425,
+    "final_original30_emission_unix": 1793662230.0283432,
+    "final_original_elapsed_after_credit_seconds": 16.956247091293335,
+    "eight_source_and_samebody_samples": [
+      {
+        "unix": 1793662217.6819777,
+        "charge": 30
+      },
+      {
+        "unix": 1793662219.0132816,
+        "charge": 30
+      },
+      {
+        "unix": 1793662220.3344193,
+        "charge": 30
+      },
+      {
+        "unix": 1793662221.6736438,
+        "charge": 30
+      },
+      {
+        "unix": 1793662224.4917421,
+        "charge": 30
+      },
+      {
+        "unix": 1793662225.8235433,
+        "charge": 30
+      },
+      {
+        "unix": 1793662227.1431966,
+        "charge": 30
+      },
+      {
+        "unix": 1793662228.4790642,
+        "charge": 30
+      }
+    ],
+    "complete_F32_records": 54,
+    "first_wire_unix": 1793662213.0401828,
+    "last_wire_unix": 1793662266.0429976,
+    "every_wire_logical": {
+      "Phase": 3,
+      "Completed": 30,
+      "Required": 100
+    },
+    "recorder_start_unix": 1793662201.6465364,
+    "recorder_finished_unix": 1793662266.8348515,
+    "recording_returncode": 0
+  },
+  "movie": {
+    "name": "continuous.mkv",
+    "bytes": 7557966,
+    "sha256": "4acddf8b5d41107ac84c434ea42f45af6d08d87a3631571bf6cd4ed8628a02e4",
+    "NAS": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/actors/dread-race-policy083/decay0B096/continuous.mkv",
+    "source_NAS_independent_hash_equal": true
+  },
+  "limits": [
+    "These are separate cold lifetimes, each independently owner/current/source qualified; runtime fullbody handles are not asserted equal across boots.",
+    "No final third cold baseline after decay0 is claimed; the two original baseline and treatment observations are preserved directly.",
+    "HUD renderer lag and actual original emission times remain distinct from reducer and delivered wire times.",
+    "Clock raw words are diagnostic; no inactivity-age guarantee.",
+    "Whole targetF32 authorities and complete bounded admission records are decoded; no live F32cache or every sibling schema claim.",
+    "Guarded player-floor travel is disclosed; beacon and blue contact are ordinary controller actions, no mission counter/sensor write.",
+    "No gold25, target20, all-route, mission completion, broad timer/cadence, or retail balance claim."
+  ],
+  "closure": "Native29001 standard-stopped; server stopped/PID0/OOMfalse, no controller/recorder. Client display/profile remains for qualified target successor.",
+  "next": "Coherent private target20 source must use20 for both reducer completion and normal objective Required. Gold25 needs separately qualified real route.",
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/actual-decay097/native-wire097.json",
+      "bytes": 1408010,
+      "sha256": "ad5d1271370e341a72b12e2f28d45c320f9d60fecd1dc8170942ad684a92ab37"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/actual-decay097/native-context097.json",
+      "bytes": 2169,
+      "sha256": "5d2178bbb701e7b0998ff4dc3c3f6598300e98ff1c9c515285e229db3b8e25d6"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/actual-decay097/timeline097.jsonl",
+      "bytes": 83195,
+      "sha256": "59d483ea0dfedd6d69cb4d6a1efcbad5c9776ac2addfe8d814594abe8284ea58"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/actual-decay097/original-contact30.png",
+      "bytes": 671527,
+      "sha256": "6f7eceef2f20626bc2adb9de47fd92a6f2a9922d63ecd58bc0966980723e2cb3"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/actual-decay097/original-final30.png",
+      "bytes": 885041,
+      "sha256": "d6b2de1b21ed00db88e65b703f2dcd0eac006cee57aab023d2980d08446f6b76"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/actual-decay097/original-index097.json",
+      "bytes": 1433,
+      "sha256": "441b3eb90cb3804208e71df122dbc7569f90caeed3896539bf2d793f5cd02362"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/actual-decay097/private-policy086.go.txt",
+      "bytes": 1480,
+      "sha256": "42f5a667de6e19a32ac5dc5136e3e6c4e59f4256bd0698c47e6031d5966524c2"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/actual-decay097/closure096.json",
+      "bytes": 721,
+      "sha256": "5b59a2cc29785e26f4ee6fb3410770d2a67cadf6e1e18c5ab1216c8be93fde4a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/actual-decay097/runtime-spec096.json",
+      "bytes": 791,
+      "sha256": "7a0fe55441cd4b7e1279ea4f40b7c0ec58ec490572ed278141d89280f7e5054b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/decode_wire097.py",
+      "bytes": 5111,
+      "sha256": "c513c287800e163bfea2f7f07ada4d50c0d209a57fff32125546df6973ec09b8"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/decode_context097.py",
+      "bytes": 6006,
+      "sha256": "fa7220403915f2ffd5dcd9cec0fa125f54c91fb5d70fb515cc124f49298c95b6"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/stage_decay0B096.py",
+      "bytes": 5134,
+      "sha256": "675ac0d65a10ba86f3e0d967972d9392aaaa636e0c09d3a97eb07682f7f8950b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/prearm_decay096.py",
+      "bytes": 2247,
+      "sha256": "a03c48a8f839edc91d67b8abaded354b8c63dd7e0b82acc173fbbc878f6bc57d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/run_one_contact094.py",
+      "bytes": 15233,
+      "sha256": "958831fc9cad905f9ba83c485be53930de0b7354717b8aec3a681dd4f8735ed2"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/dread-race-policy083/actual-A2095/result095.json",
+      "bytes": 8328,
+      "sha256": "7315a6b1b5289b0fa9e1d1cf61ce7641221979bc19d9bd74097cc14a6c4dec61"
+    }
+  ]
+}

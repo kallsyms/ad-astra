@@ -1,0 +1,328 @@
+package bap
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"reflect"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+type visualLifetimeMapTest struct {
+	fixture  *visualProbeFixture
+	activity *activityInstance
+	session  *Session
+	request  visualSemanticsProbeRequest
+}
+
+func visualLifetimeMapTestFixture(t *testing.T) visualLifetimeMapTest {
+	t.Helper()
+	visualLifetimeMapActive.Store(nil)
+	t.Cleanup(func() { visualLifetimeMapActive.Store(nil) })
+	_, baseline, _ := visualPlayerTokensTestInput(t, nil)
+	a, s, core := baseline.Activity, baseline.Session, baseline.Core
+	core.Selection, a.selection = devilsLairActivity, devilsLairActivity
+	core.Admission = &ActivityAdmissionLayout{Registry: 0x4786c0e0, FirstPlayer: 5, Lifetime: 3, Scoreboard: 0}
+	core.Story.Started = true
+	s.towerBubble.active = true
+	player := initialPlayerSensorState(core.PlayerCharacterKey)
+	player.Core = PlayerCore{ContentOrdinal: 19, Unknown08: true, Unknown09: true}
+	key := core.primaryPlayerSensorKey()
+	core.Senses = map[StorySensorKey]StorySenseRecord{key: {Sensor: key, Sequence: 1, PlayerState: &player}}
+	var saved struct {
+		F16 ActivityLifetimeState
+		F34 HardWipeState
+	}
+	raw, err := os.ReadFile("testdata/visual-lifetime-map144.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &saved); err != nil {
+		t.Fatal(err)
+	}
+	core.MissionAuthority[core.lifetimeSensorKey()] = saved.F16
+	core.MissionAuthority[StorySensorKey{0x4786c0e0, 34, 1}] = saved.F34
+	clock, err := newGameplayClock(700, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	core.MissionAuthority[core.scoreboardSensorKey()] = ActivityScoreboard{gameplayClock: clock,
+		ClockReference: &ActivityClockReference{WorldID: resourcePointer(uint64(700))}}
+	s.towerBubble.restoreSensorClock(sensorClockState{Sequence: 100, Frame: 100, At: time.Now()})
+	// Only an offline semantic-state fixture; no live mission input is forged.
+	script := `(function(ctx){ctx.on("fixture.prepare",function(){ctx.state.phase="barrier";ctx.state.scene="refinery";});ctx.on("fixture.change",function(){ctx.state.phase="walker";});})`
+	a.game, err = game.Open(t.Context(), t.Name(), "owned-test", "devils-lair", script, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := a.game.Dispatch(t.Context(), game.Event{ID: "prepare", Type: "fixture.prepare"}); err != nil {
+		t.Fatal(err)
+	}
+	trial := visualLifetimeMapTest{fixture: &visualProbeFixture{}, activity: a, session: s,
+		request: visualSemanticsProbeRequest{Scope: "activity", Domain: "lifetime_map", Catalog: "devils-lair",
+			Registry: 0x4786c0e0, Family: 16, SensorName: "lifetime", ExpectedSessionID: s.id, BaselineID: "map-baseline"}}
+	if _, err := trial.apply(trial.next(t, "capture_map", 19)); err != nil {
+		t.Fatal(err)
+	}
+	return trial
+}
+
+func (trial visualLifetimeMapTest) next(t *testing.T, action string, desired int32) visualSemanticsProbeRequest {
+	t.Helper()
+	s := trial.session
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	life := s.selectedCore.MissionAuthority[s.selectedCore.lifetimeSensorKey()].(ActivityLifetimeState)
+	wipe := s.selectedCore.MissionAuthority[StorySensorKey{0x4786c0e0, 34, 1}]
+	lifeJSON, _ := json.Marshal(life)
+	wipeJSON, _ := json.Marshal(wipe)
+	p := visualLifetimeMapParameters{ExpectedMap: resourcePointer(life.MapBubble), DesiredMap: &desired,
+		ExpectedLifetimeSHA: visualLifetimeMapSHA(lifeJSON), ExpectedWipeSHA: visualLifetimeMapSHA(wipeJSON)}
+	if action == "capture_map" {
+		p.HoldMilliseconds = 60000
+	}
+	r := trial.request
+	r.Action, r.CaseID, r.DeadlineUnixMilli = action, action+fmt.Sprint(desired), time.Now().Add(10*time.Second).UnixMilli()
+	r.Parameters, _ = json.Marshal(p)
+	return r
+}
+
+func (trial visualLifetimeMapTest) apply(request visualSemanticsProbeRequest) (any, error) {
+	trial.activity.mu.Lock()
+	defer trial.activity.mu.Unlock()
+	return trial.fixture.applyActivity(request, trial.activity, trial.session)
+}
+
+func TestVisualLifetimeMapActualWriterNativeAndRestore(t *testing.T) {
+	trial := visualLifetimeMapTestFixture(t)
+	var vectors struct {
+		Records map[string]struct {
+			Hex  string
+			Bits int
+		}
+		Held struct {
+			Hex  string
+			Bits int
+		} `json:"held_F34"`
+	}
+	raw, err := os.ReadFile("testdata/visual-lifetime-map-vectors.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &vectors); err != nil {
+		t.Fatal(err)
+	}
+	for _, leg := range []struct {
+		name, action string
+		value        int32
+	}{{"A", "publish_map", 19}, {"B", "publish_map", 21}, {"A2", "restore_map", 19}} {
+		request := trial.next(t, leg.action, leg.value)
+		before := trial.session.selectedCore.MissionAuthority[trial.session.selectedCore.lifetimeSensorKey()]
+		done := make(chan error, 1)
+		var result any
+		go func() { var err error; result, err = trial.apply(request); done <- err }()
+		ctx, cancel := context.WithTimeout(t.Context(), 8*time.Second)
+		batch := nextStoryBatch(t, ctx, trial.session)
+		rows := feedbackBatchRows(t, batch)
+		if len(rows) != 1 {
+			t.Fatal("unexpected response count", len(rows))
+		}
+		parsed, err := parseSensorInitializationRecords(rows[0].Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		foundLife, foundWipe := false, false
+		for _, record := range parsed.Records {
+			switch record.Key {
+			case StorySensorKey{0x4786c0e0, 16, 3}:
+				want := vectors.Records[leg.name]
+				if record.Bits != want.Bits || hex.EncodeToString(record.Data) != want.Hex {
+					t.Fatalf("F16 differs from independent native vector: %+v", record)
+				}
+				foundLife = true
+			case StorySensorKey{0x4786c0e0, 34, 1}:
+				if record.Bits != vectors.Held.Bits || hex.EncodeToString(record.Data) != vectors.Held.Hex {
+					t.Fatal("held F34 changed")
+				}
+				foundWipe = true
+			default:
+				if record.Key.Variant != 15 {
+					t.Fatalf("uncontrolled record %+v", record.Key)
+				}
+			}
+		}
+		if !foundLife || !foundWipe || !reflect.DeepEqual(before, trial.session.selectedCore.MissionAuthority[trial.session.selectedCore.lifetimeSensorKey()]) {
+			t.Fatal("authority committed before actual whole write")
+		}
+		if err := finishStoryBatch(trial.session, batch); err != nil {
+			t.Fatal(err)
+		}
+		if err := <-done; err != nil {
+			t.Fatal(err)
+		}
+		cancel()
+		if trial.session.selectedCore.MissionAuthority[trial.session.selectedCore.lifetimeSensorKey()].(ActivityLifetimeState).MapBubble != leg.value {
+			t.Fatal("whole write omitted deferred authority commit")
+		}
+		// Retain actual result values needed by the host parser; do not export
+		// unrelated protocol/admission token material from the common context.
+		safeResult := map[string]any{}
+		for _, key := range []string{"session_id", "catalog", "current", "epoch", "occurrence", "generation", "before", "requested", "committed", "held_wipe", "held_wipe_after", "whole_write_confirmed"} {
+			if value, ok := result.(map[string]any)[key]; ok {
+				safeResult[key] = value
+			}
+		}
+		encoded, err := json.Marshal(safeResult)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("MAP_WRITER leg=%s body_hex=%s result_json=%s", leg.name, hex.EncodeToString(rows[0].Body), encoded)
+	}
+	if _, err := trial.apply(trial.next(t, "release_map", 19)); err != nil || visualLifetimeMapActive.Load() != nil {
+		t.Fatal("captured restoration could not release", err)
+	}
+}
+
+func TestVisualLifetimeMapHoldAndSnapshotPermit(t *testing.T) {
+	trial := visualLifetimeMapTestFixture(t)
+	scope := visualLifetimeMapActive.Load()
+	core := trial.session.selectedCore
+	state := trial.activity.game.Snapshot().State
+	before, _ := json.Marshal(core.MissionAuthority[core.lifetimeSensorKey()])
+	life := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	life.MapBubble = 21
+	core.MissionAuthority[core.lifetimeSensorKey()] = life
+	after, _ := json.Marshal(life)
+	op := &visualLifetimeMapOperation{Scope: scope, Before: before, After: after, Deadline: time.Now().Add(time.Second).UnixMilli()}
+	op.Permit.Store(true)
+	scope.Pending.Store(op)
+	// Exercise the actual ordinary reconcile caller at the nonmatching map:
+	// it would otherwise normalize F34 false and confound this control.
+	trial.activity.mu.Lock()
+	err := trial.activity.reconcileRespawnRestriction(t.Context(), state, true)
+	trial.activity.mu.Unlock()
+	if err != nil || len(trial.session.outbound) != 0 || !core.MissionAuthority[StorySensorKey{0x4786c0e0, 34, 1}].(HardWipeState).RespawnRestricted {
+		t.Fatal("ordinary reconcile did not preserve the exact held F34", err)
+	}
+	trial.session.mu.Lock()
+	visualLifetimeMapActive.Store(nil)
+	if visualLifetimeMapRestrictionDecision(trial.activity, core, state, false) {
+		t.Fatal("no active private scope changed ordinary false")
+	}
+	visualLifetimeMapActive.Store(scope)
+	if !visualLifetimeMapRestrictionDecision(trial.activity, core, state, false) {
+		t.Fatal("valid mismatch did not hold captured true F34")
+	}
+	if op.validateStoryPublication(trial.session, core) == nil {
+		t.Fatal("primary Before-only guard accepted After")
+	}
+	guard := visualLifetimeMapSnapshotGuard{Operation: op}
+	if err := guard.validateStoryPublication(trial.session, core); err != nil {
+		t.Fatal("After-state snapshot lost valid permit", err)
+	}
+	op.Permit.Store(false)
+	if guard.validateStoryPublication(trial.session, core) == nil {
+		t.Fatal("late snapshot accepted revoked permit")
+	}
+	state["phase"] = "walker"
+	if visualLifetimeMapRestrictionDecision(trial.activity, core, state, false) || scope.Valid.Load() {
+		t.Fatal("changed semantic state retained diagnostic hold")
+	}
+	trial.session.mu.Unlock()
+}
+
+func TestVisualLifetimeMapRefusesUncontrolledInputs(t *testing.T) {
+	for _, name := range []string{"wrong-session", "other-map", "other-lifetime-field", "wipe-drift", "mission-phase"} {
+		t.Run(name, func(t *testing.T) {
+			trial := visualLifetimeMapTestFixture(t)
+			r := trial.next(t, "publish_map", 21)
+			core := trial.session.selectedCore
+			switch name {
+			case "wrong-session":
+				r.ExpectedSessionID = "foreign"
+			case "other-map":
+				var p visualLifetimeMapParameters
+				_ = json.Unmarshal(r.Parameters, &p)
+				p.DesiredMap = resourcePointer(int32(20))
+				r.Parameters, _ = json.Marshal(p)
+			case "other-lifetime-field":
+				life := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+				life.PhaseIndex++
+				core.MissionAuthority[core.lifetimeSensorKey()] = life
+			case "wipe-drift":
+				key := StorySensorKey{0x4786c0e0, 34, 1}
+				wipe := core.MissionAuthority[key].(HardWipeState)
+				wipe.Timer.Rate = 2
+				core.MissionAuthority[key] = wipe
+			case "mission-phase":
+				if err := trial.activity.game.Dispatch(t.Context(), game.Event{ID: "change", Type: "fixture.change"}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if _, err := trial.apply(r); err == nil {
+				t.Fatal("uncontrolled input accepted")
+			}
+			if len(trial.session.outbound) != 0 || trial.session.conn.(*storyPartialWriteConn).writes != 0 {
+				t.Fatal("refused ingress reached transport")
+			}
+		})
+	}
+}
+
+func TestVisualLifetimeMapQueuedFailureAndPartialWrite(t *testing.T) {
+	for _, name := range []string{"epoch-drift", "revoked-permit", "partial-write"} {
+		t.Run(name, func(t *testing.T) {
+			trial := visualLifetimeMapTestFixture(t)
+			r := trial.next(t, "publish_map", 21)
+			done := make(chan error, 1)
+			var result any
+			go func() { var err error; result, err = trial.apply(r); done <- err }()
+			ctx, cancel := context.WithTimeout(t.Context(), 8*time.Second)
+			defer cancel()
+			batch := nextStoryBatch(t, ctx, trial.session)
+			scope := visualLifetimeMapActive.Load()
+			operation := scope.Pending.Load()
+			if operation == nil {
+				t.Fatal("queued operation lost ownership")
+			}
+			conn := trial.session.conn.(*storyPartialWriteConn)
+			switch name {
+			case "epoch-drift":
+				trial.session.towerBubble.sensorEpoch++
+			case "revoked-permit":
+				operation.Permit.Store(false)
+			case "partial-write":
+				conn.fail = true
+			}
+			err := finishStoryBatch(trial.session, batch)
+			if err == nil || <-done == nil {
+				t.Fatal("failed writer returned success")
+			}
+			if name != "partial-write" && (conn.writes != 0 || !errors.Is(err, errStoryPublicationScope)) {
+				t.Fatal("queued refusal wrote bytes or wrong error", err)
+			}
+			if name == "partial-write" && conn.writes == 0 {
+				t.Fatal("partial transport was not exercised")
+			}
+			if scope.Pending.Load() != operation || operation.Permit.Load() || operation.Batch.receipt.written.Load() {
+				t.Fatal("uncertainty lost pending/refused permit")
+			}
+			if trial.session.selectedCore.MissionAuthority[trial.session.selectedCore.lifetimeSensorKey()].(ActivityLifetimeState).MapBubble != 19 {
+				t.Fatal("failed write committed requested map")
+			}
+			m := result.(map[string]any)
+			if m["uncertain_result"] != true || m["do_not_retry"] != true {
+				t.Fatal("failure did not retain uncertain nonnil result")
+			}
+			if _, err := trial.apply(r); err == nil {
+				t.Fatal("uncertain operation allowed another ingress")
+			}
+		})
+	}
+}

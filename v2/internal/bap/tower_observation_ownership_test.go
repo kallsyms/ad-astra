@@ -17,7 +17,7 @@ func towerPlayerObservationBatch(t *testing.T, sequence uint32, keys ...StorySen
 		w.WriteBit(true)
 		state := initialPlayerSensorState(999)
 		state.Core.ContentOrdinal, state.Core.Unknown08 = 3, true
-		state.Level = 17
+		state.LevelMetric = 17
 		state.Adjustments = []PlayerAdjustment{{Unknown00: 1, Unknown04: 2}}
 		state.ObjectTokens = []uint32{123, 456}
 		if err := state.write(&w); err != nil {
@@ -52,7 +52,7 @@ func TestTowerRejectsUnownedObservationBatchWithoutMutation(t *testing.T) {
 	}
 	records := feedbackRecordKeys(t, rows)
 	player, err := parsePlayerSensorRecord(records[owned])
-	if err != nil || player.Authority.CharacterKey != s.selectedCore.Join.Identity.CharacterKey || len(player.Authority.Adjustments) != 1 || player.Authority.Level != 17 {
+	if err != nil || player.Authority.CharacterKey != s.selectedCore.Join.Identity.CharacterKey || len(player.Authority.Adjustments) != 1 || player.Authority.LevelMetric != 17 {
 		t.Fatal("owned variable observation lost identity or state", err)
 	}
 }

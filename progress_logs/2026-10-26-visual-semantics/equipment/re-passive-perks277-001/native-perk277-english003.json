@@ -1,0 +1,66 @@
+{
+  "scope": "Only string-table128 bound bank80a58483 and its explicit English child; two exact perk277 string hashes.",
+  "records": [
+    {
+      "tag": "80a58483",
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/re-passive-perks277-source001/localized-presentation003/raw/80a58483_ref-8080035a_type-10_subtype-00.bin",
+      "bytes": 224,
+      "sha256": "282aa720b1141084a5f77bda9b2a89b04d0641afea288bebc029d858cb6f23bf",
+      "entry_hex": "8080035a001019000000000e025f8003",
+      "block_integrity": {
+        "tags": 1,
+        "blocks": 1,
+        "issues": []
+      },
+      "command": [
+        "taskset",
+        "-c",
+        "0,1",
+        "/home/nickgregory/d1-destination-core-20260926/tool/target/debug/examples/tag_meta",
+        "/tmp/d1-visual-semantics-20261026/equipment-material-variant-packages-001",
+        "80a58483",
+        "-v",
+        "d1_ttk",
+        "-p",
+        "ps3",
+        "--extract-dir",
+        "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/re-passive-perks277-source001/localized-presentation003/raw"
+      ],
+      "log_sha256": "4c2d5dea5f8f30fd20397511becd7526596b2f12823ad88d0fee94875fcd3d53"
+    },
+    {
+      "tag": "80a5e5a9",
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/re-passive-perks277-source001/localized-presentation003/raw/80a5e5a9_ref-808008be_type-10_subtype-00.bin",
+      "bytes": 2320,
+      "sha256": "51069f466ceda722d2a8acef4c8976704542569dee680b6eb850e088e147e408",
+      "entry_hex": "808008be00101900000000910bb180aa",
+      "block_integrity": {
+        "tags": 1,
+        "blocks": 1,
+        "issues": []
+      },
+      "command": [
+        "taskset",
+        "-c",
+        "0,1",
+        "/home/nickgregory/d1-destination-core-20260926/tool/target/debug/examples/tag_meta",
+        "/tmp/d1-visual-semantics-20261026/equipment-material-variant-packages-001",
+        "80a5e5a9",
+        "-v",
+        "d1_ttk",
+        "-p",
+        "ps3",
+        "--extract-dir",
+        "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/re-passive-perks277-source001/localized-presentation003/raw"
+      ],
+      "log_sha256": "80f19e18b2f480a20cc095c188379bb43a0c0b4cd83825cd739de2bc4f0b40be"
+    }
+  ],
+  "decoded": {
+    "153b0846": "Quite a Handful",
+    "e1a96759": "Carry an additional grenade."
+  },
+  "decoder": "tools/client_error_catalog.py:decode_bank",
+  "decoder_sha256": "9f705c0da0e198b21242c0dfa24d2b23377a3ae5d2764fbe4819ae4d58bbda85",
+  "headers_pre_post_verified": 10
+}

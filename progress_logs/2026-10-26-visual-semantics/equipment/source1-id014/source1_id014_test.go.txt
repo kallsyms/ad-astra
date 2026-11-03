@@ -1,0 +1,218 @@
+package bap
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"net"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+type source1Conn013 struct{ writes int }
+
+func (c *source1Conn013) Read([]byte) (int, error)         { return 0, errors.New("no read") }
+func (c *source1Conn013) Write(b []byte) (int, error)      { c.writes++; return len(b), nil }
+func (c *source1Conn013) Close() error                     { return nil }
+func (c *source1Conn013) LocalAddr() net.Addr              { return &net.TCPAddr{} }
+func (c *source1Conn013) RemoteAddr() net.Addr             { return &net.TCPAddr{} }
+func (c *source1Conn013) SetDeadline(time.Time) error      { return nil }
+func (c *source1Conn013) SetReadDeadline(time.Time) error  { return nil }
+func (c *source1Conn013) SetWriteDeadline(time.Time) error { return nil }
+
+func source1SessionFixture013(t *testing.T) *Session {
+	t.Helper()
+	raw, err := os.ReadFile(os.Getenv("D1_SOURCE1_ID_DB014"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(t.TempDir(), "fixture.sqlite")
+	if err := os.WriteFile(path, raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	root, err := db.Open(ctx, path, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { root.Close() })
+	store, err := root.WithAccount(ctx, "pair-leader")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return &Session{id: "owned-source1-main", role: "main", server: &Server{Store: store},
+		conn: &source1Conn013{}, cryptoReady: true,
+		crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+}
+
+func TestSource1IDWholeSummaryOracle014(t *testing.T) {
+	t.Setenv("D1_SOURCE1_ID_TIME014", "1793567000")
+	type observation struct {
+		Phase       string `json:"phase"`
+		ID          int16  `json:"id"`
+		Value       int32  `json:"value"`
+		SummaryHex  string `json:"summary_hex"`
+		ProfileHex  string `json:"profile_hex"`
+		SelectedHex string `json:"selected_hex"`
+		AccountHex  string `json:"account_hex"`
+	}
+	var observations []observation
+	for _, phase := range []string{"A", "B", "A2"} {
+		t.Setenv("D1_SOURCE1_ID_PHASE014", phase)
+		s := source1SessionFixture013(t)
+		ctx := context.Background()
+		summary, err := s.generatedCompletionMessage013(ctx, GeneratedTokenSummary, 42)
+		if err != nil {
+			t.Fatal(err)
+		}
+		profile, err := s.generatedCompletionMessage013(ctx, GeneratedTokenProfileGate, 43)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if summary.source1Guard013 == nil || profile.source1Guard013 == nil {
+			t.Fatal("projected output lost its immutable writer guard")
+		}
+		selected, err := BuildCharacterInvestmentResources(ctx, s.server.Store, source1Character013, 1, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		account, err := s.server.Store.Account(ctx, "pair-leader")
+		if err != nil {
+			t.Fatal(err)
+		}
+		accountBody, err := BuildAccountInvestmentResources(ctx, s.server.Store, account, 0, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		scalarID := int16(433)
+		if phase == "B" {
+			scalarID = 737
+		}
+		observations = append(observations, observation{Phase: phase, ID: scalarID, Value: 0,
+			SummaryHex: hex.EncodeToString(summary.payload), ProfileHex: hex.EncodeToString(profile.payload),
+			SelectedHex: hex.EncodeToString(selected), AccountHex: hex.EncodeToString(accountBody)})
+	}
+	if observations[0].SummaryHex != observations[2].SummaryHex || observations[0].ProfileHex != observations[2].ProfileHex {
+		t.Fatal("A/A2 full outputs differ")
+	}
+	if observations[0].SelectedHex != observations[1].SelectedHex || observations[0].SelectedHex != observations[2].SelectedHex {
+		t.Fatal("selected-character companion changed")
+	}
+	if observations[0].AccountHex != observations[1].AccountHex || observations[0].AccountHex != observations[2].AccountHex {
+		t.Fatal("complete account companion changed")
+	}
+	data, err := json.MarshalIndent(observations, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(os.Getenv("D1_SOURCE1_ID_OUTPUT014"), append(data, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestSource1IDFrozenQueueRefusesExpiredOrChangedFixture014(t *testing.T) {
+	t.Setenv("D1_SOURCE1_ID_TIME014", "1793567000")
+	t.Setenv("D1_SOURCE1_ID_PHASE014", "A")
+	t.Run("expired-frozen-message", func(t *testing.T) {
+		s := source1SessionFixture013(t)
+		ctx, cancel := context.WithTimeout(context.Background(), 60*time.Millisecond)
+		defer cancel()
+		message, err := s.generatedCompletionMessage013(ctx, GeneratedTokenSummary, 42)
+		if err != nil {
+			t.Fatal(err)
+		}
+		frozen := message
+		deadline := message.source1Guard013.deadline
+		cryptoBefore := s.crypto
+		time.Sleep(time.Until(deadline) + 10*time.Millisecond)
+		for _, queued := range []outboundMessage{message, frozen} {
+			if err := s.writeMessages([]outboundMessage{queued}); !errors.Is(err, context.DeadlineExceeded) {
+				t.Fatalf("expired original/frozen output accepted: %v", err)
+			}
+		}
+		if s.conn.(*source1Conn013).writes != 0 || !reflect.DeepEqual(cryptoBefore, s.crypto) || message.source1Guard013.deadline != deadline {
+			t.Fatal("expired output wrote/encrypted or renewed its deadline")
+		}
+	})
+	t.Run("fixture-changed-after-queue", func(t *testing.T) {
+		s := source1SessionFixture013(t)
+		message, err := s.generatedCompletionMessage013(context.Background(), GeneratedTokenSummary, 42)
+		if err != nil {
+			t.Fatal(err)
+		}
+		c, err := s.server.Store.Character(context.Background(), source1Character013)
+		if err != nil {
+			t.Fatal(err)
+		}
+		values, err := investment.CharacterNativeValues(c.ProgressionJSON)
+		if err != nil {
+			t.Fatal(err)
+		}
+		values[25] = 0
+		_, err = s.server.Store.UpdateCharacterProgression(context.Background(), source1Character013,
+			map[string]any{investment.NativeValuesProgressionKey: values})
+		if err != nil {
+			t.Fatal(err)
+		}
+		cryptoBefore := s.crypto
+		if err := s.writeMessages([]outboundMessage{message}); err == nil {
+			t.Fatal("changed underlying fixture accepted")
+		}
+		if s.conn.(*source1Conn013).writes != 0 || !reflect.DeepEqual(cryptoBefore, s.crypto) {
+			t.Fatal("refused output wrote/encrypted")
+		}
+	})
+	t.Run("held737-baseline-changed-after-queue", func(t *testing.T) {
+		s := source1SessionFixture013(t)
+		message, err := s.generatedCompletionMessage013(context.Background(), GeneratedTokenSummary, 42)
+		if err != nil {
+			t.Fatal(err)
+		}
+		c, err := s.server.Store.Character(context.Background(), source1Character013)
+		if err != nil {
+			t.Fatal(err)
+		}
+		values, err := investment.CharacterNativeValues(c.ProgressionJSON)
+		if err != nil {
+			t.Fatal(err)
+		}
+		values[65] = 1
+		_, err = s.server.Store.UpdateCharacterProgression(context.Background(), source1Character013,
+			map[string]any{investment.NativeValuesProgressionKey: values})
+		if err != nil {
+			t.Fatal(err)
+		}
+		cryptoBefore := s.crypto
+		if err := s.writeMessages([]outboundMessage{message}); err == nil {
+			t.Fatal("changed underlying fixture accepted")
+		}
+		if s.conn.(*source1Conn013).writes != 0 || !reflect.DeepEqual(cryptoBefore, s.crypto) {
+			t.Fatal("refused output wrote/encrypted")
+		}
+	})
+	t.Run("closed-or-foreign-stream", func(t *testing.T) {
+		s := source1SessionFixture013(t)
+		message, err := s.generatedCompletionMessage013(context.Background(), GeneratedTokenSummary, 42)
+		if err != nil {
+			t.Fatal(err)
+		}
+		foreign := source1SessionFixture013(t)
+		if err := foreign.writeMessages([]outboundMessage{message}); err == nil {
+			t.Fatal("foreign stream accepted frozen output")
+		}
+		s.closed.Store(true)
+		if err := s.writeMessages([]outboundMessage{message}); err == nil {
+			t.Fatal("retired stream accepted frozen output")
+		}
+		if s.conn.(*source1Conn013).writes != 0 || foreign.conn.(*source1Conn013).writes != 0 {
+			t.Fatal("refused stream wrote bytes")
+		}
+	})
+}

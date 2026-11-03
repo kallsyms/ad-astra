@@ -1,0 +1,131 @@
+{
+  "date": "2026-10-27",
+  "status": "root_accepted",
+  "root_result_ledger": 124,
+  "independent_review": "Original trace,74batchPNG+21canonical hashes; all key originals viewed;14F15 publications and28F16 transitions decoded. Four causal mappings and three distinct inconclusive cases accepted.",
+  "cases": [
+    {
+      "case_id": "P03-STATS-012-slot0-reentry013-002",
+      "semantic_id": "ActivityScoreboardPlayer.Statistics[0]",
+      "ast_ids": [
+        "sym_581c5d267d4927128c20c418"
+      ],
+      "producer_ast_ids": [
+        "sym_71470cda8e926cc676743cea"
+      ],
+      "dynamic_result": "verified-causal",
+      "scope": "Kills",
+      "evidence": "P03-reentry013-review-index.json",
+      "producer_policy_status": "source-only; no earned combat credit",
+      "root_review": "accepted ledger124"
+    },
+    {
+      "case_id": "P03-STATS-012-slot22-reentry013-002",
+      "semantic_id": "ActivityScoreboardPlayer.Statistics[22]",
+      "ast_ids": [
+        "sym_581c5d267d4927128c20c418"
+      ],
+      "producer_ast_ids": [
+        "sym_d65668347bf91e2b1f9cad96"
+      ],
+      "dynamic_result": "verified-causal",
+      "scope": "Deaths",
+      "evidence": "P03-reentry013-review-index.json",
+      "producer_policy_status": "source-only; no earned combat credit",
+      "root_review": "accepted ledger124"
+    },
+    {
+      "case_id": "P03-STATS-012-slot18-reentry013-002",
+      "semantic_id": "ActivityScoreboardPlayer.Statistics[18]",
+      "ast_ids": [
+        "sym_581c5d267d4927128c20c418"
+      ],
+      "producer_ast_ids": [
+        "sym_76f88046ec91753684f1e699"
+      ],
+      "dynamic_result": "verified-causal",
+      "scope": "Precision Kills",
+      "evidence": "P03-reentry013-review-index.json",
+      "producer_policy_status": "source-only; no earned combat credit",
+      "root_review": "accepted ledger124"
+    },
+    {
+      "case_id": "P03-STATS-012-slot4-reentry013-004",
+      "semantic_id": "ActivityScoreboardPlayer.Statistics[4]",
+      "ast_ids": [
+        "sym_581c5d267d4927128c20c418"
+      ],
+      "producer_ast_ids": [
+        "sym_76f88046ec91753684f1e699",
+        "sym_71470cda8e926cc676743cea"
+      ],
+      "dynamic_result": "verified-causal",
+      "scope": "Precision Kill Ratio",
+      "evidence": "P03-reentry013-review-index.json",
+      "producer_policy_status": "source-only; no earned combat credit",
+      "root_review": "accepted ledger124"
+    },
+    {
+      "case_id": "P03-STATS-012-slot20-reentry013-002",
+      "semantic_id": "ActivityScoreboardPlayer.Statistics[20]",
+      "ast_ids": [
+        "sym_581c5d267d4927128c20c418"
+      ],
+      "producer_ast_ids": [
+        "sym_d65668347bf91e2b1f9cad96"
+      ],
+      "dynamic_result": "inconclusive",
+      "scope": "Main Deaths remains1; broader slot20 meaning unresolved",
+      "evidence": "P03-reentry013-review-index.json",
+      "producer_policy_status": "source-only; no earned combat credit",
+      "root_review": "accepted ledger124"
+    },
+    {
+      "case_id": "P03-STATS-012-slot10-reentry013-003",
+      "semantic_id": "ActivityScoreboardPlayer.Statistics[10]",
+      "ast_ids": [
+        "sym_581c5d267d4927128c20c418"
+      ],
+      "producer_ast_ids": [
+        "sym_71e7ae629626c5470cc17369"
+      ],
+      "dynamic_result": "inconclusive",
+      "scope": "Primary-kills widget not qualified",
+      "evidence": "P03-reentry013-review-index.json",
+      "producer_policy_status": "source-only; no earned combat credit",
+      "root_review": "accepted ledger124"
+    },
+    {
+      "case_id": "P03-STATS-012-slot11-reentry013-003",
+      "semantic_id": "ActivityScoreboardPlayer.Statistics[11]",
+      "ast_ids": [
+        "sym_581c5d267d4927128c20c418"
+      ],
+      "producer_ast_ids": [
+        "sym_71e7ae629626c5470cc17369"
+      ],
+      "dynamic_result": "inconclusive",
+      "scope": "Primary-kills-ratio widget not qualified",
+      "evidence": "P03-reentry013-review-index.json",
+      "producer_policy_status": "source-only; no earned combat credit",
+      "root_review": "accepted ledger124"
+    }
+  ],
+  "frozen_originals_unchanged": true,
+  "method_findings": [
+    "Hot F15 field0 delivery alone did not refresh the displayed Results row (012).",
+    "Ordinary F16 Playing\u2192Results plus eligible page rendering allowed scoped stat contrasts (013); native dirty-model gate source read is supporting evidence, not a universal cache model.",
+    "Same-world clock Ticks remained a recorded covariate.",
+    "Level Up banner persisted; navigation sensitivity does not establish a stalled emulator."
+  ],
+  "no_rename": [
+    "slot20",
+    "slot10",
+    "slot11"
+  ],
+  "limits": [
+    "No earned completion, kills, deaths, precision event, XP or rewards claim.",
+    "Producer policy aliases remain source-only.",
+    "No repeat runtime required for accepted0/4/18/22 counters."
+  ]
+}

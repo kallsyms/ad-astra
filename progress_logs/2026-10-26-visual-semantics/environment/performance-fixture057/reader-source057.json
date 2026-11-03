@@ -1,0 +1,96 @@
+{
+  "status": "PASS; exact read-only reader source joins",
+  "assets": {
+    "80fe779a": "be03fa92822ec5ff996f5c7dae4482c84deea068eb299dc7162171fadfb3ee6c",
+    "80fe77b3": "79be3633319a11c41209b1f139f116d90f36bf305fe9b732f0eb8682319fd22e",
+    "816e2479": "db0d4d4aa72c24ef5e2b952903b179058d1740f0c596414f446eb64bfeac3bc9",
+    "80fe78ef": "846875352ef3d96f3236dc39cffd2f10c15932453c7b559959ee1e162e305e1c"
+  },
+  "original_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "F40_bound_actor": "8a595800:F2:21",
+  "selected_child_row_offset": 1696,
+  "selected_child_row_words": [
+    "816e2479",
+    "00000380",
+    "8080284e",
+    "46b0b09a",
+    "d5b8056c",
+    "00000000"
+  ],
+  "native_task_entry_size": 40,
+  "task_ordinal": 18,
+  "category": {
+    "index": 3,
+    "unknown_00": 32,
+    "unknown_04": 1024,
+    "category_hash": "afb11a12",
+    "action_hashes": [
+      "b7db0863",
+      "dcaf69f8",
+      "e1356795",
+      "9cc782e3",
+      "9f108a1e",
+      "e110a1af",
+      "09e2e760",
+      "0ad2663a",
+      "ad042c1b",
+      "71592c48",
+      "be2a0c94",
+      "070b662f",
+      "57b44170",
+      "6d706330",
+      "3ad0ded0",
+      "7325cfa3",
+      "19cf9b99",
+      "ef912b79",
+      "d5b8056c",
+      "bfbe9a8d",
+      "c8470319",
+      "840c5bba",
+      "fbd6e11b",
+      "8fe14807"
+    ]
+  },
+  "spans": [
+    {
+      "role": "F40_command_getter",
+      "start": "002873c0",
+      "stop_exclusive": "002873e8",
+      "bytes": 40,
+      "raw_hex": "3ca0811c80c301083880000060a59dc57ca530102c0500004182000830830108608300004e800020",
+      "sha256": "5991e2434494afef30ccb0bfd2b45e20794e886ba2be657743f2dc3b4fbb4736",
+      "boot_equal": true
+    },
+    {
+      "role": "AI_actor_row_lookup",
+      "start": "0021e730",
+      "stop_exclusive": "0021e7cc",
+      "bytes": 156,
+      "raw_hex": "7c0802a648b7a2e1f821ff11f80101003c8001a2806300003ca001893084e160546304fe80c4000c7c6331d6808400087fa4181480656d507bbd002083dd00482c1effff4182029c7fc46e7080630000548574be60a503ff7ca4203880bd004c548430327c63201457c404fe7863002080c300307c8431d680c30010806300347c8620147886002080c600087cc318387c6320107c632814787f0020",
+      "sha256": "8cb424416a546d8737e1e59c456378537e3a24a9df90ff008afdd431a9b456a0",
+      "boot_equal": true
+    },
+    {
+      "role": "AI_generation_compare",
+      "start": "0021e844",
+      "stop_exclusive": "0021e858",
+      "bytes": 20,
+      "raw_hex": "807e0008809f09787c041800408001c063bc0000",
+      "sha256": "2853aef8a9ba5d15078418c2d2ca5ee7b7f245ee4b72453801699f3539d9979d",
+      "boot_equal": true
+    },
+    {
+      "role": "AI_predicate_and_generation_ack",
+      "start": "0021e9a8",
+      "stop_exclusive": "0021e9e8",
+      "bytes": 64,
+      "raw_hex": "480112a12c0300004182002c808100783061008c80a1007c30c1008093a100807c8407b47ca507b44873f9512c03000041820038807e000833df0020907f0978",
+      "sha256": "ba554a40e06e904afbb79a9b56b0113b9b5c4b735b0f8d692d3978643d0eb54f",
+      "boot_equal": true
+    }
+  ],
+  "child_status_predicate": "performance-child056/native-source056.json",
+  "limits": "Source only; no process, native callback execution, visible behavior, writer or memory mutation."
+}

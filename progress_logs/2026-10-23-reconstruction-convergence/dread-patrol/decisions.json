@@ -1,0 +1,54 @@
+{
+  "kind": "dread-patrol",
+  "baseline": "321cf163",
+  "production_changes": 0,
+  "proposed_reversals": 0,
+  "accepted_reversals": 0,
+  "decisions": [
+    {
+      "id": "DP3-1",
+      "prior_behavior": "October22 retains continuous/reset scouting; October23 corrects accepted-empty reset to preserve settled occupancy.",
+      "current_observation": "Re-inspected pinned primary HUD holds37% from262.5 through265.5 then resumes41% at266, reaching100% at272.5. Current script retains settled intervals and discards unknown observation-loss tails.",
+      "evidence": "raw-reading.json viewed_contacts[0]; current dread_patrol.js and prior HUD source recipe",
+      "proposed_behavior": "Retain pause/resume correction and existing10000ms default; add no ambient-kill gate or inferred native duration.",
+      "classification": "corroborated",
+      "confidence": "high retained progress; medium total-duration approximation",
+      "missing_discriminator": "Native survey timer/clock authority and exact total duration; video HUD does not supply it.",
+      "validation": "Inherited actual F28/writer split-occupancy tests and old-reset-only damaging control. No new run.",
+      "prior_reports": [
+        "../../2026-10-22-story-av-pass/dread-patrol/README.md",
+        "../../2026-10-23-mission-second-pass/dread-patrol/README.md"
+      ]
+    },
+    {
+      "id": "DP3-2",
+      "prior_behavior": "October22 leaves scout entry audio unarmed; October23 adds exact occupancy-owned F5:9 start/release.",
+      "current_observation": "Fresh8127ccaa bytes independently read count1/pointer28/mode2 and exactF58:76. Fresh81657463 bank reads four primary actions, native500ms delay/transition, matching layer target and secondary Stop, zero Loop values.",
+      "evidence": "raw-reading.json survey_config/survey_bank; independent dread-patrol-survey-source.json",
+      "proposed_behavior": "Retain admitted scout occupancy start and explicit release, native loop/delay ownership and playback-age retention. Attract/alarms remain unresolved.",
+      "classification": "corroborated",
+      "confidence": "high source ownership; medium reconstructed occurrence",
+      "missing_discriminator": "Qualified retail survey occurrence and original callback; no new acoustic grade.",
+      "validation": "Inherited omitted-survey-only control, selected-writer0\u2192255\u21920\u2192255 output and failed-write ordering caveat: older pending start drains before empty acceptance, then stop. No reordered ingress.",
+      "prior_reports": [
+        "../../2026-10-22-story-av-pass/dread-patrol/README.md",
+        "../../2026-10-23-mission-second-pass/dread-patrol/README.md"
+      ]
+    },
+    {
+      "id": "DP3-3",
+      "prior_behavior": "Both passes preserve two minimal scout actors, six/six/five hunt stages, independent Champion terminal plus quota, earned arena music and source-owned endings.",
+      "current_observation": "Scout fixture has exact F1:32/F3:33 andF1:59/F3:60 with one category each; minimal counts remain reconstructed. Re-inspected574\u2013579.5 champion context shows terminal before completion with a red-bar Taken still active. FreshF11 choices2/3/1 andflags1/3/0 agree with the existing distinct race/hunt/intro descriptors.",
+      "evidence": "raw-reading.json F11/viewed_contacts[1:]; dread-patrol-scout-population-source.json; prior music-branch-audit.json",
+      "proposed_behavior": "Retain staging, terminal-plus-quota distinction and earned arena music. Do not universalize source quota exhaustion into all-visible-enemies-dead, expand unresolved400 candidates, or replace combat with silent/victory branch.",
+      "classification": "corroborated",
+      "confidence": "high source identity and survivor observation; medium music callback; low retail numeric census",
+      "missing_discriminator": "Exact ambient/summoned population counts, arena callback and NativeState556 producer; source controller count is not actor total.",
+      "validation": "Inherited exact baseline content/actual-writer and boss quota-negative controls. No new whole-census extraction, fingerprint scan or runtime test.",
+      "prior_reports": [
+        "../../2026-10-22-story-av-pass/dread-patrol/README.md",
+        "../../2026-10-23-mission-second-pass/dread-patrol/README.md"
+      ]
+    }
+  ]
+}

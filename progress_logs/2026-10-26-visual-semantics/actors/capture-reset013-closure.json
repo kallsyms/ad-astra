@@ -1,0 +1,66 @@
+{
+  "status": "completed",
+  "process": {
+    "pid": 46,
+    "start_ticks": 471147254,
+    "binary_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a"
+  },
+  "instance": "moon-patrol-2f037ddb9d8b630661409d193db5ad9d",
+  "session": "activity-db1751f7-6c2d-4384-b63e-c63da6721cd5",
+  "teardown": [
+    {
+      "command": [
+        "docker",
+        "exec",
+        "-e",
+        "DISPLAY=:99",
+        "-e",
+        "XDG_CONFIG_HOME=/run/client",
+        "-e",
+        "PYTHONPATH=/run/evidence/tools:/run/tools",
+        "d1-visual-semantics-actors-20261026-client",
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "stop"
+      ],
+      "code": 0,
+      "stdout": "stopped RPCS3 pids=[46]\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "stop",
+        "d1-visual-semantics-actors-20261026-server"
+      ],
+      "code": 0,
+      "stdout": "d1-visual-semantics-actors-20261026-server\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/tools/record_local_docker.py",
+        "finish",
+        "--metadata",
+        "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/capture-reset013/recording001.json",
+        "--output",
+        "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/client/capture-reset013-original.mp4"
+      ],
+      "code": 0,
+      "stdout": "{\"status\": \"exported\", \"pid\": 6389, \"directory\": \"/run/shots/d1-recording-1793179155234895140\"}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "stop",
+        "d1-visual-semantics-actors-20261026-client"
+      ],
+      "code": 0,
+      "stdout": "d1-visual-semantics-actors-20261026-client\n",
+      "stderr": ""
+    }
+  ],
+  "baseline_DB_sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab"
+}

@@ -1,0 +1,228 @@
+{
+  "scope": "CPU normal-writer log only; no actual client delivery/native execution/gameplay claim",
+  "input_sha256": "76bf684c95e28233b9271c5953bfdd418f56194c825d2b8927f024bc0bafce1c",
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "writes": [
+    {
+      "action": "setup",
+      "sequence": 2,
+      "complete_original_S05_body_hex": "00000000012841207c80a001400000289c08e4ee2807fff2300008000000198749d860024a10481f2038006000000b3600000005340000000000108240f91cc0218000000080",
+      "all_framed_records": [
+        {
+          "key": "420903e4",
+          "variant": 1,
+          "index": 5,
+          "bits": 162,
+          "sha256": "bf1aac2969455b916db5bd9cc70201aac9b7fb86ac8a2e7ad41f8a990d1bd715",
+          "payload_hex": "702393b8a01fffc8c00020000000661d2761800900",
+          "payload_sha256": "3f832f9886c265dbf2db50ad413bd491a1efc937a988d0ad7ed33e8a0d5682f2"
+        },
+        {
+          "key": "420903e4",
+          "variant": 2,
+          "index": 6,
+          "bits": 179,
+          "sha256": "e71d93736685c9bcb186dba564edb777395a499a1a26a05da14ef9d4b9a52fe4",
+          "payload_hex": "600000005340000000000108240f91cc02180000000800",
+          "payload_sha256": "d33b1ffba286e5d7c51e70e686558017501c5b21406c65910b2f59dd93f46560"
+        }
+      ],
+      "complete_actor": {
+        "authority_reset": false,
+        "authority_present": true,
+        "authority": {
+          "generation": 1,
+          "unknown_04": 0,
+          "unknown_05": 0,
+          "enabled": true,
+          "route": {
+            "unknown_00": 0,
+            "unknown_04": 0,
+            "unknown_05": 0,
+            "unknown_08": [],
+            "reference": {
+              "key": "420903e4",
+              "family": 56,
+              "index": 67
+            },
+            "operation": 0,
+            "arguments": []
+          }
+        },
+        "sensed_present": false
+      },
+      "native_command_bodies": [],
+      "actor_extent_bits": 179,
+      "padding_bits": 5,
+      "scoreboard_companion_framing_only": false
+    },
+    {
+      "action": "publish",
+      "sequence": 3,
+      "complete_original_S05_body_hex": "0000000001a841207c80e0018000005a12680000000000210481f239804300000001100000002003a41fafcd515e0eca6a047277160472771403fff88000",
+      "all_framed_records": [
+        {
+          "key": "420903e4",
+          "variant": 2,
+          "index": 6,
+          "bits": 360,
+          "sha256": "63c47a89d0011683cd05cccb849b4599e64ad8f0dfaa36b95a59ee5a2a56ee29",
+          "payload_hex": "49a00000000000841207c8e6010c0000000440000000800e907ebf3545783b29a811c9dc5811c9dc500fffe200",
+          "payload_sha256": "63c47a89d0011683cd05cccb849b4599e64ad8f0dfaa36b95a59ee5a2a56ee29"
+        }
+      ],
+      "complete_actor": {
+        "authority_reset": false,
+        "authority_present": true,
+        "authority": {
+          "unknown_04": 0,
+          "unknown_05": 0,
+          "enabled": true,
+          "route": {
+            "unknown_00": 0,
+            "unknown_04": 0,
+            "unknown_05": 0,
+            "unknown_08": [],
+            "reference": {
+              "key": "420903e4",
+              "family": 56,
+              "index": 67
+            },
+            "operation": 0,
+            "arguments": []
+          },
+          "commands": {
+            "revision": 1,
+            "starting_cursor": 0,
+            "entries": [
+              {
+                "key_schema": "808008d3",
+                "value_schema": "808007b3",
+                "fields": {
+                  "unknown_00": 132903764,
+                  "unknown_04": 1468248730,
+                  "unknown_08": 2166136261,
+                  "reference": {
+                    "key": "811c9dc5",
+                    "family": -1,
+                    "index": -1
+                  },
+                  "unknown_14": -1,
+                  "unknown_15": 0
+                },
+                "value_code": null
+              }
+            ]
+          }
+        },
+        "sensed_present": false
+      },
+      "native_command_bodies": [
+        {
+          "start_bit": 190,
+          "end_bit": 358,
+          "native_key": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 132903764
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 1468248730
+            },
+            {
+              "offset": "8",
+              "present": true,
+              "value": 2166136261
+            },
+            {
+              "offset": "c",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 2166136261
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "6",
+                  "present": true,
+                  "value": 32767
+                }
+              ]
+            },
+            {
+              "offset": "14",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "15",
+              "present": true,
+              "value": 128
+            }
+          ],
+          "native_value": [],
+          "legacy": {
+            "key_schema": "808008d3",
+            "value_schema": "808007b3",
+            "fields": {
+              "unknown_00": 132903764,
+              "unknown_04": 1468248730,
+              "unknown_08": 2166136261,
+              "reference": {
+                "key": "811c9dc5",
+                "family": -1,
+                "index": -1
+              },
+              "unknown_14": -1,
+              "unknown_15": 0
+            },
+            "value_code": null
+          }
+        }
+      ],
+      "actor_extent_bits": 360,
+      "padding_bits": 0,
+      "scoreboard_companion_framing_only": false
+    },
+    {
+      "action": "restore",
+      "sequence": 4,
+      "complete_original_S05_body_hex": "00000000022841207c80e0018000000b580000002480",
+      "all_framed_records": [
+        {
+          "key": "420903e4",
+          "variant": 2,
+          "index": 6,
+          "bits": 45,
+          "sha256": "d3cc027a203e33d91f9815106adf946b36f87b5cfdb0d88aff66f111fd0348a5",
+          "payload_hex": "600000009200",
+          "payload_sha256": "1015e2ad49591f2053927c7de127755d52363d87e0234d7ea2334893a20d0978"
+        }
+      ],
+      "complete_actor": {
+        "authority_reset": false,
+        "authority_present": true,
+        "authority": {
+          "generation": 2,
+          "unknown_04": 0,
+          "unknown_05": 0,
+          "enabled": false
+        },
+        "sensed_present": false
+      },
+      "native_command_bodies": [],
+      "actor_extent_bits": 45,
+      "padding_bits": 3,
+      "scoreboard_companion_framing_only": false
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "id": "infrastructure.zavala_vendor_index_existing_source_join001",
+  "status": "proposal_for_root_review_only",
+  "canonical_case_ids": [
+    "equipment::sym_eecffd12ecbdeb03616be359"
+  ],
+  "source_ids": [
+    "sym_eecffd12ecbdeb03616be359"
+  ],
+  "proposed_status": "verified-observational",
+  "proposed_scope": "Exact local QuestVendorBinding.VendorIndex9 matches the one actual ordinary0388vendor operand while the original dialog identifies Zavala/Talk to Zavala. This reuses root204, without an independent VendorIndex mutation.",
+  "originals": {
+    "host": "a3950x",
+    "root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-025/zavala-vendor-event001",
+    "manifest_sha256": "d3c6d18ce559948e39c026011992b83ac3785e3f12ab26348ed0392e2bd2b6ca",
+    "files": [
+      {
+        "path": "trial-002/traces/decrypted_bap.jsonl",
+        "bytes": 946549,
+        "sha256": "55dbc6c458f0c71170326cce73746cbca683a517c014a8d150ac1c0a45e0d3f2"
+      },
+      {
+        "path": "trial-002/client/017-actual-vendor-open.png",
+        "bytes": 556386,
+        "sha256": "132b6abff07399a856852ad8060dd1f695b7cdae0ea41a1ae5db4ca7818e559e"
+      }
+    ],
+    "viewed_original": "trial-002/client/017-actual-vendor-open.png shows Zavala portrait,Talk to Zavala and Accept Titan Gear.",
+    "existing_root204": "equipment/zavala-event-root-independent-review001.json",
+    "root204_sha256": "106fb817055bccee270969f88d5b8b3b2328b82fb5cb5fe2f9ffaf655bf23a88",
+    "readback_addendum": "equipment/zavala-event-root-readback-addendum001.json"
+  },
+  "native_request": {
+    "frame": 1852,
+    "connection": 0,
+    "time": 1793208443.0227299,
+    "context": 317,
+    "token": "0388",
+    "bytes": 12,
+    "payload_sha256": "b48623408ad87bbfe421883679afcfaa8c8ff2f8756b1956aa1414b09cfdd79e",
+    "fields": {
+      "Vendor": {
+        "value": 9,
+        "byte_offset": 2,
+        "width_bits": 8,
+        "signed_bias": 128
+      },
+      "supporting_Event": 28,
+      "supporting_Action": 0,
+      "supporting_Sale": 113
+    },
+    "fixed_tail_byte": 0,
+    "single_request_in_original_trace": true,
+    "success_frame": 1854,
+    "success_context": 317
+  },
+  "source_join": {
+    "source_hashes": {
+      "v2/internal/bap/quest_rewards.go": "cf875e2c1bb534ce8f113717d07bbcf5f51403f1a0a917df186448fbc904fd3c",
+      "v2/internal/db/quest_vendor_actions.go": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50",
+      "v2/internal/investment/reward_policies.go": "d3d7f04d9198aac4c4019e231c4bb7969021daae47f922205515fad7ebb50d49",
+      "v2/internal/investment/quest_progression_policies.json": "83dec757ca2221fae160340a06efa07cdbe853222bf26f49170f2d11a378c0b2"
+    },
+    "policy_location": "v2/internal/investment/quest_progression_policies.json#/transitions/36/vendorBindings/0",
+    "binding": {
+      "vendorIndex": 9,
+      "eventIndex": 28,
+      "actionIndex": 0,
+      "saleIndex": 113,
+      "choiceHash": 0,
+      "completionFlag": 1379,
+      "packageTag": 2158375868,
+      "packageSHA256": "dd783f1bf3fd9050033015beff8127c128e2cefe4229b0e5605df1787e3f4643",
+      "eligibility": {
+        "not": {
+          "nativeFlags": [
+            {
+              "runtimeID": 5942,
+              "scope": "character_history",
+              "sourceSlot": 1541,
+              "value": 3
+            }
+          ]
+        }
+      }
+    },
+    "step_hash": 4119986712,
+    "step_name": "Talk to Zavala",
+    "path": [
+      "ParseQuestVendorRequest signed byte at2\u2192QuestVendorRequest.Vendor.",
+      "handleQuestVendorReward forwards r.Vendor without transformation to db.QuestVendorActionRequest.Vendor.",
+      "matchingQuestVendorBinding compares binding.VendorIndex == request.Vendor alongside held Event/Action/Sale.",
+      "applyQuestVendorActionAttempt selects this exact vendor transition and runs its eligibility/commit path."
+    ],
+    "field_definition": "v2/internal/investment/reward_policies.go:117",
+    "relevant_comparison": "v2/internal/db/quest_vendor_actions.go:87"
+  },
+  "limits": [
+    "Only this existing local binding field is proposed; EventIndex root204 scope is preserved and no other tuple/parser/catalog field receives automatic acceptance.",
+    "One observed transaction, not independent VendorIndex causality, all vendors, choice/eligibility policy, public vendor hash, sale/action enum or generic routing proof.",
+    "No new ordinary action, runtime, serving/source change or experiment count. Reward readback remains the same root204supporting evidence."
+  ],
+  "canonical_status_edits": 0,
+  "new_runtime_cases": 0
+}

@@ -1,0 +1,110 @@
+"""Closed genuine checkpoint-reset original/native decoder and ownership joins."""
+import gzip
+import hashlib
+import json
+import math
+import sys
+from pathlib import Path
+
+BASE = Path('/mnt/srv/tmp/d1-visual-semantics-20261026')
+ROOT = BASE/'environment/world-reset001/runtime001'
+OUT = BASE/'infrastructure/world-reset001-independent-review001'
+OUT.mkdir(exist_ok=False)
+sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+trace = ROOT/'evidence/server/traces/decrypted_bap.jsonl'
+assert sha(trace) == '6643f4365bfde57e999df191c95fd7da732e557569d3a43db2e1fbd07305ffa2'
+sys.path.insert(0, '/tmp/d1-visual-semantics-20261026/source/tools')
+from analyze_story_sensors import sensor_records
+from offline_schema_record import NativeSchemaReader
+from resolve_bap7b_descriptors import ElfImageClient
+from verify_bubble_roundtrip import Bits
+
+elf = BASE/'infrastructure/re-source/EBOOT.1.24.ca.elf'
+assert sha(elf) == 'c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8'
+native = NativeSchemaReader(ElfImageClient(elf, 0x10000))
+
+def field(fields, offset):
+    found = [f for f in fields or [] if f['offset'] == offset]
+    assert len(found) <= 1
+    return found[0]['value'] if found and found[0]['present'] else None
+
+def complete_optional(body, schema):
+    bits = Bits(body)
+    present = bool(bits.u(1))
+    fields = native.read(bits, schema) if present else None
+    consumed = bits.pos
+    padding = len(body)*8-consumed
+    assert 0 <= padding <= 7 and bits.u(padding) == 0
+    return dict(present=present,fields=fields,bits=consumed,zero_padding_bits=padding)
+
+reports, memberships, players = [], [], []
+frames = [f for f in map(json.loads,trace.read_text().splitlines()) if f.get('kind') == 'bap_frame']
+for frame in frames:
+    raw = bytes.fromhex(frame.get('payload_hex',''))
+    if len(raw) < 17: continue
+    server = frame['direction'] == 'server_to_client'
+    token = raw[1:9] if server else raw[:8]
+    kind = int.from_bytes(raw[9:13],'big')
+    length = int.from_bytes(raw[13:17],'big')
+    common = dict(frame=frame['frame_order'],time=frame['frame_ts'],connection=frame['conn_index'],service_token=token.hex(),direction=frame['direction'],packet_sha256=hashlib.sha256(raw).hexdigest(),bytes=len(raw))
+    if not server and frame['id']==8 and kind==21:
+        assert len(raw)==21+length and raw[17:21]==bytes(4)
+        row=dict(common,**complete_optional(raw[21:],0x80800c56))
+        reset=field(row['fields'],'200')
+        row['reset']=None if reset is None else dict(phase=field(reset,'0')-1,unknown01=field(reset,'1'),start_tick=field(reset,'4')-0x80000000)
+        reports.append(row)
+    elif server and kind==11:
+        assert len(raw)==17+length
+        memberships.append(dict(common,**complete_optional(raw[17:],0x808009ed)))
+    elif frame['id']==9 and kind==5:
+        assert len(raw)==17+length
+        stream=sensor_records(raw[17:],include_payload=True)
+        for record in stream['records']:
+            if record['variant']!=12:continue
+            body=bytes.fromhex(record['payload_hex']);bits=Bits(body)
+            reset,present=bool(bits.u(1)),bool(bits.u(1))
+            fields=native.read(bits,0x808022a5) if present else None
+            sense=None
+            if present:
+                sense=dict(present=bool(bits.u(1)))
+                if sense['present']:
+                    sense['wrapper_bits']=[bits.u(1),bits.u(1)]
+                    sense['value_present']=bool(bits.u(1))
+                    if sense['value_present']:sense['fields']=native.read(bits,0x80802c30)
+                    sense['tail_word']=bits.u(32)
+            assert bits.pos==record['bits']
+            padding=len(body)*8-bits.pos
+            assert 0<=padding<=7 and bits.u(padding)==0
+            player=field(fields,'3c')
+            players.append(dict(common,epoch=stream['epoch'],sequence=stream['sequence'],record=record,reset=reset,present=present,fields=fields,sense=sense,character=field(player,'0'),team=field(player,'9'),bits=record['bits'],zero_padding_bits=padding))
+assert (len(reports),len(memberships),len(players))==(38,44,231)
+reset=[r for r in reports if r['reset'] is not None]
+assert [r['frame']for r in reset]==[1194,1213,1224,1228]
+assert [r['reset']['phase']for r in reset]==[2,3,4,0]
+assert {r['connection']for r in reset}=={1} and {r['service_token']for r in reset}=={'deb0444de6eeab54'}
+assert {r['reset']['unknown01']for r in reset}=={1} and {r['reset']['start_tick']for r in reset}=={6996}
+
+journal=ROOT/'evidence/client/native-reset.jsonl'
+observations=[json.loads(x)for x in journal.read_text().splitlines()]
+assert len(observations)==2587
+living=[];refusals=[]
+for row in observations:
+    assert row['memory_writes']==row['inputs']==0 and row['process']==[635,145840629]
+    if 'sample'not in row:
+        refusals.append(dict(time=row['time'],type=row['refusal_type']));continue
+    sample=row['sample']
+    if sample['camera']['camera_mode']!=4:continue
+    assert sample['qualified_living_owner'] and sample['character_hex']=='200000000ef35ec8'
+    living.append(dict(time=row['time'],owner=sample['owner'],player_row=sample['native_player_row'],tick=sample['tick'],position=sample['camera']['position']))
+assert len(refusals)==2 and {r['type']for r in refusals}=={'AssistReadRace'}
+assert living[0]['owner']==1945862870 and living[-1]['owner']==1895530506
+assert {r['owner']for r in living}=={1945862870,1895530506}
+movement_path=ROOT/'evidence/client/post-reset-input-proof.json'
+assert sha(movement_path)=='bb0c32b06d8d275d47ad4859e20e3f71bae32cef647420ec6a1179a1c5bcdd45'
+movement=json.loads(movement_path.read_text())
+handback_path=ROOT/'evidence/stopped-gpu-handback001.json'
+assert sha(handback_path)=='c40e29f017bb5eacd1ba037bbf66e6499e4cf52b1e42b6e4c75f3e3b3a97b759'
+result=dict(trace=dict(path=str(trace),sha256=sha(trace),bytes=trace.stat().st_size),pristine_ELF_sha256=sha(elf),C15=reports,S0B=memberships,F12=players,reset_operation=reset,native_observation=dict(path=str(journal),sha256=sha(journal),samples=len(observations),living_samples=len(living),first=living[0],last=living[-1],owner_transition=[1945862870,1895530506],refusals=refusals),movement=movement,handback=json.loads(handback_path.read_text()),limits='Observational checkpoint feedback role only. Reset feedback Phase differs from server membership LoadPhase; no per-value setter causality, phase1 report, fixed old-owner adoption, full mission pass or timing-unit claim.')
+raw=(json.dumps(result,indent=2)+'\n').encode();p=OUT/'complete-native-owner-proof001.json.gz'
+p.write_bytes(gzip.compress(raw,mtime=0));assert gzip.decompress(p.read_bytes())==raw
+print(json.dumps(dict(proof=str(p),compressed_sha256=sha(p),decoded_bytes=len(raw),decoded_sha256=hashlib.sha256(raw).hexdigest(),counts=[len(reports),len(memberships),len(players)],reset=[{k:r[k]for k in ['frame','time','connection','service_token','reset']}for r in reset],living_samples=len(living),owned_F12=sum(r['character']==0x200000000ef35ec8 for r in players))))

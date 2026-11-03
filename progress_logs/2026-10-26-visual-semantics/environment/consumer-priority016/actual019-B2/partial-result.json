@@ -1,0 +1,116 @@
+{
+  "result": "partial B2: actualwholewrite/nativecopy and real ordinarydeath; zeroSquare due OCR omission; no respawn/selection grade",
+  "reason": "before-square-3.png genuinely displays Square RESPawn, whole-image OCR omitted label. The scheduler sent zeroSquare and standardclosed. This is orchestration failure, not unsupported native effect.",
+  "window": {
+    "trial": "B2",
+    "started_unix": 1793561825.8785737,
+    "normal_fire_count": 1,
+    "database": "working.sqlite",
+    "square_attempts": [],
+    "limit": "Native/wire/clip join remains independent.",
+    "stage_qualified": true,
+    "square_prompt_unavailable": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "respawn_receipt": null,
+    "final_revision": 492,
+    "final_state": {
+      "actors": {},
+      "bossDead": false,
+      "bridgePowered": true,
+      "carryRecoveryRequests": {},
+      "carryRevisions": {},
+      "completed": false,
+      "elevatorCleared": true,
+      "interrupted": false,
+      "liftArrived": true,
+      "liftMode": "arrived",
+      "liftRevision": 3,
+      "liftSequences": {
+        "a:bottom": 1,
+        "a:top": 1,
+        "b:bottom": 1,
+        "b:top": 1,
+        "c:bottom": 1,
+        "c:top": 1
+      },
+      "objects": {},
+      "observationEpoch": 7,
+      "phase": "climb",
+      "scanRevision": 2,
+      "scanSequence": 122,
+      "scene": "spire",
+      "sceneEpoch": 9,
+      "selectedLift": "b",
+      "squads": {
+        "optional:taken_mid_squad01": {
+          "authorityGeneration": 1,
+          "cleared": false,
+          "generation": 1,
+          "sequence": 13
+        }
+      },
+      "stats": {
+        "deaths": 6,
+        "kills": 7,
+        "precision": 0,
+        "primary": 0
+      }
+    },
+    "cleanup_errors": [],
+    "capture_finished_unix": 1793561876.124103
+  },
+  "closure": {
+    "time": 1793561892.5245945,
+    "native": [
+      34,
+      509454835
+    ],
+    "states": {
+      "d1-environment-spawn-slice019-B2-server": {
+        "id": "799ac12b617bf9dcbb583ee47076b8bba3a894f2b6316dd6d412701cc3c671b4",
+        "state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 0,
+          "Error": "",
+          "StartedAt": "2026-11-01T19:31:03.102490487Z",
+          "FinishedAt": "2026-11-01T19:37:57.213423851Z"
+        }
+      },
+      "d1-environment-spawn-slice019-B2-client": {
+        "id": "5f8c5249f252ae8ddf1deb72fed6f7c003d0f79e4a284fa259e8945c370d9f48",
+        "state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 137,
+          "Error": "",
+          "StartedAt": "2026-11-01T19:31:03.260803083Z",
+          "FinishedAt": "2026-11-01T19:38:12.394497056Z"
+        }
+      }
+    },
+    "decoder_restored": "Recompiler (LLVM)",
+    "assist": "One guarded ammo refill; no maintenance/vitality/super/teleport",
+    "normal_fire_count": 1,
+    "result": "window-result.json; native/wire/clip join pending"
+  },
+  "private_trace_sha256": "ad6db5ceaec8265b8af51605911fb7086ceea79b0b7ff7572c7198cf4c989fcf",
+  "trace_cleanup_ok": true,
+  "runtime": "a3950x252/row1 native34/start509454835",
+  "source003_unchanged": true,
+  "scope": "No death retry/field resend in this lifetime. A3 remains valid; B3 uses ordinary input scheduling without OCR precondition."
+}

@@ -1,0 +1,200 @@
+{
+  "status": "Existing original source/packet/visible joins offered for coordinator review; no new live experiment",
+  "rows": [
+    {
+      "case_id": "identity.key.account",
+      "canonical_ast_id": "sym_e04d7a12d37558705ff7cc85",
+      "symbol": "Account.ParentKeyHex",
+      "location": {
+        "file": "v2/internal/db/store.go",
+        "line": 30,
+        "column": 2,
+        "end_line": 30
+      },
+      "scope": "existing native operation/key correspondence in the recorded owned context"
+    },
+    {
+      "case_id": "identity.key.character",
+      "canonical_ast_id": "sym_786c437b538a9f081ccb2282",
+      "symbol": "Character.RuntimeKeyHex",
+      "location": {
+        "file": "v2/internal/db/store.go",
+        "line": 40,
+        "column": 2,
+        "end_line": 40
+      },
+      "scope": "existing native operation/key correspondence in the recorded owned context"
+    },
+    {
+      "case_id": "identity.selection",
+      "canonical_ast_id": "sym_253252dd2c12a7f642c15fbb",
+      "symbol": "Account.SelectedCharacterID",
+      "location": {
+        "file": "v2/internal/db/store.go",
+        "line": 31,
+        "column": 2,
+        "end_line": 31
+      },
+      "scope": "existing native operation/key correspondence in the recorded owned context"
+    },
+    {
+      "case_id": "identity.roster.membership",
+      "canonical_ast_id": "sym_fdb8b9265cca10125f7a329d",
+      "symbol": "AccountInvestmentState.CharacterKeys",
+      "location": {
+        "file": "v2/internal/bap/resource_state.go",
+        "line": 38,
+        "column": 2,
+        "end_line": 38
+      },
+      "scope": "existing native operation/key correspondence in the recorded owned context"
+    },
+    {
+      "case_id": "identity.roster.capacity",
+      "canonical_ast_id": "sym_ee405677a244a0ad542abcc4",
+      "symbol": "AccountInvestmentState.CharacterCapacity",
+      "location": {
+        "file": "v2/internal/bap/resource_state.go",
+        "line": 39,
+        "column": 2,
+        "end_line": 39
+      },
+      "scope": "capacity consumer not independently qualified"
+    },
+    {
+      "case_id": "identity.operation.SelectCharacter",
+      "canonical_ast_id": "sym_a8b2a2e3d13fa9a82ed2e7c7",
+      "symbol": "GeneratedTokenSelectCharacter",
+      "location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 19,
+        "column": 2,
+        "end_line": 19
+      },
+      "scope": "existing native operation/key correspondence in the recorded owned context"
+    },
+    {
+      "case_id": "identity.operation.ChangeCharacter",
+      "canonical_ast_id": "sym_04d8557f36e37cd09785e2f8",
+      "symbol": "GeneratedTokenChangeCharacter",
+      "location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 20,
+        "column": 2,
+        "end_line": 20
+      },
+      "scope": "existing native operation/key correspondence in the recorded owned context"
+    },
+    {
+      "case_id": "identity.operation.CreateCharacter",
+      "canonical_ast_id": "sym_0b63c689bf8dd57ee606aef9",
+      "symbol": "GeneratedTokenCreateCharacter",
+      "location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 18,
+        "column": 2,
+        "end_line": 18
+      },
+      "scope": "existing native operation/key correspondence in the recorded owned context"
+    },
+    {
+      "case_id": "identity.operation.CharacterRoster",
+      "canonical_ast_id": "sym_9353813ac7f9d96f5b0b46b0",
+      "symbol": "GeneratedTokenCharacterRoster",
+      "location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 13,
+        "column": 2,
+        "end_line": 13
+      },
+      "scope": "existing native operation/key correspondence in the recorded owned context"
+    }
+  ],
+  "source_anchors": [
+    {
+      "file": "v2/internal/bap/roster.go",
+      "line": 41,
+      "anchor": "func BuildCharacterRoster",
+      "reviewed_current_sha256": "9a92416b983fb2a8b60cfae77a29edbb44f29d6cc9a239d29ec3f2e9e98d8c22"
+    },
+    {
+      "file": "v2/internal/bap/roster.go",
+      "line": 177,
+      "anchor": "func (s *Session) characterRosterMessage",
+      "reviewed_current_sha256": "9a92416b983fb2a8b60cfae77a29edbb44f29d6cc9a239d29ec3f2e9e98d8c22"
+    },
+    {
+      "file": "v2/internal/bap/resource_state.go",
+      "line": 153,
+      "anchor": "func (s AccountInvestmentState) Marshal",
+      "reviewed_current_sha256": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319"
+    },
+    {
+      "file": "v2/internal/bap/resource_state.go",
+      "line": 291,
+      "anchor": "func loadAccountInvestmentState",
+      "reviewed_current_sha256": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319"
+    },
+    {
+      "file": "v2/internal/bap/server.go",
+      "line": 2164,
+      "anchor": "func (s *Session) selectCharacterByRuntimeKey",
+      "reviewed_current_sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8"
+    },
+    {
+      "file": "v2/internal/db/store.go",
+      "line": 763,
+      "anchor": "func (s *Store) SelectCharacter",
+      "reviewed_current_sha256": "0d9131df78088d1c4ba3f6bbe83713f2677a827704cd40b8c242adf42fa7521f"
+    },
+    {
+      "file": "v2/internal/bap/character_change.go",
+      "line": 14,
+      "anchor": "func (s *Session) handleChangeCharacter",
+      "reviewed_current_sha256": "971f1962bdce3a2c2ad5ce9422adf5abfe952a7c1c9c7bd9f4d20b77b0879860"
+    },
+    {
+      "file": "v2/internal/bap/server.go",
+      "line": 1311,
+      "anchor": "func (s *Session) handleCreateCharacter",
+      "reviewed_current_sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8"
+    },
+    {
+      "file": "v2/internal/bap/generated.go",
+      "line": 19,
+      "anchor": "GeneratedTokenSelectCharacter",
+      "reviewed_current_sha256": "f38ab0571d1cb99013085bdb0798b73d9f6d6a1de0b85dc0f5596aff826b63ad"
+    },
+    {
+      "file": "internal/bapwire/generated.go",
+      "line": 63,
+      "anchor": "func ParseSelectCharacterRequest",
+      "reviewed_current_sha256": "0459d5a95077437907a6edbc0d09b329caf7f3c6d838ebde5cb7a016f1591544"
+    }
+  ],
+  "exact_forwarding": [
+    "Roster and investment account builders independently enumerate scoped Store.ListCharacters; both filter c.AccountID==account.ID and parse unchanged c.RuntimeKeyHex into their native key vectors. Their P3/P4 encodings remain explicitly distinct.",
+    "DB Account.ParentKeyHex is parsed unchanged as the resource parent key, account child key and embedded account identity; it is an ownership/binding identifier rather than a visible numeric label.",
+    "Native SelectCharacter request uint64 key is matched against scoped DB Character.RuntimeKeyHex. Store.SelectCharacter persists that row ID in Account.SelectedCharacterID. Initial snapshots then publish the corresponding keyed identity/model.",
+    "AccountInvestmentState.SelectedCharacter and AccountCharacterLinks.SelectedCharacter publish that chosen native key; bootstrap P4 explicitly uses0 before selection, even while the persistent DB selected row remains the previous character.",
+    "Native ChangeCharacter removes live P0/P2/P4 selected child caches and publishes selected key0. It does not delete DB characters/items; the accepted no-grant case retained exact character/items/equipment/talents and returned the roster.",
+    "Native CreateCharacter token01f5 dispatches the existing request parser, stores its independently decoded identity/appearance, allocates an owned character key and publishes created resources/status; existing creator evidence provides the actual endpoint association."
+  ],
+  "evidence": {
+    "binding_snapshot": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/trial-001/cases/lifecycle-binding-001",
+    "selection_before": "before-display-001.sqlite: selected Warlock character-200000000ef38748",
+    "actual_select": "identity-display-001 native frame33 payload01f8200000000ef35ec800",
+    "selection_after": "before-fraction-001.sqlite: selected titan-light8; visible Titan Level2/Exo model in already accepted display cases",
+    "roster": "Original C00ce request10,response11; P3 account child a2ac2c74 enumerates Hunter/Warlock/Titan keys in same order as full P4 b5df2907 frame14. Same-run original native three-card roster image retained.",
+    "published_links": "P4 frame34 selected key200000000ef35ec8, compactP2 frame51 and worldP0 frame52 same key/account parent4000000007bad13f",
+    "change": "Existing no-grant control request2535, P0/P2/P4 invalidations2536/2537/2538, native roster2542 and exact persisted state preservation; original8-frame excerpt and source receipt reused.",
+    "create": "native-creator-exo-spikes/receipt.json, native-request-and-stored-appearance.json and immutable original141\u2013145; C01f5 frame141 yields allocated key200000000ef38848 in copied owned DB. Hunter1780/Warlock2921 creation cases independently corroborate native token operation."
+  },
+  "capacity_limit": "P4 CharacterCapacity3 appears alongside three owned keys, and native UI has three cards. Membership count co-varies with occupied slots; this does not independently establish the capacity field consumer or justify values beyond source policy3/wire capacity10. No claim of a full-roster rejection trial.",
+  "global_limits": [
+    "This is contextual identity binding/operation correspondence, not arbitrary numeric key semantics.",
+    "Only named canonical AST declarations in rows are offered. All unrelated cache/import/peer/lookup aliases retain their own source/path status.",
+    "No independent-account collision, reconnect/lifetime, ownership rejection, deletion, rewards or universal creation-policy claim.",
+    "Bootstrap native selected0 differs from persisted SelectedCharacterID; that context is recorded, not silently treated as a storage mismatch."
+  ]
+}

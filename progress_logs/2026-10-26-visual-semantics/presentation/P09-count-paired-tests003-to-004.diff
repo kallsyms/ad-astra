@@ -1,0 +1,34 @@
+--- P09-count-paired-tests003.go.txt
++++ P09-count-paired-tests004.go.txt
+@@ -24,14 +24,26 @@
+ 		ringPresent: true, ringPlayers: 1, published: core, publishedPhase: publicEventDeploy,
+ 		publishedWave: -1, retainedPhase: publicEventDeploy, retainedWave: -1, lastTick: now}
+ 	main.activity.publicEvents = &patrolPublicEvents{Events: map[int32]*patrolPublicEvent{8: event}}
+-	for _, command := range site.commands(event, core, 100, now, true, true) {
+-		core.retainMissionSensorState(command.controller.key(), command.state)
+-	}
+-	_, monitor := nativeWarsatRingReport(t)
+-	core.Senses[site.Monitor.key()] = monitor
+ 	s.outbound = make(chan outboundBatch, 8)
+ 	s.conn = &storyPartialWriteConn{}
+ 	s.cryptoReady, s.crypto = true, newSessionCryptoFromPlaintext(sessionPlaintext())
++	// Establish both authority maps through the real ordinary event publisher.
++	// Merely retaining typed commands leaves an absent world replacement entry.
++	event.Pending, event.published = true, nil
++	done := make(chan error, 1)
++	go func() {
++	 main.activity.mu.Lock()
++	 defer main.activity.mu.Unlock()
++	 done <- main.activity.publishPublicEvent(t.Context(), s, SelectedAccountRequest{ServiceToken:s.serviceToken}, core, 8, event, site, now)
++	}()
++	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
++	defer cancel()
++	batch := nextStoryBatch(t, ctx, s)
++	if err := finishStoryBatch(s, batch); err != nil { t.Fatal("ordinary deploy writer", err) }
++	if err := <-done; err != nil { t.Fatal("ordinary deploy publication", err) }
++	_, monitor := nativeWarsatRingReport(t)
++	core.Senses[site.Monitor.key()] = monitor
++	event.ringPresent, event.ringPlayers = true, 1
+ 	group, _ := core.localMembershipGroup()
+ 	reference, _ := core.auxiliarySceneReference(nil)
+ 	request := visualSemanticsProbeRequest{CaseID: "capture", Action: "capture", Scope: "activity", Domain: visualCountDomain,

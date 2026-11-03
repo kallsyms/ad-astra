@@ -1,0 +1,69 @@
+{
+  "id": "actors::source.lair_console_filter_receiver001",
+  "source_id": "sym_369d9449f13f596f18480e6a",
+  "files": [
+    {
+      "path": ".d1/static-encounter-semantics-20261008/lair-tags/80ccb628_ref-80800734_type-10_subtype-00.bin",
+      "bytes": 3300,
+      "sha256": "ce8b21d7aa93aa3c949e741358eb41619e34354ac3c84d6443fb407f49329a5f"
+    },
+    {
+      "path": ".d1/static-encounter-semantics-20261008/lair-tags/80aad784_ref-80800861_type-10_subtype-00.bin",
+      "bytes": 1112,
+      "sha256": "de064f849d1946ea57337b86ba1a11969692b381bba83c2633c45da65a62330b"
+    },
+    {
+      "path": "v2/internal/bap/sensor_object_initialization.go",
+      "bytes": 10122,
+      "sha256": "445bc1311b25f3468b5f1d9d7848239732dec2237069f4043c0765798d0b22e7"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/read_lair_filter_reference.py",
+      "bytes": 5861,
+      "sha256": "5f55de5b43ef3d50480cfde8765f9fcab4396b0dca4420eb04b46950f6214ea0"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/run_lair_filter_reference.py",
+      "bytes": 7942,
+      "sha256": "b42323d5a6f18a9eccd67df6fa7f2799a58b2fc0bd5d734d7e6957b58b9f97fd"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/preflight_lair_filter_reference.py",
+      "bytes": 5813,
+      "sha256": "e436c5ff442cebc919ac9f9b4eaeca2b4f155057360d1d43104eec1cfa3bf64e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/filter-reference-batch-offline-preflight002.json",
+      "bytes": 606,
+      "sha256": "47020575eac323562059604ef20f771d03f74ac798cad36b69172da88fb871a2"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/filter-reference-console-approach.json",
+      "bytes": 1232,
+      "sha256": "1aa86b6a47e34c204cac4232172752f6af712f0bc3de0acd83977fb1a0beb920"
+    }
+  ],
+  "entity_component_table": {
+    "count": 5,
+    "first_entry_offset": "0x70",
+    "stride": 12,
+    "components": [
+      "80aad784",
+      "80aad785",
+      "80aad786",
+      "80aad787",
+      "80aad770"
+    ]
+  },
+  "generic_interaction_component": {
+    "resource": "80aad784",
+    "runtime_schema": "808028db",
+    "definition": "8080298a",
+    "definition_offset": "0x234",
+    "source_header_offset": "0x4c"
+  },
+  "live_binding": "probe/filter-reference001/qualified-native-success001.json",
+  "prior_refusal": "probe/filter-reference001/qualified-native.json",
+  "explanation": "The failed reader selected placement-argument component 80aad787/808028ef. The entity also exports the concrete GenericInteraction component 80aad784/808028db. Its resolved full resource header, full owner and authored required/reference cache qualified before any publication. No cast or offset workaround was applied to the rejected component.",
+  "limits": "Source component metadata and exact live cache identity join the generic native consumer. No generic C++ inheritance or receiver adjustment is inferred from a shared field offset alone."
+}

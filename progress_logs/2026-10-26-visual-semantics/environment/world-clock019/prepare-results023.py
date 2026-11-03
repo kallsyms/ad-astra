@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Prepare the accepted Results fixture and qualify the original100ms world."""
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+import sys
+import time
+from runtime020 import ROOT, BUNDLE, TOOLS, apply, environment
+apply()
+sys.path.insert(0, str(TOOLS))
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+caller = load('caller019', BUNDLE / 'world-clock-caller019.py')
+reader = load('reader019', BUNDLE / 'world-clock-reader023.py')
+from rpcs3ctl import PineClient
+from rpcs3_assist_probe import process_identity
+qualification = json.loads((ROOT / 'native019/ordinary-world-qualification023-before.json').read_text())
+assert qualification['passed'] and list(process_identity()) == qualification['process']
+transport = caller.Transport(ROOT, Path('/run/world-clock019/server/world-clock019-request.json'))
+saved = transport.prepare_results()
+time.sleep(9)
+control = ['python3', str(BUNDLE / 'control020.py')]
+subprocess.run(control + ['pad', 'press', 'r1', '--duration', '0.12'],
+               env=environment(), capture_output=True, check=True, timeout=5)
+time.sleep(0.7)
+subprocess.run(control + ['pad', 'press', 'r1', '--duration', '0.12'],
+               env=environment(), capture_output=True, check=True, timeout=5)
+time.sleep(4)
+image = ROOT / 'originals/summary-baseline023.png'
+subprocess.run(control + ['screenshot', '--full-screen', str(image)],
+               env=environment(), capture_output=True, check=True, timeout=5)
+sample, binding = reader.qualified_sample(PineClient(28012))
+scope = transport.send('inspect', 'inspect')
+assert scope['world_id'] == sample['world_id'] and scope['current']['Index'] == sample['current'] == 56
+assert scope['source_world'] == {'Unknown00': True, 'TickIntervalMilliseconds': 100}
+assert sample['interval_milliseconds'] == 100 and sample['actor_owner'] == qualification['owner']
+(ROOT / 'native019/world-binding023.json').write_text(json.dumps(binding, indent=2) + '\n')
+(ROOT / 'native019/original100-summary023.json').write_text(json.dumps(sample, indent=2) + '\n')
+saved.update(used=sorted(transport.used), native_binding='native019/world-binding023.json',
+             original_interval=sample, source_inspection=scope, summary_image=str(image),
+             prepared_unix=time.time(), no_interval_writes=True)
+(ROOT / 'prepared-results-qualified023.json').write_text(json.dumps(saved, indent=2) + '\n')
+print(json.dumps({'prepared': True, 'world_id': sample['world_id'],
+                  'native_interval': sample['interval_milliseconds'], 'summary_image': str(image),
+                  'no_interval_writes': True}))

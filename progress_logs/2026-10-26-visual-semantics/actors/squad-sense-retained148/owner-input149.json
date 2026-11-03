@@ -1,0 +1,44 @@
+{
+  "140": {
+    "id": "go.bap.SquadSenseState.ReferenceMatchedMemberCount",
+    "source": {
+      "path": "v2/internal/bap/squad_sense.go",
+      "line": 8
+    },
+    "type": "SquadSenseState",
+    "field": "ReferenceMatchedMemberCount",
+    "go_type": "*uint32",
+    "group": "f1.observation",
+    "schema": "80800357",
+    "native_visual_status": "not_run_current_task",
+    "source_claim_status": "reviewed_production_name",
+    "claimed_meaning": "Count satisfying native actor/reference predicate; not all living members.",
+    "scenario": "squad_observation",
+    "effect_kind": "observation",
+    "units": null,
+    "lifetime": null,
+    "consumer": "native0020c218/0021c20c",
+    "ast_id": "sym_21270a140af9014da7f7d274"
+  },
+  "142": {
+    "id": "go.bap.SquadSenseState.ConsumedByTemplate",
+    "source": {
+      "path": "v2/internal/bap/squad_sense.go",
+      "line": 10
+    },
+    "type": "SquadSenseState",
+    "field": "ConsumedByTemplate",
+    "go_type": "[]int32",
+    "group": "f1.observation",
+    "schema": "80800357",
+    "native_visual_status": "not_run_current_task",
+    "source_claim_status": "reviewed_production_name",
+    "claimed_meaning": "Per-category depleted spawn quota, including retirement and unsuccessful spawn, not player kills.",
+    "scenario": "squad_observation",
+    "effect_kind": "observation",
+    "units": null,
+    "lifetime": null,
+    "consumer": "native0020c218/0021c20c",
+    "ast_id": "sym_e58b40bdb6b9ed610e8b8413"
+  }
+}

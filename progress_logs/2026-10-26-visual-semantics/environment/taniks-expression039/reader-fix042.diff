@@ -1,0 +1,13 @@
+--- read_taniks_ui041.py
++++ read_taniks_ui042.py
+@@ -294,6 +294,10 @@
+     require(current_target(client, target["owner"], target["definition"]) == target,
+             "target full allocation or definition changed")
+     read.recheck()
++    # current_target reads its own entity headers outside Reader.reads. Rejoin
++    # that full lifetime after the long source/UI reread as well.
++    require(current_target(client, target["owner"], target["definition"]) == target,
++            "target full allocation or definition changed during final reread")
+     values = dict(retained=expression["retained_words"][0],
+                   expression_output=expression["output_words"][0],
+                   retained_unit_UI=row["value_word"], unit_UI_instance=instance["value_word"])

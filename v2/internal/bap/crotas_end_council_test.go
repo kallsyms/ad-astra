@@ -12,7 +12,7 @@ func TestCrotasCouncilSongPreservesLiveBossAndRetirementClearsDemand(t *testing.
 	core := selectedAccountCore{}
 	key := StorySensorKey{crotasEndCouncilRegistry, 2, 37}
 	generation := uint32(1)
-	route := &ActorRouteState{Unknown00: 3, Reference: SensorReference{crotasEndCouncilRegistry, 16, 0}, Operation: 0}
+	route := &ActorRouteState{Unknown00: 3, Reference: SensorReference{crotasEndCouncilRegistry, 16, 0}, ParameterIndex: 0}
 	initial := ActorSensorState{Enabled: true, Generation: &generation, Route: route}
 	if _, _, err := core.applyMissionSensorCommand(key, initial, true, 1); err != nil {
 		t.Fatal(err)

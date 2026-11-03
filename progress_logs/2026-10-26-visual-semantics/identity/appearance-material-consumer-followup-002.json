@@ -1,0 +1,186 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "status": "bounded-native-consumer-source-proof; catalog fixture pending",
+  "scope": "No emulator restart, guessed value or new visual acceptance.",
+  "case_ids": [
+    "identity.appearance.FeatureIndex",
+    "identity.appearance.FeatureColor[0]",
+    "identity.appearance.FeatureColor[1]",
+    "identity.appearance.FeatureColor[2]",
+    "identity.appearance.Personality"
+  ],
+  "source_ids": {
+    "FeatureIndex": "sym_1c71141d29d8d1ae1344de49",
+    "FeatureColor": "sym_6395c2f10fcc1876bc019067",
+    "Personality": "sym_a9e562c7e172ba818fa4bb38"
+  },
+  "native_provenance": {
+    "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "method": "Existing official read-only/noanalysis Ghidra project plus existing read-only Capstone/ELF helpers. No function creation, disassembly mutation or debugger.",
+    "windows": [
+      {
+        "label": "variant_selector",
+        "start": "0046e6a8",
+        "stop_exclusive": "0046e780",
+        "bytes": 216,
+        "sha256": "1193fe8c105934d762744e86b462ce481dc3f68e8551fd4240a1b2dc94a25f52",
+        "hex": "7c0802a64892a375f821ff71f80100a07c89077460df00007ca407742c09ffff418200b03960000080a30000616700002c05000060e800004081009880c3000460ea00007d8330147d8c4014799e002083de00142c1e00004182000c7d4cf014314a0014794a002088ca00007cc607747c0648004082004c80ca00047c0430404080004080ca000878851764308100707cca3014306100747ca6281478a5002080a5001890a100704be47dd1808100742c04ffff4182001c909f000048000014316b0001310800047c0b28004180ff70382100904892a308",
+        "boot_sha256": "1193fe8c105934d762744e86b462ce481dc3f68e8551fd4240a1b2dc94a25f52",
+        "pristine_boot_identical": true
+      },
+      {
+        "label": "appearance_consumer",
+        "start": "0046e780",
+        "stop_exclusive": "0046ed4c",
+        "bytes": 1484,
+        "sha256": "8beb4feb9d0787e2138002deaf11429dc432105121596e1ec49ed4fc68d23550",
+        "hex": "7c0802a64892a27df821ff31f80100e0609e000060fc000060990000607a000060a30000809e001c60d8000060dd0000909c0004889e0020989c0008a09e00007c8407344be37cb12c0300004182057833e300084bd5d04d6064000088ba00003061007088da00017ca507747cc6077480e4000080e701bc80e700007ce903a64e9e04218b6100704be341297f6407744be356f53b4000002c0300004182007c634a0000a17e000061490000818300307d6b07346125000060a800007c08600040800058808300347c8320147c84481478840020a08400447c8407347c8458102c040000408200208083002038a000017c8320147c8450147884002080840030909c00102c0500003129001c314a0004310800014182ffa8337c00143ae00008636300007ee903a63880ffff90830000306300044200fff4636300007ee903a63880ffff90830020306300044200fff4634300007864176438a0ffff7c84d81430630001788400207c6307742c03000698a40040b0a400424180ffdc889d000063e3000038a000007c840774636600004bfffd99889d000130dc003463e300007c84077438a000004bfffd81889d0008a07e00067c8407747c6507342c04ffff418200482c05ffff418200406345000078a417647d1b201479080020888800407c8407742c04ffff4082001098a80040b06800424800001430a500017ca507742c0500064180ffcca07e0008889d00097c6507347c8407742c85ffff2c04ffff4c423382418200406345000078a417647d1b201479080020888800407c8407742c04ffff4082001098a80040b06800424800001430a500017ca507742c0500064180ffcca07e000a889d000a7c6507347c8407742c85ffff2c04ffff4c423382418200406345000078a417647d1b201479080020888800407c8407742c04ffff4082001098a80040b06800424800001430a500017ca507742c0500064180ffcc30dc006c7ee903a660c300003880ffff90830000306300044200fff4636300007ee903a63880ffff90830078306300044200fff4634300007864176438a0ffff7c84d81430630001788400207c6307742c03000698a40098b0a4009a4180ffdc889d000288be000263e300007c8407747ca507744bfffbf5889d000388be000230dc008c63e300007c8407747ca507744bfffbd9897d00046336000063090000899e000363430000a0b6000c8889000b7ca607347c8407742c86ffff2c04ffff4c4233824182004063480000790417647d5b2014794a0020888a00987c8407742c04ffff40820010990a0098b0aa009a48000014310800017d0807742c0800064180ffcc3063000132d60002312900012c0300034180ff9430dc00c47ee903a660c300003880ffff90830000306300044200fff4636300007ee903a63880ffff908300d0306300044200fff4634300007864176438a0ffff7c84d81430630001788400207c6307742c03000698a400f0b0a400f24180ffdc7d6407747d85077463e300004bfffae5889d000588be000363e3000030dc00e47c8407747ca507744bfffac9887d00066346000088be0004a11900128898000e7d0707347c8407742c87ffff2c04ffff4c4233824182004063490000792417647d5b2014794a0020888a00f07c8407742c04ffff40820010992a00f0b10a00f248000014312900017d2907742c0900064180ffcc30c6000133390002331800012c0600034180ff9430dc011c7ee903a660c800003880ffff90880000310800044200fff4636800007ee903a63880ffff90880128310800044200fff4634800007904176438e0ffff7c84d81431080001788400207d0807742c08000698e40148b0e4014a4180ffdc7c6407747ca5077463e300004bfff9dd889d000788be000463e3000030dc013c7c8407747ca507744bfff9c1887d0011a3fe00187c6407747fe307342c04ffff418200442c03ffff4182003c7b4317647c7b181478630020888301487c8407742c04ffff408200109b430148b3e3014a48000014335a00017f5a07742c1a00064180ffcc382100d048929d08",
+        "boot_sha256": "8beb4feb9d0787e2138002deaf11429dc432105121596e1ec49ed4fc68d23550",
+        "pristine_boot_identical": true
+      },
+      {
+        "label": "identity_appearance_config_call",
+        "start": "0046f4bc",
+        "stop_exclusive": "0046f594",
+        "bytes": 216,
+        "sha256": "7a517853100a4c3286e8f9f21612f488ec74aad0c388d7e9d53e507b28c5289a",
+        "hex": "7c0802a648929529f821fed1f801014060740000609300003be000014be33459607e00003061007c63c400004be3428d626300004bfff00588b400023061008498b30000889400017ca507749893000188d4000063c4000098d300024be344698061008480a100882c030000418200442c0500004182003c63c30000a08500047c8407344be3719d607d00004bd9918580dd00006064000030a1007090c10070306100744bd9917980a100744800000838a0ffff60a60000810100806283000063c500003094000490d3000c62670000610600004bfff1f1",
+        "boot_sha256": "7a517853100a4c3286e8f9f21612f488ec74aad0c388d7e9d53e507b28c5289a",
+        "pristine_boot_identical": true
+      },
+      {
+        "label": "slot_config_getter",
+        "start": "002a3774",
+        "stop_exclusive": "002a389c",
+        "bytes": 296,
+        "sha256": "1901e8749a2ab06146d9320460c5774fa4054f98810cff984b987d8619748781",
+        "hex": "7c0802a648af52a9f821ff81f8010090609e0000607f00004bf2b5ad3cc0018980a300003c8001ab80c66d5080e4515080a500342c0700004082005c809e0000810600007c876e70548404fe54e974be612903ff7d27383854e730327ce8381478e700203d2001ab810700307c8441d68107001080e700347c88201478880020810800087d0738387ce7201078e7002090e951503c8001ab3084515083c4001c2c1e00004082005480e7004080c600007ce86e7054e704fe550974be612903ff7d284038550830327cc6401478c60020810600307ce741d68106001080c600347fc838147bc7002080e700087ce630387fc6f01093c4001c808500007c8903a64e9e042160640000386000002c1e000041820008307e0004909f0000907f00043821008048af51ec",
+        "boot_sha256": "1901e8749a2ab06146d9320460c5774fa4054f98810cff984b987d8619748781",
+        "pristine_boot_identical": true
+      },
+      {
+        "label": "face_catalog_getter",
+        "start": "002a6390",
+        "stop_exclusive": "002a64c4",
+        "bytes": 308,
+        "sha256": "c343c06c4e04f34ff412d2de776440a2eb8e756496fbb94e5c174cff3795ab2a",
+        "hex": "3c8001ab3ca0018980c4515080a56d502c060000408200588063000080e500007c666e70546304fe54c874be610803ff7d06303854c630327cc7301478c6002080e600307c6339d680e6001080c600347c6718147867002080e700087ce630387cc6181078c6002090c4515030645150808300ac2c040000408200588086017080a500007c866e70548404fe54c774be60e703ff7ce6303854c630327ca5301478a5002080c500307c8431d680c5001080a500347c8620147886002080c600087cc528387c85201078840020908300ac386000002c04000041820008306400044e8000207c0802a648af25adf821ff81f8010090609f00004bffff09606500007fe407343860000080c500007c0430404080001c788326e4808500047c8520147c64181430630014786300203821008048af25c8",
+        "boot_sha256": "c343c06c4e04f34ff412d2de776440a2eb8e756496fbb94e5c174cff3795ab2a",
+        "pristine_boot_identical": true
+      },
+      {
+        "label": "root_wrapper_getter",
+        "start": "002a2930",
+        "stop_exclusive": "002a293c",
+        "bytes": 12,
+        "sha256": "b5990b41755459abc7053064c7b2c3dfe768fcfda093895dea78a7bd82bdc1ee",
+        "hex": "3c60018a806399684e800020",
+        "boot_sha256": "b5990b41755459abc7053064c7b2c3dfe768fcfda093895dea78a7bd82bdc1ee",
+        "pristine_boot_identical": true
+      },
+      {
+        "label": "root_handle_setter",
+        "start": "002a293c",
+        "stop_exclusive": "002a2a2c",
+        "bytes": 240,
+        "sha256": "5f629d74c8f02c1bc8c8c52318c4c868fff63e4a6773065c83b017208b8759d3",
+        "hex": "7c0802a648af60e1f821ff71f80100a03fc0018a607f00003860ffff38a0000063e4000083de99682c04ffff907e000098be0004408200203ca001ab308100703061007480a5514c90a1007048992b01808100742c04ffff4082001c3c60ffff6064ffff38600002788400204bf2c39d48000078307f0001909e00003cc001897c6300347c856e705463dffe54a774be80c66d5060e703ff987e00047ce32838548404fe5463303280a600007c6518147863002080a300307c8429d680a300107c85201480a30034788600203860000280c600087cc528387c85201078840020808400084bf2c3253821009048af605c",
+        "boot_sha256": "5f629d74c8f02c1bc8c8c52318c4c868fff63e4a6773065c83b017208b8759d3",
+        "pristine_boot_identical": true
+      },
+      {
+        "label": "default_root_hash_initializer",
+        "start": "002a744c",
+        "stop_exclusive": "002a7470",
+        "bytes": 36,
+        "sha256": "3cb9da78e49f30db6d850688cd868940341dfc60f6f6476320b930165c526e7f",
+        "hex": "3c6000003c8001ab3ca06f716063ffff3cc001ab60a525cbb064522890a6514c4e800020",
+        "boot_sha256": "3cb9da78e49f30db6d850688cd868940341dfc60f6f6476320b930165c526e7f",
+        "pristine_boot_identical": true
+      }
+    ]
+  },
+  "caller_join": {
+    "entry": "0046f4bc",
+    "identity_pointer": "Entry r3 retained as r20 at0046f4cc. Identity bytes0/1/2 copied/reordered into output+0/+1/+2 at0046f4f4..514.",
+    "appearance_pointer": "0046f580 sets call r4=r20+4, matching expanded identity+8080181a record layout;0046f578 sets r3=r20.",
+    "root_wrapper": "0046f4d8 calls002a2930; returnedDAT01899968 wrapper retainedr30.0046f57c passes it as r5.",
+    "slot_config": "0046f4e8 calls002a3774 with outputstack+7c/rootwrapper;0046f574 loads secondwordstack+80 and0046f58c passesit asr6. Getter resolvesroot+40 resource and returns itspayload+4.",
+    "output": "0046f588 passes original outputr19 asr7;0046f590 calls0046e780."
+  },
+  "consumer": {
+    "entry": "0046e780",
+    "argument_bindings": "r3identity/r4appearance/r5rootwrapper/r6slotconfig/r7output. Raw instructions override helper-corrupted decompiler signatures.",
+    "feature_index": {
+      "input": "0046eae0 reads appearance+3;config+4 loaded0046ead4.0046eb58 retains output+C4 inr6;0046ebb8/ebbc sign-extend category and index,0046ebc4 calls0046e6a8. Second config+5 route at0046ebc8..ebe0 targetsoutput+E4.",
+      "variant_guard": "0046e6a8 returns if signedcategory=-1; searches part-category records, matches rowbyte0, requires unsignedvariant<count at0046e724, resolves selectedresource through002b6520, writes only non-FFFFFFFF handle.",
+      "meaning_limit": "Concrete part-variant construction path. Actual compatible part-category/variant table and visible geometry remain unqualified."
+    },
+    "feature_colors": {
+      "inputs": [
+        "appearance+12",
+        "appearance+14",
+        "appearance+16"
+      ],
+      "guards": "0046ebf0..0046ec5c iterates3 halfwords, requires both selector!=-1 and paired configbyte+e/+f/+10!=-1 before appending selector record.",
+      "outputs": "First unused output-relative slot at+104 (groupC4 plus40), signed selector halfword at+106, up to6 slots. Direct source loop writes selected channel index to firstfree slot; full material application not yet traced.",
+      "meaning_limit": "Real guarded selector-consumption path, not proof of a visible colored region or valid palette pairing."
+    },
+    "personality": {
+      "input": "appearance+1c word",
+      "copy": "0046e7a4 loadsword and0046e7b0 writes output+4 unchanged.",
+      "meaning_limit": "Concrete second forwarding path only; no animation, pose or named behavior consumer established."
+    }
+  },
+  "catalog_provenance": {
+    "default_lookup_hash": "6f7125cb",
+    "initializer": "002a744c..002a746c initializesDAT01ab514c;002a293c inputhandle=-1 invokes00c35488 then storesresolvedhandle inDAT01899968 wrapper.",
+    "required_resources": "Slotconfigactualroot+40; creatorperidentitytableactualroot+58 (002a3e20); Face-indexed part tableactualroot+170 via002a6390/002a6474, stride16.",
+    "status": "No package tag or legal feature-selector/color pair bound yet. Infrastructure asked for existing singlehash/named-tag index lookup.",
+    "rejected_unbound_candidates": [
+      {
+        "tag": "80a5e20c",
+        "relation": "Prior source candidate, not actual root;84bytes cannot holdnative+170."
+      },
+      {
+        "tag": "80a5e211/80a5e212",
+        "relation": "Qualified explicit reference only;212 is type01/subtype01 raw16KiB, not a proven creator table.",
+        "sha256": "ba384e06fbbb793a06285610e80a6890420da5ef252d67b7f32da3895cb5d098"
+      },
+      {
+        "tag": "80a5f249",
+        "schema": "8080189f",
+        "bytes": 33968,
+        "sha256": "c94b217f8b694a821863a0bfb18df2889437d2621bc225627d92c6470eb32a95",
+        "relation": "Known account-offer source candidate inspected; words+40/+58/+170=d7aaa81f/40e84038/392f55e9 do not establish native handle-root association."
+      }
+    ]
+  },
+  "raw_evidence_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-appearance-followup-002",
+  "raw_evidence_files": {
+    "appearance-copy-and-creator-materializer-001.txt": "f35d85834967f848ffa39996f07d150810905f63a2456d6f07929c5f77cd50df",
+    "creator-actual-root-and-copy-entry-002.txt": "0296c1bfbc9071b7874f8b8ccb3003372f0875be7dfeb72726a35b22f1e13176",
+    "creator-root-and-copy-refs-003.txt": "553290e7c5e0027d0c96382d3c9c30891b4cf228390e12e2db743104c8782af3",
+    "catalog-noncreator-consumer-004.txt": "cfdbc1e2e70da18e0ea0fe76dfc069d37d751c902de55d83a6bc2fc8c3b9ea97",
+    "appearance-material-consumer-callers-005.txt": "553f4fec6daa4f546d2aba32eaaa232a44e732193f1ae2a5b44ece6a0dfa2bed",
+    "appearance-material-consumer-raw-006.txt": "d63b218c54eb9e251df22aa8dc48989b839f8f01c6112ead8c0e86ea05bd39f6",
+    "appearance-material-caller-and-catalog-007.txt": "6319f2c6437218e7b73f2287097090c9ae3b6157d942824b500da85149c78327",
+    "catalog-face-accessor-raw-008.txt": "b47947a051cf4d981e2cf1a46f258d3dd05e00183628551ecf77b726a8d9a439",
+    "material-slot-config-accessor-raw-008.txt": "2026d08b57b9a6a72c8148023fc4742f8b87fe2ae436996282c9eadfbc500763",
+    "part-selector-helper-raw-008.txt": "0909c16a53575f0f9251434e3864b7381964024ab1b1e95953ed7b84ac8e1a5a",
+    "appearance-caller-prefix-raw-008.txt": "31bdb650aceff3781c21231347d06f4a40203676b5ae6d9a3c9a0bd2827bb05f",
+    "actual-root-default-refs-009.txt": "4a843b6f89c9b579b04f9759db5f293cf815e18ad1c113485ec034aae4606a7c"
+  },
+  "prior_case_limits": [
+    "Human/Exo FeatureIndex no-effect cases remain inconclusive; no unsupported/insensitive setup becomes evidence of unused semantics.",
+    "Native creator HeadFeature request still binds HairIndex6/HairColor0=2145 and FeatureIndex0/FeatureColors-1; it is not this field's setter proof.",
+    "Previous feature color selectors wereunset, so the newly found native guard explains one sensitivity limitation; do not infer exact rendered region.",
+    "Personality remains unresolved; whole-word copy is not behavioral evidence."
+  ],
+  "next_step": "Bind actual registered resource root and one compatible native part-category/variant plus allowed color slot. Only then propose one same-character A/B/A with existing roster probe, fixed helmet/pose/light and exact original cards.",
+  "live_trial_proposed": false,
+  "shared_lease": "All queries finished; flock released; no debugger or emulator held."
+}

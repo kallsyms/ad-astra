@@ -1,0 +1,24 @@
+name: P13-reconnect-known-Titan007
+defaults:
+  timeout: 100
+  screenshot_interval: 2.0
+steps:
+  - wait_image:
+      image: /run/local-tools/clean-title-A005.png
+      region: {x: 284, y: 222, width: 710, height: 325}
+      threshold: 0.95
+      timeout: 25
+      interval: 1.0
+  - press: {button: cross, duration: 0.12}
+  - wait: 3.0
+  - press: {button: circle, duration: 0.12}
+  - wait_image:
+      image: /run/local-tools/charselect-template002.png
+      region: {x: 749, y: 285, width: 60, height: 64}
+      threshold: 0.82
+      timeout: 90
+      interval: 2.0
+  - stick: {stick: left, x: 0.9, y: -0.35, duration: 0.60}
+  - wait: 0.5
+  - press: {button: cross, duration: 0.12}
+  - wait: 10.0

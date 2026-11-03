@@ -1,0 +1,69 @@
+import gzip
+import hashlib
+import json
+from pathlib import Path
+
+out = Path('progress_logs/2026-10-23-reconstruction-convergence/gardens-spire')
+prior = Path('progress_logs/2026-10-23-mission-second-pass/gardens-spire')
+first = Path('progress_logs/2026-10-22-story-av-pass/gardens-spire')
+source = json.loads(gzip.decompress((prior / 'source-review.json.gz').read_bytes()))
+authority = json.loads((out / 'pilot-authority-rescan.json').read_text())
+senses = json.loads((out / 'pilot-input-records.json').read_text())
+reference = json.loads(gzip.decompress((first / 'warbase-output-reference.json.gz').read_bytes()))
+rows = {(r['variant'], r['index']): r for r in source['rows'] if r['key'] == 'f305afe6'}
+paths = {r['index']: r for r in source['task_resources']}
+for r in paths.values():
+    assert hashlib.sha256(bytes.fromhex(r['raw_hex'])).hexdigest() == r['sha256']
+positive = {r['key']: r for r in reference['timeline'] if r['frame'] in (58511, 60127, 60516)}
+contracts = [(32, 31, 117, 118, 16, 2, 4), (36, 35, 119, 120, 29, 1, 3), (34, 33, 121, 122, 30, 1, 3)]
+joined = []
+for pilot, parent, arrival, departure, passenger, arrival_ack, retire_ack in contracts:
+    events = []
+    for r in authority['pilot_records']:
+        if r['record']['index'] != pilot:
+            continue
+        events.append({'direction': 'S05', 'frame': r['frame'], 'capture_time_us': r['capture_time_us'],
+                       'header_sequence': r['header_sequence'], 'record_position': r['record_position'],
+                       'record_sha256': r['record']['sha256'], 'authority_delta': r['decoded'].get('authority')})
+    retained = {}
+    previous = None
+    for r in senses['pilot_records']:
+        record = r['record']
+        if record['sensor']['index'] != pilot:
+            continue
+        fields = record['native_fields']
+        if '0' in fields and fields['0'] != retained.get('0'):
+            retained = {}
+        retained.update(fields)
+        signature = {k: v for k, v in retained.items() if k in ('0', '2', '5', '6', '7', '10')}
+        if signature == previous:
+            continue
+        previous = dict(signature)
+        events.append({'direction': 'C06', 'frame': r['frame'], 'capture_time_us': r['capture_time_us'],
+                       'sensor_sequence': record['sequence'], 'received_native_fields': fields,
+                       'explicit_generation_scoped_preview': dict(signature)})
+    ref = positive['f305afe6:1:' + str(passenger)]
+    actual = next(r for r in authority['passenger_squad_records'] if r['frame'] == ref['frame'] and r['record']['index'] == passenger)
+    assert actual['record']['payload_hex'] == ref['record']['payload_hex']
+    assert actual['record']['bits'] == ref['record']['bits']
+    joined.append({'pilot_source': rows[(2, pilot)], 'zero_dynamic_parent_source': rows[(1, parent)],
+        'arrival_task': {k:v for k,v in paths[arrival].items() if k != 'raw_hex'},
+        'departure_task': {k:v for k,v in paths[departure].items() if k != 'raw_hex'},
+        'passenger_source': rows[(1, passenger)],
+        'passenger_positive_authority': {k: v for k, v in ref.items() if k != 'record'},
+        'passenger_raw_record_match': actual, 'arrival_path_ack': arrival_ack, 'retire_path_ack': retire_ack,
+        'capture_order': sorted(events, key=lambda r: (r['frame'], r.get('sensor_sequence', 0)))})
+result = {'baseline': '321cf163', 'connection': 24, 'window': [58300,60950],
+    'original_decrypted_sha256': authority['source_sha256'],
+    'outbound_inspection': {'messages':authority['S05_messages'], 'all_records':authority['all_records'],
+        'pilot_records':len(authority['pilot_records']), 'non_pilot_records_retained_in_source': authority['all_records']-len(authority['pilot_records']),
+        'malformed': len(authority['errors'])},
+    'inbound_inspection': {k:senses[k] for k in ('input_rows','kinds','non_pilot_records_retained','malformed_messages')},
+    'bindings': joined,
+    'limits': ['Inbound preview folds only explicitly seeded current-generation fields; it is diagnostic, not native admission.',
+        'All 359 pilot and 3002 non-pilot input records remain in pinned full NAS decoder output. Omitted here are only unchanged diagnostic transitions.',
+        'Command/ACK ordering is positive evidence. It does not identify every internal callback or establish a universal wait.',
+        'F1 semantic count/generation values reuse the independently decoded original fixture, verified here against exact full-scan raw payload and bit extent.',
+        'Pilot32 carries sq_lastline_top_a:F1:16 count1, not sq_bridge_b_a:F1:12 count3. Source parents31/35/33 have no dynamic ship demand.']}
+(out / 'pilot-evidence-join.json').write_text(json.dumps(result, indent=2) + '\n')
+print('joined',len(joined),'pilots; exact three F1 raw payloads verified; six complete task resource hashes verified')

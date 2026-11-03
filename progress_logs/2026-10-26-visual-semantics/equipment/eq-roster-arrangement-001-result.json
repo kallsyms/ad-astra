@@ -1,0 +1,156 @@
+{
+  "experiment_id": "eq-roster-arrangement-001",
+  "case_id": "equipment.native.roster.arrangement",
+  "canonical": "equipment::sym_a9644bc9023f9397f446d986",
+  "source_ids": [
+    "sym_a9644bc9023f9397f446d986"
+  ],
+  "result": "qualified_causal_consumer_scoped",
+  "root_review_status": "verified-causal",
+  "claim": "The single received chest arrangement selector changes the fresh own-roster armor art from the Scoutmail chest plate to the authored Armamentarium chest with a cartridge strip and paired canisters, then restores the Scoutmail art. The owned item key/kind, pattern, palettes and every other roster-card field remain held.",
+  "consumer": "Own character roster preview: ordinary00ce response, native80801954 field4 /80801855 field6 /equipment slot3 /8080183c field3.",
+  "context": {
+    "host": "a7950x, owned row2",
+    "character": "local-account/titan-light8 /200000000ef35ec8; Titan Exo Male, level20/Light1",
+    "item": "Scoutmail key60000019d457a789/raw32979/public248874959, equipped Chest",
+    "source_db_sha256": "bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39",
+    "source_preparation": "Three fresh disposable backups of the identical stopped source; schema/row equality checked. No new grant, item equip, history, progression, node, visual DB or purchase change.",
+    "fixed_palettes": [
+      [
+        0,
+        567
+      ],
+      [
+        1,
+        568
+      ],
+      [
+        2,
+        569
+      ]
+    ],
+    "fixed_pattern": -1,
+    "shader": "Default Shader",
+    "effective_audio": "Quoted YAML string Null, actual native Backend: Null verified in every original log. Audio effects are excluded.",
+    "runtime": "Custom RPCN34 fe2b034f\u2026 with Vulkan and LLVM PPU/SPU; exact executable, patched ELF hash and PINE UUID checked in each lifetime."
+  },
+  "treatment": {
+    "A": 197,
+    "B": 780,
+    "A2": 197,
+    "origin": "197 is Scoutmail;780 is authored The Armamentarium public2272644375/raw33832, also ClassType0 Titan Chest with classHash0 arrangement and the same authored channel-hash set. The test deliberately combines that art selector with held Scoutmail identity/palettes; it is not an Armamentarium inventory equip or a claim of a retail-authored mixed tuple.",
+    "source_review": "re-roster-arrangement-001/source-review001.json",
+    "only_typed_mutation": "equipmentRecord.arrangement in target roster slot3, after exact ordinary record validation; existing typed card/equipment writer constructs the complete output. No live byte patch or generic field endpoint."
+  },
+  "native_evidence": {
+    "schema": "80801954",
+    "target_bytes": 950,
+    "native_bits": 7595,
+    "field_path": "/4/6/3/0/3",
+    "encoded_values": [
+      32965,
+      33548,
+      32965
+    ],
+    "arrangement_bit_offset": 1585,
+    "changed_bits_MSB0": [
+      1591,
+      1592,
+      1593,
+      1594,
+      1597,
+      1600
+    ],
+    "A_and_A2_card_sha256": "90c0f56aa9317ec2d7c1df2749c25fd1d7e1d58fd963ce917b04667af8b56fab",
+    "B_card_sha256": "061fab0a5b1e298c05df45469ea92896a3ef69035bdfd7bf12044d33864080fd",
+    "complete_other_resource_child_held": true,
+    "A2_all_complete_resource_children_equal_A": true,
+    "A2_response_payload_equal_A": true,
+    "original_response_frames": {
+      "A": 11,
+      "B": 11,
+      "A2": 11
+    },
+    "full_comparison": "native-comparison.json",
+    "full_originals": [
+      "A/traces/decrypted_bap.jsonl",
+      "B/traces/decrypted_bap.jsonl",
+      "A2/traces/decrypted_bap.jsonl"
+    ],
+    "decoding": "source/decode_roster_arrangement_outputs.py with inspect_equip_trace.Reader/children, offline_schema_record.NativeSchemaReader and pristine c0961b92\u2026 ELF. Full original00ce payload and every resource child decoded; no key scan or partial comparison."
+  },
+  "visible_originals": [
+    {
+      "phase": "A",
+      "path": "A/client/final-roster.png",
+      "sha256": "ebe7d48896075e3063f3f7d14f4735e076b983e8091826e53d05441ecdd2a25f",
+      "observation": "Readable smooth black upper Scoutmail plate and white side panels."
+    },
+    {
+      "phase": "B",
+      "path": "B/client/final-roster.png",
+      "sha256": "2b7efae9622749ed39f27e6034eda8aa29a17b269e5f85fb7822b8596c2dec60",
+      "observation": "Distinct front cartridge strip and paired torso canisters; altered chest art is clearly visible."
+    },
+    {
+      "phase": "A2",
+      "path": "A2/client/final-roster.png",
+      "sha256": "cf1ed6eaaf4a001de0cec3199649b638eb45bf5d2ab23ae63865ef4b3aad455b",
+      "observation": "Original Scoutmail chest plate and side panels restore."
+    }
+  ],
+  "publication_and_DB": {
+    "whole_response_writes": "Exactly one planned and acknowledged whole00ce response for each phase; original traffic independently contains the expected complete card. Journals separate item_database_commit=false from whole_response_write_completed=true.",
+    "held_whole_tables": [
+      "characters",
+      "items",
+      "item_talent_state",
+      "character_equipment",
+      "item_visual_state",
+      "account_currencies"
+    ],
+    "ordinary_changed_tables": [
+      "activity_sessions",
+      "login_session_keys",
+      "login_sessions",
+      "resource_sequences"
+    ],
+    "no_item_action": "All original generated requests checked: no0192/0193/0195/0321/0322. The client never selects/logs into the character.",
+    "whole_DB_or_stream_equality_claimed": false
+  },
+  "source_and_checks": {
+    "baseline_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "clean_source_receipt": "../infrastructure/equipment-roster-arrangement-baseline-source-001.json",
+    "overlay": "re-roster-arrangement-001/private-overlay001.diff",
+    "overlay_sha256": "1a0da3e3c41c234a42e6c3cc6664620c54d1c52acbe5e5026c5b19219ac4a6c2",
+    "binary_sha256": "d7de50c0ab29316ae4257b116fcba76610112ba7f6bb2e4dd4069bd21d0ac23e",
+    "checks": "Six focused tests passed. Complete actual typed A/B/A2 outputs independently decoded with pristine native descriptors before runtime; only arrangement differs.",
+    "receipt": "re-roster-arrangement-001/private-build-receipt001.json",
+    "build_slot_released": true
+  },
+  "restoration": {
+    "both_owned_containers_stopped": true,
+    "all_five_global_inputs_exactly_restored": true,
+    "source_DB_unchanged": true,
+    "per_phase_receipts": "{A,B,A2}/restoration-receipt.json"
+  },
+  "evidence": {
+    "live_closed_root": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-roster-arrangement-001",
+    "nas_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-023/roster-arrangement001",
+    "manifest": "manifest.json",
+    "manifest_sha256": "bea6c1b20b895ced08df1a3e7c05a1a6c2b4e760b2fc7fcbdc96143faee4ca61",
+    "files": 220,
+    "bytes": 53985900,
+    "NAS_verification": "re-roster-arrangement-001/archive-verification001.json; all220sizes/hashes independently verified, no missing/extra/mismatch/symlink, originals0444."
+  },
+  "limits": [
+    "The result is scoped to this exact own-roster arrangement-art consumer. No public ArtArrangement fallback, ItemArtArrangement.Index/ClassHash causality, class predicate, gameplay/remote/peer route, other arrangements, item ownership/equip or exotic abilities/perks is promoted.",
+    "A/B/A2 changes art selection, which may include geometry, textures and material references. It does not independently identify the internal contents of the authored arrangement.",
+    "Existing head/weapon and red limb rendering artifacts are outside the chest observation. Minor native idle/settlement variation is not an additional transmitted-field difference.",
+    "B first showed a blank avatar during model loading; the settled original was required for qualification. Initial screenshot-tool option and staging-anchor refusals were setup-only and are preserved in source/setup-refusals001.json.",
+    "Ordinary content admission occurred before publication; no effect is attributed to waiting, audio, authentication or session-counter changes."
+  ],
+  "root_review": 198,
+  "root_review_evidence": "roster-arrangement-root-independent-review001.json",
+  "root_review_scope": "Exact equipmentRecord.arrangement own-roster art consumer only. Other readers and public/imported arrangement aliases remain unpromoted."
+}

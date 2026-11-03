@@ -1,0 +1,118 @@
+{
+  "review_number": 249,
+  "created_utc": "2026-10-29T18:29:47.140221+00:00",
+  "decision": "accept-scoped-observational-completion-ownership",
+  "review": {
+    "reviewer": "root",
+    "lane": "actors",
+    "review_id": "root-actors-ownerteam-ordinary009",
+    "case_ids": [
+      "actors::go.bap.ObjectCaptureSense.OwnerTeam"
+    ],
+    "covered_source_ids": [
+      "sym_74fc79ecb0b2aecfe29f3b9e"
+    ],
+    "status": "verified-observational",
+    "acceptance_scope": "In an ordinary solo Moon Warsat capture, sensed OwnerTeam changes from unclaimed -2 to the actual owned guardian Team0 as visible transmission reaches100 and the event HUD withdraws. Exact native capture-transfer semantics, owned-player identity and source-matched packets establish a completion-ownership association. This is not a sensed-field setter or direct HUD dependency.",
+    "independent_review": [
+      "Root fetched, rehashed and individually viewed original terminal00/01/03/05 and unmodified original-video frames at PTS308.0,308.4,308.9. The blue100 Transmitting WARSAT label appears with Defend0:31/GuardiansLinked1, then the transmission label and event HUD withdraw. Terminal00 separately shows JOINED PUBLIC EVENT; no gold or literal success banner is claimed.",
+      "Independent pristine decoding covers356 complete C06 batches/524 records,112 complete F12 records including17 owned,13 target F4 authorities and235 S05 envelopes, checking wrappers, termination and zero padding. Same connection2/source25211add:F4:41/config80d5e3bc/gen1 has17 capture reports; terminal frame1214 reports OwnerTeam0 matching owned F12Team0, after -2. Released reset3 remains held; fraction14 changes to0 without an observed fraction15 report.",
+      "Qualified pristine native producer00398248 reads receiver OwnerTeam+20; timer-zero transfer00397bf8/00397d64/003983d0 assigns the capturing team as owner and resets capture. This independent client path joins the observed ownership transfer to capture completion, beyond the server percent accumulator.",
+      "Actual native C06 at1793297244.5646832 precedes server completion1793297244.566; original deadline1793297275.331 leaves30.765 seconds. Defense lasted209.235 wall seconds with unchanged180 native capture seconds and240-second maximum. Video-to-packet alignment is approximate, not frame-exact.",
+      "All32 coherent memory guards retain the same player/source; their owner samples are preterminal -2. Terminal0 is proved by the fully decoded C06 report, not an additional terminal memory sample. Contact masks include0 and1, so continuous contact is not claimed.",
+      "Known guarded travel, real Ghost interaction, owned-player100x maxima and cached player-damage refresh were disclosed. No capture/enemy/clock/deadline writes or private Filter treatment occurred. Source DB/profile were preserved and all owned native/server/helper/recorder processes stopped. Original inherited Filter boilerplate is explicitly corrected in the separate result, not rewritten."
+    ],
+    "not_claimed": [
+      "No isolated causal intervention, team-colored widget, direct OwnerTeam-to-HUD dependency, gold/success-banner or generic/multiplayer ownership proof.",
+      "No reward inventory proof, full mission completion claim, unassisted survival, continuous contact, exact latency or global performance diagnosis.",
+      "No sibling/alias, FractionCode, HoldReset, revision, Filter or other field promotion. Prior005/root245 remains inconclusive in its original lifetime; Filter239 remains unchanged."
+    ],
+    "evidence": [
+      "actors/ownerteam-root-observational009.json",
+      "actors/ownerteam7950-result009.json",
+      "actors/ownerteam7950-visual-review009.json",
+      "actors/ownerteam7950-closure009.json",
+      "infrastructure/ownerteam009-completed-run-independent-review001.json",
+      "infrastructure/capture-ownerteam-existing-source-join001.json",
+      "actors/ownerteam-root-inconclusive005.json"
+    ]
+  },
+  "source_receipts": [
+    {
+      "path": "actors/ownerteam7950-result009.json",
+      "bytes": 12115,
+      "sha256": "2900df169fc246bc7506f408c9df0941581534ceb656b84802fa2268900dfcd1"
+    },
+    {
+      "path": "actors/ownerteam7950-visual-review009.json",
+      "bytes": 3734,
+      "sha256": "78ab9f6adaa5b5768439f65472b233fa454c84611f893ad5d432a8a504f2fe36"
+    },
+    {
+      "path": "actors/ownerteam7950-closure009.json",
+      "bytes": 935,
+      "sha256": "f9a1e4f7d7816a372aa4c717e4543dad7247548cec4c505c048b832f435eba4f"
+    },
+    {
+      "path": "infrastructure/ownerteam009-completed-run-independent-review001.json",
+      "bytes": 12548,
+      "sha256": "122c6a51d5a914ea4d8cc6273c0dc802aa8333bedcbba9f4c17b13bb11d79355"
+    },
+    {
+      "path": "infrastructure/capture-ownerteam-existing-source-join001.json",
+      "bytes": 11465,
+      "sha256": "c890ad206cf499ed9e7f2f76046bce3b614a007897622fbef066054dd0196e8b"
+    },
+    {
+      "path": "actors/ownerteam-root-inconclusive005.json",
+      "bytes": 3414,
+      "sha256": "c64797898a19715d81a7a7403105326063506e3b3541839547f61f6474062fd9"
+    }
+  ],
+  "root_original_views": [
+    {
+      "root_review_name": "transmitting100.png",
+      "original_video_pts_seconds": 308.0,
+      "sha256": "528bb423b78ea427d7037d172ced7e61d7fe0b51933bbf19a1479ecb14779513",
+      "individually_viewed": true
+    },
+    {
+      "root_review_name": "withdrawal-3084.png",
+      "original_video_pts_seconds": 308.4,
+      "sha256": "311fba2fc94745435903773fa2c67e07f9b0d89147e4862590b0c5f110364cfd",
+      "individually_viewed": true
+    },
+    {
+      "root_review_name": "withdrawal-3089.png",
+      "original_video_pts_seconds": 308.9,
+      "sha256": "029d218b37679cca4cf1e06b5d0fec3f79b42433509bcd6cd79d67ea7f7cb295",
+      "individually_viewed": true
+    },
+    {
+      "root_review_name": "terminal-00.png",
+      "original_video_pts_seconds": null,
+      "sha256": "3704d85f1e13cda6925ec1b87318b7ae72654a227fbcea3bd260623b7c00207c",
+      "individually_viewed": true
+    },
+    {
+      "root_review_name": "terminal-01.png",
+      "original_video_pts_seconds": null,
+      "sha256": "46ca8c88ff2fb43986d6de724ed39ae8c1458a6420864dafbad6e8c8036cde98",
+      "individually_viewed": true
+    },
+    {
+      "root_review_name": "terminal-03.png",
+      "original_video_pts_seconds": null,
+      "sha256": "b745cda192abfe8aa52370b56c7f8b1eba539d3650b7aca9fe54a419dc5d827a",
+      "individually_viewed": true
+    },
+    {
+      "root_review_name": "terminal-05.png",
+      "original_video_pts_seconds": null,
+      "sha256": "748a6a01ded63825cc0cec82c594cd906852faedf17bd76d7798321c57ea3fcb",
+      "individually_viewed": true
+    }
+  ],
+  "new_runtime": true,
+  "bulk_archive_status": "Worker selective archive transfer underway; compact records and independently sealed native/join proofs already retained. Exact final archive locator will be added in separate owner integration."
+}

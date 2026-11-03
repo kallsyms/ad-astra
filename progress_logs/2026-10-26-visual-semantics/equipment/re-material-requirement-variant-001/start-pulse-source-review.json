@@ -1,0 +1,40 @@
+{
+  "status": "exact input source inspected; guest edge unresolved",
+  "tools_source_sha256": "0ef804451985ddab58be4d691ea3b61445161706192a96f77de1a514a5816d1e",
+  "source": "start-pulse-flow-source.txt",
+  "trial_configured_pulse_seconds": 0.25,
+  "Start_mask": 16,
+  "intended_overlay_sets": [
+    {
+      "buttons": 0,
+      "enabled": true,
+      "connected": true,
+      "ttl_ms": 30200
+    },
+    {
+      "buttons": 16,
+      "enabled": true,
+      "connected": true,
+      "ttl_ms": 750
+    },
+    {
+      "buttons": 0,
+      "enabled": true,
+      "connected": true,
+      "ttl_ms": 30000
+    }
+  ],
+  "flow_client": "FlowRunner.ensure_pad_client returns the same PineClient object within the continuous flow. execute_wait performs time.sleep only; the first divergence occurs before a second control step.",
+  "runtime_source": {
+    "path": "epyc2:/tmp/d1-visual-semantics-20261026/rpcn34/source/rpcs3/Input/pad_thread.cpp",
+    "sha256": "de0ad606b27a1578b46b06017f1a19ccb98987da3184561e5ba0b603e15a153e",
+    "SetD1RemotePadState": "Writes the supplied mask directly and applies the overlay. Neutral is not intended as another Start press.",
+    "qualification": "The raw setter marks ASSIGN_CHANGES on enabled connected state updates, but cellPad_NotifyStateChange ignores equal connection status. That raw bit alone is not proof of a guest lifecycle event or menu cause."
+  },
+  "available_trace": "No D1Pad/D1RemotePad event log or pad-get readback was recorded. The only cellPadGetData and cellPadGetInfo2 log matches are PPU import registrations, not guest samples.",
+  "limits": [
+    "Intended sends and source mappings do not prove actual guest-consumed button edges.",
+    "The original Qt warning Return release failed after its window closed, and remains a material alternative cause.",
+    "No emulator/common helper edit or new runtime follows from this static review alone."
+  ]
+}

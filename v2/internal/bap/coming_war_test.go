@@ -168,7 +168,7 @@ func TestComingWarPoliciesResolveAndKeepFixedBossDemandSeparate(t *testing.T) {
 	}
 	core := &selectedAccountCore{Catalog: "coming-war", Definition: definition.Global}
 	startup, err := newConfiguredDestinationStartup(core, *definition.Mission.Startup)
-	if err != nil || startup.Complete || startup.InitialLoadComplete || startup.Cinematic.Phase != CinematicIdle ||
+	if err != nil || startup.Complete || startup.InitialLoadComplete || startup.Cinematic.Revision != cinematicInitialRevision ||
 		startup.CinematicKey == nil || *startup.CinematicKey != (StorySensorKey{comingWarMission, 6, 0}) || startup.Playable.Index != 24 {
 		t.Fatal("authored intro metadata bypassed normal pending startup", err)
 	}

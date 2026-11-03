@@ -1,0 +1,7 @@
+section= va=0x10230 range=0x71ff2c:0x71ff44
+0x0071ff2c: 307a0408  addic r3, r26, 0x408
+0x0071ff30: 3098000c  addic r4, r24, 0xc
+0x0071ff34: 4bd4cc41  bl 0x46cb74
+0x0071ff38: 807a000c  lwz r3, 0xc(r26)
+0x0071ff3c: 2c03ffff  cmpwi r3, -1
+0x0071ff40: 41820244  beq 0x720184

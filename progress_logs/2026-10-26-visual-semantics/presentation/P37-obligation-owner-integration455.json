@@ -1,0 +1,115 @@
+{
+  "id": "P37-obligation-owner-integration455",
+  "created_unix": 1793563757.083702,
+  "review": "root-current-obligation-reconciliation451",
+  "proposal": {
+    "path": "presentation/P37-current-obligation-reconciliation451.json",
+    "sha256": "47d3a74629875cc6b3473ea117c8476300e7266bb6c2ce7297ef336a20cdfa1d"
+  },
+  "before": [
+    {
+      "path": "presentation/inventory.json",
+      "bytes": 1289077,
+      "sha256": "8e3ad9b6dc54681800eec319be4baf3c2d344da55d590f2634a3734f4b786bdd"
+    },
+    {
+      "path": "presentation/runtime-semantic-cases.json",
+      "bytes": 25002,
+      "sha256": "974a67219382b032f6ab67a444b4e706728de81ff9427e533e41b37d0b3c1b11"
+    }
+  ],
+  "after": [
+    {
+      "path": "presentation/inventory.json",
+      "bytes": 1294348,
+      "sha256": "2d68a1328144a82b838028e5f358527bacfa84a4e0e47ad636ac6c690b355b12"
+    },
+    {
+      "path": "presentation/runtime-semantic-cases.json",
+      "bytes": 31958,
+      "sha256": "6d17f322f086dcd1bd13dc71f5f665eb0fcb166a08c6d49a156588bb1a6e8753"
+    }
+  ],
+  "touched_metadata_only": [
+    {
+      "path": "presentation/runtime-semantic-cases.json",
+      "section": "cases",
+      "index": 12,
+      "case_id": "presentation::P13-NUX-QUAL-001"
+    },
+    {
+      "path": "presentation/runtime-semantic-cases.json",
+      "section": "cases",
+      "index": 14,
+      "case_id": "presentation::P01-MAP-004"
+    },
+    {
+      "path": "presentation/runtime-semantic-cases.json",
+      "section": "cases",
+      "index": 15,
+      "case_id": "presentation::P01-MAP-MODE3-005-prerequisite"
+    },
+    {
+      "path": "presentation/runtime-semantic-cases.json",
+      "section": "cases",
+      "index": 17,
+      "case_id": "presentation::P01-POSITION-QUAL-008"
+    },
+    {
+      "path": "presentation/runtime-semantic-cases.json",
+      "section": "cases",
+      "index": 3,
+      "case_id": "presentation::P03-F34-wipe-timer-001"
+    },
+    {
+      "path": "presentation/runtime-semantic-cases.json",
+      "section": "cases",
+      "index": 2,
+      "case_id": "presentation::P03-F34-wipe-timer-002"
+    },
+    {
+      "path": "presentation/runtime-semantic-cases.json",
+      "section": "cases",
+      "index": 22,
+      "case_id": "presentation::P06-clan-tag-001"
+    },
+    {
+      "path": "presentation/inventory.json",
+      "section": "enum_values",
+      "index": 2,
+      "case_id": "presentation::PlayerObjectiveState.Phase=1"
+    },
+    {
+      "path": "presentation/inventory.json",
+      "section": "enum_values",
+      "index": 3,
+      "case_id": "presentation::PlayerObjectiveState.Phase=2"
+    },
+    {
+      "path": "presentation/inventory.json",
+      "section": "enum_values",
+      "index": 5,
+      "case_id": "presentation::PlayerObjectiveState.Phase=4"
+    },
+    {
+      "path": "presentation/inventory.json",
+      "section": "fields",
+      "index": 223,
+      "case_id": "presentation::SequenceSensorState.Marker"
+    },
+    {
+      "path": "presentation/inventory.json",
+      "section": "enum_values",
+      "index": 124,
+      "case_id": "presentation::SequenceSensorState.Marker=255"
+    }
+  ],
+  "checks": {
+    "only_current_obligation_relation_added": true,
+    "all_other_row_keys_siblings_sections_deep_equal": true,
+    "statuses_ids_counts_and_unknown_numeric_meanings_preserved": true,
+    "no_trial_or_visual_result_added": true,
+    "canonical255_stop_gap_preserved": true
+  },
+  "lease": "released"
+}

@@ -1,0 +1,23 @@
+--- a/notes/character-roster.md
++++ b/notes/character-roster.md
+@@ -86,6 +86,20 @@
+ roster derives level directly from the owned character. The former
+ `roster-level-override` option has been removed.
+ 
++Public Inspect subscriptions use a separate type1 namespace. Its native class1
++row (`58c09878` / `808017a5`) is keyed by the selected character, with the
++shared Build and Display schemas at fields7/8. The server projects identity,
++stored appearance when present, derived build/display data and equipped item
++keys/instances only. It does not forward another account's private type4 page.
++Remote disclosure requires both exact sessions admitted and loaded in the same
++Tower; queued writes recheck the source, selection and admission. Departure,
++selection change and unsubscribe withdraw the complete page. The class0 link
++and auxiliary fields3/4/6 remain absent because their roles are unqualified.
++This [source fix](../progress_logs/2026-10-26-visual-semantics/identity/public-profile-projection434.json)
++addresses the earlier status-only type1 response; a settled native Inspect
++screen and any exact Class widget remain pending. Compact.Class and the type6
++member-name recipient retain their separate evidence scopes.
++
+ Creation saves the exact fixed 234-bit `8080181a` appearance in
+ `appearance_json.schema_8080181a_hex` (30 bytes, six zero padding bits), retaining
+ `payload_hex` as provenance. The serializer also reads older raw-create profiles.

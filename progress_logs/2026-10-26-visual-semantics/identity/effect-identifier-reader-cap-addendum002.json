@@ -1,0 +1,20 @@
+{
+  "id": "identity.effect-identifier-reader-cap-addendum002",
+  "created_utc": "2026-10-29T01:14:01.447647+00:00",
+  "status": "narrow-diagnostic-cap-correction-clear",
+  "prior_review": "effect-identifier-reader-independent-review001.json",
+  "old_source_sha256": "4f48500bd411b38e4d3556c50e1d2789c7022d482aefd0f73c3025dee0e319d1",
+  "current_source_sha256": "4bee7ca7952ff8358f0f76cb63cdb27367f1cd965f89980a31ef315c563eae54",
+  "test_source_sha256": "bbe4bc4b7aec7122707bc5522e8a69b4ed4df63564c44189430e23f05fe0cfb2",
+  "diff": "--- \n+++ \n@@ -15,7 +15,8 @@\n INTERFACE = 0x808027DC\n DEFINITION_CLASS = 0x8080255D\n DARKNESS = 0xE40065E2\n-MAX_OBJECTS = 16\n+MAX_OBJECTS = 64\n+MAX_METADATA_BYTES = 1 << 20\n MAX_BLOB = 32768\n \n \n@@ -41,8 +42,8 @@\n \n     def words(self, address, count, hold=True):\n         checked_pointer(address, count * 4)\n-        if count < 0 or time.monotonic() > self.deadline or self.bytes + count * 4 > 131072:\n-            raise RuntimeError('effect metadata read exceeds 10s/128KiB guard domain')\n+        if count < 0 or time.monotonic() > self.deadline or self.bytes + count * 4 > MAX_METADATA_BYTES:\n+            raise RuntimeError('effect metadata read exceeds 10s/1MiB guard domain')\n         self.bytes += count * 4\n         values = self.client.read_many([('read32', address + 4 * i) for i in range(count)])\n         if hold:\n",
+  "finding": "Only chain guard16\u219264 and total metadata budget128KiB\u21921MiB, named constant/message changed.10s deadline,32KiB perblob, checked-pointer/source/owner/query/This/eligibility/cycle/final-readback/completeness logic unchanged. No material issue.",
+  "independent_check": {
+    "command": "python3 progress_logs/2026-10-26-visual-semantics/actors/preflight_player_effect_identifiers.py",
+    "exit_code": 0,
+    "tests": 26,
+    "failures": 0,
+    "seconds": 0.008
+  },
+  "evidence_limit": "Earlier unseen17th successor and final readback budget refusal remain diagnostic readiness failures. Bigger bounded domain enables complete same-chain inspection; no native absence or Identifier meaning inferred from refusal/cap. Reviewer has no live lease/read/build.",
+  "runtime_authorization": "Existing root-approved healthy same-life actor read only; no new reviewer approval gate or runtime expansion."
+}

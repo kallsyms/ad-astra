@@ -5,11 +5,15 @@ package bap
 // terminal. FractionCode is an optional four-bit quantized fraction, not an
 // exact elapsed time and not a completion witness.
 type ObjectCaptureSense struct {
-	OwnerTeam          int8
-	HoldReset          bool
-	ResetRevision      int32
-	OwnerResetRevision int32
-	FractionCode       *uint8
+	OwnerTeam     int8
+	HoldReset     bool
+	ResetRevision int32
+	// AppliedCommandRevision echoes the accepted authority Unknown0C watermark.
+	// Native00397fa4 dispatches its callback only for a strictly newer command.
+	// The callback effect is unresolved; this is not the capture ResetRevision
+	// or proof that ownership or capture progress was reset.
+	AppliedCommandRevision int32 `json:"OwnerResetRevision"`
+	FractionCode           *uint8
 }
 
 type objectCaptureFraction struct {
@@ -55,7 +59,7 @@ func (state ObjectSenseState) Capture() (ObjectCaptureSense, bool) {
 		}
 		result = ObjectCaptureSense{
 			OwnerTeam: int8(value.Integers[0]), HoldReset: value.Bool,
-			ResetRevision: value.Integers[1], OwnerResetRevision: value.Integers[2],
+			ResetRevision: value.Integers[1], AppliedCommandRevision: value.Integers[2],
 			FractionCode: value.Unknown0CQuantized,
 		}
 		found = true
@@ -86,7 +90,7 @@ func qualifiedObjectCapture(state ObjectSenseState, authority ObjectInitialState
 		argument = value.Capture
 	}
 	if argument == nil || argument.ResetRevision != sense.ResetRevision ||
-		argument.HoldReset != sense.HoldReset || argument.Unknown0C != sense.OwnerResetRevision {
+		argument.HoldReset != sense.HoldReset || argument.Unknown0C != sense.AppliedCommandRevision {
 		return ObjectCaptureSense{}, nil, false
 	}
 	return sense, argument, true

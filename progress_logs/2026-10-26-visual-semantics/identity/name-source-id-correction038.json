@@ -1,0 +1,156 @@
+{
+  "id": "identity-name-source-id-correction038",
+  "date": "2026-10-31",
+  "status": "Explicit source-ID annotation correction; original evidence preserved; root owns ledger supersession",
+  "error": "The first ID in a grouped name-family list was incorrectly assigned as Account.DisplayName without checking the frozen catalog. The real web034 observation concerns db.Account.DisplayName, whose exact ID is sym_64084f4fac0fad070af7f333. The originally annotated1eec ID belongs to RPCNLink.OnlineID.",
+  "correct_catalog_records": [
+    {
+      "id": "sym_64084f4fac0fad070af7f333",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/db/store.go",
+        "line": 29,
+        "column": 2,
+        "end_line": 29
+      },
+      "package": "db",
+      "owner": "Account",
+      "name": "DisplayName",
+      "type": "string",
+      "tag": "`json:\"display_name\"`",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_1eec72cece290ef0e87d7246",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/identity/client.go",
+        "line": 23,
+        "column": 2,
+        "end_line": 23
+      },
+      "package": "identity",
+      "owner": "RPCNLink",
+      "name": "OnlineID",
+      "type": "string",
+      "tag": "`json:\"online_id\"`",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_b265288c59f97c6d8e18e85e",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/bap/server.go",
+        "line": 112,
+        "column": 2,
+        "end_line": 112
+      },
+      "package": "bap",
+      "owner": "Session",
+      "name": "localOnlineName",
+      "type": "string",
+      "comment": "protected by mu; authenticated or explicitly bound account name",
+      "test": false,
+      "status": "unreviewed"
+    }
+  ],
+  "frozen_reconciliation": [
+    {
+      "reference": "identity/ast-reconciliation.jsonl:857",
+      "record": {
+        "ast_id": "sym_b265288c59f97c6d8e18e85e",
+        "location": {
+          "file": "v2/internal/bap/server.go",
+          "line": 112,
+          "column": 2,
+          "end_line": 112
+        },
+        "symbol": "Session.localOnlineName",
+        "kind": "struct_field",
+        "type": "string",
+        "disposition": "owned_semantic",
+        "review_owner": "identity",
+        "reason": "Named identity/display leaf or its source representation; path witness remains pending",
+        "semantic_ids": [
+          "identity.name.account"
+        ],
+        "dynamic_status": "pending_path_witness"
+      }
+    },
+    {
+      "reference": "identity/ast-reconciliation.jsonl:989",
+      "record": {
+        "ast_id": "sym_64084f4fac0fad070af7f333",
+        "location": {
+          "file": "v2/internal/db/store.go",
+          "line": 29,
+          "column": 2,
+          "end_line": 29
+        },
+        "symbol": "Account.DisplayName",
+        "kind": "struct_field",
+        "type": "string",
+        "disposition": "owned_semantic",
+        "review_owner": "identity",
+        "reason": "Named identity/display leaf or its source representation; path witness remains pending",
+        "semantic_ids": [
+          "identity.name.account"
+        ],
+        "dynamic_status": "pending_path_witness"
+      }
+    },
+    {
+      "reference": "identity/ast-reconciliation.jsonl:1143",
+      "record": {
+        "ast_id": "sym_1eec72cece290ef0e87d7246",
+        "location": {
+          "file": "v2/internal/identity/client.go",
+          "line": 23,
+          "column": 2,
+          "end_line": 23
+        },
+        "symbol": "RPCNLink.OnlineID",
+        "kind": "struct_field",
+        "type": "string",
+        "disposition": "owned_semantic",
+        "review_owner": "identity",
+        "reason": "Named identity/display leaf or its source representation; path witness remains pending",
+        "semantic_ids": [
+          "identity.name.account"
+        ],
+        "dynamic_status": "pending_path_witness"
+      }
+    }
+  ],
+  "affected_frozen_annotations": [
+    {
+      "file": "identity/contact-recipient033/name-source-boundary024.json",
+      "sha256": "239de4fc1b5021ebb7e406d85e4bd1c4d3dc2dc9c117c79c11df5e9c9ee7f73b"
+    },
+    {
+      "file": "identity/contact-recipient033/web034-proposal001.json",
+      "sha256": "2da899e6d35d1d4015910341d67a621de69c3b2edc1bc7b370996c4b2e279428"
+    }
+  ],
+  "unchanged_valid_observation": "Actual stored Account.DisplayName\u2192real membership displayName\u2192actual inventory selector text, with distinct provider link names. Frozen browser result, source pins and originals remain valid and unchanged.",
+  "root_review_to_correct": "root-account-display-name-web034 (root311)",
+  "required_source_scope_correction": {
+    "remove_misattributed_account_name_scope_from": "sym_1eec72cece290ef0e87d7246",
+    "apply_actual_account_web_scope_to": "sym_64084f4fac0fad070af7f333",
+    "canonical_case_unchanged": "identity::identity.name.account",
+    "status_scope_unchanged": "observational web recipient only"
+  },
+  "owner_integration": "Repair only row43 scoped311 acceptance/path source IDs, preserving all native pending status and aliases. Root review correction reference will be attached after ledger action.",
+  "separate_source_boundaries": [
+    "RPCNLink.OnlineID has no acceptance merely because its ID was mistakenly used; any actual web recipient must receive separate exact producer/consumer review.",
+    "Session.localOnlineName is sym_b265288c59f97c6d8e18e85e and retains its distinct lookup/forwarder scope.",
+    "No census/source catalog IDs or historical capture JSON are rewritten."
+  ],
+  "bounded_crosscheck": "All current owner282 and310 scoped source annotations match frozen declarations, including historical HelmetHideInSocial rename provenance. Policy313 IDs independently map to the DB constant and native wire field correctly. LevelMetric035 maps to frozen PlayerSensorState.Level as intended. The identified misassociation is account-name311, not a changed frozen catalog.",
+  "no_new_runtime": true
+}

@@ -1,0 +1,142 @@
+{
+  "id": "P23-A-only-quality-refusal004",
+  "field": "presentation::ObjectTimerArgument.Timer",
+  "status": "A/control qualification only; B not sent",
+  "performance": [
+    {
+      "time": 1793506220.1765528,
+      "status": "actual_clock_measurement",
+      "native_seconds": 11.766666666666667,
+      "wall_seconds": 12.43299388885498,
+      "native_per_wall": 0.9464065350514156,
+      "sampler_budget_wall_seconds": 0.052831418791168476
+    }
+  ],
+  "samples": [
+    {
+      "qualified": true,
+      "label": "A-unexpired",
+      "fraction": 0.0,
+      "memory_seconds": 0.026421546936035156,
+      "cycle_seconds": 0.07011294364929199,
+      "packets": 3
+    },
+    {
+      "qualified": true,
+      "label": "A-unexpired",
+      "fraction": 0.0,
+      "memory_seconds": 0.02680492401123047,
+      "cycle_seconds": 0.06923651695251465,
+      "packets": 3
+    },
+    {
+      "qualified": true,
+      "label": "A-unexpired",
+      "fraction": 0.0,
+      "memory_seconds": 0.026587724685668945,
+      "cycle_seconds": 0.06915426254272461,
+      "packets": 3
+    }
+  ],
+  "actual_actions": [
+    {
+      "action": "inspect",
+      "status": "observed"
+    },
+    {
+      "action": "capture_original",
+      "status": "observed"
+    },
+    {
+      "action": "setup_u",
+      "status": "planned"
+    },
+    {
+      "action": "setup_u",
+      "status": "written"
+    },
+    {
+      "action": "cleanup",
+      "status": "planned"
+    },
+    {
+      "action": "cleanup",
+      "status": "written"
+    }
+  ],
+  "guarded_cleanup": {
+    "status": "cleanup acknowledged after known read-only failure",
+    "guard": "intended authority applied",
+    "cleanup": {
+      "before": {
+        "generation": 1,
+        "enabled": true,
+        "arguments": [
+          {
+            "timer": {
+              "Enabled": true,
+              "Timer": {
+                "Running": true,
+                "MinElapsedTicks": 0,
+                "MaxElapsedTicks": 300,
+                "ElapsedTicks": 0,
+                "RemainingTicks": 300,
+                "SampleTick": 2171,
+                "Rate": 0,
+                "Unknown1C": false,
+                "Unknown20": 0
+              },
+              "Unknown20": false
+            }
+          }
+        ]
+      },
+      "character": "2000000021f35ec8",
+      "cleanup_monotonic_generation": true,
+      "committed": {
+        "generation": 2,
+        "enabled": false
+      },
+      "current": {
+        "Ordinal": 32,
+        "Hash": 2166136261,
+        "Index": 32,
+        "Kind": 0,
+        "Mode": 0
+      },
+      "epoch": 0,
+      "load_goal_phase": 0,
+      "load_goal_reference": {
+        "Unknown00": 0,
+        "Index": -1,
+        "Hash": 2166136261
+      },
+      "ordinary_oversoul_deadline": false,
+      "original": {
+        "generation": 0,
+        "enabled": false
+      },
+      "qualification_only": false,
+      "requested": {
+        "generation": 2,
+        "enabled": false
+      },
+      "scene": "finale",
+      "sensor_sequence_after": 10035,
+      "session_id": "activity-17694b08-e1a3-4482-a1a4-d4f73677532c",
+      "stage": "waiting"
+    }
+  },
+  "runtime_outcome": {
+    "status": "refused or partial; no automatic private retry",
+    "error_type": "KnownReadOnlyFailure",
+    "error": "Actual sampler cadence exceeds the reserved native retirement window",
+    "assist_stopped": true,
+    "recorder_stopped": true,
+    "vitality_restored": true
+  },
+  "later_departure": "Post-cleanup inactivity notice; no ordinary departure success claimed",
+  "next": "Root directed removal of arbitrary half-window preference; fresh005 DB/server/lifetime; old acknowledgedA will not be reused",
+  "evidence_root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/object-timer-parent001/runtime001",
+  "visible_or_native_B_result": false
+}

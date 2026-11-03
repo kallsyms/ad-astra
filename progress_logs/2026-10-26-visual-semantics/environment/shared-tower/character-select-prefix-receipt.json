@@ -1,0 +1,51 @@
+{
+  "captured_utc": "2026-10-27T04:48:11.430523+00:00",
+  "source_live_path": "/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/server/traces-run-002/decrypted_bap.jsonl",
+  "immutable_prefix": "/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/server/preflight-prefixes/prefix-0001.jsonl",
+  "bytes": 563545,
+  "sha256": "3360590425761c77c1c788911f2118de766316a5589592c38f833701f7e17d12",
+  "rows": 736,
+  "connections": [
+    {
+      "conn_index": 0,
+      "client": "172.30.236.20:37098",
+      "server": "172.30.236.10:10000"
+    },
+    {
+      "conn_index": 1,
+      "client": "172.30.236.21:55048",
+      "server": "172.30.236.10:10000"
+    },
+    {
+      "conn_index": 2,
+      "client": "172.30.236.21:37312",
+      "server": "172.30.236.10:30001"
+    },
+    {
+      "conn_index": 3,
+      "client": "172.30.236.20:32888",
+      "server": "172.30.236.10:30001"
+    }
+  ],
+  "native_select_character_requests": [
+    {
+      "conn_index": 0,
+      "frame_order": 49,
+      "time": 1793076218.0211148,
+      "message_id": 10,
+      "token": "01f8",
+      "character_key": "200000000ef35ec8",
+      "tail": 0
+    },
+    {
+      "conn_index": 1,
+      "frame_order": 131,
+      "time": 1793076267.6206193,
+      "message_id": 10,
+      "token": "01f8",
+      "character_key": "200000010ef35ec8",
+      "tail": 0
+    }
+  ],
+  "limit": "Complete newline-delimited prefix from still-running trace, not a stopped full-trial trace; actual01f8 body matches generated length/token/key decoder."
+}

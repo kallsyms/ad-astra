@@ -1,0 +1,163 @@
+{
+  "id": "P18-Unknown43D4-native-fixtures012",
+  "status": "independent pristine schema decoding of literal compatibility fixtures passed",
+  "schema": "808008d0",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "fixtures": [
+    {
+      "name": "absent",
+      "payload_hex": "40",
+      "bits": 8,
+      "padding_bits": 0,
+      "native": [
+        {
+          "offset": "0",
+          "present": false,
+          "value": null
+        },
+        {
+          "offset": "4210",
+          "present": false,
+          "value": null
+        },
+        {
+          "offset": "43d4",
+          "present": false,
+          "value": null
+        },
+        {
+          "offset": "4438",
+          "present": false,
+          "value": null
+        },
+        {
+          "offset": "445c",
+          "present": false,
+          "value": null
+        },
+        {
+          "offset": "4460",
+          "present": false,
+          "value": null
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "payload_hex": "4800",
+      "bits": 13,
+      "padding_bits": 3,
+      "native": [
+        {
+          "offset": "0",
+          "present": false,
+          "value": null
+        },
+        {
+          "offset": "4210",
+          "present": false,
+          "value": null
+        },
+        {
+          "offset": "43d4",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": []
+            }
+          ]
+        },
+        {
+          "offset": "4438",
+          "present": false,
+          "value": null
+        },
+        {
+          "offset": "445c",
+          "present": false,
+          "value": null
+        },
+        {
+          "offset": "4460",
+          "present": false,
+          "value": null
+        }
+      ]
+    },
+    {
+      "name": "sparse",
+      "payload_hex": "4893fa000000",
+      "bits": 47,
+      "padding_bits": 1,
+      "native": [
+        {
+          "offset": "0",
+          "present": false,
+          "value": null
+        },
+        {
+          "offset": "4210",
+          "present": false,
+          "value": null
+        },
+        {
+          "offset": "43d4",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": [
+                [
+                  {
+                    "offset": "4",
+                    "present": false,
+                    "value": null
+                  }
+                ],
+                [
+                  {
+                    "offset": "4",
+                    "present": true,
+                    "value": 1067450368
+                  }
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "offset": "4438",
+          "present": false,
+          "value": null
+        },
+        {
+          "offset": "445c",
+          "present": false,
+          "value": null
+        },
+        {
+          "offset": "4460",
+          "present": false,
+          "value": null
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Structural wire/JSON rename compatibility only; no aggregate or visible meaning.",
+    "Expected records are independent native-shape literals, not output of the Go encoder."
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "status": "Native before/after attachment observation; no field-name acceptance",
+  "program_sha256": "b055a8fe8d645a717da69929e83503f744173c2d33c95e81ddd24274825cc58c",
+  "width": 1024,
+  "height": 624,
+  "stencil_required_bit2_pixels": 638976,
+  "stencil_required_bit2_bounds": [
+    0,
+    0,
+    1024,
+    624
+  ],
+  "stencil_changed_pixels": 319,
+  "stencil_changed_bounds": [
+    506,
+    82,
+    536,
+    104
+  ],
+  "stencil_changed_outside_write_mask": 0,
+  "depth": {
+    "Vulkan_format": 130,
+    "raw_four_byte_changed_pixels": 432,
+    "changed_bounds": [
+      506,
+      82,
+      536,
+      104
+    ],
+    "interpretation": "Exact native aspect bytes compared; no numeric depth unpacking assumed."
+  },
+  "colors": {
+    "color-a": {
+      "Vulkan_format": 44,
+      "bpp": 4,
+      "raw_texel_changed_pixels": 432,
+      "raw_changed_bounds": [
+        506,
+        82,
+        536,
+        104
+      ],
+      "raw_changed_outside_required_stencil_bit": 0,
+      "finite_RGB_changed_pixels": 432,
+      "changed_bounds": [
+        506,
+        82,
+        536,
+        104
+      ],
+      "changed_outside_required_stencil_bit": 0,
+      "nonfinite_before_or_after_pixels": 0,
+      "maximum_absolute_component_delta": 0.7843137383460999
+    },
+    "color-b": {
+      "Vulkan_format": 44,
+      "bpp": 4,
+      "raw_texel_changed_pixels": 432,
+      "raw_changed_bounds": [
+        506,
+        82,
+        536,
+        104
+      ],
+      "raw_changed_outside_required_stencil_bit": 0,
+      "finite_RGB_changed_pixels": 432,
+      "changed_bounds": [
+        506,
+        82,
+        536,
+        104
+      ],
+      "changed_outside_required_stencil_bit": 0,
+      "nonfinite_before_or_after_pixels": 0,
+      "maximum_absolute_component_delta": 0.8705882430076599
+    }
+  },
+  "files": [
+    {
+      "file": "pre-color-a.raw",
+      "bytes": 2555904,
+      "sha256": "e67dbff63d246dab549f67ea20eaf1ad474913946abc7e2c170610920fc320c3",
+      "mtime_ns": 1793500399810563295
+    },
+    {
+      "file": "pre-color-b.raw",
+      "bytes": 2555904,
+      "sha256": "632d114c4ae55867056dbcbd4a1a56daf5d9a7c19ea1d32df6d5fe48e25f373a",
+      "mtime_ns": 1793500399810563295
+    },
+    {
+      "file": "pre-depth.raw",
+      "bytes": 2555904,
+      "sha256": "57923324770a1bf7e2da3fd4abe98274f2814feb86be7e30606cd19705ec8bad",
+      "mtime_ns": 1793500399811563348
+    },
+    {
+      "file": "pre-stencil.raw",
+      "bytes": 638976,
+      "sha256": "4597031453ec93a718c6dd615ffbf92fd756dc57cf18e3439e271221b179a52a",
+      "mtime_ns": 1793500399812563400
+    },
+    {
+      "file": "post-color-a.raw",
+      "bytes": 2555904,
+      "sha256": "5b999dec6d9a578a4d4f62ba151af0ff3bcd595325b24bf2533ca1dc06456767",
+      "mtime_ns": 1793500399812563400
+    },
+    {
+      "file": "post-color-b.raw",
+      "bytes": 2555904,
+      "sha256": "68b87aa049cc648e937a43ef82d081c56b7bcc0b7d0362adbf5ce232695baed3",
+      "mtime_ns": 1793500399813563453
+    },
+    {
+      "file": "post-depth.raw",
+      "bytes": 2555904,
+      "sha256": "0dc5ac4a6867c85ee4a941af7e10e7df1ecc2438494edb23ba725d53b88decef",
+      "mtime_ns": 1793500399814563506
+    },
+    {
+      "file": "post-stencil.raw",
+      "bytes": 638976,
+      "sha256": "5c6a72af8b25e6cddf0082db70784818f2a49c50289ae46a5b42348971857e37",
+      "mtime_ns": 1793500399816563612
+    }
+  ],
+  "limits": [
+    "Replayed capture with instrumented synchronization; original-frame equivalence is not assumed.",
+    "No HairColor field was changed; a selected-draw output region is not a visual name pass.",
+    "The frame has a retained depth/stencil clear but no matching retained color clear.",
+    "Native buffer previews use direct format decoding and clipping to0..1, without final composition or tone mapping."
+  ],
+  "versions": {
+    "numpy": "1.26.4",
+    "matplotlib": "3.6.3"
+  },
+  "nearest_pixel_crop_bounds": [
+    494,
+    70,
+    548,
+    116
+  ],
+  "independent_stencil_invariants_pass": true
+}

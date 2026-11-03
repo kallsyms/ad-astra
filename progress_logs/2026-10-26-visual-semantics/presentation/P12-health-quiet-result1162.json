@@ -1,0 +1,107 @@
+{
+  "id": "P12-health-quiet-recovery1162",
+  "status": "PASS",
+  "results": [
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/new/P12-health-quiet-controls1161.py",
+        "--wrapper-controls",
+        "/p12/P12-wrapper-cli-preflight193.py",
+        "--reader",
+        "/p12/P12-direct-wrapper-read192.py",
+        "--writer",
+        "/new/P12-health-dual1062.py",
+        "--definition",
+        "/p12/static248/80a6a11f_ref-80800861_type-10_subtype-00.bin",
+        "--mode",
+        "partial-quiet-restore",
+        "--phase",
+        "restore",
+        "--receipt",
+        "/out/partial-quiet/notifier-A-prepare.json",
+        "--output",
+        "/out/partial-quiet/quiet-original-restore.json"
+      ],
+      "returncode": 2,
+      "status": "refused_or_incomplete",
+      "write_attempted": true
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/new/P12-health-quiet-controls1161.py",
+        "--wrapper-controls",
+        "/p12/P12-wrapper-cli-preflight193.py",
+        "--reader",
+        "/p12/P12-direct-wrapper-read192.py",
+        "--writer",
+        "/new/P12-health-dual1062.py",
+        "--definition",
+        "/p12/static248/80a6a11f_ref-80800861_type-10_subtype-00.bin",
+        "--mode",
+        "recover-quiet-prefix",
+        "--phase",
+        "restore",
+        "--receipt",
+        "/out/partial-quiet/quiet-original-restore.json",
+        "--output",
+        "/out/partial-quiet/recovered.json"
+      ],
+      "returncode": 0,
+      "status": "applied_coherent_endpoint",
+      "write_attempted": true
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/new/P12-health-quiet-controls1161.py",
+        "--wrapper-controls",
+        "/p12/P12-wrapper-cli-preflight193.py",
+        "--reader",
+        "/p12/P12-direct-wrapper-read192.py",
+        "--writer",
+        "/new/P12-health-dual1062.py",
+        "--definition",
+        "/p12/static248/80a6a11f_ref-80800861_type-10_subtype-00.bin",
+        "--mode",
+        "recover-quiet-foreign",
+        "--phase",
+        "restore",
+        "--receipt",
+        "/out/partial-quiet/quiet-original-restore.json",
+        "--output",
+        "/out/partial-quiet/foreign.json"
+      ],
+      "returncode": 2,
+      "status": "refused_or_incomplete",
+      "write_attempted": false
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "/new/P12-health-quiet-controls1161.py",
+        "--wrapper-controls",
+        "/p12/P12-wrapper-cli-preflight193.py",
+        "--reader",
+        "/p12/P12-direct-wrapper-read192.py",
+        "--writer",
+        "/new/P12-health-dual1062.py",
+        "--definition",
+        "/p12/static248/80a6a11f_ref-80800861_type-10_subtype-00.bin",
+        "--mode",
+        "restore-partial-first",
+        "--phase",
+        "restore",
+        "--receipt",
+        "/out/late-B/health-B.json",
+        "--output",
+        "/out/late-B/recovered.json"
+      ],
+      "returncode": 0,
+      "status": "applied_coherent_endpoint",
+      "write_attempted": true
+    }
+  ],
+  "scope": "Real caller candidate-list and selector plus actual full-CLI mid-batch failures/restoration. No native main, motion, video or pixel test."
+}

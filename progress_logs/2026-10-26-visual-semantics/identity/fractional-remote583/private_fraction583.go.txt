@@ -1,0 +1,354 @@
+package bap
+
+// Private, disposable public-Inspect contrast. This file is never installed in
+// the normal server. It changes a copied public profile, not DB progression,
+// owned World resources, item data, admission, or native memory.
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"math"
+	"os"
+	"time"
+)
+
+func private583Directory() string {
+	if path := os.Getenv("D1_PRIVATE_583_DIR"); path != "" {
+		return path
+	}
+	return "/run/probe583"
+}
+
+type private583Peer struct {
+	IP              string `json:"ip"`
+	AccountID       string `json:"account_id"`
+	ParentKeyHex    string `json:"parent_key_hex"`
+	CharacterKeyHex string `json:"character_key_hex"`
+}
+
+type private583Lease struct {
+	Viewer  private583Peer `json:"viewer"`
+	Subject private583Peer `json:"subject"`
+}
+
+type private583Request struct {
+	Nonce             string `json:"nonce"`
+	Action            string `json:"action"`
+	LeaseSHA256       string `json:"lease_sha256"`
+	BaselineID        string `json:"baseline_id"`
+	DeadlineUnixMilli int64  `json:"deadline_unix_milli"`
+}
+
+// The pointer and everything reachable through it are immutable after Store.
+// Session.private583State is an atomic.Pointer[private583State]. The nonce is
+// touched only by that main connection's normal message loop.
+type private583State struct {
+	subscription *peerDetailsSubscription
+	scope        peerDetailsScope
+	originalSHA  string
+	baselineID   string
+	phase        string
+	expires      int64
+	published    bool
+}
+
+func private583SHA(body []byte) string {
+	h := sha256.Sum256(body)
+	return hex.EncodeToString(h[:])
+}
+
+func private583JSON(body []byte, value any) error {
+	if len(body) > 8192 {
+		return fmt.Errorf("private583 JSON exceeds bound")
+	}
+	d := json.NewDecoder(bytes.NewReader(body))
+	d.DisallowUnknownFields()
+	if err := d.Decode(value); err != nil {
+		return err
+	}
+	if err := d.Decode(new(any)); err != io.EOF {
+		return fmt.Errorf("private583 trailing JSON")
+	}
+	return nil
+}
+
+func private583Matches(ctx context.Context, s *Session, peer private583Peer) bool {
+	if s == nil || connectionHost(s.remote) != peer.IP {
+		return false
+	}
+	account, character, parent, _, ok := s.detailsAccount(ctx)
+	if !ok || account != peer.AccountID || fmt.Sprintf("%016x", parent) != peer.ParentKeyHex {
+		return false
+	}
+	c, err := s.server.Store.Character(ctx, character)
+	return err == nil && c.AccountID == account && c.RuntimeKeyHex == peer.CharacterKeyHex
+}
+
+func private583Payload(parent ResourceParent) ([]byte, error) {
+	return (ResourceList{Parents: []ResourceParent{parent}}).MarshalPayload()
+}
+
+// Called from both public-profile construction and its existing whole-source
+// publication recheck. Normal peerDetailsPublication lifetime checks remain in
+// force. Every child except the selected profile is retained byte-for-byte.
+func (s *Session) private583Parent(sub *peerDetailsSubscription, parent ResourceParent) (ResourceParent, error) {
+	state := s.private583State.Load()
+	if state == nil || state.phase == "captured" || state.subscription != sub {
+		return parent, nil
+	}
+	if !sub.active.Load() || sub.scope != state.scope || time.Now().UnixMilli() >= state.expires {
+		return parent, fmt.Errorf("private583 projection lifetime expired")
+	}
+	original, err := private583Payload(parent)
+	if err != nil || private583SHA(original) != state.originalSHA {
+		return parent, fmt.Errorf("private583 ordinary source changed")
+	}
+	level := float32(40)
+	if state.phase == "B20" {
+		level = 20
+	} else if state.phase != "A40" && state.phase != "A2-40" {
+		return parent, fmt.Errorf("private583 unknown phase")
+	}
+	children := append([]ResourceChild(nil), parent.Children...)
+	found := 0
+	for index, child := range children {
+		if child.Token != BAP7BTokenPlayerProfile || child.Key != state.scope.subjectCharacterKey {
+			continue
+		}
+		found++
+		var fractional SchemaBitWriter
+		fractional.WriteBit(true)
+		fractional.WriteUint(uint64(math.Float32bits(level)), 32)
+		body, e := replaceSchemaPath(child.Body, fractional.Bytes(), 0x808017a5, 7, 1)
+		if e != nil {
+			return parent, e
+		}
+		// Disclosed sensitivity fixture: keep Light and every other aggregate
+		// entry, replacing only the already-absent slots1..3 with stats5/6/7.
+		// These are fixed diagnostic points, not reconstructed equipment totals.
+		body, e = private583Stats(body)
+		if e != nil {
+			return parent, e
+		}
+		children[index].Body = body
+	}
+	if found != 1 {
+		return parent, fmt.Errorf("private583 selected public profile is not unique")
+	}
+	parent.Children = children
+	return parent, nil
+}
+
+func private583Stats(profile []byte) ([]byte, error) {
+	fields, err := schemaFieldSpans(profile, 0x808017a5)
+	if err != nil || len(fields) != 9 || !fields[7].Present {
+		return nil, fmt.Errorf("private583 complete public build required")
+	}
+	r := newBubbleReader(profile)
+	r.Position = fields[7].Start + 1
+	build, err := scanSelectedSchema(r, SchemaCharacterBuild, -1, 0)
+	if err != nil || !build[12].Present {
+		return nil, fmt.Errorf("private583 aggregate array absent")
+	}
+	r.Position = build[12].Start + 1
+	start := r.Position
+	entries, err := scanSelectedSchema(r, selectedSchemas[SchemaCharacterBuild].Fields[12].Nested, -1, 0)
+	if err != nil || len(entries) != 32 {
+		return nil, fmt.Errorf("private583 aggregate array extent")
+	}
+	var aggregate SchemaBitWriter
+	aggregate.WriteBit(true)
+	for slot := range 16 {
+		id, value := entries[slot*2], entries[slot*2+1]
+		if slot >= 1 && slot <= 3 {
+			read := newBubbleReader(profile)
+			read.Position = id.Start
+			if !read.bit() || int(read.u(8))-128 != -1 {
+				return nil, fmt.Errorf("private583 fixture slot is already authored")
+			}
+			aggregate.WriteBit(true)
+			aggregate.WriteUint(uint64(slot+4+128), 8)
+			aggregate.WriteBit(true)
+			aggregate.WriteUint(60+0x80000000, 32)
+			continue
+		}
+		copySchemaBits(&aggregate, profile, id.Start, value.End)
+	}
+	if r.Position <= start {
+		return nil, fmt.Errorf("private583 empty aggregate input")
+	}
+	return replaceSchemaPath(profile, aggregate.Bytes(), 0x808017a5, 7, 12)
+}
+
+// Refresh runs only on the explicitly leased viewer's normal main heartbeat.
+// It neither synthesizes a subscription nor grants a foreign account access.
+func (s *Session) private583Refresh(ctx context.Context) error {
+	if s.role != "main" || s.server == nil || s.server.Registry == nil {
+		return nil
+	}
+	directory := private583Directory()
+	body, err := os.ReadFile(directory + "/lease.json")
+	if os.IsNotExist(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	var lease private583Lease
+	if err := private583JSON(body, &lease); err != nil {
+		return err
+	}
+	if connectionHost(s.remote) != lease.Viewer.IP {
+		return nil
+	}
+	leaseSHA := private583SHA(body)
+	if leaseSHA != os.Getenv("D1_PRIVATE_583_LEASE_SHA256") || lease.Viewer.IP == lease.Subject.IP || lease.Viewer.AccountID == lease.Subject.AccountID {
+		return fmt.Errorf("private583 immutable lease mismatch")
+	}
+	if state := s.private583State.Load(); state != nil && time.Now().UnixMilli() >= state.expires {
+		s.private583State.Store(nil)
+		if err := s.refreshPeerDetails(ctx, state.scope.subject); err != nil {
+			return err
+		}
+	}
+	body, err = os.ReadFile(directory + "/request.json")
+	if os.IsNotExist(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	var request private583Request
+	if err := private583JSON(body, &request); err != nil {
+		return err
+	}
+	if request.Nonce == s.private583Nonce {
+		return nil
+	}
+	s.private583Nonce = request.Nonce // Every request is attempted at most once.
+	result := map[string]any{"nonce": request.Nonce, "action": request.Action, "request_sha256": private583SHA(body), "status": "refused", "started_unix_milli": time.Now().UnixMilli()}
+	err = s.private583Apply(ctx, lease, leaseSHA, request, result)
+	if err != nil {
+		result["error"] = err.Error()
+	}
+	result["finished_unix_milli"] = time.Now().UnixMilli()
+	f, openErr := os.OpenFile(directory+"/receipt.jsonl", os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
+	if openErr != nil {
+		return openErr
+	}
+	writeErr := json.NewEncoder(f).Encode(result)
+	closeErr := f.Close()
+	if writeErr != nil {
+		return writeErr
+	}
+	if closeErr != nil {
+		return closeErr
+	}
+	return err
+}
+
+func (s *Session) private583Apply(ctx context.Context, lease private583Lease, leaseSHA string, request private583Request, result map[string]any) error {
+	now := time.Now().UnixMilli()
+	if request.Nonce == "" || request.LeaseSHA256 != leaseSHA || request.DeadlineUnixMilli <= now || request.DeadlineUnixMilli > now+15000 || !private583Matches(ctx, s, lease.Viewer) {
+		return fmt.Errorf("private583 request deadline/viewer scope mismatch")
+	}
+	var subject *Session
+	for _, candidate := range s.server.Registry.sessionsForRole("main") {
+		if private583Matches(ctx, candidate, lease.Subject) {
+			if subject != nil {
+				return fmt.Errorf("private583 ambiguous subject")
+			}
+			subject = candidate
+		}
+	}
+	if subject == nil || subject == s {
+		return fmt.Errorf("private583 live foreign subject missing")
+	}
+	account, err := parseHexUint64(lease.Subject.ParentKeyHex)
+	if err != nil {
+		return err
+	}
+	s.peerDetailsSendMu.Lock()
+	defer s.peerDetailsSendMu.Unlock()
+	s.mu.Lock()
+	sub := s.peerProfiles[account]
+	s.mu.Unlock()
+	if sub == nil || !sub.active.Load() || sub.scope.subject != subject {
+		return fmt.Errorf("private583 actual kind1 subscription required")
+	}
+	scope, ok := capturePeerDetailsScope(ctx, s, subject, account)
+	if !ok || scope != sub.scope {
+		return fmt.Errorf("private583 admission lifetime changed")
+	}
+	parent, err := publicPeerProfile(ctx, subject, account)
+	if err != nil {
+		return err
+	}
+	original, err := private583Payload(parent)
+	if err != nil {
+		return err
+	}
+	state := s.private583State.Load()
+	if request.Action == "capture" {
+		if state != nil || request.BaselineID != "" || !bytes.Equal(sub.last, original) {
+			return fmt.Errorf("private583 published original capture mismatch")
+		}
+		state = &private583State{subscription: sub, scope: scope, originalSHA: private583SHA(original), baselineID: private583SHA(append([]byte(request.Nonce), original...)), phase: "captured", expires: now + 180000}
+		s.private583State.Store(state)
+		result["status"], result["baseline_id"], result["original_sha256"] = "observed", state.baselineID, state.originalSHA
+		return nil
+	}
+	if state == nil || state.scope != scope || state.subscription != sub || state.baselineID != request.BaselineID || now >= state.expires || private583SHA(original) != state.originalSHA {
+		return fmt.Errorf("private583 captured source/lifetime changed")
+	}
+	before := *state
+	after := before
+	after.published = false
+	switch request.Action {
+	case "setup":
+		if before.phase != "captured" {
+			return fmt.Errorf("private583 setup order")
+		}
+		after.phase = "A40"
+	case "publish":
+		if before.phase != "A40" || !before.published {
+			return fmt.Errorf("private583 B order")
+		}
+		after.phase = "B20"
+	case "A2":
+		if before.phase != "B20" || !before.published {
+			return fmt.Errorf("private583 A2 order")
+		}
+		after.phase = "A2-40"
+	case "restore":
+		if before.phase == "captured" {
+			return fmt.Errorf("private583 no treatment to restore")
+		}
+	default:
+		return fmt.Errorf("private583 unsupported action")
+	}
+	if request.Action == "restore" {
+		s.private583State.Store(nil)
+	} else {
+		s.private583State.Store(&after)
+	}
+	written, err := s.sendPeerProfile(ctx, sub)
+	result["baseline_id"], result["original_sha256"], result["phase"], result["written"] = state.baselineID, state.originalSHA, after.phase, written
+	if err != nil {
+		return err
+	}
+	if !written {
+		return fmt.Errorf("private583 normal whole-profile writer did not commit")
+	}
+	if request.Action != "restore" {
+		after.published = true
+		s.private583State.Store(&after)
+	}
+	result["status"] = "written"
+	return nil
+}

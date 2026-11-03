@@ -1,0 +1,62 @@
+{
+  "scope": "Exact pending Sequence source role; no runtime/observational grade.",
+  "target": {
+    "case_id": "environment::ENV.FIELD.SensorStreamHeader.Sequence",
+    "source_ids": [
+      "sym_01ae45533c556106cc39e07e"
+    ],
+    "owner_file": "progress_logs/2026-10-26-visual-semantics/environment/wire-source-case-definitions.json",
+    "case_index": 2
+  },
+  "reused_native_proof": "progress_logs/2026-10-26-visual-semantics/environment/clock-anchor058/proposal058.json",
+  "reused_native_proof_sha256": "115e39ddd1f641253d9617adfb99282450cf34f68a35b25d8f78a1ee8d688079",
+  "ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "checked_native_spans": [
+    {
+      "role": "S05_sequence_reanchors_same_clock",
+      "first": "001d9648",
+      "end_exclusive": "001d968c",
+      "bytes": 68,
+      "sha256": "638e54f1da22bc2523bb284957c6c9150450d440ef96879df62c8ed25ed90158"
+    },
+    {
+      "role": "anchor_installation",
+      "first": "001da358",
+      "end_exclusive": "001da3b4",
+      "bytes": 92,
+      "sha256": "1fcaf0449f42f286245bac86a878d6a4ddfc0ce0e01bd75ae77f04d8a2f1eb28"
+    }
+  ],
+  "exact_join": [
+    "SensorStreamHeader.Sequence is written/read as32bits after optional ownership and before StreamStart/records.",
+    "sensorResponseAtCurrentSequence explicitly assigns the reserved b.sensorSequence into parsed.Header.Sequence before marshal.",
+    "Native1d9650 reads32bits;1d9658 sign-extends. Active+10 and matching epoch+11 gate1d9678\u21921da358 before records1df644.",
+    "1da358 installs the supplied clock anchor+38 with local monotonic/frame samples. This is the SAME clock installer reached byS04+190, not an alias grade transfer."
+  ],
+  "limits": [
+    "Current100ms reservation cadence and command-tick reservation are server policy; no universal cadence/ordering, wrap or arbitrary sequence semantics are asserted.",
+    "No live clock sample, actual epoch acceptance, timing/UI/daylight/animation counterfactual or field-value grade.",
+    "The representation remains unsigned32 on the wire; the native clock call sign-extends it. Signed-range/wrap behavior stays unmeasured.",
+    "S04 anchor, WorldServerTime, ActivityTimes and authored timer/reference leaves remain distinct declarations."
+  ],
+  "owner_case_unchanged": {
+    "id": "ENV.FIELD.SensorStreamHeader.Sequence",
+    "source_ids": [
+      "sym_01ae45533c556106cc39e07e"
+    ],
+    "encoding": "required unsigned32 following optional fixed65-slot ownership delta",
+    "producer": "Server reserveSensorSequence advances100ms source simulation clock and reserves command ticks for record/ownership rows.",
+    "consumer": "Shared stream/controller time context; no isolated stream-sequence visual contrast. Does not merge this with Unix WorldServerTime or ActivityClockReference.Ticks.",
+    "runtime_status": "not-run",
+    "claim": "Server reserveSensorSequence advances100ms source simulation clock and reserves command ticks for record/ownership rows.",
+    "producer_consumer": {
+      "producer": "Server reserveSensorSequence advances100ms source simulation clock and reserves command ticks for record/ownership rows.",
+      "consumer": "Shared stream/controller time context; no isolated stream-sequence visual contrast. Does not merge this with Unix WorldServerTime or ActivityClockReference.Ticks."
+    },
+    "dynamic_status": "not-run",
+    "limits": [
+      "Source representation/producer association only; native visible effect remains unresolved.",
+      "Similarly named activity/lifetime/clock fields remain distinct; no semantic equivalence or result promotion."
+    ]
+  }
+}

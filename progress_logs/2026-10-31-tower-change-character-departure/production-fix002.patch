@@ -1,0 +1,359 @@
+--- a/v2/internal/bap/tower_shared_state.go
++++ b/v2/internal/bap/tower_shared_state.go
+@@ -168,6 +168,16 @@
+ 	if req.Kind == SAJoinRequest {
+ 		if deferred, err := s.deferTowerHostAdmission(ctx, a, req); deferred || err != nil {
+ 			return true, err
++		}
++	}
++	if req.Kind == SAPeerLeaveRequest {
++		s.mu.Lock()
++		admitted := s.selectedCore != nil
++		s.mu.Unlock()
++		if admitted {
++			// The core handler drains owned publications and records the
++			// completed leave. It must run without the room event lock.
++			return false, nil
+ 		}
+ 	}
+ 	a.events.Lock()
+--- a/v2/internal/bap/selected_account_leave.go
++++ b/v2/internal/bap/selected_account_leave.go
+@@ -106,6 +106,9 @@
+ 		entityClaims = s.towerBubble.snapshotDepartedEntityClaims()
+ 	}
+ 	s.mu.Unlock()
++	if err := s.leaveSharedTowerAfterPublication(core, generation); err != nil {
++		return err
++	}
+ 	if !s.retireSelectedAccountAfterLeave(core, generation) {
+ 		return fmt.Errorf("leave retirement lost its selected-account owner")
+ 	}
+--- a/v2/internal/bap/tower_leave.go
++++ b/v2/internal/bap/tower_leave.go
+@@ -1,4 +1,26 @@
+ package bap
++
++import "fmt"
++
++// Drain first, then serialize the room transition while the departing core
++// still exists. Core/publication retirement runs after releasing events; it
++// can call other lifecycle workers with their own lock order.
++func (s *Session) leaveSharedTowerAfterPublication(core *selectedAccountCore, generation uint64) error {
++	a := s.towerRoom()
++	if a == nil {
++		return nil
++	}
++	a.events.Lock()
++	defer a.events.Unlock()
++	s.mu.Lock()
++	current := s.selectedCore == core && s.resourceJoinGeneration == generation && !s.closed.Load()
++	s.mu.Unlock()
++	if !current {
++		return fmt.Errorf("Tower leave lost its drained selected-account owner")
++	}
++	s.leaveSharedTower()
++	return nil
++}
+ 
+ // A native activity leave preserves the authenticated main connection.
+ func (s *Session) leaveSharedTower() {
+--- a/v2/internal/bap/selected_account_departure_ack.go
++++ b/v2/internal/bap/selected_account_departure_ack.go
+@@ -38,7 +38,7 @@
+ 	if !departed {
+ 		return false, nil
+ 	}
+-	descriptiveSnapshot := false
++	descriptiveSnapshot, claimPurge := false, false
+ 	switch req.Kind {
+ 	case SAMembershipAcknowledgement:
+ 		if len(req.Body) != 4 {
+@@ -62,7 +62,8 @@
+ 			return true, fmt.Errorf("departed entity abdication is not empty owned auxiliary cleanup")
+ 		}
+ 	case selectedAccountEntityPurge:
+-		if !terminalDepartedEntityPurge(receipt.core, req.Body) && !terminalDepartedClaimPurge(receipt, req.Body) {
++		claimPurge = terminalDepartedClaimPurge(receipt, req.Body)
++		if !terminalDepartedEntityPurge(receipt.core, req.Body) && !claimPurge {
+ 			return true, fmt.Errorf("departed entity purge is not owned departure cleanup")
+ 		}
+ 	}
+@@ -73,7 +74,16 @@
+ 	main.resourcePublishMu.Lock()
+ 	defer main.resourcePublishMu.Unlock()
+ 	main.mu.Lock()
+-	current := !main.closed.Load() && main.resourceActivity.Generation == receipt.generation && main.resourceActivity.Selection == receipt.selection
++	activity := main.resourceActivity
++	selectionMatches := activity.Selection == receipt.selection
++	if claimPurge && activity.CharacterDeselected && activity.Selection == (DirectorSelection{}) {
++		// Change-character clears P0/P2 before native C0e/C1a. This is only
++		// cleanup of the exact whole-written claim, never a new admission.
++		lease, exists := main.activityServiceLeases[s.id]
++		selectionMatches = exists && lease.Session == s && lease.Generation == receipt.generation &&
++			lease.Role == receipt.core.Role && lease.Token == receipt.token
++	}
++	current := !main.closed.Load() && activity.Generation == receipt.generation && selectionMatches
+ 	if descriptiveSnapshot {
+ 		lease, exists := main.activityServiceLeases[s.id]
+ 		current = current && exists && lease.Session == s && lease.Role == SelectedAccountCurrentWorldStream &&
+--- a/v2/internal/bap/character_change.go
++++ b/v2/internal/bap/character_change.go
+@@ -79,10 +79,16 @@
+ 	if err := s.enqueueBatch(ctx, batch); err != nil {
+ 		return err
+ 	}
++	s.resourcePublishMu.Lock()
+ 	s.mu.Lock()
+ 	s.publicResources = nil
+ 	s.generatedTokenCounts = make(map[uint16]int)
+-	s.resourceActivity = activityResourceState{}
++	// Keep this lease generation until its activity finishes C0e/C1a. A new
++	// selection advances it, so an old socket cannot become current again.
++	s.resourceActivity = activityResourceState{
++		Generation: s.resourceActivity.Generation, CharacterDeselected: true,
++		Activity: bapwire.ActivitySelection{ActivityIndex: -1, Unknown02: -1},
++	}
+ 	s.createFlowActive, s.pendingCreateRoster = false, false
+ 	s.createdCharacterID = ""
+ 	s.ackGateResourcePending, s.ackGateResourcesSent, s.ackGateSeen = false, false, 0
+@@ -90,6 +96,7 @@
+ 	s.pendingDirectorStatus20, s.pendingDirector0068 = false, false
+ 	s.pendingDirectorStatus20Context, s.pendingDirector0068Context = 0, 0
+ 	s.mu.Unlock()
++	s.resourcePublishMu.Unlock()
+ 	if s.server.Registry != nil {
+ 		s.server.Registry.noteCharacterSelected(time.Now(), s.registryAccountID())
+ 	}
+--- a/v2/internal/bap/activity_resource_state.go
++++ b/v2/internal/bap/activity_resource_state.go
+@@ -46,6 +46,7 @@
+ 	RequestedActivity        *ActivityDescriptor
+ 	Selection                DirectorSelection
+ 	Generation               uint64
++	CharacterDeselected      bool // Change-character tombstone; permits only receipted departure cleanup.
+ 	Activity                 bapwire.ActivitySelection
+ 	Prepared                 bool
+ 	AdmissionToken           uint64
+@@ -78,6 +79,7 @@
+ 		return false, nil
+ 	}
+ 	s.Selection, s.Activity = selection, activity
++	s.CharacterDeselected = false
+ 	s.RequestedActivity = nil
+ 	s.Generation++
+ 	s.Prepared = false
+--- a/v2/internal/bap/character_change_test.go
++++ b/v2/internal/bap/character_change_test.go
+@@ -31,11 +31,22 @@
+ 	s := &Session{id: "change-test", role: "main", server: &Server{Store: store}, outbound: make(chan outboundBatch, 1)}
+ 	s.pendingDirectorStatus20, s.pendingDirector0068 = true, true
+ 	s.pendingDirectorStatus20Context, s.pendingDirector0068Context = 40, 41
++	if _, err := s.resourceActivity.selectActivity(towerActivity); err != nil {
++		t.Fatal(err)
++	}
++	generation := s.resourceActivity.Generation
+ 	if err := s.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: 46, Payload: []byte{1, 0xf9, 0}}); err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	if s.pendingDirectorStatus20 || s.pendingDirector0068 || s.pendingDirectorStatus20Context != 0 || s.pendingDirector0068Context != 0 {
+ 		t.Fatal("previous character left a pending Director reply")
++	}
++	if s.resourceActivity.Generation != generation || !s.resourceActivity.CharacterDeselected ||
++		s.resourceActivity.Selection != (DirectorSelection{}) || s.resourceActivity.Prepared || s.resourceActivity.AdmissionToken != 0 {
++		t.Fatal("character deselection reset its lease generation or retained admission")
++	}
++	if activity, _ := s.currentResourceActivity(); activity.ActivityIndex != -1 || activity.Unknown02 != -1 {
++		t.Fatal("deselected character retained an activity projection")
+ 	}
+ 	batch := <-s.outbound
+ 	if len(batch.messages) != 4 {
+@@ -81,4 +92,8 @@
+ 	if err := s.selectCharacterByRuntimeKey(ctx, 0x200000000000dead); err == nil {
+ 		t.Fatal("stale selector silently selected a different character")
+ 	}
++	if _, err := s.resourceActivity.selectActivity(towerActivity); err != nil ||
++		s.resourceActivity.Generation != generation+1 || s.resourceActivity.CharacterDeselected {
++		t.Fatal("new Director selection reused its departed generation", err)
++	}
+ }
+--- a/v2/internal/bap/server.go
++++ b/v2/internal/bap/server.go
+@@ -2173,6 +2173,18 @@
+ 				return err
+ 			}
+ 			if s.role == "main" {
++				// A successful C01f8 ends the old character's cleanup window,
++				// including when the client selects that same character again.
++				s.resourcePublishMu.Lock()
++				s.mu.Lock()
++				if s.resourceActivity.CharacterDeselected {
++					s.resourceActivity = activityResourceState{
++						Generation: s.resourceActivity.Generation + 1,
++						Activity:   bapwire.ActivitySelection{ActivityIndex: -1, Unknown02: -1},
++					}
++				}
++				s.mu.Unlock()
++				s.resourcePublishMu.Unlock()
+ 				// Reconnect evaluates persisted conditions and repairs complete steps.
+ 				// The following login snapshot remains a read-only projection.
+ 				s.questSyncMu.Lock()
+--- /dev/null
++++ b/v2/internal/bap/tower_change_character_departure_test.go
+@@ -0,0 +1,156 @@
++package bap
++
++import (
++	"encoding/binary"
++	"errors"
++	"io"
++	"path/filepath"
++	"testing"
++
++	"github.com/kallsyms/ad-astra/v2/internal/db"
++)
++
++// Reproduce the production room branch as well as the ordinary main C01f9
++// invalidations. The captured bodies then provide C20 -> written S17 -> C0e
++// -> C1a, in the same order as the Change Character failure.
++func sharedTowerCharacterDeparture(t *testing.T) (*Session, *Session, *towerInstance, map[int]SelectedAccountRequest) {
++	t.Helper()
++	s, requests := towerClaimDepartureContext(t)
++	s.selectedCoreOwned = true
++	main := s.associatedMain()
++	store, err := db.Open(t.Context(), filepath.Join(t.TempDir(), "state.sqlite"), "tower-solo-gold")
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { _ = store.Close() })
++	s.server.Store, s.server.SharedTower = store, true
++	main.outbound = make(chan outboundBatch, 8)
++	main.conn = &storyPartialWriteConn{}
++	main.cryptoReady, main.crypto = true, newSessionCryptoFromPlaintext(sessionPlaintext())
++	room := &towerInstance{host: main, world: s, members: map[*Session]bool{main: true}, streams: map[*Session]int{s: 0}}
++	main.sharedTower, main.sharedTowerMain = room, main
++	s.sharedTower, s.sharedTowerMain = room, main
++	s.server.Registry.towers = []*towerInstance{room}
++	if err := main.handleGenerated(t.Context(), Plaintext{ID: MsgGeneratedRequest, Context: 600, Payload: []byte{1, 0xf9, 0}}); err != nil {
++		t.Fatal(err)
++	}
++	if err := main.writeMessages((<-main.outbound).messages); err != nil {
++		t.Fatal(err)
++	}
++	if main.resourceActivity.Selection != (DirectorSelection{}) || !main.resourceActivity.CharacterDeselected ||
++		main.resourceActivity.Generation != s.resourceJoinGeneration {
++		t.Fatal("actual change-character handler did not retain the departing generation")
++	}
++	publishCapturedTowerClaim(t, s, requests[1858], requests[1861], false)
++	return s, main, room, requests
++}
++
++func TestSharedTowerChangeCharacterDrainsThenConsumesOwnedPurge(t *testing.T) {
++	s, main, room, requests := sharedTowerCharacterDeparture(t)
++	core := s.selectedCore
++	if count, err := clearedDepartureOuterRequest(t, s, requests[1865]); err != nil || count == 0 {
++		t.Fatal("Tower C0e bypassed its pending publication drain", count, err)
++	}
++	receipt := s.selectedDeparture
++	if !room.retired || !s.sharedTowerDeparted || main.sharedTower != nil || main.closed.Load() ||
++		s.selectedCore != nil || s.resourceJoin != nil || receipt == nil || receipt.owner != main ||
++		receipt.core != core || receipt.entityClaims == nil {
++		t.Fatal("drained Tower leave lost its owner/claim receipt or investment connection")
++	}
++	if count, err := clearedDepartureOuterRequest(t, s, requests[1867]); err != nil || count != 0 {
++		t.Fatal("owned post-deselection purge failed or emitted new authority", count, err)
++	}
++	if s.selectedDeparture != receipt || s.selectedCore != nil || s.resourceJoin != nil {
++		t.Fatal("terminal purge revived an activity admission")
++	}
++}
++
++func TestSharedTowerCharacterDepartureRejectsUnmatchedOrStalePurge(t *testing.T) {
++	for _, trial := range []struct {
++		name   string
++		change func(*Session, *Session, *SelectedAccountRequest)
++	}{
++		{"foreign-claim", func(_, _ *Session, req *SelectedAccountRequest) { req.Body[100] = 1 }},
++		{"wrong-service-lease", func(s, main *Session, _ *SelectedAccountRequest) {
++			lease := main.activityServiceLeases[s.id]
++			lease.Token[0] ^= 1
++			main.activityServiceLeases[s.id] = lease
++		}},
++		{"ordinary-deselection", func(_, main *Session, _ *SelectedAccountRequest) { main.resourceActivity.CharacterDeselected = false }},
++		{"new-Director-selection", func(_, main *Session, _ *SelectedAccountRequest) {
++			if _, err := main.resourceActivity.selectActivity(towerActivity); err != nil {
++				panic(err)
++			}
++		}},
++		{"new-admission", func(s, _ *Session, _ *SelectedAccountRequest) {
++			s.selectedCore = &selectedAccountCore{Published: true}
++		}},
++	} {
++		t.Run(trial.name, func(t *testing.T) {
++			s, main, _, requests := sharedTowerCharacterDeparture(t)
++			if _, err := clearedDepartureOuterRequest(t, s, requests[1865]); err != nil {
++				t.Fatal(err)
++			}
++			req := requests[1867]
++			trial.change(s, main, &req)
++			core := s.selectedCore
++			if count, err := clearedDepartureOuterRequest(t, s, req); err == nil || count != 0 {
++				t.Fatal("unmatched or stale purge was accepted or emitted authority", count, err)
++			}
++			if s.selectedCore != core {
++				t.Fatal("rejected old purge changed the replacement admission")
++			}
++		})
++	}
++}
++
++func TestSharedTowerCharacterDepartureEndsAtActualCharacterSelection(t *testing.T) {
++	s, main, _, requests := sharedTowerCharacterDeparture(t)
++	if _, err := clearedDepartureOuterRequest(t, s, requests[1865]); err != nil {
++		t.Fatal(err)
++	}
++	_, character, err := main.server.Store.SelectedAccount(t.Context())
++	if err != nil {
++		t.Fatal(err)
++	}
++	// Reselecting even the same character is a new C01f8 lifetime.
++	payload := make([]byte, 11)
++	binary.BigEndian.PutUint16(payload, GeneratedTokenSelectCharacter)
++	binary.BigEndian.PutUint64(payload[2:], mustHexKey(t, character.RuntimeKeyHex))
++	generation := main.resourceActivity.Generation
++	if err := main.handleGenerated(t.Context(), Plaintext{ID: MsgGeneratedRequest, Context: 601, Payload: payload}); err != nil {
++		t.Fatal(err)
++	}
++	for len(main.outbound) != 0 {
++		if err := main.writeMessages((<-main.outbound).messages); err != nil {
++			t.Fatal(err)
++		}
++	}
++	if main.resourceActivity.CharacterDeselected || main.resourceActivity.Generation != generation+1 {
++		t.Fatal("actual C01f8 retained the previous character's cleanup window")
++	}
++	if activity, _ := main.currentResourceActivity(); activity.ActivityIndex != -1 || activity.Unknown02 != -1 {
++		t.Fatal("fresh C01f8 projected the previous activity")
++	}
++	if count, err := clearedDepartureOuterRequest(t, s, requests[1867]); err == nil || count != 0 {
++		t.Fatal("old purge survived actual character selection", count, err)
++	}
++}
++
++func TestSharedTowerFailedLeaveRetainsRoomWithoutCompletedReceipt(t *testing.T) {
++	s, _, room, requests := sharedTowerCharacterDeparture(t)
++	core := s.selectedCore
++	done := make(chan error, 1)
++	go func() { done <- s.handleSelectedAccount(t.Context(), Plaintext{Payload: requests[1865].Marshal()}) }()
++	batch := nextStoryBatch(t, t.Context(), s)
++	s.conn.(*storyPartialWriteConn).fail = true
++	if err := finishStoryBatch(s, batch); !errors.Is(err, io.ErrClosedPipe) {
++		t.Fatal(err)
++	}
++	if err := awaitLeaveResult(t, t.Context(), done); !errors.Is(err, io.ErrClosedPipe) {
++		t.Fatal(err)
++	}
++	if room.retired || s.sharedTowerDeparted || s.selectedCore != core || s.selectedDeparture != nil {
++		t.Fatal("partial leave write retired the room or authorized terminal cleanup")
++	}
++}

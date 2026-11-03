@@ -1,0 +1,25 @@
+{
+  "id": "P27-canonical-focused184",
+  "argv": [
+    "go",
+    "test",
+    "-json",
+    "-timeout",
+    "5m",
+    "./v2/internal/app",
+    "./v2/internal/http",
+    "./v2/internal/db",
+    "./v2/internal/bap",
+    "./internal/signon",
+    "-run",
+    "TestNormalizeLocalAccountBindings|TestLocalSignOn|TestSignOn|TestIssueLocalLogin"
+  ],
+  "cwd": "/tmp/d1-presentation-resource-details032/production073",
+  "environment": {
+    "GOMAXPROCS": "2",
+    "GOFLAGS": "-p=2 -overlay=/tmp/d1-presentation-resource-details032/canonical184/overlay184.json"
+  },
+  "started": 1793532183.0590606,
+  "ended": 1793532200.2269936,
+  "exit_code": 0
+}

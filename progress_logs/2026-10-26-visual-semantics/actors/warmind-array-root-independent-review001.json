@@ -1,0 +1,90 @@
+{
+  "reviewer": "root",
+  "root_review": 188,
+  "status": "verified-observational",
+  "canonical_case_ids": [
+    "actors::go.bap.ObjectSenseState.HasLiveEntity"
+  ],
+  "source_ids": [
+    "sym_bacbcb858268e00d1eac55a1"
+  ],
+  "acceptance_scope": "In the retained Warmind Array destruction run, generation1 HasLiveEntity feedback changes true/true/false; retained images show a glowing core before and smoke/empty core housing afterward while the yellow casing persists. This is client feedback associated with the destruction history, not a writable visibility setter.",
+  "originals": {
+    "bundle": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/historical-warmind-array001/",
+    "manifest_sha256": "c02607cc279a502327b86eaeed141e5f2c9a653e69ac9504b93b15e7c6db9f44",
+    "root_independently_hash_verified_artifacts": 16,
+    "full_trace_bytes": 9824434,
+    "trace_sha256": "5c85b79dd7ece163c1ce5ff7b89e644de7bf761d6cfd455c3598992cdf453d19"
+  },
+  "independent_native_decode": {
+    "C06_frames": [
+      14349,
+      22243,
+      23097
+    ],
+    "complete_batch_record_counts": [
+      39,
+      2,
+      3
+    ],
+    "schema": "80800387",
+    "key": "85639451:4:48",
+    "generation": [
+      1,
+      1,
+      1
+    ],
+    "HasLiveEntity": [
+      true,
+      true,
+      false
+    ],
+    "S05_frames": [
+      14331,
+      22239,
+      22240,
+      23098
+    ],
+    "authority_schema": "808007d9",
+    "authority_bits": 485,
+    "Enabled": [
+      true,
+      true,
+      true,
+      false
+    ],
+    "all_records_consumed_and_zero_padding": true,
+    "ordering": "False C06 frame23097 precedes false S05 frame23098 by0.0029120445s; it is not merely an echo following that withdrawal."
+  },
+  "visual_review": {
+    "images": [
+      "captures/rpcs3/analysis/20261010-story-warmind-current40/tap-corrected-core-aim.jpg",
+      "captures/rpcs3/analysis/20261010-story-warmind-current40/tap-destroyed.jpg"
+    ],
+    "observations": "Exact retained JPEGs show exposed glowing blue core, then smoke/empty housing with yellow casing still present. After-image also shows Mission End countdown and Ghost dialogue; those companion effects are not assigned to HasLiveEntity.",
+    "provenance": "Exact old owner-ledger artifacts; no new conversion/crop and no underlying preconversion PNG claim. Native packet brackets are not synchronized per image."
+  },
+  "historical_identity": {
+    "activity": 167,
+    "activity_hash": "b9fccac1",
+    "activity_type": "648999f4",
+    "instance": "warmind-e17c552d8ce0c4878ff8890ea0b37cbb",
+    "runtime_character": "2000000011f35ec8",
+    "server_binary_sha256": "d51272e3e7b157dd8f713347f2e28b18872a8bb2b1a2bc13ca06a229da4692a5",
+    "source_manifest_sha256": "4742116548d5ee63e93e395265d0fe69b24b8c63495900276b88a39c6c213f3a",
+    "seed": "none",
+    "ppu_spu": "LLVM",
+    "current": 72,
+    "scene_hash": "bec55037"
+  },
+  "assists": "Original accepted run used disclosed player health/super, guarded travel and aiming assistance. No new runtime or writes in this review; original account does not claim enemy-health/completion-sensor writes.",
+  "not_claimed": [
+    "Three complete original Array milestone batches are reparsed; no exhaustive field-behavior or every-frame observation is claimed.",
+    "The positive reports precede the image/rifle interval; they are sparse feedback, not exact per-image native sampling.",
+    "False can also occur for a missing, removed or withdrawn entity; this historical context does not establish a universal death predicate.",
+    "The core collapses and smokes while the casing persists; HasLiveEntity is not a literal whole-model visibility Boolean.",
+    "Old player health/super, guarded travel and aiming assistance remain disclosed. No enemy-health or completion-sensor writes occurred according to the original accepted run; no new assistance/runtime is used.",
+    "No independent feedback-to-display causality or same-pose controlled reversal.",
+    "No general death predicate: missing/removed/withdrawn resources can have false feedback in other contexts."
+  ]
+}

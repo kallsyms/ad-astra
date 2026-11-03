@@ -1,0 +1,236 @@
+{
+  "id": "identity-physical-pickup-completion-source310",
+  "status": "source-only proposal for root review; no owner changes or result grade",
+  "scope": "One finite step beyond301a: exact common pool callback registration, result compare/use, optional forwarding and cleanup for the pool used by ordinary0259. Not another sender-only chain, no runtime or invented denial UI.",
+  "exact_case": {
+    "case_id": "actors::native.loot_pickup.completion_result",
+    "owner_pointer": "actors/loot-pickup-source-case-definitions.json#/cases/3",
+    "source_ids": [
+      "sym_5c57f7fb3b784474847c5514",
+      "sym_ba95248c17aeb0ecb7f4c5b4"
+    ],
+    "current_status": "not-run",
+    "current_case_sha256": "73950801e613d9e9cc7c2a24a279c7610a87e42bb41f8d7ec2e332ff7945e11e"
+  },
+  "recommendation": {
+    "requested_classification": "source-binding",
+    "requested_role": "supporting-protocol-completion-outcome",
+    "claim": "0259 carries a generic application-result code in its typed completion. The ordinary physical pickup caller registers the shared transient request-ticket completion handler with no follow-on entity callback. Success0 is captured; server rejection1 remains reconstructed non-success policy, not a named retail error/visible-retry control.",
+    "preserve": "Keep not-run/N and all original history/source IDs/denominator; no O/C or source-census promotion. Root may record only this exact manual-case source/current-obligation role. No independent visible error/retry obligation is supported by this ordinary caller.",
+    "not_global_unused": "Other generated methods can provide a real callback or use method-selected tracking. No global-unused/result-ignored claim, all-error enum meaning, or generic no-UI conclusion is proposed."
+  },
+  "new_source_facts": [
+    "002a7618 allocates0x184 bytes and installs sixteen24-byte callback slots in global0189996c. Each slot virtual pointer at slot+4 is013e7858; its only methodOPD01852e60 points002a7470 with canonicalTOC01891798.",
+    "002a76c8 chooses the modulo16 slot, registers this=slot+4 into callback registry018dca10 throughc352b8, sets its state pending1 and returns the generation-aware registered callback reference. The0259 sender passes that reference to its existing transport call; no type-name assumption is needed to locate the slot callback.",
+    "002a7470 reads the signed byte at(*(argument+4)+0). Code0 or7 sets transient callback-this+14 to3; every other code including1 sets2. It can forward the response wrapper through a separately provided entity callback and update optional method-selected tracking from response+4. At exit it unregisters the callback handle, resets state0 and clears its tracker byte. States2/3 are not a retained public result or invented error enum.",
+    "Exact472518 first calls bee098(-1), which returns(-1,-1). Those two words reach2a76c8 as its optional entity callback reference and are stored in the slot. In2a7470 bee188 sees the absent second word and returns-1, bypassing the entity virtual callback. This is specific to this ordinary physical sender.",
+    "CBB960..974 invokes472518 then sets component+1c6=1 immediately. No result branch in the registered common callback clears that physical latch. Physical slot removal and original quest credit are independently published; do not assign those effects to completion0 by chronology alone."
+  ],
+  "native_type_context": {
+    "actual_response_schema": "808017ab at011b194c embeds common80801796 at object0 plus full nonce808018ff at object8.",
+    "common_schema": "80801796 at011ddfb0 has application-result byte at object0 and32-bit sequence/version atobject4. The callback result+version access shape matches this common header.",
+    "retained_hardware": "Existing completion contract retains nine actual0259 responses with result0/full zero nonce; all existing result1 absence and related-build naming limits remain. No additional capture census performed."
+  },
+  "precise_remaining_boundary": [
+    "No actual entry-PC/register sample is claimed. This identifies the exact registered callback and the0259 optional-callback binding; it does not recover the full native WS601\u2192808017ab descriptor registration or independently execute the generic incoming0x0b transport/context dispatcher.",
+    "No direct native visible error/retry recipient is established for1. A standalone forced-denial trial is not justified merely to decorate transient ticket bookkeeping. If a separate installed method/caller supplies a real callback, it needs its own recipient/source join.",
+    "Optional method-selected tracking from response+4 may have wider publication/readiness consequences; this proposal does not prove that branch active for this exact0259 request, or label it as a physical/UI error recipient."
+  ],
+  "source_counterfactuals": {
+    "result0": "transientstate3 then normal cleanup",
+    "result1": "transientstate2 then normal cleanup",
+    "result7": "also transientstate3; no retail name assigned",
+    "non_atomic_or_runtime": "No runtime behavior test or live response mutation occurred; these are exact instruction branches."
+  },
+  "bounded_execution": {
+    "project": "destiny/EBOOT.1.24.elf",
+    "mode": "readOnly,noanalysis,maxCPU2; changes discarded; lease released",
+    "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "queries": "Exact refs to0189996c/011b194c/808017ab, then bounded decompile of the exact registered callback and pool constructor. Canonical instruction-derived split-address constructor access was independently checked because existing Ghidra xrefs are incomplete.",
+    "xref_limit": "Absence of Ghidra xrefs to descriptor/handle is not evidence it is unused. Executable-section immediate17ab search found no actual code occurrence; no broad shader/native census or failure enum sweep followed."
+  },
+  "native_spans": [
+    {
+      "label": "common_completion_callback",
+      "start": "002a7470",
+      "end_exclusive": "002a7618",
+      "file_offset": 2716784,
+      "bytes": 424,
+      "sha256": "f9658dfc888490ab4a6ee2105c9639393b23a2a1e4842a9b15996cb50a69e21f",
+      "raw_hex": "7c0802a648af159df821ff51f80100c0609d0000607f000060be000038c00003837d0004887b00007c6307742c8300072f03ffff2c0300004181000c409900204800000c418600104800001490df00144800001490df00144800000c38600002907f0014887f00043b80ffff7c630774306300012c0300004182006c4bf2784d80a30000a09d00007c84073480a5025080a500007ca903a64e9e04213c80018f806300108084b6ec808400004be52e8d639a00002c0300004182000c835b00047f5a07b43c6001ab306363a04bd6b3d1889f00047c84077448001939634400004800150930610070309f000c48946c2d80610070306300012c0300004182007c3c600189809f00107c856e70548404fe54a674be80636d5060c603ff7cc528388063000054a530327c6328147863002080a300307ca429d680c30010806300347ca6281478a6002063a4000080c600087cc318387c63281063c50000786300208063000080c3000080c6000080c600007cc903a64e9e0421809f00082c04ffff418200143c60018e8063ca1048bca25d939f000838600000907f00149b9f0004382100b048af144c",
+      "mapping": "Unique canonical ELF64 BE PT_LOAD file-backed extent"
+    },
+    {
+      "label": "exact_shared_pool_construction",
+      "start": "002a7618",
+      "end_exclusive": "002a76c8",
+      "file_offset": 2717208,
+      "bytes": 176,
+      "sha256": "5eaf332f9d327290cc4f6155b6eb62fe338e7360a13eb8c28a3cf2daf714ac95",
+      "raw_hex": "7c0802a648af1409f821ff81f801009038600184388000184be2d78d3cc0018a607f00003880000038a0018493e6996c486ffe253c60013e38800000306378582c1f00004182006438c0001063e500007cc903a69065000430a500184200fff82c1f0000418200446086000038a0ffffb09f000030ff00042c07000041820008907f000490bf000c30c60001909f001898bf000890bf00102c06001090bf001433ff00184180ffd03821008048af13c4",
+      "mapping": "Unique canonical ELF64 BE PT_LOAD file-backed extent"
+    },
+    {
+      "label": "pool_slot_callback_registration_and_return",
+      "start": "002a76c8",
+      "end_exclusive": "002a77c0",
+      "file_offset": 2717384,
+      "bytes": 248,
+      "sha256": "99cade9c4a84a37f6788797d03ac6651b1a1f5d27bfe283a713cf54f95c4cda3",
+      "raw_hex": "7c0802a648af1345f821ff51f80100c0607d0000a064000060be000078db00227c63073460dc000078651f24306300017ce528147c6826707d0801947ca53814790726e47fe428147c671810335f00047bff00207b5a0020b0640000809f000c2c04ffff418200183c60018e8063ca1048bca1213860ffff907f000c3c80018e30610070634500008084ca104898db658061007038800001937f00103ca001ab907f000c939f00143361007c306563a0909f00184bd6b191606400007fc5073463630000480016718881007c80bf000c30610074989f000860a40000489468f58061007480810078907d0000909d0004382100b048af12a4",
+      "mapping": "Unique canonical ELF64 BE PT_LOAD file-backed extent"
+    },
+    {
+      "label": "slot_single_virtual_entry",
+      "start": "013e7858",
+      "end_exclusive": "013e785c",
+      "file_offset": 20805720,
+      "bytes": 4,
+      "sha256": "ad6ba78252173cf66223c32021ba76a82605552656c1aaa8cf5e4d72cb4a6f14",
+      "raw_hex": "01852e60",
+      "mapping": "Unique canonical ELF64 BE PT_LOAD file-backed extent"
+    },
+    {
+      "label": "slot_virtual_OPD",
+      "start": "01852e60",
+      "end_exclusive": "01852e68",
+      "file_offset": 25439840,
+      "bytes": 8,
+      "sha256": "a197829cdf91f0bf6445f671611b07f72723c1a95318158db353a35d190d7796",
+      "raw_hex": "002a747001891798",
+      "mapping": "Unique canonical ELF64 BE PT_LOAD file-backed extent"
+    },
+    {
+      "label": "callback_registration_installs_this",
+      "start": "00c352b8",
+      "end_exclusive": "00c35314",
+      "file_offset": 12735160,
+      "bytes": 92,
+      "sha256": "8777f6213de7b3978f6d54646514093f0476dcfbeb7de8220af1497da120374b",
+      "raw_hex": "7c0802a648163761f821ff71f80100a0607d0000609e000060bf0000306100704b4d370580c10070306600012c0300004182002054c304fe809e000c7c6321d6809e00087c6418147863002093e3000090dd0000382100904816375c",
+      "mapping": "Unique canonical ELF64 BE PT_LOAD file-backed extent"
+    },
+    {
+      "label": "physical_method_default_absent_callback",
+      "start": "00472530",
+      "end_exclusive": "0047254c",
+      "file_offset": 4597040,
+      "bytes": 28,
+      "sha256": "36e4ff8b46674218c8bbe9111a28dc9353a62bc645b9743a8482d40c7de4f90f",
+      "raw_hex": "3c80ffff306100f06084ffff788400204877bb59836100f0838100f4",
+      "mapping": "Unique canonical ELF64 BE PT_LOAD file-backed extent"
+    },
+    {
+      "label": "physical_request_pool_call",
+      "start": "004725f4",
+      "end_exclusive": "00472654",
+      "file_offset": 4597236,
+      "bytes": 96,
+      "sha256": "01f9c7e3b8e9840f083fc0ea77a58b0dfa7f7bb10af8d4e8fa865c0f6d08f196",
+      "raw_hex": "3c80018a9361004830c1008093e1007c93e10078306100f87fa507348084996c90c100749381004cb3a10070e8c100484be350a5806100f830c1007090610058808100fc3860000063c500009081005c38800000e901005838e000104800411d",
+      "mapping": "Unique canonical ELF64 BE PT_LOAD file-backed extent"
+    },
+    {
+      "label": "absent_weakref_constructor",
+      "start": "00bee098",
+      "end_exclusive": "00bee110",
+      "file_offset": 12443800,
+      "bytes": 120,
+      "sha256": "52b88680289d1d257730e9da64e2ec418781f6c06a185ee81b38206d624f9c90",
+      "raw_hex": "38c0ffff2c04ffff60c50000418200603ca001897c87fe7054869b7e54e704be80a56d4c60e703ff7cc6383880e500107cc639d680a500007ca53014548604fe78a5002080a5001880e5001c7cc731d680e5001880a500087ce73014608600007c8538147884002080a4000090a3000090c300044e800020",
+      "mapping": "Unique canonical ELF64 BE PT_LOAD file-backed extent"
+    },
+    {
+      "label": "absent_weakref_test",
+      "start": "00bee188",
+      "end_exclusive": "00bee1a8",
+      "file_offset": 12444040,
+      "bytes": 32,
+      "sha256": "3394f68da23f49dbbf3523daa0b182b176285071dd2523a142bd77f4be7a224e",
+      "raw_hex": "7c0802a6481aa899f821ffc1f8010050810400043980ffff2c08ffff418200b4",
+      "mapping": "Unique canonical ELF64 BE PT_LOAD file-backed extent"
+    },
+    {
+      "label": "absent_weakref_return",
+      "start": "00bee24c",
+      "end_exclusive": "00bee264",
+      "file_offset": 12444236,
+      "bytes": 24,
+      "sha256": "269804aa5e4c79dfd880ea41182ba9386fcfa4d504f58a4b528face999570590",
+      "raw_hex": "2c04000040820008610c00009183000038210040481aa828",
+      "mapping": "Unique canonical ELF64 BE PT_LOAD file-backed extent"
+    },
+    {
+      "label": "physical_pre_response_repeat_latch",
+      "start": "00cbb960",
+      "end_exclusive": "00cbb978",
+      "file_offset": 13285728,
+      "bytes": 24,
+      "sha256": "58a212dc52ef885a91b71fdd9cc5933e05eb02cdb691a7c734e47bcdcb7cfc73",
+      "raw_hex": "889f01d8638300007c8407744b7b6bad38600001987f01c6",
+      "mapping": "Unique canonical ELF64 BE PT_LOAD file-backed extent"
+    }
+  ],
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/physical-pickup-completion-source310/refs.log.gz",
+      "bytes": 1210,
+      "sha256": "400f568fbe71656bdde49d2498dd5b5f72f09c4a4370646ac31287d42beea0af"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/physical-pickup-completion-source310/callback.log.gz",
+      "bytes": 2217,
+      "sha256": "6e21f604291e5658564c2519265f7523ac03b6ef5b9dc028371ee4f47a868147"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/loot-pickup-source-case-definitions.json",
+      "bytes": 22450,
+      "sha256": "51b28a2b90909d3e9d11735599a8a571f895758a75f5ed0454a08d863a75849e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/physical-pickup-minimum-plan301a.json",
+      "bytes": 17358,
+      "sha256": "a31b7ff8a6aafe01b2650bcd2e2917a4cda496f7d97ab73a108b3e22c15a5d7c"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/fixed-kind-observation-reuse302.json",
+      "bytes": 11387,
+      "sha256": "b191b1994d41640b6fbced42ff311249bbea4da984a0aa1debfdb2dab055f4c3"
+    },
+    {
+      "path": "captures/ps3/analysis/20261014-scattered-pack-loot-producer/followup/0259-completion-contract.json",
+      "bytes": 21240,
+      "sha256": "74cc1103408b13fa7c082ae60a4df7073404e9599a19c1ca84d2ec2e2160bfea"
+    },
+    {
+      "path": "captures/ps3/analysis/20261014-scattered-pack-loot-producer/native-contract.json",
+      "bytes": 16215,
+      "sha256": "28421b055c10e97a6dc64730a499ee46e5e5d851bfdd2ad080ec1e4a4147ef4b"
+    },
+    {
+      "path": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+      "bytes": 788,
+      "sha256": "c9f38cd65980787eb9750f7f1c425e5d60ca4d72c548e4084fd482f3fbe2aa39"
+    },
+    {
+      "path": "v2/internal/bap/loot_pickup.go",
+      "bytes": 6738,
+      "sha256": "7485295ba12a004dea053570955f7cd0191923491325581c227ed4a50c0e4674"
+    },
+    {
+      "path": "v2/internal/bap/quest_loot.go",
+      "bytes": 6689,
+      "sha256": "494ddbf6e8da631642124842a622f80e2fd12d6f2e90f7a90e9a764ee3901821"
+    },
+    {
+      "path": "tools/GhidraFindRefsOnly.java",
+      "bytes": 2366,
+      "sha256": "686b3ff5d22e01a17aa8faa8bd794403a8d2accc008ed0de22212925cdc973b4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/physical-pickup-completion-source310/EyeF5BoundedRanges.java.txt",
+      "bytes": 5312,
+      "sha256": "1df3492cf928ba25b6272f3f47e6f169a40d260b9090e982e7c0e74397bc0418"
+    }
+  ]
+}

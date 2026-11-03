@@ -1,0 +1,143 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "case_id": "identity.appearance.Personality",
+  "source_id": "sym_a9e562c7e172ba818fa4bb38",
+  "status": "bounded preview-reader follow-up; legitimate alternate setter and visible consumer unresolved",
+  "scope": "Followed only the already-qualified0046f4bc materializer's three exact direct callers and the concrete0071f46c cache path. No emulator, mutated value, generic offset search, package extraction or visual-status promotion.",
+  "prior_source": {
+    "file": "appearance-material-consumer-followup-002.json",
+    "sha256": "8995f4b1dc14dc634436e19146115196237589bb276d04f9506929874c7de925",
+    "qualified_copy": "0046e7a4 reads appearance+1c word;0046e7b0 writes materialized+4 unchanged. Original public Personality name is retained; copying is not animation/pose semantics."
+  },
+  "provenance": {
+    "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "method": "Read-only exact existing ELF windows with Capstone; no Ghidra mutation or lease held.",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json"
+  },
+  "callers": [
+    {
+      "call": "00794b88",
+      "output": "stack+78; Personality therefore stack+7c",
+      "known_reader": "00794c00/04 passes that configuration to0071f46c. First identity bytes separately pass to0071f810/7d0/770. The retained remainder through00794ed8 builds separate draw parameters and calls0092a3c4; no direct stack+7c read was recovered.",
+      "limit": "A scoped preview path, not all uses of the word."
+    },
+    {
+      "call": "008363e4",
+      "output": "object row+98+30=+c8; Personality therefore row+cc",
+      "reader_limit": "The bounded continuation retains configuration for a preview row and uses its identity bytes. No direct non-stack+cc word read is recovered in008363b4..00837568, but pointers/delegated later update/render paths remain unqualified."
+    },
+    {
+      "call": "00837718",
+      "output": "object row+98+30=+c8; Personality therefore row+cc",
+      "reader_limit": "Same concrete output offset in the second path.008376e4..0083854c does not establish a Personality word reader; this is not evidence of global unusedness."
+    }
+  ],
+  "palette_cache_path": {
+    "entry": "0071f46c..0071f770",
+    "evidence": "Input configuration retainedr30; output cache retainedr31. It forwards actual part/palette groups atinput+14/+34/+6c/+8c/+c4/+e4/+11c/+13c and equipment groups selected by installed slot config to0071efe8.",
+    "personality_limit": "This exact body neither directly loads configuration+4 nor passes a pointer covering that word to the part/palette helper. Existing HairColor/material-cache source work therefore does not supply a Personality oracle."
+  },
+  "setter_domain": {
+    "known_native_requests": "Retained creator endpoint requests use default0. No legitimate alternate value or named native selector has been bound.",
+    "external_name": "The public appearance field remains Personality; no proposed pose/animation/behavior rename.",
+    "not_inferred": "The six-row FeatureIndex domain proof does not define Personality's domain or imply that its separate empty/unresolved catalog fields are Personality options."
+  },
+  "evidence": {
+    "raw_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-personality-reader-001",
+    "artifacts": [
+      {
+        "file": "creator-preview-caller-001.json",
+        "bytes": 12536,
+        "sha256": "4079fd5c7a41e52cdbf3d1f0a6d2ce7c2b58e9be296d0f598c92157ec7cf426d",
+        "windows": [
+          {
+            "start": "0x794b80",
+            "stop": "0x7950c0",
+            "sha256": "e9108b9f339e206deb834ddb7f99e8688c4aa5a9eda7e913cc440de92ef4b1e8"
+          }
+        ]
+      },
+      {
+        "file": "other-preview-callers-002.json",
+        "bytes": 14192,
+        "sha256": "b4ac9a47d4303b122e2eb20dbca486dd395fbf5131bf3ba55da1b65cb937154d",
+        "windows": [
+          {
+            "start": "0x836940",
+            "stop": "0x836bb0",
+            "sha256": "866d88dc938ed14e68817d309dc0a0ce896f29ef9e1739d9be9bef1db161393c"
+          },
+          {
+            "start": "0x837a00",
+            "stop": "0x837bc0",
+            "sha256": "b23040b4d98895828993ffe515d3db88ed40ce848db040fe9d02e91459e23341"
+          }
+        ]
+      },
+      {
+        "file": "other-preview-exact-fields-003.json",
+        "bytes": 106735,
+        "sha256": "a33fa328e33b27c247eaaacffdaa6593ca7d4fb29eb76f288072b8803e8773d4",
+        "windows": [
+          {
+            "start": "0x8363b4",
+            "stop": "0x837568",
+            "sha256": "4a475ac6511f5cb7ed00972fbc1105387310016c730934fd6b74b47c020e6aa1"
+          },
+          {
+            "start": "0x8376e4",
+            "stop": "0x83854c",
+            "sha256": "7eed5aedc7c5f5b637145f6a5bf88a7d981c9a0192c482ac043c3f51be66e5b4"
+          }
+        ]
+      },
+      {
+        "file": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-director-name-001/personality-cache-caller-017.json",
+        "bytes": 9834,
+        "sha256": "f1280a604ad6440777f5d9aa0e45ca29cb6fb1a2943fb8bb9a94c1d959cbe2a8",
+        "windows": [
+          {
+            "start": "0x71f46c",
+            "stop": "0x71f770",
+            "sha256": "e4c7c505549eadd8569731635bde93ca928c0337601f894a33154e7467a74295"
+          }
+        ]
+      },
+      {
+        "file": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-director-name-001/personality-next-caller-source-016.json",
+        "bytes": 15219,
+        "sha256": "991fc45e6c9e6225bf65b33ce42c8892fcc7e3579413ad17380528b33efa7710",
+        "windows": [
+          {
+            "start": "0x794b10",
+            "stop": "0x794c50",
+            "sha256": "c6d3ff67cf4aa3a6e27a77178a2fa7a934e672597afaea6303a1d761fd2a5546"
+          },
+          {
+            "start": "0x8363a0",
+            "stop": "0x836570",
+            "sha256": "fb5e495a7d8b85a5e3c58e98a59ae326ed6d35752519a26ad5da987b6d1366a9"
+          },
+          {
+            "start": "0x8376e0",
+            "stop": "0x837850",
+            "sha256": "87be54ca91c283a6604da05635f9ff1a132326a0e229423ae7e109fd8e4991b1"
+          }
+        ]
+      }
+    ],
+    "direct_call_addresses": [
+      "00794b88",
+      "008363e4",
+      "00837718"
+    ]
+  },
+  "conclusion": {
+    "visible_claim": "unresolved",
+    "runtime_requested": false,
+    "required_next": "A true downstream read of retained materialized+4, or a legitimate native alternate setter/catalog row, plus a qualified sensitive scene. The exact retained row+cc consumers are a bounded next RE target; another roster0→guessed-word test is not justified.",
+    "reuse_limits": "No borrow from accepted FeatureColor2/HairColor0, creator Head Feature, peer names or material-cache channel tests.",
+    "owned_runtime": "Remains stopped; no client/server/controller/DB changes."
+  }
+}

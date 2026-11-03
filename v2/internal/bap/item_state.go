@@ -9,14 +9,18 @@ import (
 // RuntimeItemState is the complete 80801732 value. Metadata's semantics are not
 // yet established; retain it explicitly rather than borrowing another item row.
 type RuntimeItemState struct {
-	Key                uint64                 `json:"key"`
-	Metadata           uint64                 `json:"metadata"`
-	MetadataState      uint8                  `json:"metadataState"`
-	RawKind            uint16                 `json:"rawKind"`
-	Talents            investment.TalentState `json:"talents"`
-	MaterialVariant    byte                   `json:"materialVariant"`
-	ObjectiveSelectors [8]int16               `json:"objectiveSelectors"`
-	Objectives         [8]int32               `json:"objectives"`
+	Key           uint64 `json:"key"`
+	Metadata      uint64 `json:"metadata"`
+	MetadataState uint8  `json:"metadataState"`
+	// RawKind is this child's compact installed kind; selected references carry
+	// a separate copy. The qualified control is native tooltip presentation.
+	RawKind                 uint16                 `json:"rawKind"`
+	Talents                 investment.TalentState `json:"talents"`
+	UpgradeMaterialSetIndex byte                   `json:"materialVariant"` // Selects an installed talent-upgrade material-requirement set.
+	// ValueSelectors copies the installed value-selector/default table into root5.
+	// The received-vector consumer is unknown; these are not objective-definition IDs.
+	ValueSelectors [8]int16 `json:"objectiveSelectors"`
+	Objectives     [8]int32 `json:"objectives"`
 }
 
 func DecodeRuntimeItemState(body []byte) (RuntimeItemState, error) {
@@ -66,10 +70,10 @@ func readRuntimeItemState(r *bubbleReader) (RuntimeItemState, error) {
 	for i := range s.Talents.Rolls {
 		s.Talents.Rolls[i] = byte(r.u(8))
 	}
-	s.MaterialVariant = byte(optional(8))
+	s.UpgradeMaterialSetIndex = byte(optional(8))
 	present()
-	for i := range s.ObjectiveSelectors {
-		s.ObjectiveSelectors[i] = int16(uint16(r.u(16)) ^ 0x8000)
+	for i := range s.ValueSelectors {
+		s.ValueSelectors[i] = int16(uint16(r.u(16)) ^ 0x8000)
 	}
 	present()
 	for i := range s.Objectives {
@@ -116,9 +120,9 @@ func (s RuntimeItemState) write(w *SchemaBitWriter) {
 	for _, v := range s.Talents.Rolls {
 		w.WriteUint(uint64(v), 8)
 	}
-	optional(uint64(s.MaterialVariant), 8)
+	optional(uint64(s.UpgradeMaterialSetIndex), 8)
 	w.WriteBit(true)
-	for _, v := range s.ObjectiveSelectors {
+	for _, v := range s.ValueSelectors {
 		w.WriteUint(uint64(uint16(v)^0x8000), 16)
 	}
 	w.WriteBit(true)

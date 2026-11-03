@@ -62,7 +62,7 @@ func checkpointPlayerRecordsForGroup(layout ActivityAdmissionLayout, characters 
 		}
 	}
 	if resume == nil {
-		common, bits, err := initialMissionScoreboardRecord(key, stats)
+		common, bits, err := initialMissionScoreboardForSensor(StorySensorKey{layout.Registry, 15, layout.Scoreboard}, key, stats)
 		if err != nil {
 			return nil, err
 		}
@@ -228,6 +228,8 @@ func checkpointResumePlayer(ctx context.Context, s *Session, p checkpointPlayerA
 	if err != nil {
 		return initialSensorRecord{}, err
 	}
-	data, bits, err := buildAdmittedPlayerRecord(p.core, *p.ordinal, key, float32(character.Level)+storedLevelFraction(values))
+	fractionalLevel := float32(character.Level) + storedLevelFraction(values)
+	metric := characterEffectiveRank(fractionalLevel, character.Light)
+	data, bits, err := buildAdmittedPlayerRecord(p.core, *p.ordinal, key, metric)
 	return initialSensorRecord{data, bits}, err
 }

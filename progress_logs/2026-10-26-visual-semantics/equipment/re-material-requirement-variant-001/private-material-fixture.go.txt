@@ -1,0 +1,184 @@
+package bap
+
+// Private source-copy fixture. Never install this handler in serving source.
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"sync"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+const visualMaterialDomain = "equipment_material_requirement"
+
+type visualMaterialValue struct {
+	SelectedNode       *int   `json:"selected_node"`
+	SelectedStep       *int   `json:"selected_step"`
+	ExpectedVariant    *int   `json:"expected_last_published_variant"`
+	NextVariant        *int   `json:"next_variant"`
+	ExpectedRuntimeSHA string `json:"expected_last_published_body_sha256"`
+}
+
+type visualMaterialBaseline struct {
+	Session        *Session
+	ItemSHA        string
+	TalentSHA      string
+	State          RuntimeItemState
+	CurrentVariant byte
+	Blocked        bool
+}
+
+var (
+	visualMaterialMu        sync.Mutex
+	visualMaterialBaselines = map[string]visualMaterialBaseline{}
+)
+
+func init() {
+	visualSemanticsMainHandlers[visualMaterialDomain] = visualMaterialRequirement
+}
+
+func visualMaterialInputs(request visualSemanticsProbeRequest) (visualMaterialValue, error) {
+	var value visualMaterialValue
+	if request.Domain != visualMaterialDomain || request.Field != "/MaterialVariant" ||
+		request.BaselineID == "" || len(request.BaselineID) > 128 {
+		return value, fmt.Errorf("exact material-requirement domain, field and baseline required")
+	}
+	if err := visualProbeDecode(request.Value, &value); err != nil {
+		return value, err
+	}
+	if value.SelectedNode == nil || *value.SelectedNode != 3 ||
+		value.SelectedStep == nil || *value.SelectedStep != 0 ||
+		value.ExpectedVariant == nil || *value.ExpectedVariant < 0 || *value.ExpectedVariant > 1 ||
+		value.NextVariant == nil || *value.NextVariant < 0 || *value.NextVariant > 1 {
+		return value, fmt.Errorf("only installed node 3 step 0 and the reviewed 0/1 control are allowed")
+	}
+	digest, err := hex.DecodeString(value.ExpectedRuntimeSHA)
+	if err != nil || len(digest) != 32 {
+		return value, fmt.Errorf("exact last-published runtime body hash required")
+	}
+	return value, nil
+}
+
+func visualMaterialRequirement(ctx context.Context, session *Session, request visualSemanticsProbeRequest) (any, error) {
+	// Each registry has one serial ticker, but separate registries can coexist.
+	// Protect the private baseline and its full publication transition together.
+	visualMaterialMu.Lock()
+	defer visualMaterialMu.Unlock()
+
+	value, err := visualMaterialInputs(request)
+	if err != nil {
+		return nil, err
+	}
+	store, character, item, definition, parameters, err := visualEquipmentItemContext(ctx, session, request)
+	if err != nil {
+		return nil, err
+	}
+	if character.ID != "titan-light8" || character.RuntimeKeyHex != "200000000ef35ec8" ||
+		item.OwnerAccountID != "local-account" || item.RuntimeKeyHex != "60000019d457b339" ||
+		item.RawBAPKind != 0x882d || item.PublicHash != 1265320643 ||
+		item.Bucket != "primary" || item.Container != "backpack" ||
+		definition.TalentGridHash != 267493576 ||
+		parameters.ExpectedItemSHA == "" || parameters.ExpectedTalentSHA == "" {
+		return nil, fmt.Errorf("exact owned carried Unwilling Soul-09 fixture required")
+	}
+	states, err := loadRuntimeItemStates(ctx, store, character.ID, []db.Item{item})
+	if err != nil {
+		return nil, err
+	}
+	state, present := states[0x60000019d457b339]
+	if !present || state.Talents.Grid != 338 || state.Talents.Progression != 232 ||
+		state.MaterialVariant != 0 || state.Talents.Nodes[3] != 0 {
+		return nil, fmt.Errorf("exact unpurchased node and default-zero persisted source required")
+	}
+	if err := visualEquipmentValidateTalents(state.Talents, definition, character); err != nil {
+		return nil, err
+	}
+	itemSHA, talentSHA := visualEquipmentSHA(item), visualEquipmentSHA(state.Talents)
+	if itemSHA != parameters.ExpectedItemSHA || talentSHA != parameters.ExpectedTalentSHA {
+		return nil, fmt.Errorf("owned item or complete saved talents differ from the explicit baseline")
+	}
+	baseline, known := visualMaterialBaselines[request.BaselineID]
+	if !known {
+		if *value.ExpectedVariant != 0 || *value.NextVariant != 0 {
+			return nil, fmt.Errorf("first control must publish the established zero baseline")
+		}
+		baseline = visualMaterialBaseline{Session: session, ItemSHA: itemSHA, TalentSHA: talentSHA, State: state}
+	}
+	if baseline.Blocked || baseline.Session != session || baseline.ItemSHA != itemSHA ||
+		baseline.TalentSHA != talentSHA || baseline.State != state ||
+		int(baseline.CurrentVariant) != *value.ExpectedVariant {
+		return nil, fmt.Errorf("baseline changed, connection changed, or prior publication is uncertain")
+	}
+	current := baseline.State
+	current.MaterialVariant = baseline.CurrentVariant
+	if visualMaterialBodySHA(BuildRuntimeItemState(current)) != value.ExpectedRuntimeSHA {
+		return nil, fmt.Errorf("last successful fixture body differs from the explicit hash")
+	}
+	next := baseline.State
+	next.MaterialVariant = byte(*value.NextVariant)
+	body := BuildRuntimeItemState(next)
+	decoded, err := DecodeRuntimeItemState(body)
+	if err != nil || decoded != next {
+		return nil, fmt.Errorf("complete typed runtime body did not round-trip")
+	}
+	parentKey, _, err := ownedInvestmentKeys(ctx, store, character.ID)
+	if err != nil {
+		return nil, err
+	}
+	list := ResourceList{Parents: []ResourceParent{{
+		Type: ResourceParentInvestment,
+		Key:  parentKey,
+		Children: []ResourceChild{{
+			Token: runtimeItemChildToken,
+			Key:   next.Key,
+			Body:  body,
+		}},
+	}}}
+	result := map[string]any{
+		"item_database_commit":               false,
+		"whole_runtime_item_write_completed": false,
+		"baseline_id":                        request.BaselineID,
+		"runtime_key_hex":                    item.RuntimeKeyHex,
+		"parent_key_hex":                     fmt.Sprintf("%016x", parentKey),
+		"item_sha256":                        itemSHA,
+		"talent_sha256":                      talentSHA,
+		"before_body_sha256":                 value.ExpectedRuntimeSHA,
+		"after_body_sha256":                  visualMaterialBodySHA(body),
+		"before_variant":                     baseline.CurrentVariant,
+		"after_variant":                      next.MaterialVariant,
+		"selected_node":                      3,
+		"selected_step":                      0,
+		"installed_material_variant_count":   4,
+		"installed_requirement_selectors":    []int{286, 287, 288, 289},
+		"limit":                              "The expected variant tracks the last successful fixture publication, not a native cache read. Independent original traffic and visible cost evidence are required. Only publication sequence records may be persisted; no item, talent, balance, material or purchase write is performed.",
+	}
+	messages, err := session.ownedResourceMessages(ctx, list)
+	if err != nil {
+		return result, err
+	}
+	if len(messages) != 1 {
+		return result, fmt.Errorf("expected exactly one owned runtime publication")
+	}
+	result["application_context"] = messages[0].context
+	encoded, err := ParseResourceListPayload(messages[0].payload)
+	if err != nil || len(encoded.Parents) != 1 {
+		return result, fmt.Errorf("could not inspect allocated resource envelope")
+	}
+	result["resource_sequence"] = encoded.Parents[0].Sequence
+	if err := session.enqueueBatchAndWait(ctx, messages); err != nil {
+		baseline.Blocked = true
+		visualMaterialBaselines[request.BaselineID] = baseline
+		return result, fmt.Errorf("publication failed or is uncertain; no automatic retry: %w", err)
+	}
+	baseline.CurrentVariant = next.MaterialVariant
+	visualMaterialBaselines[request.BaselineID] = baseline
+	result["whole_runtime_item_write_completed"] = true
+	return result, nil
+}
+
+func visualMaterialBodySHA(body []byte) string {
+	digest := sha256.Sum256(body)
+	return hex.EncodeToString(digest[:])
+}

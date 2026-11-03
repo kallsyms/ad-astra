@@ -1,0 +1,122 @@
+{
+  "id": "global-unknown60-bounded-native-provenance001",
+  "source_id": "sym_1f2371ad7d63565fab02c7ab",
+  "schema": {
+    "outer_handle": "80800b8f",
+    "outer_root": "0118f5ac",
+    "outer_field": {
+      "index": 9,
+      "type_id": 1,
+      "has_presence": false,
+      "nested_handle": 2155875525,
+      "aux0": 0,
+      "bit_width": 0,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 96,
+      "bit_or_hash": 96,
+      "tag": 0
+    },
+    "tail_handle": "80800cc5",
+    "tail_root": "0116a39c",
+    "required_boolean": {
+      "index": 0,
+      "type_id": 2,
+      "has_presence": false,
+      "nested_handle": 4294967295,
+      "aux0": 0,
+      "bit_width": 0,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 0,
+      "bit_or_hash": 0,
+      "tag": 0
+    }
+  },
+  "original_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "spans": [
+    {
+      "role": "constructor_zero_and_tail_bounds",
+      "start": "001d9f50",
+      "stop_exclusive": "001d9fa4",
+      "bytes": 84,
+      "raw_hex": "3b80000093fd000838a0ffff3b60ffff33dd512f9b9d0064939d0038309d5708939d003c38c050b0939d0040307d50b0f8bd004857de0030937d0050549f00309b9d000c9b9d0010939d00149b9d50a87c06ea2c",
+      "sha256": "2b6a05bac2c0da8e6a330622625014f5307417d6821f56c30f2008a6362e3297",
+      "boot_equal": true,
+      "disassembly": "001d9f50: li r28, 0\n001d9f54: stw r31, 8(r29)\n001d9f58: li r5, -1\n001d9f5c: li r27, -1\n001d9f60: addic r30, r29, 0x512f\n001d9f64: stb r28, 0x64(r29)\n001d9f68: stw r28, 0x38(r29)\n001d9f6c: addic r4, r29, 0x5708\n001d9f70: stw r28, 0x3c(r29)\n001d9f74: li r6, 0x50b0\n001d9f78: stw r28, 0x40(r29)\n001d9f7c: addic r3, r29, 0x50b0\n001d9f80: std r5, 0x48(r29)\n001d9f84: rlwinm r30, r30, 0, 0, 0x18\n001d9f88: stw r27, 0x50(r29)\n001d9f8c: rlwinm r31, r4, 0, 0, 0x18\n001d9f90: stb r28, 0xc(r29)\n001d9f94: stb r28, 0x10(r29)\n001d9f98: stw r28, 0x14(r29)\n001d9f9c: stb r28, 0x50a8(r29)\n001d9fa0: dcbt r6, r29"
+    },
+    {
+      "role": "constructor_tail_zero_and_map_count",
+      "start": "001da004",
+      "stop_exclusive": "001da07c",
+      "bytes": 120,
+      "raw_hex": "309d518f38a05110307d5110548400307c05ea2c7c00fa2c608600007c06f840408000187c1c37ec30c6008078c600207c06f8404180fff07c8320102c040000408100107885002038800000487cd41d2c1e00004081001463e300003880000063450000487cd4053f40811c639f0000939d5114635a9dc5",
+      "sha256": "cdb750617278e8e935134d81360e6db0fbfdc40c0ae51370a6b3c8cbfa605215",
+      "boot_equal": true,
+      "disassembly": "001da004: addic r4, r29, 0x518f\n001da008: li r5, 0x5110\n001da00c: addic r3, r29, 0x5110\n001da010: rlwinm r4, r4, 0, 0, 0x18\n001da014: dcbt r5, r29\n001da018: dcbt 0, r31\n001da01c: ori r6, r4, 0\n001da020: cmplw r6, r31\n001da024: bge 0x1da03c\n001da028: dcbz r28, r6\n001da02c: addic r6, r6, 0x80\n001da030: clrldi r6, r6, 0x20\n001da034: cmplw r6, r31\n001da038: blt 0x1da028\n001da03c: subfc r4, r3, r4\n001da040: cmpwi r4, 0\n001da044: ble 0x1da054\n001da048: clrldi r5, r4, 0x20\n001da04c: li r4, 0\n001da050: bl 0x9a746c\n001da054: cmpwi r30, 0\n001da058: ble 0x1da06c\n001da05c: ori r3, r31, 0\n001da060: li r4, 0\n001da064: ori r5, r26, 0\n001da068: bl 0x9a746c\n001da06c: lis r26, -0x7ee4\n001da070: ori r31, r28, 0\n001da074: stw r28, 0x5114(r29)\n001da078: ori r26, r26, 0x9dc5"
+    },
+    {
+      "role": "selected_account_tail_getter",
+      "start": "00273e04",
+      "stop_exclusive": "00273e48",
+      "bytes": 68,
+      "raw_hex": "f821ff917c0802a6f8010080a0a301283880000054a506722c0500004182001480630df44bf651e94bf664153083006060830000e80100807c0803a6382100704e800020",
+      "sha256": "19d066a53513c90e0f45fcedf51e85ede1e836f98509d4b6f8998e06ea0a5d05",
+      "boot_equal": true,
+      "disassembly": "00273e04: stdu r1, -0x70(r1)\n00273e08: mflr r0\n00273e0c: std r0, 0x80(r1)\n00273e10: lhz r5, 0x128(r3)\n00273e14: li r4, 0\n00273e18: rlwinm r5, r5, 0, 0x19, 0x19\n00273e1c: cmpwi r5, 0\n00273e20: beq 0x273e34\n00273e24: lwz r3, 0xdf4(r3)\n00273e28: bl 0x1d9010\n00273e2c: bl 0x1da240\n00273e30: addic r4, r3, 0x60\n00273e34: ori r3, r4, 0\n00273e38: ld r0, 0x80(r1)\n00273e3c: mtlr r0\n00273e40: addi r1, r1, 0x70\n00273e44: blr"
+    },
+    {
+      "role": "typed_tail_forwarder",
+      "start": "00337540",
+      "stop_exclusive": "003375c0",
+      "bytes": 128,
+      "raw_hex": "7c0802a648a614ddf821ff81f801009048008ca13bc000003880000038a000004bffdbc5607f000048008c892c030000418200443c8001ac8084c79c8084000078853e24788426e47cc528147ca530147c8428107c63201478630020806304e02c0300064082001063e300004bf3c859607e000063c300003821008048a614c8",
+      "sha256": "4cc1b177a809d08b2b040e1c4a8ffec9e00694f184ac03e029d26bab5c90ea8c",
+      "boot_equal": true,
+      "disassembly": "00337540: mflr r0\n00337544: bl 0xd98a20\n00337548: stdu r1, -0x80(r1)\n0033754c: std r0, 0x90(r1)\n00337550: bl 0x3401f0\n00337554: li r30, 0\n00337558: li r4, 0\n0033755c: li r5, 0\n00337560: bl 0x335124\n00337564: ori r31, r3, 0\n00337568: bl 0x3401f0\n0033756c: cmpwi r3, 0\n00337570: beq 0x3375b4\n00337574: lis r4, 0x1ac\n00337578: lwz r4, -0x3864(r4)\n0033757c: lwz r4, 0(r4)\n00337580: sldi r5, r4, 7\n00337584: sldi r4, r4, 4\n00337588: addc r6, r5, r5\n0033758c: addc r5, r5, r6\n00337590: subfc r4, r4, r5\n00337594: addc r3, r3, r4\n00337598: clrldi r3, r3, 0x20\n0033759c: lwz r3, 0x4e0(r3)\n003375a0: cmpwi r3, 6\n003375a4: bne 0x3375b4\n003375a8: ori r3, r31, 0\n003375ac: bl 0x273e04\n003375b0: ori r30, r3, 0\n003375b4: ori r3, r30, 0\n003375b8: addi r1, r1, 0x80\n003375bc: b 0xd98a84"
+    },
+    {
+      "role": "tail_identifier_reader",
+      "start": "0033762c",
+      "stop_exclusive": "00337654",
+      "bytes": 40,
+      "raw_hex": "4bf3c7d92c03000041820014888305d02c0400004182000833c305d063c300003821008048a61434",
+      "sha256": "edd3a432aed4aa43ba380294e40ec6f0381bf6caa1156c5907ce1c235dc3ba65",
+      "boot_equal": true,
+      "disassembly": "0033762c: bl 0x273e04\n00337630: cmpwi r3, 0\n00337634: beq 0x337648\n00337638: lbz r4, 0x5d0(r3)\n0033763c: cmpwi r4, 0\n00337640: beq 0x337648\n00337644: addic r30, r3, 0x5d0\n00337648: ori r3, r30, 0\n0033764c: addi r1, r1, 0x80\n00337650: b 0xd98a84"
+    },
+    {
+      "role": "tail_active_index_reader",
+      "start": "003398c8",
+      "stop_exclusive": "003398fc",
+      "bytes": 52,
+      "raw_hex": "4bf3a53d2c03000041820010a06305c8b06103b6480000203c60811c9a8103b4b2a103b660639dc59aa103b89a8103b9906103e4",
+      "sha256": "035afdca58bdedd444d1ee5ea69b06d18b85d2b7e0ece5b63ac86e0211fe8657",
+      "boot_equal": true,
+      "disassembly": "003398c8: bl 0x273e04\n003398cc: cmpwi r3, 0\n003398d0: beq 0x3398e0\n003398d4: lhz r3, 0x5c8(r3)\n003398d8: sth r3, 0x3b6(r1)\n003398dc: b 0x3398fc\n003398e0: lis r3, -0x7ee4\n003398e4: stb r20, 0x3b4(r1)\n003398e8: sth r21, 0x3b6(r1)\n003398ec: ori r3, r3, 0x9dc5\n003398f0: stb r21, 0x3b8(r1)\n003398f4: stb r20, 0x3b9(r1)\n003398f8: stw r3, 0x3e4(r1)"
+    },
+    {
+      "role": "whole_tail_snapshot_and_local_true_fallback",
+      "start": "0036eaa4",
+      "stop_exclusive": "0036eaf4",
+      "bytes": 80,
+      "raw_hex": "4bfc8a9d2c03000041820024888305d02c0400004182001860640000307f003038a005f84862f8b9480000284bfc8af12c0300004182001c38c000016064000063a3000038a0002898df00304bd4bffd",
+      "sha256": "b786ab7b413144ea72c9102c7d853ddb81c55d55ab006f32a1fdfab0f7f58142",
+      "boot_equal": true,
+      "disassembly": "0036eaa4: bl 0x337540\n0036eaa8: cmpwi r3, 0\n0036eaac: beq 0x36ead0\n0036eab0: lbz r4, 0x5d0(r3)\n0036eab4: cmpwi r4, 0\n0036eab8: beq 0x36ead0\n0036eabc: ori r4, r3, 0\n0036eac0: addic r3, r31, 0x30\n0036eac4: li r5, 0x5f8\n0036eac8: bl 0x99e380\n0036eacc: b 0x36eaf4\n0036ead0: bl 0x3375c0\n0036ead4: cmpwi r3, 0\n0036ead8: beq 0x36eaf4\n0036eadc: li r6, 1\n0036eae0: ori r4, r3, 0\n0036eae4: ori r3, r29, 0\n0036eae8: li r5, 0x28\n0036eaec: stb r6, 0x30(r31)\n0036eaf0: bl 0xbaaec"
+    },
+    {
+      "role": "forwarded_tail_identifier_comparison",
+      "start": "005368ec",
+      "stop_exclusive": "00536930",
+      "bytes": 68,
+      "raw_hex": "4be00c552c1a00004182003c2c03000041820034306305d06344000038a000284bb83f852c0300004082001c624700006279000060e6000060c5000060ba000048000294",
+      "sha256": "a5a6a70fd388fb49bf1f1a07771cc6ac160887f8fe125236fadda6c879beebee",
+      "boot_equal": true,
+      "disassembly": "005368ec: bl 0x337540\n005368f0: cmpwi r26, 0\n005368f4: beq 0x536930\n005368f8: cmpwi r3, 0\n005368fc: beq 0x536930\n00536900: addic r3, r3, 0x5d0\n00536904: ori r4, r26, 0\n00536908: li r5, 0x28\n0053690c: bl 0xba890\n00536910: cmpwi r3, 0\n00536914: bne 0x536930\n00536918: ori r7, r18, 0\n0053691c: ori r25, r19, 0\n00536920: ori r6, r7, 0\n00536924: ori r5, r6, 0\n00536928: ori r26, r5, 0\n0053692c: b 0x536bc0"
+    }
+  ],
+  "limit": "Only constructor, typed getters and immediate forwarding consumers were examined. Other indirect consumers/meaning remain unresolved; no unused or no-visible-effect conclusion."
+}

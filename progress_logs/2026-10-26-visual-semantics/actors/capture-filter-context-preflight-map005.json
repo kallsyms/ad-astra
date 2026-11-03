@@ -1,0 +1,217 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "case": "qualified-pinned-map-ffffffff",
+      "qualified": true
+    },
+    {
+      "case": "changed-eligible-map-ffffffff",
+      "qualified": false
+    },
+    {
+      "case": "qualified-pinned-map-00000001",
+      "qualified": true
+    },
+    {
+      "case": "changed-eligible-map-00000001",
+      "qualified": false
+    },
+    {
+      "case": "qualified-pinned-map-00000080",
+      "qualified": true
+    },
+    {
+      "case": "changed-eligible-map-00000080",
+      "qualified": false
+    },
+    {
+      "case": "ineligible-map-00000000",
+      "qualified": false
+    },
+    {
+      "case": "ineligible-map-00000002",
+      "qualified": false
+    },
+    {
+      "case": "ineligible-map-0000007f",
+      "qualified": false
+    },
+    {
+      "case": "journal-actual-comparison-before-refusal",
+      "qualified": false,
+      "retained": [
+        {
+          "stage": "before-filter-context",
+          "entries": [
+            {
+              "key": "25211add",
+              "variant": 33,
+              "index": 222,
+              "activity": 1,
+              "auth_schema": "80800750",
+              "sense_schema": null,
+              "resource_handle": 1073741841,
+              "resource_address": 1645215744,
+              "sensor_address": 1661992960
+            },
+            {
+              "key": "25211add",
+              "variant": 33,
+              "index": 226,
+              "activity": 2,
+              "auth_schema": "80800750",
+              "sense_schema": null,
+              "resource_handle": 1073741858,
+              "resource_address": 1646264320,
+              "sensor_address": 1663041536
+            }
+          ]
+        },
+        {
+          "stage": "filter-context-rejected",
+          "refusal": "catalog differs from exact resolved Moon source",
+          "sample": {
+            "entry": {
+              "key": "25211add",
+              "variant": 33,
+              "index": 226,
+              "activity": 2,
+              "auth_schema": "80800750",
+              "sense_schema": null,
+              "resource_handle": 1073741858,
+              "resource_address": 1646264320,
+              "sensor_address": 1663041536
+            },
+            "pair": [
+              1073741858,
+              0,
+              0
+            ],
+            "allocation": {
+              "address": 1646264320,
+              "handle": 1073741858
+            },
+            "receiver": 1646264320,
+            "sensor": 1663041536
+          }
+        }
+      ]
+    },
+    {
+      "case": "same-handles-coherent-relocation",
+      "qualified": true
+    },
+    {
+      "case": "namespace",
+      "qualified": false,
+      "refusal": "current Moon registry/source span changed"
+    },
+    {
+      "case": "source-span",
+      "qualified": false,
+      "refusal": "current Moon registry/source span changed"
+    },
+    {
+      "case": "source-full-handle",
+      "qualified": false,
+      "refusal": "Moon Filter full source pair changed; no replacement traversal"
+    },
+    {
+      "case": "source-adjustment",
+      "qualified": false,
+      "refusal": "Moon Filter full source pair changed; no replacement traversal"
+    },
+    {
+      "case": "controller-full-handle",
+      "qualified": false,
+      "refusal": "Moon Filter controller handle changed; no replacement traversal"
+    },
+    {
+      "case": "resource-class",
+      "qualified": false,
+      "refusal": "Moon Filter source/full reference changed"
+    },
+    {
+      "case": "sensor-schema",
+      "qualified": false,
+      "refusal": "Moon Filter source/full reference changed"
+    },
+    {
+      "case": "map-slice",
+      "qualified": false,
+      "refusal": "Moon Filter source/full reference changed"
+    },
+    {
+      "case": "absent-B-refuses-before-resolve",
+      "qualified": false
+    },
+    {
+      "case": "sensor-schema-after-read",
+      "qualified": false,
+      "actual_rejected_tail": {
+        "pair": [
+          1073741858,
+          0,
+          0
+        ],
+        "allocation": {
+          "address": 1646264320,
+          "handle": 1073741858
+        },
+        "linked": {
+          "address": 1663041536,
+          "handle": 1342177314
+        },
+        "header": [
+          2161500386,
+          512,
+          2155882320
+        ],
+        "sensor_handle": 1342177314,
+        "sensor_header": [
+          622926557,
+          553648354,
+          4294967295,
+          2155874129
+        ],
+        "map_slice": 1
+      }
+    },
+    {
+      "case": "map-after-read",
+      "qualified": false,
+      "actual_rejected_tail": {
+        "pair": [
+          1073741858,
+          0,
+          0
+        ],
+        "allocation": {
+          "address": 1646264320,
+          "handle": 1073741858
+        },
+        "linked": {
+          "address": 1663041536,
+          "handle": 1342177314
+        },
+        "header": [
+          2161500386,
+          512,
+          2155882320
+        ],
+        "sensor_handle": 1342177314,
+        "sensor_header": [
+          622926557,
+          553648354,
+          4294967295,
+          2155874128
+        ],
+        "map_slice": 2
+      }
+    }
+  ],
+  "context_sha256": "fb423c1c10ee3eedd87ceb014d07662d7561bad6e65009f83075c2e00247ac4e",
+  "test_sha256": "ec0d519a1d080d7d0b1270ac11357d774520fe359654e82ae37691ca820e475c",
+  "limit": "Offline native registry/resource integration only; no new live allocation or eligibility claim."
+}

@@ -1,0 +1,131 @@
+{
+  "id": "identity-account-display-name-web034",
+  "status": "Scoped observational web-recipient result proposed to root; no ledger edit",
+  "date": "2026-10-31",
+  "source_id": "sym_1eec72cece290ef0e87d7246",
+  "canonical_case": "identity::identity.name.account",
+  "owner_pointer": "identity/inventory.json#/rows/43",
+  "scope": "Stored db.Account.DisplayName is visibly rendered as the account name in the actual Ad Astra inventory RPCN account selector. Exact web recipient only; native contact-header and other name producers remain separate.",
+  "producer_join": [
+    "Private finite successor of existing TestInventoryBrowserFixture uses the real accountservice auth/proxy plus destinyapi.Server and db.Store. Both services listen on loopback; databases/auth identities are disposable. It does not intercept or fabricate memberships JSON.",
+    "Two linked synthetic provider identities retain Provider Identity One/Two while the actual game account rows hold Stored Guardian Alpha/Beta. The differing strings distinguish stored Account.DisplayName from provider OnlineID.",
+    "currentMemberships retrieves each actual bound db.Account and returns a.DisplayName at Response.destinyMemberships[].displayName; inventory-api.mjs maps to accounts[].name; inventory.js creates option.textContent using that name and retains the corresponding membershipId as its value.",
+    "Browser recorded three actual successful memberships responses and rendered both distinct selections. Served inventory.js and inventory-api.mjs bytes exactly matched staged production source. All nine inventory API requests were GET and200, with no page errors.",
+    "Before/after actual full account rows match byte-for-byte; membership reads did not rename/provision accounts. The test fixture and browser both completed and closed."
+  ],
+  "visual": {
+    "directly_viewed_originals": true,
+    "states": [
+      {
+        "membershipId": "5215270863187306842",
+        "selected_text": "Stored Guardian Alpha",
+        "screenshot": "stored-alpha.png",
+        "sha256": "b17a0ba422c516b53a271ff69219de4c8fa949b4225473e0ca59237b4a252811"
+      },
+      {
+        "membershipId": "4658258299831061250",
+        "selected_text": "Stored Guardian Beta",
+        "screenshot": "stored-beta.png",
+        "sha256": "1771ad5756bf2ee13b8f1e35b649ba034e1df3657b93b1458d8dbebbfdc0d31a"
+      }
+    ],
+    "local_review_paths": [
+      "/tmp/d1-web034-stored-alpha.png",
+      "/tmp/d1-web034-stored-beta.png"
+    ],
+    "description": "The RPCN account select visibly shows Stored Guardian Alpha and then Stored Guardian Beta on the real inventory page. The fixture has no Guardians/items, which is intentionally shown by the ordinary empty-state panel."
+  },
+  "validation": {
+    "passed": true,
+    "fixture_exit_code": 0,
+    "account_rows_unchanged": true,
+    "browser": "Playwright1.63.0 Chromium153.0.8010.12",
+    "go": "GOMAXPROCS=2 go test -p2 ./v2/internal/accountservice -run ^TestIdentityDisplayNameBrowserFixture$ -count=1 -timeout=5m -v",
+    "source_closure": {
+      "exact_current_source_files": 2180,
+      "source_manifest_sha256": "04c06915da847aaad315f5035da0edbbcc82a988bb282ae817c2c64f79757740",
+      "private_fixture_sha256": "b4957898b0257b1723bf6fadfe80410b854cdc83d6c013dbc4c79ac3f6cc0bf7",
+      "browser_runner_sha256": "97f0f455ca9d392a4b6163adde3a0cd224a2a84eb6e1623d95a34fd048b21005",
+      "production_source_changed": false,
+      "fixture_exit_code": 0,
+      "originals": [
+        {
+          "file": "stored-alpha.png",
+          "bytes": 51734,
+          "sha256": "b17a0ba422c516b53a271ff69219de4c8fa949b4225473e0ca59237b4a252811"
+        },
+        {
+          "file": "stored-beta.png",
+          "bytes": 51397,
+          "sha256": "1771ad5756bf2ee13b8f1e35b649ba034e1df3657b93b1458d8dbebbfdc0d31a"
+        },
+        {
+          "file": "result.json",
+          "bytes": 4408,
+          "sha256": "e620afa543e10d721f74f05b7790ea8b83edd3c1e0aa4f73bfbabe18d36e6b9f"
+        },
+        {
+          "file": "selected-account-rows.json",
+          "bytes": 294,
+          "sha256": "d485d70a0b99c9486582c518f3e16aab54a90763f994d4b8c68c1ae5e5249657"
+        }
+      ]
+    }
+  },
+  "evidence": {
+    "archive": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/contact-recipient033/web034",
+    "result": "web034-result001.json",
+    "selected_actual_db_rows": "web034-selected-account-rows.json",
+    "private_test_source": "display_name_fixture034_test.go.txt",
+    "runner": "run_web034.py",
+    "native_lookup_boundary": "name-source-boundary024.json"
+  },
+  "current_producer_hashes": [
+    {
+      "file": "v2/internal/db/store.go",
+      "sha256": "ce8b07c15430f1b8fc3df39aed3866f5320a25784c5af16be139617ed2136daa"
+    },
+    {
+      "file": "v2/internal/destinyapi/memberships.go",
+      "sha256": "3cc15d11ef638dad115d671535ad4ba1cb9d522729c3298c868c976b84d02ae5"
+    },
+    {
+      "file": "v2/internal/destinyapi/server.go",
+      "sha256": "076a905dc02694d4acf35901537effb1a8bb970a8c7d3a8bf453e3a0acce3d82"
+    },
+    {
+      "file": "v2/internal/accountservice/inventory.go",
+      "sha256": "e8be7e74510b28db741a0e7da897a5e833e061d946c08894482a597b5a649bdf"
+    },
+    {
+      "file": "v2/internal/accountservice/inventory.html",
+      "sha256": "b29239a3ac35e22b5b941c6df767c9c1ac90c99def665b7a493434f65793de1f"
+    },
+    {
+      "file": "v2/internal/accountservice/server.go",
+      "sha256": "a3aee4a375d5281d141a583715d83143fbae1bbe6bc2c9c4c8d1e8dbd9ffd2dc"
+    },
+    {
+      "file": "v2/internal/accountservice/web/inventory-api.mjs",
+      "sha256": "549391ab69472a9a2a05c312b046604aae910113de089fef7e3b20cab5be3da3"
+    },
+    {
+      "file": "v2/internal/accountservice/web/inventory.js",
+      "sha256": "e81c07523afab69d33dee7b69075bfb624611af0383d6ea7580b2291a59988e8"
+    },
+    {
+      "file": "v2/internal/accountservice/inventory_browser_test.go",
+      "sha256": "a253ee83eef39aeeb74276d15282a48df9b874f0385113104644e85a82c0b8c6"
+    },
+    {
+      "file": "tools/tests/inventory_browser.py",
+      "sha256": "1ab4a5203b8ec5d2ade92a7cad810633911adafb4f75f376d2590ac4607fd90f"
+    }
+  ],
+  "limits": [
+    "Observational two-account fixture, not a sole-field causal rename A/B/A.",
+    "No native contact-header, self RPCN header, ParticipationMember.DisplayName, DirectorPeer.Name, JoiningPlayer.Name, Session.localOnlineName or provider OnlineID acceptance.",
+    "No live external account writes, provider HTTP calls, emulator runtime, gameplay capture or production source hook.",
+    "The exact native lookup-support boundary and unresolved native-name assignment remain as recorded in source033; web verification does not alias them."
+  ]
+}

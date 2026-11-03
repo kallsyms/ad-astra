@@ -1,0 +1,35 @@
+{
+  "date": "2026-10-31",
+  "scope": "Offline preparation only; no native runtime, controller input, guest call or write was used.",
+  "files": {
+    "preview-root-source005.json": {
+      "sha256": "2b2e267692e84989b9839d50438133faeeced83a92eaf88074c34cbe4cf4bfa5",
+      "bytes": 12337
+    },
+    "read_preview_root005.py": {
+      "sha256": "91ff23aba2dde33853ae3bcc346ee946d635584a90ccd4c45e21b7f560442149",
+      "bytes": 9602
+    },
+    "prepare_preview_source005.py": {
+      "sha256": "a83c287248ab015163d017da68e3f302aa9e0833732107a9fe7489113cd603b3",
+      "bytes": 6302
+    },
+    "test_preview_root005.py": {
+      "sha256": "5bece36ddb9f1b81c5de6c9c3ed100272c59d25c9e6dbe7899fd53083e3326de",
+      "bytes": 8058
+    }
+  },
+  "test_argv": [
+    "python3",
+    "progress_logs/2026-10-26-visual-semantics/equipment/re-item-dye-channel-001/material-consumer004/test_preview_root005.py"
+  ],
+  "exit_code": 0,
+  "test_output": "test_broken_child_parent_refuses (__main__.PreviewReaderTests.test_broken_child_parent_refuses) ... ok\ntest_broken_screen_backlink_refuses (__main__.PreviewReaderTests.test_broken_screen_backlink_refuses) ... ok\ntest_budget_and_alignment_refusals (__main__.PreviewReaderTests.test_budget_and_alignment_refusals) ... ok\ntest_child_cycle_refuses_and_retains_exact_partial_candidate (__main__.PreviewReaderTests.test_child_cycle_refuses_and_retains_exact_partial_candidate) ... ok\ntest_depth_cap_refuses (__main__.PreviewReaderTests.test_depth_cap_refuses) ... ok\ntest_elapsed_limit_refuses (__main__.PreviewReaderTests.test_elapsed_limit_refuses) ... ok\ntest_exact_widget_provider_and_opaque_payload (__main__.PreviewReaderTests.test_exact_widget_provider_and_opaque_payload) ... ok\ntest_null_provider_is_not_followed (__main__.PreviewReaderTests.test_null_provider_is_not_followed) ... ok\ntest_only_read32_guest_operations (__main__.PreviewReaderTests.test_only_read32_guest_operations) ... ok\ntest_payload_race_refuses_recheck (__main__.PreviewReaderTests.test_payload_race_refuses_recheck) ... ok\ntest_source_match_and_changed_instructions (__main__.PreviewReaderTests.test_source_match_and_changed_instructions) ... ok\ntest_uninitialized_manager_refuses_before_tree (__main__.PreviewReaderTests.test_uninitialized_manager_refuses_before_tree) ... ok\ntest_wrong_provider_type_is_not_followed (__main__.PreviewReaderTests.test_wrong_provider_type_is_not_followed) ... ok\ntest_wrong_widget_metadata_does_not_read_source_pointer (__main__.PreviewReaderTests.test_wrong_widget_metadata_does_not_read_source_pointer) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 0.004s\n\nOK\n",
+  "mock_cases": 14,
+  "limits": [
+    "Exact typed preview-source/provider capture only; final selected armor/material receiver remains unbound.",
+    "payload+44 is opaque identifier. No further pointer follows.",
+    "No runtime or field/enum status promotion. Coordinate sole252 identity owner after ClanTag; do not navigate or add a controller.",
+    "8-second read scheduling budget plus bounded in-flight PINE/ownership query timeout; no polling loop or retries."
+  ]
+}

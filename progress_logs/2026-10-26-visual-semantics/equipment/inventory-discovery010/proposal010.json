@@ -1,0 +1,25 @@
+{
+  "problem": "A normal Guardian first weapon is acquired, published and usable but Primary remains locked because acquisition does not complete source history615 and the API inventory publisher omits history. Mission grant receipts can overwrite a discovery update using an old profile snapshot.",
+  "before_evidence": "../power-origin001/discovery-gap009.json",
+  "behavior": "Qualified newly delivered carried items complete only their installed bucket discovery in the same mutation transaction. Baseline creation/import, pending rewards, Vault and Postmaster do not establish new carried acquisition. Current represented nativeTrue facts accompany ordinary API inventory publication through the existing sparse-history codec.",
+  "source_patch": {
+    "path": "production010.patch",
+    "sha256": "8512c0f13489a2da9612e6787c974d5f577a4b3a1be9912fbff544143a730da4"
+  },
+  "focused_tests": {
+    "receipt": "execution011.json",
+    "top_level": 23,
+    "including_subtests": 51,
+    "result": "passed",
+    "first_test_compile_failure_retained": "execution010.json"
+  },
+  "independent_fixture": "v2/internal/bap/testdata/guardian-first-weapon-discovery-retail.json",
+  "stack_applicability": "stackable-gate-applicability012.json",
+  "runtime_state": "010 fresh normal Guardian pickup pending; frozen serving binary uses current-production-manifest011.json/overlay011.json. Source009 and original008DBs preserved.",
+  "limits": [
+    "SQLite focused tests only; PostgreSQL service not run",
+    "No full CI or push claim",
+    "No generic native-history sweep or ownership-only discovery rule",
+    "No completion, earned reward or category tooltip claim until actual runtime observation"
+  ]
+}

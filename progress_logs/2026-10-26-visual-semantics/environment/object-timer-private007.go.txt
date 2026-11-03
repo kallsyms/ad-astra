@@ -1,0 +1,324 @@
+package bap
+
+// Private diagnostic only. The caller retains activity.mu through the queued
+// publication, so the waiting encounter cannot advance beneath its permit.
+
+import (
+	"bytes"
+	"context"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"math"
+	"reflect"
+	"sync/atomic"
+	"time"
+)
+
+const environmentObjectTimerPrefix = "ENV-OBJECT-TIMER006-"
+const environmentObjectTimerBaseline = "ENV-OBJECT-TIMER006"
+const environmentObjectTimerCharacter uint64 = 0x200000000ef35ec8
+const environmentObjectTimerName = "dark_lens.o_lens_attack"
+
+var environmentObjectTimerKey = StorySensorKey{crotasEndScenarioRegistry, 4, 3}
+var environmentObjectTimerSelection = DirectorSelection{ActivityHash: 0x6d7cc3bc, ActivityType: 0x31ef6850}
+
+type environmentObjectTimerTrial struct {
+	Stage       int
+	Baseline    visualProbeBaseline
+	Identity    SelectedAccountJoinIdentity
+	Token       uint64
+	Server      *Server
+	Goal        WorldLoadReference
+	Original    ObjectInitialState
+	Current     ObjectInitialState
+	SampleTick  int32
+	LifeJSON    []byte
+	SharedTimer missionSensorState
+}
+
+func environmentObjectTimerLocal(session *Session) bool {
+	return session != nil && session.server != nil && !session.server.RequireAuthentication &&
+		session.authenticatedAccountID == "" && len(session.server.LocalAccountBindings) == 0 &&
+		connectionHost(session.remote) == "172.30.234.20"
+}
+
+// Registry.Sessions takes the inverse snapshot order. Refuse contention rather
+// than blocking on Registry.mu while the final writer holds Session.mu.
+func environmentObjectTimerOneMain(registry *Registry) bool {
+	if registry == nil || !registry.mu.TryRLock() {
+		return false
+	}
+	defer registry.mu.RUnlock()
+	count := 0
+	for _, session := range registry.sessions {
+		if session.role != "main" || session.closed.Load() {
+			continue
+		}
+		if !environmentObjectTimerLocal(session) {
+			return false
+		}
+		count++
+	}
+	return count == 1
+}
+
+func environmentObjectTimerScope(session *Session, core *selectedAccountCore, ownedPublishing bool) error {
+	if !environmentObjectTimerLocal(session) || core == nil || session.closed.Load() ||
+		session.selectedCore != core || !session.selectedCoreOwned ||
+		core.Catalog != "crotas-end" || core.Selection != environmentObjectTimerSelection || core.Role != SelectedAccountPrimaryStream ||
+		session.resourceJoinRole != SelectedAccountPrimaryStream || session.resourceJoinGeneration == 0 ||
+		core.Join.Identity.AccountKey != 0x4000000007bad13f || core.Join.Identity.CharacterKey != environmentObjectTimerCharacter ||
+		session.resourceJoin == nil || session.resourceJoin.Identity != core.Join.Identity ||
+		session.resourceJoin.ServiceToken != core.Join.ServiceToken ||
+		binary.BigEndian.Uint64(session.serviceToken[:]) != core.Join.ServiceToken ||
+		core.Admission == nil || core.Admission.Registry != crotasEndCommonRegistry ||
+		!environmentObjectTimerOneMain(session.server.Registry) {
+		return errStoryPublicationScope
+	}
+	if core.MissionPublishing && !ownedPublishing {
+		return errStoryPublicationScope
+	}
+	ready := *core
+	ready.MissionPublishing = false
+	if !visualProbeReady(session, &ready) || core.Publication.loadPending() ||
+		core.Load.GoalPhase != 0 || core.Load.Goal.Index != 32 {
+		return errStoryPublicationScope
+	}
+	wire := session.restorationWire()
+	if wire.current == nil || wire.current.Index != 32 || wire.current.Ordinal != 32 {
+		return errStoryPublicationScope
+	}
+	life, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	if !ok || life.Phase != ActivityLifetimePlaying || life.PhaseIndex != 5 ||
+		life.PhaseHash != authoredNameHash("raid1_lens_finale_phase") || life.MapBubble != 4 {
+		return fmt.Errorf("object timer requires the genuine settled Finale lifetime")
+	}
+	return nil
+}
+
+// This check is made only with activity.mu held. The final writer instead
+// relies on the active per-publication permit and exact Session-owned state.
+func environmentObjectTimerWaiting(activity *activityInstance, session *Session) error {
+	if activity == nil || activity.retired || activity.sockets[0] != session || session.activity != activity ||
+		activity.kind != "crotas-end" || activity.selection != session.selectedCore.Selection ||
+		activity.owner != "local-account/titan-light8" || activity.game == nil || len(activity.storyPending) != 0 {
+		return errStoryPublicationScope
+	}
+	state := activity.game.Snapshot().State
+	finale, ok := state["crota"].(map[string]any)
+	if !ok || state["phase"] != "finale" || state["interrupted"] != false || finale["stage"] != "waiting" {
+		return fmt.Errorf("object timer requires inactive waiting Finale")
+	}
+	if _, exists := finale["oversoul"]; exists {
+		return fmt.Errorf("ordinary JS oversoul is present")
+	}
+	if _, exists := finale["deadline"]; exists {
+		return fmt.Errorf("ordinary JS finale deadline is present")
+	}
+	return nil
+}
+
+func environmentObjectTimerClone(state ObjectInitialState) ObjectInitialState {
+	if state.Source != nil {
+		source := *state.Source
+		state.Source = &source
+	}
+	if state.Arguments != nil {
+		arguments := make([]ObjectInitialArgument, len(state.Arguments))
+		copy(arguments, state.Arguments)
+		for index := range arguments {
+			if arguments[index].Timer != nil {
+				timer := *arguments[index].Timer
+				arguments[index].Timer = &timer
+			}
+		}
+		state.Arguments = arguments
+	}
+	return state
+}
+
+func environmentObjectTimerPrepared(original ObjectInitialState, sample int32, completed, enabled bool) ObjectInitialState {
+	state := environmentObjectTimerClone(original)
+	state.Enabled = true
+	core := ActivityTimerState{Running: true, MaxElapsedTicks: 300, RemainingTicks: 300, SampleTick: sample, Rate: 0}
+	if completed {
+		core.ElapsedTicks, core.RemainingTicks = 300, 0
+	}
+	state.Arguments = []ObjectInitialArgument{{Timer: &ObjectTimerArgument{Enabled: enabled, Timer: core}}}
+	return state
+}
+
+type environmentObjectTimerGuard struct {
+	Baseline    visualProbeBaseline
+	Identity    SelectedAccountJoinIdentity
+	Token       uint64
+	Server      *Server
+	Goal        WorldLoadReference
+	Before      ObjectInitialState
+	After       ObjectInitialState
+	LifeJSON    []byte
+	SharedTimer missionSensorState
+	Deadline    int64
+	Permit      *atomic.Bool
+}
+
+func (guard environmentObjectTimerGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	b := guard.Baseline
+	if guard.Permit == nil || !guard.Permit.Load() || time.Now().UnixMilli() >= guard.Deadline ||
+		session == nil || core == nil || session != b.Session || core != b.Core ||
+		session.server != guard.Server || session.activity != b.Activity ||
+		session.resourceJoinGeneration != b.Generation || core.PhaseScenes.occurrence != b.Occurrence ||
+		core.Join.Identity != guard.Identity || core.Join.ServiceToken != guard.Token {
+		return errStoryPublicationScope
+	}
+	if err := environmentObjectTimerScope(session, core, true); err != nil {
+		return err
+	}
+	wire := session.restorationWire()
+	if wire.sensorEpoch != b.Epoch || *wire.current != b.Current || core.Load.Goal != guard.Goal {
+		return errStoryPublicationScope
+	}
+	expected := guard.Before
+	if core.MissionPublishing {
+		expected = guard.After
+	}
+	if !reflect.DeepEqual(core.MissionAuthority[environmentObjectTimerKey], expected) ||
+		!reflect.DeepEqual(core.MissionAuthority[core.activityTimerSensorKey()], guard.SharedTimer) {
+		return fmt.Errorf("object timer authority changed at the queued writer")
+	}
+	life, err := json.Marshal(core.MissionAuthority[core.lifetimeSensorKey()])
+	if err != nil || !bytes.Equal(life, guard.LifeJSON) {
+		return fmt.Errorf("object timer lifetime changed at the queued writer")
+	}
+	return nil
+}
+
+func (fixture *visualProbeFixture) applyEnvironmentObjectTimer(request visualSemanticsProbeRequest, activity *activityInstance, session *Session) (any, error) {
+	if request.Scope != "activity" || request.Domain != "object_timer_enabled" || request.Catalog != "crotas-end" ||
+		request.Registry != crotasEndScenarioRegistry || request.Family != 4 || request.SensorName != environmentObjectTimerName ||
+		request.BaselineID != environmentObjectTimerBaseline || request.CaseID != environmentObjectTimerPrefix+request.Action ||
+		request.ExpectedSessionID == "" || request.ExpectedSessionID != session.id || request.Field != "" ||
+		len(request.Value) != 0 || len(request.SetupState) != 0 || len(request.Parameters) != 0 ||
+		request.DeadlineUnixMilli <= time.Now().UnixMilli() || request.DeadlineUnixMilli > time.Now().Add(30*time.Second).UnixMilli() {
+		return nil, fmt.Errorf("exact private object-timer request required")
+	}
+	session.mu.Lock()
+	core, wire := session.selectedCore, session.restorationWire()
+	if err := environmentObjectTimerScope(session, core, false); err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	if err := environmentObjectTimerWaiting(activity, session); err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	before, ok := core.MissionAuthority[environmentObjectTimerKey].(ObjectInitialState)
+	if !ok {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("exact attack lacks typed F4 authority")
+	}
+	contextRecord := map[string]any{"session_id": session.id, "current": *wire.current,
+		"epoch": wire.sensorEpoch, "character": fmt.Sprintf("%016x", core.Join.Identity.CharacterKey),
+		"scene": "finale", "stage": "waiting", "ordinary_oversoul_deadline": false, "before": before}
+	if request.Action == "inspect" {
+		session.mu.Unlock()
+		return contextRecord, nil
+	}
+	trial := fixture.ObjectTimerTrial
+	if request.Action == "capture_original" {
+		if trial != nil || before.Enabled || before.Generation < 0 || len(before.Arguments) != 0 || before.Source != nil {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("capture requires original inactive authored attack and no prior trial")
+		}
+		life, err := json.Marshal(core.MissionAuthority[core.lifetimeSensorKey()])
+		if err != nil {
+			session.mu.Unlock()
+			return nil, err
+		}
+		fixture.ObjectTimerTrial = &environmentObjectTimerTrial{Stage: 1,
+			Baseline: visualProbeBaseline{Session: session, Core: core, Activity: activity,
+				Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence,
+				Epoch: wire.sensorEpoch, Current: *wire.current, Key: environmentObjectTimerKey, Domain: request.Domain},
+			Identity: core.Join.Identity, Token: core.Join.ServiceToken, Server: session.server, Goal: core.Load.Goal,
+			Original: environmentObjectTimerClone(before), Current: environmentObjectTimerClone(before),
+			LifeJSON: life, SharedTimer: core.MissionAuthority[core.activityTimerSensorKey()]}
+		session.mu.Unlock()
+		return contextRecord, nil
+	}
+	if trial == nil || trial.Stage == 255 || trial.Baseline.Session != session || trial.Baseline.Core != core ||
+		trial.Baseline.Activity != activity || trial.Identity != core.Join.Identity || trial.Token != core.Join.ServiceToken ||
+		trial.Server != session.server || trial.Goal != core.Load.Goal || !reflect.DeepEqual(before, trial.Current) {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("object timer trial is missing, blocked or superseded")
+	}
+	after, restart, next := environmentObjectTimerClone(before), false, trial.Stage+1
+	switch {
+	case request.Action == "setup_u" && trial.Stage == 1:
+		clock := wire.sensorClock().Sequence
+		if clock > math.MaxInt32 || before.Generation == math.MaxInt32 {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("object timer setup clock/generation exceeds range")
+		}
+		trial.SampleTick = int32(clock)
+		after = environmentObjectTimerPrepared(trial.Original, trial.SampleTick, false, true)
+		after.Generation = before.Generation + 1
+	case request.Action == "prepare_a" && trial.Stage == 2:
+		after = environmentObjectTimerPrepared(trial.Original, trial.SampleTick, true, false)
+		after.Generation = before.Generation
+	case request.Action == "b" && trial.Stage == 3:
+		after.Arguments[0].Timer.Enabled = true
+	case request.Action == "a2" && trial.Stage == 4:
+		after.Arguments[0].Timer.Enabled = false
+	case request.Action == "cleanup" && trial.Stage >= 2 && trial.Stage <= 5:
+		if before.Generation == math.MaxInt32 {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("cleanup generation exhausted")
+		}
+		after = environmentObjectTimerClone(trial.Original)
+		after.Generation = before.Generation + 1
+		restart, next = true, 6
+		contextRecord["cleanup_monotonic_generation"] = true
+		contextRecord["original"] = trial.Original
+	default:
+		session.mu.Unlock()
+		return nil, fmt.Errorf("object timer action/stage mismatch; no replay")
+	}
+	permit := &atomic.Bool{}
+	permit.Store(true)
+	guard := environmentObjectTimerGuard{Baseline: trial.Baseline, Identity: trial.Identity,
+		Token: trial.Token, Server: trial.Server, Goal: trial.Goal,
+		Before: environmentObjectTimerClone(before), After: environmentObjectTimerClone(after),
+		LifeJSON: trial.LifeJSON, SharedTimer: trial.SharedTimer, Deadline: request.DeadlineUnixMilli, Permit: permit}
+	if err := guard.validateStoryPublication(session, core); err != nil {
+		permit.Store(false)
+		session.mu.Unlock()
+		return nil, err
+	}
+	contextRecord["requested"], contextRecord["qualification_only"] = after, request.Action == "setup_u" || request.Action == "prepare_a"
+	session.mu.Unlock()
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "request_sha256": fixture.RequestSHA,
+		"planned_unix_milli": time.Now().UnixMilli(), "request": request, "result": contextRecord})
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	defer permit.Store(false)
+	command := storySensorCommand{Role: 1, Registry: crotasEndScenarioRegistry, Name: environmentObjectTimerName, Family: 4,
+		State: after, Restart: restart, PublicationGuard: guard}
+	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, []storySensorCommand{command}); err != nil {
+		permit.Store(false)
+		trial.Stage = 255
+		return contextRecord, err
+	}
+	session.mu.Lock()
+	committed := core.MissionAuthority[environmentObjectTimerKey]
+	contextRecord["committed"] = committed
+	contextRecord["sensor_sequence_after"] = session.restorationWire().sensorSequence
+	if !reflect.DeepEqual(committed, after) {
+		trial.Stage = 255
+		session.mu.Unlock()
+		return contextRecord, fmt.Errorf("actual projector differs from the exact intended state")
+	}
+	trial.Current, trial.Stage = environmentObjectTimerClone(after), next
+	session.mu.Unlock()
+	return contextRecord, nil
+}

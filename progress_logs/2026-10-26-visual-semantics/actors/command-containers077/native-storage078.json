@@ -1,0 +1,137 @@
+{
+  "id": "actor-native-command-storage078",
+  "source_only": true,
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "analyzed_original_elf_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "query_policy": "Existing v124 EBOOT.elf project; Ghidra12.0.4 readOnly/noanalysis/maxCPU2, four existing functions requested, no import/save. Query exited0 and was discarded. Only three qualified functions are used; reset2785e4 truncated at an ABI helper and supplies no new constructor proof.",
+  "query_header": {
+    "mode": "decompile",
+    "program": "EBOOT.elf",
+    "executable_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+    "language": "PowerPC:BE:64:A2ALT-32addr",
+    "function_count": 49611,
+    "policy": "read-only query; no program mutation APIs"
+  },
+  "qualified_decompilations": [
+    {
+      "requested": "00e30738",
+      "resolved": "00e30738",
+      "function": "FUN_00e30738",
+      "entry": "00e30738",
+      "status": "complete",
+      "decompilation": "\nvoid FUN_00e30738(undefined8 param_1,undefined4 *param_2)\n\n{\n  char cVar1;\n  byte bVar2;\n  uint *puVar3;\n  undefined4 uVar4;\n  bool bVar5;\n  uint *puVar6;\n  int iVar7;\n  int iVar8;\n  int iVar9;\n  uint uVar10;\n  uint uVar11;\n  uint uVar12;\n  uint uVar13;\n  uint uVar14;\n  uint uVar15;\n  uint uVar16;\n  longlong lVar17;\n  ulonglong uVar18;\n  ulonglong uVar19;\n  uint uVar20;\n  ulonglong uVar21;\n  uint *puVar22;\n  uint uVar23;\n  ulonglong uVar24;\n  int local_3d0;\n  uint local_3c8;\n  char local_3b8 [16];\n  int local_3a8;\n  int aiStack_3a4 [2];\n  uint uStack_39c;\n  byte abStack_398 [4];\n  uint auStack_394 [229];\n  \n  puVar6 = (uint *)FUN_010a2158();\n  iVar9 = 0;\n  local_3a8 = 0;\n  uVar21 = (ulonglong)puVar6[5];\n  lVar17 = (longlong)((int)puVar6[5] >> 0x1f) - uVar21;\n  uVar18 = (ulonglong)(lVar17 << 0x20) >> 0x3f;\n  if (-1 < (int)lVar17) {\n    uVar21 = (ulonglong)*puVar6;\n  }\n  if (param_2[1] != param_2[2]) {\n    _opd_FUN_0099e380(param_2[2],param_2[1],puVar6[2]);\n  }\n  puVar3 = (uint *)param_2[5];\n  uVar23 = param_2[3];\n  uVar15 = (puVar3[1] >> 0x12 ^ 0x2000) - 0x2000;\n  uVar10 = (uint)(1L << ((ulonglong)uVar23 & 0x1f));\n  if ((uVar15 < 0xfffffffe) && (((uVar23 >> 5 & 0xffff) == uVar15 || (*puVar3 == 0)))) {\n    uVar15 = (uVar23 & 0x7ffe0) << 0xd | puVar3[1] & 0x3ffff;\n    *puVar3 = *puVar3 | uVar10;\n    puVar3[1] = uVar15;\n  }\n  else {\n    if (uVar15 != 0xfffffffe) {\n      FUN_0027761c(puVar3,uVar23 + 1);\n    }\n    uVar15 = uVar23 >> 3 & 0x3fffc;\n    *(uint *)(*puVar3 + uVar15) = *(uint *)(*puVar3 + uVar15) | uVar10;\n    uVar15 = puVar3[1];\n  }\n  if ((int)((uVar15 >> 4 & 0x3fff ^ 0x2000) - 0x2000) < (int)(short)(uVar23 + 1)) {\n    puVar3[1] = (uVar23 + 1) * 0x10 & 0x3fff0 | uVar15 & 0xfffc000f;\n  }\n  uVar4 = *param_2;\n  uVar23 = param_2[2];\n  puVar3 = (uint *)param_2[5];\n  uVar24 = (ulonglong)(uint)param_2[4];\n  bVar5 = false;\n  do {\n    iVar8 = iVar9;\n    if (iVar9 < (int)uVar21) {\n      if (uVar18 != 0) {\n        local_3d0 = puVar6[6] * iVar9;\n        local_3c8 = puVar6[8] * iVar9;\n        cVar1 = *(char *)(puVar6 + 10);\n        bVar2 = *(byte *)((int)puVar6 + 0x29);\n        uVar10 = puVar6[0xb];\n        uVar15 = puVar6[0xc];\n        uVar16 = puVar6[0xd];\n        do {\n          iVar9 = 1;\n          if (bVar2 == 0) {\nLAB_00e30cc8:\n            if (cVar1 != '\\x01') {\n              (**(code **)(&PTR_PTR_01898778)[cVar1])\n                        (uVar23 + local_3d0,\n                         (uint)uVar24 + local_3c8 + ((uint)LZCOUNT((uint)bVar2) >> 5 ^ 1),local_3b8,\n                         uVar4,puVar3);\n              iVar9 = 0;\n              goto LAB_00e30e5c;\n            }\n            if (iVar9 == 0) goto LAB_00e30e5c;\n            aiStack_3a4[local_3a8 * 6] = (int)puVar6;\n            aiStack_3a4[local_3a8 * 6 + 1] = iVar8;\n            *(int *)(abStack_398 + local_3a8 * 0x18 + -4) = (int)uVar21;\n            abStack_398[local_3a8 * 0x18] = (byte)uVar18;\n            auStack_394[local_3a8 * 6] = uVar23;\n            auStack_394[local_3a8 * 6 + 1] = (uint)uVar24;\n            uVar11 = (int)uVar10 >> 0xd;\n            iVar8 = *DAT_01896d50 + ((uVar11 >> 0x12 | 0x3ff) & uVar11) * 0x40;\n            iVar7 = *(int *)(iVar8 + 0x10) + (uVar10 & 0x1fff) * *(int *)(iVar8 + 0x30);\n            puVar6 = (uint *)0x0;\n            iVar7 = iVar7 - (*(uint *)(iVar7 + 8) & *(uint *)(iVar8 + 0x34));\n            iVar8 = *(int *)(iVar7 + 0x30);\n            if (iVar8 != 0) {\n              puVar6 = (uint *)(iVar7 + iVar8 + 0x30);\n            }\n            iVar8 = -1;\n            uVar21 = (ulonglong)puVar6[5];\n            lVar17 = (longlong)((int)puVar6[5] >> 0x1f) - uVar21;\n            uVar18 = (ulonglong)(lVar17 << 0x20) >> 0x3f;\n            if (-1 < (int)lVar17) {\n              uVar21 = (ulonglong)*puVar6;\n            }\n            local_3b8[0] = (char)(uVar15 >> 0x18);\n            if (('\\0' < local_3b8[0]) && (local_3b8[0] < '\\x02')) {\n              uVar21 = (ulonglong)*(uint *)(uVar23 + uVar16);\n            }\n            uVar23 = uVar23 + local_3d0;\n            if (bVar2 == 0) {\n              uVar24 = uVar24 + local_3c8;\n              local_3a8 = local_3a8 + 1;\n            }\n            else {\n              uVar24 = uVar24 + local_3c8 + 1;\n              local_3a8 = local_3a8 + 1;\n            }\n          }\n          else {\n            iVar9 = FUN_00bef1e4(uVar4);\n            uVar11 = puVar3[1];\n            uVar19 = uVar24 + local_3c8;\n            uVar13 = (uint)uVar19;\n            uVar12 = uVar13 >> 5 & 0xffff;\n            uVar14 = (uVar11 >> 0x12 ^ 0x2000) - 0x2000;\n            uVar20 = (uint)(1L << (uVar19 & 0x1f));\n            if ((uVar14 == 0xffffffff) || (iVar9 != 0 || uVar14 == 0xfffffffe)) {\n              if (((uVar14 == 0xffffffff) || (uVar14 == 0xfffffffe)) ||\n                 ((uVar12 != uVar14 && (*puVar3 != 0)))) {\n                if (uVar14 != 0xfffffffe) {\n                  FUN_0027761c(puVar3,uVar13 + 1);\n                }\n                uVar11 = uVar13 >> 3 & 0x3fffc;\n                if (iVar9 == 0) {\n                  uVar13 = *puVar3;\n                  uVar20 = *(uint *)(uVar13 + uVar11) & ~uVar20;\n                }\n                else {\n                  uVar13 = *puVar3;\n                  uVar20 = *(uint *)(uVar13 + uVar11) | uVar20;\n                }\n                *(uint *)(uVar11 + uVar13) = uVar20;\n                uVar11 = puVar3[1];\n              }\n              else {\n                uVar11 = (uint)((uVar19 & 0x7ffe0) << 0xd) | uVar11 & 0x3ffff;\n                puVar3[1] = uVar11;\n                *puVar3 = *puVar3 | uVar20;\n              }\n            }\n            else if (uVar12 == uVar14) {\n              *puVar3 = *puVar3 & ~uVar20;\n            }\n            if ((int)((uVar11 >> 4 & 0x3fff ^ 0x2000) - 0x2000) < (int)(short)(uVar19 + 1)) {\n              puVar3[1] = (uint)((uVar19 + 1 & 0xffffffff) << 4) & 0x3fff0 | uVar11 & 0xfffc000f;\n            }\n            if (iVar9 != 0) goto LAB_00e30cc8;\nLAB_00e30e5c:\n            if (bVar5) goto LAB_00e30ef8;\n            iVar8 = iVar8 + 1;\n            local_3d0 = local_3d0 + puVar6[6];\n            local_3c8 = local_3c8 + puVar6[8];\n          }\n          if ((iVar9 != 0) || ((int)uVar21 <= iVar8)) goto LAB_00e30ef8;\n        } while( true );\n      }\n      iVar7 = 1;\n      if (*(char *)((int)puVar6 + iVar9 * 0x28 + 0x29) != '\\0') {\n        iVar7 = FUN_00bef1e4(uVar4);\n        uVar10 = puVar3[1];\n        uVar19 = uVar24 + puVar6[iVar9 * 10 + 8];\n        uVar15 = (uint)uVar19;\n        uVar11 = uVar15 >> 5 & 0xffff;\n        uVar13 = (uVar10 >> 0x12 ^ 0x2000) - 0x2000;\n        uVar16 = (uint)(1L << (uVar19 & 0x1f));\n        if ((uVar13 == 0xffffffff) || (iVar7 != 0 || uVar13 == 0xfffffffe)) {\n          if (((uVar13 == 0xffffffff) || (uVar13 == 0xfffffffe)) ||\n             ((uVar11 != uVar13 && (*puVar3 != 0)))) {\n            if (uVar13 != 0xfffffffe) {\n              FUN_0027761c(puVar3,uVar15 + 1);\n            }\n            uVar10 = uVar15 >> 3 & 0x3fffc;\n            if (iVar7 == 0) {\n              uVar15 = *puVar3;\n              uVar16 = *(uint *)(uVar15 + uVar10) & ~uVar16;\n            }\n            else {\n              uVar15 = *puVar3;\n              uVar16 = *(uint *)(uVar15 + uVar10) | uVar16;\n            }\n            *(uint *)(uVar10 + uVar15) = uVar16;\n            uVar10 = puVar3[1];\n          }\n          else {\n            uVar10 = (uint)((uVar19 & 0x7ffe0) << 0xd) | uVar10 & 0x3ffff;\n            puVar3[1] = uVar10;\n            *puVar3 = *puVar3 | uVar16;\n          }\n        }\n        else if (uVar11 == uVar13) {\n          *puVar3 = *puVar3 & ~uVar16;\n        }\n        if ((int)((uVar10 >> 4 & 0x3fff ^ 0x2000) - 0x2000) < (int)(short)(uVar19 + 1)) {\n          puVar3[1] = (uint)((uVar19 + 1 & 0xffffffff) << 4) & 0x3fff0 | uVar10 & 0xfffc000f;\n        }\n        if (iVar7 == 0) goto LAB_00e30ef8;\n      }\n      if (*(char *)(puVar6 + iVar9 * 10 + 10) == '\\x01') {\n        if (iVar7 != 0) {\n          aiStack_3a4[local_3a8 * 6] = (int)puVar6;\n          aiStack_3a4[local_3a8 * 6 + 1] = iVar9;\n          *(int *)(abStack_398 + local_3a8 * 0x18 + -4) = (int)uVar21;\n          abStack_398[local_3a8 * 0x18] = 0;\n          auStack_394[local_3a8 * 6] = uVar23;\n          auStack_394[local_3a8 * 6 + 1] = (uint)uVar24;\n          uVar10 = (int)puVar6[iVar9 * 10 + 0xb] >> 0xd;\n          iVar8 = *DAT_01896d50 + ((uVar10 >> 0x12 | 0x3ff) & uVar10) * 0x40;\n          puVar22 = (uint *)0x0;\n          iVar7 = *(int *)(iVar8 + 0x10) +\n                  (puVar6[iVar9 * 10 + 0xb] & 0x1fff) * *(int *)(iVar8 + 0x30);\n          iVar7 = iVar7 - (*(uint *)(iVar7 + 8) & *(uint *)(iVar8 + 0x34));\n          iVar8 = *(int *)(iVar7 + 0x30);\n          if (iVar8 != 0) {\n            puVar22 = (uint *)(iVar7 + iVar8 + 0x30);\n          }\n          iVar8 = -1;\n          uVar21 = (ulonglong)puVar22[5];\n          lVar17 = (longlong)((int)puVar22[5] >> 0x1f) - uVar21;\n          uVar18 = (ulonglong)(lVar17 << 0x20) >> 0x3f;\n          if (-1 < (int)lVar17) {\n            uVar21 = (ulonglong)*puVar22;\n          }\n          if (('\\0' < *(char *)(puVar6 + iVar9 * 10 + 0xc)) &&\n             (*(char *)(puVar6 + iVar9 * 10 + 0xc) < '\\x02')) {\n            uVar21 = (ulonglong)*(uint *)(uVar23 + puVar6[iVar9 * 10 + 0xd]);\n          }\n          uVar23 = uVar23 + puVar6[iVar9 * 10 + 6];\n          if (*(char *)((int)puVar6 + iVar9 * 0x28 + 0x29) == '\\0') {\n            uVar24 = uVar24 + puVar6[iVar9 * 10 + 8];\n            local_3a8 = local_3a8 + 1;\n            puVar6 = puVar22;\n          }\n          else {\n            uVar24 = uVar24 + puVar6[iVar9 * 10 + 8] + 1;\n            local_3a8 = local_3a8 + 1;\n            puVar6 = puVar22;\n          }\n        }\n      }\n      else {\n        (**(code **)(&PTR_PTR_01898778)[*(char *)(puVar6 + iVar9 * 10 + 10)])\n                  (uVar23 + puVar6[iVar9 * 10 + 6],\n                   (uint)uVar24 + puVar6[iVar9 * 10 + 8] +\n                   ((uint)LZCOUNT((uint)*(byte *)((int)puVar6 + iVar9 * 0x28 + 0x29)) >> 5 ^ 1),\n                   puVar6 + iVar9 * 10 + 0xc,uVar4,puVar3);\n      }\n    }\n    else if (local_3a8 == 0) {\n      bVar5 = true;\n    }\n    else {\n      local_3a8 = local_3a8 + -1;\n      iVar8 = aiStack_3a4[local_3a8 * 6 + 1];\n      uVar21 = (ulonglong)*(uint *)(abStack_398 + local_3a8 * 0x18 + -4);\n      uVar18 = (ulonglong)abStack_398[local_3a8 * 0x18];\n      uVar23 = auStack_394[local_3a8 * 6];\n      uVar24 = (ulonglong)auStack_394[local_3a8 * 6 + 1];\n      puVar6 = (uint *)aiStack_3a4[local_3a8 * 6];\n    }\nLAB_00e30ef8:\n    iVar9 = iVar8 + 1;\n    if (bVar5) {\n      for (; local_3a8 != 0; local_3a8 = local_3a8 + -1) {\n      }\n      FUN_010a21a8();\n      return;\n    }\n  } while( true );\n}\n\n"
+    },
+    {
+      "requested": "00e45744",
+      "resolved": "00e45744",
+      "function": ".opd.FUN_00e45744",
+      "entry": "00e45744",
+      "status": "complete",
+      "decompilation": "\nvoid _opd_FUN_00e45744(void)\n\n{\n  undefined8 uVar1;\n  undefined8 uVar2;\n  undefined8 uVar3;\n  undefined8 in_r6;\n  undefined4 local_38;\n  undefined4 local_34;\n  undefined1 local_30;\n  undefined1 local_2f [47];\n  \n  uVar1 = FUN_010a2190();\n  FUN_001db1a8(*(undefined4 *)PTR_DAT_018e903c,in_r6,&local_30,&local_30,0);\n  FUN_001db1a8(*(undefined4 *)PTR_DAT_018e902c,in_r6,local_2f,local_2f,0);\n  FUN_0028a2a4(uVar1,local_30,local_2f[0]);\n  FUN_00289f30(&local_38,uVar1);\n  uVar2 = _opd_FUN_001da238(uVar1);\n  uVar3 = _opd_FUN_001da238(uVar1);\n  FUN_001db1a8(local_38,in_r6,uVar2,uVar3,0);\n  FUN_00289ec4(&local_34,uVar1);\n  uVar2 = _opd_FUN_0026f8a8(uVar1);\n  uVar1 = _opd_FUN_0026f8a8(uVar1);\n  FUN_001db1a8(local_34,in_r6,uVar2,uVar1,0);\n  return;\n}\n\n"
+    },
+    {
+      "requested": "0028a2a4",
+      "resolved": "0028a2a4",
+      "function": "FUN_0028a2a4",
+      "entry": "0028a2a4",
+      "status": "complete",
+      "decompilation": "\nvoid FUN_0028a2a4(undefined1 *param_1,undefined1 param_2,undefined1 param_3)\n\n{\n  *param_1 = param_2;\n  *(undefined8 *)(param_1 + 0x10) = 0;\n  *(undefined8 *)(param_1 + 0x18) = 0;\n  *(undefined8 *)(param_1 + 0x20) = 0;\n  *(undefined8 *)(param_1 + 0x28) = 0;\n  *(undefined8 *)(param_1 + 0x30) = 0;\n  *(undefined8 *)(param_1 + 0x38) = 0;\n  param_1[4] = param_3;\n  *(undefined4 *)(param_1 + 8) = 0;\n  return;\n}\n\n"
+    }
+  ],
+  "spans": [
+    {
+      "role": "complete generic schema traversal",
+      "first": "00e30738",
+      "end_exclusive": "00e30f60",
+      "file_offset": 14812984,
+      "original_file_offset": 14812984,
+      "raw_hex": "7c0802a648271a1df821fbc1f8010450607b000039c000006090000061dc000091c10098835b0014809000047f43fe707efa18108070000856f70ffe7c8418002c17000040820008835b00004186000c80bb00084bb6dbf583b0001483f0000c39e0000157fe06fe7dfef03680dd000457e5dc3e54c374be6867200030e7e0002c87fffe2c07ffff4c423382418200387c05380041820010807d00002c03000040820024809d000054c303be7c84f378607e000053fe681a909d000093dd0004480000204086075057e3ebba809d00007ca4182e7ca5f3787ca4192e83dd000457c3e4be33ff0001686320007fe407343063e0007c0320004080000c53fe23b693dd0004829000003221009c83b0000883f0001483d0001061d000007c1cd0004080065856e3063e3e40018a2c03000032528778408202d07b832ea47b841f243aa000017c6320147f3b1814307900187b3900207863002088990029f86103a02c0400004182010c628300004bdbe94183190020809f0004607500007f1ec014548674be571606fe7df6b03668c620005705dc3e30c6e0007ed3b0f82c06ffff4182002c2c9500002c06fffe4c4233424182001c7c0530004082008c807f00007c639838907f00004800007c2c06ffff4182003c2c06fffe418200347c05300041820010807f00002c03000040820020548403be807f00005304681a7c63b378909f0004907f00004800003c2c06fffe408205f05704ebba2c1500004182001480bf00007c65202e7c76b3784800001080bf00007ec5202e7ed698387ec4292e809f00045483e4be33180001686320007f0507343063e0002c9500007c0328004080000c530423b6909f000441860554889900282c9500007c8407743064ffff2c0300004182005878831764889900296286000080b9002063e70000811900187c8400347d3e28147d52182e5483dffee8a103a07c9d401468680001788300207c894014810a000030a500187c8407b47d0903a64e9e0421480004e8418604e4808100983c60018978851f24308400017cc528147ca53014908100987c858814788400209364000093840004934400089ae4000c93a4001093c400148099002c80636d507c856e70548404fe54a674be60c603ff806300007cc5283854a530327c6328147863002061da000080a300307c8429d680a30010806300347c8520147885002080a500087ca318387c8320107884002080a400302c0500004182000c7f442814335a00307b5b00203b80ffff835b00147f44fe707efa201056f70ffe2c17000040820008835b000088790030809900187c63077480b900342c8300012c03000040810014418500107c7d28147863002083430000887900297fbd20142c03000040820010807900207fde181448000010807900207fde181433de0001480003c07b630020808300189081007080a3001c7c84e1d690a1007480c300207ca5e1d690c10078c02300247cc6e1d6d021007c88e3002898e1008088e3002998e1008180e3002c90e1008480e3003081030034812300388063003c90e100889101008c91210090906100949081007090a1007490c10078886100813b2000012c0300004182010c628300004bdbe62182a10078809f0004607900007ebea814548674be56b806fe7df8c03668c6200056a5dc3e30c6e0007f16c0f82c06ffff4182002c2c9900002c06fffe4c4233424182001c7c0530004082008c807f00007c63b038907f00004800007c2c06ffff4182003c2c06fffe418200347c05300041820010807f00002c03000040820020548403be807f000052a4681a7c63c378909f0004907f00004800003c2c06fffe408202bc56a4ebba2c1900004182001480bf00007c65202e7c78c3784800001080bf00007f05202e7f18b0387f04292e809f00045483e4be32b50001686320007ea507343063e0002c9900007c0328004080000c52a423b6909f000441860198888100802c9900007c8407743064ffff2c03000041820058788317648881008130a1008880e1007862860000810100707c8400347cfe38147d32182e5483dffe7c9d401468680001788300207c87401480e900007c8407b47ce903a663e700004e9e042161d900004800012c41860128808100983c60018978851f24308400017cc528147ca53014908100987c912814788400209364000093840004934400089ae4000c93a4001093c400148081008480636d507c856e70548404fe54a674be60c603ff806300007cc5283854a530327c6328147863002080a300307c8429d680a30010806300347ca5201461c4000078a6002080c600087cc318387f4328107b5a002080ba00302c0500004182000c7c9a281430840030789b00203b80ffff835b00147f44fe707efa201056f70ffe2c17000040820008835b00008861008880a100707c6307748081008c2c8300012c03000040810014418500107c7d20147863002083430000886100817fbd28142c03000040820010806100787fde181448000010806100787fde181433de0001480000442c1000004082004c7b63002080810070339c000180a3001880c100747c84281480a10078908100708083001c7c86201490810074806300207c651814906100787c9cd0002c190000408200084184fd084800004c808100982c0400004082000c3a000001480000383064ffff78641f247ca420147c8428147c848814788400208364000083840004834400088ae4000c83a4001083c40014906100982c100000339c00014182f954806100982c0300004082000c38210440482712943063ffff906100984bffffe43095000163e300007c8407b44b4466ed4bfffd383098000163e300007c8407b44b4466d94bfffa04309f000163a300007c8407b44b4466c54bfff8a4",
+      "sha256": "c5b837b8a9c3a331bcf7e8239affa349d811cb10dc19585c853e0efe76aac71f"
+    },
+    {
+      "role": "type38 decoder",
+      "first": "00e45744",
+      "end_exclusive": "00e45834",
+      "file_offset": 14899012,
+      "original_file_offset": 14899012,
+      "raw_hex": "7c0802a64825ca49f821ff51f80100c03ca0018f60df0000607e000063e4000038e000008105903c30a1008060a60000806800004b395a313c60018f30a1008163e4000038e0000060a600008063902c806300004b395a118881008088a1008163c300007c8407747ca507744b444af53061007863c400004b44477563c3000083a100784b394a71607c000063c300004b394a656066000063a3000063e400006385000038e000004b3959bd3061007c63c400004b4446cd63c3000083a1007c4b42a0a5607c000063c300004b42a0996066000063a3000063e400006385000038e000004b395981382100b04825c9b0",
+      "sha256": "caf137a1a75d9138a616862f27173687cf6fa65c7a62166748172ba08ecc4edc"
+    },
+    {
+      "role": "type38 selector/payload initializer",
+      "first": "0028a2a4",
+      "end_exclusive": "0028a2d4",
+      "file_offset": 2597540,
+      "original_file_offset": 2597540,
+      "raw_hex": "38c000009883000038e00000f8c30010f8c30018f8c30020f8c30028f8c30030f8c3003898a3000490e300084e800020",
+      "sha256": "cf4f84c4343020cbd71f6a9abfad4a887dd5873aab4ac5a330035daf56d791b3"
+    },
+    {
+      "role": "type38 dispatch table slot",
+      "first": "01898810",
+      "end_exclusive": "01898814",
+      "file_offset": 25724944,
+      "original_file_offset": 25724944,
+      "raw_hex": "01851818",
+      "sha256": "def275beba73c97c74b8ddddc34564968b718c335b66de7dc12762b4a05b46ea"
+    },
+    {
+      "role": "type38 OPD+TOC",
+      "first": "01851818",
+      "end_exclusive": "01851820",
+      "file_offset": 25434136,
+      "original_file_offset": 25434136,
+      "raw_hex": "00e4574401891798",
+      "sha256": "a7800301dde4b3ac870359451897630746a84f2cf243f3e74ee8cbb6375f95d4"
+    },
+    {
+      "role": "single-bit reader fast path",
+      "first": "00bef1e4",
+      "end_exclusive": "00bef240",
+      "file_offset": 12448228,
+      "original_file_offset": 12448228,
+      "raw_hex": "7c0802a6481a983df821ffc1f8010050808300282804004040800044e8a3002038c0000078a70fe02c2700004182000838c000016067000078a50fa460c300003084000180c7001cf8a7002030a600019087002890a7001c480000d0",
+      "sha256": "20174bb2e5230e68c432041507a6e28efabd9c0c80f0cc7dd2203d82ddc8ae5b"
+    }
+  ],
+  "verified_branch_targets": {
+    "00e30784": "00e30790",
+    "00e3078c": "0099e380",
+    "00e30858": "00e30eb0",
+    "00e30bc4": "00bef1e4",
+    "00e30cc4": "00e30e5c",
+    "00e30ea8": "00e30bb0",
+    "00e457b0": "0028a2a4"
+  },
+  "dispatch": {
+    "native_type": 38,
+    "table": "01898778",
+    "entry": "01898810",
+    "opd": "01851818",
+    "code": "00e45744",
+    "toc": "01891798"
+  },
+  "findings": [
+    "00e30760..8c compares supplied source and destination; different buffers invoke0099e380 with the native schema byte length. The traversal starts from supplied storage rather than zeroing its destination.",
+    "Counted descent00e30e04..2c reads active count from the decoded parent field for aux selector1.80804370 has that exact selector/offset and delegates to80804242. The iterator visits only indices below that active count.",
+    "For optional array entries,00e30bc4 obtains presence through00bef1e4. A zero at00e30cc4 branches to00e30e5c, skipping payload decoder dispatch00e30cc8..d28. Intervening writes update presence bookkeeping, not command-slot payload.00e30e6c advances the index/strides and00e30e9c..a8 stops at count; no tail clearing is invoked.",
+    "Present type38 dispatches through01898778[38]\u2192OPD01851818\u219200e45744. Its call00e457b0\u21920028a2a4 sets key selector+0/value selector+4, clears counter+8 and payload+10..3f before selected schemas decode. A selected empty command reinitializes that slot; absence skips this operation.",
+    "Revision/start-cursor/advance is a separate later consumer stage. Retaining storage does not imply replay, undo, terminal completion or cancellation of earlier command effects."
+  ],
+  "limits": [
+    "Static native decoder/storage semantics only; no new client execution, command-class result or visual grade.",
+    "Fresh/reset objects can begin from constructor defaults; old storage surviving reset and never-published default selectors are not qualified here.",
+    "The server merger and reset/regrowth projection are separate implementations mirroring supplied prior storage. Their existing behavioral tests were inspected, not newly executed."
+  ],
+  "prior_native_account": {
+    "path": "captures/rpcs3/analysis/20260927-offline-encounter-audit/native-command-retention.md",
+    "bytes": 4072,
+    "sha256": "942569b711a27ae2350bfe7134782cc3675a27013282cd734401165ba4300a01"
+  },
+  "reproduction": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/command-containers077/seal078.py",
+    "bytes": 8612,
+    "sha256": "37c935d683df746cced554f2b84b2351bb57301810f6c4a834c45aa421dfdb30"
+  }
+}

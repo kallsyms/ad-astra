@@ -1,0 +1,176 @@
+{
+  "scope": "Observed Actor37 -> full entity -> actual holder-linked target association only",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "observations": 5,
+  "actor": {
+    "generation": 1,
+    "actor_handle": 1190494235,
+    "actor": 1621231648,
+    "entity": 1861976851,
+    "entity_row": 1613574464
+  },
+  "recipients": [
+    {
+      "handle": 1811751007,
+      "node": 1612281824,
+      "next_handle": 4294967295,
+      "target_entity": 1861976851
+    }
+  ],
+  "original_trace_sha256": "e6756f6de4bb37546d198a87571ba91acd8443b84f9419dc89ab56313ca34592",
+  "streams": [
+    {
+      "context": 86,
+      "sent_at": 1793676270.868373,
+      "target": {
+        "key": "51d22aa9",
+        "variant": 33,
+        "index": 61,
+        "bits": 96,
+        "sha256": "af400d63dbc3c4f3f46f2041a8215b959a3514c1110d924eef24ef8aeec43154",
+        "payload_hex": "c70100123aa8e91554838025",
+        "payload_sha256": "af400d63dbc3c4f3f46f2041a8215b959a3514c1110d924eef24ef8aeec43154"
+      },
+      "reference": [
+        1372727977,
+        2,
+        37
+      ],
+      "full_native_tree": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "10",
+              "present": true,
+              "value": [
+                [
+                  {
+                    "offset": "30",
+                    "present": true,
+                    "value": {
+                      "selector_present": true,
+                      "handle": "8080091d",
+                      "fields": [
+                        {
+                          "offset": "0",
+                          "present": true,
+                          "value": 1
+                        },
+                        {
+                          "offset": "4",
+                          "present": true,
+                          "value": [
+                            {
+                              "offset": "0",
+                              "present": true,
+                              "value": 1372727977
+                            },
+                            {
+                              "offset": "4",
+                              "present": true,
+                              "value": 3
+                            },
+                            {
+                              "offset": "6",
+                              "present": true,
+                              "value": 32805
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "context": 87,
+      "sent_at": 1793676271.1180382,
+      "target": {
+        "key": "51d22aa9",
+        "variant": 33,
+        "index": 61,
+        "bits": 96,
+        "sha256": "03505e9a075cf718f1f54e2d5183d5fe2eb8833add3e7a4579232b12537aadae",
+        "payload_hex": "c70100123ac08e4ee2807fff",
+        "payload_sha256": "03505e9a075cf718f1f54e2d5183d5fe2eb8833add3e7a4579232b12537aadae"
+      },
+      "reference": [
+        2166136261,
+        -1,
+        -1
+      ],
+      "full_native_tree": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "10",
+              "present": true,
+              "value": [
+                [
+                  {
+                    "offset": "30",
+                    "present": true,
+                    "value": {
+                      "selector_present": true,
+                      "handle": "8080091d",
+                      "fields": [
+                        {
+                          "offset": "0",
+                          "present": true,
+                          "value": 1
+                        },
+                        {
+                          "offset": "4",
+                          "present": true,
+                          "value": [
+                            {
+                              "offset": "0",
+                              "present": true,
+                              "value": 2166136261
+                            },
+                            {
+                              "offset": "4",
+                              "present": true,
+                              "value": 0
+                            },
+                            {
+                              "offset": "6",
+                              "present": true,
+                              "value": 32767
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "B_read_after_sent_seconds": 0.03400230407714844,
+  "B_limit": "Raw mismatching native reference was not retained. Prior A versus foreign value is unknown. No removal, A2, restoration or pixel claim.",
+  "result": "Qualified initial/same-Actor association; causal contrast incomplete"
+}

@@ -139,7 +139,7 @@ func TestTheDreadnaughtAllPrivateScenesConstructWithoutServingTokenCommands(t *t
 	}
 	core := &selectedAccountCore{Catalog: definition.Catalog, Definition: definition.Global}
 	startup, err := newConfiguredDestinationStartup(core, *definition.Mission.Startup)
-	if err != nil || startup.Complete || startup.InitialLoadComplete || startup.Cinematic.Phase != CinematicIdle ||
+	if err != nil || startup.Complete || startup.InitialLoadComplete || startup.Cinematic.Revision != cinematicInitialRevision ||
 		startup.CinematicKey == nil || *startup.CinematicKey != (StorySensorKey{theDreadnaughtMission, 6, 0}) || startup.Playable.Index != 128 {
 		t.Fatal("intro reconstruction bypassed the pending owned startup lifecycle", err)
 	}

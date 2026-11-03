@@ -1,0 +1,30 @@
+{
+  "phase": "private equipment lock server build",
+  "started_unix": 1793060128.8181498,
+  "finished_unix": 1793060136.4258153,
+  "command": [
+    "go",
+    "build",
+    "-p",
+    "2",
+    "-o",
+    "/home/nickgregory/d1-visual-semantics-20261026/equipment/bin/d1-v2-server-lock-probe",
+    "./v2/cmd/d1-v2-server"
+  ],
+  "exit_code": 0,
+  "production_variant_build_number": 1,
+  "maximum_production_variant_builds": 2,
+  "GOMAXPROCS": 2,
+  "toolchain": "go version go1.26.3 linux/amd64",
+  "fixture_files": {
+    "v2/internal/bap/server.go": "82a3a1308ef307d2309c20b110d40b3529c8711de83315ef014912479e8b486c",
+    "v2/internal/bap/visual_semantics_equipment_lock_fixture.go": "0bcd99b0c97d57d8a047772bcc53eef90bcf049225c6c9677b40c4983cb53197",
+    "v2/internal/bap/visual_semantics_equipment_lock_fixture_test.go": "4d87ba431a20c50ee67b12599442029a4dc653df1751c4d777338e19a3cd0e43",
+    "v2/internal/bap/visual_semantics_probe_fixture.go": "c58ecb6f8bf590c36b419f825b626d6ae26cb8fec732bbbef00a1faf1b6b7404",
+    "v2/internal/bap/visual_semantics_probe_fixture_test.go": "913c529717481fb20767d3ebaa22e923c578fb4fb3633fa0bd9fd98c98296df4"
+  },
+  "baseline_launcher_unchanged": true,
+  "native_acceptance": "none;ordinary baseline equip must precede this fixture",
+  "binary_sha256": "45c00335285d5552bf2a09a1a69bcaff811701fc457421c0351e6467c3eff28e",
+  "binary_bytes": 162555266
+}

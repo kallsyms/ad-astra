@@ -1,0 +1,19 @@
+{
+  "status": "Focused checks and single private build passed. No runtime yet.",
+  "source": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/roster-light-source",
+  "baseline_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "overlay_sha256": "79c6e255459cb78434e562ae981378426eb6bcb076cfac3b5f466dc4ef6934fd",
+  "binary_sha256": "411e57b48c4bba129644c89785c72dff5c836eede35edc0e8831f17dab739de7",
+  "binary": "equipment/bin/d1-v2-server-roster-light-probe",
+  "GOTOOLCHAIN": "go1.26.3",
+  "GOMAXPROCS": 2,
+  "parallel_packages": 2,
+  "focused_command": "go test -p2 ./v2/internal/bap -run ^TestVisualRosterLight -count=1",
+  "focused_top_level_tests": 6,
+  "test_log": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/roster-light-focused001/tests.stdout",
+  "build_command": "go build -p2 -o equipment/bin/d1-v2-server-roster-light-probe ./v2/cmd/d1-v2-server",
+  "independent_native_outputs": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/roster-light-focused001/typed-outputs/independent-output-receipt.json",
+  "native_result": "Complete emitted A/B/A2 envelopes independently decoded with pristine ELF; sole stat0 Value1/42/1, target950B A2 exact and non-target account body identical.",
+  "runtime_gate": "Actual readable own P3 yellow Light1 A remains mandatory before B.",
+  "build_slot_released": true
+}

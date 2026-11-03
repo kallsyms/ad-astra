@@ -119,13 +119,13 @@ func TestCreateCharacterStatusBuilder(t *testing.T) {
 }
 
 func TestGeneratedRequestParsers(t *testing.T) {
-	usePackagePayload, err := hex.DecodeString("019200000000000000004af14000000080")
+	useItemPayload, err := hex.DecodeString("019200000000000000004af14000000080")
 	if err != nil {
 		t.Fatal(err)
 	}
-	usePackage, ok := ParseUseRewardPackageRequest(usePackagePayload)
-	if !ok || usePackage.PackageKey != 0 || hex.EncodeToString(usePackage.Tail) != "4af14000000080" {
-		t.Fatalf("use-package parser = %+v ok=%v", usePackage, ok)
+	useItem, ok := ParseUseItemRequest(useItemPayload)
+	if !ok || useItem.ItemKey != 0 || hex.EncodeToString(useItem.Tail) != "4af14000000080" {
+		t.Fatalf("item-use parser = %+v ok=%v", useItem, ok)
 	}
 	equip, ok := ParseEquipItemRequest([]byte{0x01, 0x93, 0x60, 0x00, 0x00, 0x19, 0xd4, 0x57, 0x93, 0x72, 0x00})
 	if !ok || equip.ItemKey != 0x60000019d4579372 || equip.Tail != 0 {

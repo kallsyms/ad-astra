@@ -1,0 +1,19 @@
+pristine_sha256=c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8 range=0x002b9d80:0x002b9dc8
+0x002b9d80: 3c6001ab  lis r3, 0x1ab
+0x002b9d84: 80636710  lwz r3, 0x6710(r3)
+0x002b9d88: c0430008  lfs f2, 8(r3)
+0x002b9d8c: ec2100b2  fmuls f1, f1, f2
+0x002b9d90: 4e800020  blr
+0x002b9d94: 00000000  UNKNOWN_WORD
+0x002b9d98: 3c6001ab  lis r3, 0x1ab
+0x002b9d9c: 80636710  lwz r3, 0x6710(r3)
+0x002b9da0: 2c030000  cmpwi r3, 0
+0x002b9da4: 41820034  beq 0x2b9dd8
+0x002b9da8: 88830000  lbz r4, 0(r3)
+0x002b9dac: 2c040000  cmpwi r4, 0
+0x002b9db0: 41820028  beq 0x2b9dd8
+0x002b9db4: 8083000c  lwz r4, 0xc(r3)
+0x002b9db8: 7c8407b4  extsw r4, r4
+0x002b9dbc: f881fff0  std r4, -0x10(r1)
+0x002b9dc0: c0230008  lfs f1, 8(r3)
+0x002b9dc4: c841fff0  lfd f2, -0x10(r1)

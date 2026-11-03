@@ -1,0 +1,50 @@
+[
+  {
+    "label": "focused280",
+    "argv": [
+      "go",
+      "test",
+      "-p",
+      "2",
+      "-count=1",
+      "-v",
+      "-run",
+      "^TestObjectSource275",
+      "./v2/internal/bap"
+    ],
+    "exit": 0,
+    "seconds": 52.03019070625305,
+    "log_sha256": "8db83766e5aabb2262d3dfa6ba8ca4400762b5810f8168df691222f205663e56"
+  },
+  {
+    "label": "race280",
+    "argv": [
+      "go",
+      "test",
+      "-race",
+      "-p",
+      "2",
+      "-count=1",
+      "-run",
+      "^TestObjectSource275",
+      "./v2/internal/bap"
+    ],
+    "exit": 0,
+    "seconds": 102.38830494880676,
+    "log_sha256": "555a7f778444f74162d55ae79acbe6d9392f32b7cfa1fb5f81482265ea3162b8"
+  },
+  {
+    "label": "staticcheck280",
+    "argv": [
+      "go",
+      "run",
+      "-p",
+      "2",
+      "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+      "./v2/internal/bap"
+    ],
+    "exit": 1,
+    "seconds": 61.907655239105225,
+    "log_sha256": "53b61c67f720a02fa840fad0c0bfd6b3ca93d24967ddffe3de51e89f944b51ba"
+  }
+]

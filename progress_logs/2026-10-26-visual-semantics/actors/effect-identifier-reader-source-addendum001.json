@@ -1,0 +1,27 @@
+{
+  "format_version": 1,
+  "status": "Bounded source addendum for read-only implementation; no new runtime claim",
+  "prior_source_report": "effect-identifier-source-review001.json",
+  "prior_source_report_sha256": "9baf367a459e303958180bc51cacfc4d5521a3302ed398838436b6846c285f09",
+  "exact_metadata": {
+    "path": "effect-identifier-source001/80aac612_ref-8080058a_type-10_subtype-00.bin",
+    "sha256": "af65c39500d524ec3176ea132233e4f54ae1d7968236d30604721f0d860e6460",
+    "bytes": 176,
+    "header_words": [
+      "000000b0",
+      "8080212a",
+      "808027dc",
+      "00000008",
+      "00000010"
+    ],
+    "meaning": "word0 bounds this exact serialized blob; word8 declares808027dc, while external entry reference8080058a belongs to the package/type-loader namespace. Native getter pair at relative+38/+3c fits the declared method-array bounds. Raw loader-output pointer/adjustment cells are not a live receiver proof."
+  },
+  "implementation": "read_player_effect_identifiers.py",
+  "preflight": "effect-identifier-reader-preflight001.json",
+  "known_limits": [
+    "Fresh loaded query wrapper handle is required to equal808027dc in this narrow reader; any different actual initialization is a recorded setup refusal, not a native absence result.",
+    "All selected receivers must resolve to the exact004a0cb4 callback/TOC and their own embedded8080255d source root. Unknown implementation or unsupported extent/mask refuses completeness.",
+    "Context callback is an integration prerequisite and must perform the existing process/current/full-owned-candidate/source bracket. This module is not yet a standalone deployed host reader.",
+    "Independent review is pending. No CLI, Go adapter, serving build, or runtime is activated."
+  ]
+}

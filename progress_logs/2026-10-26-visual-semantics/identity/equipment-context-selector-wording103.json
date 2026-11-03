@@ -1,0 +1,32 @@
+{
+  "id": "equipment-context-selector-wording103",
+  "authorization": "Root directed only stale required-vs-optional wording1242/1243, preserving007 contract; equipment explicit two-row lease",
+  "before_inventory_sha256": "59430bdd7eb0648f55b43c8a7fd428f9a88b9eb5bf016ca43a423cafde888fce",
+  "after_inventory_sha256": "b998fb80c5d08b825f37238db34d217233956e627dfcfe33fa9b6abe94f385be",
+  "changes": [
+    {
+      "row": 1242,
+      "source_id": "sym_ecf215135ad0372135d24326",
+      "from": "Required canonical activity kind",
+      "to": "Optional canonical server activity-kind filter; empty omits this filter on independently qualified event evidence.",
+      "existing_root_review": "identity-source-assoc007-sym_ecf215135ad0372135d24326"
+    },
+    {
+      "row": 1243,
+      "source_id": "sym_f88216802ec873dae032cab3",
+      "from": "Required registered public activity identity",
+      "to": "Optional public activity-identity filter; zero omits this filter on independently qualified event evidence.",
+      "existing_root_review": "identity-source-assoc007-sym_f88216802ec873dae032cab3"
+    }
+  ],
+  "changed_rows": [
+    1242,
+    1243
+  ],
+  "existing_source_contract": "identity/source-association-007-evidence.json#objective-event-activity-context",
+  "disposition": {
+    "path": "identity/equipment-context-selectors102-disposition.json",
+    "sha256": "2de9cdba593b00385556d74b3b6c408f76e695abd81ef4e4deac2a721761665d"
+  },
+  "validation": "Only claimed_meaning differs in exactly1242/1243. Every other selected-row key, every sibling declaration/top-level section and original text outside two rows held; all source reviews, lane/grades/statuses/IDs/evidence/current_run held. No new review acceptance, visual/source coverage, resultledger or production/runtime change."
+}

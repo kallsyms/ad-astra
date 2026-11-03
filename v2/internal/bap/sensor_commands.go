@@ -35,9 +35,13 @@ func (s SequenceSensorState) record(reset bool) (initialSensorRecord, error) {
 	return initialSensorRecord{w.Bytes(), w.BitLen()}, nil
 }
 
-// PerformanceCommand is80800538, the task/state/generation value at native+00
-// of80800556. Task and State identify authored performance graph nodes; the
-// generation belongs to this sensor's current mission instance.
+// PerformanceCommand is 80800538, the task/state/generation value at native +00
+// of 80800556. Task names an authored action under the native performance
+// category. State is a requested authored status hash checked before the native
+// interface acknowledges Generation, not a direct status setter. The retained
+// Skolas receiver tests cached status rows or its active task's status list
+// (003b8fec / 00cac0d0); other category implementations remain separate.
+// Generation belongs to this sensor's current mission instance.
 type PerformanceCommand struct {
 	Task       uint32
 	State      uint32
@@ -52,9 +56,11 @@ type PerformanceArgument struct {
 	Unknown04 uint32
 }
 
-// PerformanceSensorState is family40/schema80800556. Absent fields retain
-// existing state; an explicit empty Arguments vector clears it. Lighting and
-// animation updates commonly change arguments without restarting the task.
+// PerformanceSensorState is family40/schema80800556. The server composer keeps
+// omitted Command/Arguments and replaces explicit Arguments[] with an empty
+// vector. The writer emits only present fields. Native
+// 0021e664 emits pairs through AI policy input84 outside the newer-Generation
+// Task branch; this does not establish their graph or rendered effects.
 // Guardian captures append argument pairs while retaining earlier pairs.
 // These are server-published commands, not client completion callbacks or a
 // recovered duration table; neither hash in PerformanceArgument has a proven role.

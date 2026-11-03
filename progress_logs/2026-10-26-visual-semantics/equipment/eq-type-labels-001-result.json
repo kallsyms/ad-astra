@@ -1,0 +1,190 @@
+{
+  "experiment_id": "eq-type-labels-001",
+  "result": "qualified_observational_associations",
+  "semantic_cases": [
+    {
+      "id": "equipment.definition.item_category.association",
+      "source_ids": [
+        "sym_93460294cb905d9eb43b01b7",
+        "sym_1237a838e0d1d28e5569dbf0",
+        "sym_c27eb15b08ae781b178fff35"
+      ],
+      "claim": "Exact installed definitions classified as ItemTypeWeapon 3 appear in the Primary Weapons drawer with Auto Rifle or Scout Rifle labels and Attack. Scoutmail, classified as ItemTypeArmor 2, appears in Chest Armor with a Chest Armor label and Defense. Original native references bind each owned item to the compact definition.",
+      "limit": "Observational category association across different definitions. No independent mutable ItemType wire field, API delivery behavior, armor equip policy, or exhaustive category coverage.",
+      "result": "qualified_observational_association",
+      "experiment_id": "eq-type-labels-001",
+      "evidence": "eq-type-labels-001-result.json"
+    },
+    {
+      "id": "equipment.definition.item_subtype.association",
+      "source_ids": [
+        "sym_42b1e5611afaa52c0c8bcb2e",
+        "sym_0d49b94730cec4d1118bb2ee"
+      ],
+      "claim": "Common tier 2 primary definitions with subtype 6 (Marshal and Khvostov) display Auto Rifle, while common tier 2 Trax Callum II with subtype 14 displays Scout Rifle. Returning to Marshal restores its Auto Rifle tooltip.",
+      "limit": "Observational installed subtype/type-name association. Name, talent grid and other definition members co-vary. Raw subtype numbers are inventoried separately and do not become new enum obligations. No firing, magazine, damage or independent subtype causality claim.",
+      "result": "qualified_observational_association",
+      "experiment_id": "eq-type-labels-001",
+      "evidence": "eq-type-labels-001-result.json"
+    },
+    {
+      "id": "equipment.definition.rarity.exotic_association",
+      "source_ids": [
+        "sym_0d2e80c78167b8e404379cba",
+        "sym_3259afc88b22e9960412db73"
+      ],
+      "claim": "The exact SUROS definition has TierType 6 and public manifest tierTypeName Exotic. Original native tooltip 356 explicitly prints Exotic at the right of its gold header, opposite Auto Rifle. The detail view has gold presentation; the observed tier 2 common examples have pale presentation. Marshal returns after the contrast.",
+      "limit": "Observational installed rarity association, including literal native Exotic text. No independent mutable TierType wire field, QualityLevel equivalence, exotic uniqueness, dismantle yield, API delivery or all-rarity claim.",
+      "result": "qualified_observational_association",
+      "experiment_id": "eq-type-labels-001",
+      "evidence": "eq-type-labels-001-result.json"
+    }
+  ],
+  "source_ids": [
+    "sym_0d2e80c78167b8e404379cba",
+    "sym_0d49b94730cec4d1118bb2ee",
+    "sym_1237a838e0d1d28e5569dbf0",
+    "sym_3259afc88b22e9960412db73",
+    "sym_42b1e5611afaa52c0c8bcb2e",
+    "sym_93460294cb905d9eb43b01b7",
+    "sym_c27eb15b08ae781b178fff35"
+  ],
+  "context": {
+    "character": "titan-light8",
+    "level": 20,
+    "light": 1,
+    "power": 1,
+    "client_pid": 152775,
+    "main_session": "main-c70a67fc-2fd2-423e-ae9d-091e1cd18f4d",
+    "connection_index": 2,
+    "current_equipment": "Marshal, Scoutmail, Default Shader, Officer Crest and Arcadia held throughout the measured tooltip block.",
+    "definitions": [
+      {
+        "name": "Marshal-A",
+        "key": "60000019d4484597",
+        "raw_kind": 36375,
+        "public_hash": 727840013,
+        "type": 3,
+        "subtype": 6,
+        "tier": 2
+      },
+      {
+        "name": "Khvostov 7G-02",
+        "key": "60000019d4579372",
+        "raw_kind": 36366,
+        "public_hash": 481987224,
+        "type": 3,
+        "subtype": 6,
+        "tier": 2
+      },
+      {
+        "name": "Trax Callum II",
+        "key": "60000019d457b335",
+        "raw_kind": 36372,
+        "public_hash": 1579021061,
+        "type": 3,
+        "subtype": 14,
+        "tier": 2
+      },
+      {
+        "name": "SUROS Regime",
+        "key": "60000019d457b336",
+        "raw_kind": 34841,
+        "public_hash": 119482465,
+        "type": 3,
+        "subtype": 6,
+        "tier": 6
+      },
+      {
+        "name": "Scoutmail",
+        "key": "60000019d457a789",
+        "raw_kind": 32979,
+        "public_hash": 248874959,
+        "type": 2,
+        "subtype": 0,
+        "tier": 2
+      }
+    ]
+  },
+  "source_contract": "type-rarity-source-contract.json",
+  "native_publication": {
+    "original_frame": 3675,
+    "selected_reference_schema": "80801714 /3/1/[slot]/0",
+    "reference_slots": {
+      "Scoutmail": 64,
+      "Khvostov": 93,
+      "Marshal": 94,
+      "Trax": 95,
+      "SUROS": 96
+    },
+    "runtime_schema": "80801732",
+    "description": "The same original frame contains full runtime item bodies and exact selected references for all five observed items. Native Kind is the compact identity; type/subtype/tier are definition metadata, not invented wire scalars."
+  },
+  "database_control": {
+    "A_equals_A2": true,
+    "state_sha256": "a2d639c21364072c8a46edb13a24e7da5039da5d5853409790af7c0a50f3c158",
+    "scope": "All tables included by snapshot_inventory.py are identical, including items, equipment, talents, currencies and selected-reference/order persistence. Raw character profile and quests are outside this helper; no corresponding mutation was requested in this block."
+  },
+  "observations": [
+    {
+      "original": 353,
+      "text": "Marshal-A / Auto Rifle / 12 Attack; pale common presentation."
+    },
+    {
+      "original": 354,
+      "text": "Khvostov 7G-02 / Auto Rifle / 5 Attack. The requested Trax hover first landed on Khvostov; the actual visible item is recorded."
+    },
+    {
+      "original": 355,
+      "text": "Trax Callum II / Scout Rifle / 5 Attack; pale common presentation."
+    },
+    {
+      "original": 356,
+      "text": "SUROS Regime / Auto Rifle / Exotic / 10 Attack; gold presentation. Exotic is faint at the right of the original header."
+    },
+    {
+      "original": 357,
+      "text": "SUROS Regime / AUTO RIFLE detail view with gold accent. The explicit Exotic text witness is original tooltip 356."
+    },
+    {
+      "original": 359,
+      "text": "Return control: Marshal-A / Auto Rifle / 12 Attack and pale presentation."
+    },
+    {
+      "original": 360,
+      "text": "Intermediate armor hover: Lightmail / Gauntlets / 5 Defense. Not used to assert an additional definition identity."
+    },
+    {
+      "original": 361,
+      "text": "Scoutmail / Chest Armor / 17 Defense; pale common presentation."
+    }
+  ],
+  "assistance": [
+    "The existing private typed FixtureGrant operation prepared carried Trax and SUROS at creation level 1 before A. Both receipts distinguish DB commit and successful whole inventory publication. These items were not earned.",
+    "No native Equip, upgrade, dismantle, lock, currency, talent or profile operation occurs during the measured tooltip block. Triangle only opens SUROS details.",
+    "Prepared level 20, settled Early Days and shader discovery prerequisites remain disclosed and held. Custom RPCS3 uses Vulkan, LLVM PPU/SPU and effective Cubeb."
+  ],
+  "restoration": "The original Marshal tooltip is revisited. The complete measured inventory snapshot is unchanged. Both unearned carried grants remain until final restoration of the consistent pretrial disposable DB snapshot.",
+  "external_scope": "rarityNames Unknown/Basic/Common/Uncommon/Rare/Legendary/Exotic is an external inventory model array. This native association does not prove its browser rendering or external API delivery. Native named dismantle tier constants have separate policy consumers.",
+  "evidence": {
+    "case_dir": "cases/eq-type-labels-001",
+    "collector": "collect_type_case.py",
+    "native_evidence": "type-evidence.json",
+    "NAS": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/type-labels-001",
+    "frozen_trace_bytes": 3410815,
+    "frozen_trace_sha256": "35f67087124fa72464ac17506fa2613438a7ee4dc99b1d8627f7d55d757fb292"
+  },
+  "public_manifest": {
+    "path": "infrastructure/public-manifest/world.content",
+    "sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+    "query": "Read-only immutable DestinyInventoryItemDefinition rows selected by signed item hash. Public names/type/tier agree with the pinned compact catalog; SUROS tierTypeName is Exotic."
+  },
+  "dated_addenda": [
+    {
+      "date": "2026-10-27 UTC",
+      "correction": "Independent root review of original 356 found faint Exotic text at the right of the gold tooltip header. An original-pixel crop re-review confirms it. The reduced preview had hidden that text; statements that the native tooltip has no literal Exotic text are incorrect. The immutable original image is unchanged.",
+      "current_claim": "Original 356 visibly labels SUROS Regime as Auto Rifle and Exotic, with gold presentation. Original 357 is its detail view.",
+      "scope": "This strengthens the same observational installed-definition rarity association. It remains separate from mutable TierType causality and all policy consumers."
+    }
+  ]
+}

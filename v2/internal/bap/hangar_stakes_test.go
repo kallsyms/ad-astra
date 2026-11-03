@@ -123,7 +123,7 @@ func TestHangarStakesColdStatesAndTerminalShape(t *testing.T) {
 			if command.Family == 6 {
 				movies++
 				movie, ok := command.State.(CinematicSensorState)
-				if !ok || movie.Phase != CinematicIdle || movie.Source != nullSensorReference() || movie.Team != -1 {
+				if !ok || movie.Revision != cinematicInitialRevision || movie.Source != nullSensorReference() || movie.Team != -1 {
 					t.Fatal("constructor started an unadmitted movie")
 				}
 			}
@@ -260,7 +260,7 @@ func admitHangarStakes(t *testing.T, s *Session, join SelectedAccountRequest) {
 	}
 	advanceLaterMovieRequest(t, s, NewSelectedAccountRequest(join.ServiceToken, SAActivityClientKeepaliveRequest, nil, 0))
 	state := s.activity.cinematic
-	if !state.playing || state.movie.Phase != CinematicPlaying || state.key != (StorySensorKey{hangarStakesMovie, 6, 0}) ||
+	if !state.playing || state.movie.Revision != cinematicStartRevision || state.key != (StorySensorKey{hangarStakesMovie, 6, 0}) ||
 		state.definition.Return != nil || core.City != nil || core.Startup != nil {
 		t.Fatal("normal initial movie was substituted or failed to start")
 	}
@@ -282,7 +282,7 @@ func TestHangarStakesNormalAdmissionAndOwnedRetirement(t *testing.T) {
 	}
 	advanceLaterMovieRequest(t, s, cinematicRequest(t, join, IncidentCinematicStarted, 20, state.owner, state.key))
 	advanceLaterMovieRequest(t, s, cinematicRequest(t, join, IncidentCinematicRetired, 19, state.owner, state.key))
-	if state.completed || state.movie.Phase != CinematicPlaying {
+	if state.completed || state.movie.Revision != cinematicStartRevision {
 		t.Fatal("stale serial retired the movie")
 	}
 	retirement := cinematicRequest(t, join, IncidentCinematicRetired, 21, state.owner, state.key)

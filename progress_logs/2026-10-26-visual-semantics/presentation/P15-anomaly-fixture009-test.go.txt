@@ -1,0 +1,159 @@
+package bap
+
+import (
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/internal/wire"
+)
+
+func TestVisualAnomalyAuthoredConstructor(t *testing.T) {
+	ordinary := activityDefinitions[restorationActivity]
+	if ordinary.Catalog != "restoration" || ordinary.Global.ActivityIndex != 163 || ordinary.Mission == nil {
+		t.Fatal("private map fixture changed ordinary Restoration")
+	}
+	flagCount := 0
+	for _, flag := range generatedSummaryState(time.Unix(1700000000, 0)).UnlockFlags {
+		if flag.ID == 434 {
+			flagCount++
+			if flag.Status != 2 {
+				t.Fatal("private Clash availability did not use native true enum2")
+			}
+		}
+	}
+	if flagCount != 1 {
+		t.Fatal("private Clash availability must be unique in the existing typed summary projection")
+	}
+	bookCount := 0
+	for _, flag := range generatedSummaryState(time.Unix(1700000000, 0)).UnlockFlags {
+		if flag.ID == 98 {
+			bookCount++
+			if flag.Status != 2 {
+				t.Fatal("private Crucible visibility did not use native true enum2")
+			}
+		}
+	}
+	if bookCount != 1 {
+		t.Fatal("private Crucible visibility input must be unique")
+	}
+	definition, err := activityGlobalDefinition(visualAnomalySelection)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if definition.ActivityIndex != 128 || definition.ActivityIdentifier != "pvp_anomaly" ||
+		definition.InitialInsertion != 0 || definition.InitialSpawnHash != EmptyDefinitionHash ||
+		definition.PrimaryChecksum != 0x627186ae || definition.WorldChecksum != 0xc4647343 ||
+		definition.GameplayClockInitiallyPaused || !definition.HasGameplayStatistics {
+		t.Fatal("private definition differs from its fixed authored metadata", definition)
+	}
+	global, err := definition.State(ActivityGlobalInputs{Role: SelectedAccountPrimaryStream, InstanceTime: time.Unix(1700000000, 0)})
+	if err != nil || global.Unknown62A != 95 || global.Unknown62C != 0 || global.ActiveActivityIndex != 128 {
+		t.Fatal("fixed map/mode global", global, err)
+	}
+	scene, err := destinationPackageScene("pvp_anomaly", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	layout, err := destinationAdmissionLayout(scene)
+	if err != nil || layout.Registry != visualAnomalyRegistry || layout.PlayerSlots != 12 ||
+		layout.FirstPlayer != 7 || layout.Scoreboard != 1 || layout.Lifetime != 3 || layout.Timer != 2 {
+		t.Fatal("authored primary admission layout", layout, err)
+	}
+	characters := [20]uint64{0x2000000021f35ec8}
+	records, err := activityAdmissionStateRecords(characters, layout, true, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	player, err := parsePlayerSensorRecord(records[StorySensorKey{visualAnomalyRegistry, 12, 7}])
+	if err != nil || player.Authority == nil || player.Authority.CharacterKey != characters[0] || player.Authority.Team != 16 {
+		t.Fatal("fixed typed admitted player", player, err)
+	}
+	if _, exists := records[StorySensorKey{visualAnomalyRegistry, 12, 19}]; exists {
+		t.Fatal("fixture invented a thirteenth primary player")
+	}
+	world, err := destinationPackageScene("pvp_anomaly_world", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	worldLayout, err := destinationAdmissionLayout(world)
+	if err != nil || worldLayout.Registry != storyCommonRegistry || worldLayout.PlayerSlots != 16 {
+		t.Fatal("ambient layout was aliased to the primary", worldLayout, err)
+	}
+}
+
+func TestVisualAnomalyOrdinaryDirectorAndAdmission(t *testing.T) {
+	main := newPeerPublicationSession(t, NewRegistry(), nil, "anomaly-offline007")
+	main.outbound = make(chan outboundBatch, 8)
+	request := wire.NewEncoder()
+	request.Varint(1, 2)
+	request.Varint(2, uint64(DirectorActivitySubtypeDirectorSelection))
+	request.Varint(3, 0x1234)
+	request.Bytes(11, visualAnomalySelection.Marshal())
+	if err := main.handleDirector(t.Context(), Plaintext{ID: MsgDirectorActivityReq, Context: 10, Payload: request.BytesValue()}); err != nil {
+		t.Fatal("ordinary Director selection", err)
+	}
+	primary, join := admitGeneratedMissionForTest(t, main, "anomaly-primary007", visualAnomalySelection)
+	startupDeliveryWriter(t, primary)
+	if handled, err := primary.handleSelectedAccountCore(t.Context(), join); !handled || err != nil {
+		t.Fatal("ordinary primary join handler", handled, err)
+	}
+	core := primary.selectedCore
+	if core == nil || core.Catalog != "pvp_anomaly" || core.Story != nil || core.Admission == nil ||
+		core.Admission.Registry != visualAnomalyRegistry || core.Admission.PlayerSlots != 12 ||
+		core.scoreboardSensorKey() != (StorySensorKey{visualAnomalyRegistry, 15, 1}) {
+		t.Fatal("ordinary primary core did not retain the fixed typed fixture", core)
+	}
+	if _, ok := core.MissionAuthority[core.scoreboardSensorKey()].(ActivityScoreboard); !ok {
+		t.Fatal("typed primary scoreboard authority was not initialized")
+	}
+	if _, err := core.destinationSensorSnapshot(0, true); err != nil {
+		t.Fatal("complete initial snapshot", err)
+	}
+	owner := main.missionInstance()
+	if owner == nil || owner.sockets[0] != primary || primary.activity != owner {
+		t.Fatal("ordinary admission did not bind the existing Results publication owner")
+	}
+
+	request = wire.NewEncoder()
+	request.Varint(1, 2)
+	request.Varint(2, uint64(DirectorActivitySubtypeDirectorSelection))
+	request.Varint(3, 0x1235)
+	request.Bytes(11, towerActivity.Marshal())
+	if err := main.handleDirector(t.Context(), Plaintext{ID: MsgDirectorActivityReq, Context: 11, Payload: request.BytesValue()}); err != nil {
+		t.Fatal("ordinary departure to a different selection", err)
+	}
+	if handled, err := primary.handleSelectedAccountCore(t.Context(), join); !handled || err == nil {
+		t.Fatal("old join was admitted after the selected activity changed", handled, err)
+	}
+	if owner.sockets[0] != primary || primary.activity != owner || !owner.retired {
+		t.Fatal("refused old join changed the retired publication owner")
+	}
+}
+
+func TestVisualAnomalyAdmissionRefusesRetiredOwner(t *testing.T) {
+	main := newPeerPublicationSession(t, NewRegistry(), nil, "anomaly-retired007")
+	main.outbound = make(chan outboundBatch, 8)
+	request := wire.NewEncoder()
+	request.Varint(1, 2)
+	request.Varint(2, uint64(DirectorActivitySubtypeDirectorSelection))
+	request.Varint(3, 0x2345)
+	request.Bytes(11, visualAnomalySelection.Marshal())
+	if err := main.handleDirector(t.Context(), Plaintext{ID: MsgDirectorActivityReq, Context: 20, Payload: request.BytesValue()}); err != nil {
+		t.Fatal(err)
+	}
+	primary, join := admitGeneratedMissionForTest(t, main, "anomaly-retired-primary007", visualAnomalySelection)
+	startupDeliveryWriter(t, primary)
+	owner := main.missionInstance()
+	if owner == nil || owner.sockets[0] != nil || primary.activity != nil {
+		t.Fatal("test setup unexpectedly bound the handler's publication owner")
+	}
+	owner.mu.Lock()
+	owner.retired = true
+	owner.mu.Unlock()
+	if handled, err := primary.handleSelectedAccountCore(t.Context(), join); !handled || err == nil {
+		t.Fatal("join was admitted to a retired owner", handled, err)
+	}
+	if owner.sockets[0] != nil || primary.activity != nil {
+		t.Fatal("refused stale join acquired a publication owner")
+	}
+}

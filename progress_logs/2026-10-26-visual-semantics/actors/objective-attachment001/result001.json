@@ -1,0 +1,271 @@
+{
+  "id": "objective-attachment001-result",
+  "classification": "inconclusive_visible_behavior_with_qualified_native_unlink_and_restore",
+  "source_id": "sym_fba8a5afbb74f212805840cd",
+  "owner_case": "go.bap.SquadSensorState.ObjectiveAttachment",
+  "owner_pointer": "actors/inventory.json#/fields/57",
+  "field": "native 8080071e+6c, biased5 signed ordinal",
+  "native_role_qualified": "Exact target squad leaves objective row4 and rejoins it under4\u2192\u22121\u21924. This is a native structural role, not a visible AI effect.",
+  "visible_observation": "Root and worker reviewed original A/B/A2 screenshots. Selected interior movie frames also show framed shooters continuing attacks throughout the three sampled phases. Ordinary projectile/fire/damage effects vary, with no obvious reversible behavior difference attributable to attachment.",
+  "visual_positive_claim": false,
+  "new_field_trials": 1,
+  "retry_of_field_publication": false,
+  "actual_field_publications": 2,
+  "phases": [
+    {
+      "phase": "A-row4",
+      "attachment": 4,
+      "cached_attachment": 4,
+      "linked_in_objective_row4": true,
+      "qualified_native_samples": 7,
+      "first_native_tick": 15968,
+      "last_native_tick": 16093,
+      "sampled_member_count": 5,
+      "original": "captures/rpcs3/analysis/20261031-visual-semantics-attachment001/A-row4.png",
+      "original_sha256": "b1846885dec19cdfc9b6696a5875dd6c1d98fb2675c473b3b00f85c51d5a8974",
+      "original_wall_bracket": [
+        1793482165.1247418,
+        1793482166.2229786
+      ]
+    },
+    {
+      "phase": "B-detached",
+      "attachment": -1,
+      "cached_attachment": -1,
+      "linked_in_objective_row4": false,
+      "qualified_native_samples": 8,
+      "first_native_tick": 16135,
+      "last_native_tick": 16262,
+      "sampled_member_count": 5,
+      "original": "captures/rpcs3/analysis/20261031-visual-semantics-attachment001/B-detached.png",
+      "original_sha256": "8d4284cc7b24d10bb7a3eb279653534e4a241a7efa52756d89d88b57cdcbbc4e",
+      "original_wall_bracket": [
+        1793482172.5162683,
+        1793482173.728203
+      ]
+    },
+    {
+      "phase": "A2-row4",
+      "attachment": 4,
+      "cached_attachment": 4,
+      "linked_in_objective_row4": true,
+      "qualified_native_samples": 8,
+      "first_native_tick": 16308,
+      "last_native_tick": 16434,
+      "sampled_member_count": 5,
+      "original": "captures/rpcs3/analysis/20261031-visual-semantics-attachment001/A2-row4.png",
+      "original_sha256": "df52337f558286407c8baf9a967346f8de48474b6620fb5ece5064149c24d3f8",
+      "original_wall_bracket": [
+        1793482180.0161293,
+        1793482181.263379
+      ]
+    }
+  ],
+  "held_authority": {
+    "AIObjective": {
+      "Registry": 1281587500,
+      "Family": 3,
+      "Index": 22
+    },
+    "Unknown08": {
+      "Registry": 2166136261,
+      "Family": -1,
+      "Index": -1
+    },
+    "Unknown10": [],
+    "DesiredMemberCounts": [
+      5,
+      0
+    ],
+    "MemberSelection": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "Generation": 1,
+    "SpawnSeed": 933577933,
+    "Unknown4C": 2166136261,
+    "PlacementSource": {
+      "Registry": 2166136261,
+      "Family": -1,
+      "Index": -1
+    },
+    "Unknown58": {
+      "Registry": 2166136261,
+      "Family": -1,
+      "Index": -1
+    },
+    "Unknown60": 1,
+    "Unknown64": 0,
+    "Unknown68": 6,
+    "Unknown70": 0,
+    "Unknown74": 0,
+    "Unknown75": 2,
+    "Unknown78": 2166136261
+  },
+  "same_members_actor_handle_and_entity_owner": [
+    [
+      "0cf58009",
+      771457037
+    ],
+    [
+      "3ef58005",
+      771457061
+    ],
+    [
+      "56f58003",
+      1358659615
+    ],
+    [
+      "6df58007",
+      201031725
+    ],
+    [
+      "6ff58008",
+      1190887443
+    ]
+  ],
+  "same_native_player": {
+    "process": [
+      1265,
+      1114594245
+    ],
+    "full_owner": 1660650197,
+    "character_key": "2000000021f35ec8",
+    "Current": 152,
+    "body_HID_lifetime_held": true,
+    "sampled_positive_health": true,
+    "position": [
+      52.71160125732422,
+      -128.8258056640625,
+      4.291600227355957
+    ],
+    "position_unchanged": true,
+    "camera_angles_min": [
+      2.67920184135437,
+      8.873276868825997e-08
+    ],
+    "camera_angles_max": [
+      2.67920184135437,
+      8.873276868825997e-08
+    ]
+  },
+  "wire_proof": {
+    "artifact": "wire-native001.json",
+    "actual_S05_frames": [
+      1909,
+      1920
+    ],
+    "connection": 1,
+    "record_bits": 220,
+    "complete_B_A2_records_differ_only_at_attachment": true,
+    "changed_bit_indices": [
+      209,
+      211
+    ],
+    "AIObjective": "4c63792c:3:22 obj_refinery_objective",
+    "F3_authority_records_during_comparison": 0
+  },
+  "clock_observations": [
+    {
+      "label": "native_clock",
+      "native_ticks_per_wall_second": 22.898447233113757
+    },
+    {
+      "label": "A-row4",
+      "native_ticks_per_wall_second": 23.33326138412621
+    },
+    {
+      "label": "B-detached",
+      "native_ticks_per_wall_second": 23.1114350130455
+    },
+    {
+      "label": "A2-row4",
+      "native_ticks_per_wall_second": 22.685324051515465
+    }
+  ],
+  "timing_limit": "Phase windows are six wall seconds, with sampled native progress shown above. No six-native-second, simulation-speed, timer-unit or exact first-movie-frame clock claim.",
+  "movie": {
+    "movie_bytes": 22111317,
+    "movie_sha256": "65e6109b5005c2d9cadf36d70bd293bd20430ef2fe8082399e52cc192bc2d8ce",
+    "codec": "h264",
+    "width": 1280,
+    "height": 720,
+    "frames": 332,
+    "duration": 22.133333,
+    "time_base": "1/15360",
+    "average_frame_rate": "15/1"
+  },
+  "private_bulk_evidence": "epyc2:/home/nickgregory/d1-visual-semantics-20261026/actors/objective-attachment001/evidence/comparison001",
+  "NAS_archive": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/actors/objective-attachment001/closed001 (copy/verification pending separately; review does not depend on archive)",
+  "setup": "Normal Director launch of Devils’ Lair and real Ghost interaction; disclosed guarded measured player travel. Retained 40/300 disposable fixture; no earned mission completion or rewards claim.",
+  "assist": {
+    "kind": "temporary player vitality-limit diagnostic",
+    "scale": 100,
+    "original": [
+      65,
+      65,
+      85,
+      85
+    ],
+    "applied": [
+      6500,
+      6500,
+      8500,
+      8500
+    ],
+    "restored": true,
+    "NPC_writes": false
+  },
+  "preparation_refusals_preserved": [
+    "Linux flow capture needed explicit --full-screen; no field request had been issued.",
+    "One bounded menu cursor detector followed a ship feature; that owned navigation process stopped, then measured ordinary pad inputs reached the visually confirmed Lair selection.",
+    "Ghost route final OCR expected an earlier label; original shows advanced Mesh 0 of 3. Ghost action was not repeated.",
+    "Initial read-only reader passed None to an expected-owner helper. Corrected to pin the first exact owned player within the prepared process/character/body context; subsequent full native samples qualify the same assisted owner. No field request was retried."
+  ],
+  "closure": {
+    "closed_unix": 1793482677.7574399,
+    "owned_containers": [
+      {
+        "name": "/d1-visual-semantics-objective-attachment001-client",
+        "status": "exited",
+        "pid": 0,
+        "exit_code": 137
+      },
+      {
+        "name": "/d1-visual-semantics-objective-attachment001-server",
+        "status": "exited",
+        "pid": 0,
+        "exit_code": 0
+      }
+    ],
+    "vitality_original_restored": true,
+    "vitality_pid": 1265,
+    "vitality_owner": 1660650197,
+    "restored_limits": [
+      65.0,
+      65.0,
+      85.0,
+      85.0
+    ],
+    "controller": "Luna survey completed before field window; no concurrent controller during trial; local trace tail closed afterward.",
+    "new_field_trials": 1,
+    "field_publications": 2,
+    "source_or_profile_changes_outside_owned_root": false,
+    "namespace233_RPCN_row2_lease_released": true
+  },
+  "limits": [
+    "No causal or observational visible-name upgrade for ObjectiveAttachment from this comparison.",
+    "Same full membership/owner handles are not an independent NPC vitality/death proof. No NPC death or despawn inferred.",
+    "Several shooters are framed; a pixel-level identity for every one of the five native members is not claimed.",
+    "No policy-row meaning, global AI enable/cancel semantics, timer units or exhaustive value/recipient behavior qualified.",
+    "Original aggressive shooting may persist independently of later row membership; downstream goal/navigation assignment remains the next source question."
+  ],
+  "remaining_obligations": [
+    "Follow the native objective row-list consumers and actual goal assignment path.",
+    "Identify a source-grounded context where membership gates a new navigation/goal command before proposing another runtime.",
+    "Do not repeat already-aggroed shooters simply to force a visual difference."
+  ],
+  "integration": "Root owns adjudication/ledger. No owner inventory, runtime semantic case, master or visual ledger edited by this result."
+}

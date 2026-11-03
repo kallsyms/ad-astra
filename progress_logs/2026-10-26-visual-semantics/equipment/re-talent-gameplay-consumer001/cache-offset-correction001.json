@@ -1,0 +1,30 @@
+{
+  "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "verified_instruction_words": {
+    "00720270": "307c0840",
+    "0071fc28": "8b9c0418",
+    "002e2b78": "81670cc8",
+    "002e2b7c": "310621d8",
+    "002e2b84": "916621d8",
+    "002e2b88": "89470ccc",
+    "002e2b90": "994621dc"
+  },
+  "assembled": {
+    "expression": "0x840 + 0x418",
+    "derived_offset": 3160,
+    "prior_wrong_offset": "0x1258",
+    "correct_offset": "0xc58"
+  },
+  "materialized": {
+    "source_record": 3272,
+    "source_pattern": 3276,
+    "destination_record": 8664,
+    "destination_pattern": 8668,
+    "expression": "0x21d8 + (0xccc - 0xcc8) = 0x21dc",
+    "equivalent_difference": "(0x21d8 - 0xcc8) + 0xccc = 0x1510 + 0xccc",
+    "limit": "Direct native copy/store proof, not a claim that player+0x1510 is an independently stored materialized object."
+  },
+  "initial_refusal": "client/initial-pattern-guard.json",
+  "corrected_guard": "client/corrected-pattern-guard.json",
+  "scope": "Read-only address/source correction. No runtime restart, native write or gameplay promotion."
+}

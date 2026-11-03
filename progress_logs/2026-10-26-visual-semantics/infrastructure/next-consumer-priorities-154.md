@@ -1,0 +1,19 @@
+# Native consumer priorities at review154
+
+Two concrete prepared contrasts remain: the Rewards vector on a qualified Results admission, and the existing-item ItemOrder swap. Neither has a result yet. NextItemOrder is held and remains a separate unqualified control.
+
+The existing owner index has40 reader buckets: identity8, equipment3, actors8, presentation14 and environment7. These are triage groups, not40 experiments; several contain distinct leaves whose contexts must be recovered first. Actor named command execution also retains a typed-fixture gap. Exact case/source IDs and existing witness limits are in [the companion](next-consumer-priorities-154.json).
+
+Identity: Valid alternate FeatureIndex and final HairColor1/2 material readers; retain disabled FeatureColor0/1 guard context. Actual remote compact-class/account-name widgets; sensed Level and positional build float need distinct readers. Capacity2/3/2 is already inconclusive on Create. Only a different concrete reader/sensitive surface justifies more work.
+
+Equipment: Approved existing-item ItemOrder40/57 swap with unchanged NextItemOrder59; qualify readable native drawer baseline and exact ordinary full publication. NextItemOrder is a separate held control. World Attack/stat11 own-cache admission/precedence, final dye Channel material use, and transmitted quest root5 reader are three separate unresolved consumers. Reuse Color, MaterialVariant, historical root6 counters, vault/selectors, equipped/art/discovery/quantity witnesses; no palette/value/quest-replay sweep.
+
+Actors: F1 selection/routing/placement and F2 Shield/retirement need exact visibly different bound components, distinct from accepted quota/Body/Generation. F4 other channels/Immediate and retained named scalar/command execution need actual binding/output sensitivity; preserve Channel2Revision gate acceptance. Carrier route/passenger, capture/Ghost/holder/filter, TriggerGroup.Source and global Tier/aggression remain separate reader gaps; raw numeric domains are not named-value sweeps.
+
+Presentation: Rewards vector retain/clear/restore on qualified Results admission is the concrete prepared contrast; item ownership/grant is held. Waypoint target/coordinate eligibility and actual ObjectiveCount/stat10/11/20 widgets are higher-value reader gaps than duplicate objective DTOs. Object/wipe timers, remote name/clan/join/team, search/tutorial, sequence Stop/Source/Arguments and held P12 maxima require their own actual consumer contexts.
+
+Environment: Reuse Root154 observational cold time/phase/day-night correspondence; natural seeds differed and no causal daylight/solar binding is claimed. SpawnOverrideSlice needs actual per-player fallback, F40 needs reversible task/state output, CinematicStopping needs its distinct native reader. Initial/load reference hashes, global selectors/validity/checksums and phase incidents remain separate context/reader gaps; no aggregate S01 trial or raw phase sweep.
+
+Scoped witnesses stay reusable: current P12 health/shield is observational, maxima remain unqualified; cold WorldServerTime phase/light correspondence is observational with differing seeds; dye Channel is inconclusive. Accepted timers/counts, item art/equipment/discovery, material costs, actor quotas/Body/Enabled/Generation/revision gate, sequence/music, mask/restriction and creator comparisons do not request duplicate wrapper trials.
+
+Source bookkeeping is complete for8599 Go declarations and127 native export IDs.346 exact source associations from the original1074 tail are now accepted;728 occurrences still need consumer interpretation, across271 existing family references. Those occurrences are not728 unverified visual mechanisms. Identity owns the next disjoint40 provider/import/catalog fields; environment owns37 selection/definition/public-AI inputs. No new audit or runtime is authorized by this report.

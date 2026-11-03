@@ -1,0 +1,153 @@
+{
+  "id": "equipment.passive-perks277.presentation-widget-followup003",
+  "date": "2026-10-29",
+  "classification": "source-only concrete native widget/property join; no visual acceptance or status change",
+  "primary": {
+    "canonical_id": "equipment::sym_98940946e6db1dd4fd133d1e",
+    "source_id": "sym_98940946e6db1dd4fd133d1e",
+    "name": "investment.TalentStep.PassivePerks"
+  },
+  "prior_history": [
+    "source-review001.json",
+    "presentation-caller-followup002.json"
+  ],
+  "conclusion": "The exact Y1 Armamentarium active talent property can supply compact277 to the perk list exposed by registered cui::c_investment_item_widget. Its installed descriptor resolves native English Quite a Handful / Carry an additional grenade. This closes the specific selector/table-to-native-widget property edge, without identifying a compiled Character template instance or proving live pixels.",
+  "definition_selector": {
+    "item": {
+      "public_hash": 2272644375,
+      "name": "The Armamentarium",
+      "raw_kind": "8428",
+      "decoded_kind_index": 1064,
+      "grid": 178,
+      "grid_hash": 162125018
+    },
+    "context_pair": "00859e98 reads signed16 input+10; global manager slot+294 and002a70b0 resolve the two definitions.",
+    "manager": "001cdefc..001cdf14 installs vtable013e6478 at global01897cf0; slot+294 OPD0184ee00 ->001cddcc ->slot+b4 OPD0184ef78 ->001d0b68.",
+    "root_distinction": "002a2a1c passes outer80a58000 raw+8=80a58001 to001ced44. Manager+8 resolves this inner root.001d0b68 reads inner raw+144=80a5f241, not outer raw+144 (zero).",
+    "first_table_row": "80a5f241: count6557, stride12, start32; index1064 raw12800=8775cd170000000080a611f2.",
+    "second_table_row": "002a70b0 reads outer+e8=80a5f223: count6557, stride8, start32; index1064 raw8544=0000000080a5f78f.",
+    "definition_pair": [
+      "80a611f2/ref80801806/486B",
+      "80a5f78f/ref80803484/264B"
+    ],
+    "static_list_limit": "First definition raw+20 points to inline object raw416 with static perk count0. This is separate from the active talent branch below; count0 is not a277 absence result.",
+    "evidence": "y1-definition-pair-rows003.json"
+  },
+  "actual_talent_reader": [
+    {
+      "address": "007c47e4..007c47f8",
+      "meaning": "Native widget update007c3c78 invokes007ba104 with model=widget+140 and current item/context."
+    },
+    {
+      "address": "007bb8ac..007bb8d4",
+      "meaning": "Model update passes its+508 work collection and actual+53c list object to007b7a74."
+    },
+    {
+      "address": "007b7c78..007b7fc0",
+      "meaning": "Reader uses runtime item Grid at+48, TalentState at+28, resolves installed grid via002a6290, chooses node property via005b1914/005b19c8, and reads property count+10/relative+14 signed16 indices through002a6954."
+    },
+    {
+      "address": "007b7fd0..007b8078",
+      "meaning": "Perk row+4 resolves inline presentation descriptor; creates72B perk-info entries via00826858/00826a10 (at most6), retaining node and compact perk index."
+    },
+    {
+      "address": "007b8120..007b8134",
+      "meaning": "00f3d424 commits the constructed entries into the actual list object supplied at model+53c."
+    }
+  ],
+  "native_descriptor": {
+    "table": "80a5f22e/ref80803483",
+    "index": 277,
+    "row_raw_offset": 2264,
+    "row_hex": "811c9dc500002414",
+    "inline_presentation_raw_offset": 11504,
+    "presentation_type": "80803ab0",
+    "title": {
+      "bank_index": 128,
+      "hash": "153b0846",
+      "native_english": "Quite a Handful"
+    },
+    "description": {
+      "bank_index": 128,
+      "hash": "e1a96759",
+      "native_english": "Carry an additional grenade."
+    },
+    "bank_route": "outer+1a0 ->80a5e1df row128 ->80a58483(ref8080035a) ->English80a5e5a9(ref808008be). Existing tools/client_error_catalog.py decode_bank supplies the exact two strings.",
+    "perk_info": "00826a10 stores node+4, compact index+6, title pair+18/+1c, description pair+20/+24, icon+28.00832480 resolves string-bank index through002a6ba8.",
+    "executable_limit": "The row first word811c9dc5 is sentinel. No grenade-capacity or materialized executable asset is proved by this descriptor.",
+    "evidence": "native-perk277-english003.json"
+  },
+  "registered_widget_property_route": {
+    "class_name": "cui::c_investment_item_widget",
+    "class_name_literal": "0133e6b4",
+    "class_metadata": "018e70c8",
+    "class_uid": "8e65b4b320e8adbb",
+    "constructor": "007c2118 builds the item-info model at widget+140 and the data delegate at+830; owner stored at+834.",
+    "class_registration": "007ccce8 ->00754f84; primary widget vtable013f4ac8; update slot+38 OPD0186bef8 ->007c3c78.",
+    "data_property": "Widget value accessor007c2a98 checks its registered property ordinal in018aa5c8 and zero argument. It forwards the remaining path to data delegate virtual slot+1c; no fixed ordinal is invented.",
+    "delegate": "Vtable013f4b58 slot+c ->00f49604 returns type01c625e8, registered at007cd3c0 with35 fields.",
+    "data_field22": {
+      "name_uid": "368e73f0f694305d",
+      "argument": 0,
+      "aux_type": "01c62338",
+      "value_route": "00f54718 checks22;00f54730 forms owner+140;00f54764 invokes00f537a0."
+    },
+    "model_type": {
+      "object": "01c62338",
+      "type_uid": "2d22e8444dd99e26",
+      "registration": "007be0fc ->00831448",
+      "field_count": 17
+    },
+    "model_field11": {
+      "name_uid": "47de564a4cb90ed0",
+      "argument": 0,
+      "declared_type": "01c63d30",
+      "value_route": "00f53b8c checks11;00f53bb8 ->00f487d8 loads static member pair018aa478; OPD0186c0a8 ->00f571e4 copies model+53c/+540.00f53bd4 passes the list value through00eb2a40."
+    },
+    "element_type": "The populated list contains the72B native perk-info values constructed from277. Perk-info vtable013f64c8 slot+c ->00eb5414 returns reflection type01c63c10, separate from the internal model vtable.",
+    "naming_limit": "Reflection UIDs are exact numeric identifiers, not assigned English property names by guess. The widget class name and native localized perk strings are directly recovered."
+  },
+  "small_extractor": {
+    "file": "extract_cui_initializer003.py",
+    "mode": "Read-only constant propagation over two fixed straight-line source initializer ranges; no compiled CUI program decoder or native execution.",
+    "ranges": [
+      "007cc738..007cd3c4",
+      "007bccf0..007be100"
+    ],
+    "guards": "Exact pristine ELF SHA; complete instruction decoding; unsupported instructions refuse; unknown values remain unknown; registrar field/count bounds; literal arithmetic bytes; exact registration/field joins; final ELF hash.",
+    "results": "Both initializers passed; exact native proof checked8 independent address/byte joins plus12 bounded source windows.",
+    "preserved_initial_refusals": [
+      "First start007cc734 included preceding data and failed instruction coverage; corrected to exact mflr at007cc738.",
+      "Unsupported cntlzw at007cc768 refused before output. Added explicit cntlzw/rlwinm/xori semantics and checked exact instruction bytes/result; no ignored instruction or guessed branch."
+    ],
+    "evidence": "source-joined-native-proof003.json"
+  },
+  "remaining_boundary": {
+    "authored_template": "No exact retained start_menu/Character compiled program instance was joined. Identity confirms its retained contact/roster programs and literal ordinal searches do not supply a strict decoder for this item widget.",
+    "runtime": "No item was granted/changed, emulator booted, input sent, field probe built, or visual status promoted by this source work.",
+    "best_next_action": "One ordinary carried Y1 item tooltip observation on a disclosed compatible node0 fixture, with exact item/native publication and readable perk region. The prepared fixture and positive UI gate must be reviewed before runtime; no blind277 intervention."
+  },
+  "separate_domains": [
+    "Server World field9 (16signed16, offset668) remains a separate primary-weapon materialization scope, not proved global by the Go aggregation.",
+    "World field8 (32signed16, offset628) and field5 (32uint32 hashes) are distinct.",
+    "bda0acd6 is the separate Y1 executable ability-modifier lead; no extra-grenade capacity effect is established here.",
+    "No Y2 raw8f4b/grid742/passive753 substitution."
+  ],
+  "archive": {
+    "root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/re-passive-perks277-source001/native-widget-followup003",
+    "manifest": "source-files-manifest.json",
+    "manifest_sha256": "b294f90513f3d5818e98240ed52f8827e5bffa1babf00e3e07720b4c8ddefaef",
+    "files_verified": 125,
+    "bytes": 316329
+  },
+  "local_hashes": {
+    "extract_cui_initializer003.py": "2bcab7fe49bb6e129f91b24f7fd7dd7c75bc7a37485953526a84adee4aa8cfa0",
+    "cui-registration-literals003.json": "27a14aa85b03decd654683fc20f691e02f32fbc375ebc0c7e8a404cbf43ee889",
+    "itemmodel-registration-literals003.json": "c4c001e7b3536b6046efa9864e98d1ac7f2da19e91ab2226dd0e98d9de92d8aa",
+    "model-pointer-callbacks003.json": "096ee14b874d4c0a0d29ae5ce57fab6238984c0447f245c5e66a90128882faf4",
+    "native-perk277-english003.json": "ff679276da8ac930b8ae26d95f670bf195c801c6087eeb1ac54e84308cdae804",
+    "y1-definition-pair-rows003.json": "e0ac9054b7457787ee6da2edc2312e357325db13c35f95ec258861186729fa4b",
+    "source-joined-native-proof003.json": "a09622598d6f1a5575db5e4f4f622c69b473b9758418837f14cabe809d4a1925",
+    "y1-curve5-readiness002.json": "70156d6f22255c9c58ae6fcbb6abc3e0a68a1910b27c88351718deb93368ef95"
+  }
+}

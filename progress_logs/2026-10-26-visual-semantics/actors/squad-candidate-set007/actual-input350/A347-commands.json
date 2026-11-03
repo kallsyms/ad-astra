@@ -1,0 +1,141 @@
+[
+  {
+    "label": "before-hop",
+    "argv": [
+      "python3",
+      "/run/observers/actors/squad-candidate-set007/read_candidate246.py",
+      "--pid",
+      "68",
+      "--character",
+      "2000000021f35ec8",
+      "--binding",
+      "/run/evidence/native-binding011.json",
+      "--output",
+      "/run/observations/A347-before-hop.json"
+    ],
+    "rc": 0,
+    "stdout": "",
+    "stderr": "",
+    "unix": 1793671113.4150834
+  },
+  {
+    "label": "known-center-platform",
+    "argv": [
+      "python3",
+      "/run/tools/rpcs3ctl.py",
+      "memory",
+      "actor",
+      "--physics-component",
+      "auto",
+      "--expect",
+      "-686.636474609375",
+      "806.1567993164062",
+      "-1134.5277099609375",
+      "--expect-angles",
+      "5.420094013214111",
+      "0.04042629897594452",
+      "--position",
+      "-608.0421752929688",
+      "788.9767456054688",
+      "-1132.689453125",
+      "--output",
+      "/run/observations/A347-floor.json"
+    ],
+    "rc": 0,
+    "stdout": "{\"before\": {\"address\": 1613423504, \"position\": [-686.636474609375, 806.1567993164062, -1134.5277099609375], \"head_position\": [-686.636474609375, 806.1567993164062, -1132.877685546875], \"quaternion\": [0.0, 0.0, 0.0, 1.0], \"camera\": {\"address\": 812553232, \"director\": 812551024, \"player_index\": 0, \"camera_mode\": 4, \"position\": [-686.636474609375, 806.1567993164062, -1132.877685546875], \"velocity\": [0.0, 0.0, 0.0], \"forward\": [0.6495606303215027, -0.7592348456382751, -0.04041541367769241], \"up\": [0.026273729279637337, -0.03070988319814205, 0.9991829991340637]}, \"angles_address\": 812184968, \"angles\": [5.420094013214111, 0.04042629897594452], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\", \"physics\": {\"component\": 1614896688, \"body\": 845611392, \"owner\": 1878753280, \"positions\": [[-686.636474609375, 806.1567993164062, -1134.5277099609375, 0.0], [-686.636474609375, 806.1567993164062, -1133.417724609375, 48.099769592285156], [-686.636474609375, 806.1567993164062, -1133.417724609375, 0.0]], \"quaternion\": [0.0, 0.0, 0.0, 1.0]}}, \"requested\": [-608.0421752929688, 788.9767456054688, -1132.689453125], \"requested_angles\": null, \"writes\": [[\"write32\", 1613423504, 3289907891], [\"write32\", 1613423508, 1145388675], [\"write32\", 1613423512, 3297613328], [\"write32\", 845611680, 3289907891], [\"write32\", 845611684, 1145388675], [\"write32\", 845611688, 3297613328], [\"write32\", 845611696, 3289907891], [\"write32\", 845611700, 1145388675], [\"write32\", 845611704, 3297604235], [\"write32\", 845611712, 3289907891], [\"write32\", 845611716, 1145388675], [\"write32\", 845611720, 3297604235]], \"status\": \"planned\", \"write_call_returned\": false, \"time\": 1793671113.6338592, \"verification_lifetime\": {\"process\": [68, 520304427], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\", \"owner\": 1878753280}}\n{\"address\": 1613423504, \"position\": [-608.0421752929688, 788.9767456054688, -1132.689453125], \"head_position\": [-608.0421752929688, 788.9767456054688, -1131.0394287109375], \"quaternion\": [0.0, 0.0, 0.0, 1.0], \"camera\": {\"address\": 812553232, \"director\": 812551024, \"player_index\": 0, \"camera_mode\": 4, \"position\": [-608.0421752929688, 788.9767456054688, -1131.0394287109375], \"velocity\": [0.0, 0.0, 0.0], \"forward\": [0.6495606303215027, -0.7592348456382751, -0.04041541367769241], \"up\": [0.026273729279637337, -0.03070988319814205, 0.9991829991340637]}, \"angles_address\": 812184968, \"angles\": [5.420094013214111, 0.04042629897594452], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\", \"physics\": {\"component\": 1614896688, \"body\": 845611392, \"owner\": 1878753280, \"positions\": [[-608.0421752929688, 788.9767456054688, -1132.689453125, 0.0], [-608.0421752929688, 788.9767456054688, -1131.5794677734375, 48.099769592285156], [-608.0421752929688, 788.9767456054688, -1131.5794677734375, 0.0]], \"quaternion\": [0.0, 0.0, 0.0, 1.0]}}\n",
+    "stderr": "",
+    "unix": 1793671114.702835
+  },
+  {
+    "label": "after-hop",
+    "argv": [
+      "python3",
+      "/run/observers/actors/squad-candidate-set007/read_candidate246.py",
+      "--pid",
+      "68",
+      "--character",
+      "2000000021f35ec8",
+      "--binding",
+      "/run/evidence/native-binding011.json",
+      "--output",
+      "/run/observations/A347-after-hop.json"
+    ],
+    "rc": 0,
+    "stdout": "",
+    "stderr": "",
+    "unix": 1793671114.9061155
+  },
+  {
+    "label": "derived-camera",
+    "argv": [
+      "python3",
+      "/run/tools/rpcs3ctl.py",
+      "memory",
+      "actor",
+      "--expect-angles",
+      "5.420094013214111",
+      "0.04042629897594452",
+      "--angles",
+      "2.959757282783733",
+      "0",
+      "--output",
+      "/run/observations/A347-camera.json"
+    ],
+    "rc": 0,
+    "stdout": "{\"before\": {\"address\": 1613423504, \"position\": [-608.0421752929688, 788.9767456054688, -1132.689453125], \"head_position\": [-608.0421752929688, 788.9767456054688, -1131.0394287109375], \"quaternion\": [0.0, 0.0, 0.0, 1.0], \"camera\": {\"address\": 812553232, \"director\": 812551024, \"player_index\": 0, \"camera_mode\": 4, \"position\": [-608.0421752929688, 788.9767456054688, -1131.0394287109375], \"velocity\": [0.0, 0.0, 0.0], \"forward\": [0.6495606303215027, -0.7592348456382751, -0.04041541367769241], \"up\": [0.026273729279637337, -0.03070988319814205, 0.9991829991340637]}, \"angles_address\": 812184968, \"angles\": [5.420094013214111, 0.04042629897594452], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\"}, \"requested\": null, \"requested_angles\": [2.959757282783733, 0.0], \"writes\": [[\"write32\", 812184968, 1077767338], [\"write32\", 812184972, 0]], \"status\": \"planned\", \"write_call_returned\": false, \"time\": 1793671115.0969121, \"verification_lifetime\": {\"process\": [68, 520304427], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\", \"owner\": 1878753280}}\n{\"address\": 1613423504, \"position\": [-608.0421752929688, 788.9767456054688, -1132.689453125], \"head_position\": [-608.0421752929688, 788.9767456054688, -1131.0394287109375], \"quaternion\": [0.0, 0.0, 0.8435589075088501, 0.5370367169380188], \"camera\": {\"address\": 812553232, \"director\": 812551024, \"player_index\": 0, \"camera_mode\": 4, \"position\": [-608.0421752929688, 788.9767456054688, -1131.0394287109375], \"velocity\": [0.0, 0.0, 0.0], \"forward\": [-0.9835135340690613, 0.18083472549915314, 0.0], \"up\": [0.0, -0.0, 0.9999999403953552]}, \"angles_address\": 812184968, \"angles\": [2.9597573280334473, 0.0], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\"}\n",
+    "stderr": "",
+    "unix": 1793671116.1314588
+  },
+  {
+    "label": "before-image",
+    "argv": [
+      "python3",
+      "/run/observers/actors/squad-candidate-set007/read_candidate246.py",
+      "--pid",
+      "68",
+      "--character",
+      "2000000021f35ec8",
+      "--binding",
+      "/run/evidence/native-binding011.json",
+      "--output",
+      "/run/observations/A347-before-image.json"
+    ],
+    "rc": 0,
+    "stdout": "",
+    "stderr": "",
+    "unix": 1793671116.3408253
+  },
+  {
+    "label": "original",
+    "argv": [
+      "python3",
+      "/run/tools/rpcs3ctl.py",
+      "screenshot",
+      "/run/observations/A347-original.png",
+      "--full-screen"
+    ],
+    "rc": 0,
+    "stdout": "/run/observations/A347-original.png\n",
+    "stderr": "",
+    "unix": 1793671117.4981601
+  },
+  {
+    "label": "after-image",
+    "argv": [
+      "python3",
+      "/run/observers/actors/squad-candidate-set007/read_candidate246.py",
+      "--pid",
+      "68",
+      "--character",
+      "2000000021f35ec8",
+      "--binding",
+      "/run/evidence/native-binding011.json",
+      "--output",
+      "/run/observations/A347-after-image.json"
+    ],
+    "rc": 0,
+    "stdout": "",
+    "stderr": "",
+    "unix": 1793671117.76388
+  }
+]

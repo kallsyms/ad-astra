@@ -54,7 +54,11 @@ def observed_trigger_signals(trace, connection, since):
         if conn != connection or row['id'] != 8 or row['frame_ts'] < since:
             continue
         p = bytes.fromhex(row['payload_hex'])
-        if p[9:13] != b'\0\0\0\x12' or p[17:21] != bytes(4):
+        # C08's +17 word is an opaque sender bitmask, not body data or
+        # authorization. Paired clients legitimately report nonzero values.
+        # Connection/launch ownership remains scoped by the caller.
+        if (len(p) < 21 or p[9:13] != b'\0\0\0\x12'
+                or int.from_bytes(p[13:17], 'big') != len(p) - 21):
             continue
         try:
             x = incident(p[21:])

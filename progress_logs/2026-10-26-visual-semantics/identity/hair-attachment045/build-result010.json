@@ -1,0 +1,39 @@
+{
+  "state": {
+    "Status": "exited",
+    "Pid": 0,
+    "ExitCode": 0,
+    "OOMKilled": false
+  },
+  "tail": [
+    "[0/2] Re-checking globbed directories...",
+    "[1/4] Building CXX object rpcs3/Emu/CMakeFiles/rpcs3_emu.dir/RSX/VK/VKDraw.cpp.o",
+    "[2/4] Linking CXX static library rpcs3/Emu/librpcs3_emu.a",
+    "[3/4] Linking CXX executable bin/rpcs3"
+  ],
+  "binary": {
+    "path": "/tmp/d1-visual-semantics-20261026/identity-hair-attachment045/owned/build/bin/rpcs3",
+    "bytes": 94185096,
+    "sha256": "f4f571bd88ef1d5eb62e017fd702d4bc35e5b0cc787d047e8cf6018c18dc47bf"
+  },
+  "base_source_preserved": true,
+  "id": "identity-hair-attachment045-private-build",
+  "scope": "Private one-file overlay; no shared source/build/runtime replacement",
+  "base_source": "epyc2:/tmp/d1-visual-semantics-20261026/rpcn34/source",
+  "base_VKDraw_sha256": "40bacbe5f1df11132c62c7e78e84fa3a2fec07a1e0f11838775e04cec8972b47",
+  "final_overlay": "VKDraw.attachment045-lifetime007.cpp.txt",
+  "final_overlay_sha256": "db92ed1d978537c4bdcec2f99c1b9f6d538a5307113bf75976ea04214aecc314",
+  "patch": "selected-attachment045-lifetime007.patch",
+  "patch_sha256": "162de9d3b6e9599925e1ff3af1986a4a81fef58e44b9e148172bf4d6558c08ce",
+  "lifetime_delta": "lifetime-only007.patch",
+  "builder_image": "sha256:04f6ff76fcc5cee58dfd627b8405996b0388eebdea0c9f377e091531a601ae3e",
+  "resource_caps": {
+    "cpus": 6,
+    "memory_bytes": 17179869184,
+    "network": "none"
+  },
+  "actions": "Exactly one VKDraw.cpp object compilation and two links; normal glob/dependency scans ran first. No other C++ source recompiled.",
+  "default_off_and_memory_lifetime": "Explicit arm/outputdir plus named rsx_replay_thread and exact draw guards. Pending copy buffers enter retained vector before any copy. Scope guard outlives later work and retires queued commands before vector destruction on normal return or unwind. A flush failure during unwind fails closed in the owned process rather than releasing referenced buffers.",
+  "runtime_preparation": "Fresh e76 AMD container, networknone and PSN/InternetDisconnected, no RPCN/account/game/license mounts. Actual-image Python/control/CLI and output write canaries pass. This is readiness, not actual used-renderer or attachment evidence.",
+  "GPU": "No replay started; callers owns current Crota window."
+}

@@ -1,0 +1,20 @@
+import hashlib,json,struct,subprocess,sys,time
+from pathlib import Path
+sys.path.insert(0,'/tmp/d1-visual-semantics-20261026/source/tools')
+from elf_ppc_refs import parse_sections,SHF_ALLOC,SHF_EXECINSTR
+P=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/boolean-key-consumer-001')
+e=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf');d=e.read_bytes();assert hashlib.sha256(d).hexdigest()=='c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8'
+hits=[]
+for s in parse_sections(d):
+ if s.flags&(SHF_ALLOC|SHF_EXECINSTR)!=(SHF_ALLOC|SHF_EXECINSTR):continue
+ for o in range(s.offset,s.offset+s.size-3,4):
+  w=struct.unpack_from('>I',d,o)[0]
+  if w>>26 in (10,11,14,15,24,25,26,27,28,29) and w&0xffff in (0xb3e0,0x43b7):hits.append({'va':f'{s.addr+o-s.offset:08x}','word':f'{w:08x}','opcode':w>>26,'immediate':f'{w&0xffff:04x}'})
+assert len(hits)<=16
+(P/'exact-key-halfword-sites.json').write_text(json.dumps({'key':'b3e043b7','sites':hits,'limit':'Known high/low halves in immediate-integer opcodes only; no absence claim for computed/indirect authored keys.'},indent=2)+'\n')
+argv=['flock','-n','/tmp/d1-visual-semantics-20261026/re/query.lock','/tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/support/analyzeHeadless','/tmp/d1-visual-semantics-20261026/re/project','destiny','-readOnly','-noanalysis','-process','EBOOT.1.24.elf','-max-cpu','2','-scriptPath','/tmp/d1-visual-semantics-20261026/re/scripts','-postScript','GhidraReadOnlyQuery.java','decompile','0035eb34','00332614']
+start=time.time()
+with (P/'input-watchdog-gate.log').open('x') as f:r=subprocess.run(argv,stdout=f,stderr=subprocess.STDOUT)
+receipt={'argv':argv,'start_unix':start,'end_unix':time.time(),'returncode':r.returncode,'log_sha256':hashlib.sha256((P/'input-watchdog-gate.log').read_bytes()).hexdigest(),'addresses_reason':'Existing native-input-watchdog-contract at0035eb34 directly calls00332614 with3/18. Checking that concrete decision without assuming it is b3e043b7.'}
+(P/'input-watchdog-gate-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n');assert r.returncode==0
+print(json.dumps({'halfword_sites':hits,'query':receipt},indent=2))

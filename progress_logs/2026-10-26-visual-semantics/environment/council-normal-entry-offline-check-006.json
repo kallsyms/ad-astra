@@ -1,0 +1,181 @@
+{
+  "time": 1793172957.868374,
+  "scope": "offline stubbed IO; no emulator/network/guest access",
+  "source_sha256": "29f9b6ccb5c637e408609a006c655558ec9547840c23b680720dd6f4ba66f1c2",
+  "original_fixture": {
+    "path": "/Users/nickgregory/dev/d1/progress_logs/2026-10-26-visual-semantics/environment/council-immediate-readiness-002/readiness.json",
+    "sha256": "56dbe30cdd34f3aa5381cfe712b94d9790a692fdbed41a7488aab7a42105e8d5",
+    "held_native_camera_mode": 4,
+    "negative_camera_mode": 0
+  },
+  "client_scenarios": [
+    {
+      "case": "success",
+      "passed": true,
+      "failure": null,
+      "action_count": 5,
+      "hop_attempts": 1,
+      "observer_modes": [
+        "qualify",
+        "run"
+      ],
+      "flushed_rejections": 0
+    },
+    {
+      "case": "following-mode0",
+      "passed": true,
+      "failure": {
+        "type": "AssertionError",
+        "representation": "AssertionError('native Council admission deadline')"
+      },
+      "action_count": 1,
+      "hop_attempts": 0,
+      "observer_modes": [],
+      "flushed_rejections": 480
+    },
+    {
+      "case": "wrong-source",
+      "passed": true,
+      "failure": {
+        "type": "AssertionError",
+        "representation": "AssertionError()"
+      },
+      "action_count": 1,
+      "hop_attempts": 0,
+      "observer_modes": [],
+      "flushed_rejections": 0
+    },
+    {
+      "case": "slow-source",
+      "passed": true,
+      "failure": {
+        "type": "AssertionError",
+        "representation": "AssertionError('source qualification budget')"
+      },
+      "action_count": 1,
+      "hop_attempts": 0,
+      "observer_modes": [],
+      "flushed_rejections": 0
+    },
+    {
+      "case": "input-refused",
+      "passed": true,
+      "failure": {
+        "type": "RuntimeError",
+        "representation": "RuntimeError('checked command refused; no retry: ordinary-r1.json')"
+      },
+      "action_count": 2,
+      "hop_attempts": 0,
+      "observer_modes": [],
+      "flushed_rejections": 0
+    },
+    {
+      "case": "no-movement",
+      "passed": true,
+      "failure": {
+        "type": "AssertionError",
+        "representation": "AssertionError()"
+      },
+      "action_count": 3,
+      "hop_attempts": 0,
+      "observer_modes": [],
+      "flushed_rejections": 0
+    },
+    {
+      "case": "no-tick-progress",
+      "passed": true,
+      "failure": {
+        "type": "AssertionError",
+        "representation": "AssertionError()"
+      },
+      "action_count": 4,
+      "hop_attempts": 0,
+      "observer_modes": [],
+      "flushed_rejections": 0
+    },
+    {
+      "case": "uncertain-hop",
+      "passed": true,
+      "failure": {
+        "type": "RuntimeError",
+        "representation": "RuntimeError('checked command refused; no retry: pane-hop-command.json')"
+      },
+      "action_count": 5,
+      "hop_attempts": 1,
+      "observer_modes": [],
+      "flushed_rejections": 0
+    },
+    {
+      "case": "missing-hop-journal",
+      "passed": true,
+      "failure": {
+        "type": "FileNotFoundError",
+        "representation": "FileNotFoundError(2, 'No such file or directory')"
+      },
+      "action_count": 5,
+      "hop_attempts": 1,
+      "observer_modes": [],
+      "flushed_rejections": 0
+    },
+    {
+      "case": "qualify-refused",
+      "passed": true,
+      "failure": {
+        "type": "RuntimeError",
+        "representation": "RuntimeError('stubbed source/view refusal')"
+      },
+      "action_count": 5,
+      "hop_attempts": 1,
+      "observer_modes": [
+        "qualify"
+      ],
+      "flushed_rejections": 0
+    },
+    {
+      "case": "sampler-refused",
+      "passed": true,
+      "failure": {
+        "type": "AssertionError",
+        "representation": "AssertionError()"
+      },
+      "action_count": 5,
+      "hop_attempts": 1,
+      "observer_modes": [
+        "qualify",
+        "run"
+      ],
+      "flushed_rejections": 0
+    }
+  ],
+  "host_scenarios": [
+    {
+      "case": "success",
+      "passed": true,
+      "failure": null,
+      "controller_started": true,
+      "owned_teardown_attempts": 2
+    },
+    {
+      "case": "entry-refused",
+      "passed": true,
+      "failure": "AssertionError('entry refused before sampler; no requests')",
+      "controller_started": false,
+      "owned_teardown_attempts": 2
+    },
+    {
+      "case": "controller-refused",
+      "passed": true,
+      "failure": "AssertionError('bounded block refused; no retry')",
+      "controller_started": true,
+      "owned_teardown_attempts": 2
+    },
+    {
+      "case": "client-stop-refused",
+      "passed": true,
+      "failure": "RuntimeError(\"owned teardown requires review: RuntimeError('stubbed stop error')\")",
+      "controller_started": true,
+      "owned_teardown_attempts": 2
+    }
+  ],
+  "passed": true
+}

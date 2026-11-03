@@ -1,0 +1,88 @@
+{
+  "task": "Explicit absent historical root-review case-target correction",
+  "changed_source": [
+    {
+      "path": "tools/merge_visual_semantics_inventory.py",
+      "before_sha256": "8ab584e1e97866a09b21e46f49bc4712685f4feac4a839ec98db867aeaf46119",
+      "sha256": "58817d951d010c4a9e0094dcc1dba8b7fcebf3caac2fb7d9987cddee6b740805"
+    },
+    {
+      "path": "tools/tests/test_merge_visual_semantics_inventory.py",
+      "before_sha256": "aec98c58386533644f16b0cda3fc676f47729dd7969f6f768f5aab5df8e5c469",
+      "sha256": "292b29e13bb709053fec4aa1991fb4937258ebb77fbae4d131f5985ba4cabc60"
+    }
+  ],
+  "approved_schema": {
+    "case_target_corrections": [
+      {
+        "review_id": "root-source1-scalar-value018",
+        "from_case_ids": [
+          "equipment::sym_9730439ce05ca15b3a9ed33c"
+        ],
+        "to_case_ids": [
+          "equipment::equipment.generated.summary.scalar_value"
+        ],
+        "covered_source_ids": [
+          "sym_9730439ce05ca15b3a9ed33c"
+        ]
+      }
+    ]
+  },
+  "requirements": [
+    "Unique accepted root replacement explicitly supersedes one unique earlier accepted root review.",
+    "Exact fully qualified original from IDs, absent from the live case universe; existing same-lane destination already targeted by replacement.",
+    "Prior/replacement/mapping source sets equal; destinations cover every reported AST source and each shares reported sources.",
+    "Accepted status and scope unchanged. No alias inference, case creation, source reattribution or result promotion by the adapter.",
+    "Retarget only a deep in-memory copy before unchanged supersession validation; preserve full old target metadata and correction provenance in superseded history."
+  ],
+  "validation": {
+    "focused_command": "python3 -m unittest tools.tests.test_merge_visual_semantics_inventory -v",
+    "returncode": 0,
+    "methods_passed": 47,
+    "new_methods": 8,
+    "guard_coverage": [
+      "absent/ambiguous/forward reviews",
+      "from-ID mismatch and ambiguous original target forms",
+      "missing or untargeted destination",
+      "cross-source destination despite equal review source sets",
+      "changed source/status/scope",
+      "non-root/rejected/missing explicit supersession",
+      "existing distinct live from case",
+      "duplicate correction",
+      "no automatic source aliasing",
+      "unchanged ledger and function inputs",
+      "full original-target history"
+    ],
+    "source_whitespace_and_compile": "PASS",
+    "actual_tree": "PASS; 3235 IDs preserved, canonical case causal via405, old404 history retained, no unlinked result",
+    "pre_patch_actual_tree": "Expected ValueError; confirms prior helper cannot resolve absent404 case"
+  },
+  "evidence": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/root-review-case-correction044/correction044.patch",
+      "sha256": "67d1a210028e57af214c49e43e2d089254013904986cbcd339f032b7cc12811d",
+      "bytes": 17704
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/root-review-case-correction044/tests044.log",
+      "sha256": "15ad29c571eb3d728b906efb0966da79958bb769a4cc849d0fc8481d4fe20d21",
+      "bytes": 10256
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/root-review-case-correction044/actual-merge044.json",
+      "sha256": "07f39b5ecf0aee6fc1845cc0b2e32d967f6b866177ec999b88ee9b0bc0b6f0ea",
+      "bytes": 4413
+    }
+  ],
+  "ledger": {
+    "path": "progress_logs/2026-10-26-visual-semantics/inventory/root-result-reviews.jsonl",
+    "sha256": "1ead580f3ab9c373408c58fb2cfbc0a59e7a713f3bf8f3b333acb7134571564f",
+    "bytes": 949658
+  },
+  "baseline_checkpoint": {
+    "path": ".d1/runlogs/visual-semantics-root/checkpoint404-pre-refresh.json",
+    "sha256": "1bcf8395d68bbb129e93a9ae99cd34f25bc04603cc4748122a822be1138b8b19",
+    "bytes": 376001
+  },
+  "writes": "Only owned merger/tests and new compact evidence; no aggregate, owner inventory, append-only ledger or runtime writes."
+}

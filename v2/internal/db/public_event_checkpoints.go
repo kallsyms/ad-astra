@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"math"
 	"time"
 )
 
@@ -11,8 +12,9 @@ import (
 // world. It has an independent revision while sharing the activity's atomic
 // snapshot, so a retry cannot overwrite a newer event or unrelated state.
 type PublicEventCheckpoint struct {
-	Revision uint64          `json:"revision"`
-	State    json.RawMessage `json:"state"`
+	Revision           uint64          `json:"revision"`
+	State              json.RawMessage `json:"state"`
+	ParticipationEpoch uint64          `json:"participation_epoch,omitempty"`
 }
 
 type PublicEventCheckpointRequest struct {
@@ -43,7 +45,72 @@ func (s *Store) LoadPublicEventCheckpoint(ctx context.Context, account, characte
 			return checkpoint, err
 		}
 	}
+	if raw := snapshot.State["public_event_participation_epoch"]; len(raw) != 0 {
+		if err := json.Unmarshal(raw, &checkpoint.ParticipationEpoch); err != nil {
+			return checkpoint, err
+		}
+	}
 	return checkpoint, nil
+}
+
+// Admission already authenticated the exact participant and locked this
+// unfinished instance. Keep the join clock separate from event checkpoint CAS:
+// a guest can join and leave before the event's next callback or process reload.
+func recordPublicEventParticipantAdmissionTx(ctx context.Context, tx *transaction, instance string, revision uint64, raw []byte) error {
+	var snapshot map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &snapshot); err != nil {
+		return err
+	}
+	var activity, script string
+	if err := json.Unmarshal(snapshot["activity"], &activity); err != nil {
+		return err
+	}
+	if !publicEventPatrolKind(activity) {
+		return nil
+	}
+	if err := json.Unmarshal(snapshot["script_hash"], &script); err != nil {
+		return err
+	}
+	if script != "" {
+		return nil
+	}
+	var state map[string]json.RawMessage
+	if err := json.Unmarshal(snapshot["state"], &state); err != nil {
+		return err
+	}
+	if state == nil {
+		return fmt.Errorf("public event admission lacks activity state")
+	}
+	var epoch uint64
+	if previous := state["public_event_participation_epoch"]; len(previous) != 0 {
+		if err := json.Unmarshal(previous, &epoch); err != nil {
+			return err
+		}
+	}
+	if epoch == math.MaxUint64 {
+		return fmt.Errorf("public event participation epoch exhausted")
+	}
+	state["public_event_participation_epoch"], _ = json.Marshal(epoch + 1)
+	snapshot["state"], _ = json.Marshal(state)
+	snapshot["revision"], _ = json.Marshal(revision + 1)
+	updated, err := json.Marshal(snapshot)
+	if err != nil {
+		return err
+	}
+	result, err := tx.ExecContext(ctx, "UPDATE game_instances SET revision=?,state_json=?,updated_at=? WHERE id=? AND revision=?", revision+1, string(updated), time.Now().UTC().Format(time.RFC3339Nano), instance, revision)
+	if err != nil {
+		return err
+	}
+	count, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if count != 1 {
+		return fmt.Errorf("public event admission revision conflict")
+	}
+	event, _ := json.Marshal(map[string]any{"type": "public-events.participant-admitted", "participation_epoch": epoch + 1})
+	_, err = tx.ExecContext(ctx, "INSERT INTO game_events(instance_id,revision,event_json) VALUES(?,?,?)", instance, revision+1, string(event))
+	return err
 }
 
 func publicEventPatrolKind(kind string) bool {
@@ -108,7 +175,7 @@ func (s *Store) SavePublicEventCheckpoint(ctx context.Context, request PublicEve
 		if previous.Revision != request.PreviousRevision {
 			return fmt.Errorf("public event checkpoint revision conflict")
 		}
-		checkpoint, err := json.Marshal(PublicEventCheckpoint{previous.Revision + 1, request.State})
+		checkpoint, err := json.Marshal(PublicEventCheckpoint{Revision: previous.Revision + 1, State: request.State})
 		if err != nil {
 			return err
 		}

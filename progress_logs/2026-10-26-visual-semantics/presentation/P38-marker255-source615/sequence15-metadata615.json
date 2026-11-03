@@ -1,0 +1,188 @@
+{
+  "format_version": 1,
+  "scope": "Exact sequence/event/English-subtitle metadata; mission producers and playback unproven.",
+  "includes_full_subtitle_text": false,
+  "bindings": [],
+  "sequences": [
+    {
+      "resource": "80d0056d",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783"
+        },
+        {
+          "index": 1,
+          "resource": "80d0057e",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 632,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1032,
+                "schema": "808007b0",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 0,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  8.552000045776367,
+                  8.552000045776367
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1144,
+                "schema": "808007aa",
+                "name_hash": "8de42c26",
+                "dispatch_kind": 5,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  8.552000045776367,
+                  8.552000045776367
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "unknown_20": "efcd14be",
+                "audio_subtitle_fields": [
+                  {
+                    "role": "primary",
+                    "offset": 1180,
+                    "audio_resource": "80d0058d",
+                    "string_bank": "80d005a3",
+                    "string_hash": "8de42c26",
+                    "audio_descriptor": {
+                      "resource": "80d0058d",
+                      "identifier": "8de42c26",
+                      "unknown_08": "811c9dc5",
+                      "payload_reference_words_unresolved": [
+                        {
+                          "offset": 28,
+                          "word": "80d06096"
+                        },
+                        {
+                          "offset": 32,
+                          "word": "80d06097"
+                        }
+                      ],
+                      "payload_array_words_unresolved": [
+                        "80d06099"
+                      ]
+                    },
+                    "subtitle": {
+                      "bank": "80d005a3",
+                      "language": "english",
+                      "language_resource": "80d08c3c",
+                      "hash": "8de42c26",
+                      "resolved": true,
+                      "text_sha256": "0f4a6be6361afa07471759ced90680aca8c00e1c1451de54e6673cdc44b0164a",
+                      "character_count": 91
+                    }
+                  },
+                  {
+                    "role": "alternate",
+                    "offset": 1192,
+                    "audio_resource": "ffffffff",
+                    "string_bank": "ffffffff",
+                    "string_hash": "811c9dc5",
+                    "audio_descriptor": null,
+                    "subtitle": null
+                  }
+                ],
+                "selection_policy_unresolved": true
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ],
+      "component_bindings": []
+    }
+  ],
+  "sources": {
+    "80d0056d": {
+      "class_id": "80800734",
+      "sha256": "843d984bd36cdae2ddffdef75a5abab0dd475c5c2bf1be1a0eb71fd5d90f813b",
+      "size": 1092,
+      "filename": "80d0056d_ref-80800734_type-10_subtype-00.bin"
+    },
+    "80d0057e": {
+      "class_id": "80800861",
+      "sha256": "3c14da81faeae6cb5047ddee980ce0ac4181d46d6ef714dbcf499140c85c16df",
+      "size": 1244,
+      "filename": "80d0057e_ref-80800861_type-10_subtype-00.bin"
+    },
+    "80d0058d": {
+      "class_id": "8080080a",
+      "sha256": "e49dec70a7a0caaed27b57d670e33e11d97a9dd5be389076ff94031ca00e38f3",
+      "size": 84,
+      "filename": "80d0058d_ref-8080080a_type-10_subtype-00.bin"
+    },
+    "80d005a3": {
+      "class_id": "8080035a",
+      "sha256": "7279424248fe8b9bc05a4ee60a853fb56bab3b6a1f6d3b1586619a0e3b429f36",
+      "size": 132,
+      "filename": "80d005a3_ref-8080035a_type-10_subtype-00.bin"
+    },
+    "80d08c3c": {
+      "class_id": "808008be",
+      "sha256": "90a6e8bbe0859bccbd2593f2dcfddf23ea981f4d334501674791c756826c4628",
+      "size": 1656,
+      "filename": "80d08c3c_ref-808008be_type-10_subtype-00.bin"
+    }
+  },
+  "unresolved": [
+    {
+      "resource": "80aad783",
+      "relations": [
+        "entity_component"
+      ]
+    }
+  ],
+  "limits": [
+    "Event child namespaces and authored delays are preserved, not flattened into a guessed timeline.",
+    "Primary/alternate field roles describe source triples; native alternate selection remains unresolved.",
+    "Audio payload words are retained without extracting bulk media or assigning codec semantics.",
+    "Visual effect programs are identified, not executed; spatial/controller-source binding remains unresolved.",
+    "A subtitle hash or controller name does not establish the event that starts its sequence."
+  ]
+}

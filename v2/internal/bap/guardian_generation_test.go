@@ -108,12 +108,13 @@ func TestGuardianCinematicsScopeSerialsToSensorAndAdmission(t *testing.T) {
 		t.Fatal("previous sensor advanced next movie")
 	}
 	second := core.Guardian.MovieKeys[1]
-	if core.guardianObservedState(second).(CinematicSensorState).Phase != CinematicIdle {
+	if core.guardianObservedState(second).(CinematicSensorState).Revision != cinematicInitialRevision {
 		t.Fatal("retirement input started next movie before publication")
 	}
 	// This serial-ownership case resumes after the separate next-movie write.
 	// Actual retirement receipts/replacement are exercised by writer tests.
-	core.MissionAuthority[second] = CinematicSensorState{Phase: CinematicPlaying, Unknown08: true, Source: nullSensorReference(), Team: -1}
+	core.MissionAuthority[second] = CinematicSensorState{Revision: cinematicStartRevision, Unknown08: true, Source: nullSensorReference(), Team: -1}
+	core.setCinematicLifecycle(second, cinematicPlaying)
 	event.Sensor = SensorReference{second.Key, int8(second.Variant), int16(second.Index)}
 	event.Header.Serial = 1
 	core.observeGuardianCinematic(IncidentCinematicStarted, event)

@@ -1,0 +1,94 @@
+{
+  "case_id": "ENV.FIELD.ActivityLifetimeState.PhaseHash",
+  "source_id": "sym_5a750d33d5acfdb07d265819",
+  "status": "source-only reporting-context qualification; native visual N held",
+  "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "prior_getter_source": "../lifetime-phase-selectors030/source-only030.json",
+  "spans": [
+    {
+      "role": "snapshot_hash_fill",
+      "first": "00372448",
+      "end_exclusive": "0037250c",
+      "bytes": 196,
+      "raw_hex": "7c0802a648a265c5f821fea1f8010170609f0000607b00002c1f0000418203703900ffff392000003061007030810074910100709121007430a100789101007830c1007c9121007c30e10080910100804bfff86163e300004be67f71907b000c63e300004be67d95a0630628b07b00104be593752c03000041820024a09b0010306100847c840734488c422d3c600000808100846063b1b47c9b192e3c6000006063b1b87c7b1814786300204bf710513c6000006063b1b07c7b1814786300204bf731a1",
+      "sha256": "4992ff147578103b6b2a398616fd6705a294a4533bd49a69bcb5a6c7eeef26be",
+      "disassembly": "snapshot_hash_fill.txt"
+    },
+    {
+      "role": "send_parent_setup",
+      "first": "003729f0",
+      "end_exclusive": "00372a8c",
+      "bytes": 156,
+      "raw_hex": "7c0802a648a25fed7c2b0b783d80ffff618c4b707c21616af80b001060750000388000003a600000386000004bfc39f53c8000002c0300006084b3107c812014f8640000418213b03c600000388000706063b3087c8120147ca1181460830000f885000048ade3793c60018f889500003a200080392001007d01881430d5000a80632a6430a8000a6267000078a500207d2903a68063000098810080",
+      "sha256": "a7632bef36632133e1a6da940e9d248a511557672cf7cd71a531f09b98896292",
+      "disassembly": "send_parent_setup.txt"
+    },
+    {
+      "role": "snapshot_hash_forward_send",
+      "first": "00373d78",
+      "end_exclusive": "00373df4",
+      "bytes": 124,
+      "raw_hex": "3c6000007cc6982e3d2000006063b1a87cc5992e3ce000007d1518147c7418146126b1ac3c80000080a800006084b1b090a3000060e3b3083ca000007cf5302e7c61181460a5b3107cf4312e7ca128147cd5202ee8e300007cd4212e60e40000e86500004bf00c956073000062630000e96100007d615b7848a24c40",
+      "sha256": "b0e95a395f254f52d3d97811a3c7163eea8fdf2ae7f12ab2f8adc45bbc5cf361",
+      "disassembly": "snapshot_hash_forward_send.txt"
+    },
+    {
+      "role": "first_parent_alias_and_completion",
+      "first": "00373f90",
+      "end_exclusive": "00373fd4",
+      "bytes": 68,
+      "raw_hex": "3c6000006063b1c17c7d18ae2c03000041820034307d00084bffea492c0300004182001c63a300004bffe2713c6000006063b1c17fdd19ae4800000c386000004bfbe645",
+      "sha256": "0f3f40d36ee61cff8114247c366a01e9367229991dae58e33ef85de2def33ce3",
+      "disassembly": "first_parent_alias_and_completion.txt"
+    },
+    {
+      "role": "second_parent_alias_and_completion",
+      "first": "00375ec0",
+      "end_exclusive": "00375f04",
+      "bytes": 68,
+      "raw_hex": "3c6000006063b1c17c7e18ae2c03000041820034307e00084bffcb192c0300004182001c63c300004bffc3413c6000006063b1c17ffe19ae4800000c386000004bfbc715",
+      "sha256": "f679c3be95cb77096fa68915bfe4a58c6735ccec436eedb6c60a41f4ba9c51fc",
+      "disassembly": "second_parent_alias_and_completion.txt"
+    },
+    {
+      "role": "sample_probability_and_fill",
+      "first": "00373ef8",
+      "end_exclusive": "00373f60",
+      "bytes": 104,
+      "raw_hex": "4be837613ca000198083000060a5660d7c8429d63ca03c6e60a5f35f7c8428145485843e9083000078a500203c60001938631398f8a10018c0230000c8410018fc40169cfc401018efe200724bdb2f71c023001cfc1f08004181003463a30000634400004bffe4ed",
+      "sha256": "143e008da0c635dcd834fcc60ff9bf187de130063058cfa2fae775dd6e5901a3",
+      "disassembly": "sample_probability_and_fill.txt"
+    },
+    {
+      "role": "generated_message_encode_and_send",
+      "first": "00274a70",
+      "end_exclusive": "00274c58",
+      "bytes": 488,
+      "raw_hex": "7c0802a648b23f997c2b0b783d80ffff618c4d707c21616af80b0010607f0000609d00003b400000809f00008084000c808400007c8903a64e9e04212c030000418201983b6000707fc1d8147bde002063c3000048bbaca13860058e80bf0000634700007c6903a67c67e8147c47e8ce7d0708147863002038c000107908002038800080312700207c6618ce7d2707b47c5b41ce7c6441ce4200ffd07c6138147c47e8ce3c8000007863002063dc00007c5b19ce80a500086083b24063e400007c61181480a500007ca903a64e9e04213c6000003ca0018e6063b2403c8000007f611814609eb24c8065ee303cc0012e7fc1f01438a00019e89b000030c642fc609b0000832300003c80000163c300006084dff04898efa93c6000003c8000006065b2506087b248635d00003cc000006384000060c6b2487f81282e632300007cc130147fa1392e6385000048001b813c8000002c0300006085b2487ca1282e418200083ba000012c1d00004182003c807f0df07ca707b4811f6ba46364000038a000256386000081430000812a0018812900007d2903a64e9e04212c030000418200083b40000163c300004898ef452c1a0000418200243c6001a23083d6708863d6702c030000e8640008408200084be919d9f87f0de863430000e96100007d615b7848b23e08",
+      "sha256": "7d0c95a366940028874a5f8e02a05f6db72d0253d28d1744e73c81b530186be3",
+      "disassembly": "generated_message_encode_and_send.txt"
+    }
+  ],
+  "direct_refs": {
+    "00372448": [
+      "00373f5c",
+      "00375e88"
+    ],
+    "003729f0": [
+      "00373fa8",
+      "00375ed8"
+    ]
+  },
+  "chain": "Common F16+110 getter00c07fbc\u2192adapter002e3544\u219200372448 actor snapshot+b1b8. Both dispatch parents pass snapshot+8 to003729f0, so exact word is relative+b1b0;00373dc8/d0 copies it unchanged into outbound object, then00274a70 encodes that object and sends kind0x25 via qualified connection interface+18.",
+  "sampling": "00373ef8..3f5c samples PRNG and compares configuration+1c before filling snapshot; other caller375e88 has matching probability gate. Snapshot receipt is not unconditional on every actor/frame.",
+  "exact_transport_boundary": "Source observes generated kind selector0x25 and connection virtual send. No actual packet/body/retail label or reporting schedule is claimed here.",
+  "classification_proposal": "supporting-reporting-context",
+  "retained_name": "PhaseHash retained as current lifetime hash identifier; no phase setter/phase-array or renderer meaning.",
+  "limits": [
+    "No runtime, field writes, captured report or visible acceptance.",
+    "No inheritance from accepted PhaseIndex body-recreation result403; hash was held there.",
+    "Only this exact direct getter/copy/send route; not a global absence claim for every indirect use.",
+    "No extra authored phase selection or numeric label inferred from carrying the hash.",
+    "Actual reflection singleton pointers are runtime-initialized; no fabricated8080 schema/tag mapping for the outbound object."
+  ]
+}

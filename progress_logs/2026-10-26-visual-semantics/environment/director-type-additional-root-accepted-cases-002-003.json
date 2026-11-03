@@ -1,0 +1,114 @@
+{
+  "review_id": "environment-director-additional-root-accepted-002-003",
+  "created_utc": "2026-10-27T17:54:06.889105+00:00",
+  "owner": "presentation",
+  "executor": "environment",
+  "policy": "Acceptance companion only. Original maps, proposed manifests and raw media/wire remain unchanged; no canonical case/source ID added. Parent field observations accumulate with Root156; no all-content or category-only causal promotion.",
+  "root_reviews": [
+    {
+      "path": "director-playlist-root-independent-review002.json",
+      "sha256": "c36b9c18a3f695d2f7b7beb9a516a6521767bbfcc308d286429bbbd52b73dae8"
+    },
+    {
+      "path": "director-nightfall-root-independent-review003.json",
+      "sha256": "3b4d5c1e51b691259b7baba59f7df7bc0f033b04f566fddf3222a33dcf8f6793"
+    }
+  ],
+  "cases": [
+    {
+      "id": "presentation::DirectorSelection.ActivityType=2889152536",
+      "source_ids": [
+        "sym_e4018355d74059e9b84404a6"
+      ],
+      "dynamic_status": "verified-observational",
+      "scope": "Actual unlocked Vanguard Legacy Strike Playlist card/green Launch corresponds to original client subtype4 selection ActivityHash2819394450 and ActivityType2889152536. Field/enum-name observation only; launch rejected before activity admission.",
+      "root_review_id": "root-director-playlist002",
+      "root_review_ordinal": 158,
+      "runtime_result_id": "ENV.DirectorSelection.StrikePlaylist.VanguardLegacy.NativeCardSelection.002",
+      "remaining": [
+        "No ActivityType-only contrast: selected ActivityHash a80c8b92 covaries with the category.",
+        "Parent-card identity/selection is observed. A child strike choice, matchmaking, mission start, reward, completion and playlist looping remain unsupported.",
+        "This result does not close Nightfall; it has a separate fresh fixture/trial.",
+        "NAS permission refusal and cursor helper nonconvergence are preparation/control evidence, not semantic outcomes."
+      ]
+    },
+    {
+      "id": "presentation::DirectorSelection.ActivityType=575572995",
+      "source_ids": [
+        "sym_59af3bf9ce26a60f1a6eb68f"
+      ],
+      "dynamic_status": "verified-observational",
+      "scope": "Ordinary Weekly NightfallStrike tooltip and VanguardNightfall green Launch correspond to original C2A selection hash1749151224/type575572995. Exact category/card observation, not successful Nightfall admission.",
+      "root_review_id": "root-director-nightfall003",
+      "root_review_ordinal": 159,
+      "runtime_result_id": "ENV.DirectorSelection.Nightfall.NativeCardSelection.003",
+      "remaining": [
+        "No ActivityType-only causal contrast; native parent ActivityHash6841edf8 covaries with category.",
+        "Card recommends320 while this existing fixture is300; native Select and green Launch were allowed. No general minimum-Light/eligibility threshold inferred.",
+        "Displayed frontend subtitle StrikePlaylist is distinct from exact native field2=224e8c03.",
+        "No child strike choice, rotating challenge, modifiers, matchmaking, rewards, Nightfall completion or loop success established."
+      ]
+    }
+  ],
+  "runtime_results": [
+    {
+      "id": "ENV.DirectorSelection.StrikePlaylist.VanguardLegacy.NativeCardSelection.002",
+      "canonical_case_id": "presentation::DirectorSelection.ActivityType=2889152536",
+      "status": "verified-observational",
+      "root_review_id": "root-director-playlist002",
+      "root_review_ordinal": 158,
+      "scope": "Actual unlocked Vanguard Legacy Strike Playlist card/green Launch corresponds to original client subtype4 selection ActivityHash2819394450 and ActivityType2889152536. Field/enum-name observation only; launch rejected before activity admission.",
+      "evidence": [
+        "director-type-playlist-review-bundle-002.json",
+        "director-playlist-root-independent-review002.json"
+      ]
+    },
+    {
+      "id": "ENV.DirectorSelection.Nightfall.NativeCardSelection.003",
+      "canonical_case_id": "presentation::DirectorSelection.ActivityType=575572995",
+      "status": "verified-observational",
+      "root_review_id": "root-director-nightfall003",
+      "root_review_ordinal": 159,
+      "scope": "Ordinary Weekly NightfallStrike tooltip and VanguardNightfall green Launch correspond to original C2A selection hash1749151224/type575572995. Exact category/card observation, not successful Nightfall admission.",
+      "evidence": [
+        "director-type-nightfall-review-bundle-003-v2.json",
+        "director-nightfall-root-independent-review003.json"
+      ]
+    }
+  ],
+  "parent_case": {
+    "id": "presentation::DirectorSelection.ActivityType",
+    "source_ids": [
+      "sym_7ff2802b92be047360ba495a"
+    ],
+    "status": "verified-observational",
+    "scope": "All9 named categories have scoped original native category/activity-hash + visible card/film observations (7current audit,2historical). Root156 original7 plus Root158Playlist and Root159Nightfall; the latter two parent launches are explicitly rejected.",
+    "root_review_ordinals": [
+      156,
+      158,
+      159
+    ],
+    "historical_values": [
+      1299744814,
+      2201105581
+    ]
+  },
+  "separate_functional_issues": [
+    {
+      "id": "ENV.BUG.PlaylistParentAdmission.002",
+      "hash_hex": "a80c8b92",
+      "type_hex": "ac34f818"
+    },
+    {
+      "id": "ENV.BUG.NightfallParentAdmission.003",
+      "hash_hex": "6841edf8",
+      "type_hex": "224e8c03"
+    }
+  ],
+  "common_limits": [
+    "ActivityHash covaries with ActivityType; no isolated category cause.",
+    "No matchmaking/child resolution/modifier/reward/completion/loop success from the two rejected parent requests.",
+    "Historical City/Hangar evidence remains tied to older serving revisions."
+  ],
+  "cleanup": "Both trials stopped; original fixture/profile/RPCN/launchers preserved."
+}

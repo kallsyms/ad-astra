@@ -137,7 +137,7 @@ func TestTowerRefreshRetainsObservedPlayerWithoutReset(t *testing.T) {
 	}
 	live := initialPlayerSensorState(0)
 	live.Core.ContentOrdinal = 3
-	live.Level = 17
+	live.LevelMetric = 17
 	var w SchemaBitWriter
 	w.WriteUint(0, 10)
 	w.WriteBit(true)
@@ -179,7 +179,7 @@ func TestTowerRefreshRetainsObservedPlayerWithoutReset(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if state.Reset || state.Sense != nil || state.Authority.CharacterKey != 22 || state.Authority.Core.ContentOrdinal != 3 || state.Authority.Level != 17 {
+		if state.Reset || state.Sense != nil || state.Authority.CharacterKey != 22 || state.Authority.Core.ContentOrdinal != 3 || state.Authority.LevelMetric != 17 {
 			t.Fatal("refresh lost live player state or reset observation")
 		}
 		found = true
@@ -260,7 +260,7 @@ func TestSharedTowerRefreshUsesCurrentMembersAndSenses(t *testing.T) {
 	a := &towerInstance{state: initialSelectedAccountMembership(join)}
 	live := initialPlayerSensorState(0)
 	live.Core.ContentOrdinal = 8
-	live.Level = 29
+	live.LevelMetric = 29
 	a.playerSense[0] = &towerPlayerSense{State: live, Sequence: 44}
 	scene, err := towerCurrentSensorSnapshot(24, [20]uint64{})
 	if err != nil {
@@ -286,7 +286,7 @@ func TestSharedTowerRefreshUsesCurrentMembersAndSenses(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if state.Reset || state.Sense != nil || state.Authority.CharacterKey != 9876 || state.Authority.Core.ContentOrdinal != 8 || state.Authority.Level != 29 {
+			if state.Reset || state.Sense != nil || state.Authority.CharacterKey != 9876 || state.Authority.Core.ContentOrdinal != 8 || state.Authority.LevelMetric != 29 {
 				t.Fatal("shared refresh reset or replaced current player")
 			}
 			found = true
@@ -341,7 +341,7 @@ func TestInitialSceneCommitStartsStreamOnce(t *testing.T) {
 						var retainedBoard ActivityScoreboard
 						if s.selectedCore.Catalog != "" {
 							observed := initialPlayerSensorState(character)
-							observed.Core.ContentOrdinal, observed.Level = 7, 31
+							observed.Core.ContentOrdinal, observed.LevelMetric = 7, 31
 							playerKey := StorySensorKey{0x4786c0e0, 12, 5}
 							s.selectedCore.Senses = map[StorySensorKey]StorySenseRecord{playerKey: {Sensor: playerKey, PlayerState: &observed, Sequence: 81}}
 							rewards := []missionRewardItem{{State: RuntimeItemState{Key: 99, RawKind: 1}, Quantity: 2, Kind: 1}}
@@ -457,7 +457,7 @@ func TestInitialSceneCommitStartsStreamOnce(t *testing.T) {
 											t.Fatalf("new manager cannot initialize authority %v", key)
 										}
 									}
-									if !player.Reset || player.Sense != nil || player.Authority.Level != 31 || player.Authority.Core.ContentOrdinal != 7 {
+									if !player.Reset || player.Sense != nil || player.Authority.LevelMetric != 31 || player.Authority.Core.ContentOrdinal != 7 {
 										t.Fatal("new manager lacks current player authority or overwrites observations")
 									}
 									board, _, err := parseActivityScoreboard(records[StorySensorKey{0x4786c0e0, 15, 0}])

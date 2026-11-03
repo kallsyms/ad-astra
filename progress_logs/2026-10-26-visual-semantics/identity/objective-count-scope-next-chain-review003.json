@@ -1,0 +1,84 @@
+{
+  "id": "identity.objective-count.scope-next-chain-review003",
+  "recorded_at": "2026-10-29T18:16:06.638037+00:00",
+  "status": "CLEAR narrow subprocess correction and successor caller preparation; no live/semantic acceptance",
+  "inputs": [
+    {
+      "path": "presentation/P09-count-scope002.py",
+      "bytes": 5732,
+      "sha256": "7aaf360c1bd76669709f4c10e35915a1bd213e3a8c9cb4279138791cbc94dc75"
+    },
+    {
+      "path": "presentation/P09-count-scope-runtime-used001.py",
+      "bytes": 5285,
+      "sha256": "b6a89d84f0442acd01eb57c0a0e20ddd92d754485f9a4f6b8a41dc73fe70d053"
+    },
+    {
+      "path": "presentation/P09-count-scope001-to-002.diff",
+      "bytes": 1973,
+      "sha256": "a3316614563bac3b115c1aaa7e46a2c4931ef034138c4961a9ced6dd6db34257"
+    },
+    {
+      "path": "presentation/P09-count-scope-replay002.json",
+      "bytes": 1895,
+      "sha256": "8e8f1706fef2b1b52aecc4066ac471de52d5e3372622816bcbcbe60081382b18"
+    },
+    {
+      "path": "presentation/P09-count-next-chain-proposal004.json",
+      "bytes": 2856,
+      "sha256": "df99c00827ab522efcd3c6f9f9151509a5869a313d81f39c2d1714c5b93c6b2f"
+    },
+    {
+      "path": "presentation/P09-count-chain002.py",
+      "bytes": 7203,
+      "sha256": "a46631a45d41b8e4459348fcd4e45e935b88d763a948c69f315598b15887a843"
+    },
+    {
+      "path": "presentation/P09-count-batch002.py",
+      "bytes": 8217,
+      "sha256": "13c537a0974dd9561a9ad369c4c162206395dc6f5fd4d46dafb12d85e3cee9ca"
+    },
+    {
+      "path": "presentation/P09-count-successor-caller002.json",
+      "bytes": 3145,
+      "sha256": "265080919234941f51c6750b06345fec5f21cc7a29520eed1db5047e56f0ff77"
+    }
+  ],
+  "prior_reviews_held": [
+    "identity/objective-count-paired-independent-review001.json",
+    "identity/objective-count-readonly-advancement-review002.json"
+  ],
+  "scope_fix": {
+    "change": "Scope002 uses sys.executable and explicit source/tools PYTHONPATH for the unchanged membership child. It records exact argv/interpreter/env, return code, full stdout/stderr before check_returncode; failures are not converted into a context or success.",
+    "original_history": "Failed runtime-used001 remains immutable at b6a89d84f0442acd01eb57c0a0e20ddd92d754485f9a4f6b8a41dc73fe70d053; old chain001 remains24068b0fda691b849cd52fa5d5ddbcd00f99701b8444aef5293e36ff01dd3a40. Original live child stderr was not retained; the later missing-module reproduction is correctly labeled."
+  },
+  "independent_replay_read": {
+    "root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P09-count-runtime001/offline-scope001",
+    "manifest_sha256": "b5d92d32286b354d092b1fe5e53bfd3d55a580ba76d72dc3399344edd43fa34f",
+    "scope_sha256": "7aaf360c1bd76669709f4c10e35915a1bd213e3a8c9cb4279138791cbc94dc75",
+    "membership_decoder_sha256": "6e7b993753eeab343898f57c5d21d71ecb4aaa6fe6a48bb04e84b573bd226f09",
+    "membership_subprocess_sha256": "17a1e77c239dd47b873ae1f4a889274045fe0813b993ad1c35381649b1ea07c4",
+    "context_sha256": "4b7b9249f4db0c6a9f678b2cbcd00f123c62ed2cc4de24ee30338aafe9ac342c",
+    "membership_sha256": "d0b310210233f3a3683af16a59e23aef5d71573f53bbeb480f677f7b74786eba",
+    "result": "Read exact sealed files: child /usr/bin/python3, explicit tools PYTHONPATH, exit0/empty stderr; context conn4/Current8/character2000000021f35ec8/GROUP0/mask1 agrees with membership. Full F32 Phase3/Count0/source25211add:F5:8029 and exact Deploy occurrence1/instance/deadline retained.",
+    "duration_seconds": 0.804915189743042,
+    "limit": "Existing network-none/2CPU/1GiB replay only. No replay rerun, native/UI proof, fresh ownership or complete live timing proof claimed."
+  },
+  "successor_check": {
+    "selection": "Chain002 explicitly invokes scope002 via the same successful pinned decoder image/interpreter/mount layout. No old scope001 or epyc transfer chain is selected.",
+    "fresh_paths": "Exclusive chain journal; fresh grounding003/count-route003/scope003/count-run002 destinations; exact scope/child/batch hashes before use. New recording.json and Count media paths replace the exported old marker. Probe context/state/positive/request/receipt absence required; no automatic retry, B, restart or teardown.",
+    "error_journal": "Outer caller records full normal or timeout stdout/stderr before refusal. Inner scope writes membership-subprocess.json before testing child exit.",
+    "admission": "After exact context decode, fresh DB event must match instance/occurrence/deadline and unchanged Deploy/Wave-1/zero progress/unparticipated state. Batch repeats after original native read; request(capture) enforces actual>=30000ms immediately before publication. Serving capture guard independently retains>=30s.",
+    "policy": "Original60s Deploy and source eligibility remain unchanged. No Defend substitution, state/timer extension, production flag, helper, reader, codec or server rebuild introduced.",
+    "observations": "Actual owned F28/F32/source/GROUP and continuous original video remain live gates. Readable final-Phase3 one-element A, or explicitly bracketed transient A under identical sequencing, is required before B; +184 is unsampled unless actually acquired."
+  },
+  "source_config_holds": {
+    "build_receipt": "presentation/P09-count-build001.json",
+    "binary_sha256": "458fe2cce85a6ef58a59525dbec39bf8dff0684d5cdc0c15365815554e750d57",
+    "source_manifest_sha256": "ba59e32dc241630211fe820fdb4c7f3b812c0b03fb49ab5da7faa2dec6cddfaa",
+    "basis": "Prior3493 source/native-body checks and closure donor-config/RPCN hashes held by reference. This review changes no serving source, fixture/account/profile/config or gameplay policy; future ordinary host gates must confirm actual assigned runtime. No repeat whole-source/media hash or native-body suite."
+  },
+  "verification": "Inspected exact final caller/scope/batch and tiny batch delta; local compile() passes without executing main or creating bytecode. Successor capsule reports actual retained event positive plus6 admission refusals and decoder argv check. Independent sealed replay/source/result reads described above.",
+  "timing_limit": "8s per-leg/review and40s total figures are estimates, not observed leg durations, permission to bypass refusal or a proved complete budget. If native/A consumes the safe interval, only guarded cleanup/closure is appropriate; no blanket full-run readiness claim.",
+  "no_lane_runtime": "No GPU/controller/native/PINE/server action, Go/RE/full-source checks, inventory/ledger/master update or field acceptance by reviewer."
+}

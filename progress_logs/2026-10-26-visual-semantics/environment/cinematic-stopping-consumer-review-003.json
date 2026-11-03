@@ -1,0 +1,151 @@
+{
+  "date": "2026-10-27",
+  "status": "source-only; placed film provider identified, loaded dispatch view unresolved",
+  "canonical_case_ids": [
+    "ENV.FIELD.CinematicSensorState.Phase",
+    "ENV.ENUM.CinematicPhase.CinematicStopping"
+  ],
+  "source_ids": [
+    "sym_af98ef02db303ee152b98662",
+    "sym_206a4c8ed8ec727b8fdd9182"
+  ],
+  "previous_source_review": "cinematic-stopping-consumer-review-002.json",
+  "approved_comment_receipt": "cinematic-phase-comment-receipt-002.json",
+  "runtime_status": "Prior Guardian006 Phase-only result remains inconclusive. No new runtime, build, guest writes or guest calls.",
+  "artifact_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-stopping-consumer-003",
+  "a3950x_mount_alias": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-stopping-consumer-003",
+  "sealed_manifest": {
+    "file": "sealed-manifest.json",
+    "sha256": "7187f46fcafd2341e50b211d7a3f639c6f2b794819a783504ca04d2c7ab0ed3b",
+    "files": 52,
+    "bytes": 207310
+  },
+  "native_provenance": {
+    "pristine_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "boot_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "compared_ranges": 20,
+    "mismatches": 0,
+    "proof": "native-window-provenance.json",
+    "proof_sha256": "bbf69fddda9a155b732fea31ff5862a66179084180d6ca08ec1e7352340c876b",
+    "ghidra": "Not used in this follow-up. No lease retained."
+  },
+  "exact_native_wrapper_boundary": {
+    "004257b0": "Find the authored film registry entry through 00425120; materialize its interface view; call 00291aa0.",
+    "00291aa0": "Read the loaded interface definition's relative field at +0x10, then a pointer-to-member pair at +0x48/+0x4c; apply its receiver adjustment and invoke it.",
+    "00425c00": "Find the same film entry and call 002920a8. A false result permits 00425088 and 0013f4b8 cleanup calls.",
+    "002920a8": "Dispatch a pointer-to-member pair at +0x98/+0x9c through the same loaded interface mechanism.",
+    "00425278": "Register a film entry by selecting interface80800957 through 00147340, using the instance datum from the owning component.",
+    "interface_identity": "Type global018df2c4 -> pointer01ab2370 -> GUIDed2196ff -> schema80800957, parent8080065b, native size24.",
+    "materialization": "00147340 -> 001fbaf4 -> 00204754 copies the selected runtime export fields into a24-byte interface view. The transformation from the serialized export/resource fields to the exact first definition pointer used by the wrappers has not been completed.",
+    "limit": "A generic wrapper's member offset does not by itself select an ordinal from a raw metadata asset."
+  },
+  "two_direct_registration_implementers": [
+    {
+      "class": "80802b63",
+      "guid": "1106e4c3",
+      "native_size": 208,
+      "type_global": "018f1714",
+      "initializer_store": "009717e8",
+      "method_registry_row": "018c0090",
+      "method_table": "01366890",
+      "method_count": 38,
+      "method3": "00429290 -> call00425278 at0042949c",
+      "scope": "The exact placed entity below selects this provider."
+    },
+    {
+      "class": "8080205b",
+      "guid": "797386a3",
+      "native_size": 48,
+      "type_global": "018f1720",
+      "initializer_store": "00971808",
+      "method_registry_row": "018c00a8",
+      "method_table": "01366b80",
+      "method_count": 33,
+      "method2": "004310e4 -> call00425278 at004310f4",
+      "scope": "Separate possible implementation; no assignment to Hero's Return or Guardian006. Its code calls a native video subsystem and retains a clock token."
+    }
+  ],
+  "placed_film_source_join": {
+    "original_contract": "captures/ps3/analysis/20261014-heroes-return203-source/source-contract.json",
+    "original_contract_sha256": "61b1a132963f8fec534ddbe41ff2b6c4173aafd02183324831a0cab404a3ba9a",
+    "context": "Hero's Return node203, existing declared map2/state1/slice17. No new admission.",
+    "chain": [
+      "Original entity placement80c3e01a references entity80c3e01c with declared80800906 view.",
+      "Entity80c3e01c exports GUIDed2196ff at raw6812/export193 through component80c3e02e and native class80802b63.",
+      "That export names interface metadata80aa9a07 and definition-view offset25440.",
+      "Component80c3e02e has runtime80802b63 at raw80 and definition808028a1 at raw25364.",
+      "Its definition+0x30 is99e41606, exactly matching F6 config80c3e01b definition+0x44."
+    ],
+    "entity": {
+      "tag": "80c3e01c",
+      "bytes": 23556,
+      "sha256": "eebad3f5a5979cdc77433d5090b7a06915ca6fced536e66613c325f90af471f2",
+      "outer_resource_class": "80800734",
+      "inner_entity_class": "80800906"
+    },
+    "component": {
+      "tag": "80c3e02e",
+      "bytes": 39932,
+      "sha256": "206f282a6a640dc603e659149d58a87bd99c086adf4d8521361e6b73115712c0"
+    },
+    "interface_metadata": {
+      "tag": "80aa9a07",
+      "bytes": 512,
+      "sha256": "3746faaab904526000ab8b5c72df117e44e453b2d95387c61048592c1aa0b782",
+      "outer_resource_class": "8080058a",
+      "declared_interface": "80800957",
+      "method_records": 29,
+      "method_record_schema": "808005c0",
+      "method_record_stride": 16
+    },
+    "parser": {
+      "source": "tools/package_component_graph.py",
+      "sha256": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963",
+      "function": "entity_interface_exports",
+      "function_sha256": "73a65de50eeb2341b65b558691c97288c37c05ea7b9f56b5dbf09b37fc599876"
+    },
+    "limits": [
+      "The shared authored identity and exact provider are source associations, not native playback or visual verification.",
+      "No first-Guardian placement was substituted from this Hero's Return source."
+    ]
+  },
+  "extraction_provenance": {
+    "manifest": "internal/manifest/content/ps3-51273.json",
+    "manifest_sha256": "f320b666edab90c257c37461c1fca974907532866a7663e089fcb65dd6c4da42",
+    "extractor": "a3950x:/home/nickgregory/d1-destination-core-20260926/tool/target/debug/examples/tag_meta",
+    "extractor_sha256": "7fc9d9a50d05b14e059c27b0416987647ceb8babd2ad8e740016134e0e52d6a5",
+    "cohorts": [
+      {"directory": "film-entity-extract-001", "tags": ["80c3e01c"], "blocks": 1, "integrity_issues": 0},
+      {"directory": "film-receiver-extract-002", "tags": ["80c3e02e", "80aa9a07"], "blocks": 2, "integrity_issues": 0}
+    ],
+    "guards": "Fresh owned manifest-filtered symlink views, exact registered header/package identities, pre-decompression block SHA1, bounded requested extents, extractor exit0, and post-extraction unchanged header/size plus repeated block verification.",
+    "scope": "Only three explicit metadata resources were extracted. No referenced media, broad dependency traversal, package mutation or runtime operation."
+  },
+  "unresolved_method_selection": {
+    "artifact": "film-receiver-extract-002/configured-film-methods.json",
+    "artifact_sha256": "f28f6afc2dc5bad45966c5abaf3db85cd4e32c2dc44b2cb5f25b3bc49d324977",
+    "serialized_fact": "The metadata has explicit80802b63 method references and initially zero resolved pointer pairs.",
+    "arithmetic_proposal": "Treating the raw asset base as the loaded definition would associate wrapper offsets with method8 and method12. This is an unqualified proposal, not a callback result.",
+    "sensitivity_check": "Method8 is0042c294 ->0042afec. Its body initializes a first segment when +0x28 is-1 and returns success when already active, so assigning it a stop label from that arithmetic would be unsound. Method12 reaches0042c57c, which checks an active row and a referenced object's +0x156 bit. Neither is promoted to the wrapper's actual stop/readiness consumer.",
+    "precise_missing_join": "The loaded interface view's first definition pointer and receiver adjustment after00147340/001fbaf4/00204754, including relocation/fixup of serialized export +0x10/+0x14/+0x18 and method records808005c0.",
+    "decision": "Seal this boundary; no more generic dispatch tracing or runtime from uncertain slot arithmetic."
+  },
+  "secondary_event_source": {
+    "initializer": "0028c480",
+    "assignments": {
+      "01aa4940": "3c03f059",
+      "01aa4944": "aeca3822",
+      "01aa4948": "7352dafe"
+    },
+    "limit": "These are exact event-token hashes used by00580640 callers. Their mapping to feedback ordinals1393/2120/734 is not qualified here, so no completion acknowledgement is inferred."
+  },
+  "guard_corrections_preserved": [
+    "A signed-low address was initially calculated as018ef2c4; its type match failed. Correct018df2c4 is derived directly from lis018e and displacement-0xd3c. No failed type claim was used.",
+    "One OPD scan stopped on a non-file-backed ELF extent; the corrected scan reads only bounded file-backed bytes.",
+    "The entity extractor's first filename-class predicate expected80800906 and refused after successful extraction. The retained outer80800734 resource has exact inner80800906 and size23556; qualified parser inspection used that same output without an extraction repeat.",
+    "An initial eight-byte array-header assumption refused a record-membership guard. The existing package array decoder establishes a sixteen-byte header. Correct serialized rows remain distinct from the unresolved loaded dispatch view."
+  ],
+  "runtime_plan": null,
+  "acceptance_requested": "Source association only. Preserve prior visual scopes and the inconclusive CinematicStopping runtime case."
+}

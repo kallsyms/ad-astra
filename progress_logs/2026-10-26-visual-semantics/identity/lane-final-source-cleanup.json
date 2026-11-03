@@ -1,0 +1,67 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "status": "owned lane stopped; full baseline data restored",
+  "container_stop": {
+    "receipt": {
+      "date": "2026-10-27",
+      "owner": "identity",
+      "scope": "Only own identity display/dependency container stopped after qualified rpcs3ctl zero-process/no-tracked-pid status. Server already exited; no other container controlled.",
+      "owned_containers": [
+        {
+          "name": "/d1-visual-semantics-identity-20261026-client",
+          "status": "exited",
+          "pid": 0
+        },
+        {
+          "name": "/d1-visual-semantics-identity-20261026-server",
+          "status": "exited",
+          "pid": 0
+        }
+      ],
+      "pre_stop_rpcs3_processes": [],
+      "pre_stop_tracked_pid": null,
+      "db_files": [
+        {
+          "path": "/home/nickgregory/d1-visual-semantics-20261026/identity/server/server.sqlite",
+          "bytes": 606208,
+          "sha256": "ee3e42157298d5c38fd13dec36fdbd66ba2fcc7a7f46901ad55edd440368104b"
+        },
+        {
+          "path": "/home/nickgregory/d1-visual-semantics-20261026/identity/server/before-featurecolor2-001.sqlite",
+          "bytes": 606208,
+          "sha256": "b619330eae05c0c17e0f9c28f133d0620af04101020b8de80fa2f44a9acd27d3"
+        }
+      ],
+      "db_byte_identical_to_original_before_featurecolor2": false,
+      "prior_fixture_restoration_receipt": "progress_logs/2026-10-26-visual-semantics/identity/featurecolor2-roster/cleanup-receipt.json",
+      "no_new_runtime_trials": true
+    },
+    "remote_receipt": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/trial-001/identity-lane-final-source-seal-001.json",
+    "sha256": "d696316511438c547bc5bdbf17fd6e5b5db8ebb2dba86e3cd7430bee6c23459a"
+  },
+  "logical_fixture_verification": {
+    "receipt": {
+      "date": "2026-10-27",
+      "owner": "identity",
+      "method": "Immutable read-only zero-WAL full SQLite schema/table/column/typed-row comparison; rows sorted as canonical JSON, BLOBs hex-tagged. Only hashes/counts retained, no row contents exported.",
+      "original": "/home/nickgregory/d1-visual-semantics-20261026/identity/server/before-featurecolor2-001.sqlite",
+      "restored": "/home/nickgregory/d1-visual-semantics-20261026/identity/server/server.sqlite",
+      "logical_original_sha256": "675203375c4f93597205333f5ce55268ef3f41beb58dd13a7f9f05738b66a924",
+      "logical_restored_sha256": "675203375c4f93597205333f5ce55268ef3f41beb58dd13a7f9f05738b66a924",
+      "full_database_logical_restore_exact": true,
+      "schema_identical": true,
+      "changed_tables": [],
+      "table_count": 59,
+      "row_counts_identical": true,
+      "prior_accepted_logical_hash_method": "Previous cleanup receipt used its own canonicalization a9a4f403…; this independent comparison uses a different documented serialization.",
+      "file_byte_difference_limit": "SQLite file bytes differ; no data difference claimed if full logical comparison passes."
+    },
+    "remote_receipt": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/trial-001/identity-lane-final-logical-compare-002.json",
+    "sha256": "b46e898998c665e0207ed8e0e5b541549461e07797b3fe09aad1e5a129b77bcc"
+  },
+  "limits": "SQLite file bytes differ; independent full59-table schema/column/typed-row comparison is identical. No row contents or credentials exported.",
+  "no_new_native_trials_in_source_followup": true,
+  "ghidra_lease_released": true,
+  "no_other_lane_controlled": true
+}

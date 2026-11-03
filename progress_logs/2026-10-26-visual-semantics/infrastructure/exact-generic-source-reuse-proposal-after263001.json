@@ -1,0 +1,1545 @@
+{
+  "id": "infrastructure.exact_generic_source_reuse_proposal_after263001",
+  "created_utc": "2026-10-31T16:30:04.684016+00:00",
+  "status": "proposal only; no ledger, inventory or master edits",
+  "baseline": 263,
+  "candidates": [
+    {
+      "case_id": "equipment::sym_baa3a9da0626b1bdef72d422",
+      "owner_pointer": "equipment/inventory.json#/declarations/303",
+      "source_id": "sym_baa3a9da0626b1bdef72d422",
+      "declaration": {
+        "file": "v2/internal/db/item_dismantles.go",
+        "owner": "ItemDismantleRequest",
+        "name": "ItemKey",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 32,
+          "review_id": "root-equipment-dismantle-item-identity-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.item.use_dismantle_identity"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line32"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_6fdf5d82988e1dbe753e514b",
+      "owner_pointer": "equipment/inventory.json#/declarations/83",
+      "source_id": "sym_6fdf5d82988e1dbe753e514b",
+      "declaration": {
+        "file": "v2/internal/bap/item_state.go",
+        "owner": "RuntimeItemState",
+        "name": "MaterialVariant",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 148,
+          "review_id": "root-equipment-material-requirement002",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.talent.material_requirement_variant"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line148"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Root148 is Upgrade Damage material REQUIREMENT selection (Spinmetal/RelicIron), not renderer material/color. Correct the stale generic claim only to that bounded role."
+    },
+    {
+      "case_id": "equipment::sym_41ea5fcad9374958d6da491a",
+      "owner_pointer": "equipment/inventory.json#/declarations/19",
+      "source_id": "sym_41ea5fcad9374958d6da491a",
+      "declaration": {
+        "file": "v2/internal/bap/equipment_record.go",
+        "owner": "equipmentRecord",
+        "name": "key",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 101,
+          "review_id": "root-equipment-emote-001-selection",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.emote.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line101"
+        },
+        {
+          "root_review": 104,
+          "review_id": "root-equipment-armor002-native-armor-chest-equipped_key",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.armor.chest.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line104"
+        },
+        {
+          "root_review": 105,
+          "review_id": "root-equipment-armor002-native-armor-gauntlets-equipped_key",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.armor.gauntlets.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line105"
+        },
+        {
+          "root_review": 106,
+          "review_id": "root-equipment-armor002-native-armor-legs-equipped_key",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.armor.legs.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line106"
+        },
+        {
+          "root_review": 107,
+          "review_id": "root-equipment-armor002-native-armor-class_item-equipped_key",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.armor.class_item.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line107"
+        },
+        {
+          "root_review": 108,
+          "review_id": "root-equipment-armor002-native-armor-helmet-equipped_key",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.armor.helmet.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line108"
+        },
+        {
+          "root_review": 115,
+          "review_id": "root-equipment-horn001-selection",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.horn.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line115"
+        },
+        {
+          "root_review": 116,
+          "review_id": "root-equipment-weapon-slots001-special",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.special.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line116"
+        },
+        {
+          "root_review": 117,
+          "review_id": "root-equipment-weapon-slots001-heavy",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.heavy.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line117"
+        },
+        {
+          "root_review": 3,
+          "review_id": "root-equipment.native.primary.equipped_key-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.primary.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line3"
+        },
+        {
+          "root_review": 60,
+          "review_id": "root-equipment-shader-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.shader.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line60"
+        },
+        {
+          "root_review": 70,
+          "review_id": "root-equipment-emblem-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.emblem.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line70"
+        },
+        {
+          "root_review": 78,
+          "review_id": "root-equipment-ship-002-selection",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.ship.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line78"
+        },
+        {
+          "root_review": 91,
+          "review_id": "root-equipment-vehicle-001-selection",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.vehicle.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line91"
+        },
+        {
+          "root_review": 98,
+          "review_id": "root-equipment-ghost-002-selection",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.ghost.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line98"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_c0b3ec0af8ca56ef368e14dd",
+      "owner_pointer": "equipment/inventory.json#/declarations/23",
+      "source_id": "sym_c0b3ec0af8ca56ef368e14dd",
+      "declaration": {
+        "file": "v2/internal/bap/equipment_record.go",
+        "owner": "equipmentRecord",
+        "name": "dyes",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 61,
+          "review_id": "root-equipment-shader-002",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.definition.shader.palette_association"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line61"
+        }
+      ],
+      "proposed_strength": "verified-observational",
+      "context_rule": "Root61 is resolved installed shader/default palette association, not isolated instance overrides or RGB channels."
+    },
+    {
+      "case_id": "equipment::sym_fc491410443586760dc8d85c",
+      "owner_pointer": "equipment/inventory.json#/declarations/14",
+      "source_id": "sym_fc491410443586760dc8d85c",
+      "declaration": {
+        "file": "internal/bapwire/resource_lifecycle.go",
+        "owner": "CharacterDisplay",
+        "name": "Emblem",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 71,
+          "review_id": "root-equipment-emblem-002",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.native.emblem.character_display_association"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line71"
+        }
+      ],
+      "proposed_strength": "verified-observational",
+      "context_rule": "Only root71 native/header association; root210 separate scalar-tooltip insensitivity remains inconclusive."
+    },
+    {
+      "case_id": "equipment::sym_03bc12519f49badfe70428c1",
+      "owner_pointer": "equipment/inventory.json#/declarations/981",
+      "source_id": "sym_03bc12519f49badfe70428c1",
+      "declaration": {
+        "file": "v2/internal/investment/api_items.go",
+        "owner": "APIItemDefinition",
+        "name": "Hash",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 5,
+          "review_id": "root-equipment.definition.primary.tooltip_name_type-001",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.definition.primary.tooltip_name_type"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line5"
+        }
+      ],
+      "proposed_strength": "verified-observational",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_26260a865f5aed9bc0ca78d4",
+      "owner_pointer": "equipment/inventory.json#/declarations/986",
+      "source_id": "sym_26260a865f5aed9bc0ca78d4",
+      "declaration": {
+        "file": "v2/internal/investment/api_items.go",
+        "owner": "APIItemDefinition",
+        "name": "ClassType",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 110,
+          "review_id": "root-equipment-armor002-definition-armor-titan_label_association",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.definition.armor.titan_label_association"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line110"
+        }
+      ],
+      "proposed_strength": "verified-observational",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_0d2e80c78167b8e404379cba",
+      "owner_pointer": "equipment/inventory.json#/declarations/990",
+      "source_id": "sym_0d2e80c78167b8e404379cba",
+      "declaration": {
+        "file": "v2/internal/investment/api_items.go",
+        "owner": "APIItemDefinition",
+        "name": "TierType",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 86,
+          "review_id": "root-equipment-type-labels-001-exotic",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.definition.rarity.exotic_association"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line86"
+        }
+      ],
+      "proposed_strength": "verified-observational",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_93460294cb905d9eb43b01b7",
+      "owner_pointer": "equipment/inventory.json#/declarations/991",
+      "source_id": "sym_93460294cb905d9eb43b01b7",
+      "declaration": {
+        "file": "v2/internal/investment/api_items.go",
+        "owner": "APIItemDefinition",
+        "name": "ItemType",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 84,
+          "review_id": "root-equipment-type-labels-001-category",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.definition.item_category.association"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line84"
+        }
+      ],
+      "proposed_strength": "verified-observational",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_ab82cfb7721cde703e47aa14",
+      "owner_pointer": "equipment/inventory.json#/declarations/996",
+      "source_id": "sym_ab82cfb7721cde703e47aa14",
+      "declaration": {
+        "file": "v2/internal/investment/api_items.go",
+        "owner": "APIItemDefinition",
+        "name": "RawKind",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 5,
+          "review_id": "root-equipment.definition.primary.tooltip_name_type-001",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.definition.primary.tooltip_name_type"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line5"
+        }
+      ],
+      "proposed_strength": "verified-observational",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_2838e1a7c5a57cc3037f922d",
+      "owner_pointer": "equipment/inventory.json#/declarations/1010",
+      "source_id": "sym_2838e1a7c5a57cc3037f922d",
+      "declaration": {
+        "file": "v2/internal/investment/api_items.go",
+        "owner": "ItemArtArrangement",
+        "name": "Index",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 102,
+          "review_id": "root-equipment-emote-001-arrangement-association",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.definition.emote.arrangement_animation_association"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line102"
+        },
+        {
+          "root_review": 109,
+          "review_id": "root-equipment-armor002-definition-armor-installed_visual_association",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.definition.armor.installed_visual_association"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line109"
+        },
+        {
+          "root_review": 79,
+          "review_id": "root-equipment-ship-002-arrangement-association",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.definition.ship.arrangement_model_association"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line79"
+        }
+      ],
+      "proposed_strength": "verified-observational",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_32fc43a81f2131d2798f57b9",
+      "owner_pointer": "equipment/inventory.json#/declarations/152",
+      "source_id": "sym_32fc43a81f2131d2798f57b9",
+      "declaration": {
+        "file": "v2/internal/bap/selected_reference.go",
+        "owner": "SelectedReferenceEntry",
+        "name": "Meta",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 26,
+          "review_id": "root-equipment-material-stack-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.material.stack_count"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line26"
+        },
+        {
+          "root_review": 63,
+          "review_id": "root-equipment-glimmer-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.currency.glimmer_balance"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line63"
+        },
+        {
+          "root_review": 7,
+          "review_id": "root-equipment.native.reference.meta2.lock_bit-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.reference.meta2.lock_bit"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line7"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Meta array subclaims stay separate: reviewed Meta0 count/currency and Meta2 lock bit0 do not independently qualify every Meta1/order/other-flag reader."
+    },
+    {
+      "case_id": "equipment::sym_5a651b4de1828a1e5afa246a",
+      "owner_pointer": "equipment/inventory.json#/declarations/122",
+      "source_id": "sym_5a651b4de1828a1e5afa246a",
+      "declaration": {
+        "file": "v2/internal/bap/resource_state.go",
+        "owner": "CharacterInvestmentState",
+        "name": "History",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 59,
+          "review_id": "root-identity-primary-discovery-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "identity::identity.fixture.primary_discovery"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line59"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Root59 tests prepared primary discovery source615 values1/3/1; no all2048 entry or account/offer coverage."
+    },
+    {
+      "case_id": "equipment::sym_111cac9b75ef6c42deb4a75e",
+      "owner_pointer": "equipment/inventory.json#/declarations/646",
+      "source_id": "sym_111cac9b75ef6c42deb4a75e",
+      "declaration": {
+        "file": "v2/internal/db/store.go",
+        "owner": "SelectedItemReference",
+        "name": "Meta0",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 26,
+          "review_id": "root-equipment-material-stack-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.material.stack_count"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line26"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_23d936066373449a33e2feed",
+      "owner_pointer": "equipment/inventory.json#/declarations/648",
+      "source_id": "sym_23d936066373449a33e2feed",
+      "declaration": {
+        "file": "v2/internal/db/store.go",
+        "owner": "SelectedItemReference",
+        "name": "Meta2",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 7,
+          "review_id": "root-equipment.native.reference.meta2.lock_bit-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.reference.meta2.lock_bit"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line7"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_6836227575f116578ae2ae8e",
+      "owner_pointer": "equipment/inventory.json#/declarations/488",
+      "source_id": "sym_6836227575f116578ae2ae8e",
+      "declaration": {
+        "file": "v2/internal/db/quest_progress.go",
+        "owner": "QuestProgress",
+        "name": "Values",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 54,
+          "review_id": "root-equipment-native4-shiplink-historical",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.native.quest_loot.native4.shiplink_historical"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line54"
+        }
+      ],
+      "proposed_strength": "verified-observational",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_1b85ed2ca909ebea6693bc5b",
+      "owner_pointer": "equipment/inventory.json#/declarations/47",
+      "source_id": "sym_1b85ed2ca909ebea6693bc5b",
+      "declaration": {
+        "file": "v2/internal/bap/generated.go",
+        "owner": "UseRewardPackageRequest",
+        "name": "PackageKey",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 32,
+          "review_id": "root-equipment-dismantle-item-identity-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.item.use_dismantle_identity"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line32"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_49c4b5007836a62b813d7799",
+      "owner_pointer": "equipment/inventory.json#/declarations/222",
+      "source_id": "sym_49c4b5007836a62b813d7799",
+      "declaration": {
+        "file": "v2/internal/db/api.go",
+        "owner": "APIMutation",
+        "name": "Amount",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 134,
+          "review_id": "root-equipment-native-vault-direction_membership001",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.native.vault.direction_membership"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line134"
+        }
+      ],
+      "proposed_strength": "verified-observational",
+      "context_rule": "Root134 holds Amount1; no amount scaling, arbitrary split quantities or all-bucket policy."
+    },
+    {
+      "case_id": "equipment::sym_41ddb754978659d90a404eae",
+      "owner_pointer": "equipment/inventory.json#/declarations/223",
+      "source_id": "sym_41ddb754978659d90a404eae",
+      "declaration": {
+        "file": "v2/internal/db/api.go",
+        "owner": "APIMutation",
+        "name": "State",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 7,
+          "review_id": "root-equipment.native.reference.meta2.lock_bit-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.reference.meta2.lock_bit"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line7"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_68c3558969d7ad5ac1f708d8",
+      "owner_pointer": "equipment/inventory.json#/declarations/224",
+      "source_id": "sym_68c3558969d7ad5ac1f708d8",
+      "declaration": {
+        "file": "v2/internal/db/api.go",
+        "owner": "APIMutation",
+        "name": "ToVault",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 134,
+          "review_id": "root-equipment-native-vault-direction_membership001",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.native.vault.direction_membership"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line134"
+        }
+      ],
+      "proposed_strength": "verified-observational",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_2f0f1ad7f0e6eb54f83af848",
+      "owner_pointer": "equipment/inventory.json#/declarations/1000",
+      "source_id": "sym_2f0f1ad7f0e6eb54f83af848",
+      "declaration": {
+        "file": "v2/internal/investment/api_items.go",
+        "owner": "ItemVisualDefinition",
+        "name": "LockedDyes",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 92,
+          "review_id": "root-equipment-vehicle-001-build-association",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.definition.vehicle.build_palette_association"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line92"
+        },
+        {
+          "root_review": 99,
+          "review_id": "root-equipment-ghost-002-installed-association",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.definition.ghost.installed_visual_association"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line99"
+        }
+      ],
+      "proposed_strength": "verified-observational",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_9fe4dbf1bcbcf25fd9aeca12",
+      "owner_pointer": "equipment/inventory.json#/declarations/1001",
+      "source_id": "sym_9fe4dbf1bcbcf25fd9aeca12",
+      "declaration": {
+        "file": "v2/internal/investment/api_items.go",
+        "owner": "ItemVisualDefinition",
+        "name": "CustomDyes",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 61,
+          "review_id": "root-equipment-shader-002",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.definition.shader.palette_association"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line61"
+        }
+      ],
+      "proposed_strength": "verified-observational",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_a0bc64b9727e0203dfc70e75",
+      "owner_pointer": "equipment/inventory.json#/declarations/1002",
+      "source_id": "sym_a0bc64b9727e0203dfc70e75",
+      "declaration": {
+        "file": "v2/internal/investment/api_items.go",
+        "owner": "ItemVisualDefinition",
+        "name": "WeaponPattern",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 92,
+          "review_id": "root-equipment-vehicle-001-build-association",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.definition.vehicle.build_palette_association"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line92"
+        }
+      ],
+      "proposed_strength": "verified-observational",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_d552d99726490fb11eb0a819",
+      "owner_pointer": "equipment/inventory.json#/declarations/15",
+      "source_id": "sym_d552d99726490fb11eb0a819",
+      "declaration": {
+        "file": "internal/bapwire/resource_lifecycle.go",
+        "owner": "ParticipationMember",
+        "name": "Emblem",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 72,
+          "review_id": "root-equipment-emblem-003",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.native.emblem.participation_member_association"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line72"
+        }
+      ],
+      "proposed_strength": "verified-observational",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_b7cfc9c4f0e2d5e82e6bb7e8",
+      "owner_pointer": "equipment/inventory.json#/declarations/617",
+      "source_id": "sym_b7cfc9c4f0e2d5e82e6bb7e8",
+      "declaration": {
+        "file": "v2/internal/db/store.go",
+        "owner": "Item",
+        "name": "Dyes",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 139,
+          "review_id": "root-equipment-dye-roster001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.item.dye_color.roster"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line139"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Root139 is the fresh native roster Color contrast with held Channel0; earlier menu/world/Channel negatives remain."
+    },
+    {
+      "case_id": "equipment::sym_2babb6e7cd76cc453aba458e",
+      "owner_pointer": "equipment/inventory.json#/declarations/621",
+      "source_id": "sym_2babb6e7cd76cc453aba458e",
+      "declaration": {
+        "file": "v2/internal/db/store.go",
+        "owner": "Item",
+        "name": "RuntimeKeyHex",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 101,
+          "review_id": "root-equipment-emote-001-selection",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.emote.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line101"
+        },
+        {
+          "root_review": 104,
+          "review_id": "root-equipment-armor002-native-armor-chest-equipped_key",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.armor.chest.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line104"
+        },
+        {
+          "root_review": 105,
+          "review_id": "root-equipment-armor002-native-armor-gauntlets-equipped_key",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.armor.gauntlets.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line105"
+        },
+        {
+          "root_review": 106,
+          "review_id": "root-equipment-armor002-native-armor-legs-equipped_key",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.armor.legs.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line106"
+        },
+        {
+          "root_review": 107,
+          "review_id": "root-equipment-armor002-native-armor-class_item-equipped_key",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.armor.class_item.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line107"
+        },
+        {
+          "root_review": 108,
+          "review_id": "root-equipment-armor002-native-armor-helmet-equipped_key",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.armor.helmet.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line108"
+        },
+        {
+          "root_review": 115,
+          "review_id": "root-equipment-horn001-selection",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.horn.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line115"
+        },
+        {
+          "root_review": 116,
+          "review_id": "root-equipment-weapon-slots001-special",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.special.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line116"
+        },
+        {
+          "root_review": 117,
+          "review_id": "root-equipment-weapon-slots001-heavy",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.heavy.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line117"
+        },
+        {
+          "root_review": 3,
+          "review_id": "root-equipment.native.primary.equipped_key-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.primary.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line3"
+        },
+        {
+          "root_review": 60,
+          "review_id": "root-equipment-shader-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.shader.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line60"
+        },
+        {
+          "root_review": 70,
+          "review_id": "root-equipment-emblem-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.emblem.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line70"
+        },
+        {
+          "root_review": 78,
+          "review_id": "root-equipment-ship-002-selection",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.ship.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line78"
+        },
+        {
+          "root_review": 91,
+          "review_id": "root-equipment-vehicle-001-selection",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.vehicle.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line91"
+        },
+        {
+          "root_review": 98,
+          "review_id": "root-equipment-ghost-002-selection",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.ghost.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line98"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_1673153b27357a3e276d4a5e",
+      "owner_pointer": "equipment/inventory.json#/declarations/626",
+      "source_id": "sym_1673153b27357a3e276d4a5e",
+      "declaration": {
+        "file": "v2/internal/db/store.go",
+        "owner": "Item",
+        "name": "Container",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 4,
+          "review_id": "root-equipment.native.primary.carried_membership-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.primary.carried_membership"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line4"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_e8a6b8f64543eacb2cdc9e46",
+      "owner_pointer": "equipment/inventory.json#/declarations/628",
+      "source_id": "sym_e8a6b8f64543eacb2cdc9e46",
+      "declaration": {
+        "file": "v2/internal/db/store.go",
+        "owner": "Item",
+        "name": "StackCount",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 26,
+          "review_id": "root-equipment-material-stack-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.material.stack_count"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line26"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_fab3f2d89409858b23e7243a",
+      "owner_pointer": "equipment/inventory.json#/declarations/629",
+      "source_id": "sym_fab3f2d89409858b23e7243a",
+      "declaration": {
+        "file": "v2/internal/db/store.go",
+        "owner": "Item",
+        "name": "Locked",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 31,
+          "review_id": "root-equipment-dismantle-lock-menu-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.lock.dismantle_visibility"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line31"
+        },
+        {
+          "root_review": 6,
+          "review_id": "root-equipment.native.lock.indicator-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.lock.indicator"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line6"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_ac79febbcd4254c1c49d749c",
+      "owner_pointer": "equipment/inventory.json#/declarations/1568",
+      "source_id": "sym_ac79febbcd4254c1c49d749c",
+      "declaration": {
+        "file": "v2/internal/investment/talents.go",
+        "owner": "TalentState",
+        "name": "ItemLevel",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 15,
+          "review_id": "root-eq-baselevel-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.item.base_level"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line15"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_71b9b6cf2797df663e359f62",
+      "owner_pointer": "equipment/inventory.json#/declarations/1569",
+      "source_id": "sym_71b9b6cf2797df663e359f62",
+      "declaration": {
+        "file": "v2/internal/investment/talents.go",
+        "owner": "TalentState",
+        "name": "RequiredLevel",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 17,
+          "review_id": "root-eq-required-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.item.required_level"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line17"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_16dd18b54d3517d16a340d10",
+      "owner_pointer": "equipment/inventory.json#/declarations/1570",
+      "source_id": "sym_16dd18b54d3517d16a340d10",
+      "declaration": {
+        "file": "v2/internal/investment/talents.go",
+        "owner": "TalentState",
+        "name": "QualityLevel",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 16,
+          "review_id": "root-eq-quality-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.item.quality_level"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line16"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_9c73a57cd89b9fe0e777b371",
+      "owner_pointer": "equipment/inventory.json#/declarations/1573",
+      "source_id": "sym_9c73a57cd89b9fe0e777b371",
+      "declaration": {
+        "file": "v2/internal/investment/talents.go",
+        "owner": "TalentState",
+        "name": "XP",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 22,
+          "review_id": "root-equipment-lift-xp-select-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.talent.xp0.select_visibility"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line22"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Retain exact root22 XP counter/member scope; untested daily/weekly/reset/modifier meanings remain active."
+    },
+    {
+      "case_id": "equipment::sym_ef6b6d3adf8667c4f5f3a483",
+      "owner_pointer": "equipment/inventory.json#/declarations/1575",
+      "source_id": "sym_ef6b6d3adf8667c4f5f3a483",
+      "declaration": {
+        "file": "v2/internal/investment/talents.go",
+        "owner": "TalentState",
+        "name": "Rolls",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 128,
+          "review_id": "root-equipment-talent-rolls001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.talent.roll_property"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line128"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_21246358733778327eb33601",
+      "owner_pointer": "equipment/inventory.json#/declarations/963",
+      "source_id": "sym_21246358733778327eb33601",
+      "declaration": {
+        "file": "v2/internal/identity/client.go",
+        "owner": "Currency",
+        "name": "Hash",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 68,
+          "review_id": "root-equipment-currency-hash-002",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.currency.hash_selection"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line68"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_06c2ea83c4974e510058361b",
+      "owner_pointer": "equipment/inventory.json#/declarations/964",
+      "source_id": "sym_06c2ea83c4974e510058361b",
+      "declaration": {
+        "file": "v2/internal/identity/client.go",
+        "owner": "Currency",
+        "name": "Value",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 63,
+          "review_id": "root-equipment-glimmer-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.currency.glimmer_balance"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line63"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_49aa69da31ccc50578dbff3d",
+      "owner_pointer": "equipment/inventory.json#/declarations/6",
+      "source_id": "sym_49aa69da31ccc50578dbff3d",
+      "declaration": {
+        "file": "internal/bapwire/generated.go",
+        "owner": "VaultTransferRequest",
+        "name": "Operation",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 134,
+          "review_id": "root-equipment-native-vault-direction_membership001",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.native.vault.direction_membership"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line134"
+        }
+      ],
+      "proposed_strength": "verified-observational",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_26da0141fb4d8a47a9041dbd",
+      "owner_pointer": "equipment/inventory.json#/declarations/85",
+      "source_id": "sym_26da0141fb4d8a47a9041dbd",
+      "declaration": {
+        "file": "v2/internal/bap/item_state.go",
+        "owner": "RuntimeItemState",
+        "name": "Objectives",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 136,
+          "review_id": "root-equipment-quest-counter-historical001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.quest.objective_counters_historical"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line136"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_67d90697646fa775d59b6407",
+      "owner_pointer": "equipment/inventory.json#/declarations/3",
+      "source_id": "sym_67d90697646fa775d59b6407",
+      "declaration": {
+        "file": "internal/bapwire/generated.go",
+        "owner": "EquipItemRequest",
+        "name": "ItemKey",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 101,
+          "review_id": "root-equipment-emote-001-selection",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.emote.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line101"
+        },
+        {
+          "root_review": 104,
+          "review_id": "root-equipment-armor002-native-armor-chest-equipped_key",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.armor.chest.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line104"
+        },
+        {
+          "root_review": 105,
+          "review_id": "root-equipment-armor002-native-armor-gauntlets-equipped_key",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.armor.gauntlets.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line105"
+        },
+        {
+          "root_review": 106,
+          "review_id": "root-equipment-armor002-native-armor-legs-equipped_key",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.armor.legs.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line106"
+        },
+        {
+          "root_review": 107,
+          "review_id": "root-equipment-armor002-native-armor-class_item-equipped_key",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.armor.class_item.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line107"
+        },
+        {
+          "root_review": 108,
+          "review_id": "root-equipment-armor002-native-armor-helmet-equipped_key",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.armor.helmet.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line108"
+        },
+        {
+          "root_review": 115,
+          "review_id": "root-equipment-horn001-selection",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.horn.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line115"
+        },
+        {
+          "root_review": 116,
+          "review_id": "root-equipment-weapon-slots001-special",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.special.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line116"
+        },
+        {
+          "root_review": 117,
+          "review_id": "root-equipment-weapon-slots001-heavy",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.heavy.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line117"
+        },
+        {
+          "root_review": 3,
+          "review_id": "root-equipment.native.primary.equipped_key-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.primary.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line3"
+        },
+        {
+          "root_review": 60,
+          "review_id": "root-equipment-shader-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.shader.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line60"
+        },
+        {
+          "root_review": 70,
+          "review_id": "root-equipment-emblem-001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.emblem.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line70"
+        },
+        {
+          "root_review": 78,
+          "review_id": "root-equipment-ship-002-selection",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.ship.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line78"
+        },
+        {
+          "root_review": 91,
+          "review_id": "root-equipment-vehicle-001-selection",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.vehicle.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line91"
+        },
+        {
+          "root_review": 98,
+          "review_id": "root-equipment-ghost-002-selection",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.ghost.equipped_key"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line98"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_a223b0c3a4319fb756b6b917",
+      "owner_pointer": "equipment/inventory.json#/declarations/1007",
+      "source_id": "sym_a223b0c3a4319fb756b6b917",
+      "declaration": {
+        "file": "v2/internal/investment/api_items.go",
+        "owner": "DefinitionDye",
+        "name": "DyeHash",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 92,
+          "review_id": "root-equipment-vehicle-001-build-association",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.definition.vehicle.build_palette_association"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line92"
+        },
+        {
+          "root_review": 99,
+          "review_id": "root-equipment-ghost-002-installed-association",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.definition.ghost.installed_visual_association"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line99"
+        }
+      ],
+      "proposed_strength": "verified-observational",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_bea630da444096034d651957",
+      "owner_pointer": "equipment/inventory.json#/declarations/615",
+      "source_id": "sym_bea630da444096034d651957",
+      "declaration": {
+        "file": "v2/internal/db/store.go",
+        "owner": "ItemDye",
+        "name": "Color",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 139,
+          "review_id": "root-equipment-dye-roster001",
+          "status": "verified-causal",
+          "canonical_case_ids": [
+            "equipment::equipment.native.item.dye_color.roster"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line139"
+        }
+      ],
+      "proposed_strength": "verified-causal",
+      "context_rule": "Root139 qualifies Color palette selector in fresh Scoutmail roster; Channel semantics and other recipients remain separate."
+    },
+    {
+      "case_id": "equipment::sym_7dd436d99e6e0cea9304d442",
+      "owner_pointer": "equipment/inventory.json#/declarations/982",
+      "source_id": "sym_7dd436d99e6e0cea9304d442",
+      "declaration": {
+        "file": "v2/internal/investment/api_items.go",
+        "owner": "APIItemDefinition",
+        "name": "Name",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 5,
+          "review_id": "root-equipment.definition.primary.tooltip_name_type-001",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.definition.primary.tooltip_name_type"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line5"
+        }
+      ],
+      "proposed_strength": "verified-observational",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_0d49b94730cec4d1118bb2ee",
+      "owner_pointer": "equipment/inventory.json#/declarations/984",
+      "source_id": "sym_0d49b94730cec4d1118bb2ee",
+      "declaration": {
+        "file": "v2/internal/investment/api_items.go",
+        "owner": "APIItemDefinition",
+        "name": "TypeName",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 110,
+          "review_id": "root-equipment-armor002-definition-armor-titan_label_association",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.definition.armor.titan_label_association"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line110"
+        },
+        {
+          "root_review": 5,
+          "review_id": "root-equipment.definition.primary.tooltip_name_type-001",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.definition.primary.tooltip_name_type"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line5"
+        },
+        {
+          "root_review": 85,
+          "review_id": "root-equipment-type-labels-001-subtype",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "equipment::equipment.definition.item_subtype.association"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line85"
+        }
+      ],
+      "proposed_strength": "verified-observational",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    },
+    {
+      "case_id": "equipment::sym_fdb8b9265cca10125f7a329d",
+      "owner_pointer": "equipment/inventory.json#/declarations/131",
+      "source_id": "sym_fdb8b9265cca10125f7a329d",
+      "declaration": {
+        "file": "v2/internal/bap/resource_state.go",
+        "owner": "AccountInvestmentState",
+        "name": "CharacterKeys",
+        "kind": "struct_field"
+      },
+      "accepted_original_reviews": [
+        {
+          "root_review": 100,
+          "review_id": "root-identity-lifecycle-existing-joins-001",
+          "status": "verified-observational",
+          "canonical_case_ids": [
+            "identity::identity.key.account",
+            "identity::identity.key.character",
+            "identity::identity.selection",
+            "identity::identity.roster.membership",
+            "identity::identity.operation.SelectCharacter",
+            "identity::identity.operation.ChangeCharacter",
+            "identity::identity.operation.CreateCharacter",
+            "identity::identity.operation.CharacterRoster"
+          ],
+          "scope_and_not_claimed": "infrastructure/root-result-reviews-prefix-263.jsonl#line100"
+        }
+      ],
+      "proposed_strength": "verified-observational",
+      "context_rule": "Reuse only the exact original accepted consumer/value/operation scopes and all not_claimed lists; this does not qualify all aliases/readers or array members."
+    }
+  ],
+  "counts": {
+    "total": 44,
+    "strengths": {
+      "verified-causal": 24,
+      "verified-observational": 20
+    }
+  },
+  "basis": "Each synthetic equipment::sym_ID case is the same sole frozen Go declaration explicitly covered by its own already-accepted review(s). No new experiment/source ID is proposed. Independent review must confirm consumer/context and retain full original scope/limits.",
+  "exclusions": [
+    "Different unaccepted cohorts and failed attempts remain history; no f2 old-cohort or warm/cold propagation.",
+    "Channel247, progression220 and capacity152 are not inserted from related positive fields.",
+    "Generic array/container status never claims untested named members or all values.",
+    "ActorCommandKey/ValueSchema labels live in original owner rows and were omitted from flattened master claims; do not treat them as unnamed raw integers."
+  ],
+  "new_experiments_or_source_ids": 0
+}

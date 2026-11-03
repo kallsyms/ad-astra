@@ -1,0 +1,50 @@
+{
+  "created_utc": "2026-10-27T16:35:05.048960+00:00",
+  "status": "Source and existing fixture reviewed; no runtime, build, DB mutation or native sorting proof.",
+  "cases": {
+    "item_order": "equipment::sym_f6f769eeaf5b22b4842a509f",
+    "next_item_order": "equipment::sym_3ec6b26e7cffdd22e0ce76ac"
+  },
+  "source_ids": [
+    "sym_f6f769eeaf5b22b4842a509f",
+    "sym_3ec6b26e7cffdd22e0ce76ac"
+  ],
+  "source_files": [
+    {
+      "path": "v2/internal/db/store.go",
+      "sha256": "ce8b07c15430f1b8fc3df39aed3866f5320a25784c5af16be139617ed2136daa"
+    },
+    {
+      "path": "v2/internal/db/reference_order.go",
+      "sha256": "008b7a658c001ed1a22278adfeff9770509ba56a2bfc13a87a0c114be17dc8e6"
+    },
+    {
+      "path": "v2/internal/bap/selected_reference.go",
+      "sha256": "0dcf94709064c813685d77bfee9b47a0395dd5654ce94fbb820aa89b4f31c501"
+    },
+    {
+      "path": "v2/internal/bap/resource_state.go",
+      "sha256": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319"
+    }
+  ],
+  "entry_contract": "SelectedItemReference.ItemOrder is legacy DB/JSON meta1. storedReferenceEntries copies it into SelectedReferenceEntry.Meta[1]. BuildSelectedReferenceDeltaBody writes entry field3 as an optional biased signed32. Native storage is selected+0x38+slot*0x20+0x14. Slot addresses membership; ItemOrder is a separate member.",
+  "header_contract": "CharacterInvestmentState.NextItemOrder comes from Store.NextItemOrder, which joins independent character_inventory_state.next_item_order. It is published at selected field3.0 / native+0x30 as biased signed32, bounded by the producer to0..2147483647. The legacy selected_count column is a migration source, not the normal read or a capacity/count.",
+  "native_allocation": "Context getter at00c3e9d4..e9ec yields mutable selected state;00c3eb8c forms selected+0x30 and00c3ed2c..ed44 passes it into0109ccac. The helper retains header inr25 and assigns header[0] to entry+0x14 before incrementing it on new membership or matching stack touches. Full-bucket replacement chooses the smallest signed ItemOrder within installed bucket bounds. These are source roles, not new visual observations.",
+  "native_equip_swap": "00c3c044 resolves the installed item/bucket. At00c3c0dc..c0f8 it indexes selected equipped keys at+0x2900 by installed slot and replaces the old key. If both old/new keys are nonzero,00c3c120 calls00c3fe44 with both keys. That routine locates the keys in account/selected reference arrays and swaps their+0x14 values; selected writes are00c3fff4..c40000. This proves local order is mutable; it does not identify the drawer comparator.",
+  "server_policy_limit": "Production DB equipment rebuilds preserve stored ItemOrder and the shared counter. This is distinct from the native local swap path. The proposed measured block has no equip action, so native equip prediction cannot be mistaken for its ItemOrder control.",
+  "ui_boundary": "No exact native visible-grid sorting comparator has been recovered by this bounded pass. Prior original355 establishes a readable primary drawer with Trax and Khvostov identities; the proposed experiment treats sorting as a hypothesis and requires actual movement/restoration for a positive result.",
+  "ghidra": {
+    "host": "epyc2",
+    "artifact": "/tmp/d1-visual-semantics-20261026/re/equipment-order-001/batch1.log",
+    "policy": "Mandatory nonblocking flock; readOnly/noanalysis; max2 CPU; four existing functions;100-second outer bound. Process exited and lease released.",
+    "exact_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "limit": "Known register-save trampoline no-return annotations truncate equip/swap decompilation. That output is not used to assign meaning; original PPC windows carry the source claims. No project or tool source was changed."
+  },
+  "supporting_prior_sources": [
+    "notes/investment-policy.md:24",
+    "notes/bap-schema-bitstream.md:131",
+    "captures/ps3/analysis/20261003-investment-semantics/selected-order-instructions.txt",
+    "progress_logs/2026-10-03-investment-state-followups.md"
+  ],
+  "runtime_state": "Owned containers remain stopped and the original global DB/config/launchers/request hashes remain restored. Only the read-only closed fixture was inspected."
+}

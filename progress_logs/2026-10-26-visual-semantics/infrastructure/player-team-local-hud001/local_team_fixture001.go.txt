@@ -1,0 +1,263 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"sync/atomic"
+	"time"
+)
+
+const localTeamCharacter uint64 = 0x2000000021f35ec8
+const localTeamAccount uint64 = 0x400000001abad13f
+
+var localTeamPlayerKey = StorySensorKey{visualAnomalyRegistry, 12, 7}
+var localTeamBoardKey = StorySensorKey{visualAnomalyRegistry, 15, 1}
+
+func localTeamRequest(request visualSemanticsProbeRequest) error {
+	if request.Scope != "activity" || request.Catalog != "pvp_anomaly" ||
+		request.Registry != visualAnomalyRegistry || len(request.Parameters) != 0 {
+		return fmt.Errorf("local Team request is outside its fixed private scope")
+	}
+	if request.Domain == "scoreboard" {
+		if request.Family != 15 || request.SensorName != "scoreboard" || request.Field != "/Unknown4438" ||
+			request.BaselineID != "LTEAM001-board" || len(request.Value) != 0 {
+			return fmt.Errorf("only the fixed entry qualification is installed")
+		}
+		if request.CaseID == "LTEAM001-board-capture" && request.Action == "capture" && len(request.SetupState) == 0 {
+			return nil
+		}
+		if request.CaseID == "LTEAM001-board-setup" && request.Action == "setup" && len(request.SetupState) > 0 {
+			return nil
+		}
+		return fmt.Errorf("scoreboard publication is limited to one disclosed setup")
+	}
+	if request.Domain != "player" || request.Family != 12 || request.SensorName != "players[0]" ||
+		request.Field != "/Team" || len(request.SetupState) != 0 {
+		return fmt.Errorf("only the selected player Team leaf is installed")
+	}
+	if request.CaseID == "LTEAM001-inspect" && request.Action == "inspect" &&
+		request.BaselineID == "" && len(request.Value) == 0 {
+		return nil
+	}
+	if request.BaselineID != "LTEAM001-player" {
+		return fmt.Errorf("local Team baseline ID differs")
+	}
+	if request.CaseID == "LTEAM001-player-capture" && request.Action == "capture" && len(request.Value) == 0 ||
+		request.CaseID == "LTEAM001-A2" && request.Action == "restore" && len(request.Value) == 0 {
+		return nil
+	}
+	var value int8
+	if err := json.Unmarshal(request.Value, &value); err != nil {
+		return fmt.Errorf("local Team publish requires an explicit native value")
+	}
+	if request.Action == "publish" &&
+		(request.CaseID == "LTEAM001-A" && value == 16 || request.CaseID == "LTEAM001-B" && value == 17) {
+		return nil
+	}
+	return fmt.Errorf("only the finite Team16/17/16 sequence is installed")
+}
+
+// Called with the session lock held, both before capture and at the ordinary
+// queued writer. This does not substitute the ambient-player ownership map for
+// the authenticated primary character or its actual retained F12 observation.
+func localTeamScope(session *Session, core *selectedAccountCore, fixedEntry, ownPublication bool) error {
+	if session == nil || core == nil || session.closed.Load() || core.Role != SelectedAccountPrimaryStream ||
+		!core.Published || !core.ClientSceneInitialized || core.PeerWithdrawn ||
+		core.MissionPublishing && !ownPublication ||
+		core.Selection != visualAnomalySelection || core.Catalog != "pvp_anomaly" ||
+		core.Join.Identity.AccountKey != localTeamAccount || core.Join.Identity.CharacterKey != localTeamCharacter ||
+		core.PlayerCharacterKey != localTeamCharacter || core.primaryPlayerSensorKey() != localTeamPlayerKey ||
+		core.Globals.ActiveActivityIndex != 128 || core.Globals.Unknown62A != 96 || core.Globals.Unknown62C != 0 {
+		return fmt.Errorf("local Team requires its exact admitted primary and selected configuration")
+	}
+	wire := session.restorationWire()
+	if wire.current == nil || wire.current.Index != 0 || wire.current.Ordinal < 0 || wire.sensorEpoch != 0 ||
+		wire.pendingScene != nil || wire.handoff && !wire.purgeReceived {
+		return fmt.Errorf("local Team current scene or epoch differs")
+	}
+	observed, exists := core.Senses[localTeamPlayerKey]
+	if !exists || observed.Sensor != localTeamPlayerKey || observed.PlayerState == nil ||
+		observed.Sequence == 0 || observed.LoadEpoch != wire.sensorEpoch ||
+		observed.PlayerState.CharacterKey != 0 || observed.PlayerState.Core.ContentOrdinal != wire.current.Index>>3 ||
+		!observed.PlayerState.Core.Ready() || !observed.PlayerState.Core.Started() {
+		return fmt.Errorf("local Team lacks the exact current primary observation")
+	}
+	// Original P17 C06 frames208/209/221 keep the received-only CharacterKey
+	// zero. Ownership comes from the authenticated join and core above; never
+	// require a fabricated identity in the independent sensed buffer.
+	clock, world := core.publicationGameplayClock()
+	if !clock.started || clock.stopped || world == 0 || clock.worldID != world {
+		return fmt.Errorf("local Team requires its ordinary receipted world clock")
+	}
+	lifetime, ok := core.MissionAuthority[StorySensorKey{visualAnomalyRegistry, 16, 3}].(ActivityLifetimeState)
+	if !ok || lifetime.Phase != ActivityLifetimePlaying {
+		return fmt.Errorf("local Team requires the ordinary Playing lifetime")
+	}
+	player, ok := core.MissionAuthority[localTeamPlayerKey].(missionPlayerState)
+	if !ok || player.CharacterKey != localTeamCharacter || player.Team != 16 && player.Team != 17 {
+		return fmt.Errorf("local Team authority or predecessor differs")
+	}
+	board, ok := core.MissionAuthority[localTeamBoardKey].(ActivityScoreboard)
+	if !ok || board.ConfigurationKey == nil || *board.ConfigurationKey != EmptyDefinitionHash ||
+		board.Players == nil || len(*board.Players) != 1 || (*board.Players)[0].CharacterKey == nil ||
+		*(*board.Players)[0].CharacterKey != localTeamCharacter {
+		return fmt.Errorf("local Team scoreboard identity or default configuration differs")
+	}
+	if fixedEntry && !reflect.DeepEqual(board.Unknown4438, resourcePointer(localTeamEntries())) {
+		return fmt.Errorf("local Team requires the held authored entry Team16")
+	}
+	return nil
+}
+
+func localTeamEntries() []ActivityScoreboardEntry {
+	return []ActivityScoreboardEntry{{DefinitionKey: resourcePointer(int32(0x1333f055)),
+		Unknown08: resourcePointer(uint64(0)), Team: resourcePointer(int8(16))}}
+}
+
+func localTeamBoardControl(board ActivityScoreboard) ([]byte, error) {
+	copy := board
+	if copy.ClockReference != nil {
+		clock := *copy.ClockReference
+		clock.Ticks = 0
+		copy.ClockReference = &clock
+	}
+	return json.Marshal(copy)
+}
+
+type localTeamGuard struct {
+	Baseline           visualProbeBaseline
+	BeforePlayerJSON   []byte
+	AfterPlayerJSON    []byte
+	BeforeBoardControl []byte
+	AfterBoardControl  []byte
+	ClockPresent       bool
+	ClockTicks         int32
+	Setup              bool
+	DeadlineUnixMilli  int64
+	projected          atomic.Bool
+}
+
+func (guard *localTeamGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if err := (visualProbePublicationGuard{Baseline: guard.Baseline}).validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	if time.Now().UnixMilli() >= guard.DeadlineUnixMilli {
+		return fmt.Errorf("local Team request expired before queued write or frozen retry")
+	}
+	// The exact baseline guard above owns this queued plan. MissionPublishing
+	// may now describe that plan itself; all other readiness facts remain live.
+	if err := localTeamScope(session, core, !guard.Setup, true); err != nil {
+		return err
+	}
+	// The existing planner validates before commitWithDeferredWorld, then
+	// installs its prepared authority and sets MissionPublishing before the
+	// actual writer. Latch that one-way transition; do not accept arbitrary
+	// before/after state merely because it resembles a plausible Team value.
+	projected := guard.projected.Load() || core.MissionPublishing
+	expectedPlayer, expectedBoard := guard.BeforePlayerJSON, guard.BeforeBoardControl
+	if projected {
+		expectedPlayer, expectedBoard = guard.AfterPlayerJSON, guard.AfterBoardControl
+	}
+	current, ok := core.MissionAuthority[localTeamPlayerKey].(missionPlayerState)
+	currentJSON, err := json.Marshal(current)
+	if !ok || err != nil || !bytes.Equal(currentJSON, expectedPlayer) {
+		return fmt.Errorf("local Team current full authority changed before delivery")
+	}
+	board, ok := core.MissionAuthority[localTeamBoardKey].(ActivityScoreboard)
+	if !ok {
+		return fmt.Errorf("local Team scoreboard disappeared before delivery")
+	}
+	after, err := localTeamBoardControl(board)
+	if err != nil || !bytes.Equal(expectedBoard, after) {
+		return fmt.Errorf("local Team non-clock scoreboard changed before delivery")
+	}
+	if guard.ClockPresent && (board.ClockReference == nil || board.ClockReference.Ticks < guard.ClockTicks) {
+		return fmt.Errorf("local Team scoreboard clock moved backwards")
+	}
+	if projected {
+		guard.projected.Store(true)
+	}
+	return nil
+}
+
+func localTeamPublicationGuard(request visualSemanticsProbeRequest, baseline visualProbeBaseline, currentJSON []byte, desired missionSensorState) (storyPublicationGuard, error) {
+	if request.DeadlineUnixMilli <= time.Now().UnixMilli() {
+		return nil, fmt.Errorf("local Team request expired before plan creation")
+	}
+	session, core := baseline.Session, baseline.Core
+	if session == nil || core == nil {
+		return nil, fmt.Errorf("local Team lacks its captured owner")
+	}
+	session.mu.Lock()
+	defer session.mu.Unlock()
+	setup := request.Domain == "scoreboard"
+	if err := localTeamScope(session, core, !setup, false); err != nil {
+		return nil, err
+	}
+	player := core.MissionAuthority[localTeamPlayerKey].(missionPlayerState)
+	board := core.MissionAuthority[localTeamBoardKey].(ActivityScoreboard)
+	afterPlayer, afterBoard := player, board
+	if setup {
+		target, ok := desired.(ActivityScoreboard)
+		if !ok || baseline.Key != localTeamBoardKey || board.Unknown4438 == nil || len(*board.Unknown4438) != 0 {
+			return nil, fmt.Errorf("local Team setup requires the original empty entry vector")
+		}
+		wanted := board
+		wanted.Unknown4438 = resourcePointer(localTeamEntries())
+		left, leftErr := localTeamBoardControl(wanted)
+		right, rightErr := localTeamBoardControl(target)
+		if leftErr != nil || rightErr != nil || !bytes.Equal(left, right) {
+			return nil, fmt.Errorf("local Team setup may only install the fixed entry")
+		}
+		afterBoard = target
+	} else {
+		target, ok := desired.(missionPlayerState)
+		if !ok || baseline.Key != localTeamPlayerKey {
+			return nil, fmt.Errorf("local Team target is not the captured player authority")
+		}
+		predecessor, next := int8(16), int8(16)
+		if request.CaseID == "LTEAM001-B" {
+			next = 17
+		} else if request.CaseID == "LTEAM001-A2" {
+			predecessor = 17
+		}
+		if player.Team != predecessor || target.Team != next {
+			return nil, fmt.Errorf("local Team predecessor or finite target differs")
+		}
+		before, err := json.Marshal(player)
+		if err != nil || !bytes.Equal(before, currentJSON) {
+			return nil, fmt.Errorf("local Team changed after request admission")
+		}
+		wanted := player
+		wanted.Team = next
+		if !reflect.DeepEqual(target, wanted) {
+			return nil, fmt.Errorf("local Team publication changed a companion field")
+		}
+		afterPlayer = target
+	}
+	playerJSON, err := json.Marshal(player)
+	if err != nil {
+		return nil, err
+	}
+	boardControl, err := localTeamBoardControl(board)
+	if err != nil {
+		return nil, err
+	}
+	afterPlayerJSON, err := json.Marshal(afterPlayer)
+	if err != nil {
+		return nil, err
+	}
+	afterBoardControl, err := localTeamBoardControl(afterBoard)
+	if err != nil {
+		return nil, err
+	}
+	guard := &localTeamGuard{Baseline: baseline, BeforePlayerJSON: playerJSON, AfterPlayerJSON: afterPlayerJSON,
+		BeforeBoardControl: boardControl, AfterBoardControl: afterBoardControl, Setup: setup,
+		DeadlineUnixMilli: request.DeadlineUnixMilli}
+	if board.ClockReference != nil {
+		guard.ClockPresent, guard.ClockTicks = true, board.ClockReference.Ticks
+	}
+	return guard, nil
+}

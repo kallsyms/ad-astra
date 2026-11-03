@@ -1,0 +1,30 @@
+{
+  "id": "P27-canonical-bindings184",
+  "time_unix": 1793532117.065259,
+  "files": [
+    {
+      "path": "v2/internal/app/server.go",
+      "before_sha256": "7fcd8040db54fc1134fa40b68b69ea1be7e62148549d8b88463c15980458318f",
+      "sha256": "1bd2fdda35848454653a949a0ad3127c7d0aa64ed86459663543a5ede61058e1",
+      "size": 16396
+    },
+    {
+      "path": "v2/internal/app/local_signon_bindings_test.go",
+      "before_sha256": "6a768ca9d0e3efcf6bcdb9710958ab2a33099be24a9fce3da46486fba451f736",
+      "sha256": "7a55c1d550a07f682c19e06b9d01403175add3baf54a654137c1c525f8939937",
+      "size": 6514
+    }
+  ],
+  "patch_sha256": "6b35c7370f4c739541b3948cca291cb556ff000b1ac12202fb70df9e07805fef",
+  "scope": "Normalize startup IP keys once using net.ParseIP.String; collapse same-account aliases; reject conflicting canonical aliases. Pass the same normalized map to existing HTTP and BAP; nil-only fallback and file/account validation retained. No runtime130 change.",
+  "tests": [
+    "TestNormalizeLocalAccountBindings",
+    "TestLocalSignOnUsesObservedPeerBindings",
+    "TestLocalSignOnSoleAccountFallbackRequiresAbsentBindings"
+  ],
+  "limits": [
+    "Actual TCP listener peer remains authoritative; no forwarded-header trust.",
+    "No new emulator boot solely for canonicalization.",
+    "Focused remote checks and pinned staticcheck pending."
+  ]
+}

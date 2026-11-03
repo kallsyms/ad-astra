@@ -1,0 +1,163 @@
+{
+  "elf": ".d1/ps3-capture/EBOOT.1.24.elf",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "address_to_file_delta": "00010000",
+  "windows": [
+    {
+      "name": "class-method-registry-initializer",
+      "start": "00971450",
+      "end_exclusive": "00971494",
+      "bytes": 68,
+      "sha256": "3a95b38ba6a1ebd594d1b0b5a73e083b21b1f081ae1bd1513caa3dbe6eb00581",
+      "disassembly": "class-method-registry-initializer.txt"
+    },
+    {
+      "name": "class-method-registry-straightline-binding",
+      "start": "00971490",
+      "end_exclusive": "0097231c",
+      "bytes": 3724,
+      "sha256": "f9ba3ff9f76054c2747dcf9f40448c4f52d1fb0aedf0c24440ad68d0d843a5e1",
+      "disassembly": "class-method-registry-straightline-binding.txt"
+    },
+    {
+      "name": "weapon-configured-method-reference-getter",
+      "start": "010507cc",
+      "end_exclusive": "010507f8",
+      "bytes": 44,
+      "sha256": "1b2b244688d3fb8985c5ebceaa88323ed0b65775eef2abfbd4579fda19d7f5af",
+      "disassembly": "weapon-configured-method-reference-getter.txt"
+    }
+  ],
+  "base_survival_check": {
+    "instructions": 931,
+    "allowed_mnemonics": [
+      "lwz",
+      "stw",
+      "lis"
+    ],
+    "writes_to_r3": 0,
+    "branch_or_call": 0
+  },
+  "data_windows": [
+    {
+      "name": "weapon-type-global",
+      "start": "018f1c98",
+      "end_exclusive": "018f1c9c",
+      "bytes": 4,
+      "hex": "01bd1318",
+      "sha256": "2df6e2f746fbb8bb69f9374daad0b66c3bce41deef4a333feec9b99a963838c0"
+    },
+    {
+      "name": "weapon-type-pointer-guid-pair",
+      "start": "01380738",
+      "end_exclusive": "01380740",
+      "bytes": 8,
+      "hex": "01bd1318921a349c",
+      "sha256": "a7ff3493b0f6bc05a86bc77cd502680487cb7a63e7ac637f0b39fb3d44861305"
+    },
+    {
+      "name": "weapon-native-type-index",
+      "start": "010b8758",
+      "end_exclusive": "010b8760",
+      "bytes": 8,
+      "hex": "00027cb800010207",
+      "sha256": "6645ab8d0cbd255eba39398d44d368ee6a08278a8e8677382e0c25b4bf9179c6"
+    },
+    {
+      "name": "weapon-native-type-descriptor",
+      "start": "010e0410",
+      "end_exclusive": "010e0450",
+      "bytes": 64,
+      "hex": "000001f0921a349c000000008080247000000860100002c30004040000043cbb0000000000000018001c619c0017b460000001a8808000508080010d00000065",
+      "sha256": "76e1539050b44f265c35dae9c6ff050a8c667de39c07fa30ca79cd3f9d2925a3"
+    },
+    {
+      "name": "weapon-method-registry-row",
+      "start": "018c08f4",
+      "end_exclusive": "018c0900",
+      "bytes": 12,
+      "hex": "000000000136cad000000065",
+      "sha256": "102160b502eb1683c5733a820290d2fa3dbb8f938fd01d36d1abc38f64f6614a"
+    },
+    {
+      "name": "weapon-method99-100-rows",
+      "start": "0136d100",
+      "end_exclusive": "0136d120",
+      "bytes": 32,
+      "hex": "0187c5080000000008e32489010000010185461000000000e3a3d83403000001",
+      "sha256": "4fb4cd3937338b3234423c9d68ea7ee183e0bb330a82c4a2c35a809823625c40"
+    },
+    {
+      "name": "weapon-method99-opd",
+      "start": "0187c508",
+      "end_exclusive": "0187c510",
+      "bytes": 8,
+      "hex": "010507cc01891798",
+      "sha256": "1525645dc65fe8e6ffbaf80c8ade37c9d23b9c26688c8be25a9f3770eb7a7305"
+    },
+    {
+      "name": "weapon-method100-opd",
+      "start": "01854610",
+      "end_exclusive": "01854618",
+      "bytes": 8,
+      "hex": "0030594401891798",
+      "sha256": "9dd19b9c0c0f64040ec90acce770d37eded247c56f503f46e2295226692ddf5e"
+    },
+    {
+      "name": "context-type-global",
+      "start": "018f1a84",
+      "end_exclusive": "018f1a88",
+      "bytes": 4,
+      "hex": "01bcf738",
+      "sha256": "0af36dbc775982e888a3f8e421f08a21e1790ed751a3cb863f0eccafd89b83c0"
+    },
+    {
+      "name": "context-type-pointer-guid-pair",
+      "start": "01384a20",
+      "end_exclusive": "01384a28",
+      "bytes": 8,
+      "hex": "01bcf738e96fc127",
+      "sha256": "9f6c3b8d034202b99c3bb8bf188d8a1035caec80f10957f30ce01cf47552b253"
+    },
+    {
+      "name": "context-method-registry-row",
+      "start": "018c0564",
+      "end_exclusive": "018c0570",
+      "bytes": 12,
+      "hex": "000000000136a3600000000f",
+      "sha256": "8903275d7769083e5f5de577afe6a4831e39dfe5ccb669b191b1f129a934e11d"
+    },
+    {
+      "name": "context-registration-method-row",
+      "start": "0136a3a0",
+      "end_exclusive": "0136a3b0",
+      "bytes": 16,
+      "hex": "0185b688000000003088896a00000000",
+      "sha256": "aff8954acc8ca2d31e2fc5dc96294c81079825fd3b9fe870d7da8838cffd9f19"
+    },
+    {
+      "name": "context-method14-row",
+      "start": "0136a440",
+      "end_exclusive": "0136a450",
+      "bytes": 16,
+      "hex": "0185b6d800000000449f356702000001",
+      "sha256": "40d83282e4232aa7e96d72976636fd114f7d28381e17442ad7a8ed85b7c96f1b"
+    },
+    {
+      "name": "context-registration-method-opd",
+      "start": "0185b688",
+      "end_exclusive": "0185b690",
+      "bytes": 8,
+      "hex": "004ea91401891798",
+      "sha256": "45114a0eec766813a09f6d7ffebdd9ec1bc50467add0032ffdc9634df3e1d354"
+    },
+    {
+      "name": "context-method14-opd",
+      "start": "0185b6d8",
+      "end_exclusive": "0185b6e0",
+      "bytes": 8,
+      "hex": "004ebf9c01891798",
+      "sha256": "7fe46dc7a35895ed7541585d95034c183c84f278e15c2ec64736de5880b7fc9b"
+    }
+  ]
+}

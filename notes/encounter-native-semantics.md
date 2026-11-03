@@ -64,6 +64,25 @@ nonretired, bound actor. Retained restoration reapplies it, without requiring a
 new executable command or actor generation. See
 `captures/ps3/analysis/20261008-strike-inventory/saber-component-contracts.json`.
 
+The first-Taniks trial confirms one executable named-input/UI path. With
+`ActorArgumentCommand.Name=ddb0f48b` held, `Values[0]`0→0.5→0 propagated through
+writable slot7/output26, the registered unit UI request and its current instance.
+A white upper strip appeared across half the named Taniks bar at0.5 and disappeared
+at0. Original commands, native reads and A/B/A2 views are retained in
+[trial054](../progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/result054.json).
+This establishes the scoped numeric/UI appearance role; it does not name shield,
+health or damage semantics, other vector components, or the F40/retained-route paths.
+
+`ActorRouteState.ParameterIndex` retains the historical JSON key `Operation`.
+Native route `80800836+2c` is full actor authority `80800868+58`; it is queued
+with the referenced sensor and later selects a float at table index `i` through
+`002563ec → 00241814`. That float feeds transform evaluation in `00241990`.
+The native `-1` check leaves no pending parameter. This is a parameter-table
+index contract, with authored bounds and visible route behavior still open;
+it is not an action enum. Exact spans and original retail body compatibility
+are recorded in
+`progress_logs/2026-10-26-visual-semantics/infrastructure/actor-route-parameter-index001/`.
+
 Entity root `80800906` also contains a component wiring array at `+0x0c`:
 `8080054e` rows are 44 bytes. Each row has an input view at `+0`, an output view
 at `+20`, and a signed output/channel ordinal at `+40`. A view preserves a scope
@@ -78,11 +97,36 @@ and expression channels. For S.A.B.E.R.-2, event `80cc20e0` input at `+0xcbc`
 reads expression component `80cc20c8`, channel26 (`ed8750e2`, lexical FNV-1 name
 `boss_phase`). Its input view at `+0x1668` reads the named-variable component
 `80cc20e5`'s `8080053b` getter at `+0x12c`. That component is definition
-`808005a8`, runtime `808006f7`. This establishes the data source, not the policy
-that assigns phase values. The compact contract and native interaction findings
+`808005a8`, runtime `808006f7`. The ordinary actor callback gates retained
+argument application on a changed route marker; the corrected producer and
+same-owner scalar `0 → 1 → 0` are documented in
+[the SABER findings](earth-strikes.md). The phase schedule and visible response
+remain separate obligations. The compact contract and native interaction findings
 are in [S.A.B.E.R. component contracts](../captures/ps3/analysis/20261008-strike-inventory/saber-component-contracts.json).
 
 ## Placements and specialized component arguments
+
+The received `SquadMemberSelection.CandidateSet=0` now has a bounded rendered
+association in the Crota finale fixture: the authored category selects template
+`810964df`, the same full-owned member resolves independently to that content
+root, and the bracketed original shows the armored sword Knight with the native
+“32 Knight” label. The complete original F1 authority and pristine native spans
+are reproduced in
+[association402](../progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/association402-proposal.json),
+accepted by root495. Earlier inconclusive trials remain preserved. This does not
+establish a causal0→1 swap, rendered Wizard, per-integer enumeration, or any
+initial-state/placement/seed alias.
+
+The Source70 and Patrol97 packages are prepared, with no new native field result.
+Source375 closed before its full recipient read because a five-second wait after
+Current publication expired during normal loading; no field request was written.
+The shared `tools/rpcs3_load_gate.py` now separates up to120 seconds of ordinary
+loading from short experiment deadlines, after an accepted launch is witnessed.
+It verifies the owned process/PINE peer, first-person camera and client-scoped
+ordinary traffic; full player/source checks still follow separately. The exact
+prepared packages and remaining AIObjective, Route and trigger-source obligations
+are retained in the
+[wind-down handoff](../progress_logs/2026-10-26-visual-semantics/actors/object-source275/wind-down406.json).
 
 Placement80800406 is128 bytes. Its first12 bytes reference the entity's80800906
 root by tag/offset/schema; +10 is quaternion, +20 position. The entity wrapper
@@ -154,6 +198,12 @@ optional ranking and an alternate quota registration remain unresolved. Keep
 that uncertainty attached to the operation rather than silently flattening its
 children. Generic predicate dispatch00c0d82c and list evaluation00c0d92c are not
 player-specific functions; an empty list succeeds, including the any case.
+Conditional `80802a17` stores its all/any operator as a signed byte at payload
+`+8`: `005dd100` passes payload `+4` to `00c0d92c`, which reads list `+4`.
+Neighboring bytes `+9..+b` remain unresolved. Per-predicate inversion is record
+byte `0`, read by `00c0d8dc` (0 direct, 1 negated). Exact code and original-tag
+evidence is in
+`progress_logs/2026-10-26-visual-semantics/identity/conditional-operator-byte-source-review.json`.
 
 ## Events, patterns and timers
 
@@ -205,11 +255,29 @@ argument count and pairs.002873c0 returns it only if task is not811c9dc5.
 0021e4e0 emits AI input83 (hex53) only for a generation newer than AI state+978,
 under fixed category**afb11a12**, carrying the task hash. Argument pairs become
 input84 (hex54), using the same category.0021e730 resolves the category/task
-through0022fc48 and the actor's AI interface. It checks the second command hash
-through0095e320's performance interface predicate before acknowledging generation;
-if the resolved task fails the predicate, it remains pending. Acknowledgement
-is not merely "packet received" or "animation was visible". Exact human-readable
-status names and argument pair labels remain partially unresolved.
+through0022fc48 and the actor's AI interface. A failed category/task lookup
+returns0 and jumps directly to the generation acknowledgement at0021e9dc..e4.
+For a resolved task, it checks the second command hash through0095e320's
+performance-interface predicate; a false result leaves the command pending.
+For retained Skolas template `80fe78dc`, that predicate's +238/+23c method
+resolves through provider `816e246c` to `003b8fec`. It tests cached category,
+task (including stored -1 wildcard) and status-hash membership. Its fallback
+selects category 3's declared child `808023e6`; the exact template export and
+native class registration resolve component `816e2479` to `00cac0d0`.
+That child requires an active task entry and membership of the requested hash
+in the entry's supplied status list. `PerformanceCommand.State`, also copied
+by `PerformanceInitialState.State`, is therefore a requested authored status
+hash used as a predicate operand; it does not directly set that list. See the
+[concrete receiver](../progress_logs/2026-10-26-visual-semantics/environment/performance-child056/native-source056.json).
+
+Acknowledgement alone proves neither successful task resolution nor visible
+animation. The bounded
+[State source role](../progress_logs/2026-10-26-visual-semantics/environment/performance-state057/adjudication057.json)
+is a task-status predicate before conditional acknowledgement. Actual status
+production, satisfaction and pending-command retransmission effects remain
+unqualified; acknowledgement changes may still have downstream consequences.
+Individual status-string meanings, other categories and argument-pair labels
+retain their separate limits.
 
 AI component80801308 root+190 selects interface808013f3; +194 selects compiled
 AI80801497. Interface+14 has named inputs mapped to primary graph ordinals;
@@ -244,9 +312,28 @@ transition sequence `80d58106` (`fe73c0a9`) at node5386. Its next branch selects
 Taken Knight fire-breath `80d55ddc` (`eb9afc50`). Phase2 at node5379 selects
 phase-three transition `80d58104` (`0ccd4632`) at node5381. These joins establish
 the transition numbering independently of the guide's health thresholds.
-The Boomer/Axion projectile behavior and native gameplay acceptance remain
-unfinished. See
+The exact Boomer/Axion projectile behavior remains unqualified. See
 `captures/ps3/analysis/20261008-strike-inventory/malok-ai-value-contract.json`.
+
+An isolated fixed-boss trial observed Malok's scalar 0→1→0 and matching consumed
+route markers 1→2→3 over three 20-second holds, with full body and the same actor
+generation held. Root402 accepts enum0/1 as observational only. Discrete blue
+attacks preceded treatment; a sustained stream and burning overlay were recorded
+after restoration, but the recording omitted the treatment hold. This does not
+establish matched visualABA, fire-breath onset, damage element or health gates.
+The source-qualified F2 controller prefix is80d576d3/+a64/80800904;80d57644 is its
+containing object table. See
+`progress_logs/2026-10-26-visual-semantics/actors/malok-phase001/actual-proof114.json`.
+
+A second isolated comparison observed scalar0→2→0 with consumed markers1→2→3
+over20/30/20-second holds. One continuous original covers the complete block:
+after2, a large upper-body flare is followed by a wispy head plume and cast
+posture. The plume persists after input0 restoration. Root412 accepts enum2 as
+an observational transition role, without isolated renderer causality, immediate
+AI reversal, exact attack/element labels, or natural health-gate policy. All764
+qualified samples retain the same full-body boss; disclosed player vitality
+assistance was restored before clean closure. See
+`progress_logs/2026-10-26-visual-semantics/actors/malok-phase002/actual-proof066.json`.
 
 The compiled AI predicate/action language is separate from the float4 expression VM;
 do not report full AI opcode coverage based on the97 expression programs.

@@ -1,0 +1,264 @@
+{
+  "trial": "p08-music-002",
+  "canonical_case_id": "presentation::MusicSensorState.Arguments",
+  "source_ids": [
+    "sym_268d77ae7a2c3ccc4152b72f"
+  ],
+  "root_review_status": "pending",
+  "proposals": [
+    "Scoped causal mask4 activation/zero release/restart",
+    "Scoped observational identical4 playback retention"
+  ],
+  "native_original": "server/traces-run-001/decrypted_bap.jsonl",
+  "original_media": [
+    "client/music-controls-002.mkv",
+    "client/A1-audio.wav"
+  ],
+  "derived_compact_audio": "client/music-review-002.wav; exact source offsets in companion",
+  "source_reference": "Pinned original decoded row2 intro and loop, hashes in plan/result",
+  "clock_limit": "Recorder process-startUnix anchors are approximate; waveform phase comparisons use sample-relative audio time.",
+  "release_limit": "Observed fade after zero;45000ms authored property not promoted as actual release time.",
+  "cleanup": "Owned RPCS3/server/Pulse stopped; original fixture, profile/config/rpcn and old journal prefix preserved.",
+  "artifacts": [
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/p08-f11-result-cases-002.json",
+      "relative_path": "p08-f11-result-cases-002.json",
+      "bytes": 7817,
+      "sha256": "9e026a181f34342b842d5fd069849bcc9c157eb5ed54b9d875430c3b5b6c3bbf"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/server/native-f11-joins-002.json",
+      "relative_path": "server/native-f11-joins-002.json",
+      "bytes": 11254,
+      "sha256": "ad916c13fa242255f2e5b4e140ef357d21ec22392001c7634ddba9de6460dc30"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/server/music-flow-002.jsonl",
+      "relative_path": "server/music-flow-002.jsonl",
+      "bytes": 78704,
+      "sha256": "d7ec151c1a12db499c2db1b5cdd23f495f5f7774cf0b4832fce5b2845580ce72"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/server/orchestration-exit.json",
+      "relative_path": "server/orchestration-exit.json",
+      "bytes": 61,
+      "sha256": "825af707e1ed282d7249e4fc0b21ddfb0162aa72e90f0e4a40b262ce77e1679b"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/server/orchestration-execution.log",
+      "relative_path": "server/orchestration-execution.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/server/probe-prefix-original.jsonl",
+      "relative_path": "server/probe-prefix-original.jsonl",
+      "bytes": 220295,
+      "sha256": "43b8a53ac0f67840742f0743037de4dd9bdfb3678ef44167fdb5abb31d2a6d64"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/server/probe-music-suffix.jsonl",
+      "relative_path": "server/probe-music-suffix.jsonl",
+      "bytes": 69797,
+      "sha256": "1e8bd806b42b16c1d81614f4eda437062726faa95702b6d5ab274a25b3f6cea8"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/server/traces-run-001/decrypted_bap.jsonl",
+      "relative_path": "server/traces-run-001/decrypted_bap.jsonl",
+      "bytes": 650940,
+      "sha256": "f320c1c440d4515ef09b30c32ca59c2f8b4f676dcc4e744f1bcdacf70361046e"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/client/music-controls-002.mkv",
+      "relative_path": "client/music-controls-002.mkv",
+      "bytes": 105376455,
+      "sha256": "ac0f04f3d3591023f835b4ce73a16df25a8442b0698b1a70cf83a7be1ef43910"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/client/music-controls-002.wav",
+      "relative_path": "client/music-controls-002.wav",
+      "bytes": 33600078,
+      "sha256": "01e66d00c9915ec49be5e54f72f1229111add68a997e5413e60be8adbcadf905"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/client/A1-audio.wav",
+      "relative_path": "client/A1-audio.wav",
+      "bytes": 5183362,
+      "sha256": "1a036ad7645b22e7454bad9d2445c18fd1832f8f8974699f05e34def6e997510"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/client/recorders.json",
+      "relative_path": "client/recorders.json",
+      "bytes": 1170,
+      "sha256": "2983645b64a59b3e3daf3f4fe8f87147a392af1e730ef56710c0563a9bbff935"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/client/music-audio-analysis-002.json",
+      "relative_path": "client/music-audio-analysis-002.json",
+      "bytes": 89576,
+      "sha256": "3666e115be6489d620e0761a89d0eacd58a7569421e79040f2cce040c4711ddd"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/client/music-release-fit-002.json",
+      "relative_path": "client/music-release-fit-002.json",
+      "bytes": 23243,
+      "sha256": "799fed841e7ac1468c8dbbdaceda5732cfe712a170500546edacc8997d0bcfb7"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/client/dual-audio-pcm-check-002.json",
+      "relative_path": "client/dual-audio-pcm-check-002.json",
+      "bytes": 286,
+      "sha256": "0c662066ce02ac615852f06e37b0ea2c4798dabd0550c037ced43b6628cc4a55"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/client/media-closed-verification-002.json",
+      "relative_path": "client/media-closed-verification-002.json",
+      "bytes": 1376,
+      "sha256": "d5a957bcc5af1e9747410ace0cac550d8c2a5291cb32ab947082473701b2796d"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/client/music-review-002.wav",
+      "relative_path": "client/music-review-002.wav",
+      "bytes": 8832044,
+      "sha256": "cee01c011d5297a32c097831b2fbfb8ed792437235c1fe7542cf5705353cb9f5"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/client/music-review-002-offsets.json",
+      "relative_path": "client/music-review-002-offsets.json",
+      "bytes": 1156,
+      "sha256": "ab4f9414a50fb7f69b3600f35d91ed1298625b047aeca361714fb65aada0338e"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/client/music-controls-review-002.jpg",
+      "relative_path": "client/music-controls-review-002.jpg",
+      "bytes": 225413,
+      "sha256": "78714bf1518012d5152bad76fcc1e63a02eaa00dd3bcea8fc3d32d121e5131e2"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/client/passive-tail-pose.json",
+      "relative_path": "client/passive-tail-pose.json",
+      "bytes": 827,
+      "sha256": "b8320a3f93c51190f2659f4de98d56aa159bbcebe84ab6324d8e8c16361ef4c6"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/client/music-baseline-001.png",
+      "relative_path": "client/music-baseline-001.png",
+      "bytes": 1073266,
+      "sha256": "fb827760966f5a960e7dda3cf503c6a189e2e32897778473fd6fc52419f6db0e"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/client/music-A1-001.png",
+      "relative_path": "client/music-A1-001.png",
+      "bytes": 1009276,
+      "sha256": "c5f17f7dcd82d02ea8392d725f0696b67473f407af42ef759f4e5a74ee7b59c5"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/client/music-B-release-001.png",
+      "relative_path": "client/music-B-release-001.png",
+      "bytes": 1018829,
+      "sha256": "dcb5836a1e577896bd977fd91c471df646d43e841032159ab4ff63b9579cbdaa"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/client/music-final-tail-001.png",
+      "relative_path": "client/music-final-tail-001.png",
+      "bytes": 1091067,
+      "sha256": "032891ca53eb262e0800a60d747bca90a6e3b9a13100c2d53d16145087f1fe4e"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/client/earth-upper-001.png",
+      "relative_path": "client/earth-upper-001.png",
+      "bytes": 1143402,
+      "sha256": "c94d1a04a9137535431867be9d2957ccf868451cecf7a6fc38da4549c65311be"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/client/saber-launch-card-001.png",
+      "relative_path": "client/saber-launch-card-001.png",
+      "bytes": 876600,
+      "sha256": "128d44cf222478d236f15340dfc03f6915a79f4493fa40041b862cbbad8aae12"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/client/saber-launch-hover-001.png",
+      "relative_path": "client/saber-launch-hover-001.png",
+      "bytes": 880542,
+      "sha256": "d87a349f510409f17ec2b7d7f7723c4e8ad81f37674b5df9295e48526686e19f"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/client/saber-world-gate-001.png",
+      "relative_path": "client/saber-world-gate-001.png",
+      "bytes": 689856,
+      "sha256": "b10b5a4a1e06eacbd2d5ec6c548dba2e01f0505050fec920b6e4016471aa48e3"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/setup/fixture-verified.json",
+      "relative_path": "setup/fixture-verified.json",
+      "bytes": 1408,
+      "sha256": "33433ae2841fb33abec719695d45d1b2911f851ca1e20229aa7eaa768625f173"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/setup/launch-preflight.json",
+      "relative_path": "setup/launch-preflight.json",
+      "bytes": 526,
+      "sha256": "c6d310311f5a092ea977930c57b8afbb59005e72438461a1619a9b7282de5c03"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/setup/closed-receipt.json",
+      "relative_path": "setup/closed-receipt.json",
+      "bytes": 1004,
+      "sha256": "030a2ddadcd4e076b0b73a1d6eb0bd5b88f16f5562720d6f8a21a6432c61f25e"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/setup/offers-receipt.json",
+      "relative_path": "setup/offers-receipt.json",
+      "bytes": 1047,
+      "sha256": "5690ac193536fbb58f22ed681800c26596e09ed0f26e6bd634d252ac0ac81733"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/setup/quest-receipt.json",
+      "relative_path": "setup/quest-receipt.json",
+      "bytes": 133,
+      "sha256": "44dfa1ba23cecf1c8aece595a2f3d4c7ce9cd9cefa50a15a051ffc4e26d17749"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/setup/orchestration-offline-preflight-v3.json",
+      "relative_path": "setup/orchestration-offline-preflight-v3.json",
+      "bytes": 24808,
+      "sha256": "7c63ceda0d5d13e18c5db15011d2a189e552964c073d835b8423d166c03b0bd4"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/setup/recorder-preflight/receipt.json",
+      "relative_path": "setup/recorder-preflight/receipt.json",
+      "bytes": 2261,
+      "sha256": "8e4588fad49f67f8dc8966814b2e1edd4dcecef666f5f688d376281001578929"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/setup/references/176427628.wav",
+      "relative_path": "setup/references/176427628.wav",
+      "bytes": 3840044,
+      "sha256": "47e2ce225d52ec16848f8a9e116ed48198306fa531663c8de8ea73224a5104aa"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/setup/references/523054196.wav",
+      "relative_path": "setup/references/523054196.wav",
+      "bytes": 23040044,
+      "sha256": "c1770796a037d78dd7442c1a188cf8fdff5328a9185ef1e9c2707f2486a3f234"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/environment/p08-f11-orchestration-002.py",
+      "role": "reproduction-script",
+      "bytes": 15671,
+      "sha256": "b4e18971f70a69c0cda08ec91c64e3d083434d289c24bdefdfaacf2d25672c17"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/environment/p08-f11-audio-analysis-002.py",
+      "role": "reproduction-script",
+      "bytes": 3934,
+      "sha256": "d6e2b184198c851799b7a1205f267da9ae1e65b36a12a31e2a04b1fe16572799"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/environment/p08-f11-release-fit-002.py",
+      "role": "reproduction-script",
+      "bytes": 2279,
+      "sha256": "7975e194901e5db3191da54eb06cb4ca29b04d33f144df9dd3d173a1cc183ad4"
+    }
+  ]
+}

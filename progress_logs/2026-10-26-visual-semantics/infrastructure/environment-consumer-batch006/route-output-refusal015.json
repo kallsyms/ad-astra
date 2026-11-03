@@ -1,0 +1,11 @@
+{
+  "id": "B-route-output-directory-refusal015",
+  "attempt": ".d1/runlogs/cold-tower-state010/B/doorway015/summary.json",
+  "reason": "Existing mission_route writes relocation journal below /run/shots; directory absent in new cold container. Exclusive journal open raised ENOENT before client.write_many. Native readback retained exact spawn position/view/physics; no ordinary route action was issued.",
+  "source_proof": {
+    "path": "tools/rpcs3_memory.py",
+    "sha256": "c2cb193f0688a49ec8a44d1f0d3eff271504aadc71b38ae37de464fca4fec849",
+    "ordering": "output.open(\"x\") and json.dump before try/client.write_many"
+  },
+  "correction": "Create only /run/shots in owned B container; replay unchanged one-hop route in fresh output directory after all normal guards reacquire. Prior refusal held, no source change/no native selector write."
+}

@@ -1,0 +1,170 @@
+{
+  "status": "passed_complete_pristine_decode_of_original_live_records",
+  "trace_sha256": "1424e02d41ad3516a81938f300fc9d77cf1252923509f4e1feef8c0c3df7e9ac",
+  "trace_bytes": 847855,
+  "all_S05_envelopes_and_record_tails_parsed": 196,
+  "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "measured": [
+    {
+      "phase": "MAP001-A19",
+      "frame": 1050,
+      "time": 1793230248.7815337,
+      "connection": 2,
+      "actual_sequence": 3014,
+      "actual_epoch": 0,
+      "actual_context": 176,
+      "whole_original_payload_sha256": "2153cbec4e7e02cd7e57e290b21a574ae51a665b049d9e97d37d0965be0cfdb0",
+      "receipt_time_bracket_ms_floor": [
+        1793230248781,
+        1793230248781
+      ],
+      "actual_frame_inside_floor_ms_bucket": true,
+      "whole_write_confirmed": true,
+      "captured_prewriter_sequence": 3012,
+      "captured_prewriter_context": 175,
+      "records": {
+        "16": {
+          "schema": "808008a3",
+          "bits": 341,
+          "reset": 0,
+          "authority": 1,
+          "sha256": "a54e90767f5c4800c3e0677cc8ba4130f60a50e237da816b5fd0df831101cf94",
+          "zero_padding_bits": 3
+        },
+        "34": {
+          "schema": "808004a4",
+          "bits": 199,
+          "reset": 0,
+          "authority": 1,
+          "sha256": "de628a863251f9a64ee3d591a5d01c488bf205e8d6988de3d32a826f40c7e6f9",
+          "zero_padding_bits": 1
+        }
+      }
+    },
+    {
+      "phase": "MAP001-B21",
+      "frame": 1059,
+      "time": 1793230255.2816095,
+      "connection": 2,
+      "actual_sequence": 3076,
+      "actual_epoch": 0,
+      "actual_context": 179,
+      "whole_original_payload_sha256": "486dbe20b6aa3ad5fd2b2f6345b1fa783a66e216a8b981043063741910946d5e",
+      "receipt_time_bracket_ms_floor": [
+        1793230255281,
+        1793230255281
+      ],
+      "actual_frame_inside_floor_ms_bucket": true,
+      "whole_write_confirmed": true,
+      "captured_prewriter_sequence": 3074,
+      "captured_prewriter_context": 178,
+      "records": {
+        "16": {
+          "schema": "808008a3",
+          "bits": 341,
+          "reset": 0,
+          "authority": 1,
+          "sha256": "a94021ff60dc9987f148342648926c5c97da9681c883c027bcf3d5a5b602a2b3",
+          "zero_padding_bits": 3
+        },
+        "34": {
+          "schema": "808004a4",
+          "bits": 199,
+          "reset": 0,
+          "authority": 1,
+          "sha256": "de628a863251f9a64ee3d591a5d01c488bf205e8d6988de3d32a826f40c7e6f9",
+          "zero_padding_bits": 1
+        }
+      }
+    },
+    {
+      "phase": "MAP001-A2-19",
+      "frame": 1067,
+      "time": 1793230261.7820196,
+      "connection": 2,
+      "actual_sequence": 3141,
+      "actual_epoch": 0,
+      "actual_context": 182,
+      "whole_original_payload_sha256": "b5289cd46d61a0ccc2187cff4fcafe00e3c54d69cbf6a5d455d2b3df2934ba36",
+      "receipt_time_bracket_ms_floor": [
+        1793230261781,
+        1793230261782
+      ],
+      "actual_frame_inside_floor_ms_bucket": true,
+      "whole_write_confirmed": true,
+      "captured_prewriter_sequence": 3136,
+      "captured_prewriter_context": 181,
+      "records": {
+        "16": {
+          "schema": "808008a3",
+          "bits": 341,
+          "reset": 0,
+          "authority": 1,
+          "sha256": "a54e90767f5c4800c3e0677cc8ba4130f60a50e237da816b5fd0df831101cf94",
+          "zero_padding_bits": 3
+        },
+        "34": {
+          "schema": "808004a4",
+          "bits": 199,
+          "reset": 0,
+          "authority": 1,
+          "sha256": "de628a863251f9a64ee3d591a5d01c488bf205e8d6988de3d32a826f40c7e6f9",
+          "zero_padding_bits": 1
+        }
+      }
+    }
+  ],
+  "sole_F16_change": {
+    "path": "/5",
+    "encoded": [
+      2147483667,
+      2147483669,
+      2147483667
+    ],
+    "logical_MapBubble": [
+      19,
+      21,
+      19
+    ],
+    "bits": [
+      103,
+      104
+    ]
+  },
+  "F34_complete_record_bytes_and_fields_held": true,
+  "F16_A2_complete_record_exact": true,
+  "other_F16_leaves_held": true,
+  "measured_other_controllers": [],
+  "clock_metadata_limit": "API sensor_sequence/context are captured prewriter metadata, not actual-wire sequence equality. Actual3014/3076/3141 comes only from original trace. Go millisecond receipts enclose original submillisecond timestamps by their floor buckets.",
+  "parser_refinements": "Initial subset mistakenly selected outerid5; native S05 is innerkind5 inside outerid9. Empty first query retained, no absence claim. Initial time check omitted the recorded finish-millisecond floor bucket; corrected without source/runtime changes.",
+  "scope": "Living restriction applicability only. Other lighting/banner/DeployGhost changes remain unattributed and excluded. Current stays152; no death/travel-to21.",
+  "measured_interval_census": {
+    "frames": [
+      1049,
+      1050,
+      1052,
+      1058,
+      1059,
+      1063,
+      1066,
+      1067,
+      1071
+    ],
+    "measured_F16_F34_frames": [
+      1050,
+      1059,
+      1067
+    ],
+    "remaining_F15_carrier_frames": [
+      1049,
+      1052,
+      1058,
+      1063,
+      1066,
+      1071
+    ],
+    "other_controller_records": [],
+    "actual_player_PID_start_owner_Current_position_angles_variants_across24_image_brackets": 1,
+    "limit": "F15 carrier frames are separate ordinary packets, not a newly qualified timer/clock claim."
+  }
+}

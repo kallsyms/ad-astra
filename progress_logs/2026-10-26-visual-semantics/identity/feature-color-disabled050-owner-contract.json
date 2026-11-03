@@ -1,0 +1,82 @@
+{
+  "id": "feature-color-disabled050-owner-contract",
+  "status": "prepared only; hold owner writes pending indexed root review after350 freeze",
+  "source_id": "sym_6395c2f10fcc1876bc019067",
+  "field_element_indices": [
+    0,
+    1
+  ],
+  "owner_metadata_contracts": [
+    {
+      "owner_pointer": "identity/inventory.json#/rows/27",
+      "case_id": "identity::identity.appearance.FeatureColor[0]",
+      "metadata_only": {
+        "scoped_consumer_limits": {
+          "source_id": "sym_6395c2f10fcc1876bc019067",
+          "field_element_indices": [
+            0
+          ],
+          "status": "source-qualified-disabled-default-root-consumer",
+          "evidence": "feature-color-disabled050.json",
+          "actual_contract": "Native three-halfword color-selector loop requires paired signed config byte != -1. The exact installed default root has -1 for this channel, so this route appends no selector record regardless of palette/style.",
+          "root_and_config": "PS3 1.24 default investment_globals root80a58000+40\u219280a58006, payload+4; paired guard bytes[-1,-1,3].",
+          "scope_limit": "This exact root/caller/config only. No visual region, whole-array/source acceptance, global unusedness, other caller/platform or channel2 effect inferred."
+        }
+      },
+      "must_preserve": {
+        "dynamic_status": "pending_qualified_native_witness",
+        "ast_ids": [
+          "sym_5d73027a34cfdb538f71dc76",
+          "sym_6395c2f10fcc1876bc019067",
+          "sym_7de928bb2510c6cee8ec2875",
+          "sym_e29b4060258fac4c5f94eb1c"
+        ],
+        "wire": {
+          "schema": "8080181a",
+          "start_bit": 136,
+          "width": 16,
+          "bias": 32768,
+          "presence": "No leaf presence; enclosing appearance may be absent"
+        }
+      }
+    },
+    {
+      "owner_pointer": "identity/inventory.json#/rows/28",
+      "case_id": "identity::identity.appearance.FeatureColor[1]",
+      "metadata_only": {
+        "scoped_consumer_limits": {
+          "source_id": "sym_6395c2f10fcc1876bc019067",
+          "field_element_indices": [
+            1
+          ],
+          "status": "source-qualified-disabled-default-root-consumer",
+          "evidence": "feature-color-disabled050.json",
+          "actual_contract": "Native three-halfword color-selector loop requires paired signed config byte != -1. The exact installed default root has -1 for this channel, so this route appends no selector record regardless of palette/style.",
+          "root_and_config": "PS3 1.24 default investment_globals root80a58000+40\u219280a58006, payload+4; paired guard bytes[-1,-1,3].",
+          "scope_limit": "This exact root/caller/config only. No visual region, whole-array/source acceptance, global unusedness, other caller/platform or channel2 effect inferred."
+        }
+      },
+      "must_preserve": {
+        "dynamic_status": "pending_qualified_native_witness",
+        "ast_ids": [
+          "sym_5d73027a34cfdb538f71dc76",
+          "sym_6395c2f10fcc1876bc019067",
+          "sym_7de928bb2510c6cee8ec2875",
+          "sym_e29b4060258fac4c5f94eb1c"
+        ],
+        "wire": {
+          "schema": "8080181a",
+          "start_bit": 152,
+          "width": 16,
+          "bias": 32768,
+          "presence": "No leaf presence; enclosing appearance may be absent"
+        }
+      }
+    }
+  ],
+  "whole_shared_source_classification_change": false,
+  "dynamic_status_change": false,
+  "sibling_channel2_pointer": "identity/inventory.json#/rows/29",
+  "sibling_channel2_sha256": "e090412d40aac7ef013603b44b59c952f0550fe766d02a1e86823f77e7093cc9",
+  "sibling_channel2_change": false
+}

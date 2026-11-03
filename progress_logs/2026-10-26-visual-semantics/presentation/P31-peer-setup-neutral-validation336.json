@@ -1,0 +1,89 @@
+{
+  "id": "P31-peer-setup-neutral-validation336",
+  "source_manifest": "/tmp/d1-director-peer-setup-neutral333/effective-source335.json",
+  "source_manifest_sha256": "bce0f674548db58c6803ce823f2300b581ed3227ec70a38b586d6a7d2ae8b5a6",
+  "source_files": 2566,
+  "selected": [
+    {
+      "path": "v2/internal/bap/packets.go",
+      "bytes": 31866,
+      "sha256": "209b9d13109551e4957a6dc65ca3ac63a8479407db8f434874526a6cf2689afc"
+    },
+    {
+      "path": "v2/internal/bap/packets_test.go",
+      "bytes": 14108,
+      "sha256": "f20df4ed63207ed6972a87c4a2ebb94433c2ea89fd066754d6bf276b5a1d1567"
+    }
+  ],
+  "no_private_hooks": true,
+  "results": [
+    {
+      "name": "format",
+      "argv": [
+        "gofmt",
+        "-l",
+        "v2/internal/bap/packets.go",
+        "v2/internal/bap/packets_test.go"
+      ],
+      "cwd": "/tmp/d1-director-peer-setup-neutral333/plain335",
+      "env": {
+        "GOMAXPROCS": "2",
+        "GOFLAGS": "-p=2 -mod=readonly"
+      },
+      "started_unix": 1793550818.9505134,
+      "finished_unix": 1793550818.9574976,
+      "exit_code": 0,
+      "log": "/tmp/d1-director-peer-setup-neutral333/format336.log",
+      "log_bytes": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "focused",
+      "argv": [
+        "go",
+        "test",
+        "-count=1",
+        "-json",
+        "-timeout=5m",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestDirectorStatusCanonicalizesTokenVarint|TestDirectorPeerSetupStageNativeFixtures|TestDirectorPeerSetupStatusLegacyJSON|TestParseDirectorActivityPeerSetupHandle|TestDirectorPeerSetupUnknownFieldsRetainRawTransport|TestDirectorPeerSetupUnknownFieldsLegacyJSON|TestRewriteDirectorActivityStatusToken)$"
+      ],
+      "cwd": "/tmp/d1-director-peer-setup-neutral333/plain335",
+      "env": {
+        "GOMAXPROCS": "2",
+        "GOFLAGS": "-p=2 -mod=readonly"
+      },
+      "started_unix": 1793550818.9575505,
+      "finished_unix": 1793550866.0187895,
+      "exit_code": 0,
+      "log": "/tmp/d1-director-peer-setup-neutral333/focused336.log",
+      "log_bytes": 12987,
+      "log_sha256": "aa33c44391f5b6d0416371c55dca1749431343e8d84c0dcb0625452e0de9a298"
+    },
+    {
+      "name": "staticcheck",
+      "argv": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./..."
+      ],
+      "cwd": "/tmp/d1-director-peer-setup-neutral333/plain335",
+      "env": {
+        "GOMAXPROCS": "2",
+        "GOFLAGS": "-p=2 -mod=readonly"
+      },
+      "started_unix": 1793550866.0189772,
+      "finished_unix": 1793550979.1122265,
+      "exit_code": 0,
+      "log": "/tmp/d1-director-peer-setup-neutral333/staticcheck336.log",
+      "log_bytes": 76,
+      "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+    }
+  ],
+  "all_source_pins_rechecked": true,
+  "shared_base_preimages_rechecked": true,
+  "passed": true,
+  "scope": "Focused protocol/native capture/raw transport/legacyJSON and pinnedstaticcheck ./... only; no broad BAP/gameplay/visual claim"
+}

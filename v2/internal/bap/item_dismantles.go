@@ -8,12 +8,12 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
-func (s *Session) handleWeaponDismantle(ctx context.Context, plain Plaintext, request UseRewardPackageRequest) error {
+func (s *Session) handleWeaponDismantle(ctx context.Context, plain Plaintext, request UseItemRequest) error {
 	reject := func(reason string) error {
 		slog.Info("weapon dismantle rejected", "reason", reason)
-		return s.sendBountyRejection(ctx, plain.Context)
+		return s.sendItemUseRejection(ctx, plain.Context)
 	}
-	if request.PackageKey>>60 != 6 {
+	if request.ItemKey>>60 != 6 {
 		return reject("invalid runtime weapon key")
 	}
 	account, character, err := s.accountProjectionState(ctx)
@@ -24,12 +24,12 @@ func (s *Session) handleWeaponDismantle(ctx context.Context, plain Plaintext, re
 	defer s.questSyncMu.Unlock()
 	receipt, applied, err := s.server.Store.DismantleWeapon(ctx, db.ItemDismantleRequest{
 		AccountID: account.ID, CharacterID: character.ID, RequestID: fmt.Sprintf("%s/%d", s.id, plain.Context),
-		ItemKey: fmt.Sprintf("%016x", request.PackageKey), RawKind: request.RawKind, Count: request.Count,
+		ItemKey: fmt.Sprintf("%016x", request.ItemKey), RawKind: request.RawKind, Count: request.Count,
 	})
 	if err != nil {
 		return reject(err.Error())
 	}
-	slog.Info("weapon dismantled", "item_key", fmt.Sprintf("%016x", request.PackageKey), "policy", receipt.PolicyVersion, "applied", applied)
+	slog.Info("weapon dismantled", "item_key", fmt.Sprintf("%016x", request.ItemKey), "policy", receipt.PolicyVersion, "applied", applied)
 	sequence, err := s.nextResourceSeq(ctx)
 	if err != nil {
 		return err
@@ -43,6 +43,6 @@ func (s *Session) handleWeaponDismantle(ctx context.Context, plain Plaintext, re
 	// one batch. Delivery retries rebuild current inventory from the receipt.
 	return s.enqueueBatchAndWait(ctx, []outboundMessage{
 		outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), payload),
-		outboundEncryptedMessage(MsgGeneratedResponse, plain.Context, NewGeneratedStatus(GeneratedTokenUseRewardPackage, 0).Marshal()),
+		outboundEncryptedMessage(MsgGeneratedResponse, plain.Context, NewGeneratedStatus(GeneratedTokenUseItem, 0).Marshal()),
 	})
 }

@@ -1,0 +1,122 @@
+{
+  "created_utc": "2026-10-27T14:58:21.313666+00:00",
+  "status": "Private source staged and gofmt parsed; focused checks, build and runtime await root review.",
+  "experiment_id": "eq-native-dye-channel-roster-001",
+  "target_source_ids": [
+    "sym_641f471225a8d6e8d370a0e0"
+  ],
+  "source_review": "source-review.json",
+  "preferred_over": "The DB-only plan in proposed-native-contrast.json remains a source-qualified fallback with joint resolved-Color changes; it is not also requested as a trial.",
+  "claim_to_test": "Do the two native Channel ordinals route the held black and white palette indices to distinct material destinations on the same fresh-roster Scoutmail, with full reversal?",
+  "fixed_context": {
+    "character": "titan-light8 / 200000000ef35ec8, Titan Exo Male, level 20 / Light 1",
+    "chest": "Scoutmail 60000019d457a789 / raw 32979 / public 248874959 / arrangement 197",
+    "shader": "Default Shader held throughout.",
+    "source_db": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/server/variant2-run002-final-closed-20261027/server.sqlite",
+    "source_db_sha256": "bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39",
+    "body_and_loadout": "All existing appearance, history, gear, talent, level/Light and other roster fields held. No new grant, purchase or equip.",
+    "runtime": "Exact leased custom RPCS3 fe2b034f\u2026 with Vulkan and LLVM PPU/SPU; identical qualified quoted Null profile across the three fresh clients."
+  },
+  "prepared_native_baseline": "Before A, prepare only this target card to use resolved pairs (0,3805),(1,567),(2,569). This deliberately puts two source-valid armor palette assets in distinct cache slots; it is not asserted as a retail-authored pair. Both moved palettes have the same 80801af4 schema and raw +8 = 0. The third default palette and all sentinel pairs remain held. This fixed setup is separate from the measured Channel permutation and changes no DB item or visual row.",
+  "legs": [
+    {
+      "phase": "A",
+      "resolved_pairs": [
+        [
+          0,
+          3805
+        ],
+        [
+          1,
+          567
+        ],
+        [
+          2,
+          569
+        ]
+      ]
+    },
+    {
+      "phase": "B",
+      "resolved_pairs": [
+        [
+          1,
+          3805
+        ],
+        [
+          0,
+          567
+        ],
+        [
+          2,
+          569
+        ]
+      ]
+    },
+    {
+      "phase": "A2",
+      "resolved_pairs": [
+        [
+          0,
+          3805
+        ],
+        [
+          1,
+          567
+        ],
+        [
+          2,
+          569
+        ]
+      ]
+    }
+  ],
+  "expected_wire_contract": "Across A/B/A2, only Channel in the first two chest dye pairs changes. All Colors stay [3805,567,569]; the pair order and count stay fixed and the active ordinals remain unique {0,1,2}. Native encoded paths are the first two Channel leaves under card field 4 / equipment slot 3 / dyes field 5. The complete card must restore exactly in A2. Parse exact original 00ce response and decode against pristine ELF descriptors; do not infer this from fixture receipts.",
+  "native_validity": "Configured ordinals 0/1 both exist. The six-record search is by Channel rather than array position, so the unique-pair permutation has no duplicate/precedence ambiguity. Color is independently range-checked and resolved through the same native palette table and Assets lookup. The selected palettes are the same typed layout; this exact reader has no Channel-versus-palette-role check. This supports lookup-domain validity, not a guaranteed final rendered cloth response.",
+  "publisher_scope": {
+    "existing_support": "The previously serving equipment binary has no roster permutation feature. The new candidate is staged only in an independent channel-roster-source tree, with three narrow existing-file edits, two private Go files and three test fixtures.",
+    "proposed_private_adapter": "In a new independent source copy only, add one guarded ordinary 00ce response adapter. Generate the ordinary roster from actual account/characters/items, parse its typed ResourceList, locate only this exact character card, and replace only that card with a typed card builder whose target equipmentRecord dye Channels are explicitly permuted after normal palette resolution. Retain the ordinary writers for all non-target fields and records.",
+    "implementation_limit": "A small private helper may factor the card/equipment writer in the isolated source so the adjustment is passed explicitly through that one call. No global production flag, reflection write, arbitrary bit offset mutation, unrelated packet hook or new framework. Main serving tree and prior source/binaries stay unchanged.",
+    "guards": [
+      "Exact owned main session/account/character identity and trial request nonce/deadline, with actual response context and session ID journaled before write. Fresh-client response interception must be bound explicitly; the selected-player item fixture cannot stand in for a roster context.",
+      "Exact source item key/kind/public identity/arrangement, equipped Chest slot, Default Shader and held complete DB hash set.",
+      "Exact ordinary generated card/body hash and typed resolved dye list before preparation. No duplicate Channel, no unknown palette index and no other active pair.",
+      "Explicit A/B/A2 legal states only. Whole original card diff must have only the two permitted Channel leaves before a B response is accepted. A2 full-body equality required.",
+      "Record planned response and successful complete response write separately from item_database_commit=false. A failed or uncertain write blocks that case and must not be blindly retried."
+    ],
+    "focused_checks": [
+      "Independent exact-ELF original card fixture: typed unadjusted builder equals the ordinary generated body before preparation.",
+      "Prepared A versus B changes exactly two Channel leaves while every Color and other card leaf remains identical; A2 restores the full A body.",
+      "Reject wrong owner/key/kind/slot/model/shader/phase, duplicate Channels, changed baseline/Color and invalid native palette indices.",
+      "No item, talent, visual, currency or purchase DB write path is called."
+    ],
+    "build_prerequisite": "Stage a concrete narrow diff and guard/codec checks for root review. A new isolated serving build needs explicit approval and a 2-CPU slot; neither implementation nor build nor launch is authorized by this proposal.",
+    "actual_staged_adapter": "The private hook handles only the ordinary generated 00ce request branch. A missing dedicated request file uses the original path. It generates and parses the ordinary native roster, replaces only the exact target card using the existing typed writers with an explicit narrow Channel control, re-encodes the same typed roster envelope, and waits for the existing writer acknowledgement before reporting whole_response_write_completed=true.",
+    "journal": "A mutex covers case consumption and writer acknowledgement across sessions. An fsynced planned record precedes publication. Prior planned/terminal case IDs, including across a server restart, block replay. A malformed, truncated or oversized journal also blocks publication. No item/talent/visual DB write is called.",
+    "source_and_diff": {
+      "private_source": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/channel-roster-source",
+      "receipt": "stage-receipt.json",
+      "diff": "private-overlay.patch",
+      "diff_sha256": "4b64a6a15ff9a322194a1023d3c544a5834fe1894a7c14e44eb15059029f398a",
+      "private_code": "private-roster-channel-fixture.go.txt",
+      "private_tests": "private-roster-channel-fixture-test.go.txt"
+    },
+    "independent_oracle": "The captured original 950-byte root-139 card is pinned. An offline exact-ELF field walk locates the first two Channel bytes at bits 1670/1696 and prospective A/B differ only at their low bits 1677/1703. These are expected test oracles, not runtime results. Actual output is constructed by typed writers and is never bit-patched.",
+    "source_constraints": "The request contains only phase-specific case_id, Phase A/B/A2 and a deadline no more than fifteen minutes ahead. Account/character/item/shader, exact held item/character JSON hashes, original card hash and prepared/permuted card hashes are fixed guards. Actual session ID and response context are journaled after exact owned main-address/account qualification; no pre-known selected-player session is claimed in this fresh-roster context."
+  },
+  "visible_sequence": [
+    "After source and adapter review, use three fresh owned native client lifetimes with exclusive trace/DB/evidence paths and identical profile. Avoid relying on a live avatar cache refresh.",
+    "For each phase, the actual ordinary 00ce response receives only its reviewed typed card adjustment. Use title \u2192 native roster \u2192 same Titan hover; no Orbit login or Start menu.",
+    "First A must show clean usable Scoutmail and the known white upper plate from Color 3805 at Channel 0. Stop if A is blank, corrupted, hidden or insensitive.",
+    "B moves the known black palette 567 to Channel 0 and white 3805 to Channel 1 solely through the two Channel changes. Compare the known upper plate and any independently visible second region. Require the upper plate and full card to restore in A2.",
+    "Keep a positive result scoped to observed region routing. A separate cloth-region label requires independently readable original images; authored names or cache offsets alone do not establish it. If the typed route changes but no qualified visual change appears, preserve one inconclusive result and stop without a sweep."
+  ],
+  "restoration": "No measured DB mutation. Preserve the stopped original DB/config/launchers/expired request before preparation; stop both owned containers after A2 and restore their exact original setup hashes. Keep closed originals immutable on NAS and private DB/profile/binaries only on the owned host.",
+  "limits": [
+    "Only two elements of the same native Channel field intentionally vary. This is a permutation control, not a claim that a single Channel byte changed.",
+    "No all-channel, all-palette, generic wardrobe, peer/world, appearance MaterialVariant, API/import delivery, randomization, persistence or purchase-policy result.",
+    "Final model/shader handling of palette raw +8 remains unassigned. A source-valid lookup must still pass the readable native A gate.",
+    "MaterialVariant root 148 remains complete and the original baseline remains stopped/restored. No stat 11 or quest root 5 expansion."
+  ],
+  "canonical_planned_case": "equipment.native.item.dye_channel.roster"
+}

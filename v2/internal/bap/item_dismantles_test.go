@@ -22,8 +22,8 @@ func TestNativeWeaponDismantlePublishesRetirementCurrentMaterialsAndCore(t *test
 	if err != nil {
 		t.Fatal(err)
 	}
-	decoded, valid := ParseUseRewardPackageRequest(request)
-	if !valid || !decoded.HasKey || decoded.PackageKey != 0x60000019e757b332 || decoded.RawKind != 34853 || decoded.Count != 1 {
+	decoded, valid := ParseUseItemRequest(request)
+	if !valid || !decoded.HasKey || decoded.ItemKey != 0x60000019e757b332 || decoded.RawKind != 34853 || decoded.Count != 1 {
 		t.Fatal("native dismantle schema changed", decoded, valid)
 	}
 	for _, row := range []struct {
@@ -41,7 +41,7 @@ func TestNativeWeaponDismantlePublishesRetirementCurrentMaterialsAndCore(t *test
 	main := &Session{id: "native-dismantle", role: "main", server: &Server{Store: store}, outbound: make(chan outboundBatch, 1)}
 	for _, contextID := range []uint32{98, 98, 99} {
 		batch := runGeneratedMutationRequest(t, ctx, main, contextID, request, nil)
-		if len(batch.messages) != 2 || batch.messages[0].msgID != MsgResourceList || !bytes.Equal(batch.messages[1].payload, NewGeneratedStatus(GeneratedTokenUseRewardPackage, 0).Marshal()) {
+		if len(batch.messages) != 2 || batch.messages[0].msgID != MsgResourceList || !bytes.Equal(batch.messages[1].payload, NewGeneratedStatus(GeneratedTokenUseItem, 0).Marshal()) {
 			t.Fatal("missing retirement/current inventory before success", batch)
 		}
 		list, err := ParseResourceListPayload(batch.messages[0].payload)
@@ -54,7 +54,7 @@ func TestNativeWeaponDismantlePublishesRetirementCurrentMaterialsAndCore(t *test
 				if child.Token != runtimeItemChildToken {
 					continue
 				}
-				if child.Key == decoded.PackageKey {
+				if child.Key == decoded.ItemKey {
 					if len(child.Body) != 0 {
 						t.Fatal("retired weapon published as live")
 					}

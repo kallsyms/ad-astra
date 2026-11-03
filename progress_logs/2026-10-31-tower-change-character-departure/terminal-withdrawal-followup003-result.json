@@ -1,0 +1,33 @@
+{
+  "status": "root_approved_narrow_terminal_C15_followup_tests_passed_pending_next_runtime_batch",
+  "predecessor": "result001.json and production-fix002.patch",
+  "actual005": "Original fix reached native character select without PONY per the runtime owner; one later C15 cleanup still caused an activity-transport refusal. This does not establish the followup runtime result.",
+  "trace_join": "actual-terminal-withdrawal005.json",
+  "source_window_sha256": "de4e7b7a91c50f1d4579cf4b067cf176b26a9fd82e138cf6041c7f674622aabd",
+  "source_log_effect": "At 19:09:13.444Z the Tower departure completed; at 19:09:13.445Z terminal C15 hit the completed-leave identity guard. The frame loop returns on this error and closes that activity transport; main roster/bootstrap/keepalive traffic continued.",
+  "remaining_mismatch": "The request already passed explicit terminal empty-reference validation, but main Selection had been cleared by C01f9. The tombstone allowance covered only C1a claim purges. No C01f8 or Director selection occurred in this window; only subtypes 2/3.",
+  "followup": "Allow the already-classified primary-Tower terminal C15 under the same successful-leave receipt, explicit character-deselection tombstone, same generation, exact main/stream/service lease, role and token. It creates no output or authority.",
+  "fixture": "v2/internal/bap/testdata/tower-change-character-terminal-withdrawal.json",
+  "fixture_privacy": "Only the 23-byte empty-reference C15 body is retained. Outer tokens, opaque C0e bytes and peer identities are excluded.",
+  "incremental_patch": "terminal-withdrawal-followup003.patch",
+  "patch_sha256": "c228ed89e1444444bb889da2dbe45f8464d9e1557ac18854963c7c4fa04dabef",
+  "source_hashes": "source-after003.json",
+  "tests": {
+    "execution": "terminal-withdrawal-test-execution006.json",
+    "GOMAXPROCS": 2,
+    "go_p": 2,
+    "top_level_passed": 49,
+    "including_subtests": 248,
+    "new_checks": [
+      "Exact captured frame476 accepted silently after the drained leave.",
+      "Wrong service lease refused.",
+      "New Director selection refused.",
+      "Actual same-character C01f8 reselection refused.",
+      "Live Current refused; arbitrary departed authority is not accepted."
+    ],
+    "existing_checks": "All prior departure/claim/drain/character-change and GeneralVault regressions passed."
+  },
+  "root_review": "Root approved exact followup003; deployment will batch after equipment GeneralTake and any other findings.",
+  "runtime_acceptance": "Pending observed followup tail; no visual or runtime acceptance is assigned from offline tests.",
+  "no_commit_or_push": true
+}

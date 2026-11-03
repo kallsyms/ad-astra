@@ -1,0 +1,93 @@
+{
+  "id": "cold-tower-private-producer-validation007",
+  "status": "PASS",
+  "source_files_checked_after_execution": 2568,
+  "normal_base_files": 2566,
+  "private_added_files": [
+    {
+      "path": "v2/internal/bap/visual_semantics_cold_state007.go",
+      "bytes": 949,
+      "sha256": "6cc25b1ff089b4b1f4b3479e5b4dd14bf103b8959526eb7a6bf0cbc378376fe7"
+    },
+    {
+      "path": "v2/internal/bap/visual_semantics_cold_state007_test.go",
+      "bytes": 6118,
+      "sha256": "4de600bff29b5ec0115106471dc3388d694099df19aea0fdbd5d15ec666839e7"
+    }
+  ],
+  "private_manifest_sha256": "c20862de43e75dbb5f0e481e99b8edc804e010cbe160c920ec9639ce1f71347c",
+  "private_source": "/tmp/d1-cold-tower-state007/source007",
+  "normal_base_manifest_sha256": "87e2ed0a49b194410c46b2c9385a5763fa4f01b4d70ffe6a22c25f2283571703",
+  "normal_base_archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/member-unknown20-name001/final006/exact-source006.tar.gz",
+  "checks": [
+    {
+      "kind": "focused007",
+      "top_level_passes": 2,
+      "passes_including_subtests": 5,
+      "returncode": 0,
+      "elapsed_seconds": 48.77413201332092
+    },
+    {
+      "kind": "race007",
+      "top_level_passes": 2,
+      "passes_including_subtests": 5,
+      "returncode": 0,
+      "elapsed_seconds": 84.87713861465454
+    }
+  ],
+  "archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/cold-tower-state007",
+  "NAS_mount": "192.168.1.8:/mnt/Tank/srv nfs    /mnt/srv",
+  "archive_files_checked": [
+    {
+      "path": "input007.json",
+      "bytes": 463426,
+      "sha256": "c20862de43e75dbb5f0e481e99b8edc804e010cbe160c920ec9639ce1f71347c"
+    },
+    {
+      "path": "focused007.jsonl",
+      "bytes": 7242,
+      "sha256": "3e92af2c4b48d606ab6d8ab814e6261016b646fd5999c1145131ee8eace92b88"
+    },
+    {
+      "path": "focused007-execution.json",
+      "bytes": 453,
+      "sha256": "cd8c5a1a7bfd3f9691f2b09dd806deb9ecc37250f1280e047b1792f9a877aad6"
+    },
+    {
+      "path": "race007.jsonl",
+      "bytes": 7244,
+      "sha256": "ff3f653ea9c2594f6718ee7f352ef8a7b915e529d2c578a2d0970e39e210dd33"
+    },
+    {
+      "path": "race007-execution.json",
+      "bytes": 350,
+      "sha256": "1c21c641775868854820dd55f484dd58dc6685db8b4cf12f8647458301257ba2"
+    },
+    {
+      "path": "input/cold-state007.go.txt",
+      "bytes": 949,
+      "sha256": "6cc25b1ff089b4b1f4b3479e5b4dd14bf103b8959526eb7a6bf0cbc378376fe7"
+    },
+    {
+      "path": "input/cold-state007_test.go.txt",
+      "bytes": 6118,
+      "sha256": "4de600bff29b5ec0115106471dc3388d694099df19aea0fdbd5d15ec666839e7"
+    },
+    {
+      "path": "exports007/B.json",
+      "bytes": 5672,
+      "sha256": "3d6c75e69670efd830bc074ceddfb35f451ecb70ce3f5dc9d734f5db35223d0f"
+    },
+    {
+      "path": "exports007/A2.json",
+      "bytes": 5672,
+      "sha256": "5cc6ab800354b9ec2ff244803893f896d27000bcb3f4e86f02abf0d461671883"
+    },
+    {
+      "path": "exports007/A.json",
+      "bytes": 5671,
+      "sha256": "be872c96bcbfcac72cc8c3c1d9fdd3977188cdf1cb3613dd492b2192e4135361"
+    }
+  ],
+  "scope": "Offline finite private definition substitution plus generated3/self C03 through normal host admission and queued encrypted writer; no new serving hook, server build, actual client control or visual acceptance. Full normal suite/staticcheck is inherited historical baseline coverage, not rerun/claimed for the two private files."
+}

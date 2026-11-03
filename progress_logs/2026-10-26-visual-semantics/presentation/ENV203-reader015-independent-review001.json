@@ -1,0 +1,126 @@
+{
+  "status": "CLEAR bounded read-only offset correction; source/tooling only",
+  "reviewer": "visual_semantics_presentation",
+  "prior_review": "ENV203-reader013-independent-review001.json",
+  "inputs": [
+    {
+      "path": "environment/cinematic203-receiver013.py.txt",
+      "bytes": 15951,
+      "sha256": "9f9e8c2c5a7aab2a05fca9e46499654516162ca71f03224b71630f9590570a28"
+    },
+    {
+      "path": "environment/cinematic203-receiver015.py.txt",
+      "bytes": 16240,
+      "sha256": "67114cac21d805ef3277d04150adb87ca3dbc8bfa772974f361754ff9e6b9b23"
+    },
+    {
+      "path": "environment/cinematic203-receiver016-test.py.txt",
+      "bytes": 10469,
+      "sha256": "69fe0954492725583f55c185391570a4c403dc254eb9913c04146544c0257cd2"
+    },
+    {
+      "path": "environment/cinematic203-receiver-013-to-015.diff",
+      "bytes": 1430,
+      "sha256": "129e95a9f8f5955f094c8ecf718fd5225c3b1f5574ba64d7cc3ef819434bb972"
+    },
+    {
+      "path": "environment/cinematic203-runtime-offset-request027.txt",
+      "bytes": 1160,
+      "sha256": "7ff1e5e3cb5ae8b4f9a5683014ddb94792843498560950e8a5489f537ce8b1c1"
+    }
+  ],
+  "exact_delta_verified": true,
+  "finding": "The inherited runtime_offset==0 restriction contradicts the actual dispatcher. Resolve the live entry+14 datum, then add the live entry+18 offset before reading the provider receiver. The correction implements that addition without accepting a fixed6410 or a fixed datum.",
+  "native_source": {
+    "elf": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf",
+    "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "independently_rehashed": true,
+    "exact_words": {
+      "004257ec": "81030018 lwz r8,+18(r3)",
+      "0042589c": "7c844014 addc r4,r4,r8",
+      "004258a4": "4be6c1fd bl00291aa0",
+      "00425ca4": "80df0018 lwz r6,+18(r31)",
+      "00425ce8": "7c843014 addc r4,r4,r6"
+    },
+    "existing_request_prefix": "epyc2 NAS environment/trial-001/cinematic-stopping-consumer-002/film-callee-4257b0.txt",
+    "existing_request_prefix_sha256": "702105baef0a9389d818ca517130fd37a4c2c80b4dec4dced327c2c79be84912",
+    "existing_pending_delegate": "epyc2 NAS environment/trial-001/cinematic-stopping-consumer-002/film-callee-425c00.txt",
+    "existing_pending_delegate_sha256": "2532f0b9cdd147fc355ffa3a43532b5fa0fc52fafaa74da51896d4c4e1470077",
+    "scope": "Read existing pristine ELF bytes and retained text only; no new query/export/RE lease or guest call."
+  },
+  "arithmetic_and_guards": [
+    "entry+18 is loaded with lwz and added to the datum-derived receiver. Python uses the full nonnegative sum, then the existing aligned full208B guest-pointer check. Out-of-domain/unaligned/overflowing sums refuse; no wraparound is used to manufacture an acceptable pointer.",
+    "The adjusted receiver must still name exact source80c3e02e/definition25364; source blob39932/type80802b63/selftag/film99e41606 and component-root equality remain required. An unadjusted plausible decoy cannot substitute for it.",
+    "Distinct interface view25440 and provider definition25364 remain held. No pool-stride/object-size assumption or arbitrary offset cap is added.",
+    "The original six-word entry tuple, including datum and runtime offset, is reread at final identity check. Existing source/metadata/OPD/F6/activation/Phase/Unknown08/09/local-flag/process/current guards are unchanged.",
+    "No production binary, field writer, request contract, semantic name or source layout is modified by this reader-only delta."
+  ],
+  "tests": {
+    "provided_command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tools python3 environment/cinematic203-receiver016-test.py.txt environment/cinematic203-receiver015.py.txt (paths under progress_logs/2026-10-26-visual-semantics)",
+    "provided_independent_result": "PASS9 methods in0.007s; fake memory only",
+    "provided_new_cases": "Real-shaped6410 addition, plausible unadjusted decoy cannot mask wrong adjusted source, late entry runtime-offset mutation refuses.",
+    "extra_script": "ENV203-reader015-independent-001/extra_checks.py",
+    "extra_script_sha256": "ad9e93a7c42ce912f0f57ba8391935ebb988174e36030ed8a36ea5ae050cbb35",
+    "extra_stdout": "ENV203-reader015-independent-001/extra_checks.stdout",
+    "extra_stdout_sha256": "bfe06d6b9335ffc8550e16db5923544d3dad9aaccaa62d15bbfe233b10adbb02",
+    "extra_result": {
+      "status": "PASS independent5 offset checks",
+      "checks": [
+        {
+          "runtime_offset": 16,
+          "expected_receiver": 1124073488,
+          "status": "qualified fake-memory source-typed view"
+        },
+        {
+          "runtime_offset": 288,
+          "expected_receiver": 1124073760,
+          "status": "qualified fake-memory source-typed view"
+        },
+        {
+          "runtime_offset": 4096,
+          "expected_receiver": 1124077568,
+          "status": "qualified fake-memory source-typed view"
+        },
+        {
+          "runtime_offset": 3,
+          "status": "refused before adjusted receiver I/O"
+        },
+        {
+          "runtime_offset": 4294967292,
+          "status": "refused before adjusted receiver I/O"
+        }
+      ]
+    }
+  },
+  "original_runtime027_boundary": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-runtime027/native/receiver-refusals.jsonl",
+    "bytes": 1133683,
+    "sha256": "3ab11f0a751cc65cb850af5799d01b9bdaec7b1962ba820fb2f428f3b19f5e62",
+    "independently_rehashed": true,
+    "matching_raw_rows": 140,
+    "distinct_matched_tuples": [
+      [
+        "80c3e02e",
+        "00006360",
+        "80aa9a07",
+        "04fac005",
+        "00006410",
+        "80802b63"
+      ],
+      [
+        "80c3e02e",
+        "00006360",
+        "80aa9a07",
+        "66fac9ab",
+        "00006410",
+        "80802b63"
+      ]
+    ],
+    "limit": "Raw historical rows explain why zero-offset guard refused, not why either adjusted live receiver is valid/unique. No stable datum is inferred across records. Corrected actual provider/source read and active eligibility remain unqualified."
+  },
+  "limits": [
+    "Pure fake-memory/source success is not a live mapping, native receiver, callback invocation, stop/drain/audio/visual or field semantic pass.",
+    "Existing final verification applies on successful qualification; partial refusal context is diagnostic, not a completed ownership bracket. PINE batches are not atomic and provider activity/branch words remain sampled.",
+    "Reviewer made no ENV edits, live process/guest-memory reads or writes, controller actions, source build, serving deployment or host/GPU reservation. Root decides any future deployment."
+  ]
+}

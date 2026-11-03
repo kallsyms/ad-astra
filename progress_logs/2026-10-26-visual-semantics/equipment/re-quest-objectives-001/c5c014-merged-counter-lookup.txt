@@ -1,0 +1,11 @@
+section= va=0x10230 range=0xc5c014:0xc5c03c
+0x00c5c014: 7ca50734  extsh r5, r5
+0x00c5c018: 38c00000  li r6, 0
+0x00c5c01c: 28050800  cmplwi r5, 0x800
+0x00c5c020: 40800014  bge 0xc5c034
+0x00c5c024: 78a51764  sldi r5, r5, 2
+0x00c5c028: 7c842814  addc r4, r4, r5
+0x00c5c02c: 78840020  clrldi r4, r4, 0x20
+0x00c5c030: 80c40000  lwz r6, 0(r4)
+0x00c5c034: 90c30000  stw r6, 0(r3)
+0x00c5c038: 4e800020  blr

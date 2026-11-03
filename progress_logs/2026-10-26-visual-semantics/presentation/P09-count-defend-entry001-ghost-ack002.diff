@@ -1,0 +1,24 @@
+--- draft001/P09-count-defend-entry001.py
++++ P09-count-defend-entry001.py
+@@ -246,6 +246,21 @@
+         if remaining < 15:
+             raise RuntimeError('fewer than15s remain for ordinary Ghost; no Square or field request')
+         call('ordinary-Ghost', DOCKER + ['python3', CONTROL, 'pad', 'press', 'square', '--duration', '2'])
++        # Wait only on reads after the one real Ghost input. A coherent prior
++        # held latch is setup, never permission to reissue input or move away.
++        release_deadline=time.monotonic()+4
++        release_index=0
++        while True:
++            path='post-Ghost-release-%02d.json'%release_index;release_index+=1
++            result=call('ordinary-release-%02d'%release_index,DOCKER+['python3',
++                GUEST+'/source/P09-count-read-outside001.py','--released-only',
++                '--qualification',GUEST+'/held001/qualification.json','--binding',GUEST+'/held001/binding.json',
++                '--held-baseline',GUEST+'/held001/held-native.json','--output',GUEST+'/'+path])
++            applied=json.loads((ROOT/'count-run003'/path).read_text())
++            if applied['ordinary_release_applied']:break
++            if time.monotonic()>=release_deadline:
++                raise RuntimeError('ordinary Ghost release not applied; no repeated input or Count')
++            time.sleep(.1)
+         # Ordinary movement only. The reused capture reader must report actual
+         # raw/effective mask0, rate0 and unchanged native remaining before Count.
+         outside = None

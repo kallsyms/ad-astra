@@ -1,0 +1,34 @@
+--- private001/visual_semantics_grenade_fixture.go
++++ private002/visual_semantics_grenade_fixture.go
+@@ -76,7 +76,7 @@
+ func visualGrenadeInputs(request visualSemanticsProbeRequest) (visualGrenadeParameters, visualGrenadeValue, error) {
+ 	var parameters visualGrenadeParameters
+ 	var value visualGrenadeValue
+-	if request.Domain != visualGrenadeDomain || request.Scope != "main" ||
++	if request.Domain != visualGrenadeDomain || request.Scope != "main" || request.Action != "publish" ||
+ 		(request.Field != visualGrenadeItemField && request.Field != visualGrenadeWorldField) ||
+ 		request.BaselineID == "" || len(request.BaselineID) > 128 ||
+ 		request.Catalog != "" || request.Registry != 0 || request.Family != 0 ||
+--- private001/visual_semantics_grenade_fixture_test.go
++++ private002/visual_semantics_grenade_fixture_test.go
+@@ -144,7 +144,7 @@
+ 		if err != nil {
+ 			t.Fatal(err)
+ 		}
+-		return visualSemanticsProbeRequest{Scope: "main", Domain: visualGrenadeDomain,
++		return visualSemanticsProbeRequest{Action: "publish", Scope: "main", Domain: visualGrenadeDomain,
+ 			Field: field, BaselineID: "grenade-001", Parameters: parameters, Value: value}
+ 	}
+ 	for _, request := range []visualSemanticsProbeRequest{
+@@ -166,6 +166,11 @@
+ 	unknown := makeRequest(visualGrenadeItemField, 15, 16)
+ 	unknown.Value = json.RawMessage(`{"expected_last_published_selector":15,"next_selector":16,"expected_last_published_body_sha256":"` + hash + `","purchase":true}`)
+ 	invalid = append(invalid, unknown)
++	for _, action := range []string{"inspect", "unknown"} {
++		wrongAction := makeRequest(visualGrenadeItemField, 15, 16)
++		wrongAction.Action = action
++		invalid = append(invalid, wrongAction)
++	}
+ 	for _, request := range invalid {
+ 		if _, _, err := visualGrenadeInputs(request); err == nil {
+ 			t.Fatal("accepted an unreviewed field, value or unknown member")

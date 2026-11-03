@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 func (s *Session) guardianIntro(ctx context.Context) bool {
@@ -160,6 +161,9 @@ func (s *Session) deliverGuardianWeapon(ctx context.Context, req SelectedAccount
 	granted, err := s.server.Store.GrantMissionWeaponOnce(ctx, db.GrantItemInput{
 		OwnerAccountID: account.ID, CharacterID: character.ID, RuntimeKeyHex: key,
 		PublicHash: 0x1cba8a98, RawBAPKind: 0x8e0e, Name: "KHVOSTOV 7G-02", Bucket: "primary", PowerLevel: 5, StackCount: 1,
+		// Retail first acquisition: 20260528-235922 BAP frame1202. The complete
+		// native item is creation1/required1/quality0; its Attack5 is separate.
+		NativeCreation: &investment.ItemCreationParameters{ItemLevel: 1, RequiredLevel: 1, QualityLevel: 0},
 	})
 	if err != nil {
 		return err

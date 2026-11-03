@@ -1,0 +1,175 @@
+{
+  "plan_id": "identity.light.remote_compact.006",
+  "date": "2026-10-28",
+  "owner": "identity",
+  "status": "source and stopped pair qualified; minimal private adapter not implemented; no build/runtime started",
+  "canonical_case": "identity::identity.light",
+  "subcase": "remote GAME-hover compact Light consumer",
+  "source_id": "sym_7d9ab826db6a80c07deb8fbd",
+  "symbol": "bapwire.CharacterLevelDisplay.Light",
+  "source_location": {
+    "frozen": "internal/bapwire/resource_lifecycle.go:102",
+    "current": "internal/bapwire/resource_lifecycle.go:104"
+  },
+  "claim": "The typed public compact Light scalar controls the displayed yellow Light value in the actual remote GAME-hover card, independently of the same subject full World/DB Light.",
+  "prior_acceptance_check": {
+    "ledger": "inventory/root-result-reviews.jsonl",
+    "snapshot_rows": 184,
+    "snapshot_sha256": "cf08564bc19de4dc08f0f17d8b4e684db5cb372913eba14ec3ecd13f9c0161d6",
+    "canonical_light_reviews": [
+      "root-identity-light-roster-001"
+    ],
+    "exact_typed_source_id_reviews": [],
+    "scope": "Root82 accepts DB Light\u2192ownP3 roster only and leaves P2/other consumers pending. Root163 paired005 accepts remote public delivery and visible Level2/Light8/Grimoire120 as observation, no Light-only contrast. No status downgrade or new field/case is introduced."
+  },
+  "visible_oracle": {
+    "surface": "Actual native Roster GAME remote-peer hover, previously captured in16-remote-game-details-hover.png; Level2/Light8/Grimoire120 with correct remote RPCN label.",
+    "prior_original": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/presentation/client/identity-compact-005/sealed-case/16-remote-game-details-hover.png",
+    "sha256": "474c35279e252bdb931af5e54811c1e2117a12e6c84f09e5325c15398dac885b",
+    "route": "Reuse paired005 ordinary title\u2192roster\u2192Orbit\u2192Tower, then Start/native roster/GAME\u2192same remote row; visually requalify current state. No Inspect, context-menu exploration, Class/color/clan or self-name probe.",
+    "causal_gate": "Before any treatment, current hover must display the expected subject Light8 and native publicP2/P0/member joins must match. Existing labels establish the observer, not which page supplies it."
+  },
+  "wire_leaf": {
+    "parent_type": 2,
+    "parent_key": "4000000007bad13f (fresh selected/account mapping must confirm)",
+    "token": "e274e8af",
+    "child_key": "200000000ef35ec8 (fresh mapping must confirm)",
+    "schema_path": "80801810.field3\u2192808016f8.field1",
+    "native_offset": "compact+c+4=compact+10 hex",
+    "wire": "optional signed32 biased0x80000000",
+    "legal_values": [
+      8,
+      42
+    ],
+    "source": "BuildCharacterSessionResources uses int32(state.Character.Light) in CharacterLevelDisplay; WriteTo emits the signed32 scalar. Private fixture must override this recipient leaf without changing DB or source World state.",
+    "prior_original": "prior-compact-native003.json independently decodes actual oldrequest518\u2192response520: Class0/Level2/Light8.",
+    "duplicate_child_guard": "Actual original520 has full39-byte compact child plus a separate9-byte same-token/key Join delta. The full cache child is selected before the ordinary sender appends Join; preserve and independently decode both final wire records. Do not assume one matching child in the outgoing parent."
+  },
+  "pair_ownership": {
+    "authority": "Root explicitly handed both formerly environment/presentation shared236 controllers and RPCN identities to identity for this one case.",
+    "host": "epyc2",
+    "server": "d1-visual-semantics-shared-tower-20261026-server",
+    "subject": "d1-visual-semantics-shared-tower-20261026-environment-client, RPCN3,172.30.236.20",
+    "observer": "d1-visual-semantics-shared-tower-20261026-presentation-client, RPCN4,172.30.236.21",
+    "network": "Existing same-host172.30.236.*; no cross-host changes.",
+    "held": "Original isolated row3/row4 RPCN clients stay stopped. a3950x identityA stays stopped; active actorsB/equipmentA are not touched.",
+    "fresh_preflight": "preflight001.json: shared server exited, all four shared/isolated clients processes[]/tracked_pidnull/PINE not running. Existing profile/launcher hashes match prior. Display containers remain as found. No credential file accessed."
+  },
+  "fixture": {
+    "source_db": "epyc2:/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/server/paired-identity-compact-run005-closed.sqlite",
+    "source_db_sha256": "b47bb6078e7085d7401909e2e088c495ca6b389b4b5d87e087f08f65a0086842",
+    "source_readiness": "source-db-readiness002.json: no WAL/SHM/journal; mode=ro&immutable=1; integrityOK/FKempty;59tables including sqlite_sequence;2accounts/2characters, both level2/Light8; bytes/mtime/hash unchanged.",
+    "future_copy": "Prepare a fresh exclusive stopped clone, compare all59 table rows and expected keys; seed none. No DB/progression/item/class/race/appearance changes are needed. Preserve original closed005 and shared server.sqlite.",
+    "disclosure": "Copied unearned existing Tower fixture, no earned/progression/combat claim."
+  },
+  "minimal_private_adapter_contract": {
+    "source_base": "Reconstruct fresh c3faedef baseline plus the exact4 HTTP-only source files from infrastructure/shared-http-build-receipt.json (binary3d0414... lineage). Existing /tmp/.../shared-check-source is now v3 and contains extra Name/Team BAP hooks; do not copy it wholesale. No old semantic request files/hooks inherit.",
+    "target": "One private compact_light capture/publish/restore operation restricted to8/42 and one exact subject/observer/account/character/Tower generation. No generic field editor, new production flag or DB mutator.",
+    "typed_delta": "bapwire.CompactCharacterActivity{Display:&bapwire.CharacterLevelDisplay{Light:&desired}}.Marshal; merge through existing mergeSparseSchema(...,80801810) into a cloned captured full cache child. All decoded fields except /3/1 must match captured source; same-value8 and exact byte restoration are required. No raw bit patch.",
+    "publication": "Use the ordinary public-peer snapshot/sequence/writer path of sendPublicPeerResource. Add only a scoped private hook after copying the subject cachedP2 page and before Join-delta append/Marshal, and a reviewed narrow call from the private request handler for A/B/A refresh. Mark publicPeerResource=true. Parent/key/sequence handling and existing privacy/Join companion remain ordinary.",
+    "recipient_only": "The hook changes the observer-bound payload copy only. Subject public-cache originals, subject own pages, DB Light, P0/fullWorld and selected resources remain unchanged. Capture and guard those sources before every leg.",
+    "subscription": "First qualify an actual observer C0c type2 subscription to this subject; each fixture refresh must require that exact current subscribed recipient/source. A treatment may use a server-initiated ordinary snapshot refresh; do not fabricate client C0c traffic or claim a new request occurred.",
+    "guards": [
+      "Nonempty baseline ID, exact case/request identity and deadline.",
+      "Actual current subject/observer main+activity streams, selected/account keys, hardware/member slots, Tower instance/generation and current publicP2 subscription.",
+      "Expected predecessor desired value and exact source P0/P2/publicJoinState/other-leaf snapshot hashes.",
+      "At enqueue and final writer: fresh lifetime/source/recipient checks, reject stale/closed/scoped-mismatch with zero writes.",
+      "Durable planned receipt before enqueue; full completed writer receipt separately; any uncertain queue/write stops the case with no blind retry.",
+      "Only the intended receiver copy changes; observer/subject own display pages and all other clients untouched."
+    ],
+    "offline_checks_before_runtime": [
+      "Typed8/42/8 outputs decoded independently with pristine ELF: sole /3/1 change, full compact body restore; link and Join companions exact.",
+      "Actual ordinary sender/encrypted outbound decode checks publicPeerResource, parent/child identities, monotonic per-recipient sequence and source P0/P2 cache unchanged.",
+      "Same-value control plus final-writer wrong recipient/source/generation/deadline/predecessor refusal and queued scope change\u2192zero writes; uncertain result invalidates capture.",
+      "Reconstruct/pin exact source delta and binary hashes; focused2CPU Go checks/build only after root authorizes implementation/build and infrastructure assigns slot.",
+      "Arm the complete short capture/control/treatment/restore/cleanup sequence before boot; no source authoring while idle in world."
+    ]
+  },
+  "future_measurement_sequence": [
+    "After adapter/fixture review and runtime release, stagger two cached clients and verify actual custom fe2RPCN34/LLVM+LLVM/Vulkan, correct native title/roster/selected keys and two responsive Tower bodies. One owner controls both in serial bounded actions. Capture fresh identities; old dynamic slots/PIDs are not reused.",
+    "Ordinary GAME remote hover shows subject Level2/Light8/Grimoire120. Freeze first native C0c type0/type2, full P0, both compact/Join children, membership/hardware/F12 key joins and DB/source hashes. Capture baseline8 without any semantic override.",
+    "Capture private baseline under both lifetimes. Same-value controlled A8 refresh, same ordinary close/reopen/remote hover navigation; preserve original fullPNG and exact outbound/decoded consumer body. No new C0c assumed unless original traffic contains it.",
+    "B42: sole compact Light leaf, same source and same remote hover. Capture original fullPNG and actual writer/native bodies. Verify held P0, selected, DB and all compact companions; require responsive UI and ongoing traffic.",
+    "A2=8: same publication/view lifecycle. Require exact compact full-body restoration and readable8. A2 restores the measured scaffold, not automatically the private-control state.",
+    "Separate original cleanup: disable the private override and ordinary original-source refresh; verify original body/source plus normal observer hover. Stop both native games/server, restore launchers/DB bindings/config and retain initial display-container prestate. Explicitly hand RPCN3/4 controllers back."
+  ],
+  "acceptance": "8\u219242\u21928 in the same qualified remote yellow Light label with exact sole outgoing compact /3/1 delta, P0/fullWorld/DB/selected held and original cleanup. This covers only the remote compact Light consumer occurrence of identity.light.",
+  "bounded_failure": "If initial remote peer/subscription/widget cannot qualify, or the same supported snapshot+ordinary hover lifecycle produces no clear8/42/8 change while the exact compact leaf is delivered, preserve a scoped inconclusive consumer result and stop. Do not retry Inspect, mutate P0 too, widen values, infer no global effect or broaden to Class/name/clan/combat.",
+  "limits": [
+    "No generic stored Light or gear contribution/formula proof beyond existing Root82.",
+    "No Class enum, clan/name buffer, account.DisplayName, fireteam membership, remote type1 full profile or gameplay/combat-power promotion.",
+    "No UI effect inferred merely from matching schema or own roster evidence.",
+    "The shader/rendering model is irrelevant to this legible native text observer; no material/appearance claim."
+  ],
+  "source_context": [
+    {
+      "path": "internal/bapwire/resource_lifecycle.go",
+      "sha256": "f8563889fae83347b52a6f40177be07b12e4394d705afc1e80e650ba9b7ed8a6"
+    },
+    {
+      "path": "v2/internal/bap/resource_lifecycle.go",
+      "sha256": "d394014588dcc152e9e6fd33f6483a92780f8f4fad31cf00999b9aadc2046ca5"
+    },
+    {
+      "path": "v2/internal/bap/public_peers.go",
+      "sha256": "5da862d226210db2b83c6248de0a25759d8489617e368edd23d45510eb19a53d"
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8"
+    }
+  ],
+  "prior_links": [
+    {
+      "path": "identity/compact-class-paired-qualification-005-result.json",
+      "sha256": "f26b6669be4bb3532153a768bdeeae023ddb7826a2d7cc6497af85d9af5545ba"
+    },
+    {
+      "path": "identity/compact-inspect-root-independent-review005.json",
+      "sha256": "56d00f036ec037d2869dcbc3cc94600ddc44cca0ff9e6c06e46c92fa517fd291"
+    },
+    {
+      "path": "identity/peer-inspect-behavior-blocker-005.json",
+      "sha256": "f3584283362b80137a71d29d27e5d02cb7334441b13157f430d317d4319a97a1"
+    },
+    {
+      "path": "presentation/P06-name004-result.json",
+      "sha256": "186f868e6b50c905fe4f7e2b64497877c159d742901e0c91e91d7552c0747dfb"
+    },
+    {
+      "path": "presentation/P06-row4-remote-light-handoff001.json",
+      "sha256": "56c8c75debde23e3e725a1847b48b380983323c60719e5091b3937c62f4d7ea6"
+    },
+    {
+      "path": "environment/shared-tower/identity-compact-run005-closure.json",
+      "sha256": "0b6933d74664e33043ec7f7420a30860806ec1d8dfb779fd4f5e82fc9f795f70"
+    },
+    {
+      "path": "infrastructure/shared-http-build-receipt.json",
+      "sha256": "3a5550e0d6cb713f97dd48df590f289e10f290ee4b52e0c77c091f4c8f39797e"
+    }
+  ],
+  "local_readiness_artifacts": [
+    {
+      "path": "native-schema002.json",
+      "bytes": 2949,
+      "sha256": "d021ad8a4fe1e0cf74f97112b68f94687f98f6af11312f9ebdf95e9ae45f26d7"
+    },
+    {
+      "path": "preflight001.json",
+      "bytes": 7018,
+      "sha256": "8cbd234720bcfe7663f5942ddb40c26e7d16484364d81e9444a59f677deed3c6"
+    },
+    {
+      "path": "prior-compact-native003.json",
+      "bytes": 5281,
+      "sha256": "54cf9c7660d36a5b61cd74953dd78bef68c1cbf3f8a8842b891ae047d664521a"
+    },
+    {
+      "path": "source-db-readiness002.json",
+      "bytes": 1038,
+      "sha256": "4a9ba82fd27bab0950a71beb0cfc558eefd1488f15b338e04059819bc1bb46b2"
+    }
+  ],
+  "current_action_boundary": "Planning/preflight only. No new source adapter, build, DB clone, runtime, pad input, profile/network change or native semantic publication has occurred."
+}

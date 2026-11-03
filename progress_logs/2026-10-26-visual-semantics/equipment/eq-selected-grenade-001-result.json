@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "experiment_id": "eq-selected-grenade-001",
+  "status": "Independently accepted, root review185; only supporting transmitted World consumer.",
+  "supporting_runtime_case_id": "equipment.native.talent.world_grenade_pattern",
+  "canonical_case_id": "equipment::equipment.native.talent.world_grenade_pattern",
+  "owner_lane": "equipment",
+  "executor_lane": "equipment",
+  "native_field": {
+    "schema": "808017fd -> 80801855",
+    "path": "World root3 / build field4 / slot0 / signed pattern byte",
+    "storage": "received World +0x40; assembled player +(0x840+0x418)=+0xc58; materialized player +0x21dc",
+    "width_units": "8-bit signed installed pattern index; wire biased by128"
+  },
+  "source_name_association_only": {
+    "source_id": "sym_22b8a5d4bb3a0b02f49e31d2",
+    "symbol": "investment.TalentStep.AbilityPatterns",
+    "route": "v2/internal/investment/talents.go:113 ActiveAbilityPatterns -> v2/internal/bap/stored_metadata.go:106/134 local patterns array and ordinary typed writer",
+    "limit": "Catalog rows held. No causal upgrade of the catalog field or all array entries. No dedicated named Go World-pattern struct field is invented."
+  },
+  "claim": "Changing only the transmitted World grenade pattern from 32 to 23 and restoring 32 changes ordinary L2 throws from a single Flashbang explosion to a persistent periodic Pulse field and back. Each full HUD charge is consumed; all three native copies agree before and after each throw.",
+  "controls": {
+    "World_patterns": [
+      32,
+      23,
+      32
+    ],
+    "wire_biased_values": [
+      160,
+      151,
+      160
+    ],
+    "native_full_frames": [
+      1193,
+      1413,
+      1708
+    ],
+    "full_body_bytes": 1616,
+    "native_bits": 12927,
+    "sole_native_difference": "/3/value/4/value/0/0/value/0/value",
+    "World_A_SHA256": "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9",
+    "World_B_SHA256": "9f98ca9fb007758c8d324249b49dd3b22b794ac1ae4fc4d86a6be313043213fe",
+    "A2_complete_body_restores_A": true,
+    "all_other_World_fields_held": true,
+    "item_held_during_World_control_SHA256": "6c628948a7f9e1fc1d158c9009c4327ff9c9ed1f40405f774839ef82d15d2e8c",
+    "DB_Striker_abilities_held": [
+      [
+        15,
+        0,
+        0
+      ],
+      [
+        -1,
+        -1,
+        -1
+      ],
+      [
+        9,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        12,
+        0,
+        0
+      ]
+    ],
+    "DB_prepared_talents_and_all_existing_item_rows_held": true,
+    "ordinary_input": "PS3 L2, one 0.12-second pulse per phase; natural recharge and no cooldown write.",
+    "owner": 419135497,
+    "pid": 110,
+    "main_session": "main-33140a2e-9996-4535-8d46-67d5cf13db9d",
+    "activity_session": "activity-9917f9ca-780d-49ae-8407-547822a39c56"
+  },
+  "item_only_control": {
+    "case_id": "equipment.native.talent.selected_grenade.item_only",
+    "source_id": "sym_dd38f0cc1e4b13bc093f2d00",
+    "symbol": "investment.TalentState.Abilities[0][0]",
+    "result": "Inconclusive gameplay application; no B throw.",
+    "native_full_item_frames": [
+      529,
+      1115,
+      1191
+    ],
+    "body_bytes": 155,
+    "native_bits": 1238,
+    "sole_publication_leaf": "/4/value/1/value/0/0/value/0/value/0/0/value",
+    "values": [
+      15,
+      16,
+      15
+    ],
+    "wire_biased_values": [
+      143,
+      144,
+      143
+    ],
+    "A2_full_body_equals_A": true,
+    "observed_application": "Immediate and fixed-settle guarded reads retain received World, assembled and materialized pattern 32 after the sole item B publication.",
+    "limit": "Outgoing full item original and completed whole write are qualified; the keyed native item cache itself was not read. No claim of absent consumer, generic precedence, failed grenade ability, or item-selection causal gameplay."
+  },
+  "fixture": {
+    "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "binary_sha256": "c6c432a1351fe1f4cc74086e5907d4482a640594d208cc20310fede12180d173",
+    "character": "local-account/titan-light8/200000000ef35ec8",
+    "level_light": [
+      20,
+      1
+    ],
+    "subclass": "60000019d42416a9/raw82c6/grid132/progression109",
+    "prepared_before_A": [
+      "Retained disclosed history 71 unlock baseline.",
+      "Item XP[0] changes from 5000 to 31000 and acquired Nodes[16] from 0 to 1 before A. Nodes[15] remains 1; all other nodes, rolls and abilities are held."
+    ],
+    "ordinary_admission_settlement": "At 09:51:57.994574224Z, normal selection creates the unrelated Talk to Zavala quest, key 60000019d457b346 / raw 38849, at selected slot 280. The allocation header changes from 59 to 60 and reference timestamps rewrite. This precedes all throws. Existing item and talent rows and reference semantic cells remain held. Final profile native_values[48] is 100 versus prepared 0; no blanket pre-login/final DB equality or earned progress claim.",
+    "renderer": "Pinned custom RPCN34; Vulkan; PPU/SPU LLVM; explicitly quoted Audio Renderer Null with actual Backend: Null log. No audio effect/recovery claim.",
+    "no_assists": "No energy refill, enemy/health/AI/encounter write, purchase, node switch, shooting or gameplay damage claim."
+  },
+  "setup_failures": [
+    "Initial pattern guard refused erroneous +0x1258 assembled arithmetic before any grenade. Corrected +0xc58 against seven exact pristine instructions; retained original refusal and correction receipt. Materialized +0x21dc is directly stored by nativecopy.",
+    "First L1 pulse was the wrong PS3 aim mapping and produced no grenade/charge consumption. Preserved as input/setup-only; corrected ordinary action is L2.",
+    "Generic cursor feedback followed ship highlights; stopped its owned helper and used bounded qualified stick controls.",
+    "Initial whole-table closure assertions correctly refused ordinary admission quest settlement and selected-reference timestamp rewrites. Subsequent explicit source/final receipts preserve exact deltas rather than claim equality."
+  ],
+  "evidence": {
+    "NAS_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-019/selected-grenade001",
+    "manifest": "archive-manifest.json",
+    "manifest_sha256": "00db33684442b0df1f1a1e3428a37eaf974db9f38168aa758595e7fa74d9a17e",
+    "NAS_full_verify": "nas-verification.json: all 291 files / 160,346,606 bytes independently checked, with zero missing, mismatched or extra files; originals are mode 0444.",
+    "trace": "traces/decrypted_bap.jsonl",
+    "trace_sha256": "bc35e4c29213890cb755233e5bdb6044fa11411e57a2d3933a30919d512842fa",
+    "trace_bytes": 1007398,
+    "independent_native_join": "original-native-join-final/receipt.json; full decoded fields and body files by SHA",
+    "extraction_recipe": "Use source/join_live_grenade.py --final with inspect_equip_trace.Reader/children and pristine ElfImageClient/NativeSchemaReader. It walks complete original 0x7b children, matches exact key, token and parent, requires complete native decoding with zero padding, then diffs full bodies. Existing sealed outputs are read-only; choose a fresh output when independently rerunning.",
+    "videos": [
+      "throws/world-A/ordinary-L2.mp4",
+      "throws/world-B/ordinary-L2.mp4",
+      "throws/world-A2/ordinary-L2.mp4"
+    ],
+    "original_frames": [
+      "throws/world-A/video-frame-4p3.png",
+      "throws/world-B/video-frame-6p0.png",
+      "throws/world-A2/video-frame-4p3.png"
+    ],
+    "input_native_brackets": "Each throws/world-* directory has before.png, after-0 through after-3 originals, native-before/after.json, ordinary-L2.log, a continuous 18-second video and a timestamped receipt.",
+    "fixture_cleanup": [
+      "preparation-receipt.json",
+      "source-hashes.json",
+      "cache-offset-correction001.json",
+      "closed-state-receipt.json",
+      "restoration-receipt.json"
+    ]
+  },
+  "cleanup": "Both owned containers are stopped; all five exact global baseline hashes are restored. The active request was moved into the closed case; source DB and approved binary are unchanged.",
+  "limits": [
+    "One legal prepared Striker context and installed grenade indices 32 and 23 only.",
+    "No TalentState.Abilities, acquired Nodes, XP, perks, all ability slots, catalog-field mutation, purchase, input cooldown scalar, enemy damage or balance formula promotion.",
+    "The item-only route did not reach a differing active pattern in this context; this is not an absence proof."
+  ],
+  "root_review": 185,
+  "root_review_evidence": "world-grenade-pattern-root-independent-review001.json",
+  "root_review_status": "verified-causal",
+  "root_acceptance_addendum": {
+    "scope": "Only the transmitted 80801855 field 4, slot 0 World selector; no named source-field causal promotion.",
+    "renderer_artifact": "B video at 2 seconds has transient green/purple/white corruption obscuring the launch animation. The later Pulse field remains visible. Do not treat the corruption as intended retail appearance or infer pulse timing from wall-clock video.",
+    "pose": "Within each throw, the sampled pose is identical. Angles/quaternion are held across phases, while position settles by up to approximately 0.000437 metres; cross-phase position is not bit-identical.",
+    "sparse_frame": "Original World frame 82 has no build child; sparse absence is not zero.",
+    "background": "Ordinary pre-treatment quest insertion, allocation 59 to 60 and reference timestamps are retained. Final profile native_values[48] from 0 to 100 is disclosed separately; no whole-DB equality claim."
+  }
+}

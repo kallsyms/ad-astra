@@ -1,0 +1,626 @@
+--- BASE/v2/internal/bap/roster.go
++++ PRIVATE/v2/internal/bap/roster.go
+@@ -102,6 +102,10 @@
+ }
+ 
+ func buildRosterCard(c db.Character, key uint64, items ...db.Item) ([]byte, error) {
++	return buildRosterCardWithChannelControl(c, key, nil, items...)
++}
++
++func buildRosterCardWithChannelControl(c db.Character, key uint64, control *visualRosterChannelControl, items ...db.Item) ([]byte, error) {
+ 	race, okRace := investment.ParseRace(c.Race)
+ 	class, okClass := investment.ParseClass(c.Class)
+ 	gender, okGender := investment.ParseGender(c.Gender)
+@@ -136,7 +140,7 @@
+ 	}
+ 	for i := 4; i < 16; i++ {
+ 		if i == 6 {
+-			if err := writeRosterEquipment(&w, c, items); err != nil {
++			if err := writeRosterEquipmentWithChannelControl(&w, c, items, control); err != nil {
+ 				return nil, err
+ 			}
+ 			continue
+--- BASE/v2/internal/bap/roster_equipment.go
++++ PRIVATE/v2/internal/bap/roster_equipment.go
+@@ -18,6 +18,10 @@
+ }
+ 
+ func writeRosterEquipment(w *SchemaBitWriter, c db.Character, items []db.Item) error {
++	return writeRosterEquipmentWithChannelControl(w, c, items, nil)
++}
++
++func writeRosterEquipmentWithChannelControl(w *SchemaBitWriter, c db.Character, items []db.Item, control *visualRosterChannelControl) error {
+ 	var slots [20]equipmentRecord
+ 	for i := range slots {
+ 		slots[i] = equipmentRecord{kind: 0x7fff, pattern: -1, arrangement: -1}
+@@ -52,6 +56,9 @@
+ 		}
+ 		slots[slot] = e
+ 	}
++	if err := control.apply(c, &slots); err != nil {
++		return err
++	}
+ 	w.WriteBit(true)
+ 	for _, e := range slots {
+ 		e.write(w)
+--- BASE/v2/internal/bap/server.go
++++ PRIVATE/v2/internal/bap/server.go
+@@ -1272,6 +1272,9 @@
+ 	ordinal := s.noteGeneratedToken(token)
+ 	if token == GeneratedTokenCharacterRoster {
+ 		s.consumePendingCreateRoster()
++		if handled, err := s.visualRosterChannelResponse(ctx, plain.Context); handled || err != nil {
++			return err
++		}
+ 		message, err := s.characterRosterMessage(ctx, plain.Context)
+ 		if err != nil {
+ 			return err
+--- BASE/v2/internal/bap/visual_semantics_roster_channel_fixture.go
++++ PRIVATE/v2/internal/bap/visual_semantics_roster_channel_fixture.go
+@@ -0,0 +1,370 @@
++package bap
++
++// This file is staged only for an independent diagnostic source copy.
++// It is absent from the main serving tree and exposes no generic field writer.
++
++import (
++	"bytes"
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"io"
++	"net"
++	"os"
++	"reflect"
++	"sync"
++	"time"
++
++	"github.com/kallsyms/ad-astra/v2/internal/db"
++)
++
++const (
++	visualRosterChannelRequestPath  = "/run/server/visual-probe/equipment-roster-channel-request.json"
++	visualRosterChannelJournalPath  = "/run/server/visual-probe/equipment-roster-channel-journal.jsonl"
++	visualRosterChannelCharacterID  = "titan-light8"
++	visualRosterChannelCharacterKey = uint64(0x200000000ef35ec8)
++	visualRosterChannelItemKey      = uint64(0x60000019d457a789)
++	visualRosterChannelOrdinarySHA  = "90c0f56aa9317ec2d7c1df2749c25fd1d7e1d58fd963ce917b04667af8b56fab"
++	visualRosterChannelPreparedSHA  = "a1e51f938a2a2e8f6519ceb497eb2cca62917ac435cec6f8d4c60566b439c5c1"
++	visualRosterChannelPermutedSHA  = "6acfb97a8202dc971751220b5e69a50b0b69897245c1cdee513f45a479f59f98"
++	visualRosterChannelItemSHA      = "d1448bcff087813823765118da54b2ca4a823bb2d54191fad9c544596c9e5078"
++	visualRosterChannelCharacterSHA = "392e020976506c0c75b869dc722e00cd7f7f8fbe374c9d57059f454e618a0265"
++)
++
++type visualRosterChannelRequest struct {
++	CaseID            string `json:"case_id"`
++	Phase             string `json:"phase"`
++	DeadlineUnixMilli int64  `json:"deadline_unix_milli"`
++}
++
++type visualRosterChannelControl struct {
++	Phase string
++}
++
++// The dispatcher may receive more than one main connection. This private mutex
++// protects the consumed-case set through the actual writer acknowledgement.
++var visualRosterChannelMu sync.Mutex
++var visualRosterChannelSeen = map[string]bool{}
++
++func visualRosterChannelSHA(blob []byte) string {
++	sum := sha256.Sum256(blob)
++	return hex.EncodeToString(sum[:])
++}
++
++func visualRosterChannelJSONSHA(value any) (string, error) {
++	blob, err := json.Marshal(value)
++	if err != nil {
++		return "", err
++	}
++	return visualRosterChannelSHA(blob), nil
++}
++
++func (request visualRosterChannelRequest) validate(now time.Time) error {
++	var suffix string
++	switch request.Phase {
++	case "A":
++		suffix = "a"
++	case "B":
++		suffix = "b"
++	case "A2":
++		suffix = "a2"
++	default:
++		return fmt.Errorf("only the reviewed A/B/A2 phases are allowed")
++	}
++	if request.CaseID != "eq-native-dye-channel-001-"+suffix {
++		return fmt.Errorf("exact phase-specific case ID required")
++	}
++	remaining := request.DeadlineUnixMilli - now.UnixMilli()
++	if remaining <= 0 || remaining > int64((15*time.Minute)/time.Millisecond) {
++		return fmt.Errorf("request must expire within fifteen minutes")
++	}
++	return nil
++}
++
++func (control *visualRosterChannelControl) apply(c db.Character, slots *[20]equipmentRecord) error {
++	if control == nil {
++		return nil
++	}
++	if c.ID != visualRosterChannelCharacterID || c.AccountID != "local-account" ||
++		c.RuntimeKeyHex != "200000000ef35ec8" || c.Class != "titan" ||
++		c.Race != "exo" || c.Gender != "masculine" || c.Level != 20 || c.Light != 1 {
++		return fmt.Errorf("exact held roster character required")
++	}
++	if control.Phase != "A" && control.Phase != "B" && control.Phase != "A2" {
++		return fmt.Errorf("unknown Channel permutation phase")
++	}
++	target := &slots[3]
++	if target.key != visualRosterChannelItemKey || target.kind != 32979 ||
++		target.pattern != -1 || target.arrangement != 197 {
++		return fmt.Errorf("exact equipped Scoutmail record required")
++	}
++	want := []db.ItemDye{{Channel: 0, Color: 567}, {Channel: 1, Color: 568}, {Channel: 2, Color: 569}}
++	if !reflect.DeepEqual(target.dyes, want) {
++		return fmt.Errorf("ordinary resolved Scoutmail palettes changed")
++	}
++	// Fixed pre-baseline preparation: replace default cloth 568 with armor
++	// palette 567 and set the first palette to the accepted white selector.
++	// Neither the DB item nor its backing slice is mutated.
++	target.dyes = []db.ItemDye{{Channel: 0, Color: 3805}, {Channel: 1, Color: 567}, {Channel: 2, Color: 569}}
++	if control.Phase == "B" {
++		target.dyes[0].Channel, target.dyes[1].Channel = 1, 0
++	}
++	return nil
++}
++
++// Construct every byte with the existing typed roster/equipment writers. The
++// independent prospective fixture supplies SHA guards, never patched output.
++func visualRosterChannelPayload(account db.Account, characters []db.Character, items []db.Item, phase string) ([]byte, map[string]any, error) {
++	if account.ID != "local-account" || account.ParentKeyHex != "4000000007bad13f" ||
++		account.SelectedCharacterID != visualRosterChannelCharacterID {
++		return nil, nil, fmt.Errorf("exact owned roster account required")
++	}
++	var target db.Character
++	matches := 0
++	for _, c := range characters {
++		if c.ID == visualRosterChannelCharacterID {
++			target = c
++			matches++
++		}
++	}
++	if matches != 1 {
++		return nil, nil, fmt.Errorf("one exact target character required")
++	}
++	characterSHA, err := visualRosterChannelJSONSHA(target)
++	if err != nil || characterSHA != visualRosterChannelCharacterSHA {
++		return nil, nil, fmt.Errorf("held character state hash differs")
++	}
++	itemMatches, shaderMatches := 0, 0
++	var itemSHA string
++	for _, item := range items {
++		if item.RuntimeKeyHex == "60000019d457a789" {
++			if item.OwnerAccountID != account.ID || item.CharacterID != target.ID ||
++				item.Container != "equipped" || item.Bucket != "chest" || item.PublicHash != 248874959 ||
++				item.RawBAPKind != 32979 || item.StackCount != 1 {
++				return nil, nil, fmt.Errorf("exact owned equipped Scoutmail required")
++			}
++			itemSHA, err = visualRosterChannelJSONSHA(item)
++			if err != nil || itemSHA != visualRosterChannelItemSHA {
++				return nil, nil, fmt.Errorf("held item state hash differs")
++			}
++			itemMatches++
++		}
++		if item.OwnerAccountID == account.ID && item.CharacterID == target.ID &&
++			item.Container == "equipped" && item.Bucket == "shader" {
++			if item.RawBAPKind != 0x8d70 {
++				return nil, nil, fmt.Errorf("Default Shader must remain equipped")
++			}
++			shaderMatches++
++		}
++	}
++	if itemMatches != 1 || shaderMatches != 1 {
++		return nil, nil, fmt.Errorf("one exact Chest and one Default Shader required")
++	}
++	ordinary, err := BuildCharacterRoster(account, characters, 0, items...)
++	if err != nil {
++		return nil, nil, err
++	}
++	list, err := ParseCharacterRoster(ordinary)
++	if err != nil || len(list.Parents) != 1 || list.Parents[0].Type != ResourceParentRoster ||
++		list.Parents[0].Key != 0x4000000007bad13f || list.Parents[0].Sequence != 0 || list.Parents[0].Flags != 1 {
++		return nil, nil, fmt.Errorf("ordinary native roster envelope changed")
++	}
++	parent := &list.Parents[0]
++	childIndex := -1
++	for i, child := range parent.Children {
++		if child.Token == rosterCharacterToken && child.Key == visualRosterChannelCharacterKey {
++			if childIndex != -1 || visualRosterChannelSHA(child.Body) != visualRosterChannelOrdinarySHA {
++				return nil, nil, fmt.Errorf("ordinary target card changed")
++			}
++			childIndex = i
++		}
++	}
++	if childIndex < 0 {
++		return nil, nil, fmt.Errorf("ordinary target card is absent")
++	}
++	a, err := buildRosterCardWithChannelControl(target, visualRosterChannelCharacterKey,
++		&visualRosterChannelControl{Phase: "A"}, items...)
++	if err != nil || visualRosterChannelSHA(a) != visualRosterChannelPreparedSHA {
++		return nil, nil, fmt.Errorf("prepared A card differs from the independent native oracle")
++	}
++	b, err := buildRosterCardWithChannelControl(target, visualRosterChannelCharacterKey,
++		&visualRosterChannelControl{Phase: "B"}, items...)
++	if err != nil || visualRosterChannelSHA(b) != visualRosterChannelPermutedSHA {
++		return nil, nil, fmt.Errorf("permuted B card differs from the independent native oracle")
++	}
++	if len(a) != 950 || len(b) != 950 {
++		return nil, nil, fmt.Errorf("exact original full card length required")
++	}
++	var changedBits []int
++	for bit := range len(a) * 8 {
++		if (a[bit/8]^b[bit/8])&(1<<uint(7-bit%8)) != 0 {
++			changedBits = append(changedBits, bit)
++		}
++	}
++	if !reflect.DeepEqual(changedBits, []int{1677, 1703}) {
++		return nil, nil, fmt.Errorf("only the two independently located Channel bits may differ")
++	}
++	var body []byte
++	switch phase {
++	case "A", "A2":
++		body = a
++	case "B":
++		body = b
++	default:
++		return nil, nil, fmt.Errorf("unsupported phase")
++	}
++	parent.Children[childIndex].Body = body
++	resource, err := list.MarshalPayload()
++	if err != nil || len(resource) > 65535 {
++		return nil, nil, fmt.Errorf("could not encode the typed roster resource list")
++	}
++	var out SchemaBitWriter
++	out.WriteUint(StatusOK, 16)
++	out.WriteUint(uint64(GeneratedTokenCharacterRoster), 16)
++	out.WriteUint(3, 5)
++	out.WriteUint(uint64(len(resource)), 16)
++	for _, value := range resource {
++		out.WriteUint(uint64(value), 8)
++	}
++	payload := out.Bytes()
++	roundtrip, err := ParseCharacterRoster(payload)
++	if err != nil || !reflect.DeepEqual(roundtrip, list) {
++		return nil, nil, fmt.Errorf("typed roster envelope roundtrip failed")
++	}
++	return payload, map[string]any{
++		"item_database_commit":    false,
++		"ordinary_card_sha256":    visualRosterChannelOrdinarySHA,
++		"prepared_A_card_sha256":  visualRosterChannelPreparedSHA,
++		"permuted_B_card_sha256":  visualRosterChannelPermutedSHA,
++		"returned_card_sha256":    visualRosterChannelSHA(body),
++		"returned_payload_sha256": visualRosterChannelSHA(payload),
++		"target_item_sha256":      itemSHA,
++		"target_character_sha256": characterSHA,
++		"channel_changed_bits":    changedBits,
++		"fixed_colors_by_pair":    []int{3805, 567, 569},
++		"pre_baseline_setup":      "Native-only preparation replaces default cloth palette 568 with 567 and sets the first palette to white 3805. Measured A/B/A2 changes only the first two Channel ordinals; no database write.",
++	}, nil
++}
++
++func visualRosterChannelJournal(record map[string]any) error {
++	file, err := os.OpenFile(visualRosterChannelJournalPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
++	if err != nil {
++		return err
++	}
++	defer file.Close()
++	if err := json.NewEncoder(file).Encode(record); err != nil {
++		return err
++	}
++	return file.Sync()
++}
++
++func visualRosterChannelJournalContains(blob []byte, caseID string) (bool, error) {
++	if len(blob) > 1024*1024 {
++		return false, fmt.Errorf("private roster journal exceeds one MiB")
++	}
++	decoder := json.NewDecoder(bytes.NewReader(blob))
++	found := false
++	for {
++		var row struct {
++			CaseID string `json:"case_id"`
++		}
++		if err := decoder.Decode(&row); err != nil {
++			if err == io.EOF {
++				return found, nil
++			}
++			return false, fmt.Errorf("private roster journal is malformed: %w", err)
++		}
++		found = found || row.CaseID == caseID
++	}
++}
++
++func (s *Session) visualRosterChannelResponse(ctx context.Context, responseContext uint32) (handled bool, resultErr error) {
++	visualRosterChannelMu.Lock()
++	defer visualRosterChannelMu.Unlock()
++	blob, err := os.ReadFile(visualRosterChannelRequestPath)
++	if os.IsNotExist(err) {
++		return false, nil
++	}
++	if err != nil {
++		return true, err
++	}
++	record := map[string]any{
++		"status": "rejected", "request_sha256": visualRosterChannelSHA(blob),
++		"session_id": s.id, "response_context": responseContext,
++		"item_database_commit": false, "whole_response_write_completed": false,
++		"source_digest": visualProbeSourceDigest, "started_unix_milli": time.Now().UnixMilli(),
++	}
++	if path, err := os.Executable(); err == nil {
++		if binary, err := os.ReadFile(path); err == nil {
++			record["binary_sha256"] = visualRosterChannelSHA(binary)
++		}
++	}
++	defer func() {
++		record["finished_unix_milli"] = time.Now().UnixMilli()
++		if resultErr != nil {
++			record["error"] = resultErr.Error()
++		}
++		if err := visualRosterChannelJournal(record); err != nil && resultErr == nil {
++			resultErr = fmt.Errorf("terminal journal failed; preserve original traffic before any retry: %w", err)
++		}
++	}()
++	if len(blob) > 4096 {
++		return true, fmt.Errorf("roster request exceeds 4096 bytes")
++	}
++	var request visualRosterChannelRequest
++	if err := visualProbeDecode(blob, &request); err != nil {
++		return true, err
++	}
++	record["request"], record["case_id"] = request, request.CaseID
++	if err := request.validate(time.Now()); err != nil {
++		return true, err
++	}
++	if visualRosterChannelSeen[request.CaseID] {
++		return true, fmt.Errorf("case already consumed; no automatic response replay")
++	}
++	journal, journalErr := os.ReadFile(visualRosterChannelJournalPath)
++	if journalErr != nil && !os.IsNotExist(journalErr) {
++		return true, journalErr
++	}
++	prior, err := visualRosterChannelJournalContains(journal, request.CaseID)
++	if err != nil || prior {
++		return true, fmt.Errorf("case journal prevents response replay; preserve prior evidence: prior=%t error=%v", prior, err)
++	}
++	visualRosterChannelSeen[request.CaseID] = true
++	remoteHost, _, remoteErr := net.SplitHostPort(s.remote)
++	localHost, localPort, localErr := net.SplitHostPort(s.local)
++	if s.role != "main" || s.closed.Load() || s.server == nil || s.server.Store == nil ||
++		s.registryAccountID() != "local-account" || remoteErr != nil || localErr != nil ||
++		remoteHost != "172.30.233.20" || localHost != "172.30.233.10" || localPort != "10000" {
++		return true, fmt.Errorf("exact fresh owned main roster connection required")
++	}
++	account, characters, err := s.rosterDatabaseState(ctx)
++	if err != nil {
++		return true, err
++	}
++	items, err := s.server.Store.ListItems(ctx)
++	if err != nil {
++		return true, err
++	}
++	payload, detail, err := visualRosterChannelPayload(account, characters, items, request.Phase)
++	if err != nil {
++		return true, err
++	}
++	for key, value := range detail {
++		record[key] = value
++	}
++	message := outboundEncryptedMessage(MsgGeneratedResponse, responseContext, payload)
++	record["status"] = "planned"
++	if err := visualRosterChannelJournal(record); err != nil {
++		record["status"] = "pre_publication_journal_error_no_response_sent"
++		return true, fmt.Errorf("pre-publication journal failed: %w", err)
++	}
++	record["status"] = "publication_error_state_may_be_uncertain"
++	if err := s.enqueueBatchAndWait(ctx, []outboundMessage{message}); err != nil {
++		return true, fmt.Errorf("ordinary roster response write failed or is uncertain; no retry: %w", err)
++	}
++	record["status"], record["whole_response_write_completed"] = "written", true
++	return true, nil
++}
+--- BASE/v2/internal/bap/visual_semantics_roster_channel_fixture_test.go
++++ PRIVATE/v2/internal/bap/visual_semantics_roster_channel_fixture_test.go
+@@ -0,0 +1,193 @@
++package bap
++
++import (
++	"bytes"
++	"encoding/hex"
++	"encoding/json"
++	"os"
++	"reflect"
++	"testing"
++	"time"
++
++	"github.com/kallsyms/ad-astra/v2/internal/db"
++)
++
++func visualRosterChannelFixture(t *testing.T) (db.Account, db.Character, []db.Item) {
++	t.Helper()
++	blob, err := os.ReadFile("testdata/visual_roster_channel_data.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	var fixture struct {
++		Character db.Character `json:"character"`
++		Items     []db.Item    `json:"items"`
++	}
++	if err := json.Unmarshal(blob, &fixture); err != nil {
++		t.Fatal(err)
++	}
++	return db.Account{ID: "local-account", ParentKeyHex: "4000000007bad13f",
++		SelectedCharacterID: "titan-light8"}, fixture.Character, fixture.Items
++}
++
++func visualRosterChannelOracle(t *testing.T, name string) []byte {
++	t.Helper()
++	file := "testdata/visual_roster_channel_oracle.json"
++	if name == "ordinary" {
++		file = "testdata/visual_roster_channel_original.json"
++	}
++	blob, err := os.ReadFile(file)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var fixture map[string]json.RawMessage
++	if err := json.Unmarshal(blob, &fixture); err != nil {
++		t.Fatal(err)
++	}
++	var encoded string
++	if name == "ordinary" {
++		err = json.Unmarshal(fixture["body_hex"], &encoded)
++	} else {
++		var entry struct {
++			BodyHex string `json:"body_hex"`
++		}
++		err = json.Unmarshal(fixture[name], &entry)
++		encoded = entry.BodyHex
++	}
++	if err != nil {
++		t.Fatal(err)
++	}
++	body, err := hex.DecodeString(encoded)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return body
++}
++
++func TestVisualRosterChannelOriginalAndIndependentPermutation(t *testing.T) {
++	account, character, items := visualRosterChannelFixture(t)
++	before, err := json.Marshal(items)
++	if err != nil {
++		t.Fatal(err)
++	}
++	ordinary, err := buildRosterCard(character, visualRosterChannelCharacterKey, items...)
++	if err != nil || !bytes.Equal(ordinary, visualRosterChannelOracle(t, "ordinary")) {
++		t.Fatalf("ordinary typed card differs from accepted original: %v", err)
++	}
++	var cards [][]byte
++	for _, phase := range []string{"A", "B", "A2"} {
++		payload, detail, err := visualRosterChannelPayload(account, []db.Character{character}, items, phase)
++		if err != nil {
++			t.Fatalf("phase %s: %v", phase, err)
++		}
++		list, err := ParseCharacterRoster(payload)
++		if err != nil || len(list.Parents) != 1 || len(list.Parents[0].Children) != 2 {
++			t.Fatalf("phase %s native envelope: %v", phase, err)
++		}
++		body := list.Parents[0].Children[1].Body
++		oracleName := "prepared_A"
++		if phase == "B" {
++			oracleName = "permuted_B"
++		}
++		if !bytes.Equal(body, visualRosterChannelOracle(t, oracleName)) {
++			t.Fatalf("phase %s differs from prospective independent native oracle", phase)
++		}
++		if detail["item_database_commit"] != false || !reflect.DeepEqual(detail["channel_changed_bits"], []int{1677, 1703}) {
++			t.Fatalf("phase %s receipt: %+v", phase, detail)
++		}
++		cards = append(cards, body)
++	}
++	if !bytes.Equal(cards[0], cards[2]) || bytes.Equal(cards[0], cards[1]) {
++		t.Fatal("A/B/A2 full-card contrast/restoration missing")
++	}
++	after, err := json.Marshal(items)
++	if err != nil || !bytes.Equal(before, after) {
++		t.Fatal("typed native preparation mutated source items")
++	}
++}
++
++func TestVisualRosterChannelRejectsChangedOwnerCharacterItemAndShader(t *testing.T) {
++	for _, label := range []string{"account", "character", "owner", "item", "shader", "phase"} {
++		t.Run(label, func(t *testing.T) {
++			account, character, items := visualRosterChannelFixture(t)
++			phase := "B"
++			switch label {
++			case "account":
++				account.ParentKeyHex = "4000000007bad140"
++			case "character":
++				character.AppearanceJSON = "{}"
++			case "owner", "item":
++				for i := range items {
++					if items[i].RuntimeKeyHex == "60000019d457a789" {
++						if label == "owner" {
++							items[i].OwnerAccountID = "another-account"
++						} else {
++							items[i].Locked = !items[i].Locked
++						}
++					}
++				}
++			case "shader":
++				for i := range items {
++					if items[i].CharacterID == character.ID && items[i].Bucket == "shader" && items[i].Container == "equipped" {
++						items[i].RawBAPKind = 0x8d71
++					}
++				}
++			case "phase":
++				phase = "arbitrary"
++			}
++			if _, _, err := visualRosterChannelPayload(account, []db.Character{character}, items, phase); err == nil {
++				t.Fatal("changed exact source context accepted")
++			}
++		})
++	}
++}
++
++func TestVisualRosterChannelRejectsDuplicateOrChangedPaletteInput(t *testing.T) {
++	_, character, _ := visualRosterChannelFixture(t)
++	for _, dyes := range [][]db.ItemDye{
++		{{Channel: 0, Color: 567}, {Channel: 0, Color: 568}, {Channel: 2, Color: 569}},
++		{{Channel: 0, Color: 567}, {Channel: 1, Color: 9999}, {Channel: 2, Color: 569}},
++		{{Channel: 0, Color: 567}, {Channel: 1, Color: 568}},
++	} {
++		var slots [20]equipmentRecord
++		slots[3] = equipmentRecord{key: visualRosterChannelItemKey, kind: 32979,
++			pattern: -1, arrangement: 197, dyes: dyes}
++		if err := (&visualRosterChannelControl{Phase: "B"}).apply(character, &slots); err == nil {
++			t.Fatal("unexpected resolved palette state accepted")
++		}
++	}
++}
++
++func TestVisualRosterChannelRequestBounds(t *testing.T) {
++	now := time.UnixMilli(1000000)
++	good := visualRosterChannelRequest{CaseID: "eq-native-dye-channel-001-b", Phase: "B", DeadlineUnixMilli: 1010000}
++	if err := good.validate(now); err != nil {
++		t.Fatal(err)
++	}
++	for _, bad := range []visualRosterChannelRequest{
++		{CaseID: good.CaseID, Phase: "arbitrary", DeadlineUnixMilli: good.DeadlineUnixMilli},
++		{CaseID: "different", Phase: good.Phase, DeadlineUnixMilli: good.DeadlineUnixMilli},
++		{CaseID: good.CaseID, Phase: good.Phase, DeadlineUnixMilli: now.UnixMilli()},
++		{CaseID: good.CaseID, Phase: good.Phase, DeadlineUnixMilli: now.Add(16 * time.Minute).UnixMilli()},
++	} {
++		if err := bad.validate(now); err == nil {
++			t.Fatal("unreviewed request accepted")
++		}
++	}
++}
++
++func TestVisualRosterChannelPersistentJournalRefusesReplayAndTruncation(t *testing.T) {
++	const caseID = "eq-native-dye-channel-001-b"
++	journal := []byte("{\"case_id\":\"eq-native-dye-channel-001-a\",\"status\":\"written\"}\n" +
++		"{\"case_id\":\"eq-native-dye-channel-001-b\",\"status\":\"planned\"}\n")
++	prior, err := visualRosterChannelJournalContains(journal, caseID)
++	if err != nil || !prior {
++		t.Fatalf("planned response must prevent replay across a restart: prior=%t err=%v", prior, err)
++	}
++	prior, err = visualRosterChannelJournalContains(journal, "eq-native-dye-channel-001-a2")
++	if err != nil || prior {
++		t.Fatalf("distinct next phase should remain available: prior=%t err=%v", prior, err)
++	}
++	if _, err := visualRosterChannelJournalContains(journal[:len(journal)-3], caseID); err == nil {
++		t.Fatal("truncated journal accepted")
++	}
++}

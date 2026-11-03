@@ -1,0 +1,146 @@
+{
+  "status": "all_owned_natives_and_containers_closed",
+  "containers": [
+    {
+      "name": "/d1-equipment-source1-id014-A-client",
+      "id": "ed53dcb08448b7769263a8c6102f69e8c756f1be5e909dbf338fd28aba649813",
+      "image": "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+      "state": {
+        "Status": "exited",
+        "Pid": 0,
+        "ExitCode": 137,
+        "OOMKilled": false,
+        "FinishedAt": "2026-11-01T23:19:32.079185035Z"
+      },
+      "phase_environment": []
+    },
+    {
+      "name": "/d1-equipment-source1-id014-A-server",
+      "id": "b8f5c8ce6b7eb16a0db2e524dcc93b5746da774075de30d1b86a3e0e6a7f16d5",
+      "image": "sha256:31551adaf068c1fc45797ad85a9f79e3343d13aea7401546c7d5458ba7008be7",
+      "state": {
+        "Status": "exited",
+        "Pid": 0,
+        "ExitCode": 0,
+        "OOMKilled": false,
+        "FinishedAt": "2026-11-01T23:19:22.077331777Z"
+      },
+      "phase_environment": [
+        "D1_SOURCE1_ID_PHASE014=A",
+        "D1_SOURCE1_ID_TIME014=1793567000"
+      ]
+    },
+    {
+      "name": "/d1-equipment-source1-id014-B-client",
+      "id": "2df55a73f7adaea80abaf56e7433f185a5e7d436e7faed7564fff575c344d3df",
+      "image": "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+      "state": {
+        "Status": "exited",
+        "Pid": 0,
+        "ExitCode": 137,
+        "OOMKilled": false,
+        "FinishedAt": "2026-11-01T23:30:50.362597111Z"
+      },
+      "phase_environment": []
+    },
+    {
+      "name": "/d1-equipment-source1-id014-B-server",
+      "id": "9a1cbfd6ba8a089281195dd29c392e953327a8b69d0d80640d4f5ff17967e061",
+      "image": "sha256:31551adaf068c1fc45797ad85a9f79e3343d13aea7401546c7d5458ba7008be7",
+      "state": {
+        "Status": "exited",
+        "Pid": 0,
+        "ExitCode": 0,
+        "OOMKilled": false,
+        "FinishedAt": "2026-11-01T23:30:40.362073365Z"
+      },
+      "phase_environment": [
+        "D1_SOURCE1_ID_TIME014=1793567000",
+        "D1_SOURCE1_ID_PHASE014=B"
+      ]
+    },
+    {
+      "name": "/d1-equipment-source1-id014-A2-client",
+      "id": "b61bc878fd29970d7e40b5a1457dae45195f15978e1456364de63d57ca6a96f6",
+      "image": "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+      "state": {
+        "Status": "exited",
+        "Pid": 0,
+        "ExitCode": 137,
+        "OOMKilled": false,
+        "FinishedAt": "2026-11-01T23:43:01.160894508Z"
+      },
+      "phase_environment": []
+    },
+    {
+      "name": "/d1-equipment-source1-id014-A2-server",
+      "id": "e14bdda0b7b8c05a4d746c9a30d318ce5dd10e0486436775dccfeb394ccd41d7",
+      "image": "sha256:31551adaf068c1fc45797ad85a9f79e3343d13aea7401546c7d5458ba7008be7",
+      "state": {
+        "Status": "exited",
+        "Pid": 0,
+        "ExitCode": 0,
+        "OOMKilled": false,
+        "FinishedAt": "2026-11-01T23:42:51.159825311Z"
+      },
+      "phase_environment": [
+        "D1_SOURCE1_ID_PHASE014=A2",
+        "D1_SOURCE1_ID_TIME014=1793567000"
+      ]
+    }
+  ],
+  "natives": [
+    {
+      "phase": "A",
+      "standard_stop": "/home/nickgregory/d1-visual-semantics-20261026/equipment/source1-id014/A/evidence/closure-native014.json",
+      "stop_sha256": "338914baea704c4e2813d676db6160abc174b63c2a38fcdc961dfc18bbcb5a34",
+      "route_journal": "/home/nickgregory/d1-visual-semantics-20261026/equipment/source1-id014/A/evidence/xander-hop010.json",
+      "route_sha256": "db4a7c6c2f6d4c91a76517a8d6f2ae9cba99c1f09730dd37de6489f74e3e7a51",
+      "native_lifetime": {
+        "process": [
+          846,
+          175048723
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "owner": 1039892489
+      },
+      "all1024_stored_values_equal_baseline": true
+    },
+    {
+      "phase": "B",
+      "standard_stop": "/home/nickgregory/d1-visual-semantics-20261026/equipment/source1-id014/B/evidence/closure-native013.json",
+      "stop_sha256": "338914baea704c4e2813d676db6160abc174b63c2a38fcdc961dfc18bbcb5a34",
+      "route_journal": "/home/nickgregory/d1-visual-semantics-20261026/equipment/source1-id014/B/evidence/xander-hop009.json",
+      "route_sha256": "595be171a5150d49a30de0e217584c2e5b481498eb47d0753d86e1332fbe4fc0",
+      "native_lifetime": {
+        "process": [
+          827,
+          175106732
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "owner": 1895530505
+      },
+      "all1024_stored_values_equal_baseline": true
+    },
+    {
+      "phase": "A2",
+      "standard_stop": "/home/nickgregory/d1-visual-semantics-20261026/equipment/source1-id014/A2/evidence/closure-native013.json",
+      "stop_sha256": "338914baea704c4e2813d676db6160abc174b63c2a38fcdc961dfc18bbcb5a34",
+      "route_journal": "/home/nickgregory/d1-visual-semantics-20261026/equipment/source1-id014/A2/evidence/xander-hop009.json",
+      "route_sha256": "87a7487e268e7c9dd7882a09e5035566fba6cd65bf728d12c84c14245e33f1b3",
+      "native_lifetime": {
+        "process": [
+          825,
+          175176946
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "owner": 251363328
+      },
+      "all1024_stored_values_equal_baseline": true
+    }
+  ],
+  "namespace254_endpoints": 0,
+  "global_Left_Return_and_pad_released": true,
+  "no_assist_recorder_extra_controller_started": true,
+  "private_projection_inactive": true
+}

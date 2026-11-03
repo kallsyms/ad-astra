@@ -1,0 +1,49 @@
+{
+  "experiment_id": "eq-selected-reference-kind-001",
+  "canonical": "equipment::sym_cc658870137f6645614229d3",
+  "source_ids": [
+    "sym_cc658870137f6645614229d3"
+  ],
+  "field": "bap.SelectedReferenceEntry.Kind",
+  "goal": "Qualify the distinct selected-reference kind consumer with the same readable carried-item tooltip, without repeating the accepted item child RawKind control.",
+  "control": {
+    "A": 36366,
+    "B": 36375,
+    "A2": 36366,
+    "slot": 93,
+    "key": "60000019d4579372",
+    "held_child_RawKind": 36366,
+    "held_metadata": {
+      "quantity": 1,
+      "ItemOrder": 57,
+      "flags": 0,
+      "header_NextItemOrder": 62
+    },
+    "held_talents": "Existing Khvostov level1/required1/quality0/grid279/progression-1/XP0/node0 only; all held.",
+    "preparation": "Fresh schema/row-equal disposable backup of stopped source f1fb18fd\u20260bad. No grant, DB kind, item, talent, history or XP mutation."
+  },
+  "typed_source": {
+    "producer": "storedReferenceEntries copies DB reference.RawBAPKind into SelectedReferenceEntry.Kind. CharacterInvestmentState.Marshal normally publishes it alongside the independent item child.",
+    "builder": "BuildSelectedReferenceEntriesBody with exactly one entry: Slot93 and Kind pointer only; Key/Meta all nil. It deliberately omits NextItemOrder/header, all other entries and selected top-level fields.",
+    "native_path": "80801714 plain /3/1/93/0/0, optional u16, fixed320-entry array8080547d.",
+    "envelope": "Existing ownedResourceMessages and acknowledged enqueueBatchAndWait; Investment parent/account key, selected child token0xeb4b8439 and exact character key.",
+    "source_hashes": {
+      "v2/internal/bap/selected_reference.go": "0dcf94709064c813685d77bfee9b47a0395dd5654ce94fbb820aa89b4f31c501",
+      "v2/internal/bap/selected_reference_decode.go": "f96e988dbd2468879244c1239cac66a34632b94b2b8956f60684d312926a34a4",
+      "v2/internal/bap/resource_state.go": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319",
+      "v2/internal/bap/resource.go": "a70021ff7fed26b1bfe301f6673df36eed3da0aa0b21fac1c5fc0374a3c53b0d",
+      "v2/internal/investment/reference_layout.go": "727d34ffaffa2842d7f6627d5a54b22f0340b5692d1e85105d1591543ae51485"
+    }
+  },
+  "inconsistent_copy": "B changes reference Kind to8e17 while item child RawKind stays8e0e. Both exact installed starter AutoRifle values share class/type/subtype/tier/grid. This is explicitly inconsistent diagnostic data, not a malformedness, interchangeability or retail-validity claim.",
+  "oracle": "Require actual settled named Khvostov A. Use matched ordinary tooltip hover-close/reopen and bounded settling in each phase. Observe actual text/icon/stat/cue differences only; do not assume reference Kind drives header naming from the prior held-name result. Restore A2.",
+  "positive_lead": "Root208 changed only child RawKind and kept the header name/flavor unchanged while tooltip statistics changed. This is a useful route distinction, not proof of the reference reader.",
+  "inconclusive_rule": "If unchanged or overwritten after the matched refresh, stop scoped inconclusive. No further kind values, companion sweeps, equip/use or content exploration.",
+  "offline_checks": [
+    "Decode an exact independent complete selected body and target slot/header.",
+    "Build three sparse outputs; independent pristine full native decode must show only the selected Kind present/changed, all key/meta/header and other fields absent, exactA2 restore.",
+    "Guard loaded item/body/talents and full projected reference SHA, owner/session/deadline and exact93/8e0e/8e17 allowlist. Unknown actions refused before queueing; any uncertain wholewrite blocks automatic retry."
+  ],
+  "build": "Fresh manifest-only c3fa copy and unchanged reviewed probe core; narrow typed selected-reference adapter only. Reserved2CPU sequential focused checks/native proof/single build.",
+  "runtime": "Authorized after readiness; currently all equipment runtime stopped and no global activation. a7950xGPU explicitly released after presentation017r3."
+}

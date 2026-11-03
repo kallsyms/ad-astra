@@ -1,0 +1,105 @@
+{
+  "id": "actor-cursor-progress-correction078",
+  "scope": "Source/read-only assumption correction before any probe request; same native lifecycle.",
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "spans": [
+    {
+      "role": "progress output address and authority entries",
+      "start_va": "00257130",
+      "end_va_exclusive": "00257140",
+      "bytes": 16,
+      "sha256": "d9259e97402711cd1ca279d16d7e93ac3f7f0f92d25b5529a72f7dea9f67ac1c",
+      "hex": "33bf00b8887f0006339a01147bbd0020"
+    },
+    {
+      "role": "advance receives progress pointer",
+      "start_va": "0025724c",
+      "end_va_exclusive": "00257258",
+      "bytes": 12,
+      "sha256": "2ee97502f8908ce40b59121181758e41a7838b29c1dc03814c4d5595c7e637cb",
+      "hex": "63c300006384000048030df5"
+    },
+    {
+      "role": "advance retains pointer",
+      "start_va": "00288058",
+      "end_va_exclusive": "00288060",
+      "bytes": 8,
+      "sha256": "1c0ca55fa2d96af2411120f88e30d56cda5fe71f6b956dd45d7905adc6ecb664",
+      "hex": "607e0000609f0000"
+    },
+    {
+      "role": "end position/count written through pointer",
+      "start_va": "002880e4",
+      "end_va_exclusive": "00288124",
+      "bytes": 64,
+      "sha256": "5c300a5e4b2daf824a0132ad7a890ff28b85d01c3ed0c9df76d69b05dd697419",
+      "hex": "83be00082c1d000041800028807e00107c1d18004080001c7fa407b463c30000638500004bfff8dd88de085083be00082c0600004182000883be001093bf0000"
+    }
+  ],
+  "conclusion": "Native00257138 passes controller+114 as the output progress pointer to advance00288048.00288120 writes the resulting iterator position or active count through it. Thus after the sole immediate Toggle completes, +114 is1 even though incoming/written StartingCursor is0. It is not an immutable loaded-start cache.",
+  "actual_refusals": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/actual083/prepare-refusal070.json",
+      "bytes": 2864,
+      "sha256": "7606035bc757d3a7b46772cc5276a9d51793a876ff0532d4d5dd035a0abfd4ee"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/actual083/authority-diagnostic075.json",
+      "bytes": 3098,
+      "sha256": "3fb8131cb0c9b7014ac4908099ebce9ff11e19d450ae275a830b7726a9a323f0"
+    }
+  ],
+  "correction": "Rename loaded_start to acknowledged_cursor and require1 at all sole-command completed endpoints, including initial/captured/restored. Actual written StartingCursor remains independently fully decoded0/1; consumed revision, owner, generation, allocation, source, iterator and Toggle-input guards are retained.",
+  "preimages": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/read_cursor001.py.before-progress078.txt",
+      "bytes": 16454,
+      "sha256": "c6a3e242af4d9aae4f97487e883adce925195eed683e02a54ece66ccfebff123"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/call_cursor001.py.before-progress078.txt",
+      "bytes": 16788,
+      "sha256": "110afec607489fc12a1f02ac54966548eee5c1f53ba2857b9d8ace2dc2ff350a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/test_cursor001.py.before-progress078.txt",
+      "bytes": 4107,
+      "sha256": "96d73f7bd8909f0ebec5e3f0e3c18bfd3347d4bd1b0cec399eea83d9041fd0fb"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/test_call_cursor001.py.before-progress078.txt",
+      "bytes": 10278,
+      "sha256": "e687aee022ddfc3e02906f0b01da6ac5b3601e5f7e357e4ef3c0afa2fd87d78e"
+    }
+  ],
+  "executed_current": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/read_cursor001.py",
+      "bytes": 16660,
+      "sha256": "39c827cb44008e136adb3b9db14cb77fbe8147bb38c58a7302463d81efbaa1cb"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/call_cursor001.py",
+      "bytes": 16779,
+      "sha256": "26688c5b06bb97d74ad2a63e28c4db3c0bd8be6b65a983a4c299f99654914e68"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/test_cursor001.py",
+      "bytes": 4120,
+      "sha256": "746938710ebffdf25f1047c3ea451816e1da4aa44b9db5cec0ae192699593606"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/test_call_cursor001.py",
+      "bytes": 10261,
+      "sha256": "ba017470f7a1925c85568f566622fef9721cbd511de2a386539a66d420f8fee1"
+    }
+  ],
+  "controls": {
+    "local_reader": 7,
+    "local_whole_cli": 8,
+    "actual_image_reader078": 7,
+    "actual_image_whole_cli081": 8,
+    "retained_failure079": "Missing CURSOR_NATIVE_ELF environment, six FileNotFoundError controls; corrected invocation repeats unchanged helper with existing pinned offline fixture."
+  },
+  "no_server_or_production_change": true
+}

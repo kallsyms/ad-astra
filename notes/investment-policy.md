@@ -14,6 +14,77 @@ position. The existing authored class-specific item identities and no-weapon
 before-intro policy are unchanged. Equipment, bucket, ownership and migration
 rules remain separate from this selection.
 
+`TalentState.Nodes` stores native step state, rather than a durable history of
+every purchased alternative. Two hardware Striker `0x0322` switches in
+`captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl` replace
+node 25 with 27 and node 8 with 22: each clears the previous byte from 1 to 0
+and sets the requested byte from 0 to 1. The original requests, matching success
+replies and complete native node vectors are independently checked against
+the installed same-set definitions. These are different sets from the grenade
+alternatives 1/15/16; no particular perk or grenade effect follows. Sequential
+upgrade progress and randomized properties retain their separate interpretation.
+
+Ordinary subclass `0x0322` switching now supports the source-qualified free,
+deterministic, single-step same-set domain in the six pinned legacy grids.
+Its own-set metadata is separate from activation prerequisites. The transaction
+requires one active qualified alternative, checks owned item XP and prerequisites,
+clears the old node and selects the target. Only concrete nonnegative-pattern
+abilities replace selected triples; modifier records with pattern -1 do not.
+The ordinary handler publishes the current item and World build, including normal
+perk changes, and request replay preserves the current selection. Captured retail
+vectors and offline handler/publication checks pass. See the
+[implementation checks](../progress_logs/2026-10-26-visual-semantics/presentation/ability-patterns-switch-checks004.json).
+
+An ordinary Striker editor `Swap` now sends actual `0x0322` requests for Pulse
+and Flashbang. The complete item changes the selected ability triple and two
+node bytes; the normal World build changes grenade pattern 32/23 and its
+declared passive-208 companion. The initial forward run later stopped responding;
+its cause remains unresolved. A fresh continuation from that exact reached Pulse
+state performs the real reverse, restores the whole original item and build,
+and retains responsive cursor/menu input and heartbeats. This is two ordinary
+directions across a continuation, without a same-life A/B/A or a new grenade
+throw. Static catalogue rows remain held. See the
+[combined result](../progress_logs/2026-10-26-visual-semantics/presentation/ability-patterns-switch-runtime002-result.json).
+
+The `0x0321` subclass purchase path still retains sibling node bytes when
+activating an alternative and needs its separate operation-contract review.
+The earlier isolated Pulse editor control verifies only a ring/Swap-prompt
+effect in its disclosed both-nonzero prepared state, without proving normal
+acquisition or legality. The original
+[independent source review](../progress_logs/2026-10-26-visual-semantics/equipment/talent-nodes-source-root-review002.json)
+and [policy findings](../progress_logs/2026-10-26-visual-semantics/equipment/re-talent-nodes-001/same-set-policy-review002.json)
+remain historical evidence; the supported switch does not broaden purchase policy.
+
+Native weapon stat index 11 carries raw Attack points before the client's
+rating conversion. A scoped World Primary value control holds the complete
+Marshal item/talents and level-8 Shank context: raw 5/100/5 produces ordinary
+white hit damage 21/66/21, with independently observed Body reductions and
+exact World-body restoration. The corresponding item/provider ratings are
+1/20/1. The saved `Item.PowerLevel` stays 2, so this does not resolve its
+origin-dependent units or identify it with creation level, tooltip Attack or
+aggregate Light. `BaseWeaponStats` inserts its caller's Attack argument
+unchanged; it performs no creation-level conversion. See the scoped result in
+`progress_logs/2026-10-26-visual-semantics/equipment/eq-world-attack-native-001-result.json`.
+No universal damage formula or other native stat meaning follows.
+
+The outer Results `missionRewardItem.Quantity` controls the native reward-tile
+count independently of the owned inventory stack. A scoped Weapon Parts
+control shows 2/3/2 while the complete embedded item State, Kind and selected
+stack count 3 remain fixed. Original native F15 records change only that
+reward-row member plus the independent clock sample; the restored reward row
+equals A. This is a disclosed HUD fixture, without an earned reward or item
+delivery claim. See
+`progress_logs/2026-10-26-visual-semantics/equipment/results-quantity-root-independent-review001.json`.
+
+The quest item’s transmitted root 5 array copies installed value selectors,
+but its separate visible consumer remains unresolved. The native journal path
+matches selectors from the installed definition against positional received
+root 6 counters. The inspected computed-value alternative is talent-grid
+expression policy, using nested talent state and a separate temporary scalar
+context; it does not establish a root 5 read. Keep root 6 display evidence
+separate from this constructor/codec association. The exact source boundary is
+`progress_logs/2026-10-26-visual-semantics/equipment/re-quest-objectives-001/selector-computed-route-boundary-004.json`.
+
 Native character history has 2048 entries with two value bits each; presence is
 separate. The legacy `unlock_flags` profile stores the historical three-bit
 probe values, whose low bit belongs to the following entry's presence. Projection
@@ -31,6 +102,25 @@ entry when full, it chooses the smallest order within that bucket's bounds.
 The inspected path has no counter wrap/renormalization; such a policy remains
 unrecovered. Per-entry order can also be swapped (00c3fff4–00c40000), so it is
 not an immutable acquisition timestamp.
+
+An isolated native drawer control confirms a visible per-entry order effect:
+swapping only the existing carried Khvostov and Trax ItemOrder values 57/40
+exchanges their two Primary drawer cells, and restoring the values restores
+both readable tooltips and cells. Original full selected bodies differ only
+at those two order leaves and restore exactly. The independent NextItemOrder
+header remains 59 throughout. This establishes the scoped mutable-order
+consumer, without recovering a global sorting formula, rarity/type precedence
+or the header's separate visible allocation effect. The independently reviewed
+receipt is
+`progress_logs/2026-10-26-visual-semantics/equipment/item-order-root-independent-review002.json`.
+
+The original native Vault Take publications also show the allocator association:
+prior header 57 becomes the returned Khvostov's ItemOrder 57 and next header 58;
+the following Lightmail Take assigns order 58 and publishes next header 59.
+The source transaction allocates those orders during reference rebuild. This is
+a numerical source/wire association with accepted visible item membership,
+without an independently controlled header effect. See
+`progress_logs/2026-10-26-visual-semantics/equipment/re-reference-order-001/next-item-order-source-association-001.json`.
 
 Go fields are `NextItemOrder` and `ItemOrder`; external/persisted JSON keys
 remain `selected_count` and `meta1` for compatibility. The shared counter is

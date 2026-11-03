@@ -1,0 +1,393 @@
+{
+  "id": "P31-director-carrier-source245",
+  "created_unix": 1793541679.809998,
+  "status": "source-only four-row proposal; no owner edit",
+  "owner_rows": {
+    "68": {
+      "classification": "supporting-server-policy",
+      "role": "typed search-policy container, forwarded to native selected-domain configuration; only independently qualified operand semantics retained",
+      "scope": [
+        "DirectorSelectionState.Marshal writes Policy as Selection field1. Native013067dd field1 points to01306628 with native extent50, separately from CandidateRules field2.",
+        "Received Selection is copied418B to requestOwner+34. Native00490280..2d8 reads individual operands from this policy subobject into active per-domain configuration. The exact field3 duration read/seconds arithmetic is already qualified by root-search-timeout-seconds001; this parent bundles that configuration and does not promote the remaining unknown policy operands."
+      ],
+      "name": "DirectorSelectionState.Policy",
+      "source_id": "sym_6606f74331bf15d0b8cdc452",
+      "dynamic_result_held": "not_run"
+    },
+    "69": {
+      "classification": "supporting-server-policy",
+      "role": "typed container for one default candidate-rule row and bounded ordered override rows",
+      "scope": [
+        "DirectorSelectionState.Marshal writes Candidates as Selection field2. Native013067dd field2 points to013067a4, native extent3c0. It has the distinct Default field1 and repeated Overrides field2 qualified by243.",
+        "The eligible native branch selects one complete rule from this container: default fallback or first matching override. Current producer emits one default plus four overrides. Candidates here denotes candidate-rule configuration; it is not the peer-record list carried in Reservation field3."
+      ],
+      "name": "DirectorSelectionState.Candidates",
+      "source_id": "sym_ecb5b11ca95d5f02ea83f19e",
+      "dynamic_result_held": "not_run"
+    },
+    "89": {
+      "classification": "supporting-wire-ownership",
+      "role": "separate 60-byte serialized peer connection record retained through native reservation candidate and search-record copy",
+      "scope": [
+        "DirectorPeer.Marshal wraps Record.Marshal in peer field1 / nested bytes field1. worldwire.PeerRecord.Marshal produces exactly60 bytes:8-byte SecurityID,36-byte Address,16-byte SecurityKey. This keeps the byte record distinct from candidate Name and the two opaque floating operands.",
+        "Native peer descriptor01306590 field1 points to013069ff, whose field1 is kind4 bytes with native extent54 (full wrapper58). Native004911a8..b8 copies exactly60 bytes from requestOwner+34 to getterOutput+24; no semantics for the rest of that native buffer are inferred.",
+        "The concrete00946298 consumer invokes Director interface+2c. On its insertion branch009464ac..bc it supplies the returned row record separately from Name/scores to008af388\u2192008af0f8. Native008af1d0..20c copies exactly60 input bytes in30 two-byte iterations into searchRecord+20.",
+        "Current ordinary BuildPeerDirectorStatus requires a60-byte live host record and nonempty label, parses it through ParsePeerRecord, then reserializes the same typed fields. The admitted/discovery policy that chooses the host remains independently reviewed, not implied by this Record field."
+      ],
+      "name": "DirectorPeer.Record",
+      "source_id": "sym_add8f922ac7b4820bb4f181c",
+      "dynamic_result_held": "not_run"
+    },
+    "93": {
+      "classification": "supporting-container",
+      "role": "ordered reservation candidate vector decoded/copied to native getter rows; bounded native capacity50, not gameplay party capacity",
+      "scope": [
+        "DirectorReservation.Marshal emits each Peers element as repeated field1; buildDirectorReservationStatus wraps this in S2b field3. Native01306900 field3 points to013065ef, whose field1 repeats01306590 with stride8c and capacity50.",
+        "004912dc\u2019s accepted-response path copies1b64 bytes from received+1c to requestOwner+24 and marks presence+20/state2. 0049114c requires that state/presence, reads count+24, and iterates that many decoded candidate rows at stride8c, producing getter rows at stride64. Descriptor extent4+50*8c+8=1b64 is distinct from any party-size policy.",
+        "Current shared-Tower producer emits one actual eligible host candidate, or an empty vector through BuildNoPeerDirectorStatus. No assertion that all50 native entries are produced, visualized or usable party slots."
+      ],
+      "name": "DirectorReservation.Peers",
+      "source_id": "sym_27c437a89a828602f3648ba2",
+      "dynamic_result_held": "not_run"
+    }
+  },
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "descriptors": {
+    "status": [
+      {
+        "address": "01306900",
+        "field": 1,
+        "flags": "10",
+        "alignment": 4,
+        "unknown_byte": "fc",
+        "native_size": 4,
+        "aux": 0,
+        "nested_descriptor": "00000000",
+        "raw_hex": "000000011004fc000000040000000000000000"
+      },
+      {
+        "address": "01306913",
+        "field": 2,
+        "flags": "10",
+        "alignment": 8,
+        "unknown_byte": "f8",
+        "native_size": 8,
+        "aux": 0,
+        "nested_descriptor": "00000000",
+        "raw_hex": "000000021008f8000000080000000000000000"
+      },
+      {
+        "address": "01306926",
+        "field": 3,
+        "flags": "16",
+        "alignment": 4,
+        "unknown_byte": "fc",
+        "native_size": 7012,
+        "aux": 0,
+        "nested_descriptor": "013065ef",
+        "raw_hex": "000000031604fc00001b6400000000013065ef"
+      },
+      {
+        "address": "01306939",
+        "field": 4,
+        "flags": "16",
+        "alignment": 4,
+        "unknown_byte": "fc",
+        "native_size": 1048,
+        "aux": 0,
+        "nested_descriptor": "013067dd",
+        "raw_hex": "000000041604fc0000041800000000013067dd"
+      },
+      {
+        "address": "0130694c",
+        "field": 5,
+        "flags": "16",
+        "alignment": 4,
+        "unknown_byte": "fc",
+        "native_size": 16,
+        "aux": 0,
+        "nested_descriptor": "01306110",
+        "raw_hex": "000000051604fc000000100000000001306110"
+      },
+      {
+        "address": "0130695f",
+        "field": 6,
+        "flags": "16",
+        "alignment": 8,
+        "unknown_byte": "f8",
+        "native_size": 104,
+        "aux": 0,
+        "nested_descriptor": "013068c7",
+        "raw_hex": "000000061608f80000006800000000013068c7"
+      }
+    ],
+    "reservation": [
+      {
+        "address": "013065ef",
+        "field": 1,
+        "flags": "26",
+        "alignment": 4,
+        "unknown_byte": "fc",
+        "native_size": 140,
+        "aux": 50,
+        "nested_descriptor": "01306590",
+        "raw_hex": "000000012604fc0000008c0000003201306590"
+      },
+      {
+        "address": "01306602",
+        "field": 2,
+        "flags": "10",
+        "alignment": 4,
+        "unknown_byte": "fc",
+        "native_size": 4,
+        "aux": 0,
+        "nested_descriptor": "00000000",
+        "raw_hex": "000000021004fc000000040000000000000000"
+      }
+    ],
+    "peer": [
+      {
+        "address": "01306590",
+        "field": 1,
+        "flags": "16",
+        "alignment": 4,
+        "unknown_byte": "fc",
+        "native_size": 88,
+        "aux": 0,
+        "nested_descriptor": "013069ff",
+        "raw_hex": "000000011604fc0000005800000000013069ff"
+      },
+      {
+        "address": "013065a3",
+        "field": 2,
+        "flags": "15",
+        "alignment": 1,
+        "unknown_byte": "ff",
+        "native_size": 32,
+        "aux": 0,
+        "nested_descriptor": "00000000",
+        "raw_hex": "000000021501ff000000200000000000000000"
+      },
+      {
+        "address": "013065b6",
+        "field": 3,
+        "flags": "12",
+        "alignment": 3,
+        "unknown_byte": "fd",
+        "native_size": 4,
+        "aux": 0,
+        "nested_descriptor": "00000000",
+        "raw_hex": "000000031203fd000000040000000000000000"
+      },
+      {
+        "address": "013065c9",
+        "field": 5,
+        "flags": "12",
+        "alignment": 4,
+        "unknown_byte": "fc",
+        "native_size": 4,
+        "aux": 0,
+        "nested_descriptor": "00000000",
+        "raw_hex": "000000051204fc000000040000000000000000"
+      }
+    ],
+    "record_bytes": [
+      {
+        "address": "013069ff",
+        "field": 1,
+        "flags": "14",
+        "alignment": 4,
+        "unknown_byte": "fc",
+        "native_size": 84,
+        "aux": 0,
+        "nested_descriptor": "00000000",
+        "raw_hex": "000000011404fc000000540000000000000000"
+      }
+    ],
+    "selection": [
+      {
+        "address": "013067dd",
+        "field": 1,
+        "flags": "16",
+        "alignment": 4,
+        "unknown_byte": "fc",
+        "native_size": 80,
+        "aux": 0,
+        "nested_descriptor": "01306628",
+        "raw_hex": "000000011604fc000000500000000001306628"
+      },
+      {
+        "address": "013067f0",
+        "field": 2,
+        "flags": "16",
+        "alignment": 4,
+        "unknown_byte": "fc",
+        "native_size": 960,
+        "aux": 0,
+        "nested_descriptor": "013067a4",
+        "raw_hex": "000000021604fc000003c000000000013067a4"
+      }
+    ]
+  },
+  "native_layout": {
+    "reservation": "requestOwner+24 count; repeated first row+28. First peer byte record+34; name presence+84/value+85; candidate stride8c.",
+    "getter": "getterOutput+0 count; first name+4, first record+24, score words+60/+64; output candidate stride64. These are aggregate-output-relative offsets.",
+    "consumer": "search input row name pointer and record pointer are independently established. Record starts namePointer+20. Search insertion preserves record bytes at searchRecord+20."
+  },
+  "native_spans": [
+    {
+      "start": "01306900",
+      "bytes": 133,
+      "label": "status descriptors and terminator",
+      "raw_hex": "000000011004fc000000040000000000000000000000021008f8000000080000000000000000000000031604fc00001b6400000000013065ef000000041604fc0000041800000000013067dd000000051604fc000000100000000001306110000000061608f80000006800000000013068c700000000000000000000000000000000000000",
+      "sha256": "40b25e9850a4733be2a4e9d2ff2ba701ddbf5e189eece4f7f43287b6fdc37a2c"
+    },
+    {
+      "start": "013065ef",
+      "bytes": 57,
+      "label": "reservation descriptors and terminator",
+      "raw_hex": "000000012604fc0000008c0000003201306590000000021004fc00000004000000000000000000000000000000000000000000000000000000",
+      "sha256": "14dc43a27b315667710f01e66af26eb41e01247d325eece5d5b6200c99b944f3"
+    },
+    {
+      "start": "01306590",
+      "bytes": 95,
+      "label": "peer descriptors and terminator",
+      "raw_hex": "000000011604fc0000005800000000013069ff000000021501ff000000200000000000000000000000031203fd000000040000000000000000000000051204fc00000004000000000000000000000000000000000000000000000000000000",
+      "sha256": "be0a3628efa12dba1c07a58bbfa0d1a3f0761c94fdb93fc64490609674bd1339"
+    },
+    {
+      "start": "013069ff",
+      "bytes": 38,
+      "label": "record bytes descriptor and terminator",
+      "raw_hex": "000000011404fc00000054000000000000000000000000000000000000000000000000000000",
+      "sha256": "b13414f2168a0b695084a011dd2cb6595bdc49752a2284631ad2fcb3b12ba325"
+    },
+    {
+      "start": "004913f4",
+      "bytes": 44,
+      "label": "accepted reservation copy and state",
+      "raw_hex": "38c00001309d001c307c002438a01b6498dc00204850cf793880000263c30000909c00004bc81381307c1b90",
+      "sha256": "102341bfb13f915da3a3e6b6894e912d140868c3637b8c941e00765c95400eab"
+    },
+    {
+      "start": "0049114c",
+      "bytes": 220,
+      "label": "bounded candidate getter",
+      "raw_hex": "7c0802a6489078bdf821ff51f80100c0607e0000609f000038600000809e0000907f00002c040002408200ac889e00202c040000418200a0607d0000807e00242c030000907f0000408100803f80012d63da000063fb0000339c68f0307b0024333b0004309a003438a0003c4850d1c9887a00842c03000041820018309a00856323000038a000204bc2991948000014632300006384000038a000204bc29905c03a00a833bd0001d03b0060c03a00b0335a008cd03b0064807f0000337b00647c1d18004180ff98809e1b8438600001909f138c382100b048907838",
+      "sha256": "844f3adaad211551fe3f518d569adf18df7febab29f52241a6f60f49c1d471ec"
+    },
+    {
+      "start": "00946298",
+      "bytes": 44,
+      "label": "concrete service interface candidate call",
+      "raw_hex": "4bb488e580c3000030a1008c809900007c8407b480c6002c80c600007cc903a64e9e04212c030000418203f8",
+      "sha256": "2060f1ce8aac807bb9bc729235c6563a63274b392c7e93e65e32f4489dd7724f"
+    },
+    {
+      "start": "009463dc",
+      "bytes": 60,
+      "label": "independent name/record/score inputs",
+      "raw_hex": "8081008c63fa0000607c0000635b00002c040000408100ec3f0001363ac000ec3aa000f032e100907ec1b0147ea1a81433188f306383000030970028",
+      "sha256": "addc77332d9150e56152e1077a02299f85392342ff045e3de0fd6615f913d87c"
+    },
+    {
+      "start": "009464ac",
+      "bytes": 48,
+      "label": "candidate insertion and row stride",
+      "raw_hex": "c036000030d7002062e30000c05500004bf68ecd335a00018081008c32f7006432d6006432b500647c1a20004180ff38",
+      "sha256": "34281b03e051b81ef80111e4975b03a480485a85ee23b98ca44b45e5956f1ddd"
+    },
+    {
+      "start": "008af110",
+      "bytes": 48,
+      "label": "record input register preservation",
+      "raw_hex": "607c0000ffc0109060fb0000ffe00890609900003be0000083dc00102c1e0019408002441c7e11f0809c00187fc41814",
+      "sha256": "b17cadd0523ef13d6a40522704ec00a678a9d4c35a1b60439a3c3a9192ded5c1"
+    },
+    {
+      "start": "008af1d0",
+      "bytes": 64,
+      "label": "exact60-byte search-record copy",
+      "raw_hex": "333e0020d3de001863e500007c6903a67c65d8147cc5c8147d1b28ae786300207c85f01478c6002030e50002886300017ce507b499040020986600014200ffd4",
+      "sha256": "d9c38d1a097ff32fea8ebea421705e2d199703cea51f18b11b4cb7f0f7af5fb5"
+    },
+    {
+      "start": "013067dd",
+      "bytes": 57,
+      "label": "separate Policy and Candidates descriptors",
+      "raw_hex": "000000011604fc000000500000000001306628000000021604fc000003c000000000013067a400000000000000000000000000000000000000",
+      "sha256": "6d628776e0f42a5f2f6470c755de333d54cf7d3bdb4eb163016084b30bf0d674"
+    },
+    {
+      "start": "00490280",
+      "bytes": 88,
+      "label": "policy fields into active domain configuration",
+      "raw_hex": "807d003c907f0008807d0054907f00b4887d0059987f0060c03d007cd03f012c807d0044907f0094807d004c907f0054807d005c907f0058807d0064907f005c807d006c907f00ac807d0074907f00b0c03d0084d03f0030",
+      "sha256": "48ae36766a7a09932405def535e33cf33cf20adc17d6ba44d33fae9e0dc7e077"
+    }
+  ],
+  "current_producers": [
+    {
+      "path": "internal/bapwire/director.go",
+      "bytes": 3538,
+      "sha256": "f3768558f9ecb4ab33f7796aa499439438c5b91933c468fff07b9923a157c534"
+    },
+    {
+      "path": "internal/worldwire/peer_record.go",
+      "bytes": 2143,
+      "sha256": "5345280d76d89ce888a29e87dcced5bb0fa07b30f890c0a667d341a113184246"
+    },
+    {
+      "path": "v2/internal/bap/director_policy.go",
+      "bytes": 3002,
+      "sha256": "57334b18b6f17dff8da3eead5aeaa0154417aacf1aef4204b96f0eb1d7feb6b4"
+    },
+    {
+      "path": "v2/internal/bap/tower_instance.go",
+      "bytes": 16225,
+      "sha256": "5087e0c296474e2d221983f820ff28498387067780f679f46ea2727811d2928c"
+    },
+    {
+      "path": "v2/internal/bap/packets.go",
+      "bytes": 31565,
+      "sha256": "44b5082f7fc04094c9013f7d5e496ab7cca2d8c6932024e39d3ac14da946026b"
+    }
+  ],
+  "prior_proofs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P31-default-override-source243.json",
+      "bytes": 11580,
+      "sha256": "ed52430c77c70ef7afcebbe7c24b276ab57f13a3755e33ebdec8abcedfa18bda"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/peer-reader001/search-timeout-source001.json",
+      "bytes": 10841,
+      "sha256": "036719f76d2787508c1f40cc7ae976b1188ae4f9638baccab2ae7db7d121e764"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/director-peer-name-native-source-followup-001.json",
+      "bytes": 13092,
+      "sha256": "20ca022d9a92724c34dd0841b861f231fa1ac0288b5f987a14adb23f98053165"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/shared-name-routes001/source-contract001.json",
+      "bytes": 20772,
+      "sha256": "43b0f6a33bda795177de588627c97100615422cced6753af37068979857267bb"
+    }
+  ],
+  "prior_prose_precision": "The prior search-timeout proof\u2019s raw Selection descriptor correctly carries policy size50; its native_chain prose said58. This proposal uses raw descriptor50 and243\u2019s correct418B layout. The duration value offset and native arithmetic in the prior scope are unchanged; historical proof is preserved.",
+  "limits": [
+    "Only exact68/69/89/93 source/container/ownership roles; all four dynamic results remain not_run. No new native runtime, isolated visual treatment, matching override execution or matchmaking success.",
+    "Director candidate Name90 and request PeerName104 retain their separate actual-visible-recipient obligations; labels/scores/key semantics are not promoted by Record or Peers carriers.",
+    "The installed interface implementation is statically qualified; no sampled receiver/vtable or native getter invocation is added.",
+    "No generic Go slice bound or validation change, malformed input safety claim, arbitrary>50 vector support, security/authentication guarantee or all-protocol Record equivalence.",
+    "Native capacity50 and source candidate vector are not rendered membership count, gameplay maximum or party capacity. Child rule fields and independent producer/discovery policies retain their own limits.",
+    "No source edit, Go execution, emulator/controller/DB action, new sourceID/case or experiment."
+  ],
+  "new_experiments": 0,
+  "production_edits": 0,
+  "runtime_actions": 0,
+  "owner_edits": 0
+}

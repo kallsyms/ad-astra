@@ -1231,11 +1231,15 @@ https://www.bungie.net/en/Forums/Post/91730331
 ### Phase-correct native checkpoint spawning
 
 The family16 lifetime authority fields+4c8/+4cc are `SpawnOverrideSlice` and
-`SpawnPointName`. Native00c0849c reads component+5d0/+5d4;003a9718 accepts the
-pair only for the current slice and iterates the named authored point group
-through00c16b04. Native fitness and collision selection remain active. A
-nonempty group without usable points can prevent spawning, so do not invent a
-name or replace this with a server coordinate.
+`SpawnGroupName`. Native00c0849c reads component+5d0/+5d4;003a9718 accepts the
+override group only when its full slice equals the current slice. The slice is
+an eligibility guard, not a table selector. The accepted group filters authored
+point candidates through00c16b04. Native fitness and collision selection remain
+active. A disabled or mismatched override instead uses the per-player group at
+native+580, which scripts can set (003a8740) and reset can clear (003abd3c).
+This is not a universal activity-default group. A nonempty selected group with
+no acceptable point suppresses generic fallback (003a9d60..78) and can prevent
+spawning, so do not invent a name or replace this with a server coordinate.
 
 Lens table810b0724 contains the default Bridge entrance exactly at
 (-689.09149,479.34937,-1135.53333), six `hall_spawn1` points near
@@ -1252,6 +1256,16 @@ for the independent point data and native consumers. Structural tests cover
 same-slice phase selection and both retry lifecycle stages. Live selection and
 Council landing has native acceptance on fresh launch and automatic retry;
 Real Finale deaths now return the player to the authored crystal room with a playable camera; ordinary movement begins a fresh attempt.
+
+The group selector also has a controlled cold-admission result in normal
+Council checkpoint 4. With full slice 32 held, changing only `SpawnGroupName`
+between Council `73253222` and Hall `0c76999d`, then restoring Council, changes
+the native initial landing to each authored group and restores the original
+Council position/orientation before input. All three effective lifetime stages
+restore exactly apart from the treatment hash. This verifies that contextual
+group selection, not independent slice behavior or earned checkpoint policy.
+A2 uses a measured metadata-only current-week fixture rebase; see
+[the result and original evidence](../progress_logs/2026-10-26-visual-semantics/environment/spawn-group-result-review.md).
 
 ### Finale follow-up populations and health evidence
 
@@ -1434,7 +1448,21 @@ full owner, resource and actor binding. The read-only targeting helper now
 recognizes these observed variants without treating a listed slot as proof
 that its occupant remains alive.
 
-### Completion and clock review (October8 UTC)
+### Scoreboard presentation and completion clocks
+
+The normal scoreboard projector now distinguishes Crota's installed
+15-descriptor Results definition `80aae242` from the common23-slot statistic
+layout. Crota descriptor1 is the independently matched Kills column; common
+Kills maps there, while other present common counters clear rather than being
+shown under unrelated raid labels. The23-entry wire capacity stays unchanged.
+The [native validation](../progress_logs/2026-10-26-visual-semantics/presentation/P05-crota-scoreboard-native-result1842.json)
+uses disclosed HUD-only counters through that real normal1752 projector and
+shows Kills8 in both Activity Rewards and Crota Mission Summary. Its private
+Results setup waits for the owned Playing display model to consume8 before
+entering Results; that barrier is test assistance, not a new production delay.
+This does not establish eight earned kills, raid completion, rewards or meanings
+for unsupported encounter counters. The historical18-versus0 result remains
+history.
 
 The terminal Results application now uses the admitted activity timer, just as
 the preceding countdown already did. Crota's timer is24c67333:17:2; the previous

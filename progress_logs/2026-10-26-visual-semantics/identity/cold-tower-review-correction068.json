@@ -1,0 +1,29 @@
+{
+  "id": "cold-tower-review-correction068",
+  "reviewer": "visual_identity_completion",
+  "prior_review": {
+    "path": "identity/cold-tower-package-review067.json",
+    "bytes": 5822,
+    "sha256": "c2d220d876f22f1f0f6fba044054d112ae3a3a5a8f79dc9b78622b5aeaccba97"
+  },
+  "amendment": {
+    "path": "infrastructure/environment-consumer-batch006/launch-amendment012.json",
+    "bytes": 3404,
+    "sha256": "11bfec626c34c64739c2fb608c31ab411974896ec92b8c75db685963436d23f6"
+  },
+  "stack_canary": {
+    "path": "infrastructure/environment-consumer-batch006/stack-canary012.json",
+    "bytes": 719,
+    "sha256": "5677a35e92f4edc3081dc9c0f7e240ed411513cd633d624024620d21718df819"
+  },
+  "acknowledgement": "067 missed the per-process stack-limit prerequisite: setting ulimit in preparation does not affect a later Docker exec. The earlier A clearance was incomplete for that launch command; no source-field inference is supported by the early bootstrap termination.",
+  "checked_correction": [
+    "The actual-image canary retains preparation stack64MiB, later direct Dockerexec8MiB, and corrected same-shell exec64MiB. Corrected argv sets the limit and execs rpcs3ctl in that same shell, failing before native start if setup fails. This is the supported known-recipe correction; definitive crash causality still depends on the actual corrected boot.",
+    "012 replaces B\u2019s full inspection route with one exact retained first doorway hop from loaded map3, with no deep Hangar/NPC/later relocation. Current16 remains distinct from actual map2 readiness. This resolves the B-specific conflict raised in067.",
+    "Original failed A logs/profile/DB/closure remain preserved; root authorizes one fresh-input A retry, with no Go/ELF/field treatment change. Reviewer performs no runtime action.",
+    "Any future private compiled-cache seed changes remain conditional on quiescent own native, exact manifest, same binary/ELF/CPU/GPU config and pinned new mounts before B. No foreign cache or persistent game-state reuse is cleared here."
+  ],
+  "pins_verified": 4,
+  "B_doorway_route_sha256": "0d000b426ea507c4ccd9b8a86691bf2d49531bb97acb6f72cc99be4db72317c6",
+  "grade_or_inventory_changes": 0
+}

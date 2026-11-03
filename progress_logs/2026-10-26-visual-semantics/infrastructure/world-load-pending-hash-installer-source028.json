@@ -1,0 +1,68 @@
+{
+  "id": "world-load-pending-hash-installer-source028",
+  "source_kind": "bounded pristine ELF source-only edge; no live read/call or project save",
+  "elf_sha256_from_existing_pin": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "whole_elf_rehashed": false,
+  "qualified_edge": [
+    "0035097c captures input Index fromr3 and *HashPtr fromr4, then writes pendingIndex+3a4/pendingHash+3a8/flag+3ac on the340230 manager.",
+    "003536f8 pending-consumer branch0035373c..60 loads the same state members, passes sign-extended Index inr5 and a pointer to the copied rawHash inr6, withr4=6 andr3=this, to00352138.",
+    "Installer preserves Index onstack+70 and HashPtr inr27.00352294 stores Index atthis+130.003522dc/e0 reads *HashPtr and stores the independent word atthis+134. No hash substitution/recomputation in this edge."
+  ],
+  "guards": [
+    "Setter requires0071aba4 return0 and signedmanager+88 !=0; meanings of these predicates are not requalified.",
+    "Pending-consumer branch requires signedstatus+89 <6, byte+80=0, and pendingIndex !=-1.",
+    "This is a same-state-object member-flow source contract; runtime invocation/object identity and successful transition remain established only by the retained owner tuples, not this static edge."
+  ],
+  "prior_edges": [
+    "environment/goalphase-native-review001.json:003adf8c/003ae048..64 WorldLoad.Index/Hash arguments",
+    "environment/world-reference-construction.json:known352138 installer/index\u2192Ordinal+0,Index+8; independentHash\u2192+4"
+  ],
+  "limits": [
+    "No per-value Hash interpretation, isolated causalHash claim, other bubble namespace alias, new runtime or visual acceptance.",
+    "Direct static branch references toknown352138 locate this pending consumer; no heap scan or wider world-function qualification."
+  ],
+  "raw_spans": [
+    {
+      "name": "manager_getter",
+      "start": "00340230",
+      "stop_exclusive": "00340250",
+      "raw_hex": "3c8001ac386000003084c898808400142c04000041820008608300004e800020",
+      "sha256": "a16469b9835f849d2f1bfa6e710651fbf6ec240c72b4de85c2dc21afa46391b3"
+    },
+    {
+      "name": "pending_setter",
+      "start": "0035097c",
+      "stop_exclusive": "003509d8",
+      "raw_hex": "7c0802a648a48099f821ff71f80100a0609d000060bf0000607e00004bfef899607c000083bd0000483ca2012c03000040820024887c00887c6307742c030000418200144bfef91193dc03a493bc03a89bfc03ac3821009048a48094",
+      "sha256": "959ab2e46b09b5f896f72f8c9dcbf0151175b58928f0fb861432909c97ceab3f"
+    },
+    {
+      "name": "pending_consumer",
+      "start": "003536f8",
+      "stop_exclusive": "00353778",
+      "raw_hex": "7c0802a63181fff048a453d148a45421f821ff51f80100c0607d0000889d00897c8407742c8400062c04000740800360887d00802c03000040820354418503504084005480bd03a42c05ffff4182004880fd03a83880000690e100707ca507b430c1007063a300004bffe9d9889d03ac307d03a4989d03ad4bd730793c60811c",
+      "sha256": "a0d59232e72192be50b6ae1e9bda254846fbb98c18f88fe1fa558e816d758836"
+    },
+    {
+      "name": "installer_arguments",
+      "start": "00352150",
+      "stop_exclusive": "00352160",
+      "raw_hex": "607d000090a1007060db0000609c0000",
+      "sha256": "7d6b96f2122ffa710a32852a227e94a25fb54ce134062251bb1cb8c5b50fce2e"
+    },
+    {
+      "name": "installer_index_store",
+      "start": "00352288",
+      "stop_exclusive": "003522b0",
+      "raw_hex": "808100709b9d008930610080909d0130908100804bd8d79d606400003061007c909d01384bd96945",
+      "sha256": "f523e066291a3a54f17430f089853f65ef6a322ea716b4646e993a635a07ee2a"
+    },
+    {
+      "name": "installer_hash_store",
+      "start": "003522dc",
+      "stop_exclusive": "003522e4",
+      "raw_hex": "807b0000907d0134",
+      "sha256": "e88a43c650e302d4a716410fb44fc39af63fbb9021c6e29d95410df3e08abaf8"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+--- P12-health-dual1006.py
++++ P12-health-dual1062.py
+@@ -122,6 +122,9 @@
+     if phase.startswith("health-"):
+         limits[2], limits[3] = limits[2] * HEALTH_BASELINE_SCALE, limits[3] * HEALTH_BASELINE_SCALE
+         scalars[0], scalars[1] = 0.0, HEALTH_BASELINE_FRACTION
++        # Seed both copies used by the normal recovery producer; HUD cache
++        # still requires an ordinary notification and a fresh coherent sample.
++        recovery[0], recovery[1] = scalars[0], scalars[1]
+         if before is not None and phase in ("health-B", "health-A2"):
+             # Preserve the immediately observed absolute current at the write.
+             # Subsequent ordinary damage/regen is measured, not claimed held.

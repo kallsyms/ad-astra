@@ -1,0 +1,16 @@
+type ObjectInitialState struct {
+	Generation int32                   `json:"generation"`
+	Enabled    bool                    `json:"enabled"`
+	Source     *StorySensorKey         `json:"source,omitempty"`
+	Arguments  []ObjectInitialArgument `json:"arguments,omitempty"`
+}
+
+		case state.Object != nil:
+			if *def.AuthSchema != "808007d9" {
+				return nil, 0, fmt.Errorf("invalid object schema for %s", def.Name)
+			}
+			w.WriteUint(uint64(uint32(state.Object.Generation)^0x80000000), 32)
+			w.WriteBit(state.Object.Enabled)
+			if err := writeObjectInitialArguments(&w, state.Object); err != nil {
+				return nil, 0, fmt.Errorf("invalid object initialization for %s: %w", def.Name, err)
+			}

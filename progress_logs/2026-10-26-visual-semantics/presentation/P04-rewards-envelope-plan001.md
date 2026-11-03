@@ -1,0 +1,11 @@
+October 27 — Results reward envelope proposal
+
+The accepted Restoration archive supplies a concrete nonempty fixture: the original Activity Rewards page shows Scoutmail and Calcutta-LR1 tiles, with matching committed items and selected references. The closed Orbit DB still matches its recorded hash and has integrity/FK checks passing. It contains five accounts; the target account has one character and 41 carried/equipped items. Reuse requires exact single-tenant extraction into a new disposable DB, followed by current-store projection and identity checks. No old profile or credentials are needed.
+
+The native field is `ActivityScoreboardPlayer.Rewards`, an optional per-player vector of complete item snapshots. `ClearRewards` is source-only publication policy: with a nil Rewards pointer, false omits the field and true publishes an empty vector. A nonnil Rewards vector wins regardless of the flag. There is no separate native Boolean control to test.
+
+The proposed contrast is two already-owned snapshots → explicit empty vector → the same two snapshots. The inventory, selected item identities and earned reward ledger remain unchanged; there is no regrant or new completion. Use ordinary typed projected item states and the existing F15 writer, with exact admission/item/lifetime guards. Preserve statistics and other scoreboard fields, allowing only explicitly recorded normal clock progression.
+
+Old completed state is data provenance, not a promised fresh admission. Qualify whether ordinary Restoration creates a fresh replay and reuse the reviewed HUD-only canonical F17/Results path; preserve the old instance and awards. The first fresh nonempty page must show both tiles before any contrast. If refresh is latched, use the same Results→Playing→Results sequence for all phases, recording the complete F16/F15 sequence. No hot-update or empty-HUD inference is assumed.
+
+The original accepted card is a sensitivity reference, not an automatic current pass. Item Quantity/Kind/appearance and individual content IDs stay outside this envelope trial. `P04-rewards-envelope-plan001.json` records exact source IDs, codec conditions, archive keys, required guards, evidence and limits. `P04-rewards-archive-source-audit001.json` records the read-only archive check. No extraction, hook, build or runtime has occurred.

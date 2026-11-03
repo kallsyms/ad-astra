@@ -1,0 +1,11 @@
+--- v2/internal/investment/weapon_stats.go
++++ v2/internal/investment/weapon_stats.go
+@@ -8,7 +8,7 @@
+ // Native gameplay indices, distinct from public stat hashes and display bars.
+ const (
+ 	NativeStatLight  int8 = 0
+-	NativeStatAttack int8 = 11 // Raw Attack points, before the client's rating conversion.
++	NativeStatAttack int8 = 11 // Native stat index for Attack/STAT_DAMAGE.
+ )
+ 
+ type NativeStat struct {

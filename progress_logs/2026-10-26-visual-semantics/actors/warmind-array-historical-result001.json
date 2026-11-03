@@ -1,0 +1,142 @@
+{
+  "canonical_case_id": "actors::go.bap.ObjectSenseState.HasLiveEntity",
+  "source_id": "sym_bacbcb858268e00d1eac55a1",
+  "status": "qualified_historical_partial_observation",
+  "claim": "In the retained Warmind Array destruction history, generation 1 HasLiveEntity feedback is true before and false during blue-core destruction. The yellow casing remains visible. This is observed client feedback associated with that history, not a writable visibility setter.",
+  "target": "85639451:4:48 / obj_placement_m2_o4b._object / sense80800387",
+  "C06": [
+    {
+      "frame": 14349,
+      "time": 1791696390.0449028,
+      "sequence": 1,
+      "generation": 1,
+      "has_live_entity": true
+    },
+    {
+      "frame": 22243,
+      "time": 1791699105.50789,
+      "sequence": 2,
+      "generation": 1,
+      "has_live_entity": true
+    },
+    {
+      "frame": 23097,
+      "time": 1791699488.2518506,
+      "sequence": 3,
+      "generation": 1,
+      "has_live_entity": false
+    }
+  ],
+  "S05": [
+    {
+      "frame": 14331,
+      "time": 1791696389.861622,
+      "sequence": 6906,
+      "enabled": true,
+      "bits": 485
+    },
+    {
+      "frame": 22239,
+      "time": 1791699105.025286,
+      "sequence": 34055,
+      "enabled": true,
+      "bits": 485
+    },
+    {
+      "frame": 22240,
+      "time": 1791699105.0253358,
+      "sequence": 34056,
+      "enabled": true,
+      "bits": 485
+    },
+    {
+      "frame": 23098,
+      "time": 1791699488.2547626,
+      "sequence": 37887,
+      "enabled": false,
+      "bits": 485
+    }
+  ],
+  "ordering": "The original false client feedback frame23097 precedes the first observed false source authority frame23098 by 0.0029120445251464844 seconds. The prior source authorities are true.",
+  "limits": [
+    "Three complete original Array milestone batches are reparsed; no exhaustive field-behavior or every-frame observation is claimed.",
+    "The positive reports precede the image/rifle interval; they are sparse feedback, not exact per-image native sampling.",
+    "False can also occur for a missing, removed or withdrawn entity; this historical context does not establish a universal death predicate.",
+    "The core collapses and smokes while the casing persists; HasLiveEntity is not a literal whole-model visibility Boolean.",
+    "Old player health/super, guarded travel and aiming assistance remain disclosed. No enemy-health or completion-sensor writes occurred according to the original accepted run; no new assistance/runtime is used."
+  ],
+  "id": "actors.historical.warmind-array-live-feedback001",
+  "manifest": "warmind-array-historical-manifest001.json",
+  "manifest_sha256": "c02607cc279a502327b86eaeed141e5f2c9a653e69ac9504b93b15e7c6db9f44",
+  "original_bundle": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/historical-warmind-array001/",
+  "original_trace": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/local-archive/inactive-run-media/story-warmind-normal-20261010/warmind-complete-prefix.trace.jsonl",
+  "trace_sha256": "5c85b79dd7ece163c1ce5ff7b89e644de7bf761d6cfd455c3598992cdf453d19",
+  "native_decode": "warmind-array-historical-native001.json",
+  "image_provenance": "warmind-array-image-provenance001.json",
+  "historical_identity": {
+    "activity": 167,
+    "activity_hash": "b9fccac1",
+    "activity_type": "648999f4",
+    "instance": "warmind-e17c552d8ce0c4878ff8890ea0b37cbb",
+    "runtime_character": "2000000011f35ec8",
+    "server_binary_sha256": "d51272e3e7b157dd8f713347f2e28b18872a8bb2b1a2bc13ca06a229da4692a5",
+    "source_manifest_sha256": "4742116548d5ee63e93e395265d0fe69b24b8c63495900276b88a39c6c213f3a",
+    "seed": "none",
+    "ppu_spu": "LLVM",
+    "current": 72,
+    "scene_hash": "bec55037"
+  },
+  "source_references": [
+    {
+      "path": "captures/rpcs3/analysis/20261010-story-warmind-current40/receipt.json",
+      "bytes": 31117,
+      "sha256": "508f1577007a47283da45d47d6e4963b6acd164283915eebf7a4cf0bbc017b4e"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261010-story-warmind-native-review/final-independent-review.json",
+      "bytes": 9960,
+      "sha256": "0eab7d56f07753ec582adde3acbfcfd13dfdd5f36f2dc4fcf0d2fe17d4ba5ae1"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261010-story-warmind-native-review/array-destruction-native.json",
+      "bytes": 3163,
+      "sha256": "ac5f8398a35085e98ed3f2c573705bdabd05af0329f0f22073fc0e67a2fdb3d5"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261010-story-warmind-native-review/array-three-inner-batches.json",
+      "bytes": 3373,
+      "sha256": "35bff3ae33530b155bd92576b60ef9867c28b030dce322f9e2875db2774f5848"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261010-story-warmind-current40/tap-corrected-core-aim.jpg",
+      "bytes": 109715,
+      "sha256": "9af72bfa9081a9334271eed3a7701a4f46e28ef2fee0a0f4ab63edab70386625"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261010-story-warmind-current40/tap-destroyed.jpg",
+      "bytes": 126166,
+      "sha256": "eba7b462b7462e2be17e98816025b56bf8f9481bf19a73ed57c87dfba802da18"
+    },
+    {
+      "path": "v2/internal/bap/object_sense_state.go",
+      "bytes": 3610,
+      "sha256": "dd756f5878a3713976559ed808c3fe43bca3567cce8d0f894032087ccbfcd0f5"
+    },
+    {
+      "path": "v2/internal/bap/content/warmind_sensor_catalog.json",
+      "bytes": 1469010,
+      "sha256": "ce6cd2d3c522309518adb213fee0dd9c458e874220f0a59efc7111ba4916078f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-attachment-historical-native-join.json",
+      "bytes": 284075,
+      "sha256": "ee7b366b455dd2769ebd6edea37e6600b16db3bbeb572b673779f409a89cc561"
+    }
+  ],
+  "source_limit": "The current typed sensed getter and exact schema identify the Boolean. The prior source-window receipt pins the unchanged native object producer; no new full native reset/death policy is inferred. No source behavior changes were made.",
+  "new_runtime": false,
+  "runtime_case_id": "actors::runtime.f4.warmind_array_live_feedback_historical",
+  "review_receipt": "warmind-array-root-independent-review001.json",
+  "root_review": 188,
+  "review_scope": "Root188 accepted the scoped historical observation only; all original image/native/assistance limits remain."
+}

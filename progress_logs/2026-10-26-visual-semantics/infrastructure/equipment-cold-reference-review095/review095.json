@@ -1,0 +1,65 @@
+{
+  "date": "2026-11-02",
+  "status": "CLEAR bounded private cold-reference guard review; no new runtime/test gate",
+  "target": "Equipment F37 private cold earned Blast16 fixture152\u2192176",
+  "actual_closed154": "Full original511688B trace rehashed70be7e1301dd1fea6f3d1ffbf8fda0d1eb9021c3801115f7129b04fde321bc65. Pristine native decoding independently finds5 S01 ReferenceIndex16/ReferenceHash811c9dc5 and1 C15 Current16/811c9dc5, with complete extents. No private bodies retained.",
+  "mismatch": "Continuation152 deliberately sends InitialInsertion16/InitialSpawnHashEmptyDefinitionHash, but timing152 required the traveled Blast hashf70c9918. Its old test synthesized that traveled hash plus an abdication/reacquisition sequence, so it did not mirror the actual cold path.",
+  "correction": "Only timing176 readiness tuple changes: require Current16/EmptyDefinitionHash AND admittedDefinition16/EmptyDefinitionHash. Existing ownership/authentication/local-binding, primary session/core/generation, readiness/started, pending/handoff, clock/world, finite request/immutable whole-writer deadline guards remain unchanged.",
+  "test_review": "Actual-handler fixture now reports coldEmpty Current and omits the synthetic abdication/reacquisition. Added controls refuse traveled/foreign Current hashes and altered admitted initial hash/index, then verify restored exact tuple. These are meaningful scoped guards, not a new generic fixture framework.",
+  "diagnostic_limit": "175 reports remaining readiness conditions true/settled and no begin request; the independent raw decode verifies the disputed tuple. This review does not claim to replay every other readiness guard or a whole F37 publication.",
+  "formatting": "176 draft Go parses through gofmt without changes to owner files. Owner should freeze the formatted bytes; expected formatted hashes are below. No Go tests or build were duplicated here.",
+  "expected_formatted_bytes": {
+    "visual_f37_timing176.go.txt": {
+      "gofmt_sha256": "d9c7266e0e0cfe7164a5bc6769e0f02363a98d22008a1477a011ebd3588fa6b7",
+      "bytes": 11404
+    },
+    "visual_f37_caller176_test.go.txt": {
+      "gofmt_sha256": "0dbf86fb2982eea615f5b3a98f3c929915dc27aacf6d6764fdf310fe8ffc4bb2",
+      "bytes": 14302
+    }
+  },
+  "retained_role_boundaries": "Accepted091/083 supply the initial-reference role context only. Actual154 establishes this F37 cold tuple; no cross-activity grade transfer, general all-index16 empty-hash rule, spatial spawn or F37 effect claim.",
+  "no_new_runtime_controller_DB_source_or_inventory_change": true,
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/equipment-cold-reference-review095/decode095.py",
+      "sha256": "f40c7db5c9b835cdae3317ba614e16f5fd809ebe72b4598f2a4d4e06bf822825",
+      "bytes": 5048
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/equipment-cold-reference-review095/actual-cold-reference095.json",
+      "sha256": "43c2f84b0f45a0b4b74e0577cc4c235cb11705b1d90c8e24e28c4fc75c3c77f2",
+      "bytes": 2839
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/closure175.json",
+      "sha256": "43be6275ef508f190c3b6ef1ab75090ccc972a525e6d8b2e4547ef56900ad90e",
+      "bytes": 2532
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/visual_f37_continuation152.go.txt",
+      "sha256": "6383921bc5c108c95d10dc8603c822fccdbf459e145733a19f9ac980efbe0389",
+      "bytes": 4049
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/visual_f37_timing152.go.txt",
+      "sha256": "e2bc404fae2b5b4955a1d0026f519023f1f5979e3f5cb4a9194a72317351779d",
+      "bytes": 11317
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/visual_f37_timing176.go.txt",
+      "sha256": "f402522874b07d45611b7e6f3a7e364eea2cf59dd286d3f5900f399b773d10f7",
+      "bytes": 11409
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/visual_f37_caller152_test.go.txt",
+      "sha256": "4a6d84433879cc348a17c61c739fc30a56971e2c22beaf4ff4a615828a27e5d6",
+      "bytes": 13868
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/visual_f37_caller176_test.go.txt",
+      "sha256": "ae438953a702aea60e717ec4ed8e106417c6f93a211ea6e347dd2afbfbebacd9",
+      "bytes": 14241
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+--- P12-health-dual-block1071.py
++++ P12-health-quiet-block1160.py
+@@ -1,6 +1,6 @@
+ """One prepared SABER health comparison, known safe return and original restore.
+ 
+-Diagnostic source writes stay inside frozen930. Ordinary attacks provide the
++Diagnostic source writes stay inside frozen1062. Ordinary attacks provide the
+ notifier. No optional reads, A2, native getter calls or enemy-state writes.
+ """
+ import argparse
+@@ -37,6 +37,14 @@
+         except Exception as error:
+             errors.append(str(error))
+     return latest
++
++
++def restoration_candidates(root):
++    # Chronological journal order, including a failed quiet restoration.
++    return tuple(root / name for name in (
++        'notifier-A-prepare.json', 'notifier-A-observe.json',
++        'quiet-original-restore.json', 'health-A-prepare.json',
++        'health-A-observe.json', 'health-B.json'))
+ 
+ 
+ def main():
+@@ -57,7 +65,7 @@
+         assert hashlib.sha256((Path("/run/private") / name).read_bytes()).hexdigest() == expected
+     args.output_dir.mkdir(exist_ok=False)
+     root = args.output_dir
+-    result = {"id": "P12-health-dual-block1071", "started_unix": time.time(),
++    result = {"id": "P12-health-dual-quiet-block1160", "started_unix": time.time(),
+               "lifetime": original["lifetime"], "stages": []}
+     writer = ["python3", "/run/private/P12-health-dual1062.py", "--reader",
+               "/run/private/P12-direct-wrapper-read192.py", "--pid", str(identity[0]),
+@@ -109,7 +117,7 @@
+                   "lifetime": original["lifetime"], "started_unix": time.time(),
+                   "samples": [], "atomic": False}
+         try:
+-            for _ in range(4):
++            for _ in range(8):
+                 row = {"original": original["original"]}
+                 helper.observed_endpoint(native_client, native_args, reader, row, prior["expected"])
+                 cache = row["observed_sample"]["cache_values"]
+@@ -119,7 +127,7 @@
+                 if len(window["samples"]) >= 2:
+                     first = window["samples"][0]["observed_sample"]["finished_unix"]
+                     last = window["samples"][-1]["observed_sample"]["started_unix"]
+-                    if last - first >= 0.04:
++                    if last - first >= 0.15:
+                         window.update(status="qualified_native_window", frame_pts_interval=[first,last])
+                         return
+             raise ValueError("native bracket is too short for a30fps frame")
+@@ -128,12 +136,17 @@
+             (root / (prefix + "-brackets.json")).open("x").write(json.dumps(window, indent=2) + "\n")
+ 
+ 
++    notifier_prepare = root / 'notifier-A-prepare.json'
++    notifier_observe = root / 'notifier-A-observe.json'
++    quiet_restore = root / 'quiet-original-restore.json'
++    quiet_original = root / 'quiet-original.json'
+     prepare_path = root / "health-A-prepare.json"
+     a_path = root / "health-A-observe.json"
+     b_path = root / "health-B.json"
+     recorder = None
+     recorder_log = None
+     floor_attempted = False
++    at_entry = False
+     try:
+         # Revalidate the original immediately before recording/dose.
+         require(run(writer + ["--phase", "inspect", "--output", str(root / "original-recheck.json")]))
+@@ -149,7 +162,7 @@
+         assert recorder.poll() is None
+         # All helpers and outputs are staged before entering the measured floor.
+         require(run(writer + ["--phase", "health-A-prepare", "--receipt", str(args.original),
+-                              "--output", str(prepare_path)]))
++                              "--output", str(notifier_prepare)]))
+         floor_attempted = True
+         move(FLOOR, "known-floor")
+         require(run(["python3", "/run/private/P12-health-aim940.py", "--original", str(args.original),
+@@ -157,8 +170,26 @@
+         require(run(CTL + ["flow", "/run/private/engage590.yml", "--full-screen",
+                            "--output-dir", str(root / "ordinary-engage")]))
+         result["exposed_started_unix"] = time.time()
++        require(run(writer + ["--phase", "health-A-observe", "--receipt", str(notifier_prepare),
++                              "--notifier-timeout", "8", "--output", str(notifier_observe)]))
++        # Leave incoming projectiles before measuring pixels. The retained
++        # return takes about1.2s, so do not depend on its earlier current value.
++        move(ENTRY, "quiet-return")
++        at_entry = True
++        result["safe_returned_unix"] = time.time()
++        require(run(writer + ["--phase", "restore", "--receipt", str(notifier_prepare),
++                              "--output", str(quiet_restore)]))
++        require(run(writer + ["--phase", "inspect", "--output", str(quiet_original)]))
++        quiet = json.loads(quiet_original.read_text())
++        if (quiet["lifetime"] != original["lifetime"]
++                or quiet["original"] != original["original"]):
++            raise ValueError("quiet original changed lifetime, generation or original values")
++        # Same reviewed A math, now at the quiet measured floor. Ordinary
++        # recovery/update must produce a fresh coherent cache; otherwise stop.
++        require(run(writer + ["--phase", "health-A-prepare", "--receipt", str(quiet_original),
++                              "--output", str(prepare_path)]))
+         require(run(writer + ["--phase", "health-A-observe", "--receipt", str(prepare_path),
+-                              "--notifier-timeout", "8", "--output", str(a_path)]))
++                              "--notifier-timeout", "0.5", "--output", str(a_path)]))
+         frame(a_path, "A")
+         require(run(writer + ["--phase", "health-B", "--receipt", str(a_path),
+                               "--output", str(b_path)]))
+@@ -167,7 +198,7 @@
+     except Exception as error:
+         result["error"] = f"{type(error).__name__}: {error}"
+     finally:
+-        if floor_attempted:
++        if floor_attempted and not at_entry:
+             try:
+                 move(ENTRY, "safe-return")
+                 result["safe_returned_unix"] = time.time()
+@@ -175,7 +206,7 @@
+                 result["return_error"] = f"{type(error).__name__}: {error}"
+         # Even a partially applied dose keeps its original journal; no blind retry.
+         restore_receipt = latest_write_receipt(
+-            (prepare_path, a_path, b_path), result.setdefault("restore_receipt_errors", []))
++            restoration_candidates(root), result.setdefault("restore_receipt_errors", []))
+         if restore_receipt is not None:
+             result["restore_receipt"] = str(restore_receipt)
+             try:
+@@ -201,7 +232,7 @@
+         if recorder_log:
+             recorder_log.close()
+         result["finished_unix"] = time.time()
+-        (root / "block1071.json").write_text(json.dumps(result, indent=2) + "\n")
++        (root / "quiet-block1160.json").write_text(json.dumps(result, indent=2) + "\n")
+     print(json.dumps({key: value for key, value in result.items() if key != "stages"}))
+     return 0 if result.get("B_native_window_recorded") and result.get("restore_returncode") == 0 else 2
+ 

@@ -1,0 +1,32 @@
+{
+  "id": "identity-hair-attachment045-corrected-private-build017",
+  "status": "PASS; no corrected replay started",
+  "state": {
+    "Status": "exited",
+    "Pid": 0,
+    "ExitCode": 0,
+    "OOMKilled": false
+  },
+  "binary": {
+    "bytes": 94186592,
+    "sha256": "6cb2ee2b9a8913a6fd9c6559803c923e382267e00d4278af1e9e32e407b6ddab"
+  },
+  "overlay_sha256": "57b0e718efb490795ef6e335e1fe2ba0fdef578805d0043f783d44c879e18486",
+  "base_source_sha256": "40bacbe5f1df11132c62c7e78e84fa3a2fec07a1e0f11838775e04cec8972b47",
+  "actions": [
+    "[0/2] Re-checking globbed directories...",
+    "[1/4] Building CXX object rpcs3/Emu/CMakeFiles/rpcs3_emu.dir/RSX/VK/VKDraw.cpp.o",
+    "[2/4] Linking CXX static library rpcs3/Emu/librpcs3_emu.a",
+    "[3/4] Linking CXX executable bin/rpcs3"
+  ],
+  "lifecycle_test": {
+    "evidence": "copy016-result.json",
+    "sha256": "8650e11e9b3e931d4c7cf38058119336d48afa44253fadb4e1a2a9e285f2afcf",
+    "status": "PASS against actual retained headers and linked draw_call implementation; inline and heap ownership independent"
+  },
+  "failure014": {
+    "preserved": "closure014.json and fatal014.txt",
+    "cause": "Pre-begin original get_elements_count reached get_range assertion. The zero-readback outcome was a probe error, not a mismatched raw draw tuple."
+  },
+  "scope": "One-file overlay; deep copy only after exact raw guards. Original renderer begin/geometry/write sequence unchanged; count/first/pass cached for metadata. No shader/ROP/wire/field change. No original-frame equivalence from black replay."
+}

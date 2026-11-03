@@ -1,0 +1,33 @@
+--- P09-count-paired-helper001.go.txt
++++ P09-count-paired-helper002.go.txt
+@@ -135,15 +135,18 @@
+ 			continue
+ 		}
+ 		main := s.associatedMain()
+-		if main == nil || main.missionInstance() == nil {
++		if main == nil {
+ 			return nil, errVisualProbePending
+ 		}
+ 		a := main.missionInstance()
+-		if a.kind != "moon-patrol" {
++		if a == nil || a.kind != "moon-patrol" {
+ 			return nil, fmt.Errorf("Count requires the admitted Moon activity")
+ 		}
+ 		a.mu.Lock()
+ 		defer a.mu.Unlock()
++		if s.associatedMain() != main || main.missionInstance() != a {
++			return nil, fmt.Errorf("Count associated activity changed before admission lock")
++		}
+ 		unlock, err := s.lockDestinationAdmission(SelectedAccountRequest{ServiceToken: s.serviceToken})
+ 		if err != nil {
+ 			return nil, err
+@@ -217,6 +220,9 @@
+ 		b.World.mu.Unlock()
+ 	} else if b == nil {
+ 		return nil, fmt.Errorf("Count action has no captured baseline")
++	}
++	if a != b.Activity || p.ActivityID != a.id {
++		return nil, fmt.Errorf("Count action follows a different activity lifetime")
+ 	}
+ 	if p != b.Parameters {
+ 		return nil, fmt.Errorf("Count explicit captured parameters changed")

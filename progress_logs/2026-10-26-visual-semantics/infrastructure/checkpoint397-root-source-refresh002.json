@@ -1,0 +1,167 @@
+{
+  "id": "checkpoint397-root-source-refresh002",
+  "created_utc": "2026-11-01T20:29:07.121076+00:00",
+  "root_result_reviews": 397,
+  "stable_inputs": 61,
+  "case_count": 3235,
+  "visual_statuses": {
+    "verified-observational": 387,
+    "verified-causal": 259,
+    "not-run": 2569,
+    "inconclusive": 20
+  },
+  "scope_changes": [
+    {
+      "case": "environment::ENV.FIELD.ActivityGlobalDefinition.ActivityIdentifier",
+      "before": "supporting-resource-identity",
+      "after": "supporting-server-policy"
+    },
+    {
+      "case": "environment::ENV.FIELD.ActivityGlobalDefinition.BubbleCount",
+      "before": "alias-typed-state",
+      "after": "supporting-server-policy"
+    },
+    {
+      "case": "environment::ENV.FIELD.ActivityGlobalDefinition.DisabledBubbles",
+      "before": "alias-typed-state",
+      "after": "supporting-server-policy"
+    },
+    {
+      "case": "environment::ENV.FIELD.ActivityGlobalDefinition.InitialLoad",
+      "before": "supporting-admission-policy",
+      "after": "supporting-server-policy"
+    },
+    {
+      "case": "environment::ENV.FIELD.ActivityGlobalDefinition.InitialSpawnHash",
+      "before": "alias-typed-state",
+      "after": "supporting-server-policy"
+    },
+    {
+      "case": "environment::ENV.FIELD.ActivityGlobalDefinition.PrimaryChecksum",
+      "before": "alias-typed-state",
+      "after": "supporting-server-policy"
+    },
+    {
+      "case": "environment::ENV.FIELD.ActivityGlobalDefinition.WorldChecksum",
+      "before": "alias-typed-state",
+      "after": "supporting-server-policy"
+    },
+    {
+      "case": "environment::ENV.FIELD.ActivityGlobalDefinition.ResolverControl",
+      "before": "alias-typed-state",
+      "after": "supporting-server-policy"
+    },
+    {
+      "case": "environment::ENV.FIELD.ActivityGlobalInputs.CurrentReference",
+      "before": "supporting-typed-container",
+      "after": "supporting-server-policy"
+    },
+    {
+      "case": "environment::ENV.FIELD.ActivityGlobalInputs.CharacterGlobals",
+      "before": "supporting-typed-container",
+      "after": "supporting-server-policy"
+    }
+  ],
+  "all_dynamic_statuses_held": true,
+  "current_obligation_links": 12,
+  "pending_summary": {
+    "pending_case_rows": 227,
+    "case_statuses": {
+      "not-run": 211,
+      "inconclusive": 16
+    },
+    "planning_families": 159,
+    "family_basis": {
+      "declared_named_enum_type": 4,
+      "declaring_type_consumer_definition_pending": 22,
+      "declaring_type_with_owner_plan": 64,
+      "explicit_owner_scenario": 8,
+      "individual_binding_definition_pending": 58,
+      "accepted_source_consumer_group": 3
+    },
+    "by_owner": {
+      "identity": {
+        "pending_case_rows": 5,
+        "planning_families": 3,
+        "owner_scenario_definitions": 0,
+        "generic_field_placeholders": 0,
+        "families_with_existing_scoped_evidence": 1
+      },
+      "equipment": {
+        "pending_case_rows": 73,
+        "planning_families": 56,
+        "owner_scenario_definitions": 10,
+        "generic_field_placeholders": 28,
+        "families_with_existing_scoped_evidence": 4
+      },
+      "environment": {
+        "pending_case_rows": 39,
+        "planning_families": 25,
+        "owner_scenario_definitions": 9,
+        "generic_field_placeholders": 0,
+        "families_with_existing_scoped_evidence": 3
+      },
+      "actors": {
+        "pending_case_rows": 77,
+        "planning_families": 50,
+        "owner_scenario_definitions": 80,
+        "generic_field_placeholders": 0,
+        "families_with_existing_scoped_evidence": 10
+      },
+      "presentation": {
+        "pending_case_rows": 33,
+        "planning_families": 25,
+        "owner_scenario_definitions": 13,
+        "generic_field_placeholders": 0,
+        "families_with_existing_scoped_evidence": 8
+      }
+    },
+    "separate_source_definition_gaps": {
+      "unique_source_ids": 0,
+      "by_lane": {
+        "identity": {
+          "source_declarations": 0,
+          "declaring_groups": 0
+        },
+        "equipment": {
+          "source_declarations": 0,
+          "declaring_groups": 0
+        },
+        "environment": {
+          "source_declarations": 0,
+          "declaring_groups": 0
+        },
+        "actors": {
+          "source_declarations": 0,
+          "declaring_groups": 0
+        },
+        "presentation": {
+          "source_declarations": 0,
+          "declaring_groups": 0
+        }
+      },
+      "limit": "Shared owner assignments can count one source ID in multiple lane reports; source association gaps are not new dynamic case counts."
+    },
+    "content_scope": "Mission-specific objective IDs, squad/content selectors and script phase vocabularies remain separate content/policy inventories. Shared typed fields and named enum meanings remain obligations; no per-label or per-asset trial creation.",
+    "limits": [
+      "Planning families are not a count of independent required trials or verified fields.",
+      "Named type context alone does not prove a common native consumer; unresolved families require source/RE definition first.",
+      "Existing scoped results can avoid duplicate setup after route/source review; they do not promote a parent or all aliases.",
+      "Positive cases with explicit remaining witnesses remain in the master queue; this report focuses not-run/inconclusive controls."
+    ]
+  },
+  "preserved_checkpoint_overlays": [
+    "checkpoint363_source_and_recipient_overlay",
+    "checkpoint369_updates",
+    "checkpoint373_updates",
+    "checkpoint375_correction",
+    "checkpoint375_source_batch001",
+    "checkpoint377_review",
+    "checkpoint377_source_batch002",
+    "checkpoint379_review",
+    "checkpoint383_review",
+    "checkpoint387_review",
+    "checkpoint396_review",
+    "checkpoint397_review"
+  ]
+}

@@ -1,0 +1,1603 @@
+{
+  "id": "equipment-source-audit-actors-unready281-001",
+  "created_utc": "2026-10-28T23:53:33.549797+00:00",
+  "scope": "Exact49actors rows in readiness-281-audit-current tagged no_field_specific_readiness_proof_in_selected_reports;47source-audited,2explicitdeferred. Inside218 not in this selectedsubset.",
+  "input": "progress_logs/2026-10-26-visual-semantics/infrastructure/readiness-281-audit-current.json",
+  "input_sha256": "33d672f2028e435b5aa0a13abd7251bc7df790b01e4f5fd4e5c40d2023fc7f9d",
+  "counts": {
+    "input_rows": 49,
+    "source_audited": 47,
+    "deferred_parent_scope": 2,
+    "groups": 31,
+    "by_proposed_partition": {
+      "distinct_visible_control_proposed": 1,
+      "shared_array_member_source_reuse": 4,
+      "genuine_gap_already_investigated": 3,
+      "supporting_acknowledgement_with_primary_context": 2,
+      "distinct_control_requires_specific_context": 1,
+      "existing_observational_reuse_candidate": 3,
+      "authored_selector_not_per_content_test_matrix": 1,
+      "allocation_policy_source_role": 1,
+      "authored_reference_or_policy_selector": 3,
+      "genuine_route_intent_unresolved": 2,
+      "shared_typed_argument_family_with_distinct_consumers": 3,
+      "per_content_selector_or_server_policy": 3,
+      "existing_terminal_observation_reuse_candidate": 1,
+      "distinct_visible_control_requires_specific_pair": 1,
+      "supporting_command_revision_with_unresolved_effect": 1,
+      "supporting_lifetime_acknowledgement": 1,
+      "allocation_feedback_and_authored_selector": 2,
+      "genuine_reference_role_unresolved": 1,
+      "distinct_predicate_domain_gap": 1,
+      "shared_predicate_context_and_authored_locator": 2,
+      "shared_set_operation_active_identifier_limit": 1,
+      "distinct_native_gate_needs_consumer_oracle": 1,
+      "genuine_scheduling_edge_unresolved": 1,
+      "genuine_reference_edge_unresolved": 1,
+      "genuine_controller_gate_and_source_gap": 2,
+      "forwarded_shared_primary_leaf": 2,
+      "shared_completion_enum_with_failure_name_limit": 2,
+      "skipped_parent_scope": 2
+    }
+  },
+  "no_runtime_asset_traversal_or_RE": true,
+  "inventories_statuses_source_unchanged": true,
+  "root_review_required_for_any_disposition_or_status": true,
+  "priority": [
+    {
+      "rank": 1,
+      "field": "HolderSensorState.Targets",
+      "group": "holder-targets",
+      "basis": "Distinct typedconsumer with already-sensitive holder and supported AllPlayers/absent representation;futuretrial separatelyauthorized, not run by this audit."
+    },
+    {
+      "rank": 2,
+      "field": "PlayerMonitorSense.MatchedCount (same one-player observation also brackets AnyMatched/AllMatched)",
+      "group": "monitor-sensed-fields",
+      "basis": "Existing four ordinary crossing/UI/native-record brackets, no new runtime needed before root originalreview."
+    }
+  ],
+  "additional_existing_reuse_candidate": "ObjectCaptureSense.OwnerTeam historicalterminal, separatefromroot164partialprogress; originalteam/fullpacket/UIjoin required.",
+  "groups": [
+    {
+      "id": "holder-targets",
+      "proposed_partition": "distinct_visible_control_proposed",
+      "rows": [
+        {
+          "input_row_index": 86,
+          "source_id": "sym_10c1fb22f4b4325ceedd90cb",
+          "symbol": "HolderSensorState.Targets",
+          "canonical_case_ids": [
+            "actors::go.bap.HolderSensorState.Targets"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/mission_control_sensors.go",
+            "line": 15
+          },
+          "schema": "8080065c",
+          "existing_claim": "Entity-collection union used when Filter null; AllPlayerHolderTargets enumerates participant avatars and skips missing ones.",
+          "proposed_partition": "distinct_visible_control_proposed",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "mission_control_sensors.go HolderSensorState.record -> presence/tagged HolderTargets; native00c11ef0 null-Filter branch ->00c742d0/00c73b1c/00c73a70 player collection iterator",
+      "source_finding": "Targets is a genuine independent selection input. Nil selects no targets when Filter is null; AllPlayerHolderTargets is a supported typed80800c8f/80800e32 collection, not a new field per union variant.",
+      "primary_evidence_bindings": [
+        {
+          "path": "actors/holder-filter-root-independent-review001.json",
+          "scope": "Root221 qualifies same Abyss holder Shielded response and null-Filter/absent-Targets negative; it does not qualify Targets. Root218 volume/selected-owner guards are reusable setup only."
+        }
+      ],
+      "owner_or_root_decision": "Root separately authorized a future scoped Targets trial after this audit. Do not promote status from this source plan.",
+      "proposed_oracle": "Filter null held: Targets AllPlayers -> absent -> AllPlayers. First A must show Shielded on the exact owned player; preserve full F24/owner/source/native target cache and restore authored Filter/absentTargets afterward.",
+      "missing_prerequisite": "Before any treatment: independent source/adapter review and exact native target-union readback support; owned7950 handback/namespace preparation. No enum/collection sweep."
+    },
+    {
+      "id": "object-channel-target-members",
+      "proposed_partition": "shared_array_member_source_reuse",
+      "rows": [
+        {
+          "input_row_index": 159,
+          "source_id": "sym_6693e64e94d43ae05526c36a",
+          "symbol": "ObjectArgumentFields.Channel0Target",
+          "canonical_case_ids": [
+            "actors::go.bap.ObjectArgumentFields.Channel0Target"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/sensor_object_initialization.go",
+            "line": 120
+          },
+          "schema": "8080279a",
+          "existing_claim": "Normalized native channel target, authored physical meaning/polarity depends on device binding. Do not globally call it power/lock/open.",
+          "proposed_partition": "shared_array_member_source_reuse",
+          "status_changed": false
+        },
+        {
+          "input_row_index": 214,
+          "source_id": "sym_ac7d161da695a551bde3f0d6",
+          "symbol": "ObjectArgumentFields.Channel1Target",
+          "canonical_case_ids": [
+            "actors::go.bap.ObjectArgumentFields.Channel1Target"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/sensor_object_initialization.go",
+            "line": 123
+          },
+          "schema": "8080279a",
+          "existing_claim": "Normalized native channel target, authored physical meaning/polarity depends on device binding. Do not globally call it power/lock/open.",
+          "proposed_partition": "shared_array_member_source_reuse",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "sensor_object_initialization.go writes3 identical triplets; object_device_commands.go selects requested channel; native005bbea4 dispatches005ba948/005ba7a0/005ba408",
+      "source_finding": "Same normalized target role in separate members of one native three-channel structure. Endpoint/art polarity belongs to the authored binding. These are not new global power/open concepts.",
+      "primary_evidence_bindings": [
+        {
+          "path": "actors/f4-council-shield-result.md",
+          "scope": "Root137 target2 causal panes1/0/1, channels0/1 held; source-common setter roles do not turn those held fields into visual passes."
+        },
+        {
+          "path": "notes/combat-checkpoint-protocol.md",
+          "scope": "Three exact setters clamp0..1 and echo targets rather than current interpolation."
+        }
+      ],
+      "owner_or_root_decision": "Prefer root review of one named target family/source-member reuse over automatic per-channel/per-asset trials. Preserve held-member dynamic limits.",
+      "proposed_oracle": null,
+      "missing_prerequisite": "No independently sensitive channel0/1 recipient is currently established by these selected reports."
+    },
+    {
+      "id": "object-channel-revision-members",
+      "proposed_partition": "shared_array_member_source_reuse",
+      "rows": [
+        {
+          "input_row_index": 191,
+          "source_id": "sym_8bc10d6f28d4379ec31c297e",
+          "symbol": "ObjectArgumentFields.Channel0Revision",
+          "canonical_case_ids": [
+            "actors::go.bap.ObjectArgumentFields.Channel0Revision"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/sensor_object_initialization.go",
+            "line": 118
+          },
+          "schema": "8080279a",
+          "existing_claim": "Strictly newer revision admits a channel target; equal/stale revision does not restart motion.",
+          "proposed_partition": "shared_array_member_source_reuse",
+          "status_changed": false
+        },
+        {
+          "input_row_index": 99,
+          "source_id": "sym_21228cbcc51022415e4ae5c0",
+          "symbol": "ObjectArgumentFields.Channel1Revision",
+          "canonical_case_ids": [
+            "actors::go.bap.ObjectArgumentFields.Channel1Revision"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/sensor_object_initialization.go",
+            "line": 121
+          },
+          "schema": "8080279a",
+          "existing_claim": "Strictly newer revision admits a channel target; equal/stale revision does not restart motion.",
+          "proposed_partition": "shared_array_member_source_reuse",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "writeObjectInitialArguments triplets -> native005bbea4 per-channel signed-newer gates",
+      "source_finding": "Same application-revision role across two other members, distinct from ImmediateRevision. Exact same helper/source, not F22 wire aliases.",
+      "primary_evidence_bindings": [
+        {
+          "path": "actors/f4-channel2-revision-root-review.json",
+          "scope": "Root150 qualifies equal/newer gate on channel2 only; all other channel values held."
+        },
+        {
+          "path": "notes/device-motion.md",
+          "scope": "Separates F4 32-bit counters from F22 16-bit revision and Boolean Immediate."
+        }
+      ],
+      "owner_or_root_decision": "Request source/member-family adjudication; do not require repeated values on every channel or auto-promote held members.",
+      "proposed_oracle": null,
+      "missing_prerequisite": "Distinct channel0/1 application oracle not supplied by these reports."
+    },
+    {
+      "id": "object-immediate-revisions",
+      "proposed_partition": "genuine_gap_already_investigated",
+      "rows": [
+        {
+          "input_row_index": 224,
+          "source_id": "sym_b66a48e6219adb9fdea1c595",
+          "symbol": "ObjectArgumentFields.Channel0ImmediateRevision",
+          "canonical_case_ids": [
+            "actors::go.bap.ObjectArgumentFields.Channel0ImmediateRevision"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/sensor_object_initialization.go",
+            "line": 119
+          },
+          "schema": "8080279a",
+          "existing_claim": "Matching newly accepted revision copies target directly to current instead of interpolation.",
+          "proposed_partition": "genuine_gap_already_investigated",
+          "status_changed": false
+        },
+        {
+          "input_row_index": 213,
+          "source_id": "sym_aa73baec4e57dd608c6fda32",
+          "symbol": "ObjectArgumentFields.Channel1ImmediateRevision",
+          "canonical_case_ids": [
+            "actors::go.bap.ObjectArgumentFields.Channel1ImmediateRevision"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/sensor_object_initialization.go",
+            "line": 122
+          },
+          "schema": "8080279a",
+          "existing_claim": "Matching newly accepted revision copies target directly to current instead of interpolation.",
+          "proposed_partition": "genuine_gap_already_investigated",
+          "status_changed": false
+        },
+        {
+          "input_row_index": 95,
+          "source_id": "sym_1d477fefe74cdda766a894f0",
+          "symbol": "ObjectArgumentFields.Channel2ImmediateRevision",
+          "canonical_case_ids": [
+            "actors::go.bap.ObjectArgumentFields.Channel2ImmediateRevision"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/sensor_object_initialization.go",
+            "line": 125
+          },
+          "schema": "8080279a",
+          "existing_claim": "Matching newly accepted revision copies target directly to current instead of interpolation.",
+          "proposed_partition": "genuine_gap_already_investigated",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "triplet secondint -> independent per-channel signed-newer flag; newer Revision must also admit setter; setter copies target to current when immediateflag true",
+      "source_finding": "Immediate is a genuine distinct temporal consumer. Do not call it equality with Revision. The existing Council channel2 work has source and normal interpolation but lacks a sufficient displayed timing oracle.",
+      "primary_evidence_bindings": [
+        {
+          "path": "environment/council-immediate-source-readiness-001.json",
+          "scope": "Exact counter/flag/setter source."
+        },
+        {
+          "path": "environment/council-immediate-wrapper-correction-003.json",
+          "scope": "Missing optional group/wrapper does not suppress native current interpolation."
+        },
+        {
+          "path": "environment/council-normal-motion-accepted-readiness-006.json",
+          "scope": "Normal native1/3,2/3 samples and threshold display bounds; no Immediate treatment or sufficient visual timing."
+        }
+      ],
+      "owner_or_root_decision": "Retain one investigated Immediate family gap. Do not duplicate environment work or label unplanned; additional channel examples are not automatic gates.",
+      "proposed_oracle": "If a displayed transition is time-sensitive above sampling/presentation uncertainty, compare matched normal/immediate/normal movements with monotonic Revision and held endpoints.",
+      "missing_prerequisite": "Current pane threshold art/0.1 simulation duration and renderer obstruction do not supply a resolved display-timing contrast."
+    },
+    {
+      "id": "interaction-sensed-revision",
+      "proposed_partition": "supporting_acknowledgement_with_primary_context",
+      "rows": [
+        {
+          "input_row_index": 122,
+          "source_id": "sym_3c2fe2f937478494a51963b0",
+          "symbol": "ObjectInteractionSenseState.Revision",
+          "canonical_case_ids": [
+            "actors::go.bap.ObjectInteractionSenseState.Revision"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/object_sense_state.go",
+            "line": 47
+          },
+          "schema": "80802021",
+          "existing_claim": "Accepted interaction authority revision echoed from native runtime+1c8.",
+          "proposed_partition": "supporting_acknowledgement_with_primary_context",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "native interaction component+1c8 ->00c8273c80802021 -> StoryValue.Integers[0] ->ObjectSenseState.Interaction Revision",
+      "source_finding": "Accepted authority revision is feedback/acknowledgement context, not another writable Active Boolean. It can qualify an interaction observation without a separate visible revision effect.",
+      "primary_evidence_bindings": [
+        {
+          "path": "actors/saber-interaction-root-independent-review001.json",
+          "scope": "Root167 actual interaction reports false2 -> true2 before later authority, then false3. Active association accepted; Revision comparator explicitly excluded."
+        }
+      ],
+      "owner_or_root_decision": "Source-role/primary-context proposal only. Do not promote feedback revision causality or invent a separate revision UI.",
+      "proposed_oracle": null,
+      "missing_prerequisite": "If a stronger comparator/effect claim is desired, its native admission/display consequence is a genuinely separate question, not supported by heldrevision2."
+    },
+    {
+      "id": "monitor-filter",
+      "proposed_partition": "distinct_control_requires_specific_context",
+      "rows": [
+        {
+          "input_row_index": 129,
+          "source_id": "sym_41a1cdbfd0dc13e3d8abc22d",
+          "symbol": "PlayerMonitorState.Filter",
+          "canonical_case_ids": [
+            "actors::go.bap.PlayerMonitorState.Filter"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/player_monitor_state.go",
+            "line": 8
+          },
+          "schema": "808006eb",
+          "existing_claim": "Intersects authored volume player mask with selected filter; null selects native participant mask.",
+          "proposed_partition": "distinct_control_requires_specific_context",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "PlayerMonitorState.record808006eb Filter ->native00c13308/0021621c -> filtered intersection; public_events.go monitorObservation/applyMonitorPresence consumes freshF28 counts",
+      "source_finding": "Independent F28 occupancy selection input; null falls back to native participant mask. Accepted F33/Holder/interaction filters do not qualify this recipient.",
+      "primary_evidence_bindings": [
+        {
+          "path": "v2/internal/bap/public_events.go",
+          "scope": "Exact occurrence/sequence ownership checks, Any/Count consistency and ephemeral presence/ringPlayers use."
+        },
+        {
+          "path": "actors/capture-reset013-root-independent-review.json",
+          "scope": "Reusable Moon event/player/scene/ring1 setup, not a monitor Filter contrast."
+        }
+      ],
+      "owner_or_root_decision": "Retain native monitor family as genuine. Reuse historical observations first, and do not request a new trial per Any/All/Count alias.",
+      "proposed_oracle": "Matched ordinary volume crossings under a source-qualified changed filter should change actual filtered occupancy and its legitimate gameplay consequence; never inject sensed values.",
+      "missing_prerequisite": "Exact alternative valid filter and a monitor-specific visible recipient/output join, distinct from the native capture count HUD."
+    },
+    {
+      "id": "monitor-sensed-fields",
+      "proposed_partition": "existing_observational_reuse_candidate",
+      "rows": [
+        {
+          "input_row_index": 130,
+          "source_id": "sym_4384a78fa9b479c743210aac",
+          "symbol": "PlayerMonitorSense.MatchedCount",
+          "canonical_case_ids": [
+            "actors::go.bap.PlayerMonitorSense.MatchedCount"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/player_monitor_state.go",
+            "line": 19
+          },
+          "schema": "808005c3",
+          "existing_claim": "Popcount of the filtered player intersection.",
+          "proposed_partition": "existing_observational_reuse_candidate",
+          "status_changed": false
+        },
+        {
+          "input_row_index": 148,
+          "source_id": "sym_58515ad6765a822bd2bbad12",
+          "symbol": "PlayerMonitorSense.AnyMatched",
+          "canonical_case_ids": [
+            "actors::go.bap.PlayerMonitorSense.AnyMatched"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/player_monitor_state.go",
+            "line": 18
+          },
+          "schema": "808005c3",
+          "existing_claim": "Nonempty intersection of player volume mask and selected filter.",
+          "proposed_partition": "existing_observational_reuse_candidate",
+          "status_changed": false
+        },
+        {
+          "input_row_index": 171,
+          "source_id": "sym_72e9a20b40180dc6d3987e5e",
+          "symbol": "PlayerMonitorSense.AllMatched",
+          "canonical_case_ids": [
+            "actors::go.bap.PlayerMonitorSense.AllMatched"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/player_monitor_state.go",
+            "line": 18
+          },
+          "schema": "808005c3",
+          "existing_claim": "Intersection equals selected filter; may be true for an empty filter, so not proof of occupancy.",
+          "proposed_partition": "existing_observational_reuse_candidate",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "native00c13308 nonempty/equality/popcount ->808005c3 fields0/1/2 ->playerMonitorSense ->public-event presence logic",
+      "source_finding": "Three independent named outputs describe the same native intersection. A single existing ordinary crossing run can associate all3 within a one-player filter context; no independent causal setter or all-player/multi-player theorem.",
+      "primary_evidence_bindings": [
+        {
+          "path": "captures/rpcs3/analysis/20261015-warsat-linked-players/counter-native-positive.json",
+          "scope": "Exact original F28:221 frames424/440/460/471 sequence4/5/6/7 and JPEG brackets show flags/count0/0/0 ->1/1/1 ->0/0/0 ->1/1/1 with Linked0/1/0/1."
+        },
+        {
+          "path": "captures/rpcs3/analysis/20261015-warsat-linked-players/counter-publication-negative.json",
+          "scope": "Same F28 pattern in prior run while Linked stays0. Critical exclusion: monitor feedback is not proved to drive HUD count."
+        }
+      ],
+      "owner_or_root_decision": "Highest existing-evidence reuse priority; root should independently decode whole originals and verify exact packet/image/selected-mask ordering before any observational status decision.",
+      "proposed_oracle": "Reuse four existing walk/image brackets, source/filter mask and full original batch, no new runtime. AllMatched claim limited to this one selected participant; empty-filter truth caveat retained.",
+      "missing_prerequisite": "Complete original trace/frame identity and source-mask verification, not a fresh emulator or forced feedback. Actor confirmed no additional already-qualified join beyond these receipts."
+    },
+    {
+      "id": "squad-candidate-set",
+      "proposed_partition": "authored_selector_not_per_content_test_matrix",
+      "rows": [
+        {
+          "input_row_index": 106,
+          "source_id": "sym_25bde5ce21d7791fd5378917",
+          "symbol": "SquadMemberSelection.CandidateSet",
+          "canonical_case_ids": [
+            "actors::go.bap.SquadMemberSelection.CandidateSet"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/squad_sensor_state.go",
+            "line": 38
+          },
+          "schema": "808015e1",
+          "existing_claim": "Selects one of three authored alternative member arrays; -1 sentinel meaning requires observation.",
+          "proposed_partition": "authored_selector_not_per_content_test_matrix",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "mission_population.go missionSquadCommands validates Alternative[CandidateSet] with legal0..2 ->SquadMemberSelection.write ->native0020de90/00247530",
+      "source_finding": "Chooses one of3 authored member-candidate arrays, not desired/live count. Native type/model identity depends on actual alternatives; no test for every index or content row.",
+      "primary_evidence_bindings": [
+        {
+          "path": "v2/internal/bap/mission_population.go",
+          "scope": "Actual alternative-array/nonempty-demand checks and fixedactor zero-demand rule."
+        },
+        {
+          "path": "actors/f1-controlled-core.md",
+          "scope": "Quota/lifetime primary context only; does not isolate CandidateSet."
+        }
+      ],
+      "owner_or_root_decision": "Keep one genuine selector role with a source-qualified pair only if authored arrays contain distinct renderable candidates. No random numeric sweep.",
+      "proposed_oracle": "In a fresh equal-lifetime/held quota setup, one legal authored alternative with visibly distinct member model could qualify the selector.",
+      "missing_prerequisite": "Exact same-squad compatible candidate pair and materialized source identities must be established; current selected reports do not supply that pair."
+    },
+    {
+      "id": "squad-placement-seed",
+      "proposed_partition": "allocation_policy_source_role",
+      "rows": [
+        {
+          "input_row_index": 141,
+          "source_id": "sym_4ec3a9ec4b3f8c51493fedee",
+          "symbol": "SquadSensorState.SpawnSeed",
+          "canonical_case_ids": [
+            "actors::go.bap.SquadSensorState.SpawnSeed"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/squad_sensor_state.go",
+            "line": 18
+          },
+          "schema": "8080071e",
+          "existing_claim": "Input to native candidate scorer; changes candidate selection rather than entity identity or activation clock.",
+          "proposed_partition": "allocation_policy_source_role",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "optional authority+48 -> native00246540 candidate scorer",
+      "source_finding": "Seed influences candidate scoring; it is not entity identity, population quota or activation time. An arbitrary pair may collide in its selected outcome.",
+      "primary_evidence_bindings": [
+        {
+          "path": "v2/internal/bap/squad_sensor_state.go",
+          "scope": "Typed optionaluint32 source and separate Generation/DesiredMemberCounts fields."
+        },
+        {
+          "path": "notes/static-encounter-reconstruction.md",
+          "scope": "Native candidate scoring context."
+        }
+      ],
+      "owner_or_root_decision": "Preserve source-only allocation role. Do not turn seed numbers/outcome permutations into mandatory trials.",
+      "proposed_oracle": null,
+      "missing_prerequisite": "No proven sensitive deterministic seed pair/selected candidate oracle in existing report context."
+    },
+    {
+      "id": "squad-routing-locators",
+      "proposed_partition": "authored_reference_or_policy_selector",
+      "rows": [
+        {
+          "input_row_index": 218,
+          "source_id": "sym_b04991d22099a274952eed56",
+          "symbol": "SquadSensorState.AIObjective",
+          "canonical_case_ids": [
+            "actors::go.bap.SquadSensorState.AIObjective"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/squad_sensor_state.go",
+            "line": 14
+          },
+          "schema": "8080071e",
+          "existing_claim": "Reference to authored AI objective, independent of visible HUD objective.",
+          "proposed_partition": "authored_reference_or_policy_selector",
+          "status_changed": false
+        },
+        {
+          "input_row_index": 252,
+          "source_id": "sym_e1336e9dc089bdee1e4680de",
+          "symbol": "SquadSensorState.PlacementSource",
+          "canonical_case_ids": [
+            "actors::go.bap.SquadSensorState.PlacementSource"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/squad_sensor_state.go",
+            "line": 24
+          },
+          "schema": "8080071e",
+          "existing_claim": "References another authored squad supplying direct placement points/regions.",
+          "proposed_partition": "authored_reference_or_policy_selector",
+          "status_changed": false
+        },
+        {
+          "input_row_index": 277,
+          "source_id": "sym_fba8a5afbb74f212805840cd",
+          "symbol": "SquadSensorState.ObjectiveAttachment",
+          "canonical_case_ids": [
+            "actors::go.bap.SquadSensorState.ObjectiveAttachment"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/squad_sensor_state.go",
+            "line": 27
+          },
+          "schema": "8080071e",
+          "existing_claim": "Selects an authored AI-objective policy-row attachment; -1 detaches. It is independent of selector/hash slot.",
+          "proposed_partition": "authored_reference_or_policy_selector",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "missionRoutedSquadState/missionSquadCommands publishes F3objective reference +policy selector/attachment; PlacementSource passes native+50 source squad to0020e7b8/00247530/002106c0",
+      "source_finding": "These are distinct routing/placement roles, not HUD objective identity and not alternate spellings for quota. Source values bind authored objectives, policy rows or another squad placement provider.",
+      "primary_evidence_bindings": [
+        {
+          "path": "v2/internal/bap/mission_population.go",
+          "scope": "Actual objective lookup and nonnegative selector/attachment validation."
+        },
+        {
+          "path": "captures/ps3/analysis/20261009-winter-reinforcement-review/lower01-authored-placement-native.txt",
+          "scope": "PlacementSource exact native source/ref path."
+        },
+        {
+          "path": "v2/internal/bap/blighted_chalice_population.go",
+          "scope": "Existing lower/upper routing policy and real movement/kills evidence are compound policy context, not isolated field passes."
+        }
+      ],
+      "owner_or_root_decision": "Keep precise roles/compound evidence. No one test per objective/attachment/contentID; only a named distinct routing claim would need an independently grounded placement/AI oracle.",
+      "proposed_oracle": null,
+      "missing_prerequisite": "Single-field compatible authored routing pair and held lifetime/candidate context are not yet qualified in selected reports."
+    },
+    {
+      "id": "actor-route-locators",
+      "proposed_partition": "genuine_route_intent_unresolved",
+      "rows": [
+        {
+          "input_row_index": 118,
+          "source_id": "sym_3933a73c9a9cb47d2396ce1c",
+          "symbol": "ActorRouteState.Reference",
+          "canonical_case_ids": [
+            "actors::go.bap.ActorRouteState.Reference"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/actor_sensor_state.go",
+            "line": 24
+          },
+          "schema": "80800868+20",
+          "existing_claim": "Reference within retained route configuration; target role needs a source-qualified authored route.",
+          "proposed_partition": "genuine_route_intent_unresolved",
+          "status_changed": false
+        },
+        {
+          "input_row_index": 163,
+          "source_id": "sym_683ce1af8cbda14d1f026d74",
+          "symbol": "ActorRouteState.Operation",
+          "canonical_case_ids": [
+            "actors::go.bap.ActorRouteState.Operation"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/actor_sensor_state.go",
+            "line": 25
+          },
+          "schema": "80800868+20",
+          "existing_claim": "Native route+2c uint32 with wire bias one; operation intent has not been established from its name.",
+          "proposed_partition": "genuine_route_intent_unresolved",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "exclusionZoneTransportCommands assigns F56 arrival/departure refs and operation0/1/2 through retained ActorRouteState; ActorSensorState.write encodes reference and bias1 uint32operation; native0025697c",
+      "source_finding": "Reference and Operation travel with actual transport routing but the labels approach/advance are server policy names, not recovered universal native enum meanings. Commands/passengers/route state co-change in ordinary scripts.",
+      "primary_evidence_bindings": [
+        {
+          "path": "v2/internal/bap/exclusion_zone_transport.go",
+          "scope": "Exact captured pilot arrival/departure and operation assignments; separate accepted actor path/passenger feedback guard."
+        },
+        {
+          "path": "v2/internal/bap/actor_sensor_state.go",
+          "scope": "Operation native+2c, range-1..fffffffe and retained route path."
+        }
+      ],
+      "owner_or_root_decision": "Retain a route family gap; do not demand every arrival/departure/contentID. No counter-only/operation sweep or infer meanings from policy switch labels.",
+      "proposed_oracle": "A source-qualified same actor/route operation can be observed via actual ship travel/path acknowledgement if ordinary source isolates it.",
+      "missing_prerequisite": "No held command/passenger/source route contrast or universal0/1/2 native intent is established by these reports."
+    },
+    {
+      "id": "actor-named-arguments",
+      "proposed_partition": "shared_typed_argument_family_with_distinct_consumers",
+      "rows": [
+        {
+          "input_row_index": 279,
+          "source_id": "sym_fd3baacab7bc11c47684daf7",
+          "symbol": "ActorRouteState.Arguments",
+          "canonical_case_ids": [
+            "actors::go.bap.ActorRouteState.Arguments"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/actor_sensor_state.go",
+            "line": 28
+          },
+          "schema": "80800868+20",
+          "existing_claim": "Named float4 configuration applied to expression writable names and named scalar-variable components without reallocating actor.",
+          "proposed_partition": "shared_typed_argument_family_with_distinct_consumers",
+          "status_changed": false
+        },
+        {
+          "input_row_index": 179,
+          "source_id": "sym_7872f125a93b29c823a5b473",
+          "symbol": "ActorRouteArgument.Name",
+          "canonical_case_ids": [
+            "actors::go.bap.ActorArgumentCommand.Name",
+            "actors::go.bap.ActorRouteArgument.Name"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/actor_sensor_state.go",
+            "line": 32
+          },
+          "schema": "80800868+60",
+          "existing_claim": "Authored named input hash. Route arguments support expression and scalar setters; command arguments support only writable expression names.",
+          "proposed_partition": "shared_typed_argument_family_with_distinct_consumers",
+          "status_changed": false
+        },
+        {
+          "input_row_index": 232,
+          "source_id": "sym_c247aac4f29e4cbf3ff1a792",
+          "symbol": "ActorRouteArgument.Values",
+          "canonical_case_ids": [
+            "actors::go.bap.ActorArgumentCommand.Values",
+            "actors::go.bap.ActorRouteArgument.Values"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/actor_sensor_state.go",
+            "line": 33
+          },
+          "schema": "80800868+60",
+          "existing_claim": "Float4 value supplied to the selected name; no universal units across content-bound names.",
+          "proposed_partition": "shared_typed_argument_family_with_distinct_consumers",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "actorNamedArgumentState replaces named float4 retainedconfig -> route0025697c ->001fe454 expression writable names plus001fe500 scalar components; ActorArgumentCommand uses00289640 ->001fe454 only",
+      "source_finding": "One name/value payload family, not an experiment per name, float component or wrapper. However route config and executable key8 command are not complete aliases: only the route path reaches the scalar component used by boss_phase.",
+      "primary_evidence_bindings": [
+        {
+          "path": "v2/internal/bap/actor_named_arguments.go",
+          "scope": "Actual copy/update/duplicate/capacity4/finite-value guards preserving allocation/route."
+        },
+        {
+          "path": "v2/internal/bap/exclusion_zone_transport.go",
+          "scope": "80296344 input is shared by route and command paths in compound transport scripts."
+        },
+        {
+          "path": "notes/static-encounter-reconstruction.md",
+          "scope": "SABER getter-only expression negative and separate scalar route path; no all-input equivalence."
+        }
+      ],
+      "owner_or_root_decision": "Retain source family and split scalar/expr recipient limit. A single real named visible effect could qualify the name/value role without per-content name coverage.",
+      "proposed_oracle": "Source-qualified boss_phase or transport input -> actual authored animation/attack/movement under held owner/lifetime; avoid menu-only label or compound purchase proof.",
+      "missing_prerequisite": "No independently reviewed legal same-context live argument contrast in the selected reports. Malok enum mapping below is source evidence, not an accepted gameplay witness."
+    },
+    {
+      "id": "malok-phase-policy-values",
+      "proposed_partition": "per_content_selector_or_server_policy",
+      "rows": [
+        {
+          "input_row_index": 211,
+          "source_id": "sym_a685e0e8faf07fbf45484db7",
+          "symbol": "malokInitialPhase",
+          "canonical_case_ids": [
+            "actors::enum.malokAttackPhase.0",
+            "actors::enum.malokAttackPhase.1",
+            "actors::enum.malokAttackPhase.2"
+          ],
+          "current_source": null,
+          "schema": null,
+          "existing_claim": null,
+          "proposed_partition": "per_content_selector_or_server_policy",
+          "status_changed": false
+        },
+        {
+          "input_row_index": 143,
+          "source_id": "sym_51b1708e730e8ee371fd6483",
+          "symbol": "malokFireBreathPhase",
+          "canonical_case_ids": [
+            "actors::enum.malokAttackPhase.0",
+            "actors::enum.malokAttackPhase.1",
+            "actors::enum.malokAttackPhase.2"
+          ],
+          "current_source": null,
+          "schema": null,
+          "existing_claim": null,
+          "proposed_partition": "per_content_selector_or_server_policy",
+          "status_changed": false
+        },
+        {
+          "input_row_index": 245,
+          "source_id": "sym_d6ec77186fd80a41766d507b",
+          "symbol": "malokFinalPhase",
+          "canonical_case_ids": [
+            "actors::enum.malokAttackPhase.0",
+            "actors::enum.malokAttackPhase.1",
+            "actors::enum.malokAttackPhase.2"
+          ],
+          "current_source": null,
+          "schema": null,
+          "existing_claim": null,
+          "proposed_partition": "per_content_selector_or_server_policy",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "blightedChaliceBossPhase maps enum0/1/2 to ActorRouteArgument ed8750e2 float4[0]; retained native808013f3 fallback graph110 compares AIinput5",
+      "source_finding": "These constants are concrete authored Malok choices within the shared named-argument family. Phase1 fire-breath /phase2 transition source graph is distinct from server health thresholds; constants are not three independent native field layouts.",
+      "primary_evidence_bindings": [
+        {
+          "path": "v2/internal/bap/blighted_chalice_population.go",
+          "scope": "Actual enum/bounds/float argument conversion and graph comment."
+        },
+        {
+          "path": "v2/internal/bap/actor_named_arguments.go",
+          "scope": "Shared native scalar input producer."
+        }
+      ],
+      "owner_or_root_decision": "Propose source/value mapping under the single argument family. No automatic phase/value content trial matrix or retail health-policy conclusion.",
+      "proposed_oracle": "A legal retained phase0/1 contrast with actual fire-breath/transition would be useful only after exact source actor/graph/runtime input is qualified.",
+      "missing_prerequisite": "No existing isolated visual phase result is indexed here; current mission policy changes other encounter state."
+    },
+    {
+      "id": "capture-owner-team",
+      "proposed_partition": "existing_terminal_observation_reuse_candidate",
+      "rows": [
+        {
+          "input_row_index": 176,
+          "source_id": "sym_74fc79ecb0b2aecfe29f3b9e",
+          "symbol": "ObjectCaptureSense.OwnerTeam",
+          "canonical_case_ids": [
+            "actors::go.bap.ObjectCaptureSense.OwnerTeam"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/object_capture_sense.go",
+            "line": 8
+          },
+          "schema": "8080244d",
+          "existing_claim": "Capturing owner team changed through native capture terminal; fraction alone is not terminal.",
+          "proposed_partition": "existing_terminal_observation_reuse_candidate",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "native capture terminal00397fa4 /808026f4 ->8080244d offset0 ->ObjectSenseState.Capture OwnerTeam; publicEvents completion requires nonlocal->actualnativeplayerteam",
+      "source_finding": "True terminal ownership is distinct from fractional progress and a writable UI flag. A historical exact-ordered terminal already exists beyond the root164 partial-progress witness.",
+      "primary_evidence_bindings": [
+        {
+          "path": "captures/rpcs3/analysis/20261015-warsat-progress/native-progress-positive.json",
+          "scope": "Source generation1 OwnerTeam-2->0 terminal, actual character-team qualification and objective disappearance/phase4/receipt; compact proof only, not root acceptance of this field."
+        },
+        {
+          "path": "actors/warsat-capture-root-independent-review001.json",
+          "scope": "Roots164/165 cover partial Fraction and joint reset setup, explicitly not owner-domain/completion acceptance."
+        }
+      ],
+      "owner_or_root_decision": "Separate reuse candidate after monitor primary review; require exact original terminal/team/UI ordering. No new defense/completion replay merely to get this name.",
+      "proposed_oracle": "Observe preterminal ownership different from admittedteam then actual native terminalteam with original end UI. Association only, not sensed-field setter causality.",
+      "missing_prerequisite": "Original full terminal C06/schema/selectedteam and image ordering still need independent review; do not infer completion from code15 or note text."
+    },
+    {
+      "id": "capture-owner-reset-ack",
+      "proposed_partition": "supporting_acknowledgement_with_primary_context",
+      "rows": [
+        {
+          "input_row_index": 188,
+          "source_id": "sym_889592acc597c85aaed18419",
+          "symbol": "ObjectCaptureSense.OwnerResetRevision",
+          "canonical_case_ids": [
+            "actors::go.bap.ObjectCaptureSense.OwnerResetRevision"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/object_capture_sense.go",
+            "line": 11
+          },
+          "schema": "8080244d",
+          "existing_claim": "Echo of separate owner-change reset word; its full native role remains unresolved.",
+          "proposed_partition": "supporting_acknowledgement_with_primary_context",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "Capture() maps dynamic8080244d integer2 to OwnerResetRevision; qualifiedObjectCapture compares argument.Unknown0C to this feedback",
+      "source_finding": "Separate owner-change reset word/echo used for coherence; currently0held in qualified Warsat013. It is not accepted ResetRevision or generic capture Revision.",
+      "primary_evidence_bindings": [
+        {
+          "path": "actors/capture-reset013-root-independent-review.json",
+          "scope": "Root184 holds Unknown0C/owner reset0 during actual hold/release; reset-field causal result is separate."
+        },
+        {
+          "path": "actors/capture-sensed-root-independent-review013.json",
+          "scope": "Root212 accepts sensed HoldReset/ResetRevision only; OwnerResetRevision excluded."
+        }
+      ],
+      "owner_or_root_decision": "Keep supporting coherence role and explicit unresolved nonzero behavior; do not create a standalone UI numeric test or auto-promote it.",
+      "proposed_oracle": null,
+      "missing_prerequisite": "No distinct owner-change callback/output oracle for this word established."
+    },
+    {
+      "id": "capture-filter",
+      "proposed_partition": "distinct_visible_control_requires_specific_pair",
+      "rows": [
+        {
+          "input_row_index": 251,
+          "source_id": "sym_e11ea2f075df22ac89fcf273",
+          "symbol": "ObjectCaptureArgument.Filter",
+          "canonical_case_ids": [
+            "actors::go.bap.ObjectCaptureArgument.Filter"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/sensor_object_initialization.go",
+            "line": 42
+          },
+          "schema": "808029fe",
+          "existing_claim": "Exact authored receiver filter restricts qualifying capturers; null-filter behavior needs separate control.",
+          "proposed_partition": "distinct_visible_control_requires_specific_pair",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "public_events.go binds site.Filter to capture808029fe; native00397fa4 uses that controller filter to restrict capturers",
+      "source_finding": "Genuine capture eligibility/reference input, distinct from Holder.Filter221 and monitor Filter even where they reference the same F33.",
+      "primary_evidence_bindings": [
+        {
+          "path": "actors/capture-reset013-root-independent-review.json",
+          "scope": "Exact Moon capturefilter25211add:F33:222 held in root184, native effective/contact1 and progress positive."
+        },
+        {
+          "path": "actors/warsat-capture-historical-review.json",
+          "scope": "Native mask derives from contact and optionalfilter; no field-specific filter contrast."
+        }
+      ],
+      "owner_or_root_decision": "One future capture-filter case can cover named role; no alternate-asset matrix. Not immediately live-ready from existing retained proofs.",
+      "proposed_oracle": "With other capture state/contact/source held, switch only between two legal allocated filters with known selected-player inclusion/exclusion and observe actual native contact/progress HUD.",
+      "missing_prerequisite": "Need exact legal alternate reference and native null/empty semantics; do not alter filter contents simultaneously and call it a reference-only control."
+    },
+    {
+      "id": "capture-generic-revision",
+      "proposed_partition": "supporting_command_revision_with_unresolved_effect",
+      "rows": [
+        {
+          "input_row_index": 255,
+          "source_id": "sym_e39c86878cbbfcd856414883",
+          "symbol": "ObjectCaptureArgument.Revision",
+          "canonical_case_ids": [
+            "actors::go.bap.ObjectCaptureArgument.Revision"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/sensor_object_initialization.go",
+            "line": 38
+          },
+          "schema": "808029fe",
+          "existing_claim": "Published capture request revision; native behavior beyond qualification must be established independently of reset revision.",
+          "proposed_partition": "supporting_command_revision_with_unresolved_effect",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "publicEvents occurrence ->808029fe Revision copied native receiver+3c, independent of ResetRevision latch",
+      "source_finding": "A distinct command field whose additional native consequences remain unresolved. It cannot inherit the ResetRevision comparator by name.",
+      "primary_evidence_bindings": [
+        {
+          "path": "actors/capture-reset013-root-independent-review.json",
+          "scope": "Revision1 held throughout positive hold/release; root184 excludes generic Revision meaning."
+        },
+        {
+          "path": "v2/internal/bap/sensor_object_initialization.go",
+          "scope": "Explicit separate fields and newer ResetRevision latch documentation."
+        }
+      ],
+      "owner_or_root_decision": "Retain source/command coherence role plus genuine native edge. No arbitrary counter sweep or claimed duplicate ResetRevision test.",
+      "proposed_oracle": null,
+      "missing_prerequisite": "Concrete reader/output for receiver+3c beyond copy, rather than a similarly named revision effect."
+    },
+    {
+      "id": "object-generation-feedback",
+      "proposed_partition": "supporting_lifetime_acknowledgement",
+      "rows": [
+        {
+          "input_row_index": 217,
+          "source_id": "sym_afe3ddc9743b8058a5d0f67e",
+          "symbol": "ObjectSenseState.Generation",
+          "canonical_case_ids": [
+            "actors::go.bap.ObjectSenseState.Generation"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/object_sense_state.go",
+            "line": 6
+          },
+          "schema": "80800387",
+          "existing_claim": "Acknowledged object allocation generation.",
+          "proposed_partition": "supporting_lifetime_acknowledgement",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "StorySenseRecord.State -> ObjectState.Generation, client0021546c header from objectcontroller+1f0; checkpoint_object_lifetime validates against authority",
+      "source_finding": "Sensed lifetime acknowledgement supports identity guards; it does not itself prove liveentity or death. Distinct from F2generation and authorityreset.",
+      "primary_evidence_bindings": [
+        {
+          "path": "actors/warmind-array-root-independent-review001.json",
+          "scope": "Root188 original F4generation1 held with HasLiveEntity true/false; source/identity context only."
+        },
+        {
+          "path": "inventory/root-scope-adjudications.jsonl:2015",
+          "scope": "Accepted exact accessor/lifetime association, no visual status change."
+        }
+      ],
+      "owner_or_root_decision": "Propose supporting lifetime role rather than a forced numeric UI experiment. Preserve native source association; no status exclusion or promotion by this audit.",
+      "proposed_oracle": null,
+      "missing_prerequisite": "If a separate generation reset effect is claimed, its actual F4 lifecycle/placement consequence needs its own context; held1 is not a contrast."
+    },
+    {
+      "id": "object-placement-feedback",
+      "proposed_partition": "allocation_feedback_and_authored_selector",
+      "rows": [
+        {
+          "input_row_index": 231,
+          "source_id": "sym_beb37ae7efd302e1a02ca30a",
+          "symbol": "ObjectSenseState.SelectedPlacement",
+          "canonical_case_ids": [
+            "actors::go.bap.ObjectSenseState.SelectedPlacement"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/object_sense_state.go",
+            "line": 8
+          },
+          "schema": "80800387",
+          "existing_claim": "Index of selected authored80800406 placement, not a kill or interaction count.",
+          "proposed_partition": "allocation_feedback_and_authored_selector",
+          "status_changed": false
+        },
+        {
+          "input_row_index": 201,
+          "source_id": "sym_9a7cc922cab0738aed32f1c7",
+          "symbol": "ObjectSenseState.UsedPlacements",
+          "canonical_case_ids": [
+            "actors::go.bap.ObjectSenseState.UsedPlacements"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/object_sense_state.go",
+            "line": 9
+          },
+          "schema": "80800387",
+          "existing_claim": "Bitset of previously selected authored placements, not damage/death count.",
+          "proposed_partition": "allocation_feedback_and_authored_selector",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "ObjectState maps sensed Counter/[2]Words ->native0021546c selected80800406 placementindex/prior-used bitset",
+      "source_finding": "These are placement-selection feedback, not kills/objectcounts. Keep one allocator/placement family, not a test per bit or authoredplacement.",
+      "primary_evidence_bindings": [
+        {
+          "path": "inventory/root-scope-adjudications.jsonl:2017",
+          "scope": "Exact SelectedPlacement accessor/source role."
+        },
+        {
+          "path": "inventory/root-scope-adjudications.jsonl:2018",
+          "scope": "Two prior-choice words, no completion/kill meaning."
+        },
+        {
+          "path": "actors/warmind-array-root-independent-review001.json",
+          "scope": "Qualified HasLiveEntity visual context does not prove placement-index semantics."
+        }
+      ],
+      "owner_or_root_decision": "Retain genuine placement outcome association if an actual chosen model/location is observed; no sensed-field write experiment/bit sweep.",
+      "proposed_oracle": null,
+      "missing_prerequisite": "Need source-qualified authored placementarray and exact observed allocation/source identity to a visible placement; existing selected reports do not isolate that relation."
+    },
+    {
+      "id": "patrol-terminal-reference",
+      "proposed_partition": "genuine_reference_role_unresolved",
+      "rows": [
+        {
+          "input_row_index": 87,
+          "source_id": "sym_115e42c85de8d307413ce8e0",
+          "symbol": "PatrolTerminalArgument.Reference",
+          "canonical_case_ids": [
+            "actors::go.bap.PatrolTerminalArgument.Reference"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/sensor_object_initialization.go",
+            "line": 64
+          },
+          "schema": "80802ba1",
+          "existing_claim": null,
+          "proposed_partition": "genuine_reference_role_unresolved",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "ObjectInitialArgument.Patrol ->80802ba1 fullreference; current patrol producer retains nil/assigned authoredsource; native terminal receiver path",
+      "source_finding": "Reference is a typed target in the patrol argument. It is not the accepted Available Boolean and its native role cannot be inferred from marker visibility.",
+      "primary_evidence_bindings": [
+        {
+          "path": "actors/patrol-available-result004.json",
+          "scope": "Root186 nearby marker/distance visibility only; GetMission remains and acceptance nottested, Reference held."
+        },
+        {
+          "path": "inventory/root-scope-adjudications.jsonl:157",
+          "scope": "Root explicitly retains this typedtarget/interaction context, not a HUD-container exclusion."
+        }
+      ],
+      "owner_or_root_decision": "Keep exact unresolved terminal target role; no surrogatefield or guessedalternate source.",
+      "proposed_oracle": null,
+      "missing_prerequisite": "Native Reference consumer target/type and one valid alternate/readable action/widget consequence."
+    },
+    {
+      "id": "actor-filter-reference",
+      "proposed_partition": "distinct_predicate_domain_gap",
+      "rows": [
+        {
+          "input_row_index": 187,
+          "source_id": "sym_87af127e8d1e0af43189d764",
+          "symbol": "ActorFilterPredicate.Actor",
+          "canonical_case_ids": [
+            "actors::go.bap.ActorFilterPredicate.Actor"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/mission_control_sensors.go",
+            "line": 162
+          },
+          "schema": "8080091d",
+          "existing_claim": "AI actor reference, distinct from player enumeration or player-sensor reference.",
+          "proposed_partition": "distinct_predicate_domain_gap",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "ActorFilterPredicate.writeFilter8080091d ->SensorReference ->native AIactor resolver; Fist/Cerberus/ShieldBrothers production predicates target exactF2 actors",
+      "source_finding": "AIactor-domain reference is not PlayerFilter enumeration, PlayerSensorReference or Holder.Filter. Source/schema commonality does not close this matcher.",
+      "primary_evidence_bindings": [
+        {
+          "path": "v2/internal/bap/fist_of_crota_population.go",
+          "scope": "Actual actor predicate+holder source binding for blast boss."
+        },
+        {
+          "path": "v2/internal/bap/devils_lair_projection.go",
+          "scope": "Authored ultra-servitor actorfilter used alongside separate holder state."
+        },
+        {
+          "path": "actors/player-reference-root-independent-review001.json",
+          "scope": "Root193 is player-sensor808005f2, not AIactor8080091d."
+        }
+      ],
+      "owner_or_root_decision": "Retain one concrete AIactor matcher family gap; not everyAI/content reference.",
+      "proposed_oracle": "Two source-qualified owned AI targets/null with a visible recipient-sensitive attached effect could distinguish selection after native binding is known.",
+      "missing_prerequisite": "No currently qualified AIrecipient effect+safe alternative within these retained proofs; do not treat player-reference proof as AI proof."
+    },
+    {
+      "id": "volume-reference-and-operation",
+      "proposed_partition": "shared_predicate_context_and_authored_locator",
+      "rows": [
+        {
+          "input_row_index": 203,
+          "source_id": "sym_9f435cf41ddade90a2068ef8",
+          "symbol": "VolumeFilterPredicate.Volume",
+          "canonical_case_ids": [
+            "actors::go.bap.VolumeFilterPredicate.Volume"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/mission_control_sensors.go",
+            "line": 149
+          },
+          "schema": "8080046e",
+          "existing_claim": "Authored volume reference for occupancy matching.",
+          "proposed_partition": "shared_predicate_context_and_authored_locator",
+          "status_changed": false
+        },
+        {
+          "input_row_index": 254,
+          "source_id": "sym_e2f6fcc864cce5b9d5965ee5",
+          "symbol": "VolumeFilterPredicate.Operation",
+          "canonical_case_ids": [
+            "actors::go.bap.VolumeFilterPredicate.Operation"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/mission_control_sensors.go",
+            "line": 147
+          },
+          "schema": "8080046e",
+          "existing_claim": "Include0 adds matched entity IDs; Exclude1 removes matched IDs from existing set.",
+          "proposed_partition": "shared_predicate_context_and_authored_locator",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "VolumeFilterPredicate.writeFilter uses commonwriteObjectFilterHeader thenInside+Volume;native002867f4 set include/remove combines predicate matches",
+      "source_finding": "Volume is an authored locator and Operation is shared ordered-set algebra. Their held context is separately stronger than no plan, but is not isolated selector causality.",
+      "primary_evidence_bindings": [
+        {
+          "path": "actors/volume-inside-root-independent-review004.json",
+          "scope": "Root218 exact fixedvolume/source/owner bounds with Inside false/true/false; Volume reference and operations held."
+        },
+        {
+          "path": "actors/player-reference-operation-root-independent-review001.json",
+          "scope": "Root202 PlayerInclude/Exclude orderedset consumer, separate predicate matcher."
+        },
+        {
+          "path": "v2/internal/bap/mission_control_sensors.go",
+          "scope": "Exact common operationheader versus variant-specific volume match/ref payload."
+        }
+      ],
+      "owner_or_root_decision": "Root may adjudicate source/shared-operation/member reuse against primary references; no automatic new enum/value or volume-content trial. Preserve no Volume/Operation causal promotion.",
+      "proposed_oracle": "Only if an independent locator or set-combination claim remains: same legalvolume matching and known set, change one operation/reference with actual Shielded/DeployGhost oracle.",
+      "missing_prerequisite": "No new isolated Volume reference or Volume.Operation control in selected reports; current exact primary source/Inside context should be reused."
+    },
+    {
+      "id": "effect-operation",
+      "proposed_partition": "shared_set_operation_active_identifier_limit",
+      "rows": [
+        {
+          "input_row_index": 269,
+          "source_id": "sym_f722c4cd8d543881bbb1a171",
+          "symbol": "PlayerEffectFilterPredicate.Operation",
+          "canonical_case_ids": [
+            "actors::go.bap.PlayerEffectFilterPredicate.Operation"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/mission_control_sensors.go",
+            "line": 131
+          },
+          "schema": "80800623",
+          "existing_claim": "Include0 adds matched entity IDs; Exclude1 removes matched IDs from existing set.",
+          "proposed_partition": "shared_set_operation_active_identifier_limit",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "CommonwriteObjectFilterHeader validates Include0/Exclude1 then effect schema80800623 Identifier matcher",
+      "source_finding": "Operation is the same typed/native orderedset include/remove role; effect-attachment matcher is independent and actor-owned Identifier research remains active.",
+      "primary_evidence_bindings": [
+        {
+          "path": "actors/player-reference-operation-root-independent-review001.json",
+          "scope": "Root202 qualifies player predicate operation in its exact Lair filter context."
+        },
+        {
+          "path": "v2/internal/bap/mission_control_sensors.go",
+          "scope": "Same header plus separate00581308/00291dc0/004a0cb4 attached-component matcher."
+        }
+      ],
+      "owner_or_root_decision": "Source reuse proposal only. No new effect invocation or interference with Identifier; do not claim active/enable semantics.",
+      "proposed_oracle": null,
+      "missing_prerequisite": "Actor-owned exact attachment/Identifier context must remain separate; this audit does not close it."
+    },
+    {
+      "id": "trigger-enabled",
+      "proposed_partition": "distinct_native_gate_needs_consumer_oracle",
+      "rows": [
+        {
+          "input_row_index": 184,
+          "source_id": "sym_80dd0e47380e43a52204159c",
+          "symbol": "TriggerInitialState.Enabled",
+          "canonical_case_ids": [
+            "actors::go.bap.TriggerInitialState.Enabled"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/sensor_initialization.go",
+            "line": 38
+          },
+          "schema": "80800463",
+          "existing_claim": null,
+          "proposed_partition": "distinct_native_gate_needs_consumer_oracle",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "SensorInitialState.Trigger ->80800463; applyMissionSensorCommand stamps clock when enabled; authoredF29 triggers issue missioninputs underownpredicate",
+      "source_finding": "A real trigger authority gate distinct from F4allocation/F63Ghost. Ordinary producers may co-change ActivationTick, so a nominal Boolean toggle need not be a sole-leaf control.",
+      "primary_evidence_bindings": [
+        {
+          "path": "inventory/root-scope-adjudications.jsonl:2029",
+          "scope": "Exact source/gate and clock-preparation distinction, no native result."
+        },
+        {
+          "path": "v2/internal/bap/sensor_commands.go",
+          "scope": "Ordinary command application override."
+        },
+        {
+          "path": "v2/internal/bap/black_garden_presentation.go",
+          "scope": "One real pt_center trigger producer; contentname alone not effect qualification."
+        }
+      ],
+      "owner_or_root_decision": "Retain one genuine family29gate question, not a test per mission trigger.",
+      "proposed_oracle": "Known authoredtrigger: ordinary crossing should produce/withhold actual source-bound dialogue/objective event with Enabled held/change and explicitclock companion disclosure.",
+      "missing_prerequisite": "Exact native entry/contact/scheduling consumer and existing sensitive one-trigger UI/event baseline; no generic triggerword proof."
+    },
+    {
+      "id": "trigger-activation-clock",
+      "proposed_partition": "genuine_scheduling_edge_unresolved",
+      "rows": [
+        {
+          "input_row_index": 246,
+          "source_id": "sym_d71609494ff7ec6a765c6bdc",
+          "symbol": "TriggerInitialState.ActivationTick",
+          "canonical_case_ids": [
+            "actors::go.bap.TriggerInitialState.ActivationTick"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/sensor_initialization.go",
+            "line": 41
+          },
+          "schema": "80800463",
+          "existing_claim": null,
+          "proposed_partition": "genuine_scheduling_edge_unresolved",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "Initialization serializes supplied signed32; ordinary applyMissionSensorCommand overwrites with int32(clock) when enabling",
+      "source_finding": "Real producer distinction: zero initializer does not prove nonzeroclock semantics or units. Not elapsedtimer, commandrevision or walltime alias.",
+      "primary_evidence_bindings": [
+        {
+          "path": "inventory/root-scope-adjudications.jsonl:2030",
+          "scope": "Explicit rawinitializer vs ordinary clock source contract."
+        },
+        {
+          "path": "v2/internal/bap/sensor_commands.go",
+          "scope": "Actual overwriting producer; no meaningful arbitraryinteger test."
+        }
+      ],
+      "owner_or_root_decision": "Keep precise scheduling-reader gap; do not invent threshold/sweep or another timerUI test.",
+      "proposed_oracle": null,
+      "missing_prerequisite": "Native clock comparison/use and supported clock-relative contrasting values with actual trigger event oracle."
+    },
+    {
+      "id": "trigger-group-source",
+      "proposed_partition": "genuine_reference_edge_unresolved",
+      "rows": [
+        {
+          "input_row_index": 265,
+          "source_id": "sym_f3bec61f02c3c0106b3f70ad",
+          "symbol": "TriggerGroupState.Source",
+          "canonical_case_ids": [
+            "actors::native.trigger_group.source"
+          ],
+          "current_source": null,
+          "schema": null,
+          "existing_claim": null,
+          "proposed_partition": "genuine_reference_edge_unresolved",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "8080040e SensorReference; Guardian/Echo/Crota producers bind F58 polygons/volumes; native fullsource consumer unresolved",
+      "source_finding": "Source identifies an authoredvolume/group relationship, not a general triggerEnabled/activation clock.",
+      "primary_evidence_bindings": [
+        {
+          "path": "inventory/root-scope-adjudications.jsonl:1070",
+          "scope": "Accepted current source-only definition with explicit native/visible gap."
+        },
+        {
+          "path": "v2/internal/bap/echo_chamber_environment.go",
+          "scope": "Actual F58source producer."
+        }
+      ],
+      "owner_or_root_decision": "Retain one native routing edge, no trial for everyauthoredvolume.",
+      "proposed_oracle": null,
+      "missing_prerequisite": "Full native reference consumer and independent visible routing result."
+    },
+    {
+      "id": "loot-controller",
+      "proposed_partition": "genuine_controller_gate_and_source_gap",
+      "rows": [
+        {
+          "input_row_index": 272,
+          "source_id": "sym_f8ef09182b8231b9710aafbd",
+          "symbol": "LootSensorState.Enabled",
+          "canonical_case_ids": [
+            "actors::go.bap.LootSensorState.Enabled"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/story_command_state.go",
+            "line": 115
+          },
+          "schema": "80802317",
+          "existing_claim": "Enables authored native loot controller; physical drop production is separate from inventory grant.",
+          "proposed_partition": "genuine_controller_gate_and_source_gap",
+          "status_changed": false
+        },
+        {
+          "input_row_index": 166,
+          "source_id": "sym_68a0dd08d19cc3daae622d4d",
+          "symbol": "LootSensorState.Source",
+          "canonical_case_ids": [
+            "actors::go.bap.LootSensorState.Source"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/story_command_state.go",
+            "line": 116
+          },
+          "schema": "80802317",
+          "existing_claim": "Source sensor reference for authored loot controller; exact source-trigger semantics require a qualified producer.",
+          "proposed_partition": "genuine_controller_gate_and_source_gap",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "storySensorCommand F35 ->80802317 Enabled/Source/Unknown0C; LastArray/WorldsGrave/currenteffectcommands enable/disable with nullSource",
+      "source_finding": "This authoredloot controller is separate from selectedphysicalallocation and0259pickup. Existing Shiplink joint allocation observation does not establish F35Enabled/Source behavior.",
+      "primary_evidence_bindings": [
+        {
+          "path": "inventory/root-scope-adjudications.jsonl:2040",
+          "scope": "Exact Boolean authoredcontroller source-only role."
+        },
+        {
+          "path": "inventory/root-scope-adjudications.jsonl:2041",
+          "scope": "Independent reference currentlynull; not allocationnonce/itemkey/F4source."
+        },
+        {
+          "path": "v2/internal/bap/last_array.go",
+          "scope": "Actual producer nullSource withEnabledflag."
+        }
+      ],
+      "owner_or_root_decision": "Retain single controller family gap. No broadloot/probability/drop-ID work.",
+      "proposed_oracle": "If source proves a qualified lootcontroller activation, observe real physicaldrop/request with Enabledonly and held input source.",
+      "missing_prerequisite": "No current native physicaldrop sensitivity/trigger and no valid nonnullSource meaning/pair in these reports."
+    },
+    {
+      "id": "loot-category-forwarding",
+      "proposed_partition": "forwarded_shared_primary_leaf",
+      "rows": [
+        {
+          "input_row_index": 264,
+          "source_id": "sym_f2c1ca5802c080a617e4234a",
+          "symbol": "lootAllocation.Category",
+          "canonical_case_ids": [
+            "actors::native.loot_allocation.category"
+          ],
+          "current_source": null,
+          "schema": null,
+          "existing_claim": null,
+          "proposed_partition": "forwarded_shared_primary_leaf",
+          "status_changed": false
+        },
+        {
+          "input_row_index": 153,
+          "source_id": "sym_62033a720610eb2d31fcf111",
+          "symbol": "LootPickupRequest.Category",
+          "canonical_case_ids": [
+            "actors::native.loot_allocation.category"
+          ],
+          "current_source": null,
+          "schema": null,
+          "existing_claim": null,
+          "proposed_partition": "forwarded_shared_primary_leaf",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "buildLootAllocationDelta81829.field2 value+1 ->native80801757Category echo ->ParseLootPickupRequest ->DB pickup compares persistedallocation",
+      "source_finding": "One actual physicalallocation category is copied/echoed into pickup request. Category5 is observedgenericdrop and current supported policy; not a vocabulary of15 named classes.",
+      "primary_evidence_bindings": [
+        {
+          "path": "actors/loot-pickup-source-case-definitions.json",
+          "scope": "Both sourceIDs already join one native.loot_allocation.category case."
+        },
+        {
+          "path": "inventory/root-scope-adjudications.jsonl:773",
+          "scope": "Exact allocationleaf remains nativepending."
+        },
+        {
+          "path": "inventory/root-scope-adjudications.jsonl:789",
+          "scope": "Request exactforward/compare tosamepersistedprimaryallocation."
+        }
+      ],
+      "owner_or_root_decision": "Review one primarycategory association; do not require independent mutation per forwarding copy. No sourceonly exclusion or dynamic promotion withoutroot.",
+      "proposed_oracle": "Use existing actual allocation5 +native0259echo withphysicalpickup context before any new contrast.",
+      "missing_prerequisite": "Whole original physicalallocation/pickup/visible join not reviewed for category; otherlegalcategory semantics unknown."
+    },
+    {
+      "id": "loot-completion-results",
+      "proposed_partition": "shared_completion_enum_with_failure_name_limit",
+      "rows": [
+        {
+          "input_row_index": 151,
+          "source_id": "sym_5c57f7fb3b784474847c5514",
+          "symbol": "lootPickupSucceeded",
+          "canonical_case_ids": [
+            "actors::native.loot_pickup.completion_result"
+          ],
+          "current_source": null,
+          "schema": null,
+          "existing_claim": null,
+          "proposed_partition": "shared_completion_enum_with_failure_name_limit",
+          "status_changed": false
+        },
+        {
+          "input_row_index": 225,
+          "source_id": "sym_ba95248c17aeb0ecb7f4c5b4",
+          "symbol": "lootPickupRejected",
+          "canonical_case_ids": [
+            "actors::native.loot_pickup.completion_result"
+          ],
+          "current_source": null,
+          "schema": null,
+          "existing_claim": null,
+          "proposed_partition": "shared_completion_enum_with_failure_name_limit",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "buildLootPickupResult ->generated808017ab requiredresult80801796 +zero818ffnonce;quest_loot dispatch chooses0success/1genericreject",
+      "source_finding": "Two enumconstants share one completionresult consumer. Success0 iscaptured; rejected1 isreconstructed generic non-success, not a recovered retail-specific error name.",
+      "primary_evidence_bindings": [
+        {
+          "path": "actors/loot-pickup-source-case-definitions.json",
+          "scope": "Explicit native.loot_pickup.completion_result caseand scoped0/1 assumptions."
+        },
+        {
+          "path": "inventory/root-scope-adjudications.jsonl:796",
+          "scope": "Succeeded source review notvisualproof."
+        },
+        {
+          "path": "inventory/root-scope-adjudications.jsonl:797",
+          "scope": "Rejected source review notretailname orUIproof."
+        }
+      ],
+      "owner_or_root_decision": "One completionfamily question, no enum/value sweep ortransaction-policy matrix. Keep source/reconstructedname distinction.",
+      "proposed_oracle": "Native successfulphysicalpickup disappearance/ack versusactualowned rejectionfeedback couldqualify scopedcompletion behavior ifrealUIexists.",
+      "missing_prerequisite": "No qualified distinctnativefailure/errorwidget in existing reports; successcontext sharedwithphysicalallocation."
+    },
+    {
+      "id": "accepted-holder-filter-skip",
+      "proposed_partition": "skipped_parent_scope",
+      "rows": [
+        {
+          "input_row_index": 137,
+          "source_id": "sym_4a1b39820240c564d3d27221",
+          "symbol": "HolderSensorState.Filter",
+          "canonical_case_ids": [
+            "actors::go.bap.HolderSensorState.Filter"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/mission_control_sensors.go",
+            "line": 14
+          },
+          "schema": "8080065c",
+          "existing_claim": "Selects filter; null falls back to tagged target collection, not implicitly all players.",
+          "proposed_partition": "skipped_parent_scope",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "Already acceptedroot221; no reaudit",
+      "source_finding": "Explicitly skipped as instructed.",
+      "primary_evidence_bindings": [
+        {
+          "path": "actors/holder-filter-root-independent-review001.json",
+          "scope": "Accepted soleFilter scope preserved."
+        }
+      ],
+      "owner_or_root_decision": "Nochanges.",
+      "proposed_oracle": null,
+      "missing_prerequisite": null
+    },
+    {
+      "id": "active-effect-identifier-skip",
+      "proposed_partition": "skipped_parent_scope",
+      "rows": [
+        {
+          "input_row_index": 239,
+          "source_id": "sym_cd32d024f5b951208bbf3374",
+          "symbol": "PlayerEffectFilterPredicate.Identifier",
+          "canonical_case_ids": [
+            "actors::go.bap.PlayerEffectFilterPredicate.Identifier"
+          ],
+          "current_source": {
+            "path": "v2/internal/bap/mission_control_sensors.go",
+            "line": 132
+          },
+          "schema": "80800623",
+          "existing_claim": "Matches attached player component definition8080255d+54; not independent enabled/active status.",
+          "proposed_partition": "skipped_parent_scope",
+          "status_changed": false
+        }
+      ],
+      "actual_producer_consumer": "Actor-owned offline Identifier research remains separate",
+      "source_finding": "Explicitly skipped as instructed.",
+      "primary_evidence_bindings": [
+        {
+          "path": "actors/remaining-readiness-after-root221.json",
+          "scope": "Current actor ownership/pointer request confirmed."
+        }
+      ],
+      "owner_or_root_decision": "Nochanges/no overlapping research.",
+      "proposed_oracle": null,
+      "missing_prerequisite": null
+    }
+  ],
+  "source_hashes": [
+    {
+      "path": "v2/internal/bap/mission_control_sensors.go",
+      "sha256": "29a885b952ca9ccd1fa8447587d4bf8d6e685b730818d750eeefc6302b6184fd"
+    },
+    {
+      "path": "v2/internal/bap/player_monitor_state.go",
+      "sha256": "847e2de9cdc4cef85f34a5856e9ce7c0a09b482dad73619082c6909579d5ebe5"
+    },
+    {
+      "path": "v2/internal/bap/squad_sensor_state.go",
+      "sha256": "50ec323d8fea3403be2fe9eb66d9c33d7bdbf765ed55975578cecab575f20b56"
+    },
+    {
+      "path": "v2/internal/bap/actor_sensor_state.go",
+      "sha256": "8a532d57a4512ce27102b13f0d314586784f797588f74c022de099cbeb08b23b"
+    },
+    {
+      "path": "v2/internal/bap/object_sense_state.go",
+      "sha256": "dd756f5878a3713976559ed808c3fe43bca3567cce8d0f894032087ccbfcd0f5"
+    },
+    {
+      "path": "v2/internal/bap/object_capture_sense.go",
+      "sha256": "f8f33cca119739150ba6647c50b80c47146a04ee9e0d07f6023496498d6933b5"
+    },
+    {
+      "path": "v2/internal/bap/sensor_object_initialization.go",
+      "sha256": "d1baeb1c2b90bd08ef8cd53a3273af83c685dc72f0833120d5d3c2566a7f636b"
+    },
+    {
+      "path": "v2/internal/bap/sensor_initialization.go",
+      "sha256": "fc7606981e300f70a55fcdaaa11c3ec50de6a2be09205fca10a01e7c1aefda66"
+    },
+    {
+      "path": "v2/internal/bap/story_command_state.go",
+      "sha256": "5a5fe92ea8cd485240434d49c6d0912a5b9d3dc5b309cef3d47c03d105653cf2"
+    },
+    {
+      "path": "v2/internal/bap/loot_pickup.go",
+      "sha256": "43af69a87c08632a29488b920c71bbe4de3c6536883f916c5f31fe0ce581b6c6"
+    },
+    {
+      "path": "v2/internal/bap/quest_loot.go",
+      "sha256": "494ddbf6e8da631642124842a622f80e2fd12d6f2e90f7a90e9a764ee3901821"
+    },
+    {
+      "path": "v2/internal/bap/public_events.go",
+      "sha256": "fb7ce39ace98718278877032fa2d1739fce7af4b266df9974fa92712d8207e0f"
+    },
+    {
+      "path": "v2/internal/bap/mission_population.go",
+      "sha256": "7bb77401fbfc7f87d5ac6c39ede16d32a13681dbcda143baade334de5629b83f"
+    },
+    {
+      "path": "v2/internal/bap/actor_named_arguments.go",
+      "sha256": "f3f6253715c04bf7918bdd1677e530837c68a2d76a422b615e792ac66270c46d"
+    },
+    {
+      "path": "v2/internal/bap/exclusion_zone_transport.go",
+      "sha256": "dd4bbe702d993a76bbb201a578dc0373a62e7534fdacba8bb016fee4de68f24e"
+    },
+    {
+      "path": "v2/internal/bap/blighted_chalice_population.go",
+      "sha256": "2593ebfd55eebf8219417cd67a81a618d6266625b84179f8bb1c22742a76e6b3"
+    },
+    {
+      "path": "v2/internal/bap/sensor_commands.go",
+      "sha256": "5527e93308a6fc2b3228e3b2f44c54877e733ba843054ce5b69e4198579af54a"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_object_lifetime.go",
+      "sha256": "68804f56c82f4042ad85b52e8fdcc2f534f0c8c499395705e8a0d626cf6c5eaa"
+    },
+    {
+      "path": "v2/internal/bap/last_array.go",
+      "sha256": "f571ec6463e6d17f47c7cd0782efeb96b1b059dfa151af872fc5cb508df147f2"
+    },
+    {
+      "path": "v2/internal/bap/echo_chamber_environment.go",
+      "sha256": "106f326482990430454c789efe9c349da25c460ea27f3e902a5642eeb026c2b2"
+    },
+    {
+      "path": "v2/internal/bap/fist_of_crota_population.go",
+      "sha256": "8898aed40d601fc3d975b3523f445511ec8e41c88748b5dfa7c1ed0377909b0c"
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_projection.go",
+      "sha256": "c98a61a92d485b1a66cecd4b8436604f9d7524f8080466eb9f6f172cb13ef928"
+    }
+  ],
+  "coordination": "Actors supplied exact221/184/212/150/170-172scope pointers, confirmed no additional monitor/terminal join;Identifierremains actor-owned. No actorfiles/statuses edited.",
+  "limits": [
+    "Proposed source/array/member reuse never implies a causal visualpass of heldfields.",
+    "Per-content route/objective/name/seed/placement values are not independent completiongates.",
+    "Genuine native recipient gaps remain explicit; no arbitrarynumeric/enum sweeps.",
+    "No new exclusion, canonicalcase, enumname or productionbehavior change."
+  ]
+}

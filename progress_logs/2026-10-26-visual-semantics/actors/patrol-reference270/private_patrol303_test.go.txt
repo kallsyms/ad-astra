@@ -1,0 +1,154 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"reflect"
+	"testing"
+	"time"
+)
+
+func patrol303Request(action string) visualSemanticsProbeRequest {
+	request := visualSemanticsProbeRequest{CaseID: "ACTORS-PATROL-REFERENCE-" + action,
+		Action: action, Scope: "activity", Domain: "object", Catalog: "patrol",
+		ExpectedSessionID: "objective-reference-primary", Registry: patrolReferenceKey.Key, Family: 4,
+		SensorName: "patrol_terminal_1._terminal", BaselineID: "patrol303-original",
+		DeadlineUnixMilli: time.Now().Add(5 * time.Second).UnixMilli()}
+	if action == "publish" {
+		request.Field, request.Value = "/ReferenceStep", json.RawMessage("1")
+	}
+	return request
+}
+
+func patrol303Snapshot(t *testing.T, core *selectedAccountCore) []byte {
+	t.Helper()
+	values := make(map[string]missionSensorState)
+	for key, state := range core.MissionAuthority {
+		values[fmt.Sprintf("%08x:%d:%d", key.Key, key.Variant, key.Index)] = state
+	}
+	raw, err := json.Marshal(values)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return raw
+}
+
+func TestPatrolReference303ActualAdmissionWholeWriterAndRestore(t *testing.T) {
+	session, writer := patrol303Admitted(t)
+	fixture := &visualProbeFixture{Registry: session.server.Registry, Baselines: map[string]visualProbeBaseline{}}
+	if _, err := fixture.apply(patrol303Request("capture")); err != nil {
+		t.Fatal(err)
+	}
+	baseline := fixture.Baselines["patrol303-original"]
+	var proof []map[string]any
+	for step, action := range []string{"publish", "restore"} {
+		writer.mu.Lock()
+		beforeBatches := len(writer.batches)
+		beforeWrites := session.conn.(*storyPartialWriteConn).writes
+		writer.mu.Unlock()
+		result, err := fixture.apply(patrol303Request(action))
+		if err != nil {
+			t.Fatal(action, err)
+		}
+		writer.mu.Lock()
+		batches := append([]outboundBatch(nil), writer.batches[beforeBatches:]...)
+		writes := session.conn.(*storyPartialWriteConn).writes - beforeWrites
+		writer.mu.Unlock()
+		if writes != 1 || len(batches) != 1 || batches[0].messages[0].missionPublication == nil ||
+			!batches[0].messages[0].missionPublication.written.Load() {
+			t.Fatal("one complete ordinary publication required", action, writes, len(batches))
+		}
+		var bodies []string
+		for _, row := range feedbackBatchRows(t, batches[0]) {
+			records, err := readInitialSensorRecords(row.Body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, present := records[patrolReferenceKey]; present {
+				bodies = append(bodies, hex.EncodeToString(row.Body))
+			}
+		}
+		if len(bodies) != 1 {
+			t.Fatal("target missing or duplicated in whole S05")
+		}
+		wanted, err := patrolReferenceState(baseline.State, step+1)
+		session.mu.Lock()
+		actual := session.selectedCore.MissionAuthority[patrolReferenceKey]
+		session.mu.Unlock()
+		if err != nil || !reflect.DeepEqual(actual, wanted) {
+			t.Fatal("typed projector changed a held field", actual, wanted, err)
+		}
+		proof = append(proof, map[string]any{"step": step + 1, "result": result, "whole_s05_hex": bodies[0]})
+	}
+	session.mu.Lock()
+	restored, err := json.Marshal(session.selectedCore.MissionAuthority[patrolReferenceKey])
+	session.mu.Unlock()
+	if err != nil || !bytes.Equal(restored, baseline.State) {
+		t.Fatal("exact captured state was not restored", err)
+	}
+	output := os.Getenv("PATROL_REFERENCE303_WHOLE_OUTPUT")
+	if output == "" {
+		t.Fatal("independent whole-output path required")
+	}
+	raw, err := json.MarshalIndent(proof, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(output, append(raw, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestPatrolReference303RefusalsDoNotPublish(t *testing.T) {
+	for _, name := range []string{"uncertain", "expired", "changed-generation", "changed-filter", "foreign-host", "wrong-field", "invalid-value"} {
+		t.Run(name, func(t *testing.T) {
+			session, writer := patrol303Admitted(t)
+			fixture := &visualProbeFixture{Registry: session.server.Registry, Baselines: map[string]visualProbeBaseline{}}
+			if _, err := fixture.apply(patrol303Request("capture")); err != nil {
+				t.Fatal(err)
+			}
+			request := patrol303Request("publish")
+			session.mu.Lock()
+			switch name {
+			case "uncertain":
+				base := fixture.Baselines[request.BaselineID]
+				base.AssignmentBlocked = true
+				fixture.Baselines[request.BaselineID] = base
+			case "expired":
+				request.DeadlineUnixMilli = time.Now().Add(-time.Second).UnixMilli()
+			case "changed-generation":
+				state := session.selectedCore.MissionAuthority[patrolReferenceKey].(ObjectInitialState)
+				state.Generation++
+				session.selectedCore.MissionAuthority[patrolReferenceKey] = state
+			case "changed-filter":
+				session.selectedCore.MissionAuthority[patrolReferenceFilter] = ObjectFilterState{Predicates: []ObjectFilterPredicate{PlayerFilterPredicate{Operation: ObjectFilterInclude}}}
+			case "foreign-host":
+				session.remote = "172.30.254.20:10001"
+			case "wrong-field":
+				request.Field = "/Available"
+			case "invalid-value":
+				request.Value = json.RawMessage("2")
+			}
+			before := patrol303Snapshot(t, session.selectedCore)
+			session.mu.Unlock()
+			writer.mu.Lock()
+			writes := session.conn.(*storyPartialWriteConn).writes
+			writer.mu.Unlock()
+			if _, err := fixture.apply(request); err == nil {
+				t.Fatal("unsafe request accepted", name)
+			}
+			writer.mu.Lock()
+			afterWrites := session.conn.(*storyPartialWriteConn).writes
+			writer.mu.Unlock()
+			session.mu.Lock()
+			after := patrol303Snapshot(t, session.selectedCore)
+			session.mu.Unlock()
+			if writes != afterWrites || !bytes.Equal(before, after) {
+				t.Fatal("refusal wrote or mutated authority", name)
+			}
+		})
+	}
+}

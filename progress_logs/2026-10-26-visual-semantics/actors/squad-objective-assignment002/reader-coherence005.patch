@@ -1,0 +1,100 @@
+--- frozen004/read_assignment003.py
++++ current005/read_assignment003.py
+@@ -137,11 +137,12 @@
+         entry, registry = candidates[0], loaded["activity_registry"]
+         parent_entry = None
+ 
+-    guards = []
+-
+-    def guarded(address, count):
++    guards, changing_assignment_guards = [], []
++
++    def guarded(address, count, *, assignment=False):
+         value = words(client, address, count)
+-        guards.append((address, value))
++        target = changing_assignment_guards if assignment else guards
++        target.append((address, value))
+         return value
+ 
+     def f1_handle(resource):
+@@ -187,7 +188,10 @@
+     require(0x10000 <= bank_address < 0x70000000 - 0x34, "authority bank address unsupported")
+     bank_pointer = guarded(bank_address + 0x30, 1)[0]
+     address = arena((bank_pointer + offset) & ABSENT, 0x7C)
+-    native_words = guarded(address, 0x7C // 4)
++    native_words = words(client, address, 0x7C // 4)
++    for index, value in enumerate(native_words):
++        target = changing_assignment_guards if index * 4 == 0x6C else guards
++        target.append((address + index * 4, [value]))
+     native_blob = b"".join(v.to_bytes(4, "big") for v in native_words)
+     state = authority(native_blob)
+     raw.update(entry=entry, authority_address=address, authority_raw_hex=native_blob.hex(), authority=state)
+@@ -205,7 +209,8 @@
+         parent_entry, 3, "80800830", "808004fa")
+     require(parent_header == [0x80CB9299, 2420, 0x80800688],
+             "referenced objective definition changed")
+-    cached_words = guarded(resource + 0x340, 4)
++    cached_words = guarded(resource + 0x340, 3)
++    cached_words += guarded(resource + 0x34C, 1, assignment=True)
+     cached_blob = b"".join(v.to_bytes(4, "big") for v in cached_words)
+     cached_ref = reference(cached_blob)
+     selector, cached_attachment = struct.unpack_from(">ii", cached_blob, 8)
+@@ -223,7 +228,7 @@
+     own_pair = [entry["resource_handle"], resource - base]
+     for row in (3, 4):
+         row_address = arena((parent + relative + 0x130 + 8 * row) & ABSENT, 8)
+-        pair = guarded(row_address, 2)
++        pair = guarded(row_address, 2, assignment=True)
+         chain, seen = [], set()
+         while pair[0] != ABSENT:
+             require(len(chain) < 64 and tuple(pair) not in seen,
+@@ -238,7 +243,7 @@
+             require(f1_handle(current) == pair[0],
+                     "objective row member full generation changed")
+             chain.append(dict(handle=pair[0], offset=pair[1], resource=current))
+-            pair = guarded(current + 0x394, 2)
++            pair = guarded(current + 0x394, 2, assignment=True)
+         matches = [item for item in chain if item["resource"] == resource]
+         require(len(matches) <= 1, "squad occurs repeatedly in objective row")
+         if matches:
+@@ -273,7 +278,8 @@
+                 "authored area-set mode1 binding unavailable")
+         address = resolve(client, slot[0])
+         area_sets[str(index)] = dict(slot=slot, address=address)
+-    selected_set, selected_slot = guarded(resource + 0x1D4, 1)[0], guarded(resource + 0x350, 1)[0]
++    selected_set = guarded(resource + 0x1D4, 1, assignment=True)[0]
++    selected_slot = guarded(resource + 0x350, 1, assignment=True)[0]
+     selected_indices = [int(index) for index, value in area_sets.items()
+                         if value["slot"][0] == selected_set]
+     require(len(selected_indices) == 1 or selected_set == ABSENT,
+@@ -316,6 +322,7 @@
+     after_outer, after_who = context()
+     require(after_outer == outer and all(after_who[k] == who[k] for k in living_reader.PLAYER_KEYS),
+             "final native player/body/Current changed")
++    member_goal_changed = False
+     for target in member_goals:
+         actor = target["actor_address"]
+         actual = dict(outstanding_request=words(client, actor + 0x22C0, 1)[0],
+@@ -323,8 +330,7 @@
+                       companions=words(client, actor + 0x22CC, 5),
+                       target_bytes=[client.read("read8", actor + 0x22E0 + i) for i in range(3)],
+                       flags=client.read("read16", actor + 0x22E8))
+-        require(all(actual[key] == target[key] for key in actual),
+-                "member goal changed during observation")
++        member_goal_changed |= any(actual[key] != target[key] for key in actual)
+     final_members = read_squad(client, entry)
+     require(sorted((t["actor_handle"], t["owner"]) for t in final_members["targets"]) == handles,
+             "late cohort lifetime changed")
+@@ -341,6 +347,12 @@
+             "resource compaction changed during complete observation")
+     require(process_identity() == identity, "final process lifetime changed")
+     verify_peer(28012, pid)
++    # Ownership/generation/transport failures above always win. Only a failed
++    # bracket of the known changing assignment/goal fields is discardable.
++    require(all(words(client, location, len(expected)) == expected
++                for location, expected in changing_assignment_guards),
++            "assignment changed during observation")
++    require(not member_goal_changed, "member goal changed during observation")
+     raw.update(end_unix=time.time(), entry=entry, parent_entry=parent_entry,
+                activity_registry=registry, authority_address=address,
+                authority_raw_hex=native_blob.hex(), authority=state,

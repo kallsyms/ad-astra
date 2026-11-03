@@ -1,0 +1,1179 @@
+{
+  "scope": "Current real reducer replay of retained actual ingress; all output acknowledgments are offline bookkeeping only, never native delivery. No database mutation.",
+  "input_sha256": "ea5b124b13e73e95809f8471a5095d683c4cccb09f2a9fc922af19bdf74410a5",
+  "original": {
+    "instance_id": "dread-patrol-c26771dedb6ecb4b5e69e2190eca030f",
+    "activity": "dread-patrol",
+    "activity_hash": 2084307227,
+    "owner": "generated-destination/generated-destination:titan-light8",
+    "script_hash": "a402229fef93b10302be81aa4c7cf6e5f0499d347d47d8326fd1d1809f998ae0",
+    "definition_hash": "1658e2d0d21bf555307534cc68484d1c2aa15916ead9b2b5fd34c815e5ea4952",
+    "revision": 67,
+    "state": {
+      "actors": {},
+      "beacons": [
+        true,
+        true,
+        false
+      ],
+      "bossKill": null,
+      "bossQuota": null,
+      "carryRecoveryRequests": {},
+      "carryRevisions": {},
+      "completed": false,
+      "destroyedBlights": {},
+      "huntGroup": 0,
+      "interrupted": false,
+      "monitorSequence": 0,
+      "needsRestore": false,
+      "objects": {
+        "beacon1": {
+          "authorityGeneration": 2,
+          "authorityInteractionRevision": 1,
+          "boundDead": false,
+          "generation": 2,
+          "hasLiveEntity": true,
+          "interactionAccepted": true,
+          "interactionActive": true,
+          "interactionRevision": 1,
+          "sequence": 3
+        }
+      },
+      "observationEpoch": 1,
+      "phase": "race",
+      "raceArmed": true,
+      "raceCharge": 0,
+      "raceCheckpoints": {},
+      "raceComplete": false,
+      "raceDeadline": 0,
+      "raceUpdatedAt": 0,
+      "ready": true,
+      "scene": "mausoleum",
+      "sceneEpoch": 2,
+      "sceneToRestore": "",
+      "scoutComplete": true,
+      "scoutDeadline": 0,
+      "scoutInside": false,
+      "scoutRevision": 6,
+      "squads": {},
+      "stats": {
+        "deaths": 0,
+        "kills": 0,
+        "precision": 0,
+        "primary": 0
+      },
+      "timerRevision": 19
+    },
+    "seen": {
+      "created": true,
+      "dread-patrol/scout/1/0/1/2/1": true,
+      "dread-patrol/scout/1/0/1/2/2": true,
+      "dread-patrol/timer/1/0/4/1792041164645": true,
+      "dread-patrol/timer/2/1/10/1792048881266": true,
+      "dread-patrol/timer/2/1/11/1792048882266": true,
+      "dread-patrol/timer/2/1/12/1792048883266": true,
+      "dread-patrol/timer/2/1/13/1792048884266": true,
+      "dread-patrol/timer/2/1/14/1792048885266": true,
+      "dread-patrol/timer/2/1/15/1792048886266": true,
+      "dread-patrol/timer/2/1/16/1792048887266": true,
+      "dread-patrol/timer/2/1/17/1792048888266": true,
+      "dread-patrol/timer/2/1/18/1792048889266": true,
+      "dread-patrol/timer/2/1/9/1792048880266": true,
+      "opening-ready": true,
+      "strike/0/0/1/8/scene.ready/hull": true,
+      "strike/1/0/1/8/object/beacon0/1/1": true,
+      "strike/1/0/1/8/object/beacon0/1/2": true,
+      "strike/1/1/1/152/scene.ready/mausoleum": true,
+      "strike/1/1/1/8/scene.ready/hull": true,
+      "strike/2/1/1/152/object/beacon1/1/1": true,
+      "strike/2/1/1/152/object/beacon1/1/2": true,
+      "strike/2/1/1/152/object/beacon1/2/3": true,
+      "strike/observation/restart/activity-47ed8be5-b24f-4984-b2b6-55aa7926eed0": true,
+      "strike/trigger-report/2000000011f35ec8/2fe3797f/29/66/958502281": true
+    },
+    "pending": []
+  },
+  "reconstructed": {
+    "instance_id": "dread-patrol-c26771dedb6ecb4b5e69e2190eca030f",
+    "activity": "dread-patrol",
+    "activity_hash": 2084307227,
+    "owner": "generated-destination/generated-destination:titan-light8",
+    "script_hash": "bd374ad118b49964d84573befaac7ba63bd19d3f9eec2b0e937b0e87e764739d",
+    "definition_hash": "f66e06cbf943234e487107ce063418cf78a036bc4562b7b28ef3a1b86bc303f7",
+    "revision": 112,
+    "state": {
+      "actorAvailability": {},
+      "actorCohortRecoveryRequests": {},
+      "actors": {},
+      "beacons": [
+        true,
+        true,
+        false
+      ],
+      "bossKill": null,
+      "bossQuota": null,
+      "carryRecoveryRequests": {},
+      "carryRevisions": {},
+      "completed": false,
+      "destroyedBlights": {},
+      "huntGroup": 0,
+      "interrupted": false,
+      "monitorSequence": 0,
+      "musicHuntCombatEarned": false,
+      "musicHuntEndingEarned": false,
+      "musicIntroActive": false,
+      "musicMask": 1,
+      "musicOwner": "race",
+      "musicRaceEndingEarned": false,
+      "needsRestore": false,
+      "objects": {
+        "beacon1": {
+          "authorityGeneration": 1,
+          "authorityInteractionRevision": 1,
+          "boundDead": false,
+          "generation": 1,
+          "hasLiveEntity": true,
+          "interactionAccepted": true,
+          "interactionActive": true,
+          "interactionRevision": 1,
+          "sequence": 2
+        }
+      },
+      "observationEpoch": 1,
+      "phase": "race",
+      "presentationArrivalPending": false,
+      "presentationCues": {
+        "presentation/arrival": {
+          "epoch": 1,
+          "owner": "scene",
+          "scene": "hull"
+        },
+        "presentation/beacon-0": {
+          "epoch": 1,
+          "owner": "scene",
+          "scene": "hull"
+        },
+        "presentation/beacon-1": {
+          "epoch": 2,
+          "owner": "scene",
+          "scene": "mausoleum"
+        },
+        "presentation/scout-complete": {
+          "epoch": 1,
+          "owner": "scene",
+          "scene": "hull"
+        }
+      },
+      "raceArmed": true,
+      "raceCharge": 7.5,
+      "raceCheckpoints": {
+        "race-normal-16": true
+      },
+      "raceComplete": false,
+      "raceDeadline": 1792048890266,
+      "raceUpdatedAt": 1792048889266,
+      "ready": true,
+      "scene": "mausoleum",
+      "sceneEpoch": 2,
+      "sceneToRestore": "",
+      "scoutClears": {},
+      "scoutComplete": true,
+      "scoutDeadline": 0,
+      "scoutElapsed": 10000,
+      "scoutInside": false,
+      "scoutObservedAt": 0,
+      "scoutRevision": 5,
+      "scoutStartedAt": 0,
+      "scoutSurveyActive": false,
+      "squads": {},
+      "stats": {
+        "deaths": 0,
+        "kills": 0,
+        "precision": 0,
+        "primary": 0
+      },
+      "timerRevision": 19
+    },
+    "seen": {
+      "created": true,
+      "dread-patrol/scout/1/0/1/2/1": true,
+      "dread-patrol/scout/1/0/1/2/2": true,
+      "dread-patrol/timer/1/0/4/1792041164645": true,
+      "dread-patrol/timer/2/1/10/1792048881266": true,
+      "dread-patrol/timer/2/1/11/1792048882266": true,
+      "dread-patrol/timer/2/1/12/1792048883266": true,
+      "dread-patrol/timer/2/1/13/1792048884266": true,
+      "dread-patrol/timer/2/1/14/1792048885266": true,
+      "dread-patrol/timer/2/1/15/1792048886266": true,
+      "dread-patrol/timer/2/1/16/1792048887266": true,
+      "dread-patrol/timer/2/1/17/1792048888266": true,
+      "dread-patrol/timer/2/1/18/1792048889266": true,
+      "dread-patrol/timer/2/1/9/1792048880266": true,
+      "opening-ready": true,
+      "strike/0/0/1/8/scene.ready/hull": true,
+      "strike/1/0/1/8/object/beacon0/1/1": true,
+      "strike/1/0/1/8/object/beacon0/1/2": true,
+      "strike/1/1/1/152/scene.ready/mausoleum": true,
+      "strike/1/1/1/8/scene.ready/hull": true,
+      "strike/2/1/1/152/object/beacon1/1/1": true,
+      "strike/2/1/1/152/object/beacon1/1/2": true,
+      "strike/2/1/1/152/object/beacon1/2/3": true,
+      "strike/observation/restart/activity-47ed8be5-b24f-4984-b2b6-55aa7926eed0": true,
+      "strike/trigger-report/2000000011f35ec8/2fe3797f/29/66/958502281": true
+    },
+    "pending": []
+  },
+  "semantic_events": 25,
+  "historical_ack_records": 42,
+  "offline_commands_not_native_delivery": [
+    {
+      "command_id": "opening-ready/0",
+      "type": "objective.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1
+    },
+    {
+      "command_id": "opening-ready/1",
+      "type": "encounter.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1
+    },
+    {
+      "command_id": "opening-ready/2",
+      "type": "encounter.activate",
+      "objective": "scout-survey",
+      "issued_at_unix_milli": 1
+    },
+    {
+      "command_id": "strike/0/0/1/8/scene.ready/hull/0",
+      "type": "encounter.activate",
+      "objective": "presentation/arrival",
+      "issued_at_unix_milli": 1792040933570
+    },
+    {
+      "command_id": "strike/0/0/1/8/scene.ready/hull/1",
+      "type": "objective.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792040933570
+    },
+    {
+      "command_id": "strike/0/0/1/8/scene.ready/hull/2",
+      "type": "encounter.activate",
+      "objective": "retry",
+      "issued_at_unix_milli": 1792040933570
+    },
+    {
+      "command_id": "strike/0/0/1/8/scene.ready/hull/3",
+      "type": "encounter.activate",
+      "objective": "music/stop",
+      "issued_at_unix_milli": 1792040933570
+    },
+    {
+      "command_id": "strike/0/0/1/8/scene.ready/hull/4",
+      "type": "encounter.activate",
+      "objective": "music/intro",
+      "issued_at_unix_milli": 1792040933570
+    },
+    {
+      "command_id": "strike/0/0/1/8/scene.ready/hull/5",
+      "type": "encounter.activate",
+      "objective": "scout-survey",
+      "issued_at_unix_milli": 1792040933570
+    },
+    {
+      "command_id": "strike/1/0/1/8/object/beacon0/1/2/0",
+      "type": "encounter.activate",
+      "objective": "presentation/beacon-0",
+      "issued_at_unix_milli": 1792040986649
+    },
+    {
+      "command_id": "strike/1/0/1/8/object/beacon0/1/2/1",
+      "type": "objective.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792040986649
+    },
+    {
+      "command_id": "strike/1/0/1/8/object/beacon0/1/2/2",
+      "type": "encounter.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792040986649
+    },
+    {
+      "command_id": "strike/1/0/1/8/object/beacon0/1/2/3",
+      "type": "encounter.activate",
+      "objective": "music/intro",
+      "issued_at_unix_milli": 1792040986649
+    },
+    {
+      "command_id": "strike/1/0/1/8/object/beacon0/1/2/4",
+      "type": "encounter.activate",
+      "objective": "scout-survey",
+      "issued_at_unix_milli": 1792040986649
+    },
+    {
+      "command_id": "dread-patrol/scout/1/0/1/2/1/0",
+      "type": "objective.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792040987217
+    },
+    {
+      "command_id": "dread-patrol/scout/1/0/1/2/1/1",
+      "type": "encounter.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792040987217
+    },
+    {
+      "command_id": "dread-patrol/scout/1/0/1/2/1/2",
+      "type": "encounter.activate",
+      "objective": "music/intro",
+      "issued_at_unix_milli": 1792040987217
+    },
+    {
+      "command_id": "dread-patrol/scout/1/0/1/2/1/3",
+      "type": "encounter.activate",
+      "objective": "scout-survey",
+      "issued_at_unix_milli": 1792040987217
+    },
+    {
+      "command_id": "dread-patrol/scout/1/0/1/2/2/0",
+      "type": "objective.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792041154645
+    },
+    {
+      "command_id": "dread-patrol/scout/1/0/1/2/2/1",
+      "type": "encounter.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792041154645
+    },
+    {
+      "command_id": "dread-patrol/scout/1/0/1/2/2/2",
+      "type": "encounter.activate",
+      "objective": "music/intro",
+      "issued_at_unix_milli": 1792041154645
+    },
+    {
+      "command_id": "dread-patrol/scout/1/0/1/2/2/3",
+      "type": "encounter.activate",
+      "objective": "scout-survey",
+      "issued_at_unix_milli": 1792041154645
+    },
+    {
+      "command_id": "dread-patrol/timer/1/0/4/1792041164645/0",
+      "type": "encounter.activate",
+      "objective": "scout-survey",
+      "issued_at_unix_milli": 1792041164645
+    },
+    {
+      "command_id": "dread-patrol/timer/1/0/4/1792041164645/1",
+      "type": "encounter.activate",
+      "objective": "presentation/scout-complete",
+      "issued_at_unix_milli": 1792041164645
+    },
+    {
+      "command_id": "dread-patrol/timer/1/0/4/1792041164645/2",
+      "type": "objective.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792041164645
+    },
+    {
+      "command_id": "dread-patrol/timer/1/0/4/1792041164645/3",
+      "type": "encounter.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792041164645
+    },
+    {
+      "command_id": "dread-patrol/timer/1/0/4/1792041164645/4",
+      "type": "encounter.activate",
+      "objective": "music/intro",
+      "issued_at_unix_milli": 1792041164645
+    },
+    {
+      "command_id": "dread-patrol/timer/1/0/4/1792041164645/5",
+      "type": "encounter.activate",
+      "objective": "scout-survey",
+      "issued_at_unix_milli": 1792041164645
+    },
+    {
+      "command_id": "strike/1/1/1/8/scene.ready/hull/0",
+      "type": "objective.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792046514984
+    },
+    {
+      "command_id": "strike/1/1/1/8/scene.ready/hull/1",
+      "type": "encounter.activate",
+      "objective": "retry",
+      "issued_at_unix_milli": 1792046514984
+    },
+    {
+      "command_id": "strike/1/1/1/8/scene.ready/hull/2",
+      "type": "encounter.activate",
+      "objective": "music/intro",
+      "issued_at_unix_milli": 1792046514984
+    },
+    {
+      "command_id": "strike/1/1/1/8/scene.ready/hull/3",
+      "type": "encounter.activate",
+      "objective": "scout-survey",
+      "issued_at_unix_milli": 1792046514984
+    },
+    {
+      "command_id": "strike/1/1/1/152/scene.ready/mausoleum/0",
+      "type": "encounter.activate",
+      "objective": "scout-survey",
+      "issued_at_unix_milli": 1792046775680
+    },
+    {
+      "command_id": "strike/1/1/1/152/scene.ready/mausoleum/1",
+      "type": "objective.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792046775680
+    },
+    {
+      "command_id": "strike/1/1/1/152/scene.ready/mausoleum/2",
+      "type": "encounter.activate",
+      "objective": "retry",
+      "issued_at_unix_milli": 1792046775680
+    },
+    {
+      "command_id": "strike/1/1/1/152/scene.ready/mausoleum/3",
+      "type": "encounter.activate",
+      "objective": "music/stop",
+      "issued_at_unix_milli": 1792046775680
+    },
+    {
+      "command_id": "strike/1/1/1/152/scene.ready/mausoleum/4",
+      "type": "encounter.activate",
+      "objective": "scout-survey",
+      "issued_at_unix_milli": 1792046775680
+    },
+    {
+      "command_id": "strike/2/1/1/152/object/beacon1/1/2/0",
+      "type": "encounter.activate",
+      "objective": "presentation/beacon-1",
+      "issued_at_unix_milli": 1792047846254
+    },
+    {
+      "command_id": "strike/2/1/1/152/object/beacon1/1/2/1",
+      "type": "objective.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792047846254
+    },
+    {
+      "command_id": "strike/2/1/1/152/object/beacon1/1/2/2",
+      "type": "encounter.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792047846254
+    },
+    {
+      "command_id": "strike/2/1/1/152/object/beacon1/1/2/3",
+      "type": "encounter.activate",
+      "objective": "music/stop",
+      "issued_at_unix_milli": 1792047846254
+    },
+    {
+      "command_id": "strike/2/1/1/152/object/beacon1/1/2/4",
+      "type": "encounter.activate",
+      "objective": "music/race",
+      "issued_at_unix_milli": 1792047846254
+    },
+    {
+      "command_id": "strike/2/1/1/152/object/beacon1/1/2/5",
+      "type": "encounter.activate",
+      "objective": "scout-survey",
+      "issued_at_unix_milli": 1792047846254
+    },
+    {
+      "command_id": "strike/trigger-report/2000000011f35ec8/2fe3797f/29/66/958502281/0",
+      "type": "objective.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792048879266
+    },
+    {
+      "command_id": "strike/trigger-report/2000000011f35ec8/2fe3797f/29/66/958502281/1",
+      "type": "encounter.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792048879266
+    },
+    {
+      "command_id": "strike/trigger-report/2000000011f35ec8/2fe3797f/29/66/958502281/2",
+      "type": "encounter.activate",
+      "objective": "music/race",
+      "issued_at_unix_milli": 1792048879266
+    },
+    {
+      "command_id": "strike/trigger-report/2000000011f35ec8/2fe3797f/29/66/958502281/3",
+      "type": "encounter.activate",
+      "objective": "scout-survey",
+      "issued_at_unix_milli": 1792048879266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/9/1792048880266/0",
+      "type": "objective.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792048880266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/9/1792048880266/1",
+      "type": "encounter.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792048880266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/9/1792048880266/2",
+      "type": "encounter.activate",
+      "objective": "music/race",
+      "issued_at_unix_milli": 1792048880266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/9/1792048880266/3",
+      "type": "encounter.activate",
+      "objective": "scout-survey",
+      "issued_at_unix_milli": 1792048880266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/10/1792048881266/0",
+      "type": "objective.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792048881266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/10/1792048881266/1",
+      "type": "encounter.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792048881266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/10/1792048881266/2",
+      "type": "encounter.activate",
+      "objective": "music/race",
+      "issued_at_unix_milli": 1792048881266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/10/1792048881266/3",
+      "type": "encounter.activate",
+      "objective": "scout-survey",
+      "issued_at_unix_milli": 1792048881266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/11/1792048882266/0",
+      "type": "objective.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792048882266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/11/1792048882266/1",
+      "type": "encounter.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792048882266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/11/1792048882266/2",
+      "type": "encounter.activate",
+      "objective": "music/race",
+      "issued_at_unix_milli": 1792048882266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/11/1792048882266/3",
+      "type": "encounter.activate",
+      "objective": "scout-survey",
+      "issued_at_unix_milli": 1792048882266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/12/1792048883266/0",
+      "type": "objective.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792048883266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/12/1792048883266/1",
+      "type": "encounter.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792048883266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/12/1792048883266/2",
+      "type": "encounter.activate",
+      "objective": "music/race",
+      "issued_at_unix_milli": 1792048883266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/12/1792048883266/3",
+      "type": "encounter.activate",
+      "objective": "scout-survey",
+      "issued_at_unix_milli": 1792048883266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/13/1792048884266/0",
+      "type": "objective.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792048884266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/13/1792048884266/1",
+      "type": "encounter.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792048884266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/13/1792048884266/2",
+      "type": "encounter.activate",
+      "objective": "music/race",
+      "issued_at_unix_milli": 1792048884266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/13/1792048884266/3",
+      "type": "encounter.activate",
+      "objective": "scout-survey",
+      "issued_at_unix_milli": 1792048884266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/14/1792048885266/0",
+      "type": "objective.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792048885266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/14/1792048885266/1",
+      "type": "encounter.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792048885266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/14/1792048885266/2",
+      "type": "encounter.activate",
+      "objective": "music/race",
+      "issued_at_unix_milli": 1792048885266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/14/1792048885266/3",
+      "type": "encounter.activate",
+      "objective": "scout-survey",
+      "issued_at_unix_milli": 1792048885266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/15/1792048886266/0",
+      "type": "objective.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792048886266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/15/1792048886266/1",
+      "type": "encounter.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792048886266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/15/1792048886266/2",
+      "type": "encounter.activate",
+      "objective": "music/race",
+      "issued_at_unix_milli": 1792048886266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/15/1792048886266/3",
+      "type": "encounter.activate",
+      "objective": "scout-survey",
+      "issued_at_unix_milli": 1792048886266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/16/1792048887266/0",
+      "type": "objective.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792048887266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/16/1792048887266/1",
+      "type": "encounter.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792048887266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/16/1792048887266/2",
+      "type": "encounter.activate",
+      "objective": "music/race",
+      "issued_at_unix_milli": 1792048887266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/16/1792048887266/3",
+      "type": "encounter.activate",
+      "objective": "scout-survey",
+      "issued_at_unix_milli": 1792048887266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/17/1792048888266/0",
+      "type": "objective.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792048888266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/17/1792048888266/1",
+      "type": "encounter.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792048888266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/17/1792048888266/2",
+      "type": "encounter.activate",
+      "objective": "music/race",
+      "issued_at_unix_milli": 1792048888266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/17/1792048888266/3",
+      "type": "encounter.activate",
+      "objective": "scout-survey",
+      "issued_at_unix_milli": 1792048888266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/18/1792048889266/0",
+      "type": "objective.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792048889266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/18/1792048889266/1",
+      "type": "encounter.activate",
+      "objective": "current",
+      "issued_at_unix_milli": 1792048889266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/18/1792048889266/2",
+      "type": "encounter.activate",
+      "objective": "music/race",
+      "issued_at_unix_milli": 1792048889266
+    },
+    {
+      "command_id": "dread-patrol/timer/2/1/18/1792048889266/3",
+      "type": "encounter.activate",
+      "objective": "scout-survey",
+      "issued_at_unix_milli": 1792048889266
+    }
+  ],
+  "earned_comparisons": {
+    "beacons": true,
+    "bossKill": true,
+    "bossQuota": true,
+    "completed": true,
+    "destroyedBlights": true,
+    "huntGroup": true,
+    "interrupted": true,
+    "raceCharge": false,
+    "raceCheckpoints": false,
+    "raceComplete": true,
+    "scoutComplete": true,
+    "stats": true
+  },
+  "state_differences": {
+    "actorAvailability": [
+      null,
+      {}
+    ],
+    "actorCohortRecoveryRequests": [
+      null,
+      {}
+    ],
+    "musicHuntCombatEarned": [
+      null,
+      false
+    ],
+    "musicHuntEndingEarned": [
+      null,
+      false
+    ],
+    "musicIntroActive": [
+      null,
+      false
+    ],
+    "musicMask": [
+      null,
+      1
+    ],
+    "musicOwner": [
+      null,
+      "race"
+    ],
+    "musicRaceEndingEarned": [
+      null,
+      false
+    ],
+    "objects": [
+      {
+        "beacon1": {
+          "authorityGeneration": 2,
+          "authorityInteractionRevision": 1,
+          "boundDead": false,
+          "generation": 2,
+          "hasLiveEntity": true,
+          "interactionAccepted": true,
+          "interactionActive": true,
+          "interactionRevision": 1,
+          "sequence": 3
+        }
+      },
+      {
+        "beacon1": {
+          "authorityGeneration": 1,
+          "authorityInteractionRevision": 1,
+          "boundDead": false,
+          "generation": 1,
+          "hasLiveEntity": true,
+          "interactionAccepted": true,
+          "interactionActive": true,
+          "interactionRevision": 1,
+          "sequence": 2
+        }
+      }
+    ],
+    "presentationArrivalPending": [
+      null,
+      false
+    ],
+    "presentationCues": [
+      null,
+      {
+        "presentation/arrival": {
+          "epoch": 1,
+          "owner": "scene",
+          "scene": "hull"
+        },
+        "presentation/beacon-0": {
+          "epoch": 1,
+          "owner": "scene",
+          "scene": "hull"
+        },
+        "presentation/beacon-1": {
+          "epoch": 2,
+          "owner": "scene",
+          "scene": "mausoleum"
+        },
+        "presentation/scout-complete": {
+          "epoch": 1,
+          "owner": "scene",
+          "scene": "hull"
+        }
+      }
+    ],
+    "raceCharge": [
+      0,
+      7.5
+    ],
+    "raceCheckpoints": [
+      {},
+      {
+        "race-normal-16": true
+      }
+    ],
+    "raceDeadline": [
+      0,
+      1792048890266
+    ],
+    "raceUpdatedAt": [
+      0,
+      1792048889266
+    ],
+    "scoutClears": [
+      null,
+      {}
+    ],
+    "scoutElapsed": [
+      null,
+      10000
+    ],
+    "scoutObservedAt": [
+      null,
+      0
+    ],
+    "scoutRevision": [
+      6,
+      5
+    ],
+    "scoutStartedAt": [
+      null,
+      0
+    ],
+    "scoutSurveyActive": [
+      null,
+      false
+    ]
+  },
+  "ordinary_restart_preview": {
+    "instance_id": "dread-patrol-c26771dedb6ecb4b5e69e2190eca030f",
+    "activity": "dread-patrol",
+    "activity_hash": 2084307227,
+    "owner": "generated-destination/generated-destination:titan-light8",
+    "script_hash": "bd374ad118b49964d84573befaac7ba63bd19d3f9eec2b0e937b0e87e764739d",
+    "definition_hash": "f66e06cbf943234e487107ce063418cf78a036bc4562b7b28ef3a1b86bc303f7",
+    "revision": 113,
+    "state": {
+      "actorAvailability": {},
+      "actorCohortRecoveryRequests": {},
+      "actors": {},
+      "beacons": [
+        true,
+        true,
+        false
+      ],
+      "bossKill": null,
+      "bossQuota": null,
+      "carryRecoveryRequests": {},
+      "carryRevisions": {},
+      "completed": false,
+      "destroyedBlights": {},
+      "huntGroup": 0,
+      "interrupted": false,
+      "monitorSequence": 0,
+      "musicHuntCombatEarned": false,
+      "musicHuntEndingEarned": false,
+      "musicIntroActive": false,
+      "musicMask": 1,
+      "musicOwner": "race",
+      "musicRaceEndingEarned": false,
+      "needsRestore": true,
+      "objects": {},
+      "observationEpoch": 2,
+      "phase": "race",
+      "presentationArrivalPending": false,
+      "presentationCues": {
+        "presentation/arrival": {
+          "epoch": 1,
+          "owner": "scene",
+          "scene": "hull"
+        },
+        "presentation/beacon-0": {
+          "epoch": 1,
+          "owner": "scene",
+          "scene": "hull"
+        },
+        "presentation/beacon-1": {
+          "epoch": 2,
+          "owner": "scene",
+          "scene": "mausoleum"
+        },
+        "presentation/scout-complete": {
+          "epoch": 1,
+          "owner": "scene",
+          "scene": "hull"
+        }
+      },
+      "raceArmed": false,
+      "raceCharge": 0,
+      "raceCheckpoints": {},
+      "raceComplete": false,
+      "raceDeadline": 0,
+      "raceUpdatedAt": 0,
+      "ready": true,
+      "scene": "",
+      "sceneEpoch": 2,
+      "sceneToRestore": "mausoleum",
+      "scoutClears": {},
+      "scoutComplete": true,
+      "scoutDeadline": 0,
+      "scoutElapsed": 10000,
+      "scoutInside": false,
+      "scoutObservedAt": 0,
+      "scoutRevision": 6,
+      "scoutStartedAt": 0,
+      "scoutSurveyActive": false,
+      "squads": {},
+      "stats": {
+        "deaths": 0,
+        "kills": 0,
+        "precision": 0,
+        "primary": 0
+      },
+      "timerRevision": 20
+    },
+    "seen": {
+      "created": true,
+      "dread-patrol/scout/1/0/1/2/1": true,
+      "dread-patrol/scout/1/0/1/2/2": true,
+      "dread-patrol/timer/1/0/4/1792041164645": true,
+      "dread-patrol/timer/2/1/10/1792048881266": true,
+      "dread-patrol/timer/2/1/11/1792048882266": true,
+      "dread-patrol/timer/2/1/12/1792048883266": true,
+      "dread-patrol/timer/2/1/13/1792048884266": true,
+      "dread-patrol/timer/2/1/14/1792048885266": true,
+      "dread-patrol/timer/2/1/15/1792048886266": true,
+      "dread-patrol/timer/2/1/16/1792048887266": true,
+      "dread-patrol/timer/2/1/17/1792048888266": true,
+      "dread-patrol/timer/2/1/18/1792048889266": true,
+      "dread-patrol/timer/2/1/9/1792048880266": true,
+      "fixture083/preview/observation": true,
+      "opening-ready": true,
+      "strike/0/0/1/8/scene.ready/hull": true,
+      "strike/1/0/1/8/object/beacon0/1/1": true,
+      "strike/1/0/1/8/object/beacon0/1/2": true,
+      "strike/1/1/1/152/scene.ready/mausoleum": true,
+      "strike/1/1/1/8/scene.ready/hull": true,
+      "strike/2/1/1/152/object/beacon1/1/1": true,
+      "strike/2/1/1/152/object/beacon1/1/2": true,
+      "strike/2/1/1/152/object/beacon1/2/3": true,
+      "strike/observation/restart/activity-47ed8be5-b24f-4984-b2b6-55aa7926eed0": true,
+      "strike/trigger-report/2000000011f35ec8/2fe3797f/29/66/958502281": true
+    },
+    "pending": []
+  },
+  "ordinary_scene_ready_preview": {
+    "instance_id": "dread-patrol-c26771dedb6ecb4b5e69e2190eca030f",
+    "activity": "dread-patrol",
+    "activity_hash": 2084307227,
+    "owner": "generated-destination/generated-destination:titan-light8",
+    "script_hash": "bd374ad118b49964d84573befaac7ba63bd19d3f9eec2b0e937b0e87e764739d",
+    "definition_hash": "f66e06cbf943234e487107ce063418cf78a036bc4562b7b28ef3a1b86bc303f7",
+    "revision": 114,
+    "state": {
+      "actorAvailability": {},
+      "actorCohortRecoveryRequests": {},
+      "actors": {},
+      "beacons": [
+        true,
+        true,
+        false
+      ],
+      "bossKill": null,
+      "bossQuota": null,
+      "carryRecoveryRequests": {},
+      "carryRevisions": {},
+      "completed": false,
+      "destroyedBlights": {},
+      "huntGroup": 0,
+      "interrupted": false,
+      "monitorSequence": 0,
+      "musicHuntCombatEarned": false,
+      "musicHuntEndingEarned": false,
+      "musicIntroActive": false,
+      "musicMask": 1,
+      "musicOwner": "race",
+      "musicRaceEndingEarned": false,
+      "needsRestore": false,
+      "objects": {},
+      "observationEpoch": 2,
+      "phase": "plant1",
+      "presentationArrivalPending": false,
+      "presentationCues": {
+        "presentation/arrival": {
+          "epoch": 1,
+          "owner": "scene",
+          "scene": "hull"
+        },
+        "presentation/beacon-0": {
+          "epoch": 1,
+          "owner": "scene",
+          "scene": "hull"
+        },
+        "presentation/beacon-1": {
+          "epoch": 2,
+          "owner": "scene",
+          "scene": "mausoleum"
+        },
+        "presentation/scout-complete": {
+          "epoch": 1,
+          "owner": "scene",
+          "scene": "hull"
+        }
+      },
+      "raceArmed": false,
+      "raceCharge": 0,
+      "raceCheckpoints": {},
+      "raceComplete": false,
+      "raceDeadline": 0,
+      "raceUpdatedAt": 0,
+      "ready": true,
+      "scene": "mausoleum",
+      "sceneEpoch": 2,
+      "sceneToRestore": "",
+      "scoutClears": {},
+      "scoutComplete": true,
+      "scoutDeadline": 0,
+      "scoutElapsed": 10000,
+      "scoutInside": false,
+      "scoutObservedAt": 0,
+      "scoutRevision": 7,
+      "scoutStartedAt": 0,
+      "scoutSurveyActive": false,
+      "squads": {},
+      "stats": {
+        "deaths": 0,
+        "kills": 0,
+        "precision": 0,
+        "primary": 0
+      },
+      "timerRevision": 21
+    },
+    "seen": {
+      "created": true,
+      "dread-patrol/scout/1/0/1/2/1": true,
+      "dread-patrol/scout/1/0/1/2/2": true,
+      "dread-patrol/timer/1/0/4/1792041164645": true,
+      "dread-patrol/timer/2/1/10/1792048881266": true,
+      "dread-patrol/timer/2/1/11/1792048882266": true,
+      "dread-patrol/timer/2/1/12/1792048883266": true,
+      "dread-patrol/timer/2/1/13/1792048884266": true,
+      "dread-patrol/timer/2/1/14/1792048885266": true,
+      "dread-patrol/timer/2/1/15/1792048886266": true,
+      "dread-patrol/timer/2/1/16/1792048887266": true,
+      "dread-patrol/timer/2/1/17/1792048888266": true,
+      "dread-patrol/timer/2/1/18/1792048889266": true,
+      "dread-patrol/timer/2/1/9/1792048880266": true,
+      "fixture083/preview/observation": true,
+      "fixture083/preview/scene": true,
+      "opening-ready": true,
+      "strike/0/0/1/8/scene.ready/hull": true,
+      "strike/1/0/1/8/object/beacon0/1/1": true,
+      "strike/1/0/1/8/object/beacon0/1/2": true,
+      "strike/1/1/1/152/scene.ready/mausoleum": true,
+      "strike/1/1/1/8/scene.ready/hull": true,
+      "strike/2/1/1/152/object/beacon1/1/1": true,
+      "strike/2/1/1/152/object/beacon1/1/2": true,
+      "strike/2/1/1/152/object/beacon1/2/3": true,
+      "strike/observation/restart/activity-47ed8be5-b24f-4984-b2b6-55aa7926eed0": true,
+      "strike/trigger-report/2000000011f35ec8/2fe3797f/29/66/958502281": true
+    },
+    "pending": [
+      {
+        "command_id": "fixture083/preview/scene/0",
+        "type": "encounter.activate",
+        "objective": "scout-survey",
+        "issued_at_unix_milli": 1792048889683
+      },
+      {
+        "command_id": "fixture083/preview/scene/1",
+        "type": "objective.activate",
+        "objective": "current",
+        "issued_at_unix_milli": 1792048889683
+      },
+      {
+        "command_id": "fixture083/preview/scene/2",
+        "type": "encounter.activate",
+        "objective": "retry",
+        "issued_at_unix_milli": 1792048889683
+      },
+      {
+        "command_id": "fixture083/preview/scene/3",
+        "type": "encounter.activate",
+        "objective": "music/race",
+        "issued_at_unix_milli": 1792048889683
+      },
+      {
+        "command_id": "fixture083/preview/scene/4",
+        "type": "encounter.activate",
+        "objective": "scout-survey",
+        "issued_at_unix_milli": 1792048889683
+      }
+    ]
+  },
+  "restored_earned_comparisons": {
+    "beacons": true,
+    "bossKill": true,
+    "bossQuota": true,
+    "completed": true,
+    "destroyedBlights": true,
+    "huntGroup": true,
+    "interrupted": true,
+    "raceCharge": true,
+    "raceCheckpoints": true,
+    "raceComplete": true,
+    "scoutComplete": true,
+    "stats": true
+  }
+}

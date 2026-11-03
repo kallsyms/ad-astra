@@ -1,0 +1,120 @@
+--- a/v2/internal/bap/visual_progress_source_probe.go
++++ b/v2/internal/bap/visual_progress_source_probe.go
+@@ -191,7 +191,54 @@
+ 		event.published != core || event.publishedPhase != publicEventDeploy ||
+ 		event.publishedWave != -1 || event.retainedPhase != publicEventDeploy || event.retainedWave != -1 ||
+ 		event.Deadline-now.UnixMilli() < 30000 || core.PublicWorld == nil {
+-		return nil, fmt.Errorf("private progress-source capture is outside the exact stable Moon deploy fixture")
++		// Diagnostic only: the acceptance condition above is unchanged. Retained
++		// wire/UI evidence cannot reconstruct these private publication fields.
++		checks := map[string]bool{
++			"activity": a.id == expect.ActivityID, "session": s.id == expect.SessionID,
++			"generation": s.resourceJoinGeneration == expect.Generation,
++			"epoch":      s.towerBubble.sensorEpoch == expect.Epoch,
++			"occurrence": event.Occurrence == expect.Occurrence, "deadline": event.Deadline == expect.Deadline,
++			"expiry_future":          expect.ExpiresUnixMilli > now.UnixMilli(),
++			"expiry_horizon":         expect.ExpiresUnixMilli <= now.Add(30*time.Second).UnixMilli(),
++			"expiry_before_deadline": expect.ExpiresUnixMilli <= event.Deadline,
++			"group":                  group == expect.Group,
++			"character":              fmt.Sprintf("%016x", core.Join.Identity.CharacterKey) == expect.CharacterKey,
++			"hardware":               hex.EncodeToString(hardware[:]) == expect.HardwareSHA256,
++			"index":                  index == 8, "current_committed": committed,
++			"current_present": reference != nil,
++			"current_index":   reference != nil && reference.Index == 8,
++			"current_hash":    reference != nil && fmt.Sprintf("%08x", reference.Hash) == expect.CurrentHash,
++			"group_admitted":  admitted, "group_range": group >= 0 && group < objectivePlayerGroupLimit,
++			"group_mask": group >= 0 && group < objectivePlayerGroupLimit && mask == ObjectivePlayerMask(uint32(1)<<group),
++			"site_id":    site.id() == visualProgressSourceSite, "site_state_hash": site.StateHash == "337a19a3",
++			"site_objective": site.Objective.key() == visualProgressSourceKey(),
++			"event_site":     event.SiteID == visualProgressSourceSite, "event_phase": event.Phase == publicEventDeploy,
++			"event_wave": event.Wave == -1, "event_percent": event.Percent == 0,
++			"event_progress": event.ProgressMillis == 0, "event_unparticipated": !event.Participated,
++			"event_unrewarded": !event.Rewarded, "ring_present": event.ringPresent, "ring_one": event.ringPlayers == 1,
++			"monitor_observed": observed, "monitor_valid": validMonitor,
++			"monitor_sequence_nonzero": monitor.Sequence != 0, "monitor_sequence": monitor.Sequence == expect.MonitorSequence,
++			"monitor_present": sense.AnyMatched, "monitor_one": sense.MatchedCount == 1,
++			"monitor_occurrence": sense.Unknown08 == int32(event.Occurrence),
++			"event_incomplete":   event.CompletedAt == 0, "owner": event.owner == core,
++			"publication_empty": event.publication == nil, "published_core": event.published == core,
++			"published_phase": event.publishedPhase == publicEventDeploy, "published_wave": event.publishedWave == -1,
++			"retained_phase": event.retainedPhase == publicEventDeploy, "retained_wave": event.retainedWave == -1,
++			"deadline_window": event.Deadline-now.UnixMilli() >= 30000, "public_world": core.PublicWorld != nil,
++		}
++		snapshot, _ := json.Marshal(map[string]any{
++			"checks": checks, "time_unix_milli": now.UnixMilli(),
++			"ring_present": event.ringPresent, "ring_players": event.ringPlayers,
++			"last_tick_unix_milli": event.lastTick.UnixMilli(),
++			"phase":                event.Phase, "wave": event.Wave, "percent": event.Percent,
++			"progress_millis": event.ProgressMillis, "participated": event.Participated, "rewarded": event.Rewarded,
++			"published_phase": event.publishedPhase, "published_wave": event.publishedWave,
++			"retained_phase": event.retainedPhase, "retained_wave": event.retainedWave,
++			"monitor_sequence": monitor.Sequence, "expected_monitor_sequence": expect.MonitorSequence,
++			"monitor_count": sense.MatchedCount, "monitor_occurrence": sense.Unknown08,
++			"deadline": event.Deadline, "expected_deadline": expect.Deadline,
++		})
++		return nil, fmt.Errorf("private progress-source capture is outside the exact stable Moon deploy fixture; diagnostic=%s", snapshot)
+ 	}
+ 	if expect.PreviousSource == nil || *expect.PreviousSource != visualProgressSourceReference() {
+ 		return nil, fmt.Errorf("private progress-source capture expected a different baseline source")
+--- a/v2/internal/bap/visual_progress_source_probe_test.go
++++ b/v2/internal/bap/visual_progress_source_probe_test.go
+@@ -9,6 +9,7 @@
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
++	"strings"
+ 	"testing"
+ 	"time"
+ )
+@@ -426,3 +427,51 @@
+ 		t.Fatal("departed participant accepted at writer")
+ 	}
+ }
++
++// Every trial below still refuses. The snapshot identifies the exact private
++// predicate without relying on a reconstructed retained-wire explanation.
++func TestVisualProgressSourceCaptureRefusalNamesPrivatePredicate(t *testing.T) {
++	for _, test := range []struct {
++		name        string
++		change      func(*visualProgressSourceTrial)
++		failedCheck string
++	}{
++		{"ring-expired", func(trial *visualProgressSourceTrial) { trial.event.clearRingPresence() }, "ring_present"},
++		{"publication-pending", func(trial *visualProgressSourceTrial) { trial.event.publication = &publicEventPublication{} }, "publication_empty"},
++		{"retained-phase", func(trial *visualProgressSourceTrial) { trial.event.retainedPhase = publicEventDefend }, "retained_phase"},
++	} {
++		t.Run(test.name, func(t *testing.T) {
++			trial := newVisualProgressSourceTrial(t, 0)
++			test.change(&trial)
++			before, err := json.Marshal(trial.core.MissionAuthority[visualProgressSourceKey()])
++			if err != nil {
++				t.Fatal(err)
++			}
++			_, err = newVisualProgressSourceGuard(trial.activity, trial.source, trial.core, 8, trial.event, trial.site, trial.now, trial.expect)
++			if err == nil {
++				t.Fatal("diagnostic relaxed capture acceptance")
++			}
++			_, raw, found := strings.Cut(err.Error(), "; diagnostic=")
++			if !found {
++				t.Fatal("capture refusal lacks diagnostic", err)
++			}
++			var snapshot struct {
++				Checks map[string]bool `json:"checks"`
++			}
++			if err := json.Unmarshal([]byte(raw), &snapshot); err != nil {
++				t.Fatal(err)
++			}
++			passed, present := snapshot.Checks[test.failedCheck]
++			if !present || passed {
++				t.Fatal("wrong private predicate snapshot", test.failedCheck, snapshot.Checks)
++			}
++			after, err := json.Marshal(trial.core.MissionAuthority[visualProgressSourceKey()])
++			if err != nil {
++				t.Fatal(err)
++			}
++			if string(before) != string(after) {
++				t.Fatal("read-only refusal changed authority")
++			}
++		})
++	}
++}

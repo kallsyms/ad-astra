@@ -89,6 +89,34 @@ class EntityExchangeTests(unittest.TestCase):
                    message(0x20, 8, source=2), message(0x17, 8, epoch=5)]
         self.assertFalse(verify_entity_exchange(events))
 
+    def scoped(self, events, admission=10):
+        return [{**event, "admission_frame": admission, "admission_token": "owned"} for event in events]
+
+    def test_same_admission_context_seeds_initial_selector_and_slot(self):
+        events = self.scoped(self.sequence())
+        self.assertFalse(verify_entity_exchange(events[1:]))
+        self.assertTrue(verify_entity_exchange(events[1:], context=events[:1]))
+
+    def test_context_claims_and_purges_do_not_count_as_new_observations(self):
+        events = self.scoped(self.sequence())
+        self.assertFalse(verify_entity_exchange(events[5:], context=events[:5]))
+        self.assertFalse(verify_entity_exchange([events[-1]], context=events[:-1]))
+
+    def test_foreign_admission_cannot_supply_context(self):
+        events = self.scoped(self.sequence())
+        for change in ({"admission_frame": 9}, {"admission_token": "foreign"}):
+            context = [{**events[0], **change}]
+            with self.subTest(change=change):
+                self.assertFalse(verify_entity_exchange(events[1:], context=context))
+
+    def test_context_preserves_epoch_and_departure_failures(self):
+        events = self.scoped(self.sequence())
+        events[4]["epoch"] = 0
+        self.assertFalse(verify_entity_exchange(events[4:], context=events[:4]))
+        events = self.scoped(self.sequence())
+        departed = self.scoped([dict(kind=0x0E, client=True)])
+        self.assertFalse(verify_entity_exchange(events[1:], context=events[:1] + departed))
+
 
 if __name__ == "__main__":
     unittest.main()

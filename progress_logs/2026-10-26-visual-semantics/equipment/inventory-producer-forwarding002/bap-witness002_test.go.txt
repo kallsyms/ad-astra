@@ -1,0 +1,100 @@
+package bap
+
+import (
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func TestInventoryForwardingBatch002(t *testing.T) {
+	store, account, character := newQuestMutationTestStore(t, t.Context())
+	items, err := store.ItemsForCharacter(t.Context(), character.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var subclass db.Item
+	for _, item := range items {
+		if item.RawBAPKind == 0x82c6 {
+			subclass = item
+		}
+	}
+	if subclass.ID == "" {
+		t.Fatal("owned Striker missing")
+	}
+	state, err := store.ItemTalents(t.Context(), subclass.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state.XP[0] = 10000 // Disclosed offline fixture; no earned XP assertion.
+	encoded, _ := json.Marshal(state)
+	if _, err := store.DB().ExecContext(t.Context(), "UPDATE item_talent_state SET state_json=? WHERE item_id=?", string(encoded), subclass.ID); err != nil {
+		t.Fatal(err)
+	}
+	key, err := parseHexUint64(subclass.RuntimeKeyHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var records []map[string]any
+	capture := func(name string, payload []byte) {
+		t.Helper()
+		list, err := ParseResourceListPayload(payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		children := []map[string]any{}
+		for _, parent := range list.Parents {
+			for _, child := range parent.Children {
+				if child.Token != selectedCharacterSummaryChildToken && !(child.Token == runtimeItemChildToken && child.Key == key) {
+					continue
+				}
+				children = append(children, map[string]any{"parent_type": parent.Type, "parent_key": fmt.Sprintf("%016x", parent.Key), "sequence": parent.Sequence, "token": fmt.Sprintf("%08x", child.Token), "key": fmt.Sprintf("%016x", child.Key), "body_hex": hex.EncodeToString(child.Body)})
+			}
+		}
+		records = append(records, map[string]any{"case": name, "cid": character.ID, "target_key": subclass.RuntimeKeyHex, "node_index": 15, "children": children})
+	}
+	before, err := BuildAPIInventoryUpdate(t.Context(), store, character.ID, 47)
+	if err != nil {
+		t.Fatal(err)
+	}
+	capture("native_node_before", before)
+	request := make([]byte, 12)
+	binary.BigEndian.PutUint16(request[:2], GeneratedTokenTalentNodeUpgrade)
+	binary.BigEndian.PutUint64(request[2:10], key)
+	request[10] = 128 + 15
+	session := &Session{id: "forwarding-node002", role: "main", server: &Server{Store: store}, outbound: make(chan outboundBatch, 2)}
+	if _, err := store.UpsertActivitySession(t.Context(), db.ActivitySessionInput{ID: session.id, AccountID: account.ID, CharacterID: character.ID, Kind: "main"}); err != nil {
+		t.Fatal(err)
+	}
+	batch := runGeneratedMutationRequest(t, t.Context(), session, 947, request, nil)
+	found := false
+	for _, message := range batch.messages {
+		if message.msgID == MsgResourceList {
+			capture("native_node_after", message.payload)
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("native node request did not publish inventory")
+	}
+	after, err := store.ItemTalents(t.Context(), subclass.ID)
+	if err != nil || after.Nodes[15] != 1 || state.Nodes[15] != 0 {
+		t.Fatal("actual node request did not acquire exact node15", after, err)
+	}
+	records[1]["raw_generated_request"] = hex.EncodeToString(request)
+	output, err := os.Create(filepath.Join(os.Getenv("INVENTORY_FORWARDING_OUTPUT"), "bap-records002.jsonl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer output.Close()
+	for _, record := range records {
+		if err := json.NewEncoder(output).Encode(record); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

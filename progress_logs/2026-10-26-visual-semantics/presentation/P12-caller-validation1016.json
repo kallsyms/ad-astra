@@ -1,0 +1,31 @@
+{
+  "id": "P12-caller-actual-failure1016",
+  "argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--cpus",
+    "1",
+    "--memory",
+    "512m",
+    "--entrypoint",
+    "python3",
+    "--mount",
+    "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1006/inputs1009,dst=/new,readonly",
+    "--mount",
+    "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1006/controls1009,dst=/old,readonly",
+    "--mount",
+    "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/presentation/p12-wrapper192,dst=/p12,readonly",
+    "--mount",
+    "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1006/caller1016,dst=/out",
+    "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+    "/new/P12-caller-partial-control1016.py"
+  ],
+  "returncode": 0,
+  "stdout": "PASS latest failedB receipt \u2192 actual mixed-limit original restoration\n",
+  "stderr": "",
+  "time_unix": 1793598336.4820516,
+  "scope": "Real finally-selector plus realCLI failed-first-limit journal and real source-helper restoration. Native main/motion/video are not rerun; import-only stubs refuse such calls."
+}

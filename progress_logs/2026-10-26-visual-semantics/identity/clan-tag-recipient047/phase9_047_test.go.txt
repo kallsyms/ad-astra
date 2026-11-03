@@ -1,0 +1,97 @@
+package bap
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestIdentityClan047LifetimeAndRefusals(t *testing.T) {
+	control := identityClan047Lifetime()
+	treatment := control
+	treatment.Phase = ActivityLifetimePhase(9)
+	a, aerr := control.record(false)
+	b, berr := treatment.record(false)
+	if aerr != nil || berr != nil || a.Bits != b.Bits {
+		t.Fatal("typed Phase9 extent is invalid", aerr, berr)
+	}
+	changed := false
+	for bit := range a.Bits {
+		mask := byte(1 << (7 - bit%8))
+		differs := (a.Data[bit/8]^b.Data[bit/8])&mask != 0
+		if differs && (bit < 2 || bit >= 6) {
+			t.Fatalf("non-Phase lifetime bit changed: %d", bit)
+		}
+		changed = changed || differs
+	}
+	if !changed {
+		t.Fatal("Phase9 does not change its actual typed record")
+	}
+	request := visualSemanticsProbeRequest{
+		CaseID: "ID-CLAN047-eligible9", Action: "publish", Scope: "activity", Domain: "lifetime",
+		ExpectedSessionID: "one-inspected-session", Catalog: "restoration", Registry: storyCommonRegistry,
+		Family: 16, SensorName: "lifetime", BaselineID: "ID-CLAN047-capture-prepared",
+		Field: "/Phase", Value: json.RawMessage("9"), DeadlineUnixMilli: time.Now().Add(8 * time.Second).UnixMilli(),
+	}
+	if err := identityClan047Request(request); err != nil {
+		t.Fatal("exact approved lifetime request refused", err)
+	}
+	for _, leg := range []string{"B", "A2"} {
+		followup := request
+		followup.CaseID = strings.Replace(request.CaseID, "ID-CLAN047-", "ID-CLAN047-"+leg+"-", 1)
+		followup.BaselineID = "ID-CLAN047-" + leg + "-capture-prepared"
+		if err := identityClan047Request(followup); err != nil {
+			t.Fatal("finite followup selection leg refused", leg, err)
+		}
+		followup.BaselineID = request.BaselineID
+		if identityClan047Request(followup) == nil {
+			t.Fatal("selection leg borrowed another leg's baseline", leg)
+		}
+	}
+	for _, name := range []string{"scope", "domain", "catalog", "session", "registry", "family", "field", "value", "expired", "long-deadline", "case", "setup"} {
+		t.Run(name, func(t *testing.T) {
+			bad := request
+			switch name {
+			case "scope":
+				bad.Scope = "main"
+			case "domain":
+				bad.Domain = "object"
+			case "catalog":
+				bad.Catalog = "tower"
+			case "session":
+				bad.ExpectedSessionID = ""
+			case "registry":
+				bad.Registry++
+			case "family":
+				bad.Family = 17
+			case "field":
+				bad.Field = "/PhaseHash"
+			case "value":
+				bad.Value = json.RawMessage("8")
+			case "expired":
+				bad.DeadlineUnixMilli = time.Now().Add(-time.Second).UnixMilli()
+			case "long-deadline":
+				bad.DeadlineUnixMilli = time.Now().Add(time.Minute).UnixMilli()
+			case "case":
+				bad.CaseID = "foreign"
+			case "setup":
+				bad.SetupState = json.RawMessage(`{}`)
+			}
+			if identityClan047Request(bad) == nil {
+				t.Fatal("out-of-scope lifetime request accepted")
+			}
+		})
+	}
+	if path := os.Getenv("VISUAL_CLAN_F16_OUTPUT"); path != "" {
+		data, err := json.MarshalIndent([]any{
+			map[string]any{"phase": 3, "bits": a.Bits, "hex": hex.EncodeToString(a.Data), "state": control},
+			map[string]any{"phase": 9, "bits": b.Bits, "hex": hex.EncodeToString(b.Data), "state": treatment},
+		}, "", "  ")
+		if err != nil || os.WriteFile(path, data, 0600) != nil {
+			t.Fatal("actual F16 output write failed", err)
+		}
+	}
+}

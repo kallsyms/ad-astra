@@ -1,0 +1,143 @@
+{
+  "id": "identity.cui-binding.variant2.source003",
+  "recorded_at": "2026-10-29T15:32:54.990312+00:00",
+  "status": "source-only exact three predicates resolved; no wire-field or visual status change",
+  "request": "Presentation owns ObjectiveCount destinations/atlas; identity independently qualifies only variant2 application for three existing bindings. No general expression VM or shared-tool changes.",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "asset": {
+    "tag": "80aaa3ac",
+    "class": "80802dd5",
+    "bytes": 80740,
+    "sha256": "6b9ad61701f16a29e9c1fc4b584c14b8244b3bca67f9af82abac1f55c7c55f5d",
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P10-objective-count006/programs/80aaa3ac-r2/80aaa3ac_ref-80802dd5_type-10_subtype-00.bin",
+    "provenance": "identity/cui-binding-variant003/borrowed-80aaa3ac-extraction-r2.json",
+    "rooting": "Presentation retained path80aa2040\u219280aa9999\u219280aaa3ac; no new extraction by this lane. Caller-supplied root-class provenance retained."
+  },
+  "provider": {
+    "source_component": 93,
+    "class_uid": "a4f986c0ca06ebb8",
+    "local_widget_index": 4,
+    "packed_path": "0610,argument0",
+    "meaning_source": "Presentation source003 exact registered ObjectiveCount getter/property16\u219200311280(widget+184 signedint). Native target getter is independently retained there; no new runtime provider read."
+  },
+  "native_application": [
+    {
+      "address": "00881380 / 0088143c..145c",
+      "proof": "Resolve exact binding record, read signed variant byte+18. Variant2 accepts source type01c63d10 and changes effective output type to01c63cb8. Source-path preparation invokes this check at00881648."
+    },
+    {
+      "address": "0087e938 / 0087ec70..eca4",
+      "proof": "Actual manager binding application. Virtual source getter writes value at stack+70; its type loads r29 from+74, integer value loads r27 from+84. This is separate from type preparation."
+    },
+    {
+      "address": "0087ed10..ed48",
+      "proof": "Read signed variant tag at record+18; load relative fromrecord+1c. Nonzero relative resolves payload exactly as record+1c+signedRelative. Variant jump table01347680[2]=0087ed84."
+    },
+    {
+      "address": "0087ed84..edb4",
+      "proof": "Require actual source value type01c63d10. Payload signed byte0 selects comparator; signed32 word+4 is threshold r9. cmpw cr1,r9,r27 compares threshold against source as signed32. Integer comparison table013476a0[4]=0087edfc."
+    },
+    {
+      "address": "0087edfc..ee2c",
+      "proof": "r26 was initialized0 at87e958. Set result r12=0; bgt cr1 skips true only when threshold>source; otherwise set1. Thus opcode4 means source>=threshold. Result byte becomes the Boolean value via00e93768."
+    },
+    {
+      "address": "0087f074..f0bc",
+      "proof": "Prepared value and the resolved destination path reach actual destination object virtual setter+20. Destination semantic name, visibility and image content remain presentation\u2019s separate source work."
+    }
+  ],
+  "exact_bindings": [
+    {
+      "binding_index": 28,
+      "record_offset": 68160,
+      "source_component": 93,
+      "source_path": [
+        [
+          1552,
+          0
+        ]
+      ],
+      "destination_component": 106,
+      "destination_path": [
+        [
+          512,
+          0
+        ]
+      ],
+      "signed_relative": -1052,
+      "operand_offset": 67136,
+      "operand_hex": "0400000000000001",
+      "predicate": "signed32(Count) >= 1"
+    },
+    {
+      "binding_index": 30,
+      "record_offset": 68224,
+      "source_component": 93,
+      "source_path": [
+        [
+          1552,
+          0
+        ]
+      ],
+      "destination_component": 107,
+      "destination_path": [
+        [
+          512,
+          0
+        ]
+      ],
+      "signed_relative": -1108,
+      "operand_offset": 67144,
+      "operand_hex": "0400000000000002",
+      "predicate": "signed32(Count) >= 2"
+    },
+    {
+      "binding_index": 32,
+      "record_offset": 68288,
+      "source_component": 93,
+      "source_path": [
+        [
+          1552,
+          0
+        ]
+      ],
+      "destination_component": 108,
+      "destination_path": [
+        [
+          512,
+          0
+        ]
+      ],
+      "signed_relative": -1164,
+      "operand_offset": 67152,
+      "operand_hex": "0400000000000003",
+      "predicate": "signed32(Count) >= 3"
+    }
+  ],
+  "qualification": {
+    "source_code": "identity/cui-binding-variant003/compact-native-proof010.json",
+    "source_code_sha256": "73203b4b0085b86fc14f2e7973d11ada1c7022a526ed8eea4e3e6c5603d927c6",
+    "native_windows": 8,
+    "native_bytes": 936,
+    "native_method": "Every selected raw window independently equals pristine ELF bytes via section VA mapping. Fixed opcode4 jump targets read directly from same ELF, not inferred from images or operand values.",
+    "asset_check": "identity/cui-binding-variant003/three-predicates011.json",
+    "asset_check_sha256": "a4bdb9cc3ef04f0789dafe4b62c0e4ea2d9e98b3ab7a0b5381960a00a62aa2ed",
+    "asset_method": "Unchanged strict shared parser verifies exact class/component/path/row pairs; each signed relative target8B is bounded in original80740B asset; exact operator4/threshold1,2,3 bytes asserted. Source-derived signed boundary truth table is not native execution.",
+    "shared_parser_sha256": "c0c8e35d9c4dc901cfba9e9db5a8a101cfb0eb0836115068d1c3fa77a945d3fd"
+  },
+  "limits": [
+    "Only these three exact variant2/opcode4 predicates are named. Other variants/operators remain raw; no general VM is implemented.",
+    "This is authored/source proof, not current loaded revision, runtime cache application or actual icon effect.",
+    "Bitmap0200 destination meaning and actual image/animation/resource choice are owned by presentation. No digits, units or whole-widget meaning is inferred here.",
+    "No field promotion, old-root disposition change, runtime/control, new package extraction, serving build, Ghidra query or shared-tool edit."
+  ],
+  "capsule": {
+    "root": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/cui-binding-variant003",
+    "manifest": "identity/cui-binding-variant003/sealed-manifest012.json",
+    "manifest_sha256": "8c113bbb133ce876ddb82a5e2fe0c61d9fdfdfc2b14ba71aa67a02788cd790c7",
+    "files": 13,
+    "bytes": 217922,
+    "local": "Six compact exact files copied and verified against remote manifest; exploratory adjacent binder source remains preserved remotely."
+  },
+  "handoff": "Exact Count>=1/2/3 predicates and addresses sent to root/presentation immediately; presentation retains destination setter/atlas ownership."
+}

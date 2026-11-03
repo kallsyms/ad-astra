@@ -9,12 +9,20 @@ import (
 // belong to one actor generation; updating a route must not respawn the actor.
 // Unknown04/05 are separate native enums, not readiness or completion flags.
 type ActorSensorState struct {
+	// Generation identifies the fixed-actor allocation lifetime. The qualified
+	// Shank Restart transition 1 to 2 replaced the actor with Enabled held true;
+	// replacement does not establish death.
+	// Evidence: progress_logs/2026-10-26-visual-semantics/actors/f2-generation-restart.md.
 	Generation           *uint32
 	Unknown04, Unknown05 int8
-	Enabled              bool
-	Route                *ActorRouteState
-	Commands             *ActorCommandChanges
-	Passengers           *ActorPassengerState
+	// Enabled permits authored fixed-actor allocation. It is not a general
+	// despawn or visibility command: false at unchanged Generation retained the
+	// actor and visible attacks in the qualified Shank fixture (native 00256e30).
+	// Evidence: progress_logs/2026-10-26-visual-semantics/actors/f2-enabled-single.md.
+	Enabled    bool
+	Route      *ActorRouteState
+	Commands   *ActorCommandChanges
+	Passengers *ActorPassengerState
 }
 
 type ActorRouteState struct {
@@ -22,7 +30,13 @@ type ActorRouteState struct {
 	Unknown04, Unknown05 uint8
 	Unknown08            []uint32
 	Reference            SensorReference
-	Operation            int64 // native+2c, uint32 with a wire bias of one
+	// ParameterIndex selects a referenced float for conditional transform
+	// initialization. This authority path queues it only when no actor handle
+	// exists at the allocation check; updates retaining an existing actor clear
+	// that pending input
+	// (00257034..0025712c). -1 also leaves no pending parameter. Native route+2c.
+	// Authored bounds and visible effects require a qualified recipient.
+	ParameterIndex int64 `json:"Operation"`
 	// Native0025697c writes these names to expression inputs and scalar
 	// variables. They are retained configuration, not AI performance arguments.
 	Arguments []ActorRouteArgument
@@ -34,7 +48,7 @@ type ActorRouteArgument struct {
 }
 type ActorPassengerState struct {
 	Squads     []SensorReference
-	Generation uint32 // Native+44 changes the attached cohort; clearing retains it.
+	Generation uint32 // Native+44: a different value rearms passenger processing; equality alone retains completion.
 }
 
 // ActorCommandChanges is80800512. Nil entries encode absent vector elements,
@@ -42,7 +56,10 @@ type ActorPassengerState struct {
 // six-bit native+04 starting cursor only when the revision changes; an equal
 // revision refresh does not restart command execution.
 type ActorCommandChanges struct {
-	Revision       uint32
+	Revision uint32
+	// StartingCursor is an initial sequence position. Native initializes a
+	// command only below the active Entries count; at/past-end has no current
+	// command. The six-bit values 32..63 do not add command slots.
 	StartingCursor uint8
 	Entries        []*ActorCommand
 	// Native storage has 32 slots even when Entries exposes a shorter active
@@ -232,7 +249,7 @@ func (s ActorSensorState) write(w *SchemaBitWriter) error {
 	w.WriteBit(false) // optional native+08 transform is not changed by these commands
 	w.WriteBit(s.Route != nil)
 	if r := s.Route; r != nil {
-		if r.Unknown00 > 0x7fffffff || r.Unknown04 > 31 || r.Unknown05 > 31 || len(r.Unknown08) > 6 || len(r.Arguments) > 4 || r.Operation < -1 || r.Operation > 0xfffffffe {
+		if r.Unknown00 > 0x7fffffff || r.Unknown04 > 31 || r.Unknown05 > 31 || len(r.Unknown08) > 6 || len(r.Arguments) > 4 || r.ParameterIndex < -1 || r.ParameterIndex > 0xfffffffe {
 			return fmt.Errorf("actor route outside bounds")
 		}
 		w.WriteUint(uint64(r.Unknown00), 31)
@@ -245,7 +262,7 @@ func (s ActorSensorState) write(w *SchemaBitWriter) error {
 		if err := r.Reference.write(w); err != nil {
 			return err
 		}
-		w.WriteUint(uint64(r.Operation+1), 32)
+		w.WriteUint(uint64(r.ParameterIndex+1), 32)
 		w.WriteUint(uint64(len(r.Arguments)), 3)
 		for _, a := range r.Arguments {
 			w.WriteUint(uint64(a.Name), 32)

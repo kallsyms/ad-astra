@@ -119,10 +119,11 @@ func Run(ctx context.Context, cfg Config) error {
 		if len(accountBindings) == 0 {
 			return fmt.Errorf("empty local account bindings")
 		}
-		for ip, id := range accountBindings {
-			if net.ParseIP(ip) == nil || id == "" {
-				return fmt.Errorf("invalid local account binding %q", ip)
-			}
+		accountBindings, err = normalizeLocalAccountBindings(accountBindings)
+		if err != nil {
+			return err
+		}
+		for _, id := range accountBindings {
 			if _, err := store.Account(ctx, id); err != nil {
 				return fmt.Errorf("local account %q: %w", id, err)
 			}
@@ -144,7 +145,7 @@ func Run(ctx context.Context, cfg Config) error {
 
 	registry := bap.NewRegistry()
 	metrics.Registry.MustRegister(bap.NewMetricsCollector(registry))
-	gameHandler, err := newGameHTTPHandler(cfg, store)
+	gameHandler, err := newGameHTTPHandler(cfg, accountBindings, store)
 	if err != nil {
 		return err
 	}
@@ -325,7 +326,27 @@ func Run(ctx context.Context, cfg Config) error {
 	return runErr
 }
 
-func newGameHTTPHandler(cfg Config, stores ...*db.Store) (*d1http.Server, error) {
+// Normalize once before the same binding map is supplied to HTTP and BAP.
+func normalizeLocalAccountBindings(bindings map[string]string) (map[string]string, error) {
+	if bindings == nil {
+		return nil, nil
+	}
+	normalized := make(map[string]string, len(bindings))
+	for address, account := range bindings {
+		ip := net.ParseIP(address)
+		if ip == nil || account == "" {
+			return nil, fmt.Errorf("invalid local account binding %q", address)
+		}
+		canonical := ip.String()
+		if previous, ok := normalized[canonical]; ok && previous != account {
+			return nil, fmt.Errorf("conflicting local account bindings for %q", canonical)
+		}
+		normalized[canonical] = account
+	}
+	return normalized, nil
+}
+
+func newGameHTTPHandler(cfg Config, accountBindings map[string]string, stores ...*db.Store) (*d1http.Server, error) {
 	bapIP, bapPort, err := advertisedBAPEndpoint(cfg.BAPMainAddr)
 	if err != nil {
 		return nil, err
@@ -347,9 +368,22 @@ func newGameHTTPHandler(cfg Config, stores ...*db.Store) (*d1http.Server, error)
 		}
 		issue = stores[0].IssueLogin
 	}
-	var issueLocal func(context.Context, time.Time) ([]byte, error)
+	var issueLocal func(context.Context, net.IP, time.Time) ([]byte, error)
 	if cfg.InsecureLocalAuth && len(stores) > 0 {
-		issueLocal = stores[0].IssueLocalLogin
+		issueLocal = func(ctx context.Context, peer net.IP, expires time.Time) ([]byte, error) {
+			if accountBindings == nil {
+				return stores[0].IssueLocalLogin(ctx, expires)
+			}
+			accountID, ok := accountBindings[peer.String()]
+			if !ok {
+				return nil, fmt.Errorf("local SignOn peer has no account binding")
+			}
+			view, err := stores[0].WithAccount(ctx, accountID)
+			if err != nil {
+				return nil, err
+			}
+			return view.IssueLocalLogin(ctx, expires)
+		}
 	}
 	httpConfig := d1http.Config{Metrics: cfg.metrics,
 		RPCN: verifier, IssueLogin: issue, IssueLocalLogin: issueLocal,

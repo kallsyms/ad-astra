@@ -1,0 +1,205 @@
+package bap
+
+// Private Source70 contrast. The ordinary typed projector and whole writer
+// own every publication. Each measured leg deliberately restarts the same prop.
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"strings"
+	"time"
+)
+
+var objectSourceKey = StorySensorKey{crotasEndFinaleRegistry, 4, 1}
+var objectSourceGlyph = StorySensorKey{crotasEndFinaleRegistry, 4, 0}
+
+func objectSourceStep(value json.RawMessage) (int, bool) {
+	var step int
+	err := visualProbeDecode(value, &step)
+	return step, err == nil && step >= 1 && step <= 2
+}
+
+func objectSourceRequest(request visualSemanticsProbeRequest) error {
+	if !strings.HasPrefix(request.CaseID, "ACTORS-OBJECT-SOURCE-") || request.Scope != "activity" ||
+		request.Domain != "object" || request.Catalog != "crotas-end" || request.Registry != crotasEndFinaleRegistry ||
+		request.Family != 4 || request.SensorName != "o_health_chalice" || len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+		return fmt.Errorf("exact private Crota chalice request required")
+	}
+	switch request.Action {
+	case "inspect", "capture", "restore":
+		if request.Field != "" || len(request.Value) != 0 {
+			return fmt.Errorf("read/restoration cannot replace another field")
+		}
+	case "publish":
+		if _, ok := objectSourceStep(request.Value); request.Field != "/SourceStep" || !ok {
+			return fmt.Errorf("only the two declared fresh-creation steps are permitted")
+		}
+	default:
+		return fmt.Errorf("unsupported object Source action")
+	}
+	return nil
+}
+
+func objectSourcePlayerReady(session *Session, core *selectedAccountCore) bool {
+	if core == nil || core.Role != SelectedAccountPrimaryStream || !core.Published || !core.ClientSceneInitialized ||
+		core.PeerWithdrawn || core.Story == nil || !core.Story.Started {
+		return false
+	}
+	wire := session.restorationWire()
+	if wire.current == nil || wire.pendingScene != nil || wire.handoff && !wire.purgeReceived {
+		return false
+	}
+	key := core.primaryPlayerSensorKey()
+	player := core.Senses[key]
+	if core.PlayerCharacterKey != core.Join.Identity.CharacterKey || player.Sensor != key || player.Sequence == 0 ||
+		player.LoadEpoch != wire.sensorEpoch || player.PlayerState == nil ||
+		player.PlayerState.Core.ContentOrdinal != wire.current.Index>>3 ||
+		!player.PlayerState.Core.Ready() || !player.PlayerState.Core.Started() {
+		return false
+	}
+	clock, world := core.publicationGameplayClock()
+	return clock.started && !clock.stopped && world != 0 && clock.worldID == world
+}
+
+func objectSourceScope(session *Session, core *selectedAccountCore) ([]byte, error) {
+	if session == nil || session.server == nil || session.server.RequireAuthentication || session.authenticatedAccountID != "" ||
+		session.registryAccountID() != "pair-leader" || len(session.server.LocalAccountBindings) != 1 ||
+		session.server.LocalAccountBindings["172.30.185.20"] != "pair-leader" || connectionHost(session.remote) != "172.30.185.20" ||
+		core == nil || session.activity == nil || session.activity.retired || session.selectedCore != core || !session.selectedCoreOwned ||
+		core.Catalog != "crotas-end" || core.Selection != crotasEndActivity ||
+		session.resourceJoinRole != SelectedAccountPrimaryStream || session.resourceJoinGeneration == 0 || session.resourceJoin == nil ||
+		core.Join.Identity.AccountKey != 0x400000001abad13f || core.Join.Identity.CharacterKey != 0x2000000021f35ec8 ||
+		session.resourceJoin.Identity != core.Join.Identity || session.resourceJoin.ServiceToken != core.Join.ServiceToken ||
+		core.Publication.loadPending() || !objectSourcePlayerReady(session, core) {
+		return nil, errStoryPublicationScope
+	}
+	wire := session.restorationWire()
+	if wire.current.Index != 32 || wire.current.Ordinal != 32 || core.Admission == nil ||
+		core.Admission.Registry != crotasEndCommonRegistry || core.Load.GoalPhase != 0 {
+		return nil, errStoryPublicationScope
+	}
+	lifetime, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	if !ok || lifetime.Phase != ActivityLifetimePlaying || lifetime.PhaseIndex != 5 ||
+		lifetime.PhaseHash != authoredNameHash("raid1_lens_finale_phase") || lifetime.MapBubble != 4 {
+		return nil, errStoryPublicationScope
+	}
+	state, ok := core.MissionAuthority[objectSourceKey].(ObjectInitialState)
+	if !ok || !state.Enabled || state.Generation < 1 || state.Generation > 4 || len(state.Arguments) != 0 ||
+		state.Source != nil && *state.Source != objectSourceGlyph {
+		return nil, errStoryPublicationScope
+	}
+	glyph, ok := core.MissionAuthority[objectSourceGlyph].(ObjectInitialState)
+	if !ok || !glyph.Enabled || glyph.Generation < 1 || glyph.Source != nil || len(glyph.Arguments) != 0 {
+		return nil, errStoryPublicationScope
+	}
+	scene, err := destinationPackageScene(core.Catalog, wire.current.Index)
+	if err != nil {
+		return nil, err
+	}
+	for name, expected := range map[string]StorySensorKey{"o_health_chalice": objectSourceKey, "o_start_encounter_glyph": objectSourceGlyph} {
+		definition, err := scene.sensorNamed("cbf226c5", name, 4)
+		if err != nil {
+			return nil, err
+		}
+		key, err := definition.sensorKey()
+		if err != nil || key != expected || definition.AuthSchema == nil || *definition.AuthSchema != "808007d9" ||
+			definition.SenseSchema == nil || *definition.SenseSchema != "80800387" || !core.ownsSensorResource(definition) {
+			return nil, fmt.Errorf("both exact current object catalog bindings must be owned")
+		}
+	}
+	held := make(map[string]missionSensorState)
+	for key, sibling := range core.MissionAuthority {
+		// F15 gameplay clocks evolve as ordinary publication bookkeeping.
+		// Freeze only the creation inputs and lifetime used by this contrast.
+		if key != objectSourceKey && (key == core.lifetimeSensorKey() ||
+			key.Key == crotasEndFinaleRegistry && key.Variant >= 1 && key.Variant <= 4) {
+			held[fmt.Sprintf("%08x:%d:%d", key.Key, key.Variant, key.Index)] = sibling
+		}
+	}
+	return json.Marshal(held)
+}
+
+func objectSourceState(blob []byte, step int) (ObjectInitialState, error) {
+	var state ObjectInitialState
+	if err := visualProbeDecode(blob, &state); err != nil {
+		return state, err
+	}
+	if step < 0 || step > 3 || state.Generation != 1 || !state.Enabled || state.Source != nil || len(state.Arguments) != 0 {
+		return state, fmt.Errorf("captured generation1 enabled SourceNULL chalice fixture required")
+	}
+	state.Generation += int32(step)
+	if step == 2 {
+		glyph := objectSourceGlyph
+		state.Source = &glyph
+	}
+	return state, nil
+}
+
+func objectSourceNext(baseline visualProbeBaseline, before []byte, request visualSemanticsProbeRequest) (ObjectInitialState, error) {
+	if baseline.AssignmentBlocked || baseline.AssignmentStep >= 3 {
+		return ObjectInitialState{}, fmt.Errorf("source sequence finished or publication uncertain; no retry")
+	}
+	previous, err := objectSourceState(baseline.State, baseline.AssignmentStep)
+	if err != nil {
+		return ObjectInitialState{}, err
+	}
+	expected, err := json.Marshal(previous)
+	if err != nil || !bytes.Equal(expected, before) {
+		return ObjectInitialState{}, fmt.Errorf("exact Source predecessor changed")
+	}
+	if request.Action == "restore" {
+		if baseline.AssignmentStep == 0 {
+			return ObjectInitialState{}, fmt.Errorf("no mutation to restore")
+		}
+		return objectSourceState(baseline.State, 3)
+	}
+	step, ok := objectSourceStep(request.Value)
+	if request.Action != "publish" || request.Field != "/SourceStep" || !ok || step != baseline.AssignmentStep+1 {
+		return ObjectInitialState{}, fmt.Errorf("only the next declared Source step is permitted")
+	}
+	return objectSourceState(baseline.State, step)
+}
+
+type objectSourceGuard struct {
+	Base        visualProbePublicationGuard
+	Before      [32]byte
+	Prepared    [32]byte
+	Held        [32]byte
+	predecessor *bool
+}
+
+func newObjectSourceGuard(baseline visualProbeBaseline, before []byte, desired ObjectInitialState, deadline int64) (objectSourceGuard, error) {
+	if deadline <= time.Now().UnixMilli() || baseline.Key != objectSourceKey || len(baseline.AssignmentHeld) == 0 {
+		return objectSourceGuard{}, fmt.Errorf("exact Source capture and unexpired deadline required")
+	}
+	prepared, err := json.Marshal(desired)
+	if err != nil {
+		return objectSourceGuard{}, err
+	}
+	return objectSourceGuard{Base: visualProbePublicationGuard{Baseline: baseline, DeadlineUnixMilli: deadline},
+		Before: sha256.Sum256(before), Prepared: sha256.Sum256(prepared), Held: sha256.Sum256(baseline.AssignmentHeld), predecessor: new(bool)}, nil
+}
+
+func (guard objectSourceGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if err := guard.Base.validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	held, err := objectSourceScope(session, core)
+	if err != nil || sha256.Sum256(held) != guard.Held {
+		return errStoryPublicationScope
+	}
+	current, err := json.Marshal(core.MissionAuthority[objectSourceKey])
+	if err != nil {
+		return err
+	}
+	expected := guard.Before
+	if *guard.predecessor {
+		expected = guard.Prepared
+	}
+	if sha256.Sum256(current) != expected {
+		return errStoryPublicationScope
+	}
+	*guard.predecessor = true
+	return nil
+}

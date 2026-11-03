@@ -1,0 +1,36 @@
+// Private capacity-only overlay. This is called only after the ordinary loader
+// has enumerated the two owned membership keys; it changes no stored data.
+func capacityFixtureValue(account db.Account, keys []uint64) (uint32, error) {
+	if account.ID != "local-account" || account.ParentKeyHex != "4000000007bad13f" || len(keys) != 2 {
+		return 0, fmt.Errorf("capacity fixture account or membership mismatch")
+	}
+	want := map[uint64]bool{0x200000000ef35ec8: false, 0x200000000ef38648: false}
+	for _, key := range keys {
+		seen, ok := want[key]
+		if !ok || seen {
+			return 0, fmt.Errorf("capacity fixture retained key mismatch")
+		}
+		want[key] = true
+	}
+	executable, err := os.Executable()
+	if err != nil {
+		return 0, err
+	}
+	controlPath := filepath.Clean(filepath.Join(filepath.Dir(executable), "..", "..", "experiment", "capacity-fixture.json"))
+	body, err := os.ReadFile(controlPath)
+	if err != nil {
+		return 0, err
+	}
+	if len(body) > 64 {
+		return 0, fmt.Errorf("capacity fixture control exceeds its narrow format")
+	}
+	var control map[string]uint32
+	if err := json.Unmarshal(body, &control); err != nil {
+		return 0, err
+	}
+	value := control["capacity"]
+	if len(control) != 1 || (value != 2 && value != 3) {
+		return 0, fmt.Errorf("capacity fixture permits only capacity2 or3")
+	}
+	return value, nil
+}

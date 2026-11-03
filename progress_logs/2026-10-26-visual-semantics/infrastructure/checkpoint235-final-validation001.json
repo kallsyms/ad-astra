@@ -1,0 +1,91 @@
+{
+  "id": "infrastructure.checkpoint235_final_validation001",
+  "created_utc": "2026-10-29T09:20:09.642105+00:00",
+  "checkpoint": "infrastructure/checkpoint-refresh-235.json",
+  "checkpoint_sha256": "a026b9f7ecd87978e690c091d4cca9cc8e7c69df1728346b855fc5674bfbed1d",
+  "git_diff_check": {
+    "command": "git diff --check",
+    "exit_code": 0,
+    "completed_after_handoff_pointer_write": true
+  },
+  "all_checkpoint_output_and_receipt_hashes_match": true,
+  "all_master_input_hashes_match": 61,
+  "all_owner_reader_input_hashes_match": 5,
+  "preflight_input_hashes_unchanged": 68,
+  "immutable213_220_226_231_unchanged": true,
+  "exact338_source_ID_register_unchanged": true,
+  "new_positive_source_IDs": [
+    "sym_3cd649da6e0a52b0954a8d33",
+    "sym_4182e80d8e7745c97077b21c",
+    "sym_e695778ba6258f3c5a6d5b63",
+    "sym_f8ef09182b8231b9710aafbd"
+  ],
+  "scoped_positive_source_IDs": 74,
+  "scoped_without_positive_source_IDs": 264,
+  "positive_is_not_all_readers_or_values_complete": true,
+  "exact574_pending_cases_once_in354_groups": true,
+  "root192_210_protected": true,
+  "Tag_inconclusive_Unknown08_Ready_Reset_unpromoted": true,
+  "OwnerTeam_and_Filter_pending_not_promoted": true,
+  "Loot_observational_only_no_strict_causal_promotion": true,
+  "ChoiceHash_local_policy_not_wire_input": true,
+  "ENV_four_accepted_warning_annotations_corrected": [
+    "environment::ENV.FIELD.CinematicSensorState.Phase",
+    "environment::ENV.ENUM.CinematicPhase.CinematicPlaying",
+    "environment::ENV.ENUM.CinematicPhase.CinematicStopping",
+    "environment::ENV.ENUM.CinematicPhase.CinematicRetired"
+  ],
+  "retained_older_source_warning_annotations": [
+    {
+      "case_id": "environment::ENV.FIELD.ActivityDescriptor.CheckpointOrdinal",
+      "effective_status": "verified-observational",
+      "root_review": "inventory/root-result-reviews.jsonl:224",
+      "retained_source_annotation": "Explicit positive status has no attached result evidence; kept not-run."
+    },
+    {
+      "case_id": "environment::ENV.FIELD.ActivityVariableValue.Real",
+      "effective_status": "verified-causal",
+      "root_review": "inventory/root-result-reviews.jsonl:207",
+      "retained_source_annotation": "Explicit positive status has no attached result evidence; kept not-run."
+    },
+    {
+      "case_id": "environment::ENV.FIELD.ActivityLifetimeState.Phase",
+      "effective_status": "verified-causal",
+      "root_review": "inventory/root-result-reviews.jsonl:189",
+      "retained_source_annotation": "Explicit positive status has no attached result evidence; kept not-run."
+    },
+    {
+      "case_id": "environment::ENV.FIELD.ActivityLifetimeState.MapBubble",
+      "effective_status": "verified-causal",
+      "root_review": "inventory/root-result-reviews.jsonl:222",
+      "retained_source_annotation": "Explicit positive status has no attached result evidence; kept not-run."
+    },
+    {
+      "case_id": "environment::ENV.ENUM.ActivityLifetimePhase.ActivityLifetimeCountdown",
+      "effective_status": "verified-causal",
+      "root_review": "inventory/root-result-reviews.jsonl:189",
+      "retained_source_annotation": "Explicit positive status has no attached result evidence; kept not-run."
+    },
+    {
+      "case_id": "presentation::ObjectiveWaypoint.Target",
+      "effective_status": "verified-causal",
+      "root_review": "inventory/root-result-reviews.jsonl:174",
+      "retained_source_annotation": "Explicit positive status has no attached result evidence; kept not-run."
+    }
+  ],
+  "annotation_limit": "Six older source-level strings predate and do not override their positive root-applied statuses. They are preserved and disclosed, not aggregate linkage/conflict warnings. No further builder run or source-owner metadata edit is made in this batch.",
+  "master_regression_tests_passed": 34,
+  "builders_run_counts": {
+    "master": 1,
+    "families": 1,
+    "next_consumer_queue": 1,
+    "remaining_native_consumers": 1
+  },
+  "aggregate_integrity_or_link_warnings": 0,
+  "original_pre_root_ChoiceHash_bytes_verified": {
+    "path": "equipment/re-quest-choicehash-001/pre-root-result001.json",
+    "bytes": 7648,
+    "sha256": "77f54e3da490091d63473adbc518e05ef977761e71978c62427934093497b893"
+  },
+  "runtime_Go_or_media_hashing_by_infrastructure": false
+}

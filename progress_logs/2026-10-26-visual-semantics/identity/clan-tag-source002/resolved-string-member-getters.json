@@ -1,0 +1,62 @@
+[
+  {
+    "global": "018aa9f0",
+    "pair_hex": "0186c4c800000000",
+    "opd": "0186c4c8",
+    "opd_hex": "00f5db4001891798",
+    "code": "00f5db40",
+    "code_hex": "30a400a4308400dc90a30000908300044e80002030a400e03084010490a30000908300044e800020606400003860000080a4010c808401107c05200040810008386000014e8000207c0802a648144611",
+    "instructions": [
+      "00f5db40: addic r5, r4, 0xa4",
+      "00f5db44: addic r4, r4, 0xdc",
+      "00f5db48: stw r5, 0(r3)",
+      "00f5db4c: stw r4, 4(r3)",
+      "00f5db50: blr ",
+      "00f5db54: addic r5, r4, 0xe0",
+      "00f5db58: addic r4, r4, 0x104",
+      "00f5db5c: stw r5, 0(r3)",
+      "00f5db60: stw r4, 4(r3)",
+      "00f5db64: blr ",
+      "00f5db68: ori r4, r3, 0",
+      "00f5db6c: li r3, 0",
+      "00f5db70: lwz r5, 0x10c(r4)",
+      "00f5db74: lwz r4, 0x110(r4)",
+      "00f5db78: cmpw r5, r4",
+      "00f5db7c: ble 0xf5db84",
+      "00f5db80: li r3, 1",
+      "00f5db84: blr ",
+      "00f5db88: mflr r0",
+      "00f5db8c: bl 0x10a219c"
+    ]
+  },
+  {
+    "global": "018aa9f8",
+    "pair_hex": "0186c4d000000000",
+    "opd": "0186c4d0",
+    "opd_hex": "00f5db5401891798",
+    "code": "00f5db54",
+    "code_hex": "30a400e03084010490a30000908300044e800020606400003860000080a4010c808401107c05200040810008386000014e8000207c0802a648144611f821ff81f80100903c80013f607f000030844bb8",
+    "instructions": [
+      "00f5db54: addic r5, r4, 0xe0",
+      "00f5db58: addic r4, r4, 0x104",
+      "00f5db5c: stw r5, 0(r3)",
+      "00f5db60: stw r4, 4(r3)",
+      "00f5db64: blr ",
+      "00f5db68: ori r4, r3, 0",
+      "00f5db6c: li r3, 0",
+      "00f5db70: lwz r5, 0x10c(r4)",
+      "00f5db74: lwz r4, 0x110(r4)",
+      "00f5db78: cmpw r5, r4",
+      "00f5db7c: ble 0xf5db84",
+      "00f5db80: li r3, 1",
+      "00f5db84: blr ",
+      "00f5db88: mflr r0",
+      "00f5db8c: bl 0x10a219c",
+      "00f5db90: stdu r1, -0x80(r1)",
+      "00f5db94: std r0, 0x90(r1)",
+      "00f5db98: lis r4, 0x13f",
+      "00f5db9c: ori r31, r3, 0",
+      "00f5dba0: addic r4, r4, 0x4bb8"
+    ]
+  }
+]

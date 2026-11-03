@@ -1,0 +1,20 @@
+{
+  "command": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "-v",
+    "./v2/internal/bap",
+    "-run",
+    "^(TestVisualAttack.*|TestOwnedWeaponStatsMatchHardwareGrant|TestWorldBuildUsesOwnedTalentsAndClearsPreviousAbilities)$",
+    "-count=1"
+  ],
+  "cwd": "/home/nickgregory/d1-visual-semantics-20261026/equipment/attack-source",
+  "exit_code": 1,
+  "seconds": 21.952738523483276,
+  "log": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/attack-probe-staging-001/focused-tests-001.log",
+  "log_sha256": "eea814bd4d17370053066db52d804a87652d3ca48730d0b8d81f3f347f252d3c",
+  "build_attempted": false,
+  "runtime_started": false
+}

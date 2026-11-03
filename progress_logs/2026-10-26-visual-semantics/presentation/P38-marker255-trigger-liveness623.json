@@ -1,0 +1,171 @@
+{
+  "id": "P38-marker255-trigger-liveness623",
+  "created_unix": 1793572189.9561758,
+  "status": "finite source prerequisite qualified; actual positive liveness still mandatory",
+  "amends_plan": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-marker255-stop-plan616.json",
+    "bytes": 7028,
+    "sha256": "928a7918a11a5bf9b0667925a341472ec044c41365baf45b0990ae2739b6b723"
+  },
+  "prior_source": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-marker255-source615.json",
+    "bytes": 18249,
+    "sha256": "0cfddb02ca9fe839afd7d76c7f0ca307d60d87707da9df998725e3a278969009"
+  },
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "assets": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-marker255-liveness618/80aad783/80aad783_ref-80800861_type-10_subtype-00.bin",
+      "bytes": 284,
+      "sha256": "455eb366ad6910c8f9796c56966beb0f4a67eb8ce52f93b9c2a6b727864bb62e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-marker255-liveness618/80d0056e/80d0056e_ref-80800734_type-10_subtype-00.bin",
+      "bytes": 1092,
+      "sha256": "4368d5f1347b9fddcaa80133648b017d47af4db55b2c516b0d04d20ad4d62c76"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-marker255-liveness618/80d0057f/80d0057f_ref-80800861_type-10_subtype-00.bin",
+      "bytes": 1548,
+      "sha256": "f69bbf18ee19871ff9fdf5024fd2d016c6f707fd31239daf65ef94270d790afd"
+    }
+  ],
+  "exporter": {
+    "path": "progress_logs/2026-10-22-story-av-pass/eye-of-a-gate-lord/native-f5/EyeF5BoundedRanges.java.txt",
+    "bytes": 5312,
+    "sha256": "1df3492cf928ba25b6272f3f47e6f169a40d260b9090e982e7c0e74397bc0418"
+  },
+  "exports": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-marker255-liveness618/trigger-liveness618.log.gz",
+      "bytes": 2657,
+      "sha256": "00b6d0b49eb7a1d731e5066ee8f7dec2373c8adc3ca430e13e5eb01a6a6e10ba"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-marker255-liveness618/trigger-tick619.log.gz",
+      "bytes": 2346,
+      "sha256": "6886950f42f5dd1c41c61c01066587963be8007165e6892276174684e7bbfacf"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-marker255-liveness618/trigger-time620.log.gz",
+      "bytes": 1969,
+      "sha256": "d8298e803f1d38c61c9a5bdac88d14b6ef22d8be74be61f281c0753273c63662"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-marker255-liveness618/trigger-list621.log.gz",
+      "bytes": 2183,
+      "sha256": "e5d9d0f4b452c146ccc8209721b59a0e0f43056e63da4b1cbfa5305c9bfedf59"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-marker255-liveness618/trigger-active622.log.gz",
+      "bytes": 1924,
+      "sha256": "614984663a6756ba465124cddcffcbfac95dc7caecf9f7426edc836172dbbc19"
+    }
+  ],
+  "native_spans": [
+    {
+      "label": "F5 starter sets retained child execution mode2",
+      "start": "001f3648",
+      "end_exclusive": "001f367c",
+      "file_offset": 1979976,
+      "bytes": 52,
+      "sha256": "8b649820480cc0f6f8b33c07fedc33596fd4563032ab620d769da5c4c1dadc32",
+      "raw_hex": "f821ff917c0802a6f801008080a3001c988301512c05ffff4182000c806300144bff3cc5e80100807c0803a6382100704e800020",
+      "mapping": "unique ELF64 BE PT_LOAD file-backed extent"
+    },
+    {
+      "label": "enclosing trigger active-list timer/cancel processing",
+      "start": "001f15a8",
+      "end_exclusive": "001f1798",
+      "file_offset": 1971624,
+      "bytes": 496,
+      "sha256": "dd9833608e46b2ace90f0b59982e805ebe30ccabed94cb05dbc6c7a6e39adc22",
+      "raw_hex": "7c0802a63181fff848ba750948ba7575f821ff31f80100e0607c00003b200000ffe0089060ba0000633f0000609b0000807c0070b33c00942c030000408101a063260000331c007832fb00b432dc004c809c007854c30bfc80bb00b47c84c0147ce5b8147c6418143be00001787e002063250000a3de001057dd103a7ce7e81478e6002080c600102c0600004182000c7ca7301430a50010807c004c78a500207ce3b0147ce7e814633d000078e6002080c600102c0600004182000c7fa7301433bd00107bbd0020887d000c7c6307742c030001408200206383000063640000fc20f89063a6000063c70000634800004bffe3b9887d00102c030000418200186383000063c4000038a000014bfff0ed4800008080dd0008306600012c8600002c0300004182006c4085002c7cda3010632700007cc3fe707c66181054630ffe2c0300004182000860c7000090fd000848000040887d000c7c6307742c030002408200146383000063c400004bffded548000020887d000f2c030000418200146383000063c4000038a000004bfff06da0dc009480fc00707c06380040800034809c007854c3083c7c9c20147c64181478630020a06300887c03f0004181001430c6000154c6043e7c0638004180ffd4b0dc00947c0638004180fe7863e30000382100d03181fff848ba73c548ba7444",
+      "mapping": "unique ELF64 BE PT_LOAD file-backed extent"
+    },
+    {
+      "label": "component completion is gated by all three independent active counts",
+      "start": "001f0f5c",
+      "end_exclusive": "001f0fa0",
+      "file_offset": 1970012,
+      "bytes": 68,
+      "sha256": "1855911d1bf8e0792662b41bc163dfb11464375df845d54e29dae0817b8665c6",
+      "raw_hex": "807f00702c0300004181001c807f007c2c03000041810010807f00882c03000040810014a07f0156546306f62c030000418201a0a0bf015654a306f62c03000040820190",
+      "mapping": "unique ELF64 BE PT_LOAD file-backed extent"
+    },
+    {
+      "label": "separate component retirement flags",
+      "start": "001f1108",
+      "end_exclusive": "001f1134",
+      "file_offset": 1970440,
+      "bytes": 44,
+      "sha256": "095579eb807fbbcf176fa116a82e9b3d236c29dcdcff341cbaea71e36a574a63",
+      "raw_hex": "a09f0156548306b42c03000041820018548306302c0300004082000c63e300004bffd481382100b048ba7938",
+      "mapping": "unique ELF64 BE PT_LOAD file-backed extent"
+    },
+    {
+      "label": "component update calls independent sustained/one-shot/trigger clocks and final retirement",
+      "start": "001f1fa8",
+      "end_exclusive": "001f24fc",
+      "file_offset": 1974184,
+      "bytes": 1364,
+      "sha256": "f021bca21c30342d2fc00b8df98b7e3adc479e9b5e5d0bb149d7d90c61afab1a",
+      "raw_hex": "7c0802a648ba6a61f821ff01f8010110607c00003c6001893f4001a2609b000080bc000080636d50335ad9e07ca66e7054a504fe54c774be60e703ff806300007ce6303854c630327c63301480dc00047863002080fc001c3be0000054e704fe810300307ca541d68103001063f900007ca82814811a000c7ce741d678a4002080630034808400087c831838809a00087c632810a0bc01567fa438147fc3301454a307bc7bde00207bbd00202c0300004082005c887e01642c03000041820050887c01507c6307743063ffff2c0300004182003c807d0038809c01107c03200041820014309e00d86383000063a500004bffed0d6383000063a400004bffeea1a07c015660630002b07c0156807c01102c03ffff4182000c307c00c04808a26d3061007063a400004bf554a580610070809a000c546304fe7c6321d6809a000888bc01527c6418147ca40774786500203064ffff2c0300004182003888de016d7cc607742c06ffff41820028886500097c0330004080001ca09c015663a3000053e40738b09c0156889e016e4bf576b980be01682c050000418200287c9e28146383000030840168788400204bffd3412c0300004182000c638300004bfffcf9a0bc015654a306f62c030000408201d454a307382c030000418201c8809b000030610080c03b0004337c002090810074d021007863640000480020918061008c306300012c030000418200e4306100b06364000048002075806100b83c8001899be100ac7c656e70546304fe54a674be80846d5060c603ff7cc5283854a5303280c400007ca6281480c100bc78a500207cc76e7054e974be810500307c6341d68105001080a50034612903ff7c6818147d27383878680020810800087d0528387c65181054e5303254c704fe90610098806400007c63281480a100c078630020810100c4808300307c8721d680e30010812300347ce720143061009878ea002030810074814a000890c100a07d49483890a100a4910100a87cc938107cc6281430a1007890c1009c4809f65180a1007463830000c021007863fd00007ca507b463c400004bfff9bd80a10074607b0000c0210078638300007ca507b463c400004bfff4d180a10074607f000063c40000c0210078638300007ca507b44bfff2c563a400002c1b0000408200142c1f00004082000c2c0300004182000838800001609f00002c1f000040820038307c009c546307be2c03000041820010933c009c933c00a04800001c38600002638400007c6903a69324009c308400044200fff8a09c0156548306f62c030000418200b883dc001c3061007c809c0014480068b9807a000c57c404fe80ba00087c8419d68061007c7c852014788400208084003c7c8418102c040000408200483c6001a2a0dc015657c5edba3063113857c406fe3be0000160c600107fe420307c63282e7c632038b0dc01562c0300004182005c63c3000048020ae53be000014800004c4bff3bd52c0300004182001863c300008081007c4bf4f14d3be000014800002ca07c01563be0000160630010b07c015648000018548306b42c0300004182000c638300004bffc18d63e300003821010048ba6634f821ff917c0802a6f80100803c80018980a300007ca66e7054a504fe54c774be80846d5060e703ff7ce630388084000054c630327c84301480c300047884002080e400307ca539d680e40010808400347ca72814a103015678a70020550806b42c08000080e700087ce420387c8428107c843014418200443ca001a280c3001c30a5d9e054c604fe80e5000c7cc639d680a500087ca5301480c3011078a5002080e500387c07300041820010308400d8788400204bffe8c538600001e80100807c0803a6382100704e8000204e800020",
+      "mapping": "unique ELF64 BE PT_LOAD file-backed extent"
+    }
+  ],
+  "selected_asset_spans": [
+    {
+      "tag": "80d0057f",
+      "label": "component definition header and all three event namespaces",
+      "offset": 832,
+      "bytes": 208,
+      "raw_hex": "80d0057f000000508080079a00000000ffffffff00000000ffffffffffffffff00000000ffffffff0000000000000000ffffffd080aad775ffa30000ffffffc480aad779fff60000ffffffb880aad77600000000ffffffac80aad77b00000000ffffffa080aad77c00000000ffffff9480aad77800000000ffffff8880aad77d00000000ffffff7c80aad77a00000000ffffff7080aad7770000000080800949ffffff6080aad77e00000000808006c000000001000000cc0000000000000000000000010000012c0000000000000000",
+      "sha256": "e000bac2fad7b6895a682c89ce6c4742834fabea8c3e5bbe27d29f3fa7b92eb8"
+    },
+    {
+      "tag": "80d0057f",
+      "label": "enclosing trigger header with separate delay/duration",
+      "offset": 1240,
+      "bytes": 40,
+      "raw_hex": "811c9dc5ff00ffff0000000000000000000000004151f7cf4151f7cf000000000000000100000014",
+      "sha256": "4971037d29ea0f12ad26f1ddbff0090ac091432609f421810b6700ecae527072"
+    },
+    {
+      "tag": "80d0057f",
+      "label": "sole audio one-shot is a different runtime namespace",
+      "offset": 1352,
+      "bytes": 60,
+      "raw_hex": "811c9dc50000000000000000000000000000000000000000000000000200000080d0058e000000000000000000000000000000000000000000000000",
+      "sha256": "bde4375a17c395492a3d312cf3b031e2022570424bc09877751d263d52946c93"
+    }
+  ],
+  "conclusion": [
+    "17/80d0056e contains event component80d0057f with definition80800610 at832. Its trigger808007b0 at1240 has delay0/duration13.123, separate from audio one-shot80801f00 at1352 with duration0. These independently hashed bytes match the retained voice-qualified source bundle.",
+    "Runtime trigger header is component+48/+4c; trigger0 runtime is component+u32[component+4c]+5c+u32[component+u32[component+4c]+5c]. Native1f15a8 uses the trigger active count at+70, independent of one-shot active count+88 and sustained active count+7c.",
+    "For a trigger with cancel byte+10 zero, a positive signed counter+8 is decremented, not removed; expiry/cancellation uses separate retirement paths. Active state byte+c==2 and counter>0 are required at the actual17 sample.",
+    "Native1f0f44 does not enter normal empty-component completion when any of active counts70/7c/88 is positive. Explicit component retirement flags are separately checked; require those flags clear and F5 state2/full child.",
+    "F5 starter calls1f3648 with mode2, retaining child mode byte151=2. This and an actual active trigger counter distinguish the available source path from a zero-duration fire-and-forget inference."
+  ],
+  "required_runtime_liveness": {
+    "f5_state": 2,
+    "latched_attempt": 1,
+    "child": "exact80d0057f/832/80800610 with full own object-pool generation",
+    "execution_mode_byte_151": 2,
+    "active_trigger_count_70": 1,
+    "trigger_index": 0,
+    "trigger_state_byte_0c": 2,
+    "trigger_signed_counter_08": "positive actual value; retain raw units without assigning seconds",
+    "trigger_cancel_byte_10": 0,
+    "component_flags_156": "bits0x10/0x20 clear",
+    "successor": "fresh15 latched-attempt0/pending1 with resolvable17 ref; no child"
+  },
+  "limits": [
+    "Controller duration, enclosing trigger duration and media length are not themselves a guarantee that an active native child exists or remains live for a fixed wall-clock window. The new gate is measured native liveness.",
+    "The counter is retained as a native signed counter; this pass does not recover its unit or a continuous remaining-time bound. The whole read interval and ordinary S05 clock are recorded.",
+    "131 is a latched attempted-start flag. Stopped setup cannot reset it; require actual initial15 attempt0.",
+    "Temporary Ghidra function construction/register-save normalization and decompiler signatures were analysis-only. Raw PT_LOAD instructions are authoritative; all sessions used readOnly/noanalysis and explicitly discarded changes. No live debugger/native calls/writes.",
+    "Exploratory sustained/one-shot exports are retained as history and distinguish the namespaces; only exact trigger622 and completion/tick joins support the liveness conclusion.",
+    "No universal event engine/renderer reconstruction, actual caption proof, stop result, new experiment or inventory grade from this source pass."
+  ]
+}

@@ -1,0 +1,160 @@
+--- a/v2/internal/bap/selected_account_departure_ack.go
++++ b/v2/internal/bap/selected_account_departure_ack.go
+@@ -38,7 +38,7 @@
+ 	if !departed {
+ 		return false, nil
+ 	}
+-	descriptiveSnapshot, claimPurge := false, false
++	descriptiveSnapshot, claimPurge, terminalTowerWithdrawal := false, false, false
+ 	switch req.Kind {
+ 	case SAMembershipAcknowledgement:
+ 		if len(req.Body) != 4 {
+@@ -48,6 +48,7 @@
+ 		terminal := receipt.core != nil && receipt.core.Role == SelectedAccountCurrentWorldStream && terminalDepartedWorldWithdrawal(req.Body)
+ 		if receipt.core != nil && receipt.core.Role == SelectedAccountPrimaryStream {
+ 			terminal = terminalDepartedPrimaryWithdrawal(req.Body)
++			terminalTowerWithdrawal = terminal && receipt.selection == towerActivity
+ 		}
+ 		if !terminal {
+ 			s.mu.Lock()
+@@ -76,9 +77,10 @@
+ 	main.mu.Lock()
+ 	activity := main.resourceActivity
+ 	selectionMatches := activity.Selection == receipt.selection
+-	if claimPurge && activity.CharacterDeselected && activity.Selection == (DirectorSelection{}) {
+-		// Change-character clears P0/P2 before native C0e/C1a. This is only
+-		// cleanup of the exact whole-written claim, never a new admission.
++	if (claimPurge || terminalTowerWithdrawal) && activity.CharacterDeselected && activity.Selection == (DirectorSelection{}) {
++		// Change-character clears P0/P2 before native C0e/C1a or the final
++		// empty Tower C15. Both are classified cleanup after the drained
++		// leave; neither can restore authority or start a new admission.
+ 		lease, exists := main.activityServiceLeases[s.id]
+ 		selectionMatches = exists && lease.Session == s && lease.Generation == receipt.generation &&
+ 			lease.Role == receipt.core.Role && lease.Token == receipt.token
+--- a/v2/internal/bap/tower_change_character_departure_test.go
++++ b/v2/internal/bap/tower_change_character_departure_test.go
+@@ -1,14 +1,47 @@
+ package bap
+ 
+ import (
++	"crypto/sha256"
+ 	"encoding/binary"
++	"encoding/hex"
++	"encoding/json"
+ 	"errors"
+ 	"io"
++	"os"
+ 	"path/filepath"
+ 	"testing"
+ 
+ 	"github.com/kallsyms/ad-astra/v2/internal/db"
+ )
++
++func capturedTowerCharacterWithdrawal(t *testing.T, s *Session) SelectedAccountRequest {
++	t.Helper()
++	data, err := os.ReadFile("testdata/tower-change-character-terminal-withdrawal.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	var fixture struct {
++		Source string `json:"source_window_sha256"`
++		Frame  int    `json:"source_frame"`
++		Bytes  int    `json:"body_bytes"`
++		SHA    string `json:"body_sha256"`
++		Body   string `json:"body_hex"`
++	}
++	if err := json.Unmarshal(data, &fixture); err != nil {
++		t.Fatal(err)
++	}
++	body, err := hex.DecodeString(fixture.Body)
++	if err != nil {
++		t.Fatal(err)
++	}
++	digest := sha256.Sum256(body)
++	if fixture.Source != "de4e7b7a91c50f1d4579cf4b067cf176b26a9fd82e138cf6041c7f674622aabd" ||
++		fixture.Frame != 476 || fixture.Bytes != 23 || len(body) != fixture.Bytes || hex.EncodeToString(digest[:]) != fixture.SHA ||
++		!terminalDepartedPrimaryWithdrawal(body) {
++		t.Fatal("captured primary Tower terminal withdrawal changed")
++	}
++	return NewSelectedAccountRequest(s.serviceToken, SAClientAuthoritativeDataUpdate, body, 0)
++}
+ 
+ // Reproduce the production room branch as well as the ordinary main C01f9
+ // invalidations. The captured bodies then provide C20 -> written S17 -> C0e
+@@ -137,6 +170,64 @@
+ 	}
+ }
+ 
++func TestSharedTowerCharacterDepartureAcceptsCapturedEmptyWithdrawal(t *testing.T) {
++	s, _, _, requests := sharedTowerCharacterDeparture(t)
++	if _, err := clearedDepartureOuterRequest(t, s, requests[1865]); err != nil {
++		t.Fatal(err)
++	}
++	receipt := s.selectedDeparture
++	if count, err := clearedDepartureOuterRequest(t, s, capturedTowerCharacterWithdrawal(t, s)); err != nil || count != 0 {
++		t.Fatal("captured empty Tower C15 failed or emitted authority", count, err)
++	}
++	if s.selectedCore != nil || s.resourceJoin != nil || s.selectedDeparture != receipt {
++		t.Fatal("terminal C15 revived or replaced the departed admission")
++	}
++}
++
++func TestSharedTowerCharacterDepartureRejectsChangedWithdrawalOwnerOrReferences(t *testing.T) {
++	for _, trial := range []string{"wrong-lease", "new-Director-selection", "actual-character-reselection", "live-Current"} {
++		t.Run(trial, func(t *testing.T) {
++			s, main, _, requests := sharedTowerCharacterDeparture(t)
++			if _, err := clearedDepartureOuterRequest(t, s, requests[1865]); err != nil {
++				t.Fatal(err)
++			}
++			req := capturedTowerCharacterWithdrawal(t, s)
++			switch trial {
++			case "wrong-lease":
++				lease := main.activityServiceLeases[s.id]
++				lease.Token[0] ^= 1
++				main.activityServiceLeases[s.id] = lease
++			case "new-Director-selection":
++				if _, err := main.resourceActivity.selectActivity(towerActivity); err != nil {
++					t.Fatal(err)
++				}
++			case "actual-character-reselection":
++				_, character, err := main.server.Store.SelectedAccount(t.Context())
++				if err != nil {
++					t.Fatal(err)
++				}
++				payload := make([]byte, 11)
++				binary.BigEndian.PutUint16(payload, GeneratedTokenSelectCharacter)
++				binary.BigEndian.PutUint64(payload[2:], mustHexKey(t, character.RuntimeKeyHex))
++				if err := main.handleGenerated(t.Context(), Plaintext{ID: MsgGeneratedRequest, Payload: payload}); err != nil {
++					t.Fatal(err)
++				}
++			case "live-Current":
++				req.Body = sharedCrossingAuthority(worldAuthority{WorldPresent: true,
++					Current:   &worldReference{bubbleReference: bubbleReference{Index: 24, Ordinal: 24, Hash: EmptyDefinitionHash}},
++					Requested: &worldReference{bubbleReference: bubbleReference{Index: -1, Ordinal: -1, Hash: EmptyDefinitionHash}},
++					Flags:     resourcePointer(uint8(0)), State: resourcePointer(int8(0))})
++			}
++			if count, err := clearedDepartureOuterRequest(t, s, req); err == nil || count != 0 {
++				t.Fatal("changed owner or active authority survived terminal cleanup", count, err)
++			}
++			if s.selectedCore != nil || s.resourceJoin != nil {
++				t.Fatal("rejected cleanup revived departed authority")
++			}
++		})
++	}
++}
++
+ func TestSharedTowerFailedLeaveRetainsRoomWithoutCompletedReceipt(t *testing.T) {
+ 	s, _, room, requests := sharedTowerCharacterDeparture(t)
+ 	core := s.selectedCore
+--- /dev/null
++++ b/v2/internal/bap/testdata/tower-change-character-terminal-withdrawal.json
+@@ -0,0 +1,9 @@
++{
++  "source_window_sha256": "de4e7b7a91c50f1d4579cf4b067cf176b26a9fd82e138cf6041c7f674622aabd",
++  "source_frame": 476,
++  "selected_account_kind": 21,
++  "body_bytes": 23,
++  "body_sha256": "9a10e48c5ecb8119fd576c585317a14344564170d8b12ef20d6511c1408cd060",
++  "body_hex": "b00204727715fffffffd480102393b8afffffffea40120",
++  "scope": "Only the terminal empty-reference C15 body. No outer service token, C0e opaque identity, credentials or peer identity bytes."
++}

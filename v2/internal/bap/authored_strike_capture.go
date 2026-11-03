@@ -117,7 +117,7 @@ func authoredStrikeCaptureData(record StorySenseRecord, authority missionSensorS
 	}
 	data := map[string]any{
 		"revision": argument.Revision, "resetRevision": sense.ResetRevision,
-		"holdReset": sense.HoldReset, "ownerResetRevision": sense.OwnerResetRevision,
+		"holdReset": sense.HoldReset, "ownerResetRevision": sense.AppliedCommandRevision,
 		"ownerTeam": sense.OwnerTeam, "playerTeam": team,
 	}
 	if sense.FractionCode != nil {

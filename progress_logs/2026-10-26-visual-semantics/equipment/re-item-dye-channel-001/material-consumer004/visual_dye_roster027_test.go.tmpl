@@ -1,0 +1,351 @@
+package bap
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func TestDye025WholeEquipmentChannelControl(t *testing.T) {
+	path := os.Getenv("DYE025_FIXTURE_DB")
+	if path == "" {
+		t.Fatal("exact private fixture required")
+	}
+	input, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	copyPath := filepath.Join(t.TempDir(), "fixture.sqlite")
+	if err := os.WriteFile(copyPath, input, 0600); err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	store, err := db.Open(ctx, copyPath, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	store, err = store.WithAccount(ctx, "pair-leader")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := store.Character(ctx, dye025Character)
+	if err != nil {
+		t.Fatal(err)
+	}
+	items, err := store.ItemsForCharacter(ctx, c.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, _ := json.Marshal(items)
+	account, err := store.CurrentAccount(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Ordinary Change Character may have no selected character at the roster.
+	// The owned target row remains the invariant for this exact native response.
+	account.SelectedCharacterID = ""
+	characters, err := store.ListCharacters(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var nativeRoster []ResourceList
+	for _, phase := range []string{"A", "B", "A2", "restore"} {
+		payload, err := dye025RosterPayload(account, characters, items, &dye025Request{Phase: phase})
+		if err != nil {
+			t.Fatalf("unselected owned roster %s: %v", phase, err)
+		}
+		list, err := ParseCharacterRoster(payload)
+		if err != nil || len(list.Parents) != 1 || list.Parents[0].Type != ResourceParentRoster || list.Parents[0].Sequence != 0 || list.Parents[0].Flags != 1 {
+			t.Fatalf("exact ordinary native roster envelope lost: %v", err)
+		}
+		for index, child := range list.Parents[0].Children {
+			if child.Token == rosterCharacterToken && child.Key == 0x2000000021f35ec8 {
+				list.Parents[0].Children[index].Body = nil
+			}
+		}
+		nativeRoster = append(nativeRoster, list)
+	}
+	for _, list := range nativeRoster[1:] {
+		if !reflect.DeepEqual(list, nativeRoster[0]) {
+			t.Fatal("full roster sibling or parent changed")
+		}
+	}
+	body := map[string][]byte{}
+	for _, phase := range []string{"ordinary", "A", "B", "A2", "restore"} {
+		var request *dye025Request
+		if phase != "ordinary" {
+			request = &dye025Request{Phase: phase}
+		}
+		body[phase], err = dye025Build(c, items, request)
+		if err != nil {
+			t.Fatalf("%s: %v", phase, err)
+		}
+	}
+	if !reflect.DeepEqual(body["A"], body["A2"]) || !reflect.DeepEqual(body["ordinary"], body["restore"]) {
+		t.Fatal("complete restoration differs")
+	}
+	// Independently parse the complete sparse gameplay envelope and all20 rows.
+	var channelBits []int
+	for _, phase := range []string{"A", "B"} {
+		r := newBubbleReader(body[phase])
+		skipSelectedAppearancePrefix(r)
+		r.absent()
+		if !r.bit() {
+			t.Fatal("missing roster loadout")
+		}
+		for range 4 {
+			if !r.bit() {
+				t.Fatal("progression absent")
+			}
+			r.u(32)
+		}
+		r.absent()
+		r.absent()
+		if !r.bit() {
+			t.Fatal("equipment array absent")
+		}
+		for slot := range 20 {
+			if !r.bit() {
+				t.Fatal("key absent")
+			}
+			key := r.u(64)
+			for range 3 {
+				if !r.bit() {
+					t.Fatal("identity absent")
+				}
+				r.u(16)
+			}
+			if !r.bit() || !r.bit() {
+				t.Fatal("metadata absent")
+			}
+			r.u(32)
+			if !r.bit() {
+				t.Fatal("metadata scalar absent")
+			}
+			r.u(32)
+			if !r.bit() {
+				if slot == 3 {
+					t.Fatal("target dye array absent")
+				}
+				continue // Empty roster slots preserve their absent dye arrays.
+			}
+			var dyes []db.ItemDye
+			for pair := range 6 {
+				channel, color := -1, -1
+				if r.bit() {
+					if slot == 3 && pair < 2 && phase == "A" {
+						channelBits = append(channelBits, r.BitOffset()+7)
+					}
+					channel = int(r.u(8)) - 128
+				}
+				if r.bit() {
+					color = int(r.u(16)) - 32768
+				}
+				if slot == 3 {
+					dyes = append(dyes, db.ItemDye{Channel: channel, Color: color})
+				}
+			}
+			if slot == 3 {
+				if key != 0x60000019e757a789 {
+					t.Fatal("target key differs")
+				}
+				want := []db.ItemDye{{Channel: 0, Color: 3805}, {Channel: 1, Color: 567}, {Channel: 2, Color: 569}, {Channel: -1, Color: -1}, {Channel: -1, Color: -1}, {Channel: -1, Color: -1}}
+				if phase == "B" {
+					want[0].Channel, want[1].Channel = 1, 0
+				}
+				if !reflect.DeepEqual(dyes, want) {
+					t.Fatalf("%s dyes: %#v", phase, dyes)
+				}
+			}
+		}
+		r.absent()
+		r.absent()
+		if !r.bit() {
+			t.Fatal("visual selector array absent")
+		}
+		for range 16 {
+			if !r.bit() || r.u(16) != 0x7fff {
+				t.Fatal("visual selector changed")
+			}
+		}
+		r.absent()
+		r.absent()
+		if !r.bit() {
+			t.Fatal("Light stat array absent")
+		}
+		for range 16 {
+			if !r.bit() {
+				t.Fatal("stat index absent")
+			}
+			r.u(8)
+			if !r.bit() {
+				t.Fatal("stat value absent")
+			}
+			r.u(32)
+		}
+		for range 4 {
+			r.absent()
+		}
+		if !r.padding() {
+			t.Fatalf("whole body not consumed: %v", r.err)
+		}
+	}
+	var changed []int
+	for bit := range len(body["A"]) * 8 {
+		if (body["A"][bit/8]^body["B"][bit/8])&(1<<uint(7-bit%8)) != 0 {
+			changed = append(changed, bit)
+		}
+	}
+	if !reflect.DeepEqual(changed, channelBits) {
+		t.Fatalf("only located Channel low bits may change: actual%v expected%v", changed, channelBits)
+	}
+	after, _ := json.Marshal(items)
+	if !reflect.DeepEqual(before, after) {
+		t.Fatal("source item slice mutated")
+	}
+	mutations := map[string]func(*db.Character, []db.Item){
+		"character": func(c *db.Character, _ []db.Item) { c.RuntimeKeyHex = "2000000021f35ec9" },
+		"wrong_item": func(_ *db.Character, items []db.Item) {
+			for i := range items {
+				if items[i].RuntimeKeyHex == dye025Item {
+					items[i].RawBAPKind++
+				}
+			}
+		},
+		"wrong_owner": func(_ *db.Character, items []db.Item) {
+			for i := range items {
+				if items[i].RuntimeKeyHex == dye025Item {
+					items[i].OwnerAccountID = "foreign"
+				}
+			}
+		},
+		"changed_color": func(_ *db.Character, items []db.Item) {
+			for i := range items {
+				if items[i].RuntimeKeyHex == dye025Item {
+					items[i].Dyes = []db.ItemDye{{Channel: 0, Color: 3805}}
+				}
+			}
+		},
+	}
+	for name, mutate := range mutations {
+		t.Run(name, func(t *testing.T) {
+			cc := c
+			copyItems := append([]db.Item(nil), items...)
+			mutate(&cc, copyItems)
+			if _, err := dye025Build(cc, copyItems, &dye025Request{Phase: "A"}); err == nil {
+				t.Fatal("scope drift accepted")
+			}
+		})
+	}
+	if path := os.Getenv("DYE025_OUTPUT"); path != "" {
+		out := map[string]any{"channel_changed_bits": changed}
+		for phase, blob := range body {
+			out[phase+"_body_hex"] = hex.EncodeToString(blob)
+		}
+		blob, _ := json.MarshalIndent(out, "", "  ")
+		if err := os.WriteFile(path, append(blob, '\n'), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestDye025RequestBoundaries(t *testing.T) {
+	now := time.Now()
+	base := dye025Request{CaseID: "dye025-A", Phase: "A", ExpectedPredecessor: "ordinary", ExpectedSessionID: "exact-main", DeadlineUnixMilli: now.Add(time.Minute).UnixMilli()}
+	blob, _ := json.Marshal(base)
+	if _, err := dye025Decode(blob, now); err != nil {
+		t.Fatal(err)
+	}
+	fresh := base
+	fresh.ExpectedSessionID = ""
+	rawFresh, _ := json.Marshal(fresh)
+	if _, err := dye025Decode(rawFresh, now); err != nil {
+		t.Fatal("fixed next-owned-Roster request must permit a not-yet-created main", err)
+	}
+	for _, mutate := range []func(*dye025Request){func(r *dye025Request) { r.Phase = "C" }, func(r *dye025Request) { r.ExpectedPredecessor = "B" }, func(r *dye025Request) { r.DeadlineUnixMilli = now.Add(-time.Second).UnixMilli() }, func(r *dye025Request) { r.DeadlineUnixMilli = now.Add(time.Hour).UnixMilli() }} {
+		request := base
+		mutate(&request)
+		blob, _ := json.Marshal(request)
+		if _, err := dye025Decode(blob, now); err == nil {
+			t.Fatal("invalid request accepted")
+		}
+	}
+	for _, raw := range [][]byte{append(blob, []byte(" {}")...), []byte(`{"unknown":1}`), make([]byte, 4097)} {
+		if _, err := dye025Decode(raw, now); err == nil {
+			t.Fatal("malformed request accepted")
+		}
+	}
+}
+
+func TestDye025FrozenQueueCannotRenewDeadline(t *testing.T) {
+	// Use the actual enqueue copy and writer, not a stand-in for the guard.
+	// Delay a valid queued frame until its immutable operation deadline expires.
+	input, err := os.ReadFile(os.Getenv("DYE025_FIXTURE_DB"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(t.TempDir(), "queue.sqlite")
+	if err := os.WriteFile(path, input, 0600); err != nil {
+		t.Fatal(err)
+	}
+	store, err := db.Open(context.Background(), path, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	store, err = store.WithAccount(context.Background(), "pair-leader")
+	if err != nil {
+		t.Fatal(err)
+	}
+	conn := &storyPartialWriteConn{}
+	s := &Session{id: "frozen-main", role: "main", server: &Server{Store: store}, conn: conn,
+		outbound: make(chan outboundBatch, 1), cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer cancel()
+	deadline, _ := ctx.Deadline()
+	message := outboundEncryptedMessage(MsgGeneratedResponse, 1, []byte{0, 0})
+	message.dye025Guard = &dye025PublicationGuard{session: s, characterID: dye025Character, deadline: deadline}
+	if err := s.enqueueBatch(ctx, []outboundMessage{message}); err != nil {
+		t.Fatal(err)
+	}
+	batch := <-s.outbound
+	if batch.messages[0].dye025Guard != message.dye025Guard {
+		t.Fatal("queue lost immutable guard")
+	}
+	<-ctx.Done()
+	cryptoBefore := s.crypto
+	for range 2 {
+		if err := s.writeMessages(batch.messages); !errors.Is(err, context.DeadlineExceeded) {
+			t.Fatalf("expired frozen frame accepted: %v", err)
+		}
+	}
+	if conn.writes != 0 || !reflect.DeepEqual(cryptoBefore, s.crypto) {
+		t.Fatal("expired retry encrypted or wrote bytes")
+	}
+	message.dye025Guard = &dye025PublicationGuard{session: s, characterID: "different-character", deadline: time.Now().Add(time.Second)}
+	if err := s.writeMessages([]outboundMessage{message}); err == nil {
+		t.Fatal("selected-character mismatch accepted")
+	}
+	s.closed.Store(true)
+	message.dye025Guard = &dye025PublicationGuard{session: s, characterID: dye025Character, deadline: time.Now().Add(time.Second)}
+	if err := s.writeMessages([]outboundMessage{message}); err == nil {
+		t.Fatal("retired session accepted")
+	}
+	foreign := &Session{id: "another-authenticated-main", role: "main", server: s.server, conn: conn, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	message.dye025Guard = &dye025PublicationGuard{session: s, characterID: dye025Character, deadline: time.Now().Add(time.Second)}
+	if err := foreign.writeMessages([]outboundMessage{message}); err == nil {
+		t.Fatal("captured request guard accepted another main session")
+	}
+	if conn.writes != 0 || !reflect.DeepEqual(cryptoBefore, s.crypto) {
+		t.Fatal("retired/foreign frame encrypted or wrote bytes")
+	}
+}

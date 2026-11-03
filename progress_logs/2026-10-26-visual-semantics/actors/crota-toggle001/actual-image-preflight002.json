@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "docker",
+    "exec",
+    "-e",
+    "D1_RPCS3_EAGER_DESCRIPTOR_UPDATES=1",
+    "-e",
+    "DISPLAY=:99",
+    "-e",
+    "LD_LIBRARY_PATH=/opt/d1-runtime/lib",
+    "-e",
+    "QT_QPA_PLATFORM_PLUGIN_PATH=/usr/plugins/platforms",
+    "-e",
+    "RPCS3_BIN=/run/bin/rpcn34/rpcs3",
+    "-e",
+    "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+    "-e",
+    "XDG_CONFIG_HOME=/run/client",
+    "d1-visual-semantics-crota-toggle001-client",
+    "python3",
+    "-c",
+    "from pathlib import Path\nimport json,os,shutil\nproof=[]\nfor p in ['/run','/run/probe','/run/evidence','/run/evidence/setup','/run/evidence/client','/run/evidence/server']:\n t=Path(p)/'.toggle-uid-canary002'\n with t.open('x') as f:f.write('create')\n with t.open('a') as f:f.write('append')\n assert t.read_text()=='createappend';t.unlink();proof.append(p)\nfor d in ['toggle-baseline001','toggle-compare001']:\n p=Path('/run/evidence')/d;p.mkdir(exist_ok=False);t=p/'canary';t.write_text('create');t.open('a').write('append');assert t.read_text()=='createappend';t.unlink();p.rmdir();proof.append(str(p))\navailable={x:shutil.which(x) for x in ['ffmpeg','Xvfb','matchbox-window-manager','vulkaninfo']}\nassert all(available.values()),available\nimport PIL,yaml\nprint(json.dumps(dict(uid=os.getuid(),create_append_paths=proof,executables=available,imports=True,no_native_started=True)))\n"
+  ],
+  "started_unix": 1793487441.8243563,
+  "finished_unix": 1793487441.9819548,
+  "returncode": 0,
+  "stdout": "{\"uid\": 0, \"create_append_paths\": [\"/run\", \"/run/probe\", \"/run/evidence\", \"/run/evidence/setup\", \"/run/evidence/client\", \"/run/evidence/server\", \"/run/evidence/toggle-baseline001\", \"/run/evidence/toggle-compare001\"], \"executables\": {\"ffmpeg\": \"/usr/bin/ffmpeg\", \"Xvfb\": \"/usr/bin/Xvfb\", \"matchbox-window-manager\": \"/usr/bin/matchbox-window-manager\", \"vulkaninfo\": \"/usr/bin/vulkaninfo\"}, \"imports\": true, \"no_native_started\": true}\n",
+  "stderr": ""
+}

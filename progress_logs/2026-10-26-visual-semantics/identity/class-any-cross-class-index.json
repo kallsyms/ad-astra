@@ -1,0 +1,34 @@
+{
+  "claim": "ClassAny3 installed item definition supports native equip in actual playable-class contexts; no ClassAny character/wire field",
+  "definition": "class-any-khv-definition.json",
+  "contexts": {
+    "titan": {
+      "case": "equipment.equip.primary.001",
+      "receipt": "../equipment/eq-equip-primary-001-result.json",
+      "root_accepted": true,
+      "request_frame": 597,
+      "request_payload_hex": "019360000019d457937200",
+      "world_frame": 598,
+      "selected_frame": 599,
+      "success_frame": 600,
+      "restoring_request_frame": 709
+    },
+    "hunter": {
+      "case": "equipment.class_any.hunter.native_equip",
+      "receipt": "classany-hunter/receipt.json",
+      "request_frame": 2220,
+      "world_frame": 2221,
+      "selected_frame": 2222,
+      "status": "pending coordinator review"
+    },
+    "warlock": {
+      "case": "equipment.class_any.warlock.native_equip",
+      "receipt": "classany-warlock/receipt.json",
+      "request_frame": 2497,
+      "world_frame": 2498,
+      "selected_frame": 2499,
+      "success_frame": 2500,
+      "status": "actual native equip, immutable seven-file snapshot; pending coordinator review"
+    }
+  }
+}

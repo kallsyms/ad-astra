@@ -1,0 +1,91 @@
+{
+  "id": "P28-compact-character-key-source-contract236",
+  "created_unix": 1793539642.365747,
+  "status": "source-only supporting identity contract proposal; no owner change",
+  "owner_pointer": "presentation/inventory.json#/fields/116",
+  "source_id": "sym_5693cdb93fffeac84f5efff1",
+  "proposed_classification": "supporting wire/record identity, not an independent authored visual parameter",
+  "dynamic_result_held": "not_run",
+  "contract": [
+    "The explicit optional64-bit80801810 body field0 encodes the selected DB character RuntimeKey at native offset0. BuildCharacterSessionResources parses state.Character.RuntimeKeyHex and uses it both for this field and for the surrounding compact child key. These are separate encoded locations.",
+    "Actual normal005 conn4/frame1851 full39B compact payload has body field0 present=200000000ef35ec8 and outer compact child key=200000000ef35ec8, parent key=account4000000007bad13f. The later9B companion in that same parent page omits body field0; it keeps the outer child key. Complete pristine schema consumption/padding and payload bytes are pinned in235.",
+    "Exact kind2/slot1 registration uses schema80801810 with0x30 native row stride. Generic0047e3cc reads each selected row first64bits at+0 and compares it with the caller-supplied64-bit lookup key; this is the native record identity lookup.",
+    "Actual details consumer007a69d8 supplies the selected-character target from resource6 link+8 to that kind2/slot1 lookup. Retained native223 independently samples the same resource6 target key. This supports the character identity and cross-resource ownership role, not a new pixel parameter or inheritance of accepted117/Name160 results."
+  ],
+  "current_producers": [
+    {
+      "path": "internal/bapwire/resource_lifecycle.go",
+      "bytes": 12314,
+      "sha256": "d349bddeeded4d78e85bbe17560dc704589723f6caf4bcc7694e1082f7a0ec18",
+      "same_as_normal005": true
+    },
+    {
+      "path": "v2/internal/bap/resource_lifecycle.go",
+      "bytes": 4438,
+      "sha256": "d394014588dcc152e9e6fd33f6483a92780f8f4fad31cf00999b9aadc2046ca5",
+      "same_as_normal005": true
+    }
+  ],
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "native_spans": [
+    {
+      "start": "01187ef0",
+      "bytes": 112,
+      "label": "compact inline header and first body field descriptor",
+      "raw_hex": "00000030000000290000000e000000000000000000000000000000003f00000006010000ffffffff000000000000004000000000000000000000000800000008000000013f00000004010000ffffffff000080000000001000000000000000000000000a0000000a000000023f000000",
+      "sha256": "32aa9d8f0939911adb0bdb6ae73b3f28a06a4a59250cf4c9032fdb2895e62e30"
+    },
+    {
+      "start": "0047e3cc",
+      "bytes": 168,
+      "label": "bounded descriptor-driven row lookup and actual full64 key comparison",
+      "raw_hex": "78842ea478a526e47ce420147c8438143ce000047c83201460e793987c8428143ca00004788a00203c80000460a9939c7d0a3814608593a0388000007d2a482e81080000608700007caa282e314800012c0a00004182000c7c834014308440a07d29073460e800002c09000061030000408100347d443814e9660000794a0020e98a00007c2c58004082000c6143000048000014310800017ce728147c0848004180ffd44e800020",
+      "sha256": "c7201e36c6393cb2b18d09912d2a7d37ede2cf956f86ad110727d9f879d2d809"
+    },
+    {
+      "start": "007a69d4",
+      "bytes": 52,
+      "label": "exact selected character key supplied to kind2 slot1 lookup",
+      "raw_hex": "4bcd57cde89f0008607f00002c2400004182023863e300004b8ff8356065000063e300003880000263a600004bcd79cd607f0000",
+      "sha256": "4227aabf649489a6671e5b02ff512a7acd6b968cf6d6dea927c1d3adf8bd1013"
+    }
+  ],
+  "limits": [
+    "Dynamic status stays not_run. No new visual or causal acceptance is requested for this wire identity carrier.",
+    "The actual full body key and child envelope key are equal. Their native overwrite/initialization order or behavior under mismatched keys has not been demonstrated and is not inferred.",
+    "Native223 samples resource6 link/details only; the closed run has no separately sampled native compact2 row+0. The actual compact body field is independently decoded from wire.",
+    "No CharacterKey mutation, mismatched-key runtime, new protocol, cache write, extra emulator boot or source test is needed for this source/name role.",
+    "No AccountKey, ActivityIndex, Name, selector, container or all-resource inheritance. Sparse omission is not a clearing value."
+  ],
+  "proofs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P28-compact-body-key235.json",
+      "bytes": 2867,
+      "sha256": "d52a48c370edc72380a0e3d4e3f0e5866c829b88e91c7a49f7c9794b80a98426"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P28-compact-activity-source231.json",
+      "bytes": 12409,
+      "sha256": "38ee8e0019c8c19dc228a45eb98befdfe745e8bdd8bfc2481a48fd7a0ff6bdec"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-resource6-target-domain-source129.json",
+      "bytes": 8286,
+      "sha256": "e97a8b645513f63b84d5f47935fe639774624b7a50ae02ccdd50f80d0061c9b2"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-normal005-native223-safe.json",
+      "bytes": 740,
+      "sha256": "74ac2fea2973a7d24a31269890db7006c592a4d5bb8063cea51c8231118a5a4b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P27-normal005-wire-native230.json",
+      "bytes": 3124,
+      "sha256": "841cf9d7a2f2f1cdb8f1ff6204f45dbdda9aaae5f2362ace9154bcf6a0cb399a"
+    }
+  ],
+  "runtime_actions": 0,
+  "memory_writes": 0,
+  "production_edits": 0,
+  "owner_edits": 0
+}

@@ -90,6 +90,26 @@ func (s *Session) mainBindingKey() string {
 	return "host:" + connectionHost(s.remote)
 }
 
+// Caller holds Registry.towerMu and room.mu. This is conservative public
+// discovery policy, not a decoded native PeerSetup readiness flag. Native
+// self-host fallback remains a valid independent-room admission; see
+// notes/shared-tower.md and progress_logs/2026-10-26-visual-semantics/
+// infrastructure/tower-native-fallback130 evidence.
+func (a *towerInstance) publicHostLoadedLocked() bool {
+	if a.retired || a.host == nil || a.host.closed.Load() || !a.members[a.host] ||
+		a.world == nil || a.world.closed.Load() || a.world.sharedTowerMain != a.host ||
+		!a.bootstrapReady || a.scoreboard == nil {
+		return false
+	}
+	slot, admitted := a.streams[a.world]
+	if !admitted || slot < 0 || slot >= worldPlayerLimit("tower") {
+		return false
+	}
+	group := a.state.Slots[slot]
+	return len(group.Identity) == 40 && group.Authority != nil &&
+		group.Authority.Current != nil && group.Authority.Current.Index >= 0
+}
+
 func (s *Session) towerDirector(req DirectorActivityRequest) []byte {
 	if !s.server.SharedTower || s.role != "main" {
 		return nil
@@ -144,7 +164,7 @@ func (s *Session) towerDirector(req DirectorActivityRequest) []byte {
 		// Director admissions include players still negotiating P2P. Native
 		// reservations may also outlive a disconnect until the host sends C0d;
 		// do not advertise those occupied wire slots as available prematurely.
-		if a.retired || a.host.closed.Load() || len(a.host.sharedTowerPeer) != 60 || a.host.sharedTowerName == "" || len(a.members)+bits.OnesCount32(a.heldReservations) >= limit || reserved >= limit {
+		if !a.publicHostLoadedLocked() || len(a.host.sharedTowerPeer) != 60 || a.host.sharedTowerName == "" || len(a.members)+bits.OnesCount32(a.heldReservations) >= limit || reserved >= limit {
 			a.mu.Unlock()
 			continue
 		}
@@ -224,7 +244,14 @@ func (s *Session) departTowerGeneration(keepMain bool) {
 	// snapshot is read without holding the room mutex.
 	a.mu.Lock()
 	world := a.world
+	oldDetailsMembers := retiringDetailsRoomMembers(a, main)
 	a.mu.Unlock()
+	for i := range oldDetailsMembers {
+		activity := oldDetailsMembers[i].activity
+		activity.mu.Lock()
+		oldDetailsMembers[i].generation = activity.resourceJoinGeneration
+		activity.mu.Unlock()
+	}
 	var owners [65]bubbleSensorOwner
 	var clock sensorClockState
 	if world != nil {
@@ -299,7 +326,7 @@ func (s *Session) departTowerGeneration(keepMain bool) {
 				}
 				a.playerSense[slot] = nil
 				for i := range a.state.Members {
-					a.state.Members[i].Count &^= bit
+					a.state.Members[i].Unknown20 &^= bit
 					a.state.Members[i].GroupStates[slot] = 0
 				}
 			}
@@ -344,6 +371,7 @@ func (s *Session) departTowerGeneration(keepMain bool) {
 		s.sharedTowerDeparted = true
 		main.sharedTower, main.sharedTowerMain = nil, nil
 	}
+	retired := a.retired
 	a.mu.Unlock()
 	if successor != nil {
 		successor.mu.Lock()
@@ -354,6 +382,10 @@ func (s *Session) departTowerGeneration(keepMain bool) {
 	r.towerMu.Unlock()
 	// Snapshot immutable generation bindings before releasing the lock. A late
 	// close from this generation cannot retire a newly admitted world host.
+	main.revokeTowerPeerDetails(context.Background(), a, oldDetailsMembers)
+	if retired {
+		main.revokeRoomPeerDetails(context.Background(), a)
+	}
 	for _, peer := range closing {
 		if peer.conn != nil {
 			_ = peer.conn.Close()

@@ -1,0 +1,149 @@
+"""Serialized acknowledgements and bounded recovery; no native controls."""
+from copy import deepcopy
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import run_toggle003 as caller
+import toggle_contract001 as contract
+
+
+def actor(enabled=True, revision=1):
+    return dict(Generation=1, Unknown04=0, Unknown05=0, Enabled=True, Route=None, Passengers=None,
+                Commands=dict(Revision=revision, StartingCursor=0,
+                              Entries=[dict(Key=dict(NameHash=0x1702F77D, Enabled=enabled),
+                                            Value=dict(Schema=0x808007B3))]))
+
+
+def toggle(enabled=True):
+    return dict(interface_reference=0x12345001, initial_names=[],
+                retained_names=[0x1702F77D] if enabled else [],
+                mask_hex="0000020000000000" if enabled else "0000000000000000",
+                named_input_present=enabled, interface_row41_selected=enabled)
+
+
+class CallerCases(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name)
+        (root / "probe").mkdir()
+        (root / "runtime-environment001.json").write_text(json.dumps(dict(
+            DISPLAY=":99", XDG_CONFIG_HOME="/run/client", RPCS3_BIN="/run/bin/rpcn34/rpcs3",
+            RPCS3_RUNTIME_LOG="/run/client/rpcs3/RPCS3.log")))
+        self.trial = caller.Trial(root, "owned-client", dict(pid=123, start_ticks=456, guardian=789, binary_sha256="binary", source_digest="source",
+                                                          server_container="owned-server"), "compare")
+        self.trial.session = "same-session"
+        self.trial.admission = dict(session_id="same-session", generation=2)
+        self.trial.baseline = self.trial.current = actor()
+
+    def receipts(self, status="written"):
+        original_replace = caller.os.replace
+        publications = []
+
+        def replace(source, destination):
+            original_replace(source, destination)
+            blob = destination.read_bytes()
+            request = json.loads(blob)
+            publications.append(request)
+            enabled = request.get("value", actor()["Commands"])["Entries"][0]["Key"]["Enabled"]
+            revision = request["parameters"]["expected_revision"] + 1
+            result = dict(self.trial.admission, committed=actor(enabled, revision))
+            receipt = dict(case_id=request["case_id"], request_sha256=hashlib.sha256(blob).hexdigest(),
+                           binary_sha256="binary", source_digest="source", status=status, result=result)
+            with (self.trial.root / "probe/receipts.jsonl").open("a") as stream:
+                stream.write(json.dumps(dict(receipt, status="planned")) + "\n")
+                stream.write(json.dumps(receipt) + "\n")
+        return publications, replace
+
+    def test_whole_acknowledged_roundtrip_keeps_actor_and_fresh_revision(self):
+        publications, replace = self.receipts()
+        with patch.object(caller.os, "replace", replace):
+            self.trial.request("publish", "B", False)
+            self.trial.request("restore", "A2")
+        self.assertEqual([x["parameters"] for x in publications], [
+            dict(expected_revision=1, expected_enabled=True), dict(expected_revision=2, expected_enabled=False)])
+        self.assertEqual(self.trial.current, actor(True, 3))
+        self.assertEqual(len(publications), 2)
+
+    def test_uncertain_ack_has_one_publication_and_no_adopted_state(self):
+        publications, replace = self.receipts("publication_error_state_may_be_uncertain")
+        with patch.object(caller.os, "replace", replace), self.assertRaises(caller.UncertainPublication):
+            self.trial.request("publish", "B", False)
+        self.assertEqual(len(publications), 1)
+        self.assertEqual(self.trial.current, actor())
+        self.assertTrue(self.trial.last_written)
+
+    def test_native_lag_accepts_only_source_ordered_reads(self):
+        pairs = iter([(True, True), (False, True), (False, False)])
+        times = iter([10, 11, 12])
+
+        def sample(**unused):
+            tick = next(times)
+            return dict(time=tick, native_clock=dict(tick=tick)), next(pairs)
+
+        with patch.object(self.trial, "sample", sample):
+            result = self.trial.applied(True, False, "B")
+        self.assertEqual(result["time"], 12)
+        self.assertFalse((self.trial.root / "probe/request.json").exists())
+
+    def test_foreign_sibling_input_or_mask_never_qualifies(self):
+        for field, value in (("retained_names", [0x1702F77D, 123]), ("mask_hex", "0000020000000001")):
+            with self.subTest(field=field):
+                foreign = toggle()
+                foreign[field] = value
+                with self.assertRaisesRegex(RuntimeError, "foreign"):
+                    contract.native_pair(foreign, toggle())
+        changed = actor(False, 2)
+        changed["Generation"] = 2
+        with self.assertRaisesRegex(RuntimeError, "whole committed"):
+            contract.committed(actor(), changed, False)
+
+    def test_immediate_cleanup_is_single_even_when_cleanup_application_times_out(self):
+        self.trial.current = actor(False, 2)
+        self.trial.last_written = False
+        publications, replace = self.receipts()
+        with patch.object(caller.os, "replace", replace), \
+                patch.object(self.trial, "sample", return_value=({}, (False, True))), \
+                patch.object(self.trial, "applied", side_effect=caller.KnownActionFailure("restore lag")):
+            with self.assertRaises(caller.KnownActionFailure):
+                self.trial.cleanup()
+            self.trial.cleanup()
+        self.assertEqual([x["action"] for x in publications], ["restore"])
+        self.assertTrue(self.trial.cleanup_started)
+
+    def test_source_loss_before_cleanup_cannot_publish(self):
+        self.trial.last_written = False
+        with patch.object(self.trial, "sample", side_effect=caller.NativeGuardFailure("owner changed")), \
+                self.assertRaises(caller.NativeGuardFailure):
+            self.trial.cleanup()
+        self.assertFalse((self.trial.root / "probe/request.json").exists())
+
+    def test_ordinary_gunfire_uses_guarded_camera_helper_and_stops_at_zero(self):
+        full = dict(time=1, pools=dict(fractions=[1, 1, 0, 0, 0, 1, 1], target=dict(owner=99)), native_clock=dict(tick=30))
+        zero = dict(time=2, pools=dict(fractions=[1, 0, 0, 0, 0, 1, 0]), native_clock=dict(tick=31))
+        with patch.object(self.trial, "sample", side_effect=[(full, (True, True)), (zero, (True, True))]), \
+                patch.object(self.trial, "run") as run, patch.object(self.trial, "pad_clear") as clear, \
+                patch.object(self.trial, "screenshot"):
+            result = self.trial.fire(True, "positive-baseline", cap=1)
+        self.assertEqual(result, zero)
+        self.assertEqual(run.call_count, 1)
+        argv = run.call_args.args[0]
+        self.assertEqual(argv[:2], ["python3", "/run/local-tools/aim_fire001.py"])
+        self.assertEqual(argv[argv.index("--target-owner") + 1], "99")
+        self.assertEqual(argv[argv.index("--seconds") + 1], ".35")
+        clear.assert_called_once()
+
+    def test_shared_environment_is_on_every_guest_command(self):
+        command = self.trial.command(["python3", "/run/tools/rpcs3ctl.py", "status"])
+        for key, value in self.trial.env.items():
+            index = command.index(key + "=" + value)
+            self.assertEqual(command[index - 1], "-e")
+        self.assertEqual(command[-4:], ["owned-client", "python3", "/run/tools/rpcs3ctl.py", "status"])
+
+
+if __name__ == "__main__":
+    unittest.main()

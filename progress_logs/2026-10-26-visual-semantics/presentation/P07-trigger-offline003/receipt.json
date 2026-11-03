@@ -1,0 +1,466 @@
+{
+  "source": "/home/nickgregory/d1-strikes-20261008/server/story-trials/lastarray169-earned-two-recovery-20261011/earned-finish-checkpoint1/server.sqlite",
+  "source_sha256": "4de9f7b8f3781ab879bf2d4df81a073d581f531b2ffa1e1ac377108d59b8c932",
+  "destination": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P07-trigger-finish001/projected-raw.sqlite",
+  "account_map": {
+    "generated-destination": "generated-destination"
+  },
+  "character_map": {
+    "generated-destination:titan-light8": "generated-destination:titan-light8"
+  },
+  "gameplay_identity_policy": "Retain account, character, parent/runtime/item/container keys and all gameplay JSON byte-for-byte; no blanket JSON rewrites or new unlock/grant/completion.",
+  "credential_policy": "No historical RPCN/login/key rows inserted; original account service token is replaced by a fresh local token, never printed or hashed separately.",
+  "table_plan": [
+    {
+      "table": "account_announcements",
+      "source_rows": 0,
+      "retained_rows": 0,
+      "omitted_rows": 0,
+      "reason": "Empty source table; schema retained without invented rows.",
+      "selection_sql": null
+    },
+    {
+      "table": "account_currencies",
+      "source_rows": 4,
+      "retained_rows": 1,
+      "omitted_rows": 3,
+      "reason": "Exact selected account rows.",
+      "selection_sql": "SELECT * FROM \"account_currencies\" WHERE account_id=?"
+    },
+    {
+      "table": "account_history",
+      "source_rows": 4,
+      "retained_rows": 1,
+      "omitted_rows": 3,
+      "reason": "Exact selected account rows.",
+      "selection_sql": "SELECT * FROM \"account_history\" WHERE account_id=?"
+    },
+    {
+      "table": "account_offers",
+      "source_rows": 4,
+      "retained_rows": 1,
+      "omitted_rows": 3,
+      "reason": "Exact selected account rows.",
+      "selection_sql": "SELECT * FROM \"account_offers\" WHERE account_id=?"
+    },
+    {
+      "table": "account_preferences",
+      "source_rows": 2,
+      "retained_rows": 1,
+      "omitted_rows": 1,
+      "reason": "Exact selected account rows.",
+      "selection_sql": "SELECT * FROM \"account_preferences\" WHERE account_id=?"
+    },
+    {
+      "table": "account_weekly_award_counts",
+      "source_rows": 0,
+      "retained_rows": 0,
+      "omitted_rows": 0,
+      "reason": "Empty source table; schema retained without invented rows.",
+      "selection_sql": null
+    },
+    {
+      "table": "accounts",
+      "source_rows": 5,
+      "retained_rows": 1,
+      "omitted_rows": 4,
+      "reason": "Only the selected tenant; service_token_hex replaced with a fresh local token before insertion.",
+      "selection_sql": "SELECT * FROM accounts WHERE id=?"
+    },
+    {
+      "table": "activity_awards",
+      "source_rows": 76,
+      "retained_rows": 76,
+      "omitted_rows": 0,
+      "reason": "Exact selected character rows; no other character.",
+      "selection_sql": "SELECT * FROM \"activity_awards\" WHERE character_id=?"
+    },
+    {
+      "table": "activity_checkpoints",
+      "source_rows": 0,
+      "retained_rows": 0,
+      "omitted_rows": 0,
+      "reason": "Exact selected character rows; no other character.",
+      "selection_sql": "SELECT * FROM \"activity_checkpoints\" WHERE character_id=?"
+    },
+    {
+      "table": "activity_pending_rewards",
+      "source_rows": 0,
+      "retained_rows": 0,
+      "omitted_rows": 0,
+      "reason": "Empty source table; schema retained without invented rows.",
+      "selection_sql": null
+    },
+    {
+      "table": "activity_pending_stack_awards",
+      "source_rows": 0,
+      "retained_rows": 0,
+      "omitted_rows": 0,
+      "reason": "Empty source table; schema retained without invented rows.",
+      "selection_sql": null
+    },
+    {
+      "table": "activity_sessions",
+      "source_rows": 31,
+      "retained_rows": 0,
+      "omitted_rows": 31,
+      "reason": "Closed network admissions are not transferred.",
+      "selection_sql": null
+    },
+    {
+      "table": "api_authorizations",
+      "source_rows": 0,
+      "retained_rows": 0,
+      "omitted_rows": 0,
+      "reason": "Empty source table; schema retained without invented rows.",
+      "selection_sql": null
+    },
+    {
+      "table": "api_imported_items",
+      "source_rows": 0,
+      "retained_rows": 0,
+      "omitted_rows": 0,
+      "reason": "Empty source table; schema retained without invented rows.",
+      "selection_sql": null
+    },
+    {
+      "table": "api_item_state",
+      "source_rows": 0,
+      "retained_rows": 0,
+      "omitted_rows": 0,
+      "reason": "Empty source table; schema retained without invented rows.",
+      "selection_sql": null
+    },
+    {
+      "table": "bounty_claims",
+      "source_rows": 0,
+      "retained_rows": 0,
+      "omitted_rows": 0,
+      "reason": "Empty source table; schema retained without invented rows.",
+      "selection_sql": null
+    },
+    {
+      "table": "bungie_account_imports",
+      "source_rows": 0,
+      "retained_rows": 0,
+      "omitted_rows": 0,
+      "reason": "Empty source table; schema retained without invented rows.",
+      "selection_sql": null
+    },
+    {
+      "table": "bungie_imports",
+      "source_rows": 0,
+      "retained_rows": 0,
+      "omitted_rows": 0,
+      "reason": "Empty source table; schema retained without invented rows.",
+      "selection_sql": null
+    },
+    {
+      "table": "bungie_item_receipts",
+      "source_rows": 0,
+      "retained_rows": 0,
+      "omitted_rows": 0,
+      "reason": "Empty source table; schema retained without invented rows.",
+      "selection_sql": null
+    },
+    {
+      "table": "character_equipment",
+      "source_rows": 11,
+      "retained_rows": 11,
+      "omitted_rows": 0,
+      "reason": "Exact selected character rows; no other character.",
+      "selection_sql": "SELECT * FROM \"character_equipment\" WHERE character_id=?"
+    },
+    {
+      "table": "character_inventory_state",
+      "source_rows": 4,
+      "retained_rows": 1,
+      "omitted_rows": 3,
+      "reason": "Exact selected character rows; no other character.",
+      "selection_sql": "SELECT * FROM \"character_inventory_state\" WHERE character_id=?"
+    },
+    {
+      "table": "characters",
+      "source_rows": 4,
+      "retained_rows": 1,
+      "omitted_rows": 3,
+      "reason": "Only its selected owned character.",
+      "selection_sql": "SELECT * FROM characters WHERE id=? AND account_id=?"
+    },
+    {
+      "table": "containers",
+      "source_rows": 16,
+      "retained_rows": 4,
+      "omitted_rows": 12,
+      "reason": "Exact selected account rows.",
+      "selection_sql": "SELECT * FROM \"containers\" WHERE account_id=?"
+    },
+    {
+      "table": "debug_events",
+      "source_rows": 0,
+      "retained_rows": 0,
+      "omitted_rows": 0,
+      "reason": "Empty source table; schema retained without invented rows.",
+      "selection_sql": null
+    },
+    {
+      "table": "game_event_receipts",
+      "source_rows": 8787,
+      "retained_rows": 8787,
+      "omitted_rows": 0,
+      "reason": "Only durable events/receipts for those retained owned instances.",
+      "selection_sql": "SELECT * FROM \"game_event_receipts\" WHERE instance_id IN(?,?,?,?,?)"
+    },
+    {
+      "table": "game_events",
+      "source_rows": 9325,
+      "retained_rows": 9325,
+      "omitted_rows": 0,
+      "reason": "Only durable events/receipts for those retained owned instances.",
+      "selection_sql": "SELECT * FROM \"game_events\" WHERE instance_id IN(?,?,?,?,?)"
+    },
+    {
+      "table": "game_instances",
+      "source_rows": 5,
+      "retained_rows": 5,
+      "omitted_rows": 0,
+      "reason": "Only snapshots whose typed owner exactly equals the retained account/character.",
+      "selection_sql": "SELECT * FROM game_instances WHERE id IN(?,?,?,?,?)"
+    },
+    {
+      "table": "imported_activity_access",
+      "source_rows": 0,
+      "retained_rows": 0,
+      "omitted_rows": 0,
+      "reason": "Empty source table; schema retained without invented rows.",
+      "selection_sql": null
+    },
+    {
+      "table": "imported_progressions",
+      "source_rows": 0,
+      "retained_rows": 0,
+      "omitted_rows": 0,
+      "reason": "Empty source table; schema retained without invented rows.",
+      "selection_sql": null
+    },
+    {
+      "table": "imported_quest_history",
+      "source_rows": 0,
+      "retained_rows": 0,
+      "omitted_rows": 0,
+      "reason": "Empty source table; schema retained without invented rows.",
+      "selection_sql": null
+    },
+    {
+      "table": "item_plugs",
+      "source_rows": 0,
+      "retained_rows": 0,
+      "omitted_rows": 0,
+      "reason": "Empty source table; schema retained without invented rows.",
+      "selection_sql": null
+    },
+    {
+      "table": "item_talent_state",
+      "source_rows": 50,
+      "retained_rows": 27,
+      "omitted_rows": 23,
+      "reason": "Exact talent state of retained owned items.",
+      "selection_sql": "SELECT t.* FROM item_talent_state t JOIN items i ON i.id=t.item_id WHERE i.owner_account_id=?"
+    },
+    {
+      "table": "item_visual_state",
+      "source_rows": 0,
+      "retained_rows": 0,
+      "omitted_rows": 0,
+      "reason": "Empty source table; schema retained without invented rows.",
+      "selection_sql": null
+    },
+    {
+      "table": "items",
+      "source_rows": 109,
+      "retained_rows": 46,
+      "omitted_rows": 63,
+      "reason": "Exact owned items; source tenant has one character.",
+      "selection_sql": "SELECT * FROM items WHERE owner_account_id=?"
+    },
+    {
+      "table": "login_session_keys",
+      "source_rows": 4,
+      "retained_rows": 0,
+      "omitted_rows": 4,
+      "reason": "Historical login encryption keys are not transferred.",
+      "selection_sql": null
+    },
+    {
+      "table": "login_sessions",
+      "source_rows": 4,
+      "retained_rows": 0,
+      "omitted_rows": 4,
+      "reason": "Historical login credentials are not transferred.",
+      "selection_sql": null
+    },
+    {
+      "table": "quest_progress",
+      "source_rows": 1,
+      "retained_rows": 1,
+      "omitted_rows": 0,
+      "reason": "Exact selected character rows; no other character.",
+      "selection_sql": "SELECT * FROM \"quest_progress\" WHERE character_id=?"
+    },
+    {
+      "table": "quest_progress_events",
+      "source_rows": 2,
+      "retained_rows": 2,
+      "omitted_rows": 0,
+      "reason": "Exact event receipts for the retained character's quest progress keys; no other tenant events.",
+      "selection_sql": "SELECT e.* FROM quest_progress_events e JOIN quest_progress q ON q.runtime_key_hex=e.runtime_key_hex WHERE q.character_id=?"
+    },
+    {
+      "table": "quest_reward_claims",
+      "source_rows": 0,
+      "retained_rows": 0,
+      "omitted_rows": 0,
+      "reason": "Exact selected character rows; no other character.",
+      "selection_sql": "SELECT * FROM \"quest_reward_claims\" WHERE character_id=?"
+    },
+    {
+      "table": "resource_sequences",
+      "source_rows": 24,
+      "retained_rows": 0,
+      "omitted_rows": 24,
+      "reason": "Old connection/resource counters are not transferred.",
+      "selection_sql": null
+    },
+    {
+      "table": "reward_progression_layouts",
+      "source_rows": 1,
+      "retained_rows": 1,
+      "omitted_rows": 0,
+      "reason": "Exact selected character rows; no other character.",
+      "selection_sql": "SELECT * FROM \"reward_progression_layouts\" WHERE character_id=?"
+    },
+    {
+      "table": "reward_progressions",
+      "source_rows": 2,
+      "retained_rows": 2,
+      "omitted_rows": 0,
+      "reason": "Exact selected character rows; no other character.",
+      "selection_sql": "SELECT * FROM \"reward_progressions\" WHERE character_id=?"
+    },
+    {
+      "table": "rpcn_identities",
+      "source_rows": 4,
+      "retained_rows": 0,
+      "omitted_rows": 4,
+      "reason": "Historical RPCN identities/keys are not transferred.",
+      "selection_sql": null
+    },
+    {
+      "table": "runtime_key_high_water",
+      "source_rows": 2,
+      "retained_rows": 2,
+      "omitted_rows": 0,
+      "reason": "Unchanged schema/allocator metadata; not another tenant's gameplay or credentials.",
+      "selection_sql": "SELECT * FROM \"runtime_key_high_water\""
+    },
+    {
+      "table": "schema_migrations",
+      "source_rows": 15,
+      "retained_rows": 15,
+      "omitted_rows": 0,
+      "reason": "Unchanged schema/allocator metadata; not another tenant's gameplay or credentials.",
+      "selection_sql": "SELECT * FROM \"schema_migrations\""
+    },
+    {
+      "table": "selected_item_references",
+      "source_rows": 109,
+      "retained_rows": 46,
+      "omitted_rows": 63,
+      "reason": "Exact selected character rows; no other character.",
+      "selection_sql": "SELECT * FROM \"selected_item_references\" WHERE character_id=?"
+    },
+    {
+      "table": "vendor_purchases",
+      "source_rows": 0,
+      "retained_rows": 0,
+      "omitted_rows": 0,
+      "reason": "Empty source table; schema retained without invented rows.",
+      "selection_sql": null
+    },
+    {
+      "table": "weekly_award_claims",
+      "source_rows": 2,
+      "retained_rows": 2,
+      "omitted_rows": 0,
+      "reason": "Exact selected character rows; no other character.",
+      "selection_sql": "SELECT * FROM \"weekly_award_claims\" WHERE character_id=?"
+    }
+  ],
+  "serving_or_helper_launch": false,
+  "status": "passed",
+  "destination_sha256": "37c91c4435b68ac51906c63cfa2a476bb99f4194328a42e6b0ea740b6649b581",
+  "destination_bytes": 5701632,
+  "integrity": "ok",
+  "foreign_key_failures": 0,
+  "all_retained_gameplay_rows_identical": true,
+  "retained_table_comparisons": {
+    "account_announcements": true,
+    "account_currencies": true,
+    "account_history": true,
+    "account_offers": true,
+    "account_preferences": true,
+    "account_weekly_award_counts": true,
+    "accounts": true,
+    "activity_awards": true,
+    "activity_checkpoints": true,
+    "activity_pending_rewards": true,
+    "activity_pending_stack_awards": true,
+    "activity_sessions": true,
+    "api_authorizations": true,
+    "api_imported_items": true,
+    "api_item_state": true,
+    "bounty_claims": true,
+    "bungie_account_imports": true,
+    "bungie_imports": true,
+    "bungie_item_receipts": true,
+    "character_equipment": true,
+    "character_inventory_state": true,
+    "characters": true,
+    "containers": true,
+    "debug_events": true,
+    "game_event_receipts": true,
+    "game_events": true,
+    "game_instances": true,
+    "imported_activity_access": true,
+    "imported_progressions": true,
+    "imported_quest_history": true,
+    "item_plugs": true,
+    "item_talent_state": true,
+    "item_visual_state": true,
+    "items": true,
+    "login_session_keys": true,
+    "login_sessions": true,
+    "quest_progress": true,
+    "quest_progress_events": true,
+    "quest_reward_claims": true,
+    "resource_sequences": true,
+    "reward_progression_layouts": true,
+    "reward_progressions": true,
+    "rpcn_identities": true,
+    "runtime_key_high_water": true,
+    "schema_migrations": true,
+    "selected_item_references": true,
+    "vendor_purchases": true,
+    "weekly_award_claims": true
+  },
+  "fresh_local_service_token": true,
+  "preserved_trigger_names": [
+    "accounts_parent_required_insert",
+    "accounts_parent_required_update",
+    "pending_activity_reward_delete",
+    "pending_activity_reward_update",
+    "quest_progress_identity_changed"
+  ],
+  "source_unchanged": true,
+  "schema_note": "Historical schema retained; current typed-store migration/projection qualification is a separate stopped-copy check before binding."
+}

@@ -1,0 +1,218 @@
+{
+  "source": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/environment-live-v3/server/traces/decrypted_bap.jsonl",
+  "route_since": 1793066625.3998773,
+  "envelope": "C08 header21 bytes; +17 unknown header, body from+21; source ParseSelectedAccountEnvelope",
+  "rows": [
+    {
+      "timestamp": 1793065453.173357,
+      "frame": 209,
+      "kind": "ActivityClientRefresh",
+      "MembershipRevision": 0,
+      "MapBubbleIndex": 3,
+      "body_hex": "0000000080000003"
+    },
+    {
+      "timestamp": 1793065454.5319924,
+      "frame": 218,
+      "kind": "CurrentAuthority",
+      "unknown_header": 0,
+      "authority": {}
+    },
+    {
+      "timestamp": 1793065462.6534302,
+      "frame": 239,
+      "kind": "CurrentAuthority",
+      "unknown_header": 0,
+      "authority": {
+        "requested": {
+          "ordinal": 24,
+          "hash": 2166136261,
+          "index": 24,
+          "kind": 0,
+          "mode": 1
+        },
+        "flags": 1,
+        "state": 2
+      }
+    },
+    {
+      "timestamp": 1793065462.9843984,
+      "frame": 242,
+      "kind": "CurrentAuthority",
+      "unknown_header": 0,
+      "authority": {
+        "state": 4
+      }
+    },
+    {
+      "timestamp": 1793065470.402078,
+      "frame": 253,
+      "kind": "ActivityClientRefresh",
+      "MembershipRevision": 4,
+      "MapBubbleIndex": 3,
+      "body_hex": "0000000480000003"
+    },
+    {
+      "timestamp": 1793065470.4052763,
+      "frame": 255,
+      "kind": "CurrentAuthority",
+      "unknown_header": 0,
+      "authority": {
+        "current": {
+          "ordinal": 24,
+          "hash": 2166136261,
+          "index": 24,
+          "kind": 0,
+          "mode": 1
+        },
+        "requested": {
+          "ordinal": -1,
+          "hash": 2166136261,
+          "index": -1,
+          "kind": 0,
+          "mode": 0
+        },
+        "state": 0
+      }
+    },
+    {
+      "timestamp": 1793065480.524457,
+      "frame": 306,
+      "kind": "CurrentAuthority",
+      "unknown_header": 0,
+      "authority": {
+        "requested": {
+          "ordinal": 0,
+          "hash": 3512994559,
+          "index": 0,
+          "kind": 0,
+          "mode": 1
+        },
+        "flags": 2,
+        "state": 1
+      }
+    },
+    {
+      "timestamp": 1793066628.9155006,
+      "frame": 1769,
+      "kind": "CurrentAuthority",
+      "unknown_header": 0,
+      "authority": {
+        "requested": {
+          "ordinal": 16,
+          "hash": 2020563948,
+          "index": 16,
+          "kind": 0,
+          "mode": 1
+        },
+        "flags": 3,
+        "state": 3
+      }
+    },
+    {
+      "timestamp": 1793066633.6695654,
+      "frame": 1801,
+      "kind": "ActivityClientRefresh",
+      "MembershipRevision": 7,
+      "MapBubbleIndex": 2,
+      "body_hex": "0000000780000002"
+    },
+    {
+      "timestamp": 1793066633.6722827,
+      "frame": 1803,
+      "kind": "CurrentAuthority",
+      "unknown_header": 0,
+      "authority": {
+        "current": {
+          "ordinal": 16,
+          "hash": 2020563948,
+          "index": 16,
+          "kind": 0,
+          "mode": 1
+        },
+        "requested": {
+          "ordinal": 24,
+          "hash": 2166136261,
+          "index": 24,
+          "kind": 0,
+          "mode": 1
+        }
+      }
+    },
+    {
+      "timestamp": 1793066639.3522766,
+      "frame": 1847,
+      "kind": "CurrentAuthority",
+      "unknown_header": 0,
+      "authority": {
+        "state": 2
+      }
+    },
+    {
+      "timestamp": 1793066644.2190375,
+      "frame": 1859,
+      "kind": "CurrentAuthority",
+      "unknown_header": 0,
+      "authority": {
+        "state": 1
+      }
+    },
+    {
+      "timestamp": 1793066707.4514346,
+      "frame": 1949,
+      "kind": "CurrentAuthority",
+      "unknown_header": 0,
+      "authority": {
+        "state": 2
+      }
+    },
+    {
+      "timestamp": 1793066711.9005735,
+      "frame": 1970,
+      "kind": "ActivityClientRefresh",
+      "MembershipRevision": 12,
+      "MapBubbleIndex": 3,
+      "body_hex": "0000000c80000003"
+    },
+    {
+      "timestamp": 1793066711.9033785,
+      "frame": 1972,
+      "kind": "CurrentAuthority",
+      "unknown_header": 0,
+      "authority": {
+        "current": {
+          "ordinal": 24,
+          "hash": 2166136261,
+          "index": 24,
+          "kind": 0,
+          "mode": 1
+        },
+        "requested": {
+          "ordinal": 16,
+          "hash": 2020563948,
+          "index": 16,
+          "kind": 0,
+          "mode": 1
+        },
+        "state": 3
+      }
+    },
+    {
+      "timestamp": 1793066718.098883,
+      "frame": 2016,
+      "kind": "CurrentAuthority",
+      "unknown_header": 0,
+      "authority": {
+        "state": 2
+      }
+    }
+  ],
+  "authority_failures": [],
+  "source_sha256": "604a0cc91f89679b98b6b55279e226d61ad1b5717cf833515e216fdfdc40392d",
+  "limits": [
+    "Observed client feedback during ordinary known-floor boundary travel; no one-field server intervention",
+    "MapBubbleIndex3 corresponds Current24 and index2 corresponds Current16; ordinal/current index and loaded resource-map index remain distinct",
+    "Revision0->4->7->12 is membership feedback, not native replication epoch",
+    "Scratch parser with body offset17 was rejected before result use; corrected exact production envelope body offset21 yields valid range"
+  ]
+}

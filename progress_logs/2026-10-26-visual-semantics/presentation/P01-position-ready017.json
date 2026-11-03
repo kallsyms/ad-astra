@@ -1,0 +1,59 @@
+{
+  "status": "017_actual_output_paths_ready_waiting_equipment_GPU",
+  "time_unix": 1793215505.4519217,
+  "binary_sha256": "b1909b775cccfffa6d36aa193001a905b2072e94f1caafb08e54051046a8d49c",
+  "reader_sha256": "b88f598d333d80ba9ebf6f403c4aa73bdd743494878887d8c917aff9a30ee81e",
+  "host_preparer_sha256": "eda50ee7a96cf3a1d2cdb8bd7fd548bc6aed02e76dccabacab8415fb3af94156",
+  "server_state": "created",
+  "server_mounts": [
+    {
+      "Type": "bind",
+      "Source": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/server/visual-probe-position-017",
+      "Destination": "/run/server/visual-probe-position-010",
+      "Mode": "",
+      "RW": true,
+      "Propagation": "rprivate"
+    },
+    {
+      "Type": "bind",
+      "Source": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/evidence",
+      "Destination": "/run/evidence",
+      "Mode": "",
+      "RW": true,
+      "Propagation": "rprivate"
+    },
+    {
+      "Type": "bind",
+      "Source": "/home/nickgregory/d1-visual-semantics-20261026/shared/tools",
+      "Destination": "/run/tools",
+      "Mode": "",
+      "RW": false,
+      "Propagation": "rprivate"
+    },
+    {
+      "Type": "bind",
+      "Source": "/home/nickgregory/d1-strikes-20261008/certs",
+      "Destination": "/run/certs",
+      "Mode": "",
+      "RW": false,
+      "Propagation": "rprivate"
+    },
+    {
+      "Type": "bind",
+      "Source": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015",
+      "Destination": "/run",
+      "Mode": "",
+      "RW": true,
+      "Propagation": "rprivate"
+    }
+  ],
+  "actual_server_role_canary": {
+    "uid": 0,
+    "probe_alias_readwrite": true
+  },
+  "source_build_changes": false,
+  "delegated_output_checks": "delegated-output-checks017.json",
+  "preparer_checks": "preparer-checks017.json",
+  "actual_envelopes": "full-host-actual-envelopes017.json",
+  "runtime_boot": false
+}

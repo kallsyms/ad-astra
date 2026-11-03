@@ -1,0 +1,218 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"time"
+)
+
+// This file belongs only to the isolated actor probe build. It prepares one
+// source-authored encounter without dispatching a gameplay event or changing
+// the original game snapshot. It does not grant earned progression.
+const visualProbeShankEffect = "encounter.activate/devils_lair_refinery_1c"
+
+type visualEncounterPublicationGuard struct {
+	Baseline visualProbeBaseline
+	Anchor   json.RawMessage
+}
+
+func (guard visualEncounterPublicationGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if err := (visualProbePublicationGuard{Baseline: guard.Baseline}).validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	return guard.validateAnchor(core)
+}
+
+func (guard visualEncounterPublicationGuard) validateAnchor(core *selectedAccountCore) error {
+	// The objective anchor is outside the prepared command set. Unlike checking
+	// a prepared actor's old value, this cannot reject our own staged authority.
+	current, err := json.Marshal(core.MissionAuthority[guard.Baseline.Key])
+	if err != nil || !bytes.Equal(current, guard.Anchor) {
+		return fmt.Errorf("encounter fixture objective anchor changed")
+	}
+	return nil
+}
+
+func visualProbeEncounterCommands(name string) ([]storySensorCommand, error) {
+	disabled := name == "refinery_shanks_1c_disabled"
+	if name != "refinery_shanks_1c" && !disabled {
+		return nil, fmt.Errorf("unsupported prepared encounter")
+	}
+	commands, err := devilsLairEffectCommands(visualProbeShankEffect)
+	if err != nil {
+		return nil, err
+	}
+	if len(commands) != 10 {
+		return nil, fmt.Errorf("prepared source encounter command count changed")
+	}
+	parents, actors := 0, 0
+	for _, command := range commands {
+		if command.Role != 1 || command.Registry != 0x4c63792c {
+			return nil, fmt.Errorf("prepared source encounter scope changed")
+		}
+		switch command.State.(type) {
+		case SquadSensorState:
+			parents++
+			if command.Family != 1 || command.Restart {
+				return nil, fmt.Errorf("prepared parent command differs")
+			}
+		case ActorSensorState:
+			actors++
+			if command.Family != 2 || !command.Restart {
+				return nil, fmt.Errorf("prepared actor command differs")
+			}
+		default:
+			return nil, fmt.Errorf("prepared source encounter state type changed")
+		}
+	}
+	if parents != 2 || actors != 8 {
+		return nil, fmt.Errorf("prepared source encounter family counts changed")
+	}
+	if disabled {
+		// This is a disclosed setup contrast. Preserve every source field and
+		// Restart instruction; ordinary projection supplies generation 1 before
+		// the native disabled branch is observed. Peers remain explicitly false.
+		for index := range commands {
+			if actor, ok := commands[index].State.(ActorSensorState); ok {
+				actor.Enabled = false
+				commands[index].State = actor
+			}
+		}
+	}
+	return commands, nil
+}
+
+func visualProbeEncounterBefore(core *selectedAccountCore, commands []storySensorCommand) ([]map[string]any, error) {
+	rows := make([]map[string]any, 0, len(commands))
+	for _, command := range commands {
+		key, err := command.sensorKey(core.Catalog)
+		if err != nil {
+			return nil, err
+		}
+		before := core.MissionAuthority[key]
+		if before != nil {
+			switch state := before.(type) {
+			case ActorSensorState:
+				if command.Family != 2 || state.Enabled {
+					return nil, fmt.Errorf("prepared encounter already has an enabled fixed actor")
+				}
+			case SquadSensorState:
+				if command.Family != 1 {
+					return nil, fmt.Errorf("prepared actor has parent authority")
+				}
+				if state.DesiredMemberCounts != nil {
+					for _, count := range *state.DesiredMemberCounts {
+						if count != 0 {
+							return nil, fmt.Errorf("prepared parent already has nonzero quota")
+						}
+					}
+				}
+			default:
+				return nil, fmt.Errorf("prepared controller has incompatible retained authority")
+			}
+		}
+		rows = append(rows, map[string]any{"key": key, "name": command.Name, "family": command.Family,
+			"before": before, "requested_source_state": command.State, "restart": command.Restart})
+	}
+	return rows, nil
+}
+
+// Caller holds activity.mu and session.mu. Every return releases session.mu.
+func (fixture *visualProbeFixture) prepareEncounterLocked(request visualSemanticsProbeRequest,
+	activity *activityInstance, session *Session, core *selectedAccountCore, baseline visualProbeBaseline,
+	anchor json.RawMessage, result map[string]any) (any, error) {
+	var parameters struct {
+		Fixture string `json:"fixture"`
+	}
+	if err := visualProbeDecode(request.Parameters, &parameters); err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	if request.Domain != "objective" || request.Family != 32 || core.Catalog != "devils-lair" ||
+		activity.kind != "devils-lair" || baseline.Current.Ordinal != 152 || baseline.Current.Index != 152 ||
+		activity.game == nil || !bytes.Equal(anchor, baseline.State) {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("prepared encounter requires unchanged Refinery objective admission")
+	}
+	commands, err := visualProbeEncounterCommands(parameters.Fixture)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	rows, err := visualProbeEncounterBefore(core, commands)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	authored, err := visualProbeEncounterCommands("refinery_shanks_1c")
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	for index := range rows {
+		rows[index]["requested_source_state"] = authored[index].State
+		rows[index]["requested_setup_state"] = commands[index].State
+	}
+	snapshot := activity.game.Snapshot()
+	if snapshot.State["scene"] != "refinery" || snapshot.State["completed"] == true {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("prepared encounter requires an incomplete Refinery game snapshot")
+	}
+	beforeSnapshot, err := json.Marshal(snapshot)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	guard := visualEncounterPublicationGuard{Baseline: baseline, Anchor: append(json.RawMessage(nil), anchor...)}
+	for index := range commands {
+		commands[index].PublicationGuard = guard
+	}
+	result["qualification_only"] = true
+	result["prepared_source_effect"] = visualProbeShankEffect
+	result["prepared_fixture"] = parameters.Fixture
+	if parameters.Fixture == "refinery_shanks_1c_disabled" {
+		result["disclosed_setup_override"] = map[string]any{"all_fixed_actor_enabled": false}
+	}
+	result["source_commands"] = rows
+	result["game_snapshot_before"] = json.RawMessage(beforeSnapshot)
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned",
+		"request_sha256": fixture.RequestSHA, "planned_unix_milli": time.Now().UnixMilli(),
+		"request": request, "result": result})
+	session.mu.Unlock()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	publicationErr := activity.projectStoryCommands(ctx, "visual-encounter/"+request.CaseID, commands)
+	session.mu.Lock()
+	defer session.mu.Unlock()
+	for index, command := range commands {
+		key, _ := command.sensorKey(core.Catalog)
+		committed := core.MissionAuthority[key]
+		rows[index]["committed"] = committed
+		if committed != nil {
+			if record, err := committed.record(false); err == nil {
+				rows[index]["retained_record_bits"] = record.Bits
+				rows[index]["retained_record_hex"] = hex.EncodeToString(record.Data)
+			}
+		}
+	}
+	result["sensor_sequence_after"] = session.restorationWire().sensorSequence
+	result["response_context_after"] = session.restorationWire().responseContext
+	result["record_limit"] = "Retained records are reconstructions; original S05 is required for publication proof."
+	afterSnapshot, snapshotErr := json.Marshal(activity.game.Snapshot())
+	result["game_snapshot_after"] = json.RawMessage(afterSnapshot)
+	beforeHash, afterHash := sha256.Sum256(beforeSnapshot), sha256.Sum256(afterSnapshot)
+	result["game_snapshot_before_sha256"] = hex.EncodeToString(beforeHash[:])
+	result["game_snapshot_after_sha256"] = hex.EncodeToString(afterHash[:])
+	result["game_snapshot_unchanged"] = snapshotErr == nil && bytes.Equal(beforeSnapshot, afterSnapshot)
+	if publicationErr != nil {
+		return result, publicationErr
+	}
+	if snapshotErr != nil || !bytes.Equal(beforeSnapshot, afterSnapshot) {
+		return result, fmt.Errorf("game snapshot changed during prepared encounter publication")
+	}
+	return result, nil
+}

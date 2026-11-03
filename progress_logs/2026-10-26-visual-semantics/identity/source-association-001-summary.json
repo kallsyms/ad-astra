@@ -1,0 +1,30 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "status": "source-only proposals ready for root review",
+  "source_id_count": 32,
+  "groups": 16,
+  "source_file_count": 29,
+  "frozen_matching_files": 24,
+  "existing_approved_changed_context_files": 5,
+  "corrections": [
+    {
+      "source_ids": [
+        "sym_8b9a7b812d22e6ac35f990c3",
+        "sym_eea3a4f8095fcf5525d19e99"
+      ],
+      "finding": "Provider membershipId/characterId are import provenance/dedup identities mapped to newly allocated local/native identities; not direct native-key aliases."
+    },
+    {
+      "source_ids": [
+        "sym_5b970fd896b457bd7564fa80"
+      ],
+      "finding": "createdCharacterID is currently declaration/set/clear only, no production reader; no independent native field."
+    }
+  ],
+  "other_rows": "29 exact codec/request, storage lookup, ownership/context or keyed-cache source associations; no policy/route functionality promotion.",
+  "evidence": "source-association-001-evidence.json",
+  "proposals": "source-association-001-proposals.jsonl",
+  "no_runtime": true,
+  "no_root_ledger_or_owner_status_edits": true
+}

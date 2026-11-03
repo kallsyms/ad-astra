@@ -1,0 +1,27 @@
+{
+  "format_version": 1,
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "head": "321cf163fb99358d50f82d9c91bd3ecb969d6843",
+  "changed_files": [
+    {
+      "path": "v2/internal/bap/server.go",
+      "baseline_sha256": "652f4e67e8272882e7ff1860053aa90e4e12f877c0637455e3d9a23d467b105c",
+      "private_sha256": "82a3a1308ef307d2309c20b110d40b3529c8711de83315ef014912479e8b486c"
+    },
+    {
+      "path": "v2/internal/bap/visual_semantics_probe_fixture.go",
+      "baseline_sha256": null,
+      "private_sha256": "c3224d1f0d01b774e7e7e755b0cf00c8fa045d45e2fe6af737f86a08f6994f30"
+    }
+  ],
+  "binary_sha256": "a0a7248ac16f58063d70b8642bf8a9326aa1cf1110a25829db57a48099eed04d",
+  "build_command": "GOTOOLCHAIN=go1.26.3 GOMAXPROCS=2 go build -p 2 -o <owned-actor-binary> ./v2/cmd/d1-v2-server",
+  "build_status": "passed",
+  "baseline_binary_preserved": true,
+  "main_workspace_untouched": true,
+  "server_patch_sha256": "fe4e4a687056b369fcb984bea59051f08ffaffc10f344af4285f4f348b0538d0",
+  "fixture_source_evidence": "visual_semantics_probe_fixture-002.go.txt",
+  "created_unix": 1793059637.9047437,
+  "parent_build_binary_sha256": "72f1149daeb8a215878fc15bfff2eaf83dea09b1c359cbda556c6b1f68390f0f",
+  "revision_note": "Durable planned context journal before actual story publication; typed field and ownership behavior unchanged."
+}

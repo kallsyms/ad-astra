@@ -1,0 +1,57 @@
+{
+  "id": "F12-incident-receiver-constructor-source089",
+  "created_unix": 1793564457.1662369,
+  "status": "Typed current-receiver observation prepared only; no native execution or consumer/effect grade.",
+  "case_id": "identity::identity.sensor.level",
+  "source_id": "sym_42106f13fb8a958a6c0fedf0",
+  "current_name": "PlayerSensorState.LevelMetric",
+  "source_spans": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/incident-receiver-spans089.json",
+    "bytes": 5012,
+    "sha256": "faad4d16ea44c69e18dfe8f33944a63c312254ae0cc3e0e902da197784163156"
+  },
+  "helper": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/read_incident_receiver089.py",
+    "bytes": 5919,
+    "sha256": "9cb76f3da8e088944446986a765dc442624948a32594a2b366e1e0cdfc9f6321"
+  },
+  "controls": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/test_incident_receiver089.py",
+    "bytes": 3531,
+    "sha256": "feb1e6b77e0eab3cf115451c0f291fe38b0ed5f4042c3c137cbe1e061097c12d"
+  },
+  "control_result": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/incident-receiver-controls089.txt",
+    "bytes": 731,
+    "sha256": "924a4cb7dcaacf2d6bfccb93c29e5954e9c61919653e0243c635bb99ebb3f3fa"
+  },
+  "native_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "source_result": [
+    "Static initializer00469b88 sets global01ad5c90 vtable013e99c8, pointer+4 zero and an unclassified16-bit field+8 toffff.00469b7c returns that exact wrapper address. This is a typed wrapper, not a player record or vtable GUID lookup.",
+    "Wrapper vtable entry0/OPD01858978 invokes004698f0. Its actual00469928 stores the newly constructed container pointer at wrapper+4 before calling00469724. This direct caller was absent from Ghidra\u2019s existing xref listing but independently found/verified in mapped raw PPC bytes.",
+    "Crucial nested distinction:00469724 receives the container, installs listener vtable013ecf68 at container+4 and allocates the4830-byte incident-client-globals block via an out-pointer at container+0c.00469810 reloads that pointer.00469874 installs incident interface013ecee8 on the loaded block, not directly on the container.",
+    "Direct caller00464654 invokes00469b7c, loads wrapper+4 then container+0c and passes the result to005ae59c. This corroborates the receiver chain for an adjacent incident method; it does not qualify use of the full-state getter005ae46c or LevelMetric.",
+    "005af060 sets initialized byte receiver+44e4 to1;005af0ac clears it. Existing full-state export013ecee8 slot30/OPD0185df78 remains005ae46c. Signed13f0000+int16(99c8)=013e99c8 and13f0000+int16(cee8)=013ecee8 independently computed from exact instructions."
+  ],
+  "observation": {
+    "owner": "P12 sole controller; optional piggyback only under root authorization",
+    "when": "One ordinary healthy primary baseline or actual damage boundary, with owner\u2019s contemporaneous Current/context qualification. Do not navigate, delay the primary contrast, change decoder, attach a debugger, call native functions, or boot for this read.",
+    "recipe": "Reuse frozen192 process/PINE peer and build guards plus060 exact selected-character/Guardian/full-generation F12 binding at both ends. Read wrapper01ad5c90/+4, container listener+4/child+c, child vtable0 and initialized byte44e4; recheck fixed code/export words and all selected pointers. No heap scan or following unrelated fields.",
+    "new_receiver_bytes": "218 bytes including repeated fixed words/pointers and two initialized-byte reads; existing selected binding repeated separately under its2048B per-snapshot ceiling. Three-second scheduling bound.",
+    "result": "Only stable initialized incident receiver bound to the same process/selected F12 context. Receiver is global to the process, not a per-player allocation. No exposed generation token is invented for this ordinary pointer chain.",
+    "refusal": "Any type, pointer, code, initialization, player or process drift refuses once and preserves diagnostic; primary P12 work continues. No repeated live read or relaxed guard requested."
+  },
+  "validation": {
+    "code_and_export_words": 13,
+    "canonical_PT_LOAD_words_match": true,
+    "focused_tests": 5,
+    "concrete_cases": 6,
+    "scope": "Only new pointer/type/initialized/final drift behavior over retained selected-player fixture and synthetic receiver objects. Existing ownership fixture is reused, not a native positive receiver observation. No Go, runtime or original060 suite rerun."
+  },
+  "preserved": [
+    "060/002 attach correction remains mandatory for any later optional PC observation; actual staticPPU needed only for that tracing mechanism. This new ordinary PINE read does not require staticPPU.",
+    "009 generic incident serialization still lacks a player-context argument join. No matching slot/offset promotion.",
+    "Producer correction007/008 and all current grades remain held. The new chain does not establish getter invocation, returned F12 use, LevelMetric+34 reading, visible output or causal field response.",
+    "No root ledger, inventory, production source or runtime changes. Ghidra project queried readOnly/noanalysis and released; canonical positive instruction spans independently mapped/decoded."
+  ]
+}

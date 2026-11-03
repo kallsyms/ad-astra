@@ -1,0 +1,47 @@
+// ActorSensorState is authority80800868. Commands and route/passenger counters
+// belong to one actor generation; updating a route must not respawn the actor.
+// Unknown04/05 are separate native enums, not readiness or completion flags.
+type ActorSensorState struct {
+	// Generation identifies the fixed-actor allocation lifetime. The qualified
+	// Shank Restart transition 1 to 2 replaced the actor with Enabled held true;
+	// replacement does not establish death.
+	// Evidence: progress_logs/2026-10-26-visual-semantics/actors/f2-generation-restart.md.
+	Generation           *uint32
+	Unknown04, Unknown05 int8
+	// Enabled permits authored fixed-actor allocation. It is not a general
+	// despawn or visibility command: false at unchanged Generation retained the
+	// actor and visible attacks in the qualified Shank fixture (native 00256e30).
+	// Evidence: progress_logs/2026-10-26-visual-semantics/actors/f2-enabled-single.md.
+	Enabled    bool
+	Route      *ActorRouteState
+	Commands   *ActorCommandChanges
+	Passengers *ActorPassengerState
+}
+
+
+func (s ActorSensorState) record(reset bool) (initialSensorRecord, error) {
+	var w SchemaBitWriter
+	w.WriteBit(reset)
+	w.WriteBit(true)
+	if err := s.write(&w); err != nil {
+		return initialSensorRecord{}, err
+	}
+	w.WriteBit(false) // Sensed state belongs to the client.
+	return initialSensorRecord{w.Bytes(), w.BitLen()}, nil
+}
+
+func (s ActorSensorState) write(w *SchemaBitWriter) error {
+	if s.Unknown04 < -1 || s.Unknown04 > 2 || s.Unknown05 < -1 || s.Unknown05 > 6 {
+		return fmt.Errorf("actor enum outside bounds")
+	}
+	w.WriteBit(s.Generation != nil)
+	if s.Generation != nil {
+		if *s.Generation > 0x7fffffff {
+			return fmt.Errorf("actor generation overflow")
+		}
+		w.WriteUint(uint64(*s.Generation), 31)
+	}
+	w.WriteUint(uint64(s.Unknown04+1), 2)
+	w.WriteUint(uint64(s.Unknown05+1), 3)
+	w.WriteBit(s.Enabled)
+	w.WriteBit(false) // optional native+08 transform is not changed by these commands

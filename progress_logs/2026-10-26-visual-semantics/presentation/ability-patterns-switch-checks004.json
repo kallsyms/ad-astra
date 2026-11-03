@@ -1,0 +1,187 @@
+{
+  "scope": "Exact source offline test evidence; no serving build/runtime",
+  "logs_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/ability-patterns-switch001",
+  "logs": [
+    {
+      "name": "focused003.jsonl",
+      "bytes": 22857,
+      "sha256": "2c1be559382beab908cc434aedc6bc745a003f97fddbf9f4aa364d8d960c9d67",
+      "pass_tests": [
+        "TestTalentSwitchPoliciesMatchIndependentNativeDefinitions",
+        "TestTalentSwitchPolicyOwnSetAndCopiesRemainSeparate",
+        "TestSubclassSwitchMatchesCompleteCapturedNodeVectors/0",
+        "TestSubclassSwitchMatchesCompleteCapturedNodeVectors/1",
+        "TestSubclassSwitchMatchesCompleteCapturedNodeVectors",
+        "TestSubclassSwitchGrenadeSelectionAndReplay",
+        "TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState/no-active",
+        "TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState/ambiguous",
+        "TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState/invalid-step",
+        "TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState/low-xp",
+        "TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState/wrong-grid",
+        "TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState/wrong-progression",
+        "TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState/unsupported-sequential",
+        "TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState/wrong-selection",
+        "TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState/foreign-item",
+        "TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState",
+        "TestOrdinarySubclassSwitchPublishesCurrentItemAndWorld",
+        "TestCapturedSubclassSwitchRequestsAndSparseNodeBodies"
+      ],
+      "failed_tests": [],
+      "package_outcomes": [
+        {
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/investment",
+          "Action": "pass",
+          "Elapsed": 0.79
+        },
+        {
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/db",
+          "Action": "pass",
+          "Elapsed": 0.889
+        },
+        {
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "Action": "pass",
+          "Elapsed": 0.675
+        }
+      ]
+    },
+    {
+      "name": "regression001.jsonl",
+      "bytes": 81189,
+      "sha256": "d70bcbcb8b61581133f6067a0e0d971268aee371d5285c4914e2e7782f920aae",
+      "pass_tests": [
+        "TestTalentUpgradePoliciesMatchNativeActivationSources",
+        "TestTalentUpgradePolicyPrerequisitesCannotMutateCatalog",
+        "TestTalentSwitchPoliciesMatchIndependentNativeDefinitions",
+        "TestTalentSwitchPolicyOwnSetAndCopiesRemainSeparate",
+        "TestImportSubclassMatchesRetailTalentState",
+        "TestOwnedTalentRequirementDoesNotInventPathAcquisition/38829",
+        "TestOwnedTalentRequirementDoesNotInventPathAcquisition/38839",
+        "TestOwnedTalentRequirementDoesNotInventPathAcquisition/38849",
+        "TestOwnedTalentRequirementDoesNotInventPathAcquisition/38859",
+        "TestOwnedTalentRequirementDoesNotInventPathAcquisition/38869",
+        "TestOwnedTalentRequirementDoesNotInventPathAcquisition/38879",
+        "TestOwnedTalentRequirementDoesNotInventPathAcquisition",
+        "TestQuestLootAndTalentDecisionsSurviveDurableCopy",
+        "TestRelicMissionRewardsRequireOwnershipAtTheOriginalCompletion/shadow-call",
+        "TestRelicMissionRewardsRequireOwnershipAtTheOriginalCompletion/the-archive",
+        "TestRelicMissionRewardsRequireOwnershipAtTheOriginalCompletion",
+        "TestFirewallCannotRestartRelicChainAfterCoreHandIn",
+        "TestDvalinTurnInsConsumeOwnedRelicsOnceAndUnlockOnlyAfterAllFour",
+        "TestAvailableSuperPathAndNativeUpgradeRemainSeparate/38849",
+        "TestAvailableSuperPathAndNativeUpgradeRemainSeparate/38859",
+        "TestAvailableSuperPathAndNativeUpgradeRemainSeparate/38829",
+        "TestAvailableSuperPathAndNativeUpgradeRemainSeparate/38839",
+        "TestAvailableSuperPathAndNativeUpgradeRemainSeparate/38869",
+        "TestAvailableSuperPathAndNativeUpgradeRemainSeparate/38879",
+        "TestAvailableSuperPathAndNativeUpgradeRemainSeparate",
+        "TestNativeTalentPrerequisiteSetsAcceptEverySourceGrenade/82c6/grenade1",
+        "TestLostToLightEveryRelicRequiresCurrentNativeParent/husk-1-0",
+        "TestLostToLightEveryRelicRequiresCurrentNativeParent/husk-2-0",
+        "TestLostToLightEveryRelicRequiresCurrentNativeParent/husk-2-1",
+        "TestLostToLightEveryRelicRequiresCurrentNativeParent/husk-3-0",
+        "TestLostToLightEveryRelicRequiresCurrentNativeParent/husk-3-1",
+        "TestLostToLightEveryRelicRequiresCurrentNativeParent/husk-3-2",
+        "TestLostToLightEveryRelicRequiresCurrentNativeParent",
+        "TestLostToLightRelicDoorsOpenInboundAndRequireEscapeDeposits/grave",
+        "TestLostToLightRelicDoorsOpenInboundAndRequireEscapeDeposits/temple",
+        "TestLostToLightRelicDoorsOpenInboundAndRequireEscapeDeposits",
+        "TestNativeTalentPrerequisiteSetsAcceptEverySourceGrenade/82c6/grenade15",
+        "TestSwordCrotaRelicInputRequiresExactlyOneLiveSelectedParent/selected",
+        "TestSwordCrotaRelicInputRequiresExactlyOneLiveSelectedParent/foreign",
+        "TestSwordCrotaRelicInputRequiresExactlyOneLiveSelectedParent/dead_first",
+        "TestSwordCrotaRelicInputRequiresExactlyOneLiveSelectedParent/missing",
+        "TestSwordCrotaRelicInputRequiresExactlyOneLiveSelectedParent/duplicate",
+        "TestSwordCrotaRelicInputRequiresExactlyOneLiveSelectedParent/old_generation",
+        "TestSwordCrotaRelicInputRequiresExactlyOneLiveSelectedParent",
+        "TestTalentNodeUpgradeNativeRequestAndBounds",
+        "TestNativeTalentPrerequisiteSetsAcceptEverySourceGrenade/82c6/grenade16",
+        "TestNativeTalentPrerequisiteSetsAcceptEverySourceGrenade/82c7/grenade1",
+        "TestNativeTalentPrerequisiteSetsAcceptEverySourceGrenade/82c7/grenade16",
+        "TestNativeTalentUpgradeUsesOwnedItemXPAndRetriesCurrentBuild",
+        "TestNativeTalentPrerequisiteSetsAcceptEverySourceGrenade/82c7/grenade17",
+        "TestNativeRelicSwapCorrectsTheSelectedCodePosition",
+        "TestLostToLightActualCrystalGapRearmsEscapeAndRetainsRelicGates",
+        "TestNativeTalentPrerequisiteSetsAcceptEverySourceGrenade/82c4/grenade1",
+        "TestNativeTalentPrerequisiteSetsAcceptEverySourceGrenade/82c4/grenade15",
+        "TestNativeTalentPrerequisiteSetsAcceptEverySourceGrenade/82c4/grenade16",
+        "TestNativeTalentPrerequisiteSetsAcceptEverySourceGrenade/82c5/grenade1",
+        "TestNativeTalentPrerequisiteSetsAcceptEverySourceGrenade/82c5/grenade16",
+        "TestNativeTalentPrerequisiteSetsAcceptEverySourceGrenade/82c5/grenade17",
+        "TestNativeTalentPrerequisiteSetsAcceptEverySourceGrenade/82c8/grenade1",
+        "TestNativeTalentPrerequisiteSetsAcceptEverySourceGrenade/82c8/grenade16",
+        "TestNativeTalentPrerequisiteSetsAcceptEverySourceGrenade/82c8/grenade17",
+        "TestNativeTalentPrerequisiteSetsAcceptEverySourceGrenade/82c9/grenade1",
+        "TestNativeTalentPrerequisiteSetsAcceptEverySourceGrenade/82c9/grenade16",
+        "TestNativeTalentPrerequisiteSetsAcceptEverySourceGrenade/82c9/grenade17",
+        "TestNativeTalentPrerequisiteSetsAcceptEverySourceGrenade",
+        "TestNativeTalentThresholdsAndDeniedContextsSurviveReconnect",
+        "TestTalentUpgradeOwnershipAndConcurrentRequests"
+      ],
+      "failed_tests": [
+        "TestWorldBuildUsesOwnedTalentsAndClearsPreviousAbilities"
+      ],
+      "package_outcomes": [
+        {
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/investment",
+          "Action": "pass",
+          "Elapsed": 0.258
+        },
+        {
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "Action": "fail",
+          "Elapsed": 2.458
+        },
+        {
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/db",
+          "Action": "pass",
+          "Elapsed": 5.749
+        }
+      ]
+    },
+    {
+      "name": "fixture-refusals004.jsonl",
+      "bytes": 14588,
+      "sha256": "5ab58b6da67866d1839fb671e2a5df41ba935674919f368d43f92431b2930631",
+      "pass_tests": [
+        "TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState/no-active",
+        "TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState/ambiguous",
+        "TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState/invalid-step",
+        "TestWorldBuildUsesOwnedTalentsAndClearsPreviousAbilities",
+        "TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState/low-xp",
+        "TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState/wrong-grid",
+        "TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState/wrong-progression",
+        "TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState/unsupported-sequential",
+        "TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState/missing-prerequisite-set",
+        "TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState/wrong-selection",
+        "TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState/foreign-item",
+        "TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState/foreign-account",
+        "TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState/foreign-character",
+        "TestSubclassSwitchRefusesUnqualifiedOrAmbiguousState"
+      ],
+      "failed_tests": [],
+      "package_outcomes": [
+        {
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "Action": "pass",
+          "Elapsed": 0.426
+        },
+        {
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/db",
+          "Action": "pass",
+          "Elapsed": 0.708
+        }
+      ]
+    }
+  ],
+  "fixture_recovery": "Only regression001 missing guardian-ack-2 capture dependency failed. Exact repository fixture copied unchanged; original failing test passed in fixture-refusals004 together with all final12refusal subcases. No test/source weakening.",
+  "source_postcheck": {
+    "source": "/tmp/d1-visual-semantics-20261026/presentation-ordinary-talent-switch-source001",
+    "status": "PASS",
+    "paths": 3513,
+    "all_hashes_match_exact_current_source_and_named_fixture": true
+  },
+  "go_version": "go1.26.3 linux/amd64",
+  "parallelism": "GOMAXPROCS=2,go test -p2",
+  "slot_released": true
+}

@@ -1,0 +1,71 @@
+{
+  "experiment_id": "eq-talent-progression-001",
+  "canonical": "equipment::sym_4a2edb13e7b8d4a8f2c1ab36",
+  "source_ids": [
+    "sym_4a2edb13e7b8d4a8f2c1ab36"
+  ],
+  "field": "investment.TalentState.Progression",
+  "goal": "Isolate the received progression-table selector using the existing item Upgrade node3 rank gate, independently of held XP.",
+  "context": {
+    "character": "local-account/titan-light8 key200000000ef35ec8, Level20/Light1",
+    "item": "Existing carried Unwilling Soul-09 key60000019d457b339, raw882d, hash1265320643, Grid338",
+    "source_DB": "Closed post-commit readback DB; no new grant or purchase",
+    "current_saved_talents": {
+      "itemLevel": 1,
+      "requiredLevel": 0,
+      "qualityLevel": 0,
+      "grid": 338,
+      "progression": 232,
+      "XP": [
+        0,
+        0,
+        0
+      ],
+      "nodes_nonzero": [
+        0,
+        6
+      ]
+    },
+    "preparation": "Prepare only item XP[0]=10000 once before baseline, preserve the other two XP entries, exact JSON fields and all other DB rows. All measured phases hold this value. Record compare-and-set, original state and snapshot; restore consistent disposable source on closure."
+  },
+  "source": {
+    "native_schema": "80801846 field0 child3; complete RuntimeItemState path /4/0/3",
+    "encoding": "Optional biased signed16, source-valid indices214 and232 within the246-row table. The native pointer getter itself has no range check; private fixture must enforce the exact allowlist and qualified table extent.",
+    "reader": "00c451e4 reads progression at talent+0xc and XP[0] at+0, manager+228 resolves the row through001ccf84 and001d10f8/innerroot+18c, then00c450ac evaluates rank.00c54b0c compares rank to installed node3 step0 requiredrank4.",
+    "existing_native_windows": [
+      "re-material-requirement-variant-001/c451e4-talent-xp0-rank.txt",
+      "re-material-requirement-variant-001/c450ac-progression-rank-repeat.txt",
+      "re-material-requirement-variant-001/c54b0c-grid-rank-cost-gate.txt",
+      "re-material-requirement-variant-001/1ccf84-progression-index-getter.txt",
+      "re-material-requirement-variant-001/1d10f8-progression-table-root-getter.txt"
+    ],
+    "table_path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-progression232-001/80a60da5_ref-80801779_type-10_subtype-00.bin",
+    "table_sha256": "5e923583d06bbbdecb7e2bcb663469a805ebc6182a079726c53b05175f759157",
+    "table_rows": 246
+  },
+  "control": {
+    "A": 232,
+    "B": 214,
+    "A2": 232,
+    "held_XP0": 10000,
+    "native_rank": {
+      "A": 3,
+      "B": 8,
+      "A2": 3
+    },
+    "expected": "Readable node3 locked/rank3 baseline, rank8 unlock/Select after B, restored lock at A2. No purchase, Swap or Equip input.",
+    "non_retail_pairing": "214 is an installed Thunderlord weapon progression curve, deliberately projected onto the same Unwilling item. This is a legal bounded diagnostic selector pairing, not an authored retail Unwilling214 build."
+  },
+  "readiness": [
+    "Require actual readable Unwilling Upgrade panel/node3 in A; existing root148 proves this panel is readable in the same owned item/grid.",
+    "Reuse the narrow typed material-requirement publisher and acknowledged whole-write receipt, with explicit publish action and baseline/body/item/talent/owner guards. No generic reflective endpoint.",
+    "Independently decode original complete native A/B/A2 bodies and padding; only Progression may change in measured publications, complete A2 equals A. Scan whole traces for target overwrites.",
+    "Hold selected references, World, item identity/base/required/quality, Grid, Nodes, Rolls, Abilities, MaterialVariant, every XP value and DB rows during treatment. Normal sequence/session clocks are disclosed.",
+    "Use the established short Start/Upgrade/hover controls, fresh tooltip read after each publication; stop if A is unreadable or treatment overwritten.",
+    "No runtime while presentation owns7950. Offline checks/build may use the reserved equipment2CPUslot alongside identity."
+  ],
+  "limits": [
+    "No XP causality, all progression rows, earned XP, upgrade/purchase policy or gameplay effect promotion.",
+    "No repeated root22 XP availability, root148 material selector, root187 Nodes editor or source-only catalog fields. This treatment changes a different received scalar."
+  ]
+}

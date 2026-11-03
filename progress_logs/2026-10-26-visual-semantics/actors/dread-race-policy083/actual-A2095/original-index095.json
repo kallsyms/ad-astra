@@ -1,0 +1,130 @@
+{
+  "original_directory": "/home/nickgregory/d1-visual-semantics-20261026/actors/dread-race-policy083/evidence/client/contact094-working-baselineA2094",
+  "files": [
+    {
+      "name": "contact.png",
+      "bytes": 633872,
+      "sha256": "f14d99beae752136f8e0ae9f801c6326fc30ea9b1b306bd487d98a1aa359a310",
+      "mtime_ns": 1793660204138276245
+    },
+    {
+      "name": "hold-4.png",
+      "bytes": 883218,
+      "sha256": "6561ecafee454f916bf90e37577161d212c37c5caa6056bfa4c6e6384fb89dfa",
+      "mtime_ns": 1793660212873256311
+    },
+    {
+      "name": "hold-8.png",
+      "bytes": 850429,
+      "sha256": "88f4fc6b52ba2f3c76829521b314662d1fbe06ce190ee5613be5df4424827969",
+      "mtime_ns": 1793660219866240328
+    },
+    {
+      "name": "video-25.png",
+      "bytes": 729773,
+      "sha256": "319589f2aeb68fb1bca2d5c8be2507330b716c54a5f1fe2c15aee426fa3d3db8",
+      "mtime_ns": 1793661107668103188
+    },
+    {
+      "name": "continuous.mkv",
+      "bytes": 7579188,
+      "sha256": "1ce6e42ab3ea1520502d57a76a2fe594be379f17f3f2e008b7113e45ee054920",
+      "mtime_ns": 1793660256442156381
+    },
+    {
+      "name": "timeline.jsonl",
+      "bytes": 82767,
+      "sha256": "13db2ddd2fc3e51344ec5fa1c1668837e806148db34ba6d9bddbbcf76e71a0e9",
+      "mtime_ns": 1793660256489156273
+    }
+  ],
+  "zero_frame": {
+    "source": "continuous.mkv",
+    "video_PTS_seconds": 25.0,
+    "extract_argv": [
+      "ffmpeg",
+      "-ss",
+      "25.0",
+      "-i",
+      "/home/nickgregory/d1-visual-semantics-20261026/actors/dread-race-policy083/evidence/client/contact094-working-baselineA2094/continuous.mkv",
+      "-frames:v",
+      "1",
+      "/home/nickgregory/d1-visual-semantics-20261026/actors/dread-race-policy083/evidence/client/contact094-working-baselineA2094/video-25.png"
+    ],
+    "limit": "Video presentation timestamp; extraction file mtime is not capture time. No exact absolute frame time asserted."
+  },
+  "ffprobe": {
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "h264",
+        "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+        "profile": "High",
+        "codec_type": "video",
+        "codec_tag_string": "[0][0][0][0]",
+        "codec_tag": "0x0000",
+        "width": 1280,
+        "height": 720,
+        "coded_width": 1280,
+        "coded_height": 720,
+        "closed_captions": 0,
+        "film_grain": 0,
+        "has_b_frames": 2,
+        "pix_fmt": "yuv420p",
+        "level": 31,
+        "color_range": "tv",
+        "chroma_location": "left",
+        "field_order": "progressive",
+        "refs": 1,
+        "is_avc": "true",
+        "nal_length_size": "4",
+        "r_frame_rate": "15/1",
+        "avg_frame_rate": "15/1",
+        "time_base": "1/1000",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "bits_per_raw_sample": "8",
+        "extradata_size": 44,
+        "disposition": {
+          "default": 0,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0
+        },
+        "tags": {
+          "ENCODER": "Lavc62.28.100 libx264",
+          "DURATION": "00:01:05.000000000"
+        }
+      }
+    ],
+    "format": {
+      "filename": "/home/nickgregory/d1-visual-semantics-20261026/actors/dread-race-policy083/evidence/client/contact094-working-baselineA2094/continuous.mkv",
+      "nb_streams": 1,
+      "nb_programs": 0,
+      "format_name": "matroska,webm",
+      "format_long_name": "Matroska / WebM",
+      "start_time": "0.000000",
+      "duration": "65.000000",
+      "size": "7579188",
+      "bit_rate": "932823",
+      "probe_score": 100,
+      "tags": {
+        "ENCODER": "Lavf62.12.100"
+      }
+    }
+  }
+}

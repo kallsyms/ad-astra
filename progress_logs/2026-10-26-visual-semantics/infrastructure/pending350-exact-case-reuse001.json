@@ -1,0 +1,414 @@
+{
+  "id": "pending350-exact-case-reuse001",
+  "status": "proposed bounded canonical case-link reconciliation; root acceptance required before owner edits",
+  "checkpoint": 350,
+  "existing_pending_case_rows": 295,
+  "existing_planning_families": 199,
+  "count_limit": "The six proposed links are not six new source declarations, runtime experiments or an altered audit denominator.",
+  "proposed_links": [
+    {
+      "canonical_case_id": "actors::go.bap.DeviceControllerChannel.Target",
+      "source_ids": [
+        "sym_f1a9b22bf1b37440388220c8"
+      ],
+      "owner_pointer": "actors/inventory.json#/fields/119",
+      "current_master_status": "not-run",
+      "current_master_snapshot": {
+        "case_id": "actors::go.bap.DeviceControllerChannel.Target",
+        "status": "not-run",
+        "ast_ids": [
+          "sym_f1a9b22bf1b37440388220c8"
+        ],
+        "inventory_location": "actors/inventory.json#/fields/119",
+        "claim": "Normalized channel target; family22 motion channel0 maps to family4 channel2; other channel physical meanings remain binding-specific.",
+        "symbol": "Target",
+        "type": "float32",
+        "value": null
+      },
+      "current_owner_record_sha256": "af465d875c8a66da78d73a9bf6637c7031f4c54709d54ce721dd5bba1376111a",
+      "current_owner_visual_status": "qualified_partial_causal",
+      "original_root_review": {
+        "line": 64,
+        "review_id": "root-actors-f22-saber-targets",
+        "ledger": "progress_logs/2026-10-26-visual-semantics/inventory/root-result-reviews.jsonl",
+        "raw_line_sha256": "329551397305fb383dd53096e6378a075be5b5d3ea80eaa362d8738e67003ca5",
+        "accepted_case_id": "actors::runtime.f22.saber_motion_targets",
+        "status": "verified-causal",
+        "acceptance_scope": "Accepted fresh channel 0 updates move the same SABER hatch to normalized targets 0, 0.5 and 1. The physical motion value, bound animation cursor and visible leaf position agree. The final update restores the original physical endpoint 0.",
+        "source_coverage_limit": "This result covers motion channel 0 on this authored hatch. It does not establish a global open/closed polarity, a speed parameter, other channel behavior, or fresh walking and passability evidence.",
+        "remaining_witnesses": [
+          "Other device channels and family-4 argument routes."
+        ],
+        "not_claimed": [
+          "No universal open/closed endpoint polarity, revision wrap/exhaustion behavior, exact latency or fresh passability test.",
+          "Immediate comparisons necessarily use different increasing revision numbers (1\u21922 versus 3\u21924); absolute revision values are not held.",
+          "Final physical endpoint restores at revision 8; the original revision 0 is not restored.",
+          "Root viewed representative original frames, not all 80 individually."
+        ],
+        "evidence": [
+          "actors/runtime-semantic-cases.json",
+          "actors/f22-saber-native-visual-manifest.json",
+          "actors/f22-saber-artifact-hashes.json",
+          "actors/f22-saber-stopped-manifest.json"
+        ]
+      },
+      "proposed_canonical_scope": "Reuse exactly the original acceptance_scope and strength above, retaining every original exclusion. This is the same named Go source and intended recipient role, not an additional alias or context.",
+      "new_source_coverage": [],
+      "new_visual_experiments": 0,
+      "exact_source_role_join": {
+        "runtime_pointer": "actors/runtime-semantic-cases.json#/cases/4",
+        "runtime_record_sha256": "2fad219f2b9da696734dcb6feb6984f83694c5f70e0699dd041b74f3d9647e86",
+        "explicit_semantic_ids": [
+          "go.bap.DeviceControllerChannel.Target"
+        ],
+        "observation": "The original accepted runtime row explicitly names this exact pending semantic ID and the identical source ID."
+      }
+    },
+    {
+      "canonical_case_id": "actors::go.bap.DeviceControllerChannel.Revision",
+      "source_ids": [
+        "sym_c6bf0c0c53385844ad228aae"
+      ],
+      "owner_pointer": "actors/inventory.json#/fields/120",
+      "current_master_status": "not-run",
+      "current_master_snapshot": {
+        "case_id": "actors::go.bap.DeviceControllerChannel.Revision",
+        "status": "not-run",
+        "ast_ids": [
+          "sym_c6bf0c0c53385844ad228aae"
+        ],
+        "inventory_location": "actors/inventory.json#/fields/120",
+        "claim": "Positive signed16 revision applies only when newer than device applied counter; echo is signed32.",
+        "symbol": "Revision",
+        "type": "int16",
+        "value": null
+      },
+      "current_owner_record_sha256": "22095afb5b3d8c6314e42ddac2c32a41079901a224266ecbcdeef412e32aa83d",
+      "current_owner_visual_status": "qualified_partial_causal",
+      "original_root_review": {
+        "line": 65,
+        "review_id": "root-actors-f22-saber-revision_ordering",
+        "ledger": "progress_logs/2026-10-26-visual-semantics/inventory/root-result-reviews.jsonl",
+        "raw_line_sha256": "9ab29c7181823d7eb2ac50553ed31416af3ab5da76c9e4c8a827b1c78f3d785d",
+        "accepted_case_id": "actors::runtime.f22.saber_motion_revision_ordering",
+        "status": "verified-causal",
+        "acceptance_scope": "A received target change with equal revision 1 does not move the hatch; changing only revision to 2 applies it. A later target with lower positive revision 6 is ignored against applied revision 7; changing only revision to 8 applies it.",
+        "source_coverage_limit": "The contrasts test strict ordering using positive revisions from 1 through 8 on one binding. Revision 0, wraparound, exhaustion and other channels remain untested. The actual record reset bit was true in all 10 publications; the retained-state reconstruction uses false and is supporting evidence only.",
+        "remaining_witnesses": [
+          "Other device channels and family-4 argument routes."
+        ],
+        "not_claimed": [
+          "No universal open/closed endpoint polarity, revision wrap/exhaustion behavior, exact latency or fresh passability test.",
+          "Immediate comparisons necessarily use different increasing revision numbers (1\u21922 versus 3\u21924); absolute revision values are not held.",
+          "Final physical endpoint restores at revision 8; the original revision 0 is not restored.",
+          "Root viewed representative original frames, not all 80 individually."
+        ],
+        "evidence": [
+          "actors/runtime-semantic-cases.json",
+          "actors/f22-saber-native-visual-manifest.json",
+          "actors/f22-saber-artifact-hashes.json",
+          "actors/f22-saber-stopped-manifest.json"
+        ]
+      },
+      "proposed_canonical_scope": "Reuse exactly the original acceptance_scope and strength above, retaining every original exclusion. This is the same named Go source and intended recipient role, not an additional alias or context.",
+      "new_source_coverage": [],
+      "new_visual_experiments": 0,
+      "exact_source_role_join": {
+        "runtime_pointer": "actors/runtime-semantic-cases.json#/cases/5",
+        "runtime_record_sha256": "a02b5cd21ff6ad5f0a1f1ff6443e7bd990b3ddb35a80269e610249b13cfa5acf",
+        "explicit_semantic_ids": [
+          "go.bap.DeviceControllerChannel.Revision"
+        ],
+        "observation": "The original accepted runtime row explicitly names this exact pending semantic ID and the identical source ID."
+      }
+    },
+    {
+      "canonical_case_id": "actors::go.bap.DeviceControllerChannel.Immediate",
+      "source_ids": [
+        "sym_bdd4d4c18d407ad6458da740"
+      ],
+      "owner_pointer": "actors/inventory.json#/fields/121",
+      "current_master_status": "not-run",
+      "current_master_snapshot": {
+        "case_id": "actors::go.bap.DeviceControllerChannel.Immediate",
+        "status": "not-run",
+        "ast_ids": [
+          "sym_bdd4d4c18d407ad6458da740"
+        ],
+        "inventory_location": "actors/inventory.json#/fields/121",
+        "claim": "True bypasses interpolation after a newer accepted revision.",
+        "symbol": "Immediate",
+        "type": "bool",
+        "value": null
+      },
+      "current_owner_record_sha256": "1909389d58db018b4feb347ac0246f0568397627ecac8f85657a705eb6e4eef4",
+      "current_owner_visual_status": "qualified_partial_causal",
+      "original_root_review": {
+        "line": 66,
+        "review_id": "root-actors-f22-saber-immediate",
+        "ledger": "progress_logs/2026-10-26-visual-semantics/inventory/root-result-reviews.jsonl",
+        "raw_line_sha256": "297d6084ebfa8bef34d9c7a729ccf61df19a34f895715fbc3157b8a62f79fbcb",
+        "accepted_case_id": "actors::runtime.f22.saber_motion_immediate",
+        "status": "verified-causal",
+        "acceptance_scope": "Matched closed-to-open updates use interpolation with Immediate false and reach the endpoint at the first sampled applied update with Immediate true. The same bound hatch, target, starting physical endpoint and other channels are held.",
+        "source_coverage_limit": "The companion monotonic revisions differ in absolute value (1 to 2 versus 3 to 4). The source, starting physical position, target, binding, player pose and other channels match. The sample intervals bound the timing; this result does not establish zero latency or other channel behavior.",
+        "remaining_witnesses": [
+          "Other device channels and family-4 argument routes."
+        ],
+        "not_claimed": [
+          "No universal open/closed endpoint polarity, revision wrap/exhaustion behavior, exact latency or fresh passability test.",
+          "Immediate comparisons necessarily use different increasing revision numbers (1\u21922 versus 3\u21924); absolute revision values are not held.",
+          "Final physical endpoint restores at revision 8; the original revision 0 is not restored.",
+          "Root viewed representative original frames, not all 80 individually."
+        ],
+        "evidence": [
+          "actors/runtime-semantic-cases.json",
+          "actors/f22-saber-native-visual-manifest.json",
+          "actors/f22-saber-artifact-hashes.json",
+          "actors/f22-saber-stopped-manifest.json"
+        ]
+      },
+      "proposed_canonical_scope": "Reuse exactly the original acceptance_scope and strength above, retaining every original exclusion. This is the same named Go source and intended recipient role, not an additional alias or context.",
+      "new_source_coverage": [],
+      "new_visual_experiments": 0,
+      "exact_source_role_join": {
+        "runtime_pointer": "actors/runtime-semantic-cases.json#/cases/6",
+        "runtime_record_sha256": "5cc6db7a7903ddbe4ebd14ba22468878e8e4d747c434f5f659f0b47113f560df",
+        "explicit_semantic_ids": [
+          "go.bap.DeviceControllerChannel.Immediate"
+        ],
+        "observation": "The original accepted runtime row explicitly names this exact pending semantic ID and the identical source ID."
+      }
+    },
+    {
+      "canonical_case_id": "actors::enum.deviceControllerMotionChannel.0",
+      "source_ids": [
+        "sym_17219850e0922b73e6954333"
+      ],
+      "owner_pointer": "actors/inventory.json#/enums/12",
+      "current_master_status": "not-run",
+      "current_master_snapshot": {
+        "case_id": "actors::enum.deviceControllerMotionChannel.0",
+        "status": "not-run",
+        "ast_ids": [
+          "sym_17219850e0922b73e6954333"
+        ],
+        "inventory_location": "actors/inventory.json#/enums/12",
+        "claim": "F22 motion channel 0; the authored endpoint polarity belongs to the placed physical device.",
+        "symbol": "enum.deviceControllerMotionChannel.0",
+        "type": null,
+        "value": 0
+      },
+      "current_owner_record_sha256": "54ad715308313dcf0004c6d6c7b28079161a6608850978c8313afd7951a71547",
+      "current_owner_visual_status": null,
+      "original_root_review": {
+        "line": 67,
+        "review_id": "root-actors-f22-saber-channel0",
+        "ledger": "progress_logs/2026-10-26-visual-semantics/inventory/root-result-reviews.jsonl",
+        "raw_line_sha256": "6fb6c5d3a9516b24a4352febdc76aff30b27e82658486587844f85085302e5aa",
+        "accepted_case_id": "actors::runtime.f22.saber_motion_channel0",
+        "status": "verified-causal",
+        "acceptance_scope": "Channel index 0 drives the bound physical motion channel and animation clip for this family-22 hatch. Channels 1 and 2 are held throughout.",
+        "source_coverage_limit": "The named selector value 0 is qualified for this F22 motion route and authored binding. No purpose for the other channels or global endpoint polarity is established.",
+        "remaining_witnesses": [
+          "Other device channels and family-4 argument routes."
+        ],
+        "not_claimed": [
+          "No universal open/closed endpoint polarity, revision wrap/exhaustion behavior, exact latency or fresh passability test.",
+          "Immediate comparisons necessarily use different increasing revision numbers (1\u21922 versus 3\u21924); absolute revision values are not held.",
+          "Final physical endpoint restores at revision 8; the original revision 0 is not restored.",
+          "Root viewed representative original frames, not all 80 individually."
+        ],
+        "evidence": [
+          "actors/runtime-semantic-cases.json",
+          "actors/f22-saber-native-visual-manifest.json",
+          "actors/f22-saber-artifact-hashes.json",
+          "actors/f22-saber-stopped-manifest.json"
+        ]
+      },
+      "proposed_canonical_scope": "Reuse exactly the original acceptance_scope and strength above, retaining every original exclusion. This is the same named Go source and intended recipient role, not an additional alias or context.",
+      "new_source_coverage": [],
+      "new_visual_experiments": 0,
+      "exact_source_role_join": {
+        "runtime_pointer": "actors/runtime-semantic-cases.json#/cases/7",
+        "runtime_record_sha256": "2bd43e5f57e7f1852fb76d94ce48ab12ea2f50feefd578c3ad2cad020d7c5463",
+        "explicit_semantic_ids": [
+          "enum.deviceControllerMotionChannel.0"
+        ],
+        "observation": "The original accepted runtime row explicitly names this exact pending semantic ID and the identical source ID."
+      }
+    },
+    {
+      "canonical_case_id": "actors::go.bap.ObjectArgumentFields.Channel2Target",
+      "source_ids": [
+        "sym_76edc63dfa412c995d5b4903"
+      ],
+      "owner_pointer": "actors/inventory.json#/fields/117",
+      "current_master_status": "not-run",
+      "current_master_snapshot": {
+        "case_id": "actors::go.bap.ObjectArgumentFields.Channel2Target",
+        "status": "not-run",
+        "ast_ids": [
+          "sym_76edc63dfa412c995d5b4903"
+        ],
+        "inventory_location": "actors/inventory.json#/fields/117",
+        "claim": "Normalized native channel target, authored physical meaning/polarity depends on device binding. Do not globally call it power/lock/open.",
+        "symbol": "Channel2Target",
+        "type": "float32",
+        "value": null
+      },
+      "current_owner_record_sha256": "e4246ff54f1aef50e8212ca3d7ffc5046384c76630bb9d229fc526dbf5657515",
+      "current_owner_visual_status": "qualified_partial_causal",
+      "original_root_review": {
+        "line": 137,
+        "review_id": "root-actors-f4-council-shield001",
+        "ledger": "progress_logs/2026-10-26-visual-semantics/inventory/root-result-reviews.jsonl",
+        "raw_line_sha256": "1fc97fa91fe712cb71806a792c351b43778eeba4c8ab78c36f5716cdfe0fcd7b",
+        "accepted_case_id": "actors::runtime.f4.council_channel2_target_appearance",
+        "status": "verified-causal",
+        "acceptance_scope": "Same Council side-shield device: channel2 target1\u21920\u21921 removes and restores shimmering doorway panes. Same-target revision1\u21922 control retains the panes. This is endpoint appearance evidence only.",
+        "source_coverage_limit": "Revision is a supporting fresh-publication control, not independent exhaustive revision semantics. No collision crossing, threshold interpolation, global polarity or other channel/Immediate effect accepted.",
+        "remaining_witnesses": [],
+        "not_claimed": [
+          "Collision remains unverified; no traversal was attempted during contrast.",
+          "Prepared checkpoint fixture and measured prior travel are not earned raid progress. No player assists were used.",
+          "Normal F15 co-publication and independent renderer artifacts remain disclosed covariates.",
+          "Runtime stopped, exact original DB and launcher restored per closure receipt."
+        ],
+        "evidence": [
+          "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/bundles/f4-council-shield001/manifest.json"
+        ]
+      },
+      "proposed_canonical_scope": "Reuse exactly the original acceptance_scope and strength above, retaining every original exclusion. This is the same named Go source and intended recipient role, not an additional alias or context.",
+      "new_source_coverage": [],
+      "new_visual_experiments": 0,
+      "exact_source_role_join": {
+        "observation": "Root137 explicitly covers the exact Channel2Target source ID; owner field117 already records qualified_partial_causal and the Council pane endpoint scope. The master semantic row has no root link.",
+        "source_manifest": "actors/f4-council-shield-manifest.json",
+        "owner_current_trial_limit": "Root137: the exact Council side shield removes/restores shimmering panes for channel 2 target 0/1, with a newer-revision/same-target control. Collision, global polarity, intermediate values and full F4 revision/Immediate behavior remain open. Earlier retained-cage attempts stay inconclusive."
+      }
+    },
+    {
+      "canonical_case_id": "actors::go.bap.ObjectTimerArgument.Timer",
+      "source_ids": [
+        "sym_cea0879dec09aac3a548d71d"
+      ],
+      "owner_pointer": "actors/inventory.json#/fields/89",
+      "current_master_status": "not-run",
+      "current_master_snapshot": {
+        "case_id": "actors::go.bap.ObjectTimerArgument.Timer",
+        "status": "not-run",
+        "ast_ids": [
+          "sym_cea0879dec09aac3a548d71d"
+        ],
+        "inventory_location": "actors/inventory.json#/fields/89",
+        "claim": "Timer/presentation accessor covered by presentation lane, including Unknown20 exclusion.",
+        "symbol": "Timer",
+        "type": "ActivityTimerState",
+        "value": null
+      },
+      "current_owner_record_sha256": "851ae258bf8a0dcf372dad85e31a4e5726a282a511254d8a062072720f77438b",
+      "current_owner_visual_status": "not_run_current_task",
+      "original_root_review": {
+        "line": 344,
+        "review_id": "root-object-timer-parent-retained015",
+        "ledger": "progress_logs/2026-10-26-visual-semantics/inventory/root-result-reviews.jsonl",
+        "raw_line_sha256": "e44678be1743b726bc4c63c3853ff38b55061866c1d058dbef6e62749fcf1508",
+        "accepted_case_id": "presentation::ObjectTimerArgument.Timer",
+        "status": "verified-observational",
+        "acceptance_scope": "Carries the object-specific embedded timing core to the registered timer receiver. The retained completed core is a fixed prerequisite in the observed expiry-linked world treatment. Exact F4 f8b8a075:4:3 dark_lens.o_lens_attack; parent carrier/prerequisite association only",
+        "source_coverage_limit": "Exact retained carrier/prerequisite scope only",
+        "remaining_witnesses": [],
+        "not_claimed": [
+          "Timer parent was held across the isolated Enabled comparison; this does not prove the parent or any core scalar independently caused pixels.",
+          "No nativeB fraction1, A2, reversal, ordinary6-second child decay, or semantic cleanup from015.",
+          "No generic Timer/missionTimerState.ActivityTimerState/F17, scalar units/domain, Unknown20, cancellation or retail Oversoul damage inheritance.",
+          "Content definition IDs are listed separately; no content-ID or enum promotion.",
+          "P23 fresh parent counterfactual remains unexecuted:004 withheldB then restored original;005 is pre-admission setup with zeroTimer requests, not a successful trial.",
+          "Pending; retained015 association may resolve the naming role only if root accepts this precise carrier scope. New P23 attempts/failures remain immutable and separate."
+        ],
+        "evidence": [
+          "presentation/P23-Timer-parent-retained015-role-proposal006.json",
+          "environment/object-timer-final-independent015/actual-wire-native015.json",
+          "environment/object-timer-enabled-independent-review015.json"
+        ]
+      },
+      "proposed_canonical_scope": "Reuse exactly the original acceptance_scope and strength above, retaining every original exclusion. This is the same named Go source and intended recipient role, not an additional alias or context.",
+      "new_source_coverage": [],
+      "new_visual_experiments": 0,
+      "exact_source_role_join": {
+        "observation": "The canonical actor owner explicitly delegates this accessor to presentation, whose accepted case names the same ObjectTimerArgument.Timer Go field and exact source ID. This is a cross-lane duplicate of the carrier/prerequisite role.",
+        "accepted_owner_pointer": "presentation/inventory.json#/fields/37",
+        "actor_claim": "Timer/presentation accessor covered by presentation lane, including Unknown20 exclusion.",
+        "no_core_scalar_or_other_timer_namespace_promotion": true
+      }
+    }
+  ],
+  "evidence_pins": [
+    {
+      "file": "progress_logs/2026-10-26-visual-semantics/actors/runtime-semantic-cases.json",
+      "bytes": 136241,
+      "sha256": "ae433a7b1634185e10370f5cf2839bf1248b5a1c2c1bd6bef53e2c33a58969e4"
+    },
+    {
+      "file": "progress_logs/2026-10-26-visual-semantics/actors/f22-saber-native-visual-manifest.json",
+      "bytes": 52927,
+      "sha256": "bc4b20937fa278cf88874db0cade37223ac34ba9ed01d8af37fac582c694c40e"
+    },
+    {
+      "file": "progress_logs/2026-10-26-visual-semantics/actors/f22-saber-artifact-hashes.json",
+      "bytes": 7647,
+      "sha256": "d45bd42b33406cbe703bb36f7b4a80e11899cc571063abec2104dd2d7c2d9832"
+    },
+    {
+      "file": "progress_logs/2026-10-26-visual-semantics/actors/f22-saber-stopped-manifest.json",
+      "bytes": 1277,
+      "sha256": "278ce6327daf74f476df0c3342fc2d7c30f87011bf6737a06ea2ef68689cf7e4"
+    },
+    {
+      "file": "progress_logs/2026-10-26-visual-semantics/actors/f4-council-shield-manifest.json",
+      "bytes": 5120,
+      "sha256": "ffea8f15eb135dfc56da0779a09a02d1d905fcc7ebbf757452020e3ae59d209c"
+    },
+    {
+      "file": "progress_logs/2026-10-26-visual-semantics/actors/f4-council-shield-artifact-hashes.json",
+      "bytes": 9050,
+      "sha256": "39fe2b5c622131d102a40d367b0ae1e9f08d8c0c0554222473121debbaa88612"
+    },
+    {
+      "file": "progress_logs/2026-10-26-visual-semantics/actors/f4-council-shield-closure.json",
+      "bytes": 826,
+      "sha256": "44971abfc9293b1dfbb5f1504a5cf20aa110992345ea45a948cc7b37494cdf08"
+    },
+    {
+      "file": "progress_logs/2026-10-26-visual-semantics/presentation/P23-Timer-parent-retained015-role-proposal006.json",
+      "bytes": 7976,
+      "sha256": "8676fd9adeccd4e4ba113efa0772ac774f88a3ceabc1ee6301f02e889c8de4a9"
+    },
+    {
+      "file": "progress_logs/2026-10-26-visual-semantics/environment/object-timer-final-independent015/actual-wire-native015.json",
+      "bytes": 27722,
+      "sha256": "7c8f1e810b162230893d30917b3bc6907b6d2d77262f2948a65a7e16f9202ebd"
+    },
+    {
+      "file": "progress_logs/2026-10-26-visual-semantics/environment/object-timer-enabled-independent-review015.json",
+      "bytes": 15369,
+      "sha256": "2a56fe6abb3fbb60de435f3362014ea1cea104b00bee004a0c496fbe400407ea"
+    }
+  ],
+  "exclusions": [
+    "Only the six listed canonical case IDs and exact original covered source IDs are proposed. No source_review_aliases or forwarding/parent fields are included.",
+    "F22 motion channel0 does not qualify family4, other channels, every revision domain, global polarity, zero latency or collision.",
+    "F4 Channel2Target reuses endpoint appearance only. Channel2Revision has its own root150 and is not added here; other target/Immediate fields remain separate.",
+    "Timer is an observed carrier/prerequisite. No independent parent causal effect, child scalar units or F17/missionTimer namespace follows.",
+    "Sequence Marker root140 start and root142 stop are distinct scopes, not an exact same-role metadata replacement.",
+    "Older F2 retention runtime case9 uses the b6 cohort, not root114 b7 singleton case12; no old unreviewed trial is promoted.",
+    "Physical loot root54 preserves its explicit joint-historical and changed-current-ownership limits; no independent kind/quantity leaf promotion is proposed."
+  ],
+  "production_changes": false,
+  "owner_inventory_changes": false,
+  "ledger_changes": false,
+  "new_source_coverage": [],
+  "new_visual_experiments": 0,
+  "proposed_owner_integration": "After root review only, actors owns five field/enum metadata links plus the cross-lane Timer duplicate; presentation must retain the original344 carrier scope unchanged. No current owner file was edited by this proposal."
+}

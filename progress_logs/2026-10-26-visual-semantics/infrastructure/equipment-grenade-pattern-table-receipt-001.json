@@ -1,0 +1,122 @@
+{
+  "status": "exact-table-and-two-rows-source-qualified-only",
+  "tag": "80a5e1dc",
+  "payload": {
+    "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-grenade-pattern-table-001/raw/80a5e1dc_ref-80803432_type-10_subtype-00.bin",
+    "bytes": 1096,
+    "sha256": "9ad2113b1fb3d442c91d40a61bebb7e5b658ab3060c57454dae52546ec8dd2a5",
+    "first64_hex": "00000448000000260000000880800184000000268080343c000000000000000059df5745ffff0000811c9dc5ffff0000811c9dc500000000ffffffff5b81b8b0"
+  },
+  "native_row_formula": {
+    "getter_G_raw_offset": 4,
+    "count": 38,
+    "relative_at_raw8": 8,
+    "row_stride": 28,
+    "rows_raw_offset": 32,
+    "rows_extent_end": 1096,
+    "payload_size": 1096,
+    "legal_signed_index_range": [
+      0,
+      37
+    ]
+  },
+  "rows": [
+    {
+      "index": 23,
+      "row_offset": 676,
+      "row_hex": "2dc073a3ffff0000811c9dc5ffff0000811c9dc500000000ffffffff",
+      "asset_first_word": "2dc073a3",
+      "words_u32_hex": [
+        "2dc073a3",
+        "ffff0000",
+        "811c9dc5",
+        "ffff0000",
+        "811c9dc5",
+        "00000000",
+        "ffffffff"
+      ],
+      "row_sha256": "42991b910ea94faf85d418081265b67c0ccdf420a15d7fab86dfdc5be56d89df"
+    },
+    {
+      "index": 32,
+      "row_offset": 928,
+      "row_hex": "d8228d44ffff0000811c9dc5ffff0000811c9dc500000000ffffffff",
+      "asset_first_word": "d8228d44",
+      "words_u32_hex": [
+        "d8228d44",
+        "ffff0000",
+        "811c9dc5",
+        "ffff0000",
+        "811c9dc5",
+        "00000000",
+        "ffffffff"
+      ],
+      "row_sha256": "512dcd603612dbdf911f5190f6d2328d8d4747be3da1c6c1284309cd806b3dea"
+    }
+  ],
+  "preflight": "preflight.json",
+  "package_headers_pre_post_equal": 10,
+  "block_integrity": {
+    "tags": 1,
+    "blocks": 1,
+    "issues": []
+  },
+  "tool": {
+    "tag_meta": "/home/nickgregory/d1-destination-core-20260926/tool/target/debug/examples/tag_meta",
+    "tag_meta_sha256": "7fc9d9a50d05b14e059c27b0416987647ceb8babd2ad8e740016134e0e52d6a5",
+    "block_verifier": "/tmp/d1-visual-semantics-20261026/source/tools/verify_package_tag_blocks.py",
+    "block_verifier_sha256": "f9ca6572646e9238450b426cd80ee83bf633604cfe5368cf94cd4030b9aef29d"
+  },
+  "command": [
+    "taskset",
+    "-c",
+    "0,1",
+    "/home/nickgregory/d1-destination-core-20260926/tool/target/debug/examples/tag_meta",
+    "/tmp/d1-visual-semantics-20261026/equipment-material-variant-packages-001",
+    "80a5e1dc",
+    "-v",
+    "d1_ttk",
+    "-p",
+    "ps3",
+    "--extract-dir",
+    "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-grenade-pattern-table-001/raw"
+  ],
+  "cwd": "/tmp/d1-visual-semantics-20261026/equipment-material-variant-packages-001",
+  "environment": {
+    "LD_LIBRARY_PATH": "/home/nickgregory/d1-destination-core-20260926/tool",
+    "RAYON_NUM_THREADS": "2"
+  },
+  "exit_code": 0,
+  "log_sha256": "2ef17e4398d31b6f21490647aa77c873cc191f9d0617a25fb5041d4c5518c003",
+  "limits": [
+    "Onlytable80a5e1dcandrows23/32; no assetchild traversal.",
+    "Firstwords are configuredasset hashes by supplied native source, not tag IDs. Otherwords kept raw/uninterpreted.",
+    "Installed distinct rows do not by themselves prove grenade names, actual received/current selection, firing or visible gameplay."
+  ],
+  "runtime_or_build_actions": 0,
+  "compressed_block": {
+    "table_package": "ps3_investment_globals_012f_4.pkg",
+    "block_index": 158,
+    "source_package": "ps3_investment_globals_012f_1.pkg",
+    "source_path": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202/USRDIR/a0000001/packages/ps3_investment_globals_012f_1.pkg",
+    "offset": 15374336,
+    "size": 80513,
+    "patch": 1,
+    "flags": 256,
+    "expected_sha1": "2f0f05b01c7d4c8e243fc1d8132b6788284f13bc",
+    "actual_sha1": "2f0f05b01c7d4c8e243fc1d8132b6788284f13bc"
+  },
+  "outer_binding": {
+    "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/re-appearance-followup-002/actual-root-extract-013/80a58000_ref-8106014c_type-80_subtype-00.bin",
+    "bytes": 460,
+    "sha256": "340be30a996eb64cab73cbc9ff4f44fd4e14b4a54597d0ecc53011d25743195d",
+    "raw_offset": 392,
+    "word": "80a5e1dc"
+  },
+  "owner_request": {
+    "path": "progress_logs/2026-10-26-visual-semantics/equipment/re-talent-gameplay-consumer001/pattern-table-request001.json",
+    "sha256": "a3c6c061ecfa84f865136a0f971ae56f2a0e90708b83f0d1092df55a0e5a8cd1"
+  },
+  "durable_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-grenade-pattern-table-001",
+  "native_source_status": "Owner-supplied pristine/boot-equal getter and row formula; table/header/block/payload and exact row bounds independently checked here."
+}

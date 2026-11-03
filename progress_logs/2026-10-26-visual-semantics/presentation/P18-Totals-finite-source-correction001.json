@@ -1,0 +1,56 @@
+{
+  "id": "P18-Totals-finite-source-correction001",
+  "field": "presentation::ActivityScoreboard.Totals",
+  "source_id": "sym_f9439ffaac0875fc5e352211",
+  "owner_index": 47,
+  "status": "source_followup_visible_consumer_unresolved",
+  "corrects_specific_statement": "infrastructure/results-totals-source-followup001.json::known_ui_model",
+  "correction": "003a4f10 resolves the F15 runtime wrapper into r31, then defines authority r30=r31+110 at003a4f9c. Thus003a5328 lwz+4320(r31) reads authority+4210 Teams count. It is not a local UI model offset and does not read Totals. The outgoing local UI model is r23, originally incomingr3.",
+  "bounded_findings": [
+    "Complete Results builder003a4f10..5490 iterates authority Players through003a461c and Teams through003a40e8, updates rewards through003a3b04 and time through00c17200. No Totals field access is qualified by this bounded function.",
+    "003a4778 consumes selected definition/config metadata and authored stat descriptors to fill header/config fields;003a4ba8 derives two award-stat choices using per-player stats and metadata Team, not authority Totals.",
+    "00c0ea40..eb24 calls playerstat getter00c0efc8;00c0eb24..ebec calls clock conversion00c17200;00c0ebec..ed1c updates a separate local keyed counter at runtime+458c.",
+    "00c0f2a0..f474 ranks a selected player stat against other player stats. No aggregate-vector use is established there.",
+    "Old direct constant-offset evidence and constructor at00c0efb8 remain valid within their finite scope; this correction changes only the mistaken local-UI base attribution."
+  ],
+  "native_field_layout": "Authority count+43d4, scalar storage+43d8; runtime-wrapper offsets44e4/44e8. The present optional typed codec remains held.",
+  "raw_source_windows": [
+    {
+      "path": "presentation/P18-Totals-native-windows001.json",
+      "sha256": "0d2dea6f43875d58b3613079aa744c26f78fdaa4784cffd9ce57e96074206312",
+      "addresses": [
+        "00c0ea40",
+        "003a4f10"
+      ]
+    },
+    {
+      "path": "presentation/P18-Totals-native-windows002.json",
+      "sha256": "9495b22d6ecf72e069b52848c0f2e1ac2d12739bf129e9ab27fbda79274f0447",
+      "addresses": [
+        "00c0f294"
+      ]
+    },
+    {
+      "path": "presentation/P18-Totals-native-windows003.json",
+      "sha256": "7cbf3a8c247c1dc4c7175c7b8c150820de357cd38d3235fd8b84ab7d87af6728",
+      "addresses": [
+        "003a5350"
+      ]
+    },
+    {
+      "path": "presentation/P18-Totals-native-windows004.json",
+      "sha256": "27a65f82fc69e0200f14774b686780129d41ef7d79381d6a52e3848e0c81062d",
+      "addresses": [
+        "003a4778",
+        "003a4ba8"
+      ]
+    }
+  ],
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "limits": [
+    "No global absence/non-use proof; indirect/generic consumers outside this slice remain possible.",
+    "No live trial, visual positive, Totals semantic rename or inventory status change.",
+    "Team and Entry.Team accepted scopes remain distinct."
+  ],
+  "next": "Require a typed aggregate-vector getter or generic binding into a named visible widget before a Totals treatment."
+}

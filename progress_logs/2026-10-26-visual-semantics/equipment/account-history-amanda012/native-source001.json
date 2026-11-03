@@ -1,0 +1,79 @@
+{
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "source_patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "runtime_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "mapping": {
+    "path": ".d1/encounter-research-20261007/tags/80a5f249_ref-8080189f_type-10_subtype-00.bin",
+    "sha256": "c94b217f8b694a821863a0bfb18df2889437d2621bc225627d92c6470eb32a95",
+    "count": 2352,
+    "source_slot": 705,
+    "record_hex": "80d41115048f0000",
+    "runtime_flag": 1167
+  },
+  "spans": [
+    {
+      "name": "source0_dispatch",
+      "start": 20721344,
+      "stop": 20721348,
+      "file_offset": 20655808,
+      "hex": "00c5b49c",
+      "sha256": "8747bdf0bde24f613cfa53dcaf3e8bb0d3a0a9317e12f0f155b7ec7dd9a862cc"
+    },
+    {
+      "name": "source0_account_entry",
+      "start": 12955900,
+      "stop": 12955920,
+      "file_offset": 12890364,
+      "hex": "4186001462e3000063e500004bfffd9548000884",
+      "sha256": "30242df69a90b053798264f485e9a6f75f8bdae2741973f60615045cbc8e5700"
+    },
+    {
+      "name": "account_history_merge",
+      "start": 12955292,
+      "stop": 12955436,
+      "file_offset": 12889756,
+      "hex": "7c0802a64813db75f821fd41f80102d0609f000060bd0000607e00004b570969808300008084013c808400007c8903a64e9e04212c0300004182005838e000008123000063c8000060e600002c090000408100408083000430c6000188a8383c7c832014310800017c84381430e70008788400207c064800a08400187c8407347c9d20147884002098a400004180ffc8",
+      "sha256": "4b2a14d8c4cf394c5f6569872df040a2ba6fc6ea8b00d54af9de3dce13a63f56"
+    },
+    {
+      "name": "context_setter",
+      "start": 12799644,
+      "hex": "9083000490a3000890c3000c90e3001491030010912300184e800020",
+      "sha256": "177260c75ac047d15b447438ad22194e638da3e91225d51ea6994b3a8ff16c8a",
+      "file_offset": 12734108
+    },
+    {
+      "name": "boolean_check",
+      "start": 12959340,
+      "hex": "7c0802a64813cbb5f821ff81f8010090609f00004bfd87fd7fe40734606500003860000028042000408000247c85201478840020888400047c8407743084fffe2c0400004082000838600001382100804813cbcc",
+      "sha256": "120ccf649134dd1e8c9f3715ced2530577e3921dd27d79377dba4fb9794c2392",
+      "file_offset": 12893804
+    }
+  ],
+  "root": 28009040,
+  "account_pointer_offset": 8,
+  "schema": "808018c7",
+  "field": 10,
+  "nested_schema": "80804b0c",
+  "decoded_history_offset": 14396,
+  "storage_capacity": 2560,
+  "target_raw_values": [
+    1,
+    3,
+    1
+  ],
+  "target_native_decoded": [
+    0,
+    2,
+    0
+  ],
+  "semantics": [
+    "source0 dispatch reaches account-history merge; service+13c maps source entries to runtime flag IDs; merge reads account+383c one byte per source entry.",
+    "Boolean predicate accepts native decoded2, corresponding to stored/wire raw3.",
+    "Active mapping2352 is distinct from fixed account history storage/wirecapacity2560."
+  ],
+  "limits": [
+    "Mapped pristine source and actual full wire/UI association; no new live cache reader is required for cold matched lifetimes.",
+    "Only source705/runtime1167 recipient is proposed; not all account history semantics or purchase authority."
+  ]
+}

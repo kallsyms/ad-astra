@@ -1,0 +1,17 @@
+{
+  "format_version": 1,
+  "status": "built_focused_guard_test_passed_not_live",
+  "binary_sha256": "dc04d672abd624a6e76fee895c979c1500e3cbbadccd7b00f155aca5b03587d0",
+  "source_files": {
+    "visual_semantics_probe_fixture.go": "b90072486f06a0414725a17fad48616b83af041348b341a3d005537b892f80cd",
+    "visual_semantics_actor_cold_fixture.go": "d296f6d638958d17a5bca81fa972fd2b512a62e5e660f79aee417c580e87f3be",
+    "visual_semantics_actor_cold_fixture_test.go": "cef85495afb80650596cccbf5c5cac93bee73da2173afef38aaf12384c772f0a"
+  },
+  "source_baseline_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "previous_binary_sha256": "9762678a8f4280cf013479ac32b83d7f16471cae73c51fbce909538f3ac044f8",
+  "guard": "Request-owned pointer guard requires target absent on preparation, then exact requested staged JSON including generation on later writer/drain validations. Exact parent and unchanged live context remain mandatory. Guard cannot be reused for a new request with already-staged authority.",
+  "test": "GOTOOLCHAIN=go1.26.3 GOMAXPROCS=2 go test -p 2 ./v2/internal/bap -run TestVisualProbeColdActorRequestOwnsExactStagedAuthority -count=1",
+  "build": "GOTOOLCHAIN=go1.26.3 GOMAXPROCS=2 go build -p 2 ./v2/cmd/d1-v2-server",
+  "new_trace": "server/traces-build5-run001",
+  "old_trace_freeze": "server/build4-trace-freeze.json"
+}

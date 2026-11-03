@@ -1,0 +1,149 @@
+{
+  "id": "actors::runtime.f12.object_token_console_prompt",
+  "source_id": "sym_88a9574c3c6b125f80588d1a",
+  "canonical_case": "actors::go.bap.PlayerSensorState.ObjectTokens",
+  "status": "awaiting independent root review",
+  "claim": "Removing the owned token from the held Lair Hash-filter context removes Deploy Ghost; exact list restoration restores it. Same-token controls leave it visible.",
+  "context": {
+    "session_id": "activity-e63b6689-0cb2-4118-8f2f-25454ce69086",
+    "catalog": "devils-lair",
+    "activity": "devils-lair-90efe270442226452ce7016a81148e0e",
+    "generation": 1,
+    "occurrence": 2,
+    "epoch": 0,
+    "current": {
+      "Ordinal": 152,
+      "Hash": 998176502,
+      "Index": 152,
+      "Kind": 0,
+      "Mode": 0
+    },
+    "character_key": "200000000ef35ec8"
+  },
+  "source_trace": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/server/traces-build10-player-tokens001/decrypted_bap.jsonl",
+  "trace_sha256": "a097b3b281659726efbfba3b2de25d04e72c88b20e4dc6d8e23d0bab421a91aa",
+  "binary_sha256": "56e50d055ed2a7a2f652f4f2dcb7035f4a481adc959329cd4e6d76d6b2b4fea6",
+  "actual_publications": [
+    {
+      "case_id": "TOKEN002-pre-control-publish",
+      "frame": 3058,
+      "sequence": 2180,
+      "bits": 276,
+      "tokens": [
+        474286653
+      ],
+      "all_record_keys": [
+        [
+          "4786c0e0",
+          12,
+          5
+        ],
+        [
+          "4786c0e0",
+          15,
+          0
+        ]
+      ]
+    },
+    {
+      "case_id": "TOKEN002-N-same-token-publish",
+      "frame": 3093,
+      "sequence": 2435,
+      "bits": 276,
+      "tokens": [
+        474286653
+      ],
+      "all_record_keys": [
+        [
+          "4786c0e0",
+          12,
+          5
+        ],
+        [
+          "4786c0e0",
+          15,
+          0
+        ]
+      ]
+    },
+    {
+      "case_id": "TOKEN002-B-remove-publish",
+      "frame": 3097,
+      "sequence": 2477,
+      "bits": 244,
+      "tokens": [],
+      "all_record_keys": [
+        [
+          "4786c0e0",
+          12,
+          5
+        ],
+        [
+          "4786c0e0",
+          15,
+          0
+        ]
+      ]
+    },
+    {
+      "case_id": "TOKEN002-C-restore-restore",
+      "frame": 3103,
+      "sequence": 2515,
+      "bits": 276,
+      "tokens": [
+        474286653
+      ],
+      "all_record_keys": [
+        [
+          "4786c0e0",
+          12,
+          5
+        ],
+        [
+          "4786c0e0",
+          15,
+          0
+        ]
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "phase": "Q-positive",
+      "tokens": [
+        474286653
+      ],
+      "image": "case/Q-positive/original.png",
+      "image_sha256": "0bfb00e4612a5132ac141f7867390e18cf6b87fe149578544b17448775663e3b"
+    },
+    {
+      "phase": "A-controlled",
+      "tokens": [
+        474286653
+      ],
+      "image": "case/A-controlled/original.png",
+      "image_sha256": "bc206e9bdcf0e909a7c790fce581d8a1bac6af3ec92569db72dac6d56e209c20"
+    },
+    {
+      "phase": "B-removed",
+      "tokens": [],
+      "image": "case/B-removed/original.png",
+      "image_sha256": "80c2290f9c590873ed23d6bf0cf2634b9a0f157bfd1cd2f72e74aaaabc2120c8"
+    },
+    {
+      "phase": "C-restored",
+      "tokens": [
+        474286653
+      ],
+      "image": "case/C-restored/original.png",
+      "image_sha256": "fc86c5ca387a4864f6bae778d4ef4ec7fc34d6c531e8bf2e7db338d4f4121a9a"
+    }
+  ],
+  "closure": "closure.json",
+  "limits": [
+    "One owned player token and one Lair console. No arbitrary identifier, team, ownership-permission, carry, scan or completion claim.",
+    "Ordinary full-authority Reset=true held on every publication; sensed state absent. All other native F12 fields and received cache words held.",
+    "First qualification lifetime idle-expired without a token publication; wrong-receiver reads and refusal are preserved outside this measured bundle.",
+    "Fixed old level40/335 loadout is diagnostic, not retail item-level or Attack evidence."
+  ]
+}

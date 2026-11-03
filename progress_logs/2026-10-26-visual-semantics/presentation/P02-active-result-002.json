@@ -1,0 +1,280 @@
+{
+  "case_id": "P02.active.running-sample.restoration.002",
+  "status": "verified-causal",
+  "semantic_ids": [
+    "ActivityTimerState.Running",
+    "ActivityTimerState.SampleTick"
+  ],
+  "evidence": [
+    "presentation/P02-active-result-002.json",
+    "presentation/P02-active-actual-native-deltas-002.json",
+    "presentation/P02-active-receipts-002.jsonl",
+    "presentation/P02-active-capture-recovery-002.json"
+  ],
+  "qualified_setup": "Runningtrue/Rate1/Min0/Max2400/Elapsed0/Remaining1200/Sample1007/ShowTimertrue; Completed/Required absent in this baseline. Fresh admission activity82e35b15,Current56,epoch0,occurrence1.",
+  "baseline_A0": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-active-A0-002.png",
+    "sha256": "b57db1df04da00b0618becaa469ffdbb9ed4402b0449fba8b3ee9dc94a79e461",
+    "file_completion_unix": 1793065299.4139884,
+    "visible": "1:46"
+  },
+  "cases": [
+    {
+      "field": "ActivityTimerState.Running",
+      "label": "RunningFalse",
+      "value": false,
+      "status": "verified-causal",
+      "observed_B": "2:00",
+      "observed_A_restore": "1:15",
+      "actual_s05": [
+        {
+          "case_id": "P02-active-RunningFalse-B-002",
+          "frame_order": 4301,
+          "frame_ts": 1793065320.8118682,
+          "context": 86,
+          "epoch": 0,
+          "sequence": 1360,
+          "native_differences_from_qualified_baseline": [
+            {
+              "path": "$[3].value[0].value",
+              "before": 1,
+              "after": 0
+            }
+          ]
+        },
+        {
+          "case_id": "P02-active-RunningFalse-A-002",
+          "frame_order": 4314,
+          "frame_ts": 1793065326.3114727,
+          "context": 88,
+          "epoch": 0,
+          "sequence": 1415,
+          "native_differences_from_qualified_baseline": []
+        }
+      ],
+      "screenshots": [
+        {
+          "stage": "B",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-active-RunningFalse-B-002.png",
+          "sha256": "fd0097dcffc559304388dd595b8bb2a0a3877db33be0d87c31626acceae87459",
+          "file_completion_unix": 1793065325.993819
+        },
+        {
+          "stage": "A",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-active-RunningFalse-A-002.png",
+          "sha256": "7f15062eceac60029a638726ffdf83de47ff39d70fa240dd95a94dcdc6305c1f",
+          "file_completion_unix": 1793065331.5857832
+        }
+      ]
+    },
+    {
+      "field": "ActivityTimerState.Rate",
+      "label": "Rate2",
+      "value": 2,
+      "status": "inconclusive",
+      "observed_B": "0:00",
+      "observed_A_restore": "0:53",
+      "actual_s05": [
+        {
+          "case_id": "P02-active-Rate2-B-002",
+          "frame_order": 4358,
+          "frame_ts": 1793065342.8121185,
+          "context": 94,
+          "epoch": 0,
+          "sequence": 1580,
+          "native_differences_from_qualified_baseline": [
+            {
+              "path": "$[3].value[6].value",
+              "before": 1065353216,
+              "after": 1073741824
+            }
+          ]
+        },
+        {
+          "case_id": "P02-active-Rate2-A-002",
+          "frame_order": 4373,
+          "frame_ts": 1793065348.3115013,
+          "context": 96,
+          "epoch": 0,
+          "sequence": 1635,
+          "native_differences_from_qualified_baseline": []
+        }
+      ],
+      "screenshots": [
+        {
+          "stage": "B",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-active-Rate2-B-002.png",
+          "sha256": "6c8d3a20baac6fd31ce5c05ba531c4161dc9bcb79c40d99c8070e65de5f09812",
+          "file_completion_unix": 1793065347.9896786
+        },
+        {
+          "stage": "A",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-active-Rate2-A-002.png",
+          "sha256": "cc05f8fb4364690055c57e6bdc9fe2bc66d234c6744b56fc7f2f2e3d633fdcee",
+          "file_completion_unix": 1793065353.5536432
+        }
+      ]
+    },
+    {
+      "field": "ActivityTimerState.SampleTick",
+      "label": "SampleFuture300",
+      "value": 1307,
+      "status": "verified-causal",
+      "observed_B": "1:17",
+      "observed_A_restore": "0:42",
+      "actual_s05": [
+        {
+          "case_id": "P02-active-SampleFuture300-B-002",
+          "frame_order": 4387,
+          "frame_ts": 1793065353.8139203,
+          "context": 98,
+          "epoch": 0,
+          "sequence": 1690,
+          "native_differences_from_qualified_baseline": [
+            {
+              "path": "$[3].value[5].value",
+              "before": 2147484655,
+              "after": 2147484955
+            }
+          ]
+        },
+        {
+          "case_id": "P02-active-SampleFuture300-A-002",
+          "frame_order": 4404,
+          "frame_ts": 1793065359.311316,
+          "context": 100,
+          "epoch": 0,
+          "sequence": 1745,
+          "native_differences_from_qualified_baseline": []
+        }
+      ],
+      "screenshots": [
+        {
+          "stage": "B",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-active-SampleFuture300-B-002.png",
+          "sha256": "f327857dbb463ae94dda8fcc9d35f261c390aaaf64720e16780bd84178089070",
+          "file_completion_unix": 1793065359.0416083
+        },
+        {
+          "stage": "A",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-active-SampleFuture300-A-002.png",
+          "sha256": "29042d3b0a09a20f556376e98146dd27316f4c60417fb6127151b7e362913cf2",
+          "file_completion_unix": 1793065364.5495732
+        }
+      ]
+    },
+    {
+      "field": "ActivityTimerState.MaxElapsedTicks",
+      "label": "MaxElapsedTicks4800",
+      "value": 4800,
+      "status": "inconclusive",
+      "observed_B": "0:36",
+      "observed_A_restore": "0:31",
+      "actual_s05": [
+        {
+          "case_id": "P02-active-MaxElapsedTicks4800-B-002",
+          "frame_order": 4419,
+          "frame_ts": 1793065364.812636,
+          "context": 102,
+          "epoch": 0,
+          "sequence": 1800,
+          "native_differences_from_qualified_baseline": [
+            {
+              "path": "$[3].value[2].value",
+              "before": 2147486048,
+              "after": 2147488448
+            }
+          ]
+        },
+        {
+          "case_id": "P02-active-MaxElapsedTicks4800-A-002",
+          "frame_order": 4434,
+          "frame_ts": 1793065370.3110125,
+          "context": 104,
+          "epoch": 0,
+          "sequence": 1855,
+          "native_differences_from_qualified_baseline": []
+        }
+      ],
+      "screenshots": [
+        {
+          "stage": "B",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-active-MaxElapsedTicks4800-B-002.png",
+          "sha256": "b56e11fe940c984b3dda48a8aff72536d850e855bd91dc079ec44213b46232bd",
+          "file_completion_unix": 1793065370.061538
+        },
+        {
+          "stage": "A",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-active-MaxElapsedTicks4800-A-002.png",
+          "sha256": "18b957ca3b5162237456d9d81e1bbf37e367cbcd28775b00b8257e157590d5e5",
+          "file_completion_unix": 1793065375.5895028
+        }
+      ]
+    },
+    {
+      "field": "ActivityTimerState.ElapsedTicks",
+      "label": "ElapsedTicks300",
+      "value": 300,
+      "status": "inconclusive",
+      "observed_B": "0:25",
+      "observed_A_restore": "0:20",
+      "actual_s05": [
+        {
+          "case_id": "P02-active-ElapsedTicks300-B-002",
+          "frame_order": 4448,
+          "frame_ts": 1793065375.8112652,
+          "context": 106,
+          "epoch": 0,
+          "sequence": 1910,
+          "native_differences_from_qualified_baseline": [
+            {
+              "path": "$[3].value[3].value",
+              "before": 2147483648,
+              "after": 2147483948
+            }
+          ]
+        },
+        {
+          "case_id": "P02-active-ElapsedTicks300-A-002",
+          "frame_order": 4462,
+          "frame_ts": 1793065381.311503,
+          "context": 108,
+          "epoch": 0,
+          "sequence": 1965,
+          "native_differences_from_qualified_baseline": []
+        }
+      ],
+      "screenshots": [
+        {
+          "stage": "B",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-active-ElapsedTicks300-B-002.png",
+          "sha256": "4a2bbe7f24c497ec857d413d38458d77bea6a3cef42d0b110130bfb9e41fffa7",
+          "file_completion_unix": 1793065381.1574671
+        },
+        {
+          "stage": "A",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-active-ElapsedTicks300-A-002.png",
+          "sha256": "31188939a4c0e3b1969c18b214cef4ce6aa5152d702cc9b8e6244803c0f5f902",
+          "file_completion_unix": 1793065386.661432
+        }
+      ]
+    }
+  ],
+  "conclusions": [
+    "Running false stops native extrapolation and renders stored Remaining1200 as2:00 despite old Sample1007; restoringtrue returns to aged running counter1:15. Visibility remainson; not an invincibility/mission pause assertion.",
+    "SampleTick1007\u21921307 moves reference forward300scene ticks. B1:17 then A0:42 with~5.51s between snapshots is consistent with30s reference shift at100ms/tick. It is a sample reference, not a remaining-duration/deadline scalar.",
+    "Rate2 earlier-clamp observation remains inconclusive for exact rate-speed semantics; a later precise series lost A restore to idle and is not promoted.",
+    "Maximum/elapsed changes leave ordinary countdown trajectory and remain qualified negative controls, not full field semantics."
+  ],
+  "integrity": "Current activeframes recovered under unique fullcase IDs after original naming error. Earlier frozenMax/Elapsed/Sample frames and Rate0active frames lost; see recoverymanifest. No recovered frame silently substitutes for a lost earlier proof.",
+  "limits": [
+    "Direct F32.Timer scope only; F17/objecttimer consumers separate.",
+    "Displayed seconds read from fullframes; PNG filecompletion is after presented image and can lag it by~1s.",
+    "ActualS05 native80802a1b has one changed member perB and exactbaselineA record; F15 sparseclock copublication is ordinary.",
+    "Later native15min inactivity ended lifetime; later Rate revision003 A restore refused. All listed002pairs completed earlier."
+  ],
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "private_server_sha256": "99d9f49d779f0de08a33ce9f6cff777da6724fec8e49b297ca17a35d250fb15f",
+  "custom_rpcs3_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json"
+}

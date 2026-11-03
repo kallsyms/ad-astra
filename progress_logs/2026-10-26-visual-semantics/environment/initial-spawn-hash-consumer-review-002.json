@@ -1,0 +1,75 @@
+{
+  "date": "2026-10-27",
+  "status": "bounded source-only stop; no effective-hash to per-player fallback bridge",
+  "plan": "next-consumer-plan-20261027-007.json",
+  "canonical_case_ids": [
+    "ENV.FIELD.GlobalActivityState.SpawnHash",
+    "ENV.FIELD.GlobalActivityState.InsertionPoint",
+    "ENV.FIELD.ActivityLifetimeState.SpawnOverrideSlice"
+  ],
+  "source_ids": [
+    "sym_a16087601c82c78495326255",
+    "sym_9feff15915097de4ccfe8c79",
+    "sym_3f61b0d3b373e06869d07ac6"
+  ],
+  "artifact_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/initial-spawn-hash-consumer-002",
+  "sealed_manifest": {
+    "file": "sealed-manifest.json",
+    "sha256": "68b06cab26fdeccaf59a0b896cad266897b617a80741803086af7bf5ebe73a0b",
+    "files": 4,
+    "bytes": 10914
+  },
+  "provenance": {
+    "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "compared_instruction_ranges": 7,
+    "mismatches": 0,
+    "ghidra": "No query or lease used."
+  },
+  "reviewed_existing_evidence": [
+    "spawn-slice-native-review.md",
+    "spawn-slice-native-receipt.json",
+    "initial-selector-source-receipt-001.json",
+    "initial-selector-consumer-001/fallback-adapter-registration-lead.json"
+  ],
+  "bounded_search": {
+    "range": ["00330000", "00360000"],
+    "selection": "Direct u32 load/address operands for known controller member+0x134, restricted to the world-controller implementation window. No hash-value search.",
+    "matches": 6,
+    "excluded_stack_address_matches": ["0034bfc4", "0034bfdc", "0034bff8", "0034c008"],
+    "direct_member_reads": ["003531e8", "00353c00"],
+    "limit": "This is not an exhaustive reader search across the executable. Indirect access, combined pair loads and consumers outside this range remain unexamined."
+  },
+  "findings": [
+    {
+      "context": "00352968 routine; r22 receives this at00352980.",
+      "read": "003531e8: lwz r9,0x134(r22), beside index+0x130 and controller mode fields.",
+      "use": "003531f8 stores the key on the stack; r7 points at it for direct call0002bb60 at003531fc.",
+      "callee": "0002bb60 is exactly blr in both pristine and trial boot ELF.",
+      "conclusion": "This selected path forwards the value to a native no-op. No spawn selection or fallback write follows from this call."
+    },
+    {
+      "context": "00353a94 routine; r31 receives this at00353aa8.",
+      "read": "00353c00: lwz r7,0x134(r31), beside index+0x130 and controller mode+0x89.",
+      "use": "00353c10 stores the key for r6;00353c14 calls the original00352138 setter with the same controller, current mode, index and key.",
+      "conclusion": "Re-applies the retained pair; no new interpretation or bridge to per-player+0x580 is established."
+    },
+    {
+      "existing_setter": "003a8740 resolves player data through0071d75c and writes its caller-supplied value at+0x580.",
+      "existing_script_adapter": "002fbe70 forwards its explicit argument to003a8740. Its OPD01853f00 appears in the previously reviewed169-entry table013e7cf0 at index45.",
+      "conclusion": "Registration is still an unselected script edge. No authored caller or effective+0x134 input was recovered. The prior registration lead was reused without another table survey."
+    }
+  ],
+  "decision": {
+    "stop_condition": "Both newly inspected immediate uses end in a no-op or opaque pair reapplication; the known script method remains unselected.",
+    "cold_trial": "Not ready. The conditional Council/Hall oracle requires an exact consumer bridge, which this pass does not establish.",
+    "name_or_behavior_change": "None. No global absence, unused-field, spawn-group equivalence or counter meaning is inferred.",
+    "canonical_status_change": "None. Source evidence does not promote visual coverage."
+  },
+  "preserved": [
+    "Plan007's explicit blockers and conditional fixture limits remain unchanged.",
+    "Cinematic source003 exact placed receiver/film identity associations remain separate and unchanged.",
+    "Owned row3 runtime stays stopped; no build, guest operation or new cold admission occurred."
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "personality-consumer-metadata416",
+  "authorization": "Root accepted415 source context and directed exact pending metadata plus stale next-action audit; no dynamic grades changed.",
+  "changes": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/inventory.json",
+      "changed_pointers": [
+        "#/rows/31/current_consumer_scope415",
+        "#/rows/31/next_action"
+      ],
+      "before_sha256": "82ea8714cf8b8e65c1b75f91561482f185ac3922390bbf1568f1263df167f94d",
+      "after_sha256": "e1218cd1ee95e13d63e01bcb1bea2f19ff738d5fc3efbb80143190d92cccdb6f",
+      "hold": "Removing the two added properties reproduces full original document; all grades/IDs/history/siblings held."
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/unresolved-native-consumers.json",
+      "changed_case_entries": [
+        "identity.appearance.FeatureIndex",
+        "identity.appearance.Personality"
+      ],
+      "before_sha256": "0bf22cf7e10c556c5f4393cf96b5c1d906ec2fa69252d9f0e9fe3af23eecee2d",
+      "after_sha256": "3a3febb513a1d781e4cbf253f5f0a27b011a0c191df310e6ac64810686dc2f6f",
+      "hold": "Restoring two full prior_metadata_before416 entries reproduces entire original document; no source IDs/status/case census changes."
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/remaining-sensitive-contrast-summary.json",
+      "changed_family_entries": [
+        "FeatureIndex",
+        "Personality"
+      ],
+      "before_sha256": "5e4e5a4026faf0422265b68c547752b364b08db46e3f5680cc56531c2d765d1f",
+      "after_sha256": "cfb104999c0dbd39feddebe13e7e2599f0f58d2489012886974489ad32efa04f",
+      "hold": "Original historical status/count/date fields and all other family entries held; full original entries embedded. No fresh inventory totals."
+    }
+  ],
+  "view_manifest_provenance_correction": {
+    "affected_preserved_reports": [
+      "personality-preview-related-resource414.json",
+      "personality-default-manager-resources415.json"
+    ],
+    "old_ambiguous_locator": "equipment/power-origin001/authored001/registered-view001.json",
+    "actual_kind": "NAS-relative report, not tracked B path",
+    "actual_locator": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/power-origin001/authored001/registered-view001.json",
+    "actual_file_bytes": 160952,
+    "actual_file_sha256": "0754a1a0b0939530defcbc7d5b9d3280ed12bed162e546c4a4e9be9762e73154",
+    "embedded_input_manifest_sha256": "71b93e17069eeaa6288da7ceb4abc12a295fe5dea887dd33d8de1a875d3203c0",
+    "correction": "71b was the embedded input manifest hash, not the registered-view report file hash. Prior reports preserved; neither ambiguous field should be treated as a tracked artifact/file hash.",
+    "validation": "Exact NAS file stat/reread SHA passed. All855 reported(namespace,filename,packageID,headerID) registrations equal normalized current ps3-51273 content manifest; no extraction rerun. Local ignored reread .d1/personality414/registered-view-report415.json.",
+    "runtime_view": "a3950x:/tmp/d1-power-origin001/registered-view001"
+  },
+  "proof415_sha256": "0d10afe22f53c9f7624442fc87d7fdea949da0b5d70d7a4d18006a773b47ca9f",
+  "root284_scope_sha256": "7e75295bb0060c6703536ea3b01b1c70f913271ab455a467cf6c47259388b27f",
+  "scope_hold": "Personality and FeatureColor N statuses/IDs remain; no shared-source classification, ledger, case denominator or alias changes. FeatureIndex root284 acceptance is reused only for truthful next-action metadata."
+}

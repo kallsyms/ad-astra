@@ -10,7 +10,7 @@ import (
 func publicDyes(dyes []db.ItemDye) []any {
 	out := []any{}
 	for _, dye := range dyes {
-		channel, a := investment.DyeChannelHash(dye.Channel)
+		channel, a := investment.DyeChannelHash(dye.PaletteLookupIndex)
 		color, b := investment.CustomizationHash(dye.Color, false)
 		if a && b {
 			out = append(out, map[string]any{"channelHash": channel, "dyeHash": color})
@@ -25,6 +25,8 @@ func storedItemView(ctx context.Context, store *db.Store, item db.Item, def inve
 	view["canEquip"] = eligibilityErr == nil && eligibility.Reason == 0
 	view["cannotEquipReason"] = eligibility.Reason
 	if eligibilityErr != nil {
+		// This API compatibility flag reports unavailable local eligibility;
+		// the failed read supplies no native resource-loading evidence.
 		view["cannotEquipReason"] = db.EquipNotLoaded
 	}
 

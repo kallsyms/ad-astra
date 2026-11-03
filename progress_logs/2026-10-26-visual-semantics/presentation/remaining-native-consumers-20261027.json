@@ -1,0 +1,761 @@
+{
+  "date": "2026-10-27",
+  "owner": "presentation",
+  "purpose": "Mechanism triage after reviewed aliases and scoped native evidence; not a new fixed denominator or automatic case promotion.",
+  "accepted_updates": {
+    "root_ledger": 183,
+    "causal": [
+      "P03-STATS-012-slot0-reentry013-002",
+      "P03-STATS-012-slot22-reentry013-002",
+      "P03-STATS-012-slot18-reentry013-002",
+      "P03-STATS-012-slot4-reentry013-004"
+    ],
+    "inconclusive": [
+      "P03-STATS-012-slot20-reentry013-002",
+      "P03-STATS-012-slot10-reentry013-003",
+      "P03-STATS-012-slot11-reentry013-003"
+    ],
+    "observational_results7": "P03-results-observational-case.json; root ledger112",
+    "objective_group_mask": {
+      "case_id": "presentation::PlayerObjectiveState.PlayerMask",
+      "review": 143,
+      "evidence": "P07-mask018-root-review.json"
+    },
+    "restriction_skull": {
+      "case_id": "presentation::HardWipeState.RespawnRestricted",
+      "runtime_case": "actors::runtime.f34.living_restriction_skull_hud",
+      "review": 144,
+      "evidence": "P03-restriction-skull-root-review.json"
+    },
+    "sequence_controls": {
+      "reviews": [
+        140,
+        141,
+        142
+      ],
+      "evidence": "../environment/p08-result-cases.json",
+      "scope": "Joint freshMarker/autoStartTick output; identical-marker/tick retention observational; immediate stop/child continuation inconclusive. Arguments/Source/F11 held unpromoted."
+    },
+    "music_arguments": {
+      "reviews": [
+        145,
+        146
+      ],
+      "case_id": "presentation::MusicSensorState.Arguments",
+      "evidence": "../environment/p08-f11-root-accepted-cases-002.json",
+      "scope": "Row2 mask4/zero causal start-release-restart; separate identical4 continuity observational. Other masks/Source/StartTick/authored45000ms unpromoted."
+    },
+    "progress_source": {
+      "case_id": "presentation::PlayerObjectiveState.ProgressSource",
+      "runtime_case": "P09-F32-progress-source-001",
+      "review": 149,
+      "evidence": "P09-source025-result.json",
+      "scope": "Forward concreteType4\u2192presentnull linked-count1\u21920; nativeexplicitrestore only, no fullUIABA/fractional binding claim."
+    },
+    "hud_vitals_cache_current": {
+      "review": 151,
+      "cases": [
+        "presentation::rpcs3_vitals.snapshot.health",
+        "presentation::rpcs3_vitals.snapshot.shield"
+      ],
+      "source_ids": [
+        "pyc_3894bb2146a5dda9c2d75630",
+        "sym_2553b2b37c231315ae3afb79",
+        "pyc_8199ce851a47664c1ccb653c",
+        "sym_f51a40368b3e4bb5960dcf6d"
+      ],
+      "evidence": "p12-result.json",
+      "scope": "Natural staged current health/shield observation only; maxima held unpromoted."
+    },
+    "rewards_envelope": {
+      "case_id": "presentation::ActivityScoreboardPlayer.Rewards",
+      "review": 160,
+      "evidence": "P04-rewards003-result.json",
+      "limit": "Actual empty view retains faint cube placeholders/dim footer; no fully blank/loading/hot-update/earned completion/grant/quantity/kind/multiplayer claim. ClearRewards remains source-only vector publication policy."
+    },
+    "primary_weapon_kills": {
+      "case_id": "presentation::ActivityScoreboardPlayer.Statistics[10]",
+      "review": 168,
+      "evidence": "P05-primary002-result.json",
+      "scope": "Qualified actual Mission Summary6\u21923\u21926 with authored row/seed/nonzero selection weights fixed; no11/20 or earned-combat promotion."
+    },
+    "summary_clock": {
+      "case_ids": [
+        "presentation::ActivityScoreboard.ClockReference",
+        "presentation::ActivityClockReference.Ticks"
+      ],
+      "review": 169,
+      "evidence": "P11-scoreboard-time-source-review001.json",
+      "scope": "Latest F15 clock/visibleTIME observational consistency only; final property binding, causality and other clock contexts remain open."
+    },
+    "tutorial_qualification": {
+      "review": 173,
+      "runtime_case": "P13-NUX-QUAL-001",
+      "canonical_case_id": "presentation::NewUserExperienceState.Entries",
+      "evidence": "P13-qualification-result001.json",
+      "scope": "Inconclusive prerequisite only; Entries stays not-run. No post-editor C06/report flush."
+    },
+    "waypoint_target": {
+      "case_id": "presentation::ObjectiveWaypoint.Target",
+      "review": 174,
+      "runtime_case": "P01-TARGET-001",
+      "evidence": "P01-target001-result.json",
+      "scope": "ConcreteF44/native-null/capturedA diamond presence only, heldKind9/map/vector/source/view; no component/coordinate meanings."
+    },
+    "root_ledger178": "MapBubble remains inconclusive: P01-map004-result.json; exact source field only.",
+    "waypoint_map": {
+      "status": "verified-causal",
+      "evidence": "P01-map-mode3-006-result.json",
+      "review": "waypoint-map-mode3-root-independent-review006.json",
+      "root_review": 180,
+      "scope": "ExactMoon mode3/currentmap1/nullSource firstMap2\u21921\u21922 center white shield visibility; original1cleanup. Root178mode0 inconclusive retained."
+    },
+    "rewards_outer_quantity": {
+      "case_id": "presentation::missionRewardItem.Quantity",
+      "source_ids": [
+        "sym_3876702d5c71fc64b9a2ebe1"
+      ],
+      "runtime_case": "equipment.native.results.outer_quantity",
+      "executor_lane": "equipment",
+      "review": 183,
+      "evidence": "../equipment/eq-results-quantity-001-result.json",
+      "review_evidence": "../equipment/results-quantity-root-independent-review001.json",
+      "scope": "Root 183: in one owned Weapon Parts Results tile, outer Quantity 2 to 3 to 2 changes the readable tile count, with complete embedded State, Kind and owned inventory stack 3 held. Symmetric page refresh and ordinary clock ticks remain covariates. No grant, delivery, inventory StackCount, other item/value/category, Kind/State or final CUI getter claim."
+    },
+    "selected_activity_index216": {
+      "root_review": 216,
+      "review_id": "root-presentation-selected-activity-index-reuse001",
+      "canonical_case_ids": [
+        "presentation::ActivitySelection.ActivityIndex"
+      ],
+      "source_ids": [
+        "sym_b0cb7011fb55ea8ce70926c5"
+      ],
+      "status": "verified-observational",
+      "same_experiment": "P01-POSITION-X-017R3",
+      "review_receipt": "P05-selected-activity-index-root-independent-review001.json",
+      "review_sha256": "ddee0fc16ed02e376da683733ba712b86a3f5e7313dccbabc17f9f230571ecb4",
+      "derived_source_join": "../infrastructure/operand-selected-source-joins002.json",
+      "scope": "Actual Moon Director selection is followed by selected-field6 ActivityIndex93, matching the explicit current Moon activity definition and serialized native field. Ordinary selection association, not proof the field drives the preceding menu card.",
+      "limits": [
+        "Launch card precedes selected-field6 publication; no causal card/renderer control, isolated index experiment, exhaustive index range or all-destination mapping.",
+        "Installed node shortID, global activity selection and S01ContentID are not equated merely because an example value matches.",
+        "No MissionLevel, ServiceToken, Activated or other tuple/alias promotion; no new runtime/experiment."
+      ],
+      "new_runtime_cases": 0,
+      "new_runtime_or_experiment": false
+    },
+    "activated217": {
+      "root_review": 217,
+      "review_id": "root-presentation-activated-successor-reuse001",
+      "canonical_case_ids": [
+        "presentation::ActivitySelection.Activated"
+      ],
+      "source_ids": [
+        "sym_d80618c5468ed2ce5688167d"
+      ],
+      "status": "verified-observational",
+      "same_experiment": "native-city-f-20261002",
+      "result": "P05-activated-result001.json",
+      "review_receipt": "P05-activated-root-independent-review001.json",
+      "review_sha256": "4b8833f6863fb1c98645006df194a3fcd2920202b8527073a20f39733326b03c",
+      "scope": "Qualified legacy Activated name: false-to-true attempts authored-successor selection, subject to local activity identity and authored eligibility. Historical City lifecycle visibly proceeds to Tower after this edge. Not a general gameplay-active or client-ready flag.",
+      "limits": [
+        "No isolated causal intervention, universal successor schedule, general active/ready meaning, falling-edge deactivation or exhaustive authored successors.",
+        "Historical cinematic incident decoding is worker evidence; root independently checked selected output and images, not incident records.",
+        "No equivalence between City successor descriptor short0, selected Tower1, or HeroReturn203; installed-table arithmetic does not qualify the runtime provider revision.",
+        "No new gameplay experiment, earned mission completion, reward, other tuple member or alias acceptance."
+      ],
+      "new_runtime_cases": 0,
+      "new_runtime_or_experiment": false
+    },
+    "mission_level219": {
+      "root_review": 219,
+      "review_id": "root-presentation-mission-level-reuse001",
+      "canonical_case_ids": [
+        "presentation::ActivitySelection.MissionLevel"
+      ],
+      "source_ids": [
+        "sym_52ad9ef5a547e4d515fa7d4d"
+      ],
+      "status": "verified-observational",
+      "same_experiment": "P01-POSITION-X-017R3",
+      "result": "P05-mission-level-result001.json",
+      "review_receipt": "P05-mission-level-root-independent-review001.json",
+      "review_sha256": "33887f5f74b5ddb8fce99efafd5f4f2d78d210168f46a1d3e9d8e29024b3baeb",
+      "scope": "Ordinary Moon selection visibly advertises Level8 and is followed by selected-field6 MissionLevel8, matching the explicit authored Moon producer. Association of selected content level only.",
+      "limits": [
+        "The card precedes the wire publication; no claim this field renders the card.",
+        "No isolated level intervention, damage/scaling effects, playerlevel formula, universal mission mapping or adjacent-field/forwarding-alias acceptance."
+      ],
+      "new_runtime_cases": 0,
+      "new_runtime_or_experiment": false
+    },
+    "sequence_source437": {
+      "review": 437,
+      "case_id": "presentation::SequenceSensorState.Source",
+      "evidence": "P39-audio-occurrence-addendum1403.json",
+      "scope": "Ordinary nonnull Source104 supplies its exact initialized two-vector transform to the newly queued positional sound record during DarkWithin first-wave activation; expected media885424416 is identified in the same original recording. Bounded Source-input/positional-endpoint and recorded-occurrence association only."
+    }
+  },
+  "grounded_executable_contrast": [
+    {
+      "mechanism_id": "P01.recipient-group-mask",
+      "case_ids": [
+        "presentation::PlayerObjectiveState.PlayerMask"
+      ],
+      "semantic_ids": [
+        "PlayerObjectiveState.PlayerMask"
+      ],
+      "source_ids": [
+        "sym_7fab2177d95c58e2da6b4cac"
+      ],
+      "claim": "Known category1/5 membership-GROUP eligibility for objective timer display.",
+      "contrast_or_next_check": "Scoped source field covered by review143. No new mask runtime requested; retain absent settled visualrestore/all-bits/category limits.",
+      "prerequisite": "Known Moon Archer Warsat category1, actual fresh C03/S0b/native-player HardwareID join and real CurrentWorld publication hook; narrow diff review before build.",
+      "limits": "Restoration/category0 bypasses this gate; no primary socket fabrication; no countdown/count repeat or group=F12/player-slot assumption.",
+      "current_status": "root_accepted_scoped_causal_review143",
+      "current_result": "P07-mask018-result.json",
+      "root_review": "P07-mask018-root-review.json"
+    },
+    {
+      "mechanism_id": "P01.progress-source",
+      "case_ids": [
+        "presentation::PlayerObjectiveState.ProgressSource"
+      ],
+      "semantic_ids": [
+        "PlayerObjectiveState.ProgressSource"
+      ],
+      "source_ids": [
+        "sym_64b2f516432a64140a75a47e"
+      ],
+      "claim": "Type4 source supplies native capture fraction and effective participant count separately from fallback Completed/Required.",
+      "contrast_or_next_check": "No repeat of current linked-count source-null contrast. Explicit native restore confirmed; immediate visualrestore not observed.",
+      "prerequisite": "Accepted original025 fixed-floor/nativepositive window, source-null ordinaryCurrentWorld projector.",
+      "limits": "Fractional property, other source families and generic fallback relation remain unverified; no earned capture/event completion or ObjectiveCount claim.",
+      "current_status": "root_accepted_scoped_forward_causal_review149",
+      "current_plan": "P09-source025-result.json"
+    },
+    {
+      "mechanism_id": "P03.restriction-hud",
+      "case_ids": [
+        "presentation::HardWipeState.RespawnRestricted"
+      ],
+      "semantic_ids": [
+        "HardWipeState.RespawnRestricted"
+      ],
+      "source_ids": [
+        "sym_6ddc68a1bc23f746b760d69f"
+      ],
+      "claim": "Restriction gates a matching map/lifetime before native death/revive presentation.",
+      "contrast_or_next_check": "Living indicator covered. Any death/revive/timer meaning still requires its own concrete eligible context; no duplicate living-skull runtime.",
+      "prerequisite": "Already qualified restricted encounter; source-policy normalization must not override requested value.",
+      "limits": "Restoration normalizes restriction false; underlying death/health remains actors-owned; living no-effect is not a death-UI pass.",
+      "current_status": "root_accepted_living_skull_only_review144",
+      "current_result": "P03-restriction-skull-root-review.json"
+    },
+    {
+      "mechanism_id": "P12.hud-vitals-cache",
+      "case_ids": [
+        "presentation::rpcs3_vitals.snapshot.health",
+        "presentation::rpcs3_vitals.snapshot.shield"
+      ],
+      "semantic_ids": [
+        "rpcs3_vitals.snapshot.health",
+        "rpcs3_vitals.snapshot.maximum_health",
+        "rpcs3_vitals.snapshot.shield",
+        "rpcs3_vitals.snapshot.maximum_shield"
+      ],
+      "source_ids": [
+        "pyc_3894bb2146a5dda9c2d75630",
+        "sym_2553b2b37c231315ae3afb79",
+        "pyc_8199ce851a47664c1ccb653c",
+        "sym_f51a40368b3e4bb5960dcf6d"
+      ],
+      "claim": "Tool comments claim displayed cache values; authoritative health is separate.",
+      "contrast_or_next_check": "No repeat of root151 current-cache observation or accepted maxima. Exact maximum_shield root401 and maximum_health root435 now have separate bounded O evidence; keep each scope/diagnostic/recovery limit.",
+      "prerequisite": "Qualified full owner\u2192native player datum\u2192local cache index0 join, unassisted natural episode and original frames.",
+      "limits": "Only current values observed; no independent maxima/cache-write effects or final renderer getter.",
+      "current_status": "root_accepted_current_observation_review151_maxima_separate",
+      "current_plan": "../environment/p12-consumer-review.json",
+      "prior_contrast_or_next_check_before435": "No repeat of current natural damage/regeneration episode. Existing max-field effects remain separate unqualified consumers.",
+      "current_action_root_reviews": [
+        151,
+        401,
+        435
+      ]
+    },
+    {
+      "mechanism_id": "P04.reward-envelope",
+      "case_ids": [
+        "presentation::ActivityScoreboardPlayer.Rewards",
+        "presentation::ActivityScoreboardPlayer.ClearRewards"
+      ],
+      "semantic_ids": [
+        "ActivityScoreboardPlayer.Rewards",
+        "ActivityScoreboardPlayer.ClearRewards"
+      ],
+      "source_ids": [
+        "sym_0ea6f98b0fef838bebc733ee",
+        "sym_d96a2df7c2b708580815f739"
+      ],
+      "claim": "Reward-vector retain/clear and native Results tile envelope, distinct from granting an item.",
+      "contrast_or_next_check": "No duplicate envelope run. Preserve scoped root160 vector 2/0/2 art witness and distinct root183 outer Quantity 2/3/2 count witness. ClearRewards remains source policy; Kind/State/other contexts stay separate.",
+      "prerequisite": "Current nonempty page, selected membership and exact owned item snapshots; historic tile image is only sensitivity reference.",
+      "limits": "ClearRewards remains source-only optional/vector policy, not a separate native Boolean. Inventory/reward ledger held unchanged; no current pass inferred from historical data.",
+      "current_status": "root_accepted_scoped_causal160",
+      "current_plan": "P04-rewards-envelope-plan001.json",
+      "current_result": "P04-rewards003-result.json"
+    },
+    {
+      "mechanism_id": "P08.sequence-control",
+      "case_ids": [
+        "presentation::SequenceSensorState.StartTick",
+        "presentation::SequenceSensorState.Marker",
+        "presentation::SequenceSensorState.Arguments",
+        "presentation::SequenceSensorState.Source"
+      ],
+      "semantic_ids": [
+        "SequenceSensorState.StartTick",
+        "SequenceSensorState.Marker",
+        "SequenceSensorState.Arguments",
+        "SequenceSensorState.Source"
+      ],
+      "source_ids": [
+        "sym_0a50d131f4c28d5958a30621",
+        "sym_465102ab343e18ce21e708ae",
+        "sym_562cd7485e6c1c92514385b4",
+        "sym_5dc2c0fb5a67e060246529bf"
+      ],
+      "claim": "Known native marker change/255 stop and owning-clock start sampling.",
+      "contrast_or_next_check": "No duplicate joint start. Normal joint Marker255/StartTick\u22121 child retirement and visible15 release are accepted root415; exact allowed-choice Arguments mask2 audible association is accepted root394. Source225 nonnull104/queued-position/recorded885 association is accepted scopedO root437; quiet-return or Source104/null/spatial interventions are optional causal followups, not required repetition. Isolated tick, immediate caption/audio erase and other choices remain unpromoted.",
+      "prerequisite": "English subtitle/effect readout qualified first; real audio output required for audible claims.",
+      "limits": "Individual content IDs stay separate. Delivery or a silent/empty frame is not playback proof.",
+      "current_status": "joint_start_and_retention_scoped_reviews140_142",
+      "current_result": "../environment/p08-result-cases.json",
+      "prior_contrast_or_next_check_before435": "No duplicate joint start. Independent StartTick/marker changes, Source and Arguments remain distinct; immediate stop/child continuation remains inconclusive.",
+      "current_action_root_reviews": [
+        140,
+        141,
+        142,
+        394,
+        415,
+        437
+      ],
+      "prior_contrast_or_next_check_before437": "No duplicate joint start. Normal joint Marker255/StartTick\u22121 child retirement and visible15 release are accepted root415; exact allowed-choice Arguments mask2 audible association is accepted root394. Source225 remains a genuine gate/quiet-audio gap under plan1315; isolated tick, immediate caption/audio erase and other choices remain unpromoted.",
+      "current_source225_observation_after437": {
+        "root_review": 437,
+        "review_id": "root-source225-queued-origin-audio1403",
+        "case_id": "presentation::SequenceSensorState.Source",
+        "status": "verified-observational",
+        "evidence": "P39-audio-occurrence-addendum1403.json",
+        "scope": "Ordinary nonnull Source104 supplies its exact initialized two-vector transform to the newly queued positional sound record during DarkWithin first-wave activation; expected media885424416 is identified in the same original recording. Bounded Source-input/positional-endpoint and recorded-occurrence association only."
+      }
+    },
+    {
+      "mechanism_id": "P08.music-control",
+      "case_ids": [
+        "presentation::MusicSensorState.Arguments"
+      ],
+      "semantic_ids": [
+        "MusicSensorState.Arguments"
+      ],
+      "source_ids": [
+        "sym_268d77ae7a2c3ccc4152b72f"
+      ],
+      "claim": "Known F11 allowed-choice mask and release consumer; same-descriptor handle retention.",
+      "contrast_or_next_check": "No duplicate music run. Mask4/zero on one authored row covered; other masks/Source/StartTick/cardinality/45000ms remain independent gaps.",
+      "prerequisite": "Owned audio sink/capture preflight; current Cubeb errors make audio unavailable.",
+      "limits": "This is a grounded control contract with a device prerequisite, not a current audible pass; no per-track matrix.",
+      "current_status": "root_accepted_scoped_causal145_observational146",
+      "current_result": "../environment/p08-f11-root-accepted-cases-002.json"
+    },
+    {
+      "mechanism_id": "P04.statistic-reader-10",
+      "case_ids": [
+        "presentation::ActivityScoreboardPlayer.Statistics[10]",
+        "P03-STATS-012-slot10-reentry013-003"
+      ],
+      "semantic_ids": [
+        "ActivityScoreboardPlayer.Statistics[10]"
+      ],
+      "source_ids": [
+        "sym_581c5d267d4927128c20c418"
+      ],
+      "claim": "Primary Weapon Kills count",
+      "contrast_or_next_check": "Accepted scoped6\u21923\u21926; no repeat required.",
+      "prerequisite": "Actual Primary label and qualified23-row definition/seed/local-player/nonzero-weight invariants.",
+      "limits": "No stat11 ratio/stat20 Revives, earned combat, global layout or hot-update claim; original full-scoreboard cleanup later expired.",
+      "current_status": "root_accepted_causal_review168",
+      "current_result": "P05-primary002-result.json"
+    },
+    {
+      "mechanism_id": "P04.summary-clock-observation",
+      "case_ids": [
+        "presentation::ActivityScoreboard.ClockReference",
+        "presentation::ActivityClockReference.Ticks"
+      ],
+      "source_ids": [
+        "sym_5682a84e2ad170ee904c2490",
+        "sym_f0ab674d964f5c969dbc98c0"
+      ],
+      "claim": "F15 elapsed reference reaches Summary model; currentTIME matches latest clock-only observations in100ms world.",
+      "current_status": "root_accepted_observational_review169",
+      "current_result": "P11-scoreboard-time-source-review001.json",
+      "contrast_or_next_check": "No repeat of the accepted observations. A causal Tick/WorldID/period intervention still needs its own consumer/owner qualification.",
+      "limits": "Final authored binding/registered getter owner not joined; no other environment clock-use promotion."
+    }
+  ],
+  "needs_native_consumer_re_or_reader_qualification": [
+    {
+      "mechanism_id": "P01.objective-count-property",
+      "case_ids": [
+        "presentation::PlayerObjectiveState.ObjectiveCount"
+      ],
+      "semantic_ids": [
+        "PlayerObjectiveState.ObjectiveCount"
+      ],
+      "source_ids": [
+        "sym_087d009e7fe49471c96da1e0"
+      ],
+      "claim": "Registered widget+184 integer property, independently latched; engine property name/actual visible binding unresolved.",
+      "contrast_or_next_check": "Root250 already qualifies the exact authored Category1 award-tier association (value1/BRONZE TIER). Do not repeat a generic count trial; retain other values/categories/source-context limits.",
+      "prerequisite": "Exact class constructor/registry/property owner qualified; authored label/layout binding remains absent. Do not repeat Moon dynamic-count context.",
+      "limits": "Do not repeat the falsified stable+2c4\u2192Guardians Linked inference or use row/phase tricks as proof of this property. Bounded candidate-package pass recovered extraction but no authored label; actual loaded revision not joined.",
+      "source_boundary_review": "P10-objective-count-source-review001.json; P10-objective-count-source-review002.json",
+      "prior_contrast_or_next_check_before435": "Find one authored UI binding to token93d7d8134e000359 before another live count change.",
+      "current_action_root_reviews": [
+        250
+      ]
+    },
+    {
+      "mechanism_id": "P01.waypoint-position-eligibility",
+      "case_ids": [
+        "presentation::ObjectiveWaypoint.Position",
+        "presentation::ObjectiveWaypoint.Source"
+      ],
+      "semantic_ids": [
+        "ObjectiveWaypoint.Position",
+        "ObjectiveWaypoint.Source"
+      ],
+      "source_ids": [
+        "sym_f0d9dcf0ed04c2f6762af959",
+        "sym_0a957c9a5b9ff6d00d740c2f"
+      ],
+      "claim": "Remaining Position/effectiveSource consumers are separate from root174 compoundTarget and root180 mode3MapBubble witnesses.",
+      "contrast_or_next_check": "Root209 already qualifies scoped fallback Position.X movement. Do not repeat that control; consult current master/source IDs for distinct coordinates and effectiveSource/target precedence before another native experiment.",
+      "prerequisite": "Current accepted F4/F44 targets overridePosition. Position008 exact initialized alias gate refused before any mutation: Current56 registry1200a031/group1 has span26/start0, excluding authored61:46. Missing is not empty. EffectiveSource remains copied from parent.",
+      "limits": "Retain coordinate gap; no blind kind enumeration or extra per-asset trial. Root Unknown04 effective-source alias is the same downstream source question.",
+      "qualified_prerequisite": "P01-target001-result.json; root174",
+      "qualification_evidence": "P01-position008-result.json; P01-position-f61-source-plan007.json",
+      "prior_contrast_or_next_check_before435": "Only an independently source-qualified initialized empty alias in another already-justified context can enable fallback Position. No bounds relaxation/dangling target/wholeRestorationreplay; childSource publication does not independently change effectiveSource.",
+      "current_action_root_reviews": [
+        209
+      ]
+    },
+    {
+      "mechanism_id": "P02.object-timer-consumer",
+      "case_ids": [
+        "presentation::ObjectTimerArgument.Timer"
+      ],
+      "semantic_ids": [
+        "ObjectTimerArgument.Timer"
+      ],
+      "source_ids": [
+        "sym_cea0879dec09aac3a548d71d"
+      ],
+      "claim": "Object timer core/interface does not inherit F32 display semantics.",
+      "contrast_or_next_check": "Root344 accepts the retained parent timer carrier/prerequisite association in exact F4 f8b8a075:4:3. No extra parent-wrapper pixel trial; child core/getter/source limitations stay separate.",
+      "prerequisite": "Existing native00c82fb8/source object interface, actor-owned object fixture.",
+      "limits": "Unknown20 has no named display meaning; do not invent one or repeat generic timer-core cases.",
+      "prior_contrast_or_next_check_before435": "Identify the actual visible consumer of the timer argument versus its separate+20 accessor.",
+      "current_action_root_reviews": [
+        344
+      ]
+    },
+    {
+      "mechanism_id": "P03.wipe-timer-consumer",
+      "case_ids": [
+        "presentation::HardWipeState.Timer"
+      ],
+      "semantic_ids": [
+        "HardWipeState.Timer"
+      ],
+      "source_ids": [
+        "sym_3c5bd3feb694f804fc54e04c"
+      ],
+      "claim": "Family34 timer has its own wipe/death presentation eligibility.",
+      "contrast_or_next_check": "Root191 already qualifies the exact wipe-countdown recipient. No duplicate timer runtime; other death/revive/UI contexts retain their own obligations.",
+      "prerequisite": "00c07c54/60\u219200392820\u2192HUD+c10 field exposure exists; renderer/countdown eligibility is not recovered. Root144 living skull timer was inactive; no directCurrent152/countdown fixture handed over.",
+      "limits": "No alive Running-only probe or full mission replay without a positive actual timer widget; F32 and restricted-respawn skull acceptance are separate.",
+      "prior_contrast_or_next_check_before435": "Identify a real timer-bearing wipe UI before contrasting stored timer values.",
+      "current_action_root_reviews": [
+        191
+      ]
+    },
+    {
+      "mechanism_id": "P06.remote-name-clan",
+      "case_ids": [
+        "presentation::ParticipationMember.DisplayName",
+        "presentation::AccountCharacterLinks.ClanName",
+        "presentation::AccountCharacterLinks.ClanTag"
+      ],
+      "semantic_ids": [
+        "ParticipationMember.DisplayName",
+        "AccountCharacterLinks.ClanName",
+        "AccountCharacterLinks.ClanTag"
+      ],
+      "source_ids": [
+        "sym_161856bac480371817069003",
+        "sym_b21d9701b5371b6b564a717d",
+        "sym_b51e7d18bd375d7b5ebc9366"
+      ],
+      "claim": "Distinct actual remote fireteam/profile consumers, with self RPCN naming a separate source.",
+      "contrast_or_next_check": "Exact remote Fireteam Members name root367, ClanName root227 and ClanTag root348 are accepted in their independent recipients. No duplicate subscription/name/clan trial or cross-context/header/other roster-field inheritance.",
+      "prerequisite": "Existing paired Tower baseline and exact Name004 negative; source007a6644 loop and p0/p2 links.",
+      "limits": "Self FIRETEAM/GAME/header stayed original despite delivered Member.DisplayName. Do not promote Account.DisplayName, PeerName, JoiningPlayer.Name or other encoders by alias alone.",
+      "prior_contrast_or_next_check_before435": "Qualify native remote member/profile subscription/reader before further name/clan string publication.",
+      "current_action_root_reviews": [
+        227,
+        348,
+        367
+      ]
+    },
+    {
+      "mechanism_id": "P06.join-policy-reader",
+      "case_ids": [
+        "presentation::JoinPolicy.PublicSlots",
+        "presentation::JoinPolicy.FriendSlots",
+        "presentation::JoinPolicy.Privacy",
+        "presentation::JoinPolicy.BlockingFlags",
+        "presentation::PublicJoinState.Policy"
+      ],
+      "semantic_ids": [
+        "JoinPolicy.PublicSlots",
+        "JoinPolicy.FriendSlots",
+        "JoinPolicy.Privacy",
+        "JoinPolicy.BlockingFlags",
+        "PublicJoinState.Policy"
+      ],
+      "source_ids": [
+        "sym_27a7e6f6b709999c3d3905df",
+        "sym_84b11e57e4580d018955b257",
+        "sym_8e45cc98f7ea2c169be7c575",
+        "sym_96bb8baade6f632f48da12bf",
+        "sym_aeb82c427533878f5bda1bc4"
+      ],
+      "claim": "Native0074bc84 denial predicates are known; an eligible join target/UI reader remains unqualified.",
+      "contrast_or_next_check": "PublicSlots root270, current SessionMemberSlots (legacy FriendSlots JSON) root263, Privacy root252 and BlockingFlags root262 have their exact menu controls. PublicJoinState.Policy is a typed carrier; do not invent an extra container pixel trial. Retain independent peer/context/other-value limits.",
+      "prerequisite": "A real peer/fireteam join surface, not merely two shared-Tower bodies.",
+      "limits": "Unknown raw network Reason codes are not named UI enum values; friendship/party state must not be invented.",
+      "prior_contrast_or_next_check_before435": "Establish actual remote join/inspect target and refusal reader, then one policy field with unchanged party/context.",
+      "current_action_root_reviews": [
+        252,
+        262,
+        263,
+        270
+      ]
+    },
+    {
+      "mechanism_id": "P06.team-affinity-reader",
+      "case_ids": [
+        "presentation::PlayerSensorState.Team"
+      ],
+      "semantic_ids": [
+        "PlayerSensorState.Team"
+      ],
+      "source_ids": [
+        "sym_d74058205844689aad102bdb"
+      ],
+      "claim": "Native actor affiliation update is grounded; Tower nameplate/affinity mapping remains unresolved.",
+      "contrast_or_next_check": "Root368 qualifies local Team16/17/16 Salvage Bonus perspective against fixed Entry.Team16. No repeat; no general faction/affinity or sibling-field inheritance.",
+      "prerequisite": "Reuse delivered Team0/1/0 and fixed-camera Tower negative, native setter path.",
+      "limits": "No further Tower repeat; no friendly/enemy, hostility or membership inference from blue unchanged nameplate.",
+      "prior_contrast_or_next_check_before435": "Identify a relevant non-Tower display/affinity consumer before a new Team contrast.",
+      "current_action_root_reviews": [
+        368
+      ]
+    },
+    {
+      "mechanism_id": "P05.director-search-reader",
+      "case_ids": [
+        "presentation::DirectorSearchPolicy.SearchTimeoutSeconds"
+      ],
+      "semantic_ids": [
+        "DirectorSearchPolicy.SearchTimeoutSeconds"
+      ],
+      "source_ids": [
+        "sym_2db4ec1a3d1369d64cab062b"
+      ],
+      "claim": "Named search timeout unit feeds launch/search policy, but current native branch/readout is unqualified.",
+      "contrast_or_next_check": "Qualify actual search/launch context and timeout surface, then private one-field time-series.",
+      "prerequisite": "Known source launchable activity and actual search lifecycle; Director content IDs/category pairs kept valid.",
+      "limits": "Solo ordinary launch/title observations do not prove matchmaking timeouts; generic duration aliases stay source-only."
+    },
+    {
+      "mechanism_id": "P11.tutorial-reader",
+      "case_ids": [
+        "presentation::NewUserExperienceState.Entries",
+        "presentation::NewUserExperienceEntry.DefinitionHash"
+      ],
+      "semantic_ids": [
+        "NewUserExperienceState.Entries",
+        "NewUserExperienceEntry.DefinitionHash"
+      ],
+      "source_ids": [
+        "sym_256eb4fbb0205aa95061dcdf",
+        "sym_be9900c691bbf3998920c460"
+      ],
+      "claim": "Native F39 tutorial mechanism needs exact prompt/acknowledgement binding.",
+      "contrast_or_next_check": "Entries start/display root267 and DefinitionHash prompt selection root269 are accepted. No replay of old NUX setup attempts; preserve command/flush/unknown preference-bit and other tutorial-context limits.",
+      "prerequisite": "Own exact Your Subclass banner and contextual Triangle Details editor are qualified. Need actual prompt/entry consumer and joined acknowledgement; no field request has run.",
+      "limits": "All21 C06 batches precede menu. F39 Entries/DefinitionHash remain not-run; banner/editor observation is not acknowledgement or a negative field result.",
+      "qualification_evidence": "P13-qualification-result001.json; tutorial-root-independent-review001.json (root173)",
+      "source_boundary_review": "P13-settings-source-review001.json",
+      "prior_contrast_or_next_check_before435": "Follow sole changed native account-preference word bit0x10 to its actual reader. Do not name it from temporal adjacency or repeat runtime without a joined consumer.",
+      "current_action_root_reviews": [
+        267,
+        269
+      ]
+    },
+    {
+      "mechanism_id": "P04.statistic-reader-20",
+      "case_ids": [
+        "presentation::ActivityScoreboardPlayer.Statistics[20]",
+        "P03-STATS-012-slot20-reentry013-002"
+      ],
+      "semantic_ids": [
+        "ActivityScoreboardPlayer.Statistics[20]"
+      ],
+      "source_ids": [
+        "sym_581c5d267d4927128c20c418"
+      ],
+      "claim": "slot20 solo-death correlation unresolved",
+      "contrast_or_next_check": "Find exact row/label consumer in a different eligible definition or basic widget. Current slot20 group255 cannot be forced into featured groups1/2.",
+      "prerequisite": "Existing accepted013 inconclusive result and source mapping.",
+      "limits": "Main Deaths insensitive to20; historical Revives does not identify index20. No rename/global no-effect/earned-producer claim."
+    },
+    {
+      "mechanism_id": "P04.statistic-reader-11",
+      "case_ids": [
+        "presentation::ActivityScoreboardPlayer.Statistics[11]",
+        "P03-STATS-012-slot11-reentry013-003"
+      ],
+      "semantic_ids": [
+        "ActivityScoreboardPlayer.Statistics[11]"
+      ],
+      "source_ids": [
+        "sym_581c5d267d4927128c20c418"
+      ],
+      "claim": "primary count/ratio source alias, no corresponding qualified widget",
+      "contrast_or_next_check": "Find a distinct ratio widget/definition. Current23-row definition assigns slot11 group255, outside featured groups1/2.",
+      "prerequisite": "Existing accepted013 inconclusive result and source mapping.",
+      "limits": "Current Primary count witness does not qualify a ratio; group255 is not global nonvisual evidence."
+    },
+    {
+      "mechanism_id": "P12.hud-vitals-maxima",
+      "case_ids": [
+        "presentation::rpcs3_vitals.snapshot.maximum_health",
+        "presentation::rpcs3_vitals.snapshot.maximum_shield"
+      ],
+      "source_ids": [
+        "pyc_587116d81b00dc319b312831",
+        "sym_39f9833eceed33da13d7e666",
+        "pyc_a60c83a5b71c2c11983be4ac",
+        "sym_8f1159166574ab2743ebad11"
+      ],
+      "claim": "Two maximum cache values held85/65 during P12; their independent visible effects remain unqualified.",
+      "contrast_or_next_check": "Both exact maxima are accepted bounded observations: shield65/130 root401; diagnostically scaled health8500/17000 root435. No further health/shield maximum run. Preserve original held-value history, explicit source/cache/owned-player bindings, measured recovery and non-authority/no-ratio/no-isolated-word limits.",
+      "prerequisite": "A distinct source-qualified native maximum-changing context/visible consumer would be needed.",
+      "limits": "P12 current health/shield observation does not promote either maximum field or final renderer binding.",
+      "prior_contrast_or_next_check_before435": "Preserve source producer evidence and held-value observation; no scalar-hack escalation requested.",
+      "current_action_root_reviews": [
+        401,
+        435
+      ]
+    }
+  ],
+  "no_visible_claim_or_unsupported": [
+    {
+      "mechanism_id": "P07.template-association-closed",
+      "case_ids": [
+        "presentation::AnnouncementStatus.Template"
+      ],
+      "source_ids": [
+        "sym_f56742c2d45c4adfaa2f2412"
+      ],
+      "status": "source-qualified content-template association; not an unresolved native mechanism",
+      "claim": "Fixed bdd0284e visibly produced orange flame/fist/wrench art; neutral rename/comment and exact source revision mapping were reviewed.",
+      "limits": "Title/Body causal cases are accepted; no one-field template contrast claimed. Individual template IDs remain separately inventoried optional content."
+    },
+    {
+      "mechanism_id": "unnamed-raw-enum-codes",
+      "case_ids": [],
+      "source_ids": [],
+      "status": "unknown_no_named_visual_claim",
+      "claim": "Unnamed Phase/Kind numeric codes,104raw network Reason values and unsupported stat indices retain unknown status.",
+      "limits": "No exhaustive representable-code matrix and no visual completion claim."
+    },
+    {
+      "mechanism_id": "containers-identities-and-source-policies",
+      "case_ids": [
+        "P-POLICY-startup-presentation",
+        "P-POLICY-presentation-source-ownership",
+        "P-POLICY-combat-awardXP"
+      ],
+      "source_ids": [],
+      "status": "source-only policy/typed-consumer associations; not extra native widgets",
+      "claim": "Timer/Waypoints/command containers, generated IDs, transport/lifetime identity and per-mission aliases link reviewed typed children; policies remain separately not-run.",
+      "limits": "No generic field proof promotes a source policy. Preserve the5 explicit duration policy cases in duration-policy-cases.json without creating per-asset widget trials."
+    },
+    {
+      "mechanism_id": "content-selectors",
+      "case_ids": [],
+      "source_ids": [],
+      "status": "individual_content_ids_separately_inventoried",
+      "claim": "Activity/template/cue/locale asset selectors and mission-specific phase strings stay source-associated or explicitly unknown.",
+      "limits": "No sampling concealed as content-ID completion; script phase vocabulary is not numeric F32.Phase."
+    }
+  ],
+  "do_not_repeat": [
+    "All seven qualified F32 timer-core controls",
+    "ShowTimer",
+    "Completed/Required",
+    "Scoped Kind0/9 and Phase0/3",
+    "Announcement Title/Body",
+    "Accepted stats0130/4/18/22",
+    "Scoped ProgressSource Type4/present-null linked-count forward effect (root149)",
+    "Natural current health/shield cache and bar observation (root151)",
+    "Root174 compound Target-null presence control in authored openingKind9; new waypoint fields require their own consumer sensitivity.",
+    "Root180mode3MoonMap2/1/2 center marker causal; no rerun. Root178mode0insensitive case retained separately. Mode3reader005 list/tuple correction tested006 without weakening identity.",
+    "Root183 outer Results Quantity 2/3/2 tile count on one owned Weapon Parts material; no duplicate trial or StackCount/Kind/State promotion.",
+    "Source225 scoped nonnull104 input/queued-position/recorded885 association (root437); null/isolated spatial effects optional and not inherited."
+  ],
+  "runtime_status": "Position008 prerequisite-only qualification closed; own row4 RPCS3/assist/private server stopped, exact request disabled, normal launchers/DB/profile hashes and stopped235endpoint restored.",
+  "actionability_after_position008": {
+    "live_ready_new_contrasts": [],
+    "source_gap_sidecar": "remaining-readiness-after-position008.json",
+    "qualification": "P01-position008-result.json",
+    "scope": "Existing grounded_executable_contrast rows retain prior scoped acceptance/reuse descriptions; they are not requests to repeat completed controls. New trials require a distinct source-qualified consumer/positive fixture."
+  },
+  "current_action_reconciliation_after435": {
+    "date": "2026-11-02",
+    "root_refresh": 435,
+    "notice": "Legacy arrays/statuses/claims are historical context. Updated action hints supersede only obsolete next-step requests; canonical current inventory/master435 and exact accepted recipients control obligations.",
+    "next_steps": [
+      "Source225 scopedO is accepted root437: no required reader/quiet-baseline repetition. Optional Source104/null or isolated spatial causality stays separate; prioritize genuine remaining policy/stat/context obligations.",
+      "Select genuine named eligible pending source IDs from current master435; historical attempt IDs/transport parents/unknown raw labels do not create extra experiments.",
+      "Stats11/20, search policy/context and other unqualified meanings keep their source/recipient gaps; no current-value or child-grade inheritance."
+    ],
+    "source_reader_plan": "P39-submission-reader-quiet-plan1315.json",
+    "health_result": "P12-maximum-health-full-result1309.json",
+    "prior_Source225_next_step_before437": "Implement/control the exact Source225 submitted-record reader and quiet baseline1315; no blind replay or mutation without firing/media/source-origin prerequisites.",
+    "Source225_resolution_after437": {
+      "root_review": 437,
+      "result": "P39-audio-occurrence-addendum1403.json",
+      "prior_plan": "P39-submission-reader-quiet-plan1315.json",
+      "optional_followup": "P39-quiet-return-correction1396.json",
+      "required_repeat": false
+    }
+  }
+}

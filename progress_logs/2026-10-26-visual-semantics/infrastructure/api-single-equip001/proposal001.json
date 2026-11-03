@@ -1,0 +1,157 @@
+{
+  "id": "api-single-equip001-proposal",
+  "created_utc": "2026-11-01T02:28:59.596936+00:00",
+  "status": "proposed one exact existing API operation wrapper observational; root review pending",
+  "case_ids": [
+    "equipment::eqenum_6775191100e3ebb82711"
+  ],
+  "owner_pointers": [
+    "equipment/inventory.json#/supplement/10"
+  ],
+  "source_ids": [],
+  "name": "APIMutation.Action=EquipItem",
+  "proposed_status": "verified-observational",
+  "verified_scope": "The ordinary production inventory dialog Equip button sends an authenticated /D1/Platform/Destiny/EquipItem/ request for the exact Her Revenge instance. Current mutate normalizes the public character/item IDs and calls APIMutate Action=EquipItem. Fresh real Inventory/Summary and the actual primary Equipped zone move from Hard Light to Her Revenge; a second ordinary Equip click/request restores Hard Light. Both requests succeed200; the original item ownership/character/container payload is restored excluding UpdatedAt. This establishes the named single-item public operation in the exact API/web recipient, without a native push claim.",
+  "identity_namespaces": {
+    "character": {
+      "id": "character-200000000ef38648",
+      "publicId": "2305843009464534600",
+      "runtimeKey": "200000000ef38648"
+    },
+    "items": {
+      "hardLight": {
+        "runtimeKey": "600100000000000c",
+        "publicId": "6917810502617792524",
+        "publicHash": 119482464,
+        "rawKind": 34840
+      },
+      "herRevenge": {
+        "runtimeKey": "600100000000000d",
+        "publicId": "6917810502617792525",
+        "publicHash": 34013768,
+        "rawKind": 38374
+      }
+    }
+  },
+  "actual_mutations": [
+    {
+      "path": "/D1/Platform/Destiny/EquipItem/",
+      "request": {
+        "membershipType": 2,
+        "itemId": "6917810502617792525",
+        "characterId": "2305843009464534600"
+      },
+      "response": {
+        "ErrorCode": 1,
+        "ErrorStatus": "Success",
+        "Message": "Ok",
+        "MessageData": {},
+        "Response": 0,
+        "ThrottleSeconds": 0
+      },
+      "status": 200
+    },
+    {
+      "path": "/D1/Platform/Destiny/EquipItem/",
+      "request": {
+        "membershipType": 2,
+        "itemId": "6917810502617792524",
+        "characterId": "2305843009464534600"
+      },
+      "response": {
+        "ErrorCode": 1,
+        "ErrorStatus": "Success",
+        "Message": "Ok",
+        "MessageData": {},
+        "Response": 0,
+        "ThrottleSeconds": 0
+      },
+      "status": 200
+    }
+  ],
+  "restoration": {
+    "item_rows": 14,
+    "item_payload_restored_except_UpdatedAt": true,
+    "items_before_sha256": "a98046c7c3d0ca7de0a1116df1dd8e35322a1f5e37c784c8e2f248f0abc71076",
+    "items_after_sha256": "1d5589b4201fba43aa063ddeba9544aac6520cf87a8cdd0a034b0f4db066dda0",
+    "archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/api-single-equip001",
+    "ready_removed": true
+  },
+  "evidence": {
+    "browser-result001.json": {
+      "path": "infrastructure/api-single-equip001/browser-result001.json",
+      "bytes": 20191,
+      "sha256": "f3d76fe9ebf08c440abe509eb7cb8ea60370c8330bd70ce9bd9608da861cd0b0"
+    },
+    "api-requests001.json": {
+      "path": "infrastructure/api-single-equip001/api-requests001.json",
+      "bytes": 767,
+      "sha256": "7116cf0ffd73f67728d196a772de448852c14de582b48e2fc8ad6639668deea5"
+    },
+    "source-pins001.json": {
+      "path": "infrastructure/api-single-equip001/source-pins001.json",
+      "bytes": 2653,
+      "sha256": "1d0e36f20d2a162eb00bc253196b148df1701e2840b8ec8fee0962321c785ce2"
+    },
+    "browser_fixture001_test.go.txt": {
+      "path": "infrastructure/api-single-equip001/browser_fixture001_test.go.txt",
+      "bytes": 6905,
+      "sha256": "ad5635c8a949a54e454ac15a9fffc6c06c15bc329390cb705f4e6d81f33c7616"
+    },
+    "run_browser001.py": {
+      "path": "infrastructure/api-single-equip001/run_browser001.py",
+      "bytes": 8526,
+      "sha256": "3fbda225966b8e8922a4e0b9baa703e1e67a815defcff113b5b92096fffdd02a"
+    },
+    "stage_current001.py": {
+      "path": "infrastructure/api-single-equip001/stage_current001.py",
+      "bytes": 4776,
+      "sha256": "c321d541d3efafa1403e0f6e1e2d59bd2e444f561d24068ff286fff347589de9"
+    }
+  },
+  "originals": [
+    {
+      "path": "infrastructure/api-single-equip001/originals/01-baseline.png",
+      "bytes": 70634,
+      "sha256": "9b860b7f3456fcdb09db2273f282afa63a0b2296c7bf5d03865ad8215716673f"
+    },
+    {
+      "path": "infrastructure/api-single-equip001/originals/02-single-equipped.png",
+      "bytes": 68205,
+      "sha256": "fe86af275025b7465ecf448bf2f2db857fb1a8421407c83869a4f837de1d66de"
+    },
+    {
+      "path": "infrastructure/api-single-equip001/originals/03-restored.png",
+      "bytes": 68192,
+      "sha256": "4df6642674affd49be16ccda11ebfd4a908095e925314ef482a0d8322d3f7c41"
+    }
+  ],
+  "three_originals_individually_viewed": true,
+  "validation": {
+    "go_fixture": "TestAPISingleEquipRecipient001",
+    "test_seconds": 2.17,
+    "package_seconds": 2.602,
+    "exit": 0,
+    "browser": "153.0.8010.12",
+    "limits": "Remote EPYC GOMAXPROCS2/-p2 one selected fixture; no fullGo suite/CI claim.",
+    "closed": "Fixture/listener/API/DBs exited; browser closed, ready removed; no RPCN/GPU/native lease."
+  },
+  "source_snapshot": {
+    "base": "/tmp/d1-general-vault-take001/combined-private-source004",
+    "overlay": "/tmp/d1-api-single-equip001/overlay.json",
+    "source_input": "/tmp/d1-api-single-equip001/source-input001.json",
+    "exact_current_inputs": 2542,
+    "source_namespace": "Frozen8599 source census unchanged; this existing synthetic operation wrapper adds no Go source ID."
+  },
+  "not_claimed": [
+    "One disposable owned Level1 Titan with two disclosed typed weapon grants and real local DB/API/frontend; no retail acquisition/power/quality meaning.",
+    "Only actual authenticated public EquipItem and refreshed web equipped/spare placement. No native equipment publication/widget or native refusal code claim.",
+    "Initial Hard Light equip is disclosed direct DB preparation. The two recorded requests afterward come from actual ordinary browser Equip clicks, not a test-only trigger or injected response.",
+    "All14 stored item payloads restore excluding only UpdatedAt; no wholeDB/character timestamps/cache invariance claim.",
+    "No extra item/class/bucket policy matrix or automatic inventory/lost_items alias acceptance."
+  ],
+  "new_visual_experiments": 1,
+  "new_cases": 0,
+  "new_source_ids": 0,
+  "owner_ledger_master_changes": false
+}

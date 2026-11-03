@@ -1,0 +1,129 @@
+{
+  "id": "checkpoint363-final-validation001",
+  "status": "passed",
+  "created_utc": "2026-11-01T08:38:04.120557+00:00",
+  "builders": [
+    {
+      "path": "infrastructure/checkpoint363-builder1.log",
+      "bytes": 11942,
+      "sha256": "872304652c26d8227e7c0ee837107c2629a0cac9c6286bbd52b8f04dc64943fe"
+    },
+    {
+      "path": "infrastructure/checkpoint363-builder2.log",
+      "bytes": 2985,
+      "sha256": "725157f6d941f6bcd25b47e287350b86443b889869b562100a4d65176ba868d4"
+    },
+    {
+      "path": "infrastructure/checkpoint363-builder3.log",
+      "bytes": 56,
+      "sha256": "e2d8fb026e7615b8c5913482cda00e656dd27cb53e3c3d0d4a5a3b1b0c7cdd03"
+    },
+    {
+      "path": "infrastructure/checkpoint363-builder4.log",
+      "bytes": 641,
+      "sha256": "fa2b6980d5b3d3c9dfcaec9e82734731e59675f0d2271c71b61e388d6c2f3b13"
+    }
+  ],
+  "focused_test_command": "python3 -m unittest tools.tests.test_merge_visual_semantics_inventory tools.tests.test_story_routes tools.tests.test_capture_presentation_timeline tools.tests.test_sensor_schema_arrays",
+  "focused_tests": 65,
+  "focused_test_log": {
+    "path": "infrastructure/checkpoint363-focused-tests.log",
+    "bytes": 165,
+    "sha256": "45046d2c31a278cc646ddb4b401cb168f8fa0f2ae8b1e8b24443f963c0f3813a"
+  },
+  "validation": {
+    "four_builders": "passed once each",
+    "focused_merger_tests": 40,
+    "focused_parser_tests": 25,
+    "source_inputs_verified": 61,
+    "prior_immutable_hashes_checked": 200,
+    "builder_inputs_verified": [
+      {
+        "path": "tools/merge_visual_semantics_inventory.py",
+        "bytes": 66228,
+        "sha256": "8ab584e1e97866a09b21e46f49bc4712685f4feac4a839ec98db867aeaf46119"
+      },
+      {
+        "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/build_trial_families.py",
+        "bytes": 8617,
+        "sha256": "a7f43f9474608e854b9e554c006d05bd6557d0936de4049f5db0ec519cca392e"
+      },
+      {
+        "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/build_next_consumer_queue.py",
+        "bytes": 23379,
+        "sha256": "019dbe4c691f0f929fd7c7957178090c4bc9495c9724751da59be559583b7951"
+      },
+      {
+        "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/build_remaining_native_consumers.py",
+        "bytes": 20868,
+        "sha256": "71be1b857c07120523947fdf614c2f0b3dc2f3edebdf1605fe6e79e8d9d07e36"
+      }
+    ],
+    "new_case_rows": 0,
+    "removed_case_rows": 0,
+    "existing_case_status_changes": [
+      [
+        "equipment::sym_740f0587d487b8f58b0bee47",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "equipment::sym_b1c38c2dd86e0a85e2c7673f",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "equipment::sym_73ff66d30875a3ed246df13c",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "equipment::sym_c8eea2ac3ed0e27a27f54aca",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "actors::go.bap.SquadSenseState.AlertState",
+        "not-run",
+        "verified-observational"
+      ]
+    ],
+    "existing_case_rows_changed": 8,
+    "changed_existing_case_ids": [
+      "equipment::sym_740f0587d487b8f58b0bee47",
+      "equipment::sym_b1c38c2dd86e0a85e2c7673f",
+      "equipment::sym_73ff66d30875a3ed246df13c",
+      "equipment::sym_c8eea2ac3ed0e27a27f54aca",
+      "actors::go.bap.SquadSenseState.AlertState",
+      "presentation::ActivityScoreboardPlayer.ClearRewards",
+      "presentation::ActivityScoreboardPlayer.ClearRewards=False",
+      "presentation::ActivityScoreboardPlayer.ClearRewards=True"
+    ],
+    "existing_declarations_changed": 7,
+    "prior_positive_cases_and_scopes_preserved": 609,
+    "root311_absent_active_scopes": true,
+    "root314_Account_only": true,
+    "root316_OnlineID_only": true,
+    "prior_C_and282_O_scopes_preserved": true,
+    "same338_register_and281_role_rows": true,
+    "fixed8599_and3235_held": true,
+    "ClearRewards_three_cases_source_binding_N_held": true,
+    "sourcehint_new_visual_grade": false,
+    "native181_C_and_current360_O_distinct_sources": true,
+    "resource6_supplement_outside8599": true,
+    "new_primary_source_IDs": [
+      "sym_3a6b3e55d02600959aad1fd6",
+      "sym_73ff66d30875a3ed246df13c",
+      "sym_740f0587d487b8f58b0bee47",
+      "sym_b1c38c2dd86e0a85e2c7673f",
+      "sym_c8eea2ac3ed0e27a27f54aca"
+    ],
+    "runtime_or_Go_execution_by_refresh": false,
+    "full_Go_CI": "Not claimed."
+  },
+  "checkpoint": {
+    "path": "infrastructure/checkpoint-refresh-363.json",
+    "bytes": 69029,
+    "sha256": "67cc591f09e96236396c6e728d23e27b46ce4abea48b8cac8fb055ded1961bd5"
+  }
+}

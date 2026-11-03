@@ -228,7 +228,7 @@ func testWithdrawalReplacement(t *testing.T, replaceAgain, leave bool) {
 	core.City.Phase = 2
 	core.City.Lifetime.Phase = ActivityLifetimePhase(8)
 	core.City.Lifetime.PhaseIndex = 2
-	core.Globals.InsertionPoint = 26
+	core.Globals.ReferenceIndex = 26
 	core.Load.Goal = WorldLoadReference{Unknown00: 2, Index: 26, Hash: EmptyDefinitionHash}
 	core.Load.GoalPhase = 0
 	core.Membership.Load = core.Load.Marshal()

@@ -1,0 +1,80 @@
+{
+  "status": "Neutral native-offset names; known server producer policy preserved",
+  "parent_schema": "80801714",
+  "nested_schema": "80801755",
+  "parent_field": {
+    "index": 9,
+    "type_id": 1,
+    "has_presence": true,
+    "nested_handle": 2155878229,
+    "aux0": 0,
+    "bit_width": 0,
+    "aux1": 0,
+    "aux2": 0,
+    "object_offset": 15256,
+    "bit_or_hash": 15248,
+    "tag": 2299
+  },
+  "fields": [
+    {
+      "current_field": "Unknown08",
+      "legacy_JSON": "GlobalTicks",
+      "native_field": {
+        "index": 2,
+        "type_id": 5,
+        "has_presence": true,
+        "nested_handle": 4294967295,
+        "aux0": 2147483648,
+        "bit_width": 32,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 8,
+        "bit_or_hash": 8,
+        "tag": 2
+      }
+    },
+    {
+      "current_field": "Unknown0C",
+      "legacy_JSON": "SelectedTicks",
+      "native_field": {
+        "index": 3,
+        "type_id": 5,
+        "has_presence": true,
+        "nested_handle": 4294967295,
+        "aux0": 2147483648,
+        "bit_width": 32,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 12,
+        "bit_or_hash": 12,
+        "tag": 3
+      }
+    },
+    {
+      "current_field": "Unknown10",
+      "legacy_JSON": "UnixTime",
+      "native_field": {
+        "index": 4,
+        "type_id": 6,
+        "has_presence": true,
+        "nested_handle": 4294967295,
+        "aux0": 0,
+        "bit_width": 64,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 16,
+        "bit_or_hash": 16,
+        "tag": 4
+      }
+    }
+  ],
+  "producer_policy": [
+    "Unknown08: server elapsed at8Hz",
+    "Unknown0C: character-selection elapsed at4Hz",
+    "Unknown10: uint32 Unix seconds widened to uint64"
+  ],
+  "limits": [
+    "These are producer choices, not recovered native clock units or a renderer/UI contract.",
+    "No live model registration/schemaWord/recipient join, native grade or no-effect claim follows from the rename."
+  ]
+}

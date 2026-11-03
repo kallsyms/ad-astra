@@ -1,0 +1,132 @@
+{
+  "id": "reserved-Tower-fireteam-mode0-fix069",
+  "source_manifest_path": "/tmp/d1-tower-fireteam-mode069/evidence/source069.json",
+  "source_manifest_sha256": "7c0855075af34c3238be0a53e7d0226478925cecfc24020429e1a9fb3e4303d4",
+  "file_count": 2572,
+  "source_deltas": [
+    {
+      "path": "v2/internal/bap/tower_fireteam_profile_test.go",
+      "before": null,
+      "after": "2fb5efe246d70b3012a51a6e773d957acfac0e4e0720dc1978fef24b021fc29d"
+    },
+    {
+      "path": "v2/internal/bap/tower_native_fallback.go",
+      "before": "98ed723b51af4926455882238e9000aa75c6ddb16b8558441fe03650d2b7dd2a",
+      "after": "08991ab1556909efb7baa522f7180d4d189b941d1d59fe418f69fcc9385ec0a9"
+    },
+    {
+      "path": "v2/internal/bap/tower_shared_state.go",
+      "before": "d8c16b29b5e6de45c6e66c08efc8f3070e6d0b22b5cb72d4f226cd6449471d2c",
+      "after": "46f4ef677c77e938f6e2880c65c898845602197ab1d3b378358a1b4b50c3e711"
+    }
+  ],
+  "expected_old_failure": {
+    "log": "/tmp/d1-tower-fireteam-mode069/evidence/before069.log",
+    "sha256": "b8f513268fafc275cb4faa42457995ea2e47e736acd981286c67b34c799f059c",
+    "text": "authorized native mode0 fireteam join refused true tower guest did not join the offered native host",
+    "positive_function_identical_to_final": true,
+    "positive_function_sha256": "c9bfecf8d8c4ae730c2d8533ab47c56b30594cfea536bdfc6bfed7cbcc4b7283",
+    "before_test_sha256": "c42adaf3dba216a8446d9eff13fd62f5dbb002f6d2d6413330c963676a69119d",
+    "final_extra_negative_cases": [
+      "missing-host-slot",
+      "invalid-host-slot"
+    ]
+  },
+  "jobs": [
+    {
+      "name": "tower-fireteam",
+      "command": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^Test.*(Tower|Fireteam)",
+        "-count=1",
+        "-json"
+      ],
+      "exit": 0,
+      "seconds": 9.491009712219238,
+      "log_sha256": "324a90d85c6802948572897a622209c2f4f8ed6844114365fdd1164cf15de087",
+      "top_level_passes": 100,
+      "all_test_passes": 190,
+      "failures": []
+    },
+    {
+      "name": "race",
+      "command": [
+        "go",
+        "test",
+        "-race",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^TestSharedTower(ReservedFireteamModeZeroAdmission|ModeZeroDoesNotAuthorizeOtherRoutes)$",
+        "-count=1",
+        "-json"
+      ],
+      "exit": 0,
+      "seconds": 96.62140464782715,
+      "log_sha256": "962cd27331b5a050ad88656c39c9b7d1c572ca7fb68482f731f7808b3ffc6aed",
+      "top_level_passes": 2,
+      "all_test_passes": 13,
+      "failures": []
+    },
+    {
+      "name": "staticcheck",
+      "command": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "seconds": 88.67449927330017,
+      "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+    },
+    {
+      "name": "build",
+      "command": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/tmp/d1-tower-fireteam-mode069/server069",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit": 0,
+      "seconds": 16.02232336997986,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "serving_binary": {
+    "argv": [
+      "go",
+      "build",
+      "-p",
+      "2",
+      "-o",
+      "/tmp/d1-tower-fireteam-mode069/server069-static",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "CGO_ENABLED": "0",
+    "GOMAXPROCS": "2",
+    "exit": 0,
+    "seconds": 18.081367015838623,
+    "source_manifest_sha256": "7c0855075af34c3238be0a53e7d0226478925cecfc24020429e1a9fb3e4303d4",
+    "sha256": "82a9041f5b9c13ec67de68892b568bde50c9b13b92be7e9332e2a63b9a81f608",
+    "bytes": 162637021,
+    "file": "/tmp/d1-tower-fireteam-mode069/server069-static: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, Go BuildID=LSo0VhU8iIADWmZ9dSqC/XEs8avnr-NGt4bTsthCp/KSoTNEIeCqHN9fWFoN95/qYfSnxkZ2iZTPmRzcZ7O, BuildID[sha1]=9c387b80a03e53a9050d0e673510aebe9863fdc8, with debug_info, not stripped\n",
+    "prior_CGO1_binary_preserved": true
+  },
+  "focused_sha256": "1049bc510a5a083f017d0891ebbae191dbf4ebb3582a6908ab9f1792ecbc4d98",
+  "review": "progress_logs/2026-10-26-visual-semantics/identity/reserved-fireteam-profile-review298.json",
+  "limits": [
+    "Current production admission correction only; paired Boolean effect unmeasured.",
+    "Strict Director mode2, native selfhost fallback, immutable repeated profiles, own selected-character binding, live owner/current reserved free nonhost slot and whole-writer paths retained.",
+    "No deployment/gameplay claim in this receipt. CGO1 diagnostic build preserved; serving candidate explicitly uses the prior normal CGO0 build recipe."
+  ]
+}

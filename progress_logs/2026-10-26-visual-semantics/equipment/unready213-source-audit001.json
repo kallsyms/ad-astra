@@ -1,0 +1,505 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-10-28T21:26:06.189286+00:00",
+  "scope": "Exact 15-ID source-only audit. Recommendations only; no inventories, classifications, statuses, source behavior, runtime or assets changed. Root214 and other lanes excluded.",
+  "input": "progress_logs/2026-10-26-visual-semantics/infrastructure/equipment-unready213-subset001.json",
+  "input_sha256": "e5082104fa947b6e469f290b8092a80dc02fdc73325f34294ece347d2ced1fc2",
+  "counts": {
+    "investigated_reader_blocker": 3,
+    "existing_action_reuse_and_forwarding": 1,
+    "existing_action_reuse_owner_decision": 1,
+    "accepted_output_source_association": 1,
+    "allocator_source_role": 1,
+    "named_enum_source_role_no_sensitive_widget": 1,
+    "investigated_sensitivity_blocker": 1,
+    "genuine_unplanned_control_with_UI_prerequisite": 1,
+    "source_bound_distinct_gameplay_output_unqualified": 1,
+    "composition_source_and_accepted_output_reuse": 1,
+    "named_enum_source_filter_and_existing_name_association": 1,
+    "genuine_policy_branch_missing_owned_fixture": 1,
+    "existing_action_lookup_reuse_owner_decision": 1
+  },
+  "priority_existing_observation_joins": [
+    {
+      "priority": 1,
+      "source_id": "sym_16762204c3b54b24c6237d78",
+      "field": "db.TalentNodeUpgradeRequest.NodeIndex",
+      "witness": "Root25 Lift purchase",
+      "operation": "Exact source forwarding/observational reuse proposal, no new purchase",
+      "decoded_original": {
+        "frame": 752,
+        "context": 109,
+        "token": "0321",
+        "item_key": "60000019d42416a9",
+        "node_index": 0,
+        "tail": 0,
+        "success_frame": 755
+      },
+      "positive_UI": "Readable Lift Select prompt becomes a blue Lift node in the already reviewed original pair."
+    },
+    {
+      "priority": 2,
+      "source_id": "sym_17b526cd517c0ea2eaf83a30",
+      "field": "investment.QuestVendorBinding.ActionIndex",
+      "witness": "Root204 ordinary Accept Titan Gear action",
+      "operation": "Root decision for exact Action 0 observational association or same-tuple source binding; no new transaction",
+      "decoded_original": {
+        "frame": 1852,
+        "context": 317,
+        "token": "0388",
+        "Vendor": 9,
+        "Event": 28,
+        "Action": 0,
+        "Sale": 113,
+        "success_frame": 1854
+      },
+      "positive_UI": "Already reviewed named Zavala/Accept Titan Gear dialog and committed reward tooltip/readback; later Pony remains a separate limit."
+    }
+  ],
+  "new_runtime_ready_fields": [],
+  "best_new_field_readiness_candidate": "sym_8d3165d6550d4f47ecfa3957 CharacterProgression.Values: first qualify a numeric reputation rank/bar recipient via the existing ordinary Rahool surface.",
+  "read_only_fixture_check": {
+    "host": "a7950x",
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-selected-reference-kind-001/trial-002/final.sqlite",
+    "sha256_before_and_after": "980de40111cdaa6a8ba8bdcd0b4b147e74b8a1f7194d44d974e4d3204aef2b20",
+    "mode": "SQLite immutable/read-only",
+    "exact_query": "SELECT id,runtime_key_hex,raw_bap_kind,public_hash,name,bucket,container FROM items WHERE owner_account_id=? AND character_id=? AND raw_bap_kind=?",
+    "parameters": [
+      "local-account",
+      "titan-light8",
+      38737
+    ],
+    "rows": [],
+    "conclusion": "The chosen nonzero ChoiceHash route lacks its exact owned quest item; no preparation or query mutation occurred."
+  },
+  "existing_UI_readiness_observation": {
+    "archive": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-022/cryptarch-sale001",
+    "original": "client/021-engram-hover.png",
+    "sha256": "f2001afb15ca7f37daa28d2bd8c04d6279ada4eabd6d62666acf8ae05b80bc8a",
+    "observation": "Reputation Details is readable in the vendor background. No numeric reputation rank/progress is readable in the retained frame; this is a possible ordinary UI entry, not a positive count witness.",
+    "catalog_context": {
+      "name": "faction_cryptarch",
+      "hash": 529303302,
+      "slot": 13,
+      "runtime_definition_index": 126,
+      "first_steps": [
+        1500,
+        2500,
+        3000
+      ],
+      "repeat": true
+    },
+    "typed_output": "loadCharacterProgressions \u2192 CharacterProgression.Values \u2192 selected root8. buildBountyProgressionDelta can emit a sparse existing tuple while holding the definition index; a future one-component test must independently compare complete emitted fields.",
+    "not_authorized_by_this_proposal": "No runtime, build, tuple publication, vendor action or reputation mutation."
+  },
+  "current_source_sha256": {
+    "internal/bapwire/generated_profile.go": "7a979b4faea770a7b4823aa69802d2f48380900bf4f6fc4ac8ac8925a453e3b0",
+    "v2/internal/bap/bounties.go": "74af167b284d0809e0832e214df9835cf6519481058f56c2470af7ef3cb77264",
+    "v2/internal/bap/character_progressions.go": "58b0c664f48ee3e432a148f0cc81d2fe7cb5e8b7ad4955a57a5433135bbdc7a8",
+    "v2/internal/bap/equipment_dyes.go": "076898ceb3705154432ab01feb65df9ac26df290723bc746035d7b783f5b06b4",
+    "v2/internal/bap/item_state.go": "800ff91ddf59248c8de78c67f0020c2359373afb8d378b40d21a361aa984c4b4",
+    "v2/internal/bap/quest_rewards.go": "cf875e2c1bb534ce8f113717d07bbcf5f51403f1a0a917df186448fbc904fd3c",
+    "v2/internal/bap/resource_state.go": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319",
+    "v2/internal/bap/talent_upgrade.go": "243bbb1efa97d7e2789ee11eafdae6c38cf632aece726e40e8ee76a8709fb06d",
+    "v2/internal/db/quest_vendor_actions.go": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50",
+    "v2/internal/db/store.go": "ce8b07c15430f1b8fc3df39aed3866f5320a25784c5af16be139617ed2136daa",
+    "v2/internal/db/talent_upgrades.go": "c3e6ef12d480c23549ac06bc422ae3d6329d895b5b0b08f76015c3a22612e093",
+    "v2/internal/investment/api_items.go": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1",
+    "v2/internal/investment/character_history.go": "9fff2bc1ee31093f730beb0da9e56ea3702045a2af23d112d76f8093dd5b257a",
+    "v2/internal/investment/import_progressions.json": "abb365264d23c26e7b3fd854233d5d1f64d8fa1bfeac45b36300d7e36911e6c8",
+    "v2/internal/investment/progressions.go": "847ccbcd3f78f3388e7df41bbe704563e0eb04baffb8f9468071c847cbc5d52e",
+    "v2/internal/investment/quest_progression_policies.json": "83dec757ca2221fae160340a06efa07cdbe853222bf26f49170f2d11a378c0b2",
+    "v2/internal/investment/reward_policies.go": "d3d7f04d9198aac4c4019e231c4bb7969021daae47f922205515fad7ebb50d49",
+    "v2/internal/investment/talents.go": "9ed93ce1448cfaf6f12a533a69a5970bbae07f241d0f210ef6b67721e94966d6",
+    "v2/internal/investment/weapon_stats.go": "e93e0b31fd6ddbab29d66ca4c08a5f1746e6a15972317d42c4ae61cf8299d4fc"
+  },
+  "rows": [
+    {
+      "source_id": "sym_0ade2b7606861834fa73b7b0",
+      "symbol": "RuntimeUnlockValue.ID",
+      "canonical_case_ids": [
+        "equipment::equipment.generated.summary.scalar_id"
+      ],
+      "frozen_location": {
+        "file": "internal/bapwire/generated_profile.go",
+        "line": 36,
+        "column": 2,
+        "end_line": 36
+      },
+      "current_register_classification": "lane",
+      "audit_category": "investigated_reader_blocker",
+      "finding": "RuntimeUnlockValue.ID is a signed runtime scalar identifier copied by native source 1 into the merged scalar table. Current ID 37 still has no grounded visible meaning.",
+      "known_evidence": [
+        "internal/bapwire/generated_profile.go:33-37,73-78",
+        "identity/generated-response-dispatch-source-review.json",
+        "inventory/root-scope-adjudications.jsonl:943"
+      ],
+      "proposed_next_action": "Keep the exact missing final scalar consumer as the prerequisite. No numeric ID sweep or summary replay.",
+      "limits": "Not selected history source slot 37, a boolean flag ID, or a progression slot. Source classification and not-run status remain unchanged.",
+      "inventory_or_status_changed": false
+    },
+    {
+      "source_id": "sym_16762204c3b54b24c6237d78",
+      "symbol": "TalentNodeUpgradeRequest.NodeIndex",
+      "canonical_case_ids": [
+        "equipment::sym_16762204c3b54b24c6237d78"
+      ],
+      "frozen_location": {
+        "file": "v2/internal/db/talent_upgrades.go",
+        "line": 27,
+        "column": 2,
+        "end_line": 27
+      },
+      "current_register_classification": "lane",
+      "audit_category": "existing_action_reuse_and_forwarding",
+      "finding": "The DB NodeIndex is copied unchanged from the parsed native node operand, selects the installed grid node and policy, and is retained in the upgrade receipt. Root25 already reviewed an actual node 0 Lift purchase and visible menu transition.",
+      "known_evidence": [
+        "v2/internal/bap/talent_upgrade.go:26-55",
+        "v2/internal/db/talent_upgrades.go:22-29,110-157",
+        "equipment/eq-talent-Lift-fresh-002-result.json",
+        "inventory/root-result-reviews.jsonl:25"
+      ],
+      "proposed_next_action": "Priority 1: ask root to adjudicate exact forwarding/source binding or a narrow observational reuse of node 0; do not buy Lift again.",
+      "limits": "Normal purchase changes Nodes and Abilities together. This does not isolate NodeIndex causally, prove all nodes, 0322 switching, sibling legality or Lift gameplay.",
+      "inventory_or_status_changed": false
+    },
+    {
+      "source_id": "sym_17b526cd517c0ea2eaf83a30",
+      "symbol": "QuestVendorBinding.ActionIndex",
+      "canonical_case_ids": [
+        "equipment::sym_17b526cd517c0ea2eaf83a30"
+      ],
+      "frozen_location": {
+        "file": "v2/internal/investment/reward_policies.go",
+        "line": 119,
+        "column": 2,
+        "end_line": 119
+      },
+      "current_register_classification": "lane",
+      "audit_category": "existing_action_reuse_owner_decision",
+      "finding": "The binding ActionIndex is matched against the unchanged signed native 0388 action operand. Existing Root204 Accept Titan Gear request 1852 carries Action 0 and commits, publishes and acknowledges the corresponding reward.",
+      "known_evidence": [
+        "v2/internal/bap/quest_rewards.go:14-23,43-47",
+        "v2/internal/investment/reward_policies.go:119,127-132",
+        "v2/internal/db/quest_vendor_actions.go:85-92",
+        "equipment/re-zavala-vendor-event-001/closed-action-review001.json",
+        "equipment/zavala-event-root-independent-review001.json"
+      ],
+      "proposed_next_action": "Priority 2: root may review an exact-value observational association for ActionIndex 0, or retain it as the same action tuple source binding. Reuse the existing images/request/DB only.",
+      "limits": "No isolated ActionIndex mutation, generic action 0 meaning, another vendor, dialog form, ChoiceHash or tuple-wide promotion. Root213 accepted VendorIndex separately and does not automatically accept ActionIndex.",
+      "inventory_or_status_changed": false
+    },
+    {
+      "source_id": "sym_22b8a5d4bb3a0b02f49e31d2",
+      "symbol": "TalentStep.AbilityPatterns",
+      "canonical_case_ids": [
+        "equipment::sym_22b8a5d4bb3a0b02f49e31d2"
+      ],
+      "frozen_location": {
+        "file": "v2/internal/investment/talents.go",
+        "line": 15,
+        "column": 2,
+        "end_line": 15
+      },
+      "current_register_classification": "lane",
+      "audit_category": "accepted_output_source_association",
+      "finding": "TalentStep.AbilityPatterns supplies compact installed pattern indices. Root185 isolates the direct World field 4 slot 0 output for Flashbang/Pulse, while the catalog field itself stays held.",
+      "known_evidence": [
+        "v2/internal/investment/talents.go",
+        "identity/source-association-003-evidence.json#ability-pattern-selectors",
+        "equipment/eq-selected-grenade-001-result.json",
+        "equipment/world-grenade-pattern-root-independent-review001.json"
+      ],
+      "proposed_next_action": "Retain the exact source/name association and separate output witness. Root may classify this catalog occurrence as a source binding under named-field scope; do not create another catalog-value trial.",
+      "limits": "No causal promotion of the catalog field, item Abilities or all ability slots. Direct World source_ids=[] remains correct.",
+      "inventory_or_status_changed": false
+    },
+    {
+      "source_id": "sym_3ec6b26e7cffdd22e0ce76ac",
+      "symbol": "CharacterInvestmentState.NextItemOrder",
+      "canonical_case_ids": [
+        "equipment::sym_3ec6b26e7cffdd22e0ce76ac"
+      ],
+      "frozen_location": {
+        "file": "v2/internal/bap/resource_state.go",
+        "line": 20,
+        "column": 2,
+        "end_line": 20
+      },
+      "current_register_classification": "source-binding",
+      "audit_category": "allocator_source_role",
+      "finding": "This is the shared native next-order header. Original Vault pre-Take headers 57/58 correspond to returned item orders 57/58 and next headers 58/59. It has no separately qualified onscreen widget.",
+      "known_evidence": [
+        "v2/internal/bap/resource_state.go",
+        "equipment/re-reference-order-001/original-vault-allocation-join.json",
+        "equipment/re-reference-order-001/next-item-order-source-association-001.json",
+        "equipment/eq-reference-item-order-002-result.json"
+      ],
+      "proposed_next_action": "Keep the allocator/source-native-wire association; root can decide the source-role disposition. No header-only, new grant or counter trial.",
+      "limits": "Root157 varied per-entry order with header 59 held. It does not causally qualify this header, quantity or capacity.",
+      "inventory_or_status_changed": false
+    },
+    {
+      "source_id": "sym_47d4b30b4a47400d5d39d620",
+      "symbol": "HistoryUnknown",
+      "canonical_case_ids": [
+        "equipment::eqenum_7eb3b5d0ba4dd50175ff"
+      ],
+      "frozen_location": {
+        "file": "v2/internal/investment/character_history.go",
+        "line": 12,
+        "column": 2,
+        "end_line": 12
+      },
+      "current_register_classification": "lane",
+      "audit_category": "named_enum_source_role_no_sensitive_widget",
+      "finding": "HistoryUnknown is native history value 0: uninitialized, distinct from known false 1 and known true 3 in the stored/projected history representation. No current retained original separates a visible unknown-state effect.",
+      "known_evidence": [
+        "v2/internal/investment/character_history.go:8-24,47-76",
+        "inventory/root-scope-adjudications.jsonl:471"
+      ],
+      "proposed_next_action": "Retain the named zero-state source contract. A new trial needs a specific consumer that distinguishes validity from false; do not require a sweep of every flag source.",
+      "limits": "Legacy compatibility values 3/7 and RuntimeUnlockFlag status 2 are different domains. Known false and unknown must not be collapsed merely because a particular predicate returns false.",
+      "inventory_or_status_changed": false
+    },
+    {
+      "source_id": "sym_50c78ad58f59ea5207e005e3",
+      "symbol": "RuntimeItemState.ObjectiveSelectors",
+      "canonical_case_ids": [
+        "equipment::sym_50c78ad58f59ea5207e005e3"
+      ],
+      "frozen_location": {
+        "file": "v2/internal/bap/item_state.go",
+        "line": 18,
+        "column": 2,
+        "end_line": 18
+      },
+      "current_register_classification": "lane",
+      "audit_category": "investigated_reader_blocker",
+      "finding": "Received root 5 is eight signed16 selectors at item +0x78. The known journal path uses installed selectors and received root 6 counters instead. Follow-up004 rules out the earlier computed-expression lead as this received-vector consumer.",
+      "known_evidence": [
+        "equipment/re-quest-objectives-001/native-reader-contract.json",
+        "equipment/re-quest-objectives-001/selector-computed-route-boundary-004.json",
+        "equipment/eq-quest-counters-history-20260911-001-result.json"
+      ],
+      "proposed_next_action": "Keep blocked until an existing non-codec received +0x78..+0x87 read reaches an identified UI or transaction. No repeat root 6 or broad RE in this audit.",
+      "limits": "Root136 qualifies historical root 6 only. No unused-field inference or current-projector/fullbody promotion.",
+      "inventory_or_status_changed": false
+    },
+    {
+      "source_id": "sym_641f471225a8d6e8d370a0e0",
+      "symbol": "ItemDye.Channel",
+      "canonical_case_ids": [
+        "equipment::sym_641f471225a8d6e8d370a0e0"
+      ],
+      "frozen_location": {
+        "file": "v2/internal/db/store.go",
+        "line": 54,
+        "column": 2,
+        "end_line": 54
+      },
+      "current_register_classification": "lane",
+      "audit_category": "investigated_sensitivity_blocker",
+      "finding": "The native Channel permutation was delivered and restored under the exact sensitive white Color baseline, but the white upper plate stayed unchanged. Final material admission and rendered-region use remain unresolved.",
+      "known_evidence": [
+        "equipment/dye-channel-root-review002.json",
+        "equipment/re-item-dye-channel-001/native-channel-002-evidence.json",
+        "equipment/re-item-dye-channel-001/archive-verification-002.json"
+      ],
+      "proposed_next_action": "Preserve Root153 inconclusive. A newly qualified final material/region join is required; no new palette or channel sweep.",
+      "limits": "Root139 Color does not qualify Channel; appearance hair palette paths do not supply equipment equivalence.",
+      "inventory_or_status_changed": false
+    },
+    {
+      "source_id": "sym_8d3165d6550d4f47ecfa3957",
+      "symbol": "CharacterProgression.Values",
+      "canonical_case_ids": [
+        "equipment::sym_8d3165d6550d4f47ecfa3957"
+      ],
+      "frozen_location": {
+        "file": "v2/internal/bap/resource_state.go",
+        "line": 29,
+        "column": 2,
+        "end_line": 29
+      },
+      "current_register_classification": "lane",
+      "audit_category": "genuine_unplanned_control_with_UI_prerequisite",
+      "finding": "CharacterProgression.Values is a real selected root 8 tuple output, distinct from item XP. The existing typed sparse progression writer and catalog provide a concrete reputation candidate, but the retained Rahool original exposes only Reputation Details, not a readable numeric rank/bar control.",
+      "known_evidence": [
+        "v2/internal/bap/character_progressions.go:14-39",
+        "v2/internal/bap/resource_state.go:96-110,271-283",
+        "v2/internal/bap/bounties.go:88-126",
+        "v2/internal/investment/import_progressions.json:294-320",
+        "equipment/eq-cryptarch-sale-001-result.json#original_images"
+      ],
+      "proposed_next_action": "Best genuinely new field candidate: first qualify the ordinary Rahool Reputation Details rank/progress surface without a transaction. Only after a readable positive baseline, propose one current-total tuple component at slot 13 with definition index 126 held. No runtime is authorized by this source-only audit.",
+      "limits": "No claim that the existing label proves count sensitivity. Daily/weekly semantics, all 127 slots, earned reputation, character level and item XP remain separate. Final getter absence alone would not block a legal one-field contrast once the numeric UI recipient is actually qualified.",
+      "inventory_or_status_changed": false
+    },
+    {
+      "source_id": "sym_9730439ce05ca15b3a9ed33c",
+      "symbol": "RuntimeUnlockValue.Value",
+      "canonical_case_ids": [
+        "equipment::equipment.generated.summary.scalar_value"
+      ],
+      "frozen_location": {
+        "file": "internal/bapwire/generated_profile.go",
+        "line": 37,
+        "column": 2,
+        "end_line": 37
+      },
+      "current_register_classification": "lane",
+      "audit_category": "investigated_reader_blocker",
+      "finding": "RuntimeUnlockValue.Value is signed32 data for its scalar ID in source 1. The current pair ID 37/value 2 lacks a grounded visible recipient or units.",
+      "known_evidence": [
+        "internal/bapwire/generated_profile.go:33-37,73-78",
+        "identity/generated-response-dispatch-source-review.json",
+        "inventory/root-scope-adjudications.jsonl:944"
+      ],
+      "proposed_next_action": "Keep paired with the exact unresolved scalar reader. No summary value mutation without an identified consumer.",
+      "limits": "Value 2 is not inferred to be flag true, a native history status, a rank or a generic score.",
+      "inventory_or_status_changed": false
+    },
+    {
+      "source_id": "sym_98940946e6db1dd4fd133d1e",
+      "symbol": "TalentStep.PassivePerks",
+      "canonical_case_ids": [
+        "equipment::sym_98940946e6db1dd4fd133d1e"
+      ],
+      "frozen_location": {
+        "file": "v2/internal/investment/talents.go",
+        "line": 14,
+        "column": 2,
+        "end_line": 14
+      },
+      "current_register_classification": "lane",
+      "audit_category": "source_bound_distinct_gameplay_output_unqualified",
+      "finding": "PassivePerks identifies installed compact perk indices derived from native step/property and forwarded to World metadata. Actual perk gameplay is a different output family from the accepted World grenade pattern.",
+      "known_evidence": [
+        "v2/internal/investment/talents.go",
+        "identity/source-association-003-evidence.json#passive-perk-selectors",
+        "inventory/root-scope-adjudications.jsonl:1646"
+      ],
+      "proposed_next_action": "Retain source binding plus the specific unresolved live perk consumer. No per-perk content sweep; a single named supported perk with a positive actual behavior would ground a later plan.",
+      "limits": "Tooltip perk text, Grid editor and grenade pattern do not independently establish a passive gameplay effect or every catalog value.",
+      "inventory_or_status_changed": false
+    },
+    {
+      "source_id": "sym_b1399e5a905b7bf45ec82dfc",
+      "symbol": "ItemVisualDefinition.DefaultDyes",
+      "canonical_case_ids": [
+        "equipment::sym_b1399e5a905b7bf45ec82dfc"
+      ],
+      "frozen_location": {
+        "file": "v2/internal/investment/api_items.go",
+        "line": 34,
+        "column": 2,
+        "end_line": 34
+      },
+      "current_register_classification": "lane",
+      "audit_category": "composition_source_and_accepted_output_reuse",
+      "finding": "DefaultDyes seeds the same resolved channel/palette map before shader existing-channel replacements, instance overrides and locked palettes. It is not an extra native array or independent output field.",
+      "known_evidence": [
+        "v2/internal/investment/api_items.go:34",
+        "v2/internal/bap/equipment_dyes.go:13-56",
+        "equipment/re-dye-consumers-001/source-review.json",
+        "equipment/eq-item-dye-001-result.json"
+      ],
+      "proposed_next_action": "Root may adjudicate this catalog occurrence as a default-composition source binding to the already qualified final Color output. Keep the precedence/default role explicit; no default-palette repeat.",
+      "limits": "Held default values and Root139 final Color do not causally qualify every composition precedence branch or the Channel reader.",
+      "inventory_or_status_changed": false
+    },
+    {
+      "source_id": "sym_bc1cc48ec561c09c061b89b0",
+      "symbol": "NativeStatLight",
+      "canonical_case_ids": [
+        "equipment::eqenum_81ef41f318df386b9656"
+      ],
+      "frozen_location": {
+        "file": "v2/internal/investment/weapon_stats.go",
+        "line": 10,
+        "column": 2,
+        "end_line": 10
+      },
+      "current_register_classification": "lane",
+      "audit_category": "named_enum_source_filter_and_existing_name_association",
+      "finding": "Installed native stat index 0 resolves through the qualified stat table to public hash 2391494160 and Light/STAT_LIGHT. BaseWeaponStats explicitly filters this index. Root190 concerns the own roster cached-stat Value with held index 0, not a per-weapon Light emission.",
+      "known_evidence": [
+        "v2/internal/investment/weapon_stats.go:8-12,44-58",
+        "identity/source-association-008-evidence.json#native-stat-light-index",
+        "equipment/re-world-stats-001/installed-stat-source.json",
+        "equipment/roster-light-stat0-root-independent-review001.json"
+      ],
+      "proposed_next_action": "Preserve the installed name/source association and exact filter role. Root should decide named-enum scope; no attempt to visualize a per-weapon value removed by the ordinary producer.",
+      "limits": "No DB Light units, generic NativeStat.Index effect, World/remote Light result or extra per-weapon stat0 visual pass.",
+      "inventory_or_status_changed": false
+    },
+    {
+      "source_id": "sym_e695778ba6258f3c5a6d5b63",
+      "symbol": "QuestVendorBinding.ChoiceHash",
+      "canonical_case_ids": [
+        "equipment::sym_e695778ba6258f3c5a6d5b63"
+      ],
+      "frozen_location": {
+        "file": "v2/internal/investment/reward_policies.go",
+        "line": 121,
+        "column": 2,
+        "end_line": 121
+      },
+      "current_register_classification": "lane",
+      "audit_category": "genuine_policy_branch_missing_owned_fixture",
+      "finding": "ChoiceHash selects a public reward entry for a matching native vendor tuple. Nonzero bindings exist; one concrete starter route is Requisition a New Weapon kind 0x9751 at vendor 25/event 24/action 0/sale 249, choice public hash 727840013 (Marshal-A). The stopped owned fixture contains no such quest item.",
+      "known_evidence": [
+        "v2/internal/investment/quest_progression_policies.json#/transitions/6",
+        "v2/internal/investment/reward_policies.go:121",
+        "v2/internal/db/quest_vendor_actions.go:170-189,235-257",
+        "equipment/eq-zavala-vendor-event-001-result.json",
+        "equipment/unready213-source-audit001.json#read_only_fixture_check"
+      ],
+      "proposed_next_action": "Keep unplanned with the precise missing eligible owned step and readable native choice panel as prerequisites. No new quest, catalog override or transaction in this audit.",
+      "limits": "Existing Zavala ChoiceHash 0 proves no nonzero choice behavior. Sale row, public choice hash, compact kind and runtime item key are separate identities; no blanket policy probability or all-choice requirement.",
+      "inventory_or_status_changed": false
+    },
+    {
+      "source_id": "sym_f81599b7e3633d02a17623e9",
+      "symbol": "QuestVendorBinding.SaleIndex",
+      "canonical_case_ids": [
+        "equipment::sym_f81599b7e3633d02a17623e9"
+      ],
+      "frozen_location": {
+        "file": "v2/internal/investment/reward_policies.go",
+        "line": 120,
+        "column": 2,
+        "end_line": 120
+      },
+      "current_register_classification": "lane",
+      "audit_category": "existing_action_lookup_reuse_owner_decision",
+      "finding": "Root204 original request 1852 carries Sale 113, exactly matched by this binding in the accepted Zavala action. It is the local native sale row, distinct from the separate vendor 17 Cryptarch sale 113.",
+      "known_evidence": [
+        "v2/internal/bap/quest_rewards.go:14-23",
+        "v2/internal/investment/reward_policies.go:120,127-132",
+        "v2/internal/db/quest_vendor_actions.go:85-92",
+        "equipment/re-zavala-vendor-event-001/closed-action-review001.json"
+      ],
+      "proposed_next_action": "Root may retain this exact tuple lookup as source binding or separately review an observational reuse. No fresh sale or dialog action is needed.",
+      "limits": "No isolated SaleIndex causality, price, dialog -1 result, independent ChoiceHash, or meaning inferred from equal sale numbers across vendors.",
+      "inventory_or_status_changed": false
+    }
+  ],
+  "owner_decisions_needed": [
+    "Exact source/observational reuse of the two prioritized existing operands, without automatic visual promotion or a fresh experiment.",
+    "Whether catalog producers, enum filters and allocator metadata are sufficiently described by their source roles plus existing scoped recipient evidence under the named-field audit.",
+    "Only if a new distinct live field is needed: qualify the CharacterProgression.Values reputation widget before staging a private treatment."
+  ],
+  "validation": {
+    "input_hash_matches": true,
+    "exact_source_ids": 15,
+    "all_15_accounted_once": true,
+    "current_source_hashes_rechecked": 19,
+    "original_operand_payloads_decoded": 2,
+    "evidence_paths_exist": true,
+    "SQLite_source_hash_held": true,
+    "inventories_statuses_unchanged": true,
+    "runtime_build_assets_or_RE_started": false
+  }
+}

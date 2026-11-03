@@ -36,7 +36,7 @@ func TestEyeGateLordScanTokenPreservesPlayerAndFrozenRetry(t *testing.T) {
 	defer cancel()
 	key := StorySensorKey{storyCommonRegistry, 12, 5}
 	live := initialPlayerSensorState(0x2000000011f35ec8)
-	live.Level = 40
+	live.LevelMetric = 40
 	live.Core = PlayerCore{ContentOrdinal: 4, DefinitionHash: 0xaabbccdd, Unknown08: true, Unknown09: true}
 	live.Adjustments = []PlayerAdjustment{{Unknown00: 3, Unknown04: 4}}
 	live.ObjectTokens = []uint32{0xdeadbeef}
@@ -82,7 +82,7 @@ func TestEyeGateLordScanTokenPreservesPlayerAndFrozenRetry(t *testing.T) {
 		t.Fatal(err)
 	}
 	current := core.MissionAuthority[key].(missionPlayerState).PlayerSensorState
-	if current.CharacterKey != live.CharacterKey || current.Core != live.Core || current.Level != live.Level ||
+	if current.CharacterKey != live.CharacterKey || current.Core != live.Core || current.LevelMetric != live.LevelMetric ||
 		!reflect.DeepEqual(current.Adjustments, live.Adjustments) || core.Senses[key].Sequence != 77 ||
 		!reflect.DeepEqual(*core.Senses[key].PlayerState, live) || !reflect.DeepEqual(current.ObjectTokens, []uint32{gateLordScanToken}) {
 		t.Fatal("scan token replaced native identity, readiness or player observation")
@@ -494,7 +494,7 @@ func TestEyeGateLordCheckpointSpawnUsesCurrentResidentDefault(t *testing.T) {
 				t.Fatal(err)
 			}
 			life, err := readActivityLifetimeRecord(records[StorySensorKey{checkpoint.Admission.Registry, 16, checkpoint.Admission.Lifetime}])
-			if err != nil || life.SpawnOverrideSlice != spawn.Current || life.SpawnPointName != gateLordCheckpointSpawn {
+			if err != nil || life.SpawnOverrideSlice != spawn.Current || life.SpawnGroupName != gateLordCheckpointSpawn {
 				t.Fatal("cold/retry checkpoint fell back to the original Headlands insertion", life, err)
 			}
 		}
@@ -520,7 +520,7 @@ func TestEyeGateLordCheckpointSpawnUsesCurrentResidentDefault(t *testing.T) {
 				t.Fatal(err)
 			}
 			life := commands[0].State.(ActivityLifetimeState)
-			if life.SpawnOverrideSlice != tc.want || tc.want >= 0 && life.SpawnPointName != gateLordCheckpointSpawn {
+			if life.SpawnOverrideSlice != tc.want || tc.want >= 0 && life.SpawnGroupName != gateLordCheckpointSpawn {
 				t.Fatal("serving lifetime lost current earned phase spawn fences", life)
 			}
 		})

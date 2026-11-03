@@ -1,0 +1,17 @@
+--- before/actor_sensor_state.go
++++ after/actor_sensor_state.go
+@@ -30,9 +30,11 @@
+ 	Unknown04, Unknown05 uint8
+ 	Unknown08            []uint32
+ 	Reference            SensorReference
+-	// ParameterIndex selects a float from the referenced parameter table for
+-	// native transform evaluation. -1 leaves no pending parameter; authored
+-	// bounds and visible route behavior remain unqualified. Native route+2c.
++	// ParameterIndex selects a referenced float for conditional transform
++	// initialization. This authority path queues it only when no actor handle
++	// exists at the allocation check; hot updates clear the pending input
++	// (00257034..0025712c). -1 also leaves no pending parameter. Native route+2c.
++	// Authored bounds and visible effects require a qualified recipient.
+ 	ParameterIndex int64 `json:"Operation"`
+ 	// Native0025697c writes these names to expression inputs and scalar
+ 	// variables. They are retained configuration, not AI performance arguments.

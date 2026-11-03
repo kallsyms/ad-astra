@@ -1,0 +1,84 @@
+--- PURE034/v2/internal/bap/generated_responses.go
++++ PRIVATE013/v2/internal/bap/generated_responses.go
+@@ -22,15 +22,25 @@
+ }
+ 
+ func (s *Session) generatedCompletionMessage(token uint16, responseContext uint32) (outboundMessage, error) {
++	return s.generatedCompletionMessage013(context.Background(), token, responseContext)
++}
++
++func (s *Session) generatedCompletionMessage013(ctx context.Context, token uint16, responseContext uint32) (outboundMessage, error) {
+ 	if token == GeneratedTokenCharacterRoster {
+ 		return s.characterRosterMessage(context.Background(), responseContext)
+ 	}
+ 	var payload []byte
+ 	var err error
++	var source1Guard *source1Guard013
+ 	switch token {
+ 	case GeneratedTokenSummary:
++		state, guard, stateErr := s.source1Summary013(ctx, time.Now())
++		if stateErr != nil {
++			return outboundMessage{}, stateErr
++		}
++		source1Guard = guard
+ 		payload, err = (bapwire.GeneratedSummaryResponse{
+-			Status: StatusOK, State: generatedSummaryState(time.Now()),
++			Status: StatusOK, State: state,
+ 		}).Marshal()
+ 	case GeneratedTokenProfileGate:
+ 		account, _, accountErr := s.rosterDatabaseState(context.Background())
+@@ -41,10 +51,15 @@
+ 		if keyErr != nil {
+ 			return outboundMessage{}, keyErr
+ 		}
++		state, guard, stateErr := s.source1Summary013(ctx, time.Now())
++		if stateErr != nil {
++			return outboundMessage{}, stateErr
++		}
++		source1Guard = guard
+ 		payload, err = (bapwire.GeneratedProfileResponse{
+ 			Status: StatusOK, Sequence: int32(s.nextGeneratedSequence() >> 4),
+ 			AccountKey: key, Unknown10: 0x98895613, Unknown14: 0x9f5b1e4d,
+-			State: generatedSummaryState(time.Now()),
++			State: state,
+ 		}).Marshal()
+ 	default:
+ 		// 02be participation and 0068 Director preparation both return
+@@ -55,5 +70,7 @@
+ 	if err != nil {
+ 		return outboundMessage{}, err
+ 	}
+-	return outboundEncryptedMessage(MsgGeneratedResponse, responseContext, payload), nil
++	message := outboundEncryptedMessage(MsgGeneratedResponse, responseContext, payload)
++	message.source1Guard013 = source1Guard
++	return message, nil
+ }
+--- PURE034/v2/internal/bap/server.go
++++ PRIVATE013/v2/internal/bap/server.go
+@@ -61,6 +61,7 @@
+ }
+ 
+ type outboundMessage struct {
++	source1Guard013             *source1Guard013
+ 	missionMembershipForwarded  bool
+ 	missionMembershipOrigin     missionMembershipOrigin
+ 	activityCompletion          *activityCompletionReceipt
+@@ -801,6 +802,9 @@
+ 	wires := make([][]byte, 0, len(messages))
+ 	totalLen := 0
+ 	for _, msg := range messages {
++		if err := msg.source1Guard013.validate(s); err != nil {
++			return err
++		}
+ 		if !s.validPeerDetailsPublication(context.Background(), msg.peerDetailsPublication) {
+ 			// An obsolete standalone observation is not a transport failure. No
+ 			// encryption or write occurred, and its receipt remains unwritten.
+@@ -1391,7 +1395,7 @@
+ }
+ 
+ func (s *Session) sendGeneratedCompletion(ctx context.Context, token uint16, context uint32) error {
+-	msg, err := s.generatedCompletionMessage(token, context)
++	msg, err := s.generatedCompletionMessage013(ctx, token, context)
+ 	if err != nil {
+ 		return err
+ 	}

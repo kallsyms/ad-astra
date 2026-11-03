@@ -1,0 +1,81 @@
+{
+  "containers": {
+    "d1-visual-semantics-equipment-20261026-server": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-10-27T20:34:54.941035739Z",
+      "FinishedAt": "2026-10-27T20:45:10.692460258Z"
+    },
+    "d1-visual-semantics-equipment-20261026-client": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 143,
+      "Error": "",
+      "StartedAt": "2026-10-27T20:32:16.313438487Z",
+      "FinishedAt": "2026-10-27T20:45:11.186039885Z"
+    }
+  },
+  "closed_db_sha256": "1a163eaadc518b0a4ecc66a3e8b55dae31c6df6c9a4c590fc651b51fa27a061a",
+  "source_db_sha256": "bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39",
+  "closed_backup_all_rows_and_schema_equal": true,
+  "closed_backup_byte_equality_assumed": false,
+  "held_item_and_character_tuple_unchanged": true,
+  "source_vs_closed_table_changes": {
+    "account_preferences": {
+      "before_rows": 1,
+      "after_rows": 1,
+      "changed_columns_when_row_order_matches": [
+        "state_hex"
+      ]
+    },
+    "accounts": {
+      "before_rows": 1,
+      "after_rows": 1,
+      "changed_columns_when_row_order_matches": [
+        "updated_at"
+      ]
+    },
+    "activity_sessions": {
+      "before_rows": 18,
+      "after_rows": 20,
+      "changed_columns_when_row_order_matches": null
+    },
+    "login_session_keys": {
+      "before_rows": 16,
+      "after_rows": 2,
+      "changed_columns_when_row_order_matches": null
+    },
+    "login_sessions": {
+      "before_rows": 16,
+      "after_rows": 2,
+      "changed_columns_when_row_order_matches": null
+    },
+    "resource_sequences": {
+      "before_rows": 43,
+      "after_rows": 46,
+      "changed_columns_when_row_order_matches": null
+    }
+  },
+  "runtime_log_sha256": "0a1bdf9fe68f02b182b9e728bfcd14d4aeb4048e9b45eddba47c3519216b6785",
+  "effective_runtime_log_lines": [
+    "  PPU Decoder: Recompiler (LLVM)",
+    "  SPU Decoder: Recompiler (LLVM)",
+    "  Renderer: Vulkan",
+    "\u00b7! 0:00:00.576315 RSX: Vulkan: Renderer initialized on device 'NVIDIA GeForce RTX 3060 Ti'",
+    "\u00b7! 0:00:01.182098 {cellAudio Thread} cellAudio: cellAudio initializing. Backend: Null"
+  ],
+  "restoration_receipt_sha256": "3c211bedfaeaf52186a7eec25284526c500cce9dbe78c28c8673e7bc9dd4c462",
+  "scope": "Closed unchanged source canary. No stat mutation, equip, target or damage action."
+}

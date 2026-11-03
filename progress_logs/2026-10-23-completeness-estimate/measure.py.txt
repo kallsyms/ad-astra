@@ -1,0 +1,76 @@
+"""Reproduce scoped estimates from reviewed inventories; not a gameplay census."""
+from pathlib import Path
+import gzip
+import hashlib
+import json
+
+OUT = Path('progress_logs/2026-10-23-completeness-estimate')
+ROOT = Path('progress_logs/2026-10-22-story-av-pass')
+provenance = {}
+
+
+def read(path):
+    raw = path.read_bytes()
+    provenance[str(path)] = hashlib.sha256(raw).hexdigest()
+    return json.loads(gzip.decompress(raw) if path.suffix == '.gz' else raw)
+
+
+def metric(name, numerator, denominator, unit, limits):
+    return dict(name=name, numerator=numerator, denominator=denominator,
+                percent=round(100 * numerator / denominator, 1), unit=unit,
+                limits=limits)
+
+
+guardian = read(ROOT / 'guardian-intro/squad-wave-inventory.json.gz')
+observed = [g for g in guardian['groups'] if g['retail_positive_observations']]
+implemented = [g for g in observed if g['classification'] == 'implemented_member_demand_definition']
+remaining = [g for g in observed if g not in implemented]
+# Explicitly reviewed second-pass successor; do not silently treat an old
+# inventory as current. Current source and the accepted report are pinned.
+dock = [g for g in remaining if g['controller_key'] == '062dd95d:1:7']
+assert len(dock) == 1
+for path in [Path('v2/internal/bap/guardian_effect_commands.go'), Path('progress_logs/2026-10-23-mission-second-pass/guardian-intro/README.md')]:
+    provenance[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+implemented += dock
+remaining = [g for g in remaining if g not in dock]
+assert len(observed) == 17 and len(remaining) == 1
+
+archive = read(ROOT / 'the-archive/population-inventory.json')
+squads = [g for g in archive['groups'] if g.get('ordinary_mission_registry') and g['key'].split(':')[1] == '1']
+used = [g for g in squads if g['category'] == 'used']
+assert len(squads) == archive['source_squads'] == 45
+assert len(used) == archive['used_ordinary_squads'] == 39
+
+feedback = read(ROOT / 'the-archive/after-evaluation.json.gz')
+refs = {}
+occurrences = []
+for finding in feedback['findings']:
+    status = finding['controller_output']['status']
+    if status not in ('compatible_controller_emitted', 'missing_compatible_controller_output'):
+        continue
+    assert finding['audible_asset_identity']['status'] == 'supported'
+    refs.setdefault(finding['reference'], set()).add(status)
+    occurrences.append(status)
+represented = sum('compatible_controller_emitted' in statuses for statuses in refs.values())
+
+result = {
+    'scope': 'Illustrative, explicitly different denominators. No global completeness estimate and no new RPCS3/audio analysis.',
+    'measurements': [
+        metric('Guardian observed squad-identity producer coverage', len(implemented), len(observed), 'unique F1 identities with positive retail demand',
+               '15 prior implemented definitions plus reviewed Dock successor. Not total enemy count, actual allocation/visibility, repeated-wave coverage or correct timing. All65 catalogue groups are not the denominator.'),
+        metric('Archive authored ordinary mission squad coverage', len(used), len(squads), 'mission-owned authored F1 groups',
+               'Six follow groups have unresolved ordinary activation. Source occupancy proxy, not proof they all should spawn or did spawn. Four separate fixed actor owners excluded.'),
+        metric('Archive qualified observed VO asset representation', represented, len(refs), 'distinct reviewed speech WAV identities',
+               'Qualified observed subset only, not exhaustive transcript lines. Compatible controller emission does not prove native audible playback or correct trigger timing.'),
+        metric('Archive qualified VO observation representation', occurrences.count('compatible_controller_emitted'), len(occurrences), 'reviewed recording/asset occurrences',
+               'Repeated reference in two recordings is counted twice here; use distinct-asset measure for content coverage.'),
+    ],
+    'guardian_remaining_group': [{'key': g['controller_key'], 'name': g['name']} for g in remaining],
+    'archive_unresolved_groups': [{'key': g['key'], 'name': g['name']} for g in squads if g['category'] != 'used'],
+    'archive_vo_assets': {key: sorted(value) for key, value in sorted(refs.items())},
+    'music_time_coverage_percent': None,
+    'music_null_reason': 'No complete independently detected/verified music-present interval denominator; sparse reference fingerprints cannot supply it.',
+    'provenance_sha256': provenance,
+}
+(OUT / 'measurements.json').write_text(json.dumps(result, indent=2) + '\n')
+print(json.dumps(result['measurements'], indent=2))

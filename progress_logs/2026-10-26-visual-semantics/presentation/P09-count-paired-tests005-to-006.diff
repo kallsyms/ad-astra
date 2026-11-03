@@ -1,0 +1,71 @@
+--- tests005
++++ tests006
+@@ -19,10 +19,12 @@
+ 	main, s, site := admittedWarsatProgressSession(t)
+ 	core := s.selectedCore
+ 	now := time.Now()
+-	event := &patrolPublicEvent{SiteID: site.id(), Occurrence: 1, Phase: publicEventDeploy,
+-		Deadline: now.Add(warsatDeployWindow).UnixMilli(), Wave: -1, owner: core,
+-		ringPresent: true, ringPlayers: 1, published: core, publishedPhase: publicEventDeploy,
+-		publishedWave: -1, retainedPhase: publicEventDeploy, retainedWave: -1, lastTick: now}
++	event := &patrolPublicEvent{SiteID: site.id(), Occurrence: 1, Phase: publicEventDefend,
++		Deadline: now.Add(warsatDefenseLimit).UnixMilli(), Wave: 0, owner: core,
++		Participated: true, objectInactive: true, lastObjectSequence: 1, captureOwner: core,
++		NativeCapture: &publicEventCaptureProgress{FractionCode: 0, OwnerTeam: -2, ResetRevision: 3},
++		ringPresent: false, ringPlayers: 0, published: core, publishedPhase: publicEventDefend,
++		publishedWave: 0, retainedPhase: publicEventDefend, retainedWave: 0, lastTick: now}
+ 	main.activity.publicEvents = &patrolPublicEvents{Events: map[int32]*patrolPublicEvent{8: event}}
+ 	s.outbound = make(chan outboundBatch, 8)
+ 	s.conn = &storyPartialWriteConn{}
+@@ -40,14 +42,17 @@
+ 	defer cancel()
+ 	batch := nextStoryBatch(t, ctx, s)
+ 	if err := finishStoryBatch(s, batch); err != nil {
+-		t.Fatal("ordinary deploy writer", err)
++		t.Fatal("ordinary Defend writer", err)
+ 	}
+ 	if err := <-done; err != nil {
+-		t.Fatal("ordinary deploy publication", err)
++		t.Fatal("ordinary Defend publication", err)
+ 	}
+ 	_, monitor := nativeWarsatRingReport(t)
++	// Guard-boundary variant of the independently native-decoded monitor:
++	// empty contact is false/false and biased signed count0; occurrence stays1.
++	monitor.NativeFields[0], monitor.NativeFields[1], monitor.NativeFields[2] = 0, 0, 0x80000000
+ 	core.Senses[site.Monitor.key()] = monitor
+-	event.ringPresent, event.ringPlayers = true, 1
++	event.ringPresent, event.ringPlayers = false, 0
+ 	group, _ := core.localMembershipGroup()
+ 	reference, _ := core.auxiliarySceneReference(nil)
+ 	request := visualSemanticsProbeRequest{CaseID: "capture", Action: "capture", Scope: "activity", Domain: visualCountDomain,
+@@ -350,3 +355,30 @@
+ 		t.Fatal("replacement activity queued a publication")
+ 	}
+ }
++
++func TestVisualCountDefendDriftRefusesWithoutOverwrite(t *testing.T) {
++	for _, test := range []struct {
++		name string
++		mutate func(*patrolPublicEvent, *selectedAccountCore)
++	}{
++		{"wave", func(e *patrolPublicEvent, _ *selectedAccountCore) { e.Wave++ }},
++		{"percent", func(e *patrolPublicEvent, _ *selectedAccountCore) { e.Percent++ }},
++		{"progress", func(e *patrolPublicEvent, _ *selectedAccountCore) { e.ProgressMillis++ }},
++		{"fraction", func(e *patrolPublicEvent, _ *selectedAccountCore) { e.NativeCapture.FractionCode++ }},
++		{"reset", func(e *patrolPublicEvent, _ *selectedAccountCore) { e.NativeCapture.ResetRevision++ }},
++		{"participation", func(e *patrolPublicEvent, _ *selectedAccountCore) { e.Participated = false }},
++		{"outside", func(e *patrolPublicEvent, _ *selectedAccountCore) { e.ringPresent, e.ringPlayers = true, 1 }},
++		{"native-contact", func(_ *patrolPublicEvent, c *selectedAccountCore) { r := c.Senses[StorySensorKey{0x25211add,28,221}]; r.NativeFields[0] = 1; r.NativeFields[2] = 0x80000001; c.Senses[r.Sensor] = r }},
++	} {
++		t.Run(test.name, func(t *testing.T) {
++			fixture, activity, session, request := visualCountTrial(t)
++			if _, err := visualCountApply(t, fixture, activity, session, request); err != nil { t.Fatal(err) }
++			before, _ := json.Marshal(session.selectedCore.MissionAuthority[visualCountKey])
++			test.mutate(activity.publicEvents.Events[8], session.selectedCore)
++			request.Action, request.Field, request.Value = "arm", "/ObjectiveCount", json.RawMessage("1")
++			if _, err := visualCountApply(t, fixture, activity, session, request); err == nil { t.Fatal("Defend drift accepted") }
++			if len(session.outbound) != 0 { t.Fatal("drift enqueued a publication") }
++			visualCountSnapshotEquals(t, session, before)
++		})
++	}
++}

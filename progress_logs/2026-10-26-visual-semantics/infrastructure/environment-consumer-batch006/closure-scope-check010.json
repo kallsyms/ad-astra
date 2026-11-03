@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "checks": [
+    "server actual immutable scope",
+    "server refuses foreignCID",
+    "server refuses foreignImage",
+    "server refuses foreignPhase",
+    "server refuses foreignMount",
+    "client actual immutable scope",
+    "client refuses foreignCID",
+    "client refuses foreignImage",
+    "client refuses foreignPhase",
+    "client refuses foreignMount"
+  ],
+  "close_script_sha256": "c25641bf91dbd811958bd3a1f2b1b447bb2a02d5bc3edc090d5f1327199b9265",
+  "scope": "Actual created CID metadata plus modeled independent foreign scope refusals. No stop/start/native/control performed; not a runtime cleanup claim."
+}

@@ -1,0 +1,381 @@
+package bap
+
+// Private Source042 uses only the normal typed mission publisher. The empty
+// resident filter and initial nonnull movie Source are disclosed setup. F16,
+// player tokens, enemies and mission progression are not changed here.
+
+import (
+	"bytes"
+	"context"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"slices"
+	"sync/atomic"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+const environmentHeroReturnPrefix = "ENV-CINEMATIC-SOURCE042-"
+const environmentHeroReturnBaseline = "ENV-CINEMATIC-SOURCE042"
+const environmentHeroReturnAccount = "generated-destination"
+const environmentHeroReturnOwner = "generated-destination/generated-destination:titan-light8"
+const environmentHeroReturnCharacter uint64 = 0x2000000011f35ec8
+const environmentHeroReturnSensor = "phase_touchdown_secure_breech.lz_dustoff_cinematic"
+
+var source042MovieKey = StorySensorKey{theDreadnaughtMission, 6, 52}
+var source042FilterKey = StorySensorKey{theDreadnaughtMission, 33, 80}
+var source042FilterReference = SensorReference{Registry: theDreadnaughtMission, Family: 33, Index: 80}
+
+// This private cold-admission scaffold changes one disposable definition only.
+// Dreadnaught has no saved Director Hull checkpoint: this is not earned progress.
+// Keep the normal scene constructor and player-ready publication. Suppress only
+// its initial infiltrate objective projection, whose map16 lifetime belongs to
+// the skipped intro route, so the received Hull lifetime stays Playing/map1.
+func init() {
+	definition := activityDefinitions[theDreadnaughtSelection]
+	definition.Global.InitialInsertion = 8
+	definition.Global.InitialLoad = InitialActivityLoadIdle
+	mission := *definition.Mission
+	mission.Startup = nil
+	normalProject := mission.Project
+	mission.Project = func(ctx context.Context, activity *activityInstance, command game.Command, state map[string]any) error {
+		if command.Type == "objective.activate" && command.Objective == "infiltrate" {
+			return nil
+		}
+		return normalProject(ctx, activity, command, state)
+	}
+	definition.Mission = &mission
+	activityDefinitions[theDreadnaughtSelection] = definition
+}
+
+func environmentHeroReturnLocalServer(session *Session) bool {
+	return session != nil && session.server != nil && !session.server.RequireAuthentication &&
+		session.authenticatedAccountID == "" && len(session.server.LocalAccountBindings) == 1 &&
+		session.server.LocalAccountBindings["172.30.234.20"] == environmentHeroReturnAccount &&
+		session.registryAccountID() == environmentHeroReturnAccount && connectionHost(session.remote) == "172.30.234.20"
+}
+
+func environmentHeroReturnSingleMain(registry *Registry) (*Session, error) {
+	if registry == nil || !registry.mu.TryRLock() {
+		return nil, errStoryPublicationScope
+	}
+	defer registry.mu.RUnlock()
+	var main *Session
+	for _, session := range registry.sessions {
+		if session.role != "main" || session.closed.Load() {
+			continue
+		}
+		if main != nil || !environmentHeroReturnLocalServer(session) {
+			return nil, errStoryPublicationScope
+		}
+		main = session
+	}
+	if main == nil {
+		return nil, errStoryPublicationScope
+	}
+	return main, nil
+}
+
+type environmentHeroReturnStage uint8
+
+const (
+	environmentHeroReturnUnprepared environmentHeroReturnStage = iota
+	environmentHeroReturnCaptured
+	environmentHeroReturnFilterPrepared
+	environmentHeroReturnNormalized
+	environmentHeroReturnControlled
+	environmentHeroReturnStopped
+	environmentHeroReturnBlocked
+)
+
+func environmentHeroReturnScope(session *Session, core *selectedAccountCore) error {
+	if !environmentHeroReturnLocalServer(session) || core == nil || session.closed.Load() || session.selectedCore != core ||
+		!session.selectedCoreOwned || !core.Published || !core.ClientSceneInitialized || core.PeerWithdrawn ||
+		core.Role != SelectedAccountPrimaryStream || session.resourceJoinRole != SelectedAccountPrimaryStream ||
+		session.resourceJoinGeneration == 0 || core.Catalog != "the-dreadnaught" || core.Selection != theDreadnaughtSelection ||
+		core.Join.Identity.AccountKey != 0x400000000abad13f || core.Join.Identity.CharacterKey != environmentHeroReturnCharacter ||
+		session.resourceJoin == nil || session.resourceJoin.Identity != core.Join.Identity ||
+		session.resourceJoin.ServiceToken != core.Join.ServiceToken || binary.BigEndian.Uint64(session.serviceToken[:]) != core.Join.ServiceToken {
+		return fmt.Errorf("Source042 requires the exact isolated row3 primary owner/join")
+	}
+	if _, err := environmentHeroReturnSingleMain(session.server.Registry); err != nil {
+		return fmt.Errorf("%w: Source042 requires one owned main", err)
+	}
+	wire := session.restorationWire()
+	if wire.current == nil || wire.current.Index != 8 || wire.pendingScene != nil ||
+		wire.handoff && !wire.purgeReceived || core.Publication.loadPending() || core.Load.GoalPhase != 0 ||
+		core.Globals.InsertionPoint != 8 || core.Definition.InitialInsertion != 8 {
+		return fmt.Errorf("Source042 requires settled diagnostic Hull current8")
+	}
+	player := core.Senses[core.primaryPlayerSensorKey()]
+	if player.Sequence == 0 || player.LoadEpoch != wire.sensorEpoch || player.PlayerState == nil ||
+		player.PlayerState.Core.ContentOrdinal != 1 || !player.PlayerState.Core.Ready() || !player.PlayerState.Core.Started() {
+		return fmt.Errorf("Source042 lacks actual content1 Ready/Started")
+	}
+	received, ok := core.MissionAuthority[core.primaryPlayerSensorKey()].(missionPlayerState)
+	if !ok || received.CharacterKey != environmentHeroReturnCharacter {
+		return fmt.Errorf("Source042 received player ownership differs")
+	}
+	life, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	if !ok || life.Phase != ActivityLifetimePlaying || life.PhaseIndex != 0 || life.PhaseHash != 0xbf4b63f0 || life.MapBubble != 1 {
+		return fmt.Errorf("Source042 requires the held playing Hull lifetime")
+	}
+	return nil
+}
+
+func environmentHeroReturnClone(movie CinematicSensorState) CinematicSensorState {
+	movie.Unknown18 = slices.Clone(movie.Unknown18)
+	movie.Unknown9C = slices.Clone(movie.Unknown9C)
+	return movie
+}
+
+type source042Values struct {
+	Movie  missionSensorState
+	Filter missionSensorState
+}
+
+func source042Snapshot(core *selectedAccountCore) source042Values {
+	values := source042Values{Movie: core.MissionAuthority[source042MovieKey], Filter: core.MissionAuthority[source042FilterKey]}
+	if movie, ok := values.Movie.(CinematicSensorState); ok {
+		values.Movie = environmentHeroReturnClone(movie)
+	}
+	return values
+}
+
+func source042Initial(values source042Values) bool {
+	if values.Movie != nil {
+		movie, ok := values.Movie.(CinematicSensorState)
+		if !ok || movie.Phase != CinematicIdle || movie.Unknown00 != 0 || movie.Unknown08 || movie.Unknown09 ||
+			movie.Team != -1 || movie.Source != nullSensorReference() || len(movie.Unknown18) != 0 || len(movie.Unknown9C) != 0 || movie.UnknownD0 != 0 {
+			return false
+		}
+	}
+	if values.Filter != nil {
+		filter, ok := values.Filter.(ObjectFilterState)
+		if !ok || len(filter.Predicates) != 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// The outer probe owns activity.mu. Final guards use only Session-owned data;
+// they never acquire activity.mu from the queued writer.
+func source042Activity(activity *activityInstance, session *Session) error {
+	if activity == nil || activity.retired || activity.sockets[0] != session || session.activity != activity ||
+		activity.kind != "the-dreadnaught" || activity.selection != theDreadnaughtSelection ||
+		activity.owner != environmentHeroReturnOwner || activity.cinematic != nil ||
+		len(activity.storyPending) != 0 || session.selectedCore.MissionPublishing {
+		return fmt.Errorf("Source042 requires the idle owned diagnostic Hull activity")
+	}
+	return environmentHeroReturnScope(session, session.selectedCore)
+}
+
+// Retain this name for existing private build helpers; it is not a movie start.
+func environmentHeroReturnPlaying(activity *activityInstance, session *Session) (CinematicSensorState, error) {
+	if err := source042Activity(activity, session); err != nil {
+		return CinematicSensorState{}, err
+	}
+	movie, _ := session.selectedCore.MissionAuthority[source042MovieKey].(CinematicSensorState)
+	return environmentHeroReturnClone(movie), nil
+}
+
+type source042Guard struct {
+	Baseline visualProbeBaseline
+	Identity SelectedAccountJoinIdentity
+	Token    uint64
+	Server   *Server
+	Goal     WorldLoadReference
+	Before   source042Values
+	After    source042Values
+	LifeJSON []byte
+	Timer    missionSensorState
+	Deadline int64
+	Permit   *atomic.Bool
+	Resample bool
+}
+
+type environmentHeroReturnGuard = source042Guard
+
+func (guard source042Guard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	b := guard.Baseline
+	if guard.Permit == nil || !guard.Permit.Load() || session == nil || core == nil || time.Now().UnixMilli() >= guard.Deadline ||
+		session != b.Session || core != b.Core || session.server != guard.Server || session.activity != b.Activity ||
+		session.resourceJoinGeneration != b.Generation || core.PhaseScenes.occurrence != b.Occurrence ||
+		core.Join.Identity != guard.Identity || core.Join.ServiceToken != guard.Token {
+		return errStoryPublicationScope
+	}
+	if err := environmentHeroReturnScope(session, core); err != nil {
+		return err
+	}
+	wire := session.restorationWire()
+	if wire.sensorEpoch != b.Epoch || *wire.current != b.Current || core.Load.Goal != guard.Goal {
+		return errStoryPublicationScope
+	}
+	expected := guard.Before
+	if core.MissionPublishing {
+		expected = guard.After
+		if guard.Resample {
+			if wire.sensorSequence == 0 || wire.sensorSequence-1 > 0x7fffffff {
+				return errStoryPublicationScope
+			}
+			movie := environmentHeroReturnClone(expected.Movie.(CinematicSensorState))
+			movie.Unknown00 = int32(wire.sensorSequence - 1)
+			expected.Movie = movie
+		}
+	}
+	if !reflect.DeepEqual(source042Snapshot(core), expected) || !reflect.DeepEqual(core.MissionAuthority[core.activityTimerSensorKey()], guard.Timer) {
+		return fmt.Errorf("Source042 movie/filter/timer changed at publication")
+	}
+	life, err := json.Marshal(core.MissionAuthority[core.lifetimeSensorKey()])
+	if err != nil || !bytes.Equal(life, guard.LifeJSON) {
+		return fmt.Errorf("Source042 lifetime changed at publication")
+	}
+	return nil
+}
+
+func environmentHeroReturnRequest(request visualSemanticsProbeRequest, stage environmentHeroReturnStage) (environmentHeroReturnStage, error) {
+	if request.Scope != "activity" || request.Domain != "dread_dustoff_source042" || request.Catalog != "the-dreadnaught" ||
+		request.Registry != theDreadnaughtMission || request.Family != 6 || request.SensorName != environmentHeroReturnSensor ||
+		request.ExpectedSessionID == "" || request.BaselineID != environmentHeroReturnBaseline || request.Field != "" ||
+		len(request.Value) != 0 || len(request.SetupState) != 0 || len(request.Parameters) != 0 ||
+		request.DeadlineUnixMilli <= time.Now().UnixMilli() || request.DeadlineUnixMilli > time.Now().Add(30*time.Second).UnixMilli() {
+		return stage, fmt.Errorf("Source042 requires the exact bounded typed request")
+	}
+	for _, step := range []struct {
+		action        string
+		before, after environmentHeroReturnStage
+	}{
+		{"inspect", environmentHeroReturnUnprepared, environmentHeroReturnCaptured},
+		{"filter", environmentHeroReturnCaptured, environmentHeroReturnFilterPrepared},
+		{"setup", environmentHeroReturnFilterPrepared, environmentHeroReturnNormalized},
+		{"control", environmentHeroReturnNormalized, environmentHeroReturnControlled},
+		{"release", environmentHeroReturnControlled, environmentHeroReturnStopped},
+	} {
+		if request.Action == step.action && request.CaseID == environmentHeroReturnPrefix+step.action && stage == step.before {
+			return step.after, nil
+		}
+	}
+	return stage, fmt.Errorf("Source042 stage/replay refused")
+}
+
+func (fixture *visualProbeFixture) applyEnvironmentHeroReturnStop(request visualSemanticsProbeRequest, activity *activityInstance, session *Session) (any, error) {
+	nextStage, err := environmentHeroReturnRequest(request, fixture.HeroReturnStage)
+	if err != nil {
+		return nil, err
+	}
+	session.mu.Lock()
+	if session.id != request.ExpectedSessionID {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("Source042 session changed")
+	}
+	if err := source042Activity(activity, session); err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	core, wire := session.selectedCore, session.restorationWire()
+	before := source042Snapshot(core)
+	encoded, err := json.Marshal(before)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	baseline := visualProbeBaseline{Session: session, Core: core, Activity: activity, Generation: session.resourceJoinGeneration,
+		Occurrence: core.PhaseScenes.occurrence, Epoch: wire.sensorEpoch, Current: *wire.current, Key: source042MovieKey, Domain: request.Domain, State: encoded}
+	if request.Action == "inspect" {
+		if !source042Initial(before) {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("Source042 is not the exact untouched idle/empty baseline")
+		}
+		fixture.Baselines[request.BaselineID] = baseline
+		fixture.HeroReturnStage = nextStage
+		session.mu.Unlock()
+		return map[string]any{"baseline": before, "current": baseline.Current, "epoch": baseline.Epoch}, nil
+	}
+	captured, ok := fixture.Baselines[request.BaselineID]
+	if !ok || captured.Session != session || captured.Core != core || captured.Activity != activity || captured.Generation != baseline.Generation ||
+		captured.Occurrence != baseline.Occurrence || captured.Epoch != baseline.Epoch || captured.Current != baseline.Current || !bytes.Equal(captured.State, encoded) {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("Source042 retained baseline changed")
+	}
+	after := before
+	var command storySensorCommand
+	resample := false
+	switch request.Action {
+	case "filter":
+		if !source042Initial(before) {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("Source042 filter setup baseline differs")
+		}
+		after.Filter = ObjectFilterState{Predicates: []ObjectFilterPredicate{}}
+		command = storySensorCommand{Role: 1, Registry: theDreadnaughtMission, Name: "phase_touchdown_disable_core.core_stun_filter", Family: 33, State: after.Filter}
+	case "setup":
+		if !source042Initial(before) || before.Filter == nil {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("Source042 requires its acknowledged empty wrapper")
+		}
+		after.Movie = CinematicSensorState{Phase: CinematicPlaying, Unknown08: true, Source: source042FilterReference, Team: -1, Unknown18: []uint64{environmentHeroReturnCharacter}}
+		resample = true
+	case "control", "release":
+		movie, ok := before.Movie.(CinematicSensorState)
+		expectedPhase := CinematicPlaying
+		if request.Action == "release" {
+			expectedPhase = CinematicStopping
+		}
+		filter, filterOK := before.Filter.(ObjectFilterState)
+		if !ok || movie.Phase != expectedPhase || !movie.Unknown08 || movie.Unknown09 || movie.Source != source042FilterReference || movie.Team != -1 ||
+			len(movie.Unknown18) != 1 || movie.Unknown18[0] != environmentHeroReturnCharacter || len(movie.Unknown9C) != 0 || movie.UnknownD0 != 0 || !filterOK || len(filter.Predicates) != 0 {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("Source042 exact nonmember stage differs")
+		}
+		movie = environmentHeroReturnClone(movie)
+		movie.Phase = CinematicStopping
+		if request.Action == "release" {
+			movie.Phase = CinematicPlaying
+			movie.Source = nullSensorReference()
+			resample = true
+		}
+		after.Movie = movie
+	}
+	if request.Action != "filter" {
+		command = storySensorCommand{Role: 1, Registry: theDreadnaughtMission, Name: environmentHeroReturnSensor, Family: 6, State: after.Movie}
+	}
+	life, err := json.Marshal(core.MissionAuthority[core.lifetimeSensorKey()])
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	permit := &atomic.Bool{}
+	permit.Store(true)
+	defer permit.Store(false)
+	guard := source042Guard{Baseline: baseline, Identity: core.Join.Identity, Token: core.Join.ServiceToken, Server: session.server, Goal: core.Load.Goal,
+		Before: before, After: after, LifeJSON: life, Timer: core.MissionAuthority[core.activityTimerSensorKey()], Deadline: request.DeadlineUnixMilli, Permit: permit, Resample: resample}
+	command.PublicationGuard = guard
+	result := map[string]any{"session_id": session.id, "current": baseline.Current, "epoch": baseline.Epoch, "generation": baseline.Generation, "before": before, "requested": after, "activation_resampling": resample}
+	session.mu.Unlock()
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "request_sha256": fixture.RequestSHA, "planned_unix_milli": time.Now().UnixMilli(), "request": request, "result": result})
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, []storySensorCommand{command}); err != nil {
+		permit.Store(false)
+		fixture.HeroReturnStage = environmentHeroReturnBlocked
+		return result, err
+	}
+	session.mu.Lock()
+	committed := source042Snapshot(core)
+	baseline.State, err = json.Marshal(committed)
+	if err != nil {
+		session.mu.Unlock()
+		return result, err
+	}
+	fixture.Baselines[request.BaselineID] = baseline
+	fixture.HeroReturnStage = nextStage
+	result["committed"] = committed
+	result["sensor_sequence_after"] = session.restorationWire().sensorSequence
+	result["response_context_after"] = session.restorationWire().responseContext
+	session.mu.Unlock()
+	return result, nil
+}

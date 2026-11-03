@@ -59,8 +59,8 @@ func ParseLootPickupRequest(payload []byte) (LootPickupRequest, bool) {
 
 type lootAllocation struct {
 	Slot            int
-	RawKind         int // Installed biased kind; -1 is the native disabled slot.
-	Quantity        int32
+	RawKind         int   // Installed biased kind; -1 is the native disabled slot.
+	Quantity        int32 // Current quest policy credits this amount; not a bauble count.
 	Category        int
 	SourceSerial    int32
 	SourceCharacter uint64

@@ -1,0 +1,148 @@
+{
+  "field_publications": [
+    {
+      "action": "publish",
+      "completed_unix": 1793609397.195693,
+      "exit": 0,
+      "stdout": "{\"status\": \"written\", \"case_id\": \"TANIKS-UI042-R053-publish\", \"request_sha256\": \"abc185829dc87fb4f6e8f21066cc723e6f07d511b7f9e65c5b1108a90c7cea45\"}\n",
+      "stderr": ""
+    },
+    {
+      "action": "restore",
+      "completed_unix": 1793609409.6709113,
+      "exit": 0,
+      "stdout": "{\"status\": \"written\", \"case_id\": \"TANIKS-UI042-R053-restore\", \"request_sha256\": \"65371bad29eff37ee82b6a8cc17102945ac81f16ccaadf0381c7b8b715578f78\"}\n",
+      "stderr": ""
+    }
+  ],
+  "samples": [
+    {
+      "kind": "UI",
+      "label": "capture-UI",
+      "started_unix": 1793609395.186974,
+      "completed_unix": 1793609395.3999937,
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "kind": "controller",
+      "label": "capture-controller",
+      "started_unix": 1793609395.4002614,
+      "completed_unix": 1793609395.5577152,
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "kind": "UI",
+      "label": "immediate-A-UI",
+      "started_unix": 1793609396.590276,
+      "completed_unix": 1793609396.7950428,
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "kind": "controller",
+      "label": "immediate-A-controller",
+      "started_unix": 1793609396.795286,
+      "completed_unix": 1793609396.9083743,
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "kind": "UI",
+      "label": "B-UI",
+      "started_unix": 1793609399.1960905,
+      "completed_unix": 1793609399.4030485,
+      "exit": 2,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "kind": "controller",
+      "label": "B-controller",
+      "started_unix": 1793609399.4033656,
+      "completed_unix": 1793609399.5156653,
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "kind": "UI",
+      "label": "before-restore-UI",
+      "started_unix": 1793609409.203767,
+      "completed_unix": 1793609409.4169128,
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "kind": "controller",
+      "label": "before-restore-controller",
+      "started_unix": 1793609409.417226,
+      "completed_unix": 1793609409.5335271,
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "kind": "UI",
+      "label": "A2-UI",
+      "started_unix": 1793609411.671308,
+      "completed_unix": 1793609411.8794878,
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "kind": "controller",
+      "label": "A2-controller",
+      "started_unix": 1793609411.8798099,
+      "completed_unix": 1793609411.999152,
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "recording_scope": "Independent continuous60s A/B/restored observation; no shield/AI meaning assumed.",
+  "observations": [
+    {
+      "action": "capture",
+      "completed_unix": 1793609395.692964,
+      "exit": 0,
+      "stdout": "{\"status\": \"observed\", \"case_id\": \"TANIKS-UI042-R053-capture\", \"request_sha256\": \"1c2800ad5a96c99414985a790902d79a564b54919fc63a4043fc5e7866307c58\"}\n",
+      "stderr": ""
+    }
+  ],
+  "recording_first_frame": {
+    "observed_unix": 1793609395.186767,
+    "frame": 2
+  },
+  "images": [
+    {
+      "label": "A-original",
+      "time": 1793609396.5899873,
+      "exit": 0,
+      "output": "{\"exit_code\": 0, \"output\": \"/home/nickgregory/d1-visual-semantics-20261026/environment/taniks042/evidence/client/control-1793609396585913859.json\", \"stdout\": \"/run/evidence/client/window054/A-original.png\\n\", \"stderr\": \"\"}\n",
+      "stderr": ""
+    },
+    {
+      "label": "B-original",
+      "time": 1793609400.3958523,
+      "exit": 0,
+      "output": "{\"exit_code\": 0, \"output\": \"/home/nickgregory/d1-visual-semantics-20261026/environment/taniks042/evidence/client/control-1793609400390899222.json\", \"stdout\": \"/run/evidence/client/window054/B-original.png\\n\", \"stderr\": \"\"}\n",
+      "stderr": ""
+    },
+    {
+      "label": "A2-original",
+      "time": 1793609412.9174528,
+      "exit": 0,
+      "output": "{\"exit_code\": 0, \"output\": \"/home/nickgregory/d1-visual-semantics-20261026/environment/taniks042/evidence/client/control-1793609412912018977.json\", \"stdout\": \"/run/evidence/client/window054/A2-original.png\\n\", \"stderr\": \"\"}\n",
+      "stderr": ""
+    }
+  ],
+  "completed_unix": 1793609455.4630892
+}

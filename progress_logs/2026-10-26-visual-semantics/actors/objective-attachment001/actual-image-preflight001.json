@@ -1,0 +1,56 @@
+{
+  "all_checks_passed": true,
+  "native_booted": false,
+  "actual_uid_output_canaries": [
+    {
+      "path": "/run",
+      "uid": 0,
+      "create_append": true
+    },
+    {
+      "path": "/run/probe",
+      "uid": 0,
+      "create_append": true
+    },
+    {
+      "path": "/run/evidence",
+      "uid": 0,
+      "create_append": true
+    },
+    {
+      "path": "/run/evidence/setup",
+      "uid": 0,
+      "create_append": true
+    },
+    {
+      "path": "/run/evidence/client",
+      "uid": 0,
+      "create_append": true
+    },
+    {
+      "path": "/run/evidence/comparison001",
+      "uid": 0,
+      "create_append": true
+    }
+  ],
+  "caller_tests": 8,
+  "Go_probe_tests": 7,
+  "Go_probe_including_subtests": 13,
+  "image": "e76f5145d564bf98f599bbb351bb09315889dac5fd1d013864b6967c7f0485be",
+  "added_dependency": "ffmpeg from container apt package manager; installed before native boot",
+  "helper_hashes": {
+    "local-tools/read_attachment001.py": "6544dfb4326fb0e584d6187ab95afff3a82e7a19770d08502ac296f7273558cc",
+    "local-tools/object-timer-reader010.py": "ba2130337c9e48aab44208880edcae48e9b7dda1f576295e1bdcf3d1c9581f1f",
+    "run_attachment001.py": "b931d96ebc6c2623ce5d47b6248772ae8bbad4ab553ecc018346b5d7846ae15b",
+    "test_caller001.py": "93f2878228cf8f1edf5304d5fd9c3d98ba87ac36383607f40e4e46bc2003e59e"
+  },
+  "shared_environment": {
+    "RPCS3_BIN": "/run/bin/rpcn34/rpcs3",
+    "RPCS3_RUNTIME_LOG": "/run/client/rpcs3/RPCS3.log",
+    "XDG_CONFIG_HOME": "/run/client",
+    "DISPLAY": ":99",
+    "LD_LIBRARY_PATH": "/opt/d1-runtime/lib",
+    "QT_QPA_PLATFORM_PLUGIN_PATH": "/usr/plugins/platforms",
+    "D1_RPCS3_EAGER_DESCRIPTOR_UPDATES": "1"
+  }
+}

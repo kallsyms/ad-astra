@@ -1,0 +1,268 @@
+{
+  "id": "equipment-combat-acquisition031-plan003",
+  "created_utc": "2026-11-02T06:38:57.063886+00:00",
+  "status": "finite offline plan only; no new native trial or owner edit",
+  "case_id": "equipment::sym_3b4b3201e0115b89878b33d1",
+  "inventory_location": "equipment/inventory.json#/declarations/1337",
+  "symbol": "investment.QuestAcquisitionPolicy.CombatBindings",
+  "intended_role": "Fixed source-qualified personal victim/destination/admitted activity binding controls initial AgainstTheHive acquisition. Do not borrow lootDrop CombatBindings or Shiplink pickup.",
+  "actual_policy": {
+    "id": "cosmodrome-hive-personal-kill",
+    "questHash": 2045461165,
+    "startKind": 39104,
+    "combatBindings": [
+      {
+        "destination": "cosmodrome",
+        "activityBindings": [
+          {
+            "kind": "guardian-intro",
+            "activityHash": 0
+          },
+          {
+            "kind": "restoration",
+            "activityHash": 0
+          },
+          {
+            "kind": "dark-within",
+            "activityHash": 0
+          },
+          {
+            "kind": "warmind",
+            "activityHash": 0
+          },
+          {
+            "kind": "cosmodrome-patrol",
+            "activityHash": 0
+          },
+          {
+            "kind": "devils-lair",
+            "activityHash": 0
+          },
+          {
+            "kind": "fist-of-crota",
+            "activityHash": 0
+          },
+          {
+            "kind": "siege-warmind",
+            "activityHash": 0
+          },
+          {
+            "kind": "last-array",
+            "activityHash": 0
+          },
+          {
+            "kind": "fallen-saber",
+            "activityHash": 0
+          },
+          {
+            "kind": "will-of-crota",
+            "activityHash": 0
+          },
+          {
+            "kind": "cayde-stash",
+            "activityHash": 0
+          },
+          {
+            "kind": "promethean-code",
+            "activityHash": 0
+          },
+          {
+            "kind": "the-silent-fang",
+            "activityHash": 0
+          },
+          {
+            "kind": "ruling-house",
+            "activityHash": 0
+          }
+        ],
+        "combatantHashes": [
+          3489624689,
+          3215695684,
+          2131263925,
+          3503251415,
+          3366475935,
+          764130972,
+          2966643399,
+          1552729608,
+          2857011955,
+          80650386,
+          789666090
+        ]
+      }
+    ],
+    "eligibility": {},
+    "reacquire": "never",
+    "sources": [
+      "captures/ps3/analysis/20261014-story-quest-progression-base-dark-howl/against-hive-acquisition-contract.json",
+      "v2/internal/bap/activity_definitions.go"
+    ],
+    "definitionVersion": "ps3-1.24-quest-progression-v1",
+    "nativeValues": [
+      {
+        "runtimeID": 882,
+        "sourceSlot": 84,
+        "value": 100
+      }
+    ]
+  },
+  "first_step": {
+    "raw_kind": 39104,
+    "public_hash": 2905391640,
+    "name": "Talk to the Speaker",
+    "objectives": [
+      {
+        "hash": 727829913,
+        "target": 1,
+        "selector": 883
+      }
+    ]
+  },
+  "retained_real_evidence": {
+    "source": "captures/ps3/analysis/20261014-story-quest-progression-base-dark-howl/against-hive-acquisition-contract.json",
+    "sha256": "4adc3a7a76000b3080a3a03f62d2666adf7da9583a6d5f87bef06ee201304269",
+    "type": "actual retail capture source/ordering witness",
+    "activity": {
+      "kind": "dark-within",
+      "hash": 3120351938,
+      "destination": "cosmodrome",
+      "activity_entry_frame": 44785
+    },
+    "personal_kill": {
+      "frame": 46567,
+      "subject_and_attacker_key": "200000000ef35ec8",
+      "combatant_hash": 2131263925,
+      "combatant_hex": "7f0881b5",
+      "serial": 119198694
+    },
+    "first_39104_admission": {
+      "frame": 46570,
+      "key": "60000019d5b199a8",
+      "row_sha256": "1f18e3b23f928aff4db48332b30a97ebc2ad603bc53341a9b353c249c150807a",
+      "elapsed_seconds": 0.08688998222351074
+    },
+    "does_it_close_current_field": false,
+    "reason": "It independently supplies the real trigger/admission basis for the current catalog. It does not execute this current private-server CombatBindings field, prove current acquisition/UI, or isolate a selector intervention. No captured UI original is asserted from these two wire rows.",
+    "other_retained_runs": "Current40 DarkWithin165 receipt explicitly says no owned relevant storyquest/no quest advance; its real kills/routes qualify travel/combat context, not this initial acquisition. quest-progression-producers003 trusted inputs/native export are synthetic, not real current enemy deaths."
+  },
+  "typed_setup": {
+    "donor": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/identity/item-equipped121/private/earned235-final.sqlite",
+      "sha256_before": "4ff599cc89ec02bce2368c830305fd29a8c39a8c4b7fd87e19f62a549dfd467a",
+      "sha256_after": "4ff599cc89ec02bce2368c830305fd29a8c39a8c4b7fd87e19f62a549dfd467a",
+      "size": 610304,
+      "integrity_and_FK": "PASS",
+      "row": {
+        "account": "local-account",
+        "character_id": "titan-light8",
+        "runtime_character_key": "200000000ef35ec8",
+        "level": 20,
+        "Light": 1,
+        "parent_active_items": [],
+        "parent_acquisitions": [],
+        "parent_imported_history": [],
+        "parent_terminal_claims": [],
+        "native_values_count": 1024,
+        "source84": 0,
+        "against_hive_prerequisites_clean": true
+      }
+    },
+    "method": "SQLite backup API from immutable original235 into a new own DB, explicit close, validate integrity/FK and full logical equality before any narrowly disclosed identity alignment. Do not copy a live main file or edit gameplay tables to remove prior AgainstHive state.",
+    "quest_prerequisites": [
+      "Exact current registered policyID/QuestHash/startKind/definition version must match.",
+      "No active referenced AgainstHive parent item, no previous parent acquisition receipt (reacquire never), no imported completed parent and no final-step2905391643 claim.",
+      "Policy eligibility is the actual empty object: known true; no level/class/offer/node prerequisite is invented.",
+      "Donor has a trusted full1024 vector and source84=0. Require actual cold whole selected baseline to agree; unknown vectors are legal server state but unsuitable for this bounded visible-stage observation.",
+      "Keep earned235 weapon/quest/reward receipts unchanged; no debug AgainstHive grant, objective counter, enemy health, completion sensor or injected combat report."
+    ],
+    "character": "Original235 local-account/titan-light8 key200000000ef35ec8 at20/Light1; ordinary auth/profile identity alignment must use the assigned released RPCN row, with actual C17/self/selected/own-page guards.",
+    "remaining_standalone_admission_prerequisite": "The235 donor has not been shown on the current normal DarkWithin165 green Launch card. Require that actual card before launching; if blocked, resolve its exact installed prerequisite and use an explicitly disclosed existing typed access recipe. No guessed flag or borrowed active paired39105 state.",
+    "paired_reuse_check": {
+      "artifact": "prerequisites002.json",
+      "both_eligible": false,
+      "actual": "Both pair-leader and pair-follower already own39105 and source84=200. Current Boolean run produced no natural Hive kill. No action, DB deletion, combat deviation or delay requested."
+    }
+  },
+  "ordinary_path": [
+    "Normal Director165 selector08c295f3cf0b10f4b3a6a406\u2192DarkWithin b9fccac2/story648999f4, cosmodrome, initial Current56/content7; no mission completion or result required.",
+    "Reuse the measured approach/checked first-wave route only after fresh account/actor/physics guards:56\u219248\u219264, each ordinary boundary movement and Ready/Started content agreement. Stop the travel driver before one ordinary combat action.",
+    "Normal mission incident path classifies a personal kill and DecodeCombatIncident obtains non-player victim combatant hash. questCombatServiceEvidence checks the exact registered policy, selected stream/service token, authenticated subject, current scene/lifetime/playerReady+Started and matching destination/activity/hash membership.",
+    "missionCombatEventIdentity fixes the native event identity. mission_stats attaches typed quest_combat_fact to combat.report; normal game dispatch\u2192Store.CommitGameState CAS commits that event and applyQuestCombatFactTx in one transaction.",
+    "applyQuestCombatFactTx loops this exact acquisition CombatBindings: cosmodrome, admitted dark-within (hash0 wildcard in this declared activity row), and exact qualified Hive hash membership. It checks current parent eligibility, acquireQuestTx inserts39104/zero counters/owned key+selected reference+durable acquisition receipt, and source84=100.",
+    "publishCombatQuestDecision replays only the original committed decision through ApplyQuestCombatFact; associated main publishCombatQuestMutation\u2192publishCurrentQuestMutation\u2192ordinary complete quest inventory publication. No direct debug write or replay event is allowed to acquire a later quest.",
+    "After one normal owned Hive death, open the ordinary Quest page once: new AgainstTheHive/TalkToTheSpeaker card plus exact new39104 key/current membership. Stop before Speaker talk, objective completion, automatic transition or mission completion."
+  ],
+  "measurement": {
+    "before": "Exact donor provenance and no AgainstHive conditions, native full item/ref membership and full1024 vector/source84=0; readable ordinary Quest page absence is supporting context, not inferred from hidden cards.",
+    "source_event": "Original real client kill incident body/hash and event list, authenticated character, victim hash, serial, exact admitted instance/lifetime/current/content, persisted game event and quest_fact original/occurrence decisions.",
+    "after": "Whole ordinary selected/item/native bodies decoded completely; exactly one new39104 acquisition with zero8 counters and valid selected reference, source84 0\u2192100 (all1024 compared), immutable receiptID/policy and actual new quest card. Compare all other quest items/claims; disclose ordinary mission killXP/stat effects rather than demanding wholepayload equality.",
+    "finite_stop": "One qualifying personal Hive kill, one resulting publication/UI inspection, ordinary closure. If actual death has no qualified quest evidence/receipt/publication or UI, retain that exact missing stage and stop; no blind enemy/counter/palette sweeps or full mission rerun.",
+    "scope": "A positive result would support only this fixed initial-acquisition input role O. No CombatBindings mutation/C, everyHive/activity/class, race enum inference, reward, objective completion, missionpass or sibling grade."
+  },
+  "current_behavior_checks": {
+    "source": "epyc2:/tmp/d1-combat-acquisition031/source",
+    "pure071_manifest_sha256": "5c409b7aa807489be3798dab2cdecdca747854e7bddffd6c0c898f435942d063",
+    "selected_source_files": 2572,
+    "current_critical_files_hash_equal": 16,
+    "private_Go_files": 0,
+    "external_fixture_sha256": "4adc3a7a76000b3080a3a03f62d2666adf7da9583a6d5f87bef06ee201304269",
+    "PASS_top_level_tests": 2,
+    "PASS_including_controls": 18,
+    "elapsed_seconds": 47.076722145080566,
+    "scope": "Actual captured incident decoding +16 current admission controls, atomic CAS acquisition/rollback/empty replay/restart retry/mutated event refusal. This is offline trusted-state execution, no native/UI observation. All2572 source hashes held after checks; slot released.",
+    "setup_refusal": "setup-refusals001.json preserves initial command shorthand/SQL syntax errors; no source or field failure inferred."
+  },
+  "runtime_ownership": "No031 client/identity/GPU lease or boot. ActivityCompleted028 has priority on newly assigned252; this plan remains offline.",
+  "proof_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/combat-acquisition031/current-input001.json",
+      "bytes": 2294,
+      "sha256": "2043eeca98d25c56d2e36bbb18c1ff3c206548f3b30ae6cbf39edc639775e81a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/combat-acquisition031/staging001.json",
+      "bytes": 616,
+      "sha256": "3db0be222ec9a3a8e88a0bec9eaee73f61299516a8eb5810a82cebba9eea5eb4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/combat-acquisition031/execution002.json",
+      "bytes": 3189,
+      "sha256": "e1548f16d81d29a14e049853f6ab0b08a706ae2010c5897bfbebc3ae4318052d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/combat-acquisition031/focused002.jsonl",
+      "bytes": 17974,
+      "sha256": "0d509a9b449a2750a187689f30e1217aca6019eff7f46b7ba208e781cca6863b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/combat-acquisition031/prerequisites002.json",
+      "bytes": 2641,
+      "sha256": "9b197269f83e880c60b6ccdad96e7fda54a3e9cdeaeb76a2426a30291fca2a70"
+    },
+    {
+      "path": "captures/ps3/analysis/20261014-story-quest-progression-base-dark-howl/against-hive-acquisition-contract.json",
+      "bytes": 30943,
+      "sha256": "4adc3a7a76000b3080a3a03f62d2666adf7da9583a6d5f87bef06ee201304269"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/quest-progression-producers003/proposal003.json",
+      "bytes": 30713,
+      "sha256": "22337ad184e67c41d1db8dca2e212a34dea8b4283397363b482db6cbf8833fbf"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/quest-progression-producers003/db-records003.json",
+      "bytes": 24993,
+      "sha256": "44ace71e55342d5510f8fed6837aaf2e7e0ed10090ea08654fc090af1bb28373"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261010-story-dark-within-current40/receipt.json",
+      "bytes": 11592,
+      "sha256": "fe664567d5df2f44a8f11f150be5e7d4f9614c5d30aa8e4cbfa8ca51a622fb44"
+    },
+    {
+      "path": "tools/input_examples/routes/dark_within_first_wave_checked.json",
+      "bytes": 6723,
+      "sha256": "d5402d816597adf85979671ba0c92e1e9dcc02256698e82ee318777b39e732e4"
+    }
+  ],
+  "no_new_cases_or_owner_edits": true
+}

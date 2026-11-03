@@ -47,6 +47,9 @@ type missionCinematicState struct {
 	playing    bool
 	movie      CinematicSensorState
 	feedback   cinematicFeedback
+	// Native feedback may precede the activation's whole-write receipt.
+	// Keep that exact prepared authority separate from the desired feedback.
+	activation *CinematicSensorState
 	delivered  *uint32
 	returned   bool
 	completed  bool
@@ -146,8 +149,16 @@ func (a *activityInstance) projectMissionCinematic(ctx context.Context, command 
 		return err
 	}
 	if a.cinematic == nil || a.cinematic.completed && a.cinematic.commandID != command.ID {
+		var serialFloor *uint32
+		if previous := a.cinematic; previous != nil && previous.core == core && previous.key == key &&
+			previous.owner == core.Join.Identity.CharacterKey {
+			// The same admitted event producer does not regain consumed serials
+			// merely because policy starts another command on this sensor.
+			serialFloor = previous.feedback.LastSerial
+		}
 		a.cinematic = &missionCinematicState{definition: definition, commandID: command.ID, key: key, core: core,
-			owner: core.Join.Identity.CharacterKey, movie: CinematicSensorState{Phase: CinematicIdle, Source: nullSensorReference(), Team: -1}}
+			owner: core.Join.Identity.CharacterKey, movie: CinematicSensorState{Revision: cinematicInitialRevision, Source: nullSensorReference(), Team: -1},
+			feedback: cinematicFeedback{LastSerial: serialFloor}}
 	}
 	state := a.cinematic
 	if state.commandID != command.ID || !reflect.DeepEqual(state.definition, definition) {
@@ -157,6 +168,22 @@ func (a *activityInstance) projectMissionCinematic(ctx context.Context, command 
 	s.mu.Unlock()
 	if state.completed || state.playing {
 		return nil
+	}
+	activationID := "cinematic-playing/" + command.ID
+	if state.feedback.Observed {
+		// A partial activation can already have produced owned feedback.
+		// Retry its original frozen command without constructing another
+		// start from the newer stopping/retired state.
+		if plan := a.storyPending[activationID]; plan != nil {
+			if err := a.deliverStoryPlan(ctx, activationID, plan); err != nil {
+				return err
+			}
+		}
+		if a.storyApplied[activationID] {
+			state.playing = true
+			return nil
+		}
+		return errStoryStreamPending
 	}
 	if !state.loadSent {
 		if err := a.projectMissionSceneLoad(ctx, "cinematic-load/"+command.ID, definition.Scene); err != nil {
@@ -173,7 +200,7 @@ func (a *activityInstance) projectMissionCinematic(ctx context.Context, command 
 		}
 	}
 	movie := state.movie
-	if err := startCinematic(&movie, nil); err != nil {
+	if err := startCinematic(&movie, state.feedback.Lifecycle, nil); err != nil {
 		return err
 	}
 	life := initialActivityLifetimeState(ActivityLifetimeCinematic)
@@ -181,17 +208,25 @@ func (a *activityInstance) projectMissionCinematic(ctx context.Context, command 
 	if definition.LifetimeUnknown02 != nil {
 		life.Unknown02 = *definition.LifetimeUnknown02
 	}
-	if err := a.projectStoryCommands(ctx, "cinematic-playing/"+command.ID, []storySensorCommand{
+	publicationErr := a.projectStoryCommands(ctx, activationID, []storySensorCommand{
 		{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: life},
-		{Role: 1, Registry: definition.Registry, Name: definition.SensorName, Family: 6, State: movie},
-	}); err != nil {
-		return err
-	}
+		{Role: 1, Registry: definition.Registry, Name: definition.SensorName, Family: 6, State: movie, Cinematic: cinematicStart},
+	})
 	s.mu.Lock()
-	if state.feedback.LastSerial == nil {
+	if state.activation == nil && s.selectedCore == state.core &&
+		(a.storyPending[activationID] != nil || a.storyApplied[activationID]) {
+		if prepared, ok := coreMissionCinematic(state.core, state.key); ok && prepared.Unknown08 {
+			state.activation = resourcePointer(prepared)
+		}
+	}
+	if publicationErr == nil && state.feedback.Lifecycle == cinematicIdle {
 		state.movie, _ = s.selectedCore.MissionAuthority[state.key].(CinematicSensorState)
+		state.feedback.Lifecycle = cinematicPlaying
 	}
 	s.mu.Unlock()
+	if publicationErr != nil {
+		return publicationErr
+	}
 	state.playing = true
 	return nil
 }
@@ -219,13 +254,15 @@ func (a *activityInstance) observeMissionCinematic(ctx context.Context, s *Sessi
 	// A native incident can arrive after a delivered prefix but before its
 	// whole-write receipt. Retain that observation without claiming delivery;
 	// feedback publication still waits for the frozen activation below.
-	if state.movie.Phase == CinematicIdle {
+	if state.feedback.Lifecycle == cinematicIdle {
 		activation := "cinematic-playing/" + state.commandID
 		if a.storyApplied[activation] || a.storyPending[activation] != nil {
 			s.mu.Lock()
 			if s.selectedCore == state.core {
-				if movie, ok := state.core.MissionAuthority[state.key].(CinematicSensorState); ok && movie.Phase == CinematicPlaying {
+				if movie, ok := state.core.MissionAuthority[state.key].(CinematicSensorState); ok && movie.Unknown08 {
 					state.movie = movie
+					state.activation = resourcePointer(movie)
+					state.feedback.Lifecycle = cinematicPlaying
 				}
 			}
 			s.mu.Unlock()
@@ -276,10 +313,18 @@ func (a *activityInstance) advanceMissionCinematic(ctx context.Context, s *Sessi
 		// admission and recover this exact typed movie before it owns feedback.
 		// A fresh core, another character or a constructor default is insufficient.
 		movie, retained := coreMissionCinematic(core, state.key)
+		expected := state.movie
+		if state.delivered == nil && state.activation != nil &&
+			a.storyApplied["cinematic-playing/"+state.commandID] {
+			// Recovery first completes the original activation's whole write.
+			// Owned feedback waiting behind it is published only after fresh
+			// admission transfers this exact activation to the replacement.
+			expected = *state.activation
+		}
 		valid := core != nil && !s.closed.Load() && !core.PeerWithdrawn && core.Published && core.ClientSceneInitialized &&
 			core.Role == SelectedAccountPrimaryStream && core.Selection == state.core.Selection && core.Catalog == state.core.Catalog &&
 			core.Join.Identity.CharacterKey == state.owner && core.Story != nil && core.Story.PlayerReadmission && core.Story.Started &&
-			retained && reflect.DeepEqual(movie, state.movie)
+			retained && reflect.DeepEqual(movie, expected)
 		if !valid {
 			s.mu.Unlock()
 			return errStoryStreamPending
@@ -291,18 +336,22 @@ func (a *activityInstance) advanceMissionCinematic(ctx context.Context, s *Sessi
 		if !a.storyApplied["cinematic-playing/"+state.commandID] {
 			return nil
 		}
+		if !state.feedback.Observed && state.activation != nil {
+			state.movie = *state.activation
+			state.feedback.Lifecycle = cinematicPlaying
+		}
 		state.playing = true
 	}
-	if state.feedback.LastSerial != nil && (state.delivered == nil || *state.delivered != *state.feedback.LastSerial) {
+	if state.feedback.Observed && state.feedback.LastSerial != nil && (state.delivered == nil || *state.delivered != *state.feedback.LastSerial) {
 		serial := *state.feedback.LastSerial
 		if err := a.projectStoryCommands(ctx, fmt.Sprintf("cinematic-feedback/%s/%d", state.commandID, serial), []storySensorCommand{
-			{Role: 1, Registry: state.definition.Registry, Name: state.definition.SensorName, Family: 6, State: state.movie},
+			{Role: 1, Registry: state.definition.Registry, Name: state.definition.SensorName, Family: 6, State: state.movie, Cinematic: state.feedback.Intent},
 		}); err != nil {
 			return err
 		}
 		state.delivered = resourcePointer(serial)
 	}
-	if state.movie.Phase != CinematicRetired || state.delivered == nil {
+	if state.feedback.Lifecycle != cinematicRetired || state.delivered == nil {
 		return nil
 	}
 	if state.definition.Result == missionCinematicResultAfterRetirement {
@@ -338,20 +387,20 @@ func coreMissionCinematic(core *selectedAccountCore, key StorySensorKey) (Cinema
 }
 
 type missionSceneLoadPublication struct {
-	target     WorldLoadReference
-	before     MembershipLoadState
-	priorIndex int32
-	priorSpawn uint32
-	revision   uint32
+	target             WorldLoadReference
+	before             MembershipLoadState
+	priorIndex         int32
+	priorReferenceHash uint32
+	revision           uint32
 }
 
 // Caller holds Session.mu. Only its complete frozen burst commits the target;
 // C15 may independently retain a newer Current while the writer is in flight.
 func (s *Session) prepareMissionSceneLoad(target WorldLoadReference) ([]SelectedAccountResponse, *missionSceneLoadPublication, error) {
 	core := s.selectedCore
-	publication := &missionSceneLoadPublication{target: target, before: core.Load, priorIndex: core.Globals.InsertionPoint, priorSpawn: core.Globals.SpawnHash}
+	publication := &missionSceneLoadPublication{target: target, before: core.Load, priorIndex: core.Globals.ReferenceIndex, priorReferenceHash: core.Globals.ReferenceHash}
 	globals := core.Globals
-	globals.InsertionPoint, globals.SpawnHash = target.Index, target.Hash
+	globals.ReferenceIndex, globals.ReferenceHash = target.Index, target.Hash
 	body, err := globals.Marshal()
 	if err != nil {
 		return nil, nil, err
@@ -380,8 +429,8 @@ func (core *selectedAccountCore) commitMissionSceneLoad(load *missionSceneLoadPu
 	if core.Load.Goal == load.before.Goal && core.Load.GoalPhase == load.before.GoalPhase {
 		core.Load.GoalPhase, core.Load.Goal = 2, load.target
 	}
-	if core.Globals.InsertionPoint == load.priorIndex && core.Globals.SpawnHash == load.priorSpawn {
-		core.Globals.InsertionPoint, core.Globals.SpawnHash = load.target.Index, load.target.Hash
+	if core.Globals.ReferenceIndex == load.priorIndex && core.Globals.ReferenceHash == load.priorReferenceHash {
+		core.Globals.ReferenceIndex, core.Globals.ReferenceHash = load.target.Index, load.target.Hash
 	}
 	core.Membership.Load = core.Load.Marshal()
 	core.Membership.Revision = max(core.Membership.Revision, load.revision)

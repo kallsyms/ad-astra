@@ -1,0 +1,10 @@
+{
+  "started_unix": 1793530842.7470357,
+  "finished_unix": 1793530850.8016598,
+  "rc": 124,
+  "filter": "udp and (host 172.30.251.20 or host 172.30.251.21)",
+  "header_only": true,
+  "stdout": "1793530844.200238 vethbfa2023 P   IP 172.30.251.21.3658 > 167.235.60.94.3657: UDP, length 13\n1793530844.200238 br-d1cf8d86188f In  IP 172.30.251.21.3658 > 167.235.60.94.3657: UDP, length 13\n1793530844.361220 br-d1cf8d86188f Out IP 167.235.60.94.3657 > 172.30.251.21.3658: UDP, length 9\n1793530844.361232 vethbfa2023 Out IP 167.235.60.94.3657 > 172.30.251.21.3658: UDP, length 9\n1793530845.129205 vethd12a40c P   IP 172.30.251.20.3658 > 167.235.60.94.3657: UDP, length 13\n1793530845.129205 br-d1cf8d86188f In  IP 172.30.251.20.3658 > 167.235.60.94.3657: UDP, length 13\n1793530845.290923 br-d1cf8d86188f Out IP 167.235.60.94.3657 > 172.30.251.20.3658: UDP, length 9\n1793530845.290941 vethd12a40c Out IP 167.235.60.94.3657 > 172.30.251.20.3658: UDP, length 9\n1793530849.700290 vethbfa2023 P   IP 172.30.251.21.3658 > 167.235.60.94.3657: UDP, length 13\n1793530849.700290 br-d1cf8d86188f In  IP 172.30.251.21.3658 > 167.235.60.94.3657: UDP, length 13\n1793530849.861803 br-d1cf8d86188f Out IP 167.235.60.94.3657 > 172.30.251.21.3658: UDP, length 9\n1793530849.861813 vethbfa2023 Out IP 167.235.60.94.3657 > 172.30.251.21.3658: UDP, length 9\n\n",
+  "stderr": "libibverbs: Warning: couldn't open config directory '/etc/libibverbs.d'.\ntcpdump: data link type LINUX_SLL2\ntcpdump: verbose output suppressed, use -v[v]... for full protocol decode\nlistening on any, link-type LINUX_SLL2 (Linux cooked v2), snapshot length 262144 bytes\n12 packets captured\n14 packets received by filter\n0 packets dropped by kernel\n",
+  "runtime_or_UI_controls": 0
+}

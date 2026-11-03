@@ -1,0 +1,81 @@
+{
+  "date": "2026-10-28",
+  "status": "narrow_entry_negotiation_source_review_passed",
+  "review_owner": "presentation supporting environment; no environmentfiles edited",
+  "reviewed_artifacts": [
+    {
+      "path": "../environment/cinematic203-diagnostic-entry012.go.txt",
+      "bytes": 8324,
+      "sha256": "c0be32f713dbd3292f43da2ba21c31e07db296effb442b493814921da673803b"
+    },
+    {
+      "path": "../environment/cinematic203-negotiation012.patch",
+      "bytes": 209,
+      "sha256": "05d2eee37ac01a1c0e630fa23c9796194823e5a18b4eb5444e7d2b38ba14f7c8"
+    },
+    {
+      "path": "../environment/cinematic203-negotiation012-test.go.txt",
+      "bytes": 3247,
+      "sha256": "8b6fe99bb4f52b2912035e18744750bf7a8c1d5cf1c6add0e482f84445dc6a55"
+    }
+  ],
+  "scope": "Private203 fixture entry only. Preserve originalTower request negotiation while intentionalfull203 mission/resources remain; no measuredcinematicfield or admission-recovery result.",
+  "review_findings": [
+    "The helper is a pure statusserializer. Parse originalreq.SelectionRaw; only requestedTower plus selectedheroReturn203 uses BuildDirectorSelectionStatus(req,requested). All other cases use existing BuildDirectorSelectionStatus(req,selected).",
+    "The one callsite replacement is inside DirectorActivitySubtypeDirectorSelection after the existing private entry mapping, ordinary missionconstructor and resourcepublication. The selected203 definition/mission/admission context is not rewritten back toTower.",
+    "The complete returnedstatus is byte-equal to the ordinaryTower response for the real recorded request; original subtype/token and current ordinary candidate/searchpolicy fields are retained. This is disclosed protocolsetup for the nativeSocial request, not evidence that203 is a Socialactivity.",
+    "PeerReservation, PeerSetup and LaunchGate handlers are unchanged. No fakeStarted, syntheticLaunchGate, scene-ready bypass, fieldguard change or new servingAPI is introduced.",
+    "Existing owner/account/character/source/deadline and same-live-activity entryclaim guards remain in the private source. The new appendedstatushelper does not replace those authorization/admission guards."
+  ],
+  "actual_request_fixture": "Original010 native C2A frame118, parsed by existing ParseDirectorActivityRequest/ParseDirectorSelection as Tower. Rawfixture remains in the reviewed test; no credential/session-key data is copied into this review.",
+  "tests_reviewed": {
+    "focused": "TestEnvironmentHeroReturnPreservesNativeTowerNegotiation compares whole ordinaryTower payload, proves priorCinematicpolicy differs, checks original requesttoken/subtype and socialpolicy fields, and independently asserts203 resourceindex/current17/checksums.",
+    "unrelated": "TestEnvironmentHeroReturnNegotiationLeavesOtherSelectionsOrdinary covers normalTower,Restoration,normalHeroReturn andempty selection without changing their regularstatus."
+  },
+  "actual_remote_checks": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-recovery012",
+    "checks_json_sha256": "cfa0f6ff92dad9a072bc257c57919de2cb984e78ecb78f7ce9cdbffabf7a7245",
+    "prior_manifest_sha256": "93ebc486af7421e613215bddd5f42290e7f0e0a564e96f48dd5c73d0e68dfa82",
+    "tested_manifest_sha256": "a2e657963447c3ae62d76e72e3cdb5cad22857339369ff28f946e7597f3d4960",
+    "files": 3504,
+    "source_unchanged_during_checks": true,
+    "manifest_binding": [
+      {
+        "path": "v2/internal/bap/environment_hero_return_entry.go",
+        "sha256": "c0be32f713dbd3292f43da2ba21c31e07db296effb442b493814921da673803b"
+      },
+      {
+        "path": "v2/internal/bap/environment_hero_return_negotiation_test.go",
+        "sha256": "8b6fe99bb4f52b2912035e18744750bf7a8c1d5cf1c6add0e482f84445dc6a55"
+      },
+      {
+        "path": "v2/internal/bap/server.go",
+        "sha256": "77fbb281ac6a50c70e21d0277aab6a70c85302df1913325a46af4701ba5d60e4"
+      }
+    ],
+    "focused012": {
+      "run": "go1.26.3 test -p2 -count1 -timeout180s -json -run ^TestEnvironmentHeroReturn ./v2/internal/bap",
+      "exit_code": 0,
+      "stdout_sha256": "bc97170e5e823d99d4773b0023cc496bac3ea9aa9f133501f5976160eb6bb0f1",
+      "passed_test_or_subtest_events": 29,
+      "package_pass": true
+    },
+    "unchanged012": {
+      "run": "go1.26.3 test -p2 -count1 -timeout180s -json -run ^TestHeroReturn ./v2/internal/bap",
+      "exit_code": 0,
+      "stdout_sha256": "1c1fb58af018bc132ae7f80a3932847fdd16605e1a2b88a39adbf0310c00c2c1",
+      "passed_test_events": 6,
+      "package_pass": true
+    },
+    "independent_action": "Presentation read/rehashed actualcheckJSON/stdoutfiles and inspected test/pass events and source-manifest bindings. Environment executed the tests; presentation did not start anotherGo job or runtime."
+  },
+  "limits": [
+    "This supports the narrow source/setup correction only. It does not yet prove the real client leaves polling, emitsLaunchGate, admits203, reachescurrent17/Started or stops the film.",
+    "Keep originalC2A responsecontext/token, all existing owner/writer/reader/visual gates and ordinary cleanup. No new requirement or guardrelaxation is added by this review.",
+    "No Tower/Cinematic enum acceptance, searchtimeout duration semantics, fieldvalue visualacceptance or broadproduction policychange."
+  ],
+  "runtime_by_reviewer": false,
+  "source_or_build_changes_by_reviewer": false,
+  "host_or_controller_lease_claimed": false,
+  "canonical_status_edits": false
+}

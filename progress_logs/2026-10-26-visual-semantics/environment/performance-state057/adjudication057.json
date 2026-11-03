@@ -1,0 +1,220 @@
+{
+  "case_id": "ENV.FIELD.PerformanceCommand.State",
+  "source_id": "sym_45d71f35f25474230f1c1039",
+  "row": 136,
+  "classification": "supporting-task-status-predicate",
+  "status": "source-only adjudication proposed; runtimeN/not-run held",
+  "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "spans": [
+    {
+      "role": "received_State_to_predicate_and_ack",
+      "first": "0021e7cc",
+      "end_exclusive": "0021e9e8",
+      "bytes": 540,
+      "raw_hex": "63e3000048068bf1607e00003061008463e4000048068c09807d00343c8001897c656e70546304fe54a674be80846d5060c603ff7cc528388084000054a530327c842814788400202c1e000080a400307c6329d680a40010808400347c6518147865002080a500087ca420387fe418107bff0020418201d0807e0008809f09787c041800408001c063bc0000837e0000306100a483be0004638400004bffc4d9806100ac3ca0018938c000007c646e70546304fe548774be98c100a080c56d5060e703ff7ce420385484303280e600007c87201480e100b0788400207ce86e70550a74be812400307c6349d68124001080840034614a03ff7c6918147d48403878690020812900087d2420387c6418105504303254e804fe9061008c806600007c632014808100b47863002080c100b8812300307d0849d681230010806300347d094014790900208129000890e100947d2318389081009890c1009c7c6340107c63201480856d5090610090807c001c808400007c656e70546304fe54a674be60c603ff7cc5283854a530327c8428143ca001a27884002080c400307c6331d680c40010810400347c6618148125772c308100707867002030a1007430c1007881470008912100707d4840389361007430e1007c7c68181078630020480112a12c0300004182002c808100783061008c80a1007c30c1008093a100807c8407b47ca507b44873f9512c03000041820038807e000833df0020907f0978",
+      "sha256": "1cc6010b2582656d88a0a265fe6398bcfdf98a36defbad55d9a66d75ed1a6721"
+    },
+    {
+      "role": "Task_input_and_Arguments_emission",
+      "first": "0021e610",
+      "end_exclusive": "0021e6cc",
+      "bytes": 188,
+      "raw_hex": "807c0008809d09787c041800408000483361013038800053636300004803521163e30000636400004803571d2c030000418200243880ffff80be772c90a3000480bc00009883000c90a3000890830010908300143b400000635c0000806101907c1a18004080005880a10194332100d07f65e01463230000388000547b7b0020480351ad63e3000063240000480356b92c0300004182001c809e772c90830004809b000090830008809b00049083000c339c0008335a00014bffffa4",
+      "sha256": "0414955dfddeb39d3b73d46241b8cff772b29031841a6f2aca3d41e96e39326d"
+    },
+    {
+      "role": "predicate_reflection_wrapper",
+      "first": "0095e320",
+      "end_exclusive": "0095e39c",
+      "bytes": 124,
+      "raw_hex": "f821ff817c0802a6f801009080e300008063000480c60000810700107ce7401478e700208127023c80e702387c63481454e807fe786300202c08000041820018810300007ce8381478e7002030e7ffff80e7000060c8000030c100709101007080e700007ce903a64e9e0421e80100907c0803a6382100804e800020",
+      "sha256": "f61f202eb2fdaea3fad5a7ddcf77cafa619039432e7e412c0723094a98e16093"
+    },
+    {
+      "role": "concrete_child_membership_predicate",
+      "first": "00cac0d0",
+      "end_exclusive": "00cac158",
+      "bytes": 136,
+      "raw_hex": "38e00000810300282c04ffff4082000860e4000078862ea478841f247c6340147c8620147d03201460e3000079060020310800388886005c548407fe2c0400004182004460e300007908002060640000812600487c0448004080002c812800148145000060e300007c095000408200083860000131080004308400012c0300004182ffd04e800020",
+      "sha256": "05cd9a909e1413decf21e0212499fab690e0d4d412f7c40061f8cbb5a3bd9b7b"
+    }
+  ],
+  "flow": [
+    "0021e7d0 obtains the current F40 command via002873c0;0021e860 loads command+4 State into r29. The newer signed Generation guard is0021e844..850.",
+    "Task input83 emission0021e610..660 uses command+0 Task; Arguments input84 is separate. No State hash is assigned as an authored status in this bounded emission path.",
+    "0021e9a8 resolves task/category via0022fc48. On successful lookup,0021e9c4 copies the exact r29 State hash to stack+80, r6 points there, then0021e9d0 calls0095e320.",
+    "0095e320 loads the requested hash from r6 and supplies it to the registered metadata+238/+23c predicate. Existing054/056 typed provider joins resolve the parent cached-row/selected-child fallback, with child00cac0d0 requiring selected-task active and requested-hash membership.",
+    "False predicate at0021e9d8 branches past acknowledgement to0021ea10. True falls through to command+8\u2192AI+978 at0021e9dc/e4. Failed task lookup also takes that acknowledgement path, so ack is not proof of task/status success."
+  ],
+  "existing_provider_contracts": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-receiver054/native-source054.json",
+      "sha256": "22aac223259d1acb10b2038b98064548a5b313f76893ca225fad56cd44d49697",
+      "bytes": 14551
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-child056/native-source056.json",
+      "sha256": "310beb5e64c9b5323b522f6fa784a342eb33d65e2331a80594765d70d48658f7",
+      "bytes": 7283
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/generation-adjudication016.json",
+      "sha256": "3a71a440955db82d50aab7e37cdf212363ad2b32a63f5734ce756142df1a8c6a",
+      "bytes": 5683
+    }
+  ],
+  "current_production_comment": {
+    "path": "v2/internal/bap/sensor_commands.go",
+    "file_sha256": "027c20cb0edaefacf57325cb4e6fe3d5b25c3b599c8ed2f78041ef6a7c6975e6",
+    "text": "// PerformanceCommand is 80800538, the task/state/generation value at native +00\n// of 80800556. Task names an authored action under the native performance\n// category. State is a requested authored status hash checked before the native\n// interface acknowledges Generation, not a direct status setter. The retained\n// Skolas receiver tests cached status rows or its active task's status list\n// (003b8fec / 00cac0d0); other category implementations remain separate.\n// Generation belongs to this sensor's current mission instance.\ntype PerformanceCommand struct {\n\tTask       uint32\n\tState      uint32\n\tGeneration int32\n}\n\n",
+    "text_sha256": "ade35e99575a3cf51e2b054c2e929dee041dd9be44d43df0e19dc6708e66b1eb",
+    "assessment": "Already explicitly describes a requested authored status hash checked before acknowledgement, not a setter. State remains a reasonable short member name in this documented command; no ExpectedState/RequiredState rename is needed."
+  },
+  "producer_followup": {
+    "prior_rejected_supplier": {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-state-source015/native-source015.json",
+      "sha256": "0abac0d60b989b3037a211b7b30f4035b70b0e743b91045c2f2b6abbdbd9a0fc",
+      "bytes": 6379
+    },
+    "exact_child_setter": "00cac158 has no direct native branch caller; its sole absolute code reference is OPD018862a0, in method table0136bfb0. This is not proof no indirect caller exists.",
+    "new_bounded_assets": [
+      {
+        "sha256": "455eb366ad6910c8f9796c56966beb0f4a67eb8ce52f93b9c2a6b727864bb62e",
+        "bytes": 284,
+        "local_ignored_cache": ".d1/runlogs/performance-state057/80aad783_ref-80800861_type-10_subtype-00.bin",
+        "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/performance-state057/raw/80aad783_ref-80800861_type-10_subtype-00.bin",
+        "nas_member_independently_rehashed": true
+      },
+      {
+        "sha256": "6aa326ee9a9711058595b5ce0196dca98e6523cec9830322f6a20fc647e2b965",
+        "bytes": 1092,
+        "local_ignored_cache": ".d1/runlogs/performance-state057/80fe795b_ref-80800734_type-10_subtype-00.bin",
+        "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/performance-state057/raw/80fe795b_ref-80800734_type-10_subtype-00.bin",
+        "nas_member_independently_rehashed": true
+      },
+      {
+        "sha256": "465dab298d9b6de3a0354d16e4e0f808dd9324a8091cf24e015ee5f8b36eacb7",
+        "bytes": 1228,
+        "local_ignored_cache": ".d1/runlogs/performance-state057/80fe7970_ref-80800861_type-10_subtype-00.bin",
+        "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/performance-state057/raw/80fe7970_ref-80800861_type-10_subtype-00.bin",
+        "nas_member_independently_rehashed": true
+      },
+      {
+        "sha256": "a13ab8b10b55830b8bc73d359045eb6083c33cd91a1c1a95e55fa96ca2cef95e",
+        "bytes": 187013,
+        "local_ignored_cache": ".d1/runlogs/performance-state057/80fea966_ref-80801497_type-10_subtype-00.bin",
+        "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/performance-state057/raw/80fea966_ref-80801497_type-10_subtype-00.bin",
+        "nas_member_independently_rehashed": true
+      }
+    ],
+    "project_query": {
+      "log_ignored": ".d1/runlogs/performance-state057/query.log",
+      "log_sha256": "b44318406343a96b060e76989e0c2f8cd93bbcb96f9bc1e11fe6671584523748",
+      "project": ".d1/ghidra-v124-headless/destiny_v124.gpr",
+      "program": "EBOOT.elf",
+      "project_executable_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+      "read_only_noanalysis_discarded": true,
+      "query_results": [
+        {
+          "mode": "decompile",
+          "program": "EBOOT.elf",
+          "executable_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+          "language": "PowerPC:BE:64:A2ALT-32addr",
+          "function_count": 49611,
+          "policy": "read-only query; no program mutation APIs"
+        },
+        {
+          "requested": "00ca05c8",
+          "resolved": "00ca05c8",
+          "function": ".opd.FUN_00ca05c8",
+          "entry": "00ca05c8",
+          "status": "complete",
+          "decompilation": "\nvoid _opd_FUN_00ca05c8(void)\n\n{\n                    /* WARNING: Subroutine does not return */\n  FUN_00d98a08();\n}\n\n"
+        },
+        {
+          "requested": "00ca2860",
+          "resolved": "00ca2860",
+          "function": ".opd.FUN_00ca2860",
+          "entry": "00ca2860",
+          "status": "complete",
+          "decompilation": "\nvoid _opd_FUN_00ca2860(void)\n\n{\n                    /* WARNING: Subroutine does not return */\n  FUN_00d98a18();\n}\n\n"
+        },
+        {
+          "requested": "00ca2dd0",
+          "resolved": "00ca2dd0",
+          "function": ".opd.FUN_00ca2dd0",
+          "entry": "00ca2dd0",
+          "status": "complete",
+          "decompilation": "\nvoid _opd_FUN_00ca2dd0(void)\n\n{\n  FUN_00d98abc();\n                    /* WARNING: Subroutine does not return */\n  FUN_00d98b28();\n}\n\n"
+        },
+        {
+          "requested": "00ca3418",
+          "resolved": "00ca3418",
+          "function": ".opd.FUN_00ca3418",
+          "entry": "00ca3418",
+          "status": "complete",
+          "decompilation": "\n/* WARNING: Control flow encountered bad instruction data */\n\nvoid _opd_FUN_00ca3418(void)\n\n{\n                    /* WARNING: Bad instruction - Truncating control flow here */\n  halt_baddata();\n}\n\n"
+        }
+      ],
+      "canonical_byte_bridges": [
+        {
+          "first": "00ca0328",
+          "bytes": 2136,
+          "sha256": "122d6552cfe2ad23f875a611a6db007546b54156965271e073076d09b1eddc10",
+          "project_bytes_equal_canonical": true
+        },
+        {
+          "first": "00ca1d68",
+          "bytes": 6144,
+          "sha256": "fc8e69d579f834e917f3d21aae3269a1a9a3131c68d70f110d8c1f4d66cca1b8",
+          "project_bytes_equal_canonical": true
+        }
+      ],
+      "limit": "All four decompilations truncate at save-helper/no-return or bad-instruction metadata. They supply no producer absence or functional conclusion."
+    },
+    "stopped_point": "Actual caller supplying selected-child status count/four hashes and readable9a5f60c9 phase remain unknown. Exact sequence-method raw inspection did not establish that join; no hash was guessed or sent.",
+    "archive_status": "All four190KB assets are now rehashed on actual CIFS /mnt/nas/srv. Earlier guard on parent /mnt/nas refused before mutation; no original was deleted.",
+    "new_bounded_assets_archive": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/performance-state057/archive057.json"
+  },
+  "actual014_limit": "One whole Task/State/Generation command produced observed Task escape. Qualified observer samples read empty child status list, derive false membership and read ack0. No actual predicate execution, satisfaction or later transient match is established; no State grade inherits root370/371.",
+  "integration_requested": "Only exact136 current source role/classification/claim/acquisition. Preserve full prior row, name/type/wire/IDs/history/not-run and initial143 separate configuration-wrapper role. No new cases, dynamic alias or native grade.",
+  "original_row": {
+    "id": "ENV.FIELD.PerformanceCommand.State",
+    "source": "v2/internal/bap/sensor_commands.go",
+    "line": 43,
+    "type": "PerformanceCommand",
+    "field": "State",
+    "go_type": "uint32",
+    "group": "ENV-G07",
+    "disposition": "visual-candidate",
+    "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+    "encoding_units_null": "required u32 graph state hash",
+    "claim": "Requested authored status hash checked for the resolved performance task before generation acknowledgement; parent cached membership or exact child active-entry/status-list predicate, not direct status assignment.",
+    "experiment": "ENV-G07",
+    "runtime_status": "not-run",
+    "consumer_evidence": [
+      "v2/internal/bap/sensor_commands.go:66 serializer",
+      "v2/internal/bap/guardian_command_state.go:94 merge and generation increment",
+      "v2/internal/bap/sensor_initialization.go:138 startup adapter",
+      "v2/internal/bap/guardian_effect_commands.go:479 lights-* argument updates (target effect unresolved)",
+      "performance-child056/native-source056.json: exact category3 child/interface/native State predicate, source only"
+    ],
+    "ast_id": "sym_45d71f35f25474230f1c1039",
+    "historical_group_claim": "Authored performance graph task/state and argument updates can select animation or lighting reactions. No general direct brightness claim.",
+    "source_contract056": {
+      "review": "performance-child056/consumer-review056.md",
+      "native_receipt": "performance-child056/native-source056.json",
+      "predecessor": "performance-receiver054/native-source054.json",
+      "scope": "bounded concrete source semantics; runtime_status remains not-run",
+      "role": "Requested authored status hash checked for the resolved performance task before generation acknowledgement; parent cached membership or exact child active-entry/status-list predicate, not direct status assignment.",
+      "limits": "One exact retained Skolas receiver; no individual status-string meaning, all-category behavior, direct setter, completion callback or new visible acceptance."
+    }
+  },
+  "limits": [
+    "This is a requested predicate input on the exact recovered consumer path; individual status-hash meanings belong to separate authored content scope.",
+    "Unknown real status producer/satisfaction and pending-command retransmission effects remain unresolved. A false predicate can leave the command pending; no exactly-once or no-reemission promise.",
+    "No global no-visual-impact claim: acknowledgement/pending behavior can have downstream consequences.",
+    "No direct state setter, animation phase, completion notification or universal all-provider semantics.",
+    "No new runtime, field request, native writes, Go/test job, source edit or API rename."
+  ]
+}

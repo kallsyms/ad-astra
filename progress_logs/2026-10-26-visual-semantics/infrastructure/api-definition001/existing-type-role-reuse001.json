@@ -1,0 +1,55 @@
+{
+  "id": "api-item-type-wrapper-role-reuse001",
+  "status": "proposed-exact-role-reuse",
+  "mappings": [
+    {
+      "case_id": "equipment::eqenum_6dbb4ef352c101944269",
+      "owner_pointer": "equipment/inventory.json#/supplement/37",
+      "source_id": "sym_1237a838e0d1d28e5569dbf0",
+      "name": "ItemTypeArmor",
+      "value": 2,
+      "prior_review": 84,
+      "prior_review_id": "root-equipment-type-labels-001-category",
+      "proposed_status": "verified-observational",
+      "verified_scope": "Exact installed definitions classified as ItemTypeWeapon 3 appear in the Primary Weapons drawer with Auto Rifle or Scout Rifle labels and Attack. Scoutmail, classified as ItemTypeArmor 2, appears in Chest Armor with a Chest Armor label and Defense. Original native references bind each owned item to the compact definition.",
+      "limits": [
+        "No synthetic mutable type/subtype/tier wire field.",
+        "No additional trial obligation for every raw content subtype.",
+        "No weapon firing or arbitrary asset catalog validation."
+      ],
+      "binding": "Same current APIItemDefinition.ItemType domain; constant is used by primary-stat/exotic-eligibility predicates. Existing exact public definition/native reference/UI witness, not a new category mutation or new source acceptance."
+    },
+    {
+      "case_id": "equipment::eqenum_6e2dcdf7db19d152e6de",
+      "owner_pointer": "equipment/inventory.json#/supplement/38",
+      "source_id": "sym_c27eb15b08ae781b178fff35",
+      "name": "ItemTypeWeapon",
+      "value": 3,
+      "prior_review": 84,
+      "prior_review_id": "root-equipment-type-labels-001-category",
+      "proposed_status": "verified-observational",
+      "verified_scope": "Exact installed definitions classified as ItemTypeWeapon 3 appear in the Primary Weapons drawer with Auto Rifle or Scout Rifle labels and Attack. Scoutmail, classified as ItemTypeArmor 2, appears in Chest Armor with a Chest Armor label and Defense. Original native references bind each owned item to the compact definition.",
+      "limits": [
+        "No synthetic mutable type/subtype/tier wire field.",
+        "No additional trial obligation for every raw content subtype.",
+        "No weapon firing or arbitrary asset catalog validation."
+      ],
+      "binding": "Same current APIItemDefinition.ItemType domain; constant is used by primary-stat/exotic-eligibility predicates. Existing exact public definition/native reference/UI witness, not a new category mutation or new source acceptance."
+    }
+  ],
+  "already_qualified_names": [
+    {
+      "source_id": "sym_7e5ad6beca18f39331acb754",
+      "review": 69,
+      "role": "ClassAny item eligibility in actual native Titan/Hunter/Warlock equips; never playable class."
+    },
+    {
+      "source_id": "sym_3259afc88b22e9960412db73",
+      "review": 86,
+      "role": "Exact installed Tier6 Exotic native label; broader Exotic policy not inferred."
+    }
+  ],
+  "new_experiments": 0,
+  "new_primary_source_acceptances": 0,
+  "scope_limit": "Two existing wrapper cases inherit only original84 definition-to-visible-role association; no global type domain, all buckets, policy or API causality."
+}

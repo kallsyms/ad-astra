@@ -1,0 +1,70 @@
+{
+  "date": "2026-10-27",
+  "status": "source-consumer clarification; no qualified reversible live contrast",
+  "runtime": "all environment RPCS3/server trials remain stopped",
+  "case_ids": [
+    "ENV.FIELD.PerformanceCommand.Task",
+    "ENV.FIELD.PerformanceCommand.State",
+    "ENV.FIELD.PerformanceCommand.Generation",
+    "ENV.FIELD.PerformanceSensorState.Command"
+  ],
+  "source_ids": [
+    "sym_4a7855a6d261fb3d399b9321",
+    "sym_45d71f35f25474230f1c1039",
+    "sym_8bc5e4da72f0fe6010cad370",
+    "sym_e8809919ed0fc484cb5ccb02"
+  ],
+  "new_source_evidence": {
+    "final_join": "f40-task-state-002/predicate67-final-join.json",
+    "final_join_sha256": "ef9d4b4c7d19c474ca71be4daadcdb33fadafa4b8bc7cf977ce4b4aeb216dbec",
+    "manifest": "f40-task-state-002/source-evidence-receipt.json",
+    "manifest_sha256": "dd41d37e0e20d78cb88b9bee4126cdd63f9bb2478100ff927acc7a4acdd24d30",
+    "finding": "The second exact original caller of0095e320 is AI Boolean predicate67, via012e09a0[67]→235f0c→23ca60→23cc10. F40 calls the same helper to check command+4 before generation acknowledgement; Task alone is forwarded in AI input83 under categoryafb11a12.",
+    "limits": [
+      "Concrete polymorphic+238/+23c implementation remains unresolved.",
+      "No readable state/status hash preimage, purity guarantee, direct animation setter, per-value meaning or native visual effect established.",
+      "Ghidra cached refs omit a known direct caller; raw original branch decoding is authoritative for the two direct calls. Its no-existing-function result was not repaired.",
+      "Intermediate files initially named action50/generic-state-request preserve provisional hypotheses; final exact table join corrects them to predicate67."
+    ]
+  },
+  "reviewed_candidates": [
+    {
+      "name": "Tower Rahool Generation/Command controls",
+      "reference": "tower-f40-review.md",
+      "outcome": "Seven actual typed controls remain inconclusive. Native retained command/target-to-rendered-Rahool binding was not qualified. Acknowledgement cannot repair failed task lookup."
+    },
+    {
+      "name": "Skolas ultra escape",
+      "reference": "f40-skolas-binding-review.json",
+      "outcome": "Exact F40:91→F2:21/template/interface/task source binding and original command2917 exist. No reversible task/state pair; state predicate implementation unresolved;51.484s media bracket includes combat/retirement and is insufficient."
+    },
+    {
+      "name": "Amanda standing/seated social initialization",
+      "reference": "../../2026-09-17-generated-bubble-initialization.md",
+      "source_log_sha256": "f75027ed1e20c431f7d80f85ec340609067be4dda79d3eb1d5b451017087e660",
+      "source_default": "v2/internal/bap/content/tower_sensor_defaults.json",
+      "source_default_sha256": "73fff928364a8243229bb2d6aa607b590486a727c8b2d35f114286e0658589b1",
+      "controller": "19d43443:40:54 vendor_performance_sensor_ships",
+      "actor": "19d43443:2:2 vendor_ships__vendor",
+      "task": "5331b1ac",
+      "state": "d59e5997",
+      "outcome": "Historical trial changed active/inactive actor policy and performance defaults together. Normalized catalog names do not establish native target/template/AI task resolution. Empty Task skips command getter and is not a proven reversible stop. No trial proposed."
+    },
+    {
+      "name": "Crota shield-stun compiled graph",
+      "reference": "../../../captures/ps3/analysis/20261007-encounter-workflow/crota-shield-stun-ai-contract.json",
+      "source_sha256": "4d221f763777fc7ed2fd010ef6f8d7bd02abf7b47c41addae26efa8e6f42339f",
+      "outcome": "Authored AI action4e/50 and status-like hashes remain distinct from incoming F40 field application. No F40 actor/task/state contrast can be inferred from the family or existing shield mechanism."
+    }
+  ],
+  "comment_review": {
+    "production_file": "v2/internal/bap/sensor_commands.go",
+    "before_sha256": "95e24a94020c0c02968807bbb24e088bcd169e902180374b3deedf0cbc88168d",
+    "overclaim": "Task and State identify authored performance graph nodes",
+    "proposal": "f40-state-comment-proposal-002.patch",
+    "recommendation": "Keep State field spelling. Describe state/status hash checked through performance interface before generation acknowledgement; no ExpectedState rename or behavior change.",
+    "applied": false
+  },
+  "plan_decision": "No new build/runtime plan is sealed because no reversible bound task and actual visible oracle was qualified. A new live case requires exact current controller→actor/template→interface action, concrete predicate domain and a safe reversible pair; no broad replay or arbitrary task/state hashes.",
+  "source_review_only": true
+}

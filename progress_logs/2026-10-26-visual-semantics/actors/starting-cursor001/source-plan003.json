@@ -1,0 +1,217 @@
+{
+  "id": "actor-starting-cursor-source-plan003",
+  "date": "2026-11-01",
+  "field": "ActorCommandChanges.StartingCursor",
+  "field_index": 19,
+  "ast_id": "sym_7a70c0c7a9057249ed51009f",
+  "classification": "prepared_source_and_native_trial_plan_no_result",
+  "lease": {
+    "host": "a3950x",
+    "namespace": 233,
+    "RPCN_row": 2,
+    "root": "/home/nickgregory/d1-visual-semantics-20261026/actors/crota-cursor001",
+    "native_started": false
+  },
+  "target": {
+    "key": "cbf226c5",
+    "family": 2,
+    "index": 10,
+    "name": "sq_ultra_knight__boss",
+    "Current": 32,
+    "Crota_entity": "8108e476",
+    "controller_prefix": [
+      "8108e2d9",
+      "00000a64",
+      "80800904"
+    ]
+  },
+  "source_contract": {
+    "id": "actor-starting-cursor-native001",
+    "qualified_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "outer_command_field": {
+      "index": 6,
+      "type_id": 1,
+      "has_presence": true,
+      "nested_handle": 2155873554,
+      "aux0": 0,
+      "bit_width": 0,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 176,
+      "bit_or_hash": 176,
+      "tag": 13
+    },
+    "cursor_field": {
+      "index": 1,
+      "type_id": 5,
+      "has_presence": false,
+      "nested_handle": 4294967295,
+      "aux0": 0,
+      "bit_width": 6,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 4,
+      "bit_or_hash": 4,
+      "tag": 0
+    },
+    "native_vector_header": {
+      "handle": "80804242",
+      "root": "01162fd0",
+      "words": [
+        "80804242",
+        "00000800",
+        "00000800",
+        "00000020",
+        "00000020",
+        "00000040",
+        "00000040",
+        "00000001"
+      ],
+      "capacity": 32,
+      "stride": 64,
+      "data_bytes": 2048
+    },
+    "spans": [
+      {
+        "role": "revision comparison and supplied-position load",
+        "start_va": "00257164",
+        "end_va_exclusive": "00257228",
+        "bytes": 196,
+        "sha256": "ea33373525430589d5f1fabb110668985d4c173912c46cf0ac31c9103b26a8ad",
+        "hex": "807a0118809f00b07c6418102c0300004082005c63c3000048030c2d2c0300004082004c80ba011463c3000063a400007ca507b448030b1d63c3000048030c092c0300004182002863c30000638400004803116d2c0300004182001463c300006384000048030e814bffffd0807f00b0809a01187c03200041820080807f00b4907a0114807f00b0907a0118887f00062c03000041820064887a014c2c03000040820058807a01742c03ffff4182004c80bf00b463c3000063a400007ca507b448030a91"
+      },
+      {
+        "role": "native loader active-count gates",
+        "start_va": "00287d18",
+        "end_va_exclusive": "00287da8",
+        "bytes": 144,
+        "sha256": "50680b566f8b45d2fb41025bef75a7797f2f326b556933d66f69ab5f52f02c4e",
+        "hex": "9bdf0850807f001090bf00087c0518004080004833a5ffff2c1d0000418000407ba336647f83f8147b9c0020307c0018480021712c0300044082000c3bc000014800001c33bdffff339cffc02c1d00004080ffdc480000083bc000019bdf085083df00082c1e000041800020807f00107c1e1800408000147fc407b430bf082063e300004bfffc493821009048b10cc4"
+      },
+      {
+        "role": "has-current predicate",
+        "start_va": "00287da8",
+        "end_va_exclusive": "00287dc8",
+        "bytes": 32,
+        "sha256": "a12c59b2a78c14b0d51194521bf6039e037344eae08495d1298db244b41f2c14",
+        "hex": "606400003860000080a40008808400107c05200040800008386000014e800020"
+      },
+      {
+        "role": "advance and next-position bounds",
+        "start_va": "0028807c",
+        "end_va_exclusive": "00288114",
+        "bytes": 152,
+        "sha256": "c659ddf279213516e092b9eb321b8785c6374986b2c787767121103c7e845c4d",
+        "hex": "837e00083ba00000807e0010309b00017c041800909e0008408000442c1b000041800040576330327f43f0147b5a0020307a001848001e092c0300044082000c3ba000014800001c337bffff335affc02c1b00004080ffdc480000083ba0000163a600009bbe085083be00082c1d000041800028807e00107c1d18004080001c7fa407b463c30000638500004bfff8dd88de085083be0008"
+      },
+      {
+        "role": "native vector capacity header",
+        "start_va": "01162fd0",
+        "end_va_exclusive": "01162ff0",
+        "bytes": 32,
+        "sha256": "eb8b12199a945e4419d53d3dd8e707895c8bc2420c4188e15538c5fd9502a123",
+        "hex": "8080424200000800000008000000002000000020000000400000004000000001"
+      },
+      {
+        "role": "cursor schema field",
+        "start_va": "0115cf74",
+        "end_va_exclusive": "0115cf9c",
+        "bytes": 40,
+        "sha256": "40b7594a1dc4f6c5d081b0f2e6ecaddcf2d467b90a2289ef1ee45ba668336e77",
+        "hex": "0000000400000004000000003f00000005000000ffffffff00000000000000060000000000000000"
+      }
+    ],
+    "steps": [
+      "Changed command revision is compared at002571d0..dc. Its branch loads authority+B4 into retained runtime+114 and passes the supplied position to00287cb4 at00257224.",
+      "The equal-revision recovery at00257164..98 instead supplies retained runtime+114, not the current authority+B4 value. This does not restart the supplied beginning on every refresh.",
+      "Loader00287d1c..28 reads the copied active vector count and stores the supplied position at iterator+8. A position>=count takes the past-end flag path.",
+      "00287d78..9c initializes a command only when position>=0 and position<count.00287da8 returns whether position<count; no physical slot dereference occurs for32..63 with a valid count<=32.",
+      "00288088 increments the current position;002880e4..108 applies the same lower/upper active-count guards before initializing the next command."
+    ],
+    "conclusion": "StartingCursor is an initial sequence position.0..63 is wire representability, while actual current command slots are below active count<=32. At/past-count has no current command.",
+    "limits": [
+      "No specific stop/cancel/undo/terminal-completion/visible-AI meaning is inferred from the inactive iterator.",
+      "Revision gating is qualified within the shown authority application path; separate actor lifetime/allocation callbacks retain their own conditions.",
+      "No new runtime or value-domain experiment; codec and production behavior unchanged."
+    ]
+  },
+  "additional_exact_source": {
+    "00257140": "r30=this+180 command iterator",
+    "002571e0..ec": "authority+B4\u2192controller+114, authority+B0\u2192controller+118",
+    "00287d1c..28": "copied active count at iterator+10, supplied position stored+8",
+    "00288320..94": "completion predicate at iterator+820 vtable+4, then advance path",
+    "Toggle_constructor_00287bc0": "vtable013e73d0; slot+4 OPD01852798\u2192000a6220 returns1, so sole immediate Toggle reaches position=count1"
+  },
+  "planned_sequence": [
+    "fresh native authored Toggle true, loaded cursor0; capture complete authority",
+    "off via known valid Toggle false/cursor0; verify applied revision and named input false",
+    "held Toggle true/cursor1(count1); verify applied revision, loaded1, iterator1/count1 and input remains false",
+    "same held Toggle true/cursor0 with ordinary fresh revision; verify loaded0, iterator1/count1 and input true",
+    "restore complete captured authority through normal monotonic command revision; verify same true/cursor0 and semantic state restored"
+  ],
+  "guards": "Existing strict typed Crota scope/full session/admission/Current/generation/occurrence/epoch and ordered exact predecessor\u2192producer-normalized guard. Current shared absolute request deadline checked on queued/frozen writer. Full native process/UUID/own player/current/key/handle/controller/actor/entity/source guards around each sample, freshly resolved storage per bracket. No cUnit inferred.",
+  "duration": "60s complete field block cap, each request5s absolute deadline clipped by block cap, native endpoint poll<=5s; no successful-case replay, no blind resend after uncertainty.",
+  "fixture": "Reuse approved private omission of15 unrelated hostile cohorts. Exact Crota F1index9/F2index10/health/shield/provider/JS prerequisites unchanged; no earned raid progress/reward claim.",
+  "validation": {
+    "focused001": "pass",
+    "race001": "pass",
+    "staticcheck001": "failed only3 uppercase legacy error strings; retained",
+    "cosmetic002": "three leading Crota strings lowercased, reverses byte-identically to focused/race001 source",
+    "focused002": "pass",
+    "staticcheck002": "pinned0.8.1 ./... pass",
+    "build002": "pass",
+    "binary_sha256": "daa71a8434217c290b9aa59093f607186b80da6b1bf254be229e13be7c3bcf5d",
+    "native_reader_controls": "7 top-level guard tests passed;11 canonical code words match",
+    "whole_caller_controls": "pending before field requests"
+  },
+  "inputs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/private_cursor002.go.txt",
+      "bytes": 7033,
+      "sha256": "93074e9527430369d0653a4c2ed770b2916e14009b217ae501f9f88d49a2b87f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/private_cursor001_test.go.txt",
+      "bytes": 12777,
+      "sha256": "e0ed4ac7436288b9b39fc5a26aeea4080c8d5c898ce7f122e5b08188119571b8"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/render_cursor001.py",
+      "bytes": 2350,
+      "sha256": "d35f9361721999642e9ed8b2283f98a8e0e3bd5a81ca142806e852a575e922e3"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/read_cursor001.py",
+      "bytes": 16454,
+      "sha256": "c6a3e242af4d9aae4f97487e883adce925195eed683e02a54ece66ccfebff123"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/read_toggle_words001.py",
+      "bytes": 1910,
+      "sha256": "b9d01be0fb031b8dc7470260d226141cea9f153a3687e61dca6ef6500f5a05b8"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/test_cursor001.py",
+      "bytes": 4008,
+      "sha256": "526c86a5940f987a8585d848b8ef73b94dfc75f96296a7f175a63b252e41021d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/call_cursor001.py",
+      "bytes": 16788,
+      "sha256": "110afec607489fc12a1f02ac54966548eee5c1f53ba2857b9d8ace2dc2ff350a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/cursor-decoder-fixture001.json",
+      "bytes": 1368,
+      "sha256": "02179e948c01179cc969c76e775ac58da48f05a4549161627e817360da93b746"
+    }
+  ],
+  "limits": [
+    "Exact cursor0 versus cursor=count1 on one known Toggle command only.",
+    "Revision advances normally as a publication prerequisite; no Revision18/Entries20/Commands parent or enum auto-promotion.",
+    "No new shield-zero/posture/pixel, damage, AI cancellation/undo, all cursor values or general command-class result.",
+    "Native named-input/row41 and loader observations are the endpoint; prior Toggle visible evidence is supporting recipient qualification only.",
+    "Own bounded vitality assistance, if needed, is journaled/restored; player attacks/enemy health/mission sensors remain untouched."
+  ]
+}

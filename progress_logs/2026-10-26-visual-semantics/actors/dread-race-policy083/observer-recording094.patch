@@ -1,0 +1,171 @@
+--- run_one_contact093.py
++++ run_one_contact094.py
+@@ -36,6 +36,10 @@
+ BLUE_YAW = -0.7798832259595723
+ 
+ 
++class ObservationUnavailable(RuntimeError):
++    pass
++
++
+ class LocalControl:
+     @staticmethod
+     def ctl(*args):
+@@ -51,13 +55,14 @@
+     parser.add_argument('--trace', default='/run/active-traces087/decrypted_bap.jsonl')
+     args = parser.parse_args()
+     ctl = LocalControl()
+-    evidence = Path('/run/evidence') / ('contact093-' + Path(args.database).stem)
++    evidence = Path('/run/evidence') / ('contact094-' + Path(args.database).stem)
+     evidence.mkdir()
+     output = evidence / 'timeline.jsonl'
+     trace = Path(args.trace)
+     selector, selected_at = latest_selection(trace)
+     connection = None
+     body = None
++    qualified_source = None
+     started = time.time()
+ 
+     def emit(kind, **values):
+@@ -72,13 +77,15 @@
+         revision, snapshot = row[0], json.loads(row[1])
+         if snapshot['instance_id'] != INSTANCE or snapshot['owner'] != OWNER or snapshot['activity_hash'] != 2084307227:
+             raise RuntimeError('fixed earned instance/owner/selection changed')
++        if qualified_source is not None and snapshot['script_hash'] != qualified_source:
++            raise RuntimeError('qualified mission source changed')
+         value = snapshot['state']
+         if value['beacons'] != [True, True, False] or not value['scoutComplete'] or value['completed'] or value['interrupted']:
+             raise RuntimeError('earned gates or mission lifetime changed')
+         return {'revision': revision, 'script_hash': snapshot['script_hash'], 'state': value}
+ 
+     def qualify():
+-        nonlocal connection, body
++        nonlocal connection, body, qualified_source
+         deadline = time.monotonic() + 2
+         while True:
+             status = json.loads(ctl.ctl('status').stdout)
+@@ -91,7 +98,7 @@
+                 if actor['camera']['camera_mode'] != 4:
+                     emit('read-only-camera-settling', camera_mode=actor['camera']['camera_mode'])
+                     if time.monotonic() >= deadline:
+-                        raise RuntimeError('first-person camera did not return within2s')
++                        raise ObservationUnavailable('first-person camera did not return within2s')
+                     time.sleep(0.05)
+                     continue
+                 actor = json.loads(ctl.ctl('memory', 'actor', '--physics-component', 'auto').stdout)
+@@ -99,7 +106,7 @@
+                 emit('read-only-qualification-refusal', argv=error.cmd, returncode=error.returncode,
+                      stdout=error.stdout, stderr=error.stderr)
+                 if time.monotonic() >= deadline:
+-                    raise
++                    raise ObservationUnavailable('read-only actor/physics observation unavailable within2s') from error
+                 time.sleep(0.05)
+                 continue
+             identity = (actor['uuid'], actor['physics']['owner'])
+@@ -108,15 +115,23 @@
+             elif identity != body:
+                 raise RuntimeError('owned body lifetime changed')
+             value = state()
++            if qualified_source is None:
++                qualified_source = value['script_hash']
+             if value['state']['scene'] != 'mausoleum' or value['state']['needsRestore']:
+                 raise RuntimeError('fresh ordinary scene-ready admission is absent')
+             return actor, value
+ 
+     def shot(label):
+-        before = qualify()
++        try:
++            before = qualify()
++        except ObservationUnavailable as error:
++            before = {'observation_unavailable': str(error)}
+         path = evidence / (label + '.png')
+         ctl.ctl('screenshot', path, '--full-screen')
+-        after = qualify()
++        try:
++            after = qualify()
++        except ObservationUnavailable as error:
++            after = {'observation_unavailable': str(error)}
+         emit('original-frame', label=label, path=str(path), before=before, after=after)
+ 
+     def transition_observation(label):
+@@ -141,13 +156,18 @@
+         emit('ordinary-post-completion-observation', label=label, path=str(path), **details)
+ 
+     def hop(label, position, yaw):
+-        before, saved = qualify()
+-        settle_deadline = time.monotonic() + 2
+-        while math.dist(before['camera']['velocity'], [0, 0, 0]) >= 0.1:
++        settle_deadline = time.monotonic() + 8
++        while True:
++            try:
++                before, saved = qualify()
++                if math.dist(before['camera']['velocity'], [0, 0, 0]) < 0.1:
++                    break
++                emit('read-only-motion-settling', label=label, actor=before)
++            except ObservationUnavailable as error:
++                emit('read-only-observation-interval-unavailable', label=label, error=str(error))
+             if time.monotonic() >= settle_deadline:
+-                raise RuntimeError('guarded measured-floor travel did not settle within2s')
++                raise ObservationUnavailable('known Ghost/travel boundary did not settle within8s')
+             time.sleep(0.05)
+-            before, saved = qualify()
+         journal = evidence / (label + '-travel.json')
+         ctl.ctl('memory', 'actor', '--physics-component', before['physics']['component'],
+                 '--expect', *before['position'], '--position', *position,
+@@ -226,19 +246,31 @@
+                     transition_observation('completion-' + str(index + 1))
+                 emit('finished-natural-completion', elapsed=time.time() - started, mission=state())
+                 return
+-            qualify()
+             shot('contact')
+-            # NavMode is ordinary purposeful digital input and can expose the
+-            # objective text; actual frames decide whether it is readable.
+-            ctl.ctl('pad', 'press', 'select', '--duration', 0.12)
+-            shot('navmode')
++            # Ordinary NavMode can expose the charge text. Read-only observer
++            # gaps do not terminate the independent fixed recording.
++            navmode_open = False
+             for index in range(8):
+                 time.sleep(1)
+-                actor, current = qualify()
++                try:
++                    actor, current = qualify()
++                except ObservationUnavailable as error:
++                    emit('post-contact-observation-interval-unavailable', index=index, error=str(error))
++                    continue
++                if not navmode_open:
++                    ctl.ctl('pad', 'press', 'select', '--duration', 0.12)
++                    navmode_open = True
++                    shot('navmode')
+                 emit('post-contact-sample', index=index, actor=actor, mission=current)
+                 if index in {3, 7}:
+                     shot('hold-' + str(index + 1))
+-            ctl.ctl('pad', 'press', 'select', '--duration', 0.12)
++            if navmode_open:
++                try:
++                    qualify()
++                except ObservationUnavailable as error:
++                    emit('navmode-close-observation-unavailable', error=str(error))
++                else:
++                    ctl.ctl('pad', 'press', 'select', '--duration', 0.12)
+             emit('finished', elapsed=time.time() - started, mission=state())
+         except Exception as error:
+             emit('refused-or-interrupted', error=str(error))
+@@ -246,8 +278,15 @@
+         finally:
+             ctl.ctl('pad', 'clear', '--all')
+             if recorder is not None:
+-                recorder.send_signal(signal.SIGINT)
+-                recorder.wait(timeout=15)
++                # ffmpeg owns the independent65s recording. An unavailable
++                # read interval stops writes, not the original recording.
++                emit('recorder-independent-fixed-window-wait')
++                try:
++                    recorder.wait(timeout=75)
++                except subprocess.TimeoutExpired:
++                    recorder.send_signal(signal.SIGINT)
++                    recorder.wait(timeout=15)
++                    emit('recorder-overrun-stopped')
+                 emit('recorder-finished', returncode=recorder.returncode)
+ 
+ 

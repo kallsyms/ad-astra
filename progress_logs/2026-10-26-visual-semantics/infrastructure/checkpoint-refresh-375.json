@@ -1,0 +1,92 @@
+{
+  "id": "checkpoint-refresh-375",
+  "created_utc": "2026-11-01T13:32:57.238966+00:00",
+  "prior_checkpoint": "infrastructure/checkpoint-refresh-373.json",
+  "root_result_reviews": 375,
+  "production_go_declarations": 8599,
+  "explicit_domain_cases": 3235,
+  "master_statuses": {
+    "verified-observational": 372,
+    "verified-causal": 252,
+    "not-run": 2590,
+    "inconclusive": 21
+  },
+  "source_inputs_stable_across_four_builders": 61,
+  "new_manifest_inputs_verified": 61,
+  "case_status_changes": [
+    {
+      "case_id": "equipment::sym_641f471225a8d6e8d370a0e0",
+      "before": "not-run",
+      "after": "verified-causal"
+    },
+    {
+      "case_id": "presentation::CompactCharacterActivity.ActivityIndex",
+      "before": "not-run",
+      "after": "verified-observational"
+    }
+  ],
+  "all_prior_positive_cases_retained": true,
+  "new_or_removed_case_rows": 0,
+  "validation": "Four unchanged builders once each; stable inputs and manifest pins; explicit expected four new statuses/evidence asserted. Evidence-shape data correction only, no unchanged-code tests repeated.",
+  "output_hashes": [
+    {
+      "path": "inventory/master-input-manifest.json",
+      "sha256": "3cc5bc7596f9a9a03f664b26453c8c9b266c8a7f84673b920aa817a9382b2578",
+      "bytes": 10023
+    },
+    {
+      "path": "inventory/master-summary.json",
+      "sha256": "db0d1f73ff94fa9c5755b97b54031e168a9af1f671e064ace4ae77be698c6cb2",
+      "bytes": 33017
+    },
+    {
+      "path": "inventory/master-declarations.jsonl",
+      "sha256": "cddbd8ab83b0c47f33b4a0437819e9082e5aaa1cf8e453b1f5a066a662920cb6",
+      "bytes": 14738639
+    },
+    {
+      "path": "inventory/master-cases.jsonl",
+      "sha256": "76e3eb1a6460df432726876dc07b4dc757ad9fff92d4d7a8759e2fbddfbe0091",
+      "bytes": 8505192
+    },
+    {
+      "path": "inventory/remaining-trial-families.json",
+      "sha256": "c5a251ea4ee51012e8d4b31a6a25ba9631dbaad22e3126d958ec2468a85c3d81",
+      "bytes": 422017
+    },
+    {
+      "path": "inventory/remaining-trial-summary.json",
+      "sha256": "31d4d23c4a812aea315dd243fa0f5e762175887751da7a360abaea845368e913",
+      "bytes": 2985
+    },
+    {
+      "path": "inventory/next-consumer-queue.json",
+      "sha256": "114361a9d7430528a571cfa3a99051815280c2b2aeed558047a1d36baaaefd97",
+      "bytes": 351076
+    },
+    {
+      "path": "inventory/remaining-native-consumers.json",
+      "sha256": "78cd00127d6df3929c267f134186f2782c1fa309f54888b5c70798486f98f6ea",
+      "bytes": 606405
+    },
+    {
+      "path": "inventory/remaining-native-consumers.md",
+      "sha256": "34922c33410cc5d34bc577dc3659cfe9ec99730b6aef509a3f21d1b41032a8de",
+      "bytes": 5439
+    }
+  ],
+  "immutable_inputs": [
+    {
+      "path": "infrastructure/root-result-reviews-prefix-375.jsonl",
+      "sha256": "4937428f166f832798d4e3793311bdfa14873f29d6464d66f59ee4512e9a4b90"
+    },
+    {
+      "path": "infrastructure/master-input-manifest-375.json",
+      "sha256": "3cc5bc7596f9a9a03f664b26453c8c9b266c8a7f84673b920aa817a9382b2578"
+    },
+    {
+      "path": "infrastructure/master-summary-375.json",
+      "sha256": "db0d1f73ff94fa9c5755b97b54031e168a9af1f671e064ace4ae77be698c6cb2"
+    }
+  ]
+}

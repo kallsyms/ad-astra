@@ -1,0 +1,338 @@
+{
+  "id": "infrastructure.exact-value-witness-reuse-review-after252001",
+  "created_utc": "2026-10-31T04:14:26.155983+00:00",
+  "status": "proposal-only; no inventory/root ledger/master/handoff edits",
+  "request_scope": "Inspect exact Privacy0/1 and Timer Boolean synthetic rows against existing field-value witnesses after checkpoint252 sealing; Count1 separately checked. No new trial is proposed for already witnessed exact values.",
+  "checkpoint252_immutable": {
+    "checkpoint": {
+      "path": "infrastructure/checkpoint-refresh-252.json",
+      "bytes": 25645,
+      "sha256": "6fb0c5239d566321d26e3ec3f3bf4388dec3120486cb856c4bc40ab77141828a"
+    },
+    "validation": {
+      "path": "infrastructure/checkpoint252-final-validation001.json",
+      "bytes": 5815,
+      "sha256": "1a3887bf16415fc17c8b639f0ae6606828ec24a3627e7770eecffd5c3ccae616"
+    },
+    "unchanged": true
+  },
+  "inputs": [
+    {
+      "path": "infrastructure/checkpoint-refresh-252.json",
+      "bytes": 25645,
+      "sha256": "6fb0c5239d566321d26e3ec3f3bf4388dec3120486cb856c4bc40ab77141828a"
+    },
+    {
+      "path": "infrastructure/checkpoint252-final-validation001.json",
+      "bytes": 5815,
+      "sha256": "1a3887bf16415fc17c8b639f0ae6606828ec24a3627e7770eecffd5c3ccae616"
+    },
+    {
+      "path": "presentation/inventory.json",
+      "bytes": 935790,
+      "sha256": "709dca7e603af46d09cd8a24c0a8317bb6562ff243374be9254ee5212dc38745"
+    },
+    {
+      "path": "inventory/master-cases.jsonl",
+      "bytes": 7301362,
+      "sha256": "891a59e0a9e7dbd090d2b38224c6c4eb39468c491c65aff2914fd0cc809713a2"
+    },
+    {
+      "path": "inventory/go-symbols.jsonl",
+      "bytes": 2957056,
+      "sha256": "9041df9a970e3becd5bde53e123da7f6211a45697222d1c3563efc0a376c8c1d"
+    },
+    {
+      "path": "equipment/privacy-root-review001.json",
+      "bytes": 5108,
+      "sha256": "d3913646679fd9691d22fc3ed329969cac90724ebd979133c1bfe5b1d601af9f"
+    },
+    {
+      "path": "equipment/privacy-review001/retained-wire001.json",
+      "bytes": 12614,
+      "sha256": "2c5283dbd93b66cb852ddbf98fdfd22f4d94f358b72f35c9bc3fbbaf8d446f2e"
+    },
+    {
+      "path": "infrastructure/privacy-oneway-independent-review001.json",
+      "bytes": 22189,
+      "sha256": "09824995dd8285576aca70462e7bc2a952262766c1b7a04c96d76f088c8348f9"
+    },
+    {
+      "path": "environment/object-timer-enabled-root-review015.json",
+      "bytes": 6368,
+      "sha256": "ea217266999a5a084df0bd060e8a9b0bd32eb99b688ab6f77d1c7de047105c92"
+    },
+    {
+      "path": "environment/object-timer-enabled-independent-review015.json",
+      "bytes": 15369,
+      "sha256": "2a56fe6abb3fbb60de435f3362014ea1cea104b00bee004a0c496fbe400407ea"
+    },
+    {
+      "path": "presentation/objective-count-tier-root-review007.json",
+      "bytes": 5867,
+      "sha256": "fd14bb1de6fc0c8e7f180d1112ef5b9ac48d7d44614a70946a524a1119fd9caf"
+    },
+    {
+      "path": "infrastructure/objective-count-tier-independent-review001.json",
+      "bytes": 26905,
+      "sha256": "de66e55ff38b666c46a2e3208b2610388e000c27259bd041855f3d4d141c1b23"
+    }
+  ],
+  "source_declarations": [
+    {
+      "id": "sym_27a7e6f6b709999c3d3905df",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "internal/bapwire/resource_lifecycle.go",
+        "line": 46,
+        "column": 2,
+        "end_line": 46
+      },
+      "package": "bapwire",
+      "owner": "JoinPolicy",
+      "name": "Privacy",
+      "type": "int8",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_087d009e7fe49471c96da1e0",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/bap/player_objective_state.go",
+        "line": 30,
+        "column": 2,
+        "end_line": 30
+      },
+      "package": "bap",
+      "owner": "PlayerObjectiveState",
+      "name": "ObjectiveCount",
+      "type": "*int32",
+      "tag": "`json:\"Unknown2C4\"`",
+      "comment": "Native widget +184 consumes this independent typed integer HUD value.\nnative +2c4; preserve legacy JSON",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_7e146f1814e670d2b9e43837",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/bap/sensor_object_initialization.go",
+        "line": 27,
+        "column": 2,
+        "end_line": 27
+      },
+      "package": "bap",
+      "owner": "ObjectTimerArgument",
+      "name": "Enabled",
+      "type": "bool",
+      "test": false,
+      "status": "unreviewed"
+    }
+  ],
+  "exact_synthetic_cases": [
+    {
+      "case_id": "presentation::JoinPolicy.Privacy=0",
+      "inventory_location": "presentation/inventory.json#/enum_values/53",
+      "kind": "encoded_domain",
+      "classification": "unknown",
+      "status": "not-run",
+      "ast_ids": [
+        "sym_27a7e6f6b709999c3d3905df"
+      ],
+      "source_reference_ids": [],
+      "supplement_ids": [],
+      "declared_field_reference": "JoinPolicy.Privacy",
+      "value": 0,
+      "parent_field_case_id": "presentation::JoinPolicy.Privacy",
+      "field_binding_policy": "Explicit owner field reference; no inheritance of result status or enum meaning.",
+      "dynamic_eligible_candidate": false
+    },
+    {
+      "case_id": "presentation::JoinPolicy.Privacy=1",
+      "inventory_location": "presentation/inventory.json#/enum_values/54",
+      "kind": "encoded_domain",
+      "classification": "unknown",
+      "status": "not-run",
+      "ast_ids": [
+        "sym_27a7e6f6b709999c3d3905df"
+      ],
+      "source_reference_ids": [],
+      "supplement_ids": [],
+      "declared_field_reference": "JoinPolicy.Privacy",
+      "value": 1,
+      "parent_field_case_id": "presentation::JoinPolicy.Privacy",
+      "field_binding_policy": "Explicit owner field reference; no inheritance of result status or enum meaning.",
+      "dynamic_eligible_candidate": false
+    },
+    {
+      "case_id": "presentation::ObjectTimerArgument.Enabled=False",
+      "inventory_location": "presentation/inventory.json#/enum_values/157",
+      "kind": "boolean_alternatives",
+      "classification": "lane",
+      "status": "not-run",
+      "ast_ids": [
+        "sym_7e146f1814e670d2b9e43837"
+      ],
+      "source_reference_ids": [],
+      "supplement_ids": [],
+      "declared_field_reference": "ObjectTimerArgument.Enabled",
+      "value": false,
+      "parent_field_case_id": "presentation::ObjectTimerArgument.Enabled",
+      "field_binding_policy": "Explicit owner field reference; no inheritance of result status or enum meaning.",
+      "dynamic_eligible_candidate": true
+    },
+    {
+      "case_id": "presentation::ObjectTimerArgument.Enabled=True",
+      "inventory_location": "presentation/inventory.json#/enum_values/158",
+      "kind": "boolean_alternatives",
+      "classification": "lane",
+      "status": "not-run",
+      "ast_ids": [
+        "sym_7e146f1814e670d2b9e43837"
+      ],
+      "source_reference_ids": [],
+      "supplement_ids": [],
+      "declared_field_reference": "ObjectTimerArgument.Enabled",
+      "value": true,
+      "parent_field_case_id": "presentation::ObjectTimerArgument.Enabled",
+      "field_binding_policy": "Explicit owner field reference; no inheritance of result status or enum meaning.",
+      "dynamic_eligible_candidate": true
+    }
+  ],
+  "granularity_finding": "These four rows are explicit value projections of two already accepted exact fields. The master already binds them through parent_field_case_id/declared_field_reference to the same field AST; they are not additional named enum declarations, readers or source IDs. Explicitly qualify only values present in the retained accepted comparison. Do not globally propagate a parent status or blanket all values.",
+  "inventory_boilerplate_limit": {
+    "rows": [
+      53,
+      54,
+      157,
+      158
+    ],
+    "acceptance": "own A/B/A against qualified baseline; screenshot and decoded wire required",
+    "interpretation": "This generic synthetic-row text does not create a separate untested consumer or require replaying an exact witnessed value. Root can explicitly reuse the bounded accepted evidence for these cases, with its actual confidence/limits. Preserve the historical requirement string in the proposal, and record the case-specific reuse rather than rewriting every row or weakening native guards."
+  },
+  "proposed_exact_reuse": [
+    {
+      "case_id": "presentation::JoinPolicy.Privacy=0",
+      "inventory_row": "presentation/inventory.json#/enum_values/53",
+      "source_id": "sym_27a7e6f6b709999c3d3905df",
+      "status_proposed": "verified-causal",
+      "reuse_root_review": 252,
+      "reuse_kind": "explicit exact-value endpoint qualification in the same isolated one-way contrast; not automatic inheritance or a second experiment",
+      "same_field_binding": "row.field=JoinPolicy.Privacy\u2192presentation::JoinPolicy.Privacy\u2192primitiveint8 field/schema808018e5/native+2;3bits with+1 bias. No separate named enum/constant source ID is bound.",
+      "wire_value": 1,
+      "accepted_value_scope": "In the same selected nonfriend host open Game-details context, value0 (wire001) follows native Public selection and removes the Friends Only refusal/enables Join.",
+      "inherited_limits": [
+        "Same recipient/menu and one-way1\u21920 only; no A2, all-context Public guarantee or friend-bypass validation.",
+        "Complete host and compact records hold capacities5/5,flags0, identity/roster and public companions. One field, two wire bits23/24.",
+        "No native friendship/denial/object sample, final authored getter or exact enabled-image clock.",
+        "No value2/3 or-1/4/5/6, capacity/flags, Policy/forwarding/cache alias or separate enum declaration promotion."
+      ]
+    },
+    {
+      "case_id": "presentation::JoinPolicy.Privacy=1",
+      "inventory_row": "presentation/inventory.json#/enum_values/54",
+      "source_id": "sym_27a7e6f6b709999c3d3905df",
+      "status_proposed": "verified-causal",
+      "reuse_root_review": 252,
+      "reuse_kind": "explicit exact-value endpoint qualification in the same isolated one-way contrast; not automatic inheritance or a second experiment",
+      "same_field_binding": "row.field=JoinPolicy.Privacy\u2192presentation::JoinPolicy.Privacy\u2192primitiveint8 field/schema808018e5/native+2;3bits with+1 bias. No separate named enum/constant source ID is bound.",
+      "wire_value": 2,
+      "accepted_value_scope": "In that same selected nonfriend host/menu, value1 (wire010) is the Friends Only baseline with refusal and disabled Join; its removal by sole1\u21920 policy change establishes its participation in the same bounded causal contrast.",
+      "inherited_limits": [
+        "Same recipient/menu and one-way1\u21920 only; no A2, all-context Public guarantee or friend-bypass validation.",
+        "Complete host and compact records hold capacities5/5,flags0, identity/roster and public companions. One field, two wire bits23/24.",
+        "No native friendship/denial/object sample, final authored getter or exact enabled-image clock.",
+        "No value2/3 or-1/4/5/6, capacity/flags, Policy/forwarding/cache alias or separate enum declaration promotion."
+      ]
+    },
+    {
+      "case_id": "presentation::ObjectTimerArgument.Enabled=False",
+      "inventory_row": "presentation/inventory.json#/enum_values/157",
+      "source_id": "sym_7e146f1814e670d2b9e43837",
+      "status_proposed": "verified-observational",
+      "reuse_root_review": 251,
+      "reuse_kind": "explicit exact-Boolean participant in the accepted partial paired expiry/onset observation; no confidence upgrade",
+      "same_field_binding": "row.field=ObjectTimerArgument.Enabled\u2192canonicalfield\u2192bool/schema808027e9 within one808007d9 dynamic Timer argument. It is the inner Enabled bit125, not outer F4 Enabled or argument presence. No separate enum/constant source ID.",
+      "wire_value": 0,
+      "accepted_value_scope": "A is delivered/acknowledged innerfalse under the completed paused core, and3 qualified native samples show Enabled0/fraction0 over1.833 simulation seconds with a readable room before the true/onset phase. This is the false endpoint of the same scoped observational pair, not universal prevention or cancellation.",
+      "inherited_limits": [
+        "Prepared Crota Finale f8b8a075:F4:3/dark_lens.o_lens_attack/definition8108e38a only. Same completed core and held generation1/outer Enabled1/source/placement/siblings.",
+        "Partial observational expiry/onset; no causal/reversible completion, B native fraction1, A2, six-second decay, readable restoration or Timer semantic cleanup.",
+        "No universal Boolean enable/disable/cancellation semantics, generic Timer units, isolated kind20 attribution, exact live retirement branch or unassisted/earned completion.",
+        "Guarded travel/100x vitality assistance and prior negative setup history stay disclosed; no new source/alias/coreTimer/other holder promotion."
+      ]
+    },
+    {
+      "case_id": "presentation::ObjectTimerArgument.Enabled=True",
+      "inventory_row": "presentation/inventory.json#/enum_values/158",
+      "source_id": "sym_7e146f1814e670d2b9e43837",
+      "status_proposed": "verified-observational",
+      "reuse_root_review": 251,
+      "reuse_kind": "explicit exact-Boolean participant in the accepted partial paired expiry/onset observation; no confidence upgrade",
+      "same_field_binding": "row.field=ObjectTimerArgument.Enabled\u2192canonicalfield\u2192bool/schema808027e9 within one808007d9 dynamic Timer argument. It is the inner Enabled bit125, not outer F4 Enabled or argument presence. No separate enum/constant source ID.",
+      "wire_value": 1,
+      "accepted_value_scope": "B is actual committed/acknowledged innertrue under the same completed paused core; the whole F4 pair differs only at bit125 and visible whiteout/pink-red onset follows. The source retires before the first B Timer read, so no native Enabled1/fraction1 sample is inferred. U separately has native Enabled1 under an unexpired paused core and no expiry; the core context matters.",
+      "inherited_limits": [
+        "Prepared Crota Finale f8b8a075:F4:3/dark_lens.o_lens_attack/definition8108e38a only. Same completed core and held generation1/outer Enabled1/source/placement/siblings.",
+        "Partial observational expiry/onset; no causal/reversible completion, B native fraction1, A2, six-second decay, readable restoration or Timer semantic cleanup.",
+        "No universal Boolean enable/disable/cancellation semantics, generic Timer units, isolated kind20 attribution, exact live retirement branch or unassisted/earned completion.",
+        "Guarded travel/100x vitality assistance and prior negative setup history stay disclosed; no new source/alias/coreTimer/other holder promotion."
+      ]
+    }
+  ],
+  "Privacy_scalar_naming": "Value0/1 may carry observed_meaning scoped to Public-enabled/FriendsOnly-denied in this retained recipient, without claiming a new globally named Go enum. Existing raw encoded rows2/3 and-1/4/5/6 remain unknown/source-only. If an explicit observed_meaning lifts only0/1 from unknown to lane classification, record that exact scope separately; no source ID or case is added.",
+  "Count1": {
+    "canonical_case": "presentation::PlayerObjectiveState.ObjectiveCount",
+    "source_id": "sym_087d009e7fe49471c96da1e0",
+    "existing_status": "verified-observational",
+    "root_review": 250,
+    "synthetic_value_row_exists": false,
+    "owner_enum_value_row_exists": false,
+    "decision": "No additional row or experiment is needed. The existing canonical root250 scope already explicitly qualifies delivered/native1 paired with Phase1\u21923 in authored Category1 and visible BRONZE TIER. Do not create a synthetic Count=1 row or a global Tier enum.",
+    "remaining_values": "0/2/3 authored table mappings stay source-only; missing Gold/A2 and animation-policy limits remain."
+  },
+  "retained_witness_checks": {
+    "Privacy": "Prior independent full host/compact/native/original review is reused; no second whole-media pass.",
+    "Timer": "Read accepted root251 and independent321bit/bit125/nativeA/B-guard proof. Independently viewed A-completed-disabled.png and original-B-004.png: readable green-lit room versus whiteout with HUD/crosshair retained; this does not add timing or a B native read.",
+    "Count": "Prior independent authored table/two-bank/native/wire review is reused; value1 explicitly visible, no synthetic enum row exists."
+  },
+  "expected_bookkeeping_if_explicitly_accepted": {
+    "new_source_ids": 0,
+    "new_cases": 0,
+    "new_experiments": 0,
+    "frozen_declarations": 8599,
+    "explicit_domain_cases": 3164,
+    "scoped_source_ids": 338,
+    "positive_source_ids": 87,
+    "causal_source_ids": 43,
+    "observational_only_source_ids": 44,
+    "current_eligible_pending_cases": 567,
+    "eligible_pending_cases_after_two_Timer_Boolean_reuses": 565,
+    "planning_groups_remain": 356,
+    "Timer_family_remains_open_for": "presentation::ObjectTimerArgument.Timer",
+    "positive_source_IDs_with_pending_member_cases_expected": [
+      24,
+      23
+    ],
+    "Privacy0_1_currently_unnamed_context_rows": "They are not currently in the eligible pending queue. Qualifying them does not subtract two additional pending cases. Any explicit scoped semantic classification change must be reported, not disguised as a new source/trial.",
+    "root_review_counts": "Depend on root ledger grouping of explicit reuse decisions; do not count four member rows as four new experiments."
+  },
+  "integration_proposal": [
+    "Root may append explicit reuse qualification for exactly Privacy=0 and=1 at causal strength bounded by root252, and Timer Enabled=False/True at partial observational strength bounded by root251. Keep older receipts and252 immutable.",
+    "Owner can update only these four existing value rows with exact parent/source binding, observed scope, explicit reused-root reference and all limitations. Do not infer aliases, sibling values or other consumers.",
+    "After root/owner integration, use the existing four builders/focused checks once for the new accepted result. This proposal runs no builders and changes no current master or handoff."
+  ],
+  "validation": {
+    "synthetic_field_source_bindings_equal": true,
+    "no_distinct_constant_or_native_export_ID_bound": true,
+    "Count1_no_case_assertions": true,
+    "current_Timer_family_core_still_pending": true,
+    "checkpoint252_hashes_unchanged": true,
+    "runtime_or_native_reads": false,
+    "production_or_inventory_edits": false
+  }
+}

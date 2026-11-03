@@ -1,0 +1,227 @@
+{
+  "id": "identity-sale-index-existing-evidence-review001",
+  "created_utc": "2026-10-29T11:29:05.787378+00:00",
+  "reviewer": "identity",
+  "status": "proposed-verified-observational",
+  "canonical": "equipment::sym_f81599b7e3633d02a17623e9",
+  "source_id": "sym_f81599b7e3633d02a17623e9",
+  "symbol": "investment.QuestVendorBinding.SaleIndex",
+  "declaration": "v2/internal/investment/reward_policies.go:120",
+  "inventory_pointer": "equipment/inventory.json#/declarations/1457",
+  "proposed_scope": "Exact local SaleIndex249 matches the native sale operand of the existing Banshee Marshal-A Acquire transaction25/19/0/249; SaleIndex113 likewise matches the observed Zavala Mark of Lost Charge action9/28/0/113. Observational native sale-row/local policy association in these two eligible contexts.",
+  "source_hashes": {
+    "v2/internal/investment/reward_policies.go": "d3d7f04d9198aac4c4019e231c4bb7969021daae47f922205515fad7ebb50d49",
+    "v2/internal/investment/quest_progression_policies.json": "83dec757ca2221fae160340a06efa07cdbe853222bf26f49170f2d11a378c0b2",
+    "v2/internal/bap/quest_rewards.go": "cf875e2c1bb534ce8f113717d07bbcf5f51403f1a0a917df186448fbc904fd3c",
+    "v2/internal/db/quest_vendor_actions.go": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+  },
+  "ordinary_path": [
+    "quest_rewards.go:17 ParseQuestVendorRequest requires12 bytes/token0388/trailing0; independently decode signed biased vendor i8,event i16,action i16,sale i32 at byte offsets2,3,5,7. The complete sale operand is bytes7..10, not a public API sale position.",
+    "quest_rewards.go:43 forwards all four parsed operands unchanged into ApplyQuestVendorActionRequest for the selected account/character.",
+    "quest_vendor_actions.go:85 matchingQuestVendorBinding compares all four operands, including binding.SaleIndex==request.Sale. Lines335ff select only matching vendor-trigger transitions subject to quest/current eligibility; ambiguous eligible candidates refuse. The value is not ignored or metadata-only in this path.",
+    "quest_vendor_actions.go:435ff invokes completeVendorQuestStepTx with the matching binding. ChoiceHash selects the eligible reward choice where present; a committed ordinary inventory publication and context-matched ACK follow. SaleIndex does not alone specify all eligibility or reward semantics.",
+    "Exact policy file hash matches the frozen policy hash in the accepted235 and204 source receipts; the three current Go source hashes also match the earlier Zavala plan. Transitions13 and36, not another same-sale vendor/event context, supply the two bindings."
+  ],
+  "independent_read_only_checks": {
+    "originals": "Rehashed2 frozen manifests,2 complete traces and6 root-viewed original PNGs; all match their manifests. Selected original request/ACK records extracted directly from those traces. No copies or edits of originals.",
+    "decode": "Manual Python big-endian signed-bias arithmetic with complete12-byte extent; asserted exactly one0388 request per trace and matching original ACK/context/connection. ACK semantic decode/publication/item/DB review and visual reading reused from existing root204/235 and infrastructure receipts.",
+    "new_runtime": false,
+    "new_build": false,
+    "new_RE_query": false,
+    "new_experiment_count": 0,
+    "metadata_or_inventory_edits": false
+  },
+  "existing_runs": {
+    "banshee": {
+      "archive_host": "a3950x",
+      "archive_root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-032/quest-choicehash001",
+      "manifest": "originals-manifest.json",
+      "manifest_sha256": "4a426a4c41b89d6819adc5b23938f1b212eccf0a1565871987935db6c5270d5a",
+      "trace": "runtime002/evidence/server/traces/decrypted_bap.jsonl",
+      "trace_sha256": "4c2d2c57a79e90f13859e80534cda871565c409d7b076c61bd47195e2734ba4b",
+      "trace_bytes": 1218672,
+      "single_0388_request_count": 1,
+      "request": {
+        "kind": "bap_frame",
+        "direction": "client_to_server",
+        "frame_kind": 1,
+        "id": 10,
+        "context": 593,
+        "payload_hex": "03889980138000800000f900",
+        "frame_ts": 1793263662.384375,
+        "frame_order": 2192,
+        "conn_index": 0
+      },
+      "decoded_vendor_event_action_sale": [
+        25,
+        19,
+        0,
+        249
+      ],
+      "raw_biased_sale_hex": "800000f9",
+      "matching_original_ACK": {
+        "kind": "bap_frame",
+        "direction": "server_to_client",
+        "frame_kind": 1,
+        "id": 11,
+        "context": 593,
+        "payload_hex": "00c803881800000000",
+        "frame_ts": 1793263662.4338303,
+        "frame_order": 2194,
+        "conn_index": 0
+      },
+      "original_images_rehashed": [
+        {
+          "path": "runtime002/evidence/client/019-Marshal-qualified.png",
+          "bytes": 507984,
+          "sha256": "565e3a8b207deb2b4d42af44d3b1a63f135f5e610e08357bb0bc93f2dd881ec1"
+        },
+        {
+          "path": "runtime002/evidence/client/021-after-acquire-0.png",
+          "bytes": 609461,
+          "sha256": "a179a2ca29cdb93373ded35a4108fba8add93977d15372ae115dd230c75d5804"
+        },
+        {
+          "path": "runtime002/evidence/client/023-after-acquire-settled.png",
+          "bytes": 599959,
+          "sha256": "6b74d7725e924cddd9adcf26035e2ba0dd343d8021f99f8e0eaf2b1c0fb82919"
+        }
+      ],
+      "exact_local_binding": {
+        "policy_pointer": "/transitions/13/vendorBindings/0",
+        "trigger": "vendor",
+        "questHash": 2843507888,
+        "stepHash": 244570843,
+        "rawKind": 38745,
+        "binding": {
+          "vendorIndex": 25,
+          "eventIndex": 19,
+          "actionIndex": 0,
+          "saleIndex": 249,
+          "choiceHash": 727840013,
+          "completionFlag": 1317,
+          "packageTag": 2158375884,
+          "packageSHA256": "98d2015e0a9139756a2c755f66a481727fb7f401a913db7f8b6d93a2c2d57917",
+          "eligibility": {
+            "not": {
+              "nativeFlags": [
+                {
+                  "runtimeID": 5938,
+                  "scope": "character_history",
+                  "sourceSlot": 1537,
+                  "value": 3
+                }
+              ]
+            }
+          }
+        }
+      },
+      "publication_frame": 2193,
+      "visible_action": "Root235 viewed exact original019 Marshal-A/XAcquire,021 Marshal-A toast,023 settled Banshee shop. No fresh image interpretation or gameplay claim by this reviewer.",
+      "committed_result": "Existing independently reviewed claim grants Marshal-A hash727840013/raw8e17 at6001e90000000002, retires9759/key6001e90000000001, creates975a/key6001e90000000003."
+    },
+    "zavala": {
+      "archive_host": "a3950x",
+      "archive_root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-025/zavala-vendor-event001",
+      "manifest": "sealed-manifest.json",
+      "manifest_sha256": "d3c6d18ce559948e39c026011992b83ac3785e3f12ab26348ed0392e2bd2b6ca",
+      "trace": "trial-002/traces/decrypted_bap.jsonl",
+      "trace_sha256": "55dbc6c458f0c71170326cce73746cbca683a517c014a8d150ac1c0a45e0d3f2",
+      "trace_bytes": 946549,
+      "single_0388_request_count": 1,
+      "request": {
+        "kind": "bap_frame",
+        "direction": "client_to_server",
+        "frame_kind": 1,
+        "id": 10,
+        "context": 317,
+        "payload_hex": "038889801c80008000007100",
+        "frame_ts": 1793208443.0227299,
+        "frame_order": 1852,
+        "conn_index": 0
+      },
+      "decoded_vendor_event_action_sale": [
+        9,
+        28,
+        0,
+        113
+      ],
+      "raw_biased_sale_hex": "80000071",
+      "matching_original_ACK": {
+        "kind": "bap_frame",
+        "direction": "server_to_client",
+        "frame_kind": 1,
+        "id": 11,
+        "context": 317,
+        "payload_hex": "00c803881800000000",
+        "frame_ts": 1793208443.0857697,
+        "frame_order": 1854,
+        "conn_index": 0
+      },
+      "original_images_rehashed": [
+        {
+          "path": "trial-002/client/017-actual-vendor-open.png",
+          "bytes": 556386,
+          "sha256": "132b6abff07399a856852ad8060dd1f695b7cdae0ea41a1ae5db4ca7818e559e"
+        },
+        {
+          "path": "trial-002/client/018-reward-hover.png",
+          "bytes": 589730,
+          "sha256": "8082c966c022d1d737bf9c406119cc22f89ca3ad75a996f6d9849b1aedb03870"
+        },
+        {
+          "path": "trial-002/client/019-after-Acquire.png",
+          "bytes": 35034,
+          "sha256": "aa636b684a808a034ea91c9afc4da631828baec9d2144219286d648fd9fc8cea"
+        }
+      ],
+      "exact_local_binding": {
+        "policy_pointer": "/transitions/36/vendorBindings/0",
+        "trigger": "vendor",
+        "questHash": 236529542,
+        "stepHash": 4119986712,
+        "rawKind": 38772,
+        "binding": {
+          "vendorIndex": 9,
+          "eventIndex": 28,
+          "actionIndex": 0,
+          "saleIndex": 113,
+          "choiceHash": 0,
+          "completionFlag": 1379,
+          "packageTag": 2158375868,
+          "packageSHA256": "dd783f1bf3fd9050033015beff8127c128e2cefe4229b0e5605df1787e3f4643",
+          "eligibility": {
+            "not": {
+              "nativeFlags": [
+                {
+                  "runtimeID": 5942,
+                  "scope": "character_history",
+                  "sourceSlot": 1541,
+                  "value": 3
+                }
+              ]
+            }
+          }
+        }
+      },
+      "publication_frame": 1853,
+      "visible_action": "Root204 viewed exact original017 Legend of the Titan/Talk to Zavala dialog and018 Mark of Lost Charge/XAcquire. Original019 is Pony; no immediate completed reward UI claim.",
+      "committed_result": "Existing independently reviewed claim retires Talk to Zavala/step4119986712/key60000019d457b332 and grants Mark of Lost Charge hash1599594921/raw33124/key60000019d457b346; later leave cleanup failure remains separate."
+    }
+  },
+  "evidence": {
+    "equipment/choicehash-root-independent-review002.json": "ab1c01c81c5f327bb1edce9e4758f01d98c0154eb35303e405aa946194ea638b",
+    "equipment/eq-quest-choicehash-001-result.json": "2e8645b09a0f380cecacdd520e0cc54be4ac94f7ab2fdcd6e907081128dd5167",
+    "infrastructure/choicehash002-completed-run-independent-review001.json": "f53697198bb926d6fdcc537a033beeb5a13cdcd9d5d3f76e7286b5b5d8ef4e61",
+    "equipment/zavala-event-root-independent-review001.json": "106fb817055bccee270969f88d5b8b3b2328b82fb5cb5fe2f9ffaf655bf23a88",
+    "equipment/re-zavala-vendor-event-001/plan001.json": "563d432a24e34f07b492b8af423cd29b77f514b1b176bdc3c215a7dc4efe9aef",
+    "equipment/re-zavala-vendor-event-001/closed-target-action-result001.json": "d00934f24364fb106396f77490047f3fadd245f142b3c7957d47bb8b8399209a",
+    "equipment/re-zavala-vendor-event-001/closed-action-review001.json": "adc39276b2d8010156fbb2708f77d78bae20bc99f27b27612ae2158c7dcce852"
+  },
+  "not_claimed": [
+    "No isolated SaleIndex mutation or causal selection result. No universal sale numbers or meaning of sale=-1; the claimed -1 dialog interpretation remains outside this proposed observed scope.",
+    "No API sales-position or public hash equivalence, all vendor/content mapping, arbitrary alternatives249..252, or independent ChoiceHash/eligibility/reward/enum acceptance.",
+    "No broad tuple, DB forwarding-alias, acquired-weapon gameplay or earned-progression promotion. No completed immediate Zavala reward UI or successful original full Tower continuation.",
+    "No new images, rerun, active-host access or status/master changes. Prior accepted EventIndex/ChoiceHash scopes remain unchanged."
+  ]
+}

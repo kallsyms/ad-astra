@@ -1,0 +1,20 @@
+{
+  "phase": "race004",
+  "command": [
+    "go",
+    "test",
+    "-race",
+    "./v2/internal/bap",
+    "-run",
+    "^TestSharedTower(SimultaneousNativeHosts|NativeFallback|PublicGuestMust|GuestFirst|GuestAdmissionWait|PublicReservation|DirectReservationDoes|AdmittedGuest|GuestPreserves)",
+    "-count=1",
+    "-json"
+  ],
+  "rc": 0,
+  "started_unix": 1793533376.3645778,
+  "finished_unix": 1793533479.628585,
+  "log_sha256": "0d74512708de9235c99dccbc37fd1b11c1e36e16cc9759179011e1057d2a18ed",
+  "top_pass": 10,
+  "including_subtests": 22,
+  "failed": []
+}

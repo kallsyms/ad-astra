@@ -245,3 +245,35 @@ initial stream/roster shape. City and story layouts were checked separately;
 see [cross-destination audit](../captures/rpcs3/analysis/20260927-offline-destination-admission/README.md).
 The optional Unknown4460 block remains absent in fresh state because its required
 scalar lifecycle is unresolved; a guest service token is not a world reference.
+
+## Native host fallback and provisional offers
+
+A public Director offer does not establish a native peer connection. Complete
+C03 records distinguish a self-host profile (`Unknown00=3`, profile HardwareID
+equal to its own required identity) from a connected guest (`Unknown00=2`, profile
+HardwareID equal to the existing host). The simultaneous P27/130 clients each
+declared their own host, although the server had advertised one to the other.
+The server previously forced a connected profile and produced a two-member BAP
+room while the native GAME roster contained only self. Independent October4
+guest/rejoin captures and the successful P27/127 guest retain the connected form.
+See the [profile contract and evidence](../progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/native-profile-contract001.json).
+
+The correction preserves an explicit self-host fallback in a separate room
+before any guest reservation/admission is published. Existing admitted, pending
+or wire-reserved lifetimes cannot be moved. Both public and direct new guests
+must identify the admitted native host, and retain their received sparse profile;
+repeated C03 retains its original profile even after the room owner changes.
+The accompanying observed UnknownAC values are not treated as a general enum.
+The normal005 paired runtime retained each simultaneous self-host in its own
+one-player room (masks 1/1/1). A subsequent ordinary observer rejoin supplied the
+native guest profile naming the subject host; both streams then received equal
+two-player membership (masks 3/3/3), with the remote avatar visible. See the
+[parallel wire review](../progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/parallel-runtime-review011.json)
+and [sequential wire review](../progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/sequential-runtime-review013.json).
+New public discovery candidates now require a live admitted host world, completed
+bootstrap/scoreboard, and nonnegative retained Current. Already-bound polls keep
+their original generation. This separately
+[tested eligibility policy](../progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/public-host-policy014.json)
+uses server lifecycle evidence; it is not a decoded retail peer-ready flag and
+does not establish simultaneous shared-mesh success. Direct-fireteam admission
+is unchanged.

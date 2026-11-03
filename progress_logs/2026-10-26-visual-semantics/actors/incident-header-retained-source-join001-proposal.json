@@ -1,0 +1,115 @@
+{
+  "id": "actors.incident_header_retained_source_join001",
+  "status": "actual_decoder_execution_and_native_identity_carrier_join_for_root_adjudication",
+  "scope_classification_proposed": "source-qualified supporting structural/identity binding; visual statuses remain not-run",
+  "actual_execution": "incident-header-execution001.json",
+  "actual_records": "incident-header-actual-records001.jsonl",
+  "independent_native_decode": "incident-header-native-decode001.json",
+  "helper": "incident-header-witness001_test.go.txt",
+  "decoder": "decode_incident_header001.py",
+  "result": {
+    "retained_combat_reports": 7,
+    "retained_ghost_reports": 2,
+    "all_native_header_checks_passed": 9,
+    "common_header_bits": 99,
+    "complete_native_ghost_payload_bits": [
+      99,
+      463
+    ],
+    "production_regressions_run": [
+      "TestCombatActorAttribution",
+      "TestDarkWithinCapturedGhostSeparatesSimulatorAndInitiator"
+    ],
+    "header_writer": "Actual production SensorIncidentHeader.write recreates the original first 99 bits and zero padding for every report."
+  },
+  "sources": [
+    {
+      "path": "v2/internal/bap/testdata/combat-actor-reports.json",
+      "sha256": "ad8843a5fbcdf09163fe24c8c6f311dbf7d74496499d6589c284782db9207a0e",
+      "contexts": "Retained native Guardian reports and retail reports, including previously ambiguous combat tails. Source annotations remain in the original fixture."
+    },
+    {
+      "path": "v2/internal/bap/testdata/dark-within-paired-ghost.json",
+      "sha256": "c523d5cb24c8d399f056535796dadb4fd506d6fdb8414eaab160c4da0d32eb46",
+      "original_trace_sha256": "6eed3febdae074e7b0d938741f73691d0261b6f16ccd9958bf987da5e7a29808",
+      "frames": [
+        5408,
+        5409
+      ],
+      "scope": "Original scoped C12 bodies; no selected-account envelope, account credentials or peer identity bytes."
+    }
+  ],
+  "native_endpoint": {
+    "header": "8080056f: Serial native+0 / Subject child native+8",
+    "subject": "808009b8: 3-bit kind with bias 1 at native+0 / u64 key at native+8",
+    "player": "80800d28 in this incident context uses a u64 character key; not a universal native type35 interpretation",
+    "ghost_short": "80800c87 contains the header only",
+    "ghost_target": "80802f35 contains the header, separate Player child, authored target, position and opaque final word"
+  },
+  "critical_retained_boundary": {
+    "short_frame5408": "Generic ownedBy(subject character) is true; no Player child is present.",
+    "target_frame5409": "Subject key is reporter 2000000031f35ec8 while Player.CharacterKey is initiator 2000000021f35ec8. Generic ownedBy(reporter) is false. Subject and Player must not be collapsed into one identity or used to bypass specialized scene authorization.",
+    "negative_checks": "The actual generic Ghost ownedBy method refuses a different character and non-character subject kind 0 on both decoded reports."
+  },
+  "proposed_source_roles": [
+    {
+      "source_id": "sym_6fe38e55e44471e97687258f",
+      "case_id": "actors::go.bap.SensorIncidentHeader.Subject",
+      "verified_scope": "Header forwards the nested 3-bit biased subject kind and 64-bit key unchanged. The retained paired Ghost case shows this subject is the simulator/reporter character, distinct from the initiating Player in that report.",
+      "classification": "supporting_structural_identity_carrier",
+      "remaining_obligations": "Actual event/action meaning, generic versus scene-specific authorization and any named target/position policy remain distinct."
+    },
+    {
+      "source_id": "sym_ee3b63b6e501a9da3939c50f",
+      "case_id": "actors::go.bap.CombatIncidentContext.Header",
+      "verified_scope": "The header parsed inside the combat context matches the native 99-bit prefix for all seven retained reports. Other combat-context fields are not requalified.",
+      "classification": "supporting_structural_identity_carrier",
+      "remaining_obligations": "Actual event/action meaning, generic versus scene-specific authorization and any named target/position policy remain distinct."
+    },
+    {
+      "source_id": "sym_182d73b3a0e4fe6707cf030b",
+      "case_id": "actors::go.bap.CombatIncident.Context",
+      "verified_scope": "The outer combat report preserves its parsed context/header; the scope is the identity-carrier prefix, not all context fields or a combat action interpretation.",
+      "classification": "supporting_structural_identity_carrier",
+      "remaining_obligations": "Actual event/action meaning, generic versus scene-specific authorization and any named target/position policy remain distinct."
+    },
+    {
+      "source_id": "sym_528b81afb46e203ca5c66d17",
+      "case_id": "actors::go.bap.InteractionIncident.Header",
+      "verified_scope": "The target-bearing Ghost wrapper preserves the exact header also returned by the generic Ghost decoder.",
+      "classification": "supporting_structural_identity_carrier",
+      "remaining_obligations": "Actual event/action meaning, generic versus scene-specific authorization and any named target/position policy remain distinct."
+    },
+    {
+      "source_id": "sym_ed520e95091ec0d0b418aabe",
+      "case_id": "actors::go.bap.InteractionIncident.Player",
+      "verified_scope": "The target-bearing wrapper preserves the distinct native player child, including its initiating character key. The whole 463-bit body independently decodes with native descriptors.",
+      "classification": "supporting_structural_identity_carrier",
+      "remaining_obligations": "Actual event/action meaning, generic versus scene-specific authorization and any named target/position policy remain distinct."
+    }
+  ],
+  "current_source_sha256": {
+    "v2/internal/bap/sensor_incident.go": "d422a69178862be27b1f48a9071b42edc2ebbf0fb71cb395b5e1c86f8df06b00",
+    "v2/internal/bap/combat_incident.go": "a620c994a92a90ef37b317f024a1bad8f823628a4366f4451d72ddb56e033a37",
+    "v2/internal/bap/interaction_incident.go": "b7af0e0b0196b89c4ff97940da9457bc5d3276c1419d1e5079384f4fb54c6a21",
+    "v2/internal/bap/story_decode.go": "7d9006c93275655d40d12986524f02cff38288b3f97c153aaea2f5fbcc326c3a"
+  },
+  "not_claimed": [
+    "No independent visible effect, new runtime, renderer or new gameplay trial.",
+    "No universal Subject=initiator=simulator=owner rule; the actual paired fixture disproves collapsing those roles.",
+    "No promotion of kill/death/Ghost action enums, target or position meaning, combat-hit tags or complete combat-context/tail semantics.",
+    "No selection of one formerly ambiguous combat tail schema.",
+    "No ownership bypass; specialized mixed-role scene admission remains separately guarded.",
+    "No clock units or monotonicity claim for Header.Serial, and no meaning for other subject domains.",
+    "No owner inventory, source-role classification or ledger edit by this proposal."
+  ],
+  "artifacts_sha256": {
+    "incident-header-witness001_test.go.txt": "2f2c85e383e2b77914bbabb32e78c4b0c74324dbbebc439090b5f7b7840673f0",
+    "incident-header-actual-records001.jsonl": "acc0eab17fd8c0d8f3a571f0d2570e1b2874eb8873721037e08c71786f236826",
+    "incident-header-execution001.json": "0645fd0070bdb25d0e314324ae0b1419d2241eec2517662b91d5c43ed82c9877",
+    "decode_incident_header001.py": "5b997d270f1bce695513f12da2aa4b795fc11207615b34827ff37d375e907676",
+    "incident-header-native-decode001.json": "195d96c2ca1ca7757d06e22140dade46d247046bb34142bbf84c161bca1f0daf"
+  },
+  "runtime_access": false,
+  "production_source_modified": false
+}

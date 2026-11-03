@@ -21,12 +21,12 @@ func TestCapturedBountyClaimBitPacking(t *testing.T) {
 		kind uint16
 	}{{"0192b000000cebebdd84cb7f4000000080", 0x60000019d7d7bb09, 0x96fe}, {"0192b000000cebde51b94b79c000000080", 0x60000019d7bca372, 0x96f3}} {
 		body, _ := hex.DecodeString(tc.hex)
-		r, ok := ParseUseRewardPackageRequest(body)
-		if !ok || !r.HasKey || r.PackageKey != tc.key || r.RawKind != tc.kind || r.Count != 1 {
+		r, ok := ParseUseItemRequest(body)
+		if !ok || !r.HasKey || r.ItemKey != tc.key || r.RawKind != tc.kind || r.Count != 1 {
 			t.Fatalf("decode %+v %v", r, ok)
 		}
 		body[16] |= 1
-		if _, ok = ParseUseRewardPackageRequest(body); ok {
+		if _, ok = ParseUseItemRequest(body); ok {
 			t.Fatal("accepted trailing bits")
 		}
 	}
@@ -170,7 +170,7 @@ func TestBountyNativeClaimResponseAndRetry(t *testing.T) {
 		if len(batch.messages) != 2 {
 			t.Fatalf("messages %d", len(batch.messages))
 		}
-		if !bytes.Equal(batch.messages[1].payload, NewGeneratedStatus(GeneratedTokenUseRewardPackage, 0).Marshal()) {
+		if !bytes.Equal(batch.messages[1].payload, NewGeneratedStatus(GeneratedTokenUseItem, 0).Marshal()) {
 			t.Fatal("claim completion mismatch")
 		}
 		list, err := ParseResourceListPayload(batch.messages[0].payload)
@@ -212,7 +212,7 @@ func TestBountyNativeClaimResponseAndRetry(t *testing.T) {
 	if len(batch.messages) != 1 {
 		t.Fatal("mismatched claim accepted")
 	}
-	assertGeneratedFailure(t, batch.messages[0].payload, GeneratedTokenUseRewardPackage)
+	assertGeneratedFailure(t, batch.messages[0].payload, GeneratedTokenUseItem)
 }
 
 func TestBountyLiveKillAndSparseProgressionPrefixes(t *testing.T) {

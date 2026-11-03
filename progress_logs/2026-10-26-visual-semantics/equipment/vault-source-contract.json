@@ -1,0 +1,179 @@
+{
+  "status": "Concrete source/fixture setup recorded before new boot or transfer. No transfer mutation performed.",
+  "case_id": "eq-vault-roundtrip-001",
+  "approved_scope": "Actual native Store/Take of one existing carried weapon and one existing carried armor item, legal quantity1, same keys restored. No grant, purchase, class/rank/history change or capacity matrix.",
+  "items": [
+    {
+      "name": "Preacher Mk. 11",
+      "key": "60000019d457b342",
+      "raw_kind": 34786,
+      "public_hash": 3402998204,
+      "bucket": "special",
+      "container": "backpack",
+      "quantity": 1,
+      "locked": false
+    },
+    {
+      "name": "Lightmail chest",
+      "key": "60000019d42416a6",
+      "raw_kind": 32968,
+      "public_hash": 2310156732,
+      "bucket": "chest",
+      "container": "backpack",
+      "quantity": 1,
+      "locked": false
+    }
+  ],
+  "definitions": [
+    {
+      "itemHash": 2310156732,
+      "itemName": "Lightmail",
+      "icon": "/common/destiny_content/icons/db71dd2dba9516772d28dcc661f74a89.jpg",
+      "itemTypeName": "Chest Armor",
+      "bucketTypeHash": 14239492,
+      "classType": 0,
+      "equippable": true,
+      "nonTransferrable": false,
+      "maxStackSize": 1,
+      "tierType": 2,
+      "itemType": 2,
+      "itemSubType": 0,
+      "talentGridHash": 2170641011,
+      "objectiveHashes": [],
+      "questlineItemHash": 0,
+      "visualDefinition": {
+        "weaponSandboxPatternIndex": -1,
+        "gearArtArrangementIndex": 189,
+        "arrangements": [
+          {
+            "classHash": 0,
+            "gearArtArrangementIndex": 189
+          }
+        ],
+        "defaultDyes": [
+          {
+            "channelHash": 662199250,
+            "dyeHash": 569834638
+          },
+          {
+            "channelHash": 1367384683,
+            "dyeHash": 3309718759
+          },
+          {
+            "channelHash": 218592586,
+            "dyeHash": 1645792872
+          }
+        ],
+        "lockedDyes": [],
+        "customDyes": []
+      },
+      "rawBAPKind": 32968
+    },
+    {
+      "itemHash": 3402998204,
+      "itemName": "Preacher Mk. 11",
+      "icon": "/common/destiny_content/icons/b0befc2c81b4f904d0f61371481f93e5.jpg",
+      "itemTypeName": "Shotgun",
+      "bucketTypeHash": 2465295065,
+      "classType": 3,
+      "equippable": true,
+      "nonTransferrable": false,
+      "maxStackSize": 1,
+      "tierType": 2,
+      "itemType": 3,
+      "itemSubType": 7,
+      "talentGridHash": 1363610267,
+      "objectiveHashes": [],
+      "questlineItemHash": 0,
+      "visualDefinition": {
+        "weaponSandboxPatternIndex": 10,
+        "gearArtArrangementIndex": 2349,
+        "arrangements": [
+          {
+            "classHash": 0,
+            "gearArtArrangementIndex": 2349
+          }
+        ],
+        "defaultDyes": [],
+        "lockedDyes": [
+          {
+            "channelHash": 1667433279,
+            "dyeHash": 3943855489
+          },
+          {
+            "channelHash": 1667433278,
+            "dyeHash": 1094871434
+          }
+        ],
+        "customDyes": []
+      },
+      "rawBAPKind": 34786
+    }
+  ],
+  "baseline_vault_count": 0,
+  "held_context": "Owned local-account / titan-light8, level20, current prepared profile a7ba75d3\u2026, existing Calcutta/Sargon and other equipment/talents held. Native Vault operations must not equip or consume the selected carried test items.",
+  "source_contract": {
+    "file": "v2/internal/bap/inventory_actions.go:13\u201380",
+    "selectors": [
+      {
+        "name": "InventoryDepositWeapon",
+        "value": 39554,
+        "hex": "9a82",
+        "ToVault": true,
+        "source_id": "sym_f9adc77d3932b3262f9df4a3"
+      },
+      {
+        "name": "InventoryDepositArmor",
+        "value": 39561,
+        "hex": "9a89",
+        "ToVault": true,
+        "source_id": "sym_ed077d1b459776d0a2e4d648"
+      },
+      {
+        "name": "InventoryWithdrawArmor",
+        "value": 39574,
+        "hex": "9a96",
+        "ToVault": false,
+        "source_id": "sym_26177ea7b0679bb3bbe75bec"
+      },
+      {
+        "name": "InventoryWithdrawWeapon",
+        "value": 39576,
+        "hex": "9a98",
+        "ToVault": false,
+        "source_id": "sym_3baeeda13612a0e42c4ac961"
+      }
+    ],
+    "quantity": "Real0194 Tail[2:6] big-endian32 xor0x80000000, parsed as int32 then Amount. Both valid chosen definitions have MaxStack1 and all actual transfer requests must carry legal1. Tail[:2] must match exact raw kind, Tail[6] zero.",
+    "consumer": "db.APIMutate TransferItem validates direction against current source location and updates exact owned instance. The ordinary BAP handler then pushes actual current inventory before success.",
+    "restoration_limit": "Same item identity/count/owner returns to backpack after Take. Inspect actual reference/order/next-item metadata and timestamps; native delivery lifecycle may legitimately reassign these, so no preclaimed full-body or bytewise-reference restoration. All unrelated item/talent/currency/history state must remain held."
+  },
+  "route": {
+    "path": "tools/input_examples/routes/tower_vault.json",
+    "sha256": "68c6283e97ac142383abdb725fe153b83a8c40b1b3913cb7b26e62be2079549e",
+    "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "source_current": 24,
+    "target_current": 24,
+    "position": [
+      6.099,
+      -16.153,
+      0.002
+    ],
+    "angles": [
+      0.564,
+      0.15
+    ],
+    "guard": "Normal Tower admission first; actual rendered owned player/camera, Current24, PINE executable/UUID, transform/physics and loaded-floor guards. Stop on stale log, wrong identity, support failure or route mismatch. No bypass or blind retry.",
+    "runtime_log": "Pass RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log and XDG_CONFIG_HOME=/run/client for guarded tools.",
+    "assist": "Disclosed guarded known travel only, followed by ordinary movement and native Square interaction. No health/enemy/counter/completion assistance needed.",
+    "visual_driver": "Any new route exploration follows the required one continuous Luna fast/low visual-driver session, screenshots and bounded inputs only. Do not run a driver and route/pad controller concurrently."
+  },
+  "native_surface_gate": "Independently see Vaults and the exact item Store/Take tooltip before each action. Record actual0194 operation/item/kind/quantity, success context, selected/account/world publication and independent DB snapshot. Stop if the live UI/route/definition cannot qualify.",
+  "measured_sequence": "Weapon backpack A\u2192native Store B\u2192native Take A2; armor backpack A\u2192native Store B\u2192native Take A2. Keep quantity1 and all unrelated state fixed; capture each visible source/recipient view and independent journal.",
+  "limits": [
+    "Only four declared native action values and their actual legal item count, not every transaction, amount, capacity/precedence or item policy.",
+    "No synthetic operation/kind swap to claim material transfer.",
+    "Vault item ownership is account-scoped with no character, distinct from the character backpack.",
+    "No claim that the vault action mutates weapon/armor stats or the already qualified equipped-key routes."
+  ]
+}

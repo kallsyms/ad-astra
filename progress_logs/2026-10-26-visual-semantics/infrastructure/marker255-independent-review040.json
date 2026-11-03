@@ -1,0 +1,150 @@
+{
+  "id": "P38-marker255-independent-source-review040",
+  "reviewer": "visual_gpu_runtime",
+  "verdict": "Native stop/prerequisite/positive-subtitle source chain is coherent. Exact17 retained-child lifetime remains a finite feasibility prerequisite owned by presentation, not proven by13.123s or Wwise length.",
+  "reviewed": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-marker255-source615.json",
+      "sha256": "0cfddb02ca9fe839afd7d76c7f0ca307d60d87707da9df998725e3a278969009"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-marker255-stop-plan616.json",
+      "sha256": "928a7918a11a5bf9b0667925a341472ec044c41365baf45b0990ae2739b6b723"
+    }
+  ],
+  "checks": {
+    "current_retained_asset_and_metadata_file_pins_verified": 23,
+    "canonical_native_spans_verified": 12,
+    "exact_controller_parameters_redecoded": [
+      {
+        "index": 14,
+        "sequence": "80d0056c",
+        "duration_operand": 3.359999895095825,
+        "mode": 0,
+        "references": []
+      },
+      {
+        "index": 15,
+        "sequence": "80d0056d",
+        "duration_operand": 8.552000045776367,
+        "mode": 2,
+        "references": [
+          "c588d13205000011"
+        ]
+      },
+      {
+        "index": 17,
+        "sequence": "80d0056e",
+        "duration_operand": 13.123000144958496,
+        "mode": 2,
+        "references": [
+          "c588d1320500000e"
+        ]
+      }
+    ],
+    "sequence15_export": "Independently regenerated sequences/sources/unresolved from the eight exact asset blobs via existing package_sequence_graph.export; all three objects equal metadata615."
+  },
+  "native_pair": {
+    "production": "bindSequencePublications normalizes a stopped Marker255 to StartTick\u22121. The native callback reacts to a changed Marker, not StartTick alone; the experiment correctly scopes the coherent stop pair and does not assert raw Marker-only causality.",
+    "release": "With17 actually active/nonzero130 and a different old Marker, update clears130, resolves/releases the existing retained child via13f4b8 and clears pair128/12c. Copying255 then skips the classifier/new start. This requests retirement; it does not promise synchronous audio mute, caption erase or already-dispatched audio cancellation.",
+    "attempt": "The stop/update path does not reset+131. Starter writes+131=1 after its paths, including failed child creation. Therefore131 is a start-attempt latch, never an active/successful-audio/completion flag. State2 plus full generation-qualified child is independently necessary."
+  },
+  "dependency_and_positive_endpoint": [
+    "Installed14 has no prerequisite;17 has one exact F5 referencec588d132/index14;15 has one exact F5 referencec588d132/index17. All are literal decoded records, not inferred name order.",
+    "Resolved F5 getter is attempt131!=0 AND state130==0. Native prerequisite loop blocks on any resolved false predicate but ignores unresolved references. Plan correctly demands the actual exact resolvable prerequisite and refuses early/unbound starts.",
+    "Before stop,17 state2/attempt1/full child makes its getter false and mode2 can put fresh15 into pending state1. Pending is not a live child and does not require/establish attempt1. Requiring15 attempt0 is a valid fresh-first-attempt guard only after observing it; stopped setup does not reset the latch.",
+    "After an explicit qualified stop,17 state0/attempt1/null pair makes its getter true. Pending15 tick rechecks that predicate and invokes its starter using original retained authority/StartTick. A successful child is then state2/attempt1; failed start remains a separate possible outcome.",
+    "Exact15 entity80d0056d\u2192component80d0057e/definition632/80800610\u2192trigger1032\u2192one-shot1144/kind5\u2192primary audio80d0058d/subtitle bank80d005a3/hash8de42c26 re-exported exactly. English bank+data reproduce textSHA0f4a6be6361afa07471759ced90680aca8c00e1c1451de54e6673cdc44b0164a (91characters). Native release can therefore positively enable a distinct subtitle recipient; actual primary selection/caption presentation must still be observed."
+  ],
+  "specific_feasibility_issue_sent_before_boot": {
+    "issue": "Do not assume17 remains alive for13.123seconds from controller+48 or Wwise clip duration. Mode2 bypasses classifier expiry; actual child/entity lifecycle is separate.",
+    "available_exact_evidence": {
+      "bundle": "progress_logs/2026-10-22-story-av-pass/buried-city/mission-audio-bundle-voice-qualified-v2.json.gz",
+      "sha256": "e0b993c0f57e185145659b99ab669fd1a99f06a51f4db770bfdad3ae7af28e45",
+      "entity17": {
+        "class_id": "80800734",
+        "sha256": "4368d5f1347b9fddcaa80133648b017d47af4db55b2c516b0d04d20ad4d62c76",
+        "size": 1092,
+        "filename": "80d0056e_ref-80800734_type-10_subtype-00.bin"
+      },
+      "component17": {
+        "class_id": "80800861",
+        "sha256": "f69bbf18ee19871ff9fdf5024fd2d016c6f707fd31239daf65ef94270d790afd",
+        "size": 1548,
+        "filename": "80d0057f_ref-80800861_type-10_subtype-00.bin"
+      },
+      "runtime_schema": "8080079a",
+      "definition": {
+        "offset": 832,
+        "schema": "80800610"
+      },
+      "enclosing_trigger": {
+        "offset": 1240,
+        "schema": "808007b0",
+        "duration_seconds": [
+          13.123000144958496,
+          13.123000144958496
+        ],
+        "children": [
+          {
+            "group": "one_shots",
+            "index": 0,
+            "unknown_01": 0
+          }
+        ]
+      },
+      "audio_leaf": {
+        "offset": 1352,
+        "schema": "80801f00",
+        "dispatch_kind": 2,
+        "delay_seconds": [
+          0.0,
+          0.0
+        ],
+        "duration_seconds": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "interpretation": "Zero-duration audio leaf does not itself make the sequence fire-and-forget: enclosing trigger has13.123second operand. Native trigger-duration\u21928080079a/entity-retention seam or an existing actual retained-child observation must establish feasibility; neither operand is independently a lifetime guarantee.",
+    "owner_coordination": "Presentation acknowledged this issue before any boot, is retaining exact17 entity/component and owns the narrow native liveness seam. Reviewer avoids duplicate event-engine audit."
+  },
+  "other_limits": [
+    "No immediate mute/caption-removal claim or transfer from old142 inconclusive result.",
+    "Mode2 retains original elapsed seek; positive15 must use actual fresh age and native/visible observations, not a fitted sleep.",
+    "No source/record changes needed for the reviewed stop chain; runtime reader/publisher/caller/cleanup remain a separate owned package.",
+    "No actual gameplay, Go job, runtime/controller ownership or metadata/source changes by this reviewer."
+  ],
+  "extra_canonical_native_spans": [
+    {
+      "start": "00c8dff0",
+      "end_exclusive": "00c8e164",
+      "role": "classifier mode2 bypasses configured duration expiry; blocked prerequisite returns1",
+      "sha256": "b0a0e64285cd54536c7baf2956d7b43ad5fc64d1ff7a32d9873368a5272c71a1",
+      "raw_hex": "7c0802a63181fff84810aad94810ab2df821ff51f80100c0607e00003c600189609f00003ba0000280be000080636d507ca66e7054a504fe54c774be60e703ff806300007ce6303854c630327c63301480de000478630020808300307c8521d680a30010806300347c8520147885002080a500087ca318387c6320107f8330147b9c0020807c00442c03ffff418200d0887c00547c6307743063fffe2c030000418200743c600004c3fc00483863bf20c0230000fc1f08004cc013824186005863c300004b581b4d7c6307b4f8610018c8210018fc200e9cfc200818ec3f00724bd08ca5fc20081c63c30000d8210070809f0000e8a1007054a5003e7fe428144b581a697c03f8004081000c3ba000004800005063c300004bfffced2c03000041820040887c00547c6307742c8300022f0300002c0300014181000c409900244800000c40850010480000183ba00000480000103ba00001480000083ba0000063a30000382100b03181fff84810aa114810aa78"
+    },
+    {
+      "start": "00c8dbb0",
+      "end_exclusive": "00c8dc38",
+      "role": "successful child path explicitly sets state2 before retaining complete pair",
+      "sha256": "14b5337700b73386b20bfaf6e920daaca3f23e968e9243f3216481d77cd61f17",
+      "raw_hex": "808100742c04ffff41820170306100784b5604a1808100782c04ffff41820080548304fe809d000c7c6321d6809d000880bd00247c64181438800002786600203ba0000280c600087cc528387c651810787c0020638300004b565a41808100783061008c4bf6048580a1008c80c10090307e005890bf0128309f013890df012c9bbf013048000e3d"
+    },
+    {
+      "start": "00c8dd28",
+      "end_exclusive": "00c8dd30",
+      "role": "starter completion sets latched attemptbyte131 to1",
+      "sha256": "274ffef24ebc74c07bfc40fce283ddba373607e5d02fa4739ec788c875162a87",
+      "raw_hex": "38600001987f0131"
+    },
+    {
+      "start": "0013f4b8",
+      "end_exclusive": "0013f608",
+      "role": "stop callee reaches release/retirement body after child cleanup",
+      "sha256": "7c77d3fbe261e89a540ccb84f03ea1ef469da8c8ddefbb7c1eb59e73ee61f162",
+      "raw_hex": "7c0802a648c59559f821ff41f80100d03fc001a2607c000033ded9e0578304fe3fe001a2809e000c7c6321d6809e000883ffd9d47fa418147bbd0020807d00045463f7fe2c0300004082022863830000480a73fd809d003c3061007c480bd0c53f6001a280a10080337b1cb080db000880fb000c811b0024806500149061007c2c03ffff41820044546404fe7c8439d67c8620147885002090a10080808500087c8440387c842810788400209081008480840000548407bc2c0400004082ffbc80a500104800000838a0ffff2c03ffff90a100884182007c480a74218061008080db000880fb000c811b002480a3001490a1007c2c05ffff4182004454a304fe7c6339d67c6618147863002090610080808300087c8440387c841810788400209081008480840000548407bc2c0400004082ffbc80630010480000083860ffff9061008860a300002c03ffff4082ff8c"
+    }
+  ],
+  "no_new_runtime_Go_framework_or_owner_edits": true
+}

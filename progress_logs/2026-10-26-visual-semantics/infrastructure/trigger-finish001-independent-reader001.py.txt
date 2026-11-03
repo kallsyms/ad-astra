@@ -1,0 +1,208 @@
+"""Closed original Trigger F29/event/native review; no runtime controls."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--root', type=Path, required=True)
+parser.add_argument('--tools', type=Path, required=True)
+parser.add_argument('--elf', type=Path, required=True)
+parser.add_argument('--out', type=Path, required=True)
+args = parser.parse_args()
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(args.tools))
+from analyze_story_sensors import sensor_records
+from offline_schema_record import NativeSchemaReader
+from resolve_bap7b_descriptors import ElfImageClient
+from verify_bubble_roundtrip import Bits
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def read(path):
+    return json.loads(path.read_text())
+
+
+def signed(word):
+    return word if word < 0x80000000 else word - 0x100000000
+
+
+def incident(data):
+    bits = Bits(data)
+    count = bits.u(5)
+    assert count <= 25
+    events = [bits.u(12) for _ in range(count)]
+    arguments = []
+    if bits.u(1):
+        count = bits.u(5)
+        assert count <= 25
+        arguments = [bits.u(32) for _ in range(count)]
+    size = bits.u(9)
+    assert size <= 500
+    body = bytes(bits.u(8) for _ in range(size))
+    padding = len(data) * 8 - bits.pos
+    assert 0 <= padding <= 7 and bits.u(padding) == 0
+    return events, arguments, body, padding
+
+
+assert sha(args.elf) == 'c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8'
+native = NativeSchemaReader(ElfImageClient(args.elf, 0x10000))
+trace = args.root / 'evidence/server/traces/decrypted_bap.jsonl'
+before = trace.stat()
+raw = trace.read_bytes()
+frames = [json.loads(line) for line in raw.splitlines() if line.strip()]
+assert raw.endswith(b'\n')
+f29, trigger_events, streams = [], [], []
+incident_count = 0
+for frame in frames:
+    if frame.get('kind') != 'bap_frame':
+        continue
+    data = bytes.fromhex(frame.get('payload_hex', ''))
+    if frame.get('id') not in [8, 9] or len(data) < 17:
+        continue
+    client = frame['id'] == 8
+    kind = int.from_bytes(data[9:13], 'big')
+    assert len(data) == 17 + int.from_bytes(data[13:17], 'big') + (4 if client else 0)
+    meta = {'frame': frame['frame_order'], 'time': frame['frame_ts'],
+            'connection': frame.get('conn_index'), 'context': frame.get('context')}
+    if not client and kind == 5:
+        stream = sensor_records(data[17:], include_payload=True)
+        streams.append(dict(meta, record_keys=[(r['key'], r['variant'], r['index']) for r in stream['records']]))
+        for record in stream['records']:
+            if (record['key'], record['variant'], record['index']) != ('ead551eb', 29, 23):
+                continue
+            payload = bytes.fromhex(record['payload_hex'])
+            bits = Bits(payload)
+            reset, present = bits.u(1), bits.u(1)
+            fields = native.read(bits, 0x80800463) if present else None
+            assert bits.pos == record['bits']
+            padding = len(payload) * 8 - bits.pos
+            assert 0 <= padding <= 7 and bits.u(padding) == 0
+            values = {field['offset']: field['value'] for field in fields} if fields else {}
+            state = {'enabled': bool(values['0']), 'activation_tick': values['4'] - 0x80000000} if fields else None
+            f29.append(dict(meta, sequence=stream['sequence'], epoch=stream['epoch'], reset=reset,
+                            present=present, fields=fields, state=state, record=record, padding=padding,
+                            S05_body_hex=data[17:].hex()))
+    if client and kind == 18:
+        assert data[17:21] == b'\0\0\0\0'
+        events, arguments, body, padding = incident(data[21:])
+        incident_count += 1
+        if events != [2665]:
+            continue
+        bits = Bits(body)
+        fields = native.read(bits, 0x808008B6)
+        consumed = bits.pos
+        body_padding = len(body) * 8 - consumed
+        assert consumed == 390 and body_padding == 2 and bits.u(body_padding) == 0
+        b = Bits(body)
+        semantic = {'serial': b.u(32), 'subject_kind': b.u(3) - 1, 'subject_key': f'{b.u(64):016x}',
+                    'character_key': f'{b.u(64):016x}', 'team': b.u(6) - 3,
+                    'unknown10': f'{b.u(64):016x}', 'unknown18': f'{b.u(64):016x}',
+                    'unknown20': b.u(1), 'unknown21': b.u(3) - 1, 'unknown22': b.u(2) - 1}
+        semantic['sensor'] = {'key': f'{b.u(32):08x}', 'family': b.u(7) - 1, 'index': b.u(16) - 0x8000}
+        semantic['unknown48'] = b.u(32)
+        assert b.pos == consumed and b.u(2) == 0 and arguments == []
+        trigger_events.append(dict(meta, events=events, arguments=arguments, payload_hex=body.hex(),
+                                   native_schema='808008b6', native_fields=fields, semantic=semantic,
+                                   consumed_bits=consumed, body_padding=body_padding, envelope_padding=padding))
+assert trace.stat().st_size == before.st_size and trace.stat().st_mtime_ns == before.st_mtime_ns
+
+native_root = args.root / 'evidence/native'
+capture = read(native_root / 'trigger-capture001.json')['envelope']
+control = read(native_root / 'trigger-false-control001.json')['envelope']
+treatment = read(native_root / 'trigger-B-host001.json')['envelope']
+assert [envelope['status'] for envelope in [capture, control, treatment]] == ['observed', 'written', 'written']
+baseline = capture['result']['baseline']
+assert baseline == control['result']['before'] == treatment['result']['before']
+assert baseline['trigger'] == {'enabled': False, 'activation_tick': 0}
+assert treatment['result']['committed'] == treatment['result']['prepared_trigger'] == {'enabled': True, 'activation_tick': 6132}
+assert control['result']['committed'] == baseline['trigger']
+receipts = []
+for label, envelope in [('false_control', control), ('true_arm', treatment)]:
+    result = envelope['result']
+    matches = [record for record in f29 if record['context'] == result['response_context_after']
+               and record['sequence'] == result['sensor_sequence_after']
+               and record['record']['payload_hex'] == result['record_hex']]
+    assert len(matches) == 1, (label, len(matches))
+    record, = matches
+    assert record['state'] == result['committed'] and record['record']['bits'] == 35
+    actual_stream, = [stream for stream in streams if stream['frame'] == record['frame']]
+    assert actual_stream['record_keys'] == [('ead551eb', 29, 23)]
+    planned = sensor_records(bytes.fromhex(result['body_hex']), include_payload=True)
+    actual = sensor_records(bytes.fromhex(record['S05_body_hex']), include_payload=True)
+    assert planned['sequence'] == 0
+    planned['sequence'] = actual['sequence']
+    assert planned == actual
+    receipts.append({'label': label, 'actual_frame': record['frame'], 'actual_context': record['context'],
+                     'actual_sequence': record['sequence'], 'actual_time': record['time'],
+                     'receipt_prewrite_context': result['response_context'], 'receipt_after_context': result.get('response_context_after'),
+                     'receipt_prewrite_sequence': result['sensor_sequence'], 'receipt_after_sequence': result.get('sensor_sequence_after'),
+                     'whole_S05_body_equals_receipt': record['S05_body_hex'] == result['body_hex'],
+                     'parsed_S05_equal_after_writer_sequence_stamp': True,
+                     'exact_record_payload_equals_receipt': True, 'only_record_is_target_F29': True})
+measured, = [event for event in trigger_events if event['semantic']['sensor'] == {'key': 'ead551eb', 'family': 29, 'index': 23}]
+assert measured['semantic']['subject_kind'] == 1
+assert measured['semantic']['subject_key'] == measured['semantic']['character_key'] == '2000000011f35ec8'
+assert receipts[0]['actual_time'] < receipts[1]['actual_time'] < measured['time']
+cleanup = [record for record in f29 if record['time'] > measured['time'] and record['state'] == baseline['trigger']]
+assert cleanup
+
+full_native = []
+owner = None
+for name in ['trigger-A-entry003.json', 'trigger-A-contact003.json', 'trigger-A-before-capture003.json',
+             'trigger-A-false-control003.json', 'trigger-A-held003.json', 'trigger-after-natural-cleanup003.json']:
+    path = native_root / name
+    data = read(path)
+    assert data['qualified'] and data['memory_writes'] == data['native_calls'] == data['inputs'] == 0
+    assert data['owner_before'] == data['owner_after']
+    if owner is None:
+        owner = data['owner_before']
+    assert data['owner_before'] == owner
+    assert data['samples'][0] == data['samples'][1]
+    sample = data['samples'][0]
+    assert sample['header'] == [0x80CB8C41, 340, 0x80800360]
+    assert sample['source_reference'] == [0xEAD551EB, 0x3A000021]
+    assert sample['character'] == int(owner['character_key_hex'], 16)
+    assert hashlib.sha256(sample['hardware'].to_bytes(8, 'big')).hexdigest() == owner['hardware_sha256']
+    full_native.append({'path': name, 'sha256': sha(path), 'start': data['started'], 'end': data['finished'],
+                        'enabled': sample['enabled'], 'last_sample': sample['last_sample'], 'activation_tick': sample['activation_tick'],
+                        'contact_bit': sample['contact_bit'], 'clock_gate': sample['clock_gate'], 'header': sample['header'],
+                        'regular_pair': sample['regular']['pair'], 'volume_pair': sample['volume']['pair']})
+assert owner['current'] == 72 and owner['process'] == [667, 144243360]
+fast_path = native_root / 'trigger-B-fast001.jsonl'
+fast = [json.loads(line) for line in fast_path.read_text().splitlines()]
+assert fast[0]['kind'] == 'begin' and fast[-1]['kind'] == 'end'
+assert fast[0]['process'] == fast[-1]['process'] == owner['process']
+assert fast[0]['receiver_header'] == fast[-1]['receiver_header_after']
+assert fast[0]['registered_pair'] == fast[-1]['registered_pair_after']
+assert fast[0]['source_pair'] == fast[-1]['source_pair_after']
+transitions = []
+for sample in fast[1:-1]:
+    assert sample['kind'] == 'sample'
+    latch, enabled, stamp, contact, current = sample['words']
+    state = {'last_sample': signed(latch), 'enabled': bool(enabled >> 24), 'activation_tick': signed(stamp)}
+    assert current == 72 and contact == 1 and enabled >> 24 in [0, 1]
+    if not transitions or transitions[-1]['state'] != state:
+        transitions.append({'start': sample['start'], 'end': sample['end'], 'state': state})
+assert transitions[0]['state'] == {'last_sample': -1, 'enabled': False, 'activation_tick': 0}
+assert any(row['state'] == {'last_sample': 6133, 'enabled': True, 'activation_tick': 6132} for row in transitions)
+closure = read(args.root / 'evidence/closure001.json')
+assert closure['native_status']['processes'] == [] and closure['active_private_request_absent']
+assert all(row['pid'] == 0 and row['status'] == 'exited' for row in closure['stopped'])
+result = {'scope': 'Independent complete closed wire/native/receipt decode; no visual disposition or new runtime.',
+          'trace': str(trace), 'trace_bytes': len(raw), 'trace_sha256': hashlib.sha256(raw).hexdigest(),
+          'all_S05_streams_parsed': len(streams), 'all_C12_envelopes_parsed': incident_count,
+          'F29_finish': f29, 'all_native_trigger_events': trigger_events, 'measured_finish_event': measured,
+          'receipt_original_joins': receipts, 'natural_cleanup_first_frame': cleanup[0]['frame'],
+          'full_native_brackets': full_native, 'qualified_owner': owner, 'fast_samples': len(fast) - 2,
+          'fast_sha256': sha(fast_path), 'fast_transitions': transitions,
+          'closure_sha256': sha(args.root / 'evidence/closure001.json'), 'closure': closure,
+          'pristine_elf_sha256': sha(args.elf)}
+with args.out.open('x') as output:
+    json.dump(result, output, indent=2)
+    output.write('\n')
+print(json.dumps({key: result[key] for key in ['trace_bytes', 'trace_sha256', 'all_S05_streams_parsed', 'all_C12_envelopes_parsed', 'receipt_original_joins', 'natural_cleanup_first_frame', 'fast_samples', 'fast_transitions']}))

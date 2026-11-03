@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "mission": "The Dark Within \u2014 trigger-checked first wave",
+  "selector_hex": "08c295f3cf0b10f4b3a6a406",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "note": "ONLY after actual Ghost door opening and ordinary crossing are verified. Existing measured first-room floor and ordinary trigger47 crossing. No super, kill or completion action.",
+  "hops": [
+    {
+      "id": "first-room-east-trigger",
+      "position": [
+        -598.826416015625,
+        -566.843505859375,
+        49.570648193359375
+      ],
+      "angles": [
+        1.6603039503097534,
+        0.24964259564876556
+      ],
+      "from_bubble": 64,
+      "to_bubble": 64,
+      "verify_bubble_only": true,
+      "expect_text": "",
+      "expect_signal": "41d61614:29:47",
+      "dwell_seconds": 3,
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 1,
+          "y": 0,
+          "seconds": 1.5
+        }
+      ],
+      "source": "captures/rpcs3/analysis/20260912-mission-reconciliation/x-trigger47-approach.json",
+      "note": "X first emitted47 after this eastward movement. Fresh-run validation must observe47 before proceeding to the super landing.",
+      "required_loaded_bubble": 64
+    }
+  ]
+}

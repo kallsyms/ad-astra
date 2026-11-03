@@ -1,0 +1,56 @@
+package bap
+
+import (
+	"encoding/json"
+	"math/bits"
+	"reflect"
+	"testing"
+)
+
+// The authored entrance ordinal0 and Abyss ordinal1 are legal values. This
+// private experiment holds the remaining entrance tuple; it tests notification,
+// not an authored phase transition or earned progression.
+func TestPhaseIndex026TypedPatchKeepsEveryEntranceSibling(t *testing.T) {
+	before := crotasEndOpeningLifetime()
+	if before.PhaseIndex != 0 || len(crotasEndPhases) <= 1 || crotasEndPhases[1].ID != "abyss" {
+		t.Fatal("authored comparison values changed")
+	}
+	original, err := json.Marshal(before)
+	if err != nil {
+		t.Fatal(err)
+	}
+	patched, err := visualProbePatch(original, "/PhaseIndex", json.RawMessage("1"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := visualProbeTypedState("lifetime", patched)
+	if err != nil {
+		t.Fatal(err)
+	}
+	after := state.(ActivityLifetimeState)
+	if after.PhaseIndex != 1 {
+		t.Fatal("typed legal index was not patched")
+	}
+	baselineRecord, err := before.record(false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	afterRecord, err := after.record(false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if baselineRecord.Bits != afterRecord.Bits || len(baselineRecord.Data) != len(afterRecord.Data) {
+		t.Fatal("one index change altered the encoded shape")
+	}
+	difference := 0
+	for i := range baselineRecord.Data {
+		difference += bits.OnesCount8(baselineRecord.Data[i] ^ afterRecord.Data[i])
+	}
+	if difference != 1 {
+		t.Fatal("legal0→1 must change exactly its one wire bit", difference)
+	}
+	after.PhaseIndex = 0
+	if !reflect.DeepEqual(before, after) {
+		t.Fatal("unrequested entrance sibling changed")
+	}
+}

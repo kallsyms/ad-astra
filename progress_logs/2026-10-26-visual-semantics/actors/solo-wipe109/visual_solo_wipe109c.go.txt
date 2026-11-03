@@ -1,0 +1,71 @@
+package bap
+
+import (
+	"fmt"
+	"os"
+)
+
+// The177 fixture changes cold insertion160 to the earned Blast16. Ordinary
+// checkpoint recovery already supplies its own authored lifecycle; it does not
+// execute this fixture adapter. Retarget only the normal player-ready lifetime
+// placement, after actual native Ready/Started and before normal serialization.
+func solo109ReadyCommands(a *activityInstance, effect string, state map[string]any, commands []storySensorCommand) ([]storySensorCommand, error) {
+	if os.Getenv("D1_SOLO_WIPE109") != "actual178" || effect != "activity.player-ready/devils-lair" {
+		return commands, nil
+	}
+	if !f37Enabled() || a == nil || a.retired || a.game == nil || a.id != f37Instance || a.owner != f37Owner || a.kind != "devils-lair" ||
+		state["phase"] != "walker" || state["scene"] != "blast" || state["sceneEpoch"] != float64(2) ||
+		state["ready"] != true || state["interrupted"] != false || a.sockets[0] == nil {
+		return nil, fmt.Errorf("solo109 exact earned Blast source required")
+	}
+	s := a.sockets[0]
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	core, wire := s.selectedCore, s.restorationWire()
+	if !f37OwnedPeer(s) || s.closed.Load() || s.activity != a || !s.selectedCoreOwned || s.resourceJoin == nil ||
+		s.resourceJoinRole != SelectedAccountPrimaryStream || s.resourceJoinGeneration == 0 ||
+		core == nil || core.Role != SelectedAccountPrimaryStream || core.Selection != devilsLairActivity ||
+		core.Join.Identity.AccountKey != 0x4000000007bad13f || core.Join.Identity.CharacterKey != 0x200000000ef35ec8 ||
+		s.resourceJoin.Identity != core.Join.Identity || s.resourceJoin.ServiceToken != core.Join.ServiceToken ||
+		!core.Published || !core.ClientSceneInitialized || core.PeerWithdrawn || core.ResumedMission ||
+		core.Definition.InitialInsertion != 16 || core.Definition.InitialSpawnHash != EmptyDefinitionHash ||
+		core.Story == nil || core.Story.PlayerReadmission || core.Publication.loadPending() || core.Load.GoalPhase != 0 ||
+		wire.current == nil || wire.current.Index != 16 || wire.current.Hash != EmptyDefinitionHash ||
+		wire.pendingScene != nil || wire.handoff && !wire.purgeReceived {
+		return nil, fmt.Errorf("solo109 exact cold primary admission required")
+	}
+	sensed, exists := core.Senses[core.primaryPlayerSensorKey()]
+	if !exists || sensed.PlayerState == nil || sensed.LoadEpoch != wire.sensorEpoch ||
+		sensed.PlayerState.Core.ContentOrdinal != 2 || !sensed.PlayerState.Core.Ready() || !sensed.PlayerState.Core.Started() {
+		return nil, fmt.Errorf("solo109 actual Blast Ready/Started required")
+	}
+	// This normal Playing publication establishes the gameplay clock origin.
+	// The post-write qualifier verifies the resulting active owned world.
+	scene, err := destinationPackageScene("devils-lair", wire.current.Index)
+	if err != nil {
+		return nil, err
+	}
+	out := append([]storySensorCommand(nil), commands...)
+	count := 0
+	for index := range out {
+		command := &out[index]
+		if command.Family != 16 {
+			continue
+		}
+		life, ok := command.State.(ActivityLifetimeState)
+		if !ok || command.Role != 1 || command.Registry != storyCommonRegistry || command.Name != "lifetime" || command.Restart ||
+			life.Phase != ActivityLifetimePlaying || life.PhaseIndex != 0 || life.PhaseHash != 0x45bc13ae || life.MapBubble != 20 {
+			return nil, fmt.Errorf("solo109 normal opening lifetime differs")
+		}
+		entry, supported, err := devilsLairSceneEntryLifetime(scene, life)
+		if err != nil || !supported || entry.PhaseIndex != 4 || entry.PhaseHash != 0x45bc13aa || entry.MapBubble != 2 {
+			return nil, fmt.Errorf("solo109 authored Blast lifetime unavailable: %v", err)
+		}
+		command.State = entry
+		count++
+	}
+	if count != 1 {
+		return nil, fmt.Errorf("solo109 requires one normal lifetime command")
+	}
+	return out, nil
+}

@@ -1,0 +1,475 @@
+{
+  "id": "actors::historical.warsat_capture001",
+  "status": "pending root review",
+  "date": "2026-10-27",
+  "cases": [
+    {
+      "id": "actors::runtime.f4.capture_fraction_historical",
+      "canonical_case_id": "actors::go.bap.ObjectCaptureSense.FractionCode",
+      "source_ids": [
+        "sym_172b2fbaae7ff9770e43d88e"
+      ],
+      "result": "pending_root_review_historical_observation",
+      "claim": "Four-bit F4 capture feedback reports the same native capture clock whose bounded observations correspond to visible progress 3, 8 and 13 in the exact original Warsat screenshots.",
+      "limit": "The HUD consumes the native clock through its installed interface, not FractionCode. Only observational correspondence and the qualified codec domain are proposed; no isolated output-to-UI causality or code-15 completion claim."
+    },
+    {
+      "id": "actors::runtime.f4.capture_hold_reset_joint_historical",
+      "canonical_case_id": "actors::go.bap.ObjectCaptureArgument.HoldReset",
+      "source_ids": [
+        "sym_48e9707c3217e36d7e8ed67f",
+        "sym_a1e9d427ec0e528809123b1b"
+      ],
+      "supporting_source_ids": [
+        "sym_2b4968686f3e454af54ba9db",
+        "sym_e7b51d51fdf9860b64057ac8"
+      ],
+      "result": "pending_root_review_historical_joint_observation",
+      "claim": "The authored held/reset-2 capture remains at zero with one effective contact in two guarded observations; real Ghost start jointly releases HoldReset at reset 3, followed by native and visible capture progress.",
+      "limit": "HoldReset, ResetRevision, interaction argument and source policy change together. No isolated Boolean effect, equal/lower/newer revision comparator, reversible reset control or broad parent-field acceptance is proposed."
+    }
+  ],
+  "source_ids": {
+    "fraction": [
+      "sym_172b2fbaae7ff9770e43d88e"
+    ],
+    "joint_reset": [
+      "sym_48e9707c3217e36d7e8ed67f",
+      "sym_a1e9d427ec0e528809123b1b"
+    ],
+    "reset_echo_support": [
+      "sym_2b4968686f3e454af54ba9db",
+      "sym_e7b51d51fdf9860b64057ac8"
+    ]
+  },
+  "original_bundle": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/bundles/historical-warsat-capture001",
+  "alternate_mount": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/bundles/historical-warsat-capture001",
+  "trace": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/bundles/historical-warsat-capture001/trace.jsonl",
+    "bytes": 733331,
+    "sha256": "fc62b2619249827be8680ad86ad9568737f0fac9c6ddeb0f7a8988f5ec074b74"
+  },
+  "original_copy_receipt": "warsat-capture-historical-original-copy-receipt.json",
+  "native_wire_join": "warsat-capture-historical-native-join.json",
+  "narrative": "warsat-capture-historical-review.md",
+  "native_identity": {
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "matched_ranges": 18,
+    "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "ranges": [
+      {
+        "start": "003a7378",
+        "end_exclusive": "003a73a4",
+        "sha256": "aabf7ce1a9acc83b9a2ed41f17deeb903169e36c36b5919fc2c939c13b29aed9",
+        "purpose": "Unknown38 copies native148 reference before null/type dispatch"
+      },
+      {
+        "start": "003a77d8",
+        "end_exclusive": "003a78a0",
+        "sha256": "9f9b1fc8c6711be4f5a6c6d61967fa6a6d9bda52cfa8d6046010ec88cb223204",
+        "purpose": "Valid progress reference selects typed entity and requested interface"
+      },
+      {
+        "start": "003a78a0",
+        "end_exclusive": "003a7988",
+        "sha256": "765e0ccee2974bb592bded0d3c452b8319ad223eb5c15f84f00ee18d51911b8e",
+        "purpose": "Entity export constructs reflected receiver context then invokes HUD producer"
+      },
+      {
+        "start": "002918e0",
+        "end_exclusive": "0029194c",
+        "sha256": "c382cf3453c8e82f876322be7a6e81327bd8b65255e0aad7127923253e5f1e9b",
+        "purpose": "Reflected HUD method reads compiled member pointer and this adjustment"
+      },
+      {
+        "start": "0097146c",
+        "end_exclusive": "0097149c",
+        "sha256": "7f764efe9540b47a920c1c91c3c79b89858c92b892b9ea929e2343a2ec027c18",
+        "purpose": "Runtime registry bootstrap establishes base"
+      },
+      {
+        "start": "00972708",
+        "end_exclusive": "0097273c",
+        "sha256": "16bd6510d7b35426e09cb3a825505f88b7556e022686499e610e6ae961055cf9",
+        "purpose": "Receiver class pointer joins its method-table registry row"
+      },
+      {
+        "start": "00399120",
+        "end_exclusive": "00399258",
+        "sha256": "68ecb82b21d09eae13f2ae30b33aaf96f491b265d580f2f4ed0a223ad15479b2",
+        "purpose": "Method19 complete native HUD producer"
+      },
+      {
+        "start": "0039729c",
+        "end_exclusive": "00397408",
+        "sha256": "52fcec58293cf2f247526648aa4a906849c181280c92abe7b65b277b1ff813e0",
+        "purpose": "Effective participant mask derives from contact mask and optional filter"
+      },
+      {
+        "start": "00397540",
+        "end_exclusive": "00397614",
+        "sha256": "8d0cfda771bbb2814017c1e65ffba716126a1d9f9c6e1df6aad17aba2f2aa188",
+        "purpose": "Native participant eligibility removal for missing player or associated-object condition"
+      },
+      {
+        "start": "00397f00",
+        "end_exclusive": "00397fa4",
+        "sha256": "7f1fa80bfe3d9a07ffece10b9493c2ebd8c6716088c3dae52c9bb08a11d4c3d4",
+        "purpose": "Participant-contact add/remove callbacks"
+      },
+      {
+        "start": "00e3f9a4",
+        "end_exclusive": "00e3f9f8",
+        "sha256": "f88de69be6aee6ec12dd49893036641a7a2433b0974515743575337eba2ebba5",
+        "purpose": "real32 serializer flags"
+      },
+      {
+        "start": "00beeb1c",
+        "end_exclusive": "00beeb4c",
+        "sha256": "17ca0261ba81197f9c0251df78bce8e01f8f88925d41b0b0e95925481d8edc6c",
+        "purpose": "quantized bit writer calls scalar encoder"
+      },
+      {
+        "start": "00bf21a0",
+        "end_exclusive": "00bf22bc",
+        "sha256": "7c024e1aa18104fec4bb5ef56296f824a8f8e7f2df786fcfd70b38f8057146ce",
+        "purpose": "endpoint-preserving scalar encoder"
+      },
+      {
+        "start": "00e44a04",
+        "end_exclusive": "00e44a64",
+        "sha256": "cd96c11d21aaa47e430d9d7f2eff4a3d5b7705b70cfb66361becbabfba144aca",
+        "purpose": "real32 reader flags"
+      },
+      {
+        "start": "00bf22c0",
+        "end_exclusive": "00bf23a8",
+        "sha256": "9c9f6b2402da4f02a47b90144ec26f7082bb30552bd61e66cd9adf81cbb2cfb9",
+        "purpose": "endpoint-preserving scalar decoder"
+      },
+      {
+        "start": "00397fa4",
+        "end_exclusive": "00398248",
+        "sha256": "557810a8ef1453d47e12d99886384b4f924c5b35bcdec0e4e13501059ee782ab",
+        "purpose": "Capture argument receiver"
+      },
+      {
+        "start": "0039729c",
+        "end_exclusive": "003979b4",
+        "sha256": "6deeedf72d675c83ed1e1946290db56cde20eecd5cf37e0a8f1f94afcd5b7a3d",
+        "purpose": "Held capture reset and contact rate"
+      },
+      {
+        "start": "00396668",
+        "end_exclusive": "003967d4",
+        "sha256": "7265aa134e2ac9e354daf21c81a89ccdc8af131c02aa77aeddbe60b5428540a9",
+        "purpose": "Configured duration getter"
+      }
+    ]
+  },
+  "historical_runtime": {
+    "server_sha256": "8bb525a34687e97536102d9b03f033db901d8505cc729b69872deb4767165c73",
+    "custom_rpcs3_sha256": "1f2f79e7c0af5f837973f7a8ca39742b4baa04624766ce08983377adebc80c25",
+    "game_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "instance": "moon-patrol-5bb8f0ab78a8079362b731657a8df827",
+    "source": "25211add:F4:41",
+    "generation": 1,
+    "occurrence": 1,
+    "config": "80d5e3bc",
+    "entity": "80d5e98f",
+    "component": "80aa856a",
+    "component_handle": "19facb82",
+    "entity_owner": "6afb8002",
+    "live_filter": "25211add:F33:222"
+  },
+  "counts": {
+    "original_s05_records": 13,
+    "complete_original_c06_packets": 18,
+    "guarded_native_samples": 7,
+    "native_instruction_windows": 18
+  },
+  "samples": [
+    {
+      "label": "deploy-inside-a",
+      "native_clock_fraction": 0.0,
+      "native_read_window": [
+        1792114117.2762496,
+        1792114117.9129276
+      ],
+      "screenshot_window": [
+        1792114117.91226,
+        1792114119.287889
+      ],
+      "visible": {
+        "countdown": "0:24",
+        "guardians_linked": 1,
+        "transmitting_percent": null,
+        "deploy_ghost_prompt": true
+      },
+      "prior_received_capture": {
+        "owner_team": -2,
+        "hold_reset": true,
+        "reset_revision": 2,
+        "owner_reset_revision": 0,
+        "fraction_code": 0
+      },
+      "fraction_code_bounds": [
+        0,
+        0
+      ],
+      "f32_completed_before": 0,
+      "f32_required": 100,
+      "original_png": {
+        "name": "deploy-inside-a.png",
+        "original": "/home/nickgregory/d1-sleeper-warsats-20261015/client/shots/hud-progress-trial3/deploy-inside-a.png",
+        "bytes": 907625,
+        "sha256": "b461ed38fe7387191472b2bca0937e26d82fa1647f229e3898ea2678ebd932b8"
+      }
+    },
+    {
+      "label": "deploy-inside-b",
+      "native_clock_fraction": 0.0,
+      "native_read_window": [
+        1792114126.8917851,
+        1792114127.5177839
+      ],
+      "screenshot_window": [
+        1792114127.518732,
+        1792114128.834102
+      ],
+      "visible": {
+        "guardians_linked": 1,
+        "transmitting_percent": null,
+        "deploy_ghost_prompt": true
+      },
+      "prior_received_capture": {
+        "owner_team": -2,
+        "hold_reset": true,
+        "reset_revision": 2,
+        "owner_reset_revision": 0,
+        "fraction_code": 0
+      },
+      "fraction_code_bounds": [
+        0,
+        0
+      ],
+      "f32_completed_before": 0,
+      "f32_required": 100,
+      "original_png": {
+        "name": "deploy-inside-b.png",
+        "original": "/home/nickgregory/d1-sleeper-warsats-20261015/client/shots/hud-progress-trial3/deploy-inside-b.png",
+        "bytes": 883195,
+        "sha256": "b78fcfa9f290d5036f41454f9e467b068f914370fc5f5ef21ad6c9f36a3ccadc"
+      }
+    },
+    {
+      "label": "defend-inside-start",
+      "native_clock_fraction": 0.031296296296296267,
+      "native_read_window": [
+        1792114139.2152116,
+        1792114139.8265522
+      ],
+      "screenshot_window": [
+        1792114139.822176,
+        1792114141.03026
+      ],
+      "visible": {
+        "countdown": "3:53",
+        "guardians_linked": 1,
+        "transmitting_percent": 3
+      },
+      "prior_received_capture": {
+        "owner_team": -2,
+        "hold_reset": false,
+        "reset_revision": 3,
+        "owner_reset_revision": 0,
+        "fraction_code": 1
+      },
+      "fraction_code_bounds": [
+        0.0,
+        0.07142857142857142
+      ],
+      "f32_completed_before": 6,
+      "f32_required": 100,
+      "original_png": {
+        "name": "defend-inside-start.png",
+        "original": "/home/nickgregory/d1-sleeper-warsats-20261015/client/shots/hud-progress-trial3/defend-inside-start.png",
+        "bytes": 1174664,
+        "sha256": "a7dbb2fc7d0563a1081528e11afb2f5a24e2b9c84bd4cd567ee761f8635ab88f"
+      }
+    },
+    {
+      "label": "defend-zero-a",
+      "native_clock_fraction": 0.05351851851851852,
+      "native_read_window": [
+        1792114149.0655537,
+        1792114149.630838
+      ],
+      "screenshot_window": [
+        1792114149.6273642,
+        1792114151.028818
+      ],
+      "visible": {
+        "countdown": "3:43",
+        "guardians_linked": 0,
+        "transmitting_percent": null
+      },
+      "prior_received_capture": {
+        "owner_team": -2,
+        "hold_reset": false,
+        "reset_revision": 3,
+        "owner_reset_revision": 0,
+        "fraction_code": 1
+      },
+      "fraction_code_bounds": [
+        0.0,
+        0.07142857142857142
+      ],
+      "f32_completed_before": 6,
+      "f32_required": 100,
+      "original_png": {
+        "name": "defend-zero-a.png",
+        "original": "/home/nickgregory/d1-sleeper-warsats-20261015/client/shots/hud-progress-trial3/defend-zero-a.png",
+        "bytes": 1010403,
+        "sha256": "87f01d8b1c60030692ae1af3f903447cbad54aa6c993c40527f318cab00146f4"
+      }
+    },
+    {
+      "label": "defend-one-a",
+      "native_clock_fraction": 0.07925925925925925,
+      "native_read_window": [
+        1792114159.0353255,
+        1792114159.6752176
+      ],
+      "screenshot_window": [
+        1792114159.670191,
+        1792114161.204486
+      ],
+      "visible": {
+        "countdown": "3:34",
+        "guardians_linked": 1,
+        "transmitting_percent": 8
+      },
+      "prior_received_capture": {
+        "owner_team": -2,
+        "hold_reset": false,
+        "reset_revision": 3,
+        "owner_reset_revision": 0,
+        "fraction_code": 2
+      },
+      "fraction_code_bounds": [
+        0.07142857142857142,
+        0.14285714285714285
+      ],
+      "f32_completed_before": 13,
+      "f32_required": 100,
+      "original_png": {
+        "name": "defend-one-a.png",
+        "original": "/home/nickgregory/d1-sleeper-warsats-20261015/client/shots/hud-progress-trial3/defend-one-a.png",
+        "bytes": 876487,
+        "sha256": "7212cc52edf04860a6aecfd261b22f3bbe6aaca16d0b9388d759a870568b38b6"
+      }
+    },
+    {
+      "label": "defend-zero-b",
+      "native_clock_fraction": 0.1031481481481481,
+      "native_read_window": [
+        1792114169.2652197,
+        1792114169.8349626
+      ],
+      "screenshot_window": [
+        1792114169.8317282,
+        1792114171.530025
+      ],
+      "visible": {
+        "guardians_linked": 0,
+        "transmitting_percent": null
+      },
+      "prior_received_capture": {
+        "owner_team": -2,
+        "hold_reset": false,
+        "reset_revision": 3,
+        "owner_reset_revision": 0,
+        "fraction_code": 2
+      },
+      "fraction_code_bounds": [
+        0.07142857142857142,
+        0.14285714285714285
+      ],
+      "f32_completed_before": 13,
+      "f32_required": 100,
+      "original_png": {
+        "name": "defend-zero-b.png",
+        "original": "/home/nickgregory/d1-sleeper-warsats-20261015/client/shots/hud-progress-trial3/defend-zero-b.png",
+        "bytes": 876924,
+        "sha256": "f6231148fa5a69fa30aaf694598be6fe4d385369fd14741732966f0f1c8bad5a"
+      }
+    },
+    {
+      "label": "defend-one-b",
+      "native_clock_fraction": 0.12981481481481483,
+      "native_read_window": [
+        1792114179.5416305,
+        1792114180.1734223
+      ],
+      "screenshot_window": [
+        1792114180.170796,
+        1792114181.788394
+      ],
+      "visible": {
+        "countdown": "3:13",
+        "guardians_linked": 1,
+        "transmitting_percent": 13
+      },
+      "prior_received_capture": {
+        "owner_team": -2,
+        "hold_reset": false,
+        "reset_revision": 3,
+        "owner_reset_revision": 0,
+        "fraction_code": 2
+      },
+      "fraction_code_bounds": [
+        0.07142857142857142,
+        0.14285714285714285
+      ],
+      "f32_completed_before": 13,
+      "f32_required": 100,
+      "original_png": {
+        "name": "defend-one-b.png",
+        "original": "/home/nickgregory/d1-sleeper-warsats-20261015/client/shots/hud-progress-trial3/defend-one-b.png",
+        "bytes": 795303,
+        "sha256": "275ae3580d46035d3d3d9115703f5dcaf674bf0e7fcb3bed100197c5e24c7801"
+      }
+    }
+  ],
+  "limits": [
+    "Historical original observation; no new runtime or current-build replay.",
+    "The installed native consumer and current codec are checked. Whole historical server-source equality is not established.",
+    "Ghost start jointly changes HoldReset, ResetRevision, interaction argument and source policy; no isolated Boolean or revision-gate contrast.",
+    "The HUD reads the native clock. FractionCode is a quantized report of it and is not itself the HUD input.",
+    "Capture-time reads and original screenshots are bounded sequential observations, not atomic samples.",
+    "The constructed contract vector's filter index 17 is not the live filter index 222.",
+    "Only the three selected positive-progress original PNGs were re-viewed by this worker; root can review the held/outside originals from the same sealed bundle.",
+    "Original PNG filenames are tied to the retained capture wrapper and historical sample labels/times. The older positive receipt hashes the separately preserved JPEG reviews; the original PNGs are newly hash-sealed here, not claimed to match those JPEG hashes."
+  ],
+  "runtime_state": "Both owned actors containers remained stopped; no new game input or native mutation.",
+  "local_artifacts": {
+    "warsat-capture-historical-native-join.json": {
+      "bytes": 291809,
+      "sha256": "9d4dd86aa1a95709edecb48317f235ebe52f3c5c0c0241c7ee06adfe69b2f852"
+    },
+    "warsat-capture-historical-original-copy-receipt.json": {
+      "bytes": 3486,
+      "sha256": "4755d0589cf7ec330f84062ed3292a2249f7fbeba8c2989205022ffefbbd6f33"
+    },
+    "warsat-capture-historical-review.md": {
+      "bytes": 2807,
+      "sha256": "37e7f4b9ab30e36240d2c991fba6cd6a309b39af8c7968ac7ae5d6fc7c8fa197"
+    },
+    "review_warsat_capture_history.py": {
+      "bytes": 13556,
+      "sha256": "158793c067430d813fe41485e4acc49a428d8829a818d45c222d9627c6c0e52b"
+    }
+  }
+}

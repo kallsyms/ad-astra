@@ -1,0 +1,308 @@
+{
+  "experiment_id": "eq-item-dye-channel-roster-027",
+  "status": "completed_positive_pending_root_review",
+  "source_ids": [
+    "sym_641f471225a8d6e8d370a0e0"
+  ],
+  "canonical_case_id": "equipment::sym_641f471225a8d6e8d370a0e0",
+  "owner": "equipment/inventory.json#/declarations/614",
+  "proposed_grade": "verified-causal bounded native lookup/order role",
+  "claim": "For the same Scoutmail in a fresh native character-selection Roster preview, permuting only the first two transmitted Channel indices0/1\u21921/0\u21920/1 while the ordered Color values3805/567/569 are held changes the upper chest plate dark\u2192white\u2192dark. The native consumer uses these indices to choose ordered palette-cache slots; each resolved palette has a separate intrinsic category. This qualifies the palette lookup/application-order role, not an independent material-region enum.",
+  "endpoint": {
+    "ui": "fresh character-selection Roster avatar, no character login or World launch",
+    "parent": 3,
+    "token": "7d473c17",
+    "schema": "80801954",
+    "path": "4.6[3].0.5",
+    "card_bytes": 930
+  },
+  "fixture": {
+    "disclosed_synthetic": true,
+    "account": "pair-leader",
+    "character_id": "pair-leader:generated-destination:titan-light8",
+    "character_key": "2000000021f35ec8",
+    "actual_level": 40,
+    "actual_light": 269,
+    "class": "Titan",
+    "chest_key": "60000019e757a789",
+    "raw_kind": 32979,
+    "public_hash": 248874959,
+    "arrangement": 197,
+    "pattern": -1,
+    "stored_power": 3,
+    "shader": "one equipped Default Shader raw0x8d70",
+    "prebaseline": "Private typed Roster projection selects same-category palettes3805white and567default. This disclosed palette preparation precedes measured A; measured A/B/A2 holds all Colors and record ordering. DB dyes are not rewritten."
+  },
+  "phases": [
+    {
+      "phase": "A",
+      "native": {
+        "pid": 55096,
+        "start_ticks": 171308526,
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "port": 28012
+      },
+      "request_frame": 10,
+      "response_frame": 11,
+      "pairs": [
+        [
+          0,
+          3805
+        ],
+        [
+          1,
+          567
+        ],
+        [
+          2,
+          569
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1
+        ]
+      ],
+      "whole_write_completed": true
+    },
+    {
+      "phase": "B",
+      "native": {
+        "pid": 58309,
+        "start_ticks": 171344086,
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "port": 28012
+      },
+      "request_frame": 55,
+      "response_frame": 56,
+      "pairs": [
+        [
+          1,
+          3805
+        ],
+        [
+          0,
+          567
+        ],
+        [
+          2,
+          569
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1
+        ]
+      ],
+      "whole_write_completed": true
+    },
+    {
+      "phase": "A2",
+      "native": {
+        "pid": 61629,
+        "start_ticks": 171382729,
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "port": 28012
+      },
+      "request_frame": 102,
+      "response_frame": 103,
+      "pairs": [
+        [
+          0,
+          3805
+        ],
+        [
+          1,
+          567
+        ],
+        [
+          2,
+          569
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1
+        ]
+      ],
+      "whole_write_completed": true
+    },
+    {
+      "phase": "restore",
+      "native": {
+        "pid": 63124,
+        "start_ticks": 171397901,
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "port": 28012
+      },
+      "request_frame": 133,
+      "response_frame": 134,
+      "pairs": [
+        [
+          0,
+          567
+        ],
+        [
+          1,
+          568
+        ],
+        [
+          2,
+          569
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          -1
+        ]
+      ],
+      "whole_write_completed": true
+    }
+  ],
+  "controls": {
+    "same_server_binary": "69cbeba68652ec84ebddd8225dd7d47e9ce3336f0fb2dd66eedd1b59d981c1a3",
+    "same_profile_db_and_cache": true,
+    "same_roster_characters_items_source_sha256": "0970847a44e75bf9395da1d76615a89ab50d51d50c2742e7bf26eb9ddafc03cf",
+    "distinct_native_and_main_lifetimes": "A55096/start171308526; B58309/start171344086; A261629/start171382729; restore63124/start171397901. This is a matched fresh-lifetime A/B/A2 contrast, not an in-place single-session ABA.",
+    "full_response_A_equals_A2": true,
+    "all_other_full_native_card_fields_held": true,
+    "full_resource_headers_and_other_children_held": true,
+    "card_changed_bits": [
+      1677,
+      1703
+    ],
+    "first_two_intrinsic_palette_categories": [
+      0,
+      0
+    ],
+    "colors_and_pair_order_held": true,
+    "ordinary_restore_byte_exact": true,
+    "projector_db_writes": 0,
+    "no_equip_shader_or_progression_change": true,
+    "request_authority": "Actual authenticated fixed account/socket/target row, one-shot unique case and phase predecessor, immutable per-write deadline=min(request_deadline,actualrequest+5s), frozen queue/session/selection/deadline guards."
+  },
+  "evidence": {
+    "actual_wire_and_complete_native_decode": "actual-wire-native027.json",
+    "selected_captured_full_payloads": "selected-wire027.json",
+    "reproduce_decoder": "decode_actual027.py",
+    "current_field_to_served_writer_bridge": "current-served-field-bridge027.json",
+    "source_consumer": "source-review004.json",
+    "installed_palette_categories": "palette-categories004.json",
+    "build_and_focused_tests": "execution027.json",
+    "reviewed_fresh_scope_delta": "fresh-scope027.patch",
+    "originals": "originals027.json",
+    "lifetimes": "native-lifetimes027.json",
+    "closure": "closure027.json"
+  },
+  "originals": [
+    {
+      "phase": "A",
+      "path": "originals027/A.png",
+      "bytes": 718071,
+      "sha256": "0bdf2cb3220a3d9e11294463f89c83ce5f5b0ad603dba6e5a7293c9b4611f43f",
+      "host_original": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/gear-registry021/evidence/originals/061-freshA-roster027.png",
+      "observation": "dark upper chest plate"
+    },
+    {
+      "phase": "B",
+      "path": "originals027/B.png",
+      "bytes": 726111,
+      "sha256": "94f3fb92e382ef720d721ab5384797e2794ddd2ee984d7a6dfaf6173b7075584",
+      "host_original": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/gear-registry021/evidence/originals/064-freshB-roster027.png",
+      "observation": "white upper chest plate"
+    },
+    {
+      "phase": "A2",
+      "path": "originals027/A2.png",
+      "bytes": 722038,
+      "sha256": "b7b2494aa3bf6996c80b35d2d85622ea03dccde7dfb09ec3373ec91dae1f84df",
+      "host_original": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/gear-registry021/evidence/originals/069-freshA2-roster027.png",
+      "observation": "dark upper chest plate restored"
+    }
+  ],
+  "restoration": {
+    "native_request_response": "133\u2192134",
+    "response_equals_ordinary": true,
+    "pairs": [
+      [
+        0,
+        567
+      ],
+      [
+        1,
+        568
+      ],
+      [
+        2,
+        569
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1
+      ]
+    ],
+    "original": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/gear-registry021/evidence/originals/074-ordinary-restored-roster027.png",
+    "observation": "dark upper plate; ordinary source palettes restored",
+    "active_request_archived": true,
+    "client_and_server_stopped_pid0": true,
+    "runtime_namespace234_row3_released": true
+  },
+  "historical_boundaries": {
+    "root139": "Previously accepted Color567\u21923805\u2192567 used the same native Roster child/schema/fresh preview, but different950B full cards/fixture. Only the independently qualified sensitive recipient/palette distinction is reused; no full historical/current item equivalence.",
+    "root153_and_root247": "Prior native distinct-category and saved DB-routing inconclusive trials remain preserved. This new intervention uses same-category palettes and changes only native Channel leaves after normal resolution.",
+    "World023": "Complete853B World update was visually insensitive in the in-game Character screen, including ordinary close/reopen. It remains a negative context; the corrected fresh Roster route is distinct.",
+    "reader022a": "Borrowed actor-arena bounds refused an installed palette resource. This is a diagnostic reader limitation; no final applied-cache/draw claim is inherited."
+  },
+  "proposed_name_comment": {
+    "current": "db.ItemDye.Channel",
+    "recommended": "PaletteLookupIndex",
+    "compatibility": "Retain json:\"channel\", stored JSON, public ChannelHash lookup, wire width/bias and all values. Retain frozen sourceID and record current-symbol mapping if approved.",
+    "reason": "Native0071efe8 compares transmitted signed index to configured lookup ordinals and builds five ordered handles. The later setter uses each palette own category, not the transmitted index, to choose its material field. Current native contrast demonstrates that ordering affects the visible same-category winner.",
+    "status": "recommendation_only_no_production_symbol_edit_yet"
+  },
+  "limits": [
+    "One Scoutmail chest/Default Shader, two lookup indices0/1 and fixed palette records3805/567/569 in the fresh Roster preview only. No all-channel, all-item, all-asset-class or final body-region map.",
+    "Four different native/main lifetimes with held source/profile/server are disclosed; no same-process temporal ABA or screenshot pixel equality is claimed. Natural pose and existing unrelated renderer artifacts remain.",
+    "Full captured writes and complete native schema fields are proven; no direct retained native dye-row/cache/final-draw read was made during027. Visible reversible output supplies the receiver evidence here.",
+    "No current World/Character, peer, gameplay, imported/API ChannelHash, shader, DB-persistence/sole-DB-mutation, earned progress or asset interchangeability claim.",
+    "No all-five actual cache-handle recovery or all material parts/category overwrite is claimed; the source-predicted winner is consistent with the measured visible part.",
+    "The reused pureAlert002 baseline plus private Roster adapter is pinned; this is not whole-current-server validation."
+  ],
+  "completed_utc": "2026-11-01T13:11:39.553201+00:00"
+}

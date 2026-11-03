@@ -1,0 +1,121 @@
+{
+  "id": "reference-hash-native-role031",
+  "original_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "source_id": "sym_a16087601c82c78495326255",
+  "owner_row": 7,
+  "case_id": "environment::ENV.FIELD.GlobalActivityState.SpawnHash",
+  "current_source_mapping": "v2/internal/bap.GlobalActivityState.ReferenceHash",
+  "historical_json_key": "SpawnHash",
+  "S01_schema": {
+    "handle": "80800b8f",
+    "root": "0x118f5ac",
+    "paired_ordinal_field": {
+      "index": 6,
+      "type_id": 5,
+      "has_presence": false,
+      "nested_handle": 4294967295,
+      "aux0": 1,
+      "bit_width": 10,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 84,
+      "bit_or_hash": 84,
+      "tag": 0
+    },
+    "reference_hash_field": {
+      "index": 7,
+      "type_id": 9,
+      "has_presence": false,
+      "nested_handle": 4294967295,
+      "aux0": 0,
+      "bit_width": 32,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 88,
+      "bit_or_hash": 88,
+      "tag": 0
+    },
+    "reference_hash_wire_bits": [
+      621,
+      653
+    ]
+  },
+  "reference_schema": {
+    "handle": "80800d82",
+    "root": "0x11613c8",
+    "fields_0_through_2": [
+      {
+        "index": 0,
+        "type_id": 5,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 1,
+        "bit_width": 10,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 0,
+        "bit_or_hash": 0,
+        "tag": 0
+      },
+      {
+        "index": 1,
+        "type_id": 9,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 0,
+        "bit_width": 32,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 4,
+        "bit_or_hash": 4,
+        "tag": 0
+      },
+      {
+        "index": 2,
+        "type_id": 5,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 2147483648,
+        "bit_width": 32,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 8,
+        "bit_or_hash": 8,
+        "tag": 0
+      }
+    ]
+  },
+  "native_path": [
+    "352678/7c reads S01+54/+58 before explicit optional overrides, then3526fc calls352138.",
+    "352294 and35229c..2a8 store the selected ordinal/index into pending reference+0/+8;3522dc/e0 copies the independent hash to+4.",
+    "3557e4..355824 swaps the0xa0-byte pending+130 and active+90 records, preserving paired hash+4.",
+    "3509d8 returns active+90;33c054..170 snapshots current/requested records.273e50 queues the schema80800c56 difference and272170..17c sends normal C15."
+  ],
+  "adjacent_InsertionPoint_limit": "Unchanged. The bootstrap setter writes the supplied value to both reference ordinal and index, but general Current.Ordinal and Current.Index are distinct native members and are not made equivalent by this initial path.",
+  "spawn_limit": "The retained source establishes reference propagation/reporting. It does not establish that this S01 hash selects a spawn point, nor disprove any later spawn relationship. Ordinary z-leg hash records may identify connection selections. F16 spawn groups are a separate proven domain.",
+  "backward_fallback_check": "A bounded static direct-call scan finds3a8740 called from2fbe90, the already qualified authored-volume activity adapter. Known userdata+5d0 direct paths set/clear/consume per-player fallback; no S01 active+94 association is established. This is not an exhaustive indirect writer or alias proof.",
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/spawn-hash-boundary030/boundary030.json",
+      "sha256": "4f77d1b61ecf5b5f09aa5df5cdfbd793e8207c7c5e8ae10a1fdcee8aff6b3358"
+    },
+    {
+      "path": "progress_logs/mission-input-20260917-evidence/world-reference-construction.json",
+      "sha256": "b468358534e21a3c288115ba355b240867cba63df902142b53147208823a6788"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/spawn-fallback-source016.json",
+      "sha256": "e71c61ac3157777eab10ea2f02fc87c2ccc107472f61cc14ff0e42ac6b5cc52c"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/fallback-provider018.json",
+      "sha256": "c18de0fc6fb09145acf5930f3f47249ba4ace6dc5591d81d894a709b379a563e"
+    },
+    {
+      "path": "v2/internal/bap/testdata/global-activity-unknown60-native.json",
+      "sha256": "e2248b97e2af4f3f46b8a9479d6690eac72f13cba0151fe970360f544401c240"
+    }
+  ],
+  "new_runtime": false,
+  "new_case_or_grade": false
+}

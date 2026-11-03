@@ -62,7 +62,7 @@ func TestCaydeStashBossCheckpointUsesInstalledSpawnAndColdAuthority(t *testing.T
 	definition := caydeStashDefinition()
 	checkpoint, err := checkpointDefinitionFor(definition, "spire", "boss")
 	if err != nil || spawn == 0 || checkpoint.Scene.Index != fixture.Current ||
-		checkpoint.Scene.SpawnPointName != spawn || checkpoint.Scene.EntryPhaseIndex != 3 {
+		checkpoint.Scene.SpawnGroupName != spawn || checkpoint.Scene.EntryPhaseIndex != 3 {
 		t.Fatal("Echo recovery borrowed a lower/future spawn or lacked a policy", checkpoint, err)
 	}
 	for _, phase := range []string{"spire", "elevator", "bridge", "scan", "climb", "cache", "mission_complete"} {
@@ -84,7 +84,7 @@ func TestCaydeStashBossCheckpointUsesInstalledSpawnAndColdAuthority(t *testing.T
 		}
 		life, err := readActivityLifetimeRecord(record.initialSensorRecord)
 		if err != nil || life.Phase != ActivityLifetimeInitial || life.MapBubble != 1 ||
-			life.SpawnOverrideSlice != fixture.Current || life.SpawnPointName != spawn {
+			life.SpawnOverrideSlice != fixture.Current || life.SpawnGroupName != spawn {
 			t.Fatal("cold checkpoint borrowed readiness or wrong spawn", life, err)
 		}
 	}
@@ -117,7 +117,7 @@ func TestCaydeStashBossCheckpointRestoresEarnedAscentAndRejectsOldTerminals(t *t
 		t.Fatal("owned retry did not rearm only the unfinished Echo")
 	}
 	life := core.MissionAuthority[StorySensorKey{storyCommonRegistry, 16, 3}].(ActivityLifetimeState)
-	if life.PhaseIndex != 3 || life.MapBubble != 1 || life.SpawnOverrideSlice != 8 || life.SpawnPointName != 0xf2714b62 {
+	if life.PhaseIndex != 3 || life.MapBubble != 1 || life.SpawnOverrideSlice != 8 || life.SpawnGroupName != 0xf2714b62 {
 		t.Fatal("restored objective lifetime lost the qualified boss spawn", life)
 	}
 	for _, kind := range []string{"strike.actor.killed", "strike.actor"} {

@@ -15,12 +15,13 @@ type storyPublicationGuard interface {
 // storySensorCommand names an authored controller. Role identifies its current
 // mission service binding; it is not a connection arrival ordinal.
 type storySensorCommand struct {
-	Role     int
-	Registry uint32
-	Name     string
-	Family   int
-	State    missionSensorState
-	Restart  bool
+	Role      int
+	Registry  uint32
+	Name      string
+	Family    int
+	State     missionSensorState
+	Restart   bool
+	Cinematic cinematicCommandIntent // Explicit F6 start/stop/clear policy; zero preserves raw wire values.
 	// ResumeAllocation retains an existing owned F1/F2 allocation, or creates
 	// a generation when absent (or a new enabled actor after disable). Explicit
 	// resets use Restart instead.
@@ -38,7 +39,7 @@ type storySensorCommand struct {
 func (command storySensorCommand) resumeAllocationRestart(published missionSensorState) (bool, error) {
 	if command.Role != 1 || command.Restart || command.RetainWorld || command.PlayerTokens != nil ||
 		command.ActorArguments != nil || command.DeviceTargets != nil || command.SampleObjectTimer ||
-		command.ObjectTimerDeadlineUnixMilli != 0 || command.ObjectiveTimerDeadlineUnixMilli != 0 {
+		command.ObjectTimerDeadlineUnixMilli != 0 || command.ObjectiveTimerDeadlineUnixMilli != 0 || command.Cinematic != cinematicUnchanged {
 		return false, fmt.Errorf("allocation resume requires exclusive primary F1/F2 state")
 	}
 	switch next := command.State.(type) {
@@ -95,6 +96,9 @@ func (command storySensorCommand) retainResumedActorCommands(published missionSe
 }
 
 func (command storySensorCommand) sensorKey(catalog string) (StorySensorKey, error) {
+	if command.Cinematic != cinematicUnchanged && command.Family != 6 {
+		return StorySensorKey{}, fmt.Errorf("cinematic intent requires family6")
+	}
 	scenes, err := loadPackageScenes()
 	if err != nil {
 		return StorySensorKey{}, err
@@ -112,7 +116,11 @@ func (command storySensorCommand) sensorKey(catalog string) (StorySensorKey, err
 // 01159398. It commands an authored loot controller; it contains no inventory
 // item, grant receipt, historical account identity or captured item seed.
 type LootSensorState struct {
-	Enabled   bool
+	Enabled bool
+	// Source optionally supplies the recipient filter evaluated by native
+	// 00c8c340 against the current player guardian. The separate authored
+	// victim/map filter governs eligible hits. Current producers and examined
+	// retail F35 records use null; nonnull bindings and effects are unqualified.
 	Source    SensorReference
 	Unknown0C int32
 }

@@ -1,0 +1,261 @@
+{
+  "format_version": 1,
+  "status": "qualified_partial_causal",
+  "scope": "The existing Moon Warsat capture HoldReset and ResetRevision arguments, using complementary 011 controls and 013 release.",
+  "canonical_case_ids": [
+    "actors::go.bap.ObjectCaptureArgument.ResetRevision",
+    "actors::go.bap.ObjectCaptureArgument.HoldReset"
+  ],
+  "source_ids": [
+    "sym_a1e9d427ec0e528809123b1b",
+    "sym_48e9707c3217e36d7e8ed67f"
+  ],
+  "runtime_case_ids": [
+    "actors::runtime.f4.capture_reset_revision_gate",
+    "actors::runtime.f4.capture_hold_reset_latch"
+  ],
+  "source": {
+    "path": "v2/internal/bap/sensor_object_initialization.go",
+    "native_receiver": "00397fa4 / 808026f4",
+    "argument_schema": "808029fe",
+    "authority_schema": "808007d9",
+    "sensed_schema": "80800387",
+    "source_reviews": [
+      "capture-reset-isolation-plan001.md",
+      "capture-reset-source-checks002.json",
+      "capture-clock-native-source001.json"
+    ]
+  },
+  "binding": {
+    "catalog": "moon_world",
+    "activity": "Moon Patrol",
+    "current": 8,
+    "map": 1,
+    "event_site": 0,
+    "occurrence": 1,
+    "registry": "25211add",
+    "family": 4,
+    "index": 41,
+    "config": "80d5e3bc",
+    "entity_definition": "80d5e98f",
+    "capture_component": "80aa856a",
+    "capture_definition": "808028fb",
+    "configured_fixed": 108000,
+    "configured_ticks": 5400,
+    "scene_ticks_per_second": 30,
+    "authored_duration_seconds": 180
+  },
+  "fixture": {
+    "seed": "none",
+    "source_DB_sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab",
+    "manual_DB_cell_changes": 0,
+    "server_build_sha256": "937112b0c5f59f23b5abe56d7dd27ccbe14504ab428b592f33da2d237c5c557f",
+    "custom_rpcn34_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "ppu": "LLVM",
+    "spu": "LLVM",
+    "renderer": "Vulkan",
+    "player_assists": [],
+    "travel": "Guarded route to a previously measured safe floor, followed by ordinary bounded movement and real Square Ghost deployment.",
+    "limit": "The fixed level 40 / Light 335 diagnostic fixture does not qualify retail item level, Attack, Light or earning semantics."
+  },
+  "trials": [
+    {
+      "id": "capture-reset011",
+      "status": "partial_control_window",
+      "manifest": "capture-reset011-partial-manifest.json",
+      "native_samples": 47,
+      "authority_frames": [
+        561,
+        570,
+        582,
+        595,
+        604
+      ],
+      "authority_states": [
+        [
+          3,
+          false
+        ],
+        [
+          4,
+          false
+        ],
+        [
+          4,
+          true
+        ],
+        [
+          5,
+          true
+        ],
+        [
+          5,
+          false
+        ]
+      ],
+      "claim": "A same-Boolean newer reset control and equal-revision Boolean controls precede true/newer reset-and-hold. Equal false subsequently retains that native hold.",
+      "limit": "No E release. All 47 coherent samples are held; the later rejected pose tuple was not retained and its cause is unknown. D has qualified pre-image brackets only. The unchanged post-D view is not assumed."
+    },
+    {
+      "id": "capture-reset013",
+      "status": "completed_release_only",
+      "manifest": "capture-reset013-release-manifest.json",
+      "manifest_sha256": "650c80a783a0713a89a7c4317371b316e0ce9111391e9af8e52ec279041c57fd",
+      "host_evidence_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001",
+      "process": [
+        46,
+        471147254
+      ],
+      "instance": "moon-patrol-2f037ddb9d8b630661409d193db5ad9d",
+      "session": "activity-db1751f7-6c2d-4384-b63e-c63da6721cd5",
+      "elapsed_field_wall_seconds": 12.617076110094786,
+      "native_samples": 34,
+      "unready_samples": 0,
+      "original_trace": {
+        "path": "server/traces-build11-capture-reset013/decrypted_bap.jsonl",
+        "sha256": "a883aa9fd2fff04d6e8eeacf21e8f9ffe43c57e3c2d173784d10b3b0ca13b42a",
+        "bytes": 466111
+      },
+      "target_authority_frames": [
+        411,
+        414,
+        517,
+        655,
+        662,
+        665,
+        674,
+        675
+      ],
+      "authority_control_frames": [
+        662,
+        665,
+        674,
+        675
+      ],
+      "control_states": [
+        [
+          3,
+          true
+        ],
+        [
+          4,
+          true
+        ],
+        [
+          4,
+          false
+        ],
+        [
+          5,
+          false
+        ]
+      ],
+      "authority_frame_review": "Root independently decoded complete 401-bit originals; 411 is absent, 414/517 setup and 655 ordinary Ghost. Last four records each change only HoldReset or ResetRevision.",
+      "native_observations": {
+        "baseline_remaining_fixed": [
+          107960,
+          107180
+        ],
+        "applied_hold": [
+          4,
+          true,
+          108000
+        ],
+        "release_remaining_fixed": [
+          107940,
+          106620
+        ],
+        "held_contact_mask": 1,
+        "held_raw_contact_mask": 1,
+        "contested": 0,
+        "owner_team": 254,
+        "capture_revision": 1,
+        "owner_reset_revision": 0,
+        "filter": [
+          "25211add",
+          33,
+          222
+        ],
+        "native_hold_rate_selector": 0,
+        "native_release_rate_selector": 5,
+        "ordinary_first_wave_guard": "Native elapsed remains below 18 seconds, with no first-wave progression."
+      },
+      "images": [
+        {
+          "path": "probe/capture-reset013/case001/A-positive.png",
+          "sha256": "b58080254bbe5cc2fa035265d8b653f965871c44e5cb670cddb0f9e0e54ec27b",
+          "bytes": 982975
+        },
+        {
+          "path": "probe/capture-reset013/case001/hold-established.png",
+          "sha256": "79044e390444f4baa7557de42cfab527ccb5aa39b8cac37ba992f03f847f103a",
+          "bytes": 983096
+        },
+        {
+          "path": "probe/capture-reset013/case001/release-progress.png",
+          "sha256": "19219397ade6026fa6ed45c9f86f41c7695b7bea46813f9c362725a93e7b184b",
+          "bytes": 988656
+        }
+      ],
+      "visible": [
+        "Transmitting WARSAT 0",
+        "Transmitting label/count absent while held",
+        "Transmitting WARSAT 1 after release"
+      ],
+      "held": "All before/after full player, target, component identity and source objects are identical across all 34 coherent samples.",
+      "closure": "capture-reset013-closure.json"
+    }
+  ],
+  "claims": {
+    "reset_revision_gate": "In this binding, equal-revision Boolean publications retain the previously applied native latch. A sole tested newer positive revision applies the currently received HoldReset value.",
+    "hold_reset_latch": "Applied true restores the configured capture time and holds it at zero progress; the Transmitting label/count disappears. Applied false through a newer revision resumes the ordinary capture clock and restores visible progress.",
+    "restoration": "The final authority and native latch are false at revision 5. Cleanup preserves monotonic revision; original revision and elapsed progress are not restored."
+  },
+  "limits": [
+    "No lower, negative, wrapping or global comparator claim.",
+    "No generic capture Revision, OwnerResetRevision, CaptureSense control, source filter, duration, team capture or other capture-mode causality.",
+    "No completed event or earned progress claim; no enemy health, timer or progress-counter writes.",
+    "The held UI is absent, not an explicitly displayed zero.",
+    "The persistent Level Up overlay, its varying icon, weapon sway and broad renderer artifacts are outside this claim.",
+    "Player vitality was not sampled.",
+    "011 and all prior setup/orchestration failures remain preserved; 013 does not retrospectively supply the missing 011 E or rejected pose."
+  ],
+  "cleanup": {
+    "owned_containers": "Both slot B server and client exited; all four automatic teardown codes 0.",
+    "baseline_DB": "Verified exact original 380c hash.",
+    "launchers": "Verified exact original server and client hashes.",
+    "closed_state_record": {
+      "path": "probe/capture-reset013/closed-state-verification.json",
+      "sha256": "36b94fd77ee8f81aa91bb008724c672234af95e7425550c040be5550bf8af5ab",
+      "bytes": 1003
+    }
+  },
+  "historical_scope_preserved": "actors::runtime.f4.capture_hold_reset_joint_historical / root165 remains a separate joint historical observation.",
+  "review_receipt": "capture-reset013-root-independent-review.json",
+  "root_review": 184,
+  "review_scope": "Existing HoldReset and ResetRevision canonicals only, in complementary 011 and 013 lifetimes. No additional field/source acceptance.",
+  "sensed_observation_root212": {
+    "root_review": 212,
+    "review_id": "root-actors-capture-sensed-reuse013",
+    "canonical_case_ids": [
+      "actors::go.bap.ObjectCaptureSense.HoldReset",
+      "actors::go.bap.ObjectCaptureSense.ResetRevision"
+    ],
+    "source_ids": [
+      "sym_2b4968686f3e454af54ba9db",
+      "sym_e7b51d51fdf9860b64057ac8"
+    ],
+    "status": "verified-observational",
+    "same_experiment": "capture-reset013",
+    "review_receipt": "capture-sensed-root-independent-review013.json",
+    "review_sha256": "e4a2550a6dbafe70ec9c0e543d8242c260f6b4f0279f60bf7b45fbfbd5853c2b",
+    "derived_source_join": "../infrastructure/capture-sensed-existing-source-join001.json",
+    "scope": "Existing qualified Moon Warsat013 client feedback reports applied capture HoldReset/ResetRevision false3\u2192true4\u2192false5 alongside progress/held/released UI. Scoped sensed-field observation, not setter causality.",
+    "limits": [
+      "No causal feedback setter, generic Revision/OwnerResetRevision/team/filter effect, comparator-range proof, completion/reward, per-packet screenshot synchronization or all capture recipients.",
+      "No additional experiment count or automatic promotion of adjacent fields/aliases. Earlier authority result scope remains unchanged."
+    ],
+    "new_runtime_cases": 0,
+    "new_runtime_or_experiment": false
+  }
+}

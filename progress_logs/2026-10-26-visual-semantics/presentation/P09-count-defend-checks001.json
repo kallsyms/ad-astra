@@ -1,0 +1,22 @@
+{
+  "command": [
+    "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+    "test",
+    "-p",
+    "2",
+    "./v2/internal/bap",
+    "-run",
+    "TestVisualCount(PairedActualWriterAndExactCleanup|DefendDriftRefusesWithoutOverwrite)$",
+    "-count=1",
+    "-json"
+  ],
+  "source": "/tmp/d1-visual-semantics-20261026/presentation-objective-count-defend-source",
+  "start": 1793301069.4310205,
+  "end": 1793301165.7827823,
+  "exit": 0,
+  "changed": [
+    "v2/internal/bap/visual_objective_count.go",
+    "v2/internal/bap/visual_objective_count_test.go"
+  ],
+  "source_manifest_sha256": "568f021f50448ae9a2cc31e73e46359c259d9b677e6257c90b5af842665fc322"
+}

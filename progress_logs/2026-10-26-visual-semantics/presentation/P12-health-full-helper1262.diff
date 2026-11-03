@@ -1,0 +1,88 @@
+diff --git a/progress_logs/2026-10-26-visual-semantics/presentation/P12-health-recovery1213.py b/progress_logs/2026-10-26-visual-semantics/presentation/P12-health-full1262.py
+index b64f1757..7134ab99 100644
+--- a/progress_logs/2026-10-26-visual-semantics/presentation/P12-health-recovery1213.py
++++ b/progress_logs/2026-10-26-visual-semantics/presentation/P12-health-full1262.py
+@@ -18,7 +18,7 @@ from rpcs3ctl import PineClient
+ 
+ 
+ READER_SHA256 = "cb4d5c38103c4608cef87a2ed0ac5f9f9b85f93a1958dd3871e36f31a30b73f4"
+-PHASES = ("inspect", "health-A-prepare", "health-A-observe", "health-B", "health-A2", "restore")
++PHASES = ("inspect", "health-A-prepare", "health-A-observe", "health-A-full-observe", "health-B", "health-A2", "restore")
+ OFFSETS = (0x20, 0x24, 0x98, 0x9C)
+ ABSENT = 0xFFFFFFFF
+ HEALTH_BASELINE_SCALE = 100.0
+@@ -31,7 +31,8 @@ BASELINES = ((65.0, 65.0, 85.0, 85.0), (82.5, 82.5, 85.0, 85.0))
+ PREVIOUS_PHASES = {
+     "health-A-prepare": ("inspect", "restore"),
+     "health-A-observe": ("health-A-prepare",),
+-    "health-B": ("health-A-observe",),
++    "health-A-full-observe": ("health-A-observe",),
++    "health-B": ("health-A-observe", "health-A-full-observe"),
+     "health-A2": ("health-B",),
+ }
+ 
+@@ -250,6 +251,22 @@ def notification_flags(client, state):
+             "byte307": words[1] & 255, "time_unix": time.time()}
+ 
+ 
++def full_health_baseline(client, state, sample):
++    """Require the explicit notified full-health/zero-shield A recipient."""
++    cache = sample["cache_values"]
++    if (not sample["coherent_source_cache_bracket"]
++            or abs(sample["normalized_cache"][0] - 1.0) > FRACTION_TOLERANCE
++            or abs(state["scalars"][1] - 1.0) > FRACTION_TOLERANCE
++            or abs(cache[2]) > 0.002
++            or abs(state["limits"][1] * state["scalars"][0]) > 0.002):
++        raise ValueError("full-health baseline requires coherent full health and zero shield")
++    flags = notification_flags(client, state)
++    if flags["byte303"] != 1 or flags["byte307"] != 1:
++        raise ValueError("full-health baseline requires the retained normal refresh state")
++    return {"cache_values": cache, "source_fractions": state["scalars"][:2],
++            "normal_notification_flags": flags, "qualified_unix": time.time()}
++
++
+ def journal_supports_partial_limits(previous, current, original, allowed_limits):
+     """A failed own batch may leave only a journal-supported prefix applied."""
+     if (not previous.get("journal_created") or not previous.get("write_started_unix")
+@@ -329,7 +346,7 @@ def run(client, args, module, result):
+             deadline = time.monotonic() + args.notifier_timeout
+             while True:
+                 before = observed_endpoint(client, args, module, result, expected,
+-                                           require_coherent=args.phase != "health-A-observe")
++                                           require_coherent=args.phase not in ("health-A-observe", "health-A-full-observe"))
+                 sample = result.pop("observed_sample")
+                 if sample["coherent_source_cache_bracket"]:
+                     break
+@@ -339,14 +356,16 @@ def run(client, args, module, result):
+             result["observed_prewrite_sample"] = sample
+             result["before"] = before
+         result["cache_before"] = sample
+-        if args.phase == "health-A-observe":
++        if args.phase in ("health-A-observe", "health-A-full-observe"):
+             # Read only after the caller's ordinary notifier. Source setup is
+             # not a HUD endpoint until its current/max equation qualifies.
+             result["expected"] = expected
+             result["normal_notification_flags"] = notification_flags(client, before)
+             if sample["cache_values"][0] <= 0 or abs(sample["cache_values"][2]) > 0.002:
+-                raise ValueError("partial health recipient requires zero shield and positive health")
+-            if not 0.5 <= sample["normalized_cache"][0] <= 0.85:
++                raise ValueError("health recipient requires zero shield and positive health")
++            if args.phase == "health-A-full-observe":
++                result["full_health_baseline"] = full_health_baseline(client, before, sample)
++            elif not 0.5 <= sample["normalized_cache"][0] <= 0.85:
+                 raise ValueError("natural A is not a sensitive partial-health endpoint")
+             result["observed_sample"] = sample
+             result["status"] = "observed_coherent_endpoint"
+@@ -364,7 +383,11 @@ def run(client, args, module, result):
+         # A prior A receipt cannot authorize treatment after natural recovery.
+         # Both the fresh cache bracket and final source must expose health.
+         cache = sample["cache_values"]
+-        if (not 0 < cache[0] < cache[1] or abs(cache[2]) > 0.002
++        if args.phase == "health-B" and previous["phase"] == "health-A-full-observe":
++            if not previous.get("full_health_baseline"):
++                raise ValueError("explicit full-A observation receipt required")
++            result["fresh_full_health_baseline"] = full_health_baseline(client, before, sample)
++        elif (not 0 < cache[0] < cache[1] or abs(cache[2]) > 0.002
+                 or not 0 < before["scalars"][1] < 1
+                 or abs(before["limits"][1] * before["scalars"][0]) > 0.002):
+             raise ValueError("fresh prewrite partial health requires zero shield")

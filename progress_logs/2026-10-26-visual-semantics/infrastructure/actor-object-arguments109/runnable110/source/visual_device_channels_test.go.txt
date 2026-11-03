@@ -1,0 +1,335 @@
+package bap
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func deviceChannelsAdmitted(t *testing.T) *Session {
+	t.Helper()
+	// Load the installed catalog before starting timed admission writers.
+	// Race-instrumented first-use loading is setup, not a transport deadline.
+	if _, err := destinationPackageScene("cayde-stash", 8); err != nil {
+		t.Fatal(err)
+	}
+	// This closed, hash-pinned DB has the actual account/character keys used by
+	// the private guard. The test does not rewrite a core after admission.
+	path := os.Getenv("DEVICE_CHANNELS_FIXTURE_DB")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal("closed source fixture required", err)
+	}
+	sum := sha256.Sum256(data)
+	if hex.EncodeToString(sum[:]) != "b48185cd3f9b1b5a83c91493a36ab094ad54abccedea1bdb0f13137572a51dd6" {
+		t.Fatal("source fixture hash changed")
+	}
+	copyPath := filepath.Join(t.TempDir(), "private.sqlite")
+	if err := os.WriteFile(copyPath, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	root, err := db.Open(t.Context(), copyPath, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = root.Close() })
+	store, err := root.WithAccount(t.Context(), "generated-destination")
+	if err != nil {
+		t.Fatal(err)
+	}
+	account, err := store.CurrentAccount(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewRegistry()
+	server := &Server{Registry: registry, Store: store,
+		LocalAccountBindings: map[string]string{"172.30.234.20": "generated-destination"}}
+	main := &Session{id: "device-channels-main", role: "main", server: server,
+		remote: "172.30.234.20:10000", metricsAccountID: account.ID, outbound: make(chan outboundBatch, 8)}
+	registry.register(main)
+	startTriggerAdmissionWriter(t, main)
+	if _, err := main.resourceActivity.selectActivity(caydeStashSelection); err != nil {
+		t.Fatal(err)
+	}
+	if err := main.selectMissionInstance(t.Context(), true, 1, caydeStashSelection); err != nil {
+		t.Fatal(err)
+	}
+	primary := &Session{id: "device-channels-primary", role: "activity", server: server,
+		remote: "172.30.234.20:10001", metricsAccountID: account.ID, outbound: make(chan outboundBatch, 8)}
+	registry.register(primary)
+	startTriggerAdmissionWriter(t, primary)
+	if err := primary.issueActivityServiceLease(nil); err != nil {
+		t.Fatal(err)
+	}
+	token := primary.currentServiceToken()
+	join := SelectedAccountJoin{ServiceToken: binary.BigEndian.Uint64(token[:]),
+		Identity: SelectedAccountJoinIdentity{AccountKey: 0x400000000abad13f, CharacterKey: 0x2000000011f35ec8,
+			HardwareID: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}, ConnectionIdentity: 285}}
+	body, err := join.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := NewSelectedAccountRequest(token, SAJoinRequest, body, 0)
+	if err := primary.observeResourceJoin(t.Context(), request.Marshal()); err != nil {
+		t.Fatal(err)
+	}
+	runTriggerAdmissionRequest(t, primary, request)
+	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(token, SASendClientHeartbeat, []byte{0}, 0))
+	var writer SchemaBitWriter
+	writer.WriteBit(true)
+	writeWorldDelta(&writer, worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{
+		Ordinal: 8, Index: 8, Hash: EmptyDefinitionHash, Kind: 1}}})
+	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(token, SAClientAuthoritativeDataUpdate, writer.Bytes(), 0))
+	core := primary.selectedCore
+	key := core.primaryPlayerSensorKey()
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, request, key, 1, 1, true, false))
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, request, key, 1, 2, true, true))
+	if !core.Story.Started || core.Join.Identity != join.Identity || core.PlayerCharacterKey != join.Identity.CharacterKey || len(core.PlayerSenseOwners) != 0 {
+		t.Fatal("normal primary admission changed identity or fabricated an ambient owner map")
+	}
+	clock, world := core.publicationGameplayClock()
+	if !clock.started || clock.stopped || world == 0 || clock.worldID != world || !visualProbeReady(primary, core) {
+		t.Fatal("normal Ready/Started did not queue the Playing handshake and start its clock")
+	}
+	if _, err := deviceChannelsScope(primary, core); err != nil {
+		t.Fatal("private device scope refused actual normal admission", err)
+	}
+	return primary
+}
+
+func deviceChannelsTestRequest(action string, step int) visualSemanticsProbeRequest {
+	request := visualSemanticsProbeRequest{CaseID: fmt.Sprintf("ACTORS-F4-CHANNELS-%s-%d", action, step),
+		Action: action, Scope: "activity", Domain: "object", Catalog: "cayde-stash",
+		ExpectedSessionID: "device-channels-primary", Registry: caydeStashBall, Family: 4,
+		SensorName: "specops_ball_elevator_b.o_door_top", BaselineID: "same-owned-door",
+		DeadlineUnixMilli: time.Now().Add(time.Minute).UnixMilli()}
+	if action == "publish" {
+		request.Field = "/arguments/0/fields"
+		fields, err := deviceChannelsFields(step)
+		if err != nil {
+			panic(err)
+		}
+		request.Value, err = json.Marshal(fields)
+		if err != nil {
+			panic(err)
+		}
+	}
+	return request
+}
+
+func deviceChannelsCaptured(t *testing.T) (*visualProbeFixture, *Session) {
+	t.Helper()
+	primary := deviceChannelsAdmitted(t)
+	fixture := &visualProbeFixture{Registry: primary.server.Registry, Baselines: map[string]visualProbeBaseline{}}
+	if _, err := fixture.apply(deviceChannelsTestRequest("capture", 0)); err != nil {
+		t.Fatal("actual device capture refused", err)
+	}
+	return fixture, primary
+}
+
+func TestDeviceChannelsActualOrderedWholeWritesAndRestoration(t *testing.T) {
+	fixture, primary := deviceChannelsCaptured(t)
+	before := primary.selectedCore.MissionAuthority[deviceChannelsDoor].(ObjectInitialState)
+	if before.Arguments[0].Fields.Channel0Revision != 1 || before.Arguments[0].Fields.Channel1Revision != 1 || before.Arguments[0].Fields.Channel2Target != 1 {
+		t.Fatal("cold typed baseline absent")
+	}
+	for step := 0; step < 12; step++ {
+		action := "publish"
+		if step == 11 {
+			action = "restore"
+		}
+		request := deviceChannelsTestRequest(action, step+1)
+		if _, err := fixture.apply(request); err != nil {
+			t.Fatal("actual queued device write refused", step, err)
+		}
+		if !primary.activity.storyApplied["visual-probe/"+request.CaseID] || len(primary.activity.storyPending) != 0 {
+			t.Fatal("whole writer result missing")
+		}
+		actual := primary.selectedCore.MissionAuthority[deviceChannelsDoor].(ObjectInitialState)
+		want, _ := deviceChannelsFields(step + 1)
+		if *actual.Arguments[0].Fields != want || actual.Generation != before.Generation || !actual.Enabled {
+			t.Fatal("committed device fields/allocation differ", actual)
+		}
+	}
+	if fixture.Baselines["same-owned-door"].DeviceStep != 12 {
+		t.Fatal("ordered sequence did not finish")
+	}
+	if _, err := fixture.apply(deviceChannelsTestRequest("publish", 1)); err == nil {
+		t.Fatal("completed sequence rearmed")
+	}
+}
+
+func TestDeviceChannelsRejectsActualOwnerGenerationRetirementAndCompanionDrift(t *testing.T) {
+	changes := map[string]func(*Session){
+		"join-owner":           func(s *Session) { s.resourceJoin.Identity.CharacterKey++ },
+		"primary-owner":        func(s *Session) { s.selectedCore.PlayerCharacterKey++ },
+		"admission-generation": func(s *Session) { s.resourceJoinGeneration++ },
+		"retired":              func(s *Session) { s.activity.retired = true },
+		"withdrawn":            func(s *Session) { s.selectedCore.PeerWithdrawn = true },
+		"epoch":                func(s *Session) { s.restorationWire().sensorEpoch++ },
+		"object-generation": func(s *Session) {
+			state := s.selectedCore.MissionAuthority[deviceChannelsDoor].(ObjectInitialState)
+			state.Generation++
+			s.selectedCore.MissionAuthority[deviceChannelsDoor] = state
+		},
+		"F22-driver": func(s *Session) {
+			key := StorySensorKey{caydeStashBall, 22, 47}
+			state := s.selectedCore.MissionAuthority[key].(DeviceControllerState)
+			state.Channels[0].Revision++
+			s.selectedCore.MissionAuthority[key] = state
+		},
+		"F4-neighbor": func(s *Session) {
+			key := StorySensorKey{caydeStashBall, 4, 45}
+			state := s.selectedCore.MissionAuthority[key].(ObjectInitialState)
+			state.Enabled = false
+			s.selectedCore.MissionAuthority[key] = state
+		},
+	}
+	for name, change := range changes {
+		t.Run(name, func(t *testing.T) {
+			fixture, primary := deviceChannelsCaptured(t)
+			baseline := fixture.Baselines["same-owned-door"]
+			request := deviceChannelsTestRequest("publish", 1)
+			desired, err := deviceChannelsNext(baseline, baseline.State, request)
+			if err != nil {
+				t.Fatal(err)
+			}
+			guard, err := newDeviceChannelsGuard(baseline, baseline.State, desired, time.Now().Add(time.Minute).UnixMilli())
+			if err != nil {
+				t.Fatal(err)
+			}
+			change(primary)
+			if err := guard.validateStoryPublication(primary, primary.selectedCore); err == nil {
+				t.Fatal("changed ownership/source authorized actual writer")
+			}
+		})
+	}
+}
+
+func TestDeviceChannelsAmbiguousWritePermanentlyBlocksFurtherLegs(t *testing.T) {
+	fixture, primary := deviceChannelsCaptured(t)
+	primary.conn.(*storyPartialWriteConn).fail = true
+	if _, err := fixture.apply(deviceChannelsTestRequest("publish", 1)); err == nil || !fixture.Baselines["same-owned-door"].DeviceBlocked || len(primary.activity.storyPending) == 0 {
+		t.Fatal("transport uncertainty lost", err)
+	}
+	primary.conn.(*storyPartialWriteConn).fail = false
+	request := deviceChannelsTestRequest("publish", 1)
+	request.CaseID += "-new-case"
+	if _, err := fixture.apply(request); err == nil {
+		t.Fatal("new case retried ambiguous publication")
+	}
+}
+
+func TestDeviceChannelsActualParserRejectsScopeOrderAndOtherFields(t *testing.T) {
+	fixture, primary := deviceChannelsCaptured(t)
+	original := primary.selectedCore.MissionAuthority[deviceChannelsDoor]
+	for name, edit := range map[string]func(*visualSemanticsProbeRequest){
+		"wrong-domain":     func(r *visualSemanticsProbeRequest) { r.Domain = "sequence" },
+		"wrong-controller": func(r *visualSemanticsProbeRequest) { r.SensorName = "specops_ball_elevator_a.o_door_top" },
+		"wrong-field":      func(r *visualSemanticsProbeRequest) { r.Field = "/enabled" },
+		"wrong-order": func(r *visualSemanticsProbeRequest) {
+			fields, _ := deviceChannelsFields(3)
+			r.Value, _ = json.Marshal(fields)
+		},
+		"expired": func(r *visualSemanticsProbeRequest) { r.DeadlineUnixMilli = time.Now().Add(-time.Second).UnixMilli() },
+	} {
+		t.Run(name, func(t *testing.T) {
+			request := deviceChannelsTestRequest("publish", 1)
+			edit(&request)
+			if _, err := fixture.apply(request); err == nil {
+				t.Fatal("invalid request accepted")
+			}
+		})
+	}
+	before, _ := json.Marshal(original)
+	after, _ := json.Marshal(primary.selectedCore.MissionAuthority[deviceChannelsDoor])
+	if !bytes.Equal(before, after) {
+		t.Fatal("rejected requests changed retained state")
+	}
+}
+
+func TestDeviceChannelsQueuedAndFrozenDeadlinesRefuseAtWriter(t *testing.T) {
+	fixture, primary := deviceChannelsCaptured(t)
+	baseline := fixture.Baselines["same-owned-door"]
+	desired, err := deviceChannelsNext(baseline, baseline.State, deviceChannelsTestRequest("publish", 1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	guard, err := newDeviceChannelsGuard(baseline, baseline.State, desired, time.Now().Add(time.Minute).UnixMilli())
+	if err != nil {
+		t.Fatal(err)
+	}
+	guard.Base.DeadlineUnixMilli = time.Now().Add(-time.Millisecond).UnixMilli()
+	if err := guard.validateStoryPublication(primary, primary.selectedCore); !errors.Is(err, errStoryPublicationScope) {
+		t.Fatal("expired writer guard accepted", err)
+	}
+	guard.Base.DeadlineUnixMilli = time.Now().Add(time.Minute).UnixMilli()
+	if err := guard.validateStoryPublication(primary, primary.selectedCore); err != nil {
+		t.Fatal(err)
+	}
+	primary.selectedCore.MissionAuthority[deviceChannelsDoor] = desired
+	if err := guard.validateStoryPublication(primary, primary.selectedCore); err != nil {
+		t.Fatal("exact prepared state refused", err)
+	}
+	guard.Base.DeadlineUnixMilli = time.Now().Add(-time.Millisecond).UnixMilli()
+	if err := guard.validateStoryPublication(primary, primary.selectedCore); !errors.Is(err, errStoryPublicationScope) {
+		t.Fatal("frozen writer bypassed deadline", err)
+	}
+}
+
+func TestDeviceChannelsExpiredFrozenBatchCannotEncryptWriteOrRetry(t *testing.T) {
+	fixture, primary := deviceChannelsCaptured(t)
+	request := deviceChannelsTestRequest("publish", 1)
+	request.DeadlineUnixMilli = time.Now().Add(200 * time.Millisecond).UnixMilli()
+	conn := primary.conn.(*storyPartialWriteConn)
+	conn.fail = true
+	if _, err := fixture.apply(request); err == nil {
+		t.Fatal("partial transport unexpectedly supplied a whole-write receipt")
+	}
+	id := "visual-probe/" + request.CaseID
+	plan := primary.activity.storyPending[id]
+	if plan == nil || len(plan.batches) != 1 || plan.batches[0].receipt.written.Load() {
+		t.Fatal("actual producer did not retain its exact unwritten frozen batch")
+	}
+	guard, ok := plan.batches[0].receipt.guards[0].(deviceChannelsGuard)
+	if !ok || guard.Base.DeadlineUnixMilli != request.DeadlineUnixMilli {
+		t.Fatal("queued receipt lost the request's earlier deadline")
+	}
+	if delay := time.Until(time.UnixMilli(guard.Base.DeadlineUnixMilli)); delay > 0 {
+		time.Sleep(delay)
+	}
+	conn.fail = false
+	writes := conn.writes
+	nonce := append([]byte(nil), primary.crypto.txNonce...)
+	// Use the real writer on the exact producer-created frozen bytes/receipt.
+	// The expiry must be checked before encryption or any further TCP write.
+	if err := primary.writeMessages(selectedAccountResponseBatch(plan.batches[0].rows)); !errors.Is(err, errStoryPublicationScope) {
+		t.Fatal("actual writer admitted expired frozen bytes", err)
+	}
+	primary.activity.mu.Lock()
+	err := primary.activity.deliverStoryPlan(t.Context(), id, plan)
+	primary.activity.mu.Unlock()
+	if !errors.Is(err, errStoryPublicationScope) {
+		t.Fatal("normal frozen delivery did not preserve the expired request scope", err)
+	}
+	if conn.writes != writes || !bytes.Equal(nonce, primary.crypto.txNonce) ||
+		plan.batches[0].receipt.written.Load() || primary.activity.storyApplied[id] ||
+		!fixture.Baselines[request.BaselineID].DeviceBlocked {
+		t.Fatal("expired batch encrypted, wrote, acquired a receipt or released uncertainty")
+	}
+	request.CaseID += "-new-case"
+	request.DeadlineUnixMilli = time.Now().Add(time.Minute).UnixMilli()
+	if _, err := fixture.apply(request); err == nil || conn.writes != writes {
+		t.Fatal("a fresh case/deadline retried the ambiguous prior publication")
+	}
+}

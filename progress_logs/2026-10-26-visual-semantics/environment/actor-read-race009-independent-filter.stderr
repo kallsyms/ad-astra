@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "/Users/nickgregory/dev/d1/progress_logs/2026-10-26-visual-semantics/actors/preflight_moon_capture_filter_reader001.py", line 157, in <module>
+    main()
+    ~~~~^^
+  File "/Users/nickgregory/dev/d1/progress_logs/2026-10-26-visual-semantics/actors/preflight_moon_capture_filter_reader001.py", line 137, in main
+    memory, entries, pointers = pair()
+                                ~~~~^^
+  File "/Users/nickgregory/dev/d1/progress_logs/2026-10-26-visual-semantics/actors/preflight_moon_capture_filter_reader001.py", line 108, in pair
+    headers = source_headers()
+  File "/Users/nickgregory/dev/d1/progress_logs/2026-10-26-visual-semantics/actors/preflight_moon_filter_context001.py", line 18, in source_headers
+    raw = Path(row['path']).read_bytes()
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 777, in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '.d1/destination-core-tags/80d5e328_ref-80800861_type-10_subtype-00.bin'

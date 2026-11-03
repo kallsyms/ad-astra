@@ -114,8 +114,17 @@ func TestDepartedAuxiliaryFullyClearedNativeEnvelopeIsSilent(t *testing.T) {
 	if count, err := clearedDepartureOuterRequest(t, old, tail); err != nil || count != 0 {
 		t.Fatal("duplicate tail disturbed fresh admission", count, err)
 	}
-	if fresh.selectedCore != freshCore || main.activityServiceLeases[fresh.id] != lease || len(fresh.outbound) != 0 || !reflect.DeepEqual(activity.game.Snapshot(), before) {
-		t.Fatal("old terminal tail affected replacement role/lease")
+	if fresh.selectedCore != freshCore {
+		t.Fatal("old terminal tail replaced the fresh admission core")
+	}
+	if main.activityServiceLeases[fresh.id] != lease {
+		t.Fatal("old terminal tail changed the fresh service lease")
+	}
+	if queued := len(fresh.outbound); queued != 0 {
+		t.Fatalf("fresh admission has %d queued batches after old terminal tail", queued)
+	}
+	if !reflect.DeepEqual(activity.game.Snapshot(), before) {
+		t.Fatal("mission state changed after old terminal tail on replaced admission")
 	}
 }
 

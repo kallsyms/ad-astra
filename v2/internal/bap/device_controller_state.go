@@ -23,6 +23,10 @@ type DeviceControllerState struct {
 }
 
 type DeviceControllerChannel struct {
+	// On motion channel 0, Target is a normalized position, not an open flag.
+	// The SABER hatch visibly supports 0, 0.5 and 1; endpoint polarity is authored.
+	// A strictly newer positive Revision applies it. Immediate snaps to that
+	// position; false interpolates. See notes/device-motion.md for trial scope.
 	Target    float32
 	Revision  int16
 	Immediate bool

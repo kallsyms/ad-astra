@@ -1,0 +1,141 @@
+"""Offline joins for two closed environment trials; never controls a client."""
+from pathlib import Path
+import hashlib
+import json
+import sys
+
+TOOLS = Path("/tmp/d1-visual-semantics-20261026/source/tools")
+sys.path.insert(0, str(TOOLS))
+from analyze_story_sensors import frames, sensor_records
+from decode_bap_schema_bits import ElfImageClient
+from offline_schema_record import NativeSchemaReader
+from verify_bubble_roundtrip import Bits, authority
+
+ELF = Path("/home/nickgregory/d1-strikes-20261008/game/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf")
+ROOT = Path("/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001")
+OUTPUT = ROOT / "launch-source-joins-001"
+TRACES = {
+    "guardian006": (
+        ROOT / "guardian-006/server/closed-evidence/decrypted_bap.jsonl",
+        "cf6e0d809c8ab5f1a467e923a6292f9d3dcb079fba1ddeaf9e1f3d910e5cfbc4",
+    ),
+    "tower_v3": (
+        ROOT / "environment-live-v3/server/traces/decrypted_bap.jsonl",
+        "604a0cc91f89679b98b6b55279e226d61ad1b5717cf833515e216fdfdc40392d",
+    ),
+}
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def field(value, offset):
+    matches = [entry for entry in value if entry["offset"] == offset]
+    assert len(matches) == 1, (offset, matches)
+    entry = matches[0]
+    return entry["value"] if entry["present"] else None
+
+
+def padded(reader):
+    remaining = len(reader.data) * 8 - reader.pos
+    assert 0 <= remaining <= 7 and reader.u(remaining) == 0
+    return remaining
+
+
+assert sha(ELF) == "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c"
+native = NativeSchemaReader(ElfImageClient(ELF, 0x10000))
+result = {"elf_sha256": sha(ELF), "trials": {}}
+for trial, (trace, expected_sha) in TRACES.items():
+    assert sha(trace) == expected_sha
+    rows = []
+    for connection, row in frames(trace):
+        payload = bytes.fromhex(row["payload_hex"])
+        if row["id"] not in (8, 9) or len(payload) < 17:
+            continue
+        client = row["id"] == 8
+        kind = int.from_bytes(payload[9:13], "big")
+        start = 21 if client else 17
+        assert len(payload) == start + int.from_bytes(payload[13:17], "big")
+        body = payload[start:]
+        meta = dict(connection=connection, frame=row["frame_order"], time=row["frame_ts"],
+                    service_token=payload[:8].hex(), context=row["context"],
+                    selected_account_kind=kind,
+                    payload_sha256=hashlib.sha256(payload).hexdigest())
+        if not client and kind == 1:
+            bits = Bits(body)
+            value = native.read(bits, 0x80800b8f)
+            consumed = bits.pos
+            padding = padded(bits)
+            states = field(value, "14")
+            rows.append(dict(meta, type="global", schema="80800b8f", consumed_bits=consumed,
+                zero_padding_bits=padding, bubble_count=field(value, "10") - 0x80000000,
+                bubble_states=[field(entry, "1") - 128 for entry in states],
+                insertion_point=field(value, "54") - 1, paired_hash=field(value, "58"),
+                resource_checksum=field(value, "5c")))
+        elif not client and kind == 0x0b:
+            bits = Bits(body)
+            assert bits.u(1) == 1
+            value = native.read(bits, 0x808009ed)
+            consumed = bits.pos
+            padding = padded(bits)
+            members = field(value, "2e48")
+            load = None
+            if members is not None:
+                header = field(members, "21c0")
+                goal = field(members, "21c8")
+                reference = field(goal, "4")
+                load = dict(epoch=field(header, "0"), phase=field(header, "1") - 1,
+                    counter=field(header, "4") - 0x80000000,
+                    goal_phase=field(goal, "0") - 1,
+                    reference_unknown00=field(reference, "0"),
+                    reference_index=field(reference, "4") - 1,
+                    reference_hash=field(reference, "8"))
+            rows.append(dict(meta, type="membership", schema="808009ed", consumed_bits=consumed,
+                zero_padding_bits=padding, revision=field(value, "0"), groups=field(value, "4"),
+                load=load))
+        elif not client and kind == 5:
+            stream = sensor_records(body, include_payload=True)
+            for record in stream["records"]:
+                if record["variant"] != 16:
+                    continue
+                bits = Bits(bytes.fromhex(record["payload_hex"]))
+                reset, present = bits.u(1), bits.u(1)
+                value = native.read(bits, 0x808008a3) if present else None
+                assert bits.pos == record["bits"]
+                rows.append(dict(meta, type="lifetime", schema="808008a3", reset=reset,
+                    authority_present=present, sensor_key=record["key"], sensor_index=record["index"],
+                    epoch=stream["epoch"], sequence=stream["sequence"], bits=record["bits"],
+                    phase=field(value, "0") - 1 if value else None,
+                    phase_index=field(value, "4") - 0x80000000 if value else None,
+                    phase_hash=field(value, "8") if value else None,
+                    map_bubble=field(value, "c") - 0x80000000 if value else None,
+                    spawn_override_slice=field(value, "4c8") - 1 if value else None,
+                    spawn_point_name=field(value, "4cc") if value else None))
+        elif client and kind == 0x11:
+            assert len(body) == 8
+            rows.append(dict(meta, type="client_refresh",
+                membership_revision=int.from_bytes(body[:4], "big"),
+                map_bubble=int.from_bytes(body[4:], "big") - 0x80000000))
+        elif client and kind == 0x15:
+            # Prefix-only: Guardian appends unrelated goal/member deltas.
+            try:
+                value = authority(body, allow_unparsed_tail=True)
+            except ValueError as error:
+                rows.append(dict(meta, type="client_authority_unparsed", error=str(error)))
+            else:
+                rows.append(dict(meta, type="client_authority", prefix_only=True, authority=value))
+    result["trials"][trial] = dict(trace=str(trace), trace_sha256=expected_sha, rows=rows)
+
+result["limits"] = [
+    "Original emitted packets, not a PINE read of retained native load/lifetime state.",
+    "Full native ELF schema consumption and zero padding are checked for globals/membership/lifetime.",
+    "C15 authority is a delimited prefix; its unrelated tail is explicitly not interpreted.",
+    "Paired global hash, load-reference hash and F16 spawn-point name are distinct fields.",
+    "Ordinary launches/travel supply correspondence, not isolated insertion/hash/spawn causality.",
+]
+OUTPUT.mkdir(exist_ok=False)
+target = OUTPUT / "native-launch-joins.json"
+target.open("x").write(json.dumps(result, indent=2) + "\n")
+print(json.dumps({"output": str(target), "sha256": sha(target), "bytes": target.stat().st_size,
+                  "row_counts": {key: len(value["rows"]) for key, value in result["trials"].items()}}))

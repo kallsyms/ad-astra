@@ -1,0 +1,141 @@
+package bap
+
+// Private cold-fixture projection. No persistent or guest-memory mutation.
+import (
+	"context"
+	"fmt"
+	"os"
+	"strconv"
+	"time"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+const source1Character013 = "pair-leader:generated-destination:titan-light8"
+
+type source1Guard013 struct {
+	session  *Session
+	deadline time.Time // Captured once; queueing and frozen retries cannot renew it.
+}
+
+func (s *Session) source1Facts013(ctx context.Context) error {
+	if s == nil || s.server == nil || s.server.Store == nil || s.closed.Load() {
+		return fmt.Errorf("Source1 fixture session unavailable")
+	}
+	if s.role != "main" && s.role != "activity" {
+		return fmt.Errorf("Source1 fixture requires an ordinary owned stream")
+	}
+	if s.authenticatedAccountID != "" && s.authenticatedAccountID != "pair-leader" {
+		return fmt.Errorf("Source1 fixture authenticated account changed")
+	}
+	account, characters, err := s.rosterDatabaseState(ctx)
+	if err != nil {
+		return err
+	}
+	if account.ID != "pair-leader" || account.ParentKeyHex != "400000001abad13f" {
+		return fmt.Errorf("Source1 fixture account changed")
+	}
+	cid, err := s.selectedCharacterID(ctx)
+	if err != nil {
+		return err
+	}
+	if cid != source1Character013 {
+		return fmt.Errorf("Source1 fixture selected DB target changed")
+	}
+	// The DB target is already selected in the immutable fixture. This also
+	// permits ordinary bootstrap before the native has sent its 01f8 request.
+	found := 0
+	for _, c := range characters {
+		if c.ID != source1Character013 {
+			continue
+		}
+		found++
+		if c.AccountID != account.ID || c.RuntimeKeyHex != "2000000021f35ec8" || c.Class != "titan" || c.Level != 40 || c.Light != 269 {
+			return fmt.Errorf("Source1 fixture character identity changed")
+		}
+		values, err := investment.CharacterNativeValues(c.ProgressionJSON)
+		if err != nil || len(values) != 1024 || values[25] != 200 {
+			return fmt.Errorf("Source1 fixture underlying source25 must stay200")
+		}
+		history, err := loadCharacterHistory(ctx, s.server.Store, c)
+		if err != nil || len(history) <= 1530 || history[1530] != 1 {
+			return fmt.Errorf("Source1 fixture held history1530 must stay raw1")
+		}
+	}
+	if found != 1 {
+		return fmt.Errorf("Source1 fixture target roster row missing or ambiguous")
+	}
+	items, err := s.server.Store.ItemsForCharacter(ctx, source1Character013)
+	if err != nil {
+		return err
+	}
+	quests := 0
+	for _, item := range items {
+		if item.RawBAPKind != 0x972d {
+			continue
+		}
+		if item.OwnerAccountID != account.ID || item.CharacterID != source1Character013 || item.RuntimeKeyHex != "60000021f000b008" || item.PublicHash != 2186866175 || item.Bucket != "quest" || item.StackCount != 1 {
+			return fmt.Errorf("Source1 fixture owned Talk to Xander step changed")
+		}
+		quests++
+	}
+	if quests != 1 {
+		return fmt.Errorf("Source1 fixture requires one active Talk to Xander step")
+	}
+	return ctx.Err()
+}
+
+func (g *source1Guard013) validate(s *Session) error {
+	if g == nil {
+		return nil
+	}
+	if g.session != s || s.closed.Load() {
+		return fmt.Errorf("Source1 fixture session retired or replaced")
+	}
+	if !time.Now().Before(g.deadline) {
+		return context.DeadlineExceeded
+	}
+	ctx, cancel := context.WithDeadline(context.Background(), g.deadline)
+	defer cancel()
+	if err := s.source1Facts013(ctx); err != nil {
+		return err
+	}
+	if !time.Now().Before(g.deadline) {
+		return context.DeadlineExceeded
+	}
+	return nil
+}
+
+func (s *Session) source1Summary013(ctx context.Context, now time.Time) (bapwire.GeneratedSummaryState, *source1Guard013, error) {
+	phase := os.Getenv("D1_SOURCE1_PHASE013")
+	if phase == "" {
+		return generatedSummaryState(now), nil, nil
+	}
+	value := int32(200)
+	switch phase {
+	case "A", "A2":
+	case "B":
+		value = 0
+	default:
+		return bapwire.GeneratedSummaryState{}, nil, fmt.Errorf("unknown fixed Source1 fixture phase")
+	}
+	fixtureUnix, err := strconv.ParseInt(os.Getenv("D1_SOURCE1_TIME013"), 10, 64)
+	if err != nil || fixtureUnix < 1600000000 || fixtureUnix > 2000000000 {
+		return bapwire.GeneratedSummaryState{}, nil, fmt.Errorf("one explicit common Source1 fixture clock required")
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	if requestDeadline, ok := ctx.Deadline(); ok && requestDeadline.Before(deadline) {
+		deadline = requestDeadline
+	}
+	guard := &source1Guard013{session: s, deadline: deadline}
+	if err := guard.validate(s); err != nil {
+		return bapwire.GeneratedSummaryState{}, nil, err
+	}
+	state := generatedSummaryState(time.Unix(fixtureUnix, 0))
+	if len(state.UnlockValues) != 1 || state.UnlockValues[0] != (bapwire.RuntimeUnlockValue{ID: 37, Value: 2}) {
+		return bapwire.GeneratedSummaryState{}, nil, fmt.Errorf("ordinary Source1 companion changed")
+	}
+	state.UnlockValues = append(state.UnlockValues, bapwire.RuntimeUnlockValue{ID: 433, Value: value})
+	return state, guard, nil
+}

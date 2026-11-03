@@ -1,0 +1,135 @@
+{
+  "id": "equipment.public-join-fields.runtime002",
+  "status": "root accepted bounded causal results; no further trial",
+  "root_reviews": [
+    262,
+    263
+  ],
+  "cases": [
+    {
+      "case_id": "presentation::JoinPolicy.BlockingFlags",
+      "source_id": "sym_aeb82c427533878f5bda1bc4",
+      "root_review": 262,
+      "values": [
+        0,
+        1,
+        0
+      ],
+      "native_policy_bytes": [
+        [
+          5,
+          5,
+          0,
+          0
+        ],
+        [
+          5,
+          5,
+          0,
+          1
+        ],
+        [
+          5,
+          5,
+          0,
+          0
+        ]
+      ],
+      "wire_changed_bits_msb_first": [
+        29
+      ],
+      "result": "verified-causal",
+      "visible_B": "Join grey; Fireteam is Matchmaking",
+      "visible_A2": "Refusal removed and Join re-enabled",
+      "qualified_existing_encoded_cases": [
+        "JoinPolicy.BlockingFlags=0",
+        "JoinPolicy.BlockingFlags=1"
+      ],
+      "qualified_existing_constant_source_id": "sym_e2f35827d80786cd424fced3",
+      "constant_names": {
+        "historical": "JoinBlockedLoading",
+        "root_authorized_current": "JoinBlockedMatchmaking"
+      },
+      "limits": "Exact bit0 and zero baseline only, with other bits0 and all cofactors held. Client presentation is verified; actual server matchmaking is not inferred."
+    },
+    {
+      "case_id": "presentation::JoinPolicy.FriendSlots",
+      "source_id": "sym_84b11e57e4580d018955b257",
+      "root_review": 263,
+      "current_source_spelling": "JoinPolicy.SessionMemberSlots",
+      "legacy_JSON_name": "FriendSlots",
+      "values": [
+        5,
+        0,
+        5
+      ],
+      "native_policy_bytes": [
+        [
+          5,
+          5,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          5,
+          0,
+          0
+        ]
+      ],
+      "wire_changed_bits_msb_first": [
+        19,
+        21
+      ],
+      "result": "verified-causal",
+      "visible_B": "Join grey; Not Enough Space on Fireteam",
+      "visible_A2": "Refusal removed and Join re-enabled",
+      "limits": "Exact alternate byte contribution in this shared-Tower context with PublicSlots5, Privacy0 and flags0 held. No RPCN friendship taxonomy, general capacity rule or direct contact-pointer comparison sample is claimed."
+    }
+  ],
+  "context": {
+    "host": "namespace252/row1 local-account; selected character200000000ef35ec8",
+    "observer": "namespace253/row5 presentation-shared; selected character200000010ef35ec8",
+    "gameplay": "original2/Light8 fixture, no loadout/progression/alias changes",
+    "activity": "Both actual guarded Current24 Tower, fresh main/activity lifetimes",
+    "observer_fireteam_members": 1,
+    "Friends_UI": "empty",
+    "host_privacy": "Public via ordinary menu",
+    "popup": "same open selected-host details popup for all six writes, no reopen",
+    "literal_activity_label": "In Orbit held; native compact activity1"
+  },
+  "controls": {
+    "sequence": "Flags restored with whole-write and native5/5/0/0 before fresh Friend baseline/capture",
+    "only_final_Join_leaf_changed": true,
+    "all_other_child_bytes_equal": true,
+    "complete_host_C02be_reports_equal_across_all_six_phases": true,
+    "all_six_whole_writes_completed": true,
+    "complete_native_A2_rows_equal_A": true,
+    "no_Join_action_selected": true,
+    "source_participation_admission_and_DB_gameplay_unmodified": true
+  },
+  "server_binary_sha256": "dffce503d6f414192c3794486d1cb3f405648d7a82bb6cb49884df274c3ed3ef",
+  "boot_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "evidence": {
+    "wire_native": "wire-native-proof002.json",
+    "originals": "originals002.json",
+    "closure": "closure002.json",
+    "source_and_build": [
+      "derivation001.json",
+      "combined-source001.json",
+      "build-checks001.json"
+    ],
+    "identity": "identity-pair-preflight002.json",
+    "independent_review": "infrastructure/public-join-fields-runtime002-independent-review001.json"
+  },
+  "no_other_value_bit_alias_or_field_promotion": true,
+  "frozen_case_and_source_ids_preserved": true,
+  "production_behavior_changed_by_this_lane": false,
+  "commit_push": false
+}

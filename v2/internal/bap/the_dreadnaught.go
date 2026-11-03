@@ -22,6 +22,7 @@ var theDreadnaughtCoreNames = []string{"breech", "passage", "wall"}
 func theDreadnaughtDefinition() activityDefinition {
 	spec := theDreadnaughtSpec()
 	adapter := spec.adapter()
+	adapter.Project = theDreadnaughtCoreRecoveryProjector(adapter.Project)
 	adapter.Input = theDreadnaughtTraversalInput(adapter.Input)
 	adapter.Input = theDreadnaughtCoreTerminalInput(adapter.Input)
 	adapter.Startup = &destinationStartupDefinition{
@@ -103,7 +104,7 @@ func theDreadnaughtSpec() authoredStrikeSpec {
 			for _, name := range theDreadnaughtCoreNames {
 				scene.Bindings = append(scene.Bindings,
 					authoredStrikeBinding{ID: name, Registry: theDreadnaughtMission,
-						Name: "phase_touchdown_disable_core." + name + "_shell", Family: 4},
+						Name: "phase_touchdown_disable_core." + name + "_shell", Family: 4, ObjectSourceIdentity: true},
 					authoredStrikeBinding{ID: "scan:" + name, Registry: theDreadnaughtMission,
 						Name: "phase_touchdown_disable_core." + name + "_node_ghost_link", Family: 63})
 			}

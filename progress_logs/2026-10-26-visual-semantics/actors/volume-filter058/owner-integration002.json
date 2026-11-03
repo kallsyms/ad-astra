@@ -1,0 +1,37 @@
+{
+  "id": "volume-filter058-owner-integration002",
+  "date": "2026-11-01",
+  "proposal_sha256": "119b2806a4976adef17b9838188102f361733de26c83915e02ef8464aae18183",
+  "integrations": [
+    {
+      "owner_pointer": "actors/inventory.json#/fields/153",
+      "source_id": "sym_e2f6fcc864cce5b9d5965ee5",
+      "review_id": "root-volume-filter058-operation",
+      "root_scope_line": 2485,
+      "root_line_sha256": "424f8c0aa76631a53b1f241a1044ba97ca2ffbebfc83bb2a0b0c5f3a2df377a6"
+    },
+    {
+      "owner_pointer": "actors/inventory.json#/fields/155",
+      "source_id": "sym_9f435cf41ddade90a2068ef8",
+      "review_id": "root-volume-filter058-volume",
+      "root_scope_line": 2486,
+      "root_line_sha256": "71f564dafc72a2b173fb6dc1ca980b6035d21dc3c3f8919beeffda84d1233e53"
+    }
+  ],
+  "before_inventory_sha256": "c3592b07be4abbf607eb50c20c3e54615c7ea89a6460478ddec7a94bcff65e21",
+  "after_inventory_sha256": "bf7ae35c587fc289b44d9200547a8df458f90847fa2d6770f0dc52e1b2fd996f",
+  "only_rows153_155_meaning_metadata_changed": true,
+  "other_fields_enums_sections_held": true,
+  "both_native_not_run_lane_visual_eligibility_and_pending_obligations_held": true,
+  "Inside_root218_scope_held_no_inheritance": true,
+  "unresolved_reference_vs_uninitialized_physical_distinction_held": true,
+  "source_comment": {
+    "path": "v2/internal/bap/mission_control_sensors.go",
+    "before_sha256": "137dbf24665b3021eae257e07351c539ea1ec84f535683b8be18caf491886457",
+    "after_sha256": "8ef12b2d6def49893f001f4ab0e353185ca77870fcb5131341d37c24e9595d79",
+    "reverse_comment_equality": true,
+    "behavior_changed": false
+  },
+  "validation": "JSON deep equality outside exact two rows, status checks and reverse-comment equality; no test rerun for comment-only source change.",
+  "no_root_result_ledger_master_runtime_or_wire_changes": true
+}

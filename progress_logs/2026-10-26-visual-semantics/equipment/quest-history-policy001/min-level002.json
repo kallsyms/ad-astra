@@ -1,0 +1,41 @@
+{
+  "status": "source_only_dormant_server_policy_proposed",
+  "source_id": "sym_2fe79769ff28dc951068bc33",
+  "owner": "equipment/inventory.json#/declarations/1315",
+  "symbol": "QuestEligibility.MinLevel",
+  "classification": "supporting-server-policy",
+  "contract": "Optional server-authoring minimum against the locked character database Level. The pinned authored quest catalog omits minLevel entirely, so its zero default adds no restriction for normal nonnegative character levels. Negative values are rejected by the evaluator and catalog validator also rejects values above40.",
+  "actual_catalog_minLevel_keys": 0,
+  "loader_and_default": "Embedded quest_progression_policies.json unmarshals omitted int to0; validateQuestEligibility bounds it; cloneQuestEligibility copies the value; questEligibilityTx compares character.Level>=condition.MinLevel before other facts.",
+  "existing_synthetic_regression": "quest_progression_behavior_test.go constructs fixture-declared-source with MinLevel9; this is explicitly a synthetic test policy, not evidence of a current authored/native requirement and not reused as UI.",
+  "distinction_from_active_field": "Current authored level-progression conditions use QuestEligibility.Progressions with public progressionHash1716568313 and MinRank, not MinLevel. questProgressionRankTx reads reward_progressions/initial_progressions and computes Definition.Rank(total), independent of cached characters.level. No alias between these fields is proposed.",
+  "source_pins": [
+    {
+      "path": "v2/internal/investment/quest_progression_policy.go",
+      "sha256": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f",
+      "bytes": 21701
+    },
+    {
+      "path": "v2/internal/investment/quest_progression_policies.json",
+      "sha256": "83dec757ca2221fae160340a06efa07cdbe853222bf26f49170f2d11a378c0b2",
+      "bytes": 955370
+    },
+    {
+      "path": "v2/internal/db/quest_eligibility.go",
+      "sha256": "3e7a3301434c1a541678d641cf0f4f0e81fbb939837c2283bc075f9d4fbb92a5",
+      "bytes": 9453
+    },
+    {
+      "path": "v2/internal/db/quest_progression_behavior_test.go",
+      "sha256": "e61c243e9ec5821d57a8d1679b54f163bd4950ed654abecba76b11abcfdc734d",
+      "bytes": 42197
+    }
+  ],
+  "visual_status": "current_run not_started/nativeN remains unchanged",
+  "no_new_tests_runtime_or_policy": true,
+  "limits": [
+    "Dormant only in the pinned current authored catalog, not universally unused or an assertion that programmatic callers cannot set it.",
+    "No invented quest, new synthetic predicate, UI/earned level acceptance, or inheritance from the active progression-rank conditions.",
+    "Existing synthetic unit test remains synthetic. No runtime screenshot or native field is attributed to this policy scalar."
+  ]
+}

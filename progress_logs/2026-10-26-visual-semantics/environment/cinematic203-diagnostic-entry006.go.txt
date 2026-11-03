@@ -1,0 +1,99 @@
+package bap
+
+// Private prebaseline fixture: one owned Tower menu selection is routed through
+// the ordinary full203 definition/mission/resource/status path. It is not an
+// observation of the Tower or Cinematic Director enum and grants no completion.
+
+import (
+	"context"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"sync"
+	"time"
+)
+
+const environmentHeroReturnEntryPath = "/run/server/environment-cinematic203-entry.json"
+
+type environmentHeroReturnEntryRequest struct {
+	CaseID                string `json:"case_id"`
+	ExpectedMainSessionID string `json:"expected_main_session_id"`
+	DeadlineUnixMilli     int64  `json:"deadline_unix_milli"`
+}
+
+type environmentHeroReturnEntryClaim struct {
+	Context uint32
+	Digest  string
+}
+
+var environmentHeroReturnEntryClaims = struct {
+	sync.Mutex
+	BySession map[*Session]environmentHeroReturnEntryClaim
+}{BySession: make(map[*Session]environmentHeroReturnEntryClaim)}
+
+func environmentHeroReturnDirectorEntry(ctx context.Context, session *Session, launchContext uint32, selection DirectorSelection) (DirectorSelection, uint32, error) {
+	if selection != towerActivity || session == nil || session.server == nil || !session.server.RequireAuthentication ||
+		session.role != "main" || session.authenticatedAccountID != "local-account" || connectionHost(session.remote) != "172.30.234.20" {
+		return selection, launchContext, nil
+	}
+	info, err := os.Lstat(environmentHeroReturnEntryPath)
+	if os.IsNotExist(err) {
+		return selection, launchContext, nil
+	}
+	if err != nil || !info.Mode().IsRegular() || info.Size() > 4096 {
+		return selection, launchContext, fmt.Errorf("invalid private cinematic203 entry file")
+	}
+	blob, err := os.ReadFile(environmentHeroReturnEntryPath)
+	if err != nil {
+		return selection, launchContext, err
+	}
+	var request environmentHeroReturnEntryRequest
+	if err := visualProbeDecode(blob, &request); err != nil {
+		return selection, launchContext, err
+	}
+	if request.ExpectedMainSessionID != session.id {
+		// A marker for this case never changes another main session's routing.
+		return selection, launchContext, nil
+	}
+	if request.CaseID != environmentHeroReturnPrefix+"entry" {
+		return selection, launchContext, fmt.Errorf("cinematic203 entry case is not allowed")
+	}
+	account, character, err := session.accountProjectionState(ctx)
+	if err != nil {
+		return selection, launchContext, err
+	}
+	if account.ID != "local-account" || account.ParentKeyHex != "4000000007bad13f" ||
+		character.ID != "titan-light8" || character.RuntimeKeyHex != "200000000ef35ec8" {
+		return selection, launchContext, fmt.Errorf("cinematic203 entry does not own the pinned row3 fixture")
+	}
+	digest := fmt.Sprintf("%x", sha256.Sum256(blob))
+	environmentHeroReturnEntryClaims.Lock()
+	defer environmentHeroReturnEntryClaims.Unlock()
+	if claim, exists := environmentHeroReturnEntryClaims.BySession[session]; exists {
+		if claim.Digest != digest {
+			return selection, launchContext, fmt.Errorf("cinematic203 entry request changed after selection")
+		}
+		// Retries retain the first mission launch identity. The real C2B still
+		// acknowledges each actual incoming request context in the caller.
+		return heroReturnSelection, claim.Context, nil
+	}
+	if request.DeadlineUnixMilli <= time.Now().UnixMilli() || request.DeadlineUnixMilli > time.Now().Add(2*time.Minute).UnixMilli() {
+		return selection, launchContext, fmt.Errorf("cinematic203 entry requires an unexpired bounded deadline")
+	}
+	session.mu.Lock()
+	valid := !session.closed.Load() && session.activity == nil &&
+		session.resourceActivity.Selection == (DirectorSelection{}) &&
+		session.resourceActivity.AdmissionToken == 0 && !session.resourceActivity.Prepared
+	session.mu.Unlock()
+	if !valid {
+		return selection, launchContext, fmt.Errorf("cinematic203 fixture must precede any selected activity/admission")
+	}
+	environmentHeroReturnEntryClaims.BySession[session] = environmentHeroReturnEntryClaim{Context: launchContext, Digest: digest}
+	// Use the existing append-only private journal without a second log system.
+	fixture := &visualProbeFixture{}
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "diagnostic_entry_planned",
+		"time_unix_milli": time.Now().UnixMilli(), "session_id": session.id, "request_sha256": digest,
+		"original_selection": selection, "diagnostic_selection": heroReturnSelection, "launch_context": launchContext,
+		"disclosure": "Tower menu is fixture entry only; ordinary authored203 admission and actual Started remain mandatory"})
+	return heroReturnSelection, launchContext, nil
+}

@@ -1,0 +1,130 @@
+{
+  "status": "source-only explicit Y1 grid178 child/node0/property0",
+  "payload": {
+    "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/re-passive-perks277-source001/grid178/raw/80a63063_ref-80801963_type-10_subtype-00.bin",
+    "bytes": 2696,
+    "sha256": "e46ee592ddee92d7aa243702c153080a0381b9592707844ac81051810231b10b"
+  },
+  "table_row178_hex": "09a9d4da0000000080a63063",
+  "node0": {
+    "offset": 48,
+    "hex": "cc617c8900000000000000000000000100000160000000000000000018a33ef900000000"
+  },
+  "step0": {
+    "offset": 432,
+    "hex": "000000010000004c000000000000000000000004000000cc18a33efe05000000811c9dc5ffff00000000000000000000ffffffff000000000000000000000000"
+  },
+  "property0": {
+    "offset": 528,
+    "hex": "000000010000002c0000000000000000000000010000004c0000000000000000000000000000000000000000",
+    "words": [
+      "00000001",
+      "0000002c",
+      "00000000",
+      "00000000",
+      "00000001",
+      "0000004c",
+      "00000000",
+      "00000000",
+      "00000000",
+      "00000000",
+      "00000000"
+    ]
+  },
+  "ability0": {
+    "offset": 592,
+    "hex": "bda0acd6ff000000ffffffff00000000",
+    "words": [
+      "bda0acd6",
+      "ff000000",
+      "ffffffff",
+      "00000000"
+    ]
+  },
+  "passive_list": {
+    "header_offset": 624,
+    "header20_hex": "8080018400000001808046280000000000000000",
+    "first_index": 277
+  },
+  "entry_hex": "8080196300100b00000000a88ef00020",
+  "block_integrity": {
+    "tags": 1,
+    "blocks": 1,
+    "issues": []
+  },
+  "manifest": {
+    "path": "/tmp/d1-visual-semantics-20261026/source/internal/manifest/content/ps3-51273.json",
+    "sha256": "f320b666edab90c257c37461c1fca974907532866a7663e089fcb65dd6c4da42"
+  },
+  "package_bindings_pre_post_equal": [
+    {
+      "registration": {
+        "namespace": 2684354561,
+        "name": "ps3_investment_globals_0131_1.pkg",
+        "id": 305,
+        "header_id": 7614649207677573651
+      },
+      "source": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202/USRDIR/a0000001/packages/ps3_investment_globals_0131_1.pkg",
+      "patch": 1,
+      "bytes": 1554432,
+      "mtime_ns": "1779868962000000000",
+      "header4096_sha256": "492c541ff1e7ee0a621fa418a775e5f59e970ce741c30416e49922b6e8e1f58f"
+    },
+    {
+      "registration": {
+        "namespace": 2684354561,
+        "name": "ps3_investment_globals_0131_2.pkg",
+        "id": 305,
+        "header_id": 11161737809863381314
+      },
+      "source": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202/USRDIR/a0000001/packages/ps3_investment_globals_0131_2.pkg",
+      "patch": 2,
+      "bytes": 2250752,
+      "mtime_ns": "1779869235000000000",
+      "header4096_sha256": "b9611cf2b014a9ffadedaf6e28b10b25522bd16b79fd4d22d40e791aa5783e15"
+    },
+    {
+      "registration": {
+        "namespace": 2684354561,
+        "name": "ps3_investment_globals_0131_3.pkg",
+        "id": 305,
+        "header_id": 11745696926425542008
+      },
+      "source": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202/USRDIR/a0000001/packages/ps3_investment_globals_0131_3.pkg",
+      "patch": 3,
+      "bytes": 503808,
+      "mtime_ns": "1779869301000000000",
+      "header4096_sha256": "e6b04ef020d3c4932f7cfc9003f9660688138da9aa1aa96d4f7f0a9417fec9a3"
+    },
+    {
+      "registration": {
+        "namespace": 2684354561,
+        "name": "ps3_investment_globals_0131_4.pkg",
+        "id": 305,
+        "header_id": 14978856447086511108
+      },
+      "source": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202/USRDIR/a0000001/packages/ps3_investment_globals_0131_4.pkg",
+      "patch": 4,
+      "bytes": 344064,
+      "mtime_ns": "1779869396000000000",
+      "header4096_sha256": "3bf9b8447211c98d6bc9e155778fd3a6178b49e4eb52356ee9e3b1d685a62836"
+    }
+  ],
+  "command": [
+    "taskset",
+    "-c",
+    "0,1",
+    "/home/nickgregory/d1-destination-core-20260926/tool/target/debug/examples/tag_meta",
+    "/tmp/d1-visual-semantics-20261026/identity-subclass-0130-0131",
+    "80a63063",
+    "-v",
+    "d1_ttk",
+    "-p",
+    "ps3",
+    "--extract-dir",
+    "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/re-passive-perks277-source001/grid178/raw"
+  ],
+  "cwd": "/tmp/d1-visual-semantics-20261026/identity-subclass-0130-0131",
+  "tool_sha256": "7fc9d9a50d05b14e059c27b0416987647ceb8babd2ad8e740016134e0e52d6a5",
+  "log_sha256": "569761cfe930dd5472981d72e5f86375a533fc368fd7e0f05db93dc2a7d6868b"
+}

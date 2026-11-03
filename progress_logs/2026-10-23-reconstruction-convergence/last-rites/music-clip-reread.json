@@ -1,0 +1,69 @@
+{
+  "raw_matcher": "progress_logs/2026-10-22-story-av-pass/last-rites/raw-audio-matches.json.gz",
+  "raw_sha256": "e72733c8c3b156c0819501c9b370ccdf865b3f8a8f17026e07af42540b707638",
+  "ledger": "progress_logs/2026-10-22-story-av-pass/last-rites/reviewed-audio-ledger.json.gz",
+  "ledger_sha256": "22e3cf3ae679ef2efef552e4e989a92e53e4ed1dd87c417235959e4cb99894c3",
+  "branch_map": "progress_logs/2026-10-22-story-av-pass/last-rites/branch-media-map.json.gz",
+  "branch_sha256": "c943d427447cb4e15e8dd34d0b0165d27ec4e3d6d656214966c810cfb72601c0",
+  "ending32_stem_clips": [
+    {
+      "trackID": "0",
+      "sourceID": "1341292",
+      "fPlayAt": "-525899.064171123",
+      "fBeginTrimOffset": "528853.609625669",
+      "fEndTrimOffset": "-10.028631909633987",
+      "fSrcDuration": "582272.7291666666"
+    },
+    {
+      "trackID": "0",
+      "sourceID": "6969599",
+      "fPlayAt": "-525899.064171123",
+      "fBeginTrimOffset": "528853.609625669",
+      "fEndTrimOffset": "-10.028631909633987",
+      "fSrcDuration": "582272.7291666666"
+    }
+  ],
+  "ending32_trim_seconds": 528.8536096256689,
+  "positive_observations": [
+    {
+      "id": "audio:t0xarbgTlNw:1341292.wav:0",
+      "offset": 907.1804081632653,
+      "reference_support": [
+        442.96707482993196,
+        521.1486621315192
+      ],
+      "recomputed_query_support": [
+        1350.1474829931972,
+        1428.3290702947845
+      ],
+      "precedes_ending32_trim": true
+    },
+    {
+      "id": "audio:t0xarbgTlNw:6969599.wav:0",
+      "offset": 907.1804081632653,
+      "reference_support": [
+        442.5491156462585,
+        462.564716553288
+      ],
+      "recomputed_query_support": [
+        1349.7295238095237,
+        1369.7451247165532
+      ],
+      "precedes_ending32_trim": true
+    },
+    {
+      "id": "audio:t0xarbgTlNw:6969599.wav:1",
+      "offset": 936.2750113378685,
+      "reference_support": [
+        388.0751020408163,
+        397.61850340136056
+      ],
+      "recomputed_query_support": [
+        1324.350113378685,
+        1333.893514739229
+      ],
+      "precedes_ending32_trim": true
+    }
+  ],
+  "limits": "Same raw matcher and bank/source paths reread. Positive support distinguishes clips; offset is not onset and does not recover F11 activation/State."
+}

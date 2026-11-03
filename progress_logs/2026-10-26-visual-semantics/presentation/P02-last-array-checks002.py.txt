@@ -1,0 +1,77 @@
+"""Sequential actual-writer, unchanged-path, projection and HTTP fixture checks."""
+from pathlib import Path
+from collections import Counter
+import hashlib, json, os, shutil, sqlite3, subprocess, time
+
+ROOT = Path('/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P02-last-array-loot-enabled001')
+SOURCE = Path('/tmp/d1-visual-semantics-20261026/presentation-last-array-loot-source')
+WORK = Path('/tmp/d1-visual-semantics-20261026/presentation-last-array-loot-offline002')
+GO = '/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go'
+sha = lambda p: hashlib.file_digest(p.open('rb'), 'sha256').hexdigest()
+def save(path, value):
+    with path.open('x') as out:
+        json.dump(value, out, indent=2)
+        out.write('\n')
+
+assert not WORK.exists()
+WORK.mkdir()
+expected = json.loads((ROOT/'source-before002.json').read_text())
+assert sha(ROOT/'source-before002.json') == '0b633c4d8534ab56f7c101ff7c7ad6a1da20696b68aee3ecb0ef09b46a51e230'
+assert {p.relative_to(SOURCE).as_posix() for p in SOURCE.rglob('*') if p.is_file()} == {x['path'] for x in expected}
+for row in expected:
+    assert sha(SOURCE/row['path']) == row['sha256'], row['path']
+raw = ROOT/'projected-raw.sqlite'
+assert sha(raw) == 'e627e0e02465e23c437476bc749248ab2b5738d4b031a344b88516696e588c93'
+current = WORK/'current.sqlite'
+shutil.copyfile(raw, current)
+overlay = WORK/'overlay.json'
+overlay.write_text(json.dumps({'Replace': {
+    str(SOURCE/'v2/cmd/d1-v2-server/main.go'): str(ROOT/'staging/P02-last-array-projection001.go.txt'),
+    str(SOURCE/'v2/internal/app/visual_last_array_bootstrap_test.go'): str(ROOT/'staging/P02-last-array-http-bootstrap001-test.go.txt'),
+}}))
+env = os.environ.copy()
+env.update(GOMAXPROCS='2', GOTOOLCHAIN='go1.26.3', GOCACHE='/home/nickgregory/.cache/go-build', TMPDIR=str(WORK))
+commands = [
+    ('unchanged002', [GO, 'test', '-p', '2', '-count=1', '-timeout', '90s', '-json', '-run', '^(TestVisualProbe|TestLastArrayPickup|TestLastArrayRecovery)', './v2/internal/bap']),
+    ('projection-build002', [GO, 'build', '-p', '2', '-overlay', str(overlay), '-o', str(WORK/'projection'), './v2/cmd/d1-v2-server']),
+    ('projection002', [str(WORK/'projection'), str(current)]),
+    ('actual-http002', [GO, 'test', '-p', '2', '-count=1', '-timeout', '90s', '-json', '-overlay', str(overlay), '-run', '^TestPresentationLastArraySingleTenantHTTPBootstrap$', './v2/internal/app']),
+]
+checks = []
+try:
+    for name, command in commands:
+        start = time.time()
+        with (ROOT/(name+'.stdout')).open('x') as out, (ROOT/(name+'.stderr')).open('x') as err:
+            result = subprocess.run(command, cwd=SOURCE, env=env, stdout=out, stderr=err)
+        row = {'name': name, 'command': command, 'start': start, 'end': time.time(), 'exit': result.returncode,
+               'stdout_sha256': sha(ROOT/(name+'.stdout')), 'stderr_sha256': sha(ROOT/(name+'.stderr'))}
+        checks.append(row)
+        save(ROOT/(name+'.receipt.json'), row)
+        print(json.dumps(row), flush=True)
+        if result.returncode:
+            raise RuntimeError(name+' failed; exact stdout/stderr retained')
+    c = sqlite3.connect(current)
+    c.execute('pragma wal_checkpoint(TRUNCATE)')
+    c.close()
+    a = sqlite3.connect(raw.as_uri()+'?mode=ro&immutable=1', uri=True)
+    b = sqlite3.connect(current.as_uri()+'?mode=ro&immutable=1', uri=True)
+    quote = lambda text: '"'+text.replace('"', '""')+'"'
+    tables = lambda db: [row[0] for row in db.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%' order by name")]
+    audit = []
+    for table in tables(a):
+        columns = [row[1] for row in a.execute('pragma table_info('+quote(table)+')')]
+        query = 'select '+','.join(map(quote, columns))+' from '+quote(table)
+        old, new = Counter(a.execute(query).fetchall()), Counter(b.execute(query).fetchall())
+        audit.append({'table': table, 'old_rows': sum(old.values()), 'new_rows': sum(new.values()), 'removed_modified': sum((old-new).values()), 'added': sum((new-old).values())})
+    assert all(row['removed_modified'] == 0 for row in audit)
+    assert {row['table'] for row in audit if row['added']} <= {'schema_migrations', 'character_equipment', 'selected_item_references'}
+    assert b.execute('pragma integrity_check').fetchone()[0] == 'ok'
+    assert not b.execute('pragma foreign_key_check').fetchall()
+    a.close(); b.close()
+    shutil.copyfile(current, ROOT/'current-master002.sqlite')
+    save(ROOT/'migration002.json', {'status': 'PASS', 'raw_sha256': sha(raw), 'current_sha256': sha(ROOT/'current-master002.sqlite'), 'old_columns': audit, 'new_tables': sorted(set(tables(sqlite3.connect(current)))-set(tables(sqlite3.connect(raw)))), 'integrity': 'ok', 'foreign_keys': 0})
+finally:
+    after = [{'path': p.relative_to(SOURCE).as_posix(), 'bytes': p.stat().st_size, 'sha256': sha(p)} for p in sorted(SOURCE.rglob('*')) if p.is_file()]
+    save(ROOT/'source-after-checks002.json', after)
+    save(ROOT/'checks002.json', {'checks': checks, 'source_unchanged': after == expected, 'source_manifest_sha256': sha(ROOT/'source-after-checks002.json'), 'serving_build': False, 'runtime': False})
+    assert after == expected, 'source changed during checks'

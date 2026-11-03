@@ -1,0 +1,93 @@
+{
+  "scope": "four unchanged actual final Go completion envelopes; no native/network action",
+  "command": [
+    "python3",
+    "progress_logs/2026-10-26-visual-semantics/presentation/P07-trigger-host-request001.py.txt",
+    "--rehearse",
+    "progress_logs/2026-10-26-visual-semantics/presentation/P07-trigger-offline003/actual-envelopes003.json"
+  ],
+  "result": {
+    "status": "PASS",
+    "actual_go_envelopes": 4,
+    "explicit_requests": [
+      {
+        "case_id": "trigger-capture",
+        "action": "capture",
+        "scope": "activity",
+        "domain": "last_array_finish_trigger",
+        "expected_session_id": "fresh-restored-primary",
+        "catalog": "last-array",
+        "registry": 3939848683,
+        "family": 29,
+        "sensor_name": "cosmo_m4_phase_end.obj_m4_finish._player_trigger",
+        "baseline_id": "earned-false",
+        "deadline_unix_milli": 1793266363719
+      },
+      {
+        "case_id": "trigger-leg-0",
+        "action": "publish",
+        "scope": "activity",
+        "domain": "last_array_finish_trigger",
+        "expected_session_id": "fresh-restored-primary",
+        "catalog": "last-array",
+        "registry": 3939848683,
+        "family": 29,
+        "sensor_name": "cosmo_m4_phase_end.obj_m4_finish._player_trigger",
+        "baseline_id": "earned-false",
+        "deadline_unix_milli": 1793266363719,
+        "field": "/Enabled",
+        "value": false
+      },
+      {
+        "case_id": "trigger-leg-1",
+        "action": "publish",
+        "scope": "activity",
+        "domain": "last_array_finish_trigger",
+        "expected_session_id": "fresh-restored-primary",
+        "catalog": "last-array",
+        "registry": 3939848683,
+        "family": 29,
+        "sensor_name": "cosmo_m4_phase_end.obj_m4_finish._player_trigger",
+        "baseline_id": "earned-false",
+        "deadline_unix_milli": 1793266363719,
+        "field": "/Enabled",
+        "value": true
+      },
+      {
+        "case_id": "trigger-leg-2",
+        "action": "restore",
+        "scope": "activity",
+        "domain": "last_array_finish_trigger",
+        "expected_session_id": "fresh-restored-primary",
+        "catalog": "last-array",
+        "registry": 3939848683,
+        "family": 29,
+        "sensor_name": "cosmo_m4_phase_end.obj_m4_finish._player_trigger",
+        "baseline_id": "earned-false",
+        "deadline_unix_milli": 1793266363719
+      }
+    ],
+    "states": [
+      {
+        "enabled": false,
+        "activation_tick": 0
+      },
+      {
+        "enabled": false,
+        "activation_tick": 0
+      },
+      {
+        "enabled": true,
+        "activation_tick": 10
+      },
+      {
+        "enabled": false,
+        "activation_tick": 0
+      }
+    ],
+    "omitted_optional_fields_preserved": true,
+    "network_or_native_calls": 0
+  },
+  "helper_sha256": "b004c63d0ccda547525c991ad84dc4a2a9685a4c6c377c9a31424970f152a6eb",
+  "input_sha256": "93677e59a8efaed438f16dcf738febd645cdfb2242ca7d027a3eb5d5583e734e"
+}

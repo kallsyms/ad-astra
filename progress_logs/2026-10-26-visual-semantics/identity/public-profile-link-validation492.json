@@ -1,0 +1,345 @@
+{
+  "id": "public-profile-link-validation492",
+  "scope": "Production source correction and offline validation only; no new native rendering or visual grade.",
+  "problem": "The earlier public type1 page supplied class1 selected-character data and equipped children but omitted the class0 key-to-target row required by the native preview lookup. Direct numeric text uses a different lookup and can succeed without this link.",
+  "result": "Normal public type1 publication now includes the typed parent-key to current selected-character link, followed by the same public profile and equipped item children.",
+  "key_contract": {
+    "Key": "Exact admitted subscription parent key; no inferred global native Account field name.",
+    "TargetKey": "Fresh selected world.Key, also used by the class1 child.",
+    "field2": "Absent; unknown optional80804745 nested field is not invented."
+  },
+  "source_changes": [
+    {
+      "path": "internal/bapwire/resource_details.go",
+      "before": {
+        "path": "internal/bapwire/resource_details.go",
+        "bytes": 1026,
+        "sha256": "28429e745c245356221a70b0b0e16b1f4aab14740b67e9bd9912d9243b539c9f"
+      },
+      "after": {
+        "path": "internal/bapwire/resource_details.go",
+        "bytes": 1521,
+        "sha256": "aedb0a6fc640a3348d063f27627c6ac70912e9d6308a428305730f4300725e1e"
+      }
+    },
+    {
+      "path": "internal/bapwire/schema.json",
+      "before": {
+        "path": "internal/bapwire/schema.json",
+        "bytes": 43535,
+        "sha256": "a6c0fbe29e73b87ca5c88b8c4f6c2133e32262d9c1731637a97176aa5058b200"
+      },
+      "after": {
+        "path": "internal/bapwire/schema.json",
+        "bytes": 43657,
+        "sha256": "23cfaac2794dd4753f7cfae7c352ecbad586733b2d278e4d917d549f0e42b8ed"
+      }
+    },
+    {
+      "path": "v2/internal/bap/public_peer_profile.go",
+      "before": {
+        "path": "v2/internal/bap/public_peer_profile.go",
+        "bytes": 5012,
+        "sha256": "a7f8b7c35c4ad7dfe0a0e25ea6ffe5b549897f743a0769084085e589eb1faf30"
+      },
+      "after": {
+        "path": "v2/internal/bap/public_peer_profile.go",
+        "bytes": 5378,
+        "sha256": "57b4e210771dd0e25a72b4d0b14019e1cf7d759f926958a0ca7f53bafce14326"
+      }
+    },
+    {
+      "path": "v2/internal/bap/public_peer_profile_test.go",
+      "before": {
+        "path": "v2/internal/bap/public_peer_profile_test.go",
+        "bytes": 10542,
+        "sha256": "cf018a58d4ab58aa7a6cea02c4c1226914e63ec59a3e90034a1b1150d2d67f96"
+      },
+      "after": {
+        "path": "v2/internal/bap/public_peer_profile_test.go",
+        "bytes": 13802,
+        "sha256": "93d0bc93fdbd2b8b7530ec99c89ccbecd3fc67f5a36d48d19701a8f18046bf81"
+      }
+    }
+  ],
+  "base": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/public-profile-production-validation435.json",
+    "bytes": 3368,
+    "sha256": "2bd78a5ee98142d446c217bc0d87ed3f976c0555bd3343fdca0b36c07432b366"
+  },
+  "input_manifest": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/public-profile-link492/evidence/source492.json",
+    "bytes": 468820,
+    "sha256": "d46132ecabc6c7d160346c4e62b87e557177e56187650cd9d39119c7695a681a",
+    "host": "epyc2"
+  },
+  "input_count": 2583,
+  "input_scope": "The2574 original434b named build/test inputs plus9 identical435 test-support additions; all2583 compared to435 and exactly four changed. Other archived capture snippets are not claimed as a buildable full-repository suite.",
+  "review": {
+    "path": "progress_logs/2026-10-26-visual-semantics/equipment/public-profile-link-independent-review035.json",
+    "bytes": 6334,
+    "sha256": "605c106248de6f485bc77b83c3e03dc84ed9750ebdc5e660affd4b1213637ff5"
+  },
+  "native_source": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/public-profile-assembly-source491.json",
+    "bytes": 3665,
+    "sha256": "778318c72f3cde28336489b1d375693b9035d129438c59e1ba1346c8fef1ee43"
+  },
+  "native_source_addendum": {
+    "reason": "491 pinned the first72 bytes of46ed4c but described the complete helper. This append-only span pins its body through the restore-tail branch, preserving491 unchanged.",
+    "span": {
+      "start": "0046ed4c",
+      "stop_exclusive": "0046f0dc",
+      "file_offset": 4582732,
+      "segment_flags": 4194309,
+      "bytes": 912,
+      "sha256": "f2273d16be576586fbe24f5c254da5e6c20f46ba54bcf03afe292921988df59a",
+      "raw_hex": "7c0802a648929c91f821fec1f80101503d40000038600000613400006115000083c101bc60fa000083e101b460db0000f87e0000f87e0008e8640000f87e0000e8650000f87e00084be33b9d607d00003061007863a400004be349d14bd5ff918083000080840080808400007c8903a64e9e0421333e0010607c0000632300004bfff72988bb00023061008098be001088db00017ca5077463a4000098de001188db000098de00124be34b8d8061008080a100842c030000418200442c0500004182003c63a30000a08500047c8407344be378c1607800004bd998a980d800006064000030a1007090c10070306100744bd9989d80a100744800000838a0ffff60a600008101007c636300006344000063a5000090de001c63270000610600004bfff9158a1b000289fb00014bd5fec180830000808400b0808400007c8903a64e9e04213095074888a3000d30d508483b40000098a100889081008c30b507c88883000f3b60000190c100946353000098810090637200008863000e3a20ffff90a1009c7e100774986100987def0774807c00007c1a1800408001c47b4326e47b442ea47ca318147c9e20147c632814330401887dd518147b18002079ce002038600008630500007c6903a6a2ee01f49225000030a500044200fff8626500006026000060b9000030e60088886600887c6307747c03d0004082000860f9000030a5000130e7000830c60008280500034180ffdc626300002c1f0000607600004182005080df00042c0600004182004480a6000c2c050000418200387c86281430a4000c78a500202c05000041820024888500447c8407747c04d0004082001460c30000625600002c03000040820040a08e01f07c8407342c04ffff418200304bd5fd6d80a30000a08e01f07c84073480a501fc80a500007ca903a64e9e04212c03000040820008627b00002c030000418200a080a3000c2c050000418200947c6328142c9600003063000c787600202c1600004182007c4186002c30960008306100a07884002062050000487e880da08100a063a300007c8407344be3742d480000107ee4073463a300004be3741d2c9900002c030000418200387f240034a0d60038626800005487dffe7cc6073468e7000141860008811900046065000063a3000061e40000630900004bfff075335a00017f5a07744bfffe382c14000041820010a0740000b07e018448000008b23e0184307e041862a4000038a008c84852f2b5636300003821014048929958"
+    },
+    "finding": "The incoming class0 pointer r4 is read at46ed84 for+0, then overwritten by46eda0 without retaining that pointer. The helper uses the already extracted class1 and other arguments; no class0 field2 read is claimed required by this specific body. Other recipients remain outside this statement."
+  },
+  "validation_environment": {
+    "GOTOOLCHAIN": "go1.26.3",
+    "GOMAXPROCS": "2",
+    "GOFLAGS": "-p=2",
+    "CGO_ENABLED": "0; race alone1",
+    "cpu_affinity": "28,29"
+  },
+  "execution": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/public-profile-link492/evidence/execution492.json",
+    "bytes": 1731,
+    "sha256": "7e361646701b62adfab56bc7044c4b597d4c4845a412dbe974aec62d525b0fdb",
+    "host": "epyc2"
+  },
+  "driver": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/public-profile-link492/validate492.py",
+    "bytes": 2021,
+    "sha256": "7829e1d29e3a0e49892883055e5dc75f8a7e3b0043170bb2d9c43c3a924c30c7",
+    "host": "epyc2"
+  },
+  "checks": [
+    {
+      "label": "expected-old-producer492",
+      "args": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^TestPeerProfileSupportsLinkDrivenPreviewLookup$",
+        "-count=1",
+        "-v"
+      ],
+      "exit": 1,
+      "started": 1793643338.2933984,
+      "finished": 1793643386.164452
+    },
+    {
+      "label": "focused492",
+      "args": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "Test(PeerProfile|PeerDetails|PublicPeer)",
+        "-count=1",
+        "-v"
+      ],
+      "exit": 0,
+      "started": 1793643386.165385,
+      "finished": 1793643435.705995
+    },
+    {
+      "label": "wire492",
+      "args": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./internal/bapwire",
+        "-count=1"
+      ],
+      "exit": 0,
+      "started": 1793643435.7065144,
+      "finished": 1793643436.172527
+    },
+    {
+      "label": "race492",
+      "args": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "-race",
+        "./v2/internal/bap",
+        "-run",
+        "TestPeerProfile",
+        "-count=1",
+        "-v"
+      ],
+      "exit": 0,
+      "started": 1793643436.172855,
+      "finished": 1793643529.3716645
+    },
+    {
+      "label": "staticcheck492",
+      "args": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap",
+        "./internal/bapwire"
+      ],
+      "exit": 0,
+      "started": 1793643529.3722441,
+      "finished": 1793643590.6523159
+    },
+    {
+      "label": "build492",
+      "args": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/tmp/d1-public-profile-link492/server492",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit": 0,
+      "started": 1793643590.6529217,
+      "finished": 1793643593.7754364
+    }
+  ],
+  "logs": [
+    {
+      "label": "expected-old-producer492",
+      "file": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/public-profile-link492/evidence/expected-old-producer492.log",
+        "bytes": 623,
+        "sha256": "c17fd7b4c8aa7e3037f1c4fb96e89b17b47f02a5466fbb2163a254c289a8dfc9",
+        "host": "epyc2"
+      },
+      "top_level_passes": 0,
+      "all_passes": 0,
+      "fail_lines": [
+        "    public_peer_profile_test.go:179: normal public page does not satisfy native link-driven lookup",
+        "--- FAIL: TestPeerProfileSupportsLinkDrivenPreviewLookup (0.10s)"
+      ]
+    },
+    {
+      "label": "focused492",
+      "file": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/public-profile-link492/evidence/focused492.log",
+        "bytes": 115923,
+        "sha256": "fcc726f5efdd9dbc6e913765507d51f2d26632ba33e29363928f1760e979715c",
+        "host": "epyc2"
+      },
+      "top_level_passes": 27,
+      "all_passes": 57,
+      "fail_lines": []
+    },
+    {
+      "label": "wire492",
+      "file": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/public-profile-link492/evidence/wire492.log",
+        "bytes": 58,
+        "sha256": "1922bd2f939e8efff0ad33382bd767222237b8bd03d5e46bcb36d40618d04c2c",
+        "host": "epyc2"
+      },
+      "top_level_passes": 0,
+      "all_passes": 0,
+      "fail_lines": []
+    },
+    {
+      "label": "race492",
+      "file": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/public-profile-link492/evidence/race492.log",
+        "bytes": 9625,
+        "sha256": "3148a8ccb2f00425a149a0199ed22c21fba50bac7bb514f67bb708f506f84d55",
+        "host": "epyc2"
+      },
+      "top_level_passes": 7,
+      "all_passes": 22,
+      "fail_lines": []
+    },
+    {
+      "label": "staticcheck492",
+      "file": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/public-profile-link492/evidence/staticcheck492.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "host": "epyc2"
+      },
+      "top_level_passes": 0,
+      "all_passes": 0,
+      "fail_lines": []
+    },
+    {
+      "label": "build492",
+      "file": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/public-profile-link492/evidence/build492.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "host": "epyc2"
+      },
+      "top_level_passes": 0,
+      "all_passes": 0,
+      "fail_lines": []
+    }
+  ],
+  "controls": {
+    "old_producer": "Exact435 public_peer_profile.go substituted with final codec/catalog/tests retained: new real-handler positive exits1 at the intended link lookup assertion, not at compilation. Final producer restored before all fixed checks.",
+    "fixed": "27 top-level/57 including subtests focused pass; full bapwire package pass;7 top-level/22 including subtests race pass; pinned staticcheck and normal CGO0 build pass.",
+    "rejections": [
+      "absent link",
+      "empty link",
+      "foreign child key",
+      "foreign body key",
+      "zero target",
+      "foreign target",
+      "missing profile"
+    ],
+    "preserved": "Existing public-only equipped export, separate kind1/kind6 namespaces, subscription retirement, current owner/generation/membership, selected source and whole queued-page recheck guards pass."
+  },
+  "durable_delta": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/public-profile-link492.patch",
+      "bytes": 7802,
+      "sha256": "c3f1c79a96b12dbf561980f41182efab20ceac4e789a914338ff23a87d2b9a32"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/public-profile-schema-delta492.json",
+      "bytes": 314,
+      "sha256": "a2fc3a7891468e0ba0cac58b2ea7ab159fb14afe0922d496aa8315022032b52c"
+    }
+  ],
+  "durable_archive": {
+    "host": "epyc2",
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/public-profile-link492/archive492.json",
+    "bytes": 4302,
+    "sha256": "4b13382edc442c156343ee4be455e01c750622d1f66d7fbf7f09502af570ef61",
+    "files": 17,
+    "all_reread_equal": true,
+    "total_bytes": 683288
+  },
+  "binary": {
+    "path": "/tmp/d1-public-profile-link492/server492",
+    "bytes": 162660183,
+    "sha256": "7f11f412e517b7883a4c933a7df654cc02102c7c7f79b21407d5e02e843e77c9",
+    "host": "epyc2",
+    "durability": "Temporary build output; not copied to runtime or claimed archived. Reconstruct from435 plus the four archived source deltas."
+  },
+  "limits": [
+    "Actual Inspect row first-key/model/request join is still pending; typed key names preserve that uncertainty.",
+    "Registered table header/count489 is not proof of keyed initialized link/profile/equipped rows.",
+    "No actual avatar/equipment assembly or spinner-cause confirmation yet.",
+    "No grade, case denominator, world/progression, field trial or rendered-profile success is added.",
+    "Original paired436c row1/row2 ownership remains OPEN because3950 SSH banner failure prevented cleanup script execution; no lease release is inferred."
+  ],
+  "Go_slot_released": true,
+  "runtime_hotcopy": false,
+  "prior491_unchanged": true
+}

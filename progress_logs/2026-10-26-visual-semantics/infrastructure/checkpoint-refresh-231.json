@@ -1,0 +1,459 @@
+{
+  "id": "infrastructure.checkpoint_refresh231",
+  "created_utc": "2026-10-29T07:05:17.427936+00:00",
+  "root_result_reviews": 231,
+  "root_result_statuses": {
+    "verified-causal": 137,
+    "verified-observational": 67,
+    "inconclusive": 27
+  },
+  "root_review_counts_are_not_field_coverage": true,
+  "production_go_declarations": 8599,
+  "explicit_domain_cases": 3154,
+  "pending_eligible_case_rows": 576,
+  "planning_family_groups": 354,
+  "planning_family_groups_are_not_minimum_trials": true,
+  "zero_gap_checks": {
+    "definition_gaps": 0,
+    "unresolved_case_links": 0,
+    "unlinked_results": 0,
+    "open_handoffs": 0,
+    "ownership_cycles": 0,
+    "review_conflicts": 0,
+    "warnings": 0,
+    "unresolved_consumer_joins": 0
+  },
+  "scoped_source_id_coverage": {
+    "scope": "Only the existing explicit named-consumer work register:49organization groups plus two overlooked existing item/reference leaf cases RawKind and SelectedReferenceEntry.Kind. Not the whole8599-declaration inventory and not an all-consumer completion claim.",
+    "denominator_unit": "Unique exact source IDs; Go AST IDs and native export occurrence IDs are separate namespaces.",
+    "unique_source_ids": 338,
+    "Go_AST_source_ids": 260,
+    "native_export_source_ids": 78,
+    "at_least_one_positive_primary_witness": 70,
+    "at_least_one_causal_witness": 40,
+    "observational_only_positive_witness": 30,
+    "without_positive_primary_witness_in_register": 268,
+    "positive_IDs_still_with_pending_member_cases": 25,
+    "approved_active_candidate_source_ids": 1,
+    "accepted_after_snapshot_source_ids": [],
+    "named_enum_definition_members_separate_from_source_ids": [
+      "nativeenum.damage_crossing_mode.0",
+      "nativeenum.damage_crossing_mode.1",
+      "nativeenum.damage_crossing_mode.2",
+      "nativeenum.damage_crossing_mode.3",
+      "nativeenum.expression_actor_context.0",
+      "nativeenum.expression_actor_context.1",
+      "nativeenum.expression_actor_context.2",
+      "nativeenum.pattern_comparison.0",
+      "nativeenum.pattern_comparison.1",
+      "nativeenum.pattern_comparison.2",
+      "nativeenum.pattern_comparison.3",
+      "nativeenum.pattern_comparison.4",
+      "nativeenum.pattern_comparison.5",
+      "nativeenum.pattern_conditional_operator.0",
+      "nativeenum.pattern_conditional_operator.1",
+      "nativeenum.pattern_context_source.0",
+      "nativeenum.pattern_context_source.1",
+      "nativeenum.pattern_context_source.2",
+      "nativeenum.restoration_mode.0",
+      "nativeenum.restoration_mode.1",
+      "nativeenum.restoration_mode.2",
+      "nativeenum.restoration_mode.3"
+    ],
+    "not_a_percentage_or_trial_count": true,
+    "limits": [
+      "A source ID may own several array leaves/readers, so one positive witness does not close it.",
+      "Source-role/forwarding association alone never enters positive coverage. Legacy exact positive canonical links are explicitly labelled in each row.",
+      "The22nativeenum definition-member IDs are tracked separately, not miscounted as source AST/export IDs.",
+      "Outside-register source declarations remain accountable in the full census and role maps; this scoped denominator is not advertised as global coverage."
+    ],
+    "without_positive_and_without_current_execution_assignment": 267,
+    "unplanned_label_correction": "The mutable readiness281 source-role planning audit now gives every former120 unplanned row an exact review/assignment. That is not zero visual gaps. Native exports and unknown placeholders remain separate.",
+    "assigned_source_unit_limit": "One source ID currently has an explicitly assigned runtime (Loot Enabled); source/fixture followups are listed separately and are not trials or new accepted results.",
+    "new_positive_source_IDs_since226": [
+      "sym_206a4c8ed8ec727b8fdd9182",
+      "sym_b51e7d18bd375d7b5ebc9366",
+      "sym_f722c4cd8d543881bbb1a171"
+    ],
+    "new_context_not_new_ID": [
+      "Phase, Playing2 and Retired4 already had root55 observational witnesses;229/230 add scope/status without another source ID."
+    ]
+  },
+  "new_accepted_results": [
+    {
+      "root_review": 227,
+      "review_id": "root-presentation-clan-name001",
+      "source_id": "sym_b51e7d18bd375d7b5ebc9366",
+      "canonical_case_id": "presentation::AccountCharacterLinks.ClanName",
+      "status": "verified-causal",
+      "decision": null,
+      "accepted_scope": "Publishing empty\u2192VISUAL AUDIT\u2192empty in the shared ClanName array causes the owned player clan line to appear and disappear in the orbit header. Other link fields and full profile/selected/world/compact companion bodies hold; both parent link copies are published together.",
+      "review_path": "identity/clan-name-root-independent-review001.json",
+      "review_sha256": "6c9225f30a06a37377444293d70996c7ca89088c0f8f5843c37b627bf26cb833",
+      "remaining_readers_values": [
+        "Joint P0/P2 links; no per-parent attribution, remote peer or actual clan membership.",
+        "Other Name recipients and ClanTag remain separate."
+      ]
+    },
+    {
+      "root_review": 228,
+      "review_id": "root-presentation-clan-tag001",
+      "source_id": "sym_b21d9701b5371b6b564a717d",
+      "canonical_case_id": "presentation::AccountCharacterLinks.ClanTag",
+      "status": "inconclusive",
+      "decision": "needs-more-evidence",
+      "accepted_scope": "Exact QZ7 Tag delivery and restoration were verified, but empty-Name solo orbit/character/GAME surfaces provide no qualified visible Tag recipient. Name display acceptance does not qualify Tag.",
+      "review_path": "identity/clan-tag-root-independent-review001.json",
+      "review_sha256": "c743b82989a0201c5b7b2af65d6640d4b3423bfcd8b885f44d790b757f98d651",
+      "remaining_readers_values": [
+        "Final Tag text-widget/visibility binding remains unqualified with empty Name.",
+        "No insensitive/unused/wrong-name or populated-Name gate inference."
+      ]
+    },
+    {
+      "root_review": 229,
+      "review_id": "root-environment-cinematic-joint-stop028",
+      "source_id": "sym_af98ef02db303ee152b98662",
+      "canonical_case_id": "environment::ENV.FIELD.CinematicSensorState.Phase",
+      "status": "verified-causal",
+      "decision": null,
+      "accepted_scope": "Exact HeroReturn203 recipient: joint Phase2/Unknown08true\u2192Phase3/Unknown08false terminates the visibly playing film and reaches Orbit; identical control continues playing. Phase is accepted only as a member of this paired input contract, not an isolated stop switch.",
+      "review_path": "environment/cinematic-joint-stop-root-independent-review028.json",
+      "review_sha256": "1b558f8a91bce982d1c159537bd680511f08f9fd2611d363494f9f7339d69c3a",
+      "remaining_readers_values": [
+        "Joint Phase2/Unknown08true\u2192Phase3/Unknown08false only; neither leaf isolated.",
+        "Unknown08 stays unresolved/excluded; Guardian phase-only inconclusive preserved, no autonomous stop command or A2 movie replay."
+      ]
+    },
+    {
+      "root_review": 230,
+      "review_id": "root-environment-cinematic-lifecycle-enums028",
+      "source_id": "sym_206a4c8ed8ec727b8fdd9182",
+      "canonical_case_id": "environment::ENV.ENUM.CinematicPhase.CinematicStopping",
+      "status": "verified-observational",
+      "decision": null,
+      "accepted_scope": "Same-run HeroReturn203 associations: Playing2 accompanies visible playback; Stopping3 is read back in the joint terminal input; ordinary Retired4 follows provider clearing and precedes Orbit. These are named-value lifecycle associations, not three independent interventions or autonomous commands.",
+      "review_path": "environment/cinematic-lifecycle-enums-root-independent-review028.json",
+      "review_sha256": "8e242dc40b6322d4e1c93e5ed59d991913be143b80e160c3024ed3a79ada1173",
+      "remaining_readers_values": [
+        "Playing2/Stopping3/Retired4 are same-run named lifecycle associations, not three causal interventions.",
+        "No Idle/Source/Team/activation units/latency/method9 or universal movie promotion; owner-qualified interval ends at owner change."
+      ]
+    },
+    {
+      "root_review": 230,
+      "review_id": "root-environment-cinematic-lifecycle-enums028",
+      "source_id": "sym_d2aae37f50ab7400a5501498",
+      "canonical_case_id": "environment::ENV.ENUM.CinematicPhase.CinematicPlaying",
+      "status": "verified-observational",
+      "decision": null,
+      "accepted_scope": "Same-run HeroReturn203 associations: Playing2 accompanies visible playback; Stopping3 is read back in the joint terminal input; ordinary Retired4 follows provider clearing and precedes Orbit. These are named-value lifecycle associations, not three independent interventions or autonomous commands.",
+      "review_path": "environment/cinematic-lifecycle-enums-root-independent-review028.json",
+      "review_sha256": "8e242dc40b6322d4e1c93e5ed59d991913be143b80e160c3024ed3a79ada1173",
+      "remaining_readers_values": [
+        "Playing2/Stopping3/Retired4 are same-run named lifecycle associations, not three causal interventions.",
+        "No Idle/Source/Team/activation units/latency/method9 or universal movie promotion; owner-qualified interval ends at owner change."
+      ]
+    },
+    {
+      "root_review": 230,
+      "review_id": "root-environment-cinematic-lifecycle-enums028",
+      "source_id": "sym_c7c9b0c43c482107a823db6b",
+      "canonical_case_id": "environment::ENV.ENUM.CinematicPhase.CinematicRetired",
+      "status": "verified-observational",
+      "decision": null,
+      "accepted_scope": "Same-run HeroReturn203 associations: Playing2 accompanies visible playback; Stopping3 is read back in the joint terminal input; ordinary Retired4 follows provider clearing and precedes Orbit. These are named-value lifecycle associations, not three independent interventions or autonomous commands.",
+      "review_path": "environment/cinematic-lifecycle-enums-root-independent-review028.json",
+      "review_sha256": "8e242dc40b6322d4e1c93e5ed59d991913be143b80e160c3024ed3a79ada1173",
+      "remaining_readers_values": [
+        "Playing2/Stopping3/Retired4 are same-run named lifecycle associations, not three causal interventions.",
+        "No Idle/Source/Team/activation units/latency/method9 or universal movie promotion; owner-qualified interval ends at owner change."
+      ]
+    },
+    {
+      "root_review": 231,
+      "review_id": "root-actors-effect-operation001",
+      "source_id": "sym_f722c4cd8d543881bbb1a171",
+      "canonical_case_id": "actors::go.bap.PlayerEffectFilterPredicate.Operation",
+      "status": "verified-causal",
+      "decision": null,
+      "accepted_scope": "With Identifier e40065e2 and the original Player/Volume prefix held, the appended Effect predicate Operation Include0\u2192Exclude1\u2192Include0 retains/removes/restores the owned Shielded label. This verifies this predicate field in the qualified Crota Abyss recipient, not generic operations or damage immunity.",
+      "review_path": "actors/effect-operation-root-independent-review001.json",
+      "review_sha256": "ffb36f7b51d2e7526ea058301d2437407f4b74c5600900f46bb5a548bd24687d",
+      "remaining_readers_values": [
+        "Only Effect predicate Operation with fixed e40065e2 and original prefix; no shared enum/other predicates.",
+        "Shielded label only; no immunity, effect activation, multiplayer or rendering-artifact diagnosis."
+      ]
+    }
+  ],
+  "pending_source_only_and_runtime": [
+    {
+      "source_id": "sym_f8ef09182b8231b9710aafbd",
+      "symbol": "LootSensorState.Enabled",
+      "owner": "presentation",
+      "state": "Assigned7950 LastArray002; source/native/HTTP/build gates pass, no field outcome accepted.",
+      "runtime_assignment": true
+    },
+    {
+      "source_id": "sym_e695778ba6258f3c5a6d5b63",
+      "symbol": "QuestVendorBinding.ChoiceHash",
+      "owner": "equipment_source_fixture_proposal",
+      "state": "Exact Titan9759 binding known; eligible fixture and readable Banshee choice panel absent. No runtime assigned.",
+      "runtime_assignment": false
+    },
+    {
+      "source_id": "sym_e11ea2f075df22ac89fcf273",
+      "symbol": "ObjectCaptureArgument.Filter",
+      "owner": "prospective_actors_source_plan",
+      "state": "Need two legal allocated references with opposite owned-player eligibility before reference-only progress control.",
+      "runtime_assignment": false
+    },
+    {
+      "source_id": "sym_74fc79ecb0b2aecfe29f3b9e",
+      "symbol": "ObjectCaptureSense.OwnerTeam",
+      "owner": "environment_source_observer_plan",
+      "state": "Full packet/source association qualified; missing timed same-event terminal UI original. No runtime assigned by this plan.",
+      "runtime_assignment": false
+    },
+    {
+      "source_id": "sym_b21d9701b5371b6b564a717d",
+      "symbol": "AccountCharacterLinks.ClanTag",
+      "owner": "identity_source_followup",
+      "state": "Root228 inconclusive; final CUI property5\u2192text-widget binding unresolved.",
+      "runtime_assignment": false
+    },
+    {
+      "source_id": "sym_8d3165d6550d4f47ecfa3957",
+      "symbol": "CharacterProgression.Values",
+      "owner": "equipment_source_followup",
+      "state": "Root220 inconclusive; actual Rahool property\u2192supplier/definition126 binding unresolved.",
+      "runtime_assignment": false
+    }
+  ],
+  "source_only_ownerteam": {
+    "path": "infrastructure/capture-ownerteam-existing-source-join001.json",
+    "sha256": "c890ad206cf499ed9e7f2f76046bce3b614a007897622fbef066054dd0196e8b",
+    "status": "source/native/full-packet association only; no timed visual completion bracket, no visual promotion."
+  },
+  "canonical_protections": [
+    {
+      "review": 192,
+      "decision": "needs-more-evidence",
+      "canonical": "identity::identity.light",
+      "positive_root": 82,
+      "preserved_status": "verified-causal",
+      "remaining": "Remote correct-target tooltip unchanged under sole delivered Light42; cache/application unread. Prior ownP3 proof is not downgraded."
+    },
+    {
+      "review": 210,
+      "decision": "needs-more-evidence",
+      "canonical": "equipment::equipment.native.emblem.character_display_association",
+      "positive_root": 71,
+      "preserved_status": "verified-observational",
+      "remaining": "World display native/header association retained; no independent visible emblem scalar promotion."
+    }
+  ],
+  "immutable_inputs": [
+    {
+      "path": "infrastructure/root-result-reviews-prefix-231.jsonl",
+      "sha256": "5347f4d638e196f4398b31a112c48d9e84dc26467155e3c9cb95c5563ee524cb"
+    },
+    {
+      "path": "infrastructure/master-input-manifest-231.json",
+      "sha256": "6fb00011a619c2d67e78ad7a52fe16fd733a56381433a4145f64ed446d1302b0"
+    },
+    {
+      "path": "infrastructure/master-summary-231.json",
+      "sha256": "608ebb208e65175405a6ff021ec6e0b2bb053933f97e2cb76d6e15d2ca53813d"
+    }
+  ],
+  "accepted_receipt_inputs": [
+    {
+      "path": "identity/clan-name-root-independent-review001.json",
+      "sha256": "6c9225f30a06a37377444293d70996c7ca89088c0f8f5843c37b627bf26cb833"
+    },
+    {
+      "path": "identity/clan-tag-root-independent-review001.json",
+      "sha256": "c743b82989a0201c5b7b2af65d6640d4b3423bfcd8b885f44d790b757f98d651"
+    },
+    {
+      "path": "environment/cinematic-joint-stop-root-independent-review028.json",
+      "sha256": "1b558f8a91bce982d1c159537bd680511f08f9fd2611d363494f9f7339d69c3a"
+    },
+    {
+      "path": "environment/cinematic-lifecycle-enums-root-independent-review028.json",
+      "sha256": "8e242dc40b6322d4e1c93e5ed59d991913be143b80e160c3024ed3a79ada1173"
+    },
+    {
+      "path": "environment/cinematic-lifecycle-enums-root-independent-review028.json",
+      "sha256": "8e242dc40b6322d4e1c93e5ed59d991913be143b80e160c3024ed3a79ada1173"
+    },
+    {
+      "path": "environment/cinematic-lifecycle-enums-root-independent-review028.json",
+      "sha256": "8e242dc40b6322d4e1c93e5ed59d991913be143b80e160c3024ed3a79ada1173"
+    },
+    {
+      "path": "actors/effect-operation-root-independent-review001.json",
+      "sha256": "ffb36f7b51d2e7526ea058301d2437407f4b74c5600900f46bb5a548bd24687d"
+    },
+    {
+      "path": "environment/lifetime-mapbubble-root-closure-trace-addendum001.json",
+      "sha256": "8f63d8233ecf1c632731374c1a5e9ccbb5fd7f628f1087177a3584e132f3603e"
+    }
+  ],
+  "output_hashes": [
+    {
+      "path": "inventory/master-input-manifest.json",
+      "bytes": 10019,
+      "sha256": "6fb00011a619c2d67e78ad7a52fe16fd733a56381433a4145f64ed446d1302b0"
+    },
+    {
+      "path": "inventory/master-summary.json",
+      "bytes": 32391,
+      "sha256": "608ebb208e65175405a6ff021ec6e0b2bb053933f97e2cb76d6e15d2ca53813d"
+    },
+    {
+      "path": "inventory/master-declarations.jsonl",
+      "bytes": 14369262,
+      "sha256": "e0c71d13979921e70739a777d2746d612955fa7a839561b763a5c04f96162b77"
+    },
+    {
+      "path": "inventory/master-cases.jsonl",
+      "bytes": 7242514,
+      "sha256": "6c6de5f2f475c251fb6419e7d24ef93ec189569af0759d6b061135abc0d0202d"
+    },
+    {
+      "path": "inventory/remaining-trial-families.json",
+      "bytes": 944532,
+      "sha256": "478f4a8bd184fa5a4272775d8fda73e143ad870e586bc26e536c54bd37a4933d"
+    },
+    {
+      "path": "inventory/next-consumer-queue.json",
+      "bytes": 273323,
+      "sha256": "231cd9797e7f5c5d029717141f824daf202eb0ee19aa36db74913ede359f7a4b"
+    },
+    {
+      "path": "inventory/remaining-native-consumers.json",
+      "bytes": 471102,
+      "sha256": "be5fa9b92e6e8542a32a56ec57a8ec72d1b65a5f304b6929ecc483c056800b48"
+    },
+    {
+      "path": "inventory/case-definition-gaps/summary.json",
+      "bytes": 625,
+      "sha256": "6317ed83f408d5da5c50226f079060aa26dd43d031566167b613127c1942e0e0"
+    },
+    {
+      "path": "infrastructure/next-consumer-priorities-231.json",
+      "bytes": 444649,
+      "sha256": "f84eacf44416ade1871506f1ffed1754091fd2d35d11a68a0ef5973ec2e5ff83"
+    },
+    {
+      "path": "infrastructure/next-consumer-priorities-231.md",
+      "bytes": 2028,
+      "sha256": "6688ad0aca1c9e23bd937bb47c702aad3a1a2cf5f458ce22f827e4219cfab13d"
+    },
+    {
+      "path": "infrastructure/readiness-281-audit-current.json",
+      "bytes": 493004,
+      "sha256": "90eba593feb0ae8f31c4484e9a3ae42df5d0cc4a0e03936a2b40cb9b6617275d"
+    },
+    {
+      "path": "infrastructure/readiness-281-audit-current.md",
+      "bytes": 1039,
+      "sha256": "6e5f35c1df34f51a02d9327673e5adff0fe4b8b23d8b797f41cfa06234ceba67"
+    },
+    {
+      "path": "infrastructure/capture-ownerteam-existing-source-join001.json",
+      "bytes": 11465,
+      "sha256": "c890ad206cf499ed9e7f2f76046bce3b614a007897622fbef066054dd0196e8b"
+    },
+    {
+      "path": "infrastructure/next-runtime-batches-after231001.json",
+      "bytes": 7352,
+      "sha256": "f001eb29491d10f2be4157d03535fcd9cb499bd9d1370f12428598bc3426a0aa"
+    },
+    {
+      "path": "infrastructure/next-runtime-batches-after231001.md",
+      "bytes": 2048,
+      "sha256": "292fd8d2e30b202bfb3f722737b1e4e6c4c93098365437a990fe1af50a446630"
+    },
+    {
+      "path": "README.md",
+      "bytes": 39725,
+      "sha256": "19297e04e7672d05ec45e3c411d1308c5fc2953409d012380b429e6a7794919e"
+    }
+  ],
+  "immutable213_220_and226": {
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-213.json": "51425bbe559c46c0f983c2e5933e03a49340f402207a048ee1e9413291996841",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-220.json": "9c03ad3d344679449e3b03b9408262d0219c8dc343df8c42550733651372d58b",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-226.json": "69626ef6d09ea1e12670bed1851ce1d791d56e14c73539b0cb279d370078be46",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-213.jsonl": "fbf41eac64e59016e9857fa645d93548a000009153e5109508a821070465df4e",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-220.jsonl": "80be1d883bac0de5437c899d4d9c76f6428472a1fa1086561317bd71709f3c4d",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-226.jsonl": "576c9a16348ca8c7ae5fc3b6aa74c93985543f075c55b95848b35e646bb27322",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint226-final-validation001.json": "db1a4dc7074a659b2830f05ffe3408b09def3c5f4499d90406a167d0eb344d99"
+  },
+  "handoff": {
+    "path": "infrastructure/resume-handoff-231.json",
+    "sha256": "a1ea4098154c7fa792f514eb24e01a7c48d3053db64acbf1b975afe617efeab0"
+  },
+  "validation": {
+    "builders": {
+      "master": 1,
+      "families": 1,
+      "next_consumer_queue": 1,
+      "remaining_native_consumers": 1
+    },
+    "master_input_hashes_verified": 61,
+    "owner_reader_hashes_verified": 5,
+    "existing_master_regression_tests": {
+      "command": "python3 -m unittest tools.tests.test_merge_visual_semantics_inventory",
+      "tests": 34,
+      "passed": true
+    },
+    "exact338_source_IDs_unchanged": true,
+    "native_export_IDs": 78,
+    "named_native_enum_definition_members_separate": 22,
+    "root192_preserves82": true,
+    "root210_preserves71": true,
+    "OwnerTeam_visual_promotion": false,
+    "pending_Loot_or_unqualified_Tag_Unknown08_promotions": false,
+    "source_classification_edits": 0,
+    "metadata_only_no_native_or_build": true,
+    "git_diff_check": "pending final check after pointer write"
+  },
+  "scope_limits": [
+    "No source or content-ID universe expansion, arbitrary value-domain completion or global verified-field percentage.",
+    "Five review rows cover three scoped causal controls, one inconclusive Tag and one three-value lifecycle observation; only exact primary fields/enum members gain their reviewed scopes.",
+    "Every new result retains distinct remaining readers/values; all pending owner trials/source findings are kept separate.",
+    "Root mutable resume pointer is written after this immutable receipt; no circular resume-pointer hash is claimed."
+  ],
+  "retained_pre_root_annotation_caveat": [
+    {
+      "case_id": "environment::ENV.FIELD.CinematicSensorState.Phase",
+      "status": "verified-causal",
+      "annotation": "Explicit positive status has no attached result evidence; kept not-run."
+    },
+    {
+      "case_id": "environment::ENV.ENUM.CinematicPhase.CinematicStopping",
+      "status": "verified-observational",
+      "annotation": "Explicit positive status has no attached result evidence; kept not-run."
+    },
+    {
+      "case_id": "environment::ENV.ENUM.CinematicPhase.CinematicPlaying",
+      "status": "verified-observational",
+      "annotation": "Explicit positive status has no attached result evidence; kept not-run."
+    },
+    {
+      "case_id": "environment::ENV.ENUM.CinematicPhase.CinematicRetired",
+      "status": "verified-observational",
+      "annotation": "Explicit positive status has no attached result evidence; kept not-run."
+    }
+  ],
+  "annotation_limit": "Some native ENV cases retain pre-root status_warning text from inventory normalization despite final root-applied accepted status/evidence. This is a stale descriptive annotation, not a current status/link gap; no builder/source refactor in this metadata batch.",
+  "source_owner_integration_inputs": {
+    "identity/clan-links-owner-link001.json": "9804b06a39ee3f713281821786f464515524cc89227e39c8f87ea7834de41525",
+    "environment/cinematic203-root229230-owner-integration.json": "3e8ef0d4b06ca75ecf55c720f4b87318a43278cada2bf8f53036b6d6fa898f91",
+    "actors/effect-operation-root231-owner-integration001.json": "e76a4d89a2a76630174890b023d66e300fe41b1d543b8fa9fa41482be779b808"
+  },
+  "unique_source_count_note": "Six exact positive primary rows include Phase/Playing/Retired already witnessed at root55. Only ClanName, Stopping and Effect.Operation are new positive IDs in this scoped register."
+}

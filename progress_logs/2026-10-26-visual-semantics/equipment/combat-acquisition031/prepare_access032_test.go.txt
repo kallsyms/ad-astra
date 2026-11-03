@@ -1,0 +1,114 @@
+package bap
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"reflect"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+func TestCombat031PrepareOnlyKnownIntroAccess(t *testing.T) {
+	input, output := os.Getenv("D1_ACCESS031_INPUT"), os.Getenv("D1_ACCESS031_OUTPUT")
+	if input == "" || output == "" {
+		t.Fatal("isolated source/output required")
+	}
+	ctx := context.Background()
+	backup := func(source, destination string) {
+		t.Helper()
+		code := "import sqlite3,sys\ns=sqlite3.connect('file:'+sys.argv[1]+'?mode=ro',uri=True)\nd=sqlite3.connect(sys.argv[2])\ntry:s.backup(d)\nfinally:d.close();s.close()\n"
+		if raw, err := exec.CommandContext(ctx, "python3", "-c", code, source, destination).CombinedOutput(); err != nil {
+			t.Fatal(err, string(raw))
+		}
+	}
+	working := filepath.Join(output, "working032.sqlite")
+	backup(input, working)
+	root, err := db.Open(ctx, working, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	store, err := root.WithAccount(ctx, "local-account")
+	if err != nil {
+		t.Fatal(err)
+	}
+	definition, known := investment.ImportedActivityAccessFlag(investment.ActivityTower, true)
+	if !known || definition.SourceSlot != 41 || definition.RuntimeID != 0x83 || definition.PublicHash != 2606717522 {
+		t.Fatal("existing typed intro-access mapping changed", definition)
+	}
+	before, err := store.Character(ctx, "titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var state struct {
+		History []uint8 `json:"native_history"`
+		Values  []int32 `json:"native_values"`
+	}
+	if err := json.Unmarshal([]byte(before.ProgressionJSON), &state); err != nil || len(state.History) != 2048 || len(state.Values) != 1024 || state.Values[84] != 0 {
+		t.Fatal("actual clean baseline missing", err)
+	}
+	flags, err := investment.CharacterUnlockFlags(before.ProgressionJSON)
+	if err != nil {
+		t.Fatal(err)
+	}
+	previous := state.History[definition.SourceSlot]
+	if raw, exists := flags[definition.SourceSlot]; exists {
+		previous = raw >> 1
+	}
+	if previous != 1 {
+		t.Fatal("shared intro access is not currently false; do not apply another flag", previous)
+	}
+	items, err := store.ItemsForCharacter(ctx, before.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	claims, err := store.ListQuestRewardClaims(ctx, before.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	beforeWire, err := BuildCharacterInvestmentResources(ctx, store, before.ID, 3201, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	value := uint8(7) // Historical API encoding; normal projection emits native3.
+	after, old, err := store.UpdateCharacterUnlockFlag(ctx, before.ID, definition.SourceSlot, &value)
+	if err != nil || old != nil {
+		t.Fatal("unexpected override or typed update failure", old, err)
+	}
+	afterWire, err := BuildCharacterInvestmentResources(ctx, store, before.ID, 3202, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	newItems, err := store.ItemsForCharacter(ctx, before.ID)
+	if err != nil || !reflect.DeepEqual(items, newItems) {
+		t.Fatal("access setup changed an owned item", err)
+	}
+	newClaims, err := store.ListQuestRewardClaims(ctx, before.ID)
+	if err != nil || !reflect.DeepEqual(claims, newClaims) {
+		t.Fatal("access setup changed an earned quest claim", err)
+	}
+	var count int
+	if err := store.DB().QueryRowContext(ctx, "SELECT COUNT(*) FROM quest_acquisitions WHERE character_id=? AND quest_hash=?", before.ID, 2045461165).Scan(&count); err != nil || count != 0 {
+		t.Fatal("access setup acquired AgainstTheHive", count, err)
+	}
+	backup(working, filepath.Join(output, "access-prepared032.sqlite"))
+	result := map[string]any{"id": "combat031-intro-access032", "definition": definition,
+		"before": before, "after": after, "previous_effective_native": previous,
+		"raw_API_override": value, "projected_native": 3,
+		"before_wire_hex": hex.EncodeToString(beforeWire), "after_wire_hex": hex.EncodeToString(afterWire),
+		"all43_items_and4_claims_held": true, "source84": 0, "AgainstHive_acquisition_absent": true,
+		"limit": "Disclosed synthetic shared intro/Director access prerequisite, not an earned intro completion/provider import. Existing Tower mapping and historical isolation do not establish specific165 availability; the fresh actual165 card remains the required live gate. No other flag may be added by this helper."}
+	raw, err := json.MarshalIndent(result, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(output, "access032.json"), append(raw, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

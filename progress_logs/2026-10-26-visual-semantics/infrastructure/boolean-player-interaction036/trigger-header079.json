@@ -1,0 +1,40 @@
+{
+  "id": "paired-C12-opaque-envelope-correction079",
+  "source_trace": "a3950x:/home/nickgregory/d1-visual-semantics-20261026/infrastructure/boolean-interaction076/evidence/server/traces-normal076/decrypted_bap.jsonl",
+  "actual": [
+    {
+      "frame": 4007,
+      "connection": 5,
+      "time": 1793609798.2853193,
+      "opaque_header": 2,
+      "payload_sha256": "3eb6d933cbacfbc69a3220847d8cda4e89122a9b507bbb6457556768ab971dab",
+      "signals": [
+        "ff4a0c1a:29:13"
+      ]
+    },
+    {
+      "frame": 6981,
+      "connection": 6,
+      "time": 1793610135.1351695,
+      "opaque_header": 1,
+      "payload_sha256": "1b440592de3eb3cbbf9807c2079198cc1dc1883fbd18b2fa7c8f6c6dff9bb4b0",
+      "signals": [
+        "41d61614:29:47"
+      ]
+    }
+  ],
+  "tests": {
+    "story_routes": 13,
+    "mission_route": 11,
+    "exit": 0
+  },
+  "limits": [
+    "Read-only decoding correction only; opaque header is not authorization or a new field grade.",
+    "Original076 subject47 report is present; its live route refused on the already-ended playable camera before waiting, not missing-body proof.",
+    "No remote live tool copies were changed."
+  ],
+  "tool": {
+    "path": "tools/rpcs3_mission_route.py",
+    "sha256": "d1669185c24a729ed9a040f79f3892a0ba2875b1b708e8468c70f20b49c3b7da"
+  }
+}

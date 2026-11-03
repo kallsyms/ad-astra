@@ -1,0 +1,323 @@
+{
+  "case_id": "equipment.native.roster.stat0_value",
+  "canonical_case_id": "equipment::equipment.native.roster.stat0_value",
+  "experiment_id": "eq-roster-light-stat0-001",
+  "source_ids": [],
+  "result": "qualified_causal_consumer_scoped",
+  "claim": "Changing only the received own P3 roster cached stat0 value from 1 to 42 changes the yellow Light labels on the Titan roster tile and lower banner to 42. Restoring 1 restores both labels. The complete native A2 resource children equal A.",
+  "attribution_limit": "This is an actual native roster consumer. Its Go publisher writes a local c.Light-derived scalar; it does not instantiate investment.NativeStat.Value. No generic NativeStat.Value/Index or DB Light units, World/combat, equipped stats or other consumer is promoted.",
+  "held_index_name_association_only": {
+    "canonical": "equipment::eqenum_81ef41f318df386b9656",
+    "source_id": "sym_bc1cc48ec561c09c061b89b0",
+    "name": "investment.NativeStatLight",
+    "value": 0,
+    "scope": "Held installed/native code 0 is associated with these roster Light labels. The enum/index is not independently mutated."
+  },
+  "context": {
+    "account_id": "local-account",
+    "character_id": "titan-light8",
+    "character_key": "200000000ef35ec8",
+    "level": 20,
+    "DB_Light": 1,
+    "source_db_sha256": "bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39",
+    "preparation": "Three fresh row/schema-verified copies of the same closed source DB. No grant, history, progression, item or talent mutation. No character login or gameplay action."
+  },
+  "native_contract": {
+    "response": "ordinary 00ce generated roster resource response",
+    "target_schema": "80801954",
+    "nested_schema": "80801855 field12 ->80804703 ->808017e3",
+    "target_card_path": "/4/value/12/value/0/0/value/1/value",
+    "native_value_bit_offset": 6929,
+    "wire_value": "signed32 biased by 0x80000000; index0 held as encoded128",
+    "native_changes": [
+      {
+        "path": "/1/native_fields/4/value/12/value/0/0/value/1/value",
+        "before": 2147483649,
+        "after": 2147483690
+      }
+    ],
+    "target_changed_bits_MSB0": [
+      6955,
+      6957,
+      6959,
+      6960
+    ],
+    "target_bytes": 950,
+    "target_bits": 7595,
+    "A2_all_complete_children_equal_A": true,
+    "non_target_account_child_identical": true,
+    "all_original_response_frames": 11,
+    "full_original_response_bytes": 1095,
+    "A_B_full_response_changed_bits_MSB0": [
+      8112,
+      8114,
+      8116,
+      8117
+    ],
+    "A2_entire_original_response_equals_A": true
+  },
+  "phases": [
+    {
+      "label": "A",
+      "value": 1,
+      "frame_order": 11,
+      "response_payload_sha256": "24a7e6aaf03de59a451706f3232fbb6c7bc61b2fccb1322744f59c3a7c7d411b",
+      "response_payload_bytes": 1095,
+      "resource_children": [
+        {
+          "parent_type": 3,
+          "parent_key": "4000000007bad13f",
+          "sequence": 0,
+          "flags": 1,
+          "token": "a2ac2c74",
+          "key": "4000000007bad13f",
+          "bytes": 81,
+          "native_bits": 648,
+          "sha256": "6343da7043543e2ef10dae2918af0c9598a1a51001183eb73ced009c8c06f4dd"
+        },
+        {
+          "parent_type": 3,
+          "parent_key": "4000000007bad13f",
+          "sequence": 0,
+          "flags": 1,
+          "token": "7d473c17",
+          "key": "200000000ef35ec8",
+          "bytes": 950,
+          "native_bits": 7595,
+          "sha256": "90c0f56aa9317ec2d7c1df2749c25fd1d7e1d58fd963ce917b04667af8b56fab"
+        }
+      ],
+      "trace_sha256": "7e205316afeb3e66eddacf6d66cf3fda36dd2a9c075497eb9b29bdc5df996d0d",
+      "trace_bytes": 31442,
+      "ordinary_resource_rows": [
+        {
+          "frame_order": 14,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "token": "b5df2907",
+          "key": "4000000007bad13f",
+          "bytes": 9558,
+          "sha256": "7f022d4822325059bd2ddc2e9b68fbf4e169a8fd6d54405bb721dbd042702425"
+        }
+      ],
+      "ordinary_changed_tables": [
+        "activity_sessions",
+        "login_session_keys",
+        "login_sessions",
+        "resource_sequences"
+      ],
+      "held_whole_tables": [
+        "characters",
+        "items",
+        "item_talent_state",
+        "character_equipment",
+        "item_visual_state",
+        "account_currencies"
+      ],
+      "original_images": [
+        {
+          "path": "A/client/007-roster.png",
+          "bytes": 712597,
+          "sha256": "6cd0c48c7ba03d95c6d16ba90b782a3f0787a5c10c8c8c774656422cab10fff5"
+        },
+        {
+          "path": "A/client/008-roster-settled.png",
+          "bytes": 710311,
+          "sha256": "5669d4ff2778d2dc305b463b5d4d34264c54717c70ac2c94cef435bdb6c9cc03"
+        }
+      ],
+      "closed_backup_sha256": "fe33ac6de8bab48be866ddbfc8e7d9e56ab3eb3d7af76060a43dc64391fdb978"
+    },
+    {
+      "label": "B",
+      "value": 42,
+      "frame_order": 11,
+      "response_payload_sha256": "07774f8794a231fe5d0a501e414143219b73391fb619bd12b49b6009710597c8",
+      "response_payload_bytes": 1095,
+      "resource_children": [
+        {
+          "parent_type": 3,
+          "parent_key": "4000000007bad13f",
+          "sequence": 0,
+          "flags": 1,
+          "token": "a2ac2c74",
+          "key": "4000000007bad13f",
+          "bytes": 81,
+          "native_bits": 648,
+          "sha256": "6343da7043543e2ef10dae2918af0c9598a1a51001183eb73ced009c8c06f4dd"
+        },
+        {
+          "parent_type": 3,
+          "parent_key": "4000000007bad13f",
+          "sequence": 0,
+          "flags": 1,
+          "token": "7d473c17",
+          "key": "200000000ef35ec8",
+          "bytes": 950,
+          "native_bits": 7595,
+          "sha256": "a28f58694169b6f9018932d3aa7972c7d9e5a6d8a48e67d935dad517060b7658"
+        }
+      ],
+      "trace_sha256": "1ad1bb77b6a59c190fb94af8909b940ed06bcc1d3ac4704f52fbba712409a0f1",
+      "trace_bytes": 29945,
+      "ordinary_resource_rows": [
+        {
+          "frame_order": 14,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "token": "b5df2907",
+          "key": "4000000007bad13f",
+          "bytes": 9558,
+          "sha256": "7f022d4822325059bd2ddc2e9b68fbf4e169a8fd6d54405bb721dbd042702425"
+        }
+      ],
+      "ordinary_changed_tables": [
+        "activity_sessions",
+        "login_session_keys",
+        "login_sessions",
+        "resource_sequences"
+      ],
+      "held_whole_tables": [
+        "characters",
+        "items",
+        "item_talent_state",
+        "character_equipment",
+        "item_visual_state",
+        "account_currencies"
+      ],
+      "original_images": [
+        {
+          "path": "B/client/010-roster.png",
+          "bytes": 710516,
+          "sha256": "e90a0a4a208988d7a973dce18348577ea354d5325c5949538e608feadd1d2072"
+        },
+        {
+          "path": "B/client/011-roster-settled.png",
+          "bytes": 713686,
+          "sha256": "3e8face7cb8532bb16e294ee610e7486629b99d825025e24be361ef22f776ec1"
+        }
+      ],
+      "closed_backup_sha256": "17b2d136b9f7ea7f2b4f7125d3efded4ccfcf004012ca1d56731466482785162"
+    },
+    {
+      "label": "A2",
+      "value": 1,
+      "frame_order": 11,
+      "response_payload_sha256": "24a7e6aaf03de59a451706f3232fbb6c7bc61b2fccb1322744f59c3a7c7d411b",
+      "response_payload_bytes": 1095,
+      "resource_children": [
+        {
+          "parent_type": 3,
+          "parent_key": "4000000007bad13f",
+          "sequence": 0,
+          "flags": 1,
+          "token": "a2ac2c74",
+          "key": "4000000007bad13f",
+          "bytes": 81,
+          "native_bits": 648,
+          "sha256": "6343da7043543e2ef10dae2918af0c9598a1a51001183eb73ced009c8c06f4dd"
+        },
+        {
+          "parent_type": 3,
+          "parent_key": "4000000007bad13f",
+          "sequence": 0,
+          "flags": 1,
+          "token": "7d473c17",
+          "key": "200000000ef35ec8",
+          "bytes": 950,
+          "native_bits": 7595,
+          "sha256": "90c0f56aa9317ec2d7c1df2749c25fd1d7e1d58fd963ce917b04667af8b56fab"
+        }
+      ],
+      "trace_sha256": "cb05655d8d037eb4aede8c86e7120d09b327809e41ad630e0f7b2f3368d3c259",
+      "trace_bytes": 29186,
+      "ordinary_resource_rows": [
+        {
+          "frame_order": 14,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "token": "b5df2907",
+          "key": "4000000007bad13f",
+          "bytes": 9558,
+          "sha256": "7f022d4822325059bd2ddc2e9b68fbf4e169a8fd6d54405bb721dbd042702425"
+        }
+      ],
+      "ordinary_changed_tables": [
+        "activity_sessions",
+        "login_session_keys",
+        "login_sessions",
+        "resource_sequences"
+      ],
+      "held_whole_tables": [
+        "characters",
+        "items",
+        "item_talent_state",
+        "character_equipment",
+        "item_visual_state",
+        "account_currencies"
+      ],
+      "original_images": [
+        {
+          "path": "A2/client/008-roster.png",
+          "bytes": 710878,
+          "sha256": "77c0e7f0479b908d790b294cb7adb9cfa98a77abba43c671cf20313b76f7d0a1"
+        },
+        {
+          "path": "A2/client/009-roster-settled.png",
+          "bytes": 710257,
+          "sha256": "9a7d3efa69e1d440285ff1d99abc37a97c6eaf57efa76e3dfe5ad2fc33f4026f"
+        }
+      ],
+      "closed_backup_sha256": "a71eef4aa651239d142e3914cb7dea3a29ecf1ed9cccbbffdc2f0aa5413934fd"
+    }
+  ],
+  "provenance": {
+    "clean_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "private_binary_sha256": "411e57b48c4bba129644c89785c72dff5c836eede35edc0e8831f17dab739de7",
+    "private_overlay_sha256": "79c6e255459cb78434e562ae981378426eb6bcb076cfac3b5f466dc4ef6934fd",
+    "rpcs3_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "pristine_schema_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "source_receipt": "../infrastructure/equipment-roster-light-baseline-source-001.json",
+    "focused_checks": "Six focused tests passed, actual complete typed envelopes independently decoded against pristine native schemas, single bounded 2-CPU private build. Build slot released.",
+    "build_receipt": "re-roster-light-001/private-build-receipt001.json",
+    "private_only": true,
+    "main_behavior_changes": false,
+    "runtime_settings": "Same owned warm profile, Vulkan NVIDIA3060Ti, LLVM PPU/SPU, quoted Null headless audio. Actual backend/executable/PID checks retained per phase."
+  },
+  "limits": [
+    "The avatar has rendering artifacts; numeric Light labels and held level20 are clearly readable. No appearance effect is claimed.",
+    "Fresh authentication/activity-session/resource-sequence records differ normally. Held character/item/talent/equipment/visual/currency tables equal source. No whole DB or complete stream equality claim.",
+    "One premature B collector call refused before roster admission and produced no output; later ordinary response was qualified. No failed semantic comparison or extra sweep.",
+    "The independent oracle uses offline schema bit positions to predict bytes. Runtime treatment uses the ordinary typed card builder and acknowledged whole response writer; no runtime raw-byte patch."
+  ],
+  "restoration": {
+    "both_owned_containers_stopped": true,
+    "all_five_global_hashes_restored": {
+      "server/server.sqlite": "7080bb5617cf4c69f7b0d225585fc02cfa285912e4e21a089061a1e5aba7febe",
+      "client/rpcs3/config.yml": "d78e67d488a75198211511011599833fafbc5a125ecb423e77ad509767d99834",
+      "start-server.sh": "eeaf8c70f85eea445fd5378019ea1768951aef676ec06bb41e3a073fa49e1872",
+      "start-game.sh": "7e1a83657d5c63bd6cb016abd467f821687d915cbc75e55e75b6fc07eed73b1e",
+      "server/visual-probe/equipment-lock-request.json": "1b14da11220fd29c0cef3c777259d71ef2b08ce39661bd07f614d2070d4ff57c"
+    },
+    "source_db_held": "bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39"
+  },
+  "archive": {
+    "host": "a3950x",
+    "root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-021/roster-light-stat0-001",
+    "manifest": "manifest.json",
+    "manifest_sha256": "1194a4fe09fbad9ae655dba3b09cb6c5591de7af16e0d3deb1977c18c67145e4",
+    "verified_files": 177,
+    "verified_bytes": 57736090,
+    "read_only_originals": true,
+    "verification": "../roster-light-stat0-001-verification.json",
+    "remote_source_root": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-roster-light-stat0-001",
+    "native_comparison": "native-comparison.json",
+    "full_native_extraction": "source/collect_roster_light_native.py uses source/decode_roster_light_outputs.py and pristine ELF native schema reader; complete originals are each native-final/original-response.payload.bin."
+  },
+  "root_review_status": "verified-causal",
+  "recorded_utc": "2026-10-28T12:41:46.534190+00:00",
+  "root_review": 190,
+  "root_review_evidence": "roster-light-stat0-root-independent-review001.json"
+}

@@ -46,6 +46,12 @@ func (a *activityInstance) armMissionCheckpoint(ctx context.Context, s *Session,
 	if a.group != nil && a.group.checkpointAttempt != nil {
 		return a.armPartyCheckpoints(ctx, a.group.checkpointAttempt)
 	}
+	// An ordinary personal death can leave this encounter uninterrupted. It
+	// does not authorize a solo checkpoint; the party attempt above owns its
+	// separate participant barrier and must still be allowed to continue.
+	if state["interrupted"] != true {
+		return nil
+	}
 	forced := state["checkpointRequired"] == true
 	if !a.checkpointSolo(s) || !forced && !a.effectiveRespawnRestriction(s) {
 		return nil

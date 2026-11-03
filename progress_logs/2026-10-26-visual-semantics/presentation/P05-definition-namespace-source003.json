@@ -1,0 +1,96 @@
+{
+  "review_id": "P05-definition-namespace-source003",
+  "status": "source_only_no_runtime",
+  "canonical_case_id": "presentation::ActivityScoreboard.DefinitionHash",
+  "source_id": "sym_784be42def95581a30263980",
+  "dynamic_result": "not_run",
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "finding": "The serialized F15 DefinitionHash at authority+445c is a key compared with the selected scoreboard definition's config rows. It is not the asset handle stored at native state+4470.",
+  "exact_consumer": [
+    "003a3e94 reads authority+445c.003a3ea0..003a3ee0 searches definition+18 count / +1c relative array,32-byte rows, key at definition+relative+2c.",
+    "003a2f24 independently reads component+456c (authority+445c after+110 base) and performs the same keyed config search.",
+    "The separate initializer00c0ef48..00c0ef54 obtains the asset handle through00c0f4a4, singleton0015616c, virtual+8c, then stores native state+4470. No field-to-asset namespace equality is inferred."
+  ],
+  "metadata_scope": {
+    "host": "a3950x",
+    "root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/P05-summary-recipient-source003",
+    "view": "/tmp/d1-visual-semantics-20261026/presentation-ui-deps004",
+    "class": "8080099c",
+    "bounded_asset_count": 9,
+    "validation": "Only the exact current definition's same-class metadata and nine payloads were read; every selected compressed block SHA1 was verified before extraction.",
+    "limit": "This manifest-advertised selected package set is candidate content. No new proof of native loaded revision is claimed."
+  },
+  "current_recipient": {
+    "asset": "80aa3d87",
+    "descriptor_count": 23,
+    "config_count": 1,
+    "top_column_indices": [
+      0,
+      18,
+      22
+    ],
+    "statistics11_group": 255,
+    "statistics20_group": 255,
+    "retained_native_binding": "P05-primary002-result.json native_descriptors; the exact23-row asset was read in the accepted Primary6/3/6 scene.",
+    "reviewed_package_config_keys": [
+      "811c9dc5"
+    ],
+    "native_package_join": "All12 frozen native header words and23 descriptor rows match the extracted80aa3d87 candidate exactly. Config row bodies were not saved in that snapshot; full resource/revision identity is not claimed."
+  },
+  "alternate_asset_boundary": "Same-class80aa3d88 also has just key811c9dc5 and authored top indices0/1/18/21. This does not supply a second legal DefinitionHash key in current80aa3d87, nor establish stat21's meaning. Other same-class PvP-shaped definitions have different vectors/labels and are not treated as compatible statistic11/20 recipients.",
+  "decision": "Do not publish80aa3d88 as DefinitionHash or repeat11/20 in the current group255 recipient. Root requested a scoped current comment clarifying the configuration-key role; retain the current member/canonical name and keep a possible rename separate. No behavior or visual status changes.",
+  "source_evidence_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/",
+  "source_evidence": [
+    "P05-summary-recipient-refs003.txt",
+    "P05-summary-singleton-stores003.txt",
+    "P05-summary-singleton-setter-callers003.txt",
+    "P05-summary-interface-window003.txt",
+    "P05-summary-definition-input003.txt",
+    "P05-summary-definition445c-accesses003.txt"
+  ],
+  "package_rows_sha256": "aaa08b3f16952e62263fa58f98648002e8c4ed9edc626895623e4bc592d0e5bb",
+  "no_server_build_or_native_write": true,
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "package_artifact_manifest": {
+    "sha256": "7eac7dcc59bf93e04a4f3f81915d74c41384b30305f28088c5187841e04ee2e1",
+    "path": "artifact-manifest003.json",
+    "files": 14,
+    "bytes": 165566
+  },
+  "source_artifacts": [
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P05-summary-recipient-refs003.txt",
+      "bytes": 4818,
+      "sha256": "982ec9de34fbd6ae9d98005c22a175427c3aced43d57e064e0f1f2e23b59eac4"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P05-summary-singleton-stores003.txt",
+      "bytes": 3453,
+      "sha256": "d57658aa1ce8c564553ace968c57dbdda7a04d165f810b0d13df3b2a3ff86fe6"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P05-summary-singleton-setter-callers003.txt",
+      "bytes": 952,
+      "sha256": "3f42490a7792b2dc90e6e2c0bc06aa08d55288b5b99d17b335d1bef303275679"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P05-summary-interface-window003.txt",
+      "bytes": 13924,
+      "sha256": "1efedeec640675a5f9a38adcdc78e555bd7a58127616f101c0172e4764359d1e"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P05-summary-definition-input003.txt",
+      "bytes": 2714,
+      "sha256": "330a6fb974d799d7f3a4dab74c8b67f3f8cc14cd03ca62a05cb2e753f50c7aad"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P05-summary-definition445c-accesses003.txt",
+      "bytes": 7659,
+      "sha256": "b49d22f3602430c794a0be3713542892d64916fd77736f0548bc7be48b221725"
+    }
+  ],
+  "native_package_join_receipt": {
+    "path": "native-package-known-fields-join003.json",
+    "sha256": "ecdd2f94c994adb328c82c7724f228e49c2f85443595f59b009d0822cd621db6"
+  }
+}

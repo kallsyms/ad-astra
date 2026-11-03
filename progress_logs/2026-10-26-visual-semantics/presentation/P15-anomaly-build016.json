@@ -1,0 +1,69 @@
+{
+  "id": "P15-cold-entry-selected-descriptor-build016",
+  "base_build": "P15-anomaly-build015.json",
+  "changed_files": [
+    {
+      "path": "v2/internal/bap/visual_semantics_anomaly_fixture.go",
+      "base_sha256": "0b6a8c82974c50c11bb4c5e3ed5af9073cc48512c09f512e431b8d26829c5894",
+      "sha256": "8c123b42e91b74e1502b73784920e067db9093176f65ee50532d7d711cd68255"
+    },
+    {
+      "path": "v2/internal/bap/visual_semantics_anomaly_fixture_test.go",
+      "base_sha256": "0c9202b6e1afd2a276cb25ad4a631f9debcb202bab354c363470982cf3b79e48",
+      "sha256": "a1e649fe0267e39dc96ba6413e65fff894aee1afedc155549e675b411d01869f"
+    },
+    {
+      "path": "v2/internal/bap/activity_resource_state.go",
+      "base_sha256": "371662e839d52df98f67e2ab3419a1b184ed93e174fd8c1f36974ef2446dea62",
+      "sha256": "0ffce70d57cf9a027c760475c4dda079e6b96e85949b1cccace0658ea1abfcc2"
+    }
+  ],
+  "all_other_source_files_identical": true,
+  "delta_sha256": "1d93c6293a820c69b8a299103ee74a03d75682c035496e46dc51399504020351",
+  "lease_validator_unchanged_sha256": "66624919c252a963262ac2f2c8a5cdf3119dd7f39bf41e83d0c567bb5d115159",
+  "offline_check": {
+    "started_unix": 1793490335.8117387,
+    "finished_unix": 1793490384.8618882,
+    "returncode": 0,
+    "stdout": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t2.500s\n",
+    "stderr": "",
+    "changed_files": [
+      "v2/internal/bap/visual_semantics_anomaly_fixture.go",
+      "v2/internal/bap/visual_semantics_anomaly_fixture_test.go",
+      "v2/internal/bap/activity_resource_state.go"
+    ],
+    "service_lease_validator_unchanged": true,
+    "actual_C06_sha256": "41fdeaa33bc108626f94573862fbb2bc601eb9672a24add381eda2f0211b6fa9"
+  },
+  "build": {
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "",
+    "binary": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/build-anomaly-results012/d1-v2-server-anomaly012",
+      "bytes": 162750310,
+      "sha256": "75e3e80f9e7e0e36f886d32882308138731d20fc792e7214de06d9f217df84f2"
+    }
+  },
+  "actual_private_C06": {
+    "frame": 136,
+    "connection": 1,
+    "bytes": 4111,
+    "sha256": "41fdeaa33bc108626f94573862fbb2bc601eb9672a24add381eda2f0211b6fa9",
+    "private_input_path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/private-inputs/C06-frame136-private.bin",
+    "Descriptor.ResolvedIndex": 163,
+    "CheckpointOrdinal": -1
+  },
+  "fixture_distinction": {
+    "selected_ActivitySelection_index": 163,
+    "authored_cold_S01_world_index": 128,
+    "mode": 95,
+    "variant": 0
+  },
+  "limits": [
+    "No production source changes.",
+    "No wire descriptor rewriting or lease guard relaxation.",
+    "No normal Clash matchmaking/Restoration gameplay/completion acceptance.",
+    "Actual native config, primary F15, character metadata and Team16/17 are still mandatory before Results."
+  ]
+}

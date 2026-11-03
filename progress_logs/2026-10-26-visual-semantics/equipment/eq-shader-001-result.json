@@ -1,0 +1,352 @@
+{
+  "experiment_id": "eq-shader-001",
+  "result": "qualified_causal_joint_shader_selection",
+  "semantic_cases": [
+    {
+      "id": "equipment.native.shader.equipped_key",
+      "source_ids": [
+        "sym_67d90697646fa775d59b6407",
+        "sym_41ea5fcad9374958d6da491a",
+        "sym_2babb6e7cd76cc453aba458e",
+        "eqenum_210facc7c928577a1bfa",
+        "eqenum_56451ab49acb160eb7c8"
+      ],
+      "result": "qualified_causal_joint_definition_selection",
+      "claim": "Ordinary native equip selects Chatterwhite then Default Shader in equipped slot13; the same armor becomes white then returns to its original brown/green appearance. Selected key and world equipment tables independently bind each exact shader key.",
+      "limit": "Joint native shader selection and its defined armor palette in this Titan preview. Does not independently qualify each resolved dye member, all shader assets, per-instance dye overrides, or API metadata as native text producers.",
+      "experiment_id": "eq-shader-001",
+      "evidence": "eq-shader-001-result.json"
+    },
+    {
+      "id": "equipment.definition.shader.palette_association",
+      "source_ids": [
+        "sym_9fe4dbf1bcbcf25fd9aeca12",
+        "sym_c0b3ec0af8ca56ef368e14dd"
+      ],
+      "result": "qualified_observational_association",
+      "claim": "The exact Chatterwhite definition supplies three mapped armor palette indices3805/3806/3807; native world armor slots1..5 use those indices while the preview is white. Default Shader restores each definition palette.",
+      "limit": "Definition-derived association. Native item identity and resolved palette data change together; this does not isolate CustomDyes or a particular Color channel as the visual cause.",
+      "experiment_id": "eq-shader-001",
+      "evidence": "eq-shader-001-result.json"
+    }
+  ],
+  "source_ids": [
+    "eqenum_210facc7c928577a1bfa",
+    "eqenum_56451ab49acb160eb7c8",
+    "sym_2babb6e7cd76cc453aba458e",
+    "sym_41ea5fcad9374958d6da491a",
+    "sym_67d90697646fa775d59b6407",
+    "sym_9fe4dbf1bcbcf25fd9aeca12",
+    "sym_c0b3ec0af8ca56ef368e14dd"
+  ],
+  "context": {
+    "character": "titan-light8",
+    "class": "titan",
+    "level": 20,
+    "light": 1,
+    "power": 1,
+    "main_session": "main-3f54a6b0-092e-4c66-a228-d505b77bd37f",
+    "shader_slot": 13,
+    "sequence": [
+      "60000019d42416ae",
+      "60000019d457b331",
+      "60000019d42416ae"
+    ],
+    "measured_armor_held": "Same equipped armor and talents; no item_visual_state instance overrides; settled prepared level20 quest/history held"
+  },
+  "definition_identity": {
+    "source": "v2/internal/investment/api_items.json",
+    "sha256": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96",
+    "kind_table_sha256": "e1de9b27f654a87ba2b7b74384d375f1b73f2dcd5aefef61d0cc877c777ea415",
+    "manifest_sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+    "definitions": [
+      {
+        "itemHash": 1759332261,
+        "itemName": "Chatterwhite",
+        "icon": "/common/destiny_content/icons/d9b385b5c7ad27ab9dc26731165de446.jpg",
+        "itemTypeName": "Armor Shader",
+        "bucketTypeHash": 2973005342,
+        "classType": 3,
+        "equippable": true,
+        "nonTransferrable": false,
+        "maxStackSize": 1,
+        "tierType": 5,
+        "itemType": 0,
+        "itemSubType": 0,
+        "talentGridHash": 1245368945,
+        "objectiveHashes": [],
+        "questlineItemHash": 0,
+        "visualDefinition": {
+          "weaponSandboxPatternIndex": -1,
+          "gearArtArrangementIndex": -1,
+          "arrangements": [],
+          "defaultDyes": [],
+          "lockedDyes": [],
+          "customDyes": [
+            {
+              "channelHash": 662199250,
+              "dyeHash": 4233363990
+            },
+            {
+              "channelHash": 218592586,
+              "dyeHash": 1020178902
+            },
+            {
+              "channelHash": 1367384683,
+              "dyeHash": 108574167
+            }
+          ]
+        },
+        "rawBAPKind": 34586
+      },
+      {
+        "itemHash": 4248210736,
+        "itemName": "Default Shader",
+        "icon": "/common/destiny_content/icons/2ab920f8c8a071217227a821dfe9d0ea.jpg",
+        "itemTypeName": "Restore Defaults",
+        "bucketTypeHash": 2973005342,
+        "classType": 3,
+        "equippable": true,
+        "nonTransferrable": true,
+        "maxStackSize": 1,
+        "tierType": 2,
+        "itemType": 0,
+        "itemSubType": 0,
+        "talentGridHash": 521135891,
+        "objectiveHashes": [],
+        "questlineItemHash": 0,
+        "visualDefinition": {
+          "weaponSandboxPatternIndex": -1,
+          "gearArtArrangementIndex": -1,
+          "arrangements": [],
+          "defaultDyes": [],
+          "lockedDyes": [],
+          "customDyes": []
+        },
+        "rawBAPKind": 36208
+      }
+    ]
+  },
+  "native_actions": [
+    {
+      "request_frame": 1898,
+      "context": 929,
+      "payload": "019360000019d457b33100",
+      "world_publication": 1899,
+      "selected_publication": 1900,
+      "success_frame": 1901,
+      "key": "60000019d457b331"
+    },
+    {
+      "request_frame": 1956,
+      "context": 957,
+      "payload": "019360000019d42416ae00",
+      "world_publication": 1957,
+      "selected_publication": 1958,
+      "success_frame": 1959,
+      "key": "60000019d42416ae"
+    }
+  ],
+  "native_selected_path": "80801714 field5[13].0",
+  "native_world_path": "808017fd field3.6[13].0; armor palette field3.6[1..5].0.5",
+  "source_evidence": [
+    "v2/internal/bap/equipment_dyes.go:13",
+    "v2/internal/bap/equipment_dyes.go:30",
+    "v2/internal/bap/roster_equipment.go:13",
+    "v2/internal/bap/equipment_record.go:13"
+  ],
+  "assistance": [
+    "Disclosed unearned level20 fixture: character.level2\u219220 and initial progression slot5 XP3210\u2192148000, with item/talent levels held.",
+    "Normal native reselection automatically advanced Early Days quest and native_values[36]100\u2192200 before measurement; the settled state remains held for shader A/B/A.",
+    "Disclosed shader grant and discovery source609 legacy7/projected3 were prepared before measurement.",
+    "Effective audio remained Cubeb; custom RPCN34/Vulkan/LLVM runtime unchanged."
+  ],
+  "input_controls": [
+    "197/198 hovered equipped Default Shader; Cross produced no0193 and no DB change.",
+    "After successful equip, cached drawer retained old icons/tooltips; bounded212 generated no request and no DB change. Closing/reopening the Character menu yielded carried Default Shader with X Equip at217, then218 performed the actual reversal."
+  ],
+  "restoration": {
+    "equipment_and_container_fields_restored": true,
+    "only_remaining_inventory_snapshot_differences": "Three ordinary updated_at timestamps",
+    "native_equipment_table_restored_exactly": true,
+    "whole_world_body_restored": false,
+    "whole_world_limit": "The baseline is a full world projection; equip publishes a delta omitting identity fields and refreshing ordinary weapon field3.9. Only equipment field3.6 is claimed restored.",
+    "prepared_level_quest_and_discovery_retained": "Final full fixture cleanup will restore the consistent pretrial disposable DB snapshot, preserving closed current DB/traces; no retired quest-key resurrection."
+  },
+  "limits": [
+    "Level2 Chatterwhite tooltip required level20 although saved RequiredLevel0; this intrinsic native definition/category policy is distinct from saved equip-required scalar.",
+    "Current Go API eligibility reads saved RequiredLevel; the mismatch is recorded as a potential API/native policy gap. No invalid API equip was attempted and no behavior fix was made.",
+    "No independent per-instance Color/Channel causal claim follows from this shader selection."
+  ],
+  "frozen_trace": {
+    "path": "/run/evidence/cases/eq-shader-001/frozen-bap.jsonl",
+    "bytes": 1546375,
+    "sha256": "ffc96c450f356fa1b473b15c87f25aca38cca14b16b46a41b94a92126e56c411"
+  },
+  "schema_sha256": "ae40cb9034cbc7bcf0681d298704136a0e824e86af3de5064cb553dfae0f4fd0",
+  "database_A_to_B": [
+    {
+      "path": "/character_equipment/10/item_id",
+      "before": "60000019d42416ae",
+      "after": "60000019d457b331"
+    },
+    {
+      "path": "/character_equipment/10/updated_at",
+      "before": "2026-10-26T23:51:46.610866144Z",
+      "after": "2026-10-27T04:23:37.798505422Z"
+    },
+    {
+      "path": "/items/14/container",
+      "before": "equipped",
+      "after": "backpack"
+    },
+    {
+      "path": "/items/14/updated_at",
+      "before": "2026-10-26T23:51:46.610866144Z",
+      "after": "2026-10-27T04:23:37.798505422Z"
+    },
+    {
+      "path": "/items/20/container",
+      "before": "backpack",
+      "after": "equipped"
+    },
+    {
+      "path": "/items/20/updated_at",
+      "before": "2026-10-27T03:16:41.268801353Z",
+      "after": "2026-10-27T04:23:37.798505422Z"
+    }
+  ],
+  "database_A_to_A2": [
+    {
+      "path": "/character_equipment/10/updated_at",
+      "before": "2026-10-26T23:51:46.610866144Z",
+      "after": "2026-10-27T04:25:42.782433229Z"
+    },
+    {
+      "path": "/items/14/updated_at",
+      "before": "2026-10-26T23:51:46.610866144Z",
+      "after": "2026-10-27T04:25:42.782433229Z"
+    },
+    {
+      "path": "/items/20/updated_at",
+      "before": "2026-10-27T03:16:41.268801353Z",
+      "after": "2026-10-27T04:25:42.782433229Z"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "client/201-shader-Character-open/002-wait.png",
+      "sha256": "3b486e469ac6807cdfd404d31543966e1087a507dfcfaa67245530bd61dc56a9"
+    },
+    {
+      "path": "client/209-Chatterwhite-qualified-hover/002-wait.png",
+      "sha256": "4e4257dad92e23377873817fa96b4ec6fce2d0006e7812a26c38e503dff2a323"
+    },
+    {
+      "path": "client/210-Chatterwhite-native-equip/002-wait.png",
+      "sha256": "d15156a962e64ca09494fd0d423d83531e7673c4d2aaf1d9997f1369a8166d59"
+    },
+    {
+      "path": "client/215-shader-B-refresh-open/002-wait.png",
+      "sha256": "11200f4a1fd7d576d672d3313eedfd9eb7e325571bfd3973e8928397911cbeac"
+    },
+    {
+      "path": "client/217-DefaultShader-reversal-hover/006-wait.png",
+      "sha256": "71d7edccfff3b2e3452a13e7965fd384873b1f53c4fa62e138f6bdd064167158"
+    },
+    {
+      "path": "client/218-DefaultShader-native-reversal/002-wait.png",
+      "sha256": "cb1f4b72c8351c4dc3fde71c7ddce187b2c9f39cff9ddd5003864fd01d719c0f"
+    }
+  ],
+  "native_equipment_A_to_B": [
+    {
+      "path": "/1/0/5/0/0/1",
+      "before": 33317,
+      "after": 36573
+    },
+    {
+      "path": "/1/0/5/1/0/1",
+      "before": 33318,
+      "after": 36574
+    },
+    {
+      "path": "/1/0/5/2/0/1",
+      "before": 33319,
+      "after": 36575
+    },
+    {
+      "path": "/2/0/5/0/0/1",
+      "before": 33308,
+      "after": 36573
+    },
+    {
+      "path": "/2/0/5/1/0/1",
+      "before": 33309,
+      "after": 36574
+    },
+    {
+      "path": "/2/0/5/2/0/1",
+      "before": 33310,
+      "after": 36575
+    },
+    {
+      "path": "/3/0/5/0/0/1",
+      "before": 33335,
+      "after": 36573
+    },
+    {
+      "path": "/3/0/5/1/0/1",
+      "before": 33336,
+      "after": 36574
+    },
+    {
+      "path": "/3/0/5/2/0/1",
+      "before": 33337,
+      "after": 36575
+    },
+    {
+      "path": "/4/0/5/0/0/1",
+      "before": 33320,
+      "after": 36573
+    },
+    {
+      "path": "/4/0/5/1/0/1",
+      "before": 33321,
+      "after": 36574
+    },
+    {
+      "path": "/4/0/5/2/0/1",
+      "before": 33322,
+      "after": 36575
+    },
+    {
+      "path": "/5/0/5/0/0/1",
+      "before": 33314,
+      "after": 36573
+    },
+    {
+      "path": "/5/0/5/1/0/1",
+      "before": 33315,
+      "after": 36574
+    },
+    {
+      "path": "/5/0/5/2/0/1",
+      "before": 33316,
+      "after": 36575
+    },
+    {
+      "path": "/13/0/0",
+      "before": 6917529138574399150,
+      "after": 6917529138577781553
+    },
+    {
+      "path": "/13/0/1",
+      "before": 36208,
+      "after": 34586
+    }
+  ],
+  "native_equipment_A_equals_A2": true,
+  "native_world_A_equals_A2": false,
+  "nas_snapshot": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/shader-block-001/"
+}

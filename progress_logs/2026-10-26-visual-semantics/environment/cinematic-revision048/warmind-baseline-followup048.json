@@ -1,0 +1,47 @@
+{
+  "status": "identical pre-F6 baseline failure reproduced; inventory owner notified",
+  "test": "TestWarmindSparrowDeltaBuildersIncludeEquipmentAndOwnedHistory",
+  "expected": "roots6/7/11 all absent in each selected-character summary child",
+  "actual": {
+    "root6": false,
+    "root7": false,
+    "root11": true,
+    "root11_values": {
+      "610": 3,
+      "613": 3,
+      "615": 3
+    }
+  },
+  "diagnostic": "Private Go test overlay expands only the failure message, preserving assertion and production behavior.",
+  "files": [
+    {
+      "path": "v2/internal/bap/api_inventory.go",
+      "sha256": "6561047513624c20a675a90784f16268dc90b43fef89bc88aefe37f6d0e7a204"
+    },
+    {
+      "path": "v2/internal/bap/packets.go",
+      "sha256": "44b5082f7fc04094c9013f7d5e496ab7cca2d8c6932024e39d3ac14da946026b"
+    },
+    {
+      "path": "v2/internal/bap/warmind_sparrow_test.go",
+      "sha256": "a1a7eda6328133615f43236c0d976e0f1572c98dad7ed4152e693b45a80d310e"
+    },
+    {
+      "path": "internal/bapwire/activity_state.go",
+      "sha256": "3a182e7e03bbf700f9f687473c713e0d414a146f6252635222832f8847f28c69"
+    },
+    {
+      "path": "internal/bapwire/appearance.go",
+      "sha256": "71d376c85d87aa7c15bea6c4c72ece743cbb83cc0ebc2672b7b86e8d43b3f72c"
+    }
+  ],
+  "all_relevant_hashes_equal_pre_migration_infra_source": true,
+  "inventory_owner": "visual_equipment_resume",
+  "inventory_edited_by_ENV": false,
+  "baseline_source": "/tmp/d1-general-vault-take001/combined-private-source004",
+  "baseline_overlay": "/tmp/d1-initially-unlocked001/overlay.json (private witness excluded; diagnostic-only test message override)",
+  "baseline_actual_equals_current": true,
+  "raw_child_body_equal": true,
+  "baseline_log": "epyc2:/tmp/cinematic048-warmind-baseline.log",
+  "current_log": "epyc2:/tmp/cinematic048-warmind-current.log"
+}

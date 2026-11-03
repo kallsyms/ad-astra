@@ -1,0 +1,246 @@
+{
+  "case_id": "identity.observation.lifecycle_binding.001",
+  "status": "Existing native source/packet/visible joins; pending coordinator review",
+  "canonical_rows": [
+    {
+      "case_id": "identity.key.account",
+      "canonical_ast_id": "sym_e04d7a12d37558705ff7cc85",
+      "symbol": "Account.ParentKeyHex",
+      "location": {
+        "file": "v2/internal/db/store.go",
+        "line": 30,
+        "column": 2,
+        "end_line": 30
+      },
+      "scope": "existing native operation/key correspondence in the recorded owned context"
+    },
+    {
+      "case_id": "identity.key.character",
+      "canonical_ast_id": "sym_786c437b538a9f081ccb2282",
+      "symbol": "Character.RuntimeKeyHex",
+      "location": {
+        "file": "v2/internal/db/store.go",
+        "line": 40,
+        "column": 2,
+        "end_line": 40
+      },
+      "scope": "existing native operation/key correspondence in the recorded owned context"
+    },
+    {
+      "case_id": "identity.selection",
+      "canonical_ast_id": "sym_253252dd2c12a7f642c15fbb",
+      "symbol": "Account.SelectedCharacterID",
+      "location": {
+        "file": "v2/internal/db/store.go",
+        "line": 31,
+        "column": 2,
+        "end_line": 31
+      },
+      "scope": "existing native operation/key correspondence in the recorded owned context"
+    },
+    {
+      "case_id": "identity.roster.membership",
+      "canonical_ast_id": "sym_fdb8b9265cca10125f7a329d",
+      "symbol": "AccountInvestmentState.CharacterKeys",
+      "location": {
+        "file": "v2/internal/bap/resource_state.go",
+        "line": 38,
+        "column": 2,
+        "end_line": 38
+      },
+      "scope": "existing native operation/key correspondence in the recorded owned context"
+    },
+    {
+      "case_id": "identity.roster.capacity",
+      "canonical_ast_id": "sym_ee405677a244a0ad542abcc4",
+      "symbol": "AccountInvestmentState.CharacterCapacity",
+      "location": {
+        "file": "v2/internal/bap/resource_state.go",
+        "line": 39,
+        "column": 2,
+        "end_line": 39
+      },
+      "scope": "capacity consumer not independently qualified"
+    },
+    {
+      "case_id": "identity.operation.SelectCharacter",
+      "canonical_ast_id": "sym_a8b2a2e3d13fa9a82ed2e7c7",
+      "symbol": "GeneratedTokenSelectCharacter",
+      "location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 19,
+        "column": 2,
+        "end_line": 19
+      },
+      "scope": "existing native operation/key correspondence in the recorded owned context"
+    },
+    {
+      "case_id": "identity.operation.ChangeCharacter",
+      "canonical_ast_id": "sym_04d8557f36e37cd09785e2f8",
+      "symbol": "GeneratedTokenChangeCharacter",
+      "location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 20,
+        "column": 2,
+        "end_line": 20
+      },
+      "scope": "existing native operation/key correspondence in the recorded owned context"
+    },
+    {
+      "case_id": "identity.operation.CreateCharacter",
+      "canonical_ast_id": "sym_0b63c689bf8dd57ee606aef9",
+      "symbol": "GeneratedTokenCreateCharacter",
+      "location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 18,
+        "column": 2,
+        "end_line": 18
+      },
+      "scope": "existing native operation/key correspondence in the recorded owned context"
+    },
+    {
+      "case_id": "identity.operation.CharacterRoster",
+      "canonical_ast_id": "sym_9353813ac7f9d96f5b0b46b0",
+      "symbol": "GeneratedTokenCharacterRoster",
+      "location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 13,
+        "column": 2,
+        "end_line": 13
+      },
+      "scope": "existing native operation/key correspondence in the recorded owned context"
+    }
+  ],
+  "source_proof": "source-proof.json",
+  "original_source_trace": "server/identity-display-001/decrypted_bap.jsonl",
+  "source_server_sha256": "73fb7da39e2bbf01c1bf9cecda7afb9daf858d4437439b7ee2232793b59541a2",
+  "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+  "account_key": "4000000007bad13f",
+  "character_keys": {
+    "Titan": "200000000ef35ec8",
+    "Hunter": "200000000ef38648",
+    "Warlock": "200000000ef38748"
+  },
+  "selection": {
+    "persisted_before": "character-200000000ef38748",
+    "actual_select_frame": 33,
+    "actual_select_payload": "01f8200000000ef35ec800",
+    "persisted_after": "titan-light8",
+    "P4_selected_frame": 34,
+    "P2_link_frame": 51,
+    "P0_link_frame": 52
+  },
+  "roster": {
+    "request": 10,
+    "response": 11,
+    "P4_membership_frame": 14,
+    "all_three_keyed_cards_and_native_labels": true
+  },
+  "ChangeCharacter": {
+    "existing_no_grant_request": 2535,
+    "P0_P2_P4_cache_invalidation_frames": [
+      2536,
+      2537,
+      2538
+    ],
+    "native_returned_roster_frame": 2542,
+    "exact_state_preservation": "Prior accepted source receipt reused; characters/items/equipment/talents unchanged."
+  },
+  "CreateCharacter": {
+    "existing_case": "identity.observation.exo_head_feature_creator",
+    "immutable_snapshot": "../native-creator-exo-spikes-001",
+    "actual_request": 141,
+    "allocated_owned_key": "200000000ef38848",
+    "scope": "Native creator endpoint association; no general creation/reward/lifetime policy."
+  },
+  "capacity": {
+    "published_P4_value": 3,
+    "status": "Source/encoding witness only; native capacity consumer independently unqualified"
+  },
+  "original_body_hashes": [
+    {
+      "frame": 11,
+      "parent": 3,
+      "token": "a2ac2c74",
+      "key": "4000000007bad13f",
+      "body_sha256": "45638615e5027e621a84acf8ea0b09fc60c0273563bcd168de759547e54f9c90"
+    },
+    {
+      "frame": 11,
+      "parent": 3,
+      "token": "7d473c17",
+      "key": "200000000ef38648",
+      "body_sha256": "8cb4eb8fa9272f4508c5ffbff61aeea4573a5e18ce42831c585f3aff704710f9"
+    },
+    {
+      "frame": 11,
+      "parent": 3,
+      "token": "7d473c17",
+      "key": "200000000ef38748",
+      "body_sha256": "eb61a06dd1c845baa378b8298ecec09ef713ac57e4007cbc3e9147cbcecf94fc"
+    },
+    {
+      "frame": 11,
+      "parent": 3,
+      "token": "7d473c17",
+      "key": "200000000ef35ec8",
+      "body_sha256": "9c0cbf71ca7199d17b663a3de524c48a4a719777e881368b407073b76ef404d8"
+    },
+    {
+      "frame": 14,
+      "parent": 4,
+      "token": "b5df2907",
+      "key": "4000000007bad13f",
+      "body_sha256": "d4b74693a9352c4083dfc5c47d7ab62ec8c797404d0bded57623d6328683d299"
+    },
+    {
+      "frame": 34,
+      "parent": 4,
+      "token": "b5df2907",
+      "key": "4000000007bad13f",
+      "body_sha256": "c055e46c4112261323261bf5f9511adf70ce85c00a5d199e7ac695b8730aba27"
+    },
+    {
+      "frame": 34,
+      "parent": 4,
+      "token": "eb4b8439",
+      "key": "200000000ef35ec8",
+      "body_sha256": "91b0b1db482f9702236d347b68f567c618d35439b8e0902b76f4f6e20226b694"
+    },
+    {
+      "frame": 51,
+      "parent": 2,
+      "token": "3e3ace74",
+      "key": "4000000007bad13f",
+      "body_sha256": "61ac4d2d924aaf1bd48562160cb5d5eba23e695737d338551aac9742cd41582b"
+    },
+    {
+      "frame": 51,
+      "parent": 2,
+      "token": "e274e8af",
+      "key": "200000000ef35ec8",
+      "body_sha256": "a77a12352f6148693e4b4641c307b34c2e1587bfab87716e7e8ab1c236633c63"
+    },
+    {
+      "frame": 52,
+      "parent": 0,
+      "token": "1d7bb8f6",
+      "key": "4000000007bad13f",
+      "body_sha256": "61ac4d2d924aaf1bd48562160cb5d5eba23e695737d338551aac9742cd41582b"
+    },
+    {
+      "frame": 52,
+      "parent": 0,
+      "token": "30d274d2",
+      "key": "200000000ef35ec8",
+      "body_sha256": "14bbc9b58fffb7031b0bcd4b8e7a110ca9aa378011862b1dab98d361f953db05"
+    }
+  ],
+  "limits": [
+    "This is contextual identity binding/operation correspondence, not arbitrary numeric key semantics.",
+    "Only named canonical AST declarations in rows are offered. All unrelated cache/import/peer/lookup aliases retain their own source/path status.",
+    "No independent-account collision, reconnect/lifetime, ownership rejection, deletion, rewards or universal creation-policy claim.",
+    "Bootstrap native selected0 differs from persisted SelectedCharacterID; that context is recorded, not silently treated as a storage mismatch.",
+    "P4 CharacterCapacity3 appears alongside three owned keys, and native UI has three cards. Membership count co-varies with occupied slots; this does not independently establish the capacity field consumer or justify values beyond source policy3/wire capacity10. No claim of a full-roster rejection trial."
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "status": "selected_grid_and_explicit_requirement_sets_decoded_source_only",
+  "grid": {
+    "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-material-variant-001/80a6323a_ref-80801963_type-10_subtype-00.bin",
+    "bytes": 6464,
+    "sha256": "f3e820d80b81fab2527cdce892b9c8df7d45ab76a714a274e1f83e0005cb85b2",
+    "index": 338,
+    "public_hash": 267493576,
+    "header_hex": "00001940e810d5050000000f0000001400000008000018dc00e80400808001840000000f808017280000000000000000",
+    "material_variant_count_offset": "0x1a",
+    "material_variant_count": 4,
+    "constructor_domain_note": "Source constructor chooses zero for count<=1, otherwise an index below count; this is not a runtime acceptance.",
+    "node_count": 15,
+    "node3_offset": 156,
+    "node3_hex": "db46b12e00000000000000000000000100000664000000000000000018a33efe00000000",
+    "step0_offset": 1824,
+    "step0_hex": "000000010000004c0000000000000000000000040000007c18a33eff04000000811c9dc5ffff00000000000000000000ffffffff000000000000000000000000",
+    "selector_count": 0,
+    "selector_offset": 1852,
+    "selector_raw_hex": "",
+    "selectors": []
+  },
+  "requirements": {
+    "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-material-variant-001/80a5e207_ref-808016c9_type-10_subtype-00.bin",
+    "sha256": "bbfd151123376386feb9ac2ac93f8530d3a269816255bcbded29c044d1d6b0a9",
+    "header_hex": "000037ec000002a8000000180000008700001570000000000000000080800184000002a88080195f0000000000000000",
+    "set_count": 680,
+    "rows_offset": 48,
+    "selected_sets": []
+  },
+  "registered_view": "/tmp/d1-visual-semantics-20261026/equipment-material-grid-packages-001",
+  "block_integrity": {
+    "tags": 1,
+    "blocks": 1,
+    "issues": []
+  },
+  "command": [
+    "/home/nickgregory/d1-destination-core-20260926/tool/target/debug/examples/tag_meta",
+    "/tmp/d1-visual-semantics-20261026/equipment-material-grid-packages-001",
+    "80a6323a",
+    "-v",
+    "d1_ttk",
+    "-p",
+    "ps3",
+    "--extract-dir",
+    "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-material-variant-001"
+  ],
+  "limits": [
+    "Only installed table/index338/hash267493576 and its explicit node3 step0 requirement selectors examined. No other grid extracted.",
+    "12-byte requirement records retain all bytes. Signed kind/count and two flag-byte read offsets follow00c52750; flag semantics not assigned here.",
+    "Source-only bound/namespace findings, not field visual semantics or a trial/purchase approval."
+  ]
+}

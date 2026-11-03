@@ -1,0 +1,122 @@
+{
+  "started": 1793413329.0136344,
+  "owner": "environment isolated234/RPCN3",
+  "no_other_namespace_controls": true,
+  "entry": {
+    "command": [
+      "docker",
+      "exec",
+      "-e",
+      "XDG_CONFIG_HOME=/run/client",
+      "-e",
+      "DISPLAY=:99",
+      "-e",
+      "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+      "-e",
+      "QT_QPA_PLATFORM_PLUGIN_PATH=/usr/plugins/platforms",
+      "d1-visual-semantics-environment-cold013-client-ownerteam002-closed",
+      "python3",
+      "/run/evidence/object-timer006/setup/object-timer-entry012.py",
+      "run"
+    ],
+    "started": 1793413329.0136392,
+    "ended": 1793413371.5186977,
+    "exit_code": 1,
+    "stdout": "{\"preflight\": true, \"native_started\": false, \"imports\": true, \"exact_binary\": \"4db12baef9ba7375810146bf684684523c52a9a04dc279fb72b0670cc8e8c7e0\", \"known_floor\": [-618.5614013671875, 795.8711547851562, -1133.8280029296875], \"outputs\": {\"effective_uid\": 0, \"output_directories\": [\"/run/evidence/object-timer006\", \"/run/evidence/object-timer006/setup\", \"/run/evidence/object-timer006/client\", \"/run/evidence/object-timer006/server\", \"/run/evidence/object-timer006/native011\", \"/run/evidence/object-timer006/display\"], \"runtime_log\": \"/run/client/rpcs3/RPCS3.log\", \"runtime_log_required\": true}}\n",
+    "stderr": "Traceback (most recent call last):\n  File \"/run/evidence/object-timer006/setup/object-timer-entry012.py\", line 191, in <module>\n    preflight() if args.mode == \"preflight\" else run()\n  File \"/run/evidence/object-timer006/setup/object-timer-entry012.py\", line 156, in run\n    outcome[\"block\"] = block.execute(io)\n  File \"/run/evidence/object-timer006/setup/object-timer-block010.py\", line 62, in execute\n    return execute_block(io)\n  File \"/run/evidence/object-timer006/setup/object-timer-block010.py\", line 75, in execute_block\n    inspected = io.send(\"inspect\", \"\")\n  File \"/run/evidence/object-timer006/setup/object-timer-block010.py\", line 190, in send\n    value = acknowledged(row, action, digest, self.binary_sha)\n  File \"/run/evidence/object-timer006/setup/object-timer-block010.py\", line 49, in acknowledged\n    raise RuntimeError(\"request refused or write uncertain; no further publication\")\nRuntimeError: request refused or write uncertain; no further publication\n"
+  },
+  "native-stop012": {
+    "command": [
+      "docker",
+      "exec",
+      "-e",
+      "XDG_CONFIG_HOME=/run/client",
+      "-e",
+      "DISPLAY=:99",
+      "-e",
+      "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+      "-e",
+      "QT_QPA_PLATFORM_PLUGIN_PATH=/usr/plugins/platforms",
+      "d1-visual-semantics-environment-cold013-client-ownerteam002-closed",
+      "python3",
+      "/run/tools/rpcs3ctl.py",
+      "stop"
+    ],
+    "started": 1793413371.5221188,
+    "ended": 1793413371.8086667,
+    "exit_code": 0,
+    "stdout": "stopped RPCS3 pids=[52]\n",
+    "stderr": ""
+  },
+  "native-status012": {
+    "command": [
+      "docker",
+      "exec",
+      "-e",
+      "XDG_CONFIG_HOME=/run/client",
+      "-e",
+      "DISPLAY=:99",
+      "-e",
+      "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+      "-e",
+      "QT_QPA_PLATFORM_PLUGIN_PATH=/usr/plugins/platforms",
+      "d1-visual-semantics-environment-cold013-client-ownerteam002-closed",
+      "python3",
+      "/run/tools/rpcs3ctl.py",
+      "status"
+    ],
+    "started": 1793413371.8103456,
+    "ended": 1793413371.9916594,
+    "exit_code": 0,
+    "stdout": "{\n  \"ipc_socket\": \"/tmp/rpcs3.sock\",\n  \"pine_error\": \"RPCS3 is not running.\",\n  \"processes\": [],\n  \"tracked_pid\": null\n}\n",
+    "stderr": ""
+  },
+  "server-stop012": {
+    "command": [
+      "docker",
+      "stop",
+      "-t",
+      "10",
+      "d1-visual-semantics-environment-cold013-server"
+    ],
+    "started": 1793413371.9931166,
+    "ended": 1793413372.1750898,
+    "exit_code": 0,
+    "stdout": "d1-visual-semantics-environment-cold013-server\n",
+    "stderr": ""
+  },
+  "client-stop012": {
+    "command": [
+      "docker",
+      "stop",
+      "-t",
+      "5",
+      "d1-visual-semantics-environment-cold013-client-ownerteam002-closed"
+    ],
+    "started": 1793413372.1776216,
+    "ended": 1793413377.3276777,
+    "exit_code": 0,
+    "stdout": "d1-visual-semantics-environment-cold013-client-ownerteam002-closed\n",
+    "stderr": ""
+  },
+  "stopped": {
+    "d1-visual-semantics-environment-cold013-client-ownerteam002-closed": {
+      "status": "exited",
+      "pid": 0,
+      "running": false
+    },
+    "d1-visual-semantics-environment-cold013-server": {
+      "status": "exited",
+      "pid": 0,
+      "running": false
+    }
+  },
+  "config_restored": true,
+  "prepare_restored": true,
+  "rpcn_held": true,
+  "launchers_absent": true,
+  "source_380c_held": true,
+  "db_integrity": "ok",
+  "db_fk_errors": 0,
+  "ended": 1793413377.4590783
+}

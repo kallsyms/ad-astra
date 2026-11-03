@@ -1,0 +1,358 @@
+package bap
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+	"time"
+)
+
+type visualGroupMaskTrial struct {
+	activity *activityInstance
+	source   *Session
+	core     *selectedAccountCore
+	event    *patrolPublicEvent
+	site     publicEventSite
+	expect   visualGroupMaskExpected
+	now      time.Time
+}
+
+func newVisualGroupMaskTrial(t *testing.T, group int) visualGroupMaskTrial {
+	t.Helper()
+	_, source := admittedPublicWorldForTest(t, moonPatrolActivity)
+	core := source.selectedCore
+	reference := &worldReference{bubbleReference: phaseSceneReferenceForTest(t, core.Catalog, 8), Peer: &worldPeer{Owner: core.Join.ServiceToken}}
+	if reference.Hash != 0x337a19a3 {
+		t.Fatal("Moon authored Current source changed", reference)
+	}
+	// Original conn2 C15 frame282 in closed-mask-016 retains this unset
+	// Current hash while the independently authored scene StateHash is337a19a3.
+	reference.Hash = EmptyDefinitionHash
+	core.Membership.Slots[0].Authority = &worldAuthority{Current: reference}
+	if group != 0 {
+		core.Membership.Slots[group], core.Membership.Slots[0] = core.Membership.Slots[0], core.Membership.Slots[group]
+	}
+	core.Membership.Counters[0], core.Membership.Counters[1] = resourcePointer(uint32(1)<<group), resourcePointer(uint32(1)<<group)
+	core.AuxiliaryScene = reference
+	source.towerBubble.current = &reference.bubbleReference
+	core.Published, core.ClientSceneInitialized = true, true
+	if err := source.claimPublicScene(core, 8); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := core.destinationSensorSnapshot(8, true); err != nil {
+		t.Fatal(err)
+	}
+	sites, err := publicEventSites()
+	if err != nil {
+		t.Fatal(err)
+	}
+	site, ok := publicEventSiteByID(sites, visualGroupMaskSite)
+	if !ok {
+		t.Fatal("qualified Moon site disappeared")
+	}
+	now := time.Now()
+	event := &patrolPublicEvent{SiteID: site.id(), Occurrence: 1, Phase: publicEventDeploy,
+		Deadline: now.Add(45 * time.Second).UnixMilli(), Wave: -1, owner: core, published: core,
+		publishedPhase: publicEventDeploy, publishedWave: -1, publishedPlayers: core.localObjectivePlayerMask(),
+		retainedPhase: publicEventDeploy, retainedWave: -1}
+	for _, command := range site.commands(event, core, 100, now, false, false) {
+		core.MissionAuthority[command.controller.key()] = command.state
+		core.PublicWorld.Scenes[8].Authority[command.controller.key()] = command.state
+	}
+	hardware := sha256.Sum256(core.Join.Identity.HardwareID[:])
+	a := &activityInstance{id: "mask-test-actual-ambient-publisher"}
+	a.publicEvents = &patrolPublicEvents{Events: map[int32]*patrolPublicEvent{8: event}}
+	if source.activity != nil {
+		t.Fatal("test must retain the ambient route without a fabricated mission socket")
+	}
+	return visualGroupMaskTrial{activity: a, source: source, core: core, event: event, site: site, now: now,
+		expect: visualGroupMaskExpected{SessionID: source.id, ActivityID: a.id, Generation: source.resourceJoinGeneration,
+			Epoch: source.towerBubble.sensorEpoch, Occurrence: 1, Deadline: event.Deadline, Group: group,
+			CharacterKey: fmt.Sprintf("%016x", core.Join.Identity.CharacterKey), HardwareSHA256: hex.EncodeToString(hardware[:]),
+			CurrentHash:  fmt.Sprintf("%08x", reference.Hash),
+			PreviousMask: int32(core.localObjectivePlayerMask()), ExpiresUnixMilli: now.Add(25 * time.Second).UnixMilli()}}
+}
+
+func (trial visualGroupMaskTrial) guard(t *testing.T) *visualGroupMaskGuard {
+	t.Helper()
+	guard, err := newVisualGroupMaskGuard(trial.activity, trial.source, trial.core, 8, trial.event, trial.site, trial.now, trial.expect)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return guard
+}
+
+func TestVisualGroupMaskUsesActualReservedGroup(t *testing.T) {
+	trial := newVisualGroupMaskTrial(t, 3)
+	guard := trial.guard(t)
+	if guard.group != 3 || guard.baseMask != 8 {
+		t.Fatal("assumed player/group zero", guard.group, guard.baseMask)
+	}
+	if err := guard.validateStoryPublication(trial.source, trial.core); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestVisualGroupMaskWriterRejectsChangedOwner(t *testing.T) {
+	for _, test := range []struct {
+		name   string
+		change func(visualGroupMaskTrial)
+	}{
+		{"primary-role", func(trial visualGroupMaskTrial) { trial.core.Role = SelectedAccountPrimaryStream }},
+		{"admission", func(trial visualGroupMaskTrial) { trial.source.resourceJoinGeneration++ }},
+		{"service", func(trial visualGroupMaskTrial) { trial.core.Join.ServiceToken++ }},
+		{"epoch", func(trial visualGroupMaskTrial) { trial.source.towerBubble.sensorEpoch++ }},
+		{"current", func(trial visualGroupMaskTrial) { trial.core.Membership.Slots[0].Authority.Current.Hash++ }},
+		{"connected", func(trial visualGroupMaskTrial) { trial.core.Membership.Counters[0] = resourcePointer(uint32(0)) }},
+		{"reserved", func(trial visualGroupMaskTrial) { trial.core.Membership.Counters[1] = resourcePointer(uint32(0)) }},
+		{"owner", func(trial visualGroupMaskTrial) { trial.core.PublicWorld.Owners[8] = publicSceneOwner{} }},
+		{"scene", func(trial visualGroupMaskTrial) { trial.core.PublicWorld.Scenes[8] = &publicSceneState{} }},
+		{"identity", func(trial visualGroupMaskTrial) { trial.core.Join.Identity.CharacterKey++ }},
+		{"withdrawn", func(trial visualGroupMaskTrial) { trial.core.PeerWithdrawn = true }},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			trial := newVisualGroupMaskTrial(t, 0)
+			guard := trial.guard(t)
+			test.change(trial)
+			if err := guard.validateStoryPublication(trial.source, trial.core); err == nil {
+				t.Fatal("changed writer scope accepted")
+			}
+		})
+	}
+}
+
+func TestVisualGroupMaskCaptureRejectsUnqualifiedFixtures(t *testing.T) {
+	for _, test := range []struct {
+		name   string
+		change func(*visualGroupMaskTrial)
+	}{
+		{"wrong-occurrence", func(trial *visualGroupMaskTrial) { trial.event.Occurrence++ }},
+		{"short-window", func(trial *visualGroupMaskTrial) {
+			trial.event.Deadline = trial.now.Add(time.Second).UnixMilli()
+			trial.expect.Deadline = trial.event.Deadline
+		}},
+		{"defense", func(trial *visualGroupMaskTrial) { trial.event.Phase = publicEventDefend }},
+		{"unpublished", func(trial *visualGroupMaskTrial) { trial.event.published = nil }},
+		{"progress", func(trial *visualGroupMaskTrial) { trial.event.Percent = 1 }},
+		{"duplicate-hardware", func(trial *visualGroupMaskTrial) {
+			trial.core.Membership.Slots[1].Identity = append([]byte(nil), trial.core.Membership.Slots[0].Identity...)
+			trial.core.Membership.Counters[1] = resourcePointer(uint32(3))
+		}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			trial := newVisualGroupMaskTrial(t, 0)
+			test.change(&trial)
+			before := trial.core.MissionAuthority[visualGroupMaskKey()]
+			if _, err := newVisualGroupMaskGuard(trial.activity, trial.source, trial.core, 8, trial.event, trial.site, trial.now, trial.expect); err == nil {
+				t.Fatal("unqualified fixture captured")
+			}
+			if !reflect.DeepEqual(before, trial.core.MissionAuthority[visualGroupMaskKey()]) {
+				t.Fatal("refusal changed retained authority")
+			}
+		})
+	}
+}
+
+func writeVisualGroupMaskRequestForTest(t *testing.T, directory string, request visualGroupMaskRequest) {
+	t.Helper()
+	data, err := json.Marshal(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(directory, "request.json"), data, 0644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestVisualGroupMaskAbsentRequestIsNoOp(t *testing.T) {
+	trial := newVisualGroupMaskTrial(t, 0)
+	before, _ := json.Marshal(trial.event)
+	probe, force, err := trial.event.prepareVisualGroupMask(trial.activity, trial.source, trial.core, 8, trial.site, trial.now, t.TempDir())
+	after, _ := json.Marshal(trial.event)
+	if err != nil || probe != nil || force || string(before) != string(after) {
+		t.Fatal("absent request changed event policy", err)
+	}
+}
+
+func TestVisualGroupMaskRequestOnlyChangesMask(t *testing.T) {
+	trial := newVisualGroupMaskTrial(t, 3)
+	directory := t.TempDir()
+	writeVisualGroupMaskRequestForTest(t, directory, visualGroupMaskRequest{CaseID: "P07-test-capture", Action: "capture", Expect: trial.expect})
+	probe, force, err := trial.event.prepareVisualGroupMask(trial.activity, trial.source, trial.core, 8, trial.site, trial.now, directory)
+	if err != nil || probe == nil || force {
+		t.Fatal("capture failed or forced a field send", err)
+	}
+	before, _ := json.Marshal(trial.event)
+	stateBefore := trial.core.MissionAuthority[visualGroupMaskKey()]
+	writeVisualGroupMaskRequestForTest(t, directory, visualGroupMaskRequest{CaseID: "P07-test-B", Action: "publish", Expect: trial.expect, Mask: 0})
+	probe, force, err = trial.event.prepareVisualGroupMask(trial.activity, trial.source, trial.core, 8, trial.site, trial.now, directory)
+	after, _ := json.Marshal(trial.event)
+	if err != nil || !force || probe.mask != 0 || string(before) != string(after) || !reflect.DeepEqual(stateBefore, trial.core.MissionAuthority[visualGroupMaskKey()]) {
+		t.Fatal("request changed policy/authority before projection", err)
+	}
+	commands := trial.site.commands(trial.event, trial.core, 200, trial.now, false, false)
+	normal := commands[0].state.(PlayerObjectiveState)
+	attempt, err := probe.plan(commands, trial.core)
+	if err != nil {
+		t.Fatal(err)
+	}
+	changed := commands[0].state.(PlayerObjectiveState)
+	if changed.PlayerMask == nil || *changed.PlayerMask != 0 {
+		t.Fatal("mask treatment missing")
+	}
+	changed.PlayerMask = normal.PlayerMask
+	if !reflect.DeepEqual(changed, normal) {
+		t.Fatal("assigned another objective field")
+	}
+	// Retain through the same typed preparation and public-scene mirror used
+	// by publishPublicEvent, then exercise the existing writer guards/receipt.
+	preparation := trial.core.prepareMissionCommands()
+	if _, err := preparation.apply(visualGroupMaskKey(), commands[0].state, false, 200); err != nil {
+		t.Fatal(err)
+	}
+	preparation.commit(trial.core)
+	trial.core.PublicWorld.Scenes[8].Authority[visualGroupMaskKey()] = commands[0].state
+	rows, err := trial.source.destinationFeedbackRowsLocked(trial.source.serviceToken, map[StorySensorKey]int32{visualGroupMaskKey(): 8}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := attempt.bind(rows); err != nil {
+		t.Fatal(err)
+	}
+	if err := trial.source.validateMissionPublication(attempt.receipt); err != nil {
+		t.Fatal(err)
+	}
+	trial.source.commitMissionPublication(attempt.receipt)
+	if err := attempt.finish(rows, nil); err != nil {
+		t.Fatal(err)
+	}
+	if !attempt.receipt.written.Load() || probe.blocked {
+		t.Fatal("actual writer receipt missing")
+	}
+	if _, err := os.Stat(filepath.Join(directory, "P07-test-B-publication-planned.json")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(directory, "P07-test-B-result.json")); err != nil {
+		t.Fatal(err)
+	}
+	// Source-generated maintenance keeps the selected mask but does not
+	// restart objects, extend the deadline, or change progress/phase.
+	maintenance := trial.site.commands(trial.event, trial.core, 210, trial.now.Add(time.Second), false, false)
+	if _, err := probe.plan(maintenance, trial.core); err != nil {
+		t.Fatal(err)
+	}
+	if *maintenance[0].state.(PlayerObjectiveState).PlayerMask != 0 || trial.event.Deadline != trial.expect.Deadline || trial.event.Phase != publicEventDeploy {
+		t.Fatal("maintenance changed source policy or lost mask")
+	}
+}
+
+func TestVisualGroupMaskUncertainWriteBlocksRetry(t *testing.T) {
+	trial := newVisualGroupMaskTrial(t, 0)
+	probe := &visualGroupMaskProbe{directory: t.TempDir(), lastID: "P07-test-uncertain", guard: trial.guard(t), mask: 0,
+		expires: trial.expect.ExpiresUnixMilli, request: &visualGroupMaskRequest{CaseID: "P07-test-uncertain"}}
+	attempt, err := probe.plan(trial.site.commands(trial.event, trial.core, 200, trial.now, false, false), trial.core)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := attempt.finish(nil, io.ErrClosedPipe); err != io.ErrClosedPipe {
+		t.Fatal("transport failure lost", err)
+	}
+	if !probe.blocked || !attempt.receipt.retired.Load() {
+		t.Fatal("uncertain write can be retried")
+	}
+	trial.event.maskProbe = probe
+	if _, _, err := trial.event.prepareVisualGroupMask(trial.activity, trial.source, trial.core, 8, trial.site, trial.now, probe.directory); err == nil {
+		t.Fatal("blocked probe accepted another request")
+	}
+}
+
+func TestVisualGroupMaskScopeRetirementPrecedesFailedRetry(t *testing.T) {
+	for _, change := range []string{"deadline", "phase", "membership"} {
+		t.Run(change, func(t *testing.T) {
+			trial := newVisualGroupMaskTrial(t, 0)
+			receipt := &missionPublicationReceipt{core: trial.core, generation: trial.source.resourceJoinGeneration}
+			probe := &visualGroupMaskProbe{directory: t.TempDir(), lastID: "P07-test-retirement", guard: trial.guard(t),
+				mask: 0, expires: trial.expect.ExpiresUnixMilli, blocked: true, publication: receipt}
+			trial.event.maskProbe = probe
+			trial.event.publication = &publicEventPublication{source: trial.source, core: trial.core,
+				rows: []SelectedAccountResponse{{missionPublication: receipt}}}
+			now := trial.now
+			switch change {
+			case "deadline":
+				now = trial.now.Add(50 * time.Second)
+			case "phase":
+				trial.event.Phase = publicEventDefend
+			case "membership":
+				trial.core.Membership.Counters[0] = resourcePointer(uint32(0))
+			}
+			active, force, err := trial.event.prepareVisualGroupMask(trial.activity, trial.source, trial.core, 8, trial.site, now, probe.directory)
+			if err != nil || active != nil || force || !probe.retired || probe.blocked || probe.guard != nil ||
+				trial.event.publication != nil || !receipt.retired.Load() || !trial.event.Pending || !trial.activity.publicEvents.dirty {
+				t.Fatal("failed probe stranded normal source progression", err)
+			}
+			if change == "deadline" && (trial.event.Phase != publicEventFailure || trial.event.CompletedAt != trial.expect.Deadline) {
+				t.Fatal("ordinary deadline was held or rewritten", trial.event.Phase, trial.event.CompletedAt)
+			}
+			if change == "phase" && trial.event.Phase != publicEventDefend {
+				t.Fatal("retirement rewrote natural phase")
+			}
+			if trial.event.Rewarded || trial.event.Participated {
+				t.Fatal("retirement created participation or reward")
+			}
+		})
+	}
+}
+
+func TestVisualGroupMaskExplicitRestoreMatchesNormalSource(t *testing.T) {
+	trial := newVisualGroupMaskTrial(t, 3)
+	probe := &visualGroupMaskProbe{directory: t.TempDir(), lastID: "P07-test-B", guard: trial.guard(t),
+		mask: 0, expires: trial.expect.ExpiresUnixMilli}
+	trial.event.maskProbe = probe
+	trial.event.publishedPlayers = 0
+	state := trial.core.MissionAuthority[visualGroupMaskKey()].(PlayerObjectiveState)
+	state.PlayerMask = resourcePointer(ObjectivePlayerMask(0))
+	trial.core.MissionAuthority[visualGroupMaskKey()] = state
+	trial.core.PublicWorld.Scenes[8].Authority[visualGroupMaskKey()] = state
+	expect := trial.expect
+	expect.PreviousMask = 0
+	writeVisualGroupMaskRequestForTest(t, probe.directory, visualGroupMaskRequest{CaseID: "P07-test-restore", Action: "restore", Expect: expect, Mask: 8})
+	active, force, err := trial.event.prepareVisualGroupMask(trial.activity, trial.source, trial.core, 8, trial.site, trial.now, probe.directory)
+	if err != nil || active != probe || !force || probe.mask != 8 {
+		t.Fatal("explicit same-GROUP restoration failed", err)
+	}
+	commands := trial.site.commands(trial.event, trial.core, 200, trial.now, false, false)
+	normal := commands[0].state
+	if _, err := probe.plan(commands, trial.core); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(commands[0].state, normal) || trial.event.Deadline != expect.Deadline || trial.event.Phase != publicEventDeploy {
+		t.Fatal("restore differs from normal source or changes policy")
+	}
+}
+
+func TestVisualGroupMaskCurrentAndAuthoredHashesAreIndependent(t *testing.T) {
+	trial := newVisualGroupMaskTrial(t, 0)
+	reference, committed := trial.core.auxiliarySceneReference(nil)
+	if !committed || reference.Hash != 0x811c9dc5 || trial.site.StateHash != "337a19a3" {
+		t.Fatal("original Current/reference and authored state hash fixture changed")
+	}
+	guard := trial.guard(t)
+	if guard.current.Hash != EmptyDefinitionHash {
+		t.Fatal("capture rewrote the native Current hash")
+	}
+	wrong := trial.expect
+	wrong.CurrentHash = "337a19a3"
+	if _, err := newVisualGroupMaskGuard(trial.activity, trial.source, trial.core, 8, trial.event, trial.site, trial.now, wrong); err == nil {
+		t.Fatal("capture accepted an expected Current hash from the authored-state namespace")
+	}
+	trial.site.StateHash = "811c9dc5"
+	if _, err := newVisualGroupMaskGuard(trial.activity, trial.source, trial.core, 8, trial.event, trial.site, trial.now, trial.expect); err == nil {
+		t.Fatal("capture accepted an authored-state hash from the Current-reference namespace")
+	}
+}

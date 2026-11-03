@@ -1,0 +1,63 @@
+{
+  "id": "infrastructure.post_frozen_source_declarations238",
+  "created_utc": "2026-10-29T12:13:12.389384+00:00",
+  "frozen_census": {
+    "path": "inventory/go-symbols.jsonl",
+    "sha256": "9041df9a970e3becd5bde53e123da7f6211a45697222d1c3563efc0a376c8c1d",
+    "production_declarations": 8599,
+    "regenerated": false
+  },
+  "pending_production_patch": {
+    "path": "presentation/ability-patterns-switch-final002.json",
+    "bytes": 5267,
+    "sha256": "22f60fc3622dc2d5c242040b28005ab4b4b54cfaa29b73d321c6218013730dbe"
+  },
+  "patch": {
+    "path": "presentation/ability-patterns-switch-final002.patch",
+    "bytes": 116872,
+    "sha256": "a97da137eb3677edae211b069b1a4632e26a9d83a8f50278f967729150f3cfd6"
+  },
+  "status": "Offline source/checks and authorized successor build only; no new live semantic result.",
+  "new_production_declaration_occurrences_from_this_exact_patch": [
+    {
+      "file": "v2/internal/investment/talent_upgrades.go",
+      "kind": "type_definition",
+      "owner": "TalentNodeSwitchPolicy",
+      "name": "TalentNodeSwitchPolicy"
+    },
+    {
+      "file": "v2/internal/investment/talent_upgrades.go",
+      "kind": "embedded_struct_field",
+      "owner": "TalentNodeSwitchPolicy",
+      "name": "TalentNodeUpgradePolicy"
+    },
+    {
+      "file": "v2/internal/investment/talent_upgrades.go",
+      "kind": "struct_field",
+      "owner": "TalentNodeSwitchPolicy",
+      "name": "NodeSetHash"
+    },
+    {
+      "file": "v2/internal/investment/talent_upgrades.go",
+      "kind": "struct_field",
+      "owner": "TalentNodeSwitchPolicy",
+      "name": "SameSetNodes"
+    },
+    {
+      "file": "v2/internal/investment/talent_upgrades.go",
+      "kind": "anonymous_struct_field",
+      "owner": "talentNodeSwitchPolicies.catalog",
+      "name": "Version"
+    },
+    {
+      "file": "v2/internal/investment/talent_upgrades.go",
+      "kind": "anonymous_struct_field",
+      "owner": "talentNodeSwitchPolicies.catalog",
+      "name": "Policies"
+    }
+  ],
+  "source_IDs_assigned": [],
+  "frozen_audit_IDs_or_denominator_changes": 0,
+  "visual_acceptances": 0,
+  "limits": "This is an exact-patch occurrence note, not a refreshed census or global current-source declaration count. Test-only declarations stay separate. New declarations need their own later source/consumer disposition; metadata and offline tests do not prove visual meaning."
+}

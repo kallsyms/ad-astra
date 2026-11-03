@@ -1,0 +1,438 @@
+--- a/v2/internal/bap/selected_account_core.go
++++ b/v2/internal/bap/selected_account_core.go
+@@ -319,6 +319,10 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	if err := applyEnvironmentColdClockFixture(s, core); err != nil {
++		return nil, err
++	}
++
+ 	s.selectedCore = core
+ 	s.selectedDeparture = nil
+ 	s.selectedCoreOwned = true
+--- /dev/null
++++ b/v2/internal/bap/environment_cold_clock_fixture.go
+@@ -0,0 +1,163 @@
++// Private isolated Tower cold-clock experiment; never copied into serving source.
++package bap
++
++import (
++	"bytes"
++	"crypto/sha256"
++	"encoding/binary"
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"io"
++	"log/slog"
++	"net"
++	"os"
++	"time"
++)
++
++const environmentColdClockPath = "/run/server/environment-cold-clock.json"
++const environmentColdClockNormalizedSHA = "8286ef00905a143d8624f9209908a9ef109b0092fcf8ad388368ead937c21c76"
++const environmentColdClockTokenSHA = "df2f0196002c1448b88587f47e8547dc31f82ed09dd84f8007ed27c672057acd"
++
++type environmentColdClockFixture struct {
++	CaseID          string `json:"case_id"`
++	WorldServerTime uint64 `json:"world_server_time"`
++	MinOriginalTime uint64 `json:"min_original_time"`
++	MaxOriginalTime uint64 `json:"max_original_time"`
++}
++
++func environmentColdClockApplies(core *selectedAccountCore) bool {
++	return core != nil && core.Selection == towerActivity && core.Role == SelectedAccountPrimaryStream
++}
++
++// Called under Session.mu only after the existing-core retransmission branch
++// has returned, before assigning a fresh core or publishing its first S01.
++func applyEnvironmentColdClockFixture(session *Session, core *selectedAccountCore) error {
++	// Auxiliary and unrelated admissions retain their ordinary behavior even
++	// while the private fixture exists. Only the intended primary Tower is gated.
++	if !environmentColdClockApplies(core) {
++		return nil
++	}
++	data, err := os.ReadFile(environmentColdClockPath)
++	if os.IsNotExist(err) {
++		return nil
++	}
++	if err != nil {
++		return err
++	}
++	return applyEnvironmentColdClockData(session, core, data, time.Now())
++}
++
++func applyEnvironmentColdClockData(session *Session, core *selectedAccountCore, data []byte, now time.Time) error {
++	if !environmentColdClockApplies(core) {
++		return nil
++	}
++	if len(data) > 4096 {
++		return fmt.Errorf("private cold clock fixture exceeds 4096 bytes")
++	}
++	decoder := json.NewDecoder(bytes.NewReader(data))
++	decoder.DisallowUnknownFields()
++	var fixture environmentColdClockFixture
++	if err := decoder.Decode(&fixture); err != nil {
++		return err
++	}
++	if err := decoder.Decode(new(any)); err != io.EOF {
++		return fmt.Errorf("private cold clock fixture has trailing data")
++	}
++	targets := map[string]uint64{
++		"ENV-WST-COLD-001-A1": 1793114254,
++		"ENV-WST-COLD-001-B":  1793116054,
++		"ENV-WST-COLD-001-A2": 1793114254,
++	}
++	target, ok := targets[fixture.CaseID]
++	if !ok || fixture.WorldServerTime != target {
++		return fmt.Errorf("private cold clock case/target pair is not approved")
++	}
++	if session == nil || core == nil {
++		return fmt.Errorf("private cold clock requires session and fresh core")
++	}
++	if session.closed.Load() || session.selectedCore != nil {
++		return fmt.Errorf("private cold clock session closed=%t existing_core=%t", session.closed.Load(), session.selectedCore != nil)
++	}
++	if session.role != "activity" || core.Role != SelectedAccountPrimaryStream {
++		return fmt.Errorf("private cold clock role session=%q core=%d", session.role, core.Role)
++	}
++	if session.conn == nil {
++		return fmt.Errorf("private cold clock socket is absent")
++	}
++	host, _, err := net.SplitHostPort(session.conn.RemoteAddr().String())
++	if err != nil || !net.ParseIP(host).Equal(net.ParseIP("172.30.234.20")) {
++		return fmt.Errorf("private cold clock socket address is outside the lease")
++	}
++	if core.Selection != towerActivity || core.Catalog != "" || core.Published || core.ClientSceneInitialized {
++		return fmt.Errorf("private cold clock requires unpublished ordinary Tower: selection=%+v catalog=%q published=%t scene_initialized=%t",
++			core.Selection, core.Catalog, core.Published, core.ClientSceneInitialized)
++	}
++	if core.Join.Identity.AccountKey != 0x4000000007bad13f ||
++		core.Join.Identity.CharacterKey != 0x200000000ef35ec8 ||
++		core.PlayerCharacterKey != 0x200000000ef35ec8 {
++		return fmt.Errorf("private cold clock join identity changed: account=%x join_character=%x player=%x",
++			core.Join.Identity.AccountKey, core.Join.Identity.CharacterKey, core.PlayerCharacterKey)
++	}
++	var joinToken [8]byte
++	binary.BigEndian.PutUint64(joinToken[:], core.Join.ServiceToken)
++	tokenSHA := sha256.Sum256(joinToken[:])
++	if hex.EncodeToString(tokenSHA[:]) != environmentColdClockTokenSHA || joinToken != session.serviceToken {
++		return fmt.Errorf("private cold clock service-token binding changed")
++	}
++	state := core.Globals
++	if state.ActiveActivityIndex != 1 || state.InsertionPoint != 24 ||
++		state.ResourceChecksum != 0xdf967705 || state.Descriptor.CheckpointOrdinal != -1 {
++		return fmt.Errorf("private cold clock scene changed: activity=%d insertion=%d checksum=%08x checkpoint=%d",
++			state.ActiveActivityIndex, state.InsertionPoint, state.ResourceChecksum, state.Descriptor.CheckpointOrdinal)
++	}
++	if now.Unix() < 0 || fixture.MinOriginalTime > fixture.MaxOriginalTime ||
++		fixture.MaxOriginalTime-fixture.MinOriginalTime > 1200 ||
++		uint64(now.Unix()) < fixture.MinOriginalTime || uint64(now.Unix()) > fixture.MaxOriginalTime ||
++		state.WorldServerTime < fixture.MinOriginalTime || state.WorldServerTime > fixture.MaxOriginalTime {
++		return fmt.Errorf("private cold clock original-time window changed: original=%d now=%d min=%d max=%d",
++			state.WorldServerTime, now.Unix(), fixture.MinOriginalTime, fixture.MaxOriginalTime)
++	}
++	displacement := target - state.WorldServerTime
++	if target < state.WorldServerTime {
++		displacement = state.WorldServerTime - target
++	}
++	if displacement > 7200 {
++		return fmt.Errorf("private cold clock displacement exceeds one measured period")
++	}
++	original, err := state.Marshal()
++	if err != nil {
++		return err
++	}
++	originalTime := state.WorldServerTime
++	state.WorldServerTime = 0
++	normalized, err := state.Marshal()
++	if err != nil {
++		return err
++	}
++	normalizedSHA := sha256.Sum256(normalized)
++	if hex.EncodeToString(normalizedSHA[:]) != environmentColdClockNormalizedSHA {
++		return fmt.Errorf("private cold clock timestamp-zeroed S01 changed: sha256=%x", normalizedSHA)
++	}
++	state.WorldServerTime = target
++	changed, err := state.Marshal()
++	if err != nil {
++		return err
++	}
++	restored := state
++	restored.WorldServerTime = originalTime
++	restoredBytes, err := restored.Marshal()
++	if err != nil || !bytes.Equal(restoredBytes, original) {
++		return fmt.Errorf("private cold clock changed outside its typed scalar")
++	}
++	// Commit only after all checks. No InstanceTime, seed, clock or other field
++	// is edited; the existing publisher/writer handles this ordinary typed state.
++	core.Globals = state
++	slog.Info("private cold world-time snapshot", "case", fixture.CaseID, "session_id", session.id,
++		"account_key", core.Join.Identity.AccountKey, "character_key", core.PlayerCharacterKey,
++		"original_unix_seconds", originalTime, "world_server_time", target,
++		"normalized_body_sha256", fmt.Sprintf("%x", normalizedSHA),
++		"original_body_sha256", fmt.Sprintf("%x", sha256.Sum256(original)),
++		"changed_body_sha256", fmt.Sprintf("%x", sha256.Sum256(changed)))
++	return nil
++}
+--- /dev/null
++++ b/v2/internal/bap/environment_cold_clock_fixture_test.go
+@@ -0,0 +1,256 @@
++// Private cold-clock tests; never copied into serving source.
++package bap
++
++import (
++	"bytes"
++	"encoding/hex"
++	"encoding/json"
++	"net"
++	"testing"
++	"time"
++)
++
++// Original S01 frame 171 from the sealed read-only Tower baseline. Its native
++// timestamp begins at bit 1055 and occupies 64 bits; this fixture is independent
++// of the Go encoder and the private helper.
++const environmentColdClockOriginalHex = "c00000000000000010000000b0101010100fefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefe0cc08e4ee2efcb3b82c5b3e043b7c040000250b3c96d301000008039c3505c0400002234998697010000083f6557c9c040000220472771400000000d5c1811c0180017f80808080808080808080808080808080808080808080808080808080808080808080808080808080811c9dc580017fff7fffffffe3e9f4f9dff4eff7e5f2dfe4e5e6e1f5ecf4b1808080808080808080808080808080808080808080"
++
++type environmentColdClockConn struct {
++	net.Conn
++	bytes.Buffer
++	address net.Addr
++}
++
++func (c *environmentColdClockConn) RemoteAddr() net.Addr { return c.address }
++func (c *environmentColdClockConn) Write(p []byte) (int, error) {
++	return c.Buffer.Write(p)
++}
++func (c *environmentColdClockConn) Read(p []byte) (int, error) {
++	return c.Buffer.Read(p)
++}
++func (*environmentColdClockConn) SetWriteDeadline(time.Time) error { return nil }
++
++func environmentColdClockInput(t *testing.T) (*Session, *selectedAccountCore, []byte) {
++	t.Helper()
++	body, err := hex.DecodeString(environmentColdClockOriginalHex)
++	if err != nil {
++		t.Fatal(err)
++	}
++	state, err := ParseGlobalActivityState(body)
++	if err != nil {
++		t.Fatal(err)
++	}
++	roundtrip, err := state.Marshal()
++	if err != nil || !bytes.Equal(roundtrip, body) {
++		t.Fatal("original native fixture failed exact codec roundtrip", err)
++	}
++	if state.WorldServerTime != 1793114254 || state.InsertionPoint != 24 {
++		t.Fatal("native fixture timestamp or biased insertion changed")
++	}
++	token := [8]byte{0x00, 0x00, 0xf1, 0x37, 0x6a, 0x2d, 0xc7, 0x28}
++	connection := &environmentColdClockConn{address: &net.TCPAddr{IP: net.ParseIP("172.30.234.20"), Port: 43210}}
++	session := &Session{id: "cold-clock-test", role: "activity", conn: connection, serviceToken: token,
++		cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
++	core := &selectedAccountCore{
++		Role: SelectedAccountPrimaryStream, Selection: towerActivity,
++		Definition: activityDefinitions[towerActivity].Global, Globals: state,
++		PlayerCharacterKey: 0x200000000ef35ec8, MissionSeed: 0x0000f1376a2dc728,
++		Join: SelectedAccountJoin{ServiceToken: 0x0000f1376a2dc728,
++			Identity: SelectedAccountJoinIdentity{AccountKey: 0x4000000007bad13f, CharacterKey: 0x200000000ef35ec8}},
++		VisitedScenes: make(map[int32]bool), VisitedSensors: make(map[StorySensorKey]bool),
++	}
++	fixture, err := json.Marshal(environmentColdClockFixture{CaseID: "ENV-WST-COLD-001-B",
++		WorldServerTime: 1793116054, MinOriginalTime: 1793114200, MaxOriginalTime: 1793114800})
++	if err != nil {
++		t.Fatal(err)
++	}
++	return session, core, fixture
++}
++
++func environmentColdClockAssertBits(t *testing.T, original, changed []byte, target uint64) {
++	t.Helper()
++	if len(original) != 236 || len(changed) != len(original) {
++		t.Fatal("native S01 body length changed")
++	}
++	for bit := range len(original) * 8 {
++		if bit >= 1055 && bit < 1119 {
++			shift := uint(1118 - bit)
++			if bitAt(changed, bit) != byte((target>>shift)&1) {
++				t.Fatalf("timestamp bit %d differs from independently supplied target", bit)
++			}
++		} else if bitAt(original, bit) != bitAt(changed, bit) {
++			t.Fatalf("non-timestamp bit %d changed", bit)
++		}
++	}
++}
++
++func TestEnvironmentColdClockNativeFixtureOnlyScalar(t *testing.T) {
++	for _, trial := range []struct {
++		name   string
++		target uint64
++	}{
++		{"ENV-WST-COLD-001-A1", 1793114254},
++		{"ENV-WST-COLD-001-B", 1793116054},
++		{"ENV-WST-COLD-001-A2", 1793114254},
++	} {
++		t.Run(trial.name, func(t *testing.T) {
++			session, core, data := environmentColdClockInput(t)
++			original, _ := core.Globals.Marshal()
++			var fixture environmentColdClockFixture
++			if err := json.Unmarshal(data, &fixture); err != nil {
++				t.Fatal(err)
++			}
++			fixture.CaseID, fixture.WorldServerTime = trial.name, trial.target
++			data, err := json.Marshal(fixture)
++			if err != nil {
++				t.Fatal(err)
++			}
++			if err := applyEnvironmentColdClockData(session, core, data, time.Unix(1793114254, 0)); err != nil {
++				t.Fatal(err)
++			}
++			changed, err := core.Globals.Marshal()
++			if err != nil {
++				t.Fatal(err)
++			}
++			environmentColdClockAssertBits(t, original, changed, trial.target)
++			if core.MissionSeed != 0x0000f1376a2dc728 || session.selectedCore != nil {
++				t.Fatal("cold fixture changed seed or admitted the core")
++			}
++		})
++	}
++}
++
++func TestEnvironmentColdClockRefusalKeepsOriginal(t *testing.T) {
++	tests := []struct {
++		name   string
++		change func(*Session, *selectedAccountCore, *[]byte)
++	}{
++		{"foreign-socket", func(s *Session, _ *selectedAccountCore, _ *[]byte) {
++			s.conn.(*environmentColdClockConn).address = &net.TCPAddr{IP: net.ParseIP("172.30.235.20"), Port: 43210}
++		}},
++		{"wrong-account", func(_ *Session, c *selectedAccountCore, _ *[]byte) { c.Join.Identity.AccountKey++ }},
++		{"wrong-character", func(_ *Session, c *selectedAccountCore, _ *[]byte) { c.PlayerCharacterKey++ }},
++		{"wrong-join-token", func(_ *Session, c *selectedAccountCore, _ *[]byte) { c.Join.ServiceToken++ }},
++		{"wrong-session-token", func(s *Session, _ *selectedAccountCore, _ *[]byte) { s.serviceToken[0]++ }},
++		{"existing-core", func(s *Session, c *selectedAccountCore, _ *[]byte) { s.selectedCore = c }},
++		{"closed", func(s *Session, _ *selectedAccountCore, _ *[]byte) { s.closed.Store(true) }},
++		{"wrong-session-role", func(s *Session, _ *selectedAccountCore, _ *[]byte) { s.role = "main" }},
++		{"other-scene", func(_ *Session, c *selectedAccountCore, _ *[]byte) { c.Globals.InsertionPoint++ }},
++		{"initialized-scene", func(_ *Session, c *selectedAccountCore, _ *[]byte) { c.ClientSceneInitialized = true }},
++		{"published", func(_ *Session, c *selectedAccountCore, _ *[]byte) { c.Published = true }},
++		{"non-time-body-change", func(_ *Session, c *selectedAccountCore, _ *[]byte) { c.Globals.VariableStateHash++ }},
++		{"stale-snapshot", func(_ *Session, c *selectedAccountCore, _ *[]byte) { c.Globals.WorldServerTime = 1793110000 }},
++		{"unknown-key", func(_ *Session, _ *selectedAccountCore, p *[]byte) {
++			*p = append((*p)[:len(*p)-1], []byte(",\"seed\":1}")...)
++		}},
++		{"trailing-json", func(_ *Session, _ *selectedAccountCore, p *[]byte) { *p = append(*p, []byte("{}")...) }},
++		{"wrong-case-target", func(_ *Session, _ *selectedAccountCore, p *[]byte) {
++			*p = bytes.Replace(*p, []byte("1793116054"), []byte("1793116055"), 1)
++		}},
++	}
++	for _, test := range tests {
++		t.Run(test.name, func(t *testing.T) {
++			session, core, data := environmentColdClockInput(t)
++			test.change(session, core, &data)
++			before, err := core.Globals.Marshal()
++			if err != nil {
++				t.Fatal(err)
++			}
++			if err := applyEnvironmentColdClockData(session, core, data, time.Unix(1793114254, 0)); err == nil {
++				t.Fatal("invalid cold fixture was accepted")
++			}
++			after, err := core.Globals.Marshal()
++			if err != nil || !bytes.Equal(before, after) {
++				t.Fatal("refusal changed original typed globals", err)
++			}
++		})
++	}
++}
++
++// Exercise the ordinary first publication, cached repeated S01 and actual
++// batch -> parse/re-Marshal -> encryption -> successful transport path.
++func TestEnvironmentColdClockOrdinaryBatchWriter(t *testing.T) {
++	session, core, data := environmentColdClockInput(t)
++	original, _ := core.Globals.Marshal()
++	if err := applyEnvironmentColdClockData(session, core, data, time.Unix(1793114254, 0)); err != nil {
++		t.Fatal(err)
++	}
++	session.selectedCore, session.selectedCoreOwned = core, true
++	rows, err := session.publishSelectedAccountCoreLocked(session.serviceToken)
++	if err != nil || len(rows) == 0 || rows[0].RowKind != SAGlobalActivityState {
++		t.Fatal("ordinary first publication failed", err)
++	}
++	targetBody, err := core.Globals.Marshal()
++	if err != nil {
++		t.Fatal(err)
++	}
++	environmentColdClockAssertBits(t, original, rows[0].Body, 1793116054)
++	connection := session.conn.(*environmentColdClockConn)
++	clientCrypto := newTestClientCrypto()
++	for pass := range 3 {
++		var messages []outboundMessage
++		if pass == 0 {
++			messages = selectedAccountResponseBatch(rows)
++		} else {
++			messages = selectedAccountResponseBatch([]SelectedAccountResponse{
++				session.towerBubble.generatedResponse(session.serviceToken, SAGlobalActivityState, session.towerBubble.global),
++			})
++		}
++		if err := session.writeMessages(messages); err != nil {
++			t.Fatal(err)
++		}
++		if connection.Len() == 0 {
++			t.Fatal("ordinary writer emitted no transport bytes")
++		}
++		for _, message := range messages {
++			plain := readEncrypted(t, connection, &clientCrypto)
++			if plain.ID != message.msgID || !bytes.Equal(plain.Payload, message.payload) {
++				t.Fatal("actual encrypted transport differs from writer payload")
++			}
++		}
++		if connection.Len() != 0 {
++			t.Fatal("unexpected additional transport bytes")
++		}
++		response, err := ParseSelectedAccountResponse(messages[0].payload)
++		if err != nil || !bytes.Equal(response.Body, targetBody) {
++			t.Fatal("actual writer changed cold S01 on initial/repeated serialization", err)
++		}
++		if !bytes.Equal(session.towerBubble.global, targetBody) || core.MissionSeed != 0x0000f1376a2dc728 {
++			t.Fatal("cached snapshot or retained seed changed")
++		}
++	}
++	again, err := session.publishSelectedAccountCoreLocked(session.serviceToken)
++	if err != nil || len(again) != 0 {
++		t.Fatal("ordinary repeat restarted first publication", err)
++	}
++}
++
++func TestEnvironmentColdClockUnrelatedAdmissionsStayOrdinary(t *testing.T) {
++	for _, role := range []SelectedAccountStreamRole{SelectedAccountPrimaryStream, SelectedAccountCurrentWorldStream, SelectedAccountTargetWorldStream} {
++		for _, tower := range []bool{false, true} {
++			if tower && role == SelectedAccountPrimaryStream {
++				continue
++			}
++			session, core, _ := environmentColdClockInput(t)
++			core.Role = role
++			if !tower {
++				core.Selection = DirectorSelection{}
++			}
++			before, err := core.Globals.Marshal()
++			if err != nil {
++				t.Fatal(err)
++			}
++			// Even a malformed diagnostic fixture is irrelevant to this route.
++			if err := applyEnvironmentColdClockData(session, core, []byte("malformed"), time.Time{}); err != nil {
++				t.Fatal("unrelated admission was gated by cold fixture", role, tower, err)
++			}
++			after, err := core.Globals.Marshal()
++			if err != nil || !bytes.Equal(before, after) {
++				t.Fatal("unrelated globals changed", err)
++			}
++			if err := applyEnvironmentColdClockFixture(session, core); err != nil {
++				t.Fatal("unrelated admission attempted the private fixture", err)
++			}
++		}
++	}
++}

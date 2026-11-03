@@ -1,0 +1,85 @@
+{
+  "id": "environment-unknown518-owner-integration032",
+  "review_id": "root-unknown518-name032",
+  "scope_line": 2561,
+  "owner_inventory": "progress_logs/2026-10-26-visual-semantics/environment/inventory.json",
+  "before_sha256": "5e5a2ba1cb1a6456490296e8b50bee4920c55602ea4c5862b06081fe487cab27",
+  "after_sha256": "af5462d2028e35b51740b6fea24ad8c8e1912a111ae919fae16252a9082fc1a4",
+  "only_changed_production_field_index": 11,
+  "all_siblings_and_top_sections_deep_equal": true,
+  "historical_ids_types_runtime_grade_lane_disposition_counts_held": true,
+  "before_row": {
+    "id": "ENV.FIELD.GlobalActivityState.VariableStateHash",
+    "source": "v2/internal/bap/global_activity_state.go",
+    "line": 125,
+    "type": "GlobalActivityState",
+    "field": "VariableStateHash",
+    "go_type": "uint32",
+    "group": "ENV-G03",
+    "disposition": "visual-candidate",
+    "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+    "encoding_units_null": "required u32",
+    "claim": "Authored activity/bubble selection and initial insertion/spawn; content-dependent world or objective behavior.",
+    "experiment": "ENV-G03",
+    "runtime_status": "not-run",
+    "consumer_evidence": [
+      "notes/global-activity-state.md:104",
+      "native001d8470 validates count, accepts selector-1/0, rejects positive selectors",
+      "native00c3d6fc checkpoint ordinal resolution",
+      "v2/internal/bap/activity_global_definition.go:42"
+    ],
+    "ast_id": "sym_28e52471475b322641df5a52"
+  },
+  "after_row": {
+    "id": "ENV.FIELD.GlobalActivityState.VariableStateHash",
+    "source": "v2/internal/bap/global_activity_state.go",
+    "line": 125,
+    "type": "GlobalActivityState",
+    "field": "VariableStateHash",
+    "go_type": "uint32",
+    "group": "ENV-G03",
+    "disposition": "visual-candidate",
+    "reason": "Unsupported variable-map-state-hash interpretation replaced by neutral exact native-offset name; field semantics and indirect effects remain unresolved. NativeN, lane and visual-candidate disposition are held.",
+    "encoding_units_null": "required u32",
+    "claim": "Required32-bit operand at native S01+518/tail+4b8. Native constructor and current server default are811c9dc5; current Go Unknown518 preserves legacy JSON VariableStateHash and every wire bit. No algorithm, map-change predicate or visible meaning is established.",
+    "experiment": "ENV-G03",
+    "runtime_status": "not-run",
+    "consumer_evidence": [
+      "infrastructure/variable-state-hash032/source-review032.json:exact schema/constructor and bounded storage/whole-tail forwarding",
+      "infrastructure/variable-state-hash032/naming-provenance032.json:original annotation versus absent semantic consumer claim",
+      "infrastructure/variable-state-hash032/result-proposal032.json:two-file mechanical recovery and generated S01/legacy JSON compatibility"
+    ],
+    "ast_id": "sym_28e52471475b322641df5a52",
+    "prior_source_assessment_before_unknown518032": {
+      "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+      "claim": "Authored activity/bubble selection and initial insertion/spawn; content-dependent world or objective behavior.",
+      "consumer_evidence": [
+        "notes/global-activity-state.md:104",
+        "native001d8470 validates count, accepts selector-1/0, rejects positive selectors",
+        "native00c3d6fc checkpoint ordinal resolution",
+        "v2/internal/bap/activity_global_definition.go:42"
+      ]
+    },
+    "current_symbol": "GlobalActivityState.Unknown518",
+    "current_field": "Unknown518",
+    "legacy_json_name": "VariableStateHash",
+    "source_contract_unknown518032": {
+      "review_id": "root-unknown518-name032",
+      "root_scope_adjudication_line": 2561,
+      "review_status": "accepted-source-only",
+      "source_contract_status": "neutral_native_offset_name_semantics_unresolved",
+      "scope": "Neutral exact-offset name for required32-bit S01+518; constructor811c9dc5 and whole-tail forwarding established, meaning/indirect consumers unresolved.",
+      "evidence": "infrastructure/variable-state-hash032/result-proposal032.json",
+      "evidence_sha256": "4c591fb1f00e93b7b35877b37e4b80d119d1a7a23bdc26847415f389bbbaedb6",
+      "limits": [
+        "Historical frozen label/case/source IDs retained, no recensus.",
+        "Legacy JSON VariableStateHash, type/default and wire bytes held.",
+        "NativeN/lane/status/counts held; no unusedness/no-visible-effect or source-scope exclusion.",
+        "Fixture is generated-server Council003 byte preservation, not retail semantic proof."
+      ],
+      "no_new_visual_acceptance": true
+    }
+  },
+  "new_native_cases_or_grade": false,
+  "source_runtime_ledger_master_edits": false
+}

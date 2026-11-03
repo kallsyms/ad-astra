@@ -1,0 +1,62 @@
+{
+  "experiment_id": "P13-NUX-QUAL-001",
+  "status": "source_boundary_only_reader_unresolved",
+  "root_qualification_review": 173,
+  "qualification_result": "P13-qualification-result001.json",
+  "review_evidence": "tutorial-root-independent-review001.json",
+  "canonical_status": {
+    "presentation::NewUserExperienceState.Entries": "not_run",
+    "presentation::NewUserExperienceEntry.DefinitionHash": "not_run"
+  },
+  "observed_setting": {
+    "schema": "80801716",
+    "logical_path": "0.1[0]",
+    "nested_schema_path": [
+      "80801716.field0",
+      "8080172c.field1",
+      "808041c3.element0"
+    ],
+    "width": 32,
+    "type": "native unsigned word",
+    "before": 2048,
+    "after": 2064,
+    "xor_hex": "00000010",
+    "native_bits_fully_decoded_per_body": 8718,
+    "all_other_native_fields_equal": true,
+    "before_blob_sha256": "5282b22553b8e3dd95b0378b77a79c9f064e32ee116e6093d04ede40423270e8",
+    "after_blob_sha256": "2aab9e58e9afb6056f429c98af1d0ff00dac1f9ae3cbf884a1e3e4bf5abc3195",
+    "C02bd": {
+      "connection": 0,
+      "frame": 514,
+      "time_unix": 1793135045.4594274,
+      "request_payload_sha256": "4b461ce9fc474785b34c8202f14329e3a613f99f43cb517936f48997be142d53",
+      "request_body_equals_final_stored_preferences": true
+    },
+    "meaning": "Unresolved preference bit; temporal adjacency to subclass editor is insufficient to name it."
+  },
+  "source_producer": {
+    "server": "settings.go handleSettingsWrite validates80801716, merges presence-aware settings, persists account_preferences and publishes account field5; no F39 write.",
+    "native": "002aac50 obtains resource through002aeec8,002aac58 selects+80,002aac60 copies440 bytes and002aac78 invokes generated02bd builder004727c8. This identifies producer scope, not banner reader.",
+    "native_accessor_refs": [
+      "002aac50",
+      "002b00f8"
+    ],
+    "reader_status": "No exact native test/set of logical preference bit0x10 was recovered."
+  },
+  "concrete_interface_check": {
+    "string_address": "012f1350",
+    "string": "new_user_experience_game_interface",
+    "constructor": "002be670",
+    "name_construction": [
+      "002be69c",
+      "002be6ac"
+    ],
+    "global_pointer": "01ab683c",
+    "allocated_bytes": "a0",
+    "limit": "Immediate initialization/event code resolves authored native handles and queues entries, but neither Your Subclass label nor preference-bit reader is joined. No relationship to current F39 fields inferred.",
+    "ghidra_limits": "No string reference in existing project; producer functions lack existing Ghidra functions, and adjacent OPD decompilation is truncated/bad-data. Exact raw bytes/disassembly retained; those decompilations are not semantic evidence."
+  },
+  "artifacts": "P13-settings-source-artifacts001.json",
+  "next_prerequisite": "Find the exact preference-bit reader or authored label/widget binding before another runtime. No new launch, field request, naming correction or production change is justified by this bounded pass.",
+  "runtime": "Stopped; original235 endpoint/launchers/DB/profile restored perP13-closure001.json."
+}

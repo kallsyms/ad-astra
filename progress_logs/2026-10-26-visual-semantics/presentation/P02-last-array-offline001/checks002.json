@@ -1,0 +1,83 @@
+{
+  "checks": [
+    {
+      "name": "unchanged002",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "-count=1",
+        "-timeout",
+        "90s",
+        "-json",
+        "-run",
+        "^(TestVisualProbe|TestLastArrayPickup|TestLastArrayRecovery)",
+        "./v2/internal/bap"
+      ],
+      "start": 1793237754.8966317,
+      "end": 1793237760.1548657,
+      "exit": 0,
+      "stdout_sha256": "175484dd5634646635d9df32902e601125d838173591ea0889ea2e36cfe1964f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "projection-build002",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-overlay",
+        "/tmp/d1-visual-semantics-20261026/presentation-last-array-loot-offline002/overlay.json",
+        "-o",
+        "/tmp/d1-visual-semantics-20261026/presentation-last-array-loot-offline002/projection",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "start": 1793237760.1816351,
+      "end": 1793237778.2941623,
+      "exit": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "projection002",
+      "command": [
+        "/tmp/d1-visual-semantics-20261026/presentation-last-array-loot-offline002/projection",
+        "/tmp/d1-visual-semantics-20261026/presentation-last-array-loot-offline002/current.sqlite"
+      ],
+      "start": 1793237778.3839846,
+      "end": 1793237778.8481002,
+      "exit": 0,
+      "stdout_sha256": "59a98ac2d65c4a869ea3495a4b251a26ef3625e6e4b8935c0001dd8a95e04aa9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "actual-http002",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "-count=1",
+        "-timeout",
+        "90s",
+        "-json",
+        "-overlay",
+        "/tmp/d1-visual-semantics-20261026/presentation-last-array-loot-offline002/overlay.json",
+        "-run",
+        "^TestPresentationLastArraySingleTenantHTTPBootstrap$",
+        "./v2/internal/app"
+      ],
+      "start": 1793237778.931303,
+      "end": 1793237782.3240836,
+      "exit": 0,
+      "stdout_sha256": "48a23b4368b8c21f5d8dc3c47d44a71b5162743c8d281f508afb9c1183371e02",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_unchanged": true,
+  "source_manifest_sha256": "0b633c4d8534ab56f7c101ff7c7ad6a1da20696b68aee3ecb0ef09b46a51e230",
+  "serving_build": false,
+  "runtime": false
+}

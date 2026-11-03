@@ -1,0 +1,49 @@
+{
+  "status": "PASS; offline private build only; no runtime or visual result",
+  "source_manifest": "/tmp/d1-filter-program062/evidence/source062.json",
+  "source_manifest_sha256": "5048ab1767d76de658b295c1a29ac2ca8729823d4404b1d3c150308653b184c0",
+  "source_unchanged_after_all_checks": true,
+  "source_digest": "4c5cabe523fb3c1844ebe92662c3b7620a26d7f63e1ddc774e678b79889f46e9",
+  "exact_delta": [
+    "v2/internal/bap/server.go",
+    "v2/internal/bap/visual_filter062.go",
+    "v2/internal/bap/visual_filter062_test.go",
+    "v2/internal/bap/visual_semantics_probe_fixture.go",
+    "v2/internal/bap/visual_semantics_probe_fixture_test.go"
+  ],
+  "GOMAXPROCS": 2,
+  "go_parallelism": 2,
+  "checks": {
+    "focused": {
+      "top_level": 11,
+      "including_subtests": 17,
+      "sha256": "0c5a9daacca90e79ec2d60c9150883ef3c372e9ee0c7b0fd77e9e666f6dc3666",
+      "elapsed": 3.802
+    },
+    "race": {
+      "top_level": 3,
+      "including_subtests": 3,
+      "sha256": "466e86f0377350feb9e46c9a8e3d192543c8b45e0fa392e204cb08277f6f5c77",
+      "elapsed": 16.245
+    },
+    "staticcheck": {
+      "exit_code": 0,
+      "sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+    },
+    "build": {
+      "exit_code": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "commands": {
+    "focused": "env -u GOFLAGS GOMAXPROCS=2 CGO_ENABLED=0 go test -p 2 -count=1 -json ./v2/internal/bap -run \"^(TestFilter062|TestVisualProbe)\"",
+    "race": "env -u GOFLAGS GOMAXPROCS=2 CGO_ENABLED=1 go test -p 2 -race -count=1 -json ./v2/internal/bap -run \"^(TestFilter062ActualWholeWriterSequence|TestFilter062ExpiredQueueCannotWriteOrRetry|TestVisualProbeQueuedExpiryAlsoRefusesFrozenRetry)$\"",
+    "staticcheck": "env -u GOFLAGS GOMAXPROCS=2 CGO_ENABLED=0 go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./v2/internal/bap",
+    "build": "env -u GOFLAGS GOMAXPROCS=2 CGO_ENABLED=0 go build -p 2 -o /tmp/d1-filter-program062/bin/d1-v2-server062 ./v2/cmd/d1-v2-server"
+  },
+  "binary": {
+    "path": "/tmp/d1-filter-program062/bin/d1-v2-server062",
+    "bytes": 162727460,
+    "sha256": "efbac5a1428d9d9ed9a55774ebb66d8e95ae9642d2863ed99d8daeda9887f889"
+  }
+}

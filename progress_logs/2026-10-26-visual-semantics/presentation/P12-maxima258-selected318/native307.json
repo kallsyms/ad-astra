@@ -1,0 +1,43 @@
+{
+  "id": "P12-reentry-native307",
+  "argv": [
+    "docker",
+    "exec",
+    "-e",
+    "XDG_CONFIG_HOME=/run/client",
+    "-e",
+    "DISPLAY=:99",
+    "-e",
+    "RPCS3_BIN=/run/rpcs3",
+    "-e",
+    "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+    "-e",
+    "QT_QPA_PLATFORM_PLUGIN_PATH=/usr/plugins/platforms",
+    "-e",
+    "PYTHONPATH=/run/tools",
+    "-e",
+    "NVIDIA_DRIVER_CAPABILITIES=all",
+    "d1-presentation-p12-maxima258-client",
+    "python3",
+    "-c",
+    "import json;from pathlib import Path;from rpcs3ctl import PineClient,read_pid;from rpcs3_vitality_assist import inspect;c=PineClient(28012);s=inspect(c);p=read_pid();start=int(Path('/proc/'+str(p)+'/stat').read_text().rsplit(')',1)[1].split()[19]);print(json.dumps({'pid':p,'start_ticks':start,'owner':s['owner'],'limits':s['limits'],'camera_mode':s['actor']['camera']['camera_mode'],'component':s['component']}))"
+  ],
+  "start_time_unix": 1793547195.6790361,
+  "end_time_unix": 1793547195.9140255,
+  "returncode": 0,
+  "stdout": "{\"pid\": 41, \"start_ticks\": 507752568, \"owner\": 1123778570, \"limits\": [65.0, 65.0, 85.0, 85.0], \"camera_mode\": 4, \"component\": 1615210432}\n",
+  "stderr": "",
+  "native": {
+    "pid": 41,
+    "start_ticks": 507752568,
+    "owner": 1123778570,
+    "limits": [
+      65.0,
+      65.0,
+      85.0,
+      85.0
+    ],
+    "camera_mode": 4,
+    "component": 1615210432
+  }
+}

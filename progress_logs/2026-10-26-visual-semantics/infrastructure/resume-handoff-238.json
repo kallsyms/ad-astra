@@ -1,0 +1,69 @@
+{
+  "id": "infrastructure.resume_handoff238",
+  "created_utc": "2026-10-29T12:13:12.389384+00:00",
+  "accepted_checkpoint": 238,
+  "root_review_statuses": {
+    "verified-causal": 138,
+    "verified-observational": 73,
+    "inconclusive": 27
+  },
+  "priorities": "infrastructure/next-consumer-priorities-238.json",
+  "runtime_and_lease_authority": "../resume-handoff-current.json",
+  "runtime_state_rewritten": false,
+  "new_accepted_results": [
+    {
+      "root_review": 236,
+      "review_id": "root-actors-trigger-enabled-paired001",
+      "source_id": "sym_80dd0e47380e43a52204159c",
+      "canonical_case_id": "actors::go.bap.TriggerInitialState.Enabled",
+      "status": "verified-causal",
+      "decision": null,
+      "accepted_scope": "At the earned Last Array finish contact, the joint ordinary Enabled=true plus fresh ActivationTick arm causes the native finish report and visible Mission End, followed by Activity Rewards. Enabled is verified only as a member of this paired input contract; the held false control does not finish.",
+      "review_path": "actors/trigger-enabled-root-independent-review001.json",
+      "review_sha256": "1b4a5cea41eedfee33d0aded9e711da02a5be5fda7c151207b17cb5e68576244",
+      "remaining_readers_values": [
+        "Enabled accepted only as a member of the Enabled+ordinary stamped ActivationTick arm contract; no isolated Boolean or independent Tick/unit/scheduler coverage.",
+        "Terminal forward contact/report/Mission End only; natural false cleanup is not A2, and Activity Rewards is not proof of Orbit return."
+      ]
+    },
+    {
+      "root_review": 237,
+      "review_id": "root-equipment-sale-index-existing001",
+      "source_id": "sym_f81599b7e3633d02a17623e9",
+      "canonical_case_id": "equipment::sym_f81599b7e3633d02a17623e9",
+      "status": "verified-observational",
+      "decision": null,
+      "accepted_scope": "QuestVendorBinding.SaleIndex identifies the native sale operand in the observed eligible Banshee25/19/0/249 Marshal-A action and Zavala9/28/0/113 Mark of Lost Charge action. The exact local binding participates in the ordinary request match; this is observational association, not isolated sale-index causality.",
+      "review_path": "equipment/sale-index-root-existing-review001.json",
+      "review_sha256": "36d8d933aeedbf2813d6736394abf737a739d5b85de29f553ebc4aed2ca06b97",
+      "remaining_readers_values": [
+        "Observed local SaleIndex249/113 joins exact existing eligible vendor tuples, actions and prior reviewed transactions; no new runtime.",
+        "No isolated causality, universal sale mapping, sale-1 dialog, API position, adjacent selector or earned-setup promotion."
+      ]
+    },
+    {
+      "root_review": 238,
+      "review_id": "root-environment-membership-goalphase-existing001",
+      "source_id": "sym_bd1d195cdab6e045491135d5",
+      "canonical_case_id": "environment::ENV.FIELD.MembershipLoadState.GoalPhase",
+      "status": "verified-observational",
+      "decision": null,
+      "accepted_scope": "MembershipLoadState.GoalPhase participates in the requested world/slice-load handshake. Guardian006 original phases2→3→0 retain the same113/eaec2335 load reference, accompany loaded-map14 feedback and lead to the actual authored movie. Native source establishes the load-goal role; the individual values are not independently given visual meanings.",
+      "review_path": "environment/goalphase-root-existing-review001.json",
+      "review_sha256": "9484819e4afe4c883e7401ba2eb556b602934679ca5cc94d8f54815ce16b7ace",
+      "remaining_readers_values": [
+        "Observed Guardian006 GoalPhase2→3→0 participates in the requested world/slice-load handshake and leads to the authored movie; no new runtime.",
+        "No independently named numeric phase meanings, live GoalPhase readback, native invocation trace or alias/Ready/Reset promotion; prior F6 stop stays inconclusive."
+      ]
+    }
+  ],
+  "pending": [
+    "actors Moon005 Filter/OwnerTeam",
+    "equipment Passive277 retry setup"
+  ],
+  "post_frozen_production_declarations": {
+    "path": "infrastructure/post-frozen-source-declarations-238.json",
+    "bytes": 2376,
+    "sha256": "91dcb76b6b3f9066b88a2c355fd8c2a4b4e7f15fd9c5c2b9c44f9f1b8321394b"
+  }
+}

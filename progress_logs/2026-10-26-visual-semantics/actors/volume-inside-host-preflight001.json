@@ -1,0 +1,1038 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "case": "success",
+      "requests": [
+        [
+          "capture-original",
+          "capture",
+          null
+        ],
+        [
+          "A-false-control",
+          "publish",
+          false
+        ],
+        [
+          "B-true",
+          "publish",
+          true
+        ],
+        [
+          "C-false-restored",
+          "publish",
+          false
+        ],
+        [
+          "cleanup-authored-original",
+          "restore",
+          null
+        ]
+      ],
+      "measured": [
+        [
+          "A-false-control",
+          false,
+          true
+        ],
+        [
+          "B-true",
+          true,
+          true
+        ],
+        [
+          "C-false-restored",
+          false,
+          true
+        ],
+        [
+          "Z-authored-original",
+          false,
+          false
+        ]
+      ],
+      "cleanup": {
+        "required": true,
+        "publication_uncertain": false,
+        "wrote": true,
+        "result": {
+          "activity": "",
+          "before": {
+            "retained": {
+              "Core": {
+                "ContentOrdinal": -1,
+                "DefinitionHash": 2166136261,
+                "Unknown08": false,
+                "Unknown09": false,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                7,
+                9
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "effective": {
+              "Core": {
+                "ContentOrdinal": -1,
+                "DefinitionHash": 2166136261,
+                "Unknown08": false,
+                "Unknown09": false,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                7,
+                9
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "holder": {
+              "Unknown00": false,
+              "Unknown04": 0,
+              "Filter": {
+                "Registry": 4146782079,
+                "Family": 33,
+                "Index": 94
+              },
+              "Targets": null
+            },
+            "lifetime": {
+              "Phase": 3,
+              "Unknown01": -1,
+              "Unknown02": true,
+              "PhaseIndex": 1,
+              "PhaseHash": 1159058319,
+              "MapBubble": 0,
+              "Parameters": null,
+              "Unknown4C4": 0,
+              "SpawnOverrideSlice": -1,
+              "SpawnPointName": 2166136261,
+              "Unknown4D0": false,
+              "Unknown4D4": 0,
+              "Unknown4D8": -1,
+              "Source": {
+                "Registry": 2166136261,
+                "Family": -1,
+                "Index": -1
+              },
+              "Unknown4E4": 2166136261,
+              "Unknown4E8": null
+            },
+            "filter": {
+              "Predicates": [
+                {
+                  "Operation": 0
+                },
+                {
+                  "Operation": 1,
+                  "Inside": false,
+                  "Volume": {
+                    "Registry": 1147976686,
+                    "Family": 58,
+                    "Index": 7
+                  }
+                }
+              ]
+            },
+            "inside": false
+          },
+          "captured_original": {
+            "retained": {
+              "Core": {
+                "ContentOrdinal": -1,
+                "DefinitionHash": 2166136261,
+                "Unknown08": false,
+                "Unknown09": false,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                7,
+                9
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "effective": {
+              "Core": {
+                "ContentOrdinal": -1,
+                "DefinitionHash": 2166136261,
+                "Unknown08": false,
+                "Unknown09": false,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                7,
+                9
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "holder": {
+              "Unknown00": false,
+              "Unknown04": 0,
+              "Filter": {
+                "Registry": 4146782079,
+                "Family": 33,
+                "Index": 94
+              },
+              "Targets": null
+            },
+            "lifetime": {
+              "Phase": 3,
+              "Unknown01": -1,
+              "Unknown02": true,
+              "PhaseIndex": 1,
+              "PhaseHash": 1159058319,
+              "MapBubble": 0,
+              "Parameters": null,
+              "Unknown4C4": 0,
+              "SpawnOverrideSlice": -1,
+              "SpawnPointName": 2166136261,
+              "Unknown4D0": false,
+              "Unknown4D4": 0,
+              "Unknown4D8": -1,
+              "Source": {
+                "Registry": 2166136261,
+                "Family": -1,
+                "Index": -1
+              },
+              "Unknown4E4": 2166136261,
+              "Unknown4E8": null
+            },
+            "filter": {
+              "Predicates": [
+                {
+                  "Operation": 0
+                },
+                {
+                  "Operation": 1,
+                  "Inside": false,
+                  "Volume": {
+                    "Registry": 1147976686,
+                    "Family": 58,
+                    "Index": 7
+                  }
+                }
+              ]
+            },
+            "inside": false
+          },
+          "catalog": "crotas-end",
+          "character_key": "200000000ef35ec8",
+          "committed": {
+            "Predicates": [
+              {
+                "Operation": 0
+              },
+              {
+                "Operation": 1,
+                "Inside": false,
+                "Volume": {
+                  "Registry": 1147976686,
+                  "Family": 58,
+                  "Index": 7
+                }
+              }
+            ]
+          },
+          "current": {
+            "Ordinal": 0,
+            "Hash": 4215188899,
+            "Index": 0,
+            "Kind": 0,
+            "Mode": 0
+          },
+          "epoch": 0,
+          "generation": 7,
+          "occurrence": 2,
+          "record_limit": "Re-encoded retained state only; original outgoing S05 and native/UI readbacks remain required.",
+          "requested_filter": {
+            "Predicates": [
+              {
+                "Operation": 0
+              },
+              {
+                "Operation": 1,
+                "Inside": false,
+                "Volume": {
+                  "Registry": 1147976686,
+                  "Family": 58,
+                  "Index": 7
+                }
+              }
+            ]
+          },
+          "response_context_after": 4,
+          "retained_record_bits": 132,
+          "retained_record_hex": "cb010011e4e020011ba22365df73b80070",
+          "sensor_sequence_after": 4,
+          "session_id": "owned-inside-session"
+        },
+        "native_original_ready": true
+      }
+    },
+    {
+      "case": "uncertain-B",
+      "requests": [
+        [
+          "capture-original",
+          "capture",
+          null
+        ],
+        [
+          "A-false-control",
+          "publish",
+          false
+        ],
+        [
+          "B-true",
+          "publish",
+          true
+        ]
+      ],
+      "measured": [
+        [
+          "A-false-control",
+          false,
+          true
+        ]
+      ],
+      "cleanup": {
+        "required": true,
+        "publication_uncertain": true,
+        "wrote": false
+      }
+    },
+    {
+      "case": "owner-change",
+      "requests": [
+        [
+          "capture-original",
+          "capture",
+          null
+        ],
+        [
+          "A-false-control",
+          "publish",
+          false
+        ],
+        [
+          "B-true",
+          "publish",
+          true
+        ],
+        [
+          "cleanup-authored-original",
+          "restore",
+          null
+        ]
+      ],
+      "measured": [
+        [
+          "A-false-control",
+          false,
+          true
+        ],
+        [
+          "B-true",
+          true,
+          true
+        ],
+        [
+          "Z-authored-original",
+          false,
+          false
+        ]
+      ],
+      "cleanup": {
+        "required": true,
+        "publication_uncertain": false,
+        "wrote": true,
+        "result": {
+          "activity": "",
+          "before": {
+            "retained": {
+              "Core": {
+                "ContentOrdinal": -1,
+                "DefinitionHash": 2166136261,
+                "Unknown08": false,
+                "Unknown09": false,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                7,
+                9
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "effective": {
+              "Core": {
+                "ContentOrdinal": -1,
+                "DefinitionHash": 2166136261,
+                "Unknown08": false,
+                "Unknown09": false,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                7,
+                9
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "holder": {
+              "Unknown00": false,
+              "Unknown04": 0,
+              "Filter": {
+                "Registry": 4146782079,
+                "Family": 33,
+                "Index": 94
+              },
+              "Targets": null
+            },
+            "lifetime": {
+              "Phase": 3,
+              "Unknown01": -1,
+              "Unknown02": true,
+              "PhaseIndex": 1,
+              "PhaseHash": 1159058319,
+              "MapBubble": 0,
+              "Parameters": null,
+              "Unknown4C4": 0,
+              "SpawnOverrideSlice": -1,
+              "SpawnPointName": 2166136261,
+              "Unknown4D0": false,
+              "Unknown4D4": 0,
+              "Unknown4D8": -1,
+              "Source": {
+                "Registry": 2166136261,
+                "Family": -1,
+                "Index": -1
+              },
+              "Unknown4E4": 2166136261,
+              "Unknown4E8": null
+            },
+            "filter": {
+              "Predicates": [
+                {
+                  "Operation": 0
+                },
+                {
+                  "Operation": 1,
+                  "Inside": true,
+                  "Volume": {
+                    "Registry": 1147976686,
+                    "Family": 58,
+                    "Index": 7
+                  }
+                }
+              ]
+            },
+            "inside": true
+          },
+          "captured_original": {
+            "retained": {
+              "Core": {
+                "ContentOrdinal": -1,
+                "DefinitionHash": 2166136261,
+                "Unknown08": false,
+                "Unknown09": false,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                7,
+                9
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "effective": {
+              "Core": {
+                "ContentOrdinal": -1,
+                "DefinitionHash": 2166136261,
+                "Unknown08": false,
+                "Unknown09": false,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                7,
+                9
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "holder": {
+              "Unknown00": false,
+              "Unknown04": 0,
+              "Filter": {
+                "Registry": 4146782079,
+                "Family": 33,
+                "Index": 94
+              },
+              "Targets": null
+            },
+            "lifetime": {
+              "Phase": 3,
+              "Unknown01": -1,
+              "Unknown02": true,
+              "PhaseIndex": 1,
+              "PhaseHash": 1159058319,
+              "MapBubble": 0,
+              "Parameters": null,
+              "Unknown4C4": 0,
+              "SpawnOverrideSlice": -1,
+              "SpawnPointName": 2166136261,
+              "Unknown4D0": false,
+              "Unknown4D4": 0,
+              "Unknown4D8": -1,
+              "Source": {
+                "Registry": 2166136261,
+                "Family": -1,
+                "Index": -1
+              },
+              "Unknown4E4": 2166136261,
+              "Unknown4E8": null
+            },
+            "filter": {
+              "Predicates": [
+                {
+                  "Operation": 0
+                },
+                {
+                  "Operation": 1,
+                  "Inside": false,
+                  "Volume": {
+                    "Registry": 1147976686,
+                    "Family": 58,
+                    "Index": 7
+                  }
+                }
+              ]
+            },
+            "inside": false
+          },
+          "catalog": "crotas-end",
+          "character_key": "200000000ef35ec8",
+          "committed": {
+            "Predicates": [
+              {
+                "Operation": 0
+              },
+              {
+                "Operation": 1,
+                "Inside": false,
+                "Volume": {
+                  "Registry": 1147976686,
+                  "Family": 58,
+                  "Index": 7
+                }
+              }
+            ]
+          },
+          "current": {
+            "Ordinal": 0,
+            "Hash": 4215188899,
+            "Index": 0,
+            "Kind": 0,
+            "Mode": 0
+          },
+          "epoch": 0,
+          "generation": 7,
+          "occurrence": 2,
+          "record_limit": "Re-encoded retained state only; original outgoing S05 and native/UI readbacks remain required.",
+          "requested_filter": {
+            "Predicates": [
+              {
+                "Operation": 0
+              },
+              {
+                "Operation": 1,
+                "Inside": false,
+                "Volume": {
+                  "Registry": 1147976686,
+                  "Family": 58,
+                  "Index": 7
+                }
+              }
+            ]
+          },
+          "response_context_after": 3,
+          "retained_record_bits": 132,
+          "retained_record_hex": "cb010011e4e020011ba22365df73b80070",
+          "sensor_sequence_after": 3,
+          "session_id": "owned-inside-session"
+        },
+        "native_original_ready": true
+      }
+    },
+    {
+      "case": "foreign-session",
+      "requests": [
+        [
+          "capture-original",
+          "capture",
+          null
+        ],
+        [
+          "A-false-control",
+          "publish",
+          false
+        ],
+        [
+          "cleanup-authored-original",
+          "restore",
+          null
+        ]
+      ],
+      "measured": [],
+      "cleanup": {
+        "required": true,
+        "publication_uncertain": false,
+        "wrote": true,
+        "result": {
+          "activity": "",
+          "before": {
+            "retained": {
+              "Core": {
+                "ContentOrdinal": -1,
+                "DefinitionHash": 2166136261,
+                "Unknown08": false,
+                "Unknown09": false,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                7,
+                9
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "effective": {
+              "Core": {
+                "ContentOrdinal": -1,
+                "DefinitionHash": 2166136261,
+                "Unknown08": false,
+                "Unknown09": false,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                7,
+                9
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "holder": {
+              "Unknown00": false,
+              "Unknown04": 0,
+              "Filter": {
+                "Registry": 4146782079,
+                "Family": 33,
+                "Index": 94
+              },
+              "Targets": null
+            },
+            "lifetime": {
+              "Phase": 3,
+              "Unknown01": -1,
+              "Unknown02": true,
+              "PhaseIndex": 1,
+              "PhaseHash": 1159058319,
+              "MapBubble": 0,
+              "Parameters": null,
+              "Unknown4C4": 0,
+              "SpawnOverrideSlice": -1,
+              "SpawnPointName": 2166136261,
+              "Unknown4D0": false,
+              "Unknown4D4": 0,
+              "Unknown4D8": -1,
+              "Source": {
+                "Registry": 2166136261,
+                "Family": -1,
+                "Index": -1
+              },
+              "Unknown4E4": 2166136261,
+              "Unknown4E8": null
+            },
+            "filter": {
+              "Predicates": [
+                {
+                  "Operation": 0
+                },
+                {
+                  "Operation": 1,
+                  "Inside": false,
+                  "Volume": {
+                    "Registry": 1147976686,
+                    "Family": 58,
+                    "Index": 7
+                  }
+                }
+              ]
+            },
+            "inside": false
+          },
+          "captured_original": {
+            "retained": {
+              "Core": {
+                "ContentOrdinal": -1,
+                "DefinitionHash": 2166136261,
+                "Unknown08": false,
+                "Unknown09": false,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                7,
+                9
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "effective": {
+              "Core": {
+                "ContentOrdinal": -1,
+                "DefinitionHash": 2166136261,
+                "Unknown08": false,
+                "Unknown09": false,
+                "Unknown0A": false,
+                "Unknown0B": 0,
+                "Unknown0C": 0
+              },
+              "Adjustments": [
+                {
+                  "Unknown00": 7,
+                  "Unknown04": 9
+                }
+              ],
+              "Level": 53.5,
+              "Unknown38": false,
+              "Unknown39": false,
+              "Unknown3A": false,
+              "CharacterKey": 2305843009464524488,
+              "Unknown44": 0,
+              "Team": 2,
+              "ObjectTokens": [
+                7,
+                9
+              ],
+              "Unknown6C": false,
+              "Unknown6E": 48128,
+              "Unknown70": 0
+            },
+            "holder": {
+              "Unknown00": false,
+              "Unknown04": 0,
+              "Filter": {
+                "Registry": 4146782079,
+                "Family": 33,
+                "Index": 94
+              },
+              "Targets": null
+            },
+            "lifetime": {
+              "Phase": 3,
+              "Unknown01": -1,
+              "Unknown02": true,
+              "PhaseIndex": 1,
+              "PhaseHash": 1159058319,
+              "MapBubble": 0,
+              "Parameters": null,
+              "Unknown4C4": 0,
+              "SpawnOverrideSlice": -1,
+              "SpawnPointName": 2166136261,
+              "Unknown4D0": false,
+              "Unknown4D4": 0,
+              "Unknown4D8": -1,
+              "Source": {
+                "Registry": 2166136261,
+                "Family": -1,
+                "Index": -1
+              },
+              "Unknown4E4": 2166136261,
+              "Unknown4E8": null
+            },
+            "filter": {
+              "Predicates": [
+                {
+                  "Operation": 0
+                },
+                {
+                  "Operation": 1,
+                  "Inside": false,
+                  "Volume": {
+                    "Registry": 1147976686,
+                    "Family": 58,
+                    "Index": 7
+                  }
+                }
+              ]
+            },
+            "inside": false
+          },
+          "catalog": "crotas-end",
+          "character_key": "200000000ef35ec8",
+          "committed": {
+            "Predicates": [
+              {
+                "Operation": 0
+              },
+              {
+                "Operation": 1,
+                "Inside": true,
+                "Volume": {
+                  "Registry": 1147976686,
+                  "Family": 58,
+                  "Index": 7
+                }
+              }
+            ]
+          },
+          "current": {
+            "Ordinal": 0,
+            "Hash": 4215188899,
+            "Index": 0,
+            "Kind": 0,
+            "Mode": 0
+          },
+          "epoch": 0,
+          "generation": 7,
+          "occurrence": 2,
+          "record_limit": "Re-encoded retained state only; original outgoing S05 and native/UI readbacks remain required.",
+          "requested_filter": {
+            "Predicates": [
+              {
+                "Operation": 0
+              },
+              {
+                "Operation": 1,
+                "Inside": true,
+                "Volume": {
+                  "Registry": 1147976686,
+                  "Family": 58,
+                  "Index": 7
+                }
+              }
+            ]
+          },
+          "response_context_after": 2,
+          "retained_record_bits": 132,
+          "retained_record_hex": "cb010011e4e020011baa2365df73b80070",
+          "sensor_sequence_after": 2,
+          "session_id": "owned-inside-session"
+        },
+        "error": "RuntimeError('full authored filter not restored')"
+      }
+    },
+    {
+      "case": "native-cache-false-true-false-only-Inside",
+      "outcome": "passed"
+    },
+    {
+      "case": "changed-volume-reference",
+      "refusal": "held Player/Volume vector or reference changed"
+    },
+    {
+      "case": "changed-operation",
+      "refusal": "held Player/Volume vector or reference changed"
+    },
+    {
+      "case": "changed-Player-selector",
+      "refusal": "held Player/Volume vector or reference changed"
+    },
+    {
+      "case": "foreign-controller",
+      "refusal": "F33 controller header changed"
+    },
+    {
+      "case": "pending-dispatch-is-unready",
+      "outcome": "passed"
+    },
+    {
+      "case": "delayed-application-no-resend",
+      "outcome": "passed"
+    }
+  ],
+  "actual_writer_fixture": "volume-inside-actual-api-json001.json",
+  "fixture_sha256": "e917f96d1d886baf6335ce7ba106e558e88fe72d0bd2e77bf52c345965fde9b3",
+  "limit": "Offline actual-helper/JSON/cache rehearsal only; fresh native source/grounded Shielded remains a live gate."
+}

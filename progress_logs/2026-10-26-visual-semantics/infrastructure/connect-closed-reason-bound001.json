@@ -1,0 +1,60 @@
+{
+  "id": "connect-closed-reason-bound001",
+  "created_utc": "2026-10-31T21:15:00.782138+00:00",
+  "problem": "Five-bit decoding previously accepted14..31, while native008c9290 accepts only0..13. A malformed later close could therefore reach current peer state handling.",
+  "change": "Reject Reason>=14 before writing or returning any linked control packet. Writer uses the existing panic-on-invalid-field convention; parser returns nil messages and an error. Accepted bytes0..13 are unchanged.",
+  "source_proof": {
+    "path": "infrastructure/peer-refusal-reason-consumers001.json",
+    "sha256": "c47db354c05fbf08d79cb164b4aafb058264870350a5f5d29739774392312f36",
+    "range": "008c9290..008c930c;5-bit read to+8 followed by signed0<=reason<14 validation"
+  },
+  "source_changes": [
+    {
+      "path": "internal/worldwire/control.go",
+      "before_sha256": "9c9607b2dc22bb99d318e0aee067aee6d4dd4f96e857a169e20b2a674da220e8",
+      "tested_after_sha256": "8a16095267f7ef0f4943971ec1196f74f79be2797146f562b1ae151373c866ef"
+    },
+    {
+      "path": "internal/worldwire/control_test.go",
+      "before_sha256": "dc3c1d98d8323080f7466179476a8fe6e6731629979896d351d8b4a7b789b680",
+      "tested_after_sha256": "4f513e3751cd00e248da5e494d6d2b3be6850310e93905d5099fe9418460e518"
+    },
+    {
+      "path": "v2/internal/stun/peer_attempt_test.go",
+      "before_sha256": "59e6e0d403589f28d047a62c1026a8e5522b1c872646691aee3f8c49ecaf58d4",
+      "tested_after_sha256": "7ecda95ec3271178c1d57ebc1813910470a37133b13a19346df95aadfc0d18c3"
+    }
+  ],
+  "validation": {
+    "remote_base": "epyc2:/tmp/d1-general-vault-take001/combined-source003",
+    "overlay": "epyc2:/tmp/d1-connect-closed-reason-bound001/overlay001.json",
+    "current_module_dependency_files": 64,
+    "current_mismatches": 0,
+    "dependency_sha256": "4ec2c49f07cf438f725809c8b2b5a2592ef9ffbe3764ee3eb51569182c8c8db2",
+    "command": "GOMAXPROCS=2 GOTMPDIR=/tmp/d1-connect-closed-reason-bound001/gotmp go test -overlay=/tmp/d1-connect-closed-reason-bound001/overlay001.json -p 2 ./internal/worldwire ./v2/internal/stun -count=1 -json",
+    "exit_code": 0,
+    "package_passes": {
+      "internal/worldwire": 0.007,
+      "v2/internal/stun": 0.121
+    },
+    "independent_literal_fixtures": {
+      "0": "c8000c102030405060708000",
+      "13": "c8000c102030405060708068",
+      "14": "c8000c102030405060708070",
+      "31": "c8000c1020304050607080f8",
+      "linked_valid0_then_invalid14": "c8000c1020304050607080048000c1020304050607080700"
+    },
+    "assertions": [
+      "Native0/13 parse to exact generations/reason and emit identical literal bytes.",
+      "Native14/31 return error with no messages; writer refuses them.",
+      "A linked packet with valid0 first and invalid14 second returns no partial messages.",
+      "The actual peer handler leaves an established matching peer phase/pending flag/carrier unchanged for that linked packet."
+    ],
+    "full_suite": "Not run or claimed. No local Go compilation or runtime/controller/GPU action."
+  },
+  "limits": [
+    "Generic close disposition field only; no symbolic labels for0..13 or failure-UI/error-string mapping.",
+    "Other refusal and close protocols remain separate namespaces.",
+    "No new visual experiment or source acceptance; root remains sole ledger/adjudication owner."
+  ]
+}

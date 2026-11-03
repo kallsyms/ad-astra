@@ -1,0 +1,18 @@
+[
+  {
+    "mode": "decompile",
+    "program": "EBOOT.1.24.elf",
+    "executable_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "language": "PowerPC:BE:64:A2ALT-32addr",
+    "function_count": 49030,
+    "policy": "read-only query; no program mutation APIs"
+  },
+  {
+    "requested": "00996f50",
+    "resolved": "00996f50",
+    "function": "FUN_00996f50",
+    "entry": "00996f50",
+    "status": "complete",
+    "decompilation": "\ndouble FUN_00996f50(double param_1,double param_2)\n\n{\n  undefined4 *puVar1;\n  short sVar2;\n  short sVar3;\n  int iVar4;\n  int iVar5;\n  bool bVar6;\n  double dVar7;\n  double dStack00000030;\n  double dStack00000038;\n  short local_40;\n  short local_3e [3];\n  undefined1 local_38 [8];\n  \n  puVar1 = &TOC_BASE;\n  dStack00000030 = param_1;\n  dStack00000038 = param_2;\n  sVar2 = FUN_00997c10(&stack0x00000030);\n  sVar3 = FUN_00997c10(&stack0x00000038);\n  if (sVar2 < 0) {\n    if (sVar3 < 0) {\n      dVar7 = *(double *)(puVar1 + -0x1fe0);\n      if (dStack00000038 < dVar7) {\n        dStack00000038 = -dStack00000038;\n      }\n      bVar6 = dStack00000030 < dVar7;\n      if (bVar6) {\n        dStack00000030 = -dStack00000030;\n      }\n      FUN_009a16e8(&local_40,local_38);\n      while ((sVar2 = FUN_009a16e8(local_3e,local_38), sVar2 != 0 &&\n             (sVar2 = local_3e[0] - local_40, -1 < sVar2))) {\n        iVar5 = 0;\n        sVar3 = sVar2;\n        while( true ) {\n          dVar7 = dStack00000038;\n          iVar4 = sVar2 - iVar5;\n          iVar5 = iVar5 + 1;\n          FUN_009a149c(local_38,iVar4);\n          if (dVar7 <= dStack00000030) break;\n          sVar3 = sVar3 + -1;\n          if (sVar3 == -1) goto LAB_0099712c;\n        }\n        dStack00000030 = dStack00000030 - dVar7;\n        if (sVar3 < 0) break;\n      }\nLAB_0099712c:\n      if (!bVar6) {\n        return dStack00000030;\n      }\n      return -dStack00000030;\n    }\n  }\n  else if (sVar2 == 2) {\n    return dStack00000030;\n  }\n  if (sVar3 == 2) {\n    return dStack00000038;\n  }\n  if ((sVar2 != 1) && (sVar3 != 0)) {\n    return dStack00000030;\n  }\n  FUN_00997e30(0x20000000);\n  return *(double *)puVar1[-0x1fe2];\n}\n\n"
+  }
+]

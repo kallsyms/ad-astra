@@ -1,0 +1,63 @@
+[
+  {
+    "command": [
+      "gofmt",
+      "-l",
+      "<all snapshot Go files>"
+    ],
+    "exit_code": 0,
+    "go_files": 2021,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "name": "formatting",
+    "passed": true,
+    "seconds": 1.179,
+    "started_at": "2026-10-23T21:00:33.018828+00:00"
+  },
+  {
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/game",
+      "./v2/internal/bap",
+      "-run",
+      "^Test(TheDreadnaught|MissionPresentation)",
+      "-count=1",
+      "-json"
+    ],
+    "exit_code": 0,
+    "log_sha256": "b5eea7125c309caf7c72a1cd8dfc7a77a9e880295d0c7e08471f0332f0a53485",
+    "name": "go-focused",
+    "passed": true,
+    "seconds": 45.89,
+    "started_at": "2026-10-23T21:00:34.242424+00:00"
+  },
+  {
+    "command": [
+      "go",
+      "build",
+      "-o",
+      "/tmp/d1-solvability-20261023/integration-final-v6/d1-v2-server",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit_code": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "name": "server-build",
+    "passed": true,
+    "seconds": 13.359,
+    "started_at": "2026-10-23T21:01:20.214616+00:00"
+  },
+  {
+    "command": [
+      "go",
+      "run",
+      "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+      "./..."
+    ],
+    "exit_code": 0,
+    "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60",
+    "name": "staticcheck",
+    "passed": true,
+    "seconds": 94.031,
+    "started_at": "2026-10-23T21:01:33.609317+00:00"
+  }
+]

@@ -1,0 +1,203 @@
+package bap
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"net"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+type triggerConstructorConn struct{ net.Conn }
+
+func (c triggerConstructorConn) RemoteAddr() net.Addr {
+	return &net.TCPAddr{IP: net.ParseIP("172.30.235.20"), Port: 40790}
+}
+func (c triggerConstructorConn) LocalAddr() net.Addr {
+	return &net.TCPAddr{IP: net.ParseIP("172.30.235.10"), Port: 10000}
+}
+
+func TestVisualTriggerActualLocalConstructorAndCapturedDirector(t *testing.T) {
+	const base = "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P07-trigger-finish001/"
+	raw, err := os.ReadFile(base + "current-row4-master001.sqlite")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fmt.Sprintf("%x", sha256.Sum256(raw)) != "d68ef2e28ea431d7406eea43412b3cd86515eec86d20166f7ddd030a88fd7eeb" {
+		t.Fatal("stopped projected earned source changed")
+	}
+	path := filepath.Join(t.TempDir(), "ctor.sqlite")
+	if err := os.WriteFile(path, raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	root, err := db.Open(t.Context(), path, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	server := &Server{Role: "main", Store: root, Registry: NewRegistry(), RequireAuthentication: false,
+		LocalAccountBindings: map[string]string{"172.30.235.20": "generated-destination"},
+		ActivityEndpoint:     "172.30.235.10:30001", WorldEndpoint: "172.30.235.10:3074", MaxFrameBody: 1 << 20}
+	remote, client := net.Pipe()
+	defer client.Close()
+	if err := client.SetDeadline(time.Now().Add(10 * time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan struct{})
+	go func() { defer close(done); server.handleConn(ctx, triggerConstructorConn{remote}) }()
+	t.Cleanup(func() {
+		cancel()
+		client.Close()
+		select {
+		case <-done:
+		case <-time.After(3 * time.Second):
+			t.Error("actual constructor did not close")
+		}
+	})
+	t.Setenv("D1_EARNED_LAST_ARRAY_RESTORE", earnedLastArrayID)
+	earnedLastArrayClaim.Lock()
+	earnedLastArrayClaim.main = nil
+	earnedLastArrayClaim.Unlock()
+	t.Cleanup(func() { earnedLastArrayClaim.Lock(); earnedLastArrayClaim.main = nil; earnedLastArrayClaim.Unlock() })
+	// Enter the same ordinary local constructor/crypto path as the serving CLI.
+	// No authID, metricsID, scoped Store, service token or session is fabricated.
+	writeClear(t, client, MsgRetailPrefaceReq, 0, NewRetailPrefaceRequest(nil).Marshal())
+	if response := readClear(t, client); response.ID != MsgRetailPrefaceResp {
+		t.Fatal("preface")
+	}
+	writeClear(t, client, MsgSessionLoginReq, 0, nil)
+	login := readClear(t, client)
+	if login.ID != MsgSessionLoginResp {
+		t.Fatal("login")
+	}
+	plaintext, ok, err := bapwire.DecodeCapturedSessionLogin(login.Payload, retailBAPTokenKey, retailBAPTokenMACKey)
+	if err != nil || !ok {
+		t.Fatal(err)
+	}
+	serverCrypto := newSessionCryptoFromPlaintext(plaintext)
+	crypto := sessionCrypto{key: serverCrypto.key, rxNonce: serverCrypto.txNonce, txNonce: serverCrypto.rxNonce}
+	writeEncrypted(t, client, &crypto, MsgServiceSelectRequest, 1, nil)
+	if response := readEncrypted(t, client, &crypto); response.ID != MsgServiceSelectStatus {
+		t.Fatal("service")
+	}
+	sessions := server.Registry.sessionsForRole("main")
+	if len(sessions) != 1 {
+		t.Fatal("actual main missing")
+	}
+	main := sessions[0]
+	if main.server == server || main.server.Store == root || main.server.Store.DB() != root.DB() || main.server.RequireAuthentication || main.authenticatedAccountID != "" || main.registryAccountID() != "generated-destination" || !main.earnedLastArrayAuthenticationScope() {
+		t.Fatal("not the real scoped singleton local constructor", main.earnedLastArrayCompared(lastArraySelection, earnedLastArrayOwner))
+	}
+	account, character, err := main.accountProjectionState(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if account.ParentKeyHex != "400000000abad13f" || character.RuntimeKeyHex != "2000000011f35ec8" {
+		t.Fatal("ctor owner binding changed")
+	}
+	original := restoredLastArraySnapshot(t, main)
+	history := restoredLastArrayOldHistory(t, main)
+	input, err := os.ReadFile(base + "captured-director-auth001.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var capture struct {
+		SourceSHA string `json:"source_trace_sha256"`
+		Frame     struct {
+			ID      uint16 `json:"id"`
+			Context uint32 `json:"context"`
+			Order   int    `json:"frame_order"`
+			Payload string `json:"payload_hex"`
+		} `json:"frame"`
+	}
+	if err := json.Unmarshal(input, &capture); err != nil {
+		t.Fatal(err)
+	}
+	if capture.Frame.ID != MsgDirectorActivityReq || capture.Frame.Order != 652 || capture.Frame.Context != 322 {
+		t.Fatal("not actual refused native Director frame")
+	}
+	payload, err := hex.DecodeString(capture.Frame.Payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	request, err := ParseDirectorActivityRequest(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	selection, err := ParseDirectorSelection(request.SelectionRaw)
+	if err != nil || selection != lastArraySelection {
+		t.Fatal("actual native Last Array request changed", selection, err)
+	}
+	// The captured payload/context travel through normal encryption, socket read,
+	// dispatch, handleDirector, private guard and the ordinary selection writer.
+	writeEncrypted(t, client, &crypto, capture.Frame.ID, capture.Frame.Context, payload)
+	gotStatus := false
+	for range 16 {
+		response := readEncrypted(t, client, &crypto)
+		if response.ID == MsgDirectorActivityResp {
+			if response.Context != capture.Frame.Context {
+				t.Fatal("wrong response context")
+			}
+			gotStatus = true
+			break
+		}
+	}
+	if !gotStatus {
+		t.Fatal("ordinary Director status not written")
+	}
+	activity := main.missionInstance()
+	if activity == nil || activity.id != earnedLastArrayID || activity.owner != earnedLastArrayOwner {
+		t.Fatal("actual Director did not restore the exact earned launch")
+	}
+	saved := activity.game.Snapshot()
+	if saved.Revision != 1735 || saved.ScriptHash != earnedLastArrayNewScriptSHA || saved.DefinitionHash != earnedLastArrayNewDefinitionSHA || !reflect.DeepEqual(saved.State, original.State) || !reflect.DeepEqual(saved.Seen, original.Seen) || !reflect.DeepEqual(history, restoredLastArrayOldHistory(t, main)) {
+		t.Fatal("actual constructor/Director rewrote earned history/state", saved.Revision)
+	}
+	if activity.missionAdapter().StartupPresentation != nil {
+		t.Fatal("opening presentation leaked into earned continuation")
+	}
+	t.Logf("TRIGGER_ACTUAL_CTOR_DIRECTOR %s", mustTriggerJSON(t, map[string]any{"compared": main.earnedLastArrayCompared(selection, earnedLastArrayOwner), "native_frame": capture.Frame.Order, "native_payload_sha256": fmt.Sprintf("%x", sha256.Sum256(payload)), "source_trace_sha256": capture.SourceSHA, "parent_key": account.ParentKeyHex, "character_key": character.RuntimeKeyHex, "restored_id": activity.id, "revision": saved.Revision, "earned_history_unchanged": true, "no_C03_or_gameplay_event_in_test": true}))
+}
+
+func TestVisualTriggerLocalConstructorScopeHasNoFallback(t *testing.T) {
+	base := func() *Session {
+		return &Session{remote: "172.30.235.20:1", metricsAccountID: "generated-destination", server: &Server{Store: &db.Store{}, LocalAccountBindings: map[string]string{"172.30.235.20": "generated-destination"}}}
+	}
+	// Positive compatibility is proved above through handleConn; these isolated
+	// mutations only check refusal of each disallowed constructor scope.
+	for _, name := range []string{"missing-binding", "extra-binding", "wrong-ip", "wrong-binding-account", "wrong-registry-account", "mixed-credential", "nil-store"} {
+		t.Run(name, func(t *testing.T) {
+			s := base()
+			switch name {
+			case "missing-binding":
+				s.server.LocalAccountBindings = nil
+			case "extra-binding":
+				s.server.LocalAccountBindings["192.0.2.1"] = "guest"
+			case "wrong-ip":
+				s.remote = "192.0.2.1:1"
+			case "wrong-binding-account":
+				s.server.LocalAccountBindings["172.30.235.20"] = "guest"
+			case "wrong-registry-account":
+				s.metricsAccountID = "guest"
+			case "mixed-credential":
+				s.authenticatedAccountID = "generated-destination"
+			case "nil-store":
+				s.server.Store = nil
+			}
+			if s.earnedLastArrayAuthenticationScope() {
+				t.Fatal("unqualified local mode accepted", name)
+			}
+		})
+	}
+}

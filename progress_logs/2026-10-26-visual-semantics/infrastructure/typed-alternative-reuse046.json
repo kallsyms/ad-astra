@@ -1,0 +1,431 @@
+{
+  "id": "activity-variable-typed-alternative-reuse046",
+  "family": "family_c20c79fa43cb4075",
+  "scope": "Finite exact declaration/codec/publication and retained-result reuse check; no new runtime/RE sweep or grade.",
+  "declaring_type": "Go struct ActivityVariableValue, not a declaring enum. Schema discriminator uint32 selects alternatives; all four explicit fields remain distinct case/source IDs.",
+  "cases": [
+    {
+      "owner_row": 28,
+      "case_id": "environment::ENV.FIELD.ActivityVariableValue.Boolean",
+      "source_id": "sym_9b772710b4ce021e5c93e886",
+      "native_tags": [
+        "80800004"
+      ],
+      "constant_source_ids": [
+        "sym_0b8c829c634fbc7bd22ae1d9"
+      ],
+      "conclusion": "Same primitive payload schema as F16Boolean027, distinct declaring field and S01 writer.027 writes SensorParameter.Boolean and never invokes this field writer; no automatic result/coverage transfer.",
+      "remaining": "Legitimate source-qualified S01 Boolean key recipient/effective-map provenance and visible context; do not force a key or infer semantics from a preimage.",
+      "status_held": "not-run",
+      "classification_held": "lane",
+      "result_promotion_proposed": false
+    },
+    {
+      "owner_row": 30,
+      "case_id": "environment::ENV.FIELD.ActivityVariableValue.Integer",
+      "source_id": "sym_61380f6b8e7f5720c5b2ce5d",
+      "native_tags": [
+        "80800007"
+      ],
+      "constant_source_ids": [
+        "sym_b364b1f49c18c300c179bca8"
+      ],
+      "conclusion": "Actual signed32 alternative, not Real8080000f. No accepted exact Integer result found; retained052 direct620dbdcd recipient/fixture remains unresolved.",
+      "remaining": "A concrete native Integer getter\u2192meaningful recipient for an emitted legitimate key; no generic timer inference from a similar name.",
+      "status_held": "not-run",
+      "classification_held": "lane",
+      "result_promotion_proposed": false
+    },
+    {
+      "owner_row": 31,
+      "case_id": "environment::ENV.FIELD.ActivityVariableValue.Enum",
+      "source_id": "sym_da055a855468b73d1282b1b1",
+      "native_tags": [
+        "8080443f",
+        "80804616"
+      ],
+      "constant_source_ids": [
+        "sym_c20eb5858357d41b77636c10",
+        "sym_4dbb1ae6b35ebce9849ca8e8"
+      ],
+      "conclusion": "Both specialized schemas carry signed byte -1..2 as biased2bits.006 Tier keyed getter and authored producers are accepted source-only; no accepted typed/native visible witness for this field. ActorMalok enum0/1 is a different class/source and does not match these tags.",
+      "remaining": "Per-key Tier/AIAggression downstream visible recipient, with exact selected tag; retain existing source contract and runtimeN.",
+      "status_held": "not-run",
+      "classification_held": "lane",
+      "result_promotion_proposed": false
+    },
+    {
+      "owner_row": 32,
+      "case_id": "environment::ENV.FIELD.ActivityVariableValue.Bytes",
+      "source_id": "sym_6fdcfba0a4d2e691129a9df3",
+      "native_tags": [
+        "80804376",
+        "808040ff"
+      ],
+      "constant_source_ids": [
+        "sym_17b55aa4660e6030ce47f4e4"
+      ],
+      "conclusion": "One fixed16 signed-byte payload. Retained root207 initial S01 contains two full native byte vectors (66a8938f/f00beea0), but the accepted recipient/control is Real1f8692de only;036 explicitly excludes original six seed semantics. No independent accepted Bytes UI witness.",
+      "remaining": "Exact keyed/slot objective consumer and original visible role; no16-fake-controls multiplication or arbitrary byte codes.",
+      "status_held": "not-run",
+      "classification_held": "lane",
+      "result_promotion_proposed": false
+    }
+  ],
+  "Boolean027_comparison": {
+    "other_case": "environment::ENV.FIELD.SensorParameter.Boolean",
+    "other_source_id": "sym_660278b657ca2abdd20c9099",
+    "same_native_value": "80800d17 key+0/type41+4 selects80800004 payload at native+0 (entry+8). This is exact shared representation, not shared Go storage/publication.",
+    "S01_path": "GlobalActivityState80800b8f+60\u2192tail80800cc5+4\u21928080533d count6/cap50\u21928080522b\u219280800d17. GlobalActivityState.Marshal calls ActivityVariableValue.write, emits v.Schema and v.Boolean.",
+    "F16_path": "ActivityLifetimeState808008a3+10\u2192the identical counted map/entry/Boolean schemas. record() writes literal80800004 and p.Value.Boolean from SensorParameter directly; no ActivityVariableValue instance or write call.",
+    "native_input_boundary": "S01 and F16 are different ordered map inputs.027 source shows F16 parameters rebuild later and may be overwritten by later sources; actual final map read is required, not assumed.",
+    "027_status": "Owner reports actual false/true/effective-map/visible success; result proof sealing at this review. No inherited accepted status claimed."
+  },
+  "pristine_schemas": [
+    {
+      "handle": "80800b8f",
+      "root_VA": "0118f5ac",
+      "root_file_offset": "0117f5ac",
+      "array_capacity": null,
+      "fields": [
+        {
+          "offset": "60",
+          "type_id": 1,
+          "has_presence": false,
+          "width": 0,
+          "aux0": 0,
+          "nested_handle": "80800cc5"
+        }
+      ]
+    },
+    {
+      "handle": "80800cc5",
+      "root_VA": "0116a39c",
+      "root_file_offset": "0115a39c",
+      "array_capacity": null,
+      "fields": [
+        {
+          "offset": "4",
+          "type_id": 1,
+          "has_presence": false,
+          "width": 0,
+          "aux0": 0,
+          "nested_handle": "8080533d"
+        }
+      ]
+    },
+    {
+      "handle": "808008a3",
+      "root_VA": "011ce8e8",
+      "root_file_offset": "011be8e8",
+      "array_capacity": null,
+      "fields": [
+        {
+          "offset": "10",
+          "type_id": 1,
+          "has_presence": false,
+          "width": 0,
+          "aux0": 0,
+          "nested_handle": "8080533d"
+        }
+      ]
+    },
+    {
+      "handle": "8080533d",
+      "root_VA": "0115b4f0",
+      "root_file_offset": "0114b4f0",
+      "array_capacity": null,
+      "fields": [
+        {
+          "offset": "0",
+          "type_id": 5,
+          "has_presence": false,
+          "width": 6,
+          "aux0": 0,
+          "nested_handle": "ffffffff"
+        },
+        {
+          "offset": "4",
+          "type_id": 1,
+          "has_presence": false,
+          "width": 0,
+          "aux0": 16777216,
+          "nested_handle": "8080522b"
+        }
+      ]
+    },
+    {
+      "handle": "8080522b",
+      "root_VA": "011762cc",
+      "root_file_offset": "011662cc",
+      "array_capacity": 50,
+      "fields": [
+        {
+          "offset": "18",
+          "type_id": 1,
+          "has_presence": false,
+          "width": 0,
+          "aux0": 0,
+          "nested_handle": "80800d17"
+        }
+      ]
+    },
+    {
+      "handle": "80800d17",
+      "root_VA": "011cfbf8",
+      "root_file_offset": "011bfbf8",
+      "array_capacity": null,
+      "fields": [
+        {
+          "offset": "0",
+          "type_id": 9,
+          "has_presence": false,
+          "width": 32,
+          "aux0": 0,
+          "nested_handle": "ffffffff"
+        },
+        {
+          "offset": "4",
+          "type_id": 41,
+          "has_presence": false,
+          "width": 0,
+          "aux0": 0,
+          "nested_handle": "ffffffff"
+        }
+      ]
+    },
+    {
+      "handle": "80800004",
+      "root_VA": "0112c48c",
+      "root_file_offset": "0111c48c",
+      "array_capacity": null,
+      "fields": [
+        {
+          "offset": "0",
+          "type_id": 2,
+          "has_presence": false,
+          "width": 0,
+          "aux0": 0,
+          "nested_handle": "ffffffff"
+        }
+      ]
+    },
+    {
+      "handle": "80800007",
+      "root_VA": "01136bec",
+      "root_file_offset": "01126bec",
+      "array_capacity": null,
+      "fields": [
+        {
+          "offset": "0",
+          "type_id": 5,
+          "has_presence": false,
+          "width": 32,
+          "aux0": 2147483648,
+          "nested_handle": "ffffffff"
+        }
+      ]
+    },
+    {
+      "handle": "8080443f",
+      "root_VA": "011dc688",
+      "root_file_offset": "011cc688",
+      "array_capacity": null,
+      "fields": [
+        {
+          "offset": "0",
+          "type_id": 3,
+          "has_presence": false,
+          "width": 2,
+          "aux0": 1,
+          "nested_handle": "ffffffff"
+        }
+      ]
+    },
+    {
+      "handle": "80804616",
+      "root_VA": "011cf438",
+      "root_file_offset": "011bf438",
+      "array_capacity": null,
+      "fields": [
+        {
+          "offset": "0",
+          "type_id": 3,
+          "has_presence": false,
+          "width": 2,
+          "aux0": 1,
+          "nested_handle": "ffffffff"
+        }
+      ]
+    },
+    {
+      "handle": "80804376",
+      "root_VA": "011cf7f4",
+      "root_file_offset": "011bf7f4",
+      "array_capacity": null,
+      "fields": [
+        {
+          "offset": "0",
+          "type_id": 1,
+          "has_presence": false,
+          "width": 0,
+          "aux0": 0,
+          "nested_handle": "808040ff"
+        }
+      ]
+    },
+    {
+      "handle": "808040ff",
+      "root_VA": "0115fd78",
+      "root_file_offset": "0114fd78",
+      "array_capacity": 16,
+      "fields": [
+        {
+          "offset": "1",
+          "type_id": 3,
+          "has_presence": false,
+          "width": 8,
+          "aux0": 128,
+          "nested_handle": "ffffffff"
+        }
+      ]
+    }
+  ],
+  "pristine_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "accepted_witness_checks": {
+    "direct_root_result_reviews_for_these_four_source_ids": 0,
+    "root207": "Accepted Real3/7 normal-respawn timer only.",
+    "root296": "Accepted Variables/Key/Value/Schema carrier roles scoped solely to Real8080000f entry1f8692de.",
+    "root300": "InitialVariables/Role producer-policy replay only, not all seed value/type meanings.",
+    "root_scope1524_1526_1527_2510": "Prior typed Boolean/Integer/Bytes contracts and Enum006 source contract keep all four lane/nativeN."
+  },
+  "fresh_full_decode_of_retained_012_S01": {
+    "fixture": {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/initial-variable-inputs036/fixture036.json",
+      "sha256": "c82c97316ffde6b608094db3c6e47269aaf1479f81229dfa0a044d41b1375704",
+      "bytes": 2095
+    },
+    "body_sha256": "f5ec684ab35da21d6d3680cd88aa3e3d33f008d9c37ae7b04ce1a767eda2a98b",
+    "complete_bits": 2208,
+    "zero_padding_bits": 0,
+    "count": 6,
+    "entries": [
+      {
+        "key": "66a8938f",
+        "schema": "80804376",
+        "Boolean": null
+      },
+      {
+        "key": "f00beea0",
+        "schema": "80804376",
+        "Boolean": null
+      },
+      {
+        "key": "42cf25b4",
+        "schema": "80800004",
+        "Boolean": 0
+      },
+      {
+        "key": "039c3505",
+        "schema": "80800004",
+        "Boolean": 0
+      },
+      {
+        "key": "8d2661a5",
+        "schema": "80800004",
+        "Boolean": 0
+      },
+      {
+        "key": "3f6557c9",
+        "schema": "80800004",
+        "Boolean": 0
+      }
+    ],
+    "limit": "Actual root207 serving012 initial-body representation, not a new variable/native/UI treatment or independent label meaning."
+  },
+  "006_coordinate_clarification": {
+    "old_artifact": {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/environment-consumer-batch006/enum-native-join006.json",
+      "sha256": "b3e6043c4f4b965cb12ad1c7a5fd66ad4579a70d54e1ca5ee91c784962bf80ff",
+      "bytes": 4658
+    },
+    "finding": "006 conflated ELF file offsets with native VAs for both enum descriptor roots. The claim that011dc688 lacks the schema is incorrect when treated as VA. Preserve old proof/history; append a source-provenance correction only. Numeric width/bias/getter meaning and runtimeN remain unchanged.",
+    "checks": [
+      {
+        "actual_root_VA": "011dc688",
+        "actual_root_file_offset": "011cc688",
+        "header_word_at_actual_VA": "8080443f",
+        "006_recorded_root_mislabelled_VA": "011cc688",
+        "word_at_mislabelled_VA": "01000000"
+      },
+      {
+        "actual_root_VA": "011cf438",
+        "actual_root_file_offset": "011bf438",
+        "header_word_at_actual_VA": "80804616",
+        "006_recorded_root_mislabelled_VA": "011bf438",
+        "word_at_mislabelled_VA": "8080010a"
+      }
+    ],
+    "method": "ELF section table maps native VA to file_offset=section.offset+VA-section.addr; direct header word matches each selected schema handle."
+  },
+  "pins": [
+    {
+      "path": "v2/internal/bap/global_activity_state.go",
+      "sha256": "37e91217ec96de0ff406a65d4e704729839a6365a16f6cadc987c90c38b6569a",
+      "bytes": 9243
+    },
+    {
+      "path": "v2/internal/bap/activity_admission_state.go",
+      "sha256": "575d8c6265e42d4587654901874b1179e935061d7d94ce8f2ab7dcd3627500b9",
+      "bytes": 13589
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/source027.json",
+      "sha256": "a61601939c00deafba8b65713ac4f1b32cf46b8393afe9eb43b40b0403e5d799",
+      "bytes": 11924
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/initial-variable-inputs-result036.json",
+      "sha256": "e9099470cbfe13d9bd1a8708d9f632fdd20131ae840d94cd57f72d29155245fb",
+      "bytes": 7208
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/personal-respawn-cold-root-independent-review013.json",
+      "sha256": "0c3d54b262150bb8f1d68be7d677fe38a8ddcd81ebf75d7036745fc5f5ff52c2",
+      "bytes": 4227
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-real-carriers-proposal035.json",
+      "sha256": "7ec0ec890885a079c837210cb32898d04f5d79200552f9885cab8cf1b98b5f47",
+      "bytes": 7739
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-integer052/sealed-boundary052.json",
+      "sha256": "81b72276bde0df91cf7cfe5b0056e82d1260b5c72398c8ec99776ccde430cf18",
+      "bytes": 1489
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/inventory/root-result-reviews.jsonl",
+      "sha256": "f892c94afb54bc5187dd77e42186dbf168b6f2b1ebe631ecb6def7a0cb109db1",
+      "bytes": 963766,
+      "pin_scope": "Exact captured byte prefix; later append-only records remain separate."
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/inventory/root-scope-adjudications.jsonl",
+      "sha256": "a4b6c460daf3543747481b3565618b711dbd181f5d2241b3cddeb531b10e05f3",
+      "bytes": 5476669
+    }
+  ],
+  "all_four_current_statuses_sourceIDs_and_classifications_held": true,
+  "no_source_inventory_ledger_builder_Go_or_runtime_changes": true,
+  "final027_addendum": {
+    "at_UTC": "2026-11-01T23:19:05.029103+00:00",
+    "owner_receipt": {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/result027.json",
+      "sha256": "de43c4aef10ca07cba2975c833e228c5aff6dd152fa6632b7e311246bfb285f6",
+      "bytes": 23779
+    },
+    "status": "Owner final proof sealed after the report above; root review pending, exact SensorParameter.Boolean125 only. Owner independently confirms S01Boolean28 remainsN.",
+    "no_new_reuse_grade_or_runtime": true
+  }
+}

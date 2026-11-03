@@ -1,0 +1,55 @@
+#include "stdafx.h"
+#include "Emu/RSX/NV47/FW/draw_call.hpp"
+
+#include <cstdio>
+#include <cstdlib>
+
+static void require(bool value, const char* description)
+{
+	if (!value)
+	{
+		std::fprintf(stderr, "FAILED: %s\n", description);
+		std::exit(1);
+	}
+}
+
+int main()
+{
+	rsx::draw_clause original;
+	original.reset(rsx::primitive_type::triangle_strip);
+	original.append(0, 25);
+	original.append(25, 256);
+	original.append(281, 256);
+	original.append(537, 184);
+	original.compile();
+	require(!original.is_rendering, "compiled original has not begun");
+
+	auto copy = original;
+	copy.begin();
+	require(copy.pass_count() == 1 && copy.min_index() == 0 &&
+		copy.get_elements_count() == 721, "compiled copy.begin recovers exact retained range");
+	require(!original.is_rendering, "copy.begin does not begin the original");
+	copy.append(721, 1);
+	require(copy.get_elements_count() == 722, "copy range can change independently");
+	original.begin();
+	require(original.pass_count() == 1 && original.min_index() == 0 &&
+		original.get_elements_count() == 721, "original range survives copy mutation");
+
+	// Also force simple_array beyond its inline storage before copying.
+	rsx::draw_clause heap_original;
+	heap_original.reset(rsx::primitive_type::triangle_strip);
+	for (unsigned i = 0; i < 32; ++i)
+	{
+		heap_original.append(i * 10, 1);
+	}
+	heap_original.compile();
+	auto heap_copy = heap_original;
+	heap_copy.begin();
+	heap_copy.append(1, 2);
+	require(heap_copy.get_elements_count() == 3, "heap copy range changed");
+	require(!heap_original.is_rendering, "heap original remains unbegun");
+	heap_original.begin();
+	require(heap_original.pass_count() == 32 && heap_original.min_index() == 0 &&
+		heap_original.get_elements_count() == 1, "heap ranges have independent ownership");
+	std::puts("PASS: actual draw_clause compiled/unbegun -> deep copy.begin, inline and heap ownership");
+}

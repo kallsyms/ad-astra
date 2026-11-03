@@ -1,0 +1,605 @@
+{
+  "case_id": "equipment.lock.001",
+  "result": "verified_qualified_native_padlock_indicator",
+  "evidence_kind": "causal_same_instance_typed_boolean_A_B_A",
+  "control": {
+    "character": "titan-light8",
+    "runtime_key": "60000019d4579372",
+    "definition_kind": 36366,
+    "definition_public_hash": 481987224,
+    "native_name": "KHVOSTOV 7G-02",
+    "container": "backpack",
+    "changed_member": "db.Item.Locked",
+    "sequence": [
+      false,
+      true,
+      false
+    ],
+    "light": [
+      1,
+      1,
+      1
+    ],
+    "full_investment_restored_ignoring_updated_at": true
+  },
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "private_binary_sha256": "45c00335285d5552bf2a09a1a69bcaff811701fc457421c0351e6467c3eff28e",
+  "fixture": "private equipment_lock typed adapter;existing db.APIMutate SetLockState then Session.pushAPIInventory",
+  "request_receipts": {
+    "eq-lock-001-capture-A": {
+      "binary_sha256": "45c00335285d5552bf2a09a1a69bcaff811701fc457421c0351e6467c3eff28e",
+      "case_id": "eq-lock-001-capture-A",
+      "finished_unix_milli": 1793063463497,
+      "request": {
+        "case_id": "eq-lock-001-capture-A",
+        "action": "capture",
+        "scope": "main",
+        "domain": "equipment_lock",
+        "expected_session_id": "main-97fe2601-caef-4c13-9ea2-6c2a15e1596e",
+        "catalog": "",
+        "registry": 0,
+        "family": 0,
+        "sensor_name": "",
+        "baseline_id": "Khvostov-carried-unlocked-001",
+        "field": "",
+        "value": null,
+        "setup_state": null,
+        "parameters": {
+          "character_id": "titan-light8",
+          "runtime_key_hex": "60000019d4579372"
+        },
+        "deadline_unix_milli": 1793063478288
+      },
+      "request_sha256": "38ee8e95419c06cf5425a79d4ddb69e5e30b644e6bc58e3381905c32abbf965e",
+      "result": {
+        "baseline_id": "Khvostov-carried-unlocked-001",
+        "before": {
+          "id": "60000019d4579372",
+          "owner_account_id": "local-account",
+          "character_id": "titan-light8",
+          "runtime_key_hex": "60000019d4579372",
+          "public_hash": 481987224,
+          "raw_bap_kind": 36366,
+          "name": "Khvostov 7G-02",
+          "bucket": "primary",
+          "container": "backpack",
+          "power_level": 1,
+          "stack_count": 1,
+          "locked": false,
+          "created_at": "2026-10-26T23:51:46.610866144Z",
+          "updated_at": "2026-10-27T01:04:17.529036138Z"
+        },
+        "before_talents": {
+          "itemLevel": 1,
+          "requiredLevel": 1,
+          "qualityLevel": 0,
+          "grid": 279,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "rolls": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        },
+        "character_id": "titan-light8",
+        "db_committed": false,
+        "definition_hash": 481987224,
+        "definition_kind": 36366,
+        "operation": "existing db.APIMutation SetLockState + Session.pushAPIInventory",
+        "session_id": "main-97fe2601-caef-4c13-9ea2-6c2a15e1596e",
+        "whole_inventory_write_completed": false
+      },
+      "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+      "started_unix_milli": 1793063463496,
+      "status": "observed"
+    },
+    "eq-lock-001-publish-B": {
+      "binary_sha256": "45c00335285d5552bf2a09a1a69bcaff811701fc457421c0351e6467c3eff28e",
+      "case_id": "eq-lock-001-publish-B",
+      "finished_unix_milli": 1793063480771,
+      "request": {
+        "case_id": "eq-lock-001-publish-B",
+        "action": "publish",
+        "scope": "main",
+        "domain": "equipment_lock",
+        "expected_session_id": "main-97fe2601-caef-4c13-9ea2-6c2a15e1596e",
+        "catalog": "",
+        "registry": 0,
+        "family": 0,
+        "sensor_name": "",
+        "baseline_id": "Khvostov-carried-unlocked-001",
+        "field": "/Locked",
+        "value": true,
+        "setup_state": null,
+        "parameters": {
+          "character_id": "titan-light8",
+          "runtime_key_hex": "60000019d4579372"
+        },
+        "deadline_unix_milli": 1793063495653
+      },
+      "request_sha256": "abe222994e341198ebc55d34ce82bde8003f509a330a7187e53444f7baf28fce",
+      "result": {
+        "after": {
+          "id": "60000019d4579372",
+          "owner_account_id": "local-account",
+          "character_id": "titan-light8",
+          "runtime_key_hex": "60000019d4579372",
+          "public_hash": 481987224,
+          "raw_bap_kind": 36366,
+          "name": "Khvostov 7G-02",
+          "bucket": "primary",
+          "container": "backpack",
+          "power_level": 1,
+          "stack_count": 1,
+          "locked": true,
+          "created_at": "2026-10-26T23:51:46.610866144Z",
+          "updated_at": "2026-10-27T01:11:20.747999317Z"
+        },
+        "before": {
+          "id": "60000019d4579372",
+          "owner_account_id": "local-account",
+          "character_id": "titan-light8",
+          "runtime_key_hex": "60000019d4579372",
+          "public_hash": 481987224,
+          "raw_bap_kind": 36366,
+          "name": "Khvostov 7G-02",
+          "bucket": "primary",
+          "container": "backpack",
+          "power_level": 1,
+          "stack_count": 1,
+          "locked": false,
+          "created_at": "2026-10-26T23:51:46.610866144Z",
+          "updated_at": "2026-10-27T01:04:17.529036138Z"
+        },
+        "before_talents": {
+          "itemLevel": 1,
+          "requiredLevel": 1,
+          "qualityLevel": 0,
+          "grid": 279,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "rolls": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        },
+        "character_id": "titan-light8",
+        "db_committed": true,
+        "definition_hash": 481987224,
+        "definition_kind": 36366,
+        "operation": "existing db.APIMutation SetLockState + Session.pushAPIInventory",
+        "session_id": "main-97fe2601-caef-4c13-9ea2-6c2a15e1596e",
+        "whole_inventory_write_completed": true
+      },
+      "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+      "started_unix_milli": 1793063480747,
+      "status": "written"
+    },
+    "eq-lock-001-restore-A2": {
+      "binary_sha256": "45c00335285d5552bf2a09a1a69bcaff811701fc457421c0351e6467c3eff28e",
+      "case_id": "eq-lock-001-restore-A2",
+      "finished_unix_milli": 1793063506773,
+      "request": {
+        "case_id": "eq-lock-001-restore-A2",
+        "action": "restore",
+        "scope": "main",
+        "domain": "equipment_lock",
+        "expected_session_id": "main-97fe2601-caef-4c13-9ea2-6c2a15e1596e",
+        "catalog": "",
+        "registry": 0,
+        "family": 0,
+        "sensor_name": "",
+        "baseline_id": "Khvostov-carried-unlocked-001",
+        "field": "",
+        "value": null,
+        "setup_state": null,
+        "parameters": {
+          "character_id": "titan-light8",
+          "runtime_key_hex": "60000019d4579372"
+        },
+        "deadline_unix_milli": 1793063521545
+      },
+      "request_sha256": "32ac23394623482b8082d923926d4ceda39d0a089e18a6c15fd10cbd9770663f",
+      "result": {
+        "after": {
+          "id": "60000019d4579372",
+          "owner_account_id": "local-account",
+          "character_id": "titan-light8",
+          "runtime_key_hex": "60000019d4579372",
+          "public_hash": 481987224,
+          "raw_bap_kind": 36366,
+          "name": "Khvostov 7G-02",
+          "bucket": "primary",
+          "container": "backpack",
+          "power_level": 1,
+          "stack_count": 1,
+          "locked": false,
+          "created_at": "2026-10-26T23:51:46.610866144Z",
+          "updated_at": "2026-10-27T01:11:46.747562199Z"
+        },
+        "before": {
+          "id": "60000019d4579372",
+          "owner_account_id": "local-account",
+          "character_id": "titan-light8",
+          "runtime_key_hex": "60000019d4579372",
+          "public_hash": 481987224,
+          "raw_bap_kind": 36366,
+          "name": "Khvostov 7G-02",
+          "bucket": "primary",
+          "container": "backpack",
+          "power_level": 1,
+          "stack_count": 1,
+          "locked": true,
+          "created_at": "2026-10-26T23:51:46.610866144Z",
+          "updated_at": "2026-10-27T01:11:20.747999317Z"
+        },
+        "before_talents": {
+          "itemLevel": 1,
+          "requiredLevel": 1,
+          "qualityLevel": 0,
+          "grid": 279,
+          "progression": -1,
+          "xp": [
+            0,
+            0,
+            0
+          ],
+          "nodes": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "rolls": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abilities": [
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ],
+            [
+              -1,
+              -1,
+              -1
+            ]
+          ]
+        },
+        "character_id": "titan-light8",
+        "db_committed": true,
+        "definition_hash": 481987224,
+        "definition_kind": 36366,
+        "operation": "existing db.APIMutation SetLockState + Session.pushAPIInventory",
+        "session_id": "main-97fe2601-caef-4c13-9ea2-6c2a15e1596e",
+        "whole_inventory_write_completed": true
+      },
+      "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+      "started_unix_milli": 1793063506747,
+      "status": "written"
+    }
+  },
+  "native_publications": [
+    {
+      "case_id": "eq-lock-001-publish-B",
+      "frame_order": 115,
+      "context": 52,
+      "frame_ts": 1793063480.7715254,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 62,
+      "token": "eb4b8439",
+      "character_key": "200000000ef35ec8",
+      "body_sha256": "dbb7e39db2e5f1509eeac8159bbedd442147699f8c4422919ee8b7171233e180",
+      "decoded_bits": 57972,
+      "body_bits": 57976,
+      "selected_slot": 93,
+      "runtime_key": "60000019d4579372",
+      "raw_kind": 36366,
+      "count": 1,
+      "order": 30,
+      "meta2": 1,
+      "sibling_slot94_meta2": 0
+    },
+    {
+      "case_id": "eq-lock-001-restore-A2",
+      "frame_order": 129,
+      "context": 58,
+      "frame_ts": 1793063506.7735176,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 63,
+      "token": "eb4b8439",
+      "character_key": "200000000ef35ec8",
+      "body_sha256": "e74aa56a0d12418839e81a16c1ffe06e341fc1f026d691b43b02eb7873923184",
+      "decoded_bits": 57972,
+      "body_bits": 57976,
+      "selected_slot": 93,
+      "runtime_key": "60000019d4579372",
+      "raw_kind": 36366,
+      "count": 1,
+      "order": 30,
+      "meta2": 0,
+      "sibling_slot94_meta2": 0
+    }
+  ],
+  "trace_sha256": "8095e2cd934ade4d76081c1c0c096803f90a880a9cba46701a61135bf95c6dfb",
+  "schema_sha256": "ae40cb9034cbc7bcf0681d298704136a0e824e86af3de5064cb553dfae0f4fd0",
+  "screenshots": [
+    {
+      "path": "client/52-lock-A-unlocked-carried.png",
+      "sha256": "cf4f521787dbcc8b4419b58c22994c3c0e224442a3f58d442790c6cd5864cd87",
+      "observation": "no padlock at native tooltip title right"
+    },
+    {
+      "path": "client/53-lock-B-live.png",
+      "sha256": "ed810a15f09c741c92ebcd909bba75ad1d1570ffa85fe0f970f786da758bf381",
+      "observation": "white padlock at native tooltip title right"
+    },
+    {
+      "path": "client/54-lock-A2-restored.png",
+      "sha256": "104b7d788484c2448979f5f2b49aff1c0c93cb0e3cfd3e5ca7262e2777699524",
+      "observation": "padlock removed at same native tooltip title right"
+    }
+  ],
+  "negative_controls": [
+    "unchanged item definition/talents/stack/container/order/power",
+    "Marshal-A sibling Meta2 remains0 and equipped",
+    "restored exactfalse at same key"
+  ],
+  "assists": [
+    "Requested unquotedRendererNull parsed YAMLnull;effective backendCubeb remained fixed across A/B;no disabled-audio/audible/recovery-cause claim"
+  ],
+  "limits": [
+    "Native padlock indicator qualified;dismantle protection and server rejection semantics not exercised",
+    "Public API ItemState flag1,isLocked property and import/grant paths are source aliases,not separately rendered external UI proof",
+    "Meta2 bit0 is qualified;other bits retain separate unresolved semantics",
+    "Rendering bloom/geometry artifacts exclude model/material claims",
+    "No production serving-tree edits;private request selector is not a native wire field"
+  ],
+  "semantic_cases": [
+    {
+      "id": "equipment.native.lock.indicator",
+      "result": "qualified_causal",
+      "source_ids": [
+        "sym_fab3f2d89409858b23e7243a",
+        "eqenum_d148390a82e9408ce026"
+      ],
+      "claim": "Same carried item Locked false/true/false controls native tooltip padlock absent/present/absent",
+      "limit": "Native indicator only; dismantle protection and external/import/grant aliases remain untested",
+      "experiment_id": "equipment.lock.001",
+      "evidence": "eq-lock-001-result.json"
+    },
+    {
+      "id": "equipment.native.reference.meta2.lock_bit",
+      "result": "qualified_partial_causal",
+      "source_ids": [
+        "sym_23d936066373449a33e2feed",
+        "sym_32fc43a81f2131d2798f57b9",
+        "sym_41ddb754978659d90a404eae"
+      ],
+      "claim": "SetLockState State bool maps only Meta2 bit0 at selected slot93 to native padlock for same key;0\u21921\u21920",
+      "limit": "Only lock action and bit0; other Meta fields/bits and State uses remain pending",
+      "experiment_id": "equipment.lock.001",
+      "evidence": "eq-lock-001-result.json"
+    }
+  ],
+  "source_ids": [
+    "eqenum_d148390a82e9408ce026",
+    "sym_23d936066373449a33e2feed",
+    "sym_32fc43a81f2131d2798f57b9",
+    "sym_41ddb754978659d90a404eae",
+    "sym_fab3f2d89409858b23e7243a"
+  ],
+  "native_receipt_before_source_links_sha256": "9101d39ff48ef655e1b5eff5d1b31d4cfc47c6d91ca6392c29dea520267e575b",
+  "historical_assistance_labels_before_dated_correction": [
+    "owned Audio.Renderer=Null diagnostic heldfixed;no audio claim"
+  ],
+  "provenance_addenda": [
+    "audio-provenance-correction-2026-10-26.json"
+  ]
+}

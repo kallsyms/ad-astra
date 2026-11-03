@@ -2043,15 +2043,15 @@ func lastDestinationLiveVerified(destination string, modeValue any) bool   { ret
 func lastDestinationUnlockVerified(destination string, modeValue any) bool { return false }
 func lastDestinationProjection(destination string, modeValue any) map[string]any {
 	mode, _ := bap.NormalizeDestinationProjectionMode(modeValue)
-	return map[string]any{"applies_on": "next owned inventory projection", "mode": mode,
+	return map[string]any{"applies_on": "stored preference; no client projection", "mode": mode,
 		"source": "current account and character database state", "live_verified": false,
 		"live_orbit_background": false, "live_destination_unlock": false,
-		"result":                     "destination selection does not replace inventory, quests or unlock history",
+		"result":                     "stored preference does not change the orbit background, selected activity, inventory, quests or unlocks",
 		"supported_projection_modes": bap.SupportedDestinationProjectionModes()}
 }
 
 func lastDestinationReason(destination string) string {
-	return "The destination selects an activity adapter; availability depends on the character's stored history and native values. Changing this preference does not grant quests, inventory or unlocks."
+	return "This stores a destination preference. It does not change the orbit background, selected activity, inventory, quests or unlocks."
 }
 
 func (s *Server) handleQuestProgression(w http.ResponseWriter, r *http.Request) {

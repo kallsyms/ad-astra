@@ -1,0 +1,22 @@
+{
+  "date": "2026-10-28",
+  "status": "bounded thin host/read-only review clear; no material finding",
+  "source_review": "holder-filter-independent-review002.json",
+  "reviewed_inputs": {
+    "../actors/read_crota_holder_filter.py": "ccac8e80739d9a7c4ac42ca94cbf07977d3056bb3b2511b852b46a36401ad2bb",
+    "../actors/holder-filter-host-diff001.diff": "4f18fe0304512746e145ac7c80dd34e2432f1969c6ae4416b5e96d086f753a7d"
+  },
+  "findings": [
+    "The reader adds before/after full0x60-byte F24 authority samples, exact schema/sensor/source-pair/full resource-handle and bounded-extent checks. Raw entry/header/cache values are retained before each subsequent check/refusal. Dirty flags are observed separately from the selected reference and Targets must remain absent. The final reviewed revision refuses components outside the two allowed source states; a mixed original/null tuple is pending/unready, never a third accepted selection.",
+    "stable_holder masks exactly Registry word2 and Family/index in word3; mask00ff0000 preserves the intervening padding byte. All other authority words, entry/header/source/receiver fields stay in the held comparison. This is a source/cache invariant, not a visible Shielded result.",
+    "The wrapped accepted owned/member/candidate reader always receives Inside0. The outer Boolean compatibility argument selects only expected original/null holder state. Final ready requires settled before/after holder reference, clear dirty flags and the existing qualified inner source state.",
+    "The host holds the complete F33 cache instead of masking Inside, and masks only the new Holder.Filter tuple in F24. Full player/F33/lifetime API before-state checks and exact committed original/null/original values remain separate from native/UI observations.",
+    "Known completed writes may receive a separate authored-original cleanup. A request failure leaves the uncertain flag set and suppresses another cleanup publication; no blind retry or native-delivery inference from a re-encoded retained receipt.",
+    "Original host readiness/positive-Shielded, observation, ownership and teardown machinery is reused. This narrow review does not independently rerun every accepted218 control or allocate a controller/host."
+  ],
+  "validation_limits": {
+    "reviewer": "Read source/diff and parsed Python syntax only. No imports executing main, guest reads, host inputs, tests/builds, runtime, source/canonical/root status edit or lease.",
+    "owner_remaining": "Actors owns actual receipt serialization/host replay and synthetic cache refusal rehearsals, source installation/preflight and any root-assigned runtime. This receipt does not claim those rehearsals passed.",
+    "claim": "Holder.Filter and Shielded recipient only; no Targets/Inside/damage immunity/raid completion or general reference semantics."
+  }
+}

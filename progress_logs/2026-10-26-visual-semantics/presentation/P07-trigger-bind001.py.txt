@@ -1,0 +1,56 @@
+"""Bind a complete actual C03/Current72/F29 prefix to the inspected writer."""
+import argparse,hashlib,json,re,sys
+from pathlib import Path
+sys.dont_write_bytecode=True
+SOURCE=Path('/tmp/d1-visual-semantics-20261026/presentation-trigger-finish-source')
+sys.path.insert(0,str(SOURCE/'tools'))
+from analyze_story_sensors import frames,sensor_records
+from decode_bap_schema_bits import ElfImageClient
+from offline_schema_record import NativeSchemaReader
+from verify_bubble_roundtrip import Bits,authority
+ELF=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf')
+
+def main():
+ parser=argparse.ArgumentParser(description=__doc__)
+ for name in ['trace','server-logs','context','output']:parser.add_argument('--'+name,type=Path,required=True)
+ args=parser.parse_args();assert not args.output.exists()
+ context=json.loads(args.context.read_text())
+ if 'result' in context:context=context['result']
+ assert context['catalog']=='last-array' and context['activity']=='last-array-b778e17af9ddec7d8e5bbda9fc25e689'
+ assert context['character_key']=='2000000011f35ec8' and context['current']['Index']==72
+ assert context['states']['ead551eb:29:23']=={'enabled':False,'activation_tick':0}
+ raw=args.trace.read_bytes();assert raw.endswith(b'\n')
+ clients={};ordinal=-1
+ for line in raw.splitlines():
+  row=json.loads(line)
+  if row.get('kind')=='bap_connection':ordinal+=1;clients[row.get('conn_index',ordinal)]=row['client']
+ logs=args.server_logs.read_text();peers=set(re.findall(r'session_id='+re.escape(context['session_id'])+r'.*?remote=([^\s]+)',logs));assert len(peers)==1
+ connection,=[index for index,peer in clients.items() if peer in peers]
+ assert hashlib.sha256(ELF.read_bytes()).hexdigest()=='c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8'
+ native=NativeSchemaReader(ElfImageClient(ELF,0x10000));joined=current=trigger=None
+ for conn,frame in frames(args.trace):
+  if conn!=connection:continue
+  body=bytes.fromhex(frame['payload_hex'])
+  if len(body)<21:continue
+  kind=int.from_bytes(body[9:13],'big')
+  if frame['id']==8 and frame['direction']=='client_to_server' and kind==3:
+   bits=Bits(body[21:]);fields=native.read(bits,0x80800E98);left=len(bits.data)*8-bits.pos;assert 0<=left<8 and (not left or bits.u(left)==0)
+   identity=fields[2]['value'];assert identity[2]['value']==0x400000000ABAD13F and identity[3]['value']==0x2000000011F35EC8
+   joined=dict(frame=frame['frame_order'],account_key_hex='400000000abad13f',character_key_hex='2000000011f35ec8',hardware_sha256=hashlib.sha256(bytes(item[0]['value'] for item in identity[0]['value'])).hexdigest())
+  elif frame['id']==8 and frame['direction']=='client_to_server' and kind==0x15:
+   decoded=authority(body[21:],allow_unparsed_tail=True).get('current',{})
+   if decoded.get('index',-1)>=0:current=dict(frame=frame['frame_order'],reference={key:value for key,value in decoded.items() if key!='peer'})
+  elif frame['id']==9 and frame['direction']=='server_to_client' and kind==5:
+   parsed=sensor_records(body[17:],include_payload=True)
+   for record in parsed['records']:
+    if (record['key'],record['variant'],record['index'])!=('ead551eb',29,23) or record['bits']<=2:continue
+    bits=Bits(bytes.fromhex(record['payload_hex']));reset,present=bits.u(1),bits.u(1);assert present
+    fields=native.read(bits,0x80800463);assert bits.pos==record['bits']==35;values={f['offset']:f['value'] for f in fields}
+    trigger=dict(frame=frame['frame_order'],epoch=parsed['epoch'],reset=reset,enabled=bool(values['0']),activation_tick=values['4']-0x80000000,bits=record['bits'],hex=record['payload_hex'])
+ assert joined and current and trigger
+ assert current['reference']=={key.lower():value for key,value in context['current'].items()}
+ assert trigger['epoch']==context['epoch'] and not trigger['enabled'] and trigger['activation_tick']==0
+ result=dict(checks_passed=True,expected_session_id=context['session_id'],current=context['current'],join=joined,current_C15=current,trigger_F29=trigger,connection=connection,epoch=context['epoch'],generation=context['generation'],occurrence=context['occurrence'],prefix=str(args.trace),prefix_sha256=hashlib.sha256(raw).hexdigest(),context=context,scope='complete actual fresh C03/Current/F29 owner join; contact/Mission End remain live prerequisites')
+ with args.output.open('x') as out:json.dump(result,out,indent=2);out.write('\n')
+ print(json.dumps({key:result[key] for key in ['checks_passed','expected_session_id','connection','current','epoch']}))
+if __name__=='__main__':main()

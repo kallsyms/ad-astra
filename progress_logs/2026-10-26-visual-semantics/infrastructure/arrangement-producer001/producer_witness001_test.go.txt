@@ -1,0 +1,90 @@
+package bap
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+// Execute the current installed-definition producer and actual equipment
+// writers for four exact retained visible contexts. No runtime is started.
+func TestArrangementProducerWitness001(t *testing.T) {
+	dir := os.Getenv("D1_ARRANGEMENT_PRODUCER_DIR")
+	if dir == "" {
+		t.Skip("explicit output directory required")
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, "retained-input001.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var input struct {
+		Records []struct {
+			Name        string `json:"name"`
+			Key         string `json:"key"`
+			PublicHash  uint32 `json:"public_hash"`
+			RawKind     uint16 `json:"raw_kind"`
+			Arrangement int    `json:"arrangement"`
+			Pattern     int    `json:"pattern"`
+			Bucket      string `json:"bucket"`
+			Slot        int    `json:"slot"`
+			RootReview  int    `json:"root_review"`
+		} `json:"records"`
+	}
+	if err := json.Unmarshal(raw, &input); err != nil {
+		t.Fatal(err)
+	}
+	if len(input.Records) != 4 {
+		t.Fatal("four retained contexts required")
+	}
+	character := db.Character{ID: "retained-titan", AccountID: "retained-account", Class: "titan"}
+	var output []map[string]any
+	for _, fixture := range input.Records {
+		definition, ok := investment.APIItemByRawKind(fixture.RawKind)
+		if !ok || definition.Hash != fixture.PublicHash || definition.Visual == nil {
+			t.Fatal("installed definition identity changed", fixture.Name)
+		}
+		visual := definition.Visual
+		if len(visual.Arrangements) != 1 || visual.Arrangements[0].ClassHash != 0 ||
+			visual.Arrangements[0].Index != fixture.Arrangement {
+			t.Fatal("retained classHash0 arrangement changed", fixture.Name, visual)
+		}
+		item := db.Item{CharacterID: character.ID, OwnerAccountID: character.AccountID,
+			Container: "equipped", Bucket: fixture.Bucket, RuntimeKeyHex: fixture.Key,
+			RawBAPKind: int(fixture.RawKind), PublicHash: int64(fixture.PublicHash), StackCount: 1}
+		record, err := equipmentRecordForItem(item, []db.Item{item}, character.Class)
+		if err != nil || record.arrangement != fixture.Arrangement || record.pattern != fixture.Pattern {
+			t.Fatal("actual record producer changed", fixture.Name, record, err)
+		}
+		var standalone, roster SchemaBitWriter
+		record.write(&standalone)
+		if err := writeRosterEquipment(&roster, character, []db.Item{item}); err != nil {
+			t.Fatal(err)
+		}
+		world, err := buildGameplayEquipmentBody([]db.Item{item}, character.Class)
+		if err != nil {
+			t.Fatal(err)
+		}
+		output = append(output, map[string]any{
+			"fixture": fixture, "definition": definition, "item": item,
+			"producer": map[string]any{"key": record.key, "kind": record.kind,
+				"pattern": record.pattern, "arrangement": record.arrangement, "dyes": record.dyes},
+			"bodies": []map[string]any{
+				{"context": "standalone8080183c", "schema": "8080183c", "body_hex": hex.EncodeToString(standalone.Bytes()), "bits": standalone.BitLen(), "prefix_bits": 0},
+				{"context": "roster-equipment-field", "schema": "808045d9", "body_hex": hex.EncodeToString(roster.Bytes()), "bits": roster.BitLen(), "prefix_bits": 1},
+				{"context": "gameplay-world", "schema": "808017fd", "body_hex": hex.EncodeToString(world), "prefix_bits": 0},
+			},
+		})
+	}
+	raw, err = json.MarshalIndent(map[string]any{"passed": true, "records": output}, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "producer-output001.json"), append(raw, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

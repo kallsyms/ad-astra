@@ -1,0 +1,51 @@
+{
+  "format_version": 1,
+  "baseline_commit": "321cf163fb99358d50f82d9c91bd3ecb969d6843",
+  "status": "no-production-test-note-change",
+  "source_manifest": "progress_logs/2026-10-23-mission-second-pass/integration-final/tested-source-manifest.json.gz",
+  "source_manifest_sha256": "2fe5ff8b39fc5934d5368aa8bff330e69a132f0dda23ea850e4813d4447d2e1d",
+  "activity_source_pins": {
+    "v2/internal/bap/content/restoration_sensor_catalog.json": "efcb4fd28595894aa429ab6fb403e5bc83694a9c377430eee94b11fc29d01e90",
+    "v2/internal/bap/restoration_initialization.go": "fc03c62252f499c0a3826608756448664116c9f141a53fbc0ab4f3effb34d5ea",
+    "v2/internal/bap/restoration_initialization_test.go": "6d62b4c519475ca5fe7c1faf1655d98de9ad7e0a7db140175cc1e5fe5ed8787f",
+    "v2/internal/bap/restoration_mission.go": "3748e02f7e668850d12ad941fbb978e407cac4926d22f8a190f52ba05862fd8b",
+    "v2/internal/bap/restoration_mission_test.go": "5fbb3c0a46688ae5f7bacd70122f0d0808d021aec05867557264e348fc39a62c",
+    "v2/internal/bap/restoration_music.go": "ad421daca1c63be90ee2a79a531ab3045e82b957380a9e2abdc30c6e67e56e68",
+    "v2/internal/bap/restoration_music_test.go": "03f0b38db16d938784a238c69e2268455fa6945d2d40639e478c85f25c1140d5",
+    "v2/internal/bap/restoration_network_closure_test.go": "295c3f2ecbd2154a35493aa3af73e99259c4fad79986a368eac9afd856b4e004",
+    "v2/internal/bap/restoration_population.go": "1e4811288201f23a1fc77cd6e24bd06a2af046e8fa1d094cb8187a8129cbb248",
+    "v2/internal/bap/restoration_population_test.go": "5bdd7ca46a60cdd325c6c88b0837f717f612f4d310dd39e30e032d5e14fcee25",
+    "v2/internal/bap/restoration_presentation.go": "8028aa66ca522090e18fcaffd9a708581d099f48d8f5bba4c3b7f4daffb0c686",
+    "v2/internal/bap/restoration_presentation_test.go": "8965fbc077fa000f7ba7bc5426d05514ebeab9617abd5fa6c3d306d34145cddf",
+    "v2/internal/bap/restoration_private_transition_test.go": "028ebd998a106e548bf986c341d207cc2f0f93a9c5b8768ebb02d29dc0ade2bc",
+    "v2/internal/bap/restoration_scan.go": "82bb27a0ffbadc015338615a36cf473489e126cd91e43a49b17350cc42e100f1",
+    "v2/internal/bap/restoration_scan_test.go": "718857f87fc84d31e234f972aa5f2421b3b26e8bf6e428827392149ae7c0087f",
+    "v2/internal/bap/restoration_test.go": "7c6e4e2dc485cf5ffa9f5951eaac6eccbf320ef17660bb3c897df9b2aaaca996",
+    "v2/internal/bap/testdata/restoration-reinforcement-hardware.json": "f8e306090bca51770bfe48bea984016e602a8baa2b192ef2a61ef0d85f86d5f9",
+    "v2/internal/bap/testdata/retail-presentation/restoration-network-ack.json": "473ef9281417710ce514d3aee1bd1ad6fb684719924efc6a51decfcc64cf7d98",
+    "v2/internal/game/restoration_definition.go": "a9c20937b9dbe38e6d859e7eddcf6d2baf0a1966a87443fd62eca6f0ae1dee81",
+    "v2/internal/game/restoration_population_test.go": "c0a4448b5696bee6798e8f9d53d58d5d6f3ec7f5bf12fdf671722f971d7d7b4e",
+    "v2/internal/game/restoration_respawn_test.go": "e434b93be44d1456371cc267241408f58db785a0ccba7c596df0deec8e0f1a1d",
+    "v2/internal/game/restoration_scan_test.go": "3ebb4a7602bf071a23e8b9a1361deae3af18f90b91812e340d3ef0d08bc26bab",
+    "v2/internal/game/scripts/restoration.js": "214dc6eeea367cab9acafb4570f31cfd7cc14bc541cac3403328acc90c995803"
+  },
+  "all_activity_pins_match_baseline": true,
+  "selected_original_payloads_verified": 11,
+  "original_capture_sha256": "f2c98a8cb8e38ae4b87e1236e587d40cf514a71d3223fce2994ede1d78e52099",
+  "health_fixture": "v2/internal/bap/testdata/restoration-reinforcement-hardware.json",
+  "health_fixture_sha256": "f8e306090bca51770bfe48bea984016e602a8baa2b192ef2a61ef0d85f86d5f9",
+  "inherited_checks": {
+    "report": "progress_logs/2026-10-23-mission-second-pass/integration-final/README.md",
+    "full_Go": "11137pass,2skip on production-identical predecessor;198focusedpasses on test-only lint successor.",
+    "build": "PASS production-identical predecessor.",
+    "staticcheck": "v0.8.1 PASS finalsuccessor.",
+    "new_worker_tests_or_build": "None; no-change audit inherits exact combined baseline under contract."
+  },
+  "limits": [
+    "No new native/audible acceptance, timing parity, generic actor/speech scheduler or exact crowd census.",
+    "Reused capture and recordings are not new independent runs.",
+    "No RPCS3,code/test/note edit,commit or push."
+  ],
+  "source_config_recheck": "All4existing config hashes match the prior exact receipts.",
+  "report_checks": "JSON/links/trailing-whitespace PASS"
+}

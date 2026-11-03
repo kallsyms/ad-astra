@@ -433,7 +433,7 @@ func TestWakeningStartsOnlyThroughAuthenticatedCurrentReadyAndStarted(t *testing
 	}
 	publishedGlobal, err := ParseGlobalActivityState(globalBody)
 	if err != nil || !core.Published || publishedGlobal.ResourceChecksum != wakeningFixture(t).word(t, "80d4c0a8", 8) ||
-		publishedGlobal.InsertionPoint != 48 || publishedGlobal.SpawnHash != theWakeningInitialSpawn {
+		publishedGlobal.ReferenceIndex != 48 || publishedGlobal.ReferenceHash != theWakeningInitialSpawn {
 		t.Fatalf("authenticated admission published the wrong resource checksum/start: %+v, %v", publishedGlobal, err)
 	}
 	assertCold := func() {

@@ -1,0 +1,28 @@
+{
+  "date": "2026-10-31",
+  "extends": "source-recipient005.json",
+  "extends_sha256": "40c0703a67753699961058fbe363a0c4f9fdf353cfed23d034f723a4f2a768c5",
+  "reason": "The initial two selected source windows ended before their decisive final instructions. Preserve005 and add complete function spans.",
+  "qualified_instructions": [
+    "00c5bea0..beb4 loads merged flag byte, sign-extends and compares exactly2 before true. Function begins00c5be6c; historical00c5be74 names its continuation.",
+    "002a34c4 returns resolved root+4; constructor0046a4dc adds20, reaching file+24. These offsets are hexadecimal."
+  ],
+  "parent_array_clarification": "file+24 has25pairs,16B each, of two8B list headers. Derived wrapper slot14 selects first list through00d99014 or second via0046a6fc(+8). All30exactf256references retained005 were parsed using pair/bank/entry and remain correct.",
+  "raw_native_spans": [
+    {
+      "name": "runtime_boolean_complete_function",
+      "start": "00c5be6c",
+      "bytes": 84,
+      "hex": "7c0802a64813cbb5f821ff81f8010090609f00004bfd87fd7fe40734606500003860000028042000408000247c85201478840020888400047c8407743084fffe2c0400004082000838600001382100804813cbcc",
+      "sha256": "120ccf649134dd1e8c9f3715ced2530577e3921dd27d79377dba4fb9794c2392"
+    },
+    {
+      "name": "global_requirement_accessor_complete_function",
+      "start": "002a33e8",
+      "bytes": 228,
+      "hex": "3c8001ab3ca0018980c4515080a56d502c060000408200588063000080e500007c666e70546304fe54c874be610803ff7d06303854c630327cc7301478c6002080e600307c6339d680e6001080c600347c6718147867002080e700087ce630387cc6181078c6002090c4515030645150808300142c040000408200588086001880a500007c866e70548404fe54c774be60e703ff7ce6303854c630327ca5301478a5002080c500307c8431d680c5001080a500347c8620147886002080c600087cc528387c8520107884002090830014386000002c04000041820008306400044e800020",
+      "sha256": "91a4c9a129e53098e3474eaff21b1e4deb0efae95aab92d8ac80aaa63c4cc84d"
+    }
+  ],
+  "no_runtime_or_status_change": true
+}

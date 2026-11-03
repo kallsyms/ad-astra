@@ -1,0 +1,33 @@
+{
+  "id": "director-peer-setup-release-state-addendum003",
+  "created_utc": "2026-10-31T23:35:17.031825+00:00",
+  "source_proof": "infrastructure/director-peer-setup-stage-source003.json",
+  "source_proof_sha256": "9ed82aa536c6529e68a54c08e3f536c0b6557631d69156c57e7e6485707dba09",
+  "review_scope": "Current setup-handle allocation/use and separate peer-publication lifetime; no broad safety or completeness claim.",
+  "findings": [
+    "directorPeerSetupStatusHandle echoes an incoming handle or allocates from a monotonic registry counter. No current per-handle setup record is consulted by reservations/admission. The allocation counter is not a resource handle and must not be reset on subtype3.",
+    "Subtype2 also records Director peer name/record and may publish an owned peer. These are separate from the echoed setup handle; current publication scope includes account, character, main stream, generation, selection and C03 service token/connection.",
+    "Tower discovery uses its retained live member/host state and cached peer identity. World admission uses current owned service/publication contexts. Departure, selection and session cleanup retire those scopes separately.",
+    "A subtype3 acknowledgement does not prove that an active C03 peer/service has ended. This review found no concrete stale-handle-to-admission dependency that justifies clearing those independent caches on release."
+  ],
+  "decision": "No behavior change. Do not reset the handle counter or retire active C03/publication state merely from the release naming correction. A future actual stale-publication observation would require its own scoped investigation.",
+  "source_pins": [
+    {
+      "path": "v2/internal/bap/server.go",
+      "sha256": "019bbd0b1ddeb9973014dedc38fd9f79a6f173f52ae0e67a0d3f39ab443fb8f5"
+    },
+    {
+      "path": "v2/internal/bap/peer_publication.go",
+      "sha256": "29edac1bd7ddd1b583d2ad739a2eb88f36218edf7514c7cf2d18ecac012a8e23"
+    },
+    {
+      "path": "v2/internal/bap/tower_instance.go",
+      "sha256": "09abc048953aa9ddf2f317fadf8f3c57e3637b3daeec6564ce53ed1328492be2"
+    },
+    {
+      "path": "v2/internal/bap/activity_resource_state.go",
+      "sha256": "28b1690f637668fa422241643f5f668a1443bf224d52241c2cb8d443d9109145"
+    }
+  ],
+  "new_runtime_or_tests": false
+}

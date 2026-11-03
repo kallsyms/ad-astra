@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "status": "Source qualification only; no gameplay result, serving build or emulator run",
+  "source_ids": {
+    "selected_ability_triples": "sym_dd38f0cc1e4b13bc093f2d00",
+    "acquired_steps_held": "sym_0dfe23e5ae17686eb79763c3",
+    "installed_pattern_indices": "sym_22b8a5d4bb3a0b02f49e31d2"
+  },
+  "source_contract": {
+    "wire": "80801732 root 4 is native 80801846 talent state at item +0x28. Its field 1 is five selected triples at talent +0x10, hence item +0x38. Each component is signed 8-bit with -1 absent, encoded with the native bias.",
+    "triple_meaning": "Node index, native step index, ability index. The selected slot is the outer array position. These are not acquired-step bytes or the API's flattened stepIndex.",
+    "Go_derived_companion": "investment.ActiveAbilityPatterns checks the acquired Nodes count and selected grid/property/ability. stored_metadata.go emits the resulting five pattern records in World build field 4. This separate native representation must be disclosed and held or independently varied in a controlled experiment.",
+    "Go_switch_limit": "UpgradeItemTalent rejects SwitchOnly for ordinary subclasses. A 0321 purchase jointly acquires and selects a previously unacquired node. Neither normal purchase nor an unsupported 0322 switch is an isolated selected-binding control."
+  },
+  "native_joins": [
+    {
+      "id": "triple_to_installed_ability",
+      "source": "00c52970..00c52ac0",
+      "finding": "The resolver rejects any -1 triple component, resolves talent Grid +0x20 through manager slot +0x258, bounds-checks node and step, resolves the property with Rolls +0x46 through 00c52848, bounds-checks the ability index and returns a 16-byte installed record. That record's byte +0xb is a signed pattern and +0xc is the slot.",
+      "limit": "This resolver does not itself read Nodes +0x22 to establish acquisition. Acquisition legality is held separately; no native acquired-step predicate is inferred from this helper."
+    },
+    {
+      "id": "selected_item_recomputation",
+      "source": "00c58168..00c581e0",
+      "finding": "The native caller passes item +0x28 talents and successive triples at item +0x38 + slot*3 to 00c52970. A nonempty returned pattern byte +0xb is copied into output +0x10 + slot*0x44.",
+      "limit": "This exact five-record recomputation exists, but the containing entry/caller and its precedence in the currently owned gameplay lifetime have not been bound. It is not proof that a standalone item update overrides an already received World vector."
+    },
+    {
+      "id": "received_World_to_owned_assembled_state",
+      "source": "re-world-stats-002/copy-chain-source-review.json",
+      "finding": "The qualified World role/class/key lookup and 0046ed4c/0046f0c0 copy place 80801855 at assembled +0x408. Field 4 is five 0x44-byte records at assembled +0x418. 002b7084 and 007227dc copy the matched current character into player +0x840, yielding the first pattern at player +0x1258.",
+      "limit": "The exact earlier World copy and player-pool identity are reused. This is source routing, not an ability visual acceptance."
+    },
+    {
+      "id": "received_pattern_to_asset_and_modifiers",
+      "source": "0071fbd4..0071fd2c",
+      "finding": "For each of five records, the loadout materializer reads assembled +0x418 + slot*0x44. It resolves the signed pattern through 002a6818, resolves the selected row's first-word asset hash through 002086cc/002086d8, and stores the asset handle at materialized +0xcc8 + slot*0x8c and pattern at +0xccc. It applies the sixteen per-record modifier hashes and the separate global modifier set through 002cd724.",
+      "limit": "Asset resolution and modifier application do not by themselves name a thrown projectile or prove that an ordinary input invokes it. The exact table request is pattern-table-request001.json."
+    },
+    {
+      "id": "ordinary_player_materialized_cache_commit",
+      "source": "00720198..00720344; 0072034c..00720950; 00326184..003261e0; 00325c14..00326154; 002e2738..002e2c34",
+      "finding": "The source-qualified current player pool has stride 0x2930. Ordinary loadout application builds materialized state with 0071f86c, compares it through 00326184 and commits through 002e2738. The latter copies each 0x8c-byte ability record from materialized +0xcc8 to player +0x21d8; its pattern is player +0x21dc. These two caches can distinguish the held received World copy from materialized active selection in a future guarded read.",
+      "limit": "No current native read or precedence result is claimed here. The retained owned-loadout-apply-full.txt window also includes neighboring routines after 00720954; those bytes are not all one function."
+    },
+    {
+      "id": "spawned_entity_apply_boundary",
+      "source": "00325c14..00326154; 00329ddc..0032acb8; 00977308..00977374; 009769a8..00976a10",
+      "finding": "For the spawned entity resolved from player +0x644, 00325c14 invokes 00329ddc with old/new materialized state. It copies the ability records into entity +0xd88 and forwards the new loadout through configured interface calls. 00977308 reads the actual metadata callback pair at +0x58/+0x5c; 009769a8 uses +0xf8/+0xfc. Both implement this-adjustment and possible virtual dispatch before invoking the callback.",
+      "limit": "The actual receiver metadata/class for the owned player's +0xa0/+0xa4/+0xa8/+0xac context is not recovered. Do not name these generic callbacks grenade firing or equate them to a known vitality/super component. A real controlled throw can answer the narrow effect question without enumerating the whole interface catalog."
+    }
+  ],
+  "candidate_definition": {
+    "grid_index": 132,
+    "grid_hash": 4027063972,
+    "progression_index": 109,
+    "A": {
+      "selected": [
+        15,
+        0,
+        0
+      ],
+      "pattern": 32,
+      "public_name": "Flashbang Grenade",
+      "public_step_hash": 3844755601
+    },
+    "B": {
+      "selected": [
+        16,
+        0,
+        0
+      ],
+      "pattern": 23,
+      "public_name": "Pulse Grenade",
+      "public_step_hash": 79448980
+    },
+    "public_manifest_sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+    "public_source_limit": "Pinned public labels and descriptions are a separate source from installed native pattern/asset lookup and actual gameplay. The initial tentative Lightning label for node 16 was corrected before any runtime or implementation.",
+    "legal_preparation": "Hold acquired step count 1 for both nodes 15 and 16 and item XP[0] = 31000, with only the selected triple changed during measurement. Keep the grenade exclusive set [1,15,16] as selection context; do not infer that acquisition must delete its sibling's purchased step. Current supported purchase code acquires and selects without resetting previously acquired node counts."
+  },
+  "rejected_or_unqualified_leads": [
+    "0071eea0 consumes assembled gear lists, not the ability records at +0x418. The historical exploratory filename ability-cache-materializer.txt is not a semantic finding.",
+    "002979f4 and nearby exact-offset matches were static-address registration, not an owned ability getter.",
+    "00c51c6c builds pattern bitsets from acquired installed ability records and dependency triples, but no direct executable caller was found in the bounded branch scan. This is not consumer absence proof.",
+    "Four candidate reads at 0043051c/00474238/004eb254/004ec2c8 load global 018f21d8, not player +0x21d8. They are not the same cache merely because the displacement matches.",
+    "004f6cf4 does have the exact player-pool base/stride and walks six materialized asset handles, but feeds an asset-processing helper. No throw/input semantic is assigned to that helper."
+  ],
+  "evidence": {
+    "native_originals": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/re-talent-gameplay-consumer001",
+    "query_logs": "epyc2:/tmp/d1-visual-semantics-20261026/equipment-talent-consumer001",
+    "query_policy": "Authoritative nonblocking lock, readOnly/noanalysis, max 2 CPUs. All queries completed and the lease was released; no project mutation or current process remains.",
+    "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "instruction_integrity": "Each new quoted native window has its own remote manifest and byte-for-byte pristine/boot comparison. Candidate scans are explicitly not type or absence proofs."
+  },
+  "next_action": "Run the root-reviewed narrow item control or preauthorized separately labelled World fallback, after normal owned fixture/application and positive gameplay A checks. No further indirect interface graph is required.",
+  "installed_pattern_table": {
+    "receipt": "progress_logs/2026-10-26-visual-semantics/infrastructure/equipment-grenade-pattern-table-receipt-001.json",
+    "tag": "80a5e1dc",
+    "schema": "80803432",
+    "bytes": 1096,
+    "sha256": "9ad2113b1fb3d442c91d40a61bebb7e5b658ab3060c57454dae52546ec8dd2a5",
+    "count": 38,
+    "rows_raw_offset": 32,
+    "row_stride": 28,
+    "row23_asset_hash": "2dc073a3",
+    "row32_asset_hash": "d8228d44",
+    "six_other_words_identical": true,
+    "limit": "Configured asset hashes and legal source domain only; no child traversal or actual throw inferred."
+  },
+  "2026-10-28_cache_address_correction": {
+    "original_preserved": "The original finding and failed +0x1258 read remain above and in the sealed initial refusal.",
+    "corrected_assembled_expression": "0x840 + 0x418 = 0xc58",
+    "materialized_direct_copy": "002e2b78..90 directly copies materialized +0xcc8 / pattern +0xccc to player +0x21d8 / +0x21dc. The equivalent offset difference is +0x1510, without claiming an independent in-place object.",
+    "evidence": "cache-offset-correction001.json; seven exact pristine instruction words verified.",
+    "status": "Read-only guard corrected; no restart or native write."
+  }
+}

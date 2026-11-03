@@ -1,0 +1,16 @@
+{
+  "date": "2026-10-27",
+  "status": "root-approved comment applied",
+  "file": "v2/internal/bap/activity_admission_state.go",
+  "before_sha256": "d73844a75367711f8cedf89588c1ada7ab3c0a982d11a7ddbf9eafe018e66384",
+  "after_sha256": "050b599a0ea9e3b4e694468c2130819a28273dcd4958098aac65aeabe19ada08",
+  "change": "Only the three approved CinematicPhase comment lines; removing them reproduces the exact prior dirty file. Existing timer comments and spawn naming/JSON compatibility edits preserved.",
+  "source_review": "cinematic-stopping-consumer-review-002.json",
+  "checks": {
+    "gofmt": "passed",
+    "scoped_git_diff_check": "passed",
+    "exact_preexisting_dirty_file_reconstruction": "passed"
+  },
+  "serving_behavior_change": false,
+  "tests_or_runtime": "None required for comment-only change; no runtime or build."
+}

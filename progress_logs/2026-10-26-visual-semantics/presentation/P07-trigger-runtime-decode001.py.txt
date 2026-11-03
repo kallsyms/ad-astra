@@ -1,0 +1,58 @@
+"""Offline complete F29/C12 decode for the closed exact earned-finish launch."""
+from pathlib import Path
+import hashlib,json,sys
+sys.dont_write_bytecode=True
+SOURCE=Path('/tmp/d1-visual-semantics-20261026/presentation-trigger-finish-source')
+sys.path.insert(0,str(SOURCE/'tools'))
+from analyze_story_sensors import frames,sensor_records
+from analyze_collection_trial import incident
+from offline_schema_record import NativeSchemaReader
+from decode_bap_schema_bits import ElfImageClient
+from verify_bubble_roundtrip import Bits
+ROOT=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/trigger-finish001/runtime001-closed')
+TRACE=ROOT/'evidence/server/traces/decrypted_bap.jsonl'
+ELF=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf')
+sha=lambda b:hashlib.sha256(b).hexdigest()
+assert sha(ELF.read_bytes())=='c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8'
+gate=json.loads((ROOT/'deployed-host/admission.json').read_text()) if (ROOT/'deployed-host/admission.json').exists() else json.loads((ROOT/'evidence/deployed-host/admission.json').read_text())
+conn=gate['connection'];native=NativeSchemaReader(ElfImageClient(ELF,0x10000));publications=[];reports=[];joins=[];incident_counts={}
+for connection,frame in frames(TRACE):
+ if connection!=conn:continue
+ body=bytes.fromhex(frame['payload_hex'])
+ if frame['id'] not in (8,9):continue
+ header=21 if frame['id']==8 else 17
+ assert len(body)>=header and len(body)==header+int.from_bytes(body[13:17],'big')
+ kind=int.from_bytes(body[9:13],'big');data=body[header:]
+ meta={'frame':frame['frame_order'],'time':frame['frame_ts'],'connection':connection,'body_bytes':len(data),'body_sha256':sha(data)}
+ if frame['id']==9 and kind==5:
+  envelope=sensor_records(data,include_payload=True)
+  for record in envelope['records']:
+   if (record['key'],record['variant'],record['index'])!=('ead551eb',29,23):continue
+   bits=Bits(bytes.fromhex(record['payload_hex']));reset,present=bits.u(1),bits.u(1);fields=native.read(bits,0x80800463) if present else []
+   assert bits.pos==record['bits']
+   values={f['offset']:f['value'] for f in fields}
+   publications.append(dict(meta,epoch=envelope['epoch'],reset=bool(reset),present=bool(present),bits=record['bits'],payload_hex=record['payload_hex'],fields=fields,enabled=bool(values['0']) if present else None,activation_tick=values['4']-0x80000000 if present else None))
+ elif frame['id']==8 and kind==3:
+  bits=Bits(data);fields=native.read(bits,0x80800E98);padding=len(data)*8-bits.pos;assert 0<=padding<=7 and bits.u(padding)==0
+  identity=fields[2]['value'];assert identity[2]['value']==0x400000000ABAD13F and identity[3]['value']==0x2000000011F35EC8
+  joins.append(dict(meta,parent='400000000abad13f',character='2000000011f35ec8',hardware_sha256=sha(bytes(x[0]['value'] for x in identity[0]['value'])),complete_bits=bits.pos,padding=padding))
+ elif frame['id']==8 and kind==0x12:
+  parsed=incident(data)
+  for tag in parsed['events']:incident_counts[str(tag)]=incident_counts.get(str(tag),0)+1
+  if parsed['events']!=[2665] or parsed['arguments']:continue
+  raw=bytes.fromhex(parsed['payload_hex']);bits=Bits(raw)
+  serial,subject_kind,subject=bits.u(32),bits.u(3)-1,bits.u(64);player=bits.u(64)
+  opaque=[bits.u(n) for n in (6,64,64,1,3,2)]
+  registry,family,index=bits.u(32),bits.u(7)-1,bits.u(16)-32768;unknown=bits.u(32)
+  padding=len(raw)*8-bits.pos;assert 0<=padding<=7 and bits.u(padding)==0
+  reports.append(dict(meta,serial=serial,subject_kind=subject_kind,subject=f'{subject:016x}',player=f'{player:016x}',registry=f'{registry:08x}',family=family,index=index,unknown48=unknown,opaque=opaque,payload_hex=raw.hex(),padding=padding,owned=subject_kind==1 and subject==player==0x2000000011F35EC8))
+assert len(joins)==1 and joins[0]['hardware_sha256']==gate['join']['hardware_sha256']
+selected=[x for x in reports if x['registry']=='ead551eb' and x['family']==29 and x['index']==23]
+assert len(selected)==1 and selected[0]['owned'] and selected[0]['serial']==2653942
+full=[x for x in publications if x['present']]
+assert all(x['bits']==35 for x in full)
+true=[x for x in full if x['enabled']];assert len(true)==1 and true[0]['activation_tick']==6132
+assert true[0]['time']<selected[0]['time']
+after=[x for x in full if x['time']>selected[0]['time']];assert after and after[0]['enabled'] is False and after[0]['activation_tick']==0
+result={'scope':'Complete original C03/F29/C12 exact owned primary; paired Enabled+ActivationTick only','trace_sha256':sha(TRACE.read_bytes()),'ELF_sha256':sha(ELF.read_bytes()),'connection':conn,'joins':joins,'publications':publications,'incident_counts':incident_counts,'reports':reports,'selected_report':selected[0],'true_publication':true[0],'ordinary_false_cleanup':after[0]}
+p=ROOT/'runtime-native-decode001.json';assert not p.exists();p.write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({'out':str(p),'sha256':sha(p.read_bytes()),'F29_total':len(publications),'F29_complete':len(full),'true_frame':true[0]['frame'],'report_frame':selected[0]['frame'],'cleanup_frame':after[0]['frame'],'report_serial':selected[0]['serial']}))

@@ -1,0 +1,72 @@
+{
+  "experiment_id": "P01-MAP-004",
+  "canonical_case_id": "presentation::ObjectiveWaypoint.MapBubble",
+  "source_ids": [
+    "sym_ef05b08b4df872d7f652aa51"
+  ],
+  "status": "inconclusive",
+  "root_review": 178,
+  "root_review_evidence": "waypoint-map-root-independent-review004.json",
+  "native_summary": "P01-map004-native-summary.json",
+  "closure": "P01-map004-closure.json",
+  "plan": "P01-map-plan004.json",
+  "actual_originals": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-waypoint-map-004/",
+  "trace": {
+    "path": "decrypted_bap.jsonl",
+    "bytes": 419938,
+    "sha256": "a725f61ce5307739c581ad859565af9aca32dd5b879014ae4f5be71f00bf6537"
+  },
+  "native_decode": {
+    "path": "native-map-review004.json",
+    "bytes": 227258,
+    "sha256": "f31c04830e58d3fe408505a396cd842388a70f3b1c785ddf7f8678ded88042b3"
+  },
+  "authority": "Full2481-bit original F32 records357/491/505: sole Map7\u219213\u21927, raw signed-bias2147483655\u21922147483661\u21922147483655; A2 payload byte-identical to original357. Exact writer contexts62/64 and receipts join original frames491/505.",
+  "observed_native": "Same admitted Current56/current-map7/owner/player/GROUP0/character/camera/root, effective mode0, Kind9, Source null and concrete F44 Target. Candidate/selected maps7\u219213\u21927 and equality1\u21920\u21921. Selected registration, candidate flag1 and singleton UI remain; all6 exact UI record byte strings equal.",
+  "observed_pixels": "Original A/B/A2 retain the white diamond in the same location. Ordinary Ghost/hand/sky animation differs; no controlled marker change was observed.",
+  "images": [
+    {
+      "path": "originals/P01-MAP-004-A-original.png",
+      "sha256": "706e5c1531a3011b83732068fc114bce5be60ad7945203880c1cab72e0d705fa",
+      "bracket": [
+        1793142586.0543623,
+        1793142587.198913
+      ]
+    },
+    {
+      "path": "originals/P01-MAP-004-B-map13.png",
+      "sha256": "610160434bae02ff5eeed3bb86df9393b54e1fc65a4cfcff0f169ab4065e0f13",
+      "bracket": [
+        1793142604.755297,
+        1793142605.9847848
+      ]
+    },
+    {
+      "path": "originals/P01-MAP-004-A2-captured-map7.png",
+      "sha256": "8b72f4815fa5f0f8a2a2a024a03f271f3c8e1a95fd5d6fa258e31cdfa6b482c1",
+      "bracket": [
+        1793142609.9255028,
+        1793142611.1288826
+      ]
+    }
+  ],
+  "writes": [
+    {
+      "case_id": "P01-MAP-004-B-map13",
+      "finished_unix_milli": 1793142601871,
+      "original_frame": 491
+    },
+    {
+      "case_id": "P01-MAP-004-A2-captured-map7",
+      "finished_unix_milli": 1793142606120,
+      "original_frame": 505
+    }
+  ],
+  "limits": [
+    "Delivered destination/equality changes are not visible semantic verification. Keep MapBubble inconclusive in this mode0/Kind9/target-resolving context.",
+    "No Source/Position/Kind, map residency, safe-floor, checkpoint, completion or reward promotion.",
+    "Root178 independently verified55 listed originals, viewed3 PNGs, decoded6 exact F32 records, checked six native UI snapshots, timings and closure."
+  ],
+  "cleanup": "Both owned processes stopped; active request disabled; normal stopped235 endpoint/config/launchers/DB selection restored;14 gameplay tables SQL-EXCEPT identical to immutable5950a336 fixture.",
+  "next": "Bounded source-only check of actual native F32 source80cc3a29/definition offset0x464 for an authored differing-mode row or a separate ready consumer. No repeat of mode0."
+}

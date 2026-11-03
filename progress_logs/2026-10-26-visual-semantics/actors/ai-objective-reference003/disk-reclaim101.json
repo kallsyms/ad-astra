@@ -1,0 +1,51 @@
+{
+  "id": "actors-bounded-disk-recovery101",
+  "status": "completed_bounded_batch_remaining_shortfall_explicit",
+  "receipt": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/ai-objective-reference003/disk-reclaim100.json",
+    "sha256": "6428e0f2d973a3c9920fbd8934c4ea04da44e6a1a1cef0bef7e1ed57899c9f3b"
+  },
+  "files_reclaimed": 231,
+  "allocated_bytes_reclaimed": 301608960,
+  "measured_free_delta_bytes": 301416448,
+  "last_actual_free_bytes": 1544495104,
+  "staging_floor_bytes": 1610612736,
+  "remaining_shortfall_bytes": 66117632,
+  "archives": [
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/closed-media-reclaim098/actor-media098.tar.gz",
+      "bytes": 223869573,
+      "sha256": "552c72cc8a657fbee93fbfbc409ac3dd99f71debd7415a058e9b32dd4b8aef55",
+      "reread_sha256": "552c72cc8a657fbee93fbfbc409ac3dd99f71debd7415a058e9b32dd4b8aef55",
+      "mount": {
+        "source": "192.168.1.8:/mnt/Tank/srv",
+        "target": "/mnt/srv",
+        "fstype": "nfs"
+      }
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/closed-media-reclaim098/ownerteam-media099.tar.gz",
+      "bytes": 19513713,
+      "sha256": "6372290c777dcf95d88535e51d944477cd2ce9c9e11edc765b8f086c14d52b90",
+      "reread_sha256": "6372290c777dcf95d88535e51d944477cd2ce9c9e11edc765b8f086c14d52b90",
+      "mount": {
+        "source": "192.168.1.8:/mnt/Tank/srv",
+        "target": "/mnt/srv",
+        "fstype": "nfs"
+      }
+    }
+  ],
+  "restore_map": "disk-reclaim100.json#/files: each original path, archive host/path/member and original SHA256",
+  "final_candidate": {
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/environment/taniks042/evidence/server/native1683-traces",
+    "files": 4,
+    "content_bytes": 7869600,
+    "allocated_bytes": 7888896,
+    "reclaimed": false,
+    "reason": "Too small to address remaining shortfall; root instructed stop if small."
+  },
+  "tmpfs_98MB_log_not_reclaimed": true,
+  "profiles_caches_DB_tools_JSON_proofs_raw_packets_active11916_and_accepted003_preserved": true,
+  "root430_pins_and_local_originals_unchanged": true,
+  "no_additional_cleanup_planned": true
+}

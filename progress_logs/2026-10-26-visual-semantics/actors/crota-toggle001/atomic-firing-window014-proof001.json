@@ -1,0 +1,56 @@
+{
+  "status": "offline_atomic_replay_correction",
+  "source_baseline": "baseline008-late-zero-correction001.json",
+  "successful_camera": {
+    "path": "EPYC actors/crota-toggle001/evidence/toggle-baseline008/camera-baseline-magazine1.jsonl",
+    "sha256": "ad34533aeae7ef82b90bef0bb57629e6868df53538d89feedac36532f704c676",
+    "planned_count": 161,
+    "target_bounds": [
+      [
+        -628.107421875,
+        -609.2036743164062
+      ],
+      [
+        761.6238403320312,
+        780.5750122070312
+      ],
+      [
+        -1134.660888671875,
+        -1132.698974609375
+      ]
+    ],
+    "player_feet": [
+      -645.4408569335938,
+      782.34521484375,
+      -1142.8707275390625
+    ]
+  },
+  "comparison009": {
+    "target_fixed": [
+      -656.7568359375,
+      797.2151489257812,
+      -1134.5074462890625
+    ],
+    "native_shield": "all1; no treatment"
+  },
+  "correction": [
+    "At most12-second full3D lane wait, exact floor and process/player/target guards rechecked before aim/fire.",
+    "Fresh candidate re-read; no model boundary between candidate and firing.",
+    "Floor drift also terminates an active sequence.",
+    "Actual controller-start event bounds shield-zero qualification; zeros during wait do not count.",
+    "Whole comparison100 seconds unchanged; no writer retry or cleanup-guard relaxation."
+  ],
+  "files": {
+    "aim_fire008.py": "7311d9bf01e4b0fa2cd43c8662d3f940e04dbe889809203c4a4c9dc843ff90fc",
+    "run_toggle014.py": "92b695db30f0268df1b0158aec8eb9b307df5d31a78f11f52a5909bed9bca1cd",
+    "test_atomic_fire008.py": "6f89870a76e7974daf3409bfebc606f24069fd7e373366e97ba7dd34b674ad48",
+    "test_caller014.py": "2363e12af0c1a036aa5599e29791b1882d619355c19764c249d08aae7c67fcd5",
+    "test_cli014.py": "77a49a2ee2a1b4dc40349425aaa5a3dbe71aa485295c7b5ef0de67cbfbc01959"
+  },
+  "actual_image_tests": "runtime003-closed/atomic014-actual-image-tests.json",
+  "tests_passed": 30,
+  "limits": [
+    "Measured replay lane is not a universal collision or visibility proof.",
+    "Fresh A must reproduce native Shield0 before any B field publication."
+  ]
+}

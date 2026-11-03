@@ -1,0 +1,59 @@
+{
+  "source": "/tmp/d1-visual-semantics-20261026/presentation-rewards-v2-source",
+  "source_receipt_sha256": "9e0e84f527892c8396e2d7ab2a3180aad5a0bf530c9571ce6fa3b1a5f53072b7",
+  "GOMAXPROCS": "2",
+  "steps": [
+    {
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "TestVisual(Rewards|Results|Probe)|TestMissionRewardEncodingMatchesHardware|TestMissionCompletionPublishesCommittedRewardIdentities|TestMissionResultsCountdown",
+        "-count=1"
+      ],
+      "start_unix": 1793119779.7188923,
+      "end_unix": 1793119829.268119,
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/bin/d1-v2-server-rewards002",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "start_unix": 1793119829.2681777,
+      "end_unix": 1793119845.4852915,
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-overlay",
+        "/tmp/d1-visual-semantics-20261026/P04-stabilized-overlay002.json",
+        "-o",
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/bin/check-rewards-stabilized002",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "start_unix": 1793119845.4853454,
+      "end_unix": 1793119847.7701452,
+      "exit_code": 0
+    }
+  ],
+  "status": "passed",
+  "server_binary_sha256": "4c7b7bb9a18584cf01a141089d318c18020bf45df7915d6b1718f3653e766c80",
+  "offline_qualifier_sha256": "8e047cbf74b1063047409574efbe65c255bdcdba17d0d20e99eb0df8e2c7c790",
+  "offline_projection_exit_code": 0,
+  "verification_SQL_dump_unchanged": true,
+  "stabilized_original_sha256": "5950a336ad0b952764c0c2dce0e19f1954e40a6a865b8b37783fc61be1a4e480",
+  "verification_sha256": "5950a336ad0b952764c0c2dce0e19f1954e40a6a865b8b37783fc61be1a4e480"
+}

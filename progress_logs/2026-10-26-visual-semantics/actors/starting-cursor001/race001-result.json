@@ -1,0 +1,31 @@
+{
+  "id": "actor-starting-cursor-race001",
+  "argv": [
+    "go",
+    "test",
+    "-race",
+    "-p",
+    "2",
+    "./v2/internal/bap",
+    "-run",
+    "TestPrivateCursor",
+    "-count=1",
+    "-timeout=180s",
+    "-json"
+  ],
+  "cwd": "/tmp/d1-actor-starting-cursor001/plain001",
+  "start_unix": 1793563776.1167076,
+  "end_unix": 1793563861.46052,
+  "exit_code": 0,
+  "environment": {
+    "GOMAXPROCS": "2",
+    "GOMEMLIMIT": "3GiB",
+    "GOFLAGS": "-p=2"
+  },
+  "affinity": [
+    0,
+    1
+  ],
+  "source_manifest_sha256": "0ed9bf18ea92c7833c9e928b279f4548b89f421056b7922ddc5ee74fa14e6456",
+  "log_sha256": "4202005e2980933e85c9e50af31589bf7b7069e7d9cc46c33264f0d14053eec0"
+}

@@ -1,0 +1,60 @@
+{
+  "id": "checkpoint450-descriptor-kind-lifecycle-refresh001",
+  "created_utc": "2026-11-02T17:39:58.440863+00:00",
+  "root_reviews": [
+    448,
+    449,
+    450
+  ],
+  "changes": [
+    {
+      "case_id": "environment::ENV.FIELD.ActivityDescriptor.Identifier",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "environment::ENV.FIELD.ActivityDescriptor.IdentifierHash",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "environment::ENV.FIELD.bubbleReference.Kind",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "presentation::publicEventPhase=scheduled",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "presentation::publicEventPhase=defend",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "presentation::publicEventPhase=failure",
+      "before": "not-run",
+      "after": "verified-observational"
+    }
+  ],
+  "counts": {
+    "verified-observational": 462,
+    "verified-causal": 275,
+    "not-run": 2480,
+    "inconclusive": 18,
+    "eligible_pending_rows": 99
+  },
+  "refresh_checks": {
+    "case_ids_held": 3235,
+    "frozen_declarations": 8599,
+    "master_input_hashes": 61,
+    "historical_overlays": 20,
+    "loader_tests": 3,
+    "diff_check": "PASS"
+  },
+  "limits": [
+    "Descriptor/Kind are bounded native-reported metadata roles, no isolated pixel/control proof.",
+    "Warsat scheduled means postfailure cooldown only; success and rewards remain independent."
+  ]
+}

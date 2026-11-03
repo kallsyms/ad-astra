@@ -73,7 +73,7 @@ func TestGuardianShipCinematicWaitsForMatchingContentAndDoesNotRestart(t *testin
 		t.Fatal("ready ship movie did not start")
 	}
 	movie := core.MissionAuthority[core.Guardian.MovieKeys[2]].(CinematicSensorState)
-	if movie.Phase != CinematicPlaying {
+	if movie.Revision != cinematicStartRevision {
 		t.Fatal("missing playing authority")
 	}
 	if err := session.tryGuardianShipCinematic(ctx, req); err != nil {

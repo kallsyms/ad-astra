@@ -1,0 +1,45 @@
+{
+  "id": "account-field60-name049-proposal",
+  "classification": "unsupported native semantic name; propose neutral source naming only",
+  "old": "bap.AccountInvestmentState.CharacterCapacity",
+  "proposed": "bap.AccountInvestmentState.Unknown60",
+  "historical_json": "CharacterCapacity",
+  "source_id": "sym_ee405677a244a0ad542abcc4",
+  "case": "identity::identity.roster.capacity",
+  "origin": {
+    "commit": "ca8a49e7",
+    "subject": "Replace runtime capture replay with generated protocol state",
+    "finding": "The declaration, direct unsigned32 writer and independent literal3 initializer are already present at introduction. No native symbol/debug string or supplied-field-to-limit consumer supports the CharacterCapacity label."
+  },
+  "known_native_contract": {
+    "schema": "808018c7",
+    "field": 2,
+    "native_offset": "0x60",
+    "type": "present unsigned32",
+    "source": "roster-capacity-native-source-proposal-001.json",
+    "descriptor_sha256": "613d6016eaf8da6f9d70ea4f3d3ad56134d14f651615d9d507671a9d09b290f2"
+  },
+  "separate_policy": {
+    "symbol": "db.MaxCharactersPerAccount",
+    "source_id": "sym_8af17f6b06498497cd593614",
+    "known_meaning": "Actual DB count/rejection policy and accepted web Import-limit recipient313",
+    "independence": "The wire initializer publishes its own literal3; it does not read that constant."
+  },
+  "consumer_boundaries": [
+    "The prior exact2/3/2 wire experiment left Create New Guardian and Choose Your Class available. It establishes no native capacity-sensitive recipient.",
+    "Source036 bootflow callback uses controller phase+60 and raw3 roster membership+8, not typed raw4/class1 account+60.",
+    "New finite source followup roots account-returning service slot+14 in vtable013e7828 via factory002a1968/global018dca0c/getter00c343f8. Its direct getter call contexts select other interface slots; no supplied account+60 read was qualified. This is not a global unusedness proof."
+  ],
+  "implementation_scope": [
+    "Rename exactly the declaration, one writer selector and literal3 initializer in resource_state.go.",
+    "Add explicit json:\"CharacterCapacity\" to preserve historical JSON; same type/default/presence/bitwidth/order and stored semantics.",
+    "Comment that native field2/+60 meaning is unqualified and independent of DB policy.",
+    "Keep historical logs/JSON/wire and previous raw2/3/2 evidence unchanged."
+  ],
+  "validation": [
+    "Focused JSON old-key decode/new-source encode compatibility test; no invented semantic endpoint.",
+    "Existing owned resource snapshots/resource lifecycle publication tests check retained production projection/wire behavior on exact remote closure.",
+    "No RPCS3 trial or production policy behavior change."
+  ],
+  "inventory_effect": "Classification correction only after root review; old source identity remains historical and native effect stays unresolved. No DB policy downgrade or visual promotion."
+}

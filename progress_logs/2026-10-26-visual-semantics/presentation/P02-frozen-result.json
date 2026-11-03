@@ -1,0 +1,290 @@
+{
+  "case_id": "P02.frozen.remaining-versus-maximum.restoration",
+  "status": "verified-causal",
+  "semantic_ids": [
+    "ActivityTimerState.RemainingTicks"
+  ],
+  "evidence": [
+    "presentation/P02-frozen-result.json",
+    "presentation/P02-frozen-actual-native-deltas.json",
+    "presentation/P02-frozen-receipts.jsonl"
+  ],
+  "setup": "qualification_only paused F32 timer Runningfalse/Rate0,Min0,Max1200,Elapsed0,Remaining600,Sample4728,ShowTimertrue; native1:00 independent of wall time.",
+  "cases": [
+    {
+      "field": "ActivityTimerState.MaxElapsedTicks",
+      "value": 2400,
+      "baseline_visible": "1:00",
+      "B_visible": "1:00",
+      "A_restore_visible": "1:00",
+      "status": "inconclusive",
+      "scope": "Direct F32.Timer member in paused Rate0/Runningfalse context only; Max/Elapsed/Min/Sample no-effect here is a qualified negative control, not full field meaning proof.",
+      "actual_s05": [
+        {
+          "case_id": "P02-frozen-MaxElapsedTicks-B-001",
+          "frame_order": 3315,
+          "frame_ts": 1793064785.8128738,
+          "context": 309,
+          "sequence": 7645,
+          "epoch": 0,
+          "native_differences_from_qualified_baseline": [
+            {
+              "path": "$[3].value[2].value",
+              "before": 2147484848,
+              "after": 2147486048
+            }
+          ]
+        },
+        {
+          "case_id": "P02-frozen-MaxElapsedTicks-A-001",
+          "frame_order": 3330,
+          "frame_ts": 1793064791.3106182,
+          "context": 311,
+          "sequence": 7700,
+          "epoch": 0,
+          "native_differences_from_qualified_baseline": []
+        }
+      ],
+      "screenshots": [
+        {
+          "stage": "B",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-frozen-MaxElapsedTicks-B.png",
+          "sha256": "fe51896c65326e9ad8fe0a7b27369f4af64f6fbceb0556661ceb762c9f1be506",
+          "file_completion_unix": 1793064791.189232
+        },
+        {
+          "stage": "A",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-frozen-MaxElapsedTicks-A.png",
+          "sha256": "a95f0250429a5a69bbf9a823880b41835aeb443e6e6faf92fcc7838d36cacd9f",
+          "file_completion_unix": 1793064796.821196
+        }
+      ],
+      "evidence_integrity": "original full screenshots lost through later overwrite; hashes remain for mismatch detection; wire/control intact; semantic result remains inconclusive"
+    },
+    {
+      "field": "ActivityTimerState.RemainingTicks",
+      "value": 300,
+      "baseline_visible": "1:00",
+      "B_visible": "0:30",
+      "A_restore_visible": "1:00",
+      "status": "verified-causal",
+      "scope": "Direct F32.Timer member in paused Rate0/Runningfalse context only; Max/Elapsed/Min/Sample no-effect here is a qualified negative control, not full field meaning proof.",
+      "actual_s05": [
+        {
+          "case_id": "P02-frozen-RemainingTicks-B-001",
+          "frame_order": 3344,
+          "frame_ts": 1793064797.0619407,
+          "context": 313,
+          "sequence": 7758,
+          "epoch": 0,
+          "native_differences_from_qualified_baseline": [
+            {
+              "path": "$[3].value[4].value",
+              "before": 2147484248,
+              "after": 2147483948
+            }
+          ]
+        },
+        {
+          "case_id": "P02-frozen-RemainingTicks-A-001",
+          "frame_order": 3361,
+          "frame_ts": 1793064802.5618856,
+          "context": 315,
+          "sequence": 7813,
+          "epoch": 0,
+          "native_differences_from_qualified_baseline": []
+        }
+      ],
+      "screenshots": [
+        {
+          "stage": "B",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-frozen-RemainingTicks-B.png",
+          "sha256": "dcb9be31217a8ca114acf5a790a013aa0b588d394a21194281b4e2692a3dbb38",
+          "file_completion_unix": 1793064802.4091604
+        },
+        {
+          "stage": "A",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-frozen-RemainingTicks-A.png",
+          "sha256": "bf81d07e3dd3c21fcfbad939506d553817f71503843e128e094f3856a3301f95",
+          "file_completion_unix": 1793064807.8531256
+        }
+      ]
+    },
+    {
+      "field": "ActivityTimerState.ElapsedTicks",
+      "value": 300,
+      "baseline_visible": "1:00",
+      "B_visible": "1:00",
+      "A_restore_visible": "1:00",
+      "status": "inconclusive",
+      "scope": "Direct F32.Timer member in paused Rate0/Runningfalse context only; Max/Elapsed/Min/Sample no-effect here is a qualified negative control, not full field meaning proof.",
+      "actual_s05": [
+        {
+          "case_id": "P02-frozen-ElapsedTicks-B-001",
+          "frame_order": 3372,
+          "frame_ts": 1793064808.0623364,
+          "context": 317,
+          "sequence": 7868,
+          "epoch": 0,
+          "native_differences_from_qualified_baseline": [
+            {
+              "path": "$[3].value[3].value",
+              "before": 2147483648,
+              "after": 2147483948
+            }
+          ]
+        },
+        {
+          "case_id": "P02-frozen-ElapsedTicks-A-001",
+          "frame_order": 3386,
+          "frame_ts": 1793064813.5612867,
+          "context": 319,
+          "sequence": 7923,
+          "epoch": 0,
+          "native_differences_from_qualified_baseline": []
+        }
+      ],
+      "screenshots": [
+        {
+          "stage": "B",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-frozen-ElapsedTicks-B.png",
+          "sha256": "b8ac314a792f1adf2087dfb0ab5df9c59b9a51a42ad05bea05d72d96b55df1aa",
+          "file_completion_unix": 1793064813.4810896
+        },
+        {
+          "stage": "A",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-frozen-ElapsedTicks-A.png",
+          "sha256": "ae3f73b53d9434cace2f25c7e96be18ab71aa349ae4cc1fcafced0b534a26f31",
+          "file_completion_unix": 1793064818.9530547
+        }
+      ],
+      "evidence_integrity": "original full screenshots lost through later overwrite; hashes remain for mismatch detection; wire/control intact; semantic result remains inconclusive"
+    },
+    {
+      "field": "ActivityTimerState.MinElapsedTicks",
+      "value": 300,
+      "baseline_visible": "1:00",
+      "B_visible": "1:00",
+      "A_restore_visible": "1:00",
+      "status": "inconclusive",
+      "scope": "Direct F32.Timer member in paused Rate0/Runningfalse context only; Max/Elapsed/Min/Sample no-effect here is a qualified negative control, not full field meaning proof.",
+      "actual_s05": [
+        {
+          "case_id": "P02-frozen-MinElapsedTicks-B-001",
+          "frame_order": 3401,
+          "frame_ts": 1793064819.3119102,
+          "context": 321,
+          "sequence": 7980,
+          "epoch": 0,
+          "native_differences_from_qualified_baseline": [
+            {
+              "path": "$[3].value[1].value",
+              "before": 2147483648,
+              "after": 2147483948
+            }
+          ]
+        },
+        {
+          "case_id": "P02-frozen-MinElapsedTicks-A-001",
+          "frame_order": 3419,
+          "frame_ts": 1793064824.8111522,
+          "context": 323,
+          "sequence": 8035,
+          "epoch": 0,
+          "native_differences_from_qualified_baseline": []
+        }
+      ],
+      "screenshots": [
+        {
+          "stage": "B",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-frozen-MinElapsedTicks-B.png",
+          "sha256": "43234e11dd093c96f7c2d154cd01881902bee1c062a45878d99d355f20a94ee0",
+          "file_completion_unix": 1793064824.6290183
+        },
+        {
+          "stage": "A",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-frozen-MinElapsedTicks-A.png",
+          "sha256": "6c939936db1914f593014551de82fc07eb62de678088703fc02ab15bcd619903",
+          "file_completion_unix": 1793064830.164983
+        }
+      ]
+    },
+    {
+      "field": "ActivityTimerState.SampleTick",
+      "value": 0,
+      "baseline_visible": "1:00",
+      "B_visible": "1:00",
+      "A_restore_visible": "1:00",
+      "status": "inconclusive",
+      "scope": "Direct F32.Timer member in paused Rate0/Runningfalse context only; Max/Elapsed/Min/Sample no-effect here is a qualified negative control, not full field meaning proof.",
+      "actual_s05": [
+        {
+          "case_id": "P02-frozen-SampleTick-B-001",
+          "frame_order": 3435,
+          "frame_ts": 1793064830.3119805,
+          "context": 325,
+          "sequence": 8090,
+          "epoch": 0,
+          "native_differences_from_qualified_baseline": [
+            {
+              "path": "$[3].value[5].value",
+              "before": 2147488376,
+              "after": 2147483648
+            }
+          ]
+        },
+        {
+          "case_id": "P02-frozen-SampleTick-A-001",
+          "frame_order": 3451,
+          "frame_ts": 1793064835.8120117,
+          "context": 327,
+          "sequence": 8145,
+          "epoch": 0,
+          "native_differences_from_qualified_baseline": []
+        }
+      ],
+      "screenshots": [
+        {
+          "stage": "B",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-frozen-SampleTick-B.png",
+          "sha256": "468490d1c00476d56ead64479b18954c21be28a13bba14d7413b2a85d918a1e9",
+          "file_completion_unix": 1793064835.6889477
+        },
+        {
+          "stage": "A",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-frozen-SampleTick-A.png",
+          "sha256": "5fd0b9a36fcdb7ffbaf0575daeb209a49f73e37e4fe2dafccc9626c653a79a50",
+          "file_completion_unix": 1793064841.096913
+        }
+      ],
+      "evidence_integrity": "original full screenshots lost through later overwrite; hashes remain for mismatch detection; wire/control intact; semantic result remains inconclusive"
+    }
+  ],
+  "meaning": "Stored RemainingTicks600\u2192300\u2192600 changes visible1:00\u21920:30\u21921:00. Doubling maximum1200\u21922400 at fixed remaining600 leaves1:00; changing elapsed/min/sample independently also leaves1:00 while paused.",
+  "limits": [
+    "Underlying ActivityTimerState fields share codec but F17/object-timer consumers need separate qualification; no wrapper-equivalence assumed.",
+    "Max/Elapsed/Min/Sample remain unresolved outside paused context.",
+    "Same lifetime/session/current56/epoch0/occurrence1 before idle return. Later active-inspect refused expired old admission and no active setup was sent.",
+    "All actual F32 records independently decoded from installed native schema80802a1b; one changed field per B, exact baseline record on A."
+  ],
+  "evidence_integrity_addenda": [
+    {
+      "date": "2026-10-26",
+      "loss": "Later active runner reused frozen field screenshot paths, overwriting original MaxElapsedTicks/ElapsedTicks/SampleTick B/A full frames. Root had used MaxElapsedTicks-A as supporting pre-B RemainingTicks baseline, so that supporting frame is lost.",
+      "retained": "RemainingTicks B/A(0:30\u21921:00), frozen-qualification1:00 before all contrasts, MinElapsedTicks B/A, all actual wire and request/receipt journals.",
+      "review": "Do not silently replace lost Max-A. Earlier qualification screenshot is a separately reviewable alternative pre-B baseline; remaining pair proves30\u219260 independently.",
+      "recovery_manifest": "presentation/P02-active-capture-recovery-002.json",
+      "future_policy": "Unique full case-ID filenames and preexistence refusal.",
+      "alternative_pre_B_baseline": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-frozen-qualification.png",
+        "sha256": "c4661a3ac4f07aa0b05fb167a49dd231bc2845893fbc9becc565636466d8e8e0",
+        "file_completion_unix": 1793064754.0214698,
+        "observed": "1:00",
+        "provenance": "Original setup qualification screenshot retained at original path and mtime; hash first recorded during loss audit, not claimed as a pre-overwrite hash receipt.",
+        "setup_wire_frame": 3204,
+        "later_B_file_completion_unix": 1793064802.4091604,
+        "restore_A_file_completion_unix": 1793064807.8531256
+      }
+    }
+  ]
+}

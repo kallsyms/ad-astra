@@ -1,0 +1,19 @@
+{
+  "tests": "GOMAXPROCS=2 go test -p 2 ./v2/internal/bap -run TestAnnouncementDeliveryAcknowledgementAndReconnect|TestActivityTimer|TestObjectiveTimer|TestTimerCore -count=1",
+  "result": "ok github.com/kallsyms/ad-astra/v2/internal/bap 0.567s",
+  "source_overlay": "/tmp/d1-visual-semantics-20261026/presentation-naming-overlay",
+  "baseline_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "private_s20_hooks_removed": true,
+  "private_probe_registry_hook_removed": true,
+  "files": {
+    "announcements.go": {
+      "before_sha256": "39edd5fcb5481cce6d8d7f44684e175a21124fd4af638da46297b2771ee4ad7c",
+      "after_sha256": "9ac409e20d831c36b0997fb4b7e52fa5c38ab16fb1a65a28065464ac39dfebb7"
+    },
+    "activity_admission_state.go": {
+      "before_sha256": "fc24b4b4614290523173e2d45afd3041bcbc5e87aa66337b0739be869f742956",
+      "after_sha256": "e123d5e2a3cb14a2cd6472ac94f77302ab38fbd69b1db4bcced14df9b6c61081"
+    }
+  },
+  "isolated_diff_sha256": "385c6bd7d062fb61149b0606805216fd4e628b56f50c33c35f6585952114615a"
+}

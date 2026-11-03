@@ -1,0 +1,285 @@
+--- a/v2/internal/bap/checkpoint_player.go
++++ b/v2/internal/bap/checkpoint_player.go
+@@ -228,6 +228,8 @@
+ 	if err != nil {
+ 		return initialSensorRecord{}, err
+ 	}
+-	data, bits, err := buildAdmittedPlayerRecord(p.core, *p.ordinal, key, float32(character.Level)+storedLevelFraction(values))
++	fractionalLevel := float32(character.Level) + storedLevelFraction(values)
++	metric := characterEffectiveRank(fractionalLevel, character.Light)
++	data, bits, err := buildAdmittedPlayerRecord(p.core, *p.ordinal, key, metric)
+ 	return initialSensorRecord{data, bits}, err
+ }
+--- a/v2/internal/bap/guardian_final.go
++++ b/v2/internal/bap/guardian_final.go
+@@ -115,7 +115,8 @@
+ 	state := initialPlayerSensorState(core.Join.Identity.CharacterKey)
+ 	state.Core = observed.PlayerState.Core
+ 	state.Core.ContentOrdinal = *s.guardianShipContentOrdinal
+-	state.LevelMetric = float32(character.Level) + storedLevelFraction(values)
++	fractionalLevel := float32(character.Level) + storedLevelFraction(values)
++	state.LevelMetric = characterEffectiveRank(fractionalLevel, character.Light)
+ 	state.Unknown44 = 1
+ 	record, err := (PlayerSensorRecord{Authority: &state}).marshal()
+ 	if err != nil {
+--- a/v2/internal/bap/mission_player_initial.go
++++ b/v2/internal/bap/mission_player_initial.go
+@@ -30,9 +30,10 @@
+ 	return record.Data, record.Bits, err
+ }
+ 
+-// Re-admission binds the fresh observed core to the owned character and level.
+-func buildAdmittedPlayerRecord(body []byte, ordinal int32, key uint64, level float32) ([]byte, int, error) {
+-	if len(body) != 9 || ordinal < 0 || key == 0 || level < 1 || level > 41 || math.IsNaN(float64(level)) {
++// Re-admission binds the fresh observed core to the owned character and its
++// World-derived level metric. Retail authority can carry 53.5 at level 40.
++func buildAdmittedPlayerRecord(body []byte, ordinal int32, key uint64, levelMetric float32) ([]byte, int, error) {
++	if len(body) != 9 || ordinal < 0 || key == 0 || levelMetric < 1 || math.IsNaN(float64(levelMetric)) || math.IsInf(float64(levelMetric), 0) {
+ 		return nil, 0, fmt.Errorf("invalid ship player state")
+ 	}
+ 	r := newBubbleReader(body)
+@@ -44,7 +45,7 @@
+ 	state.Core = core
+ 	state.Core.ContentOrdinal = ordinal
+ 	state.Core.DefinitionHash = EmptyDefinitionHash
+-	state.LevelMetric = level
++	state.LevelMetric = levelMetric
+ 	state.Unknown44 = 1
+ 	record, err := (PlayerSensorRecord{Reset: true, Authority: &state}).marshal()
+ 	return record.Data, record.Bits, err
+--- a/v2/internal/bap/player_sensor_state.go
++++ b/v2/internal/bap/player_sensor_state.go
+@@ -23,9 +23,9 @@
+ type PlayerSensorState struct {
+ 	Core        PlayerCore
+ 	Adjustments []PlayerAdjustment // 80802619.+00, capacity4
+-	// LevelMetric occupies 80802619.+24. The qualified sensed producer copies
+-	// an upstream world scalar that can include Light: 53.5 at displayed level 40
+-	// and Light 335. Received-authority visual and combat effects remain unqualified.
++	// LevelMetric occupies 80802619.+24. The sensed producer copies the World
++	// effective scalar, also matched by retail authority: 53.5 at displayed
++	// level 40/Light 335. Authority visual and combat effects remain unqualified.
+ 	// Preserve the historical JSON key used by captures and debug consumers.
+ 	LevelMetric                     float32 `json:"Level"`
+ 	Unknown38, Unknown39, Unknown3A bool
+--- /dev/null
++++ b/v2/internal/bap/player_level_metric_test.go
+@@ -0,0 +1,180 @@
++package bap
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"math"
++	"os"
++	"strconv"
++	"testing"
++	"time"
++)
++
++type capturedPlayerMetric struct {
++	Level               int    `json:"level"`
++	Light               int    `json:"light"`
++	MetricWord          string `json:"metric_word"`
++	AuthorityRecordBits int    `json:"authority_record_bits"`
++	AuthorityRecordHex  string `json:"authority_record_hex"`
++	AuthorityRecordSHA  string `json:"authority_record_sha256"`
++	metric              float32
++}
++
++func capturedPlayerMetrics(t *testing.T) []capturedPlayerMetric {
++	t.Helper()
++	path, err := resolveRepoRelativePath("v2/testdata/research/ps3/analysis/20261101-player-level-metric/captured-authority.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	data, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var fixture struct {
++		Samples []capturedPlayerMetric `json:"samples"`
++	}
++	if err := json.Unmarshal(data, &fixture); err != nil {
++		t.Fatal(err)
++	}
++	if len(fixture.Samples) != 2 {
++		t.Fatal("missing independent captured authority expectations")
++	}
++	for index := range fixture.Samples {
++		sample := &fixture.Samples[index]
++		raw, err := hex.DecodeString(sample.AuthorityRecordHex)
++		if err != nil {
++			t.Fatal(err)
++		}
++		digest := sha256.Sum256(raw)
++		if hex.EncodeToString(digest[:]) != sample.AuthorityRecordSHA {
++			t.Fatal("captured authority fixture changed")
++		}
++		captured, err := parsePlayerSensorRecord(initialSensorRecord{raw, sample.AuthorityRecordBits})
++		if err != nil || captured.Authority == nil {
++			t.Fatal("incomplete original authority record", err)
++		}
++		word, err := strconv.ParseUint(sample.MetricWord, 16, 32)
++		if err != nil || math.Float32bits(captured.Authority.LevelMetric) != uint32(word) {
++			t.Fatal("original authority differs from pristine-native decoded expectation", err)
++		}
++		sample.metric = captured.Authority.LevelMetric
++	}
++	return fixture.Samples
++}
++
++func TestCapturedPlayerMetricAtOwnedCheckpointReentry(t *testing.T) {
++	for _, sample := range capturedPlayerMetrics(t) {
++		t.Run(sample.MetricWord, func(t *testing.T) {
++			ctx := t.Context()
++			store, _, character := checkpointPlayerTestStore(t, ctx)
++			if _, err := store.DB().ExecContext(ctx, `UPDATE characters SET level=?, light=? WHERE id=?`, sample.Level, sample.Light, character.ID); err != nil {
++				t.Fatal(err)
++			}
++			key, err := parseHexUint64(character.RuntimeKeyHex)
++			if err != nil {
++				t.Fatal(err)
++			}
++			core := PlayerCore{ContentOrdinal: 19, DefinitionHash: EmptyDefinitionHash,
++				Unknown08: true, Unknown09: true, Unknown0B: 2, Unknown0C: 1}
++			var writer SchemaBitWriter
++			if err := core.write(&writer); err != nil {
++				t.Fatal(err)
++			}
++			admission := checkpointPlayerAdmission{ordinal: &core.ContentOrdinal, core: writer.Bytes(), sequence: 1}
++			session := &Session{server: &Server{Store: store}}
++			record, err := checkpointResumePlayer(ctx, session, admission, key)
++			if err != nil {
++				t.Fatal(err)
++			}
++			got, err := parsePlayerSensorRecord(record)
++			if err != nil || got.Authority == nil || !got.Reset || got.Sense != nil {
++				t.Fatal("reentry changed authority/reset framing", err)
++			}
++			if got.Authority.LevelMetric != sample.metric || got.Authority.CharacterKey != key || got.Authority.Core != core || got.Authority.Unknown44 != 1 {
++				t.Fatal("reentry omitted captured effective metric or changed owned core", got.Authority)
++			}
++			if _, err := checkpointResumePlayer(ctx, session, admission, key+1); err == nil {
++				t.Fatal("foreign reentry key accepted")
++			}
++			admission.sequence = 0
++			if _, err := checkpointResumePlayer(ctx, session, admission, key); err == nil {
++				t.Fatal("unqualified reentry accepted")
++			}
++		})
++	}
++}
++
++func TestCapturedPlayerMetricInGuardianWholePublication(t *testing.T) {
++	for _, sample := range capturedPlayerMetrics(t) {
++		t.Run(sample.MetricWord, func(t *testing.T) {
++			ctx := t.Context()
++			main := newPeerPublicationSession(t, NewRegistry(), nil, "captured-level-metric")
++			_, _ = main.resourceActivity.selectActivity(guardianActivity)
++			_, character, err := main.accountProjectionState(ctx)
++			if err != nil {
++				t.Fatal(err)
++			}
++			if _, err := main.server.Store.DB().ExecContext(ctx, `UPDATE characters SET level=?, light=? WHERE id=?`, sample.Level, sample.Light, character.ID); err != nil {
++				t.Fatal(err)
++			}
++			session, request := admitGeneratedMissionForTest(t, main, "guardian-metric", guardianActivity)
++			core := session.selectedCore
++			ordinal := int32(19)
++			observedCore := PlayerCore{ContentOrdinal: ordinal, DefinitionHash: EmptyDefinitionHash,
++				Unknown08: true, Unknown09: true, Unknown0B: 1, Unknown0C: 2}
++			playerKey := StorySensorKey{storyCommonRegistry, 12, 5}
++			core.Senses = make(map[StorySensorKey]StorySenseRecord)
++			core.Senses[playerKey] = StorySenseRecord{PlayerState: &PlayerSensorState{Core: observedCore, LevelMetric: -10}}
++			session.guardianShipContentOrdinal = &ordinal
++			connection := &storyPartialWriteConn{}
++			session.conn, session.cryptoReady, session.crypto = connection, true, newSessionCryptoFromPlaintext(sessionPlaintext())
++			session.outbound = make(chan outboundBatch, 1)
++			operation, cancel := context.WithTimeout(ctx, 5*time.Second)
++			defer cancel()
++			done := make(chan error, 1)
++			go func() { done <- session.sendGuardianShipPlayer(operation, request) }()
++			batch := nextStoryBatch(t, operation, session)
++			rows := feedbackBatchRows(t, batch)
++			if len(rows) != 1 || rows[0].RowKind != SASensorAuthUpdate {
++				t.Fatal("Guardian sender changed publication shape")
++			}
++			stream, err := parseSensorInitializationRecords(rows[0].Body)
++			if err != nil || len(stream.Records) != 1 || stream.Records[0].Key != playerKey {
++				t.Fatal("Guardian sender changed complete sensor envelope", err)
++			}
++			got, err := parsePlayerSensorRecord(stream.Records[0].initialSensorRecord)
++			if err != nil || got.Authority == nil || got.Reset || got.Sense != nil {
++				t.Fatal("Guardian sender changed independent sensed/reset framing", err)
++			}
++			if got.Authority.LevelMetric != sample.metric || got.Authority.CharacterKey != core.Join.Identity.CharacterKey || got.Authority.Core != observedCore || got.Authority.Unknown44 != 1 {
++				t.Fatal("Guardian sender omitted captured effective metric or changed owned core", got.Authority)
++			}
++			if err := finishStoryBatch(session, batch); err != nil {
++				t.Fatal(err)
++			}
++			if err := <-done; err != nil || connection.writes == 0 {
++				t.Fatal("Guardian publication did not complete its whole transport write", err)
++			}
++		})
++	}
++}
++
++func TestAdmittedPlayerMetricRefusesInvalidInputs(t *testing.T) {
++	core := make([]byte, 9)
++	for _, metric := range []float32{0, -1, float32(math.NaN()), float32(math.Inf(1)), float32(math.Inf(-1))} {
++		if _, _, err := buildAdmittedPlayerRecord(core, 19, 1, metric); err == nil {
++			t.Fatal("invalid active level metric accepted", metric)
++		}
++	}
++	for _, bad := range []struct {
++		core    []byte
++		ordinal int32
++		key     uint64
++	}{{core[:8], 19, 1}, {core, -1, 1}, {core, 19, 0}} {
++		if _, _, err := buildAdmittedPlayerRecord(bad.core, bad.ordinal, bad.key, 53.5); err == nil {
++			t.Fatal("level metric bypassed core or identity guard")
++		}
++	}
++}
+--- /dev/null
++++ b/v2/testdata/research/ps3/analysis/20261101-player-level-metric/captured-authority.json
+@@ -0,0 +1,35 @@
++{
++  "provenance": "Exact original F12 records; complete pristine-native authority/World join in progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/authority-world003.json. Light truncates the captured nonnegative World float as in existing World reconstruction. No F12 visual effect claimed.",
++  "samples": [
++    {
++      "source": "captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl",
++      "character": "200000000e8d9679",
++      "world_frames": [
++        363
++      ],
++      "authority_frame": 505,
++      "level": 40,
++      "light": 335,
++      "metric_word": "42560000",
++      "authority_record_bits": 520,
++      "authority_record_hex": "e0000000a0472771728212b00002200000000e8d9679010c1780100000001f0000000502393b8b9410958000100000000000000000006000008000000000000006",
++      "authority_record_sha256": "f79e972aee51492a23ff382d2c420cdf1d75a22e98a99d89437211a00959c8f2"
++    },
++    {
++      "source": "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl",
++      "character": "200000000ef5cf2e",
++      "world_frames": [
++        45470,
++        45767,
++        46006
++      ],
++      "authority_frame": 47239,
++      "level": 32,
++      "light": 189,
++      "metric_word": "42173333",
++      "authority_record_bits": 520,
++      "authority_record_hex": "e0000000e0472771434210b99998200000000ef5cf2e010c1780100000001f0000000702393b8a1a1085ccccc00000000000000000006000008000000000000001",
++      "authority_record_sha256": "c0d81daaf6a288a7db5dc738ced13881708acd56abbb7919243eef6e09344451"
++    }
++  ]
++}

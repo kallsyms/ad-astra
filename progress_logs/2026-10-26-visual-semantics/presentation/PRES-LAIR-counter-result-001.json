@@ -1,0 +1,60 @@
+{
+  "case_id": "P01.lair.Completed.Required.cross-owner.001",
+  "status": "verified-causal",
+  "semantic_ids": [
+    "PlayerObjectiveState.Completed",
+    "PlayerObjectiveState.Required"
+  ],
+  "evidence": [
+    "presentation/PRES-LAIR-counter-result-001.json"
+  ],
+  "source_bundle": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/presentation-window/PRES-LAIR-F32-count-001/",
+  "original_wire": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/presentation-window/PRES-LAIR-F32-count-001/actual-wire.json",
+  "trace_snapshot": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/presentation-window/PRES-LAIR-F32-count-001/trace-snapshot.jsonl",
+  "source_trace_sha256": "94392bb5fe2092020ddb66ccc48f11afe94a536bf75eb9536ef5014203e63738",
+  "original_hash_manifest": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/presentation-window/PRES-LAIR-F32-count-001/frame-hashes.json",
+  "context": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/presentation-window/PRES-LAIR-F32-count-001/context.json",
+  "controller_owner": "visual_semantics_actors throughout; presentation did not access/control the actor container",
+  "scope": "F32 3c3ec728:32:9 phase02.po_repel_fallen01, MESH LAYERS DEACTIVATED count widget in Devils Lair Refinery Current152, epoch0, occurrence2, join generation1.",
+  "observations": [
+    {
+      "case_id": "PRES-LAIR-Completed-B1-001",
+      "frame": 2667,
+      "Completed": 1,
+      "Required": 3,
+      "visible": "1 of 3",
+      "native_change": "80802a1b +30 only"
+    },
+    {
+      "case_id": "PRES-LAIR-Completed-A0-001",
+      "frame": 2677,
+      "Completed": 0,
+      "Required": 3,
+      "visible": "0 of 3",
+      "native_change": "exact baseline restore"
+    },
+    {
+      "case_id": "PRES-LAIR-Required-B6-001",
+      "frame": 2688,
+      "Completed": 0,
+      "Required": 6,
+      "visible": "0 of 6",
+      "native_change": "80802a1b +34 only"
+    },
+    {
+      "case_id": "PRES-LAIR-Required-A3-001",
+      "frame": 2697,
+      "Completed": 0,
+      "Required": 3,
+      "visible": "0 of 3",
+      "native_change": "exact baseline restore"
+    }
+  ],
+  "validation": "Root independently verified all four original PNG hashes, original trace/actual-wire joins, native ELF fields and byte-identical restores. Presentation independently decoded provided exact S05 bodies with the same ELF descriptors and confirmed sole-field changes.",
+  "fixture_disclosure": "Actor-owned level40/335 diagnostic fixture; actual Ghost deployment established the0-of3 widget. Display-only perturbations did not credit genuine objective completion. Combat stayed fixed during~30s window; no shots into enemies.",
+  "limits": [
+    "Qualified authored count widget only; other progress modes and native capture fraction are separate.",
+    "No mission duration policy, reward, earned layer progression or darkness causality is inferred.",
+    "Underlying actor controller ownership and fixture provenance remain in the frozen source bundle."
+  ]
+}

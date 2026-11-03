@@ -1,0 +1,103 @@
+{
+  "id": "P23-Timer-parent-retained015-role-proposal006",
+  "status": "root_review_proposal_only",
+  "case_id": "presentation::ObjectTimerArgument.Timer",
+  "source_id": "sym_cea0879dec09aac3a548d71d",
+  "owner_index": 37,
+  "proposed_grade": "observational",
+  "proposed_observed_meaning": "Carries the object-specific embedded timing core to the registered timer receiver. The retained completed core is a fixed prerequisite in the observed expiry-linked world treatment.",
+  "scope": "Exact F4 f8b8a075:4:3 dark_lens.o_lens_attack; parent carrier/prerequisite association only",
+  "producer": {
+    "path": "v2/internal/bap/sensor_object_initialization.go",
+    "sha256": "d1baeb1c2b90bd08ef8cd53a3273af83c685dc72f0833120d5d3c2566a7f636b",
+    "declaration": "type ObjectTimerArgument struct {\n\tEnabled   bool\n\tTimer     ActivityTimerState\n\tUnknown20 bool\n}",
+    "serializer": "\t\tif timer := argument.Timer; timer != nil {\n\t\t\tif math.IsNaN(float64(timer.Timer.Rate)) || math.IsInf(float64(timer.Timer.Rate), 0) {\n\t\t\t\treturn fmt.Errorf(\"nonfinite object timer rate\")\n\t\t\t}\n\t\t\tw.WriteUint(0x808027e9, 32)\n\t\t\tw.WriteBit(timer.Enabled)\n\t\t\ttimer.Timer.writeCore(w)\n\t\t\tw.WriteBit(timer.Unknown20)\n\t\t\tcontinue\n\t\t}",
+    "core_only": "80800ab3 Running +Min/Max/Elapsed/Remaining/SampleTick/Rate; ActivityTimerState.Unknown1C/Unknown20 extensions are not serialized by this parent"
+  },
+  "native_source": {
+    "receiver": "00c82fb8 copies the nested core to receiver+24;00c82bf0 derives fraction+e8 and seconds+ec via00c15080/00c15198 arithmetic",
+    "branch": "timer_value>=1 authored expiry ->kind10 child8108e50b/event8108e587 ->kind20 image treatment8108e658; kind26 and kind35 are coeffects",
+    "source_role": "An embedded core with an object-specific downstream recipient; not seven independent scalar visual meanings"
+  },
+  "actual_wire": {
+    "trace_sha256": "a14baffd624766cab0694d34daf14cab1c70ae68b2223c169df4cdd8499fd9a5",
+    "A": {
+      "frame": 320,
+      "context": 43,
+      "sequence": 436
+    },
+    "B": {
+      "frame": 326,
+      "context": 45,
+      "sequence": 476
+    },
+    "complete_F4_bits": 321,
+    "padding_zero_bits": 7,
+    "sole_changed_bit": 125,
+    "sole_changed_field": "inner Enabled0\u21921",
+    "parent_core_held": {
+      "Running": true,
+      "MinElapsedTicks": 0,
+      "MaxElapsedTicks": 300,
+      "ElapsedTicks": 300,
+      "RemainingTicks": 0,
+      "SampleTick": 251,
+      "Rate": 0
+    },
+    "ordinary_companion": "F15 ClockReference ticks237\u2192277; omitted companions retained as omissions"
+  },
+  "actual_native": {
+    "U": "14 live source/living-bracketed samples, innerEnabled1, unexpired core[0,300,0,300,251,0], fraction0; ticks559\u2192913 at30Hz=11.8native seconds before the contrast",
+    "A": "3 live source/living-bracketed samples, completed core[0,300,300,0,251,0], running1, innerEnabled0, fraction0, seconds0; ticks983\u21921038",
+    "B": "No native completed-core/fraction1 sample after the Enabled write: same event owner became nonlive and guard refused before Timer read. This limitation is retained.",
+    "scene": "Current32/Map4/phaseindex5, genuine Finale waiting, no ordinary JS oversoul/deadline; same living Guardian/body and held pose"
+  },
+  "original_visible": {
+    "reviewed_here": [
+      "captures/rpcs3/analysis/20261030-visual-semantics-object-timer015/A-completed-disabled.png",
+      "captures/rpcs3/analysis/20261030-visual-semantics-object-timer015/original-B-004.png",
+      "captures/rpcs3/analysis/20261030-visual-semantics-object-timer015/original-B-006.png"
+    ],
+    "A": "Readable room beforeB; prior birth effects outlasted by>10native seconds",
+    "B": "Actual whiteout at write+0.208s, pink/pale world at+0.608s, HUD/crosshair retained",
+    "video_sha256": "8258972a50008379252ffdc4240582c80548ec035bf8dce594505eadfd8b8584",
+    "precision": "Original PTS bracket only; write completion is not exact native/render onset",
+    "cofactors": "Synthetic checkpoint5; guarded known-floor relocation and100x vitality assist; LevelUp overlay held/visible; no earned completion or isolated kind20 pixels"
+  },
+  "limits": [
+    "Timer parent was held across the isolated Enabled comparison; this does not prove the parent or any core scalar independently caused pixels.",
+    "No nativeB fraction1, A2, reversal, ordinary6-second child decay, or semantic cleanup from015.",
+    "No generic Timer/missionTimerState.ActivityTimerState/F17, scalar units/domain, Unknown20, cancellation or retail Oversoul damage inheritance.",
+    "Content definition IDs are listed separately; no content-ID or enum promotion.",
+    "P23 fresh parent counterfactual remains unexecuted:004 withheldB then restored original;005 is pre-admission setup with zeroTimer requests, not a successful trial."
+  ],
+  "content_ids": {
+    "controller_definition": "8108e38a",
+    "entity_definition": "8108e38b",
+    "timer_resource": "816ba419",
+    "timer_definition_schema": "8080292d",
+    "runtime_type": "8080215b",
+    "wire_argument_schema": "808027e9",
+    "wire_core_schema": "80800ab3"
+  },
+  "proof_sha256": {
+    "progress_logs/2026-10-26-visual-semantics/presentation/P02-object-timer-gameplay-scope003.json": "07fa2ad05a3d40aa86ecc66f1ff5f736ed1fb0d98709b373ac12d4d159de76df",
+    "progress_logs/2026-10-26-visual-semantics/presentation/P02-object-timer-native-binding002.json": "dd66e46622b60b76d5880d909264d9e942a79562c73461031c3da867a451ae77",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-final-independent015/actual-wire-native015.json": "7c8f1e810b162230893d30917b3bc6907b6d2d77262f2948a65a7e16f9202ebd",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-final-independent015/actual-wire-companion015.json": "e4617d5726aa01a58239cd20f9b0038b10b501013dcac6578339125f578df8a3",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-enabled-independent-review015.json": "2a56fe6abb3fbb60de435f3362014ea1cea104b00bee004a0c496fbe400407ea",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-enabled-partial-result015.json": "b2119afe4765049aeeaa43ab8bff59f0bb8f565a65aa747064ab7b5418a50dc4",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-runtime015/native-samples.jsonl": "8cedff9c563381047d0ef9ce97c2295d827d55b1e9f9031ddacfccaae6fc10e4",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-runtime015/native-binding.json": "6a8f6a97c8c722993ceda58f8585227a9b90bc88611be8723173270490a84165",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-runtime015/requests/b.receipt.json": "6fd76490943df1f510204a9ea1bf72c9a82615a78b4ab6847285413659e8d154",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-expiry-source-followup004.json": "3e120d19f711ed2187c8a1c85840f738020765435bcf42e266af320df8da97a5",
+    "progress_logs/2026-10-26-visual-semantics/environment/object-timer-expiry-source-followup005.json": "117fb26584fafdf032f961ef4a254ed37f353c9bf796dbcc34b84390c5aa083a",
+    "progress_logs/2026-10-26-visual-semantics/presentation/P23-A-only-quality-refusal004.json": "7b9ce6ec5fa503eb0c608899cb404b3f5376c7236604ff283b6c7051922103b9"
+  },
+  "original_sha256": {
+    "captures/rpcs3/analysis/20261030-visual-semantics-object-timer015/A-completed-disabled.png": "0d13677996a4f64f368cb3129ac983e939ad2bdceed0498c89e8544947e8e5ae",
+    "captures/rpcs3/analysis/20261030-visual-semantics-object-timer015/original-B-004.png": "f07c55901fbe076025346cf3ea8b3097500e7297c7693ae34f3ff4b02399d5f7",
+    "captures/rpcs3/analysis/20261030-visual-semantics-object-timer015/original-B-006.png": "90a652d276f6f6350ece88ae07ac8b72225f778b57cd83657d78d78f14257976"
+  },
+  "broader_counterfactual_status": "Pending; retained015 association may resolve the naming role only if root accepts this precise carrier scope. New P23 attempts/failures remain immutable and separate."
+}

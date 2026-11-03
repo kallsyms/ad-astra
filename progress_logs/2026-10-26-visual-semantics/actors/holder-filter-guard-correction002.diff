@@ -1,0 +1,152 @@
+--- 001/visual_semantics_holder_filter_fixture.go
++++ 002/visual_semantics_holder_filter_fixture.go
+@@ -9,6 +9,7 @@
+ 	"encoding/json"
+ 	"fmt"
+ 	"reflect"
++	"sync/atomic"
+ 	"time"
+ )
+ 
+@@ -102,8 +103,10 @@
+ 	before.Lifetime = append(json.RawMessage(nil), current.Lifetime...)
+ 	after := before
+ 	after.Holder.Filter = reference
++	permit := &atomic.Bool{}
++	permit.Store(true)
+ 	return storySensorCommand{Role: 1, Registry: baseline.Key.Key, Name: visualHolderFilterName, Family: 24,
+-		State: after.Holder, PublicationGuard: &visualHolderFilterGuard{Baseline: baseline, Before: before, After: after, Deadline: request.DeadlineUnixMilli}}, nil
++		State: after.Holder, PublicationGuard: &visualHolderFilterGuard{Baseline: baseline, Before: before, After: after, Deadline: request.DeadlineUnixMilli, Permit: permit}}, nil
+ }
+ 
+ type visualHolderFilterGuard struct {
+@@ -111,9 +114,13 @@
+ 	Before, After visualHolderFilterSnapshot
+ 	Deadline      int64
+ 	BeforeChecked bool
++	Permit        *atomic.Bool
+ }
+ 
+ func (guard *visualHolderFilterGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
++	if guard.Permit == nil || !guard.Permit.Load() {
++		return errStoryPublicationScope
++	}
+ 	if err := (visualProbePublicationGuard{Baseline: guard.Baseline}).validateStoryPublication(session, core); err != nil {
+ 		return err
+ 	}
+@@ -187,6 +194,9 @@
+ 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+ 	defer cancel()
+ 	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, []storySensorCommand{command}); err != nil {
++		// Revoke before activity.mu is released. Both a retained ordinary plan
++		// and an already queued writer share this exact permit (ENV203 pattern).
++		command.PublicationGuard.(*visualHolderFilterGuard).Permit.Store(false)
+ 		delete(fixture.Baselines, request.BaselineID)
+ 		metadata["publication_uncertain"], metadata["baseline_retired"] = true, true
+ 		return metadata, err
+@@ -195,8 +205,9 @@
+ 	defer session.mu.Unlock()
+ 	metadata["committed"] = core.MissionAuthority[key]
+ 	metadata["sensor_sequence_after"], metadata["response_context_after"] = wire.sensorSequence, wire.responseContext
+-	if record, err := core.MissionAuthority[key].record(true); err == nil {
++	if record, err := core.MissionAuthority[key].record(false); err == nil {
+ 		metadata["retained_record_bits"], metadata["retained_record_hex"] = record.Bits, hex.EncodeToString(record.Data)
++		metadata["retained_record_reset"] = false
+ 		metadata["record_limit"] = "Re-encoded retained state only; original outgoing S05 and native/UI readbacks remain required."
+ 	}
+ 	return metadata, nil
+--- 001/visual_semantics_holder_filter_fixture_test.go
++++ 002/visual_semantics_holder_filter_fixture_test.go
+@@ -36,10 +36,10 @@
+ 		action, expected string
+ 		reference        SensorReference
+ 	}{
+-		{"publish", "d00000001ee55befe8a01780", visualHolderFilterReference},
+-		{"publish", "d0000000102393b8a01fffc0", nullSensorReference()},
+-		{"publish", "d00000001ee55befe8a01780", visualHolderFilterReference},
+-		{"restore", "d00000001ee55befe8a01780", visualHolderFilterReference},
++		{"publish", "500000001ee55befe8a01780", visualHolderFilterReference},
++		{"publish", "50000000102393b8a01fffc0", nullSensorReference()},
++		{"publish", "500000001ee55befe8a01780", visualHolderFilterReference},
++		{"restore", "500000001ee55befe8a01780", visualHolderFilterReference},
+ 	} {
+ 		r.CaseID, r.Action, r.Field, r.Value = fmt.Sprintf("holder-api-%d", index), leg.action, "", nil
+ 		if leg.action == "publish" {
+@@ -234,7 +234,77 @@
+ 	if b.Core.MissionAuthority[b.Key].(HolderSensorState).Filter != nullSensorReference() {
+ 		t.Fatal("ordinary core staging was not exercised")
+ 	}
++	b.Activity.mu.Unlock()
++	resumeErr := b.Session.resumePendingMissionPublications(t.Context())
++	b.Activity.mu.Lock()
++	if resumeErr != nil {
++		t.Fatal(resumeErr)
++	}
++	select {
++	case <-b.Session.outbound:
++		t.Fatal("partial-write holder plan was enqueued again")
++	default:
++	}
+ 	t.Log("HOLDER_FILTER_PARTIAL_WRITE staged=null success=false uncertain=true baseline_retired=true")
++}
++
++func TestVisualHolderFilterTimeoutRevokesQueuedAndUnqueuedPlans(t *testing.T) {
++	for _, queued := range []bool{false, true} {
++		t.Run(map[bool]string{false: "before-enqueue", true: "queued-late-writer"}[queued], func(t *testing.T) {
++			r, b, _ := visualHolderFilterTestInput(t)
++			r.Value, _ = json.Marshal(nullSensorReference())
++			r.CaseID, r.BaselineID = "holder-timeout", "holder-authored"
++			r.DeadlineUnixMilli = time.Now().Add(time.Minute).UnixMilli()
++			fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{r.BaselineID: b}}
++			if !queued {
++				b.Session.outbound = make(chan outboundBatch)
++			}
++			done := make(chan error, 1)
++			go func() {
++				b.Activity.mu.Lock()
++				defer b.Activity.mu.Unlock()
++				b.Session.mu.Lock()
++				_, err := fixture.applyHolderFilterLocked(r, b.Activity, b.Session, b.Core, map[string]any{})
++				done <- err
++			}()
++			var batch outboundBatch
++			if queued {
++				ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
++				defer cancel()
++				batch = nextStoryBatch(t, ctx, b.Session)
++			}
++			select {
++			case err := <-done:
++				_, retained := fixture.Baselines[r.BaselineID]
++				if err == nil || retained {
++					t.Fatal("unacknowledged holder action retained its baseline", err)
++				}
++			case <-time.After(7 * time.Second):
++				t.Fatal("bounded projector timeout did not return")
++			}
++			// Match ENV203's retained-plan test: wait for the activity unlock so
++			// ordinary resume cannot skip the plan solely due to TryLock.
++			b.Activity.mu.Lock()
++			b.Activity.mu.Unlock()
++			b.Session.outbound = make(chan outboundBatch, 4)
++			if err := b.Session.resumePendingMissionPublications(t.Context()); err != nil {
++				t.Fatal(err)
++			}
++			select {
++			case <-b.Session.outbound:
++				t.Fatal("revoked holder timeout plan was enqueued again")
++			default:
++			}
++			if queued {
++				if err := finishStoryBatch(b.Session, batch); err == nil {
++					t.Fatal("late queued holder write acquired authority after revocation")
++				}
++			}
++			if b.Session.conn.(*storyPartialWriteConn).writes != 0 {
++				t.Fatal("revoked holder plan reached the transport")
++			}
++		})
++	}
+ }
+ 
+ func TestVisualHolderFilterCaptureAndEntryRefusals(t *testing.T) {

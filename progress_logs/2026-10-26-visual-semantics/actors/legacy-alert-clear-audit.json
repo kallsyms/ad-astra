@@ -1,0 +1,75 @@
+{
+  "id": "actors::source.legacy_alert_state_clear_policy",
+  "status": "reviewed_unresolved_policy_assumption_no_runtime_promotion",
+  "review": "legacy-alert-clear-audit.md",
+  "common_helper_calls": 6,
+  "additional_direct_equivalents": 2,
+  "native_field": 7,
+  "schema": "80800357",
+  "event_representation": "Raw biased enum; raw4 maps to AlertState3 and raw2 to AlertState1. Numeric labels remain unverified.",
+  "semantic_limit": "Aggregated alert state is independent of vitality, total population and consumed quota. Historical caller-specific observations do not establish a universal clear predicate.",
+  "changed_mission_policy": false,
+  "native_acceptances_added": 0,
+  "source_files": [
+    {
+      "path": "v2/internal/game/scripts/mission_common.js",
+      "sha256": "c7673b325c2a608a5f1e8c60aff9d7cd2a955fdab96453c38267f62c2212840d"
+    },
+    {
+      "path": "v2/internal/game/scripts/guardian.js",
+      "sha256": "b2f6cef9fb09bb968f3cfa59d86a43d6c5b3918389c509614e0ef9dcf2456aa4"
+    },
+    {
+      "path": "v2/internal/game/scripts/restoration.js",
+      "sha256": "214dc6eeea367cab9acafb4570f31cfd7cc14bc541cac3403328acc90c995803"
+    },
+    {
+      "path": "v2/internal/game/scripts/warmind.js",
+      "sha256": "6a5e0d02925ad648e3391012f8d76a819b4f41fd031f4766db5e7af2b746b1b5"
+    },
+    {
+      "path": "v2/internal/game/scripts/devils_lair.js",
+      "sha256": "abc9c1a5a14ab02d6a015ba506b82971f38261cdd7b70693deb9719a0fad4250"
+    },
+    {
+      "path": "v2/internal/bap/squad_sense.go",
+      "sha256": "3bc3b4c94425b9027ba04c8499b38e3e3aeddce84b7c84361b1691d684c5e839"
+    },
+    {
+      "path": "v2/internal/bap/guardian_activity.go",
+      "sha256": "1ac6b32799c89a89d2b570cf79c6a46e950371f5d9a4f5cc65c3577c79acb997"
+    },
+    {
+      "path": "v2/internal/bap/restoration_mission.go",
+      "sha256": "3748e02f7e668850d12ad941fbb978e407cac4926d22f8a190f52ba05862fd8b"
+    },
+    {
+      "path": "v2/internal/bap/restoration_population.go",
+      "sha256": "1e4811288201f23a1fc77cd6e24bd06a2af046e8fa1d094cb8187a8129cbb248"
+    },
+    {
+      "path": "v2/internal/bap/warmind_defense.go",
+      "sha256": "c51181a0f9d0889b9bf9c8bc10925840da94cc5903cf0973a68099f12091b84e"
+    },
+    {
+      "path": "v2/internal/bap/warmind_piperoom.go",
+      "sha256": "f785fe6e6db5de00067f90d1a40756d946c253c6c3b6f58337fd6c363474aea2"
+    },
+    {
+      "path": "v2/internal/bap/warmind_pipe_encounters.go",
+      "sha256": "f46065b5c369777eca1ae4defd432314629b097a84e0bc72bc2ecda03969016d"
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_squad_data.go",
+      "sha256": "930385f1dc0abc8cca6d03bcbf2eefb1dd5d18fc0f76516256ad433eee9db17d"
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_objectives.go",
+      "sha256": "a563ecab8cd9393c794eba841269f9cf86b5863566e31c35c0b6ab852e8eb35e"
+    },
+    {
+      "path": "notes/crotas-end.md",
+      "sha256": "711b2729814983dcbac0ee8c3b0746b11853a97624af84b23f9b74513186a31d"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "date": "2026-10-27",
+  "applies_to": "vault-source-contract.json and earlier Vault planning/status prose",
+  "correction": "The shared VaultTransferRequest parser accepts GeneratedTokenVaultTransfer 0x0195, not 0x0194. Earlier planning prose used the wrong token. No native transfer had occurred when this correction was made. Actual request evidence must use original bytes and the exact parser.",
+  "source": "internal/bapwire/generated.go:7,45\u201354; v2/internal/bap/generated.go alias and handleInventoryAction",
+  "layout": "19 bytes: token16 0x0195, operation16, itemKey64, rawKind16, signed-biased Amount32, trailing zero8. Named InventoryAction values and direction mapping are unchanged.",
+  "named_values": {
+    "InventoryDepositWeapon": "0x9a82",
+    "InventoryDepositArmor": "0x9a89",
+    "InventoryWithdrawArmor": "0x9a96",
+    "InventoryWithdrawWeapon": "0x9a98"
+  },
+  "local_parser_sha256": "0459d5a95077437907a6edbc0d09b329caf7f3c6d838ebde5cb7a016f1591544"
+}

@@ -1,0 +1,23 @@
+{
+  "base": "/home/nickgregory/d1-env-cinematic-reconnect055-final007",
+  "argv": [
+    "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-mission-stats054/overlay.json",
+    "./v2/internal/bap",
+    "-run",
+    "^TestMissionStatsSource054$",
+    "-count=1",
+    "-v"
+  ],
+  "started": 1793521984.9512873,
+  "finished": 1793522030.2350812,
+  "returncode": 1,
+  "overlay_sha256": "d02e0ebe96d31f66092f6eada8988f85f5f438250ae4da7a43019a92c38d8b2f",
+  "parent_overlay_sha256": "0b0261a9fd40462ea9478c07e59ed364818aafec71df938c40afe98c362ad225",
+  "stdout": "=== RUN   TestMissionStatsSource054\n2026/11/01 08:33:50 INFO mission instance created instance_id=warmind-5e88fec287cfd402efed5b0467e582dc owner=rpcn-1ab12a2ce41c2f4c4ffc9f6c0b8c0b9f/character-200000000ef38648\n    mission_stats_source054_test.go:126: encoding/hex: invalid byte: U+007B '{'\n--- FAIL: TestMissionStatsSource054 (0.05s)\nFAIL\nFAIL\tgithub.com/kallsyms/ad-astra/v2/internal/bap\t0.422s\nFAIL\n",
+  "scope": "19 exact current producer/runtime/writer/persistence files plus isolated test; other dependencies inherit sealed Alert production overlay. No full-current-tree or serving claim."
+}

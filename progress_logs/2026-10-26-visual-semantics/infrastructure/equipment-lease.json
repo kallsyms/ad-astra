@@ -1,0 +1,53 @@
+{
+  "lane": "equipment",
+  "host": "a7950x",
+  "credential_row": 2,
+  "username": "RPCS3_3c8hMRy3CA",
+  "root": "/home/nickgregory/d1-visual-semantics-20261026/equipment",
+  "profile": "/home/nickgregory/d1-visual-semantics-20261026/equipment/client/rpcs3",
+  "evidence": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence",
+  "network": "d1-visual-semantics-equipment-20261026",
+  "server_container": "d1-visual-semantics-equipment-20261026-server",
+  "client_container": "d1-visual-semantics-equipment-20261026-client",
+  "addresses": {
+    "server": "172.30.233.10",
+    "stun": "172.30.233.11",
+    "stun_alternate": "172.30.233.12",
+    "client": "172.30.233.20"
+  },
+  "ports": {
+    "http": 8080,
+    "https": 8443,
+    "bap_main": 10000,
+    "bap_activity": 30001,
+    "stun": [
+      3478,
+      3074
+    ],
+    "world_udp": 3074
+  },
+  "display": ":99 (separate container IPC namespace)",
+  "pine": "/tmp/rpcs3.sock inside owned client only;port28012",
+  "tools": "/home/nickgregory/d1-visual-semantics-20261026/shared/tools",
+  "server_binary": "/home/nickgregory/d1-visual-semantics-20261026/equipment/bin/d1-v2-server",
+  "server_sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+  "runtime": "/home/nickgregory/d1-visual-semantics-20261026/equipment/bin/rpcn34/rpcs3",
+  "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+  "boot_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "license_policy": "Existing title exdata bind mounted read-only; no license bytes copied",
+  "state": "created/stopped; no game or server started",
+  "fixture": "tower-solo-gold,disposable DB created on first server start",
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "shared_binary_source": "NAS immutable baseline bin/d1-v2-server",
+  "preflight_fixes": [
+    "Native executable copy with0755 (NFS cannot inherit CIFS executable mode)",
+    "Native pertrial serverbinary",
+    "Owned profile Aspectratio969 corrected to quoted16:9"
+  ],
+  "baseline_runtime": {
+    "path": "/home/nickgregory/d1-generated-acceptance-20260926/rpcs3",
+    "sha256": "be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a"
+  },
+  "rpcn_protocol": 34,
+  "runtime_canary": "Identity a3950x: real public RPCN auth/ticket, SignOn, encrypted BAP, native character/menu/input; does not establish world/matchmaking/field semantics on this lane."
+}

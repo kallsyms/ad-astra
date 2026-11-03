@@ -1,0 +1,73 @@
+{
+  "status": "staged corrected007,not executed",
+  "predecessor": "cinematic203-source-receipt006.json",
+  "source_base_manifest": "5c8f46943dca718b1cf15c5f64c350ab27526015f6bde6a0dd4cf486826b7bcc",
+  "preimages": {
+    "v2/internal/bap/server.go": "a1a8dea6101197c0c1cb8d60e5d50a6954d3d75537a38bf7571449b7028c2d3f",
+    "v2/internal/bap/visual_semantics_probe_fixture.go": "7b0941fdb1082445e6d1d60b31ede1a68bb38678c0cf020f5968b5ffb034a6cc"
+  },
+  "files": [
+    {
+      "path": "cinematic203-stop-plan007.json",
+      "bytes": 6871,
+      "sha256": "4a1b557bdb7422c6f6efea58430404d3d6169fbf32ff92ee6d3df68977366b3c"
+    },
+    {
+      "path": "cinematic203-stop-publisher007.go.txt",
+      "bytes": 14451,
+      "sha256": "8157dac16dbc52eb82ee5baa739b85112f9a2f9c833e8bc658177273493ab649"
+    },
+    {
+      "path": "cinematic203-diagnostic-entry007.go.txt",
+      "bytes": 7854,
+      "sha256": "d9c7847fb40058f6c78753bca43cd2dc4683bd7782fdb36602eeb9f031f36851"
+    },
+    {
+      "path": "cinematic203-stop-publisher007-test.go.txt",
+      "bytes": 14012,
+      "sha256": "4c216b37f339500ecbbf02b1f03089ee2cfcc988f1b68b4739d587101fee7876"
+    },
+    {
+      "path": "cinematic203-diagnostic-entry007-test.go.txt",
+      "bytes": 6481,
+      "sha256": "9065524a46b9e384a7ac5a1f0e7fe8694e402700f12d34b8bcccd2c456c62cb2"
+    },
+    {
+      "path": "cinematic203-director-hook007.patch",
+      "bytes": 980,
+      "sha256": "b4da5f31a5502ed683a778d99339c7bcf6b03d62836bb20d50d9eda27e5e73e3"
+    },
+    {
+      "path": "cinematic203-probe-hook006.patch",
+      "bytes": 801,
+      "sha256": "cefc60ecd5562019ca5318307016a6138308e8156686ed0852fd5ce2cda304b9"
+    },
+    {
+      "path": "cinematic203-owned-fixture006.json",
+      "bytes": 556,
+      "sha256": "3953ad7f8396590c812673fd92465f6943da1663a4688f9eb540e295abd5fb5c"
+    },
+    {
+      "path": "cinematic203-owned-auth-mode007.json",
+      "bytes": 1075,
+      "sha256": "93db4bce545e080d324ef5bbfc9db280e5f1c5bcd7ad7f278969fd8b349a76d8"
+    },
+    {
+      "path": "cinematic203-stop-publisher-006-to-007.diff",
+      "bytes": 5699,
+      "sha256": "bea1f21a3664b6aea7ac8a6d4d74b459abfd8780e51d08d26c94547f48aed569"
+    },
+    {
+      "path": "cinematic203-diagnostic-entry-006-to-007.diff",
+      "bytes": 6651,
+      "sha256": "10244d255119b62e58c997d345c6eac6975296e0eca66d35b4857d7e002465ba"
+    }
+  ],
+  "corrections": [
+    "exact live activity binding and no post-departure reentry",
+    "atomic guard revocation on every projector error before activity unlock",
+    "explicit known isolated-local auth mode,sole account/one client/native ownership"
+  ],
+  "checks": "gofmt,JSON parse,diff check; no Go execution/build/runtime",
+  "pending": "independent007 review,focused actual writer/entry controls,unchanged regression and pristine full native decode before build"
+}

@@ -84,7 +84,7 @@ func (a *towerInstance) reconcileSensorOwnership(ctx context.Context) error {
 			continue
 		}
 		for _, peer := range peers {
-			if peer.identity == owners[mapSlot].owner && member.Count&(1<<peer.slot) != 0 && member.Group != int8(peer.slot) {
+			if peer.identity == owners[mapSlot].owner && member.Unknown20&(1<<peer.slot) != 0 && member.Group != int8(peer.slot) {
 				member.Group = int8(peer.slot)
 				member.Flags++
 				membersChanged = true

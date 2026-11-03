@@ -1,0 +1,154 @@
+{
+  "reviewer": "visual_trial_callers",
+  "date": "2026-10-31",
+  "scope": "Complete read-only initial P3 and account-resource decode against the pristine native schema, comparing failed ENV253478 with healthy identity233. No controls, source/DB/profile changes or field treatment.",
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "original_private_traces": {
+    "env": "epyc2:/home/nickgregory/d1-visual-semantics-20261026/environment/world-clock019/evidence/world-clock019/server/traces-run-001/decrypted_bap.jsonl",
+    "healthy": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/hair-rsx001/server/traces/decrypted_bap.jsonl"
+  },
+  "complete_record_checks": [
+    {
+      "label": "env",
+      "own_account_key": "4000000007bad13f",
+      "roster_frame": 11,
+      "roster_context": 5,
+      "roster_envelope_bytes": 1036,
+      "roster_parent_type": 3,
+      "roster_sequence": 0,
+      "roster_flags": 1,
+      "character_count": 1,
+      "character_keys": [
+        "200000000ef35ec8"
+      ],
+      "roster_records": [
+        {
+          "token": "a2ac2c74",
+          "key": "4000000007bad13f",
+          "schema": "80801951",
+          "bytes": 81,
+          "used_bits": 648,
+          "zero_padding_bits": 0,
+          "sha256": "6343da7043543e2ef10dae2918af0c9598a1a51001183eb73ced009c8c06f4dd"
+        },
+        {
+          "token": "7d473c17",
+          "key": "200000000ef35ec8",
+          "schema": "80801954",
+          "bytes": 891,
+          "used_bits": 7127,
+          "zero_padding_bits": 1,
+          "sha256": "9c0cbf71ca7199d17b663a3de524c48a4a719777e881368b407073b76ef404d8"
+        }
+      ],
+      "initial_account": {
+        "frame": 14,
+        "context": 7,
+        "parent_type": 4,
+        "sequence": 55,
+        "flags": 1,
+        "token": "b5df2907",
+        "schema": "80801803",
+        "payload_bytes": 9599,
+        "body_bytes": 9558,
+        "used_bits": 76461,
+        "zero_padding_bits": 3,
+        "body_sha256": "3ba12a4d3b8a9e06f1d5ba2538e2b2704e1fb45972318b3ed8b7ad7b0b7b6dc4",
+        "account_key_matches": true,
+        "roster_membership_exact": true,
+        "capacity": 3,
+        "selected_character_before_selection": 0
+      }
+    },
+    {
+      "label": "healthy",
+      "own_account_key": "4000000007bad13f",
+      "roster_frame": 11,
+      "roster_context": 5,
+      "roster_envelope_bytes": 2788,
+      "roster_parent_type": 3,
+      "roster_sequence": 0,
+      "roster_flags": 1,
+      "character_count": 3,
+      "character_keys": [
+        "200000000ef38648",
+        "200000000ef38748",
+        "200000000ef35ec8"
+      ],
+      "roster_records": [
+        {
+          "token": "a2ac2c74",
+          "key": "4000000007bad13f",
+          "schema": "80801951",
+          "bytes": 97,
+          "used_bits": 776,
+          "zero_padding_bits": 0,
+          "sha256": "45638615e5027e621a84acf8ea0b09fc60c0273563bcd168de759547e54f9c90"
+        },
+        {
+          "token": "7d473c17",
+          "key": "200000000ef38648",
+          "schema": "80801954",
+          "bytes": 852,
+          "used_bits": 6815,
+          "zero_padding_bits": 1,
+          "sha256": "8cb4eb8fa9272f4508c5ffbff61aeea4573a5e18ce42831c585f3aff704710f9"
+        },
+        {
+          "token": "7d473c17",
+          "key": "200000000ef38748",
+          "schema": "80801954",
+          "bytes": 852,
+          "used_bits": 6815,
+          "zero_padding_bits": 1,
+          "sha256": "eb61a06dd1c845baa378b8298ecec09ef713ac57e4007cbc3e9147cbcecf94fc"
+        },
+        {
+          "token": "7d473c17",
+          "key": "200000000ef35ec8",
+          "schema": "80801954",
+          "bytes": 891,
+          "used_bits": 7127,
+          "zero_padding_bits": 1,
+          "sha256": "25dac35fc68a1fedf9459d4107a9aeddeca79d4703ae6593ac523d81d9ad7035"
+        }
+      ],
+      "initial_account": {
+        "frame": 14,
+        "context": 7,
+        "parent_type": 4,
+        "sequence": 55,
+        "flags": 1,
+        "token": "b5df2907",
+        "schema": "80801803",
+        "payload_bytes": 9615,
+        "body_bytes": 9574,
+        "used_bits": 76589,
+        "zero_padding_bits": 3,
+        "body_sha256": "d4b74693a9352c4083dfc5c47d7ab62ec8c797404d0bded57623d6328683d299",
+        "account_key_matches": true,
+        "roster_membership_exact": true,
+        "capacity": 3,
+        "selected_character_before_selection": 0
+      }
+    }
+  ],
+  "protocol_comparison": [
+    "Both reach the same ordered initial request/response pattern through frame18: C0a/S0b contexts4(profile gate),5(roster); C0c/S0d context6; full S7B context7; C20/S21 context7; C15/S16 context8.",
+    "S0d/S21/S16 are byte-identical successful responses in the compared streams. C15 is620bytes in each; the current server responds with status200. No missing capability response or preceding character roster was found.",
+    "Healthy233 subsequently sends Cfa keepalives from frame19 and eventually C01f8 frame135/context67, C17/S18 frames145/146 and own0/2 subscriptions. ENV253478 stops after frame18 and never reaches those later requests."
+  ],
+  "actual_input_differences": [
+    "Initial account native records differ only in the character-key vector (ENV one versus healthy three) and logical preference word1: ENV0x00008800 versus healthy0x00a08800. All other decoded account fields and presence flags agree.",
+    "Each account vector exactly equals its complete P3 account membership and set of character-card keys. Both capacity3 and SelectedCharacter0 before selection agree, so those are not differentiating defects.",
+    "The shared base character card differs at12 decoded leaves: Exo2 versus Human0 and corresponding appearance/customization values. Other decoded leaves agree. This matches the stated p08 versus prepared HumanHair1 fixtures; it is not evidence of malformed encoding."
+  ],
+  "conclusion": "No malformed, omitted or relationally inconsistent initial roster/account record was found, and no server reply is missing through the observed boundary. The actual cause of the later client loading/traffic stop is unresolved; these packets do not justify a bootstrap patch, World-clock diagnosis or the earlier C17/name-mismatch explanation.",
+  "limits": [
+    "Complete codec and relationship validity is not a proof of every client-side semantic prerequisite, loaded asset, thread progress, UI dialogue/input path or configuration state.",
+    "The preference-word difference is retained without assigning a UI label or causal loading role. No preference edit is recommended from this comparison.",
+    "Healthy and failed clients/fixtures/configurations differ; this is an exclusion of specific packet faults, not an isolated causality trial.",
+    "Raw traces contain private names/authentication data and were not exported to tracked evidence. The derived frame/schema/key/count/hash summary above is the durable nonsecret result. No additional media hashing was performed."
+  ],
+  "owner_followup": "ENV preserved/closed the original zero-field attempt and is preparing one fresh guarded configuration/RPCN/Default-input profile without caches while retaining server/source/DB/name binding. No second retry is asserted by this review."
+}

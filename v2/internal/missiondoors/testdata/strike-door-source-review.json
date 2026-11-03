@@ -1,0 +1,4539 @@
+{
+  "format_version": 1,
+  "review_date": "2026-10-16",
+  "scope": "Manual independent source review for all fourteen ordinary PS3 1.24 strikes. No RPCS3, server, native reads/writes, new package extraction or production mission edits.",
+  "assumption": "Objective-controlled doors are barriers for a declared normal route; open/closed here is assumed serving intent unless a narrower original native observation says otherwise.",
+  "reviews": [
+    {
+      "kind": "devils-lair",
+      "status": "reviewed",
+      "source_review": "Refinery laserweb meshes and Blast shutter are earned before travel; Lair hangar is already opened by ready-entry policy. Native route notes independently distinguish the two shutters. Ambient names from other maps are excluded.",
+      "script_projector_recovery_review": "Refinery resets to Ghost; Blast resets its shutter; Lair checkpoint preserves its candidate open hangar. No command-order cycle found."
+    },
+    {
+      "kind": "summoning-pits",
+      "status": "reviewed",
+      "source_review": "Gatehouse F4:4 controls named upper-citadel device through channel2; locks0/1/2 are separate presentation objects. The lower-citadel source join is a reviewed assumed normal-route prerequisite.",
+      "script_projector_recovery_review": "Three waves release upstream; earned gate reentry repeats gate-open. Reset before completion returns Ghost/waves. No cycle found."
+    },
+    {
+      "kind": "nexus",
+      "status": "unresolved",
+      "source_review": "Engineering F4:0 is a controlled door. Exact named physical map-device/route split remains unresolved, so no far-side callback is assigned from a label alone.",
+      "script_projector_recovery_review": "Apparent missing completed-engineering reentry open is FALSE POSITIVE: serving initializer retains existing authority; same-selection replacement copies it; completed travel cannot arm the engineering-only servitors checkpoint."
+    },
+    {
+      "kind": "winters-run",
+      "status": "reviewed",
+      "source_review": "Dock F4:9 joins one physical named device; original ordinary passage and Ash Coves boundary support the normal-route assumption. Soul coffin releases Aksor after the player summon volume, and is not a player-entry door.",
+      "script_projector_recovery_review": "dock_open is earned after three defenses and restored on completed dock reentry/retry. arena_clear closes coffin; aksor opens it. No circular player prerequisite."
+    },
+    {
+      "kind": "dust-palace",
+      "status": "reviewed",
+      "source_review": "Three exact F4 wrappers and separate console roots are inventoried. The established three-Ghost-door route is a reviewed assumption; no complete physical slab partition is claimed. Console4 starts Flayers and does not own a fourth progression door.",
+      "script_projector_recovery_review": "Each defense emits its door-open before next travel; openEarnedDoors restores all three on scene/retry. Wrong-side console evidence is a navigation false positive, not missing interaction logic."
+    },
+    {
+      "kind": "cerberus-vae-iii",
+      "status": "reviewed",
+      "source_review": "Mesa gate opens on Iron Line admission before Trenchworks; tank door opens to release Valus after near-side arena clearance. Tank-door smoke and optional outpost console are separate.",
+      "script_projector_recovery_review": "Do not make every Land Tank combat report depend on the Valus release door: near-side clearance is its cause. Source registration historically fixed remains separate from current gate policy."
+    },
+    {
+      "kind": "will-of-crota",
+      "status": "reviewed",
+      "source_review": "Terrestrial lasers, two retained exits, Jovian Ghost gate and initially open arena doors are separate controllers. Jovian trigger polygons identify real producer names, while exact physical dome-gate split stays unresolved.",
+      "script_projector_recovery_review": "Terrestrial restoration emits both earned effects; Jovian checkpoint returns to Ghost, preserving controller authority rather than inventing a close. No upstream-release cycle found."
+    },
+    {
+      "kind": "undying-mind",
+      "status": "unresolved",
+      "source_review": "Lower visual blocker differs from already-open named motion wrapper; upper entry is initially open and Hypogeum exit opens after Cyclops. Identical wrapper poses do not imply aliases because physical device groups differ.",
+      "script_projector_recovery_review": "Cyclops marker lies north of physical Hypogeum root, but marker is not actor/player position or LOS. Prior assisted native completion does not prove that route. Possible near-side ranged kill or alternate route remains unresolved; no actor report is incorrectly required to traverse the door."
+    },
+    {
+      "kind": "shadow-thief",
+      "status": "reviewed",
+      "source_review": "Physical slab conditionally splits south0 from north44; final187 is north44. Normal ingress is explicitly assumed south; restored final-side spawn is north and is a retained counterexample to a universal gate prerequisite.",
+      "script_projector_recovery_review": "Stable aliases retain a sole spawner. chase-retreat opens upstream before final-room; final repeats the open. Launch doors and bay controls do not gain a source-independent far-side event merely from labels."
+    },
+    {
+      "kind": "fallen-saber",
+      "status": "reviewed",
+      "source_review": "Shore F22:84 UUID joins actual hatch, separate from F4 pod. Earned scan uses retracted target0, disproving generic target1=open inference. Mainroom101 starts target1 but later measured passage uses autonomous 1-to-0 motion; classify its endpoint unknown.",
+      "script_projector_recovery_review": "Coolant releases Jeffries hatch/grenade blocker; accepted carry deposit releases strike/exit doors and electric fence. Earned bunker restoration replays coolant+carry; source16 normal-reentry retains current authority. Internal actor/socket side mapping is unresolved."
+    },
+    {
+      "kind": "sunless-cell",
+      "status": "reviewed",
+      "source_review": "Founts tower door and Asylum exit are the two controlled normal-route gates. Crypt left/right side doors and Asylum arena door are separate defaults, not invented prerequisites for boss descent.",
+      "script_projector_recovery_review": "Founts reset closes its gate and completed reentry opens; Asylum runes_arm closes, final wave opens, completed travel/retry replays open. Prior missing travel checkpoint was already repaired."
+    },
+    {
+      "kind": "shield-brothers",
+      "status": "reviewed",
+      "source_review": "Hold deck exit opens after actual tank destruction. Narthex arena door is initially open and closes behind player on first boss; this is confinement, not a prerequisite for the preceding scan. Boss door/deck transit defaults are separate.",
+      "script_projector_recovery_review": "hold_open restores earned exit; arena_reset/finished reopen confinement door; melee/mortar/resume close. Cold scan must remain reachable before close."
+    },
+    {
+      "kind": "echo-chamber",
+      "status": "unresolved",
+      "source_review": "Three southern doors and northern Tracker gate are separate F22 channels; southern_open depends on southernGate, opening only earlier indices. Moving boss walls are hazards, exit door opens at finish. Exact per-door physical UUID/route sides remain unresolved.",
+      "script_projector_recovery_review": "Partial southern resets close only unearned doors via index<gate; north_open restores earned gate. A same-name effect is not an unconditional all-door opening. No far-side producer is invented from ordered carry labels."
+    },
+    {
+      "kind": "blighted-chalice",
+      "status": "reviewed",
+      "source_review": "Pits inner/outer exit doors, three distinct lock devices, Wisdom reactor door and Shrine darkness gate are retained. Reactor door is 116.78m from the complained-of Wisdom threshold; that old candidate was independently excluded.",
+      "script_projector_recovery_review": "Three actual Husk deposits precede pits-open; reentry restores locks+doors. Shrine approach closes its darkness door, then source blight destruction opens before worshipers/boss. No generic blight name alone establishes passage coupling."
+    }
+  ],
+  "source_excerpts": [
+    {
+      "origin": {
+        "path": "captures/ps3/analysis/20261008-summoning-pits/encounter-contract.json",
+        "sha256": "76346e971c080ea07f18b5844da7932bdf0b8e0e54268fef7b539b9da6f76575",
+        "claim": "Installed Gatehouse map12 F4 wrapper/locks/Ghost source identities and placed argument chains.",
+        "limits": "Selected original source records retain their original normalization and unresolved argument fields; no new extraction or native acceptance."
+      },
+      "selectors": [
+        "controllers[name in ['o_door_dummy', 'o_gate_lock01', 'o_gate_lock02', 'o_gate_lock03', 'pf_i_door_placement._object']]"
+      ],
+      "selection": [
+        {
+          "object": "80d4d441",
+          "scopes": [
+            {
+              "state_hash": "351c788f",
+              "map_bubble": 12,
+              "state_index": 0
+            }
+          ],
+          "phase_hash": "811c9dc5",
+          "name": "o_gate_lock01",
+          "placed_tag": "80d4d44f",
+          "key": "c592553b",
+          "variant": 4,
+          "index": 0,
+          "config_tag": "80d4d4a6",
+          "descriptor_offset": 820,
+          "component_class": "8080092e",
+          "map_bubble": 12,
+          "sense_schema": "80800387",
+          "auth_schema": "808007d9",
+          "object_token": "811c9dc5",
+          "family_name": "object",
+          "placements": [
+            {
+              "offset": 960,
+              "template": "80d4d4cf",
+              "template_offset": 12,
+              "rotation": [
+                -0.08629962056875229,
+                0.1017790287733078,
+                -0.7559034824371338,
+                -0.6409393548965454
+              ],
+              "position": [
+                -3.3529999256134033,
+                -126.58000183105469,
+                -23.268999099731445
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "80802b15",
+                  "component_index": 10,
+                  "unresolved": true,
+                  "kind": "named_choice_initialization",
+                  "selections": [
+                    {
+                      "slot_hash": "7a9a431d",
+                      "choice_hash": "050c5d7c"
+                    }
+                  ],
+                  "selector_hash": "811c9dc5",
+                  "native_consumer": "004a742c",
+                  "component": "80d4d4fa",
+                  "base_initialization": {
+                    "offset": 60,
+                    "schema": "80802b15"
+                  }
+                }
+              ]
+            }
+          ],
+          "sensor_reference_candidates": [
+            {
+              "offset": 856,
+              "target": "c592553b:4:0"
+            }
+          ]
+        },
+        {
+          "object": "80d4d441",
+          "scopes": [
+            {
+              "state_hash": "351c788f",
+              "map_bubble": 12,
+              "state_index": 0
+            }
+          ],
+          "phase_hash": "811c9dc5",
+          "name": "o_gate_lock02",
+          "placed_tag": "80d4d450",
+          "key": "c592553b",
+          "variant": 4,
+          "index": 1,
+          "config_tag": "80d4d4a7",
+          "descriptor_offset": 820,
+          "component_class": "8080092e",
+          "map_bubble": 12,
+          "sense_schema": "80800387",
+          "auth_schema": "808007d9",
+          "object_token": "811c9dc5",
+          "family_name": "object",
+          "placements": [
+            {
+              "offset": 960,
+              "template": "80d4d4cf",
+              "template_offset": 12,
+              "rotation": [
+                -0.08629535883665085,
+                0.10178262740373611,
+                -0.7559303045272827,
+                -0.6409077644348145
+              ],
+              "position": [
+                -3.3529999256134033,
+                -126.58000183105469,
+                -23.268999099731445
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "80802b15",
+                  "component_index": 10,
+                  "unresolved": true,
+                  "kind": "named_choice_initialization",
+                  "selections": [
+                    {
+                      "slot_hash": "7a9a431d",
+                      "choice_hash": "050c5d7d"
+                    }
+                  ],
+                  "selector_hash": "811c9dc5",
+                  "native_consumer": "004a742c",
+                  "component": "80d4d4fa",
+                  "base_initialization": {
+                    "offset": 60,
+                    "schema": "80802b15"
+                  }
+                }
+              ]
+            }
+          ],
+          "sensor_reference_candidates": [
+            {
+              "offset": 856,
+              "target": "c592553b:4:1"
+            }
+          ]
+        },
+        {
+          "object": "80d4d441",
+          "scopes": [
+            {
+              "state_hash": "351c788f",
+              "map_bubble": 12,
+              "state_index": 0
+            }
+          ],
+          "phase_hash": "811c9dc5",
+          "name": "o_gate_lock03",
+          "placed_tag": "80d4d451",
+          "key": "c592553b",
+          "variant": 4,
+          "index": 2,
+          "config_tag": "80d4d4a8",
+          "descriptor_offset": 820,
+          "component_class": "8080092e",
+          "map_bubble": 12,
+          "sense_schema": "80800387",
+          "auth_schema": "808007d9",
+          "object_token": "811c9dc5",
+          "family_name": "object",
+          "placements": [
+            {
+              "offset": 960,
+              "template": "80d4d4d0",
+              "template_offset": 12,
+              "rotation": [
+                -0.08629961311817169,
+                0.10177943110466003,
+                -0.7559047937393188,
+                -0.6409378051757812
+              ],
+              "position": [
+                -3.3527672290802,
+                -126.58036041259766,
+                -23.26894760131836
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "80802b15",
+                  "component_index": 11,
+                  "unresolved": true,
+                  "kind": "named_choice_initialization",
+                  "selections": [
+                    {
+                      "slot_hash": "7a9a431d",
+                      "choice_hash": "050c5d7e"
+                    }
+                  ],
+                  "selector_hash": "811c9dc5",
+                  "native_consumer": "004a742c",
+                  "component": "80d4d4fa",
+                  "base_initialization": {
+                    "offset": 60,
+                    "schema": "80802b15"
+                  }
+                }
+              ]
+            }
+          ],
+          "sensor_reference_candidates": [
+            {
+              "offset": 856,
+              "target": "c592553b:4:2"
+            }
+          ]
+        },
+        {
+          "object": "80d4d441",
+          "scopes": [
+            {
+              "state_hash": "351c788f",
+              "map_bubble": 12,
+              "state_index": 0
+            }
+          ],
+          "phase_hash": "811c9dc5",
+          "name": "o_door_dummy",
+          "placed_tag": "80d4d453",
+          "key": "c592553b",
+          "variant": 4,
+          "index": 4,
+          "config_tag": "80d4d4ab",
+          "descriptor_offset": 820,
+          "component_class": "8080092e",
+          "map_bubble": 12,
+          "sense_schema": "80800387",
+          "auth_schema": "808007d9",
+          "object_token": "811c9dc5",
+          "family_name": "object",
+          "placements": [
+            {
+              "offset": 960,
+              "template": "80d5f746",
+              "template_offset": 12,
+              "rotation": [
+                0.0,
+                0.0,
+                -1.0,
+                -4.371138828673793e-08
+              ],
+              "position": [
+                -3.5,
+                -125.0,
+                -24.5
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "808028fa",
+                  "component_index": 0,
+                  "unresolved": true,
+                  "component": "80aad787",
+                  "base_initialization": {
+                    "offset": 60,
+                    "schema": "808028fa"
+                  }
+                }
+              ]
+            }
+          ],
+          "sensor_reference_candidates": [
+            {
+              "offset": 856,
+              "target": "c592553b:4:4"
+            }
+          ]
+        },
+        {
+          "object": "80d4d441",
+          "scopes": [
+            {
+              "state_hash": "351c788f",
+              "map_bubble": 12,
+              "state_index": 0
+            }
+          ],
+          "phase_hash": "811c9dc5",
+          "name": "pf_i_door_placement._object",
+          "placed_tag": "80d4d471",
+          "key": "c592553b",
+          "variant": 4,
+          "index": 34,
+          "config_tag": "80d4d4c7",
+          "descriptor_offset": 820,
+          "component_class": "8080092e",
+          "map_bubble": 12,
+          "sense_schema": "80800387",
+          "auth_schema": "808007d9",
+          "object_token": "80296306",
+          "family_name": "object",
+          "placements": [
+            {
+              "offset": 960,
+              "template": "80d5ecc8",
+              "template_offset": 12,
+              "rotation": [
+                0.0,
+                0.0,
+                -0.07893118262290955,
+                -0.996880054473877
+              ],
+              "position": [
+                -3.4414138793945312,
+                -125.77954864501953,
+                -23.879505157470703
+              ],
+              "arguments": [
+                {
+                  "offset": 1096,
+                  "schema": "80802ba8",
+                  "component_index": 2,
+                  "unresolved": true,
+                  "component": "80aad786",
+                  "base_initialization": {
+                    "offset": 64,
+                    "schema": "80802ba8"
+                  }
+                },
+                {
+                  "offset": 1116,
+                  "schema": "808028fa",
+                  "component_index": 3,
+                  "unresolved": true,
+                  "component": "80aad787",
+                  "base_initialization": {
+                    "offset": 60,
+                    "schema": "808028fa"
+                  }
+                }
+              ]
+            }
+          ],
+          "sensor_reference_candidates": [
+            {
+              "offset": 856,
+              "target": "c592553b:4:34"
+            }
+          ]
+        },
+        {
+          "object": "80d4d529",
+          "scopes": [
+            {
+              "state_hash": "1f9487db",
+              "map_bubble": 14,
+              "state_index": 0
+            }
+          ],
+          "phase_hash": "811c9dc5",
+          "name": "o_door_dummy",
+          "placed_tag": "80d4d537",
+          "key": "7ae7a451",
+          "variant": 4,
+          "index": 2,
+          "config_tag": "80d4d5b1",
+          "descriptor_offset": 820,
+          "component_class": "8080092e",
+          "map_bubble": 14,
+          "sense_schema": "80800387",
+          "auth_schema": "808007d9",
+          "object_token": "811c9dc5",
+          "family_name": "object",
+          "placements": [
+            {
+              "offset": 960,
+              "template": "80d5f746",
+              "template_offset": 12,
+              "rotation": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "position": [
+                -18.36847496032715,
+                89.92646789550781,
+                -54.5240592956543
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "808028fa",
+                  "component_index": 0,
+                  "unresolved": true,
+                  "component": "80aad787",
+                  "base_initialization": {
+                    "offset": 60,
+                    "schema": "808028fa"
+                  }
+                }
+              ]
+            }
+          ],
+          "sensor_reference_candidates": [
+            {
+              "offset": 856,
+              "target": "7ae7a451:4:2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "origin": {
+        "path": "captures/ps3/analysis/20261009-pits-entry/gatehouse-lower-citadel-spatial-join.json",
+        "sha256": "5f105d489f1e23828a598e4bedaa69e69416d98a7fcefd0635098cd91780068f",
+        "claim": "Independent installed source/target map connection identity and associated route geometry.",
+        "limits": "Connection triples do not prove ordered path, safe floor, mandatory portal or complete geometry."
+      },
+      "selectors": [
+        "scope",
+        "source",
+        "target",
+        "named_connection",
+        "named_join",
+        "associated_geometry",
+        "limits"
+      ],
+      "selection": {
+        "scope": "Bounded authored source connection from Gatehouse96 to Lower Citadel40; source-floor passage is not yet accepted.",
+        "source": {
+          "current": 96,
+          "map_bubble": 12,
+          "map_root": "80d76197",
+          "world": "80d76236",
+          "spatial": "80d76279",
+          "bubble_hash": "447e4eb5"
+        },
+        "target": {
+          "current": 40,
+          "map_bubble": 5,
+          "map_root": "80d6e00e",
+          "bubble_hash": "110efbdc"
+        },
+        "named_connection": {
+          "related_row": 0,
+          "related_offset": 46192,
+          "named_spawn_index": 12,
+          "spawn_hash": "2e68009f",
+          "named_destination_index": 11,
+          "first_short_consumer": "0019e08c",
+          "second_short_consumer": "0019e02c",
+          "native_path": "captures/ps3/analysis/20261009-nexus-entry/spatial-name-consumers-native.txt",
+          "native_sha256": "15dbffe1cc531be7b9c9bab3722b8e538808aad0f573f918c02f19bacd87bc72"
+        },
+        "associated_geometry": {
+          "resource": "80d6ef6a",
+          "schema": "80800494",
+          "row_size": 64,
+          "named_spawn_index": 12,
+          "row_offset": 32,
+          "points": [
+            [
+              -58.566070556640625,
+              -91.84609985351562,
+              -37.20000076293945
+            ],
+            [
+              -71.0999984741211,
+              -132.7510223388672,
+              -37.41252517700195
+            ],
+            [
+              -11.950000762939453,
+              -133.783203125,
+              -42.54063034057617
+            ]
+          ],
+          "limit": "Authored point triples identify the western/lower cohort; order, extent, floor support and native portal acceptance remain unproved."
+        },
+        "limits": [
+          "The old ignored moon-map-spawns.json actually described80d24002 and is excluded; this contract uses80d6e002.",
+          "Authored spatial points, NPC positions and record scalars are not safe landings.",
+          "Target40 collision and current admission must be established by ordinary source-floor passage before any target-map relocation.",
+          "Direction guidance is a route-search inference from the exact source cohort, not a recovered ordered movement script."
+        ]
+      }
+    },
+    {
+      "origin": {
+        "path": "captures/ps3/analysis/20261009-pits-entry/lower-citadel-summoning-pits-spatial-join.json",
+        "sha256": "1e758c07b52e8c88925ef147fb403513052781f4fe888a838a4914963a6f1fa3",
+        "claim": "Independent installed source/target map connection identity and associated route geometry.",
+        "limits": "Connection triples do not prove ordered path, safe floor, mandatory portal or complete geometry."
+      },
+      "selectors": [
+        "scope",
+        "source",
+        "target",
+        "named_connection",
+        "named_join",
+        "associated_geometry",
+        "limits"
+      ],
+      "selection": {
+        "scope": "Bounded exact authored named connection from source LowerCitadel40 to target SummoningPits112; navigation/bounds only, no target admission or collision support claim.",
+        "source": {
+          "current": 40,
+          "map_bubble": 5,
+          "map_root": "80d6e00e",
+          "world": "80d6e029",
+          "spatial": "80d6e02f"
+        },
+        "target": {
+          "current": 112,
+          "map_bubble": 14,
+          "map_root": "80d77134",
+          "bubble_hash": "f25cea8d"
+        },
+        "named_connection": {
+          "related_row": 3,
+          "related_offset": 40578,
+          "named_spawn_index": 14,
+          "spawn_hash": "a842d7ab",
+          "named_destination_index": 48,
+          "first_short_consumer": "0019e08c",
+          "second_short_consumer": "0019e02c",
+          "native_path": "captures/ps3/analysis/20261009-nexus-entry/spatial-name-consumers-native.txt",
+          "native_sha256": "15dbffe1cc531be7b9c9bab3722b8e538808aad0f573f918c02f19bacd87bc72"
+        },
+        "associated_geometry": {
+          "resource": "80d6ef4e",
+          "schema": "80800494",
+          "row_size": 64,
+          "row_offset": 224,
+          "named_spawn_index": 14,
+          "points": [
+            [
+              -48.0,
+              47.5,
+              -52.79999923706055
+            ],
+            [
+              -36.75,
+              56.0,
+              -52.29999923706055
+            ],
+            [
+              -22.0,
+              69.0,
+              -47.04999923706055
+            ]
+          ]
+        },
+        "limits": [
+          "Points are authored triples with unclassified order/extent roles, not safe landing or portal-plane coordinates.",
+          "No exact collision floor, standing clearance, native selected portal or target112 admission is established.",
+          "No door/controller coupling is established; no door toggle is proposed.",
+          "No foreign-map teleport, native read/write/call or emulator input is performed by this lane."
+        ]
+      }
+    },
+    {
+      "origin": {
+        "path": "captures/ps3/analysis/20261008-dust-palace/encounter-contract.json",
+        "sha256": "cb3e8a87b3788729d3915aa52344e2c0cce9ac4c70b90cf1330856192f65157e",
+        "claim": "Original PS3 Dust Palace placed doors and separate Ghost interaction roots; extra doors stay separate.",
+        "limits": "Selected original source records retain their original normalization and unresolved argument fields; no new extraction or native acceptance."
+      },
+      "selectors": [
+        "controllers[name in ['o_dummy_door1', 'o_dummy_door2', 'o_dummy_door3', 'o_dummy_door_atrium_to_dt_portal', 'o_dummy_door_low', 'pf_io_door1._object', 'pf_io_door2._object', 'pf_io_door3._object']]"
+      ],
+      "selection": [
+        {
+          "scopes": [
+            {
+              "state_hash": "2f984dcb",
+              "map_bubble": 17,
+              "state_index": 0
+            }
+          ],
+          "name": "o_dummy_door3",
+          "key": "b9bf56f5",
+          "variant": 4,
+          "index": 0,
+          "config_tag": "80d01839",
+          "object_token": "811c9dc5",
+          "placements": [
+            {
+              "offset": 960,
+              "template": "80d12b75",
+              "template_offset": 12,
+              "rotation": [
+                0.0,
+                0.0,
+                -0.7071068286895752,
+                0.7071067094802856
+              ],
+              "position": [
+                659.8081665039062,
+                -1044.112060546875,
+                -66.87274932861328
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "808028fa",
+                  "component_index": 0,
+                  "unresolved": true,
+                  "component": "80aad787",
+                  "base_initialization": {
+                    "offset": 60,
+                    "schema": "808028fa"
+                  }
+                }
+              ]
+            }
+          ],
+          "sensor_reference_candidates": [
+            {
+              "offset": 856,
+              "target": "b9bf56f5:4:0"
+            }
+          ]
+        },
+        {
+          "scopes": [
+            {
+              "state_hash": "2f984dcb",
+              "map_bubble": 17,
+              "state_index": 0
+            }
+          ],
+          "name": "pf_io_door3._object",
+          "key": "b9bf56f5",
+          "variant": 4,
+          "index": 16,
+          "config_tag": "80d01845",
+          "object_token": "80296304",
+          "placements": [
+            {
+              "offset": 960,
+              "template": "80d13844",
+              "template_offset": 12,
+              "rotation": [
+                0.0,
+                0.0,
+                0.7071067690849304,
+                -0.7071067690849304
+              ],
+              "position": [
+                659.2295532226562,
+                -1047.85302734375,
+                -65.91378784179688
+              ],
+              "arguments": [
+                {
+                  "offset": 1096,
+                  "schema": "80802ba8",
+                  "component_index": 2,
+                  "unresolved": true,
+                  "component": "80aad786",
+                  "base_initialization": {
+                    "offset": 64,
+                    "schema": "80802ba8"
+                  }
+                },
+                {
+                  "offset": 1116,
+                  "schema": "808028fa",
+                  "component_index": 3,
+                  "unresolved": true,
+                  "component": "80aad787",
+                  "base_initialization": {
+                    "offset": 60,
+                    "schema": "808028fa"
+                  }
+                }
+              ]
+            }
+          ],
+          "sensor_reference_candidates": [
+            {
+              "offset": 856,
+              "target": "b9bf56f5:4:16"
+            }
+          ]
+        },
+        {
+          "scopes": [
+            {
+              "state_hash": "bfc3d974",
+              "map_bubble": 0,
+              "state_index": 0
+            }
+          ],
+          "name": "o_dummy_door1",
+          "key": "aa6b799a",
+          "variant": 4,
+          "index": 8,
+          "config_tag": "80d01a6d",
+          "object_token": "811c9dc5",
+          "placements": [
+            {
+              "offset": 960,
+              "template": "80d12b75",
+              "template_offset": 12,
+              "rotation": [
+                -0.0,
+                0.0,
+                1.0,
+                4.371138828673793e-08
+              ],
+              "position": [
+                614.3040161132812,
+                -1059.4691162109375,
+                -107.06806945800781
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "808028fa",
+                  "component_index": 0,
+                  "unresolved": true,
+                  "component": "80aad787",
+                  "base_initialization": {
+                    "offset": 60,
+                    "schema": "808028fa"
+                  }
+                }
+              ]
+            }
+          ],
+          "sensor_reference_candidates": [
+            {
+              "offset": 856,
+              "target": "aa6b799a:4:8"
+            }
+          ]
+        },
+        {
+          "scopes": [
+            {
+              "state_hash": "bfc3d974",
+              "map_bubble": 0,
+              "state_index": 0
+            }
+          ],
+          "name": "o_dummy_door2",
+          "key": "aa6b799a",
+          "variant": 4,
+          "index": 9,
+          "config_tag": "80d01a6e",
+          "object_token": "811c9dc5",
+          "placements": [
+            {
+              "offset": 960,
+              "template": "80d12b75",
+              "template_offset": 12,
+              "rotation": [
+                0.0,
+                0.0,
+                -8.742277657347586e-08,
+                1.0
+              ],
+              "position": [
+                600.055908203125,
+                -1079.916259765625,
+                -97.1989517211914
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "808028fa",
+                  "component_index": 0,
+                  "unresolved": true,
+                  "component": "80aad787",
+                  "base_initialization": {
+                    "offset": 60,
+                    "schema": "808028fa"
+                  }
+                }
+              ]
+            }
+          ],
+          "sensor_reference_candidates": [
+            {
+              "offset": 856,
+              "target": "aa6b799a:4:9"
+            }
+          ]
+        },
+        {
+          "scopes": [
+            {
+              "state_hash": "bfc3d974",
+              "map_bubble": 0,
+              "state_index": 0
+            }
+          ],
+          "name": "o_dummy_door_atrium_to_dt_portal",
+          "key": "aa6b799a",
+          "variant": 4,
+          "index": 10,
+          "config_tag": "80d01a6f",
+          "object_token": "811c9dc5",
+          "placements": [
+            {
+              "offset": 960,
+              "template": "80d12b75",
+              "template_offset": 12,
+              "rotation": [
+                -0.0,
+                0.0,
+                1.0,
+                4.371138828673793e-08
+              ],
+              "position": [
+                670.0,
+                -1035.75,
+                -106.0
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "808028fa",
+                  "component_index": 0,
+                  "unresolved": true,
+                  "component": "80aad787",
+                  "base_initialization": {
+                    "offset": 60,
+                    "schema": "808028fa"
+                  }
+                }
+              ]
+            }
+          ],
+          "sensor_reference_candidates": [
+            {
+              "offset": 856,
+              "target": "aa6b799a:4:10"
+            }
+          ]
+        },
+        {
+          "scopes": [
+            {
+              "state_hash": "bfc3d974",
+              "map_bubble": 0,
+              "state_index": 0
+            }
+          ],
+          "name": "o_dummy_door_low",
+          "key": "aa6b799a",
+          "variant": 4,
+          "index": 11,
+          "config_tag": "80d01a70",
+          "object_token": "811c9dc5",
+          "placements": [
+            {
+              "offset": 960,
+              "template": "80d12b75",
+              "template_offset": 12,
+              "rotation": [
+                0.0,
+                0.0,
+                -1.0,
+                -4.371138828673793e-08
+              ],
+              "position": [
+                670.2040405273438,
+                -1068.5850830078125,
+                -110.5
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "808028fa",
+                  "component_index": 0,
+                  "unresolved": true,
+                  "component": "80aad787",
+                  "base_initialization": {
+                    "offset": 60,
+                    "schema": "808028fa"
+                  }
+                }
+              ]
+            }
+          ],
+          "sensor_reference_candidates": [
+            {
+              "offset": 856,
+              "target": "aa6b799a:4:11"
+            }
+          ]
+        },
+        {
+          "scopes": [
+            {
+              "state_hash": "bfc3d974",
+              "map_bubble": 0,
+              "state_index": 0
+            }
+          ],
+          "name": "pf_io_door1._object",
+          "key": "aa6b799a",
+          "variant": 4,
+          "index": 45,
+          "config_tag": "80d01a8b",
+          "object_token": "80296306",
+          "placements": [
+            {
+              "offset": 960,
+              "template": "80d13844",
+              "template_offset": 12,
+              "rotation": [
+                0.0,
+                0.0,
+                -1.0,
+                -4.371138828673793e-08
+              ],
+              "position": [
+                610.0179443359375,
+                -1059.1060791015625,
+                -105.65663146972656
+              ],
+              "arguments": [
+                {
+                  "offset": 1096,
+                  "schema": "80802ba8",
+                  "component_index": 2,
+                  "unresolved": true,
+                  "component": "80aad786",
+                  "base_initialization": {
+                    "offset": 64,
+                    "schema": "80802ba8"
+                  }
+                },
+                {
+                  "offset": 1116,
+                  "schema": "808028fa",
+                  "component_index": 3,
+                  "unresolved": true,
+                  "component": "80aad787",
+                  "base_initialization": {
+                    "offset": 60,
+                    "schema": "808028fa"
+                  }
+                }
+              ]
+            }
+          ],
+          "sensor_reference_candidates": [
+            {
+              "offset": 856,
+              "target": "aa6b799a:4:45"
+            }
+          ]
+        },
+        {
+          "scopes": [
+            {
+              "state_hash": "bfc3d974",
+              "map_bubble": 0,
+              "state_index": 0
+            }
+          ],
+          "name": "pf_io_door2._object",
+          "key": "aa6b799a",
+          "variant": 4,
+          "index": 46,
+          "config_tag": "80d01a8c",
+          "object_token": "80296305",
+          "placements": [
+            {
+              "offset": 960,
+              "template": "80d13844",
+              "template_offset": 12,
+              "rotation": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "position": [
+                603.6423950195312,
+                -1080.5372314453125,
+                -96.07410430908203
+              ],
+              "arguments": [
+                {
+                  "offset": 1096,
+                  "schema": "80802ba8",
+                  "component_index": 2,
+                  "unresolved": true,
+                  "component": "80aad786",
+                  "base_initialization": {
+                    "offset": 64,
+                    "schema": "80802ba8"
+                  }
+                },
+                {
+                  "offset": 1116,
+                  "schema": "808028fa",
+                  "component_index": 3,
+                  "unresolved": true,
+                  "component": "80aad787",
+                  "base_initialization": {
+                    "offset": 60,
+                    "schema": "808028fa"
+                  }
+                }
+              ]
+            }
+          ],
+          "sensor_reference_candidates": [
+            {
+              "offset": 856,
+              "target": "aa6b799a:4:46"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "origin": {
+        "path": "captures/ps3/analysis/20261009-winter-door/winters-run-fallen-door-placement.json",
+        "sha256": "ff613d55a7cf9b8e72c73083cf8a2d4e5a19b09990203d8be57fbd575f69ca72",
+        "claim": "Typed same-group placement join locates Winter dock door and preserves reported ordinary passage then Ash Coves boundary.",
+        "limits": "Native owner reports are retained from original review, not newly sampled; this does not recover complete closed collision extents."
+      },
+      "selectors": [
+        "logical_sensor",
+        "logical_placement",
+        "physical_placement",
+        "physical_table",
+        "group",
+        "channel_contract",
+        "owner_report",
+        "owner_boundary_report"
+      ],
+      "selection": {
+        "logical_sensor": {
+          "object": "80fe1b12",
+          "placed_object": "80fe1b13",
+          "registry": "8f025a50",
+          "family": 4,
+          "index": 9,
+          "name": "phase_dock_defend.o_fallen_door",
+          "config": "80fe1bc0",
+          "definition_schema": "808007dd",
+          "definition_offset": 820,
+          "placement_array_offset": 888
+        },
+        "logical_placement": {
+          "offset": 960,
+          "template": "80fe7b3d",
+          "template_offset": 12,
+          "rotation": [
+            0.0,
+            0.0,
+            -0.6087614297866821,
+            -0.7933533191680908
+          ],
+          "position": [
+            -339.69873046875,
+            744.79150390625,
+            72.89417266845703
+          ],
+          "arguments": [
+            {
+              "offset": 1092,
+              "schema": "808028fa",
+              "component_index": 0,
+              "unresolved": false,
+              "kind": "device_group_binding",
+              "device_group": "venus_strike2_fallen_dock_door"
+            }
+          ]
+        },
+        "logical_placement_raw_hex": "80fe7b3d0000000c80800906000000000000000000000000bf1bd7cabf4b1934c3a9d970443a32a84291c9d13f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc58003000000000000188c56ee81d825dd0000000c00000000",
+        "physical_placement": {
+          "offset": 160,
+          "template": "81004afa",
+          "template_offset": 12,
+          "rotation": [
+            0.0,
+            0.0,
+            0.15560659766197205,
+            -0.9878190755844116
+          ],
+          "position": [
+            -341.9212646484375,
+            745.3534545898438,
+            70.61670684814453
+          ],
+          "arguments": [
+            {
+              "offset": 5044,
+              "schema": "808028fa",
+              "component_index": 3,
+              "unresolved": false,
+              "kind": "device_group_binding",
+              "device_group": "venus_strike2_fallen_dock_door"
+            }
+          ]
+        },
+        "physical_placement_raw_hex": "81004afa0000000c808009060000000000000000000000003e1f5756bf7ce1b6c3aaf5ec443a569f428d3bc13f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc504030000000000005851e48d316616760000129c00000000",
+        "physical_table": "81004ae0",
+        "group": "venus_strike2_fallen_dock_door",
+        "channel_contract": {
+          "initial_object_channel0": {
+            "revision": 1,
+            "target": 1
+          },
+          "initial_object_channel2": {
+            "revision": 1,
+            "target": 0
+          },
+          "earned_motion": "Object family4 channel2, target0 at dock_clear then target1 at dock_open.",
+          "native": "005ba0a8 binds the named device group through004a139c;005ba408/005bb07c apply object channel2 to physical motion.",
+          "native_evidence": "captures/ps3/analysis/20261008-strike-inventory/undying-mind-contracts.json",
+          "source": "v2/internal/bap/winters_run.go and device_controller_state.go",
+          "polarity_limit": "The shared native channel chain establishes physical motion, not authored endpoint open/closed polarity."
+        },
+        "owner_report": {
+          "status": "Reported by the exclusive Winter5 controller; separate native trial receipt remains owned by Venus.",
+          "route": [
+            [
+              -337.16,
+              748.7,
+              70.586
+            ],
+            [
+              -340.07,
+              746.98,
+              70.66
+            ],
+            [
+              -343.39,
+              745.26,
+              70.93
+            ]
+          ],
+          "action": "Two ordinary1.2s left-stick actions after looking southwest; panel appeared edge-on, supported floor crossed.",
+          "current": 48,
+          "target_arrival_proved": false
+        },
+        "owner_boundary_report": {
+          "status": "Reported by the exclusive Winter5 controller; actual native route/trace retention is owned by Venus.",
+          "last_source_position": [
+            -378.28,
+            756.96,
+            77.69
+          ],
+          "accepted_position": [
+            -381.60156,
+            753.94617,
+            77.53328
+          ],
+          "action": "Ordinary left-stick x-.75/y-.45 for.8s, then Cross forward for.7s on the supported cave path.",
+          "accepted_current": 8,
+          "next_requested": 48,
+          "spawn": "23f1a6d9",
+          "stage": 3,
+          "visible_label": "Ash Coves",
+          "same_owned_guardian": true,
+          "force_commit_or_stage_write": false
+        }
+      }
+    },
+    {
+      "origin": {
+        "path": "captures/ps3/analysis/20261008-strike-inventory/venus/nexus-bindings.json",
+        "sha256": "08bbe09d5c1432cf7aca526feff973ae19aa3bee2087e99acf62c8240bee0971",
+        "claim": "Independent Nexus gate wrapper and separate map/trigger identities; no exact physical group or route split is recovered.",
+        "limits": "Selected original source records retain their original normalization and unresolved argument fields; no new extraction or native acceptance."
+      },
+      "selectors": [
+        "controllers[name in ['engineering_phase.o_portal_end_door', 'engineering_phase.engineering_bubble_objective._player_trigger', 'ruins_phase.trigger_volume_ruins._player_trigger', 'dig_site_phase.trigger_volume_dig_site._player_trigger']]"
+      ],
+      "selection": [
+        {
+          "object": "80fe1845",
+          "scopes": [
+            {
+              "state_hash": "9d585e02",
+              "map_bubble": 5,
+              "state_index": 0
+            }
+          ],
+          "phase_hash": "b8c1f357",
+          "name": "dig_site_phase.trigger_volume_dig_site._player_trigger",
+          "placed_tag": "80fe1848",
+          "key": "0a302429",
+          "variant": 29,
+          "index": 68,
+          "config_tag": "80fe18bf",
+          "descriptor_offset": 340,
+          "component_class": "808007e8",
+          "map_bubble": 5,
+          "sense_schema": null,
+          "auth_schema": "80800463",
+          "family_name": "player_trigger",
+          "source_resources": [
+            "0a302429:58:87"
+          ],
+          "sensor_reference_candidates": [
+            {
+              "offset": 376,
+              "target": "0a302429:29:68"
+            },
+            {
+              "offset": 448,
+              "target": "0a302429:58:87"
+            }
+          ]
+        },
+        {
+          "object": "80fe1998",
+          "scopes": [
+            {
+              "state_hash": "25065f49",
+              "map_bubble": 27,
+              "state_index": 0
+            }
+          ],
+          "phase_hash": "b0dfb3fa",
+          "name": "ruins_phase.trigger_volume_ruins._player_trigger",
+          "placed_tag": "80fe1a4a",
+          "key": "0a302429",
+          "variant": 29,
+          "index": 74,
+          "config_tag": "80fe1a78",
+          "descriptor_offset": 340,
+          "component_class": "808007e8",
+          "map_bubble": 27,
+          "sense_schema": null,
+          "auth_schema": "80800463",
+          "family_name": "player_trigger",
+          "source_resources": [
+            "0a302429:58:176"
+          ],
+          "sensor_reference_candidates": [
+            {
+              "offset": 376,
+              "target": "0a302429:29:74"
+            },
+            {
+              "offset": 448,
+              "target": "0a302429:58:176"
+            }
+          ]
+        },
+        {
+          "object": "80fe1e74",
+          "scopes": [
+            {
+              "state_hash": "260730c1",
+              "map_bubble": 7,
+              "state_index": 0
+            }
+          ],
+          "phase_hash": "1df9f902",
+          "name": "engineering_phase.o_portal_end_door",
+          "placed_tag": "80fe18f7",
+          "key": "0a302429",
+          "variant": 4,
+          "index": 0,
+          "config_tag": "80fe1953",
+          "descriptor_offset": 820,
+          "component_class": "8080092e",
+          "map_bubble": 7,
+          "sense_schema": "80800387",
+          "auth_schema": "808007d9",
+          "object_token": "811c9dc5",
+          "family_name": "object",
+          "placements": [
+            {
+              "offset": 960,
+              "template": "80ffa064",
+              "template_offset": 12,
+              "rotation": [
+                0.0,
+                0.0,
+                0.0,
+                -1.0
+              ],
+              "position": [
+                -240.06869506835938,
+                -305.02569580078125,
+                36.194068908691406
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "808028fa",
+                  "component_index": 0,
+                  "unresolved": true
+                }
+              ]
+            }
+          ],
+          "sensor_reference_candidates": [
+            {
+              "offset": 856,
+              "target": "0a302429:4:0"
+            }
+          ]
+        },
+        {
+          "object": "80fe1e74",
+          "scopes": [
+            {
+              "state_hash": "260730c1",
+              "map_bubble": 7,
+              "state_index": 0
+            }
+          ],
+          "phase_hash": "1df9f902",
+          "name": "engineering_phase.engineering_bubble_objective._player_trigger",
+          "placed_tag": "80fe190d",
+          "key": "0a302429",
+          "variant": 29,
+          "index": 66,
+          "config_tag": "80fe1930",
+          "descriptor_offset": 340,
+          "component_class": "808007e8",
+          "map_bubble": 7,
+          "sense_schema": null,
+          "auth_schema": "80800463",
+          "family_name": "player_trigger",
+          "source_resources": [
+            "0a302429:55:178"
+          ],
+          "sensor_reference_candidates": [
+            {
+              "offset": 376,
+              "target": "0a302429:29:66"
+            },
+            {
+              "offset": 448,
+              "target": "0a302429:55:178"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "origin": {
+        "path": "captures/ps3/analysis/20261008-cerberus-vae-iii/encounter-contracts.json",
+        "sha256": "57595e4f3d92ba4a2781fa6ceceaaa130c47bcd1e5a188456ccf776aa1c51a9a",
+        "claim": "Source distinguishes two device wrappers, optional outpost interaction and tank-door smoke scenery.",
+        "limits": "Selected original source records retain their original normalization and unresolved argument fields; no new extraction or native acceptance."
+      },
+      "selectors": [
+        "controllers[name in ['o_mesa_gatehouse_door', 'o_tank_door', 'o_gladiator_door_smoke', 'pf_obj_gatehouse_outer_outpost_placement._object']]"
+      ],
+      "selection": [
+        {
+          "phase_hash": "811c9dc5",
+          "name": "o_mesa_gatehouse_door",
+          "placed_tag": "80d01850",
+          "key": "8f0e5f60",
+          "variant": 4,
+          "index": 0,
+          "config_tag": "80d01879",
+          "component_class": "8080092e",
+          "map_bubble": 9,
+          "sense_schema": "80800387",
+          "auth_schema": "808007d9",
+          "object_token": "811c9dc5",
+          "family_name": "object",
+          "placements": [
+            {
+              "offset": 960,
+              "template": "80d12b75",
+              "template_offset": 12,
+              "rotation": [
+                0.0,
+                0.0,
+                -0.4275112450122833,
+                -0.9040100574493408
+              ],
+              "position": [
+                109.57864379882812,
+                -177.54176330566406,
+                52.528526306152344
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "808028fa",
+                  "component_index": 0,
+                  "unresolved": true,
+                  "component": "80aad787",
+                  "base_initialization": {
+                    "offset": 60,
+                    "schema": "808028fa"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "phase_hash": "811c9dc5",
+          "name": "pf_obj_gatehouse_outer_outpost_placement._object",
+          "placed_tag": "80d018be",
+          "key": "70def2b4",
+          "variant": 4,
+          "index": 36,
+          "config_tag": "80d0190d",
+          "component_class": "8080092e",
+          "map_bubble": 10,
+          "sense_schema": "80800387",
+          "auth_schema": "808007d9",
+          "object_token": "e088288d",
+          "family_name": "object",
+          "placements": [
+            {
+              "offset": 960,
+              "template": "80d01ed1",
+              "template_offset": 12,
+              "rotation": [
+                0.0,
+                0.0,
+                -0.9238795042037964,
+                0.3826834261417389
+              ],
+              "position": [
+                -264.8251953125,
+                -155.0081024169922,
+                41.419769287109375
+              ],
+              "arguments": [
+                {
+                  "offset": 1096,
+                  "schema": "80802ba8",
+                  "component_index": 2,
+                  "unresolved": true,
+                  "component": "80aad786",
+                  "base_initialization": {
+                    "offset": 64,
+                    "schema": "80802ba8"
+                  }
+                },
+                {
+                  "offset": 1116,
+                  "schema": "808028fa",
+                  "component_index": 3,
+                  "unresolved": true,
+                  "component": "80aad787",
+                  "base_initialization": {
+                    "offset": 60,
+                    "schema": "808028fa"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "phase_hash": "811c9dc5",
+          "name": "o_tank_door",
+          "placed_tag": "80d0192b",
+          "key": "a27c9787",
+          "variant": 4,
+          "index": 16,
+          "config_tag": "80d01a55",
+          "component_class": "8080092e",
+          "map_bubble": 23,
+          "sense_schema": "80800387",
+          "auth_schema": "808007d9",
+          "object_token": "811c9dc5",
+          "family_name": "object",
+          "placements": [
+            {
+              "offset": 960,
+              "template": "80d12b75",
+              "template_offset": 12,
+              "rotation": [
+                0.0,
+                0.0,
+                -0.3826834559440613,
+                -0.9238795042037964
+              ],
+              "position": [
+                -810.2298583984375,
+                71.66902160644531,
+                -36.88677978515625
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "808028fa",
+                  "component_index": 0,
+                  "unresolved": true,
+                  "component": "80aad787",
+                  "base_initialization": {
+                    "offset": 60,
+                    "schema": "808028fa"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "phase_hash": "811c9dc5",
+          "name": "o_gladiator_door_smoke",
+          "placed_tag": "80d0192c",
+          "key": "a27c9787",
+          "variant": 4,
+          "index": 17,
+          "config_tag": "80d01a56",
+          "component_class": "8080092e",
+          "map_bubble": 23,
+          "sense_schema": "80800387",
+          "auth_schema": "808007d9",
+          "object_token": "811c9dc5",
+          "family_name": "object",
+          "placements": [
+            {
+              "offset": 960,
+              "template": "80d0818a",
+              "template_offset": 12,
+              "rotation": [
+                5.500176149864685e-16,
+                -4.3648491862652793e-16,
+                -0.9396926760673523,
+                -0.34202009439468384
+              ],
+              "position": [
+                -812.0765380859375,
+                73.3724365234375,
+                -39.0162353515625
+              ],
+              "arguments": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "origin": {
+        "path": "captures/ps3/analysis/20261008-strike-inventory/undying-map-door-bindings.json",
+        "sha256": "e60aa88f3eb52da0e127c092a67e9b778aaeddcc77a34d0f4e9ccb902438c092",
+        "claim": "Exact physical named-device groups and placements distinguish Lower Garden and Hypogeum objects.",
+        "limits": "These roots do not recover passage direction, line of sight, or a closed-open partition."
+      },
+      "selectors": [
+        "bindings"
+      ],
+      "selection": [
+        {
+          "table": "80d25d50",
+          "sha256": "274b5ca44c8dee43dfb2a774f533c9729eeaac5356b23c735e10a97e343c9163",
+          "placement": {
+            "offset": 32,
+            "template": "80d25d67",
+            "template_offset": 12,
+            "rotation": [
+              5.840790606725932e-08,
+              1.1920926823449918e-07,
+              0.3826833963394165,
+              0.9238795042037964
+            ],
+            "position": [
+              -803.6530151367188,
+              -1233.2684326171875,
+              -240.79974365234375
+            ],
+            "arguments": [
+              {
+                "offset": 7844,
+                "schema": "808028fa",
+                "component_index": 0,
+                "unresolved": false,
+                "kind": "device_group_binding",
+                "device_group": "dg_lowergarden_door"
+              },
+              {
+                "offset": 7864,
+                "schema": "80801b61",
+                "component_index": 2,
+                "unresolved": true
+              }
+            ]
+          }
+        },
+        {
+          "table": "80d2efd5",
+          "sha256": "b54227796bf58aefbb5bdeb1860c2ae4335182b75c928efd3af85ffa76404080",
+          "placement": {
+            "offset": 1696,
+            "template": "80d2efef",
+            "template_offset": 12,
+            "rotation": [
+              -0.9238795042037964,
+              -0.3826833963394165,
+              -1.672762195426003e-08,
+              -4.038405521100685e-08
+            ],
+            "position": [
+              -424.7139892578125,
+              -854.6719970703125,
+              -177.6451416015625
+            ],
+            "arguments": [
+              {
+                "offset": 5596,
+                "schema": "808028fa",
+                "component_index": 3,
+                "unresolved": false,
+                "kind": "device_group_binding",
+                "device_group": "dg_door_lowergarden"
+              }
+            ]
+          }
+        },
+        {
+          "table": "80d2efd5",
+          "sha256": "b54227796bf58aefbb5bdeb1860c2ae4335182b75c928efd3af85ffa76404080",
+          "placement": {
+            "offset": 1824,
+            "template": "80d2efef",
+            "template_offset": 12,
+            "rotation": [
+              0.38268333673477173,
+              -0.9238794445991516,
+              -4.038405521100685e-08,
+              1.672762017790319e-08
+            ],
+            "position": [
+              -418.9568176269531,
+              -716.5999145507812,
+              -160.5
+            ],
+            "arguments": [
+              {
+                "offset": 5612,
+                "schema": "808028fa",
+                "component_index": 3,
+                "unresolved": false,
+                "kind": "device_group_binding",
+                "device_group": "dg_door_hypogeum"
+              }
+            ]
+          }
+        },
+        {
+          "table": "80d25f06",
+          "sha256": "ba926801b83548c6a209f77c8cba64380d5c173a7f4074bf0bae4e10ddff6ee1",
+          "placement": {
+            "offset": 1184,
+            "template": "80d25d72",
+            "template_offset": 12,
+            "rotation": [
+              5.8407913172686676e-08,
+              1.1920928244535389e-07,
+              0.3826833963394165,
+              0.9238795042037964
+            ],
+            "position": [
+              -803.6530151367188,
+              -1233.2684326171875,
+              -240.79974365234375
+            ],
+            "arguments": [
+              {
+                "offset": 5052,
+                "schema": "808028fa",
+                "component_index": 4,
+                "unresolved": false,
+                "kind": "device_group_binding",
+                "device_group": "dg_lowergarden_door"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "origin": {
+        "path": "captures/ps3/analysis/20261008-strike-inventory/undying-mind-contracts.json",
+        "sha256": "db8d2db423fc0a4cab625910c37d010506fec6ff76b73461ad9dd360110b28b5",
+        "claim": "Native F4 channel2 versus F22 channel0 distinction and ordinary named door/marker records.",
+        "limits": "Shared wrapper poses are not aliases; a Cyclops HUD marker is not actor position, required player side or projectile access."
+      },
+      "selectors": [
+        "device_native_contract",
+        "variants[kind=original].doors",
+        "variants[kind=original].activity_points"
+      ],
+      "selection": {
+        "device_native_contract": {
+          "runtime": "808028ef",
+          "placement_initializer": "808028fa",
+          "placement_name": "initializer+8 is a relative string pointer, not a numeric map-device ID",
+          "initializer": "005ba0a8 ->004a139c named-device group, initial channels[1,0,0]",
+          "physical_motion": "005ba408 channel2 ->005e4840 immediate;005bb07c ->005e4868 interpolated",
+          "object_authority": "005bb578 replicas runtime+3f0/+3f4 through005ba408",
+          "family22_authority": "00c8ad34 channel0 ->005bca7c ->005ba408",
+          "limit": "Motion channel proven; authored door polarity and native traversal still need strike-specific validation."
+        },
+        "ordinary": {
+          "kind": "original",
+          "scenario": "80d0013b",
+          "doors": [
+            {
+              "key": "66dc83e1",
+              "variant": 4,
+              "index": 0,
+              "name": "o_door_lowergarden",
+              "config_tag": "80d082f0",
+              "map_bubble": 25,
+              "placements": [
+                {
+                  "offset": 960,
+                  "template": "80d12644",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.3826834559440613,
+                    -0.9238795042037964
+                  ],
+                  "position": [
+                    -420.1229248046875,
+                    -718.1295776367188,
+                    -173.7613067626953
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 1092,
+                      "schema": "808028fa",
+                      "component_index": 0,
+                      "unresolved": true,
+                      "component": "80bb61bc",
+                      "base_initialization": {
+                        "offset": 60,
+                        "schema": "808028fa"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "66dc83e1",
+              "variant": 4,
+              "index": 1,
+              "name": "o_door_hypogeum",
+              "config_tag": "80d082f1",
+              "map_bubble": 25,
+              "placements": [
+                {
+                  "offset": 960,
+                  "template": "80d12644",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    -0.3826834559440613,
+                    0.9238795042037964
+                  ],
+                  "position": [
+                    -420.1229248046875,
+                    -718.1295776367188,
+                    -173.7613067626953
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 1092,
+                      "schema": "808028fa",
+                      "component_index": 0,
+                      "unresolved": true,
+                      "component": "80bb61bc",
+                      "base_initialization": {
+                        "offset": 60,
+                        "schema": "808028fa"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "66dc83e1",
+              "variant": 4,
+              "index": 2,
+              "name": "o_door_x1",
+              "config_tag": "80d082f2",
+              "map_bubble": 25,
+              "placements": [
+                {
+                  "offset": 960,
+                  "template": "80d0b2fd",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    -0.9238795042037964,
+                    0.3826834261417389
+                  ],
+                  "position": [
+                    -443.2823791503906,
+                    -873.27001953125,
+                    -203.67393493652344
+                  ],
+                  "arguments": []
+                }
+              ]
+            },
+            {
+              "key": "66dc83e1",
+              "variant": 4,
+              "index": 3,
+              "name": "o_door_x2",
+              "config_tag": "80d082f3",
+              "map_bubble": 25,
+              "placements": [
+                {
+                  "offset": 960,
+                  "template": "80d0b2fd",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.9238795042037964,
+                    -0.3826834261417389
+                  ],
+                  "position": [
+                    -437.3332824707031,
+                    -883.7232055664062,
+                    -204.68544006347656
+                  ],
+                  "arguments": []
+                }
+              ]
+            },
+            {
+              "key": "66dc83e1",
+              "variant": 4,
+              "index": 4,
+              "name": "o_door_y1",
+              "config_tag": "80d082f4",
+              "map_bubble": 25,
+              "placements": [
+                {
+                  "offset": 960,
+                  "template": "80d0b2fd",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    -0.9238795042037964,
+                    0.3826834261417389
+                  ],
+                  "position": [
+                    -426.6813049316406,
+                    -856.0133056640625,
+                    -199.86183166503906
+                  ],
+                  "arguments": []
+                }
+              ]
+            },
+            {
+              "key": "66dc83e1",
+              "variant": 4,
+              "index": 5,
+              "name": "o_door_y2",
+              "config_tag": "80d082f5",
+              "map_bubble": 25,
+              "placements": [
+                {
+                  "offset": 960,
+                  "template": "80d0b2fd",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.9238795042037964,
+                    -0.3826834261417389
+                  ],
+                  "position": [
+                    -425.06597900390625,
+                    -857.1333618164062,
+                    -200.5671844482422
+                  ],
+                  "arguments": []
+                }
+              ]
+            },
+            {
+              "key": "4cdabefe",
+              "variant": 4,
+              "index": 0,
+              "name": "o_lowergarden_door",
+              "config_tag": "80d01fcc",
+              "map_bubble": 13,
+              "placements": [
+                {
+                  "offset": 960,
+                  "template": "80d0b2f2",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.7071067690849304,
+                    -0.7071067690849304
+                  ],
+                  "position": [
+                    -681.5703735351562,
+                    -1115.9361572265625,
+                    -256.5779113769531
+                  ],
+                  "arguments": []
+                }
+              ]
+            },
+            {
+              "key": "2762ddea",
+              "variant": 4,
+              "index": 0,
+              "name": "o_lowergarden_door",
+              "config_tag": "80d01fcb",
+              "map_bubble": 13,
+              "placements": [
+                {
+                  "offset": 960,
+                  "template": "80d12b75",
+                  "template_offset": 12,
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    -0.9238795042037964,
+                    -0.3826834261417389
+                  ],
+                  "position": [
+                    -795.78173828125,
+                    -1225.6824951171875,
+                    -249.8000030517578
+                  ],
+                  "arguments": [
+                    {
+                      "offset": 1092,
+                      "schema": "808028fa",
+                      "component_index": 0,
+                      "unresolved": true,
+                      "component": "80aad787",
+                      "base_initialization": {
+                        "offset": 60,
+                        "schema": "808028fa"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "activity_points": [
+            {
+              "name": "phase_lowergarden.pf_objective_upper._nav_point",
+              "key": "2762ddea:44:31",
+              "map_bubble": 13,
+              "offset": 512,
+              "unknown_06": 0,
+              "unknown_08": 0,
+              "unknown_0c": 0,
+              "quaternion": [
+                0.0,
+                0.0,
+                0.0,
+                -1.0
+              ],
+              "position": [
+                -580.0459594726562,
+                -1012.5740356445312,
+                -228.55355834960938
+              ],
+              "scale": 1.0
+            },
+            {
+              "name": "phase_uppergarden.pf_objective_gate._nav_point",
+              "key": "2762ddea:44:38",
+              "map_bubble": 25,
+              "offset": 560,
+              "unknown_06": 0,
+              "unknown_08": 0,
+              "unknown_0c": 0,
+              "quaternion": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "position": [
+                -420.8305969238281,
+                -646.05322265625,
+                -169.2490692138672
+              ],
+              "scale": 1.0
+            },
+            {
+              "name": "phase_hypogeum.pf_objective_gate._nav_point",
+              "key": "2762ddea:44:39",
+              "map_bubble": 11,
+              "offset": 608,
+              "unknown_06": 0,
+              "unknown_08": 0,
+              "unknown_0c": 0,
+              "quaternion": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "position": [
+                -619.4186401367188,
+                -478.2999572753906,
+                -158.161865234375
+              ],
+              "scale": 1.0
+            },
+            {
+              "name": "phase_boss.np_kill",
+              "key": "2762ddea:44:41",
+              "map_bubble": 11,
+              "offset": 656,
+              "unknown_06": 0,
+              "unknown_08": 0,
+              "unknown_0c": 0,
+              "quaternion": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "position": [
+                -617.3466796875,
+                -480.4746398925781,
+                -155.7650146484375
+              ],
+              "scale": 1.0
+            },
+            {
+              "name": "phase_upper_uppergarden.np_upper",
+              "key": "2762ddea:44:44",
+              "map_bubble": 25,
+              "offset": 704,
+              "unknown_06": 0,
+              "unknown_08": 0,
+              "unknown_0c": 0,
+              "quaternion": [
+                0.0,
+                0.0,
+                0.0,
+                -1.0
+              ],
+              "position": [
+                -412.6416320800781,
+                -842.373779296875,
+                -184.4166717529297
+              ],
+              "scale": 1.0
+            },
+            {
+              "name": "phase_upper_uppergarden.pf_objective_kill._nav_point",
+              "key": "2762ddea:44:48",
+              "map_bubble": 25,
+              "offset": 752,
+              "unknown_06": 0,
+              "unknown_08": 0,
+              "unknown_0c": 0,
+              "quaternion": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "position": [
+                -411.6095886230469,
+                -841.1604614257812,
+                -186.98870849609375
+              ],
+              "scale": 1.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "origin": {
+        "path": "testdata/research/rpcs3/analysis/20261010-shadow-depot-overlap/native-and-placement-v2.json",
+        "sha256": "d4cbabe487980f438702785d10929d144d5446107f7aff618267c64e3ea84566",
+        "claim": "Independent raw132 placement and typed device-group joins establish three equal-template/pose aliases and native overlapping controller owners.",
+        "limits": "Recorded owners apply to the original allocation; physical mesh origins differ from wrapper roots."
+      },
+      "selectors": [
+        "placements",
+        "native_physical"
+      ],
+      "selection": {
+        "placements": [
+          {
+            "tag": "80d4db77",
+            "sha256": "6c30705908db23c4653439af6982ae89db20e0a2eae14852c3f4d0ecec141705",
+            "descriptor_offset": 820,
+            "name": "phase_launchtubes_main.o_gate_intro",
+            "key": "c33d6bb8",
+            "index": 15,
+            "sensor_reference_raw8": "c33d6bb80400000f",
+            "placement": {
+              "offset": 960,
+              "template": "80d5f746",
+              "template_offset": 12,
+              "rotation": [
+                -0.0,
+                0.0,
+                0.7071068286895752,
+                0.7071067094802856
+              ],
+              "position": [
+                269.94830322265625,
+                -228.13990783691406,
+                -2.5494461059570312
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "808028fa",
+                  "component_index": 0,
+                  "unresolved": false,
+                  "kind": "device_group_binding",
+                  "device_group": "dg_gate_intro"
+                }
+              ]
+            },
+            "placement_raw132": "80d5f7460000000c808009060000000080000000000000003f3504f43f3504f24386f962c36423d1c0232a203f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc58003000000000000dd0149ad3b2782a00000000c00000000808028fa"
+          },
+          {
+            "tag": "80d4db78",
+            "sha256": "5bea2f030e81bc75372a218d7e366ae45ff71973bbc981012e7e4de0bd1963c3",
+            "descriptor_offset": 820,
+            "name": "phase_launchtubes_main.o_gate_exit",
+            "key": "c33d6bb8",
+            "index": 16,
+            "sensor_reference_raw8": "c33d6bb804000010",
+            "placement": {
+              "offset": 960,
+              "template": "80d5f746",
+              "template_offset": 12,
+              "rotation": [
+                0.0,
+                0.0,
+                0.0,
+                -1.0
+              ],
+              "position": [
+                330.3880615234375,
+                -139.88616943359375,
+                -42.577640533447266
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "808028fa",
+                  "component_index": 0,
+                  "unresolved": false,
+                  "kind": "device_group_binding",
+                  "device_group": "dg_gate_exit"
+                }
+              ]
+            },
+            "placement_raw132": "80d5f7460000000c8080090600000000000000000000000000000000bf80000043a531acc30be2dcc22a4f813f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc5800300000000000051d32dfc43795bb20000000c00000000808028fa"
+          },
+          {
+            "tag": "80d4db79",
+            "sha256": "166a873c1677a310fccf767c5ddc828bb54484542db8cf092c9c0afa20a43605",
+            "descriptor_offset": 820,
+            "name": "phase_launchtubes_main.o_gate_exit_ketch",
+            "key": "c33d6bb8",
+            "index": 17,
+            "sensor_reference_raw8": "c33d6bb804000011",
+            "placement": {
+              "offset": 960,
+              "template": "80d5f746",
+              "template_offset": 12,
+              "rotation": [
+                -0.0,
+                0.0,
+                5.960465188081798e-08,
+                1.0
+              ],
+              "position": [
+                228.10552978515625,
+                -169.90304565429688,
+                -44.06112289428711
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "808028fa",
+                  "component_index": 0,
+                  "unresolved": false,
+                  "kind": "device_group_binding",
+                  "device_group": "dg_gate_exit_ketch"
+                }
+              ]
+            },
+            "placement_raw132": "80d5f7460000000c80800906000000008000000000000000338000013f80000043641b04c329e72ec2303e973f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc58003000000000000a2f0046486d84cd10000000c00000000808028fa"
+          },
+          {
+            "tag": "80d4db7a",
+            "sha256": "418627415b276233c55f03ef5cb784929ebdf02dfcdfe1e4ce8e5cc0bc176489",
+            "descriptor_offset": 820,
+            "name": "phase_launchtubes_main.o_gate_blocker",
+            "key": "c33d6bb8",
+            "index": 18,
+            "sensor_reference_raw8": "c33d6bb804000012",
+            "placement": {
+              "offset": 960,
+              "template": "80d5f746",
+              "template_offset": 12,
+              "rotation": [
+                0.0,
+                0.0,
+                0.7071067690849304,
+                -0.7071067690849304
+              ],
+              "position": [
+                275.47442626953125,
+                -167.6785888671875,
+                -44.48321533203125
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "808028fa",
+                  "component_index": 0,
+                  "unresolved": false,
+                  "kind": "device_group_binding",
+                  "device_group": "dg_gate_blocker"
+                }
+              ]
+            },
+            "placement_raw132": "80d5f7460000000c808009060000000000000000000000003f3504f3bf3504f34389bcbac327adb8c231eed03f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc580030000000000001a4a67d76460f3b80000000c00000000808028fa"
+          },
+          {
+            "tag": "80d4db7b",
+            "sha256": "c9ea8125bd4ad0b8fdbc3969854c0989aa10844c925cb36105a5009ab4fc62cc",
+            "descriptor_offset": 820,
+            "name": "phase_launchtubes_main.o_gate_exit_screen",
+            "key": "c33d6bb8",
+            "index": 19,
+            "sensor_reference_raw8": "c33d6bb804000013",
+            "placement": {
+              "offset": 960,
+              "template": "80d6f692",
+              "template_offset": 12,
+              "rotation": [
+                0.0,
+                0.0,
+                -0.9983893036842346,
+                0.05673384293913841
+              ],
+              "position": [
+                329.61676025390625,
+                -139.76707458496094,
+                -42.39626693725586
+              ],
+              "arguments": []
+            },
+            "placement_raw132": "80d6f6920000000c80800906000000000000000000000000bf7f96713d6861bf43a4cef2c30bc45fc22995c73f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc580030000000000005ec523a2a0db2767000000000000000000000000"
+          },
+          {
+            "tag": "80d4dec8",
+            "sha256": "891c3bcbbf630d93959c6e6960027f6edbb222ac78798fcb947953dbc04cd1f8",
+            "descriptor_offset": 820,
+            "name": "phase_moonbay_pretank.bay_exit_door_object",
+            "key": "c33d6bb8",
+            "index": 29,
+            "sensor_reference_raw8": "c33d6bb80400001d",
+            "placement": {
+              "offset": 960,
+              "template": "80d5f746",
+              "template_offset": 12,
+              "rotation": [
+                0.0,
+                0.0,
+                0.42983996868133545,
+                -0.9029051065444946
+              ],
+              "position": [
+                386.87603759765625,
+                48.364070892333984,
+                73.78073120117188
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "808028fa",
+                  "component_index": 0,
+                  "unresolved": false,
+                  "kind": "device_group_binding",
+                  "device_group": "bay_exit_door"
+                }
+              ]
+            },
+            "placement_raw132": "80d5f7460000000c808009060000000000000000000000003edc13fcbf6724ca43c17022424174cf42938fbc3f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc58003000000000000eda197d2895820d50000000c00000000808028fa"
+          },
+          {
+            "tag": "80d4dec9",
+            "sha256": "86fe5df313b67bfc485b94910464bfe1a658ccf2ebe13bb0590e2a6b5ecf7485",
+            "descriptor_offset": 820,
+            "name": "phase_moonbay_pretank.depot_entrance_door_object",
+            "key": "c33d6bb8",
+            "index": 30,
+            "sensor_reference_raw8": "c33d6bb80400001e",
+            "placement": {
+              "offset": 960,
+              "template": "80d5f746",
+              "template_offset": 12,
+              "rotation": [
+                0.0,
+                0.0,
+                0.044087186455726624,
+                -0.999027669429779
+              ],
+              "position": [
+                439.3679504394531,
+                50.051963806152344,
+                68.68072509765625
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "808028fa",
+                  "component_index": 0,
+                  "unresolved": false,
+                  "kind": "device_group_binding",
+                  "device_group": "depot_entrance_door"
+                }
+              ]
+            },
+            "placement_raw132": "80d5f7460000000c808009060000000000000000000000003d3494c4bf7fc04743dbaf194248353642895c883f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc58003000000000000663c99792ef5f7860000000c00000000808028fa"
+          },
+          {
+            "tag": "80d4deca",
+            "sha256": "1273a5f78630ef309ac571c744f6fdc6461561638e3bff1637f5cc32471e9170",
+            "descriptor_offset": 820,
+            "name": "phase_moonbay_pretank.bay_entrance_door_object",
+            "key": "c33d6bb8",
+            "index": 31,
+            "sensor_reference_raw8": "c33d6bb80400001f",
+            "placement": {
+              "offset": 960,
+              "template": "80d5f746",
+              "template_offset": 12,
+              "rotation": [
+                0.0,
+                0.0,
+                -0.42983996868133545,
+                0.9029051065444946
+              ],
+              "position": [
+                322.80767822265625,
+                3.775790214538574,
+                78.59353637695312
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "808028fa",
+                  "component_index": 0,
+                  "unresolved": false,
+                  "kind": "device_group_binding",
+                  "device_group": "bay_entrance_door"
+                }
+              ]
+            },
+            "placement_raw132": "80d5f7460000000c80800906000000000000000000000000bedc13fc3f6724ca43a167624071a68c429d2fe43f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc5800300000000000062a4aa1f291eeda10000000c00000000808028fa"
+          },
+          {
+            "tag": "80d4decb",
+            "sha256": "0cded841c92ff1e3e129128baa9cad9aa8d9b8772659905cdca2e9eb69117669",
+            "descriptor_offset": 820,
+            "name": "phase_moonbay_tank.bay_exit_door_object",
+            "key": "c33d6bb8",
+            "index": 35,
+            "sensor_reference_raw8": "c33d6bb804000023",
+            "placement": {
+              "offset": 960,
+              "template": "80d5f746",
+              "template_offset": 12,
+              "rotation": [
+                0.0,
+                0.0,
+                0.42983996868133545,
+                -0.9029051065444946
+              ],
+              "position": [
+                386.87603759765625,
+                48.364070892333984,
+                73.78073120117188
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "808028fa",
+                  "component_index": 0,
+                  "unresolved": false,
+                  "kind": "device_group_binding",
+                  "device_group": "bay_exit_door"
+                }
+              ]
+            },
+            "placement_raw132": "80d5f7460000000c808009060000000000000000000000003edc13fcbf6724ca43c17022424174cf42938fbc3f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc58003000000000000f5b72cb7a46cb2370000000c00000000808028fa"
+          },
+          {
+            "tag": "80d4decc",
+            "sha256": "31a954ccafbd0e44eafaaf30e8be0197b0bd5e9cd94b3de10eb23211dbe50064",
+            "descriptor_offset": 820,
+            "name": "phase_moonbay_tank.bay_entrance_door_object",
+            "key": "c33d6bb8",
+            "index": 36,
+            "sensor_reference_raw8": "c33d6bb804000024",
+            "placement": {
+              "offset": 960,
+              "template": "80d5f746",
+              "template_offset": 12,
+              "rotation": [
+                0.0,
+                0.0,
+                0.42983996868133545,
+                -0.9029051065444946
+              ],
+              "position": [
+                322.80767822265625,
+                3.775790214538574,
+                78.59353637695312
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "808028fa",
+                  "component_index": 0,
+                  "unresolved": false,
+                  "kind": "device_group_binding",
+                  "device_group": "bay_entrance_door"
+                }
+              ]
+            },
+            "placement_raw132": "80d5f7460000000c808009060000000000000000000000003edc13fcbf6724ca43a167624071a68c429d2fe43f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc5800300000000000063cc60d5357af7730000000c00000000808028fa"
+          },
+          {
+            "tag": "80d4decd",
+            "sha256": "70cb8523f105fa75c2c511dd533b2628df37cad47f06add2aeefc7744d0977e1",
+            "descriptor_offset": 820,
+            "name": "phase_moonbay_chase.depot_entrance_door_object",
+            "key": "c33d6bb8",
+            "index": 40,
+            "sensor_reference_raw8": "c33d6bb804000028",
+            "placement": {
+              "offset": 960,
+              "template": "80d5f746",
+              "template_offset": 12,
+              "rotation": [
+                0.0,
+                0.0,
+                -0.044087186455726624,
+                0.999027669429779
+              ],
+              "position": [
+                439.3679504394531,
+                50.051963806152344,
+                68.68072509765625
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "808028fa",
+                  "component_index": 0,
+                  "unresolved": false,
+                  "kind": "device_group_binding",
+                  "device_group": "depot_entrance_door"
+                }
+              ]
+            },
+            "placement_raw132": "80d5f7460000000c80800906000000000000000000000000bd3494c43f7fc04743dbaf194248353642895c883f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc58003000000000000fd68df7b58ef7ccf0000000c00000000808028fa"
+          },
+          {
+            "tag": "80d4dece",
+            "sha256": "4802f81081a2848825992eea0dd2e57084b76216bd9d51c50b0b46f4db118f44",
+            "descriptor_offset": 820,
+            "name": "phase_moonbay_boss.depot_entrance_door_object",
+            "key": "c33d6bb8",
+            "index": 44,
+            "sensor_reference_raw8": "c33d6bb80400002c",
+            "placement": {
+              "offset": 960,
+              "template": "80d5f746",
+              "template_offset": 12,
+              "rotation": [
+                0.0,
+                0.0,
+                -0.044087186455726624,
+                0.999027669429779
+              ],
+              "position": [
+                439.3679504394531,
+                50.051963806152344,
+                68.68072509765625
+              ],
+              "arguments": [
+                {
+                  "offset": 1092,
+                  "schema": "808028fa",
+                  "component_index": 0,
+                  "unresolved": false,
+                  "kind": "device_group_binding",
+                  "device_group": "depot_entrance_door"
+                }
+              ]
+            },
+            "placement_raw132": "80d5f7460000000c80800906000000000000000000000000bd3494c43f7fc04743dbaf194248353642895c883f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc58003000000000000ff2cd9adb633b99b0000000c00000000808028fa"
+          }
+        ],
+        "native_physical": [
+          {
+            "timestamp": 1791599511.2668145,
+            "pid": 86,
+            "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+            "key": "c33d6bb8",
+            "variant": 4,
+            "index": 30,
+            "definition": "80d4dec9",
+            "resource_address": 1618731248,
+            "sensor_address": 1621759024,
+            "entity_handle": "7efb83b3",
+            "entity_address": 1613605184,
+            "entity_flags": "00084020",
+            "position": [
+              439.3679504394531,
+              50.051963806152344,
+              68.68072509765625
+            ],
+            "rotation_quaternion": [
+              0.0,
+              0.0,
+              0.044087186455726624,
+              -0.999027669429779
+            ],
+            "safe_player_landing": false,
+            "sensed_generation": 1,
+            "sensed_has_live_entity": true,
+            "sensed_selected_placement": 0,
+            "sensed_used_placements": [
+              1,
+              0
+            ],
+            "combat_destruction_proven": false
+          },
+          {
+            "timestamp": 1791599511.8353672,
+            "pid": 86,
+            "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+            "key": "c33d6bb8",
+            "variant": 4,
+            "index": 40,
+            "definition": "80d4decd",
+            "resource_address": 1618734976,
+            "sensor_address": 1621759384,
+            "entity_handle": "30fb83ac",
+            "entity_address": 1613603840,
+            "entity_flags": "00084020",
+            "position": [
+              439.3679504394531,
+              50.051963806152344,
+              68.68072509765625
+            ],
+            "rotation_quaternion": [
+              0.0,
+              0.0,
+              -0.044087186455726624,
+              0.999027669429779
+            ],
+            "safe_player_landing": false,
+            "sensed_generation": 1,
+            "sensed_has_live_entity": true,
+            "sensed_selected_placement": 0,
+            "sensed_used_placements": [
+              1,
+              0
+            ],
+            "combat_destruction_proven": false
+          },
+          {
+            "timestamp": 1791599512.4049299,
+            "pid": 86,
+            "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+            "key": "c33d6bb8",
+            "variant": 4,
+            "index": 44,
+            "definition": "80d4dece",
+            "resource_address": 1618736064,
+            "sensor_address": 1621759528,
+            "entity_handle": "05fb83af",
+            "entity_address": 1613604416,
+            "entity_flags": "00084020",
+            "position": [
+              439.3679504394531,
+              50.051963806152344,
+              68.68072509765625
+            ],
+            "rotation_quaternion": [
+              0.0,
+              0.0,
+              -0.044087186455726624,
+              0.999027669429779
+            ],
+            "safe_player_landing": false,
+            "sensed_generation": 1,
+            "sensed_has_live_entity": true,
+            "sensed_selected_placement": 0,
+            "sensed_used_placements": [
+              1,
+              0
+            ],
+            "combat_destruction_proven": false
+          }
+        ]
+      }
+    },
+    {
+      "origin": {
+        "path": "captures/rpcs3/analysis/20261009-shadow-depot-review/package-and-trigger-contract.json",
+        "sha256": "7f0daeda6f8075ae83fe1d878aaaed90d2f9afdc111dff805a6e192c46446a95",
+        "claim": "Independently joined final187 to F58:280 polygon, distinct from approach54/183.",
+        "limits": "Source volumes do not supply enabling or a route by themselves; original proposal predates the new physical-direction review."
+      },
+      "selectors": [
+        "controllers",
+        "volumes"
+      ],
+      "selection": {
+        "controllers": [
+          {
+            "name": "phase_moonbay_chase.depot_entrance_door_object",
+            "key": "c33d6bb8",
+            "variant": 4,
+            "index": 40,
+            "config_tag": "80d4decd",
+            "descriptor_offset": 820,
+            "component_class": "8080092e",
+            "map_bubble": 7,
+            "placements": [
+              {
+                "offset": 960,
+                "template": "80d5f746",
+                "template_offset": 12,
+                "rotation": [
+                  0.0,
+                  0.0,
+                  -0.044087186455726624,
+                  0.999027669429779
+                ],
+                "position": [
+                  439.3679504394531,
+                  50.051963806152344,
+                  68.68072509765625
+                ],
+                "arguments": [
+                  {
+                    "offset": 1092,
+                    "schema": "808028fa",
+                    "component_index": 0,
+                    "unresolved": false,
+                    "kind": "device_group_binding",
+                    "device_group": "depot_entrance_door"
+                  }
+                ]
+              }
+            ],
+            "reference_raw8": "c33d6bb804000028"
+          },
+          {
+            "name": "phase_moonbay_chase.depot_trigger_volume_objective._player_trigger",
+            "key": "c33d6bb8",
+            "variant": 29,
+            "index": 54,
+            "config_tag": "80d4de35",
+            "descriptor_offset": 340,
+            "component_class": "808007e8",
+            "map_bubble": 7,
+            "source_resources": [
+              "c33d6bb8:58:78"
+            ],
+            "reference_raw8": "c33d6bb81d000036"
+          },
+          {
+            "name": "depot_player_trigger",
+            "key": "9f24395b",
+            "variant": 29,
+            "index": 183,
+            "config_tag": "80d4de6d",
+            "descriptor_offset": 340,
+            "component_class": "808007e8",
+            "map_bubble": 7,
+            "source_resources": [
+              "9f24395b:58:276"
+            ],
+            "reference_raw8": "9f24395b1d0000b7"
+          },
+          {
+            "name": "pt_boss_trigger",
+            "key": "9f24395b",
+            "variant": 29,
+            "index": 187,
+            "config_tag": "80d4de71",
+            "descriptor_offset": 340,
+            "component_class": "808007e8",
+            "map_bubble": 7,
+            "source_resources": [
+              "9f24395b:58:280"
+            ],
+            "reference_raw8": "9f24395b1d0000bb"
+          }
+        ],
+        "volumes": [
+          {
+            "name": "depot_trigger_volume",
+            "key": "9f24395b:58:276",
+            "map_bubble": 7,
+            "offset": 2736,
+            "minimum": [
+              363.6717834472656,
+              36.91564178466797,
+              58.78257751464844
+            ],
+            "maximum": [
+              479.82012939453125,
+              161.1722412109375,
+              73.28257751464844
+            ],
+            "vertices": [
+              [
+                449.2212829589844,
+                63.34246826171875,
+                58.78257751464844
+              ],
+              [
+                460.4251708984375,
+                47.903350830078125,
+                58.78257751464844
+              ],
+              [
+                475.79632568359375,
+                63.556270599365234,
+                58.78257751464844
+              ],
+              [
+                479.82012939453125,
+                82.33078002929688,
+                58.78257751464844
+              ],
+              [
+                478.1950988769531,
+                124.13311004638672,
+                58.78257751464844
+              ],
+              [
+                455.0565490722656,
+                161.1722412109375,
+                58.78257751464844
+              ],
+              [
+                363.6717834472656,
+                83.18560791015625,
+                58.78257751464844
+              ],
+              [
+                403.8685302734375,
+                36.91564178466797,
+                58.78257751464844
+              ],
+              [
+                432.7972717285156,
+                63.723724365234375,
+                58.78257751464844
+              ]
+            ],
+            "transform": {
+              "quaternion": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "scale": 1.0
+            },
+            "source_tag": "80d4de45",
+            "row_raw240": "00001f0f811c9dc59f24395b3a0001140000000700000000000000000000000080aabfe40000000c80800906000000000000000000000000000000003f8000000000000000000000000000003f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc58003000000000000ffffffffffffffff000010a40000000043b5d5fd4213a99e426b215c3f80000043efe8fa43212c18429290ae3f800000000000090000109c00000007000011444168000000000000000000000000000043d69ddf42c5fa38426b215c01000000"
+          },
+          {
+            "name": "tv_boss_trigger",
+            "key": "9f24395b:58:280",
+            "map_bubble": 7,
+            "offset": 3696,
+            "minimum": [
+              414.7386474609375,
+              54.33148956298828,
+              63.099464416503906
+            ],
+            "maximum": [
+              457.4635009765625,
+              73.55220794677734,
+              72.09947967529297
+            ],
+            "vertices": [
+              [
+                455.3974304199219,
+                56.074485778808594,
+                63.09947967529297
+              ],
+              [
+                457.4635009765625,
+                68.32495880126953,
+                63.099464416503906
+              ],
+              [
+                449.6076965332031,
+                72.2554702758789,
+                63.099464416503906
+              ],
+              [
+                441.57135009765625,
+                71.55895233154297,
+                63.099464416503906
+              ],
+              [
+                429.6488952636719,
+                73.55220794677734,
+                63.099464416503906
+              ],
+              [
+                414.7386474609375,
+                62.620140075683594,
+                63.099464416503906
+              ],
+              [
+                419.4900817871094,
+                54.33148956298828,
+                63.099464416503906
+              ],
+              [
+                433.01043701171875,
+                66.82344055175781,
+                63.099464416503906
+              ],
+              [
+                446.76068115234375,
+                65.64847564697266,
+                63.099464416503906
+              ]
+            ],
+            "transform": {
+              "quaternion": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "scale": 1.0
+            },
+            "source_tag": "80d4de45",
+            "row_raw240": "00001b9e811c9dc59f24395b3a0001180000000700000000000000000000000080aabfe40000000c80800906000000000000000000000000000000003f8000000000000000000000000000003f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc58003000000000000ffffffffffffffff00000fe40000000043cf5e8c42595372427c65da3f80000043e4bb5442931abb429032ef3f8000000000000900000fdc00000007000010844110000000000000000000000000000043da0cf04282f1f2427c65da01000000"
+          },
+          {
+            "name": "phase_moonbay_chase.depot_trigger_volume_objective._trigger_volume",
+            "key": "c33d6bb8:58:78",
+            "map_bubble": 7,
+            "offset": 4672,
+            "minimum": [
+              432.87457275390625,
+              51.33953094482422,
+              67.68032836914062
+            ],
+            "maximum": [
+              447.0224914550781,
+              65.85559844970703,
+              76.68033599853516
+            ],
+            "vertices": [
+              [
+                434.0421142578125,
+                65.85559844970703,
+                67.68032836914062
+              ],
+              [
+                432.87457275390625,
+                52.48659896850586,
+                67.68032836914062
+              ],
+              [
+                445.7655944824219,
+                51.33953094482422,
+                67.68032836914062
+              ],
+              [
+                447.0224914550781,
+                64.77349853515625,
+                67.68033599853516
+              ]
+            ],
+            "transform": {
+              "quaternion": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "scale": 1.0
+            },
+            "source_tag": "80d549e1",
+            "row_raw240": "00001866811c9dc5c33d6bb83a00004e0000000700000000000000000000000080aabfe40000000c80800906000000000000000000000000000000003f8000000000000000000000000000003f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc58003000000000000ffffffffffffffff00000fc40000000043d86ff2424d5bae42875c543f80000043df82e14283b61142995c553f8000000000000400000fbc00000002000010144110000000000000000000000000000043dbf96a426a852c42875c5401000000"
+          }
+        ]
+      }
+    },
+    {
+      "origin": {
+        "path": "v2/internal/missionconstraints/testdata/reviewed-boundaries.json",
+        "sha256": "4804b5f6b4ddab89394dd293a476bc38f7298504104aabc9e7e04e04b83f34fa",
+        "claim": "Compact original recorded crossing/final trigger identities and source final-side spawn.",
+        "limits": "Before/after labels do not establish campaign ingress: before and final187 are north of the door; after is south. Exact-earned continuation used a restored spawn."
+      },
+      "selectors": [
+        "shadow"
+      ],
+      "selection": {
+        "source": {
+          "path": "captures/rpcs3/analysis/20261010-shadow-completion/native-completion-rewards-orbit.json",
+          "sha256": "031ba1625a7c91467e5ad3bd634fb82776642b119ab260526119989b51eb5cc4"
+        },
+        "source_selection": "gate_and_entry",
+        "gate_and_entry": {
+          "canonical_controller": {
+            "sensor": "c33d6bb8:F4:40",
+            "generation": 1,
+            "live": true,
+            "owner": 1996194732
+          },
+          "aliases30_44": "strict native reader rejects no entity",
+          "actual_south_crossing": {
+            "before": [
+              439.8943787,
+              59.093399,
+              68.6735001
+            ],
+            "after": [
+              438.8329,
+              46.6586,
+              68.686
+            ]
+          },
+          "authored_source56_player_spawn": {
+            "resource": "80d74544",
+            "row": 848,
+            "group": "407759a7",
+            "nominal": [
+              444.14935302734375,
+              58.912025451660156,
+              68.65764617919922
+            ],
+            "loaded_bubble_required": 56,
+            "route_passed": true,
+            "independent_physics_passed": true
+          },
+          "actual_east_north_entry": [
+            450.2077941894531,
+            63.21501541137695,
+            68.64476776123047
+          ],
+          "actual_trigger": {
+            "registry": "9f24395b",
+            "family": 29,
+            "index": 187
+          },
+          "approach54_183_not_aliased": true
+        },
+        "limits": [
+          "Earned opening/boarding/Eye/Walker/Chase proof is carried from prior native trials; this is not a fresh whole-strike replay.",
+          "The isolated snapshot-selection hook is opt-in assistance, not a production Director checkpoint.",
+          "Variants are statically wired; no variant emulator trial claimed.",
+          "Bulk media/private DB and profile remain ignored; visual assertions are from inspected actual screenshots."
+        ],
+        "placement_fixture": {
+          "path": "testdata/research/rpcs3/analysis/20261010-shadow-depot-overlap/native-and-placement-v2.json",
+          "sha256": "d4cbabe487980f438702785d10929d144d5446107f7aff618267c64e3ea84566"
+        }
+      }
+    },
+    {
+      "origin": {
+        "path": "captures/ps3/analysis/20261009-saber-mine-door-review/shore-door-placement-contract.json",
+        "sha256": "4dc011cd47342db8f29fed5c21f16f0c2b28c34d608671ba6e4f8b09356dd5e2",
+        "claim": "Original independently reviewed physical placement or measured passage/exclusion boundary.",
+        "limits": "Historical occurrence and original source limits retained; this review issues no native controls or new acceptance."
+      },
+      "selectors": [
+        "scene",
+        "controller",
+        "placement_join",
+        "excluded_f4_pod",
+        "approach",
+        "retail",
+        "limits"
+      ],
+      "selection": {
+        "scene": {
+          "required_current": 120,
+          "map_index": 15,
+          "map_tag": "80ce3761",
+          "primary": "80ceb090"
+        },
+        "controller": {
+          "registry": "3e36929d",
+          "family": 22,
+          "index": 84,
+          "name": "device_hive_shore_door",
+          "config": "80cc252b",
+          "definition": {
+            "offset": 448,
+            "schema": "8080297b"
+          },
+          "pair_offset": 520,
+          "physical_placement_uuid": "dc57f3d5e773611d"
+        },
+        "placement_join": {
+          "primary_table_index": 6,
+          "placement_table": "80ceb084",
+          "placement": {
+            "offset": 160,
+            "template": "80ce416a",
+            "template_offset": 12,
+            "rotation": [
+              -0.732194185256958,
+              0.5632032155990601,
+              -0.23352870345115662,
+              0.30357539653778076
+            ],
+            "position": [
+              50.96641540527344,
+              99.1736831665039,
+              -4.903111934661865
+            ],
+            "arguments": [
+              {
+                "offset": 336,
+                "schema": "808028fa",
+                "component_index": 3,
+                "unresolved": false,
+                "kind": "device_group_binding",
+                "device_group": "dg_hive_shore_door"
+              },
+              {
+                "offset": 352,
+                "schema": "808031cb",
+                "component_index": 7,
+                "unresolved": true
+              }
+            ]
+          },
+          "matching_primary_table_rows": 1,
+          "uuid_row_offset": 272,
+          "source_scope": "Base primary resource of exact Current120, not a mission F4 spawner."
+        },
+        "excluded_f4_pod": {
+          "registry": "3e36929d",
+          "family": 4,
+          "index": 0,
+          "name": "o_pod_door",
+          "config": "80cc2581",
+          "embedded_placement": {
+            "offset": 960,
+            "template": "80cb98be",
+            "template_offset": 12,
+            "rotation": [
+              0.1180603951215744,
+              0.10044041275978088,
+              -0.22657057642936707,
+              -0.9615815877914429
+            ],
+            "position": [
+              27.0,
+              10.5,
+              1.75
+            ],
+            "arguments": []
+          },
+          "uuid": "ba371861305cbd6a",
+          "reason": "Different entity, UUID and position; not the applied shore controller target."
+        },
+        "approach": {
+          "locator_xyz": [
+            50.96641540527344,
+            99.1736831665039,
+            -4.903111934661865
+          ],
+          "relative_to_known_lower_row416": "About9.2m west and14.5m north of the prior60.20/84.65/Z-9.28 landing; door anchor is4.37m higher. These differences locate the entity, not a traversable segment.",
+          "related_source_connection": "captures/ps3/analysis/20261009-saber-route/grottos-mine-source-connection.json",
+          "source_connection_vectors": [
+            [
+              59.38042449951172,
+              82.51351928710938,
+              -6.920440673828125
+            ],
+            [
+              73.4125747680664,
+              30.0,
+              -10.737472534179688
+            ],
+            [
+              65.8894271850586,
+              -18.894826889038086,
+              -26.008691787719727
+            ]
+          ],
+          "vector_limits": "Associated connection vectors do not establish ordered waypoints, a portal plane or safe floors."
+        },
+        "retail": {
+          "title": "Destiny: The Taken King Fallen Saber Strike \u2013Defend the Warsat, Destroy Saber-2",
+          "url": "https://primagames.com/news/destiny-taken-king-fallen-saber-strike-defend-warsat-destroy-saber-2",
+          "published": "2015-09-18",
+          "accessed": "2026-10-09",
+          "summary": "After completing the Warsat defense on the coastal cliff, descend the cliff edge into the Mine and follow the route to a catwalk room with a central pillar.",
+          "limits": "Textual route corroboration only; no retail compass/front-side angle or coordinates recovered. Destiny2 route and interaction details are not substituted."
+        },
+        "limits": [
+          "The native channel0 target1/applied revision2 history was supplied by the live owner; target1 is not labeled open from this static join.",
+          "No forced readiness, motion command, controller input, hop or memory write was performed.",
+          "The exact UUID identifies which door to inspect; native front-side approach, opening polarity and boundary crossing remain with the owner."
+        ]
+      }
+    },
+    {
+      "origin": {
+        "path": "captures/ps3/analysis/20261010-saber-mainroom-door-review/source-and-applied-pose-contract.json",
+        "sha256": "e8892719005c772db6d2eab1c32eccf96f578a478a8576387ba5cc104ce7c9e4",
+        "claim": "Original independently reviewed physical placement or measured passage/exclusion boundary.",
+        "limits": "Historical occurrence and original source limits retained; this review issues no native controls or new acceptance."
+      },
+      "selectors": [
+        "sensor",
+        "placement",
+        "device",
+        "animation",
+        "limits"
+      ],
+      "selection": {
+        "sensor": {
+          "key": "31978f1d:22:101",
+          "name": "device_mind_a_mainroom_entrydoor",
+          "configuration": "80cc26fe",
+          "uuid": "706e78a6b99d3799"
+        },
+        "placement": {
+          "primary_table_index": 4,
+          "table": "80ceb1af",
+          "row": {
+            "offset": 6048,
+            "template": "80ceb1cf",
+            "template_offset": 12,
+            "rotation": [
+              2.463055315260476e-10,
+              -2.166807888670519e-08,
+              0.38268348574638367,
+              0.9238795042037964
+            ],
+            "position": [
+              77.65141296386719,
+              -140.4929962158203,
+              -35.97324752807617
+            ],
+            "arguments": []
+          }
+        },
+        "device": {
+          "component": "80ceb485",
+          "definition_offset": "4b4",
+          "definition_schema": "808025e3",
+          "authored_interpolation_seconds": 1.399999976158142,
+          "named_motion": "b71d2cb1"
+        },
+        "animation": {
+          "source_component": "80ceb48d",
+          "definition_offset": "5d4",
+          "definition_schema": "808029d2",
+          "controller": "80ceb586",
+          "only_named_clip": "80ceb632",
+          "clip_event_count": 0,
+          "native_current_cursor": 1,
+          "native_clip_seconds": 1.6666667461395264
+        },
+        "limits": [
+          "No contact-skin/capsule/filter or other-actor clearance is inferred.",
+          "All19 native body/bone bindings are read; only body5 actual matrix sampled.",
+          "Serialized default blocks this camera ray; it is not measured endpoint0.",
+          "Current1 moving convex pieces miss this camera ray; this is not a completed passage.",
+          "Flat hulls require finite polygon boundaries; earlier unbounded-plane hit outside its vertex AABB was rejected before any control or policy decision."
+        ]
+      }
+    },
+    {
+      "origin": {
+        "path": "captures/ps3/analysis/20261010-saber-mainroom-door-review/recorded-passage-motion-timing.json",
+        "sha256": "5417eb8b627b01812a0c373585a5b60e901c358965ad665bd8803632ee428559",
+        "claim": "Original independently reviewed physical placement or measured passage/exclusion boundary.",
+        "limits": "Historical occurrence and original source limits retained; this review issues no native controls or new acceptance."
+      },
+      "selectors": [
+        "sensor",
+        "typed_transition",
+        "measured_controls",
+        "crossing",
+        "findings",
+        "limits"
+      ],
+      "selection": {
+        "sensor": "31978f1d:22:101",
+        "typed_transition": {
+          "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+          "sense_schema": "80803167",
+          "schema_root": "011dcf48",
+          "schema_label": "static-inline@0x011dcf48",
+          "fields": [
+            {
+              "index": 0,
+              "type_id": 11,
+              "has_presence": true,
+              "nested_handle": 4294967295,
+              "aux0": 0,
+              "bit_width": 0,
+              "aux1": 32,
+              "aux2": 0,
+              "object_offset": 0,
+              "bit_or_hash": 0,
+              "tag": 0
+            },
+            {
+              "index": 1,
+              "type_id": 5,
+              "has_presence": true,
+              "nested_handle": 4294967295,
+              "aux0": 2147483648,
+              "bit_width": 32,
+              "aux1": 0,
+              "aux2": 0,
+              "object_offset": 4,
+              "bit_or_hash": 4,
+              "tag": 1
+            },
+            {
+              "index": 2,
+              "type_id": 11,
+              "has_presence": true,
+              "nested_handle": 4294967295,
+              "aux0": 0,
+              "bit_width": 0,
+              "aux1": 32,
+              "aux2": 0,
+              "object_offset": 8,
+              "bit_or_hash": 8,
+              "tag": 2
+            },
+            {
+              "index": 3,
+              "type_id": 5,
+              "has_presence": true,
+              "nested_handle": 4294967295,
+              "aux0": 2147483648,
+              "bit_width": 32,
+              "aux1": 0,
+              "aux2": 0,
+              "object_offset": 12,
+              "bit_or_hash": 12,
+              "tag": 3
+            },
+            {
+              "index": 4,
+              "type_id": 11,
+              "has_presence": true,
+              "nested_handle": 4294967295,
+              "aux0": 0,
+              "bit_width": 0,
+              "aux1": 32,
+              "aux2": 0,
+              "object_offset": 16,
+              "bit_or_hash": 16,
+              "tag": 4
+            },
+            {
+              "index": 5,
+              "type_id": 5,
+              "has_presence": true,
+              "nested_handle": 4294967295,
+              "aux0": 2147483648,
+              "bit_width": 32,
+              "aux1": 0,
+              "aux2": 0,
+              "object_offset": 20,
+              "bit_or_hash": 20,
+              "tag": 5
+            }
+          ],
+          "window_sha256": "797a9ba46251637cde5d149a9e3dc652569f3867067b58f442ba12ded4fd5ff1",
+          "window_times": [
+            1791629800,
+            1791630050
+          ],
+          "counts": {
+            "s05_packets": 83,
+            "s05_records": 83,
+            "matching_door_authority_records": 0,
+            "c06_packets": 10
+          },
+          "production_decode_counts": {
+            "lines": 327,
+            "sense_batches": 10,
+            "decoded_batches": 10,
+            "matching_records": 7,
+            "failures": []
+          },
+          "records": [
+            {
+              "frame": 6699,
+              "time": 1791629936.1441023,
+              "body_hex": "002632f1e3a5e0196c000000700000003680",
+              "body_sha256": "e94c3b7de18cb1e16c54fee5b03ff315bc827f375149d67a3c450566aba629af",
+              "fields": {
+                "1": {
+                  "object_offset": 4,
+                  "raw": "8000000e",
+                  "decoded": 14
+                }
+              },
+              "sequence": 109,
+              "meaningful_bits": 138,
+              "zero_padding_bits": 6
+            },
+            {
+              "frame": 6701,
+              "time": 1791629936.1480742,
+              "body_hex": "002632f1e3a5e01973f55555500000003700",
+              "body_sha256": "27f454a18ebc05c9e7db1d33d3c533a4ddd302620a9e08364b4a4de7fd0d83ca",
+              "fields": {
+                "0": {
+                  "object_offset": 0,
+                  "raw": "3f555555",
+                  "decoded": 0.8333333134651184
+                }
+              },
+              "sequence": 110,
+              "meaningful_bits": 138,
+              "zero_padding_bits": 6
+            },
+            {
+              "frame": 6702,
+              "time": 1791629936.6870475,
+              "body_hex": "002632f1e3a5e01973f2aaaaa00000003780",
+              "body_sha256": "2c80ce3b2d49860fa033b4f12c5a7602a3fb48431f2ccd16eb9459d15c594c3f",
+              "fields": {
+                "0": {
+                  "object_offset": 0,
+                  "raw": "3f2aaaaa",
+                  "decoded": 0.6666666269302368
+                }
+              },
+              "sequence": 111,
+              "meaningful_bits": 138,
+              "zero_padding_bits": 6
+            },
+            {
+              "frame": 6704,
+              "time": 1791629936.8560033,
+              "body_hex": "002632f1e3a5e01973efffffe00000003800",
+              "body_sha256": "0e57201643c1aeb8700fc92a4a2c0e388b87546b6300b088eb35d1730ed207b3",
+              "fields": {
+                "0": {
+                  "object_offset": 0,
+                  "raw": "3efffffe",
+                  "decoded": 0.4999999403953552
+                }
+              },
+              "sequence": 112,
+              "meaningful_bits": 138,
+              "zero_padding_bits": 6
+            },
+            {
+              "frame": 6705,
+              "time": 1791629937.3381488,
+              "body_hex": "002632f1e3a5e01973eaaaaa800000003880",
+              "body_sha256": "a1ef1ea060f8432d6a50bd255191383dc3fa3e293725a47b9a1d7d6a68698d03",
+              "fields": {
+                "0": {
+                  "object_offset": 0,
+                  "raw": "3eaaaaa8",
+                  "decoded": 0.33333325386047363
+                }
+              },
+              "sequence": 113,
+              "meaningful_bits": 138,
+              "zero_padding_bits": 6
+            },
+            {
+              "frame": 6706,
+              "time": 1791629937.340227,
+              "body_hex": "002632f1e3a5e01973e2aaaa400000003900",
+              "body_sha256": "991e1e55477717aec0806d4c41017d64d70dd7eb75c7e8879daefc2bab8cbeac",
+              "fields": {
+                "0": {
+                  "object_offset": 0,
+                  "raw": "3e2aaaa4",
+                  "decoded": 0.16666656732559204
+                }
+              },
+              "sequence": 114,
+              "meaningful_bits": 138,
+              "zero_padding_bits": 6
+            },
+            {
+              "frame": 6707,
+              "time": 1791629937.9929929,
+              "body_hex": "002632f1e3a5e01970000000000000003980",
+              "body_sha256": "37a39d5b0483e3198390a30fc2c10102bf282ed62a92453da5d21bf5a6fd3dc6",
+              "fields": {
+                "0": {
+                  "object_offset": 0,
+                  "raw": "00000000",
+                  "decoded": 0.0
+                }
+              },
+              "sequence": 115,
+              "meaningful_bits": 138,
+              "zero_padding_bits": 6
+            }
+          ]
+        },
+        "measured_controls": [
+          {
+            "path": ".d1/epyc2-saber285-mine-sparse-20261010/door-centering-northwest-1791629833966811000.json",
+            "sha256": "997966f648b0b645cbd94b77a5bb106c28f389d4c1e73b29f33a3caacb941333",
+            "before_time": 1791629831.099017,
+            "before_foot": [
+              79.88253021240234,
+              -140.5557098388672,
+              -36.08591079711914
+            ],
+            "after_time": 1791629833.9633381,
+            "after_foot": [
+              79.88253021240234,
+              -140.5557098388672,
+              -36.08591079711914
+            ],
+            "control_receipt": {
+              "target_yaw": 2.356194490192345,
+              "pulses": [
+                {
+                  "x": 1,
+                  "seconds": 0.2161827493547775,
+                  "before_yaw": 2.853414813708333,
+                  "time": 1791629831.558615
+                }
+              ],
+              "reached": true,
+              "final_yaw": 2.365696814780374,
+              "error_radians": -0.009502324588029243
+            },
+            "before_signed_plane_distance": 1.533292716262912,
+            "after_signed_plane_distance": 1.533292716262912
+          },
+          {
+            "path": ".d1/epyc2-saber285-mine-sparse-20261010/door-centering-southwest-1791629875627970000.json",
+            "sha256": "f9cd1c955fe51b6db9fc5188cd98a9c0ea62dab8f7e7d0e913b8d4b3242981e6",
+            "before_time": 1791629870.4474587,
+            "before_foot": [
+              78.95053100585938,
+              -139.64125061035156,
+              -36.00917434692383
+            ],
+            "after_time": 1791629875.6186314,
+            "after_foot": [
+              78.95053100585938,
+              -139.64125061035156,
+              -36.00917434692383
+            ],
+            "control_receipt": {
+              "target_yaw": -2.356194490192345,
+              "pulses": [
+                {
+                  "x": -1,
+                  "seconds": 0.3,
+                  "before_yaw": 2.365696814780374,
+                  "time": 1791629870.896019
+                },
+                {
+                  "x": -1,
+                  "seconds": 0.3,
+                  "before_yaw": 3.1379264061233334,
+                  "time": 1791629872.0842938
+                },
+                {
+                  "x": -1,
+                  "seconds": 0.05293227629873687,
+                  "before_yaw": -2.4779387256794396,
+                  "time": 1791629873.316482
+                }
+              ],
+              "reached": true,
+              "final_yaw": -2.3819788397808463,
+              "error_radians": 0.02578434958850151
+            },
+            "before_signed_plane_distance": 1.5208902284868075,
+            "after_signed_plane_distance": 1.5208902284868075
+          },
+          {
+            "path": ".d1/epyc2-saber285-mine-sparse-20261010/door-centering-forward-1791629890023400000.json",
+            "sha256": "cfd4f6907ee7d8c3ff390d437f34a1e065aa24a580480df0a47ac39f9382c16d",
+            "before_time": 1791629887.8726707,
+            "before_foot": [
+              78.95053100585938,
+              -139.64125061035156,
+              -36.00917434692383
+            ],
+            "after_time": 1791629890.014258,
+            "after_foot": [
+              76.72537994384766,
+              -141.75424194335938,
+              -35.98466491699219
+            ],
+            "control_receipt": {
+              "stdout": "ok\n",
+              "duration": "0.8"
+            },
+            "before_signed_plane_distance": 1.5208902284868075,
+            "after_signed_plane_distance": -1.546639656612927
+          },
+          {
+            "path": ".d1/epyc2-saber285-mine-sparse-20261010/door-centering-forward-1791629900028536000.json",
+            "sha256": "e13a36e49eb10a19df547119afa211d61d9e7d7b4b0bb82f967e60b9cc6dc693",
+            "before_time": 1791629897.701732,
+            "before_foot": [
+              76.72537994384766,
+              -141.75424194335938,
+              -35.98466873168945
+            ],
+            "after_time": 1791629900.0157087,
+            "after_foot": [
+              73.70890045166016,
+              -144.61868286132812,
+              -35.99058532714844
+            ],
+            "control_receipt": {
+              "stdout": "ok\n",
+              "duration": "1.0"
+            },
+            "before_signed_plane_distance": -1.5466396566130804,
+            "after_signed_plane_distance": -5.705078332483147
+          },
+          {
+            "path": ".d1/epyc2-saber285-mine-sparse-20261010/door-centering-forward-1791629936696132000.json",
+            "sha256": "2ef55c1d2e6d44fb136b1f9164d1e35c79f2b07d090fc350d62feb78e8c49ef5",
+            "before_time": 1791629934.1310828,
+            "before_foot": [
+              73.70890045166016,
+              -144.61868286132812,
+              -35.9905891418457
+            ],
+            "after_time": 1791629936.6784515,
+            "after_foot": [
+              70.11720275878906,
+              -148.0293731689453,
+              -37.30287551879883
+            ],
+            "control_receipt": {
+              "stdout": "ok\n",
+              "duration": "1.2"
+            },
+            "before_signed_plane_distance": -5.705078332483301,
+            "after_signed_plane_distance": -10.656514393950335
+          }
+        ],
+        "crossing": {
+          "after_time": 1791629890.014258,
+          "after_foot": [
+            76.72537994384766,
+            -141.75424194335938,
+            -35.98466491699219
+          ],
+          "first_later_revision_report_time": 1791629936.1441023,
+          "elapsed_seconds": 46.129844427108765
+        },
+        "findings": [
+          "The complete recorded C06 prefix has 115 mainroom records; all 1,137 batches decoded successfully. The last current 1 report is sequence 108; no intervening mainroom report precedes revision 14 at sequence 109.",
+          "Ordinary NW centering and SW forward movement crossed the authored door plane at1791629890.014258. The subsequent reported revision14 occurs46.13 seconds later.",
+          "All 83 S05 packets/records in the 250-second comparison window parse strictly and contain no mainroom F22:101 authority record.",
+          "The seven canonical 80803167 records match the normal server decoder, including sequence and zero-only tail. Revision 14 precedes current .8333333 through 0.",
+          "The same-owner postpassage physical read confirms current 0/target 0/revision 14. It does not place that state before the recorded crossing.",
+          "No new production command, endpoint correction, native door write or restart was required for the actual passage."
+        ],
+        "limits": [
+          "Sparse reports retain the prior value between present fields; no simultaneous physical snapshot was taken at the exact crossing instant.",
+          "The producer of the later normal motion change is not joined by this comparison. No autonomous trigger or script cause is assigned.",
+          "This is one measured mainroom placement and approach; other devices and whole activity completion remain separate."
+        ]
+      }
+    },
+    {
+      "origin": {
+        "path": "captures/ps3/analysis/20261010-chalice-wisdom-reactor-door-exclusion/door-exclusion.json",
+        "sha256": "7a4bffcf040bc0b044adcd3e0168a8e1bf351e7b764dd18c21c42b309bf96dc4",
+        "claim": "Original independently reviewed physical placement or measured passage/exclusion boundary.",
+        "limits": "Historical occurrence and original source limits retained; this review issues no native controls or new acceptance."
+      },
+      "selectors": [
+        "sensor",
+        "name",
+        "actual_map13_root",
+        "declared_tables_checked",
+        "missing_tables",
+        "unique_uuid_match",
+        "visible_threshold_player",
+        "distance_from_threshold_player_metres",
+        "decision",
+        "limits"
+      ],
+      "selection": {
+        "sensor": "fd4a8ee2:F22:36",
+        "name": "d_reactor_door",
+        "actual_map13_root": "80d76a0a",
+        "declared_tables_checked": 57,
+        "missing_tables": 0,
+        "unique_uuid_match": {
+          "table": "80d75253",
+          "sha256": "a86da78083cbc060ab0641ddb0931134f980c47bf5b8c1c9f4179666d249d37f",
+          "uuid_offset": 144,
+          "placement": {
+            "offset": 32,
+            "template": "80d76a25",
+            "template_offset": 12,
+            "rotation": [
+              0.0,
+              0.0,
+              -0.7071067690849304,
+              0.7071067690849304
+            ],
+            "position": [
+              -191.46151733398438,
+              37.3337516784668,
+              -50.832950592041016
+            ],
+            "arguments": [
+              {
+                "offset": 1956,
+                "schema": "808028fa",
+                "component_index": 2,
+                "unresolved": false,
+                "kind": "device_group_binding",
+                "device_group": "dg_reactor_door"
+              }
+            ]
+          }
+        },
+        "visible_threshold_player": [
+          -94.7619,
+          -27.8814,
+          -56.6276
+        ],
+        "distance_from_threshold_player_metres": 116.77932164020136,
+        "decision": "this controller is not positioned at the visible Current40 doorway; no supported reactor-door initialization defect at that threshold",
+        "limits": [
+          "Static wrapper placement does not prove its physical mesh extent or current native activation.",
+          "Initial search used old destination80d24002; discarded as irrelevant after actual Current40 source80d6e002 was confirmed.",
+          "No arbitrary door opening, source edit, native read or controls."
+        ]
+      }
+    },
+    {
+      "origin": {
+        "path": "captures/ps3/analysis/20261008-strike-inventory/dreadnaught/sunless-bindings.json",
+        "sha256": "b6f8815f20aa181b53b7d265a6a92d7d185da5271c5e41bdae2a6d3aec6a3ee5",
+        "claim": "Exact Sunless F22 door identities distinguish Founts, Asylum exit and Crypt side doors.",
+        "limits": "Selected original source records retain their original normalization and unresolved argument fields; no new extraction or native acceptance."
+      },
+      "selectors": [
+        "controllers[name in ['tower_door_device', 'pandora_cell_door_device', 'pandora_tower_arena_door_device', 'cell_left_door_device', 'cell_right_door_device']]"
+      ],
+      "selection": [
+        {
+          "object": "81276475",
+          "scopes": [
+            {
+              "state_hash": "1d601cde",
+              "map_bubble": 3,
+              "state_index": 0
+            }
+          ],
+          "phase_hash": "811c9dc5",
+          "name": "cell_left_door_device",
+          "placed_tag": "812764be",
+          "key": "916a0d4f",
+          "variant": 22,
+          "index": 0,
+          "config_tag": "812764dc",
+          "descriptor_offset": 448,
+          "component_class": "80803087",
+          "map_bubble": 3,
+          "sense_schema": "80803167",
+          "auth_schema": "80803217",
+          "family_name": "unknown"
+        },
+        {
+          "object": "81276475",
+          "scopes": [
+            {
+              "state_hash": "1d601cde",
+              "map_bubble": 3,
+              "state_index": 0
+            }
+          ],
+          "phase_hash": "811c9dc5",
+          "name": "cell_right_door_device",
+          "placed_tag": "812764bf",
+          "key": "916a0d4f",
+          "variant": 22,
+          "index": 1,
+          "config_tag": "812764dd",
+          "descriptor_offset": 448,
+          "component_class": "80803087",
+          "map_bubble": 3,
+          "sense_schema": "80803167",
+          "auth_schema": "80803217",
+          "family_name": "unknown"
+        },
+        {
+          "object": "812767f9",
+          "scopes": [
+            {
+              "state_hash": "dfd994e5",
+              "map_bubble": 17,
+              "state_index": 0
+            }
+          ],
+          "phase_hash": "811c9dc5",
+          "name": "pandora_cell_door_device",
+          "placed_tag": "81276859",
+          "key": "36befb56",
+          "variant": 22,
+          "index": 83,
+          "config_tag": "812768a1",
+          "descriptor_offset": 448,
+          "component_class": "80803087",
+          "map_bubble": 17,
+          "sense_schema": "80803167",
+          "auth_schema": "80803217",
+          "family_name": "unknown"
+        },
+        {
+          "object": "812767f9",
+          "scopes": [
+            {
+              "state_hash": "dfd994e5",
+              "map_bubble": 17,
+              "state_index": 0
+            }
+          ],
+          "phase_hash": "811c9dc5",
+          "name": "pandora_tower_arena_door_device",
+          "placed_tag": "8127685a",
+          "key": "36befb56",
+          "variant": 22,
+          "index": 84,
+          "config_tag": "812768a2",
+          "descriptor_offset": 448,
+          "component_class": "80803087",
+          "map_bubble": 17,
+          "sense_schema": "80803167",
+          "auth_schema": "80803217",
+          "family_name": "unknown"
+        },
+        {
+          "object": "8127e478",
+          "scopes": [
+            {
+              "state_hash": "9c815fd5",
+              "map_bubble": 0,
+              "state_index": 0
+            }
+          ],
+          "phase_hash": "811c9dc5",
+          "name": "tower_door_device",
+          "placed_tag": "8127e47d",
+          "key": "92fe2532",
+          "variant": 22,
+          "index": 0,
+          "config_tag": "8127e498",
+          "descriptor_offset": 448,
+          "component_class": "80803087",
+          "map_bubble": 0,
+          "sense_schema": "80803167",
+          "auth_schema": "80803217",
+          "family_name": "unknown"
+        }
+      ]
+    },
+    {
+      "origin": {
+        "path": "captures/ps3/analysis/20261008-strike-inventory/dreadnaught/shield-boss-contracts.json",
+        "sha256": "fe3a72cf55f6f3c969e557b695f996b5cd1aac1c12fc65900a6d1c55950089f2",
+        "claim": "No requested transit-door controller names occur in this original boss-contract selection; this is an explicit source coverage gap, not identity evidence.",
+        "limits": "Selected original source records retain their original normalization and unresolved argument fields; no new extraction or native acceptance."
+      },
+      "selectors": [
+        "controllers[name in ['deck_door_device', 'arena1_door_device', 'boss1_door_device']]"
+      ],
+      "selection": []
+    },
+    {
+      "origin": {
+        "path": "captures/ps3/analysis/20261008-strike-inventory/venus/echo-native-contracts.json",
+        "sha256": "6d5fae8c7003320aabb4496ba0a5a431ce66afed64f6699e565d477161b789db",
+        "claim": "Independent Echo device-controller identities; rotating encounter walls remain distinct from progression doors.",
+        "limits": "Selected original source records retain their original normalization and unresolved argument fields; no new extraction or native acceptance."
+      },
+      "selectors": [
+        "controllers[name in ['d_door[0]', 'd_door[1]', 'd_door[2]', 'd_tracker_door', 'd_wall[0]', 'd_wall[1]', 'd_exit_door']]"
+      ],
+      "selection": [
+        {
+          "object": "80fea590",
+          "scopes": [
+            {
+              "state_hash": "f1fb40d7",
+              "map_bubble": 21,
+              "state_index": 0
+            }
+          ],
+          "phase_hash": "811c9dc5",
+          "name": "d_door[0]",
+          "placed_tag": "80fea623",
+          "key": "8e24a7e8",
+          "variant": 22,
+          "index": 119,
+          "config_tag": "80fea6c9",
+          "descriptor_offset": 448,
+          "component_class": "80803087",
+          "map_bubble": 21,
+          "sense_schema": "80803167",
+          "auth_schema": "80803217",
+          "family_name": "unknown",
+          "sensor_reference_candidates": [
+            {
+              "offset": 484,
+              "target": "8e24a7e8:22:119"
+            }
+          ]
+        },
+        {
+          "object": "80fea590",
+          "scopes": [
+            {
+              "state_hash": "f1fb40d7",
+              "map_bubble": 21,
+              "state_index": 0
+            }
+          ],
+          "phase_hash": "811c9dc5",
+          "name": "d_door[1]",
+          "placed_tag": "80fea624",
+          "key": "8e24a7e8",
+          "variant": 22,
+          "index": 120,
+          "config_tag": "80fea6ca",
+          "descriptor_offset": 448,
+          "component_class": "80803087",
+          "map_bubble": 21,
+          "sense_schema": "80803167",
+          "auth_schema": "80803217",
+          "family_name": "unknown",
+          "sensor_reference_candidates": [
+            {
+              "offset": 484,
+              "target": "8e24a7e8:22:120"
+            }
+          ]
+        },
+        {
+          "object": "80fea590",
+          "scopes": [
+            {
+              "state_hash": "f1fb40d7",
+              "map_bubble": 21,
+              "state_index": 0
+            }
+          ],
+          "phase_hash": "811c9dc5",
+          "name": "d_door[2]",
+          "placed_tag": "80fea625",
+          "key": "8e24a7e8",
+          "variant": 22,
+          "index": 121,
+          "config_tag": "80fea6cb",
+          "descriptor_offset": 448,
+          "component_class": "80803087",
+          "map_bubble": 21,
+          "sense_schema": "80803167",
+          "auth_schema": "80803217",
+          "family_name": "unknown",
+          "sensor_reference_candidates": [
+            {
+              "offset": 484,
+              "target": "8e24a7e8:22:121"
+            }
+          ]
+        },
+        {
+          "object": "80fea96a",
+          "scopes": [
+            {
+              "state_hash": "9a907e17",
+              "map_bubble": 25,
+              "state_index": 0
+            }
+          ],
+          "phase_hash": "811c9dc5",
+          "name": "d_wall[0]",
+          "placed_tag": "80fea9aa",
+          "key": "9a907e17",
+          "variant": 22,
+          "index": 45,
+          "config_tag": "80feaa1b",
+          "descriptor_offset": 448,
+          "component_class": "80803087",
+          "map_bubble": 25,
+          "sense_schema": "80803167",
+          "auth_schema": "80803217",
+          "family_name": "unknown",
+          "sensor_reference_candidates": [
+            {
+              "offset": 484,
+              "target": "9a907e17:22:45"
+            }
+          ]
+        },
+        {
+          "object": "80fea96a",
+          "scopes": [
+            {
+              "state_hash": "9a907e17",
+              "map_bubble": 25,
+              "state_index": 0
+            }
+          ],
+          "phase_hash": "811c9dc5",
+          "name": "d_wall[1]",
+          "placed_tag": "80fea9ab",
+          "key": "9a907e17",
+          "variant": 22,
+          "index": 46,
+          "config_tag": "80feaa1c",
+          "descriptor_offset": 448,
+          "component_class": "80803087",
+          "map_bubble": 25,
+          "sense_schema": "80803167",
+          "auth_schema": "80803217",
+          "family_name": "unknown",
+          "sensor_reference_candidates": [
+            {
+              "offset": 484,
+              "target": "9a907e17:22:46"
+            }
+          ]
+        },
+        {
+          "object": "80fea96a",
+          "scopes": [
+            {
+              "state_hash": "9a907e17",
+              "map_bubble": 25,
+              "state_index": 0
+            }
+          ],
+          "phase_hash": "811c9dc5",
+          "name": "d_exit_door",
+          "placed_tag": "80fea9ac",
+          "key": "9a907e17",
+          "variant": 22,
+          "index": 47,
+          "config_tag": "80feaa1d",
+          "descriptor_offset": 448,
+          "component_class": "80803087",
+          "map_bubble": 25,
+          "sense_schema": "80803167",
+          "auth_schema": "80803217",
+          "family_name": "unknown",
+          "sensor_reference_candidates": [
+            {
+              "offset": 484,
+              "target": "9a907e17:22:47"
+            }
+          ]
+        },
+        {
+          "object": "80febb9d",
+          "scopes": [
+            {
+              "state_hash": "00ad14c5",
+              "map_bubble": 13,
+              "state_index": 0
+            }
+          ],
+          "phase_hash": "811c9dc5",
+          "name": "d_tracker_door",
+          "placed_tag": "80ff4f43",
+          "key": "2b7394fe",
+          "variant": 22,
+          "index": 0,
+          "config_tag": "80ff4f5c",
+          "descriptor_offset": 448,
+          "component_class": "80803087",
+          "map_bubble": 13,
+          "sense_schema": "80803167",
+          "auth_schema": "80803217",
+          "family_name": "unknown",
+          "sensor_reference_candidates": [
+            {
+              "offset": 484,
+              "target": "2b7394fe:22:0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "origin": {
+        "path": "captures/ps3/analysis/20261008-strike-inventory/will-of-crota-trigger-volumes.json",
+        "sha256": "9984fd7e8a99a71de0debac5279bda28102fc8fa977a2a832f9c11af8827cbab",
+        "claim": "Independent Jovian hillside/final-room source polygons and map10 identity.",
+        "limits": "No physical dome gate root/normal route partition is recovered by these polygons alone."
+      },
+      "selectors": [
+        "sources.volumes[tv_boss_fight,tv_hill01]"
+      ],
+      "selection": [
+        {
+          "tag": "80cb9a49",
+          "sha256": "2eccd103ac72965aed73f09e0edec09ffb0b3a965a3bccd2c52193bb222f40fe",
+          "volumes": []
+        },
+        {
+          "tag": "80cb9f54",
+          "sha256": "5509ac31c7856642738c6b555370fedeec79799c6352f4a4324e8453e9657782",
+          "volumes": [
+            {
+              "name": "tv_boss_fight",
+              "key": "74d68dd5:58:213",
+              "map_bubble": 10,
+              "offset": 2544,
+              "minimum": [
+                -785.0081787109375,
+                -397.71051025390625,
+                70.40448760986328
+              ],
+              "maximum": [
+                -763.9937744140625,
+                -375.23193359375,
+                81.40448760986328
+              ],
+              "vertices": [
+                [
+                  -784.1016235351562,
+                  -397.71051025390625,
+                  70.40448760986328
+                ],
+                [
+                  -763.9937744140625,
+                  -396.8518981933594,
+                  70.40448760986328
+                ],
+                [
+                  -765.3820190429688,
+                  -375.23193359375,
+                  70.40448760986328
+                ],
+                [
+                  -785.0081787109375,
+                  -376.3011169433594,
+                  70.40448760986328
+                ]
+              ],
+              "transform": {
+                "quaternion": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "position": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "scale": 1.0
+              }
+            },
+            {
+              "name": "tv_hill01",
+              "key": "74d68dd5:58:214",
+              "map_bubble": 10,
+              "offset": 2784,
+              "minimum": [
+                -774.7392578125,
+                -467.2137145996094,
+                59.925132751464844
+              ],
+              "maximum": [
+                -763.9628295898438,
+                -451.1430969238281,
+                68.6492691040039
+              ],
+              "vertices": [
+                [
+                  -773.05419921875,
+                  -451.1430969238281,
+                  59.925132751464844
+                ],
+                [
+                  -774.7392578125,
+                  -466.7106628417969,
+                  59.925132751464844
+                ],
+                [
+                  -763.9628295898438,
+                  -467.2137145996094,
+                  59.925132751464844
+                ],
+                [
+                  -764.0001831054688,
+                  -451.3786926269531,
+                  59.925132751464844
+                ]
+              ],
+              "transform": {
+                "quaternion": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "position": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "scale": 1.0
+              }
+            }
+          ]
+        },
+        {
+          "tag": "80cc3d32",
+          "sha256": "17f2653d2f705b12c43a79f504a31134ceaaf5fc4b1091ec5f03826c7d2bfc5d",
+          "volumes": []
+        }
+      ]
+    }
+  ],
+  "universal_limits": [
+    "No complete world or collision model is claimed.",
+    "Raw/package identity, semantic policy, serving intent and current physical endpoint remain separate.",
+    "Original capture paths and SHA256 values retain provenance; selected excerpts are self-contained, while unselected originals may be locally untracked."
+  ],
+  "manual_candidates": [
+    {
+      "id": "nexus-completed-engineering-reentry",
+      "classification": "false-positive",
+      "candidate": "Missing JS reentry release might reconstruct engineering gate closed after earning it.",
+      "disposition": "Existing MissionAuthority survives normal scene initialization and same-selection replacement. Engineering hard checkpoint is eligible only during servitors; completed travel cannot produce that reset.",
+      "sources": [
+        {
+          "path": "v2/internal/bap/story_scene_commands.go",
+          "sha256": "f7b1db0d6a7b16dd0a45f5a8be1bfab073f88a2cae2be0f2b4e76e1414ac2b40",
+          "claim": "initializeMissionScene adds constructor/annotation states only when authority absent.",
+          "limits": "Source registration and projected intent do not prove complete native travel or a current physical endpoint."
+        },
+        {
+          "path": "v2/internal/bap/generated_mission_binding.go",
+          "sha256": "ff0b0f69c72a435ee599ab4a808b91ad379f7128a5ed93a4fef3390c9fabbc17",
+          "claim": "Same-selection replacement copies retained MissionAuthority/SensorAuthority.",
+          "limits": "Source registration and projected intent do not prove complete native travel or a current physical endpoint."
+        },
+        {
+          "path": "v2/internal/bap/nexus.go",
+          "sha256": "bb4d6b2b86b033e3cbdfd27e4cf7765e698fe729457eb4e842e1659c8020fed6",
+          "claim": "Engineering checkpoint phase whitelist is servitors.",
+          "limits": "Source registration and projected intent do not prove complete native travel or a current physical endpoint."
+        }
+      ],
+      "remaining_limit": "No missing release defect; exact physical end-door-to-onward route remains an explicit assumed normal-route link."
+    },
+    {
+      "id": "shadow-north-restored-start",
+      "classification": "false-positive-outside-scenario",
+      "candidate": "Any final187 event must cross the depot slab.",
+      "disposition": "Source final187 polygon is north; recorded before point and restored final-entry spawn are also north. Closed slab blocks south-to-north approach, while those north starts already reach final187. Contract is conditional canonical south ingress.",
+      "sources": [
+        {
+          "path": "v2/internal/missionconstraints/testdata/reviewed-boundaries.json",
+          "sha256": "4804b5f6b4ddab89394dd293a476bc38f7298504104aabc9e7e04e04b83f34fa",
+          "claim": "Original before/after/final positions and assisted spawn scope.",
+          "limits": "Source registration and projected intent do not prove complete native travel or a current physical endpoint."
+        },
+        {
+          "path": "captures/ps3/analysis/20261016-shadow-physical-map/semantic-source-evidence.json",
+          "sha256": "05c8fcce00b3b2b7659ffa2e87fecfc72ce80b86667faa6f9de271ac856eab0c",
+          "claim": "Source final187 polygon and exact root/actor/trigger identities.",
+          "limits": "Source registration and projected intent do not prove complete native travel or a current physical endpoint."
+        }
+      ],
+      "remaining_limit": "Campaign chase root is south but outside crop; connection to local south region is assumed, not fully extracted."
+    },
+    {
+      "id": "undying-cyclops-hypogeum-side",
+      "classification": "unresolved-mapping",
+      "candidate": "Cyclops marker is north of closed Hypogeum door, released after Cyclops death.",
+      "disposition": "The marker is not actor placement/player approach or projectile LOS. Physical group roots differ even though wrapper poses match. Keep exit-to-boss-room normal-route prerequisite; do not assert Cyclops must traverse exit.",
+      "sources": [
+        {
+          "path": "v2/internal/bap/undying_mind.go",
+          "sha256": "a0df4f9097e69f78b00dcbc94e125900d2cb4004bdb7ebe4425786b3f9f6caaf",
+          "claim": "upper-finished opens after Cyclops; two wrapper names have distinct device targets.",
+          "limits": "Source registration and projected intent do not prove complete native travel or a current physical endpoint."
+        },
+        {
+          "path": "captures/ps3/analysis/20261008-strike-inventory/undying-map-door-bindings.json",
+          "sha256": "e60aa88f3eb52da0e127c092a67e9b778aaeddcc77a34d0f4e9ccb902438c092",
+          "claim": "Distinct physical named-device roots.",
+          "limits": "Source registration and projected intent do not prove complete native travel or a current physical endpoint."
+        },
+        {
+          "path": "captures/ps3/analysis/20261008-strike-inventory/undying-mind-contracts.json",
+          "sha256": "db8d2db423fc0a4cab625910c37d010506fec6ff76b73461ad9dd360110b28b5",
+          "claim": "Exact wrapper poses and Cyclops HUD marker.",
+          "limits": "Source registration and projected intent do not prove complete native travel or a current physical endpoint."
+        }
+      ],
+      "remaining_limit": "Requires actual Cyclops actor source placement, near-side ranged access and alternate-route review; prior assisted completion is not a route proof."
+    },
+    {
+      "id": "winter-arena-coffin-as-route-door",
+      "classification": "false-positive",
+      "candidate": "Summon needs Aksor coffin open, although summon itself opens it.",
+      "disposition": "Coffin is boss-release device at a different root/template from circular-door obstruction candidates. Player reaches separate summon volume before boss release.",
+      "sources": [
+        {
+          "path": "notes/venus-strikes.md",
+          "sha256": "59ea719eba5fcc05351e882c512678a921c74d6575a11fe050f6882e71464f12",
+          "claim": "Different physical coffin versus circular-door candidates; exact source limits.",
+          "limits": "Source registration and projected intent do not prove complete native travel or a current physical endpoint."
+        },
+        {
+          "path": "v2/internal/bap/winters_run_population.go",
+          "sha256": "0aed4788024871090a0a5a35b2f54ba019e08d84d6713ff511f8a8f527db1c03",
+          "claim": "arena_clear closes coffin; aksor opens only after summon; no player passage claim.",
+          "limits": "Source registration and projected intent do not prove complete native travel or a current physical endpoint."
+        }
+      ],
+      "remaining_limit": "Separate circular-door screenshot-to-template mapping and motion polarity unresolved."
+    },
+    {
+      "id": "shield-arena-door-before-scan",
+      "classification": "false-positive-close-behind",
+      "candidate": "Narthex scan or subsequent in-arena inputs require open arena door after melee closes it.",
+      "disposition": "Initial and arena_reset states are open. First boss/resume closes behind the already admitted player; it does not bar the earlier scan.",
+      "sources": [
+        {
+          "path": "v2/internal/bap/shield_brothers.go",
+          "sha256": "7cf3af202b435571588b849c867ee72f147d0005709806da37c6e86335580ff1",
+          "claim": "Narthex arena1 door starts open.",
+          "limits": "Source registration and projected intent do not prove complete native travel or a current physical endpoint."
+        },
+        {
+          "path": "v2/internal/bap/shield_brothers_population.go",
+          "sha256": "36f6249a03efbb40f24cbb55c3ef12beaf6afa2d7f08529ec005ec43e9b04264",
+          "claim": "arena_reset/finished open; melee/mortar/resume close.",
+          "limits": "Source registration and projected intent do not prove complete native travel or a current physical endpoint."
+        }
+      ],
+      "remaining_limit": "No full party reentry/confinement safety proof."
+    },
+    {
+      "id": "saber-generic-motion-polarity",
+      "classification": "false-positive-polarity",
+      "candidate": "F22 target1 means open for every hatch, so target0 shore release is closed.",
+      "disposition": "Specific same-hatch native comparison proves target1 obstructs center and earned target0 retracts sufficiently for ordinary passage. F22 channel0 is correct, but polarity is device-specific.",
+      "sources": [
+        {
+          "path": "notes/earth-strikes.md",
+          "sha256": "b0041e4d9d6fc556006d9815f71c22aa96303023ec866e7409fd3670033d3090",
+          "claim": "Earned shore Scan, exact right-link UUID and qualified target0 passage.",
+          "limits": "Source registration and projected intent do not prove complete native travel or a current physical endpoint."
+        },
+        {
+          "path": "v2/internal/bap/fallen_saber.go",
+          "sha256": "4a86bcbce0913aebe7a7b5c05e55a1bfc8c1addcd3da9c2b7fe917e4d48737b3",
+          "claim": "shore_scan explicitly publishes saberShoreHatchRetractedTarget; zero revision preserves authored state.",
+          "limits": "Source registration and projected intent do not prove complete native travel or a current physical endpoint."
+        }
+      ],
+      "remaining_limit": "Other devices retain their separate polarity assumptions."
+    },
+    {
+      "id": "saber-mainroom-target1-open",
+      "classification": "unresolved-autonomous-mover",
+      "candidate": "Initialized true/target1 mainroom door necessarily permits immediate passage.",
+      "disposition": "Original same-controller passage timing observes later autonomous1-to-0 movement. Native door may change without a new server target. Contract endpoint remains unknown rather than labeling initial target1 open.",
+      "sources": [
+        {
+          "path": "captures/ps3/analysis/20261010-saber-mainroom-door-review/recorded-passage-motion-timing.json",
+          "sha256": "5417eb8b627b01812a0c373585a5b60e901c358965ad665bd8803632ee428559",
+          "claim": "Exact measured F22:101 current transition and actual ordinary crossing.",
+          "limits": "Source registration and projected intent do not prove complete native travel or a current physical endpoint."
+        },
+        {
+          "path": "v2/internal/bap/fallen_saber.go",
+          "sha256": "4a86bcbce0913aebe7a7b5c05e55a1bfc8c1addcd3da9c2b7fe917e4d48737b3",
+          "claim": "Initializer target1; no claimed autonomous producer identity.",
+          "limits": "Source registration and projected intent do not prove complete native travel or a current physical endpoint."
+        }
+      ],
+      "remaining_limit": "Producer of subsequent normal motion change is not source-joined."
+    },
+    {
+      "id": "chalice-wisdom-visible-threshold",
+      "classification": "false-positive-wrong-physical-device",
+      "candidate": "Closed-looking Wisdom threshold is d_reactor_door initialization defect.",
+      "disposition": "Unique UUID match across57 declared actual-map tables places reactor door116.779m from complained-of player threshold; normal initial policy already opens it.",
+      "sources": [
+        {
+          "path": "captures/ps3/analysis/20261010-chalice-wisdom-reactor-door-exclusion/door-exclusion.json",
+          "sha256": "7a4bffcf040bc0b044adcd3e0168a8e1bf351e7b764dd18c21c42b309bf96dc4",
+          "claim": "Actual map13 UUID/table/placement and measured threshold distance.",
+          "limits": "Source registration and projected intent do not prove complete native travel or a current physical endpoint."
+        },
+        {
+          "path": "v2/internal/bap/blighted_chalice.go",
+          "sha256": "5ed9de706c8865b47bb27bcc1d132f6fdd6bd7366f2cb84c9438964ad5b5934e",
+          "claim": "Wisdom reactor F22:36 initialized open.",
+          "limits": "Source registration and projected intent do not prove complete native travel or a current physical endpoint."
+        }
+      ],
+      "remaining_limit": "Visible threshold physical identity stays unresolved; no arbitrary reactor toggle is justified."
+    }
+  ],
+  "regression_recommendations": [
+    {
+      "kind": "devils-lair",
+      "control": "Withhold refinery-wave3 mesh withdrawal or post-Walker shutter22 open in actual projector; next retained route event must be refused under normal-ingress assumption. Keep hangar26 initially-open classification distinct."
+    },
+    {
+      "kind": "summoning-pits",
+      "control": "Mutate actual F4 physical-motion channel2 to0 or withhold gate-open after earned third wave; LowerCitadel arrival must fail while the same injected event would advance unconstrained script."
+    },
+    {
+      "kind": "nexus",
+      "control": "Keep an actual initializeMissionScene open-authority retention control; suppress nexus_engineering_clear open and require ordinary DigSite/ruins travel constraint failure. Do not toggle the separate closed orange Commons side door."
+    },
+    {
+      "kind": "winters-run",
+      "control": "Withhold dock_open while preserving dockComplete, then exercise ordinary AshCoves arrival. Earned dock checkpoint must restore exit; arena summon must remain independent of boss coffin being open beforehand."
+    },
+    {
+      "kind": "dust-palace",
+      "control": "Suppress each of three exact door-open effects independently, and remove earned-door restoration across the actual Cortex wipe. Console4 remains a boss-start interaction with no invented fourth door."
+    },
+    {
+      "kind": "cerberus-vae-iii",
+      "control": "Withhold IronLine gatehouse open before normal Trenchworks travel; reject alias/channel substitution. Keep near-side clear-arena combat legal while Valus-release door is closed."
+    },
+    {
+      "kind": "will-of-crota",
+      "control": "Withhold Jovian objective-complete door release while preserving pursuit phase; hillside/final trigger must be blocked. Completed-Terrestrial retry must restore both exit and laser effects."
+    },
+    {
+      "kind": "undying-mind",
+      "control": "Withhold upper-finished exit opening while preserving upperCleared, then require boss-room arrival refusal. Do not assert Cyclops requires crossing this exit until actor/LOS/alternate-route source join is independently recovered."
+    },
+    {
+      "kind": "shadow-thief",
+      "control": "Actual-script chase-retreat omission must block south-normal ingress. The source same-north restored start remains connected with hypothetical slab closed and is a deliberate false-positive control."
+    },
+    {
+      "kind": "fallen-saber",
+      "control": "Require earned shore_scan to project specific F22:84 target0 with positive revision and correct Ghost-link9; generic target1=open is a polarity fault. Withhold carry exits for normal Arena arrival; mainroom autonomous mover remains unknown."
+    },
+    {
+      "kind": "sunless-cell",
+      "control": "Suppress Founts/asylum opens independently; require ordinary onward scene refusal. Keep completed-Asylum travel restoration versus incomplete runes reset separate; Founts has no registered hard checkpoint."
+    },
+    {
+      "kind": "shield-brothers",
+      "control": "Withhold actual tank-destruction Hold exit release; normal Deck arrival must be refused. Move arena-confinement close before scan as a negative control, while ordinary post-scan close-behind must not produce a route cycle."
+    },
+    {
+      "kind": "echo-chamber",
+      "control": "Evaluate southern_open at gate0/1/2/3 against all three exact controller targets and failed/repeated publication. Suppress each earned barrier before Steps arrival and north_open before Tracker arrival; rotating boss walls remain hazards."
+    },
+    {
+      "kind": "blighted-chalice",
+      "control": "Withhold Pits passage opening after third actual Husk deposit and require Wormway refusal; single lock-device open cannot substitute. Preserve the physical reactor-door wrong-threshold exclusion."
+    }
+  ]
+}

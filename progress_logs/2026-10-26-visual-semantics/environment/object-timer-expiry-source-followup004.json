@@ -1,0 +1,85 @@
+{
+  "date": "2026-10-29",
+  "status": "source_only_final_visible_consumer_not_yet_joined",
+  "primary_id": "presentation::ObjectTimerArgument.Enabled",
+  "source_id": "sym_7e146f1814e670d2b9e43837",
+  "scope": "Only the retained Oversoul timer expiry graph and its selected kind10/kind26 native edges. No runtime, GPU, controller, build, canonical status change or additional alias.",
+  "prior_receipts": [
+    "../infrastructure/next-visible-batch-after248-plan001.json",
+    "../presentation/P02-object-timer-gameplay-scope003.json",
+    "../presentation/P02-object-timer-native-binding002.json",
+    "../../../captures/ps3/analysis/20261007-encounter-workflow/oversoul-object-bindings.json",
+    "../../../captures/ps3/analysis/20261007-encounter-workflow/crota-relic-damage-contract.json"
+  ],
+  "capsule": {
+    "root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/object-timer-expiry004",
+    "epyc2_mount": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/object-timer-expiry004",
+    "manifest": "sealed-manifest.json",
+    "manifest_sha256": "e380385f8cdc1c845ed5178f6ba1347528a38ebd2ec43753f5dbbc5bc63fb02c",
+    "original_files": 40,
+    "original_bytes": 149628,
+    "verification": "All 40 original hashes rechecked after sealing. Read-only mode changes were attempted from both owning hosts; mount attribute views differed, so the manifest/hash verification is the sealing claim."
+  },
+  "known_timer_edge": {
+    "owner": "F4 f8b8a075:4:3 dark_lens.o_lens_attack / entity8108e38b",
+    "timer": "816ba419 / definition8080292d / runtime8080215b",
+    "native": "00c82fb8 copies Enabled at receiver+20 and embedded timer core at+24. 00c82bf0 derives timer fraction+e8 and seconds+ec; disabled clears these outputs. This remains distinct from outer ObjectInitialState.Enabled.",
+    "event": "8108e466, root1452, input0 timer_value/7c6b70ea: trigger1 enters inclusive[1,FLT_MAX] -> trigger2 -> one_shots1/2/3/4.",
+    "evidence": "The original retained event and newly manifest-selected extraction are byte-identical: 10684B /52fd59c460be44d09c453704bb6b47f4c7847b651b75ed39cdeec4c7d52aa8c3."
+  },
+  "kind10_branch": {
+    "selected_action": "8108e466 action2 at2512: schema808003bb, kind10, delay0, duration0.1, +1d byte2, +20 resource8108e50b.",
+    "registration": "001f43ac loads kind10; 001f43b8 places OPD0184f3c8 at callback slot0; 001f43bc calls001ee294. OPD0184f3c8 ->001f52e8 /TOC01891798.",
+    "native_resource_edge": "001f52e8 obtains action definition through001f4ad0 and passes its+20 resource to001f7f74, then001f83f0; the callback carries owner transform/context into the entity-resource path. Its authored +1d=2 branch is retained in original raw instructions, not treated as an executed/live creation result.",
+    "child_entity": {
+      "tag": "8108e50b",
+      "class": "80800734 / root80800906",
+      "bytes": 1092,
+      "sha256": "25b80665687c86d20bd7dcbb929947bd70c551c88cf7fc19e31e079f1d03f2bf",
+      "components": ["80aad783", "8108e587"],
+      "bindings": []
+    },
+    "child_event": {
+      "tag": "8108e587",
+      "class": "80800861 / root80800610 at816",
+      "bytes": 1500,
+      "sha256": "7e277260e63c5399cf982d396e3fa10a8969481427a40b632ae8f1e85e3aaf20",
+      "graph": "Birth trigger0 at1224 -> one_shot0 at1336, schema8080052f/kind20, delay0/duration6, +20 resource8108e658."
+    },
+    "kind20_resource": {
+      "tag": "8108e658",
+      "class": "80801b7b",
+      "bytes": 68,
+      "sha256": "9285b863f9cf42322ef68eabb6c26f4d75933c119bb3b84dcb1db96f2c7c594c",
+      "limits": "Typed resource identity is proven; it is not renamed to a flash, shake, fade or HUD effect. Its raw references8108e82c/8108e82d were inspected only as package-entry metadata (both80801af2,320/800B), not followed into a new dependency sweep."
+    },
+    "kind20_native": "0065f108 loads kind20; callback slot0 receives OPD01860510 ->00663b5c. The callback gates through0065e200, then0065dcb8 creates a handle in the ordinary01afffb0 pool and associates the event/source. It records duration and a deadline using0012fc8c +0012fccc, retains raw resource and source identities, and initializes its mode through0065db38. Stop callback0065d7a8 releases that retained handle. This proves an expiry-linked, timed native instance path; it does not yet prove its displayed output."
+  },
+  "kind26_branch": {
+    "selected_action": "8108e466 action3 at2640: schema808028a6/kind26, delay0/duration4.",
+    "registration": "00451034..00451068 installs kind26 start OPD01858468 ->00453d6c and update OPD01858470 ->00454278 through001ee294.",
+    "payload": "Action+24 is relative0x360: 2640+0x24+0x360=3540, an embedded8080250a record. It is not an absent external asset. Original bytes and the bounded action extent2640..5116 are retained.",
+    "native_role": "00453d6c resolves event context/runtime/definition and invokes00452d50. The previously grounded same-kind contact updater00453e28 processes retained queues only after due-time and target-retirement tests, calling004526c8. This is a conditional contact/damage-action path, not proof of immediate or unavoidable player damage.",
+    "remaining_gate": "The exact expiry payload's selected target/eligibility and actual visible damage response are not independently joined. Generic kind26/relic body-hit evidence does not transfer to this authored action."
+  },
+  "source_qualification": {
+    "packages": "Reused the exact manifest-selected crota-shield-package-view-001 containing only registered0447 revisions0/1 and0458 revisions0/1. All four full package hashes match infrastructure's accepted receipt; exact requested block SHA1 checks pass before/after extraction.",
+    "bounded_extracts": ["8108e466", "8108e50b", "8108e587", "8108e658"],
+    "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "native_windows": "pristine-selected-windows.json,56257B,c164a8e0a70228185c0367da2966cb4b2d951ce9957f1e239c5b84e26765b37f",
+    "query_policy": "Coordinated with identity/equipment, authoritative nonblocking query.lock, readOnly/noanalysis/maxCPU2. Exact callback/registration address searches only. No game ELF/project changes saved; final lock acquisition control passed.",
+    "decompiler_limits": "Ordinary existing-function queries had absent boundaries or register-save trampoline truncation. Existing GhidraDecompileRanges temporarily normalized only the selected prologues inside a discarded readOnly session. Kind10 output still truncates at an incorrectly no-return-labelled callee001f3f50; no semantic conclusion relies on its missing tail. Full original raw bytes remain authoritative. Capstone stops at an unsupported instruction within0065e200; its saved raw span is complete, not its decoded instruction list.",
+    "setup_failures_preserved": "Initial extraction lacked Oodle's loader cwd and produced no accepted asset; corrected exact existing loader environment succeeded. One Ghidra address-load attempt lacked its script and is retained separately from the successful exact-script retry. Neither is a field result."
+  },
+  "excluded_effects": [
+    "Root trigger0 independently fires action10 solar_flare/8108e50e at object birth. Its appearance is not a timer Enabled witness.",
+    "Input1/f8603b9f<=0 and its8108e50c visual are separate from timer_value input0.",
+    "The ordinary JS oversoul deadline and server objectfalse/ho_meteor_impact publication are independent confounds. No expiry effect is inferred from that deadline."
+  ],
+  "disposition": {
+    "ready_for_runtime": false,
+    "exact_missing_link": "The kind20 retained instance/resource8108e658 must be joined from its active state to the actual camera/compositor/world-visible consumer. Exact next static anchors are0065d7e8 (owner+110/+190 pool update),0065db38 (instance mode) and0065e200 (eligibility); no final presentation label or visible positive control is established. Alternatively the exact kind26 embedded payload needs its selected recipient/contact qualification.",
+    "conditional_contrast": "Only after one actual visible recipient is source-qualified: keep the outer F4 entity enabled, exact owner/source/generation, timer core and Unknown20 fixed; contrast legal inner Enabled false/true with native fraction sampling and original video across the authored input0 threshold. The independent server deadline/removal/impact must be held outside the comparison and disclosed. Birth alone, scalar changes alone, or an unqualified final effect are insufficient.",
+    "unchanged": "Enabled remains unverified. Timer forwarding and Unknown20 retain prior scopes. No runtime/build, owner inventory, status, ledger or master edits."
+  }
+}

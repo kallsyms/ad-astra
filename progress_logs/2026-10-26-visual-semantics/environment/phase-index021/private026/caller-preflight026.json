@@ -1,0 +1,61 @@
+{
+  "actual_image": "e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+  "network": "none",
+  "GPU": false,
+  "controls": [
+    {
+      "file": "test_request026.py",
+      "result": {
+        "status": "PASS",
+        "count": 20,
+        "controls": [
+          "exact legal0\u21921 with absolute3secondTTL and read-only inspect/capture",
+          "zero request on wrong-character",
+          "zero request on wrong-activity",
+          "zero request on changed-session",
+          "zero request on wrong-initial-index",
+          "zero request on wrong-spawn-sibling",
+          "zero request on native-refusal",
+          "zero request on native-ineligible",
+          "zero request on native-changed-index",
+          "zero request on native-stale",
+          "zero request on unsupported-action",
+          "exact typed committed receipt accepted after canonical whole-writer status",
+          "no acceptance or resend on uncertain",
+          "no acceptance or resend on rejected",
+          "no acceptance or resend on wrong-binary",
+          "no acceptance or resend on wrong-source",
+          "no acceptance or resend on wrong-request-hash",
+          "no acceptance or resend on wrong-session",
+          "no acceptance or resend on unwritten-state",
+          "no acceptance or resend on uncontrolled-sibling"
+        ],
+        "actual_connections_writes_launches": 0
+      }
+    },
+    {
+      "file": "test_window026.py",
+      "result": {
+        "status": "PASS",
+        "count": 5,
+        "controls": [
+          "success: exact publication count, independent45s clip, no automatic stop",
+          "ineligible: exact publication count, independent45s clip, no automatic stop",
+          "changed-lifecycle: exact publication count, independent45s clip, no automatic stop",
+          "uncertain: exact publication count, independent45s clip, no automatic stop",
+          "observer-refusal: exact publication count, independent45s clip, no automatic stop"
+        ],
+        "actual_guest_connections_writes_launches": 0
+      }
+    }
+  ],
+  "initial_request_and_receipt_absent": true,
+  "pins": {
+    "stage026.py": "441bba7f6154f6e38044fef86eb01b2d29544ac5b3705d9c7da2c18f609783ea",
+    "request026.py": "a0db47aa871b27c22e82811a6182cdce332e96b71c436499d6f04be3c6a08dc5",
+    "window026.py": "8388a862c8ee7044b295a2a52171e1de3a9de0a371404ee91328ce36abdab549",
+    "read_eligibility023.py": "d342558ffa59d3b87ef42f6ca5fe292f73851f7562c57e0d2668439366429fdd",
+    "sample023.py": "80f114e886b72e4fa1d1c36ed81b8e00586c181947357479065be1def15935d5",
+    "read_crota_binding023.py": "6979e4c8717d71ba5a7a6d1f0e373327cdbaa616f1e834a40ac1ef8985942899"
+  }
+}

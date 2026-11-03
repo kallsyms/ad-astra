@@ -1,0 +1,107 @@
+package bap
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"reflect"
+	"testing"
+)
+
+// Execute the authored producer and normal admission. The synthetic client
+// acknowledgments below are existing transport fixtures, not a new game run.
+func TestVisualSingleFilmInputs037(t *testing.T) {
+	film := heroReturnFilm
+	definition := film.definition()
+	if definition.Global.InitialInsertion != film.Entry || len(definition.Mission.Cinematics) != 1 {
+		t.Fatal("single-film definition lost its entry or cinematic")
+	}
+	configured := definition.Mission.Cinematics[0]
+	if configured.Scene.Index != film.FilmSlice || configured.Registry != film.Movie || configured.SensorName != film.SensorName {
+		t.Fatal("single-film authored selectors changed")
+	}
+	s, join := heroReturnTrial(t)
+	cold := s.selectedCore.Load
+	resolved, key, err := resolveMissionCinematic(s.selectedCore, film.Film)
+	if err != nil || !reflect.DeepEqual(resolved, configured) || key != (StorySensorKey{0x5c6751f4, 6, 0}) {
+		t.Fatal("normal core did not resolve the declared movie", key, err)
+	}
+	// Verify the registry/name identify the one authored sensor in scene17.
+	scene, err := destinationPackageScene(film.Catalog, resolved.Scene.Index)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := scene.sensorNamed("5c6751f4", "missing-cinematic", 6); err == nil {
+		t.Fatal("unknown cinematic name resolved")
+	}
+	if _, err := scene.sensorNamed("811c9dc5", film.SensorName, 6); err == nil {
+		t.Fatal("foreign registry resolved the cinematic")
+	}
+	_, commands, err := film.initial(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var coldMovie CinematicSensorState
+	matches := 0
+	for _, command := range commands {
+		if command.Family != 6 {
+			continue
+		}
+		actualKey, err := command.sensorKey(film.Catalog)
+		if err != nil || actualKey != key {
+			t.Fatal("initializer chose another movie", err)
+		}
+		coldMovie = command.State.(CinematicSensorState)
+		matches++
+	}
+	if matches != 1 || coldMovie.Phase != CinematicIdle {
+		t.Fatal("cold movie allocation changed")
+	}
+	admitHeroReturn(t, s, join)
+	state := s.activity.cinematic
+	if !state.playing || state.key != key || state.definition.Scene != resolved.Scene {
+		t.Fatal("admitted projector substituted another scene or movie")
+	}
+	movie := s.selectedCore.MissionAuthority[key].(CinematicSensorState)
+	record, err := movie.record(false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Preserve the real post-admission typed record and serialize it through
+	// the ordinary selected-account writer for independent native decoding.
+	body, err := marshalSensorUpdates(map[StorySensorKey]initialSensorRecord{key: record})
+	if err != nil {
+		t.Fatal(err)
+	}
+	row := s.towerBubble.generatedResponse(s.serviceToken, SASensorAuthUpdate, body)
+	messages := selectedAccountResponseBatch([]SelectedAccountResponse{row})
+	if err := s.writeMessages(messages); err != nil {
+		t.Fatal(err)
+	}
+	written := feedbackBatchRows(t, outboundBatch{messages: messages})
+	if len(written) != 1 || !reflect.DeepEqual(written[0].Body, body) {
+		t.Fatal("writer altered movie record")
+	}
+	result := map[string]any{
+		"fixture":      "current HeroReturn203; synthetic normal leased admission and client acknowledgments",
+		"selectors":    map[string]any{"Entry": film.Entry, "FilmSlice": film.FilmSlice, "Movie": film.Movie, "SensorName": film.SensorName},
+		"initial_Load": cold, "resolved_definition": resolved, "resolved_sensor_key": key,
+		"cold_movie_count": matches, "cold_movie": coldMovie,
+		"post_admission_Load": s.selectedCore.Load, "playing_movie": movie,
+		"actual_S05_body_hex": hex.EncodeToString(written[0].Body),
+		"movie_record_hex":    hex.EncodeToString(record.Data), "movie_record_bits": record.Bits,
+		"unknown_name_and_foreign_registry_refused": true,
+		"no_live_client_or_new_visual_contrast":     true,
+	}
+	encoded, err := json.MarshalIndent(result, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := os.Getenv("D1_VISUAL_FILM037_OUTPUT")
+	if path == "" {
+		t.Fatal("film output path required")
+	}
+	if err := os.WriteFile(path, append(encoded, '\n'), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}

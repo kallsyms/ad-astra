@@ -1,0 +1,286 @@
+{
+  "id": "infrastructure.operand_selected_source_joins002",
+  "status": "proposal_for_root_review_only",
+  "new_runtime": false,
+  "canonical_status_edits": false,
+  "new_runtime_cases": false,
+  "claim_boundary": "Three exact existing-evidence observations/source bindings only. No independent scalar intervention or additional transaction. Parent may retain forwarding fields as source context rather than a new visual acceptance.",
+  "source_hashes": {
+    "v2/internal/bap/talent_upgrade.go": "243bbb1efa97d7e2789ee11eafdae6c38cf632aece726e40e8ee76a8709fb06d",
+    "v2/internal/db/talent_upgrades.go": "c3e6ef12d480c23549ac06bc422ae3d6329d895b5b0b08f76015c3a22612e093",
+    "v2/internal/bap/quest_rewards.go": "cf875e2c1bb534ce8f113717d07bbcf5f51403f1a0a917df186448fbc904fd3c",
+    "v2/internal/db/quest_vendor_actions.go": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50",
+    "v2/internal/investment/reward_policies.go": "d3d7f04d9198aac4c4019e231c4bb7969021daae47f922205515fad7ebb50d49",
+    "v2/internal/investment/quest_progression_policies.json": "83dec757ca2221fae160340a06efa07cdbe853222bf26f49170f2d11a378c0b2",
+    "v2/internal/bap/activity_definitions.go": "eb183384517376d63d693170c11a593b167caed8c4e94f12730d5279d537284f",
+    "v2/internal/bap/activity_resource_state.go": "371662e839d52df98f67e2ab3419a1b184ed93e174fd8c1f36974ef2446dea62",
+    "internal/bapwire/resource_lifecycle.go": "f8563889fae83347b52a6f40177be07b12e4394d705afc1e80e650ba9b7ed8a6",
+    "v2/internal/bap/director_selection.go": "75f7d9796d02e896577995b4b7dadd1c4efde93cf4fbb3c3b608ae1e066e378b"
+  },
+  "baseline_source_match": {
+    "manifest_host": "a3950x",
+    "manifest_path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/baseline-manifest.json",
+    "sha256": "a6c52112a6d1f97cce767adb287ec0b5f8e60fb0ca2d3f8be9867149290f3985",
+    "scope": "Selected current source files compared to pinned c3fa manifest; no source tree mutation."
+  },
+  "proposals": [
+    {
+      "canonical_case_id": "equipment::sym_16762204c3b54b24c6237d78",
+      "source_id": "sym_16762204c3b54b24c6237d78",
+      "field": "db.TalentNodeUpgradeRequest.NodeIndex",
+      "reused_experiment": "eq-talent-Lift-fresh-002",
+      "existing_review": 25,
+      "proposed_status": "verified-observational",
+      "originals": [
+        {
+          "host": "a3950x",
+          "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-003/cases/eq-talent-Lift-fresh-002/frozen-bap.jsonl",
+          "bytes": 1064175,
+          "sha256": "2086f73cb2132623a9890855691b6c733f367f2ed95b1f54b6e20d799ecf2728"
+        },
+        {
+          "host": "a3950x",
+          "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-003/client/114-restart-Lift-hover/002-wait.png",
+          "bytes": 491563,
+          "sha256": "c96734c5be9a5e51b930b06f306cfb804e8bd966ead53beb41649af26dbedfe1"
+        },
+        {
+          "host": "a3950x",
+          "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-003/client/115-fresh-Lift-native-select/002-wait.png",
+          "bytes": 499335,
+          "sha256": "2e759e9ddebecda6ece71023e8f1d79fd07efb77f32ec4dd15114ded57f56a06"
+        }
+      ],
+      "request": {
+        "frame": 752,
+        "conn_index": 1,
+        "context": 109,
+        "frame_ts": 1793068556.9101362,
+        "bytes": 12,
+        "sha256": "c94751d39cacb3a1677582ec1fb1cdd3dbbae5571406c4f6710135e5cfd6dfcd",
+        "token": "0321",
+        "item_key": "60000019d42416a9",
+        "NodeIndex": 0,
+        "operand_byte_offset": 10,
+        "sign_bias": 128
+      },
+      "completion": {
+        "frame": 755,
+        "conn_index": 1,
+        "context": 109,
+        "frame_ts": 1793068556.948275,
+        "bytes": 9,
+        "sha256": "8070ace73d50bffba4e110c3517b0e73082eda3b4627927eb24f79277cb803f3"
+      },
+      "source_path": [
+        "v2/internal/bap/talent_upgrade.go:30-35 parses byte10 with bias128",
+        "v2/internal/bap/talent_upgrade.go:55-58 forwards NodeIndex unchanged to DB request",
+        "v2/internal/db/talent_upgrades.go:104-109 selects supported grid node by exact index",
+        "v2/internal/db/talent_upgrades.go:124-132 applies Nodes[0] and corresponding ability tuple"
+      ],
+      "viewed_original_scope": "Lift Select cue before ordinary request; acquired blue Lift after it. Existing root25 confirms coupled Nodes[0]0->1 and Abilities[3]absent->[0,0,0].",
+      "limits": [
+        "This DB declaration forwards an already-qualified request operand, not an independently manipulated visual setter.",
+        "No new purchase, generic node0 meaning, individual array member, switched-node or gameplay Lift promotion.",
+        "Acquisition and selected ability change together; prepared XP5000 was held."
+      ]
+    },
+    {
+      "canonical_case_id": "equipment::sym_17b526cd517c0ea2eaf83a30",
+      "source_id": "sym_17b526cd517c0ea2eaf83a30",
+      "field": "QuestVendorBinding.ActionIndex",
+      "reused_experiment": "eq-zavala-vendor-event-001",
+      "existing_review": 204,
+      "proposed_status": "verified-observational",
+      "originals": [
+        {
+          "host": "a3950x",
+          "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-025/zavala-vendor-event001/trial-002/traces/decrypted_bap.jsonl",
+          "bytes": 946549,
+          "sha256": "55dbc6c458f0c71170326cce73746cbca683a517c014a8d150ac1c0a45e0d3f2"
+        },
+        {
+          "host": "a3950x",
+          "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-025/zavala-vendor-event001/trial-002/client/017-actual-vendor-open.png",
+          "bytes": 556386,
+          "sha256": "132b6abff07399a856852ad8060dd1f695b7cdae0ea41a1ae5db4ca7818e559e"
+        }
+      ],
+      "request": {
+        "frame": 1852,
+        "conn_index": 0,
+        "context": 317,
+        "frame_ts": 1793208443.0227299,
+        "bytes": 12,
+        "sha256": "b48623408ad87bbfe421883679afcfaa8c8ff2f8756b1956aa1414b09cfdd79e",
+        "token": "0388",
+        "decoded_tuple": {
+          "Vendor": 9,
+          "Event": 28,
+          "Action": 0,
+          "Sale": 113
+        },
+        "Action_byte_offset": 5,
+        "Action_bit_width": 16,
+        "sign_bias": 32768
+      },
+      "completion": {
+        "frame": 1854,
+        "conn_index": 0,
+        "context": 317,
+        "frame_ts": 1793208443.0857697,
+        "bytes": 9,
+        "sha256": "5795b515aebcab863e44384d50f96b45e4a340a7e5cf26515bc780b01b1c5cfa"
+      },
+      "source_path": [
+        "v2/internal/bap/quest_rewards.go:17-22 parses signed16 action at bytes5:7",
+        "v2/internal/bap/quest_rewards.go:42-45 forwards request.Action unchanged",
+        "v2/internal/db/quest_vendor_actions.go:85-92 compares ActionIndex alongside other tuple fields",
+        "v2/internal/investment/quest_progression_policies.json#/transitions/36/vendorBindings/0 is exact9/28/0/113 Talk to Zavala binding"
+      ],
+      "viewed_original_scope": "Original dialog identifies Zavala, Talk to Zavala and Accept Titan Gear; actual action0 has same-context normal completion and existing post-commit grant readback.",
+      "limits": [
+        "One ordinary transaction reused, no selector intervention or generic action0 semantics.",
+        "No SaleIndex, ChoiceHash, eligibility, reward catalog, cleanup or whole tuple promotion."
+      ]
+    },
+    {
+      "canonical_case_id": "presentation::ActivitySelection.ActivityIndex",
+      "source_id": "sym_b0cb7011fb55ea8ce70926c5",
+      "field": "ActivitySelection.ActivityIndex",
+      "reused_experiment": "P01-POSITION-X-017R3",
+      "existing_related_reviews": [
+        209,
+        211
+      ],
+      "proposed_status": "verified-observational",
+      "originals": [
+        {
+          "host": "a7950x",
+          "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/evidence/server/traces-waypoint-position-017r3/decrypted_bap.jsonl",
+          "bytes": 376602,
+          "sha256": "acef6bb6ce8d39fb578d374b28b151b928d98714a79ddc2c0667346d85596476"
+        },
+        {
+          "host": "a7950x",
+          "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/evidence/client/P01-position-017r3-launch-hover.png",
+          "bytes": 863375,
+          "sha256": "865af1c64bcbb5fffa7f38d757d4ef6ee321acc085d37c20e3ae0435343e318a"
+        }
+      ],
+      "native_selected_records": [
+        {
+          "frame": 114,
+          "conn_index": 0,
+          "context": 52,
+          "frame_ts": 1793219183.7155175,
+          "bytes": 89,
+          "sha256": "b5022f93579c61dd136edc563bd19a3a9e544e51d017dab49228cb98c1d07fd9",
+          "body_schema": "80801743 -> 80801714",
+          "child_bytes": 48,
+          "child_sha256": "a76cbf0adfeb8a6b9bd63ba6380fcc32c58500ebe249d6e53bb373110bdd242c",
+          "consumed_bits": 381,
+          "zero_padding_bits": 3,
+          "field6_schema": "808017b9",
+          "field6_object_offset": "0x29a0",
+          "ActivityIndex_encoded": 32861,
+          "ActivityIndex_bias": 32768,
+          "ActivityIndex": 93,
+          "MissionLevel_encoded": 2147483656,
+          "MissionLevel_bias": 2147483648,
+          "MissionLevel": 8,
+          "Activated": false,
+          "service_token": "redacted; not part of proposed claims"
+        },
+        {
+          "frame": 140,
+          "conn_index": 0,
+          "context": 56,
+          "frame_ts": 1793219186.3461816,
+          "bytes": 89,
+          "sha256": "2b75654067680147872a2dbf455f12b65bcca031a5592e7d31f5fccbaa342bd5",
+          "body_schema": "80801743 -> 80801714",
+          "child_bytes": 48,
+          "child_sha256": "64c03803b9ef208baed871d1d404a232b910cca3739bb1cbf2bd0c46e1813e06",
+          "consumed_bits": 381,
+          "zero_padding_bits": 3,
+          "field6_schema": "808017b9",
+          "field6_object_offset": "0x29a0",
+          "ActivityIndex_encoded": 32861,
+          "ActivityIndex_bias": 32768,
+          "ActivityIndex": 93,
+          "MissionLevel_encoded": 2147483656,
+          "MissionLevel_bias": 2147483648,
+          "MissionLevel": 8,
+          "Activated": false,
+          "service_token": "redacted; not part of proposed claims"
+        }
+      ],
+      "all_full_selected_publication_frames_checked": [
+        36,
+        40,
+        49,
+        61,
+        66,
+        80,
+        114,
+        122,
+        140,
+        159,
+        296
+      ],
+      "source_path": [
+        "v2/internal/bap/director_selection.go maps actual4990ddce/d07bb2d7 selection to moonPatrolActivity",
+        "v2/internal/bap/activity_definitions.go:311-330 explicitly assigns Moon Global.ActivityIndex93",
+        "v2/internal/bap/activity_resource_state.go:57-69 copies definition into ActivitySelection",
+        "internal/bapwire/resource_lifecycle.go:168-176 emits selectedfield6;332-338 writes index as biasedsigned16"
+      ],
+      "viewed_original_scope": "Original green Launch card is Patrol the Moon / Level8 / Easy; actual C2A112 selects hash4990ddce, and complete selectedfield6 publications114/140 contain ActivityIndex93.",
+      "native_decoder": {
+        "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+        "schema": "80801743 ->80801714 selectedfield6 ->808017b9",
+        "ActivityIndex_native_object_offset": 0,
+        "ActivityIndex_bit_width": 16,
+        "ActivityIndex_sign_bias": 32768,
+        "full_consumption_and_zero_padding": true
+      },
+      "limits": [
+        "Ordinary selection association only; Launch card precedes outgoing selectedfield6, so this does not show field6 drives that card.",
+        "Explicit server mapping is joined to actual native field6. Installed activity-node shortrow93 is not equated with selected/global or S01 ContentID merely by equal value.",
+        "No isolated index causality, global content namespace, closed index set, loaded-revision pointer or adjacent tuple-field promotion."
+      ],
+      "existing_actual_selection": {
+        "request_frame": 112,
+        "response_frame": 115,
+        "conn_index": 0,
+        "context": 50,
+        "ActivityHash": "4990ddce",
+        "ActivityType": "d07bb2d7",
+        "request_sha256": "a6041a082a1a002abb7f5544802b538a5ef8c9884ffdbd12218d1d616ba5be04",
+        "response_sha256": "e3bbc0425911680f549bf561fdb3db0545278927ed833f64cb987a9c351ce524",
+        "existing_exact_join": "presentation/P05-activity-hash-actual-selection001.json"
+      }
+    }
+  ],
+  "adjacent_candidate_not_proposed": {
+    "canonical_case_id": "presentation::ActivitySelection.MissionLevel",
+    "source_id": "sym_52ad9ef5a547e4d515fa7d4d",
+    "observed": 8,
+    "source": "Moon authored MissionLevel8 ->activityResourceDefinition ->808017b9+8 biasedsigned32",
+    "boundary": "Same full native records and Level8/Easy card retained for a separate parent decision only. Card precedes publication; no UI setter, difficulty/damage/unit or global-level inference. Activated and ServiceToken are not proposed."
+  },
+  "validation": {
+    "original_file_hashes": true,
+    "original_request_parses": true,
+    "all_selected_native_records_complete": true,
+    "current_source_hashes": true,
+    "images_viewed": true,
+    "service_token_values_retained": false
+  },
+  "prior_review_links": [
+    "equipment/eq-talent-Lift-fresh-002-result.json",
+    "equipment/zavala-event-root-independent-review001.json",
+    "presentation/P05-activity-hash-root-independent-review001.json",
+    "presentation/P01-position-root-independent-review017r3.json"
+  ]
+}

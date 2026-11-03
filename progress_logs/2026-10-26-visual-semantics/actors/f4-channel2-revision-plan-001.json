@@ -1,0 +1,152 @@
+{
+  "format_version": 1,
+  "date": "2026-10-27",
+  "owner": "actors",
+  "status": "Prepared for root review; owned emulator and server remain stopped",
+  "canonical_case_id": "actors::go.bap.ObjectArgumentFields.Channel2Revision",
+  "proposed_runtime_case_id": "actors::runtime.f4.council_channel2_revision_application_gate",
+  "source_ids": [
+    "sym_e07208678159394cd9dfb299"
+  ],
+  "claim_to_test": "On the same warm Council shield, an opposite target received at the applied revision is ignored, while changing only the received revision to a strictly newer value permits that target. Reverse the pair to restore the visible panes with monotonic applied revisions.",
+  "source_basis": "The signed cmpw/ble at 005bc030/005bc034 skips the +3f0 store and 005ba408 target setter for equal/lower values. Root137 already qualified the exact target appearance, same-target revision stability and native owner/component route. It did not test equal-revision suppression.",
+  "reuse": {
+    "host": "a3950x, owned slot B/account row 5",
+    "server_container": "d1-visual-semantics-actors-20261026-server",
+    "client_container": "d1-visual-semantics-actors-20261026-client",
+    "serving_binary": "/home/nickgregory/d1-visual-semantics-20261026/actors/bin/d1-v2-server-actor-probe-build8",
+    "serving_binary_sha256": "503f862fd7da3ac066a1bcf5acdd4693996753c25bec7782ea494eda28e9bc9d",
+    "why_build8": "This is the existing root137 serving binary with the guarded typed object publisher; no source/build/server hook change is required.",
+    "native_binary_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "source_db": "/home/nickgregory/d1-visual-semantics-20261026/actors/server/actor-council-shield001.sqlite",
+    "source_db_sha256": "837cbb8c06f4f4d4cd71780baf9614b14282432225c2b84251f2174f6b53fb76",
+    "new_db": "/home/nickgregory/d1-visual-semantics-20261026/actors/server/actor-council-revision001.sqlite",
+    "fixture": "Copy the closed root137 DB exclusively. It already holds Crota normal checkpoint 4 for reset period 1793091600, level 40/Light 1 and the disclosed access preparation. No additional history, level, inventory, reward or checkpoint mutation is planned.",
+    "retained_db_context": "The copied closed DB retains its original game/session/award records; this is a disclosed continuation fixture, not a clean earned account. At read-only preflight it has one checkpoint row, no pending rewards or native results, and quick_check=ok.",
+    "trace_directory": "/run/evidence/server/traces-f4-council-revision001",
+    "evidence_directory": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/f4-council-revision001",
+    "launcher": "Save the exact baseline launcher, then change only the selected existing build, explicit new DB and unique trace path. Under set -euo pipefail, mkdir must refuse an existing trace directory. Restore the saved launcher at closure."
+  },
+  "fresh_qualification": [
+    "Recheck the source DB and binary hashes, current weekly reset period, existing launcher hash, exclusive new paths and absence of an active request. Preserve the copy before launch. Do not rerun the old hardcoded fixture helper against its closed source DB.",
+    "Use the existing standard RPCS3 launch and bounded Director controls. Qualify Crota normal level 30 Launch, actual activity 15/checkpoint 4, Current 32, F16 phase/map 4 and fresh C11 loading acknowledgement. The private client uses LLVM PPU/SPU, Vulkan, PINE and the pinned custom native runtime.",
+    "Use the source-qualified Council approach and the root137 measured safe standing/view. Verify current ownership and physics before any guarded travel. No object-coordinate hop, combat, interaction or crossing of the shield plane is needed.",
+    "Freeze fresh PID/starttime, guardian, session/core, registry, occurrence/epoch/Current, F4 resource, full entity owner and full physical component handle. Require exactly f8b8a075:4:8 / config8108e391 / entity8108e392 / physical810b107d with header[810b107d,4b4,808025e3]. Re-discover these identities; do not reuse the old numeric handles.",
+    "Require the original root137 baseline: Generation 1, Enabled true, one 8080279a argument and fields0..8 [1,0,1,0,0,0,1,0,1]. Physical channel 2 must be settled at current/target 1, applied revision 1 and ImmediateRevision 0. Require a clearly framed pane/doorway view with the same source/parent/placement and unchanged neighbor F4:9. If any prerequisite differs, stop and report the exact mismatch before mutation."
+  ],
+  "same_view": {
+    "root137_position": [
+      -697.2752685546875,
+      769.1026611328125,
+      -1134.4736328125
+    ],
+    "root137_angles": [
+      1.6035797595977783,
+      -0.0002797290217131376
+    ],
+    "qualification_limit": "The old pose is a measured route/view reference, not permission to bypass current player/physics guards. Record the actual fresh pose and hold it throughout the five-phase block."
+  },
+  "sequence": [
+    {
+      "phase": "A-baseline",
+      "received_revision": 1,
+      "received_target": 1,
+      "expected_applied_revision": 1,
+      "expected_physical_target": 1,
+      "expected_visible_panes": "present",
+      "publication": "Observe retained baseline; no mutation."
+    },
+    {
+      "phase": "B-equal-hide",
+      "received_revision": 1,
+      "received_target": 0,
+      "expected_applied_revision": 1,
+      "expected_physical_target": 1,
+      "expected_visible_panes": "present",
+      "publication": "Change only field8 from 1 to 0. This deliberately leaves received authority target different from applied physical target."
+    },
+    {
+      "phase": "C-newer-hide",
+      "received_revision": 2,
+      "received_target": 0,
+      "expected_applied_revision": 2,
+      "expected_physical_target": 0,
+      "expected_visible_panes": "absent",
+      "publication": "Hold received target 0; change only field6 from 1 to 2."
+    },
+    {
+      "phase": "D-equal-show",
+      "received_revision": 2,
+      "received_target": 1,
+      "expected_applied_revision": 2,
+      "expected_physical_target": 0,
+      "expected_visible_panes": "absent",
+      "publication": "Change only field8 from 0 to 1. This is the reverse equal-revision control."
+    },
+    {
+      "phase": "E-newer-show-restored",
+      "received_revision": 3,
+      "received_target": 1,
+      "expected_applied_revision": 3,
+      "expected_physical_target": 1,
+      "expected_visible_panes": "present",
+      "publication": "Hold received target 1; change only field6 from 2 to 3. This restores appearance without lowering/resetting the applied revision."
+    }
+  ],
+  "publication_and_observation": {
+    "writer": "Reuse the existing file-driven object domain with actual projectStoryCommands/apply/commit and publication guard. Capture a fresh phase-specific baseline from the currently retained authority before each whole-fields publication; then change exactly one of field6/field8. Never call withDeviceChannelTargets, which can normalize/increment counters.",
+    "host_delta": "The closed publish_council_target.py and tape_council_shield.py hardcode the old session/PID/handles and always increment revision. Make a small trial-local host batch using the same request/tape functions, explicit five-phase table and one fresh qualification receipt; no general framework or serving changes.",
+    "offline_preflight": "Execute every serialization, capture/publish receipt check, phase transition, failure/uncertain-write exit and image/bracket path against retained root137 samples with stubbed writer/clock before boot. New output paths and case IDs must refuse overwrite.",
+    "holds": "Hold all channel 0/1 triples and all ImmediateRevision values, Generation/Enabled, source/parent/placement, neighbor F4:9, lifetime, physical owner and player/camera pose. The desired authority target is expected to differ from the physical target in equal-revision phases; do not treat that intentional difference as a failure or fake native acknowledgement.",
+    "phase_measurement": "After each successful actual publication, capture four original same-view PNGs bracketed by fresh native current/target/revision/ImmediateRevision, source/owner and player observations. Preserve time-resolved settling instead of equating sensed target with current. Record request, committed state and actual original S05 body/framing plus all relevant C06 records.",
+    "delivery": "Keep the original connection/sequence/acknowledgement context and the existing reader's exact physical applied revision/target/current observations. An unreceived/refused write or no positive newer response is not an equal-revision semantic negative. Sensed80802a74 should continue reporting retained revision/target during equal phases; do not expect it to echo the ignored requested target. No additional native received-argument reader is claimed.",
+    "liveness": "Prepare all analysis/batch tools offline. Use the existing working bounded input/pose or ammo check before freezing the view, then execute the short five-phase block without research delays. Preserve any input and restore the same view before phase A; no enemy attack or combat result is claimed."
+  },
+  "acceptance_and_limits": [
+    "Both equal-revision opposite targets must actually publish under the same binding and leave the applied physical target/current and pane appearance at the preceding endpoint. Both newer-revision phases must apply the held target and visibly switch the panes.",
+    "Each equal/newer pair changes one authority field at a time. Preserve original framing/reset flags, ordinary F15 co-publication and any unexpected policy update rather than asserting the fixture guarantees isolation.",
+    "This qualifies one signed positive revision gate on one F4 channel/binding. No lower/negative/wrapping/reset domain, transport meaning, actor Restart, global polarity, F4 Immediate, other channels, collision, combat or raid completion claim.",
+    "A changed binding, pending handoff, stale session, source drift, policy overwrite, absent sensitive view, missing actual wire or failed newer positive response makes the block inconclusive. Do not bypass guards or blindly retry an uncertain write.",
+    "If early exit leaves target 0, restore target 1 using the next revision greater than the actually applied one only while the same exact live binding is requalified. If identity has expired, stop without writing. Archive the explicit restoration or its failure, stop owned emulator/server, close/hash the trace and restore the exact original launcher; preserve the source DB untouched."
+  ],
+  "closure": "Seal a compact original trace/image/bracket/receipt bundle with hashes and the exact original S05/C06 joins. Report the single Revision source ID; Target remains the previously accepted sensitive endpoint and all parent device domains remain partial.",
+  "inputs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-channel2-revision-source-check.json",
+      "sha256": "63e4cd351273ee4ecafc9bcf7f028871ca6bdb64ae7e2dc5aec672a7f67344d3",
+      "bytes": 7442
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-council-shield-manifest.json",
+      "sha256": "ffea8f15eb135dfc56da0779a09a02d1d905fcc7ebbf757452020e3ae59d209c",
+      "bytes": 5120
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-council-shield-closure.json",
+      "sha256": "44971abfc9293b1dfbb5f1504a5cf20aa110992345ea45a948cc7b37494cdf08",
+      "bytes": 826
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/council-shield-native-window-identity.json",
+      "sha256": "5d8d20700193065ce2f8693453e39a2819b15097f731384c20a61a7209f4347b",
+      "bytes": 1470
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/read_council_shield.py",
+      "sha256": "0bb5ac938e9db5c89fbb32a25b397928b76a9c4a816e63bfb9d3a59adfd8ae6f",
+      "bytes": 11186
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/publish_council_target.py",
+      "sha256": "53f22608360fdb839401e4c7ea3e6d0ac2b1f95d9ca2c15d989d5660c0368f8a",
+      "bytes": 2905
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/tape_council_shield.py",
+      "sha256": "f4ac762db98828d6afd6bcbd98162b80f639066dd882971c8a153ba5cb792d81",
+      "bytes": 2539
+    }
+  ]
+}

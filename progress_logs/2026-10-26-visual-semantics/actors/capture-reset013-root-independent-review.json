@@ -1,0 +1,122 @@
+{
+  "status": "verified-causal within the qualified Moon Warsat controller; complementary trials011 and013",
+  "reviewer": "root",
+  "root_review": 184,
+  "canonical_case_ids": [
+    "actors::go.bap.ObjectCaptureArgument.ResetRevision",
+    "actors::go.bap.ObjectCaptureArgument.HoldReset"
+  ],
+  "source_ids": [
+    "sym_a1e9d427ec0e528809123b1b",
+    "sym_48e9707c3217e36d7e8ed67f"
+  ],
+  "acceptance_scope": "HoldReset is latched by an incremented ResetRevision on this controller. True resets and holds remaining capture time at its configured maximum; false with an incremented revision releases progress. Changing the Boolean at an equal revision retains the prior applied state in the observed controls.",
+  "originals": {
+    "root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001",
+    "manifest": "actors/capture-reset013-release-manifest.json",
+    "manifest_sha256": "650c80a783a0713a89a7c4317371b316e0ce9111391e9af8e52ec279041c57fd",
+    "all147_files_independently_hash_verified": true,
+    "bytes": 61147872,
+    "prior_partial_review": "actors/capture-reset011-root-partial-review.json"
+  },
+  "visible_review": {
+    "originals": [
+      "probe/capture-reset013/case001/A-positive.png",
+      "probe/capture-reset013/case001/hold-established.png",
+      "probe/capture-reset013/case001/release-progress.png"
+    ],
+    "observations": [
+      "Ordinary positive A shows Transmitting WARSAT 0.",
+      "Held state has no Transmitting label/count; it does not visibly show an explicit zero.",
+      "Released state shows Transmitting WARSAT 1."
+    ],
+    "held_or_covarying": "Same scene/player/camera brackets. Guardians Linked remains1; ordinary event deadline advances3:59 to3:56 to3:52. Weapon idle animation, Ghost presentation, radar and Level Up overlay are not assigned field causality."
+  },
+  "independent_wire_decode": {
+    "pristine_schema_authority": "808007d9",
+    "capture_argument_schema": "808029fe",
+    "sense_schema": "80800387",
+    "record": "25211add:4:41",
+    "connection": 2,
+    "all_records": [
+      411,
+      414,
+      517,
+      655,
+      662,
+      665,
+      674,
+      675
+    ],
+    "full_record_bits": 401,
+    "absent_frame": 411,
+    "exact_consumption_and_zero_padding": true,
+    "setup_boundary": "414 initialization,517 deployment,655 ordinary Ghost defense; these compound setup changes are not one-field treatments.",
+    "controls": [
+      {
+        "frame": 662,
+        "sole_delta": "HoldReset false to true; ResetRevision3 held"
+      },
+      {
+        "frame": 665,
+        "sole_delta": "ResetRevision3 to4; HoldReset true held"
+      },
+      {
+        "frame": 674,
+        "sole_delta": "HoldReset true to false; ResetRevision4 held"
+      },
+      {
+        "frame": 675,
+        "sole_delta": "ResetRevision4 to5; HoldReset false held"
+      }
+    ],
+    "held": "All other F4 authority fields, including Revision1, owner reset0, capture filter25211add:33:222, enabled/generation and non-capture argument. Actual whole-write receipts match build11 and intended fields."
+  },
+  "native_review": {
+    "samples": 34,
+    "unready_samples": 0,
+    "process": [
+      46,
+      471147254
+    ],
+    "guardian": 603684874,
+    "held": [
+      "Full target before/after",
+      "component and controller identity/headers",
+      "process/guardian",
+      "player address, position, angles and quaternion before/after",
+      "source definition/assets/bank and source after-read snapshot",
+      "duration180s, rate definitions and30ticks/s",
+      "effective/raw contact1, contested0, Revision1, owner reset0 and filter"
+    ],
+    "phase_observations": [
+      "A positive applied3/false continues107760 to107360 remaining fixed units.",
+      "True Boolean at equal3 remains applied3/false before incremented revision.",
+      "Applied4/true holds configured108000; release Boolean at equal4 retains4/true/108000.",
+      "After newer5, applied5/false progresses107940 to106620 during11 release-progress samples."
+    ],
+    "timing_limit": "Wall sequence12.617s; progress values and game timing are observed independently, not assumed to equal wall time."
+  },
+  "complementary_evidence": {
+    "trial011": "Previously independently reviewed equal-revision true control retains appliedfalse and readable progress, then newertrue resets. Newerfalse control also continued progress. Original011 guard failure after D remains preserved.",
+    "trial013": "New independent lifetime provides complete positive/hold/release progress with all measured guard brackets and cleanup.",
+    "limit": "Separate lifetimes are explicitly complementary, not a single uninterrupted full factorial run. No acceptance depends on the missing011 post-D bracket."
+  },
+  "closure": {
+    "whole_write_build_sha256": "937112b0c5f59f23b5abe56d7dd27ccbe14504ab428b592f33da2d237c5c557f",
+    "final": "HoldReset false and monotonic ResetRevision5; original elapsed progress/revision were not rolled back.",
+    "reviewed": [
+      "probe/capture-reset013/case001/completed.json",
+      "probe/capture-reset013/automatic-closure.json",
+      "probe/capture-reset013/closed-state-verification.json"
+    ],
+    "stopped": "RPCS3 and both owned containers stopped; immutable source DB380c and both original launcher hashes restored. Four teardown commands returned0; stopped client container exited143 from shutdown."
+  },
+  "not_claimed": [
+    "No lower/negative/wrapping revision comparison, generic capture Revision or arbitrary capture-mode semantics.",
+    "No independent control of sensed fields, owner/team policy, timer policy, event completion or rewards.",
+    "No health or enemy writes; travel used disclosed guarded teleport and ordinary movement/Ghost interaction.",
+    "Full original video hash checked; root visually reviewed the three exact original images, not every recorded video frame.",
+    "Setup-only012 failed before any field request and remains separate; corrected013 setup does not relax the measured post-Ghost guards."
+  ]
+}

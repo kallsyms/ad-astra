@@ -1,0 +1,257 @@
+package bap
+
+// Private S02-only clock-conversion experiment. The server's ordinary 10 Hz
+// clock and F15 ticks continue unchanged. This deliberately does not claim a
+// coherent production tick-cadence change or a different gameplay duration.
+
+import (
+	"bytes"
+	"context"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"sync/atomic"
+	"time"
+)
+
+const environmentWorldClockID = "ENV-WORLD-CLOCK019"
+const environmentWorldClockCharacter uint64 = 0x200000000ef35ec8
+
+type environmentWorldClockTrial struct {
+	Baseline visualProbeBaseline
+	Identity SelectedAccountJoinIdentity
+	Token    uint64
+	Server   *Server
+	Goal     WorldLoadReference
+	World    WorldGlobalsState
+	WorldID  uint64
+	Board    []byte
+	Life     []byte
+	Timer    missionSensorState
+	Bound    time.Time
+	Stage    int
+}
+
+func environmentWorldClockLocal(session *Session) bool {
+	return session != nil && session.server != nil && !session.server.RequireAuthentication &&
+		session.authenticatedAccountID == "" && len(session.server.LocalAccountBindings) == 0 &&
+		connectionHost(session.remote) == "172.30.234.20"
+}
+
+// The queued writer holds Session.mu. Refuse contention instead of taking the
+// opposite Registry snapshot lock order used by the ordinary registry API.
+func environmentWorldClockOneMain(registry *Registry) bool {
+	if registry == nil || !registry.mu.TryRLock() {
+		return false
+	}
+	defer registry.mu.RUnlock()
+	count := 0
+	for _, session := range registry.sessions {
+		if session.role != "main" || session.closed.Load() {
+			continue
+		}
+		if !environmentWorldClockLocal(session) {
+			return false
+		}
+		count++
+	}
+	return count == 1
+}
+
+func environmentWorldClockBoard(core *selectedAccountCore) ([]byte, uint64, error) {
+	board, ok := core.MissionAuthority[core.scoreboardSensorKey()].(ActivityScoreboard)
+	if !ok || board.ClockReference == nil || board.ClockReference.WorldID == nil || board.Players == nil || len(*board.Players) != 1 {
+		return nil, 0, fmt.Errorf("exact owned F15 row and retained world required")
+	}
+	player := (*board.Players)[0]
+	if player.CharacterKey == nil || *player.CharacterKey != environmentWorldClockCharacter {
+		return nil, 0, fmt.Errorf("F15 character differs from the owned row3 character")
+	}
+	clock := *board.ClockReference
+	world := *clock.WorldID
+	clock.Ticks = 0 // The ordinary advancing tick is the sole permitted covariate.
+	board.ClockReference = &clock
+	blob, err := json.Marshal(board)
+	return blob, world, err
+}
+
+func environmentWorldClockScope(session *Session, core *selectedAccountCore) error {
+	if !environmentWorldClockLocal(session) || core == nil || session.selectedCore != core || !session.selectedCoreOwned ||
+		core.Catalog != "restoration" || core.Role != SelectedAccountPrimaryStream ||
+		session.resourceJoinRole != SelectedAccountPrimaryStream || session.resourceJoinGeneration == 0 ||
+		core.Join.Identity.AccountKey != 0x4000000007bad13f || core.Join.Identity.CharacterKey != environmentWorldClockCharacter ||
+		session.resourceJoin == nil || session.resourceJoin.Identity != core.Join.Identity ||
+		session.resourceJoin.ServiceToken != core.Join.ServiceToken || binary.BigEndian.Uint64(session.serviceToken[:]) != core.Join.ServiceToken ||
+		!environmentWorldClockOneMain(session.server.Registry) || !visualProbeReady(session, core) ||
+		core.Publication.loadPending() || core.Load.GoalPhase != 0 {
+		return errStoryPublicationScope
+	}
+	wire := session.restorationWire()
+	if wire.current == nil || wire.current.Index != 56 || wire.current.Ordinal != 56 || wire.sensorEpoch != 0 ||
+		core.Admission == nil || core.Admission.Registry != storyCommonRegistry || core.lifetimeSensorKey() != (StorySensorKey{storyCommonRegistry, 16, 3}) {
+		return fmt.Errorf("settled owned Restoration Current56/F16:3 required")
+	}
+	life, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	if !ok || !environmentPhaseOnlySameRecord(life, environmentPhaseOnlyFixture(ActivityLifetimeResults)) {
+		return fmt.Errorf("exact disclosed Results7 fixture required")
+	}
+	if _, exists := core.MissionAuthority[core.activityTimerSensorKey()]; exists {
+		return fmt.Errorf("phase-only fixture acquired a countdown")
+	}
+	world, err := ParseWorldGlobalsState(wire.world)
+	if err != nil || !bytes.Equal(world.Marshal(), wire.world) || world != core.World || world != initialWorldGlobalsState() {
+		return fmt.Errorf("original cached and typed S02 must remain exact100ms")
+	}
+	_, worldID, err := environmentWorldClockBoard(core)
+	clock, clockWorld := core.publicationGameplayClock()
+	if err != nil || worldID == 0 || worldID != clockWorld || !clock.started || clock.stopped || clock.paused {
+		return fmt.Errorf("owned running F15 world clock required: %v", err)
+	}
+	return nil
+}
+
+type environmentWorldClockGuard struct {
+	Trial    *environmentWorldClockTrial
+	Permit   *atomic.Bool
+	Deadline int64
+}
+
+func (guard environmentWorldClockGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	t := guard.Trial
+	if t == nil || guard.Permit == nil || !guard.Permit.Load() || time.Now().UnixMilli() >= guard.Deadline || time.Now().After(t.Bound) ||
+		session != t.Baseline.Session || core != t.Baseline.Core || session.server != t.Server ||
+		core.Join.Identity != t.Identity || core.Join.ServiceToken != t.Token || core.Load.Goal != t.Goal {
+		return errStoryPublicationScope
+	}
+	if err := (visualProbePublicationGuard{Baseline: t.Baseline}).validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	if err := environmentWorldClockScope(session, core); err != nil {
+		return err
+	}
+	board, world, err := environmentWorldClockBoard(core)
+	life, lifeErr := json.Marshal(core.MissionAuthority[core.lifetimeSensorKey()])
+	if err != nil || lifeErr != nil || world != t.WorldID || !bytes.Equal(board, t.Board) || !bytes.Equal(life, t.Life) ||
+		core.World != t.World || !bytes.Equal(session.restorationWire().world, t.World.Marshal()) ||
+		!reflect.DeepEqual(core.MissionAuthority[core.activityTimerSensorKey()], t.Timer) {
+		return fmt.Errorf("held world/F15/F16/F17 source changed at queued writer")
+	}
+	return nil
+}
+
+func (fixture *visualProbeFixture) applyEnvironmentWorldClock(request visualSemanticsProbeRequest, activity *activityInstance, session *Session) (any, error) {
+	now := time.Now()
+	if request.Scope != "activity" || request.Domain != "world_interval" || request.Catalog != "restoration" ||
+		request.BaselineID != environmentWorldClockID || request.CaseID != environmentWorldClockID+"-"+request.Action ||
+		request.ExpectedSessionID == "" || request.ExpectedSessionID != session.id || request.Registry != 0 || request.Family != 0 ||
+		request.SensorName != "" || request.Field != "" || len(request.Value) != 0 || len(request.SetupState) != 0 || len(request.Parameters) != 0 ||
+		request.DeadlineUnixMilli <= now.UnixMilli() || request.DeadlineUnixMilli > now.Add(10*time.Second).UnixMilli() {
+		return nil, fmt.Errorf("exact finite world-clock019 request required")
+	}
+	if activity == nil || activity.retired || activity.kind != "restoration" || activity.sockets[0] != session || len(activity.storyPending) != 0 {
+		return nil, fmt.Errorf("owned idle Restoration publication required")
+	}
+	session.mu.Lock()
+	core, wire := session.selectedCore, session.restorationWire()
+	if err := environmentWorldClockScope(session, core); err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	board, worldID, err := environmentWorldClockBoard(core)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	life, err := json.Marshal(core.MissionAuthority[core.lifetimeSensorKey()])
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	result := map[string]any{"session_id": session.id, "current": *wire.current, "epoch": wire.sensorEpoch,
+		"world_id": fmt.Sprintf("%016x", worldID), "source_world": core.World, "board_non_tick": json.RawMessage(board),
+		"ordinary_ticks":  core.MissionAuthority[core.scoreboardSensorKey()].(ActivityScoreboard).ClockReference.Ticks,
+		"load_goal_phase": core.Load.GoalPhase, "load_goal_reference": core.Load.Goal,
+		"server_clock_changed": false, "source_world_changed": false, "wire_only_conversion_diagnostic": true}
+	if request.Action == "inspect" {
+		session.mu.Unlock()
+		return result, nil
+	}
+	t := fixture.WorldClockTrial
+	if request.Action == "capture" {
+		if t != nil {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("world-clock trial already captured")
+		}
+		fixture.WorldClockTrial = &environmentWorldClockTrial{Baseline: visualProbeBaseline{Session: session, Core: core, Activity: activity,
+			Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence, Epoch: wire.sensorEpoch, Current: *wire.current},
+			Identity: core.Join.Identity, Token: core.Join.ServiceToken, Server: session.server, Goal: core.Load.Goal,
+			World: core.World, WorldID: worldID, Board: board, Life: life, Timer: core.MissionAuthority[core.activityTimerSensorKey()], Bound: now.Add(120 * time.Second), Stage: 1}
+		session.mu.Unlock()
+		return result, nil
+	}
+	if t == nil || t.Stage == 255 || t.Stage == 7 {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("world-clock trial absent, closed or uncertain")
+	}
+	interval, next := float32(100), t.Stage+1
+	switch {
+	case request.Action == "control100" && t.Stage == 1:
+	case request.Action == "b200" && t.Stage == 2:
+		interval = 200
+	case request.Action == "a2100" && t.Stage == 3:
+	case request.Action == "c50" && t.Stage == 4:
+		interval = 50
+	case request.Action == "a3100" && t.Stage == 5:
+	case request.Action == "restore" && t.Stage >= 2 && t.Stage <= 6:
+		next = 7
+	default:
+		session.mu.Unlock()
+		return nil, fmt.Errorf("world-clock action/stage mismatch; no replay")
+	}
+	permit := &atomic.Bool{}
+	permit.Store(true)
+	deadline := min(request.DeadlineUnixMilli, t.Bound.UnixMilli())
+	guard := environmentWorldClockGuard{Trial: t, Permit: permit, Deadline: deadline}
+	if err := guard.validateStoryPublication(session, core); err != nil {
+		permit.Store(false)
+		session.mu.Unlock()
+		return nil, err
+	}
+	desired := t.World
+	desired.TickIntervalMilliseconds = interval
+	body := desired.Marshal()
+	row := wire.generatedResponse(session.serviceToken, 2, body)
+	receipt := &missionPublicationReceipt{core: core, generation: t.Baseline.Generation, guards: []storyPublicationGuard{guard}}
+	row.missionPublication = receipt
+	result["requested_world"], result["requested_body_hex"], result["response_context"] = desired, hex.EncodeToString(body), row.Context
+	session.mu.Unlock()
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "request_sha256": fixture.RequestSHA, "result": result, "planned_unix_milli": time.Now().UnixMilli()})
+	ctx, cancel := context.WithDeadline(context.Background(), time.UnixMilli(deadline))
+	defer cancel()
+	defer permit.Store(false)
+	// The ordinary send wrapper observes S02 before queueing and changes the
+	// cached body. This existing lower boundary preserves the source snapshot.
+	if err := session.enqueueSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{row}, false); err != nil {
+		permit.Store(false)
+		receipt.retired.Store(true)
+		t.Stage = 255
+		return result, err
+	}
+	session.mu.Lock()
+	if !receipt.written.Load() {
+		t.Stage = 255
+		session.mu.Unlock()
+		return result, fmt.Errorf("S02 whole-write receipt missing")
+	}
+	if err := guard.validateStoryPublication(session, core); err != nil {
+		t.Stage = 255
+		session.mu.Unlock()
+		return result, err
+	}
+	t.Stage = next
+	result["actual_whole_write_acknowledged"], result["stage_after"] = true, next
+	session.mu.Unlock()
+	return result, nil
+}

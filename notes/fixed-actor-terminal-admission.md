@@ -8,6 +8,29 @@ Enabled authority, scene/observation epochs and retained native generation suppl
 that admission context. Retirement or zero getter defaults alone cannot prove a
 kill.
 
+A separately observed fixed Shank life confirms that controller retirement is
+not visible corpse removal. Ordinary starter-rifle hits collapse the source-bound
+Shank; an owned-kill-compatible C12 precedes its changed F2 field 10 report. The
+exact controller then reports retirement and an explicitly unbound full actor
+handle while the burning corpse remains visible on the floor. This is a scoped
+lifecycle association, not a death-only interpretation or an exact timing rule.
+Natural corpse disappearance and non-death retirement remain unverified. The
+[scoped result](../progress_logs/2026-10-26-visual-semantics/actors/f2-retirement-result.md)
+and [independent review](../progress_logs/2026-10-26-visual-semantics/actors/f2-retirement-root-review.json)
+retain the original wire, visual and full-allocation limits.
+
+Body field 8 is four-bit feedback associated with remaining body health. A
+source-bound unshielded Shank cohort reported code 7 after disclosed half-Body
+preconditioning. A subsequent genuine starter-rifle hit reduced the selected
+remaining fraction to about 0.317, reported code 5, and visibly shortened a
+Shank's red bar. Exact nameplate-to-owner identity remains unresolved in that
+cohort. This does not establish absolute or maximum health, shield semantics,
+or every quantization code. The [scoped result](../progress_logs/2026-10-26-visual-semantics/actors/f2-body-hit-manifest.json)
+and [original C06 join](../progress_logs/2026-10-26-visual-semantics/actors/f2-body-hit-code-join.json)
+retain those limits. Direct remaining-fraction writes bypass the native dirty
+notification; [current native consumer bytes](../progress_logs/2026-10-26-visual-semantics/actors/body-publication-source-review.json)
+verify that bypass without proving notification-only causality for the bar.
+
 The special unit-kind12/13 Cyclops class has a separately scoped producer proof.
 Ordinary AI reports can also precede the first zero getter, with that getter
 already retired. The independent Darkblade window contains300 decoded actor

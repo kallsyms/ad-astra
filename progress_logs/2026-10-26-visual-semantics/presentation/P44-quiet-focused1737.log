@@ -1,0 +1,44 @@
+PRIVATE-P44 owner=activity startup_ticks=200 script_sha256=39518c96c0a33d7dc2c225aab62a212788bf88688b52bc6b51a068b917c348ba
+=== RUN   TestScopeBoot1630
+    presentation_scope_boot1630_test.go:28: actual boot initializer: owner=activity interval=200 source_bound=true
+--- PASS: TestScopeBoot1630 (0.00s)
+=== RUN   TestScope1623RealHandlerAndWriter
+=== RUN   TestScope1623RealHandlerAndWriter/scene
+    presentation_scope_fixture1623_test.go:119: real handler: source56/epoch1 -> source48/epoch2; retired, zero writes
+=== RUN   TestScope1623RealHandlerAndWriter/activity
+    presentation_scope_fixture1623_test.go:152: real handler + normal writer: one F5:0 Marker0 in compatible Current48
+--- PASS: TestScope1623RealHandlerAndWriter (1.36s)
+    --- PASS: TestScope1623RealHandlerAndWriter/scene (1.33s)
+    --- PASS: TestScope1623RealHandlerAndWriter/activity (0.03s)
+=== RUN   TestScope1623RejectsInvalidSourceAndOwner
+=== RUN   TestScope1623RejectsInvalidSourceAndOwner/invalid-helper-owner
+=== RUN   TestScope1623RejectsInvalidSourceAndOwner/unmapped-source
+=== RUN   TestScope1623RejectsInvalidSourceAndOwner/queued-writer-owner-replaced
+    presentation_scope_fixture1623_test.go:196: real queued writer refused replaced owner: mission service is not available yet: mission publication admission changed
+--- PASS: TestScope1623RejectsInvalidSourceAndOwner (0.13s)
+    --- PASS: TestScope1623RejectsInvalidSourceAndOwner/invalid-helper-owner (0.03s)
+    --- PASS: TestScope1623RejectsInvalidSourceAndOwner/unmapped-source (0.03s)
+    --- PASS: TestScope1623RejectsInvalidSourceAndOwner/queued-writer-owner-replaced (0.06s)
+=== RUN   TestScope1623StartupIntervalAndUnchangedControl
+=== RUN   TestScope1623StartupIntervalAndUnchangedControl/25-ticks-leg0
+    presentation_scope_fixture1623_test.go:231: real startup helper/timer/writer: interval25, unchanged control retained
+=== RUN   TestScope1623StartupIntervalAndUnchangedControl/45-ticks-leg1
+    presentation_scope_fixture1623_test.go:231: real startup helper/timer/writer: interval45, unchanged control retained
+=== RUN   TestScope1623StartupIntervalAndUnchangedControl/25-ticks-leg2
+    presentation_scope_fixture1623_test.go:231: real startup helper/timer/writer: interval25, unchanged control retained
+--- PASS: TestScope1623StartupIntervalAndUnchangedControl (0.28s)
+    --- PASS: TestScope1623StartupIntervalAndUnchangedControl/25-ticks-leg0 (0.14s)
+    --- PASS: TestScope1623StartupIntervalAndUnchangedControl/45-ticks-leg1 (0.07s)
+    --- PASS: TestScope1623StartupIntervalAndUnchangedControl/25-ticks-leg2 (0.07s)
+=== RUN   TestScope1735DelayedPlanningUsesFreshPublication
+=== RUN   TestScope1735DelayedPlanningUsesFreshPublication/scene
+    presentation_scope_quiet1735_test.go:43: 20s identical mapping delay; real scene source mismatch retired with zero transport
+=== RUN   TestScope1735DelayedPlanningUsesFreshPublication/activity
+    presentation_scope_quiet1735_test.go:69: actual later whole S05: publication=701 StartTick=700 age-at-publication=1 native100ms tick, not old500
+--- PASS: TestScope1735DelayedPlanningUsesFreshPublication (0.06s)
+    --- PASS: TestScope1735DelayedPlanningUsesFreshPublication/scene (0.03s)
+    --- PASS: TestScope1735DelayedPlanningUsesFreshPublication/activity (0.03s)
+=== RUN   TestScope1735ExpiredContextCannotArmOrSend
+--- PASS: TestScope1735ExpiredContextCannotArmOrSend (0.03s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	2.310s

@@ -1,0 +1,95 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"flag"
+	"os"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+// This offline disposable-fixture helper equips existing owned starter items.
+// It neither grants items nor modifies their talent values or progression.
+func main() {
+	path := flag.String("db", "", "owned disposable database")
+	journal := flag.String("journal", "", "new exclusive fixture receipt")
+	flag.Parse()
+	if *path == "" || *journal == "" {
+		panic("db and journal are required")
+	}
+	out, err := os.OpenFile(*journal, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	must(err)
+	defer out.Close()
+	encode := json.NewEncoder(out)
+	log := func(value any) { must(encode.Encode(value)); must(out.Sync()) }
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	store, err := db.Open(ctx, *path, "none")
+	must(err)
+	defer store.Close()
+	account, err := store.CurrentAccount(ctx)
+	must(err)
+	scoped, err := store.WithAccount(ctx, account.ID)
+	must(err)
+	character, err := scoped.Character(ctx, "titan-light8")
+	must(err)
+	if character.Level != 40 || character.Light != 335 || character.Power != 335 {
+		panic("expected the preserved disclosed level-40 combat fixture")
+	}
+	keys := []string{"60000019d457a789", "60000019d42416a8", "60000019d42416a5",
+		"60000019d42416ab", "60000019d42416a4", "60000019d42416a7", "60000019d4579372"}
+	items, err := scoped.ListItems(ctx)
+	must(err)
+	talents := make(map[string]string)
+	for _, key := range keys {
+		found := false
+		for _, item := range items {
+			if item.RuntimeKeyHex != key {
+				continue
+			}
+			if item.CharacterID != character.ID || item.Container != "backpack" ||
+				item.PowerLevel < 1 || item.PowerLevel > 3 {
+				panic("retained starter ownership, container or power differs")
+			}
+			var state string
+			must(store.DB().QueryRowContext(ctx, `SELECT state_json FROM item_talent_state WHERE item_id=?`, item.ID).Scan(&state))
+			var native struct {
+				ItemLevel int `json:"itemLevel"`
+			}
+			must(json.Unmarshal([]byte(state), &native))
+			if native.ItemLevel < 1 || native.ItemLevel > 3 {
+				panic("retained starter native item level differs")
+			}
+			talents[item.ID] = state
+			log(map[string]any{"phase": "before_item", "key": key, "name": item.Name,
+				"bucket": item.Bucket, "power": item.PowerLevel, "native_item_level": native.ItemLevel})
+			found = true
+		}
+		if !found {
+			panic("required retained starter is missing")
+		}
+	}
+	log(map[string]any{"phase": "before_character", "level": character.Level,
+		"light": character.Light, "power": character.Power})
+	must(scoped.APIMutate(ctx, db.APIMutation{Action: "EquipItems", CharacterID: character.ID, ItemKeys: keys}))
+	for id, original := range talents {
+		var current string
+		must(store.DB().QueryRowContext(ctx, `SELECT state_json FROM item_talent_state WHERE item_id=?`, id).Scan(&current))
+		if current != original {
+			panic("equipping changed a retained starter talent state")
+		}
+	}
+	after, err := scoped.Character(ctx, character.ID)
+	must(err)
+	log(map[string]any{"phase": "complete", "level": after.Level, "light": after.Light,
+		"power": after.Power, "equipped_keys": keys, "item_talents_unchanged": true,
+		"new_items": 0, "unearned_fixture": true, "method": "account-scoped APIMutate EquipItems"})
+}
+
+func must(err error) {
+	if err != nil {
+		panic(err)
+	}
+}

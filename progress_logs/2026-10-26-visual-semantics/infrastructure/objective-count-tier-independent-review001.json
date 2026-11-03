@@ -1,0 +1,668 @@
+{
+  "id": "objective-count-tier-independent-review001",
+  "created_utc": "2026-10-31T02:48:45.300982+00:00",
+  "ownership": "Read-only offline independent review; infrastructure receipt only. No lane ledger/master changes, serving changes, emulator control, memory reads or GPU probes.",
+  "canonical_field": {
+    "case_id": "presentation::PlayerObjectiveState.ObjectiveCount",
+    "source_id": "sym_087d009e7fe49471c96da1e0",
+    "source": "v2/internal/bap/player_objective_state.go",
+    "json_alias": "Unknown2C4",
+    "wire_schema": "80802a1b",
+    "wire_object_offset": "2c4",
+    "runtime_source": "25211add:32:0",
+    "native_resource_definition": "80d5e2b8",
+    "native_resource_count_offset": "3d4",
+    "widget_source_namespace": "a4f986c0ca06ebb8 / own scope3 property16 / packed0610",
+    "authored_category": 1,
+    "category_limit": "Category1 is the fixed authored context. Count values2/3 mean prospective Silver/Gold table rows; they are not other category numbers."
+  },
+  "source_inputs": {
+    "program_tag": "80aaa3ac",
+    "program_bytes": 80740,
+    "program_sha256": "6b9ad61701f16a29e9c1fc4b584c14b8244b3bca67f9af82abac1f55c7c55f5d",
+    "qualified_program_path": [
+      "80aa2040",
+      "80aa9999",
+      "80aaa3ac"
+    ],
+    "prior_authored_review": "progress_logs/2026-10-26-visual-semantics/presentation/P10-objective-count-authored-review006.json",
+    "schema_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "schema_elf_patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "decoders": [
+      "tools/inspect_cui_program.py::Program.array/inspect",
+      "tools/client_error_catalog.py::decode_bank",
+      "tools/offline_schema_record.py::NativeSchemaReader"
+    ]
+  },
+  "independent_typed_table": {
+    "table_descriptor_offset": 164,
+    "table_schema": "80802be6",
+    "table_data": 73344,
+    "table_count": 2,
+    "unique_target_offset": 73368,
+    "target_uid": "ece61a7ac127e8c0",
+    "target_raw_hex": "ece61a7ac127e8c00000000400000cdc0000000400000d54",
+    "columns": {
+      "schema": "80802aca",
+      "data": 76688,
+      "count": 4,
+      "stride": 24,
+      "text_column_index": 1,
+      "text_column_key": "ca31b259",
+      "text_column_raw_hex": "00000000ca31b2591a3f0ab1000000004182f252a2f8874d",
+      "text_column_value_type_uid": "4182f252a2f8874d"
+    },
+    "rows": {
+      "schema": "80802a3e",
+      "data": 76816,
+      "count": 4,
+      "stride": 56
+    },
+    "method": "Existing strict array reader verified allocation tag80800184, declared count, exact nested schema and bounded extents at each descriptor. Text entries were selected by key+12==ca31b259, not by assuming an entry ordinal. Text key is entry+24.",
+    "values": [
+      {
+        "count_value": 0,
+        "row_offset": 76816,
+        "string_array_schema": "80804dd9",
+        "string_array_data": 77136,
+        "string_array_count": 3,
+        "text_entry_offset": 77168,
+        "text_entry_raw_hex": "000000000000000000000000ca31b259000000000000000098578af000000000",
+        "text_key_hex": "98578af0",
+        "both_bank_text": ""
+      },
+      {
+        "count_value": 1,
+        "row_offset": 76872,
+        "string_array_schema": "80804dd9",
+        "string_array_data": 77328,
+        "string_array_count": 3,
+        "text_entry_offset": 77360,
+        "text_entry_raw_hex": "000000000000000000000000ca31b2590000000000000000fcd7837300000000",
+        "text_key_hex": "fcd78373",
+        "both_bank_text": "Bronze Tier"
+      },
+      {
+        "count_value": 2,
+        "row_offset": 76928,
+        "string_array_schema": "80804dd9",
+        "string_array_data": 77520,
+        "string_array_count": 3,
+        "text_entry_offset": 77552,
+        "text_entry_raw_hex": "000000000000000000000000ca31b25900000000000000006a875ac400000000",
+        "text_key_hex": "6a875ac4",
+        "both_bank_text": "Silver Tier"
+      },
+      {
+        "count_value": 3,
+        "row_offset": 76984,
+        "string_array_schema": "80804dd9",
+        "string_array_data": 77712,
+        "string_array_count": 3,
+        "text_entry_offset": 77744,
+        "text_entry_raw_hex": "000000000000000000000000ca31b2590000000000000000cc0a164900000000",
+        "text_key_hex": "cc0a1649",
+        "both_bank_text": "Gold Tier"
+      }
+    ],
+    "raw_banks": [
+      {
+        "container": "80aa27a1_container.bin",
+        "container_sha256": "3cd9ebd1ade6db0aade42ef678675c0e963fcf3a13cc938896cea66a0d268fd1",
+        "english": "80aaf50d_english.bin",
+        "english_sha256": "dfc69b50b81d31e197cf1a2451fe4a2c447292a30197dfc64715b17149cb75f2"
+      },
+      {
+        "container": "80aad070_container.bin",
+        "container_sha256": "f820c7e3538ec3f092a19b45f394f2b487921481aa4e1d954f36bc431e519605",
+        "english": "80aad8bd_english.bin",
+        "english_sha256": "e64858bb562a623b52367d7c6484e1995f80790fe2708ac1e1b345f4d6f42b07"
+      }
+    ]
+  },
+  "exact_program_binding_records": [
+    {
+      "index": 34,
+      "offset": 68352,
+      "source_component": 93,
+      "destination_component": 110,
+      "source_path": {
+        "offset": 68356,
+        "prefix_offset": 4928,
+        "pairs": [
+          {
+            "offset": 68360,
+            "code": 1552,
+            "argument": 0,
+            "scope_index": 3,
+            "property_index": 16
+          }
+        ]
+      },
+      "destination_path": {
+        "offset": 68368,
+        "prefix_offset": 4928,
+        "pairs": [
+          {
+            "offset": 68372,
+            "code": 512,
+            "argument": 0,
+            "scope_index": 1,
+            "property_index": 0
+          }
+        ]
+      },
+      "raw_source_reserved": "0000",
+      "raw_destination_reserved": "0000",
+      "raw_variant_tail": "0000000000000000"
+    },
+    {
+      "index": 35,
+      "offset": 68384,
+      "source_component": 110,
+      "destination_component": 111,
+      "source_path": {
+        "offset": 68388,
+        "prefix_offset": 4928,
+        "pairs": [
+          {
+            "offset": 68392,
+            "code": 2561,
+            "argument": 0,
+            "scope_index": 5,
+            "property_index": 1
+          }
+        ]
+      },
+      "destination_path": {
+        "offset": 68400,
+        "prefix_offset": 4928,
+        "pairs": [
+          {
+            "offset": 68404,
+            "code": 1029,
+            "argument": 0,
+            "scope_index": 2,
+            "property_index": 5
+          }
+        ]
+      },
+      "raw_source_reserved": "0000",
+      "raw_destination_reserved": "0000",
+      "raw_variant_tail": "0000000000000000"
+    }
+  ],
+  "table_configuration_link": {
+    "status": "source-qualified; finite compiled and native provider bridge checked",
+    "compiled_settings": {
+      "field_offset": 44,
+      "schema": "808023b8",
+      "count": 3,
+      "stride": 48,
+      "used_setting_offset": 5408,
+      "group_schema": "80802294",
+      "group_count": 245,
+      "entries": [
+        {
+          "component": 110,
+          "group_offset": 6304,
+          "entry_schema": "80803111",
+          "entry_offset": 11040,
+          "path_code": "0201",
+          "entry_raw_hex": "ffffe820020100000000da6e",
+          "literal_offset": 66966,
+          "literal_raw_hex": "00d4"
+        },
+        {
+          "component": 212,
+          "group_offset": 7528,
+          "entry_schema": "80803111",
+          "entry_offset": 20784,
+          "path_code": "0400",
+          "entry_raw_hex": "ffffc210040000000000afd0",
+          "literal_offset": 65800,
+          "literal_raw_hex": "ece61a7ac127e8c0"
+        }
+      ]
+    },
+    "component212_widget": {
+      "local_index": 123,
+      "offset": 2256,
+      "class_uid": "00000000f6215a33",
+      "instance_name_hash": "dd660a49",
+      "raw_tail": "00000000"
+    },
+    "native_provider": {
+      "class_descriptor": "018e8310",
+      "class_uid": "00000000f6215a33",
+      "class_name": "c_static_data_local_component",
+      "factory_opd": "018781b0",
+      "factory_code": "010372e0",
+      "scope": "01c6a078",
+      "parent_scope": "01c6a068",
+      "property_list": "018bd288",
+      "getter": "01037358: ld r3,0x60(r3); blr",
+      "setter": "01037360: std r4,0x60(r3); blr"
+    },
+    "typed_reference_interpretation": "Program property-value pool materializer0082c5f8 and discriminator0082c850 route the final u16 pool to case9;0082ac70 calls0082a5d8. That bounded materializer resolves the component index in the supplied program namespace and guards bounds/context. Thus110:0201 literal212 is a typed same-program component reference, not a content ID or the selected integer row.",
+    "bridge": "110:0201\u2192component212 (class f6215a33 c_static_data_local_component);212:0400\u2192u64 ece61a7ac127e8c0; native provider stores/loads u64+60; retained00829f34..a410 loader matches that u64 against program table UIDs. Exactly one80802be6 table UID matches.",
+    "final_output_type": "Count0610 binds110:0200 selected-row index. Row-selector110:0a01 (row scope5/property1) forwards column1 keyca31b259, value-type UID4182f252a2f8874d, to text component111:0405. The retained typed string cells and independently decoded banks establish tier text values rather than numeric glyph quantity.",
+    "retained_prior_native_windows": [
+      "count-source006/P10-objective-count005/property-value-pool-views009.json",
+      "count-source006/P10-objective-count005/property-value-discriminator008.json",
+      "count-source006/P10-objective-count005/property-entry-value008.json",
+      "count-source006/P10-objective-count005/program-widget-config-loader008.json"
+    ],
+    "new_bounded_native_raw": [
+      {
+        "label": "component-reference-materializer",
+        "address": "0082a5d8",
+        "bytes": 240,
+        "sha256": "284d4de9150e8155581264bd0b622f47609b52e639dd65597fc3ee146ad8dac2",
+        "raw_hex": "7c0802a64856e449f821ff71f80100a060ff0000a0e4000054a8043e2c07000040820020606500003081007063e3000080a5001890a1007048669bbd480000b03c8000006084ffff7c0720004082001c38a000003081007463e3000090a1007448669b95480000887ce7401438a0000054e4043e2c8400004184006454c6043e7cc830147c043000418100544184005080c3242054c6043e7c0430004080004030c3002354e713ba54c6003a7cc6381478c6002080c600002c0600004182000c60c50000480000188063001c2c0300004182000c487b87f1606500003081007890a1007863e3000048669b0d38210090"
+      },
+      {
+        "label": "data-local-class-descriptor",
+        "address": "018e8310",
+        "bytes": 32,
+        "sha256": "f1460b886dca118d0b1a8fdda263834ef3a8b8c2d7d65caf02ce0e620f5c4521",
+        "raw_hex": "000000000000000000000000f6215a3300000041018781b00186372000000000"
+      },
+      {
+        "label": "data-local-factory",
+        "address": "010372e0",
+        "bytes": 120,
+        "sha256": "15e284f575c5151aeec60040da3c93b93135bc46e7348ad85ae095672255c1bf",
+        "raw_hex": "7c0802a64806aeb9f821ff81f8010090386000684bce35ed3be000002c0300004182004c33e3000757ff00382c1f00004182003c3c80018f3ca001c763e300003084831030a5a0784b83fb593c600140388000003ca001403063ab5030a5abacf89f0060907f000090bf004c63e30000382100804806aeac"
+      },
+      {
+        "label": "data-local-u64-getter",
+        "address": "01037358",
+        "bytes": 8,
+        "sha256": "1c3beaa3dcbcbb03a4f96bf5b6dedcfdfb42172a1d228fae9f779064a967eef2",
+        "raw_hex": "e86300604e800020"
+      },
+      {
+        "label": "data-local-u64-setter",
+        "address": "01037360",
+        "bytes": 8,
+        "sha256": "4e33d45bf0d8a7c9cb7b7da4e33e7cfb84b4f14f464781243afc63733ea2193f",
+        "raw_hex": "f88300604e800020"
+      },
+      {
+        "label": "data-local-property-accessors",
+        "address": "01037368",
+        "bytes": 208,
+        "sha256": "9d096324d2664767a80b93228b6b80a1253b529a485441fe638325e8126fe7f0",
+        "raw_hex": "7c0802a64806ae31f821ff81f80100903c80018c60bf000030c4d2488084d24880a60004548607fe7c6328142c060000786300204182001880a300007c852014788400203084ffff80840000808400007c8903a64e9e0421f861007063e30000308100704be7341938600001382100804806ae287c0802a64806adb9f821ff71f80100a0607f000060a30000308100703bc000004be73499e88100702c030000418200503c60018c30a3d2508063d25080a50004546607fe7cbf2814607f000078a300202c0600004182001880a30000"
+      },
+      {
+        "label": "data-local-scope-initializer",
+        "address": "00878450",
+        "bytes": 44,
+        "sha256": "112c9edc62fffabd24968c1541541f3646ae82b616e6dc01b4819c4657532aa3",
+        "raw_hex": "3068a07890e500103cc0018c3d0001349085001430c6d288308aa068912500183108728c38e000014bedcb0d"
+      },
+      {
+        "label": "data-local-member-getter",
+        "address": "018bd248",
+        "bytes": 8,
+        "sha256": "c9e47f195421b0161b968008383baead9007872460a12cb913f26bd9ff136221",
+        "raw_hex": "018781c000000000"
+      },
+      {
+        "label": "data-local-member-setter",
+        "address": "018bd250",
+        "bytes": 8,
+        "sha256": "61ec4ff8f4ee1ad5c824b8567265fdb79a0c0634598acf3a1793bdc567f6bc3c",
+        "raw_hex": "018781c800000000"
+      },
+      {
+        "label": "data-local-property-list",
+        "address": "018bd288",
+        "bytes": 32,
+        "sha256": "ee41093fa394184d1d6d367869393861161429b815576bbe143045ce390ea91a",
+        "raw_hex": "00000000000000000187820800000000018781f8000000000000000000000000"
+      }
+    ],
+    "review_limit": "Compiled array headers, record pointers, exact values, class descriptor, factory OPD, u64 getter/setter instructions and class string were independently checked from pinned retained bytes. Native component-reference/scope interpretation reuses the presentation owner\u2019s finite edge review, with raw source retained here; no new live discovery occurred."
+  },
+  "whole_wire_native_reproduction": {
+    "status": "PASS",
+    "method": "Existing P09-count-review-wire007.py rerun locally with only tools path, pinned ELF path and output path adapted; no semantic or guard changes. Parsed JSON output exactly equals the retained original proof.",
+    "source_verifier": "progress_logs/2026-10-26-visual-semantics/presentation/P09-count-review-wire007.py",
+    "original_proof_sha256": "a21c3967bee48654f85d2dd465c7f26ee0949e553586aebb8886245d0bc9a35c",
+    "trace_sha256": "6fe02af6ae40138867b6824e5b73bfb0d080462f993ba72286735739575f85fc",
+    "receipt_sha256": "b817ff3eaa2e7b3c98ae02a455e00bc440cd5b1362f00d308b68e7cbd564530d",
+    "connection": 14,
+    "session_id": "activity-24fbb227-81e6-4697-ba4d-dff9c2030800",
+    "write_count": 8,
+    "native_sample_count": 17,
+    "writes": [
+      {
+        "case_id": "fresh6-A-arm",
+        "phase": 1,
+        "count": 1,
+        "body_sha256": "ec348d7592880f10168b2d81498ef5301b26a177212e42db9d8a8270663f8209",
+        "joined_packet": {
+          "connection": 14,
+          "frame": 8767,
+          "time": 1793413250.9604099,
+          "packet_sha256": "1f7aaecb73c91a6b3329a851be3d92db0bda285bc039d3b645440eb09448d856"
+        }
+      },
+      {
+        "case_id": "fresh6-A-settle",
+        "phase": 3,
+        "count": 1,
+        "body_sha256": "4226fc0c178c6906e381d6b34a5de32daefe6c754eeba80d52b6140f28977a7d",
+        "joined_packet": {
+          "connection": 14,
+          "frame": 8775,
+          "time": 1793413252.2102427,
+          "packet_sha256": "3903235c8089886c7ae2364047ac1961cbf8458e20d5e065153636d52aec909e"
+        }
+      },
+      {
+        "case_id": "fresh6-B-arm",
+        "phase": 1,
+        "count": 3,
+        "body_sha256": "e10984d983af8692c1b4a46c18244d41e78605c51e7507297da54966153a4ff4",
+        "joined_packet": {
+          "connection": 14,
+          "frame": 8781,
+          "time": 1793413255.4604056,
+          "packet_sha256": "95b1d98004a9342069df09851579847a4bb8ead4be812ebb9c1ec198113a1d96"
+        }
+      },
+      {
+        "case_id": "fresh6-B-settle",
+        "phase": 3,
+        "count": 3,
+        "body_sha256": "3f82e0a929308cf391099bc4d262ebf99f7bfc0cf38a1d51637b92d3096bd2d5",
+        "joined_packet": {
+          "connection": 14,
+          "frame": 8785,
+          "time": 1793413256.7102518,
+          "packet_sha256": "93e50d5b99937b03246bdcdb2795180b059496fa74b7e01eae268867b6179101"
+        }
+      },
+      {
+        "case_id": "fresh6-A2-arm",
+        "phase": 1,
+        "count": 1,
+        "body_sha256": "9ceeb840c4ad2f4dc8ea03624122eea5a83d28282f63c449a23dc6696276bd1b",
+        "joined_packet": {
+          "connection": 14,
+          "frame": 8793,
+          "time": 1793413259.710404,
+          "packet_sha256": "94d89263425d4bc07cfca0b2d0cec965ccb1007ffec62b129129ea3eb33c800f"
+        }
+      },
+      {
+        "case_id": "fresh6-A2-settle",
+        "phase": 3,
+        "count": 1,
+        "body_sha256": "93ec21c8f6f77286e0bf6cdd041d12251a0c153f1be132e5df3022157d138f6f",
+        "joined_packet": {
+          "connection": 14,
+          "frame": 8797,
+          "time": 1793413260.9599202,
+          "packet_sha256": "0edca706fe3012faca540883b951d3cd46cfedf06dec7237864da93a29ae1ba0"
+        }
+      },
+      {
+        "case_id": "fresh6-cleanup-arm",
+        "phase": 1,
+        "count": 0,
+        "body_sha256": "9706ec6de9096d9e6a3feedf1f650ab4ff58a2da8ca97aae0330d287d65a8fa5",
+        "joined_packet": {
+          "connection": 14,
+          "frame": 8802,
+          "time": 1793413263.7101808,
+          "packet_sha256": "5cfbcb2e296e9a200548e0fd900e2b96874a42cccb75eda92c28a401a6e747d6"
+        }
+      },
+      {
+        "case_id": "fresh6-cleanup-settle",
+        "phase": 3,
+        "count": 0,
+        "body_sha256": "73a8346bd2618dfaadea18b881d18924dbf2309009418f69a0abb7fc8c08cdde",
+        "joined_packet": {
+          "connection": 14,
+          "frame": 8806,
+          "time": 1793413264.9603338,
+          "packet_sha256": "bf0907a872b8472839a173e6e23fca5aec3a1065d13535bd0c9eae6fa4935b38"
+        }
+      }
+    ],
+    "same_native_lifetime": {
+      "process": [
+        63,
+        158784933
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+      "owner": 1543209951
+    },
+    "same_native_entry": {
+      "key": "25211add",
+      "variant": 32,
+      "index": 0,
+      "sensor_address": 1621815328,
+      "resource_address": 1618922336,
+      "resource_handle": 268050725,
+      "sense_schema": null,
+      "auth_schema": "80802a1b",
+      "activity": 4294967295,
+      "initial_pending": false,
+      "update_pending": false
+    },
+    "native_files": [
+      {
+        "name": "native-001-original.json",
+        "sha256": "b0b2b7dd1d31abd6490eef4848a4ff9d6ffc6743fc437ef7f037b659667194f0",
+        "phase": 3,
+        "count": 0
+      },
+      {
+        "name": "native-002-A-phase1.json",
+        "sha256": "47ec32c8d07125544ada523fbac7ba4414026b76d557526ee407cbe544cf0bf5",
+        "phase": 1,
+        "count": 1
+      },
+      {
+        "name": "native-003-A-phase1-held.json",
+        "sha256": "073df0857f97632233a458289a7f493baba042ffa5d4a3e163c1f10250566a5a",
+        "phase": 1,
+        "count": 1
+      },
+      {
+        "name": "native-004-A-phase3.json",
+        "sha256": "a490d41e83c32f249e2073738405bec416d31a319e4a01807e86867a64b3f53a",
+        "phase": 3,
+        "count": 1
+      },
+      {
+        "name": "native-005-A-settled.json",
+        "sha256": "18e5da781a7162b162d0fcc2388e250056170467674027d5d168f1b570c2c587",
+        "phase": 3,
+        "count": 1
+      },
+      {
+        "name": "native-006-B-phase1.json",
+        "sha256": "49c46e0b422e3dd5b2305687ed92be9ebcbc54bf7119fe2c004a5fee4f77e451",
+        "phase": 1,
+        "count": 3
+      },
+      {
+        "name": "native-007-B-phase1-held.json",
+        "sha256": "0d33ea7417d4a059093685a8bcd0dd074ebbf3b11489baa17c63845096546e83",
+        "phase": 1,
+        "count": 3
+      },
+      {
+        "name": "native-008-B-phase3.json",
+        "sha256": "53af91d0246b0d2a8f3e355f04babf8b810b94821e07d2fb3a2bcef1c976091b",
+        "phase": 3,
+        "count": 3
+      },
+      {
+        "name": "native-009-B-settled.json",
+        "sha256": "22f0554acb207cd582c6aa1acaaedd398a251969ad60a3808eb54a69ace15fb7",
+        "phase": 3,
+        "count": 3
+      },
+      {
+        "name": "native-010-A2-phase1.json",
+        "sha256": "85a065af08f13ea78490464fc71a794a6c737433953218ed1a060b2f79362585",
+        "phase": 1,
+        "count": 1
+      },
+      {
+        "name": "native-011-A2-phase1-held.json",
+        "sha256": "b082648cf8e38f4ccc09d1b20550054086583ff414865a11f2a4d97aa8155f44",
+        "phase": 1,
+        "count": 1
+      },
+      {
+        "name": "native-012-A2-phase3.json",
+        "sha256": "49ff3c1043ec245851e7dcd4532d2224e3e42bdb27c8c9b1241863057a04a3e0",
+        "phase": 3,
+        "count": 1
+      },
+      {
+        "name": "native-013-A2-settled.json",
+        "sha256": "94b97e604eebd0a42af683e4475d8fb95846a4a0c3adc71346c5468f68216dc9",
+        "phase": 3,
+        "count": 1
+      },
+      {
+        "name": "native-014-cleanup-phase1.json",
+        "sha256": "07255c7f16cf913a2e2b520111b2bec07a6ed02be7d2ec3be0c1cad094b3a6ee",
+        "phase": 1,
+        "count": 0
+      },
+      {
+        "name": "native-015-cleanup-phase1-held.json",
+        "sha256": "defe5936e9dd8a96c5427c864364b381d9e8d273f73d98f2f5e6c734168ec354",
+        "phase": 1,
+        "count": 0
+      },
+      {
+        "name": "native-016-cleanup-phase3.json",
+        "sha256": "7cba00bd089daa6d17babb70c37c7850fcffe1cc91b0c92770d1a3a488d7945e",
+        "phase": 3,
+        "count": 0
+      },
+      {
+        "name": "native-017-cleanup-settled.json",
+        "sha256": "1bcc15117638839972260ffc2ceac94075c348db835e3bb7a19e0b602ef4cdff",
+        "phase": 3,
+        "count": 0
+      }
+    ],
+    "authority_siblings_held": true,
+    "exact_original_cleanup": true,
+    "limits": [
+      "Native resource reads are explicitly non-atomic.",
+      "All17 complete1124-byte native resources before/after independently match definition header, Phase, ShowTimer, mask and Count words; normal runtime words are not asserted static.",
+      "Actual widget+184 was not read. Its source path is retained separately.",
+      "Technical application and packet joins do not establish a visible A/B/A reversal."
+    ]
+  },
+  "selected_original_images_independently_viewed": [
+    {
+      "name": "A-phase3-first.png",
+      "sha256": "87d07e86b27b4826a0fc6d13fc1a91ef71940921d01aba7687072debced8e826",
+      "capture_start_unix": 1793413252.345292,
+      "capture_end_unix": 1793413253.1918743,
+      "independent_visual_read": "Bronze Tier is clearly readable at center; scene shows optional Defend the Warsat."
+    },
+    {
+      "name": "B-phase3-first.png",
+      "sha256": "96c8643ae23c595ab258891b6b44274e86cbc5893cfcef329caa84c7a43b51a0",
+      "capture_start_unix": 1793413256.8662736,
+      "capture_end_unix": 1793413257.7227294,
+      "independent_visual_read": "No tier text visible in this selected original screenshot."
+    },
+    {
+      "name": "A2-phase3-first.png",
+      "sha256": "1c7c98c8b197ef0ba5d91d83e24ad0b1c9f1b848aaeaf1a637c8ad44de98d003",
+      "capture_start_unix": 1793413261.0910344,
+      "capture_end_unix": 1793413261.8645487,
+      "independent_visual_read": "No tier text visible in this selected original screenshot."
+    }
+  ],
+  "scope_assessment": {
+    "candidate": "Observational exact-field association in the fixed Category1 Moon Warsat consumer: delivered/native Count1 with Phase1\u21923 is associated with actual Bronze Tier text, consistent with the fully joined typed row1 text path.",
+    "causal_aba": "Not established: selected B Count3 and A2 Count1 images have no tier text, and Phase1\u21923 is jointly changed with each Count leg.",
+    "count_values": {
+      "0": "Typed table row is empty; no causal visible-clear claim.",
+      "1": "Actual Bronze Tier visible witness; observational scope in this Category1 consumer.",
+      "2": "Silver Tier source-only; not delivered in this1/3/1 block.",
+      "3": "Gold Tier source-only; wire/native Count3 delivered but no positive selected visible Gold witness."
+    },
+    "limits": [
+      "No global rename or all-consumer/all-category meaning is established.",
+      "Count does not thereby mean arbitrary numeric element quantity.",
+      "Selected A/B/A2 original screenshots were inspected; no second whole-video/media pass was performed. Root/owner video review remains separately attributed.",
+      "Absence of tier text in B/A2 does not prove that Count is unused, misnamed or that the source mapping is wrong."
+    ]
+  },
+  "durability": "Relevant typed-table raw spans, string results, complete joins and original hashes are embedded here. Full source/program/bank payloads remain ignored local state; the presentation owner is sealing the runtime proof/native originals separately.",
+  "selected_image_native_brackets": [
+    {
+      "label": "A",
+      "native_before": "native-004-A-phase3.json",
+      "native_before_end_unix": 1793413252.3354676,
+      "capture_start_unix": 1793413252.345292,
+      "capture_end_unix": 1793413253.1918743,
+      "native_after": "native-005-A-settled.json",
+      "native_after_start_unix": 1793413253.8918774,
+      "same_native_identity_and_fields": true,
+      "phase": 3,
+      "count": 1
+    },
+    {
+      "label": "B",
+      "native_before": "native-008-B-phase3.json",
+      "native_before_end_unix": 1793413256.854473,
+      "capture_start_unix": 1793413256.8662736,
+      "capture_end_unix": 1793413257.7227294,
+      "native_after": "native-009-B-settled.json",
+      "native_after_start_unix": 1793413258.429594,
+      "same_native_identity_and_fields": true,
+      "phase": 3,
+      "count": 3
+    },
+    {
+      "label": "A2",
+      "native_before": "native-012-A2-phase3.json",
+      "native_before_end_unix": 1793413261.082833,
+      "capture_start_unix": 1793413261.0910344,
+      "capture_end_unix": 1793413261.8645487,
+      "native_after": "native-013-A2-settled.json",
+      "native_after_start_unix": 1793413262.5808666,
+      "same_native_identity_and_fields": true,
+      "phase": 3,
+      "count": 1
+    }
+  ],
+  "validation": {
+    "checks": [
+      "Pinned program SHA and strict nested typed allocation headers/extents/unique target UID",
+      "Both original raw English banks decoded with repository decoder",
+      "Compiled110\u2192212\u2192exact table UID entries and finite pinned native data-provider bytes",
+      "Existing authority ELF decoder rerun on original trace/receipts and complete17 native files; parsed proof identical",
+      "Original selected A/B/A2 image SHA matched recorded event manifest; each image capture interval bracketed by same-owner same-entry native Phase/Count samples",
+      "JSON parse and whitespace check"
+    ],
+    "excluded": [
+      "No new RE framework or live/source broad scan",
+      "No serving code, ledger or master mutation",
+      "No GPU/container/emulator action",
+      "No second whole-video pass",
+      "No claim that unsampled widget+184 was dynamically read"
+    ]
+  }
+}

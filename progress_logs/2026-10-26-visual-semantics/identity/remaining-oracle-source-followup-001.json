@@ -1,0 +1,179 @@
+{
+  "date": "2026-10-28",
+  "owner": "identity",
+  "kind": "bounded source-only remaining-oracle qualification",
+  "status": "upstream effective-rank materialization and F12 state getter qualified; no new visible oracle",
+  "cases": [
+    {
+      "case_id": "identity.display.fractional_level",
+      "source_ids": [],
+      "native_leaf": "80801855.field1/native+4"
+    },
+    {
+      "case_id": "identity.sensor.level",
+      "source_ids": [
+        "sym_42106f13fb8a958a6c0fedf0"
+      ],
+      "native_leaf": "808022a5 or80802c30 child1/80802619.field1, full state+34"
+    },
+    {
+      "case_id": "identity.appearance.Personality",
+      "source_ids": [
+        "sym_a9e562c7e172ba818fa4bb38"
+      ],
+      "native_leaf": "8080181a/native+1c"
+    }
+  ],
+  "prior_evidence": [
+    {
+      "path": "identity/player-sensor-level-native-source.json",
+      "sha256": "db6eb8033dedcfcbb37442d211ff01f25462cd147c1ff8708423c915e13edbc5"
+    },
+    {
+      "path": "identity/player-tier-cache-base-source-join.json",
+      "sha256": "3b4baa002edd4e92e8f9c03870cd5c245cff9e5d2f9831b9abe0e9533200cd80"
+    },
+    {
+      "path": "identity/personality-native-reader-followup-001.json",
+      "sha256": "8069a7ebb0d204c7b8a1670676b6812eb2cb1072f57da5fc0172a4ab81c5ce73"
+    },
+    {
+      "path": "identity/fraction-world/receipt.json",
+      "sha256": "0c9fc7d670a7bc7f04191cb3f045bd716716d480e8ca8baf54acdd41f55942fb"
+    },
+    {
+      "path": "identity/fraction-selected/receipt.json",
+      "sha256": "40ecb2f5ed47a184e8699886639fa7f6c27ef4fd82becdcbd8d8b46cc404ad1e"
+    },
+    {
+      "path": "equipment/re-world-stats-002/copy-chain-source-review.json",
+      "sha256": "6576a241da0897b253b9b1a79220327679b783047142dbac60b23e3172359026"
+    },
+    {
+      "path": "equipment/re-world-stats-001/71ff2c-nested-loadout-reader.txt",
+      "sha256": "0c29dc18e42725422ab356269ce922ea36b3ffb2baad604ee354e1dd997a3d1a"
+    },
+    {
+      "path": "equipment/re-world-stats-001/c389e8-effective-field-reader.txt",
+      "sha256": "92888f9a355f7ac6c2ca7110753d9461e9ccc35fb0da3382597ae6aea0e0c854"
+    }
+  ],
+  "source_context": [
+    {
+      "path": "v2/internal/bap/stored_metadata.go",
+      "sha256": "4c8e6a4cc78f82ef0452ede52db6384d174d7264ba465fb3d8ed89068a0c0dd1"
+    },
+    {
+      "path": "v2/internal/bap/roster.go",
+      "sha256": "9a92416b983fb2a8b60cfae77a29edbb44f29d6cc9a239d29ec3f2e9e98d8c22"
+    },
+    {
+      "path": "v2/internal/bap/player_sensor_state.go",
+      "sha256": "f90442a238c8a7d088474008fd6d05b09cc4ac34f1174726cce53591832b5045"
+    },
+    {
+      "path": "internal/bapwire/appearance.go",
+      "sha256": "633ccf376ddb2b2221f54fea0aec66ccaa470fe922fe6a6dade14314beceeca8"
+    }
+  ],
+  "f12_upstream_refinement": {
+    "prior_boundary": "player-sensor-level-native-source.json retained numerical world/sensed correspondence and loaded-player+151c builder, with upstream transform unresolved. This follow-up closes one concrete materialization route only.",
+    "copy_chain": "Equipment copy-chain-source-review pins World80801855 source through0046f0dc/0046ed4c to assembled+408, then002b7084/007227dc copies the assembled state to the same01b29450 player record+840;00720198 supplies that assembled context to0071f86c.",
+    "input_output": "0071f86c retains input r26 and output r24. At0071ff2c/30/34 it passes input+408 and output+c into0046cb74.",
+    "scalar_reader": "0046cb74 retains loadout r31/output r30;0046cbb0 and0046cbc4 call00c389e8, which loads float loadout+8.0046cbbc,0046cbd0 and0046cbd4 write that same value to output+0,+8,+4.",
+    "commit": "002e284c/54 copies materialized+c to player+151c;002e2858/5c copies+10 to+1520;002e2860/64 copies+14 to+1524. The first three cached floats therefore originate from80801855.field2 on this route.",
+    "sensed_builder": "Existing0058203c/40 reads player+151c and writes F12 sensing buffer self+1ec, equal to state base1b8+34.",
+    "limits": [
+      "This is an exact source transform, not a new visual or live cache observation.",
+      "It does not prove which builder/route wins for every local or remote player.",
+      "The same-pool Tier readers remain separate downstream cache consumers; no damage/difficulty formula is assigned.",
+      "Received authority Level is not proved to feed this cached151c field. The source chain is World\u2192materialized cache\u2192sensed F12."
+    ]
+  },
+  "f12_receiver_and_getter": {
+    "authority_copy": "00581d64 copies0x74bytes to self+144; the Level float lands atself+178.",
+    "state_pointer_selection": "005819e0 records the current asset handle with a relative target offset. If00158d24(self)!=0 and0020fac0(self)==0, pairself134/138 targets self1b8 and pair22c/230 targets self1c8. Otherwise those pairs target received self144/self154. Stored offsets are target minus resolved asset base; the signed01896d50 asset-bank resolver reconstructs the target. No positive-component mask substitution.",
+    "getter": "00158234 accepts an entity row, resolves row+50, then its134/138 relative pair and returns the full selected state.00158304 wraps the same getter from an entity datum through01a1d720.",
+    "direct_readers": [
+      {
+        "call": "003917b4",
+        "read": "full state+0 word"
+      },
+      {
+        "call": "003a3a38",
+        "read": "full state+a byte"
+      },
+      {
+        "call": "00e5b34c",
+        "read": "full state+b/+c bytes"
+      },
+      {
+        "call": "0036046c",
+        "read": "full state+8 byte"
+      },
+      {
+        "call": "003a4270/003a428c",
+        "read": "full state+9/+a bytes"
+      },
+      {
+        "call": "003a897c",
+        "read": "full state+9 byte"
+      }
+    ],
+    "context_reader": "00270cd0 retains the state pointer at context+8 and token-provider pointer at+c.00270c28 and005ae46c expose the state through concrete vtables.005ae294/39c feed the context to0026a544\u21920026a00c; the exact reviewed branches consume keys/token and other byte/word companion data, not state+34. No float final reader is established by these bounded paths.",
+    "boundary": "The selected state/getter is legitimate, but a read of full state+34 or child+24 with a direct visible effect remains unqualified. No solo or peer HUD label is inferred from this getter."
+  },
+  "fractional_level_review": {
+    "accepted_distinct_case": "identity.display.fraction uses80801923.field0. Root96 accepted world-cache progress-bar causality plus selected-cache scoped negative. Those trials held Worldbuild80801855 fields1/2 fixed at2.563414574.",
+    "new_path_boundary": "The above scalar materializer calls the loadout+8 getter twice and does not consume loadout+4. This rules out borrowing its effective-rank/sensed cache chain as a fractional-field reader; it is not proof that+4 is globally unused.",
+    "descriptor": "Pristine inline schema80801855 at01208694 independently gives field1 float/native+4, field2 float/native+8. Distinct cache schema80801923 at0116d4cc has field0 float/native+0.",
+    "remaining": "No exact final reader of80801855.field1 was recovered. Retain positional source writers without inventing a named Go float AST field. No arbitrary fraction treatment or repeated cache-bar trial."
+  },
+  "personality_review": {
+    "existing_source": "Appearance+1c copies unchanged to materialized+4. Creator preview caller00794b88 uses stack+78 configuration; other preview callers008363e4/00837718 retain row+c8, so Personality isrow+cc.",
+    "consumer_boundary": "The previously qualified0071f46c palette-cache path neither loads configuration+4 nor passes that word to its part/palette helper. Previously bounded row continuations do not qualify a downstream row+cc word reader; later delegated preview update/render remains the exact open branch.",
+    "legal_domain": "Retained native creator endpoint requests use0. No legitimate alternate native selector, catalog domain or named UI control is bound. Public uint32 spelling and whole-record copies do not establish pose/animation semantics.",
+    "no_new_trial": "No grounded nonzero Personality treatment or sensitive view follows from the retained source. No re-run or blind value sweep."
+  },
+  "evidence": {
+    "remote_snapshot": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-remaining-level001/sealed001",
+    "a3950x_alias": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/re-remaining-level001/sealed001",
+    "manifest": "manifest.json",
+    "manifest_sha256": "54b199c701c25fc922c88a71bae7667a9cca485b86bbb54704ed9d138fabbb02",
+    "artifact_count": 25,
+    "artifact_bytes": 165612,
+    "code_windows": 22,
+    "all22_pristine_boot_windows_equal": true,
+    "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "important_files": [
+      "sensor-methods-prefix002.txt",
+      "state-accessors006.txt",
+      "state-context-reader015.txt",
+      "context-predicates019.txt",
+      "loadout-scalar-materializer022.txt",
+      "loadout-field-accessors023.txt",
+      "materialized-scalar-commit024.txt",
+      "loadout-scalar-call025.txt"
+    ],
+    "query_history": "One readOnly/noanalysis/max2CPU schema-root refs query completed, returning empty indexed refs. The next nonblocking query command exited1 with empty output; no query was retried. Raw bounded context paths018/019 supplied the actual reviewed code instead. Empty refs/refusal are not absence proofs. No shared RE lease remains held."
+  },
+  "next_action": {
+    "ready_experiment": false,
+    "runtime_or_build_requested": false,
+    "reason": "None of these three remaining fields has both an exact final visible reader and a supported sensitive alternate. Reuse existing fixtures only after that missing consumer/domain join; do not substitute cache/fraction/pose names.",
+    "bounded_next_source_questions": [
+      "F12: true full-state+34/child+24 downstream reader after the now-qualified getter, distinct from token/team companions.",
+      "World fractional: actual native reader of80801855+4, distinct from cache80801923+0 and effective+8.",
+      "Personality: actual retained row+cc/materialized+4 reader or a legitimate alternate native setter/domain."
+    ]
+  },
+  "closure": {
+    "own_runtime": "stopped; no control/status/memory actions in this source task",
+    "build": "none",
+    "production_source_edits": "none",
+    "owner_or_root_ledger_edits": "none",
+    "visual_status_changes": "none"
+  }
+}

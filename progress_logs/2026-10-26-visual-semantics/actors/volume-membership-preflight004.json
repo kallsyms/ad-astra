@@ -1,0 +1,92 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "case": "big-endian-middle-type-byte-and-upper16-index",
+      "outcome": "member true"
+    },
+    {
+      "case": "unrelated-before",
+      "outcome": "same owned membership/key/path"
+    },
+    {
+      "case": "unrelated-after",
+      "outcome": "same owned membership/key/path"
+    },
+    {
+      "case": "duplicates",
+      "outcome": "same owned membership/key/path"
+    },
+    {
+      "case": "reordered",
+      "outcome": "same owned membership/key/path"
+    },
+    {
+      "case": "owned-first-later-unsupported",
+      "outcome": "same owned membership/key/path"
+    },
+    {
+      "case": "owned-match-removed",
+      "outcome": "valid false; held-positive guard rejects"
+    },
+    {
+      "case": "candidate-key-change-even-if-member-true",
+      "outcome": "held candidate guard rejects"
+    },
+    {
+      "case": "parent-fallback-mapffff",
+      "outcome": "correct full parent key; parent is not relabeled owned"
+    },
+    {
+      "case": "parent-fallback-gateffff",
+      "outcome": "correct full parent key; parent is not relabeled owned"
+    },
+    {
+      "case": "unrelated-addition-and-storage-between-coherent-lists",
+      "outcome": "same membership"
+    },
+    {
+      "case": "actual-inner-observe-integration",
+      "outcome": "unrelated list accepted; owned removal changes held state"
+    },
+    {
+      "case": "unsupported-before-match",
+      "refusal": "type0/indexffff reserved-row behavior is outside this positive guard domain",
+      "final_rechecks_retained": true
+    },
+    {
+      "case": "high-full16-index",
+      "refusal": "contact index exceeds narrow guard domain; native full16 metadata bounds are unqualified",
+      "final_rechecks_retained": true
+    },
+    {
+      "case": "invalid-candidate-never-matches-invalid",
+      "refusal": "missing or cyclic candidate parent chain",
+      "final_rechecks_retained": true
+    },
+    {
+      "case": "parent-cycle",
+      "refusal": "missing or cyclic candidate parent chain",
+      "final_rechecks_retained": true
+    },
+    {
+      "case": "parent-generation-mismatch",
+      "refusal": "full candidate/parent entity generation changed",
+      "final_rechecks_retained": true
+    },
+    {
+      "case": "bounded-parent-depth",
+      "outcome": "refused"
+    },
+    {
+      "case": "guardian-drift",
+      "outcome": "final context refuses"
+    },
+    {
+      "case": "current-drift",
+      "outcome": "final context refuses"
+    }
+  ],
+  "reader_sha256": "4450fc985f29fe4fe63b0c55aef4f58133107f14b306ed21197c886834f9ba27",
+  "limit": "Independent synthetic native-memory/source fixtures only; no retrospective003 membership proof or runtime/visual acceptance."
+}

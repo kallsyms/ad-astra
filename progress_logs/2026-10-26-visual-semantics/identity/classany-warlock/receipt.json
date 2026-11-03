@@ -1,0 +1,178 @@
+{
+  "case_id": "equipment.class_any.warlock.native_equip",
+  "status": "observational_native_equip_pending_coordinator_review",
+  "character": {
+    "id": "character-200000000ef38748",
+    "class": "warlock",
+    "level": 1,
+    "light": 0,
+    "power": 0
+  },
+  "item_key": "600100000000001c",
+  "definition": "class-any-khv-definition.json: ClassType=3; installed Khvostov public481987224/raw8e0e",
+  "native_action": {
+    "frame": 2497,
+    "token": "0193",
+    "payload_hex": "0193600100000000001c00"
+  },
+  "db_after": {
+    "primary_items": [
+      {
+        "runtime_key_hex": "6001000000000019",
+        "public_hash": 481987224,
+        "raw_bap_kind": 36366,
+        "container": "backpack",
+        "bucket": "primary",
+        "power_level": 1,
+        "stack_count": 1
+      },
+      {
+        "runtime_key_hex": "600100000000001c",
+        "public_hash": 481987224,
+        "raw_bap_kind": 36366,
+        "container": "equipped",
+        "bucket": "primary",
+        "power_level": 1,
+        "stack_count": 1
+      }
+    ],
+    "equipped_primary": "600100000000001c"
+  },
+  "resources": [
+    {
+      "frame": 2443,
+      "token": "eb4b8439",
+      "key": "200000000ef38748",
+      "parent": 4,
+      "handle": "80801743",
+      "body_sha256": "1bc64662cbc2768bcd9ad748928939a767d7a7880047b7805a9ef1f7c9d7d947",
+      "end_bit": 103202,
+      "native_field_lines": [
+        "root.0.3.1[94].1: u64 width=64 value=0x600100000000001c off=0x8 bit=0x8 tag=0x1 bit=0x43f2 presence=1"
+      ]
+    },
+    {
+      "frame": 2443,
+      "token": "0eb6ac38",
+      "key": "600100000000001c",
+      "parent": 4,
+      "handle": "80801732",
+      "body_sha256": "6a10fb7030c2402d87d0e8df76c580cc98175ff75ad76f775daecd0529f88fbc",
+      "end_bit": 1238,
+      "native_field_lines": [
+        "root.0: u64 width=64 value=0x600100000000001c off=0x0 bit=0x0 tag=0x0 bit=0x0 presence=1",
+        "root.2: nested handle=0x80801711 off=0x18 ref=0x00000014 tag=0x2 bit=0x84 presence=1",
+        "root.2: handle=0x80801711 root=0x01180178 static-inline@0x01180178 fields=3 stride=0xc bit_span=0xa extra=0x7 start_bit=0x85",
+        "root.2.0: u32-ish width=32 value=0x80000001 decoded=1 off=0x0 bit=0x0 tag=0x0 bit=0x85 presence=1",
+        "root.2.1: u32-ish width=32 value=0x80000001 decoded=1 off=0x4 bit=0x4 tag=0x3 bit=0xa6 presence=1",
+        "root.2.2: s16-ish width=16 value=0x8000 decoded=0 off=0x8 bit=0x8 tag=0x6 bit=0xc7 presence=1",
+        "root.3: s16-ish width=16 value=0x8e0e decoded=3598 off=0x24 ref=0x0000001e tag=0xa bit=0xd8 presence=1"
+      ]
+    },
+    {
+      "frame": 2459,
+      "token": "30d274d2",
+      "key": "200000000ef38748",
+      "parent": 0,
+      "handle": "808017fd",
+      "body_sha256": "267f369a08f19c21f98975d387f353b26122bcd18917ed3813675529a6c527e7",
+      "end_bit": 12927,
+      "native_field_lines": [
+        "root.3.6[6]: bit=0x13fa..0x154e",
+        "root.3.6[6].0: u64 width=64 value=0x6001000000000019 off=0x0 bit=0x0 tag=0x0 bit=0x13fa presence=1",
+        "root.3.6[6].1: s16-ish width=16 value=0x8e0e decoded=3598 off=0x8 bit=0x8 tag=0x1 bit=0x143b presence=1",
+        "root.3.6[6].2: s16-ish width=16 value=0x8013 decoded=19 off=0xa bit=0xa tag=0x2 bit=0x144c presence=1",
+        "root.3.6[6].3: s16-ish width=16 value=0x893c decoded=2364 off=0xc bit=0xc tag=0x3 bit=0x145d presence=1",
+        "root.3.6[6].4: nested handle=0x80801069 off=0x10 bit=0x10 tag=0x4 bit=0x146e presence=1",
+        "root.3.6[6].5: nested handle=0x808046bc off=0x18 bit=0x18 tag=0x7 bit=0x14b1 presence=1"
+      ]
+    },
+    {
+      "frame": 2498,
+      "token": "30d274d2",
+      "key": "200000000ef38748",
+      "parent": 0,
+      "handle": "808017fd",
+      "body_sha256": "ef49703f8c629918f015855f3029c8180a5b02b1a0e3cd799c321d4192da633f",
+      "end_bit": 12602,
+      "native_field_lines": [
+        "root.3.6[6]: bit=0x12b5..0x1409",
+        "root.3.6[6].0: u64 width=64 value=0x600100000000001c off=0x0 bit=0x0 tag=0x0 bit=0x12b5 presence=1",
+        "root.3.6[6].1: s16-ish width=16 value=0x8e0e decoded=3598 off=0x8 bit=0x8 tag=0x1 bit=0x12f6 presence=1",
+        "root.3.6[6].2: s16-ish width=16 value=0x8013 decoded=19 off=0xa bit=0xa tag=0x2 bit=0x1307 presence=1",
+        "root.3.6[6].3: s16-ish width=16 value=0x893c decoded=2364 off=0xc bit=0xc tag=0x3 bit=0x1318 presence=1",
+        "root.3.6[6].4: nested handle=0x80801069 off=0x10 bit=0x10 tag=0x4 bit=0x1329 presence=1",
+        "root.3.6[6].5: nested handle=0x808046bc off=0x18 bit=0x18 tag=0x7 bit=0x136c presence=1"
+      ]
+    },
+    {
+      "frame": 2499,
+      "token": "eb4b8439",
+      "key": "200000000ef38748",
+      "parent": 4,
+      "handle": "80801743",
+      "body_sha256": "d2253b041d9799f9e9e16a2b1008ad9d90d0c6c67175f8dfa8f948fa4c7c0cc8",
+      "end_bit": 57972,
+      "native_field_lines": [
+        "root.0.3.1[94].1: u64 width=64 value=0x600100000000001c off=0x8 bit=0x8 tag=0x1 bit=0x42ad presence=1"
+      ]
+    },
+    {
+      "frame": 2499,
+      "token": "eb4b8439",
+      "key": "200000000ef38748",
+      "parent": 4,
+      "handle": "80801743",
+      "body_sha256": "f8dd4a8e26a9e8ee20788a1fa711bdeb981677c1a281bf1fd7566534b030e256",
+      "end_bit": 1298,
+      "native_field_lines": [
+        "root.0.5: values=0:0x600100000000000d@0x6, 1:0x600100000000000f@0x46, 2:0x6001000000000010@0x86, 3:0x6001000000000011@0xc6, 4:0x6001000000000012@0x106, 5:0x6001000000000013@0x146, 6:0x600100000000001c@0x186, 7:0x0@0x1c6, 8:0x0@0x206, 9:0x0@0x246, 10:0x0@0x286, 11:0x6001000000000014@0x2c6, 12:0x6001000000000015@0x306, 13:0x6001000000000016@0x346, 14:0x6001000000000017@0x386, 15:0x0@0x3c6, 16:0x0@0x406, 17:0x0@0x446, 18:0x0@0x486, 19:0x0@0x4c6"
+      ]
+    },
+    {
+      "frame": 2499,
+      "token": "0eb6ac38",
+      "key": "600100000000001c",
+      "parent": 4,
+      "handle": "80801732",
+      "body_sha256": "6a10fb7030c2402d87d0e8df76c580cc98175ff75ad76f775daecd0529f88fbc",
+      "end_bit": 1238,
+      "native_field_lines": [
+        "root.0: u64 width=64 value=0x600100000000001c off=0x0 bit=0x0 tag=0x0 bit=0x0 presence=1",
+        "root.2: nested handle=0x80801711 off=0x18 ref=0x00000014 tag=0x2 bit=0x84 presence=1",
+        "root.2: handle=0x80801711 root=0x01180178 static-inline@0x01180178 fields=3 stride=0xc bit_span=0xa extra=0x7 start_bit=0x85",
+        "root.2.0: u32-ish width=32 value=0x80000001 decoded=1 off=0x0 bit=0x0 tag=0x0 bit=0x85 presence=1",
+        "root.2.1: u32-ish width=32 value=0x80000001 decoded=1 off=0x4 bit=0x4 tag=0x3 bit=0xa6 presence=1",
+        "root.2.2: s16-ish width=16 value=0x8000 decoded=0 off=0x8 bit=0x8 tag=0x6 bit=0xc7 presence=1",
+        "root.3: s16-ish width=16 value=0x8e0e decoded=3598 off=0x24 ref=0x0000001e tag=0xa bit=0xd8 presence=1"
+      ]
+    },
+    {
+      "frame": 2499,
+      "token": "eb4b8439",
+      "key": "200000000ef38748",
+      "parent": 4,
+      "handle": "80801743",
+      "body_sha256": "7275ef6e430fd160563ac3b1bddc1c6eafd1ccd07e1d7983c34150196245f113",
+      "end_bit": 6162,
+      "native_field_lines": []
+    },
+    {
+      "frame": 2499,
+      "token": "eb4b8439",
+      "key": "200000000ef38748",
+      "parent": 4,
+      "handle": "80801743",
+      "body_sha256": "b93db224cf67ba7707426a68882e6d4d45c67de684717f5bde6426c72f2e4d40",
+      "end_bit": 32786,
+      "native_field_lines": []
+    }
+  ],
+  "elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "limits": [
+    "Prepared unearned valid carried item; discovery615=3 and original class fixed.",
+    "ClassAny is an installed definition eligibility sentinel, not a transmitted playable class or wire field.",
+    "Observational native availability/equip context; no single-variable ClassType mutation or causal ClassAny wire claim.",
+    "Preview surface artifacts do not qualify any palette or geometry naming claim."
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "id": "director-search-timeout-source001",
+  "status": "proposed-source-only",
+  "mapping": {
+    "source_id": "sym_2db4ec1a3d1369d64cab062b",
+    "symbol": "bapwire.DirectorSearchPolicy.SearchTimeoutSeconds",
+    "owner_pointer": "presentation/inventory.json#/fields/72",
+    "proposed_classification": "source-binding",
+    "source_contract_status": "qualified_native_seconds_wait_operand",
+    "dynamic_status": null,
+    "scope": "Search-policy field3 is a duration in seconds. The native selected-domain configuration carries it at+54; the actual waiting-state reader multiplies it by1000 and compares it with monotonic elapsed milliseconds. The threshold is conditional and other guards remain; this is not an unconditional launch deadline or an isolated visual treatment.",
+    "naming_recommendation": "Retain SearchTimeoutSeconds; native unit arithmetic supports Seconds. Document conditional wait behavior."
+  },
+  "source_elf_sha256_from_existing_qualification": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "current_source_pins": {
+    "internal/bapwire/director.go": {
+      "bytes": 3538,
+      "sha256": "f3768558f9ecb4ab33f7796aa499439438c5b91933c468fff07b9923a157c534"
+    },
+    "v2/internal/bap/director_policy.go": {
+      "bytes": 3002,
+      "sha256": "57334b18b6f17dff8da3eead5aeaa0154417aacf1aef4204b96f0eb1d7feb6b4"
+    },
+    "v2/internal/bap/director_generation_test.go": {
+      "bytes": 1420,
+      "sha256": "fa50b0593983b10db043844c1e83a2bfaf2b30a77687644a0532f359aaa1beb5"
+    },
+    "v2/internal/bap/strike_variant_policy_test.go": {
+      "bytes": 3473,
+      "sha256": "88c860507e2598746f2401a2bfbbecfc649e5ae4a4c5092fbcffde26e782c39e"
+    }
+  },
+  "raw_spans": [
+    {
+      "label": "selection descriptor",
+      "start": "013067dd",
+      "end_exclusive": "01306816",
+      "raw_hex": "000000011604fc000000500000000001306628000000021604fc000003c000000000013067a400000000000000000000000000000000000000",
+      "sha256": "6d628776e0f42a5f2f6470c755de333d54cf7d3bdb4eb163016084b30bf0d674"
+    },
+    {
+      "label": "policy descriptor",
+      "start": "01306628",
+      "end_exclusive": "0130670c",
+      "raw_hex": "000000011004fc000000040000000000000000000000021004fc000000040000000000000000000000031004fc000000040000000000000000000000041004fc000000040000000000000000000000051001ff000000010000000000000000000000061002fe000000040000000000000000000000071004fc000000040000000000000000000000081004fc000000040000000000000000000000091004fc0000000400000000000000000000000a1204fc0000000400000000000000000000000b1204fc00000004000000000000000000000000000000000000000000000000000000",
+      "sha256": "8931258c7824eb38b2f667f6193cb57a5fc13fcdfe796ecafb5f8c357fa8bfff"
+    },
+    {
+      "label": "received selection copy",
+      "start": "00490a8c",
+      "end_exclusive": "00490ac4",
+      "raw_hex": "887f1b8033be00182c0300004182003038c00001309f1b84307e003438a0041898de00304850d8d13880000063a30000909e002c4bfff099",
+      "sha256": "3f4eeb37503fa1725f7a9a3b49e150487638ad0fbf38a6d7ef5caea1052c251f"
+    },
+    {
+      "label": "policy values to active config",
+      "start": "00490280",
+      "end_exclusive": "004902d8",
+      "raw_hex": "807d003c907f0008807d0054907f00b4887d0059987f0060c03d007cd03f012c807d0044907f0094807d004c907f0054807d005c907f0058807d0064907f005c807d006c907f00ac807d0074907f00b0c03d0084d03f0030",
+      "sha256": "48ae36766a7a09932405def535e33cf33cf20adc17d6ba44d33fae9e0dc7e077"
+    },
+    {
+      "label": "selected config getter",
+      "start": "005b50dc",
+      "end_exclusive": "005b50fc",
+      "raw_hex": "f821ff917c0802a6f8010080306350884bedba7de80100807c0803a638210070",
+      "sha256": "24b6cb7a599afb217d767bcb25d2808f4a839bb02e3be7bcc8896960b6363dfd"
+    },
+    {
+      "label": "domain config address",
+      "start": "00490b68",
+      "end_exclusive": "00490b90",
+      "raw_hex": "7ca4201478864da47c84281478842ea47c8430107c6320143063045078630020306300204e800020",
+      "sha256": "c7b7d87d57d450eedb073e670f13fc7055c0bdf61476a65b8e5420c88f44d9e6"
+    },
+    {
+      "label": "getter vtable entry",
+      "start": "013edc68",
+      "end_exclusive": "013edc70",
+      "raw_hex": "0185ea880185ea90",
+      "sha256": "32959d8eaf02b42f568f660b10bfed250a659eb4e8418ef68f5a46a5a59891f5"
+    },
+    {
+      "label": "getter OPD",
+      "start": "0185ea88",
+      "end_exclusive": "0185ea90",
+      "raw_hex": "005b50dc01891798",
+      "sha256": "e57518525b76f2f5a76f8fb1d7272c648b8716a93e30c2bba78fb9fa7e7d002b"
+    },
+    {
+      "label": "wait timestamp initialization",
+      "start": "0036f4b8",
+      "end_exclusive": "0036f4fc",
+      "raw_hex": "887900382c9d00002c03000040820038418602043c6001a29ab900383083d6708863d6702c030000e8640008408200084bd971313880fffff879004090990054480001d4",
+      "sha256": "c61ad5481ac3ad8cd34a10984ddb314c6c26e8c1cc6844a8121e77fd76f4cce9"
+    },
+    {
+      "label": "actual seconds-to-ms wait predicate",
+      "start": "0036f508",
+      "end_exclusive": "0036f5a4",
+      "raw_hex": "4811f67580a300003880000080a5003080a500007ca903a64e9e0421607f0000386000014bfdc2652c0300004182001480631c50809f00987c0320004182003c3c6001a2ebd900403083d6708863d6702c030000e8640008408200084bd970b5809f00547c7e18101c8403e87c8407b47c232000408101504854a7e92c03000040820144386000014854bb212c03000040820134386000014854b815",
+      "sha256": "31fa37ce7c944dec60124d91ca2e0fd5265eb8f863c4f72b6418d961ac7adb3e"
+    },
+    {
+      "label": "local monotonic ms",
+      "start": "00106618",
+      "end_exclusive": "00106680",
+      "raw_hex": "f821ff917c0802a6f80100804bfb6dbd3ca0019f60660000e86d9114388000005467003e80a5bf2c60c300007ca51810e86d911478a500207c2538404080000838800001788407c67c632014786307c47c632b78f86d9114e80100807c0803a6382100704e800020",
+      "sha256": "63483a20fcad1e85f4da1e56d571ab5a20fef6e867662559e08258d081dc1068"
+    },
+    {
+      "label": "system microseconds to ms",
+      "start": "000bd3e0",
+      "end_exclusive": "000bd41c",
+      "raw_hex": "f821ff917c0802a6f801008048fe6b893c80012de884bed87c6418927c633e7478640fe07c63201478630020e80100807c0803a6382100704e800020",
+      "sha256": "7a14938baf9b649b78570e9336fe22fb4ef30174bcd2ca6e0b57e1e665746d79"
+    },
+    {
+      "label": "division magic",
+      "start": "012cbed8",
+      "end_exclusive": "012cbee0",
+      "raw_hex": "20c49ba5e353f7cf",
+      "sha256": "ca5f6341ba805aa7b963aef682846f7cbd012c31b9421db213273c8acdc8bf8f"
+    }
+  ],
+  "native_chain": [
+    {
+      "edge": "Wire to native policy",
+      "fact": "S2b field4 uses descriptor013067dd. Its field1 is policy01306628, native size0x58. The first three policy descriptors are optional aligned32-bit scalars; their values are policy+4,+c,+14. Selection embeds that policy after its presence/alignment prefix, so field3 is Selection+18."
+    },
+    {
+      "edge": "Stored response",
+      "fact": "00490a8c..ac tests response+1b80 and copies0x418 bytes from response+1b84 to requestOwner+34. This is the decoded Selection object. Field3 is therefore requestOwner+4c."
+    },
+    {
+      "edge": "Current active configuration",
+      "fact": "004902a8..ac loads requestOwner+4c and stores it at selectedConfig+54. Neighboring explicit loads also map earlier/later policy fields; no matching-number alias to a peer record is used."
+    },
+    {
+      "edge": "Exact export callback",
+      "fact": "13edc38+30 contains OPD0185ea88, whose entry is005b50dc. That wrapper adds5088 to the manager and calls00490b68, which returns requestOwner+450+domain*1a0+20: the same per-domain configuration built by00490474."
+    },
+    {
+      "edge": "Timestamp start",
+      "fact": "0036f4cc..f0 changes the local waiting-state byte and stores current monotonic milliseconds at waitState+40."
+    },
+    {
+      "edge": "Duration read and comparison",
+      "fact": "0036f508..524 obtains selected domain0 config through that exact callback.0036f568 loads config+54;0036f570 multiplies by1000;0036f56c subtracts waitState+40 from the current clock;0036f578 compares signed64 elapsed and duration.0036f57c keeps waiting for elapsed<=duration. Only the strictly greater branch continues."
+    },
+    {
+      "edge": "Units source",
+      "fact": "Clock01a1d670+8, or fallback00106618, is monotonic milliseconds. Existing native-clock-static import witness binds000bd3e0\u2192010a3f74 to sys_time_get_system_time; reciprocal multiply/shift divides positive microseconds by1000, and00106618 epoch-subtracts/extends wraps."
+    }
+  ],
+  "conditional_limits": [
+    "The equality of a native count at the0034b790 result+1c50 and config+98 bypasses the duration check. This proof does not add a field-name/party-capacity acceptance for either count.",
+    "After duration expiry,008b9d68 and008bb0b0 still gate further transitions; no universal immediate handoff guarantee.",
+    "This waiting-state threshold is not the separate0x48fbb4 retry/backoff timeout, which reads global config+1d4 and also multiplies by1000.",
+    "Other +54 loads in0036f5d8/+600/+670 and0036f8f4 onward refer to local wait-state bookkeeping, not config+54. They are excluded from the units proof.",
+    "Native mulli uses its existing signed32 multiplication semantics. Current authored durations15/30/60 are in range; no full uint32 domain guarantee or new validation rule."
+  ],
+  "corroborating_history": {
+    "path": "progress_logs/2026-09-14-strike-matchmaking.md",
+    "fact": "Hardware and owned native strike searches handed off about60.5 seconds after selection with the captured60-second policy; visible Searching for Guardians and ordinary solo admission were retained.",
+    "limit": "Historical timing corroborates the role but is not used as an isolated field intervention, current-runtime visual witness, or a proof that no other held gate affected it."
+  },
+  "retained_clock_proof_pins": {
+    "environment/native-clock-static/manifest.json": {
+      "bytes": 2327,
+      "sha256": "e0091d4611626ae76b31e6bfb34dbab17107a83fbadcc2f998f81702be321daf"
+    },
+    "environment/native-clock-static/system-time-import.txt": {
+      "bytes": 111,
+      "sha256": "b43f6a6304cbd693745e422c552fdeb6dc60d698ec27804d2225f8c9890406f8"
+    },
+    "environment/native-clock-static/division-check.json": {
+      "bytes": 1023,
+      "sha256": "aa40394ddaab4c2286396ba47df2bf38346c85770d3b9fbcb780697c89e9e318"
+    }
+  },
+  "limits": [
+    "No new client/runtime/control/Go execution, result-ledger visual acceptance, owner mutation or case/source expansion.",
+    "Exact seconds-duration source contract only; unrelated policy fields, candidate score, peer Name, readiness and capacity counters retain their own obligations.",
+    "Static selected reader/OPD binding is not a sampled register/call trace in the current private fixture."
+  ]
+}

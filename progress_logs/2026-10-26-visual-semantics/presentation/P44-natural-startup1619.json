@@ -1,0 +1,492 @@
+{
+  "id": "P44-natural-startup1619",
+  "scope": "Closed363 actual natural helper-path positive only",
+  "canonical_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "trace_pins": [
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/sequence-arguments224-363/evidence/server/traces/connection-000.bap.jsonl",
+      "bytes": 557396,
+      "sha256": "71e4854dadafa3ac60ebc0a570ca08cc622dfac304802a10befd9a406426c9d0"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/sequence-arguments224-363/evidence/server/traces/connection-001.bap.jsonl",
+      "bytes": 2089393,
+      "sha256": "721b22d2a8bd8475bec10bbfba46c39de0f5370976fe03c11c50fe611d0ecfca"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/sequence-arguments224-363/evidence/server/traces/connection-002.bap.jsonl",
+      "bytes": 176582,
+      "sha256": "2d05972b172a47e326fe58bfbd30503d80de175a02e7d23e97b34a12848d7621"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/sequence-arguments224-363/evidence/server/traces/connection-003.bap.jsonl",
+      "bytes": 320964,
+      "sha256": "aca0b3d907eeb967864872129a8fc48d1a1dd229f6728f37fd0602456645070d"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/sequence-arguments224-363/evidence/server/traces/connection-004.bap.jsonl",
+      "bytes": 95209,
+      "sha256": "9fbb04448540017250422329121a7fcf1847ea722a6adcf5bbb0ffd441b95989"
+    }
+  ],
+  "events": [
+    {
+      "revision": 1,
+      "event": {
+        "event_id": "created",
+        "type": "activity.created",
+        "data": null
+      }
+    },
+    {
+      "revision": 2,
+      "event": {
+        "event_id": "opening-ready",
+        "type": "activity.ready",
+        "data": null
+      }
+    },
+    {
+      "revision": 3,
+      "event": {
+        "event_id": "opening-ready/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "revision": 4,
+      "event": {
+        "event_id": "startup-presentation/armed",
+        "type": "mission.startup.presentation.armed",
+        "data": {
+          "deadline": 1793559727189,
+          "nativeEpoch": 0,
+          "occurrence": 1,
+          "sceneIndex": 56,
+          "seed": "0eadd80373f4124e",
+          "targetTick": 327
+        }
+      }
+    },
+    {
+      "revision": 5,
+      "event": {
+        "event_id": "strike/0/0/1/56/scene.ready/route-7-0",
+        "type": "strike.scene.ready",
+        "data": {
+          "atUnixMilli": 1793559724590,
+          "epoch": 0,
+          "id": "route-7-0",
+          "index": 56,
+          "observationEpoch": 0,
+          "scene": "route-7-0"
+        }
+      }
+    },
+    {
+      "revision": 6,
+      "event": {
+        "event_id": "startup-presentation/elapsed/1793559727189",
+        "type": "mission.startup.presentation.elapsed",
+        "data": {
+          "atUnixMilli": 1793559727189,
+          "cancelled": false,
+          "deadline": 1793559727189
+        }
+      }
+    },
+    {
+      "revision": 7,
+      "event": {
+        "event_id": "startup-presentation/elapsed/1793559727189/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "revision": 8,
+      "event": {
+        "event_id": "strike/1/0/1/48/scene.ready/route-6-0",
+        "type": "strike.scene.ready",
+        "data": {
+          "atUnixMilli": 1793559786776,
+          "epoch": 1,
+          "id": "route-6-0",
+          "index": 48,
+          "observationEpoch": 0,
+          "scene": "route-6-0"
+        }
+      }
+    },
+    {
+      "revision": 9,
+      "event": {
+        "event_id": "strike/2/0/1/64/scene.ready/lunar",
+        "type": "strike.scene.ready",
+        "data": {
+          "atUnixMilli": 1793559818353,
+          "epoch": 2,
+          "id": "lunar",
+          "index": 64,
+          "observationEpoch": 0,
+          "scene": "lunar"
+        }
+      }
+    }
+  ],
+  "persisted_startup": {
+    "deadline": 1793559727189,
+    "issuedObservationEpoch": 0,
+    "nativeEpoch": 0,
+    "occurrence": 1,
+    "sceneIndex": 56,
+    "seed": "0eadd80373f4124e",
+    "status": "issued",
+    "targetTick": 327
+  },
+  "persisted_presentation_cues": {
+    "presentation/startup-landing": {
+      "epoch": 1,
+      "owner": "scene",
+      "scene": "route-7-0"
+    }
+  },
+  "playing_music": {
+    "frame": 380,
+    "time": 1793559724.5852478,
+    "connection": 1,
+    "context": 42,
+    "epoch": 0,
+    "sequence": 303,
+    "StartTick": 302,
+    "Marker": 0,
+    "target_native": {
+      "schema": "808029a1",
+      "reset": 1,
+      "fields": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 2147483950
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": 0
+        },
+        {
+          "offset": "8",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": [
+                [
+                  {
+                    "offset": "4",
+                    "present": true,
+                    "value": 3
+                  }
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "offset": "18",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2166136261
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "6",
+              "present": true,
+              "value": 32767
+            }
+          ]
+        }
+      ],
+      "consumed_bits": 131,
+      "zero_padding_bits": 5
+    },
+    "envelope_sha256": "dec86bdf8c9ba208f6187207821ad488fcaed6bae6f60e46d6ceb347f127b36b"
+  },
+  "actual_first_start": {
+    "frame": 419,
+    "time": 1793559727.1928084,
+    "connection": 1,
+    "context": 49,
+    "epoch": 0,
+    "sequence": 328,
+    "envelope_hex": "010eadd80373f4124e000000050000002d00000000a4317b01b7c1a00000000018f800001470020472771403fffd1e1b03808400000000014a0c000000d0",
+    "envelope_sha256": "da045d347192cec50e2c65ad1c6d1d2a0c72ca6570fe077ae1ad072596e18e42",
+    "stream": {
+      "epoch": 0,
+      "sequence": 328,
+      "stream_start": false,
+      "enabled": null,
+      "owner_count": null,
+      "owners": [],
+      "records": [
+        {
+          "key": "8bd80dbe",
+          "variant": 5,
+          "index": 0,
+          "bits": 99,
+          "sha256": "7d261168c744129cdb474de56eaca9ae7fa6d617f19d59fe14b296016a0efa86",
+          "payload_hex": "e0000051c00811c9dc500fffe0",
+          "payload_sha256": "e179839116bb593b2f968c5c6c4506dd270c9083a5dbf190e5cbd0d3b455d63c"
+        },
+        {
+          "key": "4786c0e0",
+          "variant": 15,
+          "index": 0,
+          "bits": 41,
+          "sha256": "3ad86a87471490bab39ff8a533c408edb3e9e6be023b73f44915354ea9938141",
+          "payload_hex": "418000001a00",
+          "payload_sha256": "5d38fedac5212047e19e9e98070f4b62775084417efb8e79ea79f94e63dd7a9e"
+        }
+      ]
+    },
+    "target_native": {
+      "schema": "808029a1",
+      "reset": 1,
+      "fields": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 2147483975
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": 0
+        },
+        {
+          "offset": "8",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": []
+            }
+          ]
+        },
+        {
+          "offset": "18",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2166136261
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "6",
+              "present": true,
+              "value": 32767
+            }
+          ]
+        }
+      ],
+      "consumed_bits": 99,
+      "zero_padding_bits": 5
+    },
+    "clock_native": {
+      "schema": "808008d0",
+      "reset": 0,
+      "fields": [
+        {
+          "offset": "0",
+          "present": false,
+          "value": null
+        },
+        {
+          "offset": "4210",
+          "present": false,
+          "value": null
+        },
+        {
+          "offset": "43d4",
+          "present": false,
+          "value": null
+        },
+        {
+          "offset": "4438",
+          "present": false,
+          "value": null
+        },
+        {
+          "offset": "445c",
+          "present": false,
+          "value": null
+        },
+        {
+          "offset": "4460",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2147483674
+            },
+            {
+              "offset": "8",
+              "present": false,
+              "value": null
+            }
+          ]
+        }
+      ],
+      "consumed_bits": 41,
+      "zero_padding_bits": 7
+    }
+  },
+  "cumulative_gameplay_ticks": 26,
+  "write_after_deadline_ms": 3.808349609375,
+  "target_history": [
+    {
+      "frame": 220,
+      "time": 1793559694.5321362,
+      "connection": 1,
+      "context": 8,
+      "epoch": 0,
+      "sequence": 3,
+      "StartTick": -1,
+      "Marker": 255
+    },
+    {
+      "frame": 323,
+      "time": 1793559715.2150536,
+      "connection": 1,
+      "context": 32,
+      "epoch": 0,
+      "sequence": 208,
+      "StartTick": -1,
+      "Marker": 255
+    },
+    {
+      "frame": 326,
+      "time": 1793559715.217962,
+      "connection": 1,
+      "context": 34,
+      "epoch": 0,
+      "sequence": 209,
+      "StartTick": -1,
+      "Marker": 255
+    },
+    {
+      "frame": 419,
+      "time": 1793559727.1928084,
+      "connection": 1,
+      "context": 49,
+      "epoch": 0,
+      "sequence": 328,
+      "StartTick": 327,
+      "Marker": 0
+    },
+    {
+      "frame": 661,
+      "time": 1793559786.7620764,
+      "connection": 1,
+      "context": 75,
+      "epoch": 0,
+      "sequence": 924,
+      "StartTick": 327,
+      "Marker": 0
+    },
+    {
+      "frame": 673,
+      "time": 1793559786.7757897,
+      "connection": 1,
+      "context": 79,
+      "epoch": 0,
+      "sequence": 926,
+      "StartTick": 327,
+      "Marker": 0
+    },
+    {
+      "frame": 892,
+      "time": 1793559818.3115566,
+      "connection": 1,
+      "context": 99,
+      "epoch": 0,
+      "sequence": 1239,
+      "StartTick": 327,
+      "Marker": 0
+    },
+    {
+      "frame": 898,
+      "time": 1793559818.3174622,
+      "connection": 1,
+      "context": 102,
+      "epoch": 0,
+      "sequence": 1241,
+      "StartTick": 327,
+      "Marker": 0
+    },
+    {
+      "frame": 908,
+      "time": 1793559818.3521323,
+      "connection": 1,
+      "context": 107,
+      "epoch": 0,
+      "sequence": 1242,
+      "StartTick": 327,
+      "Marker": 0
+    },
+    {
+      "frame": 7106,
+      "time": 1793560568.1305215,
+      "connection": 1,
+      "context": 378,
+      "epoch": 1,
+      "sequence": 8738,
+      "StartTick": -1,
+      "Marker": 255
+    },
+    {
+      "frame": 7129,
+      "time": 1793560568.9147897,
+      "connection": 1,
+      "context": 387,
+      "epoch": 1,
+      "sequence": 8745,
+      "StartTick": -1,
+      "Marker": 255
+    }
+  ],
+  "limits": [
+    "The cumulative F15 clock is not the absolute F5 sequence clock.",
+    "No direct native F5 child or current-scene memory sample was taken at startup.",
+    "The unaltered original video provides the displayed speaker/subtitle observation.",
+    "No changed interval, activity ownership, supersession, primary reconnect or duplicate-playback contrast.",
+    "Recorder started_unix is process launch time; exact video-to-wall onset latency is not calibrated."
+  ]
+}

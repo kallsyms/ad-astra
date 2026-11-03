@@ -1,0 +1,140 @@
+{
+  "date": "2026-11-02",
+  "target": {
+    "owner": "environment",
+    "owner_row": 52,
+    "case_id": "environment::ENV.FIELD.bubbleReference.Hash",
+    "source_id": "sym_2503144073357406f13bbf4f",
+    "declaring_type": "bubbleReference",
+    "source": "v2/internal/bap/bubble.go"
+  },
+  "recommendation": {
+    "runtime_status": "verified-observational",
+    "grade": "O",
+    "scope": "Exact native-reported reference hash through complete C15 into the current embedded Go reference field. No received-control or isolated scene/spawn effect."
+  },
+  "actual_native": {
+    "source": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+    "public_anchors": [
+      {
+        "frame": 45012,
+        "requested_index": 48,
+        "requested_hash": "a9276ae3"
+      },
+      {
+        "frame": 56317,
+        "requested_index": 88,
+        "requested_hash": "86308fe4"
+      }
+    ],
+    "full_decode": "Both roots80800c56/world80800d9f/reference80800d82 fully consume101bits+3zero padding. Hash is mandatory reference+4/uint32. Root identity and optional peer subtrees are absent.",
+    "source_role": "Qualified native world-reference producer snapshots current/requested reference+4; ordinary transition builder independently selects the hash via13ac30 record+8, separately from target index13aba4. No retail-name inference from dictionary preimages.",
+    "not_alias_grade_transfer": "This is the actual native-produced C15 declaration, independently decoded and joined to its Go decoder. S01+58 acceptance442 is not assigned by name or offset equivalence."
+  },
+  "exact_Go_receiver": {
+    "decode": "world_authority.go readWorldReference constructs worldReference{bubbleReference: bubbleReference{Ordinal:..., Hash:uint32(r.u(32)),...}}. readWorldDelta reads current/requested through this helper; decodeWorldAuthority checks the complete body.",
+    "specific_AST": "Hash is declared only in the embedded bubbleReference for this decoded reference, so the literal initializes exact source sym_2503144073357406f13bbf4f.",
+    "current_use": "selected_account_core.go retains authority.Current/Requested.bubbleReference and echoes admitted current.Hash into core.Globals.ReferenceHash. This is source/report identity use; no separate downstream control effect is claimed.",
+    "existing_execution": "Sealed full071 actually ran TestWorldAuthorityHardwareReferences: run\u2192pass0.19s. It parses/roundtrips four hardware anchors, requires requested48/hasha9276ae3, and refuses truncated/unknown-tail authorities. Current decoder/field/bit-reader/test/input helper files exactly equal071b and pure434b; fixture bytes equal the executed071 fixture.",
+    "no_new_Go_job": true,
+    "validation_limit": "Reuse supports the exact relevant codec/field/test path. It is not a full current-tree suite/staticcheck result or blanket historical binary equivalence."
+  },
+  "proposed_current_claim": "A native-reported current/requested reference identity word, observed as nonemptya9276ae3 and86308fe4 in complete hardware C15 records and decoded/retained in exact bubbleReference.Hash. These values are connection-selected reference hashes; algorithm and retail labels remain unresolved.",
+  "proposed_encoding_units": "required u32 reference-hash identity word; no independent definition/spawn label or algorithm established",
+  "limits": [
+    "No isolated hash-only counterfactual, received S0b authority-control effect, scene selection, spatial spawn/position or pixel causality.",
+    "No retail connection names or FNV algorithm proof from dictionary preimages; nonempty values are reported identifiers only.",
+    "No Kind/Mode, other hash declaration, WorldLoadReference, S01 operand or per-content ID census promotion.",
+    "No claim every C15 body in the capture is decoded. These are two exact qualified public13-byte bodies; coalesced records are selected by frame+direction+kind+size, and uniqueness is required.",
+    "Hardware capture and existing execution reuse only; no new visual experiment, runtime/Go job, profile/controller/cache/DB/source changes."
+  ],
+  "new_visual_experiments": 0,
+  "owner_inventory_changed": false,
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/reference-hash-feedback092/decode092.py",
+      "sha256": "f6df04180e9dc60a57a8f2b4cb05f804faa471c97755b5ce4c055e84ac136ab2",
+      "bytes": 4322
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/reference-hash-feedback092/native-hardware092.json",
+      "sha256": "8f12dc94727d412fa94e6be17ac4bfb92f553e24b951e969832018b6f9db9a10",
+      "bytes": 6824
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/reference-hash-feedback092/reuse_codec092.py",
+      "sha256": "29a1b49b13c2a4c3b4b1d2678a7e53d42449bf9bf0c49db6bd5a13ef3dfd64b3",
+      "bytes": 3600
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/reference-hash-feedback092/codec-validation-reuse092.json",
+      "sha256": "8ec34e315ea04fb218fd9c444def365dd48b931e1be0d5f03e083c53a8d99f39",
+      "bytes": 3317
+    },
+    {
+      "path": "v2/internal/bap/bubble.go",
+      "sha256": "82824bbc2ca65e84de590dea568463bd2bbf1e66a2ed2da5249ca95fc5979081",
+      "bytes": 17861
+    },
+    {
+      "path": "v2/internal/bap/world_authority.go",
+      "sha256": "78f2db9bd07fc6ae4c71234390b0877cf2a0dafac127da27ee327ef6d13a81c8",
+      "bytes": 4450
+    },
+    {
+      "path": "v2/internal/bap/schema_bits.go",
+      "sha256": "941440348e056ad51de8bc68da6c2714f806ea657274e0e7aaeccc9de9c1e53d",
+      "bytes": 334
+    },
+    {
+      "path": "v2/internal/bap/world_authority_test.go",
+      "sha256": "9f9f7d2154ee121197eddaf4af783d08623e110a847364fcef861da62b9c8f87",
+      "bytes": 2161
+    },
+    {
+      "path": "v2/internal/bap/lair_capture_registry_test.go",
+      "sha256": "eccd75a066ab2cfeb75f2f0c74b8706bc6409867c0e057555720e485b05f084b",
+      "bytes": 7272
+    },
+    {
+      "path": "v2/internal/bap/capture_fixture_reader_test.go",
+      "sha256": "aa5d605c8ecc0af520059dce2f936be661f17bc826949cdd8b7ca16b1747dc96",
+      "bytes": 8594
+    },
+    {
+      "path": "v2/internal/bap/selected_account_core.go",
+      "sha256": "1c894a6d3848af2abf6ace4a9439eb5a068136a67d27744c7d82c968784618b9",
+      "bytes": 44959
+    },
+    {
+      "path": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
+      "sha256": "f2c98a8cb8e38ae4b87e1236e587d40cf514a71d3223fce2994ede1d78e52099",
+      "bytes": 18412247
+    },
+    {
+      "path": "progress_logs/mission-input-20260917-evidence/world-reference-construction.json",
+      "sha256": "b468358534e21a3c288115ba355b240867cba63df902142b53147208823a6788",
+      "bytes": 3154
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/full-execution071.json",
+      "sha256": "2ef9d5b4adf9bbf15f032bebcbc945830f6ea146f5071fa9657c62d5c8dacaa2",
+      "bytes": 2291
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/reference-role091/decode091.py",
+      "sha256": "82b877d2c398b057ec61e925e487bc20c2e8eec6e54eea1215de47e1cba79403",
+      "bytes": 7461
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/reference-role091/whole-reference091.json",
+      "sha256": "133b70b4fe503676ed8ca64c731f624cfdd2829f86e2e5769911618ecabd9edd",
+      "bytes": 40255
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/reference-hash-name031/native-role031.json",
+      "sha256": "3286fef4f1acbe6253d71b5f9303ebf3ad1514cdaff919a83440328197f1f81f",
+      "bytes": 4525
+    }
+  ]
+}

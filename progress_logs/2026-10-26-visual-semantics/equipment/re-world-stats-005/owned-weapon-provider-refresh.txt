@@ -1,0 +1,25 @@
+00723ddc f821ff91 stdu     r1, -0x70(r1)
+00723de0 7c0802a6 mflr     r0
+00723de4 f8010080 std      r0, 0x80(r1)
+00723de8 3ca001b3 lis      r5, 0x1b3
+00723dec 60640000 ori      r4, r3, 0
+00723df0 80659450 lwz      r3, -0x6bb0(r5)
+00723df4 4b9ee7b5 bl       0x1125a8
+00723df8 3c8001a2 lis      r4, 0x1a2
+00723dfc 80630004 lwz      r3, 4(r3)
+00723e00 3084d720 addic    r4, r4, -0x28e0
+00723e04 546304fe clrlwi   r3, r3, 0x13
+00723e08 80a4000c lwz      r5, 0xc(r4)
+00723e0c 7c6329d6 mullw    r3, r3, r5
+00723e10 80840008 lwz      r4, 8(r4)
+00723e14 7c641814 addc     r3, r4, r3
+00723e18 78630020 clrldi   r3, r3, 0x20
+00723e1c 80630054 lwz      r3, 0x54(r3)
+00723e20 30830001 addic    r4, r3, 1
+00723e24 2c040000 cmpwi    r4, 0
+00723e28 41820008 beq      0x723e30
+00723e2c 4bd29341 bl       0x44d16c
+00723e30 e8010080 ld       r0, 0x80(r1)
+00723e34 7c0803a6 mtlr     r0
+00723e38 38210070 addi     r1, r1, 0x70
+00723e3c 4e800020 blr

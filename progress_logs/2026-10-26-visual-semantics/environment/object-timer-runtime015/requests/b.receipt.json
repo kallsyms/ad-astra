@@ -1,0 +1,121 @@
+{
+  "attempt_count": 1,
+  "binary_sha256": "4770e7b0ba18c51acfd2150d01bb85ffac6c73441a412dd1df54ecfd360e04c5",
+  "case_id": "ENV-OBJECT-TIMER006-b",
+  "finished_unix_milli": 1793416516509,
+  "first_pending_reason": "",
+  "first_seen_unix_milli": 1793416516507,
+  "request": {
+    "case_id": "ENV-OBJECT-TIMER006-b",
+    "action": "b",
+    "scope": "activity",
+    "domain": "object_timer_enabled",
+    "expected_session_id": "activity-d6d3cd7b-c021-4477-a8d9-029b586f481f",
+    "catalog": "crotas-end",
+    "registry": 4172849269,
+    "family": 4,
+    "sensor_name": "dark_lens.o_lens_attack",
+    "baseline_id": "ENV-OBJECT-TIMER006",
+    "field": "",
+    "value": null,
+    "setup_state": null,
+    "parameters": null,
+    "deadline_unix_milli": 1793416526476
+  },
+  "request_sha256": "d39e967c6211792af61c17b291257d6bd9078a60ed4e409d16e2bb113ff1d3c0",
+  "result": {
+    "before": {
+      "generation": 1,
+      "enabled": true,
+      "arguments": [
+        {
+          "timer": {
+            "Enabled": false,
+            "Timer": {
+              "Running": true,
+              "MinElapsedTicks": 0,
+              "MaxElapsedTicks": 300,
+              "ElapsedTicks": 300,
+              "RemainingTicks": 0,
+              "SampleTick": 251,
+              "Rate": 0,
+              "Unknown1C": false,
+              "Unknown20": 0
+            },
+            "Unknown20": false
+          }
+        }
+      ]
+    },
+    "character": "200000000ef35ec8",
+    "committed": {
+      "generation": 1,
+      "enabled": true,
+      "arguments": [
+        {
+          "timer": {
+            "Enabled": true,
+            "Timer": {
+              "Running": true,
+              "MinElapsedTicks": 0,
+              "MaxElapsedTicks": 300,
+              "ElapsedTicks": 300,
+              "RemainingTicks": 0,
+              "SampleTick": 251,
+              "Rate": 0,
+              "Unknown1C": false,
+              "Unknown20": 0
+            },
+            "Unknown20": false
+          }
+        }
+      ]
+    },
+    "current": {
+      "Ordinal": 32,
+      "Hash": 2166136261,
+      "Index": 32,
+      "Kind": 0,
+      "Mode": 0
+    },
+    "epoch": 0,
+    "load_goal_phase": 0,
+    "load_goal_reference": {
+      "Unknown00": 0,
+      "Index": -1,
+      "Hash": 2166136261
+    },
+    "ordinary_oversoul_deadline": false,
+    "qualification_only": false,
+    "requested": {
+      "generation": 1,
+      "enabled": true,
+      "arguments": [
+        {
+          "timer": {
+            "Enabled": true,
+            "Timer": {
+              "Running": true,
+              "MinElapsedTicks": 0,
+              "MaxElapsedTicks": 300,
+              "ElapsedTicks": 300,
+              "RemainingTicks": 0,
+              "SampleTick": 251,
+              "Rate": 0,
+              "Unknown1C": false,
+              "Unknown20": 0
+            },
+            "Unknown20": false
+          }
+        }
+      ]
+    },
+    "scene": "finale",
+    "sensor_sequence_after": 476,
+    "session_id": "activity-d6d3cd7b-c021-4477-a8d9-029b586f481f",
+    "stage": "waiting"
+  },
+  "source_digest": "5f65e4f1c28dd7540cc03defbc1e162b46a4f05329aa0cebaef8b0e2864a5eb3",
+  "started_unix_milli": 1793416516507,
+  "status": "written"
+}

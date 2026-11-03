@@ -1,0 +1,72 @@
+{
+  "reviewed_utc": "2026-10-27T17:45:00.169227+00:00",
+  "status": "source_native_wire_association_only; no independent causal visual header result",
+  "canonical_case_id": "equipment::sym_3ec6b26e7cffdd22e0ce76ac",
+  "source_ids": [
+    "sym_3ec6b26e7cffdd22e0ce76ac"
+  ],
+  "source_files": [
+    {
+      "file": "v2/internal/db/api.go",
+      "sha256": "c318c5d4a252a542e38376502d02e9f7500b21028886be7657ad1d442f87f131"
+    },
+    {
+      "file": "v2/internal/db/import_references.go",
+      "sha256": "ee8882d5d87463f03c3ce34beaf7537ac1ea908f59df40e1bce744b53b2223a4"
+    },
+    {
+      "file": "v2/internal/db/store.go",
+      "sha256": "ce8b07c15430f1b8fc3df39aed3866f5320a25784c5af16be139617ed2136daa"
+    },
+    {
+      "file": "v2/internal/db/reference_order.go",
+      "sha256": "008b7a658c001ed1a22278adfeff9770509ba56a2bfc13a87a0c114be17dc8e6"
+    },
+    {
+      "file": "v2/internal/bap/resource_state.go",
+      "sha256": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319"
+    },
+    {
+      "file": "v2/internal/bap/selected_reference.go",
+      "sha256": "0dcf94709064c813685d77bfee9b47a0395dd5654ce94fbb820aa89b4f31c501"
+    }
+  ],
+  "source_chain": [
+    "APIMutate TransferItem moves the existing whole item into the backpack and calls rebuildCharacterReferencesTx before commit.",
+    "rebuildCharacterReferencesTx preserves existing reference orders. A returning item has no prior selected reference, so its ItemOrder remains nil; upsertSelectedItemReferenceTx calls allocateItemOrderTx.",
+    "allocateItemOrderTx atomically increments character_inventory_state.next_item_order and returns the prior value. Store.NextItemOrder reads that independent state; current inventory materialization emits it at native selected field 3.0, biased signed32. Per-entry Meta[1] is selected entry field 3."
+  ],
+  "original_trace": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/vault-roundtrip-001/cases/eq-vault-roundtrip-001/decrypted_bap.frozen.jsonl",
+  "original_trace_sha256": "bc4fb2f0aae7cf12e20f3dfd214dc07e72458d26cdc68c9dbcf1b5540ddd8b1c",
+  "exact_original_join": "re-reference-order-001/original-vault-allocation-join.json",
+  "exact_original_join_sha256": "0acf76925b3dd34f9adb6536403724f382b8dda6c6d4ac7dce765d5d38e74d67",
+  "observations": [
+    {
+      "request": 9443,
+      "success": 9446,
+      "prior_selected": 9383,
+      "prior_header": 57,
+      "publication": 9445,
+      "returned_key": "60000019d4579372",
+      "reference_slot": 93,
+      "assigned_order": 57,
+      "next_header": 58
+    },
+    {
+      "request": 9622,
+      "success": 9625,
+      "prior_selected": 9548,
+      "prior_header": 58,
+      "publication": 9624,
+      "returned_key": "60000019d42416a6",
+      "reference_slot": 63,
+      "assigned_order": 58,
+      "next_header": 59
+    }
+  ],
+  "visible_context": "Root reviews 130\u2013134 accepted native returned membership and vault actions. Root 157 separately accepted per-entry ItemOrder drawer routing. Neither result independently varies this header.",
+  "limits": [
+    "Numerical allocation association only. No header-only input, new transaction, grant, stack touch, capacity/count, wrap policy or independent visual effect.",
+    "Existing source default/native item-add and current server allocation paths are distinct implementations. This receipt joins the current server transaction and original received native state; it does not prove guest-local counter allocation occurred."
+  ]
+}

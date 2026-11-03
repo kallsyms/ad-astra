@@ -1,0 +1,188 @@
+{
+  "status": "corrected_source_only_provider_input_contract_proposed",
+  "supersedes_proposed_grade_only": "proposal001.json verified-observational request is withdrawn. Actual source/execution records and their limits remain unchanged.",
+  "source_id": "sym_70dba00c889ba817f3029e23",
+  "owner": "equipment/inventory.json#/declarations/927",
+  "symbol": "identity.Item.TalentGridHash",
+  "classification": "supporting-provider-input",
+  "proposed_contract": "The item-level provider talentGridHash supplies a nonzero installed-grid lookup and compatibility-validation input. The executed323 API-export\u2192typed import\u2192persisted talents\u2192ordinary native writer passes matching4027063972 to compact Grid132 and specifically skips a different installed grid4247453613. This is a provider-input/source-forwarding contract linked to the independently qualified Grid leaf; it is not a new imported-target visual observation.",
+  "native_status": "N / existing current_run not_started remains unchanged",
+  "linked_native_leaf": {
+    "source_id": "sym_5ddaaf45585fa3ef79325232",
+    "owner": "equipment/inventory.json#/declarations/1571",
+    "symbol": "investment.TalentState.Grid",
+    "review": 206,
+    "existing_status": "verified-causal",
+    "consumer": "Native carried-item tooltip/editor; RuntimeItemState root4.2 optionalbiased signed16",
+    "reuse": "Already-qualified Grid leaf semantic endpoint only. No alias or new visual grade for927."
+  },
+  "exact_chain": [
+    {
+      "path": "v2/internal/identity/client.go:157",
+      "operation": "json talentGridHash \u2192 Item.TalentGridHash"
+    },
+    {
+      "path": "v2/internal/db/import_talents.go:21",
+      "operation": "hash := item.TalentGridHash; TalentGridByHash(hash); require hash == def.TalentGridHash; state.Grid = grid.Index"
+    },
+    {
+      "path": "v2/internal/investment/talents.go:78",
+      "operation": "Installed map keyed by g.Hash; lookup returns g.Index132 for4027063972"
+    },
+    {
+      "path": "v2/internal/db/import.go:217,303",
+      "operation": "Calls importTalents and INSERT/UPSERT marshaled state in item_talent_state transaction"
+    },
+    {
+      "path": "v2/internal/db/import_talents.go:116",
+      "operation": "ItemTalentsForCharacter reads stored talent state"
+    },
+    {
+      "path": "v2/internal/bap/stored_inventory.go:50",
+      "operation": "loadRuntimeItemStates assigns s.Talents=t.State for matching runtime key"
+    },
+    {
+      "path": "v2/internal/bap/item_state.go:114",
+      "operation": "writeRuntimeItemState writes native Grid biased16 leaf"
+    },
+    {
+      "path": "infrastructure/talent-grid-hash-wrapper001/native-decode001.json",
+      "operation": "Complete emitted155B item and companion bodies independently decode Grid132/Progression109/XP5000"
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "v2/internal/investment/talents.go",
+      "executed323_sha256": "8d1f9b534a4cd086eeaadcc5f0c3d320acc18e3afd14019d1a170e5a555f8253",
+      "current_sha256": "8d1f9b534a4cd086eeaadcc5f0c3d320acc18e3afd14019d1a170e5a555f8253",
+      "whole_file_equal": true
+    },
+    {
+      "path": "v2/internal/investment/talent_grids.json",
+      "executed323_sha256": "53a732ad581f33fd7c4c379705150b86baf971a130fb8a5ece2130600f9c7ac5",
+      "current_sha256": "53a732ad581f33fd7c4c379705150b86baf971a130fb8a5ece2130600f9c7ac5",
+      "whole_file_equal": true
+    },
+    {
+      "path": "v2/internal/investment/api_items.go",
+      "executed323_sha256": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1",
+      "current_sha256": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1",
+      "whole_file_equal": true
+    },
+    {
+      "path": "v2/internal/db/import.go",
+      "executed323_sha256": "a6a3902202121cf1b5d67f13e3a0c0d3daa94113e3559e50396194d5c7139d7e",
+      "current_sha256": "a6a3902202121cf1b5d67f13e3a0c0d3daa94113e3559e50396194d5c7139d7e",
+      "whole_file_equal": true
+    },
+    {
+      "path": "v2/internal/db/import_talents.go",
+      "executed323_sha256": "eb735ba7f7707026789f8c2a34f3c3c414a3ebed1cdbcdc7e8685577df858733",
+      "current_sha256": "eb735ba7f7707026789f8c2a34f3c3c414a3ebed1cdbcdc7e8685577df858733",
+      "whole_file_equal": true
+    },
+    {
+      "path": "v2/internal/identity/client.go",
+      "executed323_sha256": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860",
+      "current_sha256": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860",
+      "whole_file_equal": true
+    },
+    {
+      "path": "v2/internal/destinyapi/item_state.go",
+      "executed323_sha256": "d20f32818ad3b88e1e1bc3ef3ae55a4085a3c95fec16dd34006ca8fd847674b4",
+      "current_sha256": "0a57d83431084e7b5a65bb855809f38f969c52482336a14252d93373e13c7d44",
+      "whole_file_equal": false,
+      "excluded_deltas": "Approved ItemDye field rename and eligibility-fallback comment only; no talentGridHash assignment change.",
+      "only_listed_symbols_comments_whitespace_differ": true
+    },
+    {
+      "path": "v2/internal/bap/api_inventory.go",
+      "executed323_sha256": "6561047513624c20a675a90784f16268dc90b43fef89bc88aefe37f6d0e7a204",
+      "current_sha256": "6561047513624c20a675a90784f16268dc90b43fef89bc88aefe37f6d0e7a204",
+      "whole_file_equal": true
+    },
+    {
+      "path": "v2/internal/bap/equipment_record.go",
+      "executed323_sha256": "e0d92f5f031e3d01b0a671e54c5b505bfb2c8b0f918194cea5fd8d123c8cea3e",
+      "current_sha256": "e0d92f5f031e3d01b0a671e54c5b505bfb2c8b0f918194cea5fd8d123c8cea3e",
+      "whole_file_equal": true
+    },
+    {
+      "path": "v2/internal/bap/resource_state.go",
+      "executed323_sha256": "7a8f34728ed5b1262424a9d361bd96d7c5c1486ede2599c19f9a15f9fce6008c",
+      "current_sha256": "47883c016abd953948d8b5c0d4779e67b6d8e3d3f3f257d0b6f34f7add95c2ee",
+      "whole_file_equal": false,
+      "excluded_deltas": "Approved account field60 symbol/legacy JSON tag and allocator comment only; character/native talent writer unchanged.",
+      "only_listed_symbols_comments_whitespace_differ": true
+    },
+    {
+      "path": "v2/internal/bap/stored_inventory.go",
+      "executed323_sha256": "b026343a88bab276be3dde5d0e6299e71c1b39c31943f0475203d6bf35ac783c",
+      "current_sha256": "1c28e5484e76e17e31c6c206695f80663fc3a2ac063b5cff6816c4ef839e869a",
+      "whole_file_equal": false,
+      "excluded_deltas": "Approved neutral ValueSelectors symbol/comment only; talent overlay onto stored item state unchanged.",
+      "only_listed_symbols_comments_whitespace_differ": true
+    },
+    {
+      "path": "internal/bitstream/bits.go",
+      "executed323_sha256": "91d974722c3a0604c64024d15304976ddfe45cbeaca33d3cf2cf8dd42e26e3f2",
+      "current_sha256": "91d974722c3a0604c64024d15304976ddfe45cbeaca33d3cf2cf8dd42e26e3f2",
+      "whole_file_equal": true
+    },
+    {
+      "path": "v2/internal/bap/item_state.go",
+      "executed323_path": "/tmp/d1-general-vault-take001/combined-private-source004/v2/internal/bap/item_state.go",
+      "executed323_sha256": "d3273e42102aa1dc16d0eaa60f7aee3cf0f1f02cc2b8b689bac81b7e87bf4a07",
+      "current_sha256": "62f6556d4b94d5156717ae1276e03bd175e500bef6b736f02d80e67ced663099",
+      "only_difference": "Approved neutral ValueSelectors field/comment rename with legacy JSON held; full native item reader/writer tokens match after reversing that symbol and ignoring comments/whitespace.",
+      "grid_leaf_write": "writeRuntimeItemState writes optional(uint16(s.Talents.Grid)^0x8000,16), current line114; unchanged between executed323/current."
+    }
+  ],
+  "retained_execution_pins": [
+    {
+      "path": "infrastructure/talent-grid-hash-wrapper001/producer-output001.json",
+      "bytes": 110396,
+      "sha256": "a13f6f33271e6998480b99d3503dd8fcef954a42e4fdd355f42f31a916102ba6"
+    },
+    {
+      "path": "infrastructure/talent-grid-hash-wrapper001/native-decode001.json",
+      "bytes": 2881,
+      "sha256": "407bc2d52654dcdbe1ea30cf86bc56be0845a50084c3ea7df21d0fe91be71499"
+    },
+    {
+      "path": "infrastructure/talent-grid-hash-wrapper001/source-pins001.json",
+      "bytes": 3248,
+      "sha256": "05d85ee53902dc95d98b7225abfdc9d8938d75d9d440b00c75beac1e41d1a184"
+    },
+    {
+      "path": "infrastructure/talent-grid-hash-wrapper001/import_witness001_test.go.txt",
+      "bytes": 6084,
+      "sha256": "f9651eb0438faf01431dc271d89eca117b40242dd8e02b7b50fc99076229377b"
+    },
+    {
+      "path": "infrastructure/talent-grid-hash-wrapper001/test001.log",
+      "bytes": 601,
+      "sha256": "609197cea217dfce2595b53f1051c7c34d91093c113a587d12b01dd95f5af688"
+    },
+    {
+      "path": "infrastructure/talent-grid-hash-wrapper001/installed-grid-row001.json",
+      "bytes": 13927,
+      "sha256": "c2cb7a6fbf540c433d625f9105dd85ee9aaaf380fe40f511d9199a314754bf57"
+    },
+    {
+      "path": "infrastructure/talent-grid-hash-wrapper001/proposal001.json",
+      "bytes": 7567,
+      "sha256": "ce4a08881470826b6ea9fc5e9e86c1192806fe002a7c08ba897730ed5c9eb507"
+    }
+  ],
+  "prior_proposal_sha256": "93ec48c2cc6018037f8aa4c63a4d57b9d2668fcc8742fcd46f436eb5871340a4",
+  "prior_proof_sha256": "970c077c93cd24f844f75c9345cf3432a5a825e5a064c2391b5f901d6c4f3766",
+  "limits": [
+    "No new execution/native/UI, no zero-hash fallback execution claim, no all-grid validation or curve/purchase/earned meaning.",
+    "Imported item target key6001000000000024 differs from original Lift target60000019d42416a9; only exact Striker33478/grid132/progression109/XP5000 tuple is associated. No fullbody/node-history/identity equivalence.",
+    "Fresh independent import stores, not causal same-item ABA. Other exported provider metadata and disclosed XP5000 preparation retain original323 limits.",
+    "The original Lift UI used another item runtime key. No new imported target UI was observed; source forwarding does not create a new visual association.",
+    "Root323 installed Hash/ProgressionHash acceptances and root206 Grid causal leaf retain their own scopes;927 is source-only.",
+    "Current zero/omitted fallback is not executed by these records. Wrong progression-hash control is supporting context only."
+  ]
+}

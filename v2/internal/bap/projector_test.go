@@ -548,7 +548,7 @@ func TestProjectD1ShowcaseSeedIncludesIconicWeaponsAndQuests(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got := state.ObjectiveSelectors[0]; got != expected.selector {
+			if got := state.ValueSelectors[0]; got != expected.selector {
 				t.Fatalf("showcase key %#x selector = %d, want %d", child.Key, got, expected.selector)
 			}
 		}

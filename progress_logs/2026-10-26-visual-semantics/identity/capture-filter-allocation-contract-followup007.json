@@ -1,0 +1,82 @@
+{
+  "id": "identity.capture-filter-allocation-contract-followup007",
+  "created_utc": "2026-10-29T10:12:57.897345+00:00",
+  "decision": "unsupported_map1_prerequisite_confirmed; exact_closed_run_failed_field_unrecorded",
+  "scope": "Bounded existing source/contracts only; no new RE/runtime and no revised live result",
+  "prior_review_correction": "The prior review accepted synthetic map1 fixtures without distinguishing authored resource group1 from the F33 raw map association. This follow-up corrects that source assumption; prior review and zero-write refusal history are preserved.",
+  "evidence": [
+    {
+      "path": "tools/rpcs3_sensor_catalog.py",
+      "sha256": "f8d5966219abeed99ad720eb0af8403604b19f62689021a94c9d609f0f417a74"
+    },
+    {
+      "path": "tools/package_sensor_catalog.py",
+      "sha256": "e7bba90054d13fd0c709e7f08c58c6c5ffe7cb0d860918488bb69b8a9ec29e3b"
+    },
+    {
+      "path": "v2/internal/bap/content/moon_world_sensor_catalog.json",
+      "sha256": "f3152ea627fe8a6c6cac7f6a8df12dac48ec93b407295dc9378583eab7ea43d7"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/moon_capture_filter_context.py",
+      "sha256": "e38ef5b261f7b3d8d0a228bc09c453794a5c4be8f6ab25049649efadf4b21581"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/read_moon_capture_filter.py",
+      "sha256": "216ba83099a783b248dafa04b5e572e47eab27c39649596144b2578757ced331"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/read_crota_volume_source.py",
+      "sha256": "d4065038ad9c046420505b188caf55ec36168e5739554bf9cedf550cb99ade3e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/sensor-catalog-map-association-source-review.json",
+      "sha256": "cdc446b86ad1aeb7e934889dd4eeb9ad4ba0325cafb443ba218222f355afb94d"
+    },
+    {
+      "path": "captures/ps3/analysis/peer-parity-20260929/sensor-placement-native.txt",
+      "sha256": "dda482492436593637c95e43cf5741770063b14a072e8e2f720199c726021495"
+    }
+  ],
+  "authored_rows": [
+    {
+      "path": "/scenario/scenes/0/sensors/201",
+      "key": "25211add:33:222",
+      "global_placement": true,
+      "resource_groups": [
+        1
+      ],
+      "auth_schema": "80800750",
+      "sense_schema": null
+    },
+    {
+      "path": "/scenario/scenes/0/sensors/203",
+      "key": "25211add:33:226",
+      "global_placement": true,
+      "resource_groups": [
+        1
+      ],
+      "auth_schema": "80800750",
+      "sense_schema": null
+    }
+  ],
+  "contract": [
+    "package_sensor_catalog.scene_roster sets global_placement from placement.map_bubble==-1. ResourceGroups are separately derived from membership in authored resource arrays. Group1 does not establish raw sensor+3c==1.",
+    "rpcs3_sensor_catalog serializes activity as the raw unsigned sensor+3c word. Exact native001df644 treats it as signed: association equal to current map OR negative OR>127 passes this map filter; pending/dirty/barrier conditions remain separate.",
+    "The qualifier incorrectly hardcodes entry.activity==1, and observe/read_filter_pair repeat the same hardcodedmap1 prerequisite. Global placement is a concrete reason not to infer that word from resource group.",
+    "Registry/span and28-byte source-pair addressing, resource+104 controller link, catalog resource/sensor addresses and schema roles otherwise match the retained source contract. The signed helper and old catalog resolver coincide for positive handles; they differ for signed asset-bank handles. Missing actual handles/addresses prevent diagnosing any signed-bank mismatch here."
+  ],
+  "smallest_correction": [
+    "Capture exact raw catalog.activity and verify actual sensor+3c equals it at qualification; require source-grounded native map eligibility for the already-guarded Current8/map1 rather than forcing an invented value.",
+    "Pin that exact observed raw association in each A/B binding and both compact tails. Carry it into read_filter_pair and its identity comparisons; preserve exact namespace/key/schema/full handles, source links and Current8.",
+    "Do not hardcodeffffffff from global_placement, accept arbitrary foreign map words, remove map/source guards, or broaden namespaces. Constructor-to-exact-cache-value meaning is not inferred.",
+    "Journal FilterContextRejected.sample before propagating refusal, preserving actual entry/pair/allocation/receiver/sensor values and final ownership guard; no extra diagnostic reads required.",
+    "Use focused fixtures for eligible captured local/global association, rejected ineligible association and drift. No field publication or another run follows solely from this contract finding."
+  ],
+  "limits": [
+    "Run001 line69 combines several conditions and actual values were not retained. This proves a wrong prerequisite, not which condition failed in that run.",
+    "Authored/old S05 record presence is not fresh native allocation or B eligibility proof.",
+    "Setup-only zero requests/receipts remains no field-specific visual/native result.",
+    "No production tool/source edits, GPU/control/RE leases, test/build/native execution by reviewer in this follow-up."
+  ]
+}

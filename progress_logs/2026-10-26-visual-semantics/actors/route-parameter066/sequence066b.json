@@ -1,0 +1,47 @@
+[
+  {
+    "step": "race066b",
+    "argv": [
+      "go",
+      "test",
+      "-race",
+      "-p",
+      "2",
+      "-count=1",
+      "-json",
+      "./v2/internal/bap",
+      "-run",
+      "^TestRoute066(WholeWriterAndSameActuator|ExpiredQueueWritesNothing)$"
+    ],
+    "env_overrides": {
+      "CGO_ENABLED": "1"
+    },
+    "exit_code": 0,
+    "log": "/tmp/d1-route-parameter066/evidence/race066b.log"
+  },
+  {
+    "step": "staticcheck066b",
+    "argv": [
+      "/home/nickgregory/.cache/go-build/75/754ae9c0a4a235b017a64858b0294b30854c885ff23f739c7a1a57f619c90a6c-d/staticcheck",
+      "./v2/internal/bap"
+    ],
+    "env_overrides": {},
+    "exit_code": 0,
+    "log": "/tmp/d1-route-parameter066/evidence/staticcheck066b.log"
+  },
+  {
+    "step": "build066b",
+    "argv": [
+      "go",
+      "build",
+      "-p",
+      "2",
+      "-o",
+      "/tmp/d1-route-parameter066/bin/d1-v2-server066",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "env_overrides": {},
+    "exit_code": 0,
+    "log": "/tmp/d1-route-parameter066/evidence/build066b.log"
+  }
+]

@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "canonical_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "control_handle": "80800c93",
+  "required_word_offset": "04",
+  "word_width": 32,
+  "bias": "80000000",
+  "cases": [
+    {
+      "wire_hex": "003000000004000100000000",
+      "consumed_bits": 96,
+      "explicit_native_word": true,
+      "legacy_value": 0,
+      "encoded_word": 2147483648
+    },
+    {
+      "wire_hex": "ff0000000003fc00ffffffff",
+      "consumed_bits": 96,
+      "explicit_native_word": true,
+      "legacy_value": -2147483648,
+      "encoded_word": 0
+    },
+    {
+      "wire_hex": "03bfffffffec0411811c9dc5",
+      "consumed_bits": 96,
+      "explicit_native_word": true,
+      "legacy_value": 2147483647,
+      "encoded_word": 4294967295
+    },
+    {
+      "wire_hex": "0370000465040401811c9dc5",
+      "consumed_bits": 96,
+      "explicit_native_word": true,
+      "legacy_value": 9000,
+      "encoded_word": 2147492648
+    }
+  ],
+  "native_units_or_recipient_claim": false
+}

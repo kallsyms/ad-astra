@@ -1,0 +1,51 @@
+{
+  "status": "focused tests and one isolated build passed; no runtime",
+  "toolchain": "go version go1.26.3 linux/amd64",
+  "cpu_limit": {
+    "GOMAXPROCS": 2,
+    "go_build_p": 2
+  },
+  "tests": [
+    "--- PASS: TestVisualEquipmentItemXPCommitPublicationAndNativeRestoreGuard (0.10s)",
+    "--- PASS: TestVisualEquipmentItemRejectsIllegalScalarAndStaleItem (0.03s)",
+    "--- PASS: TestVisualEquipmentCountPreservesOrderHeaderAndRollsBackInvalidQuantity (0.03s)",
+    "--- PASS: TestVisualEquipmentOperationRequiresExactSHAAndUsesExistingTransfer (0.08s)",
+    "--- PASS: TestVisualEquipmentLockRejectsDifferentFieldAndChangedContext (0.03s)",
+    "--- PASS: TestVisualEquipmentLockSeparatesCommitFromWholeWriteAndRestores (0.08s)",
+    "--- PASS: TestVisualMaterialRequirementNativeBodyControl (0.00s)",
+    "--- PASS: TestVisualMaterialInputsOnlyReviewedControl (0.00s)",
+    "--- PASS: TestVisualProbePatchChangesOnlyRequestedField (0.00s)",
+    "--- PASS: TestVisualProbePatchRejectsUnknownOrUnqualifiedParent (0.00s)",
+    "--- PASS: TestVisualProbeTypedCodecRetainsObjectiveAliasesAndRejectsInvalidPhase (0.00s)",
+    "--- PASS: TestVisualProbeJSONRejectsTrailingRequest (0.00s)",
+    "--- PASS: TestVisualProbeCannotPublishWithoutQualifiedAdmission (0.00s)"
+  ],
+  "test_log_sha256": "235ed02c61c1544195cee1761b864642bdacbdb8c66535668bcf6f526434bd79",
+  "build_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "binary_sha256": "6d088618883d08bfb2dc46a6e4f783846462620168574940d54e759bc7df0528",
+  "binary": "/home/nickgregory/d1-visual-semantics-20261026/equipment/bin/d1-v2-server-material-probe",
+  "source_manifest_before_sha256": "a0eca994c49d23e3510c690396472a389d14b9daea70139dcfdaa5eb4b94f19d",
+  "source_manifest_after_sha256": "efbd848be03037967d94433fe39d8fa86c825577853176e33f2117fb648c4698",
+  "source_changed_files": [
+    {
+      "path": "v2/internal/bap/visual_semantics_equipment_item_fixture.go",
+      "old": "602512d0d5919dfc674b0e963ba0b29aa2467d4ecce49903e8da94b5d14251a6",
+      "new": "27c6510eb5a0ffd8d9768d4234c3c50a86662d3de6606b83d82b42c71731749d"
+    },
+    {
+      "path": "v2/internal/bap/visual_semantics_equipment_material_fixture.go",
+      "old": null,
+      "new": "2e72aa837de5417966064e75187367f373bd2125ecca6cd0ad32ec0c33c26c89"
+    },
+    {
+      "path": "v2/internal/bap/visual_semantics_equipment_material_fixture_test.go",
+      "old": null,
+      "new": "a421610df61e7eb796a826830587c7a06b3d9bcb3a84868a87847bc727742458"
+    }
+  ],
+  "old_binary_sha256": "f40c003a0daf440e32fcbfad958cab11d549bf76e6755e0f4b7ddf81a8fc0333",
+  "initial_setup_failure": {
+    "log_sha256": "56c36e6281e9bb20d9a629f3ab855fc5adae44af8470ee16dc3b37b10e1d71f8",
+    "reason": "Concatenated -p2 stopped at package setup before tests/build. The corrected -p 2 invocation passed; original log preserved."
+  }
+}

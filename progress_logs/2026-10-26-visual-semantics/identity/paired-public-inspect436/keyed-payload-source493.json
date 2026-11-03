@@ -1,0 +1,81 @@
+{
+  "id": "type1-keyed-payload-source493",
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "spans": [
+    {
+      "schema": "808045da",
+      "start": "0118b4d8",
+      "stop_exclusive": "0118b520",
+      "file_offset": 18330840,
+      "bytes": 72,
+      "sha256": "9b74d951a529426b39e8b7ffd9d81ca42b52eea99dd3013fda1784f9611de4c7",
+      "raw_hex": "808045da000000a0000000a000000000000000140000000800000008000000003f00000006000000ffffffff000000000000004000000000000000000000007cf4a35a7700000000"
+    },
+    {
+      "schema": "80801732",
+      "start": "0115b300",
+      "stop_exclusive": "0115b348",
+      "file_offset": 18133760,
+      "bytes": 72,
+      "sha256": "94b038b17f2315376a7b2c65d05223faaf4921fa2e802cb2795b82a32ba0bc0e",
+      "raw_hex": "80801732000000a8000000a000000018000000000000000000000000000000003f00000006010000ffffffff00000000000000400000000000000000000000080000000800000001"
+    }
+  ],
+  "contracts": [
+    {
+      "schema": "808045da",
+      "first_field": {
+        "index": 0,
+        "type_id": 6,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 0,
+        "bit_width": 64,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 8,
+        "bit_or_hash": 8,
+        "tag": 0
+      },
+      "array": {
+        "capacity": 20,
+        "child_handle": null,
+        "child_stride": 8,
+        "child_field_count": 0,
+        "scalar_field": {
+          "index": 0,
+          "type_id": 6,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 64,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 8,
+          "bit_or_hash": 8,
+          "tag": 0
+        }
+      }
+    },
+    {
+      "schema": "80801732",
+      "first_field": {
+        "index": 0,
+        "type_id": 6,
+        "has_presence": true,
+        "nested_handle": 4294967295,
+        "aux0": 0,
+        "bit_width": 64,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 0,
+        "bit_or_hash": 0,
+        "tag": 0
+      },
+      "array": null
+    }
+  ],
+  "source433_equipped_field": "808017a5.field5 at+ab0, nested808045da has total native stride160/capacity20/elementstride8. The generated wrapper field offset8 is its element-stride metadata, not an eight-byte prefix added to the enclosing160-byte field. Next profile field begins+b50.",
+  "item_key": "80801732 first presence-gated64-bit field has native object offset0; class3 stridea8/schema1732 is separately checked at runtime.",
+  "limits": "Keyed-payload structure only. No preview UI input pointer/first-key or final assembly/rendering claim."
+}

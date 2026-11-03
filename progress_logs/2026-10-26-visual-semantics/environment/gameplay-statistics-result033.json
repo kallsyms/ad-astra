@@ -1,0 +1,119 @@
+{
+  "case_id": "environment::ENV.FIELD.ActivityGlobalDefinition.HasGameplayStatistics",
+  "source_id": "sym_2402865ff953a3bab7ea58e5",
+  "status": "scoped_source_policy_proposal_pending_root_review",
+  "new_runtime": false,
+  "new_visual_experiments": 0,
+  "proposal": "HasGameplayStatistics controls the initial F15 statistic-vector layout: true emits23 present zero-valued per-player statistics and20 present zero-valued totals; false emits both vectors explicitly present-empty. This is an initial scoreboard construction policy, not a new UI or earned-statistics result.",
+  "actual_producer_path": [
+    "activityGlobalDefinition derives HasGameplayStatistics as !isCinematicActivityType(selection.ActivityType).",
+    "Real admitSelectedAccountCore retains that definition and calls admissionSensorRecords/admissionScoreboard.",
+    "admissionScoreboard passes core.Definition.HasGameplayStatistics directly to initialActivityScoreboard.",
+    "initialActivityScoreboard uses zeroFloatVector(23)/(20) for true, empty nonnil vectors for false, then ordinary ActivityScoreboard.record and selected-account serializer.",
+    "Actual writeMessages writes the complete constructor burst. Post-writer plaintext S05 payload is independently framed and decoded against native808008d0 descriptors."
+  ],
+  "fixture": {
+    "private_input": "Same copy of Restoration definition under private hash0xf0330001 with two explicit category inputs Cinematic/Patrol. Both set GameplayClockInitiallyPaused=true.",
+    "synthetic_world": 700,
+    "synthetic_character": 901,
+    "source_is_primary": true,
+    "real_computed_definitions_differ_only_HasGameplayStatistics": true,
+    "all_other_decoded_native_F15_fields_equal": true,
+    "production_registration_or_source_mutated": false,
+    "live_Director_or_native_client": false
+  },
+  "source_provenance": {
+    "v2/internal/bap/activity_global_definition.go": "f44bb7f49422aee6e8aca7d2eca567dcad6b473d68110a1b790bdb8796af2a99",
+    "v2/internal/bap/activity_scoreboard.go": "3d8124230f4f11381ad47ed9e98143227d20f791554ee6bb30477b43b2b4b60c",
+    "v2/internal/bap/selected_account_core.go": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b",
+    "v2/internal/bap/selected_account_sensor_admission.go": "8c57399e2e5f2ad843fb4274c28f19955992754ba671fc9a80c9a995ef00a5f9",
+    "v2/internal/bap/server.go": "8fca17f8360658f92c77286e516a1e81ad9d318386e1a5b8c2b9cd157269ed57"
+  },
+  "execution": {
+    "production_stage_and_overlay": "Same production-only source/effective overlay as root290 source032, plus test033; unchanged shared sources.",
+    "shared_test_helper": "gameplay-initial-pause032/witness032_test.go.txt pause032Rows reads actual post-writer payloads; no duplicated producer implementation.",
+    "focused_method": "TestVisualInitialStatistics033",
+    "passed": true,
+    "elapsed_seconds": 1.758,
+    "source_and_writer": "Real methods with existing complete-write test transport; no live network peer.",
+    "Go_slot_released": true
+  },
+  "native": {
+    "schema": "808008d0",
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "records": 2,
+    "record_bits": [
+      243,
+      1662
+    ],
+    "player_statistic_counts": [
+      0,
+      23
+    ],
+    "total_statistic_counts": [
+      0,
+      20
+    ],
+    "both_vector_presence_bits_true": true,
+    "empty_distinct_from_omission": true,
+    "every_nonempty_value_present_binary32_zero": true,
+    "complete_record_extent_and_zero_padding": true,
+    "independent_framing": "17-byte selected response declared body length, complete S05 ownership/sequence/start/record/tail; record bytes equal actual post-writer extracted bytes.",
+    "held": "One player/character901, one team, definition hash, entry vector, clock0/world700, and every other native leaf are equal after excluding only the two statistic vectors."
+  },
+  "qualified_downstream_context": {
+    "reviews": [
+      118,
+      119,
+      120,
+      121,
+      168,
+      288,
+      289
+    ],
+    "primary_parent": "root289 presentation::ActivityScoreboardPlayer.Statistics; root288 exact ActivityScoreboard.Players carrier",
+    "role": "Those original native statistic vectors carry selected player Results values. This witness establishes how the policy initializes that same native member, not a new effect for any slot.",
+    "no_new_visual_claim": "No empty-vector/default fallback screenshot, stat suppression, new statistic label or hot-refresh result is claimed."
+  },
+  "proposed_acceptance_scope": "Source-policy observational role: initial statistic-vector initialization on the exact admitted scoreboard member whose Results consumer is already qualified. No independently observed Boolean UI contrast.",
+  "limits": [
+    "Synthetic category-controlled constructor execution, not an ordinary selectable Restoration cinematic variant or live category comparison.",
+    "False sends explicit empty vectors; it is not omission and does not establish that later gameplay statistic updates are disabled.",
+    "True initializes23 player slots and20 totals for this serving constructor; native capacities64/24 and every-slot semantic meaning remain separate.",
+    "No new image, empty-vector visible behavior, all-statistic absence semantics, later accumulation/rewards policy or earned statistics.",
+    "Prior root111 hot-update non-refresh and inconclusive slots10/11/20 remain; exact root168 slot10 context stays distinct.",
+    "No ActivityAdmissionLayout.HasGameplayStatistics, helper parameters, containers, sibling values or ActivityType semantic promotion."
+  ],
+  "artifacts": {
+    "go-test033.log": {
+      "bytes": 375,
+      "sha256": "d6a7e0a8145e4c6b5a1ea5640cd84b54a188c624ae910ccd6800cd24c1b54fd7"
+    },
+    "decode033.py": {
+      "bytes": 4219,
+      "sha256": "06e6741dcd9a98288666a28cd8e585bcde25049e907bfdc4e1030c673180684b"
+    },
+    "constructor-statistics033.json": {
+      "bytes": 3031,
+      "sha256": "0d6a74f156afac561135ed2b64038242e88774265d6960b253c8048ab21672e3"
+    },
+    "native-decode033.json": {
+      "bytes": 20054,
+      "sha256": "ec704de184f3ab93ed59b5d654d6a4e8a9d88213dce806883e438fb5c039f108"
+    },
+    "witness033_test.go.txt": {
+      "bytes": 4046,
+      "sha256": "6bfae49eeaa8eaef956a1526c270de08bda43e492a1f70246a408b2eed21f8f4"
+    }
+  },
+  "evidence": [
+    "environment/gameplay-statistics033/constructor-statistics033.json",
+    "environment/gameplay-statistics033/native-decode033.json",
+    "environment/gameplay-initial-pause-result032.json",
+    "presentation/P16-four-exact-parent-reuse001-proposal.json",
+    "presentation/P16-parent-objective-retained-proof001.json",
+    "presentation/P16-parent-player-retained-proof001.json"
+  ],
+  "NAS_evidence": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/gameplay-statistics033",
+  "owner_ledger_master_changes": false
+}

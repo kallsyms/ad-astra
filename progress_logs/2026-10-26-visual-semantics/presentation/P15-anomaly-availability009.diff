@@ -1,0 +1,63 @@
+--- 008/v2/internal/bap/generated_responses.go
++++ 009/v2/internal/bap/generated_responses.go
+@@ -15,7 +15,7 @@
+ 	return bapwire.GeneratedSummaryState{
+ 		Unknown00:    0x7fffffffffffffff,
+ 		ServerTime:   uint64(now.Unix()),
+-		UnlockFlags:  activityAvailabilityFlags(now),
++		UnlockFlags:  visualAnomalyPolicyFlags(activityAvailabilityFlags(now)),
+ 		UnlockValues: []bapwire.RuntimeUnlockValue{{ID: 37, Value: 2}},
+ 		Unknown2DC:   14,
+ 	}
+--- 008/v2/internal/bap/visual_semantics_anomaly_fixture.go
++++ 009/v2/internal/bap/visual_semantics_anomaly_fixture.go
+@@ -1,12 +1,27 @@
+ package bap
+ 
+-import "fmt"
++import (
++	"fmt"
++
++	"github.com/kallsyms/ad-astra/internal/bapwire"
++)
+ 
+ // This file exists only in the disposable audit source tree. It registers one
+ // authored map/mode for Results UI, without a PvP gameplay or reward policy.
+ const visualAnomalyRegistry uint32 = 0xc2dacaf7
+ 
+ var visualAnomalySelection = DirectorSelection{ActivityHash: 0x3e5612af, ActivityType: 0xebb81a5f}
++
++func visualAnomalyPolicyFlags(flags []bapwire.RuntimeUnlockFlag) []bapwire.RuntimeUnlockFlag {
++	for _, flag := range flags {
++		if flag.ID == 98 {
++			panic("private Crucible visibility input would replace an existing policy")
++		}
++	}
++	// The active Clash group selects hidden state0 for NOT flag98. The
++	// private fixture supplies this service input, without a persistent slot.
++	return append(flags, bapwire.RuntimeUnlockFlag{ID: 98, Status: 2})
++}
+ 
+ func visualAnomalyPublicationKind(core *selectedAccountCore) string {
+ 	if core == nil || core.Role != SelectedAccountPrimaryStream ||
+--- 008/v2/internal/bap/visual_semantics_anomaly_fixture_test.go
++++ 009/v2/internal/bap/visual_semantics_anomaly_fixture_test.go
+@@ -23,6 +23,18 @@
+ 	}
+ 	if flagCount != 1 {
+ 		t.Fatal("private Clash availability must be unique in the existing typed summary projection")
++	}
++	bookCount := 0
++	for _, flag := range generatedSummaryState(time.Unix(1700000000, 0)).UnlockFlags {
++		if flag.ID == 98 {
++			bookCount++
++			if flag.Status != 2 {
++				t.Fatal("private Crucible visibility did not use native true enum2")
++			}
++		}
++	}
++	if bookCount != 1 {
++		t.Fatal("private Crucible visibility input must be unique")
+ 	}
+ 	definition, err := activityGlobalDefinition(visualAnomalySelection)
+ 	if err != nil {

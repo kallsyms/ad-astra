@@ -1,0 +1,170 @@
+{
+  "time": 1793412766.554131,
+  "root": "/mnt/srv/tmp/d1-visual-semantics-20261026/equipment/progression-cui-source011",
+  "ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "windows": [
+    {
+      "name": "actual-vendor-launch001",
+      "start": 13760396,
+      "end": 13761172,
+      "bytes": 776,
+      "file_offset": 13694860,
+      "sha256": "29ea4242f4b089dae4e0eaa5df47b7684aec67c91352a4c4221807aed639c74c",
+      "instruction_words_independently_rechecked": 194
+    },
+    {
+      "name": "vendor-factory-input-preparation002",
+      "start": 8916080,
+      "end": 8916436,
+      "bytes": 356,
+      "file_offset": 8850544,
+      "sha256": "6c14bbdce9b8ad9b3486653c8925bc9ee3b2e918a76fc61cdb8288f148933ac8",
+      "instruction_words_independently_rechecked": 89
+    },
+    {
+      "name": "actual-vendor-payload-factory003",
+      "start": 8916676,
+      "end": 8917044,
+      "bytes": 368,
+      "file_offset": 8851140,
+      "sha256": "3e43cf5dd3ed7d666da7212c28bfda0f5eacae567691e08620392b063485a360",
+      "instruction_words_independently_rechecked": 92
+    },
+    {
+      "name": "payload-constructor004",
+      "start": 8861416,
+      "end": 8862004,
+      "bytes": 588,
+      "file_offset": 8795880,
+      "sha256": "d8017841a0fd65146dc28d2e038638e6f12b29c27f88787da5454e56aa940bb4",
+      "instruction_words_independently_rechecked": 147
+    },
+    {
+      "name": "handler-update005",
+      "start": 8862384,
+      "end": 8862644,
+      "bytes": 260,
+      "file_offset": 8796848,
+      "sha256": "1f037f58a4b9edd28cd3cdf68127e64a6c75696f7b78355597565c32ec0942fa",
+      "instruction_words_independently_rechecked": 65
+    },
+    {
+      "name": "provider-availability006",
+      "start": 8874748,
+      "end": 8874948,
+      "bytes": 200,
+      "file_offset": 8809212,
+      "sha256": "e4e05d43e8d6bc04fff875de67531f735ea3b4a671f156f3523cf9c4cc258385",
+      "instruction_words_independently_rechecked": 50
+    },
+    {
+      "name": "post-launch-state-registration007",
+      "start": 8695000,
+      "end": 8695252,
+      "bytes": 252,
+      "file_offset": 8629464,
+      "sha256": "6c73c88d43b4a60463d24305973a34211a7357199d3618fb34ed22887a228f65",
+      "instruction_words_independently_rechecked": 63
+    },
+    {
+      "name": "diagnostic-value-type-map008",
+      "start": 7682608,
+      "end": 7683432,
+      "bytes": 824,
+      "file_offset": 7617072,
+      "sha256": "451d53315657ad33ea710b32b752b1248c4baf2ae5054cac5cc856e4e378c245",
+      "instruction_words_independently_rechecked": 206
+    },
+    {
+      "name": "handler-vtable009",
+      "address": 20948496,
+      "bytes": 96,
+      "file_offset": 20882960,
+      "sha256": "416d04c57048d23326ab13d21077565ce44890ad7d303f3994aee4df8be7b73e",
+      "words": [
+        25655408,
+        25655416,
+        25573384,
+        25573392,
+        25573400,
+        25573408,
+        25573416,
+        25573424,
+        25573432,
+        25573048,
+        25573056,
+        25573064,
+        25573072,
+        25573080,
+        25655392,
+        25573096,
+        25573440,
+        25573456,
+        25573472,
+        25573488,
+        25573504,
+        25655400,
+        4294967220,
+        0
+      ]
+    },
+    {
+      "name": "diagnostic-type-table-correct010",
+      "address": 20156252,
+      "bytes": 76,
+      "file_offset": 20090716,
+      "sha256": "45d387aa8a95b4927931694a4aa225198b5cf9c6bc7cbcf27a9410d2e311887c",
+      "words": [
+        0,
+        7682656,
+        7682664,
+        7682680,
+        7682672,
+        7682688,
+        7682696,
+        7682704,
+        7682712,
+        7682720,
+        7682728,
+        7682736,
+        7682744,
+        7682752,
+        7683040,
+        7683328,
+        7683340,
+        7683336,
+        0
+      ]
+    },
+    {
+      "name": "diagnostic-type-table-wrong-prior-read011",
+      "address": 20221788,
+      "bytes": 76,
+      "file_offset": 20156252,
+      "sha256": "00fa24743f3d7ee5205d2c1f9ebe4f444a50639183bf759232ca6f10acc5b90c",
+      "words": [
+        4294967295,
+        4294967295,
+        0,
+        4294967295,
+        0,
+        4294967295,
+        0,
+        0,
+        4294967295,
+        4294967295,
+        0,
+        0,
+        0,
+        0,
+        4294967295,
+        4294967295,
+        4294967295,
+        0,
+        4294967295
+      ]
+    }
+  ],
+  "total_instruction_words": 906,
+  "bounds": "Only actual vendor launch/factory/constructor and direct handler callbacks; no global reference/package/program/heap scan or guest access."
+}

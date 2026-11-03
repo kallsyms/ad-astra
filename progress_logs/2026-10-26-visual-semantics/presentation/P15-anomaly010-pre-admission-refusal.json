@@ -1,0 +1,99 @@
+{
+  "id": "P15-Anomaly010-pre-admission-refusal",
+  "status": "setup_inconclusive_no_field_action",
+  "native_pid": 74,
+  "native_start_ticks": 501790678,
+  "source_binary_sha256": "bf24847e757dd4dc3807db2a176afee91b9a9d7a27319a16ba289e3e0c2cf9e1",
+  "trace": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/results-team001/runtime007/server/trace010/decrypted_bap.jsonl",
+  "trace_sha256": "16d62c2e3e98a0077db91dbebc99b7fd6d2b754b69fc170f8d57ba293b987933",
+  "normal_Clash_selection": {
+    "frame": 182,
+    "Director_hash": "3e5612af",
+    "Director_category": "d772a967",
+    "field11_hex": "08afa5d8f20310e7d2cabb0d"
+  },
+  "bounded_window": [
+    {
+      "frame": 182,
+      "connection": 0,
+      "direction": "client_to_server",
+      "message_id": 42,
+      "context": 86,
+      "timestamp": 1793489106.4842808,
+      "payload_bytes": 29,
+      "payload_sha256": "45ceb0a292222c1d9a240b6af2931a740b246d06d37a04bf6393ea908d1a23ac"
+    },
+    {
+      "frame": 183,
+      "connection": 0,
+      "direction": "server_to_client",
+      "message_id": 123,
+      "context": 87,
+      "timestamp": 1793489106.4908843,
+      "payload_bytes": 44,
+      "payload_sha256": "bf2fe541b47ad150298f0c3d80362554f3ab2c5116e9b4e3b6dc4ea7cbbf11c9"
+    },
+    {
+      "frame": 184,
+      "connection": 0,
+      "direction": "server_to_client",
+      "message_id": 123,
+      "context": 88,
+      "timestamp": 1793489106.4909186,
+      "payload_bytes": 89,
+      "payload_sha256": "6fcc23c34511a39c85284ede6d57c4f7e3cb71db0fc68c5875e519e6a3373eb6"
+    },
+    {
+      "frame": 185,
+      "connection": 0,
+      "direction": "server_to_client",
+      "message_id": 43,
+      "context": 86,
+      "timestamp": 1793489106.4909632,
+      "payload_bytes": 191,
+      "payload_sha256": "9596080ca24ea3bcd6712092c4ca59eb06af73f93905c91e8350e0820fc857a5"
+    },
+    {
+      "frame": 186,
+      "connection": 0,
+      "direction": "client_to_server",
+      "message_id": 34,
+      "context": 87,
+      "timestamp": 1793489106.6136606,
+      "payload_bytes": 28,
+      "payload_sha256": "40288bb091940138dcdd741ec42167f586b837bfb692c4d646000b9cd15a7a33"
+    },
+    {
+      "frame": 187,
+      "connection": 0,
+      "direction": "client_to_server",
+      "message_id": 42,
+      "context": 88,
+      "timestamp": 1793489106.6797235,
+      "payload_bytes": 118,
+      "payload_sha256": "c555570f013db44c7e23f066c16dbf49ce72d795018830adde1038b801e416bb"
+    },
+    {
+      "frame": 188,
+      "connection": 0,
+      "direction": "server_to_client",
+      "message_id": 43,
+      "context": 88,
+      "timestamp": 1793489106.6807206,
+      "payload_bytes": 21,
+      "payload_sha256": "05a322b0f0b34f03617ffa0e1ba0bccf55ea4652ec2890c47597f57e16fd6ebc"
+    }
+  ],
+  "server_close": "Clean client EOF; no server handler error logged",
+  "runtime_log": "Client explicitly shutdown and closed main socket; Weasel visible",
+  "original": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/results-team001/runtime007/client/anomaly010-weasel-01.png",
+  "original_sha256": "68cb674aa1c54d3c03d6c7e4253b48ce115de11244bc315676e132bf207b1e24",
+  "no_C10": true,
+  "no_C03": true,
+  "no_Results_or_Team_publication": true,
+  "limits": [
+    "The first failure cause is unresolved; no unsupported protocol absence claim.",
+    "C22 body and peer identity remain only in private trace; no identity export.",
+    "No native Team recipient or Results field test was reached."
+  ]
+}

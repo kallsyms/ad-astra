@@ -1,0 +1,170 @@
+"""One-shot read-only review of the closed Clan links originals."""
+import argparse
+import hashlib
+import json
+import sqlite3
+import sys
+from collections import Counter
+from pathlib import Path
+
+
+def digest(path):
+    result = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            result.update(block)
+    return result.hexdigest()
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--runtime', type=Path, required=True)
+    parser.add_argument('--manifest', type=Path, required=True)
+    parser.add_argument('--tools', type=Path, required=True)
+    parser.add_argument('--elf', type=Path, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    manifest = json.loads(args.manifest.read_text())
+    for entry in manifest['files']:
+        path = args.runtime / entry['path']
+        assert path.stat().st_size == entry['bytes'], entry['path']
+        assert digest(path) == entry['sha256'], entry['path']
+    assert len(manifest['files']) == 105
+    assert digest(args.elf) == 'c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8'
+    sys.path.insert(0, str(args.tools))
+    from analyze_bap7b_capture import parse_bap7b_payload
+    from offline_schema_record import NativeSchemaReader
+    from resolve_bap7b_descriptors import ElfImageClient
+    from verify_bubble_roundtrip import Bits
+
+    client = ElfImageClient(args.elf, 0x10000)
+    reader = NativeSchemaReader(client)
+    account, character = 0x4000000007BAD13F, 0x200000000EF35EC8
+    link_tokens = {(0, 0x1D7BB8F6): 0x80801921, (2, 0x3E3ACE74): 0x808018B7}
+    assert all(client.schema_handle_for_token(token)[0] == schema for (_, token), schema in link_tokens.items())
+    companion_tokens = {0x7D473C17, 0xEB4B8439, 0xE274E8AF, 0x30D274D2}
+    trace = args.runtime / 'evidence/traces/decrypted_bap.jsonl'
+    raw = trace.read_bytes()
+    assert raw.endswith(b'\n')
+    links, companions, parents, requests, envelope_padding = [], [], [], [], []
+    resource_count = 0
+    for line in raw.splitlines():
+        frame = json.loads(line)
+        if frame.get('kind') != 'bap_frame':
+            continue
+        payload = bytes.fromhex(frame.get('payload_hex', ''))
+        meta = {key: frame.get(key) for key in ('frame_order', 'frame_ts', 'context', 'conn_index')}
+        if frame.get('direction') == 'client_to_server' and frame.get('id') == 10 and payload[:2] in (b'\x01\xf8', b'\x01\xf9'):
+            requests.append(dict(meta, opcode=payload[:2].hex(), character_key=payload[2:10].hex() if payload[:2] == b'\x01\xf8' else None))
+        if frame.get('direction') != 'server_to_client':
+            continue
+        resource = payload if frame.get('id') == 123 else None
+        if frame.get('id') == 11 and payload.startswith(bytes.fromhex('00c800ce')):
+            bits = Bits(payload)
+            bits.u(32)
+            if bits.u(5) == 3:
+                size = bits.u(16)
+                resource = bytes(bits.u(8) for _ in range(size))
+                padding = len(payload) * 8 - bits.pos
+                assert 0 <= padding < 8 and bits.u(padding) == 0
+                envelope_padding.append(dict(meta, padding_bits=padding))
+        if resource is None:
+            continue
+        resource_count += 1
+        for parent in parse_bap7b_payload(frame, resource):
+            parent_row = dict(meta, parent=parent.parent_type, parent_key=f'{parent.parent_key:016x}', sequence=parent.sequence, flags=parent.flags, children=[])
+            for child in parent.children:
+                child_meta = dict(token=f'{child.token:08x}', key=f'{child.key:016x}', bytes=len(child.payload), sha256=hashlib.sha256(child.payload).hexdigest())
+                parent_row['children'].append(child_meta)
+                schema = link_tokens.get((parent.parent_type, child.token))
+                if child.key == account and schema:
+                    row = dict(meta, parent=parent.parent_type, parent_key=f'{parent.parent_key:016x}', sequence=parent.sequence, flags=parent.flags, schema=f'{schema:08x}', **child_meta)
+                    if not child.payload:
+                        row['invalidation'] = True
+                    else:
+                        bits = Bits(child.payload)
+                        fields = reader.read(bits, schema)
+                        assert [f['offset'] for f in fields] == ['0', '8', '10', '46']
+                        row['fields'] = fields
+                        row['consumed_bits'] = bits.pos
+                        row['padding_bits'] = len(child.payload) * 8 - bits.pos
+                        assert 0 <= row['padding_bits'] < 8
+                        row['padding_value'] = bits.u(row['padding_bits'])
+                        assert row['padding_value'] == 0
+                        row['full_link'] = bool(parent.flags & 1)
+                        if row['full_link']:
+                            assert all(field['present'] for field in fields)
+                            assert fields[0]['value'] == account and fields[1]['value'] == character
+                            assert len(child.payload) == 81 and row['consumed_bits'] == 644 and row['padding_bits'] == 4
+                        else:
+                            assert [field['present'] for field in fields] == [False, True, False, False]
+                            assert fields[1]['value'] == 0
+                            assert len(child.payload) == 9 and row['consumed_bits'] == 68 and row['padding_bits'] == 4
+                        for field, name, length in zip(fields[2:], ['ClanName', 'ClanTag'], [27, 5]):
+                            if field['present']:
+                                units = [entry[0]['value'] ^ 0x8000 for entry in field['value']]
+                                assert len(units) == length
+                                row[name] = dict(units=units, text=''.join(chr(unit) for unit in units).rstrip('\0'))
+                            else:
+                                row[name] = dict(present=False)
+                        row['body_hex'] = child.payload.hex()
+                    links.append(row)
+                if child.key == character and child.token in companion_tokens:
+                    companions.append(dict(meta, parent=parent.parent_type, flags=parent.flags, **child_meta))
+            if any(child['key'] == f'{account:016x}' and child['token'] in ('1d7bb8f6', '3e3ace74') for child in parent_row['children']):
+                parents.append(parent_row)
+
+    full = [row for row in links if row.get('full_link')]
+    phases = [([151, 152], '', ''), ([832, 833], 'VISUAL AUDIT', ''), ([1295, 1296], '', ''), ([1530, 1531], '', 'QZ7'), ([1651, 1652], '', '')]
+    by_frame = {row['frame_order']: row for row in full}
+    assert len(full) == 10 and set(by_frame) == {frame for frames, _, _ in phases for frame in frames}
+    phase_summary = []
+    baseline = by_frame[151]
+    for frames, name, tag in phases:
+        rows = [by_frame[frame] for frame in frames]
+        assert [row['parent'] for row in rows] == [2, 0]
+        assert rows[0]['body_hex'] == rows[1]['body_hex']
+        for row in rows:
+            assert row['ClanName']['text'] == name and row['ClanTag']['text'] == tag
+            assert row['ClanName']['units'] == [ord(c) for c in name] + [0] * (27 - len(name))
+            assert row['ClanTag']['units'] == [ord(c) for c in tag] + [0] * (5 - len(tag))
+            changed = [field['offset'] for before, field in zip(baseline['fields'], row['fields']) if before != field]
+            assert changed == (['10'] if name else ['46'] if tag else [])
+        phase_summary.append(dict(frames=frames, parents=[2, 0], ClanName=name, ClanTag=tag, body_sha256=rows[0]['sha256']))
+    assert all(by_frame[frame]['body_hex'] == baseline['body_hex'] for frame in [152,1295,1296,1651,1652])
+    companion_summary = {}
+    for token in companion_tokens:
+        token_text = f'{token:08x}'
+        rows = [row for row in companions if row['token'] == token_text and row['bytes'] > 0 and (row['frame_order'] in {136,815,1278,1515,1636} if token == 0xEB4B8439 else row['flags'] & 1)]
+        assert len(rows) == 5 and len({row['sha256'] for row in rows}) == 1
+        companion_summary[token_text] = dict(full_frames=[row['frame_order'] for row in rows], bytes=rows[0]['bytes'], sha256=rows[0]['sha256'], all_equal=True)
+    for parent_type in [0,2]:
+        rows = [row for row in parents if row['parent'] == parent_type and row['flags'] & 1]
+        assert len(rows) == 5
+        assert all(len(row['children']) == 2 for row in rows)
+        assert all(row['parent_key'] == f'{account:016x}' for row in rows)
+        assert all(row['children'][1] == rows[0]['children'][1] for row in rows)
+        assert all([(c['token'], c['key'], c['bytes']) for c in row['children']] == [(c['token'], c['key'], c['bytes']) for c in rows[0]['children']] for row in rows)
+
+    closure = json.loads((args.runtime / 'setup/closure001.json').read_text())
+    assert all(row['Status'] == 'exited' and row['Pid'] == 0 for row in closure['containers'].values())
+    stop = json.loads((args.runtime / 'setup/native-stop001.json').read_text())
+    assert stop['status']['processes'] == []
+    restore = json.loads((args.runtime / 'setup/private-restore001.json').read_text())
+    assert restore['private_control_absent'] and restore['launchers_disabled']
+    assert restore['private_config_restored_sha256'] == digest(args.runtime / 'setup/original-config.yml')
+    profile = json.loads((args.runtime / 'setup/source-profile-after001.json').read_text())
+    assert profile['changed'] == [] and profile['paths'] == 73
+    connection = sqlite3.connect(f"file:{args.runtime / 'evidence/closed-server.sqlite'}?mode=ro&immutable=1", uri=True)
+    assert connection.execute('PRAGMA quick_check').fetchone() == ('ok',)
+    assert connection.execute('PRAGMA foreign_key_check').fetchall() == []
+    connection.close()
+    result = dict(trace_sha256=digest(trace), trace_bytes=len(raw), trace_lines=len(raw.splitlines()), manifest_files_rehashed=len(manifest['files']), manifest_bytes=sum(row['bytes'] for row in manifest['files']), pristine_elf_sha256=digest(args.elf), tools={name:digest(args.tools/name) for name in ['offline_schema_record.py','analyze_bap7b_capture.py','resolve_bap7b_descriptors.py','decode_bap_schema_bits.py','verify_bubble_roundtrip.py']}, resource_envelopes_fully_parsed=resource_count, c00ce_padding=envelope_padding, link_records=links, full_link_phases=phase_summary, complete_parents=parents, complete_companion_equality=companion_summary, ordinary_requests=requests, closure=dict(native_processes_empty=True, containers_exited_pid0=True, request_absent=True, config_restored=True, source_profile73_unchanged=True, closed_db_integrity_and_fk_clean=True, client_exit_code=next(row['ExitCode'] for name,row in closure['containers'].items() if name.endswith('client'))), limits=['No UI judgement or canonical acceptance by this parser.','P0 and P2 link copies changed together; per-parent visual attribution unresolved.','Tag with empty Name requires a qualified visible recipient; absence does not establish insensitive/unused Tag.','Companions checked as complete exact bodies; no claim of all-client-cache equality.'])
+    with args.output.open('x') as stream:
+        json.dump(result, stream, indent=2)
+        stream.write('\n')
+    print(json.dumps({key:result[key] for key in ['trace_sha256','manifest_files_rehashed','resource_envelopes_fully_parsed','full_link_phases','complete_companion_equality','closure']}))
+
+
+if __name__ == '__main__':
+    main()

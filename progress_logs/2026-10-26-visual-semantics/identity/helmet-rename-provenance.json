@@ -1,0 +1,49 @@
+{
+  "status": "rename_only_focused_remote_validation_passed",
+  "old_symbol": "investment.HelmetHideInSocial",
+  "new_symbol": "investment.HelmetOffInNonCombat",
+  "decoded_value": 1,
+  "historical_ast_id": "sym_a1eebf44e56dd71aed024155",
+  "stable_semantic_id": "identity.enum.HelmetHideInSocial",
+  "source_evidence": "helmet-mode/receipt.json and native UI Off in Non-Combat Zones",
+  "meaning_limit": "Roster geometry and UI option observed; exact in-world zone predicate remains unqualified",
+  "wire_or_behavior_change": false,
+  "source_files": {
+    "v2/internal/investment/character.go": {
+      "before_sha256": "cba5acff02cb9c8203e1445eb918ea4089e857f3a72762a24a05c9d405cc3764",
+      "after_sha256": "0da1860e93ccb8ead2055f71d921f6676467c8b27242ca52638f74a33aff4444"
+    },
+    "v2/internal/db/helmet.go": {
+      "before_sha256": "fb810e34692c1170c90eb6db1ea82ae9fb581e909e2466d5a8c22369532ecc79",
+      "after_sha256": "be39268bc53dcc45234ec78a669f6d5ddb3778a49ccb5b8a20a258f37ad04971"
+    },
+    "v2/internal/db/preferences.go": {
+      "before_sha256": "fa34c1efbed0de9b20b6917bcaf1e056529ae3752aad1873ea19ce85154e23f7",
+      "after_sha256": "e65b9473af26ea859e5422fc3035313e74216859da1b2a1ecb56f6747d0d48c9"
+    },
+    "v2/internal/bap/settings.go": {
+      "before_sha256": "34039761b4987d03723e52f470a2dff6a02ffd8aaf86de1b67ad05dc47a20aa8",
+      "after_sha256": "5909038ad0111580d829da8c08adfec247f6e174ea10c62389fa4c7cd7da7829"
+    }
+  },
+  "validation": {
+    "host": "epyc2",
+    "base_source": "independent c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659 snapshot",
+    "overlay": "Only the four changed source files; frozen baseline/live server unchanged",
+    "toolchain": "go1.26.3 linux/amd64",
+    "GOMAXPROCS": 2,
+    "go_test_p": 2,
+    "tests": [
+      "TestCharacterIdentityEnums",
+      "TestAccountPreferencesSurviveReopenAndRemainAccountScoped",
+      "TestHelmetSettingUpdatesOwnedAppearanceAndFutureCharacters",
+      "TestSettingsWritePersistsOnlyOwnedPreferences",
+      "TestRetailHelmetDeltasDecodeAndPersistAppearance",
+      "TestSettingsAppearanceRequiresInstalledCharacter"
+    ],
+    "count": 1,
+    "log": "helmet-rename-tests.log",
+    "log_sha256": "6e099fd8e1eae81590e37589e245e67a91b3a23945aa91935aa325b47ade2a32",
+    "notes": "Sessionless fixtures emitted persistence warnings; all six test assertions passed, no skips."
+  }
+}

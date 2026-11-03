@@ -1,0 +1,14 @@
+import sys,json,time,hashlib
+from pathlib import Path
+sys.path.insert(0,'/run/tools')
+from rpcs3ctl import PineClient
+from rpcs3_memory import relocation_lifetime
+from rpcs3_transition_state import verify_peer
+p=Path('/run/observer/times-tiny-read030.json');out=Path('/run/evidence/client/times-tiny030.json');assert not out.exists();proof={'plan_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'started_unix':time.time(),'status':'partial'}
+try:
+ d=json.loads(p.read_text());c=PineClient(28012);l,a=relocation_lifetime(c);assert l['process']==[745,511182920] and l['uuid']=='PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a';verify_peer(28012,l['process'][0]);meta=c.snapshot();assert meta['id']=='NPUB31202' and meta['game-version']=='01.24';proof['lifetime']=l;proof['metadata']=meta
+ addresses=[int(r['address'],16) for r in d['source_guard_words']];expected=[int(r['expected'],16) for r in d['source_guard_words']];before=c.read_many([('read32',x) for x in addresses]);assert before==expected;proof['source_words_before']=[f'{x:08x}' for x in before]
+ first=c.read('read32',0x018eb698);proof['pointer1']=f'{first:08x}';assert first==0x01bc1850;one=c.read('read32',first);second=c.read('read32',0x018eb698);proof['pointer2']=f'{second:08x}';assert second==first;two=c.read('read32',second);proof['schema_words']=[f'{one:08x}',f'{two:08x}'];assert one==two
+ after=c.read_many([('read32',x) for x in addresses]);assert after==before;relocation_lifetime(c,expected=l);verify_peer(28012,l['process'][0]);proof['status']='sampled';proof['interpretation']='Only stable bounded type-path metadata; no clock/UI meaning, pool/model dereference or field effect.'
+except Exception as e:proof['refusal']=str(e)
+proof['finished_unix']=time.time();out.write_text(json.dumps(proof,indent=2)+'\n');print(json.dumps({k:v for k,v in proof.items() if k not in ('source_words_before','metadata')}))

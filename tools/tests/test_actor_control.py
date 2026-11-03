@@ -66,9 +66,94 @@ class ActorControlTests(unittest.TestCase):
             patch("rpcs3_memory.os.open", return_value=10),
             patch("rpcs3_memory.os.close"),
             patch("rpcs3_memory.os.pread", side_effect=[bytes.fromhex("12345678"), data]),
+            patch("rpcs3_memory.referenced_player_transform", return_value=0x602AE300+0xC0+0x90),
+            patch("rpcs3_memory.actor_snapshot"),
         ):
             self.assertEqual(discover_actor_address(client), 0x602AE300+0xC0+0x90)
         client.write_many.assert_not_called()
+
+    def test_sole_nearby_transform_requires_independent_player_identity(self):
+        from unittest.mock import Mock
+        from rpcs3_memory import discover_actor_address
+
+        table, player = 0x602AE300, 0x306E8FB0
+        own_handle = 0x1EFB8000
+        for nearby_owner in ("own", "teammate"):
+            with self.subTest(nearby_owner=nearby_owner):
+                data = bytearray(2 * 0xC0)
+                positions = ([1, 2, 3], [20, 2, 3])
+                if nearby_owner == "teammate":
+                    positions = tuple(reversed(positions))
+                for index, position in enumerate(positions):
+                    struct.pack_into(">I", data, index*0xC0+0xC, own_handle+index)
+                    struct.pack_into(">8f", data, index*0xC0+0x80,
+                                     0, 0, 0, 1, *position, 1)
+                client = Mock()
+                # These are the real independent +DC/+440 player references,
+                # followed by their full-generation table check, not head data.
+                client.read_many.side_effect = [
+                    [table, 0xC0, player], [table, 0xC0, own_handle, own_handle]]
+                client.read.side_effect = [0x12345678, own_handle]
+                with (
+                    patch("rpcs3_memory.sys.platform", "linux"),
+                    patch("rpcs3_memory.pose_snapshot", return_value={"camera_mode": 4, "player_index": 0}),
+                    patch("rpcs3_memory.floats", return_value=[1, 2, 4.65]),
+                    patch("rpcs3ctl.read_pid", return_value=123),
+                    patch("pathlib.Path.read_text", return_value="rpcs3"),
+                    patch("pathlib.Path.open", return_value=io.StringIO("vm::g_base_addr = 100000000")),
+                    patch("rpcs3_memory.os.open", return_value=10),
+                    patch("rpcs3_memory.os.close"),
+                    patch("rpcs3_memory.os.pread", side_effect=[bytes.fromhex("12345678"), data]),
+                    patch("rpcs3_memory.actor_snapshot") as snapshot,
+                ):
+                    if nearby_owner == "own":
+                        self.assertEqual(discover_actor_address(client), table+0x90)
+                        snapshot.assert_called_once_with(client, table+0x90)
+                    else:
+                        with self.assertRaisesRegex(RuntimeError, "referenced player"):
+                            discover_actor_address(client)
+                        snapshot.assert_not_called()
+                client.write_many.assert_not_called()
+
+    def test_no_positional_candidate_keeps_reference_and_nearby_head_guards(self):
+        from unittest.mock import Mock
+        from rpcs3_memory import discover_actor_address
+
+        table, player = 0x602AE300, 0x306E8FB0
+        own_handle = 0x1EFB8000
+        for position, accepted in (([1, 2, 3.4], True), ([20, 2, 3], False)):
+            with self.subTest(position=position):
+                data = bytearray(0xC0)
+                struct.pack_into(">I", data, 0xC, own_handle)
+                struct.pack_into(">8f", data, 0x80, 0, 0, 0, 1, *position, 1)
+                client = Mock()
+                client.read_many.side_effect = lambda requests: (
+                    [table, 0xC0, player] if len(requests) == 3
+                    else [table, 0xC0, own_handle, own_handle])
+                client.read.side_effect = lambda kind, address: {
+                    0x10000: 0x12345678, table+0xC: own_handle,
+                    0x01B28210: player, 0x01B294C4: 0x306E9000}[address]
+                client.query_string.side_effect = lambda name: {
+                    "id": "NPUB31202", "game-version": "01.24", "uuid": "test"}[name]
+                client.status.return_value = {"status": "running"}
+                with (
+                    patch("rpcs3_memory.sys.platform", "linux"),
+                    patch("rpcs3_memory.pose_snapshot", return_value={"camera_mode": 4, "player_index": 0}),
+                    patch("rpcs3_memory.floats", side_effect=[
+                        [1, 2, 4.65], [1, 2, 4.65], [0, 0, 0, 1, *position, 1], [0, 0]]),
+                    patch("rpcs3ctl.read_pid", return_value=123),
+                    patch("pathlib.Path.read_text", return_value="rpcs3"),
+                    patch("pathlib.Path.open", return_value=io.StringIO("vm::g_base_addr = 100000000")),
+                    patch("rpcs3_memory.os.open", return_value=10),
+                    patch("rpcs3_memory.os.close"),
+                    patch("rpcs3_memory.os.pread", side_effect=[bytes.fromhex("12345678"), data]),
+                ):
+                    if accepted:
+                        self.assertEqual(discover_actor_address(client), table+0x90)
+                    else:
+                        with self.assertRaisesRegex(RuntimeError, "local player's root"):
+                            discover_actor_address(client)
+                client.write_many.assert_not_called()
 
     def test_coincident_live_entities_require_player_reference_match(self):
         from unittest.mock import Mock

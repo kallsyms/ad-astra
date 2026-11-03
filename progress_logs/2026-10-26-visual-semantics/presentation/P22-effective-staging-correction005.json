@@ -1,0 +1,32 @@
+{
+  "id": "P22-effective-staging-correction005",
+  "corrects": [
+    "presentation/P17-production-tests003.json::naming_followup",
+    "presentation/P17-entry-DefinitionKey-naming003.json::production_tests",
+    "presentation/P22-ConfigurationKey-naming003.json::production_test_receipt"
+  ],
+  "facts": [
+    "P17 production003 completed successfully, but the effective overlay still selected inputs/activity_scoreboard.go and inputs/activity_scoreboard_entry_test.go using Unknown00 spelling. Thus it validates raw32 fixtures, not the later DefinitionKey spelling or legacyJSON tag.",
+    "P22 production004 intentionally preserved: current ConfigurationKey callers failed to compile against old effective selected declaration. No production workaround or private-fixture tests were used.",
+    "P22 overlay005 explicitly selects and hashes all5 current Go paths; production005 passes both legacyJSON keys, native raw32 fixtures,40bit key fixtures and focused existing scoreboard/admission/stat/reward/clock checks.",
+    "Frozen live b44cb25e runtime/source retained Unknown00 Go spelling with correctedraw32; actual blue/red/blue/cleanup wire/native/original proof is unchanged.",
+    "Other independently built current-source stages must use their own actual effective-path hashes; no source association or naming pass is inherited from003."
+  ],
+  "effective_inputs": {
+    "path": "presentation/P22-effective-inputs005.json",
+    "sha256": "24b8ea5a527e189dd6fa2f6bfc915c80108429cd341fd44cad2fc6e7beb1d9db"
+  },
+  "failed004": {
+    "path": "presentation/P22-ConfigurationKey-production-tests004.json",
+    "sha256": "7b9ea928b768a75345e3101f6a06028d23c0a8432faac61c4625da1b1420d431"
+  },
+  "passed005": {
+    "path": "presentation/P22-ConfigurationKey-production-tests005.json",
+    "sha256": "9586567daa541e09170f866991bb1c571a209a199c5848f779f88df1efcf2dfc"
+  },
+  "final_naming": {
+    "path": "presentation/P22-ConfigurationKey-naming005.json",
+    "sha256": "8411053d9c7f4d05e8b6ee871b120b864e47127df51c4ac0229755bd3da74b91"
+  },
+  "no_runtime_change": true
+}

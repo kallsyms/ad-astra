@@ -1,0 +1,12 @@
+--- a/v2/internal/bap/visual_semantics_probe_fixture.go
++++ b/v2/internal/bap/visual_semantics_probe_fixture.go
+@@ -395,6 +395,9 @@
+ 		session.mu.Unlock()
+ 		return nil, fmt.Errorf("mutation/capture requires exact session ID and baseline ID")
+ 	}
++	if request.Domain == "player_tokens" {
++		return fixture.applyPlayerTokensLocked(request, activity, session, core, contextRecord)
++	}
+ 	command := storySensorCommand{Role: 1, Registry: request.Registry, Name: request.SensorName, Family: request.Family}
+ 	key, err := command.sensorKey(core.Catalog)
+ 	if err != nil {

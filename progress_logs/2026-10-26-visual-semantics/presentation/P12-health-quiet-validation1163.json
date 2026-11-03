@@ -1,0 +1,51 @@
+{
+  "id": "P12-health-quiet-validation1163",
+  "argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--cpus",
+    "1",
+    "--memory",
+    "512m",
+    "--entrypoint",
+    "python3",
+    "-v",
+    "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-quiet1160/inputs:/new:ro",
+    "-v",
+    "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-quiet1160/control1162:/out",
+    "-v",
+    "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1006/controls1063:/priorA:ro",
+    "-v",
+    "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1006/controls1009:/priorB:ro",
+    "-v",
+    "/home/nickgregory/d1-visual-semantics-20261026/presentation/p12-wrapper192:/p12:ro",
+    "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+    "/new/P12-health-quiet-recovery1162.py"
+  ],
+  "started_unix": 1793609949.09174,
+  "finished_unix": 1793609949.6119084,
+  "returncode": 0,
+  "stdout": "PASS partial quiet-restore and late B select their actual failed journals; foreign9000 refuses\n",
+  "stderr": "",
+  "inputs": [
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-quiet1160/inputs/P12-health-quiet-recovery1162.py",
+      "sha256": "69739dc5617af8627aebba9b0672da60fb3daa6f4d1c8feb78fb7bc8e82d7d6e"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-quiet1160/inputs/P12-health-quiet-block1160.py",
+      "sha256": "4ebcbc2f6ab46a83eabc62badd1ee04c1b1c1a22d20fb149c1159a12be63b6f1"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-quiet1160/inputs/P12-health-dual1062.py",
+      "sha256": "d07bfe488a233369ba8f889be7d4833d48c53d8c18415536c3a40e902c92d340"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-quiet1160/inputs/P12-health-quiet-controls1161.py",
+      "sha256": "013a129b4caea7e463a952a7b16815216d1cc26c174a1dac7875512da4802aa3"
+    }
+  ]
+}

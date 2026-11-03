@@ -1,0 +1,96 @@
+{
+  "id": "actor-publication-adapter-owner-integration121",
+  "input": "infrastructure/actor-semantic-scope-audit043.json",
+  "rows": [
+    246,
+    272,
+    273
+  ],
+  "new_classifications_only": [
+    272,
+    273
+  ],
+  "existing_root19_metadata_only": 246,
+  "root_records": [
+    {
+      "owner_row": 272,
+      "root_record": {
+        "review_id": "root-actor-publication-adapter043-272",
+        "reviewer": "root",
+        "review_status": "accepted-source-only",
+        "review_owner": "actors",
+        "source_id": "sym_262e4b777b5f0c51e3793f4e",
+        "symbol": "storySensorCommand.PlayerTokens",
+        "semantic_case_ids": [
+          "actors::go.bap.storySensorCommand.PlayerTokens"
+        ],
+        "proposed_classification": "supporting-publication-policy",
+        "reason": "Internal typed F12 publication adapter. A nonnil request replaces currentMissionPlayer.ObjectTokens with a cloned explicit vector, preserving the remaining current player state; nonnil empty clears it. Nil does not select this adapter. There is no additional native PlayerTokens field or Boolean; only the existing PlayerSensorState.ObjectTokens vector is serialized.",
+        "native_leaf_case_ids_held": [
+          "actors::go.bap.PlayerSensorState.ObjectTokens"
+        ],
+        "evidence": "infrastructure/actor-semantic-scope-audit043.json",
+        "evidence_sha256": "7d98f7f69eb4a70518d85f26085e42cd8769125d3f73fd775e4171651361a61f",
+        "acceptance": "Root verified16pins and read actual exclusive/nonnil projector branches and actorNamedArgumentState. These internal adapters feed existing native fields; no extra native parameter is serialized.",
+        "scope_limit": [
+          "Exactly272/273 publication-policy adapters; nativeN/statuses/IDs unchanged.",
+          "Underlying ObjectTokens/Route.Arguments/Name/Values native scopes remain separate and unchanged.",
+          "All PlayerCore242-246 retain real existing named/correlated claims and lane/N classification; no blanket unknown-name exclusion."
+        ],
+        "dynamic_status": null
+      },
+      "root_line": 2584
+    },
+    {
+      "owner_row": 273,
+      "root_record": {
+        "review_id": "root-actor-publication-adapter043-273",
+        "reviewer": "root",
+        "review_status": "accepted-source-only",
+        "review_owner": "actors",
+        "source_id": "sym_fd746acdb6261fcc0459e4ed",
+        "symbol": "storySensorCommand.ActorArguments",
+        "semantic_case_ids": [
+          "actors::go.bap.storySensorCommand.ActorArguments"
+        ],
+        "proposed_classification": "supporting-publication-policy",
+        "reason": "Internal typed F2 retained-configuration adapter. actorNamedArgumentState requires an allocated enabled actor, clones route slices, validates finite unique named arguments/capacity4 and updates named entries while retaining unrelated entries/fields. Ordinary command normalization retains allocation and advances the real route update marker when consumed inputs change. There is no additional native ActorArguments field; serialization is existing ActorRouteState.Arguments/Name/Values plus its ordinary marker.",
+        "native_leaf_case_ids_held": [
+          "actors::go.bap.ActorRouteState.Arguments",
+          "actors::go.bap.ActorRouteArgument.Name",
+          "actors::go.bap.ActorRouteArgument.Values"
+        ],
+        "evidence": "infrastructure/actor-semantic-scope-audit043.json",
+        "evidence_sha256": "7d98f7f69eb4a70518d85f26085e42cd8769125d3f73fd775e4171651361a61f",
+        "acceptance": "Root verified16pins and read actual exclusive/nonnil projector branches and actorNamedArgumentState. These internal adapters feed existing native fields; no extra native parameter is serialized.",
+        "scope_limit": [
+          "Exactly272/273 publication-policy adapters; nativeN/statuses/IDs unchanged.",
+          "Underlying ObjectTokens/Route.Arguments/Name/Values native scopes remain separate and unchanged.",
+          "All PlayerCore242-246 retain real existing named/correlated claims and lane/N classification; no blanket unknown-name exclusion."
+        ],
+        "dynamic_status": null
+      },
+      "root_line": 2585
+    }
+  ],
+  "existing_root19": {
+    "source_id": "sym_13945569b08336c797eb42af",
+    "location": {
+      "file": "v2/internal/bap/player_sensor_state.go",
+      "line": 15,
+      "column": 2,
+      "end_line": 15
+    },
+    "symbol": "PlayerCore.Unknown0A",
+    "proposed_classification": "lane",
+    "review_owner": "actors",
+    "reason": "mission_player_lifecycle.go explicitly uses raw0A to corroborate death in the admitted current life. Retain contextual death correlation; do not invent a universal dead getter.",
+    "reviewer": "root",
+    "evidence_kind": "source-review-only",
+    "dynamic_status": null
+  },
+  "inventory_before_sha256": "84ef826a508c3dceac981b125703eb50b1690a26157d0e7203a0f4354fb05cc2",
+  "inventory_after_sha256": "4051dbf7b9c5e31acd35846e27f58117cd8ed2cbaf0cf4082f11202e869619d0",
+  "all_ids_nativeN_and_siblings_sections_deep_held": true,
+  "no_source_runtime_or_wrapper_changes": true
+}

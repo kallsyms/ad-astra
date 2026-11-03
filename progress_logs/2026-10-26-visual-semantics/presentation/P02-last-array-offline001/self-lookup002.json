@@ -1,0 +1,24 @@
+{
+  "command": [
+    "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-count=1",
+    "-timeout",
+    "60s",
+    "-overlay",
+    "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P02-last-array-loot-enabled001/self-lookup-overlay002.json",
+    "-json",
+    "-run",
+    "^TestVisualLastArrayActualRow4SelfLookup$",
+    "./v2/internal/bap"
+  ],
+  "start": 1793238419.6680102,
+  "end": 1793238465.7524762,
+  "exit": 0,
+  "stdout_sha256": "1e32673e330d7c9147b8fa78664cbaf209814264b49c39f58485a92e9f7d865e",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "test_overlay_only": true,
+  "serving_binary_unchanged": true
+}

@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "command_error_record": {
+    "kind": "native_reader_command_failed",
+    "label": "A-map2",
+    "command": [
+      "python3",
+      "/tmp/P01-mode3-006-reader.py",
+      "--admission",
+      "/tmp/P01-mode3-006-admission.json",
+      "--definition-helper",
+      "/tmp/P01-mode3-006-definition.py",
+      "--expected-map",
+      "2",
+      "--output",
+      "/run/evidence/client/P01-MAP-MODE3-006-A-map2-native.json",
+      "--cached",
+      "/run/evidence/client/cached.json"
+    ],
+    "exit": 1,
+    "stdout": "diagnostic stdout",
+    "stderr": "Exact cached reader predicate traceback"
+  },
+  "batch_sha256": "b921284925946fb43fcd890d1c20fd32ed8be351b7f33a8dc4c0a72f0c4e60c7",
+  "no_game_IO": true
+}

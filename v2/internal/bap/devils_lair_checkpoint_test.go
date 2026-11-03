@@ -50,8 +50,8 @@ func checkpointTestContext(t *testing.T) (sceneCheckpoint, checkpointLive) {
 	for i := range members {
 		members[i].Index = -1
 	}
-	members[2] = bubbleMember{Index: 16, Kind: 0, Owner: 1, Group: 0, Ready: true, Count: 1}
-	members[5] = bubbleMember{Index: 168, Kind: 0, Owner: 1, Group: 0, Count: 1, Name: []byte{1, 2, 3}}
+	members[2] = bubbleMember{Index: 16, Kind: 0, Owner: 1, Group: 0, Ready: true, Unknown20: 1}
+	members[5] = bubbleMember{Index: 168, Kind: 0, Owner: 1, Group: 0, Unknown20: 1, Name: []byte{1, 2, 3}}
 	mask := uint32(1)
 	m := towerMembership{Revision: 50, Groups: 1, Members: members, Load: make([]byte, 12), Counters: [3]*uint32{&mask, &mask, &mask}}
 	return c, checkpointLive{Membership: m, Group: 0, SceneEpoch: 3, SensorEpoch: 0, Clock: 14882}

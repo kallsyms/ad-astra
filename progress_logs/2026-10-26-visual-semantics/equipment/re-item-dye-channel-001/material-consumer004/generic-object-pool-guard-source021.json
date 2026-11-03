@@ -1,0 +1,141 @@
+{
+  "id": "generic-object-pool-guard-source021",
+  "date": "2026-11-01",
+  "status": "offline_reader_correction_ready_no_runtime",
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "canonical_patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "prior_refusal": "runtime020/result020.json; exact failed token/prefix were not serialized. The specific failed resolve call remains unlocalized.",
+  "facts": [
+    "001f8610 constructs fixed object pool01a21cb0 through000be148, with24-byte slot,8192 capacity and counter offset4; it is not the gear-registration pool. 001f8f48 uses this exact pool at001f8fcc to invoke001089dc.",
+    "001089dc loads counter address from pool+18/+1c, increments/masks it using pool+20, and combines its generation with pool+30 identity and low13 index. The previous192-vector proof covers these exact instruction forms. Generic object tokens must use their own pool metadata, not the gear registry identity or a field in the resolved object.",
+    "00109938 installs an object body by storing slot_address minus body_address at slot+8. The direct native owner resolver004c844c reverses this using pool+24 mask. The generation counter at slot+4 is separate from this indirection and from the resolved body.",
+    "Root and child objects have different layouts. At001f90e0..9174 the root runtime body has20B prefix, then copied export data starts at resolved body+14. The separate root indirection slot+14 is a next-link, initialized at001f90f0. Neither word is a universal resolved-body token.",
+    "At001f92bc a child indirection slot+c retains its parent root token. At001f936c the child runtime prefix+14 explicitly receives its own full token. This is the supported prefix contract for the registered child player-gear component, not for a cached material root.",
+    "001fc408 starts the interface query at entity-datum+3c.001fbbe0 resolves each root and follows its indirection slot+14; roots with resolved prefix flags&2 are skipped.001fb910 records the CURRENT ROOT token in iterator+c.001fbaf4\u219200204754 copies that root token into six-word cached view+c.",
+    "Accordingly021 retains the registered child prefix and full entity checks, while validating cached material roots by own-pool generation and exact membership in the same entity+3c root list. It does not apply child prefix+14 or child owner+1c to a root body."
+  ],
+  "reader_changes": [
+    "Read16 words of fixed object pool metadata. Require its source-specific stride24/cap8192/counter offset4/counter stride24/counter maskFFFFFFFF/indirection maskFFFFFFFF.",
+    "For every followed object, retain bounded role/token/slot6 words, counter and expected full token before generation validation. If resolved prefix8 words are read, retain them before the child-prefix validation. Metadata failures retain their fixed pool headers.",
+    "Follow only the owned entity+3c root chain, at most16 roots, with full own-pool token checks and cycle refusal. Require each registered child parent-root token and initialized cached material root to belong to that exact chain.",
+    "Retain all registered rows and all qualified type0 candidates. Existing196608B/3s/32-candidate bounds, PID/starttime/UUID/source guards, entity generation, count/bitmap, component body and final rereads remain. No avatar ownership inference."
+  ],
+  "independent_layout_control": {
+    "file": "root-child-source-fixture021.json",
+    "scope": "Source-derived layout control, explicitly synthesized rather than captured live bytes. Declared inputs exercise root export word+14 unequal to root token and root word+1c unequal to entity owner, while the child stores its own token. Expected root/child tokens are literal independently calculated native bit-insert outputs.",
+    "result": "The cached root is accepted only through valid own-pool generation and owned root-list membership; the former borrowed root prefix predicates would reject it. Wrong pool counter, wrong child prefix, foreign root and root cycle refuse, with bounded diagnostic bytes retained."
+  },
+  "checks": {
+    "tests_run": 14,
+    "errors": 0,
+    "failures": 0,
+    "successful": true,
+    "runtime_actions": 0
+  },
+  "files": {
+    "read_player_gear_registry021.py": {
+      "sha256": "d6b484001c1edde9076d9a7159813207fe81485c243ba17e93085b347db56638",
+      "bytes": 15658
+    },
+    "check_player_gear_registry021.py": {
+      "sha256": "28d18008349e03b4ff1ef018ba3be4ba1522e0ce734b571be0e5554219d3a1c8",
+      "bytes": 11575
+    },
+    "root-child-source-fixture021.json": {
+      "sha256": "154bc1080bd94b323890e7c7f1957a1ebf1675926aa6c4da3b09a73cbfdcade6",
+      "bytes": 1997
+    },
+    "offline-check021.stdout": {
+      "sha256": "74ead2df75a78ae650f9687bca1535b1deca258838c1de51406cec2bca0fd15c",
+      "bytes": 88
+    },
+    "offline-check021.stderr": {
+      "sha256": "ed29c18a3bb462b689ee671d261756488be6543ea09bdf6c112ccf0058bf332d",
+      "bytes": 1859
+    }
+  },
+  "limits": [
+    "No further native read, controller, boot, guest call or write occurred. No renderer or palette recipient is qualified.",
+    "The source correction addresses a real invalid universal predicate; the020 failure is not retroactively localized or reclassified as a successful comparison.",
+    "A next two-snapshot run requires independent guard review and a released owned client.252/row1 is currently handed back to presentation."
+  ],
+  "raw_spans": [
+    {
+      "name": "own_object_pool_constructor",
+      "address": "001f8610",
+      "bytes": 92,
+      "raw_hex": "f821ff617c0802a6f80100b03c60018e38a0000230e3eb783900000b394000003c8001a23cc0012e8127000430641cb0f8a100703086dcd0f901007861250000f941008038c0001838e000043900000439202000394000894bec5ae1",
+      "sha256": "49e29744e4df7af489b92239d74e4588e11da002c1722073591b22dd3c11819c"
+    },
+    {
+      "name": "own_object_pool_allocation",
+      "address": "001f8f48",
+      "bytes": 160,
+      "raw_hex": "7c0802a648b9fa95f821fdb1f8010260609f00006074000063e3000039c0ffff4bf42881607100003e4001a23b60000032521cb081f1000455e3103a33cf00017c811814624300007884002091c400904bf109617fa3f0146243000048ba068d7c1d1800f9c10198418104e0637d00002c1e00004081002c3381008c30610074624400004bf0fa118061007433bd0001907c00007c1df000339c00044180ffe0",
+      "sha256": "515c36525c0f7ee19f258edeb40e6ec552fc8c77de124f4251a5e292c7bf057e"
+    },
+    {
+      "name": "counter_and_token_encoding",
+      "address": "00108ab8",
+      "bytes": 132,
+      "raw_hex": "807f001c7c63e9d6809f001857bc04fe80ff00087c641814811f002054c400427c6718143ce04000786300207c87201081230000312900017d284038910300002c040000408200243c60800060c400007ce31b7850a300425103d88860660000508669644800001854e3007e60c400005103b8506066000050866a6454c300247c7ce378",
+      "sha256": "2540db435e702810eed8b35cccaa885fb4fc9b297ec6a141b2c73ad9328a5503"
+    },
+    {
+      "name": "indirection_installation",
+      "address": "00109938",
+      "bytes": 88,
+      "raw_hex": "3cc001897c68fe7054679b7e550804be80c66d4c610803ff546304fe7ce74038810600107ce741d680c600007cc6381478c6002080c6001880e6000c7c6339d680c600087c661814786300207c84181090a3000090830008",
+      "sha256": "adcf15bdb73f6ec504c65cc2daa904fd379a1750fe5b477c4554c99996988b10"
+    },
+    {
+      "name": "root_runtime_prefix_and_export_data",
+      "address": "001f90d8",
+      "bytes": 160,
+      "raw_hex": "4800b6ad6075000062c300003880000038a00014487ae38191dc0014929c000c3c80c000933c00106303000080bd00487ca5237862c4000078a500204bf108253c6001a280920028570506fe38c00001509a68247cc4283080e31d347f432e70786317647c6807b462e300007ca7402e7ca52378309600147ca7412e90d6000080bf000090b6000480bf000490b6000880bf000893d6001090b6000c4800b621",
+      "sha256": "50c9708853d9aa4b4a4f9df079b774e1ef95ddab5208ed6834a0b802faddb14f"
+    },
+    {
+      "name": "child_parent_and_prefix_initialization",
+      "address": "001f92b0",
+      "bytes": 228,
+      "raw_hex": "7b6c0020e8610198935c0010907c000c61da0000806c000ceb6101b82c03ffff41820008834c00143c80c00063630000935c00147f25237863e4000078a500204bf1064963c3000030c100806364000038a000004bf30b358bc101a02c030000418200943c600189809f00007c856e70548404fe54a674be80636d5060c603ff7cc528388063000054a5303280df00047c632814786300207cb7f8107ca500d080e300307c8439d680e30010806300347c8720147887002080e70008937f00147ce3183891df001c7c632010b0bf00107c633014786300204800350db07f001291df0018",
+      "sha256": "328367e60263210bf6159b0efc17c271399d59768a12037a841cf3f11b5b0711"
+    },
+    {
+      "name": "entity_root_query_head",
+      "address": "001fc408",
+      "bytes": 32,
+      "raw_hex": "7c0802a648b9c619f821ff81f8010090607f00003860ffff8084003c39000000",
+      "sha256": "81fef37d1df2233375fe2ac4c0e20f04f6095fb4ae356e8fc584be987978ce5f"
+    },
+    {
+      "name": "root_query_resolution_and_next_link",
+      "address": "001fbbe0",
+      "bytes": 188,
+      "raw_hex": "7c0802a648b9ce35f821ff71f80100a0607e00003fe001a23b80000033ff1cb0809e06102c04ffff4182008c548304fe80bf000c7c6329d680bf000880df00247fa518147bbd0020807d00087c6330387ca3e81078a5002080650000546307bc2c03000040820040807e060480de060078631f2488fe06187d0318147c6340147c7e1814786300204bfffca92c03000041820014807e06043b80000130630001907e0604809d00142c1c0000909e06104182ff746383000038210090",
+      "sha256": "9c76e48997bf552c039efc0a4fa654cee814f0b9a9d949d78ff892da0cc05537"
+    },
+    {
+      "name": "query_iterator_root_token",
+      "address": "001fb910",
+      "bytes": 164,
+      "raw_hex": "7c0802a648b9d105f821ff71f80100a060bd00003ca0018960fe0000609c0000811d000480a56d507d096e70550804fe552a74be614a03ff80a500007d494838552930327ca54814813d000878a50020607f000080e500307ce839d6810500107c88381480e500347888002060c5000080c800087cc638387c8620107c8448143084001c78840020480090492c0300004182008057c3063e939f000c3b80000093bf0014",
+      "sha256": "c7e3b4207782fcd2147dde2aec1eaf211de393639427a6de0ff651af1a510e7a"
+    },
+    {
+      "name": "iterator_to_cached_view",
+      "address": "001fbaf4",
+      "bytes": 44,
+      "raw_hex": "f821ff917c0802a6f801008080c3000c8063000860c5000048008c49e80100807c0803a6382100704e800020",
+      "sha256": "9d9961606235b44f011708c1fb232304dae4ec869864ccf6c70cf5ec8de4f64d"
+    },
+    {
+      "name": "six_word_view_construction",
+      "address": "00204754",
+      "bytes": 44,
+      "raw_hex": "80c3001090c4000080c3001490c4000480c3001890c4000880c300048063000c90a4000c9064001490c40010",
+      "sha256": "b2c2e0762799addddf7a865245124d835926a84e46b9cf5d1cbfa069c2b26819"
+    }
+  ]
+}

@@ -94,10 +94,11 @@ func TestGuardianOutroCompletionResumesWithoutRepeatedIncident(t *testing.T) {
 			s.guardianShipGoalReady = true
 			core.Guardian.Movie, core.Guardian.Gameplay, core.Guardian.PlayableRequested = 2, true, true
 			movieKey := core.Guardian.MovieKeys[2]
-			core.MissionAuthority[movieKey] = CinematicSensorState{Unknown00: 450, Phase: CinematicPlaying, Unknown08: true, Source: nullSensorReference(), Team: -1}
+			core.MissionAuthority[movieKey] = CinematicSensorState{Unknown00: 450, Revision: cinematicStartRevision, Unknown08: true, Source: nullSensorReference(), Team: -1}
+			core.setCinematicLifecycle(movieKey, cinematicPlaying)
 			core.Load.GoalPhase = 0
 			core.Load.Goal = WorldLoadReference{Index: guardianShipCinematicBubble, Hash: EmptyDefinitionHash}
-			core.Globals.InsertionPoint = guardianShipCinematicBubble
+			core.Globals.ReferenceIndex = guardianShipCinematicBubble
 			s.towerBubble.current = &bubbleReference{Index: guardianShipCinematicBubble, Ordinal: guardianShipCinematicBubble, Hash: EmptyDefinitionHash, Kind: 1}
 			s.restorationSent = map[string]bool{"guardian-gameplay-current": true, "guardian-effect/ready": true, "guardian-effect/ship-ready": true, "guardian-effect/ship-cinematic": true}
 			_, world := core.publicationGameplayClock()

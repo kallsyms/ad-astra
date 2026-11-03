@@ -1,0 +1,70 @@
+{
+  "source": "/run/evidence/server/traces/decrypted_bap.jsonl",
+  "trace_snapshot_sha256": "b944dff304dc3a5c953f7a8a01e24fa0b7a8d583252af18561b476650ab56be6",
+  "native_schema": "80802a1b",
+  "baseline_wire": {
+    "frame": 6794,
+    "time": 1793066944.648841,
+    "conn_index": 6,
+    "record": {
+      "key": "1200a031",
+      "variant": 32,
+      "index": 1,
+      "bits": 2481,
+      "sha256": "53c726f2b8508021afb63984dd9e626b7a7ee0d94535745d69df3958d2c6b9a6",
+      "payload_hex": "7005460472771403fffc0000003e153e9cb621179cba086348e89005018ad802a09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc000"
+    }
+  },
+  "records": [
+    {
+      "case_id": "P01-marker-kind-B0-005",
+      "frame": 7944,
+      "frame_ts": 1793067389.5622685,
+      "conn_index": 6,
+      "context": 202,
+      "sequence": 4842,
+      "epoch": 0,
+      "record": {
+        "key": "1200a031",
+        "variant": 32,
+        "index": 1,
+        "bits": 2481,
+        "sha256": "88cbdd04ac8f13a6d674920f1013df0e8d4301dc7fd55acba070772597f910f1",
+        "payload_hex": "7004260472771403fffc0000003e153e9cb621179cba086348e89005018ad802a09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc000"
+      },
+      "native_differences_from_baseline": [
+        {
+          "path": "$[8].value[0][0].value[0].value",
+          "before": 10,
+          "after": 1
+        }
+      ],
+      "all_s05_record_keys": [
+        "1200a031:32:1",
+        "4786c0e0:15:0"
+      ]
+    },
+    {
+      "case_id": "P01-marker-kind-A9restore-005",
+      "frame": 7957,
+      "frame_ts": 1793067394.3115458,
+      "conn_index": 6,
+      "context": 204,
+      "sequence": 4890,
+      "epoch": 0,
+      "record": {
+        "key": "1200a031",
+        "variant": 32,
+        "index": 1,
+        "bits": 2481,
+        "sha256": "53c726f2b8508021afb63984dd9e626b7a7ee0d94535745d69df3958d2c6b9a6",
+        "payload_hex": "7005460472771403fffc0000003e153e9cb621179cba086348e89005018ad802a09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc260472771403fffbfffffff800000000000000000000000408e4ee2807fff09811c9dc500fffefffffffe00000000000000000000000102393b8a01fffc000"
+      },
+      "native_differences_from_baseline": [],
+      "all_s05_record_keys": [
+        "1200a031:32:1",
+        "4786c0e0:15:0"
+      ]
+    }
+  ]
+}

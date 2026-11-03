@@ -1,0 +1,132 @@
+{
+  "id": "actors.actor_performance_key9_source_boundary001",
+  "created_utc": "2026-10-31T17:41:12.994220+00:00",
+  "status": "finite_source_lead_no_semantic_promotion",
+  "elf": {
+    "path": ".d1/ps3-capture/EBOOT.1.24.ca.elf",
+    "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8"
+  },
+  "encoding": {
+    "type38_key_index": 9,
+    "wire_selector": 10,
+    "schema": "808008d3",
+    "payload_shape": "Three u32 values, SensorReference, 3-bit signed selector with bias1, and 8-bit signed value with bias128"
+  },
+  "actual_constructor": "00287c58 sets vtable013e7478; shared suffix retains actor/resource handle+0c and command payload handle+10/offset+14 in the command interface object.",
+  "vtable": [
+    {
+      "slot": "00",
+      "opd": "01852740",
+      "entry": "0002bb60"
+    },
+    {
+      "slot": "04",
+      "opd": "01852748",
+      "entry": "0007ddb0"
+    },
+    {
+      "slot": "08",
+      "opd": "01852820",
+      "entry": "00289478"
+    },
+    {
+      "slot": "0c",
+      "opd": "01852778",
+      "entry": "002886d8"
+    },
+    {
+      "slot": "10",
+      "opd": "01852758",
+      "entry": "0007ddb0"
+    },
+    {
+      "slot": "14",
+      "opd": "01852828",
+      "entry": "002894b8"
+    },
+    {
+      "slot": "18",
+      "opd": "01852780",
+      "entry": "0002bb60"
+    },
+    {
+      "slot": "1c",
+      "opd": "01852768",
+      "entry": "0002bb60"
+    },
+    {
+      "slot": "20",
+      "opd": "01852770",
+      "entry": "0002bb60"
+    },
+    {
+      "slot": "24",
+      "opd": "01852838",
+      "entry": "000a6220"
+    },
+    {
+      "slot": "28",
+      "opd": "01852830",
+      "entry": "00289628"
+    }
+  ],
+  "qualified_query_role": {
+    "slot08": "00289478 resolves the bound actor by full actor handle, copies its location vector+70 to the output.",
+    "slot14": "002894b8 resolves the command payload, exposes u32 payload+0/+4 and signed byte+14 through output pointers. If Reference at+0c resolves, it obtains that receiver's transform indexed by signed byte+15 via00241814/00241864; otherwise it writes a fixed fallback vector. Returns1.",
+    "slot28": "00289628 returns a fixed float from0028945c. It is not a packet duration or action label."
+  },
+  "concrete_existing_producers": [
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "context": "Divide dropship pilots, category/hash07ebf354 and source-specific performance hash, jointly with route/reference/pair/argument entries"
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_effect_commands.go",
+      "context": "Captured pilot command lists; do not infer a standalone performance witness from a complete mission result."
+    },
+    {
+      "path": "v2/internal/bap/exclusion_zone_transport.go",
+      "sha256": "dd4bbe702d993a76bbb201a578dc0373a62e7534fdacba8bb016fee4de68f24e",
+      "context": "Exclusion Zone base/sand/boss ship start/depart command lists; null Reference and Unknown14=-1, with route/command/cursor/passenger changes jointly."
+    }
+  ],
+  "next_exact_obligation": "Follow the caller of the command interface's slot14 into actual action/category/task interpretation and admission, then join its ordinary captured command list and a source-qualified original ship behavior interval. Query outputs alone are not an animation consumer.",
+  "separate_families": "Authored AI graph actions and family40 performance component dispatch are distinct from this type38 key9 interface. Crota graph96 does not cover this command.",
+  "not_claimed": [
+    "Meaning of unknown00/04/08 or signed14/15",
+    "That the name Performance alone proves animation/task causality",
+    "A new visual widget requirement per structural union label",
+    "Null Reference proves non-null reference behavior",
+    "Any field, enum, policy or ledger acceptance"
+  ],
+  "native_spans": [
+    {
+      "role": "key9-constructor",
+      "virtual_address": "00287c58",
+      "bytes": 80,
+      "raw_hex": "2c1f0000418200283880ffff907f00043ca0013e907f000830a57478909f000c909f0010907f001490bf000083de00044bea8005907f00044bea7ffd907f000893df000c939f001093bf001438210090",
+      "sha256": "6ac9dc914cad9603f340e54292498ec8e146cb08a04a8c5b1c7d9be82f6ae724"
+    },
+    {
+      "role": "query-location",
+      "virtual_address": "00289478",
+      "bytes": 64,
+      "raw_hex": "7c0802a648b0f5a9f821ff81f8010090609f00003c8001a280a3000c3064e1e060a4000048b9ba5530830070386000017c4020ce7c40f9ce3821008048b0f5d4",
+      "sha256": "03181ba6440da28fd12a3984d874f2f4114c4ab6e5717d8bacfb61b45d908fd1"
+    },
+    {
+      "role": "query-performance-fields",
+      "virtual_address": "002894b8",
+      "bytes": 368,
+      "raw_hex": "7c0802a648b0f555f821ff41f80100d03d0001898123001060dc000060fe00007d2a6e70552904fe554b74be81086d5060bb0000616b03ff7d6a5038609a000081080000554a3032806300147d0850147908002080c800307cc931d680e80010808800347cc7301478c5002080a500087ca420387c8430107c641814786300204bf50d01607d000033fd000c63e30000809d0000909a0000809d0004909b0000889d00147c840774909c00004becc9fd2c030000418200903061008063e400004bf88e4d806100803c8001897c656e70546304fe54a674be80846d5060c603ff7cc528388084000054a530327c84281480a100847884002080c400307c6331d680c4001080e400347c661814889d0015786600207c84077480c600087cc638387c6618107c632814787f002063e300004bfb822d63e300004bfb82757c40f1ce480000201041038c3c60010a388077001040134a7c6418ce10421c447c40f1ce38600001382100c048b0f44041700000",
+      "sha256": "c7783dd1fb5a2a2fb89e0eeefc0398996476e22d914e913c1df42bde88b780b7"
+    },
+    {
+      "role": "scalar-query",
+      "virtual_address": "00289628",
+      "bytes": 16,
+      "raw_hex": "3c6000293863945cc02300004e800020",
+      "sha256": "192242b9c4524f04743a684737533f9a7dcc5aea4e916a97542312cfcf5b1365"
+    }
+  ]
+}

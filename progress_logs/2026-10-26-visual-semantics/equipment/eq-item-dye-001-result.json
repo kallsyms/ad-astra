@@ -1,0 +1,128 @@
+{
+  "experiment_id": "eq-item-dye-001",
+  "result": "inconclusive_visibility_context",
+  "semantic_cases": [
+    {
+      "id": "equipment.native.item.dye_color.level2_attempt",
+      "source_ids": [
+        "sym_bea630da444096034d651957",
+        "sym_b7cfc9c4f0e2d5e82e6bb7e8"
+      ],
+      "result": "inconclusive_visibility_context",
+      "claim": "The same equipped Scoutmail receives one Color override at channel0, 567\u21923805\u2192567. Independent native world bodies change only that palette entry and return exactly. The current Character preview does not provide a clear distinct material response, including after a menu reopen.",
+      "limit": "Wire/data restoration is established; visual Color meaning is not yet qualified. Palette contrast and the preview consumer/cache context require qualification. No no-effect or naming-error conclusion. Channel was held fixed and remains untested.",
+      "experiment_id": "eq-item-dye-001",
+      "evidence": "eq-item-dye-001-result.json"
+    }
+  ],
+  "source_ids": [
+    "sym_bea630da444096034d651957",
+    "sym_b7cfc9c4f0e2d5e82e6bb7e8"
+  ],
+  "not_counted_as_visually_verified": true,
+  "context": {
+    "character": "titan-light8",
+    "level": 2,
+    "light": 1,
+    "power": 1,
+    "item_key": "60000019d457a789",
+    "raw_kind": 32979,
+    "public_hash": 248874959,
+    "shader": "Default Shader",
+    "channel_held": 0,
+    "colors": [
+      567,
+      3805,
+      567
+    ],
+    "catalog_default_color": 567,
+    "borrowed_Chatterwhite_palette": 3805
+  },
+  "assists": [
+    "A private exact-JSON compare-and-set fixture prepared an instance override equal to the existing definition default.",
+    "Only its Color member was changed during measurement. Existing typed same-item EquipItem requests published current state; SQL commits and publication receipts are separate.",
+    "Effective Cubeb audio remained fixed."
+  ],
+  "native_publications": [
+    {
+      "phase": "A-default",
+      "frame_order": 925,
+      "context": 453,
+      "body_sha256": "4e685a77a97a40a590a55263390be434f4226271a072a211ac7f275b7c4dbc36"
+    },
+    {
+      "phase": "B3805",
+      "frame_order": 939,
+      "context": 459,
+      "body_sha256": "53c103c7a3c9ad47d9a6e1531b077f7fa1b821e00a1f7028c3a68dc189781505",
+      "changes_from_previous": [
+        {
+          "path": "/3/6/3/0/5/0/0/1",
+          "before": 33335,
+          "after": 36573
+        }
+      ]
+    },
+    {
+      "phase": "A2-567",
+      "frame_order": 1053,
+      "context": 515,
+      "body_sha256": "4e685a77a97a40a590a55263390be434f4226271a072a211ac7f275b7c4dbc36",
+      "changes_from_previous": [
+        {
+          "path": "/3/6/3/0/5/0/0/1",
+          "before": 36573,
+          "after": 33335
+        }
+      ]
+    },
+    {
+      "phase": "original",
+      "frame_order": 1069,
+      "context": 522,
+      "body_sha256": "4e685a77a97a40a590a55263390be434f4226271a072a211ac7f275b7c4dbc36",
+      "changes_from_previous": []
+    }
+  ],
+  "native_A_equals_A2": true,
+  "native_A_equals_original_after_override_removed": true,
+  "original_override_row_restored_to_absent": true,
+  "screenshots": [
+    {
+      "path": "client/177-dye-A-default.png",
+      "sha256": "27fbb659a4d01a33658af54392b70b832bf55c33549b51ca21834d25d1317ecb"
+    },
+    {
+      "path": "client/178-dye-color-B3805.png",
+      "sha256": "5e1b12dd43d0f4beb0e55a4a1916b803f6e2485c1b26d6004f86f062a5bacf54"
+    },
+    {
+      "path": "client/180-dye-B-preview-open/002-wait.png",
+      "sha256": "9d790e8162c4bc54b4f0c23832fbdce55d8bb325233fcdb20c180ceae5f3459d"
+    },
+    {
+      "path": "client/181-dye-A2-567.png",
+      "sha256": "e36b8ef18d554f6988060c6b33bb28234a793d5fa1b6b5364ba38c149a37ae22"
+    }
+  ],
+  "frozen_trace": {
+    "path": "cases/eq-item-dye-001/frozen-bap.jsonl",
+    "bytes": 907843,
+    "sha256": "6a755b2d72199034eb860d0700901caa76107cf3bea58b14678af44a151325fe"
+  },
+  "fixture_source": "dye_fixture.py",
+  "source_evidence": [
+    "v2/internal/db/store.go:53",
+    "v2/internal/db/store.go:599",
+    "v2/internal/bap/equipment_dyes.go:13",
+    "v2/internal/bap/equipment_dyes.go:43",
+    "v2/internal/bap/roster_equipment.go:63"
+  ],
+  "limits": [
+    "Wire/data restoration is established; visual Color meaning is not yet qualified. Palette contrast and the preview consumer/cache context require qualification. No no-effect or naming-error conclusion. Channel was held fixed and remains untested.",
+    "ItemByRuntimeKey excludes visual-state joins; its typed item SHA protects item identity/timestamps. The separate fixture compare-and-set protects the exact visual JSON. Native publication independently confirms the dye input.",
+    "The original visual override row is absent again. Ordinary EquipItem update timestamps differ, and do not constitute a reversion of visual input.",
+    "No live gameplay/remote-peer appearance or imported API alias is qualified by this attempt."
+  ],
+  "nas_snapshot": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/"
+}

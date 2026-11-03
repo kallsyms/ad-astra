@@ -1,0 +1,101 @@
+{
+  "initial_full_tree": {
+    "exit_code": 1,
+    "scope": "go test -p2 -json ./...",
+    "summary": {
+      "package_passes": 30,
+      "test_passes": 11576,
+      "test_failures": [
+        "TestCommitRangesAndExport",
+        "TestReviewedRosterContractCoverageAndFingerprints"
+      ],
+      "log": {
+        "path": "/tmp/d1-public-peer-profile434/evidence/root-full-tests435.jsonl",
+        "bytes": 16774052,
+        "sha256": "58e0e5734edb67fee8d857147e0d96690f497a2f54c54f06e4ab551d51a1b818"
+      },
+      "failed_package_count": 89
+    },
+    "receipt": {
+      "path": "/tmp/d1-public-peer-profile434/evidence/root-full-tests435-receipt.json",
+      "bytes": 494,
+      "sha256": "64c3140e2f417c5ce11b7c714336da1f6d4d7d5bb388820598a75a6e845de9e1"
+    },
+    "limit": "Archived capture source snippets are incomplete/non-buildable packages; initial changelog and missiondoors tests also lacked support files. Failure preserved, not a full-suite pass."
+  },
+  "production_roots": {
+    "exit_code": 1,
+    "scope": "go test -p2 -json ./internal/... ./v2/... ./tools/fnv-recover",
+    "summary": {
+      "package_passes": 32,
+      "test_passes": 11578,
+      "package_failures": [
+        "./tools/fnv-recover"
+      ],
+      "test_failures": [],
+      "log": {
+        "path": "/tmp/d1-public-peer-profile434/evidence/root-production-tests435.jsonl",
+        "bytes": 16542035,
+        "sha256": "cc595ff0d65c8e2757681afd207e8a1697f25152da95d15328001addc8f39331"
+      }
+    },
+    "receipt": {
+      "path": "/tmp/d1-public-peer-profile434/evidence/root-production-tests435-receipt.json",
+      "bytes": 678,
+      "sha256": "d78c62b4cf1cfd75cc5b54b1a890100c9becf0dbbedcc666caac2981743f4608"
+    },
+    "limit": "All32 production packages and11578 tests passed. Sole command failure was stat source435/tools/fnv-recover: directory not found."
+  },
+  "helper_repair": {
+    "scope": "Source435 only; identical repository files copied, no production change",
+    "files": [
+      {
+        "path": "/tmp/d1-public-peer-profile434/source435/tools/fnv-recover/main.go",
+        "bytes": 10225,
+        "sha256": "86f09757b0d175a666a1603d76e3a72833c4729f4595fd6095544e384004e668"
+      },
+      {
+        "path": "/tmp/d1-public-peer-profile434/source435/tools/fnv-recover/main_test.go",
+        "bytes": 3015,
+        "sha256": "889491de2734f99d186dbf3583bf3280107ab2fcbc1e8ef89ab202388f01187e"
+      }
+    ],
+    "command": [
+      "go",
+      "test",
+      "-p",
+      "2",
+      "-json",
+      "./tools/fnv-recover"
+    ],
+    "GOTOOLCHAIN": "go1.26.3",
+    "GOMAXPROCS": "2",
+    "CGO_ENABLED": "0",
+    "exit_code": 0,
+    "summary": {
+      "package_passes": 1,
+      "test_passes": 4,
+      "package_failures": [],
+      "test_failures": [],
+      "log": {
+        "path": "/tmp/d1-public-peer-profile434/evidence/fnv-helper435.jsonl",
+        "bytes": 3393,
+        "sha256": "0ba0033181bdd9c1a03f70ce588eefade776f7ca5f5891e3291b06a0b6538aaf"
+      }
+    }
+  },
+  "original_inputs": {
+    "manifest": {
+      "path": "/tmp/d1-public-peer-profile434/evidence/source434b.json",
+      "bytes": 464465,
+      "sha256": "04a48212226f3c7a674b0b96756c83e30b229df80591d610c3f33ae931ce6d20"
+    },
+    "count": 2574,
+    "bytes_unchanged_in": [
+      "source434b",
+      "source435"
+    ]
+  },
+  "no_production_suite_rerun": true,
+  "runtime_started": false
+}

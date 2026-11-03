@@ -1,0 +1,121 @@
+--- run_moon_ownerteam_continuous009.py
++++ P09-count-defend-entry001.py
+@@ -11,15 +11,14 @@
+ import time
+ from PIL import Image
+ 
+-ROOT = Path('/home/nickgregory/d1-visual-semantics-20261026/actors/moon-ownerteam007/runtime/evidence')
+-CLIENT = 'd1-visual-semantics-actors-20261026-client'
+-SERVER = 'd1-visual-semantics-actors-20261026-server'
+-BINARY = '74af5dc6b325979b5bfed14585de67bef08069f296fdf763a09fd2896e85c3b0'
+-GUEST = '/run/evidence/probe/ownerteam-ordinary009'
++ROOT = Path('/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence')
++CLIENT = 'd1-visual-semantics-objective-count001-client'
++SERVER = 'd1-visual-semantics-objective-count001-server'
++GUEST = '/run/evidence/count-run003'
+ CONTROL = '/run/tools/rpcs3ctl.py'
+ DOCKER = ['docker', 'exec', '-e', 'DISPLAY=:99', '-e', 'XDG_CONFIG_HOME=/run/client',
+           '-e', 'RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log',
+-          '-e', 'PYTHONPATH=/run/evidence/tools:/run/tools', CLIENT]
++          '-e', 'PYTHONPATH=/run/evidence/count-run003/source:/run/tools', CLIENT]
+ 
+ 
+ 
+@@ -30,7 +29,7 @@
+     journal = []
+     phase = 'preflight'
+ 
+-    def call(label, command, tolerate_absent=False, timeout=45, tolerate_contact=False):
++    def call(label, command, tolerate_absent=False, timeout=45, tolerate_contact=False, tolerate_outside=False):
+         nonlocal phase
+         phase = label
+         start = now()
+@@ -40,7 +39,7 @@
+         journal.append(dict(phase=label, command=command, start=start, end=now(),
+                             returncode=result.returncode))
+         (args.output / 'commands.json').write_text(json.dumps(journal, indent=2) + '\n')
+-        if result.returncode and not (tolerate_absent and 'interaction has no entity' in result.stderr) and not (tolerate_contact and 'CaptureObservationRejected: capture no longer has the same one eligible contact' in result.stderr):
++        if result.returncode and not (tolerate_absent and 'interaction has no entity' in result.stderr) and not (tolerate_contact and 'CaptureObservationRejected: capture no longer has the same one eligible contact' in result.stderr) and not (tolerate_outside and 'RuntimeError: actual capture is not outside at empty rate0' in result.stderr):
+             raise RuntimeError(label + ' refused; no dependent input follows')
+         return result
+ 
+@@ -196,12 +195,12 @@
+             lateral = math.hypot(*(relative[i]-along*segment[i] for i in range(2)))
+             if not -.04<=along<=1.04 or lateral>.35 or not -1.1<=after_hop['player']['position'][2]<=-.55:
+                 raise RuntimeError('ordinary approach left the measured supported corridor')
+-            attempt = ROOT / 'probe/ownerteam-ordinary009' / ('held-probe-%02d' % step)
++            attempt = ROOT / 'count-run003' / ('held-probe-%02d' % step)
+             check = call('contact-qualification-%02d' % step, DOCKER+['python3',
+-                '/run/evidence/tools/qualify_moon_capture_filter.py','--character',hex(args.character),
++                GUEST+'/source/qualify_moon_capture_filter.py','--character',hex(args.character),
+                 '--output-dir','/run/evidence/'+str(attempt.relative_to(ROOT))],tolerate_contact=True)
+             if check.returncode == 0:
+-                shutil.copytree(attempt,ROOT/'probe/ownerteam-ordinary009/held001')
++                shutil.copytree(attempt,ROOT/'count-run003/held001')
+                 qualified = True
+                 break
+         (args.output/'navigation.json').write_text(json.dumps(dict(before=ordinary_start,after=after_hop,
+@@ -247,13 +246,56 @@
+         if remaining < 15:
+             raise RuntimeError('fewer than15s remain for ordinary Ghost; no Square or field request')
+         call('ordinary-Ghost', DOCKER + ['python3', CONTROL, 'pad', 'press', 'square', '--duration', '2'])
+-        call('ordinary-defense-qualification', DOCKER + ['python3', '/run/evidence/tools/qualify_moon_ordinary_defense001.py',
+-            '--qualification', GUEST + '/held001/qualification.json',
+-            '--binding', GUEST + '/held001/binding.json',
+-            '--held-baseline', GUEST + '/held001/held-native.json',
+-            '--recording', '/run/evidence/probe/ownerteam-ordinary009/recording001.json', '--filter-context', GUEST + '/held001/filter-context.json',
+-            '--character', hex(args.character), '--session', args.session,
+-            '--binary-sha', BINARY, '--output', GUEST + '/baseline001'], timeout=55)
++        # Ordinary movement only. The reused capture reader must report actual
++        # raw/effective mask0, rate0 and unchanged native remaining before Count.
++        outside = None
++        for step in range(5):
++            output=GUEST+'/outside-%02d.json'%step
++            command=DOCKER+['python3',GUEST+'/source/P09-count-read-outside001.py',
++                '--qualification',GUEST+'/held001/qualification.json',
++                '--binding',GUEST+'/held001/binding.json','--held-baseline',GUEST+'/held001/held-native.json',
++                '--output',output]
++            observed=call('outside-read-%02d'%step,command,tolerate_outside=True)
++            if observed.returncode==0:
++                outside=json.loads((ROOT/'count-run003'/('outside-%02d.json'%step)).read_text())
++                confirm=GUEST+'/outside-confirm.json'
++                call('outside-confirm',DOCKER+['python3',GUEST+'/source/P09-count-read-outside001.py',
++                    '--qualification',GUEST+'/held001/qualification.json',
++                    '--binding',GUEST+'/held001/binding.json','--held-baseline',GUEST+'/held001/held-native.json',
++                    '--output',confirm])
++                later=json.loads((ROOT/'count-run003/outside-confirm.json').read_text())
++                if (outside['component_handle']!=later['component_handle'] or outside['component_header']!=later['component_header'] or any(outside['target'][key]!=later['target'][key] for key in ('entity_handle','entity_address','sensed_generation','position')) or
++                    outside['native']['remaining_fixed']!=later['native']['remaining_fixed']):
++                    raise RuntimeError('outside source/capture remaining changed across confirmation')
++                break
++            refused=json.loads((ROOT/'count-run003'/('outside-%02d.refusal.json'%step)).read_text())
++            if (refused['error']!="RuntimeError('actual capture is not outside at empty rate0')" or
++                not refused.get('observation') or not refused.get('tail') or 'error' in refused['tail']):
++                raise RuntimeError('outside read was not a qualified occupied observation')
++            current=json.loads(call('exit-current-%02d'%step,guard).stdout)
++            if current['guardian']!=original_player['guardian']:
++                raise RuntimeError('outside movement changed owned player')
++            position,yaw=current['player']['position'],current['player']['angles'][0]
++            dx,dy=-296.38336181640625-position[0],-348.9523620605469-position[1]
++            distance=math.hypot(dx,dy)
++            if step==4 or distance<.15:
++                raise RuntimeError('no ordinary empty capture in bounded measured corridor; no Count')
++            forward=dx*math.cos(yaw)+dy*math.sin(yaw);right=dx*math.sin(yaw)-dy*math.cos(yaw)
++            try:
++                call('exit-pulse-%02d'%step,DOCKER+['python3',CONTROL,'pad','stick','left',
++                    '--x='+str(.5*right/distance),'--y='+str(-.5*forward/distance),'--duration','.4'])
++            finally:
++                call('exit-neutral-%02d'%step,DOCKER+['python3',CONTROL,'pad','set',
++                    '--lx','128','--ly','128','--rx','128','--ry','128','--ttl-ms','1500'])
++            after=json.loads(call('exit-after-%02d'%step,guard).stdout)
++            start,end=[-296.38336181640625,-348.9523620605469],[-296.76953125,-353.63458251953125]
++            segment=[end[i]-start[i] for i in range(2)];relative=[after['player']['position'][i]-start[i] for i in range(2)]
++            along=sum(relative[i]*segment[i] for i in range(2))/sum(v*v for v in segment)
++            lateral=math.hypot(*(relative[i]-along*segment[i] for i in range(2)))
++            if not -.04<=along<=1.04 or lateral>.35 or not -1.1<=after['player']['position'][2]<=-.55:
++                raise RuntimeError('ordinary exit left measured corridor; no Count')
++        if outside is None:
++            raise RuntimeError('outside capture never qualified; no Count')
+         (args.output / 'completed.json').write_text(json.dumps(dict(deploy=deploy,
+             finished=now(), limit='Await original video, wire and native review.'), indent=2) + '\n')
+     except BaseException as error:

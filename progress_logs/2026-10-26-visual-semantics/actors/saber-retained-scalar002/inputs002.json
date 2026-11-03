@@ -1,0 +1,49 @@
+{
+  "id": "saber-scalar-private-input002",
+  "source_digest": "f6ff47f40b3591467e54fe9ad054e1c8b25de8649bfee875f2290ddf46ff973b",
+  "base_stage": "/tmp/d1-presentation-resource-details032/production073",
+  "preimage": {
+    "production_manifest_sha256": "c85e3770fc7cb1ffaa615560a868b69843b910ee82a1a5d7c5330c4fd79abedd",
+    "files": {
+      "visual_saber_scalar_fixture.go": "e802c6fbc48e0f677466930923b9c8a368e102814156332f8459bcf9885aea8b",
+      "visual_saber_scalar_publisher.go": "4d2019592865e15ef00266582dac036da872927fb2499c9be8da24c5d9a48658",
+      "visual_semantics_probe_fixture.go": "61d26421271078be3c711b9ad5ee3667c64546ebdab070546482bda98aacbb2d",
+      "visual_saber_scalar_fixture_test.go": "07417897e5604a0f1def58dd769eed9a4e376602a1e6a9cad3e871273c59681b"
+    },
+    "server_hook_sha256": "24875076003cbfb3b7e1e20aa39c642459dc1f03effd3ef73f9d835cb40224a3"
+  },
+  "files": [
+    {
+      "path": "visual_saber_scalar_fixture.go",
+      "bytes": 5180,
+      "sha256": "e802c6fbc48e0f677466930923b9c8a368e102814156332f8459bcf9885aea8b"
+    },
+    {
+      "path": "visual_saber_scalar_publisher.go",
+      "bytes": 8386,
+      "sha256": "4d2019592865e15ef00266582dac036da872927fb2499c9be8da24c5d9a48658"
+    },
+    {
+      "path": "visual_semantics_probe_fixture.go",
+      "bytes": 18393,
+      "sha256": "e150b9b1564fbcefc02aa53af67d5d64fd890f12b8a7ae2e0170351c87dc8528"
+    },
+    {
+      "path": "visual_saber_scalar_fixture_test.go",
+      "bytes": 10754,
+      "sha256": "07417897e5604a0f1def58dd769eed9a4e376602a1e6a9cad3e871273c59681b"
+    },
+    {
+      "path": "server.go",
+      "bytes": 76029,
+      "sha256": "3b1ba4bdbe1c9d87f20937ec8b14354adc3fad43142f404ad24c3ef411afca01"
+    }
+  ],
+  "frozen_source_db": {
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/crota-toggle001/server/frozen-name-aligned007.sqlite",
+    "sha256": "d87aaaa28a47f3ebda2b60d6d00ef089643f119f69d530f300168e0b63aaa93b"
+  },
+  "no_runtime": true,
+  "no_production_edit": true,
+  "supersedes_input001": "Test-only connection setup now derives metricsAccountID from the actual scoped DB account before registry registration, matching production handleAdmittedConn. No ownership/admission/field guard changed."
+}

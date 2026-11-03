@@ -1,0 +1,122 @@
+{
+  "id": "identity-native-member-name-producer041",
+  "date": "2026-10-31",
+  "status": "Finite source contract; no visual acceptance or runtime requested",
+  "canonical_case": "identity::identity.name.account",
+  "owner_pointer": "identity/inventory.json#/rows/43",
+  "exact_source": {
+    "id": "sym_b265288c59f97c6d8e18e85e",
+    "symbol": "bap.Session.localOnlineName",
+    "frozen_catalog": "inventory/go-symbols.jsonl",
+    "independently_checked": true
+  },
+  "native_image_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "membership_property_setter": {
+    "setter": "00909ffc computes S + slot*224 + 7256 + 32 and copies 176 bytes from arg5, then advances the membership revision words.",
+    "direct_callers": "The exact static B/BL search finds 009008b4 and 00901490. This is a direct-call result, not exhaustive indirect-call reachability.",
+    "wrapper": "00900800 passes slot/properties unchanged after a context mode/player-mask gate. No active caller was qualified by the finite B/BL, nearby BC/BCL, aligned code-pointer or OPD checks; this does not establish global unusedness.",
+    "initializer": "009013a4 sets r25=stack+168. 009013c4..009013d4 zeroes all 176 bytes. Later stores first begin at stack+208 (property+40), with flags at property+88. 0090147c supplies stack+168 to 00901490. The leading 34 name bytes remain zero on this direct initializer branch."
+  },
+  "separate_membership_update": {
+    "apply": "0090af48 retains arg3 as membership S and arg4 as the update object. In the selected player loop, cursor r27 advances 240 bytes; the slot is read at cursor+8344 and the name-bearing property block is at cursor+8392.",
+    "caller": "When cursor+8377 is enabled, 0090b774/0090b794 pass the selected cursor property blocks to 00909cdc at 0090b7a8. Arg7=511 enables the name bit along with other property groups.",
+    "stage": "00909cdc selects S+7256+slot*224, stages the 136 bytes starting at row+32, and invokes 00940c5c at 00909f38 with the supplied property block and mask.",
+    "exact_string_write": "00940c74 tests mask bit0. If set, 00940c84..00940c90 calls memcpy0099e380 with destination property+0, source property+0, length34. These are the exact 17 UTF16 units exported as row+32 by source040.",
+    "commit": "00909f54..00909f60 copies the changed 136-byte staged property block back to row+32 and updates membership revisions.",
+    "boundary": "This qualifies a concrete native membership name writer. The source does not yet join the update object to a particular packet decoder, native platform call or any named Go BAP producer. The 136-byte update and 176-byte initializer contracts remain distinct."
+  },
+  "cache_writer_callers": {
+    "core": "002aca0c has four exact static B/BL call sites: 002aceb0, 002ad594, 002ad904, 002adc2c.",
+    "network": "002ad904 supplies the already-qualified network-membership row+32 UTF16 name to the exact cache string setter; source040 binds the resulting cache to the contact Name2 getter.",
+    "other_sources": "002aceb0 and 002adc2c receive bounded ASCII-to-wide conversions of source record+48. Their final upstream origin is not established here. 002ad594 explicitly supplies null arg8 and does not supply a name.",
+    "no_exclusivity_claim": "These direct callers do not exclude every other commit/direct/indirect store. The winning source in a prior live contact frame remains unknown; network/platform exclusivity is not claimed."
+  },
+  "current_session_support_contract": {
+    "producer": "server.go:578 assigns the selected db.Account.DisplayName when authentication or explicit local-account binding is enabled.",
+    "identity_lookup": "public_peers.go:25 compares the queried C17 identity to peer.localOnlineName, then returns that account parent key. The nonshared server.go:1120..1129 path similarly matches the caller. S18 retains the query identity and appends keys rather than replacing its display string.",
+    "participation_forwarder": "participation_state.go:114..122 copies localOnlineName, or the stored account name when empty, into the typed ParticipationMember.DisplayName producer.",
+    "director_forwarders": "matchmaking.go:151 and tower_instance.go:120 substitute localOnlineName for the request peer name only under RequireAuthentication. Explicit local-account binding without authentication does not trigger those two overrides.",
+    "focused_existing_test": "public_peers_test.go:TestStrikePublicPeerLookupAndResources checks an independently named peer resolves to its own account and that a friend lookup does not assign the caller identity. The current test was read, not re-executed in this source-only step.",
+    "proposed_disposition": "Qualified identity-lookup and name-forwarding support. Do not infer a literal native contact-header assignment or require another pair solely to recover a nonexistent BAP binding. The carried Participation/Director names retain their separate unqualified final-recipient scopes.",
+    "not_inherited": "Account.DisplayName640 web314 and RPCNLink.OnlineID1eec web316 do not promote Sessionb265 or its downstream fields."
+  },
+  "retained_runtime032": "Its retained native samples contain compact/P0 pool rows, not membership-name or investment_roster cache snapshots. No same-frame winning source can be inferred from them; no repeat pair was started.",
+  "limits": [
+    "No claim that all native names exclusively originate from a platform/network route.",
+    "No C03/member-row equivalence from the shared count20 or UTF16 width.",
+    "No Session/Participation/Director visual pass, source-ID coverage, ledger or owner-inventory update.",
+    "No guest calls, live reads, writes, native capture, browser rerun or Go job."
+  ],
+  "current_source_pins": [
+    {
+      "file": "v2/internal/bap/server.go",
+      "sha256": "019bbd0b1ddeb9973014dedc38fd9f79a6f173f52ae0e67a0d3f39ab443fb8f5"
+    },
+    {
+      "file": "v2/internal/bap/public_peers.go",
+      "sha256": "5da862d226210db2b83c6248de0a25759d8489617e368edd23d45510eb19a53d"
+    },
+    {
+      "file": "v2/internal/bap/public_peers_test.go",
+      "sha256": "5ce34bbe2d3b26fbcb9b990d7c2e4e81593352f4f08f38323f1f8e9f3d2553b2"
+    },
+    {
+      "file": "v2/internal/bap/participation_state.go",
+      "sha256": "7a37a6b0ae0102a878572516b8650078eca233557c97d1abeb70418108078563"
+    },
+    {
+      "file": "v2/internal/bap/matchmaking.go",
+      "sha256": "7266c84033a0a8f44bee8611c875f513ff66327be4819aad31357dd055b18a7d"
+    },
+    {
+      "file": "v2/internal/bap/tower_instance.go",
+      "sha256": "09abc048953aa9ddf2f317fadf8f3c57e3637b3daeec6564ce53ed1328492be2"
+    },
+    {
+      "file": "v2/internal/bap/packets.go",
+      "sha256": "44b5082f7fc04094c9013f7d5e496ab7cca2d8c6932024e39d3ac14da946026b"
+    }
+  ],
+  "evidence": [
+    {
+      "file": "identity/member-name-producer041/active-property-callers002.json",
+      "sha256": "5de583982541f51be636c3f47a7a331fe0b0f64b966a83e5e4108325386deb84"
+    },
+    {
+      "file": "identity/member-name-producer041/initializer-source009.json",
+      "sha256": "7d878f2cbb0993eaded6c73a4c7bda30e91babc87667c26af4dd903ba04ca137"
+    },
+    {
+      "file": "identity/member-name-producer041/name-input-windows005.json",
+      "sha256": "8aab6e5423f291784e19459101d5f923127ee6256c6084ea2ccf905d2c30976b"
+    },
+    {
+      "file": "identity/member-name-producer041/property-setter-all-branches004.json",
+      "sha256": "5b139d376229b6cd828b6df2b95abc8564b7e69bae22280109e2ace71f4aff4c"
+    },
+    {
+      "file": "identity/member-name-producer041/property-setter-callers001.json",
+      "sha256": "0b81fe806675622903782fdefe01163124571e2bedaf4f5be3cf1514ee984106"
+    },
+    {
+      "file": "identity/member-name-producer041/property-update-windows006.json",
+      "sha256": "8ed198bcd14e068ae903654a1a152364cc8fa3575dd16c457a99cc4c1694a1eb"
+    },
+    {
+      "file": "identity/member-name-producer041/property-wrapper-opd003.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "file": "identity/member-name-producer041/qualified-setter-windows007.json",
+      "sha256": "2277890383231c76802947e2ce0b366b86fa29b4df9390a2052ad712d99f9292"
+    },
+    {
+      "file": "identity/name-cache-writer040/core-direct-callers008.json",
+      "sha256": "45a58c8e6f539d89f5e75801e4e2beebada45e807e2a0d1a2870dc6112556569"
+    },
+    {
+      "file": "identity/name-cache-writer040/source-result007.json",
+      "sha256": "f70e84e43fcc082709d1d021efd76fb83daf07af1780f6fedf975985e741831c"
+    }
+  ]
+}

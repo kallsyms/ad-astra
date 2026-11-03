@@ -1,0 +1,66 @@
+{
+  "id": "director-neutral-implementation-validation-independent070",
+  "reviewer": "visual_identity_completion",
+  "prior_source_review": {
+    "path": "identity/director-carriers-neutral-review069.json",
+    "bytes": 9466,
+    "sha256": "6d1c7411df0a5af9936a1076a065aa607006ebccb2f899c457c62f1102d78be1"
+  },
+  "validation": {
+    "path": "presentation/P31-peer-setup-neutral-validation336.json",
+    "bytes": 3074,
+    "sha256": "3f824a7b465a927dba6bf5db540044518f8a5c63532fd8495271acfcf2856b8d"
+  },
+  "source_manifest": {
+    "path": "presentation/P31-peer-setup-neutral-effective-source335.json",
+    "bytes": 463738,
+    "sha256": "bce0f674548db58c6803ce823f2300b581ed3227ec70a38b586d6a7d2ae8b5a6"
+  },
+  "verdict": "PASS for the reviewed334 neutral rename implementation and focused compatibility checks. No visual/native grade.",
+  "checks": [
+    "Independently rehashed all2566 executed production-source entries on EPYC. Comparing with the pinned sealed base confirms exactly packets.go and packets_test.go differ, at the334 after hashes; no private serving hooks or other production delta.",
+    "Both selected current workspace files still match the executed334 hashes. The mechanical inverse/source contract checks are retained in069.",
+    "Independently verified all3 execution logs by byte count/hash and successful return codes. Focused log has7 top-level and14 including subtests, plus final packagePASS; noFAIL. Gofmt output is empty. Pinned staticcheckv0.8.1 across./... exits0 with only the disclosed automatic Go toolchain notice.",
+    "Independently rehashed the exact remote8,205,833B external hardware capture used by retained parser tests; it matches execution fixture provenance. No source/fixture edits or new Go run by reviewer."
+  ],
+  "executed_checks": [
+    {
+      "name": "format",
+      "argv": [
+        "gofmt",
+        "-l",
+        "v2/internal/bap/packets.go",
+        "v2/internal/bap/packets_test.go"
+      ],
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "focused",
+      "argv": [
+        "go",
+        "test",
+        "-count=1",
+        "-json",
+        "-timeout=5m",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestDirectorStatusCanonicalizesTokenVarint|TestDirectorPeerSetupStageNativeFixtures|TestDirectorPeerSetupStatusLegacyJSON|TestParseDirectorActivityPeerSetupHandle|TestDirectorPeerSetupUnknownFieldsRetainRawTransport|TestDirectorPeerSetupUnknownFieldsLegacyJSON|TestRewriteDirectorActivityStatusToken)$"
+      ],
+      "exit_code": 0,
+      "log_sha256": "aa33c44391f5b6d0416371c55dca1749431343e8d84c0dcb0625452e0de9a298"
+    },
+    {
+      "name": "staticcheck",
+      "argv": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./..."
+      ],
+      "exit_code": 0,
+      "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+    }
+  ],
+  "limits": "Focused raw transport/presence, legacy JSON and retained capture compatibility only. Underlying field4/field5 gameplay meaning remains unknown; Go uint64 domain is preserved without claiming native byte-domain support. Root retains source adjudication/canonical integration; no GPU/runtime/ledger action from reviewer."
+}

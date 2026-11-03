@@ -1,0 +1,96 @@
+{
+  "status": "production_fix_reviewed_and_focused_regressions_passed",
+  "symptom": "Native Change Character from singleton Tower reached PONY after the activity stream rejected a legitimate post-leave entity purge.",
+  "original_evidence_index": "progress_logs/2026-10-26-visual-semantics/equipment/categories001/pony-transition-index001.json",
+  "original_binary_sha256": "3ef6a00128ceb3b63cd9848d832bcc8dcc87575f744c1bc234cfdd310d470f8c",
+  "observed_order": [
+    {
+      "frame": 3895,
+      "stream": "main",
+      "event": "C01f9 Change Character"
+    },
+    {
+      "frames": [
+        3896,
+        3897,
+        3898,
+        3899
+      ],
+      "stream": "main",
+      "event": "P0/P2/P4 invalidation and completion"
+    },
+    {
+      "frame": 3903,
+      "stream": "activity",
+      "event": "C20 source-map-slot3 entity abdication"
+    },
+    {
+      "frame": 3906,
+      "stream": "activity",
+      "event": "whole written S17 claim; epoch1/kind4/41 bits"
+    },
+    {
+      "frame": 3908,
+      "stream": "activity",
+      "event": "C0e leave, room retired while main remained alive"
+    },
+    {
+      "frame": 3910,
+      "stream": "activity",
+      "event": "C1a kind5, same nonempty41-bit mask and service token as written claim"
+    },
+    {
+      "event": "activity stream closed",
+      "error": "activity request before admission or after departure"
+    }
+  ],
+  "root_cause": [
+    "SharedTower C0e retired its core directly instead of using the existing publication drain and successful-departure receipt.",
+    "C01f9 reset activity generation to zero before native activity teardown, so even an otherwise completed receipt would not retain its live main generation."
+  ],
+  "changes": [
+    "Admitted SharedTower C0e falls through to the existing core leave handler outside room.events.",
+    "After owned output drains, the exact live core/generation retires its Tower room under room.events; the lock is released before common core/publication retirement.",
+    "C01f9 retains the generation with an explicit CharacterDeselected tombstone and neutral activity projection, while clearing admission and selection.",
+    "Only a matching whole-written claim purge after successful leave may use that tombstone; exact associated main, service lease/session/role/token, core and generation guards remain mandatory. No output or authority is created.",
+    "A successful real C01f8 selection, including same-character reselection, clears the tombstone and advances the generation. Director selection independently advances its generation."
+  ],
+  "patch": "production-fix002.patch",
+  "patch_sha256": "20330377b5f7f09a94cc1608d23641e22ff157965b65e4b682bd949074882093",
+  "exact_baseline": "source-before002.json",
+  "source_after": "source-after002.json",
+  "prior_work_boundary": "Patch is relative to the pre-fix dirty tree. Frozen source-session004 lacks inherited departure-claim additions in selected_account_leave.go and selected_account_departure_ack.go; deploy a reviewed current-source snapshot including those prerequisites.",
+  "validation": {
+    "host": "epyc2",
+    "GOMAXPROCS": 2,
+    "top_level_tests": 45,
+    "tests_including_subtests": 233,
+    "execution": "test-execution005.json",
+    "summary": "test-summary005.json",
+    "coverage": [
+      "actual main C01f9 invalidation before written S17 and outer Tower C0e/C1a",
+      "partial leave write retains room/core without completed receipt",
+      "wrong written claim or service lease",
+      "ordinary deselection without tombstone",
+      "new Director selection or replacement admission",
+      "actual generated C01f8 reselection invalidates old purge and retains neutral -1 activity projection",
+      "existing successful/failed/canceled leave receipts, stale/foreign tails, ordinary world re-admission and shared group exit"
+    ],
+    "formatting": "gofmt; scoped git diff --check; patch dry-run against exact baseline",
+    "predecessors": [
+      "test001 matched a historical capture-reader test whose file was absent from the remote source stage",
+      "test002 and test003 exposed additional omitted runtime fixture dependencies; no source failures",
+      "test004 passed44 tests/232 including subtests before actual C01f8 review correction",
+      "test005 passes45/233 on final patch002"
+    ],
+    "runtime_fixture_manifest": "runtime-fixtures001.json",
+    "runtime_fixture_note": "Runtime test files are staged only under private scratch; frozen source tree unchanged."
+  },
+  "review": "Root reviewed exact patch002 and approved isolated dynamic deployment after the45 focused tests passed.",
+  "handoff": "Equipment owns serving/runtime and is coordinating a combined current-source build with its separately reviewed GeneralVault Take9a97 fix.",
+  "limits": [
+    "No dynamic reproduction of this fix has run yet.",
+    "No inventory grant causality is inferred from the original failure.",
+    "No commit or push performed; private visual witness helpers are separate."
+  ]
+}

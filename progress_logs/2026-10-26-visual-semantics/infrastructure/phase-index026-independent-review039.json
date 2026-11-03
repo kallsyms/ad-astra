@@ -1,0 +1,148 @@
+{
+  "id": "phase-index026-independent-source-review039",
+  "reviewer": "visual_gpu_runtime",
+  "verdict": "CLEAR exact source026 for the bounded qualified caller; no native-result claim",
+  "source_identity": {
+    "host": "epyc2",
+    "physical_root": "/tmp/d1-phase-index026/source026",
+    "independent_physical_reread": {
+      "count": 2574,
+      "hash_or_size_mismatches": []
+    },
+    "base024_manifest_sha256": "d757a16760b85320764ff28a42f2e1938223fddebc37b0039b3b58dd0be4163f",
+    "generation_input_digest": "a4dacb0f8328219b87cf0f5ea403164393c2b0a87bf3641f3d865c86cea926c3",
+    "generation_digest_is_not_full_source_manifest": true
+  },
+  "exact_four_path_delta": [
+    {
+      "path": "v2/internal/bap/phase_index_probe026_test.go",
+      "bytes": 1616,
+      "sha256": "cc5e9957d5d2e0fb8c75abff73fb2cbc9df5df2c10f97636ef8ca8e22afd6705",
+      "prior": null
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "bytes": 76024,
+      "sha256": "6fbe563010c2b1346084b5918ce250b8c23486759b7c433e27817571caa82e08",
+      "prior": {
+        "path": "v2/internal/bap/server.go",
+        "bytes": 75965,
+        "sha256": "655d649b9bb9aefd18b91a5f7963fd4fead3fc627ef5808717390c85f9cbcab8"
+      }
+    },
+    {
+      "path": "v2/internal/bap/visual_semantics_probe_fixture.go",
+      "bytes": 18298,
+      "sha256": "4ad8bd067bd50fefd5dd0beff7ce4c908c141e201956e30b6e9f3eb68abcdca3",
+      "prior": null
+    },
+    {
+      "path": "v2/internal/bap/visual_semantics_probe_fixture_test.go",
+      "bytes": 8627,
+      "sha256": "7cbb9fe655886a1a95cf4ec4b08191b8c1d9ecad4cc657d1b2da37f849d3d5f9",
+      "prior": null
+    }
+  ],
+  "source_findings": {
+    "isolation": "Exactly NewRegistry return construction plus startVisualSemanticsProbe(registry) changes an existing Go file; reconstruction matches fixed024 byte-exact. Other changes are two generated canonical probe files and one F16 test. All remaining2570 manifest paths match fixed024, including mission/death/projection implementations.",
+    "canonical_template": "Template9e6e974d4b77eab3c77af795127fbdf94934ff8b055e9bd33f693dac359042fe and its canonical test re-render byte-exact after gofmt. Only request/receipt paths and generation digest are substituted. The reviewer ran only the formatter for this equality check, no Go test/build.",
+    "no_request_behavior": "Absent the private input file, the new goroutine hashes its executable and polls; it does not inspect/capture/project authority or send mission rows. Both original actual-C12 baseline tests pass with this hook installed and no request.",
+    "one_field": "The added test checks legal authored entrance0/Abyss1 ordinal values, patches only /PhaseIndex through the typed lifetime codec, requires equal bit length plus exactly one changed wire bit, restores the typed index and deep-compares all siblings. It proves no mission phase progression, native callback or respawn effect.",
+    "capture_and_scope": "Capture requires established authority and exact requested session/baseline/key/domain; baseline holds Session/Core/Activity, admission generation, phase occurrence, epoch, Current and complete JSON. Publish compares all non-target JSON fields before preparing one normal typed story command. Readiness uses primaryPlayerSensorKey, actual epoch/sequence/Ready/Started/content ordinal, a live gameplay clock and stable nonnegative Current; no ambient-map fabrication.",
+    "queued_and_frozen_deadline": "The immutable original request deadline and Session/Core/Activity/generation/occurrence/Current/epoch/closed/published/initialized/withdrawn/load guards are repeated by production planning, frozen delivery and actual writer/commit paths. Canonical delayed-queue control rejects first expired write and later-context frozen retry before transport/nonce/whole-write acknowledgement.",
+    "whole_write": "Normal projectStoryCommands\u2192deliverStoryPlan\u2192sendFrozenStoryBatch requires successful writer acknowledgement and batch.receipt.written.Load() before nil. No plain-lifetime whole_write Boolean exists. Planned/re-encoded retained state is distinct from independently decoded original S05. A post-plan error is publication_error_state_may_be_uncertain, never permission to retry."
+  },
+  "actual_caller_preconditions_still_explicit": [
+    "The unchanged private probe is generic, not a hard-coded PhaseIndex allowlist. This experiment authorizes only the exact qualified Crota F16 /PhaseIndex0\u21921 request; caller must hold actual source/current/whole-record companions and independently qualify native no-avatar/effective-Boolean/remaining guard predicates.",
+    "Use request absolute TTL \u22645 seconds. Canonical context caps at now+5 seconds while the guard retains the caller deadline; a longer deadline could outlive that capped call on ordinary pending retry. The finite \u22645-second caller avoids that mismatch without template changes.",
+    "Stage request path initially empty, use unique CaseIDs, pair exact request/Go echo, and close on pending/error/uncertain publication rather than retry. No native field precondition is manufactured by this overlay."
+  ],
+  "owner_validation_inspected_not_rerun": {
+    "top_level_passes": 10,
+    "test_method_passes_including_subtests": 16,
+    "failed_events": 0,
+    "focused_exit": 0,
+    "staticcheck_exit": 0,
+    "build_exit": 0,
+    "no026_race_claim": true
+  },
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/phase-index021/checkpoint-fix024/source024.json",
+      "sha256": "d757a16760b85320764ff28a42f2e1938223fddebc37b0039b3b58dd0be4163f",
+      "bytes": 463611
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/phase-index021/private026/source026.json",
+      "sha256": "ea0e62d6d0e15e17dc54d352ea56c2fd1aa21cf376156138a60befe9524162a7",
+      "bytes": 464328
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/phase-index021/private026/input026.json",
+      "sha256": "a4dacb0f8328219b87cf0f5ea403164393c2b0a87bf3641f3d865c86cea926c3",
+      "bytes": 1026
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/phase-index021/private026/probe-install026.json",
+      "sha256": "362dc9f533a37c244a378a0b36eaecf1d13d2a50babdd351da1b8f8336d596f1",
+      "bytes": 884
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/phase-index021/private026/validation026.json",
+      "sha256": "b331fcf152f2fe2398715defaf2adfb7a6a360653d4e0c4cb381037f5232c48c",
+      "bytes": 2800
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/phase-index021/private026/visual_semantics_probe_fixture.go.txt",
+      "sha256": "4ad8bd067bd50fefd5dd0beff7ce4c908c141e201956e30b6e9f3eb68abcdca3",
+      "bytes": 18298
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/phase-index021/private026/phase_index_probe026_test.go.txt",
+      "sha256": "cc5e9957d5d2e0fb8c75abff73fb2cbc9df5df2c10f97636ef8ca8e22afd6705",
+      "bytes": 1616
+    },
+    {
+      "path": "tools/visual_semantics_probe.go.tmpl",
+      "sha256": "9e6e974d4b77eab3c77af795127fbdf94934ff8b055e9bd33f693dac359042fe",
+      "bytes": 18232
+    },
+    {
+      "path": "tools/visual_semantics_probe_test.go.tmpl",
+      "sha256": "90cb6282d0e61dc8a662c5919308cc04a255605d8fb2b62c5f52a7d503da97bf",
+      "bytes": 8615
+    },
+    {
+      "path": "tools/visual_semantics_probe.py",
+      "sha256": "3b12221171d75ac63d1bb74cf204d47ac34e23e9440be85e316922426beb5a71",
+      "bytes": 3676
+    },
+    {
+      "path": "v2/internal/bap/story_delivery.go",
+      "sha256": "28c132188e2137101774e3a187079c87e94be13e6ff24e0c492b05b0cb15bed2",
+      "bytes": 25027
+    },
+    {
+      "path": "v2/internal/bap/story_projection.go",
+      "sha256": "76bca9c14e5d36ac08b12a32f50f5dbba8cb424711846d599965081f8e161372",
+      "bytes": 17805
+    },
+    {
+      "path": "v2/internal/bap/mission_snapshot_publication.go",
+      "sha256": "9868bf2066ebd976d01313e4511379a16feb73e1690a2f4cb1773041fe1e2935",
+      "bytes": 10624
+    },
+    {
+      "path": "v2/internal/bap/mission_checkpoint_hooks.go",
+      "sha256": "ef223fbaeb1c64ab40b9808db01ff5dd8bb7089ae9ace370e82faec2162deee0",
+      "bytes": 6701
+    },
+    {
+      "path": "v2/internal/bap/mission_world_publication.go",
+      "sha256": "b1c1a4f000d05b7a4be7cbc583fa0cd0570b4ff7337617883106ed3db4cd7250",
+      "bytes": 5746
+    }
+  ],
+  "no_source_inventory_runtime_Go_job_or_controller_edits": true,
+  "Boolean038": "Future coordinated paired absent-avatar acquisition only; no pair or identity reserved/booted by reviewer."
+}

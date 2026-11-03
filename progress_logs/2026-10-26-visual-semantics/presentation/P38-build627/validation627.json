@@ -1,0 +1,103 @@
+{
+  "id": "P38-validation627",
+  "source": "/tmp/d1-marker255-stop624/source",
+  "manifest_sha256": "65d3e05b744165e3d244164cbd10bb502961f1d5ee4796623f58fa959452f92a",
+  "environment": {
+    "GOMAXPROCS": "2",
+    "GOFLAGS": "-p=2"
+  },
+  "started_unix": 1793572737.1863081,
+  "commands": [
+    {
+      "id": "focused627",
+      "argv": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestVisualProbe|TestVisualMarkerStop)",
+        "-count=1",
+        "-timeout=3m",
+        "-json"
+      ],
+      "cwd": "/tmp/d1-marker255-stop624/source",
+      "started_unix": 1793572737.3845434,
+      "finished_unix": 1793572787.6589637,
+      "exit_code": 0,
+      "log": "/tmp/d1-marker255-stop624/focused627.log",
+      "log_bytes": 21203,
+      "log_sha256": "7ee998669239a08e0df5745d8ce956a96e1910e5ffa583246ac47ffcec03a55d"
+    },
+    {
+      "id": "race627",
+      "argv": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "-race",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestVisualMarkerStopUsesOrdinaryWholeWriterAndStopClock|TestVisualProbeQueuedExpiryAlsoRefusesFrozenRetry)$",
+        "-count=1",
+        "-timeout=3m",
+        "-json"
+      ],
+      "cwd": "/tmp/d1-marker255-stop624/source",
+      "started_unix": 1793572787.6596522,
+      "finished_unix": 1793572873.3667762,
+      "exit_code": 0,
+      "log": "/tmp/d1-marker255-stop624/race627.log",
+      "log_bytes": 2342,
+      "log_sha256": "097f49ee3723069cd3e57a63a4df510307ee4b73ff2c93b296a4b99e1928de50"
+    },
+    {
+      "id": "staticcheck627",
+      "argv": [
+        "/home/nickgregory/.cache/go-build/75/754ae9c0a4a235b017a64858b0294b30854c885ff23f739c7a1a57f619c90a6c-d/staticcheck",
+        "./v2/internal/bap"
+      ],
+      "cwd": "/tmp/d1-marker255-stop624/source",
+      "started_unix": 1793572873.3675086,
+      "finished_unix": 1793572934.3730037,
+      "exit_code": 0,
+      "log": "/tmp/d1-marker255-stop624/staticcheck627.log",
+      "log_bytes": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "build627",
+      "argv": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/tmp/d1-marker255-stop624/server627",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "cwd": "/tmp/d1-marker255-stop624/source",
+      "started_unix": 1793572934.3737056,
+      "finished_unix": 1793572937.7954767,
+      "exit_code": 0,
+      "log": "/tmp/d1-marker255-stop624/build627.log",
+      "log_bytes": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "status": "pass",
+  "staticcheck": {
+    "path": "/home/nickgregory/.cache/go-build/75/754ae9c0a4a235b017a64858b0294b30854c885ff23f739c7a1a57f619c90a6c-d/staticcheck",
+    "sha256": "754ae9c0a4a235b017a64858b0294b30854c885ff23f739c7a1a57f619c90a6c",
+    "version": "0.8.1"
+  },
+  "finished_unix": 1793572938.0096157,
+  "effective_inputs_rechecked": 2574,
+  "binary": {
+    "path": "/tmp/d1-marker255-stop624/server627",
+    "bytes": 162764473,
+    "sha256": "79ca76a41a997116b90ff7e430ee68dc88f07190fa81f6fbf26a8838624a689c"
+  }
+}

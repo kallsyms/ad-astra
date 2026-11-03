@@ -1,0 +1,34 @@
+{
+  "status": "offline_ready",
+  "reader_cases": 15,
+  "reference_reader_regressions": 19,
+  "operation_reader_regressions": 12,
+  "continuous_actual_json_cases": 6,
+  "private_build": "private-build-receipt-014.json",
+  "actual_native_records": 4,
+  "native_whole_record_bits": 73,
+  "source_slot": "released",
+  "files": [
+    {
+      "path": "read_lair_player_reference.py",
+      "sha256": "c88a68fbac645c044408c3ccaa5291496ce94cd454512633e07a9c07d65d2f20"
+    },
+    {
+      "path": "run_lair_player_reference.py",
+      "sha256": "37158830cd7d58ffb5cf774317d6e97c099224d22abcb1a15da4bf565d5a4867"
+    },
+    {
+      "path": "run_lair_hash_filter.py",
+      "sha256": "0b8d669d4ac0ba7569cb2e5be6aad1bb108f3bfbca001f10320f14f0cef09445"
+    },
+    {
+      "path": "preflight_hash_filter_reader001.py",
+      "sha256": "697cc76223b78466ec41f630d7032a56d58dd5684cde6aa90c3c023b777ddba6"
+    },
+    {
+      "path": "preflight_hash_filter_batch001.py",
+      "sha256": "9b45ed1c66bdaa36d8b09607ea2923d28d1ec235371a7381ae329a185c63f5b4"
+    }
+  ],
+  "initial_offline_fixture_refinement": "The compact-transition test initially began already at zero; corrected it to begin at the authored token. Reader behavior was unchanged and the preserved first offline artifacts remain separate."
+}

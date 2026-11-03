@@ -1,0 +1,37 @@
+{
+  "case_id": "P01.waypoint.kind9-0-9.restoration.navmode.005",
+  "clarification": "Existing sensor_records.sha256 is right-aligned integer bytes; payload_hex is MSB-first left-aligned. Existing raw records unchanged.",
+  "native_schema": "80802a1b",
+  "record_wrapper_bits": 2,
+  "native_authority_start_bit": 2,
+  "decoder": "Read authority_reset and authority_present using Bits.u(1), then NativeSchemaReader.read at bit2. Complete F32 decode consumes2481 meaningfulbits.",
+  "records": [
+    {
+      "label": "baseline",
+      "frame": 6794,
+      "meaningful_bits": 2481,
+      "whole_bytes": 311,
+      "unused_trailing_bits_in_payload_hex": 7,
+      "legacy_right_aligned_integer_sha256": "53c726f2b8508021afb63984dd9e626b7a7ee0d94535745d69df3958d2c6b9a6",
+      "payload_hex_left_aligned_bytes_sha256": "d95e71058d2b610c1b2cf6eb5921d2a017fe32800e1042033014147bd15daefd"
+    },
+    {
+      "label": "P01-marker-kind-B0-005",
+      "frame": 7944,
+      "meaningful_bits": 2481,
+      "whole_bytes": 311,
+      "unused_trailing_bits_in_payload_hex": 7,
+      "legacy_right_aligned_integer_sha256": "88cbdd04ac8f13a6d674920f1013df0e8d4301dc7fd55acba070772597f910f1",
+      "payload_hex_left_aligned_bytes_sha256": "f2800d8acb3077b0e559b08829aa914b764535f54992bb32ab74fad63cfbdf91"
+    },
+    {
+      "label": "P01-marker-kind-A9restore-005",
+      "frame": 7957,
+      "meaningful_bits": 2481,
+      "whole_bytes": 311,
+      "unused_trailing_bits_in_payload_hex": 7,
+      "legacy_right_aligned_integer_sha256": "53c726f2b8508021afb63984dd9e626b7a7ee0d94535745d69df3958d2c6b9a6",
+      "payload_hex_left_aligned_bytes_sha256": "d95e71058d2b610c1b2cf6eb5921d2a017fe32800e1042033014147bd15daefd"
+    }
+  ]
+}

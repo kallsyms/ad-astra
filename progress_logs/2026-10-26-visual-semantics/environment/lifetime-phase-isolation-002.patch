@@ -1,0 +1,17 @@
+--- a/v2/internal/bap/story_projection.go
++++ b/v2/internal/bap/story_projection.go
+@@ -243,6 +243,14 @@
+ 		}
+ 		lifetime, fullResults := state.(ActivityLifetimeState)
+ 		fullResults = fullResults && lifetime.Phase == ActivityLifetimeResults
++		phaseGuard, err := environmentPhaseOnlyPublication(id, command, state)
++		if err != nil {
++			return err
++		}
++		if phaseGuard != nil {
++			publication.guards = append(publication.guards, phaseGuard)
++			fullResults = false
++		}
+ 		record, err := missionCommandRecord(state, false)
+ 		if err != nil {
+ 			return err

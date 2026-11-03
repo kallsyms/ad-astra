@@ -1,0 +1,403 @@
+package bap
+
+// Private continuation of the immutable once-awarded postgame Gate Lord snapshot. No command
+// edits mission progress, native readiness, controller state or rewards.
+import (
+	"context"
+	"crypto/sha256"
+	_ "embed"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"log/slog"
+	"os"
+	"sync"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+const earnedGateLordExitSpawn uint32 = 0xeda51f0f // Exact resident104 row320, separately native-supported.
+
+const earnedGateLordExitInstanceID = "eye-of-a-gate-lord-028ecf862e30f91ada3cde08978ce14b"
+const earnedGateLordExitOwner = "generated-destination/generated-destination:titan-light8"
+const earnedGateLordExitSnapshotSHA = "ffdf7777fcfc0649c91e2e65d6b5894fd8094e983f0e7d608e82e254e9b84c4c"
+const earnedGateLordExitScriptSHA = "93870f60e443457f3aebbff3fa98b8fa8ff1e5b03be232d2261702a584a633e0"
+const earnedGateLordExitDefinitionSHA = "9bdb168e7070fd94c011e232e49626d6925c542fe96779addf33cdf058a66508"
+
+var earnedGateLordExitSelection = DirectorSelection{0xcaa57e4e, directorActivityTypeStory}
+var earnedGateLordExitClaim struct {
+	sync.Mutex
+	main *Session
+}
+
+func earnedGateLordExitEnabled() (bool, error) {
+	value := os.Getenv("D1_EARNED_GATE_LORD_EXIT")
+	if value == "" {
+		return false, nil
+	}
+	if value != earnedGateLordExitInstanceID {
+		return false, fmt.Errorf("disposable Gate Lord restore requires the reviewed instance")
+	}
+	return true, nil
+}
+
+func earnedGateLordExitOriginal(raw []byte) (game.Snapshot, error) {
+	var saved game.Snapshot
+	if fmt.Sprintf("%x", sha256.Sum256(raw)) != earnedGateLordExitSnapshotSHA {
+		return saved, fmt.Errorf("disposable Gate Lord original snapshot changed or is absent")
+	}
+	if err := json.Unmarshal(raw, &saved); err != nil {
+		return saved, err
+	}
+	stats, _ := saved.State["stats"].(map[string]any)
+	groups, _ := saved.State["clearedGroups"].(map[string]any)
+	actors, _ := saved.State["clearedActors"].(map[string]any)
+	if saved.ID != earnedGateLordExitInstanceID || saved.Owner != earnedGateLordExitOwner || saved.Activity != "eye-of-a-gate-lord" ||
+		saved.ActivityHash != earnedGateLordExitSelection.ActivityHash || saved.Revision != 7124 ||
+		saved.ScriptHash != earnedGateLordExitScriptSHA || saved.DefinitionHash != earnedGateLordExitDefinitionSHA || len(saved.Pending) != 0 ||
+		saved.State["phase"] != "postgame" || saved.State["scene"] != "steps" || saved.State["sceneEpoch"] != float64(6) ||
+		saved.State["observationEpoch"] != float64(4) || saved.State["completed"] != true || saved.State["interrupted"] != false ||
+		saved.State["scanned"] != true || saved.State["gatesCleared"] != true || saved.State["campusCleared"] != true ||
+		saved.State["topReached"] != true || saved.State["summoned"] != true || saved.State["needsRestore"] != false ||
+		groups["conflux-guards"] != true || groups["hydra"] != true || actors["zydron"] != true ||
+		stats["kills"] != float64(5) || stats["deaths"] != float64(0) || stats["primary"] != float64(4) || stats["precision"] != float64(0) {
+		return saved, fmt.Errorf("disposable Gate Lord source is not the exact once-awarded postgame state")
+	}
+	return saved, nil
+}
+
+func (s *Session) earnedGateLordExitLaunchID(ctx context.Context, selection DirectorSelection, owner, ordinaryID string) (string, error) {
+	enabled, err := earnedGateLordExitEnabled()
+	if err != nil || !enabled || selection != earnedGateLordExitSelection {
+		return ordinaryID, err
+	}
+	if owner != earnedGateLordExitOwner || s.authenticatedAccountID != "generated-destination" || s.server == nil || s.server.Store == nil || !s.server.RequireAuthentication {
+		return "", fmt.Errorf("disposable Gate Lord has no exact authenticated owner/store")
+	}
+	account, character, err := s.accountProjectionState(ctx)
+	if err != nil {
+		return "", err
+	}
+	if account.ID != "generated-destination" || character.ID != "generated-destination:titan-light8" || character.RuntimeKeyHex != "2000000011f35ec8" {
+		return "", fmt.Errorf("disposable Gate Lord selected character mismatch")
+	}
+	raw, err := s.server.Store.LoadGameState(ctx, earnedGateLordExitInstanceID)
+	if err != nil {
+		return "", err
+	}
+	if _, err := earnedGateLordExitOriginal(raw); err != nil {
+		return "", err
+	}
+	definition := earnedGateLordExitGameDefinition()
+	definition.ActivityHash = selection.ActivityHash
+	probe, err := game.OpenDefinition(ctx, "earned-gate-lord-exit-authority-probe", owner, definition, nil)
+	if err != nil || probe.Snapshot().DefinitionHash != earnedGateLordExitDefinitionSHA || probe.Snapshot().ScriptHash != earnedGateLordExitScriptSHA {
+		return "", fmt.Errorf("disposable Gate Lord current script/capability mismatch: %v", err)
+	}
+	for _, event := range []string{"created", "opening-ready"} {
+		seen, err := s.server.Store.GameEventSeen(ctx, earnedGateLordExitInstanceID, event, 7124)
+		if err != nil || !seen {
+			return "", fmt.Errorf("disposable Gate Lord missing durable %s receipt: %v", event, err)
+		}
+	}
+	for _, check := range []struct {
+		table string
+		count int
+	}{{"game_events", 7124}, {"game_event_receipts", 7082}, {"activity_awards", 2}, {"activity_pending_rewards", 0}, {"activity_pending_stack_awards", 0}} {
+		var count int
+		if err := s.server.Store.DB().QueryRowContext(ctx, "SELECT count(*) FROM "+check.table+" WHERE instance_id=?", earnedGateLordExitInstanceID).Scan(&count); err != nil {
+			return "", err
+		}
+		if count != check.count {
+			return "", fmt.Errorf("disposable Gate Lord %s history changed", check.table)
+		}
+	}
+	if err := s.validateEarnedGateLordExitAwards(ctx); err != nil {
+		return "", err
+	}
+	earnedGateLordExitClaim.Lock()
+	defer earnedGateLordExitClaim.Unlock()
+	if earnedGateLordExitClaim.main != nil {
+		return "", fmt.Errorf("disposable Gate Lord launch already claimed")
+	}
+	earnedGateLordExitClaim.main = s
+	return earnedGateLordExitInstanceID, nil
+}
+
+func earnedGateLordExitDefinition(definition activityDefinition) activityDefinition {
+	definition.Global.InitialInsertion = 104
+	definition.Global.InitialSpawnHash = earnedGateLordExitSpawn
+	definition.Global.InitialLoad = InitialActivityLoadIdle
+	adapter := *definition.Mission
+	adapter.Definition = earnedGateLordExitGameDefinition
+	adapter.Input = nil // Completed190 feedback must not append gameplay journal events.
+	adapter.CombatInput = false
+	// The immutable runtime is already postgame. Do not re-dispatch gameplay
+	// readiness/scene events, completion, countdown, or normal Resume.
+	adapter.ReconcileScene = func(context.Context, *activityInstance, *Session) error { return nil }
+	adapter.Resume = func(context.Context, *activityInstance, string) error { return nil }
+	ordinaryInitialize := adapter.InitializeScene
+	adapter.InitializeScene = func(core *selectedAccountCore, scene packageSceneDefinition) error {
+		if err := ordinaryInitialize(core, scene); err != nil {
+			return err
+		}
+		if !core.earnedGateLordExitRestore || scene.MapBubble != 13 {
+			return nil
+		}
+		prepared := core.prepareMissionCommands()
+		key := core.scoreboardSensorKey()
+		board := prepared.core.admissionScoreboard(key).(ActivityScoreboard)
+		if board.Players == nil || len(*board.Players) == 0 || (*board.Players)[0].CharacterKey == nil ||
+			*(*board.Players)[0].CharacterKey != core.Join.Identity.CharacterKey {
+			return fmt.Errorf("disposable completed Gate Lord scoreboard lacks its fresh owned player")
+		}
+		values, err := missionStatisticValues(missionStats{Kills: 5, Precision: 0, Deaths: 0, Primary: 4}, true)
+		if err != nil {
+			return err
+		}
+		players := append([]ActivityScoreboardPlayer(nil), (*board.Players)...)
+		players[0].Statistics = &values
+		board.Players = &players
+		prepared.retain(key, board)
+		if core.MissionClock > 0x7fffffff {
+			return fmt.Errorf("disposable completed Gate Lord clock outside wire range")
+		}
+		prepared.retain(core.activityTimerSensorKey(), missionTimerState{missionCountdownState(0, int32(core.MissionClock))})
+		prepared.commit(core)
+		return nil
+	}
+	ordinarySchedule := adapter.Schedule
+	adapter.Schedule = func(ctx context.Context, activity *activityInstance) {
+		if ordinarySchedule != nil {
+			ordinarySchedule(ctx, activity)
+		}
+		if err := activity.presentEarnedGateLordExitResults(ctx); err != nil {
+			slog.Warn("Disposable completed Gate Lord Results publication", "instance_id", activity.id, "error", err)
+		}
+	}
+	adapter.Startup = &destinationStartupDefinition{NoObjective: true,
+		Playable:           WorldLoadReference{Unknown00: 1, Index: 104, Hash: earnedGateLordExitSpawn},
+		InitialPhaseHash:   authoredNameHash("phase_northern_tides_outro"),
+		PlayablePhaseIndex: 4, PlayablePhaseHash: authoredNameHash("phase_northern_tides_outro")}
+	definition.Mission = &adapter
+	return definition
+}
+
+func (s *Session) earnedGateLordExitAdmission(selection DirectorSelection, join SelectedAccountJoin, definition *ActivityGlobalDefinition) (bool, error) {
+	enabled, err := earnedGateLordExitEnabled()
+	if err != nil || !enabled || selection != earnedGateLordExitSelection || s.selectedAccountStreamRole() != SelectedAccountPrimaryStream {
+		return false, err
+	}
+	main := s.associatedMain()
+	s.mu.Lock()
+	leased := s.resourceServiceOwned
+	s.mu.Unlock()
+	earnedGateLordExitClaim.Lock()
+	claimed := main != nil && earnedGateLordExitClaim.main == main
+	earnedGateLordExitClaim.Unlock()
+	if !claimed || !leased || join.Identity.CharacterKey != 0x2000000011f35ec8 {
+		return false, fmt.Errorf("disposable Gate Lord admission lacks its claimed current service/character")
+	}
+	activity := main.missionInstance()
+	if activity == nil {
+		return false, fmt.Errorf("disposable Gate Lord has no owned launch")
+	}
+	activity.mu.Lock()
+	defer activity.mu.Unlock()
+	if activity.id != earnedGateLordExitInstanceID || activity.owner != earnedGateLordExitOwner || activity.selection != selection || activity.retired {
+		return false, fmt.Errorf("disposable Gate Lord admission belongs to another launch")
+	}
+	definition.InitialInsertion, definition.InitialSpawnHash = 104, earnedGateLordExitSpawn
+	definition.InitialLoad = InitialActivityLoadIdle
+	return true, nil
+}
+
+// Caller holds the owner's Session.mu, as do all normal startup consumers.
+// This latch belongs to this exact core only; a replacement must requalify.
+func (core *selectedAccountCore) earnedGateLordExitCurrentReady() bool {
+	session := core.earnedGateLordExitSession
+	if session == nil || session.selectedCore != core || session.closed.Load() || core.Role != SelectedAccountPrimaryStream ||
+		core.Selection != earnedGateLordExitSelection || !core.Published || !core.ClientSceneInitialized ||
+		core.Load.GoalPhase != 0 || core.Publication.loadPending() {
+		return false
+	}
+	current := session.restorationWire().current
+	player := core.Senses[core.primaryPlayerSensorKey()]
+	return current != nil && current.Index == 104 && current.Ordinal == 104 &&
+		player.Sequence > 0 && player.PlayerState != nil && player.PlayerState.Core.ContentOrdinal == 13 &&
+		player.PlayerState.Core.Ready()
+}
+
+// Ready permits the normal Initial→Ready publication. Native Started follows
+// that publication and remains mandatory for the earned gameplay latch.
+func (core *selectedAccountCore) earnedGateLordExitCurrentAdmission() bool {
+	return core.earnedGateLordExitCurrentReady() && core.Senses[core.primaryPlayerSensorKey()].PlayerState.Core.Started()
+}
+
+// Caller holds activity.mu. Restore only the already-earned native completion
+// status and Results presentation. No completion/countdown event or award is
+// dispatched. Both normal writers retain their admission/whole-write fences.
+func (activity *activityInstance) presentEarnedGateLordExitResults(ctx context.Context) error {
+	if activity.id != earnedGateLordExitInstanceID || activity.retired || activity.game == nil {
+		return nil
+	}
+	snapshot := activity.game.Snapshot()
+	if snapshot.State["completed"] != true || snapshot.State["phase"] != "postgame" || len(snapshot.Pending) != 0 {
+		return nil
+	}
+	primary := activity.sockets[0]
+	if primary == nil {
+		return nil
+	}
+	primary.mu.Lock()
+	core := primary.selectedCore
+	if core == nil {
+		primary.mu.Unlock()
+		return nil
+	}
+	player, sensed := core.Senses[core.primaryPlayerSensorKey()]
+	commandID := fmt.Sprintf("private-completed-gate-lord-results/%s/%d", primary.id, primary.resourceJoinGeneration)
+	publicationID := "results.present/eye_gate_lord/" + commandID
+	retry := activity.storyPending[publicationID] != nil
+	current := primary.towerBubble.current
+	valid := core.earnedGateLordExitRestore && core.earnedGateLordExitAdmitted && core.Startup != nil && core.Startup.Complete && !core.earnedGateLordExitPresented &&
+		core.Selection == earnedGateLordExitSelection && core.Role == SelectedAccountPrimaryStream &&
+		primary.activity == activity && !primary.closed.Load() && !core.PeerWithdrawn &&
+		core.Published && core.ClientSceneInitialized && core.Story != nil && core.Story.Ready && core.Story.Started &&
+		core.PlayerCharacterKey == core.Join.Identity.CharacterKey &&
+		current != nil && current.Index == 104 && current.Ordinal == 104 && core.Load.GoalPhase == 0 &&
+		!core.Publication.loadPending() && core.PendingMissionSceneLoad == nil &&
+		(!core.MissionPublishing || retry) && sensed && player.Sequence > 0 && player.PlayerState != nil &&
+		player.PlayerState.Core.ContentOrdinal == 13 && player.PlayerState.Core.Ready() && player.PlayerState.Core.Started()
+	primary.mu.Unlock()
+	if !valid {
+		return nil
+	}
+	if err := activity.publishEarnedGateLordExitCompletionStatus(ctx, primary, core); err != nil {
+		return err
+	}
+	command := game.Command{ID: commandID, Type: "results.present", Objective: "eye_gate_lord"}
+	if err := activity.missionProjector(snapshot.State)(ctx, command); err != nil {
+		return err
+	}
+	primary.mu.Lock()
+	defer primary.mu.Unlock()
+	if primary.selectedCore != core || primary.closed.Load() || activity.sockets[0] != primary {
+		return errStoryStreamPending
+	}
+	core.earnedGateLordExitPresented = true
+	return nil
+}
+
+// The successful original completion published this selected-character status
+// before Results. Its tagged main-stream receipt commits the client successor
+// edge; projecting Results alone cannot reconstruct that transient admission.
+// This private restoration reads the immutable earned award receipt and
+// sends only the existing status resource. It never calls a credit/award API.
+func (activity *activityInstance) publishEarnedGateLordExitCompletionStatus(ctx context.Context, primary *Session, core *selectedAccountCore) error {
+	main := primary.associatedMain()
+	if main == nil || main.server == nil || main.server.Store == nil ||
+		main.missionInstance() != activity || activity.owner != earnedGateLordExitOwner ||
+		activity.selection != earnedGateLordExitSelection || activity.kind != "eye-of-a-gate-lord" {
+		return fmt.Errorf("disposable completed Gate Lord status has no owned investment stream")
+	}
+	earnedGateLordExitClaim.Lock()
+	claimed := earnedGateLordExitClaim.main == main
+	earnedGateLordExitClaim.Unlock()
+	if !claimed {
+		return fmt.Errorf("disposable completed Gate Lord status has no authorized launch")
+	}
+	receipt, err := main.captureActivityCompletion(primary, activity)
+	if err != nil {
+		return err
+	}
+	if receipt.core != core {
+		return errStoryStreamPending
+	}
+	committed := func() bool {
+		main.mu.Lock()
+		defer main.mu.Unlock()
+		primary.mu.Lock()
+		defer primary.mu.Unlock()
+		return main.activityCompletionOwnedLocked(receipt) && main.resourceActivity.Activity.Activated
+	}
+	if committed() {
+		return nil
+	}
+	if err := main.validateEarnedGateLordExitAwards(ctx); err != nil {
+		return err
+	}
+	policy, found := activity.completionPolicy()
+	if !found {
+		return fmt.Errorf("disposable completed Gate Lord status has no exact completion policy")
+	}
+	parentKey, characterKey, err := ownedInvestmentKeys(ctx, main.server.Store, "generated-destination:titan-light8")
+	if err != nil {
+		return err
+	}
+	if characterKey != core.Join.Identity.CharacterKey || parentKey != core.Join.Identity.AccountKey {
+		return fmt.Errorf("disposable completed Gate Lord status investment owner changed")
+	}
+	sequence, err := main.nextResourceSeq(ctx)
+	if err != nil {
+		return err
+	}
+	var token [8]byte
+	binary.BigEndian.PutUint64(token[:], receipt.token)
+	status := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment, Key: parentKey, Sequence: sequence,
+		Children: []ResourceChild{{Token: selectedCharacterSummaryChildToken, Key: characterKey,
+			Body: buildMissionCompletedStatusFor(token, policy.activity, policy.statusValue)}}}}}
+	payload, err := status.MarshalPayload()
+	if err != nil {
+		return err
+	}
+	message := outboundEncryptedMessage(MsgResourceList, main.nextAppSeq(ctx), payload)
+	message.activityCompletion = receipt
+	if err := main.enqueueBatchAndWait(ctx, []outboundMessage{message}); err != nil {
+		return err
+	}
+	if !committed() {
+		return errStoryStreamPending
+	}
+	return nil
+}
+
+func (s *Session) validateEarnedGateLordExitAwards(ctx context.Context) error {
+	if s.server == nil || s.server.Store == nil {
+		return fmt.Errorf("disposable completed Gate Lord has no owned store")
+	}
+	var count int
+	if err := s.server.Store.DB().QueryRowContext(ctx, "SELECT count(*) FROM activity_awards WHERE instance_id=?", earnedGateLordExitInstanceID).Scan(&count); err != nil {
+		return err
+	}
+	if count != 2 {
+		return fmt.Errorf("disposable completed Gate Lord award count changed")
+	}
+	for event, expected := range map[string]string{
+		"mission-complete": "b139d0193a04cc933f621620e7783615dc555cd137ab09c5597fe37ffc9df4c8",
+		"strike-quest/7cfd443ec8c965237c8deaf7667891f3d77e3d8f11734129d3b0386909c0724b": "f8fc14f9dcbb7308b66a6fac4e282b14a1ca3970e1a883b0447391f119d7e15d",
+	} {
+		var raw string
+		if err := s.server.Store.DB().QueryRowContext(ctx,
+			"SELECT receipt_json FROM activity_awards WHERE instance_id=? AND event_id=? AND character_id=?",
+			earnedGateLordExitInstanceID, event, "generated-destination:titan-light8").Scan(&raw); err != nil ||
+			fmt.Sprintf("%x", sha256.Sum256([]byte(raw))) != expected {
+			return fmt.Errorf("disposable completed Gate Lord original award receipt changed: %s", event)
+		}
+	}
+	return nil
+}
+
+// Only the completed7124 presentation fixture loads this exact reviewed old
+// definition. No old gameplay event is dispatched; normal192 remains current.
+//
+//go:embed earned_gate_lord028_definition.json
+var earnedGateLord028Definition []byte
+
+func earnedGateLordExitGameDefinition() game.Definition {
+	var definition game.Definition
+	if err := json.Unmarshal(earnedGateLord028Definition, &definition); err != nil {
+		return game.Definition{} // The existing exact hash probe refuses this.
+	}
+	return definition
+}

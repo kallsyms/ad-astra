@@ -1,0 +1,69 @@
+package bap
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"testing"
+	"time"
+)
+
+// This test is compiled only through a Go overlay. It exports actual adapter
+// result values after the ordinary queued writer, without changing build12.
+func TestVisualPlayerReferenceActualAPIJSON(t *testing.T) {
+	request, baseline, _ := visualPlayerReferenceTestInput(t)
+	request.BaselineID = "reference-api-original"
+	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{request.BaselineID: baseline}}
+	for index, leg := range []struct{ action, value string }{
+		{"setup", ""}, {"publish", "false"}, {"publish", "true"},
+		{"publish", "false"}, {"restore", ""},
+	} {
+		request.CaseID = fmt.Sprintf("reference-api-%d", index)
+		request.Action, request.Field, request.Value = leg.action, "", nil
+		if leg.action == "publish" {
+			request.Field, request.Value = "/UseOwnedPlayer", json.RawMessage(leg.value)
+		}
+		wire := baseline.Session.restorationWire()
+		metadata := map[string]any{
+			"session_id": baseline.Session.id, "catalog": baseline.Core.Catalog,
+			"activity": baseline.Activity.id, "generation": baseline.Session.resourceJoinGeneration,
+			"occurrence": baseline.Core.PhaseScenes.occurrence, "epoch": wire.sensorEpoch,
+			"current": *wire.current, "character_key": fmt.Sprintf("%016x", baseline.Core.Join.Identity.CharacterKey),
+		}
+		type outcome struct {
+			result any
+			err    error
+		}
+		done := make(chan outcome, 1)
+		baseline.Activity.mu.Lock()
+		baseline.Session.mu.Lock()
+		go func() {
+			result, err := fixture.applyPlayerReferenceLocked(request, baseline.Activity, baseline.Session, baseline.Core, metadata)
+			done <- outcome{result, err}
+		}()
+		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+		batch := nextStoryBatch(t, ctx, baseline.Session)
+		rows := feedbackBatchRows(t, batch)
+		if len(rows) != 1 || rows[0].RowKind != SASensorAuthUpdate {
+			t.Fatal("adapter did not emit one actual complete S05")
+		}
+		if err := finishStoryBatch(baseline.Session, batch); err != nil {
+			t.Fatal(err)
+		}
+		actual := <-done
+		cancel()
+		baseline.Activity.mu.Unlock()
+		if actual.err != nil {
+			t.Fatal(actual.err)
+		}
+		blob, err := json.Marshal(map[string]any{
+			"case_id": request.CaseID, "status": "written", "result": actual.result,
+			"body_hex": hex.EncodeToString(rows[0].Body),
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("PLAYER_REFERENCE_ACTUAL_JSON %s", blob)
+	}
+}

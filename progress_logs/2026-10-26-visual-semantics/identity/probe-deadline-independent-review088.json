@@ -1,0 +1,125 @@
+{
+  "id": "visual-probe-absolute-deadline-independent-review088",
+  "created_unix": 1793563167.6191978,
+  "verdict": "PASS finite private-template correction446 and documentation precision450; no production protocol, runtime or dynamic-grade conclusion.",
+  "source": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P36-probe-deadline-source446.json",
+    "bytes": 2056,
+    "sha256": "136e5910348016cd6d05128d6c837430a7ec77a717de75080a97659ae97ef657"
+  },
+  "patch": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P36-probe-deadline446.diff",
+    "bytes": 8561,
+    "sha256": "7acde747ffa836c1f988e5f43d921d2a222457fcb7df4be3fab1ad7e83ab06bc"
+  },
+  "validation": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P36-probe-deadline-validation447.json",
+    "bytes": 4245,
+    "sha256": "55db4af31e574698ddd256be7e8cf35d36dd8bba7d2fdbee579b50f009a49eb0"
+  },
+  "documentation_precision": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P36-deadline-doc-precision450.json",
+    "bytes": 1598,
+    "sha256": "3b33c30d37327a8bf875d014a91da2056ea27202ca0ce6375e18ed881808e7f9"
+  },
+  "current_files": [
+    {
+      "path": "tools/visual_semantics_probe.go.tmpl",
+      "bytes": 18232,
+      "sha256": "9e6e974d4b77eab3c77af795127fbdf94934ff8b055e9bd33f693dac359042fe"
+    },
+    {
+      "path": "tools/visual_semantics_probe_test.go.tmpl",
+      "bytes": 8615,
+      "sha256": "90cb6282d0e61dc8a662c5919308cc04a255605d8fb2b62c5f52a7d503da97bf"
+    },
+    {
+      "path": "tools/README.md",
+      "bytes": 468150,
+      "sha256": "1ec1d47bbd643b80aab9a31906e775d0b472a1f6162cbd58da560e94a6881029"
+    }
+  ],
+  "exact_inverse": "Reversing446 reconstructs all three exact declared preimages.450 changes only its explicit README paragraph; reversing450 reconstructs the446 README hash. Go/template/test bytes remain the exact447 validated inputs.",
+  "review": [
+    "The private common activity publisher stores the original absolute DeadlineUnixMilli by value on its immutable captured admission guard. Validation checks current time plus the unchanged Session/core/activity/generation/occurrence/Current/epoch/lifecycle fences. A frozen retry keeps that original guard rather than accepting a new caller deadline.",
+    "Both main handler and common activity projection contexts end at the earlier of explicit request deadline and currenttime+5seconds. The5second cap bounds caller waiting; queued/frozen guard uses the explicit request deadline. This is not a universal new queued guard for arbitrary custom main adapters.",
+    "Existing production paths validate the retained guard during plan/frozen delivery and queued writer admission before encryption, then again before successful receipt commit. No new lock, global timer, retry, field, wire codec or transport behavior is introduced.",
+    "The real queued-writer control first delivers an ordinary positive to load the cold catalogue, then queues a distinct command before its1second deadline, withholds it until deadline expiry, and requires no new transport writes, crypto nonce consumption or successful whole-write receipt. Fresh-context frozen retry refuses without enqueuing or reviving the command.",
+    "Historical440/441 failures were preparation-time expiry before the queue, not evidence that the queued guard was tested.442 only prewarms the independent ordinary positive before arming the short request; implementation unchanged. Final447 independently parsed7 top-level/13 including subtest passes plus clean pinned staticcheck."
+  ],
+  "actual_validation_pins": [
+    {
+      "path": "/tmp/d1-probe-deadline438/plain440/v2/internal/bap/server.go",
+      "bytes": 76024,
+      "sha256": "6fbe563010c2b1346084b5918ce250b8c23486759b7c433e27817571caa82e08"
+    },
+    {
+      "path": "/tmp/d1-probe-deadline438/plain440/v2/internal/bap/visual_semantics_probe_fixture.go",
+      "bytes": 18289,
+      "sha256": "01104653336b8d2076628444b392c351f406e9a86a62c1a47ba30f0e8ad6f707"
+    },
+    {
+      "path": "/tmp/d1-probe-deadline438/plain440/v2/internal/bap/visual_semantics_probe_fixture_test.go",
+      "bytes": 8627,
+      "sha256": "7cbb9fe655886a1a95cf4ec4b08191b8c1d9ecad4cc657d1b2da37f849d3d5f9"
+    },
+    {
+      "path": "/tmp/d1-probe-deadline438/input/visual_semantics_probe.go.tmpl",
+      "bytes": 18232,
+      "sha256": "9e6e974d4b77eab3c77af795127fbdf94934ff8b055e9bd33f693dac359042fe"
+    },
+    {
+      "path": "/tmp/d1-probe-deadline438/input/visual_semantics_probe_test.go.tmpl",
+      "bytes": 8615,
+      "sha256": "90cb6282d0e61dc8a662c5919308cc04a255605d8fb2b62c5f52a7d503da97bf"
+    },
+    {
+      "path": "/tmp/d1-probe-deadline438/input/visual_semantics_probe.py",
+      "bytes": 3676,
+      "sha256": "3b12221171d75ac63d1bb74cf204d47ac34e23e9440be85e316922426beb5a71"
+    },
+    {
+      "path": "/tmp/d1-probe-deadline438/input/P36-probe-deadline446.diff",
+      "bytes": 8561,
+      "sha256": "7acde747ffa836c1f988e5f43d921d2a222457fcb7df4be3fab1ad7e83ab06bc"
+    },
+    {
+      "path": "/tmp/d1-probe-deadline438/input/P36-probe-deadline-source446.json",
+      "bytes": 2056,
+      "sha256": "136e5910348016cd6d05128d6c837430a7ec77a717de75080a97659ae97ef657"
+    },
+    {
+      "path": "/tmp/d1-probe-deadline438/focused442.jsonl",
+      "bytes": 12421,
+      "sha256": "4a06b0c95d85fe79d41d0789a5028f9848e5079fe57e231af0a9e3d28afb2c36"
+    },
+    {
+      "path": "/tmp/d1-probe-deadline438/staticcheck442.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "focused_tests": [
+    "TestVisualProbePatchChangesOnlyRequestedField",
+    "TestVisualProbePatchRejectsUnknownOrUnqualifiedParent",
+    "TestVisualProbeTypedCodecRetainsObjectiveAliasesAndRejectsInvalidPhase",
+    "TestVisualProbeJSONRejectsTrailingRequest",
+    "TestVisualProbeCannotPublishWithoutQualifiedAdmission",
+    "TestVisualProbeWriterRefusesChangedCurrentOrAdmission/current",
+    "TestVisualProbeWriterRefusesChangedCurrentOrAdmission/epoch",
+    "TestVisualProbeWriterRefusesChangedCurrentOrAdmission/admission",
+    "TestVisualProbeWriterRefusesChangedCurrentOrAdmission/occurrence",
+    "TestVisualProbeWriterRefusesChangedCurrentOrAdmission/withdrawal",
+    "TestVisualProbeWriterRefusesChangedCurrentOrAdmission/handoff",
+    "TestVisualProbeWriterRefusesChangedCurrentOrAdmission",
+    "TestVisualProbeQueuedExpiryAlsoRefusesFrozenRetry"
+  ],
+  "validation_scope": "Ten actual immutable stage/input/log pins independently rehashed remotely; final templates match current. Existing focused/staticcheck outputs reviewed, no Go rerun, build or runtime.",
+  "precision": [
+    "Guard admission is a check boundary, not a hard physical-write cutoff. Processing admitted before expiry may proceed through encryption/batch assembly and finish after expiry; there is no second explicit deadline check immediately before io.Copy.",
+    "Once writer processing is admitted, preserve pending/partial-write uncertainty even if actual transport had not begun at the instant expiry occurred.450 now documents this precisely.",
+    "Whole-write commit guard can refuse an acknowledgement after deadline even when bytes were sent. No automatic rollback/replay or zero-byte claim follows from a late error."
+  ],
+  "frozen_F5_limit": "Executed private366 retains its oldb1d3689 template. Its actual before-deadline proof435 and accepted394 remain independent; no source fix, test validation, rebuild or safety property is retroactively inherited.",
+  "preserved": "No root ledger, owner inventory, production source or runtime edit by reviewer. Only private templates/test and README owners changed446/450; no additional review/runtime gate."
+}

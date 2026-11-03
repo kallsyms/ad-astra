@@ -1,0 +1,23 @@
+{
+  "run": "announcement-clamp-010",
+  "binary_sha256": "a63e1acdce3561e0127170ee72deda093389ef2ca792d233c95435862440567e",
+  "baseline_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "variant_sources": {
+    "server.go": "45a6b7b83e141178b23abbeca691230dfe7d73fa815815396737a5a18449dbbf",
+    "visual_semantics_probe_fixture.go": "00165b5f5a2fc5dd4c94d6bd8d6fe75f5702d62d8ac6ca096bea2b4dd7172efa",
+    "visual_semantics_announcement_probe.go": "612dca0b92a24d60c755884febc01a288af372309d8c3191e60f1de583023346",
+    "visual_semantics_announcement_probe_test.go": "919b657d28f0f71c02761fbd772adc98ae70c9631929ad6df87ec1b9ee0d73e9"
+  },
+  "fixture_initial_sha256": "497f4a4d079f634c9bb642f51ec8f40aad160cb8d553b2b1164e7129fabe960f",
+  "db": "/home/nickgregory/d1-visual-semantics-20261026/presentation/server/server-announcement-clamp-010.sqlite",
+  "traces": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/traces-announcement-clamp-010",
+  "tests": "GOMAXPROCS=2 go test -p2 ./v2/internal/bap -run TestVisualAnnouncement|TestAnnouncementDeliveryAcknowledgementAndReconnect -count=1 passed",
+  "isolation": "three private S20 constructor hooks; ordinary deferral and S21 writer; no production flags; no announcement history writes",
+  "request": {
+    "case_id": "P07-notice-A1-010",
+    "expected_session_id": "",
+    "expected_previous_id": "",
+    "deadline_unix_milli": 1793073401530
+  },
+  "preparation_limit": "first manifest step used a nonexistent helper filename; DB/launch/control preparation finished but no runtime started. Manifest completed after exact helper filename verification."
+}

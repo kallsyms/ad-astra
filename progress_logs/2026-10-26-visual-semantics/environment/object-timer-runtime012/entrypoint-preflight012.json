@@ -1,0 +1,43 @@
+{
+  "start": 1793413275.9352775,
+  "end": 1793413277.5742745,
+  "argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--name",
+    "d1-visual-semantics-environment-timer-caller012-offline",
+    "--cpus",
+    "1",
+    "--network",
+    "none",
+    "--mount",
+    "type=bind,src=/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/object-timer006,dst=/run/evidence/object-timer006",
+    "--mount",
+    "type=bind,src=/tmp/d1-visual-semantics-20261026/source/tools,dst=/run/tools,readonly",
+    "--mount",
+    "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/environment/nvidia-cold013/client/rpcs3/RPCS3.log,dst=/run/client/rpcs3/RPCS3.log,readonly",
+    "--entrypoint",
+    "python3",
+    "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+    "-c",
+    "\nfrom pathlib import Path\nimport importlib.util,unittest,sys,os,json\nroot=Path(\"/run/evidence/object-timer006/setup\")\ndef load(name,file):\n spec=importlib.util.spec_from_file_location(name,root/file)\n module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module\nruntime=load(\"runtime_cases\",\"object-timer-runtime012-test.py\")\nfocused=load(\"focused_cases\",\"object-timer-block010-test.py\")\ncompat=load(\"compat_cases\",\"object-timer-block009-test.py\")\ncompat.m=focused.m\nsuite=unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromModule(m) for m in (runtime,focused,compat))\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nif not result.wasSuccessful():raise SystemExit(1)\nentry=load(\"entry_final\",\"object-timer-entry012.py\");entry.preflight()\nprint(json.dumps(dict(test_count=result.testsRun,effective_uid=os.geteuid(),native_started=False,field_requests=0)))\n"
+  ],
+  "exit_code": 0,
+  "stdout": "{\"preflight\": true, \"native_started\": false, \"imports\": true, \"exact_binary\": \"4db12baef9ba7375810146bf684684523c52a9a04dc279fb72b0670cc8e8c7e0\", \"known_floor\": [-618.5614013671875, 795.8711547851562, -1133.8280029296875], \"outputs\": {\"effective_uid\": 0, \"output_directories\": [\"/run/evidence/object-timer006\", \"/run/evidence/object-timer006/setup\", \"/run/evidence/object-timer006/client\", \"/run/evidence/object-timer006/server\", \"/run/evidence/object-timer006/native011\", \"/run/evidence/object-timer006/display\"], \"runtime_log\": \"/run/client/rpcs3/RPCS3.log\", \"runtime_log_required\": true}}\n{\"test_count\": 18, \"effective_uid\": 0, \"native_started\": false, \"field_requests\": 0}\n",
+  "stderr": "test_actual_memory_actor_parser_reaches_prewrite_guard_with_configured_log (runtime_cases.RuntimeCallerTests) ... ok\ntest_actual_physics_discovery_opens_configured_log_before_native_boundary (runtime_cases.RuntimeCallerTests) ... ok\ntest_children_and_docker_commands_share_the_same_environment (runtime_cases.RuntimeCallerTests) ... ok\ntest_entry_records_classified_refusal_before_any_controller_command (runtime_cases.RuntimeCallerTests) ... ok\ntest_missing_directory_is_classified_and_foreign_canary_is_preserved (runtime_cases.RuntimeCallerTests) ... ok\ntest_only_exact_zero_action_setup_result_can_request_preservation (runtime_cases.RuntimeCallerTests) ... ok\ntest_output_canaries_check_every_real_directory_as_effective_user (runtime_cases.RuntimeCallerTests) ... ok\ntest_preservation_rechecks_native_lifetime_and_running_metadata (runtime_cases.RuntimeCallerTests) ... ok\ntest_acknowledged_b_then_screenshot_failure_cleans_once_after_pending_guard (focused_cases.CallerCleanupTests) ... ok\ntest_direct_and_nested_pending_raw_records_serialize_without_losing_bytes (focused_cases.CallerCleanupTests) ... ok\ntest_failed_fresh_owner_guard_blocks_cleanup (focused_cases.CallerCleanupTests) ... ok\ntest_only_retained_native_authority_is_a_pending_predecessor (focused_cases.CallerCleanupTests) ... ok\ntest_request_validity_and_frame_timeout_use_original_remaining_bound (focused_cases.CallerCleanupTests) ... ok\ntest_uncertain_b_never_cleans_or_republishes (focused_cases.CallerCleanupTests) ... ok\ntest_actual_go_envelope_order_and_native_wait_contract (compat_cases.BlockTest) ... ok\ntest_main_used_file_send_with_actual_go_result (compat_cases.BlockTest) ... ok\ntest_receipt_scope_and_whole_state_refusals (compat_cases.BlockTest) ... ok\ntest_uncertain_write_never_compensates_or_continues (compat_cases.BlockTest) ... ok\n\n----------------------------------------------------------------------\nRan 18 tests in 0.906s\n\nOK\n",
+  "source_sha256": "b1c60b72fc6940ebddaa9ba9c476c696deeb2cf5fc8744147123ab77e4e239af",
+  "source_files": {
+    "object-timer-entry012.py": "b1c60b72fc6940ebddaa9ba9c476c696deeb2cf5fc8744147123ab77e4e239af",
+    "object-timer-host-run012.py": "a70ddd0fca92247a1e4f21a25e270f901ba30ea89b5da45d812336b4b8ccb893",
+    "object-timer-runtime012.py": "f78d523b7be68bce68f9ddb6561667b082a7f441b97b4f53155b961cbea7ec36",
+    "object-timer-runtime012-test.py": "a4d5d3f25bb1e214c6ec87f344295aed980216dfd9fcd5c1e822a116322b8897",
+    "object-timer-runtime-environment011.json": "49bdf0871d7cca5e40147d6c1af36158f1d4f8506aa30461874ac3adc81429db",
+    "object-timer-reader010.py": "ba2130337c9e48aab44208880edcae48e9b7dda1f576295e1bdcf3d1c9581f1f",
+    "object-timer-block010.py": "3f53214830c81ae7027101381ef7b1a8fc2ec65bee0af69be45b5e8f09912602",
+    "object-timer-block010-test.py": "1305b1f291d579a2108874161d3852830d21eb7087e238181e982ce856f71cf9",
+    "object-timer-recorder009.py": "dc5160cac5d722e57baaf10675d4abbf2df1658bdf346d081859251d3ba76c88"
+  },
+  "server_binary_sha256": "4db12baef9ba7375810146bf684684523c52a9a04dc279fb72b0670cc8e8c7e0",
+  "scope": "actual-image offline caller tests and root/subdir canaries; native process boundary fixtures only; source/current/living native gates unchanged; no private field request"
+}

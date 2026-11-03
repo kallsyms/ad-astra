@@ -1,0 +1,185 @@
+{
+  "case_id": "P03-STATS-012-slot0",
+  "semantic_id": "ActivityScoreboardPlayer.Statistics[0]",
+  "ast_ids": [
+    "sym_581c5d267d4927128c20c418",
+    "sym_71470cda8e926cc676743cea"
+  ],
+  "dynamic_result": "inconclusive",
+  "status": "delivered_counter_no_visible_refresh",
+  "source_build": "results-v6-build-receipt.json",
+  "trace": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-stats-012/decrypted_bap.jsonl",
+    "bytes": 499989,
+    "sha256": "4fd67efec02ffc714206d9bce1df6a8ef74e084bee9c5a8b42869951e3b00171"
+  },
+  "native": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-stats-012/native-setup-001.json",
+    "sha256": "55d7a0d8905d14a4dce6a70e839914a94f42148fb35a9bb0cb3e442f873a64c8",
+    "joins": [
+      {
+        "case_ids": [
+          "P03-STATS-012-score-qualification"
+        ],
+        "frame": 425,
+        "connection": 1,
+        "context": 62,
+        "time": 1793085567.793892,
+        "bits": 1662,
+        "statistics": [
+          8,
+          0,
+          0,
+          0,
+          0.25,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          0.75,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          1,
+          0,
+          1
+        ],
+        "clock": {
+          "ticks": 313,
+          "world_id": "6832526372301328845"
+        },
+        "payload_sha256": "dc585ee878fecfd4e80f28eef4acf6ee8261c3836e408280eaf86084db39d8f1"
+      },
+      {
+        "case_ids": [
+          "P03-STATS-012-slot0-B"
+        ],
+        "frame": 521,
+        "connection": 1,
+        "context": 75,
+        "time": 1793085599.7940373,
+        "bits": 1662,
+        "statistics": [
+          12,
+          0,
+          0,
+          0,
+          0.25,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          0.75,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          1,
+          0,
+          1
+        ],
+        "clock": {
+          "ticks": 633,
+          "world_id": "6832526372301328845"
+        },
+        "payload_sha256": "bbb319f45eb83db9faa86eb11d74b7365f79debcb9cf6da7d9916403e89aa80f"
+      },
+      {
+        "case_ids": [
+          "P03-STATS-012-slot0-A"
+        ],
+        "frame": 532,
+        "connection": 1,
+        "context": 77,
+        "time": 1793085603.792882,
+        "bits": 1662,
+        "statistics": [
+          8,
+          0,
+          0,
+          0,
+          0.25,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          0.75,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          1,
+          0,
+          1
+        ],
+        "clock": {
+          "ticks": 673,
+          "world_id": "6832526372301328845"
+        },
+        "payload_sha256": "4041712f2cbcab4041d1f9b20c0bf07a5a5ea0d3ed4c0e756b7e7cb786bd699a"
+      }
+    ],
+    "schema": "808008d0",
+    "schema_start_bit": 2,
+    "hash_conventions": "Payload SHA hashes left-aligned record bytes. Analyzer integer SHA uses right-aligned bytes; they differ for non-byte extents."
+  },
+  "frames": [
+    {
+      "stage": "A-before",
+      "sha256": "85d9930e7d291017d4dccae3b556ecb434e8709fb79a1c07500fb3706215f948",
+      "capture_bracket": [
+        1793085597.9315205,
+        1793085599.523922
+      ],
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot0.A-before.png",
+      "visible_kills": 8
+    },
+    {
+      "stage": "B",
+      "sha256": "fd04f24bf49c0d3065883461a1670f2b1683448c1ace5bbd0029f94a8464a616",
+      "capture_bracket": [
+        1793085601.9557228,
+        1793085603.399897
+      ],
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot0.B.png",
+      "visible_kills": 8
+    },
+    {
+      "stage": "A-restored",
+      "sha256": "af606f9f725a08dccfc7ed79eece48f4c8b24ec54d3e48ac8a7d421bb72dacf7",
+      "capture_bracket": [
+        1793085606.1424322,
+        1793085607.62387
+      ],
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P03-STATS-012-slot0.A-restored.png",
+      "visible_kills": 8
+    }
+  ],
+  "qualified": "Native Activity Rewards with diagnostic Kills8/Precision2/Deaths1; actual input1.0739m walk and1.3839m jump before preparation.",
+  "covariates": [
+    "ClockReference.Ticks313\u2192633\u2192673 in the same nonzero world, ordinary live status publications.",
+    "F16 Results/PhaseIndex3 and canonical F17 fixed; all other23 statistic slots fixed."
+  ],
+  "limit": "B was captured about2.16\u20133.61seconds after publication and did not refresh the visible8. This is not a global no-effect/nonvisual claim, nor proof of an internal latch. Other six named slots remain unrun. No earned completion, combat credit or rewards claim.",
+  "cleanup": "Exact non-clock statistic baseline restored; owned emulator/server stopped, full trace/DB/logs frozen.",
+  "next": "Root authorized identical ordinary Playing\u2192Results re-entry as a bounded hypothesis; first qualify Kills before other slots."
+}

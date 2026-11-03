@@ -1,0 +1,446 @@
+{
+  "id": "bounty-completion007-independent-review076",
+  "created_unix": 1793554510.860993,
+  "verdict": "PASS exact offline handler/native/readiness scope; no new runtime gate or visual acceptance",
+  "readiness": {
+    "path": "progress_logs/2026-10-26-visual-semantics/equipment/bounty-completion007/offline-readiness002.json",
+    "bytes": 12440,
+    "sha256": "d154877e1897f36a21ae949ae60253b917e789ed0c8bfd98ea4fbda5260b98c4"
+  },
+  "retained_inputs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/bounty-completion007/plan001.json",
+      "bytes": 4700,
+      "sha256": "f2e894ace72740176c1424af601dee9de59438d51dfa828ea8895e3e53adee9a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/bounty-completion007/handler_witness001_test.go.txt",
+      "bytes": 10285,
+      "sha256": "b6e69f238676e47de8e14b1cedb94be29245ac08aa3e57b6701852929e655fde"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/bounty-completion007/handler_witness002_test.go.txt",
+      "bytes": 12271,
+      "sha256": "50673b4b48c0a7dd3bf9ae9a03054c9f5f7a206ec95f933c9c3fa0ac4f9f0877"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/bounty-completion007/execution002.json",
+      "bytes": 572,
+      "sha256": "13bd3213dab1cc44988369b9d18e18d899702ab0d598598700e2d2bf02cd1734"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/bounty-completion007/consistent-preparation002.json",
+      "bytes": 424,
+      "sha256": "e892ffd0f387e448f47200c37a6bbf01b9a967eea2a3050218c72f809cc8c49d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/bounty-completion007/consistent-logical-comparison002.json",
+      "bytes": 629,
+      "sha256": "e066217ddc59317a5f44001bbbc908cdaca02f07d209439ee2103e1f6524bd55"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/bounty-completion007/decode_native001.py",
+      "bytes": 8333,
+      "sha256": "1472e0b382e36ffce3a28006ca42eee6b356c7b3f86f43d1e6f3a0367b77e262"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/bounty-completion007/native-proof002.json",
+      "bytes": 112744,
+      "sha256": "7ca00051405fc7364d1eed0aefff06601948b685dba37ff091a5563999ce1e21"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/bounty-completion007/selected-native002.json",
+      "bytes": 226415,
+      "sha256": "f097854ac208bc902cff0da20a9cbce1f6dc3952fdd220ac68864d087f0890ba"
+    }
+  ],
+  "production_current_pins_verified": [
+    {
+      "path": "v2/internal/investment/quest_objectives.go",
+      "bytes": 1536,
+      "sha256": "b4c0b3789354e5cbd3e80bf33d6f8d5d092b599cc4c411784dbd70c60d21b6c6"
+    },
+    {
+      "path": "v2/internal/investment/quest_objectives.json",
+      "bytes": 276886,
+      "sha256": "3a55de686295e546fdcea059bb7f5622f8acd68b2aa700c5381a91044d5e3a4e"
+    },
+    {
+      "path": "v2/internal/investment/quest_objective_events.go",
+      "bytes": 2760,
+      "sha256": "63a582c7512d66b50db64fe22dfdd29ab94b78709b5009c0097d13f1093803b5"
+    },
+    {
+      "path": "v2/internal/investment/quest_objective_events.json",
+      "bytes": 24445,
+      "sha256": "df43087747eda0acee0e022b2051fbd68762d97cd6c690452898b4d63acbcd50"
+    },
+    {
+      "path": "v2/internal/investment/quest_progression_policy.go",
+      "bytes": 21701,
+      "sha256": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f"
+    },
+    {
+      "path": "v2/internal/investment/quest_progression_policies.json",
+      "bytes": 955370,
+      "sha256": "83dec757ca2221fae160340a06efa07cdbe853222bf26f49170f2d11a378c0b2"
+    },
+    {
+      "path": "v2/internal/investment/progressions.go",
+      "bytes": 2240,
+      "sha256": "847ccbcd3f78f3388e7df41bbe704563e0eb04baffb8f9468071c847cbc5d52e"
+    },
+    {
+      "path": "v2/internal/investment/import_progressions.json",
+      "bytes": 14335,
+      "sha256": "abb365264d23c26e7b3fd854233d5d1f64d8fa1bfeac45b36300d7e36911e6c8"
+    },
+    {
+      "path": "v2/internal/db/bounties.go",
+      "bytes": 9569,
+      "sha256": "172de6e327a368301d99d5912b36fa32e8fc3a21f0e6d50f7c34fb5087ad309f"
+    },
+    {
+      "path": "v2/internal/db/quest_progress.go",
+      "bytes": 12717,
+      "sha256": "371a18a5289914e852d19f73ec21414e3459e88f4dc79cfc562db7df265c29af"
+    },
+    {
+      "path": "v2/internal/db/quest_facts.go",
+      "bytes": 19208,
+      "sha256": "b77c915b45b46d2b4dd712912084755ab58b507f0c1a33f00dc4b8f512d6cd23"
+    },
+    {
+      "path": "v2/internal/db/quest_reconcile.go",
+      "bytes": 4390,
+      "sha256": "50f5bea9820af76a7ae29c76fd3fae9e212e20f07e0f381200da03af1d1dbc3c"
+    },
+    {
+      "path": "v2/internal/db/quest_rewards.go",
+      "bytes": 19022,
+      "sha256": "aaed1f1e5212a44920a94364c5703d83af2cb19e2202bbab61b430a6afc4018d"
+    },
+    {
+      "path": "v2/internal/db/quest_vendor_actions.go",
+      "bytes": 24678,
+      "sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+    },
+    {
+      "path": "v2/internal/db/progression_baseline.go",
+      "bytes": 5397,
+      "sha256": "74b63fbd956424f54ee7234d32e1b9b0cbd4f211764350953cba9e55f2112de1"
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "bytes": 75965,
+      "sha256": "655d649b9bb9aefd18b91a5f7963fd4fead3fc627ef5808717390c85f9cbcab8"
+    },
+    {
+      "path": "v2/internal/bap/bounties.go",
+      "bytes": 7994,
+      "sha256": "74af167b284d0809e0832e214df9835cf6519481058f56c2470af7ef3cb77264"
+    },
+    {
+      "path": "v2/internal/bap/quest_rewards.go",
+      "bytes": 3280,
+      "sha256": "cf875e2c1bb534ce8f113717d07bbcf5f51403f1a0a917df186448fbc904fd3c"
+    },
+    {
+      "path": "v2/internal/bap/quest_inventory.go",
+      "bytes": 4548,
+      "sha256": "a461b9b7a8c63a422897e9b34dbf47fa5bab0baf4f0d3f4d1785adc78d847dc3"
+    },
+    {
+      "path": "v2/internal/bap/mission_progression_world.go",
+      "bytes": 3033,
+      "sha256": "1867d1c3c2118512dfa58113ee739b160627739a0425c89e0444e3f05440995b"
+    },
+    {
+      "path": "v2/internal/debugapi/quest_progress.go",
+      "bytes": 3171,
+      "sha256": "c80c56f1cff5e6f9c59463a916a67454c810721ec93c0f1286946fdaeaa42486"
+    }
+  ],
+  "executed_harness_and_director_dependencies_verified": [
+    {
+      "path": "v2/internal/bap/quest_rewards_test.go",
+      "bytes": 7286,
+      "sha256": "c6fd16558c21d3d824c766d3e98216aaba90f9717f8d54cda45316c2a57f8ff8"
+    },
+    {
+      "path": "v2/internal/bap/mission_progression_world_test.go",
+      "bytes": 7386,
+      "sha256": "93906e2a8f6a315d44c56ce4030b9f9b15f227fc21adbee70e5c9e079974afca"
+    },
+    {
+      "path": "v2/internal/bap/packets.go",
+      "bytes": 31866,
+      "sha256": "209b9d13109551e4957a6dc65ca3ac63a8479407db8f434874526a6cf2689afc"
+    },
+    {
+      "path": "v2/internal/bap/packets_test.go",
+      "bytes": 13081,
+      "sha256": "1d56fef064e1654eb63eacd41d000a20e0c14c40b0d2f13e0c76372c8717fdac"
+    }
+  ],
+  "manifest": {
+    "path": "/tmp/d1-bounty-review076/effective-production001.json",
+    "bytes": 462379,
+    "sha256": "aeef9252c268aa7b4dea022c5797a59cf66d3dac881498219fa417b20a103cdb",
+    "source": "epyc2:/tmp/d1-bounty-completion007/source",
+    "production_files": 2566,
+    "private_serving_hooks": false,
+    "changes_from_plain006": [
+      "v2/internal/bap/packets.go",
+      "v2/internal/bap/packets_test.go"
+    ],
+    "limit": "Owner reports full2566 before/after rehash; reviewer independently verifies manifest and selected25 local current source/test pins, not a new whole-tree audit."
+  },
+  "executed_helper": {
+    "remote_path": "epyc2:/tmp/d1-bounty-completion007/input/handler_witness002_test.go",
+    "bytes": 12271,
+    "sha256": "50673b4b48c0a7dd3bf9ae9a03054c9f5f7a206ec95f933c9c3fa0ac4f9f0877",
+    "remote_bytes_equal_retained_helper": true,
+    "overlay": {
+      "Replace": {
+        "/tmp/d1-bounty-completion007/source/v2/internal/bap/bounty_completion007_witness_test.go": "/tmp/d1-bounty-completion007/input/handler_witness002_test.go"
+      }
+    }
+  },
+  "execution_log": {
+    "path": "/tmp/d1-bounty-review076/execution002.jsonl",
+    "bytes": 4422,
+    "sha256": "85bef65423cbca8af968209d11201a87ac2e5254d001ba8fc070305f77ebb2e6",
+    "original": "epyc2:/tmp/d1-bounty-completion007/execution002.jsonl",
+    "handler_test_pass": true,
+    "package_pass": true,
+    "no_reviewer_go_run": true
+  },
+  "initial_fixture_independent_check": {
+    "pins": [
+      {
+        "path": "/tmp/d1-bounty-completion007/input/closed006B.sqlite",
+        "bytes": 843776,
+        "sha256": "132b712a67ac8a1fcd90799b53bccfb5bddf7a2b8f2c18ff2af19024970912fd"
+      },
+      {
+        "path": "/tmp/d1-bounty-completion007/output002/initialized-level40.sqlite",
+        "bytes": 843776,
+        "sha256": "d30ac798fe07fe50eb9aebf73e4b7ce864a90991e41bb7bdc9a036bdf7417c05"
+      }
+    ],
+    "integrity_and_foreign_keys_pass": true,
+    "schema_identical": true,
+    "tables_checked": 58,
+    "changes": [
+      {
+        "table": "reward_progressions",
+        "removed": [
+          [
+            "pair-leader:generated-destination:titan-light8",
+            5,
+            16000,
+            0,
+            0
+          ]
+        ],
+        "added": [
+          [
+            "pair-leader:generated-destination:titan-light8",
+            5,
+            346000,
+            0,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  "handler_review": [
+    "The private helper administratively grants fixed96fe and sets its owned objective29 then30 via existing typed Store APIs. These counters are disclosed synthetic donor progress, not earned combat.",
+    "The helper invokes existing Session.handleGenerated through runGeneratedMutationRequest. It parses fixed native0192/0388 requests and holds real owned item/account/character definitions. The selected account/current cache setup is a package test fixture, not an authenticated SignOn session.",
+    "At29, ClaimBounty rejects because current persisted ObjectivesComplete is false. The helper requires generated failure only and equality of its relevant-domain snapshots; it does not compare every DB table at that refusal.",
+    "At30, ClaimBounty validates active owned bounty identity, exact stored objective definition and completion. It persists the bounty claim before applying trusted bounty-claimed evidence from that exact receipt/key.",
+    "The fixed972c EventKind=bounty-claimed binding matches the trusted fact, increments its own target1 objective, and the automatic policy retires972c/creates972d. Ordinary automatic reconciliation is explicitly required to leave the vendor step unchanged.",
+    "The exact0388 vendor7/event0/action0/sale-1 path selects QuestTransitionVendor and retires972d with no successor. Its native body precedes the generated success response.",
+    "runGeneratedMutationRequest consumes the actual outbound batch and supplies its successful ACK directly. This verifies dispatcher/DB/serialization/queued message order, not encrypted socket transport or a real native acknowledgment. Initial World-rank setup separately uses the existing fake successful-write observer."
+  ],
+  "independent_native_decode": {
+    "nonempty_fully_native_decoded": 198,
+    "total_records": 201,
+    "all_proof_record_metadata_exact": true,
+    "all_seven_selected_message_bytes_equal_producer": true,
+    "all_emitted_1024_native_values_equal_stored_snapshots": true,
+    "prepared50_record_differences": [
+      {
+        "ordinal": 38,
+        "differences": [
+          [
+            "[6].value[0][0].value",
+            2147483677,
+            2147483678
+          ]
+        ]
+      }
+    ],
+    "phases": [
+      {
+        "phase": "prepared-incomplete29",
+        "records": 50,
+        "nonempty": 50,
+        "message_ids": [
+          123
+        ],
+        "native25": 100
+      },
+      {
+        "phase": "ordinary0192-incomplete-refusal",
+        "records": 0,
+        "nonempty": 0,
+        "message_ids": [
+          11
+        ],
+        "native25": 100
+      },
+      {
+        "phase": "prepared-complete30",
+        "records": 50,
+        "nonempty": 50,
+        "message_ids": [
+          123
+        ],
+        "native25": 100
+      },
+      {
+        "phase": "ordinary0192-success-and-automatic-successor",
+        "records": 52,
+        "nonempty": 50,
+        "message_ids": [
+          123,
+          11
+        ],
+        "native25": 200
+      },
+      {
+        "phase": "ordinary0388-final-vendor-turn-in",
+        "records": 49,
+        "nonempty": 48,
+        "message_ids": [
+          123,
+          11
+        ],
+        "native25": -1
+      }
+    ],
+    "method": "Original remote producer002 was hash-checked; all bodies independently decoded with pristine canonical NativeSchemaReader/ElfImageClient plus existing verify_bubble_roundtrip.Bits cursor. Full record metadata matched frozen proof002; no Go selectedSchemas or inferred widths used.",
+    "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "producer_pin": {
+      "path": "/tmp/d1-bounty-review076/producer002.json",
+      "bytes": 380564,
+      "sha256": "5dc3cfa8b58e3c6853a9f0c11dfbac1d8bc5a068b8e3992756b2b24c4f1b31df"
+    }
+  },
+  "retail_sequence_crosscheck": {
+    "source": "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl",
+    "selected_actual_rows": [
+      {
+        "connection_ordinal0": 8,
+        "frame_order": 10956,
+        "id": 10,
+        "context": 28,
+        "direction": "client_to_server",
+        "bytes": 17,
+        "sha256": "698a2dea4bcfb025165a79b1ba459f64eafa8b014d8d8b293737080fed020295"
+      },
+      {
+        "connection_ordinal0": 8,
+        "frame_order": 10958,
+        "id": 123,
+        "context": 15,
+        "direction": "server_to_client",
+        "bytes": 5508,
+        "sha256": "415bd40239f4e71dd0edfb5674f7e25f1ccda26c1534305a77fa27132e161acc",
+        "selected_child_tokens_and_keys": [
+          {
+            "token": "0eb6ac38",
+            "key": "60000019d7bca372",
+            "tombstone": true
+          },
+          {
+            "token": "0eb6ac38",
+            "key": "60000019d5b18973",
+            "tombstone": true
+          },
+          {
+            "token": "0eb6ac38",
+            "key": "60000019d7d7d9d5",
+            "tombstone": false
+          }
+        ]
+      },
+      {
+        "connection_ordinal0": 8,
+        "frame_order": 11287,
+        "id": 10,
+        "context": 50,
+        "direction": "client_to_server",
+        "bytes": 12,
+        "sha256": "e8273f2d8b75e1d607f392622e8c1e6b679c5b414dca8f503cffb05408ea86f7"
+      },
+      {
+        "connection_ordinal0": 8,
+        "frame_order": 11289,
+        "id": 123,
+        "context": 29,
+        "direction": "server_to_client",
+        "bytes": 4744,
+        "sha256": "e025d07cf6f18964b8dc8fb5399c03bf32255da577eb90425c09a00cb7c1e0dc",
+        "selected_child_tokens_and_keys": [
+          {
+            "token": "0eb6ac38",
+            "key": "60000019d7d7d9d5",
+            "tombstone": true
+          }
+        ]
+      }
+    ],
+    "meaning": "Connection8 exact0192 request/10958 bounty+972c tombstones/new972d and0388/11289 final972d tombstone independently confirmed. Retail donor bounty96f3 differs from synthetic96fe; no identical bounty/combat route claim."
+  },
+  "exact_field_scopes": [
+    {
+      "owner_row": 1254,
+      "source_id": "sym_a37ae2df8a2c472e95bb9870",
+      "name": "QuestObjective.Target",
+      "supported": "Fixed current catalog30 server completion threshold, with independent owned29 refusal/30 claim through actual handler.",
+      "excluded": "No mutation of Target, native denominator publication/causality, units beyond this fixed objective or all quests."
+    },
+    {
+      "owner_row": 1240,
+      "source_id": "sym_440272c19d9482b65ae24383",
+      "name": "QuestObjectiveEventBinding.EventKind",
+      "supported": "Fixed bounty-claimed policy string is consumed against a trusted exact persisted bounty receipt and advances owned972c.",
+      "excluded": "No EventKind intervention/string serialization/native Boolean/other event-family promotion."
+    },
+    {
+      "owner_supplement": 138,
+      "case_id": "equipment::eqenum_07068665b18e1de32e06",
+      "name": "QuestTransitionAutomatic",
+      "supported": "The owned972c completed by that factual claim automatically becomes972d.",
+      "excluded": "No general automatic quest/lifecycle or prior sibling grade inheritance."
+    },
+    {
+      "owner_supplement": 139,
+      "case_id": "equipment::eqenum_47d3c1bd9a2c76148806",
+      "name": "QuestTransitionVendor",
+      "supported": "The972d step survives ordinary automatic reconciliation, then exact ordinary Xander0388 removes it without successor.",
+      "excluded": "No generic vendor/choice/reward amount or other binding promotion."
+    }
+  ],
+  "limits": [
+    "Offline readiness only; native234 trial is separately authorized/owned and is not blocked or validated by this review. No GPU/controller/Go/build or source/inventory/ledger edit from reviewer.",
+    "The consistent40 adjustment is exactly one source5 reward_progressions row16000->346000; schema and all other58-table logical rows held, and original006B file hash held. This corrects donor consistency, not a production defect or earned XP assertion.",
+    "Reward XP/history/subclass and nativeValue25 cochanges are expected real claim results; they do not become additional accepted field scopes. Source5 becomes348500/2500/2500, cachedLevel40/Light269 held in this witness.",
+    "World808017fd.root3 field1 fractional40.0 and field2 rank bits are separately typed from F12 LevelMetric; absent unchanged integerLevel is not a missing level update.",
+    "No visual/C acceptance, nativeTarget denominator causality, earned combat, reset/restoration, arbitrary quest or general reward promotion. Actual originals/native actions/closed lifetime remain runtime-owner evidence requirements."
+  ]
+}

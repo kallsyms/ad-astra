@@ -1,0 +1,100 @@
+{
+  "review_id": "P06-Team-bounded-native-consumer-001",
+  "status": "source_path_partly_qualified; affinity_and_nameplate_mapping_unresolved",
+  "semantic_id": "PlayerSensorState.Team",
+  "native_source_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_provenance": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "hashes": {
+    "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "/tmp/d1-visual-semantics-20261026/presentation-source/tools/disasm_ppc_elf.py": "e70d5be6d8f66769af96e366fa86d16934510336eaaf11a815dc60aca5a9d2e2",
+    "/tmp/d1-visual-semantics-20261026/presentation-source/tools/elf_ppc_refs.py": "e9d757b9211f58b0e89d05ca862d38d362db6f55fb51eb1110c854433fa488b0",
+    "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P06-capstone-environment-001.json": "3a2b4c8947cb2ed5b562274003da6ee9645c9e65450e211e1e79c2d68b7dd2af"
+  },
+  "native_evidence": [
+    {
+      "path": "captures/ps3/analysis/20261013-black-garden-portal-contact-admission/f12-apply-capstone.txt",
+      "sha256": "88beb008b9ab7b9bb2ba84107eb5c7dec15142c4e4ab55f6d16b5b2a4800c9ad",
+      "facts": [
+        "00581de0 reads incoming authority+45 and00581de4 reads prior component+189, both sign-extended before comparison.",
+        "00581e50–58 copies0x74 bytes into component+144.",
+        "00581f50–70 requires valid component+130 handle and changed Team; new signed byte is passed to00396210, followed by00c0ed1c."
+      ]
+    },
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P06-actor-team-setter-capstone-002.txt",
+      "sha256": "dd4b0aaec02f767148467a134f531e2fa179c4cc91d73cc76f56d134f29c82e9",
+      "range": [
+        "00396210",
+        "00396360"
+      ],
+      "facts": [
+        "00396210–30 sign-extends the value and forwards to0039b124; later bytes in this bounded range belong to other functions and are not assigned Team semantics."
+      ]
+    },
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P06-team-setter-leaf-capstone-001.txt",
+      "sha256": "f3b14da48c0f8a61d9e6a41023e34bcbe82c4ea9e50ea5a62d1b10344a433e2c",
+      "range": [
+        "0039b124",
+        "0039b2a0"
+      ],
+      "facts": [
+        "The forwarded handle/value path performs current-context and identity lookups, including two8-byte identifiers. No nameplate color or friendly/enemy lookup was recovered by this bounded range."
+      ]
+    },
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P06-team-setter-tail-capstone-001.txt",
+      "sha256": "c618382eaca60a00dbbe6777e12c5d6744e7ed1585747efbf1241785dc413000",
+      "range": [
+        "0039b2a0",
+        "0039b2d8"
+      ],
+      "facts": [
+        "0039b2a8–b4 passes an identifier result and the new sign-extended value to0039aa00 using a context subobject+54. The semantic interpretation of that map/subobject is not established here."
+      ]
+    },
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P06-team-update-notification-capstone-002.txt",
+      "sha256": "c523438a5753fa701d4dd40d18782b5a6789380a95de5286a15b75e790e3294c",
+      "range": [
+        "00c0ed1c",
+        "00c0ee40"
+      ],
+      "facts": [
+        "00c0ed1c–bc looks up category15 and, if present, stores byte1 at its resolved object+4584. Its downstream consumer/name is unresolved; later bytes are outside this function."
+      ]
+    }
+  ],
+  "failed_or_limited_probes": [
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P06-team-consumer-query-001.txt",
+      "sha256": "1966cc71a20612872121d1368bae2f7b693a075fa81b13a725bd8306da102cad",
+      "result": "Read-only existing Ghidra function for00581d64 contains only a prolog-save call stub; no full-function inference."
+    },
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P06-team-consumer-query-002.txt",
+      "sha256": "1f7d7bc671d1af0576471453a2b62e5aa2078794c8ce755ae0f021533d9f1487",
+      "result": "No existing analyzed function at00396210 or00c0ed1c; no new functions, disassembly, imports or analysis created."
+    },
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P06-actor-team-setter-capstone-001.txt",
+      "sha256": "1edb81afca7bdf26d8948846f56ea3ef3f1a833e092eb245f51d8881d1457099",
+      "result": "Ambient Python lacked Capstone. This failure is retained; it supplies no native-read evidence."
+    }
+  ],
+  "tool_environment": {
+    "version": "Capstone5.0.3",
+    "wheel_source": "official PyPI",
+    "wheel_sha256": "a6b7f3ec2346a60475d9d043b437ace5e6688fc9c4d45387476104bd2c231040",
+    "venv": "epyc2:/tmp/d1-visual-semantics-20261026/re-disasm-venv",
+    "manifest": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P06-capstone-environment-001.json",
+    "scope": "Isolated package environment only; no global Python, runtime or profile changes."
+  },
+  "coordination": "Shared Ghidra was used read-only under mandatory nonblocking flock, then released. Capstone reads did not use or mutate the Ghidra database.",
+  "acceptance_limits": [
+    "A valid actor/identity update path is source evidence, not proof that a Tower nameplate distinguishes0 and1.",
+    "No combat hostility, friendliness, fireteam membership, affinity enum names or full team domain were recovered.",
+    "A native wire Team change with unchanged Tower rendering remains inconclusive until UI sensitivity is independently qualified.",
+    "No dynamic case status changed."
+  ]
+}

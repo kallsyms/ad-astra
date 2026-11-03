@@ -1,0 +1,70 @@
+{
+  "id": "f4-immediate-reader-caller010",
+  "files": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/read_door008.py",
+      "bytes": 17277,
+      "sha256": "9e9516ec9410efaf8193f39d53af4e8284ba0fda424ff0aee52cb100bc372db6"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/test_read_door008.py",
+      "bytes": 7159,
+      "sha256": "4b7b1ba21f22bd732033a94adc83a869fb65358f7b7e8ab1c9af893a30fb90d7"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/call_door009.py",
+      "bytes": 16006,
+      "sha256": "7bcc42264d05b15b47ef24ff07e5dcaed58ae89a7a93082193b440246283600f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/call_support009.py",
+      "bytes": 4004,
+      "sha256": "3dc0b2229015f10eed1cb2908be330b89b000d29cae0a499005cea779a9f2ed7"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/decode_record009.py",
+      "bytes": 2912,
+      "sha256": "47fa8060d4cb3d30b53ed4531f404720b8c4b8f36ed00f03bf06c046ab556bf3"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/native-decoder-fixture009.json",
+      "bytes": 2338,
+      "sha256": "567f59696568c21faebe427bb07b5e3d1da05b9caec37fe0559f068117c39b90"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/bounded_recording009.py",
+      "bytes": 3819,
+      "sha256": "046b861aca98190e3df441c39d6b2274d8420e3bdbfabb543cc7e8c78406c13a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/test_call_door009.py",
+      "bytes": 3874,
+      "sha256": "f75d45b8f8788a0be907c049f51cc6d946007764799bdde1a6af5a2f2ef96398"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/source002.json",
+      "bytes": 5417,
+      "sha256": "e74dabe93ec5d237d37cb0b72ad10f9a2452f2d3de8f9e99468d7b2dc55e5219"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/plan003.json",
+      "bytes": 6425,
+      "sha256": "d378d904a3a2be289804b2ab09a96e021652052eb5ccc966470c991cac225105"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/selected-keys007.json",
+      "bytes": 502,
+      "sha256": "0473b29f0131a192b9db456ad91078076dc831c04b3c921840c35965cad326dd"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/independent-source-review053.json",
+      "bytes": 1323,
+      "sha256": "1e043facf853975db020330a075ffc1e2c680740bf821547bb670891e00d63cf"
+    }
+  ],
+  "controls": "18 local tests PASS, including canonical ELF instructions and3 retained actual whole F4 dynamic records. Target-image recorder/source import controls pending before boot.",
+  "native_write_scope": "none in reader; publisher exact four normal2/return3/immediate4/capturedtarget5 states.",
+  "visual_prerequisite": "Continuous90s recording firstframe before capture. Normal leg must have coherent native intermediate and a bounded15s explicit review of2 original images before Immediate; otherwise return-only or stop.",
+  "restoration": "Captured target restored with newer revision; appliedImmediate1 remains monotonic although incoming capturedImmediate0 is stale.",
+  "bounds": "60s field block,75s readonly sampler,90s recorder. Once/uncertain blocks unchanged."
+}

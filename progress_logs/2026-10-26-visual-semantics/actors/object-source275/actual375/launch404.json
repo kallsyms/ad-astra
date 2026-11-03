@@ -1,0 +1,59 @@
+{
+  "status": "accepted_launch_witnessed_not_merely_input",
+  "client_ip": "172.30.185.20",
+  "director_pair": {
+    "request": {
+      "kind": "bap_frame",
+      "direction": "client_to_server",
+      "frame_kind": 1,
+      "id": 42,
+      "context": 136,
+      "payload_hex": "0802100418fb9f80f68392f395415a0c08bc87f3eb0610d0d0bd8f03",
+      "frame_ts": 1793678135.6831317,
+      "frame_order": 282,
+      "conn_index": 0,
+      "frame_offset": 282
+    },
+    "response": {
+      "kind": "bap_frame",
+      "direction": "server_to_client",
+      "frame_kind": 1,
+      "id": 43,
+      "context": 136,
+      "payload_hex": "00c8080410fb9f80f68392f3954122ad010a190899a293e7091006181e200530143805402048015d3333333f128f010a1118092003280635cdcccc3d3894fae7d50f121d08c8afefb50e108fc78fb10418092003280935cdcccc3d3894fae7d50f121d08aeaf90910b10f49bf3aa0518062002280635cdcccc3d3894fae7d50f121d08aeaf90910b10dc94b2d90318062002280635cdcccc3d3894fae7d50f121d08b68bdbbb0a108f86b1f30a18062002280635cdcccc3d3894fae7d50f",
+      "frame_ts": 1793678135.6949112,
+      "frame_order": 285,
+      "conn_index": 0,
+      "frame_offset": 285
+    },
+    "token_raw_hex": "fb9f80f68392f39541",
+    "activity_hash": 1836893116,
+    "activity_type": 837773392
+  },
+  "activity_admission": {
+    "kind": "bap_frame",
+    "direction": "server_to_client",
+    "frame_kind": 2,
+    "id": 31,
+    "context": 0,
+    "payload_hex": "00c844455354494e5901e300217d6cc5bc2bcd136c304f88f37b9860143278897b6219b5aeba9b1ba9da6f64f6e9be7d8560d570257bd953d92a58c547381ad7cff6e53fa4711fa040896821c1c5502d8db2a795a48c7016033e92b8326a1db86f32f6f8c23be01984befd528eaac75e8185be98deb80fa7e9152f4279c9ea63a62a",
+    "frame_ts": 1793678136.6167486,
+    "frame_order": 289,
+    "conn_index": 1,
+    "frame_offset": 289
+  },
+  "connection_headers": {
+    "1": {
+      "kind": "bap_connection",
+      "client": "172.30.185.20:41416",
+      "server": "172.30.185.10:30001"
+    },
+    "0": {
+      "kind": "bap_connection",
+      "client": "172.30.185.20:38676",
+      "server": "172.30.185.10:10000"
+    }
+  },
+  "trace_sha256": "549f68f9064f1f16482df090fd6bf9ce3b493b4fd6840cc8819851895fba36a9",
+  "limit": "Accepted selected launch and owned activity admission only; not camera/playable/fullSource admission."
+}

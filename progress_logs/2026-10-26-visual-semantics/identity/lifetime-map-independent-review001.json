@@ -1,0 +1,38 @@
+{
+  "date": "2026-10-28",
+  "status": "bounded plan is semantically useful; one publication lock-safety correction required",
+  "reviewed_inputs": {
+    "../infrastructure/lifetime-map-source-plan001.json": "7c39eec8826d549dbb96360540164fb607ad6c2f14da32e0d3360e23596a87bb",
+    "../infrastructure/lifetime-map-private001.go.txt": "ef324d99b649c9e8f5fa0057468fe3b19e43606076cf94b1ce51f508f4ff2a9e",
+    "../infrastructure/lifetime-map-private-hooks001.diff": "dcf60e965a48e01aa268c745372571e0ebab420555c4ec2aaa19e150af26ad68",
+    "../infrastructure/lifetime-map-observer001.py": "328c26dafaba695d4e1bd97ed82ad03672785e2be901ffacf80d2ae0c0dd3819"
+  },
+  "case": "environment::ENV.FIELD.ActivityLifetimeState.MapBubble",
+  "source_ids": ["sym_4ab90e2da6aa1d8a5218cb9e"],
+  "supported_invariant": "Actual living Refinery Current152/map19, full held F34true and all other F16 fields fixed; only F16.MapBubble19/21/19. The existing living skull cue can test map applicability rather than repeat root144's F34Boolean contrast. No travel to21, death, timer-duration, earning/completion or general map-policy result.",
+  "material_finding": {
+    "id": "blocking-game-snapshot-under-session-lock",
+    "location": "visualLifetimeMapScope.ownsSource -> visualLifetimeMapMissionSHA -> game.Snapshot, called by actual publication/commit guards under Session.mu",
+    "source": "Frozen build13 runtime.go:331 and487-492 uses Instance.mu for Snapshot and holds it across Drain's projection callback. Frozen activity.go:178-207 explicitly snapshots before Drain because projection takes session locks. story_delivery.go:46-80 invokes guards while Session.mu is held.",
+    "risk": "The new guard reverses that order. In particular a private primary or follow-up snapshot still queued after the helper's five-second timeout can outlive the outer activity lock and overlap ordinary game Drain/projection. A writer retaining Session.mu can wait for Instance.mu while Drain retains Instance.mu and waits for Session.mu. This is a source-level failure-path risk, not an observed runtime stall.",
+    "required_correction": "Obtain the semantic game snapshot/hash outside Session.mu while the caller still owns activity serialization; revalidate the exact session/core/current after reacquiring. Use the reconcile hook's already-supplied policy state instead of another Snapshot. The actual queued writer must inspect immutable/session-owned proof and race-safe scope/operation validity, without a blocking game lock.",
+    "late_work": "Revoke the operation permit before any return that releases outer activity serialization. Cover primary receipts and follow-up snapshot receipts. Snapshot guards need permit/ownership checks valid after After commits; they must not inherit the primary operation's Before-only state test. An already-entered first transport write remains uncertain and cannot be recalled.",
+    "coordination": "Infrastructure accepted and is staging this private-only correction;001 source/history preserved."
+  },
+  "otherwise_supported": [
+    "Deferred receipt.commitStates retains source Before through actual writer validation and adopts After only after the whole write. Source restoration changes only MapBubble back to19 after ownsSource has proven every other captured F16 field exact.",
+    "Pending remains nonnil after uncertain errors and prevents a second private ingress or automatic restoration. This batch is not registered in ordinary a.storyPending, so the earlier ENV automatic-resume finding is not asserted here.",
+    "The private policy hook holds only the captured true F34 during the exact bounded map-applicability contrast; unrelated/expired scope returns ordinary decision-making. Expiry invalidates the trial and is not a native restoration claim.",
+    "The observer compares the exact sensor binding within each sample and pins process/start/UUID/owner/source headers. It does not require native allocator addresses or incidental physics state to match across measured legs. Native/cache results remain separate from original HUD images.",
+    "The disclosed B9 prepare_encounter entry, sourceDB380c, assists if used and fresh actual admission/readiness/owner/positive skull remain fixture gates. Root144 recipient reuse does not supply MapBubble acceptance; source/DB sidecar and clone checks are still pending setup rather than work performed by this review."
+  ],
+  "focused_source_context": {
+    "root": "a3950x:/tmp/d1-visual-semantics-20261026/actors-reference-operation-source",
+    "v2/internal/game/runtime.go": "af84994f38a19058da8be33a55151ae9443a59c801a2809a2bdbdc63f3a46d40",
+    "v2/internal/bap/visual_semantics_probe_fixture.go": "ce3505a794d0c7136880af11298f30e06333a3c5adfad30fdfdc9cbf3a24f3fa",
+    "v2/internal/bap/mission_respawn_restriction.go": "19d1f3579fbcb67cc83bf597520c2fde9e2d9b844394587873d93a9b8cd48cf6",
+    "v2/internal/bap/mission_snapshot_publication.go": "9868bf2066ebd976d01313e4511379a16feb73e1690a2f4cb1773041fe1e2935",
+    "limits": "Targeted source reads only. No full2035-Go manifest rehash, native proof replay or original screenshot re-review."
+  },
+  "reviewer_actions": "Read-only source/observer review and this identity sidecar. No source/owner/root status edits, tests, build, native reads, runtime, host takeover or GPU/RE lease."
+}

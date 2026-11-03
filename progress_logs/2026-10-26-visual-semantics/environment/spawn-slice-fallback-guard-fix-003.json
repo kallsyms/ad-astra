@@ -1,0 +1,39 @@
+{
+  "id": "fallback003-guard-fix-and-preflight",
+  "scope": "Preparation/launch safety only; no field outcome.",
+  "previous_failure": "Full SQLite file equality assertion followed by unchecked dependent starts overwrote one old unreviewed stdout; precise loss receipt preserved. All18 Root129 accepted artifacts unchanged.",
+  "correction": [
+    "Fresh qualification-003 DB/trace/stdout/reader namespace; failed002 output retained unchanged.",
+    "Source hash preserved; compare full schema/all59tables across SQLite backup, record target hash independently.",
+    "Stage launchers only after DB/reader/import/write/syntax checks; reject old A2/002 labels.",
+    "Actual fixed-path wrapper uses checked preflight, checked server start, explicit true-running check, then checked client start.",
+    "Stubbed actual wrapper refuses later calls on preparation failure, server start failure or false readiness; success reaches only expected4commands."
+  ],
+  "actual_preflight": {
+    "source_sha256": "d366bdb5d095d19fdff525a3aeb13d881a325df3a498d3a371a79670e65d3315",
+    "target_sha256": "46927c9f73ecef5ab2548fb05bd5b32784a4bdce9ac17f33b106e14dbb6fa325",
+    "all59tables_equal": true,
+    "schema_equal": true,
+    "integrity": "ok",
+    "foreign_key_errors": 0
+  },
+  "actual_retry": "Checked wrapper returned0, server uses new qualification-003 DB/trace, RPCS3 PID168056 stdout is new qualification-003/client/client-stdout.log; title and fresh JoinAndConquer qualified. No field/memory write.",
+  "artifacts": [
+    {
+      "path": "spawn-slice-fallback-preparation-loss-002.json",
+      "sha256": "f2cf56cf2c455f700000e50f203ea3dc283c087927bd3dce3522777183bbdd58"
+    },
+    {
+      "path": "spawn-slice-fallback-start-003.py",
+      "sha256": "e99b0c2c31a62658d3d8d43cfe05ea5aca1720b0e8ef31a7bb8e2a8137268f32"
+    },
+    {
+      "path": "spawn-slice-fallback-start-stub-checks-003.json",
+      "sha256": "0a48f19ebf15982d9d7c37f35b28f1f2254dc1bb36d82346535bcc0c7efd3295"
+    },
+    {
+      "path": "spawn-slice-fallback-preflight-003.json",
+      "sha256": "f1e841bc2e5460026a351b9f61a9b84d62c903bc1570ecf9f36e34e482efa07b"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "status": "exact_current_to_served_field_writer_bridge",
+  "source_id": "sym_641f471225a8d6e8d370a0e0",
+  "owner": "equipment/inventory.json#/declarations/614",
+  "field": "db.ItemDye.Channel",
+  "chain": [
+    "ItemDye.Channel/json channel",
+    "resolvedEquipmentDyes maps instance overrides by Channel; resolves/sorts configured indices",
+    "equipmentRecordForItem carries resolved ItemDye pairs",
+    "buildRosterCard \u2192 writeRosterEquipment chest slot3 \u2192 equipmentRecord.write",
+    "writeEquipmentDyes writes each Channel+128 as optional8bit, Color+32768 as optional16bit",
+    "Private fixed-row request.apply changes only pair0/1 Channel scalars after resolution; emitted Color/order/key/model held",
+    "Actual00ce Roster parent3 child7d473c17 schema80801954 field4.6[3].0.5",
+    "Native0071efe8 configured index lookup creates five-handle cache; setter applies ordered handles by each palette intrinsic category (source-review004.json)"
+  ],
+  "files": [
+    {
+      "current_path": "v2/internal/db/store.go",
+      "current_sha256": "f37baad4618ac1d4fa3baa04b1496522e7256c05c9abdd5539e4d6b8ed57b490",
+      "served_effective_path": "/home/nickgregory/d1-env-cinematic-reconnect055-final007/v2/internal/db/store.go",
+      "served_sha256": "f37baad4618ac1d4fa3baa04b1496522e7256c05c9abdd5539e4d6b8ed57b490",
+      "byte_equal": true,
+      "only_difference": null,
+      "inverse_private_delta_matches_current": true
+    },
+    {
+      "current_path": "v2/internal/bap/equipment_record.go",
+      "current_sha256": "e0d92f5f031e3d01b0a671e54c5b505bfb2c8b0f918194cea5fd8d123c8cea3e",
+      "served_effective_path": "/home/nickgregory/d1-env-cinematic-reconnect055-final007/v2/internal/bap/equipment_record.go",
+      "served_sha256": "e0d92f5f031e3d01b0a671e54c5b505bfb2c8b0f918194cea5fd8d123c8cea3e",
+      "byte_equal": true,
+      "only_difference": null,
+      "inverse_private_delta_matches_current": true
+    },
+    {
+      "current_path": "v2/internal/bap/equipment_dyes.go",
+      "current_sha256": "076898ceb3705154432ab01feb65df9ac26df290723bc746035d7b783f5b06b4",
+      "served_effective_path": "/home/nickgregory/d1-env-cinematic-reconnect055-final007/v2/internal/bap/equipment_dyes.go",
+      "served_sha256": "076898ceb3705154432ab01feb65df9ac26df290723bc746035d7b783f5b06b4",
+      "byte_equal": true,
+      "only_difference": null,
+      "inverse_private_delta_matches_current": true
+    },
+    {
+      "current_path": "v2/internal/bap/roster_equipment.go",
+      "current_sha256": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506",
+      "served_effective_path": "/tmp/d1-dye-roster025/overlay-files/v2/internal/bap/roster_equipment.go",
+      "served_sha256": "711cc6c83297d8e638957df1542685512d05a5f34ad0b5499ed593a1bed5c892",
+      "byte_equal": false,
+      "only_difference": "Private typed dye025 wrapper and request application; exact inverse reconstructs entire current file byte-for-byte",
+      "inverse_private_delta_matches_current": true
+    },
+    {
+      "current_path": "v2/internal/bap/roster.go",
+      "current_sha256": "9a92416b983fb2a8b60cfae77a29edbb44f29d6cc9a239d29ec3f2e9e98d8c22",
+      "served_effective_path": "/tmp/d1-dye-roster025/overlay-files/v2/internal/bap/roster.go",
+      "served_sha256": "3bfd34cc7e7ad83f6b1229ca2ecc55fd1efe396ff1da76d44db7bb076c631c54",
+      "byte_equal": false,
+      "only_difference": "Private typed dye025 wrapper and request application; exact inverse reconstructs entire current file byte-for-byte",
+      "inverse_private_delta_matches_current": true
+    }
+  ],
+  "consumer_source": "source-review004.json",
+  "limits": [
+    "Private projection bypasses DB override resolution for the intervention; it does not claim a DB-only Channel mutation has the same complete native delta.",
+    "No whole-current-server validation: retained pureAlert002 baseline plus the reviewed private Roster adapter is pinned by execution027.json.",
+    "Current native field sender/type/resolver files are exact above; source contract and old153/247 insensitive contexts remain distinct."
+  ]
+}

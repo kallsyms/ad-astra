@@ -1,0 +1,158 @@
+{
+  "id": "equipment-vendor-recipe-provenance106-proposal",
+  "status": "root review requested; no owner/status/classification/production edits",
+  "why_a_single_finite_batch": "Four exact persisted extraction/generation metadata fields retain source relationships already qualified by006, whose lane classification was held. This requests only current canonical role/classification correction; it does not repeat the prior source contracts as new evidence or merge their independent native operation/recipe/choice effects.",
+  "requested_rows": [
+    {
+      "owner_pointer": "equipment/inventory.json#/declarations/1424",
+      "source_id": "sym_d3828f07543cedd0ccba59b6",
+      "case_id": "equipment::sym_d3828f07543cedd0ccba59b6",
+      "symbol": "QuestRewardPolicy.SaleItemHash",
+      "existing_claim": "Public source sale identity",
+      "proposed_claim": "Original public recipe-input item identity retained when generation replaces a native sale input with final reward items; not the current native sale selector or final granted item hash.",
+      "requested_classification": "source-binding",
+      "requested_role": "supporting-catalog-metadata",
+      "prior_root_source_association": {
+        "root_line": 1968,
+        "root_line_sha256": "1d59849e41ab23fc41326fbe271f2a2f334ec5befd268fa9b53d0725953a8e21",
+        "proposal_id": "identity-source-assoc006-sym_d3828f07543cedd0ccba59b6",
+        "classification": "lane",
+        "scope_limit": "Known public/compact recipe-input provenance remains distinct from emitted final item and native sale row selector. No no-effect trial, sale/recipe policy correctness or blanket unsupported-content exclusion."
+      },
+      "source_evidence": [
+        "tools/generate_quest_progression_policies.py:285-300",
+        "v2/internal/investment/reward_policies.go:29-43",
+        "v2/internal/db/quest_rewards.go:169-241"
+      ],
+      "field_specific_limit": "Final Items/Choices/Costs/amounts and real recipe correctness remain separate. No guarantee about all source recipes, native tooltips or no-effect values.",
+      "dynamic_grade_change": false,
+      "new_visual_result": false
+    },
+    {
+      "owner_pointer": "equipment/inventory.json#/declarations/1425",
+      "source_id": "sym_c6b1e4675344991bcd76c357",
+      "case_id": "equipment::sym_c6b1e4675344991bcd76c357",
+      "symbol": "QuestRewardPolicy.SaleRawKind",
+      "existing_claim": "Matching compact source sale kind",
+      "proposed_claim": "Original compact recipe-input kind retained alongside SaleItemHash after qualified recipe replacement; distinct from final reward kinds and the native sale row index.",
+      "requested_classification": "source-binding",
+      "requested_role": "supporting-catalog-metadata",
+      "prior_root_source_association": {
+        "root_line": 1969,
+        "root_line_sha256": "2389da69c948bbed9d490222b5b0f2e8595b5c82c4122241d61e79f908896ebd",
+        "proposal_id": "identity-source-assoc006-sym_c6b1e4675344991bcd76c357",
+        "classification": "lane",
+        "scope_limit": "Known public/compact recipe-input provenance remains distinct from emitted final item and native sale row selector. No no-effect trial, sale/recipe policy correctness or blanket unsupported-content exclusion."
+      },
+      "source_evidence": [
+        "tools/generate_quest_progression_policies.py:289-300",
+        "v2/internal/db/quest_rewards.go:169-241"
+      ],
+      "field_specific_limit": "Compact identity does not become a native sale index, requested raw kind or final output merely because its provenance is retained.",
+      "dynamic_grade_change": false,
+      "new_visual_result": false
+    },
+    {
+      "owner_pointer": "equipment/inventory.json#/declarations/1432",
+      "source_id": "sym_318fa2d4fa6ff338a346e7e9",
+      "case_id": "equipment::sym_318fa2d4fa6ff338a346e7e9",
+      "symbol": "QuestRewardPolicy.VendorHash",
+      "existing_claim": "Public vendor identity;not native vendor index",
+      "proposed_claim": "Public vendor provenance retained with the generated reward policy after its vendor/category choice pool is constructed; current native action matching uses separate VendorBindings indices.",
+      "requested_classification": "source-binding",
+      "requested_role": "supporting-catalog-metadata",
+      "prior_root_source_association": {
+        "root_line": 1976,
+        "root_line_sha256": "02a47a1af1bcf390679497e3aa33b04d6b6af342ae725494d5c0987d14814674",
+        "proposal_id": "identity-source-assoc006-sym_318fa2d4fa6ff338a346e7e9",
+        "classification": "lane",
+        "scope_limit": "Public identity/label provenance remains meaningful content metadata, not mutable native display or vendor-index alias. No native unserved/no-effect inference."
+      },
+      "source_evidence": [
+        "tools/generate_reward_policies.py:27-28,54-67",
+        "v2/internal/investment/reward_policies.go:127-136",
+        "v2/internal/db/quest_vendor_actions.go:85-92"
+      ],
+      "field_specific_limit": "Generation uses the public vendor/category to build the pool before retaining the field. This is not a claim that changing upstream vendor inputs cannot affect generated rewards, nor that all choices/vendor mappings are valid.",
+      "dynamic_grade_change": false,
+      "new_visual_result": false
+    },
+    {
+      "owner_pointer": "equipment/inventory.json#/declarations/1460",
+      "source_id": "sym_1912813deff8f61ddaf547d4",
+      "case_id": "equipment::sym_1912813deff8f61ddaf547d4",
+      "symbol": "QuestVendorBinding.PackageTag",
+      "existing_claim": "Exact installed native vendor row provenance",
+      "proposed_claim": "Installed vendor resource-row tag retained as binding extraction provenance alongside its digest; current handlers match the derived native tuple, while catalog validation requires nonzero provenance.",
+      "requested_classification": "source-binding",
+      "requested_role": "supporting-catalog-metadata",
+      "prior_root_source_association": {
+        "root_line": 1994,
+        "root_line_sha256": "4fad8cdeb138767f95d9cfc9f5dc612a69db10f269faead638fbf7e76b42ccc8",
+        "proposal_id": "identity-source-assoc006-sym_1912813deff8f61ddaf547d4",
+        "classification": "lane",
+        "scope_limit": "Preserve source provenance and actual native child obligations; no tag\u2192widget alias, package extraction or dynamic per-resource trial."
+      },
+      "source_evidence": [
+        "tools/generate_reward_policies.py:109-112",
+        "tools/generate_quest_progression_policies.py:194-198,255-258",
+        "v2/internal/investment/quest_progression_policy.go:328-341",
+        "v2/internal/db/quest_vendor_actions.go:85-92"
+      ],
+      "field_specific_limit": "The nonzero tag/digest-shape validation is functional. This review neither re-extracts every package row nor certifies tag-to-widget identity, actual native tuple/flag/choice child behavior or arbitrary tag replacement.",
+      "dynamic_grade_change": false,
+      "new_visual_result": false
+    }
+  ],
+  "current_consumer_boundary": "Exact production member searches distinguish these owners from similarly named fields. The stored SaleItemHash/SaleRawKind/VendorHash have no separate Go operation matcher/grant writer beyond their declarations/cloned records. Generation first resolves actual public/vendor/recipe inputs and produces final reward/native binding children, retaining these source identifiers. PackageTag additionally participates in source-provenance validation; the actual current operation match is VendorIndex/EventIndex/ActionIndex/SaleIndex. These statements are scoped to pinned readers and do not assert global unused/no-effect behavior.",
+  "preserved_gameplay_controls": [
+    "All seven active activity/combat selectors remain pending as102/103, not part of this request.",
+    "Reward/transition/vendor Eligibility, ConditionTriggered, VendorTurnIn, native tuple indices, ChoiceHash, CompletionFlag, actual outputs/amounts/costs and child content remain their own scopes.",
+    "No source1 RuntimeUnlockValue/ValueSelectors overlap. No source/query/Go/runtime work requested for worker-owned lanes."
+  ],
+  "scope_limits": [
+    "Exactly four listed canonical source IDs. Preserve all N/not-run/unverified statuses, IDs/owners/history/current-run evidence and all siblings.",
+    "No root-result review/grade/count, visual experiment,007 or prior Banshee choice result inheritance. No alias-wide source coverage.",
+    "Accepted006 source roles are reused with exact current hashes unchanged; requested source-binding correction needs explicit root review, not automatic retroactive classification.",
+    "Metadata remains meaningful provenance and may be part of extraction validation. This is not a blanket no-effect/native unsupported assertion.",
+    "If a later concrete current reader uses these stored fields as native payload/selector data, that additional route needs its own evidence."
+  ],
+  "reused_evidence": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/source-association-006-evidence.json",
+    "sha256": "46982fd5ca406b6ae427cce1555a7a009409889da83ac83379ebff10a8608a8d",
+    "exact_groups": [
+      "quest-policy-public-label-and-vendor-provenance",
+      "quest-policy-sale-recipe-provenance",
+      "vendor-binding-package-provenance"
+    ],
+    "all_selected_original_source_hashes_unchanged": true
+  },
+  "current_source_pins": [
+    {
+      "path": "tools/generate_quest_progression_policies.py",
+      "sha256": "946dd7ac4b74591bd484483c2750336928c29864c16d89bb30648177bebda82b"
+    },
+    {
+      "path": "tools/generate_reward_policies.py",
+      "sha256": "546111bf76d5a26050dd01d9bd0876af60a83db0022c86833451946b58cf7d02"
+    },
+    {
+      "path": "v2/internal/db/quest_rewards.go",
+      "sha256": "aaed1f1e5212a44920a94364c5703d83af2cb19e2202bbab61b430a6afc4018d"
+    },
+    {
+      "path": "v2/internal/db/quest_vendor_actions.go",
+      "sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+    },
+    {
+      "path": "v2/internal/investment/quest_progression_policy.go",
+      "sha256": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f"
+    },
+    {
+      "path": "v2/internal/investment/reward_policies.go",
+      "sha256": "d3d7f04d9198aac4c4019e231c4bb7969021daae47f922205515fad7ebb50d49"
+    }
+  ],
+  "validation": "Read exact generator assignments/pool and recipe replacement, typed record/lookup/validator and current handler grant/matcher. Six selected006 files byte-identical; existing typed-source evidence reused. No unchanged-code tests, new source proof capture or native experiment.",
+  "operations": "No equipment inventory lease held while proposing; prior105 single-row lease released. No production source/master/root ledger/runtime edits."
+}

@@ -1,0 +1,377 @@
+{
+  "id": "infrastructure.checkpoint_refresh226",
+  "created_utc": "2026-10-29T01:48:32.267770+00:00",
+  "root_result_reviews": 226,
+  "root_result_statuses": {
+    "verified-causal": 134,
+    "verified-observational": 66,
+    "inconclusive": 26
+  },
+  "root_review_counts_are_not_field_coverage": true,
+  "production_go_declarations": 8599,
+  "explicit_domain_cases": 3149,
+  "pending_eligible_case_rows": 580,
+  "planning_family_groups": 354,
+  "planning_family_groups_are_not_minimum_trials": true,
+  "zero_gap_checks": {
+    "definition_gaps": 0,
+    "unresolved_case_links": 0,
+    "unlinked_results": 0,
+    "open_handoffs": 0,
+    "ownership_cycles": 0,
+    "review_conflicts": 0,
+    "warnings": 0,
+    "unresolved_consumer_joins": 0
+  },
+  "scoped_source_id_coverage": {
+    "scope": "Only the existing explicit named-consumer work register:49organization groups plus two overlooked existing item/reference leaf cases RawKind and SelectedReferenceEntry.Kind. Not the whole8599-declaration inventory and not an all-consumer completion claim.",
+    "denominator_unit": "Unique exact source IDs; Go AST IDs and native export occurrence IDs are separate namespaces.",
+    "unique_source_ids": 338,
+    "Go_AST_source_ids": 260,
+    "native_export_source_ids": 78,
+    "at_least_one_positive_primary_witness": 67,
+    "at_least_one_causal_witness": 37,
+    "observational_only_positive_witness": 30,
+    "without_positive_primary_witness_in_register": 271,
+    "positive_IDs_still_with_pending_member_cases": 24,
+    "approved_active_candidate_source_ids": 5,
+    "accepted_after_snapshot_source_ids": [],
+    "named_enum_definition_members_separate_from_source_ids": [
+      "nativeenum.damage_crossing_mode.0",
+      "nativeenum.damage_crossing_mode.1",
+      "nativeenum.damage_crossing_mode.2",
+      "nativeenum.damage_crossing_mode.3",
+      "nativeenum.expression_actor_context.0",
+      "nativeenum.expression_actor_context.1",
+      "nativeenum.expression_actor_context.2",
+      "nativeenum.pattern_comparison.0",
+      "nativeenum.pattern_comparison.1",
+      "nativeenum.pattern_comparison.2",
+      "nativeenum.pattern_comparison.3",
+      "nativeenum.pattern_comparison.4",
+      "nativeenum.pattern_comparison.5",
+      "nativeenum.pattern_conditional_operator.0",
+      "nativeenum.pattern_conditional_operator.1",
+      "nativeenum.pattern_context_source.0",
+      "nativeenum.pattern_context_source.1",
+      "nativeenum.pattern_context_source.2",
+      "nativeenum.restoration_mode.0",
+      "nativeenum.restoration_mode.1",
+      "nativeenum.restoration_mode.2",
+      "nativeenum.restoration_mode.3"
+    ],
+    "not_a_percentage_or_trial_count": true,
+    "limits": [
+      "A source ID may own several array leaves/readers, so one positive witness does not close it.",
+      "Source-role/forwarding association alone never enters positive coverage. Legacy exact positive canonical links are explicitly labelled in each row.",
+      "The22nativeenum definition-member IDs are tracked separately, not miscounted as source AST/export IDs.",
+      "Outside-register source declarations remain accountable in the full census and role maps; this scoped denominator is not advertised as global coverage."
+    ],
+    "without_positive_and_without_current_execution_assignment": 266,
+    "unplanned_label_correction": "The mutable readiness281 source-role planning audit now gives every former120 unplanned row an exact review/assignment. That is not zero visual gaps. Native exports and unknown placeholders remain separate.",
+    "assigned_source_unit_limit": "Five owned pending source IDs include a stopping-phase enum, two independent clan strings, one Loot Enabled field and an effect Operation field. They are not a test minimum or five new accepted fields."
+  },
+  "new_accepted_results": [
+    {
+      "root_review": 221,
+      "review_id": "root-actors-holder-filter001",
+      "source_id": "sym_4a1b39820240c564d3d27221",
+      "canonical_case_id": "actors::go.bap.HolderSensorState.Filter",
+      "status": "verified-causal",
+      "accepted_scope": "With empty explicit Targets and a held player filter selecting the owned guardian, the holder Filter reference produces Shielded; canonical null removes it, and the original reference restores it. Distinct holder recipient-selection control.",
+      "review_path": "actors/holder-filter-root-independent-review001.json",
+      "review_sha256": "c24263abfcc39cb82dda990628a847c05406b0b6a8c6cb3737f00f0230a63bcb",
+      "remaining_readers_values": [
+        "Nonempty Targets, other holder effects and arbitrary filter namespaces.",
+        "Shielded label only; damage immunity, strength, completion and rewards not qualified."
+      ]
+    },
+    {
+      "root_review": 222,
+      "review_id": "root-environment-lifetime-mapbubble001",
+      "source_id": "sym_4ab90e2da6aa1d8a5218cb9e",
+      "canonical_case_id": "environment::ENV.FIELD.ActivityLifetimeState.MapBubble",
+      "status": "verified-causal",
+      "accepted_scope": "In the living Refinery scene Current152/map19 with F34 restriction held true, lifetime MapBubble19\u219221\u219219 makes the restriction skull present\u2192absent\u2192present. The field selects the map to which this lifetime restriction applies in this concrete consumer.",
+      "review_path": "environment/lifetime-mapbubble-root-independent-review001.json",
+      "review_sha256": "a35724089486a5c5cc7c5d3a206479948a63841f5c9fc0671be8548848149567",
+      "remaining_readers_values": [
+        "Other lifetime map recipients/values, hot respawn, death/wipe policy and map21 traversal.",
+        "Actual wire sequences differ from prewriter receipt clocks; lighting/banner/DeployGhost changes remain unattributed."
+      ]
+    },
+    {
+      "root_review": 223,
+      "review_id": "root-actors-monitor-matched-count-reuse001",
+      "source_id": "sym_4384a78fa9b479c743210aac",
+      "canonical_case_id": "actors::go.bap.PlayerMonitorSense.MatchedCount",
+      "status": "verified-observational",
+      "accepted_scope": "Historical solo Warsat ring crossings report MatchedCount0/1/0/1 alongside independently visible GuardiansLinked0/1/0/1 and transmitting presentation. Association of the sensed matched-player count, not a HUD setter or proof this report drives that widget.",
+      "review_path": "actors/monitor-matched-count-root-independent-review001.json",
+      "review_sha256": "261f0216e4eb6afd3b4e12df6da53d418382812e12d3c2e99eba688797791748",
+      "remaining_readers_values": [
+        "AnyMatched/AllMatched, empty-filter and multiplayer distinctions.",
+        "No causal F28-to-HUD binding; negative Linked0 with MatchedCount1 remains."
+      ]
+    },
+    {
+      "root_review": 224,
+      "review_id": "root-environment-checkpoint-ordinal-reuse001",
+      "source_id": "sym_efc30e8c83fa40cb2cc3599d",
+      "canonical_case_id": "environment::ENV.FIELD.ActivityDescriptor.CheckpointOrdinal",
+      "status": "verified-observational",
+      "accepted_scope": "One disclosed offline Crota Resume4 save requests and retains checkpoint ordinal4; the returned descriptor and authored Council landing agree. Observational checkpoint/start-point association, not an isolated causal change or earned checkpoint pass.",
+      "review_path": "environment/checkpoint-ordinal-root-independent-review001.json",
+      "review_sha256": "cec2ba662d651323306d627d4641a91d4ffade71f329674106e6428df5f4f131",
+      "remaining_readers_values": [
+        "Other ordinals/missions, fresh/Restart behavior and independent descriptor scalar control.",
+        "Offline legal save disclosed; no earned checkpoint, adjacent descriptor or spawn-field promotion."
+      ]
+    },
+    {
+      "root_review": 225,
+      "review_id": "root-actors-holder-targets001",
+      "source_id": "sym_10c1fb22f4b4325ceedd90cb",
+      "canonical_case_id": "actors::go.bap.HolderSensorState.Targets",
+      "status": "verified-causal",
+      "accepted_scope": "With Holder.Filter held at canonical null, publishing the typed player target collection shows Shielded; removing that collection clears the label; restoring it restores the label. Sole Targets-union intervention, one owned player in the disclosed Crota checkpoint1 fixture.",
+      "review_path": "actors/holder-targets-root-independent-review001.json",
+      "review_sha256": "930077e00c31153af597a18d6104d2f1034fd01eb7695da7af80e8b6a3dd0dfc",
+      "remaining_readers_values": [
+        "Other target unions/holders/effects and independent AllPlayers membership semantics.",
+        "Shielded only; no damage-immunity, Filter/enum/count or parent promotion."
+      ]
+    },
+    {
+      "root_review": 226,
+      "review_id": "root-actors-effect-identifier001",
+      "source_id": "sym_cd32d024f5b951208bbf3374",
+      "canonical_case_id": "actors::go.bap.PlayerEffectFilterPredicate.Identifier",
+      "status": "verified-causal",
+      "accepted_scope": "With the original player/volume predicate prefix and a fixed appended Exclude predicate held, Identifier0\u2192e40065e2\u21920 changes the owned player Shielded label present\u2192absent\u2192present. Complete eligible component reads show e40065e2 present and0 absent throughout. One matching identifier selection effect, not an effect-activation or immunity setter.",
+      "review_path": "actors/effect-identifier-root-independent-review001.json",
+      "review_sha256": "8ccd99b42b4d196103426139929dbef525ff91c79a4238cee1b718b5032a2a93",
+      "remaining_readers_values": [
+        "Operation and other predicate domains, effect activation, damage immunity and every effect identifier.",
+        "Identifier matching only;17\u219216\u219217 eligible-chain change permitted, old74692c52 association retained; disappearing0d3c3fb0/source80aabb23 is separate."
+      ]
+    }
+  ],
+  "pending_source_only_and_runtime": [
+    {
+      "source_id": "sym_206a4c8ed8ec727b8fdd9182",
+      "symbol": "CinematicStopping",
+      "owner": "environment",
+      "state": "Existing203 earned019/HTTP021 qualification; native result pending."
+    },
+    {
+      "source_id": "sym_b51e7d18bd375d7b5ebc9366",
+      "symbol": "AccountCharacterLinks.ClanName",
+      "owner": "identity",
+      "state": "7950 solo source/writer/build ready; actual matching text pending."
+    },
+    {
+      "source_id": "sym_b21d9701b5371b6b564a717d",
+      "symbol": "AccountCharacterLinks.ClanTag",
+      "owner": "identity",
+      "state": "Same source builder, separate string/ordinary reselect; no pair assigned."
+    },
+    {
+      "source_id": "sym_f8ef09182b8231b9710aafbd",
+      "symbol": "LootSensorState.Enabled",
+      "owner": "presentation",
+      "state": "Private checks/native decode/HTTP/bootstrap/build4ae2b3ed passed; epcy235 runtime preparation only, positive source drop/pickup pending."
+    },
+    {
+      "source_id": "sym_f722c4cd8d543881bbb1a171",
+      "symbol": "PlayerEffectFilterPredicate.Operation",
+      "owner": "actors",
+      "state": "Separate build18 source/check candidate; only after presentation released sequential Go slot and equipment review. No result."
+    }
+  ],
+  "source_only_ownerteam": {
+    "path": "infrastructure/capture-ownerteam-existing-source-join001.json",
+    "sha256": "c890ad206cf499ed9e7f2f76046bce3b614a007897622fbef066054dd0196e8b",
+    "status": "source/native/full-packet association only; no timed visual completion bracket, no visual promotion."
+  },
+  "canonical_protections": [
+    {
+      "review": 192,
+      "decision": "needs-more-evidence",
+      "canonical": "identity::identity.light",
+      "positive_root": 82,
+      "preserved_status": "verified-causal",
+      "remaining": "Remote correct-target tooltip unchanged under sole delivered Light42; cache/application unread. Prior ownP3 proof is not downgraded."
+    },
+    {
+      "review": 210,
+      "decision": "needs-more-evidence",
+      "canonical": "equipment::equipment.native.emblem.character_display_association",
+      "positive_root": 71,
+      "preserved_status": "verified-observational",
+      "remaining": "World display native/header association retained; no independent visible emblem scalar promotion."
+    }
+  ],
+  "immutable_inputs": [
+    {
+      "path": "infrastructure/root-result-reviews-prefix-226.jsonl",
+      "sha256": "576c9a16348ca8c7ae5fc3b6aa74c93985543f075c55b95848b35e646bb27322"
+    },
+    {
+      "path": "infrastructure/master-input-manifest-226.json",
+      "sha256": "c86ec9bbe26a92ad4abe6ba233923cbfad7046506a6a019d9a5aedf02e051c84"
+    },
+    {
+      "path": "infrastructure/master-summary-226.json",
+      "sha256": "3475c8d3d1cdb4f0c5b453b319966b0873af5c8dc80ebcc306d17b4c5be5fff7"
+    }
+  ],
+  "accepted_receipt_inputs": [
+    {
+      "path": "actors/holder-filter-root-independent-review001.json",
+      "sha256": "c24263abfcc39cb82dda990628a847c05406b0b6a8c6cb3737f00f0230a63bcb"
+    },
+    {
+      "path": "environment/lifetime-mapbubble-root-independent-review001.json",
+      "sha256": "a35724089486a5c5cc7c5d3a206479948a63841f5c9fc0671be8548848149567"
+    },
+    {
+      "path": "actors/monitor-matched-count-root-independent-review001.json",
+      "sha256": "261f0216e4eb6afd3b4e12df6da53d418382812e12d3c2e99eba688797791748"
+    },
+    {
+      "path": "environment/checkpoint-ordinal-root-independent-review001.json",
+      "sha256": "cec2ba662d651323306d627d4641a91d4ffade71f329674106e6428df5f4f131"
+    },
+    {
+      "path": "actors/holder-targets-root-independent-review001.json",
+      "sha256": "930077e00c31153af597a18d6104d2f1034fd01eb7695da7af80e8b6a3dd0dfc"
+    },
+    {
+      "path": "actors/effect-identifier-root-independent-review001.json",
+      "sha256": "8ccd99b42b4d196103426139929dbef525ff91c79a4238cee1b718b5032a2a93"
+    },
+    {
+      "path": "environment/lifetime-mapbubble-root-closure-trace-addendum001.json",
+      "sha256": "8f63d8233ecf1c632731374c1a5e9ccbb5fd7f628f1087177a3584e132f3603e"
+    }
+  ],
+  "output_hashes": [
+    {
+      "path": "inventory/master-input-manifest.json",
+      "bytes": 10019,
+      "sha256": "c86ec9bbe26a92ad4abe6ba233923cbfad7046506a6a019d9a5aedf02e051c84"
+    },
+    {
+      "path": "inventory/master-summary.json",
+      "bytes": 32390,
+      "sha256": "3475c8d3d1cdb4f0c5b453b319966b0873af5c8dc80ebcc306d17b4c5be5fff7"
+    },
+    {
+      "path": "inventory/master-declarations.jsonl",
+      "bytes": 14361737,
+      "sha256": "4f96ae5e5d4add8140e38d55822effeb022abf26b09c7bad24262d297291c2d2"
+    },
+    {
+      "path": "inventory/master-cases.jsonl",
+      "bytes": 7222773,
+      "sha256": "93f610f1c29253984b66fc76e0e4b6e6435df74ff222d48dd0fc08c5adc3884a"
+    },
+    {
+      "path": "inventory/remaining-trial-families.json",
+      "bytes": 945532,
+      "sha256": "109f4debb6295cd1e1c0b6b8d2b97b9f16a1df10e33ef0e39fab6a03a57004e7"
+    },
+    {
+      "path": "inventory/next-consumer-queue.json",
+      "bytes": 271077,
+      "sha256": "8f9fb99fc3c55298044eb3e34b61e41d74cd0ac38045df42093139cfd82c21b7"
+    },
+    {
+      "path": "inventory/remaining-native-consumers.json",
+      "bytes": 457236,
+      "sha256": "ede82a9b355f0bae69bd64400223e3e00264e2ce0c2c6b32dd50129945179fec"
+    },
+    {
+      "path": "inventory/case-definition-gaps/summary.json",
+      "bytes": 625,
+      "sha256": "6317ed83f408d5da5c50226f079060aa26dd43d031566167b613127c1942e0e0"
+    },
+    {
+      "path": "infrastructure/next-consumer-priorities-226.json",
+      "bytes": 441104,
+      "sha256": "978c0671447a55ba7a8a9ffb113200c9425b982d539bb42c7228d2ceda5f8610"
+    },
+    {
+      "path": "infrastructure/next-consumer-priorities-226.md",
+      "bytes": 2603,
+      "sha256": "0be5ab3d2de9bd247c4a4af0f95c6f8517acdd90db0f6b962a1f51274b320ee1"
+    },
+    {
+      "path": "infrastructure/readiness-281-audit-current.json",
+      "bytes": 487912,
+      "sha256": "346bd65cf79962822f3e49e6a2a5427bc891629e92b45983c57b82ca42623b15"
+    },
+    {
+      "path": "infrastructure/readiness-281-audit-current.md",
+      "bytes": 4722,
+      "sha256": "5e04077eb1e53acc59d0b8b200820d5cfa27e463b2ecf778c141989e02ea291d"
+    },
+    {
+      "path": "infrastructure/capture-ownerteam-existing-source-join001.json",
+      "bytes": 11465,
+      "sha256": "c890ad206cf499ed9e7f2f76046bce3b614a007897622fbef066054dd0196e8b"
+    },
+    {
+      "path": "infrastructure/next-runtime-batches-after225001.json",
+      "bytes": 12170,
+      "sha256": "f780c098d058e2df26621ea86768d518bebd5dee3a57a61f115ebea00fd595a7"
+    },
+    {
+      "path": "README.md",
+      "bytes": 38692,
+      "sha256": "d347d51e9428f2c9e71cc8f1455d8c5dfbccdddac35996eb711d9c6cd22a08b5"
+    }
+  ],
+  "immutable213_and220": {
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-213.json": "51425bbe559c46c0f983c2e5933e03a49340f402207a048ee1e9413291996841",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-220.json": "9c03ad3d344679449e3b03b9408262d0219c8dc343df8c42550733651372d58b",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-213.jsonl": "fbf41eac64e59016e9857fa645d93548a000009153e5109508a821070465df4e",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-220.jsonl": "80be1d883bac0de5437c899d4d9c76f6428472a1fa1086561317bd71709f3c4d"
+  },
+  "handoff": {
+    "path": "infrastructure/resume-handoff-226.json",
+    "sha256": "e0bae65c3b0f38f41922a9bce5a10f6ec781909083b595757ac5b55353a45dd3"
+  },
+  "validation": {
+    "builders": {
+      "master": 1,
+      "families": 1,
+      "next_consumer_queue": 1,
+      "remaining_native_consumers": 1
+    },
+    "master_input_hashes_verified": 61,
+    "owner_reader_hashes_verified": 5,
+    "existing_master_regression_tests": {
+      "command": "python3 -m unittest tools.tests.test_merge_visual_semantics_inventory",
+      "tests": 34,
+      "passed": true
+    },
+    "exact338_source_IDs_unchanged": true,
+    "native_export_IDs": 78,
+    "named_native_enum_definition_members_separate": 22,
+    "root192_preserves82": true,
+    "root210_preserves71": true,
+    "OwnerTeam_visual_promotion": false,
+    "pending_ENV_Clan_Loot_Operation_promotions": false,
+    "source_classification_edits": 0,
+    "metadata_only_no_native_or_build": true,
+    "git_diff_check": "pending final check after pointer write"
+  },
+  "scope_limits": [
+    "No source or content-ID universe expansion, arbitrary value-domain completion or global verified-field percentage.",
+    "Four native emitter controls and two observational joins are scoped to their actual root receipts. Supporting runtime aliases do not inherit acceptance.",
+    "Every new result retains distinct remaining readers/values; all pending owner trials/source findings are kept separate.",
+    "Root mutable resume pointer is written after this immutable receipt; no circular resume-pointer hash is claimed."
+  ]
+}

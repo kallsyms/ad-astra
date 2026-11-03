@@ -72,13 +72,13 @@ func TestTowerPeerDepartureKeepsHost(t *testing.T) {
 	a.state.Counters[0], a.state.Counters[1], a.state.Counters[2] = &active, &reserved, &recipients
 	a.state.Slots[1].Identity = make([]byte, 40)
 	a.state.Slots[1].Identity[0] = 1
-	a.state.Members = []bubbleMember{{Index: 24, Count: 3}}
+	a.state.Members = []bubbleMember{{Index: 24, Unknown20: 3}}
 	a.playerSense[1] = &towerPlayerSense{Sequence: 2}
 	j.closeTowerGeneration()
 	if (len(r.towers) != 1 || r.towers[0] != a) || a.retired || a.members[j] || !a.members[h] {
 		t.Fatal("guest departure disrupted host")
 	}
-	if *a.state.Counters[0] != 1 || *a.state.Counters[1] != 3 || *a.state.Counters[2] != 1 || a.departed != 2 || len(a.streams) != 0 || a.playerSense[1] != nil || a.state.Members[0].Count != 1 || a.state.Slots[1].Identity[0] != 1 {
+	if *a.state.Counters[0] != 1 || *a.state.Counters[1] != 3 || *a.state.Counters[2] != 1 || a.departed != 2 || len(a.streams) != 0 || a.playerSense[1] != nil || a.state.Members[0].Unknown20 != 1 || a.state.Slots[1].Identity[0] != 1 {
 		t.Fatal("departed guest retained admission or sensing state")
 	}
 }
@@ -92,7 +92,7 @@ func TestTowerGuestBubbleRequestEnablesReplicationToGuest(t *testing.T) {
 	a := &towerInstance{streams: map[*Session]int{peer: 0}, members: map[*Session]bool{peer: true}}
 	a.state.Counters = [3]*uint32{&connected, &reserved, &recipients}
 	// The world host retains bubble ownership; slot 1 only requests to join it.
-	a.state.Members = []bubbleMember{{Index: 24, Group: 0, Count: 3}}
+	a.state.Members = []bubbleMember{{Index: 24, Group: 0, Unknown20: 3}}
 	a.state.Slots[0].Authority = &worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{Index: 24}}}
 	d := towerMembership{}
 	d.Slots[1].Authority = &worldAuthority{Requested: &worldReference{bubbleReference: bubbleReference{Index: 24}}}
@@ -317,7 +317,7 @@ func TestTowerHostMigrationPreservesSurvivorSlotAndPublishesNewOwner(t *testing.
 	for i := range a.state.Members {
 		a.state.Members[i].Index = -1
 	}
-	a.state.Members[0] = bubbleMember{Index: 24, Group: 0, Owner: 1, Count: 3, Flags: 1, Ready: true}
+	a.state.Members[0] = bubbleMember{Index: 24, Group: 0, Owner: 1, Unknown20: 3, Flags: 1, Ready: true}
 	a.state.Load = make([]byte, 12)
 	oldMain.closeTowerGeneration()
 	if a.retired || a.host != newMain || a.world != newWorld || a.streams[newWorld] != 1 || a.members[oldMain] {

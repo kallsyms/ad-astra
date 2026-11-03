@@ -2,8 +2,12 @@
 """Join native quest objective selectors to the existing public objective catalog.
 
 The 1.24 inventory component at root+0x28 is 80801a06. Its array of
-808019c3 records contains an objective index (s16), reserved u16, and u32
-parameter. Export only definition indices; no captured player counters.
+808019c3 records contains an objective value selector (s16), reserved u16,
+and u32 parameter. These selectors are distinct from the objective-definition
+references in the component at root+0x10. Export the installed value selectors,
+not captured player counters. The native journal resolves the installed
+definition/selector list and reads positional runtime root.6 values; the
+consumer of the transmitted root.5 vector remains unresolved.
 """
 import argparse
 import hashlib

@@ -1,0 +1,84 @@
+{
+  "id": "combat-acquisition031-pre-field-closure030",
+  "time_unix": 1793613258.573714,
+  "outcome": "exact165mapicon inactive/noTooltip/noC2A; no enemy/quest field trial",
+  "before_status": {
+    "returncode": 0,
+    "stdout": "{\n  \"ipc_socket\": \"/tmp/runtime-root/rpcs3.sock\",\n  \"pine\": {\n    \"emulator\": {\n      \"code\": 0,\n      \"status\": \"running\"\n    },\n    \"game-version\": \"01.24\",\n    \"id\": \"NPUB31202\",\n    \"title\": \"Destiny\",\n    \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\",\n    \"version\": \"RPCS3 0.0.42-1-8c36f4a6-typeless-final6-recovery Alpha | wakening-typeless-final6-recovery\"\n  },\n  \"processes\": [\n    {\n      \"command\": \"rpcs3\",\n      \"pid\": 61\n    }\n  ],\n  \"tracked_pid\": 61\n}\n",
+    "stderr": ""
+  },
+  "pad_clear": {
+    "returncode": 0,
+    "stdout": "ok\n",
+    "stderr": ""
+  },
+  "host_keyup": {
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "standard_stop": {
+    "returncode": 0,
+    "stdout": "stopped RPCS3 pids=[61]\n",
+    "stderr": ""
+  },
+  "after_status": {
+    "returncode": 0,
+    "stdout": "{\n  \"ipc_socket\": \"/tmp/runtime-root/rpcs3.sock\",\n  \"pine_error\": \"RPCS3 is not running.\",\n  \"processes\": [],\n  \"tracked_pid\": null\n}\n",
+    "stderr": ""
+  },
+  "stop_containers": {
+    "returncode": 0,
+    "stdout": "d1-equipment-combat031-client\nd1-equipment-combat031-server\n",
+    "stderr": ""
+  },
+  "containers": [
+    {
+      "name": "/d1-equipment-combat031-client",
+      "id": "3dd3bcb126fa6497b6a8ba6d8f4c1c030fd3e978947b9325a83cb8e0e4ad1201",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 137,
+        "Error": "",
+        "StartedAt": "2026-11-02T09:33:16.189733488Z",
+        "FinishedAt": "2026-11-02T09:54:29.377804629Z"
+      }
+    },
+    {
+      "name": "/d1-equipment-combat031-server",
+      "id": "8d06352f0d737a3700c4e77a3aef7f8aa8b5c4b5617482a2b8516fc98db4c4ee",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-11-02T09:33:16.054081212Z",
+        "FinishedAt": "2026-11-02T09:54:19.368991599Z"
+      }
+    }
+  ],
+  "final_DB": {
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/combat-acquisition031/server/final-refusal030.sqlite",
+    "bytes": 610304,
+    "sha256": "692fc7ff67b6ee3edb93a0a5c500f0342751a983abb4b69c2310070bd9377b5e",
+    "SQLite_backup_API_explicit_close": true,
+    "source84": 0,
+    "level_Light": [
+      20,
+      1
+    ],
+    "AgainstHive_item_acquisition_absent": true,
+    "DarkWithin_instances": 0
+  }
+}

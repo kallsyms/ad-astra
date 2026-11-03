@@ -1,0 +1,60 @@
+--- diagnostic-entry017
++++ diagnostic-entry019
+@@ -69,14 +69,13 @@
+ 	if err != nil {
+ 		return selection, launchContext, err
+ 	}
+-	if account.ID != "local-account" || account.ParentKeyHex != "4000000007bad13f" ||
+-		character.ID != "titan-light8" || character.RuntimeKeyHex != "200000000ef35ec8" {
+-		return selection, launchContext, fmt.Errorf("cinematic203 entry does not own the pinned row3 fixture")
+-	}
+-	var accounts int
+-	if err := session.server.Store.DB().QueryRowContext(ctx, "SELECT count(*) FROM accounts").Scan(&accounts); err != nil || accounts != 1 {
+-		return selection, launchContext, fmt.Errorf("cinematic203 entry requires its sole disposable account")
+-	}
++	if account.ID != environmentHeroReturnAccount || account.ParentKeyHex != "400000000abad13f" ||
++		character.ID != "generated-destination:titan-light8" || character.RuntimeKeyHex != "2000000011f35ec8" {
++		return selection, launchContext, fmt.Errorf("cinematic203 entry does not own the pinned inherited earned fixture")
++	}
++	// The immutable earned source retains all five historical accounts. The
++	// singleton IP binding, scoped projection and one-main guard select only
++	// this exact owner; no inherited progression or account rows are removed.
+ 	main, err := environmentHeroReturnSingleMain(session.server.Registry)
+ 	if err != nil || main != session {
+ 		return selection, launchContext, fmt.Errorf("cinematic203 entry requires its one owned main client")
+@@ -127,7 +126,7 @@
+ 	}
+ 	activity.mu.Lock()
+ 	valid = !activity.retired && activity.selection == heroReturnSelection && activity.kind == heroReturnCatalog &&
+-		activity.owner == "local-account/titan-light8"
++		activity.owner == environmentHeroReturnOwner
+ 	activity.mu.Unlock()
+ 	session.mu.Lock()
+ 	valid = valid && !session.closed.Load() && session.activity == activity &&
+@@ -160,7 +159,7 @@
+ 	}
+ 	activity.mu.Lock()
+ 	valid = !activity.retired && activity.selection == heroReturnSelection && activity.kind == heroReturnCatalog &&
+-		activity.owner == "local-account/titan-light8"
++		activity.owner == environmentHeroReturnOwner
+ 	activity.mu.Unlock()
+ 	if !valid || claim.Activity != nil && claim.Activity != activity {
+ 		return fmt.Errorf("cinematic203 constructor replaced the claimed activity")
+@@ -198,7 +197,7 @@
+ 	}
+ 	if session == main || session.role != "activity" || main.role != "main" || session.server == nil || main.server == nil ||
+ 		session.server.Store == nil || main.server.Store == nil || session.server.Registry != main.server.Registry ||
+-		session.server.Store.DB() != main.server.Store.DB() || session.registryAccountID() != "local-account" || main.registryAccountID() != "local-account" ||
++		session.server.Store.DB() != main.server.Store.DB() || session.registryAccountID() != environmentHeroReturnAccount || main.registryAccountID() != environmentHeroReturnAccount ||
+ 		!environmentHeroReturnLocalServer(session) || !environmentHeroReturnLocalServer(main) || connectionHost(session.remote) != "172.30.234.20" ||
+ 		main.closed.Load() || session.closed.Load() || claim.Activity == nil || main.activity != claim.Activity ||
+ 		main.activityLaunchContext != claim.Context || main.resourceActivity.Generation == 0 {
+@@ -254,7 +253,7 @@
+ 	}
+ 	defer claim.Activity.mu.Unlock()
+ 	if claim.Activity.retired || claim.Activity.selection != heroReturnSelection ||
+-		claim.Activity.kind != heroReturnCatalog || claim.Activity.owner != "local-account/titan-light8" {
++		claim.Activity.kind != heroReturnCatalog || claim.Activity.owner != environmentHeroReturnOwner {
+ 		return fmt.Errorf("cinematic203 entry activity was retired or replaced")
+ 	}
+ 	return nil

@@ -1,0 +1,75 @@
+{
+  "status": "closed",
+  "time_unix": 1793645665.4170828,
+  "native": [
+    49,
+    182036647
+  ],
+  "native_standard_stop": "evidence/client/control-1793645620981351453.json",
+  "native_final_status": "evidence/client/control-1793645621307753169.json",
+  "containers": [
+    {
+      "name": "/d1-actors-crota-candidate009-client",
+      "id": "8d098d1ce0215fbe785db6a358843f1f6c7592d68e826ecff2754cedb955c222",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 137,
+        "Error": "",
+        "StartedAt": "2026-11-02T18:35:36.508057784Z",
+        "FinishedAt": "2026-11-02T18:54:25.250097549Z"
+      }
+    },
+    {
+      "name": "/d1-actors-crota-candidate009-server",
+      "id": "d5a795cfd35dd77f80c5b8d9f04a683a5c47053b5e206c4f6c5928e982a35296",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-11-02T18:35:36.376894462Z",
+        "FinishedAt": "2026-11-02T18:54:20.252919178Z"
+      }
+    }
+  ],
+  "candidate_block": "/run/user/1000/d1-crota-candidate009-254/observations/candidate-visible009/block004.json",
+  "field_writes": 0,
+  "capture_only": true,
+  "assist": {
+    "owner": 1190887424,
+    "original_scale_receipt": "/run/user/1000/d1-crota-candidate009-254/observations/ready091/vitality100.json",
+    "helper_deadline": 1793645616.7502468,
+    "restore_verified_in_life": false,
+    "limit": "Expired helper retained a proc entry; strict cmdline check refused cleanup, so restore command was never issued before standard native stop. All diagnostic assist writes existed only in now-terminated native process memory; do not assert observed65/65/85/85."
+  },
+  "config": {
+    "path": "/run/user/1000/d1-crota-candidate009-254/client/rpcs3/config.yml",
+    "before_sha256": "8905183094c23d04c7502e33305b74a9e6b7367202e44e46c66df95f7da65528",
+    "restored_sha256": "8905183094c23d04c7502e33305b74a9e6b7367202e44e46c66df95f7da65528",
+    "original": "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-candidate-visible009/evidence/audio-original090.yml"
+  },
+  "controller_helpers_remaining": false,
+  "profile": "/run/user/1000/d1-crota-candidate009-254/client/rpcs3",
+  "cache": "/run/user/1000/d1-crota-candidate007-254/cache",
+  "bootstrap": "/run/user/1000/d1-crota-candidate007-254/client/rpcs3/dev_hdd1",
+  "holder": [
+    1154430,
+    181977558
+  ],
+  "limits": [
+    "No CandidateSet field write or positive Wizard endpoint",
+    "No verified in-life vitality restoration; teardown clears transient memory",
+    "Full closed observations and raw journals retained; no files removed"
+  ]
+}

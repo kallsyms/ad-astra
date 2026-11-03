@@ -1,0 +1,277 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "case_id": "identity.roster.capacity",
+  "status": "inconclusive_context_or_sensitivity",
+  "coordinator_review": {
+    "row": 152,
+    "evidence": "root-independent-review.json",
+    "status": "accepted scoped unchanged Create surface; inconclusive for field name/visible meaning"
+  },
+  "source_id": "sym_ee405677a244a0ad542abcc4",
+  "source_symbol": "bap.AccountInvestmentState.CharacterCapacity",
+  "separate_policy": {
+    "source_id": "sym_8af17f6b06498497cd593614",
+    "symbol": "db.MaxCharactersPerAccount",
+    "limit": "Literal published capacity and DB limit3 are independent source paths. This trial does not verify deletion/creation-limit policy."
+  },
+  "native_field": {
+    "wrapper": "80801803",
+    "schema": "808018c7",
+    "field": 2,
+    "native_offset": "0x60",
+    "encoding": "optional unsigned32, zero bias",
+    "compared_values": [
+      2,
+      3,
+      2
+    ]
+  },
+  "plan": "../roster-capacity-trial-plan-002.json",
+  "plan_sha256": "2a6b223e46a9cccb7ede4803da7079f3931c21e131072e6b417acb718477124a",
+  "fixture": "Exclusive typed prepared two-character copy only; original three-character DB untouched. Copy deletion was setup, not native deletion evidence.",
+  "membership_keys": [
+    "200000000ef38648",
+    "200000000ef35ec8"
+  ],
+  "published_selected_key": 0,
+  "runtime": {
+    "binary": "/run/bin/rpcn34/rpcs3",
+    "sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "boot_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "decoders": "LLVM PPU and SPU",
+    "renderer": "Vulkan NVIDIA GeForce RTX2060 SUPER",
+    "fresh_client_PIDs": [
+      66,
+      575,
+      916
+    ],
+    "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "private_server_sha256": "c3bdbedf697238790d2095ca66ca1554a19f7b2fb9056124ca32b91286e328d9",
+    "scope": "Sole capacity overlay; no rank/fraction/roster-refresh/grant/material adapter composed."
+  },
+  "actual_publications": [
+    {
+      "leg": "A1",
+      "capacity": 2,
+      "conn_index": 0,
+      "C0c": 12,
+      "P4": 14,
+      "C00ce_P3": 11
+    },
+    {
+      "leg": "B1",
+      "capacity": 3,
+      "conn_index": 1,
+      "C0c": 79,
+      "P4": 81,
+      "C00ce_P3": 78
+    },
+    {
+      "leg": "A2",
+      "capacity": 2,
+      "conn_index": 2,
+      "C0c": 134,
+      "P4": 136,
+      "C00ce_P3": 133
+    }
+  ],
+  "packet_isolation": {
+    "capacity_values": [
+      2,
+      3,
+      2
+    ],
+    "account_body_bytes": 9566,
+    "account_body_sha256": [
+      "750823dba722602a686565b079657e750df32b3ad0e4b63818af83ab2f1f7da7",
+      "ed9d78eb122af9695ac9b75076e7170c9f5cb7c75553e043af4ee4629c722d67",
+      "750823dba722602a686565b079657e750df32b3ad0e4b63818af83ab2f1f7da7"
+    ],
+    "only_changed_bits": [
+      230
+    ],
+    "only_decoded_paths": [
+      "root[0].value[2].value"
+    ],
+    "full_account_A_restore": true,
+    "full_roster_resource_all_identical": true,
+    "roster_resource_sha256": "6e8b6ddaf00a86739944bc10fbb35fa899280da68a0621af6bf552cc0534c94b",
+    "membership_keys": [
+      "200000000ef38648",
+      "200000000ef35ec8"
+    ],
+    "published_selected": 0,
+    "no_native_creation_01f5": true,
+    "native_reader": "frozen c3fa tools/offline_schema_record.py + decode_bap_schema_bits.py; native80801803/808018c7 descriptors from actual qualified ELF"
+  },
+  "observed_UI": {
+    "all_three": "Two cards plus empty + tile; focused tooltip literally Create New Guardian with X Select. One Cross opens literal CHOOSE YOUR CLASS with TITAN/HUNTER/WARLOCK. No further wizard input.",
+    "observed_difference": "None in that Create affordance or class-picker admission.",
+    "liveness": "Actual focus tooltip and controller-opened next native screen in every leg.",
+    "not_measured": "Final character creation, global hard cap, capacity cache retention/read, other native UI/consumers, creation/deletion policy.",
+    "incidental_visuals": "Character preview model/pose differs with hover history and animation; no appearance/material claim. UI widgets and exact card publications are the observer."
+  },
+  "interpretation": "Unchanged Create surface after exact outgoing2/3/2. The field remains a candidate capacity with unverified native visible meaning; this does not prove ignored/unused or a hard-coded native cap. Internal native cache/reader still unjoined.",
+  "no_native_01f5": true,
+  "post_native_fixture": {
+    "schema_and_columns_exact": true,
+    "table_count": 59,
+    "characters_accounts_items_and_other_gameplay_rows_exact": true,
+    "changed_tables": [
+      {
+        "table": "activity_sessions",
+        "before": 16,
+        "after": 19
+      },
+      {
+        "table": "login_session_keys",
+        "before": 16,
+        "after": 6
+      },
+      {
+        "table": "login_sessions",
+        "before": 16,
+        "after": 6
+      },
+      {
+        "table": "resource_sequences",
+        "before": 40,
+        "after": 43
+      }
+    ],
+    "scope": "Ordinary login expiry/reissue,3 activity-session additions and3 resource-sequence additions only. No gameplay or membership mutation.",
+    "checks": {
+      "quick_check": [
+        [
+          "ok"
+        ]
+      ],
+      "foreign_key_violations": [],
+      "character_keys": [
+        [
+          "200000000ef35ec8"
+        ],
+        [
+          "200000000ef38648"
+        ]
+      ]
+    }
+  },
+  "artifacts": {
+    "manifest": "manifest.json",
+    "manifest_sha256": "ad81dfd136fe01344f2bca524d219fa5902921c4ee0c4f688c3897f3f5339182",
+    "remote_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/trial-002-capacity/native-capacity-001/sealed-case",
+    "file_count": 34,
+    "original_full_PNGs": [
+      {
+        "path": "A1-roster.png",
+        "source_path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/trial-001/client/capacity-A1-roster-ready.png",
+        "bytes": 957961,
+        "sha256": "778bdfec7c43871d49036998cd49a447b8735b647fa002ff275d4347cf2f141a",
+        "source_mtime_ns": 1793114809668839400
+      },
+      {
+        "path": "A1-create-hover.png",
+        "source_path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/trial-001/client/capacity-A1-cursor-after-helper.png",
+        "bytes": 674221,
+        "sha256": "5ada7873ccc3b1bac87d5b5695cdde6d6e81ef692cf1f7d5c5a01aab8f9cf2bf",
+        "source_mtime_ns": 1793114887008900600
+      },
+      {
+        "path": "A1-class-picker.png",
+        "source_path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/trial-001/client/capacity-A1-class-picker.png",
+        "bytes": 761684,
+        "sha256": "8dfc377b47cfed0b2cbee38c245849f90d29b02a72a42d2c0a4e67e72aa6c985",
+        "source_mtime_ns": 1793114904801914900
+      },
+      {
+        "path": "B1-roster.png",
+        "source_path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/trial-001/client/capacity-B1-roster-final.png",
+        "bytes": 1067780,
+        "sha256": "21847033644cb350eca824475492efd82f26ef314a2a321af53b59dc5936563b",
+        "source_mtime_ns": 1793115161783128700
+      },
+      {
+        "path": "B1-create-hover.png",
+        "source_path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/trial-001/client/capacity-B1-create-hover.png",
+        "bytes": 687273,
+        "sha256": "2aab4a6e880597b475479c370414f58f22e260d91cd9a7d80bb86afd292c66e9",
+        "source_mtime_ns": 1793115203116164100
+      },
+      {
+        "path": "B1-class-picker.png",
+        "source_path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/trial-001/client/capacity-B1-class-picker.png",
+        "bytes": 750155,
+        "sha256": "0c03a0970e78a719a9a1e17eda765951aa9174cf8b770afedf869cb323d6cfc7",
+        "source_mtime_ns": 1793115229146186500
+      },
+      {
+        "path": "A2-roster.png",
+        "source_path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/trial-001/client/capacity-A2-roster-settled.png",
+        "bytes": 682549,
+        "sha256": "1f26e74e063ea2119491f08828a25e0dd7428210c673d7909fb7f7090798529b",
+        "source_mtime_ns": 1793115485520942700
+      },
+      {
+        "path": "A2-create-hover.png",
+        "source_path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/trial-001/client/capacity-A2-create-hover.png",
+        "bytes": 690248,
+        "sha256": "a61133811d3afb4a0983f0693b9c92d93d5ca93364929fbf06e74cff1483fed1",
+        "source_mtime_ns": 1793115501067989500
+      },
+      {
+        "path": "A2-class-picker.png",
+        "source_path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/trial-001/client/capacity-A2-class-picker.png",
+        "bytes": 755510,
+        "sha256": "fa0d3623b67e9af3df58574ea9e2784cdc5e6f83f89474c69630bf643bfa8d68",
+        "source_mtime_ns": 1793115522680053300
+      }
+    ],
+    "original_native_frames": [
+      "A1-original-native-frames.jsonl",
+      "B1-original-native-frames.jsonl",
+      "A2-original-native-frames.jsonl"
+    ],
+    "full_trace_prefixes": [
+      "A1-trace-prefix.jsonl",
+      "B1-trace-prefix.jsonl",
+      "A2-trace-prefix.jsonl"
+    ],
+    "local_receipts": [
+      "native-field-isolation.json",
+      "post-native-fixture-diff.json",
+      "cleanup-preflight.json",
+      "input-receipt.json"
+    ]
+  },
+  "cleanup": {
+    "date_utc": "2026-10-27T15:39:32.874123+00:00",
+    "server_stopped": true,
+    "RPCS3_stopped": true,
+    "launcher_sha256": "bd48d99d8efa4bfba869d58b7eba163913a2d229068d3e305c932f2defd6198f",
+    "launcher_mode": "0o755",
+    "capacity_control_active": false,
+    "disabled_control": "/home/nickgregory/d1-visual-semantics-20261026/identity/experiment/capacity-fixture.json.disabled-capacity-20261027",
+    "disabled_control_sha256": "f2962213d486e493ae89343b249c5fb77f110a401aa14a3f0bb4d8a9cba3b675",
+    "experiment_directory": {
+      "uid": 0,
+      "gid": 0,
+      "mode": "0o755"
+    },
+    "original_db_sha256": "ee3e42157298d5c38fd13dec36fdbd66ba2fcc7a7f46901ad55edd440368104b",
+    "working_db_sha256": "acad20a83fa7232b86a6bb570811d36b0dd7a4ce6c50a5100713f16d265f3c0d",
+    "prepared_snapshot_sha256": "89326a5039d42648058d139b7c4244460485905b26aaad5c822007ee20681c54",
+    "A2_trace_prefix_sha256": "4c75fd85e034213470c718fc702e951741c0a07dc1ce9800e9fda32f339353f8",
+    "nonzero_WAL_or_journal": false,
+    "both_owned_containers_exited": true,
+    "original_DB_remains_active_baseline_path": "/run/server/server.sqlite"
+  },
+  "limits": [
+    "No new production behavior/name change.",
+    "Unknown native consumer remains explicit; no arbitrary capacity values.",
+    "Original remote traces/images are sealed separately from active trial-001 trace.",
+    "Experimental Build Warning dismissed only on owned display. Remote cursor spelling/mislocalization errors recorded in input-receipt; final hover was visually qualified before Cross."
+  ]
+}

@@ -1,0 +1,46 @@
+import pathlib,json,hashlib,sys
+sys.path.insert(0,'/tmp/d1-visual-semantics-20261026/source/tools')
+from analyze_story_sensors import frames,sensor_records
+from offline_schema_record import NativeSchemaReader
+from resolve_bap7b_descriptors import ElfImageClient
+from verify_bubble_roundtrip import Bits
+r=pathlib.Path('/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-runtime028')
+trace=r/'server/traces-run-001/decrypted_bap.jsonl'
+assert hashlib.sha256(trace.read_bytes()).hexdigest()=='7f0f19f829c060de36babed9e91603eae134f6863f8a6370a0c887d122f18de9'
+elf=pathlib.Path('/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf')
+assert hashlib.sha256(elf.read_bytes()).hexdigest()=='c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8'
+reader=NativeSchemaReader(ElfImageClient(elf,0x10000))
+life=[];authority=[];clock=[];streams=0
+for conn,f in frames(trace):
+ if conn!=1:continue
+ p=bytes.fromhex(f.get('payload_hex',''))
+ if len(p)<17:continue
+ kind=int.from_bytes(p[9:13],'big')
+ if f.get('id')==9 and kind==5:
+  assert len(p)==17+int.from_bytes(p[13:17],'big')
+  s=sensor_records(p[17:],include_payload=True);streams+=1
+  for rec in s['records']:
+   if rec['variant'] not in [15,16]:continue
+   bits=Bits(bytes.fromhex(rec['payload_hex']));reset,present=bits.u(1),bits.u(1)
+   schema=0x808008a3 if rec['variant']==16 else 0x808008d0
+   fields=reader.read(bits,schema) if present else None
+   assert bits.pos==rec['bits'],(f['frame_order'],rec['variant'],bits.pos,rec['bits'])
+   pad=len(bytes.fromhex(rec['payload_hex']))*8-bits.pos
+   assert 0<=pad<=7 and bits.u(pad)==0
+   row=dict(frame=f['frame_order'],time=f['frame_ts'],schema=f'{schema:08x}',record=rec,sequence=s['sequence'],reset=reset,present=present,fields=fields,padding=pad)
+   (life if rec['variant']==16 else clock).append(row)
+ if f.get('id')==8 and kind==21 and p[17:21]==b'\0\0\0\0':
+  body=p[21:];bits=Bits(body)
+  try:
+   outer_present=bool(bits.u(1))
+   fields=reader.read(bits,0x80800c56) if outer_present else None
+   pad=len(body)*8-bits.pos
+   assert 0<=pad<=7 and bits.u(pad)==0
+   authority.append(dict(frame=f['frame_order'],time=f['frame_ts'],body_hex=body.hex(),bits=bits.pos-pad,padding=pad,fields=fields))
+  except Exception as e:
+   authority.append(dict(frame=f['frame_order'],time=f['frame_ts'],body_hex=body.hex(),error=str(e),stopped_bit=bits.pos))
+out=dict(trace_sha256=hashlib.sha256(trace.read_bytes()).hexdigest(),streams=streams,F16=life,F15=clock,C15=authority,limit='Original wire only; no fixed-address native extension or visual acceptance.')
+dest=pathlib.Path('/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/cinematic028-lifecycle-reuse001');dest.mkdir(exist_ok=True)
+(dest/'native-decode002.json').write_text(json.dumps(out,indent=2)+'\n')
+print(json.dumps(dict(streams=streams,F16=[dict(frame=x['frame'],time=x['time'],phase=next((f['value']-1 for f in x['fields'] if f['offset']=='0'),None) if x['fields'] else None) for x in life],C15=[dict(frame=x['frame'],time=x['time'],error=x.get('error'),padding=x.get('padding'),root_offsets=[f['offset'] for f in x.get('fields') or []],phase_children=[f for f in x.get('fields') or [] if f['offset'] in ['200','208']]) for x in authority])))
+

@@ -90,32 +90,67 @@ These counts are emitted by the tests and are not whole-mission state counts.
 ## Test-seed collection and catalog replay
 
 `tools/collect_mission_domain_seeds.py` uses a generated Go source overlay to
-observe existing test opens and original dispatches without editing the working
-tree. It records exact definition/script identity, instance owner/seed identity,
-test origin/outcome, initial-state scope, original event data, errors, state
-fingerprints and emitted commands. A failed/truncated collection cannot be
-labelled passing. The trace is bounded to 64 MiB and the test process to five
-minutes; raw traces belong in ignored run state.
+observe existing test opens, dispatches, Drain calls and Reload calls without
+editing the working tree. Format 2 records exact definition/script identity,
+instance owner/seed identity, test origin/outcome, initial-state scope, event data,
+errors, state and complete snapshot fingerprints, emitted commands, ordered
+delivery attempts and their callback outcomes, and reload sources. Partial and
+failed drains retain their committed prefix and original pending command IDs.
+A failed/truncated collection cannot be labelled passing; the collector exits
+unsuccessfully on truncation even when the Go tests pass. The configurable
+`--trace-limit-mib` defaults to 256 MiB (allowed range 1–1024); the test process is
+bounded to five minutes. Raw traces belong in ignored run state. The old 64 MiB
+cap was insufficient for the October 23 suite and its truncated initial run is
+preserved separately from accepted evidence.
 
 ```sh
 python3 tools/collect_mission_domain_seeds.py \
-  --output-dir .d1/runlogs/<unique-label>/seeds
+  --output-dir .d1/runlogs/<unique-label>/seeds --trace-limit-mib 256
 go run ./v2/cmd/mission-state-explore \
   -seed-dir .d1/runlogs/<unique-label>/seeds \
   -output .d1/runlogs/<unique-label>/exploration.json \
   -repo-root . -max-seeds 2 -max-dispatches 4000
 ```
 
-Canonical, cold, passing test traces are seeds. Restored prefixes, custom/mutated
-scripts and different capabilities are refused for ordinary-policy coverage.
-The original test state fingerprints must match baseline replay. A mismatch
-requires triage: an omitted test operation such as Drain or Reload can make the
-collector/replayer incomplete without a production defect. Selected
+Canonical, cold, passing test traces are seeds. Restored prefixes, different
+script sources (including compatibility factories rather than the selected
+Director presentation policy), changed reload sources and different capabilities
+are refused for ordinary-policy coverage. Source rejection alone does not imply
+a defect or an intentionally mutated test. Original state, exact snapshot and
+emitted-command fingerprints and observed delivery vectors must match baseline
+replay. All command fields remain exact: the replay clock uses the original
+issue time for each emitting dispatch, whose commands share one runtime clock
+sample; it retains deadlines and never drops timing fields to obtain a match.
+A mismatch requires triage rather than an automatic production-defect claim.
+Legacy format 0/1 or hand-built traces are explicitly labelled
+`legacy-event-state-and-emission-only`; they cannot establish the new operation
+contract. Format 2 refuses missing operation declarations or snapshot hashes.
+Selected
 bounded perturbations include exact retransmissions, durable VM replacement,
 new-ID semantic duplicates, nearby reorderings, observation replacement/readmit,
 personal respawn and checkpoint retry. Originally stale/foreign negative fields
 remain stale: only originally current scope fields may be rebound during a
 recovery diagnostic.
+
+Each diagnostic records its actual `perturbation_at`; reordered trials retain
+both original swapped events. A skipped candidate does not shift those recorded
+identities. When fresh-ID duplicates lose a baseline goal, a separate bounded
+`fresh-id-current-scope-continuation` refreshes only fields that were current in
+the original prefix and records every replacement. The original failed fixed
+suffix stays in the report. In the refreshed run, all fourteen such failures
+duplicated an observation restart, advancing its observation epoch twice while
+the original suffix still carried the previous epoch. A real same-transport
+Resume has a stable adapter event ID; a genuinely new manager needs fresh scoped
+reports. The continuation tests retain deliberately stale negative inputs.
+
+Original reopened instances remain separate restored-prefix records, rather than
+an inferred cold lineage. The mandatory durable-reopen perturbation is a new
+explicit diagnostic operation at each event. Arbitrary external store faults and
+effects inside a test's delivery callback beyond its recorded command/error
+outcome are not simulated. Exact snapshot/error comparisons expose divergence
+instead of silently treating those inputs as reproduced. Completion/Results
+counts include emitted commands subsequently drained, while the final pending
+outbox and durable receipts remain exact retransmit/reopen comparisons.
 
 The per-policy report includes actual explored events, states, dispatches,
 completion evidence, missing seed reasons, bounds and unresolved physical
@@ -123,10 +158,20 @@ prerequisites. Baseline/retransmission/restoration differences fail the replay
 contract and require separation of harness omissions from production regressions;
 unfinished reordered or recovery branches are diagnostics requiring further
 legal continuations. Command once-only checks are not DB reward/quest checks.
-See the compact catalog report under
-`captures/ps3/analysis/20261016-offline-mission-regression/` for this run's exact
-per-policy statuses and coverage. Ordinary mission counts must use the inventory's
-primary roster; multiple Director variants are not additional campaign missions.
+The refreshed October 23 run is recorded under
+[`progress_logs/2026-10-23-solvability-regression/replay/`](../progress_logs/2026-10-23-solvability-regression/replay/README.md).
+The October 16 report under
+`captures/ps3/analysis/20261016-offline-mission-regression/` remains historical
+evidence. Ordinary mission counts must use the inventory's primary roster;
+multiple Director variants are not additional campaign missions. The all-roster
+forward replay and perturbations are distinct from the small finite Shadow and
+Last Array reachability/recovery models above; neither closes full native
+feasibility for every mission. Producer review of the green predecessor exposed
+a real Dreadnaught unearned-core reconnect hole. The final guarded fix is checked
+through admitted input and actual selected-writer generation changes; a supplied
+fresh generation in a synthetic continuation alone had missed that boundary.
+The final replay, historical proofs and their producer qualifications remain
+separately pinned in the run report.
 
 ## Excluded perturbations and error triage
 

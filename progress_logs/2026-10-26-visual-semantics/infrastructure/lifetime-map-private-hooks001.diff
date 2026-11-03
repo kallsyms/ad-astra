@@ -1,0 +1,22 @@
+--- visual_semantics_probe_fixture.go.build13
++++ visual_semantics_probe_fixture.go.lifetime-map001
+@@ -399,6 +399,9 @@
+ 		session.mu.Unlock()
+ 		return nil, fmt.Errorf("mutation/capture requires exact session ID and baseline ID")
+ 	}
++	if request.Domain == "lifetime_map" {
++		return fixture.applyLifetimeMapLocked(request, activity, session, core, contextRecord)
++	}
+ 	if request.Domain == "player_filter_reference" || request.Domain == "player_filter_reference_operation" {
+ 		return fixture.applyPlayerReferenceLocked(request, activity, session, core, contextRecord)
+ 	}
+--- mission_respawn_restriction.go.c3fa
++++ mission_respawn_restriction.go.lifetime-map001
+@@ -333,6 +333,7 @@
+ 	admitted := core != nil && core.Role == SelectedAccountPrimaryStream && core.Published && core.ClientSceneInitialized &&
+ 		wire.current != nil && wire.current.Index >= 0 && core.managedRespawnRestriction()
+ 	desired := admitted && a.respawnRestrictionDesired(state, core, wire)
++	desired = visualLifetimeMapRestrictionDecision(a, core, desired)
+ 	if pending := a.respawnRestriction; pending != nil &&
+ 		(!admitted || pending.scope.restricted != desired || pending.scope.validateStoryPublication(s, core) != nil) {
+ 		pending.batch.receipt.retired.Store(true)

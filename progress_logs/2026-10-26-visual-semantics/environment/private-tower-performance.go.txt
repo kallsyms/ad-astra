@@ -1,0 +1,187 @@
+package bap
+
+// Disposable Tower-only experiment. No production flag, API or source change.
+
+import (
+	"bytes"
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"time"
+)
+
+var environmentCryptarchPerformanceKey = StorySensorKey{0x8cc31436, 40, 55}
+
+type environmentTowerPerformanceBaseline struct {
+	Scope visualProbeBaseline
+	State json.RawMessage
+	Last  json.RawMessage
+}
+
+func environmentCryptarchPerformanceState() (PerformanceSensorState, error) {
+	scene, err := towerPackageScene(24)
+	if err != nil {
+		return PerformanceSensorState{}, err
+	}
+	defaults, err := loadTowerSensorDefaults()
+	if err != nil {
+		return PerformanceSensorState{}, err
+	}
+	for _, definition := range scene.Sensors {
+		key, err := definition.sensorKey()
+		if err != nil || key != environmentCryptarchPerformanceKey {
+			continue
+		}
+		if definition.Name != "vendor_performance_sensor_cryptarch" || definition.AuthSchema == nil ||
+			*definition.AuthSchema != "80800556" || definition.SenseSchema != nil {
+			return PerformanceSensorState{}, fmt.Errorf("Cryptarch performance descriptor changed")
+		}
+		initial := defaults[definition.Key+":"+definition.Name]
+		if initial.Performance == nil {
+			return PerformanceSensorState{}, fmt.Errorf("Cryptarch lacks established performance default")
+		}
+		value := initial.Performance
+		arguments := []PerformanceArgument{}
+		state := PerformanceSensorState{Command: &PerformanceCommand{
+			Task: value.Task, State: value.State, Generation: value.Generation,
+		}, Arguments: &arguments}
+		original, bits, err := encodeSensorState(definition, initial, false)
+		if err != nil {
+			return PerformanceSensorState{}, err
+		}
+		record, err := state.record(false)
+		if err != nil || record.Bits != bits || !bytes.Equal(record.Data, original) {
+			return PerformanceSensorState{}, fmt.Errorf("typed performance differs from existing Tower publication")
+		}
+		return state, nil
+	}
+	return PerformanceSensorState{}, fmt.Errorf("Cryptarch performance is not in Current24")
+}
+
+func environmentTowerPerformanceRecord(state PerformanceSensorState) (initialSensorRecord, []byte, error) {
+	record, err := state.record(false)
+	if err != nil {
+		return record, nil, err
+	}
+	body, err := marshalSensorUpdates(map[StorySensorKey]initialSensorRecord{
+		environmentCryptarchPerformanceKey: record,
+	})
+	return record, body, err
+}
+
+func (fixture *visualProbeFixture) applyEnvironmentTowerPerformance(request visualSemanticsProbeRequest, session *Session) (any, error) {
+	session.mu.Lock()
+	core, wire := session.selectedCore, session.restorationWire()
+	if session.id != request.ExpectedSessionID || session.activity != nil || core == nil ||
+		!environmentGlobalReady(session, core) {
+		session.mu.Unlock()
+		return nil, errVisualProbePending
+	}
+	if request.Registry != environmentCryptarchPerformanceKey.Key || request.Family != 40 ||
+		request.SensorName != "vendor_performance_sensor_cryptarch" {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("only the existing Current24 Cryptarch performance is supported")
+	}
+	state, err := environmentCryptarchPerformanceState()
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	contextRecord := map[string]any{
+		"session_id": session.id, "current": *wire.current, "epoch": wire.sensorEpoch,
+		"generation": session.resourceJoinGeneration, "occurrence": core.PhaseScenes.occurrence,
+		"key": environmentCryptarchPerformanceKey, "source_default": state,
+		"ready": true, "baseline_origin": "existing exact typed Tower default; independent initial S05 trace match required",
+	}
+	if request.Action == "inspect" {
+		session.mu.Unlock()
+		return contextRecord, nil
+	}
+	if request.BaselineID == "" {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("explicit baseline ID required")
+	}
+	if fixture.TowerPerformanceBaselines == nil {
+		fixture.TowerPerformanceBaselines = map[string]environmentTowerPerformanceBaseline{}
+	}
+	if request.Action == "capture" {
+		if _, exists := fixture.TowerPerformanceBaselines[request.BaselineID]; exists {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("baseline ID already exists")
+		}
+		encoded, err := json.Marshal(state)
+		if err != nil {
+			session.mu.Unlock()
+			return nil, err
+		}
+		fixture.TowerPerformanceBaselines[request.BaselineID] = environmentTowerPerformanceBaseline{
+			Scope: visualProbeBaseline{Session: session, Core: core, Generation: session.resourceJoinGeneration,
+				Occurrence: core.PhaseScenes.occurrence, Epoch: wire.sensorEpoch, Current: *wire.current,
+				Key: environmentCryptarchPerformanceKey, Domain: "tower_performance"},
+			State: encoded, Last: encoded,
+		}
+		contextRecord["baseline"] = json.RawMessage(encoded)
+		session.mu.Unlock()
+		return contextRecord, nil
+	}
+	baseline, exists := fixture.TowerPerformanceBaselines[request.BaselineID]
+	guard := visualProbePublicationGuard{Baseline: baseline.Scope}
+	if !exists || guard.validateStoryPublication(session, core) != nil {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("baseline no longer owns exact Tower admission/current")
+	}
+	var desired []byte
+	switch request.Action {
+	case "publish":
+		switch request.Field {
+		case "/Command", "/Command/Task", "/Command/State", "/Command/Generation", "/Arguments":
+		default:
+			session.mu.Unlock()
+			return nil, fmt.Errorf("unsupported performance field")
+		}
+		prior, priorErr := visualProbePatch(baseline.Last, request.Field, json.RawMessage("null"))
+		original, originalErr := visualProbePatch(baseline.State, request.Field, json.RawMessage("null"))
+		if priorErr != nil || originalErr != nil || !bytes.Equal(prior, original) {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("restore baseline before changing another field")
+		}
+		desired, err = visualProbePatch(baseline.State, request.Field, request.Value)
+	case "restore":
+		desired = baseline.State
+	default:
+		err = fmt.Errorf("unsupported performance action")
+	}
+	if err == nil {
+		err = visualProbeDecode(desired, &state)
+	}
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	record, body, err := environmentTowerPerformanceRecord(state)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	contextRecord["before_publication"] = json.RawMessage(baseline.Last)
+	contextRecord["requested"] = json.RawMessage(desired)
+	contextRecord["record_bits"] = record.Bits
+	contextRecord["record_hex"] = hex.EncodeToString(record.Data)
+	row := wire.sensorResponse(session.serviceToken, body)
+	row.missionPublication = &missionPublicationReceipt{core: core,
+		generation: session.resourceJoinGeneration, guards: []storyPublicationGuard{guard}}
+	session.mu.Unlock()
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned",
+		"request_sha256": fixture.RequestSHA, "request": request, "result": contextRecord})
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := session.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{row}); err != nil {
+		return contextRecord, err
+	}
+	baseline.Last = append([]byte(nil), desired...)
+	fixture.TowerPerformanceBaselines[request.BaselineID] = baseline
+	contextRecord["published"] = state
+	contextRecord["restored"] = request.Action == "restore"
+	return contextRecord, nil
+}

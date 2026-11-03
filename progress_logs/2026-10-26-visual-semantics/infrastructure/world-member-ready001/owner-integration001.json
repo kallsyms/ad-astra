@@ -1,0 +1,46 @@
+{
+  "id": "world-member-ready-owner-integration001",
+  "root_review_id": "root-world-member-ready001",
+  "root_scope_adjudication_line": 2498,
+  "inventory": "environment/inventory.json",
+  "exact_row": 66,
+  "case_id": "environment::ENV.FIELD.bubbleMember.Ready",
+  "source_id": "sym_969f9ff1da102cd7533dcbc5",
+  "before_sha256": "c63f860126d5718c6f41793fc5593899a8b88f533fc2891e669c41e79a97b6de",
+  "after_sha256": "b233a724d7d8e3266583922d29e3f420b1f9893a160d527ab3ac995b3135e80c",
+  "prior_row": {
+    "id": "ENV.FIELD.bubbleMember.Ready",
+    "source": "v2/internal/bap/bubble.go",
+    "line": 138,
+    "type": "bubbleMember",
+    "field": "Ready",
+    "go_type": "bool",
+    "group": "ENV-G04",
+    "disposition": "visual-candidate",
+    "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+    "encoding_units_null": "bool",
+    "claim": "Load, crossing, reset and ready state changes may replace visible scene or avatar. Identity/transport scalars have no direct-render claim.",
+    "experiment": "ENV-G04",
+    "runtime_status": "not-run",
+    "consumer_evidence": [
+      "notes/bubble-transitions.md:191",
+      "v2/internal/bap/bubble.go:331 worldMemberReadyAtStage",
+      "v2/internal/bap/world_authority.go:75 readWorldDelta",
+      "native003adf8c uses slice-transition phases",
+      "native00391100 reset machine"
+    ],
+    "ast_id": "sym_969f9ff1da102cd7533dcbc5"
+  },
+  "changed_keys": [
+    "claim",
+    "consumer_evidence",
+    "prior_source_assessment_before_ready_native001",
+    "source_contract_ready_native001"
+  ],
+  "all_other_rows_deep_equal": true,
+  "all_other_sections_deep_equal": true,
+  "all_frozen_metadata_classification_runtime_status_held": true,
+  "new_experiments": 0,
+  "runtime_wrapper_changed": false,
+  "ownership_released": true
+}

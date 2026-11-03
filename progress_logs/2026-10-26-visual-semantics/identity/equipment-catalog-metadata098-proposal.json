@@ -1,0 +1,139 @@
+{
+  "id": "equipment-catalog-metadata098-proposal",
+  "status": "root review requested; no classification/status/owner edits applied",
+  "why_this_is_not_a_new_experiment": "The four exact source contracts were already accepted in006. All eight source files cited by its three selected groups are byte-identical now. The current cases still describe display/native candidates. This proposes only correcting those exact expectations/classifications to the demonstrated metadata role, without repeating the source adjudication as visual evidence.",
+  "prior_classification_boundary": "Original006 explicitly retained lane classification; this is a new narrow classification proposal requiring root review, not a claim that a prior accepted metadata scope automatically removed eligibility or that an old review was missing.",
+  "requested_rows": [
+    {
+      "source_id": "sym_7ea2d68aa25493bcb879a2ab",
+      "case_id": "equipment::sym_7ea2d68aa25493bcb879a2ab",
+      "owner_pointer": "equipment/inventory.json#/declarations/1031",
+      "symbol": "BountyRewardDeclaration.Name",
+      "prior_root_source_review": "inventory/root-scope-adjudications.jsonl:1958",
+      "prior_source_contract": "identity/source-association-006-evidence.json",
+      "proposed_claim": "Manifest bounty label retained as generator/catalog provenance; not a native reward-name control.",
+      "current_consumer_boundary": "tools/generate_bounty_rewards.py:43-46 supplies manifest itemName;BountyRewardsByRawKind preserves the declaration, but supportedBountyDefinition creates BountyDefinition using RawKind, history mapping, PublicHash and reward children. Name is omitted from that operational type.",
+      "requested_classification": "source-binding",
+      "requested_role": "supporting-catalog-metadata",
+      "dynamic_grade_change": false,
+      "new_visual_result": false
+    },
+    {
+      "source_id": "sym_162ea4cfe635caa324a25761",
+      "case_id": "equipment::sym_162ea4cfe635caa324a25761",
+      "owner_pointer": "equipment/inventory.json#/declarations/1032",
+      "symbol": "BountyRewardDeclaration.DefinitionTag",
+      "prior_root_source_review": "inventory/root-scope-adjudications.jsonl:1959",
+      "prior_source_contract": "identity/source-association-006-evidence.json",
+      "proposed_claim": "Active installed package-row tag retained as extraction/catalog provenance; not a mutable native publication selector.",
+      "current_consumer_boundary": "generate_bounty_rewards.py selects the exact tagged package row and stores definition_tag next to row_sha256. Runtime load validation/adapter use RawKind/PublicHash and reward entries; DefinitionTag is not forwarded to BountyDefinition or the BAP grant.",
+      "requested_classification": "source-binding",
+      "requested_role": "supporting-catalog-metadata",
+      "dynamic_grade_change": false,
+      "new_visual_result": false
+    },
+    {
+      "source_id": "sym_f9706f68bd37f208552e55ed",
+      "case_id": "equipment::sym_f9706f68bd37f208552e55ed",
+      "owner_pointer": "equipment/inventory.json#/declarations/1430",
+      "symbol": "QuestRewardPolicy.Name",
+      "prior_root_source_review": "inventory/root-scope-adjudications.jsonl:1974",
+      "prior_source_contract": "identity/source-association-006-evidence.json",
+      "proposed_claim": "Researched public quest-step label retained in reward-policy catalog metadata; not an independent UI label.",
+      "current_consumer_boundary": "generate_reward_policies.py copies record.step.name. QuestRewardByKind/ByVendorEvent clone the policy; QuestStepTransition fallback carries its Reward pointer. Actual DB/vendor paths select numeric step/quest/raw-kind, bindings, costs/items/choices and amounts, not this Name as display text. This field is distinct from QuestChainStep.Name and APIItemDefinition.Name.",
+      "requested_classification": "source-binding",
+      "requested_role": "supporting-catalog-metadata",
+      "dynamic_grade_change": false,
+      "new_visual_result": false
+    },
+    {
+      "source_id": "sym_7d65c34753a7e45d2652378f",
+      "case_id": "equipment::sym_7d65c34753a7e45d2652378f",
+      "owner_pointer": "equipment/inventory.json#/declarations/1440",
+      "symbol": "QuestChainStep.Name",
+      "prior_root_source_review": "inventory/root-scope-adjudications.jsonl:1982",
+      "prior_source_contract": "identity/source-association-006-evidence.json",
+      "proposed_claim": "Declared public step label retained in chain metadata and full-record consistency guards; not the stored/native item label supplier.",
+      "current_consumer_boundary": "quest_chains.go copies story step.Item.Name or retains declared chain records. insertQuestStepTx compares the supplied whole step with the canonical step via reflect.DeepEqual, so Name is not asserted irrelevant; the actual item insertion uses separately resolved APIItemDefinition.Name. Debug next_step and vendor acquisition likewise select numeric successor/parent identities.",
+      "requested_classification": "source-binding",
+      "requested_role": "supporting-catalog-metadata",
+      "dynamic_grade_change": false,
+      "new_visual_result": false
+    }
+  ],
+  "scope_controls": [
+    "Only four listed source IDs/canonical cases. Do not broaden cross-alias coverage from006.",
+    "Keep QuestRewardPolicy.VendorHash sym_318fa2d4fa6ff338a346e7e9, actual native vendor indices, amount/type/reward children, quest execution/Target/EventKind/transition scopes and all other fields unchanged.",
+    "No native no-effect/global-unused assertion. The fields retain useful source/catalog names; no neutral rename is needed.",
+    "Preserve original not-run history and all accepted source-only reviews. No C/O result, new covered-source visual scope, runtime/experiment or ledger count increase.",
+    "A future new producer that actually displays one of these exact fields would be a distinct consumer needing its own evidence; existing API item names and installed client labels are not aliases of these metadata fields.",
+    "QuestChainStep.Name participates in full-record comparison; catalog metadata is not equivalent to behaviorally ignored bytes."
+  ],
+  "reused_evidence": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/source-association-006-evidence.json",
+    "sha256": "46982fd5ca406b6ae427cce1555a7a009409889da83ac83379ebff10a8608a8d",
+    "exact_selected_source_files_unchanged": {
+      "tools/generate_bounty_rewards.py": "a8f48648c2e0b11627827a9a2482119e45b54c244ad22abc43f90fa3c135cc84",
+      "v2/internal/investment/bounty_rewards.go": "ccc9f1ba6c44deba06a7c56752a531e563bb187e65830b8615708520c14c48e1",
+      "v2/internal/investment/bounties.go": "7b59da22631d15629ced88ce928ee635eb3eb03dbca1dec0564c434fed09afff",
+      "tools/generate_reward_policies.py": "546111bf76d5a26050dd01d9bd0876af60a83db0022c86833451946b58cf7d02",
+      "v2/internal/investment/reward_policies.go": "d3d7f04d9198aac4c4019e231c4bb7969021daae47f922205515fad7ebb50d49",
+      "v2/internal/db/quest_rewards.go": "aaed1f1e5212a44920a94364c5703d83af2cb19e2202bbab61b430a6afc4018d",
+      "v2/internal/investment/quest_chains.go": "096e245ce76f03eda0dae8c80f771d9bf67539b0fd4bab4bdc2fde04e06d70f2",
+      "v2/internal/db/quest_transitions.go": "25f2ddfa4ccaebb967411324649d9a6b4686007f88012e211c6b167a77dba433"
+    }
+  },
+  "current_source_pins": [
+    {
+      "path": "tools/generate_bounty_rewards.py",
+      "sha256": "a8f48648c2e0b11627827a9a2482119e45b54c244ad22abc43f90fa3c135cc84"
+    },
+    {
+      "path": "tools/generate_reward_policies.py",
+      "sha256": "546111bf76d5a26050dd01d9bd0876af60a83db0022c86833451946b58cf7d02"
+    },
+    {
+      "path": "v2/internal/investment/bounty_rewards.go",
+      "sha256": "ccc9f1ba6c44deba06a7c56752a531e563bb187e65830b8615708520c14c48e1"
+    },
+    {
+      "path": "v2/internal/investment/bounties.go",
+      "sha256": "7b59da22631d15629ced88ce928ee635eb3eb03dbca1dec0564c434fed09afff"
+    },
+    {
+      "path": "v2/internal/investment/reward_policies.go",
+      "sha256": "d3d7f04d9198aac4c4019e231c4bb7969021daae47f922205515fad7ebb50d49"
+    },
+    {
+      "path": "v2/internal/investment/quest_chains.go",
+      "sha256": "096e245ce76f03eda0dae8c80f771d9bf67539b0fd4bab4bdc2fde04e06d70f2"
+    },
+    {
+      "path": "v2/internal/db/quest_rewards.go",
+      "sha256": "aaed1f1e5212a44920a94364c5703d83af2cb19e2202bbab61b430a6afc4018d"
+    },
+    {
+      "path": "v2/internal/db/quest_transitions.go",
+      "sha256": "25f2ddfa4ccaebb967411324649d9a6b4686007f88012e211c6b167a77dba433"
+    },
+    {
+      "path": "v2/internal/investment/quest_progression_policy.go",
+      "sha256": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f"
+    },
+    {
+      "path": "v2/internal/db/quest_eligibility.go",
+      "sha256": "3e7a3301434c1a541678d641cf0f4f0e81fbb939837c2283bc075f9d4fbb92a5"
+    },
+    {
+      "path": "v2/internal/db/quest_vendor_actions.go",
+      "sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+    },
+    {
+      "path": "v2/internal/debugapi/server.go",
+      "sha256": "ace74e018c415a7dc4a428ce7f3b5ed3b27110b86135e4bf7d2a6a6e1827bf51"
+    }
+  ],
+  "validation": "Read exact four declarations, generator assignments, typed adapters, full-record guard and every production getter caller inv2; all eight original006 source refs equal current hashes. No mirrored implementation tests or unchanged-code build needed for this source-only proposal.",
+  "identity_disposition": "Current master397 has five pending identity cases: FeatureColor0/1 exact050 disabled installed guards, Personality public key with no supported alternate/reader, fractional World052 composition with missing final reader, and LevelMetric pending scalar consumer. No new boot-ready contrast or unsupported current name found; F12 forwarding-only walks paused. Existing FeatureIndex284/Hair335+341/Account314+316/Unknown60 neutral049 limits stay separate.",
+  "operations": "CPU-only source/retained review. No runtime/Go/project/controller lease, production code/owner inventory/master/root ledger edit."
+}

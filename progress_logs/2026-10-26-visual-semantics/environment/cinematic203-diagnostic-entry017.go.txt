@@ -1,0 +1,261 @@
+package bap
+
+// Private prebaseline fixture: one owned Tower menu selection is routed through
+// the ordinary full203 definition/mission/resource/status path. It is not an
+// observation of the Tower or Cinematic Director enum and grants no completion.
+
+import (
+	"context"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"sync"
+	"time"
+)
+
+const environmentHeroReturnEntryPath = "/run/server/environment-cinematic203-entry.json"
+
+type environmentHeroReturnEntryRequest struct {
+	CaseID                string `json:"case_id"`
+	ExpectedMainSessionID string `json:"expected_main_session_id"`
+	DeadlineUnixMilli     int64  `json:"deadline_unix_milli"`
+}
+
+type environmentHeroReturnEntryClaim struct {
+	Context  uint32
+	Path     string
+	Digest   string
+	Activity *activityInstance
+}
+
+var environmentHeroReturnEntryClaims = struct {
+	sync.Mutex
+	BySession map[*Session]environmentHeroReturnEntryClaim
+}{BySession: make(map[*Session]environmentHeroReturnEntryClaim)}
+
+func environmentHeroReturnDirectorEntry(ctx context.Context, session *Session, launchContext uint32, selection DirectorSelection) (DirectorSelection, uint32, error) {
+	return environmentHeroReturnDirectorEntryAt(ctx, session, launchContext, selection, environmentHeroReturnEntryPath)
+}
+
+// The path parameter is private file-I/O isolation for offline controls only.
+// The serving hook above always uses the fixed private entry path.
+func environmentHeroReturnDirectorEntryAt(ctx context.Context, session *Session, launchContext uint32, selection DirectorSelection, path string) (DirectorSelection, uint32, error) {
+	if selection != towerActivity || !environmentHeroReturnLocalServer(session) || session.role != "main" {
+		return selection, launchContext, nil
+	}
+	info, err := os.Lstat(path)
+	if os.IsNotExist(err) {
+		return selection, launchContext, nil
+	}
+	if err != nil || !info.Mode().IsRegular() || info.Size() > 4096 {
+		return selection, launchContext, fmt.Errorf("invalid private cinematic203 entry file")
+	}
+	blob, err := os.ReadFile(path)
+	if err != nil {
+		return selection, launchContext, err
+	}
+	var request environmentHeroReturnEntryRequest
+	if err := visualProbeDecode(blob, &request); err != nil {
+		return selection, launchContext, err
+	}
+	if request.ExpectedMainSessionID != session.id {
+		// A marker for this case never changes another main session's routing.
+		return selection, launchContext, nil
+	}
+	if request.CaseID != environmentHeroReturnPrefix+"entry" {
+		return selection, launchContext, fmt.Errorf("cinematic203 entry case is not allowed")
+	}
+	account, character, err := session.accountProjectionState(ctx)
+	if err != nil {
+		return selection, launchContext, err
+	}
+	if account.ID != "local-account" || account.ParentKeyHex != "4000000007bad13f" ||
+		character.ID != "titan-light8" || character.RuntimeKeyHex != "200000000ef35ec8" {
+		return selection, launchContext, fmt.Errorf("cinematic203 entry does not own the pinned row3 fixture")
+	}
+	var accounts int
+	if err := session.server.Store.DB().QueryRowContext(ctx, "SELECT count(*) FROM accounts").Scan(&accounts); err != nil || accounts != 1 {
+		return selection, launchContext, fmt.Errorf("cinematic203 entry requires its sole disposable account")
+	}
+	main, err := environmentHeroReturnSingleMain(session.server.Registry)
+	if err != nil || main != session {
+		return selection, launchContext, fmt.Errorf("cinematic203 entry requires its one owned main client")
+	}
+	if session.closed.Load() || request.DeadlineUnixMilli <= time.Now().UnixMilli() || request.DeadlineUnixMilli > time.Now().Add(2*time.Minute).UnixMilli() {
+		return selection, launchContext, fmt.Errorf("cinematic203 entry requires a live session and unexpired bounded deadline")
+	}
+	digest := fmt.Sprintf("%x", sha256.Sum256(blob))
+	environmentHeroReturnEntryClaims.Lock()
+	defer environmentHeroReturnEntryClaims.Unlock()
+	if claim, exists := environmentHeroReturnEntryClaims.BySession[session]; exists {
+		if claim.Digest != digest {
+			return selection, launchContext, fmt.Errorf("cinematic203 entry request changed after selection")
+		}
+		if err := environmentHeroReturnEntryClaimLive(session, claim); err != nil {
+			return selection, launchContext, err
+		}
+		// Only this still-live activity may retry its first launch identity.
+		// The real C2B acknowledges each actual incoming request context.
+		return heroReturnSelection, claim.Context, nil
+	}
+	session.mu.Lock()
+	valid := !session.closed.Load() && session.activity == nil &&
+		session.resourceActivity.Selection == (DirectorSelection{}) &&
+		session.resourceActivity.AdmissionToken == 0 && !session.resourceActivity.Prepared
+	session.mu.Unlock()
+	if !valid {
+		return selection, launchContext, fmt.Errorf("cinematic203 fixture must precede any selected activity/admission")
+	}
+	environmentHeroReturnEntryClaims.BySession[session] = environmentHeroReturnEntryClaim{Context: launchContext, Path: path, Digest: digest}
+	// Use the existing append-only private journal without a second log system.
+	fixture := &visualProbeFixture{}
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "diagnostic_entry_planned",
+		"time_unix_milli": time.Now().UnixMilli(), "session_id": session.id, "request_sha256": digest,
+		"original_selection": selection, "diagnostic_selection": heroReturnSelection, "launch_context": launchContext,
+		"disclosure": "Tower menu is fixture entry only; ordinary authored203 admission and actual Started remain mandatory"})
+	return heroReturnSelection, launchContext, nil
+}
+
+func environmentHeroReturnEntryClaimLive(session *Session, claim environmentHeroReturnEntryClaim) error {
+	session.mu.Lock()
+	activity := session.activity
+	valid := !session.closed.Load() && activity != nil && activity == claim.Activity &&
+		session.activityLaunchContext == claim.Context && session.resourceActivity.Selection == heroReturnSelection
+	session.mu.Unlock()
+	if !valid {
+		return fmt.Errorf("cinematic203 entry no longer owns its original live activity")
+	}
+	activity.mu.Lock()
+	valid = !activity.retired && activity.selection == heroReturnSelection && activity.kind == heroReturnCatalog &&
+		activity.owner == "local-account/titan-light8"
+	activity.mu.Unlock()
+	session.mu.Lock()
+	valid = valid && !session.closed.Load() && session.activity == activity &&
+		session.activityLaunchContext == claim.Context && session.resourceActivity.Selection == heroReturnSelection
+	session.mu.Unlock()
+	if !valid {
+		return fmt.Errorf("cinematic203 entry activity was retired or replaced")
+	}
+	return nil
+}
+
+// Bind only after the ordinary current-source constructor succeeds, before
+// resource publication. A failed/unbound first construction cannot re-enter.
+func environmentHeroReturnEntryCommitted(session *Session, selection DirectorSelection, launchContext uint32) error {
+	if selection != heroReturnSelection {
+		return nil
+	}
+	environmentHeroReturnEntryClaims.Lock()
+	defer environmentHeroReturnEntryClaims.Unlock()
+	claim, exists := environmentHeroReturnEntryClaims.BySession[session]
+	if !exists {
+		return nil
+	}
+	session.mu.Lock()
+	activity := session.activity
+	valid := !session.closed.Load() && activity != nil && session.activityLaunchContext == claim.Context && launchContext == claim.Context
+	session.mu.Unlock()
+	if !valid {
+		return fmt.Errorf("cinematic203 ordinary constructor did not retain the claimed launch")
+	}
+	activity.mu.Lock()
+	valid = !activity.retired && activity.selection == heroReturnSelection && activity.kind == heroReturnCatalog &&
+		activity.owner == "local-account/titan-light8"
+	activity.mu.Unlock()
+	if !valid || claim.Activity != nil && claim.Activity != activity {
+		return fmt.Errorf("cinematic203 constructor replaced the claimed activity")
+	}
+	claim.Activity = activity
+	environmentHeroReturnEntryClaims.BySession[session] = claim
+	return nil
+}
+
+// The original native Tower request still owns peer negotiation. Only the
+// diagnostic content selection is203; replying with the cinematic search
+// policy changes the client's already-selected social launch handshake.
+func environmentHeroReturnDirectorStatus(request DirectorActivityRequest, selected DirectorSelection) []byte {
+	requested, err := ParseDirectorSelection(request.SelectionRaw)
+	if err == nil && requested == towerActivity && selected == heroReturnSelection {
+		return BuildDirectorSelectionStatus(request, requested)
+	}
+	return BuildDirectorSelectionStatus(request, selected)
+}
+
+// Called only under the normal lease's main.resourcePublishMu and main.mu.
+// Normal/nonfixture requests remain byte-for-byte parsed intent; the unchanged
+// lease validator below this private hook still rejects every other mismatch.
+func environmentHeroReturnServiceDescriptorLocked(session, main *Session, original ActivityDescriptor) (ActivityDescriptor, error) {
+	if main.resourceActivity.Selection != heroReturnSelection || original.ResolvedIndex != 1 {
+		return original, nil
+	}
+	if !environmentHeroReturnEntryClaims.TryLock() {
+		return ActivityDescriptor{}, fmt.Errorf("cinematic203 entry claim is busy at service boundary")
+	}
+	claim, exists := environmentHeroReturnEntryClaims.BySession[main]
+	environmentHeroReturnEntryClaims.Unlock()
+	if !exists {
+		return original, nil
+	}
+	if session == main || session.role != "activity" || main.role != "main" || session.server == nil || main.server == nil ||
+		session.server.Store == nil || main.server.Store == nil || session.server.Registry != main.server.Registry ||
+		session.server.Store.DB() != main.server.Store.DB() || session.registryAccountID() != "local-account" || main.registryAccountID() != "local-account" ||
+		!environmentHeroReturnLocalServer(session) || !environmentHeroReturnLocalServer(main) || connectionHost(session.remote) != "172.30.234.20" ||
+		main.closed.Load() || session.closed.Load() || claim.Activity == nil || main.activity != claim.Activity ||
+		main.activityLaunchContext != claim.Context || main.resourceActivity.Generation == 0 {
+		return ActivityDescriptor{}, fmt.Errorf("cinematic203 service lost its captured entry identity")
+	}
+	if owned, err := environmentHeroReturnSingleMain(main.server.Registry); err != nil || owned != main {
+		return ActivityDescriptor{}, fmt.Errorf("cinematic203 service requires its one owned main")
+	}
+	if err := environmentHeroReturnClaimActivityLive(claim); err != nil {
+		return ActivityDescriptor{}, err
+	}
+	info, err := os.Lstat(claim.Path)
+	if err != nil || !info.Mode().IsRegular() || info.Size() > 4096 {
+		return ActivityDescriptor{}, fmt.Errorf("cinematic203 service requires its unchanged private entry file")
+	}
+	blob, err := os.ReadFile(claim.Path)
+	if err != nil || fmt.Sprintf("%x", sha256.Sum256(blob)) != claim.Digest {
+		return ActivityDescriptor{}, fmt.Errorf("cinematic203 entry file changed before service issue")
+	}
+	var entry environmentHeroReturnEntryRequest
+	if err := visualProbeDecode(blob, &entry); err != nil || entry.CaseID != environmentHeroReturnPrefix+"entry" ||
+		entry.ExpectedMainSessionID != main.id || entry.DeadlineUnixMilli <= time.Now().UnixMilli() ||
+		entry.DeadlineUnixMilli > time.Now().Add(2*time.Minute).UnixMilli() {
+		return ActivityDescriptor{}, fmt.Errorf("cinematic203 service entry is expired or foreign")
+	}
+	// Bracket the marker I/O with the same exact, nonblocking activity check.
+	// Ordinary lease/C03 checks still own generation and eventual admission.
+	if err := environmentHeroReturnClaimActivityLive(claim); err != nil {
+		return ActivityDescriptor{}, err
+	}
+	expected := ActivityDescriptor{Unknown01: 0, ResolvedIndex: 1, CheckpointOrdinal: -1, IdentifierHash: EmptyDefinitionHash}
+	if original != expected {
+		return ActivityDescriptor{}, fmt.Errorf("cinematic203 service does not match original fresh Tower descriptor")
+	}
+	definition := heroReturnDefinition().Global
+	if definition.ActivityIndex != main.resourceActivity.Activity.ActivityIndex || definition.InitialInsertion != heroReturnSlice {
+		return ActivityDescriptor{}, fmt.Errorf("cinematic203 service definition differs from the selected resource")
+	}
+	normalized := ActivityDescriptor{Unknown01: definition.ResolverControl,
+		ResolvedIndex: definition.ActivityIndex, CheckpointOrdinal: -1, IdentifierHash: EmptyDefinitionHash}
+	return normalized, nil
+}
+
+// The serving wrapper uses only the fixed private file. The explicit transform
+// argument below is a file-I/O seam used by the offline actual-handler test;
+// production passes environmentHeroReturnDirectorEntry directly.
+type environmentHeroReturnEntryTransform func(context.Context, *Session, uint32, DirectorSelection) (DirectorSelection, uint32, error)
+
+func environmentHeroReturnClaimActivityLive(claim environmentHeroReturnEntryClaim) error {
+	// The caller holds main.mu. Never block in the reverse lock direction.
+	if !claim.Activity.mu.TryLock() {
+		return fmt.Errorf("cinematic203 activity is busy at service boundary")
+	}
+	defer claim.Activity.mu.Unlock()
+	if claim.Activity.retired || claim.Activity.selection != heroReturnSelection ||
+		claim.Activity.kind != heroReturnCatalog || claim.Activity.owner != "local-account/titan-light8" {
+		return fmt.Errorf("cinematic203 entry activity was retired or replaced")
+	}
+	return nil
+}

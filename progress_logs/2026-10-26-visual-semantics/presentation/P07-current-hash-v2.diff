@@ -1,0 +1,77 @@
+--- a/v2/internal/bap/visual_group_mask_probe.go
++++ b/v2/internal/bap/visual_group_mask_probe.go
+@@ -27,6 +27,7 @@
+ 	Deadline         int64  `json:"deadline"`
+ 	Group            int    `json:"group"`
+ 	CharacterKey     string `json:"character_key_hex"`
++	CurrentHash      string `json:"current_hash_hex"`
+ 	HardwareSHA256   string `json:"hardware_sha256"`
+ 	PreviousMask     int32  `json:"previous_mask"`
+ 	ExpiresUnixMilli int64  `json:"expires_unix_milli"`
+@@ -167,9 +168,9 @@
+ 		expect.ExpiresUnixMilli > event.Deadline || group != expect.Group ||
+ 		fmt.Sprintf("%016x", core.Join.Identity.CharacterKey) != expect.CharacterKey ||
+ 		hex.EncodeToString(hardware[:]) != expect.HardwareSHA256 ||
+-		index != 8 || !committed || reference == nil || reference.Index != 8 || reference.Hash != 0x337a19a3 ||
++		index != 8 || !committed || reference == nil || reference.Index != 8 || fmt.Sprintf("%08x", reference.Hash) != expect.CurrentHash ||
+ 		!admitted || group < 0 || group >= objectivePlayerGroupLimit || mask != ObjectivePlayerMask(uint32(1)<<group) ||
+-		site.id() != visualGroupMaskSite || site.Objective.key() != visualGroupMaskKey() ||
++		site.id() != visualGroupMaskSite || site.StateHash != "337a19a3" || site.Objective.key() != visualGroupMaskKey() ||
+ 		event.SiteID != visualGroupMaskSite || event.Phase != publicEventDeploy || event.Wave != -1 ||
+ 		event.Percent != 0 || event.ProgressMillis != 0 || event.Participated || event.Rewarded ||
+ 		event.CompletedAt != 0 || event.owner != core || event.publication != nil ||
+@@ -339,7 +340,8 @@
+ 	guard := probe.guard
+ 	hardware := sha256.Sum256(guard.identity.HardwareID[:])
+ 	if expect.SessionID != s.id || expect.ActivityID != a.id || expect.Generation != guard.generation ||
+-		expect.Epoch != guard.epoch || expect.Occurrence != guard.occurrence || event.Occurrence != guard.occurrence ||
++		expect.Epoch != guard.epoch || expect.CurrentHash != fmt.Sprintf("%08x", guard.current.Hash) ||
++		expect.Occurrence != guard.occurrence || event.Occurrence != guard.occurrence ||
+ 		expect.Deadline != guard.deadline || event.Deadline != guard.deadline ||
+ 		expect.Group != guard.group || expect.CharacterKey != fmt.Sprintf("%016x", guard.identity.CharacterKey) ||
+ 		expect.HardwareSHA256 != hex.EncodeToString(hardware[:]) || expect.PreviousMask != int32(probe.mask) ||
+--- a/v2/internal/bap/visual_group_mask_probe_test.go
++++ b/v2/internal/bap/visual_group_mask_probe_test.go
+@@ -31,6 +31,9 @@
+ 	if reference.Hash != 0x337a19a3 {
+ 		t.Fatal("Moon authored Current source changed", reference)
+ 	}
++	// Original conn2 C15 frame282 in closed-mask-016 retains this unset
++	// Current hash while the independently authored scene StateHash is337a19a3.
++	reference.Hash = EmptyDefinitionHash
+ 	core.Membership.Slots[0].Authority = &worldAuthority{Current: reference}
+ 	if group != 0 {
+ 		core.Membership.Slots[group], core.Membership.Slots[0] = core.Membership.Slots[0], core.Membership.Slots[group]
+@@ -72,6 +75,7 @@
+ 		expect: visualGroupMaskExpected{SessionID: source.id, ActivityID: a.id, Generation: source.resourceJoinGeneration,
+ 			Epoch: source.towerBubble.sensorEpoch, Occurrence: 1, Deadline: event.Deadline, Group: group,
+ 			CharacterKey: fmt.Sprintf("%016x", core.Join.Identity.CharacterKey), HardwareSHA256: hex.EncodeToString(hardware[:]),
++			CurrentHash:  fmt.Sprintf("%08x", reference.Hash),
+ 			PreviousMask: int32(core.localObjectivePlayerMask()), ExpiresUnixMilli: now.Add(25 * time.Second).UnixMilli()}}
+ }
+ 
+@@ -331,3 +335,24 @@
+ 		t.Fatal("restore differs from normal source or changes policy")
+ 	}
+ }
++
++func TestVisualGroupMaskCurrentAndAuthoredHashesAreIndependent(t *testing.T) {
++	trial := newVisualGroupMaskTrial(t, 0)
++	reference, committed := trial.core.auxiliarySceneReference(nil)
++	if !committed || reference.Hash != 0x811c9dc5 || trial.site.StateHash != "337a19a3" {
++		t.Fatal("original Current/reference and authored state hash fixture changed")
++	}
++	guard := trial.guard(t)
++	if guard.current.Hash != EmptyDefinitionHash {
++		t.Fatal("capture rewrote the native Current hash")
++	}
++	wrong := trial.expect
++	wrong.CurrentHash = "337a19a3"
++	if _, err := newVisualGroupMaskGuard(trial.activity, trial.source, trial.core, 8, trial.event, trial.site, trial.now, wrong); err == nil {
++		t.Fatal("capture accepted an expected Current hash from the authored-state namespace")
++	}
++	trial.site.StateHash = "811c9dc5"
++	if _, err := newVisualGroupMaskGuard(trial.activity, trial.source, trial.core, 8, trial.event, trial.site, trial.now, trial.expect); err == nil {
++		t.Fatal("capture accepted an authored-state hash from the Current-reference namespace")
++	}
++}

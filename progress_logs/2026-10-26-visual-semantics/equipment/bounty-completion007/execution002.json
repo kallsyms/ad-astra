@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "go",
+    "test",
+    "-overlay",
+    "/tmp/d1-bounty-completion007/overlay002.json",
+    "-p",
+    "2",
+    "-json",
+    "-count=1",
+    "-parallel=1",
+    "-timeout=90s",
+    "-run",
+    "^TestBountyCompletion007ConsistentHandlers$",
+    "./v2/internal/bap"
+  ],
+  "cwd": "/tmp/d1-bounty-completion007/source",
+  "GOMAXPROCS": 2,
+  "exit_code": 0,
+  "seconds": 45.36910033226013,
+  "helper_sha256": "50673b4b48c0a7dd3bf9ae9a03054c9f5f7a206ec95f933c9c3fa0ac4f9f0877",
+  "log_sha256": "85bef65423cbca8af968209d11201a87ac2e5254d001ba8fc070305f77ebb2e6"
+}

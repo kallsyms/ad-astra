@@ -1,0 +1,153 @@
+{
+  "experiment_id": "eq-item-dye-channel1-002",
+  "result": "inconclusive_visibility_context",
+  "not_counted_as_visually_verified": true,
+  "semantic_cases": [
+    {
+      "id": "equipment.native.item.dye_color.channel1_level20_attempt",
+      "source_ids": [
+        "sym_bea630da444096034d651957",
+        "sym_b7cfc9c4f0e2d5e82e6bb7e8"
+      ],
+      "result": "inconclusive_visibility_context",
+      "claim": "Same equipped Scoutmail at fixed level20 receives one Color override on held channel1,568\u21923806\u2192original default. Native world body changes only Color and returns exactly after the original absent row is restored. Character preview has no clear material response, including after reopen.",
+      "limit": "No visually qualified Color meaning or no-effect conclusion. The successful shader definition selection does not establish that this menu surface consumes per-instance world dye overrides. Channel was not manipulated.",
+      "experiment_id": "eq-item-dye-channel1-002",
+      "evidence": "eq-item-dye-channel1-002-result.json"
+    }
+  ],
+  "source_ids": [
+    "sym_bea630da444096034d651957",
+    "sym_b7cfc9c4f0e2d5e82e6bb7e8"
+  ],
+  "context": {
+    "character": "titan-light8",
+    "level": 20,
+    "light": 1,
+    "power": 1,
+    "item_key": "60000019d457a789",
+    "raw_kind": 32979,
+    "public_hash": 248874959,
+    "shader": "Default Shader",
+    "channel_held": 1,
+    "colors": [
+      568,
+      3806,
+      568
+    ],
+    "palette_source": "Exact same-channel definition default and Chatterwhite custom palettes in pinned API item/customization catalog"
+  },
+  "assists": [
+    "Private exact-JSON compare-and-set prepares one override equal to the definition default; only Color changes during measurement.",
+    "Existing typed same-item EquipItem operations publish current state; SQL commits and whole-publication receipts are distinct.",
+    "Level20 and shader discovery legacy7/projected3 remain at previously disclosed prepared state. No progression/quest/equipment/talent prerequisite changes during this comparison. Effective Cubeb audio held."
+  ],
+  "source_evidence": [
+    "v2/internal/db/store.go:53",
+    "v2/internal/bap/equipment_dyes.go:13",
+    "v2/internal/bap/equipment_dyes.go:43",
+    "v2/internal/bap/roster_equipment.go:63"
+  ],
+  "fixture_source": {
+    "path": "dye_fixture.py",
+    "sha256": "05d74dc30811f986b600c7776f86df2c4e74886c1e98f8dcca1eb60c1dfa548a"
+  },
+  "restoration_publication_guard_failures": [
+    {
+      "case_id": "dye-c1-A2-publish",
+      "outcome": "Rejected: explicit current item SHA missing; db_committed=false, whole_inventory_write_completed=false."
+    },
+    {
+      "case_id": "dye-c1-original-publish",
+      "outcome": "Same pre-mutation guard rejection. The original override row was already removed by the separately journaled exact SQL restore."
+    }
+  ],
+  "correction": "A fresh successful inspect confirmed current item SHA2c65ab61.... A new unique request dye-c1-original-corrected-publish supplied that exact SHA and completed typed EquipItem publication. This restores the same default native world body as A.",
+  "excluded_screenshot": "257-dye-c1-A2-568.png was taken after DB restoration but before successful native restoration; it is not native A2 proof.",
+  "limits": [
+    "No visually qualified Color meaning or no-effect conclusion. The successful shader definition selection does not establish that this menu surface consumes per-instance world dye overrides. Channel was not manipulated.",
+    "Guard rejection receipts use the generic publication_error_state_may_be_uncertain label; exact source rejects missing expected SHA before Store.APIMutate and before publication. Fresh inspection and the later native body establish recovery; no retry of an unknown write was assumed.",
+    "Only ordinary same-item EquipItem update timestamps persist. Original visual override row is absent again.",
+    "No live gameplay or remote-peer material appearance is claimed."
+  ],
+  "method": "Exact successful typed-write intervals joined to original native world bodies; rejected requests are retained separately and never qualify",
+  "frozen_trace": {
+    "path": "/run/evidence/cases/eq-item-dye-channel1-002/frozen-bap.jsonl",
+    "bytes": 1816626,
+    "sha256": "ab395f241b8d1367ec07fe9a5e88b809757c8f17bfd691c294473e3e15d68a81"
+  },
+  "schema_sha256": "ae40cb9034cbc7bcf0681d298704136a0e824e86af3de5064cb553dfae0f4fd0",
+  "publications": [
+    {
+      "frame_order": 2364,
+      "context": 1150,
+      "parent_type": 0,
+      "parent_key": "4000000007bad13f",
+      "sequence": 17,
+      "flags": 0,
+      "token": "30d274d2",
+      "key": "200000000ef35ec8",
+      "body_sha256": "02de85dd195383b6ad544d48a5a3beac440b33abe19b25ac2f43705680502849",
+      "case_id": "dye-c1-A-publish"
+    },
+    {
+      "frame_order": 2372,
+      "context": 1153,
+      "parent_type": 0,
+      "parent_key": "4000000007bad13f",
+      "sequence": 18,
+      "flags": 0,
+      "token": "30d274d2",
+      "key": "200000000ef35ec8",
+      "body_sha256": "252f9ec221cdddcfad689454e4e691144688e68ea2f0c124f4fb917823d453ce",
+      "case_id": "dye-c1-B-publish",
+      "changes_from_previous": [
+        {
+          "path": "/3/6/3/0/5/1/0/1",
+          "before": 33336,
+          "after": 36574
+        }
+      ]
+    },
+    {
+      "frame_order": 2394,
+      "context": 1163,
+      "parent_type": 0,
+      "parent_key": "4000000007bad13f",
+      "sequence": 19,
+      "flags": 0,
+      "token": "30d274d2",
+      "key": "200000000ef35ec8",
+      "body_sha256": "02de85dd195383b6ad544d48a5a3beac440b33abe19b25ac2f43705680502849",
+      "case_id": "dye-c1-original-corrected-publish",
+      "changes_from_previous": [
+        {
+          "path": "/3/6/3/0/5/1/0/1",
+          "before": 36574,
+          "after": 33336
+        }
+      ]
+    }
+  ],
+  "native_A_equals_restored_original": true,
+  "original_override_restored_to_absent": true,
+  "screenshots": [
+    {
+      "path": "client/253-dye-c1-A-Character-open/002-wait.png",
+      "sha256": "1b7e7f1c5e53cdc3eed82a0bd67683d2b24e1fb82eee227b89fc5ad4a44a15bf"
+    },
+    {
+      "path": "client/254-dye-c1-B3806.png",
+      "sha256": "457554a396705d39b710b70daeaee519a92c436a536a292ff4b86a9ca0b2d29f"
+    },
+    {
+      "path": "client/256-dye-c1-B-reopen/002-wait.png",
+      "sha256": "adfdc27e32096af172a6f42161a6901e597150d69c3fe0eb973917802e4fa9ec"
+    },
+    {
+      "path": "client/259-dye-c1-original-restored-open/002-wait.png",
+      "sha256": "6442ebad890c101535ce97b09f965bb9a04e8bd67c0ebf8d8095a21e95b74ec6"
+    }
+  ],
+  "nas_snapshot": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/dye-channel1-002/"
+}

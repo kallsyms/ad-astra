@@ -1,0 +1,70 @@
+{
+  "source": "/tmp/d1-crota-candidate003/plain011",
+  "manifest_sha256": "7290c449aa0b8566c6a0d7774da7c5b7748593287bf846da5ab6685e05039fec",
+  "source_digest": "1f528c9e5f7f369cf5afd32b7957c1a28c2a466dd04416604985745b403b77f2",
+  "results": [
+    {
+      "label": "focused011",
+      "argv": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "-count=1",
+        "-v",
+        "-run",
+        "^TestCandidate007",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "seconds": 53.52210712432861,
+      "log_sha256": "5f84b3313d81edab18170269517b2c5e1136046816f9792112af82e05a6896c1"
+    },
+    {
+      "label": "race011",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-p",
+        "2",
+        "-count=1",
+        "-run",
+        "^TestCandidate007",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "seconds": 105.18001747131348,
+      "log_sha256": "0491e63fb88f6fa108035a4e691772b35c525ad752d369441fb276abbe1c0c82"
+    },
+    {
+      "label": "staticcheck011",
+      "argv": [
+        "go",
+        "run",
+        "-p",
+        "2",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./..."
+      ],
+      "exit": 0,
+      "seconds": 112.96816563606262,
+      "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+    },
+    {
+      "label": "build011",
+      "argv": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/tmp/d1-crota-candidate003/server011",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit": 0,
+      "seconds": 16.04567837715149,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

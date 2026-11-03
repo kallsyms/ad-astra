@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "taskset",
+    "-c",
+    "30,31",
+    "/usr/local/go/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-count=1",
+    "./v2/internal/bap",
+    "-run",
+    "^(TestSolo109ActualStartupRetarget|TestSolo109ReadyProjectionGuards|TestF37ExactServingBindingModes|TestF37ColdReferenceRejectsTravelAndForeignContext)$",
+    "-v"
+  ],
+  "returncode": 0,
+  "seconds": 49.05873530358076,
+  "source_manifest_sha256": "70ebf07775c12177cde909610c651f7dd2a512d4ca3f60d5b57c1ddbfb159fd8",
+  "GOCACHE": "/dev/shm/d1-dread-target098b/go-cache",
+  "GOTMPDIR": "/dev/shm/d1-solo-wipe109/go-tmp",
+  "TMPDIR": "/dev/shm/d1-solo-wipe109/tmp",
+  "GOMAXPROCS": "2",
+  "source_worktree": "RAM",
+  "native": false,
+  "serving_build": false
+}

@@ -1,0 +1,194 @@
+package bap
+
+import (
+	"context"
+	"encoding/json"
+	"os"
+	"reflect"
+	"testing"
+	"time"
+)
+
+func team040Context() (*visualProbeFixture, *activityInstance, *Session) {
+	fixture, activity, session := environmentHeroReturnTestContext()
+	session.selectedCore.MissionAuthority[session.selectedCore.primaryPlayerSensorKey()] = missionPlayerState{initialPlayerSensorState(environmentHeroReturnCharacter)}
+	movie := session.selectedCore.MissionAuthority[StorySensorKey{heroReturnMovie, 6, 0}].(CinematicSensorState)
+	movie.Team, movie.Unknown18, movie.Unknown9C = 1, []uint64{environmentHeroReturnCharacter}, nil
+	session.selectedCore.MissionAuthority[StorySensorKey{heroReturnMovie, 6, 0}] = movie
+	activity.cinematic.movie = environmentHeroReturnClone(movie)
+	activity.cinematic.feedback, activity.cinematic.delivered = cinematicFeedback{}, nil
+	return fixture, activity, session
+}
+
+func team040Request(action string, session *Session) visualSemanticsProbeRequest {
+	request := environmentHeroReturnTestRequest(action, session)
+	request.Domain = "hero_return_team040"
+	return request
+}
+
+func team040Inspect(t *testing.T, fixture *visualProbeFixture, activity *activityInstance, session *Session) {
+	t.Helper()
+	activity.mu.Lock()
+	defer activity.mu.Unlock()
+	if _, err := fixture.applyEnvironmentHeroReturnStop(team040Request("inspect", session), activity, session); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func team040Queue(t *testing.T, fixture *visualProbeFixture, activity *activityInstance, session *Session, action string) (outboundBatch, <-chan error) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	t.Cleanup(cancel)
+	done := make(chan error, 1)
+	go func() {
+		activity.mu.Lock()
+		defer activity.mu.Unlock()
+		_, err := fixture.applyEnvironmentHeroReturnStop(team040Request(action, session), activity, session)
+		done <- err
+	}()
+	return nextStoryBatch(t, ctx, session), done
+}
+
+func team040Write(t *testing.T, fixture *visualProbeFixture, activity *activityInstance, session *Session, action string) CinematicSensorState {
+	t.Helper()
+	batch, done := team040Queue(t, fixture, activity, session, action)
+	if err := finishStoryBatch(session, batch); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	rows := feedbackBatchRows(t, batch)
+	if len(rows) != 1 || rows[0].RowKind != SASensorAuthUpdate {
+		t.Fatal("unexpected resource rows")
+	}
+	stream, _, _, _ := admissionStreamForTest(t, rows[0].Body)
+	if len(stream.Records) != 1 || stream.Records[0].Key != (StorySensorKey{heroReturnMovie, 6, 0}) {
+		t.Fatal("unexpected sensor rows")
+	}
+	movie, err := readCinematicSensorRecord(stream.Records[0].initialSensorRecord)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(activity.cinematic.movie, movie) {
+		t.Fatal("acknowledged movie snapshot was not retained")
+	}
+	return movie
+}
+
+func TestEnvironmentTeam040InitialObject(t *testing.T) {
+	_, _, session := team040Context()
+	got := environmentHeroReturnInitialMovie(session, session.selectedCore)
+	if got.Phase != CinematicIdle || got.Team != 1 || len(got.Unknown18) != 1 || got.Unknown18[0] != environmentHeroReturnCharacter {
+		t.Fatal("private initial fixture missing", got)
+	}
+	session.selectedCore.Join.Identity.CharacterKey++
+	other := environmentHeroReturnInitialMovie(session, session.selectedCore)
+	if other.Team != -1 || len(other.Unknown18) != 0 {
+		t.Fatal("fixture changed another owner")
+	}
+}
+
+func TestEnvironmentTeam040ActualQueuedSequence(t *testing.T) {
+	fixture, activity, session := team040Context()
+	original := environmentHeroReturnClone(activity.cinematic.movie)
+	team040Inspect(t, fixture, activity, session)
+	control := team040Write(t, fixture, activity, session, "control")
+	expected := environmentHeroReturnClone(original)
+	expected.Phase = CinematicStopping
+	if !reflect.DeepEqual(control, expected) {
+		t.Fatal("control changed a held field", control, expected)
+	}
+	release := team040Write(t, fixture, activity, session, "release")
+	expected.Phase, expected.Team = CinematicPlaying, 0
+	expected.Unknown00 = int32(session.restorationWire().sensorSequence - 1)
+	if !reflect.DeepEqual(release, expected) || activity.cinematic.feedback.Started {
+		t.Fatal("release/activation or feedback changed", release, expected)
+	}
+	// Synthetic readiness for the publisher cleanup guard only. The actual
+	// field trial must obtain and decode a real owned native Started event.
+	activity.cinematic.feedback = cinematicFeedback{Started: true, LastSerial: resourcePointer(uint32(10))}
+	activity.cinematic.delivered = resourcePointer(uint32(10))
+	cleanup := team040Write(t, fixture, activity, session, "cleanup")
+	expected.Team = -1
+	if !reflect.DeepEqual(cleanup, expected) {
+		t.Fatal("cleanup rewound activation or changed a sibling")
+	}
+	if _, err := environmentHeroReturnRequest(team040Request("cleanup", session), fixture.HeroReturnStage); err == nil {
+		t.Fatal("cleanup replay allowed")
+	}
+	output := os.Getenv("D1_TEAM040_WRITER_OUTPUT")
+	if output != "" {
+		encoded, err := json.MarshalIndent(map[string]any{"A": original, "control": control, "B": release, "cleanup": cleanup, "synthetic_cleanup_feedback_ready_only": true}, "", "  ")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(output, append(encoded, '\n'), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestEnvironmentTeam040QueuedGuardAndRevocation(t *testing.T) {
+	for _, drift := range []string{"owner", "generation", "current", "F12Team", "movie_sibling"} {
+		t.Run(drift, func(t *testing.T) {
+			fixture, activity, session := team040Context()
+			team040Inspect(t, fixture, activity, session)
+			team040Write(t, fixture, activity, session, "control")
+			batch, done := team040Queue(t, fixture, activity, session, "release")
+			switch drift {
+			case "owner":
+				session.selectedCore.Join.Identity.CharacterKey++
+			case "generation":
+				session.resourceJoinGeneration++
+			case "current":
+				session.towerBubble.current.Hash++
+			case "F12Team":
+				key := session.selectedCore.primaryPlayerSensorKey()
+				player := session.selectedCore.MissionAuthority[key].(missionPlayerState)
+				player.Team = 1
+				session.selectedCore.MissionAuthority[key] = player
+			case "movie_sibling":
+				key := StorySensorKey{heroReturnMovie, 6, 0}
+				movie := session.selectedCore.MissionAuthority[key].(CinematicSensorState)
+				movie.Unknown09 = true
+				session.selectedCore.MissionAuthority[key] = movie
+			}
+			connection := &storyPartialWriteConn{}
+			session.conn = connection
+			if err := finishStoryBatch(session, batch); err == nil {
+				t.Fatal("drift reached writer")
+			}
+			if err := <-done; err == nil || connection.writes != 0 || fixture.HeroReturnStage != environmentHeroReturnBlocked {
+				t.Fatal("drift did not revoke without writes", err, connection.writes)
+			}
+		})
+	}
+}
+
+func TestEnvironmentTeam040UncertainWriteBlocksReplay(t *testing.T) {
+	fixture, activity, session := team040Context()
+	team040Inspect(t, fixture, activity, session)
+	team040Write(t, fixture, activity, session, "control")
+	batch, done := team040Queue(t, fixture, activity, session, "release")
+	connection := &storyPartialWriteConn{fail: true}
+	session.conn = connection
+	if err := finishStoryBatch(session, batch); err == nil {
+		t.Fatal("partial write unexpectedly acknowledged")
+	}
+	if err := <-done; err == nil || connection.writes == 0 || fixture.HeroReturnStage != environmentHeroReturnBlocked {
+		t.Fatal("uncertain write did not block", err, connection.writes)
+	}
+	for _, action := range []string{"release", "cleanup"} {
+		if _, err := environmentHeroReturnRequest(team040Request(action, session), fixture.HeroReturnStage); err == nil {
+			t.Fatal("uncertain action accepted replay/compensation", action)
+		}
+	}
+}
+
+func TestEnvironmentTeam040ReceivedTeamIsDistinctFromSensed(t *testing.T) {
+	fixture, activity, session := team040Context()
+	session.selectedCore.Senses[session.selectedCore.primaryPlayerSensorKey()].PlayerState.Team = 16
+	team040Inspect(t, fixture, activity, session)
+	team040Write(t, fixture, activity, session, "control")
+}

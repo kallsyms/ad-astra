@@ -1,0 +1,7 @@
+[  0]   1 TEX     tex0  H0.w       <= TEX3
+[  1]   2 SLT                 <= H0.wwww, CONST.xxxx  CONST=(0.25,1,1,1)  (setcc)
+[  3]   3 KIL                 <= R0
+[  4]   4 MOV      R0.x       <= CONST.xxxx  CONST=(300,1,1,1)
+[  6]   5 MUL      R0.w       <= R0.xxxx, CONST  CONST=(0,0,0,0.01)
+[  8]   6 MOV      R0.xyz     <= CONST  CONST=(0.4195,0.3323,0.1669,1)
+[ 10]   7 MUL      R0.w       <= R0, CONST.xxxx  CONST=(300,0,0,0)   END

@@ -1,0 +1,79 @@
+--- before/build_remaining_native_consumers.py
++++ after/build_remaining_native_consumers.py
+@@ -40,6 +40,59 @@
+         for value in row:
+             output.extend(collect(value, keys))
+     return [item for item in output if isinstance(item, str)]
++
++
++def actionable_summary_lines(rows, cases):
++    """Describe current exact cases without treating owner prose as a result."""
++    lines = ["", "Current priorities from the exact case results:", "",
++             "The table counts owner planning entries. The summaries below use current",
++             "case statuses and eligibility; reviewed scopes and explicit follow-ups remain",
++             "separate. Prerequisites are examples from the linked owner entries, not new",
++             "trial authorization.", ""]
++    for owner in FILES:
++        entries = [row for row in rows if row["owner"] == owner]
++        identifiers = {case_id for row in entries for case_id in row["case_ids"]}
++        pending = {case_id for case_id in identifiers
++                   if cases[case_id].get("dynamic_eligible_candidate") is True
++                   and cases[case_id]["status"] not in POSITIVE}
++        reviewed = {case_id for case_id in identifiers
++                    if cases[case_id]["status"] in POSITIVE and cases[case_id].get("root_review")}
++        followups = {case_id for case_id in reviewed if cases[case_id].get("remaining_witnesses")}
++        noneligible = {case_id for case_id in identifiers
++                       if cases[case_id].get("dynamic_eligible_candidate") is not True
++                       and cases[case_id]["status"] not in POSITIVE}
++        noun = "case" if len(pending) == 1 else "cases"
++        text = f"- {owner.capitalize()}: {len(pending)} eligible unresolved {noun}"
++        if pending:
++            counts = collections.Counter(cases[case_id]["status"] for case_id in pending)
++            text += " (" + ", ".join(f"{count} {status}" for status, count in sorted(counts.items())) + ")"
++        text += "."
++        if reviewed:
++            counts = collections.Counter(cases[case_id]["status"] for case_id in reviewed)
++            text += " Reviewed scopes available for reuse: "
++            text += ", ".join(f"{count} {status}" for status, count in sorted(counts.items())) + "."
++        if followups:
++            noun = "case" if len(followups) == 1 else "cases"
++            text += f" Explicit follow-up scopes remain on {len(followups)} reviewed {noun}."
++        if noneligible:
++            text += f" Other cases outside live eligibility: {len(noneligible)}."
++
++        # A stale owner entry may still call an already accepted case pending.
++        # Include its prerequisite only while a linked eligible case is pending.
++        candidates = [row for row in entries if pending.intersection(row["case_ids"])]
++        candidates.sort(key=lambda row: row["category"] != "grounded_executable_contrast")
++        for row in candidates:
++            prerequisite = row.get("next_step") or row.get("prerequisites")
++            if not prerequisite:
++                continue
++            if isinstance(prerequisite, str):
++                detail = " ".join(prerequisite.split())
++            else:
++                detail = "See the linked JSON for the structured prerequisites."
++            text += f" Example prerequisite for `{row['mechanism_id']}`: {detail}"
++            break
++        lines.append(text)
++    return lines
+ 
+ 
+ def main():
+@@ -230,14 +283,8 @@
+     for owner in FILES:
+         count = summary[owner]
+         lines.append(f"| {owner} | {count.get('grounded_executable_contrast',0)} | {count.get('needs_native_consumer_re',0)} | {count.get('no_visible_claim_or_unsupported',0)} |")
+-    lines += ["", "The actionable candidates are:",
+-              "",
+-              "- Equipment: reuse MaterialVariant cost selection and review 157 ItemOrder drawer exchange/restoration. NextItemOrder stayed held and has only a source-qualified allocator role. The unchanged World stat 11 canary now joins served, received and owned assembled vectors; configured weapon method registration is source-qualified, while actual firing-method selection and the final damage/UI consumer remain unresolved. Dye Channel is inconclusive, transmitted quest root 5 remains unjoined and Special 0x9a83 remains unsupported. No new boot is proposed by those source findings.",
+-              "- Actors: reuse the scoped F1/F2/F4/F22/Ghost witnesses and review155 retirement observation. Review162 Crota Shield remains visual-inconclusive despite native feedback; do not repeat that insensitive setup. Historical reviews164–167 add fraction feedback, joint HoldReset/ResetRevision release, parent-present/key and interaction Active observations within their exact limits. Reviews170–172 qualify Reference/null suppression and null-reference modes at the Lair Deploy Ghost console; mode0 is warm retention, not a cold default. Review177 qualifies owned ObjectTokens membership at that held Hash-filter console, with full-reset framing held and sparse F15 ticks advancing. Other tokens, F33 predicate operations and permission/completion meanings remain distinct. The abandoned SABER Place Relic proposal is not the current oracle. Other channels, routing/placement and retained command meanings remain open.",
+-              "- Environment: reuse presentation-owned F11 music and review154 observational WorldServerTime correspondence; natural seeds differed. All nine Director category/card/request contexts have scoped observations, with Playlist/Nightfall admission failures separate. Review175 isolates lifetime Phase3/7/3 and its Playing/Results values in the disclosed fixed HUD fixture; initial F17 stayed untouched, ordinary sparse F15 ticks advanced and the transient post-jump HUD artifact remains a limit. It does not qualify normal Results policy or other phase values. SpawnOverrideSlice still needs its actual per-player fallback context. F40 State is a source-qualified status check during Generation acknowledgement, not a proven visual setter; task dispatch, other clocks and phase incidents retain their own gaps.",
+-              "- Presentation: reuse mask, restriction, forward ProgressSource, Rewards and review168 labeled Primary Weapon Kills6→3→6. Review169 is scoped Summary TIME/clock correspondence, with final widget owner still unjoined. Review174 qualifies the compound authored waypoint Target/null contrast: white diamond removal and restoration, without Position/MapBubble/Source or other Kind promotion. Statistics11/20 have no eligible widget in the current group255 definition; no primary-count repeat or blanket Statistics promotion. Rewards cleanup limits and ClearRewards source-policy role remain. Sequence stop/source/arguments, ObjectiveCount, timers and remote widgets retain reader gaps. Review173 tutorial qualification is inconclusive and Entries remains not-run/unjoined. Current HUD health/shield is observational; maxima85/65 remained held. Unsupported receiver filters supply no absence or maximum-effect result.",
+-              "- Identity: the coherent creator domain supports FeatureIndex selector0 only, with no legal alternate contrast; this does not establish its visible meaning globally. Review176 HairColor1 delivered and restored the exact valid scalar in a readable HumanHair1 side/back preview but found no clear reversible effect; differing material RGB is source evidence only. No blind palette/view repeat. HairColor2 still lacks its actual mesh/UV-region join; Personality and sensed/positional floats need exact readers. Paired CompactClass Inspect remained ACK-only with no usable profile widget, and capacity2/3/2 left Create unchanged. No repeat of those insensitive surfaces or guessed value sweep is proposed.",
+-              "",
++    lines.extend(actionable_summary_lines(rows, cases))
++    lines += ["",
+               "Accepted lifecycle, fractions, native enum associations, core timers/counts,",
+               "Title/Body, item levels/XP, stack/currency, art, equipped selection and discovery",
+               "scopes remain evidence to reuse. Generic parent obligations do not by themselves",

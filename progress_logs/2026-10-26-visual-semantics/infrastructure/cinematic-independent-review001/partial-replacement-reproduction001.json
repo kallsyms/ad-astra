@@ -1,0 +1,95 @@
+{
+  "id": "cinematic-independent-partial-activation-replacement001",
+  "status": "confirmed-correctness-bug-awaiting-owner-fix",
+  "severity": "P1: admitted reconnect can strand an active cinematic command",
+  "exact_source_base": "epyc2:/home/nickgregory/d1-env-cinematic-revision048-migration",
+  "source_manifest": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/cinematic-revision048/migration-final-source048.json",
+    "bytes": 458933,
+    "sha256": "d21820ca13da65e2536623720c19fd21607594c3eb81e5b8cb26084974d4ddf1"
+  },
+  "source_hash": "54c1797fa3fe869d1ea7ceed42a260c2566d204a5798c7b2e0233e9bea370149",
+  "selected_current_code_still_matches_sealed_base": [
+    {
+      "path": "v2/internal/bap/mission_world_publication.go",
+      "bytes": 5638,
+      "sha256": "92be4a7f8cb07832b53cfc711cbd034ac7e805232573ef587f9b237f5749569c"
+    },
+    {
+      "path": "v2/internal/bap/mission_publication_stages.go",
+      "bytes": 10901,
+      "sha256": "7ee476e57f0377a096ec481eccc2ebe3ecd8fb70487198d0aa60951a15bc00ef"
+    },
+    {
+      "path": "v2/internal/bap/story_delivery.go",
+      "bytes": 25027,
+      "sha256": "28c132188e2137101774e3a187079c87e94be13e6ff24e0c492b05b0cb15bed2"
+    },
+    {
+      "path": "v2/internal/bap/mission_cinematic.go",
+      "bytes": 17679,
+      "sha256": "f9c60f3705b04a353cb755880ed4d5a1c2b10495b2303db98a79e78700b31209"
+    },
+    {
+      "path": "v2/internal/bap/mission_cinematic_readmission_test.go",
+      "bytes": 15801,
+      "sha256": "a2965bd49c6c0deecf2523bf11c527c23e3b8684be83f412942cb2fdf405cad7"
+    },
+    {
+      "path": "v2/internal/bap/mission_cinematic_test.go",
+      "bytes": 14452,
+      "sha256": "97fe15e6abcc3511c8fc5513f763894e65451acab1aca1990a6349a834f24971"
+    }
+  ],
+  "test": {
+    "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/cinematic-independent-review001/partial_activation_replacement001_test.go.txt",
+    "bytes": 2525,
+    "sha256": "39104996e4df1359a6c8466a0f4a2c2546feac9413092152491ba4895ac51f89"
+  },
+  "execution": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/cinematic-independent-review001/remote-test001.jsonl",
+      "bytes": 5069,
+      "sha256": "9b5b0d55747abb3328d314dbbd8398c0f6dcc02ef136b0d7c3350b653007de12"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/cinematic-independent-review001/remote-exit001.json",
+      "bytes": 238,
+      "sha256": "1cdb921ee7a96be68d9f6e20df71b7ecec94b49bef72069a6f5b96c79e9b0d31"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/cinematic-independent-review001/remote-overlay001.json",
+      "bytes": 233,
+      "sha256": "652b6246648aee810c04d38d4240f636d43b60548b5647bc9f6d1d99bdb1ce27"
+    }
+  ],
+  "command_name": "TestReviewCinematicPartialActivationFeedbackThenReplacement",
+  "result": "FAIL at the final behavior invariant; all fixture/admission/prefix-feedback guards completed",
+  "failure": "review_partial_activation_replacement_test.go:43: partial activation was not recovered unchanged: oldActivation=22 newActivation=26 stateCoreStillOld=true readmitted=true playing=false pending=0 current={Unknown00:26 Revision:2 Unknown08:true Unknown09:false Source:{Registry:2166136261 Family:-1 Index:-1} Team:-1 Unknown18:[] Unknown9C:[] UnknownD0:0} frozen={Unknown00:22 Revision:2 Unknown08:true Unknown09:false Source:{Registry:2166136261 Family:-1 Index:-1} Team:-1 Unknown18:[] Unknown9C:[] UnknownD0:0}",
+  "scenario": [
+    "Use existing laterMoonCinematicTrial and ordinary declared movie scene admission.",
+    "Fail the real activation writer; verify no complete playback receipt.",
+    "Submit correctly owned/sensor-matched Started serial31 while the activation write remains failed; verify observed Started and retained nonzero activation, with playing still false.",
+    "Use existing normal leased replacementC03, Current/load and native player Ready/Started request helpers; then three ordinary keepalives.",
+    "Assert same complete retained movie, replacement ownership and playing; actual activation changes22\u219226, readmitted true, old core ownership remains and playing false despite no pending plan."
+  ],
+  "cause": [
+    "rebaseStoryBatch reruns stage.responseWithWorldState while reframing an undelivered sensor stage.",
+    "bindCinematicPublications handles cinematicStart by assigning Unknown00 from the new publication header rather than the original frozen activation.",
+    "missionCinematicState.movie retains the old accepted prefix activation; advanceMissionCinematic replacement ownership requires whole movie equality, so the new activation rejects the admitted core."
+  ],
+  "fix_boundary": "ENV owner takes minimal frozen-activation preservation plus permanent regression. Do not weaken ownership or feedback guard; no speculative correlation fields.",
+  "other_reviewed_paths": [
+    "Explicit lifecycle map is cloned for private whole-effect preparation, only committed per changed key after validation; same-world replacement clones the map.",
+    "Same-target raw numeric revision/flag does not authorize an owned lifecycle. Same-key later commands retain the consumed serial floor.",
+    "Normal same-admission frozen retries reuse their bytes, and partial feedback is intentionally retained separately from successful delivery.",
+    "Serial tail still cannot conclusively correlate delayed prior-command feedback carrying a fresh serial; this remains the documented limitation."
+  ],
+  "limits": [
+    "Offline typed protocol/writer test with a constructed qualified owner feedback request; no emulator/GPU/client playback or new visual acceptance.",
+    "Existing synthetic fixture sequence-persistence warnings are retained in the full log; no durable reconnect/DB policy claim follows.",
+    "No production edit, blanket suite rerun, master/owner/ledger change or runtime control."
+  ],
+  "fix_owner": "visual_environment048_recover",
+  "Go_slot_released": true
+}

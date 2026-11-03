@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "mission": "The Devils' Lair: Rocketyard approach",
+  "selector_hex": "08d0e0f7df0f1087ba8ba80f",
+  "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "hops": [
+    {
+      "id": "rocketyard-west-storage-approach",
+      "objective": "Public Rocketyard west storage approach (not the Refinery entrance)",
+      "position": [
+        340.25897216796875,
+        -377.1722412109375,
+        4.152261734008789
+      ],
+      "angles": [
+        3.0459914207458496,
+        -0.0019143116660416126
+      ],
+      "from_bubble": 160,
+      "to_bubble": 160,
+      "actions": [],
+      "expect_text": "",
+      "verify_bubble_only": true,
+      "dwell_seconds": 3,
+      "recorded_at": 1789748366.688475,
+      "note": "Measured during ordinary Luna traversal. Exterior Rocketyard landing, not private arrival. Full seven-hop fresh-run replay passed in trial H on2026-09-18."
+    },
+    {
+      "id": "rocketyard-west-yard",
+      "objective": "Traverse public Rocketyard toward the Refinery",
+      "position": [
+        308.6319885253906,
+        -365.8328857421875,
+        6.375753879547119
+      ],
+      "angles": [
+        3.063253402709961,
+        -0.06995299458503723
+      ],
+      "from_bubble": 160,
+      "to_bubble": 160,
+      "actions": [],
+      "expect_text": "",
+      "verify_bubble_only": true,
+      "dwell_seconds": 3,
+      "recorded_at": 1789751772.966468,
+      "note": "Measured during ordinary Luna traversal in trial D. Full seven-hop fresh-run replay passed in trial H on2026-09-18."
+    },
+    {
+      "id": "rocketyard-hive-stairs",
+      "objective": "Traverse public Rocketyard toward the Refinery",
+      "position": [
+        276.9488220214844,
+        -344.8691711425781,
+        6.571286678314209
+      ],
+      "angles": [
+        2.371572971343994,
+        -0.0612228587269783
+      ],
+      "from_bubble": 160,
+      "to_bubble": 160,
+      "actions": [],
+      "expect_text": "",
+      "verify_bubble_only": true,
+      "dwell_seconds": 3,
+      "recorded_at": 1789751903.3719292,
+      "note": "Measured during ordinary Luna traversal in trial D. Full seven-hop fresh-run replay passed in trial H on2026-09-18."
+    },
+    {
+      "id": "recorded-marker-hall",
+      "objective": "Observed stable ground near the native opening waypoint",
+      "position": [
+        169.59690856933594,
+        -281.8983154296875,
+        14.00128173828125
+      ],
+      "angles": [
+        1.57,
+        0
+      ],
+      "from_bubble": 160,
+      "to_bubble": 160,
+      "actions": [],
+      "expect_text": "",
+      "verify_bubble_only": true,
+      "dwell_seconds": 10,
+      "recorded_at": 1789752872.194098,
+      "note": "Exploratory move to the native marker settled0.788m lower onto ground. This is the measured player landing, not the raw marker. Full seven-hop fresh-run replay passed in trial H on2026-09-18."
+    },
+    {
+      "id": "refinery-crossing",
+      "objective": "Cross into the private Refinery",
+      "position": [
+        175.68191528320312,
+        -265.7248840332031,
+        14.36318302154541
+      ],
+      "angles": [
+        3.14159,
+        0
+      ],
+      "from_bubble": 160,
+      "to_bubble": 152,
+      "actions": [
+        {
+          "kind": "stick",
+          "control": "left",
+          "x": 0,
+          "y": -1,
+          "seconds": 2
+        }
+      ],
+      "expect_text": "",
+      "verify_bubble_only": true,
+      "dwell_seconds": 5,
+      "recorded_at": 1789753124.688548,
+      "note": "Measured pre-boundary landing; ordinary westward2-second input crosses into Refinery152. Both streams reached ready and delivered scenes in live trials. Full seven-hop fresh-run replay passed in trial H on2026-09-18."
+    },
+    {
+      "id": "refinery-console",
+      "objective": "Deploy Ghost at the Refinery barrier",
+      "position": [
+        32.00394058227539,
+        -136.00286865234375,
+        6.834521293640137
+      ],
+      "angles": [
+        2.5,
+        0.0
+      ],
+      "from_bubble": 152,
+      "to_bubble": 152,
+      "actions": [],
+      "expect_text": "Deploy Ghost",
+      "dwell_seconds": 30,
+      "recorded_at": 1789754443.999927,
+      "note": "Measured console landing: requestedZ7.2 settled to6.8345. Wait30s for entry presentation before checking Deploy Ghost in the measured screen region. Full seven-hop fresh-run replay passed in trial H on2026-09-18.",
+      "text_region": [
+        0.4578125,
+        0.7402777777777778,
+        0.5984375,
+        0.7847222222222222
+      ]
+    }
+  ],
+  "note": "Exact existing measured route, stopped at console before Deploy Ghost. Fixed source encounter is separately prepared; no weapon, super or mission completion inputs."
+}

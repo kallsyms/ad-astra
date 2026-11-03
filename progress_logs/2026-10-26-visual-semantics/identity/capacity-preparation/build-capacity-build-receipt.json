@@ -1,0 +1,72 @@
+{
+  "private_only": true,
+  "base_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "work": "/tmp/d1-visual-semantics-20261026/identity-capacity-server-001",
+  "source": [
+    {
+      "base_file": "/tmp/d1-visual-semantics-20261026/helmet-check-source/v2/internal/bap/resource_state.go",
+      "base_sha256": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319",
+      "private_file": "/tmp/d1-visual-semantics-20261026/identity-capacity-server-001/resource_state.go",
+      "private_sha256": "c279ad0199ac88f7346e043d8b4ec435b07721ec6a7c6dd135c3917eb6226c42",
+      "diff": "--- /tmp/d1-visual-semantics-20261026/helmet-check-source/v2/internal/bap/resource_state.go\n+++ /tmp/d1-visual-semantics-20261026/identity-capacity-server-001/resource_state.go\n@@ -2,7 +2,10 @@\n \n import (\n \t\"context\"\n+\t\"encoding/json\"\n \t\"fmt\"\n+\t\"os\"\n+\t\"path/filepath\"\n \n \t\"github.com/kallsyms/ad-astra/internal/bapwire\"\n \t\"github.com/kallsyms/ad-astra/v2/internal/db\"\n@@ -309,6 +312,10 @@\n \t\t}\n \t\ts.CharacterKeys = append(s.CharacterKeys, key)\n \t}\n+\ts.CharacterCapacity, err = capacityFixtureValue(account, s.CharacterKeys)\n+\tif err != nil {\n+\t\treturn s, err\n+\t}\n \ts.Preferences, err = store.AccountPreferences(ctx)\n \tif err != nil {\n \t\treturn s, err\n@@ -470,3 +477,40 @@\n \t}\n \treturn ResourceChild{Token: BAP7BTokenCharacterState, Key: key, Body: body}, nil\n }\n+\n+// Private capacity-only overlay. This is called only after the ordinary loader\n+// has enumerated the two owned membership keys; it changes no stored data.\n+func capacityFixtureValue(account db.Account, keys []uint64) (uint32, error) {\n+\tif account.ID != \"local-account\" || account.ParentKeyHex != \"4000000007bad13f\" || len(keys) != 2 {\n+\t\treturn 0, fmt.Errorf(\"capacity fixture account or membership mismatch\")\n+\t}\n+\twant := map[uint64]bool{0x200000000ef35ec8: false, 0x200000000ef38648: false}\n+\tfor _, key := range keys {\n+\t\tseen, ok := want[key]\n+\t\tif !ok || seen {\n+\t\t\treturn 0, fmt.Errorf(\"capacity fixture retained key mismatch\")\n+\t\t}\n+\t\twant[key] = true\n+\t}\n+\texecutable, err := os.Executable()\n+\tif err != nil {\n+\t\treturn 0, err\n+\t}\n+\tcontrolPath := filepath.Clean(filepath.Join(filepath.Dir(executable), \"..\", \"..\", \"experiment\", \"capacity-fixture.json\"))\n+\tbody, err := os.ReadFile(controlPath)\n+\tif err != nil {\n+\t\treturn 0, err\n+\t}\n+\tif len(body) > 64 {\n+\t\treturn 0, fmt.Errorf(\"capacity fixture control exceeds its narrow format\")\n+\t}\n+\tvar control map[string]uint32\n+\tif err := json.Unmarshal(body, &control); err != nil {\n+\t\treturn 0, err\n+\t}\n+\tvalue := control[\"capacity\"]\n+\tif len(control) != 1 || (value != 2 && value != 3) {\n+\t\treturn 0, fmt.Errorf(\"capacity fixture permits only capacity2 or3\")\n+\t}\n+\treturn value, nil\n+}\n"
+    },
+    {
+      "base_file": "/tmp/d1-visual-semantics-20261026/helmet-check-source/v2/cmd/d1-v2-server/main.go",
+      "base_sha256": "98e3d3e8340f33fc8006bfbfb8a35988b1028a93b95c6a75b5ca9040297ff315",
+      "private_file": "/tmp/d1-visual-semantics-20261026/identity-capacity-server-001/packet_main.go",
+      "private_sha256": "d55999d89674d4c9e507b5264427a8b66104c9b43d93972c67c5be9f50719fa8",
+      "diff": "--- /tmp/d1-visual-semantics-20261026/helmet-check-source/v2/cmd/d1-v2-server/main.go\n+++ /tmp/d1-visual-semantics-20261026/identity-capacity-server-001/packet_main.go\n@@ -2,84 +2,58 @@\n \n import (\n \t\"context\"\n-\t\"flag\"\n+\t\"encoding/hex\"\n+\t\"encoding/json\"\n \t\"fmt\"\n-\t\"log/slog\"\n \t\"os\"\n-\t\"os/signal\"\n-\t\"strconv\"\n-\t\"syscall\"\n \n-\t\"github.com/kallsyms/ad-astra/v2/internal/app\"\n+\t\"github.com/kallsyms/ad-astra/v2/internal/bap\"\n+\t\"github.com/kallsyms/ad-astra/v2/internal/db\"\n )\n \n func main() {\n-\tif len(os.Args) < 2 || os.Args[1] != \"serve\" {\n-\t\t_, _ = fmt.Fprintf(os.Stderr, \"usage: %s serve [flags]\\n\", os.Args[0])\n-\t\tos.Exit(2)\n-\t}\n-\n-\tfs := flag.NewFlagSet(\"serve\", flag.ExitOnError)\n-\tcfg := app.DefaultConfig()\n-\thistoryDir := os.Getenv(\"D1_CHANGELOG_GIT_DIR\")\n-\tif historyDir == \"\" {\n-\t\thistoryDir = cfg.ChangelogGitDir\n-\t}\n-\tfs.StringVar(&cfg.ChangelogGitDir, \"changelog-git-dir\", historyDir, \"Git repository for login changelog; empty disables\")\n-\tfs.StringVar(&cfg.APIOrigin, \"api-origin\", os.Getenv(\"AD_ASTRA_API_ORIGIN\"), \"public API origin for browser OAuth callback\")\n-\tfs.StringVar(&cfg.MetricsAddr, \"metrics\", cfg.MetricsAddr, \"Prometheus operator listen address; empty disables\")\n-\tfs.BoolVar(&cfg.Sandbox, \"sandbox\", cfg.Sandbox, \"enable authenticated account-scoped /Sandbox/ APIs\")\n-\tfs.StringVar(&cfg.IdentityURL, \"identity-url\", os.Getenv(\"AD_ASTRA_IDENTITY_URL\"), \"Ad Astra account service HTTPS origin\")\n-\tfs.StringVar(&cfg.IdentityClientID, \"identity-client-id\", os.Getenv(\"AD_ASTRA_CLIENT_ID\"), \"registered environment OAuth client ID\")\n-\tcfg.IdentityClientSecret = os.Getenv(\"AD_ASTRA_CLIENT_SECRET\")\n-\tfs.StringVar(&cfg.RPCNPublicKeyFile, \"rpcn-public-key\", cfg.RPCNPublicKeyFile, \"trusted RPCN secp224k1 PUBLIC KEY PEM (required unless insecure local auth)\")\n-\tfs.StringVar(&cfg.RPCNServiceID, \"rpcn-service-id\", cfg.RPCNServiceID, \"expected signed NP ticket service ID\")\n-\tfs.BoolVar(&cfg.InsecureLocalAuth, \"insecure-local-auth\", cfg.InsecureLocalAuth, \"UNSAFE: allow unsigned offline research game logins (API authentication is still required)\")\n-\n-\tif dsn := os.Getenv(\"D1_DATABASE_URL\"); dsn != \"\" {\n-\t\tcfg.DBPath = dsn\n-\t}\n-\tfs.StringVar(&cfg.DBPath, \"db\", cfg.DBPath, \"SQLite path or PostgreSQL postgres:// connection URL\")\n-\tfs.StringVar(&cfg.HTTPAddr, \"http\", cfg.HTTPAddr, \"HTTP listen address\")\n-\tfs.StringVar(&cfg.HTTPSAddr, \"https\", cfg.HTTPSAddr, \"HTTPS listen address\")\n-\tfs.StringVar(&cfg.CertFile, \"cert\", cfg.CertFile, \"TLS certificate file\")\n-\tfs.StringVar(&cfg.KeyFile, \"key\", cfg.KeyFile, \"TLS private key file\")\n-\tfs.StringVar(&cfg.BAPMainAddr, \"bap-main\", cfg.BAPMainAddr, \"main BAP TCP listen address\")\n-\tfs.StringVar(&cfg.BAPActivityAddr, \"bap-activity\", cfg.BAPActivityAddr, \"activity BAP TCP listen address; use external to advertise the default endpoint without binding it\")\n-\tfs.StringVar(&cfg.STUNAlternateIP, \"stun-alternate-ip\", cfg.STUNAlternateIP, \"explicit local IP for alternate-source SignOn NAT replies\")\n-\tfs.StringVar(&cfg.STUNAddrs, \"stun\", cfg.STUNAddrs, \"comma-separated STUN UDP listen addresses\")\n-\tfs.StringVar(&cfg.WorldUDPAddrs, \"world-udp\", cfg.WorldUDPAddrs, \"comma-separated world/activity UDP listen addresses\")\n-\tfs.StringVar(&cfg.TraceDir, \"trace-dir\", cfg.TraceDir, \"directory for v2 BAP JSONL traces\")\n-\tfs.StringVar(&cfg.Seed, \"seed\", cfg.Seed, \"initial DB seed: none (default); opt-in demos: tower-solo-gold, d1-showcase, guardian-intro\")\n-\tfs.StringVar(&cfg.ServiceLocator, \"service-locator\", cfg.ServiceLocator, \"override BAP service-select locator\")\n-\tfs.StringVar(&cfg.ContentManifest, \"content-manifest-file\", cfg.ContentManifest, \"validated content catalog JSON or signed/unsigned manifest protobuf (default: embedded signed PS3 catalog)\")\n-\tfs.StringVar(&cfg.ContentBaseURL, \"content-base-url\", cfg.ContentBaseURL, \"override retail content base URL advertised by SignOn\")\n-\tfs.StringVar(&cfg.ContentPath, \"content-path\", cfg.ContentPath, \"override retail content manifest path advertised by SignOn\")\n-\tfs.StringVar(&cfg.PackageDir, \"package-dir\", cfg.PackageDir, \"explicit package directory for unsigned manifest synthesis; requires a client accepting unsigned manifests\")\n-\tfs.Func(\"package-namespace\", \"namespace for explicit package synthesis (default 0xd00000bb; update 0xa0000001)\", func(value string) error {\n-\t\tparsed, err := strconv.ParseUint(value, 0, 32)\n-\t\tif err != nil {\n-\t\t\treturn err\n-\t\t}\n-\t\tcfg.PackageNamespace = uint32(parsed)\n-\t\treturn nil\n-\t})\n-\tfs.BoolVar(&cfg.SharedTower, \"shared-tower\", cfg.SharedTower, \"enable shared Tower peer admission (isolated client network addresses required)\")\n-\tfs.StringVar(&cfg.LocalAccountBindingsFile, \"local-account-bindings\", cfg.LocalAccountBindingsFile, \"local harness JSON map of client IPs to existing DB accounts; not authentication\")\n-\tfs.IntVar(&cfg.WorldPopulationBudget, \"world-population-budget\", cfg.WorldPopulationBudget, \"maximum ambient actors per authored public scene; 0 uses 16 (local scheduling policy)\")\n-\tlogLevel := slog.LevelInfo\n-\tfs.TextVar(&logLevel, \"log-level\", logLevel, \"minimum log level: debug, info, warn or error; debug adds per-frame and unsigned-login request detail\")\n-\tif err := fs.Parse(os.Args[2:]); err != nil {\n-\t\tos.Exit(2)\n-\t}\n-\n-\tlogger := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: logLevel}))\n-\tslog.SetDefault(logger)\n-\n-\tctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)\n-\tdefer stop()\n-\tif err := app.Run(ctx, cfg); err != nil {\n-\t\tlogger.Error(\"v2 server failed\", \"err\", err)\n+\tif err := run(); err != nil {\n+\t\tfmt.Fprintln(os.Stderr, err)\n \t\tos.Exit(1)\n \t}\n }\n+\n+func run() error {\n+\tconst path = \"/home/nickgregory/d1-visual-semantics-20261026/identity/server/capacity-two-character-001.sqlite\"\n+\tctx := context.Background()\n+\tstore, err := db.Open(ctx, path, \"none\")\n+\tif err != nil {\n+\t\treturn err\n+\t}\n+\tdefer store.Close()\n+\tview, err := store.WithAccount(ctx, \"local-account\")\n+\tif err != nil {\n+\t\treturn err\n+\t}\n+\taccount, err := view.CurrentAccount(ctx)\n+\tif err != nil {\n+\t\treturn err\n+\t}\n+\tcharacters, err := view.ListCharacters(ctx)\n+\tif err != nil {\n+\t\treturn err\n+\t}\n+\titems, err := view.ListItems(ctx)\n+\tif err != nil {\n+\t\treturn err\n+\t}\n+\taccountPayload, err := bap.BuildAccountInvestmentResources(ctx, view, account, 0, 1)\n+\tif err != nil {\n+\t\treturn err\n+\t}\n+\trosterPayload, err := bap.BuildCharacterRoster(account, characters, 1, items...)\n+\tif err != nil {\n+\t\treturn err\n+\t}\n+\treturn json.NewEncoder(os.Stdout).Encode(map[string]any{\n+\t\t\"account_resource_payload_hex\": hex.EncodeToString(accountPayload),\n+\t\t\"roster_payload_hex\":           hex.EncodeToString(rosterPayload),\n+\t\t\"selected_key\":                 0,\n+\t\t\"member_count\":                 len(characters),\n+\t})\n+}\n"
+    }
+  ],
+  "commands": [
+    {
+      "label": "capacity-server",
+      "argv": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-overlay",
+        "/tmp/d1-visual-semantics-20261026/identity-capacity-server-001/server-overlay.json",
+        "-o",
+        "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/trial-002-capacity/build/capacity-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 18.773,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "capacity-packet-dryrun",
+      "argv": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-overlay",
+        "/tmp/d1-visual-semantics-20261026/identity-capacity-server-001/packet-overlay.json",
+        "-o",
+        "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/trial-002-capacity/build/capacity-packet-dryrun",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 4.659,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "scope": "Only AccountInvestmentState.CharacterCapacity is overridden after fixed two-key/account guards. No stored mutations, production flags or other private variants.",
+  "compiler": "go version go1.26.3 linux/amd64",
+  "base_files_unchanged": true,
+  "binaries": [
+    {
+      "name": "capacity-server",
+      "bytes": 162470006,
+      "sha256": "c3bdbedf697238790d2095ca66ca1554a19f7b2fb9056124ca32b91286e328d9"
+    },
+    {
+      "name": "capacity-packet-dryrun",
+      "bytes": 158861365,
+      "sha256": "dbf13fee6fe07cb4a926850339568fe5838ffff7395e49c9d6abe00ef4976b61"
+    }
+  ]
+}

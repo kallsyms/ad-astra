@@ -1,0 +1,111 @@
+{
+  "status": "PASS",
+  "source": "/tmp/d1-visual-semantics-20261026/environment-personal-respawn-cold-source",
+  "gomaxprocs": 2,
+  "package_parallelism": 2,
+  "prior_receipt": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/personal-respawn-build-012/receipt.json",
+  "prior_receipt_sha256": "278dedf427dfde3eb27f65c290d7e314b5dd57aa825f09eb1f47cd4666060743",
+  "reviewed_source_delta": [
+    {
+      "source": "personal-respawn-initial-012.go.txt",
+      "target": "v2/internal/bap/environment_personal_respawn_initial.go",
+      "before_sha256": null,
+      "sha256": "e3c8eae317970947414773a060e8fceb570a0f86d6304603a83f58c5cbba3df1"
+    },
+    {
+      "source": "personal-respawn-initial-012-test.go.txt",
+      "target": "v2/internal/bap/environment_personal_respawn_initial_test.go",
+      "before_sha256": null,
+      "sha256": "4fe0b798d2c1b1c8dbc29802aca5e3797a2157dd08ebaa3f34ed50a60bba2aa9"
+    },
+    {
+      "source": "personal-respawn-initial-core-012.go.txt",
+      "target": "v2/internal/bap/selected_account_core.go",
+      "before_sha256": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b",
+      "sha256": "e70a6672776bee62937d706bd5e3f1ba0b7866dc5a04f45020fa76ed60d06ede"
+    }
+  ],
+  "reused_passing_focused_step": {
+    "name": "focused-checks",
+    "argv": [
+      "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+      "test",
+      "-json",
+      "-p",
+      "2",
+      "./v2/internal/bap",
+      "-run",
+      "^TestEnvironmentPersonalRespawnInitial",
+      "-count=1"
+    ],
+    "exit": 0,
+    "start_unix": 1793208976.769864,
+    "end_unix": 1793209027.8908775,
+    "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/personal-respawn-build-012/focused-checks.jsonl",
+    "log_sha256": "f10606a5aa444c9d6e0d48921f395c3d54d2da6502270bf112ed12e8e8bc8733"
+  },
+  "log_reader_correction": "Reassemble go-test JSON Output chunks before regex: original line was split at1024B. No source or tests changed.",
+  "original_decoder_sha256": "b2ca7d59c564a18f5cc3caf89183e9f3c10977dbc2711d697ae94bf3d82b876f",
+  "corrected_decoder_sha256": "455b6189871c66899271c3b4a2029c0268a5c3778fffea4be74213d57f0a3f68",
+  "source_before_sha256": "1cab1a6eacab1a82f4552624a265d116b46a79d9d930b2ec13153c065c071ed7",
+  "steps": [
+    {
+      "name": "pristine-native",
+      "argv": [
+        "python3",
+        "/tmp/d1-visual-semantics-20261026/personal-respawn-review-012/personal-respawn-initial-pristine-012.py",
+        "--log",
+        "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/personal-respawn-build-012/focused-checks.jsonl",
+        "--output",
+        "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/personal-respawn-build-012-002/pristine-native-proof.json"
+      ],
+      "start_unix": 1793209083.740361,
+      "end_unix": 1793209085.0649323,
+      "exit": 0,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/personal-respawn-build-012-002/pristine-native.jsonl",
+      "log_sha256": "0d539408c0d760ec129f79414a32f692358a53a2cb80178dfc0455cbff9b3967"
+    },
+    {
+      "name": "existing-checks",
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-json",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestVisualProbe|TestEnvironmentTrialWorldTime|TestGeneratedTowerAdmissionOwnsIdentityAndLifetime$|TestRestorationDirectorAndReturnToTower$|TestGlobalActivityVariablesAndWorldRoleAreIndependent$|TestActivityGlobals|TestSelectedAccountPublication|TestRestorationLocalInitializationPreservesOwnershipAndGlobals$)",
+        "-count=1"
+      ],
+      "start_unix": 1793209085.1161337,
+      "end_unix": 1793209090.2002387,
+      "exit": 0,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/personal-respawn-build-012-002/existing-checks.jsonl",
+      "log_sha256": "7d4adb5d04c334e37fb01ceff3bf7112012c8fca60990a4349bc29c421f76878"
+    },
+    {
+      "name": "build",
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/home/nickgregory/d1-visual-semantics-20261026/environment/bin/d1-v2-server-environment-personal-respawn012",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "start_unix": 1793209090.3541489,
+      "end_unix": 1793209106.6248856,
+      "exit": 0,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/personal-respawn-build-012-002/build.jsonl",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_files": 3504,
+  "source_after_sha256": "1cab1a6eacab1a82f4552624a265d116b46a79d9d930b2ec13153c065c071ed7",
+  "binary": "/home/nickgregory/d1-visual-semantics-20261026/environment/bin/d1-v2-server-environment-personal-respawn012",
+  "binary_bytes": 162665165,
+  "binary_sha256": "93799776e8460d8c1be3e3ff466139fa17a44004557c1fcfe60088314bb3a310",
+  "native_proof_sha256": "eebbeb077b2503ae862050b46cb7b82629f0c225289b0a5c64b83c86347867a9"
+}

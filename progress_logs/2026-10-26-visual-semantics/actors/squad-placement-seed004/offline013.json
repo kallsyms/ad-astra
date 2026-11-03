@@ -1,0 +1,104 @@
+{
+  "source": "source007.json",
+  "source_digest": "93a45b6284c819aabe1b540bbd3c5d9ec33635aa1bd9cf89b320dbb7ce4c3853",
+  "input_sha256": "ff84e6442768288603769208e26a4721608f29fe0573422b22faadf065c1ab89",
+  "private_pins": [
+    {
+      "path": "v2/internal/bap/server.go",
+      "bytes": 76024,
+      "sha256": "6fbe563010c2b1346084b5918ce250b8c23486759b7c433e27817571caa82e08"
+    },
+    {
+      "path": "v2/internal/bap/visual_semantics_probe_fixture.go",
+      "bytes": 17101,
+      "sha256": "a5e9f51a40c4d9c2f648f7657919f86b99596247f219330b729ceb14b29d1351"
+    },
+    {
+      "path": "v2/internal/bap/visual_squad_assignment.go",
+      "bytes": 11368,
+      "sha256": "4c639fcca87b994ee7909b090368725bab9557bfc03e1718e473d35c46e629fa"
+    },
+    {
+      "path": "v2/internal/bap/visual_squad_assignment_test.go",
+      "bytes": 12268,
+      "sha256": "ae97a484fa35005693e20d26ddd72238b539db962521a1e503c37935deabbc4a"
+    }
+  ],
+  "binary": {
+    "path": "/tmp/d1-squad-placement-seed004/server007",
+    "bytes": 162786797,
+    "sha256": "9e5b825397ffe56dd2df5c458bb21faa182f4b74462ad8fac90b15de3ad17481"
+  },
+  "id": "placement-seed-offline013",
+  "status": "offline checks pass; actual live source/first-placement/view qualification remains required",
+  "plan": "plan008.json",
+  "go_validation": "validation007.json",
+  "target_image": "target012.json",
+  "profile_clone": "clone010.json",
+  "checks": {
+    "focused_top": 5,
+    "focused_including_subtests": 15,
+    "race_top": 5,
+    "race_including_subtests": 15,
+    "staticcheck": "v0.8.1 ./... pass",
+    "private_build": "pass",
+    "reader_controls": 13,
+    "actual_main_controls": 5,
+    "retained_full_native_decoder_records": 2
+  },
+  "preserved_failures": {
+    "source001": "wrong VA/file-offset extraction; never used as native guard, superseded by explicit per-span PT_LOAD004/007",
+    "focused005": "sparse nil restoration retained treatment donor; fixed explicit null and monotonic generation",
+    "staticcheck006": "pure071b lacked existing private constructor hook plus unused test assignment; fixed only in private copied server.go/test",
+    "target010": "canary inherited image shell entrypoint; explicit python3 successor passed"
+  },
+  "scope_limits": [
+    "No new live reader positive or field/enum grade from offline controls.",
+    "Synthetic runtime region links are disclosed; installed144B records/native instruction bytes and retained124B F1 authority are actual source/raw inputs.",
+    "Cache mask is measured as opaque materialization evidence; no category/navigation-kind taxonomy or full vector/navpoint decode.",
+    "Explicit native-null restoration may differ in sparse presence from captured Go absence; semantic null plus fresh generation8 is required.",
+    "No CandidateSet/initial74/policy/generation/count grade transfer."
+  ],
+  "helper_pins": [
+    {
+      "path": "call_placement006.py",
+      "sha256": "8d2f2f080cbe7b8c04809620091480cfe47725e7148b98f12fc6c2e74459afb5"
+    },
+    {
+      "path": "check_block006.py",
+      "sha256": "91b2acbead9de9314faf70a46afdac473c972ce81c0bee4026d8d45a7dbc1b8f"
+    },
+    {
+      "path": "check_placement006.py",
+      "sha256": "e85ab383ae08a6eace1e8dc4965b805384226c03371c5381e6276a3e223894e6"
+    },
+    {
+      "path": "decode_placement006.py",
+      "sha256": "0fd0667269f8599103809bbb1d8bd6723a6e2cc3084c9e6e52c6806acaa8b6b5"
+    },
+    {
+      "path": "plan008.json",
+      "sha256": "4401e1322f1cf3aab7de00babec481235ec00c3d9c2bfe9504fc40b821ceceb9"
+    },
+    {
+      "path": "read_placement006.py",
+      "sha256": "2eec79d77fbd834f2a7706f22be8cdd0487054ed82f01dc1b810760348ca4a5d"
+    },
+    {
+      "path": "retained-f1-input012.json",
+      "sha256": "2e4a41c638ce833b1adbf48df0cda706ac25d43a335e0f42c4340b0d1916f275"
+    },
+    {
+      "path": "sample_placement006.py",
+      "sha256": "f09274210ce0aac49cba1107bfa12048fcdff3629198fb73873045a0c2cfe34c"
+    },
+    {
+      "path": "server-private007.patch",
+      "sha256": "645235d63206caeddb99be296de06cd1f615ddd4cfe045cfe3838332e131132e"
+    },
+    {
+      "path": "source007.json",
+      "sha256": "6192dd83d84757772aa5dcf73eca84cfbc92f049c6ab9a19721bb0e436e0f0ba"
+    }
+  ]
+}

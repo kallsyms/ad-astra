@@ -1,0 +1,112 @@
+// This offline inspector reads one existing owned quest binding. It is not
+// linked into the serving binary and calls no item/quest mutation method.
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"flag"
+	"log"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+const inspectionDB = "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-zavala-vendor-event-001/readiness.sqlite"
+
+func main() {
+	path := flag.String("db", "", "exact owned offline inspection copy")
+	expected := flag.String("expected-sha256", "", "verified SQLite snapshot hash")
+	flag.Parse()
+	if flag.NArg() != 0 || *path != inspectionDB || len(*expected) != 64 {
+		log.Fatal("refuse non-exact inspection path/hash")
+	}
+	resolved, err := filepath.EvalSymlinks(*path)
+	if err != nil || resolved != inspectionDB {
+		log.Fatal("refuse absent or symlink inspection DB")
+	}
+	raw, err := os.ReadFile(*path)
+	if err != nil {
+		log.Fatal(err)
+	}
+	sum := sha256.Sum256(raw)
+	if hex.EncodeToString(sum[:]) != *expected {
+		log.Fatal("inspection snapshot hash mismatch")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	store, err := db.Open(ctx, *path, "none")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer store.Close()
+	owned, err := store.WithAccount(ctx, "local-account")
+	if err != nil {
+		log.Fatal(err)
+	}
+	character, err := owned.Character(ctx, "titan-light8")
+	if err != nil || character.AccountID != "local-account" || character.RuntimeKeyHex != "200000000ef35ec8" || character.Class != "titan" || character.Level != 20 || character.Light != 1 {
+		log.Fatal("exact owner/character guard failed")
+	}
+	items, err := owned.ItemsForCharacter(ctx, character.ID)
+	if err != nil {
+		log.Fatal(err)
+	}
+	var input db.Item
+	count := 0
+	for _, item := range items {
+		if item.RawBAPKind == 38772 {
+			input = item
+			count++
+		}
+	}
+	if count != 1 || input.RuntimeKeyHex != "60000019d457b332" || input.PublicHash != 4119986712 || input.Bucket != "quest" {
+		log.Fatal("exact existing quest membership differs")
+	}
+	ref, err := owned.SelectedItemReference(ctx, character.ID, input.RuntimeKeyHex)
+	if err != nil || ref.RawBAPKind != 38772 || ref.Slot != 279 || ref.Meta0 == nil || *ref.Meta0 != 1 {
+		log.Fatal("exact existing selected reference differs")
+	}
+	transition, ok := investment.QuestStepTransitionByKind(38772)
+	if !ok || transition.StepHash != 4119986712 || transition.QuestHash != 236529542 || transition.SuccessorHash != 2159896293 || len(transition.VendorBindings) != 1 {
+		log.Fatal("fixed installed quest transition differs")
+	}
+	binding := transition.VendorBindings[0]
+	if binding.VendorIndex != 9 || binding.EventIndex != 28 || binding.ActionIndex != 0 || binding.SaleIndex != 113 || binding.ChoiceHash != 0 {
+		log.Fatal("fixed native vendor tuple differs")
+	}
+	actions, err := owned.ListQuestVendorActions(ctx, character.AccountID, character.ID, 9)
+	if err != nil {
+		log.Fatal(err)
+	}
+	var target db.QuestVendorActionEligibility
+	count = 0
+	for _, action := range actions {
+		if action.RawKind == 38772 && action.Vendor == 9 && action.Event == 28 && action.Action == 0 && action.Sale == 113 {
+			target = action
+			count++
+		}
+	}
+	if count != 1 {
+		log.Fatal("unique supported action eligibility row missing")
+	}
+	result := struct {
+		Input       db.Item                         `json:"existing_input"`
+		Reference   db.SelectedItemReference        `json:"existing_reference"`
+		Binding     investment.QuestVendorBinding   `json:"binding"`
+		Eligibility db.QuestVendorActionEligibility `json:"eligibility"`
+		Mutation    bool                            `json:"quest_or_item_mutation_called"`
+		Limit       string                          `json:"limit"`
+	}{input, ref, binding, target, false, "Offline source readiness only. Store migration occurs on a separate disposable inspection copy. No native UI/action or transaction result is claimed."}
+	if err := json.NewEncoder(os.Stdout).Encode(result); err != nil {
+		log.Fatal(err)
+	}
+	if !target.Eligible {
+		os.Exit(2)
+	}
+}

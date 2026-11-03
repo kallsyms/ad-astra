@@ -1,0 +1,179 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"testing"
+	"time"
+)
+
+func TestVisualProbePatchChangesOnlyRequestedField(t *testing.T) {
+	original := []byte(`{"CharacterKey":18446744073709551614,"Timer":{"Running":false,"RemainingTicks":120},"Waypoints":[{"Kind":1,"MapBubble":9}]}`)
+	patched, err := visualProbePatch(original, "/Waypoints/0/Kind", json.RawMessage("8"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []byte(`{"CharacterKey":18446744073709551614,"Timer":{"RemainingTicks":120,"Running":false},"Waypoints":[{"Kind":8,"MapBubble":9}]}`)
+	if !bytes.Equal(patched, want) {
+		t.Fatalf("unrequested field or large integer changed: %s", patched)
+	}
+	if !bytes.Contains(original, []byte(`"Kind":1`)) {
+		t.Fatal("patch mutated its captured baseline")
+	}
+}
+
+func TestVisualProbePatchRejectsUnknownOrUnqualifiedParent(t *testing.T) {
+	for _, pointer := range []string{"", "/", "/Unknown", "/Timer/Running", "/Waypoints/1/Kind", "/Waypoints/-1/Kind"} {
+		if _, err := visualProbePatch([]byte(`{"Timer":null,"Waypoints":[{"Kind":1}]}`), pointer, json.RawMessage("true")); err == nil {
+			t.Fatalf("unqualified pointer accepted: %q", pointer)
+		}
+	}
+}
+
+func TestVisualProbeTypedCodecRetainsObjectiveAliasesAndRejectsInvalidPhase(t *testing.T) {
+	state, err := visualProbeTypedState("objective", []byte(`{"Phase":3,"Unknown2C":true,"Unknown2C0":-2147483648,"Unknown2C4":7}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	objective := state.(PlayerObjectiveState)
+	if objective.ShowTimer == nil || !*objective.ShowTimer || objective.PlayerMask == nil || *objective.PlayerMask != -2147483648 || objective.ObjectiveCount == nil || *objective.ObjectiveCount != 7 {
+		t.Fatal("typed JSON aliases lost their independent values")
+	}
+	state, err = visualProbeTypedState("objective", []byte(`{"Phase":7}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := state.record(false); err == nil {
+		t.Fatal("fixture bypassed the native phase bounds")
+	}
+	if _, err := visualProbeTypedState("objective", []byte(`{"ImaginaryFlag":true}`)); err == nil {
+		t.Fatal("unknown typed state field accepted")
+	}
+	if _, err := visualProbeTypedState("timer", []byte(`{"Phase":3}`)); err == nil {
+		t.Fatal("wrong controller domain accepted")
+	}
+}
+
+func TestVisualProbeJSONRejectsTrailingRequest(t *testing.T) {
+	var request visualSemanticsProbeRequest
+	if err := visualProbeDecode([]byte(`{"case_id":"A"} {"case_id":"B"}`), &request); err == nil {
+		t.Fatal("multiple requests accepted as one case")
+	}
+}
+
+func TestVisualProbeCannotPublishWithoutQualifiedAdmission(t *testing.T) {
+	fixture := visualProbeFixture{Registry: &Registry{sessions: map[string]*Session{}}, Baselines: map[string]visualProbeBaseline{}}
+	request := visualSemanticsProbeRequest{CaseID: "guard-A", Action: "publish", Scope: "activity", Domain: "objective",
+		ExpectedSessionID: "absent-admission", BaselineID: "absent-baseline", DeadlineUnixMilli: time.Now().Add(time.Minute).UnixMilli()}
+	if _, err := fixture.apply(request); !errors.Is(err, errVisualProbePending) {
+		t.Fatalf("missing admission was not refused before publication: %v", err)
+	}
+	if len(fixture.Baselines) != 0 {
+		t.Fatal("unqualified request fabricated a baseline")
+	}
+	request.DeadlineUnixMilli = time.Now().Add(-time.Minute).UnixMilli()
+	fixture.Registry = nil
+	if _, err := fixture.apply(request); err == nil {
+		t.Fatal("expired request reached registry or publication")
+	}
+}
+
+func TestVisualProbeWriterRefusesChangedCurrentOrAdmission(t *testing.T) {
+	changes := map[string]func(*Session, *selectedAccountCore){
+		"current": func(session *Session, _ *selectedAccountCore) { session.towerBubble.current.Index++ },
+		"epoch": func(session *Session, _ *selectedAccountCore) { session.towerBubble.sensorEpoch++ },
+		"admission": func(session *Session, _ *selectedAccountCore) { session.resourceJoinGeneration++ },
+		"occurrence": func(_ *Session, core *selectedAccountCore) { core.PhaseScenes.occurrence++ },
+		"withdrawal": func(_ *Session, core *selectedAccountCore) { core.PeerWithdrawn = true },
+		"handoff": func(session *Session, _ *selectedAccountCore) { session.towerBubble.handoff = true },
+	}
+	for name, change := range changes {
+		t.Run(name, func(t *testing.T) {
+			activity := &activityInstance{}
+			core := &selectedAccountCore{Published: true, ClientSceneInitialized: true}
+			session := &Session{activity: activity, selectedCore: core, selectedCoreOwned: true}
+			session.towerBubble.current = &bubbleReference{Ordinal: 8, Index: 8}
+			guard := visualProbePublicationGuard{Baseline: visualProbeBaseline{Session: session, Core: core, Activity: activity,
+				Current: *session.towerBubble.current}, DeadlineUnixMilli: time.Now().Add(time.Minute).UnixMilli()}
+			if err := guard.validateStoryPublication(session, core); err != nil {
+				t.Fatal("unchanged captured writer scope rejected", err)
+			}
+			change(session, core)
+			if !errors.Is(guard.validateStoryPublication(session, core), errStoryPublicationScope) {
+				t.Fatal("queued probe survived changed writer scope")
+			}
+		})
+	}
+}
+
+func TestVisualProbeQueuedExpiryAlsoRefusesFrozenRetry(t *testing.T) {
+	activity := &activityInstance{kind: "devils-lair"}
+	core := &selectedAccountCore{Catalog: "devils-lair", Published: true, ClientSceneInitialized: true}
+	connection := &storyPartialWriteConn{}
+	session := &Session{selectedCore: core, selectedCoreOwned: true, activity: activity, restorationSocket: 1,
+		outbound: make(chan outboundBatch, 1), conn: connection, cryptoReady: true,
+		crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	session.towerBubble.current = &bubbleReference{Ordinal: 8, Index: 8}
+	activity.sockets[0] = session
+	commands, err := devilsLairEffectCommands("objective.activate/devils_lair_reach_refinery")
+	if err != nil {
+		t.Fatal(err)
+	}
+	command := commands[0]
+	baseline := visualProbeBaseline{Session: session, Core: core, Activity: activity, Current: *session.towerBubble.current}
+	outer, stop := context.WithTimeout(t.Context(), 30*time.Second)
+	defer stop()
+	done := make(chan error, 1)
+	// Deliver a normal control first, including cold catalogue preparation.
+	command.State = PlayerObjectiveState{Phase: 2}
+	command.PublicationGuard = visualProbePublicationGuard{Baseline: baseline, DeadlineUnixMilli: time.Now().Add(time.Minute).UnixMilli()}
+	go func() { done <- activity.projectStoryCommands(outer, "visual-live", []storySensorCommand{command}) }()
+	if err := finishStoryBatch(session, nextStoryBatch(t, outer, session)); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-done; err != nil {
+		t.Fatal("ordinary before-deadline control failed", err)
+	}
+	writes := connection.writes
+	command.State = PlayerObjectiveState{Phase: 3}
+	deadline := time.Now().Add(time.Second).UnixMilli()
+	command.PublicationGuard = visualProbePublicationGuard{Baseline: baseline, DeadlineUnixMilli: deadline}
+	ctx, cancel := visualProbeRequestContext(visualSemanticsProbeRequest{DeadlineUnixMilli: deadline})
+	defer cancel()
+	if actual, ok := ctx.Deadline(); !ok || actual.UnixMilli() != deadline {
+		t.Fatal("request context did not retain its earlier absolute deadline")
+	}
+	go func() { done <- activity.projectStoryCommands(ctx, "visual-expired", []storySensorCommand{command}) }()
+	var queued outboundBatch
+	select {
+	case queued = <-session.outbound:
+	case err := <-done:
+		t.Fatalf("control failed before the ordinary queued writer: %v", err)
+	case <-outer.Done():
+		t.Fatal("control did not reach the ordinary queued writer")
+	}
+	receipt := queued.messages[0].missionPublication
+	if receipt == nil {
+		t.Fatal("control did not reach the ordinary queued writer")
+	}
+	nonce := append([]byte(nil), session.crypto.txNonce...)
+	<-ctx.Done()
+	if err := finishStoryBatch(session, queued); !errors.Is(err, errStoryPublicationScope) {
+		t.Fatalf("expired queued frame passed its writer guard: %v", err)
+	}
+	if err := <-done; err == nil {
+		t.Fatal("expired request was acknowledged as a completed publication")
+	}
+	if connection.writes != writes || receipt.written.Load() || !bytes.Equal(nonce, session.crypto.txNonce) {
+		t.Fatal("queued expiry reached transport, crypto or the whole-write receipt")
+	}
+	// A fresh caller context must not revive the expired guard on frozen bytes.
+	if err := activity.projectStoryCommands(outer, "visual-expired", []storySensorCommand{command}); !errors.Is(err, errStoryPublicationScope) {
+		t.Fatalf("frozen retry lost its original request deadline: %v", err)
+	}
+	if len(session.outbound) != 0 || connection.writes != writes || receipt.written.Load() || !bytes.Equal(nonce, session.crypto.txNonce) {
+		t.Fatal("expired frozen retry enqueued or acknowledged output")
+	}
+}

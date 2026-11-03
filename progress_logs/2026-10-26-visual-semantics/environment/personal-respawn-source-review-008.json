@@ -1,0 +1,57 @@
+{
+  "status": "reviewable private draft; no production source install or Go execution",
+  "base": "v5 manifest3499 SHA5c8f46943dca718b1cf15c5f64c350ab27526015f6bde6a0dd4cf486826b7bcc",
+  "changes": [
+    {
+      "target": "v2/internal/bap/environment_personal_respawn.go",
+      "source": "personal-respawn-key-008.go.txt"
+    },
+    {
+      "target": "v2/internal/bap/environment_personal_respawn_test.go",
+      "source": "personal-respawn-key-008-test.go.txt"
+    },
+    {
+      "target": "v2/internal/bap/visual_semantics_probe_fixture.go",
+      "source": "personal-respawn-probe-fixture-008.go.txt"
+    }
+  ],
+  "files": [
+    {
+      "path": "personal-respawn-key-plan-008.json",
+      "bytes": 7960,
+      "sha256": "ff5b736c78b9c1ac363a28cc0c96a3d9922da1adeca9d0ca684e2d7e8d3406d0"
+    },
+    {
+      "path": "personal-respawn-key-008.go.txt",
+      "bytes": 10329,
+      "sha256": "401cf788f8d9a77f42c3475938ff0e6a7b87699038858636c5aca897b9564cf4"
+    },
+    {
+      "path": "personal-respawn-key-008-test.go.txt",
+      "bytes": 11368,
+      "sha256": "3eb781786b1a4993e99af1fe52254a8abc25c3bb76166e7494b9261694674e00"
+    },
+    {
+      "path": "personal-respawn-probe-fixture-008.go.txt",
+      "bytes": 21384,
+      "sha256": "886f0a4ebdfe3e899ac02151d10afb2b6dd1c2d6f72223d9dffa355794945e42"
+    },
+    {
+      "path": "personal-respawn-key-hook-008.patch",
+      "bytes": 822,
+      "sha256": "0fc2be5be9bb95187479163a4212079e0d50cb3feff239a35e8c3f06ddc6441c"
+    },
+    {
+      "path": "personal-respawn-pristine-008.py",
+      "bytes": 4541,
+      "sha256": "c17a048847ea8ac82e81cb7ce676680b7b0d89962ddc8597e28cf72eb9473e7a"
+    }
+  ],
+  "checks": [
+    "actual queued-writer exact typed body/no cached globals mutation",
+    "guard/partial-write drift rejects and poisons remaining batch",
+    "pristine ELF full S01 parse; sole normal Real3/7 delta/A2 byte equality/original absent-key cleanup",
+    "existing global-state and restoration admission/publication subset"
+  ],
+  "runtime": "not started; native effective map prerequisite mandatory"
+}

@@ -1,0 +1,171 @@
+{
+  "id": "P31-request-peer-label342",
+  "created_unix": 1793551789.846555,
+  "status": "proposal only; no source/canonical/runtime change",
+  "owner_pointer": "presentation/inventory.json#/fields/104",
+  "source_id": "sym_2cda38863a08ff0f983f0797",
+  "symbol": "DirectorActivityRequest.PeerName",
+  "proposed_classification": "supporting-name-forwarding",
+  "proposed_source_contract_status": "qualified_request_peer_label_forwarding",
+  "dynamic_status": null,
+  "dynamic_result_held": "not_run",
+  "role": "Client-advertised nonempty peer byte label parsed from C2a subtype2 field8.2.3; request transport/source label forwarded through existing peer-publication and Director-candidate policy, not an independently qualified visible name.",
+  "native_contract": [
+    "C2a serializer00477d44 selects01306496; field8 enters01306402, whose field2 enters01306b09. Its field3 has byte-label descriptor type0x15, one-byte element storage and capacity0x21; field1 is the separate raw setup state and field2 the separate connection-record envelope. This establishes string-like bounded storage, not a platform identity or a new Unicode contract.",
+    "Setup sender0048f22c..244 copies its existing peer object at owner+40 into request stack+290 for0x1d8 bytes. This is a source copy of the peer object, not proof of which account-name provider originally produced that cached label."
+  ],
+  "current_source_contract": [
+    "ParseDirectorActivityRequest calls directorActivityPeerIdentity only for subtype2. The helper reads raw length-delimited bytes8.2.3 into a Go string and returns them only beside an exact60B connection record and nonempty label. It does not validate UTF8, identify an account, or assert a visible recipient.",
+    "noteDirectorPeerSetup retains a nonempty request label in the session; the owned publication route stores the supplied label in PeerAdmission.PeerName under separately scoped publication authority. The label itself grants no ownership. Current bounded PeerName use search finds assignment/storage here, not an independently qualified display sink.",
+    "Tower selection stores request PeerName as sharedTowerName; RequireAuthentication replaces this candidate label with localOnlineName. Eligible reservation responses forward the retained host label to BuildPeerDirectorStatus. Matchmaking likewise publishes the request label only in the insecure harness and substitutes localOnlineName when RequireAuthentication is enabled; the existing solo candidate policy remains independent.",
+    "BuildPeerDirectorStatus uses the existing typed DirectorPeer.Name response field2. The accepted response-side source route90 remains separate: native candidate/search-record support does not establish an actual label widget. No roster160, NPID, account display name or worldhost.Identity.Name509 equivalence follows."
+  ],
+  "current_source_pins": [
+    {
+      "path": "v2/internal/bap/packets.go",
+      "bytes": 31866,
+      "sha256": "209b9d13109551e4957a6dc65ca3ac63a8479407db8f434874526a6cf2689afc"
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "bytes": 75965,
+      "sha256": "655d649b9bb9aefd18b91a5f7963fd4fead3fc627ef5808717390c85f9cbcab8"
+    },
+    {
+      "path": "v2/internal/bap/tower_instance.go",
+      "bytes": 16225,
+      "sha256": "5087e0c296474e2d221983f820ff28498387067780f679f46ea2727811d2928c"
+    },
+    {
+      "path": "v2/internal/bap/matchmaking.go",
+      "bytes": 5126,
+      "sha256": "7266c84033a0a8f44bee8611c875f513ff66327be4819aad31357dd055b18a7d"
+    },
+    {
+      "path": "v2/internal/bap/peer_publication.go",
+      "bytes": 11706,
+      "sha256": "29edac1bd7ddd1b583d2ad739a2eb88f36218edf7514c7cf2d18ecac012a8e23"
+    },
+    {
+      "path": "v2/internal/worldhost/directory.go",
+      "bytes": 2333,
+      "sha256": "20dd2fae84d5b5256601275a0f99c097971b9948caf77d0bb655f653d587d506"
+    },
+    {
+      "path": "internal/bapwire/director.go",
+      "bytes": 3538,
+      "sha256": "f3768558f9ecb4ab33f7796aa499439438c5b91933c468fff07b9923a157c534"
+    }
+  ],
+  "source_windows": [
+    {
+      "path": "v2/internal/bap/packets.go",
+      "start_line": 870,
+      "text": "func directorActivityPeerIdentity(fields []wire.Field) ([]byte, string) {\n\tfor _, field := range fields {\n\t\tif field.Number != 8 || field.Type != wire.TypeBytes {\n\t\t\tcontinue\n\t\t}\n\t\tenvelope, err := wire.Parse(field.Bytes)\n\t\tif err != nil {\n\t\t\tcontinue\n\t\t}\n\t\tfor _, envelopeField := range envelope {\n\t\t\tif envelopeField.Number != 2 || envelopeField.Type != wire.TypeBytes {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tpeer, err := wire.Parse(envelopeField.Bytes)\n\t\t\tif err != nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tvar record []byte\n\t\t\tvar name string\n\t\t\tfor _, peerField := range peer {\n\t\t\t\tswitch {\n\t\t\t\tcase peerField.Number == 2 && peerField.Type == wire.TypeBytes:\n\t\t\t\t\trecordEnvelope, err := wire.Parse(peerField.Bytes)\n\t\t\t\t\tif err != nil {\n\t\t\t\t\t\tcontinue\n\t\t\t\t\t}\n\t\t\t\t\tfor _, recordField := range recordEnvelope {\n\t\t\t\t\t\tif recordField.Number == 1 && recordField.Type == wire.TypeBytes && len(recordField.Bytes) == selectedAccountPeerRecordLen {\n\t\t\t\t\t\t\trecord = append([]byte(nil), recordField.Bytes...)\n\t\t\t\t\t\t\tbreak\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\tcase peerField.Number == 3 && peerField.Type == wire.TypeBytes:\n\t\t\t\t\tname = string(peerField.Bytes)\n\t\t\t\t}\n\t\t\t}\n\t\t\tif len(record) == selectedAccountPeerRecordLen && name != \"\" {\n\t\t\t\treturn record, name\n\t\t\t}\n\t\t}\n\t}\n\treturn nil, \"\"\n}\n\n",
+      "sha256": "d55d53822af65e4ccaf0875f762a3cf6a50fdadc2f991008b954a363a7b14100"
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "start_line": 1895,
+      "text": "func (s *Session) noteDirectorPeerSetup(req DirectorActivityRequest) {\n\ts.mu.Lock()\n\tif req.PeerName != \"\" {\n\t\ts.directorPeerName = req.PeerName\n\t}\n\ts.mu.Unlock()\n\tif len(req.PeerRecord) == selectedAccountPeerRecordLen && s.server != nil && s.server.Registry != nil {\n\t\tif err := s.publishClientPeer(context.Background(), req.PeerRecord, s.directorPeerNameSnapshot()); err != nil {\n\t\t\tslog.Debug(\"Director peer publication rejected\", \"err\", err)\n\t\t}\n\t}\n}\n\nfunc (s *Session) directorPeerNameSnapshot() string {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\treturn s.directorPeerName\n}\n\n",
+      "sha256": "e0b7357d24fa8f989f0d61c5e41e88e5bbc3006a8b6ae121f9d74aec95c107a7"
+    },
+    {
+      "path": "v2/internal/bap/matchmaking.go",
+      "start_line": 128,
+      "text": "func (s *Session) matchmakingDirector(req DirectorActivityRequest) []byte {\n\tif s.role != \"main\" || s.server == nil || s.server.Registry == nil {\n\t\treturn nil\n\t}\n\tm := &s.server.Registry.matchmaker\n\t// Public bubble discovery uses the same messages after insertion. It must\n\t// not overwrite the activity/fireteam peer advertised during matchmaking.\n\tfor _, f := range req.Fields {\n\t\tif f.Number == 4 && f.Type == wire.TypeVarint && f.Value != 0 {\n\t\t\treturn nil\n\t\t}\n\t}\n\tswitch req.Subtype {\n\tcase DirectorActivitySubtypeDirectorSelection:\n\t\tselection, err := ParseDirectorSelection(req.SelectionRaw)\n\t\tif err == nil && strikeMatchmakingAllowed(selection) {\n\t\t\tm.enter(s, req.SelectionRaw, time.Now())\n\t\t} else {\n\t\t\tm.remove(s)\n\t\t}\n\tcase DirectorActivitySubtypePeerSetup:\n\t\tname := req.PeerName\n\t\tif s.server.RequireAuthentication {\n\t\t\tname = s.localOnlineName\n\t\t}\n\t\tm.publish(s, req.PeerRecord, name)\n\tcase DirectorActivitySubtypePeerReservation:\n\t\tpeer, name := m.candidate(s)\n\t\tif len(peer) == 60 {\n\t\t\treturn buildPeerDirectorStatus(req, peer, name, 300)\n\t\t}\n\t}\n\treturn nil\n}\n\n",
+      "sha256": "90fad39f8081b68ec69134d1ee5671ff50d846db264f29c80e5d8ac2cdf457b0"
+    },
+    {
+      "path": "internal/bapwire/director.go",
+      "start_line": 110,
+      "text": "func (p DirectorPeer) Marshal() []byte {\n\trecord := wire.NewEncoder()\n\trecord.Bytes(1, p.Record.Marshal())\n\te := wire.NewEncoder()\n\te.Bytes(1, record.BytesValue())\n\te.Bytes(2, []byte(p.Name))\n\te.Fixed32(3, math.Float32bits(p.UnknownField3))\n\te.Fixed32(5, math.Float32bits(p.UnknownField5))\n\treturn e.BytesValue()\n}\n\n",
+      "sha256": "6addfc1578fe820143891dd3db99843434cc8ab5fb51451806b79c521146bc2f"
+    },
+    {
+      "path": "v2/internal/bap/tower_instance.go",
+      "start_line": 193,
+      "text": "func BuildPeerDirectorStatus(req DirectorActivityRequest, record []byte, name string) []byte {\n\treturn buildPeerDirectorStatus(req, record, name, 400)\n}\n\nfunc buildPeerDirectorStatus(req DirectorActivityRequest, record []byte, name string, field2 uint64) []byte {\n\tif len(record) != 60 || name == \"\" {\n\t\treturn BuildNoPeerDirectorStatus(req)\n\t}\n\tpeer, err := worldwire.ParsePeerRecord(record)\n\tif err != nil {\n\t\treturn BuildNoPeerDirectorStatus(req)\n\t}\n\treturn buildDirectorReservationStatus(req, bapwire.DirectorReservation{Peers: []bapwire.DirectorPeer{{Record: peer, Name: name, UnknownField3: 1, UnknownField5: 1}}, UnknownField2: uint32(field2)})\n}\n\n",
+      "sha256": "ff291158065a1b6f429deb8a1c6a1b2368ec15d78c6f9c46782b684c8d9a2197"
+    },
+    {
+      "path": "v2/internal/bap/peer_publication.go",
+      "start_line": 190,
+      "text": "func (s *Session) publishOwnedClientPeer(scope peerPublicationScope, peer worldwire.PeerRecord, name string) error {\n\tif err := validateClientPeer(peer); err != nil {\n\t\treturn err\n\t}\n\tr := s.server.Registry\n\tr.mu.Lock()\n\tdefer r.mu.Unlock()\n\tp, err := r.peerPublicationLocked(scope, s.server.WorldHosts)\n\tif err != nil {\n\t\treturn err\n\t}\n\tif p.Admission.Current() && p.Admission.PeerRecord == peer {\n\t\tp.Admission.PeerName = name\n\t\treturn nil\n\t}\n\tif p.cancel != nil {\n\t\tp.cancel()\n\t}\n\tadmissionContext, cancel := context.WithCancel(p.Owner.Context)\n\tp.Admission = worldhost.PeerAdmission{Context: admissionContext, Host: p.Owner.Identity, PeerRecord: peer, PeerName: name}\n\tp.cancel = cancel\n\treturn nil\n}\n\n",
+      "sha256": "73107b72d7b8685b5871b782aa757d4b01c8854fa18c641328afc213e28f1774"
+    }
+  ],
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "native_spans": [
+    {
+      "label": "C2a identity and request serializer",
+      "start": "00477d3c",
+      "end_exclusive": "00477d94",
+      "bytes": 88,
+      "file_offset": 4619580,
+      "sha256": "64da475cdb7145612cd9d267a3b84319a00c5c829761154939d6cf1f836e7fd0",
+      "raw_hex": "3860002a4e8000207c0802a648920cd5f821ff61f80100b033c1007060bd000060c40000611f000063c3000078e5002048784a713c80013063c300003084649663a5000048784d598081007c909f0000382100a048920cdc"
+    },
+    {
+      "label": "request field8 setup object",
+      "start": "0130651b",
+      "end_exclusive": "0130652e",
+      "bytes": 19,
+      "file_offset": 19883291,
+      "sha256": "2d6ce2eea1f1e9702ee6f01e468dfdfcb8acbcfb10bcbc8cfb8918fc77e5f09b",
+      "raw_hex": "000000081608f8000001f80000000001306402"
+    },
+    {
+      "label": "setup field2 peer object",
+      "start": "01306402",
+      "end_exclusive": "0130644e",
+      "bytes": 76,
+      "file_offset": 19883010,
+      "sha256": "818912360a48f02af052f8ba830ace894786c1d0f6c2b7b16253defa7a9caba3",
+      "raw_hex": "000000011008f8000000080000000000000000000000021608f8000001d80000000001306b09000000031004fc00000004000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "label": "peer object fields1 state/2 record/3 byte label",
+      "start": "01306b09",
+      "end_exclusive": "01306b42",
+      "bytes": 57,
+      "file_offset": 19884809,
+      "sha256": "188f0619557afb0843b2e7319f4e8341e32fc0dd6514bdf1cb1d7f5dbc7483a5",
+      "raw_hex": "000000011608f8000001500000000001306a25000000021604fc0000005800000000013069ff000000031501ff000000210000000000000000"
+    },
+    {
+      "label": "setup sender copies existing peer object into request",
+      "start": "0048f22c",
+      "end_exclusive": "0048f244",
+      "bytes": 24,
+      "file_offset": 4715052,
+      "sha256": "c55185886f114f3ca917620127e7ef70c897ccce6934310307cca9344030295a",
+      "raw_hex": "3ba0000130610290309f004038a001d89ba102884850f141"
+    }
+  ],
+  "prior_proofs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P31-director-common-carriers332.json",
+      "bytes": 15696,
+      "sha256": "cb5509a4199d5c405fff0b7d96c001049c48adf7cede42e992cbb760aae81678"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P31-peer-setup-neutral-names333.json",
+      "bytes": 9174,
+      "sha256": "0d3cc9088c1d8d28fcc9644df4ae78dc1f0995d1ca43b41a7f1d7e6b6572e298"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/shared-name-routes001/source-contract001.json",
+      "bytes": 20772,
+      "sha256": "43b0f6a33bda795177de588627c97100615422cced6753af37068979857267bb"
+    }
+  ],
+  "limits": [
+    "Source-only supporting label transport/forwarding. Native/runtimeN and original field/sourceID held; no new experiment or visual/causal grade.",
+    "No exact original local name-provider or final candidate-name widget is established. Any downstream asserted widget remains an independent gap.",
+    "No authentication guarantee, automatic Unicode validity, byte truncation policy, global unusedness or absence of native gameplay effects is asserted. The raw request label can differ from authenticated candidate-policy output.",
+    "No production code, tests, parser, policy, denominator, root ledger, owner inventory or runtime edits in this proposal."
+  ],
+  "new_experiments": 0
+}

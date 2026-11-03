@@ -1,0 +1,77 @@
+"""Sequence controls for the existing-assist/known-floor readiness wrapper."""
+import copy
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import enter_ready091 as ready
+
+
+class Client:
+    def read(self, operation, address):
+        return 0x60010000 if address == 0x01ABC8AC else 32
+
+
+class ReadyControls(unittest.TestCase):
+    def execute(self, changed_owner=False, floor_failure=False):
+        initial = dict(pid=55, owner=701, limits=[65, 65, 85, 85],
+                       actor=dict(position=[-704, 782, -1134], angles=[0, 0]))
+        scaled = copy.deepcopy(initial)
+        scaled['limits'] = [6500, 6500, 8500, 8500]
+        if changed_owner:
+            scaled['owner'] = 702
+        commands = []
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / 'ready'
+
+            def invoke(argv, **kwargs):
+                commands.append(argv)
+                if '--scale' in argv:
+                    target = Path(argv[argv.index('--output') + 1])
+                    target.write_text(json.dumps(dict(status='applied', owner=701,
+                                                       requested=[6500, 6500, 8500, 8500])))
+                if '--position' in argv and floor_failure:
+                    raise ready.subprocess.CalledProcessError(1, argv)
+                return type('Result', (), {'returncode': 0})()
+
+            with patch.object(ready, 'inspect', side_effect=[initial, scaled, scaled]), \
+                    patch.object(ready.subprocess, 'run', invoke), \
+                    patch.object(ready, 'start_ticks', return_value=1234), \
+                    patch.object(ready.subprocess, 'Popen', return_value=type('Process', (), {
+                        'pid': 900, 'poll': lambda self: None})()):
+                if changed_owner:
+                    with self.assertRaisesRegex(RuntimeError, 'no floor hop'):
+                        ready.run(Client(), output)
+                elif floor_failure:
+                    with self.assertRaises(ready.subprocess.CalledProcessError):
+                        ready.run(Client(), output)
+                else:
+                    result = ready.run(Client(), output)
+                    self.assertEqual(result['after']['owner'], 701)
+                    self.assertEqual(result['helper']['deadline_unix'] - result['helper']['started_unix'], 180)
+            return commands
+
+    def test_real_hop_command_requires_fresh_expected_pose_and_physics(self):
+        commands = self.execute()
+        hops = [argv for argv in commands if '--position' in argv]
+        self.assertEqual(len(hops), 1)
+        self.assertEqual(hops[0][hops[0].index('--expect') + 1:hops[0].index('--expect') + 4],
+                         ['-704', '782', '-1134'])
+        self.assertIn('--expect-angles', hops[0])
+        self.assertEqual(hops[0][hops[0].index('--physics-component') + 1], 'auto')
+
+    def test_scale_lifetime_change_never_hops_or_sends_inputs(self):
+        commands = self.execute(changed_owner=True)
+        self.assertEqual(len(commands), 1)
+        self.assertIn('--scale', commands[0])
+
+    def test_failed_hop_is_not_retried_and_no_inputs_follow(self):
+        commands = self.execute(floor_failure=True)
+        self.assertEqual(len(commands), 2)
+        self.assertEqual(sum('--position' in argv for argv in commands), 1)
+
+
+if __name__ == '__main__':
+    unittest.main()

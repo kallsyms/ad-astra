@@ -1,0 +1,47 @@
+import json,sys,hashlib,sqlite3,shutil,subprocess
+from pathlib import Path
+v=json.load(sys.stdin)
+b=Path("/home/nickgregory/d1-visual-semantics-20261026/environment")
+e=Path("/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/keyed-respawn-snapshot-004")
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+assert not e.exists(),"evidence label already exists"
+state=json.loads(subprocess.check_output(["docker","inspect","d1-visual-semantics-environment-20261026-server","--format","{{json .State}}"],text=True))
+assert not state["Running"],"owned server must be stopped"
+source=b/"server/p08-sequence-001.closed.sqlite"
+dest=b/"server/server-keyed-respawn-snapshot-004.sqlite"
+assert sha(source)=="0da8f963a9fe91550864d4299ca02343c323946e66ccacaac8ac170e8bdb3c0d"
+assert not dest.exists(),"fresh DB required"
+wal=Path(str(source)+"-wal")
+assert not wal.exists() or wal.stat().st_size==0,"nonempty source WAL requires consistent backup"
+sidecars={s:dict(bytes=Path(str(source)+s).stat().st_size,sha256=sha(Path(str(source)+s))) for s in ["-wal","-shm"] if Path(str(source)+s).exists()}
+checks=[("start-server.sh","a9ea1686e5b596c39cb818e90cb8ba1d31e22e82cbb0082bf13003dff3d7c10c"),("start-game.sh","7c2f62d8a4a19aba0fea09bdd7b229041a02c339578575b1592920218d44f9cc"),("bin/d1-v2-server","dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f"),("client/rpcs3/config.yml","a2619d4a7d1ef095c972aed2da553934beb7e3c4aa962a13d90b790f52325dcc"),("client/rpcs3/rpcn.yml","d3e560a28084162c6829aee6c129c1a783ca201dbe5ba3e39dcbcb1d29900f51")]
+for rel,expected in checks:assert sha(b/rel)==expected,rel
+for name in ["environment-probe-request.json","environment-world-time.json"]:assert not (b/"server"/name).exists(),name
+original=(b/"start-server.sh").read_text()
+selected=original.replace("spawn-group-a2","keyed-respawn-snapshot-004").replace("server-environment-spawn-a2.sqlite","server-keyed-respawn-snapshot-004.sqlite")
+assert selected!=original and "spawn-group-a2" not in selected
+original_game=(b/"start-game.sh").read_text()
+private_game=original_game.replace("/run/evidence/spawn-group-a2/client/client-stdout.log","/run/evidence/keyed-respawn-snapshot-004/client/client-stdout.log")
+assert private_game!=original_game and not (b/"start-game-keyed-respawn-004.sh").exists()
+reader_sha=hashlib.sha256(v["reader"].encode()).hexdigest()
+assert reader_sha=="e01de9efe7817f1a50c973f8db09f45600174bf77d12935bab4e25eeeb8e08e2"
+e.mkdir(mode=0o777);e.chmod(0o777)
+for name in ["setup","server","client"]:
+ (e/name).mkdir(mode=0o777)
+ (e/name).chmod(0o777)
+shutil.copyfile(source,dest);dest.chmod(0o666)
+assert sha(source)==sha(dest)
+con=sqlite3.connect(f"file:{dest}?mode=ro&immutable=1",uri=True)
+assert con.execute("pragma integrity_check").fetchone()[0]=="ok"
+assert not con.execute("pragma foreign_key_check").fetchall()
+characters=con.execute("select id,account_id,runtime_key_hex,level from characters").fetchall()
+con.close()
+(e/"setup/original-start-server.sh").write_text(original)
+(e/"setup/start-server-selected.sh").write_text(selected)
+(e/"setup/keyed-respawn-snapshot-reader-004.py").write_text(v["reader"])
+(b/"start-game-keyed-respawn-004.sh").write_text(private_game)
+(b/"start-server.sh").write_text(selected)
+assert sha(source)=="0da8f963a9fe91550864d4299ca02343c323946e66ccacaac8ac170e8bdb3c0d"
+receipt=dict(status="prepared stopped owned clone",source=str(source),source_sha256=sha(source),preserved_source_sidecars=sidecars,copy_method="exact file copy; owned server stopped and source WAL empty",db=str(dest),db_sha256=sha(dest),integrity="ok",foreign_keys=[],characters=characters,evidence=str(e),server_original_sha256=hashlib.sha256(original.encode()).hexdigest(),server_selected_sha256=sha(b/"start-server.sh"),game_original_sha256=sha(b/"start-game.sh"),private_game_sha256=sha(b/"start-game-keyed-respawn-004.sh"),baseline_server_sha256=sha(b/"bin/d1-v2-server"),reader_sha256=reader_sha,runtime_launched=False)
+(e/"setup/preparation.json").write_text(json.dumps(receipt,indent=2)+"\n")
+print(json.dumps(receipt))

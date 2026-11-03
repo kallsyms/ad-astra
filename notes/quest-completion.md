@@ -98,3 +98,21 @@ alone are sufficient for the Completed presentation, not for those transactions.
 Duplicate harvest/claim events must not repeat awards. The existing story
 activity state can produce validated gameplay events, but that does not replace
 account/character investment state or its persistence.
+
+## Banshee reward-choice association, October 29
+
+One ordinary Requisition a new Weapon action at Banshee links the local
+`QuestVendorBinding.ChoiceHash` value727840013 to the displayed and granted
+Marshal-A. The client sends `0388` vendor/event/action/sale25/19/0/249;
+it does not send the public ChoiceHash. The exact policy binding chooses the
+matching reward, retires step9759 and creates successor975a. Original tooltip,
+grant toast, complete publication, success response and committed item/claim
+agree. This is an observational policy association, without an isolated
+ChoiceHash intervention or coverage of the other choices.
+
+The disposable baseline replaced a same-parent Retrieve Your Ship step with
+incomplete Requisition a new Weapon and moved native stage32 from700 to500.
+That setup is unearned; the subsequent normal transaction advances it to600.
+The separate EPYC attempt ended during character-selection setup and supplies
+no vendor result. See the [result](../progress_logs/2026-10-26-visual-semantics/equipment/eq-quest-choicehash-001-result.json)
+and [independent root review](../progress_logs/2026-10-26-visual-semantics/equipment/choicehash-root-independent-review002.json).

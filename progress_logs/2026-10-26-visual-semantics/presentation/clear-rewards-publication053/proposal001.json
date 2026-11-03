@@ -1,0 +1,197 @@
+{
+  "id": "clear-rewards-publication053-source-proposal001",
+  "date": "2026-11-01",
+  "status": "source-only supporting-publication proposal; no owner or ledger edits",
+  "source_id": "sym_0ea6f98b0fef838bebc733ee",
+  "symbol": "ActivityScoreboardPlayer.ClearRewards",
+  "proposed_classification": "source-binding",
+  "proposed_source_contract_status": "qualified_rewards_optional_vector_publication_hint",
+  "case_ids": [
+    "presentation::ActivityScoreboardPlayer.ClearRewards",
+    "presentation::ActivityScoreboardPlayer.ClearRewards=False",
+    "presentation::ActivityScoreboardPlayer.ClearRewards=True"
+  ],
+  "owner_pointers": [
+    "presentation/inventory.json#/fields/55",
+    "presentation/inventory.json#/enum_values/167",
+    "presentation/inventory.json#/enum_values/168"
+  ],
+  "contract": "ClearRewards is a server-side hint selecting the optional Rewards vector representation. With Rewards nil, false omits the vector and true publishes a present empty vector. Any nonnil Rewards vector takes precedence, including a nonnil empty vector. It is not an additional native field or native Boolean.",
+  "per_value_roles": [
+    {
+      "value": false,
+      "condition": "Rewards is nil",
+      "encoding": "Rewards presence false; no count or elements emitted"
+    },
+    {
+      "value": true,
+      "condition": "Rewards is nil",
+      "encoding": "Rewards presence true; three-bit count 0"
+    },
+    {
+      "value": "either",
+      "condition": "Rewards is nonnil",
+      "encoding": "Rewards presence true and its actual count/items; the hint does not change encoding"
+    }
+  ],
+  "native_contract": {
+    "player_schema": "808006e0",
+    "field_count": 4,
+    "fields": [
+      "optional 64-bit identity at+0",
+      "distinct mandatory Boolean Unknown08 at+8",
+      "optional statistics at+c",
+      "optional Rewards at+110"
+    ],
+    "rewards_count_wrapper": "808040d7",
+    "count_width_bits": 3,
+    "rewards_array": "808042fd",
+    "capacity": 4,
+    "item_selector": "808019a8",
+    "separate_clear_boolean": false,
+    "detail": "The four-field schema is completely enumerated. The only mandatory Boolean is the existing Unknown08; the source hint reuses Rewards presence/count and adds no scalar."
+  },
+  "actual_codec_execution": {
+    "root": "/tmp/d1-clear-rewards053",
+    "host": "epyc2",
+    "GoCPUs": 2,
+    "returncode": 0,
+    "executed_alternatives": 8,
+    "scope": "Exact current two target codec files on the sealed Alert production dependency overlay; no full-current-tree test or serving claim.",
+    "nil_false_bits": 1659,
+    "present_empty_bits": 1662,
+    "populated_bits": 4300,
+    "empty_equality": "Nil+true, nonnil-empty+false, and nonnil-empty+true match the complete accepted P04 frame1930 payload byte for byte. Nil+false removes only optional Rewards, all other native fields/presence held.",
+    "populated_equality": "For each accepted populated frame1119/1981, either hint retains byte-identical complete payload.",
+    "independent_decode": "All eight generated alternatives and three selected originals consume exact full native schemas and zero padding; deduplicated four complete native records retained."
+  },
+  "historical_endpoint": {
+    "root_review": 160,
+    "review_id": "root-presentation-rewards003",
+    "case_id": "presentation::ActivityScoreboardPlayer.Rewards",
+    "accepted_source_id": "sym_d96a2df7c2b708580815f739",
+    "accepted_effect": "Two existing owned item snapshots \u2192 present empty \u2192 same two removes/restores glove/rifle art in refreshed solo Activity Rewards page.",
+    "actual_treatment": "The frozen private visualRewardsTransition always assigned players[0].Rewards=&desired and ClearRewards=false, including the present-empty treatment. It did not intervene on ClearRewards.",
+    "frozen_current_join": "The exact Rewards presence/count encoder block in the actual frozen P04 source equals the current block. Current source alternatives reach the same exact reviewed payload, without inheriting a live hint intervention.",
+    "source_decode_sha256": "f5f4402c3e366457c586f8ae097e01ed8f05dcd008e657d939d7b43895a1854d",
+    "selected_frames": [
+      1119,
+      1930,
+      1981
+    ]
+  },
+  "proposed_owner_metadata": {
+    "meaning_status": "qualified_source_publication_hint",
+    "disposition": "source_binding_rewards_optional_vector_publication_hint",
+    "dynamic_result": "not_run (unchanged)",
+    "boolean_alternative_role": "Source-side conditional publication choices, not native Boolean or enum alternatives.",
+    "acceptance_replacement": "Source contract is established by exact current codec execution and native schema; a separate screenshot/Boolean ABA is not a valid missing requirement for this hint. The accepted Rewards endpoint keeps its own original causal scope."
+  },
+  "suggested_source_comment": "ClearRewards publishes an empty Rewards vector when Rewards is nil. It is an encoder hint, not a native Boolean; nonnil Rewards takes precedence.",
+  "limits": [
+    "No new visual verification, causal result, native Boolean, native enum value or live ClearRewards intervention is claimed. Original dynamic results stay not_run.",
+    "The prior Rewards result remains confined to the refreshed solo Results page and its exact owned snapshots; hot updates, multiplayer slots, grants and earned completion remain separate.",
+    "The mandatory native Unknown08 Boolean stays unknown and separate. No Rewards child Quantity/Kind/State, parent carrier or neighboring source is promoted.",
+    "False does not universally mean retain: a nonnil empty Rewards vector with false still publishes empty. Both named source choices are conditional on pointer presence.",
+    "Source files were not edited. No server/emulator/GPU/account controls, inventory edits or root ledger/master changes were made."
+  ],
+  "proof_files": [
+    {
+      "file": "presentation/clear-rewards-publication053/clear_rewards_source053_test.go.txt",
+      "sha256": "7c7548dbb97d2297446b4d21d1d1282a6ae0eb00b4340b2104263af3eb801fad",
+      "bytes": 3427
+    },
+    {
+      "file": "presentation/clear-rewards-publication053/execution-inputs001.json",
+      "sha256": "ad5be38f3b9586b5e1c0b23339c4452ae5a79a12d3f2d5668b8187a3a813be81",
+      "bytes": 1013
+    },
+    {
+      "file": "presentation/clear-rewards-publication053/execution001.json",
+      "sha256": "3ac502ca29c52b4b91e80550235953f1daaefa0c530968764298486dedc8cae0",
+      "bytes": 1476
+    },
+    {
+      "file": "presentation/clear-rewards-publication053/actual-codec-output001.json",
+      "sha256": "6a42d511c891c7ccb0b2f62b0c68ec53c9939d0379d41a77469dddcb33f87754",
+      "bytes": 6837
+    },
+    {
+      "file": "presentation/clear-rewards-publication053/overlay.json",
+      "sha256": "d8e4fb8098ec6d4e3d05a3ba33acb04ca08d21d69defa214218c3021ef1d687d",
+      "bytes": 2982
+    },
+    {
+      "file": "presentation/clear-rewards-publication053/decode053.py",
+      "sha256": "931c22475925b307ed195d696ba9188ea7263bcdf7b4e04dd2f4c32dc204b628",
+      "bytes": 4125
+    },
+    {
+      "file": "presentation/clear-rewards-publication053/complete-native-decode001.json",
+      "sha256": "c2c92fae08f4cca086c5002c96e00c150703f81be6d26eb14503a99ba186871c",
+      "bytes": 236316
+    },
+    {
+      "file": "presentation/clear-rewards-publication053/native-schema001.json",
+      "sha256": "09c3229e153b3392fcfc588544e3ef92b91d29dd1d89c7b01c4ddadb8917d747",
+      "bytes": 7123
+    },
+    {
+      "file": "presentation/clear-rewards-publication053/frozen-current-codec-join001.json",
+      "sha256": "35e1e2142e97ec69ab545d770dc1e84ec75e75b4fde2b3c200e243df14ed4cb0",
+      "bytes": 798
+    },
+    {
+      "file": "presentation/clear-rewards-publication053/selected-original-payloads001.json",
+      "sha256": "ceb3950103b2573c9e4c3ee67389df4ed3db967120bf65fd41a0441179ee2d30",
+      "bytes": 3617
+    }
+  ],
+  "current_source_pins": [
+    {
+      "file": "v2/internal/bap/activity_scoreboard.go",
+      "sha256": "97ed68b8480b72fe70cf8c396c94db11943a4382b0a20bc87ce87c5397af41f8"
+    },
+    {
+      "file": "v2/internal/bap/mission_rewards.go",
+      "sha256": "54910ba20235d9ae660d8e808527c5cd25e36632784a662953d9fa57f40ee567"
+    },
+    {
+      "file": "tools/offline_schema_record.py",
+      "sha256": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb"
+    },
+    {
+      "file": "tools/resolve_bap7b_descriptors.py",
+      "sha256": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5"
+    },
+    {
+      "file": "notes/mission-reconciliation.md",
+      "sha256": "9ab58dade47704a3251b7e896f1abeff48494f507b5cbc4334ffe30576cec36e"
+    }
+  ],
+  "retained_evidence_pins": [
+    {
+      "file": "presentation/P04-rewards003-result.json",
+      "sha256": "87837861928fcf16bc8224581ff0484b8d5bb24d41726ed31d93d9d9cc9df778"
+    },
+    {
+      "file": "presentation/rewards-root-independent-review003.json",
+      "sha256": "22bfa2f7dbbb2e5344a73eeb09a70ac941936235854434b109bd9f36776cb8bc"
+    },
+    {
+      "file": "presentation/P04-rewards-vector.go.tmpl",
+      "sha256": "a571d356bfe949eafafb6c9dd2a983207a383aded9ad19123e9ef701e88eb5c9"
+    },
+    {
+      "file": "presentation/P04-rewards-vector-test.go.tmpl",
+      "sha256": "571f5533c147f7f6dd85b3b4f8ba24b7740998db847dfe601c3f3ef7de705b51"
+    },
+    {
+      "file": "presentation/P04-rewards-v3-final-provenance.json",
+      "sha256": "474c7cc4a66308cce04339df8630de2bf03e473e03c3ca534d8257f32f1c8c5c"
+    }
+  ],
+  "new_visual_experiments": 0,
+  "new_native_fields": 0,
+  "new_source_ids": 0
+}

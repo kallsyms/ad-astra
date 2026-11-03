@@ -1,0 +1,886 @@
+{
+  "updated_utc": "2026-10-29T15:39:59.989553+00:00",
+  "status": "Root247 records scoped inconclusive DB Channel roster routing. Prior accepted equipment fields remain unchanged; no equipment runtime is active.",
+  "scope": "Named field/enum meaning in a qualified consumer. Additional transactions, eligibility/precedence combinations, policy branches and per-asset rows are limitations, not new completion gates. Source aliases do not receive new dynamic acceptance automatically.",
+  "accepted_evidence_to_reuse": [
+    {
+      "consumers": "Native stack count and account balance/type selection",
+      "cases": [
+        "equipment.native.material.stack_count",
+        "equipment.native.currency.glimmer_balance",
+        "equipment.native.currency.hash_selection"
+      ],
+      "evidence": [
+        "eq-currency-hash-002-result.json",
+        "eq-glimmer-001-result.json",
+        "eq-material-count-001-result.json"
+      ],
+      "limit": "Use exact existing IDs from runtime-semantic-cases.json if these shorthand currency names differ; no new quantity/currency widget is proposed."
+    },
+    {
+      "consumers": "Native creation/base level, quality and equip-required level",
+      "evidence": [
+        "eq-baselevel-001-result.json",
+        "eq-quality-001-result.json",
+        "eq-required-001-result.json"
+      ],
+      "limit": "Keep DB PowerLevel, native gameplay stat 11, tooltip Attack and Light separate."
+    },
+    {
+      "consumers": "Primary, five armor, shader, emblem, ship, vehicle, Ghost, emote, horn, Special and Heavy selection",
+      "evidence": [
+        "runtime-semantic-cases.json"
+      ],
+      "limit": "Preserve each exact selected/world/roster/menu route and observational asset association. No repeat blanket equipment trial."
+    },
+    {
+      "consumers": "Inventory discovery lock/message",
+      "cases": [
+        "equipment.native.discovery.shader_history",
+        "equipment.native.discovery.vehicle_history",
+        "equipment.native.discovery.heavy_history",
+        "equipment.native.discovery.special_history",
+        "identity.fixture.primary_discovery"
+      ],
+      "limit": "Named source consumers only; Special A2 crosses the documented native stream reconnect."
+    },
+    {
+      "consumers": "Native talent purchase request and acquired/selected menu state",
+      "cases": [
+        "equipment.native.talent.Lift.purchase",
+        "equipment.native.talent.native111.menu_acquisition_historical",
+        "equipment.native.talent.xp0.select_visibility"
+      ],
+      "limit": "Purchase/menu state, XP availability and gameplay ability are separate. Node-request operands can use an exact source association; do not repurchase these merely to count another field."
+    },
+    {
+      "consumers": "Acquired randomized sight property selector",
+      "cases": [
+        "equipment.native.talent.roll_property"
+      ],
+      "evidence": [
+        "eq-talent-rolls-001-result.json"
+      ],
+      "root_review": 128,
+      "limit": "Existing acquired Unwilling node6, Roll0 0/1/0; no numerical stat or all-grid proof."
+    },
+    {
+      "consumers": "Actual native Primary and Chest vault Store/Take selectors plus joined direction/legal count1",
+      "cases": [
+        "equipment.native.vault.deposit_primary_weapon",
+        "equipment.native.vault.withdraw_primary_weapon",
+        "equipment.native.vault.deposit_chest_armor",
+        "equipment.native.vault.withdraw_chest_armor",
+        "equipment.native.vault.direction_membership"
+      ],
+      "evidence": [
+        "eq-vault-roundtrip-001-result.json"
+      ],
+      "root_reviews": [
+        130,
+        131,
+        132,
+        133,
+        134
+      ],
+      "limit": "Four observed action values causal; joined ToVault/Amount/Operation contract observational. Special9a83 remains unsupported. Return ItemOrder/source changes disclosed."
+    },
+    {
+      "consumers": "Historical Essential Elements positional quest counter vector",
+      "cases": [
+        "equipment.native.quest.objective_counters_historical"
+      ],
+      "evidence": [
+        "eq-quest-counters-history-20260911-001-result.json"
+      ],
+      "root_review": 136,
+      "limit": "Accepted historical paired-counter root6 control only. No current producer, persistence/earning, final reset screenshot, full initial item-body or transmitted root5 claim. Do not repeat the same vector widget merely for business-policy caveats."
+    },
+    {
+      "consumers": "Per-instance palette Color in the fresh native roster-avatar route",
+      "cases": [
+        "equipment.native.item.dye_color.roster"
+      ],
+      "evidence": [
+        "eq-item-dye-roster-001-result.json"
+      ],
+      "root_status": "accepted scoped causal, root139",
+      "limit": "Fresh roster-avatar consumer only. Channel is held and is not independently verified. No Character menu/peer/gameplay/import/API/MaterialVariant, shader-item or all-palette claim. Breathing/pose varies naturally; full-image pixel equality is not claimed.",
+      "root_review": 139
+    },
+    {
+      "consumers": "Installed talent-upgrade material-requirement selector",
+      "cases": [
+        "equipment.native.talent.material_requirement_variant"
+      ],
+      "source_ids": [
+        "sym_6fdf5d82988e1dbe753e514b"
+      ],
+      "evidence": [
+        "eq-material-requirement-variant-002-result.json"
+      ],
+      "status": "Independently accepted scoped causal control, root review 148.",
+      "limit": "Specific installed talent-upgrade material-requirement consumer and legal 0/1 contrast. No appearance material, purchase, earned XP, item/talent DB mutation, randomization/persistence policy, all-grid or all-value claim. Values 2/3 are source-domain inventory only; they have no separately declared named enum obligations.",
+      "root_review": 148
+    },
+    {
+      "consumers": "Mutable per-entry ItemOrder in the six-entry Primary drawer",
+      "cases": [
+        "equipment.native.reference.item_order.drawer"
+      ],
+      "evidence": [
+        "eq-reference-item-order-002-result.json"
+      ],
+      "root_review": 157,
+      "limit": "The same two existing carried Primary instances and six-entry drawer only. The static global sorting comparator and subtype/rarity precedence are unresolved. NextItemOrder remains 59 and receives no independent visual claim. No equip, grant, stack touch or counter allocation occurred. Sparse participation/clock traffic differs; all other S7b child hash multisets are held. No entire-stream equality or input/audio/stall-cause claim."
+    },
+    {
+      "consumers": "World Primary Attack value at native index 11",
+      "cases": [
+        "equipment.native.world.primary_attack_value",
+        "equipment.native.world.attack_index_association"
+      ],
+      "source_ids": [
+        "sym_36ee15f22b9b20ae7093b56e",
+        "sym_4862a155f727049fb7c7572a"
+      ],
+      "evidence": [
+        "eq-world-attack-native-001-result.json"
+      ],
+      "root_review": 181,
+      "limit": "Raw 5/100/5 changes ordinary damage 21/66/21 in held Marshal/Shank context. Native Value is causal; Attack index association is observational. Saved PowerLevel remains 2 and receives no causal promotion. Generic NativeStat.Index stays source-only/not-run; no extra visual field acceptance.",
+      "source_only_context_ids": [
+        "sym_59512c22bbdc830d1c547b71"
+      ]
+    },
+    {
+      "consumers": "Native Results outer reward-tile Quantity",
+      "cases": [
+        "equipment.native.results.outer_quantity"
+      ],
+      "canonical_case_ids": [
+        "presentation::missionRewardItem.Quantity"
+      ],
+      "source_ids": [
+        "sym_3876702d5c71fc64b9a2ebe1"
+      ],
+      "evidence": [
+        "eq-results-quantity-001-result.json",
+        "results-quantity-root-independent-review001.json"
+      ],
+      "root_review": 183,
+      "limit": "One legal owned Weapon Parts tile count2/3/2 with complete State/Kind and inventory stack3 held. No earned reward, actual delivery, arbitrary item/category/value, StackCount or final CUI getter claim.",
+      "executor_lane": "equipment",
+      "owner_lane": "presentation"
+    },
+    {
+      "consumers": "Actual World grenade-pattern gameplay selector, separate from item selected triples",
+      "cases": [
+        "equipment.native.talent.world_grenade_pattern"
+      ],
+      "canonical_case_ids": [
+        "equipment::equipment.native.talent.world_grenade_pattern"
+      ],
+      "source_ids": [],
+      "source_name_association_only": [
+        "sym_22b8a5d4bb3a0b02f49e31d2"
+      ],
+      "evidence": [
+        "eq-selected-grenade-001-result.json",
+        "world-grenade-pattern-root-independent-review001.json"
+      ],
+      "root_review": 185,
+      "limit": "Only the actual 80801855 field 4, slot 0 World consumer in the prepared Striker context. B at 2 seconds has transient renderer corruption; later field is readable. Within-phase pose is held, with up to 0.000437 metres of cross-phase position settlement. Ordinary pre-login quest/header/reference and final profile deltas are disclosed. Catalog AbilityPatterns is a source/name association; no item Abilities, Nodes, XP or perk causal promotion."
+    },
+    {
+      "consumers": "Named Pulse Grenade editor ring and Swap prompt from one received Nodes byte",
+      "cases": [
+        "equipment.native.talent.nodes.pulse_editor_prompt"
+      ],
+      "canonical_case_ids": [
+        "equipment::sym_0dfe23e5ae17686eb79763c3"
+      ],
+      "source_ids": [
+        "sym_0dfe23e5ae17686eb79763c3"
+      ],
+      "evidence": [
+        "eq-talent-nodes-001-result.json",
+        "talent-nodes-root-independent-review001.json"
+      ],
+      "root_review": 187,
+      "limit": "This is an editor-state witness. It does not establish that 0/1 independently means unacquired/acquired. A and A2 retain both same-set Flashbang Nodes[15]=1 and Pulse Nodes[16]=1 while the stored ability triple and World select Flashbang. Native legality of that joint prepared state is not established; the original legal unselected acquisition framing is withdrawn. No all-Nodes, selected Abilities, catalog, XP, perk, purchase/switch or gameplay promotion."
+    },
+    {
+      "consumers": "Current item XP element 0 controls native Lift Select availability",
+      "cases": [
+        "equipment.native.talent.xp0.select_visibility"
+      ],
+      "canonical_case_ids": [
+        "equipment::equipment.native.talent.xp0.select_visibility"
+      ],
+      "source_ids": [
+        "sym_9c73a57cd89b9fe0e777b371"
+      ],
+      "evidence": [
+        "eq-talent-Lift-001-result.json",
+        "../inventory/root-result-reviews.jsonl"
+      ],
+      "root_review_id": "root-equipment-lift-xp-select-001",
+      "accepted_member": "TalentState.XP[0]",
+      "values": [
+        3210,
+        4999,
+        5000,
+        3210
+      ],
+      "held_context": "Striker grid132/progression109; only Flashbang node15 active in the grenade set; Lift node0 inactive; all Nodes/Abilities/other XP held.",
+      "limit": "Existing reviewed availability-prompt witness only. Ring decrease, Daily/Weekly, purchase enforcement and Lift gameplay are separate. No repeat trial is needed."
+    },
+    {
+      "consumers": "Own P3 roster cached stat0 value controls the two yellow Light labels",
+      "cases": [
+        "equipment.native.roster.stat0_value"
+      ],
+      "canonical_case_ids": [
+        "equipment::equipment.native.roster.stat0_value"
+      ],
+      "source_ids": [],
+      "source_name_association_only": [
+        "sym_bc1cc48ec561c09c061b89b0"
+      ],
+      "evidence": [
+        "eq-roster-light-stat0-001-result.json",
+        "roster-light-stat0-root-independent-review001.json"
+      ],
+      "root_review": 190,
+      "values": [
+        1,
+        42,
+        1
+      ],
+      "limit": "This is an actual native roster consumer. Its Go publisher writes a local c.Light-derived scalar; it does not instantiate investment.NativeStat.Value. No generic NativeStat.Value/Index or DB Light units, World/combat, equipped stats or other consumer is promoted."
+    },
+    {
+      "consumers": "Ordinary Rahool Leg Armor Engram Decode at Sale 113",
+      "cases": [
+        "equipment.native.vendor.cryptarch_sale"
+      ],
+      "canonical_case_ids": [
+        "equipment::sym_2c6bf0d1412ba199e3f08e1f"
+      ],
+      "source_ids": [
+        "sym_2c6bf0d1412ba199e3f08e1f"
+      ],
+      "evidence": [
+        "eq-cryptarch-sale-001-result.json",
+        "cryptarch-sale-root-independent-review001.json"
+      ],
+      "root_review": 194,
+      "scope": "Observed one actual Vendor 17 / Sale 113 exchange with readable cost, native request and publication, committed item replacement and unique output tooltip.",
+      "limit": "Observational evidence for the exact installed vendor/sale address 17/113 and its ordinary exchange. No isolated selector mutation, all-sale result, retail roll weights, timestamp semantics, reputation, item-stat units, equip action or earned input is claimed.",
+      "source_associations_only": [
+        "sym_99c8a30153dfd74bd55e9bd9",
+        "sym_b91fa87ba7883555edf1fd8b",
+        "sym_129cd493293bf18737f904cc",
+        "sym_967cbcf7243300f96c253c11"
+      ]
+    },
+    {
+      "consumers": "Master Rahool identity associated with native Vendor 17 in the same ordinary purchase",
+      "cases": [
+        "equipment.native.vendor.rahool_identity"
+      ],
+      "canonical_case_ids": [
+        "equipment::sym_99c8a30153dfd74bd55e9bd9"
+      ],
+      "source_ids": [
+        "sym_99c8a30153dfd74bd55e9bd9"
+      ],
+      "evidence": [
+        "eq-cryptarch-vendor-001-observation.json",
+        "cryptarch-vendor-root-independent-review001.json",
+        "re-cryptarch-sale-001/vendor-and-visible-member-review002.json"
+      ],
+      "root_review": 195,
+      "same_experiment": "eq-cryptarch-sale-001",
+      "reuse_only": true,
+      "limit": "One observational Master Rahool interaction and native Vendor 17 request association. No independent selector mutation, other vendor values, spawned NPC GUID to table-row mapping, catalog field, cost, RewardProxyKind or loot-policy result. This reuses the same ordinary trial and adds no runtime or build."
+    },
+    {
+      "consumers": "Typed CostKind 0x87af identifies the actual displayed and consumed owned Leg Armor Engram",
+      "cases": [
+        "equipment.native.vendor.cryptarch_cost_kind"
+      ],
+      "canonical_case_ids": [
+        "equipment::sym_967cbcf7243300f96c253c11"
+      ],
+      "source_ids": [
+        "sym_967cbcf7243300f96c253c11"
+      ],
+      "evidence": [
+        "eq-cryptarch-cost-kind-001-observation.json",
+        "cryptarch-cost-kind-root-independent-review001.json",
+        "re-cryptarch-sale-001/cost-kind-source-join-review003.json"
+      ],
+      "root_review": 196,
+      "same_experiment": "eq-cryptarch-sale-001",
+      "reuse_only": true,
+      "limit": "Exact-value observational binding for local typed CostKind 0x87af in the one 17/113 sale. CostKind is not an extra request operand. No independent mutation, quantity, eligibility, other cost, reward probability, proxy, receipt-field or stat-unit result. Same ordinary trial; no new runtime or build."
+    },
+    {
+      "consumers": "Own fresh-roster chest arrangement-art selector197/780/197",
+      "cases": [
+        "equipment.native.roster.arrangement"
+      ],
+      "canonical_case_ids": [
+        "equipment::sym_a9644bc9023f9397f446d986"
+      ],
+      "source_ids": [
+        "sym_a9644bc9023f9397f446d986"
+      ],
+      "evidence": [
+        "eq-roster-arrangement-001-result.json",
+        "roster-arrangement-root-independent-review001.json"
+      ],
+      "root_review": 198,
+      "limit": "Own fresh-roster chest-art selector only, authored197/780/197 with Scoutmail identity/kind/pattern/palettes and other complete card fields held. No equip/abilities, public ArtArrangement fallback/Index/ClassHash, gameplay/remote/peer reader or other arrangement promotion. Existing head/weapon artifacts are excluded."
+    },
+    {
+      "id": "world-primary-weapon-pattern",
+      "canonical_case_ids": [
+        "equipment::sym_d5e36cea6038c1c93e440a7a"
+      ],
+      "source_ids": [
+        "sym_d5e36cea6038c1c93e440a7a"
+      ],
+      "case_id": "equipment.native.world.primary_weapon_pattern",
+      "root_review": 200,
+      "evidence": [
+        "eq-world-weapon-pattern-001-result.json",
+        "world-weapon-pattern-root-independent-review001.json"
+      ],
+      "scope": "Only received World Primary slot 6 weapon pattern 5/8/5 under held Marshal identity, art, stats and item state. Actual single released R1 pulse gives 1/3/1 rounds. Downstream weapon definition, magazine and initial ammo vary with the pattern. No roster/API aliases, other patterns, damage, element or independent item-kind/catalog claim."
+    },
+    {
+      "consumers": "Ordinary supported quest-vendor EventIndex action",
+      "cases": [
+        "equipment.native.vendor.quest_event_zavala"
+      ],
+      "source_ids": [
+        "sym_f44f049ab314074489210451"
+      ],
+      "evidence": [
+        "eq-zavala-vendor-event-001-result.json",
+        "zavala-event-root-independent-review001.json",
+        "zavala-event-root-readback-addendum001.json"
+      ],
+      "root_review": 204,
+      "limit": "Exact Event 28 observational association only. Original success publication/ACK precedes later Pony/cleanup refusal; ordinary readback confirms persisted reward without repeating action. No independent tuple, earned progress, probability or fixed-C1a runtime claim."
+    },
+    {
+      "consumers": "Received item progression selector and Upgrade ring/green node markers",
+      "cases": [
+        "equipment.native.talent.progression_selector"
+      ],
+      "canonical_case_ids": [
+        "equipment::sym_4a2edb13e7b8d4a8f2c1ab36"
+      ],
+      "source_ids": [
+        "sym_4a2edb13e7b8d4a8f2c1ab36"
+      ],
+      "evidence": [
+        "eq-talent-progression-001-result.json",
+        "talent-progression-root-independent-review001.json"
+      ],
+      "root_review": 205,
+      "limit": "Held XP10000 with diagnostic installed curves232/214/232; source ranks3/8/3. Insufficient materials prevent any Select/purchase availability claim. No gameplay, XP or other curve promotion."
+    },
+    {
+      "consumers": "Received talent-grid selector and named item tooltip/editor state",
+      "cases": [
+        "equipment.native.talent.grid_selector"
+      ],
+      "canonical_case_ids": [
+        "equipment::sym_5ddaaf45585fa3ef79325232"
+      ],
+      "source_ids": [
+        "sym_5ddaaf45585fa3ef79325232"
+      ],
+      "evidence": [
+        "eq-talent-grid-001-result.json",
+        "talent-grid-root-independent-review001.json"
+      ],
+      "root_review": 206,
+      "limit": "Diagnostic Grid338/279/338 only, held XP0/progression232 and sharedNodes0. Upgrade/Details cue, perksection and ring/materialcue qualify. B reopened image has a loading spinner; settled alternate layout, purchases and gameplay remain unverified."
+    },
+    {
+      "consumers": "Received item child compact kind and carried-item tooltip statistics/cue",
+      "cases": [
+        "equipment.native.item.raw_kind_tooltip"
+      ],
+      "canonical_case_ids": [
+        "equipment::sym_9d36a1f6736dc08fd4f15d1d"
+      ],
+      "source_ids": [
+        "sym_9d36a1f6736dc08fd4f15d1d"
+      ],
+      "evidence": [
+        "eq-item-raw-kind-001-result.json",
+        "item-raw-kind-root-independent-review001.json"
+      ],
+      "root_review": 208,
+      "limit": "Only child RawKind 8e0e/8e17/8e0e changes. Magazine presentation, stat bars and Equip cue qualify. Name/flavor/Attack 5 stay held; reference Kind is fixed. Explicit inconsistent diagnostic copies; no firing, equip, name-selector or malformedness claim."
+    },
+    {
+      "consumers": "Exact local QuestVendorBinding.VendorIndex9 in the existing ordinary Zavala transaction",
+      "canonical_case_ids": [
+        "equipment::sym_eecffd12ecbdeb03616be359"
+      ],
+      "source_ids": [
+        "sym_eecffd12ecbdeb03616be359"
+      ],
+      "evidence": [
+        "vendor-index-root-independent-review001.json",
+        "zavala-vendor-index-root213-owner-integration.json"
+      ],
+      "root_review": 213,
+      "same_experiment": "eq-zavala-vendor-event-001",
+      "reuse_only": true,
+      "limit": "Exact QuestVendorBinding.VendorIndex9 matches the observed signed vendor operand in the existing Zavala0388 transaction and visible Talk to Zavala dialog. One local binding association, no independent mutation. No independent VendorIndex causality, all-vendor mapping, public vendor hash, choice/eligibility/sale/action semantics or broad tuple/alias promotion. No new ordinary action/runtime/build or experiment count. EventIndex remains the separately scoped root204 result."
+    },
+    {
+      "consumers": "Selected-reference compact kind and carried tooltip identity/presentation",
+      "cases": [
+        "equipment.native.selected_reference.kind_tooltip"
+      ],
+      "canonical_case_ids": [
+        "equipment::sym_cc658870137f6645614229d3"
+      ],
+      "source_ids": [
+        "sym_cc658870137f6645614229d3"
+      ],
+      "evidence": [
+        "eq-selected-reference-kind-001-result.json",
+        "selected-reference-kind-root-independent-review001.json"
+      ],
+      "root_review": 214,
+      "limit": "Only reference Kind changes at slot 93 while the item child RawKind stays 8e0e. Tooltip name, flavor text, drawer icon, stat/Magazine section and Equip cue change and restore. The diagnostic inconsistent pairing does not establish retail conversion, malformedness, interchangeability or gameplay."
+    },
+    {
+      "consumers": "Exact local QuestVendorBinding.ActionIndex0 in the existing ordinary Zavala transaction",
+      "canonical_case_ids": [
+        "equipment::sym_17b526cd517c0ea2eaf83a30"
+      ],
+      "source_ids": [
+        "sym_17b526cd517c0ea2eaf83a30"
+      ],
+      "evidence": [
+        "vendor-action-index-root-independent-review001.json",
+        "zavala-action-index-root215-owner-integration.json"
+      ],
+      "root_review": 215,
+      "same_experiment": "eq-zavala-vendor-event-001",
+      "reuse_only": true,
+      "limit": "Exact local QuestVendorBinding.ActionIndex0 matches the signed action operand in the already-observed Zavala Accept Titan Gear transaction. One binding/action association, no independent selector intervention. No generic action0 meaning, action enum universe, SaleIndex/ChoiceHash/eligibility/reward policy, independent causal selector or whole-tuple promotion. No new experiment count. DB forwarding aliases are not separately promoted merely by this association."
+    },
+    {
+      "consumers": "Local QuestVendorBinding.ChoiceHash associated with ordinary Banshee Marshal-A choice/grant",
+      "cases": [
+        "equipment.native.vendor.quest_choicehash_banshee"
+      ],
+      "canonical_case_ids": [
+        "equipment::sym_e695778ba6258f3c5a6d5b63"
+      ],
+      "source_ids": [
+        "sym_e695778ba6258f3c5a6d5b63"
+      ],
+      "evidence": [
+        "eq-quest-choicehash-001-result.json",
+        "choicehash-root-independent-review002.json"
+      ],
+      "root_review": 235,
+      "limit": "Observational local policy association only: the client sends the native tuple, not ChoiceHash. No isolated selector intervention, other choice/content values, neighboring field/enum, weapon use/stat units or earned progression claim. Disclosed same-parent step replacement and stage32 700-to-500 preparation precede the ordinary action. Separate EPYC237 setup-only failure is excluded."
+    },
+    {
+      "consumers": "Installed TalentStep.PassivePerks and ordinary carried-item descriptive perk list",
+      "cases": [
+        "equipment.native.talent.passive_perks_descriptive_list"
+      ],
+      "canonical_case_ids": [
+        "equipment::sym_98940946e6db1dd4fd133d1e"
+      ],
+      "source_ids": [
+        "sym_98940946e6db1dd4fd133d1e"
+      ],
+      "evidence": [
+        "eq-passive-perks277-001-result.json",
+        "passive-perks277-root-independent-review002.json"
+      ],
+      "root_review": 240,
+      "limit": "Observational installed-data/source association only. Ordinary wire carries talent selection, not a literal277 field. No isolated PassivePerks intervention, World field8/9/5 routing, executable grenade capacity/charge modifier, equip/throw behavior, Y2 substitution, sampled live widget instance or adjacent field promotion. Diagnostic item/XP/node preparation is unearned; prior EPYC/NVIDIA setup failures are separate."
+    },
+    {
+      "consumers": "TalentStep.AbilityPatterns ordinary selected-property\u2192World pattern source resolution",
+      "cases": [
+        "equipment.native.talent.ability_patterns_ordinary_source_resolution"
+      ],
+      "canonical_case_ids": [
+        "equipment::sym_22b8a5d4bb3a0b02f49e31d2"
+      ],
+      "source_ids": [
+        "sym_22b8a5d4bb3a0b02f49e31d2"
+      ],
+      "evidence": [
+        "ability-patterns-root241-owner-link001.json",
+        "ability-patterns-root-independent-review002.json",
+        "../presentation/ability-patterns-switch-runtime002-result.json"
+      ],
+      "root_review": 241,
+      "executor_lane": "presentation",
+      "limit": "Observational ordinary source resolution only: fixed catalogue, selected Flashbang/Pulse properties resolve to World32/23 with expected passive208 coeffect. Two real UI0322 directions span an exact reached-B restart, not uninterrupted same-life A/B/A. First stall cause unresolved. No isolated catalogue intervention, new throw/damage, all nodes/slots/classes, or visual promotion of six new policy declarations. Root185 World-only causal and old item-only inconclusive scopes remain unchanged."
+    },
+    {
+      "consumers": "TalentState.Abilities carries the selected node/step/ability triple used by ordinary subclass selection. The observed slot0 triple15/0/0 to16/0/0 and back accompanies visible Flashbang/Pulse selection and the normal resolved World build. Nodes and passive contributions change with selection; this is observational association, not an isolated triple intervention.",
+      "cases": [
+        "equipment.native.talent.abilities_ordinary_selection"
+      ],
+      "canonical_case_ids": [
+        "equipment::sym_dd38f0cc1e4b13bc093f2d00"
+      ],
+      "source_ids": [
+        "sym_dd38f0cc1e4b13bc093f2d00"
+      ],
+      "evidence": [
+        "talent-abilities-root242-owner-link001.json",
+        "talent-abilities-existing-root-review001.json"
+      ],
+      "root_review": 242,
+      "executor_lane": "presentation",
+      "same_experiment_reuse": true,
+      "new_runtime_count": 0,
+      "limit": "Observational association; Nodes15/16 and passive208 cochange, so no isolated Abilities sufficiency or catalogue causality. Reached-B continuation is disclosed; no uninterrupted same-life A/B/A and no stall-fix claim. Old item-only selected-grenade gameplay inconclusive and root185 World causal scope remain unchanged. No throw/cooldown/damage or all-array/slot coverage."
+    },
+    {
+      "consumers": "ItemVisualDefinition.DefaultDyes supplies the held Scoutmail default palettes in the observed Default Shader states. Empty shader dye lists, no instance overrides and no locked dyes leave the definition palettes567/568/569; ordinary Chatterwhite selection replaces them and Default Shader restores the original visible armor colors.",
+      "cases": [
+        "equipment.definition.item.default_dyes_fallback"
+      ],
+      "canonical_case_ids": [
+        "equipment::sym_b1399e5a905b7bf45ec82dfc"
+      ],
+      "source_ids": [
+        "sym_b1399e5a905b7bf45ec82dfc"
+      ],
+      "evidence": [
+        "default-dyes-root243-owner-link001.json",
+        "default-dyes-existing-root-review001.json"
+      ],
+      "root_review": 243,
+      "executor_lane": "equipment",
+      "same_experiment_reuse": true,
+      "new_runtime_count": 0,
+      "limit": "Source/default supplier association under an ordinary shader identity change; no isolated DefaultDyes intervention or universal material/default-list claim. Root139 explicit equal-default overrides are not used as fallback proof. No ItemDye.Channel, palette interchangeability, new Color or sibling field promotion. The full World is decoded but whole World A/A2 equality is not claimed."
+    },
+    {
+      "consumers": "TalentNodeUpgradeRequest.SwitchOnly is the server request mode derived from actual native0322 Swap actions. Both observed directions persist true, select the ordinary switch transaction and publish the visibly selected grenade. It is not a transmitted Boolean or an independently varied visual flag.",
+      "cases": [
+        "equipment.native.talent.switch_only_request_mode"
+      ],
+      "canonical_case_ids": [
+        "equipment::sym_fc61281288eecbc7acd77db3"
+      ],
+      "source_ids": [
+        "sym_fc61281288eecbc7acd77db3"
+      ],
+      "evidence": [
+        "switch-only-root244-owner-link001.json",
+        "switch-only-existing-root-review001.json"
+      ],
+      "root_review": 244,
+      "executor_lane": "presentation",
+      "same_experiment_reuse": true,
+      "new_runtime_count": 0,
+      "limit": "A derived server request-mode field and ordinary action association, not a separately transmitted or independently visual Boolean. No fresh false contrast, 0321 purchase, arbitrary Boolean intervention or all branch/policy coverage. Same forward-stall/reached-B restart limits as Abilities; no new runtime or invented second independent visual experiment."
+    }
+  ],
+  "grounded_executable_contrasts": [],
+  "needs_native_consumer_re": [
+    {
+      "id": "per-instance-dye-channel-consumer",
+      "canonical_case_ids": [
+        "equipment::sym_641f471225a8d6e8d370a0e0"
+      ],
+      "source_ids": [
+        "sym_641f471225a8d6e8d370a0e0"
+      ],
+      "controls": [
+        "ItemDye.Channel"
+      ],
+      "finding": "Root139 accepted held-channel Color sensitivity. Root153 native Channel permutation and root247 normal DB Channel0/1/0 routing both restore exactly but do not establish a reliable visible material-region reversal. In003 the entire A/A2 card equals prior139 whiteB; B also assigns white3805 to channel1 and does not reproduce the earlier all-default dark control.",
+      "next_definition_work": "No repeat palette/channel sweep or new runtime. Need a concrete final cache/material-region binding or a different source-grounded sensitive recipient before another trial. Preserve prior139 Color and243 DefaultDyes.",
+      "reader_limit": "Earlier002 permutes emitted native Channel only. Separate003 changes one saved DB Channel with Color3805 held; normal resolution changes two emitted Color leaves while channel indices stay0/1/2. Native cache lookup is source qualified, but no final applied material/cache readback or sensitive region is qualified. No field-unused/naming/cache-cause conclusion.",
+      "evidence": [
+        "re-dye-consumers-001/source-review.json",
+        "re-dye-consumers-001/proposed-roster-contrast.json",
+        "eq-item-dye-001-result.json",
+        "eq-item-dye-channel1-002-result.json",
+        "re-item-dye-channel-001/source-review.json",
+        "re-item-dye-channel-001/proposed-native-contrast.json",
+        "re-item-dye-channel-001/proposed-native-channel-permutation.json",
+        "eq-native-dye-channel-roster-002-result.json",
+        "re-item-dye-channel-001/native-channel-002-evidence.json",
+        "re-item-dye-channel-001/archive-verification-002.json",
+        "dye-channel-root-review002.json",
+        "item-dye-channel-root247-owner-link003.json",
+        "item-dye-channel-root-inconclusive003.json",
+        "eq-item-dye-channel-routing-003-result.json",
+        "re-item-dye-channel-001/pre-root-result003.json",
+        "re-item-dye-channel-001/cohort-native-db-summary003.json",
+        "re-item-dye-channel-001/root139-comparison003.json",
+        "re-item-dye-channel-001/archive-verification003.json"
+      ],
+      "root_review": 247,
+      "prior_root_reviews": [
+        153
+      ]
+    },
+    {
+      "id": "quest-transmitted-root5-consumer",
+      "canonical_case_ids": [
+        "equipment::sym_50c78ad58f59ea5207e005e3"
+      ],
+      "source_ids": [
+        "sym_50c78ad58f59ea5207e005e3"
+      ],
+      "controls": [
+        "RuntimeItemState.ObjectiveSelectors"
+      ],
+      "finding": "Root136 accepted the historical positional root6 counter display. The separate root5 vector at native +0x78 remains a copied installed-selector/codec field without a qualified visible reader. Follow-up004 closes the previous concrete computed-value merge lead: its typed caller passes nested talent state, resolves Grid/installed expressions, and evaluates them over a zeroed temporary flag/scalar context.",
+      "next_definition_work": "No native trial is ready. A concrete non-codec reader must load received keyed-item bytes +0x78 through +0x87 and forward them to an identified UI or transaction. The known journal lookup and direct item-counter merges use installed selectors plus root6; the computed-expression route is separate talent policy. Do not repeat root6 or generic expression controls as root5 proof.",
+      "reader_limit": "Root5 is eight biased signed16 values. Current source copies installed +0x28 value selectors here, but the native getter uses the installed list directly and reads root6 positionally. No broader visible root5 consumer has been identified.",
+      "evidence": [
+        "eq-quest-counters-history-20260911-001-result.json",
+        "re-quest-objectives-001/native-reader-contract.json",
+        "re-quest-objectives-001/historical-native-publications.json",
+        "re-quest-objectives-001/selector-default-writer-followup-002.json",
+        "re-quest-objectives-001/selector-merge-reader-boundary-003.json",
+        "re-quest-objectives-001/selector-computed-route-boundary-004.json"
+      ]
+    },
+    {
+      "id": "next-item-order-allocation-visible-consumer",
+      "canonical_case_ids": [
+        "equipment::sym_3ec6b26e7cffdd22e0ce76ac"
+      ],
+      "source_ids": [
+        "sym_3ec6b26e7cffdd22e0ce76ac"
+      ],
+      "controls": [
+        "CharacterInvestmentState.NextItemOrder"
+      ],
+      "finding": "Distinct native allocation header +0x30. Read-only original Vault association now independently joins pre-Take header 57/58 to the returned ItemOrder 57/58 and published next header 58/59. Existing visual evidence qualifies returned item membership, not a separate controlled header effect.",
+      "next_definition_work": "No header-only/grant/counter trial. Preserve the numerical allocator association and its existing visible membership context without causal visual promotion. The per-entry order consumer is independently accepted in root review 157.",
+      "reader_limit": "Ordinary selected field 3.0 is biased signed32. Producer monotonic recovery observes existing orders and receipts, so an arbitrary lowered DB header may be repaired on initialization and cannot be treated as a native scalar control.",
+      "evidence": [
+        "re-reference-order-001/source-review.json",
+        "re-reference-order-001/native-source-manifest.json",
+        "eq-reference-item-order-002-result.json",
+        "re-reference-order-001/original-vault-allocation-join.json",
+        "re-reference-order-001/next-item-order-source-association-001.json"
+      ],
+      "status": "Source-qualified allocation role; separate visible consumer unresolved. No runtime scheduled."
+    },
+    {
+      "id": "character-progression-reputation-widget",
+      "canonical_case_ids": [
+        "equipment::sym_8d3165d6550d4f47ecfa3957"
+      ],
+      "source_ids": [
+        "sym_8d3165d6550d4f47ecfa3957"
+      ],
+      "controls": [
+        "CharacterProgression.Values[0] at selected slot13"
+      ],
+      "status": "Root220 scoped inconclusive; source investigation only, no runtime ready.",
+      "finding": "Exact current component0/1500/0 with held definition126, count37 and zero siblings was completely sent/restored. Rahool Reputation Details stayed the same descriptive Crypto-Archeology Reputation popup; B/A2 ordinary close/reopen supplied no numeric/bar oracle.",
+      "next_definition_work": "Bind actual Rahool Reputation Details region to the configured public progression-hash property (concrete caller007cea34 parent+50) or its exact alternate supplier caller, then numerical/bar output properties. All8 direct008271e0 calls pass suppression0; seven use parent-context getter readiness. No omitted server-enable field or descriptive-only design is proved. No further graph expansion/runtime until that exact authored binding is available.",
+      "reader_limit": "Whole-write/native schema qualification does not prove application to the displayed widget. No absent/rejected/unused/cache-precedence inference. Current embedded package-derived curve source is recorded; no new raw table qualification.",
+      "evidence": [
+        "eq-character-progression-values-001-result.json",
+        "character-progression-values-root-independent-review001.json",
+        "re-character-progression-values-001/compact-review-receipt001.json",
+        "re-character-progression-values-001/widget-consumer-source-followup002.json",
+        "re-character-progression-values-001/widget-caller-input-source-followup005.json"
+      ],
+      "root_review": 220,
+      "native_source_followup": "re-character-progression-values-001/widget-caller-input-source-followup005.json"
+    }
+  ],
+  "no_separate_visible_scalar_claim_or_source_reuse": [
+    {
+      "id": "node-request-index-source-association",
+      "canonical_case_ids": [
+        "equipment::sym_6268a0f515badc152dd2ba63",
+        "equipment::sym_16762204c3b54b24c6237d78"
+      ],
+      "source_ids": [
+        "sym_6268a0f515badc152dd2ba63",
+        "sym_16762204c3b54b24c6237d78"
+      ],
+      "controls": [
+        "TalentNodeUpgradeRequest.NodeIndex"
+      ],
+      "proposed_association": "Existing actual Lift request 752 is0321/itemkey/biased node0, with native commit/published acquired Node0. Historical native111 has actual purchases15/0/20 and named Flashbang/Lift/Fist menus. Parser decodes payload byte10 minus128, forwarding the same integer into DB request and exact installed grid lookup.",
+      "scope": "Submit source association to existing accepted purchase witnesses; no new purchase just to demonstrate this operand. This does not prove 0322 switch, exclusivity, all indices or ability gameplay."
+    },
+    {
+      "id": "reference-array-address",
+      "canonical_case_ids": [
+        "equipment::sym_2443c0138f22cd5ee6e9c4a5"
+      ],
+      "source_ids": [
+        "sym_2443c0138f22cd5ee6e9c4a5"
+      ],
+      "controls": [
+        "SelectedItemReference.Slot"
+      ],
+      "meaning": "Implicit index into fixed320-entry selected-reference array, distinct from native equipped slot and ItemOrder sorting metadata. It is not an independently serialized integer or a proven onscreen grid position.",
+      "scope": "Complete exact reader/writer source association; retain no separate UI-position claim. Do not fill/move arbitrary array addresses merely to create another widget."
+    },
+    {
+      "id": "quest-policy-prerequisites",
+      "canonical_case_ids": [
+        "equipment::sym_2fe79769ff28dc951068bc33",
+        "equipment::sym_720ec651a2e5b93288698a79"
+      ],
+      "source_ids": [
+        "sym_2fe79769ff28dc951068bc33",
+        "sym_720ec651a2e5b93288698a79"
+      ],
+      "controls": [
+        "QuestEligibility.MinLevel",
+        "QuestEligibility.History"
+      ],
+      "meaning": "Server predicate compares character.Level against minimum and exact StoredCharacterHistory source/value requirements. These are policy inputs, not additional native display scalars.",
+      "scope": "Source-only predicate contract plus typed level/history children; quest acquisition/availability effects remain scoped limitations. Do not turn every threshold/history combination into a completion gate."
+    },
+    {
+      "id": "external-placeholder-and-unsupported-native-actions",
+      "controls": [
+        "damageType external zero placeholder",
+        "api_item_state.tracked",
+        "native generic material Discard",
+        "native0196 unlock action",
+        "native Special-vault Store0x9a83"
+      ],
+      "evidence": [
+        "consumer-trial-groups.json",
+        "eq-material-discard-001-result.json",
+        "eq-weapon-dismantle-001-result.json",
+        "eq-vault-roundtrip-001-result.json"
+      ],
+      "scope": "Keep exact source-only/unsupported findings and existing no-op/rejection receipts. No kind-swapped surrogate field, no invented elemental enum or new gameplay behavior fix."
+    },
+    {
+      "id": "stored-power-origin-dependent-units",
+      "canonical_case_ids": [
+        "equipment::sym_740f0587d487b8f58b0bee47"
+      ],
+      "source_ids": [
+        "sym_740f0587d487b8f58b0bee47"
+      ],
+      "finding": "Stored PowerLevel has origin-dependent base/creation versus provider-primary-stat inputs. The accepted World Attack control overrides only the outgoing native value and holds DB PowerLevel 2. Preserve exact producer contracts; do not rename globally or infer its unit from this private projection.",
+      "evidence": [
+        "eq-world-attack-native-001-result.json",
+        "re-world-stats-001/source-review.json"
+      ],
+      "status": "Source/origin distinction retained; no new live trial scheduled."
+    },
+    {
+      "id": "item-selected-grenade-application-boundary",
+      "canonical_case_ids": [
+        "equipment::sym_dd38f0cc1e4b13bc093f2d00"
+      ],
+      "source_ids": [
+        "sym_dd38f0cc1e4b13bc093f2d00"
+      ],
+      "status": "Inconclusive gameplay application; no B throw.",
+      "finding": "Sole outgoing item node 15/16/15 publication restores exactly; received World, assembled and materialized patterns remain 32 after immediate and settled reads. The keyed native item cache was not read. No absent consumer or generic precedence claim. The separately accepted World selector does not promote this item field.",
+      "evidence": [
+        "eq-selected-grenade-001-result.json",
+        "world-grenade-pattern-root-independent-review001.json"
+      ]
+    }
+  ],
+  "source_gap_review": {
+    "input": "inventory/case-definition-gaps/equipment.json",
+    "reviewed_source_ids": 202,
+    "groups": 85,
+    "files": 57,
+    "root_status": "Accepted source-only; root scope1281. Seven internal policy enum values reviewed individually. No new dynamic acceptance.",
+    "contracts": "source-gap-contracts-20261027.jsonl",
+    "summary": "source-gap-contracts-20261027-summary.json"
+  },
+  "runtime_state": "Channel003 is fully closed: native700/1187/1573 standard-stopped, empty native process/tracked status; old displayclient, fresh client and all four phase servers exited/PID0. No equipment controller/assist/recorder/Go/RE lease. Original71 profile hashes/nsmtimes and source DB held. GPU handed back to actors; no further Channel trial.",
+  "cross_owner_unresolved_native_contexts": [
+    {
+      "id": "source1-summary-scalar37",
+      "canonical_case_ids": [
+        "equipment::equipment.generated.summary.scalar_id",
+        "equipment::equipment.generated.summary.scalar_value"
+      ],
+      "source_contract": "generated-response-dispatch-case-definitions.json",
+      "scope": "Identity reviewed the exact generated-source aliases. The emitted ID37/value2 source1 entry has no grounded visible consumer; preserve explicit not-run state. This is distinct from history, schedule availability and quest objective selectors; no arbitrary scalar mutation is planned."
+    }
+  ],
+  "pending_disjoint_source_review": {
+    "owner": "identity",
+    "scope": "Identity has prepared the 33 grant/reference/DB-item source associations and is reviewing a separate 36-ID talent/progression provider/import-wrapper group. It writes identity-only sidecars; no equipment runtime or owner-file edits are requested.",
+    "preserved_distinction": "NextItemOrder header (+0x30) is distinct from per-entry ItemOrder/meta1 (+0x14), quantity, capacity and lock bit.",
+    "candidate_source_ids": [
+      "sym_3ec6b26e7cffdd22e0ce76ac",
+      "sym_f6f769eeaf5b22b4842a509f"
+    ],
+    "next_action": "Retain exact existing case definitions and review the source proposal before choosing any distinct visible consumer; no automatic live transaction or launch."
+  },
+  "world_stat_source_canary": {
+    "status": "Superseded by scoped causal native Attack value cohort; earlier cache observations remain source-only.",
+    "evidence": "eq-world-attack-native-001-result.json",
+    "root_review": 181
+  },
+  "source_followup_without_new_runtime": [
+    {
+      "question": "Native same-set node step state versus durable acquisition and current purchase/switch policy",
+      "source_ids": [
+        "sym_0dfe23e5ae17686eb79763c3"
+      ],
+      "evidence": "re-talent-nodes-001/editor-source-review001.json",
+      "status": "Root independently source-qualified same-set step-state interpretation; neutral comment/current note applied. Current switch support and sibling-retention policy gaps remain unfixed.",
+      "existing_witness": "equipment.native.talent.nodes.pulse_editor_prompt",
+      "limit": "No new visual ledger row, runtime or policy change. The root187 both-nonzero fixture remains explicitly possibly inconsistent.",
+      "root_source_review": "talent-nodes-source-root-review002.json"
+    }
+  ],
+  "unsupported_policy_findings": [
+    {
+      "id": "equipment.finding.subclass_native_switch_unsupported",
+      "status": "Confirmed source contract gap with independent retail request/response evidence; no new live rejection trial.",
+      "evidence": [
+        "re-talent-nodes-001/same-set-policy-review002.json",
+        "talent-nodes-source-root-review002.json"
+      ],
+      "behavior": "The two ordinary Striker0322 operations that succeed in the retained PS3 capture have no supported route in the current server. The explicit refusal is intentional unresolved support, not a parser or transport failure.",
+      "policy_changed": false
+    },
+    {
+      "id": "equipment.finding.alternative_purchase_preserves_siblings",
+      "status": "Confirmed code behavior; source-supported possible inconsistent state, not a new gameplay regression proof.",
+      "evidence": [
+        "re-talent-nodes-001/same-set-policy-review002.json",
+        "talent-nodes-source-root-review002.json"
+      ],
+      "behavior": "The current0321 implementation can construct both-nonzero members of the grenade set if a source-qualified alternative request is admitted. The native classifier and retail switches use one active member in observed sets. Actual native UI action context may send0322 instead of0321; do not silently convert every purchase to a switch.",
+      "policy_changed": false
+    }
+  ]
+}

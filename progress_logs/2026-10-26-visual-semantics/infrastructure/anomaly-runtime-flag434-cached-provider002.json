@@ -1,0 +1,102 @@
+{
+  "id": "anomaly-runtime-flag434-cached-provider002",
+  "date": "2026-10-31",
+  "classification": "finite conditional read-only locator; no current native value or UI claim",
+  "parent": "anomaly-runtime-flag434-source001.json",
+  "executable_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "provider_type_guard": {
+    "root_pointer": "[01897cec]",
+    "vtable": "013e6478",
+    "slot_5c": {
+      "OPD": "0184eec8",
+      "entry": "001cfbe0",
+      "TOC": "01891798"
+    },
+    "slot_68": {
+      "OPD": "0184eee0",
+      "entry": "001cfdf0",
+      "TOC": "01891798"
+    },
+    "slot_6c": {
+      "OPD": "0184eee8",
+      "entry": "001cfea0",
+      "TOC": "01891798"
+    }
+  },
+  "qualified_cache_getters": {
+    "slot_5c": {
+      "cached_resource_base": "[01a20864]",
+      "return": "base+4 if nonnull",
+      "lazy_input": "provider slot4 returned profile+94 full registered handle"
+    },
+    "slot_68": {
+      "cached_resource_base": "[01a20870]",
+      "return": "base+4 if nonnull",
+      "lazy_input": "provider slot4 returned profile+ac full registered handle"
+    },
+    "slot_6c": {
+      "cached_resource_base": "[01a20874]",
+      "return": "base+4 if nonnull",
+      "lazy_input": "provider slot4 returned profile+b4 full registered handle"
+    }
+  },
+  "consumer": "00c5be74 calls00c3467c to choose a returned context, then reads signed byte(returned+4+runtimeID), true iff2. Given a verified cached getter return=base+4, ID434 is at base+0x1ba.",
+  "selection_limits": [
+    "00c3467c reads primary return byte0 and byte2; initialized/dirty state can invoke rebuild through00c34478. A raw cached flag may be stale when this path is pending.",
+    "If primary return byte0 is zero it invokes provider slot3c and reacquires primary; the read-only helper must not emulate that call.",
+    "When primary return byte0 is nonzero, a nonnull provider slot68 return selects slot6c instead. A zero cache pointer alone does not prove a lazy getter would return null.",
+    "These slots are qualified for exact vtable013e6478. No unsupported provider or universal context root is inferred.",
+    "No guest function calls, cache initialization, source0 inference, heap scan or memory write."
+  ],
+  "bounded_read_request": [
+    "Use the runtime owner existing PID/process/executable/source guards. Verify the provider vtable and the three slots/OPDs first.",
+    "Read the three cached resource pointers; for each nonzero properly bounded/aligned pointer, retain first16B and flag byte+0x1ba.",
+    "Recheck provider pointer/vtable, cache roots and headers after all reads. Report primary/alternate independently; do not choose a final value if dirty/lazy/alternate conditions remain unresolved.",
+    "A current selected status2 with no Crucible card would leave parent/destination gating unresolved; it would not invalidate the flag434 input path."
+  ],
+  "spans": [
+    {
+      "start": "013e64d4",
+      "end_exclusive": "013e64e8",
+      "role": "Exact provider vtable slots+5c..6c.",
+      "raw_hex": "0184eec80184eed00184eed80184eee00184eee8",
+      "sha256": "d413895a75cd0cf8cc7bb521e0954f1165c8f038da5384235b6b9272d511f856"
+    },
+    {
+      "start": "001cfbe0",
+      "end_exclusive": "001cfc90",
+      "role": "Slot5c primary cache getter.",
+      "raw_hex": "f821ff917c0802a6f80100808083000080840004808400007c8903a64e9e04213ca001a230a5081c808500482c040000408200603c800189806300947c666e70546304fe54c774be80846d5060e703ff7ce630388084000054c630327c8430147884002080c400307c6331d680c40010808400347c6618147866002080c600087cc420387c8418107884002090850048386000002c0400004182000830640004e80100807c0803a6382100704e800020",
+      "sha256": "306d51d1f0a16b450c29a1e3d11446c822417c9fc68dae323d73821dd3b0512d"
+    },
+    {
+      "start": "001cfdf0",
+      "end_exclusive": "001cfea0",
+      "role": "Slot68 presence getter.",
+      "raw_hex": "f821ff917c0802a6f80100808083000080840004808400007c8903a64e9e04213ca001a230a5081c808500542c040000408200603c800189806300ac7c666e70546304fe54c774be80846d5060e703ff7ce630388084000054c630327c8430147884002080c400307c6331d680c40010808400347c6618147866002080c600087cc420387c8418107884002090850054386000002c0400004182000830640004e80100807c0803a6382100704e800020",
+      "sha256": "1f189367faaba7842e0b3e7fc9be78825b5ecb1a8a6ecc4dbac93a282076faab"
+    },
+    {
+      "start": "001cfea0",
+      "end_exclusive": "001cff50",
+      "role": "Slot6c alternate cache getter.",
+      "raw_hex": "f821ff917c0802a6f80100808083000080840004808400007c8903a64e9e04213ca001a230a5081c808500582c040000408200603c800189806300b47c666e70546304fe54c774be80846d5060e703ff7ce630388084000054c630327c8430147884002080c400307c6331d680c40010808400347c6618147866002080c600087cc420387c8418107884002090850058386000002c0400004182000830640004e80100807c0803a6382100704e800020",
+      "sha256": "08337c38b724cdf782f018fc65f9b855829489ddcac2cfa83d6421e223bceccf"
+    },
+    {
+      "start": "00c3467c",
+      "end_exclusive": "00c3478c",
+      "role": "Initialization/dirty and alternate selection logic.",
+      "raw_hex": "7c0802a6481643a1f821ff81f8010090607f0000809f00008084005c808400007c8903a64e9e0421607e0000887e00002c03000041820054887e00022c03000041820048809f000063e3000080840000808400007c8903a64e9e04212c03000041820028809f000063e3000080840060808400007c8903a64e9e04216064000063e300004bfffd79887e00002c03000041820040809f000063e3000080840068808400007c8903a64e9e04212c03000041820054809f000063e300008084006c808400007c8903a64e9e042148000038809f000063e300008084003c808400007c8903a64e9e0421809f000063e300008084005c808400007c8903a64e9e0421607e000063c3000038210080481642fc",
+      "sha256": "a6261eb90ff2f06097bab324e9c625454b7da1614c62448053cd3ba847ff98eb"
+    },
+    {
+      "start": "00c5be6c",
+      "end_exclusive": "00c5bec0",
+      "role": "Provider-backed ID lookup and equality2.",
+      "raw_hex": "7c0802a64813cbb5f821ff81f8010090609f00004bfd87fd7fe40734606500003860000028042000408000247c85201478840020888400047c8407743084fffe2c0400004082000838600001382100804813cbcc",
+      "sha256": "120ccf649134dd1e8c9f3715ced2530577e3921dd27d79377dba4fb9794c2392"
+    }
+  ],
+  "runtime_owner": "presentation; this reviewer issues no controller/native operation"
+}

@@ -1,0 +1,49 @@
+{
+  "status": "Prepared immutable diagnostic derivative; not replayed",
+  "base_capture": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/hair-rsx001/capture.rrc.gz",
+  "base_capture_sha256": "5671e979bc6834b651feb7edbc4aeaa2436f3a8de68fea4580ac5f7c235b982f",
+  "derived_capture": "/home/nickgregory/d1-visual-semantics-20261026/identity-hair-attachment045/evidence/derived019/capture-Hair1-2476.rrc.gz",
+  "derived_capture_sha256": "d1d185ce9714370e8dc47520fb1f1aed7a231a15ef2e8c779d39d83d4528189f",
+  "derived_compressed_bytes": 22479187,
+  "base_program_sha256": "96093ace32e5006369e5304d056dcb31043a9c1cb6abbf1182d4dec26754ddb1",
+  "expected_program_sha256": "b055a8fe8d645a717da69929e83503f744173c2d33c95e81ddd24274825cc58c",
+  "target": {
+    "command": 7094,
+    "memory_state": 5128,
+    "data_state": 5127,
+    "payload_start": 58054597,
+    "payload_bytes": 2016,
+    "only_linked_command": true
+  },
+  "patches": [
+    {
+      "literal_16B_index": 93,
+      "serialized_offset": 58056085,
+      "bytes": 16,
+      "old_raw": "51ec3eb851ec3eb851ec3eb800003f80",
+      "new_raw": "ae143f47a3d73ef0a3d73ef000003f80",
+      "palette_canonical_BE": "3f47ae143ef0a3d73ef0a3d73f800000"
+    },
+    {
+      "literal_16B_index": 105,
+      "serialized_offset": 58056277,
+      "bytes": 16,
+      "old_raw": "e1483f3ac28f3ef58f5c3e4200003f80",
+      "new_raw": "00003f8000003f8000003f8000003f80",
+      "palette_canonical_BE": "3f8000003f8000003f8000003f800000"
+    }
+  ],
+  "replacement_extent_bytes": 32,
+  "differing_bytes": 21,
+  "all_other_uncompressed_bytes_identical": true,
+  "encoding_checks": "Halfword transform matches both independently captured2413 and2416 literals against their installed palette assets.",
+  "authored_treatment": {
+    "selector": 2476,
+    "source": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/hair-hover002/setup/max-contrast-source003/children/80a6f11f_ref-80801af4_type-10_subtype-00.bin",
+    "sha256": "4f23d6908e274957625daddb4ded92068909af168445e9bbd296e2a7fbaf892d",
+    "route": "Prior hair-hover003-plan Human/Masculine row32 ordinal4 channel1; same legal selector was delivered in complete native H1B003."
+  },
+  "held": "All other captured program bytes, commands, registers, memory payloads, geometry, textures and addresses.",
+  "acceptance_guard": "Compare selected-draw outputs only with matching pre-draw depth/stencil and colors in the measured region. No original-frame/compositor equivalence or appearance-field name promotion.",
+  "scope": "Private replay input diagnostic. Only two literal vectors from authored palette2476 replace the already qualified palette2413 vectors; no whole2416 program or shader instruction substitution."
+}

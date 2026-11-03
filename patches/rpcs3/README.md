@@ -3,6 +3,17 @@
 This directory stores repo-tracked patch files for the ignored custom RPCS3
 source tree under `.d1/rpcs3-src`.
 
+`rpcn34-network-api-backport.patch` backports the official RPCN trophy,
+request/reply safety and TSS networking/API changes to the preserved custom
+8c36 source lineage. It includes the actual native APIs and wire commands;
+the historical protocol-constant-only override is replaced by the upstream
+implementation chain. Unrelated Qt trophy-management/overlay UI is excluded.
+It changes eleven networking/module files and preserves custom PINE, GDB,
+remote pad and graphics source. Apply it to the exact qualified source in
+[the October26 receipt](../../progress_logs/2026-10-26-visual-semantics/infrastructure/rpcn34/source-change-receipt.json),
+not an arbitrary RPCS3 revision. The isolated Linux build passes; native RPCN
+authentication and canary qualification are tracked in the same task directory.
+
 Apply patches from the RPCS3 source root:
 
 ```sh

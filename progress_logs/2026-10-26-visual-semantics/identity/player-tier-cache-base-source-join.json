@@ -1,0 +1,68 @@
+{
+  "date": "2026-10-27",
+  "status": "source-only same-pool/base join; no downstream semantic promotion",
+  "identity_case": "identity.sensor.level",
+  "source_id": "sym_42106f13fb8a958a6c0fedf0",
+  "related_actor_review": "../actors/activity-variable-downstream-review-001.json",
+  "identity_prior_review": "player-sensor-level-native-source.json",
+  "elf": {
+    "pristine_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "boot_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "windows": {
+      "player_selected": {
+        "start": "0x581fcc",
+        "end_exclusive": "0x582044",
+        "bytes": 120,
+        "sha256": "54c231886f31f8228710f4c8585dfbf2a77d4b8684783b636024e10f27d43ac9"
+      },
+      "tier_first": {
+        "start": "0x45b948",
+        "end_exclusive": "0x45ba80",
+        "bytes": 312,
+        "sha256": "d090cb15455b4eb49de1adb21d252f1ecb9f9678baa658b3949db63b319f39af"
+      },
+      "tier_second": {
+        "start": "0x45be50",
+        "end_exclusive": "0x45bf60",
+        "bytes": 272,
+        "sha256": "ffd7608f454b6fd97f5e9d6927f67f3592d8dc1b1c41b246f269e6c440b26947"
+      },
+      "filtered_iterator": {
+        "start": "0x724990",
+        "end_exclusive": "0x724a60",
+        "bytes": 208,
+        "sha256": "f750216fa507a0475a8ae58cf97b9ad40e5ee364f25491f8dac8450786512c36"
+      },
+      "pool_iterator": {
+        "start": "0x11262c",
+        "end_exclusive": "0x112714",
+        "bytes": 232,
+        "sha256": "17bee15e091e2367c811397691aa8eaf669014fb11b6490cfff105166c419f7c"
+      }
+    },
+    "boot_pristine_mismatches": []
+  },
+  "selected_builder": {
+    "function": "00581f90",
+    "manager": "00582010/20 loads DAT_01b29450",
+    "base": "00582024 reads manager+4 storage;00582018/1c use handle.low16*0x2930;0058202c forms r30=storage+offset",
+    "field": "0058203c reads r30+151c;00582040 writes sensed-cache+1ec, native state+34"
+  },
+  "tier_iterators": {
+    "first": "0045b9dc..e8 initializes0011262c with DAT_01b29450;0045ba04/08 invokes00724990;0045ba14 gets record r25;0045ba74 reads r25+151c",
+    "second": "0045bec4..d4 initializes0011262c with DAT_01b29450;0045bee0/e4 invokes00724990;0045bef4 gets record r29;0045bf58 reads r29+151c"
+  },
+  "iterator_proof": {
+    "initialize": "0011262c stores manager in iterator+0 and initial index-1",
+    "record": "00112640 reads manager+4 storage and manager+8 stride;001126d0/d8 form storage+index*stride;00112704 returns this record pointer",
+    "filtered_wrapper": "007249ac invokes00112640 on wrapper+4;007249b4 stores returned record at wrapper+0. Filtering checks record+620; it does not adjust the returned object base."
+  },
+  "conclusion": "Both paths address the same record storage/type from the same pool manager, beyond equal field offsets. One selects a particular handle and the Tier callers iterate active/filter-qualified records. The selected builder hardcodes0x2930 stride; iterator reads that pool's configured stride.",
+  "limits": [
+    "This confirms pool/record-base identity, not that every iterated record is the current owned player or that a particular runtime instance was observed.",
+    "No meaning is assigned to+2678, the separately resolved+1c value, the additional Boolean key, or tuning curves.",
+    "The sensed53.5/40 versus world-effective53.5/40 correspondence remains observational; no damage/difficulty formula or tier effect follows automatically.",
+    "Read-only static disassembly only; no emulator, debugger, Ghidra mutation, runtime trial or new production source edit."
+  ]
+}

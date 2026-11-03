@@ -1,0 +1,60 @@
+[
+  {
+    "command": [
+      "gofmt",
+      "-l",
+      "<all snapshot Go files>"
+    ],
+    "exit_code": 0,
+    "go_files": 2021,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "name": "formatting",
+    "passed": true,
+    "seconds": 1.111,
+    "started_at": "2026-10-23T20:42:35.188688+00:00"
+  },
+  {
+    "command": [
+      "go",
+      "test",
+      "./...",
+      "-count=1",
+      "-json"
+    ],
+    "exit_code": 0,
+    "log_sha256": "78ea3c6e7a77ad3cddc4aeb916f7c7f4c2edff69096f08a821dd87c751cc507f",
+    "name": "go-tests",
+    "passed": true,
+    "seconds": 492.711,
+    "started_at": "2026-10-23T20:42:36.342284+00:00"
+  },
+  {
+    "command": [
+      "go",
+      "build",
+      "-o",
+      "/tmp/d1-solvability-20261023/integration-successor/d1-v2-server",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit_code": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "name": "server-build",
+    "passed": true,
+    "seconds": 2.04,
+    "started_at": "2026-10-23T20:50:49.580149+00:00"
+  },
+  {
+    "command": [
+      "go",
+      "run",
+      "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+      "./..."
+    ],
+    "exit_code": 0,
+    "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60",
+    "name": "staticcheck",
+    "passed": true,
+    "seconds": 95.541,
+    "started_at": "2026-10-23T20:50:51.674431+00:00"
+  }
+]

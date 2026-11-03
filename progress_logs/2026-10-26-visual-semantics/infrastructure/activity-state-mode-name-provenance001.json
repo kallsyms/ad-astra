@@ -1,0 +1,102 @@
+{
+  "created_utc": "2026-10-31T21:10:41.524808+00:00",
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "method": "Read-only finite native instructions/data from the qualified ELF. No Ghidra/project edits, runtime calls, heap scans, controls or media rehash.",
+  "id": "activity-state-mode-name-provenance001",
+  "scope": "Remove unsupported transport-path aliases; reuse the existing shared encoding constants. No visual acceptance, new source occurrence, experiment or wire behavior change.",
+  "associations": [
+    {
+      "frozen_source_id": "sym_d1650167443bcb167c582957",
+      "frozen_name": "bap.ActivityStateModeDirect",
+      "current": "bapwire.ActivityStateModeIPv4",
+      "existing_shared_source_id": "sym_74a744f50ad941b8b1e79f67",
+      "value": 4,
+      "change": "Remove unused alias and use shared constant at the one test reference."
+    },
+    {
+      "frozen_source_id": "sym_ab0de92601215980eb67b444",
+      "frozen_name": "bap.ActivityStateModeRelay",
+      "current": "bapwire.ActivityStateMode16Value",
+      "existing_shared_source_id": "sym_e22ef10600b60ee6d6a85ad4",
+      "value": 16,
+      "change": "Remove unused alias; no production caller used it."
+    }
+  ],
+  "native_findings": [
+    "00478b80 reads the signed16 discriminator to native+7a:4 reads one32-bit word into+68;16 reads eight16-bit words into+68..+76. Other values fail the decoder. Prefix+78 and token+7c are independent.",
+    "005b45a0 copies the16-byte union plus prefix/mode and passes the native endpoint object to002a78f0; no direct/relay policy distinction is established.",
+    "Mode4 is the existing IPv4 codec used in the actual server-flow test. Mode16 remains opaque; resemblance to IPv6 does not establish an IPv6 or relay consumer."
+  ],
+  "native_spans": [
+    {
+      "start": "00478b80",
+      "stop_exclusive": "00478d74",
+      "bytes": 500,
+      "raw_hex": "7c0802a64891fe89f821feb1f8010160611f000060fe0000280500804081000c3b600000480001c4280600804080000c3b600000480001b43b60000133810070637d00006383000093a1007c487757dd388000006383000098810110487758a96383000063e4000038a0008048776e2d63830000309f001038a0004048776e1d6383000038800010487764cd546404202c0400004182000c3c80ffff7c6323787c640734b07f00182c040024418200083b60000063830000309f001a38a0012048776dd9638300003880001048776489b07f003e63830000309f004038a0008048776db963830000309f005038a0004048776da963830000309f005838a0008048776d99638300003880001048776c75b07f0078638300003880001048776439546404202c0400004182000c3c80ffff7c6323787c640734b07f007a2c8400102f0400032c0400044181000c409900504800000c4186001c480000446383000038800020487763f1907f0068480000343b20000063fa0000638300003880001048776c0133390001b07a0068335a00022c1900084180ffe4480000083b6000006383000038800020637a0000487763a938800080907f007c63830000909e0000487759ad3b6000002c1a00004182001c63830000487755153b6000002c0300004082000863bb000063630000382101504891fcec",
+      "sha256": "374a80b54247c02a38770ec2c55f81080179d0544974250cecddc59175250156"
+    },
+    {
+      "start": "005b45a0",
+      "stop_exclusive": "005b46d8",
+      "bytes": 312,
+      "raw_hex": "7c0802a6487e4479f821ff11f801010060ff000038600012396000007c6903a6319f001a813f0068616a0000811f006c80df007080bf0074809f0078807f007c7ceb60147fcbf8147fab081478e700207bbd0020316b00028bde001a7d6b07b488e700019bdd00ac98fd00ad4200ffd463fe000091210084615f0000910100887c7d07b490c1008c90a100909081009493e100804bcf31a1318100843161009830de001063a40000f981007030e100acf961007863c50000311e0040313e0050315e00584bcf328d2c030000418200243be000014bd948cd2c03000041820040308100804bd9888d2c0300004182003063e300002c03000041820014308100ac8061008030a10098482e65292c9f00002c0300004c461342418200144bcf3119308100ac30a100984bcf34ed38600001382100f0487e4398",
+      "sha256": "7109aec0bc2481b2d65e4a1d40e2619f616da8974a02d52d15355ebc76ff06a6"
+    }
+  ],
+  "source_changes": [
+    {
+      "path": "internal/bapwire/activity_state.go",
+      "prior_tested_stage_sha256": "0515c077b99e85c93a4920c58655168adaec51f0fd6caac24a95731ba321d87d",
+      "tested_current_sha256": "3a182e7e03bbf700f9f687473c713e0d414a146f6252635222832f8847f28c69"
+    },
+    {
+      "path": "v2/internal/bap/packets.go",
+      "prior_tested_stage_sha256": "8862ba85bce35b2413137216187e34e1e237f9424841b9d8ef5ab03cedb2f2a5",
+      "tested_current_sha256": "b174b8cd07b43af934155acd589532422fb1b06d6090ee5657b66a605aebbda8"
+    },
+    {
+      "path": "v2/internal/bap/server_integration_test.go",
+      "prior_tested_stage_sha256": "41bedde465b64076b650c7c2a1b294d4a34d29e7dc1716bcd374778efd043909",
+      "tested_current_sha256": "7c5b979fa7f698b716792210106664b4941364bce623cb775ab1852ca3254ab4"
+    }
+  ],
+  "validation": {
+    "gofmt": "passed",
+    "remote_base": "epyc2:/tmp/d1-general-vault-take001/combined-source003",
+    "base_manifest": "equipment/categories001/general-combined-source-manifest003.json",
+    "overlay_seed": "epyc2:/tmp/d1-general-vault-take001/final009/overlay009.json",
+    "effective_current_source_files": 2523,
+    "unchanged_current_matches": 2520,
+    "isolated_changed_files": 3,
+    "private_HTTP_overlay": false,
+    "overlay": "epyc2:/tmp/d1-activity-state-mode-names001/overlay001.json",
+    "command": "GOMAXPROCS=2 GOTMPDIR=/tmp/d1-activity-state-mode-names001/gotmp go test -overlay=/tmp/d1-activity-state-mode-names001/overlay001.json -p 2 ./internal/bapwire ./v2/internal/bap -run ^Test(ActivityStateRejectsWrongNativeShape|StreamingSessionFakeClientFlow)$ -count=1 -json",
+    "passes": [
+      {
+        "Package": "github.com/kallsyms/ad-astra/internal/bapwire",
+        "Test": "TestActivityStateRejectsWrongNativeShape",
+        "Elapsed": 0
+      },
+      {
+        "Package": "github.com/kallsyms/ad-astra/internal/bapwire",
+        "Elapsed": 0.009
+      },
+      {
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+        "Test": "TestStreamingSessionFakeClientFlow",
+        "Elapsed": 0.11
+      },
+      {
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+        "Elapsed": 0.481
+      }
+    ],
+    "full_suite_or_runtime": "not run or claimed"
+  },
+  "limits": [
+    "Frozen8599 and338 identities held; deleted aliases remain historical declarations linked to their existing shared targets.",
+    "No direct/relay route claim, mode16 path claim or new visual source coverage.",
+    "Focused tests cover native-shape rejection and actual fake-client handoff/state response, not world replication or all transports."
+  ]
+}

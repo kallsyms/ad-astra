@@ -1,0 +1,116 @@
+{
+  "id": "P12-health-full-selected1307",
+  "video": {
+    "path": "/run/user/1000/d1-health-full1266-234/media/continuous1268.mkv",
+    "bytes": 4238213,
+    "sha256": "f949c84821008e53d40e6f7d5dc4b3b5e3c16191e061073620d3429f98bf0d17"
+  },
+  "frame_count": 242,
+  "frames": [
+    {
+      "phase": "A",
+      "native_interval": [
+        1793614896.1098614,
+        1793614896.2920504
+      ],
+      "candidates": [
+        [
+          209,
+          1793614896.133
+        ],
+        [
+          210,
+          1793614896.167
+        ],
+        [
+          211,
+          1793614896.2
+        ],
+        [
+          212,
+          1793614896.233
+        ],
+        [
+          213,
+          1793614896.267
+        ]
+      ],
+      "selected_index": 211,
+      "selected_pts": 1793614896.2,
+      "image": {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-full1266/evidence/selected1307/A-original1307.png",
+        "bytes": 833434,
+        "sha256": "92528b4fb4abf75eb13b3f21bf7d48b274f34089c4e8f117d0f18108619ae7ef"
+      },
+      "argv": [
+        "ffmpeg",
+        "-v",
+        "error",
+        "-threads",
+        "1",
+        "-i",
+        "/run/user/1000/d1-health-full1266-234/media/continuous1268.mkv",
+        "-vf",
+        "select=eq(n\\,211)",
+        "-vsync",
+        "0",
+        "-frames:v",
+        "1",
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-full1266/evidence/selected1307/A-original1307.png"
+      ]
+    },
+    {
+      "phase": "B",
+      "native_interval": [
+        1793614896.5652552,
+        1793614896.7164617
+      ],
+      "candidates": [
+        [
+          222,
+          1793614896.567
+        ],
+        [
+          223,
+          1793614896.6
+        ],
+        [
+          224,
+          1793614896.633
+        ],
+        [
+          225,
+          1793614896.667
+        ],
+        [
+          226,
+          1793614896.7
+        ]
+      ],
+      "selected_index": 224,
+      "selected_pts": 1793614896.633,
+      "image": {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-full1266/evidence/selected1307/B-original1307.png",
+        "bytes": 678186,
+        "sha256": "91ca4e52e0cb0f0cd3457c550e84e062916935cc7de7e016aff07ebbdf3607a8"
+      },
+      "argv": [
+        "ffmpeg",
+        "-v",
+        "error",
+        "-threads",
+        "1",
+        "-i",
+        "/run/user/1000/d1-health-full1266-234/media/continuous1268.mkv",
+        "-vf",
+        "select=eq(n\\,224)",
+        "-vsync",
+        "0",
+        "-frames:v",
+        "1",
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-full1266/evidence/selected1307/B-original1307.png"
+      ]
+    }
+  ],
+  "scope": "Original decoded 1280x720 frames inside qualified native intervals, no visual enhancement or native continuous-bound inference."
+}

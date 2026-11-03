@@ -1,0 +1,133 @@
+{
+  "status": "source_only_actual_registered_draw_and_palette_inputs; no field acceptance",
+  "case_id": "identity.appearance.HairColor[1]",
+  "source_id": "sym_bb25ac508ef8024caa4f3c2b",
+  "capture_reuse": "Existing single233 RRC; no new run, field change or media hash",
+  "command": 7094,
+  "shader_state": 5128,
+  "shader_bytes": 2016,
+  "shader_sha256": "96093ace32e5006369e5304d056dcb31043a9c1cb6abbf1182d4dec26754ddb1",
+  "source_model": "809f951b",
+  "source_mesh_offset": 512,
+  "source_part_offset": 984,
+  "source_material": "80a07546",
+  "source_category": 4,
+  "index_binding": {
+    "command_index": 7094,
+    "method": "1808",
+    "value": "00000000",
+    "memory_matches": [
+      {
+        "memory_state": "0000000000001412",
+        "block": {
+          "offset": 95045966,
+          "location": 0,
+          "data_state": 5137
+        },
+        "matches": [
+          {
+            "source": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/hair-rsx001/hair1-buffer-source002/payloads/80a03e57_ref-ffffffff_type-01_subtype-06.bin",
+            "source_offset": 718,
+            "bytes": 1442,
+            "captured_block_sha256": "79e31a8ca624410c5dc36f935133f7502f500ea459ee4b41b6de9550c862d2b6"
+          }
+        ]
+      }
+    ],
+    "vertex_input_mask": "0000410d",
+    "vertex_formats": [
+      "00000c16",
+      "00000002",
+      "00001016",
+      "00001044",
+      "00000002",
+      "00000002",
+      "00000002",
+      "00000002",
+      "00000c41",
+      "00000002",
+      "00000002",
+      "00000002",
+      "00000002",
+      "00000002",
+      "00001041",
+      "00000002"
+    ],
+    "vertex_offsets": [
+      "05a1b780",
+      "04428784",
+      "05a66680",
+      "05a6668c",
+      "00000000",
+      "00000000",
+      "00000000",
+      "04422d84",
+      "05a1b784",
+      "00000000",
+      "04424410",
+      "00000000",
+      "00000000",
+      "00000000",
+      "05a66684",
+      "00000000"
+    ],
+    "index_address": "05aa494e",
+    "index_dma": "00000010",
+    "base_offset": "00000000",
+    "base_index": "00000000"
+  },
+  "streams": [
+    {
+      "attribute": 0,
+      "offset": 94484352,
+      "state": 5140,
+      "declared_bytes": 5496,
+      "captured_bytes": 5500,
+      "full_declared_prefix_equal": true,
+      "sha256": "a3f74427d96c5cafbec897aa1a56438167e7968532224d451d2c99a99b9673c5"
+    },
+    {
+      "attribute": 2,
+      "offset": 94791296,
+      "state": 5142,
+      "declared_bytes": 7328,
+      "captured_bytes": 7332,
+      "full_declared_prefix_equal": true,
+      "sha256": "ab98bdca44bfea847c91b0375e1c831661eddd0e5a0b59bb15c03c57fbd4d40c"
+    }
+  ],
+  "palette_selector": 2413,
+  "palette_tag": "80a7361d",
+  "literals": [
+    {
+      "instruction_16byte_index": 92,
+      "opcode": "MUL_sat",
+      "literal_hex": "3eb851ec3eb851ec3eb851ec3f800000",
+      "RGBA": [
+        0.36000001430511475,
+        0.36000001430511475,
+        0.36000001430511475,
+        1.0
+      ]
+    },
+    {
+      "instruction_16byte_index": 104,
+      "opcode": "MUL_sat",
+      "literal_hex": "3f3ae1483ef5c28f3e428f5c3f800000",
+      "RGBA": [
+        0.7300000190734863,
+        0.47999998927116394,
+        0.1899999976158142,
+        1.0
+      ]
+    }
+  ],
+  "prior_source": "hair-material-source-followup-008.json",
+  "source_extraction": "hair1-buffer-source002/source-receipt004.json",
+  "setup_refusal": "First stream1 association wrongly assumed attribute8, so exact prefix guard refused. Actual registers put attribute8 at stream0+4 and attribute2 at stream1 base; final full-prefix match uses actual attribute2, without weakening byte guard.",
+  "visible_limits": [
+    "Both palette vectors multiply intermediate powers and are summed in active shader; no global highlight name or final sensitive pixel claim.",
+    "Prior valid side/back contrast remains inconclusive; only selected draw/input association added.",
+    "HairColor2 roster contrast remains priority after explicit ENV handback."
+  ]
+}

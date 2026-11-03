@@ -1,0 +1,66 @@
+{
+  "candidate": "equipment.native.vendor.cryptarch_sale",
+  "proposed_scope": "Observational installed vendor/sale/cost identity through one actual ordinary Cryptarch exchange, not independent catalog mutation or all sale values.",
+  "source_ids": [
+    "sym_99c8a30153dfd74bd55e9bd9",
+    "sym_2c6bf0d1412ba199e3f08e1f",
+    "sym_b91fa87ba7883555edf1fd8b",
+    "sym_129cd493293bf18737f904cc",
+    "sym_967cbcf7243300f96c253c11"
+  ],
+  "source_chain": [
+    "Native0385 sign-biased vendor i8 / sale i16 -> ParseVendorPurchaseRequest",
+    "handleVendorPurchase -> current selected owned account/character -> Store.PurchaseEngram",
+    "CryptarchSaleByIndex(17,113) -> exact CostKind0x87af and matching public hash1948261676",
+    "Atomic owned unlocked stack1 engram consumption -> reviewed preservation reward pool by rarity/bucket/class -> ordinary item grant/reference/tombstone publication + matching status reply"
+  ],
+  "installed_binding": {
+    "vendor": 17,
+    "vendor_tag": "80a633c4",
+    "vendor_public_hash": 4269570979,
+    "vendor_tag_sha256": "2b92bab0ccfaf308d86bcadedac1ba733e4dc96fdaa560528bcca66782ae3c89",
+    "sale": 113,
+    "cost_kind": 34735,
+    "cost_public_hash": 1948261676,
+    "cost_name": "Encrypted Engram",
+    "bucket": "legs",
+    "reward_proxy_kind": 34506,
+    "reward_proxy_limit": "Provenance-only package identity; current production selection does not consume RewardProxyKind and no visible alias is proposed."
+  },
+  "current_source_files": [
+    {
+      "path": "v2/internal/bap/vendor_purchase.go",
+      "sha256": "7c09895dfff09d804bc1ebabcec5eb102fed0a2ed7237055016633c800df6245"
+    },
+    {
+      "path": "v2/internal/db/vendor_purchases.go",
+      "sha256": "9f4712dd6207da56363495cc67fe411be4177c313211ba6ab111a6685708ff27"
+    },
+    {
+      "path": "v2/internal/investment/cryptarch.go",
+      "sha256": "7066da77fc87f8f50356b5237d6b2b65cd42a33b17542bcd850fc9f9b382a7a2"
+    },
+    {
+      "path": "v2/internal/investment/cryptarch_policy.json",
+      "sha256": "411bc0b2273eab09bdd6211b5caae5b7caab70cef2934833febafe5231f971e6"
+    },
+    {
+      "path": "notes/cryptarch.md",
+      "sha256": "64893c47f34dc4473f6715d3afbb0f13feda439749a6aa9a6fbc8ee4c7c8be6b"
+    }
+  ],
+  "historical_originals": {
+    "full_trace": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/server/native-gameplay-20261004-world-traces/decrypted_bap.jsonl",
+    "trace_sha256": "261559334062ab7613ce65307bad33bdaffee81ff349f5d3c478ee0d4bbbc6d7",
+    "trace_bytes": 413656,
+    "native_receipt": "native-transaction-receipt.json",
+    "closed_db_receipt": "historical-closed-db-receipt.json",
+    "historical_binary": "a3950x:/home/nickgregory/d1-review-fixes-20261004/d1-v2-server-cryptarch",
+    "historical_binary_sha256": "79af49d714742a8986b6477793fb8c9c206b4cd22686970c0bd69e66810ac768",
+    "base_revision": "955b0cc",
+    "durable_summary": "captures/rpcs3/analysis/20261004-gameplay-acceptance/cryptarch.json",
+    "prepared_cost_fixture": "One disclosed offline Store.GrantItem87af, Power40/stack1; no claim of earned drop or retail stat validity.",
+    "current_limit": "Native transaction/source/committed identity join is qualified. Original before/after readable UI images have not yet been located in bounded old-shots/archive lookup; historical prose alone is not independently viewed visual evidence."
+  },
+  "runtime_state": "Both equipment containers remain stopped. No current fixture mutation, grant, source build or boot."
+}

@@ -1,0 +1,48 @@
+{
+  "time": 1793182877.0939093,
+  "status": "setup-only; no Available publication",
+  "reason": "Known route passed; old read-only setup case ID collided before publication, unique inspection recovered. Positive prompt visible but ambient fire produced critical damage and view disturbance before the measured block.",
+  "teardown": [
+    {
+      "command": [
+        "docker",
+        "exec",
+        "-e",
+        "DISPLAY=:99",
+        "-e",
+        "XDG_CONFIG_HOME=/run/client",
+        "-e",
+        "PYTHONPATH=/run/evidence/tools:/run/tools",
+        "d1-visual-semantics-actors-20261026-client",
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "stop"
+      ],
+      "code": 0,
+      "stdout": "stopped RPCS3 pids=[46]\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "stop",
+        "d1-visual-semantics-actors-20261026-server"
+      ],
+      "code": 0,
+      "stdout": "d1-visual-semantics-actors-20261026-server\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "stop",
+        "d1-visual-semantics-actors-20261026-client"
+      ],
+      "code": 0,
+      "stdout": "d1-visual-semantics-actors-20261026-client\n",
+      "stderr": ""
+    }
+  ],
+  "baseline_DB_sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab",
+  "recording_started": false
+}

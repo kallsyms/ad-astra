@@ -1,0 +1,48 @@
+{
+  "video_sha256": "4063773556ff771b6c0f0a3b9020c30b7f2f87e43bb67578607665d55e6dd37f",
+  "video_bytes": 151089686,
+  "command": [
+    "ffmpeg",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-threads",
+    "2",
+    "-ss",
+    "276.0",
+    "-i",
+    "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence/count-run007/original-video.mp4",
+    "-t",
+    "22.0",
+    "-vf",
+    "crop=240:75:530:185",
+    "-vsync",
+    "0",
+    "-threads",
+    "2",
+    "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence/count-run007/video-tier-window007/frame-%05d.png"
+  ],
+  "start_video_seconds": 276.0,
+  "duration_seconds": 22.0,
+  "roi": [
+    530,
+    185,
+    240,
+    75
+  ],
+  "frames": 660,
+  "pages": [
+    "contact-00.png",
+    "contact-01.png",
+    "contact-02.png",
+    "contact-03.png",
+    "contact-04.png",
+    "contact-05.png",
+    "contact-06.png",
+    "contact-07.png",
+    "contact-08.png",
+    "contact-09.png",
+    "contact-10.png"
+  ],
+  "limit": "All recorded30fps frames in padded treatment interval, fixed knownTier region. Times are videoPTS approximation from frameordinal; wall/native association retained separately, no exact same-frame claim."
+}

@@ -25,6 +25,7 @@ type activityInstance struct {
 	storyApplied                  map[string]bool
 	storyPending                  map[string]*storyDeliveryPlan
 	presentationRetired           map[string]bool // Handled stale one-shot intent; separate from successful wire delivery.
+	retiredMissionPublications    map[string]bool // Cancelled delivery IDs; never successful wire receipts.
 	mu                            activityMutex
 	group                         *missionGroup
 	id, owner                     string

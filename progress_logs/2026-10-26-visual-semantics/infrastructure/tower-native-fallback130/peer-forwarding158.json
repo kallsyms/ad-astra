@@ -1,0 +1,81 @@
+{
+  "id": "P27-advertised-peer-read158",
+  "prefix_sha256": "54e3efb13b4bb630c3dfceb83f8792dafe82a7a60d64f7ccf805d9e6f5a59afe",
+  "server_peer_reservations": [
+    {
+      "conn": 1,
+      "frame": 269,
+      "ts": 1793529635.5046427,
+      "status": 200,
+      "subtype": 1,
+      "peers": []
+    },
+    {
+      "conn": 0,
+      "frame": 271,
+      "ts": 1793529635.5177827,
+      "status": 200,
+      "subtype": 1,
+      "peers": [
+        {
+          "record_sha256": "0377d87eced1202c87e6a1598503196c32dfae931a48601e255ccbb5b03bc21a",
+          "private_IP": "172.30.251.20",
+          "private_port": 3074,
+          "public_IP": "172.30.251.20",
+          "public_port": 3074
+        }
+      ]
+    },
+    {
+      "conn": 1,
+      "frame": 281,
+      "ts": 1793529640.6210923,
+      "status": 200,
+      "subtype": 1,
+      "peers": []
+    },
+    {
+      "conn": 0,
+      "frame": 283,
+      "ts": 1793529640.6345103,
+      "status": 200,
+      "subtype": 1,
+      "peers": [
+        {
+          "record_sha256": "0377d87eced1202c87e6a1598503196c32dfae931a48601e255ccbb5b03bc21a",
+          "private_IP": "172.30.251.20",
+          "private_port": 3074,
+          "public_IP": "172.30.251.20",
+          "public_port": 3074
+        }
+      ]
+    },
+    {
+      "conn": 1,
+      "frame": 289,
+      "ts": 1793529645.7387786,
+      "status": 200,
+      "subtype": 1,
+      "peers": []
+    },
+    {
+      "conn": 0,
+      "frame": 291,
+      "ts": 1793529645.751457,
+      "status": 200,
+      "subtype": 1,
+      "peers": [
+        {
+          "record_sha256": "0377d87eced1202c87e6a1598503196c32dfae931a48601e255ccbb5b03bc21a",
+          "private_IP": "172.30.251.20",
+          "private_port": 3074,
+          "public_IP": "172.30.251.20",
+          "public_port": 3074
+        }
+      ]
+    }
+  ],
+  "source_contract": "packets.go StatusOK=200 and DirectorActivityStatus.Marshal; tower_instance.go BuildPeerDirectorStatus; bapwire/director.go DirectorReservation; worldwire/peer_record.go",
+  "prior156_limit": "156 correctly exports client peer setup endpoints but incorrectly filtered S2b with status0; use158 for server advertisement. No negative peer-forwarding inference from156.",
+  "runtime_or_UI_controls": 0
+}

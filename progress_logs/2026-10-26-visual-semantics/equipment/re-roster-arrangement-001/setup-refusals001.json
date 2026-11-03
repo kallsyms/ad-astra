@@ -1,0 +1,19 @@
+{
+  "scope": "Setup/tooling only; neither refusal sent a native gameplay input or published a roster treatment.",
+  "staging_anchor": {
+    "first_anchor": "writeRosterEquipment(w, c, items)",
+    "actual_source_anchor": "writeRosterEquipment(&w, c, items)",
+    "outcome": "Exact replacement assertion refused before writing any source. Corrected anchor then passed pinned baseline hashes and staged the reviewed typed delta."
+  },
+  "initial_capture": {
+    "command": "rpcs3ctl.py screenshot <owned A path>",
+    "error": "Linux capture requires --full-screen on a dedicated emulator display",
+    "outcome": "No image was written; rerun with existing --full-screen option succeeded. Original failed stdout/status files remain in A/client."
+  },
+  "model_settlement": {
+    "B_first_roster_image": "B/client/006-roster-arrived.png",
+    "state": "Roster account/card labels were present while the avatar was still loading.",
+    "qualified_B_image": "B/client/007-roster-settled.png",
+    "outcome": "One bounded settlement wait produced the complete clearly different chest art. Blank loading frame is not the measured result."
+  }
+}

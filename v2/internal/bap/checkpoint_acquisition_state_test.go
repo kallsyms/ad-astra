@@ -128,7 +128,7 @@ func TestCheckpointQueenCapturedAcquisitionStates(t *testing.T) {
 						t.Fatal("acquisition was not one complete acquire/membership plan")
 					}
 					load, err := ParseMembershipLoadState(plan.Actions[1].Membership.Load)
-					if err != nil || load.Phase != 2 || load.GoalPhase != 3 || load.Goal.Index != 32 || load.Goal.Hash != 0xee9a1f90 || load.Counter != state.publicationClock {
+					if err != nil || load.Phase != 2 || load.GoalPhase != 3 || load.Goal.Index != 32 || load.Goal.Hash != 0xee9a1f90 || load.Unknown04 != state.publicationClock {
 						t.Fatal("acquisition changed the frozen load/target/clock", load, err)
 					}
 				}

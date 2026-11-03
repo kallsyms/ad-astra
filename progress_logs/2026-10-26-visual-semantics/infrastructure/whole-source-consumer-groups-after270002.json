@@ -1,0 +1,3024 @@
+{
+  "id": "whole-source-consumer-groups-after270002",
+  "created_utc": "2026-10-31T18:19:15.349666+00:00",
+  "base_operational_partition": "infrastructure/whole-source-role-classification-after268001.json",
+  "prior_pinned_source_table": "infrastructure/named-source-role-queue-after268001.tsv",
+  "current_source_table": "infrastructure/named-source-role-queue-after270002.tsv",
+  "ledger_observed_through": 271,
+  "classification_corrections": [
+    {
+      "source_id": "sym_a685e0e8faf07fbf45484db7",
+      "symbol": "malokInitialPhase",
+      "old_role": "required_forwarding_binding",
+      "new_role": "required_indirect_gameplay_policy",
+      "basis": "actors/forwarding-bindings-execution001-malok-policy-addendum.json; retained scalar plus miasma stage2/3 consumers, still pending."
+    },
+    {
+      "source_id": "sym_51b1708e730e8ee371fd6483",
+      "symbol": "malokFireBreathPhase",
+      "old_role": "required_forwarding_binding",
+      "new_role": "required_indirect_gameplay_policy",
+      "basis": "actors/forwarding-bindings-execution001-malok-policy-addendum.json; retained scalar plus miasma stage2/3 consumers, still pending."
+    },
+    {
+      "source_id": "sym_d6ec77186fd80a41766d507b",
+      "symbol": "malokFinalPhase",
+      "old_role": "required_forwarding_binding",
+      "new_role": "required_indirect_gameplay_policy",
+      "basis": "actors/forwarding-bindings-execution001-malok-policy-addendum.json; retained scalar plus miasma stage2/3 consumers, still pending."
+    },
+    {
+      "source_id": "sym_0615742dd253a86644e2e7fa",
+      "symbol": "bubbleReference.Ordinal",
+      "old_role": "required_forwarding_binding",
+      "new_role": "required_named_model_role",
+      "basis": "environment/environment-source-role-correction024.json; direct distinct wire leaves, not forwarding aliases."
+    },
+    {
+      "source_id": "sym_2503144073357406f13bbf4f",
+      "symbol": "bubbleReference.Hash",
+      "old_role": "required_forwarding_binding",
+      "new_role": "required_named_model_role",
+      "basis": "environment/environment-source-role-correction024.json; direct distinct wire leaves, not forwarding aliases."
+    },
+    {
+      "source_id": "sym_cfc0715df0e05f49427e882c",
+      "symbol": "bubbleReference.Index",
+      "old_role": "required_forwarding_binding",
+      "new_role": "required_named_model_role",
+      "basis": "environment/environment-source-role-correction024.json; direct distinct wire leaves, not forwarding aliases."
+    },
+    {
+      "source_id": "sym_3ad531e4d74df1f72a3a57f0",
+      "symbol": "bubbleReference.Kind",
+      "old_role": "required_forwarding_binding",
+      "new_role": "required_named_model_role",
+      "basis": "environment/environment-source-role-correction024.json; direct distinct wire leaves, not forwarding aliases."
+    },
+    {
+      "source_id": "sym_723b06e4692384f207cf1ead",
+      "symbol": "bubbleReference.Mode",
+      "old_role": "required_forwarding_binding",
+      "new_role": "required_named_model_role",
+      "basis": "environment/environment-source-role-correction024.json; direct distinct wire leaves, not forwarding aliases."
+    },
+    {
+      "source_id": "sym_7736ba6645a9c05afc8a82b4",
+      "symbol": "WorldLoadReference.Index",
+      "old_role": "required_forwarding_binding",
+      "new_role": "required_named_model_role",
+      "basis": "environment/environment-source-role-correction024.json; direct distinct wire leaves, not forwarding aliases."
+    },
+    {
+      "source_id": "sym_fc5f5cb3a2c4bf23ea2089e1",
+      "symbol": "WorldLoadReference.Hash",
+      "old_role": "required_forwarding_binding",
+      "new_role": "required_named_model_role",
+      "basis": "environment/environment-source-role-correction024.json; direct distinct wire leaves, not forwarding aliases."
+    }
+  ],
+  "source_rows_held": 706,
+  "no_new_source_or_experiment_from_queue_generation": true,
+  "role_counts": {
+    "required_forwarding_binding": 164,
+    "required_indirect_gameplay_policy": 65,
+    "required_legacy_named_native_role": 6,
+    "required_named_model_role": 202,
+    "supporting_authored_binding": 87,
+    "supporting_structural_or_retention_contract": 55,
+    "unclaimed_protocol_research": 124,
+    "non_gameplay_helper": 3
+  },
+  "forwarding_group_count": 28,
+  "forwarding_source_rows": 164,
+  "forwarding_without_primary_acceptance": 150,
+  "forwarding_groups": [
+    {
+      "name": "API equip-failure flags and mutation refusal boundary",
+      "owner": "equipment",
+      "source_count": 6,
+      "native_or_policy_endpoint": "db itemEquipEligibility flags -> HTTP cannotEquipReason; Err() yields text and native BAP returns generic failure.",
+      "accepted_scope_or_boundary": "HTTP output boundary is separate from authoritative equip mutation.",
+      "next_action": "Propose exact API flag role from predicate/source evidence; do not claim the named bit is a native refusal-label enum or inherit the native Requires Level widget.",
+      "members": [
+        {
+          "source_id": "sym_3d3e5e711bb4afe0caffa0d0",
+          "symbol": "EquipUnequippable",
+          "source": "v2/internal/db/equip_eligibility.go:17",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_a82ca33088c362088f7baee8",
+          "symbol": "EquipUniqueRestricted",
+          "source": "v2/internal/db/equip_eligibility.go:18",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_26cc319d0127a39c7de9bac9",
+          "symbol": "EquipFailedUnlock",
+          "source": "v2/internal/db/equip_eligibility.go:19",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_f3559d0cc57d283ba2b2f10f",
+          "symbol": "EquipFailedLevel",
+          "source": "v2/internal/db/equip_eligibility.go:20",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_5af1e279e581bdf8154d7a0d",
+          "symbol": "EquipNotOnCharacter",
+          "source": "v2/internal/db/equip_eligibility.go:21",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_f6f1e32247f1d989ea00afc1",
+          "symbol": "EquipNotLoaded",
+          "source": "v2/internal/db/equip_eligibility.go:22",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Account/RPCN identity selection and displayed-name source",
+      "owner": "identity",
+      "source_count": 2,
+      "native_or_policy_endpoint": "Account matching/RPCN link, distinct from native roster/contact label producer.",
+      "accepted_scope_or_boundary": "No ClanName/ClanTag or equal-string alias acceptance.",
+      "next_action": "Trace actual lookup and UI text source first. Identical account/RPCN strings alone do not prove the field supplies the label.",
+      "members": [
+        {
+          "source_id": "sym_64084f4fac0fad070af7f333",
+          "symbol": "Account.DisplayName",
+          "source": "v2/internal/db/store.go:29",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_1eec72cece290ef0e87d7246",
+          "symbol": "RPCNLink.OnlineID",
+          "source": "v2/internal/identity/client.go:23",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Actor constructors, population and references (delegated exact groups)",
+      "owner": "actors",
+      "source_count": 45,
+      "native_or_policy_endpoint": "Exact current constructor/population/native-reference serializers. Eleven roles accepted271; other34 actual forwarding rows remain, while3 Malok policy constants moved to the policy queue.",
+      "accepted_scope_or_boundary": "actors/forwarding-bindings-execution001-proposal.json + exact-case-integration + Malok addendum",
+      "next_action": "Use caller\u2019s per-source groups and32 decoded records; do not collapse objective attachments/references into Enabled or count semantics.",
+      "members": [
+        {
+          "source_id": "sym_9ca2df1e6b1edc7b2303d821",
+          "symbol": "aKellRisingFixedActor.Attachment",
+          "source": "v2/internal/bap/a_kell_rising_population.go:10",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_6a5521eb610c0b8ecba01313",
+          "symbol": "ActorReferenceCommand.Reference",
+          "source": "v2/internal/bap/actor_sensor_state.go:66",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_496b1fb660f1294fd5f27dc2",
+          "symbol": "ActorPerformanceCommand.Reference",
+          "source": "v2/internal/bap/actor_sensor_state.go:90",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_86eaab8f2e6e85dc93d91951",
+          "symbol": "cerberusFixedActor.Attachment",
+          "source": "v2/internal/bap/cerberus_vae_iii_population.go:87",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_430bf6e7ee68590f8477ebbc",
+          "symbol": "crotasEndAbyssRoute.attachment",
+          "source": "v2/internal/bap/crotas_end_abyss.go:79",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_89b2c42681b53965f4232f23",
+          "symbol": "darkBeyondFixedActor.Attachment",
+          "source": "v2/internal/bap/dark_beyond_population.go:10",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_f443308175f0d921d37b9f4b",
+          "symbol": "devilsLairSepiksGuardCounts.literal@11.Counts",
+          "source": "v2/internal/bap/devils_lair_sepiks_initialization.go:13",
+          "accepted_since263": "271:root-actor-forwarding-execution003"
+        },
+        {
+          "source_id": "sym_220f3f946c3e5edaa3783ac6",
+          "symbol": "dustPalaceFlayer.Attachment",
+          "source": "v2/internal/bap/dust_palace_population.go:64",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_c15b1a698a3540146901e145",
+          "symbol": "fallenSaberPopulation.Attachment",
+          "source": "v2/internal/bap/fallen_saber_population.go:17",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_b855fdc573d9a9cf94b8887b",
+          "symbol": "fallenSaberPopulation.Counts",
+          "source": "v2/internal/bap/fallen_saber_population.go:18",
+          "accepted_since263": "271:root-actor-forwarding-execution003"
+        },
+        {
+          "source_id": "sym_2117ab7bff7111b4d706d828",
+          "symbol": "fistOfCrotaFixedActor.Attachment",
+          "source": "v2/internal/bap/fist_of_crota_population.go:10",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_3c0877d3b0bb90f4ca956242",
+          "symbol": "lastArrayFixedActor.Attachment",
+          "source": "v2/internal/bap/last_array_fixed_actors.go:10",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_1fed9a2c47e293b8c981233c",
+          "symbol": "nexusApproachGroup.Attachment",
+          "source": "v2/internal/bap/nexus_approach.go:10",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_c7f73158b42d2154a28ba80e",
+          "symbol": "nexusApproachGroup.Counts",
+          "source": "v2/internal/bap/nexus_approach.go:11",
+          "accepted_since263": "271:root-actor-forwarding-execution003"
+        },
+        {
+          "source_id": "sym_d4c90e5116686ebd71ba38d6",
+          "symbol": "nexusRetireRuinsSupport.literal@120.attachment",
+          "source": "v2/internal/bap/nexus_population.go:122",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_cc526cbea5c0bf9a7d71156a",
+          "symbol": "nexusPopulationForSnapshot.literal@52.attachment",
+          "source": "v2/internal/bap/nexus_population.go:52",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_505fc41a04c56cdfdb361589",
+          "symbol": "regicideObjectDefinition.enabled",
+          "source": "v2/internal/bap/regicide_population.go:50",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_6fe38e55e44471e97687258f",
+          "symbol": "SensorIncidentHeader.Subject",
+          "source": "v2/internal/bap/sensor_incident.go:19",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_2a25462d7a3ddf575ef157fd",
+          "symbol": "ActorInitialState.Generation",
+          "source": "v2/internal/bap/sensor_initialization.go:20",
+          "accepted_since263": "271:root-actor-forwarding-execution003"
+        },
+        {
+          "source_id": "sym_0f290f6ba291ffe0a53f3224",
+          "symbol": "ActorInitialState.Enabled",
+          "source": "v2/internal/bap/sensor_initialization.go:21",
+          "accepted_since263": "271:root-actor-forwarding-execution003"
+        },
+        {
+          "source_id": "sym_a707c062a5602ed00e1aae69",
+          "symbol": "ObjectInitialState.Generation",
+          "source": "v2/internal/bap/sensor_initialization.go:31",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_0615d5c9c5e771ad2fd418b3",
+          "symbol": "ObjectInitialState.Enabled",
+          "source": "v2/internal/bap/sensor_initialization.go:32",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_c64ff6ba2c544bffd2f36dbc",
+          "symbol": "ObjectInitialState.Source",
+          "source": "v2/internal/bap/sensor_initialization.go:33",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_d71609494ff7ec6a765c6bdc",
+          "symbol": "TriggerInitialState.ActivationTick",
+          "source": "v2/internal/bap/sensor_initialization.go:41",
+          "accepted_since263": "271:root-actor-forwarding-execution003"
+        },
+        {
+          "source_id": "sym_07c0ec5a3bbab062e2dc9bc4",
+          "symbol": "SquadInitialState.AIObjective",
+          "source": "v2/internal/bap/sensor_initialization.go:47",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_c663924a490c4b20fe3b55d2",
+          "symbol": "SquadInitialState.DesiredMemberCounts",
+          "source": "v2/internal/bap/sensor_initialization.go:50",
+          "accepted_since263": "271:root-actor-forwarding-execution003"
+        },
+        {
+          "source_id": "sym_bcf61b6cff0da88a3eaf13a3",
+          "symbol": "SquadInitialState.Generation",
+          "source": "v2/internal/bap/sensor_initialization.go:53",
+          "accepted_since263": "271:root-actor-forwarding-execution003"
+        },
+        {
+          "source_id": "sym_302edd7ba0ca2b0ae90f4b27",
+          "symbol": "SquadInitialState.ObjectiveAttachment",
+          "source": "v2/internal/bap/sensor_initialization.go:58",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_0c5eaeeb8931d35fad5b59cf",
+          "symbol": "AIObjectiveInitialState.PolicyRevisions",
+          "source": "v2/internal/bap/sensor_initialization.go:69",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_44d9399f7e22408cde80a8e7",
+          "symbol": "AIObjectiveInitialState.TriggerRevision",
+          "source": "v2/internal/bap/sensor_initialization.go:70",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_27bd3236169f6f2301657fcc",
+          "symbol": "shadowFixedActor.Attachment",
+          "source": "v2/internal/bap/shadow_thief_population.go:57",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_6cc73045a9c15ccabedef622",
+          "symbol": "shrineOryxFixedActor.Attachment",
+          "source": "v2/internal/bap/shrine_oryx_population.go:9",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_80b391fe47fe4c0e29d14888",
+          "symbol": "summoningPitsSquad.Attachment",
+          "source": "v2/internal/bap/summoning_pits_population.go:5",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_dd23f3249d1a6955a862ce4a",
+          "symbol": "summoningPitsSquad.Counts",
+          "source": "v2/internal/bap/summoning_pits_population.go:6",
+          "accepted_since263": "271:root-actor-forwarding-execution003"
+        },
+        {
+          "source_id": "sym_8b420ce84ac0f7dbd95649e4",
+          "symbol": "swordCrotaFixedActor.Attachment",
+          "source": "v2/internal/bap/sword_crota_population.go:11",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_2f9318dad120209b9f78bc42",
+          "symbol": "wakeningFixedActor.Attachment",
+          "source": "v2/internal/bap/the_wakening_population.go:10",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_1556d3f81f6a869ea1905f3a",
+          "symbol": "undyingMindFixedActor.Attachment",
+          "source": "v2/internal/bap/undying_mind_population.go:104",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_ceae9098b7df6a11d03afeb1",
+          "symbol": "undyingMindFixedActor.Counts",
+          "source": "v2/internal/bap/undying_mind_population.go:105",
+          "accepted_since263": "271:root-actor-forwarding-execution003"
+        },
+        {
+          "source_id": "sym_16cce2a18bcb5bda2054db8c",
+          "symbol": "willOfCrotaPopulation.Counts",
+          "source": "v2/internal/bap/will_of_crota_population.go:10",
+          "accepted_since263": "271:root-actor-forwarding-execution003"
+        },
+        {
+          "source_id": "sym_a9c8060c09e2e171e33ca8b3",
+          "symbol": "willHillsideThrallCommands.literal@117.Attachment",
+          "source": "v2/internal/bap/will_of_crota_population.go:119",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_7d73d42424728b15eec2eb62",
+          "symbol": "willOfCrotaPopulation.Attachment",
+          "source": "v2/internal/bap/will_of_crota_population.go:9",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_9ce874cecd72caaad8a306fc",
+          "symbol": "QuestLootAllocation.RawKind",
+          "source": "v2/internal/db/quest_loot.go:43",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_af9b3c1b276d4cfc75b61caf",
+          "symbol": "QuestLootAllocation.Quantity",
+          "source": "v2/internal/db/quest_loot.go:44",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_b76d8d92e8c9969f72246ec8",
+          "symbol": "QuestLootAllocation.Category",
+          "source": "v2/internal/db/quest_loot.go:45",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_e575e78730238dd073041016",
+          "symbol": "QuestLootPickupRequest.Category",
+          "source": "v2/internal/db/quest_loot.go:62",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Appearance storage and helmet preference route",
+      "owner": "identity",
+      "source_count": 6,
+      "native_or_policy_endpoint": "Character.AppearanceJSON/Customization -> normalized native Appearance; SettingsWrite -> stored preference -> roster appearance.",
+      "accepted_scope_or_boundary": "root1 helmet; root30/35/37/38/40/43 appearance scopes",
+      "next_action": "Use identity importer/current producer helper. Keep Human/Exo, face/palette and roster/world namespaces distinct.",
+      "members": [
+        {
+          "source_id": "sym_affe99eb5909067408bde0f0",
+          "symbol": "Appearance.HelmetMode",
+          "source": "internal/bapwire/appearance.go:28",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_ae8886698b51907c45962691",
+          "symbol": "GeneratedTokenSettingsWrite",
+          "source": "v2/internal/bap/generated.go:11",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_e29b4060258fac4c5f94eb1c",
+          "symbol": "Character.AppearanceJSON",
+          "source": "v2/internal/db/store.go:47",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_5d73027a34cfdb538f71dc76",
+          "symbol": "CharacterBase.Customization",
+          "source": "v2/internal/identity/client.go:139",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_a1eebf44e56dd71aed024155",
+          "symbol": "HelmetHideInSocial",
+          "source": "v2/internal/investment/character.go:154",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_1678c88b16f34178bbe4e71a",
+          "symbol": "HelmetAlwaysOn",
+          "source": "v2/internal/investment/character.go:155",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Character progression slots and three counter members",
+      "owner": "equipment",
+      "source_count": 10,
+      "native_or_policy_endpoint": "importProgressionsTx writes reward_progressions[d.Slot].value0/1/2 from Current/Daily/Weekly; definition Hash/Slot/Runtime select that namespace.",
+      "accepted_scope_or_boundary": "CharacterProgression.Values/global summary endpoint remains unqualified in Rahool context.",
+      "next_action": "Small importer/persistence/native-producer execution can prove mapping. Do not reuse item TalentState.XP[0] for character reputation/daily/weekly counters.",
+      "members": [
+        {
+          "source_id": "sym_885aa6d6f6ba603e9d79577c",
+          "symbol": "ActivityProgressionAward.Slot",
+          "source": "v2/internal/db/activity_awards.go:54",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_1660e2e57b71218e61c301b6",
+          "symbol": "ActivityProgressionAward.Amount",
+          "source": "v2/internal/db/activity_awards.go:55",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_a742e1fce1588149442123ad",
+          "symbol": "importProgressionsTx.counter.Current",
+          "source": "v2/internal/db/import_progressions.go:43",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_4f1b0a55902558644c80ce37",
+          "symbol": "Progression.Hash",
+          "source": "v2/internal/identity/client.go:189",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_067702a8d5c22e9f64abd598",
+          "symbol": "Progression.Current",
+          "source": "v2/internal/identity/client.go:190",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_8ae0d4ed5cb908ca91607172",
+          "symbol": "Progression.Daily",
+          "source": "v2/internal/identity/client.go:191",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_59ea3d64a2bb9e1c30318af2",
+          "symbol": "Progression.Weekly",
+          "source": "v2/internal/identity/client.go:192",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_5de86402d3013810dbe50ff6",
+          "symbol": "ProgressionDefinition.Hash",
+          "source": "v2/internal/investment/progressions.go:16",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_032e4b6bc044d0f15a346e75",
+          "symbol": "ProgressionDefinition.Slot",
+          "source": "v2/internal/investment/progressions.go:17",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_7413307540c6a8234e74d51b",
+          "symbol": "ProgressionDefinition.Runtime",
+          "source": "v2/internal/investment/progressions.go:18",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Debug item name metadata (native forwarding not assumed)",
+      "owner": "equipment",
+      "source_count": 1,
+      "native_or_policy_endpoint": "prepareItemReceivedInput stores req.Name in GrantItemInput.Name; native item identity still comes from required compact kind.",
+      "accepted_scope_or_boundary": "Native label lookup by definition is distinct from DB/debug metadata.",
+      "next_action": "Check actual ordinary native producers for a Name dependency; a no-native-forward source-only proposal is preferable to an impossible string-label trial. QuestDebugRequest.Name is excluded from this group because it can resolve a known quest kind.",
+      "members": [
+        {
+          "source_id": "sym_99aef00b7ae07a277dc66e6d",
+          "symbol": "itemReceivedRequest.Name",
+          "source": "v2/internal/debugapi/server.go:42",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Explicit empty native reward vector construction",
+      "owner": "presentation",
+      "source_count": 1,
+      "native_or_policy_endpoint": "ClearRewards selects an explicitly present empty Rewards vector, distinct from nil omission.",
+      "accepted_scope_or_boundary": "Existing reward display contexts, not all reward policy.",
+      "next_action": "Use actual scoreboard serializer and independent decoder. Require an existing nonempty qualified reward recipient before a disappearance claim.",
+      "members": [
+        {
+          "source_id": "sym_0ea6f98b0fef838bebc733ee",
+          "symbol": "ActivityScoreboardPlayer.ClearRewards",
+          "source": "v2/internal/bap/activity_scoreboard.go:28",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Global-summary/profile dispatcher discriminants",
+      "owner": "environment",
+      "source_count": 2,
+      "native_or_policy_endpoint": "GeneratedTokenSummary/ProfileGate -> their actual global summary/profile handlers.",
+      "accepted_scope_or_boundary": "environment/environment-source-role-correction024.json; global-summary UnlockFlags still not-run.",
+      "next_action": "Verify exact dispatcher route offline; keep target producer/typed UnlockFlags context pending, no reuse from a different unlock namespace.",
+      "members": [
+        {
+          "source_id": "sym_0d579c4165adbf0c6716be5b",
+          "symbol": "GeneratedTokenSummary",
+          "source": "v2/internal/bap/generated.go:12",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_4cacb40bca922f0ed5e4b033",
+          "symbol": "GeneratedTokenProfileGate",
+          "source": "v2/internal/bap/generated.go:14",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Grimoire display forwarding",
+      "owner": "identity",
+      "source_count": 1,
+      "native_or_policy_endpoint": "Demo fixture seed -> current character display score producer.",
+      "accepted_scope_or_boundary": "root90 Grimoire display",
+      "next_action": "Execute the actual seed/materialization route and compare the same decoded score leaf; no new GPU trial if exact endpoint joins.",
+      "members": [
+        {
+          "source_id": "sym_14be3e96662295764f696f00",
+          "symbol": "DemoInventorySeed.GrimoireScore",
+          "source": "v2/internal/investment/demo_inventory.go:13",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Imported class, race and gender (accepted264)",
+      "owner": "identity",
+      "source_count": 3,
+      "native_or_policy_endpoint": "Actual importer -> persisted character -> native roster enum leaves.",
+      "accepted_scope_or_boundary": "root264",
+      "next_action": "Already accepted observationally. Do not rerun creation or count as new runtime.",
+      "members": [
+        {
+          "source_id": "sym_ca795f39d814430b69ec065d",
+          "symbol": "CharacterBase.RaceHash",
+          "source": "v2/internal/identity/client.go:132",
+          "accepted_since263": "264:root-import-identity-forwarding001"
+        },
+        {
+          "source_id": "sym_6c6bd1eca9a7b45a2226b092",
+          "symbol": "CharacterBase.ClassType",
+          "source": "v2/internal/identity/client.go:135",
+          "accepted_since263": "264:root-import-identity-forwarding001"
+        },
+        {
+          "source_id": "sym_4b7aa7d1893b73bc3bc140bb",
+          "symbol": "CharacterBase.GenderType",
+          "source": "v2/internal/identity/client.go:137",
+          "accepted_since263": "264:root-import-identity-forwarding001"
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Imported completed quests into parent eligibility facts",
+      "owner": "equipment",
+      "source_count": 1,
+      "native_or_policy_endpoint": "imported_quest_history -> questCompletedTx -> parent completion/eligibility.",
+      "accepted_scope_or_boundary": "No native unlock-history alias by equal completed flag.",
+      "next_action": "Use actual importer and quest eligibility query for one known parent. Qualify visible offer/acquisition recipient separately.",
+      "members": [
+        {
+          "source_id": "sym_f78b9054c827a6326d0668f0",
+          "symbol": "importProgressionsTx.q.Completed",
+          "source": "v2/internal/db/import_progressions.go:121",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Independent selected next-item-order header",
+      "owner": "equipment",
+      "source_count": 2,
+      "native_or_policy_endpoint": "NextItemOrder -> selected header+0x30.",
+      "accepted_scope_or_boundary": "Header59 was held in root157; not the ItemOrder leaf.",
+      "next_action": "Confirm header publication/receiver allocation consumer. Do not reuse drawer reordering or mutate it as an item timestamp.",
+      "members": [
+        {
+          "source_id": "sym_77f7c808f6994e950e138650",
+          "symbol": "questDebugRequest.NextItemOrder",
+          "source": "v2/internal/debugapi/server.go:129",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_2aed904824ffa42671583564",
+          "symbol": "itemReceivedRequest.NextItemOrder",
+          "source": "v2/internal/debugapi/server.go:53",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Installed item/quest definition identity resolution",
+      "owner": "equipment",
+      "source_count": 12,
+      "native_or_policy_endpoint": "RawBAPKind/CompactItemKind/WireID aliases and public/name resolution -> native item/reference kind.",
+      "accepted_scope_or_boundary": "root5/213/214 tooltip kind and original quest identity scopes; no all-assets claim",
+      "next_action": "Use actual normalizer/reject conflicting aliases and independent complete decode. Quest/name lookup can select a kind; same title variants require exact definition binding.",
+      "members": [
+        {
+          "source_id": "sym_aa96747a4b87755fdd81d0f3",
+          "symbol": "rebuildCharacterReferencesTx.row.kind",
+          "source": "v2/internal/db/import_references.go:20",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_4e3ea2b652d14ccb92e27785",
+          "symbol": "questDebugRequest.Quest",
+          "source": "v2/internal/debugapi/server.go:122",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_2ca6eb008fab782c851b5f7b",
+          "symbol": "questDebugRequest.PublicHash",
+          "source": "v2/internal/debugapi/server.go:123",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_4fe7fae016905b2251b6409c",
+          "symbol": "questDebugRequest.RawBAPKind",
+          "source": "v2/internal/debugapi/server.go:124",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_89b51302daaa05d13156bb43",
+          "symbol": "questDebugRequest.CompactItemKind",
+          "source": "v2/internal/debugapi/server.go:125",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_b617e25e3878f11d7996cfc4",
+          "symbol": "questDebugRequest.WireID",
+          "source": "v2/internal/debugapi/server.go:126",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_7ba8e246b496bc193098e1fe",
+          "symbol": "questDebugRequest.Name",
+          "source": "v2/internal/debugapi/server.go:128",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_024e471bf0b6dccf6c7a354c",
+          "symbol": "itemReceivedRequest.PublicHash",
+          "source": "v2/internal/debugapi/server.go:39",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_27c91bea99a9027e971e458b",
+          "symbol": "itemReceivedRequest.RawBAPKind",
+          "source": "v2/internal/debugapi/server.go:40",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_1504ad9cf680748852d3acb0",
+          "symbol": "itemReceivedRequest.CompactItemKind",
+          "source": "v2/internal/debugapi/server.go:41",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_96834bed0e5367f2cc4f85d6",
+          "symbol": "CharacterBase.PeerView.Equipment.Hash",
+          "source": "v2/internal/identity/client.go:128",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_72995cda7d33ed587647838c",
+          "symbol": "DemoInventoryItem.Kind",
+          "source": "v2/internal/investment/demo_inventory.go:24",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Installed talent grid and item-XP-curve selectors",
+      "owner": "equipment",
+      "source_count": 4,
+      "native_or_policy_endpoint": "Installed TalentGrid.Hash/Index/Progression/ProgressionHash -> TalentState.Grid/Progression.",
+      "accepted_scope_or_boundary": "Accepted original grid/progression selector cases, retained in root256.",
+      "next_action": "Invoke current initializer/definition resolver for the exact original grid/curve and decode runtime talent leaves. Hash/Index and progression IDs remain distinct.",
+      "members": [
+        {
+          "source_id": "sym_a4e3523b354ec2b34ded5dd5",
+          "symbol": "TalentGrid.Hash",
+          "source": "v2/internal/investment/talents.go:24",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_bfb42baccf406b7773d511b9",
+          "symbol": "TalentGrid.Index",
+          "source": "v2/internal/investment/talents.go:25",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_003c9dc4990f17eed626f8e7",
+          "symbol": "TalentGrid.Progression",
+          "source": "v2/internal/investment/talents.go:26",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_f40b753a6552f00cd36fc2b4",
+          "symbol": "TalentGrid.ProgressionHash",
+          "source": "v2/internal/investment/talents.go:27",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Inventory reference membership/address and request dispatch",
+      "owner": "equipment",
+      "source_count": 16,
+      "native_or_policy_endpoint": "Bucket/container/equipped/Slot/SelectedReferenceMode -> correct native selected/account/world membership/address branch.",
+      "accepted_scope_or_boundary": "root3/4 membership,130-134 vault;26 named categories remain separate",
+      "next_action": "Keep fixed320 address, equipped slot, public bucket, vault category, request Action and Meta0 distinct. Source-only structural/address proof does not require moving arbitrary array entries or certify all container policy.",
+      "members": [
+        {
+          "source_id": "sym_f2c45efdd8f1cd9a7d9cd63f",
+          "symbol": "APIMutation.Action",
+          "source": "v2/internal/db/api.go:16",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_2443c0138f22cd5ee6e9c4a5",
+          "symbol": "SelectedItemReference.Slot",
+          "source": "v2/internal/db/store.go:92",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_4a88753d044f280df65c26bb",
+          "symbol": "moveItemRequest.Container",
+          "source": "v2/internal/debugapi/requests.go:50",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_7accafae1339a809b799b824",
+          "symbol": "bountyRemovalRequest.Action",
+          "source": "v2/internal/debugapi/requests.go:53",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_0a9cb66ef169f7654ad63843",
+          "symbol": "questDebugRequest.SelectedSlot",
+          "source": "v2/internal/debugapi/server.go:130",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_0d24ee67edb0c752bfddecd0",
+          "symbol": "questDebugRequest.Meta0",
+          "source": "v2/internal/debugapi/server.go:131",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_b0068a00aedead08ac22bd0e",
+          "symbol": "itemReceivedRequest.Bucket",
+          "source": "v2/internal/debugapi/server.go:43",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_c6102ef7c7b1ed01271803e8",
+          "symbol": "itemReceivedRequest.Container",
+          "source": "v2/internal/debugapi/server.go:44",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_9f39a4362c2e4bcbc346c23f",
+          "symbol": "itemReceivedRequest.SelectedReferenceMode",
+          "source": "v2/internal/debugapi/server.go:52",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_e609bdff8831e291316592ed",
+          "symbol": "itemReceivedRequest.SelectedSlot",
+          "source": "v2/internal/debugapi/server.go:54",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_2b533ea0cccdb016bd5d04cb",
+          "symbol": "*Server.mutate.in.StackSize",
+          "source": "v2/internal/destinyapi/server.go:329",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_0ef03beae1a1e6c93da7ed54",
+          "symbol": "*Server.mutate.in.TransferToVault",
+          "source": "v2/internal/destinyapi/server.go:330",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_49eaa14c431e09cffc9dd7d2",
+          "symbol": "DemoInventoryItem.Bucket",
+          "source": "v2/internal/investment/demo_inventory.go:25",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_c02f7cc040b24d78d367ccb1",
+          "symbol": "DemoInventoryItem.Equipped",
+          "source": "v2/internal/investment/demo_inventory.go:26",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_41eb08245a88c65a4ec2a815",
+          "symbol": "DemoInventoryItem.Slot",
+          "source": "v2/internal/investment/demo_inventory.go:27",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_72490f1dfeb0e8f795ac6b45",
+          "symbol": "InventoryBucketLayout.Index",
+          "source": "v2/internal/investment/import_buckets.go:10",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Inventory stack count and reference count copy",
+      "owner": "equipment",
+      "source_count": 4,
+      "native_or_policy_endpoint": "StackCount/Quantity/count -> db.Item.StackCount and selected Meta0.",
+      "accepted_scope_or_boundary": "root26 Weapon Parts2/5/2, joint consistent copies",
+      "next_action": "Exercise exact adapter default/precedence and actual producer using the original material definition; no split transfer/capacity/general quantity formula.",
+      "members": [
+        {
+          "source_id": "sym_a589b4a98c42a8857a34aafc",
+          "symbol": "rebuildCharacterReferencesTx.row.count",
+          "source": "v2/internal/db/import_references.go:20",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_8d75fa9bdca0c1748747d9f6",
+          "symbol": "itemReceivedRequest.Quantity",
+          "source": "v2/internal/debugapi/server.go:46",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_895a64d7b5baab567eaa93e5",
+          "symbol": "itemReceivedRequest.StackCount",
+          "source": "v2/internal/debugapi/server.go:47",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_ac76e72924d8ad410c3fbff1",
+          "symbol": "DemoInventoryItem.Count",
+          "source": "v2/internal/investment/demo_inventory.go:28",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Lock flag and raw reference/API state members",
+      "owner": "equipment",
+      "source_count": 4,
+      "native_or_policy_endpoint": "Locked -> native selected Meta2 bit0; raw Meta2/State may carry other bits.",
+      "accepted_scope_or_boundary": "root6/7/31 lock presentation; tracked remains an explicit followup",
+      "next_action": "Test exact conversion and held other bits with current builder; accept lock-only association if exact. Never propagate to Tracked or dye locks.",
+      "members": [
+        {
+          "source_id": "sym_d4e809daed12de68a1ff8587",
+          "symbol": "rebuildCharacterReferencesTx.metadata.extra",
+          "source": "v2/internal/db/import_references.go:38",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_2428a40ec590bff9df863724",
+          "symbol": "questDebugRequest.Meta2",
+          "source": "v2/internal/debugapi/server.go:133",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_fdbf315890c5dea3d8d1b915",
+          "symbol": "itemReceivedRequest.Locked",
+          "source": "v2/internal/debugapi/server.go:48",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_a7020565ea12c517b5d1a2c0",
+          "symbol": "*Server.mutate.in.State",
+          "source": "v2/internal/destinyapi/server.go:331",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Native roster level and Light display inputs",
+      "owner": "identity",
+      "source_count": 4,
+      "native_or_policy_endpoint": "Stored/imported rank/Light -> CharacterLevelDisplay/roster display.",
+      "accepted_scope_or_boundary": "root80/81 level;82 Light",
+      "next_action": "Reopen persistence and invoke actual current roster producer with bounded legal values; compare the exact independently decoded display leaf, not combat rank or talent XP.",
+      "members": [
+        {
+          "source_id": "sym_565f2a12ff6154ba4a8840e6",
+          "symbol": "CharacterLevelDisplay.Level",
+          "source": "internal/bapwire/resource_lifecycle.go:101",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_7d9ab826db6a80c07deb8fbd",
+          "symbol": "CharacterLevelDisplay.Light",
+          "source": "internal/bapwire/resource_lifecycle.go:102",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_0394e8afe682e0f2ae9af3c6",
+          "symbol": "Character.Level",
+          "source": "v2/internal/identity/client.go:122",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_8527136c0c6028f72f3c152b",
+          "symbol": "CharacterBase.PowerLevel",
+          "source": "v2/internal/identity/client.go:138",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Native talent-node request into the purchase transaction",
+      "owner": "equipment",
+      "source_count": 1,
+      "native_or_policy_endpoint": "NodeIndex -> known item/node/step purchase validator and native updated talent state.",
+      "accepted_scope_or_boundary": "root25 native Lift purchase;53 historical joint nodes",
+      "next_action": "Use actual request parser/transaction and original legal node. Keep flattened API step, native node index and selected Abilities tuple separate.",
+      "members": [
+        {
+          "source_id": "sym_16762204c3b54b24c6237d78",
+          "symbol": "TalentNodeUpgradeRequest.NodeIndex",
+          "source": "v2/internal/db/talent_upgrades.go:27",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Owned item-instance identity through mutation/publication",
+      "owner": "equipment",
+      "source_count": 11,
+      "native_or_policy_endpoint": "RuntimeKey/ItemID -> owned exact instance -> old/new resource child identity.",
+      "accepted_scope_or_boundary": "root3/4 equip and32 dismantle identity;130-134 transfer scopes",
+      "next_action": "Exercise actual account/character ownership and mutation route, preserve old/new key distinction, then compare the same ordinary native identity/membership producer.",
+      "members": [
+        {
+          "source_id": "sym_8639c18a21956a5e720af325",
+          "symbol": "InventoryMutation.OldRuntimeKeyHex",
+          "source": "v2/internal/bap/inventory_mutation.go:16",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_e7ac00743bc4c2b948fc7a71",
+          "symbol": "APIMutation.ItemKey",
+          "source": "v2/internal/db/api.go:16",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_090fb48f58e9a3a7d6eef8af",
+          "symbol": "rebuildCharacterReferencesTx.row.key",
+          "source": "v2/internal/db/import_references.go:19",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_2cf0eeb86559eebb8d022747",
+          "symbol": "equipItemRequest.RuntimeKeyHex",
+          "source": "v2/internal/debugapi/requests.go:45",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_b37e690a43714728076fbeb7",
+          "symbol": "moveItemRequest.RuntimeKeyHex",
+          "source": "v2/internal/debugapi/requests.go:49",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_af0736d8386f65fcbef09cc7",
+          "symbol": "bountyRemovalRequest.RuntimeKeyHex",
+          "source": "v2/internal/debugapi/requests.go:55",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_e1b1c8bec1650476820c5388",
+          "symbol": "questDebugRequest.RuntimeKeyHex",
+          "source": "v2/internal/debugapi/server.go:120",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_964af0bc87f77caf9cd6775e",
+          "symbol": "questDebugRequest.NewRuntimeKeyHex",
+          "source": "v2/internal/debugapi/server.go:121",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_ad148d9243c8fa0cf2f6a03e",
+          "symbol": "itemReceivedRequest.RuntimeKeyHex",
+          "source": "v2/internal/debugapi/server.go:38",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_a474601cf28a55f2a6e47cac",
+          "symbol": "*Server.mutate.in.ItemID",
+          "source": "v2/internal/destinyapi/server.go:326",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_e854fa2db6bd36c38b58c23a",
+          "symbol": "DemoInventoryItem.Key",
+          "source": "v2/internal/investment/demo_inventory.go:23",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Owned selected-character route guard",
+      "owner": "equipment",
+      "source_count": 4,
+      "native_or_policy_endpoint": "CharacterID selects an owned DB character before mutation; not a native u64 value copy.",
+      "accepted_scope_or_boundary": "Accepted owned character/item operations only",
+      "next_action": "Execute wrong-owner/refusal and correct-character paths. Bind the resulting native account/character keys; no equal-name shortcut.",
+      "members": [
+        {
+          "source_id": "sym_0b8ad9b8590f2c450bfca577",
+          "symbol": "InventoryMutation.CharacterID",
+          "source": "v2/internal/bap/inventory_mutation.go:14",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_5297fd73bc3a5edd7bdbf1d1",
+          "symbol": "equipItemRequest.CharacterID",
+          "source": "v2/internal/debugapi/requests.go:44",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_d5b17d9f0380906288b4d3bd",
+          "symbol": "bountyRemovalRequest.CharacterID",
+          "source": "v2/internal/debugapi/requests.go:54",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_9490707428cf85ba320bcbac",
+          "symbol": "*Server.mutate.in.CharacterID",
+          "source": "v2/internal/destinyapi/server.go:325",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Patrol controller progress into its existing HUD source",
+      "owner": "presentation",
+      "source_count": 1,
+      "native_or_policy_endpoint": "patrolMissionState.Progress -> actual selected patrol objective/sense source.",
+      "accepted_scope_or_boundary": "Existing patrol consumer only after exact source join.",
+      "next_action": "Trace published source and current beacon mission, then reuse retained ordinary progress event if exact. Do not call server progress a direct HUD setter.",
+      "members": [
+        {
+          "source_id": "sym_60df19accb7796913b6e9f0b",
+          "symbol": "patrolMissionState.Progress",
+          "source": "v2/internal/bap/patrol_missions.go:107",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Physical loot allocation/pickup category and definition route",
+      "owner": "equipment+actors",
+      "source_count": 2,
+      "native_or_policy_endpoint": "QuestLootAllocation/DropPolicy -> actual world loot definition/category -> pickup request.",
+      "accepted_scope_or_boundary": "Historical Shiplink54 is joint physical loot/quest counter only.",
+      "next_action": "Bind each field to the real allocation/pickup namespace; do not substitute inventory stack count or temporary slot209 without actual membership evidence.",
+      "members": [
+        {
+          "source_id": "sym_be2d8c5dbb64f167dc6a5720",
+          "symbol": "QuestLootDropPolicy.RawKind",
+          "source": "v2/internal/investment/quest_loot.go:12",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_b048591802e06c11448fd55c",
+          "symbol": "QuestLootDropPolicy.ObjectiveHash",
+          "source": "v2/internal/investment/quest_loot.go:13",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Provider dye/objective inputs (separate endpoint branches)",
+      "owner": "equipment",
+      "source_count": 3,
+      "native_or_policy_endpoint": "Dye public hashes -> palette/channel resolver; Item.Objectives -> objective ordering/materialization.",
+      "accepted_scope_or_boundary": "root61/139 palette and136 historical objective vectors are distinct recipients; Channel247 remains inconclusive.",
+      "next_action": "Split dye versus objective execution and bind each exact namespace. No shared serializer or imported value implies palette precedence, channel effect or arbitrary quest ordering.",
+      "members": [
+        {
+          "source_id": "sym_9a327d5ffb425c2987cb8401",
+          "symbol": "Dye.ChannelHash",
+          "source": "v2/internal/identity/client.go:150",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_b5fce35833ba4c6afd43110a",
+          "symbol": "Dye.DyeHash",
+          "source": "v2/internal/identity/client.go:151",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_ec3b942027ad082320bbe0c9",
+          "symbol": "Item.Objectives",
+          "source": "v2/internal/identity/client.go:156",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Provider primary stat to stored power materialization",
+      "owner": "equipment",
+      "source_count": 1,
+      "native_or_policy_endpoint": "Imported Item.PrimaryStat -> GrantItemInput.PowerLevel -> current item/world build.",
+      "accepted_scope_or_boundary": "Existing source PowerLevel origin-dependent limitations; no universal Attack/Defense/Light alias.",
+      "next_action": "Execute exact import origin and actual producer; compare native output against the correct accepted base/quality/stat recipient before requesting new gameplay.",
+      "members": [
+        {
+          "source_id": "sym_4ff8262e4daa558663b42faa",
+          "symbol": "Item.PrimaryStat",
+          "source": "v2/internal/identity/client.go:168",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Selected reference ItemOrder leaf",
+      "owner": "equipment",
+      "source_count": 3,
+      "native_or_policy_endpoint": "ItemOrder/order -> selected entry+0x14 (Meta1).",
+      "accepted_scope_or_boundary": "root157 two Primary drawer entries40/57, exact A2",
+      "next_action": "Exercise actual adapter/storage copy and decode that leaf. Preserve namespace and comparator limits; quest-specific sorting remains separate.",
+      "members": [
+        {
+          "source_id": "sym_5d9ce9b2cc3fab9632cd3719",
+          "symbol": "rebuildCharacterReferencesTx.metadata.order",
+          "source": "v2/internal/db/import_references.go:38",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_6d95d5645d2c56d9ebdd0d17",
+          "symbol": "questDebugRequest.ItemOrder",
+          "source": "v2/internal/debugapi/server.go:132",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_dca683bacee3e6de8ce4fb44",
+          "symbol": "DemoInventoryItem.Order",
+          "source": "v2/internal/investment/demo_inventory.go:29",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Sensed capture values retained by the event controller",
+      "owner": "actors+presentation",
+      "source_count": 3,
+      "native_or_policy_endpoint": "ObjectCaptureSense.FractionCode,OwnerTeam,ResetRevision -> event.NativeCapture; public_events.go:608.",
+      "accepted_scope_or_boundary": "Capture native/sense scopes; no report-to-HUD setter equivalence.",
+      "next_action": "Exercise exact sensed parser/controller storage with original guarded capture context; retain quantization and ownership limits.",
+      "members": [
+        {
+          "source_id": "sym_6e2239202be55977aeda5270",
+          "symbol": "publicEventCaptureProgress.FractionCode",
+          "source": "v2/internal/bap/public_events.go:170",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_873c40d313bd3a2f11514814",
+          "symbol": "publicEventCaptureProgress.OwnerTeam",
+          "source": "v2/internal/bap/public_events.go:171",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_634db08cefca92a1d0d6341b",
+          "symbol": "publicEventCaptureProgress.ResetRevision",
+          "source": "v2/internal/bap/public_events.go:172",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    },
+    {
+      "name": "Vendor/combat facts into quest acquisition or consumption",
+      "owner": "equipment",
+      "source_count": 11,
+      "native_or_policy_endpoint": "Observed vendor or combat fact -> account-scoped quest eligibility/transaction, then normal publication.",
+      "accepted_scope_or_boundary": "Existing actual purchase/quest cases only in their source contexts.",
+      "next_action": "Run exact fact request with duplicate/refusal/ownership guards and compare committed known successor/consumed identity. Unknown visible suppliers remain blocked.",
+      "members": [
+        {
+          "source_id": "sym_5d99a923e251a1fdfcd307df",
+          "symbol": "QuestCombatEvidence.Destination",
+          "source": "v2/internal/db/quest_combat_facts.go:21",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_6725dd8ff9dcb7e3b5126470",
+          "symbol": "QuestCombatEvidence.CombatantHash",
+          "source": "v2/internal/db/quest_combat_facts.go:22",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_ee7060610e4c967cda80ddb9",
+          "symbol": "QuestCombatFactRequest.Destination",
+          "source": "v2/internal/db/quest_combat_facts.go:33",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_3cc59de42e1f38f8475fb8d9",
+          "symbol": "QuestCombatFactRequest.CombatantHash",
+          "source": "v2/internal/db/quest_combat_facts.go:35",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_661751fd59d2c8efe46849b8",
+          "symbol": "QuestFactRequest.VendorIndex",
+          "source": "v2/internal/db/quest_facts.go:39",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_a5098df3699c0a2fbf9e1fdb",
+          "symbol": "QuestFactRequest.Event",
+          "source": "v2/internal/db/quest_facts.go:40",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_420f0a1cba75e27464545fa5",
+          "symbol": "QuestFactRequest.Action",
+          "source": "v2/internal/db/quest_facts.go:41",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_896c9db587cf9292a062d08f",
+          "symbol": "QuestFactRequest.Sale",
+          "source": "v2/internal/db/quest_facts.go:42",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_590c7c9bca6fea294f47cef4",
+          "symbol": "VendorPurchase.Vendor",
+          "source": "v2/internal/db/vendor_purchases.go:25",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_e2b3a61a5cbd1984c4fb238d",
+          "symbol": "VendorPurchase.Sale",
+          "source": "v2/internal/db/vendor_purchases.go:26",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_95896e638f78360a4eb331e4",
+          "symbol": "VendorPurchase.ConsumedKey",
+          "source": "v2/internal/db/vendor_purchases.go:29",
+          "accepted_since263": ""
+        }
+      ],
+      "semantic_limit": "Planning/execution groups do not merge meanings or auto-promote aliases. Endpoint and actual entrypoint must match before a scoped reuse decision."
+    }
+  ],
+  "meaningful_native_source_rows": 208,
+  "meaningful_native_without_primary_acceptance": 205,
+  "meaningful_native_consumer_groups": [
+    {
+      "name": "Actor command, route and legacy player-core controls",
+      "owner": "actors",
+      "source_rows": 16,
+      "without_primary_acceptance": 16,
+      "stage": "Exact consumer/fixture qualification, then retained witness reuse or one bounded field contrast. This is not a request for one trial per row.",
+      "current_fixture": "Callers static consumer work; no new actor runtime fixture is inferred.",
+      "members": [
+        {
+          "source_id": "sym_3b4ac4dd2e895b814e63d916",
+          "symbol": "PlayerCore.Unknown08",
+          "source": "v2/internal/bap/player_sensor_state.go:15",
+          "existing_case_ids": "actors::go.bap.PlayerCore.Unknown08",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_a2661588816471856d067068",
+          "symbol": "PlayerCore.Unknown09",
+          "source": "v2/internal/bap/player_sensor_state.go:15",
+          "existing_case_ids": "actors::go.bap.PlayerCore.Unknown09",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_593c7c98c37731c33c3f608a",
+          "symbol": "ActorSensorState.Commands",
+          "source": "v2/internal/bap/actor_sensor_state.go:16",
+          "existing_case_ids": "actors::go.bap.ActorSensorState.Commands",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_3933a73c9a9cb47d2396ce1c",
+          "symbol": "ActorRouteState.Reference",
+          "source": "v2/internal/bap/actor_sensor_state.go:24",
+          "existing_case_ids": "actors::go.bap.ActorRouteState.Reference",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_683ce1af8cbda14d1f026d74",
+          "symbol": "ActorRouteState.Operation",
+          "source": "v2/internal/bap/actor_sensor_state.go:25",
+          "existing_case_ids": "actors::go.bap.ActorRouteState.Operation",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_fd3baacab7bc11c47684daf7",
+          "symbol": "ActorRouteState.Arguments",
+          "source": "v2/internal/bap/actor_sensor_state.go:28",
+          "existing_case_ids": "actors::go.bap.ActorRouteState.Arguments",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_7872f125a93b29c823a5b473",
+          "symbol": "ActorRouteArgument.Name",
+          "source": "v2/internal/bap/actor_sensor_state.go:32",
+          "existing_case_ids": "actors::go.bap.ActorArgumentCommand.Name;actors::go.bap.ActorRouteArgument.Name",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_c247aac4f29e4cbf3ff1a792",
+          "symbol": "ActorRouteArgument.Values",
+          "source": "v2/internal/bap/actor_sensor_state.go:33",
+          "existing_case_ids": "actors::go.bap.ActorArgumentCommand.Values;actors::go.bap.ActorRouteArgument.Values",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_78b9086c81baebd0623c085e",
+          "symbol": "ActorCommandChanges.Revision",
+          "source": "v2/internal/bap/actor_sensor_state.go:45",
+          "existing_case_ids": "actors::go.bap.ActorCommandChanges.Revision",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_7a70c0c7a9057249ed51009f",
+          "symbol": "ActorCommandChanges.StartingCursor",
+          "source": "v2/internal/bap/actor_sensor_state.go:46",
+          "existing_case_ids": "actors::go.bap.ActorCommandChanges.StartingCursor",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_a95630bf8cc4955cb790019a",
+          "symbol": "ActorCommandChanges.Entries",
+          "source": "v2/internal/bap/actor_sensor_state.go:47",
+          "existing_case_ids": "actors::go.bap.ActorCommandChanges.Entries",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_26658cdff28c7a23d38e6c33",
+          "symbol": "ActorToggleCommand.NameHash",
+          "source": "v2/internal/bap/actor_sensor_state.go:79",
+          "existing_case_ids": "actors::go.bap.ActorToggleCommand.NameHash",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_19d82bc8fab9983d3e1f4b9d",
+          "symbol": "ActorToggleCommand.Enabled",
+          "source": "v2/internal/bap/actor_sensor_state.go:80",
+          "existing_case_ids": "actors::go.bap.ActorToggleCommand.Enabled",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_87af127e8d1e0af43189d764",
+          "symbol": "ActorFilterPredicate.Actor",
+          "source": "v2/internal/bap/mission_control_sensors.go:162",
+          "existing_case_ids": "actors::go.bap.ActorFilterPredicate.Actor",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_1cfa76772e4bfc48dff7c128",
+          "symbol": "PlayerCore.ContentOrdinal",
+          "source": "v2/internal/bap/player_sensor_state.go:13",
+          "existing_case_ids": "actors::go.bap.PlayerCore.ContentOrdinal",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_0ab58f5c2a101ed069b57d0c",
+          "symbol": "PlayerCore.DefinitionHash",
+          "source": "v2/internal/bap/player_sensor_state.go:14",
+          "existing_case_ids": "actors::go.bap.PlayerCore.DefinitionHash",
+          "accepted_since263": ""
+        }
+      ],
+      "limits": "Named meaning only, explicit namespaces and original negative/setup/cohort boundaries. Raw unnamed values and content assets do not create additional field trials."
+    },
+    {
+      "name": "Object placement, interaction, device and capture operands",
+      "owner": "actors",
+      "source_rows": 21,
+      "without_primary_acceptance": 21,
+      "stage": "Exact consumer/fixture qualification, then retained witness reuse or one bounded field contrast. This is not a request for one trial per row.",
+      "current_fixture": "Callers static consumer work; no new actor runtime fixture is inferred.",
+      "members": [
+        {
+          "source_id": "sym_c5ed4d61c7e5859d9c8d0cef",
+          "symbol": "raidDeviceCommand.Target",
+          "source": "v2/internal/bap/crotas_end_hall.go:73",
+          "existing_case_ids": "actors::go.bap.ObjectArgumentFields.Channel2Target",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_ab8b5185040542e85614dd77",
+          "symbol": "raidShieldHidden",
+          "source": "v2/internal/bap/crotas_end_hall.go:80",
+          "existing_case_ids": "actors::go.bap.ObjectArgumentFields.Channel2Target",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_9df869af8ab17b561e684ccc",
+          "symbol": "raidShieldVisible",
+          "source": "v2/internal/bap/crotas_end_hall.go:81",
+          "existing_case_ids": "actors::go.bap.ObjectArgumentFields.Channel2Target",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_f3bec61f02c3c0106b3f70ad",
+          "symbol": "TriggerGroupState.Source",
+          "source": "v2/internal/bap/mission_control_sensors.go:58",
+          "existing_case_ids": "actors::native.trigger_group.source",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_0f941f08049fea3c776944a6",
+          "symbol": "ObjectFilterState.Predicates",
+          "source": "v2/internal/bap/mission_control_sensors.go:78",
+          "existing_case_ids": "actors::go.bap.ObjectFilterState.Predicates",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_889592acc597c85aaed18419",
+          "symbol": "ObjectCaptureSense.OwnerResetRevision",
+          "source": "v2/internal/bap/object_capture_sense.go:11",
+          "existing_case_ids": "actors::go.bap.ObjectCaptureSense.OwnerResetRevision",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_3c2fe2f937478494a51963b0",
+          "symbol": "ObjectInteractionSenseState.Revision",
+          "source": "v2/internal/bap/object_sense_state.go:47",
+          "existing_case_ids": "actors::go.bap.ObjectInteractionSenseState.Revision",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_afe3ddc9743b8058a5d0f67e",
+          "symbol": "ObjectSenseState.Generation",
+          "source": "v2/internal/bap/object_sense_state.go:6",
+          "existing_case_ids": "actors::go.bap.ObjectSenseState.Generation",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_beb37ae7efd302e1a02ca30a",
+          "symbol": "ObjectSenseState.SelectedPlacement",
+          "source": "v2/internal/bap/object_sense_state.go:8",
+          "existing_case_ids": "actors::go.bap.ObjectSenseState.SelectedPlacement",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_9a7cc922cab0738aed32f1c7",
+          "symbol": "ObjectSenseState.UsedPlacements",
+          "source": "v2/internal/bap/object_sense_state.go:9",
+          "existing_case_ids": "actors::go.bap.ObjectSenseState.UsedPlacements",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_8bc10d6f28d4379ec31c297e",
+          "symbol": "ObjectArgumentFields.Channel0Revision",
+          "source": "v2/internal/bap/sensor_object_initialization.go:118",
+          "existing_case_ids": "actors::go.bap.ObjectArgumentFields.Channel0Revision",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_b66a48e6219adb9fdea1c595",
+          "symbol": "ObjectArgumentFields.Channel0ImmediateRevision",
+          "source": "v2/internal/bap/sensor_object_initialization.go:119",
+          "existing_case_ids": "actors::go.bap.ObjectArgumentFields.Channel0ImmediateRevision",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_6693e64e94d43ae05526c36a",
+          "symbol": "ObjectArgumentFields.Channel0Target",
+          "source": "v2/internal/bap/sensor_object_initialization.go:120",
+          "existing_case_ids": "actors::go.bap.ObjectArgumentFields.Channel0Target",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_21228cbcc51022415e4ae5c0",
+          "symbol": "ObjectArgumentFields.Channel1Revision",
+          "source": "v2/internal/bap/sensor_object_initialization.go:121",
+          "existing_case_ids": "actors::go.bap.ObjectArgumentFields.Channel1Revision",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_aa73baec4e57dd608c6fda32",
+          "symbol": "ObjectArgumentFields.Channel1ImmediateRevision",
+          "source": "v2/internal/bap/sensor_object_initialization.go:122",
+          "existing_case_ids": "actors::go.bap.ObjectArgumentFields.Channel1ImmediateRevision",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_ac7d161da695a551bde3f0d6",
+          "symbol": "ObjectArgumentFields.Channel1Target",
+          "source": "v2/internal/bap/sensor_object_initialization.go:123",
+          "existing_case_ids": "actors::go.bap.ObjectArgumentFields.Channel1Target",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_1d477fefe74cdda766a894f0",
+          "symbol": "ObjectArgumentFields.Channel2ImmediateRevision",
+          "source": "v2/internal/bap/sensor_object_initialization.go:125",
+          "existing_case_ids": "actors::go.bap.ObjectArgumentFields.Channel2ImmediateRevision",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_778233e846e9355f1443e0b4",
+          "symbol": "ObjectInitialArgument.ReportBoundEntity",
+          "source": "v2/internal/bap/sensor_object_initialization.go:20",
+          "existing_case_ids": "actors::go.bap.ObjectInitialArgument.ReportBoundEntity",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_e39c86878cbbfcd856414883",
+          "symbol": "ObjectCaptureArgument.Revision",
+          "source": "v2/internal/bap/sensor_object_initialization.go:38",
+          "existing_case_ids": "actors::go.bap.ObjectCaptureArgument.Revision",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_115e42c85de8d307413ce8e0",
+          "symbol": "PatrolTerminalArgument.Reference",
+          "source": "v2/internal/bap/sensor_object_initialization.go:64",
+          "existing_case_ids": "actors::go.bap.PatrolTerminalArgument.Reference",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_cea0879dec09aac3a548d71d",
+          "symbol": "ObjectTimerArgument.Timer",
+          "source": "v2/internal/bap/sensor_object_initialization.go:28",
+          "existing_case_ids": "actors::go.bap.ObjectTimerArgument.Timer;presentation::ObjectTimerArgument.Timer",
+          "accepted_since263": ""
+        }
+      ],
+      "limits": "Named meaning only, explicit namespaces and original negative/setup/cohort boundaries. Raw unnamed values and content assets do not create additional field trials."
+    },
+    {
+      "name": "Observed actor/object/loot reports and identity joins",
+      "owner": "actors",
+      "source_rows": 16,
+      "without_primary_acceptance": 16,
+      "stage": "Exact consumer/fixture qualification, then retained witness reuse or one bounded field contrast. This is not a request for one trial per row.",
+      "current_fixture": "Callers static consumer work; no new actor runtime fixture is inferred.",
+      "members": [
+        {
+          "source_id": "sym_1ccc8e6196f385c3a85e1bff",
+          "symbol": "CollectibleIncident.Target",
+          "source": "v2/internal/bap/collectible_incident.go:35",
+          "existing_case_ids": "actors::source.policy.collectible_claim_context",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_b924d4e50949dc8e302a3be2",
+          "symbol": "CollectibleIncident.Position",
+          "source": "v2/internal/bap/collectible_incident.go:36",
+          "existing_case_ids": "actors::source.policy.collectible_claim_context",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_528f5f699cb3392f0afc5cce",
+          "symbol": "CollectibleIncident.MapBubble",
+          "source": "v2/internal/bap/collectible_incident.go:37",
+          "existing_case_ids": "actors::source.policy.collectible_claim_context",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_216cd6d0a6d63eea3b929333",
+          "symbol": "CombatIncidentContext.AppliedHitTags",
+          "source": "v2/internal/bap/combat_incident.go:23",
+          "existing_case_ids": "actors::go.bap.CombatIncidentContext.AppliedHitTags",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_b417109234d0ffeefaa85d2d",
+          "symbol": "InteractionIncident.Target",
+          "source": "v2/internal/bap/interaction_incident.go:13",
+          "existing_case_ids": "actors::go.bap.InteractionIncident.Target",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_035f78a9c8b6f4efacc571fd",
+          "symbol": "InteractionIncident.Position",
+          "source": "v2/internal/bap/interaction_incident.go:14",
+          "existing_case_ids": "actors::go.bap.InteractionIncident.Position",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_cd0f163e3fd2283656e0854d",
+          "symbol": "IncidentGhostInteractionShort",
+          "source": "v2/internal/bap/interaction_incident.go:71",
+          "existing_case_ids": "actors::enum.GhostInteractionEvent.2805;actors::enum.GhostInteractionEvent.2934",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_86d887dc6087373ccfa2bebf",
+          "symbol": "IncidentGhostInteractionTarget",
+          "source": "v2/internal/bap/interaction_incident.go:72",
+          "existing_case_ids": "actors::enum.GhostInteractionEvent.2805;actors::enum.GhostInteractionEvent.2934",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_62033a720610eb2d31fcf111",
+          "symbol": "LootPickupRequest.Category",
+          "source": "v2/internal/bap/loot_pickup.go:21",
+          "existing_case_ids": "actors::native.loot_allocation.category",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_2e32822f0e3abec3a10e6625",
+          "symbol": "PassengerSensorSense.Actor",
+          "source": "v2/internal/bap/passenger_sensor_state.go:21",
+          "existing_case_ids": "actors::go.bap.PassengerSensorSense.Actor",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_72e9a20b40180dc6d3987e5e",
+          "symbol": "PlayerMonitorSense.AllMatched",
+          "source": "v2/internal/bap/player_monitor_state.go:18",
+          "existing_case_ids": "actors::go.bap.PlayerMonitorSense.AllMatched",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_58515ad6765a822bd2bbad12",
+          "symbol": "PlayerMonitorSense.AnyMatched",
+          "source": "v2/internal/bap/player_monitor_state.go:18",
+          "existing_case_ids": "actors::go.bap.PlayerMonitorSense.AnyMatched",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_e58b40bdb6b9ed610e8b8413",
+          "symbol": "SquadSenseState.ConsumedByTemplate",
+          "source": "v2/internal/bap/squad_sense.go:10",
+          "existing_case_ids": "actors::go.bap.SquadSenseState.ConsumedByTemplate",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_f4469e655c40d0ab22551273",
+          "symbol": "SquadSenseState.Generation",
+          "source": "v2/internal/bap/squad_sense.go:7",
+          "existing_case_ids": "actors::go.bap.SquadSenseState.Generation",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_21270a140af9014da7f7d274",
+          "symbol": "SquadSenseState.ReferenceMatchedMemberCount",
+          "source": "v2/internal/bap/squad_sense.go:8",
+          "existing_case_ids": "actors::go.bap.SquadSenseState.ReferenceMatchedMemberCount",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_3a6b3e55d02600959aad1fd6",
+          "symbol": "SquadSenseState.AlertState",
+          "source": "v2/internal/bap/squad_sense.go:9",
+          "existing_case_ids": "actors::go.bap.SquadSenseState.AlertState",
+          "accepted_since263": ""
+        }
+      ],
+      "limits": "Named meaning only, explicit namespaces and original negative/setup/cohort boundaries. Raw unnamed values and content assets do not create additional field trials."
+    },
+    {
+      "name": "Squad, player and lifecycle operand consumers",
+      "owner": "actors",
+      "source_rows": 25,
+      "without_primary_acceptance": 25,
+      "stage": "Exact consumer/fixture qualification, then retained witness reuse or one bounded field contrast. This is not a request for one trial per row.",
+      "current_fixture": "Callers static consumer work; no new actor runtime fixture is inferred.",
+      "members": [
+        {
+          "source_id": "sym_06b14b250f9f8023e1b6de1e",
+          "symbol": "blightedChalicePassageCommands.literal@105.enabled",
+          "source": "v2/internal/bap/blighted_chalice_miasma.go:107",
+          "existing_case_ids": "actors::go.bap.ObjectInitialState.Enabled",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_6d7bc75e341074a0e17c74a7",
+          "symbol": "collectiblePlacement.Position",
+          "source": "v2/internal/bap/collectible_catalog.go:29",
+          "existing_case_ids": "actors::source.policy.collectible_claim_context",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_499ee14bc090a70b2b5741aa",
+          "symbol": "saberShoreHatchRetractedTarget",
+          "source": "v2/internal/bap/fallen_saber.go:18",
+          "existing_case_ids": "actors::go.bap.DeviceControllerChannel.Target",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_5c57f7fb3b784474847c5514",
+          "symbol": "lootPickupSucceeded",
+          "source": "v2/internal/bap/loot_pickup.go:13",
+          "existing_case_ids": "actors::native.loot_pickup.completion_result",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_ba95248c17aeb0ecb7f4c5b4",
+          "symbol": "lootPickupRejected",
+          "source": "v2/internal/bap/loot_pickup.go:17",
+          "existing_case_ids": "actors::native.loot_pickup.completion_result",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_f2c1ca5802c080a617e4234a",
+          "symbol": "lootAllocation.Category",
+          "source": "v2/internal/bap/loot_pickup.go:64",
+          "existing_case_ids": "actors::native.loot_allocation.category",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_e2f6fcc864cce5b9d5965ee5",
+          "symbol": "VolumeFilterPredicate.Operation",
+          "source": "v2/internal/bap/mission_control_sensors.go:147",
+          "existing_case_ids": "actors::go.bap.VolumeFilterPredicate.Operation",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_9f435cf41ddade90a2068ef8",
+          "symbol": "VolumeFilterPredicate.Volume",
+          "source": "v2/internal/bap/mission_control_sensors.go:149",
+          "existing_case_ids": "actors::go.bap.VolumeFilterPredicate.Volume",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_90edfe1e742665182b409d8a",
+          "symbol": "PassengerSensorState.Actor",
+          "source": "v2/internal/bap/passenger_sensor_state.go:11",
+          "existing_case_ids": "actors::go.bap.PassengerSensorState.Actor",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_41a1cdbfd0dc13e3d8abc22d",
+          "symbol": "PlayerMonitorState.Filter",
+          "source": "v2/internal/bap/player_monitor_state.go:8",
+          "existing_case_ids": "actors::go.bap.PlayerMonitorState.Filter",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_7a69fe40db7683ffa5fd6a9c",
+          "symbol": "publicWorldState.Seed",
+          "source": "v2/internal/bap/public_world_state.go:25",
+          "existing_case_ids": "actors::go.bap.SquadSensorState.SpawnSeed",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_e0d3d812cea1eba6dfb9c5d0",
+          "symbol": "regicideActorDefinition.Attachment",
+          "source": "v2/internal/bap/regicide.go:165",
+          "existing_case_ids": "actors::go.bap.SquadSensorState.ObjectiveAttachment",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_b04991d22099a274952eed56",
+          "symbol": "SquadSensorState.AIObjective",
+          "source": "v2/internal/bap/squad_sensor_state.go:14",
+          "existing_case_ids": "actors::go.bap.SquadSensorState.AIObjective",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_4ec3a9ec4b3f8c51493fedee",
+          "symbol": "SquadSensorState.SpawnSeed",
+          "source": "v2/internal/bap/squad_sensor_state.go:18",
+          "existing_case_ids": "actors::go.bap.SquadSensorState.SpawnSeed",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_e1336e9dc089bdee1e4680de",
+          "symbol": "SquadSensorState.PlacementSource",
+          "source": "v2/internal/bap/squad_sensor_state.go:24",
+          "existing_case_ids": "actors::go.bap.SquadSensorState.PlacementSource",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_fba8a5afbb74f212805840cd",
+          "symbol": "SquadSensorState.ObjectiveAttachment",
+          "source": "v2/internal/bap/squad_sensor_state.go:27",
+          "existing_case_ids": "actors::go.bap.SquadSensorState.ObjectiveAttachment",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_25bde5ce21d7791fd5378917",
+          "symbol": "SquadMemberSelection.CandidateSet",
+          "source": "v2/internal/bap/squad_sensor_state.go:38",
+          "existing_case_ids": "actors::go.bap.SquadMemberSelection.CandidateSet",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_68a0dd08d19cc3daae622d4d",
+          "symbol": "LootSensorState.Source",
+          "source": "v2/internal/bap/story_command_state.go:116",
+          "existing_case_ids": "actors::go.bap.LootSensorState.Source",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_262e4b777b5f0c51e3793f4e",
+          "symbol": "storySensorCommand.PlayerTokens",
+          "source": "v2/internal/bap/story_command_state.go:29",
+          "existing_case_ids": "actors::go.bap.storySensorCommand.PlayerTokens",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_fd746acdb6261fcc0459e4ed",
+          "symbol": "storySensorCommand.ActorArguments",
+          "source": "v2/internal/bap/story_command_state.go:30",
+          "existing_case_ids": "actors::go.bap.storySensorCommand.ActorArguments",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_da055a855468b73d1282b1b1",
+          "symbol": "ActivityVariableValue.Enum",
+          "source": "v2/internal/bap/global_activity_state.go:15",
+          "existing_case_ids": "actors::enum.AIAggression.-1;actors::enum.AIAggression.0;actors::enum.AIAggression.1;actors::enum.AIAggression.2;actors::enum.ActivityTier.-1;actors::enum.ActivityTier.0;actors::enum.ActivityTier.1;actors::enum.ActivityTier.2;environment::ENV.FIELD.ActivityVariableValue.Enum",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_f424aa17517ec4a6992462a6",
+          "symbol": "PlayerSensorRecord.Reset",
+          "source": "v2/internal/bap/player_sensor_state.go:40",
+          "existing_case_ids": "actors::go.bap.PlayerSensorState.CharacterKey;actors::go.bap.PlayerSensorState.Core;actors::go.bap.PlayerSensorState.Team;environment::ENV.FIELD.PlayerSensorRecord.Reset",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_bd793b88edcff9858dd28803",
+          "symbol": "PlayerSensorObservation.Reset",
+          "source": "v2/internal/bap/player_sensor_state.go:46",
+          "existing_case_ids": "actors::go.bap.PlayerSensorState.CharacterKey;actors::go.bap.PlayerSensorState.Core;actors::go.bap.PlayerSensorState.Team;environment::ENV.FIELD.PlayerSensorObservation.Reset",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_42106f13fb8a958a6c0fedf0",
+          "symbol": "PlayerSensorState.Level",
+          "source": "v2/internal/bap/player_sensor_state.go:26",
+          "existing_case_ids": "actors::go.bap.PlayerSensorState.Level;identity::identity.sensor.level",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_d74058205844689aad102bdb",
+          "symbol": "PlayerSensorState.Team",
+          "source": "v2/internal/bap/player_sensor_state.go:30",
+          "existing_case_ids": "actors::go.bap.PlayerSensorState.Team;presentation::PlayerSensorState.Team",
+          "accepted_since263": ""
+        }
+      ],
+      "limits": "Named meaning only, explicit namespaces and original negative/setup/cohort boundaries. Raw unnamed values and content assets do not create additional field trials."
+    },
+    {
+      "name": "Activity lifetime, cinematic and performance controls",
+      "owner": "environment",
+      "source_rows": 20,
+      "without_primary_acceptance": 20,
+      "stage": "Exact consumer/fixture qualification, then retained witness reuse or one bounded field contrast. This is not a request for one trial per row.",
+      "current_fixture": "ENV234 staged after identity; tick attempt had no field write.",
+      "members": [
+        {
+          "source_id": "sym_23b528402140971e51c542af",
+          "symbol": "ActivityLifetimeInitial",
+          "source": "v2/internal/bap/activity_admission_state.go:170",
+          "existing_case_ids": "environment::ENV.ENUM.ActivityLifetimePhase.ActivityLifetimeInitial",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_97f5b35b850e52acdd2ab7be",
+          "symbol": "ActivityLifetimeReady",
+          "source": "v2/internal/bap/activity_admission_state.go:171",
+          "existing_case_ids": "environment::ENV.ENUM.ActivityLifetimePhase.ActivityLifetimeReady",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_e4e375dda2f7963e625dbf65",
+          "symbol": "ActivityLifetimeState.PhaseIndex",
+          "source": "v2/internal/bap/activity_admission_state.go:185",
+          "existing_case_ids": "environment::ENV.FIELD.ActivityLifetimeState.PhaseIndex",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_5a750d33d5acfdb07d265819",
+          "symbol": "ActivityLifetimeState.PhaseHash",
+          "source": "v2/internal/bap/activity_admission_state.go:186",
+          "existing_case_ids": "environment::ENV.FIELD.ActivityLifetimeState.PhaseHash",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_3f61b0d3b373e06869d07ac6",
+          "symbol": "ActivityLifetimeState.SpawnOverrideSlice",
+          "source": "v2/internal/bap/activity_admission_state.go:192",
+          "existing_case_ids": "environment::ENV.FIELD.ActivityLifetimeState.SpawnOverrideSlice",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_626731a8b515b9f97106f3e4",
+          "symbol": "ActivityLifetimeState.Source",
+          "source": "v2/internal/bap/activity_admission_state.go:197",
+          "existing_case_ids": "environment::ENV.FIELD.ActivityLifetimeState.Source",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_660278b657ca2abdd20c9099",
+          "symbol": "SensorParameter.Boolean",
+          "source": "v2/internal/bap/activity_admission_state.go:221",
+          "existing_case_ids": "environment::ENV.FIELD.SensorParameter.Boolean",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_a3dda761bcbd669775261e1d",
+          "symbol": "CinematicIdle",
+          "source": "v2/internal/bap/activity_admission_state.go:30",
+          "existing_case_ids": "environment::ENV.ENUM.CinematicPhase.CinematicIdle",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_329a79ba833ad715389e22a7",
+          "symbol": "CinematicSensorState.Source",
+          "source": "v2/internal/bap/activity_admission_state.go:42",
+          "existing_case_ids": "environment::ENV.FIELD.CinematicSensorState.Source",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_43fe0e17b9785c772e38f6ef",
+          "symbol": "CinematicSensorState.Team",
+          "source": "v2/internal/bap/activity_admission_state.go:43",
+          "existing_case_ids": "environment::ENV.FIELD.CinematicSensorState.Team",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_a3e8c63276edf1ba96573d89",
+          "symbol": "ActivityPhaseIncident.ActivityIndex",
+          "source": "v2/internal/bap/activity_incident.go:24",
+          "existing_case_ids": "environment::ENV.FIELD.ActivityPhaseIncident.ActivityIndex",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_7a77e9b4a54aad01ef721423",
+          "symbol": "ActivityPhaseIncident.PhaseHash",
+          "source": "v2/internal/bap/activity_incident.go:25",
+          "existing_case_ids": "environment::ENV.FIELD.ActivityPhaseIncident.PhaseHash",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_9b772710b4ce021e5c93e886",
+          "symbol": "ActivityVariableValue.Boolean",
+          "source": "v2/internal/bap/global_activity_state.go:12",
+          "existing_case_ids": "environment::ENV.FIELD.ActivityVariableValue.Boolean",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_61380f6b8e7f5720c5b2ce5d",
+          "symbol": "ActivityVariableValue.Integer",
+          "source": "v2/internal/bap/global_activity_state.go:14",
+          "existing_case_ids": "environment::ENV.FIELD.ActivityVariableValue.Integer",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_6fdcfba0a4d2e691129a9df3",
+          "symbol": "ActivityVariableValue.Bytes",
+          "source": "v2/internal/bap/global_activity_state.go:16",
+          "existing_case_ids": "environment::ENV.FIELD.ActivityVariableValue.Bytes",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_4a7855a6d261fb3d399b9321",
+          "symbol": "PerformanceCommand.Task",
+          "source": "v2/internal/bap/sensor_commands.go:42",
+          "existing_case_ids": "environment::ENV.FIELD.PerformanceCommand.Task",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_45d71f35f25474230f1c1039",
+          "symbol": "PerformanceCommand.State",
+          "source": "v2/internal/bap/sensor_commands.go:43",
+          "existing_case_ids": "environment::ENV.FIELD.PerformanceCommand.State",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_8bc5e4da72f0fe6010cad370",
+          "symbol": "PerformanceCommand.Generation",
+          "source": "v2/internal/bap/sensor_commands.go:44",
+          "existing_case_ids": "environment::ENV.FIELD.PerformanceCommand.Generation;environment::runtime.PerformanceCommand.Generation.tower_cryptarch_1_2",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_e8809919ed0fc484cb5ccb02",
+          "symbol": "PerformanceSensorState.Command",
+          "source": "v2/internal/bap/sensor_commands.go:62",
+          "existing_case_ids": "environment::ENV.FIELD.PerformanceSensorState.Command;environment::runtime.PerformanceSensorState.Command.tower_optional",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_1507d2c889e7fffc9c99a0e2",
+          "symbol": "PerformanceSensorState.Arguments",
+          "source": "v2/internal/bap/sensor_commands.go:63",
+          "existing_case_ids": "environment::ENV.FIELD.PerformanceArgument.Unknown00;environment::ENV.FIELD.PerformanceArgument.Unknown04;environment::ENV.FIELD.PerformanceSensorState.Arguments",
+          "accepted_since263": ""
+        }
+      ],
+      "limits": "Named meaning only, explicit namespaces and original negative/setup/cohort boundaries. Raw unnamed values and content assets do not create additional field trials."
+    },
+    {
+      "name": "World clocks, reset stamps and membership sequencing",
+      "owner": "environment",
+      "source_rows": 11,
+      "without_primary_acceptance": 11,
+      "stage": "Exact consumer/fixture qualification, then retained witness reuse or one bounded field contrast. This is not a request for one trial per row.",
+      "current_fixture": "ENV234 staged after identity; tick attempt had no field write.",
+      "members": [
+        {
+          "source_id": "sym_7e7275b94d94c4b089e68c3c",
+          "symbol": "ActivityTimes.GlobalTicks",
+          "source": "internal/bapwire/resource_lifecycle.go:346",
+          "existing_case_ids": "environment::ENV.FIELD.ActivityTimes.GlobalTicks",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_c54bfae7152a97fdedc3f92e",
+          "symbol": "ActivityTimes.SelectedTicks",
+          "source": "internal/bapwire/resource_lifecycle.go:346",
+          "existing_case_ids": "environment::ENV.FIELD.ActivityTimes.SelectedTicks",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_5950de5d5343a73d445b50e4",
+          "symbol": "ActivityTimes.UnixTime",
+          "source": "internal/bapwire/resource_lifecycle.go:347",
+          "existing_case_ids": "environment::ENV.FIELD.ActivityTimes.UnixTime",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_741d9055712edeced77ce63b",
+          "symbol": "SelectedAccountJoinResult.ClockAnchorTicks",
+          "source": "v2/internal/bap/selected_account_join_result.go:16",
+          "existing_case_ids": "environment::ENV.FIELD.SelectedAccountJoinResult.ClockAnchorTicks",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_01ae45533c556106cc39e07e",
+          "symbol": "SensorStreamHeader.Sequence",
+          "source": "v2/internal/bap/sensor_stream_header.go:8",
+          "existing_case_ids": "environment::ENV.FIELD.SensorStreamHeader.Sequence",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_475a7925abd5d75c810542e8",
+          "symbol": "WorldGlobalsState.TickIntervalMilliseconds",
+          "source": "v2/internal/bap/world_globals_state.go:15",
+          "existing_case_ids": "environment::ENV.FIELD.WorldGlobalsState.TickIntervalMilliseconds",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_2a0d75f7178418640a10954b",
+          "symbol": "WorldResetState.StartTick",
+          "source": "v2/internal/bap/world_load_state.go:13",
+          "existing_case_ids": "environment::ENV.FIELD.WorldResetState.StartTick",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_72f3cbb2ae1eae58cb9c071c",
+          "symbol": "WorldSliceTransitionState.StartTick",
+          "source": "v2/internal/bap/world_load_state.go:54",
+          "existing_case_ids": "environment::ENV.FIELD.WorldSliceTransitionState.StartTick",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_9fba630525b9f04b2d0c6dd1",
+          "symbol": "MembershipLoadState.Counter",
+          "source": "v2/internal/bap/world_load_state.go:94",
+          "existing_case_ids": "environment::ENV.FIELD.MembershipLoadState.Counter",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_818923a282628423f89b3805",
+          "symbol": "SelectedActivityDelta.WallTime",
+          "source": "internal/bapwire/resource_lifecycle.go:165",
+          "existing_case_ids": "environment::ENV.FIELD.SelectedActivityDelta.WallTime;presentation::SelectedActivityDelta.WallTime",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_3b0131589f406fd84c484d14",
+          "symbol": "ActivityClockReference.WorldID",
+          "source": "v2/internal/bap/activity_scoreboard.go:45",
+          "existing_case_ids": "environment::ENV.FIELD.ActivityClockReference.WorldID;presentation::ActivityClockReference.WorldID",
+          "accepted_since263": ""
+        }
+      ],
+      "limits": "Named meaning only, explicit namespaces and original negative/setup/cohort boundaries. Raw unnamed values and content assets do not create additional field trials."
+    },
+    {
+      "name": "World load, bubble and global definition operands",
+      "owner": "environment",
+      "source_rows": 18,
+      "without_primary_acceptance": 18,
+      "stage": "Exact consumer/fixture qualification, then retained witness reuse or one bounded field contrast. This is not a request for one trial per row.",
+      "current_fixture": "ENV234 staged after identity; tick attempt had no field write.",
+      "members": [
+        {
+          "source_id": "sym_0615742dd253a86644e2e7fa",
+          "symbol": "bubbleReference.Ordinal",
+          "source": "v2/internal/bap/bubble.go:58",
+          "existing_case_ids": "environment::ENV.FIELD.bubbleReference.Ordinal",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_2503144073357406f13bbf4f",
+          "symbol": "bubbleReference.Hash",
+          "source": "v2/internal/bap/bubble.go:59",
+          "existing_case_ids": "environment::ENV.FIELD.bubbleReference.Hash",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_cfc0715df0e05f49427e882c",
+          "symbol": "bubbleReference.Index",
+          "source": "v2/internal/bap/bubble.go:60",
+          "existing_case_ids": "environment::ENV.FIELD.bubbleReference.Index",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_3ad531e4d74df1f72a3a57f0",
+          "symbol": "bubbleReference.Kind",
+          "source": "v2/internal/bap/bubble.go:61",
+          "existing_case_ids": "environment::ENV.FIELD.bubbleReference.Kind",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_723b06e4692384f207cf1ead",
+          "symbol": "bubbleReference.Mode",
+          "source": "v2/internal/bap/bubble.go:61",
+          "existing_case_ids": "environment::ENV.FIELD.bubbleReference.Mode",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_7736ba6645a9c05afc8a82b4",
+          "symbol": "WorldLoadReference.Index",
+          "source": "v2/internal/bap/world_load_state.go:33",
+          "existing_case_ids": "environment::ENV.FIELD.WorldLoadReference.Index",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_fc5f5cb3a2c4bf23ea2089e1",
+          "symbol": "WorldLoadReference.Hash",
+          "source": "v2/internal/bap/world_load_state.go:34",
+          "existing_case_ids": "environment::ENV.FIELD.WorldLoadReference.Hash",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_969f9ff1da102cd7533dcbc5",
+          "symbol": "bubbleMember.Ready",
+          "source": "v2/internal/bap/bubble.go:138",
+          "existing_case_ids": "environment::ENV.FIELD.bubbleMember.Ready",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_7422bf2c1715ce66acd298f2",
+          "symbol": "bubbleDelta.State",
+          "source": "v2/internal/bap/bubble.go:80",
+          "existing_case_ids": "environment::ENV.FIELD.bubbleDelta.State;environment::ENV.FIELD.bubbleMember.Ready",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_04fbf0f25586c03921ccb318",
+          "symbol": "ActivityDescriptor.Identifier",
+          "source": "v2/internal/bap/global_activity_state.go:103",
+          "existing_case_ids": "environment::ENV.FIELD.ActivityDescriptor.Identifier",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_7b1a1a87eeb85690051779f7",
+          "symbol": "ActivityDescriptor.IdentifierHash",
+          "source": "v2/internal/bap/global_activity_state.go:104",
+          "existing_case_ids": "environment::ENV.FIELD.ActivityDescriptor.IdentifierHash",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_bd18c2ff59bb18fbadf974d7",
+          "symbol": "GlobalActivityState.BubbleCount",
+          "source": "v2/internal/bap/global_activity_state.go:118",
+          "existing_case_ids": "environment::ENV.FIELD.GlobalActivityState.BubbleCount",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_fd6b05735b34e5bc42eae2a7",
+          "symbol": "GlobalActivityState.BubbleStates",
+          "source": "v2/internal/bap/global_activity_state.go:119",
+          "existing_case_ids": "environment::ENV.FIELD.GlobalActivityState.BubbleStates",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_9feff15915097de4ccfe8c79",
+          "symbol": "GlobalActivityState.InsertionPoint",
+          "source": "v2/internal/bap/global_activity_state.go:120",
+          "existing_case_ids": "environment::ENV.FIELD.GlobalActivityState.InsertionPoint",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_a16087601c82c78495326255",
+          "symbol": "GlobalActivityState.SpawnHash",
+          "source": "v2/internal/bap/global_activity_state.go:121",
+          "existing_case_ids": "environment::ENV.FIELD.GlobalActivityState.SpawnHash",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_fa1105ba60a0ac7114adf52d",
+          "symbol": "GlobalActivityState.ResourceChecksum",
+          "source": "v2/internal/bap/global_activity_state.go:122",
+          "existing_case_ids": "environment::ENV.FIELD.GlobalActivityState.ResourceChecksum",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_1f2371ad7d63565fab02c7ab",
+          "symbol": "GlobalActivityState.Valid",
+          "source": "v2/internal/bap/global_activity_state.go:123",
+          "existing_case_ids": "environment::ENV.FIELD.GlobalActivityState.Valid",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_28e52471475b322641df5a52",
+          "symbol": "GlobalActivityState.VariableStateHash",
+          "source": "v2/internal/bap/global_activity_state.go:125",
+          "existing_case_ids": "environment::ENV.FIELD.GlobalActivityState.VariableStateHash",
+          "accepted_since263": ""
+        }
+      ],
+      "limits": "Named meaning only, explicit namespaces and original negative/setup/cohort boundaries. Raw unnamed values and content assets do not create additional field trials."
+    },
+    {
+      "name": "Installed definition and material/render recipient qualification",
+      "owner": "equipment",
+      "source_rows": 8,
+      "without_primary_acceptance": 8,
+      "stage": "Exact consumer/fixture qualification, then retained witness reuse or one bounded field contrast. This is not a request for one trial per row.",
+      "current_fixture": "Retained3950 subject for inventory/category observations; preserve current ownership.",
+      "members": [
+        {
+          "source_id": "sym_a32dc40db9619e4770e79dd3",
+          "symbol": "APIItemDefinition.Equippable",
+          "source": "v2/internal/investment/api_items.go:18",
+          "existing_case_ids": "equipment::sym_7746dde0845294b9491e0a96;equipment::sym_a32dc40db9619e4770e79dd3",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_7746dde0845294b9491e0a96",
+          "symbol": "APIItemDefinition.NonTransferable",
+          "source": "v2/internal/investment/api_items.go:19",
+          "existing_case_ids": "equipment::sym_7746dde0845294b9491e0a96;equipment::sym_a32dc40db9619e4770e79dd3",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_6485f234e466c6dfae5d6531",
+          "symbol": "APIItemDefinition.MaxStack",
+          "source": "v2/internal/investment/api_items.go:20",
+          "existing_case_ids": "equipment::sym_6485f234e466c6dfae5d6531",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_afe8e3872596202ad7bd34bb",
+          "symbol": "APIItemDefinition.ObjectiveHashes",
+          "source": "v2/internal/investment/api_items.go:25",
+          "existing_case_ids": "equipment::sym_afe8e3872596202ad7bd34bb",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_c96417ca49297181cce3f0a7",
+          "symbol": "APIItemDefinition.QuestlineHash",
+          "source": "v2/internal/investment/api_items.go:26",
+          "existing_case_ids": "equipment::sym_c96417ca49297181cce3f0a7",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_d2dfd40993d7346c44dcb42e",
+          "symbol": "ItemVisualDefinition.ArtArrangement",
+          "source": "v2/internal/investment/api_items.go:38",
+          "existing_case_ids": "equipment::sym_a9644bc9023f9397f446d986;equipment::sym_d2dfd40993d7346c44dcb42e",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_6a3413283a960f7a180714d5",
+          "symbol": "DefinitionDye.ChannelHash",
+          "source": "v2/internal/investment/api_items.go:43",
+          "existing_case_ids": "equipment::sym_641f471225a8d6e8d370a0e0;equipment::sym_6a3413283a960f7a180714d5",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_dbe4336a4e5faea155d845b2",
+          "symbol": "ItemArtArrangement.ClassHash",
+          "source": "v2/internal/investment/api_items.go:48",
+          "existing_case_ids": "equipment::sym_a9644bc9023f9397f446d986;equipment::sym_dbe4336a4e5faea155d845b2",
+          "accepted_since263": ""
+        }
+      ],
+      "limits": "Named meaning only, explicit namespaces and original negative/setup/cohort boundaries. Raw unnamed values and content assets do not create additional field trials."
+    },
+    {
+      "name": "Named item/history/stat enum roles",
+      "owner": "equipment",
+      "source_rows": 11,
+      "without_primary_acceptance": 11,
+      "stage": "Exact consumer/fixture qualification, then retained witness reuse or one bounded field contrast. This is not a request for one trial per row.",
+      "current_fixture": "Retained3950 subject for inventory/category observations; preserve current ownership.",
+      "members": [
+        {
+          "source_id": "sym_d579d559e6ff7fcc06b4daf9",
+          "symbol": "ItemStateLocked",
+          "source": "v2/internal/investment/character.go:132",
+          "existing_case_ids": "equipment::eqenum_f505809f7084584959e7",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_c1b51279a15a071bd5bb0e3d",
+          "symbol": "ItemStateTracked",
+          "source": "v2/internal/investment/character.go:133",
+          "existing_case_ids": "equipment::eqenum_00aa7bbb878e0bbea75e",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_4aaa403eef08d04ac19232fb",
+          "symbol": "ItemLocationUnknown",
+          "source": "v2/internal/investment/character.go:138",
+          "existing_case_ids": "equipment::eqenum_0e87efc8b3b116147fa8",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_3ae45d139ee8247929e3f5f5",
+          "symbol": "ItemLocationInventory",
+          "source": "v2/internal/investment/character.go:139",
+          "existing_case_ids": "equipment::eqenum_dd819316d8f33ab1c38d",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_93d82767b613b8a14d2c489f",
+          "symbol": "ItemLocationVault",
+          "source": "v2/internal/investment/character.go:140",
+          "existing_case_ids": "equipment::eqenum_781028f8e235720ef227",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_c37fdfa608e8668470f6efec",
+          "symbol": "ItemLocationVendor",
+          "source": "v2/internal/investment/character.go:141",
+          "existing_case_ids": "equipment::eqenum_3e885499f1d087d9cb75",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_3aa1d8a27ac7e8e535de235f",
+          "symbol": "ItemLocationPostmaster",
+          "source": "v2/internal/investment/character.go:142",
+          "existing_case_ids": "equipment::eqenum_3525c01d49b55a0358b2",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_47d4b30b4a47400d5d39d620",
+          "symbol": "HistoryUnknown",
+          "source": "v2/internal/investment/character_history.go:12",
+          "existing_case_ids": "equipment::eqenum_7eb3b5d0ba4dd50175ff;equipment::equipment.history.native_values",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_bc1cc48ec561c09c061b89b0",
+          "symbol": "NativeStatLight",
+          "source": "v2/internal/investment/weapon_stats.go:10",
+          "existing_case_ids": "equipment::eqenum_81ef41f318df386b9656",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_4862a155f727049fb7c7572a",
+          "symbol": "NativeStatAttack",
+          "source": "v2/internal/investment/weapon_stats.go:11",
+          "existing_case_ids": "equipment::eqenum_73f50b69d5bb2f5ff013;equipment::equipment.native.world.attack_index_association",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_59512c22bbdc830d1c547b71",
+          "symbol": "NativeStat.Index",
+          "source": "v2/internal/investment/weapon_stats.go:15",
+          "existing_case_ids": "equipment::sym_59512c22bbdc830d1c547b71",
+          "accepted_since263": ""
+        }
+      ],
+      "limits": "Named meaning only, explicit namespaces and original negative/setup/cohort boundaries. Raw unnamed values and content assets do not create additional field trials."
+    },
+    {
+      "name": "Persisted item power, dye channel and native purchase operands",
+      "owner": "equipment",
+      "source_rows": 9,
+      "without_primary_acceptance": 9,
+      "stage": "Exact consumer/fixture qualification, then retained witness reuse or one bounded field contrast. This is not a request for one trial per row.",
+      "current_fixture": "Retained3950 subject for inventory/category observations; preserve current ownership.",
+      "members": [
+        {
+          "source_id": "sym_46eb2edc08da08b592b3e0cc",
+          "symbol": "inventoryReferenceLocked",
+          "source": "v2/internal/bap/import_account.go:94",
+          "existing_case_ids": "equipment::equipment.native.reference.meta2.lock_bit;equipment::sym_46eb2edc08da08b592b3e0cc",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_cf472c3a125a65d703d4f4f6",
+          "symbol": "WorldCharacterState.Talents",
+          "source": "v2/internal/bap/resource_state.go:421",
+          "existing_case_ids": "equipment::sym_cf472c3a125a65d703d4f4f6",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_6268a0f515badc152dd2ba63",
+          "symbol": "TalentNodeUpgradeRequest.NodeIndex",
+          "source": "v2/internal/bap/talent_upgrade.go:20",
+          "existing_case_ids": "equipment::sym_6268a0f515badc152dd2ba63",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_641f471225a8d6e8d370a0e0",
+          "symbol": "ItemDye.Channel",
+          "source": "v2/internal/db/store.go:54",
+          "existing_case_ids": "equipment::equipment.native.item.dye_channel.db_routing_roster;equipment::equipment.native.item.dye_channel.roster;equipment::sym_641f471225a8d6e8d370a0e0",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_740f0587d487b8f58b0bee47",
+          "symbol": "Item.PowerLevel",
+          "source": "v2/internal/db/store.go:68",
+          "existing_case_ids": "equipment::sym_740f0587d487b8f58b0bee47",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_83f32abded3d2ba91349bebd",
+          "symbol": "cryptarchPoolItem.Kind",
+          "source": "v2/internal/investment/cryptarch.go:29",
+          "existing_case_ids": "equipment::sym_ab82cfb7721cde703e47aa14",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_0157bfedf463aaf8df855a16",
+          "symbol": "cryptarchPoolItem.Hash",
+          "source": "v2/internal/investment/cryptarch.go:30",
+          "existing_case_ids": "equipment::sym_03bc12519f49badfe70428c1",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_8308019f585e89c343f07958",
+          "symbol": "TalentStep.InitiallyUnlocked",
+          "source": "v2/internal/investment/talents.go:9",
+          "existing_case_ids": "equipment::sym_8308019f585e89c343f07958",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_a5666faab087a87a15b9cd91",
+          "symbol": "weaponStats.func@21.doc.Weapons.RawKind",
+          "source": "v2/internal/investment/weapon_stats.go:24",
+          "existing_case_ids": "equipment::sym_ab82cfb7721cde703e47aa14",
+          "accepted_since263": ""
+        }
+      ],
+      "limits": "Named meaning only, explicit namespaces and original negative/setup/cohort boundaries. Raw unnamed values and content assets do not create additional field trials."
+    },
+    {
+      "name": "Progression, quest, unlock and history consumers",
+      "owner": "equipment",
+      "source_rows": 8,
+      "without_primary_acceptance": 8,
+      "stage": "Exact consumer/fixture qualification, then retained witness reuse or one bounded field contrast. This is not a request for one trial per row.",
+      "current_fixture": "Retained3950 subject for inventory/category observations; preserve current ownership.",
+      "members": [
+        {
+          "source_id": "sym_0ade2b7606861834fa73b7b0",
+          "symbol": "RuntimeUnlockValue.ID",
+          "source": "internal/bapwire/generated_profile.go:36",
+          "existing_case_ids": "equipment::equipment.generated.summary.scalar_id",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_9730439ce05ca15b3a9ed33c",
+          "symbol": "RuntimeUnlockValue.Value",
+          "source": "internal/bapwire/generated_profile.go:37",
+          "existing_case_ids": "equipment::equipment.generated.summary.scalar_value",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_50c78ad58f59ea5207e005e3",
+          "symbol": "RuntimeItemState.ObjectiveSelectors",
+          "source": "v2/internal/bap/item_state.go:18",
+          "existing_case_ids": "equipment::sym_50c78ad58f59ea5207e005e3",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_fdb6418ec29dbf48baa1301c",
+          "symbol": "CharacterInvestmentState.NativeValues",
+          "source": "v2/internal/bap/resource_state.go:23",
+          "existing_case_ids": "equipment::sym_fdb6418ec29dbf48baa1301c",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_8d3165d6550d4f47ecfa3957",
+          "symbol": "CharacterProgression.Values",
+          "source": "v2/internal/bap/resource_state.go:29",
+          "existing_case_ids": "equipment::sym_8d3165d6550d4f47ecfa3957",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_91bf3ef2d6511864bbb28dbb",
+          "symbol": "CharacterProgression.DefinitionIndex",
+          "source": "v2/internal/bap/resource_state.go:30",
+          "existing_case_ids": "equipment::sym_91bf3ef2d6511864bbb28dbb",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_8bd3408193c8cfb7c85391dc",
+          "symbol": "AccountInvestmentState.History",
+          "source": "v2/internal/bap/resource_state.go:44",
+          "existing_case_ids": "equipment::sym_8bd3408193c8cfb7c85391dc",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_325c2188a7430c19254dc0ff",
+          "symbol": "AccountInvestmentState.Offers",
+          "source": "v2/internal/bap/resource_state.go:44",
+          "existing_case_ids": "equipment::sym_325c2188a7430c19254dc0ff",
+          "accepted_since263": ""
+        }
+      ],
+      "limits": "Named meaning only, explicit namespaces and original negative/setup/cohort boundaries. Raw unnamed values and content assets do not create additional field trials."
+    },
+    {
+      "name": "Appearance, identity display and account capacity",
+      "owner": "identity",
+      "source_rows": 6,
+      "without_primary_acceptance": 6,
+      "stage": "Exact consumer/fixture qualification, then retained witness reuse or one bounded field contrast. This is not a request for one trial per row.",
+      "current_fixture": "Prepared row2 appearance profile; current roster/preview only after source qualification.",
+      "members": [
+        {
+          "source_id": "sym_ee405677a244a0ad542abcc4",
+          "symbol": "AccountInvestmentState.CharacterCapacity",
+          "source": "v2/internal/bap/resource_state.go:39",
+          "existing_case_ids": "equipment::sym_ee405677a244a0ad542abcc4;identity::identity.roster.capacity",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_1c71141d29d8d1ae1344de49",
+          "symbol": "Appearance.FeatureIndex",
+          "source": "internal/bapwire/appearance.go:19",
+          "existing_case_ids": "identity::identity.appearance.FeatureIndex",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_a9e562c7e172ba818fa4bb38",
+          "symbol": "Appearance.Personality",
+          "source": "internal/bapwire/appearance.go:27",
+          "existing_case_ids": "identity::identity.appearance.Personality",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_b265288c59f97c6d8e18e85e",
+          "symbol": "Session.localOnlineName",
+          "source": "v2/internal/bap/server.go:112",
+          "existing_case_ids": "identity::identity.name.account",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_8af17f6b06498497cd593614",
+          "symbol": "MaxCharactersPerAccount",
+          "source": "v2/internal/db/store.go:18",
+          "existing_case_ids": "identity::identity.roster.capacity",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_cf3fd0c7e5e4ba3bf6966062",
+          "symbol": "CompactCharacterActivity.Class",
+          "source": "internal/bapwire/resource_lifecycle.go:120",
+          "existing_case_ids": "identity::identity.public.class;presentation::CompactCharacterActivity.Class",
+          "accepted_since263": ""
+        }
+      ],
+      "limits": "Named meaning only, explicit namespaces and original negative/setup/cohort boundaries. Raw unnamed values and content assets do not create additional field trials."
+    },
+    {
+      "name": "Peer/contact UI, presence and Director admission operands",
+      "owner": "presentation",
+      "source_rows": 24,
+      "without_primary_acceptance": 23,
+      "stage": "Exact consumer/fixture qualification, then retained witness reuse or one bounded field contrast. This is not a request for one trial per row.",
+      "current_fixture": "Retained7950 native52; tutorial and existing Results/HUD fixtures only where source qualified.",
+      "members": [
+        {
+          "source_id": "sym_29ba57e3610e086fcde4bcc7",
+          "symbol": "DirectorPeer.Name",
+          "source": "internal/bapwire/director.go:105",
+          "existing_case_ids": "presentation::DirectorPeer.Name",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_2db4ec1a3d1369d64cab062b",
+          "symbol": "DirectorSearchPolicy.SearchTimeoutSeconds",
+          "source": "internal/bapwire/director.go:21",
+          "existing_case_ids": "presentation::DirectorSearchPolicy.SearchTimeoutSeconds",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_b21d9701b5371b6b564a717d",
+          "symbol": "AccountCharacterLinks.ClanTag",
+          "source": "internal/bapwire/resource_lifecycle.go:18",
+          "existing_case_ids": "presentation::AccountCharacterLinks.ClanTag;presentation::P06-clan-tag-001",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_161856bac480371817069003",
+          "symbol": "ParticipationMember.DisplayName",
+          "source": "internal/bapwire/resource_lifecycle.go:225",
+          "existing_case_ids": "presentation::ParticipationMember.DisplayName",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_d82bf9ea499862065f9ce6f1",
+          "symbol": "ParticipationRoster.Ready",
+          "source": "internal/bapwire/resource_lifecycle.go:235",
+          "existing_case_ids": "presentation::ParticipationRoster.Ready",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_8e45cc98f7ea2c169be7c575",
+          "symbol": "JoinPolicy.PublicSlots",
+          "source": "internal/bapwire/resource_lifecycle.go:44",
+          "existing_case_ids": "presentation::JoinPolicy.PublicSlots",
+          "accepted_since263": "270:root-publicslots004-default-selector"
+        },
+        {
+          "source_id": "sym_368d8ab572fcab9ca5870771",
+          "symbol": "JoiningPlayer.ID",
+          "source": "internal/worldwire/connection.go:104",
+          "existing_case_ids": "presentation::JoiningPlayer.ID",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_40036386047c73553fd44832",
+          "symbol": "JoiningPlayer.Name",
+          "source": "internal/worldwire/connection.go:105",
+          "existing_case_ids": "presentation::JoiningPlayer.Name",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_46754bf27f15756c56728b0a",
+          "symbol": "ExtendedPeerState.ScoreCode",
+          "source": "internal/worldwire/connection.go:168",
+          "existing_case_ids": "presentation::ExtendedPeerState.ScoreCode",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_f3ea32045cdbd6b8f6d5b976",
+          "symbol": "PlayerSet.DifficultyDeltaCode",
+          "source": "internal/worldwire/probe.go:112",
+          "existing_case_ids": "presentation::PlayerSet.DifficultyDeltaCode",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_3bf47dc235aef990a8bd0eb2",
+          "symbol": "PeerState.JoinCapacityByPartySize",
+          "source": "internal/worldwire/probe.go:66",
+          "existing_case_ids": "presentation::PeerState.JoinCapacityByPartySize",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_43b6df0ca88c8abe8c5fc08b",
+          "symbol": "PeerState.PartySizeCounts",
+          "source": "internal/worldwire/probe.go:66",
+          "existing_case_ids": "presentation::PeerState.PartySizeCounts",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_be1939f7c67c716d26925629",
+          "symbol": "PeerState.AvailablePlayerSlots",
+          "source": "internal/worldwire/probe.go:67",
+          "existing_case_ids": "presentation::PeerState.AvailablePlayerSlots",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_1a80b44e111da896c9510ebf",
+          "symbol": "PeerState.OccupiedPlayerSlots",
+          "source": "internal/worldwire/probe.go:67",
+          "existing_case_ids": "presentation::PeerState.OccupiedPlayerSlots",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_cc73215465b747a1da13694e",
+          "symbol": "DirectorActivitySubtypePeerReservation",
+          "source": "v2/internal/bap/packets.go:757",
+          "existing_case_ids": "presentation::DirectorActivitySubtype=1",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_89110cb466ba7bf2e491c8e7",
+          "symbol": "DirectorActivitySubtypePeerSetup",
+          "source": "v2/internal/bap/packets.go:758",
+          "existing_case_ids": "presentation::DirectorActivitySubtype=2",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_689d80e1db5f4b09338195ee",
+          "symbol": "DirectorActivitySubtypeLaunchGate",
+          "source": "v2/internal/bap/packets.go:759",
+          "existing_case_ids": "presentation::DirectorActivitySubtype=3",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_1ac5a049c0b41e63be7e67cc",
+          "symbol": "DirectorActivityRequest.Subtype",
+          "source": "v2/internal/bap/packets.go:764",
+          "existing_case_ids": "presentation::DirectorActivityRequest.Subtype",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_1321062dcefff069f90d3a4d",
+          "symbol": "DirectorActivityRequest.PeerSetupHandle",
+          "source": "v2/internal/bap/packets.go:767",
+          "existing_case_ids": "presentation::DirectorActivityRequest.PeerSetupHandle",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_490a9f9387649b4799c954c2",
+          "symbol": "DirectorActivityRequest.PeerSetupIdentityState",
+          "source": "v2/internal/bap/packets.go:769",
+          "existing_case_ids": "presentation::DirectorActivityRequest.PeerSetupIdentityState",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_ead318017f19dee985251d0d",
+          "symbol": "DirectorActivityRequest.PeerSetupPhase",
+          "source": "v2/internal/bap/packets.go:770",
+          "existing_case_ids": "presentation::DirectorActivityRequest.PeerSetupPhase",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_b11aa407203ab6aa47cf9764",
+          "symbol": "DirectorLaunchGate.Handle",
+          "source": "v2/internal/bap/packets.go:940",
+          "existing_case_ids": "presentation::DirectorLaunchGate.Handle",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_0a957c9a5b9ff6d00d740c2f",
+          "symbol": "ObjectiveWaypoint.Source",
+          "source": "v2/internal/bap/player_objective_state.go:43",
+          "existing_case_ids": "presentation::ObjectiveWaypoint.Source",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_2e1f9ade885092b03a42eb8c",
+          "symbol": "Identity.Name",
+          "source": "v2/internal/worldhost/identity.go:19",
+          "existing_case_ids": "presentation::Identity.Name",
+          "accepted_since263": ""
+        }
+      ],
+      "limits": "Named meaning only, explicit namespaces and original negative/setup/cohort boundaries. Raw unnamed values and content assets do not create additional field trials."
+    },
+    {
+      "name": "Results statistics, teams, definitions and rewards",
+      "owner": "presentation",
+      "source_rows": 6,
+      "without_primary_acceptance": 6,
+      "stage": "Exact consumer/fixture qualification, then retained witness reuse or one bounded field contrast. This is not a request for one trial per row.",
+      "current_fixture": "Retained7950 native52; tutorial and existing Results/HUD fixtures only where source qualified.",
+      "members": [
+        {
+          "source_id": "sym_f9439ffaac0875fc5e352211",
+          "symbol": "ActivityScoreboard.Totals",
+          "source": "v2/internal/bap/activity_scoreboard.go:17",
+          "existing_case_ids": "presentation::ActivityScoreboard.Totals",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_784be42def95581a30263980",
+          "symbol": "ActivityScoreboard.DefinitionHash",
+          "source": "v2/internal/bap/activity_scoreboard.go:19",
+          "existing_case_ids": "presentation::ActivityScoreboard.DefinitionHash",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_03a64d67ec2506374c9cfbca",
+          "symbol": "ActivityScoreboardTeam.Team",
+          "source": "v2/internal/bap/activity_scoreboard.go:31",
+          "existing_case_ids": "presentation::ActivityScoreboardTeam.Team",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_6695e94aca69d7615042aa79",
+          "symbol": "ActivityScoreboardTeam.Statistics",
+          "source": "v2/internal/bap/activity_scoreboard.go:32",
+          "existing_case_ids": "presentation::ActivityScoreboardTeam.Statistics",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_233571513f549bf4b51d28e3",
+          "symbol": "ActivityScoreboardEntry.Team",
+          "source": "v2/internal/bap/activity_scoreboard.go:37",
+          "existing_case_ids": "presentation::ActivityScoreboardEntry.Team",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_3a3f61e27aba836c92f52945",
+          "symbol": "missionRewardItem.Kind",
+          "source": "v2/internal/bap/mission_rewards.go:11",
+          "existing_case_ids": "presentation::missionRewardItem.Kind",
+          "accepted_since263": ""
+        }
+      ],
+      "limits": "Named meaning only, explicit namespaces and original negative/setup/cohort boundaries. Raw unnamed values and content assets do not create additional field trials."
+    },
+    {
+      "name": "Tutorial and sequence child operands",
+      "owner": "presentation",
+      "source_rows": 9,
+      "without_primary_acceptance": 7,
+      "stage": "Exact consumer/fixture qualification, then retained witness reuse or one bounded field contrast. This is not a request for one trial per row.",
+      "current_fixture": "Retained7950 native52; tutorial and existing Results/HUD fixtures only where source qualified.",
+      "members": [
+        {
+          "source_id": "sym_2e90b16c318860c34b7c8877",
+          "symbol": "NewUserExperienceState.Unknown284",
+          "source": "v2/internal/bap/activity_admission_state.go:267",
+          "existing_case_ids": "presentation::NewUserExperienceState.Unknown284",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_174f56b586fbd017fe28d3ec",
+          "symbol": "NewUserExperienceEntry.Unknown00",
+          "source": "v2/internal/bap/activity_admission_state.go:273",
+          "existing_case_ids": "presentation::NewUserExperienceEntry.Unknown00",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_bcd497f89e9fe822040cb7bc",
+          "symbol": "NewUserExperienceEntry.Unknown08",
+          "source": "v2/internal/bap/activity_admission_state.go:275",
+          "existing_case_ids": "presentation::NewUserExperienceEntry.Unknown08",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_d486a25c2c73bea061300a3b",
+          "symbol": "NewUserExperienceEntry.Unknown0C",
+          "source": "v2/internal/bap/activity_admission_state.go:275",
+          "existing_case_ids": "presentation::NewUserExperienceEntry.Unknown0C",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_256eb4fbb0205aa95061dcdf",
+          "symbol": "NewUserExperienceState.Entries",
+          "source": "v2/internal/bap/activity_admission_state.go:266",
+          "existing_case_ids": "presentation::NewUserExperienceState.Entries;presentation::P13-NUX-QUAL-001",
+          "accepted_since263": "267:root-nux-entries-visible007"
+        },
+        {
+          "source_id": "sym_be9900c691bbf3998920c460",
+          "symbol": "NewUserExperienceEntry.DefinitionHash",
+          "source": "v2/internal/bap/activity_admission_state.go:274",
+          "existing_case_ids": "presentation::NewUserExperienceEntry.DefinitionHash",
+          "accepted_since263": "269:root-nux-definition-hash-visible010"
+        },
+        {
+          "source_id": "sym_4887828cde13cb403b15a04a",
+          "symbol": "SequenceStoppedMarker",
+          "source": "v2/internal/bap/sensor_commands.go:10",
+          "existing_case_ids": "presentation::SequenceSensorState.Marker=255",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_0a50d131f4c28d5958a30621",
+          "symbol": "SequenceSensorState.Arguments",
+          "source": "v2/internal/bap/sensor_commands.go:15",
+          "existing_case_ids": "presentation::SequenceSensorState.Arguments",
+          "accepted_since263": ""
+        },
+        {
+          "source_id": "sym_562cd7485e6c1c92514385b4",
+          "symbol": "SequenceSensorState.Source",
+          "source": "v2/internal/bap/sensor_commands.go:16",
+          "existing_case_ids": "presentation::SequenceSensorState.Source",
+          "accepted_since263": ""
+        }
+      ],
+      "limits": "Named meaning only, explicit namespaces and original negative/setup/cohort boundaries. Raw unnamed values and content assets do not create additional field trials."
+    }
+  ],
+  "separate_indirect_gameplay_policy_source_rows": 65,
+  "additional_named_unknown_roles": "infrastructure/unknown-source-role-review-after268001.tsv",
+  "protected_followups": [
+    "87 baseline positive-source consumer gaps in coverage002",
+    "41 active origin followups in coverage003",
+    "Generic SquadSensorState.DesiredMemberCounts remains not-run; constructor/population role reuse271 does not close it.",
+    "12 required categories from remaining-required-categories-after268001.json",
+    "7 additional named unknown-class roles remain active."
+  ],
+  "root_decision_policy": "Operational groups only. Actual semantic expansion/closure proposals return in compact endpoint-specific groups; no blanket alias or complete-domain claim. Root271 actor integration is pending the next meaningful master batch."
+}

@@ -425,7 +425,7 @@ func offlineCheckpoints(policy *missionCheckpointPolicy) *OfflineMissionCheckpoi
 		CountdownMS: policy.Countdown.Milliseconds(), Roster: uint8(policy.Roster), Scenes: map[string]OfflineMissionCheckpoint{}}
 	for name, encounter := range policy.Scenes {
 		result.Scenes[name] = OfflineMissionCheckpoint{Index: encounter.Scene.Index, Registry: fmt.Sprintf("%08x", encounter.Scene.Registry),
-			EntryPhase: encounter.Scene.EntryPhaseIndex, SpawnPoint: fmt.Sprintf("%08x", encounter.Scene.SpawnPointName), Phases: slices.Clone(encounter.Phases)}
+			EntryPhase: encounter.Scene.EntryPhaseIndex, SpawnPoint: fmt.Sprintf("%08x", encounter.Scene.SpawnGroupName), Phases: slices.Clone(encounter.Phases)}
 	}
 	return result
 }

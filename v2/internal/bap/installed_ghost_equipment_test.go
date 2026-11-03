@@ -15,7 +15,7 @@ func TestInstalledGhostEquipmentRosterAndGameplay(t *testing.T) {
 		hash                uint32
 		pattern, apiPattern int
 	}{{0x91c7, 523184150, 137, 149}, {0x91c8, 523184151, 138, 150}, {0x95b3, 3606232300, 139, 151}} {
-		item := db.Item{CharacterID: c.ID, OwnerAccountID: c.AccountID, Container: "equipped", Bucket: "ghost", RuntimeKeyHex: "60000019d757b338", RawBAPKind: int(tc.kind), PublicHash: int64(tc.hash), Dyes: []db.ItemDye{{Channel: 2, Color: 9}}}
+		item := db.Item{CharacterID: c.ID, OwnerAccountID: c.AccountID, Container: "equipped", Bucket: "ghost", RuntimeKeyHex: "60000019d757b338", RawBAPKind: int(tc.kind), PublicHash: int64(tc.hash), Dyes: []db.ItemDye{{PaletteLookupIndex: 2, Color: 9}}}
 		items := []db.Item{item}
 		var roster SchemaBitWriter
 		if err := writeRosterEquipment(&roster, c, items); err != nil {
@@ -41,7 +41,7 @@ func TestInstalledGhostEquipmentRosterAndGameplay(t *testing.T) {
 		record, err := equipmentRecordForItem(item, items, c.Class)
 		// The existing locked Ghost palette is channel15/color8853, also
 		// present in the independently retained native Crimson equipment row.
-		wantDyes := []db.ItemDye{{Channel: 2, Color: 9}, {Channel: 15, Color: 8853}}
+		wantDyes := []db.ItemDye{{PaletteLookupIndex: 2, Color: 9}, {PaletteLookupIndex: 15, Color: 8853}}
 		if err != nil || record.key != want.key || record.kind != want.kind || record.arrangement != -1 || !reflect.DeepEqual(record.dyes, wantDyes) {
 			t.Fatalf("item identity/appearance changed: %+v/%v", record, err)
 		}

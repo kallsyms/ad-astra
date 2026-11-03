@@ -1,0 +1,118 @@
+{
+  "id": "identity-db-character-limit-web037",
+  "date": "2026-10-31",
+  "status": "Exact policy-source observational web recipient proposed to root; no owner/ledger integration yet",
+  "canonical_case": "identity::identity.roster.capacity",
+  "owner_pointer": "identity/inventory.json#/rows/48",
+  "covered_source_id": "sym_8af17f6b06498497cd593614",
+  "current_symbol": "db.MaxCharactersPerAccount",
+  "not_covered_source_id": "sym_ee405677a244a0ad542abcc4",
+  "not_covered_symbol": "bap.AccountInvestmentState.CharacterCapacity",
+  "scope": "Separate DB maximum-character policy constant3 is visibly explained and applied by the real Account-page import form when the owned disposable local account already has3 Guardians. No native wire-capacity, compiled native UI limit or P4 cache meaning is inferred.",
+  "actual_source_join": [
+    "Existing TestInventoryBrowserFixture creates three actual local Guardians using db.CreateCharacter for the bound synthetic account. Its ready metadata reports three unique resulting character IDs. Fake upstream provider offers three characters, of which one is already imported; two eligible choices remain.",
+    "destinyapi.importStatus resolves the authenticated bound account, computes characterCount from real Store.ListCharacters, and emits characterLimit directly from db.MaxCharactersPerAccount.",
+    "accountservice /imports/status forwards GET to that real /AdAstra/Import/ API through the production credential-holding proxy. No browser API response interception or fabricated local-limit JSON is used.",
+    "Production import.js uses characterCount>=characterLimit, emits the literal full-account explanation with characterLimit in the visible text, and disables Import. Served import.js bytes match current source exactly.",
+    "Two actual refreshed HTTP200 responses contain characterCount3/characterLimit3 with two eligible upstream choices still in the DOM. Original full page clearly shows the3-character explanation and disabled Import."
+  ],
+  "visual": {
+    "directly_viewed": true,
+    "original": {
+      "file": "account-full-three.png",
+      "bytes": 114185,
+      "sha256": "4b3437a3505de957dfec84b6536dce1ae4ea5ef15580a9a797940f40216bdcab"
+    },
+    "local_review_path": "/tmp/d1-capacity-policy037-account-full-three.png",
+    "notice_text": "This RPCN account already has 3 characters in Sandbox. Delete a character before importing another.",
+    "import_disabled": true,
+    "eligible_upstream_choices": 2
+  },
+  "validation": {
+    "existing_fixture": "TestInventoryBrowserFixture; unchanged production test source",
+    "command": [
+      "go",
+      "test",
+      "-p",
+      "2",
+      "./v2/internal/accountservice",
+      "-run",
+      "^TestInventoryBrowserFixture$",
+      "-count=1",
+      "-timeout=5m",
+      "-v"
+    ],
+    "GOMAXPROCS": 2,
+    "browser": "Playwright1.63.0 Chromium153.0.8010.12",
+    "page_errors": [],
+    "unexpected_external_requests": [],
+    "fixture_exit_code": 0,
+    "source_and_archive": {
+      "archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/capacity-policy037",
+      "current_source_files": 2184,
+      "source_manifest_sha256": "5386c79aeb2a41ea8cb6a63325c6f6798e1bedbdb56ab4303fcd9838992eb005",
+      "runner_sha256": "b7c4fee8f039d373259a428169009043f85b770553e2c801f2d2f72f67dab58d",
+      "fixture_sha256": "a253ee83eef39aeeb74276d15282a48df9b874f0385113104644e85a82c0b8c6",
+      "result_sha256": "1ad5a4427351497dbfb07fbbeda69799f3ccf7bce3b82ffe31e94a92718e9b9c",
+      "fixture_exit_code": 0,
+      "original": {
+        "file": "account-full-three.png",
+        "bytes": 114185,
+        "sha256": "4b3437a3505de957dfec84b6536dce1ae4ea5ef15580a9a797940f40216bdcab"
+      }
+    }
+  },
+  "disclosure": [
+    "All game/auth accounts, DBs, OAuth credentials and upstream provider are disposable standard test fixtures.",
+    "Upstream Bungie responses are provided by the existing fixture HTTP server; optional external icons are deterministic placeholders. Neither supplies the local DB characterLimit value.",
+    "No external live account writes, actual RPCN login, native game process, create/delete through a live service, or production source/serving-hook modification."
+  ],
+  "limits": [
+    "Observational constant3 recipient, not a configurable limit or sole-leaf causal A/B/A.",
+    "Wire CharacterCapacity publishes its own literal3 independently; its prior2/3/2 native Create result remains inconclusive.",
+    "No fourth-character creation/import is attempted and no server policy range, account-ownership bypass or native compiled maximum is claimed.",
+    "Keep the policy source ID separate from the native wire field even though the historical owner case contains both."
+  ],
+  "native_boundary": "capacity-consumer036/source-boundary015.json",
+  "evidence_archive": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/capacity-policy037",
+  "result": "capacity-policy037-result.json",
+  "runner": "verify_capacity_policy037.py",
+  "current_producer_hashes": [
+    {
+      "file": "v2/internal/db/store.go",
+      "sha256": "bc4118e5e8a5de891b36f14c3f9ff61d0d5468a37f85add2a15263c68add75d9"
+    },
+    {
+      "file": "v2/internal/destinyapi/import_status.go",
+      "sha256": "f0011853ec215d6c473d4d310168b9e392f057754651f798a8f53f8ec63c89e8"
+    },
+    {
+      "file": "v2/internal/destinyapi/server.go",
+      "sha256": "076a905dc02694d4acf35901537effb1a8bb970a8c7d3a8bf453e3a0acce3d82"
+    },
+    {
+      "file": "v2/internal/accountservice/bungie.go",
+      "sha256": "f43c516daff0cc80b610761aa17b6691b4e4ac2798d77f5a6e0ad2eb7386c494"
+    },
+    {
+      "file": "v2/internal/accountservice/inventory.go",
+      "sha256": "e8be7e74510b28db741a0e7da897a5e833e061d946c08894482a597b5a649bdf"
+    },
+    {
+      "file": "v2/internal/accountservice/server.go",
+      "sha256": "a3aee4a375d5281d141a583715d83143fbae1bbe6bc2c9c4c8d1e8dbd9ffd2dc"
+    },
+    {
+      "file": "v2/internal/accountservice/web/import.js",
+      "sha256": "b8934e93858fd8a8c16639a05e0cd402c344f054b6db8a3b3d6e55f2bca2d4d9"
+    },
+    {
+      "file": "v2/internal/accountservice/inventory_browser_test.go",
+      "sha256": "a253ee83eef39aeeb74276d15282a48df9b874f0385113104644e85a82c0b8c6"
+    },
+    {
+      "file": "tools/tests/inventory_browser.py",
+      "sha256": "1ab4a5203b8ec5d2ade92a7cad810633911adafb4f75f376d2590ac4607fd90f"
+    }
+  ]
+}

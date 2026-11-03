@@ -1,0 +1,52 @@
+{
+  "time": 1793623007.7922468,
+  "removed_exact_stopped_container": "2e1d91b0b78bc578a94f5eb60ddaabf8f1d9a5ba04ca897f0c16e276a4a30a7b",
+  "volumes_flag_used": false,
+  "other_container_mutations": false,
+  "source_evidence_archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/squad-placement-seed004/closed069/runtime069.tar.gz",
+  "useful_layer_archive": {
+    "time": 1793622669.7071233,
+    "archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/squad-placement-seed004/closed079/container079.tar.gz",
+    "bytes": 60835305,
+    "sha256": "92a54af90a631ca1f64066ee2c4de72c03bc72debd60d25d66f3908d6b00b5ab",
+    "full_file_members_reread": 535,
+    "total_restorable_members": 816,
+    "all_restorable_member_hashes_matched": true,
+    "omitted_nonrestorable_unix_sockets": [
+      "layer/tmp/.X11-unix/X99",
+      "layer/tmp/pulse-GTjJX1apzxoH/native",
+      "layer/tmp/rpcs3.sock"
+    ],
+    "initial_verification_refusal": "Tar omits three Unix sockets; initial manifest-set equality refused. All file hashes matched. Exact socket-only omission is now explicit; no missing file bytes fabricated.",
+    "mount": {
+      "target": "/mnt/srv",
+      "source": "192.168.1.8:/mnt/Tank/srv",
+      "fstype": "nfs",
+      "options": "rw,relatime,vers=3,rsize=1048576,wsize=1048576,namlen=255,hard,fatal_neterrors=none,proto=tcp,timeo=600,retrans=2,sec=sys,mountaddr=192.168.1.8,mountvers=3,mountport=60033,mountproto=udp,local_lock=none,addr=192.168.1.8"
+    }
+  },
+  "private_inspect": "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-placement-seed004/evidence/closed-container079/inspect.json",
+  "recipe": "/home/nickgregory/d1-visual-semantics-20261026/actors/squad-placement-seed004/stage_runtime014.py",
+  "cache_copies": [
+    {
+      "member": "layer/root/.cache/nvidia/GLCache/cbf24f4f4b87062dd1a7781c9011fa81/abb87e62c4810923/7978b12667790d10.bin",
+      "private_RAM_copy": "/run/user/1000/d1-lair-visible005-254/cache/nvidia/GLCache/cbf24f4f4b87062dd1a7781c9011fa81/abb87e62c4810923/7978b12667790d10.bin",
+      "sha256": "ecf6de3591bd00dde5708fa5757c063698476df938617660f5b439f633e77edf",
+      "bytes": 54099053
+    },
+    {
+      "member": "layer/root/.cache/nvidia/GLCache/cbf24f4f4b87062dd1a7781c9011fa81/abb87e62c4810923/7978b12667790d10.toc",
+      "private_RAM_copy": "/run/user/1000/d1-lair-visible005-254/cache/nvidia/GLCache/cbf24f4f4b87062dd1a7781c9011fa81/abb87e62c4810923/7978b12667790d10.toc",
+      "sha256": "27e1538cd7f56f9dbb05554f5a760953ceb26a0c057ec1421ce4f1663dce6304",
+      "bytes": 96128
+    }
+  ],
+  "active_bind_matches": [],
+  "processes_checked": 658,
+  "open_or_mapped_matches": [],
+  "scan_errors": [],
+  "root_free_before": 1578528768,
+  "root_free_after": 1654140928,
+  "measured_reclaimed_bytes": 75612160,
+  "stdout": "2e1d91b0b78bc578a94f5eb60ddaabf8f1d9a5ba04ca897f0c16e276a4a30a7b"
+}

@@ -1,0 +1,39 @@
+"""Prepare an exclusive offline ordinary-switch fixture, preserving root185."""
+from pathlib import Path
+import copy,hashlib,json,secrets,sqlite3,time
+SOURCE=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/equipment/trial-019/selected-grenade001/closed-state.sqlite')
+ROOT=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/ability-patterns-switch001')
+TARGET=ROOT/'fixture-single-active-raw001.sqlite'
+assert hashlib.sha256(SOURCE.read_bytes()).hexdigest()=='2944ead93c4a38a0b4e7760c8c4f1215cd65eea68a855e38fbbd1340f3a1a5f8'
+assert not TARGET.exists()
+s=sqlite3.connect('file:'+str(SOURCE)+'?mode=ro&immutable=1',uri=True)
+s.row_factory=sqlite3.Row
+a,=list(s.execute('SELECT id,display_name,parent_key_hex,selected_character_id FROM accounts'))
+c,=list(s.execute('SELECT id,account_id,runtime_key_hex,class,level,light FROM characters'))
+assert dict(a)==dict(id='local-account',display_name='User_1',parent_key_hex='4000000007bad13f',selected_character_id='titan-light8')
+assert dict(c)==dict(id='titan-light8',account_id='local-account',runtime_key_hex='200000000ef35ec8',**{'class':'titan'},level=20,light=1)
+item,=list(s.execute('SELECT id,runtime_key_hex,raw_bap_kind,bucket,container FROM items WHERE raw_bap_kind=?',(0x82c6,)))
+assert item['runtime_key_hex']=='60000019d42416a9' and item['bucket']=='subclass' and item['container']=='equipped'
+row=s.execute('SELECT state_json FROM item_talent_state WHERE item_id=?',(item['id'],)).fetchone()
+before=json.loads(row[0]);assert before['grid']==132 and before['progression']==109 and before['xp']==[31000,0,0]
+assert before['nodes'][1]==0 and before['nodes'][15:17]==[1,1] and before['abilities'][0]==[15,0,0]
+after=copy.deepcopy(before);after['nodes'][16]=0
+out=sqlite3.connect(TARGET);s.backup(out)
+# Network credentials are metadata of this disposable local fixture. Never
+# print or export their values. Existing CopyTo omits historical login/session
+# tables when creating the final runtime database.
+out.execute('UPDATE accounts SET display_name=?,service_token_hex=? WHERE id=?',('RPCS3_7KCJ0UIUcU',secrets.token_hex(8),'local-account'))
+out.execute('UPDATE item_talent_state SET state_json=? WHERE item_id=?',(json.dumps(after,separators=(',',':')),item['id']))
+out.commit()
+def rows(connection,table):
+ return [tuple(x) for x in connection.execute('SELECT * FROM "'+table.replace('"','""')+'"')]
+tables=[x[0] for x in s.execute("SELECT name FROM sqlite_master WHERE type='table'")]
+held=[]
+for table in tables:
+ if table not in ['accounts','item_talent_state']:
+  assert rows(s,table)==rows(out,table),table;held.append(table)
+assert [tuple(x) for x in s.execute('SELECT item_id,state_json FROM item_talent_state WHERE item_id!=?',(item['id'],))]==[tuple(x) for x in out.execute('SELECT item_id,state_json FROM item_talent_state WHERE item_id!=?',(item['id'],))]
+out.close();s.close()
+receipt={'source':str(SOURCE),'source_sha256':hashlib.sha256(SOURCE.read_bytes()).hexdigest(),'target':str(TARGET),'target_sha256':hashlib.sha256(TARGET.read_bytes()).hexdigest(),'owner':dict(a),'character':dict(c),'item':dict(item),'talents_before':before,'talents_after':after,'sole_talent_delta':'Nodes16:1→0; single active grenade15 remains,XP31000/Abilities15 held','disclosed_metadata':['DisplayName adapted fromUser_1 to captured ownedRPCN4 online name','Fresh random8byte local service token replaces historical seed; values excluded'],'held_tables':held,'other_talent_rows_equal':True,'no_runtime_started':True,'next':'Existing current d1-db-copy on this owned clone creates final current-store database and omits historical sessions/credentials; immutable original untouched.','created':time.time()}
+(ROOT/'fixture-raw-preparation001.json').write_text(json.dumps(receipt,indent=2)+'\n')
+print(json.dumps({k:receipt[k] for k in ['source_sha256','target_sha256','sole_talent_delta','other_talent_rows_equal','no_runtime_started']}))

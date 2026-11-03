@@ -1,0 +1,91 @@
+{
+  "scope": "Source only; exact native authority/registration/contact gate, no runtime/new semantic acceptance",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "schema": {
+    "handle": "80800463",
+    "root": "011ad228",
+    "guid": "408b5f97",
+    "storage": "01aadc20",
+    "registry_pair": "012ebb40",
+    "pointer_global": "018df0a4",
+    "native_bytes": 8,
+    "fields": [
+      {
+        "offset": 0,
+        "type": 2,
+        "bits": 0,
+        "presence": false,
+        "bias": 0
+      },
+      {
+        "offset": 4,
+        "type": 5,
+        "bits": 32,
+        "presence": false,
+        "bias": 2147483648
+      }
+    ]
+  },
+  "method_registry": {
+    "base": "012e8000",
+    "pointer": "018993b4",
+    "count": 5,
+    "rows_raw": "0188377000000000677746710200000001883778000000003088896a0000000001883780000000004d7ddecb0200000001883788000000003088896a0000000101883790000000003088896a00000000",
+    "callbacks": [
+      {
+        "opd": "01883770",
+        "code": "00c1387c",
+        "method": "67774671",
+        "role": "initial/reset authority callback"
+      },
+      {
+        "opd": "01883780",
+        "code": "00c13974",
+        "method": "4d7ddecb",
+        "role": "typed authority copy"
+      },
+      {
+        "opd": "01883790",
+        "code": "00c13b40",
+        "method": "3088896a",
+        "role": "source evaluation callback"
+      }
+    ]
+  },
+  "native_reader": {
+    "copy": "00c13998 loads global018df0a4;00c139b0/00c139b4/00c139b8 copies8B to receiver+10c",
+    "initial_latch": "00c13960..68 initializes receiver+108 to signed-1",
+    "enabled_gate": "00c13b54..5c returns when receiver byte+10c==0",
+    "stamp_gate": "00c13b60..6c returns when signed receiver+108 >= authority+110; this is not a direct future-clock scheduler comparison",
+    "source_dispatch": "00c13c00..4c iterates configured refs; type55 uses00c13c54..d64 context equality, type2/4 uses00c13d68..e74 and membership00156460, type58 uses00c13e78..f3c volume player-bit test",
+    "volume_contact": "F58 ref resolves through002106c0;00c13f04 obtains admitted-player row+44,1<<index intersects resolved volume+8; nonzero calls00c139c4",
+    "report_latch": "00c139c4 prepares current player/sensor context and publishes via0026b398;00c13b2c..34 stores0020fb58 result at receiver+108",
+    "clock_source": "0020fb58 resolves owner/context, requires001d56d0, then samples001da668; units, all clock domains and wrap behavior are not independently accepted"
+  },
+  "consequence": "After successful emission, toggling Enabled with an unchanged older activation stamp cannot re-fire while the recorded+108 stamp remains>=authority+110. A first-event false\u2192true terminal contrast is feasible; a full same-stamp visualABA is inappropriate.",
+  "queries": "Both BSS/global Ghidra xref lists are empty; exact raw lis/lwz global references and OPD registry above supply the join. No absence conclusion.",
+  "producer": {
+    "path": "v2/internal/bap/guardian_command_state.go",
+    "sha256": "7fcadb1eb97b6a61251dd45c7c05da4cd6c540486afdc5d58c62aa8512709fd6",
+    "behavior": "Every ordinary TriggerInitialState Enabledtrue command sets ActivationTick=int32(publicationClock); false keeps explicit supplied tick. Distinguish two-field ordinary pair from a sole-Enabled private wrapper."
+  },
+  "existing_contact_contract": {
+    "path": "captures/ps3/analysis/20261011-last-array-finish-approach-source/source-contract.json",
+    "sha256": "b7675e9df55f989343ce224877034524a17c5ba5cd61dfd90a7bfc9552d10283",
+    "trigger": "ead551eb:29:23",
+    "config": "80cb8c41",
+    "component_class": "808007e8",
+    "source": "ead551eb:58:33",
+    "volume_config": "80cb97f3",
+    "raw_ref": "ead551eb3a000021"
+  },
+  "excluded_arrival_candidate": {
+    "trigger": "ead551eb:29:21",
+    "config": "80cb9640",
+    "config_sha256": "0a7b441f158ed206471efc35235ca558912445574948eaf9d4fb96e6bbe8578a",
+    "raw_ref": "ead551eb37000026",
+    "source": "ead551eb:55:38",
+    "limit": "This is a bubble/context source, not the desired ordinary collision-volume recipient."
+  },
+  "at": 1793262895.7862458
+}

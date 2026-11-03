@@ -1,0 +1,333 @@
+package bap
+
+import (
+	"context"
+	"encoding/binary"
+	"encoding/json"
+	"os"
+	"reflect"
+	"testing"
+	"time"
+)
+
+func revision048Context() (*visualProbeFixture, *activityInstance, *Session) {
+	fixture, activity, session := environmentHeroReturnTestContext()
+	core := session.selectedCore
+	core.Catalog, core.Selection = "the-dreadnaught", theDreadnaughtSelection
+	core.Definition.InitialInsertion, core.Globals.InsertionPoint = 8, 8
+	core.Load.Goal = WorldLoadReference{Index: -1, Hash: EmptyDefinitionHash}
+	life := initialActivityLifetimeState(ActivityLifetimePlaying)
+	life.PhaseIndex, life.PhaseHash, life.MapBubble = 0, 0xbf4b63f0, 1
+	core.MissionAuthority = map[StorySensorKey]missionSensorState{
+		core.lifetimeSensorKey():      life,
+		core.primaryPlayerSensorKey(): missionPlayerState{initialPlayerSensorState(environmentHeroReturnCharacter)},
+		core.scoreboardSensorKey(): ActivityScoreboard{
+			ClockReference: &ActivityClockReference{WorldID: resourcePointer(uint64(123))},
+			gameplayClock:  gameplayClockState{started: true, worldID: 123},
+		},
+	}
+	player := initialPlayerSensorState(environmentHeroReturnCharacter)
+	player.Core = PlayerCore{ContentOrdinal: 1, DefinitionHash: EmptyDefinitionHash, Unknown08: true, Unknown09: true}
+	core.Senses[core.primaryPlayerSensorKey()] = StorySenseRecord{Sequence: 1, LoadEpoch: 7, PlayerState: &player}
+	session.towerBubble.current = &bubbleReference{Index: 8, Ordinal: 8, Hash: EmptyDefinitionHash, Kind: 1}
+	session.towerBubble.sensorSequence = 100
+	activity.kind, activity.selection, activity.cinematic = "the-dreadnaught", theDreadnaughtSelection, nil
+	return fixture, activity, session
+}
+
+func revision048Request(action string, session *Session) visualSemanticsProbeRequest {
+	return visualSemanticsProbeRequest{CaseID: environmentHeroReturnPrefix + action, Action: action,
+		Scope: "activity", Domain: "dread_dustoff_revision048", Catalog: "the-dreadnaught", Registry: theDreadnaughtMission,
+		Family: 6, SensorName: environmentHeroReturnSensor, ExpectedSessionID: session.id,
+		BaselineID: environmentHeroReturnBaseline, DeadlineUnixMilli: time.Now().Add(10 * time.Second).UnixMilli()}
+}
+
+func revision048Inspect(t *testing.T, fixture *visualProbeFixture, activity *activityInstance, session *Session) {
+	t.Helper()
+	activity.mu.Lock()
+	defer activity.mu.Unlock()
+	if _, err := fixture.applyEnvironmentHeroReturnStop(revision048Request("inspect", session), activity, session); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func revision048Queue(t *testing.T, fixture *visualProbeFixture, activity *activityInstance, session *Session, action string) (outboundBatch, <-chan error) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	t.Cleanup(cancel)
+	done := make(chan error, 1)
+	go func() {
+		activity.mu.Lock()
+		defer activity.mu.Unlock()
+		_, err := fixture.applyEnvironmentHeroReturnStop(revision048Request(action, session), activity, session)
+		done <- err
+	}()
+	return nextStoryBatch(t, ctx, session), done
+}
+
+func revision048Write(t *testing.T, fixture *visualProbeFixture, activity *activityInstance, session *Session, action string) revision048Values {
+	t.Helper()
+	batch, done := revision048Queue(t, fixture, activity, session, action)
+	if err := finishStoryBatch(session, batch); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	rows := feedbackBatchRows(t, batch)
+	if len(rows) != 1 || rows[0].RowKind != SASensorAuthUpdate {
+		t.Fatal("unexpected resource publication")
+	}
+	stream, _, _, _ := admissionStreamForTest(t, rows[0].Body)
+	if len(stream.Records) != 2 {
+		t.Fatalf("wanted target plus ordinary gameplay clock, got%d", len(stream.Records))
+	}
+	target := revision048MovieKey
+	found := false
+	for _, r := range stream.Records {
+		switch r.Key {
+		case target:
+			found = true
+			movie, err := readCinematicSensorRecord(r.initialSensorRecord)
+			if err != nil || !reflect.DeepEqual(movie, session.selectedCore.MissionAuthority[revision048MovieKey]) {
+				t.Fatal("native F6 readback differs", err)
+			}
+
+		case session.selectedCore.scoreboardSensorKey():
+			if r.Bits != 41 {
+				t.Fatal("ordinary sparse gameplay clock shape changed", r.Bits)
+			}
+		default:
+			t.Fatal("unexpected sibling publication", r.Key)
+		}
+	}
+	if !found {
+		t.Fatal("target missing")
+	}
+	for _, message := range batch.messages {
+		for _, guard := range message.missionPublication.guards {
+			if err := guard.validateStoryPublication(session, session.selectedCore); err == nil {
+				t.Fatal("completed publication permit remained usable")
+			}
+		}
+	}
+	return revision048Snapshot(session.selectedCore)
+}
+
+func TestEnvironmentRevision048ActualQueuedSequence(t *testing.T) {
+	fixture, activity, session := revision048Context()
+	life := session.selectedCore.MissionAuthority[session.selectedCore.lifetimeSensorKey()]
+	revision048Inspect(t, fixture, activity, session)
+	prepared := revision048Write(t, fixture, activity, session, "prepare")
+	movie := prepared.Movie.(CinematicSensorState)
+	if movie.Phase != 2 || movie.Unknown08 || movie.Source != nullSensorReference() || movie.Unknown00 != int32(session.restorationWire().sensorSequence-1) || prepared.Filter != nil {
+		t.Fatal("invalid prepared baseline", movie)
+	}
+	A := revision048Write(t, fixture, activity, session, "same")
+	expected := environmentHeroReturnClone(movie)
+	expected.Unknown08 = true
+	if !reflect.DeepEqual(A.Movie, expected) || A.Filter != nil {
+		t.Fatal("same-word flag setup changed a held field")
+	}
+	B := revision048Write(t, fixture, activity, session, "changed")
+	expected.Phase = 3
+	if !reflect.DeepEqual(B.Movie, expected) || B.Filter != nil {
+		t.Fatal("A/B changed more than the exact revision word")
+	}
+	cleanup := revision048Write(t, fixture, activity, session, "cleanup")
+	expected.Phase, expected.Unknown08 = 4, false
+	expected.Unknown00 = 0
+	if !reflect.DeepEqual(cleanup.Movie, expected) || cleanup.Filter != nil || !reflect.DeepEqual(life, session.selectedCore.MissionAuthority[session.selectedCore.lifetimeSensorKey()]) || activity.cinematic != nil {
+		t.Fatal("cleanup changed a sibling/lifetime or invented feedback")
+	}
+	if _, err := environmentHeroReturnRequest(revision048Request("cleanup", session), fixture.HeroReturnStage); err == nil {
+		t.Fatal("cleanup replay allowed")
+	}
+	if path := os.Getenv("D1_REVISION048_WRITER_OUTPUT"); path != "" {
+		blob, err := json.MarshalIndent(map[string]any{"prepare": prepared, "A": A, "B": B, "cleanup": cleanup, "life_held": life, "no_native_feedback_in_test": true}, "", "  ")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = os.WriteFile(path, append(blob, '\n'), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestEnvironmentRevision048FinalWriterGuards(t *testing.T) {
+	for _, drift := range []string{"owner", "generation", "current", "goal", "lifetime", "movie", "filter", "deadline"} {
+		t.Run(drift, func(t *testing.T) {
+			fixture, activity, session := revision048Context()
+			revision048Inspect(t, fixture, activity, session)
+			revision048Write(t, fixture, activity, session, "prepare")
+			revision048Write(t, fixture, activity, session, "same")
+			batch, done := revision048Queue(t, fixture, activity, session, "changed")
+			switch drift {
+			case "owner":
+				session.selectedCore.Join.Identity.CharacterKey++
+			case "generation":
+				session.resourceJoinGeneration++
+			case "current":
+				session.towerBubble.current.Hash++
+			case "goal":
+				session.selectedCore.Load.Goal.Index = 8
+			case "lifetime":
+				key := session.selectedCore.lifetimeSensorKey()
+				life := session.selectedCore.MissionAuthority[key].(ActivityLifetimeState)
+				life.Phase = ActivityLifetimeCinematic
+				session.selectedCore.MissionAuthority[key] = life
+			case "movie":
+				movie := session.selectedCore.MissionAuthority[revision048MovieKey].(CinematicSensorState)
+				movie.Team = 0
+				session.selectedCore.MissionAuthority[revision048MovieKey] = movie
+			case "filter":
+				session.selectedCore.MissionAuthority[revision048FilterKey] = ObjectFilterState{Predicates: []ObjectFilterPredicate{PlayerFilterPredicate{}}}
+			case "deadline":
+				for _, message := range batch.messages {
+					for _, original := range message.missionPublication.guards {
+						g := original.(revision048Guard)
+						g.Deadline = time.Now().Add(-time.Second).UnixMilli()
+						message.missionPublication.guards = []storyPublicationGuard{g}
+					}
+				}
+			}
+			conn := &storyPartialWriteConn{}
+			session.conn = conn
+			if err := finishStoryBatch(session, batch); err == nil {
+				t.Fatal("drift reached writer")
+			}
+			if err := <-done; err == nil || conn.writes != 0 || fixture.HeroReturnStage != environmentHeroReturnBlocked {
+				t.Fatal("drift was not permanently refused")
+			}
+		})
+	}
+}
+
+func TestEnvironmentRevision048PartialWriteBlocks(t *testing.T) {
+	fixture, activity, session := revision048Context()
+	revision048Inspect(t, fixture, activity, session)
+	batch, done := revision048Queue(t, fixture, activity, session, "prepare")
+	session.conn = &storyPartialWriteConn{fail: true}
+	if err := finishStoryBatch(session, batch); err == nil {
+		t.Fatal("partial write passed")
+	}
+	if err := <-done; err == nil || fixture.HeroReturnStage != environmentHeroReturnBlocked {
+		t.Fatal("uncertain write did not block")
+	}
+	if _, err := environmentHeroReturnRequest(revision048Request("prepare", session), fixture.HeroReturnStage); err == nil {
+		t.Fatal("uncertain replay allowed")
+	}
+}
+
+// Exercise the installed private definition through the normal leased C03,
+// complete scene construction and actual handler path for Current/Ready/Started.
+// Typed feedback is a test fixture, never a substitute for runtime admission.
+func TestEnvironmentRevision048ColdHullConstructor(t *testing.T) {
+	original := theDreadnaughtDefinition()
+	installed := activityDefinitions[theDreadnaughtSelection]
+	if original.Global.InitialInsertion != 129 || original.Global.InitialLoad != InitialActivityLoadCinematic || original.Mission.Startup == nil ||
+		installed.Global.InitialInsertion != 8 || installed.Global.InitialLoad != InitialActivityLoadIdle || installed.Mission.Startup != nil ||
+		len(installed.Checkpoints.DirectorScenes) != 0 {
+		t.Fatal("private cold fixture or preserved normal definition differs")
+	}
+	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
+	ctx, cancel := context.WithCancel(t.Context())
+	main.lifetime, main.outbound = ctx, make(chan outboundBatch, 8)
+	main.conn, main.cryptoReady, main.crypto = &storyPartialWriteConn{}, true, newSessionCryptoFromPlaintext(sessionPlaintext())
+	writerDone := make(chan struct{})
+	go func() {
+		defer close(writerDone)
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case batch := <-main.outbound:
+				err := main.writeMessages(batch.messages)
+				if batch.done != nil {
+					batch.done <- err
+				}
+			}
+		}
+	}()
+	t.Cleanup(func() { cancel(); <-writerDone })
+	account, character, err := main.accountProjectionState(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := main.server.Store.UpdateCharacterProgression(ctx, character.ID, map[string]any{"guardian_intro": false}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := main.resourceActivity.selectActivity(theDreadnaughtSelection); err != nil {
+		t.Fatal(err)
+	}
+	if err := main.selectMissionInstance(ctx, true, 4321, theDreadnaughtSelection); err != nil {
+		t.Fatal(err)
+	}
+	accountKey, _ := parseHexUint64(account.ParentKeyHex)
+	characterKey, _ := parseHexUint64(character.RuntimeKeyHex)
+	session := &Session{id: "revision048-cold-primary", role: "activity", server: main.server,
+		authenticatedAccountID: main.authenticatedAccountID, lifetime: ctx, outbound: make(chan outboundBatch, 8)}
+	main.server.Registry.register(session)
+	if err := session.issueActivityServiceLease(nil); err != nil {
+		t.Fatal(err)
+	}
+	token := session.currentServiceToken()
+	join := SelectedAccountJoin{ServiceToken: binary.BigEndian.Uint64(token[:]), Identity: SelectedAccountJoinIdentity{
+		AccountKey: accountKey, CharacterKey: characterKey, ConnectionIdentity: 981234}}
+	body, err := join.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := NewSelectedAccountRequest(token, SAJoinRequest, body, 0)
+	if err := session.observeResourceJoin(ctx, request.Marshal()); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		cancel()
+		session.mu.Lock()
+		defer session.mu.Unlock()
+		session.stopSensorIdle()
+		if session.selectedCore != nil {
+			session.selectedCore.Publication.stop()
+		}
+	})
+	advanceLaterMovieRequest(t, session, request)
+	core := session.selectedCore
+	if core == nil || core.Catalog != "the-dreadnaught" || core.Definition.InitialInsertion != 8 || core.Globals.InsertionPoint != 8 ||
+		core.Load.GoalPhase != 0 || core.Load.Goal.Index != -1 || core.Startup != nil || session.activity != main.missionInstance() || session.activity.cinematic != nil {
+		t.Fatal("cold8 actual constructor substituted an intro/checkpoint")
+	}
+	initial := revision048Snapshot(core)
+	if !revision048Initial(initial) {
+		t.Fatalf("cold movie/filter differs: %#v", initial)
+	}
+	initialLife := core.MissionAuthority[core.lifetimeSensorKey()]
+	advanceLaterMovieRequest(t, session, NewSelectedAccountRequest(token, SASendClientHeartbeat, []byte{0}, 0))
+	advanceLaterMovieRequest(t, session, movieCurrentRequest(request, 8, EmptyDefinitionHash))
+	advanceLaterMovieRequest(t, session, startupPlayerSensorRequest(t, request, core.primaryPlayerSensorKey(), 1, 1, true, true))
+	if _, err := drainLaterMovie(t, session, false); err != nil {
+		t.Fatal(err)
+	}
+	life, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	if !ok || life.Phase != ActivityLifetimePlaying || life.PhaseIndex != 0 || life.PhaseHash != 0xbf4b63f0 || life.MapBubble != 1 ||
+		!core.Story.Ready || !core.Story.Started || session.restorationWire().current.Index != 8 || session.activity.cinematic != nil {
+		t.Fatalf("admitted cold lifetime/context differs: life=%#v story=%#v", life, core.Story)
+	}
+	if !revision048Initial(revision048Snapshot(core)) {
+		t.Fatal("normal ready invented a movie/filter")
+	}
+	if path := os.Getenv("D1_REVISION048_CONSTRUCTOR_OUTPUT"); path != "" {
+		output := map[string]any{"private_fixture": true, "no_earned_checkpoint": true, "normal_definition_initial_insertion": 129,
+			"installed_insertion": 8, "installed_initial_load": installed.Global.InitialLoad,
+			"director_scenes_count": len(installed.Checkpoints.DirectorScenes), "initial_life": initialLife, "admitted_life": life,
+			"initial_movie_filter": initial, "admitted_movie_filter": revision048Snapshot(core), "current": session.restorationWire().current,
+			"load": core.Load, "ready": core.Story.Ready, "started": core.Story.Started, "runtime_phase": session.activity.game.Snapshot().State["phase"]}
+		blob, err := json.MarshalIndent(output, "", "  ")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, append(blob, '\n'), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

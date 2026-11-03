@@ -1,0 +1,167 @@
+{
+  "id": "api-mutation-recipient001-proposal",
+  "created_utc": "2026-11-01T02:13:15.276226+00:00",
+  "status": "proposed two exact existing API/web field roles observational and one existing source-only guard; root review pending",
+  "mappings": [
+    {
+      "source_id": "sym_cecfd5aa659a30a1335a677c",
+      "case_ids": [
+        "equipment::sym_cecfd5aa659a30a1335a677c"
+      ],
+      "owner_pointers": [
+        "equipment/inventory.json#/declarations/218"
+      ],
+      "symbol": "db.APIMutation.CharacterID",
+      "proposed_status": "verified-observational",
+      "verified_scope": "Owned source/destination DB character context: the actual browser moves the same Her Revenge item Titan\u2192vault\u2192Warlock and back. Four real TransferItem requests carry public character IDs; character() resolves those to each owned DB Character.ID before APIMutation. Refreshed real character columns and returned item identities show Titan\u2192Warlock\u2192Titan, holding the item key/hash and whole stack. The complete final item payload is restored excluding UpdatedAt.",
+      "namespace": "Public decimal2305843009464534600 /4856 represent runtime keys200000000ef38648 /8748; the internal CharacterID strings are character-200000000ef38648 /8748. These are explicitly joined, not byte-identical namespaces.",
+      "limits": [
+        "Disposable loopback account with two owned Level1 characters and four disclosed typed grants; no upstream Bungie or RPCN/game client.",
+        "Exact API/web recipient only; no native equipment action, native error enum, icon rendering, numeric stat/power meaning, or broader mission/policy claim.",
+        "Browser move uses the current production transfer UI. Bulk EquipItems is a direct authenticated API operation from a fixed test-only trigger, followed by the real inventory refresh; there is no production bulk-equip button.",
+        "Item state identity/owner/character/container payload is restored excluding only legitimate updated_at timestamps; no whole database/timestamp invariance claim.",
+        "One refused same-bucket pair proves no partial item-row change in this transaction; duplicate-key, arbitrary swap/exotic/all policy coverage remains unclaimed."
+      ]
+    },
+    {
+      "source_id": "sym_68e2ae0a76e2e4893de1db42",
+      "case_ids": [
+        "equipment::sym_68e2ae0a76e2e4893de1db42"
+      ],
+      "owner_pointers": [
+        "equipment/inventory.json#/declarations/225"
+      ],
+      "symbol": "db.APIMutation.ItemKeys",
+      "proposed_status": "verified-observational",
+      "verified_scope": "The real authenticated EquipItems endpoint normalizes two supplied public item IDs into a set of full runtime-key strings and passes ItemKeys to one DB transaction. [Plan C,Her Revenge] equips both exact special/primary keys, visible in the actual refreshed equipped zones; [Hard Light,Preacher] restores both original slots. An invalid [Her Revenge,Hard Light] same-primary pair refuses with400 after an initially valid first key and leaves every item row unchanged, demonstrating this exact atomic refusal boundary.",
+      "namespace": "itemIds public decimal \u2192 key() sixteen-digit lower-case hexadecimal \u2192 APIMutation.ItemKeys. Keys are identity selectors, not item type/hash values.",
+      "limits": [
+        "Disposable loopback account with two owned Level1 characters and four disclosed typed grants; no upstream Bungie or RPCN/game client.",
+        "Exact API/web recipient only; no native equipment action, native error enum, icon rendering, numeric stat/power meaning, or broader mission/policy claim.",
+        "Browser move uses the current production transfer UI. Bulk EquipItems is a direct authenticated API operation from a fixed test-only trigger, followed by the real inventory refresh; there is no production bulk-equip button.",
+        "Item state identity/owner/character/container payload is restored excluding only legitimate updated_at timestamps; no whole database/timestamp invariance claim.",
+        "One refused same-bucket pair proves no partial item-row change in this transaction; duplicate-key, arbitrary swap/exotic/all policy coverage remains unclaimed."
+      ]
+    },
+    {
+      "source_id": "sym_cbd0e43b55dbcbd8f03affcf",
+      "case_ids": [
+        "equipment::sym_cbd0e43b55dbcbd8f03affcf"
+      ],
+      "owner_pointers": [
+        "equipment/inventory.json#/declarations/221"
+      ],
+      "symbol": "db.APIMutation.ItemHash",
+      "proposed_classification": "nonvisual",
+      "dynamic_status": null,
+      "source_contract_status": "qualified_optional_public_item_identity_consistency_guard",
+      "verified_scope": "TransferItem.itemReferenceHash feeds APIMutation.ItemHash. For fixed owned Her Revenge publicHash34013768, a sole XOR1 mismatch34013769 receives400 item hash mismatch and leaves every item row unchanged; all four ordinary browser transfers send the correct34013768 and succeed. The current source ignores zero and checks nonzero against ResolveAPIItem public identity before the mutation branch. This is an optional server/API consistency contract; no independent visual hash or native item-kind assertion.",
+      "limits": [
+        "No visible hash label or native RawKind equivalence.",
+        "Zero bypass is source-qualified only; no separate zero-input request trial.",
+        "Source-only existing field disposition; no visual acceptance is proposed."
+      ]
+    }
+  ],
+  "evidence": {
+    "browser-result001.json": {
+      "path": "infrastructure/api-mutation-recipient001/browser-result001.json",
+      "bytes": 59027,
+      "sha256": "cf5e1399432547044de90b0bd3df671adecc412e73a387804e29fdb80f3f671a"
+    },
+    "control-results001.json": {
+      "path": "infrastructure/api-mutation-recipient001/control-results001.json",
+      "bytes": 129884,
+      "sha256": "7cb2444bec77da43d00ab552627a9b2254387f86201c3d3a2b1aaacdf3efe5df"
+    },
+    "api-requests001.json": {
+      "path": "infrastructure/api-mutation-recipient001/api-requests001.json",
+      "bytes": 4214,
+      "sha256": "e3300ce72eb5eb1fa1d4b7f4bfa115c493548dbc5b9c32071dd8de5902e9c8d8"
+    },
+    "source-pins001.json": {
+      "path": "infrastructure/api-mutation-recipient001/source-pins001.json",
+      "bytes": 2363,
+      "sha256": "2dc86eab18066e3daad705efde261e7fdca22209533a51706d46ab0ab63166aa"
+    },
+    "browser_fixture001_test.go.txt": {
+      "path": "infrastructure/api-mutation-recipient001/browser_fixture001_test.go.txt",
+      "bytes": 10260,
+      "sha256": "2c492e8a327df2b0f93e9df86d5a61769e00093f4080e17ca90955fc16fd1253"
+    },
+    "run_browser001.py": {
+      "path": "infrastructure/api-mutation-recipient001/run_browser001.py",
+      "bytes": 10781,
+      "sha256": "b84d488ce171cef8a52afc3b1cdf6d3c53ac241ae1725481041a95df6f155c3b"
+    },
+    "stage_current001.py": {
+      "path": "infrastructure/api-mutation-recipient001/stage_current001.py",
+      "bytes": 4725,
+      "sha256": "1fa596b1702ce2bac6647664cb1325429a253565ecfee9a1bdebe2eb6a3845c9"
+    }
+  },
+  "originals": [
+    {
+      "path": "infrastructure/api-mutation-recipient001/originals/01-baseline.png",
+      "bytes": 75173,
+      "sha256": "104446d59898db78e35901433e8c0c67369f0ecc130fa5574cd46942762f5440"
+    },
+    {
+      "path": "infrastructure/api-mutation-recipient001/originals/02-moved-to-warlock.png",
+      "bytes": 72411,
+      "sha256": "8b1aed110e0dc2fcdb61a208e65f1d3ea1249cfa614a12b7fb456ddb919d1e2b"
+    },
+    {
+      "path": "infrastructure/api-mutation-recipient001/originals/03-move-restored.png",
+      "bytes": 72405,
+      "sha256": "9a91e67da6d5c6ecacfb16aa365c67d8ae8829637faca17301100cd42cfa791a"
+    },
+    {
+      "path": "infrastructure/api-mutation-recipient001/originals/04-two-key-equipped.png",
+      "bytes": 75167,
+      "sha256": "783b05b1f40a64633d3359fdb928a80f1c53dfb47ce656d223d76bfcfe5361b8"
+    },
+    {
+      "path": "infrastructure/api-mutation-recipient001/originals/05-equipment-restored.png",
+      "bytes": 75173,
+      "sha256": "104446d59898db78e35901433e8c0c67369f0ecc130fa5574cd46942762f5440"
+    }
+  ],
+  "actual_result": {
+    "passed": true,
+    "go_fixture_exit": 0,
+    "browser": "153.0.8010.12",
+    "go_test_seconds": 3.22,
+    "package_seconds": 3.645,
+    "api_request_count": 8,
+    "browser_transfer_count": 4,
+    "fixed_direct_api_controls": 4,
+    "same_bucket_refusal_all_item_rows_unchanged": true,
+    "hash_refusal_all_item_rows_unchanged": true,
+    "restored_all_item_payload_except_UpdatedAt": true,
+    "baseline_final_png_bytes_identical": true,
+    "five_originals_individually_viewed": true
+  },
+  "source_routes": [
+    "inventory.js ordinary Move\u2192moveItem in inventory-api.mjs\u2192two TransferItem calls via normal credential-holding inventoryAPI proxy\u2192destinyapi.mutate\u2192character()/key() normalization\u2192scoped.APIMutate transaction\u2192fresh Inventory/Summary API\u2192real column/equipped-zone rendering.",
+    "Fixed same-origin/session fixture obtains the current server-side inventory token and calls the real EquipItems endpoint without exposing a token or changing production proxy routes. No rendered bulk button is invented."
+  ],
+  "execution": {
+    "host": "epyc2",
+    "base": "/tmp/d1-general-vault-take001/combined-private-source004",
+    "overlay": "/tmp/d1-api-mutation-recipient001/overlay.json",
+    "output": "/tmp/d1-api-mutation-recipient001/output001",
+    "source_input": "/tmp/d1-api-mutation-recipient001/source-input001.json",
+    "go_limits": "GOMAXPROCS=2, -p2, only TestAPIMutationRecipientFixture001; no broader suite claim",
+    "archive": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/api-mutation-recipient001",
+    "closed": "Go fixture exit0; ephemeral listener/API/DBs closed; ready.json removed; no RPCN/GPU/native lease."
+  },
+  "not_claimed": [
+    "Disposable loopback account with two owned Level1 characters and four disclosed typed grants; no upstream Bungie or RPCN/game client.",
+    "Exact API/web recipient only; no native equipment action, native error enum, icon rendering, numeric stat/power meaning, or broader mission/policy claim.",
+    "Browser move uses the current production transfer UI. Bulk EquipItems is a direct authenticated API operation from a fixed test-only trigger, followed by the real inventory refresh; there is no production bulk-equip button.",
+    "Item state identity/owner/character/container payload is restored excluding only legitimate updated_at timestamps; no whole database/timestamp invariance claim.",
+    "One refused same-bucket pair proves no partial item-row change in this transaction; duplicate-key, arbitrary swap/exotic/all policy coverage remains unclaimed."
+  ],
+  "scope_accounting": "Exactly three existing frozen sourceIDs/cases; two proposed positive API/web role scopes and one source-only disposition. No new case, source-universe expansion, native trial, ledger or master edit."
+}

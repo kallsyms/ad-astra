@@ -1,0 +1,72 @@
+{
+  "source": {
+    "source": "/tmp/d1-visual-semantics-20261026/presentation-progress-source",
+    "parent": "/tmp/d1-visual-semantics-20261026/presentation-mask-v2-source",
+    "baseline_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "unchanged_baseline_files_reverified": 3488,
+    "files": {
+      "v2/internal/bap/public_events.go": {
+        "sha256": "c2274e67ba5f34487a7cd8e1479896fd5fee6fc2a0d945364cde5af799123f0a",
+        "lines": 998,
+        "bytes": 38129
+      },
+      "v2/internal/bap/visual_progress_source_probe.go": {
+        "sha256": "a4f274559b0495f62d026bfdccc9638e562f4be0676436043caa2b3817b22c3c",
+        "lines": 464,
+        "bytes": 22432
+      },
+      "v2/internal/bap/visual_progress_source_probe_test.go": {
+        "sha256": "6eec8b7a2c0004d8596675a22c7e5ff45ef22097282913fbb7954b0308bfe98f",
+        "lines": 425,
+        "bytes": 21271
+      }
+    },
+    "complete_patch_sha256": "f6d666c601e2a439209488da3cb0e30aeead79b0f19cebfc222d00d24dd18902",
+    "status": "staged_gofmt_only_no_tests_no_build_no_launch",
+    "scope": "Narrow present concrete/null ProgressSource in stable natural Defend with actual positive monitor; all existing CurrentWorld/writer/retirement guards reused. Membership mask producer remains ordinary.",
+    "change_from_001": "Test fixture allocates core.Senses before installing its positive monitor; helper and publisher unchanged."
+  },
+  "steps": [
+    {
+      "name": "focused-tests",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-json",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "TestVisualProgressSource|TestPublicEvent|TestWarsat|TestObjectivePlayerMask|Test.*MissionPublication",
+        "-count=1"
+      ],
+      "exit": 0,
+      "seconds": 49.08650102466345,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/P09-offline-002/focused-tests.log",
+      "log_sha256": "eaddb1d67703d646882dcb4e00f66dc0ebf3879e422842729cdfcc59ec2b737c"
+    },
+    {
+      "name": "build",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/bin/d1-v2-server-visual-progress-source-v1",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit": 0,
+      "seconds": 16.0114840939641,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/P09-offline-002/build.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "no_launch": true,
+  "status": "passed",
+  "binary": {
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/bin/d1-v2-server-visual-progress-source-v1",
+    "sha256": "d2373f53d5f2a7a1907262c73e81e05a74203a18257077b694151fa5dc6b7f0d",
+    "bytes": 162545530
+  }
+}

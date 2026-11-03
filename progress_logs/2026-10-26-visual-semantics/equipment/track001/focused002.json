@@ -1,0 +1,36 @@
+{
+  "started": 1793482781.518791,
+  "source": "/tmp/d1-general-vault-take001/combined-private-source004",
+  "args": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-item-state-flags001/final002/overlay002.json",
+    "-parallel=1",
+    "-count=1",
+    "-timeout=120s",
+    "-v",
+    "-run",
+    "Test(APIItemFlags|APIItemTracked|APITransferAtomicity|ParseNativeItemStateFlags|NativeItemStateFlags|TrackedProjection|APIInventory|NativeGeneralVault|NativeSpecialVault)",
+    "./v2/internal/db",
+    "./v2/internal/bap"
+  ],
+  "overlay_sha256": "12162e060a1eaa59554233d8f4041fa45f1bb65a7080b46da92a1c8a8b3db785",
+  "exit_code": 1,
+  "finished": 1793482829.2749627,
+  "passed_top": 13,
+  "passed_with_subtests": 46,
+  "failures": [
+    "--- FAIL: TestAPIItemTrackedUsesLegacyQuestFallbackAndExplicitPreference (0.03s)",
+    "FAIL",
+    "FAIL\tgithub.com/kallsyms/ad-astra/v2/internal/db\t0.397s",
+    "--- FAIL: TestNativeItemStateFlagsRefuseOtherCharacterAndAccount (0.08s)",
+    "    --- FAIL: TestNativeItemStateFlagsRefuseOtherCharacterAndAccount/other_account (0.03s)",
+    "--- FAIL: TestNativeItemStateFlagsPreserveImportedMetadata (0.05s)",
+    "FAIL",
+    "FAIL\tgithub.com/kallsyms/ad-astra/v2/internal/bap\t2.516s",
+    "FAIL"
+  ]
+}

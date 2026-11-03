@@ -1,0 +1,122 @@
+{
+  "passed": true,
+  "time": 1793173195.9175231,
+  "source_hashes": {
+    "entry.py": "29f9b6ccb5c637e408609a006c655558ec9547840c23b680720dd6f4ba66f1c2",
+    "observer.py": "8ccd2f4633617b369b34ef713986c7016ee8624800db694870d8058d5aea1cb1",
+    "controls.py": "f5acb45062dfb4618a8245681ac8625e7f6e99564fd351acfc6bbf4180eed252",
+    "transport.py": "fdc3072a496ce20526ccdbe6d6261261d09b437659c796e8b1edad9ad41ef509",
+    "read_council_shield.py": "0bb5ac938e9db5c89fbb32a25b397928b76a9c4a816e63bfb9d3a59adfd8ae6f"
+  },
+  "binary_sha256": "b742a082ef237b651ba70f407040b03b0f84c484802cdeecd93bdbda932567ac",
+  "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+  "profile_unchanged": true,
+  "fresh_fixture_qualified": true,
+  "exact_recorder_preflight": {
+    "passed": true,
+    "command": [
+      "ffmpeg",
+      "-nostdin",
+      "-n",
+      "-copyts",
+      "-f",
+      "x11grab",
+      "-framerate",
+      "60",
+      "-video_size",
+      "1280x720",
+      "-use_wallclock_as_timestamps",
+      "1",
+      "-i",
+      ":99.0",
+      "-an",
+      "-c:v",
+      "libx264rgb",
+      "-preset",
+      "ultrafast",
+      "-crf",
+      "0",
+      "-threads",
+      "2",
+      "-fps_mode",
+      "passthrough",
+      "-stats_period",
+      "0.1",
+      "-progress",
+      "/run/evidence/council-normal-motion-006/client/recording-progress.txt",
+      "/run/evidence/council-normal-motion-006/client/normal-original.mkv"
+    ],
+    "before_unix": 1793173191.9723346,
+    "after_unix": 1793173194.7874064,
+    "returncode": 255,
+    "frames": 146,
+    "first_pts_unix": 1793173192.083,
+    "last_pts_unix": 1793173194.483,
+    "absolute_pts": true,
+    "lossless_rgb": true,
+    "exact_final_argv": true,
+    "progress_max_frame": 146,
+    "preflight_outputs_archived": true
+  },
+  "offline_checks": [
+    {
+      "argv": [
+        "docker",
+        "exec",
+        "-e",
+        "DISPLAY=:99",
+        "-e",
+        "XDG_CONFIG_HOME=/run/client",
+        "-e",
+        "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+        "d1-visual-semantics-environment-20261026-client",
+        "python3",
+        "/run/evidence/council-normal-motion-006/setup/observer.py",
+        "offline"
+      ],
+      "returncode": 0,
+      "stdout": "{\"passed\": true, \"drift_rejections\": [\"owner_after\", \"handle\", \"header1\", \"current32\", \"immediate\", \"revision\", \"pending_delay\", \"held0_2\", \"current\"], \"transitional_counter_target_retained\": true}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "docker",
+        "exec",
+        "-e",
+        "DISPLAY=:99",
+        "-e",
+        "XDG_CONFIG_HOME=/run/client",
+        "-e",
+        "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+        "d1-visual-semantics-environment-20261026-client",
+        "python3",
+        "/run/evidence/council-normal-motion-006/setup/controls.py",
+        "--offline"
+      ],
+      "returncode": 0,
+      "stdout": "{\"passed\": true, \"scenarios\": [{\"failure\": null, \"attempted_publications\": 2, \"passed\": true}, {\"failure\": \"HIDE-refused\", \"attempted_publications\": 1, \"passed\": true}, {\"failure\": \"HIDE-uncertain\", \"attempted_publications\": 1, \"passed\": true}, {\"failure\": \"SHOW-refused\", \"attempted_publications\": 2, \"passed\": true}, {\"failure\": \"sampler-before-HIDE\", \"attempted_publications\": 0, \"passed\": true}]}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "docker",
+        "exec",
+        "-e",
+        "DISPLAY=:99",
+        "-e",
+        "XDG_CONFIG_HOME=/run/client",
+        "-e",
+        "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+        "d1-visual-semantics-environment-20261026-client",
+        "python3",
+        "/run/evidence/council-normal-motion-006/setup/observer.py",
+        "record-preflight"
+      ],
+      "returncode": 0,
+      "stdout": "{\"passed\": true, \"exact_final_argv\": true, \"frames\": 146}\n",
+      "stderr": ""
+    }
+  ],
+  "mode_fixture_rehearsal": "setup/entry-offline-check.json",
+  "no_native_runtime": true
+}

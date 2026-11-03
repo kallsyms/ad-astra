@@ -1,0 +1,62 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "scenario": "normal",
+      "passed": true,
+      "actions": [
+        "inspect",
+        "capture",
+        "publish",
+        "restore"
+      ],
+      "screenshots": [
+        "A-original",
+        "B-native-null",
+        "A2-captured-restore"
+      ]
+    },
+    {
+      "scenario": "B-screenshot-fails",
+      "passed": true,
+      "actions": [
+        "inspect",
+        "capture",
+        "publish",
+        "restore"
+      ],
+      "screenshots": [
+        "A-original",
+        "B-native-null"
+      ]
+    },
+    {
+      "scenario": "B-receipt-uncertain",
+      "passed": true,
+      "actions": [
+        "inspect",
+        "capture",
+        "publish"
+      ],
+      "screenshots": [
+        "A-original"
+      ]
+    },
+    {
+      "scenario": "restore-receipt-uncertain",
+      "passed": true,
+      "actions": [
+        "inspect",
+        "capture",
+        "publish",
+        "restore"
+      ],
+      "screenshots": [
+        "A-original",
+        "B-native-null"
+      ]
+    }
+  ],
+  "actual_helper_file_transport": true,
+  "no_game_process_or_native_writes": true
+}

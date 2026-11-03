@@ -1,0 +1,261 @@
+{
+  "experiment_id": "P01-TARGET-001",
+  "status": "qualified_causal_pending_root174",
+  "canonical_case_id": "presentation::ObjectiveWaypoint.Target",
+  "source_ids": [
+    "sym_5f48575f5c912b7e911dca73"
+  ],
+  "claim": "In the authored Restoration opening NavMode context, concrete F44 Target displays white diamond; explicit native-null Target removes it; captured full-A restoration returns it.",
+  "held": "Kind9, Unknown01, Source, Map7, Position and all other native F32 authority fields; no controller action within measured B/A2 block.",
+  "not_claimed": [
+    "No Position/MapBubble/Source semantics, coordinate precedence or other Kind meaning.",
+    "No standalone registry/family/index meaning beyond the compound Target-null contrast.",
+    "No earned mission/combat/completion/reward result."
+  ],
+  "identities": {
+    "character_key_hex": "2000000011f35ec8",
+    "primary_session": "activity-d0b455d7-cb9a-4881-b813-9454f3251c4f",
+    "current": {
+      "Ordinal": 56,
+      "Index": 56,
+      "Hash": 782826392,
+      "Kind": 1,
+      "Mode": 0
+    },
+    "epoch": 0,
+    "occurrence": 1,
+    "generation": 1,
+    "objective": "1200a031:32:1",
+    "target_A": "1200a031:44:42",
+    "target_B": "811c9dc5:-1:-1"
+  },
+  "runtime": {
+    "server_binary_sha256": "125a7850d9f784f1d51c857be6950e83d2ef0aac3795a4ab4ec621e4c7982928",
+    "rpcs3_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "native_image_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "fixture_sha256": "5950a336ad0b952764c0c2dce0e19f1954e40a6a865b8b37783fc61be1a4e480",
+    "assists": "none",
+    "renderer_decoders": "Vulkan; LLVM PPU and SPU"
+  },
+  "images": [
+    {
+      "stage": "A-original",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-target-001/originals/P01-TARGET-001-A-original.png",
+      "bytes": 1293948,
+      "sha256": "f743c6473cd623488539002b82f70751bc919736bef06ae14ac4f78e5feaf9bd",
+      "capture_started_unix": 1793138092.3743072,
+      "capture_finished_unix": 1793138093.6624558
+    },
+    {
+      "stage": "B-native-null",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-target-001/originals/P01-TARGET-001-B-native-null.png",
+      "bytes": 1301750,
+      "sha256": "613e52e31f96807a99ce639ffb30307bca56bfb676d819f9a80382111fff4bc2",
+      "capture_started_unix": 1793138113.3625133,
+      "capture_finished_unix": 1793138114.7071445
+    },
+    {
+      "stage": "A2-captured-restore",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-target-001/originals/P01-TARGET-001-A2-captured-restore.png",
+      "bytes": 1305426,
+      "sha256": "05a2b8946510bca733b34dd35cf6d0a559996eb257c47dfbdfa5956123f47a21",
+      "capture_started_unix": 1793138117.8105872,
+      "capture_finished_unix": 1793138118.940278
+    }
+  ],
+  "actual_native": {
+    "trace": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-target-001/decrypted_bap.jsonl",
+      "bytes": 493354,
+      "sha256": "e8344157161a81f9e2fd6d64376309fc607f728ad84e0a02758992e8da14ba04"
+    },
+    "review": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-target-001/native-target-review002.json",
+      "bytes": 228076,
+      "sha256": "fa2e31ac53c3a82d80d2902bfa4a11ceeca5a88d58690ddbd97756244dbd6a51"
+    },
+    "ownership_C03": [
+      {
+        "connection": 1,
+        "frame": 200,
+        "character_key_hex": "2000000011f35ec8"
+      },
+      {
+        "connection": 2,
+        "frame": 282,
+        "character_key_hex": "2000000011f35ec8"
+      }
+    ],
+    "all_F32_records": 6,
+    "three_initial_empty_records_bits": 2,
+    "measured_frames": [
+      {
+        "phase": "A",
+        "connection": 1,
+        "frame": 398,
+        "time_unix": 1793138041.452006,
+        "context": 46,
+        "bits": 2481,
+        "sha256_left_aligned_bytes": "d95e71058d2b610c1b2cf6eb5921d2a017fe32800e1042033014147bd15daefd",
+        "native_Target_raw": [
+          302030897,
+          45,
+          32810
+        ]
+      },
+      {
+        "phase": "B",
+        "connection": 1,
+        "frame": 619,
+        "time_unix": 1793138111.2968152,
+        "context": 74,
+        "bits": 2481,
+        "sha256_left_aligned_bytes": "e978b815bb840cdcdcdb8aa08820fbb12bd86465cc8ac7c500df5818f0f8c1a1",
+        "native_Target_raw": [
+          2166136261,
+          0,
+          32767
+        ]
+      },
+      {
+        "phase": "A2",
+        "connection": 1,
+        "frame": 630,
+        "time_unix": 1793138114.795979,
+        "context": 76,
+        "bits": 2481,
+        "sha256_left_aligned_bytes": "d95e71058d2b610c1b2cf6eb5921d2a017fe32800e1042033014147bd15daefd",
+        "native_Target_raw": [
+          302030897,
+          45,
+          32810
+        ]
+      }
+    ],
+    "sole_changes": [
+      {
+        "path": [
+          8,
+          0,
+          0,
+          "value",
+          5,
+          "value",
+          0,
+          "value"
+        ],
+        "before": 302030897,
+        "after": 2166136261
+      },
+      {
+        "path": [
+          8,
+          0,
+          0,
+          "value",
+          5,
+          "value",
+          1,
+          "value"
+        ],
+        "before": 45,
+        "after": 0
+      },
+      {
+        "path": [
+          8,
+          0,
+          0,
+          "value",
+          5,
+          "value",
+          2,
+          "value"
+        ],
+        "before": 32810,
+        "after": 32767
+      }
+    ],
+    "A2_payload_byte_identical_to_A": true,
+    "B_and_A2_payloads_exactly_join_post_write_receipts": true,
+    "hash_convention": "SHA256(bytes.fromhex(payload_hex)): left-aligned bytes with zero padding; analyzer right-aligned integer hash is separate."
+  },
+  "pose": {
+    "A_snapshot": {
+      "position": [
+        47.22238540649414,
+        -738.7304077148438,
+        10.216339111328125
+      ],
+      "angles": [
+        2.2790398597717285,
+        0.0
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+      "owner": 1660649481,
+      "address": 1613425232
+    },
+    "A2_snapshot": {
+      "position": [
+        47.22238540649414,
+        -738.7304077148438,
+        10.216339111328125
+      ],
+      "angles": [
+        2.2790398597717285,
+        0.0
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+      "owner": 1660649481,
+      "address": 1613425232
+    },
+    "snapshots_exactly_equal": true,
+    "A_read_bracket_unix": [
+      1793138093.6624558,
+      1793138093.8330343
+    ],
+    "A2_read_bracket_unix": [
+      1793138118.940278,
+      1793138119.1082327
+    ],
+    "limit": "Before-B same-view guard passed; its own read was not separately timestamped. These are player-root/view readings, not independent rendered camera-position samples."
+  },
+  "native_source": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-target-001/preparation/native-source001.json",
+    "bytes": 25308,
+    "sha256": "7ddde04fe207021cae0284e9dcf06928971c287a6eedf11dbe1d9bbea5c918ff"
+  },
+  "source_predicate": "003a6c28 forwards exact waypoint runtime handle/offset to0057a7d8;00155f60 requires signed type/index !=-1 at Target+20 and Kind!=0, else0057a70c removes this registered entry. Registry is not checked by this syntactic predicate; later full resolution not claimed.",
+  "offline_gates": {
+    "native_sole_leaf_and_restore": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-target-001/preparation/offline-check002.json",
+      "bytes": 1914,
+      "sha256": "60d6aa40edba5fdea7e6e27c77dbcaf2e98e276838be1bde65af81f06a015e49"
+    },
+    "full_batch_transport": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-target-001/preparation/batch-offline001.json",
+      "bytes": 1129,
+      "sha256": "56916fed24e2d2c6fe37e09c5080aa0e995fdb5f615c069804031c8a86a03f3a"
+    },
+    "restore_policy": "Captured full-A state with explicit Target keys; no omitted/JSON-null restoration."
+  },
+  "closure": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-target-001/closure.json",
+    "bytes": 2709,
+    "sha256": "9f0dce8fdec91df1ec980955e8a4822ca4be4fc696c016cc4c87e66ad86a5f97"
+  },
+  "closure_status": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-target-001/closure-status001.json",
+    "bytes": 475,
+    "sha256": "63a37e1fc36263fc4d5bab02d15aada0f799e72cd3242656f1519c6e3e5bbe01"
+  },
+  "14_gameplay_tables_unchanged": true,
+  "navigation_limits": [
+    "Timing-only Titan flow ended with unsupported final screenshot and did not log in; one actual tooltip-qualified correction and Cross completed login. No flow replay.",
+    "Actual Restoration card offered Select and ordinary green Launch; no Restart option was offered or used.",
+    "Decoder001 assumed globally unique A2 payload and refused because exact restoration also matches original A. Decoder002 joins actual response context plus payload."
+  ],
+  "runtime_status": "Client/server stopped, request pointer disabled, normal stopped235 endpoint and original launcher/DB/profile hashes restored."
+}

@@ -1,0 +1,63 @@
+{
+  "id": "participation-ready-precision-correction004",
+  "status": "partial-source-only; Ready semantic predicate unresolved",
+  "corrects": {
+    "path": "infrastructure/peer-reader001/participation-ready-reader-partial003.json",
+    "sha256": "7d2fab23e7f81706b820ed39d9432116a096ed6c2b91d3f84cad256fd40ed5bd",
+    "scope": "Its direct selected-descriptor and copy edges remain valid. Its closed_edges[2]/[3] describe nearby code with matching861/429 offsets, but no complete receiver-type/caller binding was retained; those gates must be candidates, not established consumers of this field. The last limits entry overstated their exclusion and is corrected here."
+  },
+  "source_id": "sym_d82bf9ea499862065f9ce6f1",
+  "source_elf_sha256_from_existing_qualification": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "raw_spans": [
+    {
+      "label": "participation diff and actual sender",
+      "start": "002aac7c",
+      "end_exclusive": "002aacbc",
+      "raw_hex": "e87d04502c23000041820038307d0450786300204800418d339d0458308329c07b9c002038a009e063830000486fc8992c0300004182000c63830000481c7c6d",
+      "sha256": "90281903afdfd20109bec8a8ac36c3298619716a2f2f48d3258f76a916e1286f"
+    },
+    {
+      "label": "C02be sender source preservation",
+      "start": "00472924",
+      "end_exclusive": "00472950",
+      "raw_hex": "7c0802a6489260e9f821f501f8010b103ca0811c3be0000060a59dc5308100d093e104e090a10570487dc701",
+      "sha256": "f5596c5d31a1a5615646fcc308eb5df85d556e2453055d7bd3aa03f84b912270"
+    },
+    {
+      "label": "C02be operation ID and send path",
+      "start": "0047296c",
+      "end_exclusive": "004729a0",
+      "raw_hex": "4bd58ec12c030000418201144bd5c3c16064000030610ac038a002be80c4000080c6017480c600007cc903a64e9e042138600000",
+      "sha256": "bcda5a0a765eaaed232e4efb82f781d98b34f3ca0d22b39115e1b95da58f80f9"
+    },
+    {
+      "label": "participation copy source and output",
+      "start": "00c4f05c",
+      "end_exclusive": "00c4f0a4",
+      "raw_hex": "3ca0018f3cc0ffff609b000060c6ffff607c000083e5b77078da002038a000003bc00000306100706346000083ff000463e400004b4aa90d80a1007063630000388000004bd583cd",
+      "sha256": "06d1d3b36337eac93b82fb0b41f234be572e80812bec50c8374d0ccac8f11671"
+    },
+    {
+      "label": "exact final-byte body copy",
+      "start": "00c4f24c",
+      "end_exclusive": "00c4f264",
+      "raw_hex": "d03b0404889c0408989b0408887c0409987b04097d073014",
+      "sha256": "03d824807258c936c1bc1db8a0fccda36573658ac36ef1ccb723257163de2479"
+    }
+  ],
+  "qualified_edges": [
+    "Selected schema80801714 field7+29c0\u21928080193c field1+20\u2192808018dd field1+10\u219280801927 finalbyte+3d9 totals+2dc9. Direct copies to destination861/429 are retained, without assigning those destinations a semantic type from offsets alone.",
+    "002aac7c..b8 compares a local participation snapshot at object+458 with selected state+29c0 (extent9e0), then passes that local snapshot to00472924 when different.",
+    "00472924 preserves its incoming r3 and supplies output stack+d0 as r4 to00c4f04c; it constructs the native operation with ID02be in the following code.",
+    "00c4f04c keeps the input participation source in r28 and output in r27.00c4f258/25c copies source+409\u2192output+409, exactly the final roster byte in this participation wrapper. This closes the typed outgoing C02be carrier path, not the predicate assigning the local source value."
+  ],
+  "unresolved": [
+    "Native writer/event predicate that assigns the desired participation snapshot final byte before emission.",
+    "Receiver binding of the candidate861/429 accesses. Matching numeric offsets are insufficient.",
+    "Whether Ready describes loading, membership readiness, validity or another state; no user-facing ready control or Boolean domain beyond the current Go guard is established."
+  ],
+  "recommendation": "Retain provisional Ready naming only with an explicit unresolved semantic qualification. Do not rename from this incomplete chain or promote a visual/source semantic result.",
+  "owner_and_visual_status_changed": false,
+  "production_or_ledger_changed": false,
+  "new_runtime_or_Go_execution": false
+}

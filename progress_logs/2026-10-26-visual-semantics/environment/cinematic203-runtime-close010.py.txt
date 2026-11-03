@@ -1,0 +1,75 @@
+"""Close only owned203 setup run; preserve all original evidence."""
+from pathlib import Path
+import hashlib
+import json
+import shutil
+import sqlite3
+import subprocess
+import time
+
+BASE = Path('/home/nickgregory/d1-visual-semantics-20261026/environment/nvidia-cold013')
+ROOT = Path('/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-runtime010')
+sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+preparation = json.loads((ROOT / 'setup/preparation.json').read_text())
+journal = Path(preparation['journal'])
+prefix = journal.read_bytes()[:preparation['journal_prefix_bytes']]
+assert hashlib.sha256(prefix).hexdigest() == preparation['journal_prefix_sha256']
+assert journal.stat().st_size == preparation['journal_prefix_bytes']
+for name in ('environment-cinematic203-entry.json', 'environment-probe-request.json'):
+    path = BASE / 'server' / name
+    if path.exists():
+        saved = ROOT / 'setup' / ('disabled-' + name)
+        assert not saved.exists()
+        shutil.copyfile(path, saved)
+        assert sha(path) == sha(saved)
+        path.unlink()
+for name in ('start-game.sh', 'start-server.sh'):
+    path = BASE / name
+    saved = ROOT / 'setup' / ('disabled-' + name)
+    assert not saved.exists()
+    shutil.copyfile(path, saved)
+    assert sha(path) == sha(saved)
+    path.unlink()
+shutil.copyfile(ROOT / 'setup/original-config.yml', BASE / 'client/rpcs3/config.yml')
+assert sha(BASE / 'client/rpcs3/config.yml') == preparation['original_config_sha256']
+assert sha(BASE / 'server/source-master.sqlite') == preparation['source_master_sha256']
+source = sqlite3.connect(BASE / 'server/cinematic203-runtime010.sqlite')
+closed = BASE / 'server/cinematic203-runtime010.closed.sqlite'
+assert not closed.exists()
+with sqlite3.connect(closed) as destination:
+    source.backup(destination)
+source.close()
+original = sqlite3.connect(f'file:{BASE}/server/source-master.sqlite?mode=ro&immutable=1', uri=True)
+copy = sqlite3.connect(f'file:{closed}?mode=ro&immutable=1', uri=True)
+assert copy.execute('pragma integrity_check').fetchone()[0] == 'ok'
+assert not copy.execute('pragma foreign_key_check').fetchall()
+changes = []
+for (table,) in original.execute("select name from sqlite_master where type='table' order by name"):
+    quoted = '"' + table.replace('"', '""') + '"'
+    before = sorted(repr(tuple(row)) for row in original.execute('select * from ' + quoted))
+    after = sorted(repr(tuple(row)) for row in copy.execute('select * from ' + quoted))
+    if before != after:
+        changes.append({'table': table, 'before_rows': len(before), 'after_rows': len(after),
+                        'before_sha256': hashlib.sha256(repr(before).encode()).hexdigest(),
+                        'after_sha256': hashlib.sha256(repr(after).encode()).hexdigest()})
+copy.close()
+original.close()
+states = {}
+for name in ('d1-visual-semantics-environment-cold013-client', 'd1-visual-semantics-environment-cold013-server'):
+    state = json.loads(subprocess.check_output(['docker', 'inspect', name, '--format', '{{json .State}}'], text=True))
+    assert not state['Running'] and state['Pid'] == 0
+    states[name] = {'running': False, 'pid': 0, 'exit_code': state['ExitCode']}
+result = {
+    'status': 'closed setup/admission failure; zero experimental requests', 'time': time.time(),
+    'containers': states, 'journal_prefix_unchanged': True, 'journal_suffix_bytes': 0,
+    'journal_permission_failure': 'Actual server append-open refused; diagnostic entry silently lacked journal row. O_APPEND open tested without writing bytes. Qualify actual server permission before retry.',
+    'source_DB_unchanged': True, 'config_restored': True,
+    'RPCN_sha256': sha(BASE / 'client/rpcs3/rpcn.yml'), 'disabled_private_entry_and_launchers': True,
+    'closed_DB': str(closed), 'closed_DB_sha256': sha(closed), 'DB_changed_tables': changes,
+    'integrity': 'ok', 'foreign_key_violations': 0,
+    'native_gate': 'No activity connection/S01/Started; bounded receiver not reached; no field result',
+    'admission': 'Native Tower request, server remap203 instance; repeated peerreservation nopeer400, no LaunchGate',
+}
+with (ROOT / 'setup/closure.json').open('x') as output:
+    json.dump(result, output, indent=2)
+print(json.dumps(result))

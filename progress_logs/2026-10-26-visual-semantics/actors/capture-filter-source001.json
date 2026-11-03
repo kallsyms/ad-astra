@@ -1,0 +1,146 @@
+{
+  "id": "actors::source.capture_filter_pair001",
+  "status": "bounded_source_and_fixture_plan_only_pending_independent_plan_review",
+  "canonical_id": "actors::go.bap.ObjectCaptureArgument.Filter",
+  "source_id": "sym_e11ea2f075df22ac89fcf273",
+  "runtime_started": false,
+  "helper_implemented": false,
+  "new_tests_run": false,
+  "new_build_run": false,
+  "recipient": {
+    "catalog": "moon_world",
+    "current": 8,
+    "map_bubble": 1,
+    "state_hash": "337a19a3",
+    "site": "pf_event_countdown_dropship[0]",
+    "target": "25211add:4:41",
+    "configuration": "80d5e3bc",
+    "entity": "80d5e98f",
+    "capture_component": "80aa856a",
+    "capture_definition": "808028fb",
+    "argument_schema": "808029fe",
+    "duration_seconds": 180,
+    "solo_rate_selector": 5,
+    "empty_rate_selector": 0,
+    "objective": "25211add:32:0",
+    "progress_source": "25211add:4:41"
+  },
+  "references": {
+    "A": {
+      "key": "25211add:33:222",
+      "name": "pf_event_countdown_dropship[0]._object_filter",
+      "catalog_path": "/scenario/scenes/0/sensors/201",
+      "schema": "80800750",
+      "resource_groups": [
+        1
+      ],
+      "measured_predicates": "[PlayerInclude0]"
+    },
+    "B": {
+      "key": "25211add:33:226",
+      "name": "pf_event_countdown_dropship[1]._object_filter",
+      "catalog_path": "/scenario/scenes/0/sensors/203",
+      "schema": "80800750",
+      "resource_groups": [
+        1
+      ],
+      "disclosed_setup_predicates": "[PlayerInclude0, PlayerExclude1]",
+      "cleanup": "no invented authored reset; retain original no-authority evidence and retire scaffold with owned activity lifetime"
+    }
+  },
+  "native_source": {
+    "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "method": "bounded original ELF PT_LOAD windows with Capstone PPC64BE; no Ghidra/runtime/mutation",
+    "reference_validity": "00155f60 checks family/index against -1 only; not allocation proof",
+    "reference_equality": "00155fb0..00156028 compares registry, family and index; padding byte not compared. Tail artifact includes next-function bytes outside this claim.",
+    "applied_filter": "00397fa4 existing 0x2a4-byte setter window: 00398174..003981b8 copies changed reference +40/+44/+46 and calls0039729c independently of ResetRevision",
+    "participant_filter": "0039729c starts raw +4c into effective +24; resolved filter002106c0/002161c4 removes ineligible players before rate/team selection",
+    "rate_selection": "existing native-contract.txt: HoldResetfalse with retained capturing team and eligible count0 selects configured empty selector; count1 selects solo selector5. No new capturing-team255 expectation.",
+    "visible_recipient": "notes/patrol-public-events.md and captures/ps3/analysis/20261015-guardians-linked/progress-source-native.json pin00399120 dynamic HUD argument: native fraction plus filtered-mask population through held F4 ProgressSource; linked-count is direct, serverPercent is not the timing oracle"
+  },
+  "server_cofactor": {
+    "file": "v2/internal/bap/public_events.go",
+    "acceptance_branch": "captureObservation rejects argument.Filter != site.Filter.key(); B226 reports may not update NativeCapture/Percent",
+    "producer_boundary": "site.commands returns after objective when !phaseChanged; only phase/wave regeneration replaces F4/F33, which ends measured scope",
+    "interpretation": "do not infer native pause from serverPercent plateau; require direct native remaining/rate/effective mask and source-linked visible response; ordinary F32/F15 updates remain allowed",
+    "production_change": "none proposed"
+  },
+  "frozen_source": {
+    "host": "a3950x",
+    "path": "/tmp/d1-visual-semantics-20261026/actors-effect-operation-source",
+    "manifest": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/source/effect-filter-operation001/build18-go-manifest001.json",
+    "compared_file_hashes": {
+      "v2/internal/bap/public_events.go": "fb7ce39ace98718278877032fa2d1739fce7af4b266df9974fa92712d8207e0f",
+      "v2/internal/bap/public_mission_authority.go": "9fca87aa73489a6e2d790bba36bdef0191e4681f4dd526f843f566a80d864910",
+      "v2/internal/bap/destination_feedback_publication.go": "0aa300fb4e6980f5aa20fbfb90c38baa910d57b7114948fc94d18cd9ca918530"
+    },
+    "all_three_current_files_match": true
+  },
+  "fixture": {
+    "source_db": "a3950x:/home/nickgregory/d1-visual-semantics-20261026/actors/server/server.sqlite",
+    "sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab",
+    "seed": "none",
+    "delta": "exclusive copy, only actual owned RPCN display-name binding if needed; no earned completion/checkpoint/event phase/progress/counter preparation"
+  },
+  "live_gates": [
+    "fresh full A222/B226 native allocation/schema/resource-scope/reference resolution",
+    "exact A/B predicate and owned-player set eligibility readbacks",
+    "same live F4 component/source, owner/generation, solo F12 team, rawcontact1, uncontested, settled post-Ghost pose",
+    "ordinary positive early progress and readable source-linked display",
+    "native elapsed<18s, wave0, FractionCode<=2, measured wall<20s and original event deadline"
+  ],
+  "existing_packet_limits": "closed013 F33 reset/no-authority framing shows A/B presence only; only A has a typed authority body. This does not prove fresh B allocation or eligibility.",
+  "reuse": {
+    "public_writer": "private-public-capture-fixture.go.txt (existing old helper only; new action must use modern atomic Permit revocation and independent queued snapshots)",
+    "read_only": "read_moon_capture.py compact snapshot/source/clock primitives; hardcodedA/effective1 constraints need narrow phase-specific adaptation, not disabling guards",
+    "route_and_qualification": "closed013 source-used/run_moon_capture_continuous013.py plus route_local_docker.py and qualify_moon_capture.py",
+    "offline_checks": "planned real finishStoryBatch/feedbackBatchRows + pristine full F4/F33 decode, exact reference-only delta/restoration, B setup, delayed native, unknown-reference/held-drift/uncertain-revocation cases; no new result claimed"
+  },
+  "coordination": {
+    "ENV": "independent ordinary terminal OwnerTeam case owns current3950A; Filter does not delay its run",
+    "identity": "bounded plan review requested; no runtime lease",
+    "actors_runtime": "B stopped/restored; no new runtime assigned"
+  },
+  "artifacts": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/capture-filter-plan001.md",
+      "bytes": 6815,
+      "sha256": "c796f433f03cfe77b4fa35f28d25fe2bcc026541cc61dfc1638e0f406e4f1bcb"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/capture-filter-source001/native-filter-windows001.json",
+      "bytes": 39750,
+      "sha256": "093bf6b1e26ff1fbe224fb5972f00b4f8257b42a0f5371367cef02b4bfb9dfde"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/capture-filter-source001/native-filter-equality-tail002.json",
+      "bytes": 1313,
+      "sha256": "58b9fe0adde378a27c9e6d18573a15dacb48af91179a969a7e4f9deb38eaaa72"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/capture-filter-source001/closed013-F33-pair-records001.json",
+      "bytes": 3171,
+      "sha256": "f888f5fcd54c8a5d58f90e4ca84c9511feb8e917f198aca29547688af856be4d"
+    },
+    {
+      "path": "v2/internal/bap/public_events.go",
+      "bytes": 37185,
+      "sha256": "fb7ce39ace98718278877032fa2d1739fce7af4b266df9974fa92712d8207e0f"
+    },
+    {
+      "path": "v2/internal/bap/public_mission_authority.go",
+      "bytes": 5786,
+      "sha256": "9fca87aa73489a6e2d790bba36bdef0191e4681f4dd526f843f566a80d864910"
+    },
+    {
+      "path": "v2/internal/bap/destination_feedback_publication.go",
+      "bytes": 2147,
+      "sha256": "0aa300fb4e6980f5aa20fbfb90c38baa910d57b7114948fc94d18cd9ca918530"
+    },
+    {
+      "path": "v2/internal/bap/content/moon_world_sensor_catalog.json",
+      "bytes": 681862,
+      "sha256": "f3152ea627fe8a6c6cac7f6a8df12dac48ec93b407295dc9378583eab7ea43d7"
+    }
+  ]
+}

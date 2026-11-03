@@ -1,0 +1,77 @@
+"""Decode the three actual written S05 records against pristine F35 descriptors."""
+from pathlib import Path
+import hashlib, json, sys
+sys.path.insert(0, '/tmp/d1-visual-semantics-20261026/source/tools')
+from resolve_bap7b_descriptors import ElfImageClient
+from offline_schema_record import NativeSchemaReader
+
+ROOT = Path('/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P02-last-array-loot-enabled001')
+ELF = Path('/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf')
+sha = lambda p: hashlib.file_digest(p.open('rb'), 'sha256').hexdigest()
+assert sha(ELF) == 'c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8'
+class Reader:
+    def __init__(self, data, limit=None):
+        self.data, self.pos, self.limit = data, 0, len(data)*8 if limit is None else limit
+    def u(self, n):
+        assert 0 <= n <= self.limit-self.pos, (n, self.pos, self.limit)
+        out = 0
+        for bit in range(self.pos, self.pos+n):
+            out = (out << 1) | ((self.data[bit//8] >> (7-bit%8)) & 1)
+        self.pos += n
+        return out
+    def raw(self, n):
+        return (self.u(n) << ((-n)%8)).to_bytes((n+7)//8, 'big')
+
+out = ''.join(json.loads(line).get('Output', '') for line in (ROOT/'focused001.stdout').read_text().splitlines())
+envelopes = []
+for line in out.splitlines():
+    for marker in ['LAST_ARRAY_LOOT_CAPTURE_JSON ', 'LAST_ARRAY_LOOT_API_JSON ']:
+        if marker in line:
+            envelopes.append(json.loads(line.split(marker, 1)[1]))
+assert len(envelopes) == 4
+with (ROOT/'actual-api-envelopes001.json').open('x') as f:
+    json.dump(envelopes, f, indent=2); f.write('\n')
+native = NativeSchemaReader(ElfImageClient(ELF, 0x10000))
+records = []
+for index, envelope in enumerate(envelopes[1:]):
+    body = bytes.fromhex(envelope['body_hex'])
+    r = Reader(body)
+    epoch = r.u(8)
+    ownership = bool(r.u(1))
+    if ownership:
+        changed = [r.u(1) for _ in range(65)]
+        if r.u(1):
+            if r.u(1): r.u(32)
+            for _ in range(65):
+                if r.u(1): r.u(64)
+                if r.u(1): r.u(16)
+                r.u(1)
+    sequence, stream_start = r.u(32), r.u(1)
+    keys = []
+    found = []
+    while r.u(1):
+        registry, family, sensor = r.u(32), r.u(7)-1, r.u(16)-32768
+        bits = r.u(32)
+        raw = r.raw(bits)
+        keys.append([f'{registry:08x}', family, sensor, bits])
+        if (registry, family, sensor) == (0xead551eb, 35, 6):
+            n = Reader(raw, bits)
+            reset, authority = n.u(1), n.u(1)
+            assert reset == 0 and authority == 1
+            fields = native.read(n, 0x80802317)
+            assert n.pos == bits == 90
+            assert raw.hex() == envelope['record_hex']
+            found.append({'bits': bits, 'reset': reset, 'authority': authority, 'fields': fields, 'raw_hex': raw.hex()})
+        else:
+            assert family == 15, 'Uncontrolled companion record'
+    tail = r.limit-r.pos
+    assert tail < 8 and r.u(tail) == 0
+    assert len(found) == 1 and stream_start == 0
+    records.append({'case_id': envelope['case_id'], 'body_sha256': hashlib.sha256(body).hexdigest(), 'body_bytes': len(body), 'header': {'epoch': epoch, 'sequence': sequence, 'stream_start': stream_start}, 'record_keys': keys, **found[0]})
+assert records[0]['raw_hex'] == records[2]['raw_hex']
+assert [row['fields'][0]['value'] for row in records] == [1, 0, 1]
+assert records[0]['fields'][1:] == records[1]['fields'][1:] == records[2]['fields'][1:]
+result = {'status': 'PASS pristine complete F35 decode of three actual written S05 bodies', 'elf_sha256': sha(ELF), 'input_stdout_sha256': sha(ROOT/'focused001.stdout'), 'records': records, 'sole_native_field_delta': '80802317+0 Boolean', 'restoration_exact': True, 'actual_API_envelopes_sha256': sha(ROOT/'actual-api-envelopes001.json'), 'scope': 'Offline writer/schema proof only; no gameplay/drop/pickup/native runtime result'}
+with (ROOT/'native-writer-check001.json').open('x') as f:
+    json.dump(result, f, indent=2); f.write('\n')
+print(json.dumps(result))

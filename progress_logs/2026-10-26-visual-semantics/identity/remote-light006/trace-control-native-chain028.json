@@ -1,0 +1,284 @@
+{
+  "id": "identity.light.remote_compact.trace-control028.native-chain",
+  "scope": "Current registered generated-response callback; source candidate requiring actual same-lifetime count and event evidence before target inference",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "sources": [
+    {
+      "elf": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf",
+      "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+      "windows": [
+        {
+          "start": "005b2c10",
+          "stop": "005b2c70",
+          "role": "policy accessor and first initializer writes",
+          "file_offset": "005a2c10",
+          "hex": "3c80018a786317643084ade47c6307b47c64182e4e8000203c60013f3ca001ae3063d9b03ce0013f3d2001ae3cc0013f9065b2b03c80013f3067d9e830a6d4003cc001ae3084d3c89069b2b43d0001ae3c60013f3d2001ae3063d4389086b2b8",
+          "sha256": "13a7d698f1ca120dca6374f824b0a6984a019799ef372d754c3ac19e5739037d",
+          "disassembly": "005b2c10: lis r4, 0x18a\n005b2c14: sldi r3, r3, 2\n005b2c18: addic r4, r4, -0x521c\n005b2c1c: extsw r3, r3\n005b2c20: lwzx r3, r4, r3\n005b2c24: blr \n005b2c28: lis r3, 0x13f\n005b2c2c: lis r5, 0x1ae\n005b2c30: addic r3, r3, -0x2650\n005b2c34: lis r7, 0x13f\n005b2c38: lis r9, 0x1ae\n005b2c3c: lis r6, 0x13f\n005b2c40: stw r3, -0x4d50(r5)\n005b2c44: lis r4, 0x13f\n005b2c48: addic r3, r7, -0x2618\n005b2c4c: addic r5, r6, -0x2c00\n005b2c50: lis r6, 0x1ae\n005b2c54: addic r4, r4, -0x2c38\n005b2c58: stw r3, -0x4d4c(r9)\n005b2c5c: lis r8, 0x1ae\n005b2c60: lis r3, 0x13f\n005b2c64: lis r9, 0x1ae\n005b2c68: addic r3, r3, -0x2bc8\n005b2c6c: stw r4, -0x4d48(r6)"
+        },
+        {
+          "start": "0189ade4",
+          "stop": "0189adec",
+          "role": "first two policy record pointers",
+          "file_offset": "0188ade4",
+          "hex": "01adb2b401adb2b0",
+          "sha256": "b5e00a4de2bc1cbf6948b00467db52d3b4bb00d1e5e32313558c96c81a53106e"
+        },
+        {
+          "start": "013ed9b0",
+          "stop": "013eda18",
+          "role": "two generated policy vtables",
+          "file_offset": "013dd9b0",
+          "hex": "0185e7980185e7a00185e7b80185e7e00185e7a80185e7b00185e7c00185e7c80185e4300185e4380185e7d00185e7d800000000000000000185e7980185e7a00185e7b80185e7e80185e7a80185e7b00185e7c00185e7c80185e4300185e4380185e7d00185e7d8",
+          "sha256": "606674d00fdaf0425d9cc62456f30aac505516e0dc15b5d745d90e6556ad7308"
+        },
+        {
+          "start": "0185e7b8",
+          "stop": "0185e7e0",
+          "role": "request/response/callback OPDs",
+          "file_offset": "0184e7b8",
+          "hex": "000f0ea8018917980006141001891798000a6220018917980007ddb001891798005b335001891798",
+          "sha256": "c7d7b7b82eb41618f793350d32fadddd73db604b88874ae21c7a292bd8a1bd6e"
+        },
+        {
+          "start": "000f0ea8",
+          "stop": "000f0eb0",
+          "role": "request selector10",
+          "file_offset": "000e0ea8",
+          "hex": "3860000a4e800020",
+          "sha256": "94cfec9d0830752e40f244d3e8a57a3d6db42c440e0e2f79022c38baabd6a607",
+          "disassembly": "000f0ea8: li r3, 0xa\n000f0eac: blr "
+        },
+        {
+          "start": "00061410",
+          "stop": "00061418",
+          "role": "response selector11",
+          "file_offset": "00051410",
+          "hex": "3860000b4e800020",
+          "sha256": "9b15c270c3a60716a9af043a0a6011feb05d00d49436fda42a7bafac68327a79",
+          "disassembly": "00061410: li r3, 0xb\n00061414: blr "
+        },
+        {
+          "start": "004769e4",
+          "stop": "004769fc",
+          "role": "packet-code schema registry accessor",
+          "file_offset": "004669e4",
+          "hex": "3c80018a786317643084a5487c6307b47c64182e4e800020",
+          "sha256": "81f209a5bfe96d0598e18210bca583fa77b600b6a104227d61fcdf00fd5f73d0",
+          "disassembly": "004769e4: lis r4, 0x18a\n004769e8: sldi r3, r3, 2\n004769ec: addic r4, r4, -0x5ab8\n004769f0: extsw r3, r3\n004769f4: lwzx r3, r4, r3\n004769f8: blr "
+        },
+        {
+          "start": "0047a380",
+          "stop": "0047a3a4",
+          "role": "response policy/schema selection",
+          "file_offset": "0046a380",
+          "hex": "48138891607900008099000080840018808400007c8903a64e9e04214bffc6493cc00130",
+          "sha256": "f192f139407ee5524e59cd0ccd08c7cbc6424d72f1673bba1fdab8b160a1f849",
+          "disassembly": "0047a380: bl 0x5b2c10\n0047a384: ori r25, r3, 0\n0047a388: lwz r4, 0(r25)\n0047a38c: lwz r4, 0x18(r4)\n0047a390: lwz r4, 0(r4)\n0047a394: mtctr r4\n0047a398: bdnzctrl \n0047a39c: bl 0x4769e4\n0047a3a0: lis r6, 0x130"
+        },
+        {
+          "start": "0047a3c8",
+          "stop": "0047a434",
+          "role": "parse-success then policy callback",
+          "file_offset": "0046a3c8",
+          "hex": "628300003cc0000130e1007093610070634800008094000062c5000060c6ff6a8124000c62a40000812900007d2903a64e9e04212c030000418200d4813900006323000080c10070638400006345000063a7000063c800008129002c7cc607b4812900007d2903a64e9e0421",
+          "sha256": "b3c7335ab5778cdfbf2af9f5444c2b14f0d9b6b7916f10549eff0516e24c2122",
+          "disassembly": "0047a3c8: ori r3, r20, 0\n0047a3cc: lis r6, 1\n0047a3d0: addic r7, r1, 0x70\n0047a3d4: stw r27, 0x70(r1)\n0047a3d8: ori r8, r26, 0\n0047a3dc: lwz r4, 0(r20)\n0047a3e0: ori r5, r22, 0\n0047a3e4: ori r6, r6, 0xff6a\n0047a3e8: lwz r9, 0xc(r4)\n0047a3ec: ori r4, r21, 0\n0047a3f0: lwz r9, 0(r9)\n0047a3f4: mtctr r9\n0047a3f8: bdnzctrl \n0047a3fc: cmpwi r3, 0\n0047a400: beq 0x47a4d4\n0047a404: lwz r9, 0(r25)\n0047a408: ori r3, r25, 0\n0047a40c: lwz r6, 0x70(r1)\n0047a410: ori r4, r28, 0\n0047a414: ori r5, r26, 0\n0047a418: ori r7, r29, 0\n0047a41c: ori r8, r30, 0\n0047a420: lwz r9, 0x2c(r9)\n0047a424: extsw r6, r6\n0047a428: lwz r9, 0(r9)\n0047a42c: mtctr r9\n0047a430: bdnzctrl "
+        },
+        {
+          "start": "005b3350",
+          "stop": "005b33ac",
+          "role": "generated response callback; control at entry",
+          "file_offset": "005a3350",
+          "hex": "7c0802a6487e56cdf821ff71f80100a060ff00003061007060be0000a09f00007c8407344bebdbb5806100702c03ffff41820024a07f00007c6307344bebdbf1a09f000063c500007c84073463e600004800164138210090487e56dc",
+          "sha256": "4ed1ecba51394f65836c5848db9684f36d86093bf15046f3d7d83d4c6d6a82ab",
+          "disassembly": "005b3350: mflr r0\n005b3354: bl 0xd98a20\n005b3358: stdu r1, -0x90(r1)\n005b335c: std r0, 0xa0(r1)\n005b3360: ori r31, r7, 0\n005b3364: addic r3, r1, 0x70\n005b3368: ori r30, r5, 0\n005b336c: lhz r4, 0(r31)\n005b3370: extsh r4, r4\n005b3374: bl 0x470f28\n005b3378: lwz r3, 0x70(r1)\n005b337c: cmpwi r3, -1\n005b3380: beq 0x5b33a4\n005b3384: lhz r3, 0(r31)\n005b3388: extsh r3, r3\n005b338c: bl 0x470f7c\n005b3390: lhz r4, 0(r31)\n005b3394: ori r5, r30, 0\n005b3398: extsh r4, r4\n005b339c: ori r6, r31, 0\n005b33a0: bl 0x5b49e0\n005b33a4: addi r1, r1, 0x90\n005b33a8: b 0xd98a84"
+        },
+        {
+          "start": "0047a514",
+          "stop": "0047a5a8",
+          "role": "response manager entry and direct dispatch",
+          "file_offset": "0046a514",
+          "hex": "7c0802a64891e505f821ff51f80100c080a3008c2c05000140820074608a00003ca000023c80000260a700f4608400f0810a0000812a000833a300047d0b07b47d0a381480ea00ec7d2c07b4812a000430aa00687c8a202e30ca00f07d3e07b483e341c47c8907b4790800207ce707b4fbc10070fbe100786163000061840000fba10080314a00104bfffda5382100b04891e4c8",
+          "sha256": "c5ae373f4474bbf5b74d0b8bd73f0dcd6acb8c33a0a6a0d3d801a037b2a84ce0",
+          "disassembly": "0047a514: mflr r0\n0047a518: bl 0xd98a1c\n0047a51c: stdu r1, -0xb0(r1)\n0047a520: std r0, 0xc0(r1)\n0047a524: lwz r5, 0x8c(r3)\n0047a528: cmpwi r5, 1\n0047a52c: bne 0x47a5a0\n0047a530: ori r10, r4, 0\n0047a534: lis r5, 2\n0047a538: lis r4, 2\n0047a53c: ori r7, r5, 0xf4\n0047a540: ori r4, r4, 0xf0\n0047a544: lwz r8, 0(r10)\n0047a548: lwz r9, 8(r10)\n0047a54c: addic r29, r3, 4\n0047a550: extsw r11, r8\n0047a554: addc r8, r10, r7\n0047a558: lwz r7, 0xec(r10)\n0047a55c: extsw r12, r9\n0047a560: lwz r9, 4(r10)\n0047a564: addic r5, r10, 0x68\n0047a568: lwzx r4, r10, r4\n0047a56c: addic r6, r10, 0xf0\n0047a570: extsw r30, r9\n0047a574: lwz r31, 0x41c4(r3)\n0047a578: extsw r9, r4\n0047a57c: clrldi r8, r8, 0x20\n0047a580: extsw r7, r7\n0047a584: std r30, 0x70(r1)\n0047a588: std r31, 0x78(r1)\n0047a58c: ori r3, r11, 0\n0047a590: ori r4, r12, 0\n0047a594: std r29, 0x80(r1)\n0047a598: addic r10, r10, 0x10\n0047a59c: bl 0x47a340\n0047a5a0: addi r1, r1, 0xb0\n0047a5a4: b 0xd98a6c"
+        },
+        {
+          "start": "0047be28",
+          "stop": "0047be88",
+          "role": "live versus alternate response event branch",
+          "file_offset": "0046be28",
+          "hex": "7c0802a64891cbf9f821ff81f8010090607f00004829ec912c0300004182001c4829ed5d2c0300004182001063e300004bffe7514800002480bf00041ca541c83c6001ad63e4000080635f787c632814786300204bffe699382100804891cc04",
+          "sha256": "b8d49d29e858b50e4dd1582d8eb238cb4c3d48be5a6f0aacacefcacb41da4dcf",
+          "disassembly": "0047be28: mflr r0\n0047be2c: bl 0xd98a24\n0047be30: stdu r1, -0x80(r1)\n0047be34: std r0, 0x90(r1)\n0047be38: ori r31, r3, 0\n0047be3c: bl 0x71aacc\n0047be40: cmpwi r3, 0\n0047be44: beq 0x47be60\n0047be48: bl 0x71aba4\n0047be4c: cmpwi r3, 0\n0047be50: beq 0x47be60\n0047be54: ori r3, r31, 0\n0047be58: bl 0x47a5a8\n0047be5c: b 0x47be80\n0047be60: lwz r5, 4(r31)\n0047be64: mulli r5, r5, 0x41c8\n0047be68: lis r3, 0x1ad\n0047be6c: ori r4, r31, 0\n0047be70: lwz r3, 0x5f78(r3)\n0047be74: addc r3, r3, r5\n0047be78: clrldi r3, r3, 0x20\n0047be7c: bl 0x47a514\n0047be80: addi r1, r1, 0x80\n0047be84: b 0xd98a88"
+        },
+        {
+          "start": "000f7cb8",
+          "stop": "000f7d10",
+          "role": "legacy control conditional context",
+          "file_offset": "000e7cb8",
+          "hex": "7c0802a648ca0d69f821ff81f80100903c8001892c83ffff3be000018884259c906100702c0400004c4613424182002c388000004bff93ad88630012546307fe2c0300004182000c3be000004800000c306100704bfef41d",
+          "sha256": "8e1981290a96b0e5a74abdb6dcd090e0f8965c73199e90673b20371aa77f7890",
+          "disassembly": "000f7cb8: mflr r0\n000f7cbc: bl 0xd98a24\n000f7cc0: stdu r1, -0x80(r1)\n000f7cc4: std r0, 0x90(r1)\n000f7cc8: lis r4, 0x189\n000f7ccc: cmpwi cr1, r3, -1\n000f7cd0: li r31, 1\n000f7cd4: lbz r4, 0x259c(r4)\n000f7cd8: stw r3, 0x70(r1)\n000f7cdc: cmpwi r4, 0\n000f7ce0: crorc cr0eq, cr1eq, cr0eq\n000f7ce4: beq 0xf7d10\n000f7ce8: li r4, 0\n000f7cec: bl 0xf1098\n000f7cf0: lbz r3, 0x12(r3)\n000f7cf4: clrlwi r3, r3, 0x1f\n000f7cf8: cmpwi r3, 0\n000f7cfc: beq 0xf7d08\n000f7d00: li r31, 0\n000f7d04: b 0xf7d10\n000f7d08: addic r3, r1, 0x70\n000f7d0c: bl 0xe7128"
+        },
+        {
+          "start": "004181cc",
+          "stop": "004181d0",
+          "role": "legacy address interpreted as VA",
+          "file_offset": "004081cc",
+          "hex": "10a0328c",
+          "sha256": "9fb899bfd561cb76239a3eec9953b7a9e2c7cf06e0cf00201d3c882406ec1003",
+          "disassembly": "004181cc: vspltw v5, v6, 0"
+        },
+        {
+          "start": "004281cc",
+          "stop": "004281d0",
+          "role": "legacy address interpreted as file offset then mapped VA",
+          "file_offset": "004181cc",
+          "hex": "4182000c",
+          "sha256": "a5905298a6fa50ae13877ce04ce3537d07314a23d12ce574736c394391fede76",
+          "disassembly": "004281cc: beq 0x4281d8"
+        }
+      ]
+    },
+    {
+      "elf": "/home/nickgregory/d1-strikes-20261008/game/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf",
+      "elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+      "windows": [
+        {
+          "start": "005b2c10",
+          "stop": "005b2c70",
+          "role": "policy accessor and first initializer writes",
+          "file_offset": "005a2c10",
+          "hex": "3c80018a786317643084ade47c6307b47c64182e4e8000203c60013f3ca001ae3063d9b03ce0013f3d2001ae3cc0013f9065b2b03c80013f3067d9e830a6d4003cc001ae3084d3c89069b2b43d0001ae3c60013f3d2001ae3063d4389086b2b8",
+          "sha256": "13a7d698f1ca120dca6374f824b0a6984a019799ef372d754c3ac19e5739037d",
+          "disassembly": "005b2c10: lis r4, 0x18a\n005b2c14: sldi r3, r3, 2\n005b2c18: addic r4, r4, -0x521c\n005b2c1c: extsw r3, r3\n005b2c20: lwzx r3, r4, r3\n005b2c24: blr \n005b2c28: lis r3, 0x13f\n005b2c2c: lis r5, 0x1ae\n005b2c30: addic r3, r3, -0x2650\n005b2c34: lis r7, 0x13f\n005b2c38: lis r9, 0x1ae\n005b2c3c: lis r6, 0x13f\n005b2c40: stw r3, -0x4d50(r5)\n005b2c44: lis r4, 0x13f\n005b2c48: addic r3, r7, -0x2618\n005b2c4c: addic r5, r6, -0x2c00\n005b2c50: lis r6, 0x1ae\n005b2c54: addic r4, r4, -0x2c38\n005b2c58: stw r3, -0x4d4c(r9)\n005b2c5c: lis r8, 0x1ae\n005b2c60: lis r3, 0x13f\n005b2c64: lis r9, 0x1ae\n005b2c68: addic r3, r3, -0x2bc8\n005b2c6c: stw r4, -0x4d48(r6)"
+        },
+        {
+          "start": "0189ade4",
+          "stop": "0189adec",
+          "role": "first two policy record pointers",
+          "file_offset": "0188ade4",
+          "hex": "01adb2b401adb2b0",
+          "sha256": "b5e00a4de2bc1cbf6948b00467db52d3b4bb00d1e5e32313558c96c81a53106e"
+        },
+        {
+          "start": "013ed9b0",
+          "stop": "013eda18",
+          "role": "two generated policy vtables",
+          "file_offset": "013dd9b0",
+          "hex": "0185e7980185e7a00185e7b80185e7e00185e7a80185e7b00185e7c00185e7c80185e4300185e4380185e7d00185e7d800000000000000000185e7980185e7a00185e7b80185e7e80185e7a80185e7b00185e7c00185e7c80185e4300185e4380185e7d00185e7d8",
+          "sha256": "606674d00fdaf0425d9cc62456f30aac505516e0dc15b5d745d90e6556ad7308"
+        },
+        {
+          "start": "0185e7b8",
+          "stop": "0185e7e0",
+          "role": "request/response/callback OPDs",
+          "file_offset": "0184e7b8",
+          "hex": "000f0ea8018917980006141001891798000a6220018917980007ddb001891798005b335001891798",
+          "sha256": "c7d7b7b82eb41618f793350d32fadddd73db604b88874ae21c7a292bd8a1bd6e"
+        },
+        {
+          "start": "000f0ea8",
+          "stop": "000f0eb0",
+          "role": "request selector10",
+          "file_offset": "000e0ea8",
+          "hex": "3860000a4e800020",
+          "sha256": "94cfec9d0830752e40f244d3e8a57a3d6db42c440e0e2f79022c38baabd6a607",
+          "disassembly": "000f0ea8: li r3, 0xa\n000f0eac: blr "
+        },
+        {
+          "start": "00061410",
+          "stop": "00061418",
+          "role": "response selector11",
+          "file_offset": "00051410",
+          "hex": "3860000b4e800020",
+          "sha256": "9b15c270c3a60716a9af043a0a6011feb05d00d49436fda42a7bafac68327a79",
+          "disassembly": "00061410: li r3, 0xb\n00061414: blr "
+        },
+        {
+          "start": "004769e4",
+          "stop": "004769fc",
+          "role": "packet-code schema registry accessor",
+          "file_offset": "004669e4",
+          "hex": "3c80018a786317643084a5487c6307b47c64182e4e800020",
+          "sha256": "81f209a5bfe96d0598e18210bca583fa77b600b6a104227d61fcdf00fd5f73d0",
+          "disassembly": "004769e4: lis r4, 0x18a\n004769e8: sldi r3, r3, 2\n004769ec: addic r4, r4, -0x5ab8\n004769f0: extsw r3, r3\n004769f4: lwzx r3, r4, r3\n004769f8: blr "
+        },
+        {
+          "start": "0047a380",
+          "stop": "0047a3a4",
+          "role": "response policy/schema selection",
+          "file_offset": "0046a380",
+          "hex": "48138891607900008099000080840018808400007c8903a64e9e04214bffc6493cc00130",
+          "sha256": "f192f139407ee5524e59cd0ccd08c7cbc6424d72f1673bba1fdab8b160a1f849",
+          "disassembly": "0047a380: bl 0x5b2c10\n0047a384: ori r25, r3, 0\n0047a388: lwz r4, 0(r25)\n0047a38c: lwz r4, 0x18(r4)\n0047a390: lwz r4, 0(r4)\n0047a394: mtctr r4\n0047a398: bdnzctrl \n0047a39c: bl 0x4769e4\n0047a3a0: lis r6, 0x130"
+        },
+        {
+          "start": "0047a3c8",
+          "stop": "0047a434",
+          "role": "parse-success then policy callback",
+          "file_offset": "0046a3c8",
+          "hex": "628300003cc0000130e1007093610070634800008094000062c5000060c6ff6a8124000c62a40000812900007d2903a64e9e04212c030000418200d4813900006323000080c10070638400006345000063a7000063c800008129002c7cc607b4812900007d2903a64e9e0421",
+          "sha256": "b3c7335ab5778cdfbf2af9f5444c2b14f0d9b6b7916f10549eff0516e24c2122",
+          "disassembly": "0047a3c8: ori r3, r20, 0\n0047a3cc: lis r6, 1\n0047a3d0: addic r7, r1, 0x70\n0047a3d4: stw r27, 0x70(r1)\n0047a3d8: ori r8, r26, 0\n0047a3dc: lwz r4, 0(r20)\n0047a3e0: ori r5, r22, 0\n0047a3e4: ori r6, r6, 0xff6a\n0047a3e8: lwz r9, 0xc(r4)\n0047a3ec: ori r4, r21, 0\n0047a3f0: lwz r9, 0(r9)\n0047a3f4: mtctr r9\n0047a3f8: bdnzctrl \n0047a3fc: cmpwi r3, 0\n0047a400: beq 0x47a4d4\n0047a404: lwz r9, 0(r25)\n0047a408: ori r3, r25, 0\n0047a40c: lwz r6, 0x70(r1)\n0047a410: ori r4, r28, 0\n0047a414: ori r5, r26, 0\n0047a418: ori r7, r29, 0\n0047a41c: ori r8, r30, 0\n0047a420: lwz r9, 0x2c(r9)\n0047a424: extsw r6, r6\n0047a428: lwz r9, 0(r9)\n0047a42c: mtctr r9\n0047a430: bdnzctrl "
+        },
+        {
+          "start": "005b3350",
+          "stop": "005b33ac",
+          "role": "generated response callback; control at entry",
+          "file_offset": "005a3350",
+          "hex": "7c0802a6487e56cdf821ff71f80100a060ff00003061007060be0000a09f00007c8407344bebdbb5806100702c03ffff41820024a07f00007c6307344bebdbf1a09f000063c500007c84073463e600004800164138210090487e56dc",
+          "sha256": "4ed1ecba51394f65836c5848db9684f36d86093bf15046f3d7d83d4c6d6a82ab",
+          "disassembly": "005b3350: mflr r0\n005b3354: bl 0xd98a20\n005b3358: stdu r1, -0x90(r1)\n005b335c: std r0, 0xa0(r1)\n005b3360: ori r31, r7, 0\n005b3364: addic r3, r1, 0x70\n005b3368: ori r30, r5, 0\n005b336c: lhz r4, 0(r31)\n005b3370: extsh r4, r4\n005b3374: bl 0x470f28\n005b3378: lwz r3, 0x70(r1)\n005b337c: cmpwi r3, -1\n005b3380: beq 0x5b33a4\n005b3384: lhz r3, 0(r31)\n005b3388: extsh r3, r3\n005b338c: bl 0x470f7c\n005b3390: lhz r4, 0(r31)\n005b3394: ori r5, r30, 0\n005b3398: extsh r4, r4\n005b339c: ori r6, r31, 0\n005b33a0: bl 0x5b49e0\n005b33a4: addi r1, r1, 0x90\n005b33a8: b 0xd98a84"
+        },
+        {
+          "start": "0047a514",
+          "stop": "0047a5a8",
+          "role": "response manager entry and direct dispatch",
+          "file_offset": "0046a514",
+          "hex": "7c0802a64891e505f821ff51f80100c080a3008c2c05000140820074608a00003ca000023c80000260a700f4608400f0810a0000812a000833a300047d0b07b47d0a381480ea00ec7d2c07b4812a000430aa00687c8a202e30ca00f07d3e07b483e341c47c8907b4790800207ce707b4fbc10070fbe100786163000061840000fba10080314a00104bfffda5382100b04891e4c8",
+          "sha256": "c5ae373f4474bbf5b74d0b8bd73f0dcd6acb8c33a0a6a0d3d801a037b2a84ce0",
+          "disassembly": "0047a514: mflr r0\n0047a518: bl 0xd98a1c\n0047a51c: stdu r1, -0xb0(r1)\n0047a520: std r0, 0xc0(r1)\n0047a524: lwz r5, 0x8c(r3)\n0047a528: cmpwi r5, 1\n0047a52c: bne 0x47a5a0\n0047a530: ori r10, r4, 0\n0047a534: lis r5, 2\n0047a538: lis r4, 2\n0047a53c: ori r7, r5, 0xf4\n0047a540: ori r4, r4, 0xf0\n0047a544: lwz r8, 0(r10)\n0047a548: lwz r9, 8(r10)\n0047a54c: addic r29, r3, 4\n0047a550: extsw r11, r8\n0047a554: addc r8, r10, r7\n0047a558: lwz r7, 0xec(r10)\n0047a55c: extsw r12, r9\n0047a560: lwz r9, 4(r10)\n0047a564: addic r5, r10, 0x68\n0047a568: lwzx r4, r10, r4\n0047a56c: addic r6, r10, 0xf0\n0047a570: extsw r30, r9\n0047a574: lwz r31, 0x41c4(r3)\n0047a578: extsw r9, r4\n0047a57c: clrldi r8, r8, 0x20\n0047a580: extsw r7, r7\n0047a584: std r30, 0x70(r1)\n0047a588: std r31, 0x78(r1)\n0047a58c: ori r3, r11, 0\n0047a590: ori r4, r12, 0\n0047a594: std r29, 0x80(r1)\n0047a598: addic r10, r10, 0x10\n0047a59c: bl 0x47a340\n0047a5a0: addi r1, r1, 0xb0\n0047a5a4: b 0xd98a6c"
+        },
+        {
+          "start": "0047be28",
+          "stop": "0047be88",
+          "role": "live versus alternate response event branch",
+          "file_offset": "0046be28",
+          "hex": "7c0802a64891cbf9f821ff81f8010090607f00004829ec912c0300004182001c4829ed5d2c0300004182001063e300004bffe7514800002480bf00041ca541c83c6001ad63e4000080635f787c632814786300204bffe699382100804891cc04",
+          "sha256": "b8d49d29e858b50e4dd1582d8eb238cb4c3d48be5a6f0aacacefcacb41da4dcf",
+          "disassembly": "0047be28: mflr r0\n0047be2c: bl 0xd98a24\n0047be30: stdu r1, -0x80(r1)\n0047be34: std r0, 0x90(r1)\n0047be38: ori r31, r3, 0\n0047be3c: bl 0x71aacc\n0047be40: cmpwi r3, 0\n0047be44: beq 0x47be60\n0047be48: bl 0x71aba4\n0047be4c: cmpwi r3, 0\n0047be50: beq 0x47be60\n0047be54: ori r3, r31, 0\n0047be58: bl 0x47a5a8\n0047be5c: b 0x47be80\n0047be60: lwz r5, 4(r31)\n0047be64: mulli r5, r5, 0x41c8\n0047be68: lis r3, 0x1ad\n0047be6c: ori r4, r31, 0\n0047be70: lwz r3, 0x5f78(r3)\n0047be74: addc r3, r3, r5\n0047be78: clrldi r3, r3, 0x20\n0047be7c: bl 0x47a514\n0047be80: addi r1, r1, 0x80\n0047be84: b 0xd98a88"
+        },
+        {
+          "start": "000f7cb8",
+          "stop": "000f7d10",
+          "role": "legacy control conditional context",
+          "file_offset": "000e7cb8",
+          "hex": "7c0802a648ca0d69f821ff81f80100903c8001892c83ffff3be000018884259c906100702c0400004c4613424182002c388000004bff93ad88630012546307fe2c0300004182000c3be000004800000c306100704bfef41d",
+          "sha256": "8e1981290a96b0e5a74abdb6dcd090e0f8965c73199e90673b20371aa77f7890",
+          "disassembly": "000f7cb8: mflr r0\n000f7cbc: bl 0xd98a24\n000f7cc0: stdu r1, -0x80(r1)\n000f7cc4: std r0, 0x90(r1)\n000f7cc8: lis r4, 0x189\n000f7ccc: cmpwi cr1, r3, -1\n000f7cd0: li r31, 1\n000f7cd4: lbz r4, 0x259c(r4)\n000f7cd8: stw r3, 0x70(r1)\n000f7cdc: cmpwi r4, 0\n000f7ce0: crorc cr0eq, cr1eq, cr0eq\n000f7ce4: beq 0xf7d10\n000f7ce8: li r4, 0\n000f7cec: bl 0xf1098\n000f7cf0: lbz r3, 0x12(r3)\n000f7cf4: clrlwi r3, r3, 0x1f\n000f7cf8: cmpwi r3, 0\n000f7cfc: beq 0xf7d08\n000f7d00: li r31, 0\n000f7d04: b 0xf7d10\n000f7d08: addic r3, r1, 0x70\n000f7d0c: bl 0xe7128"
+        },
+        {
+          "start": "004181cc",
+          "stop": "004181d0",
+          "role": "legacy address interpreted as VA",
+          "file_offset": "004081cc",
+          "hex": "10a0328c",
+          "sha256": "9fb899bfd561cb76239a3eec9953b7a9e2c7cf06e0cf00201d3c882406ec1003",
+          "disassembly": "004181cc: vspltw v5, v6, 0"
+        },
+        {
+          "start": "004281cc",
+          "stop": "004281d0",
+          "role": "legacy address interpreted as file offset then mapped VA",
+          "file_offset": "004181cc",
+          "hex": "4182000c",
+          "sha256": "a5905298a6fa50ae13877ce04ce3537d07314a23d12ce574736c394391fede76",
+          "disassembly": "004281cc: beq 0x4281d8"
+        }
+      ]
+    }
+  ],
+  "all_windows_equal": true
+}

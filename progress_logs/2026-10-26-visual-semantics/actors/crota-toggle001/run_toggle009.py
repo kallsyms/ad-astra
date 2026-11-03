@@ -1,0 +1,440 @@
+#!/usr/bin/env python3
+"""One bounded Crota comparison using the actual PS3 L1/R1 gun mapping.
+
+Runs on the owned host. All guest subprocesses use the same recorded runtime
+environment. No enemy vitality, sensed state or guest command memory is written.
+"""
+import argparse
+from copy import deepcopy
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import time
+
+import toggle_contract001 as contract
+
+
+class NativeGuardFailure(RuntimeError):
+    pass
+
+
+class KnownActionFailure(RuntimeError):
+    pass
+
+
+class UncertainPublication(RuntimeError):
+    pass
+
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+class Trial:
+    def __init__(self, root, container, proof, stage, qualification=None):
+        self.root, self.container, self.proof, self.stage = root, container, proof, stage
+        self.output = root / "evidence" / ("toggle-" + stage + "007")
+        self.output.mkdir(parents=True, exist_ok=False)
+        self.deadline = time.monotonic() + (55 if stage == "baseline" else 100)
+        self.journal = self.output / "events.jsonl"
+        self.env = json.loads((root / "runtime-environment001.json").read_text())
+        require(self.env and all(isinstance(k, str) and isinstance(v, str) for k, v in self.env.items()),
+                "shared runtime environment required")
+        self.qualification = qualification
+        self.session = self.admission = self.baseline = self.current = None
+        self.native_baseline = self.identity = None
+        self.last_written = True
+        self.field_attempted = self.cleanup_started = False
+        self.reader = self.recorder = None
+        self.sample_path = self.output / "native.jsonl"
+        self.last_sample_time = 0
+
+    def event(self, kind, **values):
+        with self.journal.open("a") as stream:
+            stream.write(json.dumps(dict(kind=kind, unix=time.time(), monotonic=time.monotonic(), **values)) + "\n")
+
+    def remaining(self, cap):
+        seconds = min(cap, self.deadline - time.monotonic())
+        if seconds <= 0:
+            raise KnownActionFailure("prearmed whole-trial bound expired")
+        return seconds
+
+    def command(self, arguments):
+        argv = ["docker", "exec"]
+        for key, value in sorted(self.env.items()):
+            argv += ["-e", key + "=" + value]
+        return argv + [self.container] + arguments
+
+    def run(self, arguments, cap=5):
+        return subprocess.run(self.command(arguments), timeout=self.remaining(cap),
+                              capture_output=True, text=True, check=True)
+
+    def pad_clear(self):
+        # Controller release remains possible after the experiment bound.
+        return subprocess.run(self.command(["python3", "/run/tools/rpcs3ctl.py", "pad", "clear", "--all"]),
+                              timeout=4, capture_output=True, check=False)
+
+    def start_children(self):
+        seconds = int(self.remaining(115))
+        reader_arguments = [
+            "python3", "/run/local-tools/read_crota_toggle002.py", "--pid", str(self.proof["pid"]),
+            "--start-ticks", str(self.proof["start_ticks"]), "--guardian", str(self.proof["guardian"]),
+            "--seconds", str(seconds), "--output", "/run/evidence/" + self.output.name + "/native.jsonl"]
+        spawn = ("import json,subprocess,sys,time;from pathlib import Path;"
+                 "p=subprocess.Popen(sys.argv[2:]);"
+                 "s=Path('/proc/'+str(p.pid)+'/stat').read_text().rsplit(')',1)[1].split()[19];"
+                 "Path(sys.argv[1]).write_text(json.dumps(dict(pid=p.pid,start_ticks=s,argv=sys.argv[2:],unix=time.time())));"
+                 "sys.exit(p.wait())")
+        self.reader = subprocess.Popen(self.command(["python3", "-c", spawn,
+                                       "/run/evidence/" + self.output.name + "/reader.json", *reader_arguments]),
+                                       stdout=(self.output / "reader.stdout").open("w"), stderr=(self.output / "reader.stderr").open("w"))
+        video = "/run/evidence/" + self.output.name + "/original.mp4"
+        argv = ["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-f", "x11grab", "-draw_mouse", "0",
+                "-framerate", "15", "-video_size", "1280x720", "-i", ":99", "-t", str(seconds),
+                "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "22", video]
+        self.recorder = subprocess.Popen(self.command(["python3", "-c", spawn,
+                                        "/run/evidence/" + self.output.name + "/recorder.json", *argv]),
+                                        stdout=subprocess.DEVNULL, stderr=(self.output / "recorder.stderr").open("w"))
+        self.event("children_started", reader_wall_bound=seconds, recorder_wall_bound=seconds)
+
+    @staticmethod
+    def native_identity(row):
+        controller = row["controller_final"]
+        return {key: controller[key] for key in
+                ("generation", "full_actor_handle", "entity_owner", "resource_handle", "sensor_handle",
+                 "resource_header", "sensor_identity", "resource_address", "sensor_address", "retired")}
+
+    def sample(self, *, newer=False, cap=5):
+        end = min(self.deadline, time.monotonic() + cap)
+        while True:
+            # A nonzero reader exit invalidates even an earlier successful row.
+            if self.reader.poll() is not None:
+                raise NativeGuardFailure("native reader exited; no further field publication")
+            rows = self.sample_path.read_text().splitlines() if self.sample_path.exists() else []
+            row = None
+            for line in reversed(rows):
+                try:
+                    row = json.loads(line)
+                    break
+                except json.JSONDecodeError:
+                    continue
+            if row is not None:
+                if row.get("status") != "qualified":
+                    raise NativeGuardFailure("native observation refused")
+                if time.time() - row["time"] > 2:
+                    if time.monotonic() >= end:
+                        raise NativeGuardFailure("no fresh complete native observation within bounded read")
+                    time.sleep(.05)
+                    continue
+                identity = self.native_identity(row)
+                if self.identity is None:
+                    self.identity = identity
+                    self.native_baseline = row["toggle"]
+                elif identity != self.identity:
+                    raise NativeGuardFailure("Crota allocation/controller/source lifetime changed")
+                try:
+                    pair = contract.native_pair(row["toggle"], self.native_baseline)
+                except RuntimeError as error:
+                    raise NativeGuardFailure(str(error)) from error
+                if not newer or row["time"] > self.last_sample_time:
+                    self.last_sample_time = row["time"]
+                    return row, pair
+            if time.monotonic() >= end:
+                raise NativeGuardFailure("no new complete native observation within bounded read")
+            time.sleep(.05)
+
+    def applied(self, previous, expected, label, cap=5):
+        end = min(self.deadline, time.monotonic() + cap)
+        first_pending = None
+        permitted = contract.allowed(previous, expected)
+        if self.cleanup_started:
+            permitted |= contract.allowed(True, False)
+        while True:
+            if time.monotonic() >= end:
+                raise KnownActionFailure("acknowledged command did not settle within its native application bound")
+            row, pair = self.sample(newer=True, cap=max(.01, end - time.monotonic()))
+            if pair not in permitted:
+                raise NativeGuardFailure("foreign or superseding native input tuple: " + repr(pair))
+            if pair == (expected, expected):
+                if first_pending is None or row["native_clock"]["tick"] > first_pending:
+                    self.event("native_applied", label=label, pair=pair, sample_time=row["time"])
+                    return row
+            first_pending = first_pending if first_pending is not None else row["native_clock"]["tick"]
+            if time.monotonic() >= end:
+                raise KnownActionFailure("acknowledged command did not settle within its native application bound")
+            time.sleep(min(.05, max(0, end - time.monotonic())))
+
+    def request(self, action, label, enabled=None):
+        duration = self.remaining(9)
+        request = dict(case_id="ACT-CROTA-TOGGLE001-" + label, action=action, scope="activity",
+                       domain="crota_toggle", catalog="crotas-end", registry=0xCBF226C5, family=2,
+                       sensor_name="sq_ultra_knight__boss", baseline_id="ACT-CROTA-TOGGLE001-original",
+                       deadline_unix_milli=int((time.time() + duration) * 1000))
+        if self.session:
+            request["expected_session_id"] = self.session
+        if action in ("publish", "restore"):
+            revision, previous = contract.command(self.current)
+            request["parameters"] = dict(expected_revision=revision, expected_enabled=previous)
+            if action == "publish":
+                value = deepcopy(self.baseline["Commands"])
+                value["Entries"][0]["Key"]["Enabled"] = enabled
+                request.update(field="/Commands", value=value)
+        blob = (json.dumps(request, sort_keys=True) + "\n").encode()
+        digest = hashlib.sha256(blob).hexdigest()
+        (self.output / (label + ".request.json")).write_bytes(blob)
+        temporary = self.root / "probe" / (label + ".tmp")
+        with temporary.open("xb") as stream:
+            stream.write(blob)
+            stream.flush()
+            os.fsync(stream.fileno())
+        mutating = action in ("publish", "restore")
+        if mutating:
+            self.field_attempted = True
+        os.replace(temporary, self.root / "probe" / "request.json")
+        self.event("request_published", label=label, action=action, request_sha256=digest)
+        end = min(self.deadline, time.monotonic() + duration)
+        while time.monotonic() < end:
+            path = self.root / "probe" / "receipts.jsonl"
+            for line in path.read_text().splitlines() if path.exists() else []:
+                try:
+                    receipt = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if receipt.get("case_id") != request["case_id"] or receipt.get("status") == "planned":
+                    continue
+                (self.output / (label + ".receipt.json")).write_text(json.dumps(receipt, indent=2) + "\n")
+                if (receipt.get("request_sha256") != digest or receipt.get("binary_sha256") != self.proof["binary_sha256"]
+                        or receipt.get("source_digest") != self.proof["source_digest"]):
+                    raise UncertainPublication("receipt request/binary/source identity differs")
+                if receipt["status"] == "publication_error_state_may_be_uncertain":
+                    raise UncertainPublication("writer outcome uncertain; no retry or cleanup write")
+                wanted = "written" if mutating else "observed"
+                if receipt["status"] != wanted:
+                    raise NativeGuardFailure("private request refused: " + str(receipt.get("error")))
+                result = receipt["result"]
+                if self.admission and any(result[key] != value for key, value in self.admission.items()):
+                    raise NativeGuardFailure("server admission changed")
+                if mutating:
+                    after = result["committed"]
+                    try:
+                        contract.committed(self.current, after, enabled if action == "publish" else True)
+                    except RuntimeError as error:
+                        raise UncertainPublication(str(error)) from error
+                    self.current = after
+                    self.last_written = contract.command(after)[1]
+                self.event("receipt", label=label, status=receipt["status"])
+                return result
+            time.sleep(.05)
+        if mutating:
+            raise UncertainPublication("receipt deadline expired; no retry or cleanup write")
+        raise KnownActionFailure("read-only request expired")
+
+    def screenshot(self, label):
+        path = self.output / (label + ".png")
+        started = time.time()
+        self.run(["python3", "/run/tools/rpcs3ctl.py", "screenshot",
+                  "/run/evidence/" + self.output.name + "/" + path.name, "--full-screen"], cap=6)
+        self.event("original", label=label, started_unix=started, finished_unix=time.time(),
+                   path=str(path), sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+
+    def wait_full_shield(self, expected, label, cap=12):
+        end = min(self.deadline, time.monotonic() + cap)
+        while True:
+            row = self.applied(expected, expected, label, cap=min(3, max(.01, end - time.monotonic())))
+            if row["pools"]["fractions"][1] == 1 and row["pools"]["fractions"][6] == 1:
+                return row
+            if time.monotonic() >= end:
+                raise KnownActionFailure("ordinary full Shield recovery not observed")
+
+    def fire(self, expected, label, cap=13):
+        # Fire continuously while the independent reader records complete rows.
+        # Waiting for a new row between short bursts allowed Shield recovery.
+        prepared = self.run(["python3", "/run/local-tools/fire_sequence002.py", "prepare"], cap=9)
+        self.event("ordinary_weapon_preparation", result=json.loads(prepared.stdout))
+        before, pair = self.sample(newer=True)
+        if pair != (expected, expected):
+            raise NativeGuardFailure("named input changed before ordinary firing")
+        duration = min(cap, self.remaining(cap))
+        started = time.time()
+        try:
+            self.run(["python3", "/run/local-tools/aim_fire005.py", "--pid", str(self.proof["pid"]),
+                      "--start-ticks", str(self.proof["start_ticks"]), "--guardian", str(self.proof["guardian"]),
+                      "--target-owner", str(before["pools"]["target"]["owner"]), "--seconds", str(duration),
+                      "--output", "/run/evidence/" + self.output.name + "/camera-" + label + ".jsonl"], cap=duration + 3)
+        finally:
+            self.pad_clear()
+        latest, pair = self.sample(newer=True)
+        if pair != (expected, expected):
+            raise NativeGuardFailure("named input changed during ordinary firing")
+        rows = [json.loads(line) for line in self.sample_path.read_text().splitlines()]
+        during = [row for row in rows if row.get("time", 0) >= started]
+        for row in during:
+            if row.get("status") != "qualified" or self.native_identity(row) != self.identity:
+                raise NativeGuardFailure("native source changed within sustained ordinary firing")
+            try:
+                pair = contract.native_pair(row["toggle"], self.native_baseline)
+            except RuntimeError as error:
+                raise NativeGuardFailure(str(error)) from error
+            if pair != (expected, expected):
+                raise NativeGuardFailure("named input changed within sustained ordinary firing")
+        zero = next((row for row in during if row["pools"]["fractions"][1] == 0
+                     and row["pools"]["fractions"][6] == 0), None)
+        self.event("ordinary_fire_finished", label=label, shield_zero=zero is not None,
+                   zero_sample_time=zero["time"] if zero else None, sustained_seconds=duration,
+                   native_rows=len(during),
+                   minimum_shield=min((row["pools"]["fractions"][1] for row in during), default=None))
+        self.screenshot(label + "-after-fire")
+        return zero
+
+    def cleanup(self):
+        if self.cleanup_started or self.last_written is not False:
+            return
+        self.cleanup_started = True
+        _, pair = self.sample(newer=True)
+        if pair not in contract.allowed(True, False):
+            raise NativeGuardFailure("cleanup lost exact known command predecessor")
+        self.request("restore", "failure-restore")
+        self.applied(False, True, "failure-restore")
+        self.event("guarded_cleanup_written", positive_A2_claim=False)
+
+    def execute(self):
+        try:
+            self.start_children()
+            first = self.applied(True, True, "initial")
+            time.sleep(1)
+            second = self.applied(True, True, "loaded-clock")
+            require(second["time"] > first["time"], "fresh advancing native row required for clock qualification")
+            ratio = ((second["native_clock"]["tick"] - first["native_clock"]["tick"])
+                     / (second["time"] - first["time"]))
+            require(20 <= ratio <= 40, "native gameplay clock not healthy under reader/recorder load")
+            require(self.recorder.poll() is None and (self.output / "recorder.json").exists(), "recorder did not start")
+            self.wait_full_shield(True, "full-A")
+            if self.stage == "baseline":
+                zero = self.fire(True, "baseline-magazine1")
+                self.event("sensitive_baseline_numeric_result", shield_zero=zero is not None,
+                           identity=self.identity, requires_original_visible_stun_review=True,
+                           private_field_actions=0)
+                if zero is not None:
+                    self.wait_full_shield(True, "baseline-recovery")
+                    self.screenshot("baseline-recovered")
+                return
+            require(self.qualification is not None and self.qualification["visible_stun_observed"] is True,
+                    "comparison requires reviewed original visible stun")
+            require(self.qualification["identity"] == self.identity, "positive baseline belongs to another actor lifetime")
+            baseline_path = self.root / self.qualification["native_samples"]
+            require(hashlib.sha256(baseline_path.read_bytes()).hexdigest() == self.qualification["native_samples_sha256"],
+                    "reviewed numeric baseline bytes changed")
+            baseline_rows = [json.loads(line) for line in baseline_path.read_text().splitlines()]
+            require(any(row.get("status") == "qualified" and self.native_identity(row) == self.identity
+                        and row["pools"]["fractions"][1] == row["pools"]["fractions"][6] == 0
+                        and contract.native_pair(row["toggle"], self.native_baseline) == (True, True)
+                        for row in baseline_rows), "reviewed baseline has no qualified Shield-zero observation")
+            inspected = self.request("inspect", "inspect")
+            self.session = inspected["session_id"]
+            require(inspected["current"]["Index"] == 32, "server Current32 required")
+            self.admission = {key: inspected[key] for key in
+                              ("session_id", "catalog", "activity", "selection", "generation", "occurrence", "epoch", "current", "character_key")}
+            captured = self.request("capture", "capture")
+            self.baseline = self.current = captured["baseline"]
+            require(contract.command(self.baseline)[1] is True, "ordinary authored toggle must already be true")
+            require(self.fire(True, "A-true") is not None, "A did not reproduce ordinary Shield zero")
+            self.wait_full_shield(True, "A-recovery")
+            require(self.deadline - time.monotonic() >= 55,
+                    "insufficient original bound for B, restoration and A2")
+            self.request("publish", "B-false", False)
+            self.applied(True, False, "B-false")
+            b_zero = self.fire(False, "B-false")
+            self.wait_full_shield(False, "B-recovery")
+            self.cleanup_started = True
+            self.request("restore", "A2-true")
+            self.applied(False, True, "A2-true")
+            a2_zero = self.fire(True, "A2-true")
+            self.wait_full_shield(True, "A2-recovery")
+            self.screenshot("A2-recovered")
+            self.event("comparison_completed", B_shield_zero=b_zero is not None, A2_shield_zero=a2_zero is not None,
+                       requires_original_behavior_review=True)
+        except (NativeGuardFailure, UncertainPublication) as error:
+            self.event("refused_without_further_publication", error=str(error), last_written=self.last_written)
+            raise
+        except Exception as error:
+            self.event("known_action_failure", error=repr(error), last_written=self.last_written)
+            self.cleanup()
+            raise
+        finally:
+            self.pad_clear()
+            try:
+                self.stop_children()
+            finally:
+                if self.stage == "compare":
+                    self.close_owned_trial()
+            self.event("trial_closed", field_attempted=self.field_attempted, last_written=self.last_written,
+                       elapsed_bound_overrun=max(0, time.monotonic() - self.deadline))
+
+    def stop_children(self):
+        # Signal only the exact recorded PID/starttime and complete argv, never
+        # docker exec's host client or an unrelated guest Python process.
+        stop = ("import json,os,signal,sys;from pathlib import Path;"
+                "x=json.loads(Path(sys.argv[1]).read_text());p=Path('/proc/'+str(x['pid']));"
+                "s=(p/'stat').read_text().rsplit(')',1)[1].split()[19];"
+                "a=[v.decode() for v in (p/'cmdline').read_bytes().split(bytes([0])) if v];"
+                "assert s==x['start_ticks'] and a==x['argv'];"
+                "os.kill(x['pid'],int(sys.argv[2]))")
+        path = "/run/evidence/" + self.output.name + "/"
+        for name, child, signal in (("recorder", self.recorder, 2), ("reader", self.reader, 15)):
+            if child is None or child.poll() is not None:
+                continue
+            try:
+                stopped = subprocess.run(self.command(["python3", "-c", stop, path + name + ".json", str(signal)]),
+                                         timeout=5, capture_output=True, check=False)
+                self.event("owned_child_stop", name=name, returncode=stopped.returncode)
+                child.wait(timeout=8)
+            except subprocess.SubprocessError as error:
+                self.event("owned_child_stop_error", name=name, error=str(error))
+
+    def close_owned_trial(self):
+        for child_key in ("assistance_child", "ammo_child"):
+            child = self.proof.get(child_key)
+            if not child:
+                continue
+            stop = ("import json,os,signal,sys;from pathlib import Path;"
+                    "x=json.loads(Path(sys.argv[1]).read_text());p=Path('/proc/'+str(x['pid']));"
+                    "s=(p/'stat').read_text().rsplit(')',1)[1].split()[19];"
+                    "a=[v.decode() for v in (p/'cmdline').read_bytes().split(bytes([0])) if v];"
+                    "assert s==x['start_ticks'] and a==x['argv'];os.kill(x['pid'],signal.SIGTERM)")
+            result = subprocess.run(self.command(["python3", "-c", stop, child]),
+                                    timeout=5, capture_output=True, check=False)
+            self.event("owned_assistance_stop", child_key=child_key, returncode=result.returncode)
+        assist = self.proof.get("vitality_receipt")
+        if assist:
+            result = subprocess.run(self.command(["python3", "/run/tools/rpcs3_vitality_assist.py", "--restore", assist,
+                                                  "--output", "/run/evidence/" + self.output.name + "/vitality-restore.json"]),
+                                    timeout=8, capture_output=True, check=False)
+            self.event("vitality_restore", returncode=result.returncode)
+        self.pad_clear()
+        stopped = subprocess.run(self.command(["python3", "/run/tools/rpcs3ctl.py", "stop"]),
+                                 timeout=8, capture_output=True, check=False)
+        self.event("owned_native_stop", returncode=stopped.returncode)
+        for container in (self.container, self.proof["server_container"]):
+            result = subprocess.run(["docker", "stop", "-t", "3", container], timeout=10,
+                                    capture_output=True, check=False)
+            self.event("owned_container_stop", container=container, returncode=result.returncode)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--container", required=True)
+    parser.add_argument("--proof", type=Path, required=True)
+    parser.add_argument("--stage", choices=("baseline", "compare"), required=True)
+    parser.add_argument("--qualification", type=Path)
+    args = parser.parse_args()
+    proof = json.loads(args.proof.read_text())
+    qualification = json.loads(args.qualification.read_text()) if args.qualification else None
+    Trial(args.root, args.container, proof, args.stage, qualification).execute()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,257 @@
+{
+  "updated_utc": "2026-10-27T14:51:44.466961+00:00",
+  "status": "Source-qualified native Channel permutation proposed. Existing binary has no typed roster-permutation publisher; minimal private adapter and explicit build approval are prerequisites. No runtime or build.",
+  "case": "equipment::sym_641f471225a8d6e8d370a0e0",
+  "source_ids": [
+    "sym_641f471225a8d6e8d370a0e0"
+  ],
+  "field": "db.ItemDye.Channel",
+  "accepted_supporting_case": "equipment.native.item.dye_color.roster (root139)",
+  "proofs": {
+    "native_wire_layout": "Native card 80801954 field 4 is loadout 80801855 at +0x68. Loadout field 6 is 20 equipment records at +0x1e8, with stride 0x30. Each 8080183c has six 4-byte 80801704 pairs at +0x18: signed biased 8-bit Channel at +0 and signed biased 16-bit Color at +2. The array descriptor object_offset is the stride marker, not an additional 4-byte prefix.",
+    "roster_to_assembled": "Mode 3 at 0046f974..0046f9ac passes card +8 identity, +0xc appearance and +0x68 loadout into 0046ed4c. The builder retains loadout in r21 and output in r30, constructs appearance at output +0x10, then copies the complete 0x8c8-byte loadout to output +0x418 at 0046f0c0..0046f0cc. Equipment therefore starts at output +0x600, or assembled-appearance base +0x5f0. The 0042f194..0042f1a0 consumer passes cache object +0x10 into 0071f46c.",
+    "gear_consumer": "At 0071f628..0071f764, service-provided gear-slot indices select handle groups at assembled +0x178 + slot*0x20 and selector pairs at assembled +0x5f0 + slot*0x30 +0x18. These are passed to 0071efe8. The first getter result used for gear-slot selection is separate from the palette-config payload; its numerical slot map is not inferred from that payload.",
+    "channel_match": "The 0071efe8 reader compares each signed Channel byte with a configured signed ordinal, searching at most six records. The second getter result resolves exact palette config 80a5e1c9, schema 80803466, at raw +4. Its first six bytes are [0,1,2,3,4,5]. This cache builder uses config entries 0,1,2,4,3; it does not read entry 5.",
+    "palette_lookup": "For a matching Channel, the paired Color is independently range-checked by 002a65a8 against the actual 8905-entry native palette table 80a5f22c, selected by outer root +0x178. Its resource hash resolves through registered Assets table 80a7d644 and is stored as a palette handle. Channel is not passed to either lookup. This exact reader contains no comparison between Channel and a palette role.",
+    "cache_slots": "Configured ordinal 0 routes to output +0xc; ordinal 1 to +0x10; ordinal 2 to +0x14; ordinal 4 to +0x1c; ordinal 3 to +0x18. These are distinct cache destinations. Final body-region names are not inferred solely from the offsets."
+  },
+  "native_config": {
+    "tag": "80a5e1c9",
+    "schema": "80803466",
+    "bytes": 32,
+    "sha256": "004b7dbe02b4669dd5230e4c4aab67b14e70574fdc1feae7970a0df3fe8c075a",
+    "raw_hex": "0000002000010203040506090a0b0c0d0f0e0601000205030415000040400000",
+    "payload_offset": 4,
+    "payload_first_six": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "source": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/re-hair-material-001/palette-mapping-extract-027/80a5e1c9_ref-80803466_type-10_subtype-00.bin"
+  },
+  "catalog_authored_occurrence": {
+    "item_count": 6489,
+    "dye_occurrences": 9195,
+    "unique_dye_hashes": 5853,
+    "same_hash_on_channels0and1": 0,
+    "multi_channel_hashes": {
+      "f18e0096": {
+        "1667433279": [
+          {
+            "itemHash": 1994742696,
+            "itemName": "Stolen Will",
+            "role": "lockedDyes"
+          }
+        ],
+        "1667433278": [
+          {
+            "itemHash": 1994742696,
+            "itemName": "Stolen Will",
+            "role": "lockedDyes"
+          }
+        ]
+      }
+    },
+    "interpretation": "Authored occurrence and native validity are separate. No identical palette hash is authored on both channels 0 and 1 in this pinned catalog, but that is not an invalidity proof. The native lookup accepts the palette independently of Channel; the exact children have the same typed layout."
+  },
+  "palette_domains": {
+    "public_import_table": "Generated customization.json Colors comes from80a5e20f/schema80801906; its external/public hashes differ from actual native resource hashes at the same ordinal. Do not search Assets with an external hash or claim hash equality.",
+    "actual_native_table": "002a64c4/002a65a8 selects outer root+178\u219280a5f22c/schema80803420,8905 hashes at raw+32. Actual Assets lookup uses these native resource hashes.",
+    "examples": [
+      {
+        "index": 567,
+        "external_hash": "97f79ead",
+        "native_resource_hash": "8c7fa4ad",
+        "asset_wrapper": "80a6e03f"
+      },
+      {
+        "index": 568,
+        "external_hash": "591341ac",
+        "native_resource_hash": "4d9b47ac",
+        "asset_wrapper": "80a6ba1b"
+      },
+      {
+        "index": 3805,
+        "external_hash": "fc540216",
+        "native_resource_hash": "b9394816",
+        "asset_wrapper": "80a731ee"
+      }
+    ]
+  },
+  "normal_projection_coupling": {
+    "source": "v2/internal/bap/equipment_dyes.go",
+    "mapping": "The production resolver applies defaults, shader, instance overrides and locked values by Channel map key, then sorts by Channel. Scoutmail defaults are (0,567),(1,568),(2,569). One override (0,3805) resolves to (0,3805),(1,568),(2,569). Changing only its Channel to 1 resolves to (0,567),(1,3805),(2,569).",
+    "scope": "This would qualify db.ItemDye.Channel as an input routing selector through a joint native projection. The native Channel bytes remain0/1/2; two resolved Color values change. It would not be an isolated native-wire Channel-byte mutation."
+  },
+  "provenance": {
+    "native_windows": "native-source-manifest.json",
+    "native_schemas": "native-record-schemas.json",
+    "all9_boot_windows_identical_to_pristine": true,
+    "window_bytes": 2380,
+    "api_items_sha256": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96",
+    "customization_sha256": "4d7acad8520e70363f230db7854b0779c4fd1966cee3e123d08d7d59d810bb32"
+  },
+  "limits": [
+    "No fresh native input, boot, mutation or serving build. The equipment baseline remains stopped and restored. MaterialVariant root 148 remains complete.",
+    "The exact cache reader establishes routing and lookup constraints. Typed palette compatibility does not itself establish a final cloth region, texture sensitivity, all-shader compatibility or every channel.",
+    "No world stat 11 or quest root 5 work is included."
+  ],
+  "palette_compatibility": {
+    "source_receipt": "../infrastructure/equipment-dye-palettes-source-receipt.json",
+    "receipt_sha256": "259e177a8a576701b58384ad68293e691d8aca50f63a3a4532f401da003b4aa5",
+    "source_tables": [
+      {
+        "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/re-hair-material-001/palette-mapping-extract-027/80a5f22c_ref-80803420_type-10_subtype-00.bin",
+        "sha256": "0506222c9633c67966eaa6bf3bea7cb968b33427130868355e59f000a3e5d518",
+        "bytes": 35652
+      },
+      {
+        "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/re-hair-material-001/palette-resource-extract-032/80a7d644_ref-80800341_type-10_subtype-00.bin",
+        "sha256": "3250c78d32e692ae40ec49e04aec69df36e784a75691f6d440e25369bd3e40a8",
+        "bytes": 76240
+      }
+    ],
+    "bindings": [
+      {
+        "native_index": 567,
+        "palette_offset": 2300,
+        "resource_hash": "8c7fa4ad",
+        "assets_row": 5261,
+        "assets_offset": 42120,
+        "assets_row_hex": "8c7fa4ad80a6e03f",
+        "wrapper": "80a6e03f",
+        "wrapper_hex": "0000000c0000000080a6e040",
+        "explicit_raw08_child": "80a6e040"
+      },
+      {
+        "native_index": 568,
+        "palette_offset": 2304,
+        "resource_hash": "4d9b47ac",
+        "assets_row": 2819,
+        "assets_offset": 22584,
+        "assets_row_hex": "4d9b47ac80a6ba1b",
+        "wrapper": "80a6ba1b",
+        "wrapper_hex": "0000000c0000000080a6ba1c",
+        "explicit_raw08_child": "80a6ba1c"
+      },
+      {
+        "native_index": 3805,
+        "palette_offset": 15252,
+        "resource_hash": "b9394816",
+        "assets_row": 6917,
+        "assets_offset": 55368,
+        "assets_row_hex": "b939481680a731ee",
+        "wrapper": "80a731ee",
+        "wrapper_hex": "0000000c0000000080a731ef",
+        "explicit_raw08_child": "80a731ef"
+      }
+    ],
+    "children": [
+      {
+        "tag": "80a6e040",
+        "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-dye-palettes-001/children/80a6e040_ref-80801af4_type-10_subtype-00.bin",
+        "bytes": 290,
+        "sha256": "7ed7d0baf5e049fee7b1d39665b3cad618da764216795ee4d964f8f5528573e9",
+        "raw08_hex": "00000000",
+        "ascii_strings": [
+          "Zcontent\\sandbox\\shared\\gear_dyes\\release\\basic\\guardian\\basic_guardian_armor.gear_dye.tft"
+        ],
+        "authored_name_offset": 200,
+        "authored_name": "content\\sandbox\\shared\\gear_dyes\\release\\basic\\guardian\\basic_guardian_armor.gear_dye.tft"
+      },
+      {
+        "tag": "80a6ba1c",
+        "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-dye-palettes-001/children/80a6ba1c_ref-80801af4_type-10_subtype-00.bin",
+        "bytes": 290,
+        "sha256": "374c60133a87dcea2eb5e6c646370c6bbff03ffeb83777fccf0acd398b7461e8",
+        "raw08_hex": "01000000",
+        "ascii_strings": [
+          "Zcontent\\sandbox\\shared\\gear_dyes\\release\\basic\\guardian\\basic_guardian_cloth.gear_dye.tft"
+        ],
+        "authored_name_offset": 200,
+        "authored_name": "content\\sandbox\\shared\\gear_dyes\\release\\basic\\guardian\\basic_guardian_cloth.gear_dye.tft"
+      },
+      {
+        "tag": "80a731ef",
+        "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-dye-palettes-001/children/80a731ef_ref-80801af4_type-10_subtype-00.bin",
+        "bytes": 293,
+        "sha256": "f997d7cf9a9949874c20f08b95896bc1445f0f1cc1480387e3cb1c8da067073e",
+        "raw08_hex": "00000000",
+        "ascii_strings": [
+          "]content\\sandbox\\shared\\gear_dyes\\release\\shader_items\\prestige\\prestige_0_armor.gear_dye.tft"
+        ],
+        "authored_name_offset": 200,
+        "authored_name": "content\\sandbox\\shared\\gear_dyes\\release\\shader_items\\prestige\\prestige_0_armor.gear_dye.tft"
+      }
+    ],
+    "block_integrity": {
+      "wrappers": {
+        "tags": 3,
+        "blocks": 3,
+        "issues": []
+      },
+      "children": {
+        "tags": 3,
+        "blocks": 3,
+        "issues": []
+      }
+    },
+    "finding": "All three explicit children have the same 80801af4 palette schema, the same fixed layout through the name record at offset 196, and the same authored-name start at 200. Default armor and default cloth are both 290 bytes; the white armor palette is 293 bytes because its path is three characters longer. Native lookup resolves the same exact white palette independently for Channel 0 or 1. This supports lookup-domain compatibility, not a guaranteed final rendered cloth effect.",
+    "role_boundary": "The default armor and white armor palettes contain raw +8 = 00000000, while default cloth has 01000000. The cache reader does not inspect these bytes. Their final material-consumer role remains unassigned; authored armor/cloth names alone do not prove a body region or invalidate a cross-channel typed lookup.",
+    "lookup_domain_conclusion": "Native Channel 0/1 permutation is valid for this lookup domain: both configured ordinals are enabled, the pair set stays unique and full, each held Color is a valid installed index, and the same exact typed palette resolves independently of Channel. Final rendering remains an empirical gate. The unexplained palette raw +8 value is not used by this cache reader and is not named as a global region selector."
+  },
+  "native_permutation": {
+    "A": [
+      [
+        0,
+        3805
+      ],
+      [
+        1,
+        567
+      ],
+      [
+        2,
+        569
+      ]
+    ],
+    "B": [
+      [
+        1,
+        3805
+      ],
+      [
+        0,
+        567
+      ],
+      [
+        2,
+        569
+      ]
+    ],
+    "A2": [
+      [
+        0,
+        3805
+      ],
+      [
+        1,
+        567
+      ],
+      [
+        2,
+        569
+      ]
+    ],
+    "fixed_colors_by_pair": [
+      3805,
+      567,
+      569
+    ],
+    "variable": "Only the first two pair Channel ordinals swap 0/1. Colors, pair positions, all three active pairs, sentinel pairs and every other card field remain fixed.",
+    "reader_basis": "At most six records are searched for each ordinal. With unique ordinals, the first matching record is also the only matching record. Record order therefore does not change which Color is associated with that Channel."
+  }
+}

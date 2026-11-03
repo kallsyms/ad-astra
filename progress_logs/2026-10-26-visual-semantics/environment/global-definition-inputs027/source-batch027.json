@@ -1,0 +1,352 @@
+{
+  "id": "environment-GlobalDefinition-Inputs-source-batch027",
+  "scope": "Ten still-N internal Go configuration/input fields, individually traced through actual State constructor or admission consumer. No new native schema field or visual result; counterpart obligations remain separate.",
+  "entries": [
+    {
+      "owner_row": 91,
+      "case_id": "environment::ENV.FIELD.ActivityGlobalDefinition.ActivityIdentifier",
+      "source_id": "sym_d7c166544e21c04cf7256704",
+      "symbol": "ActivityGlobalDefinition.ActivityIdentifier",
+      "proposed_classification": "supporting-server-policy",
+      "runtime_status": "not-run held",
+      "source_role": "Definition identity input",
+      "reason": "Length-checked Go string copied into GlobalActivityState.ActivityIdentifier[40]. This is the local constructor input, separate from ActivityDescriptor.Identifier and the scenario/package name.",
+      "actual_source_edges": [
+        "v2/internal/bap/activity_global_definition.go:47",
+        "v2/internal/bap/activity_global_definition.go:51",
+        "v2/internal/bap/global_activity_state.go:192"
+      ],
+      "separate_wire_obligations": [
+        {
+          "case_id": "environment::ENV.FIELD.GlobalActivityState.ActivityIdentifier",
+          "source_id": "sym_6b9d71ee3126a2fa51ef7d33",
+          "current_runtime_status": "not-run"
+        }
+      ]
+    },
+    {
+      "owner_row": 92,
+      "case_id": "environment::ENV.FIELD.ActivityGlobalDefinition.BubbleCount",
+      "source_id": "sym_e0dd08852b0441ae1132d9db",
+      "symbol": "ActivityGlobalDefinition.BubbleCount",
+      "proposed_classification": "supporting-server-policy",
+      "runtime_status": "not-run held",
+      "source_role": "Definition resource-count input",
+      "reason": "Range0..64 is checked in State(); it supplies wire BubbleCount, initializes first-count BubbleStates to0 and remaining entries to-1, and supplies initial sensor-ownership count. Native resource-count equality remains the separate wire-field contract.",
+      "actual_source_edges": [
+        "v2/internal/bap/activity_global_definition.go:47",
+        "v2/internal/bap/activity_global_definition.go:50",
+        "v2/internal/bap/activity_global_definition.go:52",
+        "v2/internal/bap/selected_account_core.go:403"
+      ],
+      "separate_wire_obligations": [
+        {
+          "case_id": "environment::ENV.FIELD.GlobalActivityState.BubbleCount",
+          "source_id": "sym_bd18c2ff59bb18fbadf974d7",
+          "current_runtime_status": "not-run"
+        },
+        {
+          "case_id": "environment::ENV.FIELD.GlobalActivityState.BubbleStates",
+          "source_id": "sym_fd6b05735b34e5bc42eae2a7",
+          "current_runtime_status": "verified-causal"
+        }
+      ]
+    },
+    {
+      "owner_row": 93,
+      "case_id": "environment::ENV.FIELD.ActivityGlobalDefinition.DisabledBubbles",
+      "source_id": "sym_6086ba6cd76821ba60db3d9b",
+      "symbol": "ActivityGlobalDefinition.DisabledBubbles",
+      "proposed_classification": "supporting-server-policy",
+      "runtime_status": "not-run held",
+      "source_role": "Definition state-map omission policy",
+      "reason": "Each list entry must be within0..BubbleCount-1 and sets that existing outgoing BubbleStates entry to-1. This Go list has no direct native array or independently emitted field. Root379 wire State[2] coldC remains exact and does not promote other list entries or selectors.",
+      "actual_source_edges": [
+        "v2/internal/bap/activity_global_definition.go:58",
+        "v2/internal/bap/activity_global_definition.go:62"
+      ],
+      "separate_wire_obligations": [
+        {
+          "case_id": "environment::ENV.FIELD.GlobalActivityState.BubbleStates",
+          "source_id": "sym_fd6b05735b34e5bc42eae2a7",
+          "current_runtime_status": "verified-causal"
+        }
+      ]
+    },
+    {
+      "owner_row": 94,
+      "case_id": "environment::ENV.FIELD.ActivityGlobalDefinition.InitialLoad",
+      "source_id": "sym_8c87c303311dd517b39fd0f0",
+      "symbol": "ActivityGlobalDefinition.InitialLoad",
+      "proposed_classification": "supporting-server-policy",
+      "runtime_status": "not-run held",
+      "source_role": "Definition admission-load policy",
+      "reason": "Local enum Idle0/Cinematic1 chooses whether a primary admission sets load GoalPhase2 and initial Goal from InitialInsertion/InitialSpawnHash; destination startup InitialLoadComplete is true for Idle. It is not transmitted as an InitialLoad native enum.",
+      "actual_source_edges": [
+        "v2/internal/bap/activity_global_definition.go:8",
+        "v2/internal/bap/activity_global_definition.go:12",
+        "v2/internal/bap/selected_account_core.go:238",
+        "v2/internal/bap/destination_startup.go:100"
+      ],
+      "separate_wire_obligations": [
+        {
+          "case_id": "environment::ENV.FIELD.MembershipLoadState.GoalPhase",
+          "source_id": "sym_bd1d195cdab6e045491135d5",
+          "current_runtime_status": "verified-observational"
+        },
+        {
+          "case_id": "environment::ENV.FIELD.MembershipLoadState.Goal",
+          "source_id": "sym_2a18bf79da43d5a6bfe045bb",
+          "current_runtime_status": "verified-observational"
+        }
+      ]
+    },
+    {
+      "owner_row": 96,
+      "case_id": "environment::ENV.FIELD.ActivityGlobalDefinition.InitialSpawnHash",
+      "source_id": "sym_529a5edf3a014df43c1ed9a0",
+      "symbol": "ActivityGlobalDefinition.InitialSpawnHash",
+      "proposed_classification": "supporting-server-policy",
+      "runtime_status": "not-run held",
+      "source_role": "Definition initial-key input",
+      "reason": "uint32 default supplied to outgoing SpawnHash on primary State construction; world role resets it to0, and the optional State CurrentReference branch replaces it with ref.Hash. Cinematic primary admission also uses it as the initial WorldLoadReference.Hash. No independent spawn/target-key semantics are inferred.",
+      "actual_source_edges": [
+        "v2/internal/bap/activity_global_definition.go:50",
+        "v2/internal/bap/activity_global_definition.go:69",
+        "v2/internal/bap/activity_global_definition.go:73",
+        "v2/internal/bap/selected_account_core.go:240"
+      ],
+      "separate_wire_obligations": [
+        {
+          "case_id": "environment::ENV.FIELD.GlobalActivityState.SpawnHash",
+          "source_id": "sym_a16087601c82c78495326255",
+          "current_runtime_status": "not-run"
+        },
+        {
+          "case_id": "environment::ENV.FIELD.WorldLoadReference.Hash",
+          "source_id": "sym_fc5f5cb3a2c4bf23ea2089e1",
+          "current_runtime_status": "verified-observational"
+        }
+      ]
+    },
+    {
+      "owner_row": 97,
+      "case_id": "environment::ENV.FIELD.ActivityGlobalDefinition.PrimaryChecksum",
+      "source_id": "sym_6183f73b0353999e619f74e0",
+      "symbol": "ActivityGlobalDefinition.PrimaryChecksum",
+      "proposed_classification": "supporting-server-policy",
+      "runtime_status": "not-run held",
+      "source_role": "Definition primary checksum input",
+      "reason": "Supplies ResourceChecksum before the stream-role branch. This is an internal source alias of the already qualified role-specific wire compatibility word; no checksum algorithm or invalid-world outcome is added.",
+      "actual_source_edges": [
+        "v2/internal/bap/activity_global_definition.go:50"
+      ],
+      "separate_wire_obligations": [
+        {
+          "case_id": "environment::ENV.FIELD.GlobalActivityState.ResourceChecksum",
+          "source_id": "sym_fa1105ba60a0ac7114adf52d",
+          "current_runtime_status": "not-run"
+        }
+      ]
+    },
+    {
+      "owner_row": 98,
+      "case_id": "environment::ENV.FIELD.ActivityGlobalDefinition.WorldChecksum",
+      "source_id": "sym_7dc606b881419376785415be",
+      "symbol": "ActivityGlobalDefinition.WorldChecksum",
+      "proposed_classification": "supporting-server-policy",
+      "runtime_status": "not-run held",
+      "source_role": "Definition world checksum input",
+      "reason": "For nonprimary State construction, replaces the outgoing ResourceChecksum with WorldChecksum. Native comparison/effect remains on the separate ResourceChecksum wire field; this Go config member is not independently serialized.",
+      "actual_source_edges": [
+        "v2/internal/bap/activity_global_definition.go:67",
+        "v2/internal/bap/activity_global_definition.go:68"
+      ],
+      "separate_wire_obligations": [
+        {
+          "case_id": "environment::ENV.FIELD.GlobalActivityState.ResourceChecksum",
+          "source_id": "sym_fa1105ba60a0ac7114adf52d",
+          "current_runtime_status": "not-run"
+        }
+      ]
+    },
+    {
+      "owner_row": 100,
+      "case_id": "environment::ENV.FIELD.ActivityGlobalDefinition.ResolverControl",
+      "source_id": "sym_40318da6bc7d75c3f3450f61",
+      "symbol": "ActivityGlobalDefinition.ResolverControl",
+      "proposed_classification": "supporting-server-policy",
+      "runtime_status": "not-run held",
+      "source_role": "Definition descriptor-control passthrough",
+      "reason": "int8 is copied verbatim into outgoing Descriptor.Unknown01, whose serializer writes the biased3-bit field. ResolverControl is the serving config label; this source contract does not recover the client decision/domain or classify its native unknown as effect-free.",
+      "actual_source_edges": [
+        "v2/internal/bap/activity_global_definition.go:50",
+        "v2/internal/bap/global_activity_state.go:179"
+      ],
+      "separate_wire_obligations": [
+        {
+          "case_id": "environment::ENV.FIELD.ActivityDescriptor.Unknown01",
+          "source_id": "sym_f1205a838623bdd646644eb7",
+          "current_runtime_status": "not-run"
+        }
+      ]
+    },
+    {
+      "owner_row": 105,
+      "case_id": "environment::ENV.FIELD.ActivityGlobalInputs.CurrentReference",
+      "source_id": "sym_e67b927004b849e598e91b30",
+      "symbol": "ActivityGlobalInputs.CurrentReference",
+      "proposed_classification": "supporting-server-policy",
+      "runtime_status": "not-run held",
+      "source_role": "Dormant optional constructor override",
+      "reason": "State() supports a nonnil CurrentReference by copying ref.Ordinal/ref.Hash to InsertionPoint/SpawnHash after the role branch. Current production admission omits this input; the only repository references are its declaration, comment and conditional. Ordinary live authority handling instead updates core.Globals from authority.Current.Index/Hash. Ordinal and Index are not asserted equivalent, and this dormant API branch is not a current production bug or a native effect claim.",
+      "actual_source_edges": [
+        "v2/internal/bap/activity_global_definition.go:42",
+        "v2/internal/bap/activity_global_definition.go:71",
+        "v2/internal/bap/selected_account_core.go:197",
+        "v2/internal/bap/selected_account_core.go:716"
+      ],
+      "separate_wire_obligations": [
+        {
+          "case_id": "environment::ENV.FIELD.GlobalActivityState.InsertionPoint",
+          "source_id": "sym_9feff15915097de4ccfe8c79",
+          "current_runtime_status": "not-run"
+        },
+        {
+          "case_id": "environment::ENV.FIELD.GlobalActivityState.SpawnHash",
+          "source_id": "sym_a16087601c82c78495326255",
+          "current_runtime_status": "not-run"
+        }
+      ]
+    },
+    {
+      "owner_row": 106,
+      "case_id": "environment::ENV.FIELD.ActivityGlobalInputs.CharacterGlobals",
+      "source_id": "sym_a26d26e1b177ecca09ebeb9f",
+      "symbol": "ActivityGlobalInputs.CharacterGlobals",
+      "proposed_classification": "supporting-server-policy",
+      "runtime_status": "not-run held",
+      "source_role": "Owned character-input aggregation",
+      "reason": "For primary State construction only, CharacterGlobals.Variables() appends owned nonnil keyed Boolean assignments after the authored initial list. nil is omission and false is a present assignment. Production obtains these inputs for the admitted character; four keys project selected history via the investment registry and eight remain explicit source-kind0 inputs. This wrapper introduces no new native field, per-key name/polarity or visible outcome.",
+      "actual_source_edges": [
+        "v2/internal/bap/activity_global_definition.go:66",
+        "v2/internal/bap/activity_global_variables.go:24",
+        "v2/internal/bap/activity_global_variables.go:51",
+        "v2/internal/bap/activity_authority_policy.go:11",
+        "v2/internal/bap/selected_account_core.go:197"
+      ],
+      "separate_wire_obligations": [
+        {
+          "case_id": "environment::ENV.FIELD.GlobalActivityState.Unknown51C",
+          "source_id": "sym_2852380d85fdd99d80d93302",
+          "current_runtime_status": "excluded-no-semantic-name"
+        },
+        {
+          "case_id": "environment::ENV.FIELD.ActivityVariableValue.Boolean",
+          "source_id": "sym_9b772710b4ce021e5c93e886",
+          "current_runtime_status": "not-run"
+        }
+      ]
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "v2/internal/bap/activity_global_definition.go",
+      "bytes": 5775,
+      "sha256": "df583828d5cf0363243ad0ecd6fed9d3cd922a2cd398870ab1465c8e6d886891"
+    },
+    {
+      "path": "v2/internal/bap/global_activity_state.go",
+      "bytes": 8868,
+      "sha256": "9f3d42d9b7e551d0a61771d1ef07e6671754016cd596ef48b5ae705168969c24"
+    },
+    {
+      "path": "v2/internal/bap/selected_account_core.go",
+      "bytes": 44955,
+      "sha256": "78a90899bed440b0c07b82a2f0724ea7d0c343523e76b4e09ba1630e3eb92391"
+    },
+    {
+      "path": "v2/internal/bap/destination_startup.go",
+      "bytes": 13810,
+      "sha256": "8cca56423bb6e2bddc50f09b7159e53793c3505988a72fc71a67afbfb6b7acb4"
+    },
+    {
+      "path": "v2/internal/bap/activity_global_variables.go",
+      "bytes": 4433,
+      "sha256": "224e23104b4fa9a73c84e678a9a05b061cd5868a18c73dc344f1e24ca3369087"
+    },
+    {
+      "path": "v2/internal/bap/activity_authority_policy.go",
+      "bytes": 1342,
+      "sha256": "836eb48ee2a9283d434017b789d5a1f748002ccd297014a1d3decbdff20db79b"
+    },
+    {
+      "path": "v2/internal/bap/selected_account_core_test.go",
+      "bytes": 19505,
+      "sha256": "ac1fff2f4cef124243aa06afd64c4ae0063567dc32739d566233b1edb6224cc2"
+    },
+    {
+      "path": "v2/internal/bap/activity_global_variables_test.go",
+      "bytes": 6860,
+      "sha256": "f81db853cda68b5a0d10d19f74499c915f26a16bddc04edff569152d75a8a63b"
+    },
+    {
+      "path": "v2/internal/bap/activity_admission_test.go",
+      "bytes": 2341,
+      "sha256": "0432ecb105eaf4e264cb935cd2ea3511b9b0f4565e54ef3bbe26beb205e5af43"
+    }
+  ],
+  "publication_chain": [
+    "activityGlobalDefinition clones mutable config slices and applies installed initializer overlays.",
+    "admitSelectedAccountCore calls definition.State with authenticated stream role, actual instance time and admitted-character variables; stores core.Globals.",
+    "publishSelectedAccountCore marshals core.Globals and emits SAGlobalActivityState. The serialized fields belong to GlobalActivityState/ActivityDescriptor, not the internal Definition/Inputs structs."
+  ],
+  "CurrentReference_search": {
+    "scope": "All current Go files beneath v2 and internal",
+    "files_read": 2059,
+    "exact_identifier_occurrences": [
+      {
+        "path": "v2/internal/bap/activity_global_definition.go",
+        "line": 19,
+        "text": "// CurrentReference overrides the initial values when the owner has one."
+      },
+      {
+        "path": "v2/internal/bap/activity_global_definition.go",
+        "line": 42,
+        "text": "CurrentReference *worldReference"
+      },
+      {
+        "path": "v2/internal/bap/activity_global_definition.go",
+        "line": 71,
+        "text": "if ref := in.CurrentReference; ref != nil {"
+      }
+    ],
+    "conclusion": "No current production caller supplies this optional State input; this is a local dormant constructor capability only. No global native absence/no-effect claim."
+  },
+  "existing_test_design_evidence": [
+    "TestGlobalActivityVariablesAndWorldRoleAreIndependent checks primary/world variables/checksum distinction and owned input behavior.",
+    "TestRaidAdmissionKeepsActivityAndScenarioIdentitiesDistinct checks authored moon_raid_1 output versus moon_hive_raid1 packaged scene.",
+    "TestActivityGlobalsUseInvestmentHistoryTruthAndOverlayPrecedence checks canonical history truth/legacy override precedence.",
+    "TestHistoryGlobalsRetainAdmissionStateAcrossReplacement and TestActivityGlobalsFollowAdmittedCharacterInsteadOfCurrentSelection check retained ownership and current selection distinction."
+  ],
+  "validation": "Read-only current source and existing test-design inspection. No new Go execution or inherited whole-tree validation claim.",
+  "limits": [
+    "All ten current runtime N statuses/values/names/IDs remain. No source or wire behavior changed.",
+    "Wire descendants retain exact accepted and unresolved scope. No new aliases, visual cases, enum domains, blanket State-array/variable-key promotion, or sourceID recensus.",
+    "InitialLoad can change admission message ordering; supporting-server-policy is not a no-visible-consequence assertion.",
+    "CurrentReference.Ordinal and live authority.Current.Index are distinct paths. No equivalence or live bug is inferred from an uncalled optional branch.",
+    "ResolverControl client decision meaning remains unresolved; only the exact internal-to-Unknown01 assignment is qualified."
+  ],
+  "already_reviewed_siblings_not_resubmitted": [
+    90,
+    95,
+    99,
+    101,
+    102,
+    103,
+    104
+  ],
+  "new_visual_experiments": 0,
+  "production_source_edits": false,
+  "owner_inventory_edits": false
+}

@@ -1,0 +1,90 @@
+{
+  "date": "2026-10-28",
+  "status": "bounded existing-evidence audit complete; no new visual/status promotion",
+  "scope": "Ten exact identity/related source IDs in readiness281, covering nine consumer cases. No new inventory, tests, RE query or runtime.",
+  "audit_input": {
+    "file": "../infrastructure/readiness-281-audit-current.json",
+    "sha256": "33d672f2028e435b5aa0a13abd7251bc7df790b01e4f5fd4e5c40d2023fc7f9d",
+    "age_limit": "Its selected inputs/disposition predate the later Root219 MissionLevel observation. It is a planning snapshot, not evidence that every row was exhaustively investigated."
+  },
+  "rows": [
+    {
+      "source_ids": ["sym_52ad9ef5a547e4d515fa7d4d"],
+      "case_id": "presentation::ActivitySelection.MissionLevel",
+      "finding": "Existing observation already accepted after this audit snapshot; remove from future not-ready planning without another experiment.",
+      "evidence": "../presentation/P05-mission-level-result001.json",
+      "root_receipt": "../presentation/P05-mission-level-root-independent-review001.json",
+      "root_receipt_sha256": "33887f5f74b5ddb8fce99efafd5f4f2d78d210168f46a1d3e9d8e29024b3baeb",
+      "scope": "Root219: visible Moon Level8 selection followed by selected114/140 field6 MissionLevel8 and exact authored producer. This is sufficient observational association; card precedence excludes a claim that this wire field rendered that card, not the observation itself. No causal A/B or new runtime needed."
+    },
+    {
+      "source_ids": ["sym_1c71141d29d8d1ae1344de49"],
+      "case_id": "identity::identity.appearance.FeatureIndex",
+      "finding": "Real supported-domain limit, not a missing causal test.",
+      "evidence": "creator-feature-supported-domain-001.json",
+      "scope": "All six supported creator rows supply only selector0; all28 Human/Awoken faces have one variant in the two feature categories, and14 Exo faces have none. The creator Head Feature endpoint changes HairIndex. Existing invalid1/absent-part observations do not establish FeatureIndex visible meaning.",
+      "next": "No repeat0->invalid1. Only a legitimately different supported catalog/config plus a visible part would supply an alternate. Baseline0/whole-avatar visibility alone cannot identify this field."
+    },
+    {
+      "source_ids": ["sym_a9e562c7e172ba818fa4bb38"],
+      "case_id": "identity::identity.appearance.Personality",
+      "finding": "Legal setter/domain and visible association remain unqualified.",
+      "evidence": "personality-native-reader-followup-001.json",
+      "scope": "Retained appearance+1c->materialized+4/row+cc copy and preview callers are source-bound; known native requests use default0. No named legal alternate or recognizable field-specific UI behavior was established. Do not infer pose from the name or require A/B if a later ordinary named selector gives an exact observation.",
+      "next": "A legitimate authored/native selector and sensitive scene, or an exact current downstream value reader. No guessed word sweep."
+    },
+    {
+      "source_ids": ["sym_cf3fd0c7e5e4ba3bf6966062"],
+      "case_id": "identity::identity.public.class",
+      "finding": "Existing pair qualifies publication and bodies, but lacks a visible CompactClass label/icon association.",
+      "evidence": "compact-class-paired-qualification-005-result.json",
+      "scope": "Actual remote CompactClass0 and full-world identity were delivered. GAME tooltip visibly exposes Level/Light/Grimoire, not a class label; Inspect used distinct remote full-profile/type1 and stayed loading0/0. A Titan-shaped body or self roster class cannot identify the compact consumer.",
+      "next": "A normal remote list/Inspect/class surface with an exact source/value/peer join can qualify an observation without first needing causal Class mutation. Current unsupported Inspect/full-profile route is the concrete missing prerequisite; do not repeat the same loading surface."
+    },
+    {
+      "source_ids": ["sym_8af17f6b06498497cd593614", "sym_ee405677a244a0ad542abcc4"],
+      "case_id": "identity::identity.roster.capacity",
+      "finding": "Useful UI observations exist but the supplied-capacity meaning remains inconclusive; two source IDs are one retained consumer case.",
+      "evidence": "capacity-roster/root-independent-review.json",
+      "scope": "Root152 fixed two membership keys and delivered sole capacity2/3/2 through fresh clients. Actual Create affordance/picker stayed unchanged. Keep these original observations, but do not turn the literal storage max3 or three visible slots into proof of this wire field's effect.",
+      "next": "A distinct sensitive capacity surface or new source association, not more numeric probes. Preserve the storage/create-policy distinction and do not create another trial for a legacy equipment placeholder of the same declaration."
+    },
+    {
+      "source_ids": ["sym_29ba57e3610e086fcde4bcc7"],
+      "case_id": "presentation::DirectorPeer.Name",
+      "finding": "Audit's no-specific-readiness-proof label misses an existing documented source boundary.",
+      "evidence": "director-peer-name-native-source-followup-001.json",
+      "scope": "Exact S2b candidate parser/copy/getter exists with bounded32-byte string storage, actual host-only advertisement conditions and the candidate table/interface lead. No actual visible candidate-name widget is bound. This is a documented recipient gap, not an unplanned field and not an AccountName/ParticipationMember alias.",
+      "next": "Reuse the existing source receipt. If a normal candidate/join-host list exposes the actual advertised string, ordinary paired source/value/UI evidence could suffice observationally; no automatic new pair or getter expedition requested."
+    },
+    {
+      "source_ids": ["sym_40036386047c73553fd44832"],
+      "case_id": "presentation::JoiningPlayer.Name",
+      "finding": "Separate world-P2P control buffer; current reviewed BAP name trials provide no value/UI association for it.",
+      "scope": "internal/worldwire/connection.go JoiningPlayer{Name[36]} belongs to bounded JoinRequest/native0xb28/008cc100; control.go decodes the same player ID plus36 bytes. It is distinct from32-byte DirectorPeer.Name and UTF16 account/participation names.",
+      "indexed_pointer_response": "Infrastructure has no already-indexed P06/005 worldwire JoinRequest name/ID-to-visible-peer receipt. Its bounded shared/pair sidecar filename check supplied no pointer. This is a reviewed-evidence boundary, not exhaustive absence of a recipient or capture.",
+      "next": "Shortest reuse opportunity is an already-captured JoinRequest.Players ID/name decoded and joined to the same mapped named peer in an original image. Infrastructure was asked only for an indexed pointer, not a new capture/search. No such exact observation is established by this audit; absence from reviewed reports is not proof of no native recipient."
+    },
+    {
+      "source_ids": ["sym_b51e7d18bd375d7b5ebc9366"],
+      "case_id": "presentation::AccountCharacterLinks.ClanName",
+      "finding": "Concrete populated fixture is missing in the current ordinary producer.",
+      "scope": "v2/internal/bap/resource_lifecycle.go initializes a present, all-zero27-unit UTF16 ClanName array; internal/bapwire/resource_lifecycle.go serializes it. An empty clan region or unrelated RPCN self-name observation is not positive ClanName meaning.",
+      "next": "A legitimate populated links value plus an ordinary visibly populated clan surface and exact peer/source join can support observational status; causal A/B or final getter RE is not inherently required. Current Inspect loading and empty default do not supply that fixture."
+    },
+    {
+      "source_ids": ["sym_b21d9701b5371b6b564a717d"],
+      "case_id": "presentation::AccountCharacterLinks.ClanTag",
+      "finding": "Separate present-empty5-unit UTF16 tag; preserve its own obligation.",
+      "scope": "The same links producer currently emits an all-zero5-unit ClanTag array. ClanName, ParticipationMember.DisplayName and RPCN labels do not establish a tag consumer.",
+      "next": "A populated source-qualified tag and visible tag surface joined to the same peer. Do not promote from ClanName evidence alone or count an unpopulated line as a positive observation."
+    }
+  ],
+  "breadth_limits": [
+    "Existing Root215 ActionIndex0 and Root216 ActivityIndex93 observations are already accepted; no repeat or alias-driven replay proposed.",
+    "The281source-ID list is not a count of all consumer contexts. HairColor1/2 and FeatureColor0/1 share array declarations whose other channels already have scoped acceptance. Their existing material/UV or disabled-guard boundaries remain; omission from281 is not all-channel acceptance and does not justify another palette sweep.",
+    "OwnP3 Light and global Grimoire acceptance are not repeated to localize another recipient. Root192 remote Light and Root210 World Emblem inconclusive subscopes remain protected by needs-more-evidence and do not downgrade earlier accepted scopes.",
+    "No new native acceptance is proposed from blank/default data or shared field spelling. Missing observational evidence is separated from a proven native domain limit and from a current fixture/response failure."
+  ],
+  "reviewer_actions": "Read-only current source and retained evidence/index review; this sidecar only. No screenshots rereviewed, payloads republished, new tests, builds, RE/runtime leases, canonical/root/status edits or live-log changes."
+}

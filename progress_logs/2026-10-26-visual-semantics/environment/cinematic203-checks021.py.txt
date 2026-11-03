@@ -1,0 +1,54 @@
+"""Read-only source plus disposable tenant migration and actual HTTP bootstrap."""
+from pathlib import Path
+from collections import Counter
+import hashlib,json,os,shutil,sqlite3,subprocess,time
+SOURCE=Path('/tmp/d1-visual-semantics-20261026/environment-cinematic203-source')
+BASE=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001')
+ROOT=BASE/'cinematic203-earned021'
+WORK=Path('/tmp/d1-visual-semantics-20261026/environment-cinematic203-earned021')
+GO='/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go'
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+def save(p,d):
+ with p.open('x') as f:json.dump(d,f,indent=2);f.write('\n')
+manifest=BASE/'cinematic203-earned019/source-after019.json'
+assert sha(manifest)=='bed25145c7e9deb9a0e4b17ef1d13aa0238529c75c061c40051933ab3d9ee07e'
+source=json.loads(manifest.read_text())
+assert {p.relative_to(SOURCE).as_posix() for p in SOURCE.rglob('*') if p.is_file()}=={x['path'] for x in source}
+for x in source:assert sha(SOURCE/x['path'])==x['sha256']
+assert not WORK.exists();WORK.mkdir()
+projected=ROOT/'projected-raw.sqlite'
+assert sha(projected)=='5a78a9754f3e8563c208dfce433eda181c4b6b36abfd05ce272150a660d03a68'
+current=WORK/'current.sqlite';shutil.copyfile(projected,current)
+overlay=WORK/'overlay.json'
+overlay.write_text(json.dumps({'Replace':{
+ str(SOURCE/'v2/cmd/d1-v2-server/main.go'):str(ROOT/'cinematic203-earned-projection021.go.txt'),
+ str(SOURCE/'v2/internal/app/environment_hero_return_bootstrap_test.go'):str(ROOT/'cinematic203-http-bootstrap021-test.go.txt')}}))
+env=os.environ.copy();env.update(GOMAXPROCS='2',GOTOOLCHAIN='go1.26.3',GOCACHE='/home/nickgregory/.cache/go-build',TMPDIR='/tmp/d1-visual-semantics-20261026/environment-cinematic203-go-tmp')
+checks=[]
+for name,command in [
+ ('projection-build021',[GO,'build','-p','2','-overlay',str(overlay),'-o',str(WORK/'projection'),'./v2/cmd/d1-v2-server']),
+ ('projection021',[str(WORK/'projection'),str(current)]),
+ ('actual-http021',[GO,'test','-p','2','-count=1','-timeout','120s','-overlay',str(overlay),'-json','-run','^TestEnvironmentHeroReturnSingleTenantHTTPBootstrap$','./v2/internal/app'])]:
+ start=time.time()
+ with (ROOT/(name+'.stdout')).open('x') as out,(ROOT/(name+'.stderr')).open('x') as err:
+  result=subprocess.run(command,cwd=SOURCE,env=env,stdout=out,stderr=err)
+ check={'name':name,'command':command,'start':start,'end':time.time(),'exit':result.returncode,'stdout_sha256':sha(ROOT/(name+'.stdout')),'stderr_sha256':sha(ROOT/(name+'.stderr'))};checks.append(check);save(ROOT/(name+'.receipt.json'),check)
+ assert result.returncode==0,name
+# Typed migration may add aliases/schema only; exact old columns remain intact.
+c=sqlite3.connect(current);c.execute('pragma wal_checkpoint(TRUNCATE)');c.close()
+a=sqlite3.connect(f'file:{projected}?mode=ro&immutable=1',uri=True);b=sqlite3.connect(f'file:{current}?mode=ro&immutable=1',uri=True)
+quote=lambda s:'"'+s.replace('"','""')+'"'
+tables=lambda c:[r[0] for r in c.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%' order by name")]
+audit=[]
+for t in tables(a):
+ cols=[r[1] for r in a.execute('pragma table_info('+quote(t)+')')]
+ vals=lambda c:Counter(tuple(x) for x in c.execute('select '+','.join(map(quote,cols))+' from '+quote(t)))
+ ar,br=vals(a),vals(b)
+ audit.append({'table':t,'old_rows':sum(ar.values()),'new_rows':sum(br.values()),'removed_modified':sum((ar-br).values()),'added':sum((br-ar).values())})
+assert all(x['removed_modified']==0 for x in audit)
+assert {x['table'] for x in audit if x['added']}<={'schema_migrations','character_equipment','selected_item_references'}
+assert b.execute('pragma integrity_check').fetchone()[0]=='ok' and not b.execute('pragma foreign_key_check').fetchall()
+shutil.copyfile(current,ROOT/'current-master021.sqlite')
+for x in source:assert sha(SOURCE/x['path'])==x['sha256']
+receipt={'status':'PASS offline tenant projection and actual app HTTP root-store bootstrap','checks':checks,'source_unchanged':True,'source_manifest_sha256':sha(manifest),'projected_raw_sha256':sha(projected),'current_master_sha256':sha(ROOT/'current-master021.sqlite'),'table_audit':audit,'integrity':'ok','foreign_keys':0,'serving_binary_unchanged':'2773efba1221045bd3c011db53648f58d66378ed438e9dcbd0a4e5ed21d38e6e','scope':'P04 account extraction reuse plus root-scope HTTP readiness; no auth policy/access flags/native film result','runtime':False}
+save(ROOT/'checks021.json',receipt);print(json.dumps(receipt))

@@ -1,0 +1,40 @@
+{
+  "canonical_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "runtime_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "windows": [
+    {
+      "start": "005ba408",
+      "end_exclusive": "005bade8",
+      "bytes": 2528,
+      "sha256": "ab9b8cb02e8ae59de1e372089833a42c025f241bef81f59130b5e76feeed0ae8",
+      "equal": true,
+      "label": "physical target dispatch"
+    },
+    {
+      "start": "005bade8",
+      "end_exclusive": "005bb07c",
+      "bytes": 660,
+      "sha256": "a228a62276010e2ba0cebd59b1a5abd60238799997bd91904f15fa3543b7addf",
+      "equal": true,
+      "label": "authored selector threshold update"
+    },
+    {
+      "start": "005bb07c",
+      "end_exclusive": "005bbea4",
+      "bytes": 3624,
+      "sha256": "4fb20ab44e6477620b2a47e7b91691af87fdd55f26369069a1ff7373776c47fd",
+      "equal": true,
+      "label": "device update windows before channel consumer"
+    },
+    {
+      "start": "005bbea4",
+      "end_exclusive": "005bc09c",
+      "bytes": 504,
+      "sha256": "8ada18146e06b4a9996d2e6bc175bd8a75a03af85e779267d19339c46f77d9e0",
+      "equal": true,
+      "label": "F4 dynamic channel argument consumer"
+    }
+  ],
+  "limit": "Byte equality of bounded existing consumer instruction windows, not a new full-function semantic reconstruction or visual result."
+}

@@ -216,6 +216,19 @@ class EncounterGraphTests(unittest.TestCase):
         self.assertFalse(exit_action["predicates"][1]["invert"])
         self.assertEqual(exit_action["on_true"][0]["identifier"], "5f33bf0a")
 
+    def test_conditional_operator_uses_native_byte_without_changing_children(self):
+        # Native 005dd100 passes definition+4; 00c0d980 reads list+4 as a
+        # signed byte. Use the retained original tag, changing only that byte.
+        original = self.tags[0x8108e530][1]
+        self.assertEqual(original[0x34:0x38], bytes.fromhex("00000000"))
+        expected = graph.parse_pattern(original)
+        self.assertEqual(expected[0]["offset"], 0x2c)
+        self.assertEqual(expected[0]["operator"], "all")
+        any_mode = bytearray(original)
+        any_mode[0x34] = 1
+        expected[0]["operator"] = "any"
+        self.assertEqual(graph.parse_pattern(any_mode), expected)
+
     def test_relic_switches_rates_without_resetting_native_durations(self):
         for tag, duration, rate in [(0x810962aa, 30, 0), (0x810962ab, 45, 5)]:
             definition, edges = graph.inspect_tag(tag, self.tags[tag])

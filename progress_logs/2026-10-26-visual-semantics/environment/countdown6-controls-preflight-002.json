@@ -1,0 +1,29 @@
+{
+  "status": "passed source-corrected preboot host rehearsal; no source/binary change",
+  "script": "environment/countdown6-controls-002.py",
+  "sha256": "ccad4f878230a581d296e2adb1c445a1a2554a0f49b8dc86838d8bc0067e4d9b",
+  "prior": "environment/countdown6-controls-preflight-001.json",
+  "correction": "Prior qualified full native initial F17 is MinimumElapsed0, not Go inactiveActivityTimer() MinimumInt32. Preserve exact emitted initial body for cleanup; require new live pristine decode, never equate absent retained authority with native absence.",
+  "prior_native_evidence": "environment/lifetime-phase-controls-002-preflight.json and native-initial-lifetime-timer.json dbfadb08\u202661701",
+  "stdout": {
+    "status": "passed",
+    "checks": [
+      "staged setup F17+F16, Phase3/6/3 and separate cleanup IDs",
+      "held positive F17 drift stops before publication",
+      "publisher failure propagates without retry"
+    ],
+    "runtime": false,
+    "build": false
+  },
+  "initial_timer": {
+    "Running": false,
+    "MinElapsedTicks": 0,
+    "MaxElapsedTicks": 2147483647,
+    "ElapsedTicks": 0,
+    "RemainingTicks": 0,
+    "SampleTick": 0,
+    "Rate": 1,
+    "Unknown1C": false,
+    "Unknown20": 0
+  }
+}

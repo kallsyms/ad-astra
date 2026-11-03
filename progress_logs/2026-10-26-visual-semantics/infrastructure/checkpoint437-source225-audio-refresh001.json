@@ -1,0 +1,39 @@
+{
+  "id": "checkpoint437-source225-audio-refresh001",
+  "created_utc": "2026-11-02T13:47:09.134883+00:00",
+  "root_review": 437,
+  "change": {
+    "case_id": "presentation::SequenceSensorState.Source",
+    "before": "not-run",
+    "after": "verified-observational",
+    "scope": "Ordinary nonnull Source104 exact positional-record transform with expected885 media in the same original recording; no isolated spatial effect."
+  },
+  "validation": {
+    "stable_case_ids": 3235,
+    "frozen_go_declarations": 8599,
+    "status_changes": 1,
+    "classification_changes": 0,
+    "master_input_hashes_verified": 61,
+    "historical_overlays_preserved": 20,
+    "loader_tests": 3,
+    "diff_check": "PASS",
+    "independent_audio": "Original PCM/reference hashes verified on a3950x; separate unwhitened full-lag right-channel correlation peaks at2.5045s/.5163314; four quarters positive."
+  },
+  "counts": {
+    "verified-causal": 271,
+    "verified-observational": 447,
+    "inconclusive": 18,
+    "not-run": 2499,
+    "eligible_pending_rows": 119
+  },
+  "evidence": [
+    "presentation/P39-owner-integration4371405.json",
+    "presentation/P39-Source225-queued-origin-result1392.json",
+    "presentation/P39-audio-occurrence-addendum1403.json"
+  ],
+  "limits": [
+    "No new live run for offline audio identification.",
+    "Synthetic injected reference gain is not measured SNR.",
+    "No pan/gain/perceived-location causality, exclusive attribution or completed-playback claim."
+  ]
+}

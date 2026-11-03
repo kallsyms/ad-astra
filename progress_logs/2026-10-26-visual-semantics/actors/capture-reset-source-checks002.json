@@ -1,0 +1,54 @@
+{
+  "id": "actors::source.capture_reset_checks002",
+  "status": "focused_checks_passed_pending_private_build",
+  "root_approval": "reviewed316-line helper,215-line tests and entry diff; unused-input/partial-writer additions requested before focused checks",
+  "files": {
+    "private-public-capture-fixture.go.txt": {
+      "sha256": "b4661b7be62ba2beea9cc85c32cdedf4cacbdaecfcd6c539c1c609f93375be13",
+      "bytes": 14431
+    },
+    "private-public-capture-fixture-test.go.txt": {
+      "sha256": "4b153459bd78b3ad7eb4abcb765ec2a8a046fab92d0fb278b45708122e865bf7",
+      "bytes": 12419
+    },
+    "private-public-capture-entry.diff": {
+      "sha256": "0c629add88cc30ee781aa28bda031f5f09e8d0f7e70e408e4cc9e0510e5a9a78",
+      "bytes": 1044
+    },
+    "private-public-capture-reviewed-additions002.diff": {
+      "sha256": "a9b1f4fab7e12d0908b04a0eb2c2611b980df60a192d44339aa683ad3102239a",
+      "bytes": 6132
+    },
+    "decode_public_capture_writer.py": {
+      "sha256": "7d0657a48d4e8eda69fb713b3017b98145f8fd6abc91b5214aab58c4be08ba6a",
+      "bytes": 5379
+    },
+    "capture-reset-focused-tests002.json": {
+      "sha256": "ebc40d18dd1ff993c2c7bc517d71e51b26aca7e24e066833380faf9116aebee9",
+      "bytes": 694
+    },
+    "capture-reset-source-install002.json": {
+      "sha256": "f72c3f54c72ff67fad6049e2701610c1e4bea9017d83d9d6af0011d4abdb08b7",
+      "bytes": 891
+    },
+    "capture-reset-native-writer-records002.json": {
+      "sha256": "a33c6dc6065fe690ffdfa3065663c255b75cb42a40a98a1be9e78949c52d0206",
+      "bytes": 29415
+    },
+    "capture-reset-isolation-plan001.md": {
+      "sha256": "37635118985f5bc7687a908e4a81daf9f93391b09fab7ab1d5778b33bdcecd12",
+      "bytes": 6037
+    }
+  },
+  "exact_scope": "Only isolated build10 clone changed: new public-capture helper/test and private probe dispatch/map. Original serving source/binary, DB and stopped containers untouched.",
+  "checks": [
+    "Go1.26.3 GOMAXPROCS2 go test -p2 focused five tests passed4.574s",
+    "five actual queued-writer records fully decoded by pristine ELF808007d9;401bits each; resetfalse/authoritypresent/senseabsent; exactlyoneF4 no extra controllers",
+    "actual partial transport failure leaves world replacement baseline unchanged, retires receipt and returns uncertain staged core; no silent retry",
+    "unused setup/patch fields and unknown parameters refused"
+  ],
+  "native_limits": "Publisher/codec proof only. No receiver application, elapsed/occupancy or visual result. Host reader/batch offline and live qualification remain pending.",
+  "build": "Not run; await root go-ahead.",
+  "runtime_started": false,
+  "packaging_diagnostic": "First preimage-copy script refused an extra trailing newline in the test-source reconstruction before writing derivative receipts. Exact original215-line source is now hash-matched; no test/source/runtime outcome changed."
+}

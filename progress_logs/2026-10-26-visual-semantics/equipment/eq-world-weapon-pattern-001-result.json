@@ -1,0 +1,295 @@
+{
+  "experiment_id": "eq-world-weapon-pattern-001",
+  "case_id": "equipment.native.world.primary_weapon_pattern",
+  "canonical": "equipment::sym_d5e36cea6038c1c93e440a7a",
+  "source_ids": [
+    "sym_d5e36cea6038c1c93e440a7a"
+  ],
+  "result": "qualified_causal_consumer_scoped",
+  "root_review_status": "verified-causal",
+  "claim": "The received World Primary pattern selects distinct installed weapon behavior under held Marshal item identity, art and stats: one identical, released 0.08-second R1 pulse consumes 1/3/1 rounds at patterns 5/8/5. Original video shows a single discharge, a three-round burst, and restoration to a single discharge.",
+  "consumer": "Ordinary received World 808017fd field 3 \u2192 build 80801855 field 6 \u2192 Primary slot 6 \u2192 equipment 8080183c field 2. This result is limited to that World weapon consumer.",
+  "context": {
+    "host": "a7950x, owned row 2",
+    "character": "local-account/titan-light8, key 200000000ef35ec8; Titan Exo Male, Level 20 / Light 1",
+    "source_db_sha256": "a1d4f6f8c46a679a55ced1456831ebcfd252e8885290f94a1316102263f6efcf",
+    "disclosed_preparation": "Reused the unchanged source-qualified Lair baseline. Its sole earlier preparation was profile.unlock_flags[71] = legacy 7 (effective native 3); raw native_history byte 71 remained 1. Three fresh disposable backups were checked for exact rows and schema. No new grant, equip, target, health or encounter-state write; no earned progression claim.",
+    "held_item": "Marshal-A key 60000019d4484597, raw 8e17, public hash 727840013, art 2339, native palettes [(5, 6010), (6, 6011)], and stored Power 2. Complete materialized talents remain ItemLevel 2, RequiredLevel 2, Quality 5, Grid 279 and Progression -1.",
+    "fixed_inputs": "All other complete World fields, owned item body, equipment, palettes, talents, stats, XP and source/profile rows held.",
+    "runtime": "Custom fe2 RPCN34, exact patched ELF/PINE UUID, Vulkan and LLVM PPU/SPU. Quoted Null requested in every config/preflight; effective Null log lines retained for B/A2. No A effective-backend-line claim; see preserved correction."
+  },
+  "treatment": {
+    "A": 5,
+    "B": 8,
+    "A2": 5,
+    "typed_projection_only": true,
+    "origin": "Pattern 5 comes from Marshal. Authored pattern 8 belongs to The Stranger\u2019s Rifle, public hash 261727865 / raw 35082. B intentionally holds Marshal identity and art while changing only the legal native pattern selector. This is a diagnostic mixed tuple, not an ordinary Rifle equip or a claim that retail authors this combination.",
+    "legal_domain": "The exact installed table 80a5f22d has 142 rows. Rows 5 and 8 resolve through the actual Assets +8 table to 80a6a014 and 80a6a00c.",
+    "source_review": "re-world-weapon-pattern-001/source-review001.json"
+  },
+  "native_evidence": {
+    "schema": "808017fd",
+    "field_path": "/3/6/6/0/2",
+    "world_bytes": 1616,
+    "native_bits": 12927,
+    "encoded_values": [
+      32773,
+      32776,
+      32773
+    ],
+    "value_bit_offset": 5197,
+    "changed_bits_MSB0": [
+      5209,
+      5210,
+      5212
+    ],
+    "A2_whole_world_exactly_A": true,
+    "all_received_Marshal_item_bodies_held": true,
+    "item_bytes": 155,
+    "item_sha256": "9630c9dcfa101f301a535e9dfda982e89ff2881045ee0a7a81d50b8c06a6cf4c",
+    "original_full_frames": {
+      "A": [
+        118
+      ],
+      "B": [
+        50
+      ],
+      "A2": [
+        52
+      ]
+    },
+    "all_updates": "Original trace was fully scanned in each phase; every target World update was decoded, all present pattern/key/art leaves checked, and every target item body required exact pinned equality.",
+    "decoding": "source/collect_native_inputs.py uses inspect_equip_trace.Reader/children and offline_schema_record.NativeSchemaReader with the pristine c0961b92\u2026 ELF. Complete native outputs and padding are decoded."
+  },
+  "observations": {
+    "A": {
+      "received_pattern": 5,
+      "assembled_pattern": 5,
+      "full_world_frames": [
+        118
+      ],
+      "world_sha256": "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9",
+      "original_trace_sha256": "ac577439706ba829263352fa8733e6a720ad52965a4222f3b383019d87a07f7f",
+      "native_owner": 201032400,
+      "actor_position": [
+        409.3488464355469,
+        -401.0578918457031,
+        6.60233211517334
+      ],
+      "aim_angles": [
+        3.0297763347625732,
+        0.02568380907177925
+      ],
+      "loaded_before": 22,
+      "loaded_after": 21,
+      "reserve": 189,
+      "magazine_capacity": 22.0,
+      "weapon_state_definition": "80a6a09d",
+      "rounds_consumed": 1,
+      "delayed_loaded": [
+        21,
+        21,
+        21,
+        21
+      ],
+      "video_sha256": "e5b0b627ffc1ecb45dcbb034e940912f0e7ae711c4cea1ad5cfd0b910649bce1",
+      "video": "A/measurement/ordinary-pulse.mp4",
+      "before_original": "A/measurement/final-pre-shot.png",
+      "after_original": "A/measurement/post-shot.png",
+      "ordinary_changed_tables": [
+        "account_preferences",
+        "accounts",
+        "activity_sessions",
+        "game_event_receipts",
+        "game_events",
+        "game_instances",
+        "login_session_keys",
+        "login_sessions",
+        "resource_sequences"
+      ],
+      "held_tables": {
+        "characters": "af6b67e5acf67b064daa6f0d7274aa80f2a657565ed60c1f80000ff63d94765b",
+        "items": "cfd7c5ce5d3e67736d6e5b6da7bc510a799b5bae9a9ed8996efa15aed646584a",
+        "item_talent_state": "886552a87c623db3d09490be7dd168ef12042b5647193bdbd6993217d5f3beb9",
+        "character_equipment": "da802c7056266b9d7b336adf73cb4ae4afd6c05a5cfe00e8c3f0d1ad49351f05",
+        "item_visual_state": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "account_currencies": "e7f24395d92d9040920264118f295042a37d8e97c1c3ced9d39df7919276a32d"
+      }
+    },
+    "B": {
+      "received_pattern": 8,
+      "assembled_pattern": 8,
+      "full_world_frames": [
+        50
+      ],
+      "world_sha256": "6ed46dfd6b38c001d3941a7dfb56180be6b04c4b912d62b920354ff7a0424b78",
+      "original_trace_sha256": "29ad01a9f5e9de3ca237be1ef0f5fa7d6b47427f7b97f1f41856a54a91e773c0",
+      "native_owner": 184255192,
+      "actor_position": [
+        409.3488464355469,
+        -401.0578918457031,
+        6.60233211517334
+      ],
+      "aim_angles": [
+        3.0297763347625732,
+        0.02545088902115822
+      ],
+      "loaded_before": 24,
+      "loaded_after": 21,
+      "reserve": 206,
+      "magazine_capacity": 24.0,
+      "weapon_state_definition": "80a6a093",
+      "rounds_consumed": 3,
+      "delayed_loaded": [
+        21,
+        21,
+        21,
+        21
+      ],
+      "video_sha256": "1f13beb5f3680c0010fa288c0486ed4ffe348ca2fb7ef3802f21a117f0174972",
+      "video": "B/measurement/ordinary-pulse.mp4",
+      "before_original": "B/measurement/final-pre-shot.png",
+      "after_original": "B/measurement/post-shot.png",
+      "ordinary_changed_tables": [
+        "account_preferences",
+        "accounts",
+        "activity_sessions",
+        "game_event_receipts",
+        "game_events",
+        "game_instances",
+        "login_session_keys",
+        "login_sessions",
+        "resource_sequences"
+      ],
+      "held_tables": {
+        "characters": "af6b67e5acf67b064daa6f0d7274aa80f2a657565ed60c1f80000ff63d94765b",
+        "items": "cfd7c5ce5d3e67736d6e5b6da7bc510a799b5bae9a9ed8996efa15aed646584a",
+        "item_talent_state": "886552a87c623db3d09490be7dd168ef12042b5647193bdbd6993217d5f3beb9",
+        "character_equipment": "da802c7056266b9d7b336adf73cb4ae4afd6c05a5cfe00e8c3f0d1ad49351f05",
+        "item_visual_state": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "account_currencies": "e7f24395d92d9040920264118f295042a37d8e97c1c3ced9d39df7919276a32d"
+      }
+    },
+    "A2": {
+      "received_pattern": 5,
+      "assembled_pattern": 5,
+      "full_world_frames": [
+        52
+      ],
+      "world_sha256": "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9",
+      "original_trace_sha256": "51fef5d28c3481bf69ad23248d43608fdd7829e8837e1111e493cebdc527cff7",
+      "native_owner": 1308327946,
+      "actor_position": [
+        409.3488464355469,
+        -401.0578918457031,
+        6.60233211517334
+      ],
+      "aim_angles": [
+        3.0297763347625732,
+        0.031189173460006714
+      ],
+      "loaded_before": 22,
+      "loaded_after": 21,
+      "reserve": 189,
+      "magazine_capacity": 22.0,
+      "weapon_state_definition": "80a6a09d",
+      "rounds_consumed": 1,
+      "delayed_loaded": [
+        21,
+        21,
+        21,
+        21
+      ],
+      "video_sha256": "8f0b6e70e5070f2a52acb78673f7234b708f7e497dcdd3777ff88be45bcf60d1",
+      "video": "A2/measurement/ordinary-pulse.mp4",
+      "before_original": "A2/measurement/final-pre-shot.png",
+      "after_original": "A2/measurement/post-shot.png",
+      "ordinary_changed_tables": [
+        "account_preferences",
+        "accounts",
+        "activity_sessions",
+        "game_event_receipts",
+        "game_events",
+        "game_instances",
+        "login_session_keys",
+        "login_sessions",
+        "resource_sequences"
+      ],
+      "held_tables": {
+        "characters": "af6b67e5acf67b064daa6f0d7274aa80f2a657565ed60c1f80000ff63d94765b",
+        "items": "cfd7c5ce5d3e67736d6e5b6da7bc510a799b5bae9a9ed8996efa15aed646584a",
+        "item_talent_state": "886552a87c623db3d09490be7dd168ef12042b5647193bdbd6993217d5f3beb9",
+        "character_equipment": "da802c7056266b9d7b336adf73cb4ae4afd6c05a5cfe00e8c3f0d1ad49351f05",
+        "item_visual_state": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "account_currencies": "e7f24395d92d9040920264118f295042a37d8e97c1c3ced9d39df7919276a32d"
+      }
+    }
+  },
+  "publication_and_DB": {
+    "builder_journal": "Source-construction provenance only, delivery_claimed=false; actual original responses and guarded native received/assembled readbacks establish reception/application. No fabricated whole-writer ACK.",
+    "held_whole_tables": [
+      "characters",
+      "items",
+      "item_talent_state",
+      "character_equipment",
+      "item_visual_state",
+      "account_currencies"
+    ],
+    "ordinary_changed_tables": [
+      "account_preferences",
+      "accounts",
+      "activity_sessions",
+      "game_event_receipts",
+      "game_events",
+      "game_instances",
+      "login_session_keys",
+      "login_sessions",
+      "resource_sequences"
+    ],
+    "DB_inputs_not_byte_identity_assumed": true,
+    "whole_DB_or_stream_equality_claimed": false
+  },
+  "source_and_checks": {
+    "baseline_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "clean_source_receipt": "../infrastructure/equipment-world-weapon-pattern-baseline-source-001.json",
+    "overlay": "re-world-weapon-pattern-001/private-overlay001.diff",
+    "overlay_sha256": "0da1c3b054a7ee8b2666c4b0d1247555b15f4aaeac37b851c815be056ab246bd",
+    "binary_sha256": "58bf5a07fb4031df461a4b677b52e02f265122c9f29e25b243a26b72d0dc534b",
+    "checks": "Six focused tests passed. Actual typed full World/item A/B/A2 outputs were independently decoded before deployment. Host, pad, owned-source and output-permission guards passed.",
+    "receipt": "re-world-weapon-pattern-001/private-build-receipt001.json",
+    "build_slot_released": true
+  },
+  "restoration": {
+    "both_owned_containers_stopped": true,
+    "all_five_global_hashes_exactly_restored": true,
+    "source_db_unchanged": true,
+    "per_phase_receipts": "{A,B,A2}/restoration-receipt.json"
+  },
+  "evidence": {
+    "nas_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-024/world-weapon-pattern001",
+    "manifest": "sealed-manifest.json",
+    "manifest_sha256": "159a2399800618409e38b2b19086ae02087dc105fbc4bbece614757a2ecaffe7",
+    "files": 359,
+    "bytes": 157493521,
+    "verification": "re-world-weapon-pattern-001/seal-verification001.json",
+    "all_NAS_files_rehashed": true,
+    "all_originals_0444": true,
+    "complete_traces": "{A,B,A2}/traces/decrypted_bap.jsonl",
+    "videos": "{A,B,A2}/measurement/ordinary-pulse.mp4",
+    "before_after_originals": "{A,B,A2}/measurement/{final-pre-shot.png,post-shot.png}",
+    "cohort_comparison": "cohort-comparison.json"
+  },
+  "limitations": [
+    "No target, damage, element, loot, public kind, equip, roster/API alias, rate-of-fire formula or general pattern-value claim.",
+    "Fresh lifetimes have different activity, owner and generation identities and different scene clock/lighting. The same owned source and item key are qualified independently in each lifetime.",
+    "Actor position and yaw are identical. Small pitch differences from the same ordinary right-stick setup are reported.",
+    "The runner labels the view empty floor. Originals show unobstructed empty entry scenery and a stop sign; no enemy is used.",
+    "A requested quoted Null in its preserved config. The gzip archive under A actually belongs to B by its header; the dated correction excludes it as A effective-backend proof. B and A2 have their own actual Null log prefixes.",
+    "B initializes magazine capacity 24, loaded 24, reserve 206 and native weapon definition 80a6a093. A/A2 initialize capacity 22, loaded 22, reserve 189 and definition 80a6a09d. These are observed downstream pattern-selected covariates, not held inputs. No ammo writes occurred.",
+    "No roster/API pattern aliases, installed catalog fields, item kind, public hash, damage element or independent damage/stat units are promoted.",
+    "Earlier allocation/camera refusals and the omitted log environment in one read are setup-only and retained. There were no R1 retries or additional treatment values."
+  ],
+  "root_review": 200,
+  "root_review_evidence": "world-weapon-pattern-root-independent-review001.json",
+  "root_review_receipt_sha256": "3a1737624e805c54912d9b99e2054b0f4fc37c0668c2b4acd3cc2029beb77faf"
+}

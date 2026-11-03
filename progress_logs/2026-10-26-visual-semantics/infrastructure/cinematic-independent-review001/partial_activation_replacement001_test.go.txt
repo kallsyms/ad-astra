@@ -1,0 +1,45 @@
+package bap
+
+import (
+	"errors"
+	"io"
+	"reflect"
+	"testing"
+)
+
+func TestReviewCinematicPartialActivationFeedbackThenReplacement(t *testing.T) {
+	previous, join := laterMoonCinematicTrial(t, false)
+	if _, err := drainLaterMovie(t, previous, false); !errors.Is(err, errStoryStreamPending) {
+		t.Fatal("prepare movie scene", err)
+	}
+	state := previous.activity.cinematic
+	advanceLaterMovieRequest(t, previous, movieCurrentRequest(join, 25, EmptyDefinitionHash))
+	advanceLaterMovieRequest(t, previous, startupPlayerRequest(t, join, 3, 1, true, true))
+	advanceLaterMovieRequest(t, previous, startupLoadRequest(join, 3, state.definition.Scene))
+	advanceLaterMovieRequest(t, previous, startupLoadRequest(join, 0, state.definition.Scene))
+	if _, err := drainLaterMovie(t, previous, true); !errors.Is(err, io.ErrClosedPipe) || state.playing {
+		t.Fatal("expected failed activation write before complete playback receipt", err)
+	}
+	started := cinematicRequest(t, join, IncidentCinematicStarted, 31, state.owner, state.key)
+	if _, err := runCinematicStoryRequest(t, previous, started, true); !errors.Is(err, io.ErrClosedPipe) {
+		t.Fatal("retain owned feedback while activation write remains failed", err)
+	}
+	if !state.feedback.Observed || !state.feedback.Started || state.playing || state.movie.Unknown00 == 0 {
+		t.Fatal("fixture did not retain a real partial-write activation and owned Started feedback", state)
+	}
+	frozen := state.movie
+	oldCore := state.core
+	replacement := cinematicReplacement(t, previous, join)
+	prepareCinematicReadmission(t, replacement, join)
+	ordinal := replacement.selectedCore.Load.Goal.Index >> 3
+	advanceLaterMovieRequest(t, replacement, startupPlayerRequest(t, join, ordinal, 200, true, false))
+	advanceLaterMovieRequest(t, replacement, startupPlayerRequest(t, join, ordinal, 201, true, true))
+	ordinary := NewSelectedAccountRequest(join.ServiceToken, SAActivityClientKeepaliveRequest, nil, 0)
+	for range 3 {
+		advanceLaterMovieRequest(t, replacement, ordinary)
+	}
+	current, ok := coreMissionCinematic(replacement.selectedCore, state.key)
+	if !ok || !reflect.DeepEqual(current, frozen) || state.core != replacement.selectedCore || !state.playing {
+		t.Fatalf("partial activation was not recovered unchanged: oldActivation=%d newActivation=%d stateCoreStillOld=%v readmitted=%v playing=%v pending=%d current=%+v frozen=%+v", frozen.Unknown00, current.Unknown00, state.core == oldCore, replacement.selectedCore.Story.Started, state.playing, len(replacement.activity.storyPending), current, frozen)
+	}
+}

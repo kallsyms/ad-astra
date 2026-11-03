@@ -1,0 +1,129 @@
+{
+  "id": "player-gear-registry-observation-plan020",
+  "date": "2026-11-01",
+  "status": "offline_ready_no_runtime_executed",
+  "prior_source": "material-instance-owner-source018.json",
+  "prior_source_sha256": "7606ccf6991c5dc0b15fa79ad58db5a4caae93cda89ea55d28023a217786d0f0",
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "canonical_patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "reader": {
+    "path": "read_player_gear_registry020.py",
+    "sha256": "25822d8bf726b6c8fdc48a62d30cca263cef7afa58fedcf7fb77abf461e61a61"
+  },
+  "offline_check": {
+    "path": "check_player_gear_registry020.py",
+    "sha256": "03b27bb1a6edb372158e6bec1d473ca08f6646d9244136b4de7a3347b16d3b38",
+    "stdout": "offline-check020.stdout",
+    "stdout_sha256": "cb4372dfbb288f4e1e7ca8a8c3cdcf8ac3c4faba6ff9980f86522d474e168fc3",
+    "top_level_tests": 11,
+    "result": "pass",
+    "scope": "Successful complete and empty snapshots; nonplayer retention; count/tail-bit/extent/code/full-component/full-entity/registration/common-reference refusals; registry-counter/body race refusal; PID lifetime and duplicate refusal; cached-interface same-owner positive/foreign-owner refusal; changed candidate retained; byte cap; refused comparison; two independent exact native registration token forms; uninitialized view retained."
+  },
+  "fixed_typed_roots": {
+    "gear_registry": "01ab69c0",
+    "component_pool": "01a21cb0",
+    "entity_pool": "01a1d9e0",
+    "player_cache_reference": "01ab69a0"
+  },
+  "new_source_facts": [
+    "002d31e8..320c initializes the gear registry with8-byte payload and literal capacity0x4f=79 (r9).000be1b4 retains r9;000be620 passes it to000bdd5c;000bddb8/000bde88/000bdee8 store that argument as wrapper+10. The capacity is source-bound, not inferred from a runtime count.",
+    "000bdd5c materializes wrapper+0 facade,+8 payload base,+c stride,+10 capacity,+18 counter offset,+1c counter stride,+20 counter mask,+30 pool identity.000bf64c initializes facade+0 data,+8 bitmap descriptor,+10 stride,+14 free-header offset,+1a capacity.001089dc reads facade+18 free count and updates the bitmap bits on allocation.",
+    "002d27c4 consumes the exact occupied-bit registry traversal. The reader checks the bitmap population against capacity minus free count, refuses tail bits, retains every occupied row, and follows only type0.",
+    "001089dc increments the per-row counter at wrapper.data+counterOffset+index*counterStride, then encodes the full registry token.00108b00..b38 has distinct signed three-generation-bit/fourteen-pool-bit and unsigned eight-generation-bit/ten-pool-bit forms; the reader reproduces both and compares the component+228 full stored registration token.",
+    "Component full token at+14, owned entity token at+1c and full entity token at datum+c are separately checked and reread. Component+148+4 must equal the registry component token. The complete0x230-byte player component and pool/registry metadata are retained and rechecked.",
+    "The cached interface at component+148+b8 is source-bound to the59deead8 query from018. Its object token is followed only after the exact player callback initialized byte+22d. An initialized nonempty view must resolve to the same full entity owner; an empty or not-initialized view is retained distinctly."
+  ],
+  "bounds": {
+    "registered_capacity": 79,
+    "max_type0_candidates": 32,
+    "byte_limit_including_rechecks": 196608,
+    "deadline_seconds": 3,
+    "per_component_bytes": 560,
+    "component_stride": 24,
+    "entity_stride": 192,
+    "pool_capacity_upper_bound": 8192
+  },
+  "guards": [
+    "Tracked custom RPCS3 PID/starttime, owning PINE socket, NPUB31202/01.24/exact UUID/running and fixed unchanged native code words, before and after.",
+    "Source-fixed roots; no heap/tree traversal. Dynamic pool base/count/stride/mask and facade count/bitmap must agree and remain byte-equal.",
+    "Every registry/component/entity full generation, stored common back-reference and cached-view owner must qualify; duplicate token, wrong count/layout or race refuses once.",
+    "One exclusive output per phase. Refusal retains only labeled partial diagnostic registry/header words, without a stable snapshot claim. No retry/fallback scan."
+  ],
+  "execution_plan": [
+    "Use root-reserved3950 namespace252/RPCNrow1 only after ordinary owner/cache/profile/source preflight. Clone stopped known Clan04720/335 state/profile into an isolated disposable trial; preserve source originals. Do not inherit private P27 ALPHA server.",
+    "Reach ordinary Orbit with held existing equipment. Capture original view, actual selected native/server identity, then execute one before_preview read at a settled boundary.",
+    "The sole controller opens ordinary Character once, captures the exact menu and executes one after_preview read with the same PID/starttime/selected character. No equipment/palette edit is part of this observation.",
+    "Compare all candidate triples(component token,full entity owner,full registration token). Retain appeared/disappeared/changed/unchanged candidates without automatically naming any the avatar.",
+    "Only a subsequent exact candidate/material/selected-item relationship can qualify a palette recipient. If no change or a guard refusal occurs, preserve it and stop. No color/channel publication, guest call, guest write, guessed+44 handle, or automatic new boot."
+  ],
+  "handoff": {
+    "presentation": "StoppedP27subject209 / d1-presentation-name160-047-subject, released252/row1. Original profile/cache and evidence preserved.",
+    "preferred_identity_fixture": "a3950x:/home/nickgregory/d1-visual-semantics-20261026/identity-clan-tag047/server/final-closed017.sqlite; character ID label titan-light8 is historical, actual20/335 row values must qualify.",
+    "runtime_status": "No emulator/server/helper process started or profile/DB/cache cloned for020."
+  },
+  "raw_spans": [
+    {
+      "name": "exact_registry_capacity_call",
+      "address": "002d31d8",
+      "bytes": 56,
+      "raw_hex": "308b1d78914700243960000d98a7002838c0000880a8000438e00004f941007079280020f96100783920004ff9410080394000084bdeaf3d",
+      "sha256": "45c725780cf082f8a12e7264dad47b1e1bb8e765428311566a2132767849bf31"
+    },
+    {
+      "name": "allocator_capacity_argument",
+      "address": "000be158",
+      "bytes": 108,
+      "raw_hex": "607700006151000038600160394000007f8118143e0001893960ffff9957003c3d80000483dc007460f3000083bc007c618702b0821020c4839c0084609600009177003060b50000914100c4306100c0914100c838a001007f503a2e61320000611f000060d400007fde07b4",
+      "sha256": "e20778e07f1503e9a38bfa0efc1d97c7258d1ef54d8af2ab40aa590ff847b510"
+    },
+    {
+      "name": "allocator_capacity_to_wrapper_initializer",
+      "address": "000be5ec",
+      "bytes": 72,
+      "raw_hex": "a16100ccfa81007060650000fb41007862e30000fb610080562a043efbe1008862c90000fb21009063040000f961009839000000fa4100a0faa100a8fbc100b0fb8100b84bfff72d",
+      "sha256": "922f658ed2c736e833626b009aa7c682e5aad859875732306f33a06e260e07a8"
+    },
+    {
+      "name": "wrapper_metadata_initialization",
+      "address": "000bdd80",
+      "bytes": 68,
+      "raw_hex": "607f0000608f00006303000080ce007c61530000a20e009e6139000082ee00743880000080ae009483ae0084836e008c80ee00acf8c10088822e00a483ce00b481ce00bc",
+      "sha256": "f6331e76e17c149c3b59ddc1cf9698d9eb5a88e5ea3e9a85aa5275eeb0b5b7ed"
+    },
+    {
+      "name": "wrapper_capacity_and_counter_layout",
+      "address": "000bde88",
+      "bytes": 160,
+      "raw_hex": "907f0070b27e003a2c040000935e0000935e0008931e0010418200083a00ffff921e003492fe003062a30000939f003062e40000e921008862850000817e003463a6000092bf000063070000917f002462480000931f00083940000192ff000c93bf0010935f00144800175d63e3000048049e593860ffff92df0018e8a10080566405ac937f001c2c040000907f002091df0028907f0034907f003890bf002c",
+      "sha256": "d75b27f8347678eda64c9429085ba35e67b4faa860faafa0b870e0a05c60a85c"
+    },
+    {
+      "name": "facade_metadata_and_bitmap",
+      "address": "000bf64c",
+      "bytes": 156,
+      "raw_hex": "7c0802a648cd93d1f821ff81f8010090607e000060ab0000611f00003ca000005543063eb0de001a60a5fffeb0de001c2c9f0000909e00102c03000038800000917e00144182000860850000b0be001e90fe0000418600343069fff455241838546518383084ffbf307f000c90bf00045485e8fa907f00083880000090bf0000488e7da163e4000063c30000909e00084bfffdd53821008048cd93a0",
+      "sha256": "07eb980c37b2d3504b85e356e733fec844e63b8735600c4b4c002f253b29bb5d"
+    },
+    {
+      "name": "registry_bitmap_allocation_and_counter",
+      "address": "001089ec",
+      "bytes": 268,
+      "raw_hex": "609f00003fa00000607e000063bdffff38a0000080ff000063a60000a06700182c03000041820070a3a7001e806700107c7d19d680870000810700147c6418147c63401478630020a0830000b087001eb0a30002b0a30000810700082c0800004182002457a3e8fa8108000857a406fe392000017d2420307d28182e7d2423787c88192ea06700183063ffffb067001880ff0000a107001aa067001880ff00147d0340102c080000418000107c08384040810008610700007c1d300090ff00143b80ffff80df003041820100807f001c7c63e9d6809f001857bc04fe80ff00087c641814811f002054c400427c6718143ce04000786300207c87201081230000312900017d28403891030000",
+      "sha256": "4cefc7846d66a450d315ac82037e8f2f94caecf1c92709d1210750c877bd5b9c"
+    },
+    {
+      "name": "full_registry_token_encoding",
+      "address": "00108ae8",
+      "bytes": 84,
+      "raw_hex": "81230000312900017d284038910300002c040000408200243c60800060c400007ce31b7850a300425103d88860660000508669644800001854e3007e60c400005103b8506066000050866a6454c300247c7ce378",
+      "sha256": "d437aef14aeb2bfc8fbb7967b6dd4f6da775bcb6a160ced515b6826a5c22505c"
+    },
+    {
+      "name": "player_callback_initialization_flag",
+      "address": "002d45a8",
+      "bytes": 84,
+      "raw_hex": "307f014890810078809e00889081007c809e009090810080889f022d2c0400004082002063e600003be0000130a100b4308100709be6022d481f3e6d4800001c30a100b430810070481f406d7c630034547fdffe",
+      "sha256": "2f03b3b846d5397a151c08326e0dbff1b4af4e452087cf7d8ca9a295e5a7ec22"
+    }
+  ]
+}

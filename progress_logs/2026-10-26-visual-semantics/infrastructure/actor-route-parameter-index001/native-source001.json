@@ -1,0 +1,97 @@
+{
+  "qualified_elf_sha256_inherited": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "layout": {
+    "actor_schema": "80800868",
+    "route_field_index": 5,
+    "route_native_offset": "2c",
+    "route_schema": "80800836",
+    "reference_route_offset": "24",
+    "reference_full_authority_offset": "50",
+    "parameter_route_offset": "2c",
+    "parameter_full_authority_offset": "58",
+    "parameter_native_type": 5,
+    "parameter_wire_bits": 32,
+    "parameter_wire_bias": 1,
+    "root_UnrelatedRouteRevision_offset": "2c",
+    "distinction": "Full authority+2c is route.Unknown00, NOT this field. Full authority+58 is route.Operation."
+  },
+  "fresh_native_windows": [
+    {
+      "role": "queue reference and parameter",
+      "start": "002570d8",
+      "end_exclusive": "00257130",
+      "bytes": 88,
+      "sha256": "76c7ec44bacfa05e4497277da83c1473e8239dad7652bcc8f6f6cbe48427ee54",
+      "raw_hex": "2c1e000040820044307f0050786300204befee792c03000041820030807f00582c03ffff41820024807f0050907a0a08887f0054987a0a0ca07f0056b07a0a0e83df005848000010307a0a084befee713bc0ffff93da0a10"
+    },
+    {
+      "role": "pending reference consumption",
+      "start": "0025669c",
+      "end_exclusive": "002566c4",
+      "bytes": 40,
+      "sha256": "a3f100e9de1b171510939e12e7d93759a905a285a06d5f7a73a0b53bb5773d1e",
+      "raw_hex": "607e000033fe0a0863e300004beff8b92c030000418200c863c400003ba00000306100704bfb8ca9"
+    },
+    {
+      "role": "pending parameter forwarding and reset",
+      "start": "00256748",
+      "end_exclusive": "00256778",
+      "bytes": 48,
+      "sha256": "dcd5df0ac4a2b67e28ae3995fc56a6d3d790eb08573d8f8e81d01fa80bcfeef7",
+      "raw_hex": "807e01742c03ffff4182002880be0a1063c3000063e400007ca507b44bfffe9963e300004beff8293860ffff907e0a10"
+    },
+    {
+      "role": "forwarding into transform builder",
+      "start": "002565fc",
+      "end_exclusive": "00256684",
+      "bytes": 136,
+      "sha256": "305fbe72044872bcff7e07d21c9d607b8a3e8966ba793cb2f3cc51a15043adb7",
+      "raw_hex": "7c0802a648b42421f821ff51f80100c0607f0000807f01742c03ffff4182006c33c1007063c300004bfffdc930610090809f01744bfc4bd13c6001a28081009033e3d9e0548304fe809f000c7c8321d680bf0008306100947c852014788400204bef0f1980610094809f000c546304fe80bf00087c6321d663c400007c651814786300204bef11b9"
+    },
+    {
+      "role": "preserve parameter across reference resolution, read float, evaluate transform",
+      "start": "00256414",
+      "end_exclusive": "002564a0",
+      "bytes": 140,
+      "sha256": "c262bd4f29b72b32f99d6f1c148f0b28458d1fc2bf07aa0ac44d6e2a4ec47f0f",
+      "raw_hex": "607f00003061012060be00004bfbbfa5806101203c8001897c656e70546304fe54a674be80846d5060c603ff7cc5283854a53032808400007c84281480a101247884002080c400307c6331d680c4001080e400347c66181463c400007866002080c600087cc638387c6618107c632814787e002063c300004bfeb389ffe0089063c300004bfeb4f938800070"
+    },
+    {
+      "role": "parameter-indexed float getter",
+      "start": "00241814",
+      "end_exclusive": "00241830",
+      "bytes": 28,
+      "sha256": "4f524f386f5a3b6a12d9bf351c3bbe7a1c0d28a82754f90f73346d031d6a4f6c",
+      "raw_hex": "80a30024788417647c6328147c63201478630020c02300344e800020"
+    },
+    {
+      "role": "reference family dispatch45/56",
+      "start": "002123d4",
+      "end_exclusive": "0021245c",
+      "bytes": 136,
+      "sha256": "398a4e0004cc3d6e2a53b73d8fa6f0f304af453d3722f2db351f0ce318955c20",
+      "raw_hex": "609d0000607c000063a300003be0ffff3bc000004bf43b792c03000041820120887d00047c6307742c8300382f03002c2c03002d4181000c409901044800000c4186002c480000f863a3000030a10070388000014bf438292c030000418200e083e1007083c10074480000d463a3000030a1007c388000004bf438052c030000418200bc3c600189"
+    },
+    {
+      "role": "distinguish unrelated route+0 revision copy",
+      "start": "0025698c",
+      "end_exclusive": "002569cc",
+      "bytes": 64,
+      "sha256": "66130d4be3e2d734957ff15d1b2f5543643a61d6dea704325baa7ae62f102283",
+      "raw_hex": "609f00003880000663e500007c8903a63bc00000809f002c6066000090830a00809f003488e50006908309e02c8700008085003830a50004908609e430c60004"
+    }
+  ],
+  "dataflow": [
+    "002570d8..0025712c conditionally queues full-authority+50 reference to actor+a08 and full-authority+58 operand to actor+a10. Invalid reference or operand-1 clears the pending reference/index; surrounding activation branch conditions remain required.",
+    "00256754..00256774 loads actor+a10 as r5 and pending reference+a08 as r4, invokes002565fc, then clears the pending reference and stores-1 to+a10.",
+    "002565fc retains actor entity context while invoking002563ec with the pending reference and integer argument. That function saves r5 at0025641c, resolves reference through002123c4, then passes saved integer as r4 into00241814.",
+    "00241814..0024182c computes index*4 and loads float at resolved_base + signed_relative_word[+24] +34 +4*index. The float returns f1 and is retained as f31 in002563ec, then supplied to00241990.",
+    "002563ec combines evaluated vectors/scalars into its output;002565fc passes this result to00147838. This supports a parameter-table index name, not an action/operation enum or a visible route-behavior claim.",
+    "002123c4 dispatches only family45 and56 in this bounded route; do not generalize it to all sensor references or family44."
+  ],
+  "limits": [
+    "No authored legal index domain, waypoint ordinal, action-enum labels or final AI/route visible effect is established.",
+    "The accepted naming contract is an integer table index feeding transform evaluation. Native-1 is the observed pending-parameter sentinel, not an invented stop action."
+  ]
+}

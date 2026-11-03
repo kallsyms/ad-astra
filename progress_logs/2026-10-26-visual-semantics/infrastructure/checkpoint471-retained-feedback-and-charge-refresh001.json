@@ -1,0 +1,47 @@
+{
+  "id": "checkpoint471-retained-feedback-and-charge-refresh001",
+  "created_utc": "2026-11-02T23:24:24.554601+00:00",
+  "root_reviews": [
+    468,
+    469,
+    470,
+    471
+  ],
+  "changes": [
+    {
+      "case_id": "actors::go.bap.ObjectInteractionSenseState.Revision",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "actors::runtime.f2.enabled_same_generation_retention",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "actors::source.policy.dread_race_normal_charge",
+      "before": "not-run",
+      "after": "verified-observational"
+    }
+  ],
+  "counts": {
+    "verified-observational": 480,
+    "verified-causal": 275,
+    "not-run": 2460,
+    "inconclusive": 20,
+    "eligible_pending_rows": 41
+  },
+  "refresh_checks": {
+    "case_ids_held": 3235,
+    "frozen_declarations": 8599,
+    "master_input_hashes": 62,
+    "historical_overlays": 20,
+    "merger_tests": 56,
+    "loader_tests": 3,
+    "diff_check": "PASS"
+  },
+  "limits": [
+    "Three bounded observational roles; no new causal grade. Original failed/partial attempts and stronger visual gaps remain explicit.",
+    "Private admission repair468 changes no production source or case grade. Startup C/E authority contrast still lacks a separately visible cue; no grade."
+  ]
+}

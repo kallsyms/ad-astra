@@ -1,0 +1,59 @@
+
+/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf:	file format elf64-powerpc
+
+Disassembly of section :
+
+0000000000010230 <>:
+  f5e57c: 7c 08 02 a6  	mflr 0
+  f5e580: 48 14 3c 15  	bl 0x10a2194 <+0x1091f64>
+  f5e584: f8 21 ff 51  	stdu 1, -176(1)
+  f5e588: f8 01 00 c0  	std 0, 192(1)
+  f5e58c: 83 a4 00 00  	lwz 29, 0(4)
+  f5e590: 60 bf 00 00  	ori 31, 5, 0
+  f5e594: a0 bd 00 00  	lhz 5, 0(29)
+  f5e598: 7c a5 07 34  	extsh 5, 5
+  f5e59c: 2c 85 00 01  	cmpwi 1, 5, 1
+  f5e5a0: 2f 05 00 02  	cmpwi 6, 5, 2
+  f5e5a4: 2c 05 00 00  	cmpwi	5, 0
+  f5e5a8: 40 82 00 a8  	bf	2, 0xf5e650 <+0xf4e420>
+  f5e5ac: 30 dd 00 04  	addic 6, 29, 4
+  f5e5b0: a0 fd 00 02  	lhz 7, 2(29)
+  f5e5b4: 3b c0 00 00  	li 30, 0
+  f5e5b8: 80 84 00 04  	lwz 4, 4(4)
+  f5e5bc: 30 a1 00 74  	addic 5, 1, 116
+  f5e5c0: 7c e7 07 34  	extsh 7, 7
+  f5e5c4: 90 c1 00 7c  	stw 6, 124(1)
+  f5e5c8: 78 e6 00 20  	clrldi	6, 7, 32
+  f5e5cc: 90 81 00 80  	stw 4, 128(1)
+  f5e5d0: 93 c1 00 74  	stw 30, 116(1)
+  f5e5d4: 60 c4 00 00  	ori 4, 6, 0
+  f5e5d8: 4b ff f9 75  	bl 0xf5df4c <+0xf4dd1c>
+  f5e5dc: 60 64 00 00  	ori 4, 3, 0
+  f5e5e0: 63 c3 00 00  	ori 3, 30, 0
+  f5e5e4: 2c 04 00 00  	cmpwi	4, 0
+  f5e5e8: 41 82 00 64  	bt	2, 0xf5e64c <+0xf4e41c>
+  f5e5ec: 80 81 00 74  	lwz 4, 116(1)
+  f5e5f0: 80 61 00 7c  	lwz 3, 124(1)
+  f5e5f4: 80 a1 00 80  	lwz 5, 128(1)
+  f5e5f8: 2c 84 00 00  	cmpwi 1, 4, 0
+  f5e5fc: 90 81 00 78  	stw 4, 120(1)
+  f5e600: 7f 03 28 00  	cmpw 6, 3, 5
+  f5e604: 40 9a 00 18  	bf	26, 0xf5e61c <+0xf4e3ec>
+  f5e608: 63 e3 00 00  	ori 3, 31, 0
+  f5e60c: 30 81 00 78  	addic 4, 1, 120
+  f5e610: 4b f3 5b bd  	bl 0xe941cc <+0xe83f9c>
+  f5e614: 38 60 00 01  	li 3, 1
+  f5e618: 48 00 00 34  	b 0xf5e64c <+0xf4e41c>
+  f5e61c: 38 60 00 00  	li 3, 0
+  f5e620: 41 86 00 2c  	bt	6, 0xf5e64c <+0xf4e41c>
+  f5e624: 38 60 00 00  	li 3, 0
+  f5e628: 41 9a 00 24  	bt	26, 0xf5e64c <+0xf4e41c>
+  f5e62c: 60 83 00 00  	ori 3, 4, 0
+  f5e630: 30 81 00 7c  	addic 4, 1, 124
+  f5e634: 63 e5 00 00  	ori 5, 31, 0
+  f5e638: 80 c3 00 00  	lwz 6, 0(3)
+  f5e63c: 80 c6 00 1c  	lwz 6, 28(6)
+  f5e640: 80 c6 00 00  	lwz 6, 0(6)
+  f5e644: 7c c9 03 a6  	mtctr 6
+  f5e648: 4e 9e 04 21  	bcctrl	20, 30
+  f5e64c: 48 00 01 24  	b 0xf5e770 <+0xf4e540>

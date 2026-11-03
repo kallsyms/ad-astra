@@ -1,0 +1,126 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "finding_id": "identity.peer_inspect.current_behavior.005",
+  "status": "observed current behavior defect / qualification blocker; no fix attempted",
+  "trigger": "In the qualified paired Tower, row4 GAME-hovered actual row3 RPCN peer and pressed the native labeled Triangle Inspect once.",
+  "observed": "Remote Inspect opened under the correct row3 online ID, then showed loading placeholders with Level0/Light0 and no class/model in originals17/18. Back/Circle then Start returned responsively to the same Tower world in original19.",
+  "measured_times": {
+    "first_resource1_request": 1793128333.0704422,
+    "first_inspect_png": 1793128335.048943,
+    "later_inspect_png": 1793128357.9687898,
+    "later_png_seconds_after_request": 24.89834761619568,
+    "last_world_png": 1793128439.8642423,
+    "post_return_owned_actor_observation": 1793128473.1709995
+  },
+  "wire": {
+    "source": "/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/server/traces-identity-compact-005/decrypted_bap.jsonl",
+    "bytes": 1226622,
+    "sha256": "86d98e2437cce36e6ab124dfc378852c372594985ac1fd42f68c76056c05ec26",
+    "type1_remote_requests": [
+      {
+        "frame": 1626,
+        "time": 1793128333.0704422,
+        "context": 140
+      },
+      {
+        "frame": 1667,
+        "time": 1793128348.4155815,
+        "context": 144
+      },
+      {
+        "frame": 1709,
+        "time": 1793128363.5670664,
+        "context": 148
+      },
+      {
+        "frame": 1749,
+        "time": 1793128378.6487155,
+        "context": 152
+      },
+      {
+        "frame": 1787,
+        "time": 1793128393.749405,
+        "context": 155
+      },
+      {
+        "frame": 1826,
+        "time": 1793128408.884307,
+        "context": 159
+      },
+      {
+        "frame": 1863,
+        "time": 1793128423.94934,
+        "context": 162
+      }
+    ],
+    "matched_ACKs": [
+      {
+        "frame": 1627,
+        "time": 1793128333.070694,
+        "context": 140,
+        "payload_hex": "00c8"
+      },
+      {
+        "frame": 1668,
+        "time": 1793128348.4158728,
+        "context": 144,
+        "payload_hex": "00c8"
+      },
+      {
+        "frame": 1710,
+        "time": 1793128363.5672576,
+        "context": 148,
+        "payload_hex": "00c8"
+      },
+      {
+        "frame": 1750,
+        "time": 1793128378.6969252,
+        "context": 152,
+        "payload_hex": "00c8"
+      },
+      {
+        "frame": 1788,
+        "time": 1793128393.7496388,
+        "context": 155,
+        "payload_hex": "00c8"
+      },
+      {
+        "frame": 1827,
+        "time": 1793128408.8846095,
+        "context": 159,
+        "payload_hex": "00c8"
+      },
+      {
+        "frame": 1864,
+        "time": 1793128423.9496298,
+        "context": 162,
+        "payload_hex": "00c8"
+      }
+    ],
+    "foreign_type1_pages": []
+  },
+  "response_limit": "All seven original type1 remote requests received matching ID13 payload00c8. No parent1 publication for target4000000007bad13f appears on observer connection2 in the closed full trace. Earlier foreign parent0/2 pages were actually delivered517/520; these are distinct from the requested type1 full profile.",
+  "source_boundary": {
+    "file": "v2/internal/bap/public_peers.go",
+    "sha256": "5da862d226210db2b83c6248de0a25759d8489617e368edd23d45510eb19a53d",
+    "lines": "sendPublicPeerResources123-132 accepts only type0/type2; type1 returnsfalse from that path.",
+    "limit": "This is an exact local routing boundary, not a complete diagnosis of every fallback path or proof of a single root cause. No public/private page broadening, packet patch or schema change was made."
+  },
+  "oracle_limit": "Neither a visible CompactClass widget nor a Class-only contrast is qualified. This does not show CompactClass unused or invalidate its source-supported name. RPCN peer text is not Account.DisplayName verification.",
+  "responsiveness": "The loading view is not claimed as a disconnection or full game stall. Original19 and guarded post-return actor snapshot20 prove later UI/world responsiveness; native stopped intentionally afterward.",
+  "evidence": {
+    "root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/presentation/client/identity-compact-005/sealed-case",
+    "manifest_sha256": "dd663b6eb3d44b362487549a2920dd34c45529ce323a35ab29e7a41330b18f38",
+    "PNG_files": [
+      "16-remote-game-details-hover.png",
+      "17-remote-inspect-open.png",
+      "18-remote-inspect-settled.png",
+      "19-world-return.png"
+    ],
+    "original_prefix": "paired-inspect-prefix-002.jsonl",
+    "prefix_sha256": "fade5c3ca0cbd92d1aa5af0dccddc2f4cf35f8839754795754a312f3ca52a540",
+    "closed_derivation": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/presentation/client/identity-compact-005/closed-inspect-wire-boundary.json"
+  },
+  "next": "A separate scoped full-profile response/source qualification is required before reusing this Inspect screen as an oracle. No further paired run or fix is requested here."
+}

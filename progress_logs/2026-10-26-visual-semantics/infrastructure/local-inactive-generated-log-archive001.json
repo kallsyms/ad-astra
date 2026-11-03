@@ -1,0 +1,21 @@
+{
+  "id": "infrastructure.local_inactive_generated_log_archive001",
+  "created_utc": "2026-10-29T11:54:54.303504+00:00",
+  "authorization": "Existing user old-experiment/log cleanup authorization and root urgent local headroom task; exact old generated logs preserved locally.",
+  "archive": ".d1/runlogs/inactive-generated-logs-20261029-001.tar.gz",
+  "archive_bytes": 132166526,
+  "archive_sha256": "ee2b8bb34d2c4fd0174e731633f7896e5184206b98b34b2f9ee0b41afceafe5f",
+  "manifest": ".d1/runlogs/inactive-generated-logs-20261029-001.manifest.json",
+  "manifest_sha256": "3b06deddd9cbb4f4ea79e248c914f428bd06fad730de19d554784fad8e19aadb",
+  "files": 5659,
+  "original_bytes": 693284144,
+  "every_entry_bytes_SHA256_verified_before_original_unlink": true,
+  "mode_and_mtime_ns_retained_in_manifest": true,
+  "open_file_and_process_reference_exclusions": true,
+  "only_mtime_older_than_7days": true,
+  "active_logs_sessions_source_builds_games_secrets_and_run_state_untouched": true,
+  "restore": "Extract exact basename from the local tar.gz into .d1/runlogs; verify SHA256 and restore mode/mtime_ns from manifest.",
+  "reclaimed_allocated_bytes": 572571648,
+  "free_bytes_after": 1073278976,
+  "archive_and_manifest_mode": "0600; original per-log modes remain in tar headers/manifest"
+}

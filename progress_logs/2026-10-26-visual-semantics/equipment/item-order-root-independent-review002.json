@@ -1,0 +1,339 @@
+{
+  "review": {
+    "review_id": "root-equipment-item-order002",
+    "reviewer": "root",
+    "lane": "equipment",
+    "case_ids": [
+      "equipment::sym_f6f769eeaf5b22b4842a509f",
+      "equipment::equipment.native.reference.item_order.drawer"
+    ],
+    "status": "verified-causal",
+    "covered_source_ids": [
+      "sym_f6f769eeaf5b22b4842a509f"
+    ],
+    "acceptance_scope": "Two existing carried Primary weapons exchange drawer cells when only their ItemOrder values40/57 are swapped, then return when restored. Exact native complete selected bodies isolate the two order leaves; headerNextItemOrder59 held.",
+    "evidence": [
+      "equipment/eq-reference-item-order-002-result.json",
+      "equipment/re-reference-order-001/closed-phase-summary-002.json",
+      "equipment/re-reference-order-001/native-comparison-002.json",
+      "equipment/re-reference-order-001/background-publication-qualification-002.json",
+      "equipment/item-order-root-independent-review002.json"
+    ],
+    "independent_review": [
+      "Verified three whole original trace hashes and eight original PNG hashes; viewed six readable named tooltips and two unobscured drawer grids. Khvostov7G-02 row1/col0 and TraxCallumII row0/col2 exchange in B and return in A2; other four icons stay put.",
+      "Independently decoded full original native80801743/80801714 selected frames40/64/44 with pristine ELF:12901bytes each, complete consumption and zero padding. Exactly slots93/95 entryfield3 change biased57/40 to40/57; four changed bits17339/17343/17701/17705; A2 byte-identical to A.",
+      "Independently decoded every partial selected update: only fields7 or9/14, never referencefield3. Native80801810 compact activity differs only Joinfield4; all other46 S7b children match exactly as multisets.",
+      "Reviewed fixture/restoration and database field comparisons: only two meta1 cells prepared; account.updated_at and session/sequence lifecycle changes separately identified, no equip/item action. Both owned containers stopped and original configuration restored."
+    ],
+    "not_claimed": [
+      "HeaderNextItemOrder59 held, not visually qualified.",
+      "No global comparator formula, rarity/type precedence, acquisition-age meaning or arbitrary item equivalence.",
+      "First setup stalled before B; successful A later neutral move also stalled after both readable pair hovers. These limits remain recorded, not represented as recovery proof.",
+      "Whole network streams are not identical: participation/join/clock publications differ as explicitly decoded."
+    ]
+  },
+  "native_computation": {
+    "A": {
+      "frame": 40,
+      "bytes": 12901,
+      "sha256": "c725adcf91b4ff2bb62d1374fee56ebd9856461127f8200337b0836b2284ea75"
+    },
+    "B": {
+      "frame": 64,
+      "bytes": 12901,
+      "sha256": "ac1ff8e839da51d363342481d3445a08cc3913729c0683673fee471d55edc436"
+    },
+    "A2": {
+      "frame": 44,
+      "bytes": 12901,
+      "sha256": "c725adcf91b4ff2bb62d1374fee56ebd9856461127f8200337b0836b2284ea75"
+    },
+    "delta": [
+      [
+        "/0/3/1/93/0/3",
+        2147483705,
+        2147483688
+      ],
+      [
+        "/0/3/1/95/0/3",
+        2147483688,
+        2147483705
+      ]
+    ],
+    "restored": true,
+    "changed_bits": [
+      17339,
+      17343,
+      17701,
+      17705
+    ]
+  },
+  "background_computation": {
+    "A": {
+      "compact_nonjoin_values": [
+        [
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          2305843009464524488,
+          32767,
+          128,
+          [
+            2147483668,
+            2147483649,
+            [
+              0,
+              2147483768,
+              33594
+            ]
+          ]
+        ],
+        [
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null
+        ]
+      ]
+    },
+    "B": {
+      "compact_nonjoin_values": [
+        [
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          2305843009464524488,
+          32767,
+          128,
+          [
+            2147483668,
+            2147483649,
+            [
+              0,
+              2147483768,
+              33594
+            ]
+          ]
+        ],
+        [
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null
+        ]
+      ]
+    },
+    "A2": {
+      "compact_nonjoin_values": [
+        [
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          2305843009464524488,
+          32767,
+          128,
+          [
+            2147483668,
+            2147483649,
+            [
+              0,
+              2147483768,
+              33594
+            ]
+          ]
+        ],
+        [
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null,
+          null
+        ]
+      ]
+    }
+  },
+  "original_source_paths": {
+    "A-decrypted_bap.frozen.jsonl": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-reference-item-order-002/phase-A/decrypted_bap.frozen.jsonl",
+    "A-native-evidence.json": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-reference-item-order-002/phase-A/native-evidence.json",
+    "A-closure.json": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-reference-item-order-002/phase-A/closure.json",
+    "A-visual-observation.json": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-reference-item-order-002/phase-A/visual-observation.json",
+    "B-decrypted_bap.frozen.jsonl": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-reference-item-order-002/phase-B/decrypted_bap.frozen.jsonl",
+    "B-native-evidence.json": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-reference-item-order-002/phase-B/native-evidence.json",
+    "B-closure.json": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-reference-item-order-002/phase-B/closure.json",
+    "B-visual-observation.json": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-reference-item-order-002/phase-B/visual-observation.json",
+    "A2-decrypted_bap.frozen.jsonl": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-reference-item-order-002/phase-A2/decrypted_bap.frozen.jsonl",
+    "A2-native-evidence.json": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-reference-item-order-002/phase-A2/native-evidence.json",
+    "A2-closure.json": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-reference-item-order-002/phase-A2/closure.json",
+    "A2-visual-observation.json": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-reference-item-order-002/phase-A2/visual-observation.json",
+    "restoration-receipt.json": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-reference-item-order-002/restoration-receipt.json",
+    "independent-order-evidence.json": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-reference-item-order-002/independent-order-evidence.json",
+    "A-first-tooltip.png": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/client/937-order2-A-Khv-correct/002-wait.png",
+    "A-second-tooltip.png": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/client/938-order2-A-Trax-correct/002-wait.png",
+    "B-first-tooltip.png": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-reference-item-order-002/phase-B/character-pair-flow/012-wait.png",
+    "B-second-tooltip.png": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/client/946-order2-B-Khv-hover/002-wait.png",
+    "A2-first-tooltip.png": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-reference-item-order-002/phase-A2/character-pair-flow/012-wait.png",
+    "A2-second-tooltip.png": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/client/953-order2-A2-Trax-hover/002-wait.png",
+    "B-grid.png": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-reference-item-order-002/phase-B/character-pair-flow/016-wait.png",
+    "A2-grid.png": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-reference-item-order-002/phase-A2/character-pair-flow/016-wait.png"
+  },
+  "reviewed_file_hashes": [
+    {
+      "file": "A-closure.json",
+      "sha256": "3c238d68e16f430d92a83fb5605b2eb805348c933ef186777c8eee51922eaefa",
+      "bytes": 3782
+    },
+    {
+      "file": "A-decrypted_bap.frozen.jsonl",
+      "sha256": "320e91720c8514a08e5c5770cb5b4df65dfd1da4f1da1895e62895d408ce5722",
+      "bytes": 123642
+    },
+    {
+      "file": "A-first-tooltip.png",
+      "sha256": "b7c6d01005eb1b5de282a54fb4dff963fecef262bb386aa4ec819aa5c8856a00",
+      "bytes": 449631
+    },
+    {
+      "file": "A-native-evidence.json",
+      "sha256": "3eb944f6be08bf105640eb581088b7e07126cb14b14b4bc7af22635ef428ee0a",
+      "bytes": 1958007
+    },
+    {
+      "file": "A-second-tooltip.png",
+      "sha256": "044f75ff2db10cd223b3112d81592936f4104d34fbf09cd6dfebb972486c544c",
+      "bytes": 449867
+    },
+    {
+      "file": "A-visual-observation.json",
+      "sha256": "b0b07711f3279a4a8f7a16250d08ca1768f201499bf53ac9e2d9467399753e30",
+      "bytes": 1468
+    },
+    {
+      "file": "A2-closure.json",
+      "sha256": "76719de5934d47f01983b947b65d4f067156ad0d7efb75d8734fb51d64440df5",
+      "bytes": 3473
+    },
+    {
+      "file": "A2-decrypted_bap.frozen.jsonl",
+      "sha256": "5e009435eee758da1b63ef373a2f5b40eefa8a2e308b94df57852aa5bcd9301e",
+      "bytes": 116326
+    },
+    {
+      "file": "A2-first-tooltip.png",
+      "sha256": "ebeee5101454c6e24ff4eb7d0402dd91e721375c8e32fbdc3cf5a3d47640cf73",
+      "bytes": 462946
+    },
+    {
+      "file": "A2-grid.png",
+      "sha256": "a10c1ec02a9fa64b02b945045d5e12875702f0da83384d33c732be74b80e53ab",
+      "bytes": 503917
+    },
+    {
+      "file": "A2-native-evidence.json",
+      "sha256": "33f9d43b95156800ec6e051b42c6e347e4111e1f879f09cadc9ff7f7b0123676",
+      "bytes": 2013182
+    },
+    {
+      "file": "A2-second-tooltip.png",
+      "sha256": "8ea1f5630553ffec46475dfb288ceb4fb81bd0102031c14d77b295fbe62bd462",
+      "bytes": 414494
+    },
+    {
+      "file": "A2-visual-observation.json",
+      "sha256": "1414432413aac8bdfe35835b04d76554081100a2a855668911fd1c7830edb9f2",
+      "bytes": 1137
+    },
+    {
+      "file": "B-closure.json",
+      "sha256": "8a810bbe106fdcb0b12adf1aab5bdb9b25bac19765d47369b156f76a241f9999",
+      "bytes": 3576
+    },
+    {
+      "file": "B-decrypted_bap.frozen.jsonl",
+      "sha256": "c5702054e6cbea2cf635f36b37da7aae3c79b9058a648da546e8043ceded88c9",
+      "bytes": 115530
+    },
+    {
+      "file": "B-first-tooltip.png",
+      "sha256": "0bce64d908ef07bc59c071e3e64e7b5992ae2a687beb08dbebb29f203d2a6cdb",
+      "bytes": 476623
+    },
+    {
+      "file": "B-grid.png",
+      "sha256": "c86f74258b5d36b732695610be8edd7b30c7bcd6dc0fa223858f5f17283566fc",
+      "bytes": 503859
+    },
+    {
+      "file": "B-native-evidence.json",
+      "sha256": "9add6ade656e5d5d4aa21bd7ae372ebbd94e520683683e5c872f94fbea27206b",
+      "bytes": 1958018
+    },
+    {
+      "file": "B-second-tooltip.png",
+      "sha256": "932efaf9f55a542cec44eda4454616639c3ca09af75553f2b355ae862487d184",
+      "bytes": 409380
+    },
+    {
+      "file": "B-visual-observation.json",
+      "sha256": "2d60ec5d17481d64fba3c102df4767d4336fcf696a27c02ca382251d1a8358ce",
+      "bytes": 1245
+    },
+    {
+      "file": "independent-order-evidence.json",
+      "sha256": "797bdd4d4e72ebf6091f1f1dd7ea8dbd9bff35dacce79920e98560af4895ed7b",
+      "bytes": 2971138
+    },
+    {
+      "file": "remote-paths.json",
+      "sha256": "4366e486c579e9aa9a04ee78913d27b5bc5c7c2e30075a08c3d8c4b3adc8b701",
+      "bytes": 3488
+    },
+    {
+      "file": "restoration-receipt.json",
+      "sha256": "9311e7e5b73d5c97fc7184dcfbe69a55159b76e10662cb768bd37c3b2d929bb8",
+      "bytes": 1568
+    },
+    {
+      "file": "root-background-review.json",
+      "sha256": "8617252f1eebf05633f6b530464567eeae49e666c1f358322dccd9cb5a3472df",
+      "bytes": 1534
+    },
+    {
+      "file": "root-native-review.json",
+      "sha256": "c8127d0bdfd048e2e97b717a0760f02d2d19d46979de70f31e76209ef6eb789a",
+      "bytes": 647
+    }
+  ],
+  "nas_manifest_sha256": "c2eee327afff937f8643c967fed0ffe9b316ecaba6788516f3c5ce927e209ee4"
+}

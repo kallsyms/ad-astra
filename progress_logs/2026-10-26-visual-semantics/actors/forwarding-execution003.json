@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "/usr/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-parallel",
+    "1",
+    "-count=1",
+    "-run",
+    "^TestActorForwardingWitness003$",
+    "-overlay",
+    "/tmp/d1-actor-forwarding-witness001/overlay003.json",
+    "./v2/internal/bap"
+  ],
+  "cwd": "/home/nickgregory/d1-visual-semantics-20261026/presentation/build-f39-selector010/source",
+  "environment_overrides": {
+    "GOMAXPROCS": "2",
+    "D1_ACTOR_FORWARDING_WITNESS003": "/tmp/d1-actor-forwarding-witness001/actual-constructor-builder-records003.jsonl"
+  },
+  "go_version": "go version go1.24.13 linux/amd64",
+  "started_unix": 1793469666.9911187,
+  "finished_unix": 1793469712.171006,
+  "exit_code": 0,
+  "helper_sha256": "7cf251b1a08d8b678f989faabe7ada3753ba721b460d62538090145087a0ed40",
+  "output_records": 32,
+  "runtime_access": false,
+  "production_files_modified": false,
+  "predecessors": [
+    "001 successful auth-only definition witness retained",
+    "002 incorrectly required a sensed schema on every constructor; Guardian trigger has none, so refused before trigger/builder rows;003 uses the actual source declaration including nil sensed schema"
+  ]
+}

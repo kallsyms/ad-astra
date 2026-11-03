@@ -1,0 +1,31 @@
+--- review001/private-player-tokens-fixture.go
++++ current/private-player-tokens-fixture.go
+@@ -171,9 +171,10 @@
+ func (fixture *visualProbeFixture) applyPlayerTokensLocked(request visualSemanticsProbeRequest, activity *activityInstance, session *Session, core *selectedAccountCore, contextRecord map[string]any) (any, error) {
+ 	command := storySensorCommand{Role: 1, Registry: request.Registry, Name: request.SensorName, Family: request.Family}
+ 	key, err := command.sensorKey(core.Catalog)
++	wire := session.restorationWire()
+ 	if err != nil || request.Action == "inspect" || request.Catalog != "devils-lair" || request.Registry != 0x4786c0e0 ||
+ 		request.Family != 12 || request.SensorName != "players[0]" || request.ExpectedSessionID != session.id ||
+-		session.restorationWire().current.Index != 152 || len(request.SetupState) != 0 || len(request.Parameters) != 0 {
++		wire.current == nil || wire.current.Index != 152 || len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+ 		session.mu.Unlock()
+ 		return nil, fmt.Errorf("token adapter requires the exact owned Current 152 primary player")
+ 	}
+@@ -182,7 +183,6 @@
+ 		session.mu.Unlock()
+ 		return nil, err
+ 	}
+-	wire := session.restorationWire()
+ 	if request.Action == "capture" {
+ 		_, exists := fixture.Baselines[request.BaselineID]
+ 		if exists || request.Field != "" || len(request.Value) != 0 {
+@@ -228,7 +228,7 @@
+ 	committed := core.MissionAuthority[key]
+ 	contextRecord["committed"] = committed
+ 	contextRecord["sensor_sequence_after"], contextRecord["response_context_after"] = wire.sensorSequence, wire.responseContext
+-	if record, err := committed.record(false); err == nil {
++	if record, err := missionCommandRecord(committed, false); err == nil {
+ 		contextRecord["committed_record_bits"], contextRecord["committed_record_hex"] = record.Bits, hex.EncodeToString(record.Data)
+ 		contextRecord["committed_record_evidence"] = "re-encoded retained authority; original S05 trace is independent required evidence"
+ 	}

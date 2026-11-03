@@ -1,0 +1,43 @@
+{
+  "metadata_asset": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-stopping-consumer-003/film-receiver-extract-002/tags/80aa9a07_ref-8080058a_type-10_subtype-00.bin",
+  "metadata_sha256": "3746faaab904526000ab8b5c72df117e44e453b2d95387c61048592c1aa0b782",
+  "selected_pairs": [
+    {
+      "wrapper": "00291aa0",
+      "wrapper_pair_offset": "0x48",
+      "loader_row0_expression": "base + read32(base+10) +20",
+      "row_index": 2,
+      "raw_row_offset": "0x50",
+      "raw_resolved_pair_offset": "0x58",
+      "configured_class": "80802b63",
+      "configured_ordinal": 9,
+      "registry_row": "01366920",
+      "OPD": "01857c20",
+      "receiver_adjustment_word": "00000000",
+      "callback": "0042ae44",
+      "initial_serialized_pair": [
+        0,
+        0
+      ]
+    },
+    {
+      "wrapper": "002920a8",
+      "wrapper_pair_offset": "0x98",
+      "loader_row0_expression": "base + read32(base+10) +20",
+      "row_index": 7,
+      "raw_row_offset": "0xa0",
+      "raw_resolved_pair_offset": "0xa8",
+      "configured_class": "80802b63",
+      "configured_ordinal": 11,
+      "registry_row": "01366940",
+      "OPD": "01857c58",
+      "receiver_adjustment_word": "00000000",
+      "callback": "0042c530",
+      "initial_serialized_pair": [
+        0,
+        0
+      ]
+    }
+  ],
+  "correction": "Compare actual loader and wrapper address expressions, not a guessed array/header base. Same metadata base/relative cancel. Receiver identity still uses separately qualified selected export and ordinary metadata load route."
+}

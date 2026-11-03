@@ -1,0 +1,84 @@
+{
+  "id": "P15-Crucible-parent-visibility-source009",
+  "status": "source_qualified_fixture_prerequisite_not_visual_acceptance",
+  "context_catalog": {
+    "path": "captures/ps3/analysis/20261016-unlock-expression-contexts/contexts.json.gz",
+    "sha256": "fce47838def2d0c179832ada667641a8a88cbc6166b0783eb9b4b0d122b1d356"
+  },
+  "active_Clash_hidden_state": {
+    "id": "director:80a5e243:2c2d96c8:state:3",
+    "kind": "director_group_state",
+    "tag": "80a5e243",
+    "group": "2c2d96c8",
+    "offset": 8292,
+    "state": 0,
+    "activities": [
+      {
+        "node_index": 95,
+        "public_hash": "3e5612af",
+        "name": "Clash"
+      }
+    ],
+    "expression_field_offset": 8296,
+    "label": "Director state 0: Clash",
+    "expression": "c5c61019c97f6b19455a923908c3a78d495d140ce35f2ab3536bbbdc43235e30",
+    "read_flags": [
+      98
+    ],
+    "read_scalars": []
+  },
+  "complete_expression": {
+    "steps": [
+      [
+        1,
+        98
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "tree": [
+      "not",
+      [
+        "flag",
+        98
+      ]
+    ]
+  },
+  "native_state_consumer": "00c367b4 walks states backwards; last matching row wins. 002b8840 only considers member activities when state>2. notes/unlock-expression-contexts.md records the pristine native check.",
+  "public_manifest": {
+    "sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+    "book_hash": "da94f5b2",
+    "book_name": "The Crucible",
+    "visible_expression": {
+      "steps": [
+        {
+          "stepOperator": 1,
+          "flagHash": 3638915056,
+          "valueHash": 0,
+          "value": 98
+        }
+      ]
+    }
+  },
+  "typed_fixture_inputs": [
+    {
+      "runtime_id": 98,
+      "native_status": 2,
+      "role": "source-qualified prerequisite for active Clash group visibility; public parent book corroboration"
+    },
+    {
+      "runtime_id": 434,
+      "native_status": 2,
+      "role": "active Clash member condition"
+    }
+  ],
+  "producer": "Existing typed GeneratedSummaryState.UnlockFlags; private fixed policy hook only, no persistent source slot.",
+  "native_input_review": "infrastructure/anomaly-runtime-flag434-source001.json",
+  "limits": [
+    "The public book predicate is corroborating metadata, not a sampled native book call.",
+    "Actual normal Director card availability and Anomaly admission still require observation.",
+    "No earned progression, production PvP implementation or field-semantic pass is claimed."
+  ]
+}

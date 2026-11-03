@@ -1,0 +1,225 @@
+--- a/v2/internal/app/server.go
++++ b/v2/internal/app/server.go
+@@ -144,7 +144,7 @@
+ 
+ 	registry := bap.NewRegistry()
+ 	metrics.Registry.MustRegister(bap.NewMetricsCollector(registry))
+-	gameHandler, err := newGameHTTPHandler(cfg, store)
++	gameHandler, err := newGameHTTPHandler(cfg, accountBindings, store)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -325,7 +325,7 @@
+ 	return runErr
+ }
+ 
+-func newGameHTTPHandler(cfg Config, stores ...*db.Store) (*d1http.Server, error) {
++func newGameHTTPHandler(cfg Config, accountBindings map[string]string, stores ...*db.Store) (*d1http.Server, error) {
+ 	bapIP, bapPort, err := advertisedBAPEndpoint(cfg.BAPMainAddr)
+ 	if err != nil {
+ 		return nil, err
+@@ -347,9 +347,22 @@
+ 		}
+ 		issue = stores[0].IssueLogin
+ 	}
+-	var issueLocal func(context.Context, time.Time) ([]byte, error)
++	var issueLocal func(context.Context, net.IP, time.Time) ([]byte, error)
+ 	if cfg.InsecureLocalAuth && len(stores) > 0 {
+-		issueLocal = stores[0].IssueLocalLogin
++		issueLocal = func(ctx context.Context, peer net.IP, expires time.Time) ([]byte, error) {
++			if accountBindings == nil {
++				return stores[0].IssueLocalLogin(ctx, expires)
++			}
++			accountID, ok := accountBindings[peer.String()]
++			if !ok {
++				return nil, fmt.Errorf("local SignOn peer has no account binding")
++			}
++			view, err := stores[0].WithAccount(ctx, accountID)
++			if err != nil {
++				return nil, err
++			}
++			return view.IssueLocalLogin(ctx, expires)
++		}
+ 	}
+ 	httpConfig := d1http.Config{Metrics: cfg.metrics,
+ 		RPCN: verifier, IssueLogin: issue, IssueLocalLogin: issueLocal,
+--- a/v2/internal/http/server.go
++++ b/v2/internal/http/server.go
+@@ -28,7 +28,7 @@
+ 	Metrics         *observability.Metrics
+ 	RPCN            *rpcnauth.Verifier
+ 	IssueLogin      func(context.Context, string, string, string, time.Time) ([]byte, error)
+-	IssueLocalLogin func(context.Context, time.Time) ([]byte, error)
++	IssueLocalLogin func(context.Context, net.IP, time.Time) ([]byte, error)
+ 	LoginTokenKeys  func(context.Context, []byte) (bapwire.TokenKeys, error)
+ 	SignOn          signon.Options
+ 	ContentManifest manifest.Options
+@@ -162,7 +162,7 @@
+ 	} else {
+ 		var err error
+ 		if s.cfg.IssueLocalLogin != nil {
+-			opts.SessionBlob, err = s.cfg.IssueLocalLogin(r.Context(), opts.SessionExpires)
++			opts.SessionBlob, err = s.cfg.IssueLocalLogin(r.Context(), opts.ObservedClientIP, opts.SessionExpires)
+ 		} else {
+ 			opts.SessionBlob = make([]byte, 32)
+ 			_, err = rand.Read(opts.SessionBlob)
+--- a/v2/internal/http/server_test.go
++++ b/v2/internal/http/server_test.go
+@@ -196,7 +196,7 @@
+ 		srv := New(Config{
+ 			SignOn: signon.Options{RetailRoot: retail, RefreshSeconds: 123,
+ 				ServerTime: time.Unix(1, 0), SessionExpires: time.Unix(2, 0)},
+-			IssueLocalLogin: func(_ context.Context, expires time.Time) ([]byte, error) {
++			IssueLocalLogin: func(_ context.Context, _ net.IP, expires time.Time) ([]byte, error) {
+ 				issuedExpiry = expires
+ 				return credential, nil
+ 			},
+--- a/v2/internal/bap/local_signon_test.go
++++ b/v2/internal/bap/local_signon_test.go
+@@ -22,7 +22,12 @@
+ 		t.Fatal(err)
+ 	}
+ 	defer store.Close()
+-	handler := d1http.New(d1http.Config{IssueLocalLogin: store.IssueLocalLogin, SignOn: signon.Options{RetailContent: true}})
++	handler := d1http.New(d1http.Config{
++		IssueLocalLogin: func(ctx context.Context, _ net.IP, expires time.Time) ([]byte, error) {
++			return store.IssueLocalLogin(ctx, expires)
++		},
++		SignOn: signon.Options{RetailContent: true},
++	})
+ 	var previous []byte
+ 	for range 2 {
+ 		rec := httptest.NewRecorder()
+--- /dev/null
++++ b/v2/internal/app/local_signon_bindings_test.go
+@@ -0,0 +1,130 @@
++package app
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"net/http"
++	"net/http/httptest"
++	"path/filepath"
++	"testing"
++	"time"
++
++	"github.com/kallsyms/ad-astra/internal/wire"
++	"github.com/kallsyms/ad-astra/v2/internal/db"
++)
++
++func localSignOnRequest(t *testing.T, handler http.Handler, remote, forwarded string, status int) []byte {
++	t.Helper()
++	request := httptest.NewRequest(http.MethodPost, "https://www1.signon.deadorbit.net/SignOn", nil)
++	request.RemoteAddr = remote
++	request.Header.Set("X-Forwarded-For", forwarded)
++	request.Header.Set("Forwarded", "for="+forwarded)
++	recorder := httptest.NewRecorder()
++	handler.ServeHTTP(recorder, request)
++	if recorder.Code != status {
++		t.Fatalf("SignOn status = %d, want %d", recorder.Code, status)
++	}
++	if status != http.StatusOK {
++		return nil
++	}
++	root, err := wire.Parse(recorder.Body.Bytes())
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, field := range root {
++		if field.Number != 2 {
++			continue
++		}
++		success, err := wire.Parse(field.Bytes)
++		if err != nil {
++			t.Fatal(err)
++		}
++		for _, field := range success {
++			if field.Number == 4 && len(field.Bytes) == 32 {
++				return field.Bytes
++			}
++		}
++	}
++	t.Fatal("SignOn did not return a typed login credential")
++	return nil
++}
++
++func TestLocalSignOnUsesObservedPeerBindings(t *testing.T) {
++	ctx := context.Background()
++	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "bindings.sqlite"), "none")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer store.Close()
++	first, err := store.EnsureDefaultAccount(ctx)
++	if err != nil {
++		t.Fatal(err)
++	}
++	seed, err := store.IssueLogin(ctx, "fixture-issuer", "second", "Second fixture", time.Now().Add(time.Hour))
++	if err != nil {
++		t.Fatal(err)
++	}
++	second, err := store.AuthenticateLogin(ctx, seed)
++	if err != nil {
++		t.Fatal(err)
++	}
++	bindings := map[string]string{"192.0.2.10": first.ID, "192.0.2.11": second, "192.0.2.13": "unavailable-account"}
++	handler, err := newGameHTTPHandler(Config{InsecureLocalAuth: true, BAPMainAddr: "127.0.0.1:10000", HTTPAddr: "127.0.0.1:8080"}, bindings, store)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var previous []byte
++	for _, test := range []struct{ remote, forwarded, account string }{
++		{"192.0.2.10:1000", "192.0.2.11", first.ID},
++		{"192.0.2.11:1001", "192.0.2.10", second},
++		{"[::ffff:192.0.2.10]:1002", "192.0.2.11", first.ID},
++	} {
++		token := localSignOnRequest(t, handler, test.remote, test.forwarded, http.StatusOK)
++		account, err := store.AuthenticateLogin(ctx, token)
++		if err != nil || account != test.account || bytes.Equal(token, previous) {
++			t.Fatal("SignOn credential has wrong ownership or was reused", err)
++		}
++		previous = token
++	}
++	for _, remote := range []string{"192.0.2.99:1003", "malformed", "hostname:1004", "192.0.2.13:1005"} {
++		var before, after int
++		if err := store.DB().QueryRowContext(ctx, "SELECT count(*) FROM login_sessions").Scan(&before); err != nil {
++			t.Fatal(err)
++		}
++		localSignOnRequest(t, handler, remote, "192.0.2.10", http.StatusServiceUnavailable)
++		if err := store.DB().QueryRowContext(ctx, "SELECT count(*) FROM login_sessions").Scan(&after); err != nil || before != after {
++			t.Fatal("unbound peer created a credential", err)
++		}
++	}
++	if _, err := store.CurrentAccount(ctx); !errors.Is(err, db.ErrAmbiguousAccount) {
++		t.Fatal("request login changed the unscoped database selection", err)
++	}
++}
++
++func TestLocalSignOnSoleAccountFallbackRequiresAbsentBindings(t *testing.T) {
++	ctx := context.Background()
++	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "sole.sqlite"), "none")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer store.Close()
++	account, err := store.EnsureDefaultAccount(ctx)
++	if err != nil {
++		t.Fatal(err)
++	}
++	cfg := Config{InsecureLocalAuth: true, BAPMainAddr: "127.0.0.1:10000", HTTPAddr: "127.0.0.1:8080"}
++	handler, err := newGameHTTPHandler(cfg, nil, store)
++	if err != nil {
++		t.Fatal(err)
++	}
++	token := localSignOnRequest(t, handler, "192.0.2.10:1000", "", http.StatusOK)
++	if got, err := store.AuthenticateLogin(ctx, token); err != nil || got != account.ID {
++		t.Fatal("sole-account local login was not preserved", err)
++	}
++	configured, err := newGameHTTPHandler(cfg, map[string]string{}, store)
++	if err != nil {
++		t.Fatal(err)
++	}
++	localSignOnRequest(t, configured, "192.0.2.10:1000", "", http.StatusServiceUnavailable)
++}

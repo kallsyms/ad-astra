@@ -1,0 +1,199 @@
+{
+  "id": "actor-route-parameter-index-naming002",
+  "status": "focused-validation-passed-awaiting-root-final-review",
+  "source_id": "sym_683ce1af8cbda14d1f026d74",
+  "historical_case_id": "actors::go.bap.ActorRouteState.Operation",
+  "current_symbol": "bap.ActorRouteState.ParameterIndex",
+  "legacy_json_key": "Operation",
+  "native_contract": "Native route80800836+2c/full authority80800868+58 is queued with a reference, then indexes its float parameter table before transform evaluation. Neutral name; no action/waypoint enum or authored index-domain claim.",
+  "compatibility": {
+    "int64_and_guard_range_unchanged": true,
+    "all11_mechanical_reversals_byte_exact": true,
+    "wire_algorithm_and_all_values_unchanged": true,
+    "actual_retained_native_bodies": [
+      {
+        "frame": 2337,
+        "bits": 308,
+        "parameter": 1
+      },
+      {
+        "frame": 2380,
+        "bits": 308,
+        "parameter": 0
+      }
+    ],
+    "native_decode": "Both complete original authorities+wrapper fields decode with pristine native descriptors and4zero-padding bits. No replay/native process.",
+    "legacy_tool_output": "tools/offline_actor_record.py historical JSON field operation remains unchanged for compatibility; Go JSON Operation remains unchanged by tag."
+  },
+  "validation": {
+    "host": "epyc2",
+    "GOMAXPROCS": 2,
+    "go_parallel": 2,
+    "remote_base": "/home/nickgregory/d1-env-cinematic-revision048-migration",
+    "final_overlay": "/tmp/d1-actor-route-parameter-index001/overlay002.json",
+    "effective_overlay_inputs_hash_checked": 20,
+    "matching_unchanged_base_inputs": 2528,
+    "passed_top_level": 5,
+    "passed_including_subtests": 9,
+    "passed_tests": [
+      "TestGuardianCommandRefreshRetainsOmittedNativeSlot",
+      "TestActorNamedPhasePreservesLiveAuthority",
+      "TestActorNamedArgumentsRejectInvalidOrUnownedWrites",
+      "TestActorRouteParameterIndexPreservesNativeFixtureAndLegacyJSON/2337",
+      "TestActorRouteParameterIndexPreservesNativeFixtureAndLegacyJSON/2380",
+      "TestActorRouteParameterIndexPreservesNativeFixtureAndLegacyJSON",
+      "TestNativeActorSensedArrayPreservesFollowingFields/guardian",
+      "TestNativeActorSensedArrayPreservesFollowingFields/tower",
+      "TestNativeActorSensedArrayPreservesFollowingFields"
+    ],
+    "package_elapsed_seconds": 1.7690000000000001,
+    "first_attempt": "Test-only os.ReadFile could not observe a new fixture via Go overlay; existing four controls passed but new fixture assertion did not run. Preserved tests001/source001. Successor embeds exactly the same original fixture and passes all methods.",
+    "input_path_preservation": "After editing the new test, the initial remote test path was briefly overwritten during staging, then restored byte-exactly to its original manifest SHA before any successor test. Final successor uses a distinct input002 path/overlay002. No test ran during the temporary overwrite.",
+    "scope": "Only the recorded focused methods on this exact effective snapshot; not current serving-source identity or full-repo CI."
+  },
+  "current_source_pins": [
+    {
+      "path": "v2/internal/bap/guardian_scene_commands.go",
+      "bytes": 28911,
+      "sha256": "f3152a50b0c4fe91cf0cce6f84102d2df6098fac3e4a0a4989ddedb16ba263de"
+    },
+    {
+      "path": "v2/internal/bap/actor_named_arguments.go",
+      "bytes": 1973,
+      "sha256": "5e8db3682ef610a6b8c20e099e2c99bc5e4d17c399cadf29721f108427ca2c09"
+    },
+    {
+      "path": "v2/internal/bap/actor_named_arguments_test.go",
+      "bytes": 3909,
+      "sha256": "ae4ad34ff29e4c1fe419195e7cc9f91c1ce6b991d1c6343ebf45c2579c20dd3c"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "bytes": 106916,
+      "sha256": "7459c54c3892f200d8acc1ecbdfd09efc9a20f7a58f66cec0f7f3b5244aa4896"
+    },
+    {
+      "path": "v2/internal/bap/fallen_saber_population.go",
+      "bytes": 5110,
+      "sha256": "9f52b47cfe3977f45f1a50428dc86e1653eb86af4e648fb12e2072dcd7a36146"
+    },
+    {
+      "path": "v2/internal/bap/blighted_chalice_population.go",
+      "bytes": 6970,
+      "sha256": "899fe81d0042b7ea4290ab2e8b073faecfbe9f80d38bb45b4f006064221d56af"
+    },
+    {
+      "path": "v2/internal/bap/crotas_end_council_test.go",
+      "bytes": 5232,
+      "sha256": "68c1ad36df42249bc3bc4c9bc3aa362c28a85ac475bd80123d8ac89319e33310"
+    },
+    {
+      "path": "v2/internal/bap/actor_sensor_state.go",
+      "bytes": 10354,
+      "sha256": "4cd7501f3c7b9ed325e07faf02366a82d8e89eb2e070678cbe551c0d8ccde483"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "bytes": 84705,
+      "sha256": "8588e158e956b12e8468cabf8052d4dcdf7b5b1885350a409a16541ca069c42b"
+    },
+    {
+      "path": "v2/internal/bap/exclusion_zone_transport.go",
+      "bytes": 10945,
+      "sha256": "1567d2713cc657acf173da5e7b673be657071f1102ba86392b0180d052bf468f"
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_effect_commands.go",
+      "bytes": 68726,
+      "sha256": "14658b678a138d7a0f68baca85c2039d7bf7c8c6c45d0a01a8e05294fc75385c"
+    },
+    {
+      "path": "v2/internal/bap/actor_route_parameter_test.go",
+      "bytes": 1840,
+      "sha256": "dc6d4a1256787beb3babafb125c651c20b44def7beeedba56b397ee1c3d3457d"
+    },
+    {
+      "path": "v2/internal/bap/testdata/actor-route-parameter-native.json",
+      "bytes": 1938,
+      "sha256": "be6e463eca91e33cd3dbcdd13b3bcbb3abad7e625794517b4c35d090cf0617be"
+    }
+  ],
+  "proof_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/actor-route-parameter-index001/proposal001.json",
+      "bytes": 2465,
+      "sha256": "7f4043252c738862328ba78eb22dce6964d790330545c919b9b053f6b4893a10"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/actor-route-parameter-index001/native-source001.json",
+      "bytes": 5721,
+      "sha256": "ea812af307b173b3a4d524c7b8a1996a4c4e66d51b89904ad468639433a0bdd5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/actor-route-parameter-index001/use-audit001.json",
+      "bytes": 9337,
+      "sha256": "0ff40c041f75e1366faa9df55214da7d3191e929fd4372cb21e05cf68775d97b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/actor-route-parameter-index001/native-fixture-decode001.json",
+      "bytes": 10104,
+      "sha256": "bad96352f3298fda1de51713101600c7be0423ae529adbb9b65a72efc9af9b19"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/actor-route-parameter-index001/mechanical-compatibility001.json",
+      "bytes": 3760,
+      "sha256": "43bfd55e89e8410f03ad47bbb289e1a49731a00728d16ae5638d134d55209352"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/actor-route-parameter-index001/naming002.patch",
+      "bytes": 27981,
+      "sha256": "eafbf577df0d8b519204076a2bc6f0bc0b4258dcc40e456d7113c8bd8fe96739"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/actor-route-parameter-index001/current-source-delta002.json",
+      "bytes": 5904,
+      "sha256": "1edb630a2b068e33d975ae9f1e6d4cf4f63a43ca8dbe7ff1d5831cb4fc305024"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/actor-route-parameter-index001/remote-tests001.jsonl",
+      "bytes": 7112,
+      "sha256": "b4733f8ffd4232381b1f9e45d9f9508674ac5f2a9bb26f14f1ea604795991f1f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/actor-route-parameter-index001/remote-tests002.jsonl",
+      "bytes": 8767,
+      "sha256": "b727184a55bc7fd7e2c00237993f15bd884f4b59e47b089a5853eb46d24cbc3b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/actor-route-parameter-index001/remote-test-exit001.json",
+      "bytes": 458,
+      "sha256": "514aa6c980da343c90c33bbe0f1160efa4f1c435c0de71332df3bd443d8f4d2e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/actor-route-parameter-index001/remote-test-exit002.json",
+      "bytes": 498,
+      "sha256": "bfc9dbe2fe8f1fbb5a4047ee87d4bbd42bfb1d9f10361a9789cda789a8175958"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/actor-route-parameter-index001/remote-overlay001.json",
+      "bytes": 3930,
+      "sha256": "eff98b62f3d50db6ae8f4fc143c1ce0149e935873182237285eb4f8b0334e483"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/actor-route-parameter-index001/remote-overlay002.json",
+      "bytes": 3917,
+      "sha256": "e385b28e4ba69c5fecf6ff0c34cca40903fc442204138c02d27fe9158be65376"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/actor-route-parameter-index001/first-runtime-fixture-test.go.txt",
+      "bytes": 1815,
+      "sha256": "aebbfc918d39ec32ff4835bc2c9f4ea34d520dfa27c690d1179b1018a9646247"
+    }
+  ],
+  "notes_current_role": "notes/encounter-native-semantics.md",
+  "no_visual_promotion": true,
+  "owner_status_or_id_change": false,
+  "root_or_master_edit": false,
+  "runtime": false,
+  "Go_slot_released": true
+}

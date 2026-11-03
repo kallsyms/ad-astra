@@ -1,0 +1,62 @@
+{
+  "status": "source-only installed context delegation boundary",
+  "installed_context": {
+    "tag": "80aae2f4",
+    "bytes": 1564,
+    "sha256": "51f13b030a1a9ca4842a2a9c80265d255ce54095d8d01faae90e76b97bd12e50",
+    "runtime_offset": 80,
+    "runtime_class": "8080271e",
+    "class_guid": "e96fc127",
+    "type_pointer_global": "018f1a84",
+    "static_pointer": "01bcf738",
+    "pointer_guid_pair": "01384a20",
+    "registry_row": "018c0564",
+    "table": "0136a360",
+    "count": 15,
+    "registration_method_index": 4,
+    "registration_callback": "004ea914",
+    "measured_initial_reference_runtime_50": [
+      "8080271e",
+      "0000000e",
+      "80aae2f4",
+      "00000050",
+      "8080271e"
+    ],
+    "configured_callback_index": 14,
+    "configured_callback": "004ebf9c",
+    "initial_runtime_94": "ffffffff",
+    "extraction_receipt": "modifier-context-extraction-receipt.json"
+  },
+  "admission": {
+    "wrapper": "005c9ff0 first calls004ea914, then004ecef4.",
+    "receiver_allocation": "004ecef4 calls001089dc with allocator01ad72c0. It resolves the returned resource handle, initializes its receiver state, and stores that handle in context+0x94 at004ed044.",
+    "receiver_contents": "The allocated receiver starts with the calling component reference and three delegate handles. Further current owner/property references are populated at admission. The initial serialized -1 at context+0x94 is not a live admitted-state observation."
+  },
+  "method14_route": [
+    "004ebf9c resolves current context+0x94, then calls004f0a10 while retaining caller arguments.",
+    "004f0a10 resolves the receiver first handle and calls005cabd8. It then visits three subsequent delegate handles and calls004ec01c for each present handle.",
+    "005cabd8 iterates its +0x12c/+0x130 records through004f9b58, then calls004ec01c.",
+    "004ec01c iterates its +0x3c/+0x40 records through004f9b58.",
+    "004f9b58 requires present record references and a resolved byte+0x14 equal to1, then passes the numeric selector0x20 to004f1644.",
+    "004f1644 checks the same readiness state, iterates configured handler records, compares their signed byte selector to0x20, then calls005cb890 only for a matching record."
+  ],
+  "selection_boundary": {
+    "unresolved": "The current admitted receiver and its dynamically assembled records are not yet joined to a specific configured handler that invokes weapon method100. Static method presence, equal output layout and generic script selectors are insufficient.",
+    "readonly_query_assessment": "Reading context+0x94 and its records could describe admitted script receivers, but the present source model still would not establish selection of00305944. No client is booted merely to inventory those records.",
+    "calling_convention_distinction": "00290a28 passes its output argument in r5. The inspected context method14 retains that route.00305944 copies r6 as its output pointer at00305964. These routes are not merged from matching output fields."
+  },
+  "narrow_separate_source_lead": {
+    "function": "0029093c",
+    "meaning": "An existing generic wrapper preserves its fourth input and passes it in r6 to the resolved method; no effect name is assigned.",
+    "sole_direct_executable_caller": "0027a46c within0027a304",
+    "reference_source": "The caller chooses a resolved record +0x64, with separate presence checks; its producer has not been bound to the installed weapon reference at runtime+0x844.",
+    "limit": "One direct-branch scan of this exact wrapper only; indirect calls and other method wrappers remain outside the result."
+  },
+  "instruction_manifest": "context-delegation-instruction-manifest.json",
+  "boot_comparison": "context-delegation-boot-comparison.json",
+  "limits": [
+    "No shooting, stat write, generic framework, serving-source change, client boot or new runtime.",
+    "No damage formula, callback human name, Attack visual pass or global absence claim.",
+    "The unchanged original owned cache observation remains valid with its original narrow limits."
+  ]
+}

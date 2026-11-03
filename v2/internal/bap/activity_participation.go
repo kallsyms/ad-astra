@@ -26,12 +26,13 @@ func writeInitialParticipation(w *SchemaBitWriter) {
 	w.WriteBit(false) // no previous network session
 }
 
-// ActivityParticipationReport describes public admission and roster readiness.
-// FriendSlots and BlockingFlags are not loading phases. Ready is root.1.1.6.
+// ActivityParticipationReport is a diagnostic projection of participation.
+// Unknown3D9 is only the supported 0/1 subset of native root.1.1.6; its bool
+// representation does not establish a native Boolean or readiness meaning.
 type ActivityParticipationReport struct {
-	FriendSlots   int8
-	BlockingFlags uint8
-	Ready         bool
+	SessionMemberSlots int8 `json:"FriendSlots"`
+	BlockingFlags      uint8
+	Unknown3D9         bool `json:"Ready"`
 }
 
 func participationField(body []byte, path ...int) (uint64, error) {
@@ -71,13 +72,13 @@ func DecodeActivityParticipation(body []byte) (ActivityParticipationReport, erro
 	if err != nil {
 		return out, err
 	}
-	ready, err := participationField(body, 1, 1, 6)
+	fieldValue, err := participationField(body, 1, 1, 6)
 	if err != nil {
 		return out, err
 	}
-	if ready != 128 && ready != 129 {
-		return out, fmt.Errorf("invalid participation ready value %d", ready)
+	if fieldValue != 128 && fieldValue != 129 {
+		return out, fmt.Errorf("unsupported participation diagnostic-subset value %d", fieldValue)
 	}
-	out.FriendSlots, out.BlockingFlags, out.Ready = int8(phase^128), uint8(state), ready == 129
+	out.SessionMemberSlots, out.BlockingFlags, out.Unknown3D9 = int8(phase^128), uint8(state), fieldValue == 129
 	return out, nil
 }

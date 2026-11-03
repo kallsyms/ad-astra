@@ -36,6 +36,24 @@ fraction. Stats20 and22 both increment on the two solo death incidents; their
 separate meanings beyond that correlation remain unresolved. Another real32
 array8080440c (capacity24; observed count20) carries activity totals.
 
+The per-player Rewards vector selects displayed item art on the refreshed solo
+Activity Rewards page. A controlled two-snapshot → present-empty → same-two
+trial removed and restored the glove/rifle icons while the player row and
+statistics stayed fixed. Only Rewards and ordinary same-world clock ticks
+changed in the full native scoreboard records. Corresponding Playing/Results
+re-entry bodies matched, and all values in the 14 checked inventory, character,
+quest and award tables remained unchanged. The empty view retained faint cube
+placeholders and a dim footer; this does not assign a loading-state meaning.
+The witness uses existing owned items and qualifies the refreshed-page envelope;
+hot updates, other item counts and multiplayer slots remain separate. See
+[the scoped result](../progress_logs/2026-10-26-visual-semantics/presentation/P04-rewards003-result.json)
+and [independent review](../progress_logs/2026-10-26-visual-semantics/presentation/rewards-root-independent-review003.json).
+
+`ActivityScoreboardPlayer.ClearRewards` is a source publication hint for that
+optional vector. With nil Rewards, false omits the field and true publishes a
+present empty vector; a nonnil Rewards vector wins. The native schema has no
+additional ClearRewards Boolean.
+
 Stat10 is primary-weapon kills and stat11 is their fraction of total kills.
 Owned valid kill incidents carrying tag2396 reconcile exactly with the native
 Restoration/Dark Within/Warmind totals20/28/27. Restoration Q's visible detailed
@@ -44,6 +62,24 @@ counter with their existing idempotent combat reports. Other weapon categories
 remain unimplemented; an old instance without this counter is not backfilled
 from its total kills. See
 `progress_logs/2026-09-18-mission-primary-statistics.md`.
+
+The two featured Mission Summary panels are selected from authored statistic
+groups, so that page does not always expose Primary Weapon Kills or Revives.
+Native `003a4ba8` selects one row from each of groups 1 and 2, weighting each
+eligible row by 0.1 plus 1 for a nonzero statistic on the matching local player.
+`00c082d0` supplies the selector seed from F16 authority `+4c4`, currently named
+`Unknown4C4`; this establishes one use and does not justify a global rename.
+Changing a count from 6 to 3 preserves that weight. A qualified current
+Restoration Summary with 23 authored rows and seed 0 shows Primary Weapon
+Kills **6 → 3 → 6** when only statistic 10 changes; ordinary clock ticks also
+advance. The disclosed HUD-only baseline zeros competing statistic 4 and holds
+the other statistics, descriptor rows, local player and category eligibility
+fixed. This verifies the labeled count without an earned-kill claim. Slot 11
+and 20 are group 255 in this definition, outside featured groups 1/2; their
+ratio/Revives consumers remain unqualified. The earlier setup showed Precision
+Kill Ratio and Orbs and sent no primary treatment. See the
+[bounded source review](../progress_logs/2026-10-26-visual-semantics/presentation/P05-summary-selector-source-review001.json)
+and [reviewed count contrast](../progress_logs/2026-10-26-visual-semantics/presentation/P05-primary002-result.json).
 
 Examples: frame47521 (16:50:03) has 29 kills. Dark Within's final stats delta
 51370 has accumulated39 kills and11 precision kills. Warmind's final accumulated
@@ -156,6 +192,17 @@ from decoded6 to7 to present results; timer0 alone leaves the client in-world.
 Opaque encounter/script control rows remain capture-backed. Captured family15
 and17 records are stripped so reference stats, rewards and clocks cannot
 overwrite generated live state.
+
+In the disclosed nonterminal Results fixture, Summary TIME 15:16, 18:05 and
+18:56 matches the latest F15 clock-only values 9169, 10852 and 11369 in its
+retained 100 ms world. Full statistic records are stale elapsed anchors by
+screenshot time. Native `003a543c` converts the reference into Summary model
+`+40e4`; only Playing adds a current-clock delta, while Results uses the
+received elapsed reference. This is scoped observational consistency: the
+final authored property binding and independent clock causality remain open.
+The fixture continued ordinary elapsed updates and does not establish an
+earned terminal duration or freeze policy. See the
+[independent review](../progress_logs/2026-10-26-visual-semantics/presentation/summary-clock-root-independent-review001.json).
 
 ### Gameplay loadout schema correction
 

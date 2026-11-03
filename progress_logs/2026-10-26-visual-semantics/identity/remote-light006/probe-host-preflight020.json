@@ -1,0 +1,59 @@
+{
+  "checks": [
+    {
+      "name": "unit",
+      "exit": 0,
+      "seconds": 1.2470135688781738,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/remote-light006/source/probe017-hostpreflight020/unit.log",
+      "log_sha256": "6d82a636a2d9ddcf4f859b58674fd959868a4e4c83809f725c76abcfcf5a6928",
+      "before_output_sha256": null,
+      "after_output_sha256": null
+    },
+    {
+      "name": "actual-no-process-refusal",
+      "exit": 2,
+      "seconds": 0.6331627368927002,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/remote-light006/source/probe017-hostpreflight020/actual-no-process-refusal.log",
+      "log_sha256": "6c1cc52e38db72a2c83bf48b1bb1c8891587aef88aefe05f4da97610e3590d57",
+      "before_output_sha256": null,
+      "after_output_sha256": "0a21fc236fe4101868bed695977470aa6309ccb4c9d217a3136d715309e64739"
+    },
+    {
+      "name": "existing-output-refusal",
+      "exit": 1,
+      "seconds": 0.43605875968933105,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/remote-light006/source/probe017-hostpreflight020/existing-output-refusal.log",
+      "log_sha256": "3ee7ec13e8bdd5c19a0e558b1f752fb5d8f0ffdf3c2ede9310424a50ad44b851",
+      "before_output_sha256": "0a21fc236fe4101868bed695977470aa6309ccb4c9d217a3136d715309e64739",
+      "after_output_sha256": "0a21fc236fe4101868bed695977470aa6309ccb4c9d217a3136d715309e64739"
+    }
+  ],
+  "actual_refusal": {
+    "status": "refused",
+    "error_type": "RuntimeError",
+    "error": "tracked RPCS3 process required",
+    "limits": "No native calls, writes, input, retry or semantic promotion",
+    "started": 1793186741.970067,
+    "finished": 1793186742.0412123,
+    "pid": 1,
+    "start_ticks": 1,
+    "source_fixture_sha256": "b09177307189399419090e248a8a6fa2f97f675ec17bd81cde6e9227f066f587"
+  },
+  "source_hashes": {
+    "test_read_received_compact017.py": "f0aca10781440cb89f5bd1214ff2871e363eda657554f9f8c4b2bf377ad0cf7c",
+    "received-cache-probe-source-fixture018.json": "b09177307189399419090e248a8a6fa2f97f675ec17bd81cde6e9227f066f587",
+    "read_received_compact017.py": "bf8489dc1ea958f379111c8c33b40fe57a6bb6fbc4c2cd73eeab4cd06e4d0004",
+    "runtime002-native-live.json": "db90a8b0bf89eae85d9d78a1d6fcdb5335d5c53de5d184ad75855e74089e2ce2"
+  },
+  "read_only_tools_hashes": {
+    "rpcs3ctl.py": "0ef804451985ddab58be4d691ea3b61445161706192a96f77de1a514a5816d1e",
+    "rpcs3_assist_probe.py": "1e271d4ba1dc762c337cee7c0aeb208f01b8383c48f4f2cc34dd58e553fec0a8",
+    "rpcs3_transition_state.py": "b7ec564fdffc6f42771fd9e4f9a01c7cdf8dfb8457820c55888149ea698701e5"
+  },
+  "image_id": "sha256:e76f5145d564bf98f599bbb351bb09315889dac5fd1d013864b6967c7f0485be",
+  "image_entrypoint": [
+    "/bin/bash"
+  ],
+  "explicit_entrypoint": "/usr/bin/python3",
+  "no_live_access": "Ephemeral privatePID namespace/networknone/read-onlyroot; no profile/game/IPC socket mounted; actual missing-process guard refused before PineClient construction. Shared/isolated client containers untouched."
+}

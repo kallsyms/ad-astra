@@ -1,0 +1,68 @@
+package bap
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+// Offline-only recovery of the typed original context from the pinned retained
+// DB. The immutable input is copied before Store.Open applies normal migrations.
+func TestExportNativeStatIndexContext012(t *testing.T) {
+	path, output := os.Getenv("STAT_INDEX_CONTEXT_DB"), os.Getenv("STAT_INDEX_CONTEXT_OUTPUT")
+	if path == "" || output == "" {
+		t.Skip("explicit owned offline context recovery only")
+	}
+	store, err := db.Open(t.Context(), path, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	character, err := store.Character(t.Context(), "titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if character.RuntimeKeyHex != "200000000ef35ec8" || character.Level != 20 || character.Light != 1 {
+		t.Fatal("held original character differs")
+	}
+	items, err := store.ItemsForCharacter(t.Context(), character.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	talents, err := store.ItemTalentsForCharacter(t.Context(), character.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	matched := false
+	for _, item := range items {
+		if item.RuntimeKeyHex == "60000019d4484597" {
+			matched = item.RawBAPKind == 0x8e17 && item.PowerLevel == 2 && item.Container == "equipped"
+		}
+	}
+	if !matched {
+		t.Fatal("held original Marshal differs")
+	}
+	progressions, _, err := loadCharacterProgressions(t.Context(), store, character)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context := struct {
+		Character    db.Character         `json:"character"`
+		Items        []db.Item            `json:"items"`
+		Talents      []db.ItemTalentState `json:"talents"`
+		Progressions [][3]int32           `json:"progressions"`
+	}{character, items, talents, progressions}
+	raw, err := json.Marshal(context)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(output, raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	digest := sha256.Sum256(raw)
+	t.Log("context_sha256", hex.EncodeToString(digest[:]), "bytes", len(raw))
+}

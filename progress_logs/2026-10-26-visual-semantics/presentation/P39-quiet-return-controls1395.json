@@ -1,0 +1,35 @@
+{
+  "id": "P39-quiet-return-controls1395",
+  "status": "PASS",
+  "cases": [
+    {
+      "name": "actual_empty_body_then_valid",
+      "status": "qualified_after_readonly_settle",
+      "read_attempts": 3,
+      "owner_checks": 3,
+      "retry_admission_seconds": 0.2
+    },
+    {
+      "name": "foreign_owner_refuses",
+      "status": "refused",
+      "read_attempts": 0,
+      "owner_checks": 1,
+      "retry_admission_seconds": 0
+    },
+    {
+      "name": "unknown_error_refuses",
+      "status": "refused",
+      "read_attempts": 1,
+      "owner_checks": 1,
+      "retry_admission_seconds": 0
+    },
+    {
+      "name": "bounded_discovery_exhausts",
+      "status": "refused",
+      "read_attempts": 20,
+      "owner_checks": 21,
+      "retry_admission_seconds": 2.0
+    }
+  ],
+  "scope": "Actual helper function and retained1383 failed/successful read-only CLI outputs. No native access or full caller/write execution."
+}

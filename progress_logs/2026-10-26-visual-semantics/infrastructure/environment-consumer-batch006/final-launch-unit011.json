@@ -1,0 +1,136 @@
+{
+  "id": "cold-tower-final-launch-unit011",
+  "plan": "cold-runtime-plan010.json",
+  "plan_sha256": "cd10ea9284a9db1c67a3a88b5b9e305ca9744a193c056b5f8c069f9dbb7e3396",
+  "status": "Frozen offline launch unit; A server/client createdPID0 only. No boot/control performed.",
+  "actual_mount_and_boot": [
+    {
+      "path": "/run/client/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN",
+      "resolved": "/run/game-source/USRDIR/EBOOT.BIN",
+      "bytes": 26181096,
+      "sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c"
+    },
+    {
+      "path": "/run/bin/rpcn34/rpcs3",
+      "resolved": "/run/bin/rpcn34/rpcs3",
+      "bytes": 94172992,
+      "sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a"
+    }
+  ],
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "boot_argv": [
+    "docker",
+    "exec",
+    "33e028fcdbc6ca79d0c19d231aa0a1a1bbc80f80c2521cf9856463b938119789",
+    "python3",
+    "/run/tools/rpcs3ctl.py",
+    "start",
+    "--boot-path",
+    "/run/client/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.BIN",
+    "--wait-pine",
+    "20"
+  ],
+  "expected_game_id": "NPUB31202",
+  "expected_version": "01.24",
+  "expected_route_game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+  "start_sequence": [
+    {
+      "argv": [
+        "docker",
+        "start",
+        "1ba0602ce28495e95101d0817ecc06efee6908671f55fd70b82b54e9de8bdd83"
+      ],
+      "guard": "Match runtime-package-A010 CID/Created/image/labels/root and current empty254; server Env exactly D1_COLD_TOWER_PHASE=A."
+    },
+    {
+      "argv": [
+        "docker",
+        "start",
+        "33e028fcdbc6ca79d0c19d231aa0a1a1bbc80f80c2521cf9856463b938119789"
+      ],
+      "guard": "Same immutable client scope; only Xvfb/audio/preparation starts, no native yet."
+    },
+    {
+      "action": "Save runtime-start010.json",
+      "guard": "Immediately inspect actual CID/StartedAt for each started container and write A/evidence/runtime-start010.json as {server:{cid,started_at},client:{cid,started_at}}. If partial bootstrap fails, close exact knownCIDs even without both records."
+    },
+    {
+      "action": "Wait briefly for /run/evidence/client/prepared030, then stopped RPCS3 status",
+      "guard": "No automatic native retry if preparation fails. Fresh host capacity must still pass."
+    },
+    {
+      "action": "Run exact boot_argv above only after root plus independent package clear",
+      "guard": "Actual status identifies the same native PID/start lifetime, NPUB31202/1.24; LLVM settings retained. Wrong UUID refuses measured position writes."
+    }
+  ],
+  "first_A_readiness_and_travel": "Apply all gates in cold-runtime-plan010.json. Run only fresh scripts/preflight-cold-A010.py.txt --role observer for actual C17/S18, selected key, fullown0/2 beforeTower travel. Complete nativeS01 comparison plus current24/map3 and live owned actor/physics guard precede the unchanged accepted Hangar route. Stop beforeB if A fails. Source/packet checks are not gameplay acceptance.",
+  "trace_mirror": {
+    "tool": "tools/rpcs3_trace_mirror.py",
+    "argv": [
+      "python3",
+      "tools/rpcs3_trace_mirror.py",
+      "--host",
+      "a7950x",
+      "--remote-path",
+      "/home/nickgregory/d1-visual-semantics-20261026/environment-tower-state009/A/evidence/server/traces/decrypted_bap.jsonl",
+      "--output",
+      ".d1/runlogs/cold-tower-state010/A/decrypted_bap.jsonl",
+      "--stop-file",
+      ".d1/runlogs/cold-tower-state010/A/stop-mirror"
+    ],
+    "guard": "Single mirror, complete append-only lines and fixed remote inode; transport/rotation failure stops. Use this local fresh prefix for existing route helper; stop mirror on closure."
+  },
+  "flow_policy": "Standard existing title/charselect/orbit/Tower tools only, matching actual screenshots/state. Explicit --full-screen and fresh output dirs; no blind replay. Sole controller visual_gpu_runtime.",
+  "route_argv": [
+    "python3",
+    "tools/rpcs3_memory_drive.py",
+    "tools/input_examples/routes/tower_hangar_boundary.json",
+    "--host",
+    "a7950x",
+    "--container",
+    "33e028fcdbc6ca79d0c19d231aa0a1a1bbc80f80c2521cf9856463b938119789",
+    "--trace",
+    ".d1/runlogs/cold-tower-state010/A/decrypted_bap.jsonl",
+    "--output-dir",
+    ".d1/runlogs/cold-tower-state010/A/hangar-route"
+  ],
+  "route_limits": "Existing helper performs guard-checked player floor/view relocations plus ordinary doorway input and actualCurrent/map/NPC checks. No native BubbleStates, NPC/mission field or failed physics guard is written/bypassed. Standard 60s dwell is retained; preserve actual native traffic, no proof from elapsed time alone. Root may shorten only via a separately disclosed finite route, not silently.",
+  "finally_argv": [
+    "python3",
+    "/home/nickgregory/d1-visual-semantics-20261026/environment-tower-state009/scripts/close-owned010.py",
+    "--phase",
+    "A"
+  ],
+  "lifecycle": "Close standard native plus exact owned CIDs on success/failure/interruption, requirePID0; stop only own mirror. Source profile/game and foreign caches stay intact. B/A2 use frozen same recipe with only fixed phase/root/name changes, freshCID manifests and fresh whole-leg native lifecycle; same .21 row4 identity, no overlap or previous native reuse. No B until A sensitive route qualifies. Uncertainty closes and returns for review instead of automatic treatment/resend.",
+  "pins": [
+    {
+      "path": "cold-runtime-plan010.json",
+      "sha256": "cd10ea9284a9db1c67a3a88b5b9e305ca9744a193c056b5f8c069f9dbb7e3396"
+    },
+    {
+      "path": "runtime-package-A010.json",
+      "sha256": "25bb94e4a01ff921ed15b465ee72d3bdcfd24988565b695805a17a06749d59b4"
+    },
+    {
+      "path": "package-canary010.json",
+      "sha256": "23ab0d7f8ec671d9c74185d49a0526efbdaa9b88d86703c449770778063cd546"
+    },
+    {
+      "path": "actual-boot-binary010.json",
+      "sha256": "205e5847ecbb66cd51069992cd921cb620c0cc3df9857d539cc2d7c411797565"
+    },
+    {
+      "path": "client-full-mount-discover.json",
+      "sha256": "e9612eb2c0c5bc121d2bf4571d340a0a016ab42c8b86de7b389cb2f63d474cda"
+    },
+    {
+      "path": "close-owned010.py",
+      "sha256": "c25641bf91dbd811958bd3a1f2b1b447bb2a02d5bc3edc090d5f1327199b9265"
+    },
+    {
+      "path": "closure-scope-check010.json",
+      "sha256": "c7ab3a4e0032195d989cbfdfcaafedd621a38b3e70ef8c7f23608a1f4b131abc"
+    }
+  ],
+  "no_new_native_or_visual_claim": true
+}

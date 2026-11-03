@@ -1,0 +1,53 @@
+{
+  "date_utc": "2026-10-27T10:49:26.147648+00:00",
+  "scope": "Read-only stopped-client audio preflight before approved isolated setup; no game boot, audio configuration change or serving mutation.",
+  "host_audio_tools": {
+    "pactl": null,
+    "pulseaudio": null,
+    "pw-cli": null
+  },
+  "container": {
+    "tools": {
+      "pulseaudio": null,
+      "pactl": null,
+      "parec": null,
+      "ffmpeg": "/usr/bin/ffmpeg",
+      "aplay": null
+    },
+    "audio_config": "Audio:\n  Audio Channel Layout: Automatic\n  Audio Device: '@@@default@@@'\n  Audio Format: Stereo\n  Audio Formats: '0'\n  Audio Provider: CellAudio\n  Convert to 16 bit: 'false'\n  Desired Audio Buffer Duration: '34'\n  Disable Sampling Skip: 'false'\n  Dump to file: false\n  Enable Buffering: 'true'\n  Enable Time Stretching: 'false'\n  Master Volume: '100'\n  Microphone Devices: '@@@@@@@@@@@@'\n  Microphone Type: 'Null'\n  Music Handler: Qt\n  RSXAudio Avport: HDMI 0\n  Renderer: Cubeb\n  Time Stretching Threshold: '75'",
+    "processes": [],
+    "audio_env": {},
+    "ffmpeg_devices": [
+      " DE alsa            ALSA audio output",
+      " DE pulse           Pulse audio output",
+      " D  x11grab         X11 screen capture, using XCB"
+    ],
+    "pulse_sockets": [],
+    "sound_device_present": false,
+    "libpulse": [
+      "/usr/lib/x86_64-linux-gnu/libpulse-simple.so.0",
+      "/usr/lib/x86_64-linux-gnu/libpulse.so.0.24.2",
+      "/usr/lib/x86_64-linux-gnu/libpulse-simple.so.0.1.1",
+      "/usr/lib/x86_64-linux-gnu/libpulse.so.0"
+    ],
+    "old_cubeb_errors": [
+      "·E 0:11:04.833848 {cellAudio Thread} Cubeb: cubeb_register_device_collection_changed() failed: -4",
+      "·! 0:11:04.833928 {cellAudio Thread} Cubeb: Using backend alsa",
+      "·E 0:11:04.834008 {cellAudio Thread} Cubeb: cubeb_enumerate_devices() failed: -1",
+      "·E 0:11:04.834012 {cellAudio Thread} Cubeb: Opening default device failed",
+      "·E 0:11:05.194639 {cellAudio Thread} Cubeb: cubeb_register_device_collection_changed() failed: -4",
+      "·! 0:11:05.194676 {cellAudio Thread} Cubeb: Using backend alsa",
+      "·E 0:11:05.194715 {cellAudio Thread} Cubeb: cubeb_enumerate_devices() failed: -1",
+      "·E 0:11:05.194717 {cellAudio Thread} Cubeb: Opening default device failed",
+      "·E 0:11:05.556422 {cellAudio Thread} Cubeb: cubeb_register_device_collection_changed() failed: -4",
+      "·! 0:11:05.556491 {cellAudio Thread} Cubeb: Using backend alsa",
+      "·E 0:11:05.556589 {cellAudio Thread} Cubeb: cubeb_enumerate_devices() failed: -1",
+      "·E 0:11:05.556593 {cellAudio Thread} Cubeb: Opening default device failed",
+      "·E 0:11:05.918708 {cellAudio Thread} Cubeb: cubeb_register_device_collection_changed() failed: -4",
+      "·! 0:11:05.918778 {cellAudio Thread} Cubeb: Using backend alsa",
+      "·E 0:11:05.918856 {cellAudio Thread} Cubeb: cubeb_enumerate_devices() failed: -1",
+      "·E 0:11:05.918861 {cellAudio Thread} Cubeb: Opening default device failed"
+    ]
+  },
+  "decision": "Existing audio unavailable. Approved next: private container Pulse Unix socket/null sink, synthetic monitor preflight; no host/presentation changes."
+}

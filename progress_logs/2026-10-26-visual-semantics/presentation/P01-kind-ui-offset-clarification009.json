@@ -1,0 +1,21 @@
+{
+  "scope": "Source-offset clarification only; no runtime, guard or value changes.",
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "plan": "P01-kind009-plan.json",
+  "original_plan_sha256": "9fadb9f639280294d348abc9e3d0b6e399c204afe48d48f2671d3f66eeb363de",
+  "ambiguous_plan_phrase": "Kind3 additionally reads output+38 flag",
+  "exact_addressing": [
+    "0081130c..00811314 initializes r22 from the counted UI-array base; the count is at array+0.",
+    "The first actual60-byte marker record starts at array+4.00811320 reads Kind from0x8(r22), equivalent to record+4.",
+    "008113d4 reads one opaque byte at hexadecimal0x38(r22), equivalent to actual record+0x34 (decimal52), not record+0x38.",
+    "0081170c advances r22 by0x3c, preserving the same four-byte bias for successive records."
+  ],
+  "observed_bytes": {
+    "record_offset_0x34_decimal52": [0, 0, 0],
+    "record_offset_0x38_decimal56_word": ["811c9dc5", "811c9dc5", "811c9dc5"],
+    "record_offset_decimal38": [0, 0, 0],
+    "phase_order": ["A-kind9", "B-kind3", "A2-kind9"]
+  },
+  "limit": "No semantic flag name or meaning is established for the opaque byte. The reader preserved the entire60-byte UI record, and no writer or acceptance guard interpreted this byte.",
+  "existing_source": "P01-waypoint-ui-source002.json; original native-windows.json SHA468dd8e98c74ef3e48fa4dd319f5f4a70d0a4ec44c700889d289e73f13eb21dc"
+}

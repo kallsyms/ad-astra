@@ -1,0 +1,55 @@
+{
+  "status": "byte-exact pre/post wire and legacy JSON",
+  "cases": [
+    {
+      "input": "{}",
+      "wire_hex": "00",
+      "bits": 8,
+      "legacy_json": {
+        "Unknown00": null,
+        "Unknown04": null,
+        "GlobalTicks": null,
+        "SelectedTicks": null,
+        "UnixTime": null,
+        "Unknown18": null,
+        "Unknown20": null,
+        "Unknown28": null
+      }
+    },
+    {
+      "input": "{\"GlobalTicks\":-2147483648,\"SelectedTicks\":2147483647,\"UnixTime\":18446744073709551615}",
+      "wire_hex": "200000001ffffffffffffffffffffffff8",
+      "bits": 136,
+      "legacy_json": {
+        "Unknown00": null,
+        "Unknown04": null,
+        "GlobalTicks": -2147483648,
+        "SelectedTicks": 2147483647,
+        "UnixTime": 18446744073709551615,
+        "Unknown18": null,
+        "Unknown20": null,
+        "Unknown28": null
+      }
+    },
+    {
+      "input": "{\"Unknown00\":-1,\"Unknown04\":0,\"GlobalTicks\":-17,\"SelectedTicks\":123456,\"UnixTime\":1780000000,\"Unknown18\":3,\"Unknown20\":4,\"Unknown28\":{\"Unknown00\":true,\"Unknown08\":99}}",
+      "wire_hex": "bfffffffe00000002ffffffdf8001e24080000000350c52804000000000000000e0000000000000009e00000000000000c60",
+      "bits": 395,
+      "legacy_json": {
+        "Unknown00": -1,
+        "Unknown04": 0,
+        "GlobalTicks": -17,
+        "SelectedTicks": 123456,
+        "UnixTime": 1780000000,
+        "Unknown18": 3,
+        "Unknown20": 4,
+        "Unknown28": {
+          "Unknown00": true,
+          "Unknown08": 99
+        }
+      }
+    }
+  ],
+  "before_and_after_sha256": "3d1abfc14c2a796e47577e80ca2a6f8f097a5a673191223c667df5ecf348b101",
+  "scope": "Actual old/current package methods with identical literal legacy JSON inputs; no mirrored-name tests."
+}

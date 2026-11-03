@@ -1,0 +1,66 @@
+{
+  "status": "actual owned image fresh-process six-control preflight passed",
+  "binary_sha256": "5ea83c79fcef3e152c382de9cea539b8009d4f8c94dc234ea090bff709f15d27",
+  "files": [
+    {
+      "path": "block048.py",
+      "bytes": 14981,
+      "sha256": "bb6d7e148280d5709c3d9e719f4611c722f4779f212f371ee9504aafc3ed63d1"
+    },
+    {
+      "path": "reader048.py",
+      "bytes": 34864,
+      "sha256": "e7c6529213f0ed9ab4a639d2e72957f4ecba9bf8879aa64587402835d155bf92"
+    },
+    {
+      "path": "publisher048.go.txt",
+      "bytes": 16644,
+      "sha256": "5b675642a0aff30c57750bb73c3bbc6af066b74f177fc499cfb4672a6b079885"
+    },
+    {
+      "path": "resume-inspect048.py",
+      "bytes": 3317,
+      "sha256": "b2c02a1a96ed0b9282a3175df130fe854f8430057ee4a61e658fb71f57f1b3a3"
+    },
+    {
+      "path": "resume-inspect048_test.py",
+      "bytes": 4983,
+      "sha256": "c18dbf8d4aad12dccfd20a5ed5719a2aeaec1a75c9936ce26883bd7692e266ea"
+    },
+    {
+      "path": "retained-inspect048.jsonl",
+      "bytes": 989,
+      "sha256": "88ec8cf399842571307bc722f5786b9ca81eeafc8ba84eb434b8a3656ab33a35"
+    },
+    {
+      "path": "stream-recorder048.py",
+      "bytes": 3153,
+      "sha256": "29854f0060cb26655d64994fdbe57d311b3416865920f9789b358716b67d2689"
+    },
+    {
+      "path": "stream-controller048.py",
+      "bytes": 5687,
+      "sha256": "f2410c3af97c83228bbecb2f1101922499d18d5a448f77d87d1fa6e1f2769439"
+    }
+  ],
+  "controls": [
+    "whole continuation success with four requests and no inspect request",
+    "missing retained receipt refuses before requests",
+    "wrong retained receipt hash refuses before requests",
+    "wrong original request hash refuses before requests",
+    "duplicate current receipt refuses before requests",
+    "fresh native baseline drift refuses before first write"
+  ],
+  "prior_attempt": {
+    "issued": [
+      "inspect"
+    ],
+    "acknowledged_writes": [],
+    "actual_receipt": "one successful observed inspect",
+    "wrongly_watched_file": "probe.jsonl",
+    "correct_receipt_file": "probe-receipts.jsonl",
+    "inspect_replayed": false
+  },
+  "runtime": "existing native914/start167788900, same healthy owner/current provider; no restart",
+  "preserved": "all first-attempt files and NAS stream retained; frozen block/reader/publisher unchanged"
+}

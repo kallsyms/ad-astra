@@ -1,0 +1,257 @@
+{
+  "id": "saber-retained-scalar-concrete-method-root002",
+  "created_utc": "2026-11-01T08:09:57.526294+00:00",
+  "status": "Exact static exported lookup/setter and zero receiver adjustment resolved; no runtime or visual promotion.",
+  "prior": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar-source-review001.json",
+    "bytes": 4881,
+    "sha256": "7d8454442e30f75032189674a5e32e8721121daf45003e31d2b5bd12454792d2"
+  },
+  "source_ids": {
+    "ActorRouteState.Arguments": "sym_fd3baacab7bc11c47684daf7",
+    "ActorRouteArgument.Name": "sym_7872f125a93b29c823a5b473",
+    "ActorRouteArgument.Values": "sym_c247aac4f29e4cbf3ff1a792"
+  },
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "metadata": {
+    "entry_reference": "8080058a",
+    "asset": "80aabd9e",
+    "bytes": 96,
+    "sha256": "e65a4609eb40c87c96bb5b09c3a8982c9c5e5f3a01e37a6f0c5b9272dc9cc55c",
+    "raw_hex": "00000060808004a5808003ce000000030000001000000000000000008080018400000003808005c00000000000000000808006f7000000010000000000000000808006f7000000020000000000000000808006f7000000030000000000000000",
+    "declared_interface": "808003ce",
+    "count": 3,
+    "relative": 16
+  },
+  "concrete_export": {
+    "entity": "80cc20be",
+    "GUID": "a7f30515",
+    "sole_export_index": 308,
+    "component": "80cc20e5",
+    "runtime_offset": 0,
+    "definition_view_offset": 244,
+    "metadata_asset": "80aabd9e"
+  },
+  "registration": {
+    "type_schema": "808006f7",
+    "type_GUID": "92d04e47",
+    "type_object": "01ab2ef0",
+    "global": "018df334",
+    "registry_base": "01898f6c",
+    "store": "0028fdb8",
+    "store_offset": "7d4",
+    "registry_row": "01899740",
+    "method_table": "012e92b0",
+    "method_count": 5,
+    "base_preservation": {
+      "start": "0028f338",
+      "end_exclusive": "0028fdbc",
+      "sha256": "b57e234f4eebcb20f9934753a6fb496125eaaaa9cb5828b7ebcc39e58dca8550",
+      "instructions": 673,
+      "checked": "Only lis/lwz/stw; no r8 assignment, branch or call."
+    },
+    "guid_table_orientation": "[type-object,GUID], controlled against exact known 808003ce and 8080058a entries. The preceding GUID belongs to the preceding row. The earlier exploratory candidate mismatch was a row-orientation error and was never accepted."
+  },
+  "selected_pairs": [
+    {
+      "wrapper": "00292f24",
+      "wrapper_pair_offset": "28",
+      "metadata_row_index": 0,
+      "serialized_row_offset": 48,
+      "configured_class_word": "808006f7",
+      "method_ordinal": 1,
+      "method_row": "012e92c0",
+      "opd": "01884e48",
+      "callback": "00c6d3e8",
+      "receiver_adjustment": 0,
+      "signature": "d95e2c79",
+      "flags": "01000001"
+    },
+    {
+      "wrapper": "00292fa0",
+      "wrapper_pair_offset": "38",
+      "metadata_row_index": 1,
+      "serialized_row_offset": 64,
+      "configured_class_word": "808006f7",
+      "method_ordinal": 2,
+      "method_row": "012e92d0",
+      "opd": "01884e58",
+      "callback": "00c6d628",
+      "receiver_adjustment": 0,
+      "signature": "b8ef798c",
+      "flags": "02000000"
+    }
+  ],
+  "receiver_and_cell": {
+    "materialization": "001fe500 uses export +0x18 for metadata root and component datum + export +4 for the receiver. Sole export runtime offset 0 plus fixed method adjustment 0 gives the selected component datum itself.",
+    "lookup": "00c6d3e8 resolves the sole authored name ed8750e2 to index 0.",
+    "setter": "00c6d628 consumes the first float4 component, clamps to[-100,100], then stores at adjustedTHIS+signed32(THIS+24)+index*20+44(hex).",
+    "historical_expected_cell": "With independently captured count 1 / relative 0x1c, index 0 maps to componentR+60(hex). This corrects the old conditional THIS uncertainty; it does not observe setter execution.",
+    "name_preimage": "FNV-1 boss_phase=ed8750e2",
+    "scope": "Route authority invokes both expression writable setter 001fe454 and named scalar setter 001fe500. ActorArgumentCommand/key8 invokes only the former and cannot use the getter-only SABER expression channel as a scalar setter."
+  },
+  "historical_actual_publications": {
+    "artifact": {
+      "path": "captures/rpcs3/analysis/20261010-saber-carry-native/independent-intro-kills-and-boss-publication.json",
+      "bytes": 38606,
+      "sha256": "6c8d4f5402502908c73d067c7183404bd253e0599ffea3099f1d2d3e09bd41a2"
+    },
+    "frames": [
+      9297,
+      9298
+    ],
+    "values": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        2.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "body_sha256": [
+      "b92774916a9939dd1767e44251c1d8cd003a50096dcf4b8526144ded9bc68b8d",
+      "787306a05ae475176cb5b270f0dd493881f7cc1f4b2a8d8b867f69fded4fa068"
+    ],
+    "enabled": true,
+    "generation_omitted": true,
+    "reset": false
+  },
+  "historical_zero_read": {
+    "artifact": {
+      "path": "captures/rpcs3/analysis/20261010-saber-carry-native/independent-boss-applied-phase-scalar.json",
+      "bytes": 572,
+      "sha256": "81e5895be3939174280e254552a1e0a933513adaa682f40bd5666917aa6dce2e"
+    },
+    "same_qualified_component": "60460860",
+    "samples": 2,
+    "scalar": 0,
+    "delay_after_last_phase_publication_seconds": 388.60713148117065,
+    "interpretation": "The zero read is about 389 seconds after phase 1/2 publication. It cannot distinguish failed application from a later native reset or intervening lifecycle/configuration effect."
+  },
+  "new_native_spans": [
+    {
+      "role": "loader-row-fixup",
+      "start": "002596a4",
+      "bytes": 84,
+      "sha256": "d10d5c489e41bef1fafb34709035a8bddfa67d8ec7225bad97bd1cfd2fa7e976",
+      "raw_hex": "7c0802a648b3f375f821ff71f80100a03ba00000607e000063bf0000807e000c7c1d180040800028807e00107c7e18147c63f81430630020786300204bf40f5133ff001033bd00014bffffd43821009048b3f378"
+    },
+    {
+      "role": "method-record-fixup",
+      "start": "0019a630",
+      "bytes": 96,
+      "sha256": "2cc6e90c6722f19e6bea51032caeac52dcffc343066dedb8102e2168799e63c8",
+      "raw_hex": "7c0802a648bfe3f1f821ff81f8010090607f000038800000807f0000909f00082c83ffff2c030000909f000c4c423382418200284bf5fe812c0300004182001c63e300004bf906558083000080630004909f0008907f000c3821008048bfe3fc"
+    },
+    {
+      "role": "lookup-and-setter-wrappers",
+      "start": "00292f24",
+      "bytes": 232,
+      "sha256": "266f8bc792dd9da62d411206bef9602f2099e15db0f29d0707c604034f964889",
+      "raw_hex": "f821ff817c0802a6f801009080a30000806300048084000080c500107ca5301478a5002080e5002c80a500287c63381454a607fe786300202c0600004182001880c300007ca6281478a5002030a5ffff80a50000608600003081007090c1007080a500007ca903a64e9e0421e80100907c0803a6382100804e800020f821ff917c0802a6f801008080c300008063000480e600107cc6381478c7002080c7003880e7003c54c807fe7c6338142c080000786300204182001880e300007cc7301478c6002030c6ffff80c6000080c600007cc903a64e9e0421e80100807c0803a6382100704e800020"
+    },
+    {
+      "role": "registry-base",
+      "start": "0028f31c",
+      "bytes": 48,
+      "sha256": "cad887ca21726e7dda8d1ffed8a7b2742dd60827d312cefd721f2c324d61f31a",
+      "raw_hex": "3c80018e3ca0018e3cc0018e3ce0018a3d20018e8084eca831078f6c80a5ecac3d40018e80c6ecb08084000090878f6c"
+    },
+    {
+      "role": "scalar-registry-store",
+      "start": "0028fd90",
+      "bytes": 44,
+      "sha256": "d178a2b765a456eb94ec4a10157ada17fc6920d27e80feeed933baf0cff914ea",
+      "raw_hex": "80a7f3343ce0018e908807bc8086000080c9f33c3d20018e908807c88085000080a7f3443ce0018e908807d4"
+    },
+    {
+      "role": "class-global",
+      "start": "018df334",
+      "bytes": 4,
+      "sha256": "db061f020537293a511ad09bb7ab00c6fc99af62150893da3adceaca190cc407",
+      "raw_hex": "01ab2ef0"
+    },
+    {
+      "role": "class-pointer-guid",
+      "start": "012ed950",
+      "bytes": 8,
+      "sha256": "9f9cba22e6cfb318b56355cb9c31243ed9fbbb75423c67478ef44ca3b063093c",
+      "raw_hex": "01ab2ef092d04e47"
+    },
+    {
+      "role": "control-interface-pointer-guid",
+      "start": "012ee178",
+      "bytes": 8,
+      "sha256": "cef3b5a60d5d57db2f6b9762b47d358237cc82963002f9fd40b09bbd406364a6",
+      "raw_hex": "01ab2e90a7f30515"
+    },
+    {
+      "role": "control-loader-pointer-guid",
+      "start": "012ec1e0",
+      "bytes": 8,
+      "sha256": "bf2ee2c4fbfe3c6a4acda0d09240771aed525500f570bdcfc71dbf54546edaa0",
+      "raw_hex": "01aa9a405476f97e"
+    },
+    {
+      "role": "registry-row",
+      "start": "01899740",
+      "bytes": 12,
+      "sha256": "7c35920afe35c8bc24fec7a6ff9b68910ae746098e1d0433295240bf5393a115",
+      "raw_hex": "00000000012e92b000000005"
+    },
+    {
+      "role": "scalar-method-table",
+      "start": "012e92b0",
+      "bytes": 80,
+      "sha256": "9bcf7c55e7b08d888b039da937e854db8b4357bd0b3b6fd15f7af5a7f3783256",
+      "raw_hex": "01884e5000000000677746710200000001884e4800000000d95e2c790100000101884e5800000000b8ef798c0200000001884e6000000000b16716120200000001884e680000000074f78ccd02000000"
+    },
+    {
+      "role": "scalar-callback-opds",
+      "start": "01884e48",
+      "bytes": 32,
+      "sha256": "25730cd77ed132c546b22c49d9b8da56e687557e3af110f33aa60ad6314a1b12",
+      "raw_hex": "00c6d3e80189179800c6d4a80189179800c6d6280189179800c6d76401891798"
+    }
+  ],
+  "prior_spans_all_revalidated_against_pristine_ELF": true,
+  "current_source_pins": [
+    {
+      "path": "v2/internal/bap/actor_sensor_state.go",
+      "bytes": 10562,
+      "sha256": "62f63a015ee89044f986db609d162c80171d25ce139d0b952cfafeda570c9c95"
+    },
+    {
+      "path": "v2/internal/bap/actor_named_arguments.go",
+      "bytes": 1973,
+      "sha256": "5e8db3682ef610a6b8c20e099e2c99bc5e4d17c399cadf29721f108427ca2c09"
+    },
+    {
+      "path": "v2/internal/bap/actor_named_arguments_test.go",
+      "bytes": 3909,
+      "sha256": "ae4ad34ff29e4c1fe419195e7cc9f91c1ce6b991d1c6343ebf45c2579c20dd3c"
+    }
+  ],
+  "reused_loader_proof": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/cinematic-interface-fixup-review004.json",
+    "bytes": 8550,
+    "sha256": "1ba8f6a9ba16dc87b115380dea2bda80434784cf8e195b4e503c2fb6b2db5eed"
+  },
+  "remaining_prerequisites": [
+    "A contemporaneous guarded read or callback observation on the same owned scalar immediately surrounding one retained route update; no route replay is proposed by this source-only result.",
+    "A source-bound sustained phase effect separated from ordinary vitality thresholds, reinforcements and latched damage-section state before any visual contrast."
+  ],
+  "no_changes": [
+    "No production code/comment/name edit",
+    "No owner inventory/master/ledger edit",
+    "No runtime, emulator read/write, Go job or new GPU request",
+    "No phase schedule, universal float4 units, applied phase or visible effect acceptance"
+  ]
+}

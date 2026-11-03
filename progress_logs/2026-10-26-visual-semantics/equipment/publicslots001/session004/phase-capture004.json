@@ -1,0 +1,98 @@
+{
+  "phase": "capture",
+  "request_time_unix": 1793467720.2259119,
+  "result_time_unix": 1793467720.4529142,
+  "request": {
+    "case_id": "publicslots004-capture",
+    "action": "capture",
+    "baseline_id": "tower-subject-orbit-observer004",
+    "account_key": "4000000007bad13f",
+    "character_key": "200000000ef35ec8",
+    "expected_public_slots": 5,
+    "deadline_unix_milli": 1793467735225,
+    "subject_main": "main-f7b46338-566a-4eeb-982f-354ad88a608a",
+    "observer_main": "main-4de27b1a-fee0-4714-90a9-761447dac9bd",
+    "subject_activity": "activity-a78e23d3-56f3-45a4-b79a-1bcc1b4f9f9b",
+    "observer_activity": ""
+  },
+  "result": {
+    "at_unix_milli": 1793467720298,
+    "binary_sha256": "3ef6a00128ceb3b63cd9848d832bcc8dcc87575f744c1bc234cfdd310d470f8c",
+    "case_id": "publicslots004-capture",
+    "request": {
+      "case_id": "publicslots004-capture",
+      "action": "capture",
+      "baseline_id": "tower-subject-orbit-observer004",
+      "subject_main": "main-f7b46338-566a-4eeb-982f-354ad88a608a",
+      "subject_activity": "activity-a78e23d3-56f3-45a4-b79a-1bcc1b4f9f9b",
+      "observer_main": "main-4de27b1a-fee0-4714-90a9-761447dac9bd",
+      "observer_activity": "",
+      "account_key": "4000000007bad13f",
+      "character_key": "200000000ef35ec8",
+      "expected_public_slots": 5,
+      "deadline_unix_milli": 1793467735225
+    },
+    "request_sha256": "6a51860e7f36605f1b4cde0933560a7dc112d5cc316575fc2d7586ead89f8d6f",
+    "result": {
+      "original_public_slots": 5,
+      "scope": {
+        "context": "singleton Tower subject; fresh Orbit observer; independently qualified defaultPublic native selector",
+        "host": "main-f7b46338-566a-4eeb-982f-354ad88a608a",
+        "observer_activity": "",
+        "observer_activity_state": {
+          "ActivityIndex": 0,
+          "Unknown02": 0,
+          "Unknown04": 0,
+          "MissionLevel": 0,
+          "ServiceToken": 0,
+          "Activated": false
+        },
+        "observer_generation": 0,
+        "observer_main": "main-4de27b1a-fee0-4714-90a9-761447dac9bd",
+        "observer_selection": {
+          "ActivityHash": 0,
+          "ActivityType": 0
+        },
+        "subject_activity": "activity-a78e23d3-56f3-45a4-b79a-1bcc1b4f9f9b",
+        "subject_current": {
+          "Ordinal": 24,
+          "Hash": 2166136261,
+          "Index": 24,
+          "Kind": 0,
+          "Mode": 1
+        },
+        "subject_epoch": 0,
+        "subject_generation": 1,
+        "subject_main": "main-f7b46338-566a-4eeb-982f-354ad88a608a",
+        "subject_sensor_epoch": 0,
+        "subject_slot": 0,
+        "world": "activity-a78e23d3-56f3-45a4-b79a-1bcc1b4f9f9b"
+      },
+      "source_compact_body_hex": "900000000779af646000701c00000016000000233f103bf1c000003c60ceb8585209dc52986604"
+    },
+    "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "status": "observed"
+  },
+  "native_preconditions": {
+    "native": {
+      "pid": 55,
+      "start_ticks": 499966251,
+      "identity": {
+        "version": "RPCS3 0.0.42-1-8c36f4a6-typeless-final6-recovery Alpha | wakening-typeless-final6-recovery",
+        "title": "Destiny",
+        "id": "NPUB31202",
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "game-version": "01.24",
+        "emulator": {
+          "code": 0,
+          "status": "running"
+        }
+      },
+      "role": "observer"
+    },
+    "before_cache": "/run/evidence/client/pre-native-capture004.json",
+    "selector": "/run/evidence/client/selector-capture004.json",
+    "default_PublicSlots_unconditionally_selected": true,
+    "incoming_count": 1
+  }
+}

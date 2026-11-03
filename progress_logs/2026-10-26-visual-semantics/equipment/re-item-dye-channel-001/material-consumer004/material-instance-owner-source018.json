@@ -1,0 +1,271 @@
+{
+  "id": "material-instance-owner-source018",
+  "date": "2026-11-01",
+  "status": "component_owner_and_shared_updater_qualified_frontend_instance_pending",
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "canonical_patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "scope": "Exact callers of the already retained material updater and their component/owner lifecycle; no live process, heap scan, asset extraction, runtime write or new visual acceptance.",
+  "updater": {
+    "entry": "004c7d20",
+    "correction": "004c8160 is an interior loop setup in this function, not an independently callable entry.",
+    "dispatch": "004c8168..81cc visits eight model records, passes the six-word material-interface view from common+0xb8 and model-state+8 to004c5be8. Existing source004 follows that call to the exact palette receiver0066d028.",
+    "direct_branch_sites": {
+      "004c7d20": [
+        "004c7f3c",
+        "004c8440",
+        "004c8514",
+        "004c877c"
+      ],
+      "004c844c": [
+        "002d45e0",
+        "002d4d2c",
+        "002d550c",
+        "002d5d00"
+      ],
+      "004c865c": [
+        "002d45f0",
+        "002d4d3c",
+        "002d551c",
+        "002d5d10"
+      ]
+    },
+    "four_component_callbacks": [
+      {
+        "entry": "002d4480",
+        "common_offset": "148",
+        "init_call": "002d45e0",
+        "update_call": "002d45f0"
+      },
+      {
+        "entry": "002d4b88",
+        "common_offset": "4c",
+        "init_call": "002d4d2c",
+        "update_call": "002d4d3c"
+      },
+      {
+        "entry": "002d5448",
+        "common_offset": "24",
+        "init_call": "002d550c",
+        "update_call": "002d551c"
+      },
+      {
+        "entry": "002d5b98",
+        "common_offset": "8c",
+        "init_call": "002d5d00",
+        "update_call": "002d5d10"
+      }
+    ]
+  },
+  "player_component": {
+    "constructor": "002d4344",
+    "registration": "002d1b10 allocates a record in01ab69c0 containing type0 and component token self+0x14. The returned registry handle is retained at self+0x228;002d4428 unregisters it after destroying the common updater.",
+    "cache": "002d1ba4 gets01ab69a0;002d30bc binds that cache to the independent debug string 'player gear cache registry'.",
+    "common_state": "002d4414 initializes self+0x148 via004c71a0.004c71cc stores the component token at common+4;004c71d4 stores the cache handle at common+0xac.",
+    "owner": "004c844c resolves common+4 in01a21cb0 using low13/stride/data and the entry-header mask correction. The resolved component+0x1c is the entity token used with01a1d9e0, then00147340 requests type018eefcc into common+0xb8.",
+    "interface_prior_source": "progress_logs/2026-10-26-visual-semantics/identity/hair-material-source-followup-004.json",
+    "interface_identity": "The prior exact lookup source binds018eefcc to GUID59deead8/schema80801a7b and the six-word component/interface view. That identity is reused, not inferred from neighboring types.",
+    "registry_reset": "002d27c4 enumerates registered records; type0 resolves the stored component token and calls002d4794, which reconstructs the same common updater+0x148 from self+0x14 and the player cache.",
+    "static_callback_binding": "013664f0 references OPD018538f0\u2192002d4480; nearby OPD018538c8\u2192002d4344. These are static callback registration records, not established C++ vtables."
+  },
+  "frontend_boundary": {
+    "cinematics_manager": "00340270 returns global01abc8b4. Its constructor's exact name is 'world controller cinematics manager'.0033da18 decodes its+0x80 packed token;0033d980 requests the generic film interface018df2c4 from that entity.",
+    "generic_film_identity_source": "progress_logs/2026-10-26-visual-semantics/environment/cinematic-stopping-consumer-review-003.json",
+    "generic_film_limit": "The ed2196ff/schema80800957 film interface is not independently a current Character-avatar identity. No such equivalence is claimed.",
+    "separate_ui_stage": "Global01abc8b8 is allocated under the distinct string 'world controller ui-stage manager'. Its getter003402b0 and renderer-stage root00856e54 are separate from00340270.008561e4 follows loaded UI-stage resource records, not a demonstrated gear-component or avatar token.",
+    "exact_missing_dependency": "A source-qualified producer/selection tying the actual Character-menu rendered actor/entity to a type0 registered player-gear component. The shared component owner chain is now known, but the selected front-end instance and its full five applied palette handles remain unobserved.",
+    "forbidden_shortcuts": "Do not use provider payload+44/output identifier as a handle, infer the actual Character avatar from a current film token, or revive the absent2dbb28ac widget probe. No new Dye boot or color/channel intervention is qualified by this receipt."
+  },
+  "retained_runtime": [
+    "runtime015/named-preview015.json preserves164 names and exact typed roots; no expected preview/provider candidate was present.",
+    "actual-program-match016.json identifies the tooltip program and a main Character family with14 missing authored names; no loaded-program or renderer identity is inferred."
+  ],
+  "limits": [
+    "No front-end ownership, selected armor recipient, per-part cache or final material association established.",
+    "No registry capacity inferred from allocator arguments; no reader or runtime enumeration is authorized by these source bytes alone.",
+    "The eight model and five palette loops are distinct dimensions; no new category/channel meaning or audit status changed."
+  ],
+  "raw_spans": [
+    {
+      "name": "containing_updater_entry",
+      "address": "004c7d20",
+      "bytes": 112,
+      "raw_hex": "7c0802a6488d0cddf821ff21f80100f0607b00003bc0ffff6076000033fb00ac60d90000989b000060ba00002c8400042f0400032f8400012c040002418100142c040000408106e0409d001c480000443fa001a233bd1cb0409901cc408504f4480006c4807b00b02c03ffff418206b8",
+      "sha256": "606cb3c2f0c847c87b58fcc99af7e6d43e2948fd513d6ab9261a6a5a0714a7cd"
+    },
+    {
+      "name": "eight_model_palette_dispatch",
+      "address": "004c812c",
+      "bytes": 164,
+      "raw_hex": "807b00c4306300012c03000041820098807b00b42c03ffff4182008c63e300004bc4dc6d80630000809b00b44bffe815607a000062d900003b80000080f9000c306700012c03000041820048809b00b880bb00bc307a000880db00c0811b00c4908100389101004490c10040809b00c89081004890a1003c809b00cc9081004ce8810038e8a10040e8c100484bffda31339c0001335a0018333900082c1c00084180ff9c",
+      "sha256": "35e3a4eadeab801d3a9248ade746d292966055c732824ce2368a42c3a9214569"
+    },
+    {
+      "name": "resolve_component_owner_and_material_interface",
+      "address": "004c844c",
+      "bytes": 256,
+      "raw_hex": "7c0802a6488d05c9f821ff71f80100a0607c000060be000033fc00b8609d000063e300004bcd2625811c000438e0ffff2c08ffff4182003c3c6001a2550404fe30631cb080a3000c7c8429d680a30008806300247c8520147885002080a500087ca318387c6320107863002080e3001c3c6001a254e404fe3063d9e03ca0018f80c3000c7c8431d68063000880c5efcc7c63201463e50000786300208086000038c000004bc7ee5163c300004bffd9192c0300004082002c638300003880000263a5000063c600004bfff80d887c00007c6307743063fffe2c030000408200146383000063a400004bfff2614800000c638300004bfff00138210090488d0520",
+      "sha256": "133c6d5d0b4f259f0166d3a9c4930a7f04aaa481e50bdd86c849ff2f2dd790b2"
+    },
+    {
+      "name": "common_updater_initialization",
+      "address": "004c71a0",
+      "bytes": 168,
+      "raw_hex": "7c0802a6488d1871f821ff61f80100b0607d000038c000013900ffff3bc000003ce0012d98dd0000607f0000909d000438c0007f90bd00ac307d00d0911d00b0911d00b49bdd00d89bdd00d99bdd00da88a7104098dd00dc98bd00db4bc76a2563dc000063e4000033640008636300004bdb24f9339c0001636400002c1c00084180ffe83c60811c93dd004838800008607d9dc57c8903a693bf006c93df007033ff00084200fff4",
+      "sha256": "32613c7eb1ee4d5f22ba79833aab0a6ea82fc853cf1d46d69e7e9e1b56e33272"
+    },
+    {
+      "name": "player_gear_initialization_and_destruction",
+      "address": "002d4344",
+      "bytes": 280,
+      "raw_hex": "7c0802a648ac46d9f821ff71f80100a0607f0000386000013cc0811c3bc0000038e0ffff987f022c63c9000060c69dc563e4000030a4002090e400203860000560a800007c6903a690e80004310800044200fff83129000190c4003893c4003c2c09000860a400004180ffcc807f001c93df012093df01442c03ffff4182000c807f00144bf12f6563e300004bfffe8d3061007480bf0014388000004bffd731806100742c03ffff907f02284182002c33df014883ff0014306100784bffd7a580a1007863c300007ca507b463e40000481f2d8d3bc0000163c300003821009048ac46607c0802a648ac45f9f821ff81f8010090607f0000307f0148481f2ef1809f00143860000080bf02284bffd7293821008048ac4630",
+      "sha256": "794c28879d2846ba5dc9c8944ef8214715b58d1ade44c69bdb4a597d6119b73a"
+    },
+    {
+      "name": "player_gear_callback_common_updater_calls",
+      "address": "002d4594",
+      "bytes": 104,
+      "raw_hex": "807e007090610070807e007890610074809e0080307f014890810078809e00889081007c809e009090810080889f022d2c0400004082002063e600003be0000130a100b4308100709be6022d481f3e6d4800001c30a100b430810070481f406d7c630034547fdffe",
+      "sha256": "c1d4f27d88c79597289d4b133efde63ff7b72cb87e39e3f5d2592324dcad1e23"
+    },
+    {
+      "name": "second_component_callback_common_updater_calls",
+      "address": "002d4cdc",
+      "bytes": 108,
+      "raw_hex": "90610070807e007890610074807e008090610078807e00889061007c807e009090610080809e0098307f004c90810084889f01302c0400004082002063e600003be0000130a100b4308100709be60130481f37214800001c30a100b430810070481f39217c630034547fdffe",
+      "sha256": "e194789dff51fe2263a14d4611d6accb286bdfe3471823538dd9ffcc27c60b28"
+    },
+    {
+      "name": "third_component_callback_common_updater_calls",
+      "address": "002d54e8",
+      "bytes": 64,
+      "raw_hex": "481f1c49887f01042c0300004082001c38c00001307f002430a100b43081007098df0104481f2f41307f00243081007030a100b4481f3141889f0024607e0000",
+      "sha256": "25bac6d868864335004ec237167a151f32d092e8c4136885f5c534d920245c10"
+    },
+    {
+      "name": "fourth_component_callback_common_updater_calls",
+      "address": "002d5cb0",
+      "bytes": 108,
+      "raw_hex": "90610070807e006c90610074807e007490610078809e007c307f008c9081007c809e008490810080809e008c90810084889f01712c0400004082002063e600003be0000130a100b4308100709be60171481f274d4800001c30a100b430810070481f294d7c630034547fdffe",
+      "sha256": "ca2e78f32420d296da69818ece2eb6c9c5b2d1ae3fa32c6afa11908d383252ac"
+    },
+    {
+      "name": "gear_registration_and_player_cache_getter",
+      "address": "002d1b10",
+      "bytes": 200,
+      "raw_hex": "7c0802a648ac6f05f821ff61f80100b03fe001ab609d000033ff69c0607c000060be00003061007063e400004be36ea180c100702c06ffff4182002454c304fe809f000c7c6321d6809f00087c6418147863002093a3000093c3000490dc0000382100a048ac6ef4f821ff917c0802a6f80100803c6001ab60a40000306369c04be36239e80100807c0803a6382100704e8000207c0802a648ac6e7df821ff81f8010090607f00003c8001ab30610070308469a04be4454d80610070907f00003821008048ac6eb4",
+      "sha256": "1e87901bb484200a60945332c1e888cf6d963671584a1d7457343e8c2b924b2c"
+    },
+    {
+      "name": "player_cache_debug_name_binding",
+      "address": "002d30bc",
+      "bytes": 44,
+      "raw_hex": "f821ff717c0802a6f80100a03c6001ab3c80012f38a0001330841cc038c00008806369a038e00001481f2e31",
+      "sha256": "6d6f86955cf2c0560c062ba82ef2f48ed07abd900f05be540dcb34b3c883ada6"
+    },
+    {
+      "name": "gear_registry_debug_name_binding",
+      "address": "002d31a0",
+      "bytes": 124,
+      "raw_hex": "3d60012f310353d03d20ffff90a700003c6001ab9147000838a00001914700186129ffff99470004306369c09087001c9947000c90c70020308b1d78914700243960000d98a7002838c0000880a8000438e00004f941007079280020f96100783920004ff9410080394000084bdeaf3de80100a07c0803a638210090",
+      "sha256": "4bb4f862e141b19fbe1369f546127eb78521fe72ee8a9e797c82c9e80ff022fa"
+    },
+    {
+      "name": "registered_player_component_resolution",
+      "address": "002d27c4",
+      "bytes": 200,
+      "raw_hex": "3fa001ab339d69c063830000809d69c0808400088364000848ac6e556065000063640000306100704bdfbe4980810070807d69c09381008090610084806100787c041800408002485483043e8081008480a400107c6329d6808400007c641814786300208083000028040004418101043ca0012f5484103a30a519707c8407b43cc001a27c85202e7c8903a630861cb04e8004208063000480a4000c546304fe7c6329d680a40008808400247c6518147865002080a500087ca420387c6418107863002048001f0d",
+      "sha256": "f221019a67f010aef2a1f7b689054788a338da645c6aa3bee72f5628e8614af6"
+    },
+    {
+      "name": "player_registration_switch",
+      "address": "012f1970",
+      "bytes": 20,
+      "raw_hex": "002d2858002d2890002d28c8002d2900002d2900",
+      "sha256": "50b7c385738608360539528a124f8060e0fb6652ddcf3bf1d751c1603a10a6ea"
+    },
+    {
+      "name": "player_component_static_callbacks",
+      "address": "01366450",
+      "bytes": 208,
+      "raw_hex": "018539b8000000006c42c111020000000000000000000000c4d8cdf7000000020000000000000000c4d8cdf7000000030187b68000000000c4d8cdf7000000000187b68800000000c4d8cdf700000001018538c8000000006777467102000000018538d0000000003088896a00000000018538d8000000003088896a00000000018538e000000000d82ae4e302000001018538e800000000d82ae4e302000001018538f00000000028cc0bd401000000018538f8000000003088896a0000000101853900000000006c42c11102000000",
+      "sha256": "5895cc7c20a4d80d7ec470226d7e152263086642d1280ef2024794ad956649bc"
+    },
+    {
+      "name": "player_component_callback_OPDs",
+      "address": "018538c8",
+      "bytes": 64,
+      "raw_hex": "002d434401891798002d442801891798002d445c018917980002bb60018917980002bb6001891798002d4480018917980002bb6001891798002d460c01891798",
+      "sha256": "5bd15f00ddb8ad8a01717bfdd1a367ddcb65c1fcb57880bcdba780b4f4571c72"
+    },
+    {
+      "name": "gear_registry_names",
+      "address": "012f1cc0",
+      "bytes": 208,
+      "raw_hex": "706c617965722067656172206361636865207265676973747279000000000000776561706f6e2067656172206361636865207265676973747279000000000000736869702067656172206361636865207265676973747279000000000000000067686f737420676561722063616368652072656769737472790000000000000076656869636c6520676561722063616368652072656769737472790000000000706c6179657220656d6f74652072656769737472790000006765617220636f6d706f6e656e7420726567697374727900",
+      "sha256": "93450679fb89340f4ce3b1d6dad1366a6f1e955b3d4efdec3787d2f15fd64679"
+    },
+    {
+      "name": "cinematics_and_ui_stage_manager_names",
+      "address": "012f5050",
+      "bytes": 120,
+      "raw_hex": "776f726c6420636f6e74726f6c6c65722063696e656d6174696373206d616e616765720000000000776f726c6420636f6e74726f6c6c657220636c69656e7420636f6e666967206d616e616765720000776f726c6420636f6e74726f6c6c65722075692d7374616765206d616e6167657200000000000000",
+      "sha256": "65042efb9a02894751f92c7ebd6740342622a2a39999217f29fa591c5aae909d"
+    },
+    {
+      "name": "cinematics_manager_allocation",
+      "address": "0033fc8c",
+      "bytes": 92,
+      "raw_hex": "3ca0018e3c80012f63470000307f001c3084505080a555982c0500004182000880e500003ca00185394000193105509838a000ac38c0000439200000f9010070390000014bdd6165807f001c2c0300004182000c9b83000093830098",
+      "sha256": "1bc737f168cf1e3b12e212a8ddc9b61243c52a409fb65ab5a28211d82a33281d"
+    },
+    {
+      "name": "ui_stage_manager_allocation",
+      "address": "0033fd40",
+      "bytes": 88,
+      "raw_hex": "3ca0018e3c80012f307f0020308450a06347000080a555a02c0500004182000880e500003ca0018539000002316550a0392000033940001938a00088f961007038c000044bdd60b1807f00202c030000418200089b830000",
+      "sha256": "18e83493801a1267a5c3fb12e1201ea21c1637a76e3545ccfc3a7a6f85ae06d6"
+    },
+    {
+      "name": "separate_manager_getters",
+      "address": "00340270",
+      "bytes": 96,
+      "raw_hex": "3c8001ac386000003084c8988084001c2c04000041820008608300004e8000203c8001ac386000003084c898808400242c04000041820008608300004e8000203c8001ac386000003084c898808400202c04000041820008608300004e800020",
+      "sha256": "16188ee7055c853b58d4869d0cea045ff4cb847550d0e80d29a86eb9b9bb5faa"
+    },
+    {
+      "name": "current_film_token_and_generic_interface_getters",
+      "address": "0033d980",
+      "bytes": 208,
+      "raw_hex": "7c0802a648a5b0a1f821ff81f8010090607f0000480028dd30a100703083008060a30000488b07e5808100702c04ffff418200443c6001a2548404fe3063d9e03ca0018e80c3000c7c8431d68063000838c0000080a5f2c47c632014786300208085000063e500004be099592c0300004082000c63e300004be5d09d807f000c306300017c6300345463dffe686300013821008048a5b0747c0802a648a5b009f821ff81f8010090607f00004800284530a100703083008060a30000488b074d80610070907f00003821008048a5b03c",
+      "sha256": "a1d07d735a03aea0c9451e327cf594b52ca148530406eadbe3c7e7556b560aee"
+    },
+    {
+      "name": "cinematics_manager_packed_film_assignment",
+      "address": "0033e80c",
+      "bytes": 184,
+      "raw_hex": "7c0802a648a5a205f821ff11f80101003ce0018a607d0000609e000054bb063e2c9effff88679af054dc063e3be000002c03000041820258418600443c6001a257c404fe3063d9e03cc0018e80a3000c7c8429d68063000830a1007880e6f2c47c63201438c0000078630020808700004be08ac52c0300004082000c306100784be5c20980610084306300012c030000418201e43061007063c40000488af7f13c60018a8081007080a10074909d008090bd00849b7d0088",
+      "sha256": "7144f817a02eecbfe9b78e5e21485401ad13dfe8be942a781a0e213926bff57c"
+    },
+    {
+      "name": "ui_stage_manager_renderer_state_delegate",
+      "address": "003592d8",
+      "bytes": 44,
+      "raw_hex": "f821ff917c0802a6f80100804bfe6fcd806300807c6307b4484fda81e80100807c0803a6382100704e800020",
+      "sha256": "e466efa97af58cd8d25d22f8efc5a3d8dda3bc490c6868ec484bad29efae05e2"
+    },
+    {
+      "name": "ui_stage_static_root_guard",
+      "address": "00856e54",
+      "bytes": 36,
+      "raw_hex": "3c8001b538600000308458f088a400e82c0500004182000c306400035463003a4e800020",
+      "sha256": "39d2f42076d967bfed4dc9982d0ebb6545277a56d1a3fe7945d7311c9d38c1b9"
+    },
+    {
+      "name": "ui_stage_resource_selection",
+      "address": "008561e4",
+      "bytes": 236,
+      "raw_hex": "3ca0018980e4008c38c0ffff2c87000080a56d504186007030e4001754e7003a80e70010310700012c080000418200587ce46e7080a50000548674be60c603ff7cc4203854e604fe548430327c8520147884002080a400307ca629d680c40010808400347ca6281478a6002080c600087cc420387c8428107884002080c400044800006440860060808400d82c04ffff418200547c866e7080a50000548404fe54c774be60e703ff7ce6303854c630327ca5301478a5002080c500307c8431d680c5001080a500347c8620147886002080c600087cc528387c8520107884002080c4000490c300004e800020",
+      "sha256": "7823dcac4b7a74dce445ac2f8f59fce1ef568542fd1951641c50895f84632cf6"
+    }
+  ]
+}

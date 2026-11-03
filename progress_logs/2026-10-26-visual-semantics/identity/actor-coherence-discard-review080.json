@@ -1,0 +1,102 @@
+{
+  "id": "actor-final-coherence-discard-independent-review080",
+  "created_unix": 1793557489.0058439,
+  "verdict": "PASS narrow read-only sampler amendment and precision correction; no new field/runtime/continuation acceptance",
+  "proposal": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/sampler-incoherent277.json",
+    "bytes": 3971,
+    "sha256": "cfebf53402a1b262f3588ff41bbd5bd87fcc1757032d9bc0c740c411af7c6dae"
+  },
+  "precision": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/coherence-precision280.json",
+    "bytes": 2373,
+    "sha256": "a21a7ba44f125d96af0c0b6e8c51fc7302baabd7a8bf0c86c7122a5f90a570b5"
+  },
+  "helper_test_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/native_selected_profile201-before269.py.txt",
+      "bytes": 16181,
+      "sha256": "4e66b2ec0664fd87f3a9a582fc8925303c44e384079a74e26cf0dfea5f3ef96b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/native_selected_profile201-before280.py.txt",
+      "bytes": 16755,
+      "sha256": "13c716bcfb15bff9c77b2251544bd629a69afc118e549518b7b1dd7b7dcc9626"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/native_selected_profile201.py",
+      "bytes": 16765,
+      "sha256": "fd71191467c2d22599aa3929ac9a863e1fa79677f8dc2b941b5460a3b30068a5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/sampler-incoherent-277.patch",
+      "bytes": 3729,
+      "sha256": "5c25522311b981032eaa8431adda40f4ee7a25faa0d1eafd9737eb0f07a17079"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/test-native-selected269-before281.py.txt",
+      "bytes": 1358,
+      "sha256": "70731e66b3a1ba3a09505eaddf4a283bfe894da54874cc43eef6bd25cab88f66"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/test_native_selected269.py",
+      "bytes": 1798,
+      "sha256": "cab59a364535a7c91580129a5b809c6fb27e7c7cddfff74eff1e7d25d40791d8"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/offline-selected277-command.json",
+      "bytes": 1156,
+      "sha256": "49856578fa24452229f13b098b3ea1413bdeb409732b5e32b623291c21df012c"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/offline-selected277.stdout",
+      "bytes": 1014,
+      "sha256": "b2a61e1b25a10dd2dfc2e4e90e84da31cc86319b206a8b9a814dd150d4810887"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/offline-selected277.stderr",
+      "bytes": 3332,
+      "sha256": "750c934948708d137dcdcbb38293d5a010b549c0c8e642fc61dcad9f05e639e8"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/offline-classification281.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/offline-classification281.stderr",
+      "bytes": 579,
+      "sha256": "c265a47d772e2e6cbfcdeceef649841b2ba10b7a790ee505ba6d2c4d5c252fd0"
+    }
+  ],
+  "review": [
+    "Exact current_content_target wrapper catches RuntimeError only when str(error) equals the existing full string target moved during observation. All other RuntimeError text and other exception classes propagate. No owner/type/generation/range/transport validation is relaxed or accepted.",
+    "The original current_target final check is a combined(flags,fullowner,contenthandle) OR resolved-resource-address coherence bracket. It does not localize which input changed. Precision280 correctly drops a compaction-only cause claim. A final-bracket owner/handle change may cause an entire sample discard; it is not accepted as a valid owner change, and the subsequent full bound read must revalidate all original identities. Persistent explicit ownership/generation/type/transport errors still stop rather than being relabeled as success.",
+    "The same wrapper is used by SelectedController and direct SelectedProfileReader. The caller sees no accepted partial read: ActorPending/IncoherentRead records become unqualified_read only. Eight consecutive misses stop the sampler, while fully qualified reads reset the counter;85s overall/caller freshness/marker/once limits remain.",
+    "Sampler retries only read-only observations. No exchange/publication/native write occurs in this wrapper or miss handling, and the publisher/caller source remains pinned to204/077. No successful control/treatment is automatically replayed. Existing uncertain delivery still prevents blind restore/resend.",
+    "Current280 helper differs tested277 only in wrapper docstring. Independent normalized Python AST comparison removing docstrings was exact. Historical204/277 helper versions and original compact test269 are retained; current formatted3controls are a local-only cosmetic successor."
+  ],
+  "independent_controls": {
+    "tests_run": "PYTHONPATH=/Users/nickgregory/dev/d1/tools python3 -m unittest test_native_selected269",
+    "passed": 3,
+    "scope": "Success returns the exact object; exact final coherence text becomes IncoherentRead; explicit owner/type/generation/transport/different-text RuntimeErrors propagate. No actual PINE/runtime or field operation.",
+    "target_image_reported": {
+      "image": "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+      "passed": 29,
+      "new_controls": 3,
+      "controls": [
+        "Successful target object returned unchanged",
+        "Exact failed physical bracket classified as incoherent",
+        "Distinct owner/definition/generation/transport/different-text RuntimeErrors propagate as failures"
+      ]
+    },
+    "target_image_log_pins_checked": true,
+    "executed_test_preimage_remote_sha256": "70731e66b3a1ba3a09505eaddf4a283bfe894da54874cc43eef6bd25cab88f66",
+    "counter_loop_limit": "Eight-miss/reset logic inspected; no claim that the3classification tests independently exercise the full live sampler timing loop."
+  },
+  "limits": [
+    "006 had baseline-only samples then an unlocalized final coherence error, with no B1. The new successor was not executed there; no profile/scalar no-effect or named visible result follows.",
+    "No continuation269 live-use approval is added here; its source/once/capture-chain reuse is outside this exact sampler amendment review.",
+    "No inventory/master/root-ledger change, new Go/server/GPU/native action or source mutation from reviewer. No extra runtime gate absent a concrete defect."
+  ]
+}

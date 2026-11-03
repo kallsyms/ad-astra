@@ -1,0 +1,49 @@
+{
+  "status": "preparation-refused-before-write",
+  "source": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/lifetime-phase-001/closure.json",
+  "source_sha256": "9c665d504a15127291e9538e4dff582a9a81cb838532c18bcc0270debda8a2d9",
+  "field_publications": 0,
+  "native_lifetime_timer_records": 8,
+  "runtime": {
+    "ipc_socket": "/run/lifetime-phase-audio-001/rpcs3.sock",
+    "pine_error": "RPCS3 is not running.",
+    "processes": [],
+    "tracked_pid": null
+  },
+  "server_running": false,
+  "private_audio_stopped": true,
+  "profile_unchanged": true,
+  "server_launcher_restored_sha256": "a9ea1686e5b596c39cb818e90cb8ba1d31e22e82cbb0082bf13003dff3d7c10c",
+  "client_launcher_unchanged": true,
+  "receipt_actions": [
+    {
+      "case_id": "ENV-LIFETIME-PHASE-001-inspect",
+      "status": "observed",
+      "action": "inspect"
+    },
+    {
+      "case_id": "ENV-LIFETIME-PHASE-001-capture-original-life",
+      "status": "observed",
+      "action": "capture"
+    },
+    {
+      "case_id": "ENV-LIFETIME-PHASE-001-capture-original-timer",
+      "status": "rejected",
+      "action": "capture"
+    }
+  ],
+  "journal_prefix_bytes": 290092,
+  "journal_prefix_sha256": "12cb3266d32f75d2fd9c7f5008d3f03fa381f3d8455c3000e06b32ba2f06eb27",
+  "journal_suffix_bytes": 13652,
+  "closed_database": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/lifetime-phase-001/server/server.closed.sqlite",
+    "sha256": "fa854b68f6d12a343e1b1f449a54cebb2322efb8338c42f5a2b44f8ea1853220",
+    "tables": 59,
+    "integrity": "ok",
+    "foreign_keys": []
+  },
+  "artifact_count": 48,
+  "artifact_bytes": 35881999,
+  "limitation": "Existing row3 generic publisher cannot establish absent F17 MissionAuthority; server Results projection requires owned countdown. No native phase sensitivity conclusion.",
+  "correction": "MissionAuthority lacks retained F17, but native F17 was already emitted at frames196/294. Distinguish server retention absence from native timer absence. No native timer necessity or Phase sensitivity was tested."
+}

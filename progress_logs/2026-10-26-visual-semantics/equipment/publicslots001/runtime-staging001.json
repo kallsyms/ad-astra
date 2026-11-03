@@ -1,0 +1,265 @@
+{
+  "time_unix": 1793421713.8559253,
+  "root": "/home/nickgregory/d1-visual-semantics-20261026/equipment/publicslots001",
+  "evidence": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime001",
+  "network": "d1-equipment-rahool-context001",
+  "image": "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+  "devices": [
+    {
+      "path": "/dev/nvidia0",
+      "major": 195,
+      "minor": 0
+    },
+    {
+      "path": "/dev/nvidiactl",
+      "major": 195,
+      "minor": 255
+    },
+    {
+      "path": "/dev/nvidia-modeset",
+      "major": 195,
+      "minor": 254
+    },
+    {
+      "path": "/dev/nvidia-uvm",
+      "major": 511,
+      "minor": 0
+    },
+    {
+      "path": "/dev/nvidia-uvm-tools",
+      "major": 511,
+      "minor": 1
+    }
+  ],
+  "containers": [
+    {
+      "role": "subject",
+      "id": "56e4cb259b019acd70078094650c444ff1fffdf58b578628d1d322d385f409f8",
+      "command": [
+        "docker",
+        "create",
+        "--name",
+        "d1-equipment-publicslots001-subject",
+        "--network",
+        "d1-equipment-rahool-context001",
+        "--ip",
+        "172.30.252.20",
+        "--mac-address",
+        "02:42:ac:1e:fc:14",
+        "--gpus",
+        "all",
+        "--memory",
+        "10g",
+        "--shm-size",
+        "2g",
+        "--cap-add",
+        "SYS_PTRACE",
+        "--security-opt",
+        "label=disable",
+        "-e",
+        "NVIDIA_DRIVER_CAPABILITIES=all",
+        "-e",
+        "XDG_CONFIG_HOME=/run/client",
+        "-e",
+        "DISPLAY=:99",
+        "-e",
+        "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+        "--device",
+        "/dev/nvidia0",
+        "--device",
+        "/dev/nvidiactl",
+        "--device",
+        "/dev/nvidia-modeset",
+        "--device",
+        "/dev/nvidia-uvm",
+        "--device",
+        "/dev/nvidia-uvm-tools",
+        "--mount",
+        "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/equipment/publicslots001/subject,dst=/run",
+        "--mount",
+        "type=bind,src=/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime001/subject,dst=/run/evidence",
+        "--mount",
+        "type=bind,src=/tmp/d1-visual-semantics-20261026/source/tools,dst=/run/tools,readonly",
+        "--mount",
+        "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/identity/bin/rpcn34/rpcs3,dst=/run/rpcs3,readonly",
+        "--mount",
+        "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/identity/cache,dst=/root/.cache/rpcs3",
+        "--mount",
+        "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/identity/client/rpcs3/dev_hdd1,dst=/run/client/rpcs3/dev_hdd1",
+        "--mount",
+        "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/equipment/rahool-context001/client/rpcs3/cache,dst=/run/client/rpcs3/cache",
+        "--mount",
+        "type=bind,src=/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202,dst=/run/client/rpcs3/dev_hdd0/game/NPUB31202,readonly",
+        "--mount",
+        "type=bind,src=/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_flash,dst=/run/client/rpcs3/dev_flash,readonly",
+        "--mount",
+        "type=bind,src=/home/nickgregory/d1-presentation-pass-20261017/venus-mars-native/client/upper/dev_hdd0/home/00000001/exdata,dst=/run/client/rpcs3/dev_hdd0/home/00000001/exdata,readonly",
+        "--entrypoint",
+        "/bin/bash",
+        "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+        "/run/prepare-client.sh"
+      ],
+      "state": "created",
+      "pid": 0,
+      "devices": [
+        {
+          "PathOnHost": "/dev/nvidia0",
+          "PathInContainer": "/dev/nvidia0",
+          "CgroupPermissions": "rwm"
+        },
+        {
+          "PathOnHost": "/dev/nvidiactl",
+          "PathInContainer": "/dev/nvidiactl",
+          "CgroupPermissions": "rwm"
+        },
+        {
+          "PathOnHost": "/dev/nvidia-modeset",
+          "PathInContainer": "/dev/nvidia-modeset",
+          "CgroupPermissions": "rwm"
+        },
+        {
+          "PathOnHost": "/dev/nvidia-uvm",
+          "PathInContainer": "/dev/nvidia-uvm",
+          "CgroupPermissions": "rwm"
+        },
+        {
+          "PathOnHost": "/dev/nvidia-uvm-tools",
+          "PathInContainer": "/dev/nvidia-uvm-tools",
+          "CgroupPermissions": "rwm"
+        }
+      ]
+    },
+    {
+      "role": "observer",
+      "id": "2e0e36a9948eba8de2f8baa594f42539e6d8b8d168b675d9dccbd6c114f5c627",
+      "command": [
+        "docker",
+        "create",
+        "--name",
+        "d1-equipment-publicslots001-observer",
+        "--network",
+        "d1-equipment-rahool-context001",
+        "--ip",
+        "172.30.252.21",
+        "--mac-address",
+        "02:42:ac:1e:fc:15",
+        "--gpus",
+        "all",
+        "--memory",
+        "10g",
+        "--shm-size",
+        "2g",
+        "--cap-add",
+        "SYS_PTRACE",
+        "--security-opt",
+        "label=disable",
+        "-e",
+        "NVIDIA_DRIVER_CAPABILITIES=all",
+        "-e",
+        "XDG_CONFIG_HOME=/run/client",
+        "-e",
+        "DISPLAY=:99",
+        "-e",
+        "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+        "--device",
+        "/dev/nvidia0",
+        "--device",
+        "/dev/nvidiactl",
+        "--device",
+        "/dev/nvidia-modeset",
+        "--device",
+        "/dev/nvidia-uvm",
+        "--device",
+        "/dev/nvidia-uvm-tools",
+        "--mount",
+        "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/equipment/publicslots001/observer,dst=/run",
+        "--mount",
+        "type=bind,src=/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime001/observer,dst=/run/evidence",
+        "--mount",
+        "type=bind,src=/tmp/d1-visual-semantics-20261026/source/tools,dst=/run/tools,readonly",
+        "--mount",
+        "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/actors/bin/rpcn34/rpcs3,dst=/run/rpcs3,readonly",
+        "--mount",
+        "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/actors/cache,dst=/root/.cache/rpcs3",
+        "--mount",
+        "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/actors/client/rpcs3/dev_hdd1,dst=/run/client/rpcs3/dev_hdd1",
+        "--mount",
+        "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/actors/client/rpcs3/cache,dst=/run/client/rpcs3/cache",
+        "--mount",
+        "type=bind,src=/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202,dst=/run/client/rpcs3/dev_hdd0/game/NPUB31202,readonly",
+        "--mount",
+        "type=bind,src=/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_flash,dst=/run/client/rpcs3/dev_flash,readonly",
+        "--mount",
+        "type=bind,src=/home/nickgregory/d1-presentation-pass-20261017/venus-mars-native/client/upper/dev_hdd0/home/00000001/exdata,dst=/run/client/rpcs3/dev_hdd0/home/00000001/exdata,readonly",
+        "--entrypoint",
+        "/bin/bash",
+        "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+        "/run/prepare-client.sh"
+      ],
+      "state": "created",
+      "pid": 0,
+      "devices": [
+        {
+          "PathOnHost": "/dev/nvidia0",
+          "PathInContainer": "/dev/nvidia0",
+          "CgroupPermissions": "rwm"
+        },
+        {
+          "PathOnHost": "/dev/nvidiactl",
+          "PathInContainer": "/dev/nvidiactl",
+          "CgroupPermissions": "rwm"
+        },
+        {
+          "PathOnHost": "/dev/nvidia-modeset",
+          "PathInContainer": "/dev/nvidia-modeset",
+          "CgroupPermissions": "rwm"
+        },
+        {
+          "PathOnHost": "/dev/nvidia-uvm",
+          "PathInContainer": "/dev/nvidia-uvm",
+          "CgroupPermissions": "rwm"
+        },
+        {
+          "PathOnHost": "/dev/nvidia-uvm-tools",
+          "PathInContainer": "/dev/nvidia-uvm-tools",
+          "CgroupPermissions": "rwm"
+        }
+      ]
+    },
+    {
+      "role": "server",
+      "id": "de4ecf614231f5b68f39f91a2ed4220f832fb87ad8105f8684406f7f54acb0b2",
+      "command": [
+        "docker",
+        "create",
+        "--name",
+        "d1-equipment-publicslots001-server",
+        "--network",
+        "d1-equipment-rahool-context001",
+        "--ip",
+        "172.30.252.10",
+        "--cap-add",
+        "NET_ADMIN",
+        "--mount",
+        "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/equipment/publicslots001,dst=/run",
+        "--mount",
+        "type=bind,src=/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime001,dst=/run/evidence",
+        "--mount",
+        "type=bind,src=/home/nickgregory/d1-presentation-pass-20261017/venus-mars-native/certs,dst=/run/certs,readonly",
+        "--entrypoint",
+        "/bin/bash",
+        "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+        "/run/start-server.sh"
+      ],
+      "state": "created",
+      "pid": 0,
+      "devices": []
+    }
+  ],
+  "no_runtime_started": true,
+  "binary_sha256": "adb8e959f53c0ba5e15ed746698c366e8e4298a7bffdb55e35f6c2652d27d124",
+  "memory": [
+    "MemTotal:       65737872 kB",
+    "MemAvailable:   18276080 kB"
+  ]
+}

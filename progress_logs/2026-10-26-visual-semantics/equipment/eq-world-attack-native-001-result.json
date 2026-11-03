@@ -1,0 +1,155 @@
+{
+  "created_utc": "2026-10-28T04:51:08.822329+00:00",
+  "experiment_id": "eq-world-attack-native-001",
+  "status": "qualified_causal_consumer_scoped",
+  "root_review": 181,
+  "root_review_evidence": "world-attack-root-independent-review001.json",
+  "claim": "Changing only the received World Primary NativeStat.Value at installed Attack index 11 from 5 to 100 and back changes ordinary white single-round hit damage from 21 to 66 to 21. Same-owner target Body decreases to 0.8149844408, 0.4155730605 and 0.8149844408, respectively.",
+  "source_claims": [
+    {
+      "case_id": "equipment.native.world.primary_attack_value",
+      "source_ids": [
+        "sym_36ee15f22b9b20ae7093b56e"
+      ],
+      "status": "qualified_causal_consumer_scoped",
+      "scope": "NativeStat.Value in the World Primary vector at installed Attack index 11."
+    },
+    {
+      "case_id": "equipment.native.world.attack_index_association",
+      "source_ids": [
+        "sym_4862a155f727049fb7c7572a"
+      ],
+      "status": "qualified_observational_association",
+      "scope": "Named NativeStatAttack constant 11 joins the installed Attack definition and value-controlled damage consumer. The generic Index field is held, source-only and not visually promoted."
+    }
+  ],
+  "related_but_not_causally_promoted": {
+    "source_id": "sym_740f0587d487b8f58b0bee47",
+    "field": "db.Item.PowerLevel",
+    "stored_value": 2,
+    "limit": "This mixed-origin saved field remains held. The private typed projection overrides only the outgoing World Attack value. No global PowerLevel unit, native creation-level or tooltip claim follows."
+  },
+  "context": {
+    "host": "a7950x",
+    "character_key": "200000000ef35ec8",
+    "class": "Titan",
+    "level": 20,
+    "Light": 1,
+    "primary_key": "60000019d4484597",
+    "primary_raw_kind": "8e17",
+    "primary_public_hash": 727840013,
+    "weapon": "Marshal-A",
+    "saved_PowerLevel": 2,
+    "native_creation_level": 2,
+    "required_level": 2,
+    "quality": 5,
+    "full_talent_json_sha256": "18cc4d834a3a9abb2cd243d848f7db76108c7a00dd31684d4325b837f5b4f17b",
+    "target": "Devils Lair Refinery Shank, key 4c63792c, family 2, index 28",
+    "target_source_definition": "80cd0482",
+    "target_classification": 2,
+    "target_rating": 8,
+    "incoming_classification": 1,
+    "activity": "Level 8 / Easy Devils Lair",
+    "server_binary_sha256": "7f1af68c88572dc2d6af06cd462c9af645aa1f980eeaf530dacf737264c40b08",
+    "rpcs3_binary_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "runtime": "Vulkan RTX 3060 Ti, LLVM PPU and SPU, effective quoted Null audio held; no audible-effect claim."
+  },
+  "legs": [
+    {
+      "leg": "A",
+      "path": "lair-baseline-005/phase-A",
+      "raw_Attack": 5,
+      "provider_rating": 1,
+      "damage_white": 21,
+      "Body_after": 0.8149844408035278,
+      "range_m": 14.108987747793437,
+      "target_owner": 1509654572,
+      "World_frame": 80,
+      "item_frame": 64,
+      "BODY_frame": 1283,
+      "BODY_sequence": 50,
+      "BODY_code": 12,
+      "trace_sha256": "065f883fa5be5fa8141ba022e5d69ed464c7be45eb9748f350714060badd40a9"
+    },
+    {
+      "leg": "B",
+      "path": "lair-baseline-005/phase-B",
+      "raw_Attack": 100,
+      "provider_rating": 20,
+      "damage_white": 66,
+      "Body_after": 0.4155730605125427,
+      "range_m": 13.927890944795472,
+      "target_owner": 1274773549,
+      "World_frame": 40,
+      "item_frame": 24,
+      "BODY_frame": 1094,
+      "BODY_sequence": 50,
+      "BODY_code": 6,
+      "trace_sha256": "8af0be1d373bf7ca77f49c883b2aa94cfa3d06771b1e425980e3cad611a5cec9"
+    },
+    {
+      "leg": "A2",
+      "path": "lair-baseline-006/phase-A2",
+      "raw_Attack": 5,
+      "provider_rating": 1,
+      "damage_white": 21,
+      "Body_after": 0.8149844408035278,
+      "range_m": 14.21221987749157,
+      "target_owner": 1828421677,
+      "World_frame": 48,
+      "item_frame": 32,
+      "BODY_frame": 998,
+      "BODY_sequence": 47,
+      "BODY_code": 12,
+      "trace_sha256": "4bf249eadfbdc40dac6f150266b38551cd5127cbc9ebeb45a1d82447ef851c6d"
+    }
+  ],
+  "wire_and_state_controls": [
+    "Pristine native schema 808017fd fully decodes all three 1,616-byte World bodies. The sole A/B leaf is /3/value/13/value/0/0/value/1/value, raw 5 to 100. A2 restores the complete A body exactly, SHA 7397777f5b406c7b2dda423c46ce5c8782765093c644ad02dea667c2a0c0d08d.",
+    "The original full runtime item body is 155 bytes, token 0eb6ac38, key 60000019d4484597, SHA 9630c9dcfa101f301a535e9dfda982e89ff2881045ee0a7a81d50b8c06a6cf4c in every leg.",
+    "Each leg begins with both target Body storages at 1.0. Three delayed reads retain the exact owner, component, handle and generation and agree on both reduced Body storages; the second pool remains 1.0.",
+    "Each actual R1 pulse lasts 0.04 seconds and consumes exactly one loaded round, 22 to 21, with reserve 189 held. Active slot 0, primary definition, magazine capacity and other source fields are held.",
+    "Complete original C06 batches decode with pristine F1 80800357, F2 808005d9 and F12 80802c30. BODY is F2 field 8 at offset 3c. A2 frame 998 also contains F12 index 5; a F1/F2-only parser is incomplete for that frame.",
+    "All rows and columns in items, item_talent_state, character_equipment, selected_item_references, item_visual_state, api_item_state and account_currencies exactly equal the prepared source in all three closed DBs. This does not assert equality of operational/session/clock tables."
+  ],
+  "assistance_and_setup": [
+    "Disclosed unearned history slot 71 preparation enables normal Director availability and is fixed across all legs. Character level 20 and slot-5 XP 148000 were already prepared and held. No earned completion or reward claim.",
+    "The same typed fixture projects ordinary source commands enabling/restarting eight authored Refinery Shanks and two routing selectors before each measured baseline. No target health, AI state, kill counter or mission completion is written during measurement.",
+    "Retained guarded player travel and local camera-angle assistance reach and aim at the source-bound target. The hit itself is one ordinary controller attack. No health, ammo or super assistance is used in this cohort.",
+    "B pre-shot PNG precedes final aim. The exact final camera journal and retained original-video frame at PTS 12.6 show the centered full-health target before the hit. Video PTS is not an independently synchronized guest timestamp.",
+    "Original lair-baseline-005/phase-A2 is a zero-shot motion-read refusal before any camera journal or aim output; it is retained separately. Replacement A2 uses an identical fresh fixture. Its bounded zero-write read-recovery branch was not needed; first aim passed."
+  ],
+  "validation": {
+    "private_source": "re-world-stats-006/shank-build-001-receipt.json",
+    "producer_checks": "re-world-stats-006/focused-tests-002-receipt.json",
+    "pristine_output_checks": "re-world-stats-006/independent-world-output-receipt.json",
+    "closed_native_join": "lair-baseline-005/original-native-cohort-join.json",
+    "held_DB_join": "lair-baseline-005/closed-cohort-held-DB.json",
+    "independent_root_review": "world-attack-root-independent-review001.json"
+  },
+  "archive": {
+    "verified_utc": "2026-10-28T04:49:16.945105+00:00",
+    "archive": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-017/world-attack-cohort001",
+    "manifest": "closed-cohort-manifest001.json",
+    "manifest_sha256": "0a6abeb423cbb154bdf9cb397411d564e09443a247360e3969254ef0f5591680",
+    "files_verified": 743,
+    "bytes_verified": 309502730,
+    "mismatches": 0,
+    "original_file_mode": "0444",
+    "local_media_written": false
+  },
+  "restoration": "Both owned containers are stopped, both private active requests removed, immutable source DB unchanged and all five global original hashes restored. Closed receipts are in the archived 005 and 006 roots.",
+  "limits": [
+    "Only this installed Primary Attack value consumer and held Marshal versus level-8 Shank context. No universal formula, linear scaling, all values, other stats/weapons/targets/ranges, critical hits or PvP claim.",
+    "Attack index 11 is held and source-qualified. This is not an arbitrary Index mutation or all-index proof.",
+    "No causal saved PowerLevel, Light, creation/required level, quality, tooltip Attack, persistence policy or public API claim.",
+    "Each leg uses a fresh native target lifetime; ownership must hold within a leg. No same-process health rewind or whole-stream byte equality is claimed."
+  ],
+  "held_index_field": {
+    "source_id": "sym_59512c22bbdc830d1c547b71",
+    "field": "NativeStat.Index",
+    "held_value": 11,
+    "status": "source_only_not_run",
+    "limit": "Exact source/native association only. No Index field mutation or extra visual field pass."
+  }
+}

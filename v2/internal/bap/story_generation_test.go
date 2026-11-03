@@ -144,7 +144,7 @@ func TestStoryPlayerTokenUpdatePreservesCurrentPlayer(t *testing.T) {
 	character := uint64(0xf123456789abcdef)
 	key := StorySensorKey{0x4786c0e0, 12, 5}
 	live := initialPlayerSensorState(character)
-	live.Level = 37
+	live.LevelMetric = 37
 	live.Core = PlayerCore{ContentOrdinal: 13, DefinitionHash: 0xaabbccdd, Unknown08: true, Unknown09: true}
 	live.Adjustments = []PlayerAdjustment{{Unknown00: 3, Unknown04: 4}}
 	core := &selectedAccountCore{Catalog: "restoration", Story: &storyMissionState{Kind: "restoration"}, Role: SelectedAccountPrimaryStream, PlayerCharacterKey: character, Senses: map[StorySensorKey]StorySenseRecord{key: {Sensor: key, PlayerState: &live}}}
@@ -161,7 +161,7 @@ func TestStoryPlayerTokenUpdatePreservesCurrentPlayer(t *testing.T) {
 		t.Fatal(err)
 	}
 	current := core.MissionAuthority[key].(missionPlayerState).PlayerSensorState
-	if current.Level != 37 || current.Core != live.Core || !reflect.DeepEqual(current.Adjustments, live.Adjustments) || current.CharacterKey != character {
+	if current.LevelMetric != 37 || current.Core != live.Core || !reflect.DeepEqual(current.Adjustments, live.Adjustments) || current.CharacterKey != character {
 		t.Fatal("interaction update replaced current player observations or identity")
 	}
 	if !reflect.DeepEqual(current.ObjectTokens, []uint32{0x12345678}) {

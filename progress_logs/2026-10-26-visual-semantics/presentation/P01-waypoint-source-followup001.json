@@ -1,0 +1,92 @@
+{
+  "case_ids": [
+    "presentation::ObjectiveWaypoint.MapBubble",
+    "presentation::ObjectiveWaypoint.Position",
+    "presentation::ObjectiveWaypoint.Source"
+  ],
+  "source_ids": {
+    "MapBubble": "sym_ef05b08b4df872d7f652aa51",
+    "Position": "sym_f0d9dcf0ed04c2f6762af959",
+    "Source": "sym_0a957c9a5b9ff6d00d740c2f"
+  },
+  "status": "bounded_source_review_complete_no_new_runtime",
+  "source_artifact": {
+    "host": "epyc2",
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P01-waypoint-source-followup001/native-windows.json",
+    "bytes": 145440,
+    "sha256": "e4955357bfda85369f1b4e5cfa3ce2db4a23c38e8148fef7186ed840ebbf72ee",
+    "helper": "P01-waypoint-source-followup001.py",
+    "helper_sha256": "f485fa94444fb475efa5a347b8f93d652694570b5f2414777638270d59eb2550"
+  },
+  "original_elf": {
+    "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "decoder": "Capstone5.0.3 individual4-byte words; undecoded words explicitly null"
+  },
+  "native_findings": [
+    {
+      "field": "Source",
+      "addresses": [
+        "003a6c28",
+        "003a6ca8",
+        "003a6cbc"
+      ],
+      "fact": "F32 application replaces each effective waypoint Source with the root authority reference at runtime+114/+118/+11a. The effective mode byte is replaced from authored objective text row+11 at003a6c90..003a6c9c. A direct packet child Source/mode contrast therefore does not isolate the effective downstream source/mode.",
+      "limit": "No visual no-effect conclusion, root Unknown04 semantic promotion or repair proposed."
+    },
+    {
+      "field": "MapBubble",
+      "addresses": [
+        "0057b5dc",
+        "0057b604",
+        "0014b560",
+        "0014dcf4",
+        "00158dbc"
+      ],
+      "fact": "With effective Source null,0057b4ec compares waypoint+0c to the native world-context map projection and stores equality at entry+425. Getter0014b560 returns static01a1dc7c; its +4 pointee+110c is projected to -1 or (ordinal>>3)&63. Nonnull Source instead asks0021785c for a mask and tests native player+44.",
+      "limit": "No actual process/owned C15-to-context pointer join retained; current-map identity remains source-only."
+    },
+    {
+      "field": "MapBubble",
+      "addresses": [
+        "0057b608",
+        "0057b648",
+        "0057ae38",
+        "0057af5c",
+        "0057b0dc",
+        "00c81928",
+        "00c816fc"
+      ],
+      "fact": "Equality affects mode-dependent candidate creation/style and selected navigation output. Candidate map and target-or-fallback vector are retained, and00c81928 output feeds00395aa8 in00c81684. It is not established that changing map hides the root174 white diamond.",
+      "limit": "Authored effective mode/style and exact responsive route/widget must be qualified before treating a map delta as a sensitive display control."
+    },
+    {
+      "field": "Position",
+      "addresses": [
+        "0057b3cc",
+        "0057b480",
+        "0057b4ac",
+        "0057b4b8",
+        "00c81a1c",
+        "00c81a54",
+        "00c81a60"
+      ],
+      "fact": "Candidate creation first resolves Target entities, then Target transform00211190. Stored Position is copied only if those paths fail. Frontend candidate selection independently tries Target transform and uses stored Position only on failure.",
+      "limit": "The registered concrete F44 Target used by root174 may resolve its own transform; that scene does not independently qualify Position. No deliberately dangling reference will be invented."
+    }
+  ],
+  "next_candidate": {
+    "field": "ObjectiveWaypoint.MapBubble",
+    "readiness": "conditional_source_grounded_not_yet_executable_sensitive_contrast",
+    "reusable_fixture": "root174 opening Restoration Kind9/concreteF44, immutable5950a336 fixture and existing rewards003 typed publisher",
+    "required_before_delta": [
+      "Actual owned Current56/world-context+110c ordinal join with process/owner checks before and after.",
+      "Read exact registered F32 entry, authored row mode and Kind9 style; establish which map-equality branch controls a visible existing navigation/widget surface.",
+      "Use an authored valid destination map from the actually loaded scenario, with same Kind/Source/Target/Position/view. Selected manifest metadata alone is insufficient revision proof."
+    ],
+    "then": "One sole-MapBubble A/B/capturedA through existing writer, original native records and fixed-view originals; acceptance only on a reversible visible change in the qualified surface.",
+    "not_ready_actions": "No new boot, blind map enumeration, null-target coordinate retry, package-wide payload sweep, helper expansion or code naming change in this source pass."
+  },
+  "runtime": "row4 remains stopped with normal baseline restored per P01-target001-closure.json; no native I/O or state writes in this pass",
+  "dynamic_status": "Unchanged: MapBubble/Position prior insensitive setup inconclusive; Source not-run; root174 Target causal only."
+}

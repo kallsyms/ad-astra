@@ -1,0 +1,44 @@
+"""Decode complete actual queued-writer F29 envelopes with the pristine schema."""
+from pathlib import Path
+import hashlib,json,sys
+ROOT=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P07-trigger-finish001')
+SOURCE=Path('/tmp/d1-visual-semantics-20261026/presentation-trigger-finish-source')
+sys.dont_write_bytecode=True
+sys.path.insert(0,str(SOURCE/'tools'))
+from analyze_story_sensors import sensor_records
+from verify_bubble_roundtrip import Bits
+from decode_bap_schema_bits import ElfImageClient
+from offline_schema_record import NativeSchemaReader
+ELF=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf')
+sha=lambda p:hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
+assert sha(ELF)=='c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8'
+native=NativeSchemaReader(ElfImageClient(ELF,0x10000))
+# Go test-json may split a long t.Log line into multiple Output events.
+output=''.join(json.loads(line).get('Output','') for line in (ROOT/'focused003.stdout').read_text().splitlines())
+envelopes=[];wire=[]
+for line in output.splitlines():
+ for marker,target in [('TRIGGER_ACTUAL_ENVELOPE ',envelopes),('TRIGGER_ACTUAL_WIRE ',wire)]:
+  if marker in line:target.append(json.loads(line.split(marker,1)[1]))
+assert len(envelopes)==4 and len(wire)==3
+semantic=[]
+for raw in wire:
+ record,=sensor_records(bytes.fromhex(raw['body_hex']),include_payload=True)['records']
+ assert(record['key'],record['variant'],record['index'])==('ead551eb',29,23)
+ bits=Bits(bytes.fromhex(record['payload_hex']));reset,present=bits.u(1),bits.u(1)
+ fields=native.read(bits,0x80800463)
+ assert reset==0 and present==1 and bits.pos==record['bits']==35
+ values={field['offset']:field['value'] for field in fields};assert set(values)=={'0','4'}
+ state={'enabled':bool(values['0']),'activation_tick':values['4']-0x80000000}
+ raw.update(native_fields=fields,semantic=state,consumed_bits=bits.pos,reset=reset,authority=present)
+ semantic.append(state)
+assert semantic[0]==semantic[2]=={'enabled':False,'activation_tick':0}
+assert semantic[1]['enabled'] and semantic[1]['activation_tick']>semantic[0]['activation_tick']
+assert envelopes[0]['result']['baseline']['trigger']==semantic[0]
+for envelope,state in zip(envelopes[1:],semantic):
+ assert envelope['result']['committed']==envelope['result']['prepared_trigger']==state
+ assert envelope['result']['before']['character']==0x2000000011f35ec8
+assert wire[0]['hex']==wire[2]['hex']
+with (ROOT/'actual-envelopes003.json').open('x') as out:json.dump(envelopes,out,indent=2);out.write('\n')
+proof={'status':'PASS','scope':'offline actual queued writer and real serialized Go completion maps; no native gameplay effect','schema':'80800463','elf_sha256':sha(ELF),'stdout_sha256':sha(ROOT/'focused003.stdout'),'envelopes':len(envelopes),'records':wire,'semantic_sequence':semantic,'false_record_full_restore':True}
+with (ROOT/'pristine-writer003.json').open('x') as out:json.dump(proof,out,indent=2);out.write('\n')
+print(json.dumps({key:proof[key] for key in ['status','schema','envelopes','semantic_sequence','false_record_full_restore']}))

@@ -1,0 +1,50 @@
+{
+  "results": [
+    {
+      "name": "focused008",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestColdTowerState00[78]",
+        "-count=1"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 49.74216389656067
+    },
+    {
+      "name": "race008",
+      "command": [
+        "go",
+        "test",
+        "-race",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestColdTowerState00[78]",
+        "-count=1"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 88.74005079269409
+    },
+    {
+      "name": "build008",
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-cold-tower-state007/server008",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 16.4224636554718
+    }
+  ],
+  "binary": {
+    "bytes": 162701252,
+    "sha256": "7a1819aed6db8d084015973cb57a61d0b45a424cf86dc53c4a071a39ebd5c9b5"
+  },
+  "source_manifest_sha256": "c3225641fa4679057aa842684017d3533268db0815ce569d6f87393518cd2986"
+}

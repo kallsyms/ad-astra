@@ -37,11 +37,12 @@ func (s ObjectSenseState) BoundEntity() (ObjectBoundEntitySenseState, bool) {
 	return out, found
 }
 
-// ObjectInteractionSenseState is dynamic value80802021. The native
-// interaction component808028db emits Active from runtime+1c6 and the accepted
-// authority revision from+1c8 (00c8273c). An actual interaction changes Active
-// through00c82594/00c82424; a newer80802140 authority revision can also set it.
-// Mission policy must not force Active and then count its own echo as input.
+// ObjectInteractionSenseState is dynamic value 80802021. Native component
+// 808028db emits Active from runtime+0x1c6 and its accepted interaction-state
+// revision from +0x1c8 (00c8273c). The updater 00c8261c accepts a strictly newer
+// supplied sensed entry before applying a strictly newer authority 80802140.
+// Real interaction changes Active through 00c82594/00c82424 and increments a
+// separate +0x1d0 word. Matching Revision alone does not prove player input.
 type ObjectInteractionSenseState struct {
 	Active   bool
 	Revision int32
@@ -67,7 +68,8 @@ func (s ObjectSenseState) Interaction() (ObjectInteractionSenseState, bool) {
 
 // ObjectState returns the family-4 interpretation without changing the legacy
 // diagnostic JSON fields. Generation acknowledges authority, SelectedPlacement
-// indexes the authored 80800406 array, and UsedPlacements records prior choices.
+// indexes the authored 80800406 array. UsedPlacements marks successful selections,
+// including the current placement.
 // HasLiveEntity requires a valid, non-removed entity and a clear native damage
 // death bit (004319b8). The damage lifecycle sets that bit through 0043b620;
 // 0021546c also reports false for a missing entity. A transition to false alone

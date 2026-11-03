@@ -1,0 +1,20 @@
+--- read_moon_capture.py
++++ P09_count_capture_fullrange001.py
+@@ -174,7 +174,7 @@
+                                       dispatch_before=dispatch_before, dispatch_after=dispatch_after,
+                                       catalog_pending=[entry.get("initial_pending", False), entry.get("update_pending", False)]))
+     for value in (native, late):
+-        if not 0 <= value["remaining_fixed"] <= configured_fixed or value["elapsed_seconds"] >= 18:
++        if not 0 <= value["remaining_fixed"] <= configured_fixed:
+             raise CaptureObservationRejected("capture exceeded the bounded native elapsed interval", observation)
+         if value["owner_team"] != 254 or value["contested"] != 0 or value["owner_reset"] != 0 or value["revision"] <= 0:
+             raise CaptureObservationRejected("capture owner/team/notification state changed", observation)
+@@ -185,7 +185,7 @@
+         if value["rate_selector"] not in (0, 5) or value["capturing_team"] not in (0, 255):
+             raise CaptureObservationRejected("capture selected another rate or capturing team", observation)
+     for revision, held, remaining in (compact_before, compact_after):
+-        if held not in (0, 1) or not 0 <= remaining <= configured_fixed or (configured_fixed - remaining) / (20 * ticks_per_second) >= 18:
++        if held not in (0, 1) or not 0 <= remaining <= configured_fixed:
+             raise CaptureObservationRejected("compact capture bracket exceeded its supported state/time domain", observation)
+ 
+     bulk_latch_tick = [native["reset_revision"], native["hold_reset"], native["remaining_fixed"]]

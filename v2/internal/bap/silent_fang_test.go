@@ -277,7 +277,7 @@ func TestSilentFangHighwayCheckpointProjectionHasSceneAndProgressFences(t *testi
 			}
 			life := commands[0].State.(ActivityLifetimeState)
 			if scene == "highway" && earned {
-				if life.SpawnOverrideSlice != 112 || life.SpawnPointName != silentFangHighwaySpawn {
+				if life.SpawnOverrideSlice != 112 || life.SpawnGroupName != silentFangHighwaySpawn {
 					t.Fatal("earned checkpoint lost its source spawn", life)
 				}
 			} else if life.SpawnOverrideSlice != -1 {

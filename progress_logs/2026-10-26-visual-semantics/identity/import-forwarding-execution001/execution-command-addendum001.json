@@ -1,0 +1,20 @@
+{
+  "execution": "execution002.json",
+  "host": "epyc2",
+  "cwd": "/tmp/d1-visual-semantics-20261026/identity-import-forwarding-execution001/source",
+  "argv": [
+    "/usr/bin/go",
+    "run",
+    "-p",
+    "2",
+    "./v2/cmd/visual-identity-import-witness",
+    "../inputs.json",
+    "../output002"
+  ],
+  "explicit_environment": {
+    "GOMAXPROCS": "2"
+  },
+  "db_directory": "../output002/<fixture>/import.sqlite",
+  "source": "v2/cmd/visual-identity-import-witness/main.go (trackedmain.go copy)",
+  "no_rerun_for_addendum": true
+}

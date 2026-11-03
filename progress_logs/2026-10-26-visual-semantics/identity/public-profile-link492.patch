@@ -1,0 +1,204 @@
+--- a/internal/bapwire/resource_details.go
++++ b/internal/bapwire/resource_details.go
+@@ -1,6 +1,22 @@
+ package bapwire
+ 
+ import "github.com/kallsyms/ad-astra/internal/bitstream"
++
++// ResourceProfileLink is native 8080191c, resource1/class0. Preview builder
++// 0046f7d0 resolves Key, then uses TargetKey at +8 for resource1/class1.
++// The unrelated optional record at +0x10 remains absent.
++type ResourceProfileLink struct {
++	Key       *uint64
++	TargetKey *uint64
++}
++
++func (s ResourceProfileLink) Marshal() []byte {
++	var w bitstream.SchemaBitWriter
++	optionalResourceScalar(&w, s.Key, 64, 0)
++	optionalResourceScalar(&w, s.TargetKey, 64, 0)
++	w.WriteBit(false)
++	return w.Bytes()
++}
+ 
+ // ResourceDetailsLink is native 808018dc. TargetKey selects class1 in resource6;
+ // the optional leading word has not been assigned an independent meaning.
+--- a/v2/internal/bap/public_peer_profile.go
++++ b/v2/internal/bap/public_peer_profile.go
+@@ -5,18 +5,21 @@
+ 	"context"
+ 	"fmt"
+ 
++	"github.com/kallsyms/ad-astra/internal/bapwire"
+ 	"github.com/kallsyms/ad-astra/v2/internal/db"
+ )
+ 
+ const (
+ 	ResourceParentProfile   uint32 = 1
++	BAP7BTokenProfileLink   uint32 = 0x536956f0 // native 8080191c, resource1/class0
+ 	BAP7BTokenPlayerProfile uint32 = 0x58c09878 // native 808017a5, resource1/class1
+ )
+ 
+ // publicPeerProfile builds the public Inspect page from the selected character,
+ // never by forwarding the subject's private resource4. Native 00772a80 looks up
+ // resource1/class1 with the selected character key; its build is at +0xb60.
+-// The unqualified class0 link and profile fields3/4/6 remain absent.
++// Preview construction separately resolves the class0 link before class1.
++// Profile fields3/4/6 and the link's unrelated optional record remain absent.
+ func publicPeerProfile(ctx context.Context, subject *Session, account uint64) (ResourceParent, error) {
+ 	parent := ResourceParent{Type: ResourceParentProfile, Key: account, Flags: 1}
+ 	_, character, err := subject.accountProjectionState(ctx)
+@@ -63,7 +66,11 @@
+ 	for _, field := range fields[3:] { // exact shared Build/Display schemas
+ 		copySchemaBits(&w, world.Body, field.Start, field.End)
+ 	}
+-	parent.Children = []ResourceChild{{Token: BAP7BTokenPlayerProfile, Key: world.Key, Body: w.Bytes()}}
++	link := bapwire.ResourceProfileLink{Key: &account, TargetKey: &world.Key}
++	parent.Children = []ResourceChild{
++		{Token: BAP7BTokenProfileLink, Key: account, Body: link.Marshal()},
++		{Token: BAP7BTokenPlayerProfile, Key: world.Key, Body: w.Bytes()},
++	}
+ 	states, err := loadRuntimeItemStates(ctx, subject.server.Store, character.ID, publicItems)
+ 	if err != nil {
+ 		return parent, err
+--- a/v2/internal/bap/public_peer_profile_test.go
++++ b/v2/internal/bap/public_peer_profile_test.go
+@@ -5,6 +5,7 @@
+ 	"context"
+ 	"testing"
+ 
++	"github.com/kallsyms/ad-astra/internal/bapwire"
+ 	"github.com/kallsyms/ad-astra/v2/internal/db"
+ )
+ 
+@@ -54,10 +55,14 @@
+ 	if err := <-done; err != nil || !batch.messages[0].peerDetailsPublication.written.Load() {
+ 		t.Fatal("normal C0c1 did not commit the public profile", err)
+ 	}
+-	if len(parent.Children) < 2 || parent.Children[0].Token != 0x58c09878 || parent.Children[0].Key == trial.account {
++	if len(parent.Children) < 3 || parent.Children[0].Token != 0x536956f0 || parent.Children[0].Key != trial.account {
++		t.Fatal("missing keyed public profile link", parent.Children)
++	}
++	profile := parent.Children[1]
++	if profile.Token != 0x58c09878 || profile.Key == trial.account {
+ 		t.Fatal("missing distinct selected-character profile", parent.Children)
+ 	}
+-	fields, err := schemaFieldSpans(parent.Children[0].Body, 0x808017a5)
++	fields, err := schemaFieldSpans(profile.Body, 0x808017a5)
+ 	if err != nil || len(fields) != 9 {
+ 		t.Fatal("native profile nine-field schema", fields, err)
+ 	}
+@@ -86,10 +91,10 @@
+ 			want[key] = true
+ 		}
+ 	}
+-	if len(parent.Children) != len(want)+1 {
++	if len(parent.Children) != len(want)+2 {
+ 		t.Fatal("profile included non-equipped rows", len(parent.Children), len(want))
+ 	}
+-	for _, child := range parent.Children[1:] {
++	for _, child := range parent.Children[2:] {
+ 		if child.Token != 0x0eb6ac38 || !want[child.Key] {
+ 			t.Fatal("non-public item token/key", child)
+ 		}
+@@ -98,7 +103,7 @@
+ 			t.Fatal("equipped item is not a complete native runtime row", err)
+ 		}
+ 	}
+-	r := newBubbleReader(parent.Children[0].Body)
++	r := newBubbleReader(profile.Body)
+ 	r.Position = fields[5].Start + 1
+ 	seen := map[uint64]bool{}
+ 	for range 20 {
+@@ -115,6 +120,91 @@
+ 	}
+ 	if len(trial.requester.publicResources) != 0 {
+ 		t.Fatal("peer profile contaminated the caller's owned resource cache")
++	}
++}
++
++// Follow the native 0046f7d0 path, which differs from the direct numeric-text
++// lookup: class0(first key) -> nonzero +8 -> class1(selected key). A registered
++// table or a directly readable class1 row alone cannot satisfy this path.
++func previewProfileFromParent(parent ResourceParent, key uint64) (ResourceChild, bool) {
++	if parent.Type != ResourceParentProfile {
++		return ResourceChild{}, false
++	}
++	var target uint64
++	for _, child := range parent.Children {
++		if child.Token != 0x536956f0 || child.Key != key || len(child.Body) == 0 {
++			continue
++		}
++		fields, err := schemaFieldSpans(child.Body, 0x8080191c)
++		if err != nil || len(fields) != 3 || !fields[0].Present || !fields[1].Present || fields[2].Present {
++			return ResourceChild{}, false
++		}
++		r := newBubbleReader(child.Body)
++		r.Position = fields[0].Start + 1
++		if r.u(64) != key {
++			return ResourceChild{}, false
++		}
++		r.Position = fields[1].Start + 1
++		target = r.u(64)
++		if r.err != nil || target == 0 {
++			return ResourceChild{}, false
++		}
++	}
++	for _, child := range parent.Children {
++		if target != 0 && child.Token == 0x58c09878 && child.Key == target && len(child.Body) != 0 {
++			fields, err := schemaFieldSpans(child.Body, 0x808017a5)
++			if err != nil || len(fields) != 9 || !fields[0].Present {
++				return ResourceChild{}, false
++			}
++			r := newBubbleReader(child.Body)
++			r.Position = fields[0].Start + 1
++			if r.u(64) != target || r.err != nil {
++				return ResourceChild{}, false
++			}
++			return child, true
++		}
++	}
++	return ResourceChild{}, false
++}
++
++func TestPeerProfileSupportsLinkDrivenPreviewLookup(t *testing.T) {
++	trial := newPeerDetailsTrial(t)
++	done := startProfileSubscription(trial)
++	parent := finishProfileBatch(t, trial, nextDetailsBatch(t, trial))
++	if err := <-done; err != nil {
++		t.Fatal(err)
++	}
++	profile, ok := previewProfileFromParent(parent, trial.account)
++	if !ok || profile.Key == trial.account {
++		t.Fatal("normal public page does not satisfy native link-driven lookup")
++	}
++	for _, mode := range []string{"no-link", "empty-link", "foreign-link", "foreign-link-body-key", "null-target", "foreign-target", "no-profile"} {
++		t.Run(mode, func(t *testing.T) {
++			changed := parent
++			changed.Children = append([]ResourceChild(nil), parent.Children...)
++			switch mode {
++			case "no-link":
++				changed.Children = changed.Children[1:]
++			case "empty-link":
++				changed.Children[0].Body = nil
++			case "foreign-link":
++				changed.Children[0].Key++
++			case "foreign-link-body-key":
++				foreign := trial.account + 1
++				changed.Children[0].Body = (bapwire.ResourceProfileLink{Key: &foreign, TargetKey: &profile.Key}).Marshal()
++			case "null-target", "foreign-target":
++				target := uint64(0)
++				if mode == "foreign-target" {
++					target = profile.Key + 1
++				}
++				changed.Children[0].Body = (bapwire.ResourceProfileLink{Key: &trial.account, TargetKey: &target}).Marshal()
++			case "no-profile":
++				changed.Children[1].Body = nil
++			}
++			if _, ok := previewProfileFromParent(changed, trial.account); ok {
++				t.Fatal("incomplete or foreign page satisfied preview lookup")
++			}
++		})
+ 	}
+ }
+ 

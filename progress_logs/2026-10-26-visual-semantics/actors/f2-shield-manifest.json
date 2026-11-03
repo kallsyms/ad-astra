@@ -1,0 +1,181 @@
+{
+  "case_id": "actors::runtime.f2.crota_shield_ordinary_damage_recovery",
+  "canonical_case_id": "actors::dynamic.actor.shieldVitality",
+  "status": "native_feedback_only_visual_inconclusive",
+  "source_ids": [],
+  "semantic_ids": [
+    "dynamic.actor.shieldVitality"
+  ],
+  "host": "a3950x",
+  "session": "activity-35cdcb1b-aab1-4a9e-ba17-5b8fb002add7",
+  "main_session": "main-a8c64306-c597-4b1e-b660-708ab89c610b",
+  "instance": "crotas-end-a7863635b00235b3fc5dd192e84c432e",
+  "pid": 16183,
+  "start_ticks": 465928642,
+  "character_key": "2000000011f35ec8",
+  "first_life_guardian": 1643872256,
+  "current": 32,
+  "map_slice_set": 4,
+  "controller": {
+    "generation": 1,
+    "full_actor_handle": "3ef58000",
+    "entity_owner": "75fb82dd",
+    "resource_handle": 603595003,
+    "sensor_handle": 32776431,
+    "resource_header": [
+      2164843225,
+      2660,
+      2155874564
+    ],
+    "sensor_identity": [
+      3421644485,
+      33554442,
+      2155873753,
+      2155874408
+    ],
+    "resource_address": 1618950848,
+    "sensor_address": 1621773496,
+    "raw_body_shield_words": [
+      1065353216,
+      1065353216
+    ],
+    "body_shield": [
+      1.0,
+      1.0
+    ],
+    "retired": 0
+  },
+  "damage_component_handle": 1543162695,
+  "damage_target": {
+    "owner": 1979417309,
+    "entity": 1613564096,
+    "unit": 1615236720,
+    "unit_handle": 1291504438,
+    "definition": 2164843638
+  },
+  "field9_schema": "808005d9",
+  "native_source_contract": "F2config8108e2d9/entity8108e476/damage8108e4b8; kind1/pool1 current/saved words1/6. Bodykind0/pool0 words0/5; remaining three pools held1.",
+  "window001": {
+    "samples": 34,
+    "minimum_shield": 0.9609696269035339,
+    "sequence": "1 -> 0.9609696269 -> 1",
+    "ammo": "49 -> 47",
+    "fire_seconds": 0.8,
+    "video": "probe/b8-crota-shield003/window001/original-shield.mp4"
+  },
+  "window002": {
+    "samples": 26,
+    "minimum_shield": 0.6065565347671509,
+    "minimum_native_unix": 1793127289.6882596,
+    "minimum_wire_code": 9,
+    "body_and_other_three_pools": 1,
+    "requested_fire_seconds": 15,
+    "held_input_limit": "Aim stopped on native player lifetime loss; no after-burst success receipt. Observed video frame164 loaded36 from47, but this is not the final complete burst count.",
+    "video": "probe/b8-crota-shield003/window002/original-shield.mp4",
+    "frames": "probe/b8-crota-shield003/window002/frames/frame-native-join.json"
+  },
+  "wire": {
+    "original_c06_frames": 1289,
+    "decoded_changes": 1289,
+    "s05_records": 12,
+    "c12_frames": 11,
+    "trace_sha256": "04e7ce830e3a30c13b30d722014dbffbbeac0d903b2a89c9a49ea466cf24dd3e",
+    "field9_transition_frames": [
+      {
+        "frame": 2091,
+        "time": 1793127282.0151017,
+        "value": 14
+      },
+      {
+        "frame": 2101,
+        "time": 1793127285.049594,
+        "value": 13
+      },
+      {
+        "frame": 2104,
+        "time": 1793127285.7730105,
+        "value": 12
+      },
+      {
+        "frame": 2107,
+        "time": 1793127286.215102,
+        "value": 11
+      },
+      {
+        "frame": 2109,
+        "time": 1793127286.5258834,
+        "value": 10
+      },
+      {
+        "frame": 2113,
+        "time": 1793127287.2743227,
+        "value": 9
+      },
+      {
+        "frame": 2121,
+        "time": 1793127290.7867017,
+        "value": 10
+      },
+      {
+        "frame": 2122,
+        "time": 1793127290.7947602,
+        "value": 13
+      },
+      {
+        "frame": 2123,
+        "time": 1793127291.1073468,
+        "value": 15
+      },
+      {
+        "frame": 2137,
+        "time": 1793127293.620313,
+        "value": 14
+      },
+      {
+        "frame": 2152,
+        "time": 1793127297.068243,
+        "value": 15
+      },
+      {
+        "frame": 2166,
+        "time": 1793127299.2863119,
+        "value": 14
+      },
+      {
+        "frame": 2170,
+        "time": 1793127300.9613476,
+        "value": 15
+      }
+    ]
+  },
+  "visual_limit": "Root viewed A0036/B0164/C0195: Crota is close, the player red screen and occlusion prevent a readable enemy Shield bar at the minimum. Native feedback/source association is qualified; no visual Shield acceptance, zero-Shield break, stun, capacity, immunity or death meaning.",
+  "fresh_life_continuation": {
+    "guardian": 905675399,
+    "actor_handle": "4ef58019",
+    "crota_owner": "7ffb82bf",
+    "damage_component_handle": 1274725775,
+    "baseline_body_shield": [
+      1,
+      1
+    ],
+    "super_refill": "player-only existing guarded Striker helper",
+    "cast": false,
+    "limit": "Known Sword approach physics guard refused before relocation. Subsequent exact entity-address check refused. No bypass, following replacement, Super effect or Shield negative claim."
+  },
+  "fixture_limits": "Modern5950 source+typed Resume5, then one donor display-name correction to actual bound row5. Opaque inherited ThunderlordItemLevel290/Power290, actual700Attack/49mag is fixed diagnostic loadout; no retail/stat/earning claim.",
+  "source_receipts": [
+    "fixture/crota-shield001/preparation-manifest.json",
+    "fixture/crota-shield002/preparation-manifest.json",
+    "fixture/crota-shield003/identity-preparation.json",
+    "fixture/crota-shield003/account-name-differential.json"
+  ],
+  "failed_attempts": [
+    "probe/b8-crota-shield001/qualification-closure.json",
+    "probe/b8-crota-shield002/qualification-closure.json"
+  ],
+  "reader_limits": "Original reader conflated controller-resource/sensor handles and refused. Component resolver was unsuitable for controller class and refused. V3 repeats exact standard catalog row and distinct sensor-handle, while EnemyProbe retains full component ownership guards. Sources and native-refusal diagnostic preserved.",
+  "server_binary_sha256": "503f862fd7da3ac066a1bcf5acdd4693996753c25bec7782ea494eda28e9bc9d",
+  "native_runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+  "elf_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "closure": "closure.json"
+}

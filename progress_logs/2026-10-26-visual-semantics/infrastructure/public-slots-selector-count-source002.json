@@ -1,0 +1,93 @@
+{
+  "id": "infrastructure.public_slots_selector_count_source002",
+  "created_utc": "2026-10-31T05:23:26.652120+00:00",
+  "status": "finite source-only read plan; no live observation or semantic promotion",
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "prior_source": "infrastructure/public-slots-native-fixture-review001.json#/qualified_native/new_raw_windows",
+  "checker_source": "equipment/privacy-review001/native-source001.json#/windows/0",
+  "raw_spans": [
+    {
+      "label": "initialized manager context resolver",
+      "start": "003497ec",
+      "stop_exclusive": "0034989c",
+      "file_offset": 3381228,
+      "bytes": 176,
+      "sha256": "fd24cd3927577935780e48a66e9a26c93a69fed24095a439f6c7a1002e9469c4",
+      "hex": "3ce001ac38a000002c84000060a600002f03ffff80e7ca142c07000041820014890700002c0800004182000860e5000060c700002c05000041820070419a006c88e500002c0700004182005c3ce000013d00000060e722087c6339d6610891007ce518147c65181478e90020812900087d0941d63d2000007ca740146127847878a900207ca3401430a500107c69382e2c030000418200104186000890a4000038c0000160c7000060e300004e800020"
+    },
+    {
+      "label": "current domain context mode guard",
+      "start": "008bee58",
+      "stop_exclusive": "008beee0",
+      "file_offset": 9104984,
+      "bytes": 136,
+      "sha256": "d30713ba7ee5f8a81aa94bdcceb93c3c5912e9b71ebce403201da519847a5aba",
+      "hex": "7c0802a6484d9bc9f821ff81f801009038a00000609f00003081007090a100704ba8a9752c030000418200443c60000080a10070606384687c65182e2803000a4181002c3c8001355463103a3084ce307c6307b47c64182e7c6903a64e8004204800000c386000014800000c38a0000060a300002c1f00004182000890bf000038210080484d9bac"
+    },
+    {
+      "label": "player mask getter",
+      "start": "0090d338",
+      "stop_exclusive": "0090d340",
+      "file_offset": 9425720,
+      "bytes": 8,
+      "sha256": "924bd707967d9284045564a1183bd52685cfb96e07836a53f84027c349d754eb",
+      "hex": "80631c544e800020"
+    },
+    {
+      "label": "identity equality wrapper",
+      "start": "001325c4",
+      "stop_exclusive": "001325f4",
+      "file_offset": 1189316,
+      "bytes": 48,
+      "sha256": "3355d98b2061559b4b165c8e63ab10ecbd51ce5eb4014c1573c28056804cbbf1",
+      "hex": "7c0802a648c6645df821ff81f80100903be000004bfe67cd2c030000408200083be0000163e300003821008048c66498"
+    },
+    {
+      "label": "36-byte identity comparison adapter",
+      "start": "00118da4",
+      "stop_exclusive": "00118e18",
+      "file_offset": 1084836,
+      "bytes": 116,
+      "sha256": "4219eec4cfbd11ddd5d28b42d77d0ef4ef2d645159b2a0f6b1bdf9ae03d8f877",
+      "hex": "7c0802a648c7fc71f821ff21f80100f0609f0000606400003bc000012c1f00004182004833a1007438a0002463a30000488855ad3381009863e400006383000038a000244888559963a3000030a100706384000048f8a3b52c0300004082000c83c100707fde07b463c30000382100e048c7fc54"
+    },
+    {
+      "label": "current context mode jump table",
+      "start": "0134ce30",
+      "stop_exclusive": "0134ce5c",
+      "file_offset": 20172336,
+      "bytes": 44,
+      "sha256": "7a37974d30b3e10090697c02f70af366107a7d87158fb2de19c0002dab6db4ba",
+      "hex": "008beeb8008beeb8008beeb8008beeb8008beebc008beebc008beebc008beebc008beebc008beebc008beebc"
+    }
+  ],
+  "context": {
+    "manager": "u32[0x01abca14], require nonzero and initialized byte at manager+0 nonzero",
+    "derive": "For domain d, B=(M+d*0x12208+u32[M+d*0x12208+8]*0x9100)&0xffffffff; C=(B+0x10)&0xffffffff. All addresses are guest effective addresses; no host pointer arithmetic.",
+    "current_domain0": "008c12bc calls008bee58(0,&C), which calls003497ec. Current lookup succeeds only when u32[C+0x8468] is4..10; otherwise008c12bc returnsfalse and0074be80 leaves incoming count0.",
+    "capacity_domain1": "0074bdd4 uses00349634(1), mode-specific scan and ctx+0x408!=-1 guard from the prior receipt; match against target identity selects compact+0x21, otherwise+0x20."
+  },
+  "count": {
+    "bank": "S=C+0x400",
+    "local_peer": "u32[S+0x5bcc]",
+    "player_count_not_mask": "u32[S+0x1c50]",
+    "initial_player_mask": "u32[S+0x1c54], exact0090d338 getter",
+    "peer_mask": "u32[S+0x2c]",
+    "peer_rows": "S+0x30+i*0x168, i0..19",
+    "local_token": "u64[S+0x178+local_peer*0x168]",
+    "filtered_mask": "For each enabled peer i: retain if i==local_peer, signed32 type at peer+0x2c is1 or10, or local_token!=0 and u64[peer+0x148]==local_token and signedtype>=8. Otherwise clear player-mask bits for each signed32 index at S+0x18c+i*0x168+{0,4}, except-1.",
+    "incoming": "For j0..19, count filtered player-mask bits whose u32[S+0x1c58+j*0xe0+0xc] equals local_peer. This is the value compared to selected signed capacity at0074bf04.",
+    "guards": "Refuse invalid local-peer/player indices, changing pointers/modes, identity ambiguity or inconsistent banks. Do not reinterpret raw count as mask."
+  },
+  "identity": {
+    "target": "0074bc84 first argument r23; UI0088a894 supplies contact_record+0x20. Second argument points to target contact/account record and drives compact lookup.",
+    "extent": "001325c4 calls00118da4, copies36bytes from both identity addresses and invokes imported comparator, true only comparison result0.",
+    "comparison_limit": "Exact private36-byte equality is sufficient for a match; different raw bytes alone do not prove the imported comparator would differ. No NPID layout or credential meaning inferred. Keep raw identities private; retain hashes/equality only."
+  },
+  "limits": [
+    "No native function execution, registers, breakpoints, heap scan, controller action or runtime mutation by infrastructure.",
+    "Actual source/target compact cache, selected branch and incoming count must be sampled by the runtime owner before attributing the unchanged Join control.",
+    "No FriendSlots mutation, nonfriend-to-public-branch inference, generic mask sweep or overwrite explanation inferred from source alone. Restore the owned PublicSlots baseline through the owner."
+  ]
+}

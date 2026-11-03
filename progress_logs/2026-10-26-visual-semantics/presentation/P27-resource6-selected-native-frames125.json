@@ -1,0 +1,75 @@
+{
+  "id": "P27-resource6-selected-native-frames125",
+  "status": "safe complete actual C0c6 and positive/withdrawal S7b payloads, separated by role",
+  "source": {
+    "host": "a3950x",
+    "private_prefix": "/home/nickgregory/d1-visual-semantics-20261026/presentation/name160-resource6-047/evidence/server/trace073-through-native-withdrawal124.private.jsonl",
+    "sha256": "f95fe40e9fef044bac40882dfc30d3370de31044895acfe6213c5d15b72f44ef"
+  },
+  "records": [
+    {
+      "kind": "bap_frame",
+      "direction": "client_to_server",
+      "id": 12,
+      "conn_index": 4,
+      "frame_order": 6350,
+      "frame_ts": 1793526709.654288,
+      "context": 79,
+      "payload_hex": "064000000007bad13f",
+      "payload_bytes": 9,
+      "payload_sha256": "4e22accd422f024d2c4f8c47940fbb67f51d59ae75a3479b8e4f9d5bd9948fb4"
+    },
+    {
+      "kind": "bap_frame",
+      "direction": "server_to_client",
+      "id": 123,
+      "conn_index": 4,
+      "frame_order": 6352,
+      "frame_ts": 1793526709.6627643,
+      "context": 80,
+      "payload_hex": "00000001000000064000000007bad13f0000000101000000027c570c6c4000000007bad13f00000011a000000003dd689fa000000003dd689f80cd35804d4000000007bad13f00000040a000000003dd689ff4000000007bad13fc19d6014200ca00de008201060132014201220106000200020002000200020002000200000000000000000000000000",
+      "payload_bytes": 138,
+      "payload_sha256": "e1bb3d8aa880718d46eddbff651bab22dd2a2832b2b9bbb0aa2651bbf3fc3613"
+    },
+    {
+      "kind": "bap_frame",
+      "direction": "server_to_client",
+      "id": 123,
+      "conn_index": 4,
+      "frame_order": 7115,
+      "frame_ts": 1793527006.942655,
+      "context": 141,
+      "payload_hex": "00000001000000064000000007bad13f0000000201000000027c570c6c4000000007bad13f00000011a000000003dd689f800000000000000000cd35804d4000000007bad13f00000000",
+      "payload_bytes": 74,
+      "payload_sha256": "75c1eac9f978c36ac3b4077bb4d8ab2f83f6c55c7bf0745ff0d7f862885428ab"
+    }
+  ],
+  "positive_frame": 6352,
+  "withdrawal_frame": 7115,
+  "framing": "Full decrypted BAP payload, including complete parent-count/parent/child envelopes. BAP id/context/frame metadata retained; no transport ciphertext, MAC or key material.",
+  "decoder_tool_pins": [
+    {
+      "path": "tools/analyze_bap7b_capture.py",
+      "sha256": "a6beb23c5854e4cbf62b63df536bc20e522612abd7b4dc2568c90271fccbf310"
+    },
+    {
+      "path": "tools/resolve_bap7b_descriptors.py",
+      "sha256": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5"
+    },
+    {
+      "path": "tools/offline_schema_record.py",
+      "sha256": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb"
+    },
+    {
+      "path": "tools/decode_bap_schema_bits.py",
+      "sha256": "b8f5bc2a7f3701f8cc2cde7ce2a2172d552c30e09ba7ecc2a273e435c48cf3ad"
+    },
+    {
+      "path": "tools/verify_bubble_roundtrip.py",
+      "sha256": "adaec90f208c5272ff8f168c1a194677f3f3ceaf7ed08b416d640e2f08f46043"
+    }
+  ],
+  "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "safe_content": "Only the fixed subject runtime account key, neutral wrapper account words and synthetic P27 ALPHA roster literal; no profile NPID, authentication token, credential, DB or config.",
+  "scope": "Positive Name delivery versus separately observed disconnect null-link/empty-child withdrawal. No ABA or cached-label erasure claim."
+}

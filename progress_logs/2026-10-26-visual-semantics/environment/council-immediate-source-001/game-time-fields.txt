@@ -1,0 +1,14 @@
+section= va=0x10230 range=0x2b9de8:0x2b9e1c
+0x002b9de8: 3c6001ab  lis r3, 0x1ab
+0x002b9dec: 80636710  lwz r3, 0x6710(r3)
+0x002b9df0: 8063000c  lwz r3, 0xc(r3)
+0x002b9df4: 7c6307b4  extsw r3, r3
+0x002b9df8: 4e800020  blr
+0x002b9dfc: 3c8001ab  lis r4, 0x1ab
+0x002b9e00: 80846710  lwz r4, 0x6710(r4)
+0x002b9e04: 9064000c  stw r3, 0xc(r4)
+0x002b9e08: 4e800020  blr
+0x002b9e0c: 3c6001ab  lis r3, 0x1ab
+0x002b9e10: 80636710  lwz r3, 0x6710(r3)
+0x002b9e14: c0230008  lfs f1, 8(r3)
+0x002b9e18: 4e800020  blr

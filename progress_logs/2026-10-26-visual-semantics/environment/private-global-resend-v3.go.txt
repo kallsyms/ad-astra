@@ -1,0 +1,173 @@
+package bap
+
+// Isolated trial adapter only. The final Marshal interception changes only the
+// timestamp on the wire; this resend preserves the admitted cached S01 body.
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"time"
+)
+
+func environmentGlobalReady(session *Session, core *selectedAccountCore) bool {
+	if session.activity != nil {
+		return visualProbeReady(session, core)
+	}
+	wire := session.restorationWire()
+	if !session.selectedCoreOwned || !wire.tower || session.closed.Load() || core == nil ||
+		core.Role != SelectedAccountPrimaryStream || !core.Published || !core.ClientSceneInitialized ||
+		core.PeerWithdrawn || core.MissionPublishing || core.Catalog != "" ||
+		core.Globals.ActiveActivityIndex != 1 || core.Globals.ResourceChecksum != 0xdf967705 ||
+		wire.current == nil || wire.current.Index != 24 || wire.current.Ordinal < 0 ||
+		wire.pendingScene != nil || wire.handoff && !wire.purgeReceived {
+		return false
+	}
+	player := core.Senses[core.primaryPlayerSensorKey()]
+	// Tower has no scripted mission clock. Require actual native player readiness.
+	return player.Sequence != 0 && player.LoadEpoch == wire.sensorEpoch && player.PlayerState != nil &&
+		player.PlayerState.Core.ContentOrdinal == wire.current.Index>>3 &&
+		player.PlayerState.Core.Ready() && player.PlayerState.Core.Started()
+}
+
+func (fixture *visualProbeFixture) applyEnvironmentGlobal(request visualSemanticsProbeRequest, activity *activityInstance, session *Session) (any, error) {
+	session.mu.Lock()
+	core, wire := session.selectedCore, session.restorationWire()
+	if core == nil || wire.current == nil {
+		session.mu.Unlock()
+		return nil, errVisualProbePending
+	}
+	state, err := ParseGlobalActivityState(wire.global)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("cached S01 decode: %w", err)
+	}
+	canonical, err := state.Marshal()
+	if err != nil || !bytes.Equal(canonical, wire.global) {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("cached S01 is not an exact typed roundtrip")
+	}
+	digest := sha256.Sum256(wire.global)
+	tokenDigest := sha256.Sum256(session.serviceToken[:])
+	activityID := ""
+	if activity != nil {
+		activityID = activity.id
+	}
+	result := map[string]any{
+		"session_id": session.id, "activity": activityID, "catalog": core.Catalog,
+		"current": *wire.current, "epoch": wire.sensorEpoch,
+		"generation": session.resourceJoinGeneration, "occurrence": core.PhaseScenes.occurrence,
+		"cached_body_sha256":      hex.EncodeToString(digest[:]),
+		"cached_worldserver_time": state.WorldServerTime,
+		"active_activity_index":   state.ActiveActivityIndex, "insertion": state.InsertionPoint,
+		"checksum": state.ResourceChecksum, "ready": environmentGlobalReady(session, core),
+		"scripted_activity_present": activity != nil, "core_published": core.Published,
+		"core_client_scene_initialized": core.ClientSceneInitialized, "core_role": core.Role,
+		"service_token_sha256":  hex.EncodeToString(tokenDigest[:]),
+		"core_snapshot_mutated": false, "cached_s01_mutated": false,
+	}
+	if request.Action == "inspect" {
+		session.mu.Unlock()
+		return result, nil
+	}
+	ownedActivity := activity != nil && !activity.retired && activity.sockets[0] == session
+	ownedTower := activity == nil && session.activity == nil && session.selectedCoreOwned
+	if request.ExpectedSessionID == "" || request.BaselineID == "" || request.Domain != "global_time" ||
+		!ownedActivity && !ownedTower || !environmentGlobalReady(session, core) {
+		session.mu.Unlock()
+		return nil, errVisualProbePending
+	}
+	if request.Action == "capture" {
+		if _, exists := fixture.Baselines[request.BaselineID]; exists {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("baseline ID already exists")
+		}
+		fixture.Baselines[request.BaselineID] = visualProbeBaseline{
+			Session: session, Core: core, Activity: activity,
+			Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence,
+			Epoch: wire.sensorEpoch, Current: *wire.current, Domain: request.Domain,
+			State: append([]byte(nil), wire.global...),
+		}
+		session.mu.Unlock()
+		return result, nil
+	}
+	baseline, exists := fixture.Baselines[request.BaselineID]
+	if !exists || baseline.Session != session || baseline.Core != core || baseline.Activity != activity ||
+		baseline.Generation != session.resourceJoinGeneration || baseline.Occurrence != core.PhaseScenes.occurrence ||
+		baseline.Epoch != wire.sensorEpoch || baseline.Current != *wire.current || baseline.Domain != request.Domain ||
+		!bytes.Equal(baseline.State, wire.global) {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("global baseline no longer owns the exact admission/current/cached body")
+	}
+	var desired *uint64
+	switch request.Action {
+	case "publish":
+		if request.Field != "/WorldServerTime" {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("only WorldServerTime is supported")
+		}
+		var value uint64
+		if err := visualProbeDecode(request.Value, &value); err != nil {
+			session.mu.Unlock()
+			return nil, err
+		}
+		delta := value - state.WorldServerTime
+		if value < state.WorldServerTime {
+			delta = state.WorldServerTime - value
+		}
+		if delta > 86400 {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("private timestamp control is limited to one day from baseline")
+		}
+		desired = &value
+	case "restore":
+	default:
+		session.mu.Unlock()
+		return nil, fmt.Errorf("unsupported global action")
+	}
+	control := environmentTrialWorldTimeFixture{
+		Case: request.CaseID, ServiceTokenSHA256: hex.EncodeToString(tokenDigest[:]),
+		ExpectedActivityIndex: state.ActiveActivityIndex, ExpectedInsertionPoint: state.InsertionPoint,
+		ExpectedResourceChecksum: state.ResourceChecksum, ExpectedCachedWorldTime: state.WorldServerTime,
+		ExpectedCachedBodySHA256: hex.EncodeToString(digest[:]),
+		WorldServerTime:          desired,
+	}
+	blob, err := json.Marshal(control)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	row := wire.generatedResponse(session.serviceToken, SAGlobalActivityState, append([]byte(nil), wire.global...))
+	row.missionPublication = &missionPublicationReceipt{
+		core: core, generation: baseline.Generation,
+		guards: []storyPublicationGuard{visualProbePublicationGuard{Baseline: baseline}},
+	}
+	result["response_context"] = row.Context
+	result["requested_wire_time"] = desired
+	session.mu.Unlock()
+	// A single ticker owns requests and waits for the prior write. Atomic rename
+	// prevents any concurrent native S01 response from reading a partial fixture.
+	if err := os.WriteFile(environmentTrialWorldTimeFixturePath+".pending", blob, 0600); err != nil {
+		return nil, err
+	}
+	if err := os.Rename(environmentTrialWorldTimeFixturePath+".pending", environmentTrialWorldTimeFixturePath); err != nil {
+		return nil, err
+	}
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "result": result})
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := session.sendSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{row}); err != nil {
+		return result, err
+	}
+	session.mu.Lock()
+	unchanged := session.selectedCore == core && bytes.Equal(wire.global, baseline.State) && core.Globals.WorldServerTime == state.WorldServerTime
+	session.mu.Unlock()
+	if !unchanged {
+		return result, fmt.Errorf("cached/global snapshot changed during timestamp control")
+	}
+	return result, nil
+}

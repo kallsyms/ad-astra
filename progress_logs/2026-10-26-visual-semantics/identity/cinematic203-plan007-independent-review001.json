@@ -1,0 +1,34 @@
+{
+  "date": "2026-10-28",
+  "status": "original006 findings corrected; one new lock-order correction required",
+  "source_index": {
+    "file": "../environment/cinematic203-source-receipt007.json",
+    "sha256": "2b8e9c6ece3f674612c25cf34d8acd03b0365dbc7207ed976bf48c444d43dc8e",
+    "checks": "All eleven indexed source, diff, test and setup files match exact lengths/hashes. No Go execution/build/runtime by this reviewer."
+  },
+  "previous_review": "cinematic203-plan006-independent-review001.json",
+  "resolved_source_findings": [
+    {
+      "id": "entry-claim-reuse-after-departure",
+      "resolution": "A post-construction hook binds the first ordinary-created activity pointer. A cached retry checks unchanged marker digest, unexpired deadline, open session, same activity/launch context/selected203, and unretired owned203 activity. The entry tests use the current constructor and ordinary departure, assert same-live pointer retention and no second game-instance row after refused reentry, and cover unbound/expired/closed claims."
+    },
+    {
+      "id": "uncertain-publication-retains-permission",
+      "resolution": "Each guard/receipt shares its own atomic permit. Every projector error revokes it before returning through the activity lock. Retained ordinary delivery and queued late validation check that same permit; the writer does not read mutable fixture stage. Tests drive the actual projector/queued writeMessages path, invoke ordinary resume after activity unlock, check zero second enqueue and cover prequeue timeout plus a queued late writer. Already-started transport bytes remain explicitly uncertain."
+    }
+  ],
+  "new_material_finding": {
+    "id": "registry-read-under-session-lock",
+    "location": "environmentHeroReturnScope's new sessionsForRole call; frozen server.go:357-375,697-699",
+    "behavior": "The final writer holds Session.mu while the new check takes a blocking Registry.RLock. Registry.Sessions already holds that RLock while calling Session.Snapshot, which waits on Session.mu. If register/unregister has queued a Registry writer, Go RWMutex blocks the guard's new reader: status snapshot retains Registry.RLock waiting on the session; writer waits on Registry.Lock; guard retains session.mu waiting on Registry.RLock. This is a three-party lock inversion, not a claim that two concurrent RLocks alone conflict.",
+    "required_correction": "Avoid blocking registry acquisition under Session.mu. A private TryRLock with hard scope refusal on contention can retain the exact one-main count/mode check using immutable fields and closed atomics, without changing production registry behavior.",
+    "focused_check": "After an otherwise valid publication queues, hold the registry write lock and exercise the actual final writer. It must refuse promptly with no transport/receipt, rather than wait while retaining Session.mu.",
+    "coordination": "ENV accepted, preserving007 and staging008 with nonblocking registry validation and an actual final-writer contention control."
+  },
+  "scope_preserved": {
+    "authentication": "Root explicitly approved the known isolated local-auth fixture mode. Exact sole account, one main/234.20, fixed native account/character/join/service-token and source-mode guards remain; strict RPCN mapping is not an additional prerequisite or an authentication-under-test claim.",
+    "measurement": "The full typed binder, held activation/siblings, normalized participant setup, identical control and terminal combined Phase/Unknown08 change retain006 limits. No Playing restore, direct-method execution, independent field, drain duration, Director semantics or earned completion claim.",
+    "native_proof": "Unchanged004 mapping reused; its37-file verification was not rerun.",
+    "reviewer_changes": "Identity review sidecar only; no ENV/source/owner/root status changes, build or runtime."
+  }
+}

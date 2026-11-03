@@ -1,0 +1,524 @@
+{
+  "id": "dread-earned-current-fixture083",
+  "scope": "Private explicit capability-schema migration from current real reducer replay; no runtime/native validation or policy grade.",
+  "original_database": {
+    "sha256": "c783e5d7f1fad121a8115a7f0b793ae46e2f77cf1e2bc38232e4208052f8ae2e",
+    "bytes": 116387840
+  },
+  "fixture_database": {
+    "sha256": "90801257ea78817b3802d09f5574e76b770dd9fe311972ae3d9437b52995c1e9",
+    "bytes": 116391936
+  },
+  "replay": {
+    "sha256": "c6aeb3cfdeb0667c2d81aad46224822aeb9804d4a41a48eacc3fe0f3615a0f66",
+    "bytes": 35630
+  },
+  "changed_tables": [
+    "game_events",
+    "game_instances"
+  ],
+  "all_other_tables_equal": true,
+  "table_facts_before": {
+    "account_announcements": {
+      "rows": 0,
+      "sha256": "169f673b318b92f374f67a616a0f10ef5707e3a7df87f30905c4bca2d017b210"
+    },
+    "account_currencies": {
+      "rows": 4,
+      "sha256": "d9c781eee5781ab56ecda83b7e53646385079140a829f31632326405cf7b6f86"
+    },
+    "account_history": {
+      "rows": 4,
+      "sha256": "f9a19eb56e73a28109c5d6ecb97773c8a62e6ad6b07c975e3cc66cebf0ca4ff9"
+    },
+    "account_offers": {
+      "rows": 4,
+      "sha256": "b182739b19df13f7307ce56ab5d2a1eb5f8e29ee401356f8660239ad4cfa0585"
+    },
+    "account_preferences": {
+      "rows": 2,
+      "sha256": "ee25dded8c58c641f247a4610f3bd19b836943f4a85ba5873c9819f22f5d8f7f"
+    },
+    "account_weekly_award_counts": {
+      "rows": 0,
+      "sha256": "89e848146da04708cf35274e7a7e7a1bc467e782ccd58ef1d5d2f54198d89bcc"
+    },
+    "accounts": {
+      "rows": 4,
+      "sha256": "c70d3d2bdb93dbe9db0d52270e2d32dbba43f90b495f7a214845f80d8361dbdf"
+    },
+    "activity_awards": {
+      "rows": 38,
+      "sha256": "7c5fa29e21acc21a5a63552def5eb30b73f86db2ebbb365b96980f0386678068"
+    },
+    "activity_checkpoints": {
+      "rows": 1,
+      "sha256": "fdc911fd00df4ed3758e69a57e84ed4deb69a6239e0a06bebc95faddd45d27ba"
+    },
+    "activity_pending_rewards": {
+      "rows": 0,
+      "sha256": "5c45062763152fa1b2c939c7af7dfa4dfa3193d76daf95eceab4e5660931563e"
+    },
+    "activity_pending_stack_awards": {
+      "rows": 0,
+      "sha256": "202defac9cd65096848d7f714bc20c29212dc501fb52b354580c086832c21ca0"
+    },
+    "activity_sessions": {
+      "rows": 571,
+      "sha256": "404969a5943d6fbb8d6f657ab4c7fd1aa49272edf5fe0006fa681e86de899187"
+    },
+    "api_authorizations": {
+      "rows": 0,
+      "sha256": "b0883d2ded2fcd6fde1d83bd486653ec858e9f37205be1ec541ec5a6e97b9e1d"
+    },
+    "api_imported_items": {
+      "rows": 0,
+      "sha256": "9e243e9e471c4681704739c5ffb2d648c6bc44785d99f47f60b45aeb714bb269"
+    },
+    "api_item_state": {
+      "rows": 0,
+      "sha256": "2f4bee5f2320cba500c2672a1c7607963df09de21c112bf1805ad95734d9591f"
+    },
+    "bounty_claims": {
+      "rows": 0,
+      "sha256": "d8ca4fdbbe55b826ea8a5c714239f645332d99af79df93734288fe7f708c07f6"
+    },
+    "bungie_account_imports": {
+      "rows": 0,
+      "sha256": "b48eb995f5d9fc0479500e177187665e418ff75fa68a767423695200e314e93a"
+    },
+    "bungie_imports": {
+      "rows": 0,
+      "sha256": "989ae80af3cc1d285a1160c7ff43207c9e9e3bb25ce0f9f23b447842f92309e4"
+    },
+    "bungie_item_receipts": {
+      "rows": 0,
+      "sha256": "72e0dbdd8618c6f8d8e01927c9e379d8e6acbf73fee55e2941e307679474cbc7"
+    },
+    "character_equipment": {
+      "rows": 10,
+      "sha256": "a52c23aed9117644d3468ec83fb8a3fc737c7436dd15c7e5a0e8819746ca344c"
+    },
+    "character_inventory_state": {
+      "rows": 4,
+      "sha256": "15144c0596cc003819ee5c9a54a460b2217a8ab81759f28e5759ce058fbcd448"
+    },
+    "characters": {
+      "rows": 4,
+      "sha256": "8a7c594c04b36dc9acbb994cbd34b02551b2aae1be6681bc2f5ed479f416f295"
+    },
+    "containers": {
+      "rows": 16,
+      "sha256": "2a83147d8796d57ec4d381599944b4f274f310d0cf9891696203d40154d8cad7"
+    },
+    "debug_events": {
+      "rows": 0,
+      "sha256": "15ed0e9d20a25e3aef1da5640783937ec228095087472a135dd9ac35ad56b9c5"
+    },
+    "game_event_receipts": {
+      "rows": 208635,
+      "sha256": "732c9b7b4616cdb5e0219032f6909eb357e7cb81c3a9ed8c69a173f8a176ae35"
+    },
+    "game_events": {
+      "rows": 213397,
+      "sha256": "53f72e5531c7754cec1a8ca5b7f59f2e673e8bc59fe5e906ec56ffb09d11e841"
+    },
+    "game_instances": {
+      "rows": 83,
+      "sha256": "6dbb8433a946910455a14e6603fbeb997d20ee9358f32966edb11f0fe82ccd50"
+    },
+    "imported_activity_access": {
+      "rows": 0,
+      "sha256": "f547b73548dd73474e051d1a010e0e8c03ce3a44678c53e81397a2747fce035f"
+    },
+    "imported_progressions": {
+      "rows": 0,
+      "sha256": "f547b73548dd73474e051d1a010e0e8c03ce3a44678c53e81397a2747fce035f"
+    },
+    "imported_quest_history": {
+      "rows": 1,
+      "sha256": "b91e7418cd1bfcff11f261c7263eeb74c9524ed1644db9d455259a6a51e8b470"
+    },
+    "item_plugs": {
+      "rows": 0,
+      "sha256": "7fd50590b84171acc6668fd7b34c7658cf4dda914b55dde62057ade8b1bd1424"
+    },
+    "item_talent_state": {
+      "rows": 45,
+      "sha256": "9d44b663c09fe5cd7bb69aebe49215f13737db3fc59319c39d8fd77de5ad6a94"
+    },
+    "item_talent_upgrades": {
+      "rows": 0,
+      "sha256": "a8ee285cce3ec3d6b125fd024b166c381299622bf46fe1520c40d643e6de1969"
+    },
+    "item_visual_state": {
+      "rows": 0,
+      "sha256": "89c90e1c2e7825359eec36a8183d37f4e055b36e8243ba932046aab57df5d7c3"
+    },
+    "items": {
+      "rows": 103,
+      "sha256": "55c05464995cba574f697e61bd9bf10810e8b913e0f702882336d501d665f04e"
+    },
+    "login_session_keys": {
+      "rows": 10,
+      "sha256": "492ead36089c820ea75f83b1cc020987b45b8851767781ddb138589712eab84a"
+    },
+    "login_sessions": {
+      "rows": 10,
+      "sha256": "e9740494c851d5eadbd6d67e036141c31aacca880249a8a7bebaaf96dcd3f7c4"
+    },
+    "native_activity_results": {
+      "rows": 0,
+      "sha256": "4589b4ef33e83a781f960a092fabb4b12336acc74e40c5396cf1742dd8c71853"
+    },
+    "quest_acquisitions": {
+      "rows": 2,
+      "sha256": "d1bc764925efa04a82c650f11aec0be24dbc3419af2bcea20272b8962aac89ea"
+    },
+    "quest_fact_receipts": {
+      "rows": 0,
+      "sha256": "c458a3614ae2094382885e1c574149b59519c7b9711f25afa7f31e3716e835f9"
+    },
+    "quest_loot_allocations": {
+      "rows": 0,
+      "sha256": "24388525cd2122b5d3efd17ad8b4b95e7aab697809f069aa8c0d9893173706d8"
+    },
+    "quest_loot_counters": {
+      "rows": 0,
+      "sha256": "d4dfa10981826d169ad3f8f6486257163522deb90634d6b57b3c896027965491"
+    },
+    "quest_loot_pickups": {
+      "rows": 0,
+      "sha256": "a8ee285cce3ec3d6b125fd024b166c381299622bf46fe1520c40d643e6de1969"
+    },
+    "quest_progress": {
+      "rows": 5,
+      "sha256": "b9d6ec929b2ac830c1a8261ca9476c532badfbc679686e150a3428ed59d850ae"
+    },
+    "quest_progress_events": {
+      "rows": 0,
+      "sha256": "e42fa57782f44f9c80cba7f3e494ec7afdd26d8b07ab7257e31115ce68f51666"
+    },
+    "quest_purchase_requests": {
+      "rows": 0,
+      "sha256": "a8ee285cce3ec3d6b125fd024b166c381299622bf46fe1520c40d643e6de1969"
+    },
+    "quest_reward_claims": {
+      "rows": 3,
+      "sha256": "8cb99ffab937692945859ee6292d07d23853c2d20d86f61829ba0f059ef50248"
+    },
+    "quest_vendor_requests": {
+      "rows": 1,
+      "sha256": "512ccd1511bce8e51f2560246e6e766ac60cc6a366278932b5ac77e2d721f303"
+    },
+    "resource_sequences": {
+      "rows": 344,
+      "sha256": "3555e0a43ef192d2ee87344cdcd32cb50ac5fdc83fe0b556c04691df4fc19bb2"
+    },
+    "reward_progression_layouts": {
+      "rows": 1,
+      "sha256": "c1699a408a4bddceafc96f4b46370146f5d1fe3c70590357d1cf3dd8f5e551a6"
+    },
+    "reward_progressions": {
+      "rows": 2,
+      "sha256": "7e2f2db9bde17e9936d2a1bd0f35ab87d461ea61bd578f7691033d643c4fb523"
+    },
+    "rpcn_identities": {
+      "rows": 4,
+      "sha256": "ad05000defebce8226da388fa706dfdd3292d96ff3a0820855182c8f5fdf19ef"
+    },
+    "runtime_key_high_water": {
+      "rows": 2,
+      "sha256": "f526a9d9092cc7c5c083ac2cff3db28ea23f95c21c404c806030704e588756a1"
+    },
+    "schema_migrations": {
+      "rows": 19,
+      "sha256": "f04c0ce0f324453af9576adfc5335a2b075263f8bcd7e0ee09e3e4c6f8a98584"
+    },
+    "selected_item_references": {
+      "rows": 103,
+      "sha256": "6836e5b03a370989b63bfd05a9160b64ee095740adabf9b522916952d2e69583"
+    },
+    "sqlite_sequence": {
+      "rows": 0,
+      "sha256": "ef18a207501098bec2dd1ace9284440ddd9d5070a96578f7402fcec156a7592c"
+    },
+    "vendor_purchases": {
+      "rows": 0,
+      "sha256": "7422534703e60577a5b27049c30c2e9e0bc3661dcda2d27cf379dc8dbc8da809"
+    },
+    "weekly_award_claims": {
+      "rows": 2,
+      "sha256": "55e52bc025e6f11631f87c193bebe66f46c79c9864c0e192fe4f038bfb87ac23"
+    }
+  },
+  "table_facts_after": {
+    "account_announcements": {
+      "rows": 0,
+      "sha256": "169f673b318b92f374f67a616a0f10ef5707e3a7df87f30905c4bca2d017b210"
+    },
+    "account_currencies": {
+      "rows": 4,
+      "sha256": "d9c781eee5781ab56ecda83b7e53646385079140a829f31632326405cf7b6f86"
+    },
+    "account_history": {
+      "rows": 4,
+      "sha256": "f9a19eb56e73a28109c5d6ecb97773c8a62e6ad6b07c975e3cc66cebf0ca4ff9"
+    },
+    "account_offers": {
+      "rows": 4,
+      "sha256": "b182739b19df13f7307ce56ab5d2a1eb5f8e29ee401356f8660239ad4cfa0585"
+    },
+    "account_preferences": {
+      "rows": 2,
+      "sha256": "ee25dded8c58c641f247a4610f3bd19b836943f4a85ba5873c9819f22f5d8f7f"
+    },
+    "account_weekly_award_counts": {
+      "rows": 0,
+      "sha256": "89e848146da04708cf35274e7a7e7a1bc467e782ccd58ef1d5d2f54198d89bcc"
+    },
+    "accounts": {
+      "rows": 4,
+      "sha256": "c70d3d2bdb93dbe9db0d52270e2d32dbba43f90b495f7a214845f80d8361dbdf"
+    },
+    "activity_awards": {
+      "rows": 38,
+      "sha256": "7c5fa29e21acc21a5a63552def5eb30b73f86db2ebbb365b96980f0386678068"
+    },
+    "activity_checkpoints": {
+      "rows": 1,
+      "sha256": "fdc911fd00df4ed3758e69a57e84ed4deb69a6239e0a06bebc95faddd45d27ba"
+    },
+    "activity_pending_rewards": {
+      "rows": 0,
+      "sha256": "5c45062763152fa1b2c939c7af7dfa4dfa3193d76daf95eceab4e5660931563e"
+    },
+    "activity_pending_stack_awards": {
+      "rows": 0,
+      "sha256": "202defac9cd65096848d7f714bc20c29212dc501fb52b354580c086832c21ca0"
+    },
+    "activity_sessions": {
+      "rows": 571,
+      "sha256": "404969a5943d6fbb8d6f657ab4c7fd1aa49272edf5fe0006fa681e86de899187"
+    },
+    "api_authorizations": {
+      "rows": 0,
+      "sha256": "b0883d2ded2fcd6fde1d83bd486653ec858e9f37205be1ec541ec5a6e97b9e1d"
+    },
+    "api_imported_items": {
+      "rows": 0,
+      "sha256": "9e243e9e471c4681704739c5ffb2d648c6bc44785d99f47f60b45aeb714bb269"
+    },
+    "api_item_state": {
+      "rows": 0,
+      "sha256": "2f4bee5f2320cba500c2672a1c7607963df09de21c112bf1805ad95734d9591f"
+    },
+    "bounty_claims": {
+      "rows": 0,
+      "sha256": "d8ca4fdbbe55b826ea8a5c714239f645332d99af79df93734288fe7f708c07f6"
+    },
+    "bungie_account_imports": {
+      "rows": 0,
+      "sha256": "b48eb995f5d9fc0479500e177187665e418ff75fa68a767423695200e314e93a"
+    },
+    "bungie_imports": {
+      "rows": 0,
+      "sha256": "989ae80af3cc1d285a1160c7ff43207c9e9e3bb25ce0f9f23b447842f92309e4"
+    },
+    "bungie_item_receipts": {
+      "rows": 0,
+      "sha256": "72e0dbdd8618c6f8d8e01927c9e379d8e6acbf73fee55e2941e307679474cbc7"
+    },
+    "character_equipment": {
+      "rows": 10,
+      "sha256": "a52c23aed9117644d3468ec83fb8a3fc737c7436dd15c7e5a0e8819746ca344c"
+    },
+    "character_inventory_state": {
+      "rows": 4,
+      "sha256": "15144c0596cc003819ee5c9a54a460b2217a8ab81759f28e5759ce058fbcd448"
+    },
+    "characters": {
+      "rows": 4,
+      "sha256": "8a7c594c04b36dc9acbb994cbd34b02551b2aae1be6681bc2f5ed479f416f295"
+    },
+    "containers": {
+      "rows": 16,
+      "sha256": "2a83147d8796d57ec4d381599944b4f274f310d0cf9891696203d40154d8cad7"
+    },
+    "debug_events": {
+      "rows": 0,
+      "sha256": "15ed0e9d20a25e3aef1da5640783937ec228095087472a135dd9ac35ad56b9c5"
+    },
+    "game_event_receipts": {
+      "rows": 208635,
+      "sha256": "732c9b7b4616cdb5e0219032f6909eb357e7cb81c3a9ed8c69a173f8a176ae35"
+    },
+    "game_events": {
+      "rows": 213398,
+      "sha256": "fa186dd5c43eff7b544195de244bd5a330adbe2bbda9a8202cb8350bda32e174"
+    },
+    "game_instances": {
+      "rows": 83,
+      "sha256": "4f07945627166f1bc40ee0eb02d4db4e9995c44336b76678b425466f33f32584"
+    },
+    "imported_activity_access": {
+      "rows": 0,
+      "sha256": "f547b73548dd73474e051d1a010e0e8c03ce3a44678c53e81397a2747fce035f"
+    },
+    "imported_progressions": {
+      "rows": 0,
+      "sha256": "f547b73548dd73474e051d1a010e0e8c03ce3a44678c53e81397a2747fce035f"
+    },
+    "imported_quest_history": {
+      "rows": 1,
+      "sha256": "b91e7418cd1bfcff11f261c7263eeb74c9524ed1644db9d455259a6a51e8b470"
+    },
+    "item_plugs": {
+      "rows": 0,
+      "sha256": "7fd50590b84171acc6668fd7b34c7658cf4dda914b55dde62057ade8b1bd1424"
+    },
+    "item_talent_state": {
+      "rows": 45,
+      "sha256": "9d44b663c09fe5cd7bb69aebe49215f13737db3fc59319c39d8fd77de5ad6a94"
+    },
+    "item_talent_upgrades": {
+      "rows": 0,
+      "sha256": "a8ee285cce3ec3d6b125fd024b166c381299622bf46fe1520c40d643e6de1969"
+    },
+    "item_visual_state": {
+      "rows": 0,
+      "sha256": "89c90e1c2e7825359eec36a8183d37f4e055b36e8243ba932046aab57df5d7c3"
+    },
+    "items": {
+      "rows": 103,
+      "sha256": "55c05464995cba574f697e61bd9bf10810e8b913e0f702882336d501d665f04e"
+    },
+    "login_session_keys": {
+      "rows": 10,
+      "sha256": "492ead36089c820ea75f83b1cc020987b45b8851767781ddb138589712eab84a"
+    },
+    "login_sessions": {
+      "rows": 10,
+      "sha256": "e9740494c851d5eadbd6d67e036141c31aacca880249a8a7bebaaf96dcd3f7c4"
+    },
+    "native_activity_results": {
+      "rows": 0,
+      "sha256": "4589b4ef33e83a781f960a092fabb4b12336acc74e40c5396cf1742dd8c71853"
+    },
+    "quest_acquisitions": {
+      "rows": 2,
+      "sha256": "d1bc764925efa04a82c650f11aec0be24dbc3419af2bcea20272b8962aac89ea"
+    },
+    "quest_fact_receipts": {
+      "rows": 0,
+      "sha256": "c458a3614ae2094382885e1c574149b59519c7b9711f25afa7f31e3716e835f9"
+    },
+    "quest_loot_allocations": {
+      "rows": 0,
+      "sha256": "24388525cd2122b5d3efd17ad8b4b95e7aab697809f069aa8c0d9893173706d8"
+    },
+    "quest_loot_counters": {
+      "rows": 0,
+      "sha256": "d4dfa10981826d169ad3f8f6486257163522deb90634d6b57b3c896027965491"
+    },
+    "quest_loot_pickups": {
+      "rows": 0,
+      "sha256": "a8ee285cce3ec3d6b125fd024b166c381299622bf46fe1520c40d643e6de1969"
+    },
+    "quest_progress": {
+      "rows": 5,
+      "sha256": "b9d6ec929b2ac830c1a8261ca9476c532badfbc679686e150a3428ed59d850ae"
+    },
+    "quest_progress_events": {
+      "rows": 0,
+      "sha256": "e42fa57782f44f9c80cba7f3e494ec7afdd26d8b07ab7257e31115ce68f51666"
+    },
+    "quest_purchase_requests": {
+      "rows": 0,
+      "sha256": "a8ee285cce3ec3d6b125fd024b166c381299622bf46fe1520c40d643e6de1969"
+    },
+    "quest_reward_claims": {
+      "rows": 3,
+      "sha256": "8cb99ffab937692945859ee6292d07d23853c2d20d86f61829ba0f059ef50248"
+    },
+    "quest_vendor_requests": {
+      "rows": 1,
+      "sha256": "512ccd1511bce8e51f2560246e6e766ac60cc6a366278932b5ac77e2d721f303"
+    },
+    "resource_sequences": {
+      "rows": 344,
+      "sha256": "3555e0a43ef192d2ee87344cdcd32cb50ac5fdc83fe0b556c04691df4fc19bb2"
+    },
+    "reward_progression_layouts": {
+      "rows": 1,
+      "sha256": "c1699a408a4bddceafc96f4b46370146f5d1fe3c70590357d1cf3dd8f5e551a6"
+    },
+    "reward_progressions": {
+      "rows": 2,
+      "sha256": "7e2f2db9bde17e9936d2a1bd0f35ab87d461ea61bd578f7691033d643c4fb523"
+    },
+    "rpcn_identities": {
+      "rows": 4,
+      "sha256": "ad05000defebce8226da388fa706dfdd3292d96ff3a0820855182c8f5fdf19ef"
+    },
+    "runtime_key_high_water": {
+      "rows": 2,
+      "sha256": "f526a9d9092cc7c5c083ac2cff3db28ea23f95c21c404c806030704e588756a1"
+    },
+    "schema_migrations": {
+      "rows": 19,
+      "sha256": "f04c0ce0f324453af9576adfc5335a2b075263f8bcd7e0ee09e3e4c6f8a98584"
+    },
+    "selected_item_references": {
+      "rows": 103,
+      "sha256": "6836e5b03a370989b63bfd05a9160b64ee095740adabf9b522916952d2e69583"
+    },
+    "sqlite_sequence": {
+      "rows": 0,
+      "sha256": "ef18a207501098bec2dd1ace9284440ddd9d5070a96578f7402fcec156a7592c"
+    },
+    "vendor_purchases": {
+      "rows": 0,
+      "sha256": "7422534703e60577a5b27049c30c2e9e0bc3661dcda2d27cf379dc8dbc8da809"
+    },
+    "weekly_award_claims": {
+      "rows": 2,
+      "sha256": "55e52bc025e6f11631f87c193bebe66f46c79c9864c0e192fe4f038bfb87ac23"
+    }
+  },
+  "original_67_events_byte_equal": true,
+  "original_25_receipts_equal": true,
+  "earned_facts_after_ordinary_restore_equal": {
+    "beacons": true,
+    "bossKill": true,
+    "bossQuota": true,
+    "completed": true,
+    "destroyedBlights": true,
+    "huntGroup": true,
+    "interrupted": true,
+    "raceCharge": true,
+    "raceCheckpoints": true,
+    "raceComplete": true,
+    "scoutComplete": true,
+    "stats": true
+  },
+  "explicit_migration_event": {
+    "event_id": "fixture/dread-policy083/capability-migration",
+    "type": "fixture.capability-migrated",
+    "data": {
+      "original_snapshot_sha256": "88d0784bb5798c5e0fdbc0f778ad95e7c25c318c9b5bc0e41a3addd9f90f75a6",
+      "replay_sha256": "c6aeb3cfdeb0667c2d81aad46224822aeb9804d4a41a48eacc3fe0f3615a0f66",
+      "old_definition_hash": "1658e2d0d21bf555307534cc68484d1c2aa15916ead9b2b5fd34c815e5ea4952",
+      "new_definition_hash": "f66e06cbf943234e487107ce063418cf78a036bc4562b7b28ef3a1b86bc303f7",
+      "offline_commands": 87,
+      "native_delivery_claim": false,
+      "requires_fresh_native_admission_and_ordinary_resume": true
+    }
+  },
+  "limits": [
+    "All current outbox commands were drained into an offline sink, not sent to or consumed by RPCS3.",
+    "New presentation bookkeeping and transient race differences are retained in the replay report, not hidden by copying old fields.",
+    "Actual fresh owner/Current/Ready/Started, ordinary Resume and new beacon1 interaction remain runtime prerequisites.",
+    "No account/provider rebind, current database-schema migration, server build or native boot occurred here."
+  ]
+}

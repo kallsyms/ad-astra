@@ -1,0 +1,120 @@
+{
+  "id": "public-dye-channel-hash-producer001-proposal",
+  "created_utc": "2026-11-01T03:09:16.681065+00:00",
+  "status": "proposed exact existing public hash identity role observational; root review pending",
+  "source_id": "sym_6a3413283a960f7a180714d5",
+  "case_id": "equipment::sym_6a3413283a960f7a180714d5",
+  "owner_pointer": "equipment/inventory.json#/declarations/1006",
+  "name": "investment.DefinitionDye.ChannelHash",
+  "proposed_status": "verified-observational",
+  "verified_scope": "The actual current resolvedEquipmentDyes producer reads the held LockedDyes.ChannelHash284967655 from both retained Arcadia/Kestrel definitions and resolves it via DyeChannelIndex to registry slot10. The already-executed337 equipment writers independently decode the exact pair channel10/palette5952 or5984 in standalone, roster and gameplay bodies; the original79 actual roster frames2951/3179/3321 retain the same raw channel138 and palettes38720/38752/38720. This qualifies the public channel-hash identity/lookup role associated with those original visible ship contexts, without a channel/region recolor intervention or direct native-hash equivalence.",
+  "producer_chain": [
+    {
+      "source": "v2/internal/bap/equipment_dyes.go:15",
+      "role": "apply reads DefinitionDye.ChannelHash, requires successful DyeChannelIndex and palette-index resolution; LockedDyes invokes it for the selected definition."
+    },
+    {
+      "source": "v2/internal/investment/customization.go:20",
+      "role": "Canonical first-occurrence Channels/Colors hash maps preserve the independently indexed registry rows."
+    },
+    {
+      "source": "v2/internal/investment/customization.go:46",
+      "role": "DyeChannelIndex returns the explicit public hash map lookup, here284967655\u219210."
+    },
+    {
+      "source": "v2/internal/bap/equipment_dyes.go:28",
+      "role": "Native channel index is the map key; the selected color is stored there and output sorted by channel. Here there is one locked pair and no default/custom/instance dye."
+    },
+    {
+      "source": "v2/internal/bap/roster_equipment.go:writeEquipmentDyes",
+      "role": "Actual native writer encodes channel10 as138 with signed8 bias128 and palette5952/5984 as38720/38752 with bias32768; six tuple slots terminate and pad correctly."
+    }
+  ],
+  "evidence": [
+    {
+      "path": "infrastructure/channel-hash-producer001/extract_channel001.py",
+      "bytes": 4817,
+      "sha256": "189fda3a8a31a084096a7b5d376c51a12cdf65eb39811de152bf0652e3315040"
+    },
+    {
+      "path": "infrastructure/channel-hash-producer001/native-dyes001.json",
+      "bytes": 7920,
+      "sha256": "b0366e5c8891dc2aa5bc512e014ff9499faa4a1d8186d93e884b0e1c4f98c0a3"
+    },
+    {
+      "path": "infrastructure/channel-hash-producer001/selected-registry-rows001.json",
+      "bytes": 513,
+      "sha256": "d815634b2a4a346d80d669d9f1b59ce92cbbc6533b670b91d934b46db9661a51"
+    },
+    {
+      "path": "infrastructure/arrangement-producer001/producer-output001.json",
+      "bytes": 20870,
+      "sha256": "bfbdaba314b24cfc500247d428b9c28f92fbdcf146c8e3464a5db4b20b597ce8"
+    },
+    {
+      "path": "infrastructure/arrangement-producer001/native-decode001.json",
+      "bytes": 7106,
+      "sha256": "05fb2fd546a94860d31332afbabcdb555bf290837acea4c6b34f20d9a3607aeb"
+    },
+    {
+      "path": "equipment/eq-ship-002-result.json",
+      "bytes": 23458,
+      "sha256": "f78b4a53aaacebb96a855a70d6b30b7b40d79db1d06fd31dfbb25f51134aea75"
+    },
+    {
+      "path": "equipment/ship-source-contract.json",
+      "bytes": 4901,
+      "sha256": "1398f5b1d94c208bdd9b93510175b46d762366ebdb972cce3e92002a6240fc7f"
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "v2/internal/investment/api_items.go",
+      "bytes": 4685,
+      "sha256": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1"
+    },
+    {
+      "path": "v2/internal/investment/customization.go",
+      "bytes": 1657,
+      "sha256": "a4d5932f057182be1876702d0c40db4accf57ad367b5e2f3378c3a046972e135"
+    },
+    {
+      "path": "v2/internal/investment/customization.json",
+      "bytes": 138814,
+      "sha256": "4d7acad8520e70363f230db7854b0779c4fd1966cee3e123d08d7d59d810bb32"
+    },
+    {
+      "path": "v2/internal/bap/equipment_dyes.go",
+      "bytes": 1777,
+      "sha256": "076898ceb3705154432ab01feb65df9ac26df290723bc746035d7b783f5b06b4"
+    },
+    {
+      "path": "v2/internal/bap/equipment_record.go",
+      "bytes": 2522,
+      "sha256": "e0d92f5f031e3d01b0a671e54c5b505bfb2c8b0f918194cea5fd8d123c8cea3e"
+    },
+    {
+      "path": "v2/internal/bap/roster_equipment.go",
+      "bytes": 2498,
+      "sha256": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506"
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "current_complete_body_contexts": 6,
+    "original_actual_roster_rows": 3,
+    "new_serializer_execution": false,
+    "native_schema": "Existing qualifiedc096pristine descriptors via NativeSchemaReader, with full relevant containers and zero padding. Old337 proof files are unchanged."
+  },
+  "new_visual_experiments": 0,
+  "new_source_ids_or_cases": 0,
+  "no_owner_ledger_master_or_production_edits": true,
+  "not_claimed": [
+    "One held public ChannelHash284967655 in the two original ship79 definitions, resolving to native channel10. No all-channel/value or source namespace expansion.",
+    "The original ship selection changes key/kind/arrangement/locked palette together and refreshes Orbit after character reselection. No isolated hash/channel/palette/paint-region visual causality follows.",
+    "Public ChannelHash\u2192registry index\u2192native dye pair is an exact producer/identity role; it is not a direct body-region enum, equipment slot number or raw native index/hash identity. Numeric equality to the ship bucket hash in these rows does not merge those lookup namespaces.",
+    "Native Dye.Channel0/1 palette3805 recolor trial remains inconclusive and requires a sensitive qualified recipient; this different held-channel10 public identity join does not resolve it.",
+    "Original79 visible model/Preview context is reused. No new screenshot/media hashing, visual experiment, Go job, runtime, SVG/widget or shader intervention.",
+    "DyeHash/color, Default/Locked/Custom precedence, instance overrides, other asset classes and full renderer contributions remain in their original distinct scopes."
+  ]
+}

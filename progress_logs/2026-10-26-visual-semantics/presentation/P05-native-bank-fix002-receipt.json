@@ -1,0 +1,521 @@
+{
+  "status": "passed",
+  "source_sha256": "0404161c4d184ade5574b50003435a5cb7f8737f33be22a5155369e99de308de",
+  "checks": [
+    "native positive3/negative80aa3d87 bank indices and absent sentinel",
+    "exact typed F15/F16, character, bounded definition and stable seed",
+    "wrong selected character refused",
+    "absent definition handle refused",
+    "oversized descriptor vector refused",
+    "seed drift during read refused",
+    "invalid relative pointer refused",
+    "duplicate typed controller refused",
+    "synthetic6/3 invariant weights; independent nonzero competitor changes selection"
+  ],
+  "limit": "Synthetic readonly memory/descriptor fixtures and static algorithm only; no current row groups, category or render acceptance.",
+  "host_path": {
+    "status": "passed",
+    "input_sha256": "64fd26bf17d3c5cdf7a32e231a247edfa733762f54b27860e8d5d1c805256c9e",
+    "adapter_sha256": "d101f0142cacc6f1adbdc22b8321ee1844d85e1e241f702caddd426182bad29b",
+    "request_count": 16,
+    "requests": [
+      {
+        "case_id": "P05-PRIMARY-002-world-inspect",
+        "action": "inspect",
+        "scope": "activity",
+        "domain": "scoreboard",
+        "expected_session_id": "activity-97db1be6-7bbd-4807-b330-34e6f6270967",
+        "catalog": "restoration",
+        "registry": 1200013536,
+        "family": 15,
+        "sensor_name": "scoreboard",
+        "baseline_id": "",
+        "field": "/Players/0/Statistics/10",
+        "deadline_unix_milli": 1793129440070
+      },
+      {
+        "case_id": "P05-PRIMARY-002-life-capture",
+        "action": "capture",
+        "scope": "activity",
+        "domain": "lifetime",
+        "expected_session_id": "activity-97db1be6-7bbd-4807-b330-34e6f6270967",
+        "catalog": "restoration",
+        "registry": 1200013536,
+        "family": 16,
+        "sensor_name": "lifetime",
+        "baseline_id": "P05-PRIMARY-002-life-original",
+        "field": "",
+        "deadline_unix_milli": 1793129440173
+      },
+      {
+        "case_id": "P05-PRIMARY-002-scoreboard-original",
+        "action": "capture",
+        "scope": "activity",
+        "domain": "scoreboard",
+        "expected_session_id": "activity-97db1be6-7bbd-4807-b330-34e6f6270967",
+        "catalog": "restoration",
+        "registry": 1200013536,
+        "family": 15,
+        "sensor_name": "scoreboard",
+        "baseline_id": "P05-PRIMARY-002-original",
+        "field": "/Players/0/Statistics/10",
+        "deadline_unix_milli": 1793129440286
+      },
+      {
+        "case_id": "P04-REWARDS-003-results-setup",
+        "action": "setup",
+        "scope": "activity",
+        "domain": "lifetime",
+        "expected_session_id": "activity-97db1be6-7bbd-4807-b330-34e6f6270967",
+        "catalog": "restoration",
+        "registry": 1200013536,
+        "family": 16,
+        "sensor_name": "lifetime",
+        "baseline_id": "P05-PRIMARY-002-life-original",
+        "field": "",
+        "deadline_unix_milli": 1793129440410,
+        "setup_state": {
+          "Phase": 7,
+          "Unknown01": 0,
+          "Unknown02": false,
+          "PhaseIndex": 3,
+          "PhaseHash": 2166136261,
+          "MapBubble": -1,
+          "Parameters": [
+            {
+              "Key": 1713395519,
+              "Value": {
+                "Boolean": true
+              }
+            }
+          ],
+          "SpawnOverrideSlice": -1,
+          "SpawnPointName": 2166136261,
+          "Unknown4D8": -1,
+          "Source": {
+            "Registry": 2166136261,
+            "Family": -1,
+            "Index": -1
+          },
+          "Unknown4E4": 2166136261
+        }
+      },
+      {
+        "case_id": "P05-PRIMARY-002-control-setup",
+        "action": "setup",
+        "scope": "activity",
+        "domain": "scoreboard",
+        "expected_session_id": "activity-97db1be6-7bbd-4807-b330-34e6f6270967",
+        "catalog": "restoration",
+        "registry": 1200013536,
+        "family": 15,
+        "sensor_name": "scoreboard",
+        "baseline_id": "P05-PRIMARY-002-original",
+        "field": "/Players/0/Statistics/10",
+        "deadline_unix_milli": 1793129440522,
+        "setup_state": {
+          "Players": [
+            {
+              "CharacterKey": 2305843009514856136,
+              "Unknown08": false,
+              "Statistics": [
+                8,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                6,
+                0.75,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                2,
+                0.0,
+                1,
+                0.0,
+                1
+              ],
+              "Rewards": null,
+              "ClearRewards": true
+            }
+          ],
+          "Teams": [
+            {
+              "Team": 0,
+              "Statistics": []
+            }
+          ],
+          "Totals": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "Unknown4438": [],
+          "DefinitionHash": 2166136261,
+          "ClockReference": {
+            "Ticks": 114,
+            "WorldID": 4386729773980025762
+          }
+        }
+      },
+      {
+        "case_id": "P05-PRIMARY-002-A-playing",
+        "action": "restore",
+        "scope": "activity",
+        "domain": "lifetime",
+        "expected_session_id": "activity-97db1be6-7bbd-4807-b330-34e6f6270967",
+        "catalog": "restoration",
+        "registry": 1200013536,
+        "family": 16,
+        "sensor_name": "lifetime",
+        "baseline_id": "P05-PRIMARY-002-life-original",
+        "field": "",
+        "deadline_unix_milli": 1793129440634
+      },
+      {
+        "case_id": "P05-PRIMARY-002-A-results",
+        "action": "setup",
+        "scope": "activity",
+        "domain": "lifetime",
+        "expected_session_id": "activity-97db1be6-7bbd-4807-b330-34e6f6270967",
+        "catalog": "restoration",
+        "registry": 1200013536,
+        "family": 16,
+        "sensor_name": "lifetime",
+        "baseline_id": "P05-PRIMARY-002-life-original",
+        "field": "",
+        "deadline_unix_milli": 1793129440748,
+        "setup_state": {
+          "Phase": 7,
+          "Unknown01": 0,
+          "Unknown02": false,
+          "PhaseIndex": 3,
+          "PhaseHash": 2166136261,
+          "MapBubble": -1,
+          "Parameters": [
+            {
+              "Key": 1713395519,
+              "Value": {
+                "Boolean": true
+              }
+            }
+          ],
+          "SpawnOverrideSlice": -1,
+          "SpawnPointName": 2166136261,
+          "Unknown4D8": -1,
+          "Source": {
+            "Registry": 2166136261,
+            "Family": -1,
+            "Index": -1
+          },
+          "Unknown4E4": 2166136261
+        }
+      },
+      {
+        "case_id": "P05-PRIMARY-002-control-capture",
+        "action": "capture",
+        "scope": "activity",
+        "domain": "scoreboard",
+        "expected_session_id": "activity-97db1be6-7bbd-4807-b330-34e6f6270967",
+        "catalog": "restoration",
+        "registry": 1200013536,
+        "family": 15,
+        "sensor_name": "scoreboard",
+        "baseline_id": "P05-PRIMARY-002-control",
+        "field": "/Players/0/Statistics/10",
+        "deadline_unix_milli": 1793129440864
+      },
+      {
+        "case_id": "P03-STATS-012-slot10-P05-PRIMARY-002-B",
+        "action": "publish",
+        "scope": "activity",
+        "domain": "scoreboard",
+        "expected_session_id": "activity-97db1be6-7bbd-4807-b330-34e6f6270967",
+        "catalog": "restoration",
+        "registry": 1200013536,
+        "family": 15,
+        "sensor_name": "scoreboard",
+        "baseline_id": "P05-PRIMARY-002-control",
+        "field": "/Players/0/Statistics/10",
+        "deadline_unix_milli": 1793129440975,
+        "value": 3
+      },
+      {
+        "case_id": "P05-PRIMARY-002-B-playing",
+        "action": "restore",
+        "scope": "activity",
+        "domain": "lifetime",
+        "expected_session_id": "activity-97db1be6-7bbd-4807-b330-34e6f6270967",
+        "catalog": "restoration",
+        "registry": 1200013536,
+        "family": 16,
+        "sensor_name": "lifetime",
+        "baseline_id": "P05-PRIMARY-002-life-original",
+        "field": "",
+        "deadline_unix_milli": 1793129441081
+      },
+      {
+        "case_id": "P05-PRIMARY-002-B-results",
+        "action": "setup",
+        "scope": "activity",
+        "domain": "lifetime",
+        "expected_session_id": "activity-97db1be6-7bbd-4807-b330-34e6f6270967",
+        "catalog": "restoration",
+        "registry": 1200013536,
+        "family": 16,
+        "sensor_name": "lifetime",
+        "baseline_id": "P05-PRIMARY-002-life-original",
+        "field": "",
+        "deadline_unix_milli": 1793129441187,
+        "setup_state": {
+          "Phase": 7,
+          "Unknown01": 0,
+          "Unknown02": false,
+          "PhaseIndex": 3,
+          "PhaseHash": 2166136261,
+          "MapBubble": -1,
+          "Parameters": [
+            {
+              "Key": 1713395519,
+              "Value": {
+                "Boolean": true
+              }
+            }
+          ],
+          "SpawnOverrideSlice": -1,
+          "SpawnPointName": 2166136261,
+          "Unknown4D8": -1,
+          "Source": {
+            "Registry": 2166136261,
+            "Family": -1,
+            "Index": -1
+          },
+          "Unknown4E4": 2166136261
+        }
+      },
+      {
+        "case_id": "P03-STATS-012-slot10-P05-PRIMARY-002-A2",
+        "action": "publish",
+        "scope": "activity",
+        "domain": "scoreboard",
+        "expected_session_id": "activity-97db1be6-7bbd-4807-b330-34e6f6270967",
+        "catalog": "restoration",
+        "registry": 1200013536,
+        "family": 15,
+        "sensor_name": "scoreboard",
+        "baseline_id": "P05-PRIMARY-002-control",
+        "field": "/Players/0/Statistics/10",
+        "deadline_unix_milli": 1793129441298,
+        "value": 6
+      },
+      {
+        "case_id": "P05-PRIMARY-002-A2-playing",
+        "action": "restore",
+        "scope": "activity",
+        "domain": "lifetime",
+        "expected_session_id": "activity-97db1be6-7bbd-4807-b330-34e6f6270967",
+        "catalog": "restoration",
+        "registry": 1200013536,
+        "family": 16,
+        "sensor_name": "lifetime",
+        "baseline_id": "P05-PRIMARY-002-life-original",
+        "field": "",
+        "deadline_unix_milli": 1793129441405
+      },
+      {
+        "case_id": "P05-PRIMARY-002-A2-results",
+        "action": "setup",
+        "scope": "activity",
+        "domain": "lifetime",
+        "expected_session_id": "activity-97db1be6-7bbd-4807-b330-34e6f6270967",
+        "catalog": "restoration",
+        "registry": 1200013536,
+        "family": 16,
+        "sensor_name": "lifetime",
+        "baseline_id": "P05-PRIMARY-002-life-original",
+        "field": "",
+        "deadline_unix_milli": 1793129441517,
+        "setup_state": {
+          "Phase": 7,
+          "Unknown01": 0,
+          "Unknown02": false,
+          "PhaseIndex": 3,
+          "PhaseHash": 2166136261,
+          "MapBubble": -1,
+          "Parameters": [
+            {
+              "Key": 1713395519,
+              "Value": {
+                "Boolean": true
+              }
+            }
+          ],
+          "SpawnOverrideSlice": -1,
+          "SpawnPointName": 2166136261,
+          "Unknown4D8": -1,
+          "Source": {
+            "Registry": 2166136261,
+            "Family": -1,
+            "Index": -1
+          },
+          "Unknown4E4": 2166136261
+        }
+      },
+      {
+        "case_id": "P05-PRIMARY-002-cleanup-original",
+        "action": "restore",
+        "scope": "activity",
+        "domain": "scoreboard",
+        "expected_session_id": "activity-97db1be6-7bbd-4807-b330-34e6f6270967",
+        "catalog": "restoration",
+        "registry": 1200013536,
+        "family": 15,
+        "sensor_name": "scoreboard",
+        "baseline_id": "P05-PRIMARY-002-original",
+        "field": "/Players/0/Statistics/10",
+        "deadline_unix_milli": 1793129441627
+      },
+      {
+        "case_id": "P05-PRIMARY-002-cleanup-playing",
+        "action": "restore",
+        "scope": "activity",
+        "domain": "lifetime",
+        "expected_session_id": "activity-97db1be6-7bbd-4807-b330-34e6f6270967",
+        "catalog": "restoration",
+        "registry": 1200013536,
+        "family": 16,
+        "sensor_name": "lifetime",
+        "baseline_id": "P05-PRIMARY-002-life-original",
+        "field": "",
+        "deadline_unix_milli": 1793129441731
+      }
+    ],
+    "stub_actions": [
+      [
+        "qualified_walk_stub"
+      ],
+      [
+        "settlement_stub",
+        2
+      ],
+      [
+        "settlement_stub",
+        3
+      ],
+      [
+        "pad",
+        "press",
+        "l1",
+        "--duration",
+        "0.12"
+      ],
+      [
+        "settlement_stub",
+        6
+      ],
+      [
+        "pad",
+        "press",
+        "r1",
+        "--duration",
+        "0.12"
+      ],
+      [
+        "settlement_stub",
+        1
+      ],
+      [
+        "settlement_stub",
+        2
+      ],
+      [
+        "settlement_stub",
+        3
+      ],
+      [
+        "pad",
+        "press",
+        "l1",
+        "--duration",
+        "0.12"
+      ],
+      [
+        "settlement_stub",
+        6
+      ],
+      [
+        "pad",
+        "press",
+        "r1",
+        "--duration",
+        "0.12"
+      ],
+      [
+        "settlement_stub",
+        1
+      ],
+      [
+        "settlement_stub",
+        2
+      ],
+      [
+        "settlement_stub",
+        3
+      ],
+      [
+        "pad",
+        "press",
+        "l1",
+        "--duration",
+        "0.12"
+      ],
+      [
+        "settlement_stub",
+        6
+      ],
+      [
+        "pad",
+        "press",
+        "r1",
+        "--duration",
+        "0.12"
+      ],
+      [
+        "settlement_stub",
+        1
+      ],
+      [
+        "pad",
+        "clear",
+        "--all"
+      ]
+    ],
+    "limit": "Host Python, exact serialized requests, synthetic definition/seed/native reads and all setup/B/A2/cleanup branches only; no actual descriptor membership/publication or visual pass."
+  },
+  "source_fix": "Exact native signed-shift bank mask; original live refusal retained in definition-refusal-001.json. No bounds/identity/publication change."
+}

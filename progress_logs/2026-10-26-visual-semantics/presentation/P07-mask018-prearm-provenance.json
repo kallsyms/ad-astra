@@ -1,0 +1,48 @@
+{
+  "attempt": "018",
+  "binary_sha256": "b37284ea183fca02851b20886f73c5068cbbfedb1f1dbbd8c18b775d49d68dbf",
+  "files": [
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-mask-018/preparation-001/container.json",
+      "bytes": 466,
+      "sha256": "7053dbc098b68e995eb7d8f159fe6430c7809dc9054802d53d8427a90bcc036b"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-mask-018/preparation-001/offline-hostflow-check-003.json",
+      "bytes": 9638,
+      "sha256": "8387659be7e4531a84b3d39f301c6ee4f77156a1d3a7e2aaa334a581ae3a8f6b"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-mask-018/preparation-001/preparation.json",
+      "bytes": 336,
+      "sha256": "9c2be4bd754c54c958dd590ffe80a34f283c840a016ce002d57ea1cd57f373fa"
+    }
+  ],
+  "source_files": {
+    "P07-run018-r2.py": "097fdc699ad2041ef2356099b5a9c8c12078b01484f2c17cbe5fa613bb232087",
+    "P07-scope.py": "8cb4c86c1c2cb6d7136a37da408894b5bb6cdae8fb0cf0653d6f839cab3e240a",
+    "P07-send.py": "b46cf96bf8c49c68f649f38515c3b52e0d4d76846140a4af3d857d77ec25f142"
+  },
+  "offline_status": "passed",
+  "scenarios": [
+    {
+      "mode": "success",
+      "status": "passed",
+      "final_mask": 1,
+      "explicit_restore": true
+    },
+    {
+      "mode": "capture_failure_after_B",
+      "status": "passed",
+      "final_mask": 1,
+      "explicit_restore": true
+    },
+    {
+      "mode": "uncertain_B",
+      "status": "passed",
+      "final_mask": 0,
+      "explicit_restore": false
+    }
+  ],
+  "limit": "Control-flow and payload-shape check only. Stubbed receipts/native values/PNGs are not wire, native or visual evidence."
+}

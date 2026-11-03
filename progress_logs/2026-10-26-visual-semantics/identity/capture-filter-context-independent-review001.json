@@ -1,0 +1,27 @@
+{
+  "id": "identity.capture-filter-context-independent-review001",
+  "created_utc": "2026-10-29T08:27:43.352517+00:00",
+  "decision": "one_narrow_source_tail_fix_required",
+  "context_sha256": "844b9af60e819b00eea368c9e06d6f2067e576632f58a79abf399484217e3083",
+  "preflight_sha256": "de598d30f9ec4509dd1e56ffc7368336bab929b46b877ad816ec65eaa5f36f15",
+  "supplied_cases_independently_passed": 10,
+  "verified": [
+    "Registry/span and28-byte source-pair arithmetic matches the existing rpcs3_sensor_catalog path. Exact A222/B226 full handles, resource offsets, schema/map and controller links are held.",
+    "Changed source full pair is rejected before following it; a changed controller full handle is rejected before resolving the replacement. Same full handles may relocate coherently between samples, with physical addresses retained as evidence.",
+    "Batch method extraction independently equals the actual closed013 source diff; original613b737b45d1e34b6591aa0edbc4097e8e937a9a7862cd511288071e48345bec, derivative35f4ea24cecdda13c8766cf33d2584cb9d1255d56d59a2845cfbc16ab0a3ba66, diff346661a13a615ad214dafb1d3c01733314768cee6c22be9581f18c7e2395c3a4."
+  ],
+  "finding": {
+    "location": "moon_capture_filter_context.observe final reference bracket",
+    "reason": "Final source check rereads resource header/link and pool resolutions but not sensor header/map.",
+    "reproduction": [
+      "Using supplied Memory fixture, mutate B sensor+0c to80800751 immediately after its first read: observe returns old80800750 despite the changed live word.",
+      "Mutate B sensor+3c to2 immediately after its first read: observe returns oldmap1 despite the changed live word."
+    ],
+    "requested_correction": "Re-read those exact already-used sensor header/map fields in the existing tail; add the two mutation refusals. No new discovery, schema or pending-flag stability requirement."
+  },
+  "limits": [
+    "Candidate proof remains separate unchanged read_player_candidates.",
+    "No new allocation, native application, visible effect, serving build or runtime proof.",
+    "No reviewer build/runtime/GPU/RE actions or owner status changes."
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "status": "static declared sequence export extraction only; no runtime",
+  "argv": [
+    "/home/nickgregory/d1-destination-core-20260926/tool/target/debug/examples/tag_meta",
+    "/home/nickgregory/d1-mars-exclusion-ordinary-trial1-20261012/source-evidence/manifest-packages",
+    "80aad77f",
+    "80aad781",
+    "80aad782",
+    "80aad780",
+    "-v",
+    "d1_ttk",
+    "-p",
+    "ps3",
+    "--extract-dir",
+    "/home/nickgregory/d1-performance057-static-postmortem013/tags"
+  ],
+  "source_integrity": {
+    "tags": 4,
+    "blocks": 1,
+    "issues": []
+  },
+  "manifest_sha256": "71b93e17069eeaa6288da7ceb4abc12a295fe5dea887dd33d8de1a875d3203c0",
+  "returncode": 0,
+  "stdout": "ps3_globals_0156_4.pkg 342:177f tag=0x80aad77f ref=0x8080058a type=0x10 subtype=0x00 block=31 offset=0x3fe00 size=0x40/64\n  extracted 64 bytes to /home/nickgregory/d1-performance057-static-postmortem013/tags/80aad77f_ref-8080058a_type-10_subtype-00.bin\nps3_globals_0156_4.pkg 342:1781 tag=0x80aad781 ref=0x8080058a type=0x10 subtype=0x00 block=31 offset=0x3fe80 size=0x90/144\n  extracted 144 bytes to /home/nickgregory/d1-performance057-static-postmortem013/tags/80aad781_ref-8080058a_type-10_subtype-00.bin\nps3_globals_0156_4.pkg 342:1782 tag=0x80aad782 ref=0x8080058a type=0x10 subtype=0x00 block=31 offset=0x3ff10 size=0x40/64\n  extracted 64 bytes to /home/nickgregory/d1-performance057-static-postmortem013/tags/80aad782_ref-8080058a_type-10_subtype-00.bin\nps3_globals_0156_4.pkg 342:1780 tag=0x80aad780 ref=0x8080058a type=0x10 subtype=0x00 block=31 offset=0x3fe40 size=0x40/64\n  extracted 64 bytes to /home/nickgregory/d1-performance057-static-postmortem013/tags/80aad780_ref-8080058a_type-10_subtype-00.bin\n",
+  "stderr": "[2026-11-01T11:05:51Z WARN  tiger_pkg::manager] Caches need to be rebuilt: Package directory path changed\n",
+  "files": [
+    {
+      "path": "/home/nickgregory/d1-performance057-static-postmortem013/tags/80aad77f_ref-8080058a_type-10_subtype-00.bin",
+      "bytes": 64,
+      "sha256": "a1e9032f0d1be3554013e197d18eeadf5f6061a7c64dcb86232ae29cc34b8a10",
+      "raw_hex": "0000004080800581808008fe000000010000001000000000000000008080018400000001808005c0000000000000000080800660000000020000000000000000"
+    },
+    {
+      "path": "/home/nickgregory/d1-performance057-static-postmortem013/tags/80aad780_ref-8080058a_type-10_subtype-00.bin",
+      "bytes": 64,
+      "sha256": "fe76af7b33faeaa3ad2967495423ecfeedb9410cd05b1933e33546fbb80daf91",
+      "raw_hex": "0000004080800813808009a1000000010000001000000000000000008080018400000001808005c00000000000000000808006600000000a0000000000000000"
+    },
+    {
+      "path": "/home/nickgregory/d1-performance057-static-postmortem013/tags/80aad781_ref-8080058a_type-10_subtype-00.bin",
+      "bytes": 144,
+      "sha256": "902f400d2294e45f1d34d8d56545a17c79abbc92630ce83c0ad8853e9de35b80",
+      "raw_hex": "00000090808003408080064c000000060000001000000000000000008080018400000006808005c00000000000000000808006600000000400000000000000008080066000000005000000000000000080800660000000060000000000000000808006600000000700000000000000008080066000000008000000000000000080800660000000090000000000000000"
+    },
+    {
+      "path": "/home/nickgregory/d1-performance057-static-postmortem013/tags/80aad782_ref-8080058a_type-10_subtype-00.bin",
+      "bytes": 64,
+      "sha256": "cce205fe194064ac7feedf7a34a1da2fd9ddd7c80ef63c5f376ec1f15fac1e57",
+      "raw_hex": "00000040808006e180800353000000010000001000000000000000008080018400000001808005c0000000000000000080800660000000030000000000000000"
+    }
+  ]
+}

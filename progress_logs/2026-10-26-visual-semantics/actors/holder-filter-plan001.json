@@ -1,0 +1,112 @@
+{
+  "format_version": 1,
+  "status": "Private build16 and focused/native proof pass; host actual-receipt rehearsal passes; fresh native/UI qualification remains before publication",
+  "canonical_case": "actors::go.bap.HolderSensorState.Filter",
+  "source_ids": [
+    "sym_4a1b39820240c564d3d27221"
+  ],
+  "scope": "Only the holder target-source reference. No Targets/Operation/Inside, immunity, damage protection or raid-progression acceptance.",
+  "recipient": {
+    "activity": "crotas-end",
+    "director": 15,
+    "current": 0,
+    "checkpoint": 1,
+    "lifetime_phase": 3,
+    "lifetime_phase_index": 1,
+    "holder": "f72adf7f:24:54 / ho_invulnerable",
+    "authority_schema": "8080065c",
+    "sense_schema": "8080048a",
+    "filter": "f72adf7f:33:94 / of_cleared",
+    "volume": "446cbbee:58:7",
+    "player": "24c67333:12:4",
+    "positive_oracle": "Readable Shielded, already independently accepted in root218",
+    "fixture": "Reuse disclosed checkpoint1/access preparation from immutable380c. Preserve loadout/profile/rewards; no assist/contact/enemy/progress writes."
+  },
+  "legal_states": {
+    "original": {
+      "Unknown00": false,
+      "Unknown04": 0,
+      "Filter": {
+        "Registry": 4146782079,
+        "Family": 33,
+        "Index": 94
+      },
+      "Targets": null
+    },
+    "treatment": {
+      "Unknown00": false,
+      "Unknown04": 0,
+      "Filter": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "Targets": null
+    }
+  },
+  "source_checks": [
+    {
+      "entry": "00c12144",
+      "finding": "Changed 0x60-byte authority is copied to receiver+110 and dirty byte+17c is set. The sole Filter mutation uses this ordinary receiver path; Unknown00/Unknown04/Targets are held."
+    },
+    {
+      "entry": "00c11ef0",
+      "finding": "Tests Filter at+118 through00155f60. A nonnull reference resolves through002106c0 and enumerates F33 via00216014. A null reference branches to tagged Targets at+120."
+    },
+    {
+      "entry": "00155f60",
+      "finding": "Reference is null if signed Index(+6) or Family(+4) is -1. Canonical typed null explicitly takes this branch; no generic wildcard inference."
+    },
+    {
+      "entry": "00c73880/00c738b0",
+      "finding": "Direct iterator starts with resultffffffff and dispatches only recognized collection selectors. Absent Targets is selectorffffffff in original authority; it does not enumerate players."
+    },
+    {
+      "entry": "00c11968",
+      "finding": "For existing attached targets with a null Filter, iterate the direct collection. When no matching target is found (including empty selector), remove the old attachment through00141538. Selected targets remain retained."
+    },
+    {
+      "entry": "00c1238c/00c12034",
+      "finding": "Dirty update reconciles selection and removals; regular update uses a five-count delay. Native application is polled separately from a completed server write; no fixed immediate-application assumption."
+    },
+    {
+      "entry": "original004 F24 frames118/165/169",
+      "finding": "All three complete92-bit bodies decode with pristine8080065c: Unknown00false, Unknown04zero, exact F33:94 reference, Targets selector absent/ffffffff, no sensed body. Original218 full trace/hash retained."
+    }
+  ],
+  "source_artifacts": {
+    "holder-filter-pristine-windows001.json": "17b16e1666acdb09f111b50b18e674389389abf48222c721c971973a2907040e",
+    "holder-filter-null-windows001.json": "affcf8a17a7f407b7c7aca51787d9909673f55eaee93b7e25d022b6248d9f5e3",
+    "holder-filter-existing-f24-join001.json": "8b0b3f0403ebc8cf582a6b01030468740d8e2bd2417e634e79d49635e973fcd9"
+  },
+  "remote_source": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/source/holder-filter001",
+  "minimal_private_change": {
+    "domain": "holder_filter",
+    "field": "/Filter",
+    "allowed_values": "Only exact captured of_cleared reference and canonical typed null; every other parameter/leaf refused.",
+    "publisher": "Reuse existing ordinary typed story prepare/apply/commit, BeforeChecked queued guards, exact receipt/uncertain-write handling and authored cleanup. A separate frozen clone keeps build15 and prior evidence unchanged.",
+    "retention": "Require complete retained/effective F12, complete authored F33 Insidefalse vector, lifetime, holder siblings and owner/current/occurrence/generation. The original holder must equal the source-qualified fixed state.",
+    "required_tests": "Passed focused002 plus pristine native-actual-writer001: four full92-bit F24 bodies, only Filter changes; reset=false/sense absent held; exact restore. Shared atomic permit revokes retained/queued plans on every error, with partial and live queued/unqueued timeout/resume tests."
+  },
+  "reader_plan": {
+    "reuse": "Reuse root218 owned actor/candidate/volume membership and pose brackets; this contrast changes neither contacts nor the F33 predicate.",
+    "added": "Bind actual F24 catalog key/schema/full resource handle to fresh receiver. Bounds-check full authority+110..16f; require exact original or canonical-null reference at+118 and absent Targets selectorffffffff at+120. Preserve every other authority word; journal dirty/application state separately.",
+    "qualification": "Fresh current owned world, initialized volume and owned membership true, then recording and direct fresh Shielded positive brackets. Freeze measured pose after setup; preserve healthy no-publication life on settling.",
+    "refusal": "Unknown mapping/source/header/extent, ownership/lifetime change or post-publication measured drift stops and journals actual values. No assumption that raw contact pointers are Guardian IDs."
+  },
+  "sequence": [
+    "Qualify positive Shielded under exact original holder, held F33/F12 and fresh source/member identity.",
+    "Capture original holder; publish same referenced-filter control; poll coherent native original and capture images.",
+    "Publish only Filter=canonical null with Targets absent; poll coherent applied holder and bounded UI refresh; observe whether Shielded disappears.",
+    "Restore exact original reference; poll coherent native state and capture restoration images.",
+    "Separate full authored cleanup, original-wire join and automatic owned teardown."
+  ],
+  "expected": "Source predicts Shielded present/absent/restored. If the actual visible status does not respond in the bounded window, preserve inconclusive, not unused/misnamed.",
+  "runtime_gate": "Root assigned3950B next after explicit ENV203010 clean handback. Thin deployed import/hash and routine fresh fixture/native/UI qualification remain; no treatment without positive Shielded.",
+  "limitations": [
+    "The original authored holder binds an invulnerability-named effect, but the test claims only displayed Shielded target inclusion, not actual damage protection.",
+    "No new acceptance of Targets/AllPlayer, Operation, Inside, Volume reference, multiplayer, universal null or earned raid progress.",
+    "Ghidra existing-function bodies truncate at PPC save helpers; branch findings use exact pristine raw windows instead.",
+    "The first bounded raw exporter called a nonexistent ElfImageClient.read_bytes method and refused before output; the actual read32 facade was then used without changing tools/packages."
+  ]
+}

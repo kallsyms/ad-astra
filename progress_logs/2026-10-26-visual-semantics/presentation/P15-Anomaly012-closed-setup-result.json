@@ -1,0 +1,57 @@
+{
+  "id": "P15-Anomaly012-rendered-admission-readiness-inactivity",
+  "status": "setup_only_zero_named_field_treatment",
+  "source_build": "presentation/P15-anomaly-build016.json",
+  "trace": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/results-team001/runtime007/server/trace012/decrypted_bap.jsonl",
+  "trace_sha256": "0df2901039a6439286077fcc9aa919ea47ab5896fb7d7a391d5f99b5ea957bd5",
+  "native_pid": 74,
+  "native_start_ticks": 501790678,
+  "cold_context": {
+    "selected_ActivitySelection": 163,
+    "world_index": 128,
+    "mode_index": 95,
+    "variant": 0
+  },
+  "native_catalog": {
+    "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/results-team001/runtime007/preflight/catalog012-first.json",
+    "sha256": "9633bd763ba21bad495eb9754e097c18d8820b8adf8c848668b97e8c4274dc4a",
+    "actual_indices": [
+      128,
+      95,
+      0,
+      128
+    ],
+    "primary_controllers": [
+      "c2dacaf7:15:1",
+      "c2dacaf7:16:3",
+      "c2dacaf7:12:7"
+    ],
+    "all_initial_pending": 0
+  },
+  "ordinary_rendered_world": {
+    "original": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/results-team001/runtime007/client/cold012-world-01.png",
+    "sha256": "bd35039465d4bbd7b4cfea24f180d080f1d350ca56167f132cc5ac8298b56cb9",
+    "view": "Anomaly floor, gun/reticle, Clash HUD0/0"
+  },
+  "read_only_inspect": {
+    "request_case": "P15-ANOMALY-007-bootstrap-inspect",
+    "terminal_status": "rejected",
+    "reason": "expired deadline after readiness pending",
+    "retained_receipts": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/results-team001/runtime007/preflight/closed-read-only012/receipts.jsonl",
+    "sha256": "a30471d3a182077d0d6446680e9ab6ecc65547564ac2d82589efdc1ae9c55101",
+    "source_blocker": "Inherited Story clock policy remained initially-paused while private constructor starts F16 alreadyPlaying; no startup transition began gameplay clock."
+  },
+  "actual_idle_return": {
+    "original": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/results-team001/runtime007/client/cold012-response-before013.png",
+    "sha256": "6388edefa793de75bdd96747c398562c9eeecd121c364660bd45319532fa75b9",
+    "visible": "Still There? returned toOrbit because inactive",
+    "cause": "Supervisor left world idle during offline diagnosis; late maintenance input was too late."
+  },
+  "field_writes": 0,
+  "stale_cleanup_or_update": false,
+  "limits": [
+    "No full Team16/17 or player-metadata snapshot completed.",
+    "No Team, Statistics, Entry.Team, Totals or other named field promotion.",
+    "Clock fix017 and caller checks prepared before next admission; no readiness bypass."
+  ]
+}

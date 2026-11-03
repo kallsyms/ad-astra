@@ -1,0 +1,52 @@
+{
+  "scope": "private observer/caller only; no serving source/binary or wire change",
+  "old_actual": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/actor-performance-key9-577/actual-result577e.json",
+    "bytes": 3754,
+    "sha256": "d022519fc77e45e4d8646fb7dc418e45a3395b7fab77abfe6a574ccd2431c260"
+  },
+  "clock_source": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/actor-performance-key9-577/command-clock-source577f.json",
+    "bytes": 1594,
+    "sha256": "0b8759a22ca184a6f80996f7d3320294d1578c60ab1b6abd5bdf5422c94b688b"
+  },
+  "changes": [
+    "Guard interfacevtable/+0cfullactor/+10fullpayloadhandle/+14offset individually, plus exact raw first-read identity agreement",
+    "Retain unconsumed+4/+8 clocks as raw before/after diagnostics; all owner/task/payload/source/targetbit guards retained",
+    "Existing bounded read-only observation retry and no-resend filesystem contract unchanged"
+  ],
+  "controls": {
+    "local": 18,
+    "actual_e88": 18,
+    "new": [
+      "moving command clocks qualify",
+      "adjacentfullactor replacement refuses",
+      "adjacentpayload offset change refuses"
+    ],
+    "retained": "all15 prior targetbit/neighborbit/source/fullowner/CLI/once/cleanup controls"
+  },
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/actor-performance-key9-577/read_performance577f.py",
+      "bytes": 18442,
+      "sha256": "a411fa10bfcbf56658197a6ae45194edbfac0529fc795347ce0c0c0bb6dc3440"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/actor-performance-key9-577/run577f.py",
+      "bytes": 16264,
+      "sha256": "50cae9b77f3a7f6e0243e065efccc1dd5e2d99d71993bbd6a2dccd3038d93b69"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/actor-performance-key9-577/test_coherence577f.py",
+      "bytes": 2800,
+      "sha256": "e8fc11b666c910677c5fa99db022afad37b79e8b941c2b35499ad2eb4ef205f7"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/actor-performance-key9-577/controls577f.txt",
+      "bytes": 4895,
+      "sha256": "703bfebbfe592a9141bf9350dfef83c089197c667ea54282b31a20848231f84e"
+    }
+  ],
+  "serving_binary_unchanged": "9161ee2bec6afa1e0ce0fb25386b032d859856ef097eba006261b2d3a7968ebf",
+  "source_digest_unchanged": "5e2af88e841fbbea0ddc0303f2c9e2676ddd956a4cc8f8db1ed28563d08878a4"
+}

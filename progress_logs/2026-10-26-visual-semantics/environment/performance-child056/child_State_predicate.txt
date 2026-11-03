@@ -1,0 +1,34 @@
+00cac0d0: 38e00000 li r7, 0
+00cac0d4: 81030028 lwz r8, 0x28(r3)
+00cac0d8: 2c04ffff cmpwi r4, -1
+00cac0dc: 40820008 bne 0xcac0e4
+00cac0e0: 60e40000 ori r4, r7, 0
+00cac0e4: 78862ea4 sldi r6, r4, 5
+00cac0e8: 78841f24 sldi r4, r4, 3
+00cac0ec: 7c634014 addc r3, r3, r8
+00cac0f0: 7c862014 addc r4, r6, r4
+00cac0f4: 7d032014 addc r8, r3, r4
+00cac0f8: 60e30000 ori r3, r7, 0
+00cac0fc: 79060020 clrldi r6, r8, 0x20
+00cac100: 31080038 addic r8, r8, 0x38
+00cac104: 8886005c lbz r4, 0x5c(r6)
+00cac108: 548407fe clrlwi r4, r4, 0x1f
+00cac10c: 2c040000 cmpwi r4, 0
+00cac110: 41820044 beq 0xcac154
+00cac114: 60e30000 ori r3, r7, 0
+00cac118: 79080020 clrldi r8, r8, 0x20
+00cac11c: 60640000 ori r4, r3, 0
+00cac120: 81260048 lwz r9, 0x48(r6)
+00cac124: 7c044800 cmpw r4, r9
+00cac128: 4080002c bge 0xcac154
+00cac12c: 81280014 lwz r9, 0x14(r8)
+00cac130: 81450000 lwz r10, 0(r5)
+00cac134: 60e30000 ori r3, r7, 0
+00cac138: 7c095000 cmpw r9, r10
+00cac13c: 40820008 bne 0xcac144
+00cac140: 38600001 li r3, 1
+00cac144: 31080004 addic r8, r8, 4
+00cac148: 30840001 addic r4, r4, 1
+00cac14c: 2c030000 cmpwi r3, 0
+00cac150: 4182ffd0 beq 0xcac120
+00cac154: 4e800020 blr

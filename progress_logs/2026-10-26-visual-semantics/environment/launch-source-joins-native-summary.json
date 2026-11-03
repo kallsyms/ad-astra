@@ -1,0 +1,598 @@
+{
+  "native_output": {
+    "host": "epyc2",
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/launch-source-joins-001/native-launch-joins.json",
+    "sha256": "2b198c15cb5677da32c13d9fd672370151042e0f44bb5f9a8d577e945ec67a1e",
+    "bytes": 86165
+  },
+  "elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "trials": {
+    "guardian006": {
+      "trace": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/guardian-006/server/closed-evidence/decrypted_bap.jsonl",
+      "trace_sha256": "cf6e0d809c8ab5f1a467e923a6292f9d3dcb079fba1ddeaf9e1f3d910e5cfbc4",
+      "decoded_rows": 35,
+      "representative_rows": [
+        {
+          "connection": 1,
+          "frame": 98,
+          "time": 1793085166.575125,
+          "service_token": "01a41bb3b8a6063e",
+          "context": 4,
+          "selected_account_kind": 11,
+          "payload_sha256": "9b75434fa63dcafc77fed73c1b9160e62b695c623b1f78a2a00c4d9c8c86606a",
+          "type": "membership",
+          "schema": "808009ed",
+          "consumed_bits": 58370,
+          "zero_padding_bits": 6,
+          "revision": 1,
+          "groups": 1,
+          "load": {
+            "epoch": 0,
+            "phase": 0,
+            "counter": 0,
+            "goal_phase": 2,
+            "reference_unknown00": 1,
+            "reference_index": 113,
+            "reference_hash": 3941344053
+          }
+        },
+        {
+          "connection": 1,
+          "frame": 101,
+          "time": 1793085166.6200464,
+          "service_token": "01a41bb3b8a6063e",
+          "context": 6,
+          "selected_account_kind": 1,
+          "payload_sha256": "05ea90669ba72c9cf4e7468e71f53085e5f91dc5caee0f4985086bc1b8fe0be8",
+          "type": "global",
+          "schema": "80800b8f",
+          "consumed_bits": 2534,
+          "zero_padding_bits": 2,
+          "bubble_count": 22,
+          "insertion_point": 113,
+          "paired_hash": 3941344053,
+          "resource_checksum": 2413851289,
+          "bubble_state_runs": [
+            {
+              "start": 0,
+              "count": 22,
+              "value": 0
+            },
+            {
+              "start": 22,
+              "count": 42,
+              "value": -1
+            }
+          ]
+        },
+        {
+          "connection": 1,
+          "frame": 104,
+          "time": 1793085166.6201692,
+          "service_token": "01a41bb3b8a6063e",
+          "context": 8,
+          "selected_account_kind": 5,
+          "payload_sha256": "9bd7cb69b069dea3b1b648c680a874d581dbbb37dfb19a53a70924c16c737ae8",
+          "type": "lifetime",
+          "schema": "808008a3",
+          "reset": 1,
+          "authority_present": 1,
+          "sensor_key": "4786c0e0",
+          "sensor_index": 3,
+          "epoch": 0,
+          "sequence": 3,
+          "bits": 341,
+          "phase": 0,
+          "phase_index": 0,
+          "phase_hash": 12323761,
+          "map_bubble": 14,
+          "spawn_override_slice": -1,
+          "spawn_point_name": 2166136261
+        },
+        {
+          "connection": 1,
+          "frame": 138,
+          "time": 1793085174.5143142,
+          "service_token": "a41bb3b8a6063e77",
+          "context": 19,
+          "selected_account_kind": 17,
+          "payload_sha256": "0dd799a11cbe401f390daac9a33f52cc0314dcec9e279eb97b9c8fa3d736af29",
+          "type": "client_refresh",
+          "membership_revision": 5,
+          "map_bubble": 14
+        },
+        {
+          "connection": 1,
+          "frame": 144,
+          "time": 1793085174.5458632,
+          "service_token": "a41bb3b8a6063e77",
+          "context": 22,
+          "selected_account_kind": 21,
+          "payload_sha256": "9f5ca33ed58456b286ddf1ecbbfbc14221d66192e2a26df3db2306427e0fcf5a",
+          "type": "client_authority",
+          "prefix_only": true,
+          "authority": {
+            "current": {
+              "ordinal": 113,
+              "hash": 3941344053,
+              "index": 113,
+              "kind": 0,
+              "mode": 0
+            },
+            "flags": 2,
+            "state": 2,
+            "unparsed_tail_bit": 99
+          }
+        },
+        {
+          "connection": 1,
+          "frame": 149,
+          "time": 1793085174.5509825,
+          "service_token": "01a41bb3b8a6063e",
+          "context": 27,
+          "selected_account_kind": 1,
+          "payload_sha256": "05ea90669ba72c9cf4e7468e71f53085e5f91dc5caee0f4985086bc1b8fe0be8",
+          "type": "global",
+          "schema": "80800b8f",
+          "consumed_bits": 2534,
+          "zero_padding_bits": 2,
+          "bubble_count": 22,
+          "insertion_point": 113,
+          "paired_hash": 3941344053,
+          "resource_checksum": 2413851289,
+          "bubble_state_runs": [
+            {
+              "start": 0,
+              "count": 22,
+              "value": 0
+            },
+            {
+              "start": 22,
+              "count": 42,
+              "value": -1
+            }
+          ]
+        },
+        {
+          "connection": 1,
+          "frame": 157,
+          "time": 1793085175.0816767,
+          "service_token": "01a41bb3b8a6063e",
+          "context": 32,
+          "selected_account_kind": 11,
+          "payload_sha256": "e2962d255599b89249e80d4590e9cf140f4635bf8c5b1cd941fa7e302dbfb825",
+          "type": "membership",
+          "schema": "808009ed",
+          "consumed_bits": 13426,
+          "zero_padding_bits": 6,
+          "revision": 9,
+          "groups": 1,
+          "load": {
+            "epoch": 0,
+            "phase": 0,
+            "counter": 0,
+            "goal_phase": 3,
+            "reference_unknown00": 1,
+            "reference_index": 113,
+            "reference_hash": 3941344053
+          }
+        },
+        {
+          "connection": 1,
+          "frame": 159,
+          "time": 1793085175.3966627,
+          "service_token": "a41bb3b8a6063e77",
+          "context": 27,
+          "selected_account_kind": 17,
+          "payload_sha256": "5368fa91bf3ef2e3de696d57c0ce6a572eb88f7b35b10f50821101b7180fa4bd",
+          "type": "client_refresh",
+          "membership_revision": 9,
+          "map_bubble": 14
+        },
+        {
+          "connection": 1,
+          "frame": 161,
+          "time": 1793085175.3977146,
+          "service_token": "a41bb3b8a6063e77",
+          "context": 28,
+          "selected_account_kind": 21,
+          "payload_sha256": "68d46f11cb8c9a9a6528370980da2170db94deee666476a90d8f0cfa5c2ae73d",
+          "type": "client_authority",
+          "prefix_only": true,
+          "authority": {
+            "current": {
+              "ordinal": 113,
+              "hash": 3941344053,
+              "index": 113,
+              "kind": 0,
+              "mode": 0
+            },
+            "requested": {
+              "ordinal": -1,
+              "hash": 2166136261,
+              "index": -1,
+              "kind": 0,
+              "mode": 0
+            },
+            "state": 0,
+            "unparsed_tail_bit": 171
+          }
+        },
+        {
+          "connection": 1,
+          "frame": 167,
+          "time": 1793085175.583185,
+          "service_token": "01a41bb3b8a6063e",
+          "context": 39,
+          "selected_account_kind": 11,
+          "payload_sha256": "786ff399008e85b30d09aad9edb7332aa38aaad11e59a46e2dcb60b6765fce90",
+          "type": "membership",
+          "schema": "808009ed",
+          "consumed_bits": 13426,
+          "zero_padding_bits": 6,
+          "revision": 11,
+          "groups": 1,
+          "load": {
+            "epoch": 0,
+            "phase": 0,
+            "counter": 0,
+            "goal_phase": 0,
+            "reference_unknown00": 1,
+            "reference_index": 113,
+            "reference_hash": 3941344053
+          }
+        },
+        {
+          "connection": 1,
+          "frame": 173,
+          "time": 1793085176.0299137,
+          "service_token": "01a41bb3b8a6063e",
+          "context": 41,
+          "selected_account_kind": 5,
+          "payload_sha256": "66d42286be4abfb444f46b8b18a5fcba3b56d6d2e7e4d5aff5a56f7fba90db01",
+          "type": "lifetime",
+          "schema": "808008a3",
+          "reset": 1,
+          "authority_present": 1,
+          "sensor_key": "4786c0e0",
+          "sensor_index": 3,
+          "epoch": 0,
+          "sequence": 95,
+          "bits": 341,
+          "phase": 4,
+          "phase_index": 0,
+          "phase_hash": 12323761,
+          "map_bubble": 14,
+          "spawn_override_slice": -1,
+          "spawn_point_name": 2166136261
+        }
+      ],
+      "unparsed_C15": [
+        {
+          "connection": 1,
+          "frame": 120,
+          "time": 1793085169.0608706,
+          "service_token": "a41bb3b8a6063e77",
+          "context": 10,
+          "selected_account_kind": 21,
+          "payload_sha256": "28ad08c47938a8a1cb76340e2a5efc000aae2482a4814ea00407e5338731194c",
+          "type": "client_authority_unparsed",
+          "error": "unsupported optional field"
+        }
+      ]
+    },
+    "tower_v3": {
+      "trace": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/environment-live-v3/server/traces/decrypted_bap.jsonl",
+      "trace_sha256": "604a0cc91f89679b98b6b55279e226d61ad1b5717cf833515e216fdfdc40392d",
+      "decoded_rows": 56,
+      "representative_rows": [
+        {
+          "connection": 1,
+          "frame": 211,
+          "time": 1793065454.527095,
+          "service_token": "010000f1376a2dc7",
+          "context": 6,
+          "selected_account_kind": 1,
+          "payload_sha256": "243a6c00d26b5e5f27a4d4ecd23718a0933568dc1d007f25866a4596ea54679a",
+          "type": "global",
+          "schema": "80800b8f",
+          "consumed_bits": 1888,
+          "zero_padding_bits": 0,
+          "bubble_count": 5,
+          "insertion_point": 24,
+          "paired_hash": 2166136261,
+          "resource_checksum": 3751180037,
+          "bubble_state_runs": [
+            {
+              "start": 0,
+              "count": 5,
+              "value": 0
+            },
+            {
+              "start": 5,
+              "count": 59,
+              "value": -1
+            }
+          ]
+        },
+        {
+          "connection": 1,
+          "frame": 214,
+          "time": 1793065454.527196,
+          "service_token": "010000f1376a2dc7",
+          "context": 8,
+          "selected_account_kind": 5,
+          "payload_sha256": "c18d7dee179b9e610c67da63ad1919637c5d8f9dd86c3866adfbfe0156e9ae14",
+          "type": "lifetime",
+          "schema": "808008a3",
+          "reset": 1,
+          "authority_present": 1,
+          "sensor_key": "40aebf90",
+          "sensor_index": 2,
+          "epoch": 0,
+          "sequence": 15,
+          "bits": 341,
+          "phase": 3,
+          "phase_index": -1,
+          "phase_hash": 2166136261,
+          "map_bubble": -1,
+          "spawn_override_slice": -1,
+          "spawn_point_name": 2166136261
+        },
+        {
+          "connection": 1,
+          "frame": 243,
+          "time": 1793065462.9854138,
+          "service_token": "010000f1376a2dc7",
+          "context": 15,
+          "selected_account_kind": 11,
+          "payload_sha256": "c2fb2408a533e238c4680ffb27e39a36dfb2c05bef3e883595ba4e1faed000e9",
+          "type": "membership",
+          "schema": "808009ed",
+          "consumed_bits": 13438,
+          "zero_padding_bits": 2,
+          "revision": 4,
+          "groups": 1,
+          "load": {
+            "epoch": 0,
+            "phase": 0,
+            "counter": 0,
+            "goal_phase": 0,
+            "reference_unknown00": 0,
+            "reference_index": -1,
+            "reference_hash": 2166136261
+          }
+        },
+        {
+          "connection": 1,
+          "frame": 253,
+          "time": 1793065470.402078,
+          "service_token": "0000f1376a2dc728",
+          "context": 21,
+          "selected_account_kind": 17,
+          "payload_sha256": "57a686de1b6b7fb07c3c5df508db7e37bb6c40db4e2adedd291d887d8c4456bf",
+          "type": "client_refresh",
+          "membership_revision": 4,
+          "map_bubble": 3
+        },
+        {
+          "connection": 1,
+          "frame": 255,
+          "time": 1793065470.4052763,
+          "service_token": "0000f1376a2dc728",
+          "context": 22,
+          "selected_account_kind": 21,
+          "payload_sha256": "fb46dc68b6429fb125a7a75957ca8de0446fe63d91ff7c50516fcd86eae2d03d",
+          "type": "client_authority",
+          "prefix_only": true,
+          "authority": {
+            "current": {
+              "ordinal": 24,
+              "hash": 2166136261,
+              "index": 24,
+              "kind": 0,
+              "mode": 1
+            },
+            "requested": {
+              "ordinal": -1,
+              "hash": 2166136261,
+              "index": -1,
+              "kind": 0,
+              "mode": 0
+            },
+            "state": 0,
+            "unparsed_tail_bit": 171
+          }
+        },
+        {
+          "connection": 1,
+          "frame": 1770,
+          "time": 1793066628.917081,
+          "service_token": "010000f1376a2dc7",
+          "context": 440,
+          "selected_account_kind": 11,
+          "payload_sha256": "5871ef3ef0656653e7e1fd1628a5237badb75d6617a9dc0e31e0db45fec83662",
+          "type": "membership",
+          "schema": "808009ed",
+          "consumed_bits": 13526,
+          "zero_padding_bits": 2,
+          "revision": 7,
+          "groups": 1,
+          "load": {
+            "epoch": 0,
+            "phase": 0,
+            "counter": 0,
+            "goal_phase": 0,
+            "reference_unknown00": 0,
+            "reference_index": -1,
+            "reference_hash": 2166136261
+          }
+        },
+        {
+          "connection": 1,
+          "frame": 1801,
+          "time": 1793066633.6695654,
+          "service_token": "0000f1376a2dc728",
+          "context": 649,
+          "selected_account_kind": 17,
+          "payload_sha256": "7e175457ff92d517992d9354733a01570c1b5bb5fc7404400623158a15514106",
+          "type": "client_refresh",
+          "membership_revision": 7,
+          "map_bubble": 2
+        },
+        {
+          "connection": 1,
+          "frame": 1803,
+          "time": 1793066633.6722827,
+          "service_token": "0000f1376a2dc728",
+          "context": 650,
+          "selected_account_kind": 21,
+          "payload_sha256": "678ba4159bd9884f775421a52ed8f9f89509b19932a081681a3b52c2b0d3b99f",
+          "type": "client_authority",
+          "prefix_only": true,
+          "authority": {
+            "current": {
+              "ordinal": 16,
+              "hash": 2020563948,
+              "index": 16,
+              "kind": 0,
+              "mode": 1
+            },
+            "requested": {
+              "ordinal": 24,
+              "hash": 2166136261,
+              "index": 24,
+              "kind": 0,
+              "mode": 1
+            },
+            "unparsed_tail_bit": 168
+          }
+        },
+        {
+          "connection": 1,
+          "frame": 1805,
+          "time": 1793066633.6741812,
+          "service_token": "010000f1376a2dc7",
+          "context": 457,
+          "selected_account_kind": 1,
+          "payload_sha256": "243a6c00d26b5e5f27a4d4ecd23718a0933568dc1d007f25866a4596ea54679a",
+          "type": "global",
+          "schema": "80800b8f",
+          "consumed_bits": 1888,
+          "zero_padding_bits": 0,
+          "bubble_count": 5,
+          "insertion_point": 24,
+          "paired_hash": 2166136261,
+          "resource_checksum": 3751180037,
+          "bubble_state_runs": [
+            {
+              "start": 0,
+              "count": 5,
+              "value": 0
+            },
+            {
+              "start": 5,
+              "count": 59,
+              "value": -1
+            }
+          ]
+        },
+        {
+          "connection": 1,
+          "frame": 1970,
+          "time": 1793066711.9005735,
+          "service_token": "0000f1376a2dc728",
+          "context": 720,
+          "selected_account_kind": 17,
+          "payload_sha256": "2a666616b04098ee707fcdc96482b01c09d79b7885cc170831a2a9d3f46bd5d3",
+          "type": "client_refresh",
+          "membership_revision": 12,
+          "map_bubble": 3
+        },
+        {
+          "connection": 1,
+          "frame": 1972,
+          "time": 1793066711.9033785,
+          "service_token": "0000f1376a2dc728",
+          "context": 721,
+          "selected_account_kind": 21,
+          "payload_sha256": "a4dd5162476aa16fad56914f1256663fb853f4f818b43a317f185e20e4e2d90b",
+          "type": "client_authority",
+          "prefix_only": true,
+          "authority": {
+            "current": {
+              "ordinal": 24,
+              "hash": 2166136261,
+              "index": 24,
+              "kind": 0,
+              "mode": 1
+            },
+            "requested": {
+              "ordinal": 16,
+              "hash": 2020563948,
+              "index": 16,
+              "kind": 0,
+              "mode": 1
+            },
+            "state": 3,
+            "unparsed_tail_bit": 171
+          }
+        },
+        {
+          "connection": 1,
+          "frame": 1973,
+          "time": 1793066711.9060566,
+          "service_token": "010000f1376a2dc7",
+          "context": 522,
+          "selected_account_kind": 11,
+          "payload_sha256": "82cbf2e2d38f37bce7f8c7ee18297f6501614d4a9bd5b5cb00fe31b036115aa5",
+          "type": "membership",
+          "schema": "808009ed",
+          "consumed_bits": 13595,
+          "zero_padding_bits": 5,
+          "revision": 14,
+          "groups": 1,
+          "load": {
+            "epoch": 0,
+            "phase": 0,
+            "counter": 0,
+            "goal_phase": 0,
+            "reference_unknown00": 0,
+            "reference_index": -1,
+            "reference_hash": 2166136261
+          }
+        },
+        {
+          "connection": 1,
+          "frame": 1974,
+          "time": 1793066711.906113,
+          "service_token": "010000f1376a2dc7",
+          "context": 523,
+          "selected_account_kind": 1,
+          "payload_sha256": "243a6c00d26b5e5f27a4d4ecd23718a0933568dc1d007f25866a4596ea54679a",
+          "type": "global",
+          "schema": "80800b8f",
+          "consumed_bits": 1888,
+          "zero_padding_bits": 0,
+          "bubble_count": 5,
+          "insertion_point": 24,
+          "paired_hash": 2166136261,
+          "resource_checksum": 3751180037,
+          "bubble_state_runs": [
+            {
+              "start": 0,
+              "count": 5,
+              "value": 0
+            },
+            {
+              "start": 5,
+              "count": 59,
+              "value": -1
+            }
+          ]
+        }
+      ],
+      "unparsed_C15": []
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "case_id": "P01.phase.3-0-3.restoration.navmode",
+  "semantic_ids": [
+    "PlayerObjectiveState.Phase=0",
+    "PlayerObjectiveState.Phase=3"
+  ],
+  "field_ast_id": "sym_85e62b44304e40b06d5a21cb",
+  "status": "verified-causal",
+  "scope": "Only objective panel visibility for Phase0 versus3 in Restoration opening F32/NavMode; other phase meanings remain unproved",
+  "request_cases": [
+    "P01-objective-phase-capture-001",
+    "P01-objective-phase-B0-001",
+    "P01-objective-phase-A2-001"
+  ],
+  "request_and_state_receipts": "P01-phase-receipts.jsonl",
+  "actual_wire": "P01-phase-actual-wire-native.json",
+  "actual_wire_sha256": "21f0309c7d08585addfcb60fb9fcb433c33a7f3f0d9fd362ff57c138fb69f0e8",
+  "native_schema": "80802a1b; schema offset0;3-bit biased raw codes4\u21921\u21924",
+  "native_other_fields_equal": true,
+  "actual_s05_frames": [
+    {
+      "frame_order": 1399,
+      "frame_ts": 1793064062.4295216,
+      "context": 47,
+      "epoch": 0,
+      "sequence": 413,
+      "record_count": 4
+    },
+    {
+      "frame_order": 1658,
+      "frame_ts": 1793064146.5611715,
+      "context": 82,
+      "epoch": 0,
+      "sequence": 1253,
+      "record_count": 2
+    },
+    {
+      "frame_order": 1690,
+      "frame_ts": 1793064157.812007,
+      "context": 86,
+      "epoch": 0,
+      "sequence": 1365,
+      "record_count": 2
+    }
+  ],
+  "co_publication": "F15 scoreboard41-bit sparse ClockReference.Ticks only, native808008d0 offset4460.child0 raw2147484490\u21922147484602 (ticks842\u2192954); worldID absent; vectors/definition absent. Ordinary projector clock, not another displayed HUD manipulation.",
+  "admission": {
+    "current": 56,
+    "epoch": 0,
+    "generation": 1,
+    "occurrence": 1
+  },
+  "fixture": "unearned source slots42+527 disclosed in restoration-access-native-receipt.json; no mission completion/reward assertion",
+  "assist": "bounded600s player-owned damage-fraction refresh, unchanged across A/B/A; no enemy edits, no health/death interpretation",
+  "visual": "A1 andA2 show RECON THE CRASH SITE plus explanatory text and star/diamond left icon. B0 removes this panel while NavMode/world and right tracked-items text remain visible.",
+  "limits": [
+    "Periodic unrelated native render/bloom/geometry artifacts outside objective text ROI; full frames retained.",
+    "A/B/A changes one target F32 field; actual packet also contains normal sparse scoreboard clock.",
+    "Screen PNG mtime is postcapture file completion, not exact presented frame timestamp.",
+    "No inference of every Phase or Waypoint.Kind enum meaning."
+  ],
+  "screenshots": [
+    {
+      "stage": "A1",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P01-phase-A1.png",
+      "sha256": "255aa1d43846698c28453965370fbd79b4cae6e9e27492e0adcd9bac9f3eb2ad",
+      "file_completion_unix": 1793064127.8374748
+    },
+    {
+      "stage": "B0",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P01-phase-B0.png",
+      "sha256": "134779b88f082e95962e9676960133880f27a5833e2a0f9cb7c1b16e3a946d7c",
+      "file_completion_unix": 1793064148.3773434
+    },
+    {
+      "stage": "A2",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P01-phase-A2.png",
+      "sha256": "82e6c415b1bfed1ee14f6a803ab0188d8c0c08e3b66e9ea5216dae2e4bf6eac8",
+      "file_completion_unix": 1793064159.6252716
+    }
+  ],
+  "timing_after_publication_seconds": {
+    "B0": 1.8161718845367432,
+    "A2": 1.8132646083831787
+  },
+  "evidence": [
+    "presentation/P01-phase-first-result.json",
+    "presentation/P01-phase-actual-wire-native.json",
+    "presentation/P01-phase-receipts.jsonl"
+  ]
+}

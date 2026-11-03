@@ -1,0 +1,34 @@
+{
+  "scope": "offline exact selected-scenario extraction only; no runtime/control",
+  "view": "/tmp/d1-power-origin001/registered-view001",
+  "view_registration_receipt": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/power-origin001/authored001/registered-view001.json",
+  "view_registration_sha256": "0754a1a0b0939530defcbc7d5b9d3280ed12bed162e546c4a4e9be9762e73154",
+  "tool_sha256": "7fc9d9a50d05b14e059c27b0416987647ceb8babd2ad8e740016134e0e52d6a5",
+  "argv": [
+    "/home/nickgregory/d1-destination-core-20260926/tool/target/debug/examples/tag_meta",
+    "/tmp/d1-power-origin001/registered-view001",
+    "80d00248",
+    "-v",
+    "d1_ttk",
+    "-p",
+    "ps3",
+    "--extract-dir",
+    "/tmp/d1-env-keyed-integer052/raw052"
+  ],
+  "cwd": "/home/nickgregory/d1-destination-core-20260926/tool",
+  "returncode": 0,
+  "source_integrity": {
+    "tags": 1,
+    "blocks": 1,
+    "issues": []
+  },
+  "files": [
+    {
+      "path": "/tmp/d1-env-keyed-integer052/raw052/80d00248_ref-81064686_type-80_subtype-00.bin",
+      "bytes": 2845,
+      "sha256": "5a18b8c1b33a482c5075fa81bfc7e277b91ead98561a362388d3fd3895baf8e9"
+    }
+  ],
+  "stdout": "ps3_mars_activities_activityo_0280_3.pkg 640:0248 tag=0x80d00248 ref=0x81064686 type=0x80 subtype=0x00 block=425 offset=0x10740 size=0xb1d/2845 name=mars_portal_3_com01:scenario_client\n  extracted 2845 bytes to /tmp/d1-env-keyed-integer052/raw052/80d00248_ref-81064686_type-80_subtype-00.bin\n",
+  "stderr": "[2026-11-01T05:06:55Z WARN  tiger_pkg::manager] Caches need to be rebuilt: Package directory path changed\n"
+}

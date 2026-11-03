@@ -1,0 +1,21 @@
+{
+  "id": "floor-travel075c-release-report-only",
+  "prior": {
+    "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/validation075b.json",
+    "sha256": "5c2e6a638b4c62cc4f5c4f6119cd4e928b83bf3343c9d8607dfd94d503be0ff4",
+    "bytes": 2390
+  },
+  "before": {
+    "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/floor_travel075b.before-release-report.py.txt",
+    "sha256": "2efd742f74e001087a54d44308637d2953fd8ed7c4197167cbd4e9bf6ce042df",
+    "bytes": 13338
+  },
+  "current": {
+    "path": "tools/rpcs3_floor_travel.py",
+    "sha256": "6ddbae59906f89014f3d029c9bb4683fce294222b0771cec3df827c94c733dea",
+    "bytes": 13708
+  },
+  "correction": "Report owned local SSH holder exit separately from remote flock release. Only unforced exit0 acknowledges remote release; forced cleanup/nonzero transport exit leaves remote release unknown. Next controller must acquire the real lock before acting.",
+  "control_behavior": "Unchanged from075b: lease/action/cleanup fences remain exact. No new runtime or field claim.",
+  "verification": "Python compile +diff check;12 actuale88 control tests remain075b history, no claim they ran on the reporting-only successor."
+}

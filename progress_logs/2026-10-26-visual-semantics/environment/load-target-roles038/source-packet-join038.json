@@ -1,0 +1,264 @@
+{
+  "status": "pass",
+  "native_layouts": {
+    "80800bf9": [
+      {
+        "offset": "0",
+        "type": 3,
+        "has_presence": false,
+        "bits": 3,
+        "nested": "ffffffff"
+      },
+      {
+        "offset": "4",
+        "type": 1,
+        "has_presence": false,
+        "bits": 0,
+        "nested": "80800e0a"
+      }
+    ],
+    "80800d9e": [
+      {
+        "offset": "0",
+        "type": 3,
+        "has_presence": false,
+        "bits": 3,
+        "nested": "ffffffff"
+      },
+      {
+        "offset": "4",
+        "type": 1,
+        "has_presence": false,
+        "bits": 0,
+        "nested": "80800e0a"
+      },
+      {
+        "offset": "10",
+        "type": 5,
+        "has_presence": false,
+        "bits": 32,
+        "nested": "ffffffff"
+      }
+    ],
+    "80800e0a": [
+      {
+        "offset": "0",
+        "type": 7,
+        "has_presence": false,
+        "bits": 8,
+        "nested": "ffffffff"
+      },
+      {
+        "offset": "4",
+        "type": 5,
+        "has_presence": false,
+        "bits": 10,
+        "nested": "ffffffff"
+      },
+      {
+        "offset": "8",
+        "type": 9,
+        "has_presence": false,
+        "bits": 32,
+        "nested": "ffffffff"
+      }
+    ]
+  },
+  "exact_known_native_spans": [
+    {
+      "start": "001d9f34",
+      "stop": "001d9f50",
+      "bytes": 28,
+      "sha256": "b8108e1003f38640fd1d69497bccd3cdf187d2a4e611d76f53937bba91acc744"
+    },
+    {
+      "start": "002764bc",
+      "stop": "002764e0",
+      "bytes": 36,
+      "sha256": "e577974bf883d2060e3d3608f7f2457ad93464106a5f3921946a7cae1f225688"
+    },
+    {
+      "start": "001da20c",
+      "stop": "001da230",
+      "bytes": 36,
+      "sha256": "c5692597c3f41c7162cdd704e5c022b3b38db3e9022bdec1b432438d2a2ee67e"
+    },
+    {
+      "start": "0057c4b0",
+      "stop": "0057c4dc",
+      "bytes": 44,
+      "sha256": "0cbf40f686e4077e7a96fbc28999c5979048c23abb16eaba2a48d53e34850149"
+    },
+    {
+      "start": "003adf8c",
+      "stop": "003ae118",
+      "bytes": 396,
+      "sha256": "d13f3f9d108aee92d17872176ff4721d95caafc55337cd569d4dfb4adea66455"
+    }
+  ],
+  "copied_reference": "003adfe0..003adff4 copies source+4/+8/+c to local+4/+8/+c; 003ae048..003ae064 submits independent index/hash/control via0035097c.",
+  "source_binding": "Root238 qualified membership schema path/core+5080 and provider thunk; notes/combat-checkpoint-protocol.md qualifies local core+20\u2192manager+490\u2192C15+208.",
+  "complete_Guardian_memberships": [
+    {
+      "frame": 98,
+      "time": 1793085166.575125,
+      "load": {
+        "goal_phase": 2,
+        "reference_unknown00": 1,
+        "reference_index": 113,
+        "reference_hash": 3941344053
+      },
+      "consumed_bits": 58370,
+      "zero_padding_bits": 6
+    },
+    {
+      "frame": 157,
+      "time": 1793085175.0816767,
+      "load": {
+        "goal_phase": 3,
+        "reference_unknown00": 1,
+        "reference_index": 113,
+        "reference_hash": 3941344053
+      },
+      "consumed_bits": 13426,
+      "zero_padding_bits": 6
+    },
+    {
+      "frame": 167,
+      "time": 1793085175.583185,
+      "load": {
+        "goal_phase": 0,
+        "reference_unknown00": 1,
+        "reference_index": 113,
+        "reference_hash": 3941344053
+      },
+      "consumed_bits": 13426,
+      "zero_padding_bits": 6
+    }
+  ],
+  "complete_HeroReturn_C15_transition_timeline": [
+    {
+      "frame": 191,
+      "time": 1793244623.898391,
+      "complete_C15_bits": 90,
+      "padding_zero_bits": 6,
+      "phase": 1,
+      "reference": {
+        "control": 1,
+        "index": 17,
+        "hash": "811c9dc5"
+      },
+      "start_tick": 0,
+      "current": null
+    },
+    {
+      "frame": 215,
+      "time": 1793244630.0830843,
+      "complete_C15_bits": 186,
+      "padding_zero_bits": 6,
+      "phase": 2,
+      "reference": {
+        "control": 1,
+        "index": 17,
+        "hash": "811c9dc5"
+      },
+      "start_tick": 0,
+      "current": {
+        "ordinal": 17,
+        "hash": "811c9dc5",
+        "index": 17
+      }
+    },
+    {
+      "frame": 221,
+      "time": 1793244630.1151009,
+      "complete_C15_bits": 183,
+      "padding_zero_bits": 1,
+      "phase": 3,
+      "reference": {
+        "control": 1,
+        "index": 17,
+        "hash": "811c9dc5"
+      },
+      "start_tick": 0,
+      "current": {
+        "ordinal": -1,
+        "hash": "811c9dc5",
+        "index": -1
+      }
+    },
+    {
+      "frame": 231,
+      "time": 1793244630.951995,
+      "complete_C15_bits": 258,
+      "padding_zero_bits": 6,
+      "phase": 0,
+      "reference": {
+        "control": 1,
+        "index": 17,
+        "hash": "811c9dc5"
+      },
+      "start_tick": 0,
+      "current": {
+        "ordinal": 17,
+        "hash": "811c9dc5",
+        "index": 17
+      }
+    },
+    {
+      "frame": 246,
+      "time": 1793244632.0513732,
+      "complete_C15_bits": 90,
+      "padding_zero_bits": 6,
+      "phase": 1,
+      "reference": {
+        "control": 1,
+        "index": 17,
+        "hash": "811c9dc5"
+      },
+      "start_tick": 235,
+      "current": null
+    },
+    {
+      "frame": 253,
+      "time": 1793244632.0830388,
+      "complete_C15_bits": 266,
+      "padding_zero_bits": 6,
+      "phase": 3,
+      "reference": {
+        "control": 1,
+        "index": 17,
+        "hash": "811c9dc5"
+      },
+      "start_tick": 235,
+      "current": {
+        "ordinal": -1,
+        "hash": "811c9dc5",
+        "index": -1
+      }
+    },
+    {
+      "frame": 275,
+      "time": 1793244632.917644,
+      "complete_C15_bits": 90,
+      "padding_zero_bits": 6,
+      "phase": 0,
+      "reference": {
+        "control": 1,
+        "index": 17,
+        "hash": "811c9dc5"
+      },
+      "start_tick": 235,
+      "current": null
+    }
+  ],
+  "existing_full_packet_review_refs": [
+    "environment/goalphase-root-existing-review001.json",
+    "environment/world-slice-transition-root-existing-review028.json"
+  ],
+  "limits": [
+    "No new runtime/trace/media hash, live invocation or fixed-address read.",
+    "Server Goal and local transition Reference are distinct records/owners, not aliases to Current or one shared phase.",
+    "Control byte and StartTick are retained context only; no new semantics."
+  ]
+}

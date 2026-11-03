@@ -1,0 +1,97 @@
+{
+  "id": "fractional-selector-native-type-join007",
+  "case_id": "identity::identity.display.fractional_level",
+  "status": "Finite native interface namespace qualified; receiver and final effect remain unresolved",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "existing_tool_command": "python3 tools/package_native_types.py --elf .d1/ps3-capture/EBOOT.1.24.ca.elf --schema 808027f3 --output progress_logs/2026-10-26-visual-semantics/identity/fractional-recipient059/selector-native-type006.json",
+  "actual_tool_result": {
+    "verified_sorted_index_entries": 14621,
+    "selected_ancestry_types": 3
+  },
+  "qualified_joins": [
+    "The captured selector handle 0x808027f3 has native type-index entry 0x010b6038, whose signed entry-relative descriptor pointer resolves to 0x011c949c. The packed bank/index is 1/0x7f3; this static type-index encoding differs from runtime resource bank 0x401.",
+    "Descriptor 0x011c949c declares GUID 0x7c81a06c, parent 0x8080065b and native size 24. Its ancestry is 0x8080065b \u2192 0x80800379. This is the native package type index, separate from the BAP wire-codec registry.",
+    "The independent registration pair at 0x0137f700 is 0x01bdfb48/0x7c81a06c. Its cell address equals the exact static pointer reached by callback global 0x018f2ab0 and the captured 003 read. The captured handle and intended native interface GUID are therefore source-joined without another guest read.",
+    "Function 0x001fc408 reads resolved resource +4 into query +0x600. The downstream 0x001fb910/0x002049e0/0x00284e28 path hashes that query word and requires exact equality against export-map entry +0x18, returning the signed row index and companion halfword.",
+    "Function 0x00290d30 uses the selected export metadata member selector/this-adjustment at relative block +0x28/+0x2c. It preserves the caller float register but does not identify a human-readable method or final visible effect."
+  ],
+  "runtime_read005": {
+    "status": "canceled before execution",
+    "reason": "The existing static type index and exact registration pair supply the needed namespace/GUID join. Equipment retains sole controller; no extra natural-boundary scheduling is needed."
+  },
+  "signed_bank_control": {
+    "frozen_function": "read_lookup_resource005.py:bank",
+    "cases": {
+      "808027f3": "401",
+      "80cc2001": "661"
+    },
+    "result": "both independently executed and passed; no helper mutation or runtime read"
+  },
+  "limits": [
+    "The native GUID identifies a query interface only. No inferred setter name, GUI recipient, XP bar, difficulty or combat consequence is assigned.",
+    "The callback receiver +0xc4c remains unjoined to the proven World fractional scalar stored in player records. Matching offsets do not establish ownership/type.",
+    "No new dynamic result, source classification, owner inventory edit, guest call/write/input or GPU lease."
+  ],
+  "pins": [
+    {
+      "path": "tools/package_native_types.py",
+      "sha256": "3e8a93e953abc96360553ddda5993c2041de0ca2b359e4d29580ee20d226bd82"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/fractional-recipient059/selector-native-type006.json",
+      "sha256": "6b9e7a57816d0e0a14fe5d212ca5b4fce2de0c56197b3e27972c7c0e09ee29cf"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/fractional-recipient059/lookup-selector-original024.json",
+      "sha256": "d983fc3ec4d40e22d798c5adc0239b9a7df2209a3a5f80560029a4c4f40c60ce"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/fractional-recipient059/selector-handle-type004.json",
+      "sha256": "347789b3bd0a5c89f5b3a6859362f41ebbd60e089360be5bb132599fcbf49211"
+    }
+  ],
+  "source_spans": [
+    {
+      "name": "selected_native_type_index_entry",
+      "address": "010b6038",
+      "bytes": 8,
+      "hex": "00113464000107f3",
+      "sha256": "c91332eef413cec88ef6566f2e695d6048d386770b979f8c79f95251f459aa3a"
+    },
+    {
+      "name": "selected_type_descriptor",
+      "address": "011c949c",
+      "bytes": 68,
+      "hex": "000000447c81a06c000000008080065b00000018040002550004040000043c130000000000000018000c37340006d4a800000000808000508080010d0000000100000000",
+      "sha256": "c700bc6029a484c83e4de4f6a7a01795a455cbdfff0f84fb210a8958bc256c42"
+    },
+    {
+      "name": "independent_guid_registration_pair",
+      "address": "0137f700",
+      "bytes": 8,
+      "hex": "01bdfb487c81a06c",
+      "sha256": "88f89bb821a9e7e9df0c68d0dfce32fb36ca2cf0948839f8534f0c7688d8d1de"
+    },
+    {
+      "name": "export_map_equality_lookup",
+      "address": "00284e28",
+      "bytes": 196,
+      "hex": "80e3000054862036810300047c873a783108ffff7cc7301454c7b2be7cc63a7854c738307ce6381480c3000854e99b7e7cc330147ce74a783860ffff7ce740383920000078ea1f247d465014794a0020816a00187c0b200040820018a06a001ca12a001e7c6307345529047e4800005078ea1f247d465014794a0020a14a001e554a04202c0a00004182003430e700017ce7403878ea1f247d465014794a0020816a00187c0b20004082ffc8a06a001ca12a001e7c6307345529047eb12500004e800020",
+      "sha256": "fcf4365699d562dff703a86f6940e37035f7b79331c26a534670c6f3733851be"
+    },
+    {
+      "name": "export_lookup_adapter",
+      "address": "002049e0",
+      "bytes": 128,
+      "hex": "7c0802a648b9403df821ff81f8010090607f00006083000030df00063bc00000909f000060a4000060c500004808041d7c640734b07f00042c04ffff4182003878852ea47884176480df00003bc000017c842810a0bf00067c65181480a600107ca62814b07f00067c65201430630020907f000863c300003821008048b94028",
+      "sha256": "c6b8d98669c0e6321cb0a0d903d5e4059047a81526b86a3125f2f0591ad06b1c"
+    },
+    {
+      "name": "selected_float_member_dispatch",
+      "address": "00290d30",
+      "bytes": 112,
+      "hex": "f821ff917c0802a6f8010080808300008063000480a400107c8428147884002080a400288084002c54a607fe7c63201460a40000786300202c0600004182001880a300007c852014788400203084ffff80840000808400007c8903a64e9e0421e80100807c0803a6382100704e800020",
+      "sha256": "3ab2c85135f0f46ac5698d557d9da070d29c4909d4b7fb537b74af5d6e734d46"
+    }
+  ]
+}

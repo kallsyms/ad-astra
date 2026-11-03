@@ -1,0 +1,264 @@
+{
+  "id": "story-command-binding081",
+  "status": "source-only proposal; owners/statuses unchanged",
+  "fields": [
+    {
+      "row": 264,
+      "case_id": "actors::go.bap.storySensorCommand.Role",
+      "source_id": "sym_98a8641eb03ba6cce25a7739",
+      "proposed_classification": "supporting-service-binding",
+      "source_role": "Selects the owning activity socket by one-based service role, validated against the socket range and joined/nonclosed/nonwithdrawn/nonpublishing admission. A role switch starts a separate publication/application batch. It is not a connection arrival ordinal or a native role scalar in the sensor payload.",
+      "original_owner_row": {
+        "id": "go.bap.storySensorCommand.Role",
+        "source": {
+          "path": "v2/internal/bap/story_command_state.go",
+          "line": 18
+        },
+        "type": "storySensorCommand",
+        "field": "Role",
+        "go_type": "int",
+        "group": "publication_policy",
+        "schema": null,
+        "native_visual_status": "not_run_current_task",
+        "source_claim_status": "reviewed_production_name",
+        "classification": "structural_container_or_unresolved_named",
+        "claimed_meaning": null,
+        "exclusion": "Structural name identifies representation/container only, or requires consumer work before a visual semantic claim can be accepted.",
+        "ast_id": "sym_98a8641eb03ba6cce25a7739"
+      },
+      "nativeN_held": true
+    },
+    {
+      "row": 265,
+      "case_id": "actors::go.bap.storySensorCommand.Registry",
+      "source_id": "sym_daeefbcdb205ac2f60360ee0",
+      "proposed_classification": "supporting-authored-sensor-binding",
+      "source_role": "Formats the registry namespace as eight hex digits for the selected catalog lookup. Together with authored Name/Family it selects a SensorInitialDefinition whose parsed key/variant/index identifies the outgoing controller. It is not a new renderer hash or a globally unique authored identifier.",
+      "original_owner_row": {
+        "id": "go.bap.storySensorCommand.Registry",
+        "source": {
+          "path": "v2/internal/bap/story_command_state.go",
+          "line": 19
+        },
+        "type": "storySensorCommand",
+        "field": "Registry",
+        "go_type": "uint32",
+        "group": "publication_policy",
+        "schema": null,
+        "native_visual_status": "not_run_current_task",
+        "source_claim_status": "reviewed_production_name",
+        "classification": "structural_container_or_unresolved_named",
+        "claimed_meaning": null,
+        "exclusion": "Structural name identifies representation/container only, or requires consumer work before a visual semantic claim can be accepted.",
+        "ast_id": "sym_daeefbcdb205ac2f60360ee0"
+      },
+      "nativeN_held": true
+    },
+    {
+      "row": 266,
+      "case_id": "actors::go.bap.storySensorCommand.Name",
+      "source_id": "sym_1bf6ec50f0b47a6a4544788f",
+      "proposed_classification": "supporting-authored-sensor-binding",
+      "source_role": "Exact authored controller-name lookup input within candidate catalog scenes. It is not display text; local-player players[0] may be rebound to the admitted MissionGroupSlot before lookup. Name is not sent as a sensor-body string.",
+      "original_owner_row": {
+        "id": "go.bap.storySensorCommand.Name",
+        "source": {
+          "path": "v2/internal/bap/story_command_state.go",
+          "line": 20
+        },
+        "type": "storySensorCommand",
+        "field": "Name",
+        "go_type": "string",
+        "group": "publication_policy",
+        "schema": null,
+        "native_visual_status": "not_run_current_task",
+        "source_claim_status": "reviewed_production_name",
+        "classification": "structural_container_or_unresolved_named",
+        "claimed_meaning": null,
+        "exclusion": "Structural name identifies representation/container only, or requires consumer work before a visual semantic claim can be accepted.",
+        "ast_id": "sym_1bf6ec50f0b47a6a4544788f"
+      },
+      "nativeN_held": true
+    },
+    {
+      "row": 267,
+      "case_id": "actors::go.bap.storySensorCommand.Family",
+      "source_id": "sym_f394fd2f0bb978713f1ce27a",
+      "proposed_classification": "supporting-authored-sensor-binding",
+      "source_role": "Selects the authored definition variant/family in the registry/name lookup; the resulting StorySensorKey uses that variant in the outgoing controller identity. It is not another state field or an automatic proof that an arbitrary supplied Go state matches that native family.",
+      "original_owner_row": {
+        "id": "go.bap.storySensorCommand.Family",
+        "source": {
+          "path": "v2/internal/bap/story_command_state.go",
+          "line": 21
+        },
+        "type": "storySensorCommand",
+        "field": "Family",
+        "go_type": "int",
+        "group": "publication_policy",
+        "schema": null,
+        "native_visual_status": "not_run_current_task",
+        "source_claim_status": "reviewed_production_name",
+        "classification": "structural_container_or_unresolved_named",
+        "claimed_meaning": null,
+        "exclusion": "Structural name identifies representation/container only, or requires consumer work before a visual semantic claim can be accepted.",
+        "ast_id": "sym_f394fd2f0bb978713f1ce27a"
+      },
+      "nativeN_held": true
+    },
+    {
+      "row": 268,
+      "case_id": "actors::go.bap.storySensorCommand.State",
+      "source_id": "sym_7af8731e355618d9764a453a",
+      "proposed_classification": "supporting-typed-command-container",
+      "source_role": "Carries the concrete missionSensorState value into isolated retained-state application, generated serial/optional-field policy, missionCommandRecord reset policy and its existing typed record serializer. It is not an additional generic native State scalar.",
+      "original_owner_row": {
+        "id": "go.bap.storySensorCommand.State",
+        "source": {
+          "path": "v2/internal/bap/story_command_state.go",
+          "line": 22
+        },
+        "type": "storySensorCommand",
+        "field": "State",
+        "go_type": "missionSensorState",
+        "group": "publication_policy",
+        "schema": null,
+        "native_visual_status": "not_run_current_task",
+        "source_claim_status": "reviewed_production_name",
+        "classification": "structural_container_or_unresolved_named",
+        "claimed_meaning": null,
+        "exclusion": "Structural name identifies representation/container only, or requires consumer work before a visual semantic claim can be accepted.",
+        "ast_id": "sym_7af8731e355618d9764a453a"
+      },
+      "nativeN_held": true
+    }
+  ],
+  "source_excerpts": [
+    {
+      "path": "v2/internal/bap/story_command_state.go",
+      "bytes": 7670,
+      "sha256": "348c75547483c29407cbe3ed74046c1d00e9cee59233149d9908595d8b6271d4",
+      "first_line": 15,
+      "last_line": 23,
+      "text": "// storySensorCommand names an authored controller. Role identifies its current\n// mission service binding; it is not a connection arrival ordinal.\ntype storySensorCommand struct {\n\tRole      int\n\tRegistry  uint32\n\tName      string\n\tFamily    int\n\tState     missionSensorState\n\tRestart   bool",
+      "text_sha256": "329dd2669097db93e32be79fcd91da8c53c9b5adf14f6e2a15b729fa646a07f7"
+    },
+    {
+      "path": "v2/internal/bap/story_command_state.go",
+      "bytes": 7670,
+      "sha256": "348c75547483c29407cbe3ed74046c1d00e9cee59233149d9908595d8b6271d4",
+      "first_line": 98,
+      "last_line": 112,
+      "text": "func (command storySensorCommand) sensorKey(catalog string) (StorySensorKey, error) {\n\tif command.Cinematic != cinematicUnchanged && command.Family != 6 {\n\t\treturn StorySensorKey{}, fmt.Errorf(\"cinematic intent requires family6\")\n\t}\n\tscenes, err := loadPackageScenes()\n\tif err != nil {\n\t\treturn StorySensorKey{}, err\n\t}\n\tregistry := fmt.Sprintf(\"%08x\", command.Registry)\n\tfor _, scene := range scenes[catalog] {\n\t\tif def, err := scene.sensorNamed(registry, command.Name, command.Family); err == nil {\n\t\t\treturn def.sensorKey()\n\t\t}\n\t}\n\treturn StorySensorKey{}, fmt.Errorf(\"%s policy sensor is not authored: %s/%s\", catalog, registry, command.Name)",
+      "text_sha256": "210d8386bae811ed88753dcdd06e0ff22d74996a114b245f4eab142a49977f17"
+    },
+    {
+      "path": "v2/internal/bap/package_scene_catalog.go",
+      "bytes": 13885,
+      "sha256": "5f489ea698a851e1bf8e53810a9d1d750ef96cda077f4cba864ae4c73a79c181",
+      "first_line": 233,
+      "last_line": 251,
+      "text": "// Resolve within the selected activity's scenario state. Registry keys and\n// authored names can recur in other states; neither is a global identifier.\nfunc (scene packageSceneDefinition) sensorNamed(registry, name string, family int) (SensorInitialDefinition, error) {\n\tvar found SensorInitialDefinition\n\tcount := 0\n\tfor _, def := range scene.Sensors {\n\t\tif def.Key == registry && def.Name == name && def.Variant == family {\n\t\t\tfound = def\n\t\t\tcount++\n\t\t}\n\t}\n\tif name == \"\" || count != 1 {\n\t\treturn SensorInitialDefinition{}, fmt.Errorf(\"scene %s sensor %s:%d:%s has %d matches\", scene.StateHash, registry, family, name, count)\n\t}\n\tif _, err := found.sensorKey(); err != nil {\n\t\treturn SensorInitialDefinition{}, err\n\t}\n\treturn found, nil\n}",
+      "text_sha256": "9300dd167ea8d2aa0593930791f99a9d860e335e07677c4ce52411a1a3b82c1b"
+    },
+    {
+      "path": "v2/internal/bap/package_scene_catalog.go",
+      "bytes": 13885,
+      "sha256": "5f489ea698a851e1bf8e53810a9d1d750ef96cda077f4cba864ae4c73a79c181",
+      "first_line": 289,
+      "last_line": 303,
+      "text": "func (d SensorInitialDefinition) sensorKey() (StorySensorKey, error) {\n\tkey, err := strconv.ParseUint(d.Key, 16, 32)\n\tif err != nil || len(d.Key) != 8 || d.Variant < 0 || d.Variant > 125 || d.Index < 0 || d.Index > 32767 {\n\t\treturn StorySensorKey{}, fmt.Errorf(\"invalid package sensor %s:%d:%d\", d.Key, d.Variant, d.Index)\n\t}\n\tfor _, schema := range []*string{d.AuthSchema, d.SenseSchema} {\n\t\tif schema != nil {\n\t\t\tvalue, err := strconv.ParseUint(*schema, 16, 32)\n\t\t\tif err != nil || len(*schema) != 8 || value>>16 != 0x8080 {\n\t\t\t\treturn StorySensorKey{}, fmt.Errorf(\"invalid sensor schema for %s\", d.Name)\n\t\t\t}\n\t\t}\n\t}\n\treturn StorySensorKey{uint32(key), d.Variant, d.Index}, nil\n}",
+      "text_sha256": "284805cffdf4deb142f8155e0340d0364fa48d77de553bb97b113d4d7299b93e"
+    },
+    {
+      "path": "v2/internal/bap/story_projection.go",
+      "bytes": 17805,
+      "sha256": "76bca9c14e5d36ac08b12a32f50f5dbba8cb424711846d599965081f8e161372",
+      "first_line": 45,
+      "last_line": 63,
+      "text": "\t// Authored policy names its local player. Fireteam membership chooses the\n\t// concrete primary sensor; stream Role remains a separate dimension.\n\tif primary := a.sockets[0]; primary != nil {\n\t\tprimary.mu.Lock()\n\t\tslot := 0\n\t\tif primary.selectedCore != nil {\n\t\t\tslot = primary.selectedCore.MissionGroupSlot\n\t\t}\n\t\tprimary.mu.Unlock()\n\t\tif slot != 0 {\n\t\t\tcommands = append([]storySensorCommand(nil), commands...)\n\t\t\tfor i := range commands {\n\t\t\t\tif commands[i].Role == 1 && commands[i].Family == 12 && commands[i].Name == \"players[0]\" {\n\t\t\t\t\tcommands[i].Name = fmt.Sprintf(\"players[%d]\", slot)\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\t// Idle demand is independent of command validity. Process an already-due",
+      "text_sha256": "fcfa46222b1eccd0fe48003dca6c8c01cb6333c8bfe5c227cf909d2306828985"
+    },
+    {
+      "path": "v2/internal/bap/story_projection.go",
+      "bytes": 17805,
+      "sha256": "76bca9c14e5d36ac08b12a32f50f5dbba8cb424711846d599965081f8e161372",
+      "first_line": 108,
+      "last_line": 117,
+      "text": "\tfor commandIndex := 0; commandIndex < len(commands); commandIndex++ {\n\t\tcommand := commands[commandIndex]\n\t\tif command.Role < 1 || command.Role > len(a.sockets) {\n\t\t\treturn fmt.Errorf(\"invalid mission role %d\", command.Role)\n\t\t}\n\t\ttarget := a.sockets[command.Role-1]\n\t\tif target == nil || target.closed.Load() {\n\t\t\treturn fmt.Errorf(\"%w: role %d\", errStoryStreamPending, command.Role)\n\t\t}\n\t\tp := pending[command.Role]",
+      "text_sha256": "9920ae9c27c9916581fefe777615758115d780221227740eba2caa7ce3147800"
+    },
+    {
+      "path": "v2/internal/bap/story_projection.go",
+      "bytes": 17805,
+      "sha256": "76bca9c14e5d36ac08b12a32f50f5dbba8cb424711846d599965081f8e161372",
+      "first_line": 118,
+      "last_line": 146,
+      "text": "\t\tif p == nil {\n\t\t\ttarget.mu.Lock()\n\t\t\tif target.selectedCore == nil {\n\t\t\t\ttarget.mu.Unlock()\n\t\t\t\treturn fmt.Errorf(\"mission role %d has not joined\", command.Role)\n\t\t\t}\n\t\t\tif target.selectedCore.PeerWithdrawn || target.selectedCore.MissionPublishing {\n\t\t\t\ttarget.mu.Unlock()\n\t\t\t\treturn fmt.Errorf(\"%w: role %d is held by another publication\", errStoryStreamPending, command.Role)\n\t\t\t}\n\t\t\tbaseline, err := target.selectedCore.storyBaselineAuthorities()\n\t\t\tif err != nil {\n\t\t\t\ttarget.mu.Unlock()\n\t\t\t\treturn err\n\t\t\t}\n\t\t\tprepared := target.selectedCore.prepareMissionCommands()\n\t\t\tp = &pendingStream{target: target, core: target.selectedCore, generation: target.resourceJoinGeneration, initial: baseline, annotations: maps.Clone(target.selectedCore.SensorAuthority), commands: prepared, retainWorld: make(map[StorySensorKey]bool)}\n\t\t\tclock := *target.restorationWire()\n\t\t\tclock.advanceSensorClock(time.Now())\n\t\t\tprepared.core.MissionClock = clock.sensorSequence\n\t\t\ttarget.mu.Unlock()\n\t\t\tpending[command.Role] = p\n\t\t}\n\t\t// A role switch remains a transport/application boundary. Startup\n\t\t// composes its roster into one stage inside this same role batch.\n\t\tif len(publications) == 0 || publications[len(publications)-1].role != command.Role {\n\t\t\tpublications = append(publications, &pendingPublication{role: command.Role, stream: p})\n\t\t}\n\t\tpublication := publications[len(publications)-1]",
+      "text_sha256": "64d1068170038fabaabdfc5f3417583718d7753afb8cdf61fc20b739bab7e9f3"
+    },
+    {
+      "path": "v2/internal/bap/story_projection.go",
+      "bytes": 17805,
+      "sha256": "76bca9c14e5d36ac08b12a32f50f5dbba8cb424711846d599965081f8e161372",
+      "first_line": 173,
+      "last_line": 193,
+      "text": "\t\tkey, err := command.sensorKey(p.core.Catalog)\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\ttargetKey := allocationTarget{command.Role, key}\n\t\tif previousResume, seen := seenTargets[targetKey]; seen && (previousResume || command.ResumeAllocation) {\n\t\t\treturn fmt.Errorf(\"allocation resume cannot share a target with another command\")\n\t\t}\n\t\tseenTargets[targetKey] = command.ResumeAllocation\n\t\tif command.ResumeAllocation {\n\t\t\t// p.initial precedes this immutable plan. A locally staged first\n\t\t\t// allocation is not a published lifetime to inherit. Earlier pending\n\t\t\t// plans and active publications were rejected before this planning;\n\t\t\t// retries use their frozen bytes rather than deciding again here.\n\t\t\tcommand.Restart, err = command.resumeAllocationRestart(p.initial[key])\n\t\t\tif err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t\tcommand = command.retainResumedActorCommands(p.initial[key])\n\t\t}\n\t\tif command.RetainWorld {",
+      "text_sha256": "9665c3402ee6f74ee18ec0ae4b3b37a60c58599fce6fb9548ab8fcc3493f8715"
+    },
+    {
+      "path": "v2/internal/bap/story_projection.go",
+      "bytes": 17805,
+      "sha256": "76bca9c14e5d36ac08b12a32f50f5dbba8cb424711846d599965081f8e161372",
+      "first_line": 237,
+      "last_line": 245,
+      "text": "\t\t\tp.commands.core.MissionClock++\n\t\t\tresult, applyErr := p.commands.apply(key, command.State, command.Restart, p.commands.core.MissionClock, command.Cinematic)\n\t\t\tstate, err = result.Publication, applyErr\n\t\t\tif err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t}\n\t\tlifetime, fullResults := state.(ActivityLifetimeState)\n\t\tfullResults = fullResults && lifetime.Phase == ActivityLifetimeResults",
+      "text_sha256": "c99e7521223963559b3490e32a23827a54ad09941de9e49c7456471e8c050e84"
+    },
+    {
+      "path": "v2/internal/bap/story_projection.go",
+      "bytes": 17805,
+      "sha256": "76bca9c14e5d36ac08b12a32f50f5dbba8cb424711846d599965081f8e161372",
+      "first_line": 246,
+      "last_line": 250,
+      "text": "\t\trecord, err := missionCommandRecord(state, false)\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tif fullResults {",
+      "text_sha256": "31c5e75159b6899922d5a420b6d54cc84923e0736594ce442f8b0c5ce6819df0"
+    },
+    {
+      "path": "v2/internal/bap/story_projection.go",
+      "bytes": 17805,
+      "sha256": "76bca9c14e5d36ac08b12a32f50f5dbba8cb424711846d599965081f8e161372",
+      "first_line": 271,
+      "last_line": 274,
+      "text": "\t\tif err := publication.builder.add(key, record); err != nil {\n\t\t\treturn err\n\t\t}\n\t\tif sequence, ok := command.State.(SequenceSensorState); ok {",
+      "text_sha256": "d99dcc8617dc6e830ed6be796ab9f4b23d373c27ade68efe579e1a935d31357d"
+    },
+    {
+      "path": "v2/internal/bap/mission_sensor_state.go",
+      "bytes": 1888,
+      "sha256": "b37ea10c3c26003cc22c5681a93176657f5725a2da1975db67b5231efa7617d8",
+      "first_line": 3,
+      "last_line": 32,
+      "text": "// missionSensorState serializes an owned controller's current authority. The\n// map containing it belongs to one admitted service lease. Refreshes retain\n// state; a fresh admission starts with a new map and fresh controller serials.\ntype missionSensorState interface {\n\trecord(reset bool) (initialSensorRecord, error)\n}\n\nfunc missionCommandRecord(state missionSensorState, reset bool) (initialSensorRecord, error) {\n\t// These serializers supply complete mandatory authority. Native001df644\n\t// resets the schema before applying full initialization; observed full\n\t// lifetime (222) and passenger (18) records across three runs set this bit.\n\t// All 8,044 full family5 records in the five-source startup survey do too.\n\t// The same corpus has 294 full family6 authorities, all with reset set.\n\t// All620 full family33 records in three hardware captures also reset.\n\t// A filter may first be sent before its resource loads; reset=false then\n\t// leaves that later initial_pending resource uninitialized (native001df82c).\n\t// Its complete retained predicate vector has no sensed state to rewind.\n\t// Full player authorities likewise reset the authority schema, without\n\t// touching the separately framed sensed buffer (July30 Patrol13742/13917).\n\t// Family11 music also publishes a complete mandatory configured vector.\n\t// The family-independent initial_pending branch001df820\u2013830 discards a\n\t// non-reset first authority; resetting this schema does not reset its\n\t// separate native playing handle. See sensor-catalog-20260917 reset proof.\n\t// Sparse optional-field controllers keep their caller's reset policy.\n\tswitch state.(type) {\n\tcase missionPlayerState, ActivityLifetimeState, PassengerSensorState, SequenceSensorState, MusicSensorState, CinematicSensorState, ObjectFilterState, DeviceControllerState, GhostLinkState:\n\t\treset = true\n\t}\n\treturn state.record(reset)\n}",
+      "text_sha256": "ba588a0d62d432de461afa7c5ee121fae7db2231316d37ba4923163778066f22"
+    },
+    {
+      "path": "v2/internal/bap/mission_command_application.go",
+      "bytes": 4558,
+      "sha256": "22a236a73e81689e0a1f57cb8232724d826ab8013758601acf2d2308386c84ec",
+      "first_line": 43,
+      "last_line": 50,
+      "text": "func (p *missionCommandPreparation) apply(key StorySensorKey, command missionSensorState, restart bool, clock uint32, cinematic ...cinematicCommandIntent) (missionSensorApplication, error) {\n\t_, result, err := p.core.applyMissionSensorCommand(key, command, restart, clock, cinematic...)\n\tif err != nil {\n\t\treturn missionSensorApplication{}, err\n\t}\n\tp.retain(key, result.Retained)\n\treturn result, nil\n}",
+      "text_sha256": "18098fb23c2ce06fb7961be08b92e7e250d03c515ecfbf9a3bc8040c4daf6ed1"
+    }
+  ],
+  "exact_route": "Role selects the admitted socket; Registry/Name/Family resolve a definition using sensorNamed and def.sensorKey; State is passed through the ordinary typed apply/record path, and publication.builder.add pairs the resulting body with the resolved StorySensorKey. These are internal selectors/container inputs, not five new native visual fields.",
+  "lookup_boundary": "sensorKey iterates scenes in the selected catalog and returns the first scene with a matching registry/name/family. sensorNamed enforces exactly one match within that scene; registry/name can recur across states. This review does not claim global uniqueness, current-scene selection, loaded recipient presence, universal binding or compatibility of arbitrary State/family combinations. Existing callers/source guards retain those obligations.",
+  "meaningful_policy_boundary": "Changing target service, binding or typed State can change actual authority and downstream gameplay. Source-role classification identifies the adapter/selector spelling only; actual state leaves, role/application ordering, authoring policy, lifecycle/reset, receiver admission and visible consequences keep their existing independent scopes. No general no-visual-impact claim.",
+  "serialization_boundary": "The selectors are used in server lookup/framing and actual typed state serialization. This source review is not a new whole-builder/native execution witness or field-family equivalence proof; no O/C grade or accepted recipient result transfers.",
+  "requested_integration": "Only264/265/266/267/268 source-role/classification metadata with full priors/nativeN/original claims/history/IDs and siblings held. No source-code, runtime, case-count, new test or Go job.",
+  "new_runtime": false,
+  "new_tests": false,
+  "Go_slot": false,
+  "production_changes": false
+}

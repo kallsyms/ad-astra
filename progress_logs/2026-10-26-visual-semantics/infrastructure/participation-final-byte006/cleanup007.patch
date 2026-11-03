@@ -1,0 +1,179 @@
+--- a/internal/bapwire/resource_lifecycle.go
++++ b/internal/bapwire/resource_lifecycle.go
+@@ -153,7 +153,8 @@
+ 	MissionLevel  int32
+ 	ServiceToken  uint64
+ 	// Native +0x18 false-to-true edge resolves an authored successor. The
+-	// observed mission lifecycle sets it on completion, not client readiness.
++	// observed mission lifecycle sets it on completion, independently of the
++	// participation final byte.
+ 	Activated bool
+ }
+ 
+@@ -237,7 +238,7 @@
+ 	Unknown3C0, Unknown3C8 *uint64
+ 	Unknown3D0, Unknown3D4 *int32
+ 	Unknown3D8             *int8
+-	// Native+3d9 is an optional signed byte; its producing predicate and
++	// Native +3d9 is an optional signed byte; its producing predicate and
+ 	// meaning remain unknown. Preserve the historical JSON name only.
+ 	Unknown3D9 *int8 `json:"Ready"`
+ }
+--- a/v2/internal/bap/activity_resource_state.go
++++ b/v2/internal/bap/activity_resource_state.go
+@@ -38,8 +38,8 @@
+ 
+ // activityResourceState tracks a selected activity, not a history of requests.
+ // Selection retires the preceding admission. Preparation attaches live service
+-// credentials. Readiness belongs to participation; the activity edge is published
+-// by the completed mission, not by readiness (May28 and June16 captures).
++// credentials. The participation final byte is separate; the activity edge is
++// published by the completed mission (May 28 and June 16 captures).
+ type activityResourceState struct {
+ 	// RequestedActivity is the primary lease's client intent for this generation.
+ 	// Retaining it does not itself authorize or load a saved checkpoint.
+--- a/v2/internal/bap/activity_participation.go
++++ b/v2/internal/bap/activity_participation.go
+@@ -27,7 +27,7 @@
+ }
+ 
+ // ActivityParticipationReport is a diagnostic projection of participation.
+-// Unknown3D9 is only the supported0/1 subset of native root.1.1.6; its bool
++// Unknown3D9 is only the supported 0/1 subset of native root.1.1.6; its bool
+ // representation does not establish a native Boolean or readiness meaning.
+ type ActivityParticipationReport struct {
+ 	SessionMemberSlots int8 `json:"FriendSlots"`
+@@ -72,13 +72,13 @@
+ 	if err != nil {
+ 		return out, err
+ 	}
+-	ready, err := participationField(body, 1, 1, 6)
++	fieldValue, err := participationField(body, 1, 1, 6)
+ 	if err != nil {
+ 		return out, err
+ 	}
+-	if ready != 128 && ready != 129 {
+-		return out, fmt.Errorf("invalid participation ready value %d", ready)
++	if fieldValue != 128 && fieldValue != 129 {
++		return out, fmt.Errorf("unsupported participation diagnostic-subset value %d", fieldValue)
+ 	}
+-	out.SessionMemberSlots, out.BlockingFlags, out.Unknown3D9 = int8(phase^128), uint8(state), ready == 129
++	out.SessionMemberSlots, out.BlockingFlags, out.Unknown3D9 = int8(phase^128), uint8(state), fieldValue == 129
+ 	return out, nil
+ }
+--- a/v2/internal/bap/activity_participation_test.go
++++ b/v2/internal/bap/activity_participation_test.go
+@@ -27,7 +27,7 @@
+ 	}
+ }
+ 
+-func syntheticParticipation(phase, state int, ready bool) []byte {
++func syntheticParticipation(phase, state int, fieldValue bool) []byte {
+ 	var w SchemaBitWriter
+ 	var emit func(uint32, int)
+ 	emit = func(handle uint32, count int) {
+@@ -60,7 +60,7 @@
+ 					}
+ 					if handle == 0x80801927 && i == 6 {
+ 						v = 128
+-						if ready {
++						if fieldValue {
+ 							v++
+ 						}
+ 					}
+--- a/v2/internal/bap/activity_completion_publication_test.go
++++ b/v2/internal/bap/activity_completion_publication_test.go
+@@ -83,8 +83,8 @@
+ 	main.cryptoReady = true
+ 	main.crypto = newSessionCryptoFromPlaintext(sessionPlaintext())
+ 	main.conn = &storyPartialWriteConn{}
+-	ready := int8(1)
+-	body, err := (bapwire.SelectedActivityDelta{Roster: &bapwire.ParticipationRoster{Unknown3D9: &ready}}).Marshal()
++	fieldValue := int8(1)
++	body, err := (bapwire.SelectedActivityDelta{Roster: &bapwire.ParticipationRoster{Unknown3D9: &fieldValue}}).Marshal()
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -98,7 +98,7 @@
+ 	if err := main.handleGenerated(ctx, Plaintext{Payload: request, Context: 41}); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	var sawReady bool
++	var sawFinalByte bool
+ 	for len(main.outbound) > 0 {
+ 		batch := <-main.outbound
+ 		for _, message := range batch.messages {
+@@ -119,7 +119,7 @@
+ 						t.Fatal(err)
+ 					}
+ 					if fields[6].Present {
+-						t.Fatal("readiness published the activity completion edge")
++						t.Fatal("participation final byte published the activity completion edge")
+ 					}
+ 					if fields[7].Present {
+ 						var report SchemaBitWriter
+@@ -128,7 +128,7 @@
+ 						if err != nil {
+ 							t.Fatal(err)
+ 						}
+-						sawReady = sawReady || roster.Unknown3D9 != nil && *roster.Unknown3D9 == 1
++						sawFinalByte = sawFinalByte || roster.Unknown3D9 != nil && *roster.Unknown3D9 == 1
+ 					}
+ 				}
+ 			}
+@@ -137,8 +137,8 @@
+ 			t.Fatal(err)
+ 		}
+ 	}
+-	if !sawReady || main.participationRoster.Unknown3D9 == nil || *main.participationRoster.Unknown3D9 != 1 || main.resourceActivity.Activity.Activated {
+-		t.Fatal("readiness was lost or converted into completion")
++	if !sawFinalByte || main.participationRoster.Unknown3D9 == nil || *main.participationRoster.Unknown3D9 != 1 || main.resourceActivity.Activity.Activated {
++		t.Fatal("participation final byte was lost or converted into completion")
+ 	}
+ }
+ 
+--- a/v2/internal/bap/resource_lifecycle_test.go
++++ b/v2/internal/bap/resource_lifecycle_test.go
+@@ -303,7 +303,7 @@
+ 		t.Fatal(err)
+ 	}
+ 	if main.participationRoster.Unknown3D9 == nil {
+-		t.Fatal("duplicate join retired readiness")
++		t.Fatal("duplicate join cleared the final byte")
+ 	}
+ 	if err := activity.publishActivityPreparation(ctx); err != nil || len(main.outbound) != 0 {
+ 		t.Fatal("duplicate admission published", err)
+@@ -314,7 +314,7 @@
+ 		t.Fatal(err)
+ 	}
+ 	if main.participationRoster.Unknown3D9 != nil {
+-		t.Fatal("old connection readiness survived")
++		t.Fatal("old connection final byte survived")
+ 	}
+ 	if err := main.publishResourcePreparation(ctx, old, main.resourceActivity.Generation, false); err != nil || len(main.outbound) != 0 {
+ 		t.Fatal("retired connection published", err)
+@@ -367,7 +367,7 @@
+ 			t.Fatal(err)
+ 		}
+ 		if main.resourceActivity.AdmissionToken != 123 || main.resourceActivity.AdmissionConnection != 456 || main.participationRoster.Unknown3D9 == nil || len(main.outbound) != 0 {
+-			t.Fatal("auxiliary join retired the primary binding or readiness")
+-		}
+-	}
+-}
++			t.Fatal("auxiliary join retired the primary binding or cleared the final byte")
++		}
++	}
++}
+--- a/internal/bapwire/participation_roster_byte_test.go
++++ b/internal/bapwire/participation_roster_byte_test.go
+@@ -10,8 +10,8 @@
+ )
+ 
+ func TestParticipationUnknown3D9PreservesSignedWireAndLegacyJSON(t *testing.T) {
+-	// Native80801927 has six absent predecessors, then one presence bit and
+-	// an eight-bit code biased by0x80. These literal bodies were independently
++	// Native 80801927 has six absent predecessors, then one presence bit and
++	// an eight-bit code biased by 0x80. These literal bodies were independently
+ 	// decoded against the native descriptor, including the final zero pad bit.
+ 	for _, fixture := range []struct {
+ 		value int8

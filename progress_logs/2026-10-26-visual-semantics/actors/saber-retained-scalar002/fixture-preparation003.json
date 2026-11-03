@@ -1,0 +1,85 @@
+{
+  "id": "saber-scalar-disposable-eligibility003",
+  "started_unix": 1793525846.7458696,
+  "finished_unix": 1793525847.0290327,
+  "source_path": "/home/nickgregory/d1-visual-semantics-20261026/actors/crota-toggle001/server/frozen-name-aligned007.sqlite",
+  "source_sha256": "d87aaaa28a47f3ebda2b60d6d00ef089643f119f69d530f300168e0b63aaa93b",
+  "before_backup": "/tmp/d1-saber-scalar002/fixture003/before.sqlite",
+  "fixture_path": "/tmp/d1-saber-scalar002/fixture003/saber-scalar003.sqlite",
+  "fixture_sha256": "aabede922566d53aef2194c8dbc5aca9f6e672ef4810f574be05d69f43a65a0c",
+  "helper_sha256": "07c1e0f56182f936558b18a37bbc0579300204a3cd3a725400c5e1914ff6ba9d",
+  "argv": [
+    "/tmp/d1-saber-scalar002/input002/d1-strike-quest-setup003",
+    "-db",
+    "/tmp/d1-saber-scalar002/fixture003/saber-scalar003.sqlite",
+    "-account",
+    "pair-leader",
+    "-character",
+    "pair-leader:generated-destination:titan-light8",
+    "-kind",
+    "39069"
+  ],
+  "exit_code": 0,
+  "helper_result": {
+    "raw_kind": 39069,
+    "objective_hash": 3243408835,
+    "runtime_key_hex": "60000021f00091f7",
+    "item_granted": true,
+    "initial_state_created": true
+  },
+  "complete_table_count": 59,
+  "changed_tables": [
+    {
+      "table": "character_inventory_state",
+      "before_rows": 1,
+      "after_rows": 1,
+      "before_sha256": "1b2e75092072ada30296765cf284bfebde8116e9839e09925241435c468bc27e",
+      "after_sha256": "6b35bb859ea26b290e72506bd7e25856eca27c009b7b94c7ce79643958801717"
+    },
+    {
+      "table": "item_talent_state",
+      "before_rows": 21,
+      "after_rows": 22,
+      "before_sha256": "402b28a8cd6dc306e48926c610a4ea5a9d794fe0539147e8d183f38805a895c3",
+      "after_sha256": "2e397ba8baaae02b4dec53be5468d9c90edeb3c9c9c50ea65a5644eb07279fb4"
+    },
+    {
+      "table": "items",
+      "before_rows": 39,
+      "after_rows": 40,
+      "before_sha256": "546e5128dfe5671e1d17cb8b0a2ff9d78219556e2df6084ff98d7216fb484604",
+      "after_sha256": "8e43331a419886c4b2c58e09138b5081f995c5c853fbd7d50d6e46c31312a463"
+    },
+    {
+      "table": "quest_progress",
+      "before_rows": 2,
+      "after_rows": 3,
+      "before_sha256": "49a87ba6851a234db05e217106f70cf4824f344a449f6462bc6bf49ff022c8a6",
+      "after_sha256": "d85666cfac76d7ab50dd4128cdb9e730d64ecafdb83da3d98f86fe6b7e4a86d9"
+    },
+    {
+      "table": "quest_progress_events",
+      "before_rows": 0,
+      "after_rows": 1,
+      "before_sha256": "bcce9545105ec29349ad4909add2004ab46355e3379425c8065e2f187e76baf5",
+      "after_sha256": "238c2e594515accfa89d5bbd23a164d3c24eb5b550ad2cfb2716c907044b019d"
+    },
+    {
+      "table": "runtime_key_high_water",
+      "before_rows": 2,
+      "after_rows": 2,
+      "before_sha256": "d4c096b88973fccedba5c4459ab5b59fceb2838186d57d406f22e542e25f8cf5",
+      "after_sha256": "1454c6270f57ebeef1b336aba062051aaf3c2553b2fd8fdd83041408b988735c"
+    },
+    {
+      "table": "selected_item_references",
+      "before_rows": 39,
+      "after_rows": 40,
+      "before_sha256": "7b472b9b733e974a367b4506afaafef7735e7071d1e7c496fdee97c1315ac236",
+      "after_sha256": "bdafb14279f1cd5bf95a68b7e8e00dd5fde48464efd439524179d55110e9bf12"
+    }
+  ],
+  "all_accounts_and_characters_byte_values_held": true,
+  "synthetic_setup": "Only incomplete39069 eligibility grant/objective zero via existing normal helper. No objective completion/reward/history/mission pass claimed. Prior unrelated disclosed Crota checkpoint fixture state is held.",
+  "no_runtime_or_live_db": true
+}

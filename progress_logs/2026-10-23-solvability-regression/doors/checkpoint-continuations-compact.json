@@ -1,0 +1,3863 @@
+{
+  "format_version": 1,
+  "scope": "Eight bounded actual-script checkpoint continuations after exact cold-history/snapshot reproduction; no state assignment or restore injection.",
+  "full_ignored_proof_sha256": "a7f939d62c3965b223514331178f88db6a08c5978855e687a439d42e17c5e01d",
+  "collection_trace_sha256": "2a7fd6a5c132ebb86282b330aa652930d30c1874d30dd7b5d2a0e64e71cd93cb",
+  "cases": [
+    {
+      "policy": "echo-chamber:3d6cbfd6a30e",
+      "kind": "echo-chamber",
+      "seed_token": 611,
+      "seed_test": "TestEchoOptionalQuotasNeverGateNextCapacitorOrCompletion",
+      "canonical_script_sha256": "d862e97ae031c16084c43105b382a040ce0df697a45c618f36b95263a9554fc4",
+      "cold_history_sha256": "ad0b8b20231592a92a44e3ae332e8e6db852abf564c3712107d649669cee90b8",
+      "cold_diagnostic_snapshot_reproduced_exactly": true,
+      "before_phase": "arena",
+      "before_interrupted": false,
+      "continuation": [
+        {
+          "event_id": "door-legal-continuation/0",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000000,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "epoch": 4,
+            "generation": 9,
+            "name": "sq_initial_harpies[0]",
+            "observationEpoch": 0,
+            "quota": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "scene": "tracker",
+            "sequence": 200000
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/1",
+          "type": "strike.object",
+          "data": {
+            "atUnixMilli": 1700001000001,
+            "authorityGeneration": 9,
+            "epoch": 4,
+            "generation": 9,
+            "hasLiveEntity": true,
+            "hasParent": true,
+            "name": "initial_deposit_carry",
+            "observationEpoch": 0,
+            "parentCharacterKey": "2000000011f35ec8",
+            "parentIsSelectedCharacter": true,
+            "parentPlayerSensor": {
+              "family": 12,
+              "index": 5,
+              "registry": 1200013536
+            },
+            "scene": "tracker",
+            "sequence": 200001
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/2",
+          "type": "strike.object",
+          "data": {
+            "atUnixMilli": 1700001000002,
+            "authorityGeneration": 9,
+            "authorityInteractionActive": false,
+            "authorityInteractionRevision": 3,
+            "epoch": 4,
+            "generation": 9,
+            "hasLiveEntity": true,
+            "interactionActive": true,
+            "interactionRevision": 3,
+            "name": "initial_deposit",
+            "observationEpoch": 0,
+            "scene": "tracker",
+            "sequence": 200002
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/3",
+          "type": "strike.object",
+          "data": {
+            "atUnixMilli": 1700001000003,
+            "authorityGeneration": 9,
+            "epoch": 4,
+            "generation": 9,
+            "hasLiveEntity": true,
+            "hasParent": true,
+            "name": "boss_deposit_0_carry",
+            "observationEpoch": 0,
+            "parentCharacterKey": "2000000011f35ec8",
+            "parentIsSelectedCharacter": true,
+            "parentPlayerSensor": {
+              "family": 12,
+              "index": 5,
+              "registry": 1200013536
+            },
+            "scene": "tracker",
+            "sequence": 200003
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/4",
+          "type": "strike.object",
+          "data": {
+            "atUnixMilli": 1700001000004,
+            "authorityGeneration": 9,
+            "authorityInteractionActive": false,
+            "authorityInteractionRevision": 3,
+            "epoch": 4,
+            "generation": 9,
+            "hasLiveEntity": true,
+            "interactionActive": true,
+            "interactionRevision": 3,
+            "name": "boss_deposit_0",
+            "observationEpoch": 0,
+            "scene": "tracker",
+            "sequence": 200004
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/5",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000005,
+            "authorityGeneration": 9,
+            "bodyVitality": 14,
+            "epoch": 4,
+            "generation": 9,
+            "name": "restorative_mind",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "tracker",
+            "sequence": 200005
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/6",
+          "type": "strike.actor.killed",
+          "data": {
+            "atUnixMilli": 1700001000006,
+            "authorityGeneration": 9,
+            "epoch": 4,
+            "killed": true,
+            "name": "restorative_mind",
+            "observationEpoch": 0,
+            "requiresDeathWitness": true,
+            "scene": "tracker",
+            "sequence": 200006
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/7",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000007,
+            "authorityGeneration": 9,
+            "bodyVitality": 0,
+            "epoch": 4,
+            "generation": 9,
+            "name": "restorative_mind",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "tracker",
+            "sequence": 200007
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/8",
+          "type": "mission.countdown.elapsed",
+          "data": {
+            "atUnixMilli": 1700001000008,
+            "epoch": 4,
+            "observationEpoch": 0,
+            "scene": "tracker",
+            "sequence": 200008
+          }
+        }
+      ],
+      "activation_before_fresh_actor_witnesses": [
+        {
+          "actor_event": {
+            "event_id": "door-legal-continuation/5",
+            "type": "strike.actor",
+            "data": {
+              "atUnixMilli": 1700001000005,
+              "authorityGeneration": 9,
+              "bodyVitality": 14,
+              "epoch": 4,
+              "generation": 9,
+              "name": "restorative_mind",
+              "observationEpoch": 0,
+              "retired": false,
+              "scene": "tracker",
+              "sequence": 200005
+            }
+          },
+          "activation_command": {
+            "command_id": "door-legal-continuation/2/4",
+            "type": "encounter.activate",
+            "objective": "boss_summon",
+            "issued_at_unix_milli": 1792785393022
+          },
+          "activation_event": {
+            "event_id": "door-legal-continuation/2",
+            "type": "strike.object",
+            "data": {
+              "atUnixMilli": 1700001000002,
+              "authorityGeneration": 9,
+              "authorityInteractionActive": false,
+              "authorityInteractionRevision": 3,
+              "epoch": 4,
+              "generation": 9,
+              "hasLiveEntity": true,
+              "interactionActive": true,
+              "interactionRevision": 3,
+              "name": "initial_deposit",
+              "observationEpoch": 0,
+              "scene": "tracker",
+              "sequence": 200002
+            }
+          },
+          "activation_precedes_actor": true
+        }
+      ],
+      "emitted_commands": [
+        {
+          "command_id": "door-legal-continuation/0/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/0/1",
+          "type": "encounter.activate",
+          "objective": "strike.carry.changed",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/0/2",
+          "type": "objective.activate",
+          "objective": "disrupt",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/0/3",
+          "type": "encounter.activate",
+          "objective": "music",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/0/4",
+          "type": "encounter.activate",
+          "objective": "initial_charge",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/0/5",
+          "type": "encounter.activate",
+          "objective": "presentation/capacitor",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/1/0",
+          "type": "encounter.activate",
+          "objective": "strike.carry.changed",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/2/0",
+          "type": "encounter.activate",
+          "objective": "presentation/first-deposit",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/2/1",
+          "type": "encounter.activate",
+          "objective": "strike.carry.changed",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/2/2",
+          "type": "objective.activate",
+          "objective": "boss",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/2/3",
+          "type": "encounter.activate",
+          "objective": "music",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/2/4",
+          "type": "encounter.activate",
+          "objective": "boss_summon",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/2/5",
+          "type": "encounter.activate",
+          "objective": "boss_initial_adds",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/3/0",
+          "type": "encounter.activate",
+          "objective": "strike.carry.changed",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/3/1",
+          "type": "encounter.activate",
+          "objective": "boss_pickup_adds_0",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/4/0",
+          "type": "encounter.activate",
+          "objective": "boss_delivery_adds_0",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/4/1",
+          "type": "encounter.activate",
+          "objective": "strike.carry.changed",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/4/2",
+          "type": "encounter.activate",
+          "objective": "boss_charge_delivered",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/4/3",
+          "type": "encounter.activate",
+          "objective": "boss_window",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/7/0",
+          "type": "encounter.activate",
+          "objective": "boss_walls_retire",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/7/1",
+          "type": "encounter.activate",
+          "objective": "strike.carry.changed",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/7/2",
+          "type": "encounter.activate",
+          "objective": "music",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/7/3",
+          "type": "encounter.activate",
+          "objective": "finished",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/7/4",
+          "type": "encounter.activate",
+          "objective": "presentation/complete",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/7/5",
+          "type": "activity.complete",
+          "objective": "echo-chamber",
+          "issued_at_unix_milli": 1792785393022
+        },
+        {
+          "command_id": "door-legal-continuation/8/0",
+          "type": "activity.results",
+          "objective": "echo-chamber",
+          "issued_at_unix_milli": 1792785393022
+        }
+      ],
+      "final_phase": "postgame",
+      "final_completed": true,
+      "new_command_counts": {
+        "activity.complete": 1,
+        "activity.results": 1
+      },
+      "source_projector_contract": {
+        "claim": "boss_summon -> echoChamberBoss(true) -> missionSquadCommands with fixed F2 enabled/restart. boss_window withdraws holder only after earned bossCycle/current window. arena_initial uses four count1 categories per Harpy group.",
+        "sources": [
+          {
+            "path": "v2/internal/bap/echo_chamber_population.go",
+            "sha256": "c44efa24b1eec40c8af21819c779ff247201df9d9e7c351173c91a20497a098e"
+          }
+        ],
+        "native_publication_executed": false
+      }
+    },
+    {
+      "policy": "nexus:dd35f0a79fc1",
+      "kind": "nexus",
+      "seed_token": 833,
+      "seed_test": "TestNexusLedgeHazardRequiresOccupancyAndCannotRespawnAfterCompletion",
+      "canonical_script_sha256": "4527495003c289af62a1ef692821b4c5b7fced94e26e68378933dbfdd31ab791",
+      "cold_history_sha256": "18aed0c056d1e6483a2c103b51d8231908f8879ff71fe54dfcb2f26f2f6bc4ba",
+      "cold_diagnostic_snapshot_reproduced_exactly": true,
+      "before_phase": "guards",
+      "before_interrupted": false,
+      "continuation": [
+        {
+          "event_id": "door-legal-continuation/0",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000000,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              1
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "guard_1",
+            "observationEpoch": 0,
+            "quota": [
+              1
+            ],
+            "scene": "ruins",
+            "sequence": 200000
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/1",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000001,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              1
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "guard_2",
+            "observationEpoch": 0,
+            "quota": [
+              1
+            ],
+            "scene": "ruins",
+            "sequence": 200001
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/2",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000002,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              1
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "guard_3",
+            "observationEpoch": 0,
+            "quota": [
+              1
+            ],
+            "scene": "ruins",
+            "sequence": 200002
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/3",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000003,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              1
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "guard_4",
+            "observationEpoch": 0,
+            "quota": [
+              1
+            ],
+            "scene": "ruins",
+            "sequence": 200003
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/4",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000004,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              1
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "guard_5",
+            "observationEpoch": 0,
+            "quota": [
+              1
+            ],
+            "scene": "ruins",
+            "sequence": 200004
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/5",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000005,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              1
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "guard_6",
+            "observationEpoch": 0,
+            "quota": [
+              1
+            ],
+            "scene": "ruins",
+            "sequence": 200005
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/6",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000006,
+            "authorityGeneration": 9,
+            "bodyVitality": 14,
+            "epoch": 3,
+            "generation": 9,
+            "name": "sekrion",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "ruins",
+            "sequence": 200006
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/7",
+          "type": "strike.actor.killed",
+          "data": {
+            "atUnixMilli": 1700001000007,
+            "authorityGeneration": 9,
+            "epoch": 3,
+            "killed": true,
+            "name": "sekrion",
+            "observationEpoch": 0,
+            "requiresDeathWitness": true,
+            "scene": "ruins",
+            "sequence": 200007
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/8",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000008,
+            "authorityGeneration": 9,
+            "bodyVitality": 0,
+            "epoch": 3,
+            "generation": 9,
+            "name": "sekrion",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "ruins",
+            "sequence": 200008
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/9",
+          "type": "mission.countdown.elapsed",
+          "data": {
+            "atUnixMilli": 1700001000009,
+            "epoch": 3,
+            "observationEpoch": 0,
+            "scene": "ruins",
+            "sequence": 200009
+          }
+        }
+      ],
+      "activation_before_fresh_actor_witnesses": [
+        {
+          "actor_event": {
+            "event_id": "door-legal-continuation/6",
+            "type": "strike.actor",
+            "data": {
+              "atUnixMilli": 1700001000006,
+              "authorityGeneration": 9,
+              "bodyVitality": 14,
+              "epoch": 3,
+              "generation": 9,
+              "name": "sekrion",
+              "observationEpoch": 0,
+              "retired": false,
+              "scene": "ruins",
+              "sequence": 200006
+            }
+          },
+          "activation_command": {
+            "command_id": "door-legal-continuation/4/3",
+            "type": "encounter.activate",
+            "objective": "nexus_boss",
+            "issued_at_unix_milli": 1792785426114
+          },
+          "activation_event": {
+            "event_id": "door-legal-continuation/4",
+            "type": "strike.squad",
+            "data": {
+              "atUnixMilli": 1700001000004,
+              "authorityGeneration": 9,
+              "consumedByTemplate": [
+                1
+              ],
+              "epoch": 3,
+              "generation": 9,
+              "name": "guard_5",
+              "observationEpoch": 0,
+              "quota": [
+                1
+              ],
+              "scene": "ruins",
+              "sequence": 200004
+            }
+          },
+          "activation_precedes_actor": true
+        }
+      ],
+      "emitted_commands": [
+        {
+          "command_id": "door-legal-continuation/0/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785426114
+        },
+        {
+          "command_id": "door-legal-continuation/1/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785426114
+        },
+        {
+          "command_id": "door-legal-continuation/2/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785426114
+        },
+        {
+          "command_id": "door-legal-continuation/3/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785426114
+        },
+        {
+          "command_id": "door-legal-continuation/4/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785426114
+        },
+        {
+          "command_id": "door-legal-continuation/4/1",
+          "type": "encounter.activate",
+          "objective": "presentation/boss-open",
+          "issued_at_unix_milli": 1792785426114
+        },
+        {
+          "command_id": "door-legal-continuation/4/2",
+          "type": "objective.activate",
+          "objective": "nexus_boss",
+          "issued_at_unix_milli": 1792785426114
+        },
+        {
+          "command_id": "door-legal-continuation/4/3",
+          "type": "encounter.activate",
+          "objective": "nexus_boss",
+          "issued_at_unix_milli": 1792785426114
+        },
+        {
+          "command_id": "door-legal-continuation/4/4",
+          "type": "encounter.activate",
+          "objective": "nexus_music_2",
+          "issued_at_unix_milli": 1792785426114
+        },
+        {
+          "command_id": "door-legal-continuation/4/5",
+          "type": "encounter.activate",
+          "objective": "nexus_enforcer",
+          "issued_at_unix_milli": 1792785426114
+        },
+        {
+          "command_id": "door-legal-continuation/8/0",
+          "type": "encounter.activate",
+          "objective": "nexus_finished",
+          "issued_at_unix_milli": 1792785426114
+        },
+        {
+          "command_id": "door-legal-continuation/8/1",
+          "type": "encounter.activate",
+          "objective": "nexus_music_stop",
+          "issued_at_unix_milli": 1792785426114
+        },
+        {
+          "command_id": "door-legal-continuation/8/2",
+          "type": "encounter.activate",
+          "objective": "presentation/complete",
+          "issued_at_unix_milli": 1792785426114
+        },
+        {
+          "command_id": "door-legal-continuation/8/3",
+          "type": "activity.complete",
+          "objective": "nexus",
+          "issued_at_unix_milli": 1792785426114
+        },
+        {
+          "command_id": "door-legal-continuation/9/0",
+          "type": "activity.results",
+          "objective": "nexus",
+          "issued_at_unix_milli": 1792785426114
+        }
+      ],
+      "final_phase": "postgame",
+      "final_completed": true,
+      "new_command_counts": {
+        "activity.complete": 1,
+        "activity.results": 1
+      },
+      "source_projector_contract": {
+        "claim": "nexus_boss -> appendSquad(fixed=true) -> nexusSquadCommand -> missionSquadCommands(restart=true), fixed F2 ActorSensorState Enabled=true. nexus_guards issues six count1 squads.",
+        "sources": [
+          {
+            "path": "v2/internal/bap/nexus_population.go",
+            "sha256": "48224ed41445f4c753d795ff26e73594e794bede764ec4447dc889f1a03f2a96"
+          }
+        ],
+        "native_publication_executed": false
+      }
+    },
+    {
+      "policy": "nexus:dd35f0a79fc1",
+      "kind": "nexus",
+      "seed_token": 831,
+      "seed_test": "TestNexusRequiresItsThreeServitorsAndSixArenaGuards",
+      "canonical_script_sha256": "4527495003c289af62a1ef692821b4c5b7fced94e26e68378933dbfdd31ab791",
+      "cold_history_sha256": "5d86bb0ccdbb75e2d5a768565427479e7b9f2ddb8a094a95d54e6adef5286460",
+      "cold_diagnostic_snapshot_reproduced_exactly": true,
+      "before_phase": "guards",
+      "before_interrupted": false,
+      "continuation": [
+        {
+          "event_id": "door-legal-continuation/0",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000000,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              1
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "guard_1",
+            "observationEpoch": 0,
+            "quota": [
+              1
+            ],
+            "scene": "ruins",
+            "sequence": 200000
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/1",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000001,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              1
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "guard_2",
+            "observationEpoch": 0,
+            "quota": [
+              1
+            ],
+            "scene": "ruins",
+            "sequence": 200001
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/2",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000002,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              1
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "guard_3",
+            "observationEpoch": 0,
+            "quota": [
+              1
+            ],
+            "scene": "ruins",
+            "sequence": 200002
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/3",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000003,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              1
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "guard_4",
+            "observationEpoch": 0,
+            "quota": [
+              1
+            ],
+            "scene": "ruins",
+            "sequence": 200003
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/4",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000004,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              1
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "guard_5",
+            "observationEpoch": 0,
+            "quota": [
+              1
+            ],
+            "scene": "ruins",
+            "sequence": 200004
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/5",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000005,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              1
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "guard_6",
+            "observationEpoch": 0,
+            "quota": [
+              1
+            ],
+            "scene": "ruins",
+            "sequence": 200005
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/6",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000006,
+            "authorityGeneration": 9,
+            "bodyVitality": 14,
+            "epoch": 3,
+            "generation": 9,
+            "name": "sekrion",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "ruins",
+            "sequence": 200006
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/7",
+          "type": "strike.actor.killed",
+          "data": {
+            "atUnixMilli": 1700001000007,
+            "authorityGeneration": 9,
+            "epoch": 3,
+            "killed": true,
+            "name": "sekrion",
+            "observationEpoch": 0,
+            "requiresDeathWitness": true,
+            "scene": "ruins",
+            "sequence": 200007
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/8",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000008,
+            "authorityGeneration": 9,
+            "bodyVitality": 0,
+            "epoch": 3,
+            "generation": 9,
+            "name": "sekrion",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "ruins",
+            "sequence": 200008
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/9",
+          "type": "mission.countdown.elapsed",
+          "data": {
+            "atUnixMilli": 1700001000009,
+            "epoch": 3,
+            "observationEpoch": 0,
+            "scene": "ruins",
+            "sequence": 200009
+          }
+        }
+      ],
+      "activation_before_fresh_actor_witnesses": [
+        {
+          "actor_event": {
+            "event_id": "door-legal-continuation/6",
+            "type": "strike.actor",
+            "data": {
+              "atUnixMilli": 1700001000006,
+              "authorityGeneration": 9,
+              "bodyVitality": 14,
+              "epoch": 3,
+              "generation": 9,
+              "name": "sekrion",
+              "observationEpoch": 0,
+              "retired": false,
+              "scene": "ruins",
+              "sequence": 200006
+            }
+          },
+          "activation_command": {
+            "command_id": "door-legal-continuation/0/3",
+            "type": "encounter.activate",
+            "objective": "nexus_boss",
+            "issued_at_unix_milli": 1792785426088
+          },
+          "activation_event": {
+            "event_id": "door-legal-continuation/0",
+            "type": "strike.squad",
+            "data": {
+              "atUnixMilli": 1700001000000,
+              "authorityGeneration": 9,
+              "consumedByTemplate": [
+                1
+              ],
+              "epoch": 3,
+              "generation": 9,
+              "name": "guard_1",
+              "observationEpoch": 0,
+              "quota": [
+                1
+              ],
+              "scene": "ruins",
+              "sequence": 200000
+            }
+          },
+          "activation_precedes_actor": true
+        }
+      ],
+      "emitted_commands": [
+        {
+          "command_id": "door-legal-continuation/0/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785426088
+        },
+        {
+          "command_id": "door-legal-continuation/0/1",
+          "type": "encounter.activate",
+          "objective": "presentation/boss-open",
+          "issued_at_unix_milli": 1792785426088
+        },
+        {
+          "command_id": "door-legal-continuation/0/2",
+          "type": "objective.activate",
+          "objective": "nexus_boss",
+          "issued_at_unix_milli": 1792785426088
+        },
+        {
+          "command_id": "door-legal-continuation/0/3",
+          "type": "encounter.activate",
+          "objective": "nexus_boss",
+          "issued_at_unix_milli": 1792785426088
+        },
+        {
+          "command_id": "door-legal-continuation/0/4",
+          "type": "encounter.activate",
+          "objective": "nexus_music_2",
+          "issued_at_unix_milli": 1792785426088
+        },
+        {
+          "command_id": "door-legal-continuation/8/0",
+          "type": "encounter.activate",
+          "objective": "nexus_finished",
+          "issued_at_unix_milli": 1792785426088
+        },
+        {
+          "command_id": "door-legal-continuation/8/1",
+          "type": "encounter.activate",
+          "objective": "nexus_music_stop",
+          "issued_at_unix_milli": 1792785426088
+        },
+        {
+          "command_id": "door-legal-continuation/8/2",
+          "type": "encounter.activate",
+          "objective": "presentation/complete",
+          "issued_at_unix_milli": 1792785426088
+        },
+        {
+          "command_id": "door-legal-continuation/8/3",
+          "type": "activity.complete",
+          "objective": "nexus",
+          "issued_at_unix_milli": 1792785426088
+        },
+        {
+          "command_id": "door-legal-continuation/9/0",
+          "type": "activity.results",
+          "objective": "nexus",
+          "issued_at_unix_milli": 1792785426088
+        }
+      ],
+      "final_phase": "postgame",
+      "final_completed": true,
+      "new_command_counts": {
+        "activity.complete": 1,
+        "activity.results": 1
+      },
+      "source_projector_contract": {
+        "claim": "nexus_boss -> appendSquad(fixed=true) -> nexusSquadCommand -> missionSquadCommands(restart=true), fixed F2 ActorSensorState Enabled=true. nexus_guards issues six count1 squads.",
+        "sources": [
+          {
+            "path": "v2/internal/bap/nexus_population.go",
+            "sha256": "48224ed41445f4c753d795ff26e73594e794bede764ec4447dc889f1a03f2a96"
+          }
+        ],
+        "native_publication_executed": false
+      }
+    },
+    {
+      "policy": "shadow-thief:bfb73d135396",
+      "kind": "shadow-thief",
+      "seed_token": 970,
+      "seed_test": "TestShadowThiefRequiresEveryIncarnationAndWalker",
+      "canonical_script_sha256": "c37c9b9ff9c0fe6dcc654b8553f17e0b12987e324a121b917c420f720d8b5e3d",
+      "cold_history_sha256": "18c12a743545108b59b364375c71cf161f69419ceab388f91d7e94d931f20885",
+      "cold_diagnostic_snapshot_reproduced_exactly": true,
+      "before_phase": "walker",
+      "before_interrupted": false,
+      "continuation": [
+        {
+          "event_id": "door-legal-continuation/0",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000000,
+            "authorityGeneration": 9,
+            "bodyVitality": 14,
+            "epoch": 4,
+            "generation": 9,
+            "name": "walker",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "ketch",
+            "sequence": 200000
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/1",
+          "type": "strike.actor.killed",
+          "data": {
+            "atUnixMilli": 1700001000001,
+            "authorityGeneration": 9,
+            "epoch": 4,
+            "killed": true,
+            "name": "walker",
+            "observationEpoch": 0,
+            "requiresDeathWitness": true,
+            "scene": "ketch",
+            "sequence": 200001
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/2",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000002,
+            "authorityGeneration": 9,
+            "bodyVitality": 0,
+            "epoch": 4,
+            "generation": 9,
+            "name": "walker",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "ketch",
+            "sequence": 200002
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/3",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000003,
+            "authorityGeneration": 9,
+            "bodyVitality": 14,
+            "epoch": 4,
+            "generation": 9,
+            "name": "chase-taniks",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "ketch",
+            "sequence": 200003
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/4",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000004,
+            "authorityGeneration": 9,
+            "bodyVitality": 6,
+            "epoch": 4,
+            "generation": 9,
+            "name": "chase-taniks",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "ketch",
+            "sequence": 200004
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/5",
+          "type": "strike.trigger",
+          "data": {
+            "atUnixMilli": 1700001000005,
+            "epoch": 4,
+            "name": "final-room",
+            "observationEpoch": 0,
+            "scene": "ketch",
+            "sequence": 200005
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/6",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000006,
+            "authorityGeneration": 9,
+            "bodyVitality": 14,
+            "epoch": 4,
+            "generation": 9,
+            "name": "final-taniks",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "ketch",
+            "sequence": 200006
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/7",
+          "type": "strike.actor.killed",
+          "data": {
+            "atUnixMilli": 1700001000007,
+            "authorityGeneration": 9,
+            "epoch": 4,
+            "killed": true,
+            "name": "final-taniks",
+            "observationEpoch": 0,
+            "requiresDeathWitness": true,
+            "scene": "ketch",
+            "sequence": 200007
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/8",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000008,
+            "authorityGeneration": 9,
+            "bodyVitality": 0,
+            "epoch": 4,
+            "generation": 9,
+            "name": "final-taniks",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "ketch",
+            "sequence": 200008
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/9",
+          "type": "mission.countdown.elapsed",
+          "data": {
+            "atUnixMilli": 1700001000009,
+            "epoch": 4,
+            "observationEpoch": 0,
+            "scene": "ketch",
+            "sequence": 200009
+          }
+        }
+      ],
+      "activation_before_fresh_actor_witnesses": [
+        {
+          "actor_event": {
+            "event_id": "door-legal-continuation/0",
+            "type": "strike.actor",
+            "data": {
+              "atUnixMilli": 1700001000000,
+              "authorityGeneration": 9,
+              "bodyVitality": 14,
+              "epoch": 4,
+              "generation": 9,
+              "name": "walker",
+              "observationEpoch": 0,
+              "retired": false,
+              "scene": "ketch",
+              "sequence": 200000
+            }
+          },
+          "activation_command": {
+            "command_id": "25/1",
+            "type": "encounter.activate",
+            "objective": "walker",
+            "issued_at_unix_milli": 1792785428670
+          },
+          "activation_event": {
+            "event_id": "25",
+            "type": "strike.actor",
+            "data": {
+              "authorityGeneration": 7,
+              "bodyVitality": 0,
+              "epoch": 4,
+              "generation": 7,
+              "name": "eye-taniks",
+              "observationEpoch": 0,
+              "retired": false,
+              "scene": "ketch",
+              "sequence": 3
+            }
+          },
+          "activation_precedes_actor": true
+        },
+        {
+          "actor_event": {
+            "event_id": "door-legal-continuation/3",
+            "type": "strike.actor",
+            "data": {
+              "atUnixMilli": 1700001000003,
+              "authorityGeneration": 9,
+              "bodyVitality": 14,
+              "epoch": 4,
+              "generation": 9,
+              "name": "chase-taniks",
+              "observationEpoch": 0,
+              "retired": false,
+              "scene": "ketch",
+              "sequence": 200003
+            }
+          },
+          "activation_command": {
+            "command_id": "door-legal-continuation/2/1",
+            "type": "encounter.activate",
+            "objective": "chase",
+            "issued_at_unix_milli": 1792785428670
+          },
+          "activation_event": {
+            "event_id": "door-legal-continuation/2",
+            "type": "strike.actor",
+            "data": {
+              "atUnixMilli": 1700001000002,
+              "authorityGeneration": 9,
+              "bodyVitality": 0,
+              "epoch": 4,
+              "generation": 9,
+              "name": "walker",
+              "observationEpoch": 0,
+              "retired": false,
+              "scene": "ketch",
+              "sequence": 200002
+            }
+          },
+          "activation_precedes_actor": true
+        },
+        {
+          "actor_event": {
+            "event_id": "door-legal-continuation/6",
+            "type": "strike.actor",
+            "data": {
+              "atUnixMilli": 1700001000006,
+              "authorityGeneration": 9,
+              "bodyVitality": 14,
+              "epoch": 4,
+              "generation": 9,
+              "name": "final-taniks",
+              "observationEpoch": 0,
+              "retired": false,
+              "scene": "ketch",
+              "sequence": 200006
+            }
+          },
+          "activation_command": {
+            "command_id": "door-legal-continuation/5/0",
+            "type": "encounter.activate",
+            "objective": "final",
+            "issued_at_unix_milli": 1792785428670
+          },
+          "activation_event": {
+            "event_id": "door-legal-continuation/5",
+            "type": "strike.trigger",
+            "data": {
+              "atUnixMilli": 1700001000005,
+              "epoch": 4,
+              "name": "final-room",
+              "observationEpoch": 0,
+              "scene": "ketch",
+              "sequence": 200005
+            }
+          },
+          "activation_precedes_actor": true
+        }
+      ],
+      "emitted_commands": [
+        {
+          "command_id": "door-legal-continuation/2/0",
+          "type": "encounter.activate",
+          "objective": "walker-cleared",
+          "issued_at_unix_milli": 1792785428670
+        },
+        {
+          "command_id": "door-legal-continuation/2/1",
+          "type": "encounter.activate",
+          "objective": "chase",
+          "issued_at_unix_milli": 1792785428670
+        },
+        {
+          "command_id": "door-legal-continuation/2/2",
+          "type": "objective.activate",
+          "objective": "chase",
+          "issued_at_unix_milli": 1792785428670
+        },
+        {
+          "command_id": "door-legal-continuation/4/0",
+          "type": "encounter.activate",
+          "objective": "chase-retreat",
+          "issued_at_unix_milli": 1792785428670
+        },
+        {
+          "command_id": "door-legal-continuation/5/0",
+          "type": "encounter.activate",
+          "objective": "final",
+          "issued_at_unix_milli": 1792785428670
+        },
+        {
+          "command_id": "door-legal-continuation/5/1",
+          "type": "objective.activate",
+          "objective": "taniks",
+          "issued_at_unix_milli": 1792785428670
+        },
+        {
+          "command_id": "door-legal-continuation/5/2",
+          "type": "encounter.activate",
+          "objective": "music/final",
+          "issued_at_unix_milli": 1792785428670
+        },
+        {
+          "command_id": "door-legal-continuation/8/0",
+          "type": "encounter.activate",
+          "objective": "music/stop",
+          "issued_at_unix_milli": 1792785428670
+        },
+        {
+          "command_id": "door-legal-continuation/8/1",
+          "type": "encounter.activate",
+          "objective": "finished",
+          "issued_at_unix_milli": 1792785428670
+        },
+        {
+          "command_id": "door-legal-continuation/8/2",
+          "type": "encounter.activate",
+          "objective": "presentation/complete",
+          "issued_at_unix_milli": 1792785428670
+        },
+        {
+          "command_id": "door-legal-continuation/8/3",
+          "type": "activity.complete",
+          "objective": "shadow-thief",
+          "issued_at_unix_milli": 1792785428670
+        },
+        {
+          "command_id": "door-legal-continuation/9/0",
+          "type": "activity.results",
+          "objective": "shadow-thief",
+          "issued_at_unix_milli": 1792785428670
+        }
+      ],
+      "final_phase": "postgame",
+      "final_completed": true,
+      "new_command_counts": {
+        "activity.complete": 1,
+        "activity.results": 1
+      },
+      "source_projector_contract": {
+        "claim": "Each selected current encounter calls shadowThiefFixed(actor,true,true): enabled fixed F2 and restart=true. chase-retreat opens canonical depot before actual final-room; final selects a distinct requested F2.",
+        "sources": [
+          {
+            "path": "v2/internal/bap/shadow_thief.go",
+            "sha256": "7b60382fcb43ed75d8cbdd801e2d506d4db05ea7a2e453ac89e0caa68c388331"
+          },
+          {
+            "path": "v2/internal/bap/shadow_thief_population.go",
+            "sha256": "f7a58cd9e006c2631b38c7b9363161cc24284bd21113cfd372809fb849a371c8"
+          }
+        ],
+        "native_publication_executed": false
+      }
+    },
+    {
+      "policy": "shield-brothers:5a9d962c32d0",
+      "kind": "shield-brothers",
+      "seed_token": 979,
+      "seed_test": "TestShieldBrothersRequiresTankScanBothRoundsAndDeaths",
+      "canonical_script_sha256": "02545b3f087497172d335a2e78d24d44233b1f8687225f8aa629a9332e788e5a",
+      "cold_history_sha256": "9b1d1e56de250fa4dd906f3a11bd3cb1512b775b7430d10564cec4ee1f3aa2b1",
+      "cold_diagnostic_snapshot_reproduced_exactly": true,
+      "before_phase": "arena",
+      "before_interrupted": false,
+      "continuation": [
+        {
+          "event_id": "door-legal-continuation/0",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000000,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              4
+            ],
+            "epoch": 6,
+            "generation": 9,
+            "name": "sq_psions01",
+            "observationEpoch": 0,
+            "quota": [
+              4
+            ],
+            "scene": "narthex",
+            "sequence": 200000
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/1",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000001,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              3
+            ],
+            "epoch": 6,
+            "generation": 9,
+            "name": "sq_phalanx01",
+            "observationEpoch": 0,
+            "quota": [
+              3
+            ],
+            "scene": "narthex",
+            "sequence": 200001
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/2",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000002,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              4
+            ],
+            "epoch": 6,
+            "generation": 9,
+            "name": "sq_legionary01",
+            "observationEpoch": 0,
+            "quota": [
+              4
+            ],
+            "scene": "narthex",
+            "sequence": 200002
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/3",
+          "type": "strike.object",
+          "data": {
+            "atUnixMilli": 1700001000003,
+            "authorityGeneration": 9,
+            "authorityInteractionActive": false,
+            "authorityInteractionRevision": 1,
+            "epoch": 6,
+            "generation": 9,
+            "hasLiveEntity": true,
+            "interactionActive": true,
+            "interactionRevision": 1,
+            "name": "scan",
+            "observationEpoch": 0,
+            "scene": "narthex",
+            "sequence": 200003
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/4",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000004,
+            "authorityGeneration": 9,
+            "bodyVitality": 14,
+            "epoch": 6,
+            "generation": 9,
+            "name": "melee",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200004
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/5",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000005,
+            "authorityGeneration": 9,
+            "bodyVitality": 6,
+            "epoch": 6,
+            "generation": 9,
+            "name": "melee",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200005
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/6",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000006,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              1,
+              2,
+              2
+            ],
+            "epoch": 6,
+            "generation": 9,
+            "name": "sq_enforcers_lite01",
+            "observationEpoch": 0,
+            "quota": [
+              1,
+              2,
+              2
+            ],
+            "scene": "narthex",
+            "sequence": 200006
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/7",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000007,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              4
+            ],
+            "epoch": 6,
+            "generation": 9,
+            "name": "sq_legionary02",
+            "observationEpoch": 0,
+            "quota": [
+              4
+            ],
+            "scene": "narthex",
+            "sequence": 200007
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/8",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000008,
+            "authorityGeneration": 9,
+            "bodyVitality": 14,
+            "epoch": 6,
+            "generation": 9,
+            "name": "mortar",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200008
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/9",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000009,
+            "authorityGeneration": 9,
+            "bodyVitality": 6,
+            "epoch": 6,
+            "generation": 9,
+            "name": "mortar",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200009
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/10",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000010,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              1,
+              3,
+              1
+            ],
+            "epoch": 6,
+            "generation": 9,
+            "name": "sq_enforcers_heavy01",
+            "observationEpoch": 0,
+            "quota": [
+              1,
+              3,
+              1
+            ],
+            "scene": "narthex",
+            "sequence": 200010
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/11",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000011,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              3,
+              1
+            ],
+            "epoch": 6,
+            "generation": 9,
+            "name": "sq_centurion01",
+            "observationEpoch": 0,
+            "quota": [
+              3,
+              1
+            ],
+            "scene": "narthex",
+            "sequence": 200011
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/12",
+          "type": "strike.actor.killed",
+          "data": {
+            "atUnixMilli": 1700001000012,
+            "authorityGeneration": 9,
+            "epoch": 6,
+            "killed": true,
+            "name": "melee",
+            "observationEpoch": 0,
+            "requiresDeathWitness": true,
+            "scene": "narthex",
+            "sequence": 200012
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/13",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000013,
+            "authorityGeneration": 9,
+            "bodyVitality": 0,
+            "epoch": 6,
+            "generation": 9,
+            "name": "melee",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200013
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/14",
+          "type": "strike.actor.killed",
+          "data": {
+            "atUnixMilli": 1700001000014,
+            "authorityGeneration": 9,
+            "epoch": 6,
+            "killed": true,
+            "name": "mortar",
+            "observationEpoch": 0,
+            "requiresDeathWitness": true,
+            "scene": "narthex",
+            "sequence": 200014
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/15",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000015,
+            "authorityGeneration": 9,
+            "bodyVitality": 0,
+            "epoch": 6,
+            "generation": 9,
+            "name": "mortar",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200015
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/16",
+          "type": "mission.countdown.elapsed",
+          "data": {
+            "atUnixMilli": 1700001000016,
+            "epoch": 6,
+            "observationEpoch": 0,
+            "scene": "narthex",
+            "sequence": 200016
+          }
+        }
+      ],
+      "activation_before_fresh_actor_witnesses": [
+        {
+          "actor_event": {
+            "event_id": "door-legal-continuation/4",
+            "type": "strike.actor",
+            "data": {
+              "atUnixMilli": 1700001000004,
+              "authorityGeneration": 9,
+              "bodyVitality": 14,
+              "epoch": 6,
+              "generation": 9,
+              "name": "melee",
+              "observationEpoch": 0,
+              "retired": false,
+              "scene": "narthex",
+              "sequence": 200004
+            }
+          },
+          "activation_command": {
+            "command_id": "door-legal-continuation/3/1",
+            "type": "encounter.activate",
+            "objective": "melee",
+            "issued_at_unix_milli": 1792785428779
+          },
+          "activation_event": {
+            "event_id": "door-legal-continuation/3",
+            "type": "strike.object",
+            "data": {
+              "atUnixMilli": 1700001000003,
+              "authorityGeneration": 9,
+              "authorityInteractionActive": false,
+              "authorityInteractionRevision": 1,
+              "epoch": 6,
+              "generation": 9,
+              "hasLiveEntity": true,
+              "interactionActive": true,
+              "interactionRevision": 1,
+              "name": "scan",
+              "observationEpoch": 0,
+              "scene": "narthex",
+              "sequence": 200003
+            }
+          },
+          "activation_precedes_actor": true
+        },
+        {
+          "actor_event": {
+            "event_id": "door-legal-continuation/8",
+            "type": "strike.actor",
+            "data": {
+              "atUnixMilli": 1700001000008,
+              "authorityGeneration": 9,
+              "bodyVitality": 14,
+              "epoch": 6,
+              "generation": 9,
+              "name": "mortar",
+              "observationEpoch": 0,
+              "retired": false,
+              "scene": "narthex",
+              "sequence": 200008
+            }
+          },
+          "activation_command": {
+            "command_id": "door-legal-continuation/7/2",
+            "type": "encounter.activate",
+            "objective": "mortar",
+            "issued_at_unix_milli": 1792785428779
+          },
+          "activation_event": {
+            "event_id": "door-legal-continuation/7",
+            "type": "strike.squad",
+            "data": {
+              "atUnixMilli": 1700001000007,
+              "authorityGeneration": 9,
+              "consumedByTemplate": [
+                4
+              ],
+              "epoch": 6,
+              "generation": 9,
+              "name": "sq_legionary02",
+              "observationEpoch": 0,
+              "quota": [
+                4
+              ],
+              "scene": "narthex",
+              "sequence": 200007
+            }
+          },
+          "activation_precedes_actor": true
+        }
+      ],
+      "emitted_commands": [
+        {
+          "command_id": "door-legal-continuation/0/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/1/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/2/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/2/1",
+          "type": "objective.activate",
+          "objective": "scan",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/2/2",
+          "type": "encounter.activate",
+          "objective": "scan_arm",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/3/0",
+          "type": "objective.activate",
+          "objective": "brothers",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/3/1",
+          "type": "encounter.activate",
+          "objective": "melee",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/5/0",
+          "type": "encounter.activate",
+          "objective": "melee_retreat",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/5/1",
+          "type": "objective.activate",
+          "objective": "brothers",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/5/2",
+          "type": "encounter.activate",
+          "objective": "intermission_1",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/6/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/7/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/7/1",
+          "type": "objective.activate",
+          "objective": "brothers",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/7/2",
+          "type": "encounter.activate",
+          "objective": "mortar",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/9/0",
+          "type": "encounter.activate",
+          "objective": "mortar_retreat",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/9/1",
+          "type": "objective.activate",
+          "objective": "brothers",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/9/2",
+          "type": "encounter.activate",
+          "objective": "intermission_2",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/10/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/11/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/11/1",
+          "type": "objective.activate",
+          "objective": "brothers",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/11/2",
+          "type": "encounter.activate",
+          "objective": "joint",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/11/3",
+          "type": "encounter.activate",
+          "objective": "finished",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/11/4",
+          "type": "strike.quest.credit",
+          "objective": "shield.complete",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/11/5",
+          "type": "encounter.activate",
+          "objective": "presentation/complete",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/11/6",
+          "type": "activity.complete",
+          "objective": "shield-brothers",
+          "issued_at_unix_milli": 1792785428779
+        },
+        {
+          "command_id": "door-legal-continuation/16/0",
+          "type": "activity.results",
+          "objective": "shield-brothers",
+          "issued_at_unix_milli": 1792785428779
+        }
+      ],
+      "final_phase": "postgame",
+      "final_completed": true,
+      "new_command_counts": {
+        "activity.complete": 1,
+        "activity.results": 1
+      },
+      "source_projector_contract": {
+        "claim": "melee/mortar -> shieldBrothersBoss(...restart=true) -> enabled fixed F2. joint changes retained actor route/holders with restart=false; the continuation kills the same earlier wounded generation. arena_reset opens confinement and disables brothers until new resident clear/scan.",
+        "sources": [
+          {
+            "path": "v2/internal/bap/shield_brothers_population.go",
+            "sha256": "7cda4e784a714aebbff8f3b1680b8dfc42a7f047cc2237dcd374b9a17eca9d4a"
+          }
+        ],
+        "native_publication_executed": false
+      }
+    },
+    {
+      "policy": "shield-brothers:5a9d962c32d0",
+      "kind": "shield-brothers",
+      "seed_token": 980,
+      "seed_test": "TestShieldBrothersSoloBurstWaitsForBoundTerminalWitness",
+      "canonical_script_sha256": "02545b3f087497172d335a2e78d24d44233b1f8687225f8aa629a9332e788e5a",
+      "cold_history_sha256": "7cb73c86965966f5e8fbf1c30c28469d967da2ac779ca192463a2fe71fee5a06",
+      "cold_diagnostic_snapshot_reproduced_exactly": true,
+      "before_phase": "arena",
+      "before_interrupted": false,
+      "continuation": [
+        {
+          "event_id": "door-legal-continuation/0",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000000,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              4
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "sq_psions01",
+            "observationEpoch": 0,
+            "quota": [
+              4
+            ],
+            "scene": "narthex",
+            "sequence": 200000
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/1",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000001,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              3
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "sq_phalanx01",
+            "observationEpoch": 0,
+            "quota": [
+              3
+            ],
+            "scene": "narthex",
+            "sequence": 200001
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/2",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000002,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              4
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "sq_legionary01",
+            "observationEpoch": 0,
+            "quota": [
+              4
+            ],
+            "scene": "narthex",
+            "sequence": 200002
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/3",
+          "type": "strike.object",
+          "data": {
+            "atUnixMilli": 1700001000003,
+            "authorityGeneration": 9,
+            "authorityInteractionActive": false,
+            "authorityInteractionRevision": 1,
+            "epoch": 3,
+            "generation": 9,
+            "hasLiveEntity": true,
+            "interactionActive": true,
+            "interactionRevision": 1,
+            "name": "scan",
+            "observationEpoch": 0,
+            "scene": "narthex",
+            "sequence": 200003
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/4",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000004,
+            "authorityGeneration": 9,
+            "bodyVitality": 14,
+            "epoch": 3,
+            "generation": 9,
+            "name": "melee",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200004
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/5",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000005,
+            "authorityGeneration": 9,
+            "bodyVitality": 6,
+            "epoch": 3,
+            "generation": 9,
+            "name": "melee",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200005
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/6",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000006,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              1,
+              2,
+              2
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "sq_enforcers_lite01",
+            "observationEpoch": 0,
+            "quota": [
+              1,
+              2,
+              2
+            ],
+            "scene": "narthex",
+            "sequence": 200006
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/7",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000007,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              4
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "sq_legionary02",
+            "observationEpoch": 0,
+            "quota": [
+              4
+            ],
+            "scene": "narthex",
+            "sequence": 200007
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/8",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000008,
+            "authorityGeneration": 9,
+            "bodyVitality": 14,
+            "epoch": 3,
+            "generation": 9,
+            "name": "mortar",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200008
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/9",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000009,
+            "authorityGeneration": 9,
+            "bodyVitality": 6,
+            "epoch": 3,
+            "generation": 9,
+            "name": "mortar",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200009
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/10",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000010,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              1,
+              3,
+              1
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "sq_enforcers_heavy01",
+            "observationEpoch": 0,
+            "quota": [
+              1,
+              3,
+              1
+            ],
+            "scene": "narthex",
+            "sequence": 200010
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/11",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000011,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              3,
+              1
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "sq_centurion01",
+            "observationEpoch": 0,
+            "quota": [
+              3,
+              1
+            ],
+            "scene": "narthex",
+            "sequence": 200011
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/12",
+          "type": "strike.actor.killed",
+          "data": {
+            "atUnixMilli": 1700001000012,
+            "authorityGeneration": 9,
+            "epoch": 3,
+            "killed": true,
+            "name": "melee",
+            "observationEpoch": 0,
+            "requiresDeathWitness": true,
+            "scene": "narthex",
+            "sequence": 200012
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/13",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000013,
+            "authorityGeneration": 9,
+            "bodyVitality": 0,
+            "epoch": 3,
+            "generation": 9,
+            "name": "melee",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200013
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/14",
+          "type": "strike.actor.killed",
+          "data": {
+            "atUnixMilli": 1700001000014,
+            "authorityGeneration": 9,
+            "epoch": 3,
+            "killed": true,
+            "name": "mortar",
+            "observationEpoch": 0,
+            "requiresDeathWitness": true,
+            "scene": "narthex",
+            "sequence": 200014
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/15",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000015,
+            "authorityGeneration": 9,
+            "bodyVitality": 0,
+            "epoch": 3,
+            "generation": 9,
+            "name": "mortar",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200015
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/16",
+          "type": "mission.countdown.elapsed",
+          "data": {
+            "atUnixMilli": 1700001000016,
+            "epoch": 3,
+            "observationEpoch": 0,
+            "scene": "narthex",
+            "sequence": 200016
+          }
+        }
+      ],
+      "activation_before_fresh_actor_witnesses": [
+        {
+          "actor_event": {
+            "event_id": "door-legal-continuation/4",
+            "type": "strike.actor",
+            "data": {
+              "atUnixMilli": 1700001000004,
+              "authorityGeneration": 9,
+              "bodyVitality": 14,
+              "epoch": 3,
+              "generation": 9,
+              "name": "melee",
+              "observationEpoch": 0,
+              "retired": false,
+              "scene": "narthex",
+              "sequence": 200004
+            }
+          },
+          "activation_command": {
+            "command_id": "door-legal-continuation/3/2",
+            "type": "encounter.activate",
+            "objective": "melee",
+            "issued_at_unix_milli": 1792785428796
+          },
+          "activation_event": {
+            "event_id": "door-legal-continuation/3",
+            "type": "strike.object",
+            "data": {
+              "atUnixMilli": 1700001000003,
+              "authorityGeneration": 9,
+              "authorityInteractionActive": false,
+              "authorityInteractionRevision": 1,
+              "epoch": 3,
+              "generation": 9,
+              "hasLiveEntity": true,
+              "interactionActive": true,
+              "interactionRevision": 1,
+              "name": "scan",
+              "observationEpoch": 0,
+              "scene": "narthex",
+              "sequence": 200003
+            }
+          },
+          "activation_precedes_actor": true
+        },
+        {
+          "actor_event": {
+            "event_id": "door-legal-continuation/8",
+            "type": "strike.actor",
+            "data": {
+              "atUnixMilli": 1700001000008,
+              "authorityGeneration": 9,
+              "bodyVitality": 14,
+              "epoch": 3,
+              "generation": 9,
+              "name": "mortar",
+              "observationEpoch": 0,
+              "retired": false,
+              "scene": "narthex",
+              "sequence": 200008
+            }
+          },
+          "activation_command": {
+            "command_id": "door-legal-continuation/7/2",
+            "type": "encounter.activate",
+            "objective": "mortar",
+            "issued_at_unix_milli": 1792785428796
+          },
+          "activation_event": {
+            "event_id": "door-legal-continuation/7",
+            "type": "strike.squad",
+            "data": {
+              "atUnixMilli": 1700001000007,
+              "authorityGeneration": 9,
+              "consumedByTemplate": [
+                4
+              ],
+              "epoch": 3,
+              "generation": 9,
+              "name": "sq_legionary02",
+              "observationEpoch": 0,
+              "quota": [
+                4
+              ],
+              "scene": "narthex",
+              "sequence": 200007
+            }
+          },
+          "activation_precedes_actor": true
+        }
+      ],
+      "emitted_commands": [
+        {
+          "command_id": "door-legal-continuation/0/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/1/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/2/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/2/1",
+          "type": "objective.activate",
+          "objective": "scan",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/2/2",
+          "type": "encounter.activate",
+          "objective": "scan_arm",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/3/0",
+          "type": "encounter.activate",
+          "objective": "presentation/scan",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/3/1",
+          "type": "objective.activate",
+          "objective": "brothers",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/3/2",
+          "type": "encounter.activate",
+          "objective": "melee",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/5/0",
+          "type": "encounter.activate",
+          "objective": "melee_retreat",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/5/1",
+          "type": "objective.activate",
+          "objective": "brothers",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/5/2",
+          "type": "encounter.activate",
+          "objective": "intermission_1",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/6/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/7/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/7/1",
+          "type": "objective.activate",
+          "objective": "brothers",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/7/2",
+          "type": "encounter.activate",
+          "objective": "mortar",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/9/0",
+          "type": "encounter.activate",
+          "objective": "mortar_retreat",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/9/1",
+          "type": "objective.activate",
+          "objective": "brothers",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/9/2",
+          "type": "encounter.activate",
+          "objective": "intermission_2",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/10/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/11/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/11/1",
+          "type": "objective.activate",
+          "objective": "brothers",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/11/2",
+          "type": "encounter.activate",
+          "objective": "joint",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/11/3",
+          "type": "encounter.activate",
+          "objective": "finished",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/11/4",
+          "type": "strike.quest.credit",
+          "objective": "shield.complete",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/11/5",
+          "type": "encounter.activate",
+          "objective": "presentation/complete",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/11/6",
+          "type": "activity.complete",
+          "objective": "shield-brothers",
+          "issued_at_unix_milli": 1792785428796
+        },
+        {
+          "command_id": "door-legal-continuation/16/0",
+          "type": "activity.results",
+          "objective": "shield-brothers",
+          "issued_at_unix_milli": 1792785428796
+        }
+      ],
+      "final_phase": "postgame",
+      "final_completed": true,
+      "new_command_counts": {
+        "activity.complete": 1,
+        "activity.results": 1
+      },
+      "source_projector_contract": {
+        "claim": "melee/mortar -> shieldBrothersBoss(...restart=true) -> enabled fixed F2. joint changes retained actor route/holders with restart=false; the continuation kills the same earlier wounded generation. arena_reset opens confinement and disables brothers until new resident clear/scan.",
+        "sources": [
+          {
+            "path": "v2/internal/bap/shield_brothers_population.go",
+            "sha256": "7cda4e784a714aebbff8f3b1680b8dfc42a7f047cc2237dcd374b9a17eca9d4a"
+          }
+        ],
+        "native_publication_executed": false
+      }
+    },
+    {
+      "policy": "shield-brothers:94f71dbf8c93",
+      "kind": "shield-brothers",
+      "seed_token": 562,
+      "seed_test": "TestShieldShotgunQuestCreditsEachNativeFinalBlowIndependently",
+      "canonical_script_sha256": "58308aa21de20e907c2019c4e1fbf1fdd312c08318df499f7723230e03674599",
+      "cold_history_sha256": "71976323ed3be837a551b074f72fa33bd9eabfa9cf02eebd68f08c8c8c4fb22e",
+      "cold_diagnostic_snapshot_reproduced_exactly": true,
+      "before_phase": "arena",
+      "before_interrupted": false,
+      "continuation": [
+        {
+          "event_id": "door-legal-continuation/0",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000000,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              4
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "sq_psions01",
+            "observationEpoch": 0,
+            "quota": [
+              4
+            ],
+            "scene": "narthex",
+            "sequence": 200000
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/1",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000001,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              3
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "sq_phalanx01",
+            "observationEpoch": 0,
+            "quota": [
+              3
+            ],
+            "scene": "narthex",
+            "sequence": 200001
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/2",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000002,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              4
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "sq_legionary01",
+            "observationEpoch": 0,
+            "quota": [
+              4
+            ],
+            "scene": "narthex",
+            "sequence": 200002
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/3",
+          "type": "strike.object",
+          "data": {
+            "atUnixMilli": 1700001000003,
+            "authorityGeneration": 9,
+            "authorityInteractionActive": false,
+            "authorityInteractionRevision": 1,
+            "epoch": 3,
+            "generation": 9,
+            "hasLiveEntity": true,
+            "interactionActive": true,
+            "interactionRevision": 1,
+            "name": "scan",
+            "observationEpoch": 0,
+            "scene": "narthex",
+            "sequence": 200003
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/4",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000004,
+            "authorityGeneration": 9,
+            "bodyVitality": 14,
+            "epoch": 3,
+            "generation": 9,
+            "name": "melee",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200004
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/5",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000005,
+            "authorityGeneration": 9,
+            "bodyVitality": 6,
+            "epoch": 3,
+            "generation": 9,
+            "name": "melee",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200005
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/6",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000006,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              1,
+              2,
+              2
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "sq_enforcers_lite01",
+            "observationEpoch": 0,
+            "quota": [
+              1,
+              2,
+              2
+            ],
+            "scene": "narthex",
+            "sequence": 200006
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/7",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000007,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              4
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "sq_legionary02",
+            "observationEpoch": 0,
+            "quota": [
+              4
+            ],
+            "scene": "narthex",
+            "sequence": 200007
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/8",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000008,
+            "authorityGeneration": 9,
+            "bodyVitality": 14,
+            "epoch": 3,
+            "generation": 9,
+            "name": "mortar",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200008
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/9",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000009,
+            "authorityGeneration": 9,
+            "bodyVitality": 6,
+            "epoch": 3,
+            "generation": 9,
+            "name": "mortar",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200009
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/10",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000010,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              1,
+              3,
+              1
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "sq_enforcers_heavy01",
+            "observationEpoch": 0,
+            "quota": [
+              1,
+              3,
+              1
+            ],
+            "scene": "narthex",
+            "sequence": 200010
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/11",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000011,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              3,
+              1
+            ],
+            "epoch": 3,
+            "generation": 9,
+            "name": "sq_centurion01",
+            "observationEpoch": 0,
+            "quota": [
+              3,
+              1
+            ],
+            "scene": "narthex",
+            "sequence": 200011
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/12",
+          "type": "strike.actor.killed",
+          "data": {
+            "atUnixMilli": 1700001000012,
+            "authorityGeneration": 9,
+            "epoch": 3,
+            "killed": true,
+            "name": "melee",
+            "observationEpoch": 0,
+            "requiresDeathWitness": true,
+            "scene": "narthex",
+            "sequence": 200012
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/13",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000013,
+            "authorityGeneration": 9,
+            "bodyVitality": 0,
+            "epoch": 3,
+            "generation": 9,
+            "name": "melee",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200013
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/14",
+          "type": "strike.actor.killed",
+          "data": {
+            "atUnixMilli": 1700001000014,
+            "authorityGeneration": 9,
+            "epoch": 3,
+            "killed": true,
+            "name": "mortar",
+            "observationEpoch": 0,
+            "requiresDeathWitness": true,
+            "scene": "narthex",
+            "sequence": 200014
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/15",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000015,
+            "authorityGeneration": 9,
+            "bodyVitality": 0,
+            "epoch": 3,
+            "generation": 9,
+            "name": "mortar",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200015
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/16",
+          "type": "mission.countdown.elapsed",
+          "data": {
+            "atUnixMilli": 1700001000016,
+            "epoch": 3,
+            "observationEpoch": 0,
+            "scene": "narthex",
+            "sequence": 200016
+          }
+        }
+      ],
+      "activation_before_fresh_actor_witnesses": [
+        {
+          "actor_event": {
+            "event_id": "door-legal-continuation/4",
+            "type": "strike.actor",
+            "data": {
+              "atUnixMilli": 1700001000004,
+              "authorityGeneration": 9,
+              "bodyVitality": 14,
+              "epoch": 3,
+              "generation": 9,
+              "name": "melee",
+              "observationEpoch": 0,
+              "retired": false,
+              "scene": "narthex",
+              "sequence": 200004
+            }
+          },
+          "activation_command": {
+            "command_id": "door-legal-continuation/3/1",
+            "type": "encounter.activate",
+            "objective": "melee",
+            "issued_at_unix_milli": 1792785392106
+          },
+          "activation_event": {
+            "event_id": "door-legal-continuation/3",
+            "type": "strike.object",
+            "data": {
+              "atUnixMilli": 1700001000003,
+              "authorityGeneration": 9,
+              "authorityInteractionActive": false,
+              "authorityInteractionRevision": 1,
+              "epoch": 3,
+              "generation": 9,
+              "hasLiveEntity": true,
+              "interactionActive": true,
+              "interactionRevision": 1,
+              "name": "scan",
+              "observationEpoch": 0,
+              "scene": "narthex",
+              "sequence": 200003
+            }
+          },
+          "activation_precedes_actor": true
+        },
+        {
+          "actor_event": {
+            "event_id": "door-legal-continuation/8",
+            "type": "strike.actor",
+            "data": {
+              "atUnixMilli": 1700001000008,
+              "authorityGeneration": 9,
+              "bodyVitality": 14,
+              "epoch": 3,
+              "generation": 9,
+              "name": "mortar",
+              "observationEpoch": 0,
+              "retired": false,
+              "scene": "narthex",
+              "sequence": 200008
+            }
+          },
+          "activation_command": {
+            "command_id": "door-legal-continuation/7/2",
+            "type": "encounter.activate",
+            "objective": "mortar",
+            "issued_at_unix_milli": 1792785392106
+          },
+          "activation_event": {
+            "event_id": "door-legal-continuation/7",
+            "type": "strike.squad",
+            "data": {
+              "atUnixMilli": 1700001000007,
+              "authorityGeneration": 9,
+              "consumedByTemplate": [
+                4
+              ],
+              "epoch": 3,
+              "generation": 9,
+              "name": "sq_legionary02",
+              "observationEpoch": 0,
+              "quota": [
+                4
+              ],
+              "scene": "narthex",
+              "sequence": 200007
+            }
+          },
+          "activation_precedes_actor": true
+        }
+      ],
+      "emitted_commands": [
+        {
+          "command_id": "door-legal-continuation/0/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/1/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/2/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/2/1",
+          "type": "objective.activate",
+          "objective": "scan",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/2/2",
+          "type": "encounter.activate",
+          "objective": "scan_arm",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/3/0",
+          "type": "objective.activate",
+          "objective": "brothers",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/3/1",
+          "type": "encounter.activate",
+          "objective": "melee",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/5/0",
+          "type": "encounter.activate",
+          "objective": "melee_retreat",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/5/1",
+          "type": "objective.activate",
+          "objective": "brothers",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/5/2",
+          "type": "encounter.activate",
+          "objective": "intermission_1",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/6/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/7/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/7/1",
+          "type": "objective.activate",
+          "objective": "brothers",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/7/2",
+          "type": "encounter.activate",
+          "objective": "mortar",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/9/0",
+          "type": "encounter.activate",
+          "objective": "mortar_retreat",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/9/1",
+          "type": "objective.activate",
+          "objective": "brothers",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/9/2",
+          "type": "encounter.activate",
+          "objective": "intermission_2",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/10/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/11/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/11/1",
+          "type": "objective.activate",
+          "objective": "brothers",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/11/2",
+          "type": "encounter.activate",
+          "objective": "joint",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/11/3",
+          "type": "encounter.activate",
+          "objective": "finished",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/11/4",
+          "type": "strike.quest.credit",
+          "objective": "shield.complete",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/11/5",
+          "type": "activity.complete",
+          "objective": "shield-brothers",
+          "issued_at_unix_milli": 1792785392106
+        },
+        {
+          "command_id": "door-legal-continuation/16/0",
+          "type": "activity.results",
+          "objective": "shield-brothers",
+          "issued_at_unix_milli": 1792785392106
+        }
+      ],
+      "final_phase": "postgame",
+      "final_completed": true,
+      "new_command_counts": {
+        "activity.complete": 1,
+        "activity.results": 1
+      },
+      "source_projector_contract": {
+        "claim": "melee/mortar -> shieldBrothersBoss(...restart=true) -> enabled fixed F2. joint changes retained actor route/holders with restart=false; the continuation kills the same earlier wounded generation. arena_reset opens confinement and disables brothers until new resident clear/scan.",
+        "sources": [
+          {
+            "path": "v2/internal/bap/shield_brothers_population.go",
+            "sha256": "7cda4e784a714aebbff8f3b1680b8dfc42a7f047cc2237dcd374b9a17eca9d4a"
+          }
+        ],
+        "native_publication_executed": false
+      }
+    },
+    {
+      "policy": "shield-brothers:97dbba508557",
+      "kind": "shield-brothers",
+      "seed_token": 823,
+      "seed_test": "TestMissionSolvabilityShieldBrothersDirectorColdCheckpointToResults",
+      "canonical_script_sha256": "b14e03b2193a3cfba6f904089066fe307a402fb040b2033f01741c2fc84d4223",
+      "cold_history_sha256": "637463ec6dcefc4974e985b1dfe64dffcfc3beae69fab6584897ce83ac4cb6fe",
+      "cold_diagnostic_snapshot_reproduced_exactly": true,
+      "before_phase": "arena",
+      "before_interrupted": true,
+      "continuation": [
+        {
+          "event_id": "door-legal-continuation/0",
+          "type": "strike.checkpoint.retry",
+          "data": {
+            "atUnixMilli": 1700001000000,
+            "epoch": 5,
+            "observationEpoch": 0,
+            "scene": "narthex",
+            "sequence": 200000
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/1",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000001,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              4
+            ],
+            "epoch": 5,
+            "generation": 9,
+            "name": "sq_psions01",
+            "observationEpoch": 0,
+            "quota": [
+              4
+            ],
+            "scene": "narthex",
+            "sequence": 200001
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/2",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000002,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              3
+            ],
+            "epoch": 5,
+            "generation": 9,
+            "name": "sq_phalanx01",
+            "observationEpoch": 0,
+            "quota": [
+              3
+            ],
+            "scene": "narthex",
+            "sequence": 200002
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/3",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000003,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              4
+            ],
+            "epoch": 5,
+            "generation": 9,
+            "name": "sq_legionary01",
+            "observationEpoch": 0,
+            "quota": [
+              4
+            ],
+            "scene": "narthex",
+            "sequence": 200003
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/4",
+          "type": "strike.object",
+          "data": {
+            "atUnixMilli": 1700001000004,
+            "authorityGeneration": 9,
+            "authorityInteractionActive": false,
+            "authorityInteractionRevision": 1,
+            "epoch": 5,
+            "generation": 9,
+            "hasLiveEntity": true,
+            "interactionActive": true,
+            "interactionRevision": 1,
+            "name": "scan",
+            "observationEpoch": 0,
+            "scene": "narthex",
+            "sequence": 200004
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/5",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000005,
+            "authorityGeneration": 9,
+            "bodyVitality": 14,
+            "epoch": 5,
+            "generation": 9,
+            "name": "melee",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200005
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/6",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000006,
+            "authorityGeneration": 9,
+            "bodyVitality": 6,
+            "epoch": 5,
+            "generation": 9,
+            "name": "melee",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200006
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/7",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000007,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              1,
+              2,
+              2
+            ],
+            "epoch": 5,
+            "generation": 9,
+            "name": "sq_enforcers_lite01",
+            "observationEpoch": 0,
+            "quota": [
+              1,
+              2,
+              2
+            ],
+            "scene": "narthex",
+            "sequence": 200007
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/8",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000008,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              4
+            ],
+            "epoch": 5,
+            "generation": 9,
+            "name": "sq_legionary02",
+            "observationEpoch": 0,
+            "quota": [
+              4
+            ],
+            "scene": "narthex",
+            "sequence": 200008
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/9",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000009,
+            "authorityGeneration": 9,
+            "bodyVitality": 14,
+            "epoch": 5,
+            "generation": 9,
+            "name": "mortar",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200009
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/10",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000010,
+            "authorityGeneration": 9,
+            "bodyVitality": 6,
+            "epoch": 5,
+            "generation": 9,
+            "name": "mortar",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200010
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/11",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000011,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              1,
+              3,
+              1
+            ],
+            "epoch": 5,
+            "generation": 9,
+            "name": "sq_enforcers_heavy01",
+            "observationEpoch": 0,
+            "quota": [
+              1,
+              3,
+              1
+            ],
+            "scene": "narthex",
+            "sequence": 200011
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/12",
+          "type": "strike.squad",
+          "data": {
+            "atUnixMilli": 1700001000012,
+            "authorityGeneration": 9,
+            "consumedByTemplate": [
+              3,
+              1
+            ],
+            "epoch": 5,
+            "generation": 9,
+            "name": "sq_centurion01",
+            "observationEpoch": 0,
+            "quota": [
+              3,
+              1
+            ],
+            "scene": "narthex",
+            "sequence": 200012
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/13",
+          "type": "strike.actor.killed",
+          "data": {
+            "atUnixMilli": 1700001000013,
+            "authorityGeneration": 9,
+            "epoch": 5,
+            "killed": true,
+            "name": "melee",
+            "observationEpoch": 0,
+            "requiresDeathWitness": true,
+            "scene": "narthex",
+            "sequence": 200013
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/14",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000014,
+            "authorityGeneration": 9,
+            "bodyVitality": 0,
+            "epoch": 5,
+            "generation": 9,
+            "name": "melee",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200014
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/15",
+          "type": "strike.actor.killed",
+          "data": {
+            "atUnixMilli": 1700001000015,
+            "authorityGeneration": 9,
+            "epoch": 5,
+            "killed": true,
+            "name": "mortar",
+            "observationEpoch": 0,
+            "requiresDeathWitness": true,
+            "scene": "narthex",
+            "sequence": 200015
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/16",
+          "type": "strike.actor",
+          "data": {
+            "atUnixMilli": 1700001000016,
+            "authorityGeneration": 9,
+            "bodyVitality": 0,
+            "epoch": 5,
+            "generation": 9,
+            "name": "mortar",
+            "observationEpoch": 0,
+            "retired": false,
+            "scene": "narthex",
+            "sequence": 200016
+          }
+        },
+        {
+          "event_id": "door-legal-continuation/17",
+          "type": "mission.countdown.elapsed",
+          "data": {
+            "atUnixMilli": 1700001000017,
+            "epoch": 5,
+            "observationEpoch": 0,
+            "scene": "narthex",
+            "sequence": 200017
+          }
+        }
+      ],
+      "activation_before_fresh_actor_witnesses": [
+        {
+          "actor_event": {
+            "event_id": "door-legal-continuation/5",
+            "type": "strike.actor",
+            "data": {
+              "atUnixMilli": 1700001000005,
+              "authorityGeneration": 9,
+              "bodyVitality": 14,
+              "epoch": 5,
+              "generation": 9,
+              "name": "melee",
+              "observationEpoch": 0,
+              "retired": false,
+              "scene": "narthex",
+              "sequence": 200005
+            }
+          },
+          "activation_command": {
+            "command_id": "door-legal-continuation/4/1",
+            "type": "encounter.activate",
+            "objective": "melee",
+            "issued_at_unix_milli": 1792785425958
+          },
+          "activation_event": {
+            "event_id": "door-legal-continuation/4",
+            "type": "strike.object",
+            "data": {
+              "atUnixMilli": 1700001000004,
+              "authorityGeneration": 9,
+              "authorityInteractionActive": false,
+              "authorityInteractionRevision": 1,
+              "epoch": 5,
+              "generation": 9,
+              "hasLiveEntity": true,
+              "interactionActive": true,
+              "interactionRevision": 1,
+              "name": "scan",
+              "observationEpoch": 0,
+              "scene": "narthex",
+              "sequence": 200004
+            }
+          },
+          "activation_precedes_actor": true
+        },
+        {
+          "actor_event": {
+            "event_id": "door-legal-continuation/9",
+            "type": "strike.actor",
+            "data": {
+              "atUnixMilli": 1700001000009,
+              "authorityGeneration": 9,
+              "bodyVitality": 14,
+              "epoch": 5,
+              "generation": 9,
+              "name": "mortar",
+              "observationEpoch": 0,
+              "retired": false,
+              "scene": "narthex",
+              "sequence": 200009
+            }
+          },
+          "activation_command": {
+            "command_id": "door-legal-continuation/8/3",
+            "type": "encounter.activate",
+            "objective": "mortar",
+            "issued_at_unix_milli": 1792785425958
+          },
+          "activation_event": {
+            "event_id": "door-legal-continuation/8",
+            "type": "strike.squad",
+            "data": {
+              "atUnixMilli": 1700001000008,
+              "authorityGeneration": 9,
+              "consumedByTemplate": [
+                4
+              ],
+              "epoch": 5,
+              "generation": 9,
+              "name": "sq_legionary02",
+              "observationEpoch": 0,
+              "quota": [
+                4
+              ],
+              "scene": "narthex",
+              "sequence": 200008
+            }
+          },
+          "activation_precedes_actor": true
+        }
+      ],
+      "emitted_commands": [
+        {
+          "command_id": "door-legal-continuation/0/0",
+          "type": "encounter.activate",
+          "objective": "music/silent",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/0/1",
+          "type": "encounter.activate",
+          "objective": "arena_reset",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/0/2",
+          "type": "objective.activate",
+          "objective": "arena",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/0/3",
+          "type": "encounter.activate",
+          "objective": "arena_initial",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/0/4",
+          "type": "encounter.activate",
+          "objective": "music/arena",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/1/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/2/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/3/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/3/1",
+          "type": "objective.activate",
+          "objective": "scan",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/3/2",
+          "type": "encounter.activate",
+          "objective": "scan_arm",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/4/0",
+          "type": "objective.activate",
+          "objective": "brothers",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/4/1",
+          "type": "encounter.activate",
+          "objective": "melee",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/4/2",
+          "type": "encounter.activate",
+          "objective": "music/melee",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/6/0",
+          "type": "encounter.activate",
+          "objective": "melee_retreat",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/6/1",
+          "type": "objective.activate",
+          "objective": "brothers",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/6/2",
+          "type": "encounter.activate",
+          "objective": "intermission_1",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/7/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/8/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/8/1",
+          "type": "objective.activate",
+          "objective": "brothers",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/8/2",
+          "type": "encounter.activate",
+          "objective": "music/mortar",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/8/3",
+          "type": "encounter.activate",
+          "objective": "mortar",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/10/0",
+          "type": "encounter.activate",
+          "objective": "mortar_retreat",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/10/1",
+          "type": "objective.activate",
+          "objective": "brothers",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/10/2",
+          "type": "encounter.activate",
+          "objective": "intermission_2",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/11/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/12/0",
+          "type": "encounter.activate",
+          "objective": "strike.retire-cleared",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/12/1",
+          "type": "objective.activate",
+          "objective": "brothers",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/12/2",
+          "type": "encounter.activate",
+          "objective": "music/joint",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/12/3",
+          "type": "encounter.activate",
+          "objective": "joint",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/14/0",
+          "type": "encounter.activate",
+          "objective": "mortar_empowered",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/16/0",
+          "type": "encounter.activate",
+          "objective": "music/complete",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/16/1",
+          "type": "encounter.activate",
+          "objective": "finished",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/16/2",
+          "type": "strike.quest.credit",
+          "objective": "shield.complete",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/16/3",
+          "type": "encounter.activate",
+          "objective": "presentation/complete",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/16/4",
+          "type": "activity.complete",
+          "objective": "shield-brothers",
+          "issued_at_unix_milli": 1792785425958
+        },
+        {
+          "command_id": "door-legal-continuation/17/0",
+          "type": "activity.results",
+          "objective": "shield-brothers",
+          "issued_at_unix_milli": 1792785425958
+        }
+      ],
+      "final_phase": "postgame",
+      "final_completed": true,
+      "new_command_counts": {
+        "activity.complete": 1,
+        "activity.results": 1
+      },
+      "source_projector_contract": {
+        "claim": "melee/mortar -> shieldBrothersBoss(...restart=true) -> enabled fixed F2. joint changes retained actor route/holders with restart=false; the continuation kills the same earlier wounded generation. arena_reset opens confinement and disables brothers until new resident clear/scan.",
+        "sources": [
+          {
+            "path": "v2/internal/bap/shield_brothers_population.go",
+            "sha256": "7cda4e784a714aebbff8f3b1680b8dfc42a7f047cc2237dcd374b9a17eca9d4a"
+          }
+        ],
+        "native_publication_executed": false
+      }
+    }
+  ],
+  "limits": [
+    "Fresh authority generation9 is an illustrative synthetic current-life fixture. Native allocation, publication and generation assignment are not executed.",
+    "Exact emitted activation/restart opportunities are retained before fresh actor evidence and independently interpreted through current BAP source.",
+    "F1 counts match source-configured category demand. Held interaction/deposit witnesses and collision endpoints remain synthetic producer assumptions; no native gameplay or physical pass.",
+    "Shield joint deaths continue the same previously wounded actor generation; no healing baseline is inserted."
+  ],
+  "probe_source_sha256": "49a9983543c1671c415bbeaa31631f6044413d5a7da4d88a4a2af7017fcad9e5",
+  "tested_probe_source_sha256": "ee9f9698a408b6093c24292181d671db70ff1b62d2edd44c210246716fb56050",
+  "probe_formatting": "Retained reproduction source is gofmt-formatted from the tested probe; tested original digest is recorded separately."
+}

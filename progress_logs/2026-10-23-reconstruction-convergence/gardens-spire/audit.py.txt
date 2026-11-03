@@ -1,0 +1,91 @@
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+sys.path.insert(0, 'tools')
+from analyze_story_sensors import frames, sensor_records
+
+out = Path('progress_logs/2026-10-23-reconstruction-convergence/gardens-spire')
+first = Path('progress_logs/2026-10-22-story-av-pass/gardens-spire')
+second = Path('progress_logs/2026-10-23-mission-second-pass/gardens-spire')
+sha = lambda raw: hashlib.sha256(raw).hexdigest()
+source = json.loads(gzip.decompress((second / 'source-review.json.gz').read_bytes()))
+source_resources = []
+for row in source['f5_prerequisite_configs'] + source['task_resources']:
+    raw = bytes.fromhex(row['raw_hex'])
+    assert sha(raw) == row['sha256']
+    source_resources.append({k:v for k,v in row.items() if k not in ('raw_hex', 'source')})
+anchors = json.loads(gzip.decompress((first / 'retail-narrative-anchors.json.gz').read_bytes()))['anchors']
+selected = []
+for row in anchors:
+    ref, state = row['resource'], row['authority']
+    if ref['registry'] != '3d68033c' or ref['index'] not in (1,9,10,25,26):
+        continue
+    if state['marker'] != 0 and not (ref['index'] == 1 and row['frame_order'] == 60863):
+        continue
+    selected.append(row)
+assert {(r['resource']['index'], r['authority']['start_tick']) for r in selected if r['frame_order'] == 55683} == {(9,1834),(10,1834)}
+assert {(r['resource']['index'], r['authority']['start_tick']) for r in selected if r['frame_order'] == 58399} == {(25,5619),(26,5619)}
+music = [r for r in selected if r['resource']['index'] == 1]
+assert [(r['authority']['marker'],r['authority']['arguments'],r['authority']['start_tick']) for r in music] == [(0,[1],7652),(0,[3],7652),(255,[7],-1)]
+wanted = {(r['frame_order'],r['frame_offset'],r['record_index']): r for r in selected}
+verified = set()
+for connection, frame in frames(Path('.d1/research/20261021-encounter-workbench/decrypted/decrypted_bap.jsonl')):
+    if connection != 24 or frame['frame_order'] not in {r['frame_order'] for r in selected} or frame['id'] != 9:
+        continue
+    raw = bytes.fromhex(frame['payload_hex'])
+    if int.from_bytes(raw[9:13], 'big') != 5:
+        continue
+    assert len(raw) == 17 + int.from_bytes(raw[13:17], 'big')
+    parsed = sensor_records(raw[17:], include_payload=True)
+    for position, record in enumerate(parsed['records']):
+        key = (frame['frame_order'],frame['frame_offset'],position)
+        if key not in wanted:
+            continue
+        expected = wanted[key]
+        assert record['payload_hex'] == expected['record_payload_hex'] and record['bits'] == expected['bits']
+        assert (record['key'],record['variant'],record['index']) == (expected['resource']['registry'],expected['resource']['family'],expected['resource']['index'])
+        verified.add(key)
+assert verified == set(wanted)
+paths = [Path(name) for name in subprocess.check_output(['git','ls-tree','-r','--name-only','321cf163'],text=True).splitlines()
+         if name.startswith('v2/') and ('gardens_spire' in name or 'gardens-spire' in name)]
+paths += [Path(p) for p in ('tools/analyze_story_sensors.py','tools/offline_actor_record.py',
+    'v2/internal/bap/passenger_squad_identity.go','v2/internal/bap/actor_sensor_state.go',
+    'v2/internal/bap/authored_strike_actor_generation.go','v2/internal/bap/mission_publication_stages.go',
+    'v2/internal/bap/story_projection.go','v2/internal/bap/story_delivery_test.go')]
+pins = []
+for path in sorted(set(paths)):
+    baseline = subprocess.check_output(['git','show',f'321cf163:{path}'])
+    assert path.read_bytes() == baseline, path
+    pins.append({'path':str(path),'sha256':sha(baseline)})
+view = json.loads(gzip.decompress((second / 'viewing-manifest.json.gz').read_bytes()))
+reviewed = []
+for label in ('bridge','eye'):
+    window = next(r for r in view['windows'] if r['label'] == label)
+    path = second / 'context' / (label + '.jpg')
+    assert sha(path.read_bytes()) == window['contact_sha256']
+    reviewed.append({'contact':str(path),'sha256':sha(path.read_bytes()),'samples':len(window['samples']),
+                     'first_seconds':window['samples'][0]['time_seconds'],'last_seconds':window['samples'][-1]['time_seconds']})
+evidence_paths = [first / p for p in ('README.md','warbase-output-reference.json.gz','warbase-actor-reference.json.gz',
+    'retail-narrative-anchors.json.gz','source-inventory.json','warning-sequencing-gap.json','event-ledger.json')]
+evidence_paths += [second / p for p in ('README.md','source-review.json.gz','transport-review.json','viewing-manifest.json.gz')]
+evidence_paths += [Path('progress_logs/2026-10-22-audio-rollout/assets/gardens-spire-mission.json.gz'),
+    Path('progress_logs/2026-10-23-mission-second-pass/integration-final/tested-source-manifest.json.gz')]
+result = {'baseline':'321cf163','source_equals_committed_baseline':True,'source_pins':pins,
+    'resources_rehashed':source_resources,'original_F5_rows_matched_to_full_stream':len(verified),
+    'F5_selected_authority':[{'frame':r['frame_order'],'index':r['resource']['index'],'authority':r['authority'],
+        'record_sha256':sha(bytes.fromhex(r['record_payload_hex']))} for r in selected],
+    'frame_review':{'recording_id':view['recording_id'],'source_sha256':view['source_sha256'],
+        'clock':view['clock'],'contacts':reviewed,'qualification':'Visible level16; platform/build/difficulty unverified. Existing sampled frames re-viewed, not new footage or audio listening.'},
+    'evidence_pins':[{'path':str(p),'sha256':sha(p.read_bytes())} for p in evidence_paths],
+    'note_pin':{'path':'notes/gardens-spire-mission.md','sha256':sha(Path('notes/gardens-spire-mission.md').read_bytes()),
+        'scope':'Root-leased pilot paragraph only; documentation change separate from unchanged production/test pins.'},
+    'validation':'One root-leased report-only production-decoder Go overlay ran successfully. No serving tests/build rerun or private changed-source copy; production-identical baseline suite/build/staticcheck inherited.',
+    'limits':['Same original corrected capture/source re-read, not independent hardware capture.',
+        'Numeric F5 states reuse prior typed decoder values after exact raw record matching; no new audible/playhead attribution.',
+        'All pilot decoded/excluded/error counts remain available in the separate lossless probe/rescan; no guessed native field6 or Unknown75 meaning.']}
+(out / 'audit.json').write_text(json.dumps(result,indent=2)+'\n')
+print('baseline pins',len(pins),'source resources',len(source_resources),'exact full-stream F5 records',len(verified),'reviewed retained frames',sum(r['samples'] for r in reviewed))

@@ -987,7 +987,14 @@ Shared typed admission families now live in `player_sensor_state.go`,
   signed `Unknown70`. `PlayerSensorRecord` separates auth reset, sensed buffer
   reset/unknown flag and sensed sequence. Character assignment is server-owned;
   live readiness only updates core/adjustments/level. No fixed bit overlay needed.
-- `ActivityScoreboard` is808008d0; typed players, teams, totals, entry list,
+  Native `001df644` independently initializes each decode buffer through
+  `001dbcbc`/`002785e4` when that buffer's reset bit is set, before applying its
+  separately present payload. This establishes buffer initialization; an avatar
+  unload/reload effect is unqualified, and decoded-state changes may still have
+  downstream consequences. See the
+  [bounded reset source proof](../progress_logs/2026-10-26-visual-semantics/environment/player-reset055/source055.json).
+- `ActivityScoreboard` is808008d0; typed players, teams, the native+43d4
+  float vector (`Unknown43D4`, legacy JSON `Totals`), entry list,
   definition hash and optional native+4460 reference. September27 comparison
   establishes that reference+08 equals the admitted service token in five
   independent initializations; required reference+00 remains unresolved (0 in
@@ -1267,7 +1274,7 @@ waypoint directly. Refresh and repeated observations preserve live state.
 publication lock, rejecting obsolete generations before mutation.
 
 Reusable APIs for the next mission tasks are `SensorIncidentContext`,
-`DecodeCinematicIncident`, `CinematicPhase`, `ActivityLifetimeState`,
+`DecodeCinematicIncident`, `CinematicRevision`, `ActivityLifetimeState`,
 `initialActivityLifetimeState`, and `PlayerObjectiveState`. The trigger2665
 decoder now uses the same structural incident prefix. Subject and nested player
 must both match the admitted character; sensor identity, service/generation and

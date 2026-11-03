@@ -1,0 +1,94 @@
+
+<stdin>:	file format elf64-powerpc
+
+Disassembly of section :
+
+0000000000010230 <>:
+  7df000: 2c 1c 00 00  	cmpwi	28, 0
+  7df004: 41 82 00 08  	bt	2, 0x7df00c <+0x7ceddc>
+  7df008: 38 a0 00 01  	li 5, 1
+  7df00c: 2c 05 00 00  	cmpwi	5, 0
+  7df010: 98 b9 00 84  	stb 5, 132(25)
+  7df014: 41 82 01 e4  	bt	2, 0x7df1f8 <+0x7cefc8>
+  7df018: 30 79 00 88  	addic 3, 25, 136
+  7df01c: 30 9c 00 04  	addic 4, 28, 4
+  7df020: 48 7a 0b 45  	bl 0xf7fb64 <+0xf6f934>
+  7df024: 30 79 00 94  	addic 3, 25, 148
+  7df028: 62 84 00 00  	ori 4, 20, 0
+  7df02c: 4b ff c7 85  	bl 0x7db7b0 <+0x7cb580>
+  7df030: 30 79 00 9c  	addic 3, 25, 156
+  7df034: 62 84 00 00  	ori 4, 20, 0
+  7df038: 4b ff c7 79  	bl 0x7db7b0 <+0x7cb580>
+  7df03c: 3c 60 00 00  	lis 3, 0
+  7df040: 80 9f 00 00  	lwz 4, 0(31)
+  7df044: 60 65 a2 14  	ori 5, 3, 41492
+  7df048: 63 e3 00 00  	ori 3, 31, 0
+  7df04c: 80 84 01 e0  	lwz 4, 480(4)
+  7df050: 7c a1 28 2e  	lwzx 5, 1, 5
+  7df054: 80 84 00 00  	lwz 4, 0(4)
+  7df058: 88 a5 00 0a  	lbz 5, 10(5)
+  7df05c: 7c 89 03 a6  	mtctr 4
+  7df060: 7c a4 07 74  	extsb 4, 5
+  7df064: 4e 9e 04 21  	bcctrl	20, 30
+  7df068: a0 83 00 04  	lhz 4, 4(3)
+  7df06c: 63 a3 00 00  	ori 3, 29, 0
+  7df070: 7c 84 07 34  	extsh 4, 4
+  7df074: 48 46 7b 0d  	bl 0xc46b80 <+0xc36950>
+  7df078: 60 7c 00 00  	ori 28, 3, 0
+  7df07c: 62 c3 00 00  	ori 3, 22, 0
+  7df080: 2c 1c 00 00  	cmpwi	28, 0
+  7df084: 41 82 00 0c  	bt	2, 0x7df090 <+0x7cee60>
+  7df088: 63 83 00 00  	ori 3, 28, 0
+  7df08c: 48 46 61 59  	bl 0xc451e4 <+0xc34fb4>
+  7df090: 2c 03 00 00  	cmpwi	3, 0
+  7df094: 90 79 00 b0  	stw 3, 176(25)
+  7df098: 41 80 01 0c  	bt	0, 0x7df1a4 <+0x7cef74>
+  7df09c: 3c 60 00 00  	lis 3, 0
+  7df0a0: a0 bc 00 0c  	lhz 5, 12(28)
+  7df0a4: 63 c4 00 00  	ori 4, 30, 0
+  7df0a8: 60 63 a2 2c  	ori 3, 3, 41516
+  7df0ac: 7c a5 07 34  	extsh 5, 5
+  7df0b0: 7c 61 18 14  	addc 3, 1, 3
+  7df0b4: 4b ac 67 61  	bl 0x2a5814 <+0x2955e4>
+  7df0b8: 3c 80 00 00  	lis 4, 0
+  7df0bc: 3c 60 00 00  	lis 3, 0
+  7df0c0: 80 f9 00 b0  	lwz 7, 176(25)
+  7df0c4: 60 85 a2 30  	ori 5, 4, 41520
+  7df0c8: 60 63 a2 2c  	ori 3, 3, 41516
+  7df0cc: 7c a1 28 2e  	lwzx 5, 1, 5
+  7df0d0: 7c 61 18 2e  	lwzx 3, 1, 3
+  7df0d4: 2c 03 00 00  	cmpwi	3, 0
+  7df0d8: 41 82 00 cc  	bt	2, 0x7df1a4 <+0x7cef74>
+  7df0dc: 2c 05 00 00  	cmpwi	5, 0
+  7df0e0: 41 82 00 c4  	bt	2, 0x7df1a4 <+0x7cef74>
+  7df0e4: 80 65 00 20  	lwz 3, 32(5)
+  7df0e8: 30 c3 ff ff  	addic 6, 3, -1
+  7df0ec: 7c 87 18 00  	cmpw 1, 7, 3
+  7df0f0: 54 c3 0f fe  	srwi 3, 6, 31
+  7df0f4: 2c 03 00 00  	cmpwi	3, 0
+  7df0f8: 41 82 00 08  	bt	2, 0x7df100 <+0x7ceed0>
+  7df0fc: 62 e6 00 00  	ori 6, 23, 0
+  7df100: 2c 07 00 00  	cmpwi	7, 0
+  7df104: 90 d9 00 b4  	stw 6, 180(25)
+  7df108: 41 80 00 9c  	bt	0, 0x7df1a4 <+0x7cef74>
+  7df10c: 40 84 00 98  	bf	4, 0x7df1a4 <+0x7cef74>
+  7df110: 78 e3 26 e4  	sldi 3, 7, 4
+  7df114: 78 e4 17 64  	sldi 4, 7, 2
+  7df118: 3c c0 00 00  	lis 6, 0
+  7df11c: 7c 63 20 14  	addc 3, 3, 4
+  7df120: 80 85 00 24  	lwz 4, 36(5)
+  7df124: 3c e0 00 00  	lis 7, 0
+  7df128: 7c 85 20 14  	addc 4, 5, 4
+  7df12c: 60 c5 a2 34  	ori 5, 6, 41524
+  7df130: 7c 64 18 14  	addc 3, 4, 3
+  7df134: 3c 80 00 00  	lis 4, 0
+  7df138: 30 c3 00 34  	addic 6, 3, 52
+  7df13c: 78 63 00 20  	clrldi	3, 3, 32
+  7df140: 7e c1 29 2e  	stwx 22, 1, 5
+  7df144: 60 85 a2 38  	ori 5, 4, 41528
+  7df148: 3d 00 00 00  	lis 8, 0
+  7df14c: 78 c4 00 20  	clrldi	4, 6, 32
+  7df150: 61 08 a2 04  	ori 8, 8, 41476
+  7df154: 3c c0 00 00  	lis 6, 0
+  7df158: 7e a1 29 2e  	stwx 21, 1, 5
+  7df15c: 60 e5 a2 34  	ori 5, 7, 41524

@@ -1,0 +1,134 @@
+{
+  "id": "capacity-service-provider049",
+  "status": "Retained finite source followup only; neutral Unknown60 rename is separate",
+  "native_source_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "prior": "capacity-consumer036/source-boundary015.json",
+  "finding": "Factory002a1968 installs013e7828 at object+0, stores object in01899964, then calls00c343dc to register the same pointer at018dca0c. Getter00c343f8 returns that pointer. Thus prior account-returning002a1bdc is interface slot+14.",
+  "typed_account_method": "002a1bdc\u2192002aee1c\u21920047e3cc raw4/class1, prior036; no account+60 read is inferred from returning a typed pointer.",
+  "methods": [
+    {
+      "slot": "0",
+      "opd": "01852e08",
+      "code": "002a19ec",
+      "toc": "01891798"
+    },
+    {
+      "slot": "4",
+      "opd": "01852e10",
+      "code": "002a1a14",
+      "toc": "01891798"
+    },
+    {
+      "slot": "8",
+      "opd": "01852e18",
+      "code": "002a1a3c",
+      "toc": "01891798"
+    },
+    {
+      "slot": "c",
+      "opd": "01852e20",
+      "code": "002a1acc",
+      "toc": "01891798"
+    },
+    {
+      "slot": "10",
+      "opd": "01852e28",
+      "code": "002a1b54",
+      "toc": "01891798"
+    },
+    {
+      "slot": "14",
+      "opd": "01852e30",
+      "code": "002a1bdc",
+      "toc": "01891798"
+    },
+    {
+      "slot": "18",
+      "opd": "01852e38",
+      "code": "002a1c34",
+      "toc": "01891798"
+    },
+    {
+      "slot": "1c",
+      "opd": "01852e40",
+      "code": "002a1c9c",
+      "toc": "01891798"
+    },
+    {
+      "slot": "20",
+      "opd": "01852e48",
+      "code": "002a1d04",
+      "toc": "01891798"
+    }
+  ],
+  "direct_getter_call_contexts": [
+    {
+      "address": "00607490",
+      "slot": "10"
+    },
+    {
+      "address": "006a856c",
+      "slot": "c"
+    },
+    {
+      "address": "00c38d34",
+      "slot": "20"
+    },
+    {
+      "address": "00c38f1c",
+      "slot": "18"
+    },
+    {
+      "address": "00c38f8c",
+      "slot": "1c"
+    },
+    {
+      "address": "00c67120",
+      "slot": "0"
+    },
+    {
+      "address": "00c69374",
+      "slot": "4"
+    },
+    {
+      "address": "00c6954c",
+      "slot": "4"
+    },
+    {
+      "address": "00c696ac",
+      "slot": "4"
+    },
+    {
+      "address": "00c69958",
+      "slot": "0"
+    }
+  ],
+  "search_scope": "Exact direct relative-branch targets00c343f8 in fixed canonical text[0x10000,0x1200000); then bounded local virtual dispatch contexts. No heap or guest reads/calls/writes.",
+  "limit": "No +14 caller or +60 consumer in these exact contexts. This is not global unusedness, an exhaustive indirect/inlined search, UI-capacity semantics or a visual result. Further broad tracing stopped after neutral naming review.",
+  "windows": [
+    {
+      "name": "factory",
+      "start": "002a1968",
+      "stop_exclusive": "002a19c4",
+      "bytes": 92,
+      "sha256": "788b5a9fef4706b7490dfc94f716306ec8442968f238be94ee6063a9721dadd3",
+      "hex": "f821ff917c0802a6f801008038800018386000044be334413c80018a38a000002c0300009064996498a3000098a3000198a3000298a30003418200103c80013e308478289083000048992a2de80100807c0803a6382100704e800020"
+    },
+    {
+      "name": "registry_and_getter",
+      "start": "00c343dc",
+      "stop_exclusive": "00c34418",
+      "bytes": 60,
+      "sha256": "9bf71aca5d244d86c4f662eb7e6f77466df0bb1b8702e4f2a2e131e86eebbe26",
+      "hex": "3c80018e9064ca0c4e8000203c60018e388000009083ca0c4e8000203c80018e386000008084ca0c2c04000041820008608300004e80002060000000"
+    },
+    {
+      "name": "interface_table",
+      "start": "013e7828",
+      "stop_exclusive": "013e784c",
+      "bytes": 36,
+      "sha256": "02100e74558b325c3b71b2b6f094a3fb8bcf0d800379109c06d51e8cd42ac604",
+      "hex": "01852e0801852e1001852e1801852e2001852e2801852e3001852e3801852e4001852e48"
+    }
+  ]
+}

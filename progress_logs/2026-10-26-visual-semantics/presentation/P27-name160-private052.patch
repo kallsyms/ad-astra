@@ -1,0 +1,12 @@
+--- a/v2/internal/bap/public_peer_details.go
++++ b/v2/internal/bap/public_peer_details.go
+@@ -217,6 +217,9 @@
+ 				continue
+ 			}
+ 			name := *member.DisplayName
++			if account == 0x4000000007bad13f {
++				name = participationDisplayName("P27 ALPHA")
++			}
+ 			members[0] = bapwire.ParticipationMember{AccountKey: resourcePointer(account), DisplayName: &name}
+ 			if member.Emblem != nil {
+ 				members[0].Emblem = resourcePointer(*member.Emblem)

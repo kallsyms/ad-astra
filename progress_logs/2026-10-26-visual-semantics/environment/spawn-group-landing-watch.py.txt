@@ -1,0 +1,140 @@
+"""Bounded read-only first-landing watch; sends no controller/memory writes."""
+from pathlib import Path
+import hashlib
+import json
+import math
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, "/tmp/d1-visual-semantics-20261026/source/tools")
+from analyze_story_sensors import frames, sensor_records
+from decode_bap_schema_bits import ElfImageClient
+from offline_schema_record import NativeSchemaReader
+from verify_bubble_roundtrip import Bits, authority
+
+case = sys.argv[1]
+expected_hash = {"a1": 0x73253222, "b": 0x0c76999d, "a2": 0x73253222}[case]
+root = Path("/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001") / ("spawn-group-" + case)
+trace = root / "server/traces-run-001/decrypted_bap.jsonl"
+elf = Path("/home/nickgregory/d1-strikes-20261008/game/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf")
+assert hashlib.sha256(elf.read_bytes()).hexdigest() == "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c"
+native = NativeSchemaReader(ElfImageClient(elf, 0x10000))
+base = ["docker", "exec", "-e", "DISPLAY=:99", "-e", "XDG_CONFIG_HOME=/run/client",
+        "-e", "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+        "d1-visual-semantics-environment-20261026-client", "python3", "/run/tools/rpcs3ctl.py"]
+armed = time.time()
+summary = {"case": case, "armed_unix": armed, "deadline_unix": armed + 900,
+           "expected_hash": f"{expected_hash:08x}", "mutations": [], "samples": []}
+(root / "server/landing-watch-armed.json").open("x").write(json.dumps(summary, indent=2) + "\n")
+seen, states = set(), {}
+
+
+def value(fields, offset):
+    matches = [field for field in fields if field["offset"] == offset]
+    assert len(matches) == 1
+    return matches[0]["value"]
+
+
+def command(arguments, label):
+    start = time.time()
+    result = subprocess.run(base + arguments, capture_output=True, text=True, timeout=12)
+    receipt = {"arguments": arguments, "start": start, "finish": time.time(),
+               "returncode": result.returncode, "stdout": result.stdout, "stderr": result.stderr}
+    (root / "client" / (label + ".json")).open("x").write(json.dumps(receipt, indent=2) + "\n")
+    return result
+
+
+try:
+    qualified = None
+    while time.time() < summary["deadline_unix"] and qualified is None:
+        if trace.exists():
+            for connection, row in frames(trace):
+                identity = (connection, row["frame_order"])
+                if identity in seen:
+                    continue
+                seen.add(identity)
+                if row["id"] not in (8, 9):
+                    continue
+                payload = bytes.fromhex(row["payload_hex"])
+                if len(payload) < 17:
+                    continue
+                client = row["id"] == 8
+                start = 21 if client else 17
+                assert len(payload) == start + int.from_bytes(payload[13:17], "big")
+                kind = int.from_bytes(payload[9:13], "big")
+                body = payload[start:]
+                state = states.setdefault(connection, {})
+                meta = {"frame": row["frame_order"], "time": row["frame_ts"], "connection": connection}
+                if not client and kind == 1:
+                    bits = Bits(body)
+                    global_state = native.read(bits, 0x80800b8f)
+                    remaining = len(body) * 8 - bits.pos
+                    assert 0 <= remaining <= 7 and bits.u(remaining) == 0
+                    extension = value(global_state, "60")
+                    descriptor = value(extension, "594")
+                    state["global"] = dict(meta, insertion=value(global_state, "54") - 1,
+                        hash=value(global_state, "58"), checksum=value(global_state, "5c"),
+                        activity_index=value(extension, "5c8") - 32768,
+                        descriptor_activity=value(descriptor, "2") - 32768,
+                        checkpoint=value(descriptor, "4") - 128)
+                elif not client and kind == 5:
+                    stream = sensor_records(body, include_payload=True)
+                    for record in stream["records"]:
+                        if (record["key"], record["variant"], record["index"]) != ("24c67333", 16, 3):
+                            continue
+                        bits = Bits(bytes.fromhex(record["payload_hex"]))
+                        reset, present = bits.u(1), bits.u(1)
+                        if not present:
+                            continue
+                        fields = native.read(bits, 0x808008a3)
+                        assert bits.pos == record["bits"]
+                        state["lifetime"] = dict(meta, epoch=stream["epoch"], sequence=stream["sequence"],
+                            reset=reset, bits=record["bits"], native_fields=fields,
+                            phase=value(fields, "0") - 1, phase_index=value(fields, "4") - 0x80000000,
+                            map=value(fields, "c") - 0x80000000,
+                            slice=value(fields, "4c8") - 1, group=value(fields, "4cc"))
+                elif client and kind == 0x11:
+                    assert len(body) == 8
+                    state["loaded"] = dict(meta, revision=int.from_bytes(body[:4], "big"), map=int.from_bytes(body[4:], "big") - 0x80000000)
+                elif client and kind == 0x15:
+                    try:
+                        parsed = authority(body, allow_unparsed_tail=True)
+                    except ValueError:
+                        continue
+                    if "current" in parsed:
+                        state["current"] = dict(meta, reference=parsed["current"])
+                if all(key in state for key in ("global", "lifetime", "loaded", "current")):
+                    g, life, loaded, current = (state[key] for key in ("global", "lifetime", "loaded", "current"))
+                    if (g["insertion"], g["activity_index"], g["descriptor_activity"], g["checkpoint"], g["checksum"]) != (32, 15, 15, 4, 0xcb0397d2):
+                        continue
+                    if (life["phase_index"], life["map"], life["slice"], life["group"], loaded["map"], current["reference"]["index"]) == (4, 4, 32, expected_hash, 4, 32):
+                        qualified = json.loads(json.dumps(state))
+            if qualified is not None:
+                break
+        time.sleep(0.5)
+    if qualified is None:
+        raise RuntimeError("no matching normal Council admission within bounded watch")
+    summary["wire_gate"] = qualified
+    for attempt in range(1, 9):
+        sample = command(["memory", "actor", "--address", "auto", "--physics-component", "auto"], f"landing-pose-attempt-{attempt:02d}")
+        if sample.returncode == 0:
+            pose = json.loads(sample.stdout)
+            summary["samples"].append({"time": time.time(), "pose": pose})
+            screenshot = command(["screenshot", f"/run/evidence/spawn-group-{case}/client/landing-{len(summary['samples']):02d}.png", "--full-screen"], f"landing-shot-{len(summary['samples']):02d}")
+            assert screenshot.returncode == 0
+            if len(summary["samples"]) == 2:
+                break
+        time.sleep(1)
+    assert len(summary["samples"]) == 2
+    a, b = [sample["pose"] for sample in summary["samples"]]
+    assert a["uuid"] == b["uuid"] == "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+    assert a["address"] == b["address"] and math.dist(a["position"], b["position"]) < 0.05
+    summary["status"] = "landing-captured-before-controller-or-memory-write"
+except Exception as error:
+    summary["status"] = "failed-closed"
+    summary["error"] = str(error)
+finally:
+    summary["finished_unix"] = time.time()
+    (root / "server/landing-watch-result.json").open("x").write(json.dumps(summary, indent=2) + "\n")
+    print(json.dumps({"case": case, "status": summary["status"], "samples": len(summary["samples"]), "error": summary.get("error")}), flush=True)

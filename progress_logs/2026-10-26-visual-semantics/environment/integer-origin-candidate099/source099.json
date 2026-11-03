@@ -1,0 +1,89 @@
+{
+  "status": "Source/readiness candidate only; exact S01 Integer field remains N",
+  "target": {
+    "case_id": "environment::ENV.FIELD.ActivityVariableValue.Integer",
+    "source_id": "sym_61380f6b8e7f5720c5b2ce5d",
+    "owner_row": 30
+  },
+  "retained_native_source": {
+    "safe_join": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/actual083/A/native-join083.json",
+    "safe_join_sha256": "3af4e4bba7264401f4ace7dba3a8779503aea5939a34d97cafa9eb17ae4a99ac",
+    "original_sample": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/cold-s01-boolean083/runtime-A/evidence/client/alive-source083.json",
+    "original_sample_sha256": "9753153797ebd71bd10a24c277823aabbfd2af0a3c60c760921a88d41cf311c5",
+    "actual_effective_row": {
+      "index": 16,
+      "key": "2d5bb36e",
+      "schema": "80800007",
+      "words": [
+        "2d5bb36e",
+        "80800007",
+        "0000012c",
+        "00000000",
+        "00000000",
+        "00000000"
+      ],
+      "signed_value": 300
+    },
+    "S01_origin_count": 5,
+    "S01_origin_schemas": [
+      "80800004"
+    ],
+    "not_S01_Integer_origin": true
+  },
+  "authored_value": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/personal-respawn-source-007/raw-002/80b1a06d_ref-80802951_type-10_subtype-00.bin",
+    "sha256": "f34c3749d4ff9622e9c2aaedd0e49663c2f1bc3f4199369aa513d215e4e8b3ec",
+    "bytes": 138834,
+    "selected_rows": [
+      {
+        "node_offset": 20520,
+        "key_offset": 20524,
+        "initializer_tag": "80800347",
+        "key": "2d5bb36e",
+        "payload": 300,
+        "raw_hex": "808003472d5bb36e0000012c",
+        "span_sha256": "905561aee7cc56045631ac1c877eac54a2dba9da9acb4a63dd7ec8ae8c561018"
+      },
+      {
+        "node_offset": 21820,
+        "key_offset": 21824,
+        "initializer_tag": "80800347",
+        "key": "2d5bb36e",
+        "payload": 300,
+        "raw_hex": "808003472d5bb36e0000012c",
+        "span_sha256": "905561aee7cc56045631ac1c877eac54a2dba9da9acb4a63dd7ec8ae8c561018"
+      },
+      {
+        "node_offset": 43740,
+        "key_offset": 43744,
+        "initializer_tag": "80800347",
+        "key": "2d5bb36e",
+        "payload": 300,
+        "raw_hex": "808003472d5bb36e0000012c",
+        "span_sha256": "905561aee7cc56045631ac1c877eac54a2dba9da9acb4a63dd7ec8ae8c561018"
+      },
+      {
+        "node_offset": 48736,
+        "key_offset": 48740,
+        "initializer_tag": "80800347",
+        "key": "2d5bb36e",
+        "payload": 300,
+        "raw_hex": "808003472d5bb36e0000012c",
+        "span_sha256": "905561aee7cc56045631ac1c877eac54a2dba9da9acb4a63dd7ec8ae8c561018"
+      }
+    ]
+  },
+  "bounded_recipient_search": {
+    "key": "2d5bb36e",
+    "canonical_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "result": "No exact raw-word or ordinary lis+ori/addi materialization candidate for this key, and neither proposed timer-label literal exists in this ELF. Shared asset selected spans are initializers, not getters.",
+    "limits": "No general absence/unusedness claim. No broad authored asset walk; content-key timer labels remain preimage provenance only."
+  },
+  "runtime_held": true,
+  "grade_transfer": false,
+  "limits": [
+    "The authored value and actual installed-config typed row qualify a legitimate candidate payload, not the Go S01 origin or a native timer/UI effect.",
+    "No Enum/Bytes row appeared in this sample. Their namespaces/roles remain independent and N.",
+    "No field, phase, death, counter, assist, DB, profile, controller or runtime was changed."
+  ]
+}

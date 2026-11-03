@@ -1,0 +1,75 @@
+{
+  "status": "passed; no launch",
+  "source": "/tmp/d1-visual-semantics-20261026/environment-phase-only-source",
+  "files": 3501,
+  "source_manifest_sha256": "fc079b5a84d4270eebc5bc4cddd5a5ae80ee869eefb99e4115f37b67c58cdfb8",
+  "source_unchanged_after_checks_build": true,
+  "generated_non_source_cache_files": [
+    "tools/__pycache__/analyze_bap7b_capture.cpython-312.pyc",
+    "tools/__pycache__/analyze_story_sensors.cpython-312.pyc",
+    "tools/__pycache__/audit_guardian_dispatch.cpython-312.pyc",
+    "tools/__pycache__/decode_bap_schema_bits.cpython-312.pyc",
+    "tools/__pycache__/offline_actor_record.cpython-312.pyc",
+    "tools/__pycache__/offline_schema_record.cpython-312.pyc",
+    "tools/__pycache__/resolve_bap7b_descriptors.cpython-312.pyc",
+    "tools/__pycache__/rpcs3ctl.cpython-312.pyc",
+    "tools/__pycache__/verify_bubble_roundtrip.cpython-312.pyc"
+  ],
+  "changed": [
+    {
+      "path": "v2/internal/bap/environment_lifetime_phase_only.go",
+      "bytes": 3341,
+      "sha256": "cb5116561b814e5f0b0ab6dcd0076c68931c3f4d5cfb519589d50aca728be694"
+    },
+    {
+      "path": "v2/internal/bap/environment_lifetime_phase_only_test.go",
+      "bytes": 6683,
+      "sha256": "8194db8c383250103250de8027772023be4e8660167860af210e199b41ebbd5b"
+    },
+    {
+      "path": "v2/internal/bap/story_projection.go",
+      "bytes": 17971,
+      "sha256": "3e5d0342ae011876fcf028d760193170b1b76ae791b42f0c07a5525622a44081"
+    }
+  ],
+  "tests": {
+    "command": [
+      "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+      "test",
+      "-json",
+      "-p",
+      "2",
+      "./v2/internal/bap",
+      "-run",
+      "^(TestEnvironmentPhaseOnly|TestResultsRejectsUnavailableOrOverflowedCountdownBeforeCommit$|TestResultsApplicationRetainsDeadlineAcrossDelayedPublication$)",
+      "-count=1"
+    ],
+    "started_unix": 1793137513.5606253,
+    "finished_unix": 1793137561.0150585,
+    "exit": 0,
+    "gomaxprocs": 2,
+    "parallelism": 2,
+    "source": "/tmp/d1-visual-semantics-20261026/environment-phase-only-source"
+  },
+  "passed_test_events": 12,
+  "test_log_sha256": "01adfa5313671e2c38e981863d0c0ddb1929718488c9d48f2dd47e98c4523082",
+  "pristine_native_proof_sha256": "5f4e3c47efc776900140a12ecb3f1451c2258ffc3037994aea7db3919e920863",
+  "build": {
+    "command": [
+      "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+      "build",
+      "-p",
+      "2",
+      "-o",
+      "/home/nickgregory/d1-visual-semantics-20261026/environment/bin/d1-v2-server-environment-phase-only",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "start": 1793137663.8178203,
+    "finish": 1793137680.5465038,
+    "exit": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "binary": "/home/nickgregory/d1-visual-semantics-20261026/environment/bin/d1-v2-server-environment-phase-only",
+  "binary_bytes": 162617505,
+  "binary_sha256": "40df8a07a3414c909d78c85dc0db19415b76dd85e7068c4ce5e5bf19a4dd46f7"
+}

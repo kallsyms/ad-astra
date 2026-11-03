@@ -1,0 +1,25 @@
+{
+  "id": "attachment-native-F1-full-registered-handle002",
+  "parent": "native-consumer001.json",
+  "executable_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "start": "0020f468",
+  "end_exclusive": "0020f498",
+  "raw_hex": "3ca001a28084001030a5d580548404fe80c5000c7c8431d680a500087c8520147884002080840014908300004e800020",
+  "raw_sha256": "71614a5844b1847bbeffac8a1b73e1dfd8f1bbcc2d8eb59f2e44bf4be7bbefe0",
+  "instructions": [
+    "0020f468 lis r5, 0x1a2",
+    "0020f46c lwz r4, 0x10(r4)",
+    "0020f470 addic r5, r5, -0x2a80",
+    "0020f474 clrlwi r4, r4, 0x13",
+    "0020f478 lwz r6, 0xc(r5)",
+    "0020f47c mullw r4, r4, r6",
+    "0020f480 lwz r5, 8(r5)",
+    "0020f484 addc r4, r5, r4",
+    "0020f488 clrldi r4, r4, 0x20",
+    "0020f48c lwz r4, 0x14(r4)",
+    "0020f490 stw r4, 0(r3)",
+    "0020f494 blr "
+  ],
+  "meaning": "RuntimeF1+10 low13 indexes metadata table data[01a1d588]/stride[01a1d58c]; metadata+14 supplies the full registered resource handle. Caller0020c714 separately computes the subobject offset from its resolved base.",
+  "reader_guard": "Check exact full handle for the target and every bounded objective-row F1 member; recheck metadata roots, compact index and handle after all reads. Do not assume a sensor/component payload+14 is a generation field."
+}

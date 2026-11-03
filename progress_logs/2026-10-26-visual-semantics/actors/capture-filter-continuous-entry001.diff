@@ -1,0 +1,113 @@
+--- closed013/run_moon_capture_continuous013.py
++++ run_moon_capture_filter_continuous001.py
+@@ -13,8 +13,8 @@
+ ROOT = Path('/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001')
+ CLIENT = 'd1-visual-semantics-actors-20261026-client'
+ SERVER = 'd1-visual-semantics-actors-20261026-server'
+-BINARY = '937112b0c5f59f23b5abe56d7dd27ccbe14504ab428b592f33da2d237c5c557f'
+-GUEST = '/run/evidence/probe/capture-reset013'
++BINARY = '74af5dc6b325979b5bfed14585de67bef08069f296fdf763a09fd2896e85c3b0'
++GUEST = '/run/evidence/probe/capture-filter001'
+ CONTROL = '/run/tools/rpcs3ctl.py'
+ DOCKER = ['docker', 'exec', '-e', 'DISPLAY=:99', '-e', 'XDG_CONFIG_HOME=/run/client',
+           '-e', 'RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log',
+@@ -22,57 +22,8 @@
+ 
+ 
+ 
+-def walk_capture_corridor(call, guard, original_player, now=time.time, sleep=time.sleep):
+-    # These are navigation bounds for an actually walked supported segment,
+-    # not capture-field semantics or a required experimental coordinate.
+-    start = [-296.38336181640625, -348.9523620605469]
+-    end = [-296.76953125, -353.63458251953125]
+-    goal = [-296.6849060058594, -352.5979309082031]
+-    segment = [end[i] - start[i] for i in range(2)]
+-    length2 = sum(value * value for value in segment)
++from ownerteam_corridor_pulses import walk_capture_corridor
+ 
+-    def checked_pose(label):
+-        value = json.loads(call(label, guard).stdout)
+-        if (value['guardian'] != original_player['guardian'] or
+-                value['player']['address'] != original_player['player']['address']):
+-            raise RuntimeError('ordinary approach changed the owned player')
+-        position = value['player']['position']
+-        relative = [position[i] - start[i] for i in range(2)]
+-        along = sum(relative[i] * segment[i] for i in range(2)) / length2
+-        lateral = math.hypot(*(relative[i] - along * segment[i] for i in range(2)))
+-        if not -.04 <= along <= 1.04 or lateral > .35 or not -1.1 <= position[2] <= -.55:
+-            raise RuntimeError('ordinary approach left the measured supported corridor')
+-        return value
+-
+-    call('neutral-preconnect', DOCKER + ['python3', CONTROL, 'pad', 'set', '--ttl-ms', '1500'])
+-    sleep(.2)
+-    began = now()
+-    near_waypoint = False
+-    try:
+-        for step in range(12):
+-            observed = checked_pose('walk-pose-%02d' % step)
+-            delta = [goal[i] - observed['player']['position'][i] for i in range(2)]
+-            distance = math.hypot(*delta)
+-            if distance <= .9:
+-                near_waypoint = True
+-                break
+-            if now() - began >= 4:
+-                break
+-            yaw = observed['player']['angles'][0]
+-            forward = delta[0] * math.cos(yaw) + delta[1] * math.sin(yaw)
+-            right = delta[0] * math.sin(yaw) - delta[1] * math.cos(yaw)
+-            magnitude = min(.75, max(.3, distance / 2))
+-            lx = round(128 + 127 * magnitude * right / distance)
+-            ly = round(128 - 127 * magnitude * forward / distance)
+-            call('continuous-input-%02d' % step, DOCKER + ['python3', CONTROL, 'pad', 'set',
+-                '--lx', str(lx), '--ly', str(ly), '--ttl-ms', '1200'])
+-            sleep(.05)
+-    finally:
+-        call('clear-owned-input', DOCKER + ['python3', CONTROL, 'pad', 'clear', '--all'])
+-    sleep(.5)
+-    arrival = checked_pose('walk-arrival')
+-    return dict(near_waypoint=near_waypoint, arrival_observation=arrival,
+-                limit='Navigation assistance only. Actual contact, prompt and defense acknowledgement decide eligibility.')
+ 
+ def execute(args, invoke=subprocess.run, now=time.time, sleep=time.sleep):
+     args.output.mkdir(exist_ok=False)
+@@ -152,12 +103,12 @@
+         call('route', ['python3', str(ROOT / 'tools/route_local_docker.py'), 'replay',
+             str(ROOT / 'tools/moon_patrol_warsat_approach_after_ground.json'),
+             '--host', 'a3950x', '--container', CLIENT, '--control', CONTROL, '--display', ':99',
+-            '--trace', str(ROOT / 'server/traces-build11-capture-reset013/decrypted_bap.jsonl'),
+-            '--output-dir', str(ROOT / 'probe/capture-reset013/approach001')])
+-        navigation = walk_capture_corridor(call, guard, original_player, now, sleep)
++            '--trace', str(ROOT / 'server/traces-capture-filter001/decrypted_bap.jsonl'),
++            '--output-dir', str(ROOT / 'probe/capture-filter001/approach001')])
++        navigation = walk_capture_corridor(call, guard, original_player, docker=DOCKER, control=CONTROL, now=now, sleep=sleep)
+         (args.output / 'navigation.json').write_text(json.dumps(navigation, indent=2) + '\n')
+-        call('held-qualification', DOCKER + ['python3', '/run/evidence/tools/qualify_moon_capture.py',
+-                                           '--output-dir', GUEST + '/held001'])
++        call('held-qualification', DOCKER + ['python3', '/run/evidence/tools/qualify_moon_capture_filter.py',
++                                           '--character', hex(args.character), '--output-dir', GUEST + '/held001'])
+         prompt = args.output / 'prompt-before-Ghost-original.png'
+         guest_prompt = '/run/evidence/' + str(prompt.relative_to(ROOT))
+         call('prompt-original', DOCKER + ['python3', CONTROL, 'screenshot', guest_prompt, '--full-screen'])
+@@ -169,11 +120,12 @@
+         if not re.search(r'\b[bdp]eploy\s+ghost\b', text, re.IGNORECASE):
+             raise RuntimeError('visible Deploy Ghost prompt was not recognized; no Square follows')
+         call('ordinary-Ghost', DOCKER + ['python3', CONTROL, 'pad', 'press', 'square', '--duration', '2'])
+-        call('measured-batch', DOCKER + ['python3', '/run/evidence/tools/run_moon_capture_batch007.py', '--release-only',
++        call('measured-batch', DOCKER + ['python3', '/run/evidence/tools/run_moon_capture_filter_batch001.py',
+             '--qualification', GUEST + '/held001/qualification.json',
+             '--binding', GUEST + '/held001/binding.json',
+             '--held-baseline', GUEST + '/held001/held-native.json',
+-            '--recording', GUEST + '/recording001.json', '--session', args.session,
++            '--recording', GUEST + '/recording001.json', '--filter-context', GUEST + '/held001/filter-context.json',
++            '--character', hex(args.character), '--session', args.session,
+             '--binary-sha', BINARY, '--output', GUEST + '/case001'], timeout=55)
+         (args.output / 'completed.json').write_text(json.dumps(dict(deploy=deploy,
+             finished=now(), limit='Await original video, wire and native review.'), indent=2) + '\n')
+@@ -185,6 +137,7 @@
+ 
+ if __name__ == '__main__':
+     parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--character', type=lambda value: int(value, 0), required=True)
+     parser.add_argument('--pid', type=int, required=True)
+     parser.add_argument('--start-ticks', type=int, required=True)
+     parser.add_argument('--instance', required=True)

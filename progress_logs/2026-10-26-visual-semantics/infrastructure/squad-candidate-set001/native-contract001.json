@@ -1,0 +1,96 @@
+{
+  "id": "squad-candidate-selector-native001",
+  "qualified_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "outer_field": {
+    "index": 4,
+    "type_id": 1,
+    "has_presence": true,
+    "nested_handle": 2155877857,
+    "aux0": 0,
+    "bit_width": 0,
+    "aux1": 0,
+    "aux2": 0,
+    "object_offset": 64,
+    "bit_or_hash": 64,
+    "tag": 4
+  },
+  "inner_field": {
+    "index": 0,
+    "type_id": 3,
+    "has_presence": false,
+    "nested_handle": 4294967295,
+    "aux0": 1,
+    "bit_width": 2,
+    "aux1": 0,
+    "aux2": 0,
+    "object_offset": 0,
+    "bit_or_hash": 0,
+    "tag": 0
+  },
+  "spans": [
+    {
+      "role": "authority byte getter",
+      "start_va": "0020de90",
+      "end_va_exclusive": "0020df2c",
+      "bytes": 156,
+      "sha256": "784b2149f3c30c69d20b404bbb778766c27edad1c90f72b41dcfb5cd6cb9233e",
+      "hex": "7c0802a648b8ab8df821ff71f80100a0607f00003bc0000030610070480014bd808100702c04ffff418200643ca001897c836e70548404fe546674be80a56d5060c603ff7cc318385463303280a500007c6518147863002080a300307ca429d680c30010806300343880007c7ca6281478a6002080c600087cc318387c632810786300204bfd060d607e0000887e0040987f00003821009048b8ab5c"
+    },
+    {
+      "role": "category stride and signed selector",
+      "start_va": "00247904",
+      "end_va_exclusive": "0024797c",
+      "bytes": 120,
+      "sha256": "86cd3c2648c20c9e52902dbe1743150e79254e3d1bd7de15279c802178117ea8",
+      "hex": "63a300004bfc3c35808300207a452ea47a4617647c83201463a300007ca628107fc428144bfc3bb183e3004463a40000306111904bfc6559886111907b76002062fb00007c63077457f904fe78631f2491f600307ffa6e707fde181492f60034636600007bd5002033de0034811500342c08000040810124"
+    },
+    {
+      "role": "weighted alternative loop",
+      "start_va": "0024797c",
+      "end_va_exclusive": "00247a38",
+      "bytes": 188,
+      "sha256": "84dac1f7749ed9395acb25d8454c5b79de640b660d84847482cbe30f8fb4c1bd",
+      "hex": "7c663014308600017c6618147c86073480950038786317647c0640007c9e20147c641814786300208063001c7f7b18144180ffd02c1b0000418200e83e6001894bfafc713c80001980a300005766043e6084660d7c8521d63ca03c6e60a5f35f7c8428145485843e7f6629d6908300008135003462e60000577b843e81536d502c09000060c8000040810098807500387d9e18147d8c4014798b0020806b001c7f63d8102c1b000040800068816b00142c0b00004182005c574374be"
+    },
+    {
+      "role": "selection completion",
+      "start_va": "00247a8c",
+      "end_va_exclusive": "00247ab0",
+      "bytes": 36,
+      "sha256": "0bf6bffa012edd7b1f88244a8642bde465f4dbebeb5b12b64ba0569cf7e3d87b",
+      "hex": "30c600013108000c7c0648004180ff7031ce00017c1070004181fd743821123048b50f84"
+    }
+  ],
+  "native_steps": [
+    "0020de90 resolves the squad authority and copies its raw byte+40 to the caller.",
+    "00247938 calls that getter;00247948 sign-extends the byte and00247950 multiplies it by8.",
+    "0024790c reads the definition's relative member-array pointer+20;00247910..24 adds categoryIndex*(32-4), giving a28-byte category stride.",
+    "00247970 loads a count at B+34+8*selector. A nonpositive count skips to00247a9c. Positive counts use the corresponding relative pointer at B+38+8*selector.",
+    "0024797c onward sums12-byte alternative weights;002479bc..e8 advances the native LCG and selects an alternative by weight. No standalone \u22121 equality branch appears between the getter and count load."
+  ],
+  "layout_equation": {
+    "definitions": "D is definition base, R is the relative pointer atD+20, c is category index, s is signed CandidateSet.",
+    "native_base_B": "D+R+28*c",
+    "validated_tag_array_header": "D+20+R",
+    "category_record_M": "D+30+R+28*c (16-byte array metadata precedes records)",
+    "selected_count": "M+4+8*s",
+    "selected_relative_pointer": "M+8+8*s",
+    "authored_headers_for_0_1_2": [
+      "M+4/+8",
+      "M+c/+10",
+      "M+14/+18"
+    ],
+    "minus1_address": "count atM-4; pointer atM+0. This is before the three authored headers."
+  },
+  "minus1_limit": [
+    "For category0 in the validated tag format, M-4 is the final reserved zero of the array metadata, so this path sees count0 and skips selection.",
+    "For later categories, M-4 is the preceding category's final relative-pointer word; M+0 is the current category name hash. No universal empty/disabled/random/default or safe-index contract follows.",
+    "This is source address arithmetic, not a live observation of a \u22121 command. No current typed production emitter of \u22121 was found; ordinary generated routes validate0..2 or use0/1."
+  ],
+  "limits": [
+    "The selector chooses weighted authored member/placement alternatives, not desired counts, spatial regions, AI objective attachments or actor identity.",
+    "No visual selected-member correspondence, all-array/content coverage, new runtime or raw-domain matrix.",
+    "Keep the codec's existing \u22121 encoding. This review demonstrates no current production bug and makes no behavior change."
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "source": "/tmp/d1-visual-semantics-20261026/presentation-wipe-timer-source003",
+  "source_hashes": {
+    "v2/internal/bap/activity.go": "e450e249767027ee1ae0c81faad8bcb57e3f1b32494bfccf2c9c357293d5a097",
+    "v2/internal/bap/checkpoint_session.go": "595c2685ee87efabcab48b1dd33aa2508161dfa759e28d33d8069d9c0f9207d9",
+    "v2/internal/bap/visual_semantics_probe_fixture.go": "fca0346eaed8755ff4c7ba255f15de4c85d050cbdb31bbb52833b059933cfe9f",
+    "v2/internal/bap/visual_semantics_wipe_timer_fixture.go": "f72605138bf8e1e322f1c87a14679ac7e66a19fffd339cd8c5ff11df1e18215f",
+    "v2/internal/bap/visual_semantics_wipe_timer_fixture_test.go": "abebe82d567205b84f7e18ba8d1e705a577f386a05c4be4331aac393378eef11"
+  },
+  "GOMAXPROCS": 2,
+  "steps": [
+    {
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^TestVisualWipeTimer",
+        "-v",
+        "-count=1"
+      ],
+      "start_unix": 1793185299.627292,
+      "end_unix": 1793185352.4596927,
+      "exit_code": 0,
+      "outputs": {
+        "paused-check007-0.stdout.txt": {
+          "bytes": 3826,
+          "sha256": "cdda6e2d5c0fa8dd6d3c8cc491c18e78054ff1f00840a6dccccec28b25504ffb"
+        },
+        "paused-check007-0.stderr.txt": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestVisual(Probe|Results|Rewards)|TestDevilsCheckpointNativeCountdownAndRelease|TestCheckpointSessionNativeFlowAndDeliveryRetry)",
+        "-count=1"
+      ],
+      "start_unix": 1793185352.461175,
+      "end_unix": 1793185357.0985885,
+      "exit_code": 0,
+      "outputs": {
+        "paused-check007-1.stdout.txt": {
+          "bytes": 57,
+          "sha256": "5619dc8bccdd9abc392a9fcb64301b9cf28a6442af3e819018a885494885e079"
+        },
+        "paused-check007-1.stderr.txt": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    }
+  ],
+  "status": "passed",
+  "source_postcheck_unchanged": true,
+  "serving_build_started": false,
+  "runtime_started": false
+}

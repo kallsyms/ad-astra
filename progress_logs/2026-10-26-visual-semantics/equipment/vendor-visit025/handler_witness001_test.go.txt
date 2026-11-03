@@ -1,0 +1,183 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+// A disclosed fresh Welcome to the Reef step has three known zero counters.
+// Only the ordinary Cryptarch dialog tuple supplies the measured credit.
+func TestVendorVisit025OrdinaryCryptarchAction(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 60*time.Second)
+	defer cancel()
+	directory := os.Getenv("D1_VENDOR_VISIT025_OUTPUT")
+	if directory == "" {
+		t.Fatal("isolated output directory required")
+	}
+	const accountID = "pair-leader"
+	const cid = "pair-leader:generated-destination:titan-light8"
+	const questKey = "60000021f000c125"
+	path := filepath.Join(directory, "working.sqlite")
+	base, err := db.Open(ctx, path, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer base.Close()
+	store, err := base.WithAccount(ctx, accountID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	account, character, err := store.SelectedAccount(ctx)
+	if err != nil || account.ID != accountID || character.ID != cid || character.Level != 40 || character.Light != 269 {
+		t.Fatal("consistent closed024 donor changed", err)
+	}
+	definition, ok := investment.QuestByRawKind(0x98c8)
+	if !ok || definition.PublicHash != 3276383360 || len(definition.Objectives) != 3 {
+		t.Fatal("installed Welcome to the Reef definition changed")
+	}
+	var matched []investment.QuestObjectiveEventBinding
+	for _, binding := range investment.QuestObjectiveEventBindings() {
+		if binding.RawKind == definition.RawKind && binding.EventKind == "vendor-visited" {
+			matched = append(matched, binding)
+		}
+	}
+	if len(matched) != 3 {
+		t.Fatal("exact three native visit bindings required", matched)
+	}
+	var selected *investment.QuestObjectiveEventBinding
+	for i := range matched {
+		binding := &matched[i]
+		if binding.VendorIndex == 37 && binding.ObjectiveHash == 2710688367 {
+			selected = binding
+		}
+	}
+	if selected == nil || len(selected.VendorBindings) != 1 {
+		t.Fatal("Cryptarch binding missing")
+	}
+	binding := selected.VendorBindings[0]
+	if binding.VendorIndex != 37 || binding.EventIndex != 0 || binding.ActionIndex != 0 || binding.SaleIndex != -1 ||
+		binding.PackageTag != 0x80a633d8 || binding.CompletionFlag != 2194 {
+		t.Fatal("installed Cryptarch dialog tuple changed", binding)
+	}
+	if _, err := store.GrantItem(ctx, db.GrantItemInput{
+		OwnerAccountID: accountID, CharacterID: cid, RuntimeKeyHex: questKey,
+		RawBAPKind: int(definition.RawKind), PublicHash: int64(definition.PublicHash),
+		Bucket: "quest", Container: "inventory", StackCount: 1,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	var initial []db.QuestObjectiveChange
+	for _, objective := range definition.Objectives {
+		initial = append(initial, db.QuestObjectiveChange{Hash: objective.Hash, Value: 0})
+	}
+	if _, _, err := store.ApplyQuestProgress(ctx, db.QuestProgressMutation{
+		CharacterID: cid, RuntimeKeyHex: questKey, EventID: "disclosed-vendor-visit025-known-zero",
+		Mode: "set", Objectives: initial,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := store.ReconcileQuestTransitions(ctx, accountID, cid); err != nil {
+		t.Fatal(err)
+	}
+	snapshot := func() map[string]any {
+		t.Helper()
+		current, err := store.Character(ctx, cid)
+		if err != nil {
+			t.Fatal(err)
+		}
+		progressions, err := store.ListQuestProgress(ctx, cid)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var progress db.QuestProgress
+		for _, candidate := range progressions {
+			if candidate.RuntimeKeyHex == questKey {
+				progress = candidate
+			}
+		}
+		if progress.RuntimeKeyHex != questKey {
+			t.Fatal("owned Welcome to the Reef progress missing")
+		}
+		claims, err := store.ListQuestRewardClaims(ctx, cid)
+		if err != nil {
+			t.Fatal(err)
+		}
+		items, err := store.ItemsForCharacter(ctx, cid)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return map[string]any{"character": current, "progress": progress, "claims": claims, "items": items}
+	}
+	backup := func(name string) {
+		t.Helper()
+		code := "import sqlite3,sys\ns=sqlite3.connect('file:'+sys.argv[1]+'?mode=ro',uri=True)\nt=sqlite3.connect(sys.argv[2])\ntry:s.backup(t)\nfinally:t.close();s.close()\n"
+		command := exec.CommandContext(ctx, "python3", "-c", code, path, filepath.Join(directory, name+".sqlite"))
+		if output, err := command.CombinedOutput(); err != nil {
+			t.Fatal("explicit SQLite backup failed", err, string(output))
+		}
+	}
+	before := snapshot()
+	if before["progress"].(db.QuestProgress).Values != [8]int32{} {
+		t.Fatal("all three actual objectives must start known zero")
+	}
+	initialPublication, err := BuildCharacterInvestmentResources(ctx, store, cid, 801, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	backup("prepared")
+	request, err := hex.DecodeString("0388a5800080007fffffff00")
+	if err != nil {
+		t.Fatal(err)
+	}
+	parsed, ok := ParseQuestVendorRequest(request)
+	if !ok || parsed != (QuestVendorRequest{Vendor: 37, Event: 0, Action: 0, Sale: -1}) {
+		t.Fatal("ordinary dialog selector did not parse", parsed)
+	}
+	session := &Session{id: "vendor-visit025", role: "main", server: &Server{Store: store},
+		outbound: make(chan outboundBatch, 1), generatedTokenCounts: map[uint16]int{}}
+	publishInitialMissionLevelForTest(t, session, account, character)
+	batch := runGeneratedMutationRequest(t, ctx, session, 802, request, nil)
+	if len(batch.messages) != 2 || batch.messages[0].msgID != MsgResourceList ||
+		!bytes.Equal(batch.messages[1].payload, NewGeneratedStatus(GeneratedTokenQuestProgression, 0).Marshal()) {
+		t.Fatal("ordinary0388 did not publish state before success")
+	}
+	after := snapshot()
+	progress := after["progress"].(db.QuestProgress)
+	if progress.Values != [8]int32{0, 1, 0} || progress.ObjectivesComplete {
+		t.Fatal("Cryptarch action must credit only its own one of three objectives", progress)
+	}
+	if len(before["claims"].([]db.QuestRewardClaim)) != len(after["claims"].([]db.QuestRewardClaim)) ||
+		len(before["items"].([]db.Item)) != len(after["items"].([]db.Item)) {
+		t.Fatal("partial visit must not retire the step or invent rewards")
+	}
+	backup("visited")
+	var messages []map[string]any
+	for _, message := range batch.messages {
+		messages = append(messages, map[string]any{"id": message.msgID, "context": message.context,
+			"payload_hex": hex.EncodeToString(message.payload)})
+	}
+	result := map[string]any{"status": "ordinary0388_single_vendor_credit_offline_pass",
+		"quest_key": questKey, "binding": selected, "request_hex": hex.EncodeToString(request),
+		"before": before, "after": after, "messages": messages,
+		"initial_publication_hex": hex.EncodeToString(initialPublication),
+		"limits": []string{"offline actual handler with harnessACK, not native UI or proximity",
+			"disclosed fresh owned quest and known-zero counters; no earned campaign claim",
+			"one fixed Cryptarch tuple; no other vendor/event/binding or completion inference"}}
+	encoded, err := json.MarshalIndent(result, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(directory, "producer001.json"), append(encoded, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

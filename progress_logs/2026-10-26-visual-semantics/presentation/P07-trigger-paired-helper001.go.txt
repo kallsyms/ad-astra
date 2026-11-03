@@ -1,0 +1,222 @@
+package bap
+
+// Private exact-case F29 paired arm. Production never loads this file. Real source contact, native2665 and visible Mission End are separate host gates.
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"sync/atomic"
+	"time"
+)
+
+const visualTriggerFinishDomain = "last_array_finish_trigger"
+const visualTriggerFinishName = "cosmo_m4_phase_end.obj_m4_finish._player_trigger"
+
+var visualTriggerFinishKey = StorySensorKey{Key: lastArrayMission, Variant: 29, Index: 23}
+
+type visualTriggerFinishSnapshot struct {
+	Character uint64 `json:"character"`
+	Team int8 `json:"team"`
+	Tokens []uint32 `json:"tokens"`
+	Trigger TriggerInitialState `json:"trigger"`
+	Lifetime json.RawMessage `json:"lifetime"`
+	Objective json.RawMessage `json:"objective"`
+}
+
+func visualTriggerFinishCurrent(core *selectedAccountCore, key StorySensorKey) (visualTriggerFinishSnapshot, error) {
+	var snapshot visualTriggerFinishSnapshot
+	if core.Catalog != "last-array" || core.Selection != lastArraySelection || core.Role != SelectedAccountPrimaryStream ||
+		!core.earnedLastArrayRestore || !core.earnedLastArrayInitialized || key != visualTriggerFinishKey || core.Join.Identity.CharacterKey != 0x2000000011f35ec8 {
+		return snapshot, fmt.Errorf("finish trigger requires exact earned owned primary")
+	}
+	playerKey := core.primaryPlayerSensorKey()
+	retained, ok := core.MissionAuthority[playerKey].(missionPlayerState)
+	live := core.currentMissionPlayer(playerKey)
+	if !ok || retained.CharacterKey != core.Join.Identity.CharacterKey || live.CharacterKey != retained.CharacterKey || live.Team != retained.Team {
+		return snapshot, fmt.Errorf("finish trigger lost owned player identity/team")
+	}
+	snapshot.Character, snapshot.Team = retained.CharacterKey, retained.Team
+	snapshot.Tokens = append([]uint32(nil), retained.ObjectTokens...)
+	life, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	if !ok || life.Phase != ActivityLifetimePlaying || life.PhaseIndex != 3 || life.MapBubble != 9 || life.PhaseHash != authoredNameHash("cosmo_m4_phase_end") {
+		return snapshot, fmt.Errorf("finish trigger requires playing earned finish")
+	}
+	objectiveKey, err := (storySensorCommand{Registry:lastArrayMission, Family:32, Name:"cosmo_m4_phase_end.obj_m4_finish._player_objective"}).sensorKey("last-array")
+	if err != nil { return snapshot, err }
+	objective, ok := core.MissionAuthority[objectiveKey].(PlayerObjectiveState)
+	if !ok || objective.Phase != 3 { return snapshot, fmt.Errorf("finish objective unavailable") }
+	trigger, ok := core.MissionAuthority[key].(TriggerInitialState)
+	if !ok { return snapshot, fmt.Errorf("finish trigger authority unavailable") }
+	snapshot.Trigger = trigger
+	snapshot.Lifetime, err = json.Marshal(life)
+	if err != nil { return snapshot, err }
+	snapshot.Objective, err = json.Marshal(objective)
+	return snapshot, err
+}
+
+func visualTriggerFinishCommand(request visualSemanticsProbeRequest, baseline visualProbeBaseline, current visualTriggerFinishSnapshot) (storySensorCommand, error) {
+	if request.Domain != visualTriggerFinishDomain || baseline.Domain != request.Domain || baseline.Key != visualTriggerFinishKey {
+		return storySensorCommand{}, fmt.Errorf("trigger Enabled requires its captured exact domain")
+	}
+	var captured visualTriggerFinishSnapshot
+	if err := visualProbeDecode(baseline.State, &captured); err != nil {
+		return storySensorCommand{}, err
+	}
+	held := current
+	held.Trigger = captured.Trigger
+	if captured.Trigger.Enabled ||
+		!reflect.DeepEqual(held, captured) || len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+		return storySensorCommand{}, fmt.Errorf("trigger Enabled drifted from complete captured siblings")
+	}
+	desired := captured.Trigger
+	switch request.Action {
+	case "publish":
+		var enabled *bool
+		if request.Field != "/Enabled" || visualProbeDecode(request.Value, &enabled) != nil || enabled == nil {
+			return storySensorCommand{}, fmt.Errorf("paired trigger arm accepts only /Enabled Boolean")
+		}
+		desired.Enabled = *enabled
+	case "restore":
+		if request.Field != "" || len(request.Value) != 0 {
+			return storySensorCommand{}, fmt.Errorf("trigger restore accepts only the full captured original")
+		}
+	default:
+		return storySensorCommand{}, fmt.Errorf("finish trigger supports paired publish and captured false restore")
+	}
+	before := current
+	before.Tokens = append([]uint32(nil), captured.Tokens...)
+	before.Lifetime = append(json.RawMessage(nil), current.Lifetime...)
+	before.Objective = append(json.RawMessage(nil), current.Objective...)
+	after := before
+	after.Trigger = desired
+	permit := &atomic.Bool{}
+	permit.Store(true)
+	return storySensorCommand{Role: 1, Registry: lastArrayMission, Name: visualTriggerFinishName, Family: 29,
+		State: desired, PublicationGuard: &visualTriggerFinishGuard{Baseline: baseline, Before: before, After: after,
+			Deadline: request.DeadlineUnixMilli, Permit: permit}}, nil
+}
+
+type visualTriggerFinishGuard struct {
+	Baseline      visualProbeBaseline
+	Before, After visualTriggerFinishSnapshot
+	Deadline      int64
+	BeforeChecked bool
+	AfterTick *int32
+	Permit        *atomic.Bool
+}
+
+func (guard *visualTriggerFinishGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if guard.Permit == nil || !guard.Permit.Load() {
+		return errStoryPublicationScope
+	}
+	if err := (visualProbePublicationGuard{Baseline: guard.Baseline}).validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	if time.Now().UnixMilli() >= guard.Deadline {
+		return fmt.Errorf("trigger Enabled publication expired")
+	}
+	current, err := visualTriggerFinishCurrent(core, guard.Baseline.Key)
+	if err != nil {
+		return err
+	}
+	expected := guard.Before
+	if guard.BeforeChecked {
+		expected = guard.After
+	}
+	if guard.BeforeChecked && expected.Trigger.Enabled {
+		// Ordinary applyMissionSensorCommand stamps Enabled=true at this
+		// publication's MissionClock. This is an explicit paired arm, never
+		// a claim that ActivationTick was held or directly scheduled time.
+		if guard.AfterTick == nil {
+			if current.Trigger.ActivationTick != int32(core.MissionClock) { return fmt.Errorf("finish arm stamp differs from staged clock") }
+			stamp := current.Trigger.ActivationTick
+			guard.AfterTick = &stamp
+		}
+		expected.Trigger.ActivationTick = *guard.AfterTick
+	}
+	if !reflect.DeepEqual(current, expected) {
+		return fmt.Errorf("finish trigger queued transition drifted")
+	}
+	guard.BeforeChecked = true
+	return nil
+}
+
+// Caller holds activity.mu and Session.mu. Every return releases Session.mu.
+func (fixture *visualProbeFixture) applyTriggerFinishLocked(request visualSemanticsProbeRequest, activity *activityInstance, session *Session, core *selectedAccountCore, metadata map[string]any) (any, error) {
+	wire := session.restorationWire()
+	key, err := (storySensorCommand{Registry: request.Registry, Name: request.SensorName, Family: request.Family}).sensorKey(core.Catalog)
+	if err != nil || activity.kind != "last-array" || request.Scope != "activity" || request.Domain != visualTriggerFinishDomain ||
+		request.Catalog != "last-array" || request.Registry != lastArrayMission || request.Family != 29 ||
+		request.SensorName != visualTriggerFinishName || key != visualTriggerFinishKey || request.ExpectedSessionID != session.id ||
+		wire.current == nil || wire.current.Index != 72 {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("trigger Enabled requires exact Current72 primary F29:23")
+	}
+	if activity.id != earnedLastArrayID || activity.owner != earnedLastArrayOwner || activity.game == nil {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("finish trigger lacks the exact earned instance")
+	}
+	state := activity.game.Snapshot().State
+	if state["phase"] != "finish" || state["scene"] != "array" || state["ready"] != true || state["defenseComplete"] != true || state["recoveredGhosts"] != float64(3) || state["completed"] != false {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("finish trigger lost the incomplete earned prefix")
+	}
+	current, err := visualTriggerFinishCurrent(core, key)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	if request.Action == "capture" {
+		_, exists := fixture.Baselines[request.BaselineID]
+		if exists || current.Trigger.Enabled || request.Field != "" || len(request.Value) != 0 ||
+			len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("trigger capture requires the pre-contact false original and unused baseline")
+		}
+		state, err := json.Marshal(current)
+		if err != nil {
+			session.mu.Unlock()
+			return nil, err
+		}
+		fixture.Baselines[request.BaselineID] = visualProbeBaseline{Session: session, Core: core, Activity: activity,
+			Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence, Epoch: wire.sensorEpoch,
+			Current: *wire.current, Key: key, Domain: request.Domain, State: state}
+		metadata["baseline"] = current
+		session.mu.Unlock()
+		return metadata, nil
+	}
+	baseline, exists := fixture.Baselines[request.BaselineID]
+	if !exists || baseline.Key != key || baseline.Domain != request.Domain || baseline.Activity != activity ||
+		(visualProbePublicationGuard{Baseline: baseline}).validateStoryPublication(session, core) != nil {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("trigger Enabled baseline lost its original admission")
+	}
+	command, err := visualTriggerFinishCommand(request, baseline, current)
+	session.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	metadata["before"], metadata["captured_original"], metadata["requested_trigger"] = current, baseline.State, command.State
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "request_sha256": fixture.RequestSHA,
+		"request": request, "result": metadata})
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, []storySensorCommand{command}); err != nil {
+		command.PublicationGuard.(*visualTriggerFinishGuard).Permit.Store(false)
+		delete(fixture.Baselines, request.BaselineID)
+		metadata["publication_uncertain"], metadata["baseline_retired"] = true, true
+		return metadata, err
+	}
+	session.mu.Lock()
+	defer session.mu.Unlock()
+	metadata["committed"] = core.MissionAuthority[key]
+	metadata["sensor_sequence_after"], metadata["response_context_after"] = wire.sensorSequence, wire.responseContext
+	if record, err := core.MissionAuthority[key].record(false); err == nil {
+		metadata["retained_record_bits"], metadata["retained_record_hex"] = record.Bits, hex.EncodeToString(record.Data)
+		metadata["retained_record_reset"] = false
+		metadata["record_limit"] = "Re-encoded retained state only; original whole S05 and real F58 contact/native2665/visible Mission End evidence remain required."
+	}
+	return metadata, nil
+}

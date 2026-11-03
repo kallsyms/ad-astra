@@ -1,0 +1,204 @@
+{
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "method": "Exact canonical PT_LOAD mapped bytes; raw-directed branches and OPDs; no mutation or runtime",
+  "spans": [
+    {
+      "label": "slice installer gets both context handles",
+      "va": "0014d8cc",
+      "stop_exclusive": "0014d8dc",
+      "file_offset": 1300684,
+      "bytes": 16,
+      "raw_hex": "306100884bfe18e13061008c4bfe185d",
+      "sha256": "d5cf0fd6d40fff9859394b564c80d0626bae3eb9b92f5c8158026885d0f4aabd"
+    },
+    {
+      "label": "first resource group registers context handle",
+      "va": "0014d99c",
+      "stop_exclusive": "0014d9d0",
+      "file_offset": 1300892,
+      "bytes": 52,
+      "raw_hex": "807e00047c1c18004080002c807e0008808100887c7e18147c63e814786300208063001848007f0d33bd0004339c00014bffffd0",
+      "sha256": "a29a08ae30b972b487bfeb7a238dcf4f3d3e6861bd5d700f3d086ca6545762c3"
+    },
+    {
+      "label": "second resource group registers other handle",
+      "va": "0014d9d0",
+      "stop_exclusive": "0014da0c",
+      "file_offset": 1300944,
+      "bytes": 60,
+      "raw_hex": "63fc0000639d0000807e000c7c1c18004080002c807e00108081008c7c7e18147c63e814786300208063002048007ed133bd0004339c00014bffffd0",
+      "sha256": "d4cf15e85729483cd0ca766d2f33f28e58aab4765d22631b3d81b2f067b36ab6"
+    },
+    {
+      "label": "third group registers first handle",
+      "va": "0014da0c",
+      "stop_exclusive": "0014da44",
+      "file_offset": 1301004,
+      "bytes": 56,
+      "raw_hex": "63fd0000807e00147c1d18004080002c807e0018808100887c7e18147c63f814786300208063002848007e9933ff000433bd00014bffffd0",
+      "sha256": "a8031b2cfc64abf93092e4b11ecad2b5d7456c18660c844e8529af8d12a3e26f"
+    },
+    {
+      "label": "registration wrapper argument retention and map call",
+      "va": "001558cc",
+      "stop_exclusive": "001559d4",
+      "file_offset": 1333452,
+      "bytes": 264,
+      "raw_hex": "f821ff817c0802a6f801009060650000386000032c05ffff418200f03cc001897ca36e7054a504fe546774be80c66d5060e703ff7ce318385463303280c600007c66181430e100707863002054e707be2c07000080c300307ca531d680c30010806300347ca6281478a6002080c600087cc318387ca3281078a500204182001038600000f86100704800002038e0000238600000602600007ce903a69066007030c600044200fff83cc001a280e50018908100703860000090e1007480850008a0c6dec02c060000418200283c60019130e3710080637100810700087c6718147cc641d67c6330147863002080630030608700003081007830a5000c30c1007090e1007848ccd35d",
+      "sha256": "6bede4d0dd3880752a2e26656f1d9c236e097fbf606bb3b2d1102c8aa33b4ccd"
+    },
+    {
+      "label": "map registration stores exact root key and supplied handle",
+      "va": "00e22dcc",
+      "stop_exclusive": "00e22e24",
+      "file_offset": 14757324,
+      "bytes": 88,
+      "raw_hex": "794826e4795f1764314a00017d08f8147d1c4014915c0004790a0020912a000883bc050893aa000c40990014811c05087d084814911c050883aa000c8084000060680000908a001080860000908a001480860004908a0018",
+      "sha256": "209d2a794e41d0901e5bfa7f6cd6499fdc661fd070b5eb49b30206018bb52790"
+    },
+    {
+      "label": "root map lookup returnsentry14",
+      "va": "00155d90",
+      "stop_exclusive": "00155e28",
+      "file_offset": 1334672,
+      "bytes": 152,
+      "raw_hex": "3ce001a238c0000060c50000a0e7dec0808400002c070000418200283cc001913106710080c67100812800087cc830147ce749d67cc6381478c6002080c6003060a700003900ffff60c50000812600047c07480040800024812500107c0920004082000c60e800004800001030a5001430e700014bffffd8790426e4790517647c8428147c8620147884002080840014908300004e800020",
+      "sha256": "71039f0bb232cd9695d5c78905710aa94d4d23a43647e9b69747f2b69365ad88"
+    },
+    {
+      "label": "map returned handle resolver",
+      "va": "00155e28",
+      "stop_exclusive": "00155eb8",
+      "file_offset": 1334824,
+      "bytes": 144,
+      "raw_hex": "7c0802a648c42bf9f821ff81f8010090606400003be00000306100704bffff4d808100702c04ffff418200583ca001897c836e70548404fe546674be80a56d5060c603ff7cc318385463303280a500007c6518147863002080a300307c8429d680a30010806300347c8520147885002080a500087ca318387fe320107bff002063e300003821008048c42bd83ce001a2",
+      "sha256": "01a6f6c8dd8e48a076cd46618886ecc74ef8fc77ae032edd7c5fc3b540ac3e68"
+    },
+    {
+      "label": "singleton descriptor slots184 through18c",
+      "va": "013e7e74",
+      "stop_exclusive": "013e7e80",
+      "file_offset": 20807284,
+      "bytes": 12,
+      "raw_hex": "018540b0018540b8018540c0",
+      "sha256": "f66c44ace2b52fb3139e12b8ceb6c2a2b75be4c52e5dd6cbd6082c444e24a30c"
+    },
+    {
+      "label": "singleton OPDs184 through18c",
+      "va": "018540b0",
+      "stop_exclusive": "018540c8",
+      "file_offset": 25444528,
+      "bytes": 24,
+      "raw_hex": "002fcc0801891798002fcc4801891798002fcc7c01891798",
+      "sha256": "673ac14ff7b584a70788675faaaa71855737cb111f96509e84775a2584759e77"
+    },
+    {
+      "label": "singleton wrapper184",
+      "va": "0012f134",
+      "stop_exclusive": "0012f178",
+      "file_offset": 1175860,
+      "bytes": 68,
+      "raw_hex": "7c0802a648c698edf821ff81f80100903c800189607f00003061007080847c4480a4000080a5018480a500007ca903a64e9e042180610070907f00003821008048c69914",
+      "sha256": "bdf8c08691328b46d5e3db7c7dafdca5b3222ab9cf68a4c7e0767c4ce5b005c5"
+    },
+    {
+      "label": "singleton wrapper18c",
+      "va": "0012f1b0",
+      "stop_exclusive": "0012f1f4",
+      "file_offset": 1175984,
+      "bytes": 68,
+      "raw_hex": "7c0802a648c69871f821ff81f80100903c800189607f00003061007080847c4480a4000080a5018c80a500007ca903a64e9e042180610070907f00003821008048c69898",
+      "sha256": "bc49208e6349df2506b68fb5096d1e13c3125c0574f60538ef3e2a0ed3625312"
+    },
+    {
+      "label": "role-selected handle callback",
+      "va": "002fcc08",
+      "stop_exclusive": "002fcc48",
+      "file_offset": 3066888,
+      "bytes": 64,
+      "raw_hex": "7c0802a648a9be19f821ff81f80100903880ffff607f000090810070480384812c0300004182000c306100704803975180610070907f00003821008048a9be44",
+      "sha256": "0b5eda4b64b92b4d96c28df537ef952e0cd603cc73247c0634f92aeed66e9ae7"
+    },
+    {
+      "label": "direct-role handle callback",
+      "va": "002fcc7c",
+      "stop_exclusive": "002fccbc",
+      "file_offset": 3067004,
+      "bytes": 64,
+      "raw_hex": "7c0802a648a9bda5f821ff81f80100903880ffff607f0000908100704803840d2c0300004182000c3061007048039f7980610070907f00003821008048a9bdd0",
+      "sha256": "a19bf35e73e120e66d8a0fcac4da14d8312a968c34a46ec3d69b4ee7704f0b91"
+    },
+    {
+      "label": "direct-role handle getter",
+      "va": "00336c20",
+      "stop_exclusive": "00336c5c",
+      "file_offset": 3304480,
+      "bytes": 60,
+      "raw_hex": "7c0802a648a61e01f821ff81f8010090607f0000480095bd606400003061007038a0000038c000004bffeec180610070907f00003821008048a61e30",
+      "sha256": "3171f8eed53129325969c4d4b464c30724dbf81d912c74b4f990e53b661ea9b2"
+    },
+    {
+      "label": "same direct-role handle object getter",
+      "va": "00336bd4",
+      "stop_exclusive": "00336c20",
+      "file_offset": 3304404,
+      "bytes": 76,
+      "raw_hex": "7c0802a648a61e4df821ff81f80100904800960d60640000306100703be0000038a0000038c000004bffef0d806100702c03ffff4182000c4be9eb59607f000063e300003821008048a61e6c",
+      "sha256": "a26a53121cc5b1f7008bc1a90549217d8e89500b283dedf45ebb87de9f19247c"
+    },
+    {
+      "label": "role-selected handle caller uses pool getter",
+      "va": "00336244",
+      "stop_exclusive": "003362dc",
+      "file_offset": 3301956,
+      "bytes": 152,
+      "raw_hex": "3061007463a4000038a0000138c000004bfff8b5806100742c03ffff418200184be9f5012c0300004182000c38800001480000343061007063a4000038a0000038c000004bfff881806100702c03ffff418200444be9f4cd2c03000041820038388000003c6001ac5484103a8063c79c7c83202e548418387c6320147864002080840014306400012c03000041820008609e000093df0000",
+      "sha256": "991bd3c50c45cd12aef52664dc999fe23baa2cb73eaa501ae6284d538ea23966"
+    },
+    {
+      "label": "shared context handle selector",
+      "va": "00335b78",
+      "stop_exclusive": "00335bc4",
+      "file_offset": 3300216,
+      "bytes": 76,
+      "raw_hex": "3c8001ac7ba31f247b8517647cbc07b48084c79c7c641814786300207f83e02e2c1cffff41820024578318387c6418147864002080840014306400012c03000041820008609e000093df0000",
+      "sha256": "6b6175618ede7ae61dd33f248c931d8f07cdae06b17925aee2c0ff3218d7c413"
+    },
+    {
+      "label": "context datum pool getter",
+      "va": "001d5764",
+      "stop_exclusive": "001d5788",
+      "file_offset": 1857380,
+      "bytes": 36,
+      "raw_hex": "3c8001a2546304fe30840bf080a4000c7c6329d6808400087c641814786300204e800020",
+      "sha256": "a7673d901014eb93e94f9601137895298eaf1b688c68cd2044cdeccf1b5b416f"
+    },
+    {
+      "label": "B80 pool allocation",
+      "va": "001d5610",
+      "stop_exclusive": "001d5658",
+      "file_offset": 1857040,
+      "bytes": 72,
+      "raw_hex": "3c60018e3ca0012e3083e5383c6001a238c00b8033830bf03940020880e40004638300003085c7a8fba1007060e50000fbe1007838e00008fbc1008039000000392000034bee8af5",
+      "sha256": "578097b8a0551bf7f4a6bb2a6d31e57ab11678bb25089ead2dd929916e31eade"
+    },
+    {
+      "label": "B80 getter result forwarded to context constructor",
+      "va": "00335f54",
+      "stop_exclusive": "00335fb0",
+      "file_offset": 3301204,
+      "bytes": 92,
+      "raw_hex": "7c7bf01478630020806300144be9f8057ffb0034607e0000577bdffe2c1c0000418200206383000080ba027063240000630600004bf3caf12c0300004182003c63c300006324000080ba0270630600006367000063e800004bea24bd",
+      "sha256": "99f1188e0c4efa8962e0feac7d10d1dbedc39dc96ae7a3ec86e4582a58112931"
+    },
+    {
+      "label": "second B80 getter forwarded with explicit context1",
+      "va": "0033c90c",
+      "stop_exclusive": "0033c964",
+      "file_offset": 3328268,
+      "bytes": 88,
+      "raw_hex": "7c7fd01478630020806300144be98e4d607f000033d9027c2c1600004182002062c3000080b902706304000063c600004bf3613d2c0300004182003863e300006304000080b9027063c6000038e00000390000014be9bb09",
+      "sha256": "eb1488c59391a992d8502df567c66cd2f8a4031734ae10d36e1d17f4fe84b020"
+    }
+  ]
+}

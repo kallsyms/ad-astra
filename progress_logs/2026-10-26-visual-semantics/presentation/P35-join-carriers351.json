@@ -1,0 +1,672 @@
+{
+  "id": "P35-join-carriers351",
+  "created_unix": 1793555463.579403,
+  "status": "source-only proposal; no canonical/source/runtime changes",
+  "owner_rows": [
+    {
+      "pointer": "presentation/inventory.json#/fields/155",
+      "row": 155,
+      "symbol": "PublicJoinState.Policy",
+      "source_id": "sym_96bb8baade6f632f48da12bf",
+      "proposed_classification": "supporting-typed-container",
+      "units": "Optional808018e5 four-byte admission-policy structure;24 encoded child bits when present.",
+      "source_contract_status": "qualified_optional_join_policy_container",
+      "source_role": [
+        "808018db field0 is an optional nested808018e5 at decoded+0. Its siblings are independently optional signed32+4 and signed8+8; they are not part of Policy.",
+        "The808018e5 child contains two8-bit biased signed capacities, a3-bit biased privacy value and5-bit flags, all nonoptional within a present Policy. Native widths sum to24bits and the decoded leaf occupies four bytes.",
+        "PublicJoinState.WriteTo writes the Policy presence bit, then JoinPolicy.writeTo writes those existing four fields. A nil Policy omits that nested assignment; it is not four zero-valued fields or a clearing command.",
+        "Current compact publication and selected network publication share this same typed model. decodePublicJoinState merges the reported sparse808018db before current sessionResourceMessages parses/project it. The wrapper name describes that admission-policy grouping only."
+      ],
+      "nearby_accepted_scope": [
+        "Exact child151 PublicSlots root270",
+        "Exact child152 SessionMemberSlots root263",
+        "Exact child153 Privacy root252",
+        "Exact child154 BlockingFlags root262"
+      ],
+      "limit": "No new parent-presence/absence pixel contrast or whole-policy causal grade. Every accepted child retains its own exact values, selectors, context and limits; no automatic child grade, sibling meaning or disclosure authority is inherited."
+    },
+    {
+      "pointer": "presentation/inventory.json#/fields/170",
+      "row": 170,
+      "symbol": "ParticipationTarget.Descriptor",
+      "source_id": "sym_c4216410d64364dc19dcd63a",
+      "proposed_classification": "supporting-connection-envelope",
+      "units": "Optional counted byte envelope; native capacity128B, current typed live JoinDescriptor extent78B.",
+      "source_contract_status": "qualified_live_connection_descriptor_transport",
+      "source_role": [
+        "808018fe field0 at decoded+0 is an optional808043bc counted byte container. That container emits an8-bit count followed by8080415f unsigned8 elements, with native maximum capacity128 and stride1. The separately optional64-bit stamp is decoded at+88.",
+        "Current ParticipationTarget.WriteTo emits absent for Descriptor=nil/Clear=false; a nonnil Descriptor emits its length plus bytes; Clear emits a present zero count. This Go control is a presence/clear transport choice, not an independent native Boolean.",
+        "Current JoinDescriptor.Marshal is78B: PeerRecord60B (SecurityID8/address36/SecurityKey16), then opaque Unknown3C18B. ParseJoinDescriptor requires exactly78; decodeFireteamTarget supports present0 withdrawal or78 live body and otherwise refuses. This is the current supported envelope extent, not proof that the native capacity128 container can never carry another extent.",
+        "decodeFireteamTarget traverses actual C02be participation network field2, preserving absent fields from the previous report. The live typed target is retained for the main account/session; fireteamTarget.resource publishes the same target through resource7/class1, separately keyed and linked by the current account. These publication keys are server policy and are not decoded descriptor bytes."
+      ],
+      "limit": "Connection-envelope transport only. No new resource7 gameplay/join success, visible fireteam target, cryptographic authority, full native extension structure, stamp semantics or pixel grade. The18-byte extension remains opaque and must come from the live client. Native counted capacity128 and current accepted78B body are explicitly distinct."
+    },
+    {
+      "pointer": "presentation/inventory.json#/fields/184",
+      "row": 184,
+      "symbol": "JoiningPlayer.ID",
+      "source_id": "sym_368d8ab572fcab9ca5870771",
+      "proposed_classification": "supporting-wire-identifier",
+      "units": "Raw64-bit per-joining-player transport slot; account/character/runtime-key domain unresolved.",
+      "source_contract_status": "qualified_raw_joining_player_identifier_slot",
+      "source_role": [
+        "Native join writer008cc484 reads player count at native+434. For each native stride0x40 player row,008cc494..4a4 writes exactly64bits from+438, before the dedicated NP identity at+440 and four separate flag bytes+470..473. Reader008cc904..910 reconstructs the same64-bit slot, with no bias or presence bit inside a counted player entry.",
+        "Current JoinRequest.WriteTo emits the counted Players sequence, writes p.ID64, then the separate36B NPID and four unknown bits. peerControlReader.joinRequest reads exactly the same64-bit field before NPID. JoiningPeer, PlayerSet and roster account/character keys are distinct structures.",
+        "The current internal/v2 Go reference audit finds the declaration, Players slice, encoder access, decoder construction and existing synthetic fixture tests. It does not find a production constructor binding ID to an account key, character key or native object handle. The new source role is therefore only a per-entry raw identifier carrier; its domain remains unresolved."
+      ],
+      "limit": "No account/character/runtime key-domain name, ownership/authentication guarantee, cross-key alias, UI recipient or native/visual grade. Existing synthetic codec fixture is prior validation, not a live identity producer or new experiment. No semantic rename is proposed."
+    }
+  ],
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "native_schemas": [
+    {
+      "handle": "808018db",
+      "root": "01163570",
+      "layout": "inline124",
+      "header": [
+        3,
+        2155878619,
+        12,
+        9,
+        3
+      ],
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155878629,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 5,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 2147483648,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 4,
+          "bit_or_hash": 4,
+          "tag": 1
+        },
+        {
+          "index": 2,
+          "type_id": 3,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 128,
+          "bit_width": 8,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 8,
+          "bit_or_hash": 8,
+          "tag": 2
+        }
+      ],
+      "array": null
+    },
+    {
+      "handle": "808018e5",
+      "root": "011e1958",
+      "layout": "inline124",
+      "header": [
+        4,
+        2155878629,
+        4,
+        4,
+        0
+      ],
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 3,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 128,
+          "bit_width": 8,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 3,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 128,
+          "bit_width": 8,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 1,
+          "bit_or_hash": 1,
+          "tag": 0
+        },
+        {
+          "index": 2,
+          "type_id": 3,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 1,
+          "bit_width": 3,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 2,
+          "bit_or_hash": 2,
+          "tag": 0
+        },
+        {
+          "index": 3,
+          "type_id": 7,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 5,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 3,
+          "bit_or_hash": 3,
+          "tag": 0
+        }
+      ],
+      "array": null
+    },
+    {
+      "handle": "80801810",
+      "root": "01187eec",
+      "layout": "inline124",
+      "header": [
+        5,
+        2155878416,
+        48,
+        41,
+        14
+      ],
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 6,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 64,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 4,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 32768,
+          "bit_width": 16,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 8,
+          "bit_or_hash": 8,
+          "tag": 1
+        },
+        {
+          "index": 2,
+          "type_id": 3,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 128,
+          "bit_width": 8,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 10,
+          "bit_or_hash": 10,
+          "tag": 2
+        },
+        {
+          "index": 3,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155878136,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 12,
+          "bit_or_hash": 12,
+          "tag": 3
+        },
+        {
+          "index": 4,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155878619,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 32,
+          "bit_or_hash": 32,
+          "tag": 10
+        }
+      ],
+      "array": null
+    },
+    {
+      "handle": "808018dd",
+      "root": "011697bc",
+      "layout": "inline124",
+      "header": [
+        5,
+        2155878621,
+        2496,
+        2496,
+        102
+      ],
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155878619,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155878695,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 16,
+          "bit_or_hash": 16,
+          "tag": 4
+        },
+        {
+          "index": 2,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155878654,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 1008,
+          "bit_or_hash": 1008,
+          "tag": 94
+        },
+        {
+          "index": 3,
+          "type_id": 9,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 1152,
+          "bit_or_hash": 1152,
+          "tag": 97
+        },
+        {
+          "index": 4,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155878405,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 1156,
+          "bit_or_hash": 1156,
+          "tag": 98
+        }
+      ],
+      "array": null
+    },
+    {
+      "handle": "808018fe",
+      "root": "01207bcc",
+      "layout": "inline124",
+      "header": [
+        2,
+        2155878654,
+        144,
+        144,
+        2
+      ],
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155889596,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 10,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 64,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 136,
+          "bit_or_hash": 136,
+          "tag": 1
+        }
+      ],
+      "array": null
+    },
+    {
+      "handle": "808043bc",
+      "root": "011647c0",
+      "layout": "inline124",
+      "header": [
+        2,
+        2155889596,
+        132,
+        132,
+        0
+      ],
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 5,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 8,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155888991,
+          "aux0": 16777216,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 4,
+          "bit_or_hash": 4,
+          "tag": 0
+        }
+      ],
+      "array": null
+    },
+    {
+      "handle": "8080415f",
+      "root": "011648e0",
+      "layout": "inline124",
+      "header": [
+        1,
+        2155888991,
+        128,
+        128,
+        0
+      ],
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 7,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 8,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 1,
+          "bit_or_hash": 1,
+          "tag": 0
+        }
+      ],
+      "array": {
+        "capacity": 128,
+        "stride": 1
+      }
+    },
+    {
+      "handle": "80801899",
+      "root": "011df1c4",
+      "layout": "inline124",
+      "header": [
+        2,
+        2155878553,
+        152,
+        152,
+        4
+      ],
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 6,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 64,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155878654,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 8,
+          "bit_or_hash": 8,
+          "tag": 1
+        }
+      ],
+      "array": null
+    }
+  ],
+  "native_spans": [
+    {
+      "label": "808018db inline header/fields",
+      "start": "01163570",
+      "end_exclusive": "01163608",
+      "file_offset": 18167152,
+      "bytes": 152,
+      "sha256": "0d02f5461c29c0c9b0fbcfc6d244ac824a5d9feaef88b1ec25264c52128ef083",
+      "raw_hex": "808018db0000000c0000000900000003000000000000000000000000000000003f00000001010000808018e5000000000000000000000000000000000000000400000004000000013f00000005010000ffffffff800000000000002000000000000000000000000800000008000000023f00000003010000ffffffff00000080000000080000000000000000000000ac36124990008426b7"
+    },
+    {
+      "label": "808018e5 inline header/fields",
+      "start": "011e1958",
+      "end_exclusive": "011e1a18",
+      "file_offset": 18684248,
+      "bytes": 192,
+      "sha256": "277bda1890b73711e925b7534ec64019e039c23bd9dbf9bbdad33c0da6343a5a",
+      "raw_hex": "808018e5000000040000000400000000000000000000000000000000000000003f00000003000000ffffffff000000800000000800000000000000000000000100000001000000003f00000003000000ffffffff000000800000000800000000000000000000000200000002000000003f00000003000000ffffffff000000010000000300000000000000000000000300000003000000003f00000007000000ffffffff0000000000000005000000000000000000000084ad000c6700842286"
+    },
+    {
+      "label": "80801810 inline header/fields",
+      "start": "01187eec",
+      "end_exclusive": "01187fd4",
+      "file_offset": 18317036,
+      "bytes": 232,
+      "sha256": "dbd33e1b382a782543ad3bbf35e3cfcc663583a8217d57a6af0862301ed93806",
+      "raw_hex": "8080181000000030000000290000000e000000000000000000000000000000003f00000006010000ffffffff000000000000004000000000000000000000000800000008000000013f00000004010000ffffffff000080000000001000000000000000000000000a0000000a000000023f00000003010000ffffffff000000800000000800000000000000000000000c0000000c000000033f00000001010000808016f80000000000000000000000000000000000000020000000200000000a3f00000001010000808018db000000000000000000000000000000000000007ce2c6953100000000"
+    },
+    {
+      "label": "808018dd inline header/fields",
+      "start": "011697bc",
+      "end_exclusive": "011698a4",
+      "file_offset": 18192316,
+      "bytes": 232,
+      "sha256": "52c8dca5f4c9f194b591694943a51fb78e1423159765e897cd5152a0258eea55",
+      "raw_hex": "808018dd000009c0000009c000000066000000000000000000000000000000003f00000001010000808018db000000000000000000000000000000000000001000000010000000043f000000010100008080192700000000000000000000000000000000000003f0000003f00000005e3f00000001010000808018fe000000000000000000000000000000000000048000000480000000613f00000009010000ffffffff000000000000002000000000000000000000048400000484000000623f0000000101000080801805000000000000000000000000000000000000007c530c40e000000000"
+    },
+    {
+      "label": "808018fe inline header/fields",
+      "start": "01207bcc",
+      "end_exclusive": "01207c3c",
+      "file_offset": 18840524,
+      "bytes": 112,
+      "sha256": "2d9952d49aa9461e526c9edfaa917ef0bf803e72985d8b0fb3f1020d9cacac75",
+      "raw_hex": "808018fe000000900000009000000002000000000000000000000000000000003f00000001010000808043bc000000000000000000000000000000000000008800000088000000013f0000000a010000ffffffff00000000000000400000000000000000000000a4fe002c1200000000"
+    },
+    {
+      "label": "808043bc inline header/fields",
+      "start": "011647c0",
+      "end_exclusive": "01164830",
+      "file_offset": 18171840,
+      "bytes": 112,
+      "sha256": "cbb26a418c6c23d124c178c67426e15a10920976b8b782eef9cc3acc116b1566",
+      "raw_hex": "808043bc000000840000008400000000000000000000000000000000000000003f00000005000000ffffffff000000000000000800000000000000000000000400000004000000003f000000010000008080415f010000000000000000000000000000000000007c3b2191bf00000000"
+    },
+    {
+      "label": "8080415f inline header/fields",
+      "start": "011648e0",
+      "end_exclusive": "01164928",
+      "file_offset": 18172128,
+      "bytes": 72,
+      "sha256": "aad2090c74c3f664d84b7020c26cdd1d9bc25ba0a59d92c418d2b25fd020d157",
+      "raw_hex": "8080415f000000800000008000000000000000800000000100000001000000003f00000007000000ffffffff000000000000000800000000000000000000007c3b9b510e00000000"
+    },
+    {
+      "label": "80801899 inline header/fields",
+      "start": "011df1c4",
+      "end_exclusive": "011df234",
+      "file_offset": 18674116,
+      "bytes": 112,
+      "sha256": "58a6c3424fca2a30471e52e6ee62cd39b1131bdc6ea2cc017625f5fb95df0aa8",
+      "raw_hex": "80801899000000980000009800000004000000000000000000000000000000003f00000006010000ffffffff000000000000004000000000000000000000000800000008000000013f00000001010000808018fe0000000000000000000000000000000000000054a7a631d000000000"
+    },
+    {
+      "label": "joining-player count and raw64 slot at native+438 before NP identity",
+      "start": "008cc484",
+      "end_exclusive": "008cc4b4",
+      "file_offset": 9159812,
+      "bytes": 48,
+      "sha256": "c212703ff751487df399d3a2d702a5a06a132849d01e961eb11630ab2d64afed",
+      "raw_hex": "807a04342c0300004081015c635f0000309f04386363000038a0004038c000004832240963640000307f04404b84ca15"
+    },
+    {
+      "label": "joining-player writer loop native stride40",
+      "start": "008cc5d4",
+      "end_exclusive": "008cc5e8",
+      "file_offset": 9160148,
+      "bytes": 20,
+      "sha256": "ff9338cf4b189b7736ea306fbc30b49cb73a36c018f3618da6eb18fe02bccc85",
+      "raw_hex": "32f70001807a043433ff00407c1718004180feb0"
+    },
+    {
+      "label": "joining-player count and raw64 reader; separate NP identity/flags; stride40",
+      "start": "008cc8e4",
+      "end_exclusive": "008cc964",
+      "file_offset": 9160932,
+      "bytes": 128,
+      "sha256": "14be6ae0280cc11f7588e059b6cf6ba4f7b052e6fadff5980bc8a7d8328d5b9a",
+      "raw_hex": "6383000038800005483227e9633e0000907b04342c03000040810068637d000063830000309d043838a0004048323109307d0440638400004b84c4fd63830000483228c1987d047063830000483228b5987d047163830000483228a9987d0472638300004832289d987d047333de0001807b043433bd00407c1e18004180ffa4"
+    }
+  ],
+  "current_source_pins": [
+    {
+      "path": "internal/bapwire/resource_lifecycle.go",
+      "bytes": 12314,
+      "sha256": "d349bddeeded4d78e85bbe17560dc704589723f6caf4bcc7694e1082f7a0ec18"
+    },
+    {
+      "path": "internal/worldwire/peer_record.go",
+      "bytes": 2143,
+      "sha256": "5345280d76d89ce888a29e87dcced5bb0fa07b30f890c0a667d341a113184246"
+    },
+    {
+      "path": "internal/worldwire/connection.go",
+      "bytes": 5101,
+      "sha256": "eecc38d42af554fc30cbc731102da052aed335b528576d09bd3f9b3b8710acff"
+    },
+    {
+      "path": "internal/worldwire/control.go",
+      "bytes": 12102,
+      "sha256": "c3ace0fdebddb748c078aecbd5fa32a2c1b363906808319ac2eadee2992d3f89"
+    },
+    {
+      "path": "v2/internal/bap/fireteam.go",
+      "bytes": 9541,
+      "sha256": "7e1a7bef7bf928f3f77df456b95a8c3845c6a4a70be1e85952dfceeef531b36a"
+    },
+    {
+      "path": "v2/internal/bap/resource_lifecycle.go",
+      "bytes": 4438,
+      "sha256": "d394014588dcc152e9e6fd33f6483a92780f8f4fad31cf00999b9aadc2046ca5"
+    }
+  ],
+  "inspector_pins": [
+    {
+      "path": "tools/resolve_bap7b_descriptors.py",
+      "bytes": 34771,
+      "sha256": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5"
+    },
+    {
+      "path": "tools/decode_bap_schema_bits.py",
+      "bytes": 42111,
+      "sha256": "b8f5bc2a7f3701f8cc2cde7ce2a2172d552c30e09ba7ecc2a273e435c48cf3ad"
+    }
+  ],
+  "prior_proof_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P32-selected-resource-carriers344.json",
+      "bytes": 15059,
+      "sha256": "b591a28969d683e7e54fc47844b27930e481846c3871739be7c50200351de76f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/source-association-batch-012.json",
+      "bytes": 12930,
+      "sha256": "2e8616406d8a3ee820f065cc2dcc46cab1daa35860de0f10a4f957007f0e96f4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/joining-player-npid-source-proposal001.json",
+      "bytes": 6027,
+      "sha256": "9bb19226c09255dabbddb60a52f8d44359fd7e2d86339f0f0214c4a242122317"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/joining-player-npid-name-provenance002.json",
+      "bytes": 4736,
+      "sha256": "60d0c824ec006b97201fb999dc83a5e9af5efcfa44384d41ef9113e5b922a758"
+    }
+  ],
+  "limits": [
+    "Only exact155/170/184 source classifications/units are proposed. Frozen sourceIDs, existing names and dynamic not_run all remain; no native result or accepted neighboring child scope is inherited.",
+    "No new source/codec/policy/tests/framework/runtime or root/owner ledger changes. These bounded transport/container roles do not create artificial mandatory pixel trials.",
+    "Current selected target transport and older root source-association records remain historical. The new schema proof does not expand privacy, authorization, whole native lifecycle or all content semantics."
+  ],
+  "new_experiments": 0
+}

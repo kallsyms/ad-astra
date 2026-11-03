@@ -1,0 +1,106 @@
+package bap
+
+import (
+	"context"
+	"errors"
+	"testing"
+	"testing/synctest"
+	"time"
+)
+
+// The old16 guard controls retain zero-delay mapping. These controls exercise
+// the actual20s runtime gate, real JS/transition/projector and complete writer.
+func TestScope1735DelayedPlanningUsesFreshPublication(t *testing.T) {
+	for _, owner := range []string{"scene", "activity"} {
+		t.Run(owner, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				trial := scopeTrial1623(t, owner)
+				trial.activity.policy.Mission = scopeAdapter1623()
+				if err := scopeCross1623(t, trial); err != nil {
+					t.Fatal(err)
+				}
+				command := scopeCommand1623(t, trial)
+				state := trial.activity.game.Snapshot().State
+				id := command.Type + "/" + command.Objective + "/" + command.ID
+				project := func(ctx context.Context) error {
+					return trial.activity.missionAdapter().Project(ctx, trial.activity, command, state)
+				}
+				if err := project(t.Context()); !errors.Is(err, errStoryStreamPending) {
+					t.Fatal("first common gate", err)
+				}
+				if len(trial.activity.storyPending) != 0 || len(trial.session.outbound) != 0 || trial.conn.writes != 0 {
+					t.Fatal("quiet gate froze a plan/tick or sent transport before release")
+				}
+				time.Sleep(scopeQuietDelay1735 - time.Nanosecond)
+				if err := project(t.Context()); !errors.Is(err, errStoryStreamPending) || len(trial.activity.storyPending) != 0 {
+					t.Fatal("gate released early or froze an old plan", err)
+				}
+				time.Sleep(time.Nanosecond)
+				if owner == "scene" {
+					if err := project(t.Context()); err != nil || !trial.activity.presentationRetired[id] || len(trial.session.outbound) != 0 || trial.conn.writes != 0 {
+						t.Fatal("real source-owned projector did not retire after common wait", err)
+					}
+					t.Log("20s identical mapping delay; real scene source mismatch retired with zero transport")
+					return
+				}
+				ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+				defer cancel()
+				done := make(chan error, 1)
+				go func() { done <- project(ctx) }()
+				batch := nextStoryBatch(t, ctx, trial.session)
+				rows := feedbackBatchRows(t, batch)
+				count := 0
+				for _, row := range rows {
+					stream, err := parseSensorInitializationRecords(row.Body)
+					if err != nil {
+						t.Fatal(err)
+					}
+					for _, part := range stream.Records {
+						if part.Key != (StorySensorKey{0x8bd80dbe, 5, 0}) {
+							continue
+						}
+						decoded, err := decodeRetailPresentationSequence(part.initialSensorRecord)
+						if err != nil || decoded.Marker != 0 || decoded.Source != nullSensorReference() || len(decoded.Arguments) != 0 {
+							t.Fatal("late whole writer target differs", decoded, err)
+						}
+						if stream.Header.Sequence < 700 || decoded.StartTick != int32(stream.Header.Sequence-1) {
+							t.Fatal("old crossing-time activation leaked into delayed receipt", stream.Header.Sequence, decoded.StartTick)
+						}
+						t.Logf("actual later whole S05: publication=%d StartTick=%d age-at-publication=1 native100ms tick, not old500", stream.Header.Sequence, decoded.StartTick)
+						count++
+					}
+				}
+				if count != 1 {
+					t.Fatal("expected one exact late landing0 record", count)
+				}
+				// Normal in-flight lag remains explicit; this is not a hard physical-write
+				// deadline or a photon/native playback timing assertion.
+				time.Sleep(2 * sensorClockTick)
+				if err := finishStoryBatch(trial.session, batch); err != nil {
+					t.Fatal(err)
+				}
+				if err := <-done; err != nil || !trial.activity.storyApplied[id] || trial.conn.writes == 0 {
+					t.Fatal(err)
+				}
+				if err := project(t.Context()); err != nil || len(trial.session.outbound) != 0 {
+					t.Fatal("duplicate replay", err)
+				}
+			})
+		})
+	}
+}
+
+func TestScope1735ExpiredContextCannotArmOrSend(t *testing.T) {
+	trial := scopeTrial1623(t, "activity")
+	trial.activity.policy.Mission = scopeAdapter1623()
+	if err := scopeCross1623(t, trial); err != nil {
+		t.Fatal(err)
+	}
+	command := scopeCommand1623(t, trial)
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	err := trial.activity.missionAdapter().Project(ctx, trial.activity, command, trial.activity.game.Snapshot().State)
+	if !errors.Is(err, context.Canceled) || len(trial.activity.storyPending) != 0 || len(trial.session.outbound) != 0 || trial.conn.writes != 0 {
+		t.Fatal("cancelled caller entered late planning", err)
+	}
+}

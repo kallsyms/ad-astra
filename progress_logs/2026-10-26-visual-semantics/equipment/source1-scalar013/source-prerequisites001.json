@@ -1,0 +1,223 @@
+{
+  "status": "finite_source1_to_shared_scalar_recipient_qualification_no_runtime",
+  "source_ids": [
+    "sym_0ade2b7606861834fa73b7b0",
+    "sym_9730439ce05ca15b3a9ed33c"
+  ],
+  "cases": [
+    "equipment.generated.summary.scalar_id",
+    "equipment.generated.summary.scalar_value"
+  ],
+  "ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "spans": [
+    {
+      "name": "source1_dispatch",
+      "start": 20721348,
+      "stop": 20721352,
+      "file_offset": 20655812,
+      "hex": "00c5b914",
+      "sha256": "52eb8b21a52dc38b9337818cc5c94639cff85b2de6747542b03bf77c405becf8",
+      "meaning": "Exact index1 targets00c5b914."
+    },
+    {
+      "name": "source1_scalar_copy",
+      "start": 12957972,
+      "stop": 12958096,
+      "file_offset": 12892436,
+      "hex": "80c3003c80e3010862c80000634300002c8700002c0600004081002ca08800403063000188a800427c8407347c0330007c9f2014310800047884002098a400004180ffdc40850038a096010c386000017c840734335a000178841f247c1a38007c9f201478840020986420008076011032d60008906420044180ffd0",
+      "sha256": "42d1129866415890df30a0b68ebd958ec92e2039156ef40007c5930b9d12b181",
+      "meaning": "Summary counted vectors: scalar count+108, signedID+10c and32-bitValue+110, stride8, write temporary presence+2000/value+2004 indexed8*ID."
+    },
+    {
+      "name": "default_order",
+      "start": 12958160,
+      "stop": 12958280,
+      "file_offset": 12892624,
+      "hex": "7c0802a64813d0157c2b0b783d80ffff618c3ec07c21616af80b00103d0000003d40000060f800006108c0a43ce000003920000c3d800000614ac0ac607c0000396000017d21412e60d9000060e3c0b060ba00003ae000006186c0a87d61512e38a0000333e100a07ee1192e609b0000388000007ca1312e",
+      "sha256": "9b1a326b54c7c1336aada71c49a1992e8a284e3dab0c670ef8bb6a24971b8bed",
+      "meaning": "Default applies12,3,1,0."
+    },
+    {
+      "name": "case0_scalar_overrides",
+      "start": 12956828,
+      "stop": 12956980,
+      "file_offset": 12891292,
+      "hex": "2c0a0000418204f0419e0084807d6a946308000080fd6ae8635d00002c8700002c0300004081002ca0886a9833bd000188a86a9a7c840734310800047c9f20147c1d18007884002098a400004180ffdc408504a4a0986aec38600001335a00017c8407347c1a380078841f247c9f2014788400209864200080786af033180008906420044180ffd04800046c419a04689b4b000048000460",
+      "sha256": "41864e3665d7797bfa94bd8bc6a505cc2cb4ac5a9dc76187f8f76dd92ae798f5",
+      "meaning": "Source0 may subsequently replace runtime scalars from selected explicit override vector at+6ae8/+6aec/+6af0."
+    },
+    {
+      "name": "compact_present_pairs",
+      "start": 12959044,
+      "stop": 12959188,
+      "file_offset": 12893508,
+      "hex": "388000006303000038a020004bd4b71d388000003078200038a020004bd4b70d3880100062e300007c8903a67c8308147ca3c0147884002078a5002030c3000288e400a0888400a17cf819ae988500017cc307b44200ffd8388020a4602300007c83201488a320a02c0500004182000c80a4000090b8200032f700013318000430840008306300082c1708004180ffd8",
+      "sha256": "badec30e172606b4f0615ddbff85d532f7fbc0090fb54f9747b49a95478b3d41",
+      "meaning": "Present temporary entries compact into evaluated table+2000+4*runtime."
+    },
+    {
+      "name": "scalar_lookup",
+      "start": 12959764,
+      "stop": 12959804,
+      "file_offset": 12894228,
+      "hex": "7ca5073438c00000280508004080001478a517647c8428147884002080c4000090c300004e800020",
+      "sha256": "3ec5fab99c2dcf93aec3fcdd1721655eb215024dfc131016fa613f5d795d7953",
+      "meaning": "Evaluated scalar lookup is bounded runtime<2048 and loads+4*runtime."
+    },
+    {
+      "name": "opcode10",
+      "start": 12962956,
+      "stop": 12963064,
+      "file_offset": 12897420,
+      "hex": "3065fff62c0300004082003860de00006116000060f700002c1e0040408002d480a9001830610070632400007ca507344bfff3598061007090750004480002a83065fff52c0300004082002460de00006116000060f700002c1e00404080029480690018907500044800027c",
+      "sha256": "6da29fcf6434955271c259ffa353bab4b6e03ab8c64001d5e2d3f123b4fe97eb",
+      "meaning": "Opcode10 resolves the low signed16-bit runtime operand through compact scalar lookup."
+    }
+  ],
+  "current_producer": {
+    "source": "generatedSummaryState\u2192GeneratedSummaryState.writeTo\u219200cd/01f7",
+    "default_pair": [
+      37,
+      2
+    ],
+    "current37_visible_meaning": "unqualified; no37-specific meaning or units claimed"
+  },
+  "qualified_existing_recipient": {
+    "tag": "80a633ba",
+    "sha256": "7575324ad231043c01cb66495cf39a8dc88b7768ae92a0cf21628137d06123ad",
+    "context": {
+      "tag": "80a633ba",
+      "vendor_index": 7,
+      "vendor_hash": "5b06d63a",
+      "vendor_name": "Bounty Tracker",
+      "id": "vendor:80a633ba:event:0",
+      "kind": "vendor_event_condition",
+      "event_index": 0,
+      "offset": 55616,
+      "category": 4294967295,
+      "associated_sales": [],
+      "expression_field_offset": 55616,
+      "label": "Bounty Tracker: event 0 category 4294967295",
+      "expression": "3d5e5e697552c73bf924fbb34d3e74f11fab8a8b8c9bcfeda65f897772b9dfed",
+      "read_flags": [
+        5931
+      ],
+      "read_scalars": [
+        433,
+        435
+      ]
+    },
+    "expression": {
+      "steps": [
+        [
+          10,
+          433
+        ],
+        [
+          11,
+          200
+        ],
+        [
+          8,
+          4294967295
+        ],
+        [
+          10,
+          435
+        ],
+        [
+          11,
+          0
+        ],
+        [
+          8,
+          4294967295
+        ],
+        [
+          1,
+          5931
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          4294967295
+        ],
+        [
+          4,
+          4294967295
+        ]
+      ],
+      "tree": [
+        "and",
+        [
+          "equal",
+          [
+            "scalar",
+            433
+          ],
+          [
+            "constant_u32",
+            200
+          ]
+        ],
+        [
+          "and",
+          [
+            "equal",
+            [
+              "scalar",
+              435
+            ],
+            [
+              "constant_u32",
+              0
+            ]
+          ],
+          [
+            "not",
+            [
+              "flag",
+              5931
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "recipient_proof": {
+    "path": "progress_logs/2026-10-26-visual-semantics/equipment/native-values-input008/source-proof001.json",
+    "sha256": "2c9c816372403523d52ae920deb382fccfacf007839976e5bdb34d28714ee7af",
+    "accepted": "root384 source25\u2192433\u2192Xander event0 only; Source7 identity is distinct from Source1"
+  },
+  "source_relation": "Source1 and Source7 write the same temporary presence/value table; the common compaction/evaluator path is independently explicit, not an assumption of source namespace equivalence.",
+  "precedence": "Default12/3/1/0 applies Source1 before selected explicit Source0 overrides. Real cold selected records in012 have root15 absent. No in-memory zero-count/complete cache read is claimed; a future trial must retain the full selected record and diagnose a non-effect rather than infer override absence from wire alone.",
+  "candidate_fixture": "Retain current37/2. Add one disclosed trusted Source1 entry433 with all other fields held. A known active972d Xander context already has native source25=200; test200/0/200 at fixedID433 through normal summary/profile projection, no quest acceptance. Source1 delivery and exact other inputs must be qualified before UI; no current37 meaning inherited.",
+  "ID_candidate": "A separate sole-ID control could use two independently grounded legal scalar IDs433 and737 at fixedValue200;737 is the installed Amanda stage scalar/source65. No guessed ID, invalid domain or all-ID meaning. Needs concrete reviewed projector/whole-output fixture first.",
+  "remaining_before_boot": [
+    "Prepare exact active972d baseline through existing typed claim/setup, with source435==0 and NOTflag5931 native prerequisites held; no live rollback or earned claim.",
+    "Review shortest ordinary full-summary publication path and frozen deadline/session/target guards if a private projection is needed.",
+    "Offline full native decode must isolate the desired scalar field and keep current37/2 plus all header/companion policy inputs controlled."
+  ],
+  "current_pins": [
+    {
+      "path": "internal/bapwire/generated_profile.go",
+      "sha256": "7a979b4faea770a7b4823aa69802d2f48380900bf4f6fc4ac8ac8925a453e3b0"
+    },
+    {
+      "path": "v2/internal/bap/generated_responses.go",
+      "sha256": "a0c1912f68d0eef36c88e2d407f2f182c5187199b12ce2f5a147e09418b158f6"
+    },
+    {
+      "path": "v2/internal/bap/resource_state.go",
+      "sha256": "47883c016abd953948d8b5c0d4779e67b6d8e3d3f3f257d0b6f34f7add95c2ee"
+    }
+  ],
+  "no_runtime_build_or_guest_write": true,
+  "limits": [
+    "Account-history source4 forwarding remains a separate explicit boundary in correction023.",
+    "No visual grade or existing source1 scalar37 interpretation from this static input route."
+  ]
+}

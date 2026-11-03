@@ -1,0 +1,362 @@
+package missionexplore
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"reflect"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+func TestRemainingCheckpointContinuationProbe(t *testing.T) {
+	const root = "/mnt/nas/srv/tmp/d1-solvability-20261023/"
+	collection, err := ReadCollection(root + "replay/verified-seeds")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(root + "replay/verified-exploration.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var report struct {
+		Policies []struct {
+			ID          string       `json:"id"`
+			Kind        string       `json:"kind"`
+			Exploration CorpusResult `json:"exploration"`
+		} `json:"policies"`
+	}
+	if err := json.Unmarshal(raw, &report); err != nil {
+		t.Fatal(err)
+	}
+	seeds := make(map[int]Seed)
+	for _, seed := range collection.Seeds {
+		seeds[seed.Token] = seed
+	}
+	type probe struct {
+		Policy               string              `json:"policy"`
+		Kind                 string              `json:"kind"`
+		Trial                string              `json:"trial"`
+		SeedToken            int                 `json:"seed_token"`
+		SeedTest             string              `json:"seed_test"`
+		InjectionBefore      map[string]any      `json:"injection_before"`
+		SuffixEvents         []game.Event        `json:"suffix_events"`
+		Final                game.Snapshot       `json:"final"`
+		Result               ReplayTrial         `json:"result"`
+		Continuation         []game.Event        `json:"continuation,omitempty"`
+		ContinuationFinal    map[string]any      `json:"continuation_final,omitempty"`
+		ContinuationCommands []game.Command      `json:"continuation_commands"`
+		Initial              game.Snapshot       `json:"cold_initial"`
+		Definition           game.Definition     `json:"canonical_definition"`
+		History              []game.Event        `json:"cold_history"`
+		Operations           []RecordedOperation `json:"cold_operations,omitempty"`
+	}
+	var output []probe
+	for _, policy := range report.Policies {
+		completed := make(map[int]bool)
+		for _, trial := range policy.Exploration.Trials {
+			if trial.Name == "baseline" && (trial.CompletionCommands > 0 || trial.FinalPhase == "postgame") {
+				completed[trial.SeedToken] = true
+			}
+		}
+		for _, trial := range policy.Exploration.Trials {
+			if !completed[trial.SeedToken] || trial.CompletionCommands > 0 || trial.FinalPhase == "postgame" ||
+				(trial.Name != "death-checkpoint-retry" || !checkpointContinuationSupported(policy.Kind)) {
+				continue
+			}
+			seed := seeds[trial.SeedToken]
+			baseline, err := replaySeed(t.Context(), seed, "baseline", -1, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			at := len(seed.Events) / 2
+			row := probe{Policy: policy.ID, Kind: policy.Kind, Trial: trial.Name, SeedToken: seed.Token,
+				SeedTest: seed.Test, InjectionBefore: baseline.before[at], Initial: seed.Initial, Definition: seed.Definition}
+			var steps []ReplayStep
+			row.Result, err = replaySeedObserved(t.Context(), seed, trial.Name, at, baseline.before,
+				func(step ReplayStep) { row.Final = step.After; steps = append(steps, step) })
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, step := range steps {
+				row.History = append(row.History, step.Event)
+			}
+			for _, event := range seed.Events[at:] {
+				row.SuffixEvents = append(row.SuffixEvents, event.Event)
+			}
+			{
+				row.Operations = seed.Operations
+				now := int64(1700000000000)
+				run, err := game.OpenDefinitionWithClock(t.Context(), seed.Initial.ID, seed.Initial.Owner, seed.Definition, newMemoryStore(), func() time.Time { return time.UnixMilli(now) })
+				if err != nil {
+					t.Fatal(err)
+				}
+				operationIndex, originalPosition := 0, 0
+				applied := map[int]bool{}
+				applyOperations := func(position int) {
+					if applied[position] {
+						return
+					}
+					applied[position] = true
+					for operationIndex < len(seed.Operations) && seed.Operations[operationIndex].BeforeEvent == position {
+						operation := seed.Operations[operationIndex]
+						operationIndex++
+						var err error
+						if operation.Kind == "reload" {
+							err = run.Reload(t.Context(), operation.Source)
+						} else if operation.Kind == "drain" {
+							attempt := 0
+							err = run.Drain(t.Context(), func(game.Command) error {
+								errorText := ""
+								if attempt < len(operation.Attempts) {
+									errorText = operation.Attempts[attempt].Error
+								}
+								attempt++
+								if errorText != "" {
+									return errors.New(errorText)
+								}
+								return nil
+							})
+						} else {
+							t.Fatal("unsupported original operation", operation.Kind)
+						}
+						actual := ""
+						if err != nil {
+							actual = err.Error()
+						}
+						if actual != operation.Error {
+							t.Fatal("operation error mismatch", actual, operation.Error)
+						}
+					}
+				}
+				for _, step := range steps {
+					applyOperations(originalPosition)
+					if len(step.Commands) > 0 {
+						now = step.Commands[0].IssuedAtUnixMilli
+					}
+					err := run.Dispatch(t.Context(), step.Event)
+					if (err != nil) != (step.Error != "") {
+						t.Fatal("cold diagnostic reproduction changed expected error")
+					}
+					if !strings.HasPrefix(step.Event.ID, "perturb/") {
+						originalPosition++
+					}
+				}
+				applyOperations(originalPosition)
+				if operationIndex != len(seed.Operations) {
+					t.Fatal("original operations were not reproduced")
+				}
+				if !reflect.DeepEqual(run.Snapshot(), row.Final) {
+					t.Fatal("cold diagnostic reproduction changed final snapshot")
+				}
+				row.Continuation = remainingCheckpointContinuation(t, policy.Kind, seed.Token, run)
+				row.ContinuationFinal = run.Snapshot().State
+				row.ContinuationCommands = run.Snapshot().Pending[len(row.Final.Pending):]
+				complete, results := 0, 0
+				for _, command := range row.ContinuationCommands {
+					if command.Type == "activity.complete" {
+						complete++
+					}
+					if command.Type == "activity.results" {
+						results++
+					}
+				}
+				if (row.ContinuationFinal["phase"] != "postgame" && !(policy.Kind == "cerberus-vae-iii-taken" && row.ContinuationFinal["phase"] == "results")) || complete != 1 || results != 1 {
+					t.Errorf("continuation failed %s/%s: phase=%v complete=%d results=%d", policy.Kind, trial.Name, row.ContinuationFinal["phase"], complete, results)
+				}
+			}
+			output = append(output, row)
+		}
+	}
+	encoded, err := json.MarshalIndent(output, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(root+"replay/diagnostic-triage/checkpoint-remaining-continuation-proofs.json", append(encoded, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("Recorded %d exact unfinished restart/respawn diagnostic states", len(output))
+}
+
+func checkpointContinuationSupported(kind string) bool {
+	switch kind {
+	case "undying-mind", "undying-mind-taken", "will-of-crota", "winters-run", "winters-run-taken", "last-array", "scourge-of-winter":
+		return true
+	}
+	return false
+}
+func remainingCheckpointContinuation(t *testing.T, kind string, token int, run *game.Instance) []game.Event {
+	t.Helper()
+	var events []game.Event
+	send := func(kind string, data map[string]any) {
+		if data == nil {
+			data = map[string]any{}
+		}
+		state := run.Snapshot().State
+		for field, key := range map[string]string{"scene": "scene", "epoch": "sceneEpoch", "observationEpoch": "observationEpoch"} {
+			if _, exists := data[field]; !exists {
+				data[field] = state[key]
+			}
+		}
+		if _, exists := data["sequence"]; !exists {
+			data["sequence"] = 400000 + len(events)
+		}
+		event := game.Event{ID: fmt.Sprintf("remaining-continuation/%d", len(events)), Type: kind, Data: data}
+		if err := run.Dispatch(t.Context(), event); err != nil {
+			t.Fatal(err)
+		}
+		events = append(events, event)
+	}
+	if !coverageExtraCheckpoint(kind, token, run, send) {
+		t.Fatal("unsupported bounded continuation", kind, token)
+	}
+	return events
+}
+
+// Report-only recipes. send must attach current scene/epoch/observationEpoch,
+// monotonically newer sequence and fresh event IDs. Generation9 is a declared
+// synthetic newly published allocation premise, never native recreation proof.
+func coverageExtraCheckpoint(kind string, token int, run *game.Instance, send func(string, map[string]any)) bool {
+	quota := func(name string, counts []int) {
+		send("strike.squad", map[string]any{"name": name, "generation": 9, "authorityGeneration": 9, "quota": counts, "consumedByTemplate": counts})
+	}
+	kill := func(name string) {
+		send("strike.actor", map[string]any{"name": name, "generation": 9, "authorityGeneration": 9, "bodyVitality": 14, "retired": false})
+		send("strike.actor.killed", map[string]any{"name": name, "authorityGeneration": 9, "killed": true, "requiresDeathWitness": true})
+		send("strike.actor", map[string]any{"name": name, "generation": 9, "authorityGeneration": 9, "bodyVitality": 0, "retired": false})
+	}
+	if run.Snapshot().State["interrupted"] == true {
+		send("strike.checkpoint.retry", map[string]any{"epoch": run.Snapshot().State["sceneEpoch"].(float64) + 1})
+	}
+	switch token {
+	case 958:
+		// Current owned Ketch retry keeps earned boarding/interior/throne.
+		if run.Snapshot().State["phase"] == "assault-throne" {
+			send("strike.trigger", map[string]any{"name": "throne", "serial": 200001})
+		}
+		kill("draksis")
+	case 776:
+		waves := [][]string{
+			{"sq_hive_assault_thrall_first1", "sq_hive_assault_thrall_first2", "sq_hive_assault_heavy01a"},
+			{"sq_hive_assault_trooper02a", "sq_hive_assault_trooper02b", "sq_hive_assault_heavy02a"},
+			{"sq_hive_assault_trooper03a", "sq_hive_assault_trooper03b", "sq_hive_assault_trooper03c", "sq_hive_assault_heavy03a"},
+		}
+		for index, wave := range waves {
+			for member, name := range wave {
+				count := 2
+				if index == 0 {
+					count = 3
+				}
+				if member == len(wave)-1 {
+					count = 1
+				}
+				quota(name, []int{count})
+			}
+		}
+		send("strike.trigger", map[string]any{"name": "finish_approach", "serial": 200002})
+	case 1320:
+		send("strike.scene.ready", map[string]any{"id": "terrestrial"})
+		for _, name := range []string{
+			"sq_fallen_initial01", "sq_fallen_initial02", "sq_fallen_initial03", "sq_fallen_shanks",
+			"sq_hive_trash00", "sq_hive_trash01", "sq_hive_trash04", "sq_hive_trash05",
+			"sq_fallen_captain02", "sq_fallen_stealth", "sq_hive_trash06",
+			"sq_phase02_initial01", "sq_phase02_initial02", "sq_fallen_sniper01", "sq_fallen_sniper02",
+			"sq_phase02_reinforce01", "sq_phase02_reinforce01_1", "sq_phase02_reinforce02", "sq_phase02_reinforce02_1", "sq_objective_endsquad",
+		} {
+			quota(name, []int{1})
+		}
+		send("strike.scene.ready", map[string]any{"id": "jovian"})
+		send("strike.trigger", map[string]any{"name": "final_chamber"})
+		send("strike.interaction", map[string]any{"name": "jovian_ghost"})
+		send("strike.trigger", map[string]any{"name": "final_chamber"})
+		kill("omnigul_final")
+	case 1330, 1331:
+		taken := token == 1330
+		send("strike.scene.ready", map[string]any{"id": "dock"})
+		initial := []string{"sq_fallen01", "sq_fallen02", "sq_vex01", "sq_vex02"}
+		waves := [][]string{{"sq_wave01_minotaur", "sq_wave01_goblins01", "sq_wave01_goblins02"}, {"sq_wave02_goblins01", "sq_wave02_goblins02", "sq_wave02_hobgoblins", "sq_wave02_snipers"}, {"sq_wave03_hydra", "sq_wave03_harpies01", "sq_wave03_harpies02"}}
+		if taken {
+			initial = []string{"sq_fallen01", "sq_fallen02", "sq_taken01", "sq_taken02", "sq_taken_top", "sq_taken_snipers"}
+			waves = [][]string{{"sq_wave01_taken_anchor", "sq_wave01_taken_fodder01", "sq_wave01_taken_fodder02"}, {"sq_wave02_taken_anchor", "sq_wave02_taken_fodder01", "sq_wave02_taken_fodder02", "sq_wave02_taken_snipers"}, {"sq_wave03_taken_anchor", "sq_wave03_taken_fodder01", "sq_wave03_taken_fodder02"}}
+		}
+		for _, name := range initial {
+			quota("dock:"+name, []int{1})
+		}
+		send("strike.interaction", map[string]any{"name": "ghost_terminal"})
+		for _, wave := range waves {
+			for _, name := range wave {
+				quota("dock:"+name, []int{1})
+			}
+		}
+		send("strike.scene.ready", map[string]any{"id": "arena"})
+		send("strike.trigger", map[string]any{"name": "summon"})
+		if taken {
+			quota("arena:sq_fallen_init", []int{1})
+			quota("arena:sq_init_taken", []int{1})
+			for _, name := range []string{"sq_taken_melee01", "sq_taken_melee02", "sq_taken_ranged01", "sq_taken_ranged02", "sq_taken_sniper01", "sq_taken_sniper02"} {
+				quota("arena:"+name, []int{1})
+			}
+			kill("nixis")
+		} else {
+			for _, name := range []string{"sq_vex", "sq_vex_snipers", "sq_fallen_init", "sq_ledge01", "sq_ledge02", "sq_ledge03", "sq_lower01"} {
+				quota("arena:"+name, []int{1})
+			}
+			kill("aksor")
+		}
+	case 1133, 1136, 824:
+		taken := token != 1133
+		if !taken {
+			send("strike.scene.ready", map[string]any{"id": "lower"})
+			for _, wave := range [][]string{
+				{"sq_harpy_right", "sq_harpy_left", "sq_sniper_right", "sq_sniper_left"},
+				{"wave_1_back._squad[0]", "wave_1_front._squad[0]", "wave_1_front_1._squad[0]"},
+				{"wave_2_front._squad[0]", "wave_2_top._squad[0]", "wave_2_top_1._squad[0]", "wave_2_harpy1._squad[0]", "wave_2_harpy2._squad[0]"},
+				{"wave_3_back._squad[0]", "wave_boss._squad[0]", "wave_3_harpy1._squad[0]", "wave_3_harpy2._squad[0]"},
+			} {
+				for _, name := range wave {
+					quota(name, []int{1})
+				}
+			}
+		}
+		send("strike.scene.ready", map[string]any{"id": "upper"})
+		upper := []string{"sq_bottom", "sq_bottom_1", "sq_stair_a", "sq_stair_b", "sq_stair_c", "sq_stair_d", "sq_stair_upper"}
+		if taken {
+			upper = []string{"sq_initial_taken_1", "sq_initial_taken_2", "sq_initial_vex_1", "sq_initial_vex_2"}
+		}
+		for _, name := range upper {
+			quota(name, []int{1})
+		}
+		if taken {
+			for _, name := range []string{"upper-polyp-1", "upper-polyp-2"} {
+				send("strike.object", map[string]any{"name": name, "generation": 9, "authorityGeneration": 9, "boundDead": true})
+			}
+			kill("necromancer")
+		}
+		kill("cyclops")
+		send("strike.scene.ready", map[string]any{"id": "boss-room"})
+		if taken {
+			quota("sq_hypo_vex_intro", []int{1})
+			quota("sq_hypo_vex_gate", []int{1})
+		}
+		send("strike.trigger", map[string]any{"name": "boss-start"})
+		if !taken {
+			for _, name := range []string{"sq_entry_probe", "sq_entry_anchor", "sq_entry_upper"} {
+				quota(name, []int{1})
+			}
+		}
+		if token == 1136 {
+			send("strike.actor", map[string]any{"name": "undying-mind", "generation": 9, "authorityGeneration": 9, "bodyVitality": 7, "retired": false})
+			quota("sq_named_knight", []int{1})
+			send("strike.quest.kill", map[string]any{"name": "sq_named_knight", "authorityGeneration": 9, "combatantHash": uint32(0x915f60d2), "requiresDeathWitness": false})
+		}
+		kill("undying-mind")
+	default:
+		return false
+	}
+	send("mission.countdown.elapsed", nil)
+	return true
+}

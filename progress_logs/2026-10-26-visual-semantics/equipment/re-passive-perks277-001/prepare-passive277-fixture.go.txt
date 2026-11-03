@@ -1,0 +1,172 @@
+// This offline command prepares one disclosed carried Y1 item in a stopped
+// disposable database. It is never linked into the serving binary.
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"database/sql"
+	"encoding/hex"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"log"
+	"os"
+	"path/filepath"
+	"reflect"
+	"slices"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+const (
+	fixtureDB   = "/home/nickgregory/d1-visual-semantics-20261026/equipment/passive277001/preparation/prepared.sqlite"
+	accountID   = "local-account"
+	characterID = "titan-light8"
+	newKey      = "6001ea0000000001"
+)
+
+func main() {
+	database := flag.String("db", "", "exact disposable fixture path")
+	expected := flag.String("expected-sha256", "", "verified source SQLite hash")
+	flag.Parse()
+	if flag.NArg() != 0 || *database != fixtureDB || len(*expected) != 64 {
+		log.Fatal("refuse non-exact fixture path/hash")
+	}
+	resolved, err := filepath.EvalSymlinks(*database)
+	if err != nil || resolved != fixtureDB {
+		log.Fatal("refuse absent or symlink fixture database")
+	}
+	raw, err := os.ReadFile(*database)
+	if err != nil {
+		log.Fatal(err)
+	}
+	sum := sha256.Sum256(raw)
+	if hex.EncodeToString(sum[:]) != *expected {
+		log.Fatal("preparation database hash differs")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	store, err := db.Open(ctx, *database, "none")
+	if err != nil {
+		log.Fatal(err)
+	}
+	owned, err := store.WithAccount(ctx, accountID)
+	if err != nil {
+		log.Fatal(err)
+	}
+	character, err := owned.Character(ctx, characterID)
+	if err != nil || character.AccountID != accountID || character.RuntimeKeyHex != "200000000ef35ec8" || character.Class != "titan" || character.Level != 20 || character.Light != 1 {
+		log.Fatal("exact character baseline differs")
+	}
+	definition, known := investment.APIItemByRawKind(0x8428)
+	grid, gridKnown := investment.TalentGridByHash(162125018)
+	if !known || !gridKnown || definition.Hash != 2272644375 || definition.ClassType != 0 ||
+		definition.TalentGridHash != grid.Hash || investment.BucketName(definition.BucketHash) != "chest" ||
+		grid.Index != 178 || grid.Progression != 5 || grid.ProgressionHash != 2043912351 || len(grid.Nodes) == 0 {
+		log.Fatal("exact Y1 definition/grid differs")
+	}
+	node := grid.Nodes[0]
+	if node.Variable != -1 || node.StepCount != 1 || len(node.Steps) != 1 {
+		log.Fatal("exact single-property node0 differs")
+	}
+	step := node.Steps[0]
+	if step.Step != 0 || step.Property != 0 || step.PropertyCount != 1 || step.InitiallyUnlocked ||
+		!slices.Equal(step.PassivePerks, []int16{277}) || !reflect.DeepEqual(step.Abilities, [][2]int{{0, 0}}) ||
+		!slices.Equal(step.AbilityPatterns, []int8{-1}) {
+		log.Fatal("exact node0/property0 passive and companions differ")
+	}
+	before, err := owned.ItemsForCharacter(ctx, characterID)
+	if err != nil {
+		log.Fatal(err)
+	}
+	held := map[string]db.Item{}
+	for _, item := range before {
+		if item.RuntimeKeyHex == newKey || item.RawBAPKind == 0x8428 {
+			log.Fatal("test item already exists; do not replay preparation")
+		}
+		held[item.RuntimeKeyHex] = item
+	}
+	item, err := owned.GrantItem(ctx, db.GrantItemInput{
+		OwnerAccountID: accountID, CharacterID: characterID, RuntimeKeyHex: newKey,
+		PublicHash: int64(definition.Hash), RawBAPKind: int(definition.RawKind), Name: definition.Name,
+		Bucket: "chest", Container: "backpack", PowerLevel: 20, StackCount: 1,
+	})
+	if err != nil {
+		log.Fatal("grant failed; preserve disposable copy without retry: ", err)
+	}
+	initial, err := owned.ItemTalents(ctx, newKey)
+	wantInitial := investment.InitialTalentState(0x8428)
+	wantInitial.ItemLevel = 20 // The existing grant producer's creation-level seed.
+	if err != nil || !reflect.DeepEqual(initial, wantInitial) || initial.Nodes[0] != 0 {
+		log.Fatal("ordinary grant materialization differs")
+	}
+	prepared := initial
+	prepared.XP = [3]int32{60000, 0, 0}
+	prepared.Nodes[0] = 1
+	prepared.Abilities[0] = [3]int8{0, 0, 0}
+	if !slices.Contains(investment.ActivePassivePerks(prepared), int16(277)) || investment.ActiveAbilityPatterns(prepared)[0] != -1 {
+		log.Fatal("prepared catalog projection differs")
+	}
+	reference, err := owned.SelectedItemReference(ctx, characterID, newKey)
+	if err != nil || reference.RawBAPKind != 0x8428 || reference.Meta0 == nil || *reference.Meta0 != 1 || item.Container != "backpack" {
+		log.Fatal("ordinary carried reference differs")
+	}
+	after, err := owned.ItemsForCharacter(ctx, characterID)
+	if err != nil {
+		log.Fatal(err)
+	}
+	afterHeld := map[string]db.Item{}
+	for _, row := range after {
+		if row.RuntimeKeyHex != newKey {
+			afterHeld[row.RuntimeKeyHex] = row
+		}
+	}
+	if !reflect.DeepEqual(held, afterHeld) {
+		log.Fatal("unrelated item rows changed")
+	}
+	if err := store.Close(); err != nil {
+		log.Fatal(err)
+	}
+	initialJSON, _ := json.Marshal(initial)
+	preparedJSON, _ := json.Marshal(prepared)
+	connection, err := sql.Open("sqlite", *database)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer connection.Close()
+	transaction, err := connection.BeginTx(ctx, nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer transaction.Rollback()
+	result, err := transaction.ExecContext(ctx, `UPDATE item_talent_state SET state_json=?
+WHERE item_id=? AND state_json=? AND EXISTS(SELECT 1 FROM items
+WHERE id=? AND owner_account_id=? AND character_id=? AND raw_bap_kind=33832 AND container='backpack')`,
+		string(preparedJSON), newKey, string(initialJSON), newKey, accountID, characterID)
+	if err != nil {
+		log.Fatal(err)
+	}
+	changed, err := result.RowsAffected()
+	if err != nil || changed != 1 {
+		log.Fatal("exact stopped new-item talent update refused")
+	}
+	var equipped int
+	if err := transaction.QueryRowContext(ctx, "SELECT count(*) FROM character_equipment WHERE item_id=?", newKey).Scan(&equipped); err != nil || equipped != 0 {
+		log.Fatal("test item must remain unequipped")
+	}
+	if err := transaction.Commit(); err != nil {
+		log.Fatal("uncertain preparation commit; preserve without retry: ", err)
+	}
+	receipt := map[string]any{
+		"status": "synthetic carried Y1 item prepared offline; no earned drop, equip, purchase, throw or World field mutation",
+		"item":   item, "reference": reference, "initial_talent": initial, "prepared_talent": prepared,
+		"active_passives_catalog": investment.ActivePassivePerks(prepared), "unrelated_item_rows_held": true,
+		"origin_limit": "Power20 is passed only as the normal GrantItem creation-level seed; no Attack, Defense or Light units claim. RequiredLevel0 and Quality0 are the unchanged generated defaults.",
+	}
+	if err := json.NewEncoder(os.Stdout).Encode(receipt); err != nil {
+		log.Fatal(fmt.Errorf("receipt output failed after preparation: %w", err))
+	}
+}

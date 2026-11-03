@@ -1,0 +1,115 @@
+{
+  "id": "infrastructure.membership_load_phase_existing_independent_review001",
+  "date": "2026-10-29",
+  "result": "Clear for scoped observational server-control association; root decides acceptance.",
+  "primary": {
+    "canonical_id": "environment::ENV.FIELD.MembershipLoadState.Phase",
+    "source_id": "sym_73bc8c40f42a07270f2dc248"
+  },
+  "proposal": {
+    "path": "environment/reset246-distinct-control-reuse-proposal001.json",
+    "sha256": "a00af71dbec0cf77033ece58e58837f43359fe5b51f48d31bf62678926825d1c"
+  },
+  "dedup": {
+    "ledger_rows_checked": 247,
+    "ledger_sha256": "54d55aa60058e8606a503fa463337c786f02b276af213171fcf633e44928a528",
+    "prior_exact_positive_case_or_covered_source_ID_matches": [],
+    "distinct_existing_acceptances": "WorldResetState.Phase246 is client feedback; GoalPhase238 is the separate requested load goal. Neither qualifies this server input by alias."
+  },
+  "bounded_independent_source_checks": {
+    "current_producer": "world_load_state.go writes Phase+1 in3bits separately from GoalPhase; checkpointLoad assigns its state argument to MembershipLoadState.Phase. Ordinary planner emits Load3 after fresh-player convergence, Load4 following reset feedback4, then Load0 after feedback0.",
+    "native_schema_path": [
+      {
+        "schema": "808009ed",
+        "offset": "2e48",
+        "nested": "80800bd7"
+      },
+      {
+        "schema": "80800bd7",
+        "offset": "21c0",
+        "nested": "80800c93"
+      },
+      {
+        "schema": "80800c93",
+        "offset": "1",
+        "type": 3,
+        "wire_bits": 3
+      }
+    ],
+    "native_schema_sum": "Existing decoded-root bias70 +2e48 +21c0 +1 = activitycore5079. Tuple starts5078; GoalPhase is distinct byte5080.",
+    "loader_base": "Retained001d9f48 adds68 to core;002764c8 adds8 before001da9fc. Both bounded windows rechecked against previously qualified pristinec096.",
+    "dispatch": "001da1f0 supplies core5078 to interface+7c. Vtable013eca48+7c\u2192OPD0185d628\u21920057c458;0057c468 moves the pointer into r4 before its00391100 call.",
+    "separate_input_and_feedback": "0039111c retains the control pointer in r29;00391130 reads byte+1.0039112c separately reads local client feedback byte0 from r30, supplied from core18.",
+    "concrete_decision": "At local phase4,003913f8 reads control+1;00391404 subtracts4 and00391410 refuses completion unless control4 and the separate lifetime/state3or4 predicate hold.0039142c calls0072932c;0039146c clears local phase0 after that path.",
+    "checks_count": {
+      "native_schema_rows": 3,
+      "instruction_words": 11,
+      "loader_windows": 2,
+      "vtable_OPD_chain": 1
+    },
+    "scope": "Exact existing windows/schema rows only, no Ghidra query/new extraction/whole-ELF hash.",
+    "proposal_hash_checked": true,
+    "listed_input_hashes_checked": 10
+  },
+  "original_run_reuse": {
+    "review": "infrastructure/world-reset001-completed-run-independent-review001.json",
+    "review_sha256": "b9b9cc04df98e41068d1e8cb3c190184a4d68caa6badd19c27cc7ff72379322d",
+    "whole_wire_owner_media_proof_unchanged": true,
+    "independent_ordered_join_sha256": "d983043f26c8c366f6d6e591ecd1f37a338a68020d2f5e1b58874f7603a05242",
+    "connection": 1,
+    "service_token": "deb0444de6eeab54",
+    "Load_epoch": 1,
+    "Load_counter": 2454,
+    "server_Phase_publications": [
+      [
+        1184,
+        1
+      ],
+      [
+        1186,
+        2
+      ],
+      [
+        1215,
+        3
+      ],
+      [
+        1225,
+        4
+      ],
+      [
+        1229,
+        0
+      ]
+    ],
+    "feedback_completion_order": {
+      "feedback4_frame": 1224,
+      "feedback4_time": 1793283496.8993015,
+      "server_control4_frame": 1225,
+      "server_control4_time": 1793283496.9018607,
+      "feedback0_frame": 1228,
+      "feedback0_time": 1793283497.2356398,
+      "server_control0_frame": 1229
+    },
+    "visible_lifecycle": "Same recorded Guardian Down\u2192Restarting Last Checkpoint\u2192rebuilt Refinery, then fresh same-character owner and0.333444m ordinary motion. No new media download/hash or reset.",
+    "application_limit": "No live core5079 cache read or native invocation trace. Source-to-wire and ordinary same-event completion association support observation only."
+  },
+  "Ready_remains_unverified": {
+    "source_id": "sym_969f9ff1da102cd7533dcbc5",
+    "reason": "Source identifies a conditional requested-world availability fallback. The246 data do not bracket applied outer490/4a9, outer81 and0071aba4 or prove that fallback branch ran. Successful rebuild and a delivered Ready bit do not close this recipient.",
+    "not_player_readiness": true,
+    "no_status_alias_or_enum_promotion": true
+  },
+  "limits": [
+    "One ordinary Lair checkpoint-control recipient, not universal loading/phase-command behavior.",
+    "No isolated input intervention, per-value visual meaning, timing/pixel latency, individual enum aliases or sibling promotion.",
+    "Frozenv5/current exact-file compatibility, approximate video timing, read races, renderer artifacts and closure limits from246 are retained.",
+    "No master/status/runtime/controller/build changes."
+  ],
+  "proof": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/membership-load-phase-existing-independent-review001/bounded-source-wire-proof001.json",
+    "sha256": "0ab48c3b4de36d6483926b92bd08510b9160c57ebbb0ff54c25fe1946d5fea4c",
+    "readonly": true
+  },
+  "material_corrections_required": []
+}

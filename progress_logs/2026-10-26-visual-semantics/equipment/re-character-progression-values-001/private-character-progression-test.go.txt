@@ -1,0 +1,112 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+func TestVisualCharacterProgressionValuesTypedBodies(t *testing.T) {
+	d, found := investment.ProgressionByHash(529303302)
+	if !found || d.Slot != 13 || d.Runtime != 126 || d.Name != "faction_cryptarch" || len(investment.ProgressionDefinitions()) != 37 {
+		t.Fatal("embedded definition/layout differs")
+	}
+	for _, trial := range []struct {
+		total          int64
+		rank           int
+		progress, next int64
+	}{{0, 0, 0, 1500}, {1500, 1, 0, 2500}} {
+		rank, progress, next := d.Rank(trial.total)
+		if rank != trial.rank || progress != trial.progress || next != trial.next {
+			t.Fatal("exact source threshold differs", trial, rank, progress, next)
+		}
+	}
+	outputs := make(map[string][]byte)
+	for _, trial := range []struct {
+		name  string
+		value int32
+	}{{"A", 0}, {"B", 1500}, {"A2", 0}} {
+		body, err := visualCharacterProgressionBody(trial.value)
+		if err != nil || len(body) != 34 || !selectedProgressionPresent(body) {
+			t.Fatal("typed sparse progression output differs", err)
+		}
+		outputs[trial.name] = body
+	}
+	if bytes.Equal(outputs["A"], outputs["B"]) || !bytes.Equal(outputs["A"], outputs["A2"]) {
+		t.Fatal("treatment or restoration differs")
+	}
+	// Independent pristine-schema decoding consumes these actual Go outputs.
+	// This test-only path is never read by the server or private handler.
+	if directory := os.Getenv("D1_CHARACTER_PROGRESSION_ORACLE_DIR"); directory != "" {
+		if err := os.Mkdir(directory, 0755); err != nil {
+			t.Fatal(err)
+		}
+		for phase, body := range outputs {
+			if err := os.WriteFile(filepath.Join(directory, phase+".selected.bin"), body, 0644); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+}
+
+func TestVisualCharacterProgressionInputsRequireExactControl(t *testing.T) {
+	good := int32(0)
+	next := int32(1500)
+	value := visualCharacterProgressionValue{ExpectedCurrent: &good, NextCurrent: &next, ExpectedBodySHA: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+	parameters := visualCharacterProgressionParameters{CharacterID: "titan-light8", ExpectedProfileSHA: value.ExpectedBodySHA, ExpectedSourceValuesSHA: value.ExpectedBodySHA}
+	makeRequest := func() visualSemanticsProbeRequest {
+		v, err := json.Marshal(value)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p, err := json.Marshal(parameters)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return visualSemanticsProbeRequest{Domain: visualCharacterProgressionDomain, Action: "publish", Scope: "main", Field: "/Progressions/13/Values/0", BaselineID: "progression-review", Value: v, Parameters: p}
+	}
+	if _, _, err := visualCharacterProgressionInputs(makeRequest()); err != nil {
+		t.Fatal(err)
+	}
+	for _, action := range []string{"inspect", "capture", "restore", "unknown", ""} {
+		r := makeRequest()
+		r.Action = action
+		if _, _, err := visualCharacterProgressionInputs(r); err == nil {
+			t.Fatal("non-publish accepted", action)
+		}
+	}
+	for _, field := range []string{"/Progressions/13/Values/1", "/Progressions/17/Values/0", "/Progressions/13/DefinitionIndex"} {
+		r := makeRequest()
+		r.Field = field
+		if _, _, err := visualCharacterProgressionInputs(r); err == nil {
+			t.Fatal("unreviewed field accepted", field)
+		}
+	}
+	for _, n := range []int32{-1, 1, 750, 1501} {
+		r := makeRequest()
+		raw, _ := json.Marshal(map[string]any{"expected_last_published_current": 0, "next_current": n, "expected_last_published_body_sha256": value.ExpectedBodySHA})
+		r.Value = raw
+		if _, _, err := visualCharacterProgressionInputs(r); err == nil {
+			t.Fatal("unreviewed value accepted", n)
+		}
+	}
+	r := makeRequest()
+	r.Value = json.RawMessage(`{"expected_last_published_current":0,"expected_last_published_body_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}`)
+	if _, _, err := visualCharacterProgressionInputs(r); err == nil {
+		t.Fatal("missing next value accepted")
+	}
+	r = makeRequest()
+	r.Value = json.RawMessage(`{"expected_last_published_current":0,"next_current":1500,"unexpected":1}`)
+	if _, _, err := visualCharacterProgressionInputs(r); err == nil {
+		t.Fatal("unknown input accepted")
+	}
+	r = makeRequest()
+	r.Parameters = json.RawMessage(`{"character_id":"foreign","expected_profile_sha256":"bad","expected_source_values_sha256":"bad"}`)
+	if _, _, err := visualCharacterProgressionInputs(r); err == nil {
+		t.Fatal("foreign/malformed source accepted")
+	}
+}

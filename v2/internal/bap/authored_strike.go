@@ -47,6 +47,7 @@ type authoredStrikeBinding struct {
 	Collectible             *authoredStrikeCollectible // Family4: placed collectible, reported by incident1504.
 	PickupToken             uint32                     // Family35: source definition+50, copied to the drop-consume report target.
 	ObjectDestructionReport bool                       // Family4: opt into the captured named-object terminal report.
+	ObjectSourceIdentity    bool                       // Family4: retain authenticated character/join ownership for source-only recovery.
 	CaptureFilter           *StorySensorKey            // Family4: exact authored capture receiver's filter; enables qualified feedback.
 	QuestTerminalAfterQuota bool                       // Family1: accept a later named terminal only with durable current-generation quota completion.
 	QuestCombatantHash      uint32                     // Family1: unique authored quest combatant, independent of quota completion.
@@ -102,6 +103,9 @@ func (spec authoredStrikeSpec) resolve() (map[int32]resolvedStrikeScene, error) 
 		names, tokens, pickups := map[string]bool{}, map[uint32]bool{}, map[uint32]bool{}
 		for _, binding := range definition.Bindings {
 			role := binding.sourceRole()
+			if binding.ObjectSourceIdentity && (binding.Family != 4 || role != 1) {
+				return nil, fmt.Errorf("object source identity requires a primary family4 binding %s/%s", definition.ID, binding.ID)
+			}
 			if binding.QuestTerminalAfterQuota && (binding.Family != 1 || binding.QuestCombatantHash == 0 || binding.QuestCombatantHash == EmptyDefinitionHash || role != 1) {
 				return nil, fmt.Errorf("post-quota terminal requires a primary named family1 binding %s/%s", definition.ID, binding.ID)
 			}

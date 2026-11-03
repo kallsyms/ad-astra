@@ -1,0 +1,203 @@
+{
+  "date_utc": "2026-10-28T22:52:02.846863+00:00",
+  "canonical": "equipment::sym_8d3165d6550d4f47ecfa3957",
+  "status": "Source-only native tuple/derived-output route; exact Rahool widget binding unresolved",
+  "root220_status_preserved": "inconclusive / needs-more-evidence; no visual promotion",
+  "no_new_runtime_build_or_asset_extraction": true,
+  "received_layout": {
+    "selected_schema": "80801714",
+    "root8_offset_hex": "33a0",
+    "count_schema": "808047a7",
+    "count_width_bits": 7,
+    "array_schema": "80804745",
+    "capacity": 127,
+    "stride_bytes": 16,
+    "tuple_schema": "8080176b",
+    "tuple_offsets": {
+      "current": 0,
+      "second_counter": 4,
+      "third_counter": 8,
+      "definition_index": 12
+    },
+    "definition_index_type": "optional biased signed16",
+    "counter_types": "three optional biased signed32",
+    "native_original_slot13_definition": 126,
+    "scope_limit": "The codec layout and native source lookup correspond. No closed-run native pointer/readback or widget invocation was measured."
+  },
+  "native_source_path": [
+    {
+      "function": "00c46b80",
+      "binding": "Input r4 is signed16 definition index. Manager virtual+224 obtains its installed definition row. Row byte+4 dispatches source scope.",
+      "exact_character_branch": "00c46c28..00c46c80 obtains source through context virtual+8, reads +33a0 count, walks stride16, compares signed16 ID at +33b0, and returns matching tuple pointer at +33a4. Null returned when missing.",
+      "limit": "Provider class/current instance ownership is not independently observed here; source layout matches selected progression data."
+    },
+    {
+      "function": "001ccf14",
+      "binding": "Manager virtual+224, OPD0184ed20. Uses the same virtual+d4 table getter as unchecked+228/001ccf84, with an explicit index/count bound. Prior source receipt binds +d4/001d10f8 to inner root+18c ->80a60da5.",
+      "evidence": "widget-native-layout-and-windows003.json plus prior re-material-requirement-variant-001/1d10f8-progression-table-root-getter.txt"
+    },
+    {
+      "function": "008271e0",
+      "binding": "Concrete progression-output supplier, not yet named as the Rahool widget. Its input r4 is the signed16 definition index cached at state+10; input r5 and global/context checks gate processing. Input r6 is a mode flag.",
+      "tuple_read": "00827408 calls00c46b80 for that definition;0082746c reads tuple current at+0;0082745c loads definition at+0c and calls00c451ac;00827484 invokes00c450ac.",
+      "outputs": "Native evaluator rank ->state+18, remainder ->+1c, next-step amount ->+20, derived guarded fraction ->+24. A separate00c46560 return is stored at+14; its meaning is not newly assigned here. Output changes notify0076af14.",
+      "mode_limit": "When input r6 is nonzero,008274b4..c0 explicitly zeros the evaluator rank/remainder before storing derived outputs. We did not observe the actual Rahool call or flag, so this is a source gate, not the explanation of the unchanged UI."
+    }
+  ],
+  "installed_definition126": {
+    "existing_qualified_table": "80a60da5/ref80801779, SHA5e923583d06bbbdecb7e2bcb663469a805ebc6182a079726c53b05175f759157",
+    "exact_row_offset": 4064,
+    "public_hash": 529303302,
+    "scope_byte4": 1,
+    "repeat_byte5": 1,
+    "step_amounts": [
+      1500,
+      2500,
+      3000
+    ],
+    "runtime_flag_ids": [
+      2574,
+      2575,
+      2576
+    ],
+    "source_scope": "Re-read only row126 in the already extracted, manifest/header/block-qualified table. The previous232 interpretation was not substituted; same actual native table is joined through the exact manager getter now. No fresh tag extraction.",
+    "public_catalog_correction": "The current import catalog stores public manifest step totals and a declared native character-slot table hash. Its48 listed steps expand the repeated3000 tail. The distinct native curve table now independently confirms3 authored steps and repeat byte1; native UI rank labels remain unverified."
+  },
+  "exact_remaining_edge": {
+    "question": "Does the actual Rahool Reputation Details region bind this progression supplier to definition126 with enabled processing, and which output properties does it display?",
+    "supplier_direct_call_sites": [
+      "0079d8f0",
+      "0079e1dc",
+      "0079e1f4",
+      "007a6150",
+      "007b9e24",
+      "007cea34",
+      "007d36d4",
+      "007fc28c"
+    ],
+    "needed_evidence": "Exact authored vendor-screen/property binding or typed caller join that selects the supplier instance and its definition/mode inputs for the displayed reputation region. Then its numerical/bar property binding must be identified. Merely registering a progression reward-container class does not establish this relation.",
+    "next_action": "Select the relevant authored vendor-screen/property caller from existing installed UI evidence before another read/field treatment. No value sweep or boot is justified by this source-only route."
+  },
+  "discarded_or_limited_leads": [
+    {
+      "lead": "cui::c_progression_reward_item_container and c_item_progression_reward_item_container",
+      "finding": "Exact string refs/registrations recovered at007e6858/007e10f0. These are reward-container registrations, not proof of Rahool reputation-widget wiring."
+    },
+    {
+      "lead": "Immediate33a0 operand search",
+      "finding": "25 candidate instructions found, but several are unrelated global/vtable low halves. For example0029bd84 forms global018e33a0, and00f13b1c forms vtable013f33a0. They are explicitly excluded as tuple readers.00c45064 is a tuple writer, not the visual reader."
+    },
+    {
+      "lead": "Other00c46b80 callers",
+      "finding": "007c9a40 compares derived rank against a definition threshold and combines eligibility checks;007df074 derives rank into another component field+b0. Neither is automatically assigned to the displayed Rahool popup."
+    },
+    {
+      "lead": "Ghidra source coverage",
+      "finding": "Several exact addresses have no existing function in the read-only project, and info mode did not resolve function interiors. Raw pristine LLVM disassembly supplied the bounded code. Neither is consumer absence evidence."
+    }
+  ],
+  "evidence_files": [
+    {
+      "path": "widget-native-layout-and-windows003.json",
+      "bytes": 6369,
+      "sha256": "ccaf33c7e508341c19aae956ee102262e724f583a9111c6a7d279a861c089926"
+    },
+    {
+      "path": "installed-curve126-source004.json",
+      "bytes": 918,
+      "sha256": "6e9db532b94e3c6c39165a0895cc0e3ecfa7bacb7572169471475e4de70df71f"
+    },
+    {
+      "path": "equipment-progression-widget001-decompile.txt",
+      "bytes": 8235,
+      "sha256": "b26527ddfb3715b3ce1e223154902c3d491b43e51b62f910addb2970cd7cd8ea"
+    },
+    {
+      "path": "equipment-progression-widget001-refs.txt",
+      "bytes": 5522,
+      "sha256": "46bad6a5aa5ed27bf5356dc7394f04f976c8f1623d7f9e44c386399151c8bcb9"
+    },
+    {
+      "path": "equipment-progression-widget003-info.txt",
+      "bytes": 5097,
+      "sha256": "d55bba12093b18e9e6efd29adf59d4f55908f91b11852b520ccf12e70513aed7"
+    },
+    {
+      "path": "equipment-progression-widget004-readers.txt",
+      "bytes": 6606,
+      "sha256": "6c6da9ada158e6da0c32e5e501f8d3da7008c3ffb4b9f31af8a3bc6123c981e2"
+    },
+    {
+      "path": "equipment-progression-widget005-raw.txt",
+      "bytes": 3290,
+      "sha256": "57ebe9a3abc498ac9c6935e3588a7790382aeef90db80a621bb4b7f935cf7185"
+    },
+    {
+      "path": "equipment-progression-widget006-wrapper.txt",
+      "bytes": 1292,
+      "sha256": "b442e4b6de0b0f84b93e2d51a18aae2693582d05bd5c73fb0b80944160b52def"
+    },
+    {
+      "path": "equipment-progression-widget007-rank.txt",
+      "bytes": 3474,
+      "sha256": "7fe30e6be45fe4e4bdfaf66da36835969b554e4cc9f5619de61131f2d261fa54"
+    },
+    {
+      "path": "equipment-progression-widget008-return.txt",
+      "bytes": 4830,
+      "sha256": "8ea83305f48b6a4877096b30a770b17487ae1dfd1b53a7bbec8017692c9cc252"
+    },
+    {
+      "path": "equipment-progression-widget009-ui-caller.txt",
+      "bytes": 3526,
+      "sha256": "813b95ae6ca7f34a0d5ad1fe2388073bbbf9c8a44e35ffc24a86d64674f50a08"
+    },
+    {
+      "path": "equipment-progression-widget010-ui-context.txt",
+      "bytes": 5462,
+      "sha256": "e15d8ca21e67664f807711e350bb0d98281eb7ef89122a747243a65474cd59fe"
+    },
+    {
+      "path": "equipment-progression-widget011-class.txt",
+      "bytes": 1034,
+      "sha256": "12af8ddc8880567a041b859fac0de6a42bb4bc75620b49918e38e9ed1294f462"
+    },
+    {
+      "path": "equipment-progression-widget012-class-registration.txt",
+      "bytes": 1217,
+      "sha256": "41f67ea82f869d51cc935979fd57ed74b79e27b1414f6e92c7a6d545b0f66a0d"
+    },
+    {
+      "path": "equipment-progression-widget013-registration-tail.txt",
+      "bytes": 3161,
+      "sha256": "5a7d202c2f0bb68d879652089703c24b21a0debc03f1c6454a467a3af126f20f"
+    },
+    {
+      "path": "equipment-progression-widget014-ui-progress.txt",
+      "bytes": 3785,
+      "sha256": "35330d2f68dcd335589d063b67a70fa48113969afc0f54ba40ef03346c80b36e"
+    },
+    {
+      "path": "equipment-progression-widget015-direct-ui.txt",
+      "bytes": 3828,
+      "sha256": "64b1728be0be35759ae6fcb9bc396cb81942402db58648a3ff3ce788f0287451"
+    },
+    {
+      "path": "equipment-progression-widget016-output.txt",
+      "bytes": 1406,
+      "sha256": "d79138761285b0defa307d45a3345712b08c7853195d47934d09511abc0aae2f"
+    },
+    {
+      "path": "equipment-progression-widget017-config-input.txt",
+      "bytes": 2159,
+      "sha256": "5b87029a0f8e0911d06d34a655c0d627b94b1d936d38a81cf8cc833800f4b1a1"
+    }
+  ],
+  "prior_evaluator_evidence": [
+    "re-material-requirement-variant-001/c450ac-progression-rank-repeat.txt",
+    "re-material-requirement-variant-001/c451e4-talent-xp0-rank.txt",
+    "re-material-requirement-variant-001/1d10f8-progression-table-root-getter.txt"
+  ],
+  "shared_RE_state": "All read-only/nonblocking/max2CPU Ghidra windows completed; query.lock released. No program mutation or analysis. Raw ELF reads/disassembly did not acquire or modify the project.",
+  "runtime_state": "Stopped/restored equipment233; GPU handed back. No new request, cache read/write, controller input, serving build or transaction."
+}

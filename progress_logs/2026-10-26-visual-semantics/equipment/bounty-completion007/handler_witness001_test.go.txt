@@ -1,0 +1,252 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+// This private offline witness uses a copy of the closed native006B database.
+// The bounty and its counters are an explicit administrative fixture; the
+// ordinary generated handlers perform all subsequent claims and transitions.
+func TestBountyCompletion007ActualHandlers(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 60*time.Second)
+	defer cancel()
+	root := os.Getenv("D1_BOUNTY_COMPLETION_ROOT")
+	if root == "" {
+		t.Fatal("explicit isolated output root required")
+	}
+	const accountID = "pair-leader"
+	const characterID = "pair-leader:generated-destination:titan-light8"
+	const originalQuestKey = "60000021f00091f7"
+	const bountyKey = "60000021f000b007"
+	working := filepath.Join(root, "working.sqlite")
+	var store *db.Store
+	open := func() {
+		t.Helper()
+		base, err := db.Open(ctx, working, "none")
+		if err != nil {
+			t.Fatal(err)
+		}
+		store, err = base.WithAccount(ctx, accountID)
+		if err != nil {
+			base.Close()
+			t.Fatal(err)
+		}
+	}
+	open()
+	t.Cleanup(func() { store.Close() })
+	account, character, err := store.SelectedAccount(ctx)
+	if err != nil || account.ID != accountID || character.ID != characterID || character.Level != 40 || character.Light != 269 {
+		t.Fatal("closed006B identity/initial cached level/Light changed", account, character, err)
+	}
+	item, err := store.ItemByRuntimeKey(ctx, originalQuestKey)
+	if err != nil || item.RawBAPKind != 0x972c || item.CharacterID != characterID {
+		t.Fatal("actual006B acquired Complete a Bounty item missing", item, err)
+	}
+	quest, ok := investment.QuestByRawKind(0x972c)
+	if !ok || len(quest.Objectives) != 1 || quest.Objectives[0].Hash != 1801353561 || quest.Objectives[0].Target != 1 {
+		t.Fatal("actual Bounty Hunter objective changed", quest)
+	}
+	automatic, ok := investment.QuestStepTransitionByKind(0x972c)
+	if !ok || automatic.Trigger != investment.QuestTransitionAutomatic || automatic.SuccessorHash != 2186866175 {
+		t.Fatal("actual automatic successor policy changed", automatic)
+	}
+	vendor, ok := investment.QuestStepTransitionByKind(0x972d)
+	if !ok || vendor.Trigger != investment.QuestTransitionVendor || vendor.SuccessorHash != 0 || len(vendor.VendorBindings) != 1 {
+		t.Fatal("actual final vendor policy changed", vendor)
+	}
+	binding := vendor.VendorBindings[0]
+	if binding.VendorIndex != 7 || binding.EventIndex != 0 || binding.ActionIndex != 0 || binding.SaleIndex != -1 {
+		t.Fatal("actual final Xander tuple changed", binding)
+	}
+	bounty, ok := investment.QuestByRawKind(0x96fe)
+	if !ok || bounty.PublicHash != 1005944510 || len(bounty.Objectives) != 1 || bounty.Objectives[0].Hash != 1730759188 || bounty.Objectives[0].Target != 30 {
+		t.Fatal("source-qualified Invincible objective changed", bounty)
+	}
+	if _, err := store.GrantItem(ctx, db.GrantItemInput{
+		OwnerAccountID: accountID, CharacterID: characterID, RuntimeKeyHex: bountyKey,
+		RawBAPKind: int(bounty.RawKind), PublicHash: int64(bounty.PublicHash),
+		Bucket: "bounty", Container: "inventory", StackCount: 1,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	setCounter := func(value int32) {
+		t.Helper()
+		_, _, err := store.ApplyQuestProgress(ctx, db.QuestProgressMutation{
+			CharacterID: characterID, RuntimeKeyHex: bountyKey,
+			EventID: fmt.Sprintf("disclosed-bounty-completion007-fixture-%d", value), Mode: "set",
+			Objectives: []db.QuestObjectiveChange{{Hash: 1730759188, Value: value}},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	setCounter(29)
+	var records []map[string]any
+	snapshot := func() map[string]any {
+		t.Helper()
+		progress, err := store.ListQuestProgress(ctx, characterID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		claims, err := store.ListQuestRewardClaims(ctx, characterID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		bountyClaims, err := store.ListBountyClaims(ctx, characterID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		current, err := store.Character(ctx, characterID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		values, err := investment.CharacterNativeValues(current.ProgressionJSON)
+		if err != nil || len(values) != investment.NativeValueEntryCount {
+			t.Fatal("complete native scalar baseline required", err)
+		}
+		return map[string]any{"quest_progress": progress, "quest_claims": claims,
+			"bounty_claims": bountyClaims, "native_values": values, "character": current}
+	}
+	copyClosedFixture := func(name string) {
+		t.Helper()
+		if err := store.Close(); err != nil {
+			t.Fatal(err)
+		}
+		data, err := os.ReadFile(working)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, name+".sqlite"), data, 0600); err != nil {
+			t.Fatal(err)
+		}
+		open()
+	}
+	capture := func(phase string, messages []outboundMessage, request []byte, contextID uint32) {
+		t.Helper()
+		var output []map[string]any
+		for _, message := range messages {
+			output = append(output, map[string]any{"id": message.msgID, "context": message.context,
+				"payload_hex": hex.EncodeToString(message.payload)})
+		}
+		records = append(records, map[string]any{"phase": phase, "request_hex": hex.EncodeToString(request),
+			"request_context": contextID, "messages": output, "stored": snapshot()})
+	}
+	newSession := func(name string) *Session {
+		t.Helper()
+		a, c, err := store.SelectedAccount(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		s := &Session{id: name, role: "main", server: &Server{Store: store},
+			outbound: make(chan outboundBatch, 1), generatedTokenCounts: map[uint16]int{}}
+		publishInitialMissionLevelForTest(t, s, a, c)
+		return s
+	}
+	initialPayload := func() []outboundMessage {
+		t.Helper()
+		payload, err := BuildQuestInventoryUpdate(ctx, store, characterID, 701, nil, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return []outboundMessage{outboundEncryptedMessage(MsgResourceList, 701, payload)}
+	}
+	copyClosedFixture("incomplete29")
+	capture("prepared-incomplete29", initialPayload(), nil, 0)
+	request, err := hex.DecodeString("0192b000000cebebdd84cb7f4000000080")
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeMSBUintBits(request, 17, 64, 0x60000021f000b007)
+	parsed, ok := ParseUseItemRequest(request)
+	if !ok || parsed.ItemKey != 0x60000021f000b007 || parsed.RawKind != 0x96fe || parsed.Count != 1 {
+		t.Fatal("independently retained native0192 fixture mismatch", parsed)
+	}
+	before := snapshot()
+	refused := runGeneratedMutationRequest(t, ctx, newSession("bounty007-incomplete"), 701, request, nil)
+	if len(refused.messages) != 1 || !bytes.Equal(refused.messages[0].payload, buildGeneratedFailure(GeneratedTokenUseItem)) || !reflect.DeepEqual(before, snapshot()) {
+		t.Fatal("native incomplete claim did not refuse without mutation")
+	}
+	capture("ordinary0192-incomplete-refusal", refused.messages, request, 701)
+	setCounter(30)
+	copyClosedFixture("complete30")
+	capture("prepared-complete30", initialPayload(), nil, 0)
+	main := newSession("bounty007-complete")
+	claimed := runGeneratedMutationRequest(t, ctx, main, 702, request, nil)
+	if len(claimed.messages) != 2 || claimed.messages[0].msgID != MsgResourceList || !bytes.Equal(claimed.messages[1].payload, NewGeneratedStatus(GeneratedTokenUseItem, 0).Marshal()) {
+		t.Fatal("ordinary bounty claim did not publish before success")
+	}
+	if _, err := store.ItemByRuntimeKey(ctx, bountyKey); err == nil {
+		t.Fatal("claimed bounty remains")
+	}
+	if _, err := store.ItemByRuntimeKey(ctx, originalQuestKey); err == nil {
+		t.Fatal("automatic Complete a Bounty step remains")
+	}
+	claims, err := store.ListQuestRewardClaims(ctx, characterID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var successor string
+	for _, claim := range claims {
+		if claim.RuntimeKeyHex == originalQuestKey {
+			successor = claim.SuccessorKey
+		}
+	}
+	next, err := store.ItemByRuntimeKey(ctx, successor)
+	if successor == "" || err != nil || next.RawBAPKind != 0x972d {
+		t.Fatal("actual automatic transition did not create Talk to Xander", next, err)
+	}
+	afterAutomatic := snapshot()
+	if afterAutomatic["native_values"].([]int32)[25] != 200 {
+		t.Fatal("automatic transition did not persist its declared stage200")
+	}
+	if _, applied, err := store.ReconcileQuestTransitions(ctx, accountID, characterID); err != nil || applied || !reflect.DeepEqual(afterAutomatic, snapshot()) {
+		t.Fatal("automatic reconciliation consumed manual vendor step", applied, err)
+	}
+	capture("ordinary0192-success-and-automatic-successor", claimed.messages, request, 702)
+	copyClosedFixture("awaiting-xander")
+	main = newSession("bounty007-xander")
+	turnIn, err := hex.DecodeString("038887800080007fffffff00")
+	if err != nil {
+		t.Fatal(err)
+	}
+	parsedVendor, ok := ParseQuestVendorRequest(turnIn)
+	if !ok || parsedVendor != (QuestVendorRequest{Vendor: 7, Event: 0, Action: 0, Sale: -1}) {
+		t.Fatal("retained native Xander tuple mismatch", parsedVendor)
+	}
+	finished := runGeneratedMutationRequest(t, ctx, main, 703, turnIn, nil)
+	if len(finished.messages) != 2 || finished.messages[0].msgID != MsgResourceList || !bytes.Equal(finished.messages[1].payload, NewGeneratedStatus(GeneratedTokenQuestProgression, 0).Marshal()) {
+		t.Fatal("ordinary Xander turn-in did not publish before success")
+	}
+	if _, err := store.ItemByRuntimeKey(ctx, successor); err == nil {
+		t.Fatal("completed vendor step remains")
+	}
+	if snapshot()["native_values"].([]int32)[25] != -1 {
+		t.Fatal("final turn-in did not persist declared stage-1")
+	}
+	capture("ordinary0388-final-vendor-turn-in", finished.messages, turnIn, 703)
+	copyClosedFixture("finished")
+	output := map[string]any{"account": accountID, "character": characterID,
+		"original_quest_key": originalQuestKey, "fixture_bounty_key": bountyKey,
+		"successor_key": successor, "objective": quest.Objectives[0], "bounty_objective": bounty.Objectives[0],
+		"automatic_policy": automatic, "vendor_policy": vendor, "phases": records,
+		"limits": []string{"offline actual dispatcher execution only", "bounty and its29/30 counters are disclosed synthetic preparation", "no earned combat or new native UI observation"}}
+	blob, err := json.MarshalIndent(output, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "producer001.json"), append(blob, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

@@ -226,7 +226,7 @@ func TestMissionCinematicReadmissionRejectsUnqualifiedState(t *testing.T) {
 			movie := activity.cinematic
 			if defect == "mismatched-retained-movie" {
 				wrong := movie.movie
-				wrong.Phase = CinematicIdle
+				wrong.Revision = cinematicInitialRevision
 				// Deliberately publish a different typed authority through the
 				// real writer. Desired movie identity alone must not qualify it.
 				if _, err := runCinematicStoryOperation(t, previous, func(ctx context.Context) error {

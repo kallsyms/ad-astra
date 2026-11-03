@@ -1,0 +1,317 @@
+--- frozen/v2/internal/bap/actor_sensor_state.go
++++ current/v2/internal/bap/actor_sensor_state.go
+@@ -9,12 +9,20 @@
+ // belong to one actor generation; updating a route must not respawn the actor.
+ // Unknown04/05 are separate native enums, not readiness or completion flags.
+ type ActorSensorState struct {
++	// Generation identifies the fixed-actor allocation lifetime. The qualified
++	// Shank Restart transition 1 to 2 replaced the actor with Enabled held true;
++	// replacement does not establish death.
++	// Evidence: progress_logs/2026-10-26-visual-semantics/actors/f2-generation-restart.md.
+ 	Generation           *uint32
+ 	Unknown04, Unknown05 int8
+-	Enabled              bool
+-	Route                *ActorRouteState
+-	Commands             *ActorCommandChanges
+-	Passengers           *ActorPassengerState
++	// Enabled permits authored fixed-actor allocation. It is not a general
++	// despawn or visibility command: false at unchanged Generation retained the
++	// actor and visible attacks in the qualified Shank fixture (native 00256e30).
++	// Evidence: progress_logs/2026-10-26-visual-semantics/actors/f2-enabled-single.md.
++	Enabled    bool
++	Route      *ActorRouteState
++	Commands   *ActorCommandChanges
++	Passengers *ActorPassengerState
+ }
+ 
+ type ActorRouteState struct {
+--- frozen/v2/internal/bap/device_controller_state.go
++++ current/v2/internal/bap/device_controller_state.go
+@@ -23,6 +23,10 @@
+ }
+ 
+ type DeviceControllerChannel struct {
++	// On motion channel 0, Target is a normalized position, not an open flag.
++	// The SABER hatch visibly supports 0, 0.5 and 1; endpoint polarity is authored.
++	// A strictly newer positive Revision applies it. Immediate snaps to that
++	// position; false interpolates. See notes/device-motion.md for trial scope.
+ 	Target    float32
+ 	Revision  int16
+ 	Immediate bool
+--- frozen/v2/internal/bap/player_sensor_state.go
++++ current/v2/internal/bap/player_sensor_state.go
+@@ -21,9 +21,12 @@
+ // PlayerSensorState is 808022a5/80802c30. These schemas share all five children.
+ // CharacterKey is authoritative; observations must never replace that binding.
+ type PlayerSensorState struct {
+-	Core                            PlayerCore
+-	Adjustments                     []PlayerAdjustment // 80802619.+00, capacity4
+-	Level                           float32            // 80802619.+24
++	Core        PlayerCore
++	Adjustments []PlayerAdjustment // 80802619.+00, capacity4
++	// Level occupies 80802619.+24. Native sensed records at displayed level 40
++	// and Light 335 report 53.5, matching world effective rank.
++	// Downstream authoritative visual and combat effects remain unqualified.
++	Level                           float32
+ 	Unknown38, Unknown39, Unknown3A bool
+ 	CharacterKey                    uint64 // 80800646.+00, containing native+3c
+ 	Unknown44                       uint8
+--- frozen/v2/internal/bap/sensor_object_initialization.go
++++ current/v2/internal/bap/sensor_object_initialization.go
+@@ -111,9 +111,11 @@
+ // target only when Revision increases. Advancing ImmediateRevision as well
+ // makes its setter copy the target directly to the current value instead of
+ // interpolating. Each target is clamped to [0,1] by its native setter. The
+-// channels' authored meanings remain unknown: 1 does not universally mean
+-// an open door. Sensed80802a74 echoes these counters and targets, not current
+-// interpolation progress. See notes/combat-checkpoint-protocol.md.
++// channels' effects and endpoint directions depend on the authored binding.
++// The Council side shield's channel 2 endpoints 0/1 remove/restore its visible
++// panes; collision was not tested. This does not establish global polarity.
++// Sensed80802a74 echoes counters and targets, not current interpolation progress.
++// See notes/device-motion.md and notes/combat-checkpoint-protocol.md.
+ type ObjectArgumentFields struct {
+ 	Channel0Revision          int32   `json:"field0"`
+ 	Channel0ImmediateRevision int32   `json:"field1"`
+--- frozen/v2/internal/bap/server.go
++++ current/v2/internal/bap/server.go
+@@ -1242,12 +1242,12 @@
+ 	}
+ 	if s.server != nil && s.server.Store != nil {
+ 		switch token {
+-		case GeneratedTokenUseRewardPackage:
+-			if req, ok := ParseUseRewardPackageRequest(plain.Payload); ok {
+-				slog.Debug("v2 generated package-use request",
++		case GeneratedTokenUseItem:
++			if req, ok := ParseUseItemRequest(plain.Payload); ok {
++				slog.Debug("v2 generated item-use request",
+ 					"session_id", s.id,
+ 					"context", plain.Context,
+-					"package_key", fmt.Sprintf("0x%016x", req.PackageKey),
++					"item_key", fmt.Sprintf("0x%016x", req.ItemKey),
+ 					"tail", fmt.Sprintf("0x%x", req.Tail))
+ 			}
+ 		case GeneratedTokenSelectCharacter:
+@@ -1294,8 +1294,8 @@
+ 			return nil
+ 		}
+ 		return s.sendGeneratedCompletion(ctx, token, plain.Context)
+-	case GeneratedTokenUseRewardPackage:
+-		return s.handleRewardPackageUse(ctx, plain)
++	case GeneratedTokenUseItem:
++		return s.handleItemUse(ctx, plain)
+ 	case GeneratedTokenQuestProgression:
+ 		return s.handleQuestVendorReward(ctx, plain)
+ 	case GeneratedTokenVendorPurchase:
+--- frozen/v2/internal/bap/squad_sensor_state.go
++++ current/v2/internal/bap/squad_sensor_state.go
+@@ -9,13 +9,20 @@
+ type SquadSensorState struct {
+ 	// These annotations are server provenance, never native schema fields.
+ 	// They travel with an already earned allocation across supported recovery.
+-	passengerAllocationEpoch         string
+-	passengerAllocation              *earnedPassengerSquadAllocation
+-	AIObjective, Unknown08           *SensorReference
+-	Unknown10                        *[]uint32
+-	DesiredMemberCounts              *[]int16
+-	MemberSelection                  *SquadMemberSelection
+-	Generation, SpawnSeed, Unknown4C *uint32
++	passengerAllocationEpoch string
++	passengerAllocation      *earnedPassengerSquadAllocation
++	AIObjective, Unknown08   *SensorReference
++	Unknown10                *[]uint32
++	// DesiredMemberCounts is quota for each template, not an instantaneous
++	// living count. Lowering it alone retained existing actors in the qualified
++	// Refinery fixture.
++	DesiredMemberCounts *[]int16
++	MemberSelection     *SquadMemberSelection
++	// Generation identifies the allocation lifetime. A fresh lifetime retired
++	// and reallocated the qualified cohort; retirement does not establish death.
++	// Evidence: progress_logs/2026-10-26-visual-semantics/actors/f1-controlled-core.md.
++	Generation           *uint32
++	SpawnSeed, Unknown4C *uint32
+ 	// PlacementSource names another authored squad whose direct points/regions
+ 	// supply candidates. Native 0020e7b8 reads authority+0x50; 00247530 resolves
+ 	// it through 002106c0 before selection. The historical JSON key is retained.
+--- frozen/v2/internal/bap/story_effect_commands.go
++++ current/v2/internal/bap/story_effect_commands.go
+@@ -31,7 +31,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -96,7 +96,7 @@
+ 					MapBubble:          6,
+ 					Parameters:         []ActivityLifetimeParameter{},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -157,7 +157,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -180,7 +180,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -544,7 +544,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -847,7 +847,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -896,7 +896,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -916,7 +916,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -965,7 +965,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -1590,7 +1590,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -1789,7 +1789,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -1819,7 +1819,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -1839,7 +1839,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -1888,7 +1888,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -2004,7 +2004,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: false}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -2446,7 +2446,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: false}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -3010,7 +3010,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: false}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -3159,7 +3159,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: false}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -3179,7 +3179,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: false}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -3244,7 +3244,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: false}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,

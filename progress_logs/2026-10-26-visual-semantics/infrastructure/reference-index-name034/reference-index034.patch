@@ -1,0 +1,530 @@
+--- a/v2/internal/bap/selected_account_core.go
++++ b/v2/internal/bap/selected_account_core.go
+@@ -713,7 +713,7 @@
+ 			b.active = false
+ 		}
+ 		if authority.Current != nil && authority.Current.Index >= 0 && (core.Role == SelectedAccountPrimaryStream || ownsCurrent) {
+-			core.Globals.InsertionPoint, core.Globals.ReferenceHash = authority.Current.Index, authority.Current.Hash
++			core.Globals.ReferenceIndex, core.Globals.ReferenceHash = authority.Current.Index, authority.Current.Hash
+ 			var err error
+ 			b.global, err = core.Globals.Marshal()
+ 			if err != nil {
+--- a/v2/internal/bap/offline_guardian_encounter_test.go
++++ b/v2/internal/bap/offline_guardian_encounter_test.go
+@@ -101,7 +101,7 @@
+ 							// A full preloaded scene can precede Current. Prove its local
+ 							// authored keys from this earlier snapshot and earlier load;
+ 							// do not misclassify it as the withdrawn previous Current.
+-							index := core.Globals.InsertionPoint
++							index := core.Globals.ReferenceIndex
+ 							if len(core.Membership.Load) != 0 {
+ 								load, err := ParseMembershipLoadState(core.Membership.Load)
+ 								if err != nil {
+--- a/v2/internal/bap/guardian_completion_delivery_test.go
++++ b/v2/internal/bap/guardian_completion_delivery_test.go
+@@ -98,7 +98,7 @@
+ 			core.setCinematicLifecycle(movieKey, cinematicPlaying)
+ 			core.Load.GoalPhase = 0
+ 			core.Load.Goal = WorldLoadReference{Index: guardianShipCinematicBubble, Hash: EmptyDefinitionHash}
+-			core.Globals.InsertionPoint = guardianShipCinematicBubble
++			core.Globals.ReferenceIndex = guardianShipCinematicBubble
+ 			s.towerBubble.current = &bubbleReference{Index: guardianShipCinematicBubble, Ordinal: guardianShipCinematicBubble, Hash: EmptyDefinitionHash, Kind: 1}
+ 			s.restorationSent = map[string]bool{"guardian-gameplay-current": true, "guardian-effect/ready": true, "guardian-effect/ship-ready": true, "guardian-effect/ship-cinematic": true}
+ 			_, world := core.publicationGameplayClock()
+--- a/v2/internal/bap/activity_checkpoint_persistence_test.go
++++ b/v2/internal/bap/activity_checkpoint_persistence_test.go
+@@ -66,7 +66,7 @@
+ 			phaseIndex := max(int(ordinal), 0)
+ 			phase := crotasEndPhases[phaseIndex]
+ 			core := primary.selectedCore
+-			if core.Globals.InsertionPoint != phase.MapBubble<<3 || core.Definition.InitialInsertion != phase.MapBubble<<3 || core.Globals.Descriptor.CheckpointOrdinal != ordinal {
++			if core.Globals.ReferenceIndex != phase.MapBubble<<3 || core.Definition.InitialInsertion != phase.MapBubble<<3 || core.Globals.Descriptor.CheckpointOrdinal != ordinal {
+ 				t.Fatal("checkpoint admission selected wrong native load", core.Globals)
+ 			}
+ 			if got := activity.game.Snapshot().State["phase"]; got != phase.ID {
+--- a/v2/internal/bap/mission_player_sequence.go
++++ b/v2/internal/bap/mission_player_sequence.go
+@@ -33,7 +33,7 @@
+ 		load.receipt.core == core && load.receipt.generation == d.generation &&
+ 		load.receipt.written.Load() && !load.receipt.retired.Load() &&
+ 		(core.Load.GoalPhase == 2 || core.Load.GoalPhase == 3) && core.Load.Goal == load.target &&
+-		core.Globals.InsertionPoint == load.target.Index && core.Globals.ReferenceHash == load.target.Hash
++		core.Globals.ReferenceIndex == load.target.Index && core.Globals.ReferenceHash == load.target.Hash
+ }
+ 
+ func (d *missionPlayerSequenceDomain) owns(core *selectedAccountCore, s *Session) bool {
+@@ -45,7 +45,7 @@
+ 
+ func (core *selectedAccountCore) prepareMissionPlayerSequenceLoad(s *Session, receipt *missionPublicationReceipt, target WorldLoadReference) {
+ 	if receipt == nil || receipt.core != core || receipt.generation != s.resourceJoinGeneration ||
+-		core.Load.GoalPhase != 2 || core.Load.Goal != target || core.Globals.InsertionPoint != target.Index ||
++		core.Load.GoalPhase != 2 || core.Load.Goal != target || core.Globals.ReferenceIndex != target.Index ||
+ 		core.Globals.ReferenceHash != target.Hash || core.Role != SelectedAccountPrimaryStream || s.towerBubble.current == nil ||
+ 		s.towerBubble.current.Index < 0 || s.towerBubble.current.Index == target.Index {
+ 		return // Same-current publications cannot rewind a received highwater.
+--- a/v2/internal/bap/mission_player_sequence_test.go
++++ b/v2/internal/bap/mission_player_sequence_test.go
+@@ -328,7 +328,7 @@
+ 			receipt := &missionPublicationReceipt{core: core, generation: 7}
+ 			target := WorldLoadReference{Index: 144, Hash: EmptyDefinitionHash}
+ 			core.Load.GoalPhase, core.Load.Goal = 2, target
+-			core.Globals.InsertionPoint, core.Globals.ReferenceHash = target.Index, target.Hash
++			core.Globals.ReferenceIndex, core.Globals.ReferenceHash = target.Index, target.Hash
+ 			core.prepareMissionPlayerSequenceLoad(s, receipt, target)
+ 			receipt.written.Store(true)
+ 			test.change(s, core, receipt)
+@@ -600,8 +600,8 @@
+ 		{"different-goal", func(_ *Session, core *selectedAccountCore, _ *missionPlayerSequenceLoad) { core.Load.Goal.Index = 104 }},
+ 		{"different-goal-hash", func(_ *Session, core *selectedAccountCore, _ *missionPlayerSequenceLoad) { core.Load.Goal.Hash++ }},
+ 		{"different-load-token", func(_ *Session, core *selectedAccountCore, _ *missionPlayerSequenceLoad) { core.Load.Goal.Unknown00++ }},
+-		{"different-insertion", func(_ *Session, core *selectedAccountCore, _ *missionPlayerSequenceLoad) {
+-			core.Globals.InsertionPoint = 104
++		{"different-reference-index", func(_ *Session, core *selectedAccountCore, _ *missionPlayerSequenceLoad) {
++			core.Globals.ReferenceIndex = 104
+ 		}},
+ 		{"different-reference-hash", func(_ *Session, core *selectedAccountCore, _ *missionPlayerSequenceLoad) {
+ 			core.Globals.ReferenceHash++
+--- a/v2/internal/bap/destination_startup_delivery_test.go
++++ b/v2/internal/bap/destination_startup_delivery_test.go
+@@ -357,7 +357,7 @@
+ 			if err := s.resumePendingMissionPublications(ctx); err != nil {
+ 				t.Fatal(err)
+ 			}
+-			if !batch.receipt.written.Load() || !core.Startup.PlayableRequested || core.Load.GoalPhase != 2 || core.Load.Goal != core.Startup.Playable || core.Globals.InsertionPoint != core.Startup.Playable.Index || core.Membership.Revision != beforeRevision+1 || core.MissionAuthority[key].(CinematicSensorState).Revision != cinematicClearRevision || core.MissionPublishing {
++			if !batch.receipt.written.Load() || !core.Startup.PlayableRequested || core.Load.GoalPhase != 2 || core.Load.Goal != core.Startup.Playable || core.Globals.ReferenceIndex != core.Startup.Playable.Index || core.Membership.Revision != beforeRevision+1 || core.MissionAuthority[key].(CinematicSensorState).Revision != cinematicClearRevision || core.MissionPublishing {
+ 				t.Fatal("retirement retry did not commit its single playable transition")
+ 			}
+ 			if err := s.resumePendingMissionPublications(ctx); err != nil || core.Membership.Revision != beforeRevision+1 {
+--- a/v2/internal/bap/guardian_delivery_test.go
++++ b/v2/internal/bap/guardian_delivery_test.go
+@@ -87,7 +87,7 @@
+ 		t.Fatal(err)
+ 	}
+ 	old.towerBubble.current = &bubbleReference{Index: 104, Ordinal: 104, Hash: EmptyDefinitionHash, Kind: 1}
+-	old.selectedCore.Globals.InsertionPoint = 104
++	old.selectedCore.Globals.ReferenceIndex = 104
+ 	old.restorationSent = map[string]bool{"guardian-gameplay-current": true}
+ 	old.outbound = make(chan outboundBatch, 1)
+ 	conn := &storyPartialWriteConn{}
+--- a/v2/internal/bap/regicide_test.go
++++ b/v2/internal/bap/regicide_test.go
+@@ -592,7 +592,7 @@
+ 	}
+ 	load, err := ParseMembershipLoadState(membership.Load)
+ 	if err != nil || load.GoalPhase != 2 || load.Goal.Index != 0 || load.Goal.Hash != EmptyDefinitionHash ||
+-		primary.selectedCore.Globals.InsertionPoint != 0 {
++		primary.selectedCore.Globals.ReferenceIndex != 0 {
+ 		t.Fatal("Founts zero index was omitted or replaced by Transept", load, err)
+ 	}
+ 	if err := finishStoryBatch(primary, failed); !errors.Is(err, io.ErrClosedPipe) {
+--- a/v2/internal/bap/destination_startup_test.go
++++ b/v2/internal/bap/destination_startup_test.go
+@@ -229,7 +229,7 @@
+ 				if err != nil {
+ 					t.Fatal("retirement did not publish playable load", err)
+ 				}
+-				if core.Load.GoalPhase != 2 || core.Globals.InsertionPoint != startup.Playable.Index {
++				if core.Load.GoalPhase != 2 || core.Globals.ReferenceIndex != startup.Playable.Index {
+ 					t.Fatal("playable global/membership load disagrees")
+ 				}
+ 				startupLoad(t, s, req, ctx, 3, initialGoal)
+--- a/v2/internal/bap/selected_account_withdrawal_test.go
++++ b/v2/internal/bap/selected_account_withdrawal_test.go
+@@ -228,7 +228,7 @@
+ 	core.City.Phase = 2
+ 	core.City.Lifetime.Phase = ActivityLifetimePhase(8)
+ 	core.City.Lifetime.PhaseIndex = 2
+-	core.Globals.InsertionPoint = 26
++	core.Globals.ReferenceIndex = 26
+ 	core.Load.Goal = WorldLoadReference{Unknown00: 2, Index: 26, Hash: EmptyDefinitionHash}
+ 	core.Load.GoalPhase = 0
+ 	core.Membership.Load = core.Load.Marshal()
+--- a/v2/internal/bap/destination_startup.go
++++ b/v2/internal/bap/destination_startup.go
+@@ -323,7 +323,7 @@
+ 		load := core.Load
+ 		load.GoalPhase, load.Goal = 2, startup.Playable
+ 		globals := core.Globals
+-		globals.InsertionPoint, globals.ReferenceHash = startup.Playable.Index, startup.Playable.Hash
++		globals.ReferenceIndex, globals.ReferenceHash = startup.Playable.Index, startup.Playable.Hash
+ 		body, err := globals.Marshal()
+ 		if err != nil {
+ 			return nil, err
+@@ -335,7 +335,7 @@
+ 		publication.rows = append(publication.rows,
+ 			publication.wire.generatedResponse(token, SAGlobalActivityState, body),
+ 			publication.wire.generatedResponse(token, SAReplicateMembership, membership.marshal()))
+-		publication.destinationLoad = &destinationPlayablePublication{before: core.Load, load: load, insertion: globals.InsertionPoint, referenceHash: globals.ReferenceHash, priorInsertion: core.Globals.InsertionPoint, priorReferenceHash: core.Globals.ReferenceHash, revision: membership.Revision}
++		publication.destinationLoad = &destinationPlayablePublication{before: core.Load, load: load, referenceIndex: globals.ReferenceIndex, referenceHash: globals.ReferenceHash, priorReferenceIndex: core.Globals.ReferenceIndex, priorReferenceHash: core.Globals.ReferenceHash, revision: membership.Revision}
+ 		// Reserve the outgoing revision so a client acknowledgment arriving
+ 		// before the writer callback can be retained by the ordinary C24 path.
+ 		core.Membership.Revision = membership.Revision
+@@ -344,10 +344,10 @@
+ }
+ 
+ type destinationPlayablePublication struct {
+-	before, load                      MembershipLoadState
+-	insertion, priorInsertion         int32
+-	referenceHash, priorReferenceHash uint32
+-	revision                          uint32
++	before, load                        MembershipLoadState
++	referenceIndex, priorReferenceIndex int32
++	referenceHash, priorReferenceHash   uint32
++	revision                            uint32
+ }
+ 
+ func (core *selectedAccountCore) acknowledgeDestinationObservations(revisions map[StorySensorKey]uint64, load *destinationPlayablePublication) {
+@@ -365,8 +365,8 @@
+ 		if core.Load.Goal == load.before.Goal && core.Load.GoalPhase == load.before.GoalPhase {
+ 			core.Load.GoalPhase, core.Load.Goal = load.load.GoalPhase, load.load.Goal
+ 		}
+-		if core.Globals.InsertionPoint == load.priorInsertion && core.Globals.ReferenceHash == load.priorReferenceHash {
+-			core.Globals.InsertionPoint, core.Globals.ReferenceHash = load.insertion, load.referenceHash
++		if core.Globals.ReferenceIndex == load.priorReferenceIndex && core.Globals.ReferenceHash == load.priorReferenceHash {
++			core.Globals.ReferenceIndex, core.Globals.ReferenceHash = load.referenceIndex, load.referenceHash
+ 		}
+ 		core.Membership.Load = core.Load.Marshal()
+ 		core.Membership.Revision = max(core.Membership.Revision, load.revision)
+--- a/v2/internal/bap/city_publication_test.go
++++ b/v2/internal/bap/city_publication_test.go
+@@ -160,7 +160,7 @@
+ 	core.Load.Goal = WorldLoadReference{Unknown00: 2, Index: 26, Hash: EmptyDefinitionHash}
+ 	core.Load.GoalPhase = 2
+ 	core.Membership.Load = core.Load.Marshal()
+-	core.Globals.InsertionPoint = 26
++	core.Globals.ReferenceIndex = 26
+ 	if _, err := core.destinationSensorSnapshot(26, true); err != nil {
+ 		t.Fatal(err)
+ 	}
+--- a/v2/internal/bap/awoken_av_test.go
++++ b/v2/internal/bap/awoken_av_test.go
+@@ -51,7 +51,7 @@
+ 				if err != nil {
+ 					t.Fatal(err)
+ 				}
+-				secondLoad = globals.InsertionPoint == awokenSecondSlice
++				secondLoad = globals.ReferenceIndex == awokenSecondSlice
+ 			}
+ 			if secondLoad {
+ 				failed = batch
+--- a/v2/internal/bap/guardian_bubble.go
++++ b/v2/internal/bap/guardian_bubble.go
+@@ -10,7 +10,7 @@
+ 	if err != nil {
+ 		return body
+ 	}
+-	state.InsertionPoint, state.ReferenceHash = ref.Index, ref.Hash
++	state.ReferenceIndex, state.ReferenceHash = ref.Index, ref.Hash
+ 	out, err := state.Marshal()
+ 	if err != nil {
+ 		return body
+--- a/v2/internal/bap/guardian_generation.go
++++ b/v2/internal/bap/guardian_generation.go
+@@ -181,7 +181,7 @@
+ 			core.Load.GoalPhase = 2
+ 			core.Load.Goal = WorldLoadReference{Unknown00: 2, Index: 112, Hash: 0xeaec2335}
+ 			core.Membership.Load = core.Load.Marshal()
+-			core.Globals.InsertionPoint = 112
++			core.Globals.ReferenceIndex = 112
+ 			life := core.guardianLifetime()
+ 			life.PhaseIndex = 1
+ 			life.PhaseHash = authoredPhaseHash("cosmo_m0_phase00_highway")
+--- a/v2/internal/bap/activity_global_definition.go
++++ b/v2/internal/bap/activity_global_definition.go
+@@ -47,7 +47,7 @@
+ 	if len(d.ActivityIdentifier) > 40 || d.BubbleCount < 0 || d.BubbleCount > 64 || in.InstanceTime.Unix() < 0 {
+ 		return GlobalActivityState{}, fmt.Errorf("invalid global activity definition or instance time")
+ 	}
+-	s := GlobalActivityState{Unknown00: true, Unknown01: true, BubbleCount: d.BubbleCount, InsertionPoint: d.InitialInsertion, ReferenceHash: d.InitialSpawnHash, ResourceChecksum: d.PrimaryChecksum, Unknown60: true, Unknown518: EmptyDefinitionHash, WorldServerTime: uint64(in.InstanceTime.Unix()), Descriptor: ActivityDescriptor{Unknown01: d.ResolverControl, ResolvedIndex: d.ActivityIndex, CheckpointOrdinal: -1, IdentifierHash: EmptyDefinitionHash}, ActiveActivityIndex: d.ActivityIndex, Unknown62A: -1, Unknown62C: -1}
++	s := GlobalActivityState{Unknown00: true, Unknown01: true, BubbleCount: d.BubbleCount, ReferenceIndex: d.InitialInsertion, ReferenceHash: d.InitialSpawnHash, ResourceChecksum: d.PrimaryChecksum, Unknown60: true, Unknown518: EmptyDefinitionHash, WorldServerTime: uint64(in.InstanceTime.Unix()), Descriptor: ActivityDescriptor{Unknown01: d.ResolverControl, ResolvedIndex: d.ActivityIndex, CheckpointOrdinal: -1, IdentifierHash: EmptyDefinitionHash}, ActiveActivityIndex: d.ActivityIndex, Unknown62A: -1, Unknown62C: -1}
+ 	copy(s.ActivityIdentifier[:], d.ActivityIdentifier)
+ 	for i := range s.BubbleStates {
+ 		s.BubbleStates[i] = -1
+@@ -66,10 +66,10 @@
+ 		s.Variables = append(s.Variables, in.CharacterGlobals.Variables()...)
+ 	} else {
+ 		s.ResourceChecksum = d.WorldChecksum
+-		s.InsertionPoint, s.ReferenceHash = 0, 0
++		s.ReferenceIndex, s.ReferenceHash = 0, 0
+ 	}
+ 	if ref := in.CurrentReference; ref != nil {
+-		s.InsertionPoint = ref.Ordinal
++		s.ReferenceIndex = ref.Ordinal
+ 		s.ReferenceHash = ref.Hash
+ 	}
+ 	return s, nil
+--- a/v2/internal/bap/global_activity_state.go
++++ b/v2/internal/bap/global_activity_state.go
+@@ -119,7 +119,10 @@
+ 	Unknown08                       uint64
+ 	BubbleCount                     int32
+ 	BubbleStates                    [64]int8
+-	InsertionPoint                  int32
++	// ReferenceIndex seeds the world-controller reference. Native bootstrap
++	// copies it to reference+0 and+8; the server later echoes Current.Index.
++	// General reference Ordinal and Index remain distinct.
++	ReferenceIndex int32 `json:"InsertionPoint"`
+ 	// ReferenceHash seeds the initial world-controller reference. The server
+ 	// later echoes Current.Hash here; native spawn-selection meaning is unresolved.
+ 	ReferenceHash    uint32 `json:"SpawnHash"`
+@@ -140,7 +143,7 @@
+ }
+ 
+ func (s GlobalActivityState) Marshal() ([]byte, error) {
+-	if s.BubbleCount < 0 || s.BubbleCount > 64 || s.InsertionPoint < -1 || s.InsertionPoint > 1022 || len(s.Variables) > 50 || len(s.OptionalIndices) > 50 || s.Descriptor.Unknown01 < -1 || s.Descriptor.Unknown01 > 6 {
++	if s.BubbleCount < 0 || s.BubbleCount > 64 || s.ReferenceIndex < -1 || s.ReferenceIndex > 1022 || len(s.Variables) > 50 || len(s.OptionalIndices) > 50 || s.Descriptor.Unknown01 < -1 || s.Descriptor.Unknown01 > 6 {
+ 		return nil, fmt.Errorf("global activity state exceeds native bounds")
+ 	}
+ 	var w SchemaBitWriter
+@@ -152,7 +155,7 @@
+ 	for _, v := range s.BubbleStates {
+ 		w.WriteUint(uint64(uint8(v)^0x80), 8)
+ 	}
+-	w.WriteUint(uint64(s.InsertionPoint+1), 10)
++	w.WriteUint(uint64(s.ReferenceIndex+1), 10)
+ 	w.WriteUint(uint64(s.ReferenceHash), 32)
+ 	w.WriteUint(uint64(s.ResourceChecksum), 32)
+ 	w.WriteBit(s.Unknown60)
+@@ -212,7 +215,7 @@
+ 	for i := range s.BubbleStates {
+ 		s.BubbleStates[i] = int8(uint8(r.u(8)) ^ 0x80)
+ 	}
+-	s.InsertionPoint = int32(r.u(10)) - 1
++	s.ReferenceIndex = int32(r.u(10)) - 1
+ 	s.ReferenceHash = uint32(r.u(32))
+ 	s.ResourceChecksum = uint32(r.u(32))
+ 	s.Unknown60 = r.bit()
+--- a/v2/internal/bap/last_rites_travel_test.go
++++ b/v2/internal/bap/last_rites_travel_test.go
+@@ -139,7 +139,7 @@
+ 	}
+ 	first := attempts[0]
+ 	global, err := ParseGlobalActivityState(first[0].Body)
+-	if err != nil || global.InsertionPoint != 32 || global.ReferenceHash != EmptyDefinitionHash {
++	if err != nil || global.ReferenceIndex != 32 || global.ReferenceHash != EmptyDefinitionHash {
+ 		t.Fatal("travel global did not select the declared Lens/default insertion", global, err)
+ 	}
+ 	membership, ok := decodeTowerMembership(first[1].Body)
+--- a/v2/internal/bap/city_publication.go
++++ b/v2/internal/bap/city_publication.go
+@@ -177,7 +177,7 @@
+ 		city.selectPhase(1)
+ 		core.Load.Goal = WorldLoadReference{Unknown00: 2, Index: 26, Hash: EmptyDefinitionHash}
+ 		core.Load.GoalPhase = 2
+-		core.Globals.InsertionPoint = 26
++		core.Globals.ReferenceIndex = 26
+ 		loadChanged = true
+ 	case cityCountdown:
+ 		city.countdownPending = true
+--- a/v2/internal/bap/story_auxiliary_public_target_test.go
++++ b/v2/internal/bap/story_auxiliary_public_target_test.go
+@@ -235,7 +235,7 @@
+ 			current.Peer.Owner = core.Join.ServiceToken
+ 			runCheckpointExpiryRequest(t, fresh, postResetPreloadRequest(fresh, worldAuthority{Current: current, State: resourcePointer(int8(5))}))
+ 			if reference, committed := core.sceneReference(&fresh.towerBubble); reference == nil || reference.Index != 0 || !committed ||
+-				!core.ClientSceneInitialized || core.Globals.InsertionPoint != 0 || fresh.activity != nil {
++				!core.ClientSceneInitialized || core.Globals.ReferenceIndex != 0 || fresh.activity != nil {
+ 				t.Fatal("actual owned Current could not initialize the unbound public scene")
+ 			}
+ 		})
+@@ -328,7 +328,7 @@
+ 			}
+ 			if name == "public current" {
+ 				runCheckpointExpiryRequest(t, fresh, postResetPreloadRequest(fresh, first))
+-				if core.AuxiliaryScene == nil || core.AuxiliaryScene.Index != 0 || core.Globals.InsertionPoint != 0 || fresh.activity != nil {
++				if core.AuxiliaryScene == nil || core.AuxiliaryScene.Index != 0 || core.Globals.ReferenceIndex != 0 || fresh.activity != nil {
+ 					t.Fatal("ordinary unbound public source-first admission changed")
+ 				}
+ 			}
+--- a/v2/internal/bap/offline_global_current_audit_test.go
++++ b/v2/internal/bap/offline_global_current_audit_test.go
+@@ -66,7 +66,7 @@
+ 					}
+ 					currents++
+ 					pending = append(pending, frame.Order)
+-					t.Logf("Current frame%d new%d oldGlobal%d serverGoal%d/%d clientGoal%+v state%v", frame.Order, authority.Current.Index, globals.InsertionPoint, load.GoalPhase, load.Goal.Index, goal, state)
++					t.Logf("Current frame%d new%d oldGlobal%d serverGoal%d/%d clientGoal%+v state%v", frame.Order, authority.Current.Index, globals.ReferenceIndex, load.GoalPhase, load.Goal.Index, goal, state)
+ 					continue
+ 				}
+ 				if frame.ID != MsgSelectedAccountResp {
+@@ -97,7 +97,7 @@
+ 					haveGlobals = true
+ 					publications++
+ 					if len(pending) != 0 {
+-						t.Logf("Next global frame%d context%d insertion%d serverGoal%d afterCurrents%v", frame.Order, frame.Context, globals.InsertionPoint, load.GoalPhase, pending)
++						t.Logf("Next global frame%d context%d insertion%d serverGoal%d afterCurrents%v", frame.Order, frame.Context, globals.ReferenceIndex, load.GoalPhase, pending)
+ 						pending = nil
+ 					}
+ 				}
+--- a/v2/internal/bap/the_wakening_test.go
++++ b/v2/internal/bap/the_wakening_test.go
+@@ -433,7 +433,7 @@
+ 	}
+ 	publishedGlobal, err := ParseGlobalActivityState(globalBody)
+ 	if err != nil || !core.Published || publishedGlobal.ResourceChecksum != wakeningFixture(t).word(t, "80d4c0a8", 8) ||
+-		publishedGlobal.InsertionPoint != 48 || publishedGlobal.ReferenceHash != theWakeningInitialSpawn {
++		publishedGlobal.ReferenceIndex != 48 || publishedGlobal.ReferenceHash != theWakeningInitialSpawn {
+ 		t.Fatalf("authenticated admission published the wrong resource checksum/start: %+v, %v", publishedGlobal, err)
+ 	}
+ 	assertCold := func() {
+--- a/v2/internal/bap/a_kell_rising_test.go
++++ b/v2/internal/bap/a_kell_rising_test.go
+@@ -261,7 +261,7 @@
+ 		t.Fatal(err)
+ 	}
+ 	published, err := ParseGlobalActivityState(body)
+-	if err != nil || !primary.selectedCore.Published || published.InsertionPoint != 8 ||
++	if err != nil || !primary.selectedCore.Published || published.ReferenceIndex != 8 ||
+ 		published.ReferenceHash != sourceGroup || published.ResourceChecksum != 0x894f8cef ||
+ 		aKellRisingDefinition().Mission.Startup.Playable.Hash != sourceGroup {
+ 		t.Fatal("ordinary authenticated publication did not retain the source-named insertion", published, err)
+--- a/v2/internal/bap/generated_mission_binding.go
++++ b/v2/internal/bap/generated_mission_binding.go
+@@ -100,7 +100,7 @@
+ 	}
+ 	core.VisitedScenes = old.VisitedScenes
+ 	core.ResumedMission = true
+-	core.ResumedScene = old.Globals.InsertionPoint
++	core.ResumedScene = old.Globals.ReferenceIndex
+ 	if previous.towerBubble.current != nil && previous.towerBubble.current.Index >= 0 && core.ResumedScene >= 0 {
+ 		core.ResumedScene = previous.towerBubble.current.Index
+ 	}
+@@ -190,7 +190,7 @@
+ 			goal = WorldLoadReference{Unknown00: 2, Index: core.ResumedScene, Hash: EmptyDefinitionHash}
+ 		}
+ 		core.Load.GoalPhase, core.Load.Goal = 2, goal
+-		core.Globals.InsertionPoint, core.Globals.ReferenceHash = goal.Index, goal.Hash
++		core.Globals.ReferenceIndex, core.Globals.ReferenceHash = goal.Index, goal.Hash
+ 		core.Membership.Load = core.Load.Marshal()
+ 	}
+ 	core.Publication.recovery = retainReplicationRecovery(old)
+--- a/v2/internal/bap/mission_load.go
++++ b/v2/internal/bap/mission_load.go
+@@ -31,7 +31,7 @@
+ 			}
+ 			prepared.Load.GoalPhase, prepared.Load.Goal = 2, c.target
+ 			prepared.Membership.Load = prepared.Load.Marshal()
+-			prepared.Globals.InsertionPoint, prepared.Globals.ReferenceHash = c.target.Index, c.target.Hash
++			prepared.Globals.ReferenceIndex, prepared.Globals.ReferenceHash = c.target.Index, c.target.Hash
+ 		}
+ 		wire := *s.restorationWire()
+ 		rows, membership, err := prepared.activityLoadRows(&wire, s.serviceToken)
+--- a/v2/internal/bap/guardian_lifecycle_test.go
++++ b/v2/internal/bap/guardian_lifecycle_test.go
+@@ -43,7 +43,7 @@
+ 		t.Fatal(err)
+ 	}
+ 	s.towerBubble.current = &bubbleReference{Index: 104, Ordinal: 104, Hash: EmptyDefinitionHash, Kind: 1}
+-	s.selectedCore.Globals.InsertionPoint = 104
++	s.selectedCore.Globals.ReferenceIndex = 104
+ 	prepareMissionResourcesForTest(t, main, s, "guardian-intro")
+ 	s.restorationSent = map[string]bool{"guardian-gameplay-current": true}
+ 	publishInitialMissionLevelForTest(t, main, account, character)
+--- a/v2/internal/bap/mission_cinematic.go
++++ b/v2/internal/bap/mission_cinematic.go
+@@ -398,9 +398,9 @@
+ // C15 may independently retain a newer Current while the writer is in flight.
+ func (s *Session) prepareMissionSceneLoad(target WorldLoadReference) ([]SelectedAccountResponse, *missionSceneLoadPublication, error) {
+ 	core := s.selectedCore
+-	publication := &missionSceneLoadPublication{target: target, before: core.Load, priorIndex: core.Globals.InsertionPoint, priorReferenceHash: core.Globals.ReferenceHash}
++	publication := &missionSceneLoadPublication{target: target, before: core.Load, priorIndex: core.Globals.ReferenceIndex, priorReferenceHash: core.Globals.ReferenceHash}
+ 	globals := core.Globals
+-	globals.InsertionPoint, globals.ReferenceHash = target.Index, target.Hash
++	globals.ReferenceIndex, globals.ReferenceHash = target.Index, target.Hash
+ 	body, err := globals.Marshal()
+ 	if err != nil {
+ 		return nil, nil, err
+@@ -429,8 +429,8 @@
+ 	if core.Load.Goal == load.before.Goal && core.Load.GoalPhase == load.before.GoalPhase {
+ 		core.Load.GoalPhase, core.Load.Goal = 2, load.target
+ 	}
+-	if core.Globals.InsertionPoint == load.priorIndex && core.Globals.ReferenceHash == load.priorReferenceHash {
+-		core.Globals.InsertionPoint, core.Globals.ReferenceHash = load.target.Index, load.target.Hash
++	if core.Globals.ReferenceIndex == load.priorIndex && core.Globals.ReferenceHash == load.priorReferenceHash {
++		core.Globals.ReferenceIndex, core.Globals.ReferenceHash = load.target.Index, load.target.Hash
+ 	}
+ 	core.Membership.Load = core.Load.Marshal()
+ 	core.Membership.Revision = max(core.Membership.Revision, load.revision)
+--- /dev/null
++++ b/v2/internal/bap/global_activity_reference_index_test.go
+@@ -0,0 +1,80 @@
++package bap
++
++import (
++	"bytes"
++	_ "embed"
++	"encoding/hex"
++	"encoding/json"
++	"testing"
++)
++
++//go:embed testdata/global-activity-unknown60-native.json
++var globalActivityReferenceIndexFixture []byte
++
++func TestGlobalActivityReferenceIndexLegacyJSONAndNativeBits(t *testing.T) {
++	var fixture struct {
++		BodyHex string `json:"body_hex"`
++	}
++	if err := json.Unmarshal(globalActivityReferenceIndexFixture, &fixture); err != nil {
++		t.Fatal(err)
++	}
++	original, err := hex.DecodeString(fixture.BodyHex)
++	if err != nil {
++		t.Fatal(err)
++	}
++	state, err := ParseGlobalActivityState(original)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, test := range []struct {
++		name  string
++		index int32
++	}{
++		{"retained", state.ReferenceIndex},
++		{"absent-sentinel", -1},
++		{"maximum-wire-value", 1022},
++	} {
++		t.Run(test.name, func(t *testing.T) {
++			state := state
++			state.ReferenceIndex = test.index
++			legacy, err := json.Marshal(state)
++			if err != nil {
++				t.Fatal(err)
++			}
++			var fields map[string]json.RawMessage
++			if err := json.Unmarshal(legacy, &fields); err != nil {
++				t.Fatal(err)
++			}
++			if _, exists := fields["ReferenceIndex"]; exists {
++				t.Fatal("reference Go name changed the legacy JSON format")
++			}
++			var actual int32
++			if err := json.Unmarshal(fields["InsertionPoint"], &actual); err != nil || actual != test.index {
++				t.Fatal("legacy InsertionPoint key", actual, err)
++			}
++			var restored GlobalActivityState
++			if err := json.Unmarshal(legacy, &restored); err != nil || restored.ReferenceIndex != test.index {
++				t.Fatal("legacy JSON input did not preserve the reference index", err)
++			}
++			body, err := restored.Marshal()
++			if err != nil {
++				t.Fatal(err)
++			}
++			// The independently native-decoded generated Council003 S01 puts
++			// the biased10-bit +54 operand at bits611..620. These are codec
++			// boundary values, not proposed playable insertion-point choices.
++			want := bytes.Clone(original)
++			for bit := 0; bit < 10; bit++ {
++				offset := 611 + bit
++				mask := byte(1 << (7 - offset%8))
++				want[offset/8] &^= mask
++				if uint32(test.index+1)&(uint32(1)<<(9-bit)) != 0 {
++					want[offset/8] |= mask
++				}
++			}
++			if !bytes.Equal(body, want) {
++				t.Fatal("whole S01 changed outside the reference-index bits")
++			}
++		})
++	}
++}

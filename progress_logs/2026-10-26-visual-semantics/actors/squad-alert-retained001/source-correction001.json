@@ -1,0 +1,123 @@
+{
+  "id": "squad-alert-source-correction001",
+  "date": "2026-10-31",
+  "classification": "source-qualified producer correction; visual status unchanged/not-run",
+  "source_id": "sym_3a6b3e55d02600959aad1fd6",
+  "field": "go.bap.SquadSenseState.AlertState",
+  "owner_pointer": "actors/inventory.json#/fields/141",
+  "old_wrong_consumer": "native0020c218/0021c20c",
+  "correct_consumer": "native00245640 aggregates eligible actor alert levels into retained flags;0020d668 maps flags to sensed80800357+19 (schema field7); see squad-alert-retained001/source-correction001.json",
+  "excluded_consumers": {
+    "0020c218": "Spawn-demand accounting subtracts depleted quota and attached actors; not AlertState aggregation.",
+    "0021c20c": "Reference-matched member predicate for sensed field3; not AlertState aggregation."
+  },
+  "producer_contract": [
+    "00245640 iterates eligible attached actors and computes max signed actor+21d2 after its active/exclusion gates. It stores aggregate flags at F1+1bc.",
+    "High flag0x4 sets when maximum>=10 and remains set while maximum>=5. Active flag0x8 reflects maximum>=4. Sticky flag0x2 remains once maximum has reached4; no named behavior is attached to these thresholds here.",
+    "0020d668 maps flag0x4\u2192native enum3, else0x8\u21922, else0x2\u21921, else0; writes F1+121, which is sensed-state base F1+108 plus offset19.",
+    "The pristine80800357 descriptor places schema index7 at destination byte19 with a3-bit enum. Current SquadState decodes raw wire values1/3/4 as unbiased0/2/3.",
+    "This is separate from vitality, population lifecycle, total living count and spawn consumption. No numerical label such as dead, clear, combat or idle is newly qualified."
+  ],
+  "retained_decode": "native-decode001.json",
+  "complete_C06_frames": 170,
+  "target_reports": 99,
+  "alert_transition_frames": [
+    1075,
+    1431,
+    1639
+  ],
+  "last_target_report_unix": 1793481965.2343094,
+  "visible_evidence_limit": {
+    "later_original_first_start_unix": 1793482165.1247418,
+    "gap_wall_seconds": 199.8904323577881,
+    "no_transition_movie": true,
+    "nearby_landing_original_ended_unix": 1793481957.2275279,
+    "nearby_landing_limit": "About2.26s before frame1639 and showing damage/radar without an exclusive qualified attacking cohort; does not establish a simultaneous alert-byte/attack association."
+  },
+  "decision": "No AlertState observational/causal visual promotion. Preserve exact producer and complete numeric record decoding only; numerical behavioral labels and a sensitive contemporaneous visible witness remain open.",
+  "spans": [
+    {
+      "start": "00245718",
+      "end_exclusive": "002457b8",
+      "role": "Eligible member gates and maximum signed actor+21d2 accumulation.",
+      "raw_hex": "83a103242c1d00004182010880a103282c050000418000fc807d01d87c051800408000f054a41838306103207c9d2014789d002083bd01e063a400004bfd5aad57a304fe8092000c7c6321d68092000880a103207f84181460a300007b9c00204bee90652c03000040820088a07c0000546307fe2c03000041820078887c2158546307fe2c0300004082001888bc21d27ca507747c05f0004081000860be0000",
+      "sha256": "bb51cacda4e834f9856470aaaf87c40396fc8e881dfec20b51a1458817c27adc"
+    },
+    {
+      "start": "00245828",
+      "end_exclusive": "002458b0",
+      "role": "5/10 high threshold hysteresis, >=4 active/sticky flags and aggregate write.",
+      "raw_hex": "3c60012d57e4077a2c9e000a2c0400002f1e0005886310407f4518787fe318387ca41b7860850004418200145344077a4198000860a40000480000105344077a4184000860a40000608500002c1e000453450738418000086085000857e307bc2c9e00042c030000408200084184000c60a5000248000008534507bc13bce02c3c6001c198bb01bc",
+      "sha256": "76b73ff5232d7aa8a6cf5623fef5fbea94d2fa131c459af634cb5f8e08dcaf31"
+    },
+    {
+      "start": "0020d700",
+      "end_exclusive": "0020d760",
+      "role": "Aggregate flags map to enum byte at sensed+19.",
+      "raw_hex": "8b9d01bcc03d01d0578407fe5783077ad03d01182c030000989d01224182001038600003987d012148000038578307382c0300004182001038600002987d012148000020578307bc2c0300004182001038600001987d0121480000089bfd0121",
+      "sha256": "103c861527d151be260b060f10628751518058b961072c2352b3e0aeef2bfb28"
+    },
+    {
+      "start": "0020c568",
+      "end_exclusive": "0020c578",
+      "role": "F1 update calls00245640 after its population operations.",
+      "raw_hex": "63e30000480390d563e300004bfff38d",
+      "sha256": "3106bef3b8a22fc4662616389291faf807e3a0f9aef35352bc573fadf6617e90"
+    }
+  ],
+  "owner_edit": {
+    "before_file_sha256": "71507b1e59943ca9c80cf66586aeb53429df1f7fc555ff28d6a35ce16d4ce38b",
+    "after_file_sha256": "1e85368b9b86eebc418f4402c84414dbf5e48ac9de4924ff7e3cc5bd4ab4838c",
+    "original_field": {
+      "id": "go.bap.SquadSenseState.AlertState",
+      "source": {
+        "path": "v2/internal/bap/squad_sense.go",
+        "line": 9
+      },
+      "type": "SquadSenseState",
+      "field": "AlertState",
+      "go_type": "int8",
+      "group": "f1.observation",
+      "schema": "80800357",
+      "native_visual_status": "not_run_current_task",
+      "source_claim_status": "reviewed_production_name",
+      "claimed_meaning": "Aggregate actor alert enum, independent of population lifecycle.",
+      "scenario": "squad_observation",
+      "effect_kind": "observation",
+      "units": null,
+      "lifetime": null,
+      "consumer": "native0020c218/0021c20c",
+      "ast_id": "sym_3a6b3e55d02600959aad1fd6"
+    },
+    "current_field": {
+      "id": "go.bap.SquadSenseState.AlertState",
+      "source": {
+        "path": "v2/internal/bap/squad_sense.go",
+        "line": 9
+      },
+      "type": "SquadSenseState",
+      "field": "AlertState",
+      "go_type": "int8",
+      "group": "f1.observation",
+      "schema": "80800357",
+      "native_visual_status": "not_run_current_task",
+      "source_claim_status": "reviewed_production_name",
+      "claimed_meaning": "Aggregate actor alert enum, independent of population lifecycle.",
+      "scenario": "squad_observation",
+      "effect_kind": "observation",
+      "units": null,
+      "lifetime": null,
+      "consumer": "native00245640 aggregates eligible actor alert levels into retained flags;0020d668 maps flags to sensed80800357+19 (schema field7); see squad-alert-retained001/source-correction001.json",
+      "ast_id": "sym_3a6b3e55d02600959aad1fd6"
+    },
+    "only_field141_consumer_changed": true,
+    "all_other_fields_enums_sections_held": true,
+    "visual_status_unchanged": true
+  },
+  "helper_inputs": {
+    "progress_logs/2026-10-26-visual-semantics/actors/squad-alert-retained001/qualify_alert001.py": "db4ae3317cacf860e5fc0b0c153f27979053ca20b463dfd7c7cf03f3661506b9",
+    "progress_logs/2026-10-26-visual-semantics/actors/squad-alert-retained001/native-decode001.json": "5344890c734a306d297168642971c45060b8d0f9562b87529c2350f1e9b0389c",
+    "v2/internal/bap/squad_sense.go": "3bc3b4c94425b9027ba04c8499b38e3e3aeddce84b7c84361b1691d684c5e839"
+  },
+  "no_runtime_or_source_behavior_change": true
+}

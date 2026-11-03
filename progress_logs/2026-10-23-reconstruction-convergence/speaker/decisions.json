@@ -1,0 +1,61 @@
+{
+  "activity": "speaker",
+  "decisions": [
+    {
+      "id": "D1",
+      "prior_behavior": {
+        "reports": [
+          "progress_logs/2026-10-22-story-av-pass/speaker/README.md",
+          "progress_logs/2026-10-23-mission-second-pass/speaker/README.md"
+        ],
+        "behavior": "Single F6 owns cinematic; no duplicate separate VO/music or population."
+      },
+      "current_observation": "Retained four relevant raw source hashes match; typed five-scene closure and both object tables still identify796b3b8c:6:0 plus F59/F60 declarations. No separate F1/F2/F5/F11/F40 in that closure.",
+      "proposed_behavior": "Preserve film ownership and no artificial population/waves/parallel cues.",
+      "classification": "corroborated",
+      "confidence": "High within declared closure; not acoustic identity proof.",
+      "missing_discriminator": "A separately authored applicable owner or qualified audible contradiction.",
+      "validation": "evidence-review.json; current declaration/shared adapter; prior complete closure interpretation reused."
+    },
+    {
+      "id": "D2",
+      "prior_behavior": {
+        "reports": [
+          "progress_logs/2026-10-22-story-av-pass/speaker/README.md",
+          "progress_logs/2026-10-23-mission-second-pass/speaker/README.md"
+        ],
+        "behavior": "Whole activity result before Playing; distinct entry/film readiness; owned retirement only postgame."
+      },
+      "current_observation": "Exact original frame order has result61603 before Started61607. Initial lifetime map0/phaseb2b6296f differs from insertion8/map1. Speaker-specific actual-writer tests already cover result failure and Playing failure, with exact frozen retry. Shared Hangar/Awoken readmission tests do not independently prove Speaker playhead continuity.",
+      "proposed_behavior": "Preserve result-before-playback and exact film admission; do not reassign quest credit to retirement or Tower interaction.",
+      "classification": "corroborated",
+      "confidence": "High for capture boundary and current writer behavior.",
+      "missing_discriminator": "Speaker-specific native replacement continuity remains separately unvalidated.",
+      "validation": "Current speaker_av_test.go and prior writer-and-readmission-scope.json inspected; no tests rerun."
+    },
+    {
+      "id": "D3",
+      "prior_behavior": {
+        "reports": [
+          "progress_logs/2026-10-22-story-av-pass/speaker/README.md",
+          "progress_logs/2026-10-23-mission-second-pass/speaker/README.md"
+        ],
+        "behavior": "Retired film reaches reconstructed generic postgame; film recording does not prove responsive successor."
+      },
+      "current_observation": "Direct existing opening/ending page views confirm explicit film selection and ending cutoff at black, without responsive Orbit. Original11.444s Started\u2192Ended is much shorter than full recording and does not specify natural duration or skip cause. Historical custom-server Orbit/DarkBeyond acceptance is separate.",
+      "proposed_behavior": "Keep owned retirement/postgame; add no duration timer or forced destination from edited visual transition.",
+      "classification": "unresolved",
+      "confidence": "High about recording limit; terminal generic reconstruction remains qualified.",
+      "missing_discriminator": "Original full natural ending with owned retirement and subsequent responsive destination; native readmission/playhead continuity if claimed.",
+      "validation": "Two existing contact pages viewed; original-and-native-context receipt reread, not a new native run."
+    }
+  ],
+  "counts": {
+    "corroborated": 2,
+    "unresolved": 1
+  },
+  "third_pass_behavior_changes": 0,
+  "third_pass_evidence_corrections": 0,
+  "production_reversals": 0,
+  "back_and_forth_oscillations": 0
+}

@@ -1,0 +1,174 @@
+{
+  "passed": true,
+  "command": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "./v2/internal/accountservice",
+    "-run",
+    "^TestIdentityDisplayNameBrowserFixture$",
+    "-count=1",
+    "-timeout=5m",
+    "-v"
+  ],
+  "source": "/tmp/d1-identity-web034/source",
+  "scope": "Account.DisplayName web inventory account selector only",
+  "browser_version": "153.0.8010.12",
+  "options": [
+    {
+      "value": "5215270863187306842",
+      "text": "Stored Guardian Alpha"
+    },
+    {
+      "value": "4658258299831061250",
+      "text": "Stored Guardian Beta"
+    }
+  ],
+  "visual_states": [
+    {
+      "membershipId": "5215270863187306842",
+      "selected_text": "Stored Guardian Alpha",
+      "screenshot": "stored-alpha.png",
+      "sha256": "b17a0ba422c516b53a271ff69219de4c8fa949b4225473e0ca59237b4a252811"
+    },
+    {
+      "membershipId": "4658258299831061250",
+      "selected_text": "Stored Guardian Beta",
+      "screenshot": "stored-beta.png",
+      "sha256": "1771ad5756bf2ee13b8f1e35b649ba034e1df3657b93b1458d8dbebbfdc0d31a"
+    }
+  ],
+  "served_assets": [
+    {
+      "name": "inventory.js",
+      "sha256": "e81c07523afab69d33dee7b69075bfb624611af0383d6ea7580b2291a59988e8"
+    },
+    {
+      "name": "inventory-api.mjs",
+      "sha256": "549391ab69472a9a2a05c312b046604aae910113de089fef7e3b20cab5be3da3"
+    }
+  ],
+  "membership_responses": [
+    {
+      "ErrorCode": 1,
+      "ErrorStatus": "Success",
+      "Message": "Ok",
+      "MessageData": {},
+      "Response": {
+        "destinyMemberships": [
+          {
+            "displayName": "Stored Guardian Alpha",
+            "iconPath": "",
+            "membershipId": "5215270863187306842",
+            "membershipType": 2
+          },
+          {
+            "displayName": "Stored Guardian Beta",
+            "iconPath": "",
+            "membershipId": "4658258299831061250",
+            "membershipType": 2
+          }
+        ]
+      },
+      "ThrottleSeconds": 0
+    },
+    {
+      "ErrorCode": 1,
+      "ErrorStatus": "Success",
+      "Message": "Ok",
+      "MessageData": {},
+      "Response": {
+        "destinyMemberships": [
+          {
+            "displayName": "Stored Guardian Alpha",
+            "iconPath": "",
+            "membershipId": "5215270863187306842",
+            "membershipType": 2
+          },
+          {
+            "displayName": "Stored Guardian Beta",
+            "iconPath": "",
+            "membershipId": "4658258299831061250",
+            "membershipType": 2
+          }
+        ]
+      },
+      "ThrottleSeconds": 0
+    },
+    {
+      "ErrorCode": 1,
+      "ErrorStatus": "Success",
+      "Message": "Ok",
+      "MessageData": {},
+      "Response": {
+        "destinyMemberships": [
+          {
+            "displayName": "Stored Guardian Alpha",
+            "iconPath": "",
+            "membershipId": "5215270863187306842",
+            "membershipType": 2
+          },
+          {
+            "displayName": "Stored Guardian Beta",
+            "iconPath": "",
+            "membershipId": "4658258299831061250",
+            "membershipType": 2
+          }
+        ]
+      },
+      "ThrottleSeconds": 0
+    }
+  ],
+  "inventory_requests": [
+    {
+      "method": "GET",
+      "path": "/D1/Platform/User/GetMembershipsForCurrentUser/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/D1/Platform/Destiny/2/Account/5215270863187306842/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/D1/Platform/Destiny/2/MyAccount/Vault/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/D1/Platform/User/GetMembershipsForCurrentUser/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/D1/Platform/Destiny/2/Account/5215270863187306842/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/D1/Platform/Destiny/2/MyAccount/Vault/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/D1/Platform/User/GetMembershipsForCurrentUser/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/D1/Platform/Destiny/2/Account/4658258299831061250/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/D1/Platform/Destiny/2/MyAccount/Vault/",
+      "status": 200
+    }
+  ],
+  "page_errors": [],
+  "fixture_exit_code": 0,
+  "account_rows_unchanged": true,
+  "account_rows_sha256": "1b248b24d9d34d6dd0c61a3686affbead0d7fe61eb4893e19fd9a2efa6c394dd"
+}

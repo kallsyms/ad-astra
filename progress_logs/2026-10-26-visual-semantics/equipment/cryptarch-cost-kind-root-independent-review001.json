@@ -1,0 +1,61 @@
+{
+  "review_id": "root-equipment-cryptarch-cost-kind001",
+  "reviewer": "root",
+  "lane": "equipment",
+  "case_ids": [
+    "equipment::sym_967cbcf7243300f96c253c11"
+  ],
+  "covered_source_ids": [
+    "sym_967cbcf7243300f96c253c11"
+  ],
+  "status": "verified-observational",
+  "acceptance_scope": "CryptarchSale.CostKind 0x87af identifies the visibly offered and consumed Leg Armor Engram in ordinary vendor17/sale113. Exact-value observation reusing trial022; no independent policy mutation.",
+  "evidence": [
+    "equipment/cryptarch-cost-kind-root-independent-review001.json",
+    "equipment/cryptarch-sale-root-independent-review001.json",
+    "equipment/re-cryptarch-sale-001/cost-kind-source-join-review003.json"
+  ],
+  "independent_review": [
+    "Root194 independently reviewed original cost/output images, decoded full native input/reference/tombstone and request/success, queried before/final DBs, and rehashed all107 originals. Reused without another runtime.",
+    "Root read CryptarchSaleByIndex, purchaseEngramAttempt owned input query/deletion, APIItemByRawKind, and generated inventory publication; independently checked all six source hashes and exact selected policy and input definition.",
+    "The selected typed policy row binds raw kind34735 and public hash1948261676 in the owned-input query. Its returned runtime key60000019d457b346 is the exact before-state Leg Armor Engram identity and committed removed/tombstoned identity. Original021 shows the Leg Armor Engram Decode cost."
+  ],
+  "not_claimed": [
+    "CostKind is local typed policy, not another wire operand of0385.",
+    "Only this cost-kind observation: no independent selector causality, quantity semantics, negative eligibility, alternative costs, reward pool distribution or retail probability.",
+    "RewardProxyKind, displayed Defense units and other catalog selectors remain outside this review.",
+    "Same prepared engram and setup-only clip limits as194. No earned-drop or filmed decode-action claim."
+  ],
+  "evidence_reuse": {
+    "review": "equipment/cryptarch-sale-root-independent-review001.json",
+    "review_sha256": "68eb34e4cef21ab00946de3cdc46e247174c408aa5fb44cff913f23056953b18",
+    "proposal_sha256": "c5e470ca74c093303a337f683205eba7f122fae115c898fc58f452bbf7778226",
+    "manifest_sha256": "7c26aa6d4f065da5fb807add9e4000204ce3348a22b9105775bae22c1ae34391"
+  },
+  "source": [
+    {
+      "path": "v2/internal/investment/cryptarch.go",
+      "sha256": "7066da77fc87f8f50356b5237d6b2b65cd42a33b17542bcd850fc9f9b382a7a2"
+    },
+    {
+      "path": "v2/internal/db/vendor_purchases.go",
+      "sha256": "9f4712dd6207da56363495cc67fe411be4177c313211ba6ab111a6685708ff27"
+    },
+    {
+      "path": "v2/internal/bap/vendor_purchase.go",
+      "sha256": "7c09895dfff09d804bc1ebabcec5eb102fed0a2ed7237055016633c800df6245"
+    },
+    {
+      "path": "v2/internal/investment/api_items.go",
+      "sha256": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1"
+    },
+    {
+      "path": "v2/internal/investment/cryptarch_policy.json",
+      "sha256": "411bc0b2273eab09bdd6211b5caae5b7caab70cef2934833febafe5231f971e6"
+    },
+    {
+      "path": "v2/internal/investment/api_items.json",
+      "sha256": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96"
+    }
+  ]
+}

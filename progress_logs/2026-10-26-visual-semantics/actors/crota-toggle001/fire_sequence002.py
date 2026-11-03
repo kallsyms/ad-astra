@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""One ordinary heavy-to-primary burst under the existing camera helper."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, "/run/tools")
+from rpcs3_assist_probe import player_snapshot, process_identity
+from rpcs3_ammo_assist import weapon_bindings
+from rpcs3_transition_state import verify_peer
+from rpcs3_vitality_assist import inspect
+from rpcs3_weapon_ammo import SELECTOR_DEFINITION, SELECTOR_SCHEMA, read_weapons
+from rpcs3ctl import PineClient
+
+CONTROL = "/run/tools/rpcs3ctl.py"
+OWNER = 1392214017
+
+
+def record(kind, **values):
+    with Path("/run/evidence/client002/weapon-sequence002.jsonl").open("a") as log:
+        log.write(json.dumps(dict(time=time.time(), kind=kind, **values)) + "\n")
+
+
+def pad(*arguments):
+    record("ordinary_input_started", arguments=arguments)
+    subprocess.run(["python3", CONTROL, "pad", *arguments], check=True, timeout=12)
+    record("ordinary_input_finished", arguments=arguments)
+
+
+def snapshot():
+    client = PineClient(28012)
+    verify_peer(28012, 1176)
+    if process_identity() != (1176, 1115619347):
+        raise RuntimeError("native lifetime changed")
+    player_snapshot(client, OWNER)
+    initial = inspect(client, SELECTOR_DEFINITION, SELECTOR_SCHEMA, ())
+    if initial["owner"] != OWNER:
+        raise RuntimeError("player lifetime changed")
+    selector = client.read("read32", initial["component"] + 0x14)
+    result = read_weapons(client, OWNER, selector)
+    definitions = {row["slot"]: row["definition"] for row in result["weapons"]}
+    if definitions != {0: "80a6a09d", 1: "80a6a0d7", 2: "80a6a099"}:
+        raise RuntimeError("prepared weapons changed")
+    record("owned_weapon_observation", snapshot=result)
+    return result
+
+
+def prepare():
+    before = snapshot()
+    if before["active_slot"] == 0:
+        pad("press", "square", "--duration", ".12")
+        time.sleep(3)
+    if snapshot()["active_slot"] != 2:
+        pad("press", "triangle", "--duration", ".8")
+        time.sleep(.4)
+    if snapshot()["active_slot"] != 2:
+        raise RuntimeError("ordinary heavy selection did not settle")
+    pad("press", "square", "--duration", ".12")
+    time.sleep(3)
+    after = snapshot()
+    if weapon_bindings(before) != weapon_bindings(after):
+        raise RuntimeError("weapon bindings changed during preparation")
+    loaded = {row["slot"]: row["loaded"] for row in after["weapons"]}
+    if loaded[0] != 72 or loaded[2] != 49:
+        raise RuntimeError("normal reload did not prepare both magazines")
+    print(json.dumps(dict(status="normally_prepared", snapshot=after)))
+
+
+def fire():
+    before = snapshot()
+    if before["active_slot"] != 2:
+        raise RuntimeError("prepared heavy weapon must be selected")
+    pad("press", "l1", "r1", "--duration", "7")
+    pad("press", "triangle", "--duration", ".12")
+    end = time.monotonic() + 1
+    while True:
+        after = snapshot()
+        if weapon_bindings(after) != weapon_bindings(before):
+            raise RuntimeError("weapon bindings changed during ordinary switch")
+        if after["active_slot"] == 0:
+            break
+        if time.monotonic() >= end:
+            raise RuntimeError("ordinary primary switch did not settle")
+        time.sleep(.05)
+    pad("press", "l1", "r1", "--duration", "4")
+
+
+def main():
+    arguments = sys.argv[1:]
+    if arguments == ["prepare"]:
+        prepare()
+        return
+    if arguments == ["pad", "clear", "--all"]:
+        pad("clear", "--all")
+        return
+    if arguments != ["pad", "press", "l1", "r1", "--duration", "13.0"]:
+        raise RuntimeError("only the fixed bounded ordinary sequence is supported")
+    try:
+        fire()
+    finally:
+        pad("clear", "--all")
+
+
+if __name__ == "__main__":
+    main()

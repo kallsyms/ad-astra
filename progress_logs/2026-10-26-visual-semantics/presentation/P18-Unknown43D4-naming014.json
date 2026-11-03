@@ -1,0 +1,118 @@
+{
+  "id": "P18-Unknown43D4-naming014",
+  "status": "root-approved neutral naming correction implemented and validated; no visual result",
+  "canonical_case_id": "presentation::ActivityScoreboard.Totals",
+  "frozen_source_id": "sym_f9439ffaac0875fc5e352211",
+  "owner_index": 47,
+  "current_name": "ActivityScoreboard.Unknown43D4",
+  "legacy_JSON_key": "Totals",
+  "scope": "Withdraws the unsupported aggregate meaning of Totals while retaining the exact optional native+43d4 vector shape and behavior. Current name follows native offset; no sum, visible recipient or non-use interpretation is asserted.",
+  "changes": [
+    "Declaration renamed with explicit json:\"Totals\"; the same codec helpers, order, five-bit count, capacity24 and float bits are retained.",
+    "Initializer member/local labels updated; default counts remain0/20 and all vector values stay identical.",
+    "Exact member references updated in five existing admission/retention tests.",
+    "Legacy JSON/native-bit test adds absent, empty and sparse populated cases; new records independently decode under pristine native schema."
+  ],
+  "sources": [
+    {
+      "path": "v2/internal/bap/activity_scoreboard.go",
+      "before_sha256": "a51ec5d1cec4c631ef8018e8c55cabd9df0b7c46365f283dea9dbe9adc17241d",
+      "current_sha256": "97ed68b8480b72fe70cf8c396c94db11943a4382b0a20bc87ce87c5397af41f8",
+      "inverse_name_only_delta_exactly_matches_base": true
+    },
+    {
+      "path": "v2/internal/bap/activity_admission.go",
+      "before_sha256": "79fcef25f808cad475e02527d3adea06b8051adf2562195877e0baf44b76b0c3",
+      "current_sha256": "73e57d6c7651c677ac8782e655952b123c1dfac34e41c5f7e927da5fab1c14cc",
+      "inverse_name_only_delta_exactly_matches_base": true
+    },
+    {
+      "path": "v2/internal/bap/tower_admission_test.go",
+      "before_sha256": "f2ffe65401881ce2536a0b1c56c322aac7077149b402deb8801f1f03601d40c2",
+      "current_sha256": "0a785c67eae40c9e0dc56e611b9e9e593896537990f3c2834f5e78a71946b271",
+      "inverse_name_only_delta_exactly_matches_base": true
+    },
+    {
+      "path": "v2/internal/bap/selected_account_sensor_admission_test.go",
+      "before_sha256": "c99b550f27f54d652d6a2b644226507df6cc9a538609ab64710fa20d39cebe43",
+      "current_sha256": "cc0d0210b7afaf1c42dd478211adc357f4e9fc967bd5ddc8e3d0d040e947bf11",
+      "inverse_name_only_delta_exactly_matches_base": true
+    },
+    {
+      "path": "v2/internal/bap/tower_players_test.go",
+      "before_sha256": "ebb80c850c2e72c70b89ac9861da64e351f29a106face345dfbb1d76c3750495",
+      "current_sha256": "942d042c7e3039aac34c657fbe8232d5662b92781b496ebb8d9c09c44142274c",
+      "inverse_name_only_delta_exactly_matches_base": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_generation_test.go",
+      "before_sha256": "ae3fee1450fba9e753b1d70196371ea2387fdd7b2e62f5e1a760b900d42530b9",
+      "current_sha256": "1e19fb75836a671f591c3555401b8bbf45eb9018bd89f78ff2bc5a0ea02d185d",
+      "inverse_name_only_delta_exactly_matches_base": true
+    },
+    {
+      "path": "v2/internal/bap/tower_shared_lifecycle_test.go",
+      "before_sha256": "6e45596a18149600d56e7e73ee14e3ceed8d48bcc934f5d97d74d567681e98f4",
+      "current_sha256": "93b6bdacb6dc482fd8ed36127a421ea04b93a74e90c7c30e5ebff537ec8f6f6c",
+      "inverse_name_only_delta_exactly_matches_base": true
+    },
+    {
+      "path": "v2/internal/bap/activity_scoreboard_unknown43d4_test.go",
+      "current_sha256": "781b5acc2dbfb0497c85c7ff228fcb8eb4de4c79c4f8f8fb1877c650bcbec82f",
+      "new_compatibility_test": true
+    }
+  ],
+  "checks": {
+    "production_tests": "presentation/P18-Unknown43D4-production-tests013.json",
+    "top_level_methods_passed": 33,
+    "failures": 0,
+    "actual_effective_tree": "Sealed2546 production base plus28 explicitly selected current inputs =2549 files, including final ENV migration and embedded ParameterIndex test/fixture. No private initializer.",
+    "native_literals": "presentation/P18-Unknown43D4-native-fixtures012.json, full8/13/47bits and zero padding",
+    "format_and_diff": "gofmt clean and scoped git diff --check passed",
+    "Go": "EPYC2 GOMAXPROCS2/-p2; job completed and slot released"
+  },
+  "prior_staging": "010/011 are preserved pre-execution stages.013 is the only executed naming validation and includes the later embedded ParameterIndex test/fixture.",
+  "owner_contract": {
+    "frozen_id": "ActivityScoreboard.Totals",
+    "ast_id": "sym_f9439ffaac0875fc5e352211",
+    "dynamic_result": "not_run retained",
+    "no_visual_promotion": true,
+    "status": "owner integration pending root receipt"
+  },
+  "proofs": [
+    {
+      "path": "presentation/P18-Totals-name-narrowing-proposal008.json",
+      "bytes": 5070,
+      "sha256": "cb5d25b5f6dcae7211c89f88c7e04bbae1c6932e3f3a06886b5f23d52c0cbb87"
+    },
+    {
+      "path": "presentation/P18-Unknown43D4-native-layout009.json",
+      "bytes": 2719,
+      "sha256": "bf83f0c62a1ba0cf9cc81d98ce9304645e4eed2c680778b1a4da21d304a4119a"
+    },
+    {
+      "path": "presentation/P18-Unknown43D4-effective-current-input013.json",
+      "bytes": 6024,
+      "sha256": "0f32cab6bd80221313fba0af7fed4addd5959361d46cb86a629786079e5488f7"
+    },
+    {
+      "path": "presentation/P18-Unknown43D4-native-fixtures012.json",
+      "bytes": 3543,
+      "sha256": "a4af6248706e3beed78b3af75d8ef003d220d1024594b82d4aeec18f1eb37bf0"
+    },
+    {
+      "path": "presentation/P18-Unknown43D4-production-tests013.json",
+      "bytes": 12622,
+      "sha256": "54d35d98f223de00668d9d0f52cd4ad6c70ff6f51e92c0a4145e7cb073c083d9"
+    }
+  ],
+  "notes": [
+    "notes/capture-replacement-plan.md",
+    "notes/hud-presentation-audit.md"
+  ],
+  "limits": [
+    "No global absence or unusedness claim.",
+    "Historical logs, immutable trial sources/binaries, frozen source IDs and prior dynamic statuses remain held.",
+    "No native runtime, publication, value/default or numerical-domain change."
+  ]
+}

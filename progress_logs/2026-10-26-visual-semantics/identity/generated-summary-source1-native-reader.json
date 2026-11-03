@@ -1,0 +1,48 @@
+{
+  "date": "2026-10-27",
+  "status": "read-only-static-consumer-proof; no visual acceptance",
+  "boot_elf": {
+    "path": "epyc2:/home/nickgregory/d1-strikes-20261008/game/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf",
+    "sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json"
+  },
+  "pristine_elf": {
+    "path": ".d1/ps3-capture/EBOOT.1.24.elf",
+    "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8"
+  },
+  "window_hashes": {
+    "case_dispatch": {
+      "start": "0xc5b0cc",
+      "end_exclusive": "0xc5b0fc",
+      "bytes": 48,
+      "sha256": "7aedfdb513b012d32b05049215a97bf74b21dedcc0daec19863a466df0cc8489"
+    },
+    "source1_jump": {
+      "start": "0x13c2ec4",
+      "end_exclusive": "0x13c2ec8",
+      "bytes": 4,
+      "sha256": "52eb8b21a52dc38b9337818cc5c94639cff85b2de6747542b03bf77c405becf8"
+    },
+    "source1_copy": {
+      "start": "0xc5b914",
+      "end_exclusive": "0xc5b990",
+      "bytes": 124,
+      "sha256": "42d1129866415890df30a0b68ebd958ec92e2039156ef40007c5930b9d12b181"
+    }
+  },
+  "boot_pristine_window_mismatches": [],
+  "method": "Existing tools/disasm_ppc_elf.py with task-local Capstone; ELF sections parsed using tools/elf_ppc_refs.py. No emulator, debugger, Ghidra/project or package extraction.",
+  "branch": {
+    "function": "00c5b068 ApplyUnlockSourceToMergedState",
+    "dispatch": "00c5b0cc..00c5b0f8 indexes13-entry jump table at013c2ec0; entry1 at013c2ec4 is00c5b914.",
+    "flags": "00c5b914 reads count+3c; +40/+42 ID/status stride4 is separate.",
+    "scalars": "00c5b918 reads count+108. 00c5b95c reads signed16 ID at+10c; 00c5b964 sign-extends; 00c5b96c scales by8; 00c5b97c sets presence at merged+2000+8*ID; 00c5b980 loads word at+110 and00c5b988 stores it at merged+2004+8*ID; source stride8 at00c5b984."
+  },
+  "verified_claim": "Source1 consumes the exact counted runtime-ID/scalar-value pair layout encoded by GeneratedSummaryState.UnlockValues; same numeric IDs in other source domains are not thereby equivalent.",
+  "unresolved": "No concrete visible expression/consumer of current scalar37/value2 was identified. Opcode10 read path is existing generic RE, not a new scalar37 gameplay witness.",
+  "references": [
+    "notes/crotas-end.md:147",
+    "notes/director-unlock-tables.md:197",
+    "notes/character-native-values.md:7"
+  ]
+}

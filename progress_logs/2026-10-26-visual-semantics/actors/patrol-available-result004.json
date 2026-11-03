@@ -1,0 +1,176 @@
+{
+  "format_version": 1,
+  "status": "qualified_partial_causal",
+  "canonical_case_id": "actors::go.bap.PatrolTerminalArgument.Available",
+  "source_ids": [
+    "sym_01230759d319c36ec0c42087"
+  ],
+  "runtime_case_id": "actors::runtime.f4.patrol_available_marker",
+  "claim": "On the qualified unused Steppes patrol terminal, Available true retains the nearby marker and 0 m label; false removes them and exact original restoration restores them. Get Mission text remains visible throughout.",
+  "binding": {
+    "activity": "Cosmodrome Patrol",
+    "activity_index": 90,
+    "current": 56,
+    "map": 7,
+    "catalog": "patrol",
+    "registry": "639c0b08",
+    "family": 4,
+    "index": 1,
+    "name": "patrol_terminal_1._terminal",
+    "config": "80cc2fbd",
+    "interaction_token": "b3bcbb79",
+    "authority_schema": "808007d9",
+    "sensed_schema": "80800387",
+    "argument_schema": "80802ba1",
+    "argument_native_offset": 0,
+    "session": "activity-c6ec4b74-6928-44d3-87c7-494445c4442d"
+  },
+  "fixture": {
+    "server_build_sha256": "937112b0c5f59f23b5abe56d7dd27ccbe14504ab428b592f33da2d237c5c557f",
+    "custom_rpcn34_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "boot_ELF_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "source_DB_sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab",
+    "seed": "none",
+    "manual_DB_cell_changes": 0,
+    "ppu": "LLVM",
+    "spu": "LLVM",
+    "renderer": "Vulkan",
+    "limit": "The fixed level 40 / Light 335 diagnostic loadout does not qualify retail item level, Attack, Light or earned progression."
+  },
+  "evidence": {
+    "host_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001",
+    "manifest": "patrol-available004-marker-manifest.json",
+    "manifest_sha256": "a290a6202dbf784f91f8e3aa8bafca3e06525d113de6a75e0e542e0a3cec3846",
+    "remote_manifest": "probe/patrol-available004/sealed-marker-manifest.json",
+    "sealed_artifacts": 97,
+    "selected_originals": [
+      {
+        "phase": "A-positive",
+        "path": "probe/patrol-available004/case001/A-positive/00.png",
+        "sha256": "f57c03bacf7075cf0ed65000d886b89541317808da271f36d6bdf190b2b5ee4f",
+        "bytes": 1088373
+      },
+      {
+        "phase": "N-true",
+        "path": "probe/patrol-available004/case001/N-true/01.png",
+        "sha256": "c5b314aec4176faeb8685b9f42298d8ae857d8a5494e70e21e7416e44f2f1749",
+        "bytes": 1081150
+      },
+      {
+        "phase": "B-false",
+        "path": "probe/patrol-available004/case001/B-false/01.png",
+        "sha256": "dd56eb65739fab9ce3a8857dfc9eee47e98e61c349389eb36c8413673f9d11de",
+        "bytes": 1081093
+      },
+      {
+        "phase": "C-restored",
+        "path": "probe/patrol-available004/case001/C-restored/01.png",
+        "sha256": "aa0435433f561a307d8ef0bf76eb2c3ddae3d547643e0c7382abc96243e5c4aa",
+        "bytes": 1081326
+      }
+    ],
+    "original_images": 8,
+    "native_player_samples": 19,
+    "native_and_source_summary": "patrol-available004-native-and-source-summary.json",
+    "original_trace": {
+      "path": "server/traces-patrol-available004/decrypted_bap.jsonl",
+      "sha256": "a00aac47dd00bf6bcf06564d56bc3ce294a7d6d92830b0d99892ea7337c39ec5",
+      "bytes": 481651
+    },
+    "original_target_frames": [
+      206,
+      307,
+      313,
+      682,
+      697,
+      711
+    ],
+    "measured_joins": [
+      {
+        "case_id": "PAV004-N-true-publish",
+        "receipt_path": "probe/patrol-available004/case001/PAV004-N-true-publish.json",
+        "receipt_sha256": "e3438e4b8dca5fe8843d7dff4cba36a24b50fb29935ea3cdf32ebd4a1f770989",
+        "frame": 682,
+        "sequence": 1421,
+        "available": true
+      },
+      {
+        "case_id": "PAV004-B-false-publish",
+        "receipt_path": "probe/patrol-available004/case001/PAV004-B-false-publish.json",
+        "receipt_sha256": "7913d480eae4c7c2e3d94bcb16775b122ab6796534413a01eebc33c494e6e199",
+        "frame": 697,
+        "sequence": 1479,
+        "available": false
+      },
+      {
+        "case_id": "PAV004-C-restored-restore",
+        "receipt_path": "probe/patrol-available004/case001/PAV004-C-restored-restore.json",
+        "receipt_sha256": "21b1d402937100214adbf178f319a2cd45c479167637b625f7104faed2ae4762",
+        "frame": 711,
+        "sequence": 1536,
+        "available": true
+      }
+    ],
+    "native_decode": "patrol-available004-native-original-s05-decode.json",
+    "pristine_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "decode_check": "Complete original target authorities consume 759 bits. Measured reset is false and sensed state absent. N/B differ only at the Available bit; N and C complete authorities match exactly."
+  },
+  "measurement": {
+    "sequence": [
+      "Fresh positive prompt after recording, with native/source brackets",
+      "A positive images",
+      "N same-value true publication and images",
+      "B only Available false publication and images",
+      "C exact captured original restore and images"
+    ],
+    "held": "Player process, full guardian, Current, address, position, angles and quaternion hold across all 19 samples. Full other received F4 authority, including generation, Enabled, filter and channel fields, holds in the measured publications.",
+    "native_source_limit": "No direct terminal Available runtime-cache read is claimed. Exact source/controller authority comes from typed inspections and original S05; player native brackets separately establish pose and ownership.",
+    "no_square_sent": true
+  },
+  "assistance": {
+    "summary": "patrol-available004-assistance-summary.json",
+    "journal": "probe/patrol-available004/vitality-refresh.jsonl",
+    "journal_bytes": 0,
+    "writes": 0,
+    "stop": "probe/patrol-available004/vitality-stop.json",
+    "detail": "The standard player-only refresh helper was attempted for setup and stopped by exact PID/start identity before recording. Both journal and stdout are empty; no protection or health semantics are inferred."
+  },
+  "cleanup": {
+    "automatic_closure": "patrol-available004-closure.json",
+    "verification": "patrol-available004-closed-state.json",
+    "authority": "C restores the full original authority; the finally receipt records no additional required or uncertain publication.",
+    "owned_runtime": "Both owned containers exited; all four teardown commands succeeded. Original source DB and both launchers match their baseline hashes."
+  },
+  "limits": [
+    "Marker and distance-label visibility only. Get Mission persists; mission acceptance, interaction eligibility, Square, rearm and completion were not tested.",
+    "One unused terminal, one exact owned solo lifetime and fixed source/view; no other terminals or dynamic companion fields are qualified.",
+    "Transient weapon rendering discoloration and the changing tutorial icon are outside this field claim.",
+    "The final native setter remains unrecovered; the causal result relies on isolated actual wire, held ownership/source and readable reversible visual response.",
+    "Attempts 001, 002 and 003 are setup-only and remain separate from this measured run."
+  ],
+  "prior_attempts": [
+    {
+      "id": "patrol-available001",
+      "status": "setup_only",
+      "evidence": "patrol-available001-setup-manifest.json",
+      "reason": "Measured angles differed from the earlier setup snapshot; cause unknown. No Available publication."
+    },
+    {
+      "id": "patrol-available002",
+      "status": "setup_only",
+      "evidence": "patrol-available002-setup-manifest.json",
+      "reason": "Exclusive case namespace refusal recovered in the same life, then ordinary ambient fire prevented a comparable view. No Available publication."
+    },
+    {
+      "id": "patrol-available003",
+      "status": "setup_only",
+      "evidence_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/patrol-available003",
+      "reason": "Actual source/player brackets were stable and Get Mission was readable; mandatory OCR rejected the image. The old generic did-not-settle wording does not establish physical failure. No Available publication.",
+      "evidence": "patrol-available003-setup-manifest.json"
+    }
+  ],
+  "review_receipt": "patrol-available004-root-independent-review.json",
+  "root_review": 186,
+  "review_scope": "Root186 accepted the scoped marker and distance-label effect; mission acceptance and interaction eligibility remain untested."
+}

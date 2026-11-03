@@ -1,0 +1,453 @@
+{
+  "id": "presentation.nux_command_start_existing_witness_reuse001",
+  "status": "pending_root_review",
+  "proposed_status": "verified-observational",
+  "canonical_case_id": "presentation::NewUserExperienceEntry.Unknown00",
+  "source_id": "sym_174f56b586fbd017fe28d3ec",
+  "retained_member_spelling": "Unknown00",
+  "new_visual_experiments": 0,
+  "reused_root_reviews": [
+    267,
+    269
+  ],
+  "scope": "Exact command-selector role, delivered native value1 requests a gated authored sequence start and accompanies its source-bound visible prompt. No all-command or independent Boolean/value-domain claim.",
+  "source_binding": {
+    "declaration": "v2/internal/bap/activity_admission_state.go NewUserExperienceEntry.Unknown00",
+    "entry_schema": "80802762",
+    "native_offset": 0,
+    "native_stride": 20,
+    "wire_width": 4,
+    "encoded_raw": 2,
+    "native_value": 1,
+    "bias": 1,
+    "descriptor": {
+      "index": 0,
+      "type_id": 3,
+      "has_presence": false,
+      "nested_handle": 4294967295,
+      "aux0": 1,
+      "bit_width": 4,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 0,
+      "bit_or_hash": 0,
+      "tag": 0
+    },
+    "consumer": "003a6098 reads count+10c, entries+110 with20-byte stride, consumed cursor+108. Cursor resets only when greater than the current count.",
+    "dispatch": "003a6098 reads entry byte+0, selects native012fe57c table. Case1 at003a6128 resolves public DefinitionHash via002be1cc and requests start002beae8; source-qualified row eligibility can refuse.",
+    "source_receipt": "P13-f39-source002/native-command-proof002.json",
+    "source_receipt_sha256": "39086da1807c26bb5151054743e6ec8249fb207e7a281002418a14397edb2bd8"
+  },
+  "actual_joins": [
+    {
+      "label": "B",
+      "wire_source": "P13-entries-visible007/B-wire010.json",
+      "native_source": "P13-entries-visible007/B-native008.json",
+      "actual_wire_records": [
+        {
+          "frame": 160,
+          "time_unix": 1793465714.1963356,
+          "record": {
+            "key": "40aebf90",
+            "variant": 39,
+            "index": 3,
+            "bits": 234,
+            "sha256": "a9857c10474ad724adc9406bc7b77d7c1a1063e5d4538cfe906c7105bc4a203b",
+            "payload_hex": "c3c0302393b8a0000a8302393b8a00009037920474600000580000000000"
+          },
+          "decoded_entries": [
+            {
+              "index": 0,
+              "raw_opcode": 8,
+              "native_opcode": 7,
+              "opcode_start_bit": 9,
+              "opcode_end_bit": 13,
+              "definition_hash": "811c9dc5",
+              "companions": [
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "index": 1,
+              "raw_opcode": 5,
+              "native_opcode": 4,
+              "opcode_start_bit": 69,
+              "opcode_end_bit": 73,
+              "definition_hash": "811c9dc5",
+              "companions": [
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "index": 2,
+              "raw_opcode": 2,
+              "native_opcode": 1,
+              "opcode_start_bit": 129,
+              "opcode_end_bit": 133,
+              "definition_hash": "bc9023a3",
+              "companions": [
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "frame": 192,
+          "time_unix": 1793465724.7929914,
+          "record": {
+            "key": "40aebf90",
+            "variant": 39,
+            "index": 3,
+            "bits": 194,
+            "sha256": "32972bd4ce22a2854243ed63de007f92ca1e1f6b0e9e2131d79bd7487e2bd722",
+            "payload_hex": "43c0302393b8a0000a8302393b8a0000903792047460000000"
+          },
+          "decoded_entries": [
+            {
+              "index": 0,
+              "raw_opcode": 8,
+              "native_opcode": 7,
+              "opcode_start_bit": 9,
+              "opcode_end_bit": 13,
+              "definition_hash": "811c9dc5",
+              "companions": [
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "index": 1,
+              "raw_opcode": 5,
+              "native_opcode": 4,
+              "opcode_start_bit": 69,
+              "opcode_end_bit": 73,
+              "definition_hash": "811c9dc5",
+              "companions": [
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "index": 2,
+              "raw_opcode": 2,
+              "native_opcode": 1,
+              "opcode_start_bit": 129,
+              "opcode_end_bit": 133,
+              "definition_hash": "bc9023a3",
+              "companions": [
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "frame": 195,
+          "time_unix": 1793465724.7959888,
+          "record": {
+            "key": "40aebf90",
+            "variant": 39,
+            "index": 3,
+            "bits": 234,
+            "sha256": "a9857c10474ad724adc9406bc7b77d7c1a1063e5d4538cfe906c7105bc4a203b",
+            "payload_hex": "c3c0302393b8a0000a8302393b8a00009037920474600000580000000000"
+          },
+          "decoded_entries": [
+            {
+              "index": 0,
+              "raw_opcode": 8,
+              "native_opcode": 7,
+              "opcode_start_bit": 9,
+              "opcode_end_bit": 13,
+              "definition_hash": "811c9dc5",
+              "companions": [
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "index": 1,
+              "raw_opcode": 5,
+              "native_opcode": 4,
+              "opcode_start_bit": 69,
+              "opcode_end_bit": 73,
+              "definition_hash": "811c9dc5",
+              "companions": [
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "index": 2,
+              "raw_opcode": 2,
+              "native_opcode": 1,
+              "opcode_start_bit": 129,
+              "opcode_end_bit": 133,
+              "definition_hash": "bc9023a3",
+              "companions": [
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ],
+      "native_entry_index": 2,
+      "native_authority_byte_offset": 44,
+      "native_Unknown00": 1,
+      "count": 3,
+      "cursor": 3,
+      "native_current_sequence": "80aa3e28",
+      "native_row": 0,
+      "wire_sha256": "345f60a2aa98557c9579787d3f2b5ee2cb434ceb9597d074ae2da90d058c5800",
+      "native_sha256": "3fecaf7cc945fc2f91f0ac145724bf059576084a1786ba60d88fee046055f60e"
+    },
+    {
+      "label": "C",
+      "wire_source": "P13-definition-hash-visible010/C-wire012.json",
+      "native_source": "P13-definition-hash-visible010/C-native011.json",
+      "actual_wire_records": [
+        {
+          "frame": 240,
+          "time_unix": 1793466972.6061652,
+          "record": {
+            "key": "40aebf90",
+            "variant": 39,
+            "index": 3,
+            "bits": 234,
+            "sha256": "83ad85c942e53bc212a471e5c9f86fad2960d712dbb9c873c6c7fc287d44ac36",
+            "payload_hex": "c3c0302393b8a0000a8302393b8a0000902f3d0335000000580000000000"
+          },
+          "decoded_entries": [
+            {
+              "index": 0,
+              "raw_opcode": 8,
+              "native_opcode": 7,
+              "opcode_start_bit": 9,
+              "opcode_end_bit": 13,
+              "definition_hash": "811c9dc5",
+              "companions": [
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "index": 1,
+              "raw_opcode": 5,
+              "native_opcode": 4,
+              "opcode_start_bit": 69,
+              "opcode_end_bit": 73,
+              "definition_hash": "811c9dc5",
+              "companions": [
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "index": 2,
+              "raw_opcode": 2,
+              "native_opcode": 1,
+              "opcode_start_bit": 129,
+              "opcode_end_bit": 133,
+              "definition_hash": "79e819a8",
+              "companions": [
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "frame": 274,
+          "time_unix": 1793466983.1353989,
+          "record": {
+            "key": "40aebf90",
+            "variant": 39,
+            "index": 3,
+            "bits": 194,
+            "sha256": "00b197500cc56dc67905483609ad4cc94f74160dde81ae2e2dada8bb2520134b",
+            "payload_hex": "43c0302393b8a0000a8302393b8a0000902f3d033500000000"
+          },
+          "decoded_entries": [
+            {
+              "index": 0,
+              "raw_opcode": 8,
+              "native_opcode": 7,
+              "opcode_start_bit": 9,
+              "opcode_end_bit": 13,
+              "definition_hash": "811c9dc5",
+              "companions": [
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "index": 1,
+              "raw_opcode": 5,
+              "native_opcode": 4,
+              "opcode_start_bit": 69,
+              "opcode_end_bit": 73,
+              "definition_hash": "811c9dc5",
+              "companions": [
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "index": 2,
+              "raw_opcode": 2,
+              "native_opcode": 1,
+              "opcode_start_bit": 129,
+              "opcode_end_bit": 133,
+              "definition_hash": "79e819a8",
+              "companions": [
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "frame": 277,
+          "time_unix": 1793466983.1372056,
+          "record": {
+            "key": "40aebf90",
+            "variant": 39,
+            "index": 3,
+            "bits": 234,
+            "sha256": "83ad85c942e53bc212a471e5c9f86fad2960d712dbb9c873c6c7fc287d44ac36",
+            "payload_hex": "c3c0302393b8a0000a8302393b8a0000902f3d0335000000580000000000"
+          },
+          "decoded_entries": [
+            {
+              "index": 0,
+              "raw_opcode": 8,
+              "native_opcode": 7,
+              "opcode_start_bit": 9,
+              "opcode_end_bit": 13,
+              "definition_hash": "811c9dc5",
+              "companions": [
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "index": 1,
+              "raw_opcode": 5,
+              "native_opcode": 4,
+              "opcode_start_bit": 69,
+              "opcode_end_bit": 73,
+              "definition_hash": "811c9dc5",
+              "companions": [
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "index": 2,
+              "raw_opcode": 2,
+              "native_opcode": 1,
+              "opcode_start_bit": 129,
+              "opcode_end_bit": 133,
+              "definition_hash": "79e819a8",
+              "companions": [
+                1,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ],
+      "native_entry_index": 2,
+      "native_authority_byte_offset": 44,
+      "native_Unknown00": 1,
+      "count": 3,
+      "cursor": 3,
+      "native_current_sequence": "80aa3e2b",
+      "native_row": 0,
+      "wire_sha256": "2f09425db88b5b38ca05f4d87029040b15dac02ca407323ae7a9178998745234",
+      "native_sha256": "489cfa15f0bf12582dc3fa184869e69a0c1e63c2da7b5aee9d44326c40b8ab99"
+    }
+  ],
+  "visible_witnesses": [
+    {
+      "root_review": 267,
+      "result": "P13-entries-visible007-proposal.json",
+      "title": "Sparrow Training",
+      "static_sequence": "80aa3e28",
+      "definition_hash": "bc9023a3"
+    },
+    {
+      "root_review": 269,
+      "result": "P13-definition-hash-visible010-proposal.json",
+      "title": "Now in Nav Mode",
+      "static_sequence": "80aa3e2b",
+      "definition_hash": "79e819a8"
+    }
+  ],
+  "limits": [
+    "Observational reuse only: A/B267 appends a present entry jointly with count/content; it does not isolate an opcode-only mutation. B/C269 holds opcode1 while changing content.",
+    "Original same-process separate-lifetime, normalclock/lighting, eligibility and post-editor fixture limits remain. No mode, vehicle or earned progress claimed.",
+    "Opcode4 abort/7 queueclear and2/3/5/6 remain source-only in this request; no new named enum members or blanket command domain.",
+    "Definition hashes and static sequence handles are content selectors, separate from the field/enum namespace.",
+    "Unknown284/bounds and other child fields remain separate; no automatic sibling or alias promotion."
+  ],
+  "original_media_archive": "infrastructure/P13-nux-closed-export014.json"
+}

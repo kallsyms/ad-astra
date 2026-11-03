@@ -1,0 +1,88 @@
+--- publisher008.go.txt
++++ publisher057.go.txt
+@@ -54,8 +54,9 @@
+ 	if wire.current == nil || wire.pendingScene != nil || wire.handoff && !wire.purgeReceived {
+ 		return false
+ 	}
+-	player := core.Senses[core.primaryPlayerSensorKey()]
+-	return player.Sequence > 0 && player.LoadEpoch == wire.sensorEpoch && player.PlayerState != nil &&
++	key := core.primaryPlayerSensorKey()
++	player := core.Senses[key]
++	return player.Sensor == key && player.Sequence > 0 && player.LoadEpoch == wire.sensorEpoch && player.PlayerState != nil &&
+ 		player.PlayerState.Core.ContentOrdinal == 24 && player.PlayerState.Core.Ready() && player.PlayerState.Core.Started()
+ }
+ 
+@@ -80,7 +81,10 @@
+ 	if wire.current.Index != 192 || wire.current.Ordinal != 192 {
+ 		return nil, errStoryPublicationScope
+ 	}
+-	if core.PlayerSenseOwners[core.primaryPlayerSensorKey()] != 0x2000000021f35ec8 {
++	// Primary C06 admission validates this exact authored player key and epoch
++	// before retaining the sensed record. PlayerSenseOwners belongs only to
++	// nonprimary ambient managers; it is never populated by this primary path.
++	if core.PlayerCharacterKey != core.Join.Identity.CharacterKey {
+ 		return nil, errStoryPublicationScope
+ 	}
+ 	life, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+--- publisher_test008.go.txt
++++ publisher057_test.go.txt
+@@ -21,7 +21,10 @@
+ 	core.Join.Identity.AccountKey = 0x400000001abad13f
+ 	core.Join.Identity.CharacterKey = 0x2000000021f35ec8
+ 	session.resourceJoin.Identity = core.Join.Identity
+-	core.PlayerSenseOwners = map[StorySensorKey]uint64{core.primaryPlayerSensorKey(): core.Join.Identity.CharacterKey}
++	core.PlayerCharacterKey = core.Join.Identity.CharacterKey
++	if len(core.PlayerSenseOwners) != 0 {
++		t.Fatal("primary admission fabricated an ambient observation owner")
++	}
+ 	actor := core.MissionAuthority[performance057Actor].(ActorSensorState)
+ 	core.actorGenerationProofs = map[StorySensorKey]nativeActorGeneration{performance057Actor: {
+ 		Generation: *actor.Generation, AuthorityGeneration: *actor.Generation}}
+@@ -42,6 +45,29 @@
+ 	desired := PerformanceSensorState{Command: &PerformanceCommand{
+ 		Task: 0xd5b8056c, State: 0x9a5f60c9, Generation: state.Command.Generation + 1}, Arguments: state.Arguments}
+ 	return session, baseline, desired
++}
++
++func TestPerformance057PrimaryOwnerUsesNormalAdmittedPlayer(t *testing.T) {
++	session := performance057Admitted(t)
++	core := session.selectedCore
++	if core.PlayerCharacterKey == 0 || core.PlayerCharacterKey != core.Join.Identity.CharacterKey || len(core.PlayerSenseOwners) != 0 {
++		t.Fatal("normal primary admission did not bind its C03 character without the ambient map")
++	}
++	key := core.primaryPlayerSensorKey()
++	received := core.Senses[key]
++	if received.Sensor != key || received.Sequence == 0 || received.LoadEpoch != session.restorationWire().sensorEpoch ||
++		received.PlayerState == nil || !received.PlayerState.Core.Ready() || !received.PlayerState.Core.Started() {
++		t.Fatal("actual C06 handler did not retain the exact current primary readiness")
++	}
++	if !performance057PlayerReady(session, core) {
++		t.Fatal("the normal primary readiness path was refused")
++	}
++	// The same retained readiness cannot authorize a different sensor key.
++	received.Sensor.Index++
++	core.Senses[key] = received
++	if performance057PlayerReady(session, core) {
++		t.Fatal("a foreign sensed player key authorized the command")
++	}
+ }
+ 
+ func TestPerformance057WriterAcceptsOnlyItsPreparedCommand(t *testing.T) {
+@@ -78,11 +104,12 @@
+ 
+ func TestPerformance057WriterRejectsStaleOwnerActorAndTransport(t *testing.T) {
+ 	changes := map[string]func(*Session){
+-		"owner":       func(s *Session) { s.selectedCore.Join.Identity.CharacterKey++ },
+-		"current":     func(s *Session) { s.restorationWire().current.Index++ },
+-		"epoch":       func(s *Session) { s.restorationWire().sensorEpoch++ },
+-		"admission":   func(s *Session) { s.resourceJoinGeneration++ },
+-		"native-seed": func(s *Session) { delete(s.selectedCore.actorGenerationProofs, performance057Actor) },
++		"owner":             func(s *Session) { s.selectedCore.Join.Identity.CharacterKey++ },
++		"primary-character": func(s *Session) { s.selectedCore.PlayerCharacterKey++ },
++		"current":           func(s *Session) { s.restorationWire().current.Index++ },
++		"epoch":             func(s *Session) { s.restorationWire().sensorEpoch++ },
++		"admission":         func(s *Session) { s.resourceJoinGeneration++ },
++		"native-seed":       func(s *Session) { delete(s.selectedCore.actorGenerationProofs, performance057Actor) },
+ 		"actor": func(s *Session) {
+ 			actor := s.selectedCore.MissionAuthority[performance057Actor].(ActorSensorState)
+ 			actor.Enabled = false

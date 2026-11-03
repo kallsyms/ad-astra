@@ -1,0 +1,122 @@
+--- reviewed/P07-trigger-earned-restore002.go.txt
++++ private/P07-trigger-earned-restore004.go.txt
+@@ -8,6 +8,7 @@
+ 	"crypto/sha256"
+ 	"encoding/json"
+ 	"fmt"
++	"log/slog"
+ 	"os"
+ 	"reflect"
+ 	"sync"
+@@ -75,7 +76,49 @@
+ 	return nil
+ }
+ 
+-func (s *Session) earnedLastArrayLaunchID(ctx context.Context, selection DirectorSelection, owner, ordinaryID string) (string, error) {
++// Match the actual current constructor, without treating a local IP-bound
++// research session as credential authentication. Neither mode falls back to an
++// arbitrary default account. Account/parent/character are checked immediately
++// afterward through the constructor-scoped typed store.
++func (s *Session) earnedLastArrayAuthenticationScope() bool {
++	if s == nil || s.server == nil || s.server.Store == nil || s.registryAccountID() != "generated-destination" {
++		return false
++	}
++	if s.server.RequireAuthentication {
++		return s.authenticatedAccountID == "generated-destination" && len(s.server.LocalAccountBindings) == 0
++	}
++	return s.authenticatedAccountID == "" && len(s.server.LocalAccountBindings) == 1 &&
++		connectionHost(s.remote) == "172.30.235.20" && s.server.LocalAccountBindings["172.30.235.20"] == "generated-destination"
++}
++
++func (s *Session) earnedLastArrayCompared(selection DirectorSelection, owner string) map[string]any {
++	fields := map[string]any{"selection": selection, "owner": owner, "expected_selection": lastArraySelection, "expected_owner": earnedLastArrayOwner}
++	if s == nil {
++		fields["session_present"] = false
++		return fields
++	}
++	fields["session_id"], fields["role"], fields["remote_host"] = s.id, s.role, connectionHost(s.remote)
++	fields["credential_account_id"], fields["registry_account_id"] = s.authenticatedAccountID, s.registryAccountID()
++	fields["server_present"] = s.server != nil
++	if s.server != nil {
++		fields["store_present"], fields["require_authentication"] = s.server.Store != nil, s.server.RequireAuthentication
++		fields["binding_count"], fields["expected_ip_binding"] = len(s.server.LocalAccountBindings), s.server.LocalAccountBindings["172.30.235.20"]
++	}
++	fields["auth_scope_qualified"] = s.earnedLastArrayAuthenticationScope()
++	return fields
++}
++
++func earnedLastArrayLogRefusal(stage string, err error, compared map[string]any) {
++	if err != nil {
++		// This is only the private fixture. Deliberately exclude service/login
++		// tokens, crypto, credentials, raw network bodies and whole DB rows.
++		slog.Warn("private earned Last Array refusal", "stage", stage, "reason", err.Error(), "compared", compared)
++	}
++}
++
++func (s *Session) earnedLastArrayLaunchID(ctx context.Context, selection DirectorSelection, owner, ordinaryID string) (launchID string, resultErr error) {
++	compared := s.earnedLastArrayCompared(selection, owner)
++	defer func() { earnedLastArrayLogRefusal("launch", resultErr, compared) }()
+ 	enabled, err := earnedLastArrayEnabled()
+ 	if err != nil || !enabled {
+ 		return ordinaryID, err
+@@ -85,14 +128,15 @@
+ 		return ordinaryID, nil
+ 	}
+ 	if selection != lastArraySelection || owner != earnedLastArrayOwner || s.server == nil ||
+-		!s.server.RequireAuthentication || s.server.Store == nil || s.authenticatedAccountID != "generated-destination" {
++		!s.earnedLastArrayAuthenticationScope() {
+ 		return "", fmt.Errorf("private Last Array selection/authentication mismatch")
+ 	}
+ 	account, character, err := s.accountProjectionState(ctx)
+ 	if err != nil {
+ 		return "", err
+ 	}
+-	if account.ID != "generated-destination" || character.ID != "generated-destination:titan-light8" ||
++	compared["account_id"], compared["parent_key"], compared["character_id"], compared["character_key"] = account.ID, account.ParentKeyHex, character.ID, character.RuntimeKeyHex
++	if account.ID != "generated-destination" || account.ParentKeyHex != "400000000abad13f" || character.ID != "generated-destination:titan-light8" ||
+ 		character.RuntimeKeyHex != "2000000011f35ec8" {
+ 		return "", fmt.Errorf("private Last Array character mismatch")
+ 	}
+@@ -100,6 +144,7 @@
+ 	if err != nil {
+ 		return "", err
+ 	}
++	compared["snapshot_sha256"], compared["expected_snapshot_sha256"] = fmt.Sprintf("%x", sha256.Sum256(raw)), earnedLastArraySnapshotSHA
+ 	saved, err := earnedLastArrayOriginal(raw)
+ 	if err != nil {
+ 		return "", err
+@@ -124,7 +169,9 @@
+ 	}{{"game_events", 1734}, {"game_event_receipts", 1672}, {"activity_awards", 0},
+ 		{"activity_pending_rewards", 0}, {"activity_pending_stack_awards", 0}} {
+ 		var count int
+-		if err := s.server.Store.DB().QueryRowContext(ctx, "SELECT count(*) FROM "+check.table+" WHERE instance_id=?", earnedLastArrayID).Scan(&count); err != nil || count != check.count {
++		countErr := s.server.Store.DB().QueryRowContext(ctx, "SELECT count(*) FROM "+check.table+" WHERE instance_id=?", earnedLastArrayID).Scan(&count)
++		compared[check.table+"_actual"], compared[check.table+"_expected"] = count, check.count
++		if err := countErr; err != nil || count != check.count {
+ 			return "", fmt.Errorf("private Last Array %s history mismatch: %v", check.table, err)
+ 		}
+ 	}
+@@ -168,7 +215,10 @@
+ 	return earnedLastArrayMigrationStore{Store: store}, nil
+ }
+ 
+-func (s *Session) earnedLastArrayAdmission(selection DirectorSelection, definition *ActivityGlobalDefinition) (bool, missionStats, error) {
++func (s *Session) earnedLastArrayAdmission(selection DirectorSelection, definition *ActivityGlobalDefinition) (restored bool, restoredStats missionStats, resultErr error) {
++	defer func() {
++		earnedLastArrayLogRefusal("admission", resultErr, s.earnedLastArrayCompared(selection, earnedLastArrayOwner))
++	}()
+ 	enabled, err := earnedLastArrayEnabled()
+ 	if err != nil || !enabled || selection != lastArraySelection || s.selectedAccountStreamRole() != SelectedAccountPrimaryStream {
+ 		return false, missionStats{}, err
+@@ -350,7 +400,10 @@
+ 
+ // Caller holds normal activity/admission locks. Construct retained primary
+ // baseline, then invalidate only old observations through the ordinary Resume.
+-func (s *Session) restartEarnedLastArrayObservations(a *activityInstance, core *selectedAccountCore) error {
++func (s *Session) restartEarnedLastArrayObservations(a *activityInstance, core *selectedAccountCore) (resultErr error) {
++	defer func() {
++		earnedLastArrayLogRefusal("cold-resume", resultErr, s.earnedLastArrayCompared(core.Selection, a.owner))
++	}()
+ 	if !core.earnedLastArrayRestore || a.id != earnedLastArrayID {
+ 		return nil
+ 	}

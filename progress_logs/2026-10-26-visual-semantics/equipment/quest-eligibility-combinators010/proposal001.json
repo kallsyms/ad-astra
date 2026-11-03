@@ -1,0 +1,217 @@
+{
+  "status": "source_only_server_policy_batch_proposed",
+  "cases": [
+    {
+      "case_id": "equipment::sym_85d612336ad3878b911eede2",
+      "source_id": "sym_85d612336ad3878b911eede2",
+      "owner_pointer": "equipment/inventory.json#/declarations/1322",
+      "name": "QuestEligibility.AllOf",
+      "classification": "supporting-server-policy",
+      "contract": "Each recursively evaluated child is conjunctively combined with every other eligibility fact. A known-false child settles false even alongside unknown inputs; otherwise unknown remains unknown. Nil/empty adds no condition."
+    },
+    {
+      "case_id": "equipment::sym_6740657c8140d58b101cfedd",
+      "source_id": "sym_6740657c8140d58b101cfedd",
+      "owner_pointer": "equipment/inventory.json#/declarations/1323",
+      "name": "QuestEligibility.Not",
+      "classification": "supporting-server-policy",
+      "contract": "Optional recursive child negation preserves unknown knownness. Only a known result is inverted; unknown does not become authority/true. Nil adds no condition."
+    },
+    {
+      "case_id": "equipment::sym_837d92f77caee52aafc31679",
+      "source_id": "sym_837d92f77caee52aafc31679",
+      "owner_pointer": "equipment/inventory.json#/declarations/1324",
+      "name": "QuestEligibility.AnyOf",
+      "classification": "supporting-server-policy",
+      "contract": "A nonempty list requires at least one known matching recursive child. A known true branch settles true; no true plus any unknown remains unknown, otherwise known false. Empty list adds no condition."
+    }
+  ],
+  "catalog": {
+    "version": 1,
+    "recursive_key_counts": {
+      "not": 562,
+      "allOf": 410,
+      "anyOf": 6
+    },
+    "empty_key_counts": {
+      "not": 0,
+      "allOf": 0,
+      "anyOf": 0
+    },
+    "first_exact_examples": {
+      "not": {
+        "pointer": "/transitions/1/vendorBindings/0/eligibility/not",
+        "value": {
+          "nativeFlags": [
+            {
+              "runtimeID": 5931,
+              "scope": "character_history",
+              "sourceSlot": 1530,
+              "value": 3
+            }
+          ]
+        }
+      },
+      "allOf": {
+        "pointer": "/transitions/137/vendorBindings/0/eligibility/allOf",
+        "value": [
+          {
+            "not": {
+              "nativeFlags": [
+                {
+                  "runtimeID": 5989,
+                  "scope": "character_history",
+                  "sourceSlot": 1588,
+                  "value": 3
+                }
+              ]
+            }
+          },
+          {
+            "class": 1
+          }
+        ]
+      },
+      "anyOf": {
+        "pointer": "/acquisitions/15/eligibility/allOf/1/allOf/0/anyOf",
+        "value": [
+          {
+            "nativeFlags": [
+              {
+                "runtimeID": 5141,
+                "scope": "character_history",
+                "sourceSlot": 1238,
+                "value": 3
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "nativeFlags": [
+                  {
+                    "runtimeID": 5142,
+                    "scope": "character_history",
+                    "sourceSlot": 1239,
+                    "value": 3
+                  }
+                ]
+              },
+              {
+                "nativeFlags": [
+                  {
+                    "runtimeID": 5143,
+                    "scope": "character_history",
+                    "sourceSlot": 1240,
+                    "value": 3
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "bounty_hunter_example": {
+      "id": "native-vendor-7-1-quest-3251537717",
+      "eligibility": {
+        "allOf": [
+          {
+            "nativeValues": [
+              {
+                "runtimeID": 433,
+                "sourceSlot": 25,
+                "value": 0,
+                "comparison": "equal"
+              }
+            ]
+          },
+          {
+            "allOf": [
+              {
+                "allOf": [
+                  {
+                    "progressions": [
+                      {
+                        "hash": 1716568313,
+                        "minRank": 5
+                      }
+                    ]
+                  },
+                  {
+                    "not": {
+                      "nativeFlags": [
+                        {
+                          "runtimeID": 75,
+                          "scope": "character_history",
+                          "sourceSlot": 18,
+                          "value": 3
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "nativeFlags": [
+                    {
+                      "runtimeID": 5931,
+                      "scope": "character_history",
+                      "sourceSlot": 1530,
+                      "value": 3
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "current_source_pins": [
+    {
+      "path": "v2/internal/investment/quest_progression_policy.go",
+      "bytes": 21701,
+      "sha256": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f"
+    },
+    {
+      "path": "v2/internal/investment/quest_progression_policies.json",
+      "bytes": 955370,
+      "sha256": "83dec757ca2221fae160340a06efa07cdbe853222bf26f49170f2d11a378c0b2"
+    },
+    {
+      "path": "v2/internal/db/quest_eligibility.go",
+      "bytes": 9453,
+      "sha256": "3e7a3301434c1a541678d641cf0f4f0e81fbb939837c2283bc075f9d4fbb92a5"
+    },
+    {
+      "path": "v2/internal/db/quest_acquisition_behavior_test.go",
+      "bytes": 11296,
+      "sha256": "17be824c19453937a0edcb1d5f4a71e83bd267c181b8b8b5bf23b5def01d2754"
+    }
+  ],
+  "loader_validation_clone_lineage": [
+    "Embedded quest_progression_policies.json unmarshals into typed QuestEligibility; omitted slices/pointer retain nil defaults.",
+    "validateQuestEligibility recursively validates all three forms with depth>8 refusal.",
+    "cloneQuestEligibility recursively copies AllOf/AnyOf slices and Not pointee, preserving independent policy snapshots.",
+    "questEligibilityTx uses questPredicate(matches,known) with unknown-preserving conjunction, disjunction and negation; these are server policy operators, not native history enum values."
+  ],
+  "existing_guard_execution": "retained-guard-tests001.json selects seven actual PASS events from exact matching plain006 full003 log, including not-unknown, known-true-or-unknown, false-or-unknown, true-and-unknown, false-and-unknown. No new synthetic policy or test run.",
+  "visual_scope": "All current_run/assessment/claimed_meaning/limits and nativeN held. Bounty006/007 and six availability-policy leaf obligations retain exact separate scopes; no Boolean UI attribution or field causality is proposed.",
+  "evidence_pins": [
+    {
+      "path": "equipment/quest-eligibility-combinators010/retained-guard-tests001.json",
+      "bytes": 2922,
+      "sha256": "56fde40366e9b64c511ce634f82567bd8652488102f7d9cd499025d9ea94b987"
+    }
+  ],
+  "limits": [
+    "Only exact three server-authoring combinators; no new UI/native/earned behavior or inheritance from child/parent grades.",
+    "Counts describe pinned current catalog, not all possible programmatic policies or native bytecode operators.",
+    "Unknown means missing/unqualified server baseline and is separate from native history raw1/3 enums.",
+    "Authored AnyOf cases do not close the six SuperPath availability recipient gaps.",
+    "No source behavior change, new policy, Go build/test run, runtime or new case."
+  ]
+}

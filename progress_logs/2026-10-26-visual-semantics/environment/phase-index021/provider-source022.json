@@ -1,0 +1,165 @@
+{
+  "status": "source-qualified legitimate initializer candidate; no runtime",
+  "key": "6fe14f01",
+  "rules": {
+    "tag": "80b1a06d",
+    "schema": "80802951",
+    "sha256": "f34c3749d4ff9622e9c2aaedd0e49663c2f1bc3f4199369aa513d215e4e8b3ec",
+    "bytes": 138834
+  },
+  "node_source": {
+    "tag": "80a60d9f",
+    "schema": "80801915",
+    "sha256": "9081ce0817fb51efaa5f6c8bcf2fa96bd2864e6768c704f043dc765c0c10ed48",
+    "bytes": 175708
+  },
+  "configurations": [
+    {
+      "config_index": 8,
+      "config_offset": 1568,
+      "category": "79cbded5",
+      "initializer_count": 50,
+      "matches": [
+        {
+          "entry_index": 46,
+          "pointer_offset": 20312,
+          "pointer_raw": "0000023c",
+          "key_offset": 20884,
+          "typed_assignment": "808007cb6fe14f0101000000"
+        }
+      ],
+      "nodes": [
+        {
+          "node_index": 12,
+          "node_offset": 5252,
+          "public_hash": "9e80e7c7",
+          "authored_identifier": "venus_raid_1",
+          "category_raw": "79cbded5",
+          "special_child_offset": 87700,
+          "special_child_first_word": "ffffffff"
+        },
+        {
+          "node_index": 13,
+          "node_offset": 5428,
+          "public_hash": "9e80e7c4",
+          "authored_identifier": "venus_raid_1",
+          "category_raw": "79cbded5",
+          "special_child_offset": 87700,
+          "special_child_first_word": "ffffffff"
+        },
+        {
+          "node_index": 14,
+          "node_offset": 5656,
+          "public_hash": "9e80e7c5",
+          "authored_identifier": "venus_raid_1",
+          "category_raw": "79cbded5",
+          "special_child_offset": 87700,
+          "special_child_first_word": "ffffffff"
+        }
+      ]
+    },
+    {
+      "config_index": 9,
+      "config_offset": 1760,
+      "category": "736dc439",
+      "initializer_count": 51,
+      "matches": [
+        {
+          "entry_index": 46,
+          "pointer_offset": 21608,
+          "pointer_raw": "00000240",
+          "key_offset": 22184,
+          "typed_assignment": "808007cb6fe14f0101000000"
+        }
+      ],
+      "nodes": [
+        {
+          "node_index": 15,
+          "node_offset": 5880,
+          "public_hash": "6d7cc3bc",
+          "authored_identifier": "moon_raid_1",
+          "category_raw": "736dc439",
+          "special_child_offset": 87700,
+          "special_child_first_word": "ffffffff"
+        },
+        {
+          "node_index": 16,
+          "node_offset": 6052,
+          "public_hash": "6d7cc3bf",
+          "authored_identifier": "moon_raid_1",
+          "category_raw": "736dc439",
+          "special_child_offset": 87700,
+          "special_child_first_word": "ffffffff"
+        }
+      ]
+    },
+    {
+      "config_index": 18,
+      "config_offset": 3488,
+      "category": "21ae5b11",
+      "initializer_count": 55,
+      "matches": [
+        {
+          "entry_index": 46,
+          "pointer_offset": 43512,
+          "pointer_raw": "0000025c",
+          "key_offset": 44116,
+          "typed_assignment": "808007cb6fe14f0101000000"
+        }
+      ],
+      "nodes": []
+    },
+    {
+      "config_index": 22,
+      "config_offset": 4256,
+      "category": "acae59ea",
+      "initializer_count": 52,
+      "matches": [
+        {
+          "entry_index": 46,
+          "pointer_offset": 48520,
+          "pointer_raw": "00000244",
+          "key_offset": 49100,
+          "typed_assignment": "808007cb6fe14f0101000000"
+        }
+      ],
+      "nodes": [
+        {
+          "node_index": 157,
+          "node_offset": 40668,
+          "public_hash": "6753fa21",
+          "authored_identifier": "raid_epiphany",
+          "category_raw": "acae59ea",
+          "special_child_offset": 87700,
+          "special_child_first_word": "ffffffff"
+        },
+        {
+          "node_index": 158,
+          "node_offset": 41036,
+          "public_hash": "d2ad6ded",
+          "authored_identifier": "raid_epiphany",
+          "category_raw": "acae59ea",
+          "special_child_offset": 87700,
+          "special_child_first_word": "ffffffff"
+        }
+      ]
+    }
+  ],
+  "native_path": {
+    "source": "personal-respawn-source-007/native-source",
+    "selection": "003adbb0 calls0046b244. These nodes have child firstwordffffffff, so ordinary00394f04 uses node+5c;00394df0 finds the matching C0-byte configuration by its first word.",
+    "merge": "003ad704 obtains selected configuration00395040, clears the effective map, and passes config+b4 to002863e4. It then merges normal delay values, S01 state, lifetime and definition modifiers; those later inputs can override this key.",
+    "typed_conversion": "00213abc converts class808007cb to Boolean80800004 and copies its byte to runtime payload+8.003abdc8 requires this exact type and a nonzero payload."
+  },
+  "candidate": "Normal Crota node15 is already implemented and has an ordinary route. Qualify the actual selected configuration/effective key and current logical player at runtime before any death or PhaseIndex publication.",
+  "limits": [
+    "No live selection, effective map, death, callback or visible behavior observed here.",
+    "Node+5c configuration category is distinct from Director ActivityType.",
+    "No key name, universal default, S01 ownership or generic Boolean effect inferred.",
+    "Config18 has no direct matching main Activity-node in this finite table; other providers remain possible.",
+    "Cayde021 actual map absence remains unchanged."
+  ],
+  "native_calls": 0,
+  "memory_writes": 0,
+  "runtime": false
+}

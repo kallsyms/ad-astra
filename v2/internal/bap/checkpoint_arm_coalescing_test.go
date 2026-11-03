@@ -63,7 +63,7 @@ func newCheckpointArmCoalescingTrial(t *testing.T) *checkpointArmCoalescingTrial
 	for index := range wire.members {
 		wire.members[index].Index = -1
 	}
-	wire.members[1] = bubbleMember{Index: 8, Kind: 0, Owner: 1, Group: 0, Ready: true, Count: 1}
+	wire.members[1] = bubbleMember{Index: 8, Kind: 0, Owner: 1, Group: 0, Ready: true, Unknown20: 1}
 	wire.sensorOwner = characterKey
 	wire.sensorOwners[1] = bubbleSensorOwner{owner: characterKey, enabled: true, generation: 1}
 	wire.sensorSequence = 2775

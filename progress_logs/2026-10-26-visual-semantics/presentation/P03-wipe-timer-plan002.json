@@ -1,0 +1,95 @@
+{
+  "plan_id": "P03-wipe-timer-002",
+  "status": "root_approved_paused_display_preparation_staged",
+  "canonical_case_id": "presentation::HardWipeState.Timer",
+  "source_ids": [
+    "sym_3c5bd3feb694f804fc54e04c"
+  ],
+  "recipient": "Solo Lair Refinery Guardian Down / Waiting to Revive central timer; actual retained positive0:03 original, distinct from the living skull and from objective/F17 timers.",
+  "prior_positive": {
+    "image": "captures/rpcs3/analysis/20261004-review-repairs/lair-checkpoint/countdown.png",
+    "sha256": "746daf0fa52bca87f44e91c57c4959c3455fdca7cc019604b70d0fd3759ac5bd",
+    "source_proof": "captures/rpcs3/analysis/20261004-review-repairs/lair-checkpoint/proof.json",
+    "scope": "Historical actual enemy death1439 and automatic checkpoint recovery. The retained22-row extract excludes the F34 start publication; use this as a positive recipient reference, not a new packet-to-image scalar witness."
+  },
+  "source_model": {
+    "clock_domain": "F34 shared timer uses scene sensor-clock ticks, not F15 cumulative gameplay ticks. Checkpoint publication binds SampleTick to final S05 sensorSequence minus1; native scene tick interval must be actual100ms.",
+    "formula": "currentElapsed=clamp(ElapsedTicks+ceil((now-SampleTick)*Rate),MinElapsedTicks,MaxElapsedTicks); remainingTicks=RemainingTicks-(currentElapsed-ElapsedTicks).",
+    "constructor": "Ordinary checkpoint constructor derives30s scheduling/timer. A narrow exact-owner private preparation, before first publication only, sets its display Remaining20 and Rate0, preserving Runningtrue and every other F34 sibling. Ordinary stage still binds SampleTick to final header\u22121.",
+    "measurement": "Initial display prep holds Runningtrue and Rate0, with original header-bound SampleTick/Elapsed/bounds unchanged and Remaining20. Native elapsed contribution is zero; Remaining20/10/20 should yield2/1/2seconds only when actual total\u22652. Actual native cache and original digits decide. No running-timer aging or policy-duration meaning is claimed.",
+    "ordinary_schedule": "checkpointSession schedules the same30s policy after the initial countdown whole-write. Measured F34 controls do not rearm or reschedule it. Normal reset continues afterward."
+  },
+  "fixture": {
+    "source": "a3950x:/home/nickgregory/d1-visual-semantics-20261026/actors/server/server.sqlite",
+    "sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab",
+    "read_only_checked": true,
+    "account": "local-account",
+    "character": "titan-light8",
+    "account_key_hex": "4000000007bad13f",
+    "character_key_hex": "200000000ef35ec8",
+    "level": 40,
+    "light": 335,
+    "items": 27,
+    "limit": "Later root177/179 Lair-accessible source; not asserted to be exact root144 DB. Copy/projection still required before later runtime; no source DB or RPCN/profile copy."
+  },
+  "private_policy": "Exact owned Lair launch receives a copied30s checkpoint policy. The initial countdown publisher separately prepares Runningtrue/Rate0/Remaining20 for this one display fixture. Global activity map, native total and normal30s reset schedule remain unchanged.",
+  "route": [
+    "Existing qualified ordinary Lair Director card and launch.",
+    "Known devils_lair_approach / established retirement-lair-entry route reaches actual Current152 through the boundary; no direct Current fabrication.",
+    "At actual source-qualified Deploy Ghost, ordinary held Square starts Refinery wave1. Retain exact scene/lifetime map19 and actual enemies.",
+    "Stop/restore any approach assist to original65/85 limits before measured natural enemy death. No damage, death, vitality/cache, counter or gameplay-sensor writes."
+  ],
+  "baseline_gates": [
+    "Identity holds both epyc2 clients now: no launch until explicit row4/RPCN handback.",
+    "Fresh exact ordinary admission/character/hardware/Current152/full reference/epoch/occurrence/source-owner and membership joins.",
+    "Ordinary own combat.report death and committed natural checkpoint countdown, actual prepared Timer20/Runningtrue/Rate0 with exact source SampleTick; same checkpoint pointer/serial and30s policy.",
+    "Exact original Guardian Down / Waiting to Revive plus a readable stable central countdown; bounded original/native baseline must leave at least20seconds. If absent/unsettled, stop before treatment.",
+    "Cached total from unchanged source keyf50d3fbe must be\u22652.0; no variable setter/cap edit. A readable original2s is required even if native fields pass."
+  ],
+  "contrast": [
+    "Before measurement: actual native enemy death, initial ordinary F34 publication with disclosed non-aging20-tick display and30s reset policy.",
+    "A: require stable original GuardianDown/WaitingToRevive with readable2s and actual cached remaining\u22482,total\u22652; capture exact initial F34 and scope. No treatment if this gate fails.",
+    "B: only /Timer/RemainingTicks becomes10; one native bracket and original1s image.",
+    "A2: restore captured full prepared F34 Remaining20/Rate0 with original SampleTick; one native bracket/original2s image.",
+    "Freeze originals/raw trace, then observe normal30s reset if responsive; stop owned runtime, disable exact request, restore normal launchers/DB/config."
+  ],
+  "held": [
+    "RespawnRestricted/Unknown01/Unknown02 and all other timer members",
+    "F16 phase/map/phase-index/hash, all gameplay state and source owner identity",
+    "Exact admission/core/current/epoch/occurrence/group0 membership, checkpoint/death/serial and reset schedule",
+    "Equipment/history/inventory and original vitality limits; no controller input during timer comparison"
+  ],
+  "writer_checks": "Existing typed wipe mutation and ordinary story projector/serializer. Added private guard checks captured checkpoint at ingress, full staged expected F34 at actual writer, source owner/generation/recipient, original world/admission/current and unexpired bounded deadline; own MissionPublishing is accepted only with exact staged After authority. No activity lock acquisition at the writer.",
+  "offline_checks": [
+    "Launch-policy copy isolated to exact owned fixture; global30s mutation impossible.",
+    "Actual ordinary checkpoint publisher binds final-header sample and schedules30s; queued serializer produces full199-bit F34.",
+    "Actual projector and serialized writer20/10/captured20; exact restored F34 bytes and held siblings; ordinary clock record allowed.",
+    "Refuse other field/value/setup, another participant/owner/current/admission, checkpoint serial drift, expired/missing capture margin, cleared/replaced authority and partial transport failure.",
+    "Pristine ELF decode of actual test writer outputs plus full host success/refusal/known-write restore/uncertain-write stop paths before any runtime.",
+    "Display prep changes only Rate/Remaining in initial F34 and only for exact owner/copied30s policy; initial full native record exposes disclosed prep separately from measured records."
+  ],
+  "source_copy": "epyc2:/tmp/d1-visual-semantics-20261026/presentation-wipe-timer-source003",
+  "base": "P04-rewards-v3-final-provenance.json",
+  "source_capsule": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P03-timer-source-qualification001",
+  "source_evidence_hashes": {
+    "v2/internal/bap/checkpoint.go": "955285a6308f23392d9cc0b2f876f783781b95feecacaa116d1afa7a5d96dcd5",
+    "v2/internal/bap/checkpoint_session.go": "f3f2a242a035002189c902cc0ea1e0213c0eafe0525fb8f9a7aeb4a8f51b02f1",
+    "v2/internal/bap/checkpoint_definition.go": "e104d3cd9eeb1652acf208b5032110b201a4625efeee15bc952b18562aa8e434",
+    "v2/internal/bap/story_projection.go": "f1534d4333f185bdc6330819c2b7c242f29f56c279901185d823d1bd4cc68488",
+    "v2/internal/bap/activity.go": "fd480247f5c9ae897524a20841c5f1468e767efaac05a5c9a8040d546e5235cd",
+    "v2/internal/bap/mission_publication_stages.go": "7ee476e57f0377a096ec481eccc2ebe3ecd8fb70487198d0aa60951a15bc00ef",
+    "captures/rpcs3/analysis/20261004-review-repairs/lair-checkpoint/countdown.png": "746daf0fa52bca87f44e91c57c4959c3455fdca7cc019604b70d0fd3759ac5bd",
+    "captures/rpcs3/analysis/20261004-review-repairs/lair-checkpoint/proof.json": "127b6636e63296c9cb7082334c8ef2c60b0b8b679ae8fb383746d570ed9cb6a9",
+    "captures/rpcs3/analysis/20261004-review-repairs/lair-checkpoint/wire-manifest.json": "ba0cc702014f43057d418b6faa84913f67f4038e1e5faa1235acdc645bf99898",
+    "progress_logs/2026-10-17-darkness-implementation/shared-re/control-contract.json": "eb9a0ab225260c5895979a6e03727456b6f8a110d69b97d9ddaf41114e67dabd"
+  },
+  "limits": [
+    "No final authored CUI timer-property binding recovered. Immediate Ghidra read returned compiler-prologue functions; bounded raw reads confirm existing cache copy only.",
+    "No Countdown policy/duration retail assertion, independent B0/Running/core timer expansion, revive/resurrection or reset-policy semantics claim.",
+    "A positive historical recipient is not assumed currently sensitive; fresh original/native gate remains mandatory.",
+    "No runtime or serving build performed by this plan.",
+    "Root approved non-aging Rate0 preparation after the separate native cap was recovered. No independent Rate/Running or native total-variable semantics claim."
+  ],
+  "supersedes": "P03-wipe-timer-plan001.json visible300/150 range only; passing offline writer receipts retained.",
+  "source_total_cap": "P03-wipe-timer-total-cap-source001.json"
+}

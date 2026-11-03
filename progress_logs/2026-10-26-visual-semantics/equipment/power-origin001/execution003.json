@@ -1,0 +1,37 @@
+{
+  "started": 1793488207.2435172,
+  "args": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-power-origin001/overlay003.json",
+    "-parallel=1",
+    "-count=1",
+    "-timeout=90s",
+    "-v",
+    "-run",
+    "TestGrantNativeCreation|TestMissionWeaponGrantIsAtomicAndIdempotent|TestGuardianFirstWeaponPowerOrigin001|TestGuardianWeaponGrantKeepsIdentityAndRetriesPublication|TestInitialAbilityPatterns|TestActiveNativePassivePerks|TestPassivePerksSkipStepsWithoutProperties",
+    "./v2/internal/db",
+    "./v2/internal/bap",
+    "./v2/internal/investment"
+  ],
+  "overlay_sha256": "12275c8e0e1142e6ce360b3ddc2197f8f2f6fcd26146d5f41fcafd9b21b02f6d",
+  "exit_code": 0,
+  "finished": 1793488252.75853,
+  "failures": [],
+  "passed": [
+    "--- PASS: TestGrantNativeCreationIsIndependentAndPreservesSavedTalents (0.05s)",
+    "--- PASS: TestGrantNativeCreationRejectsNegativeParametersAtomically (0.10s)",
+    "--- PASS: TestGrantNativeCreationRejectsNegativeParametersAtomically/negative-parameter (0.04s)",
+    "--- PASS: TestGrantNativeCreationRejectsNegativeParametersAtomically/negative-parameter#01 (0.03s)",
+    "--- PASS: TestGrantNativeCreationRejectsNegativeParametersAtomically/negative-parameter#02 (0.03s)",
+    "--- PASS: TestMissionWeaponGrantIsAtomicAndIdempotent (0.04s)",
+    "--- PASS: TestGuardianFirstWeaponPowerOrigin001 (1.42s)",
+    "--- PASS: TestGuardianWeaponGrantKeepsIdentityAndRetriesPublication (0.13s)",
+    "--- PASS: TestInitialAbilityPatterns (0.00s)",
+    "--- PASS: TestActiveNativePassivePerks (0.00s)",
+    "--- PASS: TestPassivePerksSkipStepsWithoutProperties (0.00s)"
+  ]
+}

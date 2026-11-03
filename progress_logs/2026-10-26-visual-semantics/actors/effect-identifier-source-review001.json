@@ -1,0 +1,82 @@
+{
+  "format_version": 1,
+  "status": "Bounded source qualification complete; fresh owned eligible-interface read is the remaining readiness prerequisite. No runtime or field acceptance.",
+  "canonical_case": "actors::go.bap.PlayerEffectFilterPredicate.Identifier",
+  "source_ids": [
+    "sym_cd32d024f5b951208bbf3374"
+  ],
+  "schema": "80800623",
+  "source_artifacts": "effect-identifier-source001/artifact-hashes001.json",
+  "source_artifact_manifest_sha256": "ba17e5d0974307268a5d904e2e3deb664314644dcd56b935bd6871cc19d7b858",
+  "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "native_contract": [
+    {
+      "entry": "00581308",
+      "finding": "Enumerates player records through the same01a1d720 iterator used by the qualified Player predicate, takes each full guardian at row+54, and queries its attached object chain through001fbfd0. Identifier at predicate+14 is passed to00291dc0. Every matching returned receiver applies the held signed Operation through002867f4; the outer loop advances through001fc4e4 until selected index is-1."
+    },
+    {
+      "entry": "001fbfd0/001fbbe0",
+      "finding": "Full guardian selects the01a1d9e0 entity record and its+3c object head. Each positive object handle uses01a21cb0 slot compaction; flags/definition use compact ROOT, while next handle comes from original SLOT+14. Objects with ROOT.word0 bit2 set are skipped. Query schema is loaded through018f2580 and resolved in the signed asset namespace to its GUID."
+    },
+    {
+      "entry": "001fb910/001fb9a4/001fc4e4",
+      "finding": "GUID lookup returns28-byte export rows. Option1 enables the eligibility mask rooted at the ADDRESS ROOT+14. A row is skipped when read16(ROOT+14+2*signed16(row+0)) & read16(row+2) is nonzero. Advance repeats this test for subsequent rows. A parser that merely finds the GUID is insufficient for complete native eligibility."
+    },
+    {
+      "entry": "001fbca0/001fbdb4",
+      "finding": "The query mode set by001fbfd0 is0. Selection compares each nonexhausted current export row signed word+8 against an initial INT32_MIN and selects the greatest.001fc4e4 then advances that record. A replacement reader must reproduce this stream, or conservatively prove the absent control over every possible eligible row while separately proving the positive receiver is actually selected. No meaning is assigned to row+8 beyond this exact comparator."
+    },
+    {
+      "entry": "00291dc0",
+      "finding": "The exact Identifier invoker uses its own metadata table pair+38/+3c to derive OPD/member pointer and adjusted runtime This. Low-bit virtual dispatch is supported by the wrapper. Hair-method slots are unrelated and must not be copied by ordinal analogy."
+    },
+    {
+      "entry": "004a0cb4",
+      "finding": "Reads adjusted runtime This resource handle/offset from word0/word1; signed resource resolution plus offset yields definitionRoot. Returns equality of definitionRoot+54 and requested Identifier. There is no special zero/null branch. Printed interface-definition/export-view address is not necessarily definitionRoot."
+    }
+  ],
+  "darkness_source": {
+    "entity_tag": "8108e0c6",
+    "component_tag": "8108e0f8",
+    "primary_component_schema": "80802698",
+    "embedded_definition_schema": "8080255d",
+    "definition_root_offset": "0x298",
+    "identifier_offset": "0x2ec",
+    "identifier": "e40065e2",
+    "adapter": "80aac612",
+    "entity_component_array": [
+      "80aad031",
+      "8108e0f9",
+      "8108e0f8",
+      "80aad2ae"
+    ],
+    "provenance": "Retained exact October6 package payloads, parsed with existing checked component-array parser. Payload hashes and raw words retained. Current registered-manifest selection was not re-extracted; current loaded definition must be source-bound before use.",
+    "historical_support": "Both retained old owner snapshots contain8108e0f8/80802698 alongside8108e0f9 and the separate Shielded component. These broad-scanner snapshots support historical availability only; they are not a current owned receiver proof."
+  },
+  "existing_original_availability": {
+    "artifact": "effect-identifier-source001/existing221-availability-compact001.json",
+    "trace_sha256": "0bf8fe27dbaa1d7a5f727d1f190ea3bc6824d3097d9c232f595cde06542b4835",
+    "holder": "f72adf7f:24:52 / ho_darkness_snare",
+    "filter": "f72adf7f:33:93 / of_darkness_snare",
+    "authority_frames": [
+      156,
+      201,
+      205
+    ],
+    "sensed_frame": 258,
+    "sensed_schema": "8080048a",
+    "sensed_sequence": 1,
+    "field4": 1,
+    "join": "All144 complete C06 batches were consumed with frozen native schemas/catalog. Holder52 has its separate PlayerInclude filter93 and absent direct Targets. Prior exact00c123f4 sense source stores nonempty attached list at+174, corresponding to field4.",
+    "limit": "Supports ordinary independent attachment availability; it is not a complete owned eligible808027dc Identifier list, current receiver callback proof, or proof that Identifier0 is absent. No new sensed-field acceptance."
+  },
+  "reuse_limits": [
+    "Legacy player_predicate_interface.py is preserved as source history only. It lacks the current ownership, completeness, eligibility-mask and bounded final-reader contract.",
+    "Identity hair v004 is offline arithmetic-qualified and never a successful live generic receiver capture. Its GUID, invoker slot, first-match early return, omission of eligibility masks and arena/stride assumptions prevent unchanged reuse.",
+    "Resource bank arithmetic uses signed32(handle)>>13 with the native logical-shift mask. Positive component-pool arithmetic is a distinct domain. Slot stride is not a generic object extent.",
+    "Pristine018f2580 points to BSS01bdaec8, whose installed first word is unavailable in the static file. Loaded query wrapper/handle/GUID must be bracketed during fresh read.",
+    "Shielded ID74692c52 is deliberately excluded as the selector witness: this same filter controls its attachment and could feed back. Darkness e40065e2 is produced by the separate held holder52."
+  ],
+  "concrete_next_action": "Implement only a bounded read-only owned808027dc Identifier adapter using the exact query mask/stream and own invoker. Offline fixture/replay must prove complete termination, signed-bank/This correctness and changed-owner/source refusal. Only a fresh complete live read can release the absent0/presentDarkness semantic gate.",
+  "new_build_or_runtime_started": false
+}

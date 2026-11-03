@@ -1,0 +1,99 @@
+package bap
+
+import (
+	"context"
+	"encoding/binary"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+)
+
+func TestVisualInitialStatistics033(t *testing.T) {
+	var outcomes []map[string]any
+	var reference ActivityGlobalDefinition
+	for _, activityType := range []uint32{directorActivityTypeCinematic, directorActivityTypePatrol} {
+		selection := DirectorSelection{ActivityHash: 0xf0330001, ActivityType: activityType}
+		if _, exists := activityDefinitions[selection]; exists {
+			t.Fatal("private statistics fixture selection collision")
+		}
+		entry := activityDefinitions[restorationActivity]
+		// Hold the other category-derived policy true in both cases.
+		entry.Global.GameplayClockInitiallyPaused = true
+		activityDefinitions[selection] = entry
+		t.Cleanup(func() { delete(activityDefinitions, selection) })
+		definition, err := activityGlobalDefinition(selection)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if definition.HasGameplayStatistics != (activityType == directorActivityTypePatrol) {
+			t.Fatal("real category policy did not determine statistics flag")
+		}
+		normalized := definition
+		normalized.HasGameplayStatistics = false
+		if len(outcomes) == 0 {
+			reference = normalized
+		} else if !reflect.DeepEqual(normalized, reference) {
+			t.Fatal("a definition field besides HasGameplayStatistics differs")
+		}
+
+		join := SelectedAccountJoin{ServiceToken: 700, Identity: SelectedAccountJoinIdentity{CharacterKey: 901, HardwareID: [8]byte{3, 2, 1}}}
+		body, err := join.Marshal()
+		if err != nil {
+			t.Fatal(err)
+		}
+		var token [8]byte
+		binary.BigEndian.PutUint64(token[:], join.ServiceToken)
+		request := NewSelectedAccountRequest(token, SAJoinRequest, body, 0)
+		connection := &storyPartialWriteConn{}
+		session := &Session{role: "activity", resourceJoinRole: SelectedAccountPrimaryStream,
+			resourceJoinGeneration: 1, restorationSocket: 1, conn: connection, cryptoReady: true,
+			crypto: newSessionCryptoFromPlaintext(sessionPlaintext()), serviceToken: token}
+		rows, err := session.admitSelectedAccountCore(context.Background(), request, selection)
+		if err != nil {
+			t.Fatal(err)
+		}
+		messages := selectedAccountResponseBatch(rows)
+		if err := session.writeMessages(messages); err != nil {
+			t.Fatal(err)
+		}
+		actual := feedbackBatchRows(t, outboundBatch{messages: messages})
+		records := pause032Rows(t, "admission_committed", actual)
+		if len(records) != 1 || connection.writes == 0 {
+			t.Fatal("complete constructor burst did not write one F15")
+		}
+		board := session.selectedCore.MissionAuthority[session.selectedCore.scoreboardSensorKey()].(ActivityScoreboard)
+		playerCount, totalCount := 0, 0
+		if definition.HasGameplayStatistics {
+			playerCount, totalCount = 23, 20
+		}
+		if board.Players == nil || len(*board.Players) != 1 || (*board.Players)[0].Statistics == nil || board.Totals == nil ||
+			len(*(*board.Players)[0].Statistics) != playerCount || len(*board.Totals) != totalCount {
+			t.Fatal("initial statistic shape does not match the policy")
+		}
+		outcomes = append(outcomes, map[string]any{
+			"has_gameplay_statistics":            definition.HasGameplayStatistics,
+			"synthetic_input_category":           activityType,
+			"all_other_definition_members_equal": true,
+			"player_statistics_present":          true, "player_statistics_count": playerCount,
+			"totals_present": true, "totals_count": totalCount,
+			"actual_F15_records": records, "transport_writes": connection.writes,
+		})
+	}
+	path := os.Getenv("D1_VISUAL_STATS033_OUTPUT")
+	if path == "" {
+		t.Fatal("statistics witness output path is required")
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	encoded, err := json.MarshalIndent(map[string]any{"scope": "real definition policy/constructor/writer; private identical template under two held category inputs", "cases": outcomes}, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, append(encoded, '\n'), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("recorded two complete initial F15 statistic shapes at %s", path)
+}

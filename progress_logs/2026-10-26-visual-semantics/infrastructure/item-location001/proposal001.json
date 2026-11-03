@@ -1,0 +1,383 @@
+{
+  "id": "item-location-api-web001",
+  "kind": "root-review-proposal",
+  "status": "proposed-observational",
+  "summary": "Three existing named API enum values have exact DB\u2192actual API JSON\u2192actual web cell witnesses. No game client or native enum equivalence is claimed.",
+  "mappings": [
+    {
+      "case_id": "equipment::eqenum_dd819316d8f33ab1c38d",
+      "source_id": "sym_3ae45d139ee8247929e3f5f5",
+      "name": "ItemLocationInventory",
+      "value": 1,
+      "owner_declaration_pointer": "equipment/inventory.json#/declarations/1057",
+      "owner_case_pointer": "equipment/inventory.json#/supplement/22",
+      "proposed_status": "verified-observational",
+      "verified_scope": "Current real public inventory API emits location=1 from stored backpack; unchanged actual web frontend displays that exact instance in Titan Materials.",
+      "witness": {
+        "cell": "Titan Materials",
+        "container": "backpack",
+        "itemInstanceId": "6917810502617792524",
+        "location": 1,
+        "runtimeKey": "600100000000000c",
+        "stackSize": 2,
+        "api_item": {
+          "bindStatus": 0,
+          "bucketHash": 3865314626,
+          "canEquip": false,
+          "cannotEquipReason": 1,
+          "damageType": 0,
+          "dyes": [],
+          "equipRequiredLevel": 0,
+          "isEquipped": false,
+          "isLocked": false,
+          "itemHash": 1898539128,
+          "itemInstanceId": "6917810502617792524",
+          "itemLevel": 0,
+          "location": 1,
+          "locked": false,
+          "nodes": [],
+          "objectives": [],
+          "primaryStat": null,
+          "progression": null,
+          "qualityLevel": 0,
+          "stackSize": 2,
+          "state": 0,
+          "stats": [],
+          "talentGridHash": 0,
+          "transferStatus": 0,
+          "useCustomDyes": false
+        },
+        "actual_cell": "Titan Materials",
+        "screenshot": "location-1.png",
+        "screenshot_sha256": "e3726a37e1c2338262f5a957ee3233af95ad7b2cfa6e4461589aa83d9509a391"
+      }
+    },
+    {
+      "case_id": "equipment::eqenum_781028f8e235720ef227",
+      "source_id": "sym_93d82767b613b8a14d2c489f",
+      "name": "ItemLocationVault",
+      "value": 2,
+      "owner_declaration_pointer": "equipment/inventory.json#/declarations/1058",
+      "owner_case_pointer": "equipment/inventory.json#/supplement/23",
+      "proposed_status": "verified-observational",
+      "verified_scope": "Current real public inventory API emits location=2 from stored vault; unchanged actual web frontend displays that exact instance in Vault Materials.",
+      "witness": {
+        "cell": "Vault Materials",
+        "container": "vault",
+        "itemInstanceId": "6917810502617792525",
+        "location": 2,
+        "runtimeKey": "600100000000000d",
+        "stackSize": 3,
+        "api_item": {
+          "bindStatus": 0,
+          "bucketHash": 3865314626,
+          "canEquip": false,
+          "cannotEquipReason": 16,
+          "damageType": 0,
+          "dyes": [],
+          "equipRequiredLevel": 0,
+          "isEquipped": false,
+          "isLocked": false,
+          "itemHash": 1898539128,
+          "itemInstanceId": "6917810502617792525",
+          "itemLevel": 0,
+          "location": 2,
+          "locked": false,
+          "nodes": [],
+          "objectives": [],
+          "primaryStat": null,
+          "progression": null,
+          "qualityLevel": 0,
+          "stackSize": 3,
+          "state": 0,
+          "stats": [],
+          "talentGridHash": 0,
+          "transferStatus": 0,
+          "useCustomDyes": false
+        },
+        "actual_cell": "Vault Materials",
+        "screenshot": "location-2.png",
+        "screenshot_sha256": "e3726a37e1c2338262f5a957ee3233af95ad7b2cfa6e4461589aa83d9509a391"
+      }
+    },
+    {
+      "case_id": "equipment::eqenum_3525c01d49b55a0358b2",
+      "source_id": "sym_3aa1d8a27ac7e8e535de235f",
+      "name": "ItemLocationPostmaster",
+      "value": 4,
+      "owner_declaration_pointer": "equipment/inventory.json#/declarations/1060",
+      "owner_case_pointer": "equipment/inventory.json#/supplement/25",
+      "proposed_status": "verified-observational",
+      "verified_scope": "Current real public inventory API emits location=4 from stored postmaster; unchanged actual web frontend displays that exact instance in Titan Postmaster.",
+      "witness": {
+        "cell": "Titan Postmaster",
+        "container": "postmaster",
+        "itemInstanceId": "6917810502617792526",
+        "location": 4,
+        "runtimeKey": "600100000000000e",
+        "stackSize": 4,
+        "api_item": {
+          "bindStatus": 0,
+          "bucketHash": 3865314626,
+          "canEquip": false,
+          "cannotEquipReason": 17,
+          "damageType": 0,
+          "dyes": [],
+          "equipRequiredLevel": 0,
+          "isEquipped": false,
+          "isLocked": false,
+          "itemHash": 1898539128,
+          "itemInstanceId": "6917810502617792526",
+          "itemLevel": 0,
+          "location": 4,
+          "locked": false,
+          "nodes": [],
+          "objectives": [],
+          "primaryStat": null,
+          "progression": null,
+          "qualityLevel": 0,
+          "stackSize": 4,
+          "state": 0,
+          "stats": [],
+          "talentGridHash": 0,
+          "transferStatus": 0,
+          "useCustomDyes": false
+        },
+        "actual_cell": "Titan Postmaster",
+        "screenshot": "location-4.png",
+        "screenshot_sha256": "72eedac05f760341678c26eb69a1a39ad14f92b47be7ef54fae3b312db213ae3"
+      }
+    }
+  ],
+  "producer_consumer": [
+    {
+      "source": "v2/internal/investment/character.go:138",
+      "role": "Current named public ItemLocation constants: Inventory1/Vault2/Vendor3/Postmaster4."
+    },
+    {
+      "source": "v2/internal/db/store.go:960",
+      "role": "Real account-scoped GrantItem prepares three distinct legal Weapon Parts records in backpack/vault/postmaster after real CreateCharacter. Existing starter inventory is retained."
+    },
+    {
+      "source": "v2/internal/destinyapi/projection.go:144",
+      "role": "itemView defaults Inventory1; vault\u2192Vault2; postmaster/lost_items\u2192Postmaster4. The view location also overrides any original provider location when source JSON exists; the fixture exercises ordinary stored rows without provider JSON."
+    },
+    {
+      "source": "v2/internal/destinyapi/projection.go:236",
+      "role": "Character summary includes matching character nonvault records; Vault endpoint selects vault records. These actual endpoint responses reach the frontend unchanged."
+    },
+    {
+      "source": "v2/internal/accountservice/web/inventory-api.mjs:29",
+      "role": "Actual loadInventory maps location2\u2192vault,4\u2192postmaster,else equipped/backpack and retains item instance identity."
+    },
+    {
+      "source": "v2/internal/accountservice/web/inventory-model.mjs:18",
+      "role": "columnItems separates character and vault columns and routes postmaster records to its distinct row."
+    },
+    {
+      "source": "v2/internal/accountservice/web/inventory.js:120",
+      "role": "Actual render creates Vault heading and Postmaster row, card data-item keys and aria-labelled destination cells."
+    }
+  ],
+  "fixture_disclosure": {
+    "method": "Existing real accountservice inventory browser harness, derivative private Go test overlay only. Disposable fake auth/RPCN account, real CreateCharacter and typed GrantItem, real destinyapi.Server and real accountservice frontend, loopback only. No HTTP inventory response injection.",
+    "character": "one prepared Human Titan; ordinary starter records retained",
+    "selected_item": {
+      "itemHash": 1898539128,
+      "rawBAPKind": 34372,
+      "name": "Weapon Parts",
+      "bucket": "material",
+      "stored_stacks": [
+        2,
+        3,
+        4
+      ]
+    },
+    "all_item_rows_before_after_equal": true,
+    "expected_record_count": 15,
+    "browser": "153.0.8010.12",
+    "external_images": "Blocked www.bungie.net image requests; actual existing fallback initials displayed. Icon rendering is not qualified."
+  },
+  "validation": {
+    "actual_fixture_test": "TestItemLocationBrowserFixture",
+    "completed_runs": [
+      "output002",
+      "output003"
+    ],
+    "final_exit": 0,
+    "browser_api_dom_pass": true,
+    "served_assets_current_hashes_match": true,
+    "selected_source_current_pins_match_after": true,
+    "final_capture": "output003 scrolls actual cards into view before original screenshots; materials-original003.png visibly shows Inventory\u00d72 and Vault\u00d73, postmaster-original003.png shows Postmaster\u00d74.",
+    "first_failure": "output001 stopped at package setup because035 source stage omitted destinyapi; no fixture/database/browser execution. Switched to existing web034 dependency stage.",
+    "earlier_capture_limit": "output002 API/DOM passed, but initial full-page screenshot did not scroll the grid to Materials; retained, then captured actual visible endpoints in output003.",
+    "remaining_processes": "Go fixture returned0 and closes disposable HTTP/DB services; browser closed; no emulator/server runtime started."
+  },
+  "source_snapshot": {
+    "base": "/tmp/d1-identity-web034/source",
+    "base_manifest": "/tmp/d1-identity-web034/input/source-manifest.json",
+    "effective_dependency_input_count": 2216,
+    "current_small_overlay_files": 68,
+    "full_input_manifest_archive": "source-input001.json",
+    "full_input_manifest_sha256": "79191e2b6daba6edc5abdeb855b9af842d31368708d697acab9bc824fd399d93",
+    "overlay_sha256": "c44c729c120d85bdea8418c1eb99b5e9b81f25a1bd769a777164077db0659aa9",
+    "scope": "Bounded accountservice fixture snapshot, not full current-tree CI or live server deployment. Unrelated concurrent source edits do not alter copied overlay inputs.",
+    "selected_source_pins": {
+      "v2/internal/investment/character.go": {
+        "bytes": 2901,
+        "sha256": "0da1860e93ccb8ead2055f71d921f6676467c8b27242ca52638f74a33aff4444"
+      },
+      "v2/internal/db/store.go": {
+        "bytes": 60952,
+        "sha256": "bc4118e5e8a5de891b36f14c3f9ff61d0d5468a37f85add2a15263c68add75d9"
+      },
+      "v2/internal/db/account_scope.go": {
+        "bytes": 1578,
+        "sha256": "c4cca8587e25c95f19ea496513ed1befb7ef533ff4989db96324735ac220f630"
+      },
+      "v2/internal/destinyapi/server.go": {
+        "bytes": 13131,
+        "sha256": "076a905dc02694d4acf35901537effb1a8bb970a8c7d3a8bf453e3a0acce3d82"
+      },
+      "v2/internal/destinyapi/projection.go": {
+        "bytes": 11818,
+        "sha256": "92692f182fecbfee7609896a90e4d7d518bfdfdec12833b947e288a7bb1d6ebf"
+      },
+      "v2/internal/accountservice/inventory.go": {
+        "bytes": 5982,
+        "sha256": "e8be7e74510b28db741a0e7da897a5e833e061d946c08894482a597b5a649bdf"
+      },
+      "v2/internal/accountservice/web/inventory.js": {
+        "bytes": 15438,
+        "sha256": "e81c07523afab69d33dee7b69075bfb624611af0383d6ea7580b2291a59988e8"
+      },
+      "v2/internal/accountservice/web/inventory-api.mjs": {
+        "bytes": 4763,
+        "sha256": "549391ab69472a9a2a05c312b046604aae910113de089fef7e3b20cab5be3da3"
+      },
+      "v2/internal/accountservice/web/inventory-model.mjs": {
+        "bytes": 2530,
+        "sha256": "ffad96272e0dd521a70eeaf61aa759e7be3126e23482a920aeb9d1ec785a14f2"
+      }
+    },
+    "inherited_unselected_test_helper": {
+      "path": "/tmp/d1-identity-web034/source/v2/internal/accountservice/identity_display_name034_test.go",
+      "bytes": 4682,
+      "sha256": "b4957898b0257b1723bf6fadfe80410b854cdc83d6c013dbc4c79ac3f6cc0bf7",
+      "durable_identical_source": "identity/contact-recipient033/display_name_fixture034_test.go.txt",
+      "effect": "Compiled inherited private test helper, no init; not selected by exact TestItemLocationBrowserFixture run and its opt-in environment is absent. No production/runtime hook. This is separate from2216 current dependency inputs and the one selected location fixture."
+    }
+  },
+  "durable_evidence": {
+    "archive": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/item-location001",
+    "verified_archive_files": [
+      {
+        "path": "output001/fixture.log",
+        "bytes": 360,
+        "sha256": "ab5ab3f9851d9d3338c457351da08f96544578a2b173455bcc1163c6b8fcf93a"
+      },
+      {
+        "path": "output002/result.json",
+        "bytes": 55681,
+        "sha256": "1365d66f21ad95a7d46c8cd77d21b54a4fc43a052a9b95c665405d2c3c12b050"
+      },
+      {
+        "path": "output003/result.json",
+        "bytes": 56080,
+        "sha256": "f4384e237c8b3d4fad35cb33753573f67da9416a8846d96a6922429743fdb3bb"
+      },
+      {
+        "path": "output003/fixture.log",
+        "bytes": 163,
+        "sha256": "4f2a876eda2601f99c833d69f1f7cd5b93b88e093244a11f2078dd42702aa6e0"
+      },
+      {
+        "path": "output003/items-before.json",
+        "bytes": 7571,
+        "sha256": "f67c10736bcf7201570ebefddb127dddbcbd74616812369fd153237b5200c0f4"
+      },
+      {
+        "path": "output003/items-after.json",
+        "bytes": 7571,
+        "sha256": "f67c10736bcf7201570ebefddb127dddbcbd74616812369fd153237b5200c0f4"
+      },
+      {
+        "path": "output003/location-1.png",
+        "bytes": 61073,
+        "sha256": "e3726a37e1c2338262f5a957ee3233af95ad7b2cfa6e4461589aa83d9509a391"
+      },
+      {
+        "path": "output003/location-2.png",
+        "bytes": 61073,
+        "sha256": "e3726a37e1c2338262f5a957ee3233af95ad7b2cfa6e4461589aa83d9509a391"
+      },
+      {
+        "path": "output003/location-4.png",
+        "bytes": 63830,
+        "sha256": "72eedac05f760341678c26eb69a1a39ad14f92b47be7ef54fae3b312db213ae3"
+      },
+      {
+        "path": "source-input001.json",
+        "bytes": 368682,
+        "sha256": "79191e2b6daba6edc5abdeb855b9af842d31368708d697acab9bc824fd399d93"
+      },
+      {
+        "path": "overlay.json",
+        "bytes": 11512,
+        "sha256": "c44c729c120d85bdea8418c1eb99b5e9b81f25a1bd769a777164077db0659aa9"
+      },
+      {
+        "path": "location_fixture001_test.go",
+        "bytes": 4822,
+        "sha256": "66aaeb376f8135658778e2e04c0fd0c54528b899f23a1de3c9c7f30e25e6db58"
+      },
+      {
+        "path": "run_location001.py",
+        "bytes": 7321,
+        "sha256": "c5bf68508e4c99643d7c8766e75ad9816a93647f747e0dddd87dea4dd47d53b1"
+      }
+    ],
+    "local_compact_result": "browser-result003.json",
+    "local_compact_result_sha256": "baae7acb6469c92a834506726596860c2e401f69b98656cf90275096754495d7",
+    "selected_originals": [
+      {
+        "path": "materials-original003.png",
+        "sha256": "e3726a37e1c2338262f5a957ee3233af95ad7b2cfa6e4461589aa83d9509a391"
+      },
+      {
+        "path": "postmaster-original003.png",
+        "sha256": "72eedac05f760341678c26eb69a1a39ad14f92b47be7ef54fae3b312db213ae3"
+      }
+    ],
+    "source_helpers": [
+      {
+        "path": "location_fixture001_test.go.txt",
+        "sha256": "66aaeb376f8135658778e2e04c0fd0c54528b899f23a1de3c9c7f30e25e6db58"
+      },
+      {
+        "path": "run_location001.py",
+        "sha256": "c5bf68508e4c99643d7c8766e75ad9816a93647f747e0dddd87dea4dd47d53b1"
+      }
+    ]
+  },
+  "limits": [
+    "Observational names/placement of existing API values1/2/4 only. Prepared items are disclosed, not earned rewards or native world pickups.",
+    "No source constant/value change, server behavior change, inventory edit, root ledger edit or master rebuild by this proposal.",
+    "Not a sole-field numeric mutation or ABA. Container membership, record identity and stack differ between the three disclosed fixtures; API and DOM exact-identity joins support the scoped role.",
+    "No native BAP item-location enum, native bucket enum, equip-slot, world placement, transfer operation or gameplay category inheritance.",
+    "No Inventory equipped variant, lost_items alias, purchase/grant/acknowledgment, capacity, external provider import or durability/reconnect claim.",
+    "Vendor3 and Unknown0 are not emitted by current itemView, and the current frontend has no vendor3 branch. They remain separate unsupported-current-route obligations; do not map retained native vendor panels or temporary209 notices onto this public API enum.",
+    "Modern Bungie API documentation lists the same labels, but it is not used as D1 visual proof. The retained D1 public bucket table contains locations0/1/2/4 and no3, which likewise does not verify Vendor3."
+  ],
+  "unresolved_vendor": {
+    "case_id": "equipment::eqenum_3e885499f1d087d9cb75",
+    "source_id": "sym_c37fdfa608e8668470f6efec",
+    "owner_pointers": [
+      "equipment/inventory.json#/declarations/1059",
+      "equipment/inventory.json#/supplement/24"
+    ],
+    "status_unchanged": "not-run",
+    "missing_requirement": "D1 public vendor-sale item response carrying location3 plus a corresponding actual API consumer/vendor surface, or a reviewed source-only external-contract classification. Current local producer has neither."
+  },
+  "request": "Accept only the three mapped existing endpoint cases/source IDs observationally in the actual current API/web context. Root sole ledger; owner integration only after review."
+}

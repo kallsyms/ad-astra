@@ -1,0 +1,42 @@
+{
+  "review_id": "P05-summary-selector-source-001",
+  "status": "static_consumer_source_recovered_descriptor_instance_pending",
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "selector": {
+    "entry": "003a4ba8",
+    "caller": "003a4f10 model reconstruction branch",
+    "descriptor_handle": "F15 native state+4470, component+4580; set via00c0ef54 from00c0f4a4 interface singleton virtual+8c",
+    "definition_layout": {
+      "count": "+28",
+      "array_relative": "+2c",
+      "row_stride": 20,
+      "row_first_field_from_resource_plus_relative": "+3c",
+      "row_format_byte": "+48",
+      "row_group_byte": "+49"
+    },
+    "cached_result": "model+40f4/+40f8, count2 at+40f0",
+    "groups": "Each independent iteration considers rows whose signed group byte equals1 then2. Other groups receive zero weight.",
+    "weight": "Eligible row0.1; add1 for each matching local-player row where the statistic index exists and its value is nonzero. Magnitude is not used.",
+    "choice": "One1664525*x+1013904223 low32 step, take high16 and scale by float32(1/65535), then weighted cumulative selection with last-nonzero fallback. The seed is reread separately for each group.",
+    "nonzero_invariant": "Values6 and3 both nonzero, so with all other fields/local membership/seed held, row weights and deterministic choices are identical."
+  },
+  "seed": {
+    "getter": "00c082d0",
+    "source": "family16 component+5cc",
+    "authority_base": "+108, independently shown by Phase getter00c07e2c and environment spawn-source offsets",
+    "authority_offset": "+4c4",
+    "current_source_field": "ActivityLifetimeState.Unknown4C4",
+    "p05_value": 0,
+    "limits": "This is one static seed-use role. No global rename or equivalence to S01/world clock seeds."
+  },
+  "ui_input_limit": "Only L1/R1 page controls are observed. These reads show secondary choices computed during model reconstruction and consumed by003a4778; no direct controller category-cycle path was established. Do not claim that all such input paths are absent.",
+  "descriptor_instance_gap": "Exact current definition tag/resource class and per-row group/label metadata have not yet been joined to a live owned F15 definition. No row group inferred from its source name.",
+  "package_attempt": {
+    "source_asset_root": "a3950x:/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202/USRDIR/a0000001/packages",
+    "existing_tool": "/home/nickgregory/d1-destination-core-20260926/tool/target/debug/examples/tag_meta",
+    "rows": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/summary-package001/rows",
+    "result": "UI globals80814001 extracted. Patch5 English banks/config extraction returned malformed data or Oodle foreign exception, matching the already documented limitation in notes/client-error-codes.md. No stale bank text used as current proof. Existing historical common-F15 package descriptor80cd0d0b remains only a source anchor."
+  },
+  "next": "Bounded readonly actual catalog->F15 typed definition handle->descriptor rows plus F16seed read on one fresh owned qualified scene. Choose a fully disclosed fixed scoreboard baseline before A; require predictor and actual Primary Weapon Kills6 label, then existing6/3/6 route. No new server build, UI cache or seed writes; no repeated boots."
+}

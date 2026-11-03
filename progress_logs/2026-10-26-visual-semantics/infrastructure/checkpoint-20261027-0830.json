@@ -1,0 +1,37 @@
+{
+  "created_utc": "2026-10-27T08:32:00.942543+00:00",
+  "master_generated_utc": "2026-10-27T08:25:23.684080+00:00",
+  "source_universe": 8599,
+  "source_definition_gaps": 346,
+  "unlinked_results": 0,
+  "warnings": [],
+  "root_ledgers": [
+    {
+      "path": "inventory/root-result-reviews.jsonl",
+      "rows": 127,
+      "sha256": "c1308e40669821d9ffb8387a71add6705e5c02f24567cd760103270c12819b42"
+    },
+    {
+      "path": "inventory/root-scope-adjudications.jsonl",
+      "rows": 935,
+      "sha256": "7feb3b5ef72ae2370b43b442f34fe0b5d5caa823ff8c1571983a5bc2e6be8b76"
+    },
+    {
+      "path": "inventory/root-supplement-adjudications.jsonl",
+      "rows": 173,
+      "sha256": "7ca29dbffd94fe23f38a5bfa0341f4a77f3a837664d2b4418cbec299956e6ee8"
+    }
+  ],
+  "validation": {
+    "inventory_and_supplement_focused_tests": 33,
+    "result": "pass",
+    "scoped_diff_check": "pass",
+    "bubble_window_tests": "previous root35-test checkpoint retained; unchanged verifier not rerun"
+  },
+  "runtime_support": {
+    "spawn_build_receipt": "infrastructure/environment-spawn-build-receipt.json",
+    "slots_free": 2,
+    "infrastructure_launches": 0
+  },
+  "scope": "Source dispositions/case definitions, scoped root reviews and raw syntax counts are distinct. No verification implied by an alias, name, preflight, integer domain or Go check."
+}

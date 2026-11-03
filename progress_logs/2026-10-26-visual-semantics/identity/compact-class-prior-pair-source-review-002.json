@@ -1,0 +1,192 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "case_id": "identity.public.class",
+  "source_id": "sym_cf3fd0c7e5e4ba3bf6966062",
+  "status": "prior paired publication qualified; remote class UI remains unqualified",
+  "existing_source_followup": "compact-peer-widget-source-followup-001.json",
+  "basis": [
+    {
+      "file": "/tmp/d1-identity-compact-prior-review/roster-initial.png",
+      "bytes": 303799,
+      "sha256": "f7d42f25bfc9b667b6672c92c0a2687733d23df50ad35153a6199d134ad0faef"
+    },
+    {
+      "file": "/tmp/d1-identity-compact-prior-review/name004-original.png",
+      "bytes": 303382,
+      "sha256": "b35d4c82121be392137fc0f8a3de0d09d6a56fdb831f6c678279b1a629a3893a"
+    },
+    {
+      "file": "progress_logs/2026-10-26-visual-semantics/presentation/P06-shared-tower-fixture-qualification-001.json",
+      "bytes": 7719,
+      "sha256": "83290084e0d3d612f3f0655b3ef368cfedece10c127511bd6b446bc72c3dae99"
+    },
+    {
+      "file": "progress_logs/2026-10-26-visual-semantics/presentation/P06-shared-tower-fixture-qualification-001-addendum.json",
+      "bytes": 3535,
+      "sha256": "1ceaba4551317039c45252f5f1e8380993a338f4cc54d68755e7e1a38c06db30"
+    },
+    {
+      "file": "progress_logs/2026-10-26-visual-semantics/identity/compact-peer-widget-source-followup-001.json",
+      "bytes": 6094,
+      "sha256": "64b67a165ae54f515abe73a1c3d4e0193d3735a1b9ca8ebe7631b70fbc32d500"
+    },
+    {
+      "file": "internal/bapwire/resource_lifecycle.go",
+      "bytes": 11779,
+      "sha256": "f8563889fae83347b52a6f40177be07b12e4394d705afc1e80e650ba9b7ed8a6"
+    },
+    {
+      "file": "v2/internal/bap/resource_lifecycle.go",
+      "bytes": 4438,
+      "sha256": "d394014588dcc152e9e6fd33f6483a92780f8f4fad31cf00999b9aadc2046ca5"
+    },
+    {
+      "file": "v2/internal/bap/public_peers.go",
+      "bytes": 8344,
+      "sha256": "5da862d226210db2b83c6248de0a25759d8489617e368edd23d45510eb19a53d"
+    }
+  ],
+  "prior_screenshots": [
+    {
+      "host": "epyc2",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/presentation/client/P06-pair-presentation-roster-initial-001.png",
+      "sha256": "f7d42f25bfc9b667b6672c92c0a2687733d23df50ad35153a6199d134ad0faef",
+      "inspection": "Original1280x720 viewed. GAME has both exact row3/row4 online IDs/emblems; FIRETEAM is self-only. No remote class label or hovered peer class tooltip is visible."
+    },
+    {
+      "host": "epyc2",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/presentation/client/P06-NAME-004-original.capture.png",
+      "sha256": "b35d4c82121be392137fc0f8a3de0d09d6a56fdb831f6c678279b1a629a3893a",
+      "inspection": "Original1280x720 viewed. Same unhovered remote GAME row; self RPCN header/name is not Account.DisplayName proof."
+    }
+  ],
+  "original_trace": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/server/preflight-prefixes/prefix-0001.jsonl",
+    "sha256": "3360590425761c77c1c788911f2118de766316a5589592c38f833701f7e17d12",
+    "subscriptions": [
+      {
+        "frame": 513,
+        "connection": 1,
+        "payload_hex": "024000000007bad13f"
+      },
+      {
+        "frame": 519,
+        "connection": 0,
+        "payload_hex": "024000000107bad13f"
+      }
+    ],
+    "cross_account_publications": [
+      {
+        "frame_order": 515,
+        "time": 1793076449.4475615,
+        "connection": 1,
+        "context": 71,
+        "parent_key": "4000000007bad13f",
+        "parent_seq": 7,
+        "child_key": "200000000ef35ec8",
+        "body_hex": "900000000779af646000701c00000016000000233f103bf1c000003c60ceb808041845d8422e04",
+        "body_sha256": "aaa2b6761e67b3fdb2f4718aa074cf5dd96413d8c33602c0228d93d055daa5f2",
+        "values": {
+          "CharacterKey": "200000000ef35ec8",
+          "ActivityIndex": 1,
+          "Class": 0
+        },
+        "locators": {
+          "CharacterKey": {
+            "start": 1,
+            "width": 64,
+            "raw": 2305843009464524300
+          },
+          "ActivityIndex": {
+            "start": 66,
+            "width": 16,
+            "raw": 32769
+          },
+          "Class": {
+            "start": 83,
+            "width": 8,
+            "raw": 128
+          }
+        }
+      },
+      {
+        "frame_order": 521,
+        "time": 1793076449.5536747,
+        "connection": 0,
+        "context": 90,
+        "parent_key": "4000000107bad13f",
+        "parent_seq": 10,
+        "child_key": "200000010ef35ec8",
+        "body_hex": "900000008779af646000701c00000016000000233f103bf1c000003c60ceb858540fcdc16f5604",
+        "body_sha256": "9f40a9237292b2f0820a24ede17bd7cd303a98bbd8ced5f916e1c2aa554e57e2",
+        "values": {
+          "CharacterKey": "200000010ef35ec8",
+          "ActivityIndex": 1,
+          "Class": 0
+        },
+        "locators": {
+          "CharacterKey": {
+            "start": 1,
+            "width": 64,
+            "raw": 2305843013759491600
+          },
+          "ActivityIndex": {
+            "start": 66,
+            "width": 16,
+            "raw": 32769
+          },
+          "Class": {
+            "start": 83,
+            "width": 8,
+            "raw": 128
+          }
+        }
+      }
+    ],
+    "decoder": "Existing parse_bap7b_payload; independent first three schema fields read by qualified optional widths64/16/8 and Class XOR0x80 at bodybits83..90. Exact child bodies and locators retained; other child obligations are not promoted."
+  },
+  "native_review": {
+    "anchors": "The earlier contact widget registration remains a plausible UI family only. Existing007a6644 tail performs a type2 account/character resource lookup and reads activity/link-derived data; it does not establish CompactClass text.",
+    "bounded_extension": "Examined direct0047e3cc profile API callers only in known UI region00740000..00850000. Nearby byte+a reads occur in several selected/world identity paths with different key/context. Same offset is not a CompactClass alias.",
+    "rejected_shortcut": "00772ae8 selects parent2 but the retained result is consumed at+10/+46 as account-link clan buffers. A parent2 lookup alone does not establish the character child or class widget.",
+    "result": "No new exact Class→widget reader recovered; no visual or alias promotion."
+  },
+  "evidence": {
+    "root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-compact-class-002",
+    "artifacts": [
+      {
+        "file": "bounded-cui-strings-001.json",
+        "bytes": 130,
+        "sha256": "cf2eb44b0906e18d44ce4a45753cdbdb65045293a9031b878e8bf00236a80658"
+      },
+      {
+        "file": "explicit-compact-reader-003.json",
+        "bytes": 11583,
+        "sha256": "d64f917c891e57bcd3240eccbca4c880385316a3e245cfd2a0616d8067f39a6e"
+      },
+      {
+        "file": "prior-pair-compact-publications-004.json",
+        "bytes": 12824,
+        "sha256": "487e4b1e104b2e08ad350540769ec9690259ea4a66682bf040e40071d998a77a"
+      },
+      {
+        "file": "prior-pair-compact-subscriptions-005.json",
+        "bytes": 601,
+        "sha256": "c11ca64871140037c97eb5b5818ba37c526d4ef568201ecf202711a8f2897caf"
+      },
+      {
+        "file": "profile-reader-direct-callers-002.json",
+        "bytes": 230032,
+        "sha256": "3d10fc5632f6c77f5de086f7775282d8e7a13b27ac336f0bb5cb17c6eca8f48e"
+      }
+    ]
+  },
+  "conclusion": {
+    "observational_class_reuse": false,
+    "what_is_reusable": "Exact paired identity, native P2 subscription/delivery, existing menu/GAME surface and known native class enum inputs.",
+    "what_is_missing": "An actual remote class UI row/tooltip/Inspect field joined to the selected peer and original page request/publication. Inspect may use full world profile instead.",
+    "next_plan": "compact-class-paired-qualification-plan-001.json",
+    "no_class_mutation_performed": true
+  }
+}

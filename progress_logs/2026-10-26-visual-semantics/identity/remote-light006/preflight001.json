@@ -1,0 +1,217 @@
+{
+  "created_utc": "2026-10-28T09:32:52.475803+00:00",
+  "kind": "independent read-only ownership/profile/process preflight; no boot/input/config/DB mutation",
+  "containers": [
+    {
+      "container": "d1-visual-semantics-shared-tower-20261026-server",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Pid": 0,
+        "StartedAt": "2026-10-27T18:58:54.336246255Z",
+        "FinishedAt": "2026-10-27T19:17:28.365167874Z"
+      },
+      "selected_mounts": [
+        {
+          "source": "/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001",
+          "destination": "/run/evidence",
+          "rw": true
+        },
+        {
+          "source": "/tmp/d1-visual-semantics-20261026/source/tools",
+          "destination": "/run/tools",
+          "rw": false
+        }
+      ]
+    },
+    {
+      "container": "d1-visual-semantics-shared-tower-20261026-environment-client",
+      "state": {
+        "Status": "running",
+        "Running": true,
+        "Pid": 1090252,
+        "StartedAt": "2026-10-27T04:29:33.845790872Z",
+        "FinishedAt": "0001-01-01T00:00:00Z"
+      },
+      "selected_mounts": [
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/environment/client/rpcs3",
+          "destination": "/run/client/rpcs3",
+          "rw": true
+        },
+        {
+          "source": "/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/environment",
+          "destination": "/run/evidence",
+          "rw": true
+        },
+        {
+          "source": "/tmp/d1-visual-semantics-20261026/source/tools",
+          "destination": "/run/tools",
+          "rw": false
+        }
+      ],
+      "native_status": {
+        "ipc_socket": "/tmp/rpcs3.sock",
+        "pine_error": "RPCS3 is not running.",
+        "processes": [],
+        "tracked_pid": null
+      }
+    },
+    {
+      "container": "d1-visual-semantics-shared-tower-20261026-presentation-client",
+      "state": {
+        "Status": "running",
+        "Running": true,
+        "Pid": 1092788,
+        "StartedAt": "2026-10-27T04:31:11.081081291Z",
+        "FinishedAt": "0001-01-01T00:00:00Z"
+      },
+      "selected_mounts": [
+        {
+          "source": "/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/presentation",
+          "destination": "/run/evidence",
+          "rw": true
+        },
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/presentation/client/rpcs3",
+          "destination": "/run/client/rpcs3",
+          "rw": true
+        },
+        {
+          "source": "/tmp/d1-visual-semantics-20261026/source/tools",
+          "destination": "/run/tools",
+          "rw": false
+        }
+      ],
+      "native_status": {
+        "ipc_socket": "/tmp/rpcs3.sock",
+        "pine_error": "RPCS3 is not running.",
+        "processes": [],
+        "tracked_pid": null
+      }
+    },
+    {
+      "container": "d1-visual-semantics-environment-20261026-client",
+      "state": {
+        "Status": "running",
+        "Running": true,
+        "Pid": 681659,
+        "StartedAt": "2026-10-27T00:20:47.332196099Z",
+        "FinishedAt": "2026-10-27T00:00:01.39400978Z"
+      },
+      "selected_mounts": [
+        {
+          "source": "/tmp/d1-visual-semantics-20261026/source/tools",
+          "destination": "/run/tools",
+          "rw": false
+        },
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/environment/client/rpcs3",
+          "destination": "/run/client/rpcs3",
+          "rw": true
+        },
+        {
+          "source": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001",
+          "destination": "/run/evidence",
+          "rw": true
+        }
+      ],
+      "native_status": {
+        "ipc_socket": "/tmp/rpcs3.sock",
+        "pine_error": "RPCS3 is not running.",
+        "processes": [],
+        "tracked_pid": null
+      }
+    },
+    {
+      "container": "d1-visual-semantics-presentation-20261026-client",
+      "state": {
+        "Status": "running",
+        "Running": true,
+        "Pid": 1267908,
+        "StartedAt": "2026-10-27T06:58:11.608561285Z",
+        "FinishedAt": "2026-10-27T04:07:05.695749284Z"
+      },
+      "selected_mounts": [
+        {
+          "source": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001",
+          "destination": "/run/evidence",
+          "rw": true
+        },
+        {
+          "source": "/tmp/d1-visual-semantics-20261026/source/tools",
+          "destination": "/run/tools",
+          "rw": false
+        },
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/presentation/client/rpcs3",
+          "destination": "/run/client/rpcs3",
+          "rw": true
+        }
+      ],
+      "native_status": {
+        "ipc_socket": "/tmp/rpcs3.sock",
+        "pine_error": "RPCS3 is not running.",
+        "processes": [],
+        "tracked_pid": null
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/server/start-server.sh",
+      "bytes": 1035,
+      "sha256": "5fb1ea0ee1bdee9971bda433f0df880dabdd8cbca5b5b34deae41d52e749083b",
+      "mode": "0o755"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/environment/start-game.sh",
+      "bytes": 469,
+      "sha256": "9d91b23585adbeab47ab0271c8667e2ce312dbdb72a3e3d430a44b98d2bf4ce7",
+      "mode": "0o755"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/presentation/start-game.sh",
+      "bytes": 469,
+      "sha256": "9d91b23585adbeab47ab0271c8667e2ce312dbdb72a3e3d430a44b98d2bf4ce7",
+      "mode": "0o755"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/environment/client/rpcs3/config.yml",
+      "bytes": 8808,
+      "sha256": "eb79f5317a4a16bd2c3fa698a337562724b09a438c622b875e40a881f4033dd1",
+      "mode": "0o664"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/presentation/client/rpcs3/config.yml",
+      "bytes": 8808,
+      "sha256": "eb79f5317a4a16bd2c3fa698a337562724b09a438c622b875e40a881f4033dd1",
+      "mode": "0o664"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/server/paired-identity-compact-run005-closed.sqlite",
+      "bytes": 602112,
+      "sha256": "b47bb6078e7085d7401909e2e088c495ca6b389b4b5d87e087f08f65a0086842",
+      "mode": "0o644",
+      "sidecars": [
+        {
+          "suffix": "-wal",
+          "exists": false,
+          "bytes": null
+        },
+        {
+          "suffix": "-shm",
+          "exists": false,
+          "bytes": null
+        },
+        {
+          "suffix": "-journal",
+          "exists": false,
+          "bytes": null
+        }
+      ]
+    }
+  ],
+  "credential_access": "none; no rpcn.yml opened/hashed",
+  "decision": "source planning only; no runtime or private Light adapter installed"
+}

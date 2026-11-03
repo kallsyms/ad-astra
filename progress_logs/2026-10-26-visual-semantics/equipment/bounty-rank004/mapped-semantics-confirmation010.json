@@ -1,0 +1,69 @@
+{
+  "status": "mapped_instruction_semantics_rechecked_and008_009_frozen",
+  "frozen": {
+    "native-source-correction008.json": "b89f59b7edcfeacb6cc52a92d9ef2b80cf53ce29cbb2f84f757701c42e36328a",
+    "source-capsule-address-audit009.json": "028efbcf86ed93d02d34eef1af9b01b240d4dae90725d56a8411af967f8e378a"
+  },
+  "instruction_checks": [
+    {
+      "name": "source_dispatch8",
+      "mapped_instruction_words_matched_prior_correct_VA_disassembly": 80
+    },
+    {
+      "name": "rank_floor",
+      "mapped_instruction_words_matched_prior_correct_VA_disassembly": 58
+    },
+    {
+      "name": "compute_selected_rank",
+      "mapped_instruction_words_matched_prior_correct_VA_disassembly": 54
+    },
+    {
+      "name": "curve_rank",
+      "mapped_instruction_words_matched_prior_correct_VA_disassembly": 74
+    },
+    {
+      "name": "rank_definition_lookup",
+      "mapped_instruction_words_matched_prior_correct_VA_disassembly": 20
+    },
+    {
+      "name": "rank_table_lookup",
+      "mapped_instruction_words_matched_prior_correct_VA_disassembly": 38
+    },
+    {
+      "name": "selected_iterator",
+      "mapped_instruction_words_matched_prior_correct_VA_disassembly": 58
+    }
+  ],
+  "semantics": [
+    {
+      "va": "00c44d50..64",
+      "meaning": "Selected iterator returns selected+33a4+16*ordinal; signed index at record+c is tested against\u22121 in its iteration helpers."
+    },
+    {
+      "va": "00c470a0..e4",
+      "meaning": "Load signed definition index at record+c, skip\u22121, dispatch service+228 to resolve it; load signed record+0 XP total and pass it to00c450ac."
+    },
+    {
+      "va": "00c450fc..128",
+      "meaning": "Walk authored8-byte cost entries while remainingXP>=cost, subtract cost, increment whole rank; repeat policy byte+5 controls final-step repetition."
+    },
+    {
+      "va": "00c46828..54",
+      "meaning": "Sign-extend definition index, index float rank cache with*4, call floor00 996ed0, convert/store integer rank."
+    },
+    {
+      "va": "00c5b74c..7e0",
+      "meaning": "Read record+c, obtain floored rank, resolve same definition through+228, clamp to step count, apply first rank-count nonnegative authored flags in8-byte loop."
+    },
+    {
+      "va": "013e66a0/0184ed28\u2192001ccf84\u2192+d4\u2192001d10f8",
+      "meaning": "Mapped service/OPD chain resolves definition lookup, not an adjacent string/table address.001ccfbc..d0 uses signed index*32 plus relative table header."
+    },
+    {
+      "va": "001d1130",
+      "meaning": "Loads native-root+18c; retained active root asset contains80a60da5. Definition117 is authored CharacterLevel hash1716568313 and its fifth flag is0a09/2569."
+    }
+  ],
+  "interpretation_limit": "Same exact index117/CharacterLevel source role only. Three-vector wire shape is decoded; other component meanings and Rahool supplier remain open.",
+  "scope": "Re-read actual mapped disassembly instructions and branch/call operands, not just corrected span hashes. No runtime or Go job."
+}

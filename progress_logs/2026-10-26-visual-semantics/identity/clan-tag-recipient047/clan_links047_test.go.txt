@@ -1,0 +1,201 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func visualClanFixture(t *testing.T) (db.Account, db.Character, [][3]int32, []db.Item, bapwire.AccountCharacterLinks) {
+	t.Helper()
+	a := db.Account{ID: "local-account", ParentKeyHex: "4000000007bad13f", SelectedCharacterID: "titan-light8"}
+	c := db.Character{ID: "titan-light8", AccountID: a.ID, RuntimeKeyHex: "200000000ef35ec8", Class: "titan", Race: "exo", Gender: "masculine", Level: 20, Light: 335}
+	p := make([][3]int32, 6)
+	p[5][0] = 148000
+	items := []db.Item{{ID: "held", CharacterID: c.ID, OwnerAccountID: a.ID, RuntimeKeyHex: "60000019d42416ad"}}
+	links := bapwire.AccountCharacterLinks{AccountKey: resourcePointer(uint64(0x4000000007bad13f)), SelectedCharacter: resourcePointer(uint64(0x200000000ef35ec8)), ClanName: new([27]uint16), ClanTag: new([5]uint16)}
+	old := privateIdentityClanPath
+	privateIdentityClanPath = filepath.Join(t.TempDir(), "account-clan.json")
+	t.Cleanup(func() { privateIdentityClanPath = old })
+	return a, c, p, items, links
+}
+
+func visualClanWrite(t *testing.T, c db.Character, p [][3]int32, items []db.Item, mode string) privateIdentityClanRequest {
+	t.Helper()
+	digest, err := privateIdentityClanStateHash(c, p, items)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := privateIdentityClanRequest{"ID-CLAN047", c.AccountID, c.RuntimeKeyHex, digest, mode}
+	data, err := json.Marshal(r)
+	if err != nil || os.WriteFile(privateIdentityClanPath, data, 0600) != nil {
+		t.Fatal("request write failed", err)
+	}
+	return r
+}
+
+func TestVisualClanModesAndRefusals(t *testing.T) {
+	a, c, p, items, original := visualClanFixture(t)
+	input, _ := json.Marshal([]any{c, p, items, original})
+	for _, mode := range []string{"empty", "control", "treatment", "control", "empty"} {
+		visualClanWrite(t, c, p, items, mode)
+		got, err := privateIdentityClanLinks(a, c, p, items, original)
+		if err != nil || *got.AccountKey != *original.AccountKey || *got.SelectedCharacter != *original.SelectedCharacter {
+			t.Fatal("valid mode or held keys failed", mode, err)
+		}
+		if (mode != "empty") != (got.ClanName[0] == 'V') || (mode == "control") != (got.ClanTag[0] == 'Q') || (mode == "treatment") != (got.ClanTag[0] == 'T') || got.ClanName[26] != 0 || got.ClanTag[4] != 0 {
+			t.Fatal("one-field value or terminator changed", mode)
+		}
+	}
+	after, _ := json.Marshal([]any{c, p, items, original})
+	if !bytes.Equal(input, after) {
+		t.Fatal("caller inputs changed")
+	}
+	for _, field := range []string{"baseline", "digest", "mode", "account", "key", "unknown", "trailing", "held"} {
+		t.Run(field, func(t *testing.T) {
+			r := visualClanWrite(t, c, p, items, "control")
+			switch field {
+			case "baseline":
+				r.BaselineID = ""
+			case "digest":
+				r.StateSHA256 = "x"
+			case "mode":
+				r.Mode = "both"
+			case "account":
+				r.AccountID = "foreign"
+			case "key":
+				r.CharacterKey = "200000010ef35ec8"
+			}
+			data, _ := json.Marshal(r)
+			if field == "unknown" {
+				data = append(data[:len(data)-1], []byte(",\"extra\":true}")...)
+			}
+			if field == "trailing" {
+				data = append(data, []byte(" {}")...)
+			}
+			if err := os.WriteFile(privateIdentityClanPath, data, 0600); err != nil {
+				t.Fatal(err)
+			}
+			changed := c
+			if field == "held" {
+				changed.Power++
+			}
+			if _, err := privateIdentityClanLinks(a, changed, p, items, original); err == nil {
+				t.Fatal("invalid request accepted")
+			}
+		})
+	}
+	if err := os.Remove(privateIdentityClanPath); err != nil {
+		t.Fatal(err)
+	}
+	got, err := privateIdentityClanLinks(a, c, p, items, original)
+	if err != nil || !reflect.DeepEqual(got, original) {
+		t.Fatal("disabled fixture failed ordinary restore", err)
+	}
+}
+
+func TestVisualClanActualBuilder(t *testing.T) {
+	store, err := db.Open(t.Context(), os.Getenv("VISUAL_CLAN_DB"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	visualClanFixture(t)
+	state, err := loadCharacterInvestmentState(t.Context(), store, "titan-light8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	progress := make([][3]int32, len(state.Progressions))
+	for index, value := range state.Progressions {
+		progress[index] = value.Values
+	}
+	session := CharacterSessionState{ActivityIndex: -1}
+	baseline, err := BuildCharacterSessionResources(t.Context(), store, state.Character.ID, session)
+	if err != nil || len(baseline.Parents) != 2 {
+		t.Fatal("ordinary actual builder failed", err)
+	}
+	type output struct {
+		Mode         string                     `json:"mode"`
+		Parent       uint32                     `json:"parent"`
+		LinkHex      string                     `json:"link_hex"`
+		CompanionHex string                     `json:"companion_hex"`
+		PayloadHex   string                     `json:"payload_hex"`
+		Request      privateIdentityClanRequest `json:"request"`
+	}
+	var outputs []output
+	var control []byte
+	for _, mode := range []string{"empty", "control", "treatment", "control", "empty"} {
+		r := visualClanWrite(t, state.Character, progress, state.Items, mode)
+		list, err := BuildCharacterSessionResources(t.Context(), store, state.Character.ID, session)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(list.Parents) != len(baseline.Parents) {
+			t.Fatal("parent count changed")
+		}
+		for index, parent := range list.Parents {
+			before := baseline.Parents[index]
+			if len(parent.Children) != 2 || parent.Key != before.Key || parent.Type != before.Type || !reflect.DeepEqual(parent.Children[1], before.Children[1]) {
+				t.Fatal("keys or actual companion changed")
+			}
+			if parent.Children[0].Token != before.Children[0].Token || parent.Children[0].Key != before.Children[0].Key {
+				t.Fatal("link identity changed")
+			}
+			if mode == "empty" && !bytes.Equal(parent.Children[0].Body, before.Children[0].Body) {
+				t.Fatal("link baseline did not restore")
+			}
+			payload, err := (ResourceList{Parents: []ResourceParent{parent}}).MarshalPayload()
+			if err != nil {
+				t.Fatal(err)
+			}
+			outputs = append(outputs, output{mode, parent.Type, hex.EncodeToString(parent.Children[0].Body), hex.EncodeToString(parent.Children[1].Body), hex.EncodeToString(payload), r})
+		}
+		link := list.Parents[0].Children[0].Body
+		if mode == "control" {
+			if control == nil {
+				control = bytes.Clone(link)
+			} else if !bytes.Equal(control, link) {
+				t.Fatal("Tag control did not restore exactly")
+			}
+		}
+		if mode == "treatment" {
+			if len(link) != 81 || len(control) != 81 {
+				t.Fatal("complete links extent changed")
+			}
+			changed := false
+			for bit := range 648 {
+				mask := byte(1 << (7 - bit%8))
+				differs := (link[bit/8]^control[bit/8])&mask != 0
+				if differs && (bit < 564 || bit >= 644) {
+					t.Fatalf("non-Tag link bit changed: %d", bit)
+				}
+				changed = changed || differs
+			}
+			if !changed {
+				t.Fatal("Tag treatment is insensitive in the actual output")
+			}
+		}
+		if !bytes.Equal(list.Parents[0].Children[0].Body, list.Parents[1].Children[0].Body) {
+			t.Fatal("world/compact shared links differ")
+		}
+	}
+	if err := os.Remove(privateIdentityClanPath); err != nil {
+		t.Fatal(err)
+	}
+	cleanup, err := BuildCharacterSessionResources(t.Context(), store, state.Character.ID, session)
+	if err != nil || !reflect.DeepEqual(cleanup, baseline) {
+		t.Fatal("ordinary full-list cleanup failed", err)
+	}
+	data, err := json.MarshalIndent(outputs, "", "  ")
+	if err != nil || os.WriteFile(os.Getenv("VISUAL_CLAN_OUTPUT"), data, 0600) != nil {
+		t.Fatal("actual writer output failed", err)
+	}
+	t.Log("VISUAL_CLAN_ACTUAL_BUILDER modes=empty,QZ7,TZ9,QZ7,empty; world+compact links only; full companions and cleanup exact")
+}

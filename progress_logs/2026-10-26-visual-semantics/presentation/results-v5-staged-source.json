@@ -1,0 +1,33 @@
+{
+  "source_root": "/tmp/d1-visual-semantics-20261026/presentation-results-source",
+  "original_v4_fixture_sha256": "00165b5f5a2fc5dd4c94d6bd8d6fe75f5702d62d8ac6ca096bea2b4dd7172efa",
+  "files": [
+    {
+      "file": "v2/internal/bap/visual_semantics_probe_fixture.go",
+      "before_sha256": "00165b5f5a2fc5dd4c94d6bd8d6fe75f5702d62d8ac6ca096bea2b4dd7172efa",
+      "after_sha256": "298e0808cb45a3ac0a9c384c0f35881ea2f6cf1290c7598d411bdb5bcf9b3968",
+      "independent_inode": true
+    },
+    {
+      "file": "v2/internal/bap/visual_semantics_results_fixture.go",
+      "before_sha256": null,
+      "after_sha256": "582f79cc97fe1b21e2969c56b0e9a2f19a0cd01cbe2864f6f851df6778dae8e6",
+      "independent_inode": true
+    },
+    {
+      "file": "v2/internal/bap/visual_semantics_results_fixture_test.go",
+      "before_sha256": null,
+      "after_sha256": "8bd0802e44e4e6981b5634ad46ad61ead2fe08c3045a2b02bfcd965ec97bb2c1",
+      "independent_inode": true
+    }
+  ],
+  "status": "staged_gofmt_clean; awaiting_root_review_before_reserved_build_slot",
+  "scope": "Exact P03-STATS-011-results-setup under captured lifetime guard; canonical F17 normal projection/retention then existing F16 Results callback; no outcome/reward/DB change",
+  "source_artifacts": [
+    "results-setup-v5.go.tmpl",
+    "results-setup-v5-test.go.tmpl",
+    "results-v5-staged.diff"
+  ],
+  "planned_tests": "GOMAXPROCS=2 go test -p2 ./v2/internal/bap -run TestVisualProbe|TestVisualResults|TestTerminalMissionCountdown -count=1",
+  "limit": "Staged source is not built or native proof."
+}

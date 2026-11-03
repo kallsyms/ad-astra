@@ -1,0 +1,61 @@
+{
+  "baseline": "321cf163",
+  "activity": "gardens-spire",
+  "variant": "ordinary197; Heroic198 excluded",
+  "production_changes": 0,
+  "production_reversals": 0,
+  "decisions": [
+    {
+      "id": "GS3-1",
+      "classification": "evidence-correction",
+      "prior_behavior_claim": "First and second passes omit pilots32/34/36 and use ground demand for their three existing troop cohorts. Second-pass README/transport-review.json says retained output does not positively attach passenger squads; its filtered actor export retains12 pilot rows and its input exporter keeps Primus only.",
+      "prior_report": "progress_logs/2026-10-23-mission-second-pass/gardens-spire/README.md",
+      "current_observation": "Lossless original conn24 S05 reread retains541 messages/1339 records/24 pilot records, malformed0. Positive attachments:32→F1:16 sq_lastline_top_a [1] at58511;36→29 sq_boss_wave_a [3,1] at60127;34→30 sq_boss_wave_b [3,1] at60516. Cohort generation1, F1 generation0. The1942-message C06/C12 probe retains359 pilot records and3002 nonpilot records, malformed0. Current-life path precedes attachment; passenger ACK precedes numeric field6 return2→1; command revision2 precedes further path progress and retirement. Six source F56 task resources independently join117–122; exact F1 raw records match original decoded fixtures.",
+      "evidence": ["pilot-evidence-join.json", "pilot-input-records.json", "pilot-authority-rescan.json", "pilot-inspection-receipt.json", "pilot-proposal.md"],
+      "proposed_behavior": "Correct the negative export claim and current note; preserve source/test behavior. Full transport producer proposal is deferred after root/independent review. A bare pilot enable, copied callback chronology or assumed unload phase is not selected.",
+      "history": "13 fixed actors/three pilots omitted in first pass → same policy with concrete omission documented in second pass → same production policy, newly positive attachment/path/ACK evidence and deferred proposal in third. Evidence correction1; production oscillations0.",
+      "confidence": "High for positive source/record identities, exact attachment vectors and captured order; insufficient for unload/departure/recovery semantics.",
+      "missing_discriminator": "Qualified native unload/departure callback/current-life recovery contract for field6 and command/task progress, plus candidate-specific partially written application/replacement behavior. Spire Unknown75 has not been independently decoded and cannot be imported from Exclusion.",
+      "validation": "Actual production decoders ran in a root-leased report-only Go overlay, with physical immutable3847-file seed unchanged. This is not registered serving/writer/native gameplay validation. Existing production is pinned unchanged; combined baseline validation inherited."
+    },
+    {
+      "id": "GS3-2",
+      "classification": "unresolved",
+      "prior_behavior_claim": "First pass separates post-gate miniboss/backup from the prior three ambush prerequisites, uses original C12 volume staging and keeps ambiguous fixed bridgeA/B cohorts non-gating at close. Second pass retains that policy while missing the pilot lifecycle.",
+      "prior_report": "progress_logs/2026-10-22-story-av-pass/gardens-spire/README.md",
+      "current_observation": "The existing gate-only producer and non-gating optional populations remain correct within prior source scope. New pilot32 retirement58616 precedes fixed bridgeB start58652, but its actual passenger is top-A F1:16, not a bridge-B cohort. Re-viewed existing recordingB650–750 at5s shows bridge combat and a Colossus; camera gaps and duplicate source member tuples cannot assign bridgeB release to that ship retirement.",
+      "evidence": ["pilot-evidence-join.json", "audit.json", "progress_logs/2026-10-23-mission-second-pass/gardens-spire/context/bridge.jpg"],
+      "proposed_behavior": "Retain the accepted gate boundary and actual C12 staging. Do not move bridgeB or make optional pilots/ground cohorts story gates.",
+      "history": "Accepted first-pass post-gate/volume correction → unchanged second pass → retained third pass; bridgeB callback remains unresolved. Production oscillations0.",
+      "confidence": "High for distinct captured identities/order and retained gate prerequisites; low for the missing unique bridgeB producer.",
+      "missing_discriminator": "A source callback or qualified input uniquely owning fixed bridgeB allocation, independently separating its shared actor member tuples and top-A passenger allocation.",
+      "validation": "Unchanged source pins, exact source/task/attachment joins and retained frame review; no new serving/native trial."
+    },
+    {
+      "id": "GS3-3",
+      "classification": "corroborated",
+      "prior_behavior_claim": "First pass coarms Mesa06/07 and warbase03/04 from original F5 output; second pass keeps those coarms and rejects a warning12 timer/FIFO.",
+      "prior_report": "progress_logs/2026-10-23-mission-second-pass/gardens-spire/README.md",
+      "current_observation": "Full original stream raw bytes match Mesa F5:9/10 co-publication55683/start1834 and warbase25/26 co-publication58399/start5619. Literal scan11/warning12/alarm3 configs independently retain mode1 and sole F55:52 eligibility, not F5 predecessors. B770–800 at2s shows objective/conduit/Deploy context without supplying a missing warning callback or causal audible onset.",
+      "evidence": ["audit.json", "progress_logs/2026-10-23-mission-second-pass/gardens-spire/source-review.json.gz", "progress_logs/2026-10-22-story-av-pass/gardens-spire/warning-sequencing-gap.json"],
+      "proposed_behavior": "Retain source-owned native sequence timing and existing coarms. Warning12/alarm3 remain explicit omitted producers; no dialogue queue or fitted8s wait.",
+      "history": "First-pass native coarming correction → second-pass retention → third-pass exact raw confirmation. Production oscillations0; repeated analysis of the same capture is not independent empirical corroboration.",
+      "confidence": "High for co-publication/activation-age identities and literal prerequisites; unresolved for missing warning/alarm eligibility.",
+      "missing_discriminator": "The original continuation/eligibility producer for warning12/alarm3; subtitle separation alone does not supply it.",
+      "validation": "Seven selected F5 records, including coarms/music, matched exact raw bit extents to full original stream. Eleven source resources rehashed. No new playback/audibility test."
+    },
+    {
+      "id": "GS3-4",
+      "classification": "corroborated",
+      "prior_behavior_claim": "First pass uses warbase mask1→3 with retained activation age, then marker255 with argument7 at qualified Primus death; native secondary owns ending Switch/30sStop. Second pass retains it.",
+      "prior_report": "progress_logs/2026-10-22-story-av-pass/gardens-spire/README.md",
+      "current_observation": "Original full-stream bytes match F5:1 at59796 mask1/start7652,59857 mask3/same7652 and60863 marker255/argument7/start-1. Source warbase mode0/duration0 has no prerequisite array; prior direct audio descriptor80d00aaf/bank80d00ac7 and secondary72f2182b remain pinned. No F11 owner is introduced. Existing Eye frames do not establish a different audible selection or playhead.",
+      "evidence": ["audit.json", "progress_logs/2026-10-22-audio-rollout/assets/gardens-spire-mission.json.gz", "progress_logs/2026-10-23-mission-second-pass/gardens-spire/context/eye.jpg"],
+      "proposed_behavior": "Keep current primary mask/Stop ownership and client-native secondary action. No server30sdeadline, forced active ending State or new audible claim.",
+      "history": "First-pass retained-age/native Stop correction → unchanged second pass → retained third pass. Production oscillations0.",
+      "confidence": "High for captured primary authority and source identity; no new independent action/playback observation.",
+      "missing_discriminator": "A qualified native audio/action/playhead observation would be required to change secondary ownership or claim audibility.",
+      "validation": "Exact raw F5 byte/extent comparison and unchanged source pins; inherited production baseline. Prior audio graph is reused, not newly played or re-fingerprinted."
+    }
+  ]
+}

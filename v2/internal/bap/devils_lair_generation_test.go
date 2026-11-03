@@ -130,7 +130,7 @@ func TestWorldPlayerRefreshPreservesOmittedScoreboardValues(t *testing.T) {
 			t.Fatal("membership refresh reset statistics or rewards")
 		}
 	}
-	if board.Totals != nil || board.DefinitionHash != nil || board.Teams != nil {
+	if board.Unknown43D4 != nil || board.ConfigurationKey != nil || board.Teams != nil {
 		t.Fatal("membership refresh replaced controller state")
 	}
 }

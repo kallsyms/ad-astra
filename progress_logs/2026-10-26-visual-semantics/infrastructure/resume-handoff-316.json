@@ -1,0 +1,111 @@
+{
+  "id": "infrastructure.resume_handoff316",
+  "created_utc": "2026-11-01T00:10:14.470715+00:00",
+  "accepted_checkpoint": 316,
+  "root_review_statuses": {
+    "verified-causal": 152,
+    "verified-observational": 132,
+    "inconclusive": 32
+  },
+  "effective_review_statuses": {
+    "verified-causal": 152,
+    "verified-observational": 131,
+    "inconclusive": 32
+  },
+  "priorities": "infrastructure/next-consumer-priorities-316.json",
+  "runtime_and_lease_authority": "../resume-handoff-current.json",
+  "new_reviewed_results": [
+    {
+      "root_review": 311,
+      "review_id": "root-account-display-name-web034",
+      "status": "verified-observational",
+      "case_ids": [
+        "identity::identity.name.account"
+      ],
+      "covered_source_ids": [
+        "sym_1eec72cece290ef0e87d7246"
+      ],
+      "effective": false,
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-316.jsonl#line311"
+    },
+    {
+      "root_review": 312,
+      "review_id": "root-item-location-api-web001",
+      "status": "verified-observational",
+      "case_ids": [
+        "equipment::eqenum_dd819316d8f33ab1c38d",
+        "equipment::eqenum_781028f8e235720ef227",
+        "equipment::eqenum_3525c01d49b55a0358b2"
+      ],
+      "covered_source_ids": [
+        "sym_3ae45d139ee8247929e3f5f5",
+        "sym_93d82767b613b8a14d2c489f",
+        "sym_3aa1d8a27ac7e8e535de235f"
+      ],
+      "effective": true,
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-316.jsonl#line312"
+    },
+    {
+      "root_review": 313,
+      "review_id": "root-character-capacity-policy-web037",
+      "status": "verified-observational",
+      "case_ids": [
+        "identity::identity.roster.capacity"
+      ],
+      "covered_source_ids": [
+        "sym_8af17f6b06498497cd593614"
+      ],
+      "effective": true,
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-316.jsonl#line313"
+    },
+    {
+      "root_review": 314,
+      "review_id": "root-account-display-name-source-correction038",
+      "status": "verified-observational",
+      "case_ids": [
+        "identity::identity.name.account"
+      ],
+      "covered_source_ids": [
+        "sym_64084f4fac0fad070af7f333"
+      ],
+      "effective": true,
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-316.jsonl#line314"
+    },
+    {
+      "root_review": 315,
+      "review_id": "root-cinematic-team-eligibility040",
+      "status": "verified-observational",
+      "case_ids": [
+        "environment::ENV.FIELD.CinematicSensorState.Team"
+      ],
+      "covered_source_ids": [
+        "sym_43fe0e17b9785c772e38f6ef"
+      ],
+      "effective": true,
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-316.jsonl#line315"
+    },
+    {
+      "root_review": 316,
+      "review_id": "root-rpcn-link-online-id-web039",
+      "status": "verified-observational",
+      "case_ids": [
+        "identity::identity.name.account"
+      ],
+      "covered_source_ids": [
+        "sym_1eec72cece290ef0e87d7246"
+      ],
+      "effective": true,
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-316.jsonl#line316"
+    }
+  ],
+  "limits": [
+    "Scoped names only; broader behaviors and inconclusive contexts remain separate.",
+    "112/338 register positives and381/8599 explicit primary Go IDs are separate units, not completion percentages.",
+    "Review311 remains immutable history only;314 attributes Account.DisplayName to64084f,316 separately attributes RPCNLink.OnlineID to1eec, Sessionb265 remains pending.",
+    "ItemLocation1/2/4 qualify only actual API/web placement;0/3 are source-only dormant current-route support, no native vendor equivalence.",
+    "Team315 is conditional movie-start eligibility with its early-black/cleanup/noABA limits, not isolated team causality.",
+    "NPID/LevelMetric/PeerSetupRelease corrections preserve historical IDs and JSON/wire; source-only contracts are not visual passes.",
+    "Existing source-only/failed/inconclusive and distinct named-recipient gaps remain active. No frozen8599 or338 expansion.",
+    "Post-frozen0196 remains separate; no media rehash or full-Go CI claim."
+  ]
+}

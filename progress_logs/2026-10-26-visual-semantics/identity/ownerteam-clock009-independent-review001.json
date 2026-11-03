@@ -1,0 +1,80 @@
+{
+  "id": "identity.ownerteam-clock009.independent-review001",
+  "recorded_at": "2026-10-29T17:47:41.428153+00:00",
+  "status": "CLEAR corrected narrow offline clock gate; no runtime or field acceptance",
+  "inputs": [
+    {
+      "path": "actors/run_moon_ownerteam_continuous009.py",
+      "bytes": 17542,
+      "sha256": "bec6d4a176467a61480e6e3cfd26b60c8d5fb824bb7d69cfbafaa774d43815bf"
+    },
+    {
+      "path": "actors/run_moon_ownerteam_continuous009.py.diff",
+      "bytes": 6773,
+      "sha256": "f25660ec78ad729b5409cb933ca19eb5a0100af8ea438952a58cd3638c1b911a"
+    },
+    {
+      "path": "actors/sample_moon_clock_preflight006.py",
+      "bytes": 4452,
+      "sha256": "1f225de092252b5d24cf14a3352e6d071ca1babceb33f8519526f78a5005f704"
+    },
+    {
+      "path": "environment/personal-respawn-reader-006.py",
+      "bytes": 8638,
+      "sha256": "e5c1258e298b618231703f5fc13f40a43ff32f7dde6caaff31c4da910a72d60f"
+    },
+    {
+      "path": "actors/ownerteam-entry-clock-readiness009.json",
+      "bytes": 804,
+      "sha256": "c58a2918235b13a6c87c0339a5b77e74dab333ba4197b9a2d95e777bfd9ee716"
+    },
+    {
+      "path": "identity/check_ownerteam_clock_guard009.py",
+      "bytes": 3442,
+      "sha256": "7fce708fed4c52debd4f69eb0242bb842dfeddb34e6671d8d9388fa55a38a94d"
+    },
+    {
+      "path": "identity/ownerteam-clock-guard009-before-source.json",
+      "bytes": 2090,
+      "sha256": "54e0232ce97a98253f447dd5bae25a1a0973d7d3b8465d2a7ba4df35065fa265"
+    },
+    {
+      "path": "identity/ownerteam-clock-guard009-before-check.json",
+      "bytes": 765,
+      "sha256": "1f942c925d64a4af18a9a0ab3a5430677e45e82a4d363f4a688ffffcdffca7f1"
+    },
+    {
+      "path": "identity/ownerteam-clock-guard009-after-check.json",
+      "bytes": 831,
+      "sha256": "56d5fb11d1cac6fe4a3d9bc3c71e03681bb18d106d0205894aa9a894921cb52c"
+    }
+  ],
+  "source_contract": {
+    "clock": "Existing read-only scene clock *01ab6710; +4 Hz, +8 seconds-per-tick float word, +c unsigned32 ticks. Same offsets used by actor sample006 and root207 personal-respawn reader006.",
+    "coherence": "Aligned qualified pointer domain, before/after root equality, Hz30 and finite reciprocal within1e-6 of1/Hz. Current8, UUID and owned player are checked before reads; corrected tail rechecks UUID/Current, expected full guardian through player_snapshot(c,g), then exact PID/start identity.",
+    "units": "((lastTick-firstTick)&0xffffffff)/30 divided by positive monotonic midpoint interval. Reject half-range/backwards delta. This is native-seconds per elapsed wall-second, not renderFPS/serverF15/countdown remaining.",
+    "phase": "Uses existing spawn-owner through already-qualified ordinary arrival while Current8 is held. Requires same full guardian at both endpoints and same clock pointer/Hz/reciprocal word. It does not require unchanged player pose.",
+    "threshold": "The measured setup average <=0.75 refuses before prompt-dependent Square/Ghost. Existing contact/source and subsequent defense/terminal gates remain mandatory."
+  },
+  "resolved_findings": [
+    {
+      "original_sha256": "6c58eafe8f815e1d34011ff1be904504c98a8c896127fd454e29d5454a98bad7",
+      "finding": "The newly added clock read was followed only by a process check, so late Current/owner/UUID mutations could leave an accepted clock attributed to prior ownership.",
+      "proof": "Independent test compiles the exact generated guard AST with mocked PINE/module imports; original accepted all3 late mutations, corrected source refuses them. Unchanged input succeeds in both; raw clock retained in every case."
+    },
+    {
+      "finding": "The arrival endpoint needed an explicit full-guardian comparison with the original spawn endpoint; pre-pulse owner comparison did not cover the final arrival.",
+      "resolution": "Corrected source compares after_hop.guardian to original_player.guardian before rate calculation; no extra read, pose equality or wait."
+    }
+  ],
+  "raw_and_failure_order": "Clock JSON is flushed to stdout before clock or final identity refusals. Tail UUID/Current and successful owner metadata go to stderr without breaking the single success-JSON stdout consumed by json.loads. call() records stdout/stderr and returncode before raising; clock/rate refusal occurs before Square and has no automatic retry.",
+  "policy_unchanged": "Compared complete008\u2192corrected009 diff: clock reads and ingress refusal plus009 evidence/recording names only. No added sleep, warmup, extended deadline, changed input duration, helper/server/build/source-reader/terminal policy or GPU action.",
+  "verification": {
+    "reviewer_command": "python3 progress_logs/2026-10-26-visual-semantics/identity/check_ownerteam_clock_guard009.py progress_logs/2026-10-26-visual-semantics/actors/run_moon_ownerteam_continuous009.py",
+    "result": "PASS unchanged acceptance plus3 late identity refusals; all4 raw clock records retained.",
+    "limit": "Mocked exact generated guard only. Actor original four-case clock pointer/scale/process receipt remains historical at6c58; unchanged clock/process conditions checked in final diff. No live PINE, subprocess, controller, RE, Go or native access by reviewer."
+  },
+  "readiness_limit": "The result is an average over owned spawn-to-arrival setup. It does not prove sustained defense rate, future deadline margin, survival or terminal outcome. No new warmup or runtime is proposed by this review.",
+  "handoff_note": "Actor notified to preserve original6c58 history and pin current runtime/chain linkage to reviewed bec6d4a1 source; old chain receipt is not evidence for the corrected source.",
+  "prior_scope": "CinematicIdle boundary remains unverified; no ledger, master, inventory or prior accepted field/result changed."
+}

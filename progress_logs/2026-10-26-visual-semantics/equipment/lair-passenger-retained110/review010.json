@@ -1,0 +1,279 @@
+{
+  "id": "lair-passenger-retained110-review010",
+  "status": "UN GRADED: retained wire/native support and offline earned continuation only",
+  "cases": [
+    "actors::go.bap.PassengerSensorState.Actor",
+    "actors::go.bap.PassengerSensorSense.Actor"
+  ],
+  "actual_AC_wire": {
+    "trace": {
+      "host": "a3950x",
+      "path": "/home/nickgregory/d1-generated-acceptance-20260926/native-lair-ac-20261003/trial.jsonl",
+      "bytes": 9392251,
+      "sha256": "7c7fbdb1cfc75bd13b4e55eecbbfe073a3658019d136c9bf1803c7c6512dc613"
+    },
+    "S05_batches_fully_framed": 4816,
+    "target_F37_whole_records": 4,
+    "authority": [
+      {
+        "frame": 8652,
+        "scalar": 0,
+        "passenger": {
+          "registry": "811c9dc5",
+          "family": -1,
+          "index": -1
+        },
+        "reset": true
+      },
+      {
+        "frame": 8659,
+        "scalar": 1,
+        "passenger": {
+          "registry": "634863c2",
+          "family": 2,
+          "index": 4
+        },
+        "reset": true
+      },
+      {
+        "frame": 8749,
+        "scalar": 2,
+        "passenger": {
+          "registry": "811c9dc5",
+          "family": -1,
+          "index": -1
+        },
+        "reset": true
+      },
+      {
+        "frame": 17314,
+        "scalar": 2,
+        "passenger": {
+          "registry": "811c9dc5",
+          "family": -1,
+          "index": -1
+        },
+        "reset": false
+      }
+    ],
+    "C06_batches_fully_decoded": 8263,
+    "C06_failures": 0,
+    "exact_F37_matching_records": 2,
+    "actual_attach_report": {
+      "frame": 8666,
+      "record_index": 2,
+      "scalar": 1,
+      "passenger": "634863c2:F2:4",
+      "sequence": 1
+    },
+    "actual_release_report": {
+      "frame": 8764,
+      "record_index": 0,
+      "scalar": 2,
+      "passenger": "811c9dc5:F-1:-1",
+      "sequence": 2
+    }
+  },
+  "source_native_boundary": "Reuse accepted422 runtime808026e2/def80802b4d/F37:21 and exporter8080228d: received/cached passenger tank4 is distinct from authored carrier6. The actual S05 and C06 join both legs. No captured invocation PC, live cache pointer, F2+a18, engine parent or visual grade follows from packets alone.",
+  "retained_media": {
+    "directly_viewed_original": "captures/rpcs3/analysis/20261003-native-lair-ac/walker-live.png",
+    "finding": "Already-grounded live Walker/arena/incoming damage; no carrier/drop transition in this original. Capsule also retains death/cleared images, not a timed continuous drop sequence.",
+    "bounded_checked_locations": [
+      "Tracked AC proof capsule/control/milestone metadata",
+      "a3950x native-lair-ac-20261003 closed bundle",
+      "a3950x generated-acceptance client2/shots AC/Walker entries",
+      "Local/NAS archived generated-acceptance runlog and selected archive-manifest names"
+    ],
+    "owner_check": "Actor owner retains no qualified external Walker-drop sequence or F2+a18/engine sample.",
+    "limit": "No qualified continuous drop media was located in these finite locations; no universal absence claim. Guardian/F2 joint125 and external retail footage are excluded."
+  },
+  "immutable_recovery_input": {
+    "DB": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/native-lair-ac-20261003/trial.sqlite",
+    "DB_bytes": 18997248,
+    "DB_sha256": "c6c5b1f5bfbd011698ce0407da4d01412c935b39614ea6d33aed0cd71025836b",
+    "source_archive": "a3950x:/home/nickgregory/d1-generated-acceptance-20260926/source-lair-filter-reset-verified-20261003.tar.gz",
+    "source_archive_sha256": "b0c8085fc2b4a9e69b225dca1148b586aa5b9f6dfcacdf087a99ba81ff4dbbea",
+    "export": "epyc2:/tmp/d1-lair-passenger-retained110/earned-input003.json",
+    "export_bytes": 1443627,
+    "export_sha256": "b52bb4fab8f34c415653bdfcf4fc76863b49213fe2e0f35dc92b920280d0e2af",
+    "exact_archived_engine_files": 13,
+    "archived_engine_bytes": 64766,
+    "originals_mutated": false
+  },
+  "offline_recovery": {
+    "full_replay": "PASS all7487 original revisions and entire closed final snapshot BYTE-EXACT, including State, receipt cache and outbox. Exact archived engine used only in isolated offline package.",
+    "earned_original_prefix": {
+      "instance": "devils-lair-760355278d91ee667aa95e2a77aa04b9",
+      "revision": 3151,
+      "receipts": 3038,
+      "phase": "reach_blast",
+      "scene": "refinery",
+      "epoch": 1,
+      "ready": true,
+      "interrupted": false,
+      "pending": 0,
+      "stats": {
+        "deaths": 1,
+        "kills": 94,
+        "precision": 1,
+        "primary": 3
+      }
+    },
+    "next_real_original_event": {
+      "revision": 3152,
+      "event_id": "strike/arrival/blast/2",
+      "type": "strike.route.arrived",
+      "data": {
+        "epoch": 2,
+        "id": "blast"
+      }
+    },
+    "modern_migration": "Raw original variant refuses. Assign only known activity_hash4227723344 and current capability hash7aa1f00f...ccc in a private recovered snapshot; normal OpenDefinition reloads olda14f...322e to currentd703...2ff3 at revision3152. All gameplay State/outbox deep-held, ready/observation inputs held. Offline next original arrival starts Walker with stats held and no completion/reward commands.",
+    "runtime_limit": "No DB clone/history pruning, native admission, live component read or publication pacing adapter has been implemented by this offline test."
+  },
+  "preserved_refusals": [
+    "Initial assertion wrongly assumed no DefinitionHash; actual old97df...44d2 is preserved and guard corrected before replay.",
+    "Current-runtime replay differed only by final stale walkerApproachEpoch=1. Archived engine JSON-unmarshals into an existing map; current engine replaces the map. No equality relaxation or gameplay edit: exact historical engine then reproduced full final raw snapshot. Current production deletion behavior held.",
+    "Proof004 retained history mislabeled a metadata-migrated object earned_prefix. Proof008 separates earned_original_prefix and metadata_migrated_prefix; proof008 is authoritative."
+  ],
+  "later_earned_character_state": {
+    "owner": "local-account/titan-light8",
+    "class_level_light_power": [
+      "titan",
+      40,
+      335,
+      335
+    ],
+    "items": 35,
+    "activity_awards": 129,
+    "XP_slot3": [
+      0,
+      0,
+      0
+    ],
+    "XP_slot5": [
+      346000,
+      0,
+      0
+    ],
+    "limit": "Final later-earned character rows remain disclosed, not rewound/re-granted. Future current typed/native baseline must resolve cached-level versus XP before admission; no XP adjustment was made."
+  },
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/read_retained001.py",
+      "bytes": 7019,
+      "sha256": "cde233b73b020733df80d88d319ca8b4983ba836fa79b8325809a0e93b5e4c85"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/wire001.json",
+      "bytes": 11715,
+      "sha256": "3cceacb120db690e7f3171d62071367870f7092c0ac2fb556d2d4cdaf0ad7100"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/actual-sensed002.json",
+      "bytes": 2986,
+      "sha256": "eb604463ea0f59310baa1b84146fc17b578772d0161788bef75efd717d50c5ff"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/replay_earned004_test.go.txt",
+      "bytes": 9119,
+      "sha256": "2899ab39e09a36d6d2583319c62964a53fa7fa61acea0da180e22c0f6afa6689"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/recovery-proof008.json",
+      "bytes": 49359,
+      "sha256": "b5a36c74ec508fe142fc6062312d3edd24a82366036206b9e73d62f494f26ee4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/legacy-files007.json",
+      "bytes": 1890,
+      "sha256": "d60e7de101791c775269723bc71d25ba9ac019f4eab0dd8d398ec69aa4681158"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/replay007.log",
+      "bytes": 163,
+      "sha256": "4f109c4abb4bc33254933855dcf0c382528b72237c80be7e97937aa21667b25b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/replay008.log",
+      "bytes": 163,
+      "sha256": "44835cb84c1ddf391d9f9a50659e5e974f9561ccce533c407ac2106ddc7f22bf"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/refusal004.log",
+      "bytes": 252,
+      "sha256": "34e33dd398663d085bdad7e32b2020b4e69dad34f1beb3d59cea7b8e32a46cdd"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/full-replay-refusal005.log",
+      "bytes": 296,
+      "sha256": "19d8e0a38536651fbdb3f54cf0d46eb58586b4ecb94d6147ce44c3dc8af5a467"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/replay006.log",
+      "bytes": 296,
+      "sha256": "aa3fe31b7ee34138e40ae44d512056e955a3d4dce2f99ac2faae95c545ad7312"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/current-source009.json",
+      "bytes": 22232,
+      "sha256": "a220bb04d57bec460a7fa22f7c753be406abe42dce92a6a5659c99f19691ea8e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/passenger-reference-role422-proposal.json",
+      "bytes": 7314,
+      "sha256": "342a4a379bcedf13f9d7647961b860e828fe46b171464d49aff47881eace55f4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/passenger-reference-native-source422.json",
+      "bytes": 10970,
+      "sha256": "c5bc8e2b27cd759271973f6520a7c665cdbf3ef69c7c6dccfa6979fca959b149"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/passenger-installed-binding422.json",
+      "bytes": 3466,
+      "sha256": "b0e2374f447c36ac102fc845a764f72d9ab5120244919ec343aa6ab216a0c545"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/passenger-reference-integration423.json",
+      "bytes": 2114,
+      "sha256": "54007fda31c53d499bc374c060330b0c440302768a76f9f9b3138b20c5c1f051"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-native-lair-ac/proof.json",
+      "bytes": 3538,
+      "sha256": "a193f3de8ecb60f9d926bb4b72b54e92d8e45e3d4d37a08ff864e7a1b7384618"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-native-lair-ac/ac-cleanup.json",
+      "bytes": 1778,
+      "sha256": "42c4c1e9f7df3086e415c95f7baef479cb95737d22cc9b98cf9795a5608e74d4"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-native-lair-ac/control-assistance.json",
+      "bytes": 2267,
+      "sha256": "309e10a8964be800ad11ddf3d3ddcb7691fbee671db2d69bdee3d834898edba0"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-native-lair-ac/milestones.json",
+      "bytes": 9972,
+      "sha256": "84232501b88d0388532d19f1c736fc6b87874a9da193c7c7bd69392bbe28c448"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-native-lair-ac/walker-live.png",
+      "bytes": 838215,
+      "sha256": "66281ea4251fab191ea52007187f8f8e153c6a878c3658e05cd8d909d76aca94"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-native-lair-ac/walker-death.png",
+      "bytes": 973878,
+      "sha256": "89467b55f31a39ff282b5af1667e8b2121567f1670b1fa6275e2efec51ed7096"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261003-native-lair-ac/walker-cleared.png",
+      "bytes": 842301,
+      "sha256": "a8502cc0a413ad3c3d48c47da629b5334cc8da9ad1b957c110a373b009ef57d1"
+    }
+  ],
+  "mutation_scope": "Only new compact lane artifacts and isolated remote scratch files. No production, original DB/journal, owner inventory, root ledger, profile/cache, native runtime or controller change."
+}

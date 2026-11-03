@@ -1,0 +1,199 @@
+package bap
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+func visualEquipmentItemTestContext(t *testing.T, key string) (context.Context, *db.Store, *Session, visualSemanticsProbeRequest) {
+	t.Helper()
+	ctx, store, session, request := visualEquipmentTestContext(t)
+	request.Domain = "equipment_item"
+	request.BaselineID = "item-" + t.Name()
+	request.Parameters, _ = json.Marshal(visualEquipmentItemParameters{CharacterID: "titan-light8", RuntimeKeyHex: key})
+	if _, err := visualEquipmentItem(ctx, session, request); err != nil {
+		t.Fatal("capture actual item context", err)
+	}
+	t.Cleanup(func() { delete(visualEquipmentItemBaselines, request.BaselineID) })
+	return ctx, store, session, request
+}
+
+func visualEquipmentInvokeItem(t *testing.T, ctx context.Context, session *Session, request visualSemanticsProbeRequest, writeError error) (map[string]any, error) {
+	t.Helper()
+	type outcome struct {
+		value any
+		err   error
+	}
+	finished := make(chan outcome, 1)
+	go func() {
+		handler := visualEquipmentItem
+		if request.Domain == "equipment_operation" {
+			handler = visualEquipmentOperation
+		}
+		value, err := handler(ctx, session, request)
+		finished <- outcome{value, err}
+	}()
+	select {
+	case result := <-finished:
+		return result.value.(map[string]any), result.err
+	case batch := <-session.outbound:
+		if batch.done == nil {
+			t.Fatal("ordinary publication lacks whole-write receipt")
+		}
+		batch.done <- writeError
+	case <-ctx.Done():
+		t.Fatal(ctx.Err())
+	}
+	select {
+	case result := <-finished:
+		return result.value.(map[string]any), result.err
+	case <-ctx.Done():
+		t.Fatal(ctx.Err())
+	}
+	return nil, nil
+}
+
+func TestVisualEquipmentItemXPCommitPublicationAndNativeRestoreGuard(t *testing.T) {
+	ctx, store, session, request := visualEquipmentItemTestContext(t, "60000019d42416a9")
+	before, err := store.ItemTalents(ctx, "60000019d42416a9")
+	if err != nil || before.XP[0] != 3210 {
+		t.Fatal("seed prerequisite", before, err)
+	}
+	request.Action, request.Field, request.Value = "publish", "/Talents/XP/0", json.RawMessage("5000")
+	result, err := visualEquipmentInvokeItem(t, ctx, session, request, errors.New("controlled whole-write failure"))
+	if err == nil || result["db_committed"] != true || result["whole_inventory_write_completed"] != false {
+		t.Fatal("lost commit/publication distinction", result, err)
+	}
+	current, err := store.ItemTalents(ctx, "60000019d42416a9")
+	if err != nil || current.XP[0] != 5000 {
+		t.Fatal("failed write rolled back committed fixture", current, err)
+	}
+	current.XP = before.XP
+	if current != before {
+		t.Fatal("XP fixture changed another talent input")
+	}
+	if _, _, err := store.UpgradeItemTalent(ctx, db.TalentNodeUpgradeRequest{AccountID: "local-account", CharacterID: "titan-light8", RequestID: t.Name(), ItemKey: "60000019d42416a9", NodeIndex: 0}); err != nil {
+		t.Fatal("real source-qualified Lift purchase", err)
+	}
+	current, err = store.ItemTalents(ctx, "60000019d42416a9")
+	if err != nil || current.Nodes[0] != 1 || current.Abilities[3] != [3]int8{0, 0, 0} {
+		t.Fatal("native upgrade state", current, err)
+	}
+	request.Action, request.Field, request.Value = "restore", "", nil
+	if _, err := visualEquipmentItem(ctx, session, request); err == nil {
+		t.Fatal("restored over unacknowledged native purchase")
+	}
+	request.Parameters, _ = json.Marshal(visualEquipmentItemParameters{CharacterID: "titan-light8", RuntimeKeyHex: "60000019d42416a9", ExpectedTalentSHA: visualEquipmentSHA(current)})
+	result, err = visualEquipmentInvokeItem(t, ctx, session, request, nil)
+	if err != nil || result["whole_inventory_write_completed"] != true {
+		t.Fatal("explicit native-state restoration", result, err)
+	}
+	current, err = store.ItemTalents(ctx, "60000019d42416a9")
+	if err != nil || current != before {
+		t.Fatal("did not restore exact captured baseline", current, err)
+	}
+}
+
+func TestVisualEquipmentItemRejectsIllegalScalarAndStaleItem(t *testing.T) {
+	ctx, store, session, request := visualEquipmentItemTestContext(t, "60000019d4579372")
+	for _, field := range []string{"/Talents/Grid", "/Talents/Nodes/0", "/Talents/XP/3", "/RawKind"} {
+		request.Action, request.Field, request.Value = "publish", field, json.RawMessage("1")
+		if _, err := visualEquipmentItem(ctx, session, request); err == nil {
+			t.Fatal("accepted unrelated selector", field)
+		}
+	}
+	for _, test := range []struct{ field, value string }{{"/Talents/ItemLevel", "336"}, {"/Talents/RequiredLevel", "41"}, {"/Talents/QualityLevel", "32768"}, {"/Talents/XP/0", "-1"}} {
+		request.Field, request.Value = test.field, json.RawMessage(test.value)
+		if _, err := visualEquipmentItem(ctx, session, request); err == nil {
+			t.Fatal("accepted illegal scalar", test)
+		}
+	}
+	if _, err := store.DB().ExecContext(ctx, `UPDATE items SET power_level=2 WHERE runtime_key_hex=?`, "60000019d4579372"); err != nil {
+		t.Fatal(err)
+	}
+	request.Field, request.Value = "/Talents/RequiredLevel", json.RawMessage("2")
+	if _, err := visualEquipmentItem(ctx, session, request); err == nil {
+		t.Fatal("accepted changed item context")
+	}
+	select {
+	case <-session.outbound:
+		t.Fatal("rejected fixture published")
+	default:
+	}
+}
+
+func TestVisualEquipmentCountPreservesOrderHeaderAndRollsBackInvalidQuantity(t *testing.T) {
+	ctx, store, _, _ := visualEquipmentTestContext(t)
+	definition, known := investment.APIItemByHash(1898539128)
+	if !known || definition.Name != "Weapon Parts" || definition.MaxStack <= 5 {
+		t.Fatal("source-qualified stack fixture unavailable")
+	}
+	item, err := store.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: "local-account", CharacterID: "titan-light8", PublicHash: int64(definition.Hash), RawBAPKind: int(definition.RawKind), Name: definition.Name, Bucket: investment.BucketName(definition.BucketHash), Container: "backpack", StackCount: 2})
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := store.SelectedItemReference(ctx, item.CharacterID, item.RuntimeKeyHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	after, err := visualEquipmentWriteCount(ctx, store, item, definition, 5)
+	if err != nil || after.StackCount != 5 {
+		t.Fatal("controlled count", after, err)
+	}
+	ref, err := store.SelectedItemReference(ctx, item.CharacterID, item.RuntimeKeyHex)
+	if err != nil || ref.Meta0 == nil || *ref.Meta0 != 5 || ref.ItemOrder == nil || before.ItemOrder == nil || *ref.ItemOrder != *before.ItemOrder || ref.NextItemOrder != before.NextItemOrder || ref.Slot != before.Slot {
+		t.Fatal("count moved order/header/slot", ref, err)
+	}
+	if _, err := visualEquipmentWriteCount(ctx, store, item, definition, 3); err == nil {
+		t.Fatal("accepted stale count baseline")
+	}
+	if _, err := visualEquipmentWriteCount(ctx, store, after, definition, definition.MaxStack+1); err == nil {
+		t.Fatal("accepted count above source max")
+	}
+	if _, err := visualEquipmentWriteCount(ctx, store, after, definition, 2); err != nil {
+		t.Fatal("restore", err)
+	}
+	ref, err = store.SelectedItemReference(ctx, item.CharacterID, item.RuntimeKeyHex)
+	if err != nil || ref.Meta0 == nil || *ref.Meta0 != 2 {
+		t.Fatal("restore exact count", ref, err)
+	}
+}
+
+func TestVisualEquipmentOperationRequiresExactSHAAndUsesExistingTransfer(t *testing.T) {
+	ctx, store, session, request := visualEquipmentTestContext(t)
+	request.Domain, request.Action = "equipment_operation", "apply_operation"
+	item, err := store.ItemByRuntimeKey(ctx, "60000019d4579372")
+	if err != nil {
+		t.Fatal(err)
+	}
+	parameters := visualEquipmentItemParameters{CharacterID: "titan-light8", RuntimeKeyHex: item.RuntimeKeyHex}
+	request.Parameters, _ = json.Marshal(parameters)
+	request.Value, _ = json.Marshal(visualEquipmentOperationValue{Action: "TransferItem", Amount: 1, ToVault: true})
+	if _, err := visualEquipmentOperation(ctx, session, request); err == nil {
+		t.Fatal("accepted missing item state guard")
+	}
+	parameters.ExpectedItemSHA = visualEquipmentSHA(item)
+	request.Parameters, _ = json.Marshal(parameters)
+	result, err := visualEquipmentInvokeItem(t, ctx, session, request, nil)
+	if err != nil || result["db_committed"] != true || result["whole_inventory_write_completed"] != true {
+		t.Fatal("ordinary guarded transfer", result, err)
+	}
+	item, err = store.ItemByRuntimeKey(ctx, item.RuntimeKeyHex)
+	if err != nil || item.Container != "vault" || item.CharacterID != "" {
+		t.Fatal("existing API transfer state", item, err)
+	}
+	if _, err := visualEquipmentOperation(ctx, session, request); err == nil {
+		t.Fatal("accepted stale pre-transfer item guard")
+	}
+	parameters.ExpectedItemSHA = visualEquipmentSHA(item)
+	request.Parameters, _ = json.Marshal(parameters)
+	request.Value, _ = json.Marshal(visualEquipmentOperationValue{Action: "TransferItem", Amount: 1, ToVault: false})
+	if _, err := visualEquipmentInvokeItem(t, ctx, session, request, nil); err != nil {
+		t.Fatal("ordinary reverse transfer", err)
+	}
+}

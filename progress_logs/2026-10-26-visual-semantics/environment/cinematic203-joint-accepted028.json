@@ -1,0 +1,36 @@
+{
+  "status": "verified-causal",
+  "root_ledger_row": 229,
+  "root_review_id": "root-environment-cinematic-joint-stop028",
+  "root_review": "cinematic-joint-stop-root-independent-review028.json",
+  "root_review_sha256": "1b558f8a91bce982d1c159537bd680511f08f9fd2611d363494f9f7339d69c3a",
+  "case_ids": [
+    "environment::ENV.FIELD.CinematicSensorState.Phase"
+  ],
+  "covered_source_ids": [
+    "sym_af98ef02db303ee152b98662"
+  ],
+  "acceptance_scope": "Exact HeroReturn203 recipient: joint Phase2/Unknown08true\u2192Phase3/Unknown08false terminates the visibly playing film and reaches Orbit; identical control continues playing. Phase is accepted only as a member of this paired input contract, not an isolated stop switch.",
+  "result": "cinematic203-result028.json",
+  "result_sha256": "86ade159c59cf11332f964f805d00cf1246415f4153c2e3e60826ffb3f3977e3",
+  "manifest": "cinematic203-manifest028.json",
+  "manifest_sha256": "c60c7049f42048c2279a8c2de71927e44ee43730d6516a5b84d26189b4ba113c",
+  "runtime_associations": [
+    "environment::runtime.CinematicSensorState.Phase.heroes_return203_joint_terminal"
+  ],
+  "joint_companion_not_promoted": {
+    "source_id": "sym_26cf74f1230175a765f73203",
+    "field": "CinematicSensorState.Unknown08",
+    "values": [
+      true,
+      false
+    ]
+  },
+  "limits": [
+    "No independent sufficiency/necessity of Phase alone or Unknown08 alone. Unknown08 remains unresolved and is not renamed or assigned a standalone verified status.",
+    "No autonomous opcode3 stop command, universal cinematic behavior, method9 invocation, pending/drain duration, audio, frame-exact latency, child-finish timing or graphic-quality conclusion.",
+    "No new acceptance for Idle, Source, Team, Unknown09, activation units, participant-vector meaning or any held sibling/alias.",
+    "No A2 movie replay, earned completion/reward or whole-message equality claim."
+  ],
+  "owner_integration": "Exact named canonical rows and actual028 runtime contexts only. Prior ten runtime records are preserved; Unknown08 remains excluded standalone. No new ledger row or sibling/alias promotion."
+}

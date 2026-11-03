@@ -1,0 +1,83 @@
+{
+  "status": "SOURCE REVIEW CLEAR: unchanged existing combined assist mode",
+  "reviewer": "presentation",
+  "scope": "Independent source review only; no source edits, live controls, guest operations or performance result.",
+  "source_files": [
+    {
+      "path": "tools/rpcs3_vitality_assist.py",
+      "bytes": 18987,
+      "sha256": "650189d258a0565a01bb53117e55b79f6e77482f286134de04fa3b076984011a"
+    },
+    {
+      "path": "tools/rpcs3_assist_probe.py",
+      "bytes": 10285,
+      "sha256": "1e271d4ba1dc762c337cee7c0aeb208f01b8383c48f4f2cc34dd58e553fec0a8"
+    },
+    {
+      "path": "tools/rpcs3_memory.py",
+      "bytes": 41124,
+      "sha256": "c2cb193f0688a49ec8a44d1f0d3eff271504aadc71b38ae37de464fca4fec849"
+    },
+    {
+      "path": "tools/tests/test_assist_probe.py",
+      "bytes": 23814,
+      "sha256": "af5c2615ae5106ba8fa7f73047d5638fe81beeeaef75a01592a6a65f84675e44"
+    },
+    {
+      "path": "tools/tests/test_vitality_assist.py",
+      "bytes": 15779,
+      "sha256": "c79a4c8a20302bd0e55c7562134c4433c1051dba75a711698c7e294bd3b04fe9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/run_moon_ownerteam_ordinary005.py",
+      "bytes": 9596,
+      "sha256": "443c968fef61242d4b62ac86190e94a9cef99a4ba3eddd6aeba1fe08e61ed517"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/read_moon_capture.py",
+      "bytes": 15775,
+      "sha256": "b62e41c796f90d7b86ad5e838c06a3fec2d4782deeedfddd11b729c60d3805e5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/ownerteam-continuation004.py.txt",
+      "bytes": 6586,
+      "sha256": "3fa6b8dc10811bba6d0f5d518f00dcdc8a353dffdba721999fe0277c66d17bac"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/ownerteam-terminal-observer003.py.txt",
+      "bytes": 4896,
+      "sha256": "7102015c394354b1acefe8c3d58a9b518ca864992ccd091e185dee54ab754772"
+    }
+  ],
+  "legacy_refresh": {
+    "source": "tools/rpcs3_vitality_assist.py:128",
+    "per_iteration": "inspect() repeats first-person entity discovery (0xc0*0x2000 = 1572864 bytes) and all readable mapped arena extents clipped to guest [0x60000000,0x68000000), up to128MiB plus chunk overlap.",
+    "scan": "4MiB chunks with0xa0 overlap; full component owner/definition/schema and resource-current uniqueness checked.",
+    "log_limit": "Damage journal records planned actual write batches, not every inspection or inspection duration. Its gaps are not assistance duty cycle.",
+    "timing": "0.2s delay follows work; deadline starts before first scan. No guarantee between refreshes."
+  },
+  "combined": {
+    "source": "tools/rpcs3_vitality_assist.py:239",
+    "discovery": "One initial inspect; OwnedComponentProbe binds the original full owner and native resource handle. No repeated arena or entity-table discovery scan in the recurring probe path.",
+    "deadline": "Bounded (0,600]s, starts after initial inspect/probe construction; paused/suspended observations do not extend it.",
+    "fixed_scale": "Only exact recognized baseline or its corresponding100x values accepted. Already100x causes no second limit scaling; no compounding or new player adoption.",
+    "ownership": "PID/starttime, executable UUID/title/version, running/paused status, first-person player0, both full owner caches/entity generation, full resource generation and exact component definition/schema/owner are checked; guard() repeats before a write.",
+    "respawn": "Original owner immutable; foreign owner/generation/PID/start/unsupported camera refuses. Following camera or same-owner bound-cache disagreement suspends with no write.",
+    "read_races": "At most4 full read attempts/three50ms waits. Only explicitly classified same-owner read races retry; no write is retried.",
+    "prewrite": "Known baseline-to-own100x change discards the complete sampled observation/plans, reacquires from scratch, max4 transitions. Unknown transition or component movement refuses.",
+    "writes": "Only owned vitality limits and four damage pool words; layout and finite ranges guarded. PINE batch is asynchronous and not CPU-atomic.",
+    "failure": "Possible partial write, postwrite suspension, guard failure or verification error records failed and raises. There is no automatic write retry.",
+    "logging": "Every observed/suspended/failed/planned/written event retained; inspection_seconds/read_attempts allow a later direct overhead measurement.",
+    "cleanup_limit": "Stopping/deadline does not automatically restore scaled limits. Caller must stop its owned helper and disclose the same-lifetime100x preparation; this is no invincibility guarantee."
+  },
+  "tests": {
+    "existing_method_counts": {
+      "tools/tests/test_assist_probe.py": 28,
+      "tools/tests/test_vitality_assist.py": 21
+    },
+    "actor_report": "49 existing tests PASS on qualified interpreter, as supplied by actors.",
+    "independent_work": "Reviewed existing implementation/refusal tests; did not rerun the unchanged49-method suite.",
+    "covered": "PID reuse, full generation/owner/UUID/camera mismatch, bounded read race, same-owner suspension, fixed scale/no compound, prewrite transition reacquire/limit, partial-write/error/verification/postwrite suspension without retry."
+  },
+  "disposition": "Existing --combined-seconds is source-qualified for the actor-owned low-overhead trial. Source structure establishes lower read volume; no measured CPU/FPS/capture-clock improvement is claimed. No startup gate or new code requested."
+}

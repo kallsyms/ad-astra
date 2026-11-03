@@ -432,7 +432,7 @@ func TestComingWarAVAirfieldRestrictionUsesQualifiedEntranceSpawn(t *testing.T) 
 		t.Fatal("earned ship objective omitted observed outdoor Darkness Zone")
 	}
 	checkpoint := trial.activity.Checkpoints.Scenes["airfield"]
-	if checkpoint.Scene.Index != 0 || checkpoint.Scene.SpawnPointName != 0xad82cd01 || !slices.Equal(checkpoint.Phases, []string{"ship"}) {
+	if checkpoint.Scene.Index != 0 || checkpoint.Scene.SpawnGroupName != 0xad82cd01 || !slices.Equal(checkpoint.Phases, []string{"ship"}) {
 		t.Fatal("outdoor retry does not use native-qualified entrance spawn group", checkpoint)
 	}
 	trial.send("strike.trigger", map[string]any{"name": "airfield-upper"})
@@ -440,7 +440,7 @@ func TestComingWarAVAirfieldRestrictionUsesQualifiedEntranceSpawn(t *testing.T) 
 	core, _ := trial.resetRetry(0)
 	life := core.MissionAuthority[StorySensorKey{storyCommonRegistry, 16, 3}].(ActivityLifetimeState)
 	if life.Phase != ActivityLifetimePlaying || life.PhaseIndex != 5 || life.MapBubble != 0 ||
-		life.SpawnOverrideSlice != 0 || life.SpawnPointName != 0xad82cd01 {
+		life.SpawnOverrideSlice != 0 || life.SpawnGroupName != 0xad82cd01 {
 		t.Fatal("actual reset/Playing reconstruction lost the qualified entrance spawn", life)
 	}
 	if music := core.MissionAuthority[StorySensorKey{comingWarDialogue, 11, 16}].(MusicSensorState); !slices.Equal(music.Arguments, []uint32{448}) {

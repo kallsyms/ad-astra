@@ -1,0 +1,55 @@
+{
+  "status": "focused_checks_passed_pending_review_no_runtime",
+  "preserved_case": "capture-filter001/setup-result001.json",
+  "correction": "ResourceGroups1 is not sensor+3c map association. Capture exact catalog raw association, require existing native applicability for held map1, and pin exact value across reads/legs.",
+  "runtime_cause": "Unknown: original mismatch sample was not persisted. Contract error is independently established from package parser and native001df644.",
+  "source": "sensor-catalog-map-association-source-review.json and tools/package_sensor_catalog.py:92-95",
+  "journal": "Selected original catalog entries and exact context refusal sample are written before re-raising; no exception suppression or fallback.",
+  "checks": [
+    {
+      "path": "capture-filter-context-preflight-map004.json",
+      "status": "passed",
+      "cases": 21
+    },
+    {
+      "path": "capture-filter-reader-preflight-map005.json",
+      "status": "passed",
+      "cases": 29
+    },
+    {
+      "path": "capture-filter-context-preflight-map005.json",
+      "status": "passed",
+      "cases": 22
+    },
+    {
+      "path": "capture-filter-early-context-preflight006.json",
+      "status": "passed",
+      "cases": 1
+    }
+  ],
+  "files": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/moon_capture_filter_context.py",
+      "sha256": "fb423c1c10ee3eedd87ceb014d07662d7561bad6e65009f83075c2e00247ac4e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/read_moon_capture_filter.py",
+      "sha256": "216ba83099a783b248dafa04b5e572e47eab27c39649596144b2578757ced331"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/qualify_moon_capture_filter.py",
+      "sha256": "13924c923741875b2ea13fda20f6e2b2ed0a915ca5a1b36f027d2628a1e38995"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/run_moon_capture_filter_continuous002.py",
+      "sha256": "cab54394ae385773e6764c5cdccba70af8d185b48f706d1910642f5aa6603cdf"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/launch_capture_filter_once002.py",
+      "sha256": "85dff5f70311a6ef30682ecaf25465f668a9da8da6c7064fd0040ca6cfa06a82"
+    }
+  ],
+  "serving_change": false,
+  "build_required": false,
+  "addendum": "Shared qualify_with_journal now serves both early spawn and post-approach checks. Exact early command rehearsed before any travel/Ghost; no source map value guessed."
+}

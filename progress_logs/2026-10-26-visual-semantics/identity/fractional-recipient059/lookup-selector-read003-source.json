@@ -1,0 +1,21 @@
+{
+  "id": "fractional-lookup-selector-read003",
+  "helper": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/fractional-recipient059/read_lookup_selector003.py",
+    "sha256": "71da531e667f8240c0b5c3f42646960737e4349940d38963ebb413cbed4432dc"
+  },
+  "source": "source-progress001.json",
+  "read_contract": "At one already owned native process, verify exact three native code words; read outer pointer018f2ab0 and its known cell01bdfb48; repeat both words/code and PID/start/UUID/IPC owner.40 fixed guest bytes,3s; no further lookup, guest call, write, input or new boot.",
+  "address_arithmetic": "Actual lis word3cc0018f with signed positive lwz displacement2ab0 yields018f2ab0. The canonical ELF cell contains01bdfb48. No BSS selector value is read from ELF file offsets.",
+  "offline_controls": {
+    "source_words_match": true,
+    "positive": 1,
+    "refusals": [
+      "code difference",
+      "outer pointer difference",
+      "selector mid-read difference"
+    ],
+    "runtime_actions": 0
+  },
+  "interpretation_limit": "Record a raw uint32 argument only. Its declared type must be qualified before any GUID, registration index or pointer lookup. No inference that the callback receiver+c4c is the World fractional-level field."
+}

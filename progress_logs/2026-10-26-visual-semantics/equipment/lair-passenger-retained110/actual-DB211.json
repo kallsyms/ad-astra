@@ -1,0 +1,681 @@
+{
+  "id": "F37-actual-DB-audit211",
+  "inputs": [
+    {
+      "path": "/tmp/d1-f37-walker111/arrived111.sqlite",
+      "sha256": "f539ab477a42078086c24fbafb91a358a4d8f1c7c8d6880f73fb123f052f893d",
+      "integrity": "ok",
+      "foreign_key_errors": []
+    },
+    {
+      "path": "/tmp/d1-f37-walker111/final-closed208.sqlite",
+      "sha256": "069a9dc03ba75bdc67ddd147eab6f2e6115025b39e8077df642ea4ea6d4be892",
+      "integrity": "ok",
+      "foreign_key_errors": []
+    }
+  ],
+  "tables": [
+    {
+      "name": "account_announcements",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "account_currencies",
+      "before_count": 1,
+      "after_count": 1,
+      "before_sha256": "a2f044c8064534acfe049a66151a695b5fd33a30ab9055626471cc4060a8c670",
+      "after_sha256": "a2f044c8064534acfe049a66151a695b5fd33a30ab9055626471cc4060a8c670",
+      "held": true
+    },
+    {
+      "name": "account_history",
+      "before_count": 1,
+      "after_count": 1,
+      "before_sha256": "28341bbd0db4e2a04039abf3be1c3af70473e5205d9f130204ba1f06f3150abd",
+      "after_sha256": "28341bbd0db4e2a04039abf3be1c3af70473e5205d9f130204ba1f06f3150abd",
+      "held": true
+    },
+    {
+      "name": "account_offers",
+      "before_count": 1,
+      "after_count": 1,
+      "before_sha256": "1652c939d56dd2ccefd58cd175b2053d1c806e6157d6daa811d0ccc1e2b65690",
+      "after_sha256": "1652c939d56dd2ccefd58cd175b2053d1c806e6157d6daa811d0ccc1e2b65690",
+      "held": true
+    },
+    {
+      "name": "account_preferences",
+      "before_count": 1,
+      "after_count": 1,
+      "before_sha256": "f77fbca36594d3bbc6c48d083da6e0bff9688b6e90fea68ac4767fd8fccf58f1",
+      "after_sha256": "f77fbca36594d3bbc6c48d083da6e0bff9688b6e90fea68ac4767fd8fccf58f1",
+      "held": true
+    },
+    {
+      "name": "account_weekly_award_counts",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "accounts",
+      "before_count": 1,
+      "after_count": 1,
+      "before_sha256": "117e4e945c95053b8ba149897c5173ea83919ee4bdce104e652fd2dbd62c071f",
+      "after_sha256": "5a536eb2e4d7f11b80b748281c00beb9cbd021adf1d54a8893fa8c3b09709fb1",
+      "held": false
+    },
+    {
+      "name": "activity_awards",
+      "before_count": 129,
+      "after_count": 129,
+      "before_sha256": "c2aaab0dc631dfdd49f9a47cad2b66883956b51d1d4887c4fded8177fb484901",
+      "after_sha256": "c2aaab0dc631dfdd49f9a47cad2b66883956b51d1d4887c4fded8177fb484901",
+      "held": true
+    },
+    {
+      "name": "activity_checkpoints",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "activity_pending_rewards",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "activity_pending_stack_awards",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "activity_sessions",
+      "before_count": 554,
+      "after_count": 556,
+      "before_sha256": "66bc71a0fc92b68bd1c33058c950f1571013d794f22b7cdb3832228ae9ce1bb6",
+      "after_sha256": "b65b094ee44b666f651a046d8944e069e04b496463eb1dd509bcd386c3298038",
+      "held": false
+    },
+    {
+      "name": "api_authorizations",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "api_imported_items",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "api_item_state",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "bounty_claims",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "bungie_account_imports",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "bungie_imports",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "bungie_item_receipts",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "character_equipment",
+      "before_count": 15,
+      "after_count": 15,
+      "before_sha256": "537dbecacd33ee7d958a3044911a621ed7d17d990399a303d49bea686a1eaff5",
+      "after_sha256": "537dbecacd33ee7d958a3044911a621ed7d17d990399a303d49bea686a1eaff5",
+      "held": true
+    },
+    {
+      "name": "character_inventory_state",
+      "before_count": 1,
+      "after_count": 1,
+      "before_sha256": "1819c8b42c01b6f14c54873561d20038ed8586dece592708d4aaec4964e03dee",
+      "after_sha256": "1819c8b42c01b6f14c54873561d20038ed8586dece592708d4aaec4964e03dee",
+      "held": true
+    },
+    {
+      "name": "characters",
+      "before_count": 1,
+      "after_count": 1,
+      "before_sha256": "98f7113d17f61357342ae890aa67d743c83ad842bfcacd9c90dffb549cef185b",
+      "after_sha256": "98f7113d17f61357342ae890aa67d743c83ad842bfcacd9c90dffb549cef185b",
+      "held": true
+    },
+    {
+      "name": "containers",
+      "before_count": 4,
+      "after_count": 4,
+      "before_sha256": "a628a59af7037b5d3d28845b9495a044f54a5248d3a317e0c6256066c22d6cd3",
+      "after_sha256": "a628a59af7037b5d3d28845b9495a044f54a5248d3a317e0c6256066c22d6cd3",
+      "held": true
+    },
+    {
+      "name": "debug_events",
+      "before_count": 72,
+      "after_count": 72,
+      "before_sha256": "ff6bee6430769f1fa571ddc74791634fe38c97981aa24611cf5554f6c546b123",
+      "after_sha256": "ff6bee6430769f1fa571ddc74791634fe38c97981aa24611cf5554f6c546b123",
+      "held": true
+    },
+    {
+      "name": "game_event_receipts",
+      "before_count": 3039,
+      "after_count": 3923,
+      "before_sha256": "4c734397980924de1bd4d2de725a54bc340f1219b2155e32de2c4115d229875a",
+      "after_sha256": "b03589487900c9d7e4fc6c8dba1f86d2a7f97427236802d81fde0c89e8aa30ac",
+      "held": false
+    },
+    {
+      "name": "game_events",
+      "before_count": 48349,
+      "after_count": 49244,
+      "before_sha256": "e8e0b500ffc59d1c609cd338fd572a5f9ae4ceb420feb2a248b9e4b256c42d6d",
+      "after_sha256": "99ee56f9e3016d3028011ffad06574983782f847469c5d55afbda3a75363e7a9",
+      "held": false
+    },
+    {
+      "name": "game_instances",
+      "before_count": 73,
+      "after_count": 73,
+      "before_sha256": "53a27cc425274bd1be7470888e9887b2a81528b56b04b38f9863398e4ab923b2",
+      "after_sha256": "b261393effd218ac58d3f685f5a8ad1534e1c780243c0592934e29823a93b272",
+      "held": false
+    },
+    {
+      "name": "game_participants",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "imported_activity_access",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "imported_progressions",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "imported_quest_history",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "item_plugs",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "item_talent_state",
+      "before_count": 28,
+      "after_count": 28,
+      "before_sha256": "0385301799443752740405500522f5400d501b2a969415d03484a0ead455bdbc",
+      "after_sha256": "0385301799443752740405500522f5400d501b2a969415d03484a0ead455bdbc",
+      "held": true
+    },
+    {
+      "name": "item_talent_upgrades",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "item_visual_state",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "items",
+      "before_count": 35,
+      "after_count": 35,
+      "before_sha256": "08876754d588864f1f9d022a859c2c72d9a767d30acc63ad3e8462ec2ae8b10c",
+      "after_sha256": "08876754d588864f1f9d022a859c2c72d9a767d30acc63ad3e8462ec2ae8b10c",
+      "held": true
+    },
+    {
+      "name": "login_session_keys",
+      "before_count": 4,
+      "after_count": 6,
+      "before_sha256": "45679ee2182baa518fe8fa7c2ceb6c8e2de8d1aa57fc0ade99dee3b987e12ca7",
+      "after_sha256": "1c2dd1a50e16989f5ddca8bd9f8a48c608d5553df688cd68477329ff2d992799",
+      "held": false
+    },
+    {
+      "name": "login_sessions",
+      "before_count": 4,
+      "after_count": 6,
+      "before_sha256": "da88b6c4708c8b4e34b5884e8dead5e8fc4f61d6090a563f64c34aa5439aadd9",
+      "after_sha256": "40dd9a0128c3f40aa46af2f7ff9e0f39aee8384a3b1f2239a3e8d4c64eb76cb6",
+      "held": false
+    },
+    {
+      "name": "native_activity_results",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "quest_acquisitions",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "quest_fact_receipts",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "quest_loot_allocations",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "quest_loot_counters",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "quest_loot_pickups",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "quest_progress",
+      "before_count": 4,
+      "after_count": 4,
+      "before_sha256": "59cc308800057d6de428dfe99638b4a90224aa8aaa7795a51bbab1a884250318",
+      "after_sha256": "59cc308800057d6de428dfe99638b4a90224aa8aaa7795a51bbab1a884250318",
+      "held": true
+    },
+    {
+      "name": "quest_progress_events",
+      "before_count": 2,
+      "after_count": 2,
+      "before_sha256": "20478cab2be3f5116b7f9630351080d4e391546ea34fc8e194e6011c0c994d22",
+      "after_sha256": "20478cab2be3f5116b7f9630351080d4e391546ea34fc8e194e6011c0c994d22",
+      "held": true
+    },
+    {
+      "name": "quest_purchase_requests",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "quest_reward_claims",
+      "before_count": 3,
+      "after_count": 3,
+      "before_sha256": "efe18b28a3309cfcd772a27fd9557fc55478ea1b16cb6cc5977257c9176f8d5b",
+      "after_sha256": "efe18b28a3309cfcd772a27fd9557fc55478ea1b16cb6cc5977257c9176f8d5b",
+      "held": true
+    },
+    {
+      "name": "quest_vendor_requests",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "resource_sequences",
+      "before_count": 259,
+      "after_count": 262,
+      "before_sha256": "b27b77fc40c7d2fd1d110295cd03143d6df8fce99ead214c902f77a52b04f56e",
+      "after_sha256": "b9d76e298cc41827a2e25ab2296924eadde1068eb03ad8ac5781a8902088222f",
+      "held": false
+    },
+    {
+      "name": "reward_progression_layouts",
+      "before_count": 1,
+      "after_count": 1,
+      "before_sha256": "3eb87876b726ea65daa29ae00c3552a39476225149309ad74eb94575927f0cee",
+      "after_sha256": "3eb87876b726ea65daa29ae00c3552a39476225149309ad74eb94575927f0cee",
+      "held": true
+    },
+    {
+      "name": "reward_progressions",
+      "before_count": 2,
+      "after_count": 2,
+      "before_sha256": "d68381a5e92e50aeffea83eaf9aa11dfc4106e4635542d171268bb47ecbcb251",
+      "after_sha256": "d68381a5e92e50aeffea83eaf9aa11dfc4106e4635542d171268bb47ecbcb251",
+      "held": true
+    },
+    {
+      "name": "rpcn_identities",
+      "before_count": 1,
+      "after_count": 1,
+      "before_sha256": "e58fc6099c7292945234480ff6898070b9e1cf90250d4c8a9941ff8a9db75985",
+      "after_sha256": "e58fc6099c7292945234480ff6898070b9e1cf90250d4c8a9941ff8a9db75985",
+      "held": true
+    },
+    {
+      "name": "runtime_key_high_water",
+      "before_count": 2,
+      "after_count": 2,
+      "before_sha256": "674f2c38e7e59954000cbc661b534492b9f1d63f10217c4821e3133113ef914a",
+      "after_sha256": "674f2c38e7e59954000cbc661b534492b9f1d63f10217c4821e3133113ef914a",
+      "held": true
+    },
+    {
+      "name": "schema_migrations",
+      "before_count": 22,
+      "after_count": 22,
+      "before_sha256": "b79451af1d8244c210f6426a9297b11fed15064dc79a4ea4a1cf11bbc9f918fd",
+      "after_sha256": "b79451af1d8244c210f6426a9297b11fed15064dc79a4ea4a1cf11bbc9f918fd",
+      "held": true
+    },
+    {
+      "name": "selected_item_references",
+      "before_count": 35,
+      "after_count": 35,
+      "before_sha256": "b70d512e97450558fc78578c0133a0168d0eb274b480308b691a80bf3ad40bd4",
+      "after_sha256": "b70d512e97450558fc78578c0133a0168d0eb274b480308b691a80bf3ad40bd4",
+      "held": true
+    },
+    {
+      "name": "vendor_purchases",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    },
+    {
+      "name": "weekly_award_claims",
+      "before_count": 0,
+      "after_count": 0,
+      "before_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "after_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "held": true
+    }
+  ],
+  "instance": "devils-lair-760355278d91ee667aa95e2a77aa04b9",
+  "snapshot_summary": [
+    {
+      "revision": 3152,
+      "script_hash": "a14f6e5bfecf0e5aea7d0bb96f1d81fc7b562958ab8fb73b1910e651dff8322e",
+      "state": {
+        "interrupted": false,
+        "phase": "walker",
+        "ready": true,
+        "routeEncounters": {},
+        "scene": "blast",
+        "sceneEpoch": 2,
+        "sepiksHealthSequence": 0,
+        "sepiksReinforcements": null,
+        "squads": {},
+        "stage": null,
+        "stats": {
+          "deaths": 1,
+          "kills": 94,
+          "precision": 1,
+          "primary": 3
+        },
+        "walker": {
+          "sequences": {},
+          "stage": 0
+        },
+        "walkerApproachEpoch": 1
+      },
+      "pending": [
+        {
+          "command_id": "strike/arrival/blast/2/0",
+          "type": "encounter.activate",
+          "objective": "devils_lair_walker"
+        }
+      ],
+      "seen_count": 223
+    },
+    {
+      "revision": 4047,
+      "script_hash": "d703b7f79692a0f44c49e336f1b604a4cd10c4bb82ee5f8ee75b58e601412ff3",
+      "state": {
+        "combatMusic": "walker",
+        "interrupted": false,
+        "participantStats": {
+          "local-account/titan-light8": {
+            "deaths": 2,
+            "kills": 94,
+            "precision": 1,
+            "primary": 3
+          }
+        },
+        "phase": "walker",
+        "ready": true,
+        "routeEncounters": {},
+        "scene": "blast",
+        "sceneEpoch": 2,
+        "sepiksHealthSequence": 0,
+        "sepiksReinforcements": null,
+        "squads": {
+          "sq_tank": {
+            "active": true,
+            "cleared": false,
+            "memberCount": 1,
+            "populationWitness": true,
+            "savedClear": false,
+            "sequence": 24,
+            "state": 2
+          }
+        },
+        "stage": null,
+        "stats": {
+          "deaths": 2,
+          "kills": 94,
+          "precision": 1,
+          "primary": 3
+        },
+        "walker": {
+          "sequences": {
+            "skiff_passenger": 2,
+            "walker_dropship": 70,
+            "walker_tank": 206
+          },
+          "stage": 7
+        },
+        "walkerApproachEpoch": 1
+      },
+      "pending": [],
+      "seen_count": 83
+    }
+  ],
+  "new_event_counts": {
+    "script.reloaded": 1,
+    "strike.squad.state": 801,
+    "command.delivered": 10,
+    "strike.walker.report": 81,
+    "combat.death-statistics": 1,
+    "combat.report": 1
+  },
+  "command_delivered": [
+    {
+      "instance": "devils-lair-760355278d91ee667aa95e2a77aa04b9",
+      "revision": 3786,
+      "event": {
+        "event_id": "strike/arrival/blast/2/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "instance": "devils-lair-760355278d91ee667aa95e2a77aa04b9",
+      "revision": 3794,
+      "event": {
+        "event_id": "strike/walker/2/skiff_passenger/1/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "instance": "devils-lair-760355278d91ee667aa95e2a77aa04b9",
+      "revision": 3818,
+      "event": {
+        "event_id": "strike/walker/2/walker_dropship/41/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "instance": "devils-lair-760355278d91ee667aa95e2a77aa04b9",
+      "revision": 3823,
+      "event": {
+        "event_id": "strike/walker/2/walker_dropship/58/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "instance": "devils-lair-760355278d91ee667aa95e2a77aa04b9",
+      "revision": 3826,
+      "event": {
+        "event_id": "strike/walker/2/skiff_passenger/2/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "instance": "devils-lair-760355278d91ee667aa95e2a77aa04b9",
+      "revision": 3829,
+      "event": {
+        "event_id": "strike/2/sq_tank/20/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "instance": "devils-lair-760355278d91ee667aa95e2a77aa04b9",
+      "revision": 3832,
+      "event": {
+        "event_id": "strike/walker/2/walker_dropship/66/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "instance": "devils-lair-760355278d91ee667aa95e2a77aa04b9",
+      "revision": 3835,
+      "event": {
+        "event_id": "strike/walker/2/walker_dropship/70/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "instance": "devils-lair-760355278d91ee667aa95e2a77aa04b9",
+      "revision": 3850,
+      "event": {
+        "event_id": "combat/player/0000000000000001/884430b98cbb7f49594617389271b93bc924114ef5046e0eb7ce88a1f15348cd/death/21b384ff/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    },
+    {
+      "instance": "devils-lair-760355278d91ee667aa95e2a77aa04b9",
+      "revision": 3860,
+      "event": {
+        "event_id": "strike/walker/2/walker_tank/71/0",
+        "type": "command.delivered",
+        "data": null
+      }
+    }
+  ],
+  "held_all_quest_tables": true,
+  "held_characters_items_activity_awards": true,
+  "no_completion_or_reward_events": true,
+  "limits": [
+    "Ordinary script-reloaded metadata and live squad/Walker reports alter snapshot/seen/revision",
+    "One actual player death increments deaths1to2; kills94/primary3/precision1held",
+    "No mission completion/reward/recredit; later-earned original inventory remains disclosed fixture context"
+  ]
+}

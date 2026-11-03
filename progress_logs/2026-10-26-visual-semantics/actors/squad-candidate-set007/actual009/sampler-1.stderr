@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/run/observers/actors/squad-candidate-set007/sample_candidate004.py", line 60, in <module>
+    main()
+  File "/run/observers/actors/squad-candidate-set007/sample_candidate004.py", line 55, in main
+    sample_loop(PineClient(28012), binding, args.output, args.seconds,
+  File "/run/observers/actors/squad-candidate-set007/sample_candidate004.py", line 19, in sample_loop
+    value = reader.sample(client, binding, **deps)
+  File "/run/observers/actors/squad-candidate-set007/read_candidate004.py", line 186, in sample
+    COMMON.require(current_target(client, item["owner"], int(item["actual_template"], 16)) == item["target"],
+  File "/run/tools/rpcs3_mission_target.py", line 64, in current_target
+    raise RuntimeError('target entity lifetime changed')
+RuntimeError: target entity lifetime changed

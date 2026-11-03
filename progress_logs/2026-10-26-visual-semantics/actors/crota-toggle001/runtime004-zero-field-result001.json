@@ -1,0 +1,65 @@
+{
+  "status": "closed_zero_field_patrol_readiness_miss",
+  "attempt": "004a",
+  "toggle_field_attempted": false,
+  "controller_firing_actions": 0,
+  "private_actions": [
+    "inspect",
+    "capture"
+  ],
+  "source_identity": {
+    "pid": 1146,
+    "start_ticks": 1116360788,
+    "guardian": 1023115264,
+    "actor": "43f58000",
+    "entity_owner": "54fb82dc",
+    "generation": 1
+  },
+  "wait": {
+    "cap_seconds": 12,
+    "qualified_samples": 199,
+    "all_player_feet_fixed": true,
+    "target_bounds": [
+      [
+        -658.2056884765625,
+        -648.6726684570312
+      ],
+      [
+        754.6824951171875,
+        770.686279296875
+      ],
+      [
+        -1134.663818359375,
+        -1134.4796142578125
+      ]
+    ],
+    "lane_entered": false,
+    "source": "runtime004-closed/lane-wait001.jsonl",
+    "sha256": "ef6b232f18288d155b5733f714a91291fc3ff64867ee878efda8ee0e5272ea77"
+  },
+  "closure": {
+    "status": "closed_zero_field_lane_timeout",
+    "field_attempted": false,
+    "containers": [
+      {
+        "container": "d1-visual-semantics-crota-toggle004-client",
+        "running": false,
+        "pid": 0
+      },
+      {
+        "container": "d1-visual-semantics-crota-toggle004-server",
+        "running": false,
+        "pid": 0
+      }
+    ],
+    "time": 1793498668.8882523
+  },
+  "events": "runtime004-closed/comparison-events.jsonl",
+  "assist_restore": "Caller stopped both helpers and restored original vitality limits with returncode0 before preserving native; supervisor then closed for identity017 GPU replay.",
+  "correction": "A wrong patrol phase is now separate read-only readiness before starting the unchanged 100-second comparison; no stale baseline or private field request before readiness.",
+  "limitations": [
+    "No firing, Toggle application or visible semantic result.",
+    "Retained sparse trajectories do not independently measure a complete patrol period.",
+    "Synthetic checkpoint admission is diagnostic setup, not earned progression."
+  ]
+}

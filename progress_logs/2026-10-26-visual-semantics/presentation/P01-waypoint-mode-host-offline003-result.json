@@ -1,0 +1,188 @@
+{
+  "status": "passed",
+  "runtime": false,
+  "branches": [
+    {
+      "branch": "successful read",
+      "only_request": "inspect",
+      "native_stop": true,
+      "request_disabled": true,
+      "commands": [
+        [
+          "python3",
+          "/var/folders/z3/r8kl0y5n7wd6s2t38qqvm42r0000gn/T/mode-host-offline-tnhg_ec0/P01-mode-admission003.py"
+        ],
+        [
+          "docker",
+          "cp",
+          "/var/folders/z3/r8kl0y5n7wd6s2t38qqvm42r0000gn/T/mode-host-offline-tnhg_ec0/P01-read-waypoint-mode003.py",
+          "d1-visual-semantics-presentation-20261026-client:/tmp/P01-mode003-P01-read-waypoint-mode003.py"
+        ],
+        [
+          "docker",
+          "cp",
+          "/var/folders/z3/r8kl0y5n7wd6s2t38qqvm42r0000gn/T/mode-host-offline-tnhg_ec0/P05-read-summary-definition002.py",
+          "d1-visual-semantics-presentation-20261026-client:/tmp/P01-mode003-P05-read-summary-definition002.py"
+        ],
+        [
+          "docker",
+          "cp",
+          "/var/folders/z3/r8kl0y5n7wd6s2t38qqvm42r0000gn/T/mode-host-offline-tnhg_ec0/native-admission.json",
+          "d1-visual-semantics-presentation-20261026-client:/tmp/P01-mode003-native-admission.json"
+        ]
+      ],
+      "events": [
+        [
+          "request",
+          "inspect"
+        ],
+        [
+          "ordinary_walk"
+        ],
+        [
+          "pad",
+          "press",
+          "select",
+          "--duration",
+          "0.12"
+        ],
+        [
+          "original_capture",
+          "qualified-view-before"
+        ],
+        [
+          "docker",
+          "python3",
+          "/tmp/P01-mode003-P01-read-waypoint-mode003.py",
+          "--admission",
+          "/tmp/P01-mode003-native-admission.json",
+          "--definition-helper",
+          "/tmp/P01-mode003-P05-read-summary-definition002.py",
+          "--output",
+          "/run/evidence/client/P01-MODE-003-native001.json"
+        ],
+        [
+          "original_capture",
+          "qualified-view-after"
+        ],
+        [
+          "record",
+          "qualification_closed"
+        ],
+        [
+          "pad",
+          "clear",
+          "--all"
+        ],
+        [
+          "docker",
+          "python3",
+          "/run/tools/rpcs3ctl.py",
+          "stop"
+        ],
+        [
+          "docker",
+          "python3",
+          "/run/tools/rpcs3ctl.py",
+          "status"
+        ],
+        [
+          "record",
+          "owned_native_stop"
+        ]
+      ]
+    },
+    {
+      "branch": "native refusal",
+      "only_request": "inspect",
+      "native_stop": true,
+      "request_disabled": true,
+      "commands": [
+        [
+          "python3",
+          "/var/folders/z3/r8kl0y5n7wd6s2t38qqvm42r0000gn/T/mode-host-offline-1erqr8b7/P01-mode-admission003.py"
+        ],
+        [
+          "docker",
+          "cp",
+          "/var/folders/z3/r8kl0y5n7wd6s2t38qqvm42r0000gn/T/mode-host-offline-1erqr8b7/P01-read-waypoint-mode003.py",
+          "d1-visual-semantics-presentation-20261026-client:/tmp/P01-mode003-P01-read-waypoint-mode003.py"
+        ],
+        [
+          "docker",
+          "cp",
+          "/var/folders/z3/r8kl0y5n7wd6s2t38qqvm42r0000gn/T/mode-host-offline-1erqr8b7/P05-read-summary-definition002.py",
+          "d1-visual-semantics-presentation-20261026-client:/tmp/P01-mode003-P05-read-summary-definition002.py"
+        ],
+        [
+          "docker",
+          "cp",
+          "/var/folders/z3/r8kl0y5n7wd6s2t38qqvm42r0000gn/T/mode-host-offline-1erqr8b7/native-admission.json",
+          "d1-visual-semantics-presentation-20261026-client:/tmp/P01-mode003-native-admission.json"
+        ]
+      ],
+      "events": [
+        [
+          "request",
+          "inspect"
+        ],
+        [
+          "ordinary_walk"
+        ],
+        [
+          "pad",
+          "press",
+          "select",
+          "--duration",
+          "0.12"
+        ],
+        [
+          "original_capture",
+          "qualified-view-before"
+        ],
+        [
+          "docker",
+          "python3",
+          "/tmp/P01-mode003-P01-read-waypoint-mode003.py",
+          "--admission",
+          "/tmp/P01-mode003-native-admission.json",
+          "--definition-helper",
+          "/tmp/P01-mode003-P05-read-summary-definition002.py",
+          "--output",
+          "/run/evidence/client/P01-MODE-003-native001.json"
+        ],
+        [
+          "record",
+          "qualification_failed"
+        ],
+        [
+          "pad",
+          "clear",
+          "--all"
+        ],
+        [
+          "docker",
+          "python3",
+          "/run/tools/rpcs3ctl.py",
+          "stop"
+        ],
+        [
+          "docker",
+          "python3",
+          "/run/tools/rpcs3ctl.py",
+          "status"
+        ],
+        [
+          "record",
+          "owned_native_stop"
+        ]
+      ]
+    }
+  ],
+  "hashes": {
+    "P01-waypoint-mode-host003.py": "6b923a92381b772d4e34ea7eb7e737c068591ce27c5f32094da2b73f389ee38f",
+    "P01-waypoint-mode-host-offline003.py": "b33d49dba22491a164cfb3a253397c4317d21b6c8c8596fd094b20e646837297",
+    "P01-mode-admission003.py": "ae6252db033cfd4e853c7fe7f4d3725699a6d30e475fdab7a6f59784d9802714",
+    "P01-waypoint-mode-prepare003.py": "050c8dfbc14ce2786a43b391e7ad8771fb57ada26dbdadb0b00d611bd4b7f8cc"
+  }
+}

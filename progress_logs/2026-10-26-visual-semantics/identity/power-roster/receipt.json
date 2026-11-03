@@ -1,0 +1,84 @@
+{
+  "case_id": "identity.power",
+  "status": "pending coordinator review",
+  "values": [
+    8,
+    123,
+    8
+  ],
+  "frames": [
+    236,
+    277,
+    294,
+    317,
+    334
+  ],
+  "builds": [
+    [
+      2,
+      2.0,
+      2.0,
+      8.0
+    ],
+    [
+      2,
+      2.0,
+      2.0,
+      8.0
+    ],
+    [
+      2,
+      2.0,
+      2.0,
+      8.0
+    ],
+    [
+      2,
+      2.0,
+      8.399999618530273,
+      42.0
+    ],
+    [
+      2,
+      2.0,
+      2.0,
+      8.0
+    ]
+  ],
+  "full_character_row_restore_exact": true,
+  "held_Level": 2,
+  "held_items_sha256": "119a7979ade4d1774756a5de84387fdbb283a0feabce6054975de8dcca83804b",
+  "server_sha256": "73fb7da39e2bbf01c1bf9cecda7afb9daf858d4437439b7ee2232793b59541a2",
+  "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+  "audio": "Null held",
+  "changed_DB_column": "power",
+  "images": [
+    "level-roster-restore-2.png",
+    "power-roster-B1.png",
+    "power-roster-A2.png",
+    "light-roster-B1-42.png",
+    "light-roster-A2-8.png"
+  ],
+  "observation": "Power8/123/8 leaves exactfullP3card and roster labels unchanged. Subsequent Light8/42/8 visibly changes yellow label and restores it, qualifying this observer's sensitivity.",
+  "power_leg_full_cards_identical": true,
+  "positive_sensitivity_control": {
+    "field": "Light",
+    "values": [
+      8,
+      42,
+      8
+    ],
+    "frames": [
+      294,
+      317,
+      334
+    ],
+    "receipt": "../light-roster-001/receipt.json"
+  },
+  "source_ast_id": "sym_c7aedb2453d113c632514928",
+  "limits": [
+    "Qualified negative only for this roster consumer; not a global visual absence claim from screenshots.",
+    "Source review separately finds Character.Power only read by two DB scans; ordinary equip/import co-write light/power. Generic JSON record exposure does not establish native gameplay consumer.",
+    "No Light/Power unit equivalence with equipment Item.PowerLevel is claimed."
+  ]
+}

@@ -390,7 +390,7 @@ func TestBlackGardenPortalContactTokenFrozenWritePreservesOwnedPlayer(t *testing
 	key := StorySensorKey{storyCommonRegistry, 12, 5}
 	live := initialPlayerSensorState(0x123456789abcdef)
 	live.Core = PlayerCore{ContentOrdinal: 26, DefinitionHash: 0xaabbccdd, Unknown08: true, Unknown09: true}
-	live.Level = 37
+	live.LevelMetric = 37
 	live.Adjustments = []PlayerAdjustment{{Unknown00: 3, Unknown04: 4}}
 	core := &selectedAccountCore{Catalog: "black-garden", Role: SelectedAccountPrimaryStream, Story: &storyMissionState{Started: true},
 		PlayerCharacterKey: live.CharacterKey, Senses: map[StorySensorKey]StorySenseRecord{key: {Sensor: key, Sequence: 77, PlayerState: &live}}}

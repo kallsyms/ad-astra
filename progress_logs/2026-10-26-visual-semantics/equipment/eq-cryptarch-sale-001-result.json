@@ -1,0 +1,355 @@
+{
+  "case_id": "equipment.native.vendor.cryptarch_sale",
+  "canonical_case_id": "equipment::sym_2c6bf0d1412ba199e3f08e1f",
+  "experiment_id": "eq-cryptarch-sale-001",
+  "source_ids": [
+    "sym_2c6bf0d1412ba199e3f08e1f"
+  ],
+  "symbol": "bap.VendorPurchaseRequest.Sale",
+  "result": "qualified_observational_consumer_scoped",
+  "claim": "The ordinary Rahool Decode action for the visible owned Leg Armor Engram emits Sale 113 with Vendor 17 in native request 0385. The one actual request consumes the exact input and publishes a new Agema Type 1 item and reference. The eligible 1/1 Decode panel disappears and the unique new Agema Type 1 is readable in the carried-item tooltip.",
+  "interpretation_limit": "Observational evidence for the exact installed vendor/sale address 17/113 and its ordinary exchange. No isolated selector mutation, all-sale result, retail roll weights, timestamp semantics, reputation, item-stat units, equip action or earned input is claimed.",
+  "source_associations_only": [
+    {
+      "id": "sym_99c8a30153dfd74bd55e9bd9",
+      "symbol": "bap.VendorPurchaseRequest.Vendor",
+      "scope": "Held Vendor 17 is the Master Rahool request context."
+    },
+    {
+      "id": "sym_b91fa87ba7883555edf1fd8b",
+      "symbol": "investment.CryptarchSale.Vendor",
+      "scope": "Authored vendor address copied into the lookup domain; held value 17."
+    },
+    {
+      "id": "sym_129cd493293bf18737f904cc",
+      "symbol": "investment.CryptarchSale.Sale",
+      "scope": "Exact installed sale row 113 source association; no catalog mutation."
+    },
+    {
+      "id": "sym_967cbcf7243300f96c253c11",
+      "symbol": "investment.CryptarchSale.CostKind",
+      "scope": "Exact source kind 0x87af and public hash 1948261676 input binding; no independent kind control."
+    }
+  ],
+  "excluded_provenance": "CryptarchSale.RewardProxyKind has no production consumer and receives no visual alias.",
+  "context": {
+    "account_id": "local-account",
+    "character_id": "titan-light8",
+    "character_key": "200000000ef35ec8",
+    "level": 20,
+    "DB_Light": 1,
+    "activity": "Tower Plaza / Current24",
+    "input_key": "60000019d457b346",
+    "input_kind": "87af",
+    "input_public_hash": 1948261676,
+    "input_reference_slot": 75,
+    "input_count": 1,
+    "input_order": 59,
+    "output_key": "60000019d457b347",
+    "output_kind": "814a",
+    "output_public_hash": 4029703099,
+    "output_name": "Agema Type 1",
+    "output_reference_slot": 75,
+    "output_count": 1,
+    "output_order": 60,
+    "output_unique_before_after": "No kind 0x814a item exists in the before-decode snapshot. Exactly one exists afterward, with the granted key."
+  },
+  "preparation": {
+    "source_db_sha256": "bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39",
+    "single_unearned_input": {
+      "id": "60000019d457b346",
+      "owner_account_id": "local-account",
+      "character_id": "titan-light8",
+      "runtime_key_hex": "60000019d457b346",
+      "public_hash": 1948261676,
+      "raw_bap_kind": 34735,
+      "name": "Encrypted Engram",
+      "bucket": "legs",
+      "container": "backpack",
+      "power_level": 20,
+      "stack_count": 1,
+      "locked": false,
+      "created_at": "2026-10-28T13:11:37.751968747Z",
+      "updated_at": "2026-10-28T13:11:37.751968747Z"
+    },
+    "changed_tables": [
+      "character_inventory_state",
+      "item_talent_state",
+      "items",
+      "runtime_key_high_water",
+      "selected_item_references"
+    ],
+    "all_existing_items_and_talents_held": true,
+    "held_tables": [
+      "characters",
+      "character_equipment",
+      "item_visual_state",
+      "account_currencies"
+    ],
+    "helper": "re-cryptarch-sale-001/private-engram-fixture.go.txt",
+    "helper_build_receipt": "re-cryptarch-sale-001/helper-build-receipt001.json",
+    "native_before": {
+      "input_items": [
+        {
+          "frame_order": 34,
+          "context": 17,
+          "key": "60000019d457b346",
+          "token": "0eb6ac38",
+          "sequence": 56,
+          "bytes": 155,
+          "native_bits": 1238,
+          "sha256": "30c6b19ba24158933ef3beef99a60afa57b5910f732e15f141985b6dc73cc14b"
+        }
+      ],
+      "selected_references": [
+        {
+          "frame_order": 34,
+          "context": 17,
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "sequence": 56,
+          "bytes": 12901,
+          "native_bits": 103202,
+          "sha256": "79034e3728943162985aa77b67eb1c1d0cc9664e826b8a891d5048941f35dd45",
+          "slot": 75,
+          "kind": 34735,
+          "count": 1,
+          "item_order": 59,
+          "flags": 0
+        }
+      ],
+      "no_purchase_request_yet": true,
+      "all_input_bodies_identical": true,
+      "trace_prefix_sha256": "c2be65677195bf76bf2897a7b9a85519fbffbcc5acbf7dee852519cf9eade21e",
+      "trace_prefix_bytes": 170113
+    },
+    "scope": "Normal typed offline GrantItem, no history/progression/quest writes. Ordinary admission/vendor visits are separately retained before the actual Decode snapshot. No whole DB equality claim."
+  },
+  "ordinary_action": {
+    "input": "One standard rpcs3ctl.py pad press cross --duration 0.08 at the original 021 hover showing 1/1 and X Decode.",
+    "native_request": {
+      "kind": "bap_frame",
+      "direction": "client_to_server",
+      "frame_kind": 1,
+      "id": 10,
+      "context": 148,
+      "payload_hex": "0385918071800000003570fbdf00",
+      "frame_ts": 1793193919.1331346,
+      "frame_order": 625,
+      "conn_index": 0,
+      "frame_offset": 625
+    },
+    "native_completion": {
+      "kind": "bap_frame",
+      "direction": "server_to_client",
+      "frame_kind": 1,
+      "id": 11,
+      "context": 148,
+      "payload_hex": "00c803851800000000",
+      "frame_ts": 1793193919.1460607,
+      "frame_order": 627,
+      "conn_index": 0,
+      "frame_offset": 627
+    },
+    "decoded_timestamp_context_only": 1793193918,
+    "NPC_route": "Known guarded tower_cryptarch route, then two ordinary left-stick (0.3,-1) pulses of 2 seconds and a Square hold of 4 seconds. Route, physics, UUID and ownership receipts are retained.",
+    "post_inspection": "Start for 0.08 seconds opens Character, followed by one left-stick (0.9,-0.25) hover for 1.65 seconds. No equip or second transaction."
+  },
+  "native_transaction": {
+    "input_item_publications": [
+      {
+        "frame_order": 34,
+        "bytes": 155,
+        "sha256": "30c6b19ba24158933ef3beef99a60afa57b5910f732e15f141985b6dc73cc14b"
+      },
+      {
+        "frame_order": 626,
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "input_tombstone": [
+      {
+        "frame_order": 626,
+        "key": "60000019d457b346",
+        "sequence": 67
+      }
+    ],
+    "complete_native_publications": [
+      {
+        "frame_order": 626,
+        "context": 149,
+        "parent": 4,
+        "parent_key": "4000000007bad13f",
+        "sequence": 67,
+        "token": "eb4b8439",
+        "key": "200000000ef35ec8",
+        "schema": "80801743",
+        "bytes": 12868,
+        "native_bits": 102938,
+        "sha256": "3c4e03a64dec1ce2d60797d9a0c0238378000f796b43ab0880b5302220d867a7",
+        "granted_reference": {
+          "slot": 75,
+          "kind": 33098,
+          "key": "60000019d457b347",
+          "count": 1,
+          "item_order": 60
+        }
+      },
+      {
+        "frame_order": 626,
+        "context": 149,
+        "parent": 4,
+        "parent_key": "4000000007bad13f",
+        "sequence": 67,
+        "token": "0eb6ac38",
+        "key": "60000019d457b347",
+        "schema": "80801732",
+        "bytes": 155,
+        "native_bits": 1238,
+        "sha256": "5fb63b507b44ed740ff1d514b30a811293ca7e9870307513fd570421baa8a16e"
+      }
+    ],
+    "trace_sha256": "37e3056cd01eb26f0db1e1ef94311420753efc8918634a4a5741b32af837b43a",
+    "trace_bytes": 573330,
+    "complete_consumption_and_zero_padding": true,
+    "pristine_schema_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8"
+  },
+  "committed_transaction": {
+    "receipt": {
+      "account_id": "local-account",
+      "request_id": "main-d3b82f23-0af1-4c16-9d1a-a2acb7d5631d/148",
+      "character_id": "titan-light8",
+      "consumed_key": "60000019d457b346",
+      "granted_key": "60000019d457b347",
+      "receipt_json": "{\"character_id\":\"titan-light8\",\"vendor\":17,\"sale\":113,\"has_timestamp\":true,\"timestamp\":1793193918,\"consumed_key\":\"60000019d457b346\",\"granted_key\":\"60000019d457b347\",\"granted_kind\":33098}"
+    },
+    "item": {
+      "id": "60000019d457b347",
+      "owner_account_id": "local-account",
+      "character_id": "titan-light8",
+      "runtime_key_hex": "60000019d457b347",
+      "public_hash": 4029703099,
+      "raw_bap_kind": 33098,
+      "name": "Agema Type 1",
+      "bucket": "legs",
+      "container": "backpack",
+      "power_level": 20,
+      "stack_count": 1,
+      "locked": 0,
+      "created_at": "2026-10-28T13:25:19.135067219Z",
+      "updated_at": "2026-10-28T13:25:19.135067219Z"
+    },
+    "reference": {
+      "character_id": "titan-light8",
+      "runtime_key_hex": "60000019d457b347",
+      "raw_bap_kind": 33098,
+      "slot": 75,
+      "selected_count": 0,
+      "meta0": 1,
+      "meta1": 60,
+      "meta2": 0,
+      "source": "stored-inventory",
+      "created_at": "2026-10-28T13:25:19.135067219Z",
+      "updated_at": "2026-10-28T13:25:19.135067219Z"
+    },
+    "snapshot_sha256": "57a4dc4953de95ecb658302a8935b315e76e3b9bb5519aca79a981dd4e3248e9",
+    "snapshot_integrity_and_foreign_keys": "pass",
+    "changed_tables_since_before_decode": [
+      "activity_sessions",
+      "character_inventory_state",
+      "item_talent_state",
+      "items",
+      "resource_sequences",
+      "runtime_key_high_water",
+      "selected_item_references",
+      "vendor_purchases"
+    ],
+    "limit": "Observed committed exchange plus native publications and pixels; source predictions alone are not counted as success."
+  },
+  "original_images": [
+    {
+      "path": "client/019-Rahool-interact.png",
+      "bytes": 888234,
+      "sha256": "ad29c7e00a696e0363fd69299108c0bac7c5f0e3a249e13a1c85759b0bad4192"
+    },
+    {
+      "path": "client/021-engram-hover.png",
+      "bytes": 464244,
+      "sha256": "f2001afb15ca7f37daa28d2bd8c04d6279ada4eabd6d62666acf8ae05b80bc8a"
+    },
+    {
+      "path": "client/023-decode-settled.png",
+      "bytes": 578373,
+      "sha256": "b82584d333d13aebfb6a42fb9282dd2316953c13da447f35a2c16daeabaa2204"
+    },
+    {
+      "path": "client/026-legs-hover.png",
+      "bytes": 474178,
+      "sha256": "1063baabe12e283c019962311197ec0ff48ef2310cff1666f2194306223ce246"
+    },
+    {
+      "path": "client/027-output-tooltip-settled.png",
+      "bytes": 478110,
+      "sha256": "37923568036d9b23561a1f00aedcea6b4e52723f091c1331553afa18e33bf0fb"
+    }
+  ],
+  "recording_limit": {
+    "last_write_unix": 1793193910.9975734,
+    "request_unix": 1793193919.1331346,
+    "action_captured": false,
+    "claim": "Setup-only clip ended before Cross. Original pre/post panel and unique output tooltip supply the visual join; no toast or video-action claim."
+  },
+  "historical_support": {
+    "source_readiness": "re-cryptarch-sale-001/source-readiness001.json",
+    "native_originals": "re-cryptarch-sale-001/native-transaction-receipt.json",
+    "closed_db": "re-cryptarch-sale-001/historical-closed-db-receipt.json",
+    "scope": "Independent original October 4 request, full item, reference, tombstone, commit and binary join. Historical UI originals were unlocated; the fresh ordinary observation supplies the readable visual join. The historical input was also explicitly unearned."
+  },
+  "provenance": {
+    "baseline_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "normal_serving_binary_sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+    "serving_hook_or_variant": false,
+    "offline_helper_sha256": "076eb50214081d14a83f333f7127e989f7d86b2bc26e62cb7b7c7b43a5f2ec36",
+    "rpcs3_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "runtime": "Owned row2, LLVM PPU/SPU, Vulkan NVIDIA3060Ti, quoted Null headless audio held and actual backend verified. No audio or avatar effect claim."
+  },
+  "restoration": {
+    "both_owned_containers_stopped": true,
+    "all_five_global_hashes_restored": {
+      "server/server.sqlite": "7080bb5617cf4c69f7b0d225585fc02cfa285912e4e21a089061a1e5aba7febe",
+      "client/rpcs3/config.yml": "d78e67d488a75198211511011599833fafbc5a125ecb423e77ad509767d99834",
+      "start-server.sh": "eeaf8c70f85eea445fd5378019ea1768951aef676ec06bb41e3a073fa49e1872",
+      "start-game.sh": "7e1a83657d5c63bd6cb016abd467f821687d915cbc75e55e75b6fc07eed73b1e",
+      "server/visual-probe/equipment-lock-request.json": "1b14da11220fd29c0cef3c777259d71ef2b08ce39661bd07f614d2070d4ff57c"
+    },
+    "source_db_held": "bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39"
+  },
+  "archive": {
+    "host": "a3950x",
+    "root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-022/cryptarch-sale001",
+    "manifest_sha256": "7c26aa6d4f065da5fb807add9e4000204ce3348a22b9105775bae22c1ae34391",
+    "verified_files": 107,
+    "verified_bytes": 57087416,
+    "read_only_originals": true,
+    "verification": "re-cryptarch-sale-001/archive-verification001.json"
+  },
+  "root_review_status": "verified-observational",
+  "recorded_utc": "2026-10-28T13:35:48.261580+00:00",
+  "root_review": 194,
+  "root_review_evidence": "cryptarch-sale-root-independent-review001.json",
+  "subsequent_vendor_observation": {
+    "root_review": 195,
+    "canonical_case_id": "equipment::sym_99c8a30153dfd74bd55e9bd9",
+    "evidence": "eq-cryptarch-vendor-001-observation.json",
+    "limit": "Root194 retains its original Sale-only scope; the same originals later support a separate observational Vendor association."
+  },
+  "subsequent_cost_kind_observation": {
+    "root_review": 196,
+    "canonical_case_id": "equipment::sym_967cbcf7243300f96c253c11",
+    "evidence": "eq-cryptarch-cost-kind-001-observation.json",
+    "limit": "Root194 retains its original Sale-only scope; the same originals later support a separate observational local CostKind association."
+  }
+}

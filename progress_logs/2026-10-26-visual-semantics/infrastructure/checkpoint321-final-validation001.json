@@ -1,0 +1,284 @@
+{
+  "id": "checkpoint321-final-validation001",
+  "status": "passed",
+  "created_utc": "2026-11-01T00:59:36.210182+00:00",
+  "builders": [
+    {
+      "path": "builder1.log",
+      "sha256": "747ae8857eeca9b5c85babf8da800c47e403fe39b7a99538d7cf10db795b80fe",
+      "result": "summary passed"
+    },
+    {
+      "path": "builder2.log",
+      "sha256": "d34e49497699bae3557c15077005d01e872ef3dd7380a4cf6b775480abe3829e",
+      "result": {
+        "pending_case_rows": 353,
+        "case_statuses": {
+          "inconclusive": 26,
+          "not-run": 327
+        },
+        "planning_families": 243,
+        "family_basis": {
+          "declared_named_enum_type": 4,
+          "declaring_type_consumer_definition_pending": 27,
+          "declaring_type_with_owner_plan": 105,
+          "explicit_owner_scenario": 9,
+          "individual_binding_definition_pending": 93,
+          "accepted_source_consumer_group": 5
+        },
+        "by_owner": {
+          "identity": {
+            "pending_case_rows": 8,
+            "planning_families": 4,
+            "owner_scenario_definitions": 0,
+            "generic_field_placeholders": 0,
+            "families_with_existing_scoped_evidence": 2
+          },
+          "equipment": {
+            "pending_case_rows": 133,
+            "planning_families": 105,
+            "owner_scenario_definitions": 10,
+            "generic_field_placeholders": 54,
+            "families_with_existing_scoped_evidence": 7
+          },
+          "environment": {
+            "pending_case_rows": 48,
+            "planning_families": 29,
+            "owner_scenario_definitions": 9,
+            "generic_field_placeholders": 0,
+            "families_with_existing_scoped_evidence": 2
+          },
+          "actors": {
+            "pending_case_rows": 97,
+            "planning_families": 60,
+            "owner_scenario_definitions": 80,
+            "generic_field_placeholders": 0,
+            "families_with_existing_scoped_evidence": 12
+          },
+          "presentation": {
+            "pending_case_rows": 67,
+            "planning_families": 45,
+            "owner_scenario_definitions": 13,
+            "generic_field_placeholders": 0,
+            "families_with_existing_scoped_evidence": 9
+          }
+        },
+        "separate_source_definition_gaps": {
+          "unique_source_ids": 0,
+          "by_lane": {
+            "identity": {
+              "source_declarations": 0,
+              "declaring_groups": 0
+            },
+            "equipment": {
+              "source_declarations": 0,
+              "declaring_groups": 0
+            },
+            "environment": {
+              "source_declarations": 0,
+              "declaring_groups": 0
+            },
+            "actors": {
+              "source_declarations": 0,
+              "declaring_groups": 0
+            },
+            "presentation": {
+              "source_declarations": 0,
+              "declaring_groups": 0
+            }
+          },
+          "limit": "Shared owner assignments can count one source ID in multiple lane reports; source association gaps are not new dynamic case counts."
+        },
+        "content_scope": "Mission-specific objective IDs, squad/content selectors and script phase vocabularies remain separate content/policy inventories. Shared typed fields and named enum meanings remain obligations; no per-label or per-asset trial creation.",
+        "limits": [
+          "Planning families are not a count of independent required trials or verified fields.",
+          "Named type context alone does not prove a common native consumer; unresolved families require source/RE definition first.",
+          "Existing scoped results can avoid duplicate setup after route/source review; they do not promote a parent or all aliases.",
+          "Positive cases with explicit remaining witnesses remain in the master queue; this report focuses not-run/inconclusive controls."
+        ]
+      }
+    },
+    {
+      "path": "builder3.log",
+      "sha256": "d99de0d3c6927e344a351a124fbc86fa2d033d0f1a2db4a1aeb08a4b7ad8a662",
+      "result": {
+        "groups": 17,
+        "bytes": 329122,
+        "unbound_controls": []
+      }
+    },
+    {
+      "path": "builder4.log",
+      "sha256": "28a6dbf9994a9a0373777b852652bb1e7318524aceeb5d24b53a07bb312da7c3",
+      "result": {
+        "by_owner": {
+          "identity": {
+            "needs_native_consumer_re": 9,
+            "no_visible_claim_or_unsupported": 4
+          },
+          "equipment": {
+            "needs_native_consumer_re": 4,
+            "no_visible_claim_or_unsupported": 6
+          },
+          "actors": {
+            "needs_native_consumer_re": 8,
+            "no_visible_claim_or_unsupported": 3,
+            "grounded_executable_contrast": 2
+          },
+          "presentation": {
+            "qualified_scoped_evidence_to_reuse": 8,
+            "needs_native_consumer_re": 13,
+            "no_visible_claim_or_unsupported": 4
+          },
+          "environment": {
+            "qualified_scoped_evidence_to_reuse": 2,
+            "needs_native_consumer_re": 11,
+            "no_visible_claim_or_unsupported": 3
+          }
+        },
+        "additional_native_scenario_hints": 29,
+        "unresolved_joins": [],
+        "json_bytes": 557583
+      }
+    }
+  ],
+  "focused_test_command": "python3 -m unittest tools.tests.test_merge_visual_semantics_inventory tools.tests.test_story_routes tools.tests.test_capture_presentation_timeline tools.tests.test_sensor_schema_arrays",
+  "focused_tests": 65,
+  "validation": {
+    "four_builders": "passed once each",
+    "focused_merger_tests": 40,
+    "focused_parser_tests": 25,
+    "source_inputs_verified": 61,
+    "owner_readers_verified": 5,
+    "prior_immutable_hashes_checked": 128,
+    "new_case_rows": 0,
+    "removed_case_rows": 0,
+    "existing_case_status_changes": [
+      [
+        "equipment::sym_65b7b8086ea9a72a4980462a",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "equipment::sym_a32dc40db9619e4770e79dd3",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "equipment::sym_7746dde0845294b9491e0a96",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "equipment::sym_a36871cd7a4bf34ddc2cc410",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "equipment::eqenum_51d9d92441279b22e599",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "equipment::eqenum_3d6f3f8054d70b293127",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "equipment::eqenum_775fbfd7bc368b71c584",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "equipment::eqenum_b3ada191abda166a5fca",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "equipment::eqenum_fbf89d0348e347ba2f23",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "equipment::eqenum_7a765fecbabd90bda34f",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "equipment::eqenum_c074f308faec8940f36b",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "equipment::eqenum_6dbb4ef352c101944269",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "equipment::eqenum_6e2dcdf7db19d152e6de",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "presentation::ActivityScoreboard.Teams",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "presentation::ActivityScoreboardTeam.Team",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "presentation::ActivityScoreboardTeam.Statistics",
+        "not-run",
+        "verified-causal"
+      ]
+    ],
+    "existing_case_rows_changed": 27,
+    "changed_existing_case_ids": [
+      "equipment::eqenum_3d6f3f8054d70b293127",
+      "equipment::eqenum_51d9d92441279b22e599",
+      "equipment::eqenum_6dbb4ef352c101944269",
+      "equipment::eqenum_6e2dcdf7db19d152e6de",
+      "equipment::eqenum_775fbfd7bc368b71c584",
+      "equipment::eqenum_7a765fecbabd90bda34f",
+      "equipment::eqenum_b3ada191abda166a5fca",
+      "equipment::eqenum_c074f308faec8940f36b",
+      "equipment::eqenum_fbf89d0348e347ba2f23",
+      "equipment::equipment.definition.shader.palette_association",
+      "equipment::equipment.definition.ship.arrangement_model_association",
+      "equipment::equipment.native.item.dye_color.roster",
+      "equipment::sym_0cfba4e7d48496dcfeaab9bd",
+      "equipment::sym_0d2e80c78167b8e404379cba",
+      "equipment::sym_0d49b94730cec4d1118bb2ee",
+      "equipment::sym_4dee5fcb5e35b1da4cff716b",
+      "equipment::sym_6485f234e466c6dfae5d6531",
+      "equipment::sym_65b7b8086ea9a72a4980462a",
+      "equipment::sym_7746dde0845294b9491e0a96",
+      "equipment::sym_7dd436d99e6e0cea9304d442",
+      "equipment::sym_a32dc40db9619e4770e79dd3",
+      "equipment::sym_a36871cd7a4bf34ddc2cc410",
+      "equipment::sym_afe8e3872596202ad7bd34bb",
+      "equipment::sym_c96417ca49297181cce3f0a7",
+      "presentation::ActivityScoreboard.Teams",
+      "presentation::ActivityScoreboardTeam.Statistics",
+      "presentation::ActivityScoreboardTeam.Team"
+    ],
+    "root311_absent_all_active_source_scopes": true,
+    "root314_Account_only": true,
+    "root316_OnlineID_only": true,
+    "Session_native_visual_pending_source_support_only": true,
+    "same338_sourceIDs_and281_role_rows": true,
+    "frozen8599_held": true,
+    "prior_unrelated_positive_scopes_and282_source_strength_held": true,
+    "broader_collectible_parent_unchanged": true,
+    "no_media_rehash_or_runtime_probe": true,
+    "full_Go_CI": "Not claimed; historical capture evidence Go packages remain separate."
+  },
+  "checkpoint": {
+    "path": "infrastructure/checkpoint-refresh-321.json",
+    "bytes": 48205,
+    "sha256": "3cc27b270b705b9dc6575085cbd50969479d165d79e6bb6c3495d32fdf59ead9"
+  }
+}

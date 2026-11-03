@@ -1,0 +1,10 @@
+{
+  "id": "P27-native-parser-staticcheck-fix071",
+  "path": "v2/internal/bap/public_peer_details_test.go",
+  "before_sha256": "0eb436fb35683f4496a8670bf1b03d57ea67cd6ea110493809ad351f2ce6d01a",
+  "after_sha256": "5eb7fc93b6d1be6c68b8b77e2513e158afbaf14cdc4edb3394281a2d8723fde1",
+  "actual_failure": "SA4000 two sequential stateful r.bit calls inside boolean OR looked identical to staticcheck.",
+  "fix": "Split presence reads into explicit sequential checks, preserving parsed offsets and short-circuit refusal.",
+  "production_behavior_changed": false,
+  "inverse_exact_bytes_match": true
+}

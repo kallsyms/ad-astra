@@ -1,0 +1,82 @@
+{
+  "format_version": 1,
+  "status": "stopped_lane_handoff",
+  "root_review": 188,
+  "owner": "actors / a3950x slot B / RPCN row5",
+  "runtime_verification": {
+    "verified_at": "2026-10-28T11:35:30.425332+00:00",
+    "host": "a3950x",
+    "containers": [
+      {
+        "name": "d1-visual-semantics-actors-20261026-server",
+        "status": "exited",
+        "running": false,
+        "pid": 0,
+        "exit_code": 0,
+        "finished_at": "2026-10-28T11:00:12.673641254Z"
+      },
+      {
+        "name": "d1-visual-semantics-actors-20261026-client",
+        "status": "exited",
+        "running": false,
+        "pid": 0,
+        "exit_code": 143,
+        "finished_at": "2026-10-28T11:00:14.495264167Z"
+      }
+    ],
+    "baseline_files": [
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/server/server.sqlite",
+        "bytes": 1433600,
+        "sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab"
+      },
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/start-server.sh",
+        "bytes": 754,
+        "sha256": "d22148468730bbd4b209429827f6f2bbef207af55739212c0687c0c68d2526fa"
+      },
+      {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/start-game.sh",
+        "bytes": 407,
+        "sha256": "7e1a83657d5c63bd6cb016abd467f821687d915cbc75e55e75b6fc07eed73b1e"
+      }
+    ]
+  },
+  "latest_accepted_scopes": [
+    {
+      "review": 184,
+      "result": "capture-reset-live-result001.json",
+      "limit": "Only HoldReset/ResetRevision in complementary 011/013; historical joint scope and failures remain separate."
+    },
+    {
+      "review": 186,
+      "result": "patrol-available-result004.json",
+      "limit": "Available marker/distance-label visibility only; Get Mission persists and acceptance was not tested."
+    },
+    {
+      "review": 188,
+      "result": "warmind-array-historical-result001.json",
+      "limit": "Historical HasLiveEntity client feedback/core-collapse association only; casing persists. No writable display/death-policy/source/generation promotion."
+    }
+  ],
+  "canonical_inventory": "inventory.json",
+  "runtime_registry": "runtime-semantic-cases.json",
+  "remaining_consumers": "remaining-native-consumers-001.json",
+  "readiness": "remaining-readiness-after-root186.json",
+  "sealed_runtime_evidence_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001",
+  "historical_warmind_bundle": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/historical-warmind-array001",
+  "current_serving_runtime": "none",
+  "last_trial_build": {
+    "name": "build11",
+    "sha256": "937112b0c5f59f23b5abe56d7dd27ccbe14504ab428b592f33da2d237c5c557f",
+    "receipt": "private-build-receipt-011.json"
+  },
+  "assists_recording_control": "Last live trial004 restored authority and closed recorder/emulator/server/client with four zero teardown codes. Its attempted setup vitality helper logged zero writes and stopped before recording. No subsequent runtime or controller actions.",
+  "RE_lease": "All bounded SABER queries exited and query.lock was released; no actors reservation held.",
+  "Go_build_slot": "No actors build/check reservation held.",
+  "next_runtime_ready": false,
+  "next_source_blocker": "SABER sole scalar export is source-qualified, but the installed method metadata/THIS or later reset and a sustained readable isolated section effect remain unresolved. No forced SABER trial.",
+  "source_followup": "saber-retained-scalar-source-review001.json",
+  "whole_actor_device_inventory_complete": false,
+  "preservation": "All sealed evidence, historical joint observations and rejected attempts remain unchanged. No full gameplay, enum-domain or parent-family completion claim."
+}

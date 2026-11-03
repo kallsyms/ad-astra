@@ -3,6 +3,7 @@ package bap
 import (
 	"context"
 	"encoding/binary"
+	"encoding/json"
 	"fmt"
 	"path/filepath"
 	"testing"
@@ -11,6 +12,43 @@ import (
 	"github.com/kallsyms/ad-astra/internal/bapwire"
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
+
+func TestSessionMemberSlotsPreserveLegacyJSON(t *testing.T) {
+	checkKey := func(t *testing.T, value any, expected string) {
+		t.Helper()
+		body, err := json.Marshal(value)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var fields map[string]json.RawMessage
+		if err := json.Unmarshal(body, &fields); err != nil {
+			t.Fatal(err)
+		}
+		if string(fields["FriendSlots"]) != expected || fields["SessionMemberSlots"] != nil {
+			t.Fatalf("historical capacity key changed: %s", body)
+		}
+	}
+	t.Run("JoinPolicy", func(t *testing.T) {
+		var policy bapwire.JoinPolicy
+		if err := json.Unmarshal([]byte(`{"PublicSlots":5,"FriendSlots":3,"Privacy":0,"BlockingFlags":1}`), &policy); err != nil {
+			t.Fatal(err)
+		}
+		if policy != (bapwire.JoinPolicy{PublicSlots: 5, SessionMemberSlots: 3, Privacy: 0, BlockingFlags: 1}) {
+			t.Fatalf("historical policy JSON lost a value: %+v", policy)
+		}
+		checkKey(t, policy, "3")
+	})
+	t.Run("ActivityParticipationReport", func(t *testing.T) {
+		var report ActivityParticipationReport
+		if err := json.Unmarshal([]byte(`{"FriendSlots":5,"BlockingFlags":1,"Ready":true}`), &report); err != nil {
+			t.Fatal(err)
+		}
+		if report != (ActivityParticipationReport{SessionMemberSlots: 5, BlockingFlags: 1, Unknown3D9: true}) {
+			t.Fatalf("historical participation JSON lost a value: %+v", report)
+		}
+		checkKey(t, report, "5")
+	})
+}
 
 func TestSessionResourcesUseOwnedCharacterAndLiveJoinability(t *testing.T) {
 	ctx := context.Background()
@@ -34,7 +72,7 @@ func TestSessionResourcesUseOwnedCharacterAndLiveJoinability(t *testing.T) {
 	accountKey, _ := parseHexUint64(account.ParentKeyHex)
 	characterKey, _ := parseHexUint64(created.Character.RuntimeKeyHex)
 	t.Chdir(t.TempDir())
-	for _, policy := range []bapwire.JoinPolicy{{PublicSlots: 5, FriendSlots: 5, Privacy: 1}, {PublicSlots: -1, FriendSlots: 0, Privacy: 2, BlockingFlags: bapwire.JoinBlockedLoading}} {
+	for _, policy := range []bapwire.JoinPolicy{{PublicSlots: 5, SessionMemberSlots: 5, Privacy: 1}, {PublicSlots: -1, SessionMemberSlots: 0, Privacy: 2, BlockingFlags: bapwire.JoinBlockedMatchmaking}} {
 		list, err := BuildCharacterSessionResources(ctx, store, created.Character.ID, CharacterSessionState{ActivityIndex: 193, Join: bapwire.PublicJoinState{Policy: &policy}})
 		if err != nil {
 			t.Fatal(err)
@@ -260,12 +298,12 @@ func TestActivityPreparationRetriesAndBindsLatestOwnedConnection(t *testing.T) {
 	if len(first.messages) != 3 || !main.resourceActivity.Prepared {
 		t.Fatal("missing compact/selection/service pages")
 	}
-	main.participationRoster.Ready = resourcePointer(int8(1))
+	main.participationRoster.Unknown3D9 = resourcePointer(int8(1))
 	if err := activity.observeResourceJoin(ctx, request); err != nil {
 		t.Fatal(err)
 	}
-	if main.participationRoster.Ready == nil {
-		t.Fatal("duplicate join retired readiness")
+	if main.participationRoster.Unknown3D9 == nil {
+		t.Fatal("duplicate join cleared the final byte")
 	}
 	if err := activity.publishActivityPreparation(ctx); err != nil || len(main.outbound) != 0 {
 		t.Fatal("duplicate admission published", err)
@@ -275,8 +313,8 @@ func TestActivityPreparationRetriesAndBindsLatestOwnedConnection(t *testing.T) {
 	if err := activity.observeResourceJoin(ctx, request); err != nil {
 		t.Fatal(err)
 	}
-	if main.participationRoster.Ready != nil {
-		t.Fatal("old connection readiness survived")
+	if main.participationRoster.Unknown3D9 != nil {
+		t.Fatal("old connection final byte survived")
 	}
 	if err := main.publishResourcePreparation(ctx, old, main.resourceActivity.Generation, false); err != nil || len(main.outbound) != 0 {
 		t.Fatal("retired connection published", err)
@@ -315,7 +353,7 @@ func TestAuxiliaryActivityJoinsCannotReplacePrimaryBindings(t *testing.T) {
 	if err := primary.observeResourceJoin(ctx, ownedJoinRequestForTest(t, store, 123, 456)); err != nil {
 		t.Fatal(err)
 	}
-	main.participationRoster.Ready = resourcePointer(int8(1))
+	main.participationRoster.Unknown3D9 = resourcePointer(int8(1))
 	for i, connection := range []uint64{0, 999} {
 		auxiliary := &Session{id: fmt.Sprintf("auxiliary-%d", i), role: "activity", server: server, resourceJoinRole: SelectedAccountCurrentWorldStream}
 		server.Registry.register(auxiliary)
@@ -328,8 +366,8 @@ func TestAuxiliaryActivityJoinsCannotReplacePrimaryBindings(t *testing.T) {
 		if err := auxiliary.publishActivityPreparation(ctx); err != nil {
 			t.Fatal(err)
 		}
-		if main.resourceActivity.AdmissionToken != 123 || main.resourceActivity.AdmissionConnection != 456 || main.participationRoster.Ready == nil || len(main.outbound) != 0 {
-			t.Fatal("auxiliary join retired the primary binding or readiness")
+		if main.resourceActivity.AdmissionToken != 123 || main.resourceActivity.AdmissionConnection != 456 || main.participationRoster.Unknown3D9 == nil || len(main.outbound) != 0 {
+			t.Fatal("auxiliary join retired the primary binding or cleared the final byte")
 		}
 	}
 }

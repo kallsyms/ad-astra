@@ -1,0 +1,96 @@
+{
+  "run": "shared-tower/trial-001/run004",
+  "status": "inconclusive",
+  "server_binary_sha256": "4a6cc002e4c4334a06f4e2fe278a2b8f3319eaf9a80e5f72fb29d169d93a5577",
+  "baseline_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "source_receipts": [
+    "environment/shared-tower/legacy-admission-v3-source-hashes.json",
+    "environment/shared-tower/legacy-v3-build-receipt.json"
+  ],
+  "trace": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/server/closed-run-004/decrypted_bap.jsonl",
+    "bytes": 1040806,
+    "sha256": "3f21c08650278cd8af123b12f93c44f30471a81b83aa8f02df223a71d1e2d8a8"
+  },
+  "private_media_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001",
+  "cleanup": "Name exact original17 units and Team0 restored; both owned clients/shared server stopped; profile/cache/evidence retained.",
+  "scope_limit": "Native payload qualification does not establish an effect or absence of effect for an unqualified UI consumer.",
+  "result_id": "P06-NAME-004",
+  "semantic_ids": [
+    "ParticipationMember.DisplayName"
+  ],
+  "ast_ids": [
+    "sym_161856bac480371817069003"
+  ],
+  "claim_tested": "Change the self FIRETEAM row by publishing only its typed17-unit DisplayName through the ordinary selected-resource writer.",
+  "requests": [
+    "environment/shared-tower/P06-NAME-004-capture.json",
+    "environment/shared-tower/P06-NAME-004-A1.json",
+    "environment/shared-tower/P06-NAME-004-cleanup.json"
+  ],
+  "observations": "The original, ALPHA publication frame, and original cleanup frame all show RPCS3_7KCJ0UIUcU in self FIRETEAM, GAME and header. A1 screenshot started49.2867seconds after completed writer; no short-latency render explanation is assumed.",
+  "native": {
+    "artifact": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/presentation/client/P06-run004-name-actual-joins.json",
+    "sha256": "be8f3fcb5f581383354a9faaa67b728d81fa80e735d5550263bb4333dbc511c9",
+    "connection": 1,
+    "frames": [
+      987,
+      1236
+    ],
+    "contexts": [
+      114,
+      134
+    ],
+    "decoded_names": [
+      "P06 ALPHA",
+      "RPCS3_7KCJ0UIUcU"
+    ],
+    "schema_path": "80801714 /7/1/1/0/0/0/2/*; resource child begins at bit0",
+    "sole_field_delta": "Only the seventeen UTF-16 DisplayName units differ between A1 and cleanup; all other decoded native fields are equal.",
+    "restoration": "Cleanup units equal the read-only captured original. A full natural selected child has other sparse fields; no byte-equality to that differently shaped natural child is claimed."
+  },
+  "originals": [
+    {
+      "phase": "original",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/presentation/client/P06-NAME-004-original.capture.png",
+      "bytes": 303382,
+      "sha256": "b35d4c82121be392137fc0f8a3de0d09d6a56fdb831f6c678279b1a629a3893a",
+      "file_mtime_unix": 1793081373.7070527,
+      "capture_metadata": null
+    },
+    {
+      "phase": "A1",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/presentation/client/P06-NAME-004-A1.capture.png",
+      "bytes": 302589,
+      "sha256": "b28abd0d92d6dcdfdfaadb02fdb9fbc497554f459bad0452be0be7c65e59fb9c",
+      "file_mtime_unix": 1793081451.118556,
+      "capture_metadata": {
+        "case_id": "P06-NAME-004-A1",
+        "started_unix": 1793081450.0875397,
+        "finished_unix": 1793081451.2020066,
+        "path": "/run/evidence/client/P06-NAME-004-A1.capture.png",
+        "sha256": "b28abd0d92d6dcdfdfaadb02fdb9fbc497554f459bad0452be0be7c65e59fb9c"
+      }
+    },
+    {
+      "phase": "cleanup",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/presentation/client/P06-NAME-004-cleanup.capture.png",
+      "bytes": 303621,
+      "sha256": "6f4c1ee8060c5deb01a06d124e1b78b180b7d06f0a0f56410eba2c7ad47291b8",
+      "file_mtime_unix": 1793081551.0659153,
+      "capture_metadata": {
+        "case_id": "P06-NAME-004-cleanup",
+        "started_unix": 1793081550.1125088,
+        "finished_unix": 1793081551.3311267,
+        "sha256": "6f4c1ee8060c5deb01a06d124e1b78b180b7d06f0a0f56410eba2c7ad47291b8"
+      }
+    }
+  ],
+  "skipped": [
+    "P06-NAME-004-B",
+    "P06-NAME-004-A2"
+  ],
+  "interpretation": "Self render sensitivity/consumer remains unqualified. A local RPCN identity override, a latched model or another data path may explain it; these are hypotheses, not established causes.",
+  "next": "Bound the exact native consumer/context; do not repeat a blind self-name contrast. A source-qualified remote fireteam-member context may be needed.",
+  "dynamic_result": "inconclusive"
+}

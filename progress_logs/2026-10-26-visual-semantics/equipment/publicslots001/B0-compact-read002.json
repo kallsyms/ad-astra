@@ -1,0 +1,37 @@
+{
+  "status": "refused",
+  "error_type": "CacheReadRefusal",
+  "error": "unsupported compact descriptor offset/count/stride",
+  "limits": "No native calls, writes, input, retry or semantic promotion",
+  "refusal_diagnostics": {
+    "checks_completed": {
+      "initial_owner": true,
+      "initial_source": true,
+      "final_source": false,
+      "final_owner": false
+    },
+    "descriptor_observations": [
+      {
+        "manager": 1611415872,
+        "descriptor": 1611716008,
+        "descriptor_words": [
+          76904,
+          231,
+          48,
+          2155878416
+        ],
+        "relative_offset_raw": 76904,
+        "count_signed16": 231,
+        "stride_raw": 48
+      }
+    ],
+    "guest_read_bytes": 336,
+    "cause_type": "RuntimeError",
+    "limits": "Already-read words only; final guards may be incomplete; no received-cache or UI qualification"
+  },
+  "started": 1793424384.7848568,
+  "finished": 1793424384.9675422,
+  "pid": 43,
+  "start_ticks": 495627973,
+  "source_fixture_sha256": "b09177307189399419090e248a8a6fa2f97f675ec17bd81cde6e9227f066f587"
+}

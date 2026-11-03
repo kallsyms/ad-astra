@@ -1,0 +1,25 @@
+{
+  "id": "interaction-target-owner-integration291002",
+  "created_utc": "2026-10-31T21:23:50.065819+00:00",
+  "root_review": 291,
+  "review_id": "root-interaction-target-retained002",
+  "canonical": "actors::go.bap.InteractionIncident.Target",
+  "source_id": "sym_b417109234d0ffeefaa85d2d",
+  "owner_pointer": "actors/inventory.json#/fields/225",
+  "before_sha256": "f4d54838a9fd40c7ae71e3dc89f1daa8b80e69bda05cc55aa98e1925371166ca",
+  "after_sha256": "752880d59e2b8b693eedc62a5be9be6e0c03c28ce1cb0df09764c1d5ee504d93",
+  "prior_row_retained": true,
+  "all_other_rows_and_sections_deep_equal": true,
+  "accepted_scope": "Target is the authored interaction token identifying the interacted door console in this actual Ghost deployment. It is neither the reporter/initiator character identity nor a runtime actor/entity/sensor index. One retained native interaction; no isolated Target intervention.",
+  "proof": {
+    "path": "actors/interaction-target-retained002/proposal002.json",
+    "sha256": "03ebfc5b28f224a460e8bc4fa99539daecfd003acc772df11a40639898c21a57"
+  },
+  "checks": [
+    "JSON parse",
+    "Exact source/canonical/root291 association",
+    "Deep sibling and section equality",
+    "Original assessment and explicit source/recipient/value limits retained"
+  ],
+  "no_master_or_runtime_changes": true
+}

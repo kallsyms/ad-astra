@@ -1,0 +1,482 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"reflect"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+// Offline synthetic publication context. Native Ready/Started, living player,
+// exact receiver and observed image sensitivity remain separate live gates.
+func environmentObjectTimerTestContext(t *testing.T) (*visualProbeFixture, *activityInstance, *Session) {
+	t.Helper()
+	life := crotasEndPhaseLifetime(5)
+	// Retained ordinary Crota selector in the measured Finale route.
+	selector, err := hex.DecodeString("08bc87f3eb0610d0d0bd8f03")
+	if err != nil {
+		t.Fatal(err)
+	}
+	selection, err := ParseDirectorSelection(selector)
+	if err != nil {
+		t.Fatal(err)
+	}
+	core := &selectedAccountCore{Catalog: "crotas-end", Selection: selection,
+		Role: SelectedAccountPrimaryStream, Published: true, ClientSceneInitialized: true,
+		Admission: &ActivityAdmissionLayout{Registry: crotasEndCommonRegistry, Lifetime: 3,
+			Timer: 2, FirstPlayer: 4, PlayerSlots: 16, Scoreboard: 0, ExperienceIndex: -1},
+		MissionAuthority: map[StorySensorKey]missionSensorState{
+			environmentObjectTimerKey:        ObjectInitialState{Generation: 7},
+			{crotasEndCommonRegistry, 16, 3}: life,
+			{crotasEndCommonRegistry, 17, 2}: missionTimerState{inactiveActivityTimer()},
+		}}
+	world := uint64(700)
+	core.MissionAuthority[core.scoreboardSensorKey()] = ActivityScoreboard{
+		ClockReference: &ActivityClockReference{WorldID: &world},
+		gameplayClock:  gameplayClockState{started: true, worldID: world}}
+	core.World.TickIntervalMilliseconds = 100
+	core.Load.Goal = WorldLoadReference{Unknown00: 1, Index: 32, Hash: EmptyDefinitionHash}
+	core.Join = SelectedAccountJoin{ServiceToken: 123, Identity: SelectedAccountJoinIdentity{
+		AccountKey: 0x400000001abad13f, CharacterKey: environmentObjectTimerCharacter}}
+	player := initialPlayerSensorState(0)
+	player.Core = PlayerCore{ContentOrdinal: 4, DefinitionHash: EmptyDefinitionHash, Unknown08: true, Unknown09: true}
+	core.Senses = map[StorySensorKey]StorySenseRecord{core.primaryPlayerSensorKey(): {Sequence: 1, LoadEpoch: 7, PlayerState: &player}}
+	definition := game.CrotasEndDefinition(false)
+	definition.Source = `(function(ctx) { ` + definition.Source + `(ctx);
+        ctx.on("test.timer.wait", function() {
+            ctx.state.phase = "finale"; ctx.state.interrupted = false;
+            ctx.state.crota = {stage:"waiting", revision:0, squads:{}};
+        });
+        ctx.on("test.timer.deadline", function() { ctx.state.crota.deadline = 123; });
+        ctx.on("test.timer.oversoul", function() { ctx.state.crota.oversoul = {stage:"active"}; });
+    })`
+	g, err := game.OpenDefinition(t.Context(), t.Name(), "pair-leader/pair-leader:generated-destination:titan-light8", definition, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := g.Dispatch(t.Context(), game.Event{ID: "wait", Type: "test.timer.wait"}); err != nil {
+		t.Fatal(err)
+	}
+	activity := &activityInstance{kind: "crotas-end", selection: selection, owner: "pair-leader/pair-leader:generated-destination:titan-light8", game: g}
+	server := &Server{Registry: NewRegistry(), LocalAccountBindings: map[string]string{"172.30.253.20": "pair-leader"}}
+	server.Registry.register(&Session{id: "timer-main", role: "main", remote: "172.30.253.20:4566", server: server})
+	join := core.Join
+	session := &Session{id: "timer-primary", role: "activity", remote: "172.30.253.20:4567", server: server,
+		selectedCore: core, selectedCoreOwned: true, activity: activity, restorationSocket: 1,
+		resourceJoin: &join, resourceJoinGeneration: 1, resourceJoinRole: SelectedAccountPrimaryStream,
+		outbound: make(chan outboundBatch, 4), conn: &storyPartialWriteConn{}, cryptoReady: true,
+		crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	binary.BigEndian.PutUint64(session.serviceToken[:], 123)
+	session.towerBubble.current = &bubbleReference{Index: 32, Ordinal: 32, Hash: EmptyDefinitionHash, Kind: 1}
+	session.towerBubble.sensorEpoch = 7
+	activity.sockets[0] = session
+	server.Registry.register(session)
+	fixture := &visualProbeFixture{Registry: server.Registry, Baselines: make(map[string]visualProbeBaseline)}
+	return fixture, activity, session
+}
+
+func environmentObjectTimerTestRequest(action string, session *Session) visualSemanticsProbeRequest {
+	return visualSemanticsProbeRequest{CaseID: environmentObjectTimerPrefix + action, Action: action,
+		Scope: "activity", Domain: "object_timer_parent", Catalog: "crotas-end", Registry: crotasEndScenarioRegistry,
+		Family: 4, SensorName: environmentObjectTimerName, ExpectedSessionID: session.id,
+		BaselineID: environmentObjectTimerBaseline, DeadlineUnixMilli: time.Now().Add(10 * time.Second).UnixMilli()}
+}
+
+func environmentObjectTimerTestCapture(t *testing.T, fixture *visualProbeFixture, activity *activityInstance, session *Session) {
+	t.Helper()
+	if _, err := fixture.apply(environmentObjectTimerTestRequest("capture_original", session)); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func environmentObjectTimerTestQueue(t *testing.T, fixture *visualProbeFixture, activity *activityInstance, session *Session, action string) (outboundBatch, <-chan error) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), 7*time.Second)
+	t.Cleanup(cancel)
+	done := make(chan error, 1)
+	go func() {
+		result, err := fixture.apply(environmentObjectTimerTestRequest(action, session))
+		if err == nil {
+			envelope, encodeErr := json.Marshal(map[string]any{"case_id": environmentObjectTimerPrefix + action, "status": "written", "result": result})
+			if encodeErr != nil {
+				err = encodeErr
+			} else {
+				t.Logf("object-timer-envelope %s", envelope)
+			}
+		}
+		done <- err
+	}()
+	batch := nextStoryBatch(t, ctx, session)
+	if !session.selectedCore.MissionPublishing {
+		t.Fatal("actual projector did not stage After before queued writer")
+	}
+	return batch, done
+}
+
+func environmentObjectTimerTestWrite(t *testing.T, fixture *visualProbeFixture, activity *activityInstance, session *Session, action string) orderedInitialSensorRecord {
+	t.Helper()
+	batch, done := environmentObjectTimerTestQueue(t, fixture, activity, session, action)
+	if err := finishStoryBatch(session, batch); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	var found []orderedInitialSensorRecord
+	for _, row := range feedbackBatchRows(t, batch) {
+		if row.RowKind != SASensorAuthUpdate {
+			t.Fatal("unexpected resource row", row.RowKind)
+		}
+		stream, _, _, _ := admissionStreamForTest(t, row.Body)
+		for _, record := range stream.Records {
+			if record.Key == environmentObjectTimerKey {
+				found = append(found, record)
+			} else if record.Key != session.selectedCore.scoreboardSensorKey() {
+				t.Fatal("object timer added another controller", record.Key)
+			}
+		}
+	}
+	if len(found) != 1 {
+		t.Fatal("expected one complete actual F4", len(found))
+	}
+	t.Logf("object-timer-record action=%s bits=%d hex=%s", action, found[0].Bits, hex.EncodeToString(found[0].Data))
+	return found[0]
+}
+
+func TestEnvironmentObjectTimerActualWriterSoleParentPair(t *testing.T) {
+	fixture, activity, session := environmentObjectTimerTestContext(t)
+	environmentObjectTimerTestCapture(t, fixture, activity, session)
+	original := fixture.ObjectTimerTrial.Original
+	a := environmentObjectTimerTestWrite(t, fixture, activity, session, "setup_u")
+	before := environmentObjectTimerClone(session.selectedCore.MissionAuthority[environmentObjectTimerKey].(ObjectInitialState))
+	if before.Generation != original.Generation+1 || !before.Enabled || !before.Arguments[0].Timer.Enabled {
+		t.Fatal("A did not retain the enabled paused unexpired prerequisite", before)
+	}
+	b := environmentObjectTimerTestWrite(t, fixture, activity, session, "b")
+	after := session.selectedCore.MissionAuthority[environmentObjectTimerKey].(ObjectInitialState)
+	want := environmentObjectTimerClone(before)
+	want.Arguments[0].Timer.Timer.ElapsedTicks = 300
+	want.Arguments[0].Timer.Timer.RemainingTicks = 0
+	if !reflect.DeepEqual(after, want) || a.Bits != b.Bits || bytes.Equal(a.Data, b.Data) {
+		t.Fatal("B changed something besides the coherent parent pair, or wire was insensitive", before, after)
+	}
+	var changed []int
+	for bit := 0; bit < a.Bits; bit++ {
+		mask := byte(1 << (7 - bit%8))
+		if a.Data[bit/8]&mask != b.Data[bit/8]&mask {
+			changed = append(changed, bit)
+		}
+	}
+	t.Logf("parentPairChangedBits=%v", changed)
+	cleanup := environmentObjectTimerTestWrite(t, fixture, activity, session, "cleanup")
+	restored := session.selectedCore.MissionAuthority[environmentObjectTimerKey].(ObjectInitialState)
+	restoredWant := environmentObjectTimerClone(original)
+	restoredWant.Generation = before.Generation + 1
+	if !reflect.DeepEqual(restored, restoredWant) || fixture.ObjectTimerTrial.Stage != 6 {
+		t.Fatal("cleanup failed semantic restore with monotonic Restart", restored, restoredWant)
+	}
+	expected, err := restoredWant.record(false)
+	if err != nil || !reflect.DeepEqual(cleanup.initialSensorRecord, expected) {
+		t.Fatal("cleanup complete writer differs from typed original semantics", err)
+	}
+	if _, err := fixture.apply(environmentObjectTimerTestRequest("b", session)); err == nil {
+		t.Fatal("cleaned lifetime admitted another treatment")
+	}
+}
+
+func TestEnvironmentObjectTimerFinalWriterRefusesDrift(t *testing.T) {
+	for _, drift := range []string{"character", "account", "token", "server", "current", "goal", "epoch", "generation", "outer", "source", "rate", "sample", "unknown20", "shared-timer", "lifetime", "deadline", "auth-mode", "main-count"} {
+		t.Run(drift, func(t *testing.T) {
+			fixture, activity, session := environmentObjectTimerTestContext(t)
+			environmentObjectTimerTestCapture(t, fixture, activity, session)
+			environmentObjectTimerTestWrite(t, fixture, activity, session, "setup_u")
+			batch, done := environmentObjectTimerTestQueue(t, fixture, activity, session, "b")
+			core := session.selectedCore
+			conn := &storyPartialWriteConn{}
+			session.conn = conn
+			state := core.MissionAuthority[environmentObjectTimerKey].(ObjectInitialState)
+			switch drift {
+			case "character":
+				core.Join.Identity.CharacterKey++
+			case "account":
+				core.Join.Identity.AccountKey++
+			case "token":
+				session.serviceToken[7]++
+			case "server":
+				copy := *session.server
+				session.server = &copy
+			case "current":
+				session.towerBubble.current.Hash++
+			case "goal":
+				core.Load.Goal.Hash++
+			case "epoch":
+				session.towerBubble.sensorEpoch++
+			case "generation":
+				state.Generation++
+			case "outer":
+				state.Enabled = false
+			case "source":
+				state.Source = &StorySensorKey{crotasEndScenarioRegistry, 4, 2}
+			case "rate":
+				state.Arguments[0].Timer.Timer.Rate = 1
+			case "sample":
+				state.Arguments[0].Timer.Timer.SampleTick++
+			case "unknown20":
+				state.Arguments[0].Timer.Unknown20 = true
+			case "shared-timer":
+				core.MissionAuthority[core.activityTimerSensorKey()] = missionTimerState{ActivityTimerState{RemainingTicks: 9}}
+			case "lifetime":
+				life := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+				life.Unknown02 = !life.Unknown02
+				core.MissionAuthority[core.lifetimeSensorKey()] = life
+			case "deadline":
+				for _, message := range batch.messages {
+					for _, original := range message.missionPublication.guards {
+						guard := original.(environmentObjectTimerGuard)
+						guard.Deadline = time.Now().Add(-time.Second).UnixMilli()
+						message.missionPublication.guards = []storyPublicationGuard{guard}
+					}
+				}
+			case "auth-mode":
+				session.server.RequireAuthentication = true
+			case "main-count":
+				session.server.Registry.register(&Session{id: "extra", role: "main", server: session.server, remote: "172.30.253.20:5678"})
+			}
+			core.MissionAuthority[environmentObjectTimerKey] = state
+			if err := finishStoryBatch(session, batch); err == nil || <-done == nil || conn.writes != 0 || fixture.ObjectTimerTrial.Stage != 255 {
+				t.Fatal("drift reached writer or failed to block", drift)
+			}
+		})
+	}
+}
+
+func TestEnvironmentObjectTimerPartialWriteRevokesResume(t *testing.T) {
+	fixture, activity, session := environmentObjectTimerTestContext(t)
+	environmentObjectTimerTestCapture(t, fixture, activity, session)
+	batch, done := environmentObjectTimerTestQueue(t, fixture, activity, session, "setup_u")
+	session.conn = &storyPartialWriteConn{fail: true}
+	if err := finishStoryBatch(session, batch); err == nil || <-done == nil || fixture.ObjectTimerTrial.Stage != 255 {
+		t.Fatal("uncertain setup was accepted")
+	}
+	activity.mu.Lock()
+	activity.mu.Unlock()
+	if err := session.resumePendingMissionPublications(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-session.outbound:
+		t.Fatal("revoked plan gained a second enqueue")
+	default:
+	}
+	activity.mu.Lock()
+	_, err := fixture.applyEnvironmentObjectTimer(environmentObjectTimerTestRequest("cleanup", session), activity, session)
+	activity.mu.Unlock()
+	if err == nil {
+		t.Fatal("uncertain publication permitted cleanup retry")
+	}
+}
+
+func TestEnvironmentObjectTimerTimeoutRevokesLateWriter(t *testing.T) {
+	fixture, activity, session := environmentObjectTimerTestContext(t)
+	environmentObjectTimerTestCapture(t, fixture, activity, session)
+	batch, done := environmentObjectTimerTestQueue(t, fixture, activity, session, "setup_u")
+	select {
+	case err := <-done:
+		if err == nil || fixture.ObjectTimerTrial.Stage != 255 {
+			t.Fatal("unacknowledged writer passed", err)
+		}
+	case <-time.After(7 * time.Second):
+		t.Fatal("bounded helper timeout did not return")
+	}
+	if err := finishStoryBatch(session, batch); err == nil || session.conn.(*storyPartialWriteConn).writes != 0 {
+		t.Fatal("late writer acquired new authority", err)
+	}
+}
+
+func TestEnvironmentObjectTimerPrequeueTimeoutRevokesResume(t *testing.T) {
+	fixture, activity, session := environmentObjectTimerTestContext(t)
+	environmentObjectTimerTestCapture(t, fixture, activity, session)
+	session.outbound = make(chan outboundBatch)
+	done := make(chan error, 1)
+	go func() {
+		_, err := fixture.apply(environmentObjectTimerTestRequest("setup_u", session))
+		done <- err
+	}()
+	select {
+	case err := <-done:
+		if err == nil || fixture.ObjectTimerTrial.Stage != 255 {
+			t.Fatal("unqueued timeout was accepted", err)
+		}
+	case <-time.After(7 * time.Second):
+		t.Fatal("prequeue timeout did not return")
+	}
+	activity.mu.Lock()
+	activity.mu.Unlock()
+	session.outbound = make(chan outboundBatch, 4)
+	if err := session.resumePendingMissionPublications(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-session.outbound:
+		t.Fatal("live writer resumed a revoked prequeue plan")
+	default:
+	}
+	if session.conn.(*storyPartialWriteConn).writes != 0 {
+		t.Fatal("prequeue refusal wrote transport bytes")
+	}
+}
+
+func TestEnvironmentObjectTimerRejectsRealDeadlineAndReplay(t *testing.T) {
+	for _, kind := range []string{"deadline", "oversoul"} {
+		t.Run(kind, func(t *testing.T) {
+			fixture, activity, session := environmentObjectTimerTestContext(t)
+			if err := activity.game.Dispatch(t.Context(), game.Event{ID: kind, Type: "test.timer." + kind}); err != nil {
+				t.Fatal(err)
+			}
+			activity.mu.Lock()
+			_, err := fixture.applyEnvironmentObjectTimer(environmentObjectTimerTestRequest("capture_original", session), activity, session)
+			activity.mu.Unlock()
+			if err == nil || fixture.ObjectTimerTrial != nil {
+				t.Fatal("ordinary JS deadline/oversoul was accepted", kind)
+			}
+		})
+	}
+	fixture, activity, session := environmentObjectTimerTestContext(t)
+	environmentObjectTimerTestCapture(t, fixture, activity, session)
+	for _, action := range []string{"b", "a2", "cleanup", "capture_original"} {
+		activity.mu.Lock()
+		_, err := fixture.applyEnvironmentObjectTimer(environmentObjectTimerTestRequest(action, session), activity, session)
+		activity.mu.Unlock()
+		if err == nil {
+			t.Fatal("out-of-order or repeated action accepted", action)
+		}
+	}
+	if _, err := fixture.apply(visualSemanticsProbeRequest{Domain: "object"}); err == nil {
+		t.Fatal("private build exposed generic object mutation")
+	}
+}
+
+func TestEnvironmentObjectTimerFinalWriterRegistryContention(t *testing.T) {
+	fixture, activity, session := environmentObjectTimerTestContext(t)
+	environmentObjectTimerTestCapture(t, fixture, activity, session)
+	batch, done := environmentObjectTimerTestQueue(t, fixture, activity, session, "setup_u")
+	registry := session.server.Registry
+	registry.mu.Lock()
+	finished := make(chan error, 1)
+	go func() { finished <- session.validateMissionPublication(batch.messages[0].missionPublication) }()
+	select {
+	case err := <-finished:
+		registry.mu.Unlock()
+		batch.done <- err
+		if err == nil {
+			t.Fatal("contended final registry guard passed")
+		}
+	case <-time.After(time.Second):
+		registry.mu.Unlock()
+		batch.done <- <-finished
+		t.Fatal("final guard blocked under Session.mu")
+	}
+	if err := <-done; err == nil || fixture.ObjectTimerTrial.Stage != 255 {
+		t.Fatal("registry refusal was not retained", err)
+	}
+}
+
+func TestEnvironmentObjectTimerCapturedJoinCannotRebase(t *testing.T) {
+	fixture, activity, session := environmentObjectTimerTestContext(t)
+	environmentObjectTimerTestCapture(t, fixture, activity, session)
+	core := session.selectedCore
+	core.Join.ServiceToken++
+	session.resourceJoin.ServiceToken = core.Join.ServiceToken
+	binary.BigEndian.PutUint64(session.serviceToken[:], core.Join.ServiceToken)
+	activity.mu.Lock()
+	_, err := fixture.applyEnvironmentObjectTimer(environmentObjectTimerTestRequest("setup_u", session), activity, session)
+	activity.mu.Unlock()
+	if err == nil || core.MissionPublishing || session.conn.(*storyPartialWriteConn).writes != 0 {
+		t.Fatal("capture was silently rebound to a new valid join", err)
+	}
+}
+
+func TestEnvironmentObjectTimerWaitingUnlockAndRequalification(t *testing.T) {
+	for _, drift := range []string{"none", "core", "goal", "current", "generation", "epoch", "occurrence", "authority", "deadline"} {
+		t.Run(drift, func(t *testing.T) {
+			_, activity, session := environmentObjectTimerTestContext(t)
+			request := environmentObjectTimerTestRequest("inspect", session)
+			if drift == "deadline" {
+				request.DeadlineUnixMilli = time.Now().Add(2 * time.Millisecond).UnixMilli()
+			}
+			session.mu.Lock()
+			err := environmentObjectTimerObserveWaiting(activity, session, request, func(a *activityInstance, s *Session, selection DirectorSelection) error {
+				if !s.mu.TryLock() {
+					t.Fatal("Instance snapshot would still hold Session.mu")
+				}
+				switch drift {
+				case "core":
+					copy := *s.selectedCore
+					s.selectedCore = &copy
+				case "goal":
+					s.selectedCore.Load.Goal.Index++
+				case "current":
+					s.towerBubble.current.Index++
+				case "generation":
+					s.resourceJoinGeneration++
+				case "epoch":
+					s.towerBubble.sensorEpoch++
+				case "occurrence":
+					s.selectedCore.PhaseScenes.occurrence++
+				case "authority":
+					state := s.selectedCore.MissionAuthority[environmentObjectTimerKey].(ObjectInitialState)
+					state.Generation++
+					s.selectedCore.MissionAuthority[environmentObjectTimerKey] = state
+				case "deadline":
+					time.Sleep(5 * time.Millisecond)
+				}
+				s.mu.Unlock()
+				return environmentObjectTimerWaiting(a, s, selection)
+			})
+			session.mu.Unlock()
+			if drift == "none" && err != nil {
+				t.Fatal(err)
+			}
+			if drift != "none" && err == nil {
+				t.Fatal("accepted drift across unlocked Snapshot", drift)
+			}
+		})
+	}
+}
+
+func TestEnvironmentObjectTimerReadOnlyInspectionBootstrap(t *testing.T) {
+	fixture, _, session := environmentObjectTimerTestContext(t)
+	request := environmentObjectTimerTestRequest("inspect", session)
+	request.ExpectedSessionID = ""
+	before := environmentObjectTimerClone(session.selectedCore.MissionAuthority[environmentObjectTimerKey].(ObjectInitialState))
+	result, err := fixture.apply(request)
+	if err != nil || result.(map[string]any)["session_id"] != session.id {
+		t.Fatal("read-only unique inspection failed", result, err)
+	}
+	if fixture.ObjectTimerTrial != nil || !reflect.DeepEqual(before, session.selectedCore.MissionAuthority[environmentObjectTimerKey]) || len(session.outbound) != 0 {
+		t.Fatal("inspection changed authority or enqueued")
+	}
+	for _, action := range []string{"capture_original", "setup_u", "b", "a2", "cleanup"} {
+		request := environmentObjectTimerTestRequest(action, session)
+		request.ExpectedSessionID = ""
+		if _, err := fixture.apply(request); err == nil {
+			t.Fatal("empty ID authorized capture/write", action)
+		}
+	}
+	_, _, other := environmentObjectTimerTestContext(t)
+	other.id = "second-eligible-primary"
+	other.server = session.server
+	fixture.Registry.register(other)
+	if _, err := fixture.apply(request); err == nil {
+		t.Fatal("ambiguous primary inspection accepted")
+	}
+	if fixture.ObjectTimerTrial != nil || len(session.outbound) != 0 || len(other.outbound) != 0 {
+		t.Fatal("ambiguity enqueued or captured")
+	}
+}

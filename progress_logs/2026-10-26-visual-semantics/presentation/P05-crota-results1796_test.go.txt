@@ -1,0 +1,219 @@
+package bap
+
+import (
+	"encoding/json"
+	"sync"
+	"testing"
+	"time"
+)
+
+func newCrotaResultsFixture(t *testing.T) (*visualProbeFixture, *Session, visualSemanticsProbeRequest) {
+	t.Helper()
+	oldJournal := visualCrotaJournalDirectory
+	visualCrotaJournalDirectory = t.TempDir()
+	t.Cleanup(func() { visualCrotaJournalDirectory = oldJournal })
+	definition, err := missionCheckpointDefinition("crotas-end", "hellmouth-descent", "hellmouth-descent")
+	if err != nil {
+		t.Fatal(err)
+	}
+	core := &selectedAccountCore{Catalog: "crotas-end", Role: SelectedAccountPrimaryStream,
+		Published: true, ClientSceneInitialized: true, Selection: crotasEndActivity,
+		Definition: crotasEndDefinition(false).Global, Admission: &definition.Admission,
+		World:            WorldGlobalsState{TickIntervalMilliseconds: 100},
+		MissionAuthority: map[StorySensorKey]missionSensorState{}, Senses: map[StorySensorKey]StorySenseRecord{}}
+	core.Join.Identity.AccountKey, core.Join.Identity.CharacterKey, core.Join.ServiceToken = 10, 20, 700
+	board, err := missionScoreboard(20, missionStats{}, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	world := uint64(700)
+	board.ClockReference = &ActivityClockReference{WorldID: &world}
+	board.gameplayClock, err = newGameplayClock(world, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	core.MissionAuthority[core.scoreboardSensorKey()] = board
+	core.MissionAuthority[core.activityTimerSensorKey()] = missionTimerState{missionCountdownState(0, 100)}
+	lifetime := crotasEndOpeningLifetime()
+	lifetime.Phase = ActivityLifetimePlaying
+	core.MissionAuthority[StorySensorKey{crotasEndCommonRegistry, 16, 3}] = lifetime
+	core.Senses[core.primaryPlayerSensorKey()] = StorySenseRecord{Sequence: 1, LoadEpoch: 0,
+		PlayerState: &PlayerSensorState{Core: PlayerCore{ContentOrdinal: 2, Unknown08: true, Unknown09: true}}}
+	a := &activityInstance{kind: "crotas-end", selection: crotasEndActivity, owner: "account/character"}
+	s := &Session{id: "fixture-primary", role: "activity", activity: a, selectedCore: core,
+		selectedCoreOwned: true, restorationSocket: 1, outbound: make(chan outboundBatch, 8),
+		conn: &storyPartialWriteConn{}, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	s.towerBubble.current = &bubbleReference{Index: 16, Ordinal: 16, Hash: EmptyDefinitionHash}
+	s.towerBubble.restoreSensorClock(sensorClockState{Sequence: 100, At: time.Now(), Frame: 100})
+	a.sockets[0] = s
+	fixture := &visualProbeFixture{Registry: &Registry{sessions: map[string]*Session{s.id: s}},
+		Baselines: map[string]visualProbeBaseline{}, Seen: map[string]string{}}
+	parameters, err := json.Marshal(visualCrotaResultsParameters{Current: 16, Account: 10, Character: 20})
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := visualSemanticsProbeRequest{CaseID: visualCrotaResultsCase, Action: "setup", Scope: "activity",
+		Domain: "crota_stats_results", Catalog: "crotas-end", Registry: crotasEndCommonRegistry,
+		Family: 15, SensorName: "scoreboard", ExpectedSessionID: s.id, BaselineID: "original-crota",
+		Parameters: parameters, DeadlineUnixMilli: time.Now().Add(time.Minute).UnixMilli()}
+	return fixture, s, request
+}
+
+func TestCrotaResultsFixtureUsesNormalProducerAndCanonicalResults(t *testing.T) {
+	fixture, session, request := newCrotaResultsFixture(t)
+	var mu sync.Mutex
+	var rows []SelectedAccountResponse
+	go func() {
+		for {
+			select {
+			case batch := <-session.outbound:
+				err := session.writeMessages(batch.messages)
+				var decoded []SelectedAccountResponse
+				for _, message := range batch.messages {
+					row, parseErr := ParseSelectedAccountResponse(message.payload)
+					if parseErr != nil {
+						err = parseErr
+						break
+					}
+					decoded = append(decoded, row)
+				}
+				mu.Lock()
+				rows = append(rows, decoded...)
+				mu.Unlock()
+				batch.done <- err
+			case <-t.Context().Done():
+				return
+			}
+		}
+	}()
+	result, err := fixture.apply(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.(map[string]any)["stages"].([]string)[0] != "normal_statistics_completed" {
+		t.Fatal("statistics stage missing")
+	}
+	mu.Lock()
+	countBeforeFinish := len(rows)
+	mu.Unlock()
+	if countBeforeFinish != 1 {
+		t.Fatal("setup entered Results before external native barrier", countBeforeFinish)
+	}
+	request.CaseID, request.Action = visualCrotaFinishCase, "finish"
+	result, err = fixture.apply(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stages := result.(map[string]any)["stages"].([]string)
+	if len(stages) != 3 || stages[0] != "normal_statistics_completed" || stages[2] != "results_completed" {
+		t.Fatal("fixture did not use all ordinary publication stages", stages)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if len(rows) != 3 {
+		t.Fatal("unexpected setup publication count", len(rows))
+	}
+	records, err := readInitialSensorRecords(rows[0].Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	board, _, err := parseActivityScoreboard(records[StorySensorKey{crotasEndCommonRegistry, 15, 0}])
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertCrotasCounters(t, board, 8)
+	records, err = readInitialSensorRecords(rows[2].Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	life, err := readActivityLifetimeRecord(records[StorySensorKey{crotasEndCommonRegistry, 16, 3}])
+	if err != nil || life.Phase != ActivityLifetimeResults {
+		t.Fatal("ordinary Results callback not published", err)
+	}
+	if _, ok := fixture.Baselines[request.BaselineID]; !ok {
+		t.Fatal("original projected scoreboard not retained for canonical restore")
+	}
+}
+
+func TestCrotaResultsFixtureRefusesFreshScopeMismatchWithoutWrites(t *testing.T) {
+	for _, change := range []string{"character", "account", "selection", "current", "expired"} {
+		t.Run(change, func(t *testing.T) {
+			fixture, session, request := newCrotaResultsFixture(t)
+			core := session.selectedCore
+			switch change {
+			case "character":
+				core.Join.Identity.CharacterKey++
+			case "account":
+				core.Join.Identity.AccountKey++
+			case "selection":
+				core.Selection = darkWithinActivity
+			case "current":
+				session.towerBubble.current.Index++
+			case "expired":
+				request.DeadlineUnixMilli = time.Now().Add(-time.Second).UnixMilli()
+			}
+			if _, err := fixture.apply(request); err == nil {
+				t.Fatal("accepted invalid fixture scope")
+			}
+			if len(session.outbound) != 0 || len(fixture.Baselines) != 0 {
+				t.Fatal("unqualified setup emitted or retained a mutation baseline")
+			}
+		})
+	}
+}
+
+func TestCrotaResultsFixtureLateDriftRetainsPartialStatsWithoutUI(t *testing.T) {
+	fixture, session, request := newCrotaResultsFixture(t)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		batch := <-session.outbound
+		err := session.writeMessages(batch.messages)
+		session.mu.Lock()
+		session.towerBubble.sensorEpoch++
+		session.mu.Unlock()
+		batch.done <- err
+	}()
+	result, err := fixture.apply(request)
+	<-done
+	if err == nil || result == nil {
+		t.Fatal("late drift did not preserve the partial setup result", err)
+	}
+	receipt := result.(map[string]any)
+	if receipt["stats_write_attempted"] != true || len(receipt["stages"].([]string)) != 1 || len(session.outbound) != 0 {
+		t.Fatal("partial normal statistics write was retried or UI publication followed drift")
+	}
+}
+
+func TestCrotaResultsFinishRefusesMissingOrDriftedBaseline(t *testing.T) {
+	for _, change := range []string{"missing", "epoch", "owner", "statistics"} {
+		t.Run(change, func(t *testing.T) {
+			fixture, session, request := newCrotaResultsFixture(t)
+			if change != "missing" {
+				go func() {
+					batch := <-session.outbound
+					batch.done <- session.writeMessages(batch.messages)
+				}()
+				if _, err := fixture.apply(request); err != nil {
+					t.Fatal(err)
+				}
+			}
+			switch change {
+			case "epoch":
+				session.towerBubble.sensorEpoch++
+			case "owner":
+				session.selectedCore.Join.Identity.CharacterKey++
+			case "statistics":
+				board := session.selectedCore.MissionAuthority[session.selectedCore.scoreboardSensorKey()].(ActivityScoreboard)
+				*(*(*board.Players)[0].Statistics)[1] = 0
+			}
+			request.CaseID, request.Action = visualCrotaFinishCase, "finish"
+			if _, err := fixture.apply(request); err == nil {
+				t.Fatal("invalid finish scope accepted")
+			}
+			if len(session.outbound) != 0 {
+				t.Fatal("invalid finish emitted Results/timer")
+			}
+		})
+	}
+}

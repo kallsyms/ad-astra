@@ -1,0 +1,376 @@
+{
+  "id": "presentation-policy-status-source425",
+  "review_kind": "finite source-only role/classification proposal; no native result",
+  "conclusion": "The three startup status strings are supporting durable server lifecycle metadata, with exact meanings established by their producer and real writer/retry consumers. Scene/activity are meaningful server source-scope policies and remain separate unverified behavioral obligations. None of these strings is encoded as a BAP/native enum. Keep both broad manual policy cases pending and all native grades/history unchanged.",
+  "targets": [
+    {
+      "case_id": "presentation::MissionCommon.presentation.ownership=scene",
+      "owner_pointer": "presentation/inventory.json#/enum_values/219",
+      "before": {
+        "id": "MissionCommon.presentation.ownership=scene",
+        "field": "MissionCommon.presentation.ownership",
+        "value": "scene",
+        "width_bits": null,
+        "claimed_meaning": "one-shot cue tied to durable scene occurrence",
+        "kind": "named_script_enum",
+        "dynamic_result": "not_run",
+        "acceptance": "individual qualified A/B/A; own screenshot or explicit unavailable/inconclusive result"
+      },
+      "before_canonical_json_sha256": "8051575105406d734acb6aadc7085cf1b7a17079c58b1b6fe2effd59ea186e0b",
+      "proposed_claimed_meaning": "Default scene-owned one-shot server publication intent: retain the current script scene/sceneEpoch and, for an ordinary cue, bind the matching admitted native scene occurrence. Supersession retires the unsent intent; no playback acknowledgement.",
+      "proposed_classification": "unchanged: lane / meaningful source publication policy",
+      "proposed_dynamic_result": "not_run"
+    },
+    {
+      "case_id": "presentation::MissionCommon.presentation.ownership=activity",
+      "owner_pointer": "presentation/inventory.json#/enum_values/220",
+      "before": {
+        "id": "MissionCommon.presentation.ownership=activity",
+        "field": "MissionCommon.presentation.ownership",
+        "value": "activity",
+        "width_bits": null,
+        "claimed_meaning": "one-shot tied to activity",
+        "kind": "named_script_enum",
+        "dynamic_result": "not_run",
+        "acceptance": "individual qualified A/B/A; own screenshot or explicit unavailable/inconclusive result"
+      },
+      "before_canonical_json_sha256": "1db1744dab039b7dc4a9d0a8b7ddd0df2d0d53622e9f0b903a5e35d9936f3fdf",
+      "proposed_claimed_meaning": "Activity-scoped one-shot server publication intent: omit the ordinary script/native source-scene equality gate while retaining activity/seed, current player/clock and current authored-F5 compatibility. Configured startup cues still require their separate captured native source proof; no playback acknowledgement.",
+      "proposed_classification": "unchanged: lane / meaningful source publication policy",
+      "proposed_dynamic_result": "not_run"
+    },
+    {
+      "case_id": "presentation::startupPresentation.status=pending",
+      "owner_pointer": "presentation/inventory.json#/enum_values/221",
+      "before": {
+        "id": "startupPresentation.status=pending",
+        "field": "startupPresentation.status",
+        "value": "pending",
+        "width_bits": null,
+        "claimed_meaning": "unknown; codec admits value",
+        "kind": "named_script_policy_enum",
+        "dynamic_result": "not_run",
+        "acceptance": "individual qualified A/B/A; own screenshot or explicit unavailable/inconclusive result"
+      },
+      "before_canonical_json_sha256": "5b8e7256c6582905a1daed3a20dc54b72864e1beee6e0b38a05fab3a2de2f58e",
+      "proposed_claimed_meaning": "Durable startup deadline/source has been armed; its matching elapsed event has not committed cancellation or issue. Missing readiness can leave it pending. This is server lifecycle state, not a native codec value.",
+      "proposed_classification": "runtime_publication_lifecycle",
+      "proposed_dynamic_result": "not_run"
+    },
+    {
+      "case_id": "presentation::startupPresentation.status=retired",
+      "owner_pointer": "presentation/inventory.json#/enum_values/222",
+      "before": {
+        "id": "startupPresentation.status=retired",
+        "field": "startupPresentation.status",
+        "value": "retired",
+        "width_bits": null,
+        "claimed_meaning": "unknown; codec admits value",
+        "kind": "named_script_policy_enum",
+        "dynamic_result": "not_run",
+        "acceptance": "individual qualified A/B/A; own screenshot or explicit unavailable/inconclusive result"
+      },
+      "before_canonical_json_sha256": "85d64c646b985a3529a22a24de650b95d3fcbe1f41385796cf006cf6355b8857",
+      "proposed_claimed_meaning": "A matching startup elapsed event committed cancellation before issue. This suppresses this handler's cue emission; it is not a native stop, playback-completion state, or every later projector retirement.",
+      "proposed_classification": "runtime_publication_lifecycle",
+      "proposed_dynamic_result": "not_run"
+    },
+    {
+      "case_id": "presentation::startupPresentation.status=issued",
+      "owner_pointer": "presentation/inventory.json#/enum_values/223",
+      "before": {
+        "id": "startupPresentation.status=issued",
+        "field": "startupPresentation.status",
+        "value": "issued",
+        "width_bits": null,
+        "claimed_meaning": "unknown; codec admits value",
+        "kind": "named_script_policy_enum",
+        "dynamic_result": "not_run",
+        "acceptance": "individual qualified A/B/A; own screenshot or explicit unavailable/inconclusive result"
+      },
+      "before_canonical_json_sha256": "25439374235f6a4e62e1781a7470b22ff06d74b591c7e82fbf920dc25976952a",
+      "proposed_claimed_meaning": "A matching startup elapsed event reached the issue step at/after its deadline and committed state. The shared cue may be newly emitted or already deduplicated. This does not acknowledge an actual whole write, playback, captions or hearing; failed writes may remain queued.",
+      "proposed_classification": "runtime_publication_lifecycle",
+      "proposed_dynamic_result": "not_run"
+    }
+  ],
+  "state_and_consumer_findings": [
+    {
+      "source": "v2/internal/game/scripts/mission_common.js:7",
+      "finding": "The armed event creates startupPresentation once with pending and exact deadline/targetTick/native scene/epoch/occurrence/seed. A matching elapsed event accepts only pending. cancelled===true commits retired without invoking presentation; an early noncancelled event does nothing. At/after the deadline it invokes presentation(startup-landing), records observation epoch and sets issued."
+    },
+    {
+      "source": "v2/internal/game/scripts/mission_common.js:31",
+      "finding": "presentation validates the cue name, deduplicates by durable presentation/id, defaults ownership to scene, captures scene+safe sceneEpoch for scene, permits activity without those fields, and rejects other ownership strings. emit contains only the encounter.activate id; source stays in presentationCues. There is no automatic per-scene cue-key reset in this shared helper. An existing key can return false before a new outbox command is emitted, while the startup handler still records issued."
+    },
+    {
+      "source": "v2/internal/game/runtime.go:363",
+      "finding": "Dispatch copies authoritative state, runs the handler on detached JSON, appends bounded emitted commands, then atomically commits state/outbox/event and processed-event identity. Commit failure retains the previous authoritative snapshot. Drain retains failed commands; delivery is explicitly at-least-once and adapters are idempotent. IssuedAt and command.delivered are separate from the JS startup status, neither a playback report."
+    },
+    {
+      "source": "v2/internal/bap/mission_startup_presentation.go:33",
+      "finding": "Opt-in arming derives the target from a qualified Playing origin plus AfterPlayingTicks and the sensor time/frame anchor, with millisecond rounding upward. It captures the admitted source and never replaces the gameplay timer. A solo/host-only timer wakes the durable deadline/intent; missing readiness remains pending, positive source supersession commits pre-issue retired, and issued+queued intent retries the same frozen publication. Original source proof requires issued and bounded integer source fields."
+    },
+    {
+      "source": "v2/internal/bap/mission_presentation.go:173",
+      "finding": "Scene-owned preparation checks script scene/epoch (with narrowly distinguished observation restart) and binds the native scene occurrence. An ordinary activity-owned cue has no source-scene gate (scene=-1), but still requires the same selected activity/seed, nonwithdrawn primary/current owned player, fresh admitted source/clock, and compatible authored primary F5 in the actual current package scene. Startup cues independently override the guard with their captured native source, so activity would not bypass that proof."
+    },
+    {
+      "source": "v2/internal/bap/mission_presentation.go:255",
+      "finding": "Late scope retirement is a separate Go presentationRetired command-ID map with publication receipt/prefix cleanup. It does not rewrite startupPresentation.status to retired; a previously issued JS state can remain issued after delivery or later retirement. Retiring uncertain publication preserves written prefixes and does not manufacture delivery."
+    }
+  ],
+  "bounded_call_site_check": {
+    "scope": "Current v2/internal/game/scripts production directory and the exact shared helper/wrapper; this is not a global native-unused claim.",
+    "result": "Direct production calls to MissionCommon.presentation use the default scene ownership; authored_strike.js forwards its ownership argument. No explicit production activity literal call was found in this bounded script call-site check. The implemented activity branch and its real guard consequences are source-qualified, not an executed visible alternative."
+  },
+  "existing_tests_read_not_rerun": {
+    "startup": [
+      "TestStartupPresentationFractionalClockCannotPublishOneTickEarly",
+      "TestStartupPresentationRetiresDifferentCurrentAndNativeReset",
+      "TestStartupPresentationReopenKeepsDeadlineAndMissingCurrentPending",
+      "TestStartupPresentationRetriesFailedWriteWithFrozenActivation",
+      "TestStartupPresentationDispatchFailureUsesBoundedRetry",
+      "TestStartupPresentationGuestCannotRetireTheHostSource",
+      "TestStartupPresentationPreviousCoordinatorCallbackIsInert",
+      "TestStartupPresentationFailedWriteSurvivesLegacyObservationRestart",
+      "TestStartupPresentationEmptyScriptSceneDoesNotHideNativeSupersession"
+    ],
+    "publication": [
+      "TestMissionPresentationColdReadinessDoesNotRetireFirstCue",
+      "TestMissionPresentationQueuedCrossingCannotWriteOrBlockNextCommand",
+      "TestMissionPresentationRetrySeparatesObservationRestartFromNativeReset",
+      "TestMissionPresentationRetirementPreservesLateWrittenPrefix"
+    ],
+    "durability": [
+      "TestAuthoredPresentationKeepsOneDurableIntentAcrossRetryAndReopen",
+      "TestAuthoredPresentationDoesNotLatchRejectedOrUncommittedCue",
+      "TestAuthoredPresentationLazyOlderStateAndQualifiedNegativeEvents"
+    ],
+    "scope": "Existing meaningful handler/store/typed-writer controls were inspected as corroborating implementation contracts, without claiming a new test run, actual emulator invocation or visible policy proof. No new test is necessary for this source/metadata proposal."
+  },
+  "manual_policy_cases": [
+    {
+      "case_id": "presentation::P-POLICY-startup-presentation",
+      "owner_pointer": "presentation/mission-common-policy-cases-001.json#/cases/0",
+      "before_canonical_json_sha256": "b7f8c3dcdfa069b003e5eef1801c42216d394049538ac716370533e1c23645d1",
+      "status_held": "not_run",
+      "source_ids_held": [
+        "jsc_dbc4588b86d48bda8ea25b35",
+        "jsc_74b67033b282be35614eabc8",
+        "jsc_39cddfde7779d81ce75361a0",
+        "jsc_74ed7f1980ca5048fda5c328",
+        "jsc_4b436b2ae13d79524630711b",
+        "jsc_ab4b2a8c295a03e2a7eb05f1",
+        "jsc_29604c3dc9d96881313de909",
+        "jsc_87605dff1c0078b1a119e2bb",
+        "jsc_1a98c2b924ed65e00bae0810",
+        "jsc_f70549fc7e7868a0b13b88ea",
+        "jsc_f62462a83ca53de86f9a21af",
+        "jsc_0c8cb01aa0364e2f16862986",
+        "jsc_9157a80d5ef1ee2e6ae1f6eb",
+        "jsc_d4bf91e51b9c8bc94a6c812a",
+        "jsc_ff1bc575800e2914423e7b71",
+        "jsc_787c401d51d297338f75feec",
+        "jsc_360bb2e6c03fc3330e2ebd7d",
+        "jsc_f5801330271b6d04577fe5c4",
+        "jsc_1cfdb0a6cd0ba98b417e9987",
+        "jsc_1ffbe1cf3e87329faa7c32ba",
+        "jsc_68afe1c7d617269d84eb4eab",
+        "jsc_f5f49dd51300ff4ce27ab668",
+        "jsc_be108a07d1e01e8a7e79ce5b",
+        "jsc_173d7cdddd057932ac10c98a",
+        "jsc_2d5ff63f6438c582436b74cc",
+        "jsc_e2508e04dbfac7c732d42d11"
+      ],
+      "proposed_current_scope": "AfterPlayingTicks/clock-derived cue onset plus exact pre/post-issue source cancellation and same-occurrence reconnect remain meaningful unverified behavior. The three status literals are internal lifecycle markers for that policy, not three independent native controls. Do not classify the entire source-ID bundle as nonvisual or claim the broader policy completed."
+    },
+    {
+      "case_id": "presentation::P-POLICY-presentation-source-ownership",
+      "owner_pointer": "presentation/mission-common-policy-cases-001.json#/cases/1",
+      "before_canonical_json_sha256": "cff631427fff07514192b2daf468897c470337f0f460095d5793cdc47dda7042",
+      "status_held": "not_run",
+      "source_ids_held": [
+        "jsc_2228fdb1f54ebc8d5dc5e00e",
+        "jsc_747d79e02be23d18b0875193",
+        "jsc_293a7f90b0b1cfe2870903ac",
+        "jsc_9c8ac0bc5e6b0a0f201ebbc0",
+        "jsc_45b80c5b37dfd572dff8a009",
+        "jsc_06c89b34810d5fc270d36dc6",
+        "jsc_cbacc2f5abc5d2f034b32315",
+        "jsc_ec7063cd7d0720b98a994468",
+        "jsc_824768d7ec9e20a0fe7731ac"
+      ],
+      "proposed_current_scope": "Scene/activity remains a distinct server publication-scope behavior obligation: a qualified cue in an actually compatible source transition must distinguish retirement from publication. No ownership-string native enum or automatic activity-wide content eligibility is claimed. Preserve the existing duplicate-intent and source-mismatch requirements."
+    }
+  ],
+  "prior_accepted_scope_comparison": [
+    {
+      "evidence": "environment/p08-result-cases.json",
+      "relation": "Root140/141 qualifies ordinary joint fresh F5 start and identical-marker retention at that endpoint. It does not observe this durable scheduler/status transition or ownership source gate."
+    },
+    {
+      "evidence": "presentation/P38-marker255-result782.json",
+      "relation": "Root415 qualifies joint Marker255/StartTick-1 retirement and release to visible cue15 in a fixed BuriedCity lifecycle. It does not establish JS startup retired, source ownership or immediate audio/caption erasure."
+    }
+  ],
+  "owner_coordination": "Presentation owner supplied exact five enum and two manual-case pointers, confirmed no additional exact policy transition witness, and agrees timing/ownership histories remain pending. No owner metadata lease taken or edit performed in this proposal.",
+  "proposed_changes_after_root_review": [
+    "Correct claimed_meaning only for enum219/220 to the precise source publication scopes, preserving their lane/native status and pending behavioral obligation.",
+    "For enum221/222/223 replace the false unknown-codec description with exact lifecycle meanings and source-only runtime_publication_lifecycle classification. Preserve not_run/N, original full rows, IDs and all history; no visual result or name/API change.",
+    "Append precise current-scope metadata to manual cases0/1 preserving original fields, source IDs, status, claims/acceptance/history. Source-only treatment of status literals must not exclude the broad startup timing/source or ownership behavioral cases."
+  ],
+  "bug_assessment": "No actionable production bug established. issued after cue-key deduplication and distinct later projector retirement are intentional distinctions to document, not grounds to change the state machine. The concrete defect is inventory prose describing JS state literals as unknown codec values.",
+  "source_provenance": [
+    {
+      "path": "v2/internal/game/scripts/mission_common.js",
+      "bytes": 14769,
+      "sha256": "c7673b325c2a608a5f1e8c60aff9d7cd2a955fdab96453c38267f62c2212840d",
+      "ranges": [
+        {
+          "first_line": 7,
+          "last_line": 25,
+          "purpose": "durable startup status transitions",
+          "slice_sha256": "29d975578bae98d3b18ab693fc4e3800161d25d2ccc6e458d3b7cb56741f6279"
+        },
+        {
+          "first_line": 31,
+          "last_line": 51,
+          "purpose": "one-shot key and ownership source",
+          "slice_sha256": "94d013832c1ee7ad8364c4295c09cd0d65ee0c75901c6049ff1db004ecddcf6f"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/mission_startup_presentation.go",
+      "bytes": 9498,
+      "sha256": "7241802e6ab880feae15645d1f0070de2bbb07c1bec07da0958d5f081526086a",
+      "ranges": [
+        {
+          "first_line": 14,
+          "last_line": 72,
+          "purpose": "qualified Playing clock and source capture",
+          "slice_sha256": "3652651bce473892e88cad943f6c95bd464dce7b4ad1a749e79da5eb6f72fb16"
+        },
+        {
+          "first_line": 81,
+          "last_line": 122,
+          "purpose": "issued source proof and startup projector",
+          "slice_sha256": "609023052b91eddab397688ce8e4a7930074a2c8464258aeaddabe450eb963ea"
+        },
+        {
+          "first_line": 136,
+          "last_line": 238,
+          "purpose": "host-only durable deadline/retry callback",
+          "slice_sha256": "681faadabd305e8867bd00442f534da21bcb2e08b2819de1454e72062b11781f"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/mission_presentation.go",
+      "bytes": 12993,
+      "sha256": "9b295c3212bc8104357b4774fb2de4bb9b832dca3c58ca4742eb3d1a69985002",
+      "ranges": [
+        {
+          "first_line": 21,
+          "last_line": 64,
+          "purpose": "source parser and publication guard",
+          "slice_sha256": "881860c4bf8f32e316fce20d7f7129f3c908eeb765ae8b9e619f957098c4fe88"
+        },
+        {
+          "first_line": 71,
+          "last_line": 104,
+          "purpose": "current owned-player and clock readiness",
+          "slice_sha256": "2d98c3a4e4642c7c15615fe39b3f73476ea052e8fbec84435f28e9cb25f97c39"
+        },
+        {
+          "first_line": 107,
+          "last_line": 160,
+          "purpose": "actual current authored F5 compatibility and guarded publication",
+          "slice_sha256": "b89663a19f5f2af416293bc529399c6f17c74e1f5794d7b35ce58ec066d31235"
+        },
+        {
+          "first_line": 173,
+          "last_line": 260,
+          "purpose": "source retirement, frozen original guard and distinct Go retirement map",
+          "slice_sha256": "7ad0c36dc6466ae74baccd19e16706dca8a77011bfcdaf786a054b8d1d610879"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/game/runtime.go",
+      "bytes": 17977,
+      "sha256": "af84994f38a19058da8be33a55151ae9443a59c801a2809a2bdbdc63f3a46d40",
+      "ranges": [
+        {
+          "first_line": 39,
+          "last_line": 67,
+          "purpose": "command versus durable snapshot state",
+          "slice_sha256": "d6d398d336e9e907e5f3954c56c3bc252a39d3482f78378ba299f47a5f3aa0e1"
+        },
+        {
+          "first_line": 244,
+          "last_line": 304,
+          "purpose": "bounded command payload excludes status/ownership",
+          "slice_sha256": "b4377a0a44935e1a178ec751342cc87c23ff15523a62f89d46dca1ad2c2ca6c5"
+        },
+        {
+          "first_line": 363,
+          "last_line": 401,
+          "purpose": "atomic snapshot/event/outbox commit",
+          "slice_sha256": "f67248fb079d645908dae3f41f1f6547a7427e8f740af922219d4dd561fe4ffd"
+        },
+        {
+          "first_line": 403,
+          "last_line": 484,
+          "purpose": "detached handler state and emitted command transaction",
+          "slice_sha256": "0cd5d6bfe366bebed2f425ac619d77089ceae96663674f4c6f1b73ae9eefe40a"
+        },
+        {
+          "first_line": 485,
+          "last_line": 503,
+          "purpose": "at-least-once drain, failure retains command",
+          "slice_sha256": "0940e674f25973f177bd04861e76b2a055e1f68d0177ce15333f11a6500a22ab"
+        }
+      ]
+    }
+  ],
+  "evidence_pins": [
+    {
+      "path": "v2/internal/game/authored_presentation_test.go",
+      "bytes": 7910,
+      "sha256": "b94e0d9d63010ee6d6b8704f8ffac5d2713418ec65a4e1a8caf7395016542386"
+    },
+    {
+      "path": "v2/internal/bap/mission_startup_presentation_test.go",
+      "bytes": 16430,
+      "sha256": "d5fa7132f7f44aafd37b12639a59e53504f4b2cf875cc97893fb337b87cf28b7"
+    },
+    {
+      "path": "v2/internal/bap/mission_presentation_test.go",
+      "bytes": 20700,
+      "sha256": "04455324ab089ca4addcd754f18fbbd636a247c61db7d52cdded7b73ebe5a133"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/inventory.json",
+      "bytes": 1308256,
+      "sha256": "aea1b5e8c8c930fd650df4c4b12821180dc2f17407ff0bea16d8d3ace34d6c33"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/mission-common-policy-cases-001.json",
+      "bytes": 9712,
+      "sha256": "60911a9dae7059966fd9e17abe700a14f60e3b6c6d8d46abc7052064b798789a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/p08-result-cases.json",
+      "bytes": 10413,
+      "sha256": "664d8db4c37c6d61126453857fd664cabded616f19dd5218fdb297b0fa5f6c88"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-marker255-result782.json",
+      "bytes": 30749,
+      "sha256": "d96f234af84f9acd946c9b3d019bcf4a90cea49a5c0cd7448e4604116f9114ab"
+    }
+  ],
+  "mutations": "This new review artifact only. No production/owner/master/ledger/status/source census mutation, native/controller/Go/build/test invocation or runtime lease."
+}

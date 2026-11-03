@@ -1,0 +1,77 @@
+{
+  "date_utc": "2026-10-27T19:29:45Z",
+  "status": "source-qualified State predicate/acknowledgement role; no native visual result",
+  "elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "dispatcher": {
+    "entry": "002346bc",
+    "opcode_read": "00234708",
+    "jump_table": "012e09a0",
+    "opcode": 103,
+    "opcode_hex": "67",
+    "exact_table_row_address": "012e0b3c",
+    "exact_table_row_hex": "00235f0c",
+    "target": "00235f0c"
+  },
+  "path": [
+    {
+      "address": "00235f20",
+      "meaning": "resolve category hash argument0",
+      "instruction": "48001981"
+    },
+    {
+      "address": "00235f38",
+      "meaning": "resolve task hash argument1",
+      "instruction": "48001969"
+    },
+    {
+      "address": "00235f50",
+      "meaning": "resolve tested state/status hash argument2",
+      "instruction": "48001951"
+    },
+    {
+      "address": "00235f64",
+      "meaning": "call0023ca60(category,task,state/status) and use returned Boolean",
+      "instruction": "48006afd"
+    },
+    {
+      "address": "0023cbe4",
+      "meaning": "resolve category/task through0022fc48",
+      "instruction": "4bff3065"
+    },
+    {
+      "address": "0023cc10",
+      "meaning": "call0095e320 with category/action indices and third hash",
+      "instruction": "48721711"
+    },
+    {
+      "address": "0023cc14",
+      "meaning": "preserve helper Boolean inr30 before returnedr3",
+      "instruction": "607e0000"
+    }
+  ],
+  "F40_comparison": {
+    "task_input": {
+      "generation_compare": "0021e610..0021e61c",
+      "input83_alloc": "0021e624",
+      "category_store": "0021e648..0021e64c",
+      "task_load_store": "0021e650..0021e658",
+      "state_forwarded_in_that_payload": false
+    },
+    "ack_gate": {
+      "command_state_load": "0021e860",
+      "native_predicate_call": "0021e9d0",
+      "false_branch": "0021e9d8 to0021ea10 without acknowledging",
+      "ack_store": "0021e9e4 toAI+978",
+      "failed_task_lookup_also_acknowledges": "0021e9ac..0021e9b0 branch0021e9dc"
+    }
+  },
+  "interpretation": "The same performance-interface Boolean predicate used by AI condition67 checks F40 State before generation acknowledgement. This is source evidence of a state/status check; it does not establish the concrete interface implementation, readable hash preimage or direct visual-setter semantics.",
+  "naming_recommendation": "Keep State unchanged. Correct the source comment that calls both Task and State authored graph nodes. Do not rename ExpectedState or infer a concrete status domain.",
+  "provisional_artifact_labels": {
+    "action50-neighborhood-disasm.txt": "Historical provisional filename only; its235f0c case is definitively predicate67.",
+    "generic-state-request-callers.json": "Historical provisional filename only;0023ca60 is a Boolean category/task/state predicate in the recovered caller."
+  },
+  "runtime_or_build": false,
+  "reversible_bound_task_ready": false,
+  "source_evidence_receipt_sha256": "dd41d37e0e20d78cb88b9bee4126cdd63f9bb2478100ff927acc7a4acdd24d30"
+}

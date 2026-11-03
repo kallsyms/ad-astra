@@ -1,0 +1,119 @@
+{
+  "review_id": "environment-director-type-root-accepted-001",
+  "date_utc": "2026-10-27T17:18:43.948706+00:00",
+  "owner": "presentation",
+  "executor": "environment",
+  "policy": "Acceptance companion only; immutable proposed map, seal, decoded originals and canonical case/source counts preserved.",
+  "root_review_id": "root-director-activity-types001",
+  "root_review_ordinal": 156,
+  "root_independent_receipt": {
+    "path": "director-type-root-independent-review001.json",
+    "sha256": "e36c63b43b7919df1f5d804c1388aa0d21b79fdb3f89a913597dc57aca44dc8d"
+  },
+  "sealed_mapping": {
+    "path": "director-type-evidence-map-001.json",
+    "sha256": "a2d5e66db1f5c1770a107b3171b10d6148ca55c6773cdc2f9a22bc3a8759ece3"
+  },
+  "sealed_bundle": {
+    "path": "director-type-evidence-seal-001.json",
+    "sha256": "b173d0e87a63f62409bb0f84f8bd3563d2729b68fdce29ce840e1f9179eb9684"
+  },
+  "cases": [
+    {
+      "id": "presentation::DirectorSelection.ActivityType",
+      "source_ids": [
+        "sym_7ff2802b92be047360ba495a"
+      ],
+      "dynamic_status": "verified-observational",
+      "scope": "Seven exact named category/activity-hash pairs are observed in original client selections, acknowledged on matching connection/context, and associated with same-run activity cards or cinematic frames. Five current-audit contexts and two historical cinematic contexts; not category-only causality.",
+      "remaining": "Playlist/Nightfall remain unverified; no generic category-only causality, closed-enum or all-content claim."
+    },
+    {
+      "id": "presentation::DirectorSelection.ActivityType=1686739444",
+      "source_ids": [
+        "sym_973c311e00fb0224865c70a0",
+        "sym_7ff2802b92be047360ba495a"
+      ],
+      "dynamic_status": "verified-observational",
+      "scope": "Exact native category/activity-hash association: Story; current-audit. Observed ordinary card and admission. Source/Args/sequence controls from the later block do not establish category-only behavior.",
+      "evidence_case": "presentation::DirectorSelection.ActivityType=1686739444",
+      "historical": false
+    },
+    {
+      "id": "presentation::DirectorSelection.ActivityType=1589650888",
+      "source_ids": [
+        "sym_89c392bd56645c6348e3f6bb",
+        "sym_7ff2802b92be047360ba495a"
+      ],
+      "dynamic_status": "verified-observational",
+      "scope": "Exact native category/activity-hash association: Social; current-audit. Native Tower association only. Does not establish fireteam, matchmaking, activityPlayerEvent branch or literal Social text.",
+      "evidence_case": "presentation::DirectorSelection.ActivityType=1589650888",
+      "historical": false
+    },
+    {
+      "id": "presentation::DirectorSelection.ActivityType=4110605575",
+      "source_ids": [
+        "sym_8289ec0fb678139832187f88",
+        "sym_7ff2802b92be047360ba495a"
+      ],
+      "dynamic_status": "verified-observational",
+      "scope": "Exact native category/activity-hash association: Strike; current-audit. Direct SABER only; no Nightfall/playlist, completion, matchmaking or modifier claim.",
+      "evidence_case": "presentation::DirectorSelection.ActivityType=4110605575",
+      "historical": false
+    },
+    {
+      "id": "presentation::DirectorSelection.ActivityType=1299744814",
+      "source_ids": [
+        "sym_2fe1dc1be65b59f61569f203",
+        "sym_7ff2802b92be047360ba495a"
+      ],
+      "dynamic_status": "verified-observational",
+      "scope": "Exact native category/activity-hash association: Cinematic; historical-2026-10-02. Historical film/admission association, not current-c3fa serving proof. Menu said A Guardian Rises; actual wire establishes City. Movie PNGs do not identify City by readable title.",
+      "evidence_case": "presentation::DirectorSelection.ActivityType=1299744814",
+      "historical": true
+    },
+    {
+      "id": "presentation::DirectorSelection.ActivityType=2201105581",
+      "source_ids": [
+        "sym_9e057cf1b195c8c3f3df8645",
+        "sym_7ff2802b92be047360ba495a"
+      ],
+      "dynamic_status": "verified-observational",
+      "scope": "Exact native category/activity-hash association: HangarCinematic; historical-2026-10-11. Historical automatic film association, not current-c3fa direct-entry support. hangar-progress2.png is already Orbit; the earlier normal-composition receipt was source/build only and is not used as live proof.",
+      "evidence_case": "presentation::DirectorSelection.ActivityType=2201105581",
+      "historical": true
+    },
+    {
+      "id": "presentation::DirectorSelection.ActivityType=3497767639",
+      "source_ids": [
+        "sym_c5ed0db0097991724200c650",
+        "sym_7ff2802b92be047360ba495a"
+      ],
+      "dynamic_status": "verified-observational",
+      "scope": "Exact native category/activity-hash association: Patrol; current-audit. Moon Patrol only. Root143 previously accepted F32 mask scope, not this category association.",
+      "evidence_case": "presentation::DirectorSelection.ActivityType=3497767639",
+      "historical": false
+    },
+    {
+      "id": "presentation::DirectorSelection.ActivityType=837773392",
+      "source_ids": [
+        "sym_f4f2e2d5a57cf7e3115ded1f",
+        "sym_7ff2802b92be047360ba495a"
+      ],
+      "dynamic_status": "verified-observational",
+      "scope": "Exact native category/activity-hash association: MoonRaid; current-audit. Crota normal Council only. Common activityPlayerEvent entry switch does not accept this category; that route boundary does not invalidate the category name.",
+      "evidence_case": "presentation::DirectorSelection.ActivityType=837773392",
+      "historical": false
+    }
+  ],
+  "unpromoted": [
+    "presentation::DirectorSelection.ActivityType=2889152536",
+    "presentation::DirectorSelection.ActivityType=575572995"
+  ],
+  "limits": [
+    "ActivityHash covaries with ActivityType; no isolated category mutation or generic all-content behavior proof.",
+    "No Playlist or Nightfall witness; no other enum value accepted by analogy.",
+    "No inferred matchmaking, difficulty, rewards, mission completion, automatic progression or unsupported entry-incident handling proof.",
+    "City-film frames show letterboxed moving-terrain context, not a readable City label or exact content identification independent of packet/source binding."
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "actor-starting-cursor-focused001",
+  "argv": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "./v2/internal/bap",
+    "-run",
+    "TestPrivateCursor|TestPrivateQuietCrota|TestVisualProbe",
+    "-count=1",
+    "-timeout=180s",
+    "-json"
+  ],
+  "cwd": "/tmp/d1-actor-starting-cursor001/plain001",
+  "start_unix": 1793563688.9538164,
+  "end_unix": 1793563739.2156715,
+  "exit_code": 0,
+  "environment": {
+    "GOMAXPROCS": "2",
+    "GOMEMLIMIT": "3GiB",
+    "GOFLAGS": "-p=2"
+  },
+  "affinity": [
+    0,
+    1
+  ],
+  "source_manifest_sha256": "0ed9bf18ea92c7833c9e928b279f4548b89f421056b7922ddc5ee74fa14e6456",
+  "log_sha256": "61c0d97f1135039c267cba93d8733bf29aa8ac4c3e7c6a5bbf8f91f978a4dc6d"
+}

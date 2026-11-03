@@ -1,0 +1,57 @@
+{
+  "id": "P40-paired-build1410",
+  "started_unix": 1793630063.5954034,
+  "builds": [
+    {
+      "leg": "A",
+      "argv": [
+        "taskset",
+        "-c",
+        "30,31",
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-trimpath",
+        "-o",
+        "/tmp/d1-awardXP-policy1410/bin/serverA1410",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "GOTOOLCHAIN": "go1.26.3",
+      "GOMAXPROCS": "2",
+      "started_unix": 1793630063.595429,
+      "finished_unix": 1793630081.3137581,
+      "returncode": 0,
+      "path": "/tmp/d1-awardXP-policy1410/bin/serverA1410",
+      "bytes": 162560847,
+      "sha256": "52ec9f8bc6a10c3d6b8cbc89a558dacc6c87ce1a05a90baf98d8cbdc411aae98"
+    },
+    {
+      "leg": "B",
+      "argv": [
+        "taskset",
+        "-c",
+        "30,31",
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-trimpath",
+        "-o",
+        "/tmp/d1-awardXP-policy1410/bin/serverB1410",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "GOTOOLCHAIN": "go1.26.3",
+      "GOMAXPROCS": "2",
+      "started_unix": 1793630081.546379,
+      "finished_unix": 1793630097.6858914,
+      "returncode": 0,
+      "path": "/tmp/d1-awardXP-policy1410/bin/serverB1410",
+      "bytes": 162560847,
+      "sha256": "e5459daf210169e12f2c427f31e64f4877cdbf8bd6441a7e4b0281fb21d7c19b"
+    }
+  ],
+  "all_5144_stage_pins_rechecked": true,
+  "status": "both_builds_pass",
+  "finished_unix": 1793630098.357038
+}

@@ -1,0 +1,37 @@
+{
+  "id": "actor-generation-root397-integration362",
+  "date": "2026-11-01",
+  "root_review": 397,
+  "canonical_root_review": 135,
+  "review_id": "root-actor-generation-canonical361",
+  "field_index": 0,
+  "field_id": "go.bap.ActorSensorState.Generation",
+  "ast_id": "sym_f2c8925580cc843c4055a0a5",
+  "canonical_case_id": "actors::runtime.f2.generation_ordinary_restart_replacement",
+  "inventory_before_sha256": "648673ba323da62c1986a2c17c5cf809616ccc9b4588236945cfab331c768581",
+  "inventory_after_sha256": "69c6009393026a662e462fe0b3671b6e94f15c462e3b2db0b8c7a366a9951755",
+  "previous_row": {
+    "id": "go.bap.ActorSensorState.Generation",
+    "source": {
+      "path": "v2/internal/bap/actor_sensor_state.go",
+      "line": 12
+    },
+    "type": "ActorSensorState",
+    "field": "Generation",
+    "go_type": "*uint32",
+    "group": "f2.actor_control",
+    "schema": "80800868",
+    "native_visual_status": "not_run_private_fixture_limitation",
+    "source_claim_status": "reviewed_production_name",
+    "claimed_meaning": "Actor allocation generation; a changed generation establishes a fresh controller lifetime.",
+    "scenario": "actor_allocation",
+    "effect_kind": "indirect_lifecycle",
+    "units": "31-bit unsigned",
+    "lifetime": "one authored actor controller generation",
+    "consumer": "native 0025697c; notes/fixed-actor-terminal-admission.md",
+    "ast_id": "sym_f2c8925580cc843c4055a0a5",
+    "current_trial_limit": "Root135 accepts the ordinary fixed-Shank Restart transition 1\u21922 with Enabled held true, actual reset=false/no sensed body, a new full actor/entity identity and visible replacement. No death, all numeric values, lower-generation restore or carrier generation claim."
+  },
+  "all_siblings_enums_other_sections_original_runtimecase_deep_held": true,
+  "new_experiment_or_source_coverage": false
+}

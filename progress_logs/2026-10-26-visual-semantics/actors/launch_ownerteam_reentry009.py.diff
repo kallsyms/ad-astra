@@ -1,0 +1,52 @@
+--- launch_ownerteam_reentry008.py
++++ launch_ownerteam_reentry009.py
+@@ -9,7 +9,7 @@
+ import time
+ 
+ ROOT = Path('/home/nickgregory/d1-visual-semantics-20261026/actors/moon-ownerteam007/runtime/evidence')
+-OUT = ROOT / 'probe/ownerteam-ordinary008'
++OUT = ROOT / 'probe/ownerteam-ordinary009'
+ HOST_ROOT = Path('/home/nickgregory/d1-visual-semantics-20261026/actors/moon-ownerteam007/runtime')
+ CLIENT = 'd1-visual-semantics-actors-20261026-client'
+ SERVER = 'd1-visual-semantics-actors-20261026-server'
+@@ -73,7 +73,7 @@
+ 
+ process = json.loads((OUT / 'process.json').read_text())
+ identity = (process['pid'], process['start_ticks'])
+-record = ROOT / 'probe/ownerteam-ordinary007/recording001.json'
++record = ROOT / 'probe/ownerteam-ordinary009/recording001.json'
+ assert json.loads(record.read_text())['status']=='recording'
+ result = {'status': 'starting', 'process': process}
+ preserve_setup = False
+@@ -158,7 +158,7 @@
+                 raise RuntimeError('operational startup stalled for 300 s without readiness or deployment; not a field cutoff')
+             time.sleep(.25)
+     print(json.dumps(dict(stage='native-ready', **result)), flush=True)
+-    field_command = ['python3', str(ROOT / 'tools/run_moon_ownerteam_continuous008.py'),
++    field_command = ['python3', str(ROOT / 'tools/run_moon_ownerteam_continuous009.py'),
+                      '--character', '0x200000000ef35ec8', '--pid', str(identity[0]),
+                      '--start-ticks', str(identity[1]), '--instance', instances[0],
+                      '--session', sessions[1], '--output', str(OUT / 'continuous001')]
+@@ -173,10 +173,10 @@
+             raise RuntimeError('ordinary Ghost setup refused; no terminal continuation')
+     else:
+         assert not (ROOT / 'probe/request.json').exists()
+-        continuation_command = ['python3', str(ROOT / 'tools/run_moon_ownerteam_ordinary008.py'),
++        continuation_command = ['python3', str(ROOT / 'tools/run_moon_ownerteam_ordinary009.py'),
+             '--baseline', str(OUT / 'baseline001/ordinary-binding.json'), '--held-dir', str(OUT / 'held001'),
+-            '--db', str(HOST_ROOT / 'server/actor-ownerteam007.sqlite'),
+-            '--trace', str(ROOT / 'server/traces-ownerteam007/decrypted_bap.jsonl'),
++            '--db', str(HOST_ROOT / 'server/actor-ownerteam009.sqlite'),
++            '--trace', str(ROOT / 'server/traces-ownerteam009/decrypted_bap.jsonl'),
+             '--instance', instances[0], '--output', str(OUT / 'ownerteam001')]
+         ordinary = subprocess.run(continuation_command)
+         result['OwnerTeam_execution'] = dict(command=continuation_command,
+@@ -200,7 +200,7 @@
+             cleanup.append(dict(command=command, code=item.returncode, stdout=item.stdout, stderr=item.stderr))
+         if record.exists() and json.loads(record.read_text())['status'] == 'recording':
+             command = ['python3', str(ROOT / 'tools/record_local_docker.py'), 'finish',
+-                       '--metadata', str(record), '--output', str(ROOT / 'client/ownerteam-ordinary008-original.mp4')]
++                       '--metadata', str(record), '--output', str(ROOT / 'client/ownerteam-ordinary009-original.mp4')]
+             item = subprocess.run(command, capture_output=True, text=True)
+             cleanup.append(dict(command=command, code=item.returncode, stdout=item.stdout, stderr=item.stderr))
+         item = subprocess.run(['docker', 'stop', CLIENT], capture_output=True, text=True)

@@ -1,0 +1,182 @@
+{
+  "id": "P20-Announcement-Template-retained-observation001",
+  "status": "pending_root_review",
+  "case_id": "presentation::AnnouncementStatus.Template",
+  "source_id": "sym_f56742c2d45c4adfaa2f2412",
+  "owner_index": 221,
+  "proposed_grade": "observational",
+  "scope": "Exact main S21 field4=bdd0284e selects the packaged dialog record whose layout supplies the observed orange flame/fist/wrench notice. Retained P07 title/body contrasts held this field; no isolated Template change or other dialog/template value is qualified.",
+  "producer": "AnnouncementStatus.Marshal calls enc.Varint(4,s.Template) then statusProtobuf(StatusOK,...); actual five complete S21 payloads independently reparsed below. Go carrier is uint64, native field is32-bit.",
+  "native_consumer": [
+    "Codec descriptor013c4080 has required field4/nativeuint32 at decoded+284; original descriptor/current raw bytes and pristine hash are retained.",
+    "0048b9b8 loads decoded+284; a nonzero value replaces the native default before being passed as a hash pointer to00748714. The Title/Body presence gate and conversion remain independent.",
+    "00748714 preserves the hash and calls0074757c with mode1. That routine binary-searches UI-global dialog records using count+198/relative+19c/stride32 and compares the record leading hash to the supplied value.",
+    "The matched record is copied by00747b84..bd0 into queued dialog fields; record+4 becomes the queued layout hash at+654. Custom text is copied separately.",
+    "The exact held dialog recordbdd0284e has layoutbdd0284e; the package root33-entry layout table maps this key to default-selector screen80814013. Equality of dialogID/layoutID is limited to this record."
+  ],
+  "raw_native_source": [
+    {
+      "path": "presentation/P20-Template-native-windows001.json",
+      "sha256": "9d88fb11f9192584e7fa90da18417dc8c27c874ad4b966ef4a88665e0ec0660c"
+    },
+    {
+      "path": "presentation/P21-reward-State-Template-native-windows001.json",
+      "sha256": "bd5c6b7f64267da76ef1ec7a628b0da5254af47609f9caa25975800912ac84fa",
+      "selected_window": "00747ae0..00747c20 only; reward.State window is unrelated"
+    }
+  ],
+  "native_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "selected_authored_record": {
+    "UI_globals_source": ".d1/runlogs/client-error-catalog-20260914/current-defs/80814001_ref-80802ae1_type-10_subtype-00.bin",
+    "UI_globals_full_sha256": "3571eaab8c75c9e90577e229ad2a714fa0e22949afd7837db0dd28cb52e1c36a",
+    "table_count": 443,
+    "descriptor_offset": "198",
+    "descriptor_raw_hex": "000001bb00002de4",
+    "rows_start": 12176,
+    "matched_ordinal": 307,
+    "record_offset": 22000,
+    "record_hex": "bdd0284ebdd0284e811c9dc5811c9dc5811c9dc5000000000000000000000000",
+    "layout_root_source": ".d1/runlogs/notice-templates-20260915/layout-rows/80814000_ref-810636c1_type-80_subtype-00.bin",
+    "layout_root_full_sha256": "a134f843b0de7280e4455be154b05f6aca7087b30eedb04e05ba93ede8ace15c",
+    "layout_table_header_hex": "0000062880814001000000210000003400000003000005ecffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000008080018400000021808023590000000000000000",
+    "layout_row_offset": "14c",
+    "layout_row_hex": "bdd0284e000000010000032c",
+    "selector_pair_offset": 1168,
+    "selector_pair_hex": "811c9dc580814013",
+    "prior_static_mapping": "progress_logs/evidence/20260915-server-dialogs/illustrated-templates.json",
+    "screen": "80814013",
+    "component": "80814039",
+    "bitmap_wrapper": "8081405f",
+    "texture_header": "8081407b",
+    "pixels": "80814083"
+  },
+  "retained_wire": {
+    "source_proof": "presentation/P07-announcement010-actual-wire.json",
+    "source_sha256": "ccd7b16709bc36078acfd747fa8277dd5e54de5ce5ebae1c2c0de6f37c5fb4e9",
+    "private_complete_prefix_sha256": "da15b770e6e5655b0e2e9f2a22947a3d12f5e126b2f30e31d7320b845bb191cf",
+    "session": "main-c2f6582e-5009-482b-92f5-45461ba67eb1",
+    "records": [
+      {
+        "request_frame": 15,
+        "response_frame": 16,
+        "context": 7,
+        "time_unix": 1793072660.641191,
+        "whole_payload_hex": "00c80a49416c706861206e6f7469636520626f64792e0a546865207365636f6e64206c696e6520737461797320666978656420647572696e6720746865207469746c6520636f6e74726173742e120f50303720414c504841205449544c4520ced0c0ee0b",
+        "payload_sha256": "6e412fb1e18f4ab927c9f0a5907f335278037be9810b90e944653dfdaf89ff4a",
+        "independently_decoded_fields": {
+          "1": "Alpha notice body.\nThe second line stays fixed during the title contrast.",
+          "2": "P07 ALPHA TITLE",
+          "4": 3184535630
+        },
+        "image": {
+          "name": "P07-notice-A1-010.capture.png",
+          "sha256": "ce2c6e999bcb0b95a1144734863067f23295dc3e9e3b3491caa9fb783f47e930",
+          "completion_unix": 1793072677.2548127
+        }
+      },
+      {
+        "request_frame": 43,
+        "response_frame": 44,
+        "context": 21,
+        "time_unix": 1793072722.406486,
+        "whole_payload_hex": "00c80a49416c706861206e6f7469636520626f64792e0a546865207365636f6e64206c696e6520737461797320666978656420647572696e6720746865207469746c6520636f6e74726173742e120e5030372042455441205449544c4520ced0c0ee0b",
+        "payload_sha256": "f866d11920902bb14388886cd8827a766b59d7c79a90544491380e984b3a16d8",
+        "independently_decoded_fields": {
+          "1": "Alpha notice body.\nThe second line stays fixed during the title contrast.",
+          "2": "P07 BETA TITLE",
+          "4": 3184535630
+        },
+        "image": {
+          "name": "P07-notice-TitleB-010.capture.png",
+          "sha256": "3cbd8dcd8da1ffb78155ac72839429f2247a9a856018523ae689b14adbeb0e9b",
+          "completion_unix": 1793072725.6505032
+        }
+      },
+      {
+        "request_frame": 55,
+        "response_frame": 56,
+        "context": 27,
+        "time_unix": 1793072748.6210968,
+        "whole_payload_hex": "00c80a49416c706861206e6f7469636520626f64792e0a546865207365636f6e64206c696e6520737461797320666978656420647572696e6720746865207469746c6520636f6e74726173742e120f50303720414c504841205449544c4520ced0c0ee0b",
+        "payload_sha256": "6e412fb1e18f4ab927c9f0a5907f335278037be9810b90e944653dfdaf89ff4a",
+        "independently_decoded_fields": {
+          "1": "Alpha notice body.\nThe second line stays fixed during the title contrast.",
+          "2": "P07 ALPHA TITLE",
+          "4": 3184535630
+        },
+        "image": {
+          "name": "P07-notice-AafterTitle-010.capture.png",
+          "sha256": "df06befd0b6ec5208a80f9742a9dbc8f8b62b68ef08eac8e40b324d42513b193",
+          "completion_unix": 1793072751.8943353
+        }
+      },
+      {
+        "request_frame": 61,
+        "response_frame": 62,
+        "context": 30,
+        "time_unix": 1793072759.9063869,
+        "whole_payload_hex": "00c80a5142657461206e6f7469636520626f64792e0a412064656c696265726174656c7920646966666572656e74207365636f6e64206c696e652076657269666965732074686520626f64792062696e64696e672e120f50303720414c504841205449544c4520ced0c0ee0b",
+        "payload_sha256": "ee6a2c42596c6a5dd609919495a9828971110d6e3a31b69426012bc671fa27f4",
+        "independently_decoded_fields": {
+          "1": "Beta notice body.\nA deliberately different second line verifies the body binding.",
+          "2": "P07 ALPHA TITLE",
+          "4": 3184535630
+        },
+        "image": {
+          "name": "P07-notice-BodyB-010.capture.png",
+          "sha256": "9a925ea153c83469442de8e7d508d3b2b215175cd06c698bb7381d9c90fdaa6c",
+          "completion_unix": 1793072763.1142635
+        }
+      },
+      {
+        "request_frame": 67,
+        "response_frame": 68,
+        "context": 33,
+        "time_unix": 1793072770.1709442,
+        "whole_payload_hex": "00c80a49416c706861206e6f7469636520626f64792e0a546865207365636f6e64206c696e6520737461797320666978656420647572696e6720746865207469746c6520636f6e74726173742e120f50303720414c504841205449544c4520ced0c0ee0b",
+        "payload_sha256": "6e412fb1e18f4ab927c9f0a5907f335278037be9810b90e944653dfdaf89ff4a",
+        "independently_decoded_fields": {
+          "1": "Alpha notice body.\nThe second line stays fixed during the title contrast.",
+          "2": "P07 ALPHA TITLE",
+          "4": 3184535630
+        },
+        "image": {
+          "name": "P07-notice-AafterBody-010.capture.png",
+          "sha256": "bdff46b71f0435faafc3e424d759250f6de49a875e7abccc1f56ff98bacdb805",
+          "completion_unix": 1793072773.4701972
+        }
+      }
+    ]
+  },
+  "selected_original": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P07-notice-A1-010.capture.png",
+    "name": "P07-notice-A1-010.capture.png",
+    "sha256": "ce2c6e999bcb0b95a1144734863067f23295dc3e9e3b3491caa9fb783f47e930",
+    "completion_unix": 1793072677.2548127
+  },
+  "owner_visual_inspection": "Original shows the orange flame/fist/wrench illustration, blue top border, supplied ALPHA title/body and Circle Dismiss. Hash verified; no bitmap synthesis or new trial.",
+  "accepted_nearby_anchors": [
+    {
+      "ledger_line": 46,
+      "review_id": "root-presentation-announcement-title-010"
+    },
+    {
+      "ledger_line": 47,
+      "review_id": "root-presentation-announcement-body-010"
+    }
+  ],
+  "prior_static_summary": {
+    "path": "progress_logs/evidence/20260915-server-dialogs/static-summary.json",
+    "sha256": "b441de730a0df2ddff63f4ea8fc68f727cf05cbb324c1a33615767eabc7e9b23"
+  },
+  "limits": [
+    "Observational one-value selector role only; no isolated causal Template contrast, arbitrary layout/asset ID, default0 behavior or all-template acceptance.",
+    "Template is a dialog-record selector. It is not an image URL, arbitrary user-supplied image, text color/format selector or general destination-unlock event.",
+    "Native consumes32bits; no values beyond32bits or uint64 truncation behavior tested.",
+    "No earned history/retail notice policy claim or Title/Body scope expansion; earlier exact Title/Body causality retained."
+  ],
+  "content_IDs_separate": true,
+  "new_runtime_or_source_change": false,
+  "inventory_edited": false
+}

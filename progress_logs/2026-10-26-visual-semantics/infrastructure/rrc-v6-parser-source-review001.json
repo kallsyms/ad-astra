@@ -1,0 +1,45 @@
+{
+  "reviewer": "visual_trial_callers",
+  "date": "2026-10-31",
+  "scope": "Read-only review of the minimal offline parser against selected local custom RPCS3 source; no capture, emulator operation, renderer change or new visual result by reviewer.",
+  "parser": "identity/inspect_rrc_v6.py",
+  "parser_sha256": "0f69308b6736fb5e443c58a596ec950e7f16ed519cbc687d8e079b281b975506",
+  "source_sha256": {
+    ".d1/rpcs3-src/rpcs3/Emu/RSX/RSXThread.cpp": "3ba91c1b9b7dfd0ac483386d7535d18460ebdbd1697577d79ab12a28cc518b91",
+    ".d1/rpcs3-src/rpcs3/Emu/RSX/Capture/rsx_replay.h": "337546a7fe03cd96f3af5830be284549194dc983d86a2777c90683eaf81e25a2",
+    ".d1/rpcs3-src/rpcs3/Emu/RSX/Capture/rsx_capture.cpp": "cba3675eaabc380e87fdf735af81c78e5e4daf0febfdb6cc5623a5e5be39185f",
+    ".d1/rpcs3-src/rpcs3/Emu/RSX/Capture/rsx_replay.cpp": "dff8c811fc74e8a5466e79ea38498e4c1171e7c83f9c7652050c26c7537e33f6",
+    ".d1/rpcs3-src/rpcs3/util/serialization.hpp": "0cb0bf9815bfaa6428c8441ad902e905a4b58eae33d16500431d7e406c5cc64b",
+    ".d1/rpcs3-src/rpcs3/Emu/RSX/RSXFIFO.cpp": "5a047a341a19eb4191dcbc535656585c2326445ee4064ab9e1e705d61370b3c3",
+    ".d1/rpcs3-src/rpcs3/Emu/RSX/rsx_methods.h": "ae73e6e6a8f6a8c966586733f2a90740cef489e9271497aca18bd845599b1ffd",
+    ".d1/rpcs3-src/rpcs3/Emu/RSX/Program/program_util.h": "81556ac0aedb4fc2d17e3e2eacccdf54d446d887c21e412924304f1df99fe48c"
+  },
+  "serialization_findings": [
+    "frame_capture_data serializes native RRC/version6/LE-format1, then tile_map, memory_map, memory_data_map, display_buffers_map, replay_commands and reg_state in that order.",
+    "Container counts use seven-bit little-endian VLE. Maps serialize each key then value; byte vectors serialize VLE length then raw bytes. Memory_block is16bytes plus8-byte map value; tile_state is432bytes plus8-byte map value; display_buffers_state is132bytes plus8-byte map value.",
+    "Replay command is two nativeu32 values, VLE-sized set ofu64 memory-state identifiers, then tile/displayu64 identifiers. Parser independently checks memory-state and content references and duplicate IDs for the two interpreted memory maps.",
+    "Ordinary frame capture reg_state contains544*4u32 transform-program words and0x10000bytes of registers:74240bytes total. Savestate-only transform constants are excluded by the source condition and this parser refuses any other tail extent.",
+    "Flip adds the first enum-valued NOP0x40 withvalue0. FIFO capture produces one-argument method headers normally; its three legacy ranges may append counted zero-header continuation arguments with the native nonincrement flag."
+  ],
+  "concrete_fix": "Original inspect() could replace an unfinished counted continuation with a new nonzero header. Owner added an explicit refusal before replacing pending state; reviewed final hash above.",
+  "focused_synthetic_checks": [
+    "Counted incrementing method updates both vertex-format rawregisters before a linked-memory snapshot.",
+    "Counted nonincrementing method updates the same rawregister twice before a linked-memory snapshot.",
+    "Interrupted continuation followed by newheader refuses.",
+    "Orphan zero-header continuation refuses.",
+    "Incomplete continuation at end refuses.",
+    "Absent referenced memory state refuses.",
+    "Truncated initial-state tail refuses.",
+    "Additional initial-state tail byte refuses.",
+    "Wrong RRC version refuses."
+  ],
+  "check_result": "9 passed using source-layout synthetic bytes; no real capture was parsed by this reviewer.",
+  "conclusion": "No further parser blocker for the already authorized bounded capture within the limits below.",
+  "limits": [
+    "Actual capture compatibility and complete-file decode remain separate evidence. This review pins local source, not an independently revalidated deployed RPCS3 binary.",
+    "Tile/display payloads and state identifiers are skipped rather than interpreted or reference-validated. Do not claim their complete state context.",
+    "Initial transform program is read but subsequent program/constant semantics are not modeled. Rawregister snapshots do not establish decoded vertex layout or vertex-program state.",
+    "A unique byte-range match establishes registered captured-memory association only. It does not establish active game mesh, draw index/vertex extent, UV mapping, rendered region or visible Hair2 meaning. Those joins require actual capture evidence.",
+    "No native calls, guest writes, capture replay, shader rewrite or guessed renderer formats were performed."
+  ]
+}

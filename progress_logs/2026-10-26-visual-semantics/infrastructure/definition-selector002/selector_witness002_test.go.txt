@@ -1,0 +1,128 @@
+package destinyapi
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/bap"
+	"github.com/kallsyms/ad-astra/v2/internal/identity"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+// This offline derivative uses actual API export, import and native inventory
+// producers. Only the definition-default talent-hash path is selected; no game
+// process, real account or external provider participates.
+func TestDefinitionSelectorProducerJoin002(t *testing.T) {
+	dir := os.Getenv("D1_DEFINITION_SELECTOR_DIR")
+	if dir == "" {
+		t.Skip("explicit offline output directory required")
+	}
+	ctx := t.Context()
+	server, sourceCharacter, _ := apiSetup(t)
+	store, err := server.Store.WithAccount(ctx, sourceCharacter.AccountID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	account, err := store.Account(ctx, sourceCharacter.AccountID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := "/D1/Platform/Destiny/2/Account/" + id(account.ParentKeyHex) + "/Character/" + id(sourceCharacter.RuntimeKeyHex) + "/Inventory/Summary/"
+	response := call(server, "GET", path, "", "")
+	if response.Code != 200 {
+		t.Fatal(response.Code, response.Body.String())
+	}
+	var envelope struct {
+		Response struct {
+			Data struct {
+				Items []json.RawMessage `json:"items"`
+			} `json:"data"`
+		} `json:"Response"`
+	}
+	if err := json.Unmarshal(response.Body.Bytes(), &envelope); err != nil {
+		t.Fatal(err)
+	}
+	var original, omitted json.RawMessage
+	var exported identity.Item
+	for _, raw := range envelope.Response.Data.Items {
+		var candidate identity.Item
+		if err := json.Unmarshal(raw, &candidate); err != nil {
+			t.Fatal(err)
+		}
+		if candidate.Hash == 2455559914 {
+			original = raw
+			var values map[string]any
+			if err := json.Unmarshal(raw, &values); err != nil {
+				t.Fatal(err)
+			}
+			delete(values, "talentGridHash") // Disclosed omission selects the real definition fallback.
+			omitted, err = json.Marshal(values)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := json.Unmarshal(omitted, &exported); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if len(original) == 0 || exported.TalentGridHash != 0 {
+		t.Fatal("owned Striker export or explicit fallback fixture missing")
+	}
+	definition, known := investment.APIItemByHash(exported.Hash)
+	if !known || definition.RawKind != 33478 || definition.BucketHash != 3284755031 || definition.TalentGridHash != 4027063972 {
+		t.Fatal("exact installed definition changed")
+	}
+	snapshot := identity.Snapshot{
+		MembershipType: 2, MembershipID: "disposable-definition-source",
+		Character:   identity.Character{Base: identity.CharacterBase{MembershipID: "disposable-definition-source", CharacterID: "source-titan", ClassType: 0}, Level: 1},
+		Progression: json.RawMessage(`{"levelProgression":{"progressionHash":1716568313,"currentProgress":0}}`),
+		Inventory:   identity.Inventory{Buckets: map[string][]identity.Bucket{"Equippable": {{Hash: definition.BucketHash, Items: []identity.Item{exported}}}}},
+	}
+	imported, err := store.ImportBungieCharacter(ctx, snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	items, err := store.ItemsForCharacter(ctx, imported.CharacterID)
+	if err != nil || len(items) != 1 || items[0].RawBAPKind != 33478 || items[0].Bucket != "subclass" {
+		t.Fatal("actual import did not resolve exact subclass category", items, err)
+	}
+	talents, err := store.ItemTalents(ctx, items[0].ID)
+	if err != nil || talents.Grid != 132 || talents.Progression != 109 {
+		t.Fatal("definition hash did not select the retained native grid/progression", talents, err)
+	}
+	payload, err := bap.BuildAPIInventoryUpdate(ctx, store, imported.CharacterID, 912)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := bap.ParseResourceListPayload(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var children []map[string]any
+	for _, parent := range list.Parents {
+		for _, child := range parent.Children {
+			children = append(children, map[string]any{
+				"parent_type": parent.Type, "parent_key": fmt.Sprintf("%016x", parent.Key),
+				"sequence": parent.Sequence, "token": fmt.Sprintf("%08x", child.Token),
+				"key": fmt.Sprintf("%016x", child.Key), "body_hex": hex.EncodeToString(child.Body),
+			})
+		}
+	}
+	record := map[string]any{
+		"case": "Striker_definition_defaults", "definition": definition,
+		"actual_source_API_item": original, "prepared_import_item": omitted,
+		"import_result": imported, "stored_item": items[0], "stored_talents": talents,
+		"children": children, "whole_resource_list_hex": hex.EncodeToString(payload),
+	}
+	raw, err := json.MarshalIndent(record, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "producer-record002.json"), raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+}

@@ -1,0 +1,57 @@
+{
+  "id": "Taniks-reader-late-target-reread-correction042",
+  "date": "2026-11-01",
+  "old041_preserved": true,
+  "review_finding": "Full target owner equality preceded the long Reader source/UI reread; target headers are outside that read log.",
+  "old_reproduction": {
+    "control": "test_target_recycled_during_final_source_reread_refuses setup, with original041 sample",
+    "injection": "At second read of source0137ee68, entity600000c0+0c owner24680001 becomes24e80001.",
+    "old_qualified": true,
+    "old_returned_owner": "0x24680001"
+  },
+  "correction": "Keep prior full target equality and repeat exact current_target equality after read.recheck, immediately before return.",
+  "native_source_or_scope_changes": false,
+  "tests": {
+    "command": "python3 -m unittest -v progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/test_read_taniks_ui042.py",
+    "local_methods": 12,
+    "local_exit": 0,
+    "actual_image": "e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+    "actual_image_methods": 12,
+    "actual_image_seconds": 0.129,
+    "actual_image_exit": 0,
+    "canary": "a3950x docker --rm --network none --cpus1 --memory768m --read-only --tmpfs /tmp; real helper imports, mocked native endpoints; no GPU/native/Go."
+  },
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/read_taniks_ui041.py",
+      "sha256": "1a790bfb3a6bc0c035043ca34f156b5dccffaaa430675ab346ad9be1b00e4637",
+      "bytes": 18549
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/test_read_taniks_ui041.py",
+      "sha256": "86444227a35b9abd463bc05c6f906954530c841523bbae19e59945b8f69a1680",
+      "bytes": 14081
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/read_taniks_ui042.py",
+      "sha256": "905725809ac3906ae44809f402a91cdb985c4ba72be809b27e2414544c0fd95a",
+      "bytes": 18859
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/test_read_taniks_ui042.py",
+      "sha256": "607b24799d888e2c68887a5006c681353d7f7028b23252739e6e3e3609890631",
+      "bytes": 14727
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/controls042.log",
+      "sha256": "bca5e76b859cd290f08a2a5105ed182e222253f5b061847966570d5e0738752c",
+      "bytes": 1378
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/reader-fix042.diff",
+      "sha256": "af46b1149e55d2a040f4c62bf7dfb4eef11895122feb43893fc80a3d6e6898b1",
+      "bytes": 777
+    }
+  ],
+  "plan_amendment": "Use reader042/test042; source040/041 and all remaining041 plan limits held. Root assigned future runtime a7950x254/row4, preserving live234;252 pair priority remains independent."
+}

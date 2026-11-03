@@ -1,0 +1,88 @@
+{
+  "status": "PASS",
+  "checks": {
+    "focused": "10top16inclPASS:7canonicaltemplatecontrols+F16singlebit/siblingcontrol+2actualC12dormantcontrols",
+    "staticcheck": {
+      "argv": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "cwd": "/tmp/d1-phase-index026/source026",
+      "start": 1793570925.6335785,
+      "end": 1793571015.2829947,
+      "GOMAXPROCS": 2,
+      "CGO_ENABLED": 0,
+      "exit": 0
+    },
+    "build": {
+      "argv": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/tmp/d1-phase-index026/bin/d1-v2-server026",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "cwd": "/tmp/d1-phase-index026/source026",
+      "start": 1793571015.283434,
+      "end": 1793571031.3212955,
+      "GOMAXPROCS": 2,
+      "CGO_ENABLED": 0,
+      "exit": 0
+    },
+    "race": "No newrace rerun for unchangedcanonicalprobe; inherited024actualC12 targetrace separatelypassed, no026raceclaim"
+  },
+  "source_generation_input": "a4dacb0f8328219b87cf0f5ea403164393c2b0a87bf3641f3d865c86cea926c3",
+  "effective_source_manifest": "ea0e62d6d0e15e17dc54d352ea56c2fd1aa21cf376156138a60befe9524162a7",
+  "binary": {
+    "path": "/tmp/d1-phase-index026/bin/d1-v2-server026",
+    "sha256": "aeef9ea8c48413211eedf3ad7538b2dbdbae3d2d5cc5ab97a495acffbd815ca3",
+    "bytes": 162683481
+  },
+  "artifacts": [
+    {
+      "name": "build026.json",
+      "bytes": 306,
+      "sha256": "22a97a6ca2802dc8f739d68c41102fdd95063c35ede047b58c9a99ab4ae79a62"
+    },
+    {
+      "name": "build026.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "focused026.json",
+      "bytes": 453,
+      "sha256": "67bb9847dfc496aee9d9b7e7c65cc607525e9e367dd4649f8a35f6239d8a4502"
+    },
+    {
+      "name": "focused026.log",
+      "bytes": 15034,
+      "sha256": "7a4865073d96e1a8790de45c9253ed29ea22abc5d1648a1f6bade42cf9718277"
+    },
+    {
+      "name": "probe-install026.json",
+      "bytes": 884,
+      "sha256": "362dc9f533a37c244a378a0b36eaecf1d13d2a50babdd351da1b8f8336d596f1"
+    },
+    {
+      "name": "source026.json",
+      "bytes": 464328,
+      "sha256": "ea0e62d6d0e15e17dc54d352ea56c2fd1aa21cf376156138a60befe9524162a7"
+    },
+    {
+      "name": "staticcheck026.json",
+      "bytes": 271,
+      "sha256": "672b6f27f59b5b0644896f0d25b92843054bacc3dbdf3cc6e3b37b8c1d9ada79"
+    },
+    {
+      "name": "staticcheck026.log",
+      "bytes": 76,
+      "sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+    }
+  ],
+  "scope": "Genericprivateprobe unchanged; only callerqualifiedCrota lifetime/PhaseIndex0\u21921 isauthorizedforthisexperiment. No newnativewrite/API/productionflag/missionorrespawnpolicy."
+}

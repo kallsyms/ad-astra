@@ -1,0 +1,57 @@
+{
+  "review_number": 247,
+  "created_utc": "2026-10-29T15:36:41.610547+00:00",
+  "review": {
+    "reviewer": "root",
+    "lane": "equipment",
+    "review_id": "root-equipment-item-dye-channel-routing003",
+    "case_ids": [
+      "equipment::sym_641f471225a8d6e8d370a0e0"
+    ],
+    "covered_source_ids": [
+      "sym_641f471225a8d6e8d370a0e0"
+    ],
+    "status": "inconclusive",
+    "decision": "needs-more-evidence",
+    "acceptance_scope": "No visual acceptance of db.ItemDye.Channel from this diagnostic placement. The sole prepared channel0/1/0 change routes the fixed palette through the normal producer and exact restoration succeeds, but the roster originals do not show a reliable material-region reversal.",
+    "independent_review": [
+      "Root fetched, SHA256-checked and viewed the three settled original Titan-hover images. All retain a white upper chest and brown center; pose/lighting and red/green renderer artifacts do not establish a channel-dependent reversal.",
+      "Independent source and six database comparisons cover all59 tables. The prepared target override changes only Channel0 to1 with Color3805 fixed, then restores the exact original preparation; ordinary runtime session/bookkeeping changes remain separately accounted for.",
+      "All three complete950-byte roster cards consume7595 bits plus5 zero padding bits. The held item/model/context emits A pairs0:3805/1:568/2:569, B0:567/1:3805/2:569, then exact A restoration. The normal resolver changes two Color leaves; transmitted channel indices remain0/1/2.",
+      "Current A/A2 complete card equals root139 accepted white B. Current B does not equal that earlier dark control, which had567/568/569. This negative does not contradict the prior held-channel Color result or identify the reason for the insensitive presentation.",
+      "Corrected runtime uses actual native Vulkan/LLVM configurations and three fresh qualified roster lifetimes. The first failed startup is setup-only. All owned processes stopped; original source database and71-file profile were preserved and GPU handed back."
+    ],
+    "not_claimed": [
+      "No visible channel-to-material mapping, isolated wire Channel effect or positive db.ItemDye.Channel verification.",
+      "No inference that the field is unused, incorrectly named or broken, and no proven cache, renderer or material-application cause.",
+      "No client material-memory readback, general palette interchangeability, all channel values or sibling promotion.",
+      "No downgrade of root139 Color or root243 DefaultDyes; no new follow-up palette sweep."
+    ],
+    "evidence": [
+      "equipment/item-dye-channel-root-inconclusive003.json",
+      "infrastructure/channel003-completed-run-independent-review001.json",
+      "equipment/eq-item-dye-channel-routing-003-result.json",
+      "equipment/re-item-dye-channel-001/pre-root-result003.json"
+    ]
+  },
+  "source_receipts": [
+    {
+      "path": "infrastructure/channel003-completed-run-independent-review001.json",
+      "sha256": "9dd2d181d9f3418a4e6d492a53ee90ba9fb3416a313a712e148cf9507e7fa113"
+    },
+    {
+      "path": "equipment/eq-item-dye-channel-routing-003-result.json",
+      "sha256": "ce3da46efc4248f4156fca80f3d03e02888ead3c8518c3e0c452c535c9098c68"
+    },
+    {
+      "path": "equipment/re-item-dye-channel-001/pre-root-result003.json",
+      "sha256": "ce3da46efc4248f4156fca80f3d03e02888ead3c8518c3e0c452c535c9098c68"
+    }
+  ],
+  "root_viewed_original_hashes": {
+    "A": "c60859aa957fecf79fbe4864faed9d941984d27180d5c49a7721c00ca4cbe8d7",
+    "B": "e33457c51cadbed251f3dd49803138c492305d9a4df829e9eae7643878a9e7d9",
+    "A2": "d3c9a18f5b7a312fd89b90d659b96b60391a0700084e72ea5fc491c6d4741c56"
+  },
+  "prior_positive_results_preserved": true
+}

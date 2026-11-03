@@ -1,0 +1,43 @@
+{
+  "role": "Constructed expected native fixtures, not new server or client evidence. Derived from exact root193 owned-reference Exclude original by changing only native two-bit operation at106/107.",
+  "origin_frame": 1032,
+  "origin_trace_sha256": "5866a0937475be95dfdb2d9c8bfd7aeaed9528f64071b0d3a68a310a46be2f7c",
+  "origin_record": {
+    "key": "4c63792c",
+    "variant": 33,
+    "index": 67,
+    "bits": 163,
+    "sha256": "731b866afb7d3e097bad9f162b8b58456cad5df587ff71f1041ac9ba0947fc94",
+    "payload_hex": "cb010012a48e22851ee020017ca4786c0e01b000a0"
+  },
+  "expected_operation_vectors": [
+    {
+      "stage": "setup-owned-include",
+      "operation": 0,
+      "payload_hex": "cb010012a48e22851ee020017c94786c0e01b000a0",
+      "bits": 163
+    },
+    {
+      "stage": "same-include-control",
+      "operation": 0,
+      "payload_hex": "cb010012a48e22851ee020017c94786c0e01b000a0",
+      "bits": 163
+    },
+    {
+      "stage": "owned-exclude",
+      "operation": 1,
+      "payload_hex": "cb010012a48e22851ee020017ca4786c0e01b000a0",
+      "bits": 163
+    },
+    {
+      "stage": "owned-include-restored",
+      "operation": 0,
+      "payload_hex": "cb010012a48e22851ee020017c94786c0e01b000a0",
+      "bits": 163
+    }
+  ],
+  "source_windows": [
+    "player-reference-windows001.json",
+    "../identity/filter-operation-qualified-native-windows001.json"
+  ]
+}

@@ -1,0 +1,55 @@
+--- a/P09-run024.py
++++ b/P09-run025.py (namespace normalized)
+@@ -88,16 +88,13 @@
+     context = json.loads((PROBE / 'context-active.json').read_text())
+     pid = json.loads(run(EXEC + ['python3', '/run/tools/rpcs3ctl.py', 'status']))['tracked_pid']
+     cached = native('initial')
++    capture_count_frame('A-natural', 1)
+     send('capture', 'capture', 'source', 'source')
+-    send('A-control', 'publish', 'source', 'source')
+-    capture_count_frame('A-control', 1)
+     send('B-null', 'publish', 'source', 'null')
+     b_written = True
+-    native('B-null-before', cached)
+     capture_count_frame('B-null', 0)
+     send('A-restore', 'restore', 'null', 'source')
+     restored = True
+-    native('A-restore-before', cached)
+     capture_count_frame('A-restore', 1)
+ except Exception as error:
+     failure = repr(error)
+--- a/P09-scope024.py
++++ b/P09-scope025.py (namespace normalized)
+@@ -64,10 +64,12 @@
+ assert r.returncode==0,(r.stdout,r.stderr)
+ identity=json.loads(identity_path.read_text())
+ if tag=='active':assert objective['mask']==identity['group_mask']
+-monitor_command=[str(root/'bin/d1-sensor-inspect-progress-source'),'-input',str(prefix),'-conn',str(conn),'-key','25211add','-variant','28','-index','221','-native-field','2']
+-monitor_report=json.loads(subprocess.run(monitor_command,capture_output=True,text=True,check=True).stdout)
+-assert not monitor_report['failures'] and len(monitor_report['latest'])==1,monitor_report
+-monitor=monitor_report['latest'][0]
++# The positive gate already decoded this exact F28 observation. Reuse its
++# original output; the capture and every writer revalidate retained native sense.
++monitor_report=json.loads((evidence/'P09-source024-positive-monitor.json').read_text())
++observations=[row for row in monitor_report['latest'] if row['connection']==conn]
++assert not monitor_report['failures'] and len(observations)==1,monitor_report
++monitor=observations[0]
+ record=monitor['record'];values=record['native_fields']
+ assert values['0']==1 and values['2']==0x80000001 and values['3']==0x80000000+event['occurrence'],monitor
+ assert record.get('load_epoch',0)==objective['epoch'] and record['sequence']>0
+--- a/P09-prepare024.py
++++ b/P09-prepare025.py (namespace normalized)
+@@ -80,7 +80,12 @@
+                         x['record']['native_fields']['2'] == 0x80000001 and
+                         x['record']['native_fields']['3'] == 0x80000000 + event['occurrence']]
+             if not report['failures'] and len(positive) == 1:
+-                record('positive_deploy_gate', remaining_millis=remaining, event=event, monitor=positive[0])
++                monitor_path = EVIDENCE / 'server/P09-source024-positive-monitor.json'
++                with monitor_path.open('x') as stream:
++                    json.dump(report, stream, indent=2)
++                    stream.write('\n')
++                record('positive_deploy_gate', remaining_millis=remaining, event=event, monitor=positive[0],
++                       saved_monitor_report=str(monitor_path))
+                 break
+         if event and event['phase'] not in ('scheduled', 'deploy'):
+             raise RuntimeError('ordinary Deploy ended before sensitive baseline')

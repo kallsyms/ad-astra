@@ -144,6 +144,9 @@ func (s *Session) observeFireteamTarget(ctx context.Context, body []byte) error 
 		}
 	}
 	for _, subscriber := range s.server.Registry.sessionsForRole("main") {
+		if err := subscriber.refreshPeerDetails(ctx, s); err != nil {
+			slog.Warn("public details update failed", "session_id", subscriber.id, "err", err)
+		}
 		if publicChanged && subscriber != s {
 			if err := subscriber.sendPublicJoinState(ctx, key, publicChild); err != nil {
 				slog.Warn("public joinability update failed", "session_id", subscriber.id, "err", err)

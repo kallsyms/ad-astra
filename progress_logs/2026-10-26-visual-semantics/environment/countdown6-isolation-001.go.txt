@@ -1,0 +1,137 @@
+package bap
+
+import (
+	"bytes"
+	"fmt"
+	"strings"
+	"time"
+)
+
+const environmentCountdown6Prefix = "ENV-COUNTDOWN6-001-"
+
+// This is a fixed HUD prerequisite, not a timer-field experiment. The native
+// nonrunning getter returns stored RemainingTicks without advancing or clamping.
+// A positive stored value avoids a deadline or resampling during Phase3/6/3.
+func environmentCountdown6Timer() missionTimerState {
+	return missionTimerState{ActivityTimerState{
+		MaxElapsedTicks: 300, RemainingTicks: 300, Rate: 1,
+	}}
+}
+
+func environmentCountdown6Lifetime(phase ActivityLifetimePhase) ActivityLifetimeState {
+	state := initialActivityLifetimeState(phase)
+	state.Unknown01 = 0
+	state.Unknown02 = false
+	state.PhaseIndex = 3
+	state.MapBubble = 7
+	state.Parameters = []ActivityLifetimeParameter{{
+		Key: 0x6620573f, Value: &SensorParameter{Boolean: true},
+	}}
+	return state
+}
+
+func environmentCountdown6SameRecord(a, b missionSensorState) bool {
+	x, xerr := a.record(false)
+	y, yerr := b.record(false)
+	return xerr == nil && yerr == nil && x.Bits == y.Bits && bytes.Equal(x.Data, y.Data)
+}
+
+type environmentCountdown6Guard struct {
+	visualProbePublicationGuard
+	priorLifetime ActivityLifetimeState
+	setup         bool
+	deadline      int64
+}
+
+func (guard environmentCountdown6Guard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if err := guard.visualProbePublicationGuard.validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	if time.Now().UnixMilli() >= guard.deadline || core.Catalog != "restoration" ||
+		core.Role != SelectedAccountPrimaryStream || core.Join.Identity.CharacterKey != 0x200000000ef35ec8 ||
+		core.lifetimeSensorKey() != (StorySensorKey{storyCommonRegistry, 16, 3}) ||
+		core.activityTimerSensorKey() != (StorySensorKey{storyCommonRegistry, 17, 2}) {
+		return errStoryPublicationScope
+	}
+	lifetime, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	if !ok || !environmentCountdown6SameRecord(lifetime, guard.priorLifetime) {
+		return fmt.Errorf("Countdown6 predecessor lifetime changed before publication")
+	}
+	timer, exists := core.MissionAuthority[core.activityTimerSensorKey()]
+	if guard.setup {
+		if exists {
+			return fmt.Errorf("Countdown6 setup acquired another owned timer")
+		}
+		return nil
+	}
+	held, typed := timer.(missionTimerState)
+	if !exists || !typed || !environmentCountdown6SameRecord(held, environmentCountdown6Timer()) {
+		return fmt.Errorf("Countdown6 held timer changed before publication")
+	}
+	return nil
+}
+
+// Only this exact private setup may establish the otherwise absent retained
+// timer. Ordinary requests and normal Results publication remain unchanged.
+// Setup emits F17 plus F16 through the existing projector and shared writer;
+// every measured leg emits F16 alone with a guarded, unchanged positive F17.
+func environmentCountdown6Commands(request visualSemanticsProbeRequest, baseline visualProbeBaseline, command storySensorCommand) ([]storySensorCommand, error) {
+	if !strings.HasPrefix(request.CaseID, environmentCountdown6Prefix) {
+		return []storySensorCommand{command}, nil
+	}
+	setup := false
+	phase, predecessor := ActivityLifetimePlaying, ActivityLifetimePlaying
+	switch request.CaseID {
+	case environmentCountdown6Prefix + "setup":
+		setup = true
+	case environmentCountdown6Prefix + "A-control3":
+	case environmentCountdown6Prefix + "B-countdown6":
+		phase = ActivityLifetimeCountdown
+	case environmentCountdown6Prefix + "A2-playing3":
+		predecessor = ActivityLifetimeCountdown
+	default:
+		return nil, fmt.Errorf("unknown Countdown6 private case")
+	}
+	probeGuard, ok := command.PublicationGuard.(visualProbePublicationGuard)
+	if !ok || probeGuard.Baseline.Core != baseline.Core || probeGuard.Baseline.Session != baseline.Session ||
+		request.Domain != "lifetime" || request.Catalog != "restoration" ||
+		request.Registry != storyCommonRegistry || request.Family != 16 || request.SensorName != "lifetime" ||
+		request.ExpectedSessionID == "" || request.DeadlineUnixMilli <= time.Now().UnixMilli() ||
+		command.Role != 1 || command.Registry != storyCommonRegistry || command.Family != 16 || command.Name != "lifetime" ||
+		command.Restart || command.RetainWorld || command.ResumeAllocation ||
+		baseline.Core == nil || baseline.Core.Catalog != "restoration" || baseline.Core.Role != SelectedAccountPrimaryStream ||
+		baseline.Core.Join.Identity.CharacterKey != 0x200000000ef35ec8 ||
+		baseline.Domain != "lifetime" || baseline.Key != (StorySensorKey{storyCommonRegistry, 16, 3}) ||
+		baseline.Current.Index != 56 || baseline.Current.Ordinal != 56 || baseline.Current.Hash != 782826392 ||
+		baseline.Epoch != 0 {
+		return nil, fmt.Errorf("Countdown6 case lacks its exact Restoration ownership")
+	}
+	if setup && request.Action != "setup" || !setup && (request.Action != "publish" || request.Field != "/Phase") {
+		return nil, fmt.Errorf("Countdown6 case has the wrong operation")
+	}
+	want := environmentCountdown6Lifetime(phase)
+	actual, ok := command.State.(ActivityLifetimeState)
+	if !ok || !environmentCountdown6SameRecord(actual, want) {
+		return nil, fmt.Errorf("Countdown6 case changed a held lifetime field")
+	}
+	var captured ActivityLifetimeState
+	if err := visualProbeDecode(baseline.State, &captured); err != nil {
+		return nil, err
+	}
+	prior := environmentCountdown6Lifetime(predecessor)
+	if setup {
+		prior = captured
+	} else if !environmentCountdown6SameRecord(captured, environmentCountdown6Lifetime(ActivityLifetimePlaying)) {
+		return nil, fmt.Errorf("Countdown6 measured baseline is not the prepared playable state")
+	}
+	guard := environmentCountdown6Guard{probeGuard, prior, setup, request.DeadlineUnixMilli}
+	command.PublicationGuard = guard
+	if !setup {
+		return []storySensorCommand{command}, nil
+	}
+	timer := storySensorCommand{
+		Role: 1, Registry: storyCommonRegistry, Family: 17, Name: "lifetime_timer",
+		State: environmentCountdown6Timer(), PublicationGuard: guard,
+	}
+	return []storySensorCommand{timer, command}, nil
+}

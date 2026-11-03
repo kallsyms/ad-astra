@@ -1,0 +1,29 @@
+{
+  "command": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "-v",
+    "./v2/internal/bap",
+    "-run",
+    "^(TestVisualAttack.*|TestOwnedWeaponStatsMatchHardwareGrant|TestWorldBuildUsesOwnedTalentsAndClearsPreviousAbilities)$",
+    "-count=1"
+  ],
+  "cwd": "/home/nickgregory/d1-visual-semantics-20261026/equipment/attack-source",
+  "exit_code": 0,
+  "seconds": 21.398423194885254,
+  "log": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/attack-probe-staging-001/focused-tests-002.log",
+  "log_sha256": "ddacf1168d326393cf41614e5c43d8c49f0bce14687fa14477d3c2056799899a",
+  "top_level_results": [
+    "--- PASS: TestWorldBuildUsesOwnedTalentsAndClearsPreviousAbilities (0.01s)",
+    "--- PASS: TestOwnedWeaponStatsMatchHardwareGrant (0.01s)",
+    "--- PASS: TestVisualAttackRequestBounds (0.00s)",
+    "--- PASS: TestVisualAttackGuardRefusesBeforeVectorMutation (0.00s)",
+    "--- PASS: TestVisualAttackOtherCharacterDoesNotReadRequest (0.00s)",
+    "--- PASS: TestVisualAttackBuilderJournalFailureStopsOutput (0.00s)",
+    "--- PASS: TestVisualAttackCompleteWorldSoleScalarAndRestore (0.02s)"
+  ],
+  "build_attempted": false,
+  "runtime_started": false
+}

@@ -1,0 +1,71 @@
+{
+  "time": 1793186653.91444,
+  "scope": "offline original guarded entry with stubbed IO; no runtime",
+  "source_sha256": "24faa1d6bdb6f4536be6b8e8d8c12f1cce2f3ca9a88d8ab78b541c4530776df5",
+  "original_fixture": {
+    "path": "/Users/nickgregory/dev/d1/progress_logs/2026-10-26-visual-semantics/environment/countdown6-entry-fixture-002.json",
+    "sha256": "4871f27297033c08df82896d685df932ae9a1dcafa26c775042670430008faa1",
+    "held_native_camera_mode": 4,
+    "negative_camera_mode": 0
+  },
+  "client_scenarios": [
+    {
+      "case": "success",
+      "passed": true,
+      "failure": null,
+      "action_count": 5,
+      "flushed_rejections": 0,
+      "guest_memory_writes": 0,
+      "field_publications": 0
+    },
+    {
+      "case": "following-mode0",
+      "passed": true,
+      "failure": {
+        "type": "AssertionError",
+        "representation": "AssertionError('native Restoration admission deadline')"
+      },
+      "action_count": 1,
+      "flushed_rejections": 480,
+      "guest_memory_writes": 0,
+      "field_publications": 0
+    },
+    {
+      "case": "input-refused",
+      "passed": true,
+      "failure": {
+        "type": "RuntimeError",
+        "representation": "RuntimeError('checked command refused; no retry: ordinary-r1.json')"
+      },
+      "action_count": 2,
+      "flushed_rejections": 0,
+      "guest_memory_writes": 0,
+      "field_publications": 0
+    },
+    {
+      "case": "no-movement",
+      "passed": true,
+      "failure": {
+        "type": "AssertionError",
+        "representation": "AssertionError()"
+      },
+      "action_count": 3,
+      "flushed_rejections": 0,
+      "guest_memory_writes": 0,
+      "field_publications": 0
+    },
+    {
+      "case": "no-tick-progress",
+      "passed": true,
+      "failure": {
+        "type": "AssertionError",
+        "representation": "AssertionError()"
+      },
+      "action_count": 4,
+      "flushed_rejections": 0,
+      "guest_memory_writes": 0,
+      "field_publications": 0
+    }
+  ],
+  "passed": true
+}

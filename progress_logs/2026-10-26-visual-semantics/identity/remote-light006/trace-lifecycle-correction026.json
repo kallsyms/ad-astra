@@ -1,0 +1,101 @@
+{
+  "id": "identity.getter025.trace-readiness-correction026",
+  "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+  "retained_source": "epyc2:/tmp/d1-visual-semantics-20261026/rpcn34/source",
+  "source_files": [
+    {
+      "path": "rpcs3/Emu/GDB.cpp",
+      "source_sha256": "bb652d6f9e73cf27bef2ac4e5dc923135d212a1e84fca2b5e5483ee4b48630b4",
+      "windows": [
+        {
+          "start_line": 1249,
+          "stop_line_inclusive": 1287,
+          "text": "}\n\nbool gdb_thread::add_d1_tracepoint(u32 addr, bool persistent)\n{\n\tif (addr == INVALID_PTR || ppu_breakpoints.contains(addr))\n\t{\n\t\treturn false;\n\t}\n\n\t{\n\t\tstd::lock_guard lock(ppu_d1_trace_mutex);\n\t\tif (ppu_d1_tracepoints.contains(addr))\n\t\t{\n\t\t\tif (persistent)\n\t\t\t{\n\t\t\t\tppu_d1_persistent_tracepoints.insert(addr);\n\t\t\t}\n\t\t\tppu_d1_trace_counts.try_emplace(addr, 0);\n\t\t\treturn true;\n\t\t}\n\t}\n\n\tif (!ppu_breakpoint(addr, true))\n\t{\n\t\treturn false;\n\t}\n\n\t{\n\t\tstd::lock_guard lock(ppu_d1_trace_mutex);\n\t\tppu_d1_tracepoints.insert(addr);\n\t\tif (persistent)\n\t\t{\n\t\t\tppu_d1_persistent_tracepoints.insert(addr);\n\t\t}\n\t\tppu_d1_trace_counts.try_emplace(addr, 0);\n\t}\n\n\treturn true;\n}\n",
+          "sha256": "2bd02dd394dd23fd9c5df4cb25b91898074bb423554c83be9b4852597699db45"
+        },
+        {
+          "start_line": 1352,
+          "stop_line_inclusive": 1400,
+          "text": "\n\tconst char* raw = std::getenv(\"RPCS3_D1_TRACE\");\n\tif (!raw || !raw[0])\n\t{\n\t\traw = std::getenv(\"RPCS3_D1_TRACEPOINTS\");\n\t}\n\tif (raw && raw[0])\n\t{\n\t\tstd::string_view text(raw);\n\t\tusz count = 0;\n\t\tfor (usz start = 0; start < text.size();)\n\t\t{\n\t\t\twhile (start < text.size() && (text[start] == ',' || text[start] == ';' || text[start] == ' ' || text[start] == '\\t' || text[start] == '\\n'))\n\t\t\t{\n\t\t\t\tstart++;\n\t\t\t}\n\n\t\t\tusz end = start;\n\t\t\twhile (end < text.size() && text[end] != ',' && text[end] != ';' && text[end] != ' ' && text[end] != '\\t' && text[end] != '\\n')\n\t\t\t{\n\t\t\t\tend++;\n\t\t\t}\n\n\t\t\tstd::string_view token = text.substr(start, end - start);\n\t\t\tif (token.starts_with(\"0x\") || token.starts_with(\"0X\"))\n\t\t\t{\n\t\t\t\ttoken.remove_prefix(2);\n\t\t\t}\n\n\t\t\tu32 addr = 0;\n\t\t\tconst auto [ptr, err] = std::from_chars(token.data(), token.data() + token.size(), addr, 16);\n\t\t\tif (!token.empty() && err == std::errc() && ptr == token.data() + token.size() && addr != INVALID_PTR)\n\t\t\t{\n\t\t\t\tppu_d1_prearm_pending.insert(addr);\n\t\t\t\tstd::lock_guard lock(ppu_d1_trace_mutex);\n\t\t\t\tppu_d1_trace_counts.try_emplace(addr, 0);\n\t\t\t\tcount++;\n\t\t\t}\n\n\t\t\tstart = end;\n\t\t}\n\n\t\tif (count)\n\t\t{\n\t\t\tGDB.notice(\"D1 prearm requested %u tracepoint(s) from RPCS3_D1_TRACE.\", static_cast<u32>(count));\n\t\t}\n\t}\n\n\tconst char* raw_trace_mem = std::getenv(\"RPCS3_D1_TRACE_MEM\");\n",
+          "sha256": "5b247beb4bda7a3140dbed3bbac156a77457551f664e4064382e78f823e69d8a"
+        },
+        {
+          "start_line": 1609,
+          "stop_line_inclusive": 1637,
+          "text": "void gdb_thread::try_prearm_d1_tracepoints()\n{\n\tload_d1_trace_env();\n\n\tif (ppu_d1_prearm_pending.empty() && ppu_d1_prearm_mem_pending.empty())\n\t{\n\t\treturn;\n\t}\n\n\tconst u64 now = get_system_time();\n\tif (ppu_d1_next_prearm_attempt && now < ppu_d1_next_prearm_attempt)\n\t{\n\t\treturn;\n\t}\n\tppu_d1_next_prearm_attempt = now + 10000;\n\n\tfor (auto it = ppu_d1_prearm_pending.begin(); it != ppu_d1_prearm_pending.end();)\n\t{\n\t\tconst u32 addr = *it;\n\t\tif (add_d1_tracepoint(addr, true))\n\t\t{\n\t\t\tGDB.notice(\"D1 prearmed tracepoint 0x%08x.\", addr);\n\t\t\tit = ppu_d1_prearm_pending.erase(it);\n\t\t\tcontinue;\n\t\t}\n\n\t\tit++;\n\t}\n\n",
+          "sha256": "059bea1e12c0bee548c4896b14da3e0842c859128cedcc2d586af3fb35169da2"
+        },
+        {
+          "start_line": 1709,
+          "stop_line_inclusive": 1756,
+          "text": "void gdb_thread::clear_breakpoints()\n{\n\tfor (const u32 addr : ppu_breakpoints)\n\t{\n\t\tppu_breakpoint(addr, false);\n\t}\n\n\tppu_breakpoints.clear();\n\t{\n\t\tstd::lock_guard lock(ppu_breakpoint_conditions_mutex);\n\t\tppu_breakpoint_conditions.clear();\n\t}\n\t{\n\t\tstd::lock_guard lock(ppu_d1_trace_mutex);\n\t\tfor (auto it = ppu_d1_tracepoints.begin(); it != ppu_d1_tracepoints.end();)\n\t\t{\n\t\t\tconst u32 addr = *it;\n\t\t\tif (ppu_d1_persistent_tracepoints.contains(addr))\n\t\t\t{\n\t\t\t\tit++;\n\t\t\t\tcontinue;\n\t\t\t}\n\n\t\t\tppu_breakpoint(addr, false);\n\t\t\tppu_d1_trace_counts.erase(addr);\n\t\t\tppu_d1_trace_conditions.erase(addr);\n\t\t\tfor (auto condition_it = ppu_d1_trace_mem_conditions.begin(); condition_it != ppu_d1_trace_mem_conditions.end();)\n\t\t\t{\n\t\t\t\tif (condition_it->pc == addr)\n\t\t\t\t{\n\t\t\t\t\tcondition_it = ppu_d1_trace_mem_conditions.erase(condition_it);\n\t\t\t\t\tcontinue;\n\t\t\t\t}\n\t\t\t\tcondition_it++;\n\t\t\t}\n\t\t\tit = ppu_d1_tracepoints.erase(it);\n\t\t}\n\n\t\tif (ppu_d1_tracepoints.empty())\n\t\t{\n\t\t\tppu_d1_trace_counts.clear();\n\t\t\tppu_d1_trace_hits.clear();\n\t\t\tppu_d1_trace_hits_by_pc.clear();\n\t\t\tppu_d1_trace_conditions.clear();\n\t\t\tppu_d1_trace_mem_conditions.clear();\n\t\t}\n\n\t\tfor (auto it = ppu_d1_mem_trace_watches.begin(); it != ppu_d1_mem_trace_watches.end();)\n",
+          "sha256": "77495b57a31aae83515dc65acc16c0ff68c8c3faabea8fa292ab09ea5fe24f13"
+        },
+        {
+          "start_line": 1864,
+          "stop_line_inclusive": 1887,
+          "text": "void gdb_thread::close_client()\n{\n\tclear_breakpoints();\n\n\tif (selected_thread && selected_thread->state.none_of(cpu_flag::exit))\n\t{\n\t\tselected_thread->add_remove_flags({}, cpu_flag::dbg_pause);\n\t}\n\n\tif (Emu.IsPaused())\n\t{\n\t\tEmu.Resume();\n\t}\n\n\tselected_thread.reset();\n\tcontinue_ops_thread_id = ANY_THREAD;\n\tgeneral_ops_thread_id = ANY_THREAD;\n\tpaused = false;\n\tpausedBy = 0;\n\tclient_interrupt = false;\n\tclient_disconnected = false;\n\n\tif (client_socket != -1)\n\t{\n",
+          "sha256": "8d207a073794e99628818324a300d483f1404d5b598cd039019d4f9014181de8"
+        },
+        {
+          "start_line": 2147,
+          "stop_line_inclusive": 2155,
+          "text": "bool gdb_thread::cmd_detach(gdb_cmd&)\n{\n\tGDB.notice(\"Detach command issued\");\n\tsend_cmd_ack(\"OK\");\n\tclose_client();\n\treturn false;\n}\n\nbool gdb_thread::cmd_continue_support(gdb_cmd&)\n",
+          "sha256": "f95b38afef7265199e8d1e494a3871b5305f20725e029b308e3f0261c2777c87"
+        },
+        {
+          "start_line": 2997,
+          "stop_line_inclusive": 3028,
+          "text": "{\n\tstart_server();\n\n\tfor (u64 sleep_until = get_system_time(); server_socket != -1 && thread_ctrl::state() != thread_state::aborting;)\n\t{\n\t\ttry_prearm_d1_tracepoints();\n\n\t\tsockaddr_in client;\n\t\t\tsocklen_t client_len = sizeof(client);\n\t\t\tclient_socket = static_cast<int>(accept(server_socket, reinterpret_cast<struct sockaddr*>(&client), &client_len));\n\t\t\tclient_disconnected = false;\n\n\t\tif (client_socket == -1)\n\t\t{\n\t\t\tif (check_errno_again())\n\t\t\t{\n\t\t\t\tthread_ctrl::wait_until(&sleep_until, 5000);\n\t\t\t\tcontinue;\n\t\t\t}\n\n\t\t\tGDB.error(\"Could not establish new connection.\");\n\t\t\treturn;\n\t\t}\n\t\t// Stop immediately for normal GDB sessions. D1 non-stopping trace\n\t\t// queries can opt out so dump-only probes do not freeze the client.\n\t\tif (d1_gdb_pause_on_attach() && Emu.IsRunning())\n\t\t{\n\t\t\tEmu.Pause();\n\t\t}\n\n\t\t{\n\t\t\tchar hostbuf[32];\n",
+          "sha256": "a44ed19f5b8ce931238ae7305a34b2d98612b08c5986b22a5396542540017e9f"
+        }
+      ]
+    },
+    {
+      "path": "rpcs3/Emu/Cell/PPUThread.cpp",
+      "source_sha256": "fb36d0d9b68d8c92fe437560a2295f9cc168204dac7b057f43369ace5defcfac",
+      "windows": [
+        {
+          "start_line": 1198,
+          "stop_line_inclusive": 1250,
+          "text": "atomic_t<bool> g_debugger_pause_all_threads_on_bp = false;\n\n// Breakpoint entry point\nstatic void ppu_break(ppu_thread& ppu, ppu_opcode_t, be_t<u32>* this_op, ppu_intrp_func* next_fn)\n{\n\tconst bool pause_all = g_debugger_pause_all_threads_on_bp;\n\n\tconst u32 old_cia = vm::get_addr(this_op);\n\tppu.cia = old_cia;\n\tconst bool should_pause = gdb_should_pause_ppu_breakpoint(ppu, old_cia);\n\n\t// Pause\n\tif (should_pause)\n\t{\n\t\tppu.state.atomic_op([&](bs_t<cpu_flag>& state)\n\t\t{\n\t\t\tif (pause_all) state += cpu_flag::dbg_global_pause;\n\t\t\tif (pause_all || !(state & cpu_flag::dbg_step)) state += cpu_flag::dbg_pause;\n\t\t});\n\n\t\tif (pause_all)\n\t\t{\n\t\t\t// Pause all other threads\n\t\t\tEmu.CallFromMainThread([]() { Emu.Pause(); });\n\t\t}\n\n\t\tif (ppu.check_state() || old_cia != atomic_storage<u32>::load(ppu.cia))\n\t\t{\n\t\t\t// Do not execute if PC changed\n\t\t\treturn;\n\t\t}\n\t}\n\n\t// Fallback to the interpreter function\n\treturn ppu_cache(ppu.cia)(ppu, {*this_op}, this_op, ppu.state ? &ppu_ret : next_fn);\n}\n\n// Set or remove breakpoint\nextern bool ppu_breakpoint(u32 addr, bool is_adding)\n{\n\tif (addr % 4 || !vm::check_addr(addr, vm::page_executable) || g_cfg.core.ppu_decoder == ppu_decoder_type::llvm)\n\t{\n\t\treturn false;\n\t}\n\n\t// Remove breakpoint parameters\n\tppu_intrp_func_t func_original = 0;\n\tppu_intrp_func_t breakpoint = &ppu_break;\n\n\tif (u32 hle_addr{}; g_fxo->is_init<ppu_function_manager>() && (hle_addr = g_fxo->get<ppu_function_manager>().addr))\n\t{\n\t\t// HLE function index\n\t\tconst u32 index = (addr - hle_addr) / 8;\n",
+          "sha256": "4a5ffe98b8bed03a5e476b2ced350467c49eee3c8728fcc3d57d3802de481994"
+        }
+      ]
+    },
+    {
+      "path": "rpcs3/Emu/system_config_types.h",
+      "source_sha256": "93f4c2204acdf35e5b7fc7a9aae3e6c94c600178a392057945025396d84c07bb",
+      "windows": [
+        {
+          "start_line": 1,
+          "stop_line_inclusive": 7,
+          "text": "#pragma once\n\nenum class ppu_decoder_type : unsigned\n{\n\t_static,\n\tllvm,\n};\n",
+          "sha256": "1872b6a9b608d8fe615e24d8b9f471bdb469bc08731b9b214d2208b2873dc856"
+        }
+      ]
+    },
+    {
+      "path": "rpcs3/Emu/system_config_types.cpp",
+      "source_sha256": "5777f3ce000468fdd47294871d376a3d6151ba8e771e93bb68cb7cf9a513bef0",
+      "windows": [
+        {
+          "start_line": 520,
+          "stop_line_inclusive": 530,
+          "text": "void fmt_class_string<ppu_decoder_type>::format(std::string& out, u64 arg)\n{\n\tformat_enum(out, arg, [](ppu_decoder_type type)\n\t{\n\t\tswitch (type)\n\t\t{\n\t\tcase ppu_decoder_type::_static: return \"Interpreter (static)\";\n\t\tcase ppu_decoder_type::llvm: return \"Recompiler (LLVM)\";\n\t\t}\n\n\t\treturn unknown;\n",
+          "sha256": "b8d7a8c59b3b0eac13ffb15c5d6973b1dbf39ccb6e420d9ee9b8fb7f479f2a09"
+        }
+      ]
+    }
+  ],
+  "source_join": "GDB.cpp/GDB.h/PPUTranslator matched retained source during preflight; PPUThread.cpp now independently matches retained source SHAfb36d0d9b68d8c92fe437560a2295f9cc168204dac7b057f43369ace5defcfac. source-change-receipt pins RPCN34 only11 NP changes/all24606 other files preserved.",
+  "native_binary_check": "Actual fe2 nm symbol ppu_breakpoint at003db4290; objdump003db4290..003db4404 loads g_cfg+104, compares1 (LLVM enum), jumps to xor eax,eax/ret at003db43f7. Full bounded output retained in runtime005 artifact.",
+  "findings": [
+    "Env parsing inserts count keys before add_d1_tracepoint succeeds; requested log/count0 is not successful arm.",
+    "add_d1_tracepoint calls ppu_breakpoint; PPU LLVM explicitly returns false, so current normal profile cannot use this trace API.",
+    "Actual persistent points survive clear_breakpoints, but empty actual set causes placeholder counts to be cleared. Detach invokes this cleanup.",
+    "close_client may conditionally Resume if emulator paused; prior no-generic-runcontrol prose is corrected. This lifetime had running before/end guards, no explicit interrupt/continue packets and no reported native read."
+  ],
+  "runtime_limit": "Readiness failure only; zero target hits and no provider observation. No visual field status change.",
+  "future_gate": "For a specifically disclosed PPU static-interpreter observer only, API is eligible after aligned executable mapping. Require actual prearmed success log and independently known-executed positive PC nonzero, same-PID count continuity across detach, before any target-hit/provider claim. Subject/SPU remain LLVM; no new runtime authorized by this artifact."
+}

@@ -1,0 +1,86 @@
+{
+  "id": "P44-source-scope-validation1623",
+  "status": "pass",
+  "base": "/tmp/d1-public-peer-profile434/source435",
+  "owned_source": "/tmp/d1-presentation-scope1623/source",
+  "changes": "Exactly two new private files; hardlinked base files never edited.",
+  "go": "go1.26.3 linux/amd64",
+  "command": "env GOMAXPROCS=2 GOTOOLCHAIN=go1.26.3 taskset -c 30,31 go test -p 2 ./v2/internal/bap -run '^(TestScope1623|TestStartupPresentationRetiresDifferentCurrentAndNativeReset|TestStartupPresentationReopenKeepsDeadlineAndMissingCurrentPending|TestStartupPresentationFailedWriteSurvivesLegacyObservationRestart)' -count=1 -v",
+  "passes": [
+    "TestStartupPresentationRetiresDifferentCurrentAndNativeReset",
+    "TestStartupPresentationRetiresDifferentCurrentAndNativeReset/Current_crossing",
+    "TestStartupPresentationRetiresDifferentCurrentAndNativeReset/native_reset",
+    "TestStartupPresentationReopenKeepsDeadlineAndMissingCurrentPending",
+    "TestStartupPresentationFailedWriteSurvivesLegacyObservationRestart",
+    "TestScope1623RealHandlerAndWriter",
+    "TestScope1623RealHandlerAndWriter/scene",
+    "TestScope1623RealHandlerAndWriter/activity",
+    "TestScope1623RejectsInvalidSourceAndOwner",
+    "TestScope1623RejectsInvalidSourceAndOwner/invalid-helper-owner",
+    "TestScope1623RejectsInvalidSourceAndOwner/unmapped-source",
+    "TestScope1623RejectsInvalidSourceAndOwner/queued-writer-owner-replaced",
+    "TestScope1623StartupIntervalAndUnchangedControl",
+    "TestScope1623StartupIntervalAndUnchangedControl/25-ticks-leg0",
+    "TestScope1623StartupIntervalAndUnchangedControl/45-ticks-leg1",
+    "TestScope1623StartupIntervalAndUnchangedControl/25-ticks-leg2"
+  ],
+  "source_pins": [
+    {
+      "path": "/tmp/d1-presentation-scope1623/source/v2/internal/game/scripts/mission_common.js",
+      "bytes": 14769,
+      "sha256": "c7673b325c2a608a5f1e8c60aff9d7cd2a955fdab96453c38267f62c2212840d"
+    },
+    {
+      "path": "/tmp/d1-presentation-scope1623/source/v2/internal/game/scripts/dark_within.js",
+      "bytes": 5619,
+      "sha256": "12fa1baea5c0fe61b3811ffee712cf7c862c3615def6245ea9667dec9bda1b6f"
+    },
+    {
+      "path": "/tmp/d1-presentation-scope1623/source/v2/internal/bap/mission_presentation.go",
+      "bytes": 12993,
+      "sha256": "9b295c3212bc8104357b4774fb2de4bb9b832dca3c58ca4742eb3d1a69985002"
+    },
+    {
+      "path": "/tmp/d1-presentation-scope1623/source/v2/internal/bap/mission_startup_presentation.go",
+      "bytes": 9498,
+      "sha256": "7241802e6ab880feae15645d1f0070de2bbb07c1bec07da0958d5f081526086a"
+    },
+    {
+      "path": "/tmp/d1-presentation-scope1623/source/v2/internal/bap/legacy_earth_checkpoint.go",
+      "bytes": 10490,
+      "sha256": "61b3f6d222bc3a89a41136f43e967cb9655bfd64676d695dbf77fbc39a1630bb"
+    },
+    {
+      "path": "/tmp/d1-presentation-scope1623/source/v2/internal/bap/mission_presentation_commands.go",
+      "bytes": 2763,
+      "sha256": "cb51189de7b17e8b97575fb2fbce516fc437d7e12ba57f4b3b50731de0afc687"
+    },
+    {
+      "path": "/tmp/d1-presentation-scope1623/source/v2/internal/bap/content/dark-within_sensor_catalog.json",
+      "bytes": 1356949,
+      "sha256": "f64e33fb7790d322c76ff6c5bf0bd5b8ac90b34f696142de9b3e9425b30ac573"
+    }
+  ],
+  "pins": [
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/source-scope1623/fixture1623.go.txt",
+      "bytes": 2120,
+      "sha256": "15473351bccdafa485c4f4745d142d9a46691d7e81ed3b00903289e5ff7d0ff8"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/source-scope1623/fixture1623_test.go.txt",
+      "bytes": 9917,
+      "sha256": "6e0c1a548b2cb0bd0871130fc859d658a7c6007d8588970f1ac1e144821f22ad"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/source-scope1623/focused1623.log",
+      "bytes": 3354,
+      "sha256": "cf57999c8730eb7bf0a0cea47d0bb3983d32f2991dff63467657d0dd5144cb31"
+    }
+  ],
+  "limits": [
+    "Offline real helper/handler/decoder-boundary/writer behavior only; no RPCS3, actual source crossing or subtitle experiment.",
+    "The private shared mapping provides a capability and exact authored source IDs, not an ownership decision; production helper/projector/writer are unchanged.",
+    "Existing startup cancellation/reopen/transport-failure controls are source behavior, not new native reconnect acceptance."
+  ]
+}

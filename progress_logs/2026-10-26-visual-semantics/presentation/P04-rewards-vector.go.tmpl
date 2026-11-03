@@ -1,0 +1,255 @@
+package bap
+
+// Private Rewards-envelope experiment. The only supplied item states come
+// from two already-delivered, still-owned archive items. No award method runs.
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"strings"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+const visualRewardsCharacter = "generated-destination:titan-light8"
+const visualRewardsAccount = "generated-destination"
+const visualRewardsCharacterKey uint64 = 0x2000000011f35ec8
+const visualRewardsAccountKey uint64 = 0x400000000abad13f
+
+var visualRewardsItems = []struct {
+	Key  uint64
+	Kind uint16
+	Slot int
+	SHA  string
+}{
+	{0x6316d81551565b54, 32975, 56, "b652e606c0866e42ef8e2527cb350f11613c65714aeecae6d75948b69ac28d1d"},
+	{0x671dea8394b0abbe, 34791, 105, "a992e6f3f1b4d5fb604aeab602110226ec99ea870f7d3573ad71af235e5e3d0b"},
+}
+
+func validateVisualRewardsRequest(request visualSemanticsProbeRequest) error {
+	if !strings.HasPrefix(request.CaseID, "P04-REWARDS-001-") || request.Domain != "rewards" ||
+		request.Catalog != "restoration" || request.Registry != storyCommonRegistry ||
+		request.Family != 15 || request.SensorName != "scoreboard" || request.Field != "/Players/0/Rewards" ||
+		len(request.Value) != 0 || len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+		return fmt.Errorf("Rewards trial requires its exact typed request with no supplied item payload")
+	}
+	switch request.Action {
+	case "capture", "setup", "publish", "restore":
+		return nil
+	default:
+		return fmt.Errorf("unsupported Rewards-vector action")
+	}
+}
+
+// Caller holds the session lock, including at the real queued writer boundary.
+func validateVisualRewardsScope(session *Session, core *selectedAccountCore, baseline visualProbeBaseline) error {
+	if baseline.Key != (StorySensorKey{storyCommonRegistry, 15, 0}) || baseline.Current.Index != 56 || baseline.Epoch != 0 ||
+		core == nil || core.Catalog != "restoration" || core.MissionGroupSlot != 0 ||
+		core.Join.Identity.AccountKey != visualRewardsAccountKey || core.Join.Identity.CharacterKey != visualRewardsCharacterKey ||
+		baseline.Activity == nil || baseline.Activity.owner != visualRewardsAccount+"/"+visualRewardsCharacter ||
+		!visualProbeReady(session, core) {
+		return fmt.Errorf("Rewards trial requires its exact solo Restoration owner/current")
+	}
+	for _, peer := range baseline.Activity.sockets[1:] {
+		if peer != nil {
+			return fmt.Errorf("Rewards trial does not admit another participant")
+		}
+	}
+	lifetime, lifeOK := core.MissionAuthority[StorySensorKey{storyCommonRegistry, 16, 3}].(ActivityLifetimeState)
+	timer, timerOK := core.MissionAuthority[StorySensorKey{storyCommonRegistry, 17, 2}].(missionTimerState)
+	if !lifeOK || !reflect.DeepEqual(lifetime, visualResultsLifetimeFixture()) || !timerOK {
+		return fmt.Errorf("Rewards trial requires its canonical Results lifetime/countdown")
+	}
+	_, err := terminalMissionCountdown(timer.ActivityTimerState)
+	return err
+}
+
+func visualRewardsControl(board ActivityScoreboard, includeRewards bool) ActivityScoreboard {
+	board.gameplayClock = gameplayClockState{}
+	if board.ClockReference != nil {
+		clock := *board.ClockReference
+		clock.Ticks = 0
+		board.ClockReference = &clock
+	}
+	if board.Players != nil {
+		players := append([]ActivityScoreboardPlayer(nil), (*board.Players)...)
+		if !includeRewards {
+			for i := range players {
+				players[i].Rewards = nil
+				players[i].ClearRewards = false
+			}
+		}
+		board.Players = &players
+	}
+	return board
+}
+
+func visualRewardsControlled(captured, current ActivityScoreboard, includeRewards bool) error {
+	for _, board := range []ActivityScoreboard{captured, current} {
+		if board.Players == nil || len(*board.Players) != 1 || (*board.Players)[0].CharacterKey == nil ||
+			*(*board.Players)[0].CharacterKey != visualRewardsCharacterKey || board.ClockReference == nil ||
+			board.ClockReference.WorldID == nil || *board.ClockReference.WorldID == 0 {
+			return fmt.Errorf("Rewards trial requires one exact owned scoreboard row and world clock")
+		}
+	}
+	if *captured.ClockReference.WorldID != *current.ClockReference.WorldID || current.ClockReference.Ticks < captured.ClockReference.Ticks ||
+		!reflect.DeepEqual(visualRewardsControl(captured, includeRewards), visualRewardsControl(current, includeRewards)) {
+		return fmt.Errorf("Rewards trial changed a controlled field or rewound/replaced its world clock")
+	}
+	return nil
+}
+
+func visualRewardsTransition(action string, captured, current ActivityScoreboard, owned []missionRewardItem) (ActivityScoreboard, error) {
+	if err := visualRewardsControlled(captured, current, false); err != nil {
+		return ActivityScoreboard{}, err
+	}
+	before, now := (*captured.Players)[0].Rewards, (*current.Players)[0].Rewards
+	if len(owned) != 2 {
+		return ActivityScoreboard{}, fmt.Errorf("Rewards trial lacks its two qualified snapshots")
+	}
+	var desired []missionRewardItem
+	switch action {
+	case "setup":
+		if before != nil && len(*before) != 0 || now != nil && len(*now) != 0 {
+			return ActivityScoreboard{}, fmt.Errorf("Rewards setup requires an empty fresh replay board")
+		}
+		desired = append([]missionRewardItem(nil), owned...)
+	case "publish":
+		if before == nil || now == nil || !reflect.DeepEqual(*before, owned) || !reflect.DeepEqual(*now, owned) {
+			return ActivityScoreboard{}, fmt.Errorf("Rewards empty treatment requires the qualified nonempty vector")
+		}
+		desired = []missionRewardItem{} // Present zero count, not an absent/nil field.
+	case "restore":
+		if before == nil || !reflect.DeepEqual(*before, owned) || now == nil || len(*now) != 0 {
+			return ActivityScoreboard{}, fmt.Errorf("Rewards restoration requires the prior explicit empty vector")
+		}
+		desired = append([]missionRewardItem(nil), owned...)
+	default:
+		return ActivityScoreboard{}, fmt.Errorf("unsupported Rewards transition")
+	}
+	players := append([]ActivityScoreboardPlayer(nil), (*current.Players)...)
+	players[0].Rewards, players[0].ClearRewards = &desired, false
+	current.Players = &players
+	return current, nil
+}
+
+func loadVisualRewards(ctx context.Context, store *db.Store) ([]missionRewardItem, []map[string]any, error) {
+	account, character, err := store.SelectedAccount(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	if account.ID != visualRewardsAccount || account.ParentKeyHex != "400000000abad13f" ||
+		character.ID != visualRewardsCharacter || character.RuntimeKeyHex != "2000000011f35ec8" {
+		return nil, nil, fmt.Errorf("Rewards store owner differs from the extracted tenant")
+	}
+	receipt, found, err := store.ActivityAwardReceipt(ctx, "restoration-a6f9dd227ec8e80b082d797b63243a7c", "mission-complete", character.ID)
+	if err != nil || !found || len(receipt.Items) != 2 {
+		return nil, nil, fmt.Errorf("original completed reward receipt unavailable: %v", err)
+	}
+	for i, expected := range visualRewardsItems {
+		item := receipt.Items[i]
+		if item.RuntimeKeyHex != fmt.Sprintf("%016x", expected.Key) || item.RawBAPKind != int(expected.Kind) || item.StackCount != 1 {
+			return nil, nil, fmt.Errorf("original reward receipt identity/kind/quantity differs")
+		}
+	}
+	pending, err := store.PendingActivityAwards(ctx, character.ID)
+	if err != nil || len(pending) != 0 {
+		return nil, nil, fmt.Errorf("Rewards fixture must have no pending delivery: %v", err)
+	}
+	payload, err := ProjectCharacterInventory(ctx, store, character.ID, 1)
+	if err != nil {
+		return nil, nil, err
+	}
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		return nil, nil, err
+	}
+	var rewards []missionRewardItem
+	var evidence []map[string]any
+	for _, expected := range visualRewardsItems {
+		var bodies [][]byte
+		for _, parent := range list.Parents {
+			for _, child := range parent.Children {
+				if child.Token == runtimeItemChildToken && child.Key == expected.Key {
+					bodies = append(bodies, child.Body)
+				}
+			}
+		}
+		if len(bodies) != 1 {
+			return nil, nil, fmt.Errorf("owned projected reward missing or duplicated")
+		}
+		digest := sha256.Sum256(bodies[0])
+		if hex.EncodeToString(digest[:]) != expected.SHA {
+			return nil, nil, fmt.Errorf("owned reward snapshot changed from qualified current-store projection")
+		}
+		state, err := DecodeRuntimeItemState(bodies[0])
+		if err != nil {
+			return nil, nil, err
+		}
+		selected, err := store.SelectedItemReference(ctx, character.ID, fmt.Sprintf("%016x", expected.Key))
+		if err != nil || selected.Slot != expected.Slot || selected.RawBAPKind != int(expected.Kind) || state.Key != expected.Key || state.RawKind != expected.Kind {
+			return nil, nil, fmt.Errorf("owned selected reward membership changed: %v", err)
+		}
+		rewards = append(rewards, missionRewardItem{State: state, Quantity: 1, Kind: expected.Kind})
+		evidence = append(evidence, map[string]any{"key_hex": fmt.Sprintf("%016x", expected.Key), "kind": expected.Kind,
+			"quantity": 1, "selected_slot": expected.Slot, "state_sha256": expected.SHA})
+	}
+	return rewards, evidence, nil
+}
+
+type visualRewardsPublicationGuard struct {
+	Baseline visualProbeBaseline
+	Before   ActivityScoreboard
+}
+
+func (guard visualRewardsPublicationGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if err := (visualProbePublicationGuard{Baseline: guard.Baseline}).validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	if err := validateVisualRewardsScope(session, core, guard.Baseline); err != nil {
+		return err
+	}
+	current, ok := core.MissionAuthority[guard.Baseline.Key].(ActivityScoreboard)
+	if !ok {
+		return fmt.Errorf("Rewards writer lost its typed scoreboard")
+	}
+	return visualRewardsControlled(guard.Before, current, true)
+}
+
+func visualRewardsDesired(request visualSemanticsProbeRequest, baseline visualProbeBaseline, currentJSON []byte, result map[string]any) ([]byte, storyPublicationGuard, error) {
+	if err := validateVisualRewardsRequest(request); err != nil {
+		return nil, nil, err
+	}
+	var captured, current ActivityScoreboard
+	if err := visualProbeDecode(baseline.State, &captured); err != nil {
+		return nil, nil, err
+	}
+	if err := visualProbeDecode(currentJSON, &current); err != nil {
+		return nil, nil, err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if baseline.Session == nil || baseline.Session.server == nil || baseline.Session.server.Store == nil {
+		return nil, nil, fmt.Errorf("Rewards fixture lacks its owned store")
+	}
+	owned, items, err := loadVisualRewards(ctx, baseline.Session.server.Store)
+	if err != nil {
+		return nil, nil, err
+	}
+	desired, err := visualRewardsTransition(request.Action, captured, current, owned)
+	if err != nil {
+		return nil, nil, err
+	}
+	result["owned_reward_snapshots"] = items
+	result["rewards_clock_covariate"] = map[string]any{"captured": captured.ClockReference, "current": current.ClockReference,
+		"world_id_hex": fmt.Sprintf("%016x", *current.ClockReference.WorldID), "allowance": "monotonic Ticks in the same world only"}
+	result["qualification_only"] = request.Action == "setup"
+	result["reward_policy"] = "HUD vector only; no award, delivery, inventory, quest, progression or completion mutation"
+	blob, err := json.Marshal(desired)
+	return blob, visualRewardsPublicationGuard{Baseline: baseline, Before: current}, err
+}

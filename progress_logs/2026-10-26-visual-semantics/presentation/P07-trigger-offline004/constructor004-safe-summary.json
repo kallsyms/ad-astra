@@ -1,0 +1,118 @@
+{
+  "status": "PASS",
+  "raw_stdout_sha256": "e6e110ef7bdf82d6befaaa34bc9ef8cacffb99316d61bf1906b37ae09511dcca",
+  "raw_stdout_private_locator": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P07-trigger-finish001/constructor004.stdout",
+  "actual_ctor_director": {
+    "character_key": "2000000011f35ec8",
+    "compared": {
+      "auth_scope_qualified": true,
+      "binding_count": 1,
+      "credential_account_id": "",
+      "expected_ip_binding": "generated-destination",
+      "expected_owner": "generated-destination/generated-destination:titan-light8",
+      "expected_selection": {
+        "ActivityHash": 3120351943,
+        "ActivityType": 1686739444
+      },
+      "owner": "generated-destination/generated-destination:titan-light8",
+      "registry_account_id": "generated-destination",
+      "remote_host": "172.30.235.20",
+      "require_authentication": false,
+      "role": "main",
+      "selection": {
+        "ActivityHash": 3120351943,
+        "ActivityType": 1686739444
+      },
+      "server_present": true,
+      "session_id": "main-03bcb7eb-776b-48c1-ad90-0bebfdd062cd",
+      "store_present": true
+    },
+    "earned_history_unchanged": true,
+    "native_frame": 652,
+    "native_payload_sha256": "709259693355ce5c29c7ba8fe01963e439e10fd83b434f74c50b026ead1c8120",
+    "no_C03_or_gameplay_event_in_test": true,
+    "parent_key": "400000000abad13f",
+    "restored_id": "last-array-b778e17af9ddec7d8e5bbda9fc25e689",
+    "revision": 1735,
+    "source_trace_sha256": "56d55df90d73314cc27bccaffdfc9eb489b74f30a54c6a47c5616f40dc91d4c6"
+  },
+  "pass_events": [
+    {
+      "test": "TestVisualTriggerActualLocalConstructorAndCapturedDirector",
+      "elapsed": 0.46
+    },
+    {
+      "test": "TestVisualTriggerLocalConstructorScopeHasNoFallback/missing-binding",
+      "elapsed": 0
+    },
+    {
+      "test": "TestVisualTriggerLocalConstructorScopeHasNoFallback/extra-binding",
+      "elapsed": 0
+    },
+    {
+      "test": "TestVisualTriggerLocalConstructorScopeHasNoFallback/wrong-ip",
+      "elapsed": 0
+    },
+    {
+      "test": "TestVisualTriggerLocalConstructorScopeHasNoFallback/wrong-binding-account",
+      "elapsed": 0
+    },
+    {
+      "test": "TestVisualTriggerLocalConstructorScopeHasNoFallback/wrong-registry-account",
+      "elapsed": 0
+    },
+    {
+      "test": "TestVisualTriggerLocalConstructorScopeHasNoFallback/mixed-credential",
+      "elapsed": 0
+    },
+    {
+      "test": "TestVisualTriggerLocalConstructorScopeHasNoFallback/nil-store",
+      "elapsed": 0
+    },
+    {
+      "test": "TestVisualTriggerLocalConstructorScopeHasNoFallback",
+      "elapsed": 0
+    },
+    {
+      "test": "TestEarnedLastArrayRejectsChangedAuthorizationWithoutMutation/wrong_flag",
+      "elapsed": 0.49
+    },
+    {
+      "test": "TestEarnedLastArrayRejectsChangedAuthorizationWithoutMutation/owner",
+      "elapsed": 0.45
+    },
+    {
+      "test": "TestEarnedLastArrayRejectsChangedAuthorizationWithoutMutation/auth",
+      "elapsed": 0.44
+    },
+    {
+      "test": "TestEarnedLastArrayRejectsChangedAuthorizationWithoutMutation/strict_auth",
+      "elapsed": 0.41
+    },
+    {
+      "test": "TestEarnedLastArrayRejectsChangedAuthorizationWithoutMutation/changed_snapshot",
+      "elapsed": 0.39
+    },
+    {
+      "test": "TestEarnedLastArrayRejectsChangedAuthorizationWithoutMutation/missing_receipt",
+      "elapsed": 0.41
+    },
+    {
+      "test": "TestEarnedLastArrayRejectsChangedAuthorizationWithoutMutation/second_claim",
+      "elapsed": 0.41
+    },
+    {
+      "test": "TestEarnedLastArrayRejectsChangedAuthorizationWithoutMutation",
+      "elapsed": 3.01
+    },
+    {
+      "test": "TestVisualTriggerFinishActualWriterPairedStampAndRawEnvelope",
+      "elapsed": 1.59
+    },
+    {
+      "test": null,
+      "elapsed": 5.509
+    }
+  ],
+  "limit": "Unchanged ordinary server close logging may contain disposable service-token fields; raw log stays private/on NAS or ignored scratch. Only non-secret exact compared fields extracted here."
+}

@@ -1,0 +1,156 @@
+{
+  "id": "identity-taniks-guid-reference-review313",
+  "scope": "Final batched045 authored-interface-GUID versus runtime-class-ID and materialized handle/offset correction, reusing312/042 and unchanged Go publisher. Offline read-only/source/control review only.",
+  "verdict": "CLEAR exact045 reader/window delta. GUID selects authored export; registered runtime ID remains a separate export-class check. Getter/node handle+offset must resolve the same exact owned component, with full observed references retained/rechecked. Both source-supported reference forms qualify; foreign references refuse.",
+  "source_checks": {
+    "canonical_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "span_count": 11,
+    "mapping": "All11 ranges independently parsed through unique ELF64 big-endian PT_LOAD file-backed mappings and matched exact raw bytes/SHA256.",
+    "guid_conversion": "Manually inspected1fc408..1fc4a8: native schema resource is resolved, descriptor+4 loaded and stored as the authored iterator GUID at+600. Hash lookup284e28/2049e0 uses that GUID key; a registered runtime class ID is a different role.",
+    "exact_GUIDs": {
+      "expression": {
+        "schema_resource": "808003e8",
+        "descriptor_GUID_address": "01179d38",
+        "GUID": "9fb9b3cc"
+      },
+      "unit_UI": {
+        "schema_resource": "80802ac3",
+        "descriptor_GUID_address": "010d09b4",
+        "GUID": "3fd3a9fc"
+      }
+    },
+    "exports": {
+      "9fb9b3cc": [
+        {
+          "guid": "9fb9b3cc",
+          "hash_bucket": 261,
+          "export_index": 277,
+          "offset": 19196,
+          "unknown_00": 0,
+          "runtime_offset": 0,
+          "unknown_08": 0,
+          "native_class_reference": "80800594",
+          "component_resource": "80d547d8",
+          "definition_view_offset": 3544,
+          "interface_metadata": "80aad75e"
+        }
+      ],
+      "3fd3a9fc": [
+        {
+          "guid": "3fd3a9fc",
+          "hash_bucket": 268,
+          "export_index": 155,
+          "offset": 15780,
+          "unknown_00": 0,
+          "runtime_offset": 0,
+          "unknown_08": 0,
+          "native_class_reference": "8080209b",
+          "component_resource": "809dd0ad",
+          "definition_view_offset": 636,
+          "interface_metadata": "80aaf353"
+        }
+      ]
+    },
+    "actual_tag": "Independently reread28708-byte80d54778 tag and checked SHA4f8a0b5888be015693e2fab14afdd2b37b6060fb5432052cc80daab55ee08392; existing typed entity_interface_exports returned exactly both pinned045 lists.",
+    "materialization": "204754 preserves tag/view/interface metadata and containing group handle/runtime component offset/schema. This source explains why a materialized reference can differ from component self-handle while resolving the same component.",
+    "getter": "5771f0 loads actual producer handle+188 and offset+18c, resolves that resource then adds offset before reading selected output. No equality to component+14 is performed by this source. The exact output26 check remains separate."
+  },
+  "reader_checks": [
+    "Added live constant checks for the two exact GUID descriptor words; passes authored GUID to interface hash lookup while retaining exact registered runtime type object/ID and export record+c type equality.",
+    "Derives component from the same full target entity list/export. Component self-handle must be nonabsent, resolve the same component address and have the exact target owner. Existing retained reads recheck this identity/address relation.",
+    "No independent self-pool counter reconstruction is claimed. Full target entity, selected player/body and F2 generation/revision/lifetime guards remain distinct and unchanged.",
+    "Producer reference remains a nonabsent full observed handle plus offset resolving exact expression address with output26. Registered node retains exact tag/view/metadata/schema/owner and a nonabsent full reference resolving the same UI component. Captured words participate in retained reread; no wildcard or foreign-address acceptance.",
+    "Only UI reader and window UI-reader path change.043 body helper,044 controller/request/prepare and Go publisher remain held; current target remains exactly80d54778."
+  ],
+  "controls": {
+    "independent_command": "PYTHONPATH=tools:progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039 python3 -m unittest -v test_typed_interfaces045",
+    "exit": 0,
+    "methods_passed": 10,
+    "new_positive": "Actual selfresource references qualify. Inherited containing-group references also qualify, following native resolve/add semantics.",
+    "new_negatives": "Registered schema ID substituted as authored GUID refuses; component self-handle resolving another allocation refuses; foreign getter and registered-node references refuse.",
+    "retained": "Distinct avatar/body, recycled object/foreign body/late body, canonical code change, strict778 versusD3 and042 late-target controls remain passing.",
+    "actual_image": "Owner reports same10 controls PASS in e88; this review independently reran local controls, checked4 package hashes and parsed actual tag. Actual fullUI045 native qualification is not established by these mocks."
+  },
+  "remaining_actual_boundary": [
+    "Current live window ended in inactivity departure/Orbit before fullUI045 qualification; exact earned12kills and prior read-only refusals remain. No field was published.",
+    "Next actual qualification uses normal earned checkpoint re-entry and root-directed bounded safe-floor movement with confirmed position change during gaps. Look-only pulses did not establish gameplay keepalive; no movement/controller from this review.",
+    "No actual getter request PC, shield meaning, field scalar effect, native delivery/updater or visible result grade is inherited from this readiness correction. Existing original042/312 limits remain."
+  ],
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/pins-typed-interface045.json",
+      "bytes": 816,
+      "sha256": "0a172e4c3c2818547053ac3fd19398b055ef984ca1bb9ae7f40bdbf47d1527c9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/read_taniks_ui045.py",
+      "bytes": 19372,
+      "sha256": "f3ae9ff781c098416f641e9578deecde1eddaf3d30705b5a095528a04ae8c9f4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/window045.py",
+      "bytes": 6877,
+      "sha256": "0dbc02ef3f044064359ff8fe1c92c985e5d287c42af168d59118492909a51a68"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/test_typed_interfaces045.py",
+      "bytes": 2848,
+      "sha256": "6ca933ef1b93bf70f7f8a0df7edeb1ee4763cfb096884b4c8919924a91ee9705"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/typed-interface-source045.json",
+      "bytes": 7584,
+      "sha256": "ab46c4ed05e4cd7e7369758f8875c9aa7407c776d3cd193ee43ff9e81be5e0a2"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/read_taniks_ui045.py.diff",
+      "bytes": 4283,
+      "sha256": "3e2e53858ed185037e892f8e8c864fbf09c8ab3aa21ea2816434137bee959308"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/window045.py.diff",
+      "bytes": 821,
+      "sha256": "0cbdcb6f45734c6b3f6a260ae1493afa89a05ae33baff4f794ed6daa672597da"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/controls-typed-interface045.txt",
+      "bytes": 1237,
+      "sha256": "625aa971c86b85264f51d74eb122a136a4e9f2a9fb394e63543bb2d9f30f0905"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/player_body043.py",
+      "bytes": 2687,
+      "sha256": "70f23e4e7d04b3d32e42bef2451e611ca3920fdbf9ff46547ea6d31e018516a0"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/read_controller044.py",
+      "bytes": 9965,
+      "sha256": "559074ecfa5da5cc7fe45b4685628056e116cacdf14e746c2dee93bf171d7e69"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/request044.py",
+      "bytes": 10348,
+      "sha256": "61b2a7c36f755d25a2b6792c58f87e2be0e280fa3ecac42ad48162efb28845ea"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/taniks-expression039/prepare_binding044.py",
+      "bytes": 6847,
+      "sha256": "058633ac6b192a20a9360e19ca51cc4b070118fcfc4fb31700e09b60f5a43121"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/taniks-body-definition-review312.json",
+      "bytes": 13016,
+      "sha256": "10719fb1e0f05e7ba63db4dbf1f5fe355f24a1ba717659db7a8646945d7b36e9"
+    },
+    {
+      "path": "tools/package_component_graph.py",
+      "bytes": 11219,
+      "sha256": "14618925db8a98d2152fe7d001fa636de97dbd372ca2d62699ec30eec5da2963"
+    },
+    {
+      "path": "tools/package_sensor_catalog.py",
+      "bytes": 23644,
+      "sha256": "e7bba90054d13fd0c709e7f08c58c6c5ffe7cb0d860918488bb69b8a9ec29e3b"
+    }
+  ]
+}

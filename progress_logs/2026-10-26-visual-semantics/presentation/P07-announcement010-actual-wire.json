@@ -1,0 +1,133 @@
+{
+  "source": "/run/evidence/client/P07-announcement010-main-prefix.bap.jsonl",
+  "source_snapshot_kind": "immutable complete-line prefix, captured after final notice dismissal while main trace continued",
+  "source_sha256": "da15b770e6e5655b0e2e9f2a22947a3d12f5e126b2f30e31d7320b845bb191cf",
+  "native_status": 200,
+  "protobuf_fields": {
+    "1": "Body",
+    "2": "Title",
+    "4": "Template"
+  },
+  "records": [
+    {
+      "case_id": "P07-notice-A1-010",
+      "session": "main-c2f6582e-5009-482b-92f5-45461ba67eb1",
+      "native_request_frame": 15,
+      "native_response_frame": 16,
+      "context": 7,
+      "frame_ts": 1793072660.641191,
+      "prepared_receipt_unix_milli": 1793072660640,
+      "payload_hex": "00c80a49416c706861206e6f7469636520626f64792e0a546865207365636f6e64206c696e6520737461797320666978656420647572696e6720746865207469746c6520636f6e74726173742e120f50303720414c504841205449544c4520ced0c0ee0b",
+      "payload_sha256": "6e412fb1e18f4ab927c9f0a5907f335278037be9810b90e944653dfdaf89ff4a",
+      "fields": {
+        "1": "Alpha notice body.\nThe second line stays fixed during the title contrast.",
+        "2": "P07 ALPHA TITLE",
+        "4": 3184535630
+      },
+      "image": {
+        "name": "P07-notice-A1-010.capture.png",
+        "sha256": "ce2c6e999bcb0b95a1144734863067f23295dc3e9e3b3491caa9fb783f47e930",
+        "completion_unix": 1793072677.2548127
+      },
+      "field_differences_from_A": {}
+    },
+    {
+      "case_id": "P07-notice-TitleB-010",
+      "session": "main-c2f6582e-5009-482b-92f5-45461ba67eb1",
+      "native_request_frame": 43,
+      "native_response_frame": 44,
+      "context": 21,
+      "frame_ts": 1793072722.406486,
+      "prepared_receipt_unix_milli": 1793072722406,
+      "payload_hex": "00c80a49416c706861206e6f7469636520626f64792e0a546865207365636f6e64206c696e6520737461797320666978656420647572696e6720746865207469746c6520636f6e74726173742e120e5030372042455441205449544c4520ced0c0ee0b",
+      "payload_sha256": "f866d11920902bb14388886cd8827a766b59d7c79a90544491380e984b3a16d8",
+      "fields": {
+        "1": "Alpha notice body.\nThe second line stays fixed during the title contrast.",
+        "2": "P07 BETA TITLE",
+        "4": 3184535630
+      },
+      "image": {
+        "name": "P07-notice-TitleB-010.capture.png",
+        "sha256": "3cbd8dcd8da1ffb78155ac72839429f2247a9a856018523ae689b14adbeb0e9b",
+        "completion_unix": 1793072725.6505032
+      },
+      "field_differences_from_A": {
+        "2": {
+          "before": "P07 ALPHA TITLE",
+          "after": "P07 BETA TITLE"
+        }
+      }
+    },
+    {
+      "case_id": "P07-notice-AafterTitle-010",
+      "session": "main-c2f6582e-5009-482b-92f5-45461ba67eb1",
+      "native_request_frame": 55,
+      "native_response_frame": 56,
+      "context": 27,
+      "frame_ts": 1793072748.6210968,
+      "prepared_receipt_unix_milli": 1793072748620,
+      "payload_hex": "00c80a49416c706861206e6f7469636520626f64792e0a546865207365636f6e64206c696e6520737461797320666978656420647572696e6720746865207469746c6520636f6e74726173742e120f50303720414c504841205449544c4520ced0c0ee0b",
+      "payload_sha256": "6e412fb1e18f4ab927c9f0a5907f335278037be9810b90e944653dfdaf89ff4a",
+      "fields": {
+        "1": "Alpha notice body.\nThe second line stays fixed during the title contrast.",
+        "2": "P07 ALPHA TITLE",
+        "4": 3184535630
+      },
+      "image": {
+        "name": "P07-notice-AafterTitle-010.capture.png",
+        "sha256": "df06befd0b6ec5208a80f9742a9dbc8f8b62b68ef08eac8e40b324d42513b193",
+        "completion_unix": 1793072751.8943353
+      },
+      "field_differences_from_A": {}
+    },
+    {
+      "case_id": "P07-notice-BodyB-010",
+      "session": "main-c2f6582e-5009-482b-92f5-45461ba67eb1",
+      "native_request_frame": 61,
+      "native_response_frame": 62,
+      "context": 30,
+      "frame_ts": 1793072759.9063869,
+      "prepared_receipt_unix_milli": 1793072759905,
+      "payload_hex": "00c80a5142657461206e6f7469636520626f64792e0a412064656c696265726174656c7920646966666572656e74207365636f6e64206c696e652076657269666965732074686520626f64792062696e64696e672e120f50303720414c504841205449544c4520ced0c0ee0b",
+      "payload_sha256": "ee6a2c42596c6a5dd609919495a9828971110d6e3a31b69426012bc671fa27f4",
+      "fields": {
+        "1": "Beta notice body.\nA deliberately different second line verifies the body binding.",
+        "2": "P07 ALPHA TITLE",
+        "4": 3184535630
+      },
+      "image": {
+        "name": "P07-notice-BodyB-010.capture.png",
+        "sha256": "9a925ea153c83469442de8e7d508d3b2b215175cd06c698bb7381d9c90fdaa6c",
+        "completion_unix": 1793072763.1142635
+      },
+      "field_differences_from_A": {
+        "1": {
+          "before": "Alpha notice body.\nThe second line stays fixed during the title contrast.",
+          "after": "Beta notice body.\nA deliberately different second line verifies the body binding."
+        }
+      }
+    },
+    {
+      "case_id": "P07-notice-AafterBody-010",
+      "session": "main-c2f6582e-5009-482b-92f5-45461ba67eb1",
+      "native_request_frame": 67,
+      "native_response_frame": 68,
+      "context": 33,
+      "frame_ts": 1793072770.1709442,
+      "prepared_receipt_unix_milli": 1793072770170,
+      "payload_hex": "00c80a49416c706861206e6f7469636520626f64792e0a546865207365636f6e64206c696e6520737461797320666978656420647572696e6720746865207469746c6520636f6e74726173742e120f50303720414c504841205449544c4520ced0c0ee0b",
+      "payload_sha256": "6e412fb1e18f4ab927c9f0a5907f335278037be9810b90e944653dfdaf89ff4a",
+      "fields": {
+        "1": "Alpha notice body.\nThe second line stays fixed during the title contrast.",
+        "2": "P07 ALPHA TITLE",
+        "4": 3184535630
+      },
+      "image": {
+        "name": "P07-notice-AafterBody-010.capture.png",
+        "sha256": "bdff46b71f0435faafc3e424d759250f6de49a875e7abccc1f56ff98bacdb805",
+        "completion_unix": 1793072773.4701972
+      },
+      "field_differences_from_A": {}
+    }
+  ]
+}

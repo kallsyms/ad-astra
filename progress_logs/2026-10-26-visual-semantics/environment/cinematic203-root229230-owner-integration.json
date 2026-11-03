@@ -1,0 +1,57 @@
+{
+  "status": "exact Root229/230 owner integration complete; no new runtime/research/ledger/master action",
+  "root_reviews": [
+    {
+      "path": "cinematic-joint-stop-root-independent-review028.json",
+      "sha256": "1b558f8a91bce982d1c159537bd680511f08f9fd2611d363494f9f7339d69c3a"
+    },
+    {
+      "path": "cinematic-lifecycle-enums-root-independent-review028.json",
+      "sha256": "8e242dc40b6322d4e1c93e5ed59d991913be143b80e160c3024ed3a79ada1173"
+    }
+  ],
+  "changed_inventory_rows": [
+    "ENV.ENUM.CinematicPhase.CinematicPlaying",
+    "ENV.ENUM.CinematicPhase.CinematicRetired",
+    "ENV.ENUM.CinematicPhase.CinematicStopping",
+    "ENV.FIELD.CinematicSensorState.Phase",
+    "ENV.FIELD.CinematicSensorState.Unknown08"
+  ],
+  "only_verified_canonical_rows": [
+    "ENV.FIELD.CinematicSensorState.Phase",
+    "ENV.ENUM.CinematicPhase.CinematicPlaying",
+    "ENV.ENUM.CinematicPhase.CinematicStopping",
+    "ENV.ENUM.CinematicPhase.CinematicRetired"
+  ],
+  "Unknown08": {
+    "name_status_disposition_unchanged": true,
+    "added_property_only": "joint_control_evidence"
+  },
+  "runtime_associations": [
+    "environment::runtime.CinematicSensorState.Phase.heroes_return203_joint_terminal",
+    "environment::runtime.CinematicPhase.heroes_return203_lifecycle_associations"
+  ],
+  "prior_runtime_rows_preserved": 10,
+  "Guardian006_inconclusive_preserved": true,
+  "Idle_held_siblings_unchanged": true,
+  "before_hashes": {
+    "inventory.json": "160fedc756532d5f9221139926c6cfcc7356e4d85a3529c8f512b85aeb0945ae",
+    "runtime-semantic-cases.json": "dea8296ddbb02421495afcd50206950f4c084952763c5fa396d057b3620ff59f",
+    "remaining-native-consumer-followup.json": "f07cb085ba2b65502ea4ed0f8ad8148bca4f55c88c10d2425be03945ff87282a",
+    "cinematic203-current-readiness026.json": "78a976303525afe719178d0694aa27807ab14a8e9e72083ea1e5bde7add283c6",
+    "README.md": "1ecfd69afc2e6d9b65a41814d5ee4bd830299a213c207d54a46b97dcdd7f33a8"
+  },
+  "after_hashes": {
+    "inventory.json": "d62eb71dc549755ce0d7691e1f54178c782c791910d15bc40dad626e6d014762",
+    "runtime-semantic-cases.json": "17a4aedf06fe10c07d12137deb021d05b68a21528cb31767bdb945651dc92b1d",
+    "remaining-native-consumer-followup.json": "d4d6c76e38a839f779ec661d203edb21388fa8771645bcf36572090b54af82ad",
+    "cinematic203-current-readiness026.json": "eef1f5d0c5f49838dcdbb0dd472ad1aa1a7c45f5a5d365bef6cc97d732e15daf",
+    "README.md": "56c5ec363577d4e5a2e54b730e7eace2bb5c736e8bd28a77c3245a65eec418b2"
+  },
+  "companions": {
+    "cinematic203-joint-accepted028.json": "434ac7e28b6763ee7fcfe9922a2f52d7290f3adbe7bf719b3374fe3998045cca",
+    "cinematic203-lifecycle-enums-accepted028.json": "ed68c20724e410f62368cfd408ca8ab0005dc24326d3c864b54edfbcfc0d9c96"
+  },
+  "remaining": "remaining-readiness-after230.json",
+  "next_runtime_ready": false
+}

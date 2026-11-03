@@ -1,0 +1,104 @@
+package bap
+
+import (
+	"bufio"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// Decode only the two closed ENV traces. Keep the input request and installed
+// S01 descriptor separate even when their index values happen to be equal.
+func TestEnvironmentActiveIndex045RetainedStreams(t *testing.T) {
+	root := os.Getenv("D1_ACTIVE045_ROOT")
+	output := os.Getenv("D1_ACTIVE045_OUTPUT")
+	if root == "" || output == "" {
+		t.Fatal("exact retained roots and output required")
+	}
+	var results []map[string]any
+	for _, name := range []string{"world-clock026", "world-reference029"} {
+		path := filepath.Join(root, name, "server/traces-run-001/decrypted_bap.jsonl")
+		file, err := os.Open(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		scanner := bufio.NewScanner(file)
+		scanner.Buffer(make([]byte, 1<<16), 1<<20)
+		var records []map[string]any
+		requests, globals := 0, 0
+		for scanner.Scan() {
+			var row struct {
+				Kind       string  `json:"kind"`
+				Direction  string  `json:"direction"`
+				ID         int     `json:"id"`
+				Connection int     `json:"conn_index"`
+				Frame      int     `json:"frame_order"`
+				Time       float64 `json:"frame_ts"`
+				Payload    string  `json:"payload_hex"`
+			}
+			if err := json.Unmarshal(scanner.Bytes(), &row); err != nil {
+				t.Fatal(err)
+			}
+			request := row.Direction == "client_to_server" && row.ID == 6
+			response := row.Direction == "server_to_client" && row.ID == int(MsgSelectedAccountResp)
+			if row.Kind != "bap_frame" || (!request && !response) {
+				continue
+			}
+			body, err := hex.DecodeString(row.Payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			digest := sha256.Sum256(body)
+			record := map[string]any{"frame": row.Frame, "time": row.Time, "connection": row.Connection, "payload_sha256": hex.EncodeToString(digest[:])}
+			if request {
+				value, err := ParseServiceSelectRequest(body)
+				if err != nil {
+					t.Fatal(err)
+				}
+				record["kind"] = "C06 input"
+				record["host_request"] = value.HostRequest
+				record["opaque_host_tail_bits"] = value.UnknownHostBits
+				requests++
+			} else {
+				value, err := ParseSelectedAccountResponse(body)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if value.RowKind != SAGlobalActivityState {
+					continue
+				}
+				state, err := ParseGlobalActivityState(value.Body)
+				if err != nil {
+					t.Fatal(err)
+				}
+				record["kind"] = "S01 output"
+				record["ActiveActivityIndex"] = state.ActiveActivityIndex
+				record["Descriptor"] = state.Descriptor
+				record["secondary"] = state.Unknown62A
+				record["variant"] = state.Unknown62C
+				globals++
+			}
+			records = append(records, record)
+		}
+		if err := scanner.Err(); err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Close(); err != nil {
+			t.Fatal(err)
+		}
+		if requests != 2 || globals == 0 {
+			t.Fatalf("%s: requests=%d globals=%d", name, requests, globals)
+		}
+		results = append(results, map[string]any{"trace": path, "requests": requests, "globals": globals, "records": records})
+	}
+	encoded, err := json.MarshalIndent(map[string]any{"status": "pass", "traces": results, "limits": "Read-only original decoder output; no native-role or branch execution inferred solely from matching index values."}, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(output, append(encoded, '\n'), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}

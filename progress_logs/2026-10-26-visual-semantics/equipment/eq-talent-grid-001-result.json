@@ -1,0 +1,120 @@
+{
+  "experiment_id": "eq-talent-grid-001",
+  "canonical": "equipment::sym_5ddaaf45585fa3ef79325232",
+  "source_ids": [
+    "sym_5ddaaf45585fa3ef79325232"
+  ],
+  "result": "qualified_causal_consumer_scoped",
+  "root_review_status": "verified-causal",
+  "claim": "The sole received TalentState.Grid selector338\u2192279\u2192338 changes the same named Unwilling tooltip from Upgrade to Details and back, removes/restores the perk-description section, and removes/restores the editor green ring and Material Details cue.",
+  "consumer": "Native carried-item tooltip and item editor; Grid at complete RuntimeItemState /4/2, optional biased signed16.",
+  "control": {
+    "A": 338,
+    "B": 279,
+    "A2": 338,
+    "held_progression": 232,
+    "held_XP": [
+      0,
+      0,
+      0
+    ],
+    "held_Nodes": "OnlyNodes0=1; all others0",
+    "held_Rolls": "All0",
+    "held_Abilities": "All five triples[-1,-1,-1]",
+    "diagnostic_pairing": "Starter Auto Rifle grid279 is deliberately paired with Unwilling identity/progression232. Both exact native grid0 properties share one step, no ability and passive417. No authored retail tuple or gameplay interpretation is claimed."
+  },
+  "preparation": "Only existing Unwilling Nodes6 changed1\u21920 in a fresh stopped disposable source copy before baseline. No grant or XP preparation. All other cells held.",
+  "native_evidence": {
+    "schema": "80801732 with nested80801846",
+    "initial_frame": 26,
+    "measured_frames": [
+      110,
+      125,
+      224
+    ],
+    "path": "/4/2",
+    "encoded_values": [
+      33106,
+      33047,
+      33106
+    ],
+    "body_bytes": 155,
+    "native_bits": 1238,
+    "A2_complete_body_equals_A": true,
+    "A_sha256": "c1d8880577d64f5cadacf55df147fc75cb61713711573103ebb3b224b5e66abc",
+    "B_sha256": "9b6868af160cdb96a7396229947ef7dac7578151a2cef5732cd3368d7164a218",
+    "trace_sha256": "267240d8e6dcf53b164c0de1d0559fbfcedbe98df77dd3f8acdb3fa5735fabd8",
+    "receipt": "closed-native-review001/receipt.json",
+    "receipt_sha256": "d1bf63599288fd049efa9dbe02edaddbf9c1da230f33fbeb10c484bc43b0d540",
+    "UI_scope_addendum": "support/native-UI-scope-addendum001.json",
+    "World_frame": 44,
+    "selected_frames": [
+      26,
+      31,
+      48,
+      53,
+      74
+    ],
+    "selected_limit": "All selected publications precede A110; no selected updates during treatment."
+  },
+  "visible_originals": {
+    "tooltip_A": "client/013-Unwilling-hover.png",
+    "tooltip_B": "client/020-B-Unwilling-hover.png",
+    "tooltip_A2": "client/025-A2-Unwilling-hover.png",
+    "editor_A": "client/015-A-grid.png",
+    "editor_B_immediate": "client/016-B-grid-immediate.png",
+    "editor_A2_reopened": "client/026-A2-reopened.png",
+    "B_transient_only": "client/021-B-reopened.png"
+  },
+  "limits": [
+    "No settled one-node layout claim: B021 has a central loading spinner/no model, with no later settled B original or video.",
+    "Immediate B retains fifteen cached icons while its ring and Material Details cue disappear. The source one-node count and transient B image do not establish the final rendered layout.",
+    "Weapon and avatar rendering/loading artifacts are explicit; no rendered model, palette or appearance effect is claimed.",
+    "No purchase, switch, equip, passive-perk, ability, damage, earned progression or generic grid policy claim.",
+    "Source grid279 has a different intrinsic progression and material-variant count; those installed definitions are selected companions, while transmitted Progression232 and MaterialVariant0 remain held.",
+    "One static source receipt initially read the count at raw+0x1a as two bytes; source002 corrects it to the established single byte, retains001, and no runtime field was affected."
+  ],
+  "held_DB_tables": [
+    "items",
+    "item_talent_state",
+    "character_equipment",
+    "selected_item_references",
+    "account_currencies",
+    "item_talent_upgrades",
+    "character_inventory_state"
+  ],
+  "ordinary_changed_tables": [
+    "activity_sessions",
+    "resource_sequences"
+  ],
+  "runtime": "Both owned233 containers stopped at19:33:38UTC; five global baseline hashes restored; presentation received explicit GPU handback.",
+  "evidence_root": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-talent-grid-001/trial-001",
+  "planned_archive": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-027/talent-grid001",
+  "plan": "re-talent-grid-001/plan001.json",
+  "source_proof": "re-talent-grid-001/installed-grid-pair-source002.json",
+  "build_receipt": "re-talent-grid-001/build-receipt001.json",
+  "case_id": "equipment.native.talent.grid_selector",
+  "root_review": 206,
+  "root_review_evidence": "talent-grid-root-independent-review001.json",
+  "root_review_sha256": "a8fe7347bb4d705a025eac67f29d42b86e07b8f6d0ec6a06d3febd41a16db78b",
+  "archive": {
+    "verified_utc": "2026-10-28T19:38:47.181454+00:00",
+    "archive_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-027/talent-grid001",
+    "manifest_sha256": "1cb871c9c1e891428256640e14ce2d121955e8ec6fe69a1ef5cfa789196468ea",
+    "files_checked": 120,
+    "bytes_checked": 35681503,
+    "missing": 0,
+    "mismatched": 0,
+    "extra": 0,
+    "file_mode": "0444",
+    "directory_mode": "0555",
+    "originals_unchanged": true
+  },
+  "immutable_originals": "Sealed support files retain the pre-review candidate. Current acceptance and corrected final scope are additive owner metadata; frozen originals are unchanged.",
+  "comment_clarification": {
+    "file": "v2/internal/investment/talents.go",
+    "field": "TalentState.Grid",
+    "current_source_sha256": "9ed93ce1448cfaf6f12a533a69a5970bbae07f241d0f210ef6b67721e94966d6",
+    "scope": "Comment only, installed-grid index separate from XP curve. No production values, persistence or purchase behavior changed."
+  }
+}

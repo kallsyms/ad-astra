@@ -1,0 +1,62 @@
+{
+  "id": "checkpoint297-final-validation001",
+  "created_utc": "2026-10-31T21:46:18.212526+00:00",
+  "status": "passed",
+  "builders": [
+    {
+      "command": [
+        "python3",
+        "tools/merge_visual_semantics_inventory.py"
+      ],
+      "returncode": 0,
+      "seconds": 0.939
+    },
+    {
+      "command": [
+        "python3",
+        "progress_logs/2026-10-26-visual-semantics/infrastructure/build_trial_families.py"
+      ],
+      "returncode": 0,
+      "seconds": 0.234
+    },
+    {
+      "command": [
+        "python3",
+        "progress_logs/2026-10-26-visual-semantics/infrastructure/build_next_consumer_queue.py"
+      ],
+      "returncode": 0,
+      "seconds": 0.214
+    },
+    {
+      "command": [
+        "python3",
+        "progress_logs/2026-10-26-visual-semantics/infrastructure/build_remaining_native_consumers.py"
+      ],
+      "returncode": 0,
+      "seconds": 0.113
+    }
+  ],
+  "focused_test_command": "python3 -m unittest tools.tests.test_merge_visual_semantics_inventory",
+  "focused_tests": 36,
+  "focused_tests_passed": true,
+  "source_inputs": 61,
+  "owner_readers": 5,
+  "immutable_prior_pins": 104,
+  "case_counts": {
+    "verified-observational": 279,
+    "inconclusive": 29,
+    "verified-causal": 234,
+    "not-run": 2693
+  },
+  "pending_eligible_cases": 387,
+  "planning_groups": 264,
+  "warnings": 0,
+  "conflicts": 0,
+  "checkpoint": {
+    "path": "infrastructure/checkpoint-refresh-297.json",
+    "bytes": 42979,
+    "sha256": "9c6d734b3f1a807400b0125130c599d7729306f988adcf77ea9475209a1f1724"
+  },
+  "preserved286_and_prior_inputs": true,
+  "full_Go_CI_claimed": false
+}

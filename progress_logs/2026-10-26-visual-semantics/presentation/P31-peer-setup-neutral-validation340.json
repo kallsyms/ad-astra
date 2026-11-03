@@ -1,0 +1,91 @@
+{
+  "id": "P31-neutral333-final-validation340",
+  "source_manifest": "/tmp/d1-director-peer-setup-neutral333/effective-source339.json",
+  "source_manifest_sha256": "788c5128051dd30b12132300765d9a8229e38132694a4cd5caf73f0dd18f3dac",
+  "files": 2566,
+  "selected": [
+    {
+      "path": "v2/internal/bap/packets.go",
+      "bytes": 31866,
+      "sha256": "209b9d13109551e4957a6dc65ca3ac63a8479407db8f434874526a6cf2689afc"
+    },
+    {
+      "path": "v2/internal/bap/packets_test.go",
+      "bytes": 13081,
+      "sha256": "1d56fef064e1654eb63eacd41d000a20e0c14c40b0d2f13e0c76372c8717fdac"
+    }
+  ],
+  "amendment": "Root requested removal of redundant newly added raw-parser test; retain captured-native tests and legacyJSON compatibility test. Production packets.go remains unchanged from334/336.",
+  "prior_validation336": "/tmp/d1-director-peer-setup-neutral333/validation336.json",
+  "prior_broader_staticcheck_retained": true,
+  "results": [
+    {
+      "name": "format",
+      "argv": [
+        "gofmt",
+        "-l",
+        "v2/internal/bap/packets.go",
+        "v2/internal/bap/packets_test.go"
+      ],
+      "cwd": "/tmp/d1-director-peer-setup-neutral333/plain339",
+      "env": {
+        "GOMAXPROCS": "2",
+        "GOFLAGS": "-p=2 -mod=readonly"
+      },
+      "started_unix": 1793551304.882944,
+      "finished_unix": 1793551304.8892853,
+      "exit_code": 0,
+      "log": "/tmp/d1-director-peer-setup-neutral333/format340.log",
+      "log_bytes": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "focused",
+      "argv": [
+        "go",
+        "test",
+        "-count=1",
+        "-json",
+        "-timeout=5m",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestDirectorStatusCanonicalizesTokenVarint|TestDirectorPeerSetupStageNativeFixtures|TestDirectorPeerSetupStatusLegacyJSON|TestParseDirectorActivityPeerSetupHandle|TestDirectorPeerSetupUnknownFieldsLegacyJSON|TestRewriteDirectorActivityStatusToken)$"
+      ],
+      "cwd": "/tmp/d1-director-peer-setup-neutral333/plain339",
+      "env": {
+        "GOMAXPROCS": "2",
+        "GOFLAGS": "-p=2 -mod=readonly"
+      },
+      "started_unix": 1793551304.8893301,
+      "finished_unix": 1793551352.1128414,
+      "exit_code": 0,
+      "log": "/tmp/d1-director-peer-setup-neutral333/focused340.log",
+      "log_bytes": 10137,
+      "log_sha256": "bc13fb3d49e90c6fb958013268daa917b966359b1ca67356d632cf54f5ed8efd"
+    },
+    {
+      "name": "staticcheck-bap",
+      "argv": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "cwd": "/tmp/d1-director-peer-setup-neutral333/plain339",
+      "env": {
+        "GOMAXPROCS": "2",
+        "GOFLAGS": "-p=2 -mod=readonly"
+      },
+      "started_unix": 1793551352.1129594,
+      "finished_unix": 1793551438.867688,
+      "exit_code": 0,
+      "log": "/tmp/d1-director-peer-setup-neutral333/staticcheck-bap340.log",
+      "log_bytes": 76,
+      "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+    }
+  ],
+  "all_source_pins_rechecked": true,
+  "prior_tested_source335_held": true,
+  "passed": true,
+  "scope": "Final6 focused tests and affectedBAP pinnedstaticcheck after redundanttest removal; no broader suite/native/visual claim"
+}

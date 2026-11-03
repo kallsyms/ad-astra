@@ -1,0 +1,23 @@
+{
+  "base": "/home/nickgregory/d1-env-cinematic-reconnect055-final007",
+  "argv": [
+    "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-mission-stats054/overlay.json",
+    "./v2/internal/bap",
+    "-run",
+    "^TestMissionStatsSource054$",
+    "-count=1",
+    "-v"
+  ],
+  "started": 1793521950.3816874,
+  "finished": 1793521953.41689,
+  "returncode": 1,
+  "overlay_sha256": "f63a4af94c1a3c2eb5da57fe8ec838fb5d6ba0c7d8443cbbee46d11245415bbf",
+  "parent_overlay_sha256": "0b0261a9fd40462ea9478c07e59ed364818aafec71df938c40afe98c362ad225",
+  "stdout": "# github.com/kallsyms/ad-astra/v2/internal/bap [github.com/kallsyms/ad-astra/v2/internal/bap.test]\n/tmp/d1-mission-stats054/v2/internal/bap/server.go:2200:19: undefined: peerDetailsCharacterLifetime\n/tmp/d1-mission-stats054/v2/internal/bap/server.go:2202:20: s.detailsCharacterLifetime undefined (type *Session has no field or method detailsCharacterLifetime)\n/tmp/d1-mission-stats054/v2/internal/bap/server.go:2220:21: s.detailsCharacterLifetime undefined (type *Session has no field or method detailsCharacterLifetime)\n/tmp/d1-mission-stats054/v2/internal/bap/server.go:2227:8: s.revokeCharacterPeerDetails undefined (type *Session has no field or method revokeCharacterPeerDetails)\nFAIL\tgithub.com/kallsyms/ad-astra/v2/internal/bap [build failed]\nFAIL\n",
+  "scope": "17 exact current producer/runtime/writer/persistence files plus isolated test; other dependencies inherit sealed Alert production overlay. No full-current-tree or serving claim."
+}

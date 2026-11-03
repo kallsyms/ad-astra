@@ -1,0 +1,264 @@
+{
+  "id": "actor-publication-policy076",
+  "status": "source-only proposal; owner/statuses unchanged",
+  "classification": "supporting-publication-policy",
+  "fields": [
+    {
+      "row": 271,
+      "case_id": "actors::go.bap.storySensorCommand.RetainWorld",
+      "source_id": "sym_424450cefb62a9a8b7783826",
+      "proposed_classification": "supporting-publication-policy",
+      "runtime_status_held": "not_run_current_task",
+      "original_owner_row": {
+        "id": "go.bap.storySensorCommand.RetainWorld",
+        "source": {
+          "path": "v2/internal/bap/story_command_state.go",
+          "line": 28
+        },
+        "type": "storySensorCommand",
+        "field": "RetainWorld",
+        "go_type": "bool",
+        "group": "publication_policy",
+        "schema": null,
+        "native_visual_status": "not_run_current_task",
+        "source_claim_status": "reviewed_production_name",
+        "classification": "structural_container_or_unresolved_named",
+        "claimed_meaning": null,
+        "exclusion": "Structural name identifies representation/container only, or requires consumer work before a visual semantic claim can be accepted.",
+        "ast_id": "sym_424450cefb62a9a8b7783826"
+      },
+      "source_role": "Server-only opt-in for retaining explicitly mission-owned role2 authority in its currently owned public scene replacement cache. The projector validates actual initialized Current and authored service scope, defers the world mirror, and adopts the prepared authority only after complete transport write plus still-valid admission/clock/guard/world ownership. No RetainWorld flag is serialized.",
+      "policy_consequences": "A positive squad command for an omitted or exact original ambient occurrence can request the existing restart/generation path; retained later mission occurrences do not automatically restart. The adopted controller is not enrolled in ambient clearing/refill policy. Therefore replacement population and allocation can differ; this is meaningful reconstructed server policy, not a new native render parameter."
+    },
+    {
+      "row": 278,
+      "case_id": "actors::go.bap.storySensorCommand.PublicationGuard",
+      "source_id": "sym_66a3f2b8c1bc58827409dc6f",
+      "proposed_classification": "supporting-publication-policy",
+      "runtime_status_held": "not_run_current_task",
+      "original_owner_row": {
+        "id": "go.bap.storySensorCommand.PublicationGuard",
+        "source": {
+          "path": "v2/internal/bap/story_command_state.go",
+          "line": 35
+        },
+        "type": "storySensorCommand",
+        "field": "PublicationGuard",
+        "go_type": "storyPublicationGuard",
+        "group": "publication_policy",
+        "schema": null,
+        "native_visual_status": "not_run_current_task",
+        "source_claim_status": "reviewed_production_name",
+        "classification": "structural_container_or_unresolved_named",
+        "claimed_meaning": null,
+        "exclusion": "Structural name identifies representation/container only, or requires consumer work before a visual semantic claim can be accepted.",
+        "ast_id": "sym_66a3f2b8c1bc58827409dc6f"
+      },
+      "source_role": "Optional server validation hook on one prepared command/publication. The projector carries the selected guard interface values into the frozen batch/receipt; checks occur at planning/delivery, before the writer encrypts/writes, at receipt commit, and before/rethrough framing rebase. No native PublicationGuard field is serialized.",
+      "policy_consequences": "Each implementation defines its actual source/admission/readiness conditions. Rebase copies the original batch guards rather than borrowing a new request. A refusal can prevent publication or receipt commit, so resulting timing and source-lifetime outcomes depend on the implementation. This interface does not itself define a universal timeout, TTL, movement criterion or gameplay result."
+    }
+  ],
+  "source_excerpts": [
+    {
+      "path": "v2/internal/bap/story_command_state.go",
+      "bytes": 7373,
+      "sha256": "3c0f0db14a58eb89b2205482f3199b36d04eacfa5fce1418313c1793c0c90fec",
+      "first_line": 8,
+      "last_line": 13,
+      "text": "// An opt-in guard belongs to one immutable source admission/request. The\n// writer checks it under Session.mu; rebasing must retain the original guard.\n// Ordinary publications have no guard and retain their existing behavior.\ntype storyPublicationGuard interface {\n\tvalidateStoryPublication(*Session, *selectedAccountCore) error\n}",
+      "text_sha256": "a5c505975f10acc7d5dab8f871e7f59a628a5758d9b1af3450477d945556ae15"
+    },
+    {
+      "path": "v2/internal/bap/story_command_state.go",
+      "bytes": 7373,
+      "sha256": "3c0f0db14a58eb89b2205482f3199b36d04eacfa5fce1418313c1793c0c90fec",
+      "first_line": 29,
+      "last_line": 36,
+      "text": "\tRetainWorld                     bool // Retain explicitly mission-owned world authority after its whole write succeeds.\n\tPlayerTokens                    *[]uint32\n\tActorArguments                  []ActorRouteArgument  // Merge named expression/scalar inputs into an existing actor.\n\tDeviceTargets                   []DeviceChannelTarget // Merge targets into family4 or family22 device channels.\n\tObjectTimerDeadlineUnixMilli    int64\n\tObjectiveTimerDeadlineUnixMilli int64 // Bind a family32 timer to the final publication clock.\n\tSampleObjectTimer               bool  // Bind the explicit object timer to its final publication tick.\n\tPublicationGuard                storyPublicationGuard",
+      "text_sha256": "aa36af310df5c9f7b3b8ff74edd3b0d62e53dd41feb1455ec590ce3af10a03a6"
+    },
+    {
+      "path": "v2/internal/bap/story_projection.go",
+      "bytes": 17805,
+      "sha256": "76bca9c14e5d36ac08b12a32f50f5dbba8cb424711846d599965081f8e161372",
+      "first_line": 147,
+      "last_line": 168,
+      "text": "\t\tif command.PublicationGuard != nil {\n\t\t\tpublication.guards = append(publication.guards, command.PublicationGuard)\n\t\t}\n\t\tstartup, consumed, err := p.commands.prepareStoryStartup(p.core.Catalog, commands[commandIndex:])\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tif consumed != 0 {\n\t\t\tfor _, rest := range commands[commandIndex+1 : commandIndex+consumed] {\n\t\t\t\tif rest.PublicationGuard != nil {\n\t\t\t\t\tpublication.guards = append(publication.guards, rest.PublicationGuard)\n\t\t\t\t}\n\t\t\t}\n\t\t\tfor _, startupCommand := range commands[commandIndex : commandIndex+consumed] {\n\t\t\t\tif startupCommand.RetainWorld {\n\t\t\t\t\treturn fmt.Errorf(\"startup cannot retain an unadmitted world controller\")\n\t\t\t\t}\n\t\t\t\tif startupCommand.ResumeAllocation {\n\t\t\t\t\treturn fmt.Errorf(\"startup cannot resume an allocation\")\n\t\t\t\t}\n\t\t\t}\n\t\t\tpublication.builder.addStartup(startup)",
+      "text_sha256": "0f61c2720e79bc0f2a09b8756a90f2a53b3b3bae2022010650d69625eca953e1"
+    },
+    {
+      "path": "v2/internal/bap/story_projection.go",
+      "bytes": 17805,
+      "sha256": "76bca9c14e5d36ac08b12a32f50f5dbba8cb424711846d599965081f8e161372",
+      "first_line": 193,
+      "last_line": 199,
+      "text": "\t\tif command.RetainWorld {\n\t\t\tif command.Role != 2 {\n\t\t\t\treturn fmt.Errorf(\"retained world authority requires mission role2\")\n\t\t\t}\n\t\t\tp.retainWorld[key] = true\n\t\t}\n\t\tvar state missionSensorState",
+      "text_sha256": "f01c043a981669e999a1650b570651d61ad7f9d4faa769ca958f9a7915c3ec55"
+    },
+    {
+      "path": "v2/internal/bap/story_projection.go",
+      "bytes": 17805,
+      "sha256": "76bca9c14e5d36ac08b12a32f50f5dbba8cb424711846d599965081f8e161372",
+      "first_line": 231,
+      "last_line": 237,
+      "text": "\t\t\tif command.RetainWorld && p.target.newPublicMissionCohort(p.core, key, p.commands.core.MissionAuthority[key], command.State) {\n\t\t\t\t// Start an omitted controller, or take over its original ambient\n\t\t\t\t// generation. A retained mission generation is a surviving\n\t\t\t\t// occurrence, including on normal replacement.\n\t\t\t\tcommand.Restart = true\n\t\t\t}\n\t\t\tp.commands.core.MissionClock++",
+      "text_sha256": "c1c3d887093315c14ebc2740a808bcb48ec8218ad8a64942035cf4d778521d3d"
+    },
+    {
+      "path": "v2/internal/bap/story_projection.go",
+      "bytes": 17805,
+      "sha256": "76bca9c14e5d36ac08b12a32f50f5dbba8cb424711846d599965081f8e161372",
+      "first_line": 373,
+      "last_line": 406,
+      "text": "\t// New mission-owned world controllers are absent from the ambient cache.\n\t// Validate their exact current scene now, but adopt them only through the\n\t// successful whole-write receipt below.\n\tworldPublications := make(map[*pendingPublication]*publicMissionAuthorityPublication)\n\tfor _, publication := range publications {\n\t\tp := publication.stream\n\t\tstates := make(map[StorySensorKey]missionSensorState)\n\t\tfor key := range p.retainWorld {\n\t\t\tif state, present := publication.after[key]; present {\n\t\t\t\tstates[key] = state\n\t\t\t}\n\t\t}\n\t\tretained, err := p.target.preparePublicMissionAuthority(p.core, states)\n\t\tif err != nil {\n\t\t\tfor _, held := range locked {\n\t\t\t\theld.target.mu.Unlock()\n\t\t\t}\n\t\t\treturn err\n\t\t}\n\t\tworldPublications[publication] = retained\n\t}\n\tfor _, publication := range publications {\n\t\tfor _, guard := range publication.guards {\n\t\t\tif err := guard.validateStoryPublication(publication.stream.target, publication.stream.core); err != nil {\n\t\t\t\tfor _, held := range locked {\n\t\t\t\t\theld.target.mu.Unlock()\n\t\t\t\t}\n\t\t\t\treturn err\n\t\t\t}\n\t\t}\n\t}\n\tfor _, p := range locked {\n\t\tp.commands.commitWithDeferredWorld(p.target.selectedCore, p.retainWorld)\n\t\tp.target.selectedCore.MissionPublishing = true",
+      "text_sha256": "7df7ad35d6f992a9ba83e28e73f7556798a7ad036f7aaebe5c38ff47626c67b6"
+    },
+    {
+      "path": "v2/internal/bap/story_projection.go",
+      "bytes": 17805,
+      "sha256": "76bca9c14e5d36ac08b12a32f50f5dbba8cb424711846d599965081f8e161372",
+      "first_line": 424,
+      "last_line": 429,
+      "text": "\t\towner.guards = append(owner.guards, publication.guards...)\n\t\treceipt := &missionPublicationReceipt{core: owner.core, generation: owner.generation, clock: publication.clock, worldAuthority: worldPublications[publication], guards: append([]storyPublicationGuard(nil), publication.guards...)}\n\t\tfor i := range rows {\n\t\t\trows[i].missionPublication = receipt\n\t\t}\n\t\tplan.batches = append(plan.batches, &storyDeliveryBatch{role: publication.role, stages: publication.stages, rows: rows, after: publication.after, receipt: receipt})",
+      "text_sha256": "5ef30419e88a38a316e0af95af6cb08252cb6cc355090597cea01684336173a3"
+    },
+    {
+      "path": "v2/internal/bap/public_mission_authority.go",
+      "bytes": 5786,
+      "sha256": "9fca87aa73489a6e2d790bba36bdef0191e4681f4dd526f843f566a80d864910",
+      "first_line": 8,
+      "last_line": 16,
+      "text": "// Explicit mission effects may own controllers omitted from the bounded\n// ambient population. Their authority belongs to the same authenticated world\n// lifetime, but cannot enter its replacement cache until the whole effect was\n// written. It does not enroll a squad in ambient clearing or refill policy.\ntype publicMissionAuthorityPublication struct {\n\tworld  *publicWorldState\n\tscene  int32\n\tstates map[StorySensorKey]missionSensorState\n}",
+      "text_sha256": "19c4dee6b7295c6b153775bd02f7283a611ff8c0af9d7aefac62727e62d3b186"
+    },
+    {
+      "path": "v2/internal/bap/public_mission_authority.go",
+      "bytes": 5786,
+      "sha256": "9fca87aa73489a6e2d790bba36bdef0191e4681f4dd526f843f566a80d864910",
+      "first_line": 21,
+      "last_line": 63,
+      "text": "func (s *Session) newPublicMissionCohort(core *selectedAccountCore, key StorySensorKey, retained, state missionSensorState) bool {\n\tsquad, ok := state.(SquadSensorState)\n\tif !ok || squad.DesiredMemberCounts == nil {\n\t\treturn false\n\t}\n\tpositive := false\n\tfor _, count := range *squad.DesiredMemberCounts {\n\t\tpositive = positive || count > 0\n\t}\n\tif !positive {\n\t\treturn false\n\t}\n\tprevious, exists := retained.(SquadSensorState)\n\tif !exists || previous.Generation == nil {\n\t\t// Omitted public controllers retain their original cold-start policy.\n\t\t// The whole-write publication guard still validates their owner.\n\t\treturn true\n\t}\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\tif s.selectedCore != core || s.closed.Load() || core.Role != SelectedAccountCurrentWorldStream ||\n\t\tcore.PublicWorld == nil || !core.ClientSceneInitialized || core.PeerWithdrawn {\n\t\treturn false\n\t}\n\treference, committed := core.auxiliarySceneReference(nil)\n\tif !committed || reference == nil {\n\t\treturn false\n\t}\n\tworld := core.PublicWorld\n\tworld.mu.Lock()\n\tdefer world.mu.Unlock()\n\tscene := world.Scenes[reference.Index]\n\tif scene == nil || !world.Owners[reference.Index].matches(s, core) {\n\t\treturn false\n\t}\n\tambient := scene.Squads[key]\n\tpublished, exists := scene.Authority[key].(SquadSensorState)\n\tcurrent, currentExists := core.MissionAuthority[key].(SquadSensorState)\n\treturn ambient != nil && ambient.AmbientGeneration != 0 &&\n\t\t*previous.Generation == ambient.AmbientGeneration && exists && published.Generation != nil &&\n\t\t*published.Generation == ambient.AmbientGeneration && currentExists && current.Generation != nil &&\n\t\t*current.Generation == ambient.AmbientGeneration\n}",
+      "text_sha256": "c21bd7407a681d2d6873d1dd5cd1c8d7855a6fcf822556792b92771692944729"
+    },
+    {
+      "path": "v2/internal/bap/public_mission_authority.go",
+      "bytes": 5786,
+      "sha256": "9fca87aa73489a6e2d790bba36bdef0191e4681f4dd526f843f566a80d864910",
+      "first_line": 67,
+      "last_line": 103,
+      "text": "func (s *Session) preparePublicMissionAuthority(core *selectedAccountCore, states map[StorySensorKey]missionSensorState) (*publicMissionAuthorityPublication, error) {\n\tif len(states) == 0 {\n\t\treturn nil, nil\n\t}\n\tif s.selectedCore != core || core.Role != SelectedAccountCurrentWorldStream || core.PublicWorld == nil {\n\t\treturn nil, fmt.Errorf(\"retained world authority lacks an admitted public world\")\n\t}\n\treference, committed := core.auxiliarySceneReference(nil)\n\tif !committed || reference == nil || !core.ClientSceneInitialized || core.PeerWithdrawn {\n\t\treturn nil, fmt.Errorf(\"%w: retained world authority needs actual initialized Current\", errStoryStreamPending)\n\t}\n\tscene, err := destinationPackageScene(core.Catalog, reference.Index)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tfor key, state := range states {\n\t\towned := false\n\t\tfor _, definition := range scene.Sensors {\n\t\t\tcandidate, err := definition.sensorKey()\n\t\t\tif err != nil {\n\t\t\t\treturn nil, err\n\t\t\t}\n\t\t\tif candidate == key && sensorResourceScopeAllows(definition, core.Role) {\n\t\t\t\towned = true\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t\tif !owned || state == nil {\n\t\t\treturn nil, fmt.Errorf(\"retained world authority is outside the current service scene: %v\", key)\n\t\t}\n\t}\n\tpublication := &publicMissionAuthorityPublication{world: core.PublicWorld, scene: reference.Index, states: maps.Clone(states)}\n\tif err := s.validatePublicMissionAuthority(core, publication); err != nil {\n\t\treturn nil, err\n\t}\n\treturn publication, nil\n}",
+      "text_sha256": "ec25cbc4e38d49a384c29873861af35933d1216b73f39d75ffb93b75aa47bd2b"
+    },
+    {
+      "path": "v2/internal/bap/public_mission_authority.go",
+      "bytes": 5786,
+      "sha256": "9fca87aa73489a6e2d790bba36bdef0191e4681f4dd526f843f566a80d864910",
+      "first_line": 107,
+      "last_line": 146,
+      "text": "func (s *Session) ownsPublicMissionAuthority(core *selectedAccountCore, publication *publicMissionAuthorityPublication) bool {\n\treference, committed := core.auxiliarySceneReference(nil)\n\treturn s.selectedCore == core && !s.closed.Load() && !core.PeerWithdrawn &&\n\t\tcore.PublicWorld == publication.world && core.ClientSceneInitialized &&\n\t\tcommitted && reference != nil && reference.Index == publication.scene &&\n\t\tpublication.world.Scenes[publication.scene] != nil &&\n\t\tpublication.world.Owners[publication.scene].matches(s, core)\n}\n\nfunc (s *Session) validatePublicMissionAuthority(core *selectedAccountCore, publication *publicMissionAuthorityPublication) error {\n\tif publication == nil {\n\t\treturn nil\n\t}\n\tpublication.world.mu.Lock()\n\tdefer publication.world.mu.Unlock()\n\tif !s.ownsPublicMissionAuthority(core, publication) {\n\t\treturn fmt.Errorf(\"%w: retained world authority owner changed\", errStoryStreamPending)\n\t}\n\treturn nil\n}\n\nfunc (s *Session) commitPublicMissionAuthority(core *selectedAccountCore, publication *publicMissionAuthorityPublication) bool {\n\tif publication == nil {\n\t\treturn true\n\t}\n\tpublication.world.mu.Lock()\n\tdefer publication.world.mu.Unlock()\n\tif !s.ownsPublicMissionAuthority(core, publication) {\n\t\treturn false\n\t}\n\tscene := publication.world.Scenes[publication.scene]\n\tfor key, state := range publication.states {\n\t\t// Existing feedback/clock lifetime preservation also applies to the\n\t\t// new replacement baseline; authority values are immutable snapshots.\n\t\tstate = core.preservePassengerSenseLifetime(key, state)\n\t\tstate = core.preserveGameplayClock(key, state)\n\t\tscene.Authority[key] = state\n\t}\n\treturn true\n}",
+      "text_sha256": "e870d571cb26b4e055ff2b9b871548b148c62e8e9fca565fa5d1e76f90641657"
+    },
+    {
+      "path": "v2/internal/bap/mission_command_application.go",
+      "bytes": 4558,
+      "sha256": "22a236a73e81689e0a1f57cb8232724d826ab8013758601acf2d2308386c84ec",
+      "first_line": 80,
+      "last_line": 107,
+      "text": "func (core *selectedAccountCore) retainMissionSensorStatesWithDeferredWorld(states map[StorySensorKey]missionSensorState, deferred map[StorySensorKey]bool) {\n\tif core.MissionAuthority == nil {\n\t\tcore.MissionAuthority = map[StorySensorKey]missionSensorState{}\n\t}\n\n\tworld := core.PublicWorld\n\tif world != nil {\n\t\tworld.mu.Lock()\n\t\tdefer world.mu.Unlock()\n\t}\n\tfor key, state := range states {\n\t\t// Feedback can arrive after effect preparation. It wins over an older\n\t\t// prepared fresh-sense annotation, including on a replacement core.\n\t\tstate = core.preservePassengerSquadAllocation(key, state)\n\t\tstate = core.preservePassengerSenseLifetime(key, state)\n\t\tstate = core.preserveGameplayClock(key, state)\n\t\tcore.invalidateSquadSenseGeneration(key, state)\n\t\tcore.invalidateActorSenseGeneration(key, state)\n\t\tcore.MissionAuthority[key] = state\n\t\tif world != nil && !deferred[key] {\n\t\t\tfor _, scene := range world.Scenes {\n\t\t\t\tif _, exists := scene.Authority[key]; exists {\n\t\t\t\t\tscene.Authority[key] = state\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}",
+      "text_sha256": "4e421f63e651212cadd5d10dd08d171285e2c148ff13c3c61324129d10cbaa7d"
+    },
+    {
+      "path": "v2/internal/bap/story_delivery.go",
+      "bytes": 25027,
+      "sha256": "28c132188e2137101774e3a187079c87e94be13e6ff24e0c492b05b0cb15bed2",
+      "first_line": 37,
+      "last_line": 62,
+      "text": "func (receipt *missionPublicationReceipt) validateGuards(s *Session, core *selectedAccountCore) error {\n\tfor _, guard := range receipt.guards {\n\t\tif err := guard.validateStoryPublication(s, core); err != nil {\n\t\t\treturn err\n\t\t}\n\t}\n\treturn nil\n}\n\nfunc (s *Session) validateMissionPublication(receipt *missionPublicationReceipt) error {\n\tif receipt == nil {\n\t\treturn nil\n\t}\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\tif receipt.retired.Load() || s.closed.Load() || s.selectedCore != receipt.core || s.resourceJoinGeneration != receipt.generation {\n\t\treturn fmt.Errorf(\"%w: mission publication admission changed\", errStoryStreamPending)\n\t}\n\tif err := receipt.core.validateGameplayClock(receipt.clock); err != nil {\n\t\treturn err\n\t}\n\tif err := receipt.validateGuards(s, receipt.core); err != nil {\n\t\treturn err\n\t}\n\treturn s.validatePublicMissionAuthority(receipt.core, receipt.worldAuthority)\n}",
+      "text_sha256": "63259123204ba390182fd28c2fd44c37ad570c528921c64b0196ff361ea6fa9b"
+    },
+    {
+      "path": "v2/internal/bap/story_delivery.go",
+      "bytes": 25027,
+      "sha256": "28c132188e2137101774e3a187079c87e94be13e6ff24e0c492b05b0cb15bed2",
+      "first_line": 64,
+      "last_line": 96,
+      "text": "func (s *Session) commitMissionPublication(receipt *missionPublicationReceipt) {\n\tif receipt == nil {\n\t\treturn\n\t}\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\tif !receipt.written.Load() && !receipt.retired.Load() && !s.closed.Load() && s.selectedCore == receipt.core && s.resourceJoinGeneration == receipt.generation {\n\t\tif receipt.core.validateGameplayClock(receipt.clock) != nil {\n\t\t\treturn\n\t\t}\n\t\tif receipt.validateGuards(s, receipt.core) != nil {\n\t\t\treturn\n\t\t}\n\t\tif !s.commitPublicMissionAuthority(receipt.core, receipt.worldAuthority) {\n\t\t\treturn\n\t\t}\n\t\treceipt.core.retainMissionSensorStates(receipt.commitStates)\n\t\treceipt.core.commitGameplayClock(receipt.clock)\n\t\treceipt.core.acknowledgeGuardianObservations(receipt.cinematicObservations)\n\t\treceipt.core.acknowledgeCityObservations(receipt.cinematicObservations)\n\t\treceipt.core.acknowledgeDestinationObservations(receipt.cinematicObservations, receipt.destinationLoad)\n\t\treceipt.core.ActivityEvents.acknowledge(receipt.events)\n\t\treceipt.core.acknowledgeActivityEntryEvents(receipt.events)\n\t\treceipt.core.acknowledgeCityContinuation(receipt.cityNext)\n\t\tif receipt.scene != nil {\n\t\t\treceipt.core.commitOwnedPhaseScene(s.restorationWire(), receipt.scene)\n\t\t}\n\t\tif receipt.sceneLoad != nil {\n\t\t\treceipt.core.commitMissionSceneLoad(receipt.sceneLoad)\n\t\t}\n\t\treceipt.written.Store(true)\n\t}\n}",
+      "text_sha256": "d8e28e42e2566dcbceb5e70d1c59f64815eb1ea4ee529918722be7f04f72f389"
+    },
+    {
+      "path": "v2/internal/bap/story_delivery.go",
+      "bytes": 25027,
+      "sha256": "28c132188e2137101774e3a187079c87e94be13e6ff24e0c492b05b0cb15bed2",
+      "first_line": 192,
+      "last_line": 204,
+      "text": "func (a *activityInstance) deliverStoryPlan(ctx context.Context, id string, plan *storyDeliveryPlan) error {\n\t// Optional request scopes apply to recovery and deferred snapshots too.\n\t// A replacement retains the original guard rather than borrowing its request.\n\tfor _, batch := range plan.batches {\n\t\towner := plan.owners[batch.role]\n\t\towner.target.mu.Lock()\n\t\terr := batch.receipt.validateGuards(owner.target, owner.core)\n\t\towner.target.mu.Unlock()\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t}\n\t// Continuations can remain after every sensor batch succeeded. Their new",
+      "text_sha256": "87a9800124aa826c7154795ab11e894fe4084e71af74c2c9fd209561d26f5478"
+    },
+    {
+      "path": "v2/internal/bap/story_delivery.go",
+      "bytes": 25027,
+      "sha256": "28c132188e2137101774e3a187079c87e94be13e6ff24e0c492b05b0cb15bed2",
+      "first_line": 274,
+      "last_line": 291,
+      "text": "func (s *Session) sendFrozenStoryBatch(ctx context.Context, batch *storyDeliveryBatch) error {\n\tif len(batch.rows) == 0 {\n\t\treturn fmt.Errorf(\"mission delivery batch has no outbound rows\")\n\t}\n\tif batch.pending == nil {\n\t\ts.projectionMu.Lock()\n\t\ts.mu.Lock()\n\t\tif s.closed.Load() || s.selectedCore != batch.receipt.core || s.resourceJoinGeneration != batch.receipt.generation {\n\t\t\ts.mu.Unlock()\n\t\t\ts.projectionMu.Unlock()\n\t\t\treturn fmt.Errorf(\"%w: frozen mission batch owner changed\", errStoryStreamPending)\n\t\t}\n\t\tif err := batch.receipt.validateGuards(s, s.selectedCore); err != nil {\n\t\t\ts.mu.Unlock()\n\t\t\ts.projectionMu.Unlock()\n\t\t\treturn err\n\t\t}\n\t\t// Authority was applied once. Retry observes only the immutable",
+      "text_sha256": "504982d54923ae9877de09fae7eae191fa557de69b55c956a90fde7ace2de288"
+    },
+    {
+      "path": "v2/internal/bap/story_delivery.go",
+      "bytes": 25027,
+      "sha256": "28c132188e2137101774e3a187079c87e94be13e6ff24e0c492b05b0cb15bed2",
+      "first_line": 395,
+      "last_line": 406,
+      "text": "func (a *activityInstance) rebaseStoryBatch(owner *storyDeliveryOwner, batch *storyDeliveryBatch) error {\n\ts := owner.target\n\ts.mu.Lock()\n\tif s.selectedCore != owner.core || s.resourceJoinGeneration != owner.generation || s.closed.Load() {\n\t\ts.mu.Unlock()\n\t\treturn fmt.Errorf(\"%w: replacement changed before frozen publication\", errStoryStreamPending)\n\t}\n\tif err := batch.receipt.validateGuards(s, owner.core); err != nil {\n\t\ts.mu.Unlock()\n\t\treturn err\n\t}\n\tif batch.receipt.sceneLoad != nil {",
+      "text_sha256": "d583396c5251669a9d1622af0520e66ffef83ae8250c619673afd363a5188d96"
+    },
+    {
+      "path": "v2/internal/bap/story_delivery.go",
+      "bytes": 25027,
+      "sha256": "28c132188e2137101774e3a187079c87e94be13e6ff24e0c492b05b0cb15bed2",
+      "first_line": 466,
+      "last_line": 485,
+      "text": "\tvar retained *publicMissionAuthorityPublication\n\tif batch.receipt.worldAuthority != nil {\n\t\tstates := make(map[StorySensorKey]missionSensorState)\n\t\tfor key := range batch.receipt.worldAuthority.states {\n\t\t\tstates[key] = after[key]\n\t\t}\n\t\tvar err error\n\t\tretained, err = s.preparePublicMissionAuthority(owner.core, states)\n\t\tif err != nil {\n\t\t\ts.mu.Unlock()\n\t\t\treturn err\n\t\t}\n\t}\n\treceipt := &missionPublicationReceipt{core: owner.core, generation: owner.generation, clock: clock, worldAuthority: retained, guards: append([]storyPublicationGuard(nil), batch.receipt.guards...)}\n\tfor i := range rows {\n\t\trows[i].missionPublication = receipt\n\t}\n\ts.restorationWire().sensorSequence, s.restorationWire().responseContext = wire.sensorSequence, wire.responseContext\n\ts.mu.Unlock()\n\tbatch.rows, batch.receipt, batch.pending = clonePublicationRows(rows), receipt, nil",
+      "text_sha256": "0437d078af38aec9b4d5ec6ad3f0d550955ce254acc3e4f48d7e504780889e64"
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "bytes": 76215,
+      "sha256": "aecd2a2d07adcbac87514cb2108b0ac497a8b8aed8c627944b8f748152a422e1",
+      "first_line": 819,
+      "last_line": 832,
+      "text": "\t\tif err := s.validateMissionPublication(msg.missionPublication); err != nil {\n\t\t\t// A queued peer snapshot becomes obsolete when its exact recipient\n\t\t\t// leaves or rejoins. Drop only this standalone cached observation;\n\t\t\t// other output and receipts must retain their normal failure path.\n\t\t\tif errors.Is(err, errStoryStreamPending) && len(messages) == 1 && len(groupRows) == 1 &&\n\t\t\t\tgroupRows[0].RowKind == SAReplicateMembership && msg.missionMembershipForwarded &&\n\t\t\t\tmsg.missionMembershipOrigin == missionMembershipPeerSnapshot && msg.missionPublication != nil &&\n\t\t\t\t(missionJoin == nil || !missionJoin.newBaseline) &&\n\t\t\t\tmsg.selectedPublication == nil && msg.activityCompletion == nil && msg.sensorWrite == nil {\n\t\t\t\treturn nil\n\t\t\t}\n\t\t\treturn err\n\t\t}\n\t\tvar wire []byte",
+      "text_sha256": "54de849c44c74a193eb787e5760e1347fd20f585165f01218ec23a304141323c"
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "bytes": 76215,
+      "sha256": "aecd2a2d07adcbac87514cb2108b0ac497a8b8aed8c627944b8f748152a422e1",
+      "first_line": 862,
+      "last_line": 875,
+      "text": "\tif _, err := io.Copy(s.conn, bytes.NewReader(transportPayload)); err != nil {\n\t\treturn err\n\t}\n\tcommitted = true\n\ts.commitMissionMembershipWireRows(groupCore, groupRows)\n\ts.commitMissionJoinWireRows(missionJoin, groupRows)\n\tfor _, msg := range messages {\n\t\tif msg.peerDetailsPublication != nil {\n\t\t\tmsg.peerDetailsPublication.written.Store(true)\n\t\t}\n\t\ts.commitActivityCompletion(msg.activityCompletion)\n\t\ts.finishSensorWrite(msg.sensorWrite, true)\n\t\ts.commitMissionPublication(msg.missionPublication)\n\t\ts.commitSelectedAccountPublication(msg.selectedPublication)",
+      "text_sha256": "be0b19d03fb23a843583433614e52a14111ddffff00c2472cbe0c7b4b826ce55"
+    }
+  ],
+  "policy_and_wire_separation": "Both fields guide retained-server preparation/delivery. Existing typed authority leaves, generated allocation tokens, actual S05 clocks and ordinary schema serializers carry output. Neither field is an independent native Boolean or renderer input. Their source policy is nevertheless behaviorally meaningful; this review does not declare population, retry, timing, ownership or downstream visual consequences globally invisible.",
+  "whole_write_limit": "A transport error may follow a partial write; it is not proof that no native frame arrived. Local retained command authority can already be prepared before output. Only the public replacement-cache adoption is deferred, and receipt commit additionally revalidates current ownership/guards. No atomic rollback or exact native apply/visible outcome is claimed.",
+  "scope_of_guard": "The generic hook preserves and invokes the captured interface value; it does not prove every future implementation immutable, nonblocking, thread-safe, equivalent or complete. Implementation-specific expiry/source policies remain separate review/test obligations.",
+  "existing_behavior_test_sources_inspected_not_run": [
+    {
+      "path": "v2/internal/bap/public_mission_authority_test.go",
+      "bytes": 9756,
+      "sha256": "8d20f5f6ac3d38e3afb00422e6a67131af6d50d0348a549a1666ecd0cdbfc320"
+    },
+    {
+      "path": "v2/internal/bap/public_mission_ambient_takeover_test.go",
+      "bytes": 6495,
+      "sha256": "cb5b79cfb1b1d8faac9d2c952cd151828619bb52e683cfd185df930d9ddad21f"
+    }
+  ],
+  "source_only_checks": "Every excerpt is an exact complete source-line slice and has full-file/text SHA256. Inspected the ordinary writer boundary and whole-write receipt path; no new test execution, Go job, runtime or production edits.",
+  "requested_integration": "Exact271/278 classification/source-role metadata only if root accepts; preserve nativeN/full prior rows/original fields/history/IDs/siblings. Do not transfer any visual grade or claim gameplay policy correctness from source alone.",
+  "new_runtime": false,
+  "new_tests_run": false,
+  "Go_slot": false,
+  "production_changes": false
+}

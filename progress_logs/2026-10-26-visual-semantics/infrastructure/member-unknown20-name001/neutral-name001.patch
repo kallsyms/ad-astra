@@ -1,0 +1,332 @@
+--- a/v2/internal/bap/bubble.go
++++ b/v2/internal/bap/bubble.go
+@@ -136,16 +136,18 @@
+ 	Flags        byte
+ 	Owner, Group int8
+ 	Ready        bool
+-	Count        uint32
+-	Status       byte
+-	Counter      uint32
+-	GroupStates  [20]byte
+-	Name         []byte
+-	Tail         uint64
++	// Unknown20 is a native unsigned 20-bit field. The server populates
++	// local-group membership bits; the native bit-index meaning is unresolved.
++	Unknown20   uint32 `json:"Count"`
++	Status      byte
++	Counter     uint32
++	GroupStates [20]byte
++	Name        []byte
++	Tail        uint64
+ }
+ 
+ func readBubbleMember(r *bubbleReader) bubbleMember {
+-	m := bubbleMember{Index: int32(uint32(r.u(32)) ^ 0x80000000), Kind: int8(r.u(2)) - 1, Flags: byte(r.u(8)), Owner: int8(r.u(2)) - 1, Group: int8(r.u(5)) - 1, Ready: r.bit(), Count: uint32(r.u(20)), Status: byte(r.u(8)), Counter: uint32(r.u(20))}
++	m := bubbleMember{Index: int32(uint32(r.u(32)) ^ 0x80000000), Kind: int8(r.u(2)) - 1, Flags: byte(r.u(8)), Owner: int8(r.u(2)) - 1, Group: int8(r.u(5)) - 1, Ready: r.bit(), Unknown20: uint32(r.u(20)), Status: byte(r.u(8)), Counter: uint32(r.u(20))}
+ 	for i := range m.GroupStates {
+ 		m.GroupStates[i] = byte(r.u(8))
+ 	}
+@@ -168,7 +170,7 @@
+ 	w.WriteUint(uint64(m.Owner+1), 2)
+ 	w.WriteUint(uint64(m.Group+1), 5)
+ 	w.WriteBit(m.Ready)
+-	w.WriteUint(uint64(m.Count), 20)
++	w.WriteUint(uint64(m.Unknown20), 20)
+ 	w.WriteUint(uint64(m.Status), 8)
+ 	w.WriteUint(uint64(m.Counter), 20)
+ 	for _, v := range m.GroupStates {
+@@ -285,7 +287,7 @@
+ 		if m.Members != nil {
+ 			b.members = m.Members
+ 			for _, member := range m.Members {
+-				if member.Index >= 0 && member.Count&(1<<b.localGroup) != 0 {
++				if member.Index >= 0 && member.Unknown20&(1<<b.localGroup) != 0 {
+ 					b.memberVersion = member.GroupStates[b.localGroup]
+ 					break
+ 				}
+@@ -347,8 +349,8 @@
+ 	// their participation when this admission moves to another scene.
+ 	byIndex := make(map[int32]bubbleMember)
+ 	for index, member := range retained {
+-		member.Count &^= groupMask
+-		if member.Count != 0 {
++		member.Unknown20 &^= groupMask
++		if member.Unknown20 != 0 {
+ 			byIndex[index] = member
+ 		}
+ 	}
+@@ -359,10 +361,10 @@
+ 		}
+ 		used[ref.Index] = true
+ 		if m, ok := retained[ref.Index]; ok {
+-			m.Count |= groupMask
++			m.Unknown20 |= groupMask
+ 			byIndex[ref.Index] = m
+ 		} else {
+-			byIndex[ref.Index] = bubbleMember{Index: ref.Index, Flags: 1, Owner: 1, Group: int8(b.localGroup), Count: groupMask}
++			byIndex[ref.Index] = bubbleMember{Index: ref.Index, Flags: 1, Owner: 1, Group: int8(b.localGroup), Unknown20: groupMask}
+ 		}
+ 	}
+ 	indices := make([]int, 0, len(byIndex))
+@@ -399,7 +401,7 @@
+ 		right := b[i]
+ 		if left.Index != right.Index || left.Kind != right.Kind || left.Flags != right.Flags ||
+ 			left.Owner != right.Owner || left.Group != right.Group || left.Ready != right.Ready ||
+-			left.Count != right.Count || left.Status != right.Status || left.Counter != right.Counter ||
++			left.Unknown20 != right.Unknown20 || left.Status != right.Status || left.Counter != right.Counter ||
+ 			left.GroupStates != right.GroupStates || left.Tail != right.Tail || !bytes.Equal(left.Name, right.Name) {
+ 			return false
+ 		}
+--- a/v2/internal/bap/mission_group_departure.go
++++ b/v2/internal/bap/mission_group_departure.go
+@@ -35,7 +35,7 @@
+ 	room.state.Slots[slot].DisconnectReason = resourcePointer(towerDisconnectRemoved)
+ 	room.state.Members = append([]bubbleMember(nil), room.state.Members...)
+ 	for index := range room.state.Members {
+-		room.state.Members[index].Count &^= bit
++		room.state.Members[index].Unknown20 &^= bit
+ 		room.state.Members[index].GroupStates[slot] = 0
+ 	}
+ 	room.releaseDepartedReservation(slot)
+--- a/v2/internal/bap/tower_instance.go
++++ b/v2/internal/bap/tower_instance.go
+@@ -326,7 +326,7 @@
+ 				}
+ 				a.playerSense[slot] = nil
+ 				for i := range a.state.Members {
+-					a.state.Members[i].Count &^= bit
++					a.state.Members[i].Unknown20 &^= bit
+ 					a.state.Members[i].GroupStates[slot] = 0
+ 				}
+ 			}
+--- a/v2/internal/bap/tower_sensor_ownership.go
++++ b/v2/internal/bap/tower_sensor_ownership.go
+@@ -84,7 +84,7 @@
+ 			continue
+ 		}
+ 		for _, peer := range peers {
+-			if peer.identity == owners[mapSlot].owner && member.Count&(1<<peer.slot) != 0 && member.Group != int8(peer.slot) {
++			if peer.identity == owners[mapSlot].owner && member.Unknown20&(1<<peer.slot) != 0 && member.Group != int8(peer.slot) {
+ 				member.Group = int8(peer.slot)
+ 				member.Flags++
+ 				membersChanged = true
+--- a/v2/internal/bap/tower_crossing.go
++++ b/v2/internal/bap/tower_crossing.go
+@@ -27,7 +27,7 @@
+ 	mergeWorldAuthority(current, auth)
+ 	refs := towerBubbleState{localGroup: slot, members: prior.Members}
+ 	for _, member := range prior.Members {
+-		if member.Index >= 0 && member.Count&(1<<slot) != 0 {
++		if member.Index >= 0 && member.Unknown20&(1<<slot) != 0 {
+ 			refs.memberVersion = member.GroupStates[slot]
+ 			break
+ 		}
+--- a/v2/internal/bap/shadow_call_checkpoint_native_test.go
++++ b/v2/internal/bap/shadow_call_checkpoint_native_test.go
+@@ -174,7 +174,7 @@
+ 	for index := range wire.members {
+ 		wire.members[index].Index = -1
+ 	}
+-	wire.members[1] = bubbleMember{Index: current.Current.Index, Kind: 0, Owner: 1, Group: 0, Ready: true, Count: 1}
++	wire.members[1] = bubbleMember{Index: current.Current.Index, Kind: 0, Owner: 1, Group: 0, Ready: true, Unknown20: 1}
+ 	wire.revision = 5
+ 	wire.sensorOwner = characterKey
+ 	wire.sensorOwners[1] = bubbleSensorOwner{owner: characterKey, enabled: true, generation: 1}
+--- a/v2/internal/bap/tower_crossing_test.go
++++ b/v2/internal/bap/tower_crossing_test.go
+@@ -41,7 +41,7 @@
+ 			peer.towerBubble.sensorOwners[index] = bubbleSensorOwner{enabled: slot == 0, owner: 1, generation: 1}
+ 		}
+ 	}
+-	room.state.Members[0] = bubbleMember{Index: 24, Group: 0, Owner: 1, Count: 3, Ready: true}
++	room.state.Members[0] = bubbleMember{Index: 24, Group: 0, Owner: 1, Unknown20: 3, Ready: true}
+ 	return room, host, guest
+ }
+ 
+@@ -138,14 +138,14 @@
+ 				}
+ 				assertSharedDestination(t, output, mover, want)
+ 			}
+-			counts := map[int32]uint32{}
++			groupBits := map[int32]uint32{}
+ 			for _, member := range room.state.Members {
+ 				if member.Index >= 0 {
+-					counts[member.Index] = member.Count
+-				}
+-			}
+-			if counts[16] != 1<<slot || counts[24] != 1<<(1-slot) || mover.towerBubble.current.Index != 16 || mover.towerBubble.sharedScene.Index != 16 {
+-				t.Fatal("shared crossing lost current scene or other participant", counts)
++					groupBits[member.Index] = member.Unknown20
++				}
++			}
++			if groupBits[16] != 1<<slot || groupBits[24] != 1<<(1-slot) || mover.towerBubble.current.Index != 16 || mover.towerBubble.sharedScene.Index != 16 {
++				t.Fatal("shared crossing lost current scene or other participant", groupBits)
+ 			}
+ 			output, err := sharedCrossingRequest(t, mover, host, guest, SAClientAuthoritativeDataUpdate, sharedCrossingAuthority(worldAuthority{Current: ref}), false)
+ 			if err != nil {
+--- a/v2/internal/bap/checkpoint_membership_availability_test.go
++++ b/v2/internal/bap/checkpoint_membership_availability_test.go
+@@ -151,8 +151,8 @@
+ 	trial := newCheckpointAvailabilityTrial(t)
+ 	trial.replay(t, 1435, 1441) // Original full C15 envelope/actual State3 body.
+ 	member := trial.outgoingTarget(t)
+-	if !member.Ready || member.Owner != 1 || member.Count != 1 || member.GroupStates[0] != 6 {
+-		t.Fatalf("validated State3 did not publish ordinary target availability: ready=%t owner=%d count=%d version=%d", member.Ready, member.Owner, member.Count, member.GroupStates[0])
++	if !member.Ready || member.Owner != 1 || member.Unknown20 != 1 || member.GroupStates[0] != 6 {
++		t.Fatalf("validated State3 did not publish ordinary target availability: ready=%t owner=%d unknown20=%d version=%d", member.Ready, member.Owner, member.Unknown20, member.GroupStates[0])
+ 	}
+ 	trial.requireAcquiredOnly(t)
+ }
+--- a/v2/internal/bap/tower_instance_test.go
++++ b/v2/internal/bap/tower_instance_test.go
+@@ -72,13 +72,13 @@
+ 	a.state.Counters[0], a.state.Counters[1], a.state.Counters[2] = &active, &reserved, &recipients
+ 	a.state.Slots[1].Identity = make([]byte, 40)
+ 	a.state.Slots[1].Identity[0] = 1
+-	a.state.Members = []bubbleMember{{Index: 24, Count: 3}}
++	a.state.Members = []bubbleMember{{Index: 24, Unknown20: 3}}
+ 	a.playerSense[1] = &towerPlayerSense{Sequence: 2}
+ 	j.closeTowerGeneration()
+ 	if (len(r.towers) != 1 || r.towers[0] != a) || a.retired || a.members[j] || !a.members[h] {
+ 		t.Fatal("guest departure disrupted host")
+ 	}
+-	if *a.state.Counters[0] != 1 || *a.state.Counters[1] != 3 || *a.state.Counters[2] != 1 || a.departed != 2 || len(a.streams) != 0 || a.playerSense[1] != nil || a.state.Members[0].Count != 1 || a.state.Slots[1].Identity[0] != 1 {
++	if *a.state.Counters[0] != 1 || *a.state.Counters[1] != 3 || *a.state.Counters[2] != 1 || a.departed != 2 || len(a.streams) != 0 || a.playerSense[1] != nil || a.state.Members[0].Unknown20 != 1 || a.state.Slots[1].Identity[0] != 1 {
+ 		t.Fatal("departed guest retained admission or sensing state")
+ 	}
+ }
+@@ -92,7 +92,7 @@
+ 	a := &towerInstance{streams: map[*Session]int{peer: 0}, members: map[*Session]bool{peer: true}}
+ 	a.state.Counters = [3]*uint32{&connected, &reserved, &recipients}
+ 	// The world host retains bubble ownership; slot 1 only requests to join it.
+-	a.state.Members = []bubbleMember{{Index: 24, Group: 0, Count: 3}}
++	a.state.Members = []bubbleMember{{Index: 24, Group: 0, Unknown20: 3}}
+ 	a.state.Slots[0].Authority = &worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{Index: 24}}}
+ 	d := towerMembership{}
+ 	d.Slots[1].Authority = &worldAuthority{Requested: &worldReference{bubbleReference: bubbleReference{Index: 24}}}
+@@ -317,7 +317,7 @@
+ 	for i := range a.state.Members {
+ 		a.state.Members[i].Index = -1
+ 	}
+-	a.state.Members[0] = bubbleMember{Index: 24, Group: 0, Owner: 1, Count: 3, Flags: 1, Ready: true}
++	a.state.Members[0] = bubbleMember{Index: 24, Group: 0, Owner: 1, Unknown20: 3, Flags: 1, Ready: true}
+ 	a.state.Load = make([]byte, 12)
+ 	oldMain.closeTowerGeneration()
+ 	if a.retired || a.host != newMain || a.world != newWorld || a.streams[newWorld] != 1 || a.members[oldMain] {
+--- a/v2/internal/bap/checkpoint_arm_coalescing_test.go
++++ b/v2/internal/bap/checkpoint_arm_coalescing_test.go
+@@ -63,7 +63,7 @@
+ 	for index := range wire.members {
+ 		wire.members[index].Index = -1
+ 	}
+-	wire.members[1] = bubbleMember{Index: 8, Kind: 0, Owner: 1, Group: 0, Ready: true, Count: 1}
++	wire.members[1] = bubbleMember{Index: 8, Kind: 0, Owner: 1, Group: 0, Ready: true, Unknown20: 1}
+ 	wire.sensorOwner = characterKey
+ 	wire.sensorOwners[1] = bubbleSensorOwner{owner: characterKey, enabled: true, generation: 1}
+ 	wire.sensorSequence = 2775
+--- a/v2/internal/bap/devils_lair_checkpoint_test.go
++++ b/v2/internal/bap/devils_lair_checkpoint_test.go
+@@ -50,8 +50,8 @@
+ 	for i := range members {
+ 		members[i].Index = -1
+ 	}
+-	members[2] = bubbleMember{Index: 16, Kind: 0, Owner: 1, Group: 0, Ready: true, Count: 1}
+-	members[5] = bubbleMember{Index: 168, Kind: 0, Owner: 1, Group: 0, Count: 1, Name: []byte{1, 2, 3}}
++	members[2] = bubbleMember{Index: 16, Kind: 0, Owner: 1, Group: 0, Ready: true, Unknown20: 1}
++	members[5] = bubbleMember{Index: 168, Kind: 0, Owner: 1, Group: 0, Unknown20: 1, Name: []byte{1, 2, 3}}
+ 	mask := uint32(1)
+ 	m := towerMembership{Revision: 50, Groups: 1, Members: members, Load: make([]byte, 12), Counters: [3]*uint32{&mask, &mask, &mask}}
+ 	return c, checkpointLive{Membership: m, Group: 0, SceneEpoch: 3, SensorEpoch: 0, Clock: 14882}
+--- a/v2/internal/bap/offline_auxiliary_handoff_test.go
++++ b/v2/internal/bap/offline_auxiliary_handoff_test.go
+@@ -285,7 +285,7 @@
+ 							if connection == test.target {
+ 								for _, member := range membership.Members {
+ 									if member.Index >= 0 {
+-										t.Logf("prior member index%d group%d count%x ready%v", member.Index, member.Group, member.Count, member.Ready)
++										t.Logf("prior member index%d group%d unknown20%x ready%v", member.Index, member.Group, member.Unknown20, member.Ready)
+ 									}
+ 								}
+ 							}
+--- /dev/null
++++ b/v2/internal/bap/bubble_member_unknown20_test.go
+@@ -0,0 +1,79 @@
++package bap
++
++import (
++	"bytes"
++	"encoding/json"
++	"testing"
++)
++
++func TestBubbleMemberUnknown20LegacyJSONAndNativeBits(t *testing.T) {
++	for _, value := range []uint32{0, 1, 1<<19 | 1, 1<<20 - 1} {
++		member := bubbleMember{Unknown20: value}
++		encoded, err := json.Marshal(member)
++		if err != nil {
++			t.Fatal(err)
++		}
++		var fields map[string]json.RawMessage
++		if err := json.Unmarshal(encoded, &fields); err != nil {
++			t.Fatal(err)
++		}
++		if _, exists := fields["Unknown20"]; exists {
++			t.Fatal("neutral Go name escaped into legacy JSON", string(encoded))
++		}
++		var legacyValue uint32
++		if err := json.Unmarshal(fields["Count"], &legacyValue); err != nil || legacyValue != value {
++			t.Fatalf("legacy Count value %s: got %d, want %d, err=%v", fields["Count"], legacyValue, value, err)
++		}
++		var restored bubbleMember
++		if err := json.Unmarshal(encoded, &restored); err != nil || restored.Unknown20 != value {
++			t.Fatalf("legacy JSON decode: got %d, want %d, err=%v", restored.Unknown20, value, err)
++		}
++	}
++
++	// Pristine 1.24 descriptors: 80800c6f fields +0/+4/+8 use 32/2
++	// bits followed by 80800e4a's 8/2/5/1 bits. The required unsigned
++	// 20-bit field at native +20 therefore occupies wire bits [50,70).
++	// These offsets establish representation, not a native bit-index meaning.
++	var before, after SchemaBitWriter
++	writeBubbleMember(&before, bubbleMember{})
++	writeBubbleMember(&after, bubbleMember{Unknown20: 1<<20 - 1})
++	baseline, changed := before.Bytes(), after.Bytes()
++	if len(baseline) != len(changed) {
++		t.Fatal("native member length changed")
++	}
++	for bit := 0; bit < len(baseline)*8; bit++ {
++		oldBit := (baseline[bit/8] >> (7 - bit%8)) & 1
++		newBit := (changed[bit/8] >> (7 - bit%8)) & 1
++		if bit >= 50 && bit < 70 {
++			if oldBit != 0 || newBit != 1 {
++				t.Fatalf("native unsigned field bit %d: %d -> %d", bit, oldBit, newBit)
++			}
++		} else if oldBit != newBit {
++			t.Fatalf("unrelated native member bit %d changed", bit)
++		}
++	}
++}
++
++func TestBubbleMemberUnknown20CapturedMembershipJSONRoundTrip(t *testing.T) {
++	// Original hardware June16 S0b frame1054; this is an encoding/JSON
++	// compatibility witness, not proof of the native field's semantic name.
++	body := crossingResponse(t, 1054, SAReplicateMembership).Body
++	membership, ok := decodeTowerMembership(body)
++	if !ok || len(membership.Members) == 0 {
++		t.Fatal("captured full membership missing")
++	}
++	for index, member := range membership.Members {
++		encoded, err := json.Marshal(member)
++		if err != nil {
++			t.Fatal(err)
++		}
++		var restored bubbleMember
++		if err := json.Unmarshal(encoded, &restored); err != nil {
++			t.Fatal(err)
++		}
++		membership.Members[index] = restored
++	}
++	if got := membership.marshal(); !bytes.Equal(got, body) {
++		t.Fatalf("hardware membership changed through legacy JSON\ngot  %x\nwant %x", got, body)
++	}
++}

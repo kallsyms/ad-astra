@@ -44,7 +44,7 @@ func newCityArrivalState(core *selectedAccountCore) (*cityArrivalState, error) {
 		if err != nil {
 			return nil, err
 		}
-		state.Movies[i] = CinematicSensorState{Phase: CinematicIdle, Source: nullSensorReference(), Team: -1}
+		state.Movies[i] = CinematicSensorState{Revision: cinematicInitialRevision, Source: nullSensorReference(), Team: -1}
 	}
 	state.Lifetime.Unknown02 = false
 	state.selectPhase(0)
@@ -138,7 +138,7 @@ func (state *cityArrivalState) advance(core *selectedAccountCore, startAcknowled
 		return changed, nil
 	}
 	movie := &state.Movies[state.Phase]
-	if movie.Phase != CinematicIdle {
+	if core.cinematicLifecycle[state.Keys[state.Phase]] != cinematicIdle {
 		return changed, nil
 	}
 	if state.Phase == 1 {
@@ -147,9 +147,10 @@ func (state *cityArrivalState) advance(core *selectedAccountCore, startAcknowled
 	if started {
 		lifetimeChanged := state.Lifetime.Phase != ActivityLifetimeCinematic
 		state.Lifetime.Phase = ActivityLifetimeCinematic
-		if err := startCinematic(movie, nil); err != nil {
+		if err := startCinematic(movie, core.cinematicLifecycle[state.Keys[state.Phase]], nil); err != nil {
 			return false, err
 		}
+		core.setCinematicLifecycle(state.Keys[state.Phase], cinematicPlaying)
 		if lifetimeChanged {
 			core.observeCityState(StorySensorKey{storyCommonRegistry, 16, 3}, state.Lifetime)
 		}
@@ -164,11 +165,12 @@ func (state *cityArrivalState) incident(core *selectedAccountCore, event uint16,
 	}
 	phase := state.Phase
 	key := state.Keys[phase]
-	feedback, changed, accepted := applyCinematicIncident(&state.Movies[phase], cinematicFeedback{state.Started[phase], state.LastIncident[phase]}, core.Join.Identity.CharacterKey, key, true, event, in)
+	feedback, changed, accepted := applyCinematicIncident(&state.Movies[phase], cinematicFeedback{Lifecycle: core.cinematicLifecycle[key], Started: state.Started[phase], LastSerial: state.LastIncident[phase]}, core.Join.Identity.CharacterKey, key, true, event, in)
 	if !accepted {
 		return false, nil
 	}
 	state.Started[phase], state.LastIncident[phase] = feedback.Started, feedback.LastSerial
+	core.setCinematicLifecycle(key, feedback.Lifecycle)
 	if changed {
 		core.observeCityState(key, state.Movies[phase])
 	}

@@ -1,0 +1,53 @@
+{
+  "jobs": [
+    {
+      "name": "ordinary-sender-checks004",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestPublicPeerCacheKeepsCurrentSparseState|TestStrikePublicPeerLookupAndResources)$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 3.649193525314331,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/remote-light006/source/ordinary-sender-checks004.log",
+      "log_sha256": "c596250f20a9dc62da8d45433993c949569581ff5e8c4f48822ede91f1083d28"
+    },
+    {
+      "name": "build005",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/tmp/d1-visual-semantics-20261026/identity-remote-light-build001/remote-light006-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "returncode": 0,
+      "elapsed_seconds": 16.15956997871399,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/remote-light006/source/build005.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "environment": {
+    "GOTOOLCHAIN": "go1.26.3",
+    "GOMAXPROCS": "2",
+    "GOTMPDIR": "/tmp/d1-visual-semantics-20261026/identity-remote-light-go-tmp001",
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "TMPDIR": "/tmp",
+    "SQLITE_TMPDIR": "/tmp"
+  },
+  "source_root": "/tmp/d1-visual-semantics-20261026/identity-remote-light-source",
+  "deployment": "none",
+  "binary": {
+    "path": "/tmp/d1-visual-semantics-20261026/identity-remote-light-build001/remote-light006-server",
+    "bytes": 162563741,
+    "sha256": "ae466f7cdac1d6eacbf0e3c23b577294beb0fee508c74a969db609a428a12f75"
+  }
+}

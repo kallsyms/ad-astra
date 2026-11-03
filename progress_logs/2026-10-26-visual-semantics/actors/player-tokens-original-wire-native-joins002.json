@@ -1,0 +1,1278 @@
+[
+  {
+    "case_id": "TOKEN002-pre-control-publish",
+    "original_frame": {
+      "kind": "bap_frame",
+      "direction": "server_to_client",
+      "frame_kind": 1,
+      "id": 9,
+      "context": 144,
+      "payload_hex": "01546af4744acdd0dd0000000500000043000000044228f0d81c03600140000045380000013811c9dc5c9084ac00000800000003bcd7b2004311c450a3d5e004000000028f0d81c0420000000000a506000019e8",
+      "frame_ts": 1793140977.3250918,
+      "frame_order": 3058,
+      "conn_index": 3,
+      "frame_offset": 3058
+    },
+    "connection": 3,
+    "selected": {
+      "epoch": 0,
+      "sequence": 2180,
+      "stream_start": false,
+      "enabled": null,
+      "owner_count": null,
+      "owners": [],
+      "records": [
+        {
+          "key": "4786c0e0",
+          "variant": 12,
+          "index": 5,
+          "bits": 276,
+          "sha256": "b5acc408f633622c007caa0f595b3c970ea686f77e93226f7b5ed259ebe4cdc2",
+          "payload_hex": "e0000004e0472771724212b00000200000000ef35ec8010c4711428f57801000000000"
+        },
+        {
+          "key": "4786c0e0",
+          "variant": 15,
+          "index": 0,
+          "bits": 41,
+          "sha256": "ea8e61d617c16c6f1f1484ebc17d8ce1614465f27239f332263f53dc6373aff5",
+          "payload_hex": "418000067a00"
+        }
+      ]
+    },
+    "native": {
+      "connection": 3,
+      "frame": 3058,
+      "sequence": 2180,
+      "epoch": 0,
+      "reset": true,
+      "authority_present": true,
+      "sensed_present": false,
+      "consumed_bits": 276,
+      "native_fields": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2147483667
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 2166136261
+            },
+            {
+              "offset": "8",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "9",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "a",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "b",
+              "present": true,
+              "value": 2
+            },
+            {
+              "offset": "c",
+              "present": true,
+              "value": 1
+            }
+          ]
+        },
+        {
+          "offset": "10",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": []
+                }
+              ]
+            },
+            {
+              "offset": "24",
+              "present": true,
+              "value": 1112932352
+            },
+            {
+              "offset": "28",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "29",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "2a",
+              "present": true,
+              "value": 0
+            }
+          ]
+        },
+        {
+          "offset": "3c",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2305843009464524488
+            },
+            {
+              "offset": "8",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "9",
+              "present": true,
+              "value": 3
+            },
+            {
+              "offset": "c",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 1
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": [
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 474286653
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "offset": "6c",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "2",
+              "present": true,
+              "value": 48128
+            }
+          ]
+        },
+        {
+          "offset": "70",
+          "present": true,
+          "value": 2147483648
+        }
+      ],
+      "tokens": [
+        474286653
+      ]
+    },
+    "receipt_sha256": "dcb2196410a2151c826538e4df825f80108cbfd5195d555bd6e429b339b4454f",
+    "typed_before": {
+      "retained": {
+        "Core": {
+          "ContentOrdinal": 19,
+          "DefinitionHash": 2166136261,
+          "Unknown08": true,
+          "Unknown09": true,
+          "Unknown0A": false,
+          "Unknown0B": 1,
+          "Unknown0C": 0
+        },
+        "Adjustments": null,
+        "Level": 53.5,
+        "Unknown38": false,
+        "Unknown39": false,
+        "Unknown3A": false,
+        "CharacterKey": 2305843009464524488,
+        "Unknown44": 1,
+        "Team": 0,
+        "ObjectTokens": [
+          474286653
+        ],
+        "Unknown6C": false,
+        "Unknown6E": 48128,
+        "Unknown70": 0
+      },
+      "effective": {
+        "Core": {
+          "ContentOrdinal": 19,
+          "DefinitionHash": 2166136261,
+          "Unknown08": true,
+          "Unknown09": true,
+          "Unknown0A": false,
+          "Unknown0B": 1,
+          "Unknown0C": 0
+        },
+        "Adjustments": null,
+        "Level": 53.5,
+        "Unknown38": false,
+        "Unknown39": false,
+        "Unknown3A": false,
+        "CharacterKey": 2305843009464524488,
+        "Unknown44": 1,
+        "Team": 0,
+        "ObjectTokens": [
+          474286653
+        ],
+        "Unknown6C": false,
+        "Unknown6E": 48128,
+        "Unknown70": 0
+      },
+      "console": {
+        "generation": 1,
+        "enabled": true,
+        "arguments": [
+          {
+            "filter": {
+              "field0": 1,
+              "reference": {
+                "key": 1281587500,
+                "variant": 33,
+                "index": 67
+              },
+              "field2": 0,
+              "field3": false
+            }
+          },
+          {
+            "fields": {
+              "field0": 0,
+              "field1": 0,
+              "field2": 1,
+              "field3": 0,
+              "field4": 0,
+              "field5": 0,
+              "field6": 0,
+              "field7": 0,
+              "field8": 0
+            }
+          }
+        ]
+      },
+      "filter": {
+        "Predicates": [
+          {
+            "Unknown00": 0,
+            "Hash": 474286653
+          }
+        ]
+      }
+    },
+    "committed": {
+      "Core": {
+        "ContentOrdinal": 19,
+        "DefinitionHash": 2166136261,
+        "Unknown08": true,
+        "Unknown09": true,
+        "Unknown0A": false,
+        "Unknown0B": 1,
+        "Unknown0C": 0
+      },
+      "Adjustments": null,
+      "Level": 53.5,
+      "Unknown38": false,
+      "Unknown39": false,
+      "Unknown3A": false,
+      "CharacterKey": 2305843009464524488,
+      "Unknown44": 1,
+      "Team": 0,
+      "ObjectTokens": [
+        474286653
+      ],
+      "Unknown6C": false,
+      "Unknown6E": 48128,
+      "Unknown70": 0
+    }
+  },
+  {
+    "case_id": "TOKEN002-N-same-token-publish",
+    "original_frame": {
+      "kind": "bap_frame",
+      "direction": "server_to_client",
+      "frame_kind": 1,
+      "id": 9,
+      "context": 153,
+      "payload_hex": "01546af4744acdd0dd000000050000004300000004c1a8f0d81c03600140000045380000013811c9dc5c9084ac00000800000003bcd7b2004311c450a3d5e004000000028f0d81c0420000000000a50600001de4",
+      "frame_ts": 1793141002.8247645,
+      "frame_order": 3093,
+      "conn_index": 3,
+      "frame_offset": 3093
+    },
+    "connection": 3,
+    "selected": {
+      "epoch": 0,
+      "sequence": 2435,
+      "stream_start": false,
+      "enabled": null,
+      "owner_count": null,
+      "owners": [],
+      "records": [
+        {
+          "key": "4786c0e0",
+          "variant": 12,
+          "index": 5,
+          "bits": 276,
+          "sha256": "b5acc408f633622c007caa0f595b3c970ea686f77e93226f7b5ed259ebe4cdc2",
+          "payload_hex": "e0000004e0472771724212b00000200000000ef35ec8010c4711428f57801000000000"
+        },
+        {
+          "key": "4786c0e0",
+          "variant": 15,
+          "index": 0,
+          "bits": 41,
+          "sha256": "624a10a4285284d27c04eb47e7a86e757c31d24a864cfb0d286f83fdb2119a20",
+          "payload_hex": "418000077900"
+        }
+      ]
+    },
+    "native": {
+      "connection": 3,
+      "frame": 3093,
+      "sequence": 2435,
+      "epoch": 0,
+      "reset": true,
+      "authority_present": true,
+      "sensed_present": false,
+      "consumed_bits": 276,
+      "native_fields": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2147483667
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 2166136261
+            },
+            {
+              "offset": "8",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "9",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "a",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "b",
+              "present": true,
+              "value": 2
+            },
+            {
+              "offset": "c",
+              "present": true,
+              "value": 1
+            }
+          ]
+        },
+        {
+          "offset": "10",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": []
+                }
+              ]
+            },
+            {
+              "offset": "24",
+              "present": true,
+              "value": 1112932352
+            },
+            {
+              "offset": "28",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "29",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "2a",
+              "present": true,
+              "value": 0
+            }
+          ]
+        },
+        {
+          "offset": "3c",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2305843009464524488
+            },
+            {
+              "offset": "8",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "9",
+              "present": true,
+              "value": 3
+            },
+            {
+              "offset": "c",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 1
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": [
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 474286653
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "offset": "6c",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "2",
+              "present": true,
+              "value": 48128
+            }
+          ]
+        },
+        {
+          "offset": "70",
+          "present": true,
+          "value": 2147483648
+        }
+      ],
+      "tokens": [
+        474286653
+      ]
+    },
+    "receipt_sha256": "673b3b44e4eb9a034f23bbc09c5762f9a2864c4cad39986cd611fe702692f849",
+    "typed_before": {
+      "retained": {
+        "Core": {
+          "ContentOrdinal": 19,
+          "DefinitionHash": 2166136261,
+          "Unknown08": true,
+          "Unknown09": true,
+          "Unknown0A": false,
+          "Unknown0B": 1,
+          "Unknown0C": 0
+        },
+        "Adjustments": null,
+        "Level": 53.5,
+        "Unknown38": false,
+        "Unknown39": false,
+        "Unknown3A": false,
+        "CharacterKey": 2305843009464524488,
+        "Unknown44": 1,
+        "Team": 0,
+        "ObjectTokens": [
+          474286653
+        ],
+        "Unknown6C": false,
+        "Unknown6E": 48128,
+        "Unknown70": 0
+      },
+      "effective": {
+        "Core": {
+          "ContentOrdinal": 19,
+          "DefinitionHash": 2166136261,
+          "Unknown08": true,
+          "Unknown09": true,
+          "Unknown0A": false,
+          "Unknown0B": 1,
+          "Unknown0C": 0
+        },
+        "Adjustments": null,
+        "Level": 53.5,
+        "Unknown38": false,
+        "Unknown39": false,
+        "Unknown3A": false,
+        "CharacterKey": 2305843009464524488,
+        "Unknown44": 1,
+        "Team": 0,
+        "ObjectTokens": [
+          474286653
+        ],
+        "Unknown6C": false,
+        "Unknown6E": 48128,
+        "Unknown70": 0
+      },
+      "console": {
+        "generation": 1,
+        "enabled": true,
+        "arguments": [
+          {
+            "filter": {
+              "field0": 1,
+              "reference": {
+                "key": 1281587500,
+                "variant": 33,
+                "index": 67
+              },
+              "field2": 0,
+              "field3": false
+            }
+          },
+          {
+            "fields": {
+              "field0": 0,
+              "field1": 0,
+              "field2": 1,
+              "field3": 0,
+              "field4": 0,
+              "field5": 0,
+              "field6": 0,
+              "field7": 0,
+              "field8": 0
+            }
+          }
+        ]
+      },
+      "filter": {
+        "Predicates": [
+          {
+            "Unknown00": 0,
+            "Hash": 474286653
+          }
+        ]
+      }
+    },
+    "committed": {
+      "Core": {
+        "ContentOrdinal": 19,
+        "DefinitionHash": 2166136261,
+        "Unknown08": true,
+        "Unknown09": true,
+        "Unknown0A": false,
+        "Unknown0B": 1,
+        "Unknown0C": 0
+      },
+      "Adjustments": null,
+      "Level": 53.5,
+      "Unknown38": false,
+      "Unknown39": false,
+      "Unknown3A": false,
+      "CharacterKey": 2305843009464524488,
+      "Unknown44": 1,
+      "Team": 0,
+      "ObjectTokens": [
+        474286653
+      ],
+      "Unknown6C": false,
+      "Unknown6E": 48128,
+      "Unknown70": 0
+    }
+  },
+  {
+    "case_id": "TOKEN002-B-remove-publish",
+    "original_frame": {
+      "kind": "bap_frame",
+      "direction": "server_to_client",
+      "frame_kind": 1,
+      "id": 9,
+      "context": 155,
+      "payload_hex": "01546af4744acdd0dd000000050000003f00000004d6a8f0d81c0360014000003d380000013811c9dc5c9084ac00000800000003bcd7b2004305e004000000028f0d81c0420000000000a50600001e8c",
+      "frame_ts": 1793141007.0748858,
+      "frame_order": 3097,
+      "conn_index": 3,
+      "frame_offset": 3097
+    },
+    "connection": 3,
+    "selected": {
+      "epoch": 0,
+      "sequence": 2477,
+      "stream_start": false,
+      "enabled": null,
+      "owner_count": null,
+      "owners": [],
+      "records": [
+        {
+          "key": "4786c0e0",
+          "variant": 12,
+          "index": 5,
+          "bits": 244,
+          "sha256": "c79e092c40eefd3c3bbb28bdc79b313b0fd7537d82d7fe75c4afbea8d2746149",
+          "payload_hex": "e0000004e0472771724212b00000200000000ef35ec8010c17801000000000"
+        },
+        {
+          "key": "4786c0e0",
+          "variant": 15,
+          "index": 0,
+          "bits": 41,
+          "sha256": "0506a8463baafd3f9182d83aa7962bfb07e9e4df43b53091804b253b336ad003",
+          "payload_hex": "41800007a300"
+        }
+      ]
+    },
+    "native": {
+      "connection": 3,
+      "frame": 3097,
+      "sequence": 2477,
+      "epoch": 0,
+      "reset": true,
+      "authority_present": true,
+      "sensed_present": false,
+      "consumed_bits": 244,
+      "native_fields": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2147483667
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 2166136261
+            },
+            {
+              "offset": "8",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "9",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "a",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "b",
+              "present": true,
+              "value": 2
+            },
+            {
+              "offset": "c",
+              "present": true,
+              "value": 1
+            }
+          ]
+        },
+        {
+          "offset": "10",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": []
+                }
+              ]
+            },
+            {
+              "offset": "24",
+              "present": true,
+              "value": 1112932352
+            },
+            {
+              "offset": "28",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "29",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "2a",
+              "present": true,
+              "value": 0
+            }
+          ]
+        },
+        {
+          "offset": "3c",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2305843009464524488
+            },
+            {
+              "offset": "8",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "9",
+              "present": true,
+              "value": 3
+            },
+            {
+              "offset": "c",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "offset": "6c",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "2",
+              "present": true,
+              "value": 48128
+            }
+          ]
+        },
+        {
+          "offset": "70",
+          "present": true,
+          "value": 2147483648
+        }
+      ],
+      "tokens": []
+    },
+    "receipt_sha256": "26cb8e901854b9aeea3450c87e1fbc0114cef93034208f15d133239a2bb8f03e",
+    "typed_before": {
+      "retained": {
+        "Core": {
+          "ContentOrdinal": 19,
+          "DefinitionHash": 2166136261,
+          "Unknown08": true,
+          "Unknown09": true,
+          "Unknown0A": false,
+          "Unknown0B": 1,
+          "Unknown0C": 0
+        },
+        "Adjustments": null,
+        "Level": 53.5,
+        "Unknown38": false,
+        "Unknown39": false,
+        "Unknown3A": false,
+        "CharacterKey": 2305843009464524488,
+        "Unknown44": 1,
+        "Team": 0,
+        "ObjectTokens": [
+          474286653
+        ],
+        "Unknown6C": false,
+        "Unknown6E": 48128,
+        "Unknown70": 0
+      },
+      "effective": {
+        "Core": {
+          "ContentOrdinal": 19,
+          "DefinitionHash": 2166136261,
+          "Unknown08": true,
+          "Unknown09": true,
+          "Unknown0A": false,
+          "Unknown0B": 1,
+          "Unknown0C": 0
+        },
+        "Adjustments": null,
+        "Level": 53.5,
+        "Unknown38": false,
+        "Unknown39": false,
+        "Unknown3A": false,
+        "CharacterKey": 2305843009464524488,
+        "Unknown44": 1,
+        "Team": 0,
+        "ObjectTokens": [
+          474286653
+        ],
+        "Unknown6C": false,
+        "Unknown6E": 48128,
+        "Unknown70": 0
+      },
+      "console": {
+        "generation": 1,
+        "enabled": true,
+        "arguments": [
+          {
+            "filter": {
+              "field0": 1,
+              "reference": {
+                "key": 1281587500,
+                "variant": 33,
+                "index": 67
+              },
+              "field2": 0,
+              "field3": false
+            }
+          },
+          {
+            "fields": {
+              "field0": 0,
+              "field1": 0,
+              "field2": 1,
+              "field3": 0,
+              "field4": 0,
+              "field5": 0,
+              "field6": 0,
+              "field7": 0,
+              "field8": 0
+            }
+          }
+        ]
+      },
+      "filter": {
+        "Predicates": [
+          {
+            "Unknown00": 0,
+            "Hash": 474286653
+          }
+        ]
+      }
+    },
+    "committed": {
+      "Core": {
+        "ContentOrdinal": 19,
+        "DefinitionHash": 2166136261,
+        "Unknown08": true,
+        "Unknown09": true,
+        "Unknown0A": false,
+        "Unknown0B": 1,
+        "Unknown0C": 0
+      },
+      "Adjustments": null,
+      "Level": 53.5,
+      "Unknown38": false,
+      "Unknown39": false,
+      "Unknown3A": false,
+      "CharacterKey": 2305843009464524488,
+      "Unknown44": 1,
+      "Team": 0,
+      "ObjectTokens": null,
+      "Unknown6C": false,
+      "Unknown6E": 48128,
+      "Unknown70": 0
+    }
+  },
+  {
+    "case_id": "TOKEN002-C-restore-restore",
+    "original_frame": {
+      "kind": "bap_frame",
+      "direction": "server_to_client",
+      "frame_kind": 1,
+      "id": 9,
+      "context": 157,
+      "payload_hex": "01546af4744acdd0dd000000050000004300000004e9a8f0d81c03600140000045380000013811c9dc5c9084ac00000800000003bcd7b2004311c450a3d5e004000000028f0d81c0420000000000a50600001f24",
+      "frame_ts": 1793141010.8250713,
+      "frame_order": 3103,
+      "conn_index": 3,
+      "frame_offset": 3103
+    },
+    "connection": 3,
+    "selected": {
+      "epoch": 0,
+      "sequence": 2515,
+      "stream_start": false,
+      "enabled": null,
+      "owner_count": null,
+      "owners": [],
+      "records": [
+        {
+          "key": "4786c0e0",
+          "variant": 12,
+          "index": 5,
+          "bits": 276,
+          "sha256": "b5acc408f633622c007caa0f595b3c970ea686f77e93226f7b5ed259ebe4cdc2",
+          "payload_hex": "e0000004e0472771724212b00000200000000ef35ec8010c4711428f57801000000000"
+        },
+        {
+          "key": "4786c0e0",
+          "variant": 15,
+          "index": 0,
+          "bits": 41,
+          "sha256": "c9bce1b7a88a1261a9d4009d76d61fbda350671c136b81d7cf5408881106a5ae",
+          "payload_hex": "41800007c900"
+        }
+      ]
+    },
+    "native": {
+      "connection": 3,
+      "frame": 3103,
+      "sequence": 2515,
+      "epoch": 0,
+      "reset": true,
+      "authority_present": true,
+      "sensed_present": false,
+      "consumed_bits": 276,
+      "native_fields": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2147483667
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 2166136261
+            },
+            {
+              "offset": "8",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "9",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "a",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "b",
+              "present": true,
+              "value": 2
+            },
+            {
+              "offset": "c",
+              "present": true,
+              "value": 1
+            }
+          ]
+        },
+        {
+          "offset": "10",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": []
+                }
+              ]
+            },
+            {
+              "offset": "24",
+              "present": true,
+              "value": 1112932352
+            },
+            {
+              "offset": "28",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "29",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "2a",
+              "present": true,
+              "value": 0
+            }
+          ]
+        },
+        {
+          "offset": "3c",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2305843009464524488
+            },
+            {
+              "offset": "8",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "9",
+              "present": true,
+              "value": 3
+            },
+            {
+              "offset": "c",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 1
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": [
+                    [
+                      {
+                        "offset": "4",
+                        "present": true,
+                        "value": 474286653
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "offset": "6c",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "2",
+              "present": true,
+              "value": 48128
+            }
+          ]
+        },
+        {
+          "offset": "70",
+          "present": true,
+          "value": 2147483648
+        }
+      ],
+      "tokens": [
+        474286653
+      ]
+    },
+    "receipt_sha256": "5c4fee04efc23618e3a7772517b7e146db3d2690346bb1df35c803afe13233dc",
+    "typed_before": {
+      "retained": {
+        "Core": {
+          "ContentOrdinal": 19,
+          "DefinitionHash": 2166136261,
+          "Unknown08": true,
+          "Unknown09": true,
+          "Unknown0A": false,
+          "Unknown0B": 1,
+          "Unknown0C": 0
+        },
+        "Adjustments": null,
+        "Level": 53.5,
+        "Unknown38": false,
+        "Unknown39": false,
+        "Unknown3A": false,
+        "CharacterKey": 2305843009464524488,
+        "Unknown44": 1,
+        "Team": 0,
+        "ObjectTokens": null,
+        "Unknown6C": false,
+        "Unknown6E": 48128,
+        "Unknown70": 0
+      },
+      "effective": {
+        "Core": {
+          "ContentOrdinal": 19,
+          "DefinitionHash": 2166136261,
+          "Unknown08": true,
+          "Unknown09": true,
+          "Unknown0A": false,
+          "Unknown0B": 1,
+          "Unknown0C": 0
+        },
+        "Adjustments": null,
+        "Level": 53.5,
+        "Unknown38": false,
+        "Unknown39": false,
+        "Unknown3A": false,
+        "CharacterKey": 2305843009464524488,
+        "Unknown44": 1,
+        "Team": 0,
+        "ObjectTokens": null,
+        "Unknown6C": false,
+        "Unknown6E": 48128,
+        "Unknown70": 0
+      },
+      "console": {
+        "generation": 1,
+        "enabled": true,
+        "arguments": [
+          {
+            "filter": {
+              "field0": 1,
+              "reference": {
+                "key": 1281587500,
+                "variant": 33,
+                "index": 67
+              },
+              "field2": 0,
+              "field3": false
+            }
+          },
+          {
+            "fields": {
+              "field0": 0,
+              "field1": 0,
+              "field2": 1,
+              "field3": 0,
+              "field4": 0,
+              "field5": 0,
+              "field6": 0,
+              "field7": 0,
+              "field8": 0
+            }
+          }
+        ]
+      },
+      "filter": {
+        "Predicates": [
+          {
+            "Unknown00": 0,
+            "Hash": 474286653
+          }
+        ]
+      }
+    },
+    "committed": {
+      "Core": {
+        "ContentOrdinal": 19,
+        "DefinitionHash": 2166136261,
+        "Unknown08": true,
+        "Unknown09": true,
+        "Unknown0A": false,
+        "Unknown0B": 1,
+        "Unknown0C": 0
+      },
+      "Adjustments": null,
+      "Level": 53.5,
+      "Unknown38": false,
+      "Unknown39": false,
+      "Unknown3A": false,
+      "CharacterKey": 2305843009464524488,
+      "Unknown44": 1,
+      "Team": 0,
+      "ObjectTokens": [
+        474286653
+      ],
+      "Unknown6C": false,
+      "Unknown6E": 48128,
+      "Unknown70": 0
+    }
+  }
+]

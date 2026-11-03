@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "/usr/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-crota-toggle001/tail-fix001/overlay001.json",
+    "./v2/internal/bap",
+    "-run",
+    "^(TestDeparted|TestTowerChangeCharacter|TestPrimaryTowerService)",
+    "-count=1",
+    "-v"
+  ],
+  "cwd": "/tmp/d1-general-vault-take001/combined-source003",
+  "env": {
+    "GOMAXPROCS": "2",
+    "ENVIRONMENT_SHARED_FIXTURE_DB": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/server/initial-shared-fixture.sqlite"
+  },
+  "started_unix": 1793489713.1748624,
+  "finished_unix": 1793489769.5538292,
+  "exit_code": 1,
+  "production_files": 2533,
+  "overlay_files": 62,
+  "no_private_probe_or_runtime": true,
+  "overlay_sha256": "93cb1640f8f9068aa4b2a6a8a7d119245c5558bd03b5d0f8ce548d97397951bd",
+  "manifest_sha256": "ce2a51563f42db4a2baf523b41206bd3137e2bb520a23f22760ce20709bf1961"
+}

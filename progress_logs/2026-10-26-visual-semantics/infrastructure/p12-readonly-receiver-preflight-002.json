@@ -1,0 +1,70 @@
+{
+  "created_utc": "2026-10-27T19:07:31.346947+00:00",
+  "status": "offline/container metadata preflight passed; no native lookup yet",
+  "adapter": {
+    "path": "infrastructure/p12_readonly_receiver.py",
+    "sha256": "6ab0e00b2d9efd83a8a00136bbae498222e202edf5a9457da86220d41529f255",
+    "remote": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/p12-readonly-receiver-001/p12_readonly_receiver.py"
+  },
+  "actual_container": "d1-visual-semantics-shared-tower-20261026-presentation-client",
+  "controller": "identity",
+  "source_tools_bind": {
+    "host": "/tmp/d1-visual-semantics-20261026/source/tools",
+    "container": "/run/tools",
+    "read_only": true,
+    "all_five_hashes_equal_reviewed_local": true,
+    "hashes": {
+      "rpcs3ctl.py": "0ef804451985ddab58be4d691ea3b61445161706192a96f77de1a514a5816d1e",
+      "rpcs3_memory.py": "c2cb193f0688a49ec8a44d1f0d3eff271504aadc71b38ae37de464fca4fec849",
+      "rpcs3_assist_probe.py": "1e271d4ba1dc762c337cee7c0aeb208f01b8383c48f4f2cc34dd58e553fec0a8",
+      "rpcs3_vitality_assist.py": "650189d258a0565a01bb53117e55b79f6e77482f286134de04fa3b076984011a",
+      "rpcs3_vitals.py": "14a7aa0cded5518574d4bda649d83aeae2fdcea76349420d22e6d82d7dfeb83a"
+    }
+  },
+  "profile_bind": {
+    "host": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/presentation/client/rpcs3",
+    "container": "/run/client/rpcs3"
+  },
+  "evidence_bind": {
+    "host": "/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/presentation",
+    "container": "/run/evidence"
+  },
+  "offline_native_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "native_windows": [
+    {
+      "range": [
+        "002dbac0",
+        "002dbb14"
+      ],
+      "bytes_hex": "32730018325200183231001832100018329400182c1800044180fee44800000893a1007c80d70254306600012c030000418200d43c600189809702509ba101687c856e70548404fe54a774be80636d5060e703ff",
+      "sha256": "51ab3b523497bd21273d5b2a15cb4a0261bbc036dba5c97b04e0e1a4625c2f5e",
+      "finding": "Source descriptor handle=HUD-object+250,body handle+254; invalidbody skips sourcefill."
+    },
+    {
+      "range": [
+        "002e1c18",
+        "002e1d28"
+      ],
+      "bytes_hex": "386000903880043838a0043c38c000a038e004407c4308ce3be000001040128c7c44d98e7c4308ce3880044463c300001041128c7c45d98e7c4608ce1040128c7c47d98e7c4608ce1041128c7c44d98e484517ed607c000063c30000484181cd4bef85c160790000306104c06324000080b9000080a5001080a500007ca903a64e9e0421480b3b0d63fd00002c030000418200483c8001ab306104cc80846b1c908104cc4bf3219d63fd00002c030000418200283c80018f63fd000080840b7080a30004808400007c8428102c040000408200088ba30008809900006323000080840000808400007c8903a64e9e042163fa00002c0300054082007063240000306104c4484171f1832104c42c19ffff",
+      "sha256": "76ee379444effdee5a04ab872475973e950835f2011bb6189e50c3ca881c283e",
+      "finding": "This immediate cache-update window does not identify the concrete source method; retained as limited checked lead, no native meaning inferred."
+    }
+  ],
+  "direct_cache_builder_calls": [
+    "002dbd8c",
+    "002dc168",
+    "002e172c"
+  ],
+  "retained_caller_proof": "environment/p12-native-source-receipt.json reader-2dbd20 andcache-producer-2db38c exports; receiver is callback argument, cache is local-index-derived destination.",
+  "descriptor_search_limit": {
+    "function": "002dbdd8",
+    "opd": "01853a08",
+    "data_reference": "01369d00",
+    "interpretation": "Surrounding16byte entries contain OPD/hash/flags; not a qualified class vtable. No class identity inferred from this static callback row."
+  },
+  "prior_raw_component_evidence": "P12 samples retain owned component/limits/damage and player/cache joins, not HUD receiver+250 descriptor words. Concrete receiver cannot be reconstructed from those samples alone.",
+  "initial_path_refusals": [
+    "Presumed shared/tools path absent; actual /run/tools mount inspected then all5 real source files hash-matched. No source or container mutation."
+  ],
+  "runtime_gate": "Wait fresh actual selected character/hardware/full owner/process/camera/limits/maxima receipt and sole-controller stationary window. No native call, max/current/cache write, input or extra boot."
+}

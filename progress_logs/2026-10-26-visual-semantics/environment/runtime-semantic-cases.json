@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "environment::runtime.WorldServerTime.hot_retained_copy",
+      "source_ids": [
+        "sym_84a28a5c78c27d1ccbdb05b4"
+      ],
+      "claim": "In one existing Tower Current24 lifetime, eleven guarded S01 hot controls and reversions update the actual selected-account native retained u64 to the exact transmitted value. Only the timestamp bit span changes; camera, root, seed, instance identity and controller offsets remain fixed.",
+      "runtime_status": "inconclusive",
+      "evidence": [
+        "clock-native-review.md",
+        "clock-wire-proof.json",
+        "clock-aba-first.json",
+        "clock-large-contrasts.json",
+        "clock-evidence-hashes.json",
+        "native-server-time-reader/consumer-proof.md"
+      ],
+      "limit": "Retained delivery is established. Daylight, renderer consumption, fresh initialization and a wire-to-native-clock conversion remain unresolved. The nighttime view lacks a visible sun and has intermittent raster artifacts. Two intermittent native current-clock samples do not establish a paired conversion. The failed v2 pretransport attempt is excluded. Subsequent static review recovers an absolute server-time estimate and normalized repeating-phase caller, whose actual period and visible binding remain unresolved. The hot trial does not independently measure those returned values.",
+      "parent_semantic_id": "ENV.FIELD.GlobalActivityState.WorldServerTime",
+      "current_obligation_relation": {
+        "review": "root-environment-historical-claim-scope036",
+        "proposal": "environment/next-receivers030/environment-historical-claim-audit036.json#/proposed_links/0",
+        "case_id": "environment::runtime.WorldServerTime.hot_retained_copy",
+        "canonical_case": "environment::ENV.FIELD.GlobalActivityState.WorldServerTime",
+        "canonical_location": "environment/inventory.json#/production_fields/13",
+        "accepted_witness_review": "root-environment-worldtime-cold001",
+        "accepted_witness_review_location": "inventory/root-result-reviews.jsonl:154",
+        "relation": "historical_hot_update_diagnostic_outside_accepted_initialization_role",
+        "scope": "Eleven older hot writes establish retained delivery only. The current producer/name/notes do not promise live sky retiming on arbitrary hot timestamp replacement. That former hoped-for hot lighting effect is an extra diagnostic hypothesis, not a second accepted WorldServerTime name. Existing cold observations do not solve or grade hot propagation.",
+        "current_named_role": "Unix-second backend world-time snapshot: current generated producer uses in.InstanceTime.Unix(). Qualified native absolute-time estimation and cold Tower phase/day-night-day observations support the initialization role at root154; final solar/seed ownership remains limited.",
+        "remaining": "Hot timestamp-to-running-phase/renderer propagation remains unqualified. Root154 still does not isolate seed influence, final solar/material accessor, all periods or arbitrary epochs. Preserve the old Current24 hot corpus as inconclusive. No more offset experiments are proposed: current notes explicitly say no further offset trials are planned.",
+        "historical_status_preserved": "inconclusive",
+        "no_status_transfer": true,
+        "source_only_obligation_link": true,
+        "new_experiments": 0,
+        "new_cases": 0
+      }
+    },
+    {
+      "id": "environment::runtime.ActivityClientRefresh.loaded_map_feedback",
+      "source_ids": [
+        "sym_b883284289d602e35d6f6021"
+      ],
+      "claim": "During ordinary Tower travel Current24 to Current16 to Current24, actual client C11 feedback reports loaded resource-map indices 3 to 2 to 3. Roni and Rahool render in the corresponding scenes after settled dwell, with fresh admitted traffic.",
+      "runtime_status": "verified-observational",
+      "evidence": [
+        "tower-client-refresh-observations.json",
+        "tower-boundary-review.md"
+      ],
+      "limit": "Root accepted correspondence in these two loaded scenes only. This is client scene feedback, not a server intervention or proof that map index equals Current. Unloaded -1 and other maps remain unobserved. The corrected offline verifier supplies same-admission context without changing the native trace.",
+      "parent_semantic_id": "ActivityClientRefresh.MapBubbleIndex",
+      "root_review_id": "root-environment-tower-loaded-map-001"
+    },
+    {
+      "id": "environment::runtime.ActivityClientRefresh.membership_revision_feedback",
+      "source_ids": [
+        "sym_12a2c159ba6554c2f126b57d"
+      ],
+      "claim": "The same closed Tower admission reports membership revision 0 before initial readiness, 4 after initial Current24 load, 7 at Current16 and 12 on return to Current24. Revision is measured separately from loaded map index and replication epoch.",
+      "runtime_status": "not-run",
+      "evidence": [
+        "tower-client-refresh-observations.json",
+        "tower-boundary-review.md"
+      ],
+      "limit": "Supporting raw observation only. Increasing values during travel do not establish what revision acknowledges without joining exact server membership revisions. No independently visible scalar meaning, general increment rule or causal effect is established.",
+      "parent_semantic_id": "ActivityClientRefresh.MembershipRevision"
+    },
+    {
+      "id": "environment::runtime.PerformanceCommand.Generation.tower_cryptarch_1_2",
+      "source_ids": [
+        "sym_8bc5e4da72f0fe6010cad370"
+      ],
+      "claim": "A guarded Tower F40 update changes only Generation1 to2, then resends the original1 and repeats2 with fixed player/camera/world controls; exact actual S05 record bits97/98 differ.",
+      "runtime_status": "inconclusive",
+      "evidence": [
+        "tower-f40-review.md",
+        "tower-f40-wire-controls.json",
+        "tower-f40-evidence-hashes.json",
+        "tower-f40-contact.jpg",
+        "tower-f40-004-closed-receipt.json"
+      ],
+      "limit": "Native retained F40 state/acceptance and binding to rendered Rahool remain unqualified. No clear reversible response in sampled clip frames; raster artifacts limit sensitivity. Lower generation resend is not proven native restoration. Other values and contexts remain not-run.",
+      "parent_semantic_id": "ENV.FIELD.PerformanceCommand.Generation",
+      "root_review_id": "root-environment-f40-generation-004"
+    },
+    {
+      "id": "environment::runtime.PerformanceSensorState.Command.tower_optional",
+      "source_ids": [
+        "sym_e8809919ed0fc484cb5ccb02"
+      ],
+      "claim": "The guarded existing Tower F40 command is omitted with Arguments[] held fixed, producing the actual7-bit S05 record, followed by original103-bit command resend.",
+      "runtime_status": "inconclusive",
+      "evidence": [
+        "tower-f40-review.md",
+        "tower-f40-wire-controls.json",
+        "tower-f40-evidence-hashes.json",
+        "tower-f40-contact.jpg"
+      ],
+      "limit": "No native command clear/retention meaning or visible actor binding is established. An omitted optional update is not a demonstrated clear operation; generation acceptance is unknown.",
+      "parent_semantic_id": "ENV.FIELD.PerformanceSensorState.Command",
+      "root_review_id": "root-environment-f40-command-004",
+      "current_obligation_relation": {
+        "review": "root-environment-historical-claim-scope036",
+        "proposal": "environment/next-receivers030/environment-historical-claim-audit036.json#/proposed_links/1",
+        "case_id": "environment::runtime.PerformanceSensorState.Command.tower_optional",
+        "canonical_case": "environment::ENV.FIELD.PerformanceSensorState.Command",
+        "canonical_location": "environment/inventory.json#/production_fields/140",
+        "accepted_witness_review": "root-performance-command-visible014",
+        "accepted_witness_review_location": "inventory/root-result-reviews.jsonl:371",
+        "relation": "historical_optional_presence_diagnostic_outside_accepted_populated_command_role",
+        "scope": "The old Tower omission/resend probe asks native clear-versus-retention without the actual command pointer, acknowledged generation or actor binding. Root371 carries a different populated tuple and does not answer that question. After the exact comment scope correction below, no current named native nil-cancel/clear contract remains asserted; the historical optional-presence experiment is not another native Command-name obligation.",
+        "current_named_role": "A populated optional typed envelope carries Task/State/Generation used for the qualified authored Skolas Task witness. There is no current named cancellation/clear field and nil is a wire-presence choice; Go retained server composition keeps the prior Command while publishing the sparse update.",
+        "remaining": "Native Tower omission/clear/retention and its authored Rahool binding remain unresolved. Do not infer a native cancellation, clear, retention, generation rollback or current graph state from omitted authority. Current State predicate and unknown argument pair roles remain separate.",
+        "historical_status_preserved": "inconclusive",
+        "no_status_transfer": true,
+        "source_only_obligation_link": true,
+        "new_experiments": 0,
+        "new_cases": 0
+      }
+    },
+    {
+      "id": "environment::runtime.CinematicSensorState.Phase.guardian_authored_play_retire",
+      "source_ids": [
+        "sym_af98ef02db303ee152b98662",
+        "sym_d2aae37f50ab7400a5501498",
+        "sym_c7c9b0c43c482107a823db6b"
+      ],
+      "claim": "Fresh Guardian-003 Phase2 for each of two exact F6 movie indices precedes matching native Started2120, then native Retired734 and server Phase4, alongside recorded authored movies and return to playable view.",
+      "runtime_status": "verified-observational",
+      "evidence": [
+        "guardian-003-lifecycle-review.md",
+        "guardian-003-intro-wire.json",
+        "guardian-003-lifecycle-hashes.json",
+        "guardian-003-lifecycle-contact.jpg",
+        "guardian-003-closed-trace.json"
+      ],
+      "limit": "Root accepted this narrow observational subcase. No causal skip claim, complete first-movie handoff video, Phase3 Stopping/Ended1393 observation or general cinematic-family verification. Guardian-002 results remain unverified.",
+      "parent_semantic_id": "ENV.FIELD.CinematicSensorState.Phase",
+      "root_review_id": "root-environment-guardian003-cinematic"
+    },
+    {
+      "id": "environment::runtime.ActivityLifetime.Phase.guardian_movie_playable",
+      "source_ids": [
+        "sym_9f22cca9e5b904af826f73cd",
+        "sym_ac5b4e61de14efcce614f3d3",
+        "sym_18bff6be61ffc3acd9cabd0b"
+      ],
+      "claim": "Fresh Guardian-003 lifetime Phase4 accompanies authored movies and Phase3 follows both matching native retirements with an owned playable first-person view.",
+      "runtime_status": "verified-observational",
+      "evidence": [
+        "guardian-003-lifecycle-review.md",
+        "guardian-003-intro-wire.json",
+        "guardian-003-playable-setup.json",
+        "guardian-003-lifecycle-hashes.json",
+        "guardian-003-lifecycle-contact.jpg"
+      ],
+      "limit": "Root accepted this narrow observational subcase; it is not an isolated phase intervention. Initialization/Ready/Countdown/Results/FilmPostgame and alternate phase hashes/indices remain unverified.",
+      "parent_semantic_id": "ENV.FIELD.ActivityLifetime.Phase",
+      "root_review_id": "root-environment-guardian003-lifetime"
+    },
+    {
+      "id": "environment::runtime.CinematicSensorState.Phase.guardian_first_movie_2_3",
+      "source_ids": [
+        "sym_af98ef02db303ee152b98662",
+        "sym_d2aae37f50ab7400a5501498",
+        "sym_206a4c8ed8ec727b8fdd9182"
+      ],
+      "claim": "In one native-qualified first Guardian movie, same-character normalization is disclosed setup; measured actual F6 control2 to treatment3 changes only Phase at native offset4/record bit65, retaining activation96. Authored imagery continues changing for the bounded post-treatment interval, with no native Ended/Retired before owned teardown.",
+      "runtime_status": "inconclusive",
+      "parent_semantic_id": "ENV.FIELD.CinematicSensorState.Phase",
+      "related_semantic_ids": [
+        "ENV.ENUM.CinematicPhase.CinematicPlaying",
+        "ENV.ENUM.CinematicPhase.CinematicStopping"
+      ],
+      "evidence": [
+        "guardian-006-native-phase-proof.json",
+        "guardian-006-native-reader.py.txt",
+        "guardian-006-contact.jpg",
+        "guardian-006-closure-receipt.json",
+        "guardian-006-automation-summary.json",
+        "guardian-006-review.md"
+      ],
+      "limit": "The 17.6-second original clip and 8.8 seconds of post-treatment client traffic establish scoped continuation following emission, not an immediate-stop or universal phase meaning. Native retained F6 phase/camera pointer was not read; playable-camera discovery correctly refused. Unknown08=true and the one-character vector are held. Normal source Ended handling changes Unknown08 as well as Phase, so this single-field contrast must not be equated with that compound protocol transition. No Playing restore/repetition, lifetime-phase or completion claim. Prior Guardian003 positive play/retire observation remains separate.",
+      "root_review_id": "root-environment-cinematic006-phase3",
+      "current_obligation_relation": {
+        "review": "root-environment-historical-claim-scope036",
+        "proposal": "environment/next-receivers030/environment-historical-claim-audit036.json#/proposed_links/2",
+        "case_id": "environment::runtime.CinematicSensorState.Phase.guardian_first_movie_2_3",
+        "canonical_case": "environment::ENV.FIELD.CinematicSensorState.Phase",
+        "canonical_location": "environment/inventory.json#/production_fields/127",
+        "accepted_witness_review": "root-cinematic-revision048",
+        "accepted_witness_review_location": "inventory/root-result-reviews.jsonl:340",
+        "relation": "historical_superseded_numeric_phase_stop_hypothesis",
+        "scope": "The old Guardian lone-word2to3 immediate-stop interpretation is no longer asserted as a native named semantic. Its continued film and absent native phase read remain root103 inconclusive history. No numeric3Stopping validation is due merely to the frozen legacy case/JSON name. Root340 Hull playback start and root229 joint stop are not transferred to this old Guardian receiver.",
+        "current_named_role": "Current code is CinematicSensorState.Revision/CinematicRevision with legacy JSON Phase. Native00580a98 checks equality before recipient/flag reconsideration. Private1/2/3/4 constants are first-cycle serving conventions, not native playback modes. Current inventory127 and Stopping enum metadata already record root340 name/model supersession.",
+        "remaining": "Preserve exact Guardian effect/possible eventual drain as unqualified. Revision048 does not create a universal start/stop word, monotonic ordering or independent numeric3 meaning; old named-value associations remain historical serving-policy observations. No new enum status, old clip interpretation, recipient effect or field grade is proposed.",
+        "historical_status_preserved": "inconclusive",
+        "no_status_transfer": true,
+        "source_only_obligation_link": true,
+        "new_experiments": 0,
+        "new_cases": 0
+      }
+    },
+    {
+      "id": "environment::runtime.ActivityLifetimePhase.Results.presentation_stats011",
+      "source_ids": [
+        "sym_d44767fdf0e26c78fda64e0d",
+        "sym_9f22cca9e5b904af826f73cd"
+      ],
+      "claim": "Disclosed Results setup with actual F16 Phase7/PhaseIndex3 and canonical F17 accompanies a fresh native Activity Rewards screen in presentation stats011.",
+      "runtime_status": "verified-observational",
+      "evidence": [
+        "../presentation/P03-results-observational-case.json",
+        "../presentation/P03-stats011-qualification.json"
+      ],
+      "limit": "Root accepted named Results value7 observationally in this fixture only. Setup includes PhaseIndex3, parameters and canonical F17; no isolated Phase causality, earned completion, reward grant, counter-field causality or other lifecycle value promotion. Original trial and controller are owned by presentation.",
+      "parent_semantic_id": "ENV.ENUM.ActivityLifetimePhase.ActivityLifetimeResults",
+      "related_semantic_ids": [
+        "ENV.FIELD.ActivityLifetimeState.Phase"
+      ],
+      "root_review_id": "root-presentation-stats011-results-enum"
+    },
+    {
+      "id": "environment::runtime.ActivityLifetimeState.SpawnPointName.crota_council_hall_cold_admission",
+      "source_ids": [
+        "sym_1a1a2fbc002a4d14e881091a"
+      ],
+      "parent_semantic_id": "ENV.FIELD.ActivityLifetimeState.SpawnPointName",
+      "claim": "In ordinary cold admission to normal Crota activity15/Council checkpoint4, the group hash73253222\u21920c76999d\u219273253222 selects authored Council\u2192Hall\u2192the exact original Council position/orientation before gameplay input. Initial, Ready and Playing native F16 authority records change only group hash; A1/A2 full record bytes restore exactly.",
+      "runtime_status": "verified-causal",
+      "root_review_id": "root-environment-spawn-group-council-hall001",
+      "evidence": [
+        "spawn-group-root-review-bundle.json",
+        "spawn-group-native-reader.py.txt",
+        "spawn-group-candidate-plan.json",
+        "spawn-group-cross-week-metadata-comparison.json",
+        "spawn-group-fixture-independent-audit.json",
+        "spawn-group-fixture002-independent-audit.json",
+        "spawn-group-build-receipt.json"
+      ],
+      "limit": "Two groups and one normal activity/checkpoint/map context only. Full slice32 remains held and independently unverified. Native fitness/collision chooses a member; no arbitrary coordinate, hot respawn, earned checkpoint, combat or rewards claim. A2 has a measured metadata-only current-week rebase; DB bytes are not identical, while effective native F16 records are identical to A1. No controller or memory writes before landing samples."
+    },
+    {
+      "id": "environment::runtime.CinematicSensorState.Phase.heroes_return203_joint_terminal",
+      "source_ids": [
+        "sym_af98ef02db303ee152b98662"
+      ],
+      "parent_semantic_id": "ENV.FIELD.CinematicSensorState.Phase",
+      "claim": "Exact HeroReturn203 recipient: joint Phase2/Unknown08true\u2192Phase3/Unknown08false terminates the visibly playing film and reaches Orbit; identical control continues playing. Phase is accepted only as a member of this paired input contract, not an isolated stop switch.",
+      "runtime_status": "verified-causal",
+      "root_review_id": "root-environment-cinematic-joint-stop028",
+      "root_ledger_row": 229,
+      "joint_companion_not_promoted": {
+        "source_id": "sym_26cf74f1230175a765f73203",
+        "field": "CinematicSensorState.Unknown08",
+        "values": [
+          true,
+          false
+        ]
+      },
+      "evidence": [
+        "cinematic203-joint-accepted028.json",
+        "cinematic-joint-stop-root-independent-review028.json",
+        "cinematic203-result028.json",
+        "cinematic203-manifest028.json",
+        "../presentation/ENV203-reader015-independent-review001.json"
+      ],
+      "limit": "Joint Phase/Unknown08 input only in this authored203 recipient. Unknown08 remains unresolved/excluded standalone. No A2, autonomous opcode3, universal cinematic behavior, method9 invocation, drain/audio or earned completion/reward claim. Ordinary sparseF15 clock progression and post-retirement bracket limits remain explicit."
+    },
+    {
+      "id": "environment::runtime.CinematicPhase.heroes_return203_lifecycle_associations",
+      "source_ids": [
+        "sym_206a4c8ed8ec727b8fdd9182",
+        "sym_d2aae37f50ab7400a5501498",
+        "sym_c7c9b0c43c482107a823db6b"
+      ],
+      "parent_semantic_id": "ENV.ENUM.CinematicPhase.CinematicStopping",
+      "related_semantic_ids": [
+        "ENV.ENUM.CinematicPhase.CinematicPlaying",
+        "ENV.ENUM.CinematicPhase.CinematicRetired"
+      ],
+      "claim": "Same-run HeroReturn203 associations: Playing2 accompanies visible playback; Stopping3 is read back in the joint terminal input; ordinary Retired4 follows provider clearing and precedes Orbit. These are named-value lifecycle associations, not three independent interventions or autonomous commands.",
+      "runtime_status": "verified-observational",
+      "root_review_id": "root-environment-cinematic-lifecycle-enums028",
+      "root_ledger_row": 230,
+      "evidence": [
+        "cinematic203-lifecycle-enums-accepted028.json",
+        "cinematic-lifecycle-enums-root-independent-review028.json",
+        "cinematic203-result028.json",
+        "cinematic203-manifest028.json"
+      ],
+      "limit": "One same-run grouping of three named-value lifecycle associations, not three independent interventions. Idle1 and held siblings stay unverified/unknown; Unknown08 has no standalone promotion. Earlier Guardian003 observations and Guardian006 phase-only inconclusive witness remain separate."
+    }
+  ]
+}

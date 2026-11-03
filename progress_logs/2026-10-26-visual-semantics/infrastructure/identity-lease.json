@@ -1,0 +1,125 @@
+{
+  "lane": "identity",
+  "host": "a3950x",
+  "credential_row": 1,
+  "username": "RPCS3_zW1vui6EYA",
+  "root": "/home/nickgregory/d1-visual-semantics-20261026/identity",
+  "profile": "/home/nickgregory/d1-visual-semantics-20261026/identity/client/rpcs3",
+  "evidence": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/trial-001",
+  "network": "d1-visual-semantics-identity-20261026",
+  "server_container": "d1-visual-semantics-identity-20261026-server",
+  "client_container": "d1-visual-semantics-identity-20261026-client",
+  "addresses": {
+    "server": "172.30.231.10",
+    "stun": "172.30.231.11",
+    "stun_alternate": "172.30.231.12",
+    "client": "172.30.231.20"
+  },
+  "ports": {
+    "http": 8080,
+    "https": 8443,
+    "bap_main": 10000,
+    "bap_activity": 30001,
+    "stun": [
+      3478,
+      3074
+    ],
+    "world_udp": 3074
+  },
+  "display": ":99 (separate container IPC namespace)",
+  "pine": "/tmp/rpcs3.sock inside owned client only;port28012",
+  "tools": "/tmp/d1-visual-semantics-20261026/source/tools",
+  "server_binary": "/home/nickgregory/d1-visual-semantics-20261026/identity/bin/d1-v2-server",
+  "server_sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+  "runtime": "/home/nickgregory/d1-visual-semantics-20261026/identity/bin/rpcs3-rpcn34",
+  "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+  "boot_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "license_policy": "Existing title exdata bind mounted read-only; no license bytes copied",
+  "state": "Both owned containers exited; capacity2/3/2 complete, original baseline launcher/DB binding restored.",
+  "fixture": "tower-solo-gold,disposable DB created on first server start",
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "shared_binary_source": "NAS immutable baseline bin/d1-v2-server",
+  "preflight_fixes": [
+    "Native executable copy with0755 (NFS cannot inherit CIFS executable mode)",
+    "Native pertrial serverbinary",
+    "Identity owner handles aspectratio config correction"
+  ],
+  "initial_preflight": {
+    "runtime": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/bin/rpcs3",
+    "runtime_sha256": "be149eae651d4452aded249d8ae6616685a533536fd37be1ffb90e134b6e733a",
+    "state": "created/stopped; no game or server started",
+    "receipt": "progress_logs/2026-10-26-visual-semantics/identity/bootstrap-receipt.json"
+  },
+  "runtime_container_path": "/run/bin/rpcn34/rpcs3",
+  "active_client_pid": null,
+  "current_canary_receipt": "progress_logs/2026-10-26-visual-semantics/identity/canary-receipt.json",
+  "verification_scopes": {
+    "API_UI_text": "All8 playableclass/race/gender native correspondences root-reviewed",
+    "geometry": "HelmetMode,Face,HairIndex,DecalIndex causal in exact roster context",
+    "palettes": "Human SkinColor,LipColor,HairColor[0],DecalColor and Exo EyeColor causal in exact reviewed roster contexts; feature channels remain pending/inconclusive"
+  },
+  "completed_blocks": [
+    "identity/effective-rank-case-receipt.json (difficulty descriptor only; fixture fully restored)",
+    "identity/primary-discovery-case-receipt.json (narrow primary gate)",
+    "identity/class-any-cross-class-index.json (installed item eligibility observation)",
+    "identity/postgrant-disconnect/no-grant-control-receipt.json (sidefinding only)",
+    "identity/fraction-world/receipt.json (world cache XPbar causal)",
+    "identity/fraction-selected/receipt.json (selected-only scoped negative)",
+    "identity/featurecolor2-roster/receipt.json (Human Face584/FeatureIndex0 roster eyebrow-region color only; full originalDB restored)"
+  ],
+  "last_completed_experiment": {
+    "receipt": "identity/featurecolor2-roster/receipt.json",
+    "review": "root-identity-featurecolor2-roster001",
+    "private_server_binary": "/run/bin/d1-roster-fixture-server",
+    "private_server_sha256": "11a6b7670cb3c210e5128cdda9a332b7b7d4e788a3c2f02fb187813585df5134",
+    "trace": "server/identity-featurecolor2-001",
+    "completed_native_frames": [
+      11,
+      74,
+      91
+    ],
+    "full_card_restore_exact": true,
+    "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "original_db_snapshot": "/run/server/before-featurecolor2-001.sqlite",
+    "cleanup_receipt": "identity/featurecolor2-roster/cleanup-receipt.json"
+  },
+  "current_experiment": {
+    "case_id": "identity.roster.capacity",
+    "status": "completed_and_restored",
+    "db": "/run/server/capacity-two-character-001.sqlite",
+    "server_binary": "/run/bin/capacity-only-001/capacity-server",
+    "server_sha256": "c3bdbedf697238790d2095ca66ca1554a19f7b2fb9056124ca32b91286e328d9",
+    "plan": "../identity/roster-capacity-trial-plan-002.json",
+    "result": "../identity/capacity-roster/receipt.json",
+    "active": false
+  },
+  "last_completed_experiment_before_featurecolor2": {
+    "receipt": "identity/private-fraction-build-receipt.json",
+    "server_binary_container": "/run/bin/d1-fraction-fixture-server",
+    "server_sha256": "171edcd09dbc494f64e5698efebbe7a1ece001624fc2a5f857800ef3cd580975",
+    "trace": "server/identity-fraction-001",
+    "launch_guard": "unique TRACE_DIR mkdir refuses existing path; explicit DB file checked",
+    "db_container": "/run/server/server.sqlite",
+    "retained_original_db": "/run/server/server.sqlite",
+    "retained_snapshot": "/run/server/retained-before-creator-001.sqlite",
+    "rank_trigger": "absent",
+    "roster_trigger": "absent",
+    "slot_preparation_receipt": "identity/creator-feature-slot-preparation-001.json",
+    "before_display_snapshot": "/run/server/before-display-001.sqlite",
+    "audio_renderer": "Null (quoted string; owned config original preserved)",
+    "startup_receipt": "identity/display-startup-audio-prerequisite.json",
+    "before_fraction_snapshot": "/run/server/before-fraction-001.sqlite",
+    "fraction_trigger": "absent after full restoration",
+    "preflight_receipt": "identity/fraction-preflight-001.json"
+  },
+  "final_source_followup_cleanup": "../identity/lane-final-source-cleanup.json",
+  "closure": {
+    "receipt": "../identity/capacity-roster/cleanup-preflight.json",
+    "original_db_sha256": "ee3e42157298d5c38fd13dec36fdbd66ba2fcc7a7f46901ad55edd440368104b",
+    "launcher_sha256": "bd48d99d8efa4bfba869d58b7eba163913a2d229068d3e305c932f2defd6198f",
+    "active_control": false,
+    "containers_exited": true,
+    "experiment_directory": "uid/gid0:0 mode0755",
+    "baseline_db": "/run/server/server.sqlite"
+  }
+}

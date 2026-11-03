@@ -1,0 +1,84 @@
+{
+  "id": "mission-stats-producer054-final-execution006",
+  "status": "passed offline actual current-counter path",
+  "base": "/tmp/d1-presentation-resource-details032/production073",
+  "source_manifest": "presentation/P27-local-signon-production-input073.json",
+  "source_manifest_sha256": "c85e3770fc7cb1ffaa615560a868b69843b910ee82a1a5d7c5330c4fd79abedd",
+  "helper_sha256": "ad0e875aa43d49f4697b2faa814d302588b07d2804a3fc2fca60ea150b15f7fb",
+  "overlay_sha256": "04815b81284bb2b7f28e1e1f51d764cd682a754add0f65e1734deea8f6110fbf",
+  "input_sha256": "03a593c55ca021b6c100a125e8f1a19c627cc1962e3d76e2e88179b328629ce9",
+  "actual_output_sha256": "73ad6103e5b710bcdbdee199625130a2090ad74d241dcd74937048b1eb155036",
+  "complete_native_decode_sha256": "6703bf4941386c177a1a703ff731153740932b4292df70dd2eecc52ba37aa1b8",
+  "attempts": [
+    {
+      "file": "execution001-build-refusal.json",
+      "sha256": "0d4ebfcf369d304df220b7a8c075431f3f2d95938cf4f868f66235890f9ca188",
+      "started": 1793521950.3816874,
+      "finished": 1793521953.41689,
+      "returncode": 1,
+      "cause": "Partial source overlay omitted the matching resource6 dependency; no test execution or incident input."
+    },
+    {
+      "file": "execution002-admission-refusal.json",
+      "sha256": "af433d2869c2502f21a2971e2194bd3f42f8bd287e20abe283bfe88d87459521",
+      "started": 1793521984.9512873,
+      "finished": 1793522030.2350812,
+      "returncode": 1,
+      "cause": "Witness formatted the IncidentSubject structure instead of Subject.Key; production rejected the malformed DB identity before C12 input."
+    },
+    {
+      "file": "execution003-fixture-refusal.json",
+      "sha256": "7e111b0affdc8775ee109826cff26f12dc1f16d6f68c267af97db661a69f5a8f",
+      "started": 1793522316.9980664,
+      "finished": 1793522360.8644023,
+      "returncode": 1,
+      "cause": "The same witness identity mistake was preserved on sealed073, confirming it was not a production-source closure cause."
+    },
+    {
+      "file": "execution004-capture-refusal.json",
+      "sha256": "c4fa1150573aa3078d2328999320736265bd08bb9acd545b37ad09b2dcca96cc",
+      "started": 1793522416.576503,
+      "finished": 1793522462.3868873,
+      "returncode": 1,
+      "cause": "Witness forensic tap shared the mutable transmit nonce; retry decryption refused. Source stats/outbox partial-write handling had retained the first death."
+    },
+    {
+      "file": "execution005-main-baseline-refusal.json",
+      "sha256": "1414e4f9159d29ba1756acdaf511cf131531121e503c548e04bdf3b50a440415",
+      "started": 1793522534.055271,
+      "finished": 1793522579.4025135,
+      "returncode": 1,
+      "cause": "Login-bypassing fixture lacked its initial main world-level publication/session row. The first kill correctly retained/failed XP output; no XP/outbox guard was bypassed."
+    },
+    {
+      "file": "execution006.json",
+      "sha256": "ae7e875c6cd41256698d4164b2a3852a145c7177c445dfebd6aa3460ac360503",
+      "started": 1793522665.197004,
+      "finished": 1793522714.8925157,
+      "returncode": 0,
+      "cause": "Successful exact sealed073 witness after ordinary initial main publication/session qualification; all65 original bodies unchanged."
+    }
+  ],
+  "actual_records": 65,
+  "persistent_journal_events": 194,
+  "final_revision": 194,
+  "final_stats": {
+    "kills": 63,
+    "precision": 6,
+    "deaths": 2,
+    "primary": 27
+  },
+  "whole_transport_writes": 65,
+  "whole_transport_bytes": 10400,
+  "partial_write_failures": 1,
+  "pending_after_success": 0,
+  "source_body_tag_mutations": 0,
+  "duplicate_and_runtime_reopen_idempotent": true,
+  "fixture_qualification": "Fresh synthetic authenticated account/character and typed Warmind admission; only DB runtime key aligned to captured Subject.Key. Ordinary activity-session row and existing successful initial world-level publication precede XP output. Published/client-ready flags are disclosed offline readiness, not a native client life.",
+  "transport_limit": "The tap parses the complete attempted writer buffer with an independent nonce. The failed attempt returns half length/error and is excluded from accepted outputs; subsequent complete writes are accepted by the fixture sink. This is not proof of remote TCP receiver recovery from a truncated encrypted frame.",
+  "reopen_limit": "A new game.Instance opens the durable DB snapshot/receipts using the same Store and admitted session; no complete server-process/DB reconnect or native client restart is claimed.",
+  "scope": "Actual source producer/runtime persistence/outbox/whole writer execution, joined only to previously accepted Results labels. No new UI/native gameplay trial, completion or causal alias.",
+  "source_edits": false,
+  "server_or_emulator_started": false,
+  "Go_slot_released": true
+}

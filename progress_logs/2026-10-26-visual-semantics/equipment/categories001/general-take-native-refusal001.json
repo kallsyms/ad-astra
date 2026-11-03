@@ -1,0 +1,38 @@
+{
+  "request": {
+    "kind": "bap_frame",
+    "direction": "client_to_server",
+    "frame_kind": 1,
+    "id": 10,
+    "context": 284,
+    "payload_hex": "01959a976000001ad457b33286448000000100",
+    "frame_ts": 1793471379.6457293,
+    "frame_order": 5460,
+    "conn_index": 3,
+    "frame_offset": 5460
+  },
+  "matching_responses": [
+    {
+      "kind": "bap_frame",
+      "direction": "server_to_client",
+      "frame_kind": 1,
+      "id": 11,
+      "context": 284,
+      "payload_hex": "00c801952800000000",
+      "frame_ts": 1793471379.6478791,
+      "frame_order": 5461,
+      "conn_index": 3,
+      "frame_offset": 5461
+    }
+  ],
+  "log": "2026-10-31T18:29:39.647Z inventory action rejected: unmapped container action selector",
+  "after_item_location": {
+    "container": "vault",
+    "character_id": null,
+    "stack_count": 1
+  },
+  "visible_before": "subject/client/049-general-take-before.png",
+  "visible_after": "subject/client/050-general-take-after.png",
+  "single_native_input": "categories001/general-take-input001.json",
+  "separate_from_category273": true
+}

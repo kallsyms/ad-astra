@@ -1,0 +1,36 @@
+"""Read-only raw reference/geometry and retained contact integrity check."""
+import hashlib
+import json
+from pathlib import Path
+import struct
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, '/tmp/d1-mission-second-pass-20261023/integration-final/source/tools')
+from package_trigger_volumes import parse_volumes
+
+root = Path('/mnt/nas/srv/tmp/d1-reconstruction-convergence-20261023/mission_venus/dark-beyond')
+inputs = json.loads((root / 'review-inputs.json').read_text())
+blobs, raw = {}, []
+for row in inputs['raw_source_pins']:
+    b = Path(row['path']).read_bytes()
+    assert len(b) == row['bytes'] and hashlib.sha256(b).hexdigest() == row['sha256']
+    blobs[row['tag']] = b
+    raw.append(row)
+references = []
+for tag, trigger, volume in [('80d5636e', 49, 65), ('80d5636d', 48, 69)]:
+    registry, packed = struct.unpack_from('>2I', blobs[tag], 448)
+    assert (registry, packed) == (0x7029bd3d, 58 << 24 | volume)
+    references.append(dict(tag=tag, offset=448, source_trigger=trigger,
+                           registry=f'{registry:08x}', packed=f'{packed:08x}', volume=volume))
+volumes = [v for v in parse_volumes(blobs['80d5658b'])
+           if v['key'] in ['7029bd3d:58:65', '7029bd3d:58:69']]
+assert len(volumes) == 2
+for row in inputs['contacts']:
+    assert hashlib.sha256(Path(row['path']).read_bytes()).hexdigest() == row['sha256']
+result = dict(raw_sources=raw, literal_references=references, parsed_volumes=volumes,
+              verified_contacts=inputs['contacts'], reviewed_frames=sum(x['samples'] for x in inputs['contacts']),
+              scope='Same retained sources/recordings reread; no new independent performance, callback or source extraction.',
+              seed_mutations=0, go_jobs=0)
+(root / 'raw-and-viewing-recheck.json').write_text(json.dumps(result, indent=2) + '\n')
+print(json.dumps(dict(raw_sources=len(raw), contacts=len(inputs['contacts']), frames=result['reviewed_frames'])))

@@ -1,0 +1,25 @@
+--- receiver013
++++ receiver015
+@@ -181,7 +181,7 @@
+         observed = {"entry": address, "raw_words": values}
+         evidence["bounded_entries"].append(observed)
+         component, view_offset, metadata_handle, datum, runtime_offset, native_class = values
+-        if view_offset != 25440 or runtime_offset != 0 or native_class != provider_class:
++        if view_offset != 25440 or native_class != provider_class:
+             continue
+         metadata = resources.asset(metadata_handle, 512, 8, 0x80800957)
+         size, relative = client.read_many([("read32", metadata + 0xC), ("read32", metadata + 0x10)])
+@@ -194,7 +194,12 @@
+         observed["pairs"] = pairs
+         if pairs != {offset: [opd, 0] for offset, opd in PAIRS.items()}:
+             continue
+-        receiver = pointer(resources.resolve(datum), 208)
++        # Native004257b0/00425c00 resolve entry+14, then ADD entry+18.
++        # The serialized export adjustment is distinct from this live offset.
++        datum_base = resources.resolve(datum)
++        receiver = pointer(datum_base + runtime_offset, 208)
++        observed["receiver_datum_base"] = datum_base
++        observed["receiver_runtime_offset"] = runtime_offset
+         source_handle, source_offset = client.read_many([("read32", receiver), ("read32", receiver + 4)])
+         observed["receiver"] = receiver
+         observed["receiver_definition_ref"] = [source_handle, source_offset]

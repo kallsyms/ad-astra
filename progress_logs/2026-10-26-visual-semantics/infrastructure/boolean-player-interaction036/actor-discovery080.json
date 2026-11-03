@@ -1,0 +1,64 @@
+{
+  "scope": "Shared actor discovery identity qualification only; no native/field grade or stall-cause claim",
+  "problem": "A sole transform near a stale head may belong to a teammate after the own transform moves. Position is not ownership.",
+  "change": "Always resolve agreeing +DC/+440 full-generation player references, reject a nonempty nearby set lacking that referenced root, and validate the same actor_snapshot/head limits even for a sole match.",
+  "paths": [
+    {
+      "path": "tools/rpcs3_memory.py",
+      "before_sha256": "c2cb193f0688a49ec8a44d1f0d3eff271504aadc71b38ae37de464fca4fec849",
+      "sha256": "c10c356a21d5b086e439c8d338287f7fbba8402eb408d79422e86edb968301a5"
+    },
+    {
+      "path": "tools/tests/test_actor_control.py",
+      "before_sha256": "1d5f7cb6a8e7733f9fac1751fc19bd71108294463d8a21c8e20e6ce6da36a298",
+      "sha256": "6c50ea21d6a0858d0810455f74fa9635e298d3c8c985a122b3fcbc6ce7787ddc"
+    },
+    {
+      "path": "tools/README.md",
+      "before_sha256": null,
+      "sha256": "d1929827a4979a8224b44a050cce7556a952a98e1953aed298569945ed0d2e91"
+    }
+  ],
+  "tests": {
+    "command": "uv run --with pillow --with pyyaml python -m unittest tools.tests.test_actor_control tools.tests.test_memory_readback -v",
+    "passed": 19,
+    "expected_old": "The independently referenced own/teammate fixture fails old discovery: foreign sole candidate is accepted instead of refused. Exact fixture unchanged.",
+    "expected_old_fixture_sha256": "b6a8a419dd66a9b14a796f46b6c6a6b76da5cafe70b7a4011d9ccf3d08e13afa",
+    "coverage": [
+      "valid own-only candidate",
+      "sole nearby teammate while own transform is away",
+      "no positional candidate with reference-qualified nearby own transform",
+      "no positional candidate with far moved own transform refused",
+      "existing coincident/stale-copy/full-generation/one-write readback controls"
+    ],
+    "native_run": false
+  },
+  "evidence": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/actor-discovery080-tests.log",
+      "sha256": "ec5c73439047c8f443d61408abe71d7c74ed2ec22e87422cf7ad98a6192a047f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/actor-discovery080-expected-old.log",
+      "sha256": "a56e391b4e02380aa9e75b2ea1120cafeb952986d2bd0536ee8221bab2c9ea57"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/actor-discovery080.patch",
+      "sha256": "63341919859fed6b82a14870829295d63606329adcff6dfb51918a3129343047"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/closure079.json",
+      "sha256": "33f8a4720ada1ab745fbed1330c10f0d83447fa495434956f12b1982f1197312"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/alive-binding079.json",
+      "sha256": "33688dbd19bd1040b244514e9c3201cf90aaa72a1d301f7e26953d04aec9c6f8"
+    }
+  ],
+  "limits": [
+    "079 ran the old immutable helper, not this correction.",
+    "A post-write verification refusal may follow an already-applied or partial move; it never authorizes blind retry.",
+    "No active trial tooling was hot-copied.",
+    "Observer silence began 4.747965 seconds before the failed relocation write, so fixing discovery does not diagnose the earlier stall."
+  ]
+}

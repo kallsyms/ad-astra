@@ -1,0 +1,135 @@
+{
+  "id": "squad-generation-feedback-retained002",
+  "date": "2026-11-01",
+  "field": {
+    "index": 139,
+    "name": "SquadSenseState.Generation",
+    "case_id": "actors::go.bap.SquadSenseState.Generation",
+    "ast_id": "sym_f4469e655c40d0ab22551273"
+  },
+  "proposed_grade": "O",
+  "scope": "Retained normal Devils Lair Refinery Current152/squad4c63792c:1:24 client-generated C06 sparse field0 acknowledges the same published authority Generation1,2,3. This is a squad lifetime feedback leaf, distinct from the authority Generation field and from member identity/count or living population.",
+  "prior_source_acceptance": "inventory/root-scope-adjudications.jsonl:2020 infra-source-assoc011-sym_f4469e655c40d0ab22551273 (source-only; not a new source coverage claim).",
+  "recipient": {
+    "Current": 152,
+    "key": "4c63792c",
+    "family": 1,
+    "index": 24,
+    "connection": 3
+  },
+  "evidence": [
+    {
+      "frame": 2975,
+      "unix": 1793063520.7206185,
+      "sparse_generation_present": false,
+      "generation": null,
+      "sequence": 1,
+      "matched_preceding_authority_frame": null,
+      "publication_to_ack_seconds": null,
+      "complete_bits": 9981,
+      "zero_padding_bits": 3
+    },
+    {
+      "frame": 3147,
+      "unix": 1793063614.3261685,
+      "sparse_generation_present": true,
+      "generation": 1,
+      "sequence": 3,
+      "matched_preceding_authority_frame": 3146,
+      "publication_to_ack_seconds": 0.676666259765625,
+      "complete_bits": 2070,
+      "zero_padding_bits": 2
+    },
+    {
+      "frame": 3617,
+      "unix": 1793063834.006097,
+      "sparse_generation_present": true,
+      "generation": 1,
+      "sequence": 3,
+      "matched_preceding_authority_frame": 3616,
+      "publication_to_ack_seconds": 0.6222777366638184,
+      "complete_bits": 2108,
+      "zero_padding_bits": 4
+    },
+    {
+      "frame": 3788,
+      "unix": 1793063899.6453693,
+      "sparse_generation_present": true,
+      "generation": 2,
+      "sequence": 78,
+      "matched_preceding_authority_frame": 3787,
+      "publication_to_ack_seconds": 0.42513585090637207,
+      "complete_bits": 361,
+      "zero_padding_bits": 7
+    },
+    {
+      "frame": 4446,
+      "unix": 1793064333.6411886,
+      "sparse_generation_present": true,
+      "generation": 3,
+      "sequence": 225,
+      "matched_preceding_authority_frame": 4444,
+      "publication_to_ack_seconds": 0.4203510284423828,
+      "complete_bits": 361,
+      "zero_padding_bits": 7
+    }
+  ],
+  "decoder": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-generation-feedback001/qualify001.py",
+    "bytes": 6159,
+    "sha256": "2d304206b9300a586b51219980c82daaaaefc28d694139b7530350246d70f3b2"
+  },
+  "actual_complete_native_decodes": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-generation-feedback001/actual-decode001.json",
+    "bytes": 33278,
+    "sha256": "d00add08852e79a1161017efd0b11e2d710abfe9389d24819ab48bbba0d5d6a4"
+  },
+  "source_current": [
+    {
+      "path": "v2/internal/bap/squad_sense.go",
+      "bytes": 2083,
+      "sha256": "3bc3b4c94425b9027ba04c8499b38e3e3aeddce84b7c84361b1691d684c5e839"
+    },
+    {
+      "path": "v2/internal/bap/squad_population.go",
+      "bytes": 1632,
+      "sha256": "809b0ce6a768b7d9cd341f9cbe63bd576eb3fbb32579ec9a36639b1be42552cc"
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_squad_generation.go",
+      "bytes": 6672,
+      "sha256": "0b4758e5b4c425d35344b487f088ca93f59c3d144fe1544c2cb7e9ef33ce711a"
+    },
+    {
+      "path": "v2/internal/bap/squad_sensor_state.go",
+      "bytes": 6596,
+      "sha256": "50ec323d8fea3403be2fe9eb66d9c33d7bdbf765ed55975578cecab575f20b56"
+    }
+  ],
+  "retained_context": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f1-controlled-core-manifest.json",
+      "bytes": 3070,
+      "sha256": "9d253f0ef8a0d0dc045b55a772ef9885b5ee8a7b075113ad59b277a11afc8aed"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f1-controlled-core-addendum.json",
+      "bytes": 856,
+      "sha256": "944c4e1cae1597f8e4b9308b87f54f4322aeeb6c0645300036f7b7026bad57d1"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f1-controlled-core.md",
+      "bytes": 3937,
+      "sha256": "0cd64fe6cef12b882e5344ae64c5fddf10682acf1841e26a803ab35b4644c400"
+    }
+  ],
+  "method": "Rehashed the immutable original trace against accepted core manifest; independently redecoded complete selected C06 bodies and all companion states from pristine native descriptors through terminator/zero-padding. Independently redecoded preceding S05 target authority from8080071e with exact extent and retained only published generation. Positive reports match1/1/2/3; original2975 omits field0, preserving missing-versus-zero. Existing server accessor maps only present NativeFields[0] to a uint32 pointer; downstream population projection exposes that value separately from authorityGeneration.",
+  "limits": [
+    "Only field139 O proposed. No authority-field alias or automatic ReferenceMatchedMemberCount140, AlertState141, ConsumedByTemplate142 or whole-struct grade.",
+    "No new experiment, runtime boot, native memory sampling, visual effect or source denominator coverage. Native C06 feedback is the observation source.",
+    "Generation equality does not itself establish native allocation identity, successful spawn, all-living count, kills, reward credit or completion.",
+    "Exact owned retained Current152 cohort and original source/fixture/assist limits remain; earlier failed fresh reallocation restoration stays retained, later build4 restoration is separate.",
+    "The sparse-absent original is not decoded as zero. No general monotonic/wrap/zero-generation value-domain claim.",
+    "First offline decode invocation refused missing catalog before trace processing; final invocation uses explicit catalog, SHA matched to current cursor002 immutable manifest."
+  ]
+}

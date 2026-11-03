@@ -1,0 +1,200 @@
+package bap
+
+// Private Patrol.Reference contrast. Only the ordinary typed projector and
+// queued whole writer publish; Generation, Available and every other argument
+// are held. This file belongs only in an isolated experiment source copy.
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"strings"
+	"time"
+)
+
+var patrolReferenceKey = StorySensorKey{0x639c0b08, 4, 1}
+var patrolReferenceFilter = StorySensorKey{0x0ec11855, 33, 183}
+
+func patrolReferenceRequest(request visualSemanticsProbeRequest) error {
+	if !strings.HasPrefix(request.CaseID, "ACTORS-PATROL-REFERENCE-") || request.Scope != "activity" ||
+		request.Domain != "object" || request.Catalog != "patrol" || request.Registry != patrolReferenceKey.Key ||
+		request.Family != 4 || request.SensorName != "patrol_terminal_1._terminal" || len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+		return fmt.Errorf("exact private Steppes terminal request required")
+	}
+	switch request.Action {
+	case "inspect", "capture", "restore":
+		if request.Field != "" || len(request.Value) != 0 {
+			return fmt.Errorf("read/restoration cannot replace another field")
+		}
+	case "publish":
+		var step int
+		if request.Field != "/ReferenceStep" || visualProbeDecode(request.Value, &step) != nil || step != 1 {
+			return fmt.Errorf("only the declared nonnull Reference step is permitted")
+		}
+	default:
+		return fmt.Errorf("unsupported Patrol Reference action")
+	}
+	return nil
+}
+
+func patrolReferenceScope(session *Session, core *selectedAccountCore) ([]byte, error) {
+	if session == nil || session.server == nil || session.server.RequireAuthentication || session.authenticatedAccountID != "" ||
+		session.registryAccountID() != "pair-leader" || len(session.server.LocalAccountBindings) != 1 ||
+		session.server.LocalAccountBindings["172.30.185.20"] != "pair-leader" || connectionHost(session.remote) != "172.30.185.20" ||
+		core == nil || session.activity == nil || session.activity.retired || session.activity.patrolMission != nil ||
+		session.selectedCore != core || !session.selectedCoreOwned || core.Catalog != "patrol" || core.Selection != cosmodromePatrolActivity ||
+		session.resourceJoinRole != SelectedAccountPrimaryStream || session.resourceJoinGeneration == 0 || session.resourceJoin == nil ||
+		core.Join.Identity.AccountKey != 0x400000001abad13f || core.Join.Identity.CharacterKey != 0x2000000021f35ec8 ||
+		core.PlayerCharacterKey != core.Join.Identity.CharacterKey || session.resourceJoin.Identity != core.Join.Identity ||
+		session.resourceJoin.ServiceToken != core.Join.ServiceToken || core.Publication.loadPending() || !visualProbeReady(session, core) {
+		return nil, errStoryPublicationScope
+	}
+	wire := session.restorationWire()
+	if wire.current.Index != 56 || wire.current.Ordinal != 56 {
+		return nil, errStoryPublicationScope
+	}
+	state, ok := core.MissionAuthority[patrolReferenceKey].(ObjectInitialState)
+	if !ok || !state.Enabled || state.Generation < 1 || state.Generation > 32 || state.Source != nil {
+		return nil, errStoryPublicationScope
+	}
+	if _, err := patrolReferenceArgument(state); err != nil {
+		return nil, err
+	}
+	scene, err := destinationPackageScene(core.Catalog, wire.current.Index)
+	if err != nil {
+		return nil, err
+	}
+	for _, expected := range []struct {
+		key    StorySensorKey
+		name   string
+		auth   string
+		sensed string
+	}{
+		{patrolReferenceKey, "patrol_terminal_1._terminal", "808007d9", "80800387"},
+		{patrolReferenceFilter, "patrol_scan_fwc._placement._object_filter", "80800750", ""},
+	} {
+		definition, err := scene.sensorNamed(fmt.Sprintf("%08x", expected.key.Key), expected.name, int(expected.key.Variant))
+		if err != nil {
+			return nil, err
+		}
+		key, err := definition.sensorKey()
+		if err != nil || key != expected.key || definition.AuthSchema == nil || *definition.AuthSchema != expected.auth ||
+			!core.ownsSensorResource(definition) || (expected.sensed == "" && definition.SenseSchema != nil) ||
+			(expected.sensed != "" && (definition.SenseSchema == nil || *definition.SenseSchema != expected.sensed)) {
+			return nil, fmt.Errorf("exact current terminal/filter catalog resources must be owned")
+		}
+	}
+	// An installed constructor can legitimately have no explicit authority map
+	// override. Hold absence if absent; never invent an entry to satisfy a guard.
+	filter, present := core.MissionAuthority[patrolReferenceFilter]
+	if present {
+		value, ok := filter.(ObjectFilterState)
+		if !ok || len(value.Predicates) != 0 {
+			return nil, fmt.Errorf("declared filter has a nonempty explicit program")
+		}
+	}
+	return json.Marshal(struct {
+		FilterPresent bool
+		Filter        missionSensorState
+		Lifetime      missionSensorState
+	}{present, filter, core.MissionAuthority[core.lifetimeSensorKey()]})
+}
+
+func patrolReferenceArgument(state ObjectInitialState) (int, error) {
+	selected := -1
+	for index, argument := range state.Arguments {
+		if argument.Patrol == nil {
+			continue
+		}
+		if selected >= 0 || !argument.Patrol.Available ||
+			argument.Patrol.Reference != nil && *argument.Patrol.Reference != patrolReferenceFilter {
+			return 0, fmt.Errorf("one available Patrol argument and only the declared Reference required")
+		}
+		selected = index
+	}
+	if selected < 0 {
+		return 0, fmt.Errorf("exact Patrol argument missing")
+	}
+	return selected, nil
+}
+
+func patrolReferenceState(blob []byte, step int) (ObjectInitialState, error) {
+	var state ObjectInitialState
+	if err := visualProbeDecode(blob, &state); err != nil {
+		return state, err
+	}
+	index, err := patrolReferenceArgument(state)
+	if err != nil || step < 0 || step > 2 || state.Arguments[index].Patrol.Reference != nil ||
+		!state.Enabled || state.Generation < 1 || state.Source != nil {
+		return state, fmt.Errorf("captured enabled available SourceNULL ReferenceNULL terminal required")
+	}
+	if step == 1 {
+		filter := patrolReferenceFilter
+		state.Arguments[index].Patrol.Reference = &filter
+	}
+	return state, nil
+}
+
+func patrolReferenceNext(baseline visualProbeBaseline, before []byte, request visualSemanticsProbeRequest) (ObjectInitialState, error) {
+	if baseline.AssignmentBlocked || baseline.AssignmentStep >= 2 {
+		return ObjectInitialState{}, fmt.Errorf("reference sequence finished or outcome uncertain; no retry")
+	}
+	previous, err := patrolReferenceState(baseline.State, baseline.AssignmentStep)
+	if err != nil {
+		return ObjectInitialState{}, err
+	}
+	expected, err := json.Marshal(previous)
+	if err != nil || !bytes.Equal(expected, before) {
+		return ObjectInitialState{}, fmt.Errorf("exact Patrol predecessor changed")
+	}
+	if request.Action == "restore" && baseline.AssignmentStep == 1 {
+		return patrolReferenceState(baseline.State, 2)
+	}
+	if request.Action != "publish" || baseline.AssignmentStep != 0 {
+		return ObjectInitialState{}, fmt.Errorf("only one Reference publication then restoration permitted")
+	}
+	return patrolReferenceState(baseline.State, 1)
+}
+
+type patrolReferenceGuard struct {
+	Base        visualProbePublicationGuard
+	Before      [32]byte
+	Prepared    [32]byte
+	Held        [32]byte
+	predecessor *bool
+}
+
+func newPatrolReferenceGuard(baseline visualProbeBaseline, before []byte, desired ObjectInitialState, deadline int64) (patrolReferenceGuard, error) {
+	if deadline <= time.Now().UnixMilli() || baseline.Key != patrolReferenceKey || len(baseline.AssignmentHeld) == 0 {
+		return patrolReferenceGuard{}, fmt.Errorf("exact capture and unexpired deadline required")
+	}
+	prepared, err := json.Marshal(desired)
+	if err != nil {
+		return patrolReferenceGuard{}, err
+	}
+	return patrolReferenceGuard{Base: visualProbePublicationGuard{Baseline: baseline, DeadlineUnixMilli: deadline},
+		Before: sha256.Sum256(before), Prepared: sha256.Sum256(prepared), Held: sha256.Sum256(baseline.AssignmentHeld), predecessor: new(bool)}, nil
+}
+
+func (guard patrolReferenceGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if err := guard.Base.validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	held, err := patrolReferenceScope(session, core)
+	if err != nil || sha256.Sum256(held) != guard.Held {
+		return errStoryPublicationScope
+	}
+	current, err := json.Marshal(core.MissionAuthority[patrolReferenceKey])
+	if err != nil {
+		return err
+	}
+	expected := guard.Before
+	if *guard.predecessor {
+		expected = guard.Prepared
+	}
+	if sha256.Sum256(current) != expected {
+		return errStoryPublicationScope
+	}
+	*guard.predecessor = true
+	return nil
+}

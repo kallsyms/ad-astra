@@ -1,0 +1,84 @@
+{
+  "review_id": "root-equipment-item-raw-kind001",
+  "reviewer": "root",
+  "lane": "equipment",
+  "case_ids": [
+    "equipment::sym_9d36a1f6736dc08fd4f15d1d"
+  ],
+  "covered_source_ids": [
+    "sym_9d36a1f6736dc08fd4f15d1d"
+  ],
+  "status": "verified-causal",
+  "acceptance_scope": "Sole received RuntimeItemState.RawKind 0x8e0e\u21920x8e17\u21920x8e0e reversibly changes the carried Khvostov tooltip magazine 25\u219222\u219225, stat bars and Equip cue. Item name remains unchanged; selected-reference kind is deliberately held.",
+  "evidence": [
+    "equipment/item-raw-kind-root-independent-review001.json",
+    "equipment/eq-item-raw-kind-001-result.json",
+    "equipment/re-item-raw-kind-001/build-receipt001.json"
+  ],
+  "independent_review": [
+    "Root viewed original A016/B019/A2021: magazine25\u219222\u219225 and Equip cue present\u2192absent\u2192present; Khvostov name, flavor and5Attack remain. Ordinary presentation differences are excluded.",
+    "Root independently decoded all four complete target item publications46/194/365/412 through pristine80801732:1238bits/155bytes with zero padding. Sole leaf /3 changes36366\u219236375; A2 whole body equals A.",
+    "Root decoded World64 and selected46/51/67/73/94, all before A194. Selected slot93 remains [36366,key60000019d4579372,count1,order57,meta2=0], header62. Root initially omitted the outer decoded character wrapper when indexing this row; corrected read-only check passes.",
+    "Root compared all59 tables across four original DB snapshots with integrity/FK checks. Only activity_sessions/resource_sequences vary. No inventory mutation or equip/use/purchase claim.",
+    "Root rehashed all127 frozen NAS artifacts totaling40695958bytes. Original closure/restoration receipts show both owned containers stopped and all five global inputs restored."
+  ],
+  "not_claimed": [
+    "Child RawKind and selected-reference kind intentionally disagree in B; this is a diagnostic contrast, not a valid retail item conversion.",
+    "No item-name selector attribution, weapon firing/magazine gameplay capacity, stat units, purchase eligibility, all-kind enumeration or unrelated field promotion.",
+    "Initial A request refused before write because its read-only expected selected header used stored0 rather than projected62. Corrected expectation in the same healthy client; no guard or database bypass."
+  ],
+  "archive": {
+    "host": "a3950x",
+    "root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-028/item-raw-kind001",
+    "manifest_sha256": "529aaaa04092deb8ea7ab250057f2713a14de53afd1d1f652c6143460ed7a8fc",
+    "verified_files": 127,
+    "verified_bytes": 40695958
+  },
+  "root_native_summary": {
+    "trace_sha256": "dcc1fc26edb3566f686a67e311c1678028f53dfaff24a2997a96ba403ba6fc09",
+    "item_key": "60000019d4579372",
+    "changes": [
+      [
+        "/3",
+        36366,
+        36375
+      ]
+    ],
+    "phases": [
+      {
+        "frame": 194,
+        "bytes": 155,
+        "sha256": "4c48a2e11bbf90560bfe5b6c24ae33eabd309b3cf5f1eff1853da2aae4abcc3a"
+      },
+      {
+        "frame": 365,
+        "bytes": 155,
+        "sha256": "4026cc415ca6e541efc292c7aa52a8f287a42223d0ba20f17ad324e0c8df0214"
+      },
+      {
+        "frame": 412,
+        "bytes": 155,
+        "sha256": "4c48a2e11bbf90560bfe5b6c24ae33eabd309b3cf5f1eff1853da2aae4abcc3a"
+      }
+    ],
+    "A2_byte_identical_to_A": true,
+    "all_target_frames": [
+      [
+        46,
+        36366
+      ],
+      [
+        194,
+        36366
+      ],
+      [
+        365,
+        36375
+      ],
+      [
+        412,
+        36366
+      ]
+    ]
+  }
+}

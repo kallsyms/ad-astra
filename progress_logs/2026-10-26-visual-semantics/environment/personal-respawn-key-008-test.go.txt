@@ -1,0 +1,271 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"io"
+	"testing"
+	"time"
+)
+
+// Original natural006 primary S01, connection1/frame326; its full trace and
+// pristine-schema decode are pinned by personal-respawn-original-manifest-006.
+const environmentPersonalRespawnOriginal006 = "c00000000000000010000002d01010101010101010101010101010101010101010100fefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefe1c97547dcc18a14d994666a8938fc04021bb4241c241c24241c040404040404040407805f750602010dda060606060606060202020202020202010b3c96d301000008039c3505c0400002234998697010000083f6557c9c040000220472771400000000d5c4223c0180a37f80808080808080808080808080808080808080808080808080808080808080808080808080808080811c9dc580a37fff7fffffffe1e3f4dfe3eff3edefdfedb0dfb5dfe8e1eee7e1f280808080808080808080808080808080808080"
+
+func environmentPersonalRespawnTestContext(t *testing.T) (*visualProbeFixture, *activityInstance, *Session) {
+	t.Helper()
+	body, err := hex.DecodeString(environmentPersonalRespawnOriginal006)
+	if err != nil {
+		t.Fatal(err)
+	}
+	globals, err := ParseGlobalActivityState(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	clock, err := newGameplayClock(700, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := StorySensorKey{storyCommonRegistry, 12, 5}
+	player := initialPlayerSensorState(0x200000000ef35ec8)
+	player.Core = PlayerCore{ContentOrdinal: 7, Unknown08: true, Unknown09: true}
+	core := &selectedAccountCore{Catalog: "restoration", Role: SelectedAccountPrimaryStream,
+		Selection: restorationActivity, Published: true, ClientSceneInitialized: true, Globals: globals,
+		Join: SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{
+			AccountKey: 0x4000000007bad13f, CharacterKey: player.CharacterKey, ConnectionIdentity: 17}},
+		Senses: map[StorySensorKey]StorySenseRecord{key: {Sensor: key, Sequence: 20, PlayerState: &player}},
+		MissionAuthority: map[StorySensorKey]missionSensorState{
+			activityScoreboardKey: ActivityScoreboard{ClockReference: &ActivityClockReference{WorldID: resourcePointer(uint64(700))}, gameplayClock: clock},
+		}}
+	activity := &activityInstance{kind: "restoration"}
+	session := &Session{id: "personal-respawn-test", selectedCore: core, selectedCoreOwned: true,
+		activity: activity, restorationSocket: 1, outbound: make(chan outboundBatch, 1),
+		conn: &storyPartialWriteConn{}, cryptoReady: true,
+		crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	session.towerBubble.current = &bubbleReference{Ordinal: 56, Index: 56, Hash: 782826392, Kind: 1}
+	session.towerBubble.global = body
+	activity.sockets[0] = session
+	return &visualProbeFixture{}, activity, session
+}
+
+func environmentPersonalRespawnTestRequest(suffix string) visualSemanticsProbeRequest {
+	request := visualSemanticsProbeRequest{CaseID: environmentPersonalRespawnID + "-" + suffix,
+		Scope: "activity", Domain: "personal_respawn", Catalog: "restoration",
+		ExpectedSessionID: "personal-respawn-test", BaselineID: environmentPersonalRespawnID,
+		Field: "/Variables/1f8692de/Real", DeadlineUnixMilli: time.Now().Add(time.Minute).UnixMilli()}
+	switch suffix {
+	case "capture":
+		request.Action, request.Field = "capture", ""
+	case "setup3":
+		request.Action, request.Value = "setup", json.RawMessage("3")
+	case "A1-control3", "A2-3":
+		request.Action, request.Value = "publish", json.RawMessage("3")
+	case "B7":
+		request.Action, request.Value = "publish", json.RawMessage("7")
+	case "cleanup-original":
+		request.Action = "restore"
+	}
+	return request
+}
+
+func environmentPersonalRespawnTestCapture(t *testing.T, fixture *visualProbeFixture, activity *activityInstance, session *Session) {
+	t.Helper()
+	if _, err := fixture.applyEnvironmentPersonalRespawn(environmentPersonalRespawnTestRequest("capture"), activity, session); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func environmentPersonalRespawnTestQueued(t *testing.T, fixture *visualProbeFixture, activity *activityInstance, session *Session, suffix string) (outboundBatch, <-chan error) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	t.Cleanup(cancel)
+	done := make(chan error, 1)
+	go func() {
+		_, err := fixture.applyEnvironmentPersonalRespawn(environmentPersonalRespawnTestRequest(suffix), activity, session)
+		done <- err
+	}()
+	return nextStoryBatch(t, ctx, session), done
+}
+
+func TestEnvironmentPersonalRespawnActualWriterSoleReal(t *testing.T) {
+	fixture, activity, session := environmentPersonalRespawnTestContext(t)
+	environmentPersonalRespawnTestCapture(t, fixture, activity, session)
+	original := append([]byte(nil), session.towerBubble.global...)
+	coreOriginal, err := session.selectedCore.Globals.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var bodies [][]byte
+	for index, suffix := range []string{"setup3", "A1-control3", "B7", "A2-3", "cleanup-original"} {
+		batch, done := environmentPersonalRespawnTestQueued(t, fixture, activity, session, suffix)
+		if !bytes.Equal(session.towerBubble.global, original) || session.selectedCore.MissionPublishing {
+			t.Fatal("body-only enqueue staged server globals or unrelated mission authority")
+		}
+		if err := finishStoryBatch(session, batch); err != nil {
+			t.Fatal(err)
+		}
+		if err := <-done; err != nil {
+			t.Fatal(err)
+		}
+		if len(batch.messages) != 1 || !batch.messages[0].missionPublication.written.Load() {
+			t.Fatal("publication was not exactly one whole-written message")
+		}
+		row, err := ParseSelectedAccountResponse(batch.messages[0].payload)
+		if err != nil || row.RowKind != SAGlobalActivityState {
+			t.Fatal("actual writer did not serialize one S01", err)
+		}
+		state, err := ParseGlobalActivityState(row.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if index == 4 {
+			if !bytes.Equal(row.Body, original) {
+				t.Fatal("original cleanup is not the exact absent-key body")
+			}
+		} else {
+			if len(state.Variables) != 7 {
+				t.Fatal("a sibling variable/count changed", state.Variables)
+			}
+			last := state.Variables[6]
+			want := float32(3)
+			if suffix == "B7" {
+				want = 7
+			}
+			if last.Key != environmentPersonalRespawnKey || last.Value == nil || last.Value.Schema != activityVariableReal || last.Value.Real != want {
+				t.Fatal("wrong typed normal-key value", last)
+			}
+			state.Variables = state.Variables[:6]
+			held, err := state.Marshal()
+			if err != nil || !bytes.Equal(held, original) {
+				t.Fatal("full original siblings changed", err)
+			}
+		}
+		currentCore, err := session.selectedCore.Globals.Marshal()
+		if err != nil || !bytes.Equal(currentCore, coreOriginal) || !bytes.Equal(session.towerBubble.global, original) {
+			t.Fatal("queued actual writer modified original server globals", err)
+		}
+		t.Logf("actual queued-writer %s S01 hex=%s", suffix, hex.EncodeToString(row.Body))
+		bodies = append(bodies, row.Body)
+	}
+	if !bytes.Equal(bodies[0], bodies[1]) || !bytes.Equal(bodies[1], bodies[3]) {
+		t.Fatal("setup/identical A/A2 bodies differ")
+	}
+	var changed []int
+	for bit := range len(bodies[1]) * 8 {
+		mask := byte(1 << (7 - bit%8))
+		if bodies[1][bit/8]&mask != bodies[2][bit/8]&mask {
+			changed = append(changed, bit)
+		}
+	}
+	if len(changed) != 2 {
+		t.Fatal("measured S01 does not differ in exactly the two float3/7 bits", changed)
+	}
+	t.Logf("full A/B changed bits=%v; A2 identical; original cleanup exact", changed)
+}
+
+func TestEnvironmentPersonalRespawnActualWriterRejectsDrift(t *testing.T) {
+	for _, drift := range []string{"core", "generation", "current", "epoch", "occurrence", "identity", "service", "token", "globals", "wire", "wipe", "pending", "deadline", "partial"} {
+		t.Run(drift, func(t *testing.T) {
+			fixture, activity, session := environmentPersonalRespawnTestContext(t)
+			environmentPersonalRespawnTestCapture(t, fixture, activity, session)
+			batch, done := environmentPersonalRespawnTestQueued(t, fixture, activity, session, "setup3")
+			core := session.selectedCore
+			switch drift {
+			case "core":
+				session.selectedCore = &selectedAccountCore{}
+			case "generation":
+				session.resourceJoinGeneration++
+			case "current":
+				session.towerBubble.current.Hash++
+			case "epoch":
+				session.towerBubble.sensorEpoch++
+			case "occurrence":
+				core.PhaseScenes.occurrence++
+			case "identity":
+				core.Join.Identity.HardwareID[0]++
+			case "service":
+				core.Join.ServiceToken++
+			case "token":
+				session.serviceToken[0]++
+			case "globals":
+				core.Globals.VariableStateHash++
+			case "wire":
+				session.towerBubble.global = append([]byte(nil), session.towerBubble.global...)
+				session.towerBubble.global[0] ^= 1
+			case "wipe":
+				core.MissionAuthority[StorySensorKey{storyCommonRegistry, 34, 1}] = HardWipeState{}
+			case "pending":
+				core.MissionPublishing = true
+			case "deadline":
+				batch.messages[0].missionPublication.guards[0] = environmentPersonalRespawnGuard{
+					Baseline: fixture.PersonalRespawnBaselines[environmentPersonalRespawnID], Deadline: 1}
+			case "partial":
+				session.conn.(*storyPartialWriteConn).fail = true
+			}
+			err := finishStoryBatch(session, batch)
+			if err == nil || <-done == nil || batch.messages[0].missionPublication.written.Load() {
+				t.Fatal("invalid queued publication succeeded", err)
+			}
+			baseline := fixture.PersonalRespawnBaselines[environmentPersonalRespawnID]
+			if !baseline.Uncertain || baseline.Step != 0 {
+				t.Fatal("failed publication advanced or permitted retry")
+			}
+			if drift == "partial" {
+				if !errors.Is(err, io.ErrClosedPipe) {
+					t.Fatal(err)
+				}
+			} else if session.conn.(*storyPartialWriteConn).writes != 0 {
+				t.Fatal("guard drift reached transport")
+			}
+		})
+	}
+}
+
+func TestEnvironmentPersonalRespawnExactRequestAndOriginal(t *testing.T) {
+	for _, wrong := range []string{"case", "action", "field", "value", "baseline", "session", "catalog", "parameter", "deadline", "restriction"} {
+		t.Run(wrong, func(t *testing.T) {
+			fixture, activity, session := environmentPersonalRespawnTestContext(t)
+			environmentPersonalRespawnTestCapture(t, fixture, activity, session)
+			request := environmentPersonalRespawnTestRequest("setup3")
+			switch wrong {
+			case "case":
+				request.CaseID = "unrelated"
+			case "action":
+				request.Action = "publish"
+			case "field":
+				request.Field = "/Variables/11fec628/Real"
+			case "value":
+				request.Value = json.RawMessage("5")
+			case "baseline":
+				request.BaselineID = "unrelated"
+			case "session":
+				request.ExpectedSessionID = "unrelated"
+			case "catalog":
+				request.Catalog = "tower"
+			case "parameter":
+				request.Parameters = json.RawMessage("{}")
+			case "deadline":
+				request.DeadlineUnixMilli = 1
+			case "restriction":
+				session.selectedCore.MissionAuthority[StorySensorKey{storyCommonRegistry, 34, 1}] = HardWipeState{RespawnRestricted: true}
+			}
+			if _, err := fixture.applyEnvironmentPersonalRespawn(request, activity, session); err == nil || len(session.outbound) != 0 {
+				t.Fatal("unqualified request queued")
+			}
+		})
+	}
+	body, _ := hex.DecodeString(environmentPersonalRespawnOriginal006)
+	withKey, err := environmentPersonalRespawnBody(body, resourcePointer(float32(3)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := environmentPersonalRespawnBody(withKey, nil); err == nil {
+		t.Fatal("capture accepted an already prepared original")
+	}
+	if _, err := environmentPersonalRespawnBody(body, resourcePointer(float32(5))); err == nil {
+		t.Fatal("private body builder accepted an unplanned value")
+	}
+}

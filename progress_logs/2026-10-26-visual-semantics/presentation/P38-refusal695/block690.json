@@ -1,0 +1,137 @@
+{
+  "id": "P38-stop-block694",
+  "started_unix": 1793575348.5225952,
+  "pid": 45,
+  "start_ticks": 174946848,
+  "status": "refused_or_incomplete",
+  "steps": [
+    {
+      "kind": "read",
+      "phase": "quiescent",
+      "path": "/run/evidence/client/trial695/quiescent-01.json",
+      "qualified": true,
+      "started_unix": 1793575348.5343966,
+      "finished_unix": 1793575348.546284
+    },
+    {
+      "kind": "read",
+      "phase": "baseline",
+      "path": "/run/evidence/client/trial695/baseline-02.json",
+      "qualified": true,
+      "started_unix": 1793575350.3108263,
+      "finished_unix": 1793575350.324995
+    },
+    {
+      "kind": "read",
+      "phase": "14-prerequisite",
+      "path": "/run/evidence/client/trial695/prerequisite14-03.json",
+      "qualified": true,
+      "started_unix": 1793575350.3254385,
+      "finished_unix": 1793575350.340731
+    },
+    {
+      "kind": "read",
+      "phase": "17-active",
+      "path": "/run/evidence/client/trial695/active17-04.json",
+      "qualified": false,
+      "started_unix": 1793575350.5530202,
+      "finished_unix": 1793575350.566324
+    },
+    {
+      "kind": "read",
+      "phase": "17-active",
+      "path": "/run/evidence/client/trial695/active17-05.json",
+      "qualified": false,
+      "started_unix": 1793575350.5913906,
+      "finished_unix": 1793575350.605325
+    },
+    {
+      "kind": "read",
+      "phase": "17-active",
+      "path": "/run/evidence/client/trial695/active17-06.json",
+      "qualified": true,
+      "started_unix": 1793575350.6304235,
+      "finished_unix": 1793575350.6434498
+    },
+    {
+      "kind": "read",
+      "phase": "15-pending",
+      "path": "/run/evidence/client/trial695/pending15-07.json",
+      "qualified": false,
+      "started_unix": 1793575351.0674174,
+      "finished_unix": 1793575351.0832908
+    },
+    {
+      "kind": "read",
+      "phase": "15-pending",
+      "path": "/run/evidence/client/trial695/pending15-08.json",
+      "qualified": false,
+      "started_unix": 1793575351.108369,
+      "finished_unix": 1793575351.1209893
+    },
+    {
+      "kind": "read",
+      "phase": "cleanup",
+      "path": "/run/evidence/client/trial695/cleanup-09.json",
+      "qualified": true,
+      "started_unix": 1793575351.80946,
+      "finished_unix": 1793575351.8233738
+    }
+  ],
+  "native_writes": 0,
+  "guest_calls": 0,
+  "limit": "One coherent typed stop; no immediate audio mute or continuous lifetime claim.",
+  "guardian": 2147188746,
+  "recorder": {
+    "pid": 15508,
+    "argv": [
+      "ffmpeg",
+      "-hide_banner",
+      "-nostdin",
+      "-f",
+      "x11grab",
+      "-framerate",
+      "15",
+      "-video_size",
+      "1280x720",
+      "-i",
+      ":99.0+0,0",
+      "-t",
+      "90",
+      "-an",
+      "-c:v",
+      "libx264",
+      "-threads",
+      "2",
+      "-preset",
+      "ultrafast",
+      "-crf",
+      "24",
+      "/run/evidence/client/trial695/continuous690.mkv"
+    ],
+    "started_unix": 1793575350.3254354,
+    "cap_seconds": 90,
+    "exit_code": 255
+  },
+  "error_type": "RuntimeError",
+  "error": "guard refusal: native metadata changed during final reread",
+  "cleanup": [
+    {
+      "index": 15,
+      "status": "written"
+    },
+    {
+      "index": 17,
+      "status": "written"
+    },
+    {
+      "index": 14,
+      "status": "written"
+    }
+  ],
+  "cleanup_native": {
+    "path": "/run/evidence/client/trial695/cleanup-09.json",
+    "qualified": true
+  },
+  "finished_unix": 1793575352.0371282
+}

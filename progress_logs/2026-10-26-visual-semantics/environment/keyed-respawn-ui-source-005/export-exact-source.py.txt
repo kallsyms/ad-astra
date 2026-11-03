@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Read only the selected personal-counter and unrelated-receiver ELF ranges."""
+import hashlib
+import json
+from pathlib import Path
+import struct
+import sys
+
+from capstone import Cs, CS_ARCH_PPC, CS_MODE_64, CS_MODE_BIG_ENDIAN
+
+sys.path.insert(0, "/tmp/d1-visual-semantics-20261026/source/tools")
+from elf_ppc_refs import parse_sections
+
+ELF = Path("/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf")
+EXPECTED = "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8"
+OUT = Path(sys.argv[1])
+if OUT.exists():
+    raise SystemExit("refusing to replace an existing source export")
+data = ELF.read_bytes()
+assert hashlib.sha256(data).hexdigest() == EXPECTED
+sections = parse_sections(data)
+
+def read(address, size):
+    section = next(s for s in sections if s.addr <= address and address + size <= s.addr + s.size)
+    offset = section.offset + address - section.addr
+    return data[offset:offset + size]
+
+RANGES = [
+    ("personal-counter-getters", 0x007290DC, 0x007291EC),
+    ("local-user-map-wrapper", 0x00748DA8, 0x00748DC8),
+    ("local-user-map", 0x00732D84, 0x00732E04),
+    ("counter-to-seconds", 0x002BA4F4, 0x002BA598),
+    ("ticks-to-float-seconds", 0x002B9D80, 0x002B9DC8),
+    ("seconds-to-ticks", 0x002BA598, 0x002BA5F8),
+    ("model-prefix", 0x0088BAD8, 0x0088BB50),
+    ("personal-model-fields", 0x0088C224, 0x0088C3C8),
+    ("model-registry-startup", 0x0088C3C8, 0x0088C458),
+    ("model-property-registration", 0x0088C568, 0x0088CB10),
+    ("property-registry-layout", 0x00831448, 0x008315D8),
+    ("main-model-call", 0x007FE960, 0x007FE9C0),
+    ("auxiliary-model-call", 0x008042E8, 0x00804440),
+    ("unrelated-receiver-update", 0x00C31148, 0x00C31628),
+    ("unrelated-receiver-key", 0x0028EEF4, 0x0028EF1C),
+]
+OUT.mkdir(parents=True)
+dis = Cs(CS_ARCH_PPC, CS_MODE_64 | CS_MODE_BIG_ENDIAN)
+artifacts = []
+for name, start, end in RANGES:
+    raw = read(start, end - start)
+    lines = [f"pristine_sha256={EXPECTED} range=0x{start:08x}:0x{end:08x}"]
+    unknown = []
+    for address in range(start, end, 4):
+        word = raw[address - start:address - start + 4]
+        instructions = list(dis.disasm(word, address, count=1))
+        if instructions:
+            ins = instructions[0]
+            text = f"{ins.mnemonic} {ins.op_str}".rstrip()
+        else:
+            text = "UNKNOWN_WORD"
+            unknown.append(f"{address:08x}")
+        lines.append(f"0x{address:08x}: {word.hex()}  {text}")
+    content = ("\n".join(lines) + "\n").encode()
+    path = OUT / (name + ".txt")
+    path.write_bytes(content)
+    artifacts.append({"path": path.name, "start": f"{start:08x}", "end_exclusive": f"{end:08x}",
+                      "native_bytes_sha256": hashlib.sha256(raw).hexdigest(),
+                      "sha256": hashlib.sha256(content).hexdigest(), "unknown_words": unknown})
+
+words = {}
+for address, size in [(0x0088BACC, 12), (0x0088C458, 0x110), (0x018ACF04, 16),
+                      (0x0186F200, 8), (0x013F6DB8, 0x40), (0x018BF470, 0x80),
+                      (0x0003BF20, 4)]:
+    raw = read(address, size)
+    words[f"{address:08x}"] = {"raw_hex": raw.hex(), "words": [f"{w[0]:08x}" for w in struct.iter_unpack(">I", raw)]}
+(OUT / "selected-raw-words.json").write_text(json.dumps(words, indent=2) + "\n")
+receipt = {"elf": str(ELF), "elf_sha256": EXPECTED,
+           "policy": "read-only fixed ranges; unsupported Capstone words retained without interpretation",
+           "ranges": artifacts}
+(OUT / "manifest.json").write_text(json.dumps(receipt, indent=2) + "\n")
+print(json.dumps({"output": str(OUT), "ranges": len(artifacts), "elf_sha256": EXPECTED}))

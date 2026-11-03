@@ -1,0 +1,59 @@
+{
+  "status": "finite source-only consumer edge closed; native visible qualification remains pending",
+  "source_receipt": "native-source049.json",
+  "reproducer": "source-review049.py",
+  "prior_boundary": "../lifetime-phase-selectors030/source-only030.json established only the PhaseHash getter/snapshot route and found no PhaseIndex consumer in its bounded helper neighborhood",
+  "frozen_cases": [
+    {
+      "case": "ENV.FIELD.ActivityLifetimeState.PhaseIndex",
+      "source_id": "sym_e4e375dda2f7963e625dbf65",
+      "current_name_retained": true
+    },
+    {
+      "case": "ENV.FIELD.ActivityLifetimeState.PhaseHash",
+      "source_id": "sym_5a750d33d5acfdb07d265819",
+      "current_name_retained": true
+    },
+    {
+      "case": "ENV.FIELD.ActivityLifetimeState.Source",
+      "source_id": "sym_626731a8b515b9f97106f3e4",
+      "current_name_retained": true
+    }
+  ],
+  "authority_join": {
+    "native_schema": "808008a3, root011ce8e8, full extent0x504; field+4 signed32, +8 hash32, +4d8 signed32, +4dc nested808004b1 reference, +4e4 hash32",
+    "component": "Established common family16 getter00c07de0 calls00155cb4 with16/slot0;00c07fbc resolves it and reads component+110, matching authority+8. Callback00c0f740 copies the full0x504-byte authority to component+108 with the same complete layout.",
+    "callback": "00c0f740..00c0f98c",
+    "interface": "003addf0 installs013eca48 at module01acc25c+c;003ad438 registers that subobject through00156150;0015616c returns01897c80",
+    "source_qualification": "static original bytes and established common-component layout; no new dynamic call trace claimed"
+  },
+  "PhaseIndex": {
+    "exact_branch": "Callback retains previous component+10c at00c0f784, copies incoming authority at00c0f7f4..800, then invokes interface+60 only when previous index != -1 and new index differs. It does not test a numeric phase mode or pass either index as an argument.",
+    "concrete_target": "013eca48+60 -> OPD0185d5e8 ->0057c340 ->003960d8",
+    "next_actions": "003960d8 obtains existing F34-derived policy through00391574, refreshes0039b73c/00573794 and calls003abdc8. The latter has independently guarded local-player action52/subtype3, not direct phase-array indexing.",
+    "limit": "No value-specific effect, authored phase-array lookup, rendered change, or visible counterfactual established. This source edge qualifies changed-index notification only. The native guard is specifically prior != -1, not a general index-validity rule."
+  },
+  "Source": {
+    "setup_guard": "Callback00c0f924..984 enables a pending record only for separate Unknown4D8 in signed range0..127. It passes Unknown4D8, Unknown4E4 and Source through interface+40; otherwise interface+44 clears the record.",
+    "concrete_target": "013eca48+40 -> OPD0185d5a0 ->0057c288 ->0039bfd0; clear+44 ->0185d5a8 ->0057c2c8 ->0039bab8",
+    "copied_record": "0039bfd0 sets active byte0=1, copies Unknown4D8 to+4, Unknown4E4 to+8, and Source's registry/family/index to+c/+10/+12 of the private record at(*01acc0a0).",
+    "actual_consumer": "0039bce8..0039bfcc compares current map from0014b560/0014dcf4 with stored+4. A mismatch requests transition independently of Source. When equal, a syntactically valid Source and a valid selected local-player unit from0013809c are resolved by00217760; a false membership result also requests transition. Null Source skips this same-map predicate branch.",
+    "downstream": "After the update delay/transition-channel and00350a50/003509fc readiness gates,0039bee0 packs stored Unknown4D8 via00158d9c, then0039befc calls0035097c with that packed destination, stored Unknown4E4 and flag0. The existing native queued-load writer stores the triple in outer-controller+3a4/+3a8/+3ac.",
+    "role": "Source contributes a local-player membership condition to a separately enabled configured transition request. Exclusion is the request condition in the same-map branch; membership is not an unconditional request trigger.",
+    "limit": "This is distinct from F6 movie eligibility, waypoint sources and F32 progress receivers. No retail spelling, universal predicate semantics, safe arbitrary reference/target, transition outcome, spawn location or rendered counterfactual established."
+  },
+  "PhaseHash": {
+    "status": "no new downstream role from this finite review",
+    "retained": "00c07fbc ->002e3544 ->003724f4 snapshot+b1b8 route remains the prior qualified getter/metadata boundary",
+    "limit": "Full callback copying is not independent use; no authored phase selection or visual qualification follows."
+  },
+  "coordination": {
+    "identity": "Identity ClanTag047 owns a3950x252/RPCNrow1 Phase9 Tag fixture. Its fixed PhaseIndex3/empty PhaseHash/null Source setup does not qualify these consumers; source-only049 touches no runtime.",
+    "cinematic": "Root accepted corrected cinematic implementation through ../cinematic-revision048/root-production-review048.json. No corrected gameplay was started."
+  },
+  "decision": "Do not schedule a field write from these names. A later contrast needs a qualified authored destination/key/reference and an actual ordinary transition oracle, while holding the independent enabling fields. PhaseIndex requires an endpoint whose changed-index notification has a reversible visible consequence.",
+  "production_edits": false,
+  "runtime_or_field_requests": 0,
+  "inventory_or_ledger_promotion": false,
+  "no_commit_or_push": true
+}

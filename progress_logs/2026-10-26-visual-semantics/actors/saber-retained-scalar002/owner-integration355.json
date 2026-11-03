@@ -1,0 +1,38 @@
+{
+  "id": "actor-applied-hit-tags-root388-integration355",
+  "date": "2026-11-01",
+  "root_review": 388,
+  "scope": "Exact actors field188 observational retained report role only; no new experiment/source coverage.",
+  "inventory_before_sha256": "ecd00116fdbc16b17d0444d67f92a60af683c3d4cf157689f6e31f77fca9ddbf",
+  "inventory_after_sha256": "08807e9923818b7f6e10902e39403354c34e76adb3a1eb1222f5fbf09f91b9bc",
+  "modified_field_index": 188,
+  "modified_field_id": "go.bap.CombatIncidentContext.AppliedHitTags",
+  "ast_id": "sym_216cd6d0a6d63eea3b929333",
+  "previous_row": {
+    "id": "go.bap.CombatIncidentContext.AppliedHitTags",
+    "source": {
+      "path": "v2/internal/bap/combat_incident.go",
+      "line": 23
+    },
+    "type": "CombatIncidentContext",
+    "field": "AppliedHitTags",
+    "go_type": "[7]byte",
+    "group": "combat_incident",
+    "schema": "80803024",
+    "native_visual_status": "not_run_current_task",
+    "source_claim_status": "reviewed_production_name",
+    "claimed_meaning": "Compact applied attack classification from native applied-hit context+2e4; element/stat mapping belongs to equipment lane.",
+    "scenario": "combat_hit_tags",
+    "effect_kind": "observation",
+    "units": "7 bytes",
+    "lifetime": "one applied hit",
+    "consumer": "mission_shotgun.go",
+    "ast_id": "sym_216cd6d0a6d63eea3b929333"
+  },
+  "accepted_proof": {
+    "path": "actors/saber-retained-scalar002/applied-hit-tags-source-report354.json",
+    "sha256": "fa1e76ed7cb74a793ab316dd19dad5c7d431687a6c1e9a63423f0ea82ba34df6"
+  },
+  "all_sibling_fields_enums_and_other_sections_deep_held": true,
+  "no_runtime_or_source_edits": true
+}

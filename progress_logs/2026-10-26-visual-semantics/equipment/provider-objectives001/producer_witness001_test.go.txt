@@ -1,0 +1,182 @@
+package bap
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/identity"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+func TestProviderObjectivesNativeWitness001(t *testing.T) {
+	definition, ok := investment.QuestByRawKind(0x9738)
+	if !ok || definition.PublicHash != 1670349057 || len(definition.Objectives) != 2 ||
+		definition.Objectives[0].Hash != 2634200877 || definition.Objectives[0].Target != 10 ||
+		definition.Objectives[1].Hash != 2392690548 || definition.Objectives[1].Target != 500 {
+		t.Fatal("exact historical Essential Elements definition required", definition)
+	}
+	output := os.Getenv("OBJECTIVES001_OUTPUT")
+	if output == "" {
+		t.Fatal("exclusive output directory required")
+	}
+	var records []map[string]any
+	for _, test := range []struct {
+		name     string
+		values   [8]int32
+		reversed bool
+		missing  bool
+	}{
+		{name: "A-reversed", values: [8]int32{1, 0}, reversed: true},
+		{name: "B-reversed", values: [8]int32{2, 50}, reversed: true},
+		{name: "B-canonical", values: [8]int32{2, 50}},
+		{name: "missing-counter-refused", missing: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			ctx := t.Context()
+			path := filepath.Join(output, test.name+".sqlite")
+			root, err := db.Open(ctx, path, "none")
+			if err != nil {
+				t.Fatal(err)
+			}
+			account, err := root.ResolveRPCNAccount(ctx, "synthetic-objectives001", "owner", "Fixture")
+			if err != nil {
+				t.Fatal(err)
+			}
+			store, err := root.WithAccount(ctx, account.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			first, second := test.values[0], test.values[1]
+			objectives := []identity.ItemObjective{
+				{Hash: definition.Objectives[0].Hash, Progress: &first},
+				{Hash: definition.Objectives[1].Hash, Progress: &second},
+			}
+			if test.reversed {
+				objectives[0], objectives[1] = objectives[1], objectives[0]
+			}
+			if test.missing {
+				objectives = objectives[:1]
+			}
+			snapshot := identity.Snapshot{
+				MembershipType: 1, MembershipID: "synthetic-member",
+				Character: identity.Character{
+					Base:  identity.CharacterBase{MembershipID: "synthetic-member", CharacterID: "source", ClassType: 0, RaceHash: 2803282938, GenderType: 1},
+					Level: 40,
+				},
+				Progression: json.RawMessage(`{"levelProgression":{"progressionHash":1716568313,"currentProgress":346000}}`),
+				Inventory: identity.Inventory{Buckets: map[string][]identity.Bucket{
+					"Item": {{Items: []identity.Item{{Hash: definition.PublicHash, ID: "quest", Stack: 1, Objectives: objectives}}}},
+				}},
+			}
+			// Marshal/unmarshal the provider JSON so this exercises the actual
+			// identity.Item.Objectives input field, not an injected DB vector.
+			providerJSON, err := json.Marshal(snapshot)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var decoded identity.Snapshot
+			if err := json.Unmarshal(providerJSON, &decoded); err != nil {
+				t.Fatal(err)
+			}
+			result, err := store.ImportBungieCharacter(ctx, decoded)
+			if err != nil {
+				t.Fatal(err)
+			}
+			progress, err := store.ListQuestProgress(ctx, result.CharacterID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			record := map[string]any{"case": test.name, "provider_json": string(providerJSON),
+				"import_result": result, "quest_definition": definition,
+				"account_key": account.ParentKeyHex, "character_id": result.CharacterID,
+				"db_progress": progress, "expected_values": test.values,
+				"provider_array_reversed": test.reversed, "earned_event": false}
+			if test.missing {
+				if result.ImportedItems != 0 || len(result.Skipped) != 1 || len(progress) != 0 {
+					t.Fatal("missing counter fabricated imported item/state", result, progress)
+				}
+				record["refused_item_without_counter_fabrication"] = true
+				if err := root.Close(); err != nil {
+					t.Fatal(err)
+				}
+				records = append(records, record)
+				return
+			}
+			if result.ImportedItems != 1 || len(result.Skipped) != 0 || len(progress) != 1 || progress[0].Values != test.values {
+				t.Fatal("provider hashes did not map to installed counter order", result, progress)
+			}
+			character, err := store.Character(ctx, result.CharacterID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			record["character_key"] = character.RuntimeKeyHex
+			record["target_key"] = progress[0].RuntimeKeyHex
+			capture := func(store *db.Store) ([]byte, []map[string]any) {
+				t.Helper()
+				payload, err := BuildAPIInventoryUpdate(ctx, store, result.CharacterID, 47)
+				if err != nil {
+					t.Fatal(err)
+				}
+				list, err := ParseResourceListPayload(payload)
+				if err != nil {
+					t.Fatal(err)
+				}
+				var children []map[string]any
+				for _, parent := range list.Parents {
+					for _, child := range parent.Children {
+						children = append(children, map[string]any{"parent_type": parent.Type,
+							"parent_key": fmt.Sprintf("%016x", parent.Key), "sequence": parent.Sequence,
+							"token": fmt.Sprintf("%08x", child.Token), "key": fmt.Sprintf("%016x", child.Key),
+							"body_hex": hex.EncodeToString(child.Body)})
+					}
+				}
+				return payload, children
+			}
+			beforePayload, children := capture(store)
+			record["whole_payload_hex"], record["children"] = hex.EncodeToString(beforePayload), children
+			retry, err := store.ImportBungieCharacter(ctx, decoded)
+			if err != nil || !retry.AlreadyImported {
+				t.Fatal("same provider import was not idempotent", retry, err)
+			}
+			after, err := store.ListQuestProgress(ctx, result.CharacterID)
+			if err != nil || !reflect.DeepEqual(progress, after) {
+				t.Fatal("import retry changed stored counters", after, err)
+			}
+			if err := root.Close(); err != nil {
+				t.Fatal(err)
+			}
+			reopened, err := db.Open(ctx, path, "none")
+			if err != nil {
+				t.Fatal(err)
+			}
+			reopenedStore, err := reopened.WithAccount(ctx, account.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			after, err = reopenedStore.ListQuestProgress(ctx, result.CharacterID)
+			afterPayload, _ := capture(reopenedStore)
+			if err != nil || !reflect.DeepEqual(progress, after) || !reflect.DeepEqual(beforePayload, afterPayload) {
+				t.Fatal("restart changed stored counters or complete ordinary publication", err)
+			}
+			record["retry_idempotent"], record["restart_full_publication_equal"] = true, true
+			if err := reopened.Close(); err != nil {
+				t.Fatal(err)
+			}
+			records = append(records, record)
+		})
+	}
+	file, err := os.Create(filepath.Join(output, "producer-records001.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	if err := json.NewEncoder(file).Encode(records); err != nil {
+		t.Fatal(err)
+	}
+}

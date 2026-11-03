@@ -1,0 +1,50 @@
+import collections
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, 'tools')
+from analyze_story_sensors import frames
+
+source = Path('.d1/research/20261021-encounter-workbench/decrypted/decrypted_bap.jsonl')
+source_hash = hashlib.sha256(source.read_bytes()).hexdigest()
+assert source_hash == '34c0ed6b95161003f9125a467bb09faee10e79b7df38c8c731b3077ebc02b35c'
+scope = 'Every original conn24 C06/C12 in frames58300..60950, all records decoded; others excluded by explicit kind/direction/window. No native owner or task cause inferred.'
+rows = []
+counts = collections.Counter()
+malformed = []
+selectors = []
+for connection, frame in frames(source):
+    if connection != 24 or not 58300 <= frame['frame_order'] <= 60950:
+        continue
+    counts[str(frame['id'])] += 1
+    if frame['id'] != 8:
+        continue
+    body = bytes.fromhex(frame['payload_hex'])
+    if len(body) < 21 or len(body) != 21 + int.from_bytes(body[13:17], 'big'):
+        malformed.append({'frame':frame['frame_order'],'frame_offset':frame['frame_offset'],'bytes':len(body)})
+        continue
+    kind = int.from_bytes(body[9:13], 'big')
+    counts[f'C{kind:02x}'] += 1
+    if kind not in (6,18):
+        continue
+    selector = int.from_bytes(body[17:21], 'big')
+    if selector:
+        selectors.append({'frame':frame['frame_order'],'frame_offset':frame['frame_offset'],'selector':selector})
+    # Existing production decoders consume the schema plus its original trailer.
+    rows.append({'frame':frame['frame_order'],'capture_time_us':round(frame['frame_ts']*1_000_000),
+                 'kind':kind,'schema_hex':body[21:].hex()})
+result = {'scope':scope,'source_decode_sha256':source_hash,'rows':rows}
+encoded = (json.dumps(result,indent=2)+'\n').encode()
+assert hashlib.sha256(encoded).hexdigest() == 'b14f8be6cc7598a64bf7452dc042594ee3aca7b35b16aaa83e0ab8cdd9086567'
+assert not malformed and not selectors and len(rows)==1942
+output = Path('.d1/runlogs/reconstruction-convergence-20261023-mission-taken/pilot-inputs.json')
+if output.exists():
+    assert output.read_bytes()==encoded
+else:
+    output.parent.mkdir(parents=True,exist_ok=True)
+    output.write_bytes(encoded)
+print(json.dumps({'reproduced_exact_frozen_input':True,'messages':len(rows),
+                  'counts':dict(counts),'malformed':malformed,'nonzero_selectors':selectors,
+                  'sha256':hashlib.sha256(encoded).hexdigest()}))

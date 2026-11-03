@@ -1,0 +1,100 @@
+package bap
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+// This check uses the actual closed owned fixture, copied before Store.Open.
+// It never opens the immutable input through the writable store.
+func TestVisualQuantityOwnedProjectionAndNativeOutputs(t *testing.T) {
+	source := os.Getenv("D1_VISUAL_QUANTITY_SOURCE_DB")
+	output := os.Getenv("D1_VISUAL_QUANTITY_OUTPUT")
+	if source == "" || output == "" || !filepath.IsAbs(source) || !filepath.IsAbs(output) {
+		t.Fatal("exact absolute owned fixture and exclusive output paths required")
+	}
+	data, err := os.ReadFile(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	digest := sha256.Sum256(data)
+	if hex.EncodeToString(digest[:]) != "bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39" {
+		t.Fatal("closed source DB differs")
+	}
+	copyPath := filepath.Join(t.TempDir(), "fixture.sqlite")
+	if err := os.WriteFile(copyPath, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	store, err := db.Open(t.Context(), copyPath, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	owned, evidence, err := loadVisualRewards(t.Context(), store)
+	if err != nil || len(owned) != 1 || owned[0].Quantity != 2 {
+		t.Fatal("actual owned stack/projection failed its exact guards", err)
+	}
+	var item SchemaBitWriter
+	owned[0].State.write(&item)
+	itemDigest := sha256.Sum256(item.Bytes())
+	if len(item.Bytes()) != 155 || hex.EncodeToString(itemDigest[:]) != visualRewardsItems[0].SHA {
+		t.Fatal("ordinary projected material differs from original native item")
+	}
+	if err := os.Mkdir(output, 0750); err != nil {
+		t.Fatal("refuse reused native-output directory", err)
+	}
+	empty := visualRewardsTestBoard(t, nil)
+	baseline, err := visualRewardsTransition("setup", empty, empty, owned)
+	if err != nil {
+		t.Fatal(err)
+	}
+	treatment, err := visualRewardsTransition("publish", baseline, baseline, owned)
+	if err != nil {
+		t.Fatal(err)
+	}
+	restored, err := visualRewardsTransition("restore", baseline, treatment, owned)
+	if err != nil {
+		t.Fatal(err)
+	}
+	outputs := map[string]ActivityScoreboard{"A": baseline, "B": treatment, "A2": restored}
+	metadata := map[string]any{"owned_projection": evidence, "source_db_sha256": hex.EncodeToString(digest[:])}
+	var a, a2 []byte
+	for _, leg := range []string{"A", "B", "A2"} {
+		record, err := outputs[leg].marshal(false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(output, leg+".bin"), record.Data, 0640); err != nil {
+			t.Fatal(err)
+		}
+		hash := sha256.Sum256(record.Data)
+		metadata[leg] = map[string]any{"bits": record.Bits, "bytes": len(record.Data), "sha256": hex.EncodeToString(hash[:])}
+		if leg == "A" {
+			a = record.Data
+		}
+		if leg == "A2" {
+			a2 = record.Data
+		}
+	}
+	if !bytes.Equal(a, a2) {
+		t.Fatal("same-clock A2 did not exactly restore full native record")
+	}
+	encoded, err := json.MarshalIndent(metadata, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(output, "producer-outputs.json"), append(encoded, '\n'), 0640); err != nil {
+		t.Fatal(err)
+	}
+	unchanged, err := os.ReadFile(source)
+	if err != nil || !bytes.Equal(data, unchanged) {
+		t.Fatal("immutable input changed during offline check", err)
+	}
+}

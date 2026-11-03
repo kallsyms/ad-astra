@@ -1,0 +1,156 @@
+{
+  "id": "P38-caption-source736",
+  "created_unix": 1793576290.315995,
+  "status": "finite retained-original/source explanation; no further runtime and no visible15 acceptance",
+  "canonical_case": "presentation::SequenceSensorState.Marker=255",
+  "source_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-marker255-source615/80d005a3/80d005a3_ref-8080035a_type-10_subtype-00.bin",
+      "bytes": 132,
+      "sha256": "7279424248fe8b9bc05a4ee60a853fb56bab3b6a1f6d3b1586619a0e3b429f36"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-marker255-source615/80d08c3c/80d08c3c_ref-808008be_type-10_subtype-00.bin",
+      "bytes": 1656,
+      "sha256": "90a6e8bbe0859bccbd2593f2dcfddf23ea981f4d334501674791c756826c4628"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/buried-city/mission-audio-bundle-voice-qualified-v2.json.gz",
+      "bytes": 33800,
+      "sha256": "e0b993c0f57e185145659b99ab669fd1a99f06a51f4db770bfdad3ae7af28e45"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-marker255-source615.json",
+      "bytes": 18249,
+      "sha256": "0cfddb02ca9fe839afd7d76c7f0ca307d60d87707da9df998725e3a278969009"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-trigger-domain-correction687.json",
+      "bytes": 12931,
+      "sha256": "cc0f462ae4480b0f49499baf2247f33736378d904592d8ed076229a7af73ce0c"
+    }
+  ],
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "native_spans": [
+    {
+      "label": "kind5_selects_primary_and_submits_dialogue",
+      "start": "00455008",
+      "end_exclusive": "0045519c",
+      "file_offset": 4476936,
+      "bytes": 404,
+      "sha256": "0dfc97eeb6750332ca6846da2c6b97601a2669fe9f56d8003e3fec59d0ac83d5",
+      "raw_hex": "7c0802a648943a0df821ff51f80100c0607f00004bd9fab5607d000063e300004bd9f8f1607e0000807d003033fd00242c03ffff40820028807d00342c03ffff418200b03c60811c809d003860639dc57c6320102c03000041820098388000003061007c9881008c4bce1af98081007c2c04ffff4182001830610080482d4209806100809861008c480000504bd767992c030000418200444bd767818083000080840034808400007c8903a64e9e0421607c00004be5a9b12c0300004182001c6064000030a1008c63830000888400097c840774482ca6f58861008c7c6307743063ffff2c0300004082000833fd0030807f00002c03ffff40820028807f00042c03ffff418200883c60811c809f000860639dc57c6320102c03000041820070c03e0004d02100704bd45fe92c0300004182005c3121007880bd002030e300fc3c80ffff6123000090a100746084ffff63e600007884002030a10074310100704bd47bbdc02100704bcdab5d907e0008808100783061008448798f9180610084907e001080610088907e0014382100b0489438d0",
+      "mapping": "unique ELF64 big-endian PT_LOAD filesz extent"
+    },
+    {
+      "label": "dialogue_manager_wrapper",
+      "start": "0019cd24",
+      "end_exclusive": "0019cdb0",
+      "file_offset": 1625380,
+      "bytes": 140,
+      "sha256": "d967b198fe9333b800fbb7aa9d7630cee00a08c64bfeeb1e0e4185b7e743d890",
+      "raw_hex": "7c0802a648bfbcfdf821ff61f80100b0608b00003c8001a2610a000060e9000060c8000038e0ffff8084f68461660000607f00002c040000418200483960000090e100503c60811c80a500003181008060679dc591610054306100883161008490a1008060c5000090e1008461860000f9610070e8e100504bfffabd80e1008890ff0000382100a048bfbcdc",
+      "mapping": "unique ELF64 big-endian PT_LOAD filesz extent"
+    },
+    {
+      "label": "dialogue_entry_allocation_fields_and_insert",
+      "start": "0019c858",
+      "end_exclusive": "0019cd24",
+      "file_offset": 1624152,
+      "bytes": 1228,
+      "sha256": "d19cf32d6997331ceaf074ad3ed48e116d7c92f389b34d53ce0a48e4196e5773",
+      "raw_hex": "7c0802a63181fff848bfc24548bfc2c5f821fee1f8010130609800003ba00120607900007e21e81460bf00008078000061560000613c00003a40fffff8f10050611b000060d700002c9fffff2c03ffff41820468408600683c60811c80b7000060639dc57c6328102c030000418200503c60ffff90a1008080b8000430e100886064ffff30610080789f0020309800087ca507b430c1008448c89d492c03000041820018806100845463103a7c7818147863002083e30008480000942c1fffff4182008c3c60811c809700002c9fffff60639dc57c6320102c0300004082007038800000418600583c8001897fe36e70546574be80846d5060a503ff7ca3183857e504fe54633032808400007c64181478630020808300307c8521d680a30010806300347c8520147885002080a500087ca318387c832010788400203061007048000fa180610070907700003bc0000080b1005063da00002c05ffff4182006c3c8001897ca36e7054a504fe546674be80846d5060c603ff7cc3183854633032808400007c641814309d0054786300207c8120147884002080c300307ca531d680c30010808400007ca628148063003478a6002080c600087cc318387c6328107fc320147bde00204bf9326d607d00002c1b00004182001c82bb0000829b0004827b0008635b00003b400001480000743c8001897fe36e70546574be80846d5060a503ff7ca3183857e504fe546330328084000082be002c7c641814829e0030827e003478630020339e00107b9c0020808300307c8521d680a30010806300347c8520147885002080a500087ca318387c632010786300204bee1301607b00002c94ffff2c15ffff4082001c4186024c3c60811c60639dc57c6398102c030000418202382c15ffff418200303c6001a28063f7102c0300004182002080a3000062a4000080a5000c80a500007ca903a64e9e0421d03600003c600004c03600003863bf20c3e30000fc01f8004cc01382418601e830610074630400004bfffc45824100742c12ffff418201d03c8001897e436e70546574be80846d5060a503ff7ca31838564504fe54633032808400007c64181478630020808300307c8521d680a3001080c300347ca5201463e4000078a700203061008c80e700087ce630387ca6281078bf002048a514f98061008c80810090907f0004909f0008937f001092bf0014929f0018927f001cc03c00044bf931057c7d1814907f0020907f0024c0360000c05c0008ec21102a4bf930e9809f00247c641814907f0028c03c000c4bf930d5907f002c807c00007b6426e49b5f00397c982014907f003080b700003084010890bf000c7885002063030000624400004bffeee183f10074630300003081007830a1007c80df000090c100784bfff9f12c0300004182006480c1007cc0260004fc01f8004cc01382418600507b63176478643e247ce320147cf8381478e8002080a80d9c2c0500404182003054a31838308500017c671814787c002090880d9c807f0000907c0da0c02600044bf930257c7d1814907c0da42c1e000041820058c03e0020fc01f8004cc01382418600481cbb0c847cb8281478a60020836601182c1b01904182003057631838309b00017c651814787f002090860118807e0000907f011cc03e00204bf92fc97c7d1814907f012092590000382101203181fff848bfbe2548bfbeb8",
+      "mapping": "unique ELF64 big-endian PT_LOAD filesz extent"
+    },
+    {
+      "label": "dialogue_list_insertion_compares_entry_time24",
+      "start": "0019bb0c",
+      "end_exclusive": "0019bc20",
+      "file_offset": 1620748,
+      "bytes": 276,
+      "sha256": "f5cae84de1dc342cef31ead38624c3d8aa0669d3e82d64e91233167b13d7b225",
+      "raw_hex": "f821ff817c0802a6f80100903cc001897c836e70546774be81066d5060e703ff7ce318385463303280e800003920ffff7c671814548704fe7868002060a3000080a800307ca729d680e80010810800347ca728149061007878a7002080e70008912100707ce740387ce7281080a3000078e8002090a100742c05ffff418200847ca76e7081466d5054e974be612903ff814a00007d27383854a904fe54e730327cea381478e70020814700307d2951d68147001080e700347d2a481481680024792a0020814a00087d4738387ce7481078e70020812700247c0b4800408000103061007048c8a9794800001c90a1007080a7000090a100742c05ffff4082ff8448c87025e80100907c0803a6382100804e800020",
+      "mapping": "unique ELF64 big-endian PT_LOAD filesz extent"
+    }
+  ],
+  "subtitle_associations": [
+    {
+      "text_hash": "cff06b8b",
+      "characters": 170,
+      "text_sha256": "387d98ed77a463adda128163f315412833f982f7f115a7106032fa3a1cf30707",
+      "users_in_retained_qualified_bundle": [
+        {
+          "controller": "c588d132:5:3",
+          "name": "seq_d_plains_lz_s01",
+          "component": "80d00572",
+          "role": "primary",
+          "kind": 5,
+          "bank": "80d005a3"
+        }
+      ]
+    },
+    {
+      "text_hash": "5291ae39",
+      "characters": 46,
+      "text_sha256": "aa7abc989eeca619b15cd7c6f8f4003d73227680ab3e4894323972a626effe9a",
+      "users_in_retained_qualified_bundle": [
+        {
+          "controller": "c588d132:5:14",
+          "name": "seq_d_penthouse_obj_s02",
+          "component": "80d0057d",
+          "role": "primary",
+          "kind": 5,
+          "bank": "80d005a3"
+        }
+      ]
+    },
+    {
+      "text_hash": "8de42c26",
+      "characters": 91,
+      "text_sha256": "0f4a6be6361afa07471759ced90680aca8c00e1c1451de54e6673cdc44b0164a",
+      "users_in_retained_qualified_bundle": [
+        {
+          "controller": "c588d132:5:15",
+          "name": "seq_d_penthouse_obj_s03",
+          "component": "80d0057e",
+          "role": "primary",
+          "kind": 5,
+          "bank": "80d005a3"
+        }
+      ]
+    }
+  ],
+  "actual_originals": {
+    "A": {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual729/A-pending690.png",
+      "bytes": 947191,
+      "sha256": "704d73c5a348bcb90996ba5223a321e27a62bd7b6ff473087d7cd7b96f4bea49"
+    },
+    "B": {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P38-actual729/B-released690.png",
+      "bytes": 935243,
+      "sha256": "bd7c308c2869920ce3b284ea72befba222aa65c08b616e6821377c1cbfac86f9"
+    },
+    "A_matches_text_hash": "cff06b8b",
+    "B_matches_text_hash": "5291ae39",
+    "expected15_text_hash": "8de42c26"
+  },
+  "video": {
+    "remote": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/presentation/marker255-stop624/evidence/client/trial729/continuous690.mkv",
+    "sha256": "59da31cd2773aa831b6d7b076a6bc98acf9162532633585a99d253036683de38",
+    "duration_seconds": 9.134,
+    "tail_review_seconds": 8.75,
+    "tail_matches_text_hash": "5291ae39",
+    "recording_started_unix": 1793575900.3069143,
+    "B_original_finished_unix": 1793575908.432805,
+    "limit": "Only about1second of this recording follows the completed B original; native cleanup then stops15. Later current731 has no caption. No continuous record to prove whether15 was delayed, suppressed or never submitted."
+  },
+  "source_findings": [
+    "The actual B line is the separately authored14 primary text, not17sfx or15. Actual A is the ordinary landing3 text. Thus neither original establishes the expected15 line.",
+    "For this15 asset the alternate audio and bank are absent.00455030..f8 bypasses alternate selection and retains primary triple definition+24; the expected primary mapping is not corrected to the observed14 line.",
+    "00455128..168 passes event age and the selected triple through0019cd24 into0019c858. That code allocates a separate dialogue entry, stores audio/bank/text fields at+14/+18/+1c, scheduled times at+20/+24/+28 and invokes0019bb0c.",
+    "0019bb0c inserts that entry into a linked list ordered by its+24 time. This is a separate dialogue scheduling layer; it does not establish global FIFO, priority, eventual display or cancellation policy.",
+    "Observed14 caption persists in B after14 native retirement and the measured17 stop/unblock. Native15 child activation therefore cannot substitute for an observed15 caption."
+  ],
+  "conclusion": "Mapping distinguishes the real B setup line from the intended recipient. Existing video contains no later15 line. The native stop/unblock remains measured; the positive visible15 endpoint is unresolved. No automatic repeat, pixel-grade or no-effect conclusion."
+}

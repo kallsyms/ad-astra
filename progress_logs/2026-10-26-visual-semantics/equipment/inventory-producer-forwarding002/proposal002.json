@@ -1,0 +1,1423 @@
+{
+  "id": "inventory-producer-forwarding-batch002-proposal",
+  "status": "root_review_requested",
+  "owned_group_indices": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    18,
+    19,
+    20,
+    23,
+    24,
+    25
+  ],
+  "exact_source_rows_reviewed": 65,
+  "decision_counts": {
+    "already_accepted_exact_role_not_repeated": 5,
+    "unqualified_exact_gap_retained": 6,
+    "scoped_observational_forwarding_requested": 41,
+    "source_only_contract_review_requested": 13
+  },
+  "decisions": [
+    {
+      "source_id": "sym_27c91bea99a9027e971e458b",
+      "symbol": "itemReceivedRequest.RawBAPKind",
+      "owner_pointer": "equipment/inventory.json#/declarations/762",
+      "case_id": "equipment::sym_27c91bea99a9027e971e458b",
+      "source": "v2/internal/debugapi/server.go:40",
+      "consumer_group_index": 12,
+      "proposed_disposition": "already_accepted_exact_role_not_repeated",
+      "actual_cases": [],
+      "scope": "Exact root277 producer roles remain held; no new acceptance requested.",
+      "prior_visible_reviews": [
+        277
+      ]
+    },
+    {
+      "source_id": "sym_1504ad9cf680748852d3acb0",
+      "symbol": "itemReceivedRequest.CompactItemKind",
+      "owner_pointer": "equipment/inventory.json#/declarations/763",
+      "case_id": "equipment::sym_1504ad9cf680748852d3acb0",
+      "source": "v2/internal/debugapi/server.go:41",
+      "consumer_group_index": 12,
+      "proposed_disposition": "already_accepted_exact_role_not_repeated",
+      "actual_cases": [],
+      "scope": "Exact root277 producer roles remain held; no new acceptance requested.",
+      "prior_visible_reviews": [
+        277
+      ]
+    },
+    {
+      "source_id": "sym_8d75fa9bdca0c1748747d9f6",
+      "symbol": "itemReceivedRequest.Quantity",
+      "owner_pointer": "equipment/inventory.json#/declarations/768",
+      "case_id": "equipment::sym_8d75fa9bdca0c1748747d9f6",
+      "source": "v2/internal/debugapi/server.go:46",
+      "consumer_group_index": 15,
+      "proposed_disposition": "already_accepted_exact_role_not_repeated",
+      "actual_cases": [],
+      "scope": "Exact root277 producer roles remain held; no new acceptance requested.",
+      "prior_visible_reviews": [
+        277
+      ]
+    },
+    {
+      "source_id": "sym_895a64d7b5baab567eaa93e5",
+      "symbol": "itemReceivedRequest.StackCount",
+      "owner_pointer": "equipment/inventory.json#/declarations/769",
+      "case_id": "equipment::sym_895a64d7b5baab567eaa93e5",
+      "source": "v2/internal/debugapi/server.go:47",
+      "consumer_group_index": 15,
+      "proposed_disposition": "already_accepted_exact_role_not_repeated",
+      "actual_cases": [],
+      "scope": "Exact root277 producer roles remain held; no new acceptance requested.",
+      "prior_visible_reviews": [
+        277
+      ]
+    },
+    {
+      "source_id": "sym_2443c0138f22cd5ee6e9c4a5",
+      "symbol": "SelectedItemReference.Slot",
+      "owner_pointer": "equipment/inventory.json#/declarations/644",
+      "case_id": "equipment::sym_2443c0138f22cd5ee6e9c4a5",
+      "source": "v2/internal/db/store.go:92",
+      "consumer_group_index": 14,
+      "proposed_disposition": "already_accepted_exact_role_not_repeated",
+      "actual_cases": [],
+      "scope": "Exact fixed320 native membership/address role already accepted274.",
+      "prior_visible_reviews": [
+        274
+      ]
+    },
+    {
+      "source_id": "sym_77f7c808f6994e950e138650",
+      "symbol": "questDebugRequest.NextItemOrder",
+      "owner_pointer": "equipment/inventory.json#/declarations/833",
+      "case_id": "equipment::sym_77f7c808f6994e950e138650",
+      "source": "v2/internal/debugapi/server.go:129",
+      "consumer_group_index": 11,
+      "proposed_disposition": "unqualified_exact_gap_retained",
+      "actual_cases": [],
+      "scope": "Independent inventory-wide next-order header; not the accepted ItemOrder leaf. Excluded from this batch.",
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_2aed904824ffa42671583564",
+      "symbol": "itemReceivedRequest.NextItemOrder",
+      "owner_pointer": "equipment/inventory.json#/declarations/775",
+      "case_id": "equipment::sym_2aed904824ffa42671583564",
+      "source": "v2/internal/debugapi/server.go:53",
+      "consumer_group_index": 11,
+      "proposed_disposition": "unqualified_exact_gap_retained",
+      "actual_cases": [],
+      "scope": "Independent inventory-wide next-order header; not the accepted ItemOrder leaf. Excluded from this batch.",
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_9a327d5ffb425c2987cb8401",
+      "symbol": "Dye.ChannelHash",
+      "owner_pointer": "equipment/inventory.json#/declarations/921",
+      "case_id": "equipment::sym_9a327d5ffb425c2987cb8401",
+      "source": "v2/internal/identity/client.go:150",
+      "consumer_group_index": 23,
+      "proposed_disposition": "unqualified_exact_gap_retained",
+      "actual_cases": [],
+      "scope": "Distinct material/channel-sensitive recipient remains unqualified; no palette alias propagation.",
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_b5fce35833ba4c6afd43110a",
+      "symbol": "Dye.DyeHash",
+      "owner_pointer": "equipment/inventory.json#/declarations/922",
+      "case_id": "equipment::sym_b5fce35833ba4c6afd43110a",
+      "source": "v2/internal/identity/client.go:151",
+      "consumer_group_index": 23,
+      "proposed_disposition": "unqualified_exact_gap_retained",
+      "actual_cases": [],
+      "scope": "Distinct material/channel-sensitive recipient remains unqualified; no palette alias propagation.",
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_ec3b942027ad082320bbe0c9",
+      "symbol": "Item.Objectives",
+      "owner_pointer": "equipment/inventory.json#/declarations/926",
+      "case_id": "equipment::sym_ec3b942027ad082320bbe0c9",
+      "source": "v2/internal/identity/client.go:156",
+      "consumer_group_index": 23,
+      "proposed_disposition": "unqualified_exact_gap_retained",
+      "actual_cases": [],
+      "scope": "This batch imports a weapon without objectives. No actual provider objective transport is demonstrated; native ObjectiveSelectors and prior quest counters are not substituted.",
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_96834bed0e5367f2cc4f85d6",
+      "symbol": "CharacterBase.PeerView.Equipment.Hash",
+      "owner_pointer": "equipment/inventory.json#/declarations/912",
+      "case_id": "equipment::sym_96834bed0e5367f2cc4f85d6",
+      "source": "v2/internal/identity/client.go:128",
+      "consumer_group_index": 12,
+      "proposed_disposition": "unqualified_exact_gap_retained",
+      "actual_cases": [],
+      "scope": "PeerView equipment fallback is not exercised: the actual import has a direct item definition and no PeerView equipment.",
+      "prior_visible_reviews": []
+    },
+    {
+      "source_id": "sym_4e3ea2b652d14ccb92e27785",
+      "symbol": "questDebugRequest.Quest",
+      "owner_pointer": "equipment/inventory.json#/declarations/826",
+      "case_id": "equipment::sym_4e3ea2b652d14ccb92e27785",
+      "source": "v2/internal/debugapi/server.go:122",
+      "consumer_group_index": 12,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "quest_alias_0",
+        "quest_alias_1",
+        "quest_alias_2",
+        "quest_alias_3",
+        "quest_alias_4",
+        "quest_alias_5"
+      ],
+      "scope": "Six actual known quest selectors resolve to compact38747/Retrieve Your Ship and produce identical ordinary native payloads. One installed definition only; no arbitrary content/hash/name equivalence.",
+      "prior_visible_reviews": [
+        273
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_7ba8e246b496bc193098e1fe",
+      "symbol": "questDebugRequest.Name",
+      "owner_pointer": "equipment/inventory.json#/declarations/832",
+      "case_id": "equipment::sym_7ba8e246b496bc193098e1fe",
+      "source": "v2/internal/debugapi/server.go:128",
+      "consumer_group_index": 12,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "quest_alias_0",
+        "quest_alias_1",
+        "quest_alias_2",
+        "quest_alias_3",
+        "quest_alias_4",
+        "quest_alias_5"
+      ],
+      "scope": "Six actual known quest selectors resolve to compact38747/Retrieve Your Ship and produce identical ordinary native payloads. One installed definition only; no arbitrary content/hash/name equivalence.",
+      "prior_visible_reviews": [
+        273
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_2ca6eb008fab782c851b5f7b",
+      "symbol": "questDebugRequest.PublicHash",
+      "owner_pointer": "equipment/inventory.json#/declarations/827",
+      "case_id": "equipment::sym_2ca6eb008fab782c851b5f7b",
+      "source": "v2/internal/debugapi/server.go:123",
+      "consumer_group_index": 12,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "quest_alias_0",
+        "quest_alias_1",
+        "quest_alias_2",
+        "quest_alias_3",
+        "quest_alias_4",
+        "quest_alias_5"
+      ],
+      "scope": "Six actual known quest selectors resolve to compact38747/Retrieve Your Ship and produce identical ordinary native payloads. One installed definition only; no arbitrary content/hash/name equivalence.",
+      "prior_visible_reviews": [
+        273
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_4fe7fae016905b2251b6409c",
+      "symbol": "questDebugRequest.RawBAPKind",
+      "owner_pointer": "equipment/inventory.json#/declarations/828",
+      "case_id": "equipment::sym_4fe7fae016905b2251b6409c",
+      "source": "v2/internal/debugapi/server.go:124",
+      "consumer_group_index": 12,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "quest_alias_0",
+        "quest_alias_1",
+        "quest_alias_2",
+        "quest_alias_3",
+        "quest_alias_4",
+        "quest_alias_5"
+      ],
+      "scope": "Six actual known quest selectors resolve to compact38747/Retrieve Your Ship and produce identical ordinary native payloads. One installed definition only; no arbitrary content/hash/name equivalence.",
+      "prior_visible_reviews": [
+        273
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_89b51302daaa05d13156bb43",
+      "symbol": "questDebugRequest.CompactItemKind",
+      "owner_pointer": "equipment/inventory.json#/declarations/829",
+      "case_id": "equipment::sym_89b51302daaa05d13156bb43",
+      "source": "v2/internal/debugapi/server.go:125",
+      "consumer_group_index": 12,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "quest_alias_0",
+        "quest_alias_1",
+        "quest_alias_2",
+        "quest_alias_3",
+        "quest_alias_4",
+        "quest_alias_5"
+      ],
+      "scope": "Six actual known quest selectors resolve to compact38747/Retrieve Your Ship and produce identical ordinary native payloads. One installed definition only; no arbitrary content/hash/name equivalence.",
+      "prior_visible_reviews": [
+        273
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_b617e25e3878f11d7996cfc4",
+      "symbol": "questDebugRequest.WireID",
+      "owner_pointer": "equipment/inventory.json#/declarations/830",
+      "case_id": "equipment::sym_b617e25e3878f11d7996cfc4",
+      "source": "v2/internal/debugapi/server.go:126",
+      "consumer_group_index": 12,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "quest_alias_0",
+        "quest_alias_1",
+        "quest_alias_2",
+        "quest_alias_3",
+        "quest_alias_4",
+        "quest_alias_5"
+      ],
+      "scope": "Six actual known quest selectors resolve to compact38747/Retrieve Your Ship and produce identical ordinary native payloads. One installed definition only; no arbitrary content/hash/name equivalence.",
+      "prior_visible_reviews": [
+        273
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_72995cda7d33ed587647838c",
+      "symbol": "DemoInventoryItem.Kind",
+      "owner_pointer": "equipment/inventory.json#/declarations/1132",
+      "case_id": "equipment::sym_72995cda7d33ed587647838c",
+      "source": "v2/internal/investment/demo_inventory.go:24",
+      "consumer_group_index": 12,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "demo_constructor"
+      ],
+      "scope": "The actual DB.Open capture-derived constructor materializes20 items. Each exact key/kind/slot/count/order and equipped key matches complete native records; Bucket chooses the installed carried category. The prior category/count/order/instance/equipped endpoints are reused only for this constructor.",
+      "prior_visible_reviews": [
+        26,
+        130,
+        131,
+        134,
+        157,
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_e854fa2db6bd36c38b58c23a",
+      "symbol": "DemoInventoryItem.Key",
+      "owner_pointer": "equipment/inventory.json#/declarations/1131",
+      "case_id": "equipment::sym_e854fa2db6bd36c38b58c23a",
+      "source": "v2/internal/investment/demo_inventory.go:23",
+      "consumer_group_index": 19,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "demo_constructor"
+      ],
+      "scope": "The actual DB.Open capture-derived constructor materializes20 items. Each exact key/kind/slot/count/order and equipped key matches complete native records; Bucket chooses the installed carried category. The prior category/count/order/instance/equipped endpoints are reused only for this constructor.",
+      "prior_visible_reviews": [
+        26,
+        130,
+        131,
+        134,
+        157,
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_41eb08245a88c65a4ec2a815",
+      "symbol": "DemoInventoryItem.Slot",
+      "owner_pointer": "equipment/inventory.json#/declarations/1135",
+      "case_id": "equipment::sym_41eb08245a88c65a4ec2a815",
+      "source": "v2/internal/investment/demo_inventory.go:27",
+      "consumer_group_index": 14,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "demo_constructor"
+      ],
+      "scope": "The actual DB.Open capture-derived constructor materializes20 items. Each exact key/kind/slot/count/order and equipped key matches complete native records; Bucket chooses the installed carried category. The prior category/count/order/instance/equipped endpoints are reused only for this constructor.",
+      "prior_visible_reviews": [
+        26,
+        130,
+        131,
+        134,
+        157,
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_ac76e72924d8ad410c3fbff1",
+      "symbol": "DemoInventoryItem.Count",
+      "owner_pointer": "equipment/inventory.json#/declarations/1136",
+      "case_id": "equipment::sym_ac76e72924d8ad410c3fbff1",
+      "source": "v2/internal/investment/demo_inventory.go:28",
+      "consumer_group_index": 15,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "demo_constructor"
+      ],
+      "scope": "The actual DB.Open capture-derived constructor materializes20 items. Each exact key/kind/slot/count/order and equipped key matches complete native records; Bucket chooses the installed carried category. The prior category/count/order/instance/equipped endpoints are reused only for this constructor.",
+      "prior_visible_reviews": [
+        26,
+        130,
+        131,
+        134,
+        157,
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_dca683bacee3e6de8ce4fb44",
+      "symbol": "DemoInventoryItem.Order",
+      "owner_pointer": "equipment/inventory.json#/declarations/1137",
+      "case_id": "equipment::sym_dca683bacee3e6de8ce4fb44",
+      "source": "v2/internal/investment/demo_inventory.go:29",
+      "consumer_group_index": 25,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "demo_constructor"
+      ],
+      "scope": "The actual DB.Open capture-derived constructor materializes20 items. Each exact key/kind/slot/count/order and equipped key matches complete native records; Bucket chooses the installed carried category. The prior category/count/order/instance/equipped endpoints are reused only for this constructor.",
+      "prior_visible_reviews": [
+        26,
+        130,
+        131,
+        134,
+        157,
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_c02f7cc040b24d78d367ccb1",
+      "symbol": "DemoInventoryItem.Equipped",
+      "owner_pointer": "equipment/inventory.json#/declarations/1134",
+      "case_id": "equipment::sym_c02f7cc040b24d78d367ccb1",
+      "source": "v2/internal/investment/demo_inventory.go:26",
+      "consumer_group_index": 14,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "demo_constructor"
+      ],
+      "scope": "The actual DB.Open capture-derived constructor materializes20 items. Each exact key/kind/slot/count/order and equipped key matches complete native records; Bucket chooses the installed carried category. The prior category/count/order/instance/equipped endpoints are reused only for this constructor.",
+      "prior_visible_reviews": [
+        26,
+        130,
+        131,
+        134,
+        157,
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_49eaa14c431e09cffc9dd7d2",
+      "symbol": "DemoInventoryItem.Bucket",
+      "owner_pointer": "equipment/inventory.json#/declarations/1133",
+      "case_id": "equipment::sym_49eaa14c431e09cffc9dd7d2",
+      "source": "v2/internal/investment/demo_inventory.go:25",
+      "consumer_group_index": 14,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "demo_constructor"
+      ],
+      "scope": "The actual DB.Open capture-derived constructor materializes20 items. Each exact key/kind/slot/count/order and equipped key matches complete native records; Bucket chooses the installed carried category. The prior category/count/order/instance/equipped endpoints are reused only for this constructor.",
+      "prior_visible_reviews": [
+        26,
+        130,
+        131,
+        134,
+        157,
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_bfb42baccf406b7773d511b9",
+      "symbol": "TalentGrid.Index",
+      "owner_pointer": "equipment/inventory.json#/declarations/1562",
+      "case_id": "equipment::sym_bfb42baccf406b7773d511b9",
+      "source": "v2/internal/investment/talents.go:25",
+      "consumer_group_index": 13,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "provider_primary_100",
+        "provider_primary_200"
+      ],
+      "scope": "Actual installed definition lookup and import produce native Grid326 and Progression228. The selected grid/curve fields have prior visible meanings; no all-grid layouts, progression rates or node-policy claim.",
+      "prior_visible_reviews": [
+        205,
+        206
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_003c9dc4990f17eed626f8e7",
+      "symbol": "TalentGrid.Progression",
+      "owner_pointer": "equipment/inventory.json#/declarations/1563",
+      "case_id": "equipment::sym_003c9dc4990f17eed626f8e7",
+      "source": "v2/internal/investment/talents.go:26",
+      "consumer_group_index": 13,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "provider_primary_100",
+        "provider_primary_200"
+      ],
+      "scope": "Actual installed definition lookup and import produce native Grid326 and Progression228. The selected grid/curve fields have prior visible meanings; no all-grid layouts, progression rates or node-policy claim.",
+      "prior_visible_reviews": [
+        205,
+        206
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_4a88753d044f280df65c26bb",
+      "symbol": "moveItemRequest.Container",
+      "owner_pointer": "equipment/inventory.json#/declarations/753",
+      "case_id": "equipment::sym_4a88753d044f280df65c26bb",
+      "source": "v2/internal/debugapi/requests.go:50",
+      "consumer_group_index": 14,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "debug_vault",
+        "debug_backpack"
+      ],
+      "scope": "Actual debug move requests retain Marshal-A instanceb231 while ordinary native membership moves selected\u2192account Vault200\u2192selected. Fixed whole item, no split-stack policy or native9a97 action claim.",
+      "prior_visible_reviews": [
+        130,
+        131,
+        134
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_b37e690a43714728076fbeb7",
+      "symbol": "moveItemRequest.RuntimeKeyHex",
+      "owner_pointer": "equipment/inventory.json#/declarations/752",
+      "case_id": "equipment::sym_b37e690a43714728076fbeb7",
+      "source": "v2/internal/debugapi/requests.go:49",
+      "consumer_group_index": 19,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "debug_vault",
+        "debug_backpack"
+      ],
+      "scope": "Actual debug move requests retain Marshal-A instanceb231 while ordinary native membership moves selected\u2192account Vault200\u2192selected. Fixed whole item, no split-stack policy or native9a97 action claim.",
+      "prior_visible_reviews": [
+        130,
+        131,
+        134
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_2cf0eeb86559eebb8d022747",
+      "symbol": "equipItemRequest.RuntimeKeyHex",
+      "owner_pointer": "equipment/inventory.json#/declarations/750",
+      "case_id": "equipment::sym_2cf0eeb86559eebb8d022747",
+      "source": "v2/internal/debugapi/requests.go:45",
+      "consumer_group_index": 19,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "debug_equip",
+        "debug_equip_original"
+      ],
+      "scope": "Actual debug equip passes the owned character and Marshal-A key into the normal DB transaction; native equipment slot6 selects that exact instance, then restores the original instance. No other class/slot eligibility claim.",
+      "prior_visible_reviews": [
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_5297fd73bc3a5edd7bdbf1d1",
+      "symbol": "equipItemRequest.CharacterID",
+      "owner_pointer": "equipment/inventory.json#/declarations/749",
+      "case_id": "equipment::sym_5297fd73bc3a5edd7bdbf1d1",
+      "source": "v2/internal/debugapi/requests.go:44",
+      "consumer_group_index": 20,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "debug_equip",
+        "debug_equip_original"
+      ],
+      "scope": "Actual debug equip passes the owned character and Marshal-A key into the normal DB transaction; native equipment slot6 selects that exact instance, then restores the original instance. No other class/slot eligibility claim.",
+      "prior_visible_reviews": [
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_7accafae1339a809b799b824",
+      "symbol": "bountyRemovalRequest.Action",
+      "owner_pointer": "equipment/inventory.json#/declarations/754",
+      "case_id": "equipment::sym_7accafae1339a809b799b824",
+      "source": "v2/internal/debugapi/requests.go:53",
+      "consumer_group_index": 14,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "bounty_before_remove",
+        "bounty_removed"
+      ],
+      "scope": "Actual remove operation deletes only the owned requested bounty on the selected character; its exact native membership disappears. Diagnostic removal, not native redemption/reward policy.",
+      "prior_visible_reviews": [
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_af0736d8386f65fcbef09cc7",
+      "symbol": "bountyRemovalRequest.RuntimeKeyHex",
+      "owner_pointer": "equipment/inventory.json#/declarations/756",
+      "case_id": "equipment::sym_af0736d8386f65fcbef09cc7",
+      "source": "v2/internal/debugapi/requests.go:55",
+      "consumer_group_index": 19,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "bounty_before_remove",
+        "bounty_removed"
+      ],
+      "scope": "Actual remove operation deletes only the owned requested bounty on the selected character; its exact native membership disappears. Diagnostic removal, not native redemption/reward policy.",
+      "prior_visible_reviews": [
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_d5b17d9f0380906288b4d3bd",
+      "symbol": "bountyRemovalRequest.CharacterID",
+      "owner_pointer": "equipment/inventory.json#/declarations/755",
+      "case_id": "equipment::sym_d5b17d9f0380906288b4d3bd",
+      "source": "v2/internal/debugapi/requests.go:54",
+      "consumer_group_index": 20,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "bounty_before_remove",
+        "bounty_removed"
+      ],
+      "scope": "Actual remove operation deletes only the owned requested bounty on the selected character; its exact native membership disappears. Diagnostic removal, not native redemption/reward policy.",
+      "prior_visible_reviews": [
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_0a9cb66ef169f7654ad63843",
+      "symbol": "questDebugRequest.SelectedSlot",
+      "owner_pointer": "equipment/inventory.json#/declarations/834",
+      "case_id": "equipment::sym_0a9cb66ef169f7654ad63843",
+      "source": "v2/internal/debugapi/server.go:130",
+      "consumer_group_index": 14,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "quest_alias_0",
+        "quest_declared_successor"
+      ],
+      "scope": "Actual valid quest reference279 retains ItemOrder41, while a separate declared successor uses281. Complete native references match both address and order. HeaderNextItemOrder is independent and unqualified.",
+      "prior_visible_reviews": [
+        157,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_6d95d5645d2c56d9ebdd0d17",
+      "symbol": "questDebugRequest.ItemOrder",
+      "owner_pointer": "equipment/inventory.json#/declarations/836",
+      "case_id": "equipment::sym_6d95d5645d2c56d9ebdd0d17",
+      "source": "v2/internal/debugapi/server.go:132",
+      "consumer_group_index": 25,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "quest_alias_0",
+        "quest_declared_successor"
+      ],
+      "scope": "Actual valid quest reference279 retains ItemOrder41, while a separate declared successor uses281. Complete native references match both address and order. HeaderNextItemOrder is independent and unqualified.",
+      "prior_visible_reviews": [
+        157,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_e1b1c8bec1650476820c5388",
+      "symbol": "questDebugRequest.RuntimeKeyHex",
+      "owner_pointer": "equipment/inventory.json#/declarations/824",
+      "case_id": "equipment::sym_e1b1c8bec1650476820c5388",
+      "source": "v2/internal/debugapi/server.go:120",
+      "consumer_group_index": 19,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "quest_alias_0",
+        "quest_terminal_step",
+        "quest_declared_successor"
+      ],
+      "scope": "Actual requested old key identifies the owned quest. A declared98b9\u219298ba successor removesb223 and publishes new keyb224; final-step removal deliberately ignores a supplied new key. No numerical-kind successor inference or general quest completion claim.",
+      "prior_visible_reviews": [
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_964af0bc87f77caf9cd6775e",
+      "symbol": "questDebugRequest.NewRuntimeKeyHex",
+      "owner_pointer": "equipment/inventory.json#/declarations/825",
+      "case_id": "equipment::sym_964af0bc87f77caf9cd6775e",
+      "source": "v2/internal/debugapi/server.go:121",
+      "consumer_group_index": 19,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "quest_alias_0",
+        "quest_terminal_step",
+        "quest_declared_successor"
+      ],
+      "scope": "Actual requested old key identifies the owned quest. A declared98b9\u219298ba successor removesb223 and publishes new keyb224; final-step removal deliberately ignores a supplied new key. No numerical-kind successor inference or general quest completion claim.",
+      "prior_visible_reviews": [
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_b0068a00aedead08ac22bd0e",
+      "symbol": "itemReceivedRequest.Bucket",
+      "owner_pointer": "equipment/inventory.json#/declarations/765",
+      "case_id": "equipment::sym_b0068a00aedead08ac22bd0e",
+      "source": "v2/internal/debugapi/server.go:43",
+      "consumer_group_index": 14,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "received_material_locked",
+        "received_material_unlocked"
+      ],
+      "scope": "Actual material/backpack grant with valid destination3 retains its exact runtime identity and count2 in native reference3; Locked true/false publishes canonical flags1/0. One carried material context; no arbitrary layout, category or other flag claim.",
+      "prior_visible_reviews": [
+        6,
+        7,
+        26,
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_c6102ef7c7b1ed01271803e8",
+      "symbol": "itemReceivedRequest.Container",
+      "owner_pointer": "equipment/inventory.json#/declarations/766",
+      "case_id": "equipment::sym_c6102ef7c7b1ed01271803e8",
+      "source": "v2/internal/debugapi/server.go:44",
+      "consumer_group_index": 14,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "received_material_locked",
+        "received_material_unlocked"
+      ],
+      "scope": "Actual material/backpack grant with valid destination3 retains its exact runtime identity and count2 in native reference3; Locked true/false publishes canonical flags1/0. One carried material context; no arbitrary layout, category or other flag claim.",
+      "prior_visible_reviews": [
+        6,
+        7,
+        26,
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_e609bdff8831e291316592ed",
+      "symbol": "itemReceivedRequest.SelectedSlot",
+      "owner_pointer": "equipment/inventory.json#/declarations/776",
+      "case_id": "equipment::sym_e609bdff8831e291316592ed",
+      "source": "v2/internal/debugapi/server.go:54",
+      "consumer_group_index": 14,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "received_material_locked",
+        "received_material_unlocked"
+      ],
+      "scope": "Actual material/backpack grant with valid destination3 retains its exact runtime identity and count2 in native reference3; Locked true/false publishes canonical flags1/0. One carried material context; no arbitrary layout, category or other flag claim.",
+      "prior_visible_reviews": [
+        6,
+        7,
+        26,
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_ad148d9243c8fa0cf2f6a03e",
+      "symbol": "itemReceivedRequest.RuntimeKeyHex",
+      "owner_pointer": "equipment/inventory.json#/declarations/760",
+      "case_id": "equipment::sym_ad148d9243c8fa0cf2f6a03e",
+      "source": "v2/internal/debugapi/server.go:38",
+      "consumer_group_index": 19,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "received_material_locked",
+        "received_material_unlocked"
+      ],
+      "scope": "Actual material/backpack grant with valid destination3 retains its exact runtime identity and count2 in native reference3; Locked true/false publishes canonical flags1/0. One carried material context; no arbitrary layout, category or other flag claim.",
+      "prior_visible_reviews": [
+        6,
+        7,
+        26,
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_fdbf315890c5dea3d8d1b915",
+      "symbol": "itemReceivedRequest.Locked",
+      "owner_pointer": "equipment/inventory.json#/declarations/770",
+      "case_id": "equipment::sym_fdbf315890c5dea3d8d1b915",
+      "source": "v2/internal/debugapi/server.go:48",
+      "consumer_group_index": 16,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "received_material_locked",
+        "received_material_unlocked"
+      ],
+      "scope": "Actual material/backpack grant with valid destination3 retains its exact runtime identity and count2 in native reference3; Locked true/false publishes canonical flags1/0. One carried material context; no arbitrary layout, category or other flag claim.",
+      "prior_visible_reviews": [
+        6,
+        7,
+        26,
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_f2c45efdd8f1cd9a7d9cd63f",
+      "symbol": "APIMutation.Action",
+      "owner_pointer": "equipment/inventory.json#/declarations/220",
+      "case_id": "equipment::sym_f2c45efdd8f1cd9a7d9cd63f",
+      "source": "v2/internal/db/api.go:16",
+      "consumer_group_index": 14,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "api_material_before",
+        "api_lock",
+        "api_unlock",
+        "api_store",
+        "api_take"
+      ],
+      "scope": "Actual authenticated SetLockState and TransferItem requests decode decimal instance/character IDs, carry state and whole amount5, and select canonical native lock flags and selected/account Vault128 direction. A foreign-character request refuses before mutation. Only these operations; Tracked, other actions, partial stacks and actual nativeGeneralTake remain separate.",
+      "prior_visible_reviews": [
+        6,
+        7,
+        26,
+        134,
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_e7ac00743bc4c2b948fc7a71",
+      "symbol": "APIMutation.ItemKey",
+      "owner_pointer": "equipment/inventory.json#/declarations/219",
+      "case_id": "equipment::sym_e7ac00743bc4c2b948fc7a71",
+      "source": "v2/internal/db/api.go:16",
+      "consumer_group_index": 19,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "api_material_before",
+        "api_lock",
+        "api_unlock",
+        "api_store",
+        "api_take"
+      ],
+      "scope": "Actual authenticated SetLockState and TransferItem requests decode decimal instance/character IDs, carry state and whole amount5, and select canonical native lock flags and selected/account Vault128 direction. A foreign-character request refuses before mutation. Only these operations; Tracked, other actions, partial stacks and actual nativeGeneralTake remain separate.",
+      "prior_visible_reviews": [
+        6,
+        7,
+        26,
+        134,
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_a474601cf28a55f2a6e47cac",
+      "symbol": "*Server.mutate.in.ItemID",
+      "owner_pointer": "equipment/inventory.json#/declarations/897",
+      "case_id": "equipment::sym_a474601cf28a55f2a6e47cac",
+      "source": "v2/internal/destinyapi/server.go:326",
+      "consumer_group_index": 19,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "api_material_before",
+        "api_lock",
+        "api_unlock",
+        "api_store",
+        "api_take"
+      ],
+      "scope": "Actual authenticated SetLockState and TransferItem requests decode decimal instance/character IDs, carry state and whole amount5, and select canonical native lock flags and selected/account Vault128 direction. A foreign-character request refuses before mutation. Only these operations; Tracked, other actions, partial stacks and actual nativeGeneralTake remain separate.",
+      "prior_visible_reviews": [
+        6,
+        7,
+        26,
+        134,
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_a7020565ea12c517b5d1a2c0",
+      "symbol": "*Server.mutate.in.State",
+      "owner_pointer": "equipment/inventory.json#/declarations/902",
+      "case_id": "equipment::sym_a7020565ea12c517b5d1a2c0",
+      "source": "v2/internal/destinyapi/server.go:331",
+      "consumer_group_index": 16,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "api_material_before",
+        "api_lock",
+        "api_unlock",
+        "api_store",
+        "api_take"
+      ],
+      "scope": "Actual authenticated SetLockState and TransferItem requests decode decimal instance/character IDs, carry state and whole amount5, and select canonical native lock flags and selected/account Vault128 direction. A foreign-character request refuses before mutation. Only these operations; Tracked, other actions, partial stacks and actual nativeGeneralTake remain separate.",
+      "prior_visible_reviews": [
+        6,
+        7,
+        26,
+        134,
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_2b533ea0cccdb016bd5d04cb",
+      "symbol": "*Server.mutate.in.StackSize",
+      "owner_pointer": "equipment/inventory.json#/declarations/900",
+      "case_id": "equipment::sym_2b533ea0cccdb016bd5d04cb",
+      "source": "v2/internal/destinyapi/server.go:329",
+      "consumer_group_index": 14,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "api_material_before",
+        "api_lock",
+        "api_unlock",
+        "api_store",
+        "api_take"
+      ],
+      "scope": "Actual authenticated SetLockState and TransferItem requests decode decimal instance/character IDs, carry state and whole amount5, and select canonical native lock flags and selected/account Vault128 direction. A foreign-character request refuses before mutation. Only these operations; Tracked, other actions, partial stacks and actual nativeGeneralTake remain separate.",
+      "prior_visible_reviews": [
+        6,
+        7,
+        26,
+        134,
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_0ef03beae1a1e6c93da7ed54",
+      "symbol": "*Server.mutate.in.TransferToVault",
+      "owner_pointer": "equipment/inventory.json#/declarations/901",
+      "case_id": "equipment::sym_0ef03beae1a1e6c93da7ed54",
+      "source": "v2/internal/destinyapi/server.go:330",
+      "consumer_group_index": 14,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "api_material_before",
+        "api_lock",
+        "api_unlock",
+        "api_store",
+        "api_take"
+      ],
+      "scope": "Actual authenticated SetLockState and TransferItem requests decode decimal instance/character IDs, carry state and whole amount5, and select canonical native lock flags and selected/account Vault128 direction. A foreign-character request refuses before mutation. Only these operations; Tracked, other actions, partial stacks and actual nativeGeneralTake remain separate.",
+      "prior_visible_reviews": [
+        6,
+        7,
+        26,
+        134,
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_9490707428cf85ba320bcbac",
+      "symbol": "*Server.mutate.in.CharacterID",
+      "owner_pointer": "equipment/inventory.json#/declarations/896",
+      "case_id": "equipment::sym_9490707428cf85ba320bcbac",
+      "source": "v2/internal/destinyapi/server.go:325",
+      "consumer_group_index": 20,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "api_material_before",
+        "api_lock",
+        "api_unlock",
+        "api_store",
+        "api_take"
+      ],
+      "scope": "Actual authenticated SetLockState and TransferItem requests decode decimal instance/character IDs, carry state and whole amount5, and select canonical native lock flags and selected/account Vault128 direction. A foreign-character request refuses before mutation. Only these operations; Tracked, other actions, partial stacks and actual nativeGeneralTake remain separate.",
+      "prior_visible_reviews": [
+        6,
+        7,
+        26,
+        134,
+        273,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_0b8ad9b8590f2c450bfca577",
+      "symbol": "InventoryMutation.CharacterID",
+      "owner_pointer": "equipment/inventory.json#/declarations/59",
+      "case_id": "equipment::sym_0b8ad9b8590f2c450bfca577",
+      "source": "v2/internal/bap/inventory_mutation.go:14",
+      "consumer_group_index": 20,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "committed_identity_replacement"
+      ],
+      "scope": "The actual committed-mutation builder uses the selected owned character/current inventory, emits an empty runtime child for exact old keyb231, and publishes replacementb232. No retained-key purge or alternate owner inference.",
+      "prior_visible_reviews": [
+        130,
+        131,
+        134,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_8639c18a21956a5e720af325",
+      "symbol": "InventoryMutation.OldRuntimeKeyHex",
+      "owner_pointer": "equipment/inventory.json#/declarations/61",
+      "case_id": "equipment::sym_8639c18a21956a5e720af325",
+      "source": "v2/internal/bap/inventory_mutation.go:16",
+      "consumer_group_index": 19,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "committed_identity_replacement"
+      ],
+      "scope": "The actual committed-mutation builder uses the selected owned character/current inventory, emits an empty runtime child for exact old keyb231, and publishes replacementb232. No retained-key purge or alternate owner inference.",
+      "prior_visible_reviews": [
+        130,
+        131,
+        134,
+        274
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_16762204c3b54b24c6237d78",
+      "symbol": "TalentNodeUpgradeRequest.NodeIndex",
+      "owner_pointer": "equipment/inventory.json#/declarations/725",
+      "case_id": "equipment::sym_16762204c3b54b24c6237d78",
+      "source": "v2/internal/db/talent_upgrades.go:27",
+      "consumer_group_index": 18,
+      "proposed_disposition": "scoped_observational_forwarding_requested",
+      "actual_cases": [
+        "native_node_before",
+        "native_node_after"
+      ],
+      "scope": "Actual generated0321 parser/handler passes node15 to the DB purchase; complete native publication changes Nodes[15]0\u21921 and selects ability15/0/0. Prepared10000 itemXP is disclosed; no earned XP, fees or all-node eligibility claim.",
+      "prior_visible_reviews": [
+        187,
+        242
+      ],
+      "proposed_status": "verified-observational"
+    },
+    {
+      "source_id": "sym_aa96747a4b87755fdd81d0f3",
+      "symbol": "rebuildCharacterReferencesTx.row.kind",
+      "owner_pointer": "equipment/inventory.json#/declarations/287",
+      "case_id": "equipment::sym_aa96747a4b87755fdd81d0f3",
+      "source": "v2/internal/db/import_references.go:20",
+      "consumer_group_index": 12,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "actual_cases": [
+        "demo_constructor",
+        "received_material_locked",
+        "quest_alias_0",
+        "api_store",
+        "api_take"
+      ],
+      "scope": "Local SQL transport record fields carry exact kind/count/key and retained order into the canonical reference rebuild. Actual complete records verify transport, not an independent widget or new visual assertion.",
+      "prior_visible_reviews": [],
+      "dynamic_status": null,
+      "proposed_classification": "supporting-container"
+    },
+    {
+      "source_id": "sym_a589b4a98c42a8857a34aafc",
+      "symbol": "rebuildCharacterReferencesTx.row.count",
+      "owner_pointer": "equipment/inventory.json#/declarations/286",
+      "case_id": "equipment::sym_a589b4a98c42a8857a34aafc",
+      "source": "v2/internal/db/import_references.go:20",
+      "consumer_group_index": 15,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "actual_cases": [
+        "demo_constructor",
+        "received_material_locked",
+        "quest_alias_0",
+        "api_store",
+        "api_take"
+      ],
+      "scope": "Local SQL transport record fields carry exact kind/count/key and retained order into the canonical reference rebuild. Actual complete records verify transport, not an independent widget or new visual assertion.",
+      "prior_visible_reviews": [],
+      "dynamic_status": null,
+      "proposed_classification": "supporting-container"
+    },
+    {
+      "source_id": "sym_090fb48f58e9a3a7d6eef8af",
+      "symbol": "rebuildCharacterReferencesTx.row.key",
+      "owner_pointer": "equipment/inventory.json#/declarations/283",
+      "case_id": "equipment::sym_090fb48f58e9a3a7d6eef8af",
+      "source": "v2/internal/db/import_references.go:19",
+      "consumer_group_index": 19,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "actual_cases": [
+        "demo_constructor",
+        "received_material_locked",
+        "quest_alias_0",
+        "api_store",
+        "api_take"
+      ],
+      "scope": "Local SQL transport record fields carry exact kind/count/key and retained order into the canonical reference rebuild. Actual complete records verify transport, not an independent widget or new visual assertion.",
+      "prior_visible_reviews": [],
+      "dynamic_status": null,
+      "proposed_classification": "supporting-container"
+    },
+    {
+      "source_id": "sym_5d9ce9b2cc3fab9632cd3719",
+      "symbol": "rebuildCharacterReferencesTx.metadata.order",
+      "owner_pointer": "equipment/inventory.json#/declarations/290",
+      "case_id": "equipment::sym_5d9ce9b2cc3fab9632cd3719",
+      "source": "v2/internal/db/import_references.go:38",
+      "consumer_group_index": 25,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "actual_cases": [
+        "demo_constructor",
+        "received_material_locked",
+        "quest_alias_0",
+        "api_store",
+        "api_take"
+      ],
+      "scope": "Local SQL transport record fields carry exact kind/count/key and retained order into the canonical reference rebuild. Actual complete records verify transport, not an independent widget or new visual assertion.",
+      "prior_visible_reviews": [],
+      "dynamic_status": null,
+      "proposed_classification": "supporting-container"
+    },
+    {
+      "source_id": "sym_d4e809daed12de68a1ff8587",
+      "symbol": "rebuildCharacterReferencesTx.metadata.extra",
+      "owner_pointer": "equipment/inventory.json#/declarations/291",
+      "case_id": "equipment::sym_d4e809daed12de68a1ff8587",
+      "source": "v2/internal/db/import_references.go:38",
+      "consumer_group_index": 16,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "actual_cases": [
+        "quest_alias_0",
+        "received_material_locked",
+        "received_material_unlocked"
+      ],
+      "scope": "Raw stored reference metadata is preserved, then canonical Locked controls native bit0. Quest Meta2=1 with Locked=false yields native flags0. This is a storage/normalization boundary, not a lock override or any Tracked/unknown-bit meaning.",
+      "prior_visible_reviews": [],
+      "dynamic_status": null,
+      "proposed_classification": "supporting-container"
+    },
+    {
+      "source_id": "sym_2428a40ec590bff9df863724",
+      "symbol": "questDebugRequest.Meta2",
+      "owner_pointer": "equipment/inventory.json#/declarations/837",
+      "case_id": "equipment::sym_2428a40ec590bff9df863724",
+      "source": "v2/internal/debugapi/server.go:133",
+      "consumer_group_index": 16,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "actual_cases": [
+        "quest_alias_0",
+        "received_material_locked",
+        "received_material_unlocked"
+      ],
+      "scope": "Raw stored reference metadata is preserved, then canonical Locked controls native bit0. Quest Meta2=1 with Locked=false yields native flags0. This is a storage/normalization boundary, not a lock override or any Tracked/unknown-bit meaning.",
+      "prior_visible_reviews": [],
+      "dynamic_status": null,
+      "proposed_classification": "supporting-container"
+    },
+    {
+      "source_id": "sym_0d24ee67edb0c752bfddecd0",
+      "symbol": "questDebugRequest.Meta0",
+      "owner_pointer": "equipment/inventory.json#/declarations/835",
+      "case_id": "equipment::sym_0d24ee67edb0c752bfddecd0",
+      "source": "v2/internal/debugapi/server.go:131",
+      "consumer_group_index": 14,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "actual_cases": [
+        "quest_alias_0"
+      ],
+      "scope": "Request Meta0=4 is normalized to the actual granted stack1 before ordinary native publication. Qualify the preview/input tuple boundary only; do not call it a native quantity override.",
+      "prior_visible_reviews": [],
+      "dynamic_status": null,
+      "proposed_classification": "supporting-container"
+    },
+    {
+      "source_id": "sym_9f39a4362c2e4bcbc346c23f",
+      "symbol": "itemReceivedRequest.SelectedReferenceMode",
+      "owner_pointer": "equipment/inventory.json#/declarations/774",
+      "case_id": "equipment::sym_9f39a4362c2e4bcbc346c23f",
+      "source": "v2/internal/debugapi/server.go:52",
+      "consumer_group_index": 14,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "actual_cases": [
+        "received_material_locked",
+        "received_material_unlocked"
+      ],
+      "scope": "Actual requests admit current/owned and normalize to the existing current-inventory plan. The ordinary producer uses owned stored state; this debug-plan selector is not a new native field or alternate inventory layout.",
+      "prior_visible_reviews": [],
+      "dynamic_status": null,
+      "proposed_classification": "supporting-container"
+    },
+    {
+      "source_id": "sym_024e471bf0b6dccf6c7a354c",
+      "symbol": "itemReceivedRequest.PublicHash",
+      "owner_pointer": "equipment/inventory.json#/declarations/761",
+      "case_id": "equipment::sym_024e471bf0b6dccf6c7a354c",
+      "source": "v2/internal/debugapi/server.go:39",
+      "consumer_group_index": 12,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "actual_cases": [
+        "received_material_locked"
+      ],
+      "scope": "PublicHash persists as API definition metadata alongside explicit compact34372; this entrypoint requires a compact/raw kind and does not resolve kind from PublicHash. No public-hash-to-native-kind control is asserted.",
+      "prior_visible_reviews": [],
+      "dynamic_status": null,
+      "proposed_classification": "supporting-container"
+    },
+    {
+      "source_id": "sym_a4e3523b354ec2b34ded5dd5",
+      "symbol": "TalentGrid.Hash",
+      "owner_pointer": "equipment/inventory.json#/declarations/1561",
+      "case_id": "equipment::sym_a4e3523b354ec2b34ded5dd5",
+      "source": "v2/internal/investment/talents.go:24",
+      "consumer_group_index": 13,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "actual_cases": [
+        "provider_primary_100",
+        "provider_primary_200"
+      ],
+      "scope": "Installed content lookup/validation keys select the exact grid record and validate the provided XP-curve hash. Actual native selectors are Grid326/Progression228; the hashes are source/content binding fields, not additional widgets.",
+      "prior_visible_reviews": [],
+      "dynamic_status": null,
+      "proposed_classification": "supporting-container"
+    },
+    {
+      "source_id": "sym_f40b753a6552f00cd36fc2b4",
+      "symbol": "TalentGrid.ProgressionHash",
+      "owner_pointer": "equipment/inventory.json#/declarations/1564",
+      "case_id": "equipment::sym_f40b753a6552f00cd36fc2b4",
+      "source": "v2/internal/investment/talents.go:27",
+      "consumer_group_index": 13,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "actual_cases": [
+        "provider_primary_100",
+        "provider_primary_200"
+      ],
+      "scope": "Installed content lookup/validation keys select the exact grid record and validate the provided XP-curve hash. Actual native selectors are Grid326/Progression228; the hashes are source/content binding fields, not additional widgets.",
+      "prior_visible_reviews": [],
+      "dynamic_status": null,
+      "proposed_classification": "supporting-container"
+    },
+    {
+      "source_id": "sym_72490f1dfeb0e8f795ac6b45",
+      "symbol": "InventoryBucketLayout.Index",
+      "owner_pointer": "equipment/inventory.json#/declarations/1147",
+      "case_id": "equipment::sym_72490f1dfeb0e8f795ac6b45",
+      "source": "v2/internal/investment/import_buckets.go:10",
+      "consumer_group_index": 14,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "actual_cases": [
+        "received_material_locked"
+      ],
+      "scope": "Installed bucket ordinal is separate from reference Start/address. Material has layout Index5/Start0/Capacity20 and the actual reference is3. This producer uses Start/capacity, not Index as the native array destination; retain it as catalog-structure metadata.",
+      "prior_visible_reviews": [],
+      "dynamic_status": null,
+      "proposed_classification": "supporting-container"
+    },
+    {
+      "source_id": "sym_4ff8262e4daa558663b42faa",
+      "symbol": "Item.PrimaryStat",
+      "owner_pointer": "equipment/inventory.json#/declarations/938",
+      "case_id": "equipment::sym_4ff8262e4daa558663b42faa",
+      "source": "v2/internal/identity/client.go:168",
+      "consumer_group_index": 24,
+      "proposed_disposition": "source_only_contract_review_requested",
+      "actual_cases": [
+        "provider_primary_100",
+        "provider_primary_200"
+      ],
+      "scope": "Actual imports persist provider PrimaryStat100/200 as API item PowerLevel100/200, while the four retained native child bodies are identical with native ItemLevel48/Grid326/Progression228 held. Parent headers/account child identity differ across the separate DBs. Provider-cache role only; no whole-payload invariance, direct native Attack or global nonvisual exclusion.",
+      "prior_visible_reviews": [],
+      "dynamic_status": null,
+      "proposed_classification": "supporting-container"
+    }
+  ],
+  "actual_execution": {
+    "host": "epyc2",
+    "source_root": "/tmp/d1-general-vault-take001/combined-source003",
+    "current_production_manifest": "equipment/categories001/general-combined-source-manifest003.json",
+    "manifest_sha256": "58f5818f6439d02e34f76afee946f9983c52f61b0200065788742983015b6b6a",
+    "scope": "Exact2521 current production module inputs previously independently matched; own three test-only overlays, no private serving delta.",
+    "overlay": "/tmp/d1-inventory-forwarding002/overlay002.json",
+    "command": "GOMAXPROCS=2 go test -p 2 -overlay /tmp/d1-inventory-forwarding002/overlay002.json ./v2/internal/debugapi ./v2/internal/destinyapi ./v2/internal/bap -run ^TestInventoryForwardingBatch002$ -count=1 -v",
+    "result": "PASS: debugapi1.081s, destinyapi0.441s, bap0.512s; three package-local tests plus four debug subtests.",
+    "go": "go1.26.3 linux/amd64",
+    "go_reservation": "released",
+    "fixture_setup_failures_preserved": "Remote go-test002/003 outputs retain omitted bounty owner, incomplete level progression, incorrect expected bounty HTTP202 (actual200), and initially unregistered synthetic BAP session. Corrected fixture-only; no production behavior changed."
+  },
+  "independent_native_proof": {
+    "path": "native-decode002.json",
+    "sha256": "490c47cb724e3e486e848bec6a0b7cfd172da612bfdaad7eed335e6b6e49542b",
+    "complete_bodies": 125,
+    "records_with_native_bodies": 27,
+    "schemas": [
+      "80801714",
+      "808018c7",
+      "80801732"
+    ],
+    "reader": "Pristine native descriptors, complete extents and zero padding; no server item/reference decoder."
+  },
+  "source_only_findings": {
+    "quest_metadata": "Meta0 and bit0 of Meta2 are normalized by canonical item quantity/Locked in this ordinary producer; their preview tuples are not independent live overrides.",
+    "primary_stat": "Four retained child bodies equal across100/200 imports. Different parent/account child headers remain explicit; no whole-payload invariance or direct native Attack claim.",
+    "content_ids": "Definition hashes are lookup/content bindings. No new per-asset obligation or expanded frozen census."
+  },
+  "limits": [
+    "All requested visual strengths are inherited endpoint roles plus actual producer execution, not new gameplay experiments.",
+    "Root must accept exact decisions/scopes, not propagate every alias or close all generic domains.",
+    "NextItemOrder, Tracked, dye recipients, PeerView equipment fallback and provider objective transport remain unqualified.",
+    "Source-only/supporting findings have dynamic_status:null and must not become native visual acceptance.",
+    "No complete server CI, runtime deployment, controller action, inventory/ledger mutation or master builder run by this proposal."
+  ],
+  "artifacts_sha256": {
+    "decode_native002.py": "9623c11b4b64a20e62af9518945b3ac15ac981eed10e1acf95894a444d48c96d",
+    "debugapi-records002.jsonl": "84c0afd6e85cd20636310a0750cb479bf2dd817702b7d43f29f1c5347ce844b8",
+    "destinyapi-records002.jsonl": "5e9da880aba2af4ad31e6dc4a77bb304433663e9db953f94f8dcd37c39d5bd33",
+    "bap-witness002_test.go.txt": "949ce7a39f17d5daf36fb6f6f9bf15f3573f31ba0ac0ad2ce324d3def9c2c561",
+    "destinyapi-witness002_test.go.txt": "a9e2918b2122e4bfc53d081914dd2a6d82d72a39ddbeaa27aba6a4bd9f643a7b",
+    "bap-records002.jsonl": "339e274447c2c05d546176a932da9fc267d56f41e0842f088c2184fbbe97ba31",
+    "native-decode002.json": "490c47cb724e3e486e848bec6a0b7cfd172da612bfdaad7eed335e6b6e49542b",
+    "go-test004.stdout.txt": "e681e3a42c75fd8778f577d611c1f5306ad6770550249ef32c602ba97739ed07",
+    "debugapi-witness002_test.go.txt": "49c343b8252254dd84ffc38ea1e72a08cebaf52e2e684b63786486678f7cfb43"
+  },
+  "additional_exact_model_role_from_same_witness": {
+    "source_id": "sym_6268a0f515badc152dd2ba63",
+    "case_id": "equipment::sym_6268a0f515badc152dd2ba63",
+    "owner_pointer": "equipment/inventory.json#/declarations/157",
+    "source": "v2/internal/bap/talent_upgrade.go:20",
+    "symbol": "bap.TalentNodeUpgradeRequest.NodeIndex",
+    "proposed_status": "verified-observational",
+    "scope": "The same captured generated0321 request contains biased node15; the actual parser/handler passes15 into the DB request and publishes Nodes[15]0\u21921 plus selected ability15/0/0. This is the direct request model, not automatic inheritance from the DB field. Existing Nodes187/Abilities242 visible endpoint scope reused; no new trial or all-node policy claim.",
+    "actual_cases": [
+      "native_node_before",
+      "native_node_after"
+    ],
+    "prior_visible_reviews": [
+      187,
+      242
+    ]
+  },
+  "current_chain_sources_matched_to_existing_manifest": [
+    {
+      "path": "v2/internal/debugapi/server.go",
+      "sha256": "ace74e018c415a7dc4a428ce7f3b5ed3b27110b86135e4bf7d2a6a6e1827bf51"
+    },
+    {
+      "path": "v2/internal/debugapi/requests.go",
+      "sha256": "ae2a442fb60bb1da96d82a806db7447997a89af96b755ffde3369248086ff760"
+    },
+    {
+      "path": "v2/internal/debugapi/bounties.go",
+      "sha256": "3e72753bf85ae44f69b1d3710d114d732a058042082dbf1a5bb670dffe477343"
+    },
+    {
+      "path": "v2/internal/destinyapi/server.go",
+      "sha256": "076a905dc02694d4acf35901537effb1a8bb970a8c7d3a8bf453e3a0acce3d82"
+    },
+    {
+      "path": "v2/internal/db/api.go",
+      "sha256": "c318c5d4a252a542e38376502d02e9f7500b21028886be7657ad1d442f87f131"
+    },
+    {
+      "path": "v2/internal/db/import.go",
+      "sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab"
+    },
+    {
+      "path": "v2/internal/db/import_references.go",
+      "sha256": "ee8882d5d87463f03c3ce34beaf7537ac1ea908f59df40e1bce744b53b2223a4"
+    },
+    {
+      "path": "v2/internal/db/talent_upgrades.go",
+      "sha256": "93de91e42f92d7d60e73b6c59866d6da023103b81793a53f62995242ef5f86c1"
+    },
+    {
+      "path": "v2/internal/bap/talent_upgrade.go",
+      "sha256": "243bbb1efa97d7e2789ee11eafdae6c38cf632aece726e40e8ee76a8709fb06d"
+    },
+    {
+      "path": "v2/internal/bap/inventory_mutation.go",
+      "sha256": "ce74cb820375a32dda0a028aa200ae1feeb114cae896e54850d2eb0ae99fa74e"
+    },
+    {
+      "path": "v2/internal/bap/api_inventory.go",
+      "sha256": "be10f93a6b2fd43a8d64235378006d7cbb2e3a6ac0804ab5751d809e3d0781c3"
+    },
+    {
+      "path": "v2/internal/bap/resource_state.go",
+      "sha256": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319"
+    },
+    {
+      "path": "v2/internal/investment/talents.go",
+      "sha256": "9ed93ce1448cfaf6f12a533a69a5970bbae07f241d0f210ef6b67721e94966d6"
+    },
+    {
+      "path": "v2/internal/investment/demo_inventory.go",
+      "sha256": "62c974801b4d0a7a97aee2f260a9a7b7e7ed24157a3e2cd24529ca6e504e1f76"
+    },
+    {
+      "path": "v2/internal/investment/import_buckets.json",
+      "sha256": "4a12130a906ea5871cc0a91788ad0749ec02158148c84906b4a6f2c261652ed3"
+    }
+  ]
+}

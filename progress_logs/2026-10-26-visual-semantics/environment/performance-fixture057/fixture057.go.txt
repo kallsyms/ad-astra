@@ -1,0 +1,165 @@
+package bap
+
+// Private eligibility fixture for one authored Skolas Performance observation.
+// It is installed only in the isolated EPYC233 source overlay. Normal client
+// admission remains required; no earned mission progress or reward is implied.
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+const performance057Current int32 = 192
+
+var performance057Actor = StorySensorKey{queensRansomTop, 2, 21}
+var performance057Sensor = StorySensorKey{queensRansomTop, 40, 91}
+
+func performance057Definition() activityDefinition {
+	definition := queensRansomDefinition()
+	definition.Global.InitialInsertion = performance057Current
+	definition.Global.InitialLoad = InitialActivityLoadIdle
+	definition.Completes = false
+	definition.RewardItems = nil
+	definition.Checkpoints = nil
+	mission := *definition.Mission
+	mission.Startup = nil
+	mission.CombatInput = false
+	mission.PrepareResults = false
+	mission.CompletionRewards = nil
+	normalGameDefinition := mission.Definition
+	mission.Definition = func() game.Definition {
+		value := normalGameDefinition()
+		commands := make([]game.CommandCapability, 0, len(value.Commands))
+		for _, command := range value.Commands {
+			switch command.Type {
+			case "activity.xp", "activity.stats", "activity.complete", "activity.results", "strike.quest.credit":
+				continue
+			}
+			commands = append(commands, command)
+		}
+		value.Commands = commands
+		return value
+	}
+	// The normal policy can observe admission, but it cannot publish objectives,
+	// later encounters, completion, quest credit, rewards or Results here.
+	mission.Project = func(context.Context, *activityInstance, game.Command, map[string]any) error {
+		return nil
+	}
+	mission.InitializeScene = performance057Initialize
+	normalReconcile := mission.ReconcileScene
+	mission.ReconcileScene = func(ctx context.Context, activity *activityInstance, session *Session) error {
+		if normalReconcile != nil {
+			if err := normalReconcile(ctx, activity, session); err != nil {
+				return err
+			}
+		}
+		// The normal Ready publication replaces the cold lifetime. Reapply
+		// disclosed eligibility through the typed queue only after Started.
+		session.mu.Lock()
+		core, wire := session.selectedCore, session.restorationWire()
+		if core == nil || core.Catalog != "queens-ransom" || core.Selection != queensRansomSelection ||
+			core.Story == nil || !core.Story.Started || !visualProbeReady(session, core) ||
+			wire.current.Index != 192 || wire.current.Ordinal != 192 {
+			session.mu.Unlock()
+			return nil
+		}
+		life, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+		if ok && life.Phase == ActivityLifetimePlaying && life.PhaseIndex == 4 &&
+			life.PhaseHash == queensRansomPhases[4] && life.MapBubble == 24 {
+			session.mu.Unlock()
+			return nil
+		}
+		baseline := visualProbeBaseline{Session: session, Core: core, Activity: activity,
+			Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence,
+			Epoch: wire.sensorEpoch, Current: *wire.current}
+		commandID := fmt.Sprintf("performance057-eligibility/%s/%d", session.id, session.resourceJoinGeneration)
+		session.mu.Unlock()
+		return activity.projectStoryCommands(ctx, commandID, []storySensorCommand{{Role: 1,
+			Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: queensRansomLifetime(4),
+			PublicationGuard: visualProbePublicationGuard{Baseline: baseline}}})
+	}
+	definition.Mission = &mission
+	return definition
+}
+
+func init() {
+	activityDefinitions[queensRansomSelection] = performance057Definition()
+}
+
+func performance057Commands(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+	if scene.MapBubble != 24 || scene.StateIndex != 0 || scene.StateHash != "d4f5a40d" || scene.EntryTag != "80fe00af" {
+		return nil, nil, fmt.Errorf("Performance057 requires the exact Terminus scene192")
+	}
+	annotations, commands, err := queensRansomInitial(scene)
+	if err != nil {
+		return nil, nil, err
+	}
+	// This fixed authored lifetime is disclosed eligibility setup. It does not
+	// set the mission script's upper-clear or completion history.
+	replacements := []storySensorCommand{{Role: 1, Registry: storyCommonRegistry,
+		Name: "lifetime", Family: 16, State: queensRansomLifetime(4)}}
+	indices := make(map[StorySensorKey]int, len(commands))
+	for index, command := range commands {
+		key, err := command.sensorKey("queens-ransom")
+		if err != nil {
+			return nil, nil, err
+		}
+		if _, exists := indices[key]; !exists {
+			indices[key] = index
+		}
+	}
+	// Cold initialization is first-wins. Replace the matching cold baseline
+	// entries before admission, rather than appending a lifetime behind them.
+	for _, command := range replacements {
+		key, err := command.sensorKey("queens-ransom")
+		if err != nil {
+			return nil, nil, err
+		}
+		if index, exists := indices[key]; exists {
+			commands[index] = command
+		} else {
+			indices[key] = len(commands)
+			commands = append(commands, command)
+		}
+	}
+	return annotations, commands, nil
+}
+
+func performance057Initialize(core *selectedAccountCore, scene packageSceneDefinition) error {
+	if core == nil || core.Catalog != "queens-ransom" || core.Role != SelectedAccountPrimaryStream {
+		return fmt.Errorf("Performance057 requires an owned primary Queen's Ransom core")
+	}
+	annotations, commands, err := performance057Commands(scene)
+	if err != nil {
+		return err
+	}
+	if err := core.initializeMissionScene(scene, annotations, commands); err != nil {
+		return err
+	}
+	actor, ok := core.MissionAuthority[performance057Actor].(ActorSensorState)
+	if !ok {
+		return fmt.Errorf("Performance057 lacks the exact cold Skolas controller")
+	}
+	if actor.Generation != nil {
+		return nil // A repeated snapshot retains the existing allocation lifetime.
+	}
+	// The ordinary cold initializer deliberately drops restart intent. Apply
+	// the existing squad producer's explicit restart once before this first
+	// normal full authority write, so Enabled has a real allocation generation.
+	commands, err = queensRansomSkolas(false)
+	if err != nil {
+		return err
+	}
+	for _, command := range commands {
+		key, err := command.sensorKey("queens-ransom")
+		if err != nil {
+			return err
+		}
+		if _, _, err := core.applyMissionSensorCommand(key, command.State, command.Restart, core.MissionClock); err != nil {
+			return err
+		}
+	}
+	return nil
+}

@@ -1,0 +1,24 @@
+section= va=0x10230 range=0x1ccf84:0x1ccfe0
+0x001ccf84: 7c0802a6  mflr r0
+0x001ccf88: 48bcba9d  bl 0xd98a24
+0x001ccf8c: f821ff81  stdu r1, -0x80(r1)
+0x001ccf90: f8010090  std r0, 0x90(r1)
+0x001ccf94: 609f0000  ori r31, r4, 0
+0x001ccf98: 80830000  lwz r4, 0(r3)
+0x001ccf9c: 808400d4  lwz r4, 0xd4(r4)
+0x001ccfa0: 80840000  lwz r4, 0(r4)
+0x001ccfa4: 7c8903a6  mtctr r4
+0x001ccfa8: 4e9e0421  bdnzctrl
+0x001ccfac: 60650000  ori r5, r3, 0
+0x001ccfb0: 38600000  li r3, 0
+0x001ccfb4: 2c050000  cmpwi r5, 0
+0x001ccfb8: 41820020  beq 0x1ccfd8
+0x001ccfbc: 7fe30734  extsh r3, r31
+0x001ccfc0: 80850004  lwz r4, 4(r5)
+0x001ccfc4: 78632ea4  sldi r3, r3, 5
+0x001ccfc8: 7c852014  addc r4, r5, r4
+0x001ccfcc: 7c641814  addc r3, r4, r3
+0x001ccfd0: 30630014  addic r3, r3, 0x14
+0x001ccfd4: 78630020  clrldi r3, r3, 0x20
+0x001ccfd8: 38210080  addi r1, r1, 0x80
+0x001ccfdc: 48bcbaac  b 0xd98a88

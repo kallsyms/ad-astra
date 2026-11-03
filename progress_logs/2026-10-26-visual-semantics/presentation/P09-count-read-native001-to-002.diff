@@ -1,0 +1,22 @@
+--- P09-count-read-native001.py
++++ P09-count-read-native002.py
+@@ -99,14 +99,16 @@
+                 ("read32", resource + 0x3d0), ("read32", resource + 0x400),
+                 ("read8", resource + 0x404), ("read32", resource + 0x3d4)]
+     values = client.read_many(requests)
++    timing_after = timing()
++    if values != client.read_many(requests):
++        raise RuntimeError("native F32 changed across bounded read")
+     if (header != sensor_guard(client, entry) or roots != client.read_many([("read32", value) for value in (0x01a1d714, 0x01a1d728, 0x01a1d72c)])
+             or handles[pool_index] != client.read("read32", mapping + 8 + pool_index * 4)
+             or identity != client.read_many([("read8", player + 4), ("read64", player + 8), ("read64", player + 0x18), ("read32", player + 0x4c)])
+             or client.read("read16", 0x01a1dec0) != registry):
+         raise RuntimeError("native identity/resource lifetime changed during observation")
+-    timing_after = timing()
+-    if clock_pointer != client.read("read32", 0x01ab6710) or values != client.read_many(requests):
+-        raise RuntimeError("native clock/F32 changed across bounded read")
++    if clock_pointer != client.read("read32", 0x01ab6710):
++        raise RuntimeError("native clock root changed across bounded read")
+     relocation_lifetime(client, expected=lifetime)
+     verify_peer(28012, args.pid)
+     result = dict(start_unix=started, end_unix=time.time(), mode="read-only", atomic_guest_snapshot=False,

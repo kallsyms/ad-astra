@@ -1,0 +1,97 @@
+{
+  "id": "equipment.character-progression-values.input-event-pipe-meaning-source011",
+  "date": "2026-10-30",
+  "status": "Concrete attachment path classified as player-selection input-event pipe; reputation model binding remains unresolved",
+  "canonical": "equipment::sym_8d3165d6550d4f47ecfa3957",
+  "root220_preserved": "Inconclusive; no field, master, inventory or ledger promotion.",
+  "immutable_prior": {
+    "source010": "widget-native-attachment-source-followup010.json",
+    "source010_sha256": "7e3f89f495d897a3fbdbf4f33d897ae42d9fd064a4d98cf8f47142df2689a73c",
+    "runtime001": "rahool-context-runtime001-result.json",
+    "limit": "Source010 correctly qualified the finite storage/dispatch path without assigning a reputation meaning. This addendum supplies the concrete typed source; it does not rewrite010/009/008/007 or prior corrections."
+  },
+  "actual_runtime002": {
+    "main": "native/001-main-attachment.json",
+    "main_sha256": "fc08f1e5d53523942f7e97a581b3dd0e6b7596106d2e38c23f944ac8cf9e6ff5",
+    "Details": "native/002-reputation-details-attachment.json",
+    "Details_sha256": "591bb8190c98e3ff291a6230d4e9aafae88b487ff279dc361107b36f7db7f67f",
+    "process": [
+      68,
+      494487851
+    ],
+    "Guardian": "6dfb8000",
+    "Current": 24,
+    "screen": "338003e0",
+    "handler": "3380e650",
+    "reader": "3380e730",
+    "writer": "3380e6c0",
+    "input_event_container": "3380d320",
+    "payload": "33813e50",
+    "payload_c0": 17,
+    "payload_c8_17B_hex": "00000000ffffffff000000000000000000",
+    "reader_private_wrapper": 0,
+    "UI_read_bytes_each": 5876,
+    "fixed_guards": "Each read additionally checks70 pristine source words before/after and fixed owner/process/peer/UUID/running guards; raw UI structures rechecked at traversal tail. No atomicity guarantee."
+  },
+  "authored_exact_edge": {
+    "program": "8087603e",
+    "retained_source": "progression-cui-source007/8087603e-decoded003.json",
+    "source_JSON_sha256": "eb2f2c49c26b675253d499014766adc611f81e783ba0333a02db313087e29cac",
+    "payload_sha256": "41f2d93a6acf387eb8e8194a3869e010a7e39c45abdd8f60349f66fc972cad7d",
+    "qualified_local_base": 98,
+    "input": "local0, flat98, UID41fc0329/name78050506",
+    "handler": "local20, flat118, UIDc505857a/name3c4fbd18",
+    "writer": "local21, flat119, UID8fcdb212/nameec32b9fe",
+    "reader": "local22, flat120, UIDb1790a3f/namee45f8c62",
+    "binding30": "source98 [0601,0] ->destination119 [0404,0], empty shared prefix, exact32B record at9648",
+    "named_map_limit": "Named-map iteration indices are not compiled flat indices. Matching UID/name and native factories establish the component join; collection order is not used as an alias.",
+    "snapshot": "typed-authored-input-chain045.json",
+    "runtime_limit": "The live compiled-program pointer was not sampled. This is a retained installed typed binding joined to observed matching UID/name components, not an observed binding or setter invocation."
+  },
+  "native_writer": {
+    "scope": "01c69fe8",
+    "parent": "01c6a058, root depth1; own scope depth2",
+    "initializer": "008747d0..00874a1c passes native literal01347064=c_player_select_pipe_writer_component",
+    "typed_property": "0404 selects48B physical propertyrow4 at018bc880; setter+24 ->OPD01877b70 ->01033c98. Argument0 is accepted by ordinary array-bound dispatch.",
+    "member": "01033c98 converts supplied value with00f05cfc, then member018bc730=[01877a40,0] invokes008746f8.",
+    "c8_setter": "008746f8 requires own+54 to resolve a c505 handler by exact UID, then handler+54 payload nonnull. Nonnull accepted input copies signed byte input+58 to payload+c8 and words input+5c, signed byte+60, word+64 to payload+cc/+d0/+d4. Null input writes payload+c8=0. Conversion failure or missing handler/payload returns without assignment.",
+    "actual_invocation_unknown": "The002 captures did not sample writer+54, accepted input or invocation. They do not distinguish a null binding input, failed lookup, constructor default, or a later state."
+  },
+  "native_supplier": {
+    "class": "c_input_event_container_widget, literal01345594",
+    "UID": "0000000041fc0329",
+    "descriptor": "018e7cf0",
+    "factory": "01016598; initial+a8=NULL, +b0=0",
+    "scope": "01c69c40 parent01c605f0; existing qualified parent chain gives depth3",
+    "getter": "0601 selects physicalrow1 at018b81c0: +20->OPD018755c0->01017a18->member018b7e68/OPD018755a8->00fc2290, which returns component+a8.",
+    "cache_lifecycle": "Update00860ef0 calls0088d108(component+98). With state+18 bit0 clear it destroys/frees state+10 and zeros it; it then clears that bit. Thus the returned component+a8 is a transient cached input object, not an automatically persistent vendor rank model.",
+    "event_producer": "0088d184 examines the supplied event record, the configured hash/type filters and interception result. Its accepted branch0088d3b4..e0 creates/updates state+10 via008711cc and sets state+18 bit0. This is a source path, not an observed002 invocation.",
+    "reader_literal": "01347014=c_player_select_pipe_reader_component; parent literal013471ec=c_screen_pipe_client_component",
+    "interpretation_limit": "Stable main/Details emptyc8 and NULL privatewrapper are compatible with this lifecycle. Actual source+a8/+b0 were not read. Neither the precise reason for002 emptiness nor a display eligibility/production defect is established."
+  },
+  "launch_default": {
+    "path": "00d1f78c->00880c70 prepares factory input;00880ec4 allocates552B and calls008736e8",
+    "constructor": "008736e8 unconditionally seeds+c8=0,+cc=-1,+d0/+d4=0,+d8=0. Factory postconstruction copies198/1b8/1d0 fields, notc8.",
+    "handler_update": "c505 slot38->00873ab0->00876afc manages payload availability/refcount state and later1b8 actionvalue; this inspected branch does not populatec8.",
+    "limit": "This finite path is not a claim that there are no other setters. The concrete0404 setter above supplies one."
+  },
+  "rank_model_reassessment": {
+    "model_UID": "e95c1279eb6cd34a",
+    "known_factory": "018e7230+14->OPD0186d020->00f72680->007d8ee4",
+    "exact_direct_BL_lookup": "Pristine executable code has one direct constructor caller00f726b8 and no direct factoryBL caller. Ghidra refs returns factory OPD data reference; missing stored constructor reference is not absence. Indirect creation is unresolved.",
+    "typed_CUI_limit": "Reused complete default-vendor graph has11 programs/124 local widget rows with no explicit e95 or5d25 receiver row. This does not exclude initializers, supplied source0, indirect/native creation or forwarding.",
+    "honest_stop": "No exact Rahool screen-supplied data-object/member-binding/typed-initializer edge into e95 or receiver5d25 is qualified. That edge, followed by the concrete rank/text/bar destination and eligibility, is needed before another Values treatment or runtime. Do not return to transient player-pipe reads merely to gather unrelated nulls."
+  },
+  "source_verification": {
+    "ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "capsule": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/equipment/progression-cui-source011",
+    "initial_window_receipt": "rahool-context-native-launch-window-recheck011.json",
+    "input_chain_receipt": "rahool-context-native-input-chain-recheck012.json",
+    "independent_instruction_words": 2220,
+    "Ghidra": "Three bounded readOnly/noanalysis/nonblocking/max2CPU queries completed and released query.lock. One no-existing-function result and empty refs preserved; no project mutation.",
+    "scope_layout": "Scope+4 contains48B propertyrecords; scope+8 is the sorted row-pointer scratcharray, not16B getter/setter records.",
+    "signed_immediate_diagnostic": "Initial unrelated type-table diagnostic01348f5c was corrected to01338f5c (lis0134 plus signedaddic8f5c). Both raw windows/correction retained; no UI claim or guest read used either."
+  },
+  "no_production_or_inventory_master_ledger_changes": true,
+  "no_runtime_after002_closure_or_Values_treatment": true
+}

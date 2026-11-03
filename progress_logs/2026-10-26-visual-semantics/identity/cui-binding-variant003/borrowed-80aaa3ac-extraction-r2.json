@@ -1,0 +1,34 @@
+{
+  "command": [
+    "/home/nickgregory/d1-destination-core-20260926/tool/target/debug/examples/tag_meta",
+    "-v",
+    "d1_ttk",
+    "-p",
+    "ps3",
+    "--extract-dir",
+    "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/P10-objective-count006/programs/80aaa3ac-r2",
+    "/tmp/d1-visual-semantics-20261026/P10-objective-count006-view/0155",
+    "80aaa3ac"
+  ],
+  "cwd": "/home/nickgregory/d1-destination-core-20260926/tool",
+  "LD_LIBRARY_PATH": "/home/nickgregory/d1-destination-core-20260926/tool",
+  "start": 1793286233.0156367,
+  "end": 1793286233.0896683,
+  "returncode": 0,
+  "stdout": "ps3_globals_0155_3.pkg 341:03ac tag=0x80aaa3ac ref=0x80802dd5 type=0x10 subtype=0x00 block=265 offset=0x2930 size=0x13b64/80740\n  extracted 80740 bytes to /mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/P10-objective-count006/programs/80aaa3ac-r2/80aaa3ac_ref-80802dd5_type-10_subtype-00.bin\n",
+  "stderr": "[2026-10-29T15:03:53Z WARN  tiger_pkg::manager] Caches need to be rebuilt: Package directory path changed\n",
+  "entry": {
+    "package": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202/USRDIR/a0000001/packages/ps3_globals_0155_3.pkg",
+    "package_view": "/tmp/d1-visual-semantics-20261026/P10-objective-count006-view/0155",
+    "offset": 19136,
+    "raw": "80802dd500101900000013b640a4c109",
+    "reference": "80802dd5",
+    "type_word": "00101900",
+    "bytes": 80740
+  },
+  "block_proof": {
+    "tags": 1,
+    "blocks": 1,
+    "issues": []
+  }
+}

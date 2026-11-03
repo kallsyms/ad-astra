@@ -1,0 +1,233 @@
+{
+  "id": "environment.world_reset_current_production_scope002",
+  "created_utc": "2026-10-29T13:28:21.445718+00:00",
+  "task": "Bounded source-only current production read/write classification; no runtime or archive search.",
+  "primary_id": "environment::ENV.FIELD.WorldResetState.Phase",
+  "source_id": "sym_5262748384d26aa80b95d471",
+  "classification": "Active checkpoint-reset handshake feedback with behaviorally significant production consumers; not a dormant codec/diagnostic-only slot.",
+  "visual_status": "Unverified; unchanged. Source classification is not visual acceptance.",
+  "main_distinction": "WorldResetState.Phase is client reset-machine feedback carried in C15+200 and echoed in membership authority. The separate MembershipLoadState.Phase is the server control input consumed by that machine. The feedback phase gates server reconstruction/readiness publications; it is not a direct visible phase setter.",
+  "production_path": [
+    {
+      "role": "ordinary request entry",
+      "callsites": [
+        "v2/internal/bap/story_generation.go:81",
+        "v2/internal/bap/story_generation.go:87",
+        "v2/internal/bap/mission_checkpoint_transport.go:42",
+        "v2/internal/bap/mission_checkpoint_transport.go:64",
+        "v2/internal/bap/checkpoint_session.go:461"
+      ],
+      "finding": "Generated story handling calls checkpoint control before generic handling. The checkpoint handler requires a live armed owned primary operation, and otherwise falls back to ordinary handling."
+    },
+    {
+      "role": "real operation initiation",
+      "callsites": [
+        "v2/internal/bap/mission_stats.go:211",
+        "v2/internal/bap/mission_player_lifecycle.go:311",
+        "v2/internal/bap/mission_checkpoint_hooks.go:35",
+        "v2/internal/bap/mission_checkpoint_hooks.go:53",
+        "v2/internal/bap/checkpoint_session.go:142",
+        "v2/internal/bap/checkpoint_session.go:313",
+        "v2/internal/bap/checkpoint_session.go:348"
+      ],
+      "finding": "Production owned death handling can arm the checkpoint after activity-policy/scene, interrupted state, restricted/forced reset, admitted solo/cohort, owner/core/current and generation checks. Its cancellable countdown calls beginNow\u2192sceneCheckpoint.begin; no diagnostic flag or test is required."
+    },
+    {
+      "role": "actual phase consumer through historical Extra alias",
+      "callsites": [
+        "v2/internal/bap/checkpoint_session.go:531",
+        "v2/internal/bap/checkpoint_session.go:593",
+        "v2/internal/bap/checkpoint.go:162",
+        "v2/internal/bap/checkpoint.go:577",
+        "v2/internal/bap/world_load_state.go:112"
+      ],
+      "finding": "The ordinary C15 request is completely decoded to worldAuthority.ResetState and passed to sceneCheckpoint.advance. decodeCheckpointExtraFields\u2192ParseWorldResetState returns Phase; local variable extra is that named field, not an unrelated enum or opaque-presence check. Range0..4 and operation Unknown01/start tick are validated."
+    },
+    {
+      "role": "visible-lifecycle-dependent branches",
+      "callsites": [
+        "v2/internal/bap/checkpoint.go:251",
+        "v2/internal/bap/checkpoint.go:291",
+        "v2/internal/bap/checkpoint.go:300",
+        "v2/internal/bap/checkpoint.go:345",
+        "v2/internal/bap/checkpoint.go:352",
+        "v2/internal/bap/checkpoint.go:367",
+        "v2/internal/bap/checkpoint.go:375",
+        "v2/internal/bap/checkpoint.go:381"
+      ],
+      "finding": "Extra/Phase>=2 establishes reset readiness for source withdrawal (also requiring goal/release). Phase3/4 at step4 authorize the player-ready membership acknowledgment; fresh player readiness then permits Load3 and the game retry event. Phase4 advances completed retry to Load4, and received phase0 closes it to Load0. Sparse/duplicate/lower phases are retained or rejected under same-operation rules; they are not ignored fields."
+    },
+    {
+      "role": "real outgoing writes and retry execution",
+      "callsites": [
+        "v2/internal/bap/checkpoint.go:308",
+        "v2/internal/bap/checkpoint.go:607",
+        "v2/internal/bap/checkpoint.go:525",
+        "v2/internal/bap/checkpoint.go:564",
+        "v2/internal/bap/checkpoint_session.go:702",
+        "v2/internal/bap/checkpoint_session.go:735",
+        "v2/internal/bap/checkpoint_session.go:755",
+        "v2/internal/bap/checkpoint_session.go:762",
+        "v2/internal/bap/checkpoint_session.go:804"
+      ],
+      "finding": "Planner explicitly produces a phase2 ResetState acknowledgment preserving that operation identity, forwards/echoes later validated reset tuples in membership, and emits new Load states, sensor-owner withdrawal/acquisition and reconstructed scene/player/lifecycle rows. The normal whole-write delivery path commits the plan and dispatches the game retry event; this is production gameplay reconstruction, not diagnostic serialization."
+    },
+    {
+      "role": "registered current activities",
+      "callsites": [
+        "v2/internal/bap/activity_definitions.go:383",
+        "v2/internal/bap/crotas_end.go:53",
+        "v2/internal/bap/checkpoint_definition.go:90",
+        "v2/internal/bap/checkpoint_definition.go:139"
+      ],
+      "finding": "Current registered Lair checkpoints include restricted Refinery/barrier/waves, Blast/walker and Lair/Sepiks phases. Crota registers actual phase checkpoint policies as well. The shared planner is selected through activityDefinition.Checkpoints and valid source scene/admission policy, not a test-only constructor."
+    }
+  ],
+  "secondary_production_roles": [
+    {
+      "callsites": [
+        "v2/internal/bap/selected_account_host_state.go:132",
+        "v2/internal/bap/world_authority.go:98",
+        "v2/internal/bap/world_authority.go:160"
+      ],
+      "finding": "Ordinary new group construction emits an explicit zero WorldResetState; generic C15/world-authority codecs read/write the43-bit optional child."
+    },
+    {
+      "callsites": [
+        "v2/internal/bap/tower_shared_state.go:73",
+        "v2/internal/bap/selected_account_publication.go:148",
+        "v2/internal/bap/selected_account_departure_ack.go:132",
+        "v2/internal/bap/checkpoint_auxiliary_reload.go:358"
+      ],
+      "finding": "Other production paths clone/forward the child or reject its presence outside permitted authority subsets. Those are supporting roles, not independent phase-value visual consumers."
+    }
+  ],
+  "existing_native_anchor": {
+    "artifact": "captures/ps3/analysis/20261003-workaround-research/checkpoint-native-evidence.txt",
+    "provenance": "progress_logs/2026-10-03-combat-checkpoint-research.md; c096 analysis ELF, CA-only patch manifest referenced there. Existing exact retained instructions only, no fresh query.",
+    "role": "Builder00338858 copies local activity+18 state to manager+488, then0033c098/316c constructs outgoing C15 reset child. Interface registration/table/OPDs resolve+7c\u21920057c458\u219200391100.",
+    "input_vs_feedback": "0039112c reads local/client phase from output record+0;00391130 reads the separate server-control byte+1. Native phase1 performs reset/player-side work;2 waits transition channel;3 waits the independently clocked deadline;4 requires server control4 and lifetime3/4 before completion callbacks and0072932c avatar request, then returns0.",
+    "limits": "Source table describes native mechanics, not a new visible observation. Exact player action, transition-channel presentation and per-value pixel boundaries remain open."
+  },
+  "prior_negative_coverage": {
+    "receipt": "environment/world-reset-existing-respawn-review001.json",
+    "fact": "Reset child absent36/36 in the nearest complete original ordinary personal-respawn reports.",
+    "interpretation": "This limits that unrestricted respawn recipient only. It does not disprove the armed checkpoint-reset path or imply dormant production code; ordinary personal respawn is a different lifetime path."
+  },
+  "remaining_requirement": "Keep a genuine reset/wipe lifecycle observation as an unresolved named-field obligation: an already-supported, naturally armed checkpoint operation with complete same-owner C15 reset child, the actual ordered membership/reconstruction responses and responsive reconstructed avatar/scene would qualify an observational consumer join. It need not independently inject every phase. No new run is proposed here.",
+  "not_claimed": [
+    "No visual status/inventory exclusion or acceptance change.",
+    "No arbitrary phase injection, live test, current-host takeover or new checkpoint fixture.",
+    "No completion/earned mission/reward guarantee, exact display timing, shared phase-enum aliases or general timer units.",
+    "Static reachability is not proof that a particular prior run executed all reset branches."
+  ],
+  "source_inputs": [
+    {
+      "path": "v2/internal/bap/world_load_state.go",
+      "bytes": 4429,
+      "sha256": "cb38276ba19bb151028f6a36492c65230bf5c796499ce92c2e892052ba273bc8"
+    },
+    {
+      "path": "v2/internal/bap/world_authority.go",
+      "bytes": 4450,
+      "sha256": "78f2db9bd07fc6ae4c71234390b0877cf2a0dafac127da27ee327ef6d13a81c8"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint.go",
+      "bytes": 28282,
+      "sha256": "955285a6308f23392d9cc0b2f876f783781b95feecacaa116d1afa7a5d96dcd5"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_session.go",
+      "bytes": 34993,
+      "sha256": "f3f2a242a035002189c902cc0ea1e0213c0eafe0525fb8f9a7aeb4a8f51b02f1"
+    },
+    {
+      "path": "v2/internal/bap/mission_checkpoint_transport.go",
+      "bytes": 3280,
+      "sha256": "8aa8e3573a4b525a15df2d71ba140b41e1b3142859bad9c92b1ea4140cba6ba0"
+    },
+    {
+      "path": "v2/internal/bap/mission_checkpoint_hooks.go",
+      "bytes": 6429,
+      "sha256": "cc74d02ec4886e556dc8144c71578f97ac57bf0cc509670be660e86b2a607454"
+    },
+    {
+      "path": "v2/internal/bap/story_generation.go",
+      "bytes": 19074,
+      "sha256": "2decb8258bc311424cefb428c64b3aeb948fecb0b6e3bc686f5cf88b206925b8"
+    },
+    {
+      "path": "v2/internal/bap/mission_stats.go",
+      "bytes": 16708,
+      "sha256": "7489b089010ad14f8735c771f473526d89b40cdaca843ccb2eea2b454f13604a"
+    },
+    {
+      "path": "v2/internal/bap/mission_player_lifecycle.go",
+      "bytes": 11229,
+      "sha256": "612d8e8a10df015dcbfb8b4492debbc7581aa3fe9bad702aee402297004297d0"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_definition.go",
+      "bytes": 7484,
+      "sha256": "e104d3cd9eeb1652acf208b5032110b201a4625efeee15bc952b18562aa8e434"
+    },
+    {
+      "path": "v2/internal/bap/activity_definitions.go",
+      "bytes": 15912,
+      "sha256": "eb183384517376d63d693170c11a593b167caed8c4e94f12730d5279d537284f"
+    },
+    {
+      "path": "v2/internal/bap/crotas_end.go",
+      "bytes": 21085,
+      "sha256": "9e6d4e0b3eaf8fdb00e469c65093594bfb8831a559ae6a9cce1ee99b9ac1f8e1"
+    },
+    {
+      "path": "v2/internal/bap/selected_account_host_state.go",
+      "bytes": 7080,
+      "sha256": "d64226cbb06306ab994b71fc16dbb45706a5e8f4141e681141edc009b92aaa54"
+    },
+    {
+      "path": "v2/internal/bap/tower_shared_state.go",
+      "bytes": 27409,
+      "sha256": "7704e5ab90d21a640d6c0411e391e353b91e2e305ac8d83b0545a3c691270da7"
+    },
+    {
+      "path": "v2/internal/bap/selected_account_publication.go",
+      "bytes": 30051,
+      "sha256": "7ab143baf521c29b760ef107a71364ae21e193294be536b935bdda2d63f4be53"
+    },
+    {
+      "path": "v2/internal/bap/selected_account_departure_ack.go",
+      "bytes": 11469,
+      "sha256": "4bdfd5aef3cc2cc8c13a34897ddcfb674f6eafc33e2b804e395e1dd5f23d51ea"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_auxiliary_reload.go",
+      "bytes": 20670,
+      "sha256": "c0e01b4a2ce20023ed19f02ea216d4b22e5ec3a936a03034fbc705401e307407"
+    },
+    {
+      "path": "notes/combat-checkpoint-protocol.md",
+      "bytes": 53242,
+      "sha256": "5c4025c0ec6594d876049a342525ea9b2a6b4bd9666b28358b368f3eb2f79b00"
+    },
+    {
+      "path": "captures/ps3/analysis/20261003-workaround-research/checkpoint-native-evidence.txt",
+      "bytes": 14215,
+      "sha256": "ea50c475576ac22e9e99070d5ec2e3e467a0694d7712e8bf407e63c6fd51025b"
+    },
+    {
+      "path": "progress_logs/2026-10-03-combat-checkpoint-research.md",
+      "bytes": 8108,
+      "sha256": "cb769710954edc71c314d4d2e460ca330b0980719d1c4b01de3f844b053bf9d3"
+    }
+  ],
+  "actions": {
+    "new_runtime": false,
+    "new_native_RE_query": false,
+    "source_or_status_edits": false,
+    "tests_or_build": false,
+    "archive_sweep": false
+  }
+}

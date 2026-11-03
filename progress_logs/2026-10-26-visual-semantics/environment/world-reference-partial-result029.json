@@ -1,0 +1,241 @@
+{
+  "case_id": "ENV-WORLD-REF029-ActivityClockReference.WorldID",
+  "source_id": "sym_3b0131589f406fd84c484d14",
+  "canonical": "environment::ENV.FIELD.ActivityClockReference.WorldID",
+  "status": "partial_observational_candidate_pending_root_review",
+  "proposal": "WorldID selects the eligible native world whose tick interval converts the scoreboard ticks into the visible Results Summary TIME.",
+  "scope": "Two valid own referenced worlds in Restoration, with synthetic prepared Results7; AB only. Primary native interval200 was a disclosed prelude, alternate100 was never written.",
+  "binary_sha256": "c35c5de085349e09341fb33ece60759e46acde7e3ca59ce21a3a4b26baa402d1",
+  "helper_sha256": "413acb68e192dbdef943764ec3f5617a5094ab1c2ba9c572a0bb165c21bfeb28",
+  "source_refs": [
+    "environment/world-id-plan028.json",
+    "environment/world-ref028/build-receipt028.json",
+    "presentation/P11-scoreboard-time-source-review001.json",
+    "infrastructure/world-ref-registry-predicate-source019.json"
+  ],
+  "source_path": "Summary003a4f10->003a543c->00c17200; F15 clock+4570, WorldID+4578, native referenced world interval+14; Results7 uses ticks without Playing extrapolation.",
+  "fixture": {
+    "account": "local-account",
+    "character": "titan-light8",
+    "character_key": "200000000ef35ec8",
+    "native_Current": 56,
+    "phase": 7,
+    "earned_completion_claim": false,
+    "assists": false,
+    "source_worlds100_held": true,
+    "secondary_role": "same-account same-character CurrentWorld, patrol_world",
+    "native_scene_ticks_per_wall_second": 29.96769443288846
+  },
+  "source_and_wire": {
+    "decoder": "Actual17-byte SelectedAccountResponse declared length and RowKind5; full S05 epoch/ownership/sequence/start/ordered records/tail; exact105-bit F15 clock-only record reset0/present1, all non-clock optionals absent, Ticks32, WorldID presence1 and64 bits. S02 independently decoded33 bits plus7 zero padding.",
+    "primary_trace_sha256": "0ec31d6d9fb046e24b69e12389ae98511aeb2e6a02caa6c09a59eaa86758374e",
+    "alternate_trace_sha256": "c4f6814dfc775de5783449d864fa38c10a283f4ebe07f2e48d9e94ce8f0d23e9",
+    "A_wire": {
+      "conn_index": 1,
+      "frame_order": 587,
+      "context": 71,
+      "frame_ts": 1793479332.086678,
+      "epoch": 0,
+      "sequence": 904,
+      "stream_start": false,
+      "records": [
+        {
+          "key": "4786c0e0",
+          "family": 15,
+          "index": 0,
+          "bits": 105,
+          "ticks": 504,
+          "WorldID_present": true,
+          "selected_world": "primary"
+        }
+      ],
+      "padding": 4,
+      "payload_sha256": "32d497e57068d1c0591bf24463e6cd15757f4d22d7f197ce151dc90271936863",
+      "planned_vs_sent_difference_only_sequence_bits": true,
+      "private_case": "ref-a",
+      "actual_whole_write_acknowledged": true,
+      "source_world_held": true,
+      "source_clock_world_held": true,
+      "server_clock_held": true
+    },
+    "before_B_ordinary_wire": {
+      "conn_index": 1,
+      "frame_order": 597,
+      "context": 72,
+      "frame_ts": 1793479335.0871742,
+      "epoch": 0,
+      "sequence": 934,
+      "stream_start": false,
+      "records": [
+        {
+          "key": "4786c0e0",
+          "family": 15,
+          "index": 0,
+          "bits": 41,
+          "ticks": 541,
+          "WorldID_present": false
+        }
+      ],
+      "padding": 4,
+      "payload_sha256": "93da0d01521b64ace2335f1c64c6c00b9672c448b5c2b3e6ccb814c7dba54614"
+    },
+    "B_wire": {
+      "conn_index": 1,
+      "frame_order": 598,
+      "context": 73,
+      "frame_ts": 1793479336.8361998,
+      "epoch": 0,
+      "sequence": 952,
+      "stream_start": false,
+      "records": [
+        {
+          "key": "4786c0e0",
+          "family": 15,
+          "index": 0,
+          "bits": 105,
+          "ticks": 541,
+          "WorldID_present": true,
+          "selected_world": "alternate"
+        }
+      ],
+      "padding": 4,
+      "payload_sha256": "45dee4ffffc96c546905ec779e313129793ee659432763b09a4e4b8e17c6e34e",
+      "planned_vs_sent_difference_only_sequence_bits": true,
+      "private_case": "ref-b",
+      "actual_whole_write_acknowledged": true,
+      "source_world_held": true,
+      "source_clock_world_held": true,
+      "server_clock_held": true
+    },
+    "B_ticks_541_held_from_preceding_ordinary_delta": true,
+    "planned_body_to_sent_body": "Only ordinary allocated sequence bits changed in the S05 header. Header epoch/ownership/start and all record/tail bits match the private request exactly.",
+    "scoreboard_non_tick_held": true,
+    "source_clock_WorldID_held": true,
+    "source_world_state_held": true,
+    "server_clock_held": true,
+    "primary_last_S02": {
+      "conn_index": 1,
+      "frame_order": 576,
+      "context": 69,
+      "frame_ts": 1793479328.5865939,
+      "unknown00": 1,
+      "period": 200.0,
+      "bits": 33,
+      "padding": 7,
+      "payload_sha256": "8350ac3b254a5df1f08e58a4ff104d2a179664980e915cb81d7d7eab4c6b075f"
+    },
+    "no_subsequent_primary_S02": true,
+    "alternate_all_S02_intervals100": true
+  },
+  "native": {
+    "A_before": {
+      "started_unix": 1793479335.0946712,
+      "finished_unix": 1793479335.452079,
+      "ticks": 541,
+      "interval_milliseconds": 200.0
+    },
+    "A_after": {
+      "started_unix": 1793479336.2496681,
+      "finished_unix": 1793479336.6276844,
+      "ticks": 541,
+      "interval_milliseconds": 200.0
+    },
+    "A_two_owned_worlds_fully_guarded": true,
+    "B": {
+      "started_unix": 1793479336.8392415,
+      "finished_unix": 1793479337.2104578,
+      "selected_world": "alternate",
+      "ticks": 541,
+      "interval": 100.0,
+      "expected_binding_different_keys": [],
+      "primary_binding_different_keys": [
+        "world_id",
+        "world_registry",
+        "generic_resource",
+        "native_world"
+      ],
+      "process_owner_current_phase_definition_F15_F16_held": true,
+      "completed_discover_final_process_peer_metadata_owner_current_phase_WorldID_bracket": true,
+      "native_predicate_word": 510,
+      "predicate_true": true,
+      "final_qualified_sample_post_static_predicate_resource_period_recheck_executed": false
+    },
+    "B_completed_current_owner_WorldID_bracket": true,
+    "limitation": "B discover completed its final Current/phase/WorldID/owner/process/metadata/PINE-peer bracket. Predicate=true and interval100 were read afterward, then the static binding comparison refused; the subsequent final qualified_sample resource/predicate/period bracket and two-world observe tail did not execute."
+  },
+  "visible": {
+    "images": [
+      {
+        "label": "A",
+        "path": "captures/rpcs3/analysis/20261031-visual-semantics-world-reference029/ref-a-028.png",
+        "sha256": "34f2dfe38a86fd2fb01c787dba1d548924c86df34e4670970dbf5f744a7e0244",
+        "observed_TIME": "1:48"
+      },
+      {
+        "label": "B",
+        "path": "captures/rpcs3/analysis/20261031-visual-semantics-world-reference029/ref-b-video-10p8.png",
+        "sha256": "477c716e85ea609bc8d39403b195639c3575acbac727e0db03cd61cbb74d31fd",
+        "observed_TIME": "0:54"
+      }
+    ],
+    "ticks_at_both_images": 541,
+    "formula": "floor(Ticks*selected_interval_milliseconds/1000)",
+    "A_seconds": 108.2,
+    "B_seconds": 54.1,
+    "A_image_acquisition_bracket_unix": [
+      1793479335.458021,
+      1793479336.2496681
+    ],
+    "movie_sha256": "9369cbf5888e3154e3bf975dae0fdfba4630325a05714a7631f1bac59899fe52",
+    "movie_duration_seconds": 11.066,
+    "movie_last_frame_pts": 11.033,
+    "B_original_frame_extraction": "ffmpeg -ss10.8 -i originalmovie -frames:v1; full frame, no crop/retouch/rescale",
+    "B_visible_first_frame_pts": 10.7,
+    "B_visible_through_last_frame": true,
+    "timeline": "Actual B S05 frame598/context73 sent1793479336.8361998; whole write finished9336.836; native alternate snapshot9336.8392415..9337.2104578. Movie TIME changes to0:54 atPTS10.700 and persists through11.033. Matroska lacks absolute capture timestamps; output-file birth1793479326.4048274 places that transition approximately9337.1048, within native span. File birth is an approximate mux timing anchor, not exact frame exposure time.",
+    "frame_timeline_precision": "Exact relative movie PTS and exact wire/native Unix times; wallclock-to-PTS relation is approximate. Source/native tick541 and selected periods independently account for the visible108->54 seconds."
+  },
+  "tooling": {
+    "refusal": "outer selector read was primary; complete inner discovery had already adopted the acknowledged alternate; static comparison used the earlier primary binding",
+    "unsafe_drift_observed": false,
+    "exact_alternate_binding_different_keys": [],
+    "intended_primary_difference_keys": [
+      "world_id",
+      "world_registry",
+      "generic_resource",
+      "native_world"
+    ],
+    "future_correction": "If reused, treat only this exact two-prequalified-binding crossing as read-only pending and take a fresh full qualified sample. Never adopt a partial sample or relax owner/session/registry/predicate/resource guards.",
+    "no_new_boot_for_this_review": true
+  },
+  "limits": [
+    "AB only; no A2 result",
+    "No semantic reference/interval/lifetime restoration result; no return-to-Playing input result",
+    "B full observe final resource/predicate/period and two-world tail were not reached; retain the partial-native bracket distinction",
+    "Synthetic Results7 preparation and wire-only interval/reference conversion, not earned mission completion or ordinary mission policy",
+    "No zero/invalid/foreign/stale WorldID behavior; no claim all worlds are interchangeable",
+    "No general tick cadence, clock-origin, pause, scoring, mission-start, global units or other field promotion",
+    "Prior028 import refusal remains zero field action and is not positive evidence"
+  ],
+  "closure": {
+    "native_pid": 164,
+    "stopped": true,
+    "pad_cleared": true,
+    "processes": [],
+    "tracked_pid": null,
+    "own_client": "d1-env-world-ref028-client",
+    "own_server": "d1-env-world-ref028-server",
+    "both_exited_PID0": true,
+    "helpers_and_recorder_closed": true,
+    "gpu_cache_released": true
+  },
+  "archive": {
+    "host": "epyc2",
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/world-reference029",
+    "files": 192,
+    "bytes": 14266810,
+    "source_and_archive_manifest_sha256": "77cf16321b9aa35b144425de383a85a5e0bab3eaafac9d1abb60dd05ffcf09c6",
+    "raw_WorldIDs_private": true
+  },
+  "ledger_or_inventory_edited": false
+}

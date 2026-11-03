@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"math"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -115,11 +116,12 @@ var publicEventSites = sync.OnceValues(func() ([]publicEventSite, error) {
 type publicEventPhase string
 
 const (
-	publicEventScheduled publicEventPhase = "scheduled"
-	publicEventDeploy    publicEventPhase = "deploy"
-	publicEventDefend    publicEventPhase = "defend"
-	publicEventSuccess   publicEventPhase = "success"
-	publicEventFailure   publicEventPhase = "failure"
+	publicEventScheduled          publicEventPhase = "scheduled"
+	publicEventDeploy             publicEventPhase = "deploy"
+	publicEventDefend             publicEventPhase = "defend"
+	publicEventSuccess            publicEventPhase = "success"
+	publicEventFailure            publicEventPhase = "failure"
+	publicEventRewardUnattributed                  = "unattributed-group-participation"
 )
 
 // The launch owns event policy, while its actual public-world scene owns native
@@ -134,36 +136,42 @@ type patrolPublicEvent struct {
 	// ProgressMillis retains the historical high-water estimate, including old
 	// checkpoints. NativeCapture is the current quantized display observation;
 	// neither value independently authorizes completion.
-	ProgressMillis      int64                       `json:"progress_millis"`
-	NativeCapture       *publicEventCaptureProgress `json:"native_capture,omitempty"`
-	CompletedAt         int64                       `json:"completed_at"`
-	Participated        bool                        `json:"participated"`
-	Rewarded            bool                        `json:"rewarded"`
-	Pending             bool                        `json:"pending"`
-	Percent             int32                       `json:"percent"`
-	Wave                int                         `json:"wave"`
-	owner               *selectedAccountCore
-	occupied            bool
-	ringPresent         bool
-	ringPlayers         int32
-	objectInactive      bool
-	lastObjectSequence  uint32
-	lastCaptureSequence uint32
-	captureOwner        *selectedAccountCore
-	captureGeneration   int32
-	captureBaseline     bool
-	queuedCapture       []*publicEventCaptureObservation
-	lastMonitorSequence uint32
-	monitorOwner        *selectedAccountCore
-	queuedMonitor       *publicEventMonitorObservation
-	lastTick            time.Time
-	published           *selectedAccountCore
-	publishedPhase      publicEventPhase
-	publishedWave       int
-	publishedPlayers    ObjectivePlayerMask
-	retainedPhase       publicEventPhase
-	retainedWave        int
-	publication         *publicEventPublication
+	ProgressMillis int64                       `json:"progress_millis"`
+	NativeCapture  *publicEventCaptureProgress `json:"native_capture,omitempty"`
+	CompletedAt    int64                       `json:"completed_at"`
+	Participated   bool                        `json:"participated"`
+	Rewarded       bool                        `json:"rewarded"`
+	// Aggregate monitor/capture feedback cannot attribute a group member's
+	// participation. This occurrence retains that limit after departure/reload;
+	// the next occurrence starts a fresh eligibility decision.
+	UnattributedParticipation bool   `json:"unattributed_participation,omitempty"`
+	ParticipationEpoch        uint64 `json:"participation_epoch,omitempty"`
+	RewardDisposition         string `json:"reward_disposition,omitempty"`
+	Pending                   bool   `json:"pending"`
+	Percent                   int32  `json:"percent"`
+	Wave                      int    `json:"wave"`
+	owner                     *selectedAccountCore
+	occupied                  bool
+	ringPresent               bool
+	ringPlayers               int32
+	objectInactive            bool
+	lastObjectSequence        uint32
+	lastCaptureSequence       uint32
+	captureOwner              *selectedAccountCore
+	captureGeneration         int32
+	captureBaseline           bool
+	queuedCapture             []*publicEventCaptureObservation
+	lastMonitorSequence       uint32
+	monitorOwner              *selectedAccountCore
+	queuedMonitor             *publicEventMonitorObservation
+	lastTick                  time.Time
+	published                 *selectedAccountCore
+	publishedPhase            publicEventPhase
+	publishedWave             int
+	publishedPlayers          ObjectivePlayerMask
+	retainedPhase             publicEventPhase
+	retainedWave              int
+	publication               *publicEventPublication
 }
 
 type publicEventCaptureProgress struct {
@@ -202,17 +210,81 @@ type patrolPublicEvents struct {
 	dirty    bool
 }
 
+// The original activity's scoped store remains the checkpoint authority when
+// a guest adopts its instance ID or the native replication leader changes.
+// Per-character reward requests retain their separate ownership checks.
+type publicEventPersistence struct {
+	owner     string
+	instance  string
+	selection DirectorSelection
+	store     *db.Store
+}
+
+func (a *activityInstance) publicEventParticipationContext() (epoch uint64, grouped, foreignOwner bool) {
+	if a.group == nil {
+		return 0, false, false
+	}
+	g := a.group
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	var participants int
+	for view, admitted := range g.admitted {
+		if admitted && !view.retired {
+			participants++
+		}
+	}
+	return g.publicEventJoinEpoch, participants > 1, g.publicEventStore != nil && g.publicEventStore.owner != a.owner
+}
+
+// Caller holds the activity/group event serializer. A reservation alone is
+// insufficient: this exact facade must have its own admitted primary and main.
+func (a *activityInstance) publicEventCheckpointOwner(s *Session) (*publicEventPersistence, error) {
+	if s == nil {
+		return nil, fmt.Errorf("public events lack owned persistence")
+	}
+	if a.group == nil {
+		if s == nil || s.server == nil || s.server.Store == nil {
+			return nil, fmt.Errorf("public events lack owned persistence")
+		}
+		return &publicEventPersistence{owner: a.owner, instance: a.id, selection: a.selection, store: s.server.Store}, nil
+	}
+	g := a.group
+	main := s.associatedMain()
+	current := main != nil && main.missionInstance() == a
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	persistence := g.publicEventStore
+	if a.retired || !g.admitted[a] || !current || main.closed.Load() || g.mains[a] != main ||
+		persistence == nil || persistence.store == nil || persistence.instance != a.id || persistence.selection != a.selection {
+		return nil, fmt.Errorf("public event checkpoint lacks exact admitted group owner")
+	}
+	return persistence, nil
+}
+
 func (a *activityInstance) loadPublicEvents(ctx context.Context, s *Session) error {
-	if a.publicEvents != nil {
-		return nil
-	}
-	ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
-	if !ownerKnown || s.server == nil || s.server.Store == nil {
-		return fmt.Errorf("public events lack owned persistence")
-	}
-	saved, err := s.server.Store.LoadPublicEventCheckpoint(ctx, ownerAccount, ownerCharacter, a.id)
+	persistence, err := a.publicEventCheckpointOwner(s)
 	if err != nil {
 		return err
+	}
+	ownerAccount, ownerCharacter, ownerKnown := strings.Cut(persistence.owner, "/")
+	if !ownerKnown || ownerAccount == "" || ownerCharacter == "" {
+		return fmt.Errorf("public events lack owned persistence")
+	}
+	saved, err := persistence.store.LoadPublicEventCheckpoint(ctx, ownerAccount, ownerCharacter, persistence.instance)
+	if err != nil {
+		return err
+	}
+	if a.group != nil {
+		a.group.mu.Lock()
+		a.group.publicEventJoinEpoch = max(a.group.publicEventJoinEpoch, saved.ParticipationEpoch)
+		a.group.mu.Unlock()
+		if a.group.publicEvents != nil {
+			a.publicEvents = a.group.publicEvents
+			return nil
+		}
+	}
+	if a.publicEvents != nil {
+		return nil
 	}
 	state := &patrolPublicEvents{Revision: saved.Revision, Events: map[int32]*patrolPublicEvent{}}
 	if len(saved.State) > 0 {
@@ -224,20 +296,27 @@ func (a *activityInstance) loadPublicEvents(ctx context.Context, s *Session) err
 		}
 	}
 	a.publicEvents = state
+	if a.group != nil {
+		a.group.publicEvents = state
+	}
 	return nil
 }
 func (a *activityInstance) persistPublicEvents(ctx context.Context, s *Session) error {
+	persistence, err := a.publicEventCheckpointOwner(s)
+	if err != nil {
+		return err
+	}
 	state := a.publicEvents
 	if state == nil || !state.dirty {
 		return nil
 	}
-	ownerAccount, ownerCharacter, _ := a.ownerIdentity()
+	ownerAccount, ownerCharacter, _ := strings.Cut(persistence.owner, "/")
 	data, err := json.Marshal(state.Events)
 	if err != nil {
 		return err
 	}
-	if err := s.server.Store.SavePublicEventCheckpoint(ctx, db.PublicEventCheckpointRequest{
-		AccountID: ownerAccount, CharacterID: ownerCharacter, InstanceID: a.id, PreviousRevision: state.Revision, State: data,
+	if err := persistence.store.SavePublicEventCheckpoint(ctx, db.PublicEventCheckpointRequest{
+		AccountID: ownerAccount, CharacterID: ownerCharacter, InstanceID: persistence.instance, PreviousRevision: state.Revision, State: data,
 	}); err != nil {
 		return err
 	}
@@ -308,6 +387,13 @@ func (a *activityInstance) publicEventInput(ctx context.Context, main, source *S
 		a.publicEvents.Events[index] = event
 		a.publicEvents.dirty = true
 	}
+	joinEpoch, grouped, foreignOwner := a.publicEventParticipationContext()
+	if event.Phase == publicEventDeploy || event.Phase == publicEventDefend {
+		if !event.UnattributedParticipation && (grouped || foreignOwner || joinEpoch != event.ParticipationEpoch) {
+			event.UnattributedParticipation = true
+			a.publicEvents.dirty = true
+		}
+	}
 	site, ok := publicEventSiteByID(candidates, event.SiteID)
 	if !ok {
 		source.mu.Unlock()
@@ -377,6 +463,9 @@ func (a *activityInstance) publicEventInput(ctx context.Context, main, source *S
 		event.ProgressMillis, event.CompletedAt = 0, 0
 		event.NativeCapture = nil
 		event.Participated, event.Rewarded = false, false
+		event.UnattributedParticipation = grouped || foreignOwner
+		event.ParticipationEpoch = joinEpoch
+		event.RewardDisposition = ""
 		event.clearRingPresence()
 		event.objectInactive = false
 		event.lastObjectSequence, event.lastMonitorSequence = 0, 0
@@ -401,7 +490,13 @@ func (a *activityInstance) publicEventInput(ctx context.Context, main, source *S
 		return err
 	}
 	if event.Phase == publicEventSuccess && !event.Rewarded {
-		if event.Participated {
+		if event.UnattributedParticipation || grouped || foreignOwner || joinEpoch != event.ParticipationEpoch {
+			// Do not relabel an aggregate guest/party observation as the
+			// original owner's participation or retry an impossible private
+			// owner request forever. Native success/result still settles.
+			event.UnattributedParticipation = true
+			event.RewardDisposition = publicEventRewardUnattributed
+		} else if event.Participated {
 			ownerAccount, ownerCharacter, _ := a.ownerIdentity()
 			result, _, err := source.server.Store.ApplyRelicWarsatCompletion(ctx, db.RelicWarsatCompletionRequest{
 				AccountID: ownerAccount, CharacterID: ownerCharacter, InstanceID: a.id,

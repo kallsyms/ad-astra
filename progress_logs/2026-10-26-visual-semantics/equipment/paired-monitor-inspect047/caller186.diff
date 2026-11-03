@@ -1,0 +1,359 @@
+--- progress_logs/2026-10-26-visual-semantics/equipment/paired-monitor-inspect047/entry175.py
++++ progress_logs/2026-10-26-visual-semantics/equipment/paired-monitor-inspect047/entry186.py
+@@ -12,22 +12,25 @@
+ from pathlib import Path
+ import re
+ import sqlite3
++import socket
++from bounded_shutdown186 import close_owned
+ import subprocess
+ import threading
+ import time
+ 
+-RAM = Path('/run/user/1000/d1-monitor-inspect047-pair')
+-ROOT = Path('/home/nickgregory/d1-visual-semantics-20261026/equipment/paired-monitor-inspect047')
++RAM = None
++ROOT = None
+ CONTROL = '/run/tools/rpcs3ctl.py'
+ ELF = '/run/client/rpcs3/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf'
+ ELF_SHA = '81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c'
+ BINARY_SHA = '5eb4ac8f80b82e279d2d2a187e3dda209e0864a7ca88f1bbbfbbc78be4689ca0'
+-CLIENTS = {
+-    'leader': dict(character=0x2000000021F35EC8, other=0x2000000031F35EC8,
+-                   start=519848012, ip='172.30.186.20'),
+-    'follower': dict(character=0x2000000031F35EC8, other=0x2000000021F35EC8,
+-                     start=519848017, ip='172.30.186.21'),
++CHARACTERS = {
++    'leader': dict(character=0x2000000021F35EC8, other=0x2000000031F35EC8),
++    'follower': dict(character=0x2000000031F35EC8, other=0x2000000021F35EC8),
+ }
++CLIENTS = {}
++RUNTIME = None
++PREFLIGHT = None
+ FLOOR = [-296.5524597167969, -351.0046691894531, -0.8623203635215759]
+ INSIDE = [-296.6849060058594, -352.5979309082031]
+ GROUND = [-297.29290771484375, -359.6213073730469, -0.5]
+@@ -59,31 +62,55 @@
+         self.sequence = 0
+         self.lock = threading.Lock()
+         self.spawn = {}
++        self.first_refusal = None
++        self.abort = threading.Event()
+         for who in CLIENTS:
+             (RAM / who / 'evidence' / ('window-' + label)).mkdir(exist_ok=False)
+ 
+-    def command(self, who, label, command, allowed_failure=False):
++    def fail(self):
++        with self.lock:
++            if self.first_refusal is None:
++                self.first_refusal = time.monotonic()
++        self.abort.set()
++
++    def run_guarded(self, function, *arguments):
++        try:
++            return function(*arguments)
++        except BaseException:
++            self.fail()
++            raise
++
++    def command(self, who, label, command, allowed_failure=False, cleanup=False):
+         with self.lock:
+             self.sequence += 1
+             name = '%03d-%s-%s' % (self.sequence, who or 'host', label)
++        require(cleanup or not self.abort.is_set(), 'another required guard already refused')
+         began = time.time()
+-        prefix = ['docker', 'exec', 'd1-equipment-monitor047-' + who + '127'] if who else []
+-        result = subprocess.run(prefix + command, capture_output=True, text=True, timeout=35)
++        prefix = ['docker', 'exec', CLIENTS[who]['cid']] if who else []
++        try:
++            result = subprocess.run(prefix + command, capture_output=True, text=True, timeout=8)
++        except subprocess.TimeoutExpired as error:
++            self.fail()
++            (self.directory/(name+'.timeout.json')).write_text(json.dumps(dict(
++                command=prefix+command,error=repr(error),uncertain_action_not_retried=True),indent=2))
++            raise
+         (self.directory / (name + '.stdout')).write_text(result.stdout)
+         (self.directory / (name + '.stderr')).write_text(result.stderr)
+         with self.lock:
+             record = json.dumps(dict(name=name, command=prefix+command,
+                 began=began, ended=time.time(), exit_code=result.returncode))+'\n'
+-            for path in (self.directory/'commands.jsonl', ROOT/'setup'/('entry175-'+self.label+'.jsonl')):
++            for path in (self.directory/'commands.jsonl', ROOT/'setup'/('entry186-'+self.label+'.jsonl')):
+                 with path.open('a') as stream:
+                     stream.write(record)
+-        require(result.returncode == 0 or allowed_failure, name + ' refused; no dependent action')
++        if result.returncode != 0 and not allowed_failure:
++            self.fail()
++            raise RuntimeError(name + ' refused; immediate owned shutdown follows')
+         return result
+ 
+     def guard(self, who, label, baseline=True):
+         row = CLIENTS[who]
+         path = self.guest + '/' + label + '.json'
+-        command = ['python3', '/run/helpers/guard_player047.py', '--pid', '36',
++        command = ['python3', '/run/helpers/guard_player186.py', '--pid', str(row['pid']),
+                    '--start', str(row['start']), '--character', hex(row['character']),
+                    '--other-character', hex(row['other']), '--output', path]
+         if baseline and who in self.spawn:
+@@ -122,8 +149,8 @@
+     def monitor(self, who, label, baseline=None, setup=False):
+         row = CLIENTS[who]
+         path = self.guest + '/' + label + '.json'
+-        command = ['python3', '/run/monitor/read_monitor046.py', '--tools', '/run/tools',
+-            '--pid', '36', '--start-ticks', str(row['start']), '--character', hex(row['character']),
++        command = ['python3', '/run/monitor/read_monitor185.py', '--tools', '/run/tools',
++            '--pid', str(row['pid']), '--start-ticks', str(row['start']), '--character', hex(row['character']),
+             '--other-character', hex(row['other']), '--image-elf', ELF,
+             '--image-sha256', ELF_SHA, '--output', path]
+         if baseline:
+@@ -155,29 +182,48 @@
+     def await_world(self):
+         """No input while ordinary launch loads. Bind only its real group receipt."""
+         until = time.time()+180
++        cameras_pending = None
+         while time.time() < until:
+             currents = []
++            camera_ready = []
+             for who, row in CLIENTS.items():
+                 code = '''import json,sys
+ sys.path.insert(0,'/run/tools')
+ from rpcs3_assist_probe import process_identity
+ from rpcs3_transition_state import verify_peer
+ from rpcs3ctl import PineClient
+-assert process_identity()==(36,%d)
+-verify_peer(28012,36)
++from rpcs3_memory import pose_snapshot
++assert process_identity()==(%d,%d)
++verify_peer(28012,%d)
+ c=PineClient(28012)
+ assert c.query_string('uuid')=='PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a'
+ assert c.status()['status']=='running'
+ p=c.read('read32',0x01abc8ac)
+ current=c.read('read32',p+0x90) if 0x10000<=p<0x70000000-0x94 and p%%4==0 else None
+-assert process_identity()==(36,%d)
+-print(json.dumps(dict(current=current,process=[36,%d])))
+-''' % (row['start'], row['start'], row['start'])
++camera=pose_snapshot(c) if current==8 else None
++assert process_identity()==(%d,%d)
++print(json.dumps(dict(current=current,process=[%d,%d],camera=camera)))
++''' % (row['pid'],row['start'],row['pid'],row['pid'],row['start'],row['pid'],row['start'])
+                 sample = json.loads(self.command(who,'await-current-'+str(self.sequence),
+                     ['python3','-c',code]).stdout)
+                 currents.append(sample['current'])
++                camera=sample['camera']
++                camera_ready.append(camera is not None and camera['camera_mode']==4
++                                    and camera['player_index']==0)
+             if currents == [8,8]:
+-                text = (RAM/'server-runtime127/stdout127.log').read_text()
++                # Current precedes player camera creation in actual176. This
++                # bounded loading precondition is not a qualified entity read.
++                # Stop within30s if it never reaches the known first-person
++                # form; never spend this interval researching source in-world.
++                if not all(camera_ready):
++                    if cameras_pending is None:
++                        cameras_pending=time.monotonic()
++                    if time.monotonic()-cameras_pending>=10:
++                        self.first_refusal=cameras_pending
++                        raise RuntimeError('both Current8 cameras did not settle within10s')
++                    time.sleep(.2)
++                    continue
++                text = SERVER_LOG.read_text()
+                 matches = re.findall(r'msg="mission fireteam peers reserved" instance_id=(\S+) session=\S+ participants=(\d+)',text)
+                 # This log counts the reservation identities, not the native
+                 # effective-player mask. Both real eligible rows are mandatory
+@@ -199,29 +245,40 @@
+             time.sleep(2)
+         raise RuntimeError('ordinary paired Current8 did not arrive in180s')
+ 
+-    def entry(self, instance):
+-        require(hashlib.sha256((RAM/'bin/server127').read_bytes()).hexdigest() == BINARY_SHA,
++    def preflight_deployment(self):
++        require(hashlib.sha256(SERVER_BINARY.read_bytes()).hexdigest() == BINARY_SHA,
+                 'normal127 binary differs')
+         for who, row in CLIENTS.items():
+             inspect = json.loads(self.command(None, who+'-inspect',
+-                ['docker', 'inspect', 'd1-equipment-monitor047-'+who+'127']).stdout)[0]
+-            require(inspect['State']['Running'] and
+-                inspect['NetworkSettings']['Networks']['d1-equipment-monitor-inspect047']['IPAddress'] == row['ip'],
++                ['docker', 'inspect', CLIENTS[who]['cid']]).stdout)[0]
++            require(inspect['Id'] == row['cid'] and inspect['State']['Running'] and
++                inspect['NetworkSettings']['Networks'][NETWORK]['IPAddress'] == row['ip'],
+                 'actual running namespace/address differs')
+-            # A first post-load read may precede physics creation. These are
+-            # complete read-only attempts, before any ownership/write baseline.
+-            # Once qualified, every later guard holds that exact identity.
+-            for attempt in range(3):
+-                try:
+-                    observed = self.guard(who, 'spawn-ready-%d'%attempt, baseline=False)
+-                    break
+-                except RuntimeError:
+-                    if attempt==2:
+-                        raise
+-                    time.sleep(.5)
+-            self.spawn[who] = observed
+-            source = RAM/who/self.guest.removeprefix('/run/')/('spawn-ready-%d.json'%attempt)
+-            (source.parent/'spawn.json').write_bytes(source.read_bytes())
++        server=RUNTIME['server']
++        inspected=json.loads(self.command(None,'server-inspect',
++            ['docker','inspect',server['cid']]).stdout)[0]
++        require(inspected['Id']==server['cid'] and inspected['State']['Running'] and
++            inspected['NetworkSettings']['Networks'][NETWORK]['IPAddress']==server['ip'],
++            'actual running server namespace differs')
++        raw=self.command(None,'actual-server-argv',
++            ['docker','exec',server['cid'],'cat','/proc/1/cmdline']).stdout
++        require(hashlib.sha256(raw.encode()).hexdigest()==PREFLIGHT['server_argv_sha256'],
++                'actual serving argv differs from this deployment preflight')
++        argv=raw.rstrip('\0').split('\0')
++        require('-insecure-local-auth' in argv and '-shared-tower' in argv
++                and '-local-account-bindings' in argv, 'required normal paired serve flags absent')
++        binding=argv[argv.index('-local-account-bindings')+1]
++        raw=self.command(None,'actual-account-bindings',
++            ['docker','exec',server['cid'],'cat',binding]).stdout
++        require(hashlib.sha256(raw.encode()).hexdigest()==PREFLIGHT['bindings_sha256'],
++                'actual IP/account mapping differs from deployment preflight')
++
++    def entry(self, instance):
++        self.preflight_deployment()
++        for who, row in CLIENTS.items():
++            # No source-research grace or repeated setup after a required
++            # guard refusal. The caller closes its frozen owned CIDs below.
++            self.spawn[who] = self.guard(who, 'spawn', baseline=False)
+             discovery = json.loads(self.command(who, 'physics-discovery',
+                 ['python3', CONTROL, 'memory', 'actor', '--physics-component', 'auto']).stdout)
+             require(discovery['physics']['owner'] == self.spawn[who]['identity']['guardian'],
+@@ -235,7 +292,7 @@
+             r' site=moon_world/1/25211add/pf_event_countdown_dropship\[0\] occurrence=(\d+)')
+         until, deployed = time.time()+120, None
+         while time.time() < until:
+-            matches = pattern.findall((RAM/'server-runtime127/stdout127.log').read_text())
++            matches = pattern.findall(SERVER_LOG.read_text())
+             if matches:
+                 require(len(matches) == 1 and int(matches[0][1]) > 0, 'ambiguous occurrence')
+                 deployed = datetime.fromisoformat(matches[0][0].replace('Z', '+00:00')).timestamp()
+@@ -248,7 +305,7 @@
+         require(deployed is not None and time.time() <= deployed+38, 'ordinary deployment absent/late')
+         time.sleep(max(0, deployed+33-time.time()))
+         target_command = ['python3', '/run/tools/rpcs3_interaction_target.py', '--key', '25211add',
+-                          '--index', '41', '--expected-config', '0x80d5e3bc', '--pid', '36']
++                          '--index', '41', '--expected-config', '0x80d5e3bc', '--pid', str(CLIENTS['leader']['pid'])]
+         first = None
+         for index in range(5):
+             require(time.time() <= deployed+38, 'grounding budget elapsed')
+@@ -276,14 +333,14 @@
+                 '--position', *map(str,FLOOR), '--angles', '4.630000114440918', '0',
+                 '--output', self.guest+'/known-floor-hop.json'])
+         with ThreadPoolExecutor(max_workers=2) as pool:
+-            futures = [pool.submit(hop, who) for who in CLIENTS]
++            futures = [pool.submit(self.run_guarded,hop,who) for who in CLIENTS]
+             for future in futures:
+                 future.result()
+         # Ordinary separation stays on the already measured corridor.
+         with ThreadPoolExecutor(max_workers=2) as pool:
+-            futures = [pool.submit(self.move, 'follower', 'outside-separation',
++            futures = [pool.submit(self.run_guarded,self.move, 'follower', 'outside-separation',
+                        [-296.38336181640625, -348.9523620605469]),
+-                       pool.submit(self.move, 'leader', 'ordinary-contact', INSIDE)]
++                       pool.submit(self.run_guarded,self.move, 'leader', 'ordinary-contact', INSIDE)]
+             for future in futures:
+                 future.result()
+         for who in CLIENTS:
+@@ -317,7 +374,7 @@
+                 self.guard(who, 'measure-ready')
+                 log = (self.directory/(who+'-video.log')).open('x')
+                 logs.append(log)
+-                videos.append(subprocess.Popen(['docker','exec','d1-equipment-monitor047-'+who+'127',
++                videos.append(subprocess.Popen(['docker','exec',CLIENTS[who]['cid'],
+                     'ffmpeg','-nostdin','-n','-f','x11grab','-framerate','10','-video_size','1280x720',
+                     '-i',':99','-t','80','-c:v','libx264','-preset','ultrafast','-crf','25',
+                     '-pix_fmt','yuv420p',self.guest+'/continuous.mp4'],stdout=log,stderr=subprocess.STDOUT))
+@@ -365,21 +422,60 @@
+  os.kill(pid,signal.SIGINT)
+ print(json.dumps(dict(stopped=[dict(pid=p,start=s) for p,s,r in found])))
+ ''' % (self.guest+'/continuous.mp4')
+-                    self.command(who, 'stop-owned-recorder', ['python3','-c',stop])
++                    self.command(who, 'stop-owned-recorder', ['python3','-c',stop],cleanup=True)
+                     video.wait(timeout=8)
+             for log in logs:
+                 log.close()
+ 
+ 
++
++def configure_runtime(runtime):
++    """Only a newly frozen actual deployment may supply future CID/IP/PID data.
++
++    The original184 values are deliberately not accepted as silent defaults.
++    Normal argv/account/bootstrap preflight remains a separate required receipt.
++    """
++    global ROOT, RAM, CLIENTS, NETWORK, SERVER_LOG, SERVER_BINARY, RUNTIME, PREFLIGHT
++    require(runtime.get('kind')=='monitor046-owned-deployment', 'exact runtime schema required')
++    require(socket.gethostname().split('.')[0]==runtime['host'], 'actual host differs')
++    require(set(runtime['clients'])=={'leader','follower'}, 'exact two clients required')
++    for who,row in runtime['clients'].items():
++        require(re.fullmatch(r'[0-9a-f]{64}',row['cid']) and row['pid']>0 and row['start']>0,
++                'full owned CID and actual PID/start are required')
++        require(row['character']==CHARACTERS[who]['character'] and row['other']==CHARACTERS[who]['other'],
++                'actual selected character contract differs')
++    require(len({x['cid'] for x in runtime['clients'].values()})==2
++            and len({x['ip'] for x in runtime['clients'].values()})==2, 'clients are not distinct')
++    require(re.fullmatch(r'[0-9a-f]{64}',runtime['server']['cid'])
++            and runtime['server']['cid'] not in {x['cid'] for x in runtime['clients'].values()},
++            'server must have its own full frozen CID')
++    preflight=Path(runtime['preflight']['path'])
++    require(hashlib.sha256(preflight.read_bytes()).hexdigest()==runtime['preflight']['sha256'],
++            'actual argv/account/namespace preflight receipt differs')
++    proof=json.loads(preflight.read_text())
++    require(proof.get('status')=='PASS' and proof.get('runtime_clients')==runtime['clients']
++            and proof.get('server_cid')==runtime['server']['cid'],
++            'preflight does not cover this exact CID/IP/account deployment')
++    ROOT=Path(runtime['root']);RAM=Path(runtime['ram'])
++    CLIENTS=runtime['clients'];NETWORK=runtime['network']
++    SERVER_LOG=Path(runtime['server']['log']);SERVER_BINARY=Path(runtime['server']['binary'])
++    RUNTIME=runtime;PREFLIGHT=proof
++
++
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--runtime', type=Path, required=True)
+     parser.add_argument('--label', required=True)
+     parser.add_argument('--instance')
+     parser.add_argument('--entry-label')
+     parser.add_argument('--await-launch', action='store_true')
+     args = parser.parse_args()
+-    window = Window(args.label)
++    runtime = json.loads(args.runtime.read_text())
++    configure_runtime(runtime)
++    window = None
+     try:
++        window = Window(args.label)
++        window.preflight_deployment()
+         require(sum(map(bool,(args.instance,args.entry_label,args.await_launch)))==1,
+                 'exactly one actual entry instance, awaiting launch, or prior entry label required')
+         if args.instance or args.await_launch:
+@@ -387,8 +483,25 @@
+         else:
+             window.measure(args.entry_label)
+     except BaseException as error:
+-        (window.directory/'refused.json').write_text(json.dumps(dict(error=repr(error),time=time.time(),
+-            limit='No automatic action retry. Inspect actual receipts before restoration/closure.'),indent=2))
++        first = window.first_refusal if window is not None else None
++        first = first if first is not None else time.monotonic()
++        refusal = dict(error=repr(error),time=time.time(),
++            limit='No source research or field retry before immediate exact-owned shutdown.')
++        if window is not None:
++            try:
++                (window.directory/'refused.json').write_text(json.dumps(refusal,indent=2))
++            except OSError as record_error:
++                # An exhausted evidence filesystem cannot prevent cleanup.
++                refusal['record_error']=repr(record_error)
++        try:
++            outcome = close_owned(runtime, first)
++        except BaseException as cleanup_error:
++            outcome = dict(closed=False,closed_within30s=False,
++                error=repr(cleanup_error),elapsed_since_first_refusal=time.monotonic()-first,
++                limit='Cleanup refused or missed its budget; no closed-state pass is inferred.')
++        path = ROOT/'setup'/('automatic-close186-'+str(time.time_ns())+'.json')
++        path.write_text(json.dumps(dict(refusal=refusal,shutdown=outcome),indent=2)+'\n')
++        require(outcome['closed_within30s'], 'owned close missed its30-second target; see actual receipt')
+         raise
+ 
+ 

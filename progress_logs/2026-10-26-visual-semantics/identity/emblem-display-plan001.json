@@ -1,0 +1,63 @@
+{
+  "status": "source_and_fixture_plan_only",
+  "executor": "identity",
+  "canonical_owner": "equipment",
+  "canonical_case": "equipment::equipment.native.emblem.character_display_association",
+  "source_id": "sym_fc491410443586760dc8d85c",
+  "prior_evidence": "emblem-display-prior-evidence001.json",
+  "question": "Can the owned World CharacterDisplay.Emblem alone select the Character header emblem/banner when the actual equipped emblem and other display copies stay Officer Crest?",
+  "incremental_value": "Root71 already accepts the name and observational World association. The only proposed addition is independent attribution to this shared-display scalar. No repeat equip, all-emblem, compact, broad-selected, participation or peer acceptance is requested.",
+  "native_contract": {
+    "world_schema": "808017fd",
+    "path": "/4/2",
+    "child_schema": "80801923",
+    "typed_leaf": "bapwire.CharacterDisplay.Emblem (*int16)",
+    "typed_sequence": [826, 829, 826],
+    "encoded_sequence": [33594, 33597, 33594],
+    "source_transform": "storedCharacterDisplay converts equipped raw kind using int16(uint16(raw)^0x8000); CharacterDisplay.WriteTo applies signed16 bias0x8000. Public hashes are independent content identities."
+  },
+  "fixture": {
+    "reuse": "Independent consistent copy of the retained own subclass-slot003 setup; original exact DB and sidecars remain unchanged.",
+    "account": "local-account / 4000000007bad13f",
+    "character": "titan-light8 / 200000000ef35ec8 / Titan Exo masculine",
+    "level": 20,
+    "light": 335,
+    "character_level_xp": 148000,
+    "equipped_emblem": {"key": "60000019d42416ad", "name": "Officer Crest", "raw_kind": 33594},
+    "alternate_display_only": {"name": "Rune of the Disciple", "raw_kind": 33597, "public_hash": 776529032},
+    "preflight": "Pin exact stopped source/copy DB paths, hashes, WAL/journal state, integrity/FKs and retained rows; verify exact slot12 and display826 baseline. Settle ordinary selection/quest projection before measured A. No grant, equip, talent, progression or account-history mutation is needed for the display-only selector.",
+    "prerequisite_limit": "Inherited history1212 is disclosed fixture preparation. No earned progression or production milestone correctness claim."
+  },
+  "minimal_private_delta_proposed": {
+    "scope": "One independent private source copy with an exact owned-fixture guard. Override a local CharacterDisplay copy only at projectStoredWorldMetadata's World display write; keep storedCharacterDisplay, ordinary selected/compact constructors and participation producers unchanged.",
+    "refresh": "Use the existing ordinary C01f8 reload/reselection path from the fraction contrast, with the same close/reselect/open-Character lifecycle in A, B and A2. Do not publish a new generic packet route or add a persistent peer hook.",
+    "guard": "Exact account/character key and held fixture snapshot; enum restricted to826 or829; malformed/foreign/changed-baseline request refuses. Missing fixture uses ordinary production value. Pin source diff/hash and focused independent native decode before any deployment.",
+    "not_implemented": true,
+    "no_current_build_or_runtime_authorization_inferred": true
+  },
+  "held": [
+    "All selected, compact, roster and participation display copies remain baseline Officer Crest; subscription/resource sequences may advance normally and are recorded separately from child bodies.",
+    "All20 equipped item keys/kinds including slot12, item containers/references, all talents, currencies, appearance, quest/history/progression state and DB rows remain baseline.",
+    "World root4 siblings LevelFraction and GrimoireScore, root3 level/build/equipment/stat/ability data and all remaining World leaves remain identical. Only /4/2 may change.",
+    "Same Character header screen and framing, ordinary menu lifecycle and healthy input/traffic qualification in each leg. No fireteam tab, Inspect, combat or active actors/equipment slot is involved."
+  ],
+  "measurement": [
+    "A: ordinary826, original P0/selected/compact/participation traffic and full Character header image; establish fixed Officer slot12 and record current display siblings.",
+    "B: private World-only829, identical ordinary reload and Character open; independently decode actual original publication and confirm sole World /4/2 change and no superseding826 before the original screenshot.",
+    "A2: World-only826 through the identical lifecycle; require full World child equality to measured A and restored header if a visible contrast occurred.",
+    "Separate original cleanup: disable/remove the private request, stop only owned A client/server, restore original launcher/profile/config/DB bindings and verify original hashes. A2 is not substituted for original fixture restoration."
+  ],
+  "acceptance_and_limits": [
+    "A reversible header emblem/banner change with the sole delivered World leaf supports a scoped causal association in this owned Character UI. No native cache application claim follows solely from outgoing packets.",
+    "If the correctly refreshed header remains Officer while only World changes, retain a scoped insensitive/inconclusive result and the accepted Root71 association. Do not call Emblem unused or wrong; do not add a blind selected/participation sweep.",
+    "Stop on altered siblings, stale/uncertain publication, wrong target or actual native liveness failure. Recover ordinary cursor/menu placement within a healthy phase rather than treating timing scripts as exact UI state.",
+    "No broad shared-codec or other-channel promotion; no whole-image equality claim for animated UI."
+  ],
+  "ownership_and_scheduling": "Equipment confirms no later scalar-only test or active emblem work. Identity proposes own a3950x A/RPCNrow1 only, currently stopped; no GPU, Go or RE lease acquired. Source/build and runtime scheduling remain for root coordination after current owners release.",
+  "source_reads": [
+    {"path": "internal/bapwire/resource_lifecycle.go", "sha256": "f8563889fae83347b52a6f40177be07b12e4394d705afc1e80e650ba9b7ed8a6", "role": "80801923 definition and biased signed16 writer"},
+    {"path": "v2/internal/bap/resource_lifecycle.go", "sha256": "d394014588dcc152e9e6fd33f6483a92780f8f4fad31cf00999b9aadc2046ca5", "role": "equipped-kind conversion and distinct session constructors"},
+    {"path": "v2/internal/bap/stored_metadata.go", "sha256": "4c8e6a4cc78f82ef0452ede52db6384d174d7264ba465fb3d8ed89068a0c0dd1", "role": "exact proposed World-only local write site; shared default untouched"},
+    {"path": "v2/internal/investment/api_items.json", "sha256": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96", "role": "installed legal definitions from prior source contract"}
+  ]
+}

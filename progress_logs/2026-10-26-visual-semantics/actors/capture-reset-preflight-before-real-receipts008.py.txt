@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+"""Execute every batch phase, real request IO and receipt parse without a game."""
+import copy
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import sys
+import tempfile
+import types
+
+import preflight_moon_capture_reader as fixture_source
+
+
+class Clock:
+    def __init__(self, advance):
+        self.elapsed, self.advance = 0.0, advance
+
+    def time(self):
+        return 1800000000 + self.elapsed
+
+    def monotonic(self):
+        return self.elapsed
+
+    def sleep(self, seconds):
+        self.elapsed += seconds
+        self.advance(seconds)
+
+
+def load(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def run_case(directory, name):
+    fixture_source.install_stubs()
+    here = Path(__file__).resolve().parent
+    reader = load(here / "read_moon_capture.py", "capture_reader_fixture")
+    sys.modules["read_moon_capture"] = reader
+    batch_module = load(here / "run_moon_capture_batch.py", "capture_batch_fixture")
+    memory, entry, handle, owner, component, asset, scene_clock, target = fixture_source.fixture(reader, True, 2, 0)
+    held = reader.read_capture(memory, entry, handle, owner, 1, 108000, 2, True)
+    held.update(process=[123, 456], guardian=0x77FB800A)
+    player = dict(address=0x60100000, position=[1, 2, 3], angles=[0, 0], quaternion=[0, 0, 0, 1])
+    qualification = dict(process=[123, 456], guardian=0x77FB800A, player=copy.deepcopy(player), occurrence=1, defense_reset_revision=3)
+    if name == "post_Ghost_view_success":
+        player["angles"] = [0.1, 0.2]
+        player["position"][2] -= 0.00000006
+    reader.PineClient = lambda port: memory
+    reader.process_identity = lambda: (123, 456)
+    reader.verify_peer = lambda port, pid: None
+    reader.player_snapshot = lambda client, guardian: (copy.deepcopy(player), guardian)
+    memory.query_string = lambda key: reader.UUID
+    memory.put(0x01ABC8AC, 0x65000000)
+    memory.put(0x65000090, 8)
+    memory.put(component + 0x31, 0, 1)
+    memory.put(component + 0x2C, 5, 1)
+    memory.put(component + 0x21, 0, 1)
+    memory.put(component + 0x38, 3)
+    memory.put(component + 0x28, 106800)
+    if name in ("post_Ghost_delayed_success", "post_Ghost_missing_ack"):
+        memory.put(component + 0x31, 1, 1)
+        memory.put(component + 0x2C, 0, 1)
+        memory.put(component + 0x21, 255, 1)
+        memory.put(component + 0x38, 2)
+        memory.put(component + 0x28, 108000)
+    root = directory / name
+    (root / "probe/requests").mkdir(parents=True)
+    request_ids, seen = [], set()
+    state = dict(Generation=1, Enabled=True, Arguments=[
+        dict(filter=dict(Field0=1, Reference=dict(Key=0x25211ADD, Variant=33, Index=222), Field2=1, Field3=True)),
+        dict(capture=dict(Revision=1, ResetRevision=3, HoldReset=False, Unknown0C=0,
+                          Filter=dict(Key=0x25211ADD, Variant=33, Index=222)))])
+    identity = dict(session_id="owned-session", activity="moon-patrol-offline", occurrence=1,
+                    generation=1, object_generation=1, current=dict(Index=8, Kind=1), epoch=0)
+
+    def advance(seconds):
+        if name == "post_Ghost_delayed_success" and clock.elapsed >= 0.6 and memory.read("read32", component + 0x38) == 2:
+            memory.put(component + 0x31, 0, 1)
+            memory.put(component + 0x2C, 5, 1)
+            memory.put(component + 0x21, 0, 1)
+            memory.put(component + 0x38, 3)
+            memory.put(component + 0x28, 107940)
+        if name == "post_Ghost_unstable" and seconds == 0.2:
+            player["angles"][0] += 0.01
+        if name == "post_Ghost_owner_change" and seconds == 0.4:
+            memory.put(component + 0x1C, owner + 1)
+        if memory.read("read8", component + 0x31) == 0 and name != "frozen_clock":
+            remaining = memory.read("read32", component + 0x28)
+            memory.put(component + 0x28, max(0, remaining - int(seconds * 600)))
+        path = root / "probe/request.json"
+        if not path.exists():
+            return
+        request = json.loads(path.read_text())
+        if request["case_id"] in seen:
+            return
+        seen.add(request["case_id"])
+        request_ids.append(request["case_id"])
+        assert request["domain"] == "public_capture" and request["registry"] == 0x25211ADD
+        assert request["family"] == 4 and request["expected_session_id"] == "owned-session"
+        before = copy.deepcopy(state)
+        if request["action"] == "publish":
+            field = request["field"].removeprefix("/")
+            state["Arguments"][1]["capture"][field] = request["value"]
+            capture = state["Arguments"][1]["capture"]
+            if capture["ResetRevision"] > memory.read("read32", component + 0x38):
+                was_held = bool(memory.read("read8", component + 0x31))
+                memory.put(component + 0x38, capture["ResetRevision"])
+                memory.put(component + 0x31, int(capture["HoldReset"]), 1)
+                memory.put(component + 0x2C, 0 if capture["HoldReset"] else 5, 1)
+                memory.put(component + 0x21, 255 if capture["HoldReset"] else 0, 1)
+                if capture["HoldReset"] or was_held:
+                    memory.put(component + 0x28, 108000)
+        result = dict(identity, before=before, original=before, prepared=copy.deepcopy(state), committed=copy.deepcopy(state))
+        status = "observed" if request["action"] == "capture" else "written"
+        binary = "a" * 64
+        if name == "wrong_receipt_session":
+            result["session_id"] = "another-session"
+        if name == "wrong_binary":
+            binary = "b" * 64
+        if name == "uncertain_writer" and "N-newer" in request["case_id"]:
+            status = "publication_error_state_may_be_uncertain"
+        receipt = dict(case_id=request["case_id"], status=status, binary_sha256=binary, result=result)
+        with (root / "probe/receipts.jsonl").open("a") as out:
+            out.write(json.dumps(receipt) + "\n")
+        if name == "contact_loss" and "B-equal" in request["case_id"]:
+            memory.put(component + 0x24, 0)
+        if name == "elapsed_bound" and "N-newer" in request["case_id"]:
+            memory.put(component + 0x28, 108000 - 18 * 600)
+        if name == "owner_change" and "N-newer" in request["case_id"]:
+            memory.put(component + 0x1C, owner + 1)
+        if name == "pose_change" and "N-newer" in request["case_id"]:
+            player["position"][0] += 0.1
+        if name == "scene_change" and "N-newer" in request["case_id"]:
+            memory.put(0x65000090, 16)
+        if name == "process_change" and "N-newer" in request["case_id"]:
+            reader.process_identity = lambda: (124, 456)
+        if name == "recorder_stops" and "N-newer" in request["case_id"]:
+            recording["status"] = "exported"
+        if name == "newer_control_resets" and "N-newer" in request["case_id"]:
+            memory.put(component + 0x28, 108000)
+
+    clock = Clock(advance)
+    batch_module.time = clock
+    reader.time = clock
+
+    def screenshot(command, **kwargs):
+        assert command[1:3] == ["/run/tools/rpcs3ctl.py", "screenshot"]
+        assert command[-1] == "--full-screen"
+        Path(command[3]).write_bytes(b"OFFLINE_PLACEHOLDER_NOT_VISUAL_EVIDENCE")
+        clock.sleep(0.08)
+        return types.SimpleNamespace(returncode=0)
+
+    batch_module.subprocess = types.SimpleNamespace(run=screenshot, DEVNULL=-3)
+    recording = dict(status="recording", container="d1-visual-semantics-actors-20261026-client", pid=99,
+                     directory="/run/shots/d1-recording-1", capture="/run/shots/d1-recording-1/capture.mkv")
+    batch_module.check_recording = lambda data: batch_module.validate_recording(data, "ffmpeg", data["capture"].encode(), 1024)
+    batch = batch_module.CaptureBatch(root, root / "case001", qualification, dict(entry=entry),
+                                      held, "owned-session", "a" * 64, recording)
+    try:
+        batch.run()
+    except RuntimeError as error:
+        if name in ("success", "post_Ghost_view_success", "post_Ghost_delayed_success"):
+            raise
+        assert not (root / "case001/completed.json").exists()
+        return dict(case=name, kind="refusal", error=str(error), requests=request_ids,
+                    final_authority=state["Arguments"][1]["capture"], elapsed=clock.elapsed)
+    if name not in ("success", "post_Ghost_view_success", "post_Ghost_delayed_success"):
+        raise AssertionError("batch accepted " + name)
+    completed = json.loads((root / "case001/completed.json").read_text())
+    assert request_ids == ["CAPTURE001-" + phase for phase in [
+        "A-capture", "N-newer-same-false", "B-equal-true", "C-newer-true", "D-equal-false", "E-newer-false"]]
+    assert len(list((root / "case001").glob("*.png"))) == 6
+    assert state["Arguments"][1]["capture"]["HoldReset"] is False
+    assert state["Arguments"][1]["capture"]["ResetRevision"] == 6
+    assert completed["samples"] > 30 and completed["elapsed_wall"] < 43
+    post_Ghost = json.loads((root / "case001/post-Ghost-qualification.json").read_text())
+    assert post_Ghost["pre_Ghost"] == qualification
+    assert post_Ghost["measured"]["player"] == player
+    if name == "post_Ghost_view_success":
+        assert post_Ghost["pre_Ghost"]["player"] != post_Ghost["measured"]["player"]
+    return dict(case=name, kind="success", requests=request_ids, samples=completed["samples"],
+                screenshots=6, elapsed=clock.elapsed, final_reset=6, final_held=False)
+
+
+def main():
+    cases = []
+    with tempfile.TemporaryDirectory(prefix="d1-capture-batch-offline-") as directory:
+        for name in ["success", "post_Ghost_view_success", "post_Ghost_delayed_success", "post_Ghost_missing_ack",
+                     "post_Ghost_unstable", "post_Ghost_owner_change",
+                     "wrong_receipt_session", "wrong_binary", "uncertain_writer", "contact_loss", "elapsed_bound",
+                     "owner_change", "pose_change", "scene_change", "process_change", "recorder_stops", "newer_control_resets", "frozen_clock"]:
+            cases.append(run_case(Path(directory), name))
+    here = Path(__file__).resolve().parent
+    batch_module = load(here / "run_moon_capture_batch.py", "capture_recorder_validation")
+    recording = dict(status="recording", container="d1-visual-semantics-actors-20261026-client", pid=99,
+                     directory="/run/shots/d1-recording-1", capture="/run/shots/d1-recording-1/capture.mkv")
+    for invalid in ["wrong_container", "wrong_pid_command", "empty_video", "other_directory"]:
+        candidate = copy.deepcopy(recording)
+        command, size = candidate["capture"].encode(), 1024
+        if invalid == "wrong_container":
+            candidate["container"] = "another-lane"
+        elif invalid == "wrong_pid_command":
+            command = b"another-process"
+        elif invalid == "empty_video":
+            size = 0
+        else:
+            candidate["directory"] = "/run/shots/another-recording"
+        try:
+            batch_module.validate_recording(candidate, "ffmpeg", command, size)
+        except RuntimeError as error:
+            cases.append(dict(case=invalid, kind="recorder_refusal", error=str(error)))
+        else:
+            raise AssertionError("invalid original recorder accepted")
+    result = dict(files={name: hashlib.sha256((here / name).read_bytes()).hexdigest() for name in (
+        "run_moon_capture_batch.py", "read_moon_capture.py", "preflight_moon_capture_reader.py", "preflight_moon_capture_batch.py")},
+        cases=cases,
+        checks="All six actual file-request/receipt/phase paths run offline, with the complete source/contact/rate/elapsed reader. Timed success restores only authored Boolean with monotonic revision; twelve phase/writer/ownership/progress failures and four recorder failures stop without automatic further requests or restoration.",
+        limits="Synthetic read-only memory, server receipts, time and screenshots. No native/visual result. Actual PID/PINE/recording process and readable oracle remain live launch qualifications.")
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()

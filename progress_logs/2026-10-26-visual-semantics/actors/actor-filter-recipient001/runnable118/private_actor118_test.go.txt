@@ -1,0 +1,220 @@
+package bap
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"reflect"
+	"testing"
+	"time"
+)
+
+func actor118TestInput(t *testing.T) (visualSemanticsProbeRequest, visualProbeBaseline, actor118Snapshot) {
+	t.Helper()
+	player := initialPlayerSensorState(0x200000000ef35ec8)
+	player.LevelMetric, player.Team = 53.5, 2
+	player.ObjectTokens = []uint32{7, 9}
+	player.Adjustments = []PlayerAdjustment{{Unknown00: 7, Unknown04: 9}}
+	playerKey := StorySensorKey{Key: crotasEndCommonRegistry, Variant: 12, Index: 4}
+	lifetime := crotasEndPhaseLifetime(4)
+	core := &selectedAccountCore{Catalog: "crotas-end", Role: SelectedAccountPrimaryStream,
+		Story: &storyMissionState{Kind: "crotas-end"}, Published: true, ClientSceneInitialized: true,
+		PlayerCharacterKey: player.CharacterKey,
+		Admission:          &ActivityAdmissionLayout{Registry: crotasEndCommonRegistry, FirstPlayer: 4, PlayerSlots: 16, Lifetime: 3, Timer: 2, Scoreboard: 0, ExperienceIndex: -1, LifetimePhase: ActivityLifetimePlaying},
+		MissionAuthority: map[StorySensorKey]missionSensorState{
+			playerKey: missionPlayerState{player}, actor118Key: actor118Original(),
+			actor118ActorKey: ActorSensorState{Enabled: true},
+			actor118HolderKey: HolderSensorState{Filter: SensorReference{Registry: actor118Key.Key, Family: 33, Index: 61}},
+			{Key: crotasEndCommonRegistry, Variant: 16, Index: 3}: lifetime,
+		}}
+	core.Join.Identity.CharacterKey = player.CharacterKey
+	core.PhaseScenes.occurrence = 2
+	activity := &activityInstance{kind: "crotas-end"}
+	session := &Session{id: "owned-inside-session", activity: activity, selectedCore: core, selectedCoreOwned: true,
+		resourceJoinGeneration: 7, restorationSocket: 1, outbound: make(chan outboundBatch, 2),
+		conn: &storyPartialWriteConn{}, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	current := bubbleReference{Ordinal: 0, Index: 32, Hash: EmptyDefinitionHash}
+	session.towerBubble.current = &current
+	activity.sockets[0] = session
+	snapshot, _, err := actor118Current(core, actor118Key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	blob, err := json.Marshal(snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseline := visualProbeBaseline{Session: session, Core: core, Activity: activity, Generation: 7, Occurrence: 2,
+		Current: current, Key: actor118Key, Domain: actor118Domain, State: blob}
+	request := visualSemanticsProbeRequest{CaseID: "actor118-test", BaselineID: "original", Action: "publish", Scope: "activity", Domain: actor118Domain,
+		Catalog: "crotas-end", Registry: actor118Key.Key, Family: 33, SensorName: "of_invulnerable",
+		ExpectedSessionID: session.id, Field: "/Predicates/0/Actor", Value: json.RawMessage(`{"Registry":2166136261,"Family":-1,"Index":-1}`), DeadlineUnixMilli: time.Now().Add(3 * time.Second).UnixMilli()}
+	return request, baseline, snapshot
+}
+
+func TestActor118DesiredRejectsOtherPredicatesAndReferences(t *testing.T) {
+	r, _, _ := actor118TestInput(t)
+	if got, err := actor118Desired(r, actor118Original()); err != nil || !reflect.DeepEqual(got, actor118State(actor118Null)) {
+		t.Fatal("exact null Actor refused", err)
+	}
+	for _, value := range []string{
+		`{"Registry":1372727977,"Family":2,"Index":38}`,
+		`{"Registry":1372727977,"Family":12,"Index":37}`,
+		`{"Registry":1372727978,"Family":2,"Index":37}`,
+		`{"Registry":2166136261,"Family":2,"Index":37}`,
+		`{"Registry":2166136261,"Family":-1,"Index":-1,"Extra":1}`, `null`,
+	} {
+		r.Value = json.RawMessage(value)
+		if _, err := actor118Desired(r, actor118Original()); err == nil {
+			t.Fatalf("foreign or malformed reference accepted: %s", value)
+		}
+	}
+	r.Value = json.RawMessage(`{"Registry":2166136261,"Family":-1,"Index":-1}`)
+	for _, field := range []string{"/Predicates", "/Predicates/0/Unknown00", "/Predicates/1/Actor"} {
+		r.Field = field
+		if _, err := actor118Desired(r, actor118Original()); err == nil {
+			t.Fatal("another selector/leaf accepted", field)
+		}
+	}
+}
+
+type actor118Outcome struct {
+	result any
+	err    error
+}
+
+func actor118Start(t *testing.T, request visualSemanticsProbeRequest, baseline visualProbeBaseline) <-chan actor118Outcome {
+	t.Helper()
+	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{request.BaselineID: baseline}}
+	done := make(chan actor118Outcome, 1)
+	baseline.Activity.mu.Lock()
+	baseline.Session.mu.Lock()
+	go func() {
+		result, err := fixture.applyActor118Locked(request, baseline.Activity, baseline.Session, baseline.Core, map[string]any{})
+		baseline.Activity.mu.Unlock()
+		done <- actor118Outcome{result, err}
+	}()
+	return done
+}
+
+func TestActor118ActualWholeWriterSequence(t *testing.T) {
+	r, b, original := actor118TestInput(t)
+	// Warm the ordinary catalogue/projector before starting the finite requests.
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	warm := make(chan error, 1)
+	go func() {
+		warm <- b.Activity.projectStoryCommands(ctx, "actor118-warm", []storySensorCommand{
+			{Role: 1, Registry: actor118Key.Key, Name: "of_invulnerable", Family: 33, State: actor118Original()},
+		})
+	}()
+	if err := finishStoryBatch(b.Session, nextStoryBatch(t, ctx, b.Session)); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-warm; err != nil {
+		t.Fatal(err)
+	}
+	for index, step := range []struct {
+		action, field, value string
+	}{
+		{"publish", "/Predicates/0/Actor", `{"Registry":1372727977,"Family":2,"Index":37}`},
+		{"publish", "/Predicates/0/Actor", `{"Registry":2166136261,"Family":-1,"Index":-1}`},
+		{"publish", "/Predicates/0/Actor", `{"Registry":1372727977,"Family":2,"Index":37}`},
+		{"restore", "", ""},
+	} {
+		r.CaseID = fmt.Sprintf("actor118-writer-%d", index)
+		r.Action, r.Field, r.Value = step.action, step.field, json.RawMessage(step.value)
+		r.DeadlineUnixMilli = time.Now().Add(3 * time.Second).UnixMilli()
+		done := actor118Start(t, r, b)
+		batch := nextStoryBatch(t, ctx, b.Session)
+		rows := feedbackBatchRows(t, batch)
+		if len(rows) != 1 || rows[0].RowKind != SASensorAuthUpdate {
+			t.Fatal("not one complete S05")
+		}
+		parsed, err := parseSensorInitializationRecords(rows[0].Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		targets := 0
+		for _, record := range parsed.Records {
+			if record.Key == actor118Key {
+				targets++
+				if record.Bits != 96 {
+					t.Fatal("unexpected full F33 extent", record.Bits)
+				}
+			} else if record.Key.Variant != 15 {
+				t.Fatal("uncontrolled companion", record.Key)
+			}
+		}
+		if targets != 1 {
+			t.Fatal("missing or duplicate target")
+		}
+		if err := finishStoryBatch(b.Session, batch); err != nil {
+			t.Fatal(err)
+		}
+		got := <-done
+		if got.err != nil || !b.Activity.storyApplied["visual-probe/"+r.CaseID] {
+			t.Fatal("whole writer did not acknowledge", got.err)
+		}
+		current, _, err := actor118Current(b.Core, b.Key)
+		if err != nil || !reflect.DeepEqual(current.Retained, original.Retained) ||
+			!reflect.DeepEqual(current.Effective, original.Effective) ||
+			!reflect.DeepEqual(current.Holder, original.Holder) || !reflect.DeepEqual(current.Lifetime, original.Lifetime) ||
+			!reflect.DeepEqual(current.Actor, original.Actor) {
+			t.Fatal("held complete authority changed", err)
+		}
+		t.Logf("ACTOR118_WRITER step=%d action=%s field=%s body_hex=%s", index, r.Action, r.Field, hex.EncodeToString(rows[0].Body))
+	}
+	if !reflect.DeepEqual(b.Core.MissionAuthority[b.Key], actor118Original()) {
+		t.Fatal("authored filter not restored")
+	}
+}
+
+func TestActor118ExpiredQueueCannotWriteOrRetry(t *testing.T) {
+	r, b, _ := actor118TestInput(t)
+	r.DeadlineUnixMilli = time.Now().Add(time.Second).UnixMilli()
+	done := actor118Start(t, r, b)
+	outer, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	var batch outboundBatch
+	select {
+	case batch = <-b.Session.outbound:
+	case outcome := <-done:
+		t.Fatal("did not reach delayed queue", outcome.err)
+	case <-outer.Done():
+		t.Fatal("did not queue")
+	}
+	timer := time.NewTimer(time.Until(time.UnixMilli(r.DeadlineUnixMilli)) + time.Millisecond)
+	defer timer.Stop()
+	<-timer.C
+	connection := b.Session.conn.(*storyPartialWriteConn)
+	if err := finishStoryBatch(b.Session, batch); !errors.Is(err, errStoryPublicationScope) {
+		t.Fatal("expired queued frame passed", err)
+	}
+	if outcome := <-done; outcome.err == nil || outcome.result == nil || connection.writes != 0 {
+		t.Fatal("expiry lost uncertainty or reached transport", outcome.err)
+	}
+	if err := b.Activity.projectStoryCommands(outer, "visual-probe/"+r.CaseID, nil); !errors.Is(err, errStoryPublicationScope) {
+		t.Fatal("expired frozen work revived", err)
+	}
+}
+
+func TestActor118GuardRefusesOwnershipAndSiblingDrift(t *testing.T) {
+	for _, mutate := range []func(*visualProbeBaseline){
+		func(b *visualProbeBaseline) { b.Session.resourceJoinGeneration++ },
+		func(b *visualProbeBaseline) { b.Session.towerBubble.sensorEpoch++ },
+		func(b *visualProbeBaseline) { b.Session.towerBubble.current.Index = 8 },
+		func(b *visualProbeBaseline) { b.Core.MissionAuthority[actor118HolderKey] = HolderSensorState{} },
+		func(b *visualProbeBaseline) { b.Core.MissionAuthority[actor118ActorKey] = ActorSensorState{} },
+		func(b *visualProbeBaseline) { b.Core.MissionAuthority[b.Key] = ObjectFilterState{} },
+	} {
+		r, b, before := actor118TestInput(t)
+		guard := &actor118Guard{Baseline: b, Before: before, After: before, Deadline: r.DeadlineUnixMilli}
+		mutate(&b)
+		if err := guard.validateStoryPublication(b.Session, b.Core); err == nil {
+			t.Fatal("ownership or held sibling drift passed")
+		}
+	}
+}

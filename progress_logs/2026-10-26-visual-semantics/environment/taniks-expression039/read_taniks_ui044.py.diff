@@ -1,0 +1,11 @@
+--- read_taniks_ui043.py
++++ read_taniks_ui044.py
+@@ -277,7 +277,7 @@
+     diagnostic.update(player=player, local_ordinal=local_ordinal, hud=native_hud)
+     diagnostic["stage"] = "target_entity"
+     from rpcs3_mission_target import current_target
+-    target = current_target(client, binding["target_owner"], 0x80D547D3)
++    target = current_target(client, binding["target_owner"], 0x80D54778)
+     diagnostic["target"] = target
+     diagnostic["stage"] = "expression"
+     expression = expression_binding(read, target["entity"], target["owner"])

@@ -1,0 +1,49 @@
+package app
+
+// Private shared-Tower fixture routing. Not production authentication or source.
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"net"
+	"os"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func environmentPairLocalLogin(store *db.Store, bindingsFile string) (func(context.Context, string, time.Time) ([]byte, error), error) {
+	data, err := os.ReadFile(bindingsFile)
+	if err != nil {
+		return nil, err
+	}
+	var bindings map[string]string
+	if err := json.Unmarshal(data, &bindings); err != nil {
+		return nil, err
+	}
+	if len(bindings) != 2 || bindings["172.30.236.20"] != "local-account" ||
+		bindings["172.30.236.21"] != "presentation-shared" {
+		return nil, fmt.Errorf("private pair login requires the exact two leased account bindings")
+	}
+	for _, account := range bindings {
+		if _, err := store.WithAccount(context.Background(), account); err != nil {
+			return nil, err
+		}
+	}
+	return func(ctx context.Context, remoteAddr string, expires time.Time) ([]byte, error) {
+		host, _, err := net.SplitHostPort(remoteAddr)
+		if err != nil {
+			return nil, fmt.Errorf("private pair login requires a socket peer address: %w", err)
+		}
+		account, allowed := bindings[host]
+		if !allowed {
+			return nil, fmt.Errorf("socket peer has no private pair lease")
+		}
+		view, err := store.WithAccount(ctx, account)
+		if err != nil {
+			return nil, err
+		}
+		return view.IssueLocalLogin(ctx, expires)
+	}, nil
+}

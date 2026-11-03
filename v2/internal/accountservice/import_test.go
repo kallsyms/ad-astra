@@ -161,7 +161,7 @@ func TestAccountServiceToGameImport(t *testing.T) {
 	foundDyes := false
 	for _, item := range items {
 		if item.RuntimeKeyHex == talents[0].RuntimeKeyHex {
-			foundDyes = len(item.Dyes) == 1 && item.Dyes[0].Channel == 5 && item.Dyes[0].Color == 4276
+			foundDyes = len(item.Dyes) == 1 && item.Dyes[0].PaletteLookupIndex == 5 && item.Dyes[0].Color == 4276
 		}
 	}
 	if !foundDyes {

@@ -8,9 +8,10 @@ import (
 // InteractionIncident is native 80802f35, used by event2805. The target is
 // an authored interaction token, not a runtime entity or sensor array index.
 type InteractionIncident struct {
-	Header    SensorIncidentHeader
-	Player    SensorIncidentPlayer
-	Target    uint32
+	Header SensorIncidentHeader
+	Player SensorIncidentPlayer
+	Target uint32
+	// Position reports the interaction component's computed use point.
 	Position  [3]float32
 	Unknown60 uint32
 }

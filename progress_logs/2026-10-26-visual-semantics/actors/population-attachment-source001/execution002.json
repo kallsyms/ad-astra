@@ -1,0 +1,51 @@
+{
+  "argv": [
+    "/usr/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-population-attachment-witness001/overlay002.json",
+    "./v2/internal/bap",
+    "-run",
+    "^TestVisualPopulationAttachmentWitness001$",
+    "-count=1",
+    "-timeout=90s",
+    "-v"
+  ],
+  "cwd": "/tmp/d1-general-vault-take001/combined-private-source004",
+  "env": {
+    "GOMAXPROCS": "2",
+    "VISUAL_POPULATION_ATTACHMENT_OUTPUT": "/tmp/d1-population-attachment-witness001/actual-records002.jsonl"
+  },
+  "helper_sha256": "4c91027b01f8f5c35021db9b7e624ea1cfe7ffce3ce934612221f80943172184",
+  "reference_source_sha256": "bdae6ce7160e80d834399c81fe48987158ba88bf78b4676e94c1be83c3306858",
+  "started_unix": 1793477193.3606143,
+  "prior_attempt": "execution001.json: helper used incorrect Go field names Variant/Key instead of Family/Registry; compilation refused before any record was produced",
+  "exit_code": 0,
+  "finished_unix": 1793477238.5135741,
+  "record_count": 39,
+  "labels": [
+    "aKellRisingFixedActor.Attachment",
+    "cerberusFixedActor.Attachment",
+    "crotasEndAbyssRoute.attachment",
+    "darkBeyondFixedActor.Attachment",
+    "dustPalaceFlayer.Attachment",
+    "fallenSaberPopulation.Attachment",
+    "fistOfCrotaFixedActor.Attachment",
+    "lastArrayFixedActor.Attachment",
+    "nexusApproachGroup.Attachment",
+    "nexusPopulationForSnapshot.literal@52.attachment",
+    "nexusRetireRuinsSupport.literal@120.attachment",
+    "shadowFixedActor.Attachment",
+    "shrineOryxFixedActor.Attachment",
+    "summoningPitsSquad.Attachment",
+    "swordCrotaFixedActor.Attachment",
+    "undyingMindFixedActor.Attachment",
+    "wakeningFixedActor.Attachment",
+    "willHillsideThrallCommands.literal@117.Attachment",
+    "willOfCrotaPopulation.Attachment"
+  ],
+  "stdout_sha256": "7b045de18ebf3fe431badbb4ff581f638a6ebec33e627da9d08044e68ec206cd",
+  "failure_lines": []
+}

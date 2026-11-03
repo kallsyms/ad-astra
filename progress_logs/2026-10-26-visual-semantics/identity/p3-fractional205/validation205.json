@@ -1,0 +1,89 @@
+{
+  "status": "PASS",
+  "steps": [
+    {
+      "label": "focused-A",
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-json",
+        "-count=1",
+        "-run",
+        "^(TestP3Fractional205WholePublication|TestRosterDatabaseMembershipAndIdentity)$",
+        "./v2/internal/bap"
+      ],
+      "returncode": 0,
+      "started_unix": 1793581489.2421901,
+      "finished_unix": 1793581537.1861181,
+      "log": "/tmp/d1-p3-fractional205/focused-A.log",
+      "log_sha256": "33e8781609271d850281e5fcbc0ea4167989b2bc5495717594ffacc642410253"
+    },
+    {
+      "label": "focused-B",
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-json",
+        "-count=1",
+        "-run",
+        "^(TestP3Fractional205WholePublication|TestRosterDatabaseMembershipAndIdentity)$",
+        "./v2/internal/bap"
+      ],
+      "returncode": 0,
+      "started_unix": 1793581537.1863465,
+      "finished_unix": 1793581539.8722143,
+      "log": "/tmp/d1-p3-fractional205/focused-B.log",
+      "log_sha256": "19a0504919f334e633650e8e34f649f17f1338fbdcb7735006de6779682ddb4d"
+    },
+    {
+      "label": "focused-A2",
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-json",
+        "-count=1",
+        "-run",
+        "^(TestP3Fractional205WholePublication|TestRosterDatabaseMembershipAndIdentity)$",
+        "./v2/internal/bap"
+      ],
+      "returncode": 0,
+      "started_unix": 1793581539.8723757,
+      "finished_unix": 1793581542.5800438,
+      "log": "/tmp/d1-p3-fractional205/focused-A2.log",
+      "log_sha256": "e8bbaf4dca5abbc597223fbaf0eb69ca8035ad247c90725e835cbc74ba6b8089"
+    },
+    {
+      "label": "staticcheck",
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "returncode": 0,
+      "started_unix": 1793581542.5802145,
+      "finished_unix": 1793581617.7459536,
+      "log": "/tmp/d1-p3-fractional205/staticcheck.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "build",
+      "argv": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-o",
+        "/tmp/d1-p3-fractional205/server205",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "returncode": 0,
+      "started_unix": 1793581617.7462113,
+      "finished_unix": 1793581621.030087,
+      "log": "/tmp/d1-p3-fractional205/build.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "input_sha256": "eae61c39021355155f5ec747dff12e1b8f0df13d2e0f979e7df138f5f4564fd4",
+  "source_unchanged": true,
+  "binary_bytes": 162628932,
+  "binary_sha256": "84410178e153a0055499589f481b567b16c84d16e38ad54933ad59617fd5d510"
+}

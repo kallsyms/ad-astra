@@ -1,0 +1,9 @@
+{
+  "scope": "Read-only prior completed own launcher flag check; no launch or credential material",
+  "launcher": "/home/nickgregory/d1-visual-semantics-20261026/environment/nvidia-cold013/setup/completed-013-start-server.sh",
+  "sha256": "148ddd768d0c45429dfef85e4558ec5ad9b00d9689b4a37b2e920f94606cd457",
+  "insecure_local_signon_flag_present": true,
+  "seed_none": true,
+  "source_note": "Prior launcher uses insecure-local-auth. Frozen v2/internal/app/server.go sets BAP RequireAuthentication=!cfg.InsecureLocalAuth, so that prior launcher does NOT satisfy the new strict-auth entry/publisher guards. Do not reuse this auth mode silently or weaken guards. A disposable, verified RPCN3 identity binding to the owned local-account is the next source-backed setup prerequisite.",
+  "decision": "Root explicitly permits the already-qualified isolated local-auth mode for this visual fixture. Current007 adopts that exact known mode plus one-client/sole-account/native-owner guards; no identity-table adaptation, production auth change or further old236 lookup is planned."
+}

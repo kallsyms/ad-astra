@@ -1,0 +1,39 @@
+{
+  "id": "P39-quiet-return-controls1394",
+  "status": "PASS",
+  "cases": [
+    {
+      "name": "actual_empty_body_then_valid",
+      "status": "qualified_after_readonly_settle",
+      "read_attempts": 3,
+      "owner_checks": 3,
+      "retry_admission_seconds": 0.2,
+      "writes": 0
+    },
+    {
+      "name": "foreign_owner_refuses",
+      "status": "refused",
+      "read_attempts": 0,
+      "owner_checks": 1,
+      "retry_admission_seconds": 0,
+      "writes": 0
+    },
+    {
+      "name": "unknown_error_refuses",
+      "status": "refused",
+      "read_attempts": 1,
+      "owner_checks": 1,
+      "retry_admission_seconds": 0,
+      "writes": 0
+    },
+    {
+      "name": "bounded_discovery_exhausts",
+      "status": "refused",
+      "read_attempts": 21,
+      "owner_checks": 21,
+      "retry_admission_seconds": 2.0,
+      "writes": 0
+    }
+  ],
+  "fixture": "Exact failed1383 standard read-only CLI response and actual successful same-owner physics output; no native access or write."
+}

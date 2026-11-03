@@ -15,7 +15,8 @@ type selectedAccountDeparture struct {
 	generation    uint64
 	selection     DirectorSelection
 	revision      uint32
-	sourceMapSlot *uint8 // Pre-retirement Current; terminal cleanup never restores it.
+	sourceMapSlot *uint8                         // Pre-retirement Current; terminal cleanup never restores it.
+	entityClaims  *departedEntityAuthorityClaims // Own-source whole-written claims, attached only after successful leave.
 }
 
 const selectedAccountEntityPurge SelectedAccountKind = 0x1a
@@ -37,7 +38,7 @@ func (s *Session) handleDepartedSelectedAccountTail(req SelectedAccountRequest) 
 	if !departed {
 		return false, nil
 	}
-	descriptiveSnapshot := false
+	descriptiveSnapshot, claimPurge, terminalTowerWithdrawal := false, false, false
 	switch req.Kind {
 	case SAMembershipAcknowledgement:
 		if len(req.Body) != 4 {
@@ -47,6 +48,7 @@ func (s *Session) handleDepartedSelectedAccountTail(req SelectedAccountRequest) 
 		terminal := receipt.core != nil && receipt.core.Role == SelectedAccountCurrentWorldStream && terminalDepartedWorldWithdrawal(req.Body)
 		if receipt.core != nil && receipt.core.Role == SelectedAccountPrimaryStream {
 			terminal = terminalDepartedPrimaryWithdrawal(req.Body)
+			terminalTowerWithdrawal = terminal && receipt.selection == towerActivity
 		}
 		if !terminal {
 			s.mu.Lock()
@@ -61,8 +63,9 @@ func (s *Session) handleDepartedSelectedAccountTail(req SelectedAccountRequest) 
 			return true, fmt.Errorf("departed entity abdication is not empty owned auxiliary cleanup")
 		}
 	case selectedAccountEntityPurge:
-		if !terminalDepartedEntityPurge(receipt.core, req.Body) {
-			return true, fmt.Errorf("departed entity purge is not owned Results cleanup")
+		claimPurge = terminalDepartedClaimPurge(receipt, req.Body)
+		if !terminalDepartedEntityPurge(receipt.core, req.Body) && !claimPurge {
+			return true, fmt.Errorf("departed entity purge is not owned departure cleanup")
 		}
 	}
 	main := s.associatedMain()
@@ -72,7 +75,17 @@ func (s *Session) handleDepartedSelectedAccountTail(req SelectedAccountRequest) 
 	main.resourcePublishMu.Lock()
 	defer main.resourcePublishMu.Unlock()
 	main.mu.Lock()
-	current := !main.closed.Load() && main.resourceActivity.Generation == receipt.generation && main.resourceActivity.Selection == receipt.selection
+	activity := main.resourceActivity
+	selectionMatches := activity.Selection == receipt.selection
+	if (claimPurge || terminalTowerWithdrawal) && activity.CharacterDeselected && activity.Selection == (DirectorSelection{}) {
+		// Change-character clears P0/P2 before native C0e/C1a or the final
+		// empty Tower C15. Both are classified cleanup after the drained
+		// leave; neither can restore authority or start a new admission.
+		lease, exists := main.activityServiceLeases[s.id]
+		selectionMatches = exists && lease.Session == s && lease.Generation == receipt.generation &&
+			lease.Role == receipt.core.Role && lease.Token == receipt.token
+	}
+	current := !main.closed.Load() && activity.Generation == receipt.generation && selectionMatches
 	if descriptiveSnapshot {
 		lease, exists := main.activityServiceLeases[s.id]
 		current = current && exists && lease.Session == s && lease.Role == SelectedAccountCurrentWorldStream &&
@@ -152,6 +165,28 @@ func terminalDepartedEntityAbdication(receipt *selectedAccountDeparture, body []
 	return err == nil && mask.SourceMapSlot == *receipt.sourceMapSlot && mask.Entities == ([entityMaskBytes]byte{})
 }
 
+// Tower frame1867 purges the exact claim written at frame1861, after its C0e
+// leave at frame1865. The retired stream must not regain a wire or emit another
+// authority acknowledgement. Accept only a nonempty matching claim from the
+// departed source; the caller still validates owner, token and generation.
+func terminalDepartedClaimPurge(receipt *selectedAccountDeparture, body []byte) bool {
+	if receipt == nil || receipt.core == nil || !receipt.core.Published ||
+		receipt.sourceMapSlot == nil || receipt.entityClaims == nil ||
+		receipt.entityClaims.sourceMapSlot != *receipt.sourceMapSlot {
+		return false
+	}
+	purge, err := parseEntityAuthorityPurge(body)
+	if err != nil {
+		return false
+	}
+	for _, claim := range receipt.entityClaims.claims {
+		if entityPurgeMatchesClaim(purge, claim) {
+			return true
+		}
+	}
+	return false
+}
+
 // Gate Lord's completed Results leave sends C0e1995, C241998, then C1a1999.
 // The last body has native kind5 and only entity49 set. Its kind's broader
 // meaning is unresolved. Accept only this captured shape class after committed
@@ -208,16 +243,22 @@ func terminalDepartedWorldWithdrawal(body []byte) bool {
 	return authority.Flags != nil && *authority.Flags == 0 && terminalDepartedWorldReference(authority.Current)
 }
 
-// Trial6 primary idle exit (frames6265/6266) clears both references and the
-// membership flags. Primary terminal feedback continues to require identity
-// absence; auxiliary tails permit only the unapplied field0 discriminator.
+// After a completed primary leave, cleared Current plus flags0 anchors inert
+// withdrawal feedback. Optional references must also be clear; optional state
+// and sideband flags must be zero. Omission is a delta, not new authority, and
+// none of these fields is applied to the retired core. Trial6 frame6266 and
+// Crota frame1965 capture full and sparse instances of this same contract.
 func terminalDepartedPrimaryWithdrawal(body []byte) bool {
 	authority, ok := decodeWorldAuthority(body)
-	return ok && authority.WorldPresent && authority.Current != nil && authority.Requested != nil &&
-		authority.Flags != nil && *authority.Flags == 0 && authority.State != nil && *authority.State == 0 &&
-		authority.OtherFlags == nil && authority.ResetState == nil && authority.SliceTransitionState == nil &&
-		len(authority.Identity) == 0 && len(authority.IdentityArrays) == 0 &&
-		terminalDepartedWorldReference(authority.Current) && terminalDepartedWorldReference(authority.Requested)
+	if !ok || !authority.WorldPresent || authority.Current == nil ||
+		authority.Flags == nil || *authority.Flags != 0 || authority.ResetState != nil || authority.SliceTransitionState != nil ||
+		len(authority.Identity) != 0 || len(authority.IdentityArrays) != 0 ||
+		!terminalDepartedWorldReference(authority.Current) {
+		return false
+	}
+	return (authority.Requested == nil || terminalDepartedWorldReference(authority.Requested)) &&
+		(authority.OtherFlags == nil || *authority.OtherFlags == 0) &&
+		(authority.State == nil || *authority.State == 0)
 }
 
 func terminalDepartedWorldReference(reference *worldReference) bool {

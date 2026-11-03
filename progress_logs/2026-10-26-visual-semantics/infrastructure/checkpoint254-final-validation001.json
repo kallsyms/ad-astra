@@ -1,0 +1,192 @@
+{
+  "id": "infrastructure.checkpoint254_final_validation001",
+  "created_utc": "2026-10-31T04:27:39.389775+00:00",
+  "checkpoint": {
+    "path": "infrastructure/checkpoint-refresh-254.json",
+    "bytes": 34358,
+    "sha256": "070a0551f2fff95bb226ae392e754d62fb433098dcba9b6c205cabb5fe76ab06"
+  },
+  "status": "passed",
+  "git_diff_check": {
+    "command": "git diff --check",
+    "exit_code": 0,
+    "completed_after_pointer_document_writes": true
+  },
+  "untracked_metadata_whitespace_checked": true,
+  "existing_regressions": {
+    "command": "python3 -m unittest tools.tests.test_merge_visual_semantics_inventory",
+    "tests": 34,
+    "passed": true
+  },
+  "builders": {
+    "existing_four": true,
+    "all_exit_zero": true,
+    "runs_each": 1
+  },
+  "source_inputs_verified": {
+    "master": 61,
+    "owner_readers": 5,
+    "total": 66
+  },
+  "prior_immutable_hashes_checked": 55,
+  "immutable252_and_all_prior_hashes_unchanged": true,
+  "zero_integrity_and_link_warnings": {
+    "definition_gaps": 0,
+    "unresolved_case_links": 0,
+    "unlinked_results": 0,
+    "open_handoffs": 0,
+    "ownership_cycles": 0,
+    "review_conflicts": 0,
+    "warnings": 0,
+    "unresolved_consumer_joins": 0
+  },
+  "all_status_warning_annotations_zero": true,
+  "same338_and281_IDs": true,
+  "frozen8599_and_six_postfrozen_occurrences_separate": true,
+  "only_master_case_changes": [
+    [
+      "presentation::JoinPolicy.Privacy=0",
+      "not-run",
+      "verified-causal"
+    ],
+    [
+      "presentation::JoinPolicy.Privacy=1",
+      "not-run",
+      "verified-causal"
+    ],
+    [
+      "presentation::ObjectTimerArgument.Enabled=False",
+      "not-run",
+      "verified-observational"
+    ],
+    [
+      "presentation::ObjectTimerArgument.Enabled=True",
+      "not-run",
+      "verified-observational"
+    ]
+  ],
+  "Privacy0_1_only_scoped_semantic_classification_change": true,
+  "all_other_master_case_rows_unchanged": true,
+  "new_experiments": 0,
+  "new_source_ids": 0,
+  "new_cases": 0,
+  "root253_254_are_two_grouped_reuse_decisions": true,
+  "prior_partial_negative_positive_scopes_preserved": true,
+  "counts": {
+    "root": {
+      "verified-causal": 141,
+      "verified-observational": 84,
+      "inconclusive": 29
+    },
+    "scoped_positive_IDs": 87,
+    "causal_IDs": 43,
+    "observational_only_IDs": 44,
+    "without_positive_IDs": 251,
+    "positive_with_pending_members": 23,
+    "pending_eligible_cases": 565,
+    "planning_groups": 356
+  },
+  "current_ownership": {
+    "source": "Explicit root/owner messages, no infrastructure host probes",
+    "presentation": "7950/235row4 F39 minimal fresh initializer trial",
+    "equipment": "3950/252row1 PublicSlots pair preparation; second namespace/free row2or5 qualification by owner, no launch reported",
+    "environment": "ENV234row3 runtime stopped; retained namedIdle/Cinematic proposal pending root review",
+    "infrastructure": "Afterseal finite PublicSlots native/pair/projection source review; no controls"
+  },
+  "outside338_pending_proposal": {
+    "receipt": {
+      "path": "environment/initial-load-policy-retained-result016.json",
+      "bytes": 8822,
+      "sha256": "29a9611f61fac43c4dc11dbd6a276b730347ae0b3f79cb0f6929aa56e69eaf89"
+    },
+    "scope_correction": {
+      "supporting_field_case": "environment::ENV.FIELD.ActivityGlobalDefinition.InitialLoad",
+      "supporting_field_source": "sym_8c87c303311dd517b39fd0f0",
+      "supporting_field_classification": "supporting-admission-policy",
+      "supporting_field_dynamic_eligible": false,
+      "actual_candidate_cases": [
+        "environment::ENV.ENUM.InitialActivityLoad.InitialActivityLoadIdle",
+        "environment::ENV.ENUM.InitialActivityLoad.InitialActivityLoadCinematic"
+      ],
+      "actual_candidate_source_ids": [
+        "sym_0345a38d98ffa6e90f4eaf61",
+        "sym_6fe7123ba6e7f078b0d60591"
+      ],
+      "limit": "InitialLoad field remains constructor/policy context with no proposed field reclassification/promotion. Only the two existing eligible named enum cases are pending retained-witness review; no result yet, outside338."
+    },
+    "accepted_by_this_checkpoint": false
+  },
+  "shortlist": {
+    "path": "infrastructure/next-distinct-visible-checks-after254001.json",
+    "bytes": 7750,
+    "sha256": "658f1e903148c503661cc9c884c5c37c704c53196afdc7a6a3b963d804cda0dc"
+  },
+  "handoff_changes": {
+    "resume-handoff-current.json": {
+      "before_sha256": "b85f51309ded69ba251f768981d162f0aa1c894ed3198371aedcd28d1952a6c1",
+      "changed_keys": [
+        "accepted_checkpoint",
+        "accepted_new_results",
+        "active",
+        "authoritative_checkpoint",
+        "current_assignments",
+        "current_offline_assignments",
+        "current_readiness_addendum",
+        "final_validation",
+        "limits",
+        "mutable_coordination_updated_utc",
+        "next_distinct_visible_checks",
+        "outside338_pending_proposal",
+        "outside338_pending_proposal_scope_correction",
+        "resource_coordination",
+        "resume_handoff_versioned",
+        "reviews_since_master240",
+        "root_result_reviews"
+      ],
+      "unrelated_top_level_keys_preserved": [
+        "canonical_protections",
+        "git",
+        "id",
+        "new_tooling",
+        "restart_recovery",
+        "root241_pending_master_refresh",
+        "updated_utc"
+      ],
+      "after_sha256_before_final_validation_pointer": "603c21f2322a4b968acfa8e22c86abc4fe6510a4dbfb0cd773de5c2237c1ba6e"
+    },
+    "infrastructure/resume-handoff-current.json": {
+      "before_sha256": "cac6d39f58c85c184f6bd851015581361d8d3c3a8f26ed2e1991fa6c7f31ea4c",
+      "changed_keys": [
+        "accepted_checkpoint",
+        "accepted_new_results",
+        "active",
+        "authoritative_checkpoint",
+        "completed_stopped",
+        "completed_stopped_scope",
+        "current_assignments",
+        "current_offline_assignments",
+        "current_readiness_addendum",
+        "final_validation",
+        "limits",
+        "live_coordination_override",
+        "mutable_coordination_updated_utc",
+        "next_distinct_visible_checks",
+        "outside338_pending_proposal",
+        "outside338_pending_proposal_scope_correction",
+        "pending_source_ids",
+        "resource_coordination",
+        "resume_handoff_versioned",
+        "root_result_reviews",
+        "runtime_closed_lanes"
+      ],
+      "unrelated_top_level_keys_preserved": [
+        "canonical_protections",
+        "git",
+        "id",
+        "updated_utc"
+      ],
+      "after_sha256_before_final_validation_pointer": "5ecea3e70d00b09639244e4012b7bff78a304a7a67e4a5273f82ef6f83c39904"
+    }
+  },
+  "metadata_only_no_Go_fullsuite_emulator_or_media_rehash": true
+}

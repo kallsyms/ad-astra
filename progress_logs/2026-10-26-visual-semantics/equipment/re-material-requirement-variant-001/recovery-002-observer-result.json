@@ -1,0 +1,45 @@
+{
+  "configured_pulse_seconds": 0.08,
+  "requested_masks": [
+    0,
+    16,
+    0
+  ],
+  "overlay_readbacks_match": true,
+  "flow": {
+    "status": "ok",
+    "script": "/run/evidence/cases/eq-material-input-recovery-002/start-pulse-flow.json",
+    "name": "start-pulse-observer-008",
+    "steps": [
+      {
+        "index": 1,
+        "action": "press",
+        "status": "ok",
+        "elapsed": 0.991,
+        "review_screenshot": "/run/evidence/cases/eq-material-input-recovery-002/start-pulse-flow/001-press.png",
+        "result": {
+          "buttons": [
+            "start"
+          ],
+          "duration": 0.08,
+          "port": 0,
+          "preconnect": 0.2
+        }
+      },
+      {
+        "index": 2,
+        "action": "wait",
+        "status": "ok",
+        "elapsed": 5.524,
+        "review_screenshot": "/run/evidence/cases/eq-material-input-recovery-002/start-pulse-flow/002-wait.png",
+        "result": {
+          "seconds": 5.0
+        }
+      }
+    ],
+    "output_dir": "/run/evidence/cases/eq-material-input-recovery-002/start-pulse-flow"
+  },
+  "limit": "Overlay readback is not a guest-consumed button trace. Each observer query adds a measured round-trip before the unchanged FlowRunner sleep; actual pulse bounds are retained in the journal. No field publication is performed.",
+  "pulse_time_lower_bound_ms": 80.28767,
+  "pulse_time_upper_bound_ms": 80.646902
+}

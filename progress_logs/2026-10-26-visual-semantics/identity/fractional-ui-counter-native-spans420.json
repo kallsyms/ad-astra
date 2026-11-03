@@ -1,0 +1,177 @@
+{
+  "id": "fractional-ui-counter-native-spans420",
+  "canonical_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "mapping": "ELF64 big-endian PT_LOAD VA-to-file-offset, exactly one file-backed executable segment per span",
+  "spans": [
+    {
+      "start": "002b684c",
+      "end_exclusive": "002b6920",
+      "file_offset": "002a684c",
+      "bytes": 212,
+      "sha256": "b3e1d0e56230d8673aa776422059b91cdf6112bd857379dae1864948deb183e5",
+      "raw_hex": "3c8001ab60650000308466a438600000808400042c040000418200b8e8a500002c250000418200ac38c0ffff60890000390000147d070e701ce70d087ce9381478e70020e94700087ca55000418400344085001031270d083108ffff480000243ca0274a7cc4381060a548717ca530967ca64e7054c50ffe7cc62814480000107d080e702c0800004082ffac2c8600142c0600004c402342418200381ca60d087cc4281478c600202c06000041820024888600007c8407742c04000541800014308600182c04000041820008306604304e800020",
+      "PT_LOAD_executable": true,
+      "role": "Complete keyed staging receiver: 20 records, d08 stride, state>=5, row+430 return"
+    },
+    {
+      "start": "002b768c",
+      "end_exclusive": "002b76cc",
+      "file_offset": "002a768c",
+      "bytes": 64,
+      "sha256": "76b8b27cb0c706c3c05af0163802d8a64b283f9579909844ab4019733e9b2a3a",
+      "raw_hex": "6064000063a3000063850000481b7a452c030000408200104800002863830000481b83b1887e00007c6307743063fffc2c0300004182000c38600004987e0000",
+      "PT_LOAD_executable": true,
+      "role": "Builder receives staging+18 as output wrapper; successful staging state becomes4"
+    },
+    {
+      "start": "0046ed5c",
+      "end_exclusive": "0046ed90",
+      "file_offset": "0045ed5c",
+      "bytes": 52,
+      "sha256": "1acb41b990e2d41e4dd8b53b1d9dd19ce0bb046a50b4cd2929e469aaedd6c1dd",
+      "raw_hex": "3d40000038600000613400006115000083c101bc60fa000083e101b460db0000f87e0000f87e0008e8640000f87e0000e8650000",
+      "PT_LOAD_executable": true,
+      "role": "Builder preserves loadout argument8 and output wrapper; assembled object follows wrapper+10"
+    },
+    {
+      "start": "0046edc0",
+      "end_exclusive": "0046edd0",
+      "file_offset": "0045edc0",
+      "bytes": 16,
+      "sha256": "7f5264f16262dcf2a50537c16575429b65256409a265bb3dee1769e68fcd8a3b",
+      "raw_hex": "333e0010607c0000632300004bfff729",
+      "PT_LOAD_executable": true,
+      "role": "Builder assembled object begins output+10"
+    },
+    {
+      "start": "0046f0c0",
+      "end_exclusive": "0046f0d0",
+      "file_offset": "0045f0c0",
+      "bytes": 16,
+      "sha256": "e0722df512a4fb273c74d3f5620eadf7db496e1f58f605eaa62691e336158e52",
+      "raw_hex": "307e041862a4000038a008c84852f2b5",
+      "PT_LOAD_executable": true,
+      "role": "Exactly8c8-byte loadout copy to output+418"
+    },
+    {
+      "start": "0046f0dc",
+      "end_exclusive": "0046f12c",
+      "file_offset": "0045f0dc",
+      "bytes": 80,
+      "sha256": "cd99ec4ffc43d1ed7bf8ab5005614972f14eab37cb6fbed93b31e565e828040a",
+      "raw_hex": "f821ff817c0802a6f801009060a6000038e000006085000060640000f8c10078f8e1007038600000392000003940000030c5000830e5000c310500304bfffc35e80100907c0803a6382100804e800020",
+      "PT_LOAD_executable": true,
+      "role": "World wrapper passes source+30 as loadout argument8"
+    },
+    {
+      "start": "00772644",
+      "end_exclusive": "007726f8",
+      "file_offset": "00762644",
+      "bytes": 180,
+      "sha256": "853fc7c422c01911b5cabc36148dcbd66d51888f697f659a469956ec2270748f",
+      "raw_hex": "88750010333500087c6307742c8300002f0300042c0300014181000c408507984800041c409a07904bd09b3560780000e8750008629a00002c23000041820024630300004b933b99606500006303000038800000632600004bd0bd31607a00004bd09afd60780000e8750000629900002c23000041820024630300004b90b6f160650000630300003880000062a600004bd0bcf9607900002c1a0000eb010338418200b4c03a08f8d03600c8807a08fc907600d0",
+      "PT_LOAD_executable": true,
+      "role": "Input discriminator4 takes type0/class1 World lookup; separate display+8f8 copy"
+    },
+    {
+      "start": "007728c8",
+      "end_exclusive": "007729a0",
+      "file_offset": "007628c8",
+      "bytes": 216,
+      "sha256": "29c27d32a79ea441ec52e9fc4bcde2fdffab647488c40c9c4fad8d2acc352332",
+      "raw_hex": "80833b98909600e480833ba0909600e880833ba462a30000909600ec4bb43f69607c00002c1c000041820188337c06c8306102a2484de591888102a2306102207c8507749881007063640000484c61313061022463840000484c61c53061022863840000484c60bdc02102284bd1993d907600b880610220c3c10224907600bcc05c000cfc20f090d05600c04bd1991d7c6307b462860000f8610018807600b8c8210018fc200e9cfc200818ec3e0828d03600cc809c00007cb22010909600c47c0320007ca5003454a5dffe98b600b54081000863a60000",
+      "PT_LOAD_executable": true,
+      "role": "Typed staged loadout receiver; stat-derived float, adjacent+8 metric and +cc remainder"
+    },
+    {
+      "start": "00772a80",
+      "end_exclusive": "00772ab8",
+      "file_offset": "00762a80",
+      "bytes": 56,
+      "sha256": "fafc073446100a5c90ddd043ab593efac191ffe1be7100ffef3d0dea2314ba8f",
+      "raw_hex": "4bd09721e8950008607a0000629e00002c24000041820024634300004b933785606500006343000038800001632600004bd0b91d607e0000",
+      "PT_LOAD_executable": true,
+      "role": "Discriminator1 separate type1/class1 direct lookup"
+    },
+    {
+      "start": "00772c3c",
+      "end_exclusive": "00772ce0",
+      "file_offset": "00762c3c",
+      "bytes": 164,
+      "sha256": "fef7edb2a49d1edf3487bf784ebb5f19e45f4987a7b723e499bf84fbef0650d9",
+      "raw_hex": "307e0b60787a00203061022c63440000484c5e9930610230c021022c484de38d3061023482fe0b6063440000484c5d81c02102344bd1960180810230907600b8909600bcc03e0b6cc3e1022cd03600c0fc20f8904bd195e17c6307b462860000f8610018809600b8c82100187c72b810fc200e9c7c63003492f600c47c04b8005463dffe987600b5fc200818ec3f0828d03600cc4081000863a6000098d600b648000008",
+      "PT_LOAD_executable": true,
+      "role": "Second branch derives float from result+b60 counter vector, separate scalar/copy stores"
+    },
+    {
+      "start": "00c38a80",
+      "end_exclusive": "00c38b58",
+      "file_offset": "00c28a80",
+      "bytes": 216,
+      "sha256": "abde989c81a293e6638de26b9922e94109bc1afb58bf5552564b8dfb1bae88ff",
+      "raw_hex": "7c0802a64815ff9df821ff71f80100a0607e0000609f000030610070480183f138c0000088e1007060c500007ce70774887f06c87c6307747c0338004082000c80df06cc4800001430a5000133ff00082c0500104180ffdc90de0000382100904815ffa47c0802a64815ff39f821ff71f80100a0607e0000609f0000306100744801838d38e0000088a1007460e600007ca50774887f06c87c6307747c0328004082000c80ff06cc4800001430c6000133ff00082c0600104180ffdc306100707ce407b44801815dc0210070d03e0000382100904815ff30",
+      "PT_LOAD_executable": true,
+      "role": "Complete counter helpers:16 pairs at loadout+6c8/+6cc; fractional conversion ignores loadout+4"
+    },
+    {
+      "start": "00c389e8",
+      "end_exclusive": "00c389f4",
+      "file_offset": "00c289e8",
+      "bytes": 12,
+      "sha256": "409c1afbcab86a8799ea719cab9c05040ee1a2b91be94a9d7c8b5dd81b82829b",
+      "raw_hex": "c0240008d02300004e800020",
+      "PT_LOAD_executable": true,
+      "role": "Complete adjacent metric getter reads loadout+8 only"
+    },
+    {
+      "start": "00c50e8c",
+      "end_exclusive": "00c50ec8",
+      "file_offset": "00c40e8c",
+      "bytes": 60,
+      "sha256": "22e059984ee1163fef7fc322107cf2f1ad9af451aec56cb17df82c32b438dcc6",
+      "raw_hex": "7c0802a648147b95f821ff81f8010090607f00004b57a9818083000080840034808400007c8903a64e9e0421886300b8987f00003821008048147bc4",
+      "PT_LOAD_executable": true,
+      "role": "Counter selector comes from installed manager+34 return native+B8"
+    },
+    {
+      "start": "00c50ca0",
+      "end_exclusive": "00c50d64",
+      "file_offset": "00c40ca0",
+      "bytes": 196,
+      "sha256": "bd8b5d43bfcc83247724bbcea42e2eff1c818bb39c78a0d44d124cf56bd1e005",
+      "raw_hex": "7c0802a63181fff848147e2d48147e7df821ff61f80100b03cc0002e60bd000038c6c6f0609f0000607e0000c3e600004b57ab5180a300007fa4077480a5024c80a500007ca903a64e9e04212c0300004182004c80c3000838a000002c0600004182000c7ca3301430a500087fe407b478a30020f88100182c030000c8210018fc200e9cfc200818418200104844ceadffe0089048000008ffe008903c60002e3863c6f0c0230004ec5f0828fc220feed03e0000382100a03181fff848147e1548147e78",
+      "PT_LOAD_executable": true,
+      "role": "Stat-specific curve conversion and lower clamp"
+    },
+    {
+      "start": "001cf50c",
+      "end_exclusive": "001cf5bc",
+      "file_offset": "001bf50c",
+      "bytes": 176,
+      "sha256": "ac18ea71d41698d77d0b8f83eac00d84bd794383b392b3cf34953bb91bf8a3ef",
+      "raw_hex": "f821ff917c0802a6f80100808083000080840004808400007c8903a64e9e04213ca001a230a5081c808500282c040000408200603c800189806300547c666e70546304fe54c774be80846d5060e703ff7ce630388084000054c630327c8430147884002080c400307c6331d680c40010808400347c6618147866002080c600087cc420387c8418107884002090850028386000002c0400004182000830640008e80100807c0803a6382100704e800020",
+      "PT_LOAD_executable": true,
+      "role": "Manager+34 getter resolves inner+54 resource, returns raw+8"
+    },
+    {
+      "start": "00772fac",
+      "end_exclusive": "00773000",
+      "file_offset": "00762fac",
+      "bytes": 84,
+      "sha256": "30de871ce4f633443be93e7415a4ef1dc7972381123fdc3b686920e5ea9a6fbf",
+      "raw_hex": "c02101a8c05600c8fc01100040820044c02101acc05600ccfc01100040820034806101b8809600d87c03200040820024806101bc809600dc7c03200040820014c02101c0c05600e0fc0110004182000863ff0100",
+      "PT_LOAD_executable": true,
+      "role": "Model+cc participates in numeric equality/change-mask0100"
+    },
+    {
+      "start": "0077311c",
+      "end_exclusive": "00773144",
+      "file_offset": "0076311c",
+      "bytes": 40,
+      "sha256": "e95a477479c094d9ce826165d52e2da0492005af9362c92bd18c7a87d1acbf58",
+      "raw_hex": "2c230000408200083b60000141860024484d378960640000307c005030bc006830dc02804bffee89",
+      "PT_LOAD_executable": true,
+      "role": "Caller supplies tuple component+50 and output component+68"
+    }
+  ]
+}

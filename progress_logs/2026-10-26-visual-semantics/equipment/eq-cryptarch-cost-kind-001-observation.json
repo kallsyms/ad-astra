@@ -1,0 +1,136 @@
+{
+  "observation_id": "eq-cryptarch-cost-kind-001",
+  "experiment_id": "eq-cryptarch-sale-001",
+  "case_id": "equipment.native.vendor.cryptarch_cost_kind",
+  "canonical_case_id": "equipment::sym_967cbcf7243300f96c253c11",
+  "source_ids": [
+    "sym_967cbcf7243300f96c253c11"
+  ],
+  "symbol": "investment.CryptarchSale.CostKind",
+  "result": "qualified_observational_consumer_scoped",
+  "claim": "The actual sale row supplies typed CostKind 0x87af to the owned input query. It identifies the independently published, visibly displayed and consumed Leg Armor Engram in the one ordinary Rahool exchange.",
+  "limit": "Exact-value observational binding for local typed CostKind 0x87af in the one 17/113 sale. CostKind is not an extra request operand. No independent mutation, quantity, eligibility, other cost, reward probability, proxy, receipt-field or stat-unit result. Same ordinary trial; no new runtime or build.",
+  "source_chain": [
+    {
+      "source": "v2/internal/investment/cryptarch.go:35",
+      "role": "Unmarshal embedded cryptarch_policy.json into typed CryptarchSale rows."
+    },
+    {
+      "source": "v2/internal/investment/cryptarch.go:41",
+      "role": "CryptarchSaleByIndex chooses the row whose Vendor and Sale match request operands."
+    },
+    {
+      "source": "v2/internal/db/vendor_purchases.go:45",
+      "role": "The ordinary purchase obtains that exact typed row."
+    },
+    {
+      "source": "v2/internal/db/vendor_purchases.go:82",
+      "role": "APIItemByRawKind(sale.CostKind) obtains the matching public item identity."
+    },
+    {
+      "source": "v2/internal/investment/api_items.go:129",
+      "role": "Exact uint16 raw-kind keyed definition lookup."
+    },
+    {
+      "source": "v2/internal/db/vendor_purchases.go:86",
+      "role": "Owned input query binds owner, character, sale.CostKind and cost.Hash, with held carried/unlocked/stack1 prerequisites, returning consumed runtime key."
+    },
+    {
+      "source": "v2/internal/db/vendor_purchases.go:94",
+      "role": "Delete that returned runtime key in the transaction."
+    },
+    {
+      "source": "v2/internal/bap/vendor_purchase.go:65",
+      "role": "Publish current owned inventory and consumed-key tombstone from the committed receipt."
+    }
+  ],
+  "source_hashes": [
+    {
+      "path": "v2/internal/investment/cryptarch.go",
+      "sha256": "7066da77fc87f8f50356b5237d6b2b65cd42a33b17542bcd850fc9f9b382a7a2"
+    },
+    {
+      "path": "v2/internal/db/vendor_purchases.go",
+      "sha256": "9f4712dd6207da56363495cc67fe411be4177c313211ba6ab111a6685708ff27"
+    },
+    {
+      "path": "v2/internal/bap/vendor_purchase.go",
+      "sha256": "7c09895dfff09d804bc1ebabcec5eb102fed0a2ed7237055016633c800df6245"
+    },
+    {
+      "path": "v2/internal/investment/api_items.go",
+      "sha256": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1"
+    },
+    {
+      "path": "v2/internal/investment/cryptarch_policy.json",
+      "sha256": "411bc0b2273eab09bdd6211b5caae5b7caab70cef2934833febafe5231f971e6"
+    },
+    {
+      "path": "v2/internal/investment/api_items.json",
+      "sha256": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96"
+    }
+  ],
+  "exact_policy_row": {
+    "vendor": 17,
+    "sale": 113,
+    "costKind": 34735,
+    "rewardProxyKind": 34506
+  },
+  "observed_identity_join": {
+    "input_native_frame": 34,
+    "input_key": "60000019d457b346",
+    "kind": 34735,
+    "kind_hex": "87af",
+    "item_schema": "80801732",
+    "native_bytes": 155,
+    "native_bits": 1238,
+    "item_sha256": "30c6b19ba24158933ef3beef99a60afa57b5910f732e15f141985b6dc73cc14b",
+    "selected_reference": {
+      "frame": 34,
+      "slot": 75,
+      "kind": 34735,
+      "key": "60000019d457b346",
+      "count": 1
+    },
+    "visible_cost": {
+      "path": "client/021-engram-hover.png",
+      "bytes": 464244,
+      "sha256": "f2001afb15ca7f37daa28d2bd8c04d6279ada4eabd6d62666acf8ae05b80bc8a"
+    },
+    "visible_text": "Encrypted Engram / Leg Armor Engram / Uncommon, 1/1 and X Decode.",
+    "request_frame": 625,
+    "vendor": 17,
+    "sale": 113,
+    "tombstone_frame": 626,
+    "tombstone_key": "60000019d457b346",
+    "success_frame": 627,
+    "DB_join": "The before-decode snapshot contains this exact owned/unlocked/stack1 kind/public-hash row. The final snapshot and committed receipt identify the same consumed key as removed; Root194 independently established exact one-item removal and one-item addition, with all other item rows held.",
+    "missing_edge_for_proposed_observation": null
+  },
+  "explicit_limits": [
+    "Quantity 1/1 is held context, not an independent cost-quantity or StackCount result.",
+    "No necessary/sufficient eligibility proof, locked negative, alternate input, other CostKind value, independent selector mutation or all-cost policy claim.",
+    "CryptarchReward also reads the cost definition for its preservation pool, but this proposal does not qualify rarity/bucket/class filtering, output distribution or retail probabilities.",
+    "RewardProxyKind remains unused provenance and receives no alias.",
+    "Forwarding receipt fields remain receipt evidence, and the unrelated Defense 100/public-stat-hash/unit question stays excluded.",
+    "The setup-only video ended before input; original cost image, request, native identities and committed removal supply this association."
+  ],
+  "supplementary_owner_proposal": "re-cryptarch-sale-001/cost-kind-source-join-review003.json",
+  "same_trial_result": "eq-cryptarch-sale-001-result.json",
+  "root_review": 196,
+  "root_review_status": "verified-observational",
+  "root_review_evidence": "cryptarch-cost-kind-root-independent-review001.json",
+  "archive": {
+    "host": "a3950x",
+    "root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-022/cryptarch-sale001",
+    "manifest_sha256": "7c26aa6d4f065da5fb807add9e4000204ce3348a22b9105775bae22c1ae34391",
+    "verified_files": 107,
+    "verified_bytes": 57087416,
+    "read_only_originals": true,
+    "verification": "re-cryptarch-sale-001/archive-verification001.json"
+  },
+  "reuse_only": true,
+  "runtime_or_build_actions": 0,
+  "runtime_stopped": true,
+  "recorded_utc": "2026-10-28T14:19:01.934309+00:00"
+}

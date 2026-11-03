@@ -1,0 +1,81 @@
+{
+  "date": "2026-10-28",
+  "status": "source-qualified personal-counter\u2192model join; actual visible widget and legal death recipe remain unqualified",
+  "canonical_case_ids": [
+    "environment::ENV.FIELD.ActivityVariableValue.Real"
+  ],
+  "source_ids": {
+    "real": "sym_9ece03a97abc0b07cc9294d0",
+    "normal_key_context": "1f8692de",
+    "darkness_key": "sym_22ddd0028b0425a035a369d3"
+  },
+  "manifest": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-respawn-ui-source-manifest-005.json",
+    "sha256": "b43866a8024ef0c6640d5b8bace41ff1cec15e57c6344af4472625c74dea55a6"
+  },
+  "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "server_source": {
+    "path": "v2/internal/bap/global_activity_state.go",
+    "sha256": "d714adeab5fbfa0770f8aed451d45dbf70b5b29e03bd6e5ce91ce5dd89412edb",
+    "role": "typed keyed Real, named Darkness key; no current mutation code changed"
+  },
+  "closed_candidate": {
+    "selected": "004 materialized receiver60522dc0, asset80b1a068/definitionf4, owner+1c matches full actor owner",
+    "proof": "00c31148..00c31628 updates +44 from per-update context+0 under spatial/actor predicate and receiver+74/+77 eligibility; +74 limit derives from selected definition+b4 (raw40400000=3.0). 00c304d8 separately reads keya8f8e198 into +70; 00c30710 conditionally returns +44.",
+    "conclusion": "This inspected path does not establish a transfer from personal player+30. Close it as a separate predicate/accumulator candidate, not the missing personal-respawn-counter bridge. No hazard/idle/respawn semantic label assigned.",
+    "bound": "Exact inspected ranges only; no claim no transfer exists elsewhere and no visual result."
+  },
+  "personal_counter_chain": [
+    {
+      "at": "00395388..003954e4",
+      "finding": "Normal key1f8692de read first, Darkness11fec628 only under00391574; membership>1 may select5142597a/7c28580c afterward. Runtime type must be real. Native default float at0003bf20 is0.0, not an authored3-second default."
+    },
+    {
+      "at": "0071c258..0071c348",
+      "finding": "Death initializer uses00395388\u2192002ba598 then stores native scene counter at the2930-stride player record+30. Existing-dead counter is not hot-retimed by replacing the key."
+    },
+    {
+      "at": "00729154..007291e8",
+      "finding": "Both getters read that same record+30. First invokes002ba4f4; for positive ticks and positive Hz it is signed division(ticks+Hz-1)/Hz. Second converts ticks to float and multiplies by float at(*01ab6710)+8 via002b9d80."
+    },
+    {
+      "at": "0088c22c..0088c2f4",
+      "finding": "Model0088bad8 accepts a signed local-user index0..6, maps it through00748da8\u219200732d84, requires full datum!=-1 and row+644==ffffffff, then stores integer seconds atmodel+170 and floatseconds\u00d71000.0\u2192fctiw atmodel+178. Negative-counter sentinel path is separate; FPSCR rounding mode was not established."
+    },
+    {
+      "at": "0088c334..0088c374",
+      "finding": "+18a initially tests integer countdown==0, with00391068 able to clear it. +174/+17c latch current values when either prior latch iszero. Those latches and+180/+184 are not independently interpreted or tested."
+    },
+    {
+      "at": "007fe9a4..007fe9b8 and008042e8..00804328",
+      "finding": "Two concrete callers update this model: parent+4568 with signed user byte+4558, and auxiliary object+50 with signed user byte+4c. Actual object ownership and final selected text/bar property are not retained in004."
+    },
+    {
+      "at": "0088c568..0088ca60 /00831448",
+      "finding": "Six-property registry01c6a7b8 and26-property registry01c6a7f0 receive exact descriptors. Registration builds/sorts descriptor-pointer arrays, not proven field-offset or widget-label tables. No selected authored UI callback was inferred from those IDs."
+    }
+  ],
+  "live_mapping_limit": {
+    "actual_getter": "00732d84 reads read32(read32(01b294f0)+0x0c+4*localUser)",
+    "004_guard": "accepted full-owner resolver retained same manager pointer plus0xcc and membership+d4; it did not retain+0x0c or row+0x644",
+    "consequence": "Do not assert run004 dynamically qualified the model-user mapping or its eligibility merely because the separately owned player datum was valid."
+  },
+  "bounded_negative_checks": [
+    "Exact three guessed thud screen/death/respawn class strings absent; no absence/unused claim about the real property or classes.",
+    "Only two literal respawn strings found in pristine image: respawning camera-mode text0133299c and Respawn point013c0704; neither is a selected personal countdown widget.",
+    "Direct exact offset candidates in known HUD/model/getter banks yielded no qualified field reader. Generic VM/destructor member tables were not treated as the selected UI property.",
+    "Existing Ghidra refs for01c63500/538 and01c6a7b8/f0 identify initializers only within the database; no global absence claim.",
+    "Actors reports no accepted unrestricted personal-death route/view; retained Lair/Crota deaths are restricted wipe contexts and cannot supply this oracle."
+  ],
+  "separate_from_P03": "Root191 F34 countdown\u2192HUD+c10 is independent. Neither its0:02\u21920:01 effect nor restricted-death route qualifies this keyed +30 path.",
+  "readiness": {
+    "runnable_contrast_now": false,
+    "new_runtime_or_build": false,
+    "new_field_pass": false,
+    "smallest_next_discriminating_read": "In a legal ordinary unrestricted death lifetime, retain local-user0 manager+0c with source/owner before-after guards; require it equal the qualified full player datum, then read that exact row+2c/+30/+34/+5b0/+644 and native scene clock+4/+8/+c at short timestamped intervals alongside original readable death UI. Live pointer/type or owner drift stops; no heap scan/native call/cache write.",
+    "why_not_another_Tower_boot": "A living Tower+30=0 cannot establish positive personal-death UI sensitivity. The004 selected receiver is already resolved; another identical boot would repeat setup rather than address the remaining death/view boundary.",
+    "static_boundary": "The selected CUI property/widget consuming model+170/+178 is not identified. The current source closes input\u2192counter\u2192model; descriptor registration alone does not identify installed visible text/bar binding.",
+    "conditional_legal_contrast": "Only after a readable owned unrestricted death baseline and actual+30 initialization are qualified: exact-case typed S01 normal-key1f8692de Real3\u21927\u21923 BEFORE separate ordinary deaths/counter initialization, holding all other keys/schemas/global siblings/F16/F34 restriction policy. Full native field comparison must show only the one keyed real differs. Do not claim Darkness11fec628, co-op keys, already-dead retiming or F34 timing.",
+    "remaining_setup": "No qualified repeatable unrestricted death/respawn route currently retained by this lane or actors. A reviewed minimal one-key typed publisher would also be required: existing global_time accepts onlyWorldServerTime and cannot be repurposed by a request."
+  }
+}

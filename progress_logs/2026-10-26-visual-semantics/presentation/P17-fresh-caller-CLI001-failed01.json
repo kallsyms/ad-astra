@@ -1,0 +1,28 @@
+{
+  "passed": false,
+  "actual_image_fresh_python": true,
+  "mock_only": true,
+  "covers": [
+    "bootstrap",
+    "compare",
+    "semantic cleanup"
+  ],
+  "results": [
+    {
+      "mode": "bootstrap",
+      "started_unix": 1793495777.751653,
+      "finished_unix": 1793495778.1017995,
+      "returncode": 0,
+      "stdout": "{\"kind\": \"request_finished\", \"time_unix\": 1793495777.917036, \"case_id\": \"P17-ENTRY-001-bootstrap-inspect\", \"status\": \"observed\", \"started_unix_milli\": 1793495777916, \"finished_unix_milli\": 1793495777916}\n{\"kind\": \"native_qualified\", \"time_unix\": 1793495778.0338254, \"label\": \"original-playing\", \"path\": \"native/original-playing-01.json\", \"entries\": [], \"hud_bonus_rows\": []}\n{\"kind\": \"capture\", \"time_unix\": 1793495778.0341356, \"label\": \"original-playing\", \"path\": \"/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/entry-team001/runtime001/client/P17-ENTRY-001-original-playing.png\", \"sha256\": \"77228ac652af3d546e72428359b4100c4e39bf234b16265f441b9d5c292e78da\", \"capture_started_unix\": 1793495778.0339577, \"capture_finished_unix\": 1793495778.0341232, \"file_mtime_unix\": 1793495778.0332904}\n",
+      "stderr": ""
+    },
+    {
+      "mode": "compare",
+      "started_unix": 1793495778.1019025,
+      "finished_unix": 1793495778.6715987,
+      "returncode": 1,
+      "stdout": "{\"kind\": \"native_qualified\", \"time_unix\": 1793495778.3948543, \"label\": \"pre-setup\", \"path\": \"native/pre-setup-01.json\", \"entries\": [], \"hud_bonus_rows\": []}\n{\"kind\": \"request_finished\", \"time_unix\": 1793495778.3956494, \"case_id\": \"P17-ENTRY-001-original-capture\", \"status\": \"observed\", \"started_unix_milli\": 1793495778395, \"finished_unix_milli\": 1793495778395}\n{\"kind\": \"request_finished\", \"time_unix\": 1793495778.3963478, \"case_id\": \"P17-ENTRY-001-A-setup\", \"status\": \"written\", \"started_unix_milli\": 1793495778396, \"finished_unix_milli\": 1793495778396}\n{\"kind\": \"native_qualified\", \"time_unix\": 1793495778.5103421, \"label\": \"A\", \"path\": \"native/A-01.json\", \"entries\": [{\"Unknown00\": 322170965, \"Unknown08\": 0, \"Team\": 16}], \"hud_bonus_rows\": [{\"content_key\": \"1d2fd708\", \"argument_key\": \"00000000\", \"message_key\": \"9f7635d3\", \"perspective\": 2}]}\n{\"kind\": \"capture\", \"time_unix\": 1793495778.5106256, \"label\": \"A-friendly\", \"path\": \"/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/entry-team001/runtime001/client/P17-ENTRY-001-A-friendly.png\", \"sha256\": \"77228ac652af3d546e72428359b4100c4e39bf234b16265f441b9d5c292e78da\", \"capture_started_unix\": 1793495778.510471, \"capture_finished_unix\": 1793495778.5106134, \"file_mtime_unix\": 1793495778.5092912}\n{\"kind\": \"request_finished\", \"time_unix\": 1793495778.5112917, \"case_id\": \"P17-ENTRY-001-A-capture\", \"status\": \"observed\", \"started_unix_milli\": 1793495778511, \"finished_unix_milli\": 1793495778511}\n{\"kind\": \"request_finished\", \"time_unix\": 1793495778.511829, \"case_id\": \"P17-ENTRY-001-B\", \"status\": \"written\", \"started_unix_milli\": 1793495778511, \"finished_unix_milli\": 1793495778511}\n{\"kind\": \"native_qualified\", \"time_unix\": 1793495778.6252956, \"label\": \"B\", \"path\": \"native/B-01.json\", \"entries\": [{\"Unknown00\": 322170965, \"Unknown08\": 0, \"Team\": 17}], \"hud_bonus_rows\": [{\"content_key\": \"1d2fd708\", \"argument_key\": \"00000000\", \"message_key\": \"f03ab45a\", \"perspective\": 3}]}\n{\"kind\": \"stage_failed\", \"time_unix\": 1793495778.6254654, \"mode\": \"compare\", \"error\": \"bytearray index out of range\", \"policy\": \"No uncertain write retry; retain healthy native for guarded recovery\"}\n",
+      "stderr": "Traceback (most recent call last):\n  File \"/run/local-tools/P17-cli-caller-preflight001.py\", line 96, in <module>\n    runpy.run_path(sys.argv[0], run_name=\"__main__\")\n  File \"/usr/lib/python3.10/runpy.py\", line 289, in run_path\n    return _run_module_code(code, init_globals, run_name,\n  File \"/usr/lib/python3.10/runpy.py\", line 96, in _run_module_code\n    _run_code(code, mod_globals, init_globals,\n  File \"/usr/lib/python3.10/runpy.py\", line 86, in _run_code\n    exec(code, run_globals)\n  File \"/home/nickgregory/d1-visual-semantics-20261026/presentation/entry-team001/P17-entry-team-batch001.py\", line 171, in <module>\n    main()\n  File \"/home/nickgregory/d1-visual-semantics-20261026/presentation/entry-team001/P17-entry-team-batch001.py\", line 161, in main\n    {\"bootstrap\": bootstrap, \"compare\": compare, \"cleanup\": cleanup}[args.mode](helper)\n  File \"/home/nickgregory/d1-visual-semantics-20261026/presentation/entry-team001/P17-entry-team-batch001.py\", line 127, in compare\n    controls(helper, \"B\", first, second)\n  File \"/home/nickgregory/d1-visual-semantics-20261026/presentation/entry-team001/P17-entry-team-batch001.py\", line 140, in controls\n    left[offset] = right[offset] = 0\nIndexError: bytearray index out of range\n"
+    }
+  ]
+}

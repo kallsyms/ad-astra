@@ -1,0 +1,62 @@
+{
+  "status": "passed",
+  "adapter_sha256": "fa15ffa23614fca41e1f4501e5cb3e1872234d1cf21483d78c9f3b815a0765b6",
+  "base_route_sha256": "7f68aa3b4c3d99e7e79bc25a9f82b61f9e1eb302fee771d0aa8e860751d9b789",
+  "calls": [
+    {
+      "command": [
+        "docker",
+        "exec",
+        "-e",
+        "DISPLAY=:99",
+        "d1-visual-semantics-presentation-20261026-client",
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "memory",
+        "actor",
+        "--position",
+        "-296.3833618",
+        "-348.9523621",
+        "-0.8055197"
+      ],
+      "kwargs": {
+        "check": true,
+        "timeout": 45,
+        "capture_output": true
+      }
+    },
+    {
+      "command": [
+        "docker",
+        "exec",
+        "-i",
+        "-e",
+        "DISPLAY=:99",
+        "d1-visual-semantics-presentation-20261026-client",
+        "cat",
+        "/tmp/a b"
+      ],
+      "kwargs": {
+        "check": true,
+        "timeout": 7,
+        "capture_output": true
+      }
+    },
+    {
+      "command": [
+        "tesseract",
+        "/tmp/a b.png",
+        "stdout",
+        "--psm",
+        "11"
+      ],
+      "kwargs": {
+        "capture_output": true,
+        "check": true,
+        "timeout": 25
+      }
+    }
+  ],
+  "error_propagation": "same CalledProcessError object and stderr retained",
+  "scope": "Transport/argv/stdin/return/error only; no game operation executed."
+}

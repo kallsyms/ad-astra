@@ -1,0 +1,863 @@
+{
+  "id": "fractional-received-consumer583-source",
+  "canonical_elf": {
+    "path": ".d1/ps3-capture/EBOOT.1.24.ca.elf",
+    "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "mapping": "Every span mapped through exactly one file-backed PT_LOAD; never VA-as-fileoffset."
+  },
+  "spans": [
+    {
+      "start": "007748c0",
+      "end_exclusive": "00774990",
+      "role": "component update input tuple and discriminator1 branch",
+      "file_offset": 7751872,
+      "bytes": 208,
+      "sha256": "3b8df22331612b709385514af8f1b9d9c1be1ca633d9614974c2ea202d04f5bc",
+      "raw_hex": "7c0802a63181fff8486241d54862425df821f701f8010910607500004b8b72853a000000621f000093e1085893e105904ba56f3d3081008030a1063432c4ffff31e5ffff2c03000056d6003855ef003a418209c44bb2e1712c030000418209b8e87500503a6000012c23000041820028e87500582c2300004182001c887500607c6307742c8300042f0300012c03ffff4082000c627f0000480009443a20ffff33950058623200004186000c419a03c048000964307500504bb41ed5607e00004bd078218b550060607b0000e8750058"
+    },
+    {
+      "start": "00774d30",
+      "end_exclusive": "00774e14",
+      "role": "typed remote class1 lookup, received profile+B64 float, floor and r5 argument to773fa8",
+      "file_offset": 7753008,
+      "bytes": 228,
+      "sha256": "9f6bf5a64ff7a776c73982350479a7affbb49313f5d637b7aca80157f9bd4422",
+      "raw_hex": "607e00008bf50060e87500587fff07742c2300004182057863c300004b9314d56065000063c300006386000063e400004bd0966d607c00002c1c000041820550c03c0b6433dc0b6048222159fc20081c627f00008a5c000ad8210070ea2100705631003e2c1e00004182051c4ba59f9d8083000080840034808400007c8903a64e9e0421607d00004bb2db794bb310b53c800004607c00003864bf2038a00006308105d07ca903a6c3e300009204000092040004920400089a04000c308400104200ffec7e3407b47e46077463c400003075005062850000310105a030e105d04bfff199"
+    },
+    {
+      "start": "00773fa8",
+      "end_exclusive": "00774008",
+      "role": "row-builder arguments retained including r5 integer level",
+      "file_offset": 7749544,
+      "bytes": 96,
+      "sha256": "667a7381d921b72cc257a2be1506ba623dbf67469feda016309ba4a8ffcee299",
+      "raw_hex": "7c0802a63181ffe048624b0948624b69f821fa41f80105d060ba0000609b00002c9affff2c1b00004c4233826118000060f9000060df0000607e0000418208c43c60811c63dd000060649dc53bc000003c6001ab63d70000908100c430636454"
+    },
+    {
+      "start": "00774300",
+      "end_exclusive": "00774380",
+      "role": "level argument forwarded to473c3c",
+      "file_offset": 7750400,
+      "bytes": 128,
+      "sha256": "957462281c5464fa0727861cab4c54de5f61933cc9b2dd304be818f71fa4db68",
+      "raw_hex": "62c6000038e000004b99aa45889e0006306102487c840774788426e47ca420147c8428147c9b201478840020a08401f07c8407344bd0184980a1024833c100c090a100c4309b06c863e300006345000063c600004bcff8e930a1047463e3000063c400004bd2f5053b80001092e102d830a102dc7f8903a63c60811c60639dc5"
+    },
+    {
+      "start": "00473c3c",
+      "end_exclusive": "00473ca0",
+      "role": "normalization caller retains level argument",
+      "file_offset": 4602940,
+      "bytes": 100,
+      "sha256": "93e5a2ce1d99cb164415e895e4bf17be679a6a3b48b7407014c2055d342e1045",
+      "raw_hex": "7c0802a648924dcdf821fe31f80101e060dd0000607b000030c1008c6083000060bc000060c40000487e50e93fc001303b20000033de46b033fd00206363000030c100706324000063a500004802fd292c030000418200943b40ffff4bd57b952c030000"
+    },
+    {
+      "start": "00473ce0",
+      "end_exclusive": "00473d48",
+      "role": "same level forwarded to71dba0",
+      "file_offset": 4603104,
+      "bytes": 104,
+      "sha256": "800c49e00e0b7f9fe3d2b6a679a36d993073dec974fe24e9e0791ad72e1c7415",
+      "raw_hex": "8b4300ba480000208b4300bb480000188b4300d4480000108b4300d5480000088b4300d6572528347f4307747ce5f8143081008c30c1007078e7002063850000482a9e81333900017f3907b42c1900064180ff48382101d048924d2488a4000438c00000a0e40002"
+    },
+    {
+      "start": "0071dba0",
+      "end_exclusive": "0071dc30",
+      "role": "stat accumulation helper retains level and forwards toC50588",
+      "file_offset": 7396256,
+      "bytes": 144,
+      "sha256": "185e3e05af08df9f5802222ed16f262667010ca268a19a3ac2c092931b74b8fa",
+      "raw_hex": "7c0802a64867ae71f821ff61f80100b07c7f077460fe0000307f000160dd000060bc00002c030000418200807be317643ca0018a7c641814787b00208865f2fc2c030000837b00004182001463e30000485328a92c030000418200347f6407b463e300006385000048532981fc600890c03d0000c09d0004fc402090484d440563c300004bbcc1b9480000207f6407b4"
+    },
+    {
+      "start": "00c50588",
+      "end_exclusive": "00c50664",
+      "role": "stat definition lookup, authored curve at level, floor maximum, stat/max and clamp0..1",
+      "file_offset": 12846472,
+      "bytes": 220,
+      "sha256": "460236933720cf84e822a3c2df1168aca38198950dda8f72004bedf6425365f3",
+      "raw_hex": "7c0802a63181fff04814854548148591f821ff61f80100b03cc0000660bf000038c6e610609e0000607d0000c3c600004b57b26980a300007fa4077480a5024c80a500007ca903a64e9e04212c0300004182007880c300082c0600004182006c7fe407b47c633014f88100183063000878630020c8210018fc200e9cfc2008184820b8f1fc01f0003c6000063863e610c3e300044cc013824186002c4bd468ad7fc307b4f8610018c8410018fc40169cfc401018ec220824fc21f06eec41f828ffe20feeffc0f890fc20f090382100a03181fff04814851548148574"
+    },
+    {
+      "start": "00774380",
+      "end_exclusive": "00774700",
+      "role": "six-row builder output; final three rows transform normalized values further",
+      "file_offset": 7750528,
+      "bytes": 896,
+      "sha256": "767fa00af8a471ba2832d5ea01053b4b61b82107c99ae440dbcb07d192dfd719",
+      "raw_hex": "9065000030a500084200fff062e5000033bb01642c1b00004182001830a102d0309b005463a300004bfa99b138a000013c6000772c05000038633f9cc3e30000c3a30004c383000841820138806102d02c03ffff4082001c3860000392f9003092f9003492f900389879003c48000114306102d04bfff97dffc0089092e1026030e1026092e102643101026463e300003880000338a0000c38c000004be496adfc1ee000c021052cfc40f890c0610260c081026441820034ec21e82aec3e0072ec3d0824fc20081cd82100b8e86100b85463003e7c6307b4f8610018c8210018fc400e9cfc401018fc1ee000d0590030fc40f89041820034ec23e82aec3e0072ec3d0824fc20081cd82100b0e86100b05463003e7c6307b4f8610018c8210018fc400e9cfc401018fc1ee000d0590034fc40f89041820034ec24e82aec3e0072ec3d0824fc20081cd82100a8e86100a85463003e7c6307b4f8610018c8210018fc400e9cfc401018fc1ee00038a00002d05900384082000862e5000098b9003c63e3000030c1027c3880000363c500004bd2f4a12c03000041820018806102883063ffff9078001c806102909078001830a103687f8903a692e103643c60811c60639dc59065000030a500084200fff02c1b00004182014863a30000309b001030a1035c4bfa97f58061035c2c03ffff4082001c3860000392f9004092f9004492f900489879004c480001143061035c4bfff7e1ffc0089092e1025830e1025892e1025c3101025c63e300003880000438a0000c38c000014be49511fc1ee000c0210530c0610258fc40f890c081025c41820034ec21e82aec3e0072ec3d0824fc20081cd82100a0e86100a05463003e7c6307b4f8610018c8210018fc400e9cfc401018fc1ee000d0590040fc40f89041820034ec23e82aec3e0072ec3d0824fc20081cd8210098e86100985463003e7c6307b4f8610018c8210018fc400e9cfc401018fc1ee000d0590044fc40f89041820034ec24e82aec3e0072ec3d0824fc20081cd8210090e86100905463003e7c6307b4f8610018c8210018fc400e9cfc401018fc1ee00038a00002d05900484082000862e5000098b9004c63e3000030c102983880000463c500004bd2f3052c03000041820018806102a43063ffff90780024806102ac9078002030a103f492e103f07f8903a63c60811c60639dc59065000030a500084200fff02c1b00004182014463a30000309b009830a103e8"
+    },
+    {
+      "start": "00e5bef8",
+      "end_exclusive": "00e5c0b0",
+      "role": "integer-point curve evaluation and point-table layout",
+      "file_offset": 14991096,
+      "bytes": 440,
+      "sha256": "94bce337fa8bf431b39270fbc936deeb7e5e09f2cf1f8532cfbf89d7ca5ba545",
+      "raw_hex": "7c0802a63181fff8482463454824639df821ff51f80100c03c800004607e0000ffe008903864bf2083fe0000c02300002c9f00012c1f00004081017c809e0004307fffff7cbe201478631f2478a600207ca5181478a5002080e600147ce707b4f8e1001880650014c84100187c6307b4fc40169cf8610018fc401018ec9f1028c8610018fc601e9cffe417eefc601818ec9f1828ffe4f8eefc1f1000ff1f180041810020806600187c6307b4f8610018c8210018fc200e9cfc200818480000f841980020806500187c6307b4f8610018c8210018fc200e9cfc200818480000d83b600001408500d03b80000833be00047ca4e814307cfff87cc5181478c600207ca5e014810600107d0307b4f8610018c8410018fc40169cfc401018fc1f10004180008478a5002080e500107ce307b4f8610018c8610018fc601e9cfc601818fc1f18004cc113824186005c7c683810ec7f10287c6307b4f861001880660014808500147c6307b4c82100187c8407b4fc200e9cf8610018fc200818ec630824c8410018f8810018fc40169cfc201018c8410018fc40169cfc4010184bd95f8d809e0004337b0001339c00087c1bf8004180ff40382100b0"
+    },
+    {
+      "start": "00eb1cc0",
+      "end_exclusive": "00eb1d30",
+      "role": "component factory and descriptor/vtable installation",
+      "file_offset": 15342784,
+      "bytes": 112,
+      "sha256": "07adc1cafd1a6fac2161d3d216e291211bf40b2d624389c29fb1cb5116b98478",
+      "raw_hex": "7c0802a6481f04d5f821ff81f8010090386002604be68c0d3bc000002c03000063df0000418200e433c3000757de00382c1e0000418200d43c80018e63c30000308465504b89eff1388000003c60013f3ca0013f30630300f89e005038e0fffff89e0058308502d0907e00009bfe006d"
+    },
+    {
+      "start": "00775374",
+      "end_exclusive": "007753c0",
+      "role": "component static metadata initialization",
+      "file_offset": 7754612,
+      "bytes": 76,
+      "sha256": "231e86095a8008884f6432cc4e1d3ed7b0c0434118f91508ccae8bf19a39cebb",
+      "raw_hex": "f821ff917c0802a6f80100803c8001403ca001c630848078306507e8908507e8480b7805e80100807c0803a6382100704e800020cac062ea81f445076174dea0c0d4d34b59cda4ce378170ca"
+    },
+    {
+      "start": "018e6550",
+      "end_exclusive": "018e6570",
+      "role": "class descriptor UID/factory metadata",
+      "file_offset": 26043728,
+      "bytes": 32,
+      "sha256": "9a9fb46d2aa29a6bfe5d433858ce6437ebdd78c4930f2208c286376aa77a4644",
+      "raw_hex": "0000000000000000c35bd773bda1782000000001018653200186372000000000"
+    },
+    {
+      "start": "013f0300",
+      "end_exclusive": "013f0348",
+      "role": "component vtable including update OPD",
+      "file_offset": 20841216,
+      "bytes": 72,
+      "sha256": "125579c6e087746fbc333d799ba53befe0b580d05164f262d46c9c66d0f89eb7",
+      "raw_hex": "0186541001865518018653d0018653d8018653e0018653e8018653f0018653f801865400018636b8018636c0018636c8018636d0018636d801865408018636e80000000000000000"
+    },
+    {
+      "start": "01865408",
+      "end_exclusive": "01865410",
+      "role": "update OPD maps to7748c0",
+      "file_offset": 25515016,
+      "bytes": 8,
+      "sha256": "5aa27d8c9fcb8f98d74b1cfb67c47df5cb70d987ecfc95d8bff2075dadf4db7a",
+      "raw_hex": "007748c001891798"
+    },
+    {
+      "start": "0005e610",
+      "end_exclusive": "0005e618",
+      "role": "C50588 clamp constants0 and1",
+      "file_offset": 321040,
+      "bytes": 8,
+      "sha256": "35a329e9a766e1a60f366cf4599a0ecc21be601e310be696c25bb91f31cb475b",
+      "raw_hex": "000000003f800000"
+    }
+  ],
+  "schemas": {
+    "808017a5": {
+      "fields": [
+        {
+          "index": 0,
+          "offset": 0,
+          "type_id": 6,
+          "width": 64,
+          "presence": true,
+          "nested": "ffffffff"
+        },
+        {
+          "index": 1,
+          "offset": 8,
+          "type_id": 1,
+          "width": 0,
+          "presence": true,
+          "nested": "808017fc"
+        },
+        {
+          "index": 2,
+          "offset": 12,
+          "type_id": 1,
+          "width": 0,
+          "presence": true,
+          "nested": "8080181a"
+        },
+        {
+          "index": 3,
+          "offset": 48,
+          "type_id": 1,
+          "width": 0,
+          "presence": true,
+          "nested": "808047a7"
+        },
+        {
+          "index": 4,
+          "offset": 2088,
+          "type_id": 1,
+          "width": 0,
+          "presence": true,
+          "nested": "808047b7"
+        },
+        {
+          "index": 5,
+          "offset": 2736,
+          "type_id": 1,
+          "width": 0,
+          "presence": true,
+          "nested": "808045da"
+        },
+        {
+          "index": 6,
+          "offset": 2896,
+          "type_id": 1,
+          "width": 0,
+          "presence": true,
+          "nested": "80801724"
+        },
+        {
+          "index": 7,
+          "offset": 2912,
+          "type_id": 1,
+          "width": 0,
+          "presence": true,
+          "nested": "80801855"
+        },
+        {
+          "index": 8,
+          "offset": 5160,
+          "type_id": 1,
+          "width": 0,
+          "presence": true,
+          "nested": "80801923"
+        }
+      ],
+      "capacity": null
+    },
+    "80801855": {
+      "fields": [
+        {
+          "index": 0,
+          "offset": 0,
+          "type_id": 5,
+          "width": 32,
+          "presence": true,
+          "nested": "ffffffff"
+        },
+        {
+          "index": 1,
+          "offset": 4,
+          "type_id": 11,
+          "width": 0,
+          "presence": true,
+          "nested": "ffffffff"
+        },
+        {
+          "index": 2,
+          "offset": 8,
+          "type_id": 11,
+          "width": 0,
+          "presence": true,
+          "nested": "ffffffff"
+        },
+        {
+          "index": 3,
+          "offset": 12,
+          "type_id": 11,
+          "width": 0,
+          "presence": true,
+          "nested": "ffffffff"
+        },
+        {
+          "index": 4,
+          "offset": 16,
+          "type_id": 1,
+          "width": 0,
+          "presence": true,
+          "nested": "80805513"
+        },
+        {
+          "index": 5,
+          "offset": 356,
+          "type_id": 1,
+          "width": 0,
+          "presence": true,
+          "nested": "808040d1"
+        },
+        {
+          "index": 6,
+          "offset": 488,
+          "type_id": 1,
+          "width": 0,
+          "presence": true,
+          "nested": "808045d9"
+        },
+        {
+          "index": 7,
+          "offset": 1448,
+          "type_id": 1,
+          "width": 0,
+          "presence": true,
+          "nested": "808045ad"
+        },
+        {
+          "index": 8,
+          "offset": 1576,
+          "type_id": 1,
+          "width": 0,
+          "presence": true,
+          "nested": "8080599a"
+        },
+        {
+          "index": 9,
+          "offset": 1640,
+          "type_id": 1,
+          "width": 0,
+          "presence": true,
+          "nested": "808045c4"
+        },
+        {
+          "index": 10,
+          "offset": 1672,
+          "type_id": 1,
+          "width": 0,
+          "presence": true,
+          "nested": "808045c4"
+        },
+        {
+          "index": 11,
+          "offset": 1704,
+          "type_id": 1,
+          "width": 0,
+          "presence": true,
+          "nested": "808045c4"
+        },
+        {
+          "index": 12,
+          "offset": 1736,
+          "type_id": 1,
+          "width": 0,
+          "presence": true,
+          "nested": "80804703"
+        },
+        {
+          "index": 13,
+          "offset": 1864,
+          "type_id": 1,
+          "width": 0,
+          "presence": true,
+          "nested": "80804703"
+        },
+        {
+          "index": 14,
+          "offset": 1992,
+          "type_id": 1,
+          "width": 0,
+          "presence": true,
+          "nested": "80804703"
+        },
+        {
+          "index": 15,
+          "offset": 2120,
+          "type_id": 1,
+          "width": 0,
+          "presence": true,
+          "nested": "80804703"
+        }
+      ],
+      "capacity": null
+    },
+    "80804703": {
+      "fields": [
+        {
+          "index": 0,
+          "offset": 8,
+          "type_id": 1,
+          "width": 0,
+          "presence": false,
+          "nested": "808017e3"
+        }
+      ],
+      "capacity": 16
+    }
+  },
+  "installed": {
+    "stat_table": {
+      "path": ".d1/fractional-remote583/80a5e209_ref-808017ec_type-10_subtype-00.bin",
+      "bytes": 2224,
+      "sha256": "0349bfc70a63977d9ef9faa2de902a7a192cf54ad4f41ef6b42a6c743ed52f39",
+      "curves": [
+        {
+          "index": 5,
+          "hash": "089e7467",
+          "record_offset": 92,
+          "record_hex": "089e74670100000000000300",
+          "curve_offset": 868,
+          "curve_header_hex": "0000001f00000018",
+          "point_offset": 912,
+          "points": [
+            [
+              0,
+              5
+            ],
+            [
+              1,
+              10
+            ],
+            [
+              20,
+              100
+            ],
+            [
+              21,
+              104
+            ],
+            [
+              22,
+              108
+            ],
+            [
+              23,
+              112
+            ],
+            [
+              24,
+              116
+            ],
+            [
+              25,
+              120
+            ],
+            [
+              26,
+              124
+            ],
+            [
+              27,
+              128
+            ],
+            [
+              28,
+              134
+            ],
+            [
+              29,
+              140
+            ],
+            [
+              30,
+              146
+            ],
+            [
+              31,
+              152
+            ],
+            [
+              32,
+              158
+            ],
+            [
+              33,
+              164
+            ],
+            [
+              34,
+              170
+            ],
+            [
+              35,
+              188
+            ],
+            [
+              36,
+              206
+            ],
+            [
+              37,
+              226
+            ],
+            [
+              38,
+              248
+            ],
+            [
+              39,
+              272
+            ],
+            [
+              40,
+              300
+            ],
+            [
+              41,
+              310
+            ],
+            [
+              42,
+              320
+            ],
+            [
+              43,
+              335
+            ],
+            [
+              44,
+              350
+            ],
+            [
+              45,
+              365
+            ],
+            [
+              50,
+              440
+            ],
+            [
+              60,
+              655
+            ],
+            [
+              80,
+              1150
+            ]
+          ],
+          "points_hex": "0000000000000005000000010000000a00000014000000640000001500000068000000160000006c0000001700000070000000180000007400000019000000780000001a0000007c0000001b000000800000001c000000860000001d0000008c0000001e000000920000001f00000098000000200000009e00000021000000a400000022000000aa00000023000000bc00000024000000ce00000025000000e200000026000000f80000002700000110000000280000012c00000029000001360000002a000001400000002b0000014f0000002c0000015e0000002d0000016d00000032000001b80000003c0000028f000000500000047e"
+        },
+        {
+          "index": 6,
+          "hash": "6775dce1",
+          "record_offset": 104,
+          "record_hex": "6775dce10100000000000480",
+          "curve_offset": 1264,
+          "curve_header_hex": "0000001f0000001c",
+          "point_offset": 1312,
+          "points": [
+            [
+              0,
+              5
+            ],
+            [
+              1,
+              10
+            ],
+            [
+              20,
+              100
+            ],
+            [
+              21,
+              104
+            ],
+            [
+              22,
+              108
+            ],
+            [
+              23,
+              112
+            ],
+            [
+              24,
+              116
+            ],
+            [
+              25,
+              120
+            ],
+            [
+              26,
+              124
+            ],
+            [
+              27,
+              128
+            ],
+            [
+              28,
+              134
+            ],
+            [
+              29,
+              140
+            ],
+            [
+              30,
+              146
+            ],
+            [
+              31,
+              152
+            ],
+            [
+              32,
+              158
+            ],
+            [
+              33,
+              164
+            ],
+            [
+              34,
+              170
+            ],
+            [
+              35,
+              188
+            ],
+            [
+              36,
+              206
+            ],
+            [
+              37,
+              226
+            ],
+            [
+              38,
+              248
+            ],
+            [
+              39,
+              272
+            ],
+            [
+              40,
+              300
+            ],
+            [
+              41,
+              310
+            ],
+            [
+              42,
+              320
+            ],
+            [
+              43,
+              335
+            ],
+            [
+              44,
+              350
+            ],
+            [
+              45,
+              365
+            ],
+            [
+              50,
+              440
+            ],
+            [
+              60,
+              655
+            ],
+            [
+              80,
+              1150
+            ]
+          ],
+          "points_hex": "0000000000000005000000010000000a00000014000000640000001500000068000000160000006c0000001700000070000000180000007400000019000000780000001a0000007c0000001b000000800000001c000000860000001d0000008c0000001e000000920000001f00000098000000200000009e00000021000000a400000022000000aa00000023000000bc00000024000000ce00000025000000e200000026000000f80000002700000110000000280000012c00000029000001360000002a000001400000002b0000014f0000002c0000015e0000002d0000016d00000032000001b80000003c0000028f000000500000047e"
+        },
+        {
+          "index": 7,
+          "hash": "fcfef4b2",
+          "record_offset": 116,
+          "record_hex": "fcfef4b20100000000000604",
+          "curve_offset": 1664,
+          "curve_header_hex": "0000001f0000001c",
+          "point_offset": 1712,
+          "points": [
+            [
+              0,
+              5
+            ],
+            [
+              1,
+              10
+            ],
+            [
+              20,
+              100
+            ],
+            [
+              21,
+              104
+            ],
+            [
+              22,
+              108
+            ],
+            [
+              23,
+              112
+            ],
+            [
+              24,
+              116
+            ],
+            [
+              25,
+              120
+            ],
+            [
+              26,
+              124
+            ],
+            [
+              27,
+              128
+            ],
+            [
+              28,
+              134
+            ],
+            [
+              29,
+              140
+            ],
+            [
+              30,
+              146
+            ],
+            [
+              31,
+              152
+            ],
+            [
+              32,
+              158
+            ],
+            [
+              33,
+              164
+            ],
+            [
+              34,
+              170
+            ],
+            [
+              35,
+              188
+            ],
+            [
+              36,
+              206
+            ],
+            [
+              37,
+              226
+            ],
+            [
+              38,
+              248
+            ],
+            [
+              39,
+              272
+            ],
+            [
+              40,
+              300
+            ],
+            [
+              41,
+              310
+            ],
+            [
+              42,
+              320
+            ],
+            [
+              43,
+              335
+            ],
+            [
+              44,
+              350
+            ],
+            [
+              45,
+              365
+            ],
+            [
+              50,
+              440
+            ],
+            [
+              60,
+              655
+            ],
+            [
+              80,
+              1150
+            ]
+          ],
+          "points_hex": "0000000000000005000000010000000a00000014000000640000001500000068000000160000006c0000001700000070000000180000007400000019000000780000001a0000007c0000001b000000800000001c000000860000001d0000008c0000001e000000920000001f00000098000000200000009e00000021000000a400000022000000aa00000023000000bc00000024000000ce00000025000000e200000026000000f80000002700000110000000280000012c00000029000001360000002a000001400000002b0000014f0000002c0000015e0000002d0000016d00000032000001b80000003c0000028f000000500000047e"
+        }
+      ]
+    },
+    "config": {
+      "path": ".d1/strike-rollout-20261008/director-gates/additional-tags/80a5f237_ref-80801950_type-10_subtype-00.bin",
+      "bytes": 1568,
+      "sha256": "f33adbe9174f9ee9f6c0365db53582cfbdc8c4f51ee6e2d98d474c6bf2a50c22",
+      "native_offsets": [
+        "b9",
+        "ba",
+        "bb",
+        "d4",
+        "d5",
+        "d6"
+      ],
+      "raw_offset_adjustment": 8,
+      "indices": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "public_names": {
+      "sqlite_path": ".d1/recovered-public-manifest-20261014/world_sql_content_39adcbfdc2021172e8ccf4720ca76023.content",
+      "table": "DestinyStatDefinition",
+      "selected_rows": [
+        {
+          "index": 2,
+          "hash": "1769266f",
+          "statName": "Armor",
+          "original_row_sha256": "1ca091d42a0ebf8c61114f30043c99a380e1b1d533e78f1560c6926efe06a77f"
+        },
+        {
+          "index": 3,
+          "hash": "b295931f",
+          "statName": "Agility",
+          "original_row_sha256": "f713a4f577fe4f03f28519c019a3a2a675dfa1e436242c322f86afc4354f142e"
+        },
+        {
+          "index": 4,
+          "hash": "73d4c363",
+          "statName": "Recovery",
+          "original_row_sha256": "6845c25574c72a215a5eceadfd1fbac4421c53d8ad2c190d72ee35bc5a431c8b"
+        },
+        {
+          "index": 5,
+          "hash": "089e7467",
+          "statName": "Intellect",
+          "original_row_sha256": "84e48bc22abe4ea76a48149a49cb94e963f45ced3c8a51377de233ac263c7f2b"
+        },
+        {
+          "index": 6,
+          "hash": "6775dce1",
+          "statName": "Discipline",
+          "original_row_sha256": "9ef9830bbf55f4589ae13c2487fcb76a7e317decb0518aacb379f16d19ae2f16"
+        },
+        {
+          "index": 7,
+          "hash": "fcfef4b2",
+          "statName": "Strength",
+          "original_row_sha256": "fea39924f80018409a71b57e1efb8ac95e71835d455033bd4f5ec70ba32e23bb"
+        }
+      ],
+      "scope": "Public manifest confirms spelling only; native curve/index bindings come from installed table and canonical consumers."
+    }
+  },
+  "result": "Actual received type1 profile build+4 is numerically read and floored, then used as the level axis of stat5/6/7 authored maximum curves. Fixed60 points yields normalized0.2 at40 and0.6 at20 before downstream row transformations.",
+  "limit": "The final three row outputs transform these values further; the exact authored final widget/property and a visible contrast remain pending. No fraction-within-one-integer effect, native runtime, or field grade is claimed."
+}

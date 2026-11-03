@@ -1,0 +1,165 @@
+{
+  "id": "P12-fast-brackets987",
+  "read_only": true,
+  "video_argv": [
+    "ffmpeg",
+    "-hide_banner",
+    "-nostdin",
+    "-use_wallclock_as_timestamps",
+    "1",
+    "-f",
+    "x11grab",
+    "-framerate",
+    "30",
+    "-video_size",
+    "1280x720",
+    "-i",
+    ":99.0+0,0",
+    "-copyts",
+    "-vsync",
+    "0",
+    "-an",
+    "-c:v",
+    "libx264",
+    "-threads",
+    "1",
+    "-preset",
+    "ultrafast",
+    "-crf",
+    "24",
+    "/run/health-media986/timing987.mkv"
+  ],
+  "recorder_before_unix": 1793595224.781489,
+  "recorder_after_unix": 1793595224.7818131,
+  "samples": [
+    {
+      "started_unix": 1793595225.082159,
+      "finished_unix": 1793595225.137942,
+      "seconds": 0.05578303337097168,
+      "cache": [
+        85.0,
+        85.0,
+        65.0,
+        65.0
+      ],
+      "owner": 1996193793
+    },
+    {
+      "started_unix": 1793595225.137953,
+      "finished_unix": 1793595225.1814198,
+      "seconds": 0.043466806411743164,
+      "cache": [
+        85.0,
+        85.0,
+        65.0,
+        65.0
+      ],
+      "owner": 1996193793
+    },
+    {
+      "started_unix": 1793595225.1814294,
+      "finished_unix": 1793595225.2240727,
+      "seconds": 0.04264330863952637,
+      "cache": [
+        85.0,
+        85.0,
+        65.0,
+        65.0
+      ],
+      "owner": 1996193793
+    },
+    {
+      "started_unix": 1793595225.2240841,
+      "finished_unix": 1793595225.2664595,
+      "seconds": 0.04237532615661621,
+      "cache": [
+        85.0,
+        85.0,
+        65.0,
+        65.0
+      ],
+      "owner": 1996193793
+    },
+    {
+      "started_unix": 1793595225.2664702,
+      "finished_unix": 1793595225.3216395,
+      "seconds": 0.05516934394836426,
+      "cache": [
+        85.0,
+        85.0,
+        65.0,
+        65.0
+      ],
+      "owner": 1996193793
+    },
+    {
+      "started_unix": 1793595225.3216527,
+      "finished_unix": 1793595225.3758752,
+      "seconds": 0.05422258377075195,
+      "cache": [
+        85.0,
+        85.0,
+        65.0,
+        65.0
+      ],
+      "owner": 1996193793
+    },
+    {
+      "started_unix": 1793595225.3758864,
+      "finished_unix": 1793595225.4301794,
+      "seconds": 0.054292917251586914,
+      "cache": [
+        85.0,
+        85.0,
+        65.0,
+        65.0
+      ],
+      "owner": 1996193793
+    },
+    {
+      "started_unix": 1793595225.4301934,
+      "finished_unix": 1793595225.475592,
+      "seconds": 0.04539847373962402,
+      "cache": [
+        85.0,
+        85.0,
+        65.0,
+        65.0
+      ],
+      "owner": 1996193793
+    },
+    {
+      "started_unix": 1793595225.4756033,
+      "finished_unix": 1793595225.532674,
+      "seconds": 0.05707073211669922,
+      "cache": [
+        85.0,
+        85.0,
+        65.0,
+        65.0
+      ],
+      "owner": 1996193793
+    },
+    {
+      "started_unix": 1793595225.5326912,
+      "finished_unix": 1793595225.5807636,
+      "seconds": 0.04807233810424805,
+      "cache": [
+        85.0,
+        85.0,
+        65.0,
+        65.0
+      ],
+      "owner": 1996193793
+    }
+  ],
+  "recorder_finished_unix": 1793595226.4453998,
+  "recorder_returncode": 255,
+  "ffprobe_returncode": 0,
+  "first_pts": 1793595224.833,
+  "last_pts": 1793595226.367,
+  "frame_count": 47,
+  "absolute_PTS_qualified": true,
+  "full_guard_max_seconds": 0.05707073211669922,
+  "status": "timing_refused"
+}

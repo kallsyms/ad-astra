@@ -328,7 +328,7 @@ func TestMissionPlayerScriptedLoadScopeAndOrdinalRejectionsCannotPoison(t *testi
 			receipt := &missionPublicationReceipt{core: core, generation: 7}
 			target := WorldLoadReference{Index: 144, Hash: EmptyDefinitionHash}
 			core.Load.GoalPhase, core.Load.Goal = 2, target
-			core.Globals.InsertionPoint, core.Globals.SpawnHash = target.Index, target.Hash
+			core.Globals.ReferenceIndex, core.Globals.ReferenceHash = target.Index, target.Hash
 			core.prepareMissionPlayerSequenceLoad(s, receipt, target)
 			receipt.written.Store(true)
 			test.change(s, core, receipt)
@@ -600,10 +600,12 @@ func TestMissionPlayerTransientWithdrawalRequiresSameWrittenLoad(t *testing.T) {
 		{"different-goal", func(_ *Session, core *selectedAccountCore, _ *missionPlayerSequenceLoad) { core.Load.Goal.Index = 104 }},
 		{"different-goal-hash", func(_ *Session, core *selectedAccountCore, _ *missionPlayerSequenceLoad) { core.Load.Goal.Hash++ }},
 		{"different-load-token", func(_ *Session, core *selectedAccountCore, _ *missionPlayerSequenceLoad) { core.Load.Goal.Unknown00++ }},
-		{"different-insertion", func(_ *Session, core *selectedAccountCore, _ *missionPlayerSequenceLoad) {
-			core.Globals.InsertionPoint = 104
+		{"different-reference-index", func(_ *Session, core *selectedAccountCore, _ *missionPlayerSequenceLoad) {
+			core.Globals.ReferenceIndex = 104
 		}},
-		{"different-spawn", func(_ *Session, core *selectedAccountCore, _ *missionPlayerSequenceLoad) { core.Globals.SpawnHash++ }},
+		{"different-reference-hash", func(_ *Session, core *selectedAccountCore, _ *missionPlayerSequenceLoad) {
+			core.Globals.ReferenceHash++
+		}},
 		{"different-request", func(_ *Session, core *selectedAccountCore, _ *missionPlayerSequenceLoad) {
 			core.missionPlayerSequence.requested = 104
 		}},

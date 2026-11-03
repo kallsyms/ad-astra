@@ -1,0 +1,28 @@
+{
+  "status": "bounded_read_only_review_no_protocol_change",
+  "main_connection": "main-4e46fa67-a874-44bc-af17-446bc76c76bd",
+  "connected_utc": "2026-10-27T03:41:58.206Z",
+  "closed_utc": "2026-10-27T04:35:14.945Z",
+  "latest_persisted_session_expiry_preceding_connection_utc": "2026-10-27T07:40:58Z",
+  "implied_issue_time_with_4h_refresh_utc": "2026-10-27T03:40:58Z",
+  "remaining_at_close_seconds": 11143.055,
+  "fresh_post_return_expiries_utc": [
+    "2026-10-27T08:35:34Z",
+    "2026-10-27T08:37:24Z"
+  ],
+  "source": {
+    "server": "HTTP handleSignOn resets ServerTime and SessionExpires for each request, then NormalizeOptions before persisting and serializing; app RefreshSeconds is 4h",
+    "hashes": {
+      "v2/internal/http/server.go": "6c38e046b92d51ec68381a67e85778b434d5c97dda5b51007e9320b354b9fa1f",
+      "v2/internal/app/server.go": "1594b0a3734a65754871fe46ef7fab497c4f65df9ca0c258a694e41883f6248b",
+      "internal/signon/options.go": "9634d71e73f2f30b1574b1f51932ed6d74c05d384e3f0b5c259fc304da896bd1"
+    }
+  },
+  "limits": [
+    "Read-only stored expires_ms inspection; no token/session blob copied.",
+    "DB expiry is not original captured SignOn response; correspondence follows reviewed same normalized opts path.",
+    "Connection closed before all retained pre-close session expiries; expiry does not explain this transition.",
+    "Cause remains unisolated; grant, reselection and input are not assigned causality."
+  ],
+  "recovery": "Observed title/Join and Conquer, ordinary Circle dismissal, then fresh roster; retained original RPCS3 process and prepared inventory."
+}

@@ -48,9 +48,9 @@ func activityAdmissionStateRecords(characters [20]uint64, layout ActivityAdmissi
 }
 
 func initialActivityScoreboard(characters [20]uint64, gameplayStatistics bool) ActivityScoreboard {
-	playerStatistics, totalStatistics := 0, 0
+	playerStatistics, unknownVectorCount := 0, 0
 	if gameplayStatistics {
-		playerStatistics, totalStatistics = 23, 20
+		playerStatistics, unknownVectorCount = 23, 20
 	}
 	players := []ActivityScoreboardPlayer{}
 	for _, key := range characters {
@@ -63,7 +63,7 @@ func initialActivityScoreboard(characters [20]uint64, gameplayStatistics bool) A
 	teams := []ActivityScoreboardTeam{{Team: &team, Statistics: zeroScoreboardStatistics(0)}}
 	empty := []ActivityScoreboardEntry{}
 	hash := uint32(EmptyDefinitionHash)
-	return ActivityScoreboard{Players: &players, Teams: &teams, Totals: zeroScoreboardStatistics(totalStatistics), Unknown4438: &empty, DefinitionHash: &hash}
+	return ActivityScoreboard{Players: &players, Teams: &teams, Unknown43D4: zeroScoreboardStatistics(unknownVectorCount), Unknown4438: &empty, ConfigurationKey: &hash}
 }
 
 // Common admission authority exists even before a mission command populates

@@ -1,0 +1,331 @@
+{
+  "id": "P41-Moon-deploy-composite-role1575",
+  "created_unix": 1793637910.4034078,
+  "status": "exact_retained_run_observational_proposal_no_new_runtime",
+  "canonical_case": "presentation::publicEventPhase=deploy",
+  "owner_pointer": "presentation/inventory.json#/enum_values/132",
+  "proposed_dynamic_result": "verified-observational",
+  "scope": "In the exact retained authored Moon Warsat occurrence1 on Current8, durable server state deploy and its guarded active publication coincide with the ordinary DEFEND THE WARSAT HUD, running countdown and Guardians Linked row. This observes the timed pre-defense deploy policy role through its composite native recipient; no isolated phase-string causality or Ghost action/defend transition claim.",
+  "existing_experiment": "P07-mask018/root143 reused with zero new experiments; only unchanged mask1 control A is the native/UI witness here. Its mask0 treatment is not a deploy-state contrast.",
+  "durable_state": {
+    "id": "P41-retained-Moon-deploy1574",
+    "SQL": "SELECT state_json FROM game_instances WHERE id=moon-patrol-f532fa7210c50b9d3ba20d96bd27278b; readonly closed snapshot",
+    "site_index": 8,
+    "activity": "moon-patrol",
+    "instance_id": "moon-patrol-f532fa7210c50b9d3ba20d96bd27278b",
+    "script_hash": "",
+    "public_events_revision": 3,
+    "event": {
+      "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+      "occurrence": 1,
+      "phase": "deploy",
+      "next_at": 1793101646831,
+      "deadline": 1793101707164,
+      "progress_millis": 0,
+      "native_capture": {
+        "fraction_code": 0,
+        "owner_team": -2,
+        "reset_revision": 2,
+        "observed_at": 1793101647529
+      },
+      "completed_at": 0,
+      "participated": false,
+      "rewarded": false,
+      "pending": true,
+      "percent": 0,
+      "wave": -1
+    },
+    "activity_awards_count": 0,
+    "pins": [
+      {
+        "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-mask-018/server.sqlite",
+        "bytes": 823296,
+        "sha256": "2d01198e94f7ee67a1a2f4fc0061290bd631eebd340179dc9f716ead99476394"
+      },
+      {
+        "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-mask-018/decrypted_bap.jsonl",
+        "bytes": 431236,
+        "sha256": "07403516daac0b5baea15898ccc17c6f87474118d519d948f564e64fe2c23e40"
+      },
+      {
+        "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-mask-018/actual-wire-001.json",
+        "bytes": 339583,
+        "sha256": "19675140f26dd279c5f70ccc98255937c2be07712aaca513e1f7f27c6ecf3208"
+      },
+      {
+        "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-mask-018/client-originals/P07-mask018-A-control.png",
+        "bytes": 677431,
+        "sha256": "b5406006d6bff8df27bd5af5601522346817e3a772e1bdfc72fe3c3e973ea5eb"
+      }
+    ],
+    "privacy": "Only exact lifecycle row and metadata exported; full snapshot/trace remain private remotely.",
+    "limits": "No accepted Ghost activation, defend/capture-completion/success/failure/reward or scheduled UI original joined by this selection."
+  },
+  "source_bridge": {
+    "served_build": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/bin/d1-v2-server-visual-group-mask-v2",
+      "sha256": "b37284ea183fca02851b20886f73c5068cbbfedb1f1dbbd8c18b775d49d68dbf",
+      "bytes": 162535405
+    },
+    "served_publisher": {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/group-mask-public-events.go.tmpl",
+      "bytes": 38104,
+      "sha256": "cbdfbdeec747f761f12536bd7af472e14c7c18a3603246776344987d5e7e8d33"
+    },
+    "served_probe": {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/group_mask_probe_v2.go.tmpl",
+      "bytes": 19595,
+      "sha256": "e66dacfe5cf6d3732b195b676a13bbae1c924434beedab12f67a0fdf3bc4925e"
+    },
+    "six_relevant_function_holds": [
+      {
+        "signature": "func (a *activityInstance) loadPublicEvents(ctx context.Context, s *Session) error {",
+        "served_and_current_bytes_equal": true,
+        "sha256": "3e67aea2c2d9963c969e45f5d42dd37be52d92461a990a2cbc08abc38d6f1bd7"
+      },
+      {
+        "signature": "func (a *activityInstance) persistPublicEvents(ctx context.Context, s *Session) error {",
+        "served_and_current_bytes_equal": true,
+        "sha256": "406e438c798a8a499195c14b58565f0c4c0bae83dd0125a69018827364eb999d"
+      },
+      {
+        "signature": "func (event *patrolPublicEvent) applyCaptureObservation(observation *publicEventCaptureObservation) {",
+        "served_and_current_bytes_equal": true,
+        "sha256": "0587a5e76c7a18e836c8871c2f9accd1542fd3806a3b5b73a96935152adef1d1"
+      },
+      {
+        "signature": "func (event *patrolPublicEvent) observe(core *selectedAccountCore, site publicEventSite, records []StorySenseRecord, now time.Time) {",
+        "served_and_current_bytes_equal": true,
+        "sha256": "9265f53960d275bec5d1f068ab0aa151976d185c203be5065f3539c92faa6ece"
+      },
+      {
+        "signature": "func (event *patrolPublicEvent) advance(now time.Time) bool {",
+        "served_and_current_bytes_equal": true,
+        "sha256": "8301682986218e45939a1b0d9f59c10edd59eb5b419ca64bacd2a5475135912e"
+      },
+      {
+        "signature": "func (site publicEventSite) commands(event *patrolPublicEvent, core *selectedAccountCore, clock uint32, now time.Time, phaseChanged, cohortChanged bool) []publicEventCommand {",
+        "served_and_current_bytes_equal": true,
+        "sha256": "9c221568abbf5e7b6202203e9204dc15cbc711612227b186221fcbc9b2a5f890"
+      }
+    ],
+    "guard": "Actual frozen probe source requires event.Phase, publishedPhase and retainedPhase all deploy; same site/occurrence/deadline/percent0/wave-1/current-owner. It cannot use the UI title to choose server phase.",
+    "source_namespace": "deploy and defend both publish numeric objectivePhase3; UI title DEFEND therefore cannot establish defend. Persisted phase string is server policy, not BAP enum encoding."
+  },
+  "exact_native_original": {
+    "case_id": "P07-MASK-018-A-control",
+    "connection": 2,
+    "frame": 457,
+    "packet_time": 1793101653.550576,
+    "body_sha256": "414c877c76590d9fef3b9b3f436dc0257e49ccf441c8a2e35d6721b5766a782b",
+    "schema_start_bit": 2,
+    "record_bits": 3160,
+    "record_left_aligned_sha256": "1ee99e9f1eb2077a5549263594483999b808ec89f05161564775761df0e0a776",
+    "mask": 1,
+    "timer": {
+      "Running": true,
+      "MinElapsedTicks": 0,
+      "MaxElapsedTicks": 536,
+      "ElapsedTicks": 0,
+      "RemainingTicks": 536,
+      "SampleTick": 377,
+      "Rate": 1,
+      "Unknown1C": false,
+      "Unknown20": 0
+    },
+    "native_delta": null,
+    "isolated_fixture_delta": {},
+    "writer_completed_unix_milli": 1793101653550,
+    "guard_expiry_unix_milli": 1793101673701,
+    "source_deadline_unix_milli": 1793101707164,
+    "png": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-mask-018/client-originals/P07-mask018-A-control.png",
+      "sha256": "b5406006d6bff8df27bd5af5601522346817e3a772e1bdfc72fe3c3e973ea5eb",
+      "capture_start": 1793101653.818342,
+      "capture_end": 1793101655.0454743
+    },
+    "native": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-mask-018/client-originals/P07-mask018-A-control-0-native.json",
+      "sha256": "ad28c1cb9c5738598d366c61d3306ac1120b7a5db99206272f8066eeb552ab47",
+      "start_unix": 1793101653.7363493,
+      "end_unix": 1793101653.7437708,
+      "state": {
+        "phase": 3,
+        "show_timer": 1,
+        "group_mask_hex": "00000001",
+        "player_pool_mask_hex": "00000001",
+        "local_eligible": 1
+      },
+      "lifetime": {
+        "process": [
+          39649,
+          1076659066
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "owner": 368803848
+      },
+      "position": [
+        -435.8868103027344,
+        -447.00323486328125,
+        -20.889638900756836
+      ],
+      "angles": [
+        2.090524673461914,
+        0.0
+      ],
+      "camera": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 4,
+        "position": [
+          -435.8868103027344,
+          -447.00323486328125,
+          -19.239639282226562
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": [
+          -0.4962295591831207,
+          0.8681824803352356,
+          -0.0039151920937001705
+        ],
+        "up": [
+          -0.0022818094585090876,
+          0.003205386456102133,
+          0.9999922513961792
+        ]
+      },
+      "identity_join": {
+        "group": 0,
+        "pool_index": 0,
+        "character_key_hex": "2000000021f35ec8",
+        "hardware_sha256": "4f8901fe62c2c338d8bc7bb017982378f2b4feaca70ace89f5380b66a49e28cd",
+        "native_plus4c_hex": "ec700000",
+        "local_test_shift": 0
+      }
+    },
+    "receipt": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-mask-018/probe/P07-MASK-018-A-control-result.json",
+      "sha256": "c71241ff1457afd1f68c139d44d13fc288590c33e195df9403d25b76e3ef3a76"
+    }
+  },
+  "direct_original_review": {
+    "path": "/tmp/P41-deploy-original1574.png",
+    "sha256": "b5406006d6bff8df27bd5af5601522346817e3a772e1bdfc72fe3c3e973ea5eb",
+    "visible": "DEFEND THE WARSAT;0:53;Guardians Linked:0. Target widget unobscured, Level Up banner elsewhere in image.",
+    "unaltered_original": true,
+    "capture_before_source_deadline": true
+  },
+  "trace_join": "Existing root143 independently decoded full3160-bit family15 records at457/465/468 and original C03/current/membership. Selected current reuse pins same closed raw trace and actual-wire-001.json; no whole trace copied local.",
+  "other_values": [
+    {
+      "index": 131,
+      "case_id": "presentation::publicEventPhase=scheduled",
+      "dynamic_result": "not_run",
+      "gap": "No exact scheduled-state UI original joined by this finite selection; source scheduling delay only."
+    },
+    {
+      "index": 133,
+      "case_id": "presentation::publicEventPhase=defend",
+      "dynamic_result": "not_run",
+      "gap": "No accepted current-generation inactive\u2192active interaction and displayed defense lifecycle transition in these closed pre-defense runs."
+    },
+    {
+      "index": 134,
+      "case_id": "presentation::publicEventPhase=success",
+      "dynamic_result": "not_run",
+      "gap": "No native owner-team completion plus accepted success HUD/announcement/reward endpoint in these runs."
+    },
+    {
+      "index": 135,
+      "case_id": "presentation::publicEventPhase=failure",
+      "dynamic_result": "not_run",
+      "gap": "Runtime stopped explicitly before source deadline. No natural deadline failure UI/audio endpoint retained."
+    }
+  ],
+  "limits": [
+    "No new status/inventory mutation pending root review. No exclusion of gameplay policy states merely because server-defined.",
+    "No Ghost deployment interaction, capture progress, event completion, earned reward, full phase sequence or failure/scheduled outcome claim.",
+    "Countdown/linked row has its own exact field proofs; their causal grades are not transferred to this composite policy observation.",
+    "Actual durable event has participated=false,rewarded=false,completed_at0,progress0,percent0,wave-1. DB has zero activity_awards.",
+    "Probe published original mask1 at A and later changed only mask for its separate accepted test. All explicit/native-only visualrestore limits of143 remain; no settled visual restoration inherited.",
+    "Source132 original phrasing Ghost deployment window should be narrowed to the observed timed pre-defense publication role, not a visible Ghost action."
+  ],
+  "evidence_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P41-public-event-phase-source1571.json",
+      "bytes": 16657,
+      "sha256": "0379029934ffb72748677e4de781e9d2749080f98e3996bf565ac69b05e4a5db"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P07-mask018-result.json",
+      "bytes": 16880,
+      "sha256": "90299a905d07819cdea22290e86b1890cf65d9422e48e45c3e45afb4c1357247"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P07-mask018-root-review.json",
+      "bytes": 1637,
+      "sha256": "97cb674561f3b9882a933d8a33c94b760255e58c8ab847efc611afd98322f586"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P07-v2-build-receipt.json",
+      "bytes": 2525,
+      "sha256": "f8d63b8ba34e0fe57657908cb8e7809ba9a6eae1cb799a4644a27105f51b6d64"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P07-mask018-database-teardown-audit.json",
+      "bytes": 8227,
+      "sha256": "9a6925a079f7b7fded77703695c0ec85d6196a6a84c2deef281cf61013dea2bc"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P07-mask018-prearm-provenance.json",
+      "bytes": 1754,
+      "sha256": "1cbb2a00d4ac7fdc6c1208edc1f73b4e21781e3de09f53f222b3aa61ed179d6d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/group-mask-public-events.go.tmpl",
+      "bytes": 38104,
+      "sha256": "cbdfbdeec747f761f12536bd7af472e14c7c18a3603246776344987d5e7e8d33"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/group_mask_probe_v2.go.tmpl",
+      "bytes": 19595,
+      "sha256": "e66dacfe5cf6d3732b195b676a13bbae1c924434beedab12f67a0fdf3bc4925e"
+    },
+    {
+      "path": "v2/internal/bap/public_events.go",
+      "bytes": 37185,
+      "sha256": "fb7ce39ace98718278877032fa2d1739fce7af4b266df9974fa92712d8207e0f"
+    },
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-mask-018/phase-deploy-selected1574.json",
+      "bytes": 2143,
+      "sha256": "2617549abef71e91faaedf2db744d935fa274bcc3198ead3d51ff683a0dadcb0"
+    },
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-mask-018/server.sqlite",
+      "bytes": 823296,
+      "sha256": "2d01198e94f7ee67a1a2f4fc0061290bd631eebd340179dc9f716ead99476394"
+    },
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-mask-018/decrypted_bap.jsonl",
+      "bytes": 431236,
+      "sha256": "07403516daac0b5baea15898ccc17c6f87474118d519d948f564e64fe2c23e40"
+    },
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-mask-018/actual-wire-001.json",
+      "bytes": 339583,
+      "sha256": "19675140f26dd279c5f70ccc98255937c2be07712aaca513e1f7f27c6ecf3208"
+    },
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-mask-018/client-originals/P07-mask018-A-control.png",
+      "bytes": 677431,
+      "sha256": "b5406006d6bff8df27bd5af5601522346817e3a772e1bdfc72fe3c3e973ea5eb"
+    }
+  ],
+  "source_classification": "Meaningful gameplay lifecycle selector; all other lifecycle obligations remain pending, not excluded."
+}

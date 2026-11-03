@@ -1,0 +1,2003 @@
+{
+  "id": "saber-scalar-live063-collected072",
+  "runtime_root": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-scalar002",
+  "source_digest": "22dee142f27bc8e1b919d5cc115fdf143ed9781be8d8560cd08e7e5f77647286",
+  "status": "stopped_without_repeating_field",
+  "error": "no guarded same-owner scalar value in the bounded observation",
+  "treatment_whole_write": true,
+  "uncertain_write": false,
+  "restoration_attempted": true,
+  "sampler_closed": true,
+  "writes": [
+    {
+      "label": "control",
+      "frame": {
+        "frame_order": 746,
+        "frame_ts": 1793531417.9766946,
+        "epoch": 0,
+        "sequence": 1713,
+        "record": {
+          "key": "d420fc29",
+          "variant": 2,
+          "index": 56,
+          "bits": 308,
+          "sha256": "e877fcdf68b8f4778e1f03e02ac1fde2d85e617cb44f6890403d210c01459eb6",
+          "payload_hex": "49a0000000000102393b8a01fffc00000000f6c3a8710000000000000000000000000000000000",
+          "payload_sha256": "723a1f450986c8dcbd91731dcb425da42af7fbc208cedd8eb593bd15332bfd7b"
+        }
+      },
+      "receipt": {
+        "binary_sha256": "ad646c23a39f6d230e1c4d016a66c26ca679d4feb647cc585fb66ddb19de07e3",
+        "case_id": "ACTORS-SABER-SCALAR-live063-control",
+        "finished_unix_milli": 1793531417976,
+        "request": {
+          "case_id": "ACTORS-SABER-SCALAR-live063-control",
+          "action": "publish",
+          "scope": "activity",
+          "domain": "saber_scalar",
+          "expected_session_id": "activity-9629e675-ae81-4631-9601-77a6250cef8d",
+          "catalog": "fallen-saber",
+          "registry": 3558931497,
+          "family": 2,
+          "sensor_name": "test_squad_anchor__ultra",
+          "baseline_id": "ACTORS-SABER-SCALAR-live063-original",
+          "field": "/Route/Arguments",
+          "value": [
+            {
+              "Name": 3985068258,
+              "Values": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "setup_state": null,
+          "parameters": null,
+          "deadline_unix_milli": 1793531423734
+        },
+        "request_sha256": "d858c32448da4646ad06d4b16d062e70e38977c23085eb4fba0b4b0fe6f51c41",
+        "result": {
+          "activity": "fallen-saber-213ae431de0287ba259f5a9d5c1fdd11",
+          "before": {
+            "Generation": 1,
+            "Unknown04": 0,
+            "Unknown05": 0,
+            "Enabled": true,
+            "Route": {
+              "Unknown00": 0,
+              "Unknown04": 0,
+              "Unknown05": 0,
+              "Unknown08": null,
+              "Reference": {
+                "Registry": 2166136261,
+                "Family": -1,
+                "Index": -1
+              },
+              "Operation": -1,
+              "Arguments": [
+                {
+                  "Name": 3985068258,
+                  "Values": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              ]
+            },
+            "Commands": null,
+            "Passengers": null
+          },
+          "captured_baseline": {
+            "Generation": 1,
+            "Unknown04": 0,
+            "Unknown05": 0,
+            "Enabled": true,
+            "Route": {
+              "Unknown00": 0,
+              "Unknown04": 0,
+              "Unknown05": 0,
+              "Unknown08": null,
+              "Reference": {
+                "Registry": 2166136261,
+                "Family": -1,
+                "Index": -1
+              },
+              "Operation": -1,
+              "Arguments": [
+                {
+                  "Name": 3985068258,
+                  "Values": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              ]
+            },
+            "Commands": null,
+            "Passengers": null
+          },
+          "catalog": "fallen-saber",
+          "character_key": "2000000021f35ec8",
+          "committed": {
+            "Generation": 1,
+            "Unknown04": 0,
+            "Unknown05": 0,
+            "Enabled": true,
+            "Route": {
+              "Unknown00": 0,
+              "Unknown04": 0,
+              "Unknown05": 0,
+              "Unknown08": null,
+              "Reference": {
+                "Registry": 2166136261,
+                "Family": -1,
+                "Index": -1
+              },
+              "Operation": -1,
+              "Arguments": [
+                {
+                  "Name": 3985068258,
+                  "Values": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              ]
+            },
+            "Commands": null,
+            "Passengers": null
+          },
+          "committed_record_bits": 339,
+          "committed_record_evidence": "re-encoded retained authority; original S05 trace is independent required evidence",
+          "committed_record_hex": "60000000534000000000020472771403fff800000001ed8750e20000000000000000000000000000000000",
+          "current": {
+            "Ordinal": 40,
+            "Hash": 2166136261,
+            "Index": 40,
+            "Kind": 0,
+            "Mode": 0
+          },
+          "epoch": 0,
+          "generation": 1,
+          "occurrence": 1,
+          "requested": [
+            {
+              "Name": 3985068258,
+              "Values": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "response_context": 83,
+          "response_context_after": 84,
+          "selection": {
+            "ActivityHash": 34327100,
+            "ActivityType": 4110605575
+          },
+          "sensor_clock": {
+            "Sequence": 1709,
+            "At": "2026-11-01T11:07:26.684748878Z",
+            "Frame": 0
+          },
+          "sensor_sequence": 1709,
+          "sensor_sequence_after": 1713,
+          "session_id": "activity-9629e675-ae81-4631-9601-77a6250cef8d",
+          "tick_interval_milliseconds": 100,
+          "write_deadline_unix_milli": 1793531422975
+        },
+        "source_digest": "22dee142f27bc8e1b919d5cc115fdf143ed9781be8d8560cd08e7e5f77647286",
+        "started_unix_milli": 1793531417975,
+        "status": "written"
+      }
+    },
+    {
+      "label": "one",
+      "frame": {
+        "frame_order": 748,
+        "frame_ts": 1793531418.2265258,
+        "epoch": 0,
+        "sequence": 1716,
+        "record": {
+          "key": "d420fc29",
+          "variant": 2,
+          "index": 56,
+          "bits": 308,
+          "sha256": "c1ffb02c3dcc5889368d4a5468386a3ba00157a44b77c2f527c7fcaaf5663622",
+          "payload_hex": "49a0000000000102393b8a01fffc00000000f6c3a8711fc0000000000000000000000000000000",
+          "payload_sha256": "4e77423858b98e32ff61e18df11a6fdcdcc6459126772ba4a7100438bc992de8"
+        }
+      },
+      "receipt": {
+        "binary_sha256": "ad646c23a39f6d230e1c4d016a66c26ca679d4feb647cc585fb66ddb19de07e3",
+        "case_id": "ACTORS-SABER-SCALAR-live063-one",
+        "finished_unix_milli": 1793531418226,
+        "request": {
+          "case_id": "ACTORS-SABER-SCALAR-live063-one",
+          "action": "publish",
+          "scope": "activity",
+          "domain": "saber_scalar",
+          "expected_session_id": "activity-9629e675-ae81-4631-9601-77a6250cef8d",
+          "catalog": "fallen-saber",
+          "registry": 3558931497,
+          "family": 2,
+          "sensor_name": "test_squad_anchor__ultra",
+          "baseline_id": "ACTORS-SABER-SCALAR-live063-original",
+          "field": "/Route/Arguments",
+          "value": [
+            {
+              "Name": 3985068258,
+              "Values": [
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "setup_state": null,
+          "parameters": null,
+          "deadline_unix_milli": 1793531424048
+        },
+        "request_sha256": "70830155782f1af8e0bef5c552854dac6c7b10f9c8aae89808a4a2ab461ba303",
+        "result": {
+          "activity": "fallen-saber-213ae431de0287ba259f5a9d5c1fdd11",
+          "before": {
+            "Generation": 1,
+            "Unknown04": 0,
+            "Unknown05": 0,
+            "Enabled": true,
+            "Route": {
+              "Unknown00": 0,
+              "Unknown04": 0,
+              "Unknown05": 0,
+              "Unknown08": null,
+              "Reference": {
+                "Registry": 2166136261,
+                "Family": -1,
+                "Index": -1
+              },
+              "Operation": -1,
+              "Arguments": [
+                {
+                  "Name": 3985068258,
+                  "Values": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              ]
+            },
+            "Commands": null,
+            "Passengers": null
+          },
+          "captured_baseline": {
+            "Generation": 1,
+            "Unknown04": 0,
+            "Unknown05": 0,
+            "Enabled": true,
+            "Route": {
+              "Unknown00": 0,
+              "Unknown04": 0,
+              "Unknown05": 0,
+              "Unknown08": null,
+              "Reference": {
+                "Registry": 2166136261,
+                "Family": -1,
+                "Index": -1
+              },
+              "Operation": -1,
+              "Arguments": [
+                {
+                  "Name": 3985068258,
+                  "Values": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              ]
+            },
+            "Commands": null,
+            "Passengers": null
+          },
+          "catalog": "fallen-saber",
+          "character_key": "2000000021f35ec8",
+          "committed": {
+            "Generation": 1,
+            "Unknown04": 0,
+            "Unknown05": 0,
+            "Enabled": true,
+            "Route": {
+              "Unknown00": 0,
+              "Unknown04": 0,
+              "Unknown05": 0,
+              "Unknown08": null,
+              "Reference": {
+                "Registry": 2166136261,
+                "Family": -1,
+                "Index": -1
+              },
+              "Operation": -1,
+              "Arguments": [
+                {
+                  "Name": 3985068258,
+                  "Values": [
+                    1,
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              ]
+            },
+            "Commands": null,
+            "Passengers": null
+          },
+          "committed_record_bits": 339,
+          "committed_record_evidence": "re-encoded retained authority; original S05 trace is independent required evidence",
+          "committed_record_hex": "60000000534000000000020472771403fff800000001ed8750e23f80000000000000000000000000000000",
+          "current": {
+            "Ordinal": 40,
+            "Hash": 2166136261,
+            "Index": 40,
+            "Kind": 0,
+            "Mode": 0
+          },
+          "epoch": 0,
+          "generation": 1,
+          "occurrence": 1,
+          "requested": [
+            {
+              "Name": 3985068258,
+              "Values": [
+                1,
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "response_context": 84,
+          "response_context_after": 85,
+          "selection": {
+            "ActivityHash": 34327100,
+            "ActivityType": 4110605575
+          },
+          "sensor_clock": {
+            "Sequence": 1713,
+            "At": "2026-11-01T11:07:26.684748878Z",
+            "Frame": 0
+          },
+          "sensor_sequence": 1713,
+          "sensor_sequence_after": 1716,
+          "session_id": "activity-9629e675-ae81-4631-9601-77a6250cef8d",
+          "tick_interval_milliseconds": 100,
+          "write_deadline_unix_milli": 1793531423225
+        },
+        "source_digest": "22dee142f27bc8e1b919d5cc115fdf143ed9781be8d8560cd08e7e5f77647286",
+        "started_unix_milli": 1793531418225,
+        "status": "written"
+      }
+    },
+    {
+      "label": "cleanup-restore",
+      "frame": {
+        "frame_order": 756,
+        "frame_ts": 1793531422.4769428,
+        "epoch": 0,
+        "sequence": 1758,
+        "record": {
+          "key": "d420fc29",
+          "variant": 2,
+          "index": 56,
+          "bits": 308,
+          "sha256": "e877fcdf68b8f4778e1f03e02ac1fde2d85e617cb44f6890403d210c01459eb6",
+          "payload_hex": "49a0000000000102393b8a01fffc00000000f6c3a8710000000000000000000000000000000000",
+          "payload_sha256": "723a1f450986c8dcbd91731dcb425da42af7fbc208cedd8eb593bd15332bfd7b"
+        }
+      },
+      "receipt": {
+        "binary_sha256": "ad646c23a39f6d230e1c4d016a66c26ca679d4feb647cc585fb66ddb19de07e3",
+        "case_id": "ACTORS-SABER-SCALAR-live063-cleanup-restore",
+        "finished_unix_milli": 1793531422477,
+        "request": {
+          "case_id": "ACTORS-SABER-SCALAR-live063-cleanup-restore",
+          "action": "restore",
+          "scope": "activity",
+          "domain": "saber_scalar",
+          "expected_session_id": "activity-9629e675-ae81-4631-9601-77a6250cef8d",
+          "catalog": "fallen-saber",
+          "registry": 3558931497,
+          "family": 2,
+          "sensor_name": "test_squad_anchor__ultra",
+          "baseline_id": "ACTORS-SABER-SCALAR-live063-original",
+          "field": "",
+          "value": null,
+          "setup_state": null,
+          "parameters": null,
+          "deadline_unix_milli": 1793531428281
+        },
+        "request_sha256": "9fd190c5fa18eaede195a8a932abffc4bca34d3fa73fed82f448c92a642996d5",
+        "result": {
+          "activity": "fallen-saber-213ae431de0287ba259f5a9d5c1fdd11",
+          "before": {
+            "Generation": 1,
+            "Unknown04": 0,
+            "Unknown05": 0,
+            "Enabled": true,
+            "Route": {
+              "Unknown00": 0,
+              "Unknown04": 0,
+              "Unknown05": 0,
+              "Unknown08": null,
+              "Reference": {
+                "Registry": 2166136261,
+                "Family": -1,
+                "Index": -1
+              },
+              "Operation": -1,
+              "Arguments": [
+                {
+                  "Name": 3985068258,
+                  "Values": [
+                    1,
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              ]
+            },
+            "Commands": null,
+            "Passengers": null
+          },
+          "captured_baseline": {
+            "Generation": 1,
+            "Unknown04": 0,
+            "Unknown05": 0,
+            "Enabled": true,
+            "Route": {
+              "Unknown00": 0,
+              "Unknown04": 0,
+              "Unknown05": 0,
+              "Unknown08": null,
+              "Reference": {
+                "Registry": 2166136261,
+                "Family": -1,
+                "Index": -1
+              },
+              "Operation": -1,
+              "Arguments": [
+                {
+                  "Name": 3985068258,
+                  "Values": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              ]
+            },
+            "Commands": null,
+            "Passengers": null
+          },
+          "catalog": "fallen-saber",
+          "character_key": "2000000021f35ec8",
+          "committed": {
+            "Generation": 1,
+            "Unknown04": 0,
+            "Unknown05": 0,
+            "Enabled": true,
+            "Route": {
+              "Unknown00": 0,
+              "Unknown04": 0,
+              "Unknown05": 0,
+              "Unknown08": null,
+              "Reference": {
+                "Registry": 2166136261,
+                "Family": -1,
+                "Index": -1
+              },
+              "Operation": -1,
+              "Arguments": [
+                {
+                  "Name": 3985068258,
+                  "Values": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              ]
+            },
+            "Commands": null,
+            "Passengers": null
+          },
+          "committed_record_bits": 339,
+          "committed_record_evidence": "re-encoded retained authority; original S05 trace is independent required evidence",
+          "committed_record_hex": "60000000534000000000020472771403fff800000001ed8750e20000000000000000000000000000000000",
+          "current": {
+            "Ordinal": 40,
+            "Hash": 2166136261,
+            "Index": 40,
+            "Kind": 0,
+            "Mode": 0
+          },
+          "epoch": 0,
+          "generation": 1,
+          "occurrence": 1,
+          "requested": [
+            {
+              "Name": 3985068258,
+              "Values": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "response_context": 86,
+          "response_context_after": 87,
+          "selection": {
+            "ActivityHash": 34327100,
+            "ActivityType": 4110605575
+          },
+          "sensor_clock": {
+            "Sequence": 1749,
+            "At": "2026-11-01T11:07:26.684748878Z",
+            "Frame": 0
+          },
+          "sensor_sequence": 1749,
+          "sensor_sequence_after": 1758,
+          "session_id": "activity-9629e675-ae81-4631-9601-77a6250cef8d",
+          "tick_interval_milliseconds": 100,
+          "write_deadline_unix_milli": 1793531427476
+        },
+        "source_digest": "22dee142f27bc8e1b919d5cc115fdf143ed9781be8d8560cd08e7e5f77647286",
+        "started_unix_milli": 1793531422475,
+        "status": "written"
+      }
+    }
+  ],
+  "samples_count": 67,
+  "values": [
+    0.0
+  ],
+  "selected_samples": [
+    {
+      "status": "sample",
+      "component_handle": 33212641,
+      "component_address": 1614920928,
+      "scalar_address": 1614921024,
+      "owner": 1039893029,
+      "actor_identity": [
+        1039893029,
+        1291503817,
+        2160861374,
+        687177728,
+        1
+      ],
+      "word": 0,
+      "value": 0.0,
+      "sample_start_monotonic": 11196888.43210455,
+      "sample_end_monotonic": 11196888.456577163,
+      "read_start_monotonic": 11196888.444247006,
+      "read_end_monotonic": 11196888.444363544,
+      "read_start_unix": 1793531418.019038,
+      "read_end_unix": 1793531418.0191553,
+      "controller": {
+        "owner": 1039893029,
+        "unit_handle": 1291503817,
+        "definition": 2160861374,
+        "actor_handle": 687177728,
+        "generation": 1,
+        "retired": 0,
+        "initial_pending": false,
+        "update_pending": false,
+        "resource_handle": 1308238006,
+        "sensor_handle": 385097899,
+        "resource_address": 1618840752,
+        "sensor_address": 1621768600,
+        "resource_prefix": [
+          2160861185,
+          2660,
+          2155874564
+        ],
+        "body_word": 1065353216
+      },
+      "player_context": {
+        "pid": 139,
+        "start_ticks": 1119612268,
+        "guardian": 268140545,
+        "current": 40,
+        "player": {
+          "address": 1613423696,
+          "position": [
+            47.1340446472168,
+            -185.1247100830078,
+            -32.311370849609375
+          ],
+          "head_position": [
+            47.1340446472168,
+            -185.1247100830078,
+            -30.6613712310791
+          ],
+          "quaternion": [
+            0.0,
+            0.0,
+            0.9223181009292603,
+            0.3864314556121826
+          ],
+          "camera": {
+            "address": 812553232,
+            "director": 812551024,
+            "player_index": 0,
+            "camera_mode": 4,
+            "position": [
+              47.1340446472168,
+              -185.1247100830078,
+              -30.6613712310791
+            ],
+            "velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "forward": [
+              -0.7014373540878296,
+              0.7127310633659363,
+              0.0
+            ],
+            "up": [
+              0.0,
+              -0.0,
+              1.0
+            ]
+          },
+          "angles_address": 812184968,
+          "angles": [
+            2.3482086658477783,
+            0.0
+          ],
+          "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+        }
+      }
+    },
+    {
+      "status": "sample",
+      "component_handle": 33212641,
+      "component_address": 1614920928,
+      "scalar_address": 1614921024,
+      "owner": 1039893029,
+      "actor_identity": [
+        1039893029,
+        1291503817,
+        2160861374,
+        687177728,
+        1
+      ],
+      "word": 0,
+      "value": 0.0,
+      "sample_start_monotonic": 11196888.510944836,
+      "sample_end_monotonic": 11196888.529925467,
+      "read_start_monotonic": 11196888.520469934,
+      "read_end_monotonic": 11196888.520556858,
+      "read_start_unix": 1793531418.0952606,
+      "read_end_unix": 1793531418.0953486,
+      "controller": {
+        "owner": 1039893029,
+        "unit_handle": 1291503817,
+        "definition": 2160861374,
+        "actor_handle": 687177728,
+        "generation": 1,
+        "retired": 0,
+        "initial_pending": false,
+        "update_pending": false,
+        "resource_handle": 1308238006,
+        "sensor_handle": 385097899,
+        "resource_address": 1618840752,
+        "sensor_address": 1621768600,
+        "resource_prefix": [
+          2160861185,
+          2660,
+          2155874564
+        ],
+        "body_word": 1065353216
+      },
+      "player_context": {
+        "pid": 139,
+        "start_ticks": 1119612268,
+        "guardian": 268140545,
+        "current": 40,
+        "player": {
+          "address": 1613423696,
+          "position": [
+            47.1340446472168,
+            -185.1247100830078,
+            -32.311370849609375
+          ],
+          "head_position": [
+            47.1340446472168,
+            -185.1247100830078,
+            -30.6613712310791
+          ],
+          "quaternion": [
+            0.0,
+            0.0,
+            0.9223181009292603,
+            0.3864314556121826
+          ],
+          "camera": {
+            "address": 812553232,
+            "director": 812551024,
+            "player_index": 0,
+            "camera_mode": 4,
+            "position": [
+              47.1340446472168,
+              -185.1247100830078,
+              -30.6613712310791
+            ],
+            "velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "forward": [
+              -0.7014373540878296,
+              0.7127310633659363,
+              0.0
+            ],
+            "up": [
+              0.0,
+              -0.0,
+              1.0
+            ]
+          },
+          "angles_address": 812184968,
+          "angles": [
+            2.3482086658477783,
+            0.0
+          ],
+          "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+        }
+      }
+    },
+    {
+      "status": "sample",
+      "component_handle": 33212641,
+      "component_address": 1614920928,
+      "scalar_address": 1614921024,
+      "owner": 1039893029,
+      "actor_identity": [
+        1039893029,
+        1291503817,
+        2160861374,
+        687177728,
+        1
+      ],
+      "word": 0,
+      "value": 0.0,
+      "sample_start_monotonic": 11196892.931386717,
+      "sample_end_monotonic": 11196892.954053644,
+      "read_start_monotonic": 11196892.942659128,
+      "read_end_monotonic": 11196892.942771245,
+      "read_start_unix": 1793531422.5174503,
+      "read_end_unix": 1793531422.5175629,
+      "controller": {
+        "owner": 1039893029,
+        "unit_handle": 1291503817,
+        "definition": 2160861374,
+        "actor_handle": 687177728,
+        "generation": 1,
+        "retired": 0,
+        "initial_pending": false,
+        "update_pending": false,
+        "resource_handle": 1308238006,
+        "sensor_handle": 385097899,
+        "resource_address": 1618840752,
+        "sensor_address": 1621768600,
+        "resource_prefix": [
+          2160861185,
+          2660,
+          2155874564
+        ],
+        "body_word": 1065353216
+      },
+      "player_context": {
+        "pid": 139,
+        "start_ticks": 1119612268,
+        "guardian": 268140545,
+        "current": 40,
+        "player": {
+          "address": 1613423696,
+          "position": [
+            47.1340446472168,
+            -185.1247100830078,
+            -32.311370849609375
+          ],
+          "head_position": [
+            47.1340446472168,
+            -185.1247100830078,
+            -30.6613712310791
+          ],
+          "quaternion": [
+            0.0,
+            0.0,
+            0.9223181009292603,
+            0.3864314556121826
+          ],
+          "camera": {
+            "address": 812553232,
+            "director": 812551024,
+            "player_index": 0,
+            "camera_mode": 4,
+            "position": [
+              47.1340446472168,
+              -185.1247100830078,
+              -30.6613712310791
+            ],
+            "velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "forward": [
+              -0.7014373540878296,
+              0.7127310633659363,
+              0.0
+            ],
+            "up": [
+              0.0,
+              -0.0,
+              1.0
+            ]
+          },
+          "angles_address": 812184968,
+          "angles": [
+            2.3482086658477783,
+            0.0
+          ],
+          "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+        }
+      }
+    },
+    {
+      "status": "sample",
+      "component_handle": 33212641,
+      "component_address": 1614920928,
+      "scalar_address": 1614921024,
+      "owner": 1039893029,
+      "actor_identity": [
+        1039893029,
+        1291503817,
+        2160861374,
+        687177728,
+        1
+      ],
+      "word": 0,
+      "value": 0.0,
+      "sample_start_monotonic": 11196888.659893315,
+      "sample_end_monotonic": 11196888.682464115,
+      "read_start_monotonic": 11196888.671205916,
+      "read_end_monotonic": 11196888.671369206,
+      "read_start_unix": 1793531418.245997,
+      "read_end_unix": 1793531418.246161,
+      "controller": {
+        "owner": 1039893029,
+        "unit_handle": 1291503817,
+        "definition": 2160861374,
+        "actor_handle": 687177728,
+        "generation": 1,
+        "retired": 0,
+        "initial_pending": false,
+        "update_pending": false,
+        "resource_handle": 1308238006,
+        "sensor_handle": 385097899,
+        "resource_address": 1618840752,
+        "sensor_address": 1621768600,
+        "resource_prefix": [
+          2160861185,
+          2660,
+          2155874564
+        ],
+        "body_word": 1065353216
+      },
+      "player_context": {
+        "pid": 139,
+        "start_ticks": 1119612268,
+        "guardian": 268140545,
+        "current": 40,
+        "player": {
+          "address": 1613423696,
+          "position": [
+            47.1340446472168,
+            -185.1247100830078,
+            -32.311370849609375
+          ],
+          "head_position": [
+            47.1340446472168,
+            -185.1247100830078,
+            -30.6613712310791
+          ],
+          "quaternion": [
+            0.0,
+            0.0,
+            0.9223181009292603,
+            0.3864314556121826
+          ],
+          "camera": {
+            "address": 812553232,
+            "director": 812551024,
+            "player_index": 0,
+            "camera_mode": 4,
+            "position": [
+              47.1340446472168,
+              -185.1247100830078,
+              -30.6613712310791
+            ],
+            "velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "forward": [
+              -0.7014373540878296,
+              0.7127310633659363,
+              0.0
+            ],
+            "up": [
+              0.0,
+              -0.0,
+              1.0
+            ]
+          },
+          "angles_address": 812184968,
+          "angles": [
+            2.3482086658477783,
+            0.0
+          ],
+          "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+        }
+      }
+    },
+    {
+      "status": "sample",
+      "component_handle": 33212641,
+      "component_address": 1614920928,
+      "scalar_address": 1614921024,
+      "owner": 1039893029,
+      "actor_identity": [
+        1039893029,
+        1291503817,
+        2160861374,
+        687177728,
+        1
+      ],
+      "word": 0,
+      "value": 0.0,
+      "sample_start_monotonic": 11196888.736462612,
+      "sample_end_monotonic": 11196888.756427305,
+      "read_start_monotonic": 11196888.746497355,
+      "read_end_monotonic": 11196888.7465877,
+      "read_start_unix": 1793531418.3212883,
+      "read_end_unix": 1793531418.3213794,
+      "controller": {
+        "owner": 1039893029,
+        "unit_handle": 1291503817,
+        "definition": 2160861374,
+        "actor_handle": 687177728,
+        "generation": 1,
+        "retired": 0,
+        "initial_pending": false,
+        "update_pending": false,
+        "resource_handle": 1308238006,
+        "sensor_handle": 385097899,
+        "resource_address": 1618840752,
+        "sensor_address": 1621768600,
+        "resource_prefix": [
+          2160861185,
+          2660,
+          2155874564
+        ],
+        "body_word": 1065353216
+      },
+      "player_context": {
+        "pid": 139,
+        "start_ticks": 1119612268,
+        "guardian": 268140545,
+        "current": 40,
+        "player": {
+          "address": 1613423696,
+          "position": [
+            47.1340446472168,
+            -185.1247100830078,
+            -32.311370849609375
+          ],
+          "head_position": [
+            47.1340446472168,
+            -185.1247100830078,
+            -30.6613712310791
+          ],
+          "quaternion": [
+            0.0,
+            0.0,
+            0.9223181009292603,
+            0.3864314556121826
+          ],
+          "camera": {
+            "address": 812553232,
+            "director": 812551024,
+            "player_index": 0,
+            "camera_mode": 4,
+            "position": [
+              47.1340446472168,
+              -185.1247100830078,
+              -30.6613712310791
+            ],
+            "velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "forward": [
+              -0.7014373540878296,
+              0.7127310633659363,
+              0.0
+            ],
+            "up": [
+              0.0,
+              -0.0,
+              1.0
+            ]
+          },
+          "angles_address": 812184968,
+          "angles": [
+            2.3482086658477783,
+            0.0
+          ],
+          "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+        }
+      }
+    },
+    {
+      "status": "sample",
+      "component_handle": 33212641,
+      "component_address": 1614920928,
+      "scalar_address": 1614921024,
+      "owner": 1039893029,
+      "actor_identity": [
+        1039893029,
+        1291503817,
+        2160861374,
+        687177728,
+        1
+      ],
+      "word": 0,
+      "value": 0.0,
+      "sample_start_monotonic": 11196892.931386717,
+      "sample_end_monotonic": 11196892.954053644,
+      "read_start_monotonic": 11196892.942659128,
+      "read_end_monotonic": 11196892.942771245,
+      "read_start_unix": 1793531422.5174503,
+      "read_end_unix": 1793531422.5175629,
+      "controller": {
+        "owner": 1039893029,
+        "unit_handle": 1291503817,
+        "definition": 2160861374,
+        "actor_handle": 687177728,
+        "generation": 1,
+        "retired": 0,
+        "initial_pending": false,
+        "update_pending": false,
+        "resource_handle": 1308238006,
+        "sensor_handle": 385097899,
+        "resource_address": 1618840752,
+        "sensor_address": 1621768600,
+        "resource_prefix": [
+          2160861185,
+          2660,
+          2155874564
+        ],
+        "body_word": 1065353216
+      },
+      "player_context": {
+        "pid": 139,
+        "start_ticks": 1119612268,
+        "guardian": 268140545,
+        "current": 40,
+        "player": {
+          "address": 1613423696,
+          "position": [
+            47.1340446472168,
+            -185.1247100830078,
+            -32.311370849609375
+          ],
+          "head_position": [
+            47.1340446472168,
+            -185.1247100830078,
+            -30.6613712310791
+          ],
+          "quaternion": [
+            0.0,
+            0.0,
+            0.9223181009292603,
+            0.3864314556121826
+          ],
+          "camera": {
+            "address": 812553232,
+            "director": 812551024,
+            "player_index": 0,
+            "camera_mode": 4,
+            "position": [
+              47.1340446472168,
+              -185.1247100830078,
+              -30.6613712310791
+            ],
+            "velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "forward": [
+              -0.7014373540878296,
+              0.7127310633659363,
+              0.0
+            ],
+            "up": [
+              0.0,
+              -0.0,
+              1.0
+            ]
+          },
+          "angles_address": 812184968,
+          "angles": [
+            2.3482086658477783,
+            0.0
+          ],
+          "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+        }
+      }
+    },
+    {
+      "status": "sample",
+      "component_handle": 33212641,
+      "component_address": 1614920928,
+      "scalar_address": 1614921024,
+      "owner": 1039893029,
+      "actor_identity": [
+        1039893029,
+        1291503817,
+        2160861374,
+        687177728,
+        1
+      ],
+      "word": 0,
+      "value": 0.0,
+      "sample_start_monotonic": 11196892.931386717,
+      "sample_end_monotonic": 11196892.954053644,
+      "read_start_monotonic": 11196892.942659128,
+      "read_end_monotonic": 11196892.942771245,
+      "read_start_unix": 1793531422.5174503,
+      "read_end_unix": 1793531422.5175629,
+      "controller": {
+        "owner": 1039893029,
+        "unit_handle": 1291503817,
+        "definition": 2160861374,
+        "actor_handle": 687177728,
+        "generation": 1,
+        "retired": 0,
+        "initial_pending": false,
+        "update_pending": false,
+        "resource_handle": 1308238006,
+        "sensor_handle": 385097899,
+        "resource_address": 1618840752,
+        "sensor_address": 1621768600,
+        "resource_prefix": [
+          2160861185,
+          2660,
+          2155874564
+        ],
+        "body_word": 1065353216
+      },
+      "player_context": {
+        "pid": 139,
+        "start_ticks": 1119612268,
+        "guardian": 268140545,
+        "current": 40,
+        "player": {
+          "address": 1613423696,
+          "position": [
+            47.1340446472168,
+            -185.1247100830078,
+            -32.311370849609375
+          ],
+          "head_position": [
+            47.1340446472168,
+            -185.1247100830078,
+            -30.6613712310791
+          ],
+          "quaternion": [
+            0.0,
+            0.0,
+            0.9223181009292603,
+            0.3864314556121826
+          ],
+          "camera": {
+            "address": 812553232,
+            "director": 812551024,
+            "player_index": 0,
+            "camera_mode": 4,
+            "position": [
+              47.1340446472168,
+              -185.1247100830078,
+              -30.6613712310791
+            ],
+            "velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "forward": [
+              -0.7014373540878296,
+              0.7127310633659363,
+              0.0
+            ],
+            "up": [
+              0.0,
+              -0.0,
+              1.0
+            ]
+          },
+          "angles_address": 812184968,
+          "angles": [
+            2.3482086658477783,
+            0.0
+          ],
+          "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+        }
+      }
+    },
+    {
+      "status": "sample",
+      "component_handle": 33212641,
+      "component_address": 1614920928,
+      "scalar_address": 1614921024,
+      "owner": 1039893029,
+      "actor_identity": [
+        1039893029,
+        1291503817,
+        2160861374,
+        687177728,
+        1
+      ],
+      "word": 0,
+      "value": 0.0,
+      "sample_start_monotonic": 11196892.931386717,
+      "sample_end_monotonic": 11196892.954053644,
+      "read_start_monotonic": 11196892.942659128,
+      "read_end_monotonic": 11196892.942771245,
+      "read_start_unix": 1793531422.5174503,
+      "read_end_unix": 1793531422.5175629,
+      "controller": {
+        "owner": 1039893029,
+        "unit_handle": 1291503817,
+        "definition": 2160861374,
+        "actor_handle": 687177728,
+        "generation": 1,
+        "retired": 0,
+        "initial_pending": false,
+        "update_pending": false,
+        "resource_handle": 1308238006,
+        "sensor_handle": 385097899,
+        "resource_address": 1618840752,
+        "sensor_address": 1621768600,
+        "resource_prefix": [
+          2160861185,
+          2660,
+          2155874564
+        ],
+        "body_word": 1065353216
+      },
+      "player_context": {
+        "pid": 139,
+        "start_ticks": 1119612268,
+        "guardian": 268140545,
+        "current": 40,
+        "player": {
+          "address": 1613423696,
+          "position": [
+            47.1340446472168,
+            -185.1247100830078,
+            -32.311370849609375
+          ],
+          "head_position": [
+            47.1340446472168,
+            -185.1247100830078,
+            -30.6613712310791
+          ],
+          "quaternion": [
+            0.0,
+            0.0,
+            0.9223181009292603,
+            0.3864314556121826
+          ],
+          "camera": {
+            "address": 812553232,
+            "director": 812551024,
+            "player_index": 0,
+            "camera_mode": 4,
+            "position": [
+              47.1340446472168,
+              -185.1247100830078,
+              -30.6613712310791
+            ],
+            "velocity": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "forward": [
+              -0.7014373540878296,
+              0.7127310633659363,
+              0.0
+            ],
+            "up": [
+              0.0,
+              -0.0,
+              1.0
+            ]
+          },
+          "angles_address": 812184968,
+          "angles": [
+            2.3482086658477783,
+            0.0
+          ],
+          "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+        }
+      }
+    }
+  ],
+  "limits": [
+    "Treatment-time native argument buffer/dispatch was not sampled; unchanged scalar does not prove ignored/bad field or setter execution.",
+    "No visible phase, gameplay completion or reward claim.",
+    "0 captured restoration need not reverse latched AI/render effects."
+  ],
+  "capture": {
+    "binary_sha256": "ad646c23a39f6d230e1c4d016a66c26ca679d4feb647cc585fb66ddb19de07e3",
+    "case_id": "ACTORS-SABER-SCALAR-live063-capture",
+    "finished_unix_milli": 1793531417724,
+    "request": {
+      "case_id": "ACTORS-SABER-SCALAR-live063-capture",
+      "action": "capture",
+      "scope": "activity",
+      "domain": "saber_scalar",
+      "expected_session_id": "activity-9629e675-ae81-4631-9601-77a6250cef8d",
+      "catalog": "fallen-saber",
+      "registry": 3558931497,
+      "family": 2,
+      "sensor_name": "test_squad_anchor__ultra",
+      "baseline_id": "ACTORS-SABER-SCALAR-live063-original",
+      "field": "",
+      "value": null,
+      "setup_state": null,
+      "parameters": null,
+      "deadline_unix_milli": 1793531423520
+    },
+    "request_sha256": "43c8483a92b8d961fcf9a48d33c967af186494b714c8184d6df77b6911c0e239",
+    "result": {
+      "activity": "fallen-saber-213ae431de0287ba259f5a9d5c1fdd11",
+      "baseline": {
+        "Generation": 1,
+        "Unknown04": 0,
+        "Unknown05": 0,
+        "Enabled": true,
+        "Route": {
+          "Unknown00": 0,
+          "Unknown04": 0,
+          "Unknown05": 0,
+          "Unknown08": null,
+          "Reference": {
+            "Registry": 2166136261,
+            "Family": -1,
+            "Index": -1
+          },
+          "Operation": -1,
+          "Arguments": [
+            {
+              "Name": 3985068258,
+              "Values": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        "Commands": null,
+        "Passengers": null
+      },
+      "catalog": "fallen-saber",
+      "character_key": "2000000021f35ec8",
+      "current": {
+        "Ordinal": 40,
+        "Hash": 2166136261,
+        "Index": 40,
+        "Kind": 0,
+        "Mode": 0
+      },
+      "epoch": 0,
+      "generation": 1,
+      "occurrence": 1,
+      "response_context": 83,
+      "selection": {
+        "ActivityHash": 34327100,
+        "ActivityType": 4110605575
+      },
+      "sensor_clock": {
+        "Sequence": 1709,
+        "At": "2026-11-01T11:07:26.684748878Z",
+        "Frame": 0
+      },
+      "sensor_sequence": 1709,
+      "session_id": "activity-9629e675-ae81-4631-9601-77a6250cef8d",
+      "tick_interval_milliseconds": 100
+    },
+    "source_digest": "22dee142f27bc8e1b919d5cc115fdf143ed9781be8d8560cd08e7e5f77647286",
+    "started_unix_milli": 1793531417724,
+    "status": "observed"
+  },
+  "immediate": [
+    {
+      "label": "control",
+      "sample": {
+        "status": "sample",
+        "component_handle": 33212641,
+        "component_address": 1614920928,
+        "scalar_address": 1614921024,
+        "owner": 1039893029,
+        "actor_identity": [
+          1039893029,
+          1291503817,
+          2160861374,
+          687177728,
+          1
+        ],
+        "word": 0,
+        "value": 0.0,
+        "sample_start_monotonic": 11196888.43210455,
+        "sample_end_monotonic": 11196888.456577163,
+        "read_start_monotonic": 11196888.444247006,
+        "read_end_monotonic": 11196888.444363544,
+        "read_start_unix": 1793531418.019038,
+        "read_end_unix": 1793531418.0191553,
+        "controller": {
+          "owner": 1039893029,
+          "unit_handle": 1291503817,
+          "definition": 2160861374,
+          "actor_handle": 687177728,
+          "generation": 1,
+          "retired": 0,
+          "initial_pending": false,
+          "update_pending": false,
+          "resource_handle": 1308238006,
+          "sensor_handle": 385097899,
+          "resource_address": 1618840752,
+          "sensor_address": 1621768600,
+          "resource_prefix": [
+            2160861185,
+            2660,
+            2155874564
+          ],
+          "body_word": 1065353216
+        },
+        "player_context": {
+          "pid": 139,
+          "start_ticks": 1119612268,
+          "guardian": 268140545,
+          "current": 40,
+          "player": {
+            "address": 1613423696,
+            "position": [
+              47.1340446472168,
+              -185.1247100830078,
+              -32.311370849609375
+            ],
+            "head_position": [
+              47.1340446472168,
+              -185.1247100830078,
+              -30.6613712310791
+            ],
+            "quaternion": [
+              0.0,
+              0.0,
+              0.9223181009292603,
+              0.3864314556121826
+            ],
+            "camera": {
+              "address": 812553232,
+              "director": 812551024,
+              "player_index": 0,
+              "camera_mode": 4,
+              "position": [
+                47.1340446472168,
+                -185.1247100830078,
+                -30.6613712310791
+              ],
+              "velocity": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "forward": [
+                -0.7014373540878296,
+                0.7127310633659363,
+                0.0
+              ],
+              "up": [
+                0.0,
+                -0.0,
+                1.0
+              ]
+            },
+            "angles_address": 812184968,
+            "angles": [
+              2.3482086658477783,
+              0.0
+            ],
+            "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+          }
+        }
+      },
+      "within_half_second": true
+    },
+    {
+      "label": "cleanup-restore",
+      "sample": {
+        "status": "sample",
+        "component_handle": 33212641,
+        "component_address": 1614920928,
+        "scalar_address": 1614921024,
+        "owner": 1039893029,
+        "actor_identity": [
+          1039893029,
+          1291503817,
+          2160861374,
+          687177728,
+          1
+        ],
+        "word": 0,
+        "value": 0.0,
+        "sample_start_monotonic": 11196892.931386717,
+        "sample_end_monotonic": 11196892.954053644,
+        "read_start_monotonic": 11196892.942659128,
+        "read_end_monotonic": 11196892.942771245,
+        "read_start_unix": 1793531422.5174503,
+        "read_end_unix": 1793531422.5175629,
+        "controller": {
+          "owner": 1039893029,
+          "unit_handle": 1291503817,
+          "definition": 2160861374,
+          "actor_handle": 687177728,
+          "generation": 1,
+          "retired": 0,
+          "initial_pending": false,
+          "update_pending": false,
+          "resource_handle": 1308238006,
+          "sensor_handle": 385097899,
+          "resource_address": 1618840752,
+          "sensor_address": 1621768600,
+          "resource_prefix": [
+            2160861185,
+            2660,
+            2155874564
+          ],
+          "body_word": 1065353216
+        },
+        "player_context": {
+          "pid": 139,
+          "start_ticks": 1119612268,
+          "guardian": 268140545,
+          "current": 40,
+          "player": {
+            "address": 1613423696,
+            "position": [
+              47.1340446472168,
+              -185.1247100830078,
+              -32.311370849609375
+            ],
+            "head_position": [
+              47.1340446472168,
+              -185.1247100830078,
+              -30.6613712310791
+            ],
+            "quaternion": [
+              0.0,
+              0.0,
+              0.9223181009292603,
+              0.3864314556121826
+            ],
+            "camera": {
+              "address": 812553232,
+              "director": 812551024,
+              "player_index": 0,
+              "camera_mode": 4,
+              "position": [
+                47.1340446472168,
+                -185.1247100830078,
+                -30.6613712310791
+              ],
+              "velocity": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "forward": [
+                -0.7014373540878296,
+                0.7127310633659363,
+                0.0
+              ],
+              "up": [
+                0.0,
+                -0.0,
+                1.0
+              ]
+            },
+            "angles_address": 812184968,
+            "angles": [
+              2.3482086658477783,
+              0.0
+            ],
+            "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+          }
+        }
+      },
+      "within_half_second": true
+    }
+  ],
+  "cleanup_error": null,
+  "whole_S05": [
+    {
+      "kind": "bap_frame",
+      "direction": "server_to_client",
+      "frame_kind": 1,
+      "id": 9,
+      "context": 84,
+      "payload_hex": "0115214e85b1e2821a00000005000000470000000358ba841f8520e00e0000004d12680000000000408e4ee2807fff000000003db0ea1c4000000000000000000000000000000003e52443ea420000000000a506000014d4",
+      "frame_ts": 1793531417.9766946,
+      "frame_order": 746,
+      "conn_index": 1,
+      "frame_offset": 746
+    },
+    {
+      "kind": "bap_frame",
+      "direction": "server_to_client",
+      "frame_kind": 1,
+      "id": 9,
+      "context": 85,
+      "payload_hex": "0115214e85b1e2821a0000000500000047000000035a3a841f8520e00e0000004d12680000000000408e4ee2807fff000000003db0ea1c47f0000000000000000000000000000003e52443ea420000000000a506000014e0",
+      "frame_ts": 1793531418.2265258,
+      "frame_order": 748,
+      "conn_index": 1,
+      "frame_offset": 748
+    },
+    {
+      "kind": "bap_frame",
+      "direction": "server_to_client",
+      "frame_kind": 1,
+      "id": 9,
+      "context": 87,
+      "payload_hex": "0115214e85b1e2821a0000000500000047000000036f3a841f8520e00e0000004d12680000000000408e4ee2807fff000000003db0ea1c4000000000000000000000000000000003e52443ea420000000000a50600001588",
+      "frame_ts": 1793531422.4769428,
+      "frame_order": 756,
+      "conn_index": 1,
+      "frame_offset": 756
+    }
+  ],
+  "post_command_native": {
+    "time_unix": 1793531551.3736937,
+    "actor_before": {
+      "owner": 1039893029,
+      "unit_handle": 1291503817,
+      "definition": 2160861374,
+      "actor_handle": 687177728,
+      "generation": 1,
+      "retired": 0,
+      "initial_pending": false,
+      "update_pending": false,
+      "resource_handle": 1308238006,
+      "sensor_handle": 385097899,
+      "resource_address": 1618840752,
+      "sensor_address": 1621768600,
+      "resource_prefix": [
+        2160861185,
+        2660,
+        2155874564
+      ],
+      "body_word": 1065353216
+    },
+    "resource_words_000_200": [
+      2160861185,
+      2660,
+      2155874564,
+      0,
+      167395510,
+      4294967295,
+      4294967295,
+      4294967295,
+      0,
+      4294967295,
+      2155874320,
+      8,
+      1308238006,
+      0,
+      2155874320,
+      4294967295,
+      4294967295,
+      4294967295,
+      0,
+      4294967295,
+      2155874320,
+      7,
+      1308238006,
+      0,
+      2155874320,
+      2155874320,
+      5,
+      1308238006,
+      0,
+      2155874320,
+      2155874320,
+      6,
+      1308238006,
+      0,
+      2155874320,
+      2155874320,
+      4,
+      1308238006,
+      0,
+      2155874320,
+      4294967295,
+      4294967295,
+      4294967295,
+      0,
+      4294967295,
+      2155874320,
+      2,
+      1308238006,
+      0,
+      2155874320,
+      4294967295,
+      4294967295,
+      4294967295,
+      0,
+      4294967295,
+      4294967295,
+      4294967295,
+      4294967295,
+      0,
+      4294967295,
+      2155874320,
+      3,
+      1308238006,
+      0,
+      2155874320,
+      385097899,
+      1,
+      1095867012,
+      146,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1065353216,
+      0,
+      65536,
+      2166136261,
+      0,
+      2166136261,
+      0,
+      2166136261,
+      0,
+      2166136261,
+      0,
+      0,
+      687177728,
+      0,
+      0,
+      1308238006,
+      687177728,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "sensor_words_000_044": [
+      3558931497,
+      33554488,
+      2155873753,
+      2155874408,
+      324,
+      16777216,
+      72,
+      81568,
+      22609920,
+      2312,
+      79232,
+      22609920,
+      72,
+      81664,
+      22609920,
+      5,
+      1
+    ],
+    "actor_after": {
+      "owner": 1039893029,
+      "unit_handle": 1291503817,
+      "definition": 2160861374,
+      "actor_handle": 687177728,
+      "generation": 1,
+      "retired": 0,
+      "initial_pending": false,
+      "update_pending": false,
+      "resource_handle": 1308238006,
+      "sensor_handle": 385097899,
+      "resource_address": 1618840752,
+      "sensor_address": 1621768600,
+      "resource_prefix": [
+        2160861185,
+        2660,
+        2155874564
+      ],
+      "body_word": 1065353216
+    },
+    "scope": "raw retained controller span and qualified sensor prefix for later source decode; no universal acknowledgement interpretation"
+  },
+  "closure": {
+    "id": "saber-scalar001-closure071",
+    "time_unix": 1793531575.210731,
+    "native_status": {
+      "ipc_socket": "/tmp/rpcs3.sock",
+      "pine_error": "RPCS3 is not running.",
+      "processes": [],
+      "tracked_pid": null
+    },
+    "assist_restored": true,
+    "assist_requested": [
+      65.0,
+      65.0,
+      85.0,
+      85.0
+    ],
+    "refresh_pid": 5047,
+    "refresh_stopped_before_restore": true,
+    "sampler_closed": true,
+    "containers": [
+      {
+        "role": "client",
+        "id": "5696bded52bfa86ba14beb534a22de8d29a000f498ad25aad18d8bbfe2b5f7a9",
+        "state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 137,
+          "Error": "",
+          "StartedAt": "2026-11-01T10:56:42.991614327Z",
+          "FinishedAt": "2026-11-01T11:12:54.816307971Z"
+        }
+      },
+      {
+        "role": "server",
+        "id": "a31082e9d33810eb5c27779017c9825208638d8ce25c630aa7a03f5f2b494f11",
+        "state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 0,
+          "Error": "",
+          "StartedAt": "2026-11-01T10:56:42.468427974Z",
+          "FinishedAt": "2026-11-01T11:12:55.033166149Z"
+        }
+      }
+    ],
+    "controller": "pad cleared before native stop",
+    "lease": "233/row2 explicitly released for Performance successor; no further runtime from this lane"
+  },
+  "source_pins": {
+    "evidence/scalar-live063/result.json": {
+      "bytes": 26830,
+      "sha256": "f31e1bc4ad27d3e7c466fee3a7883753a0ec35f13394fb51ec100a60bfb229da"
+    },
+    "evidence/scalar-live063/samples.jsonl": {
+      "bytes": 108724,
+      "sha256": "7ffa2a299eb8d9c290a1167897768bb64c43f96e2103f696a72eac3d2c32deac"
+    },
+    "probe/receipts-saber002.jsonl": {
+      "bytes": 61772,
+      "sha256": "1318a1c348a2a2ca31172b34f3636816689d34a10798490ca31206c070f216c3"
+    },
+    "evidence/server001/traces/decrypted_bap.jsonl": {
+      "bytes": 577711,
+      "sha256": "6316c2a083ca4dc9493215f84a83e6c34e905e5365f4f83a17eb768997c436ea"
+    },
+    "evidence/client001/scalar-binding060.json": {
+      "bytes": 876,
+      "sha256": "2cc71966b6693d880424834abe95f70b079d45656729fa0d8e524451b91582a8"
+    },
+    "evidence/client001/scalar-prepare060.json": {
+      "bytes": 1745,
+      "sha256": "67f36eed443556ade018f6f6838d21bf090beb43e25b5903ad8c9917942ddd5c"
+    },
+    "evidence/client001/vitality-scale056.json": {
+      "bytes": 1556,
+      "sha256": "ec14e556db896aebd31430d2ac234dc3d8835c6e12d34e0f4be0004f720ee0be"
+    },
+    "evidence/client001/vitality-restore066.json": {
+      "bytes": 1547,
+      "sha256": "9c3e17b22585dddc453563d1d2dcbdaf6cec6ffa071599b912e0be7047be9f70"
+    },
+    "evidence/closure071.json": {
+      "bytes": 1536,
+      "sha256": "b682a85edf42e344ea8c63e8300a0d15c3d51eb73252028c867e305ad57c872e"
+    }
+  }
+}

@@ -1,0 +1,962 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "status": "proposed source-only association/correction; root integrates",
+  "assignment": "../inventory/identity-source-association-review-001.json",
+  "assignment_created_utc": "2026-10-27T15:44:59.364190+00:00",
+  "source_ids": [
+    "sym_0c1da0f424bd6151505817ec",
+    "sym_14929e93021c28eb77d7063a",
+    "sym_22e0e6146436e5f3a6fbd386",
+    "sym_271a04942c533db82d68a914",
+    "sym_42b1f6f8af04646784eda9a7",
+    "sym_43a2863675babfd7452d733f",
+    "sym_502bae95d0b287755fac8a55",
+    "sym_5693cdb93fffeac84f5efff1",
+    "sym_575844cb6c0970c5bf3a0ee2",
+    "sym_5b970fd896b457bd7564fa80",
+    "sym_6364b6e963dd7d6f112d488a",
+    "sym_63aa8a463bf699b3a3d3db00",
+    "sym_6551510cf50eb8f653100cd4",
+    "sym_66ef8a5e8e822d9363c14158",
+    "sym_686fc710b97af44d694b1528",
+    "sym_793085fdfa1e78da8f4d8819",
+    "sym_7a390ed3f9c2d9a5a12fda2c",
+    "sym_80c4ed6e0268f766523956c5",
+    "sym_8b9a7b812d22e6ac35f990c3",
+    "sym_8ccbdcf363bf25f3a8df5e06",
+    "sym_a1c81ffd7c4c77152aa23c33",
+    "sym_abf0f2b44a01c5083308481a",
+    "sym_b68ca44ac6e8c053b710f18a",
+    "sym_bb2a811239542055be5ea6ae",
+    "sym_bd933a439223fb43c9d5243b",
+    "sym_cbf3c9aa95eed426b3768037",
+    "sym_cecfd5aa659a30a1335a677c",
+    "sym_e23d3ea5ecd2ca140f465d34",
+    "sym_e7594c4361b2589975d003be",
+    "sym_edda433e76ad1513fe427bda",
+    "sym_eea3a4f8095fcf5525d19e99",
+    "sym_efc7b1a713bd70ad1391e7dc"
+  ],
+  "source_id_count": 32,
+  "group_count": 16,
+  "no_runtime_or_RE_queries": true,
+  "source_baseline": {
+    "digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "readonly_hash_root": "epyc2:/tmp/d1-visual-semantics-20261026/helmet-check-source",
+    "method": "Current local source read; 29 selected production-file hashes compared to independent frozen baseline. Initial attempt at partial /tmp/.../source Go path was absent, then verified complete frozen source used; no mutation.",
+    "matches_frozen_files": 24,
+    "changed_files": 5
+  },
+  "source_files": [
+    {
+      "file": "internal/bapwire/generated.go",
+      "current_sha256": "0459d5a95077437907a6edbc0d09b329caf7f3c6d838ebde5cb7a016f1591544",
+      "frozen_sha256": "0459d5a95077437907a6edbc0d09b329caf7f3c6d838ebde5cb7a016f1591544",
+      "matches_frozen": true
+    },
+    {
+      "file": "internal/bapwire/generated_profile.go",
+      "current_sha256": "7a979b4faea770a7b4823aa69802d2f48380900bf4f6fc4ac8ac8925a453e3b0",
+      "frozen_sha256": "7a979b4faea770a7b4823aa69802d2f48380900bf4f6fc4ac8ac8925a453e3b0",
+      "matches_frozen": true
+    },
+    {
+      "file": "internal/bapwire/resource_lifecycle.go",
+      "current_sha256": "f8563889fae83347b52a6f40177be07b12e4394d705afc1e80e650ba9b7ed8a6",
+      "frozen_sha256": "f8563889fae83347b52a6f40177be07b12e4394d705afc1e80e650ba9b7ed8a6",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/account_projection.go",
+      "current_sha256": "9bec80dce1f0715335ab82687457f429526f092f7759301d6ec9c8a1d1908c8f",
+      "frozen_sha256": "9bec80dce1f0715335ab82687457f429526f092f7759301d6ec9c8a1d1908c8f",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/activity_admission.go",
+      "current_sha256": "62a8cb93704b96436ad2309698ef92d91d8f571093eb9ca9460d7c5949e078b5",
+      "frozen_sha256": "62a8cb93704b96436ad2309698ef92d91d8f571093eb9ca9460d7c5949e078b5",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/activity_resource_state.go",
+      "current_sha256": "371662e839d52df98f67e2ab3419a1b184ed93e174fd8c1f36974ef2446dea62",
+      "frozen_sha256": "371662e839d52df98f67e2ab3419a1b184ed93e174fd8c1f36974ef2446dea62",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/auth.go",
+      "current_sha256": "3823ebb867325e9119be046428e7c7b81362f5161496b9eb26cb0561fd602a13",
+      "frozen_sha256": "3823ebb867325e9119be046428e7c7b81362f5161496b9eb26cb0561fd602a13",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/character_change.go",
+      "current_sha256": "971f1962bdce3a2c2ad5ce9422adf5abfe952a7c1c9c7bd9f4d20b77b0879860",
+      "frozen_sha256": "971f1962bdce3a2c2ad5ce9422adf5abfe952a7c1c9c7bd9f4d20b77b0879860",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/generated.go",
+      "current_sha256": "f38ab0571d1cb99013085bdb0798b73d9f6d6a1de0b85dc0f5596aff826b63ad",
+      "frozen_sha256": "3de739ab22d9293b005b847fc55acdd292e3dc96853102dbd99b8297ddcea5d5",
+      "matches_frozen": false
+    },
+    {
+      "file": "v2/internal/bap/generated_responses.go",
+      "current_sha256": "a0c1912f68d0eef36c88e2d407f2f182c5187199b12ce2f5a147e09418b158f6",
+      "frozen_sha256": "a0c1912f68d0eef36c88e2d407f2f182c5187199b12ce2f5a147e09418b158f6",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/mission_player_initial.go",
+      "current_sha256": "2a36f421b85f9c2de81abbdb9c204b34a6e388d5d265a497328f4ae3e873e7b3",
+      "frozen_sha256": "2a36f421b85f9c2de81abbdb9c204b34a6e388d5d265a497328f4ae3e873e7b3",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/mission_progression_baseline.go",
+      "current_sha256": "f3070c73736c266fd84ae8dda31e570de1818f33ca7e89343f1649c3dd69dc6f",
+      "frozen_sha256": "f3070c73736c266fd84ae8dda31e570de1818f33ca7e89343f1649c3dd69dc6f",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/mission_progression_world.go",
+      "current_sha256": "1867d1c3c2118512dfa58113ee739b160627739a0425c89e0444e3f05440995b",
+      "frozen_sha256": "1867d1c3c2118512dfa58113ee739b160627739a0425c89e0444e3f05440995b",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/player_sensor_state.go",
+      "current_sha256": "99324ff4bdde35f01c1e924213873177cd9c486616b9a30a74bac3ddc027f4ed",
+      "frozen_sha256": "1d977640a1ae3834a3752da47caf980662de4dde026c8662036ae3bc27e7673e",
+      "matches_frozen": false
+    },
+    {
+      "file": "v2/internal/bap/resource_lifecycle.go",
+      "current_sha256": "d394014588dcc152e9e6fd33f6483a92780f8f4fad31cf00999b9aadc2046ca5",
+      "frozen_sha256": "d394014588dcc152e9e6fd33f6483a92780f8f4fad31cf00999b9aadc2046ca5",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/resource_state.go",
+      "current_sha256": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319",
+      "frozen_sha256": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/selected_account_core.go",
+      "current_sha256": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b",
+      "frozen_sha256": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/selected_account_join.go",
+      "current_sha256": "757fe5beaa4e81331891318578be073f4427f494048650c5ad79fab1ad5b82bb",
+      "frozen_sha256": "757fe5beaa4e81331891318578be073f4427f494048650c5ad79fab1ad5b82bb",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/server.go",
+      "current_sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8",
+      "frozen_sha256": "652f4e67e8272882e7ff1860053aa90e4e12f877c0637455e3d9a23d467b105c",
+      "matches_frozen": false
+    },
+    {
+      "file": "v2/internal/bap/settings.go",
+      "current_sha256": "5909038ad0111580d829da8c08adfec247f6e174ea10c62389fa4c7cd7da7829",
+      "frozen_sha256": "34039761b4987d03723e52f470a2dff6a02ffd8aaf86de1b67ad05dc47a20aa8",
+      "matches_frozen": false
+    },
+    {
+      "file": "v2/internal/db/account_identity.go",
+      "current_sha256": "7baabe4978d2aea563aa1be1471044ab4ffd5d57b926d2d1aef50883142351e3",
+      "frozen_sha256": "7baabe4978d2aea563aa1be1471044ab4ffd5d57b926d2d1aef50883142351e3",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/account_scope.go",
+      "current_sha256": "c4cca8587e25c95f19ea496513ed1befb7ef533ff4989db96324735ac220f630",
+      "frozen_sha256": "c4cca8587e25c95f19ea496513ed1befb7ef533ff4989db96324735ac220f630",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/api.go",
+      "current_sha256": "c318c5d4a252a542e38376502d02e9f7500b21028886be7657ad1d442f87f131",
+      "frozen_sha256": "c318c5d4a252a542e38376502d02e9f7500b21028886be7657ad1d442f87f131",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/import.go",
+      "current_sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab",
+      "frozen_sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/import_account.go",
+      "current_sha256": "e0acd1fe2682e631db89b8af6cbfbd4be377a04b5ad51ef56bf03640d5851098",
+      "frozen_sha256": "e0acd1fe2682e631db89b8af6cbfbd4be377a04b5ad51ef56bf03640d5851098",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/store.go",
+      "current_sha256": "ce8b07c15430f1b8fc3df39aed3866f5320a25784c5af16be139617ed2136daa",
+      "frozen_sha256": "0d9131df78088d1c4ba3f6bbe83713f2677a827704cd40b8c242adf42fa7521f",
+      "matches_frozen": false
+    },
+    {
+      "file": "v2/internal/identity/client.go",
+      "current_sha256": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860",
+      "frozen_sha256": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/quest_transitions.go",
+      "current_sha256": "25f2ddfa4ccaebb967411324649d9a6b4686007f88012e211c6b167a77dba433",
+      "frozen_sha256": "25f2ddfa4ccaebb967411324649d9a6b4686007f88012e211c6b167a77dba433",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/migrations.go",
+      "current_sha256": "e5f3dcd80f5e42c9b9d580df4cb52ca3486dd29b25a624da569a9bd3e3af3edb",
+      "frozen_sha256": "e5f3dcd80f5e42c9b9d580df4cb52ca3486dd29b25a624da569a9bd3e3af3edb",
+      "matches_frozen": true
+    }
+  ],
+  "changed_context": {
+    "head_hashes": [
+      {
+        "file": "v2/internal/bap/generated.go",
+        "head_sha256": "3de739ab22d9293b005b847fc55acdd292e3dc96853102dbd99b8297ddcea5d5"
+      },
+      {
+        "file": "v2/internal/bap/player_sensor_state.go",
+        "head_sha256": "1d977640a1ae3834a3752da47caf980662de4dde026c8662036ae3bc27e7673e"
+      },
+      {
+        "file": "v2/internal/bap/server.go",
+        "head_sha256": "652f4e67e8272882e7ff1860053aa90e4e12f877c0637455e3d9a23d467b105c"
+      },
+      {
+        "file": "v2/internal/bap/settings.go",
+        "head_sha256": "34039761b4987d03723e52f470a2dff6a02ffd8aaf86de1b67ad05dc47a20aa8"
+      },
+      {
+        "file": "v2/internal/db/store.go",
+        "head_sha256": "0d9131df78088d1c4ba3f6bbe83713f2677a827704cd40b8c242adf42fa7521f"
+      }
+    ],
+    "head_equals_frozen_for_all_five": true,
+    "reviewed_diff": "git diff -- v2/internal/bap/{generated,server,settings,player_sensor_state}.go v2/internal/db/store.go",
+    "limits": "Five differences are existing approved item-use operation renames, helmet setting rename/comment, sensed-Level comment/formatting, and ItemDye.Color comment. Assigned identity fields/encoding/lookup behavior unchanged; current exact hashes retained."
+  },
+  "existing_accepted_evidence": [
+    {
+      "case": "identity.key.account / identity.key.character / identity.selection / SelectCharacter / ChangeCharacter",
+      "root_review": "root-identity-lifecycle-existing-joins-001 (root100)",
+      "receipt": "lifecycle-binding/receipt.json",
+      "source_proof": "lifecycle-binding-source-proof.json",
+      "limits": "Only prior accepted contextual key/selection/operation evidence reused; no screenshot or gameplay rerun, no arbitrary numeric key effects."
+    }
+  ],
+  "groups": [
+    {
+      "id": "account-migration",
+      "source_ids": [
+        "sym_0c1da0f424bd6151505817ec",
+        "sym_271a04942c533db82d68a914",
+        "sym_42b1f6f8af04646784eda9a7"
+      ],
+      "symbols": [
+        "repairAccountIdentitiesTx.identity.original",
+        "repairAccountIdentitiesTx.identity.id",
+        "repairAccountIdentitiesTx.identity.key"
+      ],
+      "disposition": "source-only-storage-identity-association",
+      "claim": "Migration locals id/original/key are the SQL account row identifier, pre-repair parent_key_hex, and normalized/reallocated parent_key_hex. The registered migration writes key to accounts.parent_key_hex; Store.Account reads it as canonical Account.ParentKeyHex.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/migrations.go",
+          "line": 12,
+          "end_line": 36,
+          "fact": "unique-account-identities registers repairAccountIdentitiesTx as a function callback; step invokes apply(ctx,wrapped).",
+          "reviewed_current_sha256": "e5f3dcd80f5e42c9b9d580df4cb52ca3486dd29b25a624da569a9bd3e3af3edb"
+        },
+        {
+          "file": "v2/internal/db/account_identity.go",
+          "line": 14,
+          "end_line": 81,
+          "fact": "Read id/parent_key_hex; validate/normalize hex, reserve or allocate independent 0x4... identity, update accounts by local id.",
+          "reviewed_current_sha256": "7baabe4978d2aea563aa1be1471044ab4ffd5d57b926d2d1aef50883142351e3"
+        },
+        {
+          "file": "v2/internal/db/store.go",
+          "line": 546,
+          "end_line": 556,
+          "fact": "Read SQL id and parent_key_hex into distinct Account.ID and ParentKeyHex.",
+          "reviewed_current_sha256": "ce8b07c15430f1b8fc3df39aed3866f5320a25784c5af16be139617ed2136daa"
+        }
+      ],
+      "limits": "These migration locals have no separate wire fields. Reuse the canonical account binding meaning only. Duplicate/legacy repair branches and allocation policy were not dynamically verified by the accepted normal account case."
+    },
+    {
+      "id": "account-binding",
+      "source_ids": [
+        "sym_22e0e6146436e5f3a6fbd386",
+        "sym_a1c81ffd7c4c77152aa23c33"
+      ],
+      "symbols": [
+        "Server.LocalAccountBindings",
+        "Session.authenticatedAccountID"
+      ],
+      "disposition": "source-only-local-identity-lookup",
+      "claim": "LocalAccountBindings maps a connection host to an internal DB account ID and scopes Store.WithAccount; authenticatedAccountID is the independently authenticated local ID recorded before registry registration. Both resolve Account.ParentKeyHex through the scoped Store rather than encoding their strings as native keys.",
+      "source_refs": [
+        {
+          "file": "v2/internal/bap/server.go",
+          "line": 480,
+          "end_line": 577,
+          "fact": "Authentication and local-harness binding are exclusive; each scopes the Store, and Session stores authenticatedAccountID separately from metricsAccountID.",
+          "reviewed_current_sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8"
+        },
+        {
+          "file": "v2/internal/bap/auth.go",
+          "line": 18,
+          "end_line": 60,
+          "fact": "AuthenticateLogin returns the account ID; no native parent-key reinterpretation.",
+          "reviewed_current_sha256": "3823ebb867325e9119be046428e7c7b81362f5161496b9eb26cb0561fd602a13"
+        },
+        {
+          "file": "v2/internal/db/account_scope.go",
+          "line": 14,
+          "end_line": 30,
+          "fact": "WithAccount validates ID, binds accountID and CurrentAccount reads that same account.",
+          "reviewed_current_sha256": "c4cca8587e25c95f19ea496513ed1befb7ef533ff4989db96324735ac220f630"
+        },
+        {
+          "file": "v2/internal/bap/account_projection.go",
+          "line": 3,
+          "end_line": 10,
+          "fact": "Registry account identity uses authenticatedAccountID, otherwise metricsAccountID.",
+          "reviewed_current_sha256": "9bec80dce1f0715335ab82687457f429526f092f7759301d6ec9c8a1d1908c8f"
+        }
+      ],
+      "limits": "Harness IP bindings are explicitly not authentication, and authenticatedAccountID can remain empty in the insecure/local binding path. No IP/string label or independent authentication policy claim; no new numeric-key trial."
+    },
+    {
+      "id": "select-request",
+      "source_ids": [
+        "sym_14929e93021c28eb77d7063a",
+        "sym_575844cb6c0970c5bf3a0ee2"
+      ],
+      "symbols": [
+        "GeneratedTokenSelectCharacter",
+        "SelectCharacterRequest.CharacterKey"
+      ],
+      "disposition": "source-only-exact-request-forwarding",
+      "claim": "Internal token0x01f8 is the direct v2 constant alias. The 11-byte parser reads bytes2:10 as an unchanged big-endian uint64; generated dispatch passes req.CharacterKey to the scoped runtime-key lookup, which stores the matched local Character.ID as selected_character_id.",
+      "source_refs": [
+        {
+          "file": "internal/bapwire/generated.go",
+          "line": 9,
+          "end_line": 25,
+          "fact": "Token and request field declarations.",
+          "reviewed_current_sha256": "0459d5a95077437907a6edbc0d09b329caf7f3c6d838ebde5cb7a016f1591544"
+        },
+        {
+          "file": "internal/bapwire/generated.go",
+          "line": 63,
+          "end_line": 72,
+          "fact": "Require token/11-byte length and read uint64 bytes2:10.",
+          "reviewed_current_sha256": "0459d5a95077437907a6edbc0d09b329caf7f3c6d838ebde5cb7a016f1591544"
+        },
+        {
+          "file": "v2/internal/bap/generated.go",
+          "line": 19,
+          "end_line": 20,
+          "fact": "v2 operation constants alias bapwire constants.",
+          "reviewed_current_sha256": "f38ab0571d1cb99013085bdb0798b73d9f6d6a1de0b85dc0f5596aff826b63ad"
+        },
+        {
+          "file": "v2/internal/bap/generated.go",
+          "line": 117,
+          "end_line": 119,
+          "fact": "ParseSelectCharacterRequest delegates to bapwire.",
+          "reviewed_current_sha256": "f38ab0571d1cb99013085bdb0798b73d9f6d6a1de0b85dc0f5596aff826b63ad"
+        },
+        {
+          "file": "v2/internal/bap/server.go",
+          "line": 1253,
+          "end_line": 1261,
+          "fact": "Dispatch selected request key and push initial inventory.",
+          "reviewed_current_sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8"
+        },
+        {
+          "file": "v2/internal/bap/server.go",
+          "line": 2164,
+          "end_line": 2186,
+          "fact": "Match RuntimeKeyHex in scoped character list, then Store.SelectCharacter(character.ID).",
+          "reviewed_current_sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8"
+        },
+        {
+          "file": "v2/internal/db/store.go",
+          "line": 763,
+          "end_line": 773,
+          "fact": "Persist selected local row ID against its owned AccountID.",
+          "reviewed_current_sha256": "ce8b07c15430f1b8fc3df39aed3866f5320a25784c5af16be139617ed2136daa"
+        }
+      ],
+      "limits": "Source relation reuses accepted actual01f8/native selected-character correspondence. Tail semantics and ownership/rejection/reconnect policy are not promoted. One symbol is the internal constant, not a newly invented operation."
+    },
+    {
+      "id": "change-request",
+      "source_ids": [
+        "sym_8ccbdcf363bf25f3a8df5e06",
+        "sym_e7594c4361b2589975d003be",
+        "sym_6364b6e963dd7d6f112d488a",
+        "sym_abf0f2b44a01c5083308481a"
+      ],
+      "symbols": [
+        "GeneratedTokenChangeCharacter",
+        "*Session.handleChangeCharacter.literal@37.parent",
+        "*Session.handleChangeCharacter.literal@37.character",
+        "*Session.handleChangeCharacter.literal@37.account"
+      ],
+      "disposition": "source-only-exact-operation-and-cache-token-association",
+      "claim": "Internal token0x01f9 directly aliases the served operation. The local triplet fields are parent-type/character-token/account-token routing labels for P0/P2/P4 invalidation; they carry no additional identity scalar. Character/account bodies remove selected rows and publish selected key0.",
+      "source_refs": [
+        {
+          "file": "internal/bapwire/generated.go",
+          "line": 8,
+          "end_line": 9,
+          "fact": "Internal operation constant.",
+          "reviewed_current_sha256": "0459d5a95077437907a6edbc0d09b329caf7f3c6d838ebde5cb7a016f1591544"
+        },
+        {
+          "file": "internal/bapwire/generated.go",
+          "line": 56,
+          "end_line": 62,
+          "fact": "Change parser requires token01f9 and3-byte request.",
+          "reviewed_current_sha256": "0459d5a95077437907a6edbc0d09b329caf7f3c6d838ebde5cb7a016f1591544"
+        },
+        {
+          "file": "v2/internal/bap/generated.go",
+          "line": 19,
+          "end_line": 20,
+          "fact": "Direct v2 aliases.",
+          "reviewed_current_sha256": "f38ab0571d1cb99013085bdb0798b73d9f6d6a1de0b85dc0f5596aff826b63ad"
+        },
+        {
+          "file": "v2/internal/bap/server.go",
+          "line": 1230,
+          "end_line": 1232,
+          "fact": "Change token dispatches handleChangeCharacter.",
+          "reviewed_current_sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8"
+        },
+        {
+          "file": "v2/internal/bap/character_change.go",
+          "line": 14,
+          "end_line": 81,
+          "fact": "Read actual scoped account/character keys; triplets choose P0/P2/P4 token pairs, selected key0, tombstone resources and completion sequence.",
+          "reviewed_current_sha256": "971f1962bdce3a2c2ad5ce9422adf5abfe952a7c1c9c7bd9f4d20b77b0879860"
+        }
+      ],
+      "limits": "Reuse accepted normal Change Character original invalidations and returned roster only. The local triplet fields are codec routing support, not independently visible fields, and no universal lifetime/deletion behavior is asserted."
+    },
+    {
+      "id": "account-investment",
+      "source_ids": [
+        "sym_bb2a811239542055be5ea6ae",
+        "sym_502bae95d0b287755fac8a55"
+      ],
+      "symbols": [
+        "AccountInvestmentState.Key",
+        "AccountInvestmentState.SelectedCharacter"
+      ],
+      "disposition": "source-only-exact-wire-forwarding",
+      "claim": "loadAccountInvestmentState parses Account.ParentKeyHex unchanged into Key and accepts the caller's native selected uint64. Marshal writes Key to field0 and SelectedCharacter to field3; bootstrap intentionally supplies0 independently from persistent selected row ID.",
+      "source_refs": [
+        {
+          "file": "v2/internal/bap/resource_state.go",
+          "line": 36,
+          "end_line": 42,
+          "fact": "Distinct Key/CharacterKeys/CharacterCapacity/SelectedCharacter declarations.",
+          "reviewed_current_sha256": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319"
+        },
+        {
+          "file": "v2/internal/bap/resource_state.go",
+          "line": 153,
+          "end_line": 177,
+          "fact": "Presence+uint64 account key and selected-character key encodings.",
+          "reviewed_current_sha256": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319"
+        },
+        {
+          "file": "v2/internal/bap/resource_state.go",
+          "line": 291,
+          "end_line": 314,
+          "fact": "Parse canonical parent key and retain selected argument while enumerating owned native character keys.",
+          "reviewed_current_sha256": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319"
+        }
+      ],
+      "limits": "Same leaf meanings as the accepted P4 account/selected correspondence. Bootstrap0 versus persisted selected row is intentional. Capacity is separate and remains inconclusive; other investment children retain their own obligations."
+    },
+    {
+      "id": "account-links",
+      "source_ids": [
+        "sym_66ef8a5e8e822d9363c14158",
+        "sym_686fc710b97af44d694b1528"
+      ],
+      "symbols": [
+        "AccountCharacterLinks.AccountKey",
+        "AccountCharacterLinks.SelectedCharacter"
+      ],
+      "disposition": "source-only-shared-codec-forwarding",
+      "claim": "BuildCharacterSessionResources parses the scoped account/character native keys, sets the two optional pointers and sends the same complete AccountCharacterLinks codec to worldP0 and compactP2. Marshal writes separate raw unsigned64 values, so no key normalization or new visual naming is introduced.",
+      "source_refs": [
+        {
+          "file": "internal/bapwire/resource_lifecycle.go",
+          "line": 14,
+          "end_line": 27,
+          "fact": "Optional uint64 fields are serialized in order with zero bias.",
+          "reviewed_current_sha256": "f8563889fae83347b52a6f40177be07b12e4394d705afc1e80e650ba9b7ed8a6"
+        },
+        {
+          "file": "v2/internal/bap/resource_lifecycle.go",
+          "line": 36,
+          "end_line": 59,
+          "fact": "Resolve owned Character.AccountID and parse ParentKeyHex/RuntimeKeyHex into the two links.",
+          "reviewed_current_sha256": "d394014588dcc152e9e6fd33f6483a92780f8f4fad31cf00999b9aadc2046ca5"
+        },
+        {
+          "file": "v2/internal/bap/resource_lifecycle.go",
+          "line": 85,
+          "end_line": 93,
+          "fact": "Same links.Marshal body used for P2 and P0 account children.",
+          "reviewed_current_sha256": "d394014588dcc152e9e6fd33f6483a92780f8f4fad31cf00999b9aadc2046ca5"
+        }
+      ],
+      "limits": "Reuses accepted original P0/P2 link identities. Optional omission is a delta, selected0 has its recorded context, and distinct clan/join/display children or remote-peer widgets gain no evidence."
+    },
+    {
+      "id": "compact-character",
+      "source_ids": [
+        "sym_5693cdb93fffeac84f5efff1"
+      ],
+      "symbols": [
+        "CompactCharacterActivity.CharacterKey"
+      ],
+      "disposition": "source-only-exact-key-forwarding",
+      "claim": "CompactCharacterActivity.CharacterKey is the parsed owned Character.RuntimeKeyHex, encoded as optional zero-bias64 and used again as the compact character child key.",
+      "source_refs": [
+        {
+          "file": "internal/bapwire/resource_lifecycle.go",
+          "line": 117,
+          "end_line": 129,
+          "fact": "Optional character-key declaration and first64-bit field serializer.",
+          "reviewed_current_sha256": "f8563889fae83347b52a6f40177be07b12e4394d705afc1e80e650ba9b7ed8a6"
+        },
+        {
+          "file": "v2/internal/bap/resource_lifecycle.go",
+          "line": 50,
+          "end_line": 55,
+          "fact": "Parse the selected owned RuntimeKeyHex.",
+          "reviewed_current_sha256": "d394014588dcc152e9e6fd33f6483a92780f8f4fad31cf00999b9aadc2046ca5"
+        },
+        {
+          "file": "v2/internal/bap/resource_lifecycle.go",
+          "line": 66,
+          "end_line": 87,
+          "fact": "Populate compact CharacterKey and keyed P2 child with the same value.",
+          "reviewed_current_sha256": "d394014588dcc152e9e6fd33f6483a92780f8f4fad31cf00999b9aadc2046ca5"
+        }
+      ],
+      "limits": "Account/character binding association only. Compact Class/name/widget meaning remains explicitly unresolved; do not extend accepted self/roster class labels to the distinct peer consumer."
+    },
+    {
+      "id": "profile-account",
+      "source_ids": [
+        "sym_793085fdfa1e78da8f4d8819"
+      ],
+      "symbols": [
+        "GeneratedProfileResponse.AccountKey"
+      ],
+      "disposition": "source-only-generated-header-key-forwarding",
+      "claim": "Generated profile completion reads the scoped roster account and parses ParentKeyHex unchanged into GeneratedProfileResponse.AccountKey; Marshal writes that raw64-bit header field after its independent result/sequence.",
+      "source_refs": [
+        {
+          "file": "v2/internal/bap/generated_responses.go",
+          "line": 35,
+          "end_line": 49,
+          "fact": "Profile-gate producer obtains canonical roster account key.",
+          "reviewed_current_sha256": "a0c1912f68d0eef36c88e2d407f2f182c5187199b12ce2f5a147e09418b158f6"
+        },
+        {
+          "file": "internal/bapwire/generated_profile.go",
+          "line": 114,
+          "end_line": 138,
+          "fact": "AccountKey declaration and uint64 serializer, independent from sequence and summary state.",
+          "reviewed_current_sha256": "7a979b4faea770a7b4823aa69802d2f48380900bf4f6fc4ac8ac8925a453e3b0"
+        }
+      ],
+      "limits": "Structural account correlation in profile response, not a visible numeric label or name widget. The canonical account key evidence may be reused with this exact source link; profile-header consumer functionality and other state fields are not independently promoted."
+    },
+    {
+      "id": "database-identifiers",
+      "source_ids": [
+        "sym_e23d3ea5ecd2ca140f465d34",
+        "sym_7a390ed3f9c2d9a5a12fda2c",
+        "sym_bd933a439223fb43c9d5243b",
+        "sym_edda433e76ad1513fe427bda"
+      ],
+      "symbols": [
+        "Account.ID",
+        "Character.ID",
+        "Character.AccountID",
+        "CreateCharacterInput.AccountID"
+      ],
+      "disposition": "source-only-local-identity-lookup",
+      "claim": "Account.ID and Character.ID are local SQL primary keys. Character.AccountID and CreateCharacterInput.AccountID select/retain ownership by those local IDs; native wire keys remain distinct columns ParentKeyHex/RuntimeKeyHex. Store lookup and projection preserve the association rather than encoding the local strings.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/store.go",
+          "line": 27,
+          "end_line": 50,
+          "fact": "Separate local IDs and native hex-key columns.",
+          "reviewed_current_sha256": "ce8b07c15430f1b8fc3df39aed3866f5320a25784c5af16be139617ed2136daa"
+        },
+        {
+          "file": "v2/internal/db/store.go",
+          "line": 546,
+          "end_line": 571,
+          "fact": "Scoped account/character enumeration retains the ownership relation.",
+          "reviewed_current_sha256": "ce8b07c15430f1b8fc3df39aed3866f5320a25784c5af16be139617ed2136daa"
+        },
+        {
+          "file": "v2/internal/db/store.go",
+          "line": 628,
+          "end_line": 667,
+          "fact": "SelectedAccount looks up selected local row ID; readCharacter returns AccountID and RuntimeKeyHex together.",
+          "reviewed_current_sha256": "ce8b07c15430f1b8fc3df39aed3866f5320a25784c5af16be139617ed2136daa"
+        },
+        {
+          "file": "v2/internal/db/store.go",
+          "line": 815,
+          "end_line": 869,
+          "fact": "CreateAccount input resolves scoped/local owner, then allocates an independent runtime key and local character-ID string.",
+          "reviewed_current_sha256": "ce8b07c15430f1b8fc3df39aed3866f5320a25784c5af16be139617ed2136daa"
+        },
+        {
+          "file": "v2/internal/bap/server.go",
+          "line": 1311,
+          "end_line": 1347,
+          "fact": "Native create uses scoped Store (AccountID omitted), then projects created local row and reports its native RuntimeKeyHex.",
+          "reviewed_current_sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8"
+        }
+      ],
+      "limits": "Seed IDs such as titan-light8 need not be parseable native keys. Native Create does not demonstrate an explicitly supplied AccountID route. Scope is identity lookup/ownership association; no new creation-limit or account-boundary policy audit."
+    },
+    {
+      "id": "provider-identifiers",
+      "source_ids": [
+        "sym_8b9a7b812d22e6ac35f990c3",
+        "sym_eea3a4f8095fcf5525d19e99"
+      ],
+      "symbols": [
+        "CharacterBase.MembershipID",
+        "CharacterBase.CharacterID"
+      ],
+      "disposition": "source-only-external-provenance-not-native-alias",
+      "claim": "Provider membershipId validates the imported character against Snapshot.MembershipID; provider characterId keys import dedup/provenance. Import creates a new local character through createCharacterTx and records both source IDs and destination account/character IDs in import tables. Neither provider string is copied into native ParentKeyHex/RuntimeKeyHex.",
+      "source_refs": [
+        {
+          "file": "v2/internal/identity/client.go",
+          "line": 125,
+          "end_line": 139,
+          "fact": "Explicit provider JSON membershipId/characterId fields.",
+          "reviewed_current_sha256": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860"
+        },
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 35,
+          "end_line": 60,
+          "fact": "Validate membership agreement and query prior imported owner/result by provider IDs.",
+          "reviewed_current_sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab"
+        },
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 108,
+          "end_line": 126,
+          "fact": "Allocate independent local character, retain source-character provenance and result.CharacterID.",
+          "reviewed_current_sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab"
+        },
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 149,
+          "end_line": 155,
+          "fact": "Store source IDs and distinct destination account/character IDs in bungie_imports.",
+          "reviewed_current_sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab"
+        },
+        {
+          "file": "v2/internal/db/import_account.go",
+          "line": 19,
+          "end_line": 32,
+          "fact": "Reserve provider membership-to-local-account mapping separately.",
+          "reviewed_current_sha256": "e0acd1fe2682e631db89b8af6cbfbd4be377a04b5ad51ef56bf03640d5851098"
+        }
+      ],
+      "limits": "Correction to broad same-name/native-key association: these are external identity/provenance fields, not native scalar aliases. Import execution, dedup and account ownership policy remain unrun here. The four already accepted class/race/gender/power provider transforms were not re-adjudicated."
+    },
+    {
+      "id": "activity-join-identity",
+      "source_ids": [
+        "sym_43a2863675babfd7452d733f",
+        "sym_b68ca44ac6e8c053b710f18a",
+        "sym_cbf3c9aa95eed426b3768037"
+      ],
+      "symbols": [
+        "SelectedAccountJoinIdentity.AccountKey",
+        "SelectedAccountJoinIdentity.CharacterKey",
+        "selectedAccountCore.PlayerCharacterKey"
+      ],
+      "disposition": "source-only-key-codec-and-validated-binding",
+      "claim": "Join identity reads/writes two distinct raw64-bit keys. observeResourceJoin and prepareResourceServiceMessages require exact equality with the scoped account ParentKeyHex/character RuntimeKeyHex. Core.PlayerCharacterKey takes the validated join key, with an explicit zero-key fallback to the currently selected stored RuntimeKeyHex.",
+      "source_refs": [
+        {
+          "file": "v2/internal/bap/selected_account_join.go",
+          "line": 108,
+          "end_line": 122,
+          "fact": "Read account and character keys after two8-byte identity blocks.",
+          "reviewed_current_sha256": "757fe5beaa4e81331891318578be073f4427f494048650c5ad79fab1ad5b82bb"
+        },
+        {
+          "file": "v2/internal/bap/selected_account_join.go",
+          "line": 147,
+          "end_line": 157,
+          "fact": "Write same uint64 values without bias.",
+          "reviewed_current_sha256": "757fe5beaa4e81331891318578be073f4427f494048650c5ad79fab1ad5b82bb"
+        },
+        {
+          "file": "v2/internal/bap/activity_resource_state.go",
+          "line": 277,
+          "end_line": 302,
+          "fact": "Compare join keys to selected scoped account/character.",
+          "reviewed_current_sha256": "371662e839d52df98f67e2ab3419a1b184ed93e174fd8c1f36974ef2446dea62"
+        },
+        {
+          "file": "v2/internal/bap/activity_resource_state.go",
+          "line": 378,
+          "end_line": 393,
+          "fact": "Recheck exact selected binding before service resource publication.",
+          "reviewed_current_sha256": "371662e839d52df98f67e2ab3419a1b184ed93e174fd8c1f36974ef2446dea62"
+        },
+        {
+          "file": "v2/internal/bap/selected_account_core.go",
+          "line": 201,
+          "end_line": 215,
+          "fact": "Core assignment and source-qualified zero fallback.",
+          "reviewed_current_sha256": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b"
+        }
+      ],
+      "limits": "Source-only contextual binding reuses canonical key meanings. It does not independently verify C03/admission/reconnect/lease policy, arbitrary keys, all stream roles or actual remote peer widgets."
+    },
+    {
+      "id": "player-sensor-key",
+      "source_ids": [
+        "sym_efc7b1a713bd70ad1391e7dc"
+      ],
+      "symbols": [
+        "PlayerSensorState.CharacterKey"
+      ],
+      "disposition": "source-only-native-key-forwarding",
+      "claim": "initialPlayerSensorState retains its character argument. Common activity admission supplies keys from admitted membership; write/readPlayerSensorState transport the same unsigned64 CharacterKey at the native player binding field.",
+      "source_refs": [
+        {
+          "file": "v2/internal/bap/player_sensor_state.go",
+          "line": 31,
+          "end_line": 58,
+          "fact": "CharacterKey native+3c declaration and initializer.",
+          "reviewed_current_sha256": "99324ff4bdde35f01c1e924213873177cd9c486616b9a30a74bac3ddc027f4ed"
+        },
+        {
+          "file": "v2/internal/bap/player_sensor_state.go",
+          "line": 89,
+          "end_line": 92,
+          "fact": "Raw64-bit key writer, separate from Level and Team.",
+          "reviewed_current_sha256": "99324ff4bdde35f01c1e924213873177cd9c486616b9a30a74bac3ddc027f4ed"
+        },
+        {
+          "file": "v2/internal/bap/player_sensor_state.go",
+          "line": 111,
+          "end_line": 119,
+          "fact": "Raw64-bit key reader.",
+          "reviewed_current_sha256": "99324ff4bdde35f01c1e924213873177cd9c486616b9a30a74bac3ddc027f4ed"
+        },
+        {
+          "file": "v2/internal/bap/activity_admission.go",
+          "line": 70,
+          "end_line": 81,
+          "fact": "Admitted membership keys feed initialPlayerSensorState per actual player slot.",
+          "reviewed_current_sha256": "62a8cb93704b96436ad2309698ef92d91d8f571093eb9ca9460d7c5949e078b5"
+        }
+      ],
+      "limits": "Association identifies the player key, not the meaning of Level/Team/vitality or combat authorization policy. Existing sensed/effective-level source proof stays separate; no new authority visual causality is claimed."
+    },
+    {
+      "id": "installed-character-cache",
+      "source_ids": [
+        "sym_6551510cf50eb8f653100cd4"
+      ],
+      "symbols": [
+        "Session.characterResourceKeys"
+      ],
+      "disposition": "source-only-keyed-publication-bookkeeping",
+      "claim": "observeOutboundResourcePayload parses outgoing resources and records installed character child keys, scoped by parent kind/account. observeCharacterResourcesLocked tracks only P0/P4 character tokens, resets on full publication and removes empty-body invalidations. hasCharacterResource gates later sparse helmet appearance updates to installed rows.",
+      "source_refs": [
+        {
+          "file": "v2/internal/bap/server.go",
+          "line": 2042,
+          "end_line": 2067,
+          "fact": "Observe outgoing parent and invoke keyed cache.",
+          "reviewed_current_sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8"
+        },
+        {
+          "file": "v2/internal/bap/settings.go",
+          "line": 31,
+          "end_line": 63,
+          "fact": "Track keyed character rows and removals.",
+          "reviewed_current_sha256": "5909038ad0111580d829da8c08adfec247f6e174ea10c62389fa4c7cd7da7829"
+        },
+        {
+          "file": "v2/internal/bap/settings.go",
+          "line": 130,
+          "end_line": 141,
+          "fact": "Only installed P4/P0 rows receive sparse appearance delta.",
+          "reviewed_current_sha256": "5909038ad0111580d829da8c08adfec247f6e174ea10c62389fa4c7cd7da7829"
+        }
+      ],
+      "limits": "Internal publication bookkeeping shares key identities; it is not a new wire field or visible control. Does not promote every sparse-settings route or cache-lifetime branch from the accepted key/helmet cases."
+    },
+    {
+      "id": "created-character-bookkeeping",
+      "source_ids": [
+        "sym_5b970fd896b457bd7564fa80"
+      ],
+      "symbols": [
+        "Session.createdCharacterID"
+      ],
+      "disposition": "nonvisual-current-write-only-bookkeeping",
+      "claim": "handleCreateCharacter passes created.Character.ID to markCreateFlow; that method assigns createdCharacterID and Change Character clears it. Exact production identifier search finds only declaration/set/clear; later projection uses the created local variable or ordinary selected state, not this stored field.",
+      "source_refs": [
+        {
+          "file": "v2/internal/bap/server.go",
+          "line": 180,
+          "end_line": 180,
+          "fact": "Unexported field declaration.",
+          "reviewed_current_sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8"
+        },
+        {
+          "file": "v2/internal/bap/server.go",
+          "line": 1329,
+          "end_line": 1341,
+          "fact": "Set from created local SQL ID; resources and native result use created variable directly.",
+          "reviewed_current_sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8"
+        },
+        {
+          "file": "v2/internal/bap/server.go",
+          "line": 1517,
+          "end_line": 1523,
+          "fact": "markCreateFlow assignment.",
+          "reviewed_current_sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8"
+        },
+        {
+          "file": "v2/internal/bap/character_change.go",
+          "line": 82,
+          "end_line": 88,
+          "fact": "Clear write.",
+          "reviewed_current_sha256": "971f1962bdce3a2c2ad5ce9422adf5abfe952a7c1c9c7bd9f4d20b77b0879860"
+        }
+      ],
+      "limits": "Correction: do not treat this write-only cache spelling as an additional native CharacterKey alias or promote it visually. Current production no-reader finding only, with the concrete creation operation and its children retained in their own accepted case."
+    },
+    {
+      "id": "published-world-level-key",
+      "source_ids": [
+        "sym_80c4ed6e0268f766523956c5",
+        "sym_63aa8a463bf699b3a3d3db00"
+      ],
+      "symbols": [
+        "missionWorldLevelKey.parent",
+        "missionWorldLevelKey.character"
+      ],
+      "disposition": "source-only-wire-identity-cache-scope",
+      "claim": "After a complete transport write, observePublishedMissionLevels caches the parsed P0 parent.Key/character child.Key. Later progression updates look up exactly the account ParentKeyHex and character RuntimeKeyHex pair to decide whether an integer-level field must be sent. These fields are cache identity dimensions, not additional level scalars.",
+      "source_refs": [
+        {
+          "file": "v2/internal/bap/server.go",
+          "line": 850,
+          "end_line": 862,
+          "fact": "Observe only after full transport write commits.",
+          "reviewed_current_sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8"
+        },
+        {
+          "file": "v2/internal/bap/mission_progression_baseline.go",
+          "line": 5,
+          "end_line": 49,
+          "fact": "Restrict P0/character-state token and store parent.Key/child.Key pair.",
+          "reviewed_current_sha256": "f3070c73736c266fd84ae8dda31e570de1818f33ca7e89343f1649c3dd69dc6f"
+        },
+        {
+          "file": "v2/internal/bap/mission_progression_world.go",
+          "line": 66,
+          "end_line": 86,
+          "fact": "Parse same canonical keys and query baseline.",
+          "reviewed_current_sha256": "1867d1c3c2118512dfa58113ee739b160627739a0425c89e0444e3f05440995b"
+        }
+      ],
+      "limits": "Reuse account/character binding source association only. Do not assign a second Level visible meaning to these uint64 keys or require gameplay progression-policy verification from this cache. Numeric level/formula/fractional consumers remain distinct."
+    },
+    {
+      "id": "api-character-selector",
+      "source_ids": [
+        "sym_cecfd5aa659a30a1335a677c"
+      ],
+      "symbols": [
+        "APIMutation.CharacterID"
+      ],
+      "disposition": "source-only-local-identity-lookup",
+      "claim": "APIMutation.CharacterID selects a local SQL character row. aPIMutateAttempt passes it into lockQuestCharacterTx with the authenticated account, then uses that same local row ID for equipped membership/reference changes. questCharacterTx checks characters.account_id. No CharacterID string is encoded as a native wire key.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/api.go",
+          "line": 15,
+          "end_line": 40,
+          "fact": "Local mutation selector and owner-scoped lookup.",
+          "reviewed_current_sha256": "c318c5d4a252a542e38376502d02e9f7500b21028886be7657ad1d442f87f131"
+        },
+        {
+          "file": "v2/internal/db/quest_transitions.go",
+          "line": 24,
+          "end_line": 51,
+          "fact": "Lock account and select local character ID, checking its stored owner.",
+          "reviewed_current_sha256": "25f2ddfa4ccaebb967411324649d9a6b4686007f88012e211c6b167a77dba433"
+        },
+        {
+          "file": "v2/internal/db/api.go",
+          "line": 73,
+          "end_line": 107,
+          "fact": "Use same local ID for equipment membership changes; downstream native projections resolve RuntimeKeyHex separately.",
+          "reviewed_current_sha256": "c318c5d4a252a542e38376502d02e9f7500b21028886be7657ad1d442f87f131"
+        }
+      ],
+      "limits": "Contextual selector association, not every API action/business-policy behavior or a new native scalar. Accepted key/equipment evidence is not promoted to all API routes."
+    }
+  ],
+  "global_limits": [
+    "No source edits, owner status updates or root ledger changes in this follow-up.",
+    "Exact codec aliases may reuse accepted naming evidence; SQL lookup, external provider mapping, migration/caching and admission roles remain distinguishable.",
+    "Source-only association does not claim that every route was exercised or that associated policy is correct.",
+    "Provider MembershipID/CharacterID and current write-only createdCharacterID require narrowed associations, not fabricated native alias promotion.",
+    "Containers remain stopped; no new live value/asset/enum sweep."
+  ]
+}

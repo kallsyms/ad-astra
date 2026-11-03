@@ -1,0 +1,82 @@
+{
+  "source_pins": [
+    {
+      "path": "v2/internal/investment/quest_progression_policy.go",
+      "bytes": 21701,
+      "sha256": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f"
+    },
+    {
+      "path": "v2/internal/investment/quest_progression_policies.json",
+      "bytes": 955370,
+      "sha256": "83dec757ca2221fae160340a06efa07cdbe853222bf26f49170f2d11a378c0b2"
+    },
+    {
+      "path": "v2/internal/db/quest_eligibility.go",
+      "bytes": 9453,
+      "sha256": "3e7a3301434c1a541678d641cf0f4f0e81fbb939837c2283bc075f9d4fbb92a5"
+    },
+    {
+      "path": "v2/internal/db/quest_acquisition_behavior_test.go",
+      "bytes": 11296,
+      "sha256": "17be824c19453937a0edcb1d5f4a71e83bd267c181b8b8b5bf23b5def01d2754"
+    }
+  ],
+  "existing_execution": {
+    "source_byte_equal": true,
+    "source": "/tmp/d1-member-unknown20-name001/plain006",
+    "full_log": "/tmp/d1-member-unknown20-name001/full003.jsonl",
+    "log_sha256": "47579ec4dc8a9565e364c97ef09289f583d7bb1df4a3b7b8c2bac170ca1fa78a",
+    "selected_passes": [
+      {
+        "Time": "2026-11-01T14:10:43.307142554Z",
+        "Action": "pass",
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/db",
+        "Test": "TestQuestUnresolvedPredicateKeepsThreeValuedLogic/unknown",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-11-01T14:10:43.307178526Z",
+        "Action": "pass",
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/db",
+        "Test": "TestQuestUnresolvedPredicateKeepsThreeValuedLogic/not-unknown",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-11-01T14:10:43.307212988Z",
+        "Action": "pass",
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/db",
+        "Test": "TestQuestUnresolvedPredicateKeepsThreeValuedLogic/known-true-or-unknown",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-11-01T14:10:43.30725127Z",
+        "Action": "pass",
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/db",
+        "Test": "TestQuestUnresolvedPredicateKeepsThreeValuedLogic/false-or-unknown",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-11-01T14:10:43.307309073Z",
+        "Action": "pass",
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/db",
+        "Test": "TestQuestUnresolvedPredicateKeepsThreeValuedLogic/true-and-unknown",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-11-01T14:10:43.307344705Z",
+        "Action": "pass",
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/db",
+        "Test": "TestQuestUnresolvedPredicateKeepsThreeValuedLogic/false-and-unknown",
+        "Elapsed": 0
+      },
+      {
+        "Time": "2026-11-01T14:10:43.309659267Z",
+        "Action": "pass",
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/db",
+        "Test": "TestQuestUnresolvedPredicateKeepsThreeValuedLogic",
+        "Elapsed": 0.03
+      }
+    ]
+  },
+  "new_test_runs": 0
+}

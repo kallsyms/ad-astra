@@ -1,0 +1,92 @@
+{
+  "date": "2026-10-28",
+  "status": "independent_readonly_reader_source_review_passed",
+  "owner": "presentation supporting environment; no environment files edited",
+  "reader_revision": "011",
+  "reviewed_files": [
+    {
+      "path": "../environment/cinematic203-receiver010.py.txt",
+      "bytes": 12096,
+      "sha256": "117b6d336bfc928583fcdd43a62bdfd0b5d0b09101150fa2787faa8d4b781ddf"
+    },
+    {
+      "path": "../environment/cinematic203-receiver010-test.py.txt",
+      "bytes": 5825,
+      "sha256": "0d8dcccba8d88fa03665731f5e4dce91159046e4587220bba3dcee1b93c39c17"
+    },
+    {
+      "path": "../environment/cinematic203-receiver011.py.txt",
+      "bytes": 13668,
+      "sha256": "fd0e5f297093207a34824b4f7b42980fe20d08efb3cb4f50c43715f23d5c9e09"
+    },
+    {
+      "path": "../environment/cinematic203-receiver011-test.py.txt",
+      "bytes": 6865,
+      "sha256": "0d744f46b84f8426d2dfa25e97d28fa1cdf6ae4e1df910f7410ab3a427ce9818"
+    },
+    {
+      "path": "../environment/cinematic-interface-fixup-review004.json",
+      "bytes": 8550,
+      "sha256": "1ba8f6a9ba16dc87b115380dea2bda80434784cf8e195b4e503c2fb6b2db5eed"
+    },
+    {
+      "path": "../environment/cinematic203-transition-method006.json",
+      "bytes": 3597,
+      "sha256": "07ce788c72c4936d2c9b242e87abff0af9bc52f32a68303744fb6e09a4d3b6c5"
+    },
+    {
+      "path": "../environment/cinematic203-transition-definition006.json",
+      "bytes": 566,
+      "sha256": "609042f94b7301b66ac7e8b93e2a325583e76b62cca8f025ad84553ce8f0b77b"
+    },
+    {
+      "path": "../environment/cinematic203-transition-interface006.txt",
+      "bytes": 1039,
+      "sha256": "621b5e518c143926cac94dac938f07d11be2984c90e8600652cc34540e5c34d3"
+    },
+    {
+      "path": "../environment/cinematic203-transition-predicate006.txt",
+      "bytes": 1752,
+      "sha256": "36c0331bb308778a6c9f287c497e7311344b2220ed835fc416078e232ef3d764"
+    }
+  ],
+  "scope": "Exact203/CineEnd current17 receiver qualification only. No runtime, native invocation, field publication, trace-arm or visual acceptance.",
+  "source_checks": [
+    "Signed handle80c3e01b resolves via native srawi/srwi/ori/and bank1567; this is not a cachedpositive-handle-only10bit mask. Assetnull isffffffff and pointer/stride/bucket bounds remain failclosed.",
+    "Currentmanager01a1dc80\u2192fullslice17 and unique initialized5c6751f4:F6:0/schema8080254d join the exact live source. F6definition offset220/film99e41606 is separate from providerdefinition offset25364.",
+    "Filmmanager is01acd25c. Bounded array+1354/stride32 has0<count<=32; selected export interfaceview25440/runtimeoffset0 matches providerregistry table01366890/count38 and its current nativeclass. Source schema80802b63 has GUID1106e4c3; these are distinct namespaces.",
+    "Providerreceiver resolves the selected componentdatum, definitionoffset25364, same componentallocation and filmword99e41606. Interfaceview25440 is not substituted as its providerdefinition offset.",
+    "Metadata8080058a count29/relative10 and exact OPD/adjustmentpairs use base+relative+wrapperoffset.48\u2192method9/request0042ae44;98\u2192method11/busy0042c530;1b8\u2192method29/configuredpredicate0042def8. OPDreferences remain distinct from callbackexecution.",
+    "Busy means active+28!=-1 OR signedbyte+21 in{0,1} OR pending+22 nonzero. With providerdefinition+34 zero, mode+20 zero predicts configured-transition; othermode predictsdirectrequest. This is sourcepredicate evaluation, not an observed invocation."
+  ],
+  "demonstrated_010_gap": {
+    "original_reader_sha256": "117b6d336bfc928583fcdd43a62bdfd0b5d0b09101150fa2787faa8d4b781ddf",
+    "actual_fixture_reproduction": "Late mutation at the finalCURRENT_MANAGER read to either managerentrydatum2001\u21922222 or F6activation123\u2192124 still returnedqualified-readonly with oldrecordedvalues. Original010 files remain preserved.",
+    "effect_scope": "A read-only qualification falsepositive; no guestwrite or semanticresult."
+  },
+  "reviewed_011_fix": "A coalesced final reread now pins the selected managerentry sixwords, F6definitionref, saved per-candidate receiverdefinitionref, metadata count/relative/OPDpairreferences and F6activation/Phase/Unknown08/Unknown09/localflag. Roots/resourceindirections/sensorheader and ownedprocess/image checks remain. The saved definitionref avoids loop-variable leakage.",
+  "independent_execution": {
+    "command": "PYTHONPATH=tools python3 progress_logs/2026-10-26-visual-semantics/environment/cinematic203-receiver011-test.py.txt progress_logs/2026-10-26-visual-semantics/environment/cinematic203-receiver011.py.txt",
+    "result": "PASS5 testmethods in0.005s",
+    "initial_refusal_subcases": 11,
+    "late_mutation_subcases": [
+      "manager_datum",
+      "activation",
+      "F6_definition",
+      "receiver_definition",
+      "metadata_pair"
+    ],
+    "additional_method": "resource-slot indirection drift refuses inResources.verify",
+    "positive_methods": "Configured/direct sourcepredicate and exact signedassetbucket fixtures pass.",
+    "limits": "Tests use the actual reviewed reader with fake memory and patched catalog/process functions; no realPINEclient is instantiated. They prove guard behavior, not live203 readiness."
+  },
+  "remaining_live_gates": [
+    "Actual ownedsource/Started/current/activation plus the ordinary recorder/argv/outputpath gates remain environment responsibility.",
+    "Actual originalvisual and native/wire brackets decide any later experiment. Provider branch is sampled sourceprediction; no nativecallbacktrace or playbackeffect is inferred."
+  ],
+  "runtime": false,
+  "guest_calls_or_writes": false,
+  "source_or_build_mutation": false,
+  "host_or_controller_lease_claimed": false,
+  "canonical_status_edits": false
+}

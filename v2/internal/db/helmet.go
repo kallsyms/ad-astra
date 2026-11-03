@@ -13,9 +13,10 @@ import (
 )
 
 // Native 8080181a ends with the same two-bit helmet mode as account settings:
-// 1 hides it in social spaces; 2 always displays it.
+// 1 is the native UI option "Off in Non-Combat Zones"; 2 is "Always On".
+// The client determines which contexts hide the helmet.
 func appearanceWithHelmet(profile string, mode uint8) (string, error) {
-	if mode != investment.HelmetHideInSocial && mode != investment.HelmetAlwaysOn {
+	if mode != investment.HelmetOffInNonCombat && mode != investment.HelmetAlwaysOn {
 		return "", fmt.Errorf("invalid helmet mode")
 	}
 	body, err := CharacterAppearance(profile)

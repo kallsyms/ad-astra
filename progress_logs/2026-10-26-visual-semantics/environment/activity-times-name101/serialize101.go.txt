@@ -1,0 +1,43 @@
+package main
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/internal/bitstream"
+)
+
+// One-off pre/post compatibility witness. The identical literal legacy JSON
+// inputs exercise the actual old and new package code without using Go field names.
+func main() {
+	inputs := []string{
+		`{}`,
+		`{"GlobalTicks":-2147483648,"SelectedTicks":2147483647,"UnixTime":18446744073709551615}`,
+		`{"Unknown00":-1,"Unknown04":0,"GlobalTicks":-17,"SelectedTicks":123456,"UnixTime":1780000000,"Unknown18":3,"Unknown20":4,"Unknown28":{"Unknown00":true,"Unknown08":99}}`,
+	}
+	for _, input := range inputs {
+		var value bapwire.ActivityTimes
+		if err := json.Unmarshal([]byte(input), &value); err != nil {
+			panic(err)
+		}
+		var writer bitstream.SchemaBitWriter
+		value.WriteTo(&writer)
+		legacyJSON, err := json.Marshal(value)
+		if err != nil {
+			panic(err)
+		}
+		row := struct {
+			Input      string          `json:"input"`
+			Wire       string          `json:"wire_hex"`
+			Bits       int             `json:"bits"`
+			LegacyJSON json.RawMessage `json:"legacy_json"`
+		}{input, hex.EncodeToString(writer.Bytes()), writer.BitLen(), legacyJSON}
+		encoded, err := json.Marshal(row)
+		if err != nil {
+			panic(err)
+		}
+		fmt.Println(string(encoded))
+	}
+}

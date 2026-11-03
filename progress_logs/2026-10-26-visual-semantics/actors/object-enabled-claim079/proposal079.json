@@ -1,0 +1,102 @@
+{
+  "id": "object-enabled-current-claim079",
+  "status": "prose precision only; row/status/source unchanged before root review",
+  "row": 69,
+  "case_id": "actors::go.bap.ObjectInitialState.Enabled",
+  "source_id": "sym_0615d5c9c5e771ad2fd418b3",
+  "full_prior_row": {
+    "id": "go.bap.ObjectInitialState.Enabled",
+    "source": {
+      "path": "v2/internal/bap/sensor_initialization.go",
+      "line": 32
+    },
+    "type": "ObjectInitialState",
+    "field": "Enabled",
+    "go_type": "bool",
+    "group": "initialization",
+    "schema": "808007d9",
+    "native_visual_status": "attempted_supporting_native_only",
+    "source_claim_status": "reviewed_production_name",
+    "claimed_meaning": "Requests authored object allocation/withdrawal, independent of capture/interaction completion and visible collision.",
+    "scenario": "object_allocation",
+    "effect_kind": "allocation",
+    "units": "Boolean",
+    "lifetime": "object authority",
+    "consumer": "native 0021546c; sensor_initialization.go",
+    "ast_id": "sym_0615d5c9c5e771ad2fd418b3",
+    "current_trial_limit": "retained-cage-controls.md: same-generation disable retained entity; re-enable canonicalized fresh generation; no isolated visual acceptance."
+  },
+  "old_claim": "Requests authored object allocation/withdrawal, independent of capture/interaction completion and visible collision.",
+  "proposed_claim": "Authored object allocation gate with generation/definition-dependent retention. A managed object can keep its bound entity when disabled at an unchanged generation; visible/collision and interaction/capture state use separate controls.",
+  "reason": "The old allocation/withdrawal wording is too broad without the already-qualified retention condition. This is a clarification of exact current scope, not a new defect or global no-withdrawal claim.",
+  "existing_source_scope": {
+    "path": "progress_logs/2026-10-26-visual-semantics/inventory/root-scope-adjudications.jsonl",
+    "line": 2026,
+    "line_sha256": "f4c61475e6ceb03e7f95d9f18747e647010cb5804c903947f2e649a26e9800f7",
+    "entry": {
+      "proposal_id": "infra-source-assoc011-sym_0615d5c9c5e771ad2fd418b3",
+      "source_id": "sym_0615d5c9c5e771ad2fd418b3",
+      "symbol": "ObjectInitialState.Enabled",
+      "location": {
+        "file": "v2/internal/bap/sensor_initialization.go",
+        "line": 32,
+        "column": 2,
+        "end_line": 32
+      },
+      "existing_family_ids": [
+        "family_e6304c2470155acf"
+      ],
+      "proposed_classification": "lane",
+      "proposal_kind": "exact-actor-object-squad-device-player-forwarding-association",
+      "semantic_case_ids": [
+        "actors::go.bap.ObjectInitialState.Enabled"
+      ],
+      "reason": "Family4 authority writes this independent Boolean. Managed objects can retain an existing bound entity when merely disabled, so this is not a universal despawn/visibility/death command. Keep exact authored object allocation/retention meaning separate from accepted F2 Enabled and F22 target witnesses.",
+      "source_evidence": [
+        "v2/internal/bap/sensor_initialization.go:28-75,147-206",
+        "v2/internal/bap/sensor_commands.go:97-107",
+        "v2/internal/bap/guardian_command_state.go:64-91",
+        "v2/internal/bap/sensor_object_initialization.go:131-260"
+      ],
+      "source_sha256": "fc7606981e300f70a55fcdaaa11c3ec50de6a2be09205fca10a01e7c1aefda66",
+      "review_manifest": "infrastructure/source-association-batch-011.json",
+      "review_status": "accepted-source-only",
+      "review_owner": "infrastructure",
+      "evidence_kind": "source-review-only",
+      "dynamic_status": null,
+      "original_case_ids": [
+        "actors::go.bap.ObjectInitialState.Enabled"
+      ],
+      "limits": [
+        "Source association only; no native status change, whole-struct promotion or new independent trial count."
+      ],
+      "reviewer": "root",
+      "acceptance": "Checked33 source hashes and actual mission demand/candidate/fixed-member joins, F4/F22 target dispatch, object sensed accessors, typed command generation/trigger timing, and AI policy revision publication. Exact leaves and family/lifetime distinctions retained; named unresolved consumers stay lane. No new visual result or quantity/placement/name equivalence."
+    }
+  },
+  "existing_supporting_trial": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/retained-cage-controls.md",
+    "bytes": 1955,
+    "sha256": "48b9fdd38e0954654b3b32e64b864e762d496246f284732e62258ca84e6c683f"
+  },
+  "source_excerpt": {
+    "path": "v2/internal/bap/guardian_command_state.go",
+    "bytes": 14679,
+    "sha256": "354b6a461404e0e6238c99a14c16f16d453ef5d0fe62edf24a344969e1d18712",
+    "first_line": 85,
+    "last_line": 106,
+    "text": "\tcase ObjectInitialState:\n\t\told, exists := previous.(ObjectInitialState)\n\t\tnext.Generation = old.Generation\n\t\t// Managed objects (definition+68) retain an existing entity when merely\n\t\t// disabled. Native002151d0 retires it through00215104 only when this\n\t\t// generation advances. Explicit Restart also supports a disabled final\n\t\t// state, so an earned carry deposit can consume the old attachment.\n\t\tif generation, reset := core.checkpointObjectGenerations[key]; !exists && reset {\n\t\t\t// This first state, including a disabled constructor or a later-phase\n\t\t\t// enable, consumes the allocation already frozen for this reset.\n\t\t\tif generation <= 0 {\n\t\t\t\treturn key, missionSensorApplication{}, fmt.Errorf(\"invalid checkpoint object generation\")\n\t\t\t}\n\t\t\tnext.Generation = generation\n\t\t} else if restart || ((!exists || !old.Enabled) && next.Enabled) {\n\t\t\tif old.Generation < 0 || old.Generation == math.MaxInt32 {\n\t\t\t\treturn key, missionSensorApplication{}, fmt.Errorf(\"object generation exhausted or invalid\")\n\t\t\t}\n\t\t\tnext.Generation++\n\t\t}\n\t\tstate = next\n\t\tpublication = next",
+    "text_sha256": "77e81389fb233a4f0967ef75583253589f15e2a1e94be4d878c2c377a43de2a4"
+  },
+  "limits": [
+    "Current supporting-native-only status, prior normalized-generation failures and complete historical evidence remain unchanged.",
+    "No new independent Enabled/Generation causal or visual acceptance; the observed same-generation disable retained cage11, while re-enable advanced committed generation and explicit requested generations were normalized.",
+    "Keep exact source011 gameplay lane and actual allocation/retention obligation. No field exclusion, new semantic alias, sibling grade, universal visibility/death/despawn/collision effect or new experiment.",
+    "Current production comments already describe managed retention; no source/code/comment change or test is needed for this owner-claim clarification."
+  ],
+  "integration_requested": "Only69 current claimed_meaning precision and append-only source/proof/full prior metadata if accepted. No other property/status/source/count/ID change.",
+  "new_runtime": false,
+  "new_tests": false,
+  "Go_slot": false,
+  "production_changes": false
+}

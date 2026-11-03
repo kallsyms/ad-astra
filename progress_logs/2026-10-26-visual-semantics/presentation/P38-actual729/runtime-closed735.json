@@ -1,0 +1,80 @@
+{
+  "started_unix": 1793575991.364432,
+  "owned_native_pid": 45,
+  "start_ticks": 174946848,
+  "restore": "evidence/client/trial729/cleanup-140.json",
+  "native_status": {
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "DISPLAY=:99",
+      "-e",
+      "NVIDIA_DRIVER_CAPABILITIES=all",
+      "-e",
+      "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "-e",
+      "PYTHONPATH=/run/private:/run/tools",
+      "-e",
+      "QT_QPA_PLATFORM_PLUGIN_PATH=/usr/plugins/platforms",
+      "-e",
+      "RPCS3_BIN=/run/bin/rpcn34/rpcs3",
+      "-e",
+      "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+      "-e",
+      "XDG_CONFIG_HOME=/run/client",
+      "-e",
+      "XDG_RUNTIME_DIR=/tmp/runtime-root",
+      "d1-presentation-marker624-client",
+      "bash",
+      "-c",
+      "ulimit -s 65536; exec \"$@\"",
+      "owned-marker624",
+      "python3",
+      "/run/tools/rpcs3ctl.py",
+      "status"
+    ],
+    "started_unix": 1793575971.7976556,
+    "finished_unix": 1793575971.951518,
+    "returncode": 0,
+    "stdout": "{\n  \"ipc_socket\": \"/tmp/runtime-root/rpcs3.sock\",\n  \"pine_error\": \"RPCS3 is not running.\",\n  \"processes\": [],\n  \"tracked_pid\": null\n}\n",
+    "stderr": ""
+  },
+  "d1-presentation-marker624-server": {
+    "stop_returncode": 0,
+    "stdout": "Flag --time has been deprecated, use --timeout instead\nd1-presentation-marker624-server\n",
+    "stderr": "",
+    "inspect": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-01T22:53:52.684430196Z",
+      "FinishedAt": "2026-11-01T23:33:11.398232522Z"
+    }
+  },
+  "d1-presentation-marker624-client": {
+    "stop_returncode": 0,
+    "stdout": "Flag --time has been deprecated, use --timeout instead\nd1-presentation-marker624-client\n",
+    "stderr": "",
+    "inspect": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 137,
+      "Error": "",
+      "StartedAt": "2026-11-01T22:53:52.803994703Z",
+      "FinishedAt": "2026-11-01T23:33:21.573298438Z"
+    }
+  },
+  "finished_unix": 1793576001.7524722
+}

@@ -1,0 +1,66 @@
+{
+  "id": "P28-compact-body-key235",
+  "created_unix": 1793539597.3169372,
+  "source_trace_path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/name160-resource6-047/evidence/server/trace190/decrypted_bap.jsonl",
+  "source_trace_bytes": 1435266,
+  "source_trace_sha256": "a8f98189d55a04dfadc2d78aba84e5ca4801e1c95533676e455069ef5765ceb9",
+  "frame": {
+    "conn_index": 4,
+    "frame_order": 1851,
+    "frame_ts": 1793535171.8178256,
+    "context": 69
+  },
+  "envelope_payload_sha256": "cb39c969b46d551731df162a5728844b9a68debe08d8dab052cd54e65da6a5e8",
+  "records": [
+    {
+      "parent_type": 2,
+      "parent_key": "4000000007bad13f",
+      "sequence": 9,
+      "flags": 1,
+      "child_token": "e274e8af",
+      "child_envelope_key": "200000000ef35ec8",
+      "payload_bytes": 39,
+      "payload_hex": "900000000779af646000701c00000016000000233f103bf1c000003c60ceb858540ef7721a9604",
+      "payload_sha256": "80fc6a0c8a4c3cb26e614f299160d4c94dd53a8690581dbb8e0de56752bdafae",
+      "consumed_bits": 310,
+      "zero_padding_bits": 2,
+      "body_field0_present": true,
+      "body_field0_value": "200000000ef35ec8",
+      "body_field1_present": true,
+      "body_field1_signed_value": 1
+    },
+    {
+      "parent_type": 2,
+      "parent_key": "4000000007bad13f",
+      "sequence": 9,
+      "flags": 1,
+      "child_token": "e274e8af",
+      "child_envelope_key": "200000000ef35ec8",
+      "payload_bytes": 9,
+      "payload_hex": "0e161503bddc86a581",
+      "payload_sha256": "6fcbd26cad68e542f587a82d6222954b7dd2b5b638b2c33b6290c17e8292bd7e",
+      "consumed_bits": 72,
+      "zero_padding_bits": 0,
+      "body_field0_present": false,
+      "body_field0_value": null,
+      "body_field1_present": false,
+      "body_field1_signed_value": null
+    }
+  ],
+  "schema": "80801810",
+  "native_field0": "optional u64 at0, bias0; separate from outer child key",
+  "native_field1": "optional signed16 at8, bias8000",
+  "decoder_pins": {
+    "offline_schema_record.py": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb",
+    "analyze_bap7b_capture.py": "a6beb23c5854e4cbf62b63df536bc20e522612abd7b4dc2568c90271fccbf310",
+    "resolve_bap7b_descriptors.py": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5",
+    "verify_bubble_roundtrip.py": "adaec90f208c5272ff8f168c1a194677f3f3ceaf7ed08b416d640e2f08f46043"
+  },
+  "limits": [
+    "Only safe compact payloads exported. Complete surrounding name-bearing parent/envelope stays private; envelope hash is pinned.",
+    "The full body duplicates the selected character key. The same-key sparse9B companion omits body field0 and field1; omission is retained state, not a zero key assignment.",
+    "No native memory/controller/DB write, production change, body-key intervention, cache-write-origin or visual-grade claim."
+  ],
+  "runtime_actions": 0,
+  "memory_writes": 0
+}

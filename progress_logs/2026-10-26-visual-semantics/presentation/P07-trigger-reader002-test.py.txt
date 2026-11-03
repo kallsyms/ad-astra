@@ -1,0 +1,89 @@
+"""Pure fake-memory checks of the exact source joins; no native validity claim."""
+import copy
+import hashlib
+import importlib.util
+from importlib.machinery import SourceFileLoader
+from pathlib import Path
+import unittest
+
+PATH=Path(__file__).with_name('P07-trigger-reader002.py.txt')
+loader=SourceFileLoader('trigger_reader',str(PATH))
+spec=importlib.util.spec_from_loader(loader.name,loader)
+r=importlib.util.module_from_spec(spec);loader.exec_module(r)
+
+
+class Memory:
+    def __init__(self):
+        self.data={}; self.calls=[]
+    def read(self,kind,address):
+        self.calls.append((kind,address))
+        return self.data[(kind,address)]
+    def read_many(self,requests):
+        return [self.read(*request) for request in requests]
+    def query_string(self,name):
+        assert name=='uuid'; return r.UUID
+    def status(self):
+        return {'status':'running'}
+    def words(self,address,values):
+        for index,value in enumerate(values):self.data[('read32',address+index*4)]=value
+
+
+def fixture():
+    m=Memory();m.words(0x01896d50,[0x03000000]);m.words(0x03000000,[0x30000000])
+    def allocation(handle,address):
+        signed=handle if handle<0x80000000 else handle-0x100000000
+        shifted=signed>>13;bank=shifted&(((shifted&0xffffffff)>>18)|0x3ff)
+        descriptor=0x30000000+bank*64;storage=0x61000000+bank*0x10000;slot=storage+(handle&0x1fff)*16
+        m.words(descriptor+0x10,[storage]);m.words(descriptor+0x30,[16,0xffffffff]);m.words(slot+8,[(slot-address)&0xffffffff])
+    allocation(0x04006001,0x62001000);allocation(0x04008002,0x62002000)
+    allocation(0x80cb8c41,0x72001000);allocation(0x0400a003,0x62003000)
+    registry=0x60001000;m.words(registry+4,[1]);m.words(registry+8,[40,1,r.KEY])
+    m.words(registry+0x510+28*24,[0x04006001,0,0]);m.words(registry+0x510+28*34+12,[0x0400a003,0,0])
+    m.words(0x62001000,[0x80cb8c41,340,0x808007e8]);m.words(0x62001104,[0x04008002]);m.words(0x62001108,[0xffffffff,0,0])
+    m.words(0x62002000,[r.KEY,0x1d000017,0xffffffff,0x80800463]);m.words(0x6200203c,[9])
+    for off in (0x15,0x42):m.data[('read8',0x62002000+off)]=0
+    definition=0x72001000+340;m.words(definition+0x44,[1,20]);m.words(definition+20+0x58,[r.KEY,0x3a000021])
+    m.words(0x62003000,[0x80000001,0x0400c004,1])
+    m.words(0x01a1d720,[0,0,0x62004000,0x1b0]);m.words(0x62004044,[0]);m.words(0x6200404c,[0x35000000])
+    hardware=0x0102030405060708;m.data[('read64',0x62004008)]=hardware;m.data[('read64',0x62004018)]=0x2000000011f35ec8
+    for address,value in r.CODE.items():m.words(address,[value])
+    m.data[('read16',0x01a1dec0)]=2
+    m.words(0x01917100,[0x100,0,0x40]);m.words(0x01917100+0x100+2*0x40+0x30,[registry])
+    owner={'process':[123,456],'current':72,'owner':0x01234567,'player_datum':0x35000000,'player_row':0x62004000,'character_key_hex':'2000000011f35ec8','hardware_sha256':hashlib.sha256(hardware.to_bytes(8,'big')).hexdigest()}
+    catalog={'registry_address':registry,'activity_registry':2,'sensors':[{'key':'ead551eb','variant':29,'index':23,'auth_schema':'80800463','sense_schema':None,'resource_address':0x62001000,'resource_handle':0x04006001,'sensor_address':0x62002000}]}
+    return m,catalog,owner
+
+
+class Tests(unittest.TestCase):
+    def test_false_and_true_keep_clock_cofactor_and_contact_separate(self):
+        for enabled in (0,1):
+            m,c,o=fixture();m.words(0x62001108,[0xffffffff,enabled<<24,25]);out={};r.observe(m,c,lambda:copy.deepcopy(o),out)
+            self.assertTrue(out['qualified']);self.assertEqual(out['source_predicted_report_eligible'],bool(enabled))
+            self.assertTrue(out['samples'][0]['clock_gate']);self.assertTrue(out['samples'][0]['contact_bit'])
+            self.assertEqual(out['samples'][0]['definition_asset']['address'],0x72001000)
+    def test_full_datum_and_slot_bounds_are_required(self):
+        for slot,datum in [(32,0x35000000),(0,0xffffffff),(0,0x35000001)]:
+            m,c,o=fixture();m.words(0x62004044,[slot]);m.words(0x6200404c,[datum]);out={};calls=[]
+            with self.assertRaises(RuntimeError):r.observe(m,c,lambda:(calls.append(1) or copy.deepcopy(o)),out)
+            self.assertEqual(len(calls),2);self.assertFalse(out['qualified']);self.assertIn('owner_after',out)
+    def test_bad_source_and_wrong_class_retain_raw_and_final_owner(self):
+        for address,value in [(0x72001000+448,0),(0x62001008,0x808007dd)]:
+            m,c,o=fixture();m.words(address,[value]);out={};calls=[]
+            with self.assertRaises(RuntimeError):r.observe(m,c,lambda:(calls.append(1) or copy.deepcopy(o)),out)
+            self.assertEqual(len(calls),2);self.assertFalse(out['qualified'])
+    def test_final_owner_drift_rejects_otherwise_positive_sample(self):
+        m,c,o=fixture();calls=[];out={}
+        def owner():
+            calls.append(1);v=copy.deepcopy(o)
+            if len(calls)==2:v['process'][1]+=1
+            return v
+        with self.assertRaises(RuntimeError):r.observe(m,c,owner,out)
+        self.assertFalse(out['qualified']);self.assertEqual(len(out['samples']),2)
+    def test_sentinel_resource_and_invalid_span_fail_before_payload_io(self):
+        m,c,o=fixture()
+        with self.assertRaises(RuntimeError):r.resource(m,0xffffffff)
+        self.assertFalse(m.calls)
+        with self.assertRaises(RuntimeError):r.words(m,0xbffffdfc,2)
+        self.assertFalse(m.calls)
+
+if __name__=='__main__':unittest.main()

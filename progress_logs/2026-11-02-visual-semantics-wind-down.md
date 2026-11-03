@@ -1,0 +1,25 @@
+# Visual semantics research wind-down — 2026-11-02
+
+The user requested that active experiments finish, research stop, and the current code and notes be committed and pushed. No successor experiments were authorized during this wind-down.
+
+## Results and limits
+
+The last merged inventory (checkpoint496) contains 3,235 cases derived from 8,599 declarations: 280 causal, 495 observational, 19 inconclusive and 2,441 not run. These are scoped evidence classifications, not a claim that every named field or enum is visually verified. Nineteen eligible cases remain pending; many other entries represent aliases, supporting structures, content IDs or unavailable consumers.
+
+Recent accepted results include Crota's activity-specific Results Kills projection on both result screens, one installed actor performance key/task, and bounded actor-reference and candidate-set associations. Original failed attempts, missing restoration/pixel evidence, and content-specific limits remain in the lane inventories and root review ledger. The final performance112 attempt reached the activity but stopped at its pre-test state guard; it does not establish death/countdown behavior.
+
+All six workers were instructed to stop new trials, builds and RE queries, close their owned clients/helpers, and retain compact handoffs. No unrelated GPU workload or another worker's container was stopped. Bulk native evidence was retained in the existing verified NAS archives; new bulk captures remain outside this commit. Three small independent contract fixtures required by the offline Python and mission-door tests are included.
+
+## Evidence packaging
+
+Research notes, inventory definitions, original outputs and hashes are retained. Six historical Go source snapshots were renamed to `.go.txt` without changing bytes; `2026-10-26-visual-semantics/presentation/go-evidence-path-migration1847.json` maps old paths to current paths. This prevents archived snippets from becoming Go packages. Explicit `.gitattributes` entries preserve whitespace in hashed experiment outputs and patches; production source remains checked normally.
+
+Two zero-byte malformed shell-output filenames at the repository root were moved to ignored local quarantine; neither contained implementation or research content. No credentials, game executables, emulator builds, databases or new bulk capture directories are staged.
+
+## Final validation
+
+The final validation uses an exported staged Git tree on an isolated CPU-only worker, disposable PostgreSQL 17 state, and the workflow's pinned tools. Original failed validation logs are retained alongside corrected runs. See the accompanying validation receipt for results and the exact source tree. The push's GitHub Actions run is checked separately, including container publication and deployment.
+
+The exact-tree check found that all 53 contracts still pinned the pre-comment `story_command_state.go`. Comparing it to the previously validated normal1752 source showed only the new Loot Source qualification comment and gofmt alignment; no controller, door, checkpoint or event behavior changed. Updated only that source fingerprint in the two current contract files. Historical source-review records remain unchanged.
+
+Final corrected validation passed: SQLite and PostgreSQL full Go suites (34 packages each; 11,617 and 11,618 test/subtest passes), staticcheck v0.8.1, 793 Python tests (14 skipped), 11 inventory-model tests, and the live disposable inventory browser flow. Formatting and diff checks passed. The exported source matched all 32,195 staged files. Results and verified archive provenance are in [the validation receipt](2026-11-02-visual-semantics-validation.json). The disposable PostgreSQL service was stopped after validation. These closeout records add documentation only to that validated tree.

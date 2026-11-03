@@ -1,0 +1,67 @@
+{
+  "id": "artifact-bucket-source-prerequisites001",
+  "created_utc": "2026-10-31T18:33:51.995105+00:00",
+  "status": "Source-qualified category/slot/gate metadata; no visual acceptance or runtime by infrastructure.",
+  "active_source": {
+    "table": "ps3_investment_globals_012f_4 /80a5f21e /80803480",
+    "sha256": "590d60d54322d9f72c85c2b01f7a11ef074a745401549bd52fc16ad35b928985",
+    "row_index": 29,
+    "row_offset_hex": "604",
+    "row_raw_hex": "19ec2c8b01cd00008a71f1ec01cd0000dbde2de700000000ffffffff00000001000003fc1374000001cd0000085e541510000000",
+    "bucket_hash": 434908299,
+    "title_hash": "8a71f1ec",
+    "description_hash": "dbde2de7",
+    "runtime_flag": 4980,
+    "locked_message_hash": "085e5415",
+    "equipment_slot": 16
+  },
+  "independent_text_decode": {
+    "tool": "tools/client_error_catalog.py::decode_bank",
+    "container": "80a5e97f",
+    "english": "80a621e3",
+    "container_sha256": "ab51e171d59bb3ce16637d9be05aed5a1e38a3940611c64a535467bb088cbebe",
+    "english_sha256": "65d201620c57ac2f3f22aca5cc52656c9856f93a7639f3124f4ee669351a10ef",
+    "selected_texts": {
+      "8a71f1ec": "Artifacts",
+      "dbde2de7": "Remnants of lost histories, imbued with rare power.",
+      "085e5415": "Artifacts are available at Level 40."
+    }
+  },
+  "flag_namespace": {
+    "runtime_id": 4980,
+    "runtime_hex": "1374",
+    "source_slot": 1182,
+    "public_hash": "0x9ab2d5cb",
+    "source": "v2/internal/investment/unlock_flags_generated.go; inventory_unlocks.json"
+  },
+  "inventory_membership": {
+    "public_bucket": 434908299,
+    "native_bucket_index": 35,
+    "selected_start": 268,
+    "capacity": 10,
+    "shared": false,
+    "source": "v2/internal/investment/import_buckets.json"
+  },
+  "discovery_writers": [
+    {
+      "source": "v2/internal/db/import_history.go:52",
+      "path": "repairImportedHistoryTx collects possessed-bucket discovery source slots, then completeNativeHistoryTx; only bungie-import and unrepaired/refresh branch."
+    },
+    {
+      "source": "v2/internal/db/activity_awards.go:513",
+      "path": "Pending activity item delivery calls InventoryDiscoveryFlag then completeNativeHistoryTx after delivery."
+    },
+    {
+      "source": "v2/internal/db/progression_baseline.go:77",
+      "path": "Existing typed history writer writes native_history[sourceSlot]=HistoryTrue3 and unlock_flags[sourceSlot]=LegacyHistoryTrue7. These are different representations, not interchangeable raw values."
+    }
+  ],
+  "known_omission": "Current rosterEquipmentSlots omits artifact, while installed UI metadata explicitly uses equipped slot16. Carried-reference category visibility is separate from equipped projection. No production correction made.",
+  "next_bounded_observation": "Ordinary locked artifact tooltip/category first. If absent, use disclosed compatible artifact reference268..277 and source-qualified level/discovery fixture; no Equip claim is required. Root/equipment own fixture changes.",
+  "limits": [
+    "The locked message names Level40; complete native level/gate predicate is not independently closed by this receipt.",
+    "Flag4980/source1182 is an exact discovery binding. No flag-mask sweep or arbitrary native slot write.",
+    "Generic debug Grant is not assumed to invoke import repair or pending activity-award discovery writers.",
+    "No screenshot, earned acquisition, field/enum acceptance or successful equip is claimed."
+  ]
+}

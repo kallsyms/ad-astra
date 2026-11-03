@@ -1,0 +1,20 @@
+--- moon_capture_filter_context-before-tail002.py.txt
++++ moon_capture_filter_context.py
+@@ -107,9 +107,14 @@
+                 sensor_header != [REGISTRY, (33 << 24) | index, 0xFFFFFFFF, 0x80800750] or
+                 map_slice != 1 or any(flag not in (0, 1) for flag in flags)):
+             raise FilterContextRejected("Moon Filter source/full reference changed", result)
+-        if (words(client, original["pair_address"], 3) != pair or
+-                resolve(client, pair[0]) != allocation or resolve(client, sensor_handle) != linked or
+-                words(client, receiver, 3) != header or client.read("read32", receiver + 0x104) != sensor_handle):
++        tail = dict(pair=words(client, original["pair_address"], 3),
++                    allocation=resolve(client, pair[0]), linked=resolve(client, sensor_handle),
++                    header=words(client, receiver, 3), sensor_handle=client.read("read32", receiver + 0x104),
++                    sensor_header=words(client, sensor, 4), map_slice=client.read("read32", sensor + 0x3C))
++        sample["tail"] = tail
++        if (tail["pair"] != pair or tail["allocation"] != allocation or tail["linked"] != linked or
++                tail["header"] != header or tail["sensor_handle"] != sensor_handle or
++                tail["sensor_header"] != sensor_header or tail["map_slice"] != map_slice):
+             raise FilterContextRejected("Moon Filter reference moved during its compact read", result)
+         entry = dict(original["entry"], resource_address=receiver, sensor_address=sensor,
+                      initial_pending=bool(flags[0]), update_pending=bool(flags[1]))

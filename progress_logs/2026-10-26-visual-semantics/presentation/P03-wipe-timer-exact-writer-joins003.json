@@ -1,0 +1,31 @@
+{
+  "joins": [
+    {
+      "case_id": "P03-WIPE-TIMER-001-F3-B-remaining10",
+      "status": "written",
+      "request_sha256": "4a136b670e53599b3f82074c0d6e392d42df9102bc7e23d1dcf82b9e6cc14c19",
+      "context_after": 137,
+      "source_record_evidence": "re-encoded retained authority; original S05 trace is independent required evidence",
+      "connection": 1,
+      "frame": 961,
+      "time": 1793191048.2713852,
+      "record_bits": 199,
+      "actual_original_record_hex": "76b4cff6594b300e59000000010000001500000e2400000000",
+      "actual_original_record_left_sha256": "aee755ec9ce822c9e06d9987241faa69b93bb68c724bbf0780f3e2235b1cf947"
+    },
+    {
+      "case_id": "P03-WIPE-TIMER-001-F3-A2-captured-restore",
+      "status": "written",
+      "request_sha256": "573485aa79b02fcc0450a8d5baee104bbbf877f357995cc1da3e17b2b0150ec6",
+      "context_after": 138,
+      "source_record_evidence": "re-encoded retained authority; original S05 trace is independent required evidence",
+      "connection": 1,
+      "frame": 971,
+      "time": 1793191049.771242,
+      "record_bits": 199,
+      "actual_original_record_hex": "76b4cff6594b300e59000000010000002900000e2400000000",
+      "actual_original_record_left_sha256": "df153ef8af54a242c96816ca04256d0488dcd56512343099230b0af225eb1ccf"
+    }
+  ],
+  "scope": "Receipt committed bytes are explicitly re-encoded retained state. Each is independently byte-exact joined to the original S05 record and context, then native/cache snapshots establish consumption."
+}

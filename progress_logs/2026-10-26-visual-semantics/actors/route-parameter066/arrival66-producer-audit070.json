@@ -1,0 +1,57 @@
+{
+  "id": "route066-arrival66-and-producer-audit070",
+  "status": "bounded current-source review; no production value/policy change or native invalid-index trial",
+  "asset": {
+    "handle": "80d00373",
+    "source": ".d1/destination-core-tags/80d00373_ref-80800861_type-10_subtype-00.bin",
+    "sha256": "67734729ee262002e91c48443a4aa866fbfa8b70b0521bc847ed6223ca496633",
+    "definition": {
+      "offset": 328,
+      "schema": "80800748"
+    },
+    "tail": 396,
+    "parameter_offsets": [
+      560
+    ],
+    "declared_float_table": [
+      0.0
+    ],
+    "declared_legal_indices": [
+      0
+    ]
+  },
+  "native_getter": {
+    "source_proof": "actors/route-parameter065/installed-source065.json",
+    "span": "00241814..00241830",
+    "behavior": "Loads a signed relative array offset, scales incoming index by4 and lfs from tail+relative+34+4*index. It never reads the authored count or checks/clamps that index in this function. A caller owns applicability/bounds."
+  },
+  "current_generic_branch": "exclusionZoneTransportCommands(transportID,\"approach\",nil) builds ParameterIndex1 against that transport Arrival. For base this is family56/index66 with singleton table; the generic helper therefore has an out-of-authored-domain base/approach combination.",
+  "ordinary_producer": "Current Exclusion JS emits exactly transport-boss-approach after boss path>=2 and !arrivalAdvanced, then latchesarrivalAdvanced. It does not emit base-approach or sand-approach. The Go effect factory accepts transport-* action strings generically; that acceptance alone does not prove an ordinary caller.",
+  "code": [
+    {
+      "path": "v2/internal/bap/exclusion_zone_transport.go",
+      "file_sha256": "ed727e1d08a1564aeecee8b7aad18e78b36253b5ac923af060dde7b4ff54acd8",
+      "first_line": 43,
+      "text": "func exclusionZoneTransportCommands(id, action string, passengers []SensorReference) ([]storySensorCommand, error) {\n\ttransport, found := exclusionZoneTransportFor(id)\n\tif !found {\n\t\treturn nil, fmt.Errorf(\"unknown Exclusion Zone transport %q\", id)\n\t}\n\tactor := ActorSensorState{Enabled: true}\n\tcommand := primarySensorCommand(transport.Registry, transport.Pilot, 2, actor)\n\tswitch action {\n\tcase \"start\":\n\t\tentries := []*ActorCommand{\n\t\t\texclusionZoneShipCommand(ActorReferenceCommand{Schema: 0x80800547,\n\t\t\t\tReference: SensorReference{transport.Registry, 56, transport.Arrival}}),\n\t\t\texclusionZoneShipCommand(ActorPerformanceCommand{Unknown00: 0x07ebf354, Unknown04: transport.Performance,\n\t\t\t\tUnknown08: EmptyDefinitionHash, Reference: nullSensorReference(), Unknown14: -1}),\n\t\t}\n\t\tif id == \"sand\" {\n\t\t\t// The original sand actor has two identical performance entries.\n\t\t\tentries = append(entries, entries[1])\n\t\t}\n\t\tif id == \"boss\" {\n\t\t\tentries = append(entries,\n\t\t\t\texclusionZoneShipCommand(ActorReferenceCommand{Schema: 0x8080040b,\n\t\t\t\t\tReference: SensorReference{transport.Registry, 56, transport.Arrival}, Unknown08: 1}),\n\t\t\t\texclusionZoneShipCommand(ActorReferenceCommand{Schema: 0x8080040b,\n\t\t\t\t\tReference: SensorReference{transport.Registry, 56, transport.Arrival}, Unknown08: 2, Unknown0C: true}))\n\t\t}\n\t\tentries = append(entries, exclusionZoneShipCommand(ActorArgumentCommand{\n\t\t\tName: exclusionZoneShipInput, Values: [4]float32{1, 1, 1, 1}}))\n\t\tactor.Commands = &ActorCommandChanges{Entries: entries}\n\t\tactor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Arrival}, ParameterIndex: 0}\n\t\tcommand.State, command.Restart = actor, true\n\t\t// The fixed pilot is the sole member. Zero dynamic demand does not\n\t\t// duplicate it, and its parent intentionally has no AI objective.\n\t\tnull := nullSensorReference()\n\t\tparent := primarySensorCommand(transport.Registry, transport.Squad, 1, SquadSensorState{\n\t\t\tAIObjective: &null, DesiredMemberCounts: resourcePointer([]int16{0})})\n\t\tparent.Restart = true\n\t\treturn []storySensorCommand{parent, command}, nil\n\tcase \"approach\":\n\t\tactor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Arrival}, ParameterIndex: 1}\n\tcase \"attach\":\n\t\tparameterIndex := int64(0)\n\t\tif id == \"boss\" {\n\t\t\tparameterIndex = 2\n\t\t}\n\t\tactor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Arrival}, ParameterIndex: parameterIndex,\n\t\t\tArguments: []ActorRouteArgument{{Name: exclusionZoneShipInput, Values: [4]float32{1, 1, 1, 1}}}}\n\t\tactor.Passengers = &ActorPassengerState{Squads: slices.Clone(passengers)}\n\tcase \"depart\":\n\t\tactor.Commands = &ActorCommandChanges{Entries: []*ActorCommand{\n"
+    },
+    {
+      "path": "v2/internal/bap/exclusion_zone_population.go",
+      "file_sha256": "63224b1b56b80f422d2aae8e67e3a083793a38700054dd222fdc7942c47b69b1",
+      "first_line": 319,
+      "text": "\tif strings.HasPrefix(id, \"transport-\") {\n\t\tparts := strings.Split(strings.TrimPrefix(id, \"transport-\"), \"-\")\n\t\tif len(parts) < 2 {\n\t\t\treturn nil, fmt.Errorf(\"invalid Exclusion Zone transport effect\")\n\t\t}\n\t\tvar refs []SensorReference\n\t\tif parts[1] == \"attach\" {\n\t\t\tif len(parts) != 3 {\n\t\t\t\treturn nil, fmt.Errorf(\"invalid passenger effect\")\n\t\t\t}\n\t\t\tstage, err := strconv.Atoi(parts[2])\n\t\t\tif err != nil {\n\t\t\t\treturn nil, err\n\t\t\t}\n\t\t\trefs, err = exclusionZonePassengerReferences(parts[0], stage, snapshot)\n\t\t\tif err != nil {\n\t\t\t\treturn nil, err\n\t\t\t}\n\t\t}\n\t\tbatch, err := exclusionZoneTransportCommands(parts[0], parts[1], refs)\n\t\treturn append(commands, batch...), err\n"
+    },
+    {
+      "path": "v2/internal/game/scripts/exclusion_zone.js",
+      "file_sha256": "7a17161d4101c9c39ee7f66c9b85d75754690bc84a37c5eaf7a1840a8e154fe3",
+      "first_line": 273,
+      "text": "    ctx.on(\"exclusion.transport\", function(event) {\n        if (!AuthoredStrikeCommon.accept(ctx.state, event) || !Number.isInteger(event.generation) || event.generation <= 0 ||\n            event.generation !== event.authorityGeneration || !Number.isInteger(event.sequence) || event.sequence <= 0) return;\n        ensureState();\n        var ship = ctx.state.transports[event.name];\n        if (!ship || (event.name === \"boss\" ? ctx.state.scene !== \"checkpoint\" || ctx.state.phase !== \"bracus\" :\n            ctx.state.scene !== \"bunker\" || ctx.state.phase !== \"assault\")) return;\n        if (ship.generation !== event.generation) {\n            ship.generation = event.generation;\n            ship.sequence = 0;\n            ship.path = 0;\n            ship.passengers = 0;\n        }\n        if (event.sequence <= ship.sequence) return;\n        ship.sequence = event.sequence;\n        if (Number.isInteger(event.path) && event.path >= 0) ship.path = Math.max(ship.path, event.path);\n        if (ship.departed) {\n            if (ship.path >= ship.departurePath + 2 && !ship.departureAdvanced) {\n                ship.departureAdvanced = true;\n                effect(\"transport-\" + event.name + \"-advance\");\n            }\n            if (ship.path >= ship.departurePath + 3 && !ship.retired) {\n                ship.retired = true;\n                effect(\"transport-\" + event.name + \"-stop\");\n            }\n            return;\n        }\n        if (Number.isInteger(event.passengers) && event.passengers >= 0 && event.passengers <= 4 && ship.stage > 0)\n            ship.passengers = Math.max(ship.passengers, event.passengers);\n        if (event.name === \"boss\" && ship.path >= 2 && !ship.arrivalAdvanced) {\n            ship.arrivalAdvanced = true;\n            effect(\"transport-boss-approach\");\n        }\n        var stages = event.name === \"base\" ? [\"base-legionaries\", \"base-phalanx\", \"base-backups\"] :\n            event.name === \"sand\" ? [\"sand-centurion\", \"sand-legionaries\"] : [\"boss-phalanxes\", \"boss-psions\", \"boss-arrival\"];\n"
+    }
+  ],
+  "disposition": "Do not label an observed ordinary-production bounds failure. No current normal base/approach producer or native attempted out-of-range read was found. Leave route values/normal mission policy unchanged; the dormant generic helper combination is a source-level hazard for future direct callers and would need an explicit validation policy before use.",
+  "correction": "Only the action-string local variable/error label was corrected from parameterIndex toaction. The separate int64 native parameterIndex in attach remains correctly named.",
+  "limits": [
+    "Boss Arrival85 table bounds were not audited by065; no claim of its domain from the base singleton.",
+    "This review does not turn066 hot-allocation nonmovement into a production defect.",
+    "No arbitrary index1 trial on singleton66 and no functional guard added."
+  ]
+}

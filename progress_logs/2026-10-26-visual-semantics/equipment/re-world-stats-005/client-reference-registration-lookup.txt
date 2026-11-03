@@ -1,0 +1,65 @@
+00e23548 7c0802a6 mflr     r0
+00e2354c 4827ec41 bl       0x10a218c
+00e23550 f821ff61 stdu     r1, -0xa0(r1)
+00e23554 f80100b0 std      r0, 0xb0(r1)
+00e23558 60df0000 ori      r31, r6, 0
+00e2355c 609d0000 ori      r29, r4, 0
+00e23560 3880ffff li       r4, -1
+00e23564 3b600000 li       r27, 0
+00e23568 607c0000 ori      r28, r3, 0
+00e2356c 63a30000 ori      r3, r29, 0
+00e23570 909f0000 stw      r4, 0(r31)
+00e23574 937f0004 stw      r27, 4(r31)
+00e23578 60be0000 ori      r30, r5, 0
+00e2357c 909f0008 stw      r4, 8(r31)
+00e23580 4b3329e1 bl       0x155f60
+00e23584 2c030000 cmpwi    r3, 0
+00e23588 418200b8 beq      0xe23640
+00e2358c 817d0000 lwz      r11, 0(r29)
+00e23590 636a0000 ori      r10, r27, 0
+00e23594 63880000 ori      r8, r28, 0
+00e23598 813c0004 lwz      r9, 4(r28)
+00e2359c 38e0ffff li       r7, -1
+00e235a0 7c0a4800 cmpw     r10, r9
+00e235a4 40800024 bge      0xe235c8
+00e235a8 80680010 lwz      r3, 0x10(r8)
+00e235ac 7c035800 cmpw     r3, r11
+00e235b0 4082000c bne      0xe235bc
+00e235b4 61470000 ori      r7, r10, 0
+00e235b8 48000010 b        0xe235c8
+00e235bc 31080014 addic    r8, r8, 0x14
+00e235c0 314a0001 addic    r10, r10, 1
+00e235c4 4bffffd8 b        0xe2359c
+00e235c8 2c07ffff cmpwi    r7, -1
+00e235cc 41820074 beq      0xe23640
+00e235d0 78e326e4 sldi     r3, r7, 4
+00e235d4 78e41764 sldi     r4, r7, 2
+00e235d8 7cbef014 addc     r5, r30, r30
+00e235dc 7c632014 addc     r3, r3, r4
+00e235e0 a09d0006 lhz      r4, 6(r29)
+00e235e4 7c7c1814 addc     r3, r28, r3
+00e235e8 7c840734 extsh    r4, r4
+00e235ec 78630020 clrldi   r3, r3, 0x20
+00e235f0 8063000c lwz      r3, 0xc(r3)
+00e235f4 7c632014 addc     r3, r3, r4
+00e235f8 7c9e2814 addc     r4, r30, r5
+00e235fc 78652ea4 sldi     r5, r3, 5
+00e23600 78631764 sldi     r3, r3, 2
+00e23604 78841764 sldi     r4, r4, 2
+00e23608 7c632810 subfc    r3, r3, r5
+00e2360c 7c7c1814 addc     r3, r28, r3
+00e23610 7ce32014 addc     r7, r3, r4
+00e23614 78e70020 clrldi   r7, r7, 0x20
+00e23618 81070510 lwz      r8, 0x510(r7)
+00e2361c 30680001 addic    r3, r8, 1
+00e23620 2c030000 cmpwi    r3, 0
+00e23624 4182001c beq      0xe23640
+00e23628 911f0000 stw      r8, 0(r31)
+00e2362c 80670514 lwz      r3, 0x514(r7)
+00e23630 3b600001 li       r27, 1
+00e23634 907f0004 stw      r3, 4(r31)
+00e23638 80670518 lwz      r3, 0x518(r7)
+00e2363c 907f0008 stw      r3, 8(r31)
+00e23640 63630000 ori      r3, r27, 0
+00e23644 382100a0 addi     r1, r1, 0xa0
+00e23648 4827eb94 b        0x10a21dc

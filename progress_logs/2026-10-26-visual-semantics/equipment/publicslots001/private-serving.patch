@@ -1,0 +1,100 @@
+--- HTTP-only/v2/internal/bap/server.go
++++ PRIVATE/v2/internal/bap/server.go
+@@ -61,6 +61,7 @@
+ }
+ 
+ type outboundMessage struct {
++	remotePublicSlots          *remotePublicSlotsAttempt // Private recipient-only fixture; nil for normal output.
+ 	missionMembershipForwarded  bool
+ 	missionMembershipOrigin     missionMembershipOrigin
+ 	activityCompletion          *activityCompletionReceipt
+@@ -242,10 +243,12 @@
+ }
+ 
+ func NewRegistry() *Registry {
+-	return &Registry{
++	registry := &Registry{
+ 		sessions:  make(map[string]*Session),
+ 		startedAt: time.Now(),
+ 	}
++	startRemotePublicSlotsFixture(registry)
++	return registry
+ }
+ 
+ func (r *Registry) noteCharacterSelected(at time.Time, account ...string) {
+@@ -762,6 +765,16 @@
+ 	if len(messages) == 0 {
+ 		return nil
+ 	}
++	for _, message := range messages {
++		if message.remotePublicSlots != nil {
++			if len(messages) != 1 {
++				return fmt.Errorf("private compact output requires one message")
++			}
++			if err := message.remotePublicSlots.validateMessage(s, message); err != nil {
++				return err
++			}
++		}
++	}
+ 	var groupRows []SelectedAccountResponse
+ 	var groupRowIndices []int
+ 	for index := range messages {
+@@ -846,10 +859,24 @@
+ 		return err
+ 	}
+ 	defer s.conn.SetWriteDeadline(time.Time{})
++	for _, message := range messages {
++		if message.remotePublicSlots != nil {
++			if err := message.remotePublicSlots.validateMessage(s, message); err != nil {
++				return err
++			}
++		}
++	}
+ 	if _, err := io.Copy(s.conn, bytes.NewReader(transportPayload)); err != nil {
+ 		return err
+ 	}
+ 	committed = true
++	for _, message := range messages {
++		if message.remotePublicSlots != nil {
++			if err := message.remotePublicSlots.completed(s, message); err != nil {
++				return err
++			}
++		}
++	}
+ 	s.commitMissionMembershipWireRows(groupCore, groupRows)
+ 	s.commitMissionJoinWireRows(missionJoin, groupRows)
+ 	for _, msg := range messages {
+--- HTTP-only/v2/internal/bap/public_peers.go
++++ PRIVATE/v2/internal/bap/public_peers.go
+@@ -196,6 +196,16 @@
+ 	if len(payload) == 0 {
+ 		return false, nil
+ 	}
++	p, privateAttempt, err := remotePublicSlotsPrepare(ctx, s, peer, typ, key, characterKeyHex, p)
++	if err != nil {
++		return true, err
++	}
++	if privateAttempt != nil {
++		payload, err = (ResourceList{Parents: []ResourceParent{p}}).MarshalPayload()
++		if err != nil {
++			return true, err
++		}
++	}
+ 	if liveCompact {
+ 		s.mu.Lock()
+ 		if s.publicPeerSubscriptions == nil {
+@@ -218,7 +228,13 @@
+ 			return false, err
+ 		}
+ 	}
+-	err = s.enqueueBatchAndWait(ctx, []outboundMessage{{frameKind: FrameKindEncrypted, msgID: MsgResourceList, context: s.nextAppSeq(ctx), payload: payload, publicPeerResource: true}})
++	message := outboundMessage{frameKind: FrameKindEncrypted, msgID: MsgResourceList, context: s.nextAppSeq(ctx), payload: payload, publicPeerResource: true, remotePublicSlots: privateAttempt}
++	if privateAttempt != nil {
++		if err := privateAttempt.plan(s, message); err != nil {
++			return true, err
++		}
++	}
++	err = s.enqueueBatchAndWait(ctx, []outboundMessage{message})
+ 	if err == nil && peer == s {
+ 		// Self subscriptions still participate in initial character loading.
+ 		// Serving a cache hit must not bypass that existing acknowledgement.

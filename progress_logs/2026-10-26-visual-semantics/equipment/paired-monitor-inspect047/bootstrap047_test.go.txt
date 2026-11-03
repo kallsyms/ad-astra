@@ -1,0 +1,133 @@
+package bap
+
+import (
+	"context"
+	"encoding/binary"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"sync"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+// This offline canary uses the production handlers and full writer. Its fake
+// transport ACK is setup validation, not native receipt or gameplay evidence.
+func TestMonitor047BothActualBootstraps(t *testing.T) {
+	input, err := os.ReadFile(os.Getenv("MONITOR047_INPUT"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	output := os.Getenv("MONITOR047_OUTPUT")
+	if err = os.WriteFile(output, input, 0600); err != nil {
+		t.Fatal(err)
+	}
+	root, err := db.Open(t.Context(), output, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	registry := NewRegistry()
+	var proof []map[string]any
+	for index, spec := range []struct {
+		account, remote   string
+		parent, character uint64
+	}{
+		{"pair-leader", "172.30.186.20:10000", 0x400000001abad13f, 0x2000000021f35ec8},
+		{"pair-follower", "172.30.186.21:10000", 0x400000002abad13f, 0x2000000031f35ec8},
+	} {
+		store, err := root.WithAccount(t.Context(), spec.account)
+		if err != nil {
+			t.Fatal(err)
+		}
+		account, err := store.Account(t.Context(), spec.account)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = store.UpsertActivitySession(t.Context(), db.ActivitySessionInput{ID: "monitor047-" + spec.account, AccountID: spec.account, CharacterID: account.SelectedCharacterID, Kind: "main"}); err != nil {
+			t.Fatal(err)
+		}
+		ctx, cancel := context.WithCancel(t.Context())
+		s := &Session{id: "monitor047-" + spec.account, role: "main", server: &Server{Store: store, Registry: registry, SharedTower: true, LocalAccountBindings: map[string]string{"172.30.186.20": "pair-leader", "172.30.186.21": "pair-follower"}}, remote: spec.remote, authenticatedAccountID: spec.account, localOnlineName: account.DisplayName, outbound: make(chan outboundBatch, 64), lifetime: ctx, conn: &storyPartialWriteConn{}, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+		registry.register(s)
+		var mu sync.Mutex
+		var messages []outboundMessage
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case batch := <-s.outbound:
+					err := s.writeMessages(batch.messages)
+					if err == nil {
+						mu.Lock()
+						messages = append(messages, batch.messages...)
+						mu.Unlock()
+					}
+					if batch.done != nil {
+						batch.done <- err
+					}
+				}
+			}
+		}()
+		base := uint32(100 + index*100)
+		payload := binary.BigEndian.AppendUint16(nil, GeneratedTokenSelectCharacter)
+		payload = binary.BigEndian.AppendUint64(payload, spec.character)
+		payload = append(payload, 0)
+		if err := s.handleEncrypted(ctx, Plaintext{ID: MsgGeneratedRequest, Context: base, Payload: payload}); err != nil {
+			t.Fatal("actual C01f8", spec.account, err)
+		}
+		if err := s.handleEncrypted(ctx, Plaintext{ID: MsgIdentityLookupReq, Context: base + 1, Payload: identityLookupRequest(account.DisplayName)}); err != nil {
+			t.Fatal("actual C17", err)
+		}
+		for _, kind := range []byte{0, 2} {
+			request := ResourceSubscriptionRequest{ParentKind: kind, ParentKey: spec.parent}.Marshal()
+			if err := s.handleBootstrapResourceGate(ctx, Plaintext{ID: 0x0c, Context: base + uint32(kind) + 2, Payload: request}); err != nil {
+				t.Fatal("actual own bootstrap", spec.account, kind, err)
+			}
+		}
+		for n, token := range []uint16{GeneratedTokenCharacterRoster, GeneratedTokenSummary} {
+			if err := s.handleGenerated(ctx, Plaintext{ID: MsgGeneratedRequest, Context: base + 10 + uint32(n), Payload: binary.BigEndian.AppendUint16(nil, token)}); err != nil {
+				t.Fatal("actual generated projection", spec.account, token, err)
+			}
+		}
+		ack := make(chan error, 1)
+		s.outbound <- outboundBatch{done: ack}
+		if err := <-ack; err != nil {
+			t.Fatal(err)
+		}
+		mu.Lock()
+		lookup := false
+		resourceCount := 0
+		for _, message := range messages {
+			if message.msgID == MsgIdentityLookupStatus && binary.BigEndian.Uint64(message.payload[len(message.payload)-8:]) == spec.parent {
+				lookup = true
+			}
+			if message.msgID == MsgResourceList {
+				if _, err := ParseResourceListPayload(message.payload); err != nil {
+					t.Fatal(err)
+				}
+				resourceCount++
+			}
+		}
+		count := len(messages)
+		mu.Unlock()
+		if !lookup || resourceCount == 0 {
+			t.Fatal("missing real handler/writer output", lookup, resourceCount)
+		}
+		proof = append(proof, map[string]any{"account": spec.account, "remote": spec.remote, "parent": spec.parent, "character": spec.character, "C01f8": true, "C17_own_key": lookup, "own_kinds": []int{0, 2}, "messages": count, "whole_resource_lists": resourceCount})
+		cancel()
+		<-done
+		s.retireSelectedAccountCore()
+	}
+	data, err := json.MarshalIndent(map[string]any{"id": "monitor047-actual-handler-bootstrap", "accounts": proof, "limit": "Offline real handlers/full writer with dummy transport ACK; not native receipt"}, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(filepath.Dir(output), "bootstrap047.json"), append(data, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

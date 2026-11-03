@@ -1,0 +1,43 @@
+{
+  "status": "integrated_exact_root444_Initial74_O",
+  "owner": "progress_logs/2026-10-26-visual-semantics/actors/inventory.json",
+  "owner_before_sha256": "1bf79f29b738f28ea98a8722a136376dcbb6c8084a1a4e8611f099ad77149c70",
+  "owner_after_sha256": "04a77b3ec89d7f323f0dcb79980245e28947e8c701706e7f2a470098abfb99ff",
+  "field_index": 74,
+  "id": "go.bap.SquadInitialState.AIObjective",
+  "ast_id": "sym_07c0ec5a3bbab062e2dc9bc4",
+  "review_id": "root-squad-initial-objective-forwarding014",
+  "prior_row": {
+    "id": "go.bap.SquadInitialState.AIObjective",
+    "source": {
+      "path": "v2/internal/bap/sensor_initialization.go",
+      "line": 47
+    },
+    "type": "SquadInitialState",
+    "field": "AIObjective",
+    "go_type": "StorySensorKey",
+    "group": "initialization",
+    "schema": null,
+    "native_visual_status": "not_run_current_task",
+    "source_claim_status": "reviewed_production_name",
+    "claimed_meaning": "Reference to authored AI objective, independent of visible HUD objective.",
+    "scenario": "squad_routing",
+    "effect_kind": "behavioral",
+    "units": null,
+    "lifetime": null,
+    "consumer": "native 0020b7a4; notes/static-encounter-reconstruction.md",
+    "ast_id": "sym_07c0ec5a3bbab062e2dc9bc4",
+    "initializer_field0_context": {
+      "proposal": "actors/squad-placement-seed004/initial74-association003.json",
+      "scope": "Source/writer context only: sensor_initialization.go projects this wrapper reference into SquadSensorState.AIObjective and invokes the same8080071e field0 writer.",
+      "accepted_native_context": "actors/ai-objective-reference003/proposal095.json; root-ai-objective-reference095/root430 exact44",
+      "fixture_limit": "Warmind hardware suffix test removes the explicit field0 initializer reference, so it does not independently verify this initializer value.",
+      "remaining_obligation": "Current cold-initialization obligation remains pending; no field44 grade transfer, satisfaction/classification change, new result or experiment."
+    }
+  },
+  "unchanged_siblings": 387,
+  "all_top_sections_counts_enums_ids_held": true,
+  "CandidateSet62_unchanged": true,
+  "new_visual_experiments": 0,
+  "classification_or_other_field_transfer": false
+}

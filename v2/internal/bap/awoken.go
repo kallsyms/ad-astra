@@ -86,7 +86,7 @@ func awokenInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []s
 	}
 	if name != "" {
 		commands = append(commands, storySensorCommand{Role: 1, Registry: awokenMovie, Name: name, Family: 6,
-			State: CinematicSensorState{Phase: CinematicIdle, Source: nullSensorReference(), Team: -1}})
+			State: CinematicSensorState{Revision: cinematicInitialRevision, Source: nullSensorReference(), Team: -1}})
 	}
 	return annotations, commands, nil
 }

@@ -1,0 +1,36 @@
+{
+  "build_exit": 0,
+  "diagnostic_test_sha256": "8a0bc30d9eb7a79bbad0062e1536068483007d49fe8f46a64ae6a393669a241a",
+  "cases": [
+    {
+      "label": "delayed-with-tail",
+      "exit_code": 0,
+      "lines": [
+        "selected_account_departure_cleared_test.go:116: diagnostic fresh before wait: queue=0 timer=true prepared=false initial=false startup=false entry=false urgent=false",
+        "selected_account_departure_cleared_test.go:121: diagnostic immediately before old tail: queue=0",
+        "--- PASS: TestDepartedAuxiliaryFullyClearedNativeEnvelopeIsSilent (2.18s)",
+        "selected_account_departure_cleared_test.go:116: diagnostic fresh before wait: queue=0 timer=true prepared=false initial=false startup=false entry=false urgent=false",
+        "selected_account_departure_cleared_test.go:121: diagnostic immediately before old tail: queue=0",
+        "--- PASS: TestDepartedAuxiliaryFullyClearedNativeEnvelopeIsSilent (0.72s)",
+        "selected_account_departure_cleared_test.go:116: diagnostic fresh before wait: queue=0 timer=true prepared=false initial=false startup=false entry=false urgent=false",
+        "selected_account_departure_cleared_test.go:121: diagnostic immediately before old tail: queue=0",
+        "--- PASS: TestDepartedAuxiliaryFullyClearedNativeEnvelopeIsSilent (0.74s)"
+      ]
+    },
+    {
+      "label": "delayed-no-tail",
+      "exit_code": 0,
+      "lines": [
+        "selected_account_departure_cleared_test.go:116: diagnostic fresh before wait: queue=0 timer=true prepared=false initial=false startup=false entry=false urgent=false",
+        "selected_account_departure_cleared_test.go:121: diagnostic immediately before old tail: queue=0",
+        "--- PASS: TestDepartedAuxiliaryFullyClearedNativeEnvelopeIsSilent (2.14s)",
+        "selected_account_departure_cleared_test.go:116: diagnostic fresh before wait: queue=0 timer=true prepared=false initial=false startup=false entry=false urgent=false",
+        "selected_account_departure_cleared_test.go:121: diagnostic immediately before old tail: queue=0",
+        "--- PASS: TestDepartedAuxiliaryFullyClearedNativeEnvelopeIsSilent (0.71s)",
+        "selected_account_departure_cleared_test.go:116: diagnostic fresh before wait: queue=0 timer=true prepared=false initial=false startup=false entry=false urgent=false",
+        "selected_account_departure_cleared_test.go:121: diagnostic immediately before old tail: queue=0",
+        "--- PASS: TestDepartedAuxiliaryFullyClearedNativeEnvelopeIsSilent (0.74s)"
+      ]
+    }
+  ]
+}

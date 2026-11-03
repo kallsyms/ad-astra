@@ -1,0 +1,34 @@
+{
+  "status": "finite source/retained-context review; Active and S01 Descriptor remain unqualified",
+  "canonical_cases": [
+    "environment::ENV.FIELD.GlobalActivityState.ActiveActivityIndex",
+    "environment::ENV.FIELD.ActivityDescriptor.ResolvedIndex"
+  ],
+  "retained_S01": {
+    "archive": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/results-team001/runtime007/probe/admission001.json",
+    "native_fields_path": "S01.fields",
+    "Descriptor.ResolvedIndex": 128,
+    "ActiveActivityIndex": 128,
+    "secondary": 95,
+    "variant": 0,
+    "encoding": "Both raw biased-s16 words32896 decode to128. C06/ActivitySelection163 is separate and is not substituted into this S01."
+  },
+  "source_refs": [
+    "presentation/P15-native-source-windows001.json",
+    "presentation/P15-selected-configuration-source001.json",
+    "presentation/P15-read-config-prequalification003.py",
+    "notes/global-activity-state.md"
+  ],
+  "native": {
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "startup": "003adbb0 obtains simulation snapshot;003adbb8 reads signed Active at+1820; Descriptor.ResolvedIndex is separate+17ee.",
+    "ordinary_selection": "00394f04 starts with primary node+5c category, but valid secondary node/variant can replace it; globals01acbe78/be74 can also override.",
+    "special_selection": "0046b244 selects a separate branch reading Descriptor.IdentifierHash at+181c and calls00394df0; no ResolvedIndex role inferred from that hash."
+  },
+  "limits": [
+    "Latest128/95/0 context selects Clash category/scoreboard through secondary95 and variant0; it is not sensitive evidence for Active128.",
+    "Exact S01 snapshot store into the simulation mirror and a primary-only sensitive visible recipient were not closed in this finite review. Offset correspondence alone is insufficient.",
+    "No activity-name header getter, Active/Resolved alias, per-value/namespace or independently causal display claim."
+  ],
+  "next_if_needed": "Use a qualified primary-only receiver with actual category override words and selected native config sampled, after closing its S01-to-simulation snapshot edge; do not replay secondary-overridden Team context."
+}

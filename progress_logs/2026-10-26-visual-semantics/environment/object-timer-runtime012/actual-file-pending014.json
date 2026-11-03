@@ -1,0 +1,88 @@
+{
+  "start": 1793414058.0798588,
+  "binary_sha256": "c66129725c2072a41885626e6e7912f3f17795429596dfecbc32602a9e0a1595",
+  "network": "none",
+  "native_started": false,
+  "requests": [
+    {
+      "request": {
+        "case_id": "ENV-OBJECT-TIMER006-inspect",
+        "action": "inspect",
+        "scope": "activity",
+        "domain": "object_timer_enabled",
+        "catalog": "crotas-end",
+        "registry": 4172849269,
+        "family": 4,
+        "sensor_name": "dark_lens.o_lens_attack",
+        "expected_session_id": "",
+        "baseline_id": "ENV-OBJECT-TIMER006",
+        "deadline_unix_milli": 1793414068749
+      },
+      "planned": 1793414058.749581,
+      "published": 1793414058.750909,
+      "first_seen_locally": 1793414059.0053,
+      "fsync_publish_seconds": 0.0013279914855957031,
+      "first_poll_after_publish_seconds": 0.23109102249145508,
+      "receipts": [
+        {
+          "attempt_count": 1,
+          "binary_sha256": "c66129725c2072a41885626e6e7912f3f17795429596dfecbc32602a9e0a1595",
+          "case_id": "ENV-OBJECT-TIMER006-inspect",
+          "finished_unix_milli": 1793414058982,
+          "first_seen_unix_milli": 1793414058982,
+          "pending_reason": "qualified primary is not ready: activity_sessions=0 candidate_refusals=[]",
+          "request_sha256": "99e5c7ee9e30bfc9f0b82ab8d3e3545fa2add8b536a1dca96285af7be479dca5",
+          "source_digest": "f513b2c43986c16375f2d2cae6f7b5f257fb0746d944f8bdfcd8e9bcacb71009",
+          "stage": "read_only_inspection_pending",
+          "started_unix_milli": 1793414058982,
+          "status": "planned"
+        },
+        {
+          "attempt_count": 41,
+          "binary_sha256": "c66129725c2072a41885626e6e7912f3f17795429596dfecbc32602a9e0a1595",
+          "case_id": "ENV-OBJECT-TIMER006-inspect",
+          "error": "case ID and unexpired explicit request deadline required",
+          "finished_unix_milli": 1793414068981,
+          "first_pending_reason": "qualified primary is not ready: activity_sessions=0 candidate_refusals=[]",
+          "first_seen_unix_milli": 1793414058982,
+          "request": {
+            "case_id": "ENV-OBJECT-TIMER006-inspect",
+            "action": "inspect",
+            "scope": "activity",
+            "domain": "object_timer_enabled",
+            "expected_session_id": "",
+            "catalog": "crotas-end",
+            "registry": 4172849269,
+            "family": 4,
+            "sensor_name": "dark_lens.o_lens_attack",
+            "baseline_id": "ENV-OBJECT-TIMER006",
+            "field": "",
+            "value": null,
+            "setup_state": null,
+            "parameters": null,
+            "deadline_unix_milli": 1793414068749
+          },
+          "request_sha256": "99e5c7ee9e30bfc9f0b82ab8d3e3545fa2add8b536a1dca96285af7be479dca5",
+          "result": null,
+          "source_digest": "f513b2c43986c16375f2d2cae6f7b5f257fb0746d944f8bdfcd8e9bcacb71009",
+          "started_unix_milli": 1793414068981,
+          "status": "rejected"
+        }
+      ]
+    }
+  ],
+  "clock_bracket": {
+    "host_before": 1793414058.6853945,
+    "container": 1793414058.744587,
+    "host_after": 1793414058.7495208,
+    "contained": true
+  },
+  "passed": true,
+  "stopped": {
+    "running": false,
+    "pid": 0,
+    "exit_code": 0
+  },
+  "end": 1793414069.1090937,
+  "scope": "Actual diagnostic binary010 serve/250ms poller and exact initial inspect request with unchanged10sTTL; no session expected. One first pending reason emitted promptly, then bounded expiry. No emulator/GPU/field mutation/guard relaxation."
+}

@@ -1,0 +1,195 @@
+{
+  "date": "2026-10-27",
+  "status": "source-binding-and-historical-wire-only-no-visual-promotion",
+  "source_files": [
+    {
+      "path": "v2/internal/bap/testdata/queens-ransom-source-contract.json.gz",
+      "sha256": "1c5c1f7e97c7c04ebeb3addf7fd68576d71d94d9bea9fd01c13508594637f99b"
+    },
+    {
+      "path": "v2/internal/bap/content/queens-ransom_sensor_catalog.json",
+      "sha256": "1f5314cbc8754a84e025b083911d6cd6e8a3329adde747b91946cf42893a9b12"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261014-queens-ransom-native-completion/independent/native-capture-complete9-safe-inner.jsonl.gz",
+      "sha256": "f00c497ffa4fce7069a5abfd76a0ce614d12b309034f2894f4f65b12b9de65c3"
+    },
+    {
+      "path": "progress_logs/2026-10-23-mission-second-pass/queens-ransom/capture-performance-audit.json",
+      "sha256": "2a2c314e475748af5b1d22eb9c28b521744063397a9f0ec37b02391647674ec0"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261014-queens-ransom-native-completion/independent-final-review.json",
+      "sha256": "f42ca219424d9bb6c08c7570c3a0381362f70f091b8ff7a2253d8036fb1293e1"
+    }
+  ],
+  "controllers": [
+    {
+      "binding": {
+        "placed_tag": "80fe772e",
+        "key": "8a595800",
+        "variant": 2,
+        "index": 21,
+        "config_tag": "80fe779a",
+        "descriptor_offset": 2660,
+        "component_class": "80800810",
+        "map_bubble": 24,
+        "sense_schema": "808005d9",
+        "auth_schema": "80800868"
+      },
+      "size": 2871,
+      "sha256": "be03fa92822ec5ff996f5c7dae4482c84deea068eb299dc7162171fadfb3ee6c",
+      "span": {
+        "offset": 2660,
+        "hex": "80fe779a0000004080800810811c9dc5808009040000000080fe779a00000a64808009048a5958000200001500000018010000002deffd64808005d9808008680000007c8a59580001000014811c9dc5"
+      }
+    },
+    {
+      "binding": {
+        "placed_tag": "80fe7771",
+        "key": "8a595800",
+        "variant": 40,
+        "index": 91,
+        "config_tag": "80fe77b3",
+        "descriptor_offset": 376,
+        "component_class": "808003c0",
+        "map_bubble": 24,
+        "sense_schema": null,
+        "auth_schema": "80800556"
+      },
+      "size": 573,
+      "sha256": "79be3633319a11c41209b1f139f116d90f36bf305fe9b732f0eb8682319fd22e",
+      "span": {
+        "offset": 376,
+        "hex": "80fe77b30000003c808003c0811c9dc5ffffffffffffffffffffffff00000000ffffffff8a5958002800005b0000001801000000811c9dc5ffffffff808005560000006c8a5958000200001500000000"
+      }
+    }
+  ],
+  "interface": {
+    "tag": "80fe78ef",
+    "expected_full_source_sha256": "846875352ef3d96f3236dc39cffd2f10c15932453c7b559959ee1e162e305e1c",
+    "sequence": {
+      "index": 1,
+      "name_hash": "d5b8056c",
+      "unknown_04": "02000000",
+      "path": "content\\sandbox_dlc02\\characters\\fallen\\captain\\sequences\\captain_rifle_ultra_escape.sequence.tft",
+      "resource": "80fe795b"
+    },
+    "category": {
+      "index": 3,
+      "unknown_00": 32,
+      "unknown_04": 1024,
+      "category_hash": "afb11a12",
+      "action_hashes": [
+        "b7db0863",
+        "dcaf69f8",
+        "e1356795",
+        "9cc782e3",
+        "9f108a1e",
+        "e110a1af",
+        "09e2e760",
+        "0ad2663a",
+        "ad042c1b",
+        "71592c48",
+        "be2a0c94",
+        "070b662f",
+        "57b44170",
+        "6d706330",
+        "3ad0ded0",
+        "7325cfa3",
+        "19cf9b99",
+        "ef912b79",
+        "d5b8056c",
+        "bfbe9a8d",
+        "c8470319",
+        "840c5bba",
+        "fbd6e11b",
+        "8fe14807"
+      ]
+    },
+    "all_sequence_definitions": [
+      {
+        "index": 0,
+        "name_hash": "ccb0d6b0",
+        "unknown_04": "02000000",
+        "path": "content\\sandbox\\characters\\fallen\\captain\\sequences\\world_any_any_fallen_intro_vandal_drop.sequence.tft",
+        "resource": "809dd7dc"
+      },
+      {
+        "index": 1,
+        "name_hash": "d5b8056c",
+        "unknown_04": "02000000",
+        "path": "content\\sandbox_dlc02\\characters\\fallen\\captain\\sequences\\captain_rifle_ultra_escape.sequence.tft",
+        "resource": "80fe795b"
+      },
+      {
+        "index": 2,
+        "name_hash": "e3c47aa8",
+        "unknown_04": "02000000",
+        "path": "content\\sandbox\\characters\\fallen\\captain\\sequences\\world_rifle_any_fallen_cosmo_drop_1.sequence.tft",
+        "resource": "809dd7dd"
+      }
+    ]
+  },
+  "actual_historical_wire": {
+    "packet": {
+      "frame": 2917,
+      "time": 1792014696.784829,
+      "connection": 1,
+      "outer_id": 9,
+      "client": false,
+      "payload_bytes": 63,
+      "payload_sha256": "a26970b9a4e65f36dcc23a502d810ab4dc27a251f58ee0635a7760a4f0005f8c",
+      "kind": "S05",
+      "body_bytes": 46,
+      "body_sha256": "9d55d3ea84328ac96cc221bcc7ad979379f6376e21082d859aebe31fd05722e7",
+      "inner_body_hex": "0000002128314b2b000a6016c0000019deadc02b64d2fb064c0000001451e1b03808400000000014a0c000207580"
+    },
+    "record": {
+      "key": "8a595800",
+      "variant": 40,
+      "index": 91,
+      "bits": 103,
+      "sha256": "0df573c4fe366db672445cf6d560442171d53b3cba315e1d2c858970a8538e1a",
+      "payload_hex": "7ab700ad934bec193000000050"
+    },
+    "reset": 0,
+    "command_present": 1,
+    "task": "d5b8056c",
+    "state": "9a5f60c9",
+    "generation": 2,
+    "arguments_present": 1,
+    "argument_count": 0,
+    "consumed_bits": 103
+  },
+  "canonical_case_ids": [
+    "ENV.FIELD.PerformanceCommand.Task",
+    "ENV.FIELD.PerformanceCommand.State",
+    "ENV.FIELD.PerformanceCommand.Generation",
+    "ENV.FIELD.PerformanceSensorState.Command"
+  ],
+  "source_ids": [
+    "sym_4a7855a6d261fb3d399b9321",
+    "sym_45d71f35f25474230f1c1039",
+    "sym_8bc5e4da72f0fe6010cad370",
+    "sym_e8809919ed0fc484cb5ccb02"
+  ],
+  "native_binding": [
+    "00287280 reads definition bound resource+44",
+    "002873a8/ac stores controller handle/offset in actor AI+48/+4c",
+    "002873c0 returns runtime+108 only for nonempty task",
+    "0021e4e0 emits task input53 only for newer generation",
+    "0022fc48 returns0 for no category/task match",
+    "0021e9b0 sends failed lookup to generation ack0021e9dc/e4",
+    "resolved task passes State to polymorphic0095e320; false predicate remains pending"
+  ],
+  "reader_boundary": "0095e320 invokes an implementation method through +238/+23c. Concrete State semantics/implementation and live task resolution/predicate are unresolved.",
+  "limits": [
+    "Historical controller, packet and accepted mission context are not a current isolated F40 field contrast.",
+    "Generation ack alone cannot prove resolved task admission or visible behavior.",
+    "The preserved fixture gives three explicit sequences: two drop/intro paths and ultra escape. No obvious reversible idle/stop task/state pair is qualified on this actor.",
+    "No safe stopped current fixture at this actor or current native performance-interface pointer is established. No launch/replay or private build is proposed.",
+    "Actor retirement, dialogue and mission completion remain separate reconstructed policy outcomes, not an F40 completion callback.",
+    "The compact source fixture retains the controller raw spans but only a header plus decoded summary of the full AI interface; full AI raw extraction must be requalified before new alternatives are selected."
+  ]
+}

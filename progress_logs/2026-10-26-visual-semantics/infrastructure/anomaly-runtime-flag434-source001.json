@@ -1,0 +1,86 @@
+{
+  "id": "anomaly-runtime-flag434-source001",
+  "date": "2026-10-31",
+  "classification": "read-only native/source prerequisite; no runtime or availability acceptance",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "input_scope": {
+    "expression": [
+      "flag",
+      434
+    ],
+    "runtime_ID_hex": "01b2",
+    "source": "Presentation retained Clash-context215 expression; exact whole-parent Director gate is separate."
+  },
+  "qualified_route": [
+    "EvaluateUnlockExpressionCont00c5cbd4 opcode1 consumes operand low16 and calls runtime-flag lookup. The existing opcode table/step contract is notes/director-unlock-tables.md.",
+    "Lookup00c5be38 and provider wrapper00c5be74 accept only native status2;434 is a runtime flag ID, not a character source-slot index.",
+    "ApplyUnlockSourceToMergedState00c5b068 dispatch table013c2ec0 index1 is00c5b914. It reads R2 summary+3c count and entries+40: signed16 runtimeID, signed8 status, stride4; stores directly in merged flags[ID].",
+    "Current activityAvailabilityFlags emits RuntimeUnlockFlag{ID:Availability.Flag,Status:2} when now>=From. Zero From is already effective. It does not grant a character completion/history slot.",
+    "BuildMergedUnlockRuntimeState00c5b9d0 initializes default source order12,3,1,0. Service source1 copies its explicit entries after earlier sources.",
+    "Source0 is later and conditionally enabled. Its explicit counted flags at source+6a94/+6a98 can overwrite the same runtime ID. Service source1 therefore does not have unconditional precedence over an enabled later source0 override."
+  ],
+  "private_setup_implication": "An owned private activity definition Availability{Flag:434,From:time.Time{}} can supply the exact member expression through the existing real R2 serializer. Actual emitted R2/runtime state and ordinary Director visibility still need the runtime owner. No persistent DB-slot mapping or retail earning rule is inferred.",
+  "limits": [
+    "No source0 flag434 presence or absence was sampled here.",
+    "No complete Crucible parent-group/destination gate is qualified.",
+    "No UI/card/launch success is claimed.",
+    "No controller, fixture, production source, inventory or ledger change by this reviewer."
+  ],
+  "source_hashes": {
+    "v2/internal/bap/activity_availability.go": "b16ff52f7b39f2903a24a0605d38c0cd127be6fb1a007c85f268392fce930fe4",
+    "v2/internal/bap/generated_responses.go": "a0c1912f68d0eef36c88e2d407f2f182c5187199b12ce2f5a147e09418b158f6",
+    "notes/director-unlock-tables.md": "633563c8212b657f8b690a25e2b3bee57721aed2067d377db1d86a0c0d3f7528",
+    "notes/crotas-end.md": "d122dce25030e235323834233f3d4c0bc0bf3342298dee0d09af8f68ea81c92d"
+  },
+  "spans": [
+    {
+      "start": "00c5be38",
+      "end_exclusive": "00c5be6c",
+      "role": "Merged flag[ID] is true iff byte equals2.",
+      "raw_hex": "38a0000028042000408000247c63201478630020886300007c6307743063fffe2c0300004082000838a0000160a300004e800020",
+      "sha256": "1bcaa5cb3468a390fb143df3a879245dc088ac5d6791a19bf68258787dfd93f5"
+    },
+    {
+      "start": "00c5be6c",
+      "end_exclusive": "00c5bec0",
+      "role": "Provider-backed flag lookup uses the same equality2.",
+      "raw_hex": "7c0802a64813cbb5f821ff81f8010090609f00004bfd87fd7fe40734606500003860000028042000408000247c85201478840020888400047c8407743084fffe2c0400004082000838600001382100804813cbcc",
+      "sha256": "120ccf649134dd1e8c9f3715ced2530577e3921dd27d79377dba4fb9794c2392"
+    },
+    {
+      "start": "013c2ec0",
+      "end_exclusive": "013c2ec8",
+      "role": "Dispatch source-kind1 to00c5b914.",
+      "raw_hex": "00c5b49c00c5b914",
+      "sha256": "5e5bab712a3ee3e545e2e053fd84b33dc38e55059e3037168220363032eb4696"
+    },
+    {
+      "start": "00c5b914",
+      "end_exclusive": "00c5b958",
+      "role": "Source1 directly copies counted runtime ID/status entries.",
+      "raw_hex": "80c3003c80e3010862c80000634300002c8700002c0600004081002ca08800403063000188a800427c8407347c0330007c9f2014310800047884002098a400004180ffdc",
+      "sha256": "2caec4dfa77c9c985b2bc0ace6e71df293cfef34090533f42a4fa414d33950d8"
+    },
+    {
+      "start": "00c5b9ec",
+      "end_exclusive": "00c5ba48",
+      "role": "Default source list12,3,1,0 initialization.",
+      "raw_hex": "3d0000003d40000060f800006108c0a43ce000003920000c3d800000614ac0ac607c0000396000017d21412e60d9000060e3c0b060ba00003ae000006186c0a87d61512e38a0000333e100a07ee1192e609b0000388000007ca1312e",
+      "sha256": "7109ba3236768633fb49d85bf6eb9c3f1c628587ce0c8304b9df832b801ff3a4"
+    },
+    {
+      "start": "00c5bd34",
+      "end_exclusive": "00c5bd44",
+      "role": "Default source iterator advances across exactly4 entries.",
+      "raw_hex": "33de000132d60004281e00044180fd2c",
+      "sha256": "1cdc08a973f38c895ebf92189cd04ff64a26485db57145d135be67050394c3a8"
+    },
+    {
+      "start": "00c5b49c",
+      "end_exclusive": "00c5b4ec",
+      "role": "Later source0 is gated and copies explicit ID/status entries when enabled.",
+      "raw_hex": "2c0a0000418204f0419e0084807d6a946308000080fd6ae8635d00002c8700002c0300004081002ca0886a9833bd000188a86a9a7c840734310800047c9f20147c1d18007884002098a400004180ffdc",
+      "sha256": "1234b2cf207ef767de3021701fc5c26148bdd67591f3ab16e82bb3a4a78ebaa4"
+    }
+  ]
+}

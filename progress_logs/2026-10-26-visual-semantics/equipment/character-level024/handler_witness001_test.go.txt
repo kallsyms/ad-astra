@@ -1,0 +1,227 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+// The source006B copy is prepared offline at consistent rank39. The real
+// generated0192 handler alone supplies the reward and subsequent conditions.
+func TestCharacterLevel024OrdinaryBountyBoundary(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 60*time.Second)
+	defer cancel()
+	directory := os.Getenv("D1_CHARACTER_LEVEL024_OUTPUT")
+	if directory == "" {
+		t.Fatal("isolated output directory required")
+	}
+	const accountID = "pair-leader"
+	const cid = "pair-leader:generated-destination:titan-light8"
+	const levelQuestKey = "60000021f000c024"
+	const bountyKey = "60000021f000c025"
+	path := filepath.Join(directory, "working.sqlite")
+	base, err := db.Open(ctx, path, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer base.Close()
+	store, err := base.WithAccount(ctx, accountID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	account, character, err := store.SelectedAccount(ctx)
+	if err != nil || account.ID != accountID || character.ID != cid || character.Class != "titan" || character.Level != 39 {
+		t.Fatal("explicit consistent-rank fixture identity changed", err)
+	}
+	level, ok := investment.ProgressionByHash(investment.ProgressionCharacterLevel)
+	if !ok || level.Slot != 5 || len(level.Steps) != 40 {
+		t.Fatal("installed level progression changed")
+	}
+	var maximum int64
+	for _, cost := range level.Steps {
+		maximum += cost
+	}
+	reward, ok := investment.BountyByRawKind(0x96fe)
+	if !ok {
+		t.Fatal("supported Invincible bounty missing")
+	}
+	var xp int32
+	for _, entry := range reward.Rewards {
+		if entry.Hash == investment.RewardExperience {
+			xp += entry.Amount
+		}
+	}
+	initialXP := maximum - int64(xp)/2
+	beforeRank, _, _ := level.Rank(initialXP)
+	afterRank, _, _ := level.Rank(initialXP + int64(xp))
+	if xp != 2500 || maximum != 346000 || beforeRank != 39 || afterRank != 40 {
+		t.Fatal("source-derived single rank boundary changed", maximum, xp, initialXP, beforeRank, afterRank)
+	}
+	for _, progression := range investment.CharacterXPProgressions() {
+		if err := store.InitializeRewardProgression(ctx, cid, db.RewardProgression{
+			EntryCount: len(investment.ProgressionDefinitions()), Slot: progression.Slot,
+			Values: [3]int32{int32(initialXP), 0, 0},
+		}); err != nil {
+			t.Fatal("explicit independent XP initialization failed", err)
+		}
+	}
+	definition, ok := investment.QuestByRawKind(0x977e)
+	transition, supported := investment.QuestStepTransitionByKind(0x977e)
+	if !ok || !supported || definition.PublicHash != 124359893 || len(definition.Objectives) != 1 ||
+		definition.Objectives[0].Hash != 140002297 || definition.Objectives[0].Target != 1 ||
+		transition.Trigger != investment.QuestTransitionAutomatic || transition.SuccessorHash != 1184912345 {
+		t.Fatal("actual Be Brave definition/transition changed")
+	}
+	found := false
+	for _, binding := range investment.QuestObjectiveEventBindings() {
+		if binding.RawKind == definition.RawKind && binding.ObjectiveHash == 140002297 &&
+			binding.EventKind == "character-level" && binding.Threshold == 40 {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("actual declared level40 condition missing")
+	}
+	for _, item := range []db.GrantItemInput{
+		{OwnerAccountID: accountID, CharacterID: cid, RuntimeKeyHex: levelQuestKey,
+			RawBAPKind: 0x977e, PublicHash: 124359893, Bucket: "quest", Container: "inventory", StackCount: 1},
+		{OwnerAccountID: accountID, CharacterID: cid, RuntimeKeyHex: bountyKey,
+			RawBAPKind: 0x96fe, PublicHash: 1005944510, Bucket: "bounty", Container: "inventory", StackCount: 1},
+	} {
+		if _, err := store.GrantItem(ctx, item); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, entry := range []struct {
+		key   string
+		hash  uint32
+		value int32
+	}{{levelQuestKey, 140002297, 0}, {bountyKey, 1730759188, 30}} {
+		if _, _, err := store.ApplyQuestProgress(ctx, db.QuestProgressMutation{
+			CharacterID: cid, RuntimeKeyHex: entry.key,
+			EventID: "disclosed-character-level024-" + entry.key, Mode: "set",
+			Objectives: []db.QuestObjectiveChange{{Hash: entry.hash, Value: entry.value}},
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, _, err := store.ReconcileQuestTransitions(ctx, accountID, cid); err != nil {
+		t.Fatal(err)
+	}
+	snapshot := func() map[string]any {
+		t.Helper()
+		current, e := store.Character(ctx, cid)
+		if e != nil {
+			t.Fatal(e)
+		}
+		progress, e := store.ListRewardProgressions(ctx, cid)
+		if e != nil {
+			t.Fatal(e)
+		}
+		quests, e := store.ListQuestProgress(ctx, cid)
+		if e != nil {
+			t.Fatal(e)
+		}
+		claims, e := store.ListQuestRewardClaims(ctx, cid)
+		if e != nil {
+			t.Fatal(e)
+		}
+		items, e := store.ItemsForCharacter(ctx, cid)
+		if e != nil {
+			t.Fatal(e)
+		}
+		return map[string]any{"character": current, "reward_progressions": progress,
+			"quest_progress": quests, "quest_claims": claims, "items": items}
+	}
+	backup := func(name string) {
+		t.Helper()
+		code := "import sqlite3,sys\ns=sqlite3.connect('file:'+sys.argv[1]+'?mode=ro',uri=True)\nt=sqlite3.connect(sys.argv[2])\ntry:s.backup(t)\nfinally:t.close();s.close()\n"
+		command := exec.CommandContext(ctx, "python3", "-c", code, path, filepath.Join(directory, name+".sqlite"))
+		if output, err := command.CombinedOutput(); err != nil {
+			t.Fatal("explicit SQLite backup failed", err, string(output))
+		}
+	}
+	before := snapshot()
+	if before["character"].(db.Character).Level != 39 {
+		t.Fatal("cached baseline rank changed")
+	}
+	if item, err := store.ItemByRuntimeKey(ctx, levelQuestKey); err != nil || item.RawBAPKind != 0x977e {
+		t.Fatal("rank39 must retain the actual incomplete level quest", item, err)
+	}
+	incomplete := false
+	for _, progress := range before["quest_progress"].([]db.QuestProgress) {
+		if progress.RuntimeKeyHex == levelQuestKey && progress.Values[0] == 0 && !progress.ObjectivesComplete {
+			incomplete = true
+		}
+	}
+	if !incomplete {
+		t.Fatal("rank39 condition did not remain false at the real evaluator")
+	}
+	initial, err := BuildCharacterInvestmentResources(ctx, store, cid, 701, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	backup("prepared39")
+	request, err := hex.DecodeString("0192b000000cebebdd84cb7f4000000080")
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeMSBUintBits(request, 17, 64, 0x60000021f000c025)
+	parsed, ok := ParseUseItemRequest(request)
+	if !ok || parsed.ItemKey != 0x60000021f000c025 || parsed.RawKind != 0x96fe || parsed.Count != 1 {
+		t.Fatal("retained ordinary0192 shape changed", parsed)
+	}
+	session := &Session{id: "character-level024", role: "main", server: &Server{Store: store},
+		outbound: make(chan outboundBatch, 1), generatedTokenCounts: map[uint16]int{}}
+	publishInitialMissionLevelForTest(t, session, account, character)
+	claimed := runGeneratedMutationRequest(t, ctx, session, 702, request, nil)
+	if len(claimed.messages) != 2 || claimed.messages[0].msgID != MsgResourceList ||
+		!bytes.Equal(claimed.messages[1].payload, NewGeneratedStatus(GeneratedTokenUseItem, 0).Marshal()) {
+		t.Fatal("normal0192 did not publish complete state before success")
+	}
+	after := snapshot()
+	if after["character"].(db.Character).Level != 40 {
+		t.Fatal("real bounty reward did not cross cached rank40")
+	}
+	if _, err := store.ItemByRuntimeKey(ctx, levelQuestKey); err == nil {
+		t.Fatal("satisfied Be Brave remains active")
+	}
+	var successor string
+	for _, claim := range after["quest_claims"].([]db.QuestRewardClaim) {
+		if claim.RuntimeKeyHex == levelQuestKey {
+			successor = claim.SuccessorKey
+		}
+	}
+	next, err := store.ItemByRuntimeKey(ctx, successor)
+	if successor == "" || err != nil || next.PublicHash != 1184912345 {
+		t.Fatal("declared Be Brave successor missing", next, err)
+	}
+	backup("claimed40")
+	var messages []map[string]any
+	for _, message := range claimed.messages {
+		messages = append(messages, map[string]any{"id": message.msgID, "context": message.context,
+			"payload_hex": hex.EncodeToString(message.payload)})
+	}
+	result := map[string]any{"status": "actual_normal0192_handler_boundary_pass", "initial_XP": initialXP,
+		"reward_XP": xp, "level40_total_XP": maximum, "level_quest_key": levelQuestKey,
+		"bounty_key": bountyKey, "successor_key": successor, "request_hex": hex.EncodeToString(request),
+		"initial_publication_hex": hex.EncodeToString(initial), "before": before, "after": after,
+		"messages": messages, "fixture": "synthetic consistent39 XP and completed bounty; no earned-combat claim",
+		"limits": []string{"offline real dispatcher/writer execution with existing harness acknowledgement", "no new native UI observation yet", "all normal bounty/subclass/other quest companions retained"}}
+	encoded, err := json.MarshalIndent(result, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(directory, "producer001.json"), append(encoded, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

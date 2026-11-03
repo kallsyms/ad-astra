@@ -1,0 +1,91 @@
+{
+  "created_utc": "2026-10-27T18:54:35.363954+00:00",
+  "status": "bounded source advance; final active-weapon and damage/UI consumer remains unresolved",
+  "scope": "No runtime, serving build, field mutation, guest calls or target action. Both owned containers remain stopped after the unchanged source canary.",
+  "source_ids": [
+    "sym_740f0587d487b8f58b0bee47",
+    "sym_4862a155f727049fb7c7572a",
+    "sym_59512c22bbdc830d1c547b71",
+    "sym_36ee15f22b9b20ae7093b56e"
+  ],
+  "instruction_proof": {
+    "manifest": "instruction-manifest.json",
+    "windows": 8,
+    "bytes": 2336,
+    "boot_comparison": "boot-comparison.json",
+    "all_windows_match": true
+  },
+  "source_chain": [
+    {
+      "function": "004a4d58",
+      "meaning": "For an entity handle, resolves the component through the type selector loaded from global 018f2798 and the existing 00147340/00290c40 lookup path. Passes the resolved destination and its separate materialized source argument to 002e9248."
+    },
+    {
+      "function": "002e9248",
+      "meaning": "Explicitly copies source key at +18, flags at +20, the +58 attribute family and +318 float into the destination at matching offsets. The +318 float is copied both before and after the attribute loop. This is a concrete copy, not solely equal-offset arithmetic."
+    },
+    {
+      "function": "00cea0a8",
+      "meaning": "One of the two direct adapter callers passes its third argument unchanged as that materialized source. The other direct caller at 005e4534 obtains a source from a component accessor. Their relation to the current canary active weapon is not yet qualified."
+    },
+    {
+      "function": "002e46d0",
+      "meaning": "Resolves the same global 018f2798 component and reads its +318 float. Multiplies by the exact float constant 10000 at 002e3570, truncates through fctiwz, and writes the result through its third output argument. Call 002e6274 targets output +10; call 002e68ec targets a temporary +80. No final display/damage name is assigned to those integers."
+    },
+    {
+      "function": "00305944",
+      "meaning": "Resolves the same type selector and +318 float, reads an adjustment from its context +3bc, and conditionally writes output +1c or adjusts fallback output +18. The concrete output type/final consumer remains unqualified."
+    },
+    {
+      "function": "00c38fd0 / 00c38ff8",
+      "meaning": "The predicate tests whether the input is positive against exact zero. The adjustment helper adds its second float only for positive input; a nonpositive adjusted result is replaced with the known minimum 38d1b717. This is source-level numeric behavior, not proof of its final gameplay role."
+    }
+  ],
+  "static_pointer_provenance": {
+    "018f2798": "01bdc538",
+    "0137ab50_words": [
+      "01bdc538",
+      "19298a0a"
+    ],
+    "limit": "Exact static pointer/hash pair only; this pass does not qualify its table consumer or invent a class name.",
+    "nearby_hash_descriptor": "01199438 contains hash 19298a0a and class word 8080065b, but it has no supported embedded wire-codec root. It is not substituted into a runtime type guard."
+  },
+  "callback_provenance": {
+    "code": "00305944",
+    "opd": "01854610",
+    "opd_words": [
+      "00305944",
+      "01891798"
+    ],
+    "table_row": "0136d110",
+    "table_words": [
+      "01854610",
+      "00000000",
+      "e3a3d834",
+      "03000001"
+    ],
+    "limit": "Exact indirect callback pointer and metadata words. No recovered human callback name, final widget or damage-event contract."
+  },
+  "baseline_float_interpretation": {
+    "sample": "../re-world-stats-002/owned-stat-source-sample-001.json",
+    "observed_word": "38d1b717",
+    "observed_float": 9.999999747378752e-05,
+    "source_consistency": "The already qualified inverse Attack curve maps raw input 2 to zero, then outer 00c50ca0 clamps it to this minimum. The sample is consistent with that path.",
+    "limit": "A single unchanged sample does not distinguish every default, recomputation or precedence possibility and is not a causal field test. The number is an internal curve-derived rating, not the raw integer Attack points, tooltip Attack or a proved damage multiplier."
+  },
+  "ghidra": {
+    "log": "ghidra-readonly-query.log",
+    "policy": "Mandatory nonblocking query.lock; readOnly/noanalysis/max2 CPU/90-second bound; existing project only. Query exited 0 and lease released.",
+    "observations": [
+      "005e3220 has an existing decompilation; its case 14 uses the same global type selector.",
+      "002e6274 and 002e68ec have no existing functions in cached metadata.",
+      "00305944 decompilation stops at shared save helpers marked non-returning. Raw instruction windows remain authoritative; no function creation or analysis was performed."
+    ]
+  },
+  "unresolved_boundary": [
+    "Materialized source passed to 004a4d58 is not yet linked to the current owned active weapon and its sampled cache.",
+    "The output structures from 002e46d0 and 00305944 have no independently qualified visible/damage consumer.",
+    "No sensitive ordinary target/context or actual one-field damage/UI oracle is established; no stat write or shooting plan is released."
+  ],
+  "next_source_lead": "Trace the exact 004a4d58 materialized-source admission and callback output +18/+1c into a known weapon/damage reader. Avoid generic offset matching, guessed callback names, palette/quest expansion or a broad damage cohort."
+}

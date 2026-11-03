@@ -1,0 +1,40 @@
+--- common/visual_semantics_probe_fixture.go
++++ private/visual_semantics_probe_fixture.go
+@@ -55,16 +55,17 @@
+ var visualSemanticsMainHandlers = map[string]visualSemanticsMainHandler{}
+ 
+ type visualProbeBaseline struct {
+-	Session    *Session
+-	Core       *selectedAccountCore
+-	Activity   *activityInstance
+-	Generation uint64
+-	Occurrence uint64
+-	Epoch      byte
+-	Current    bubbleReference
+-	Key        StorySensorKey
+-	Domain     string
+-	State      json.RawMessage
++	TriggerExpected *TriggerInitialState
++	Session         *Session
++	Core            *selectedAccountCore
++	Activity        *activityInstance
++	Generation      uint64
++	Occurrence      uint64
++	Epoch           byte
++	Current         bubbleReference
++	Key             StorySensorKey
++	Domain          string
++	State           json.RawMessage
+ }
+ 
+ // Recheck the captured admission at the actual writer boundary. The activity
+@@ -367,6 +368,9 @@
+ 		session.mu.Unlock()
+ 		return nil, fmt.Errorf("mutation/capture requires exact session ID and baseline ID")
+ 	}
++	if request.Domain == visualTriggerFinishDomain {
++		return fixture.applyTriggerFinishLocked(request, activity, session, core, contextRecord)
++	}
+ 	command := storySensorCommand{Role: 1, Registry: request.Registry, Name: request.SensorName, Family: request.Family}
+ 	key, err := command.sensorKey(core.Catalog)
+ 	if err != nil {

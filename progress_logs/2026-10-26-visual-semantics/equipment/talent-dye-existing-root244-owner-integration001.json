@@ -1,0 +1,89 @@
+{
+  "roots": [
+    242,
+    243,
+    244
+  ],
+  "source_ids": [
+    "sym_dd38f0cc1e4b13bc093f2d00",
+    "sym_b1399e5a905b7bf45ec82dfc",
+    "sym_fc61281288eecbc7acd77db3"
+  ],
+  "inventory_declaration_indices": [
+    1576,
+    999,
+    726
+  ],
+  "new_cases": [
+    {
+      "id": "equipment.native.talent.abilities_ordinary_selection",
+      "canonical": "equipment::sym_dd38f0cc1e4b13bc093f2d00",
+      "root": 242
+    },
+    {
+      "id": "equipment.definition.item.default_dyes_fallback",
+      "canonical": "equipment::sym_b1399e5a905b7bf45ec82dfc",
+      "root": 243
+    },
+    {
+      "id": "equipment.native.talent.switch_only_request_mode",
+      "canonical": "equipment::sym_fc61281288eecbc7acd77db3",
+      "root": 244
+    }
+  ],
+  "owner_links": [
+    {
+      "path": "talent-abilities-root242-owner-link001.json",
+      "sha256": "eb7fdaa4623c057555b325bd33f7e66bc1478cb7090d744f2aeb07a999aa7847"
+    },
+    {
+      "path": "default-dyes-root243-owner-link001.json",
+      "sha256": "b52f6afb067b5f89d473a9a30f66fedc0a048ddb35bbfc504593db508b8e7491"
+    },
+    {
+      "path": "switch-only-root244-owner-link001.json",
+      "sha256": "1f6bd54b1afb3303372f88c5503349efd4d44b989938c7fefd0cab23e8046af2"
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "inventory.json",
+      "before_sha256": "34ca4a275621b9fe5a888c447f470547384c831e0a5062d4c3e7b6c5985bc032",
+      "after_sha256": "a93d0f3188b6c63984a8be939bdb96b683b16665cdfa0b0d808335c3ab68ab5b"
+    },
+    {
+      "path": "runtime-semantic-cases.json",
+      "before_sha256": "9484bb7619835cd7dbe776e9f53967c5811009bdbba053ebec47df07a0e4bb42",
+      "after_sha256": "bba459cde9314be480cc71bf312f2976f8ac4964d3a53762baba82510e53ff0c"
+    },
+    {
+      "path": "remaining-native-consumers.json",
+      "before_sha256": "c72f3ef3328eda5b393f173e94edcb928972a53876a3b572e7335fd8a25111aa",
+      "after_sha256": "96231f9069c17d45b3c8887a281bd303fc3ffc92b340d40f178444b27a6c938c"
+    },
+    {
+      "path": "final-readiness.json",
+      "before_sha256": "8583c707d9e18273f4ff19cf8e9f1ab8c8e5e7fdd047829a62e5e7b8eeba3fbf",
+      "after_sha256": "d1cdd0b4a2f3aafe87dffc515ca1419c96c9f35c645a750cf1dd6c36e5b91337"
+    }
+  ],
+  "invariants": {
+    "all_other_inventory_rows_and_prior_semantic_cases_unchanged": true,
+    "prior_runtime_cases_preserved": 80,
+    "new_runtime_cases": 3,
+    "new_runtime_experiments": 0,
+    "old_item_only_inconclusive_and_root185_World_causal_preserved": {
+      "eq-selected-grenade-001-result.json": "787ae68937538ff37c74285b8125e7f20cb99e5b619f3fec284cc547afc3e2cf",
+      "world-grenade-pattern-root-independent-review001.json": "576d529da4a96a9d884665cb9fe427eacc29280a6a45fa14463f36e35ec559a4",
+      "eq-shader-001-result.json": "0da2ccbe0692f166ca8060e0ac744f381d303cedba96d253fff86ff10e62e951"
+    },
+    "presentation_result_bytes_preserved": {
+      "presentation/ability-patterns-switch-runtime001-result.json": "476b9b96b3c03119c178614b4414e203f2d0fcaf05e51f09bff02a85161b7d52",
+      "presentation/ability-patterns-switch-runtime002-result.json": "748eb23f9b6a67260f9c9538789f2464eb69491eefe1a89d7905fb197a689d87"
+    },
+    "six_new_policy_declarations_unpromoted": true,
+    "source_proposal_unchanged": "f5a42e039423e439c26e0339f760d74da91e92ca80a8ddea5b937a5e256cad56",
+    "no_production_changes_or_builders": true
+  },
+  "scope": "Three exact observational source/ordinary-action associations only; SwitchOnly is derived server mode, not transmitted or independently visual bool."
+}

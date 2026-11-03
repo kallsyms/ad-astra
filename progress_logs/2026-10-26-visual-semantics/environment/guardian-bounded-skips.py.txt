@@ -1,0 +1,115 @@
+"""Private setup driver: skip only observed prologue or owned started movies."""
+
+import json
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, '/tmp/d1-visual-semantics-20261026/source/tools')
+from analyze_story_sensors import frames
+from analyze_collection_trial import incident
+from verify_bubble_roundtrip import Bits, authority
+
+ROOT = Path('/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/guardian-003')
+TRACE = ROOT / 'server/traces-run-001/decrypted_bap.jsonl'
+CONTAINER = 'd1-visual-semantics-environment-20261026-client'
+
+
+def control(*arguments, check=True):
+    return subprocess.run([
+        'docker', 'exec', '-e', 'RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log',
+        '-e', 'XDG_CONFIG_HOME=/run/client', CONTAINER, 'python3',
+        '/run/tools/rpcs3ctl.py', *map(str, arguments),
+    ], capture_output=True, check=check)
+
+
+def observed_events():
+    result = {'sync': None, 'movies': {}, 'current': None}
+    for connection, row in frames(TRACE):
+        raw = bytes.fromhex(row['payload_hex'])
+        stamp = {'connection': connection, 'frame': row['frame_order'], 'time': row['frame_ts']}
+        if row['id'] == 10 and raw[:2] == bytes.fromhex('02be'):
+            result['sync'] = stamp
+        if row['id'] != 8 or len(raw) < 21:
+            continue
+        kind = int.from_bytes(raw[9:13], 'big')
+        if kind == 0x15:
+            try:
+                state = authority(raw[21:], allow_unparsed_tail=True)
+                if 'current' in state:
+                    result['current'] = state['current']
+            except ValueError:
+                pass
+        if kind != 0x12:
+            continue
+        try:
+            event = incident(raw[21:])
+            if event['events'] not in ([2120], [1393], [734]):
+                continue
+            payload = bytes.fromhex(event['payload_hex'])
+            if len(payload) != 53:
+                continue
+            bits = Bits(payload)
+            bits.pos = 303
+            key, family, index = bits.u(32), bits.u(7) - 1, bits.u(16) - 32768
+            if key == 0x992bb471 and family == 6 and index in (1, 2):
+                result['movies'].setdefault(str(index), {})[str(event['events'][0])] = stamp
+        except (ValueError, KeyError):
+            continue
+    return result
+
+
+controls = []
+skipped_movies = set()
+prologue_skipped = False
+clip_started = False
+deadline = time.monotonic() + 300
+while time.monotonic() < deadline:
+    events = observed_events()
+    if events['sync'] and not events['movies'] and not prologue_skipped:
+        label = 'prologue'
+        control('screenshot', '--full-screen', f'/run/evidence/guardian-003/shots/{label}-before-skip.png')
+        controls.append({'time': time.time(), 'scope': label, 'control': 'circle',
+                         'seconds': 4, 'qualification': events['sync']})
+        (ROOT / 'skip-controls.json').write_text(json.dumps(controls, indent=2) + '\n')
+        control('pad', 'press', 'circle', '--duration', 4)
+        prologue_skipped = True
+        print('Sent one qualified prologue skip.', flush=True)
+    for index, movie in events['movies'].items():
+        if '2120' not in movie or '734' in movie or index in skipped_movies:
+            continue
+        if not clip_started:
+            command = [
+                'docker', 'exec', '-d', CONTAINER, 'ffmpeg', '-nostdin', '-nostats',
+                '-f', 'x11grab', '-framerate', '15', '-video_size', '1280x720',
+                '-i', ':99', '-t', '90', '-an', '-c:v', 'libx264', '-preset',
+                'ultrafast', '-crf', '24', '/run/evidence/guardian-003/clips/authored-skips-return.mp4',
+            ]
+            (ROOT / 'clips/capture-binding.json').write_text(json.dumps(
+                {'command': command, 'started_host_time': time.time(),
+                 'first_native_started': movie['2120'], 'scope': 'owned display read only'}, indent=2) + '\n')
+            subprocess.run(command, check=True, capture_output=True)
+            clip_started = True
+        control('screenshot', '--full-screen', f'/run/evidence/guardian-003/shots/movie-{index}-before-skip.png')
+        controls.append({'time': time.time(), 'scope': f'authored-movie-{index}',
+                         'control': 'circle', 'seconds': 4, 'qualification': movie['2120']})
+        (ROOT / 'skip-controls.json').write_text(json.dumps(controls, indent=2) + '\n')
+        control('pad', 'press', 'circle', '--duration', 4)
+        skipped_movies.add(index)
+        print(f'Sent one native Started-qualified movie {index} skip.', flush=True)
+    if events['current'] and events['current']['index'] == 112:
+        pose = json.loads(control('memory', 'pose').stdout)
+        if pose['camera_mode'] == 4:
+            actor = control('memory', 'actor', '--physics-component', 'auto', check=False)
+            if actor.returncode == 0:
+                result = {'time': time.time(), 'events': events, 'pose': pose,
+                          'actor': json.loads(actor.stdout), 'controls': controls}
+                (ROOT / 'playable-setup-result.json').write_text(json.dumps(result, indent=2) + '\n')
+                control('screenshot', '--full-screen', '/run/evidence/guardian-003/shots/playable.png')
+                print('Playable Current112 with guarded actor/physics reached.', flush=True)
+                break
+    time.sleep(1)
+else:
+    control('screenshot', '--full-screen', '/run/evidence/guardian-003/shots/skip-setup-timeout.png')
+    raise RuntimeError('Bounded skip setup timed out; no unchanged input retries.')

@@ -1,0 +1,28 @@
+{
+  "id": "player-gear-registry-independent021",
+  "date": "2026-11-01",
+  "verdict": "bounded read-only retry cleared",
+  "source_proof_sha256": "f55bde64208b5d159c88638cdf7f72f453b8e3128a362b6be1b09118f8082cea",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "verified_raw_spans": 11,
+  "verified_file_pins": 5,
+  "independent_tests": {
+    "run": 14,
+    "failures": 0,
+    "errors": 0
+  },
+  "guards": [
+    "own-pool full counter/poolID token",
+    "child-only runtime prefix token",
+    "same-owned-entity root linked-list membership, maximum16 and no cycles",
+    "all gear rows/candidates retained",
+    "196608 bytes including reread,3 seconds,32 candidates",
+    "process/native/source identity and full retained reread"
+  ],
+  "limits": [
+    "No separate generic-object occupied bitmap is checked or claimed.",
+    "No avatar, selected item, palette or render recipient is inferred.",
+    "020 refusal remains unlocalized; synthetic root/child fixture is not live native bytes.",
+    "No runtime, controller, guest call or write performed by reviewer."
+  ]
+}

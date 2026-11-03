@@ -1,0 +1,871 @@
+--- a/v2/internal/bap/offline_mission_inventory.go
++++ b/v2/internal/bap/offline_mission_inventory.go
+@@ -425,7 +425,7 @@
+ 		CountdownMS: policy.Countdown.Milliseconds(), Roster: uint8(policy.Roster), Scenes: map[string]OfflineMissionCheckpoint{}}
+ 	for name, encounter := range policy.Scenes {
+ 		result.Scenes[name] = OfflineMissionCheckpoint{Index: encounter.Scene.Index, Registry: fmt.Sprintf("%08x", encounter.Scene.Registry),
+-			EntryPhase: encounter.Scene.EntryPhaseIndex, SpawnPoint: fmt.Sprintf("%08x", encounter.Scene.SpawnPointName), Phases: slices.Clone(encounter.Phases)}
++			EntryPhase: encounter.Scene.EntryPhaseIndex, SpawnPoint: fmt.Sprintf("%08x", encounter.Scene.SpawnGroupName), Phases: slices.Clone(encounter.Phases)}
+ 	}
+ 	return result
+ }
+--- a/v2/internal/bap/activity_checkpoint_persistence_test.go
++++ b/v2/internal/bap/activity_checkpoint_persistence_test.go
+@@ -77,7 +77,7 @@
+ 				if !ok || life.PhaseIndex != int32(phaseIndex) || life.Phase != ActivityLifetimeInitial {
+ 					t.Fatal("initial native phase not retained", life)
+ 				}
+-				if phase.SpawnPointName != 0 && life.SpawnPointName != phase.SpawnPointName {
++				if phase.SpawnGroupName != 0 && life.SpawnGroupName != phase.SpawnGroupName {
+ 					t.Fatal("checkpoint lost authored spawn group")
+ 				}
+ 			}
+--- a/v2/internal/bap/coming_war.go
++++ b/v2/internal/bap/coming_war.go
+@@ -61,7 +61,7 @@
+ 			"base": {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"investigate", "survive"}},
+ 			// Authored resident0 group ad82cd01 is the upper entrance already
+ 			// qualified by the native panel passage trial, before the descent.
+-			"airfield": {Scene: checkpointScenePolicy{Index: 0, Registry: storyCommonRegistry, EntryPhaseIndex: 5, SpawnPointName: comingWarAirfieldEntranceSpawn}, Phases: []string{"ship"}},
++			"airfield": {Scene: checkpointScenePolicy{Index: 0, Registry: storyCommonRegistry, EntryPhaseIndex: 5, SpawnGroupName: comingWarAirfieldEntranceSpawn}, Phases: []string{"ship"}},
+ 		}, 4*time.Second, comingWarLifetime),
+ 	}
+ }
+@@ -179,7 +179,7 @@
+ 	if phase == 5 {
+ 		// The normal Playing objective and post-reset reconstruction retain
+ 		// the same authored entrance group as the checkpoint Initial lifetime.
+-		checkpointScenePolicy{Index: 0, SpawnPointName: comingWarAirfieldEntranceSpawn}.applySpawnOverride(&life)
++		checkpointScenePolicy{Index: 0, SpawnGroupName: comingWarAirfieldEntranceSpawn}.applySpawnOverride(&life)
+ 	}
+ 	return life
+ }
+--- a/v2/internal/bap/rising_tide_test.go
++++ b/v2/internal/bap/rising_tide_test.go
+@@ -198,7 +198,7 @@
+ 				lifetimes++
+ 				life, err := readActivityLifetimeRecord(record.initialSensorRecord)
+ 				if err != nil || life.Phase != ActivityLifetimeInitial || life.MapBubble != scene.MapBubble || life.PhaseIndex != 0 ||
+-					life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
++					life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
+ 					t.Fatal("cold constructor borrowed the future objective map or gameplay lifetime", life, err)
+ 				}
+ 			}
+--- a/v2/internal/bap/buried_city_test.go
++++ b/v2/internal/bap/buried_city_test.go
+@@ -198,7 +198,7 @@
+ 				lifetimes++
+ 				life, err := readActivityLifetimeRecord(record.initialSensorRecord)
+ 				if err != nil || life.Phase != ActivityLifetimeInitial || life.MapBubble != scene.MapBubble || life.PhaseIndex != 0 ||
+-					life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
++					life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
+ 					t.Fatal("cold constructor borrowed the future objective map or gameplay lifetime", life, err)
+ 				}
+ 			}
+--- a/v2/internal/bap/gardens_spire_test.go
++++ b/v2/internal/bap/gardens_spire_test.go
+@@ -198,7 +198,7 @@
+ 				lifetimes++
+ 				life, err := readActivityLifetimeRecord(record.initialSensorRecord)
+ 				if err != nil || life.Phase != ActivityLifetimeInitial || life.MapBubble != scene.MapBubble || life.PhaseIndex != 0 ||
+-					life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
++					life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
+ 					t.Fatal("cold constructor borrowed the future objective map or gameplay lifetime", life, err)
+ 				}
+ 			}
+--- a/v2/internal/bap/shadow_call.go
++++ b/v2/internal/bap/shadow_call.go
+@@ -23,7 +23,7 @@
+ func shadowCallLifetime(_ int32) ActivityLifetimeState {
+ 	life := initialActivityLifetimeState(ActivityLifetimePlaying)
+ 	life.PhaseIndex, life.PhaseHash, life.MapBubble = 0, shadowCallPhase, 1
+-	life.SpawnOverrideSlice, life.SpawnPointName = 8, shadowCallGantrySpawn
++	life.SpawnOverrideSlice, life.SpawnGroupName = 8, shadowCallGantrySpawn
+ 	return life
+ }
+ 
+@@ -44,7 +44,7 @@
+ 			GameplayClockInitiallyPaused: true, InitialVariables: missionObjectiveVariables()},
+ 		RespawnRestriction: shadowCallRespawnRestriction(),
+ 		Checkpoints: spec.checkpointPolicy(shadowCallSelection, map[string]checkpointEncounter{
+-			"spire": {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 0, SpawnPointName: shadowCallGantrySpawn},
++			"spire": {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 0, SpawnGroupName: shadowCallGantrySpawn},
+ 				Phases: []string{"ascent", "wizards", "failed"}},
+ 		}, 4*time.Second, shadowCallLifetime),
+ 	}
+@@ -108,7 +108,7 @@
+ 	life.MapBubble = scene.MapBubble
+ 	if scene.MapBubble != 1 {
+ 		life.SpawnOverrideSlice = -1
+-		life.SpawnPointName = EmptyDefinitionHash
++		life.SpawnGroupName = EmptyDefinitionHash
+ 	}
+ 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
+ 		Registries: []uint32{storyCommonRegistry, shadowCallMission, shadowCallSpire, 0xbe7daf71}, Lifetime: life, EnableTriggers: true,
+--- a/v2/internal/bap/coming_war_av_test.go
++++ b/v2/internal/bap/coming_war_av_test.go
+@@ -432,7 +432,7 @@
+ 		t.Fatal("earned ship objective omitted observed outdoor Darkness Zone")
+ 	}
+ 	checkpoint := trial.activity.Checkpoints.Scenes["airfield"]
+-	if checkpoint.Scene.Index != 0 || checkpoint.Scene.SpawnPointName != 0xad82cd01 || !slices.Equal(checkpoint.Phases, []string{"ship"}) {
++	if checkpoint.Scene.Index != 0 || checkpoint.Scene.SpawnGroupName != 0xad82cd01 || !slices.Equal(checkpoint.Phases, []string{"ship"}) {
+ 		t.Fatal("outdoor retry does not use native-qualified entrance spawn group", checkpoint)
+ 	}
+ 	trial.send("strike.trigger", map[string]any{"name": "airfield-upper"})
+@@ -440,7 +440,7 @@
+ 	core, _ := trial.resetRetry(0)
+ 	life := core.MissionAuthority[StorySensorKey{storyCommonRegistry, 16, 3}].(ActivityLifetimeState)
+ 	if life.Phase != ActivityLifetimePlaying || life.PhaseIndex != 5 || life.MapBubble != 0 ||
+-		life.SpawnOverrideSlice != 0 || life.SpawnPointName != 0xad82cd01 {
++		life.SpawnOverrideSlice != 0 || life.SpawnGroupName != 0xad82cd01 {
+ 		t.Fatal("actual reset/Playing reconstruction lost the qualified entrance spawn", life)
+ 	}
+ 	if music := core.MissionAuthority[StorySensorKey{comingWarDialogue, 11, 16}].(MusicSensorState); !slices.Equal(music.Arguments, []uint32{448}) {
+--- a/v2/internal/bap/cayde_stash_spawn_test.go
++++ b/v2/internal/bap/cayde_stash_spawn_test.go
+@@ -71,7 +71,7 @@
+ 			}
+ 			decoded, err := readActivityLifetimeRecord(wire)
+ 			if err != nil || decoded.SpawnOverrideSlice != fixture.ResidentCurrent ||
+-				decoded.SpawnPointName != groups[tc.group] || decoded.MapBubble != 1 || decoded.Phase != ActivityLifetimePlaying {
++				decoded.SpawnGroupName != groups[tc.group] || decoded.MapBubble != 1 || decoded.Phase != ActivityLifetimePlaying {
+ 				t.Fatalf("%s checkpoint=%v recovered at a future group: %+v %v", tc.objective, tc.checkpoint, decoded, err)
+ 			}
+ 		}
+@@ -86,7 +86,7 @@
+ 	for _, command := range commands {
+ 		if command.Family == 16 {
+ 			life := command.State.(ActivityLifetimeState)
+-			if life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash || life.MapBubble != 2 {
++			if life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash || life.MapBubble != 2 {
+ 				t.Fatal("working Blast startup acquired a Spire spawn")
+ 			}
+ 		}
+@@ -171,7 +171,7 @@
+ 	life := lastLifetime()
+ 	if state["phase"] != "spire" || state["scene"] != "blast" ||
+ 		life.PhaseIndex != 1 || life.PhaseHash != 0x80aefcb4 || life.MapBubble != 1 ||
+-		life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
++		life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
+ 		t.Fatal("ordinary Blast goto-ship applied a foreign Spire spawn", state, life)
+ 	}
+ 	count := len(projected)
+@@ -187,7 +187,7 @@
+ 	admit(8)
+ 	life = lastLifetime()
+ 	if runtime.Snapshot().State["scene"] != "spire" || life.SpawnOverrideSlice != 8 ||
+-		life.SpawnPointName != 0xbc803900 || life.PhaseIndex != 1 || life.MapBubble != 1 {
++		life.SpawnGroupName != 0xbc803900 || life.PhaseIndex != 1 || life.MapBubble != 1 {
+ 		t.Fatal("actual Spire admission lost its earned lower-entry spawn", life)
+ 	}
+ 	count = len(projected)
+--- a/v2/internal/bap/black_garden_test.go
++++ b/v2/internal/bap/black_garden_test.go
+@@ -201,7 +201,7 @@
+ 				lifetimes++
+ 				life, err := readActivityLifetimeRecord(record.initialSensorRecord)
+ 				if err != nil || life.Phase != ActivityLifetimeInitial || life.MapBubble != scene.MapBubble || life.PhaseIndex != 0 ||
+-					life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
++					life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
+ 					t.Fatal("cold constructor borrowed the future objective map or gameplay lifetime", life, err)
+ 				}
+ 			}
+--- a/v2/internal/bap/the_archive_spawn_test.go
++++ b/v2/internal/bap/the_archive_spawn_test.go
+@@ -99,7 +99,7 @@
+ 				phase = ActivityLifetimePlaying
+ 			}
+ 			if err != nil || life.Phase != phase || life.PhaseIndex != 3 || life.MapBubble != 26 ||
+-				life.SpawnOverrideSlice != 208 || life.SpawnPointName != group {
++				life.SpawnOverrideSlice != 208 || life.SpawnGroupName != group {
+ 				t.Fatalf("Vault checkpoint retained the old unnamed recovery: %+v %v", life, err)
+ 			}
+ 		})
+@@ -128,10 +128,10 @@
+ 		t.Run(tc.name, func(t *testing.T) {
+ 			life := archiveProjectedLifetime(t, tc.objective, map[string]any{"scene": tc.scene, "ghostDeployed": tc.deployed})
+ 			if tc.want {
+-				if life.SpawnOverrideSlice != 208 || life.SpawnPointName != group {
++				if life.SpawnOverrideSlice != 208 || life.SpawnGroupName != group {
+ 					t.Fatal("earned Vault lost resident recovery", life)
+ 				}
+-			} else if life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
++			} else if life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
+ 				t.Fatal("Hall/travel/unearned publication acquired a foreign Vault recovery", life)
+ 			}
+ 		})
+@@ -194,7 +194,7 @@
+ 	if stats["kills"] != float64(10) || stats["deaths"] != float64(2) {
+ 		t.Fatal("retry changed earned statistics", stats)
+ 	}
+-	if life := archiveProjectedLifetime(t, "defend", state); life.SpawnOverrideSlice != 208 || life.SpawnPointName != archiveIndependentVaultSpawn(t) {
++	if life := archiveProjectedLifetime(t, "defend", state); life.SpawnOverrideSlice != 208 || life.SpawnGroupName != archiveIndependentVaultSpawn(t) {
+ 		t.Fatal("fresh admitted Vault did not restore the earned recovery", life)
+ 	}
+ 	// The actual trace emitted all six generation2 demand[1] controllers.
+--- a/v2/internal/bap/last_array_av_source_test.go
++++ b/v2/internal/bap/last_array_av_source_test.go
+@@ -232,7 +232,7 @@
+ 			if state.PhaseIndex != 0 || state.PhaseHash != authoredNameHash("cosmo_m4_phase00_array") {
+ 				t.Fatal("original startup became another mission checkpoint phase", state)
+ 			}
+-			t.Logf("LAST_ARRAY_ORIGINAL_STARTUP frame=%d phase=%d map=%d spawnSlice=%d spawn=%08x", output.FrameOrder, state.Phase, state.MapBubble, state.SpawnOverrideSlice, state.SpawnPointName)
++			t.Logf("LAST_ARRAY_ORIGINAL_STARTUP frame=%d phase=%d map=%d spawnSlice=%d spawn=%08x", output.FrameOrder, state.Phase, state.MapBubble, state.SpawnOverrideSlice, state.SpawnGroupName)
+ 			checked++
+ 		}
+ 	}
+--- a/v2/internal/bap/venus_mars_story_respawn_test.go
++++ b/v2/internal/bap/venus_mars_story_respawn_test.go
+@@ -731,7 +731,7 @@
+ 			t.Fatal(err)
+ 		}
+ 		life, err := readActivityLifetimeRecord(records[StorySensorKey{storyCommonRegistry, 16, 3}])
+-		if err != nil || life.MapBubble != 4 || life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
++		if err != nil || life.MapBubble != 4 || life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
+ 			t.Fatal("Citadel reset chose a destination map or invented a spawn", life, err)
+ 		}
+ 	}
+--- a/v2/internal/bap/eye_gate_lord_test.go
++++ b/v2/internal/bap/eye_gate_lord_test.go
+@@ -494,7 +494,7 @@
+ 				t.Fatal(err)
+ 			}
+ 			life, err := readActivityLifetimeRecord(records[StorySensorKey{checkpoint.Admission.Registry, 16, checkpoint.Admission.Lifetime}])
+-			if err != nil || life.SpawnOverrideSlice != spawn.Current || life.SpawnPointName != gateLordCheckpointSpawn {
++			if err != nil || life.SpawnOverrideSlice != spawn.Current || life.SpawnGroupName != gateLordCheckpointSpawn {
+ 				t.Fatal("cold/retry checkpoint fell back to the original Headlands insertion", life, err)
+ 			}
+ 		}
+@@ -520,7 +520,7 @@
+ 				t.Fatal(err)
+ 			}
+ 			life := commands[0].State.(ActivityLifetimeState)
+-			if life.SpawnOverrideSlice != tc.want || tc.want >= 0 && life.SpawnPointName != gateLordCheckpointSpawn {
++			if life.SpawnOverrideSlice != tc.want || tc.want >= 0 && life.SpawnGroupName != gateLordCheckpointSpawn {
+ 				t.Fatal("serving lifetime lost current earned phase spawn fences", life)
+ 			}
+ 		})
+--- a/v2/internal/bap/sunless_cell_checkpoint_test.go
++++ b/v2/internal/bap/sunless_cell_checkpoint_test.go
+@@ -61,7 +61,7 @@
+ 						life, err := readActivityLifetimeRecord(record.initialSensorRecord)
+ 						if err != nil || life.PhaseIndex != 0 || life.MapBubble != 0 ||
+ 							life.PhaseHash != authoredPhaseHash("pandora_block_goto_phase") ||
+-							life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
++							life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
+ 							t.Fatal("Founts reset borrowed a later phase or spawn override", life, err)
+ 						}
+ 					}
+--- a/v2/internal/bap/checkpoint_spawn_test.go
++++ b/v2/internal/bap/checkpoint_spawn_test.go
+@@ -17,7 +17,7 @@
+ 	} {
+ 		t.Run(tc.scene, func(t *testing.T) {
+ 			ordinary := crotasEndPhaseLifetime(tc.phase)
+-			if ordinary.SpawnOverrideSlice != 32 || ordinary.SpawnPointName != tc.name {
++			if ordinary.SpawnOverrideSlice != 32 || ordinary.SpawnGroupName != tc.name {
+ 				t.Fatalf("ordinary phase lost its native spawn group: %+v", ordinary)
+ 			}
+ 			for _, kind := range []string{"crotas-end", "crotas-end-hard"} {
+@@ -46,7 +46,7 @@
+ 					if resume {
+ 						phase = ActivityLifetimePlaying
+ 					}
+-					if life.Phase != phase || life.SpawnOverrideSlice != 32 || life.SpawnPointName != tc.name {
++					if life.Phase != phase || life.SpawnOverrideSlice != 32 || life.SpawnGroupName != tc.name {
+ 						t.Fatalf("%s resume=%v selected another encounter: %+v", kind, resume, life)
+ 					}
+ 				}
+@@ -58,13 +58,13 @@
+ func TestCheckpointWithoutNamedSpawnPreservesDefault(t *testing.T) {
+ 	for _, phase := range []int{0, 1, 2} {
+ 		life := crotasEndPhaseLifetime(phase)
+-		if life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
++		if life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
+ 			t.Fatalf("phase%d replaced its working native default: %+v", phase, life)
+ 		}
+ 	}
+ 	life := initialActivityLifetimeState(ActivityLifetimePlaying)
+ 	checkpointScenePolicy{Index: 168}.applySpawnOverride(&life)
+-	if life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
++	if life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
+ 		t.Fatal("unnamed shared checkpoint policy invented an override")
+ 	}
+ }
+--- a/v2/internal/bap/eye_gate_lord.go
++++ b/v2/internal/bap/eye_gate_lord.go
+@@ -60,8 +60,8 @@
+ 		},
+ 	}
+ 	definition.Checkpoints = spec.checkpointPolicy(eyeGateLordSelection, map[string]checkpointEncounter{
+-		"campus": {Scene: checkpointScenePolicy{Index: 168, Registry: storyCommonRegistry, EntryPhaseIndex: 1, SpawnPointName: gateLordCheckpointSpawn}, Phases: []string{"clear-campus", "find-steps"}},
+-		"steps":  {Scene: checkpointScenePolicy{Index: 104, Registry: storyCommonRegistry, EntryPhaseIndex: 2, SpawnPointName: gateLordCheckpointSpawn}, Phases: []string{"ascend-steps", "summon", "kill-gate-lord"}},
++		"campus": {Scene: checkpointScenePolicy{Index: 168, Registry: storyCommonRegistry, EntryPhaseIndex: 1, SpawnGroupName: gateLordCheckpointSpawn}, Phases: []string{"clear-campus", "find-steps"}},
++		"steps":  {Scene: checkpointScenePolicy{Index: 104, Registry: storyCommonRegistry, EntryPhaseIndex: 2, SpawnGroupName: gateLordCheckpointSpawn}, Phases: []string{"ascend-steps", "summon", "kill-gate-lord"}},
+ 	}, 4*time.Second, gateLordLifetime)
+ 	return definition
+ }
+@@ -242,7 +242,7 @@
+ 		}
+ 	}
+ 	if index >= 0 && life.MapBubble == index>>3 {
+-		checkpointScenePolicy{Index: index, SpawnPointName: gateLordCheckpointSpawn}.applySpawnOverride(life)
++		checkpointScenePolicy{Index: index, SpawnGroupName: gateLordCheckpointSpawn}.applySpawnOverride(life)
+ 	}
+ }
+ 
+--- a/v2/internal/bap/crotas_end.go
++++ b/v2/internal/bap/crotas_end.go
+@@ -14,7 +14,7 @@
+ type crotasEndPhaseDefinition struct {
+ 	ID, Name, Objective string
+ 	MapBubble           int32
+-	SpawnPointName      uint32
++	SpawnGroupName      uint32 `json:"SpawnPointName"`
+ }
+ 
+ // Authored order in scenario8108e004's 8080073f phase array. The array
+@@ -31,7 +31,7 @@
+ func crotasEndPhaseCheckpoint(index int, registry uint32) checkpointScenePolicy {
+ 	phase := crotasEndPhases[index]
+ 	return checkpointScenePolicy{Index: phase.MapBubble << 3, Registry: registry,
+-		EntryPhaseIndex: int32(index), SpawnPointName: phase.SpawnPointName}
++		EntryPhaseIndex: int32(index), SpawnGroupName: phase.SpawnGroupName}
+ }
+ 
+ func crotasEndPhaseLifetime(index int) ActivityLifetimeState {
+--- a/v2/internal/bap/cayde_stash_checkpoint_test.go
++++ b/v2/internal/bap/cayde_stash_checkpoint_test.go
+@@ -62,7 +62,7 @@
+ 	definition := caydeStashDefinition()
+ 	checkpoint, err := checkpointDefinitionFor(definition, "spire", "boss")
+ 	if err != nil || spawn == 0 || checkpoint.Scene.Index != fixture.Current ||
+-		checkpoint.Scene.SpawnPointName != spawn || checkpoint.Scene.EntryPhaseIndex != 3 {
++		checkpoint.Scene.SpawnGroupName != spawn || checkpoint.Scene.EntryPhaseIndex != 3 {
+ 		t.Fatal("Echo recovery borrowed a lower/future spawn or lacked a policy", checkpoint, err)
+ 	}
+ 	for _, phase := range []string{"spire", "elevator", "bridge", "scan", "climb", "cache", "mission_complete"} {
+@@ -84,7 +84,7 @@
+ 		}
+ 		life, err := readActivityLifetimeRecord(record.initialSensorRecord)
+ 		if err != nil || life.Phase != ActivityLifetimeInitial || life.MapBubble != 1 ||
+-			life.SpawnOverrideSlice != fixture.Current || life.SpawnPointName != spawn {
++			life.SpawnOverrideSlice != fixture.Current || life.SpawnGroupName != spawn {
+ 			t.Fatal("cold checkpoint borrowed readiness or wrong spawn", life, err)
+ 		}
+ 	}
+@@ -117,7 +117,7 @@
+ 		t.Fatal("owned retry did not rearm only the unfinished Echo")
+ 	}
+ 	life := core.MissionAuthority[StorySensorKey{storyCommonRegistry, 16, 3}].(ActivityLifetimeState)
+-	if life.PhaseIndex != 3 || life.MapBubble != 1 || life.SpawnOverrideSlice != 8 || life.SpawnPointName != 0xf2714b62 {
++	if life.PhaseIndex != 3 || life.MapBubble != 1 || life.SpawnOverrideSlice != 8 || life.SpawnGroupName != 0xf2714b62 {
+ 		t.Fatal("restored objective lifetime lost the qualified boss spawn", life)
+ 	}
+ 	for _, kind := range []string{"strike.actor.killed", "strike.actor"} {
+--- a/v2/internal/bap/cayde_stash.go
++++ b/v2/internal/bap/cayde_stash.go
+@@ -46,7 +46,7 @@
+ 		// boss spawn, after the bridge and ascent have already been earned.
+ 		Checkpoints: spec.checkpointPolicy(caydeStashSelection, map[string]checkpointEncounter{
+ 			"spire": {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 3,
+-				SpawnPointName: 0xf2714b62}, Phases: []string{"boss"}},
++				SpawnGroupName: 0xf2714b62}, Phases: []string{"boss"}},
+ 		}, 4*time.Second, caydeStashLifetime),
+ 	}
+ }
+@@ -313,7 +313,7 @@
+ 			known = true
+ 			objectiveState.Phase = 3
+ 			life := caydeStashLifetime(objective.phase)
+-			checkpointScenePolicy{Index: 8, SpawnPointName: caydeStashSpawnPoint(id, state)}.applySpawnOverride(&life)
++			checkpointScenePolicy{Index: 8, SpawnGroupName: caydeStashSpawnPoint(id, state)}.applySpawnOverride(&life)
+ 			commands = append(commands, storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: life})
+ 		}
+ 		commands = append(commands, storySensorCommand{Role: 1, Registry: caydeStashMission, Name: objective.name, Family: 32, State: objectiveState})
+--- a/v2/internal/bap/the_archive.go
++++ b/v2/internal/bap/the_archive.go
+@@ -58,7 +58,7 @@
+ 	}
+ 	definition.Checkpoints = spec.checkpointPolicy(theArchiveSelection, map[string]checkpointEncounter{
+ 		"hall":  {Scene: checkpointScenePolicy{Index: 0, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"clear-hall", "access", "reach-vault"}},
+-		"vault": {Scene: checkpointScenePolicy{Index: 208, Registry: storyCommonRegistry, EntryPhaseIndex: 3, SpawnPointName: theArchiveVaultSpawn}, Phases: []string{"core", "defend", "repair-1", "repair-2", "extract"}},
++		"vault": {Scene: checkpointScenePolicy{Index: 208, Registry: storyCommonRegistry, EntryPhaseIndex: 3, SpawnGroupName: theArchiveVaultSpawn}, Phases: []string{"core", "defend", "repair-1", "repair-2", "extract"}},
+ 	}, 4*time.Second, theArchiveLifetime)
+ 	return definition
+ }
+@@ -265,7 +265,7 @@
+ 				if !ok || life.PhaseIndex != 3 {
+ 					continue
+ 				}
+-				checkpointScenePolicy{Index: 208, SpawnPointName: theArchiveVaultSpawn}.applySpawnOverride(&life)
++				checkpointScenePolicy{Index: 208, SpawnGroupName: theArchiveVaultSpawn}.applySpawnOverride(&life)
+ 				commands[index].State = life
+ 			}
+ 		}
+--- a/v2/internal/bap/chamber_night_initial_scene_lifetime_test.go
++++ b/v2/internal/bap/chamber_night_initial_scene_lifetime_test.go
+@@ -48,7 +48,7 @@
+ 				}
+ 				if life.MapBubble != scene.MapBubble || life.Phase != ActivityLifetimeInitial ||
+ 					life.PhaseIndex != 0 || life.PhaseHash != chamberNightPhases[0] ||
+-					life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
++					life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
+ 					t.Fatalf("cold slice%d published another map or advanced admission: %+v", index, life)
+ 				}
+ 			}
+--- a/v2/internal/bap/cayde_stash_elevator_test.go
++++ b/v2/internal/bap/cayde_stash_elevator_test.go
+@@ -252,7 +252,7 @@
+ 	state := runtime.Snapshot().State
+ 	if state["phase"] != "bridge" || state["liftArrived"] != true ||
+ 		life.Phase != ActivityLifetimePlaying || life.PhaseIndex != 1 || life.MapBubble != 1 ||
+-		life.SpawnOverrideSlice != 8 || life.SpawnPointName != 0x4fbe0667 {
++		life.SpawnOverrideSlice != 8 || life.SpawnGroupName != 0x4fbe0667 {
+ 		t.Fatal("earned bridge reentry omitted its objective/lifetime/gantry recovery", state, life)
+ 	}
+ 	send("cayde.lift.monitor", map[string]any{"name": "b:bottom", "revision": revision, "count": 1})
+--- a/v2/internal/bap/activity_admission_state.go
++++ b/v2/internal/bap/activity_admission_state.go
+@@ -193,10 +193,12 @@
+ 	MapBubble  int32
+ 	Parameters []ActivityLifetimeParameter
+ 	Unknown4C4 int32
+-	// Native00c0849c/003a9718 constrain ordinary spawning to a named group in
+-	// this slice. -1/EmptyDefinitionHash leave the activity default in effect.
++	// Native00c0849c/003a9718 apply SpawnGroupName only when this full slice
++	// matches the current slice. This is an override eligibility guard, not a
++	// spawn-table selector. A -1 slice or EmptyDefinitionHash disables the
++	// override; a mismatch also uses the per-player group at native +580.
+ 	SpawnOverrideSlice int32
+-	SpawnPointName     uint32
++	SpawnGroupName     uint32 `json:"SpawnPointName"`
+ 	Unknown4D0         bool
+ 	Unknown4D4         float32
+ 	Unknown4D8         int32
+@@ -211,7 +213,7 @@
+ 	return ActivityLifetimeState{
+ 		Phase: phase, Unknown01: -1, Unknown02: true,
+ 		PhaseIndex: -1, PhaseHash: EmptyDefinitionHash, MapBubble: -1,
+-		SpawnOverrideSlice: -1, SpawnPointName: EmptyDefinitionHash, Unknown4D8: -1,
++		SpawnOverrideSlice: -1, SpawnGroupName: EmptyDefinitionHash, Unknown4D8: -1,
+ 		Source: nullSensorReference(), Unknown4E4: EmptyDefinitionHash,
+ 	}
+ }
+@@ -251,7 +253,7 @@
+ 	}
+ 	w.WriteUint(uint64(uint32(s.Unknown4C4)^0x80000000), 32)
+ 	w.WriteUint(uint64(s.SpawnOverrideSlice+1), 10)
+-	w.WriteUint(uint64(s.SpawnPointName), 32)
++	w.WriteUint(uint64(s.SpawnGroupName), 32)
+ 	w.WriteBit(s.Unknown4D0)
+ 	w.WriteUint(uint64(math.Float32bits(s.Unknown4D4)), 32)
+ 	w.WriteUint(uint64(uint32(s.Unknown4D8)^0x80000000), 32)
+@@ -358,7 +360,7 @@
+ 	}
+ 	s.Unknown4C4 = int32(uint32(r.u(32)) ^ 0x80000000)
+ 	s.SpawnOverrideSlice = int32(r.u(10)) - 1
+-	s.SpawnPointName = uint32(r.u(32))
++	s.SpawnGroupName = uint32(r.u(32))
+ 	s.Unknown4D0 = r.bit()
+ 	s.Unknown4D4 = math.Float32frombits(uint32(r.u(32)))
+ 	s.Unknown4D8 = int32(uint32(r.u(32)) ^ 0x80000000)
+--- a/v2/internal/bap/guardian_effect_commands.go
++++ b/v2/internal/bap/guardian_effect_commands.go
+@@ -67,7 +67,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x0150f05d,
+ 						Value: &SensorParameter{Boolean: false}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -342,7 +342,7 @@
+ 						{Key: 0xb3c6f690,
+ 							Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -705,7 +705,7 @@
+ 						{Key: 0xb3c6f690,
+ 							Value: &SensorParameter{Boolean: false}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -737,7 +737,7 @@
+ 						{Key: 0xb3c6f690,
+ 							Value: &SensorParameter{Boolean: false}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -1323,7 +1323,7 @@
+ 						{Key: 0xb3c6f690,
+ 							Value: &SensorParameter{Boolean: false}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -1375,7 +1375,7 @@
+ 						{Key: 0xb3c6f690,
+ 							Value: &SensorParameter{Boolean: false}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -1938,7 +1938,7 @@
+ 						{Key: 0xb3c6f690,
+ 							Value: &SensorParameter{Boolean: false}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -2101,7 +2101,7 @@
+ 						{Key: 0xb3c6f690,
+ 							Value: &SensorParameter{Boolean: false}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -2125,7 +2125,7 @@
+ 						{Key: 0xb3c6f690,
+ 							Value: &SensorParameter{Boolean: false}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -2202,7 +2202,7 @@
+ 						{Key: 0xb3c6f690,
+ 							Value: &SensorParameter{Boolean: false}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -2223,7 +2223,7 @@
+ 						{Key: 0xb3c6f690,
+ 							Value: &SensorParameter{Boolean: false}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+--- a/v2/internal/bap/fist_of_crota.go
++++ b/v2/internal/bap/fist_of_crota.go
+@@ -53,7 +53,7 @@
+ 	}
+ 	definition.Checkpoints = spec.checkpointPolicy(fistOfCrotaSelection, map[string]checkpointEncounter{
+ 		"grotto": {Scene: checkpointScenePolicy{Index: 120, Registry: storyCommonRegistry, EntryPhaseIndex: 1,
+-			SpawnPointName: 0xc9ca884f}, Phases: []string{"approach", "boss"}},
++			SpawnGroupName: 0xc9ca884f}, Phases: []string{"approach", "boss"}},
+ 	}, 4*time.Second, fistOfCrotaLifetime)
+ 	return definition
+ }
+--- a/v2/internal/bap/undying_mind.go
++++ b/v2/internal/bap/undying_mind.go
+@@ -386,7 +386,7 @@
+ 	if name == "upper" && snapshot["scene"] == "lower" && snapshot["lowerCleared"] == true && snapshot["upperCleared"] != true {
+ 		// The original guide keeps this restriction until the later Oculator
+ 		// terminal. Native00c08078's map getter feeds restriction/last-standing;
+-		// spawn selection uses the separate SpawnOverrideSlice/SpawnPointName.
++		// spawn selection uses the separate SpawnOverrideSlice/SpawnGroupName.
+ 		// Keep the owned lower map while the upper objective is already shown.
+ 		// Actual upper arrival publishes its own map25 lifetime normally.
+ 		lifetime.MapBubble = 13
+--- a/v2/internal/bap/wolves_gambit_test.go
++++ b/v2/internal/bap/wolves_gambit_test.go
+@@ -1339,7 +1339,7 @@
+ 			phaseHash := wolvesWord(t, raw, "80fe00cd", 0xa40+int(tc.phase)*8)
+ 			if err != nil || life.MapBubble != tc.mapBubble || life.Phase != ActivityLifetimeInitial ||
+ 				life.PhaseIndex != tc.phase || life.PhaseHash != phaseHash ||
+-				life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
++				life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
+ 				t.Fatal("generated checkpoint lifetime has wrong authored map or phase/spawn", life, err)
+ 			}
+ 		})
+@@ -1371,7 +1371,7 @@
+ 	}
+ 	life, err := readActivityLifetimeRecord(records[StorySensorKey{storyCommonRegistry, 16, 3}])
+ 	if err != nil || life.MapBubble != 4 || life.Phase != ActivityLifetimeInitial || life.PhaseIndex != 3 ||
+-		life.PhaseHash != 0x43eacce8 || life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
++		life.PhaseHash != 0x43eacce8 || life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
+ 		t.Fatal("generated Ruling House lifetime changed map or phase/spawn", life, err)
+ 	}
+ }
+--- a/v2/internal/bap/checkpoint_definition.go
++++ b/v2/internal/bap/checkpoint_definition.go
+@@ -71,14 +71,14 @@
+ 	Registry        uint32
+ 	EntryPhaseIndex int32
+ 	// Optional authored spawn-point group. Zero preserves the activity default.
+-	SpawnPointName uint32
++	SpawnGroupName uint32 `json:"SpawnPointName"`
+ }
+ 
+ // The lifetime controller constrains native spawn selection to this named
+ // group in the current slice. The client still chooses a safe authored point.
+ func (p checkpointScenePolicy) applySpawnOverride(life *ActivityLifetimeState) {
+-	if p.SpawnPointName != 0 && p.SpawnPointName != EmptyDefinitionHash {
+-		life.SpawnOverrideSlice, life.SpawnPointName = p.Index, p.SpawnPointName
++	if p.SpawnGroupName != 0 && p.SpawnGroupName != EmptyDefinitionHash {
++		life.SpawnOverrideSlice, life.SpawnGroupName = p.Index, p.SpawnGroupName
+ 	}
+ }
+ 
+--- a/v2/internal/bap/story_effect_commands.go
++++ b/v2/internal/bap/story_effect_commands.go
+@@ -31,7 +31,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -96,7 +96,7 @@
+ 					MapBubble:          6,
+ 					Parameters:         []ActivityLifetimeParameter{},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -157,7 +157,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -180,7 +180,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -544,7 +544,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -847,7 +847,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -896,7 +896,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -916,7 +916,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -965,7 +965,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -1590,7 +1590,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -1789,7 +1789,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -1819,7 +1819,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -1839,7 +1839,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -1888,7 +1888,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: true}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -2004,7 +2004,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: false}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -2446,7 +2446,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: false}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -3010,7 +3010,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: false}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -3159,7 +3159,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: false}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -3179,7 +3179,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: false}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+@@ -3244,7 +3244,7 @@
+ 					Parameters: []ActivityLifetimeParameter{{Key: 0x6620573f,
+ 						Value: &SensorParameter{Boolean: false}}},
+ 					SpawnOverrideSlice: -1,
+-					SpawnPointName:     EmptyDefinitionHash,
++					SpawnGroupName:     EmptyDefinitionHash,
+ 					Unknown4D0:         false,
+ 					Unknown4D4:         0.0,
+ 					Unknown4D8:         -1,
+--- a/v2/internal/bap/silent_fang_test.go
++++ b/v2/internal/bap/silent_fang_test.go
+@@ -277,7 +277,7 @@
+ 			}
+ 			life := commands[0].State.(ActivityLifetimeState)
+ 			if scene == "highway" && earned {
+-				if life.SpawnOverrideSlice != 112 || life.SpawnPointName != silentFangHighwaySpawn {
++				if life.SpawnOverrideSlice != 112 || life.SpawnGroupName != silentFangHighwaySpawn {
+ 					t.Fatal("earned checkpoint lost its source spawn", life)
+ 				}
+ 			} else if life.SpawnOverrideSlice != -1 {
+--- a/v2/internal/bap/cayde_stash_checkpoint_objective_test.go
++++ b/v2/internal/bap/cayde_stash_checkpoint_objective_test.go
+@@ -165,7 +165,7 @@
+ 	state = runtime.Snapshot().State
+ 	if !found || objective.Phase != 3 || state["phase"] != "climb" || state["bridgePowered"] != true ||
+ 		state["climbCheckpoint"] == true || state["selectedLift"] != "b" ||
+-		life.SpawnOverrideSlice != 8 || life.SpawnPointName != 0x4fbe0667 {
++		life.SpawnOverrideSlice != 8 || life.SpawnGroupName != 0x4fbe0667 {
+ 		t.Fatal("fresh climb reentry lost the earned cue or advanced recovery", state, objective, life)
+ 	}
+ 	send("strike.trigger", map[string]any{"name": "checkpoint", "epoch": oldEpoch, "observationEpoch": oldObservation})
+--- a/v2/internal/bap/silent_fang.go
++++ b/v2/internal/bap/silent_fang.go
+@@ -58,7 +58,7 @@
+ 	}
+ 	d.Checkpoints = spec.checkpointPolicy(silentFangSelection, map[string]checkpointEncounter{
+ 		"highway": {Scene: checkpointScenePolicy{Index: 112, Registry: storyCommonRegistry,
+-			EntryPhaseIndex: 2, SpawnPointName: silentFangHighwaySpawn}, Phases: []string{"reach-highway", "captain", "wave-1", "wave-2", "wave-3"}},
++			EntryPhaseIndex: 2, SpawnGroupName: silentFangHighwaySpawn}, Phases: []string{"reach-highway", "captain", "wave-1", "wave-2", "wave-3"}},
+ 	}, 4*time.Second, silentFangLifetime)
+ 	return d
+ }
+@@ -166,7 +166,7 @@
+ 		life.PhaseIndex, life.PhaseHash = 0, silentFangPhases[0]
+ 	}
+ 	if life.MapBubble == 14 && snapshot["highwayReached"] == true && snapshot["completed"] != true {
+-		checkpointScenePolicy{Index: 112, SpawnPointName: silentFangHighwaySpawn}.applySpawnOverride(&life)
++		checkpointScenePolicy{Index: 112, SpawnGroupName: silentFangHighwaySpawn}.applySpawnOverride(&life)
+ 	}
+ 	commands := []storySensorCommand{
+ 		{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: life},
+--- a/v2/internal/bap/story_initial_scene_lifetime_test.go
++++ b/v2/internal/bap/story_initial_scene_lifetime_test.go
+@@ -87,7 +87,7 @@
+ 							t.Fatal("complete native lifetime", err)
+ 						}
+ 						if life.MapBubble != scene.MapBubble || life.Phase != ActivityLifetimeInitial ||
+-							life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
++							life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
+ 							t.Fatalf("cold scene%d/map%d borrowed a phase map or advanced admission: %+v", index, scene.MapBubble, life)
+ 						}
+ 						if core.Story != nil && (core.Story.Ready || core.Story.Started) {

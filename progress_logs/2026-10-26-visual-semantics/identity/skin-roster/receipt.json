@@ -1,0 +1,88 @@
+{
+  "case_id": "identity.appearance.SkinColor",
+  "status": "qualified_native_roster_palette_A_B_A_root_reviewed",
+  "claim": "SkinColor changes visible facial skin tone in the clean roster model; native selector2349 produces darker brown skin and2350 lighter tan skin for this fixed Human masculine fixture.",
+  "field": {
+    "symbol": "bapwire.Appearance.SkinColor",
+    "encoding": "biased signed16",
+    "appearance_bit_offset": 40,
+    "appearance_width": 16,
+    "appearance_changed_bits": [
+      54,
+      55
+    ]
+  },
+  "values": [
+    2349,
+    2350,
+    2349
+  ],
+  "held": {
+    "character_key": "200000000ef35ec8",
+    "character_id": "titan-light8",
+    "class_race_gender": [
+      "titan",
+      "human",
+      "masculine"
+    ],
+    "helmet_mode": 1,
+    "level": 2,
+    "light": 8,
+    "full_appearance_except_skin": "exactly equal",
+    "gear": "same original armed seed loadout",
+    "view": "same selected Titan native roster, same cursor, same runtime/profile, no camera/controller input between A/B/A",
+    "scene": "same native roster background/lighting; ordinary avatar idle animation continues"
+  },
+  "native_publication": {
+    "trace": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/trial-001/server/roster-probe-traces/decrypted_bap.jsonl",
+    "frames": [
+      11,
+      42,
+      51
+    ],
+    "parent_type": 3,
+    "token": "7d473c17",
+    "full_original_card_receipt": "original-cards.json",
+    "full_card_body_length": 891,
+    "body_changed_bits_A_B": [
+      148,
+      149
+    ],
+    "A_equals_restored_A": true,
+    "appearance_start_bit_in_card": 94,
+    "frame11_path": "ordinary native C00ce response",
+    "frame42_51_path": "private bounded keepalive-triggered fullP3 MsgResourceList, existing roster builder, fresh sequences1/2"
+  },
+  "images": [
+    {
+      "path": "skin-probe-A1.png",
+      "sha256": "50ffcc75cbf1976b58b3e3a38d043e92fa57feecf8bff8504f984cb3fc23658e"
+    },
+    {
+      "path": "skin-probe-B1.png",
+      "sha256": "1755e1878d647fa1d4eced085d83c40ffb215dbec837bace6af2714c47b88e91"
+    },
+    {
+      "path": "skin-probe-A2.png",
+      "sha256": "fefb76500c99e0fc90772106e68c98c030cfd58d53879a464630a26ced0a1e0c"
+    }
+  ],
+  "private_adapter": "../private-roster-refresh-probe.json",
+  "adapter_source": "../private-roster-overlay-source.json",
+  "baseline_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "server_binary_sha256": "11a6b7670cb3c210e5128cdda9a332b7b7d4e788a3c2f02fb187813585df5134",
+  "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+  "limits": [
+    "Scope is this roster palette consumer and compatible Human masculine face584. This does not prove every color ID, race, sex, imported path, zone predicate or appearance leaf.",
+    "Earlier bloomed Character preview and Hunter-pose roster qualification are excluded from this controlled block.",
+    "No earned progression/gear claim. Human race plus complete compatible native-created appearance was disclosed combined qualification and then held fixed.",
+    "Native ordinal associations do not independently establish causal class/race/sex changes."
+  ],
+  "immutable_snapshot": {
+    "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/trial-001/cases/skin-roster-001",
+    "manifest": "snapshot-manifest.json",
+    "native_frame_subset": "original-native-frames.jsonl",
+    "completed_boundary_frame": 51,
+    "policy": "Created once with refusal on existing path; files0444/directory0555; content hashes freeze every original independently of active trace"
+  }
+}

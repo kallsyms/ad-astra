@@ -1,0 +1,156 @@
+--- receiver011
++++ receiver013
+@@ -10,6 +10,7 @@
+ from rpcs3_assist_probe import process_identity
+ from rpcs3_sensor_catalog import catalog
+ from rpcs3ctl import PineClient
++from rpcs3_ammo_pickups import checked_pointer
+ 
+ 
+ UUID = "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+@@ -28,9 +29,11 @@
+ 
+ 
+ def pointer(value, size=4):
+-    if value % 4 or not 0x10000 <= value < 0x70000000 - size:
+-        raise RuntimeError(f"unqualified pointer/range {value:08x}+{size:x}")
+-    return value
++    # Shared guest-pointer domain only. Actual assets require their exact
++    # source-declared size/type/self-reference below; readability is not type.
++    if not isinstance(value, int) or not isinstance(size, int) or size < 0:
++        raise RuntimeError("invalid pointer/extent type")
++    return checked_pointer(value, size)
+ 
+ 
+ def bucket(handle):
+@@ -44,11 +47,18 @@
+ 
+ 
+ class Resources:
+-    def __init__(self, client):
++    def __init__(self, client, evidence):
+         self.client = client
+-        self.root = pointer(client.read("read32", POOL))
+-        self.tables = pointer(client.read("read32", self.root))
+         self.links = []
++        self.extents = []
++        self.roots = {}
++        evidence["resource_links"] = self.links
++        evidence["asset_bounds"] = self.extents
++        evidence["resource_roots_raw"] = self.roots
++        self.roots["root"] = client.read("read32", POOL)
++        self.root = pointer(self.roots["root"])
++        self.roots["tables"] = client.read("read32", self.root)
++        self.tables = pointer(self.roots["tables"])
+ 
+     def resolve(self, handle):
+         if handle == 0xFFFFFFFF:
+@@ -56,18 +66,44 @@
+         index = bucket(handle)
+         if not 0 <= index <= 0x3FFF:
+             raise RuntimeError("native reference bucket outside qualified bounds")
+-        table = pointer(self.tables + index * 64, 64)
++        link = {"handle": handle, "bank": index, "stage": "descriptor"}
++        self.links.append(link)
++        link["table"] = self.tables + index * 64
++        table = pointer(link["table"], 64)
+         data, stride, mask = self.client.read_many([
+             ("read32", table + 0x10), ("read32", table + 0x30), ("read32", table + 0x34),
+         ])
++        link.update(data=data, stride=stride, mask=mask, stage="slot")
+         if not 0 < stride <= 1 << 20:
+             raise RuntimeError("selected native resource has invalid stride")
+-        slot = pointer(data + (handle & 0x1FFF) * stride, 12)
++        link["slot"] = data + (handle & 0x1FFF) * stride
++        slot = pointer(link["slot"], 12)
+         indirect = self.client.read("read32", slot + 8)
+-        resolved = pointer((slot - (indirect & mask)) & 0xFFFFFFFF)
+-        self.links.append({"handle": handle, "table": table, "data": data, "stride": stride,
+-                           "mask": mask, "slot": slot, "indirect": indirect, "resolved": resolved})
++        link.update(indirect=indirect, resolved=(slot - (indirect & mask)) & 0xFFFFFFFF,
++                    stage="resolved")
++        resolved = pointer(link["resolved"])
++        link["stage"] = "complete"
+         return resolved
++
++    def asset(self, handle, size, class_offset, expected_class, tag_offset=None, expected_tag=None):
++        root = self.resolve(handle)
++        # Validate the complete known source span BEFORE reading its headers.
++        pointer(root, size)
++        if not 0 <= class_offset <= size - 4 or (tag_offset is not None and not 0 <= tag_offset <= size - 4):
++            raise RuntimeError("selected asset header offset exceeds its declared source extent")
++        addresses = [root, root + class_offset]
++        expected = [size, expected_class]
++        if tag_offset is not None:
++            addresses.append(root + tag_offset)
++            expected.append(expected_tag)
++        observed = self.client.read_many([("read32", address) for address in addresses])
++        bound = {"handle": handle, "root": root, "bytes": size, "addresses": addresses,
++                 "expected": expected, "observed": observed}
++        self.extents.append(bound)
++        if observed != expected:
++            raise RuntimeError("selected asset size/type/self-reference differs from exact source")
++        pointer(root, size)
++        return root
+ 
+     def verify(self):
+         if self.client.read_many([("read32", POOL), ("read32", self.root)]) != [self.root, self.tables]:
+@@ -79,6 +115,9 @@
+             ])
+             if actual != [link[key] for key in ("data", "stride", "mask", "indirect")]:
+                 raise RuntimeError("selected native resource indirection changed")
++        for asset in self.extents:
++            if self.client.read_many([("read32", address) for address in asset["addresses"]]) != asset["observed"]:
++                raise RuntimeError("selected asset header/type/source changed")
+ 
+ 
+ def check_process(client, expected):
+@@ -106,8 +145,7 @@
+     entry = matches[0]
+     evidence["sensor"] = entry
+     f6 = pointer(entry["resource_address"], 0x1E0)
+-    resources = Resources(client)
+-    evidence["resource_links"] = resources.links
++    resources = Resources(client, evidence)
+     resource_base = resources.resolve(entry["resource_handle"])
+     if not 0 <= f6 - resource_base < 1 << 20:
+         raise RuntimeError("F6 catalog resource offset is outside qualified bounds")
+@@ -119,7 +157,9 @@
+     definition_handle, definition_offset = client.read_many([("read32", f6), ("read32", f6 + 4)])
+     if definition_offset != 0x220:
+         raise RuntimeError("F6 definition offset differs from the placed source")
+-    definition = pointer(resources.resolve(definition_handle) + definition_offset, 0x48)
++    definition_root = resources.asset(definition_handle, 749, 0x228, 0x80802286,
++                                      0x220, 0x80C3E01B)
++    definition = pointer(definition_root + definition_offset, 0x48)
+     evidence["F6_definition"] = definition
+     if client.read("read32", definition + 0x44) != 0x99E41606:
+         raise RuntimeError("F6 does not name the selected authored film")
+@@ -143,7 +183,7 @@
+         component, view_offset, metadata_handle, datum, runtime_offset, native_class = values
+         if view_offset != 25440 or runtime_offset != 0 or native_class != provider_class:
+             continue
+-        metadata = resources.resolve(metadata_handle)
++        metadata = resources.asset(metadata_handle, 512, 8, 0x80800957)
+         size, relative = client.read_many([("read32", metadata + 0xC), ("read32", metadata + 0x10)])
+         observed["metadata"] = metadata
+         observed["metadata_count_relative"] = [size, relative]
+@@ -158,7 +198,8 @@
+         source_handle, source_offset = client.read_many([("read32", receiver), ("read32", receiver + 4)])
+         observed["receiver"] = receiver
+         observed["receiver_definition_ref"] = [source_handle, source_offset]
+-        source = resources.resolve(source_handle)
++        source = resources.asset(source_handle, 39932, 25364 + 8, 0x80802B63,
++                                 25364, 0x80C3E02E)
+         if source_offset != 25364 or source != resources.resolve(component):
+             continue
+         provider_definition = pointer(source + source_offset, 0x40)
+@@ -218,7 +259,7 @@
+             "sensor": entry, "F6_definition": definition, "film_manager": manager, "film_count": count,
+             "selected": selected, "raw_F6_and_provider_words": raw,
+             "predicate_busy": busy, "predicted_branch": "configured-transition" if mode == 0 else "direct-request",
+-            "resource_roots": {"root": resources.root, "tables": resources.tables}, "resource_links": resources.links,
++            "resource_roots": {"root": resources.root, "tables": resources.tables}, "resource_links": resources.links, "asset_bounds": resources.extents,
+             "limits": ["Source-predicted branch from bounded reads,not execution tracing.",
+                        "PINE batches are not atomic; whole source/owner/Started and original visual gates remain separate.",
+                        "No guest call/write/controller action; no stop/drain/audio or visual effect inferred."]}

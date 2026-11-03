@@ -1,0 +1,177 @@
+{
+  "date": "2026-10-27",
+  "owner": "actors",
+  "purpose": "Compare smaller existing normal enemy contexts before selecting a fresh F2 Shield fixture. No runtime or new build.",
+  "case_id": "actors::dynamic.actor.shieldVitality",
+  "captain": {
+    "sensor": "4c63792c:F2:45",
+    "name": "sq_objective_fallen03c__captain_major",
+    "config": "80cb92a3",
+    "descriptor_offset": 2660,
+    "map_context_index": 19,
+    "parent_sensor": "4c63792c:F1:44",
+    "parent_config": "80cb92ef",
+    "parent_descriptor_offset": 996,
+    "parent_template": "80cb92b0",
+    "member_name": "captain_major",
+    "member_fnv1": "3f823af5",
+    "member_alternatives": {
+      "name_hash": "3f823af5",
+      "alternatives": [
+        [
+          "80cd05b8"
+        ],
+        [
+          "80cd05b8"
+        ],
+        [
+          "80cd05b8"
+        ]
+      ]
+    },
+    "entity": "80cd05b8",
+    "damage": "80cd05bb",
+    "existing_reader_contract": {
+      "entity": 2160919992,
+      "damage": 2160919995,
+      "definition_offset": 2000,
+      "pools": 3,
+      "body": 0,
+      "offsets": [
+        1200,
+        1204,
+        1208,
+        1268,
+        1308,
+        1348
+      ],
+      "guards": {
+        "652": 3,
+        "656": 528,
+        "1184": 3,
+        "1188": 2155882719,
+        "1192": 0,
+        "1196": 0,
+        "692": 3,
+        "696": 520,
+        "1216": 3,
+        "1220": 2155883569,
+        "1224": 0,
+        "1228": 0
+      },
+      "sections": [
+        {
+          "name": 1845389165,
+          "kind": 0,
+          "pool": 0
+        },
+        {
+          "name": 3448274439,
+          "kind": 3,
+          "pool": 1
+        },
+        {
+          "name": 2637485245,
+          "kind": 3,
+          "pool": 2
+        }
+      ],
+      "entity_sha256": "8702b71beabe411ebd544aa7df56ad2646a16dc60422065d5e1ded5e0cc9f432",
+      "damage_sha256": "eb447ffda517f3b593b5b7dc2d4c2fa0d97410868e1a28c77176e7f4a19179d4"
+    },
+    "advantage": "Same qualified Lair/Refinery route and level40 starter fixture. Source commands already route parent selector15/attachment13 and enable exact actor45.",
+    "not_ready": "The exact base damage resource contains Body kind0/pool0 and kind3/pools1,2. It supplies no kind1 Shield pool. Entity input/output bindings refer to other attached components, but no independently recovered shield-kind binding was established in this bounded read.",
+    "limit": "This does not prove the Captain cannot acquire an elemental shield through another authored/runtime component. Species, major naming or an expected blue bar cannot qualify F2 field9 without that exact pool/native consumer."
+  },
+  "minotaur": {
+    "source": "captures/ps3/analysis/20261009-ordinary-enemy-vitality/winters-run-defense-layout-contracts.json",
+    "entity": "80ff5374",
+    "damage": "80ff5450",
+    "base_sections": [
+      [
+        "6dfe676d",
+        0,
+        0
+      ],
+      [
+        "cd887e07",
+        3,
+        1
+      ],
+      [
+        "9d34d4bd",
+        3,
+        2
+      ],
+      [
+        "fabeb0e9",
+        4,
+        3
+      ],
+      [
+        "7b574142",
+        4,
+        4
+      ],
+      [
+        "27f89541",
+        4,
+        5
+      ]
+    ],
+    "existing_binding": "95ea1a17:F1:7 sq_wave01_minotaur, template80fe1b5e; source alternatives are not a currently bound F2 observer.",
+    "catalog_f2_candidates": "726e51de:F2:7/9/11 sq_raid_phase00_[left/right/center]_leader__minotaurs are adjacent raid-entrance resources, not the qualified strike defense actor.",
+    "not_ready": "No kind1 Shield section in the retained base contract, no exact F2 binding to the defense subject, and no existing owned route/fixture advantage over Lair."
+  },
+  "selection": {
+    "candidate": "Crota cbf226c5:F2:10",
+    "why": "Only compared context with positive exact kind1/pool1 proof, full current registered source receipt, existing five-pool reader, qualified measured Finale route and historical genuine gun-damage/recovery observations.",
+    "scope": "Visible Shield partial depletion and natural recovery while Body remains unchanged. No sword, break/stun, kill or reward requirement.",
+    "fixture_preference": "Reuse an existing qualified level40/equipment fixture and ordinary gun. Do not create a new Thunderlord or assume Power1 sensitivity. Equipment has been asked for the exact existing fixture/receipt; current actor baseline is disclosed level40/Light1 with valid starter only.",
+    "pending": "Existing qualified loadout fixture facts, followed by a new exact path/hash-pinned owned Resume5 checkpoint preparation. No serving hook/reader/framework is proposed.",
+    "plan": "f2-shield-plan-001.md"
+  },
+  "sources": [
+    {
+      "path": ".d1/static-encounter-semantics-20261008/lair-tags/80cb92a3_ref-80800861_type-10_subtype-00.bin",
+      "bytes": 2886,
+      "sha256": "34e46fa076d2cc6808c43ba170de93d11cbd911708a245e564fd6716f7fb60b8"
+    },
+    {
+      "path": ".d1/static-encounter-semantics-20261008/lair-tags/80cb92ef_ref-80800861_type-10_subtype-00.bin",
+      "bytes": 1207,
+      "sha256": "d367f7dacfa2ee5342816f8165245c0a0d24aa97b13220cd727000d7f1ad4f0f"
+    },
+    {
+      "path": ".d1/static-encounter-semantics-20261008/lair-tags/80cb92b0_ref-808012d9_type-10_subtype-00.bin",
+      "bytes": 2784,
+      "sha256": "7576074fcd208992f267a0ecccbed04957aeb8daab5d161a6595d1252e78db24"
+    },
+    {
+      "path": ".d1/static-encounter-semantics-20261008/lair-tags/80cd05b8_ref-80800734_type-10_subtype-00.bin",
+      "bytes": 28772,
+      "sha256": "8702b71beabe411ebd544aa7df56ad2646a16dc60422065d5e1ded5e0cc9f432"
+    },
+    {
+      "path": ".d1/story-silent-fang217-normal1-20261013/damage-tags/80cd05bb_ref-80800861_type-10_subtype-00.bin",
+      "bytes": 6956,
+      "sha256": "eb447ffda517f3b593b5b7dc2d4c2fa0d97410868e1a28c77176e7f4a19179d4"
+    },
+    {
+      "path": "captures/ps3/analysis/20261009-ordinary-enemy-vitality/winters-run-defense-layout-contracts.json",
+      "bytes": 22030,
+      "sha256": "6e75f3d79c1da82c99f25176d3a1ff5bc16f0c41cac0bc871182c308e27a3db2"
+    },
+    {
+      "path": "v2/internal/bap/content/winters-run_sensor_catalog.json",
+      "bytes": 1474555,
+      "sha256": "8289a0c372e65f4411d65635c88f77e882453de9f762974edbd3e1ecf31a6c53"
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_effect_commands.go",
+      "bytes": 68696,
+      "sha256": "ab92d377a420e2d1e438c2fa6d70117d12a831a3e57acaed9889110c87c33132"
+    }
+  ],
+  "runtime_stopped": true
+}

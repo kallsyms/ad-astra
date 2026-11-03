@@ -1,0 +1,139 @@
+package bap
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestVisualReferenceKindIndependentOriginalAndSparseControl(t *testing.T) {
+	original, err := os.ReadFile(os.Getenv("D1_REFERENCE_KIND_ORIGINAL"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sum := sha256.Sum256(original); hex.EncodeToString(sum[:]) != "f88d1367b3adf6aedea1c4085233b65a88469dadcd69cbf46f3a3143fefc8ae8" {
+		t.Fatal("independent complete selected fixture changed")
+	}
+	header, entries, present, err := decodeSelectedReferencePrefix(original)
+	if err != nil || !present || header == nil || *header != 62 {
+		t.Fatal("independent header differs", err)
+	}
+	found := false
+	for _, e := range entries {
+		if e.Slot == 93 {
+			found = true
+			if e.Kind == nil || *e.Kind != 0x8e0e || e.Key == nil || *e.Key != 0x60000019d4579372 ||
+				e.Meta[0] == nil || *e.Meta[0] != 1 || e.Meta[1] == nil || *e.Meta[1] != 57 || e.Meta[2] == nil || *e.Meta[2] != 0 {
+				t.Fatal("independent target reference differs")
+			}
+		}
+	}
+	if !found {
+		t.Fatal("independent target slot absent")
+	}
+	outputs := make(map[string][]byte)
+	for _, phase := range []struct {
+		name string
+		kind int
+	}{{"A", 0x8e0e}, {"B", 0x8e17}, {"A2", 0x8e0e}} {
+		body, err := visualReferenceKindBody(phase.kind)
+		if err != nil || len(body) != 205 {
+			t.Fatal("unexpected sparse extent", len(body), err)
+		}
+		h, refs, ok, err := decodeSelectedReferencePrefix(body)
+		if err != nil || !ok || h != nil || len(refs) != 1 || refs[0].Slot != 93 || refs[0].Kind == nil || int(*refs[0].Kind) != phase.kind || refs[0].Key != nil || refs[0].Meta != [3]*int32{} {
+			t.Fatal("sparse body changed held metadata/header", err)
+		}
+		outputs[phase.name] = body
+	}
+	if bytes.Equal(outputs["A"], outputs["B"]) || !bytes.Equal(outputs["A"], outputs["A2"]) {
+		t.Fatal("treatment or restoration differs")
+	}
+	if directory := os.Getenv("D1_REFERENCE_KIND_ORACLE_DIR"); directory != "" {
+		if err := os.Mkdir(directory, 0755); err != nil {
+			t.Fatal(err)
+		}
+		for phase, body := range outputs {
+			if err := os.WriteFile(filepath.Join(directory, phase+".selected.bin"), body, 0644); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+}
+func TestVisualReferenceKindInputsRequireExactPublishControl(t *testing.T) {
+	values := map[string]any{
+		"anchor_node": 0, "anchor_step": 0,
+		"expected_last_published_reference_kind": 0x8e0e, "next_reference_kind": 0x8e17,
+		"expected_last_published_reference_body_sha256": "4c48a2e11bbf90560bfe5b6c24ae33eabd309b3cf5f1eff1853da2aae4abcc3a",
+	}
+	request := func(changes map[string]any) visualSemanticsProbeRequest {
+		copy := make(map[string]any)
+		for key, value := range values {
+			copy[key] = value
+		}
+		for key, value := range changes {
+			copy[key] = value
+		}
+		body, err := json.Marshal(copy)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return visualSemanticsProbeRequest{Domain: visualReferenceKindDomain, Action: "publish",
+			Field: "/References/93/Kind", BaselineID: "raw-kind-review", Value: body}
+	}
+	if _, err := visualReferenceKindInputs(request(nil)); err != nil {
+		t.Fatal(err)
+	}
+	for _, trial := range []map[string]any{
+		{"anchor_node": 2}, {"anchor_step": 1}, {"anchor_node": nil},
+		{"expected_last_published_reference_kind": 0}, {"next_reference_kind": -1},
+		{"next_reference_kind": 0x10000}, {"next_reference_kind": nil},
+		{"expected_last_published_reference_body_sha256": "bad"},
+	} {
+		if _, err := visualReferenceKindInputs(request(trial)); err == nil {
+			t.Fatal("unreviewed control accepted", trial)
+		}
+	}
+	for _, action := range []string{"inspect", "capture", "restore", "unknown", ""} {
+		r := request(nil)
+		r.Action = action
+		if _, err := visualReferenceKindInputs(r); err == nil {
+			t.Fatal("non-publish action accepted", action)
+		}
+	}
+	r := request(nil)
+	r.Field = "/Talents/XP/0"
+	if _, err := visualReferenceKindInputs(r); err == nil {
+		t.Fatal("unrelated field accepted")
+	}
+}
+
+func TestVisualReferenceKindSourceFixtureHashes(t *testing.T) {
+	var item db.Item
+	if err := json.Unmarshal([]byte(`{"id":"60000019d4579372","owner_account_id":"local-account","character_id":"titan-light8","runtime_key_hex":"60000019d4579372","public_hash":481987224,"raw_bap_kind":36366,"name":"Khvostov 7G-02","bucket":"primary","container":"backpack","power_level":1,"stack_count":1,"locked":false,"created_at":"2026-10-26T23:51:46.610866144Z","updated_at":"2026-10-27T09:30:45.756633682Z"}`), &item); err != nil {
+		t.Fatal(err)
+	}
+	if visualEquipmentSHA(item) != "ae4ea95780efc5390796d53c26c9c369c7dd2c70b8ef3eb929178a8d2d56e4b7" {
+		t.Fatal("exact independent item fixture JSON differs")
+	}
+	var reference db.SelectedItemReference
+	if err := json.Unmarshal([]byte(`{"character_id":"titan-light8","runtime_key_hex":"60000019d4579372","raw_bap_kind":36366,"slot":93,"selected_count":62,"meta0":1,"meta1":57,"meta2":0,"source":"stored-inventory","created_at":"2026-10-28T17:27:23.058112665Z","updated_at":"2026-10-28T17:27:23.058112665Z"}`), &reference); err != nil {
+		t.Fatal(err)
+	}
+	if visualEquipmentSHA(reference) != "13277a888654ebcb6155b8505e3b9c4957b44bfef3e11602f48c55919c5c8d5e" {
+		t.Fatal("exact independent reference fixture JSON differs")
+	}
+	var talents investment.TalentState
+	if err := json.Unmarshal([]byte(`{"itemLevel":1,"requiredLevel":1,"qualityLevel":0,"grid":279,"progression":-1,"xp":[0,0,0],"nodes":[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"rolls":[0,0,0,0,0,0,0,0],"abilities":[[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[-1,-1,-1],[-1,-1,-1]]}`), &talents); err != nil {
+		t.Fatal(err)
+	}
+	if visualEquipmentSHA(talents) != "91cee4dd39948ef48916dd91def4270879c954a97e6ed24f475d22869447bde1" {
+		t.Fatal("exact independent talents fixture JSON differs")
+	}
+}

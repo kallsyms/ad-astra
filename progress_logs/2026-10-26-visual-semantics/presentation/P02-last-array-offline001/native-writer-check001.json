@@ -1,0 +1,176 @@
+{
+  "status": "PASS pristine complete F35 decode of three actual written S05 bodies",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "input_stdout_sha256": "623066b60a738817de6a9a7e72f96df2f998e6cdbada396d33e7b8c343096c1b",
+  "records": [
+    {
+      "case_id": "loot-leg-0",
+      "body_sha256": "7a3f5a249a76dfe44a688e3268d3d76e92caf1a207d20a85184f87c2392ef969",
+      "body_bytes": 28,
+      "header": {
+        "epoch": 0,
+        "sequence": 1,
+        "stream_start": 0
+      },
+      "record_keys": [
+        [
+          "ead551eb",
+          35,
+          6,
+          90
+        ]
+      ],
+      "bits": 90,
+      "reset": 0,
+      "authority": 1,
+      "fields": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 1
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2166136261
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "6",
+              "present": true,
+              "value": 32767
+            }
+          ]
+        },
+        {
+          "offset": "c",
+          "present": true,
+          "value": 2147483648
+        }
+      ],
+      "raw_hex": "702393b8a01fffe000000000"
+    },
+    {
+      "case_id": "loot-leg-1",
+      "body_sha256": "69897f9242268440041c21db57939855f7075006b9b3619ef8fb4c1cad072c27",
+      "body_bytes": 28,
+      "header": {
+        "epoch": 0,
+        "sequence": 2,
+        "stream_start": 0
+      },
+      "record_keys": [
+        [
+          "ead551eb",
+          35,
+          6,
+          90
+        ]
+      ],
+      "bits": 90,
+      "reset": 0,
+      "authority": 1,
+      "fields": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 0
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2166136261
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "6",
+              "present": true,
+              "value": 32767
+            }
+          ]
+        },
+        {
+          "offset": "c",
+          "present": true,
+          "value": 2147483648
+        }
+      ],
+      "raw_hex": "502393b8a01fffe000000000"
+    },
+    {
+      "case_id": "loot-leg-2",
+      "body_sha256": "57b4b16aef1dea01f42c0851660ca5f4c134e0da32abdd86390eb520fdabac20",
+      "body_bytes": 28,
+      "header": {
+        "epoch": 0,
+        "sequence": 3,
+        "stream_start": 0
+      },
+      "record_keys": [
+        [
+          "ead551eb",
+          35,
+          6,
+          90
+        ]
+      ],
+      "bits": 90,
+      "reset": 0,
+      "authority": 1,
+      "fields": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 1
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2166136261
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "6",
+              "present": true,
+              "value": 32767
+            }
+          ]
+        },
+        {
+          "offset": "c",
+          "present": true,
+          "value": 2147483648
+        }
+      ],
+      "raw_hex": "702393b8a01fffe000000000"
+    }
+  ],
+  "sole_native_field_delta": "80802317+0 Boolean",
+  "restoration_exact": true,
+  "actual_API_envelopes_sha256": "a26d7c8fdb2f69298ea812efc48242083af328c2271e75e0b57d870c18530526",
+  "scope": "Offline writer/schema proof only; no gameplay/drop/pickup/native runtime result"
+}

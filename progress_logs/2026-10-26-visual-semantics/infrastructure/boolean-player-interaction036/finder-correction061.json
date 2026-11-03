@@ -1,0 +1,82 @@
+{
+  "id": "Boolean-linked-finder061-domain-and-primary-F12-correction",
+  "status": "Preparatory CPU-only reader; no runtime or field result",
+  "source_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/finder-source061.json",
+      "sha256": "33cc60c508ac318184139870de9779a79afc2ce77d76e5fb8806e29b1b4661e8",
+      "bytes": 15190
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/read_receiver061.py",
+      "sha256": "a29bb3d05f59e157d5a20007ed33f59da84233bd866cb5cae290770bbc405af3",
+      "bytes": 18776
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/test_reader061.py",
+      "sha256": "103b6072b152008ba88cc96978d614018abba4b192a9f00c70c9a90ae7dbd7e2",
+      "bytes": 11278
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/final-reader061.patch",
+      "sha256": "2c03489d557a2d1fbc8170aeb26873a36e3afd5049599149892d1833d7796eb6",
+      "bytes": 8793
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/final-controls061.patch",
+      "sha256": "48199bea0d294849233b84c6ad94387b847ff5a9b8cbaa962173b8ba80b2cf7e",
+      "bytes": 5213
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/definition-domain061.patch",
+      "sha256": "3dbec96932de5a91d9853d091bb4ef6074d07a11b3625e2be5ddd32552971464",
+      "bytes": 5253
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/preliminary-test061.patch",
+      "sha256": "3478c93939080ef504366dc6e57389431b7e11e708aac579f9eee805fb5a0e68",
+      "bytes": 1914
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/finder-validation060.json",
+      "sha256": "301f2b2ff655709c667b16688f7bdc7b80a07bc89da1f9c1656a3526e414c8fa",
+      "bytes": 3606
+    }
+  ],
+  "canonical_spans": {
+    "count": 25,
+    "all_byte_equal": true
+  },
+  "correction": [
+    "Frozen060 incorrectly imposed runtime arena on group+4 authored configuration;061 explicitly permits file-backed<80000000 only on that exact config and its type-hash records. Runtime resources/entities/groups/recipient retain60000000..68000000.",
+    "Preliminary061 widened both158110 references; independent review identified first as primary runtime F12. Exact5819e0 then proved+13c/+140 references same runtime resource+180. Final061 keeps both runtime, checks primary class80802236/definition8080295e/resourcehandle/full logical-player generation and exact received-record location.",
+    "Active logical-player bitmap and current pool generation are now checked; full handle derived with native flag-dependent layout and required by fallback F12+130.",
+    "TypeID0 is conservatively refused as indistinguishable from static pre-init registry0, without asserting0 invalid in the native type domain."
+  ],
+  "preservation": {
+    "frozen060_unchanged": true,
+    "preliminary061_reader_reproduces_from": "read_receiver060.py plus definition-domain061.patch",
+    "preliminary061_test_reproduces_from": "test_reader060.py plus preliminary-test061.patch",
+    "initial_new_domain_test_setup": "Initially still imported060; corrected import061 before reported controls. No live run."
+  },
+  "validation": {
+    "local_final_controls_exit": 0,
+    "local_methods": 10,
+    "local_seconds": 0.041,
+    "actual_image": "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+    "actual_image_methods": 10,
+    "actual_image_exit": 0,
+    "actual_image_seconds": 0.081,
+    "actual_image_network": "none",
+    "actual_image_GPU": false,
+    "actual_native_or_PINE": false,
+    "actual_image_name": "d1-infra-boolean-reader061-final-canary",
+    "container_removed_on_exit": true
+  },
+  "limits": [
+    "No pair launched, effective S01 namespace/override join or cached live receiver observed.",
+    "Unequal relation-code matrix remains refused. Numeric relationship1 carries no inferred retail label.",
+    "Constructor-cache/actual typed-map correspondence and all normal pair/death/wire guards remain necessary before a treatment.",
+    "No inventory, source behavior, native grade or aggregate builder changes."
+  ]
+}

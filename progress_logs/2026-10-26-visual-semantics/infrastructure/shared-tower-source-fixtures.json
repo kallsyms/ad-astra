@@ -1,0 +1,346 @@
+[
+  {
+    "lane": "environment",
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/environment/server/snapshots/tower-f40-004-closed.sqlite",
+    "sha256": "3e961e42080a557874de08a3000f0d27bba6baf46841809e2275b875234fb1d6",
+    "nonempty_tables": {
+      "account_currencies": 1,
+      "account_history": 1,
+      "account_offers": 1,
+      "account_preferences": 1,
+      "accounts": 1,
+      "activity_sessions": 8,
+      "character_equipment": 13,
+      "character_inventory_state": 1,
+      "characters": 1,
+      "containers": 4,
+      "item_talent_state": 20,
+      "items": 20,
+      "login_session_keys": 8,
+      "login_sessions": 8,
+      "resource_sequences": 12,
+      "runtime_key_high_water": 2,
+      "schema_migrations": 22,
+      "selected_item_references": 20
+    },
+    "nonempty_table_columns": {
+      "account_currencies": [
+        "account_id",
+        "public_hash",
+        "value"
+      ],
+      "account_history": [
+        "account_id",
+        "state_hex"
+      ],
+      "account_offers": [
+        "account_id",
+        "state_hex"
+      ],
+      "account_preferences": [
+        "account_id",
+        "state_hex",
+        "helmet_mode"
+      ],
+      "accounts": [
+        "id",
+        "display_name",
+        "parent_key_hex",
+        "selected_character_id",
+        "service_token_hex",
+        "created_at",
+        "updated_at"
+      ],
+      "activity_sessions": [
+        "id",
+        "account_id",
+        "character_id",
+        "kind",
+        "selected_account_token_hex",
+        "tower_phase",
+        "activity_endpoint",
+        "next_app_sequence",
+        "created_at",
+        "updated_at"
+      ],
+      "character_equipment": [
+        "character_id",
+        "bucket",
+        "item_id",
+        "created_at",
+        "updated_at"
+      ],
+      "character_inventory_state": [
+        "character_id",
+        "next_item_order"
+      ],
+      "characters": [
+        "id",
+        "account_id",
+        "runtime_key_hex",
+        "class",
+        "race",
+        "gender",
+        "level",
+        "light",
+        "power",
+        "appearance_json",
+        "progression_json",
+        "created_at",
+        "updated_at"
+      ],
+      "containers": [
+        "id",
+        "account_id",
+        "character_id",
+        "name",
+        "kind",
+        "created_at",
+        "updated_at"
+      ],
+      "item_talent_state": [
+        "item_id",
+        "state_json"
+      ],
+      "items": [
+        "id",
+        "owner_account_id",
+        "character_id",
+        "runtime_key_hex",
+        "public_hash",
+        "raw_bap_kind",
+        "name",
+        "bucket",
+        "container",
+        "power_level",
+        "stack_count",
+        "locked",
+        "created_at",
+        "updated_at"
+      ],
+      "login_session_keys": [
+        "token_hash",
+        "key_hex",
+        "mac_key_hex"
+      ],
+      "login_sessions": [
+        "token_hash",
+        "account_id",
+        "expires_ms"
+      ],
+      "resource_sequences": [
+        "session_id",
+        "parent_type",
+        "parent_key_hex",
+        "next_sequence"
+      ],
+      "runtime_key_high_water": [
+        "resource_type",
+        "last_key"
+      ],
+      "schema_migrations": [
+        "version",
+        "name",
+        "applied_at"
+      ],
+      "selected_item_references": [
+        "character_id",
+        "runtime_key_hex",
+        "raw_bap_kind",
+        "slot",
+        "selected_count",
+        "meta0",
+        "meta1",
+        "meta2",
+        "source",
+        "created_at",
+        "updated_at"
+      ]
+    },
+    "characters": [
+      {
+        "id": "titan-light8",
+        "account_id": "local-account",
+        "runtime_key_hex": "200000000ef35ec8",
+        "class": "titan",
+        "race": "exo",
+        "gender": "masculine",
+        "level": 2,
+        "light": 8
+      }
+    ],
+    "rpcn_identity_rows": 0
+  },
+  {
+    "lane": "presentation",
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/server/visual-probe/restoration-access-qualified.sqlite",
+    "sha256": "497f4a4d079f634c9bb642f51ec8f40aad160cb8d553b2b1164e7129fabe960f",
+    "nonempty_tables": {
+      "account_currencies": 1,
+      "account_history": 1,
+      "account_offers": 1,
+      "account_preferences": 1,
+      "accounts": 1,
+      "activity_sessions": 2,
+      "character_equipment": 13,
+      "character_inventory_state": 1,
+      "characters": 1,
+      "containers": 4,
+      "item_talent_state": 20,
+      "items": 20,
+      "login_session_keys": 4,
+      "login_sessions": 4,
+      "resource_sequences": 6,
+      "runtime_key_high_water": 2,
+      "schema_migrations": 22,
+      "selected_item_references": 20
+    },
+    "nonempty_table_columns": {
+      "account_currencies": [
+        "account_id",
+        "public_hash",
+        "value"
+      ],
+      "account_history": [
+        "account_id",
+        "state_hex"
+      ],
+      "account_offers": [
+        "account_id",
+        "state_hex"
+      ],
+      "account_preferences": [
+        "account_id",
+        "state_hex",
+        "helmet_mode"
+      ],
+      "accounts": [
+        "id",
+        "display_name",
+        "parent_key_hex",
+        "selected_character_id",
+        "service_token_hex",
+        "created_at",
+        "updated_at"
+      ],
+      "activity_sessions": [
+        "id",
+        "account_id",
+        "character_id",
+        "kind",
+        "selected_account_token_hex",
+        "tower_phase",
+        "activity_endpoint",
+        "next_app_sequence",
+        "created_at",
+        "updated_at"
+      ],
+      "character_equipment": [
+        "character_id",
+        "bucket",
+        "item_id",
+        "created_at",
+        "updated_at"
+      ],
+      "character_inventory_state": [
+        "character_id",
+        "next_item_order"
+      ],
+      "characters": [
+        "id",
+        "account_id",
+        "runtime_key_hex",
+        "class",
+        "race",
+        "gender",
+        "level",
+        "light",
+        "power",
+        "appearance_json",
+        "progression_json",
+        "created_at",
+        "updated_at"
+      ],
+      "containers": [
+        "id",
+        "account_id",
+        "character_id",
+        "name",
+        "kind",
+        "created_at",
+        "updated_at"
+      ],
+      "item_talent_state": [
+        "item_id",
+        "state_json"
+      ],
+      "items": [
+        "id",
+        "owner_account_id",
+        "character_id",
+        "runtime_key_hex",
+        "public_hash",
+        "raw_bap_kind",
+        "name",
+        "bucket",
+        "container",
+        "power_level",
+        "stack_count",
+        "locked",
+        "created_at",
+        "updated_at"
+      ],
+      "login_session_keys": [
+        "token_hash",
+        "key_hex",
+        "mac_key_hex"
+      ],
+      "login_sessions": [
+        "token_hash",
+        "account_id",
+        "expires_ms"
+      ],
+      "resource_sequences": [
+        "session_id",
+        "parent_type",
+        "parent_key_hex",
+        "next_sequence"
+      ],
+      "runtime_key_high_water": [
+        "resource_type",
+        "last_key"
+      ],
+      "schema_migrations": [
+        "version",
+        "name",
+        "applied_at"
+      ],
+      "selected_item_references": [
+        "character_id",
+        "runtime_key_hex",
+        "raw_bap_kind",
+        "slot",
+        "selected_count",
+        "meta0",
+        "meta1",
+        "meta2",
+        "source",
+        "created_at",
+        "updated_at"
+      ]
+    },
+    "characters": [
+      {
+        "id": "titan-light8",
+        "account_id": "local-account",
+        "runtime_key_hex": "200000000ef35ec8",
+        "class": "titan",
+        "race": "exo",
+        "gender": "masculine",
+        "level": 2,
+        "light": 8
+      }
+    ],
+    "rpcn_identity_rows": 0
+  }
+]

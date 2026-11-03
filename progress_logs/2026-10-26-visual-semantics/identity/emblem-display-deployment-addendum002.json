@@ -1,0 +1,21 @@
+{
+  "status": "offline_deployment_addendum_only_waiting_ENV_final_handback",
+  "previous_plan": "emblem-display-deployment-plan001.json",
+  "previous_plan_sha256": "092dfdfd2d559503ddb1d4f7b4fd74da286b2ccfc654e0560cc74da8e3fa1773",
+  "private_prepare_client": "emblem-display-prepare-client.sh",
+  "original_prepare_client_sha256": "22dc95552dceb7095b59cfe3d9b0a9a9004916b85e7cf363f48e95ee8902eb00",
+  "reason": "Existing container command writes default client logs; install only the own private prepare wrapper after handback to keep all new logs in this case. Preserve and restore original prepare script/hash/mode alongside the original server launcher. Original game launcher remains unchanged; invoke the separate private game script.",
+  "display_preflight": "Existing actor owned_display_preflight_tokens.py copied with only docstring/journal-prefix changes; all nonzombie-game, PID/socket/type/UID/Xvfb ownership guards retained. It runs only inside own client after authorized display startup and before game.",
+  "actual_UID_permissions": "One disposable noGPU/network utility verified source output paths with UID0 and onlyDAC_OVERRIDE, a floor retained by both actual runtime containers. First cap-dropALL probe was a false prerequisite; preserved. NAS actual directory modes read755 despite chmod777 call, so no777 claim. No ENV or profile mounts in either utility.",
+  "runtime_state": "Own native/server/display containers remain stopped. Private runtime DB copy is exact source; no launcher/profile/control field changed.",
+  "files": {
+    "emblem-display-prepare-client.sh": "f589e86051b2e442e98ff765e88776b0eb1e72aa0b3cd76f97ea6b8a4f25a4e7",
+    "emblem-display-start-server.sh": "5123bac2bde7c72dea4347a0c0b87a7d39bd39e22c635d0042790245680d33e6",
+    "emblem-display-start-game.sh": "06f5a85297e2ebc34fafbb8ef4cbfef7b8424af94284bc020de4091656e9692b",
+    "emblem-display-owned-display-preflight.py": "75c8ce49073ea7a91c915187497a347c752810546ea663a295f497b8240f3884",
+    "inspect_emblem_resources.py": "797f6bd443a962e46f38c134a8c488589d3cf58efd2bc24ec2be35aa4f104774",
+    "snapshot_emblem_db.py": "a845267a0dcd8b38b1a6f9f724e698bbba7cb0901442f15557c5561c1be215e7"
+  },
+  "remote_checks": "NAS identity/trial-001/emblem-display001/setup/{actual-uid-path-preflight002.json,actual-container-floor.json,owned-baseline-preflight.json}",
+  "closure_addition": "Restore original prepare-client.sh exactly; never leave a default-log redirection or stale trial launcher installed."
+}

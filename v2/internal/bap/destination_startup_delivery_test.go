@@ -291,7 +291,7 @@ func TestDestinationCinematicRetirementWaitsForStartupWrite(t *testing.T) {
 								reader := newBubbleReader(record.Data)
 								reader.u(2)  // authority reset/presence
 								reader.u(32) // native cinematic sample
-								sawRetired = sawRetired || CinematicPhase(reader.u(32)) == CinematicRetired
+								sawRetired = sawRetired || CinematicRevision(reader.u(32)) == cinematicClearRevision
 							}
 						}
 					case SAGlobalActivityState:
@@ -333,7 +333,7 @@ func TestDestinationRetirementFailedWriteRetainsPlayableIntent(t *testing.T) {
 			if _, err := s.handleSelectedAccountCore(ctx, retired); !errors.Is(err, io.ErrClosedPipe) {
 				t.Fatal("retirement did not reach failing writer", err)
 			}
-			if core.Startup.PlayableRequested || core.Load != beforeLoad || !reflect.DeepEqual(core.Globals, beforeGlobals) || core.MissionAuthority[key].(CinematicSensorState).Phase != CinematicPlaying {
+			if core.Startup.PlayableRequested || core.Load != beforeLoad || !reflect.DeepEqual(core.Globals, beforeGlobals) || core.MissionAuthority[key].(CinematicSensorState).Revision != cinematicStartRevision {
 				t.Fatal("failed retirement committed cinematic or playable load")
 			}
 			plan := s.activity.storyPending["destination-state"]
@@ -357,7 +357,7 @@ func TestDestinationRetirementFailedWriteRetainsPlayableIntent(t *testing.T) {
 			if err := s.resumePendingMissionPublications(ctx); err != nil {
 				t.Fatal(err)
 			}
-			if !batch.receipt.written.Load() || !core.Startup.PlayableRequested || core.Load.GoalPhase != 2 || core.Load.Goal != core.Startup.Playable || core.Globals.InsertionPoint != core.Startup.Playable.Index || core.Membership.Revision != beforeRevision+1 || core.MissionAuthority[key].(CinematicSensorState).Phase != CinematicRetired || core.MissionPublishing {
+			if !batch.receipt.written.Load() || !core.Startup.PlayableRequested || core.Load.GoalPhase != 2 || core.Load.Goal != core.Startup.Playable || core.Globals.ReferenceIndex != core.Startup.Playable.Index || core.Membership.Revision != beforeRevision+1 || core.MissionAuthority[key].(CinematicSensorState).Revision != cinematicClearRevision || core.MissionPublishing {
 				t.Fatal("retirement retry did not commit its single playable transition")
 			}
 			if err := s.resumePendingMissionPublications(ctx); err != nil || core.Membership.Revision != beforeRevision+1 {
@@ -400,14 +400,14 @@ func TestDestinationLaterRetirementSurvivesCanceledEndedWait(t *testing.T) {
 	if err := waitStartupDelivery(t, ctx, done); !errors.Is(err, context.Canceled) {
 		t.Fatal("wait did not cancel", err)
 	}
-	if core.Startup.PlayableRequested || core.MissionAuthority[key].(CinematicSensorState).Phase != CinematicPlaying {
+	if core.Startup.PlayableRequested || core.MissionAuthority[key].(CinematicSensorState).Revision != cinematicStartRevision {
 		t.Fatal("blocked write committed newer retirement")
 	}
 	release.Do(func() { close(conn.release) })
 	if err := s.resumePendingMissionPublications(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if !core.Startup.PlayableRequested || core.MissionAuthority[key].(CinematicSensorState).Phase != CinematicRetired || len(core.Startup.observed) != 0 || len(s.activity.storyPending) != 0 {
+	if !core.Startup.PlayableRequested || core.MissionAuthority[key].(CinematicSensorState).Revision != cinematicClearRevision || len(core.Startup.observed) != 0 || len(s.activity.storyPending) != 0 {
 		t.Fatal("late Ended receipt erased newer retirement intent")
 	}
 }
@@ -493,7 +493,7 @@ func TestDestinationRetirementReplacementRecoversPendingLoad(t *testing.T) {
 	old.closed.Store(true)
 	replacement, nextReq := admitGeneratedMissionForTest(t, main, "new", moonDarkBeyondActivity)
 	core = replacement.selectedCore
-	if core.Startup.PlayableRequested || core.Startup.LastIncident != nil || core.MissionAuthority[key].(CinematicSensorState).Phase != CinematicPlaying || len(core.Startup.observed) != 1 {
+	if core.Startup.PlayableRequested || core.Startup.LastIncident != nil || core.MissionAuthority[key].(CinematicSensorState).Revision != cinematicStartRevision || len(core.Startup.observed) != 1 {
 		t.Fatal("replacement lost pending retirement or inherited old manager serial")
 	}
 	if _, err := replacement.publishSelectedAccountCore(nextReq); err != nil {
@@ -503,7 +503,7 @@ func TestDestinationRetirementReplacementRecoversPendingLoad(t *testing.T) {
 	if err := replacement.resumePendingMissionPublications(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if !core.Startup.PlayableRequested || core.Load.Goal != core.Startup.Playable || core.Load.GoalPhase != 2 || core.MissionAuthority[key].(CinematicSensorState).Phase != CinematicRetired || len(core.Startup.observed) != 0 || core.MissionPublishing || len(a.storyPending) != 0 {
+	if !core.Startup.PlayableRequested || core.Load.Goal != core.Startup.Playable || core.Load.GoalPhase != 2 || core.MissionAuthority[key].(CinematicSensorState).Revision != cinematicClearRevision || len(core.Startup.observed) != 0 || core.MissionPublishing || len(a.storyPending) != 0 {
 		t.Fatal("replacement did not restore baseline then deliver one-shot playable load")
 	}
 }

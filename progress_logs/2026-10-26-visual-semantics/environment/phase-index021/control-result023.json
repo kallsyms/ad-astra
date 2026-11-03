@@ -1,0 +1,49 @@
+{
+  "scope": "Held-index read-only baseline; no F16 request or treatment.",
+  "normal_fire_count": 1,
+  "manual_recovery_inputs": [],
+  "samples": [],
+  "before_read": {
+    "returncode": 0,
+    "stderr": ""
+  },
+  "recording": {
+    "host_pid": 1846706,
+    "time": 1793568572.796546,
+    "argv": [
+      "docker",
+      "exec",
+      "d1-environment-phase-index023-client",
+      "ffmpeg",
+      "-hide_banner",
+      "-nostdin",
+      "-y",
+      "-thread_queue_size",
+      "1024",
+      "-f",
+      "x11grab",
+      "-framerate",
+      "30",
+      "-video_size",
+      "1280x720",
+      "-i",
+      ":99.0",
+      "-t",
+      "45",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "veryfast",
+      "-threads",
+      "2",
+      "-crf",
+      "20",
+      "-pix_fmt",
+      "yuv420p",
+      "-an",
+      "/run/evidence/client/held-index023.mkv"
+    ]
+  },
+  "error": "activity/scene/epoch changed",
+  "capture_finished_unix": 1793568618.0296922
+}

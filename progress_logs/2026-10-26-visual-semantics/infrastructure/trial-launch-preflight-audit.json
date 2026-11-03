@@ -1,0 +1,73 @@
+{
+  "generated_utc": "2026-10-27T02:58:03.561560+00:00",
+  "launchers": [
+    {
+      "lane": "identity",
+      "host": "a3950x",
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/identity/start-server.sh",
+      "sha256": "83325e876bcc7f88c87d0379e22e76545b0482aab04d6f2acd6cdffc1b54988c",
+      "set_euo_pipefail": true,
+      "trace_dir": "/run/evidence/server/roster-probe-traces",
+      "db": "/run/server/server.sqlite",
+      "server_binary": "/run/bin/d1-roster-fixture-server",
+      "existing_trace_refusal": false,
+      "audit_only": "Current script read only; no active launcher/runtime modified."
+    },
+    {
+      "lane": "actors",
+      "host": "a3950x",
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/start-server.sh",
+      "sha256": "5b8680df06a046f0fc09a600801352bf5119fd71f3d160f41c37c9b451416608",
+      "set_euo_pipefail": true,
+      "trace_dir": "/run/evidence/server/traces",
+      "db": "/run/server/server.sqlite",
+      "server_binary": "/run/bin/d1-v2-server-actor-probe-build4",
+      "existing_trace_refusal": false,
+      "audit_only": "Current script read only; no active launcher/runtime modified."
+    },
+    {
+      "lane": "equipment",
+      "host": "a7950x",
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/start-server.sh",
+      "sha256": "3da3cba98f675b104dafb5e5fde5a10b8416335ffc46f34400aede586ce4d36c",
+      "set_euo_pipefail": true,
+      "trace_dir": "/run/evidence/server/traces",
+      "db": "/run/server/server.sqlite",
+      "server_binary": "/run/bin/d1-v2-server-item-probe",
+      "existing_trace_refusal": false,
+      "audit_only": "Current script read only; no active launcher/runtime modified."
+    },
+    {
+      "lane": "environment",
+      "host": "epyc2",
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/environment/start-server.sh",
+      "sha256": "156787e695b7b40369b1cc14bd19e55b38ca45e331c2dabe6ef15694d8ad63e8",
+      "set_euo_pipefail": true,
+      "trace_dir": "/run/evidence/guardian-003/server/traces-run-001",
+      "db": "/run/server/server-environment-guardian-003.sqlite",
+      "server_binary": "/run/bin/d1-v2-server-environment-live-v3",
+      "existing_trace_refusal": true,
+      "audit_only": "Current script read only; no active launcher/runtime modified."
+    },
+    {
+      "lane": "presentation",
+      "host": "epyc2",
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/start-server.sh",
+      "sha256": "99b668eafb6a09f55d62d9238d1d437329fa4a7c6835533a4bf102565bf551be",
+      "set_euo_pipefail": true,
+      "trace_dir": "/run/evidence/server/traces-rate-007",
+      "db": "/run/server/server-rate-007.sqlite",
+      "server_binary": "/run/bin/d1-v2-server-visual-probe-v3",
+      "existing_trace_refusal": false,
+      "audit_only": "Current script read only; no active launcher/runtime modified."
+    }
+  ],
+  "nas_snapshot_recovery": {
+    "export": "192.168.1.8:/mnt/Tank/srv",
+    "snapshot_directory": "/mnt/srv/.zfs/snapshot",
+    "latest_available": "auto-2026-10-26_00-00",
+    "guardian002_target_present": false,
+    "outcome": "No usable snapshot recovery found; no recovered bytes or verification claim."
+  },
+  "limit": "Point-in-time launcher source audit only; owners apply guards at their next stopped boundary."
+}

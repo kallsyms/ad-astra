@@ -205,6 +205,16 @@ mapping case `3` consumes the 253-entry `account_offer` source, while case `7`
 consumes the 1,628-entry selected-character source described above. The earlier
 case-3 selected-character label was wrong.
 
+Account history has a separate direct reader: dispatch index `4` targets
+`0x00c5b0fc`, which calls `0x00c5ae9c` over account `+0x383c` using the
+service `+0x13c` source mapping. Index `0` instead targets `0x00c5b49c` and
+reads explicit selected runtime override vectors. The
+[Amanda source correction](../progress_logs/2026-10-26-visual-semantics/equipment/account-history-amanda012/source-route-correction023.json)
+withdraws the earlier source0 label. The default merger order `12,3,1,0`
+does not itself establish how this vendor selects or expands direct source4.
+The scoped source705/runtime1167 availability result rests independently on
+the complete received account records and the native offer contrast.
+
 For selected-character mapping case `7`, `ApplyUnlockSourceToMergedState`
 copies the complete schema-decoded source status byte into the mapped runtime
 slot; it does not mask a single bit. `CheckRuntimeUnlockFlagCont`
@@ -214,6 +224,19 @@ presence bit plus a two-bit value with bias1: stored/wire value3 decodes to
 enum2. The historical value-aligned three-bit probe also included the next
 entry's presence bit; its `7` corresponds to value3, not a three-bit status enum.
 See `notes/bap-schema-bitstream.md` and `notes/investment-policy.md`.
+
+Generated service flags provide a separate visible consumer. The
+[accepted cold Crota contrast](../progress_logs/2026-10-26-visual-semantics/infrastructure/runtime-unlock-status020/result023.json)
+held the normal node 15/group `31ef6850` context and changed only runtime ID
+`00e9` Status 2/1/2 (wire 3/2/3): the named Crota skull and selectable Level 30 Easy
+card with green Launch appeared, disappeared, and returned in fresh lifetimes.
+Native source 1 copies these service statuses after schedule source 12; the
+complete emitted selected-character source 0 owner was absent. Entire selected
+and world resource bodies matched across all three legs; generated summary and
+profile differed only in `00e9` and ordinary server times. This establishes that
+exact cold availability predicate, without assigning meanings to statuses -1/0,
+other IDs, hot updates, matchmaking, or gameplay outcomes. History codes 3/1
+remain distinct: they decode to native 2/0, unlike target Status 2/1.
 
 The account-offer source is materially different. In a live 1.24 run the
 singleton at `0x01ab6250` pointed to the account-offer object at `0x600e3b58`;
@@ -227,6 +250,20 @@ decoded value2; the two-bit schema subtracts bias1, so packed3 is true.
 This merge/check path does not read root14.0's timestamp at `+0x4f78`; other
 refresh/expiry handling remains unproved. See
 `progress_logs/account-offers-20260917-evidence/static.json`.
+
+The current First Firewall card provides a direct visible account-offer
+consumer. With the other 255 statuses held, cached source slot248 wire3→2→3
+became native decoded2→1→2 at account `+0x4f80`. Normal selection at A and A2
+returned to Orbit with green Launch; B opened the Taken King offer panel.
+The promotion manager's last descriptor changed `ffffffff→80a5e24e` and,
+after ordinary Dismiss and reselection, returned to `ffffffff`. The active
+node260 requirements join common rows0/3 to `80a5f256`, whose failing
+`0x138b` branch selects that descriptor while slot221/`0x0a6e` stays true.
+This establishes a cached prerequisite/promotion role, not purchase or platform
+license authority. No world launch was attempted. Exact wire/native/original
+joins and the staged descriptor correction are in
+`progress_logs/2026-10-26-visual-semantics/equipment/re-account-offers-001/result009.json`
+and `source-and-descriptor-correction010.json` in the same directory.
 
 The shipped Dreadnaught patrol root (active Activity-node short ID `91`) gave a
 useful end-to-end check. Its dependency graphs require:
@@ -333,6 +370,16 @@ The resolved node begins with the same public Activity-node hash, which is a
 useful pointer-arithmetic check and the join to public manifest definitions.
 Treating the relative word as an absolute file offset lands in the wrong row.
 
+An October28 original Patrol the Moon / Level8 / Easy Launch independently
+joins protobuf `DirectorSelection.ActivityHash` field1 to `0x4990ddce`. The
+same-context response and ordinary Moon admission accompany that selection.
+In this exact installed table, index93 at file0x358 resolves through relative
+0x65b0 to node0x690c, whose leading hash is also0x4990ddce. The extracted row
+and actual installed `_4` package were rehashed. [Root211](../progress_logs/2026-10-26-visual-semantics/presentation/P05-activity-hash-root-independent-review001.json)
+accepts this observational selection association. Node index93 is this table's
+short ID; it does not establish S01 ContentID or another catalogue namespace,
+isolated hash causality, other difficulty values or other tuple fields.
+
 The node's simple-requirement list is reached as follows:
 
 ```text
@@ -407,6 +454,19 @@ the existing item/quest APIs; no global availability override is required.
 This static producer proof does not establish their native launch or the full
 retail quest event dispatcher. The compact item/definition/native joins are in
 `captures/ps3/analysis/20261008-strike-inventory/director-quest-unlocks.json`.
+
+The owned-item value lookup is positional in the installed definition, rather
+than keyed by the transmitted runtime selector vector. Native `00c5c1bc` walks
+the installed item's relative list at `+0x28`, matches each signed16 value
+selector, and reads the corresponding signed32 counter at runtime item
+`+0x88 + 4*i` (`80801732.root.6`). It does not read runtime `+0x78` (root.5).
+These value selectors are distinct from the objective-definition references at
+installed `+0x10`: Essential Elements has references 377/378 and value selectors
+447/448. Current source copies the latter into root.5, but that transmitted
+vector's broader native consumer remains unresolved. The bounded historical
+journal controls and current static reader qualification are recorded separately
+in `progress_logs/2026-10-26-visual-semantics/equipment/re-quest-objectives-001/`;
+they do not validate the current projector or a Director availability outcome.
 
 Compact rows and source fingerprints, including a Crota cross-check, are in
 `captures/ps3/analysis/20261008-strike-inventory/director-discovery-gates.json`.

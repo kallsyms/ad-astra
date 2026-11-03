@@ -1,0 +1,40 @@
+{
+  "reviewer": "visual_trial_callers",
+  "date": "2026-10-31",
+  "qualifier": "identity/qualify_hair_draw001.py",
+  "qualifier_sha256": "50985b4516c3568b3d5d39f2d22c37c9e6a507ca8379195e0640f3f00908f586",
+  "parser_sha256": "0f69308b6736fb5e443c58a596ec950e7f16ed519cbc687d8e079b281b975506",
+  "original_qualifier_result": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/hair-rsx001/selected-draw-qualifier001.json",
+  "independent_actual_packet_check": {
+    "path": "infrastructure/hair-draw001-independent-packet-check.json",
+    "sha256": "ffd6bf30c1f529822e6b7a85d46636d5b0ff49ad8a75ab836c93865f4d06ab02"
+  },
+  "conclusion": "No inconsistency found for the stated registered source/index/stream/vertex-program/constant association. This is a source/consumer qualifier, not a field or visible-region acceptance.",
+  "checks": [
+    "Independently parsed the retained actual85098773-byte RRC:1463 memory states and47592 command records. Reconstructed3197 complete FIFO packet heads through draw-end command10284, checking counted continuations rather than treating each continuation as a new header.",
+    "One exact linked index block equals source bytes190..1205: authored index first95/count508, model part724 material80a07a2a and held category byte6. Captured index DMA0x10 selects the stated16-bit form; source and capture offsets agree.",
+    "Actual restart-enable register1dac is true and restart-index register1db0 is65535. The508-index slice contains39 such markers. After excluding those, indices cover0..195 with196 distinct vertices. This matches the capture-side min/max loop rather than misreading rawmax65535 as a vertex.",
+    "Both declared installed streams match the complete captured prefix:2352/3136 bytes, with captured2356/3140. Native capture source uses stride*(max-min+1)+attribute-size for indexed arrays; the observed extra4bytes agree with that source rule. Extra bytes are excluded from declared-source equality.",
+    "Raw vertex formats and offsets agree with the retained qualifier. Core/RSXDrawCommands.cpp explicitly sets PS3-native BE storage swapping, and the source fetch path handles the declared formats; no guessed proprietary game layout is substituted.",
+    "Native NV47 set_transform_program uses load*4+relative%4 and advances the load cursor by completed words/4. set_transform_constant uses load*4+relative without advancing that cursor. The qualifier follows these distinct source rules and refuses unsupported nonincrement uploads or extent overflow.",
+    "All43 captured reconstructed vertex-instruction word quadruples agree with the retained qualifier; only instruction2 and3 expressions are interpreted. Opcode, register kinds/indices, swizzles, masks, destinations, condition, absolute, saturation and indexed flags for those two MADs match the native RSXVertexProgram unions and VertexProgramDecompiler MAD semantics.",
+    "Instruction2 is o10.xyzw=v8.xyxy*c22.xyxy+c22.zwzw. Instruction3 is r3.xyz=v0.xyz*c21.wwww+c21.xyz. Exact captured c21/c22 words equal model bytes96/112; all their last writes occur at packet9976 outside BEGIN_END, so this comparison does not depend on modeling deferred mid-draw constants."
+  ],
+  "source_sha256": {
+    ".d1/rpcs3-src/rpcs3/Emu/RSX/RSXFIFO.cpp": "5a047a341a19eb4191dcbc535656585c2326445ee4064ab9e1e705d61370b3c3",
+    ".d1/rpcs3-src/rpcs3/Emu/RSX/Capture/rsx_capture.cpp": "cba3675eaabc380e87fdf735af81c78e5e4daf0febfdb6cc5623a5e5be39185f",
+    ".d1/rpcs3-src/rpcs3/Emu/RSX/NV47/HW/nv4097.cpp": "a642168f9b8495be949070a8b6659394666fec9ad453f31ad99a8492d236c882",
+    ".d1/rpcs3-src/rpcs3/Emu/RSX/Program/RSXVertexProgram.h": "3525237ed79de2f3cdfa5042690feb5b6efeb11fbf5e3999f4087546d1df4af6",
+    ".d1/rpcs3-src/rpcs3/Emu/RSX/Program/VertexProgramDecompiler.cpp": "d341208c496a02a3db1988fa2c3dfe2a092d2ef0530f8bf581d73a29cdc03766",
+    ".d1/rpcs3-src/rpcs3/Emu/RSX/Core/RSXDrawCommands.cpp": "8ee93286a2a0ae39c4c8c5b97b56dddf8bae8b74630f5d9327ef40bdf8e33a53",
+    ".d1/rpcs3-src/rpcs3/Emu/RSX/Program/GLSLSnippets/RSXProg/RSXVertexFetch.glsl": "376c74cdfb2f96e272f2758780edb20984f7d617f52929128b695c6288cc8e02",
+    ".d1/rpcs3-src/rpcs3/Emu/RSX/gcm_enums.h": "3a67c3b4bf822c387c45e2ee9eed25900221dc814cb17f2503fe09b34d1aac02"
+  },
+  "limits": [
+    "No runtime control, new capture, replay, renderer patch or capture/media hash pass by reviewer. Only existing bytes were decoded and compared.",
+    "The other41 instructions are compared as raw words, not emulated. Skinning, zero-weight bone255 fetches, clipping, fragment sampling, texture identity/extent, later compositing and visible pixels remain separate obligations.",
+    "A matching registered buffer and two local arithmetic expressions do not establish Hair2/eyes/face semantics, visible region, a palette treatment or isolated visual causality.",
+    "This review pins selected local source; the capture owner retains deployed binary/profile/source provenance. Source-consistent capture behavior does not qualify every unsupported FIFO/program/renderer case.",
+    "The separately corrected fragment SRC0.abs display issue and changing texture hypotheses are outside this vertex qualifier; no fragment or texture-positive claim is borrowed here."
+  ]
+}

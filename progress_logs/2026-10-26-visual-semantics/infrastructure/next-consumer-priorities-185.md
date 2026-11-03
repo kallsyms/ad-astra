@@ -1,0 +1,208 @@
+# Audit findings and remaining consumers
+
+The source-role review is closed; visual verification remains active. All **572**
+historical pending case rows now have accepted role decisions, with their original
+case/source IDs and statuses preserved. The [exact role map](pending-canonical-reconciliation-current.json)
+and [final integration receipt](retained-target-integration-final-572.json) retain
+forwarding, policy, content, duplicate, existing-witness and distinct-consumer
+decisions separately. None of these associations adds a visual result.
+
+The [master checkpoint is 185](checkpoint-refresh-185.json): **111 causal,
+51 observational and 23 inconclusive root reviews**. Root185 confirms the
+transmitted World grenade slot0 pattern32→23→32: ordinary L2 throws change
+Flashbang→Pulse→Flashbang in one prepared Striker context. It is a supporting
+runtime case with **no named Go source IDs**. Catalog AbilityPatterns and item
+Abilities retain their earlier statuses. Reviews are neither unique tested fields
+nor declarations.
+
+The inventories retain **8,599 production Go declarations**, 2,362 source decisions,
+175 supplement-family decisions and [127 accepted native source roles](retained-native-target-reconciliation-current.json)
+(105 field and 22 named-value occurrences). The former 1,074-occurrence
+interpretation tail is [fully accounted for](source-association-cumulative.json).
+Content IDs remain separate; a representative asset qualifies a selector's scope,
+not every asset. These are accountability counts, not a verified percentage.
+
+## Corrections actually made
+
+| Earlier interpretation | Current finding |
+| --- | --- |
+| `HelmetHideInSocial` | [`HelmetOffInNonCombat`](../identity/helmet-source-revision-provenance.json); same value, qualified menu/roster scope. |
+| `0192` reward-package-only names | [`UseItemRequest` and related names](../equipment/0192-rename-provenance.json); same route also handles item/bounty use and dismantling. |
+| Generic Vault weapon/armor names | [PrimaryWeapon/ChestArmor](../equipment/vault-selector-rename-provenance.json); same values. Special Store `0x9a83` remains unsupported. |
+| `SpawnPointName` | [`SpawnGroupName`](../environment/spawn-group-source-revision-provenance.json), preserving legacy JSON keys; Slice fallback is per player. |
+| Announcement `BlueFlame` | [`FlameFistWrench`](../presentation/source-revision-provenance.json); fixed artwork ID retained. |
+| Conditional operator decoded as a word | [Signed byte at definition+8](../identity/conditional-operator-byte-source-review.json); frozen IDs and previous decoder provenance retained. |
+| F40 State treated as a visual setter | [Status check during Generation acknowledgement](../environment/f40-state-root-comment-review-002.json); comment only, no State rename. |
+| Capture Revision treated as sensed echo | [Receiver copy at +0x3c](../actors/warsat-capture-revision-comment-result.json); reset/hold gate remains separate, comparator unproved. |
+| Filter mode assumed to ignore a nonnull Reference | [External-requirement semantics](../actors/filter-mode-comment-result001.json); intrinsic-only requires null. Nonnull selection remains meaningful with requirement clear. |
+| Waypoint child Source assumed to drive the qualified UI path | [Parent overwrite during registration](../presentation/P01-source-overwrite-comment-provenance001.json); still transmitted, with no global unused-field conclusion. |
+
+The [comment boundaries](source-comment-boundaries-184.json) also retain CinematicPhase
+paired-flag reconsideration and ObjectTokens' scoped membership meaning. No behavior
+change follows from those comments. Tooling notes distinguish pool stride, index
+record size, serialized view and live extent, and positive component versus signed
+asset handles. P12's failed filters remain a limitation, not absence proof.
+
+## Confirmed meanings worth reusing
+
+- Quota, selected actor allocation/retention/replacement, Council channel2
+  target/revision, Reference and null-reference modes have specific witnesses.
+  ObjectTokens and now Player Includes/Excludes control **Deploy Ghost** at the
+  held Lair console. Other filters, channels and command recipients remain separate.
+- Historical Warsat fraction/joint reset, SABER parent/key/Active, retirement,
+  current HUD health/shield, daylight/clock correspondence and all nine Director
+  categories have scoped observational evidence. They do not become causal setters.
+- Core timer/count, announcement text/art, objective required/completed,
+  own-group suppression, living restriction and forward ProgressSource have
+  witnesses. Restoration/display timing limits stay attached.
+- Equipment selection/art, lock bit0, quantities, sight Rolls, material costs and
+  ItemOrder have qualified contexts. All 16 named equipment positions now have exact selection histories: the
+  [prior 15](retained-equipped-slot-history-addendum-001.json) plus
+  [root182 slot0](../identity/subclass-slot-root-independent-review003.json). Shared arrays do not transfer
+  preview, selected, roster and World reader sensitivity.
+- Root168 confirms Summary **Primary Weapon Kills 6→3→6** in a qualified
+  definition/seed; root160 confirms the Rewards vector envelope. These disclosed
+  fixtures do not claim earned kills/rewards. Root169 observes Summary TIME
+  consistency, with widget/property ownership still unproved.
+- Root174 confirms the compound waypoint Target/null diamond contrast. Root175
+  confirms Phase3/7/3, Playing/Results in a fixed HUD context with F17 held and
+  ordinary F15 ticks. Other phases, components and completion policy stay open.
+- Root185 confirms the [World grenade selector](../equipment/world-grenade-pattern-root-independent-review001.json)
+  only. Its catalog source was held; the item-only publication did not change the
+  active pattern and had no B throw. No acquired-node, XP, item Abilities, perk,
+  cooldown or damage meaning follows. The B-at2s renderer artifact and ordinary
+  admission/database deltas remain explicit.
+- Hair1 root176 and mode0 MapBubble root178 remain **inconclusive** despite exact
+  delivered/restored native deltas. Tutorial root173 remains qualification-only
+  inconclusive with canonical accepted status **not-run**.
+
+## Practical next oracles
+
+[The exact case/source list and next-oracle notes](next-consumer-priorities-185.json)
+extend the existing owner reports. Shared prerequisites below do not merge fields
+or create one mandatory trial per row.
+
+| Lane | Distinct remaining consumer and next step |
+| --- | --- |
+| Equipment | **Reuse root181 Attack Value:** raw5→100→5 causes ordinary white21→66→21 and reversible Body reduction in the held Marshal/Shank fixture. Saved Power origin/units and separately named Light remain distinct source/reader questions. No new raw Attack sweep or generic Index/DBPower promotion. |
+| Identity / equipment | **Reuse root182 slot0:** Striker→Defender→Striker menu selection, exact selected array restoration and expected World companions. No generic array, combat/ability/perk or account1212 policy promotion; no repeated slot-selection trial. |
+| Actors | **Reuse root184 HoldReset/ResetRevision latch/release:** equal revisions retain; newertrue holds configured maximum, newerfalse releases. Held view hides Transmitting label/count, not an explicitzero. Filter, generalRevision, owner/team/sensed fields and other comparison ranges remain open. |
+| Presentation | **Reuse root180 mode3 MapBubble. Position008 is not-run:** loaded group1/span26 excludes family61index46, so the reader refused before preparation/treatment. Need an initialized source-valid empty-list alias and positive marker. Kind1/3/8 and child Source still need their own sensitive reader; no bound relaxation. |
+| Identity | **Feature/Hair palettes:** FeatureColor2's eyebrow effect does not cover0/1; Hair1/2 need an active material/mesh/UV region. FeatureIndex has only legal selector0 in the qualified domain. **Personality, fractional level and sensed Level** still need final readers. |
+| Identity / presentation | **Remote Class/name/clan, capacity and join policy:** qualify a real remote widget/refusal/profile receiver. ACK-only Inspect, RPCN self name and unchanged Create are insensitive surfaces. Exact peer-capacity forwards need no duplicate wrapper trials. |
+| Equipment | **Dye Channel/precedence, arrangement/pattern:** resolve actual material cache admission/region; Channel remains inconclusive. **Reuse root185 World grenade32/23/32:** distinct Flashbang/Pulse output is accepted, without named source IDs. Catalog AbilityPatterns was held and item-only Abilities did not change the active pattern; keyed item admission/selection and other acquired/perk/progression outputs remain separate. |
+| Equipment | **Quest root5/current root6, runtime scalar/history members, vendor tuple/choice/node and 0322 switch:** first join a named native widget or actual transaction. Root136 covers historical root6 only. **NextItemOrder** has an allocator association; ItemOrder/Meta2 lockbit0 witnesses are reused without new header/grant sweeps. |
+| Actors | **Squad candidate/attachment/placement, other F4 channels/Immediate, actor key/value commands/arguments/routes/passengers:** bind different authored recipients and readable behavior first. **Ghost/holder/monitor/other filter predicates, trigger/loot and Shield** need actual consumer/oracle joins; Crota Shield is visual-inconclusive. Telemetry echoes are feedback relationships, not independent setters. |
+| Presentation | **Statistics11/20:** current group255 lacks a featured widget; seek an eligible definition. Team/entry/total vectors, reward Kind and DefinitionHash remain separate; reuse root183 outer Quantity without another trial. **ObjectiveCount** needs its loaded label/revision; **F39 Entries/hash** needs the actual post-editor report/banner join. |
+| Presentation | **Object/wipe timers and Enabled:** qualify the holder-specific countdown/expiry UI. **Sequence stop/Source/Arguments:** bind a distinct recipient; start/music evidence does not cover them. **HUD maximum health/shield:** join wrapper→00292670 implementation→owned source→bar reader, then establish normalized-current sensitivity. Held85/65 and failed searches provide no maximum effect. |
+| Environment | **Slice/insertion/spawn/load hashes/descriptors:** bind actual per-player fallback and a safe authored cold-start point. **Other lifetime/cinematic values and F40 Task/State:** recover loaded film dispatch or a real reversible task/status implementation; acknowledgement alone is insufficient. |
+| Environment | **PhaseIndex/PhaseHash/event2938, keyed activity variables/Tier/AI, global validity/checksum/bubble/load/reset and distinct clocks:** identify the concrete key/receiver/feedback path. Summary TIME, day/night and shared codecs do not cover unrelated clock holders or scalar domains. |
+
+Equipment's root185 trial is closed/restored with both containers stopped.
+Actor002 was setup-only under ambient fire; the owner prepares a protected
+same-beacon retry. Identity's zero-write runtime001 is sealed; corrected legacy
+C03 guard checks and build passed, and same-host paired retry002 is being prepared
+under identity's sole shared-pair ownership. All Go slots are released.
+Presentation owns only the immediate timer/widget source qualification; environment
+selects one authored ENV prerequisite. No additional idle-lane field contrast is
+yet qualified. These are owner reports at this checkpoint; infrastructure owns
+no runtime/controller.
+
+## Latest source and readiness findings
+
+[Council006's independent review](../environment/council-normal-motion-root-review006.json)
+and [acceptance companion](../environment/council-normal-motion-accepted-readiness-006.json)
+qualify normal native interpolation:36 intermediate samples near1/3 and2/3,
+with Immediate0 and source/owner held. Absent group/wrapper does not block current
+or threshold-pane updates. The displayed endpoints remain conservatively bracketed
+because of obstruction/lag; native0.1 simulation duration is not measured display
+latency. **No Immediate treatment or sufficient timing oracle was established.**
+The earlier002/004/005 readiness failures and003 source correction remain intact.
+
+[Quest root5 follow-up004](../equipment/re-quest-objectives-001/selector-computed-route-boundary-004.json)
+closes the computed-value candidate:00c5cbcc receives installed talent/property
+expressions, not the received sixteen-byte root5 vector. The known journal path
+reads root6 via installed selectors. A non-codec reader of item+0x78 feeding a
+visible widget, transaction or derived cache remains missing. This is not an
+unused-field or global absence proof; no further generic quest replay is proposed.
+
+Identity's [source-only getter refinement](../identity/remaining-oracle-source-followup-001.json)
+now binds the upstream effective-level materialization and received/local F12
+state getter. It does not locate the final visible Level reader; fractional
+worldbuild and Personality remain separate blocked consumers.
+
+The [root184capture review](../actors/capture-reset013-root-independent-review.json)
+retains equal-revision controls, complete013release and the separate011partial
+limit. Native hold is at the configured maximum; the held HUD lacks the
+Transmitting label/count rather than showing an explicitzero. Guardians Linked
+stays1 and the ordinary event deadline advances. No generic captureRevision,
+Filter, owner/team/sensed, completion or reward promotion follows. Finalfalse/R5
+keeps revisions monotonic; elapsed progress was not rolled back and no whole-state
+A2 equality is claimed.
+
+[Root185](../equipment/world-grenade-pattern-root-independent-review001.json)
+adds the World selector output, not a catalog or item-field pass. Native received,
+assembled and materialized patterns agree. The item-only route remains
+inconclusive without a B throw or keyed item-cache read. B-at2s rendering corruption,
+approximately0.000437m cross-phase position settlement and disclosed ordinary
+quest/header/reference/profile changes are retained; no whole-DB equality or
+retail animation/timing claim is made.
+
+Presentation has now located a retained GuardianDown0:03 original and completed
+the bounded immediate timer query. The actual holder/widget eligibility and legal
+short countdown contrast remain to be qualified. Environment independently selects
+one authored source/fixture prerequisite. Neither handoff authorizes a new trial.
+## Families still containing unconfirmed named claims
+
+The current organization view has **49 open family groups:23 protocol/runtime
+groups and26 source-defined resource groups**. This is not49 unique fields,
+effects or required tests. Exact members, source IDs, original definitions and
+blockers are in the [family list](next-consumer-priorities-185.json#/named_field_enum_family_view).
+Already witnessed primitives are reused only within their exact scopes; wrappers,
+same-AST duplicates, content IDs, unknown-only slots and policy inputs do not add
+independent controls.
+
+| Lane | Open groups | Families / principal blocker |
+| --- | ---: | --- |
+| Identity |3 | Appearance variants/palettes; Personality and distinct level outputs; CompactClass/name/capacity surfaces. Need supported variants, final material/readers or a sensitive widget. |
+| Equipment |5 | Remaining stat/level namespace; dye/model routes; talents/progressions/world perks; quest/history scalars; vendor/node/reference allocation. Need actual readers/recipients; reuse accepted Attack, World grenade output, selection, costs and Quantity. |
+| Actors |6 | Capture siblings after accepted latch/release; squad selection/placement; other device channels/Immediate; commands/route/passenger; filters/Ghost/holder feedback; Shield/trigger/loot. Need distinct bindings/oracles; no repeated accepted latch trial. |
+| Presentation |6 | Remaining waypoint fields; Summary vectors/Kind; ObjectiveCount/tutorial; object/wipe timers; social/join/search/team; sequence arguments/stop and HUD maxima. Need eligible loaded widgets or distinct holder readers. |
+| Environment |3 | Spawn/Slice/load references; other lifetime/cinematic/performance controls; phase incidents/keyed variables/global-load-reset-clock inputs. Need authored context and exact downstream dispatch. |
+| Native resource definitions |19 | Status cadence; damage impulse/restoration/death/section reduction/rules/crossing/section kind/shield priority/base vitality; conditional/comparison/entity selection/context/spatial/quota/timer patterns; named expression indexes/actor context. Native handlers are defined, but matched installed recipients and isolated visible outputs are unqualified; some context/offset roles also remain uncertain. |
+| Additional resource controls |7 | Damage-action recipient; firing-area geometry; proximity; fallback AI graph; typed component placement; point/sphere/box placement; owned component limits. Stored/init/local-reader roles are known; the final installed visible recipient or independent effect is missing. |
+
+The native squad-position export is already an identity/transform observation,
+not another control family. These groups preserve their distinct field/enum
+members rather than claiming a shared codec or name proves a shared effect.
+Source accountability remains separate from visual confirmation.
+
+## Source-only native resource controls
+
+The 127 native occurrences already have accepted source roles. The 34 later
+target amendments supplement those decisions; the other 93 are retained definitions,
+not unreviewed declarations or93 requested experiments. Existing consumer namespaces
+are preserved without synthetic master cases.
+
+Their concrete unresolved recipients are status activation/cadence; damage impulse,
+restoration, section/base/priority/rule/death/crossing behavior; conditional/comparison
+and context/entity/spatial/quota/timer pattern outputs; named expression indexes
+and actor context; plus owner-specific geometry/placement/telemetry. The
+[original definitions and acceptance conditions](retained-native-target-reconciliation-current.json)
+name exact source IDs, types, offsets, native consumers and limits. A matched
+installed recipient and visible output is still needed before any fixture proposal;
+similar names or logical predicates do not alias protocol fields.
+
+All 572 role rows are reviewed, but they contain parents/children, scoped repeats,
+forwarders and policy inputs. Unknown-only slots, 57 unlabeled statistic offsets
+and broad numerical/content domains remain explicit without invented named effects.
+The exact maps support the practical actions above; they do not yet justify a
+single unique verified-field percentage or a fixed number of remaining trials.
+
+The [185 refresh](checkpoint-refresh-185.json) verifies all master inputs and
+five owner-reader reports with zero definition/join/result gaps. All four existing
+builders passed. The 49-family organization view remains: the accepted World
+grenade context does not remove unconfirmed named talent/catalog/item siblings.
+All 572 historical role identities/statuses are preserved. No source-only
+Council/root5/identity finding is promoted; no unchanged Go/native tests or bulk
+evidence downloads were performed.

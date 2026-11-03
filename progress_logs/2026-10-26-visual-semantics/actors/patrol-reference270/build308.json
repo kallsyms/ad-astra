@@ -1,0 +1,83 @@
+{
+  "status": "PASS",
+  "results": [
+    {
+      "argv": [
+        "taskset",
+        "-c",
+        "28,29",
+        "go",
+        "test",
+        "-p",
+        "2",
+        "-count=1",
+        "-v",
+        "-run",
+        "^TestPatrolReference303",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "seconds": 139.92828845977783,
+      "log_sha256": "a2562ab41dae8d68a26b4d9ee6567cfeace27348a5485bd08e8db489be911bd2"
+    },
+    {
+      "label": "race308",
+      "argv": [
+        "taskset",
+        "-c",
+        "28,29",
+        "go",
+        "test",
+        "-race",
+        "-p",
+        "2",
+        "-count=1",
+        "-run",
+        "^TestPatrolReference303",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "seconds": 576.1570391654968,
+      "log_sha256": "84375a22e4c450bd3f1720a2d28626116da31ed7d999710484d6727670e4b1d7"
+    },
+    {
+      "label": "staticcheck308",
+      "argv": [
+        "taskset",
+        "-c",
+        "28,29",
+        "go",
+        "run",
+        "-p",
+        "2",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "seconds": 68.03395557403564,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "build308",
+      "argv": [
+        "taskset",
+        "-c",
+        "28,29",
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/patrol-reference270/build308/bin/server308",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit": 0,
+      "seconds": 14.303754568099976,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "binary": "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/patrol-reference270/build308/bin/server308",
+  "binary_sha256": "e511146003e673f8f98043ae54180a5c5a95db34703b09edcaec4c8b6f4cf300",
+  "source_digest": "40275164baa4ef509d7f5d3f5716e7903107b463ea1cb5cdd00274a3af01d41f",
+  "source_manifest_sha256": "2c0ab6a434c74d67e8d26ddb683042a688d5bb5e20d93d46409051fcb94231d9"
+}

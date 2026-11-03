@@ -15,7 +15,7 @@ const (
 )
 
 // ActivityGlobalDefinition contains authored package/catalog identity, not an
-// admitted player's state. Controller insertion/spawn may change during play;
+// admitted player's state. The controller reference may change during play;
 // CurrentReference overrides the initial values when the owner has one.
 type ActivityGlobalDefinition struct {
 	ActivityIndex                  int16
@@ -28,8 +28,12 @@ type ActivityGlobalDefinition struct {
 	PrimaryChecksum, WorldChecksum uint32
 	InitialVariables               []ActivityVariable
 	ResolverControl                int8
-	HasGameplayStatistics          bool
-	GameplayClockInitiallyPaused   bool
+	// HasGameplayStatistics initializes the admission statistic vectors;
+	// later statistic updates own their values and layout.
+	HasGameplayStatistics bool
+	// GameplayClockInitiallyPaused defers a fresh gameplay clock's origin
+	// until its first committed Playing publication.
+	GameplayClockInitiallyPaused bool
 }
 
 type ActivityGlobalInputs struct {
@@ -43,7 +47,7 @@ func (d ActivityGlobalDefinition) State(in ActivityGlobalInputs) (GlobalActivity
 	if len(d.ActivityIdentifier) > 40 || d.BubbleCount < 0 || d.BubbleCount > 64 || in.InstanceTime.Unix() < 0 {
 		return GlobalActivityState{}, fmt.Errorf("invalid global activity definition or instance time")
 	}
-	s := GlobalActivityState{Unknown00: true, Unknown01: true, BubbleCount: d.BubbleCount, InsertionPoint: d.InitialInsertion, SpawnHash: d.InitialSpawnHash, ResourceChecksum: d.PrimaryChecksum, Valid: true, VariableStateHash: EmptyDefinitionHash, WorldServerTime: uint64(in.InstanceTime.Unix()), Descriptor: ActivityDescriptor{Unknown01: d.ResolverControl, ResolvedIndex: d.ActivityIndex, CheckpointOrdinal: -1, IdentifierHash: EmptyDefinitionHash}, ActiveActivityIndex: d.ActivityIndex, Unknown62A: -1, Unknown62C: -1}
+	s := GlobalActivityState{Unknown00: true, Unknown01: true, BubbleCount: d.BubbleCount, ReferenceIndex: d.InitialInsertion, ReferenceHash: d.InitialSpawnHash, ResourceChecksum: d.PrimaryChecksum, Unknown60: true, Unknown518: EmptyDefinitionHash, WorldServerTime: uint64(in.InstanceTime.Unix()), Descriptor: ActivityDescriptor{Unknown01: d.ResolverControl, ResolvedIndex: d.ActivityIndex, CheckpointOrdinal: -1, IdentifierHash: EmptyDefinitionHash}, ActiveActivityIndex: d.ActivityIndex, Unknown62A: -1, Unknown62C: -1}
 	copy(s.ActivityIdentifier[:], d.ActivityIdentifier)
 	for i := range s.BubbleStates {
 		s.BubbleStates[i] = -1
@@ -62,11 +66,11 @@ func (d ActivityGlobalDefinition) State(in ActivityGlobalInputs) (GlobalActivity
 		s.Variables = append(s.Variables, in.CharacterGlobals.Variables()...)
 	} else {
 		s.ResourceChecksum = d.WorldChecksum
-		s.InsertionPoint, s.SpawnHash = 0, 0
+		s.ReferenceIndex, s.ReferenceHash = 0, 0
 	}
 	if ref := in.CurrentReference; ref != nil {
-		s.InsertionPoint = ref.Ordinal
-		s.SpawnHash = ref.Hash
+		s.ReferenceIndex = ref.Ordinal
+		s.ReferenceHash = ref.Hash
 	}
 	return s, nil
 }

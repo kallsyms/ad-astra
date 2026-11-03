@@ -1,0 +1,291 @@
+{
+  "review_id": "P11-scoreboard-time-source-review001",
+  "date": "2026-10-27",
+  "status": "root169_verified_observational_consistency_only",
+  "canonical_candidate_ids": [
+    "presentation::ActivityScoreboard.ClockReference",
+    "ENV.FIELD.ActivityClockReference.Ticks"
+  ],
+  "source_ids": [
+    "sym_5682a84e2ad170ee904c2490",
+    "sym_f0ab674d964f5c969dbc98c0"
+  ],
+  "held_unpromoted_ids": [
+    "sym_3b0131589f406fd84c484d14"
+  ],
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "qualified_path": [
+    "F15component+110 authority base, ClockReference authority+4460/component+4570.",
+    "Summary update003a4f10 resolves family15;003a543c passes component+4570 and model+40e4 to00c17200.",
+    "00c17200 resolves optional-retainedWorldID to the referenced world and returns float(Ticks)/(1000/intervalMilliseconds); constant0023b0a0 is float1000.",
+    "003a4fb4 calls family16 phase getter00c07e2c, which reads semantic signed phase at component+108.",
+    "Only phase3 branch003a5440..003a5474 adds engine-clock delta since component+4588. Results7 skips that extrapolation.",
+    "007fefe0 copies model+40e4 to receiver+442c;007ff148 passes receiver+d8 and receiver+348 to007fd458.",
+    "007fd4c4..007fd594 converts the float elapsed value to a64-bit integer at subcomponent+20, equivalent receiver+f8, and dirties bit64. Positive bounded values truncate fractional seconds."
+  ],
+  "provisional_excluded_link": {
+    "candidate": "Getter0100cb98 reads+f8 on registeredcui::c_view_widget; member018b71b8/OPD018748d8, callback0100df5c/OPD018749f8, descriptor018b7408, token5ae771eee911b855.",
+    "why_not_qualified": "The Summary receiver class/base identity is not joined to this registered view getter. Matching offsetf8 alone does not establish the same object or an authoredTIME binding.",
+    "immediate_owner_check": "Actual Summary receiver update007fe874 is virtual viaOPD0186ee98 atvtable013f6b28. Constructor007fd048 assignsvtable013f6af0 after basecall00750cf4 withmeta018e7590. The registeredc_view_widget constructor uses a different metadata/base path; no inheritance or owner equivalence is established.",
+    "limit": "Do not name or promote this token as elapsed_time/TIME from the offset match."
+  },
+  "observational_candidate": {
+    "scope": "In the already-disclosed nonterminal Results fixture, the visibleTIME label is consistent with the latest ordinary elapsed ClockReference updates on the retained100ms world.",
+    "clock_evidence": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-clock-evidence001.json",
+      "bytes": 7560,
+      "sha256": "b440604f5f7723829719cf946bcd0a2b7aa2f9c80563a42dc2077194e12427ba"
+    },
+    "trace": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-primary-002/decrypted_bap.jsonl",
+      "sha256": "2bfad75c6156aeed78a4aa4e3f2f6efc136549ef3e09826ae1e35222cb416819"
+    },
+    "world_join": {
+      "frame": 180,
+      "time_unix": 1793129164.5059125,
+      "world_id_hex": "60977e9ba685bbb5",
+      "world_id_decimal": "6960170956103203765",
+      "schema": "80800e98",
+      "bits": 1903
+    },
+    "period_frames": [
+      188,
+      199,
+      228,
+      251,
+      260,
+      295,
+      403
+    ],
+    "samples": [
+      {
+        "phase": "A",
+        "visible_TIME": "15:16",
+        "image": {
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-primary-002/originals/P05-PRIMARY-002-A-observed-ready-001.png",
+          "bytes": 627614,
+          "sha256": "6b3a636769d65f9708e18e1261c3dc2672c3214dfce0329a47c6ccaf3e0cee65",
+          "capture_started_unix": 1793130122.3042293,
+          "capture_finished_unix": 1793130123.8794804
+        },
+        "latest_clock_before_image": {
+          "frame": 2755,
+          "time_unix": 1793130122.1546366,
+          "reset": 0,
+          "ticks": 9169,
+          "world_id_present": false,
+          "retained_world_id_hex": "60977e9ba685bbb5",
+          "retained_world_id_decimal": "6960170956103203765",
+          "seconds": 916.9000000000001,
+          "formatted_floor": "15:16",
+          "payload_left_aligned_sha256": "6ff707e8b02107d4a496b8badfd54817f49030e0f6b122b7ba30280db6a8e4ab"
+        },
+        "during_image_updates": []
+      },
+      {
+        "phase": "B",
+        "visible_TIME": "18:05",
+        "image": {
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-primary-002/originals/P05-PRIMARY-002-B-final-MissionSummary.png",
+          "bytes": 628111,
+          "sha256": "736841011996c7a0f44017e2d8a44f56cae8b56402d9534a24b7f5a8f5546701",
+          "capture_started_unix": 1793130291.8314028,
+          "capture_finished_unix": 1793130293.4848123
+        },
+        "latest_clock_before_image": {
+          "frame": 3189,
+          "time_unix": 1793130290.3914819,
+          "reset": 0,
+          "ticks": 10852,
+          "world_id_present": false,
+          "retained_world_id_hex": "60977e9ba685bbb5",
+          "retained_world_id_decimal": "6960170956103203765",
+          "seconds": 1085.2,
+          "formatted_floor": "18:05",
+          "payload_left_aligned_sha256": "7775ee5207dba03d19750b4fd21e4d2ba61e05ac73376fb438eaf5b6c2d8e5b5"
+        },
+        "during_image_updates": [
+          {
+            "frame": 3194,
+            "time_unix": 1793130293.3927002,
+            "reset": 0,
+            "ticks": 10882,
+            "world_id_present": false,
+            "retained_world_id_hex": "60977e9ba685bbb5",
+            "retained_world_id_decimal": "6960170956103203765",
+            "seconds": 1088.2,
+            "formatted_floor": "18:08",
+            "payload_left_aligned_sha256": "bf28a38324612c2a73a6d4b0668969f9b8e891d0e312c5f7ef7e419f467f06c3"
+          }
+        ]
+      },
+      {
+        "phase": "A2",
+        "visible_TIME": "18:56",
+        "image": {
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-primary-002/originals/P05-PRIMARY-002-A2-final-MissionSummary.png",
+          "bytes": 627924,
+          "sha256": "6e49b0ce1bde38be61b1369a9633aab294356153544bfa4a32a795c2f43f0102",
+          "capture_started_unix": 1793130343.413244,
+          "capture_finished_unix": 1793130345.0321503
+        },
+        "latest_clock_before_image": {
+          "frame": 3325,
+          "time_unix": 1793130342.1162968,
+          "reset": 0,
+          "ticks": 11369,
+          "world_id_present": false,
+          "retained_world_id_hex": "60977e9ba685bbb5",
+          "retained_world_id_decimal": "6960170956103203765",
+          "seconds": 1136.9,
+          "formatted_floor": "18:56",
+          "payload_left_aligned_sha256": "1fa961ecd033e750ed9a06b1520f32fc3e0d1fafdcba97191e6b3e1bc611fecc"
+        },
+        "during_image_updates": []
+      }
+    ],
+    "limit": "This is source plus three-point observational consistency, not independentTicks causality or a native property-token\u2192authoredTIME binding."
+  },
+  "distinctions": [
+    "Full statistic frames1387/2833/3200 are stale elapsed anchors by capture time; use intervening clock-only records2755/3189/3325, retaining omittedWorldID.",
+    "B clock-only3194 is inside acquisition; its18:08 may arrive after pixels are read. OriginalB shows18:05; do not invent instantaneous exact pixel/scalar latency.",
+    "The private F16Results fixture did not invoke ordinary terminal gameplay-clock freeze; later ordinary elapsed-clock records continue. No earned completion duration/freeze, start/pause policy or runningResults universal behavior is claimed.",
+    "WorldID and interval are held/currently qualified context only, not separately manipulated visual controls.",
+    "No renderer/S01WorldServerTime or F17 countdown claim.",
+    "No runtime,new build,clock write,profile change or cache write was performed for this review."
+  ],
+  "artifacts": {
+    "P11-clock-evidence001.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-clock-evidence001.json",
+      "bytes": 7560,
+      "sha256": "b440604f5f7723829719cf946bcd0a2b7aa2f9c80563a42dc2077194e12427ba"
+    },
+    "P11-lifetime-phase-getter017.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-lifetime-phase-getter017.json",
+      "bytes": 2111,
+      "sha256": "de584fc57abb1a7afc1af1b678793ec94ff8bfda8f958dbbca09664a2b6e9a1a"
+    },
+    "P11-phase-and-integer-type016.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-phase-and-integer-type016.json",
+      "bytes": 3483,
+      "sha256": "8cf7d3ba274999fc28c63ac68553b302a7ac9f9646cefc39c353cbbe717ecc33"
+    },
+    "P11-qualified-time-owner015.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-qualified-time-owner015.json",
+      "bytes": 1205,
+      "sha256": "836cf677d7313b93c73f9fac1144275ae943378e8921be0555bcd688b50a882b"
+    },
+    "P11-report-class-string-refs007.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-report-class-string-refs007.json",
+      "bytes": 824,
+      "sha256": "e64e0a820e16d105479ba50fb761d155b18fec0b2a8a6eb3b43608ec3147e664"
+    },
+    "P11-scoreboard-clock-candidate001.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-scoreboard-clock-candidate001.json",
+      "bytes": 3453,
+      "sha256": "256af0f9e9f0e0733aa6e12ad6aa813cdd70a372b9b295d16245bc56146af369"
+    },
+    "P11-summary-clock-path002.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-summary-clock-path002.json",
+      "bytes": 6962,
+      "sha256": "e44d60f84020b6244b6d3a2db22f893d006d24afc3e44f98e617fc3c7c1f6bfa"
+    },
+    "P11-summary-receiver-constructor020.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-summary-receiver-constructor020.json",
+      "bytes": 1815,
+      "sha256": "abe22402e5b1881553280d3d4ae0b4fb90861c9394919bec5a05c19f2c9d735b"
+    },
+    "P11-summary-receiver-owner021.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-summary-receiver-owner021.json",
+      "bytes": 3240,
+      "sha256": "0d2305071ec6d6f0c043f270318645d46b138ee33816d57f22e87141702a9dcf"
+    },
+    "P11-summary-time-owner006.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-summary-time-owner006.json",
+      "bytes": 417,
+      "sha256": "136551f856478f8e3239dd5ab78dd6ff5eb87f000ddc3716c0aad69d0ac68441"
+    },
+    "P11-summary-time-property-refs003.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-summary-time-property-refs003.json",
+      "bytes": 2221,
+      "sha256": "23a393a072c73062556f9a4c44200a7e20f55b44ebbc5d8ba56bfc3b131d93b8"
+    },
+    "P11-summary-update-caller022.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-summary-update-caller022.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    "P11-summary-update-entry019.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-summary-update-entry019.json",
+      "bytes": 2561,
+      "sha256": "30d42be8bd9ab53db6970e9dc5a9bdf19c28a29cfd8c298c95c70a4293983d1d"
+    },
+    "P11-summary-update-vtable023.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-summary-update-vtable023.json",
+      "bytes": 414,
+      "sha256": "701ec73507ae043fb39e7172c10522e11d6ac9ec50b24f2ee2f379fde9eef61f"
+    },
+    "P11-summary-vtable-constructor024.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-summary-vtable-constructor024.json",
+      "bytes": 2079,
+      "sha256": "5b8b21e0794fe003e969f6a53d2e6546c42f7b95a7c40f48a9b4bd12e0b7786f"
+    },
+    "P11-time-class-initializer014.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-time-class-initializer014.json",
+      "bytes": 11913,
+      "sha256": "1f2725f60d3736af73d9c4c196742d7daf4c469113442bd1eda8b27189b2c079"
+    },
+    "P11-time-display-consumer005.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-time-display-consumer005.json",
+      "bytes": 8999,
+      "sha256": "93dba5e22ba1f00f83bfdb02fe6f8d1801d513ec2cc109276862c2eecaa2725a"
+    },
+    "P11-time-getter-candidates009.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-time-getter-candidates009.json",
+      "bytes": 528,
+      "sha256": "cb1b9491e3ce772955c8bbbb4546f9619dbd76f0472d607145964ce4a930b0d5"
+    },
+    "P11-time-getter-registration010.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-time-getter-registration010.json",
+      "bytes": 394,
+      "sha256": "60d19a8aeef7db3114bea7e82897f4b76b15416fd6d8b0472c116778d268d200"
+    },
+    "P11-time-property-callback011.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-time-property-callback011.json",
+      "bytes": 2835,
+      "sha256": "5ca0d3ea6471ace627571a1dabdad1a789a9d8ef962b9707ef4b4b5755bea9f3"
+    },
+    "P11-time-property-descriptor012.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-time-property-descriptor012.json",
+      "bytes": 432,
+      "sha256": "16e63cfbc5ec3819ee814a7711b0231d32696d5f7ae130e61994a7b5af4ea076"
+    },
+    "P11-time-property-owner013.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-time-property-owner013.json",
+      "bytes": 903,
+      "sha256": "aefbad655d3b7c068829e70f2bb7f96bc6f9d205f8216d0ccf112815dbb4d92a"
+    },
+    "P11-time-subcomponent-owner008.txt": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-time-subcomponent-owner008.txt",
+      "bytes": 2606,
+      "sha256": "9811d5fe66c95ccf7759e72fb90ac4bbbbfe9bd9cd8bb69f378a5e66c6cf7428"
+    },
+    "P11-view-registry-owner018.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-view-registry-owner018.json",
+      "bytes": 1752,
+      "sha256": "8373fa8343da76c3b214b5aa992407934b65d151b2b5f470bb11627037725695"
+    },
+    "P11-widget-time-property-refs004.json": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/re/P11-widget-time-property-refs004.json",
+      "bytes": 502,
+      "sha256": "978aaf5f6371026837e633b3cec53931566a6ef24bba47667dd01ed2878a1a9d"
+    }
+  },
+  "accepted_case_ids": [
+    "presentation::ActivityScoreboard.ClockReference",
+    "presentation::ActivityClockReference.Ticks"
+  ],
+  "root_review_evidence": "summary-clock-root-independent-review001.json",
+  "acceptance_limit": "Only this F15 Results display context; final authored property/owner link and independent causality remain unqualified. No promotion of other environment clock uses."
+}

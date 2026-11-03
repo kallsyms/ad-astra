@@ -1,0 +1,88 @@
+{
+  "date": "2026-10-28",
+  "status": "bounded_existing_evidence_gap_no_clean_world_P2P_name_UI_join",
+  "canonical_case": "presentation::JoiningPlayer.Name",
+  "source_id": "sym_40036386047c73553fd44832",
+  "source_contract": "internal/worldwire.JoiningPlayer contains IDu64 plus opaque36-byteName and4flags, within native0xb28 JoinRequest/kind9 encoded008cc100. This is world-P2P control, not BAPC03/C09, DirectorPeer.Name32, UTF16participation or AccountCharacterLinks. Encoding/string interpretation is not newly asserted.",
+  "reviewed_sources": [
+    {
+      "path": "internal/worldwire/connection.go",
+      "sha256": "b211b318bbc5678cf620ca334532eb95a7d486007165730ea362dbfc8a460617"
+    },
+    {
+      "path": "internal/worldwire/control.go",
+      "sha256": "9c9607b2dc22bb99d318e0aee067aee6d4dd4f96e857a169e20b2a674da220e8"
+    },
+    {
+      "path": "notes/peer-connection.md",
+      "sha256": "469629539dd0ae1e5991f1a0dcdc0eb8f85f501f497ccd28ea4ab65273913492"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/readiness281-observation-audit001.json",
+      "sha256": "6f8f36a8697b2bb563f8b2c42b7b96461f41bb453ac43819a8083914ef1111b6"
+    }
+  ],
+  "actual_trace_inspection": [
+    {
+      "host": "a7950x",
+      "path": "/home/nickgregory/d1-fireteam-repair-20261016-trial7/server/traces/decrypted_bap.jsonl",
+      "bytes": 10488108,
+      "sha256": "99800541c051674d9fb3f4d0e4cb9f9e5a3d881fad1ed79666a4a92f751f9b76",
+      "records": 16416,
+      "kinds": {
+        "bap_connection": 11,
+        "bap_frame": 16402,
+        "state_event": 3
+      }
+    },
+    {
+      "host": "a7950x",
+      "path": "/home/nickgregory/d1-fireteam-repair-20261016-trial8/server/traces/decrypted_bap.jsonl",
+      "bytes": 4651544,
+      "sha256": "bb9dc17ae253e63aa445678082bc17b32547a696fcd6acad81536282e3ffcef7",
+      "records": 6323,
+      "kinds": {
+        "bap_connection": 14,
+        "bap_frame": 6303,
+        "state_event": 6
+      }
+    },
+    {
+      "host": "a3950x",
+      "path": "/home/nickgregory/d1-fireteam-20260916/traces/decrypted_bap.jsonl",
+      "bytes": 1210905,
+      "sha256": "233f99a32fa5229b5cb2fe1e3b0b5dadeea6862aae8e404eae24245200bec3d8",
+      "records": 2108,
+      "inspected": "All recordfieldnames/directions/events; BAPtrace, no world-P2P control stream."
+    }
+  ],
+  "actual_network_capture": {
+    "host": "a3950x",
+    "path": "/home/nickgregory/d1-fireteam-20260916/identity-join-tcp.pcap",
+    "bytes": 15928,
+    "sha256": "4510363b1f89d1161b5e04b13f4ab93258a899a73b53db38fe845bea78730d35",
+    "parsed_frames": 154,
+    "link": "LinuxSLL2/276",
+    "protocol_counts": {
+      "TCP": 154,
+      "UDP": 0
+    },
+    "method": "Read originalpcap global/record headers and LinuxSLL2 IPv4 protocolbytes; no packetpayload/credentialvalues printed."
+  },
+  "actual_original_image": {
+    "path": "captures/rpcs3/20260916-friends-fireteams/nearby/07-guest-sees-host.png",
+    "bytes": 873238,
+    "sha256": "d80f82ee9a3692315e9c136aafd612d3d46dfa01c0dcd0b2ce62f838de9b8c1d",
+    "viewed_original": true,
+    "visible": "Green named remoteGuardian in Tower, readable RPCS3 peer label and Level2. No exact36-byte string/glyph or JoiningPlayerID equivalence is inferred.",
+    "related_recent_images": "20261016-fireteam-candidate13-native/provenance.json also retains actual mutuallyvisible peer originalhashes/timestamps; no matching worldcontrol body is established by those previews."
+  },
+  "data_boundary": "The inspected originals establish ordinary namedpeer UI and genuine two-client formation/gameplay. Their available protocol artifacts are BAP/control-request traces plus a TCP-only pcap. No decoded world-P2P JoinRequest playerID/name for the same mappedpeer was recovered from this bounded set. A BAP account/character key cannot substitute for JoiningPlayer.ID, and same text in another representation cannot substitute for this36-byte buffer.",
+  "not_exhaustive": "This is a concrete boundary for the named three retained trials, not proof no P2Pcapture/recipient exists elsewhere. Same-player worldrole pair17/24 diagnostics were not counted as two-client evidence. Identity confirmed no additional exactplaintext/keylog pointer in its retained work.",
+  "next_gate": "An existing same-life authenticated/decrypted world-P2P control body with completeJoinRequest framing, playerID/namebuffer plus contemporaneous mapping/UI; currentBAP alone cannot reconstruct it. No new capture/runtime proposed.",
+  "alternative_source_plan": "P06-clan-populated-source-plan002.json",
+  "runtime": false,
+  "build": false,
+  "host_or_controller_lease_claimed": false,
+  "canonical_status_edits": false
+}

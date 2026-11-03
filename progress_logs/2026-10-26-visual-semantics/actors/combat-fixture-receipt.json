@@ -1,0 +1,23 @@
+{
+  "helper_source_sha256": "e14b434281fd98eec4f8873b8b14d41968773f63dc7bf5c9f87887e7ccdaccd7",
+  "helper_binary_sha256": "f7012899bd517cc958b82c0b033c940bde60deac5d176673bdd7a7cfa18fb99f",
+  "baseline_db_sha256": "4534b29134f772ec66dfd6fb889138cc010296f59a479cd1d1a9591e9b56a8b7",
+  "result": {
+    "character_id": "titan-light8",
+    "grant_count": 7,
+    "level": 40,
+    "light": 335,
+    "method": "Store.GrantItem then account-scoped APIMutate EquipItems",
+    "phase": "complete",
+    "power": 335,
+    "subclass_changed": false,
+    "unlocks_changed": false
+  },
+  "failed_attempt": {
+    "journal": "combat-prepare.jsonl",
+    "reason": "hostUID cannot write root-owned disposable DB; failed before mutation at UpdateCharacterProgression",
+    "successful_retry": "combat-prepare-002.jsonl via owned client container root"
+  },
+  "unearned_fixture": true,
+  "native_semantic_claims_verified": 0
+}

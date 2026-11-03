@@ -1,0 +1,41 @@
+{
+  "started": 1793518236.81771,
+  "parent_production_overlay_sha256": "12dfa57b4819620f94053df11213b14c3329804df782ac160d9338a0a032f37f",
+  "private_helper_sha256": "78e496b0f40677b3c6fb2b1c4fb8544b61376450f92ef39468793987428f71a5",
+  "relevant_current_manifest_sha256": "9181c9d890b0388b7f03377e174be53180a3cd781153d98d7ce5751f6ad965ec",
+  "GOMAXPROCS": 2,
+  "steps": [
+    {
+      "argv": [
+        "go",
+        "test",
+        "-c",
+        "-p",
+        "2",
+        "-overlay",
+        "/tmp/d1-stored-power-input001/overlay001.json",
+        "-o",
+        "/tmp/d1-stored-power-input001/bap001.test",
+        "./v2/internal/bap"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 43.72956943511963,
+      "log": "/tmp/d1-stored-power-input001/step-00.log"
+    },
+    {
+      "argv": [
+        "/tmp/d1-stored-power-input001/bap001.test",
+        "-test.run",
+        "^TestStoredPowerNativeAttackInput001$",
+        "-test.parallel=1",
+        "-test.count=1",
+        "-test.timeout=90s",
+        "-test.v"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.5570354461669922,
+      "log": "/tmp/d1-stored-power-input001/step-01.log"
+    }
+  ],
+  "finished": 1793518281.1052756
+}

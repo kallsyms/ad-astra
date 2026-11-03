@@ -1,0 +1,152 @@
+{
+  "source": "/tmp/d1-visual-semantics-20261026/environment-source",
+  "approved_source": {
+    "status": "staged private source/tests; not built or launched",
+    "unchanged_previous_overlay": "private-probe-v4.go.txt + existing world-time/Tower adapters",
+    "files": [
+      {
+        "source": "/tmp/d1-visual-semantics-20261026/environment-source/v2/internal/bap/visual_semantics_probe_fixture.go",
+        "review_copy": "cinematic-v5-visual_semantics_probe_fixture.go.txt",
+        "sha256": "7b0941fdb1082445e6d1d60b31ede1a68bb38678c0cf020f5968b5ffb034a6cc",
+        "before_sha256": "d5711a78f4c445655929ac555401620c645d0059c3668fff39eaf5afe8354100"
+      },
+      {
+        "source": "/tmp/d1-visual-semantics-20261026/environment-source/v2/internal/bap/environment_guardian_cinematic.go",
+        "review_copy": "cinematic-v5-environment_guardian_cinematic.go.txt",
+        "sha256": "d9d673e5b0460f69bac3ceaf641e6df605c0405ea08138a2cbb24de9c14d572b",
+        "before_sha256": null
+      },
+      {
+        "source": "/tmp/d1-visual-semantics-20261026/environment-source/v2/internal/bap/environment_guardian_cinematic_test.go",
+        "review_copy": "cinematic-v5-environment_guardian_cinematic_test.go.txt",
+        "sha256": "328e7e707bac3d800126441b019434c8cb714dc63f6ee2b792efcbd6df098645",
+        "before_sha256": null
+      }
+    ]
+  },
+  "source_files": 3499,
+  "source_manifest": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-v5-build/source-manifest.json",
+  "source_manifest_sha256": "5c8f46943dca718b1cf15c5f64c350ab27526015f6bde6a0dd4cf486826b7bcc",
+  "go": "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+  "gomaxprocs": 2,
+  "build_parallelism": 2,
+  "steps": [
+    {
+      "name": "private-focused-tests",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-json",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestEnvironmentGuardianMovie|TestVisualProbe|TestEnvironmentTowerPerformance|TestEnvironmentTrialWorldTime)",
+        "-count=1"
+      ],
+      "exit": 0,
+      "seconds": 44.905,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-v5-build/private-focused-tests.log",
+      "log_sha256": "f6df2cc14a81642009241db16e340866d0bf353073f7b6b48e9db56d2b1eb261",
+      "passed_tests": [
+        "TestEnvironmentGuardianMovieActualProjectorKeepsActivationAndOnlyPhaseBit",
+        "TestEnvironmentGuardianMovieOnlyDisclosedSetupAndPhase",
+        "TestEnvironmentGuardianMovieQueuedWriterRefusesStartedOrActivationDrift",
+        "TestEnvironmentGuardianMovieQueuedWriterRefusesStartedOrActivationDrift/activation",
+        "TestEnvironmentGuardianMovieQueuedWriterRefusesStartedOrActivationDrift/epoch",
+        "TestEnvironmentGuardianMovieQueuedWriterRefusesStartedOrActivationDrift/none",
+        "TestEnvironmentGuardianMovieQueuedWriterRefusesStartedOrActivationDrift/started",
+        "TestEnvironmentGuardianMovieScopeUsesAuthenticStartedContext",
+        "TestEnvironmentGuardianMovieScopeUsesAuthenticStartedContext/current",
+        "TestEnvironmentGuardianMovieScopeUsesAuthenticStartedContext/foreign_character",
+        "TestEnvironmentGuardianMovieScopeUsesAuthenticStartedContext/later_movie",
+        "TestEnvironmentGuardianMovieScopeUsesAuthenticStartedContext/loading",
+        "TestEnvironmentGuardianMovieScopeUsesAuthenticStartedContext/missing_started",
+        "TestEnvironmentGuardianMovieScopeUsesAuthenticStartedContext/pending_observation",
+        "TestEnvironmentGuardianMovieScopeUsesAuthenticStartedContext/retirement",
+        "TestEnvironmentGuardianMovieScopeUsesAuthenticStartedContext/service_token",
+        "TestEnvironmentTowerPerformanceActualSharedWriter",
+        "TestEnvironmentTowerPerformanceActualSharedWriter/changed-current",
+        "TestEnvironmentTowerPerformanceActualSharedWriter/same-admission",
+        "TestEnvironmentTowerPerformanceExistingRecord",
+        "TestEnvironmentTrialWorldTimeDoesNotTouchAnotherStream",
+        "TestEnvironmentTrialWorldTimeRealSelectedBatchWriter",
+        "TestEnvironmentTrialWorldTimeRealSelectedBatchWriter/changed-current",
+        "TestEnvironmentTrialWorldTimeRealSelectedBatchWriter/same-admission",
+        "TestEnvironmentTrialWorldTimeRejectsNonClockDrift",
+        "TestEnvironmentTrialWorldTimeRejectsSceneDrift",
+        "TestEnvironmentTrialWorldTimeRejectsUnexpectedTimestamp",
+        "TestEnvironmentTrialWorldTimeRejectsUnknownFixtureField",
+        "TestEnvironmentTrialWorldTimeRepeatedSerializationIsIdempotent",
+        "TestEnvironmentTrialWorldTimeSingleFieldControl",
+        "TestVisualProbeCannotPublishWithoutQualifiedAdmission",
+        "TestVisualProbeJSONRejectsTrailingRequest",
+        "TestVisualProbePatchChangesOnlyRequestedField",
+        "TestVisualProbePatchRejectsUnknownOrUnqualifiedParent",
+        "TestVisualProbeTypedCodecRetainsObjectiveAliasesAndRejectsInvalidPhase",
+        "TestVisualProbeWriterRefusesChangedCurrentOrAdmission",
+        "TestVisualProbeWriterRefusesChangedCurrentOrAdmission/admission",
+        "TestVisualProbeWriterRefusesChangedCurrentOrAdmission/current",
+        "TestVisualProbeWriterRefusesChangedCurrentOrAdmission/epoch",
+        "TestVisualProbeWriterRefusesChangedCurrentOrAdmission/handoff",
+        "TestVisualProbeWriterRefusesChangedCurrentOrAdmission/occurrence",
+        "TestVisualProbeWriterRefusesChangedCurrentOrAdmission/withdrawal"
+      ]
+    },
+    {
+      "name": "guardian-cinematic-startup-tests",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-json",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestGuardianObservedMoviesSurviveReplacement|TestGuardianStartupCombinedAndSeparateFeedback|TestGuardianIntroRetirementWaitsForMovieWrite|TestGuardianSuccessorWaitsForRetirementReceipt|TestGuardianShipCinematicWaitsForMatchingContentAndDoesNotRestart)$",
+        "-count=1"
+      ],
+      "exit": 0,
+      "seconds": 5.339,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-v5-build/guardian-cinematic-startup-tests.log",
+      "log_sha256": "1bce9117f1cd9a854548d43179c283901f7523b4ac1a9cbd176c6130c6c3c9d1",
+      "passed_tests": [
+        "TestGuardianIntroRetirementWaitsForMovieWrite",
+        "TestGuardianObservedMoviesSurviveReplacement",
+        "TestGuardianObservedMoviesSurviveReplacement/failed_movie",
+        "TestGuardianObservedMoviesSurviveReplacement/failed_movie_ended",
+        "TestGuardianObservedMoviesSurviveReplacement/late_successful_movie",
+        "TestGuardianObservedMoviesSurviveReplacement/late_successful_movie_ended",
+        "TestGuardianShipCinematicWaitsForMatchingContentAndDoesNotRestart",
+        "TestGuardianStartupCombinedAndSeparateFeedback",
+        "TestGuardianStartupCombinedAndSeparateFeedback/combined",
+        "TestGuardianStartupCombinedAndSeparateFeedback/separate",
+        "TestGuardianSuccessorWaitsForRetirementReceipt",
+        "TestGuardianSuccessorWaitsForRetirementReceipt/failed_retirement",
+        "TestGuardianSuccessorWaitsForRetirementReceipt/late_retirement"
+      ]
+    },
+    {
+      "name": "build",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/home/nickgregory/d1-visual-semantics-20261026/environment/bin/d1-v2-server-environment-cinematic-v5",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit": 0,
+      "seconds": 16.309,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-v5-build/build.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "no_launch": true,
+  "status": "passed",
+  "source_unchanged": true,
+  "binary": "/home/nickgregory/d1-visual-semantics-20261026/environment/bin/d1-v2-server-environment-cinematic-v5",
+  "binary_sha256": "b742a082ef237b651ba70f407040b03b0f84c484802cdeecd93bdbda932567ac",
+  "binary_bytes": 162603411
+}

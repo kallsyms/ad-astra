@@ -1,0 +1,147 @@
+{
+  "created_utc": "2026-10-28T14:26:03.868709+00:00",
+  "status": "Source/readiness only; no new native result.",
+  "target_canonical": "equipment::sym_a9644bc9023f9397f446d986",
+  "source_ids": [
+    "sym_a9644bc9023f9397f446d986"
+  ],
+  "source_hashes": {
+    "v2/internal/bap/equipment_record.go": "e0d92f5f031e3d01b0a671e54c5b505bfb2c8b0f918194cea5fd8d123c8cea3e",
+    "v2/internal/bap/roster_equipment.go": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506",
+    "v2/internal/bap/roster.go": "9a92416b983fb2a8b60cfae77a29edbb44f29d6cc9a239d29ec3f2e9e98d8c22",
+    "v2/internal/investment/api_items.go": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1",
+    "v2/internal/investment/api_items.json": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96"
+  },
+  "definitions": [
+    {
+      "itemHash": 248874959,
+      "itemName": "Scoutmail",
+      "icon": "/common/destiny_content/icons/c7838d4cecccd44980700d3e220845c9.jpg",
+      "itemTypeName": "Chest Armor",
+      "bucketTypeHash": 14239492,
+      "classType": 0,
+      "equippable": true,
+      "nonTransferrable": false,
+      "maxStackSize": 1,
+      "tierType": 2,
+      "itemType": 2,
+      "itemSubType": 0,
+      "talentGridHash": 4060377586,
+      "objectiveHashes": [],
+      "questlineItemHash": 0,
+      "visualDefinition": {
+        "weaponSandboxPatternIndex": -1,
+        "gearArtArrangementIndex": 197,
+        "arrangements": [
+          {
+            "classHash": 0,
+            "gearArtArrangementIndex": 197
+          }
+        ],
+        "defaultDyes": [
+          {
+            "channelHash": 662199250,
+            "dyeHash": 2549587629
+          },
+          {
+            "channelHash": 1367384683,
+            "dyeHash": 1494434220
+          },
+          {
+            "channelHash": 218592586,
+            "dyeHash": 2209987377
+          }
+        ],
+        "lockedDyes": [],
+        "customDyes": []
+      },
+      "rawBAPKind": 32979
+    },
+    {
+      "itemHash": 2272644375,
+      "itemName": "The Armamentarium",
+      "icon": "/common/destiny_content/icons/d99afa8cd112d15b8437ca205503280b.jpg",
+      "itemTypeName": "Chest Armor",
+      "bucketTypeHash": 14239492,
+      "classType": 0,
+      "equippable": true,
+      "nonTransferrable": false,
+      "maxStackSize": 1,
+      "tierType": 6,
+      "itemType": 2,
+      "itemSubType": 0,
+      "talentGridHash": 162125018,
+      "objectiveHashes": [],
+      "questlineItemHash": 0,
+      "visualDefinition": {
+        "weaponSandboxPatternIndex": -1,
+        "gearArtArrangementIndex": 780,
+        "arrangements": [
+          {
+            "classHash": 0,
+            "gearArtArrangementIndex": 780
+          }
+        ],
+        "defaultDyes": [
+          {
+            "channelHash": 1367384683,
+            "dyeHash": 3991527127
+          },
+          {
+            "channelHash": 218592586,
+            "dyeHash": 3172708120
+          },
+          {
+            "channelHash": 662199250,
+            "dyeHash": 2818962220
+          }
+        ],
+        "lockedDyes": [],
+        "customDyes": []
+      },
+      "rawBAPKind": 33832
+    }
+  ],
+  "native_contract": "equipmentRecord.arrangement is serialized by equipmentRecord.write as optional signed16 biased by 32768 in 8080183c field3. The ordinary roster path puts this record at 80801954.4/80801855.6/slot3. Native schema decoding must independently confirm exact full-card sole-leaf changes.",
+  "prior_evidence": {
+    "result": "../eq-armor-routing-002-result.json",
+    "scope": "Root110 joint armor selection changed key, kind, arrangement and palettes. It explicitly excludes independent art-index causality.",
+    "actual_chest_pair": "Scoutmail197 versus Lightmail189; both normal native equip/reversion and source definitions matched original World equipment.",
+    "distinct_candidate": "Same Scoutmail item and palette values; arrangement alone selects authored Titan chest780. No Armamentarium inventory item is granted or equipped."
+  },
+  "legality": "Both arrangements are authored for ClassType0 Titan Chest Armor with a classHash0 entry and identical equipment slot. Both fit the signed16 writer domain. This establishes supported same-slot/class visual indices, not retail-authored mixed item/palette identity or final material sensitivity. No class/archetype or ability change.",
+  "visible_limit": "The Armamentarium is chosen for a plausible stronger chest silhouette/material difference. No geometry result is assumed before original images; readable A is mandatory. If B shows no difference or corruption, stop scoped inconclusive without index sweep.",
+  "palette_compatibility_context": {
+    "shared_default_channel_hash_set": [
+      218592586,
+      662199250,
+      1367384683
+    ],
+    "catalog_channel_order_A": [
+      662199250,
+      1367384683,
+      218592586
+    ],
+    "catalog_channel_order_B": [
+      1367384683,
+      218592586,
+      662199250
+    ],
+    "locked_and_custom_dyes_empty_for_both": true,
+    "held_native_pairs": [
+      [
+        0,
+        567
+      ],
+      [
+        1,
+        568
+      ],
+      [
+        2,
+        569
+      ]
+    ],
+    "limit": "The authored channel sets match; catalog order differs and ordinary resolution sorts native pairs by channel. Same Titan Chest slot and channel set support this bounded art permutation, without guaranteeing a final material response or assigning channel roles."
+  }
+}

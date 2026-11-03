@@ -1,0 +1,168 @@
+{
+  "id": "fractional-level-composition052",
+  "status": "sealed source and retail-value composition contract; no new native visual acceptance",
+  "case_id": "identity::identity.display.fractional_level",
+  "owner_pointer": "identity/inventory.json#/rows/39",
+  "source_ids": [],
+  "source_id_limit": "This is an existing manual positional float case. No Go field AST ID is invented or borrowed from Level, XP, display fraction or the adjacent effective metric.",
+  "current_symbol": "bap.projectStoredWorldMetadata fractional",
+  "alias": "buildMissionProgressionWorldBody.fractionalLevel",
+  "qualified_name_scope": "80801855 field 1 is a fractional character-level scalar: the retail samples equal float32(integer character level plus the separate normalized display fraction). The current server writers use that same composition.",
+  "native_schema": {
+    "world": "808017fd root 3 at native +0x30 selects 80801855; inline root 01161f3c",
+    "build": "80801855 field 1, native +0x4, optional 32-bit type 11 float; inline root 01208694",
+    "adjacent": "80801855 field 2, native +0x8, distinct effective metric",
+    "separate_display": "808017fd root 4 at +0x8f8 selects 80801923 field 0, native +0; inline root 0116d4cc",
+    "independent_layout": "values.json retains the exact native descriptor types, offsets, presence and nested schema handles read from the canonical pristine ELF."
+  },
+  "current_producer": [
+    {
+      "file": "v2/internal/bap/stored_metadata.go",
+      "function": "storedLevelFraction / projectStoredWorldMetadata",
+      "operation": "ProgressionCharacterLevel.Rank gives current and next within-rank amounts; current/next is float32, or 0 when no next span. The writer adds float32(c.Level), then publishes this as root3.field1. It separately writes root4 using the same fraction.",
+      "limit": "This is current server construction. The retail correspondence below does not independently prove every rank curve, award policy or raw-XP unit."
+    },
+    {
+      "file": "v2/internal/bap/mission_progression_world.go",
+      "function": "buildMissionProgressionWorldBody",
+      "operation": "The mission progression delta writes float32(c.Level)+fraction at root3.field1 and writes fraction separately at root4.field0. The adjacent effective metric is calculated separately; integer-field presence is conditional on a level change."
+    },
+    {
+      "file": "v2/internal/bap/roster.go",
+      "function": "BuildCharacterRoster",
+      "operation": "The roster initializes the build scalar from the integer level. It is a distinct initialization context, not evidence that its value is the live progress fraction in every roster refresh."
+    }
+  ],
+  "retail_value_check": {
+    "command": "python3 progress_logs/2026-10-26-visual-semantics/identity/fractional-level-composition052.py --repo . --manifest progress_logs/2026-10-26-visual-semantics/identity/fractional-level-composition052-input.json --output progress_logs/2026-10-26-visual-semantics/identity/fractional-level-composition052-values.json",
+    "result": "passed",
+    "selected_existing_hardware_bodies": 12,
+    "complete_native_bits_per_body": 15631,
+    "zero_padding_bits_per_body": 1,
+    "integer_level_range": [
+      1,
+      40
+    ],
+    "exact_float32_sum_matches": 12,
+    "effective_plus8_differs_count": 8,
+    "examples": [
+      {
+        "level": 2,
+        "fraction": 0.19756098091602325,
+        "fractional": 2.197561025619507,
+        "effective": 2.197561025619507,
+        "source": "captures/ps3/traffic/20260529-001245/decrypted/decrypted_bap.jsonl",
+        "frame_order": 377
+      },
+      {
+        "level": 32,
+        "fraction": 0.49799999594688416,
+        "fractional": 32.49800109863281,
+        "effective": 37.400001525878906,
+        "source": "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl",
+        "frame_order": 45470
+      },
+      {
+        "level": 40,
+        "fraction": 0.0,
+        "fractional": 40.0,
+        "effective": 53.5,
+        "source": "captures/ps3/traffic/20260604-192525/decrypted/decrypted_bap.jsonl",
+        "frame_order": 363
+      }
+    ],
+    "independence": "No current Go encoder is invoked. Whole retained retail World bodies are decoded from pristine native descriptors, then their actual scalar bits are compared. Exact original frame and child digest selectors are retained in input.json.",
+    "selected_values_match_prior_saved_decode": true
+  },
+  "native_copy_and_consumer_boundary": {
+    "existing_exact_copy": "World build at +0x30 -> assembled +0x408 through 0046f0dc/0046ed4c; assembled copy -> player record +0x840 through 002b7084/007227dc/00e91158, placing this float at player +0xc4c. Existing copy-chain source review is retained.",
+    "qualified_materializer_exclusion": "0046cb74 calls 00c389e8, whose lfs reads build +0x8, twice. Its materialized +c/+10/+14 and player +0x151c chain is not a reader of fractional +0x4.",
+    "final_reader": "No exact downstream native reader of build +0x4 with a separate visible consequence is qualified by this audit.",
+    "rejected_offset_only_candidates": "The finite text inspection found same-offset float loads including 00cd3884; its object type/base is not joined to the player record. It is not accepted solely because the offset is +0xc4c.",
+    "global_unusedness": false
+  },
+  "units_and_effect_limits": [
+    "The sum is in character-level units. Its fractional part equals the separately encoded display fraction in these samples. It is not raw accumulated XP, a percentage in the range 0..100, or the adjacent Light-derived effective metric.",
+    "The server normalizes within-rank progress as current/next. The retained retail values do not independently establish an entire native XP curve, an all-level linear conversion, every publication route or how out-of-range inputs are handled.",
+    "Existing root96 XP-bar causality belongs to the separate 80801923 field 0. Those trials held 80801855 fields 1 and 2 fixed; they do not establish a bar recipient for this scalar.",
+    "No new progress-bar, final-screen, difficulty, combat, requirement or XP-award causality is claimed. No Level/XP/display-fraction AST source alias or full-container acceptance follows."
+  ],
+  "verification": {
+    "current_writer_inspection": true,
+    "retail_complete_decoder_pass": true,
+    "production_code_changed": false,
+    "go_build_or_test_run": false,
+    "runtime": false,
+    "new_visual_experiments": 0,
+    "owner_dynamic_grade_changed": false
+  },
+  "source_pins": [
+    {
+      "file": "v2/internal/bap/stored_metadata.go",
+      "sha256": "4c8e6a4cc78f82ef0452ede52db6384d174d7264ba465fb3d8ed89068a0c0dd1"
+    },
+    {
+      "file": "v2/internal/bap/mission_progression_world.go",
+      "sha256": "1867d1c3c2118512dfa58113ee739b160627739a0425c89e0444e3f05440995b"
+    },
+    {
+      "file": "v2/internal/bap/roster.go",
+      "sha256": "9a92416b983fb2a8b60cfae77a29edbb44f29d6cc9a239d29ec3f2e9e98d8c22"
+    },
+    {
+      "file": "v2/internal/bap/resource_lifecycle.go",
+      "sha256": "d394014588dcc152e9e6fd33f6483a92780f8f4fad31cf00999b9aadc2046ca5"
+    },
+    {
+      "file": "v2/internal/investment/progressions.go",
+      "sha256": "847ccbcd3f78f3388e7df41bbe704563e0eb04baffb8f9468071c847cbc5d52e"
+    },
+    {
+      "file": "v2/internal/bap/character_effective_rank.go",
+      "sha256": "e64f9d6a8c3f8539ef773250ec384b0f925490fc372ed371f73f06eef42dcafb"
+    }
+  ],
+  "proof_pins": [
+    {
+      "file": "progress_logs/2026-10-26-visual-semantics/identity/fractional-level-composition052.py",
+      "sha256": "d585569374ea978e72a41361a2e1e1288df19a158b732e9afa85e7a251a375db"
+    },
+    {
+      "file": "progress_logs/2026-10-26-visual-semantics/identity/fractional-level-composition052-input.json",
+      "sha256": "195038154d870ca25c062d05f3ac1672388c2844c201b14f56a92384ac5f3ce3"
+    },
+    {
+      "file": "progress_logs/2026-10-26-visual-semantics/identity/fractional-level-composition052-values.json",
+      "sha256": "94e3cbc8e894c2d5c5ac1e7c0905e56e1276beefdb65ad410618c4b3faf6737c"
+    },
+    {
+      "file": "progress_logs/2026-10-26-visual-semantics/identity/remaining-oracle-source-followup-001.json",
+      "sha256": "b0165a4f1a92a15de93efab7ac6bd13879e910b5fa27c096d23bdcad455332e1"
+    },
+    {
+      "file": "progress_logs/2026-10-26-visual-semantics/identity/remaining-oracle-source-followup-002.json",
+      "sha256": "83a2cd1e8bcbcd09eff859043e063f69c84321dab86ae07eb4a8c385da2f439a"
+    },
+    {
+      "file": "progress_logs/2026-10-26-visual-semantics/identity/fraction-world/receipt.json",
+      "sha256": "0c9fc7d670a7bc7f04191cb3f045bd716716d480e8ca8baf54acdd41f55942fb"
+    },
+    {
+      "file": "tools/offline_schema_record.py",
+      "sha256": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb"
+    },
+    {
+      "file": "tools/resolve_bap7b_descriptors.py",
+      "sha256": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5"
+    },
+    {
+      "file": "tools/analyze_bap7b_capture.py",
+      "sha256": "a6beb23c5854e4cbf62b63df536bc20e522612abd7b4dc2568c90271fccbf310"
+    },
+    {
+      "file": "tools/verify_bubble_roundtrip.py",
+      "sha256": "c046abe6400ed70354035ea16a1515924fe68e270a7693d1b01c98bbcfcf13c1"
+    }
+  ],
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8"
+}

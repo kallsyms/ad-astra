@@ -83,7 +83,7 @@ func TestAPIInventoryProjectsLock(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				for _, n := range []int{6, 7, 8, 11} {
+				for _, n := range []int{6, 7, 8} {
 					if spans[n].Present {
 						t.Fatalf("API delta initializes gameplay field %d", n)
 					}

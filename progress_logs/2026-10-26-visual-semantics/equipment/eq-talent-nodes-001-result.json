@@ -1,0 +1,415 @@
+{
+  "case_id": "equipment.native.talent.nodes.pulse_editor_prompt",
+  "experiment_id": "eq-talent-nodes-001",
+  "canonical": "equipment::sym_0dfe23e5ae17686eb79763c3",
+  "source_ids": [
+    "sym_0dfe23e5ae17686eb79763c3"
+  ],
+  "symbol": "investment.TalentState.Nodes[16]",
+  "result": "qualified_causal_consumer_scoped",
+  "claim": "In the disclosed prepared Striker context, changing only received Nodes[16] from 1 to 0 exposes a green Pulse Grenade ring and X Swap prompt. Restoring 1 removes the prompt and restores the original node presentation.",
+  "interpretation_limit": "This is an editor-state witness. It does not establish that 0/1 independently means unacquired/acquired. A and A2 retain both same-set Flashbang Nodes[15]=1 and Pulse Nodes[16]=1 while the stored ability triple and World select Flashbang. Native legality of that joint prepared state is not established; the original legal unselected acquisition framing is withdrawn.",
+  "plan_label_provenance": {
+    "original_case_id": "equipment.native.talent.nodes.pulse_acquired",
+    "original_plan": "re-talent-nodes-001/plan001.json",
+    "correction": "The initial plan called the A fixture legal and described the byte as an acquired step count. The measured result is scoped to the prompt/ring route, and does not validate those assumptions. The immutable original plan and trial source are preserved."
+  },
+  "context": {
+    "character_id": "titan-light8",
+    "account_id": "local-account",
+    "character_key": "200000000ef35ec8",
+    "level": 20,
+    "Light": 1,
+    "subclass_key": "60000019d42416a9",
+    "raw_kind": "82c6",
+    "public_hash": 2455559914,
+    "grid": 132,
+    "progression": 109,
+    "XP": [
+      31000,
+      0,
+      0
+    ],
+    "held_selected_grenade": [
+      15,
+      0,
+      0
+    ],
+    "held_World_patterns": [
+      32,
+      -1,
+      7,
+      9,
+      13
+    ],
+    "held_rolls": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "source_database_sha256": "2944ead93c4a38a0b4e7760c8c4f1215cd65eea68a855e38fbbd1340f3a1a5f8"
+  },
+  "provenance": {
+    "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "ordinary_server_sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+    "rpcs3_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "pristine_schema_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "runtime_settings": "LLVM PPU/SPU, Vulkan, one fixed owned warm profile; quoted Null headless audio held. No gameplay ability, sound or renderer-cause claim.",
+    "no_serving_build_or_private_override": true
+  },
+  "phases": [
+    {
+      "label": "A-recovery001",
+      "Nodes16": 1,
+      "native_full_originals": {
+        "selected": {
+          "family": "selected",
+          "frame_order": 38,
+          "frame_ts": 1793184459.7489896,
+          "context": 19,
+          "parent_type": 4,
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "sequence": 56,
+          "bytes": 12901,
+          "native_bits": 103202,
+          "sha256": "7c3b6d71948f7f623d66e2d8342cded3bf04b863ebbff32b9a6ef107e9f259be",
+          "equipped_subclass_key": "60000019d42416a9"
+        },
+        "item": {
+          "family": "item",
+          "frame_order": 38,
+          "frame_ts": 1793184459.7489896,
+          "context": 19,
+          "parent_type": 4,
+          "key": "60000019d42416a9",
+          "token": "0eb6ac38",
+          "sequence": 56,
+          "bytes": 155,
+          "native_bits": 1238,
+          "sha256": "6c628948a7f9e1fc1d158c9009c4327ff9c9ed1f40405f774839ef82d15d2e8c",
+          "node16": 1
+        },
+        "world": {
+          "family": "world",
+          "frame_order": 54,
+          "frame_ts": 1793184462.9838037,
+          "context": 26,
+          "parent_type": 0,
+          "key": "200000000ef35ec8",
+          "token": "30d274d2",
+          "sequence": 1,
+          "bytes": 1616,
+          "native_bits": 12927,
+          "sha256": "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9"
+        }
+      },
+      "trace": {
+        "path": "A-recovery001/traces/decrypted_bap.jsonl",
+        "bytes": 132800,
+        "sha256": "bd739140567f375ad992eef7567bc7d5ca9cf8e479ecc491de52e6b8eb176c5c"
+      },
+      "closed_receipt": "A-recovery001/closed-state-receipt.json",
+      "restoration_receipt": "A-recovery001/restoration-receipt.json",
+      "preparation_receipt": "A-recovery001/preparation-receipt.json",
+      "prepared_delta": [],
+      "ordinary_changed_tables": [
+        "accounts",
+        "activity_sessions",
+        "login_session_keys",
+        "login_sessions",
+        "resource_sequences"
+      ]
+    },
+    {
+      "label": "B",
+      "Nodes16": 0,
+      "native_full_originals": {
+        "selected": {
+          "family": "selected",
+          "frame_order": 34,
+          "frame_ts": 1793184898.3321908,
+          "context": 17,
+          "parent_type": 4,
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "sequence": 56,
+          "bytes": 12901,
+          "native_bits": 103202,
+          "sha256": "7c3b6d71948f7f623d66e2d8342cded3bf04b863ebbff32b9a6ef107e9f259be",
+          "equipped_subclass_key": "60000019d42416a9"
+        },
+        "item": {
+          "family": "item",
+          "frame_order": 34,
+          "frame_ts": 1793184898.3321908,
+          "context": 17,
+          "parent_type": 4,
+          "key": "60000019d42416a9",
+          "token": "0eb6ac38",
+          "sequence": 56,
+          "bytes": 155,
+          "native_bits": 1238,
+          "sha256": "d0092383db5d0355ce7d1f9ed2f6913c328417e26abe23a293e975e8dc2456fc",
+          "node16": 0
+        },
+        "world": {
+          "family": "world",
+          "frame_order": 54,
+          "frame_ts": 1793184901.6321418,
+          "context": 25,
+          "parent_type": 0,
+          "key": "200000000ef35ec8",
+          "token": "30d274d2",
+          "sequence": 1,
+          "bytes": 1616,
+          "native_bits": 12927,
+          "sha256": "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9"
+        }
+      },
+      "trace": {
+        "path": "B/traces/decrypted_bap.jsonl",
+        "bytes": 130865,
+        "sha256": "e1a01f183540fd67fe75739ec3fb08ac96be8a3b85ac9e15a0d6ae9cd7734fb9"
+      },
+      "closed_receipt": "B/closed-state-receipt.json",
+      "restoration_receipt": "B/restoration-receipt.json",
+      "preparation_receipt": "B/preparation-receipt.json",
+      "prepared_delta": [
+        {
+          "path": "/Nodes/16",
+          "before": 1,
+          "after": 0
+        }
+      ],
+      "ordinary_changed_tables": [
+        "accounts",
+        "activity_sessions",
+        "login_session_keys",
+        "login_sessions",
+        "resource_sequences"
+      ]
+    },
+    {
+      "label": "A2",
+      "Nodes16": 1,
+      "native_full_originals": {
+        "selected": {
+          "family": "selected",
+          "frame_order": 36,
+          "frame_ts": 1793185291.220798,
+          "context": 18,
+          "parent_type": 4,
+          "key": "200000000ef35ec8",
+          "token": "eb4b8439",
+          "sequence": 56,
+          "bytes": 12901,
+          "native_bits": 103202,
+          "sha256": "7c3b6d71948f7f623d66e2d8342cded3bf04b863ebbff32b9a6ef107e9f259be",
+          "equipped_subclass_key": "60000019d42416a9"
+        },
+        "item": {
+          "family": "item",
+          "frame_order": 36,
+          "frame_ts": 1793185291.220798,
+          "context": 18,
+          "parent_type": 4,
+          "key": "60000019d42416a9",
+          "token": "0eb6ac38",
+          "sequence": 56,
+          "bytes": 155,
+          "native_bits": 1238,
+          "sha256": "6c628948a7f9e1fc1d158c9009c4327ff9c9ed1f40405f774839ef82d15d2e8c",
+          "node16": 1
+        },
+        "world": {
+          "family": "world",
+          "frame_order": 56,
+          "frame_ts": 1793185294.6565113,
+          "context": 26,
+          "parent_type": 0,
+          "key": "200000000ef35ec8",
+          "token": "30d274d2",
+          "sequence": 1,
+          "bytes": 1616,
+          "native_bits": 12927,
+          "sha256": "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9"
+        }
+      },
+      "trace": {
+        "path": "A2/traces/decrypted_bap.jsonl",
+        "bytes": 147695,
+        "sha256": "7ed9e1b43ccdd062b6666bdf2fc32ad4afc1677657bfeb6d98c579a5440519bc"
+      },
+      "closed_receipt": "A2/closed-state-receipt.json",
+      "restoration_receipt": "A2/restoration-receipt.json",
+      "preparation_receipt": "A2/preparation-receipt.json",
+      "prepared_delta": [],
+      "ordinary_changed_tables": [
+        "accounts",
+        "activity_sessions",
+        "login_session_keys",
+        "login_sessions",
+        "resource_sequences"
+      ]
+    }
+  ],
+  "native_comparison": {
+    "item": {
+      "bytes": [
+        155,
+        155,
+        155
+      ],
+      "sha256": [
+        "6c628948a7f9e1fc1d158c9009c4327ff9c9ed1f40405f774839ef82d15d2e8c",
+        "d0092383db5d0355ce7d1f9ed2f6913c328417e26abe23a293e975e8dc2456fc",
+        "6c628948a7f9e1fc1d158c9009c4327ff9c9ed1f40405f774839ef82d15d2e8c"
+      ],
+      "A_B_native_differences": [
+        {
+          "path": "/4/value/3/value/16/0/value",
+          "A": 1,
+          "B": 0
+        }
+      ],
+      "A_B_changed_bits_MSB0": [
+        625
+      ],
+      "A2_full_body_equals_A": true
+    },
+    "world": {
+      "bytes": [
+        1616,
+        1616,
+        1616
+      ],
+      "sha256": [
+        "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9",
+        "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9",
+        "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9"
+      ],
+      "A_B_native_differences": [],
+      "A_B_changed_bits_MSB0": [],
+      "A2_full_body_equals_A": true
+    },
+    "selected": {
+      "bytes": [
+        12901,
+        12901,
+        12901
+      ],
+      "sha256": [
+        "7c3b6d71948f7f623d66e2d8342cded3bf04b863ebbff32b9a6ef107e9f259be",
+        "7c3b6d71948f7f623d66e2d8342cded3bf04b863ebbff32b9a6ef107e9f259be",
+        "7c3b6d71948f7f623d66e2d8342cded3bf04b863ebbff32b9a6ef107e9f259be"
+      ],
+      "A_B_native_differences": [],
+      "A_B_changed_bits_MSB0": [],
+      "A2_full_body_equals_A": true
+    }
+  },
+  "original_images": [
+    {
+      "path": "A-recovery001/client/009-Pulse-hover.png",
+      "bytes": 471927,
+      "sha256": "7aeb94d6b791e439a522ea58bcddb8004dbc1b977ccb7b1ef908ad836840f46c"
+    },
+    {
+      "path": "A-recovery001/client/010-Pulse-settled.png",
+      "bytes": 487520,
+      "sha256": "8054471137a77fa706615a3baf14a0d9ed331f7bf73c68cce45c5135371a39cd"
+    },
+    {
+      "path": "B/client/008-Pulse-hover.png",
+      "bytes": 521219,
+      "sha256": "abb1858c4ac7b8d0683435d3d3b82d3e5b1a0f5f3b4ca8e2c7b764aee833fdfa"
+    },
+    {
+      "path": "B/client/009-Pulse-settled.png",
+      "bytes": 502919,
+      "sha256": "607d1313b3bae7f1222ad04b369fece48228da90a37c77d3f74d9d36e7ba3da1"
+    },
+    {
+      "path": "A2/client/008-Pulse-hover.png",
+      "bytes": 477268,
+      "sha256": "0d71435576214bf3dae7612395489945db3f94a689b2a99c01d0cf51cedd471c"
+    },
+    {
+      "path": "A2/client/009-Pulse-settled.png",
+      "bytes": 486109,
+      "sha256": "fd21ada203e506c8712bcb1126fa5a8bdf265930636ed5bbbb947ab5320ecc7c"
+    },
+    {
+      "path": "A-recovery001/client/Pulse-hover-flow/002-wait.png",
+      "bytes": 465301,
+      "sha256": "275f7d44dd823cb614406ff6cb7ac9e1889bdae38ae03bfea4af455e804bf612"
+    },
+    {
+      "path": "B/client/Pulse-hover-flow/002-wait.png",
+      "bytes": 471622,
+      "sha256": "63d6782f37f4c9cd7c07e5978d2ed9e075de8e311386322f1ba681e382d9326b"
+    },
+    {
+      "path": "A2/client/Pulse-hover-flow/002-wait.png",
+      "bytes": 471123,
+      "sha256": "87508685b8e6063d2651df1259ae5af71338cabda31b3827b99dc836a46fd1b9"
+    }
+  ],
+  "failed_setup": {
+    "label": "A",
+    "receipt": "re-talent-nodes-001/A-setup-refusal001.json",
+    "scope": "Initial editor stall before a qualified Pulse hover. Exact repeated pixels and failed bounded input were preserved. One identical fresh A recovery succeeded; no causal stall explanation. A raw RPCS3 log was not separately retained before recovery.",
+    "other_corrections": "An initial reader treated schema 80801743 as direct selected fields; it is a wrapper and the actual direct selected codec is 80801714. An early server process qualification ran before binary hashing completed and refused before the game started. Both are setup-only."
+  },
+  "controls": {
+    "whole_tables_held_during_each_phase": [
+      "items",
+      "item_talent_state",
+      "character_equipment",
+      "item_visual_state",
+      "account_currencies"
+    ],
+    "A_B_preparation_delta": "Only item_talent_state.state_json Nodes[16] changes. All other source rows and schema match.",
+    "A_A2_source_rows_equal": true,
+    "World_and_selected_full_bodies_equal_all_phases": true,
+    "no_native_equip_purchase_or_switch_request": true,
+    "no_node_Cross": true,
+    "no_gameplay_action": true,
+    "ordinary_session_changes": "accounts, activity_sessions, login_session_keys, login_sessions and resource_sequences change normally during each fresh login. No complete DB or stream equality is claimed."
+  },
+  "closure": {
+    "both_owned_containers_stopped": true,
+    "all_five_original_global_hashes_restored": true,
+    "source_database_hash_held": true,
+    "per_phase_receipts": true
+  },
+  "nas": {
+    "root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-020/talent-nodes001",
+    "manifest": "manifest.json",
+    "manifest_sha256": "83dbc10597c25121f3261161a493e35267dbcd23b2066af3d6200234b1b86acc",
+    "verification": "nas-verification.json",
+    "verified_files": 287,
+    "bytes": 108228958,
+    "all_files_independently_verified": true,
+    "originals_read_only": true
+  },
+  "limits": [
+    "Only this one node byte in this exact prepared context is isolated. No all-Nodes, selected Abilities, catalog field, passive perk, XP or gameplay promotion.",
+    "An exposed Swap prompt is not proof a switch would be accepted; no switch was requested.",
+    "The current Go purchase implementation retains sibling node counts. That producer behavior does not prove the prepared state is ordinary retail-valid.",
+    "The same owned profile is reused across fresh processes. The exact normal selected membership, item body, World state and named native editor context are independently qualified for each phase.",
+    "Nodes is a neutral field name. No production field rename, inversion, eligibility or purchase-policy change follows from this result."
+  ],
+  "source_followup": "re-talent-nodes-001/editor-source-review001.json",
+  "root_review": 187,
+  "root_review_status": "verified-causal",
+  "root_review_evidence": "talent-nodes-root-independent-review001.json"
+}

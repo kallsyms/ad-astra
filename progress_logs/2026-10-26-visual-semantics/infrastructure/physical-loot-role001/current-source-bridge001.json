@@ -1,0 +1,158 @@
+{
+  "current_source_pins": [
+    {
+      "path": "v2/internal/bap/loot_pickup.go",
+      "bytes": 6738,
+      "sha256": "7485295ba12a004dea053570955f7cd0191923491325581c227ed4a50c0e4674"
+    },
+    {
+      "path": "v2/internal/bap/quest_loot.go",
+      "bytes": 6689,
+      "sha256": "494ddbf6e8da631642124842a622f80e2fd12d6f2e90f7a90e9a764ee3901821"
+    },
+    {
+      "path": "v2/internal/db/quest_loot.go",
+      "bytes": 18063,
+      "sha256": "a74a223b08aff69e7c3e527dcd2f0a39868d7e5ff5772f2ae2c64a3d66f28297"
+    },
+    {
+      "path": "v2/internal/investment/quest_loot.go",
+      "bytes": 2399,
+      "sha256": "6bf42e0302b9659e6f9b6a901606d0ac9e1144f5491ac4d8ff7555624e000055"
+    },
+    {
+      "path": "tools/analyze_bap7b_capture.py",
+      "bytes": 14836,
+      "sha256": "a6beb23c5854e4cbf62b63df536bc20e522612abd7b4dc2568c90271fccbf310"
+    },
+    {
+      "path": "tools/offline_schema_record.py",
+      "bytes": 3678,
+      "sha256": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb"
+    },
+    {
+      "path": "tools/resolve_bap7b_descriptors.py",
+      "bytes": 34771,
+      "sha256": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5"
+    },
+    {
+      "path": "tools/verify_bubble_roundtrip.py",
+      "bytes": 18053,
+      "sha256": "c046abe6400ed70354035ea16a1515924fe68e270a7693d1b01c98bbcfcf13c1"
+    }
+  ],
+  "frozen_source_rows": [
+    {
+      "id": "sym_26dae8e650d1cb474138fb20",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/bap/loot_pickup.go",
+        "line": 62,
+        "column": 2,
+        "end_line": 62
+      },
+      "package": "bap",
+      "owner": "lootAllocation",
+      "name": "RawKind",
+      "type": "int",
+      "comment": "Installed biased kind; -1 is the native disabled slot.",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_4bbda5e79cbf7a69927268df",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/bap/loot_pickup.go",
+        "line": 63,
+        "column": 2,
+        "end_line": 63
+      },
+      "package": "bap",
+      "owner": "lootAllocation",
+      "name": "Quantity",
+      "type": "int32",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_62033a720610eb2d31fcf111",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/bap/loot_pickup.go",
+        "line": 21,
+        "column": 2,
+        "end_line": 21
+      },
+      "package": "bap",
+      "owner": "LootPickupRequest",
+      "name": "Category",
+      "type": "int",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_f2c1ca5802c080a617e4234a",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/bap/loot_pickup.go",
+        "line": 64,
+        "column": 2,
+        "end_line": 64
+      },
+      "package": "bap",
+      "owner": "lootAllocation",
+      "name": "Category",
+      "type": "int",
+      "test": false,
+      "status": "unreviewed"
+    }
+  ],
+  "functions_identical_to_prior54": [
+    {
+      "path": "v2/internal/db/quest_loot.go",
+      "function": "allocateQuestLootTx",
+      "sha256": "ba8f9c4665997b77b555340a98019cb4926ef97bff265976b091a6e5f0a15d31",
+      "byte_identical_to_root54_historical": true
+    },
+    {
+      "path": "v2/internal/db/quest_loot.go",
+      "function": "creditQuestLootBindingTx",
+      "sha256": "83c7ab34c1644f6c03bad27fd3fafcfe9fbc0a6ef67781cbc9d07c4c4a2749bb",
+      "byte_identical_to_root54_historical": true
+    },
+    {
+      "path": "v2/internal/bap/quest_loot.go",
+      "function": "appendCurrentQuestLoot",
+      "sha256": "0ee4e36b0db8a744dc5cde89be558a71ef2683f769f81d3e7a6c842e5eaf5bbe",
+      "byte_identical_to_root54_historical": true
+    },
+    {
+      "path": "v2/internal/bap/loot_pickup.go",
+      "function": "ParseLootPickupRequest",
+      "sha256": "7f60d9a47eb58707ab92f87f5b146aa4440bad6bb7c5e86080ab156938365e3d",
+      "byte_identical_to_root54_historical": true
+    },
+    {
+      "path": "v2/internal/bap/loot_pickup.go",
+      "function": "buildLootAllocationDelta",
+      "sha256": "f1cec49721f58f2fa56558b44aead982866df12ec41d6b851968c73871ffeb40",
+      "byte_identical_to_root54_historical": true
+    }
+  ],
+  "comment_only_change": {
+    "path": "v2/internal/bap/loot_pickup.go",
+    "before_sha256": "43af69a87c08632a29488b920c71bbe4de3c6536883f916c5f31fe0ce581b6c6",
+    "after_sha256": "7485295ba12a004dea053570955f7cd0191923491325581c227ed4a50c0e4674",
+    "comment": "Current quest policy credits this amount; not a bauble count.",
+    "remove_only_comment_then_gofmt_equals_before": true
+  },
+  "limits": [
+    "Selected function equality does not establish whole current server identity or current ownership, participation or dedup guards.",
+    "No new producer execution or runtime occurred. Actual historical bodies and prior accepted images remain original immutable evidence."
+  ]
+}

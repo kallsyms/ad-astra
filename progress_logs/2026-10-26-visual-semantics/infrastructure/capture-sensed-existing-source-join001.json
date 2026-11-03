@@ -1,0 +1,1049 @@
+{
+  "id": "infrastructure.capture_sensed_existing_source_join001",
+  "status": "proposal_for_root_review_only",
+  "canonical_case_ids": [
+    "actors::go.bap.ObjectCaptureSense.HoldReset",
+    "actors::go.bap.ObjectCaptureSense.ResetRevision"
+  ],
+  "source_ids": [
+    "sym_2b4968686f3e454af54ba9db",
+    "sym_e7b51d51fdf9860b64057ac8"
+  ],
+  "proposed_scope": "Observed client feedback of the applied capture hold latch and reset revision in the existing qualified Moon Warsat013 lifetime; false3/true4/false5 corresponds to existing progress/hold/release UI. Feedback is not a setter or an echo of every received equal-revision Boolean.",
+  "proposed_status": "verified-observational",
+  "created_utc": "2026-10-28T20:56:23.795685+00:00",
+  "originals": {
+    "host": "a3950x",
+    "root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001",
+    "manifest": "progress_logs/2026-10-26-visual-semantics/actors/capture-reset013-release-manifest.json",
+    "manifest_sha256": "650c80a783a0713a89a7c4317371b316e0ce9111391e9af8e52ec279041c57fd",
+    "trace": {
+      "path": "server/traces-build11-capture-reset013/decrypted_bap.jsonl",
+      "bytes": 466111,
+      "sha256": "a883aa9fd2fff04d6e8eeacf21e8f9ffe43c57e3c2d173784d10b3b0ca13b42a"
+    },
+    "native": {
+      "path": "probe/capture-reset013/case001/native.jsonl",
+      "bytes": 173687,
+      "sha256": "164b7be148eb4bf4603cc265d347faa01d5c91a5936a21a46811d49bde9de6bb"
+    },
+    "images": [
+      {
+        "path": "probe/capture-reset013/case001/A-positive.png",
+        "sha256": "b58080254bbe5cc2fa035265d8b653f965871c44e5cb670cddb0f9e0e54ec27b",
+        "bytes": 982975,
+        "observation": "Transmitting WARSAT0 visible",
+        "viewed_original": true
+      },
+      {
+        "path": "probe/capture-reset013/case001/hold-established.png",
+        "sha256": "79044e390444f4baa7557de42cfab527ccb5aa39b8cac37ba992f03f847f103a",
+        "bytes": 983096,
+        "observation": "Transmitting label/count absent; not an explicit visiblezero",
+        "viewed_original": true
+      },
+      {
+        "path": "probe/capture-reset013/case001/release-progress.png",
+        "sha256": "19219397ade6026fa6ed45c9f86f41c7695b7bea46813f9c362725a93e7b184b",
+        "bytes": 988656,
+        "observation": "Transmitting WARSAT1 visible again",
+        "viewed_original": true
+      }
+    ]
+  },
+  "decode": {
+    "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "window_frames": [
+      655,
+      690
+    ],
+    "whole_C06_batches": [
+      {
+        "frame": 656,
+        "time": 1793179278.499878,
+        "connection": 2,
+        "prefix": 0,
+        "records": [
+          {
+            "registry": "25211add",
+            "family": 4,
+            "index": 41,
+            "sequence": 3,
+            "present": 1
+          },
+          {
+            "registry": "25211add",
+            "family": 4,
+            "index": 42,
+            "sequence": 2,
+            "present": 1
+          },
+          {
+            "registry": "25211add",
+            "family": 1,
+            "index": 46,
+            "sequence": 2,
+            "present": 1
+          }
+        ],
+        "consumed_bits": 768,
+        "zero_padding_bits": 0,
+        "payload_sha256": "dbf043150205003d47ce22fb090d40a7209122841f42ba6a83dd7beaaa54dc8f"
+      },
+      {
+        "frame": 658,
+        "time": 1793179278.5026972,
+        "connection": 2,
+        "prefix": 0,
+        "records": [
+          {
+            "registry": "25211add",
+            "family": 4,
+            "index": 43,
+            "sequence": 2,
+            "present": 1
+          }
+        ],
+        "consumed_bits": 231,
+        "zero_padding_bits": 1,
+        "payload_sha256": "a42547415bb239c3b08dca56745e46cf125b5c86bc0af93b2cee1424d98631af"
+      },
+      {
+        "frame": 666,
+        "time": 1793179280.683393,
+        "connection": 2,
+        "prefix": 0,
+        "records": [
+          {
+            "registry": "25211add",
+            "family": 1,
+            "index": 46,
+            "sequence": 3,
+            "present": 1
+          }
+        ],
+        "consumed_bits": 115,
+        "zero_padding_bits": 5,
+        "payload_sha256": "44e066bf0da035601fa122aee99b5fbb1b6b903cb08a5023a5973b01ba70692d"
+      },
+      {
+        "frame": 667,
+        "time": 1793179281.2300973,
+        "connection": 2,
+        "prefix": 0,
+        "records": [
+          {
+            "registry": "25211add",
+            "family": 4,
+            "index": 41,
+            "sequence": 4,
+            "present": 1
+          }
+        ],
+        "consumed_bits": 406,
+        "zero_padding_bits": 2,
+        "payload_sha256": "f27bd9ad3424a5c7ff46ac3255e77a7c5169e88d98cd59b60355b527300daec2"
+      },
+      {
+        "frame": 669,
+        "time": 1793179281.2329588,
+        "connection": 2,
+        "prefix": 0,
+        "records": [
+          {
+            "registry": "25211add",
+            "family": 1,
+            "index": 46,
+            "sequence": 4,
+            "present": 1
+          }
+        ],
+        "consumed_bits": 122,
+        "zero_padding_bits": 6,
+        "payload_sha256": "6e8c7e4416fdd92e30d142df86ff61ae8c295a22dd6a3431a631c96b1e8fa183"
+      },
+      {
+        "frame": 672,
+        "time": 1793179282.4507427,
+        "connection": 2,
+        "prefix": 0,
+        "records": [
+          {
+            "registry": "25211add",
+            "family": 1,
+            "index": 46,
+            "sequence": 5,
+            "present": 1
+          }
+        ],
+        "consumed_bits": 146,
+        "zero_padding_bits": 6,
+        "payload_sha256": "870400991da0f938b0c57ee7bf00777bd2f4db4148a7e6f4890cc4a471c792fc"
+      },
+      {
+        "frame": 673,
+        "time": 1793179282.4520304,
+        "connection": 2,
+        "prefix": 0,
+        "records": [
+          {
+            "registry": "25211add",
+            "family": 1,
+            "index": 46,
+            "sequence": 6,
+            "present": 1
+          }
+        ],
+        "consumed_bits": 146,
+        "zero_padding_bits": 6,
+        "payload_sha256": "45269bbf6b06578b10eded280d371655fbfa5b1f4017fbc0acf1f647809fe6da"
+      },
+      {
+        "frame": 678,
+        "time": 1793179283.6483967,
+        "connection": 2,
+        "prefix": 0,
+        "records": [
+          {
+            "registry": "25211add",
+            "family": 4,
+            "index": 41,
+            "sequence": 5,
+            "present": 1
+          }
+        ],
+        "consumed_bits": 406,
+        "zero_padding_bits": 2,
+        "payload_sha256": "22cbcfa160e0303abe932843085605d283c15ff43a8c96d607fcc17d3856ade2"
+      },
+      {
+        "frame": 681,
+        "time": 1793179283.650957,
+        "connection": 2,
+        "prefix": 0,
+        "records": [
+          {
+            "registry": "25211add",
+            "family": 4,
+            "index": 41,
+            "sequence": 6,
+            "present": 1
+          }
+        ],
+        "consumed_bits": 406,
+        "zero_padding_bits": 2,
+        "payload_sha256": "4918970f8c3788ce8018f5c27511365e29f6d2ed405bf3e1647b1351575ede6d"
+      },
+      {
+        "frame": 688,
+        "time": 1793179286.750963,
+        "connection": 2,
+        "prefix": 0,
+        "records": [
+          {
+            "registry": "25211add",
+            "family": 1,
+            "index": 46,
+            "sequence": 7,
+            "present": 1
+          }
+        ],
+        "consumed_bits": 122,
+        "zero_padding_bits": 6,
+        "payload_sha256": "ebab83e220feb9a1adb13a51c79e064933a26918c309c8f5d07e4b82ba81e34a"
+      },
+      {
+        "frame": 689,
+        "time": 1793179287.3825781,
+        "connection": 2,
+        "prefix": 0,
+        "records": [
+          {
+            "registry": "25211add",
+            "family": 1,
+            "index": 46,
+            "sequence": 8,
+            "present": 1
+          }
+        ],
+        "consumed_bits": 121,
+        "zero_padding_bits": 7,
+        "payload_sha256": "7f356c4dc1ef24b6bf195bd44c576255005c44a7b0a6b0545bb38790a122bb0f"
+      },
+      {
+        "frame": 690,
+        "time": 1793179287.6977847,
+        "connection": 2,
+        "prefix": 0,
+        "records": [
+          {
+            "registry": "25211add",
+            "family": 1,
+            "index": 46,
+            "sequence": 9,
+            "present": 1
+          }
+        ],
+        "consumed_bits": 121,
+        "zero_padding_bits": 7,
+        "payload_sha256": "6a806c497c5a05595557d3396be7a53bf118d5c65820d6df4c322560d924c560"
+      }
+    ],
+    "target_feedback": [
+      {
+        "frame": 656,
+        "time": 1793179278.499878,
+        "connection": 2,
+        "sequence": 3,
+        "Generation": 1,
+        "HasLiveEntity": true,
+        "capture_schema": "8080244d",
+        "OwnerTeam": -2,
+        "HoldReset": false,
+        "ResetRevision": 3,
+        "OwnerResetRevision": 0,
+        "FractionCode": 1,
+        "decoded_original": [
+          {
+            "offset": "0",
+            "present": true,
+            "value": 2147483649
+          },
+          {
+            "offset": "4",
+            "present": true,
+            "value": 1
+          },
+          {
+            "offset": "8",
+            "present": true,
+            "value": 2147483648
+          },
+          {
+            "offset": "c",
+            "present": true,
+            "value": [
+              [
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": 1
+                }
+              ],
+              [
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": 0
+                }
+              ]
+            ]
+          },
+          {
+            "offset": "20",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2
+              },
+              {
+                "offset": "10",
+                "present": true,
+                "value": [
+                  [
+                    {
+                      "offset": "40",
+                      "present": true,
+                      "value": {
+                        "selector_present": true,
+                        "handle": "8080244d",
+                        "fields": [
+                          {
+                            "offset": "0",
+                            "present": true,
+                            "value": 1
+                          },
+                          {
+                            "offset": "1",
+                            "present": true,
+                            "value": 0
+                          },
+                          {
+                            "offset": "4",
+                            "present": true,
+                            "value": 2147483651
+                          },
+                          {
+                            "offset": "8",
+                            "present": true,
+                            "value": 2147483648
+                          },
+                          {
+                            "offset": "c",
+                            "present": true,
+                            "value": 1
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  [
+                    {
+                      "offset": "40",
+                      "present": true,
+                      "value": {
+                        "selector_present": true,
+                        "handle": "80802021",
+                        "fields": [
+                          {
+                            "offset": "0",
+                            "present": true,
+                            "value": 1
+                          },
+                          {
+                            "offset": "4",
+                            "present": true,
+                            "value": 2147483649
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "frame": 667,
+        "time": 1793179281.2300973,
+        "connection": 2,
+        "sequence": 4,
+        "Generation": 1,
+        "HasLiveEntity": true,
+        "capture_schema": "8080244d",
+        "OwnerTeam": -2,
+        "HoldReset": true,
+        "ResetRevision": 4,
+        "OwnerResetRevision": 0,
+        "FractionCode": 0,
+        "decoded_original": [
+          {
+            "offset": "0",
+            "present": true,
+            "value": 2147483649
+          },
+          {
+            "offset": "4",
+            "present": true,
+            "value": 1
+          },
+          {
+            "offset": "8",
+            "present": true,
+            "value": 2147483648
+          },
+          {
+            "offset": "c",
+            "present": true,
+            "value": [
+              [
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": 1
+                }
+              ],
+              [
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": 0
+                }
+              ]
+            ]
+          },
+          {
+            "offset": "20",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2
+              },
+              {
+                "offset": "10",
+                "present": true,
+                "value": [
+                  [
+                    {
+                      "offset": "40",
+                      "present": true,
+                      "value": {
+                        "selector_present": true,
+                        "handle": "8080244d",
+                        "fields": [
+                          {
+                            "offset": "0",
+                            "present": true,
+                            "value": 1
+                          },
+                          {
+                            "offset": "1",
+                            "present": true,
+                            "value": 1
+                          },
+                          {
+                            "offset": "4",
+                            "present": true,
+                            "value": 2147483652
+                          },
+                          {
+                            "offset": "8",
+                            "present": true,
+                            "value": 2147483648
+                          },
+                          {
+                            "offset": "c",
+                            "present": true,
+                            "value": 0
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  [
+                    {
+                      "offset": "40",
+                      "present": true,
+                      "value": {
+                        "selector_present": true,
+                        "handle": "80802021",
+                        "fields": [
+                          {
+                            "offset": "0",
+                            "present": true,
+                            "value": 1
+                          },
+                          {
+                            "offset": "4",
+                            "present": true,
+                            "value": 2147483649
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "frame": 678,
+        "time": 1793179283.6483967,
+        "connection": 2,
+        "sequence": 5,
+        "Generation": 1,
+        "HasLiveEntity": true,
+        "capture_schema": "8080244d",
+        "OwnerTeam": -2,
+        "HoldReset": false,
+        "ResetRevision": 5,
+        "OwnerResetRevision": 0,
+        "FractionCode": 0,
+        "decoded_original": [
+          {
+            "offset": "0",
+            "present": true,
+            "value": 2147483649
+          },
+          {
+            "offset": "4",
+            "present": true,
+            "value": 1
+          },
+          {
+            "offset": "8",
+            "present": true,
+            "value": 2147483648
+          },
+          {
+            "offset": "c",
+            "present": true,
+            "value": [
+              [
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": 1
+                }
+              ],
+              [
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": 0
+                }
+              ]
+            ]
+          },
+          {
+            "offset": "20",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2
+              },
+              {
+                "offset": "10",
+                "present": true,
+                "value": [
+                  [
+                    {
+                      "offset": "40",
+                      "present": true,
+                      "value": {
+                        "selector_present": true,
+                        "handle": "8080244d",
+                        "fields": [
+                          {
+                            "offset": "0",
+                            "present": true,
+                            "value": 1
+                          },
+                          {
+                            "offset": "1",
+                            "present": true,
+                            "value": 0
+                          },
+                          {
+                            "offset": "4",
+                            "present": true,
+                            "value": 2147483653
+                          },
+                          {
+                            "offset": "8",
+                            "present": true,
+                            "value": 2147483648
+                          },
+                          {
+                            "offset": "c",
+                            "present": true,
+                            "value": 0
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  [
+                    {
+                      "offset": "40",
+                      "present": true,
+                      "value": {
+                        "selector_present": true,
+                        "handle": "80802021",
+                        "fields": [
+                          {
+                            "offset": "0",
+                            "present": true,
+                            "value": 1
+                          },
+                          {
+                            "offset": "4",
+                            "present": true,
+                            "value": 2147483649
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "frame": 681,
+        "time": 1793179283.650957,
+        "connection": 2,
+        "sequence": 6,
+        "Generation": 1,
+        "HasLiveEntity": true,
+        "capture_schema": "8080244d",
+        "OwnerTeam": -2,
+        "HoldReset": false,
+        "ResetRevision": 5,
+        "OwnerResetRevision": 0,
+        "FractionCode": 1,
+        "decoded_original": [
+          {
+            "offset": "0",
+            "present": true,
+            "value": 2147483649
+          },
+          {
+            "offset": "4",
+            "present": true,
+            "value": 1
+          },
+          {
+            "offset": "8",
+            "present": true,
+            "value": 2147483648
+          },
+          {
+            "offset": "c",
+            "present": true,
+            "value": [
+              [
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": 1
+                }
+              ],
+              [
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": 0
+                }
+              ]
+            ]
+          },
+          {
+            "offset": "20",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2
+              },
+              {
+                "offset": "10",
+                "present": true,
+                "value": [
+                  [
+                    {
+                      "offset": "40",
+                      "present": true,
+                      "value": {
+                        "selector_present": true,
+                        "handle": "8080244d",
+                        "fields": [
+                          {
+                            "offset": "0",
+                            "present": true,
+                            "value": 1
+                          },
+                          {
+                            "offset": "1",
+                            "present": true,
+                            "value": 0
+                          },
+                          {
+                            "offset": "4",
+                            "present": true,
+                            "value": 2147483653
+                          },
+                          {
+                            "offset": "8",
+                            "present": true,
+                            "value": 2147483648
+                          },
+                          {
+                            "offset": "c",
+                            "present": true,
+                            "value": 1
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  [
+                    {
+                      "offset": "40",
+                      "present": true,
+                      "value": {
+                        "selector_present": true,
+                        "handle": "80802021",
+                        "fields": [
+                          {
+                            "offset": "0",
+                            "present": true,
+                            "value": 1
+                          },
+                          {
+                            "offset": "4",
+                            "present": true,
+                            "value": 2147483649
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "authority_controls": [
+      {
+        "frame": 655,
+        "time": 1793179277.87023,
+        "connection": 2,
+        "bits": 401,
+        "ResetRevision": 3,
+        "HoldReset": false,
+        "body_sha256": "29abf0a82efaf190e2e00d7b594252ab9e5122aed3718c29fbd16019f335aa98"
+      },
+      {
+        "frame": 662,
+        "time": 1793179280.386597,
+        "connection": 2,
+        "bits": 401,
+        "ResetRevision": 3,
+        "HoldReset": true,
+        "body_sha256": "f1124be217224df07639d058729b80882f8ebc653ef3a03042c1d2fdc4de823d"
+      },
+      {
+        "frame": 665,
+        "time": 1793179280.6389277,
+        "connection": 2,
+        "bits": 401,
+        "ResetRevision": 4,
+        "HoldReset": true,
+        "body_sha256": "409db8f38b883a90e10565f643600b6225964617fc1347a10039ab45447a24a2"
+      },
+      {
+        "frame": 674,
+        "time": 1793179282.636732,
+        "connection": 2,
+        "bits": 401,
+        "ResetRevision": 4,
+        "HoldReset": false,
+        "body_sha256": "21ebf7c52d2a793a4193817d55840667d92e268be3f9c9d802e7dce416cb8646"
+      },
+      {
+        "frame": 675,
+        "time": 1793179283.138345,
+        "connection": 2,
+        "bits": 401,
+        "ResetRevision": 5,
+        "HoldReset": false,
+        "body_sha256": "62c428c9ca7a69a9bc60534d7ee37473ac567ab17b62dcc663790d796ceacfae"
+      }
+    ],
+    "schema_fields": {
+      "HoldReset": "8080244d object+1 mandatoryBoolean",
+      "ResetRevision": "8080244d object+4 biasedsigned32",
+      "unpromoted_fields": "OwnerTeam at0,OwnerResetRevision at8,FractionCode atc, Generation/HasLiveEntity remain held/context only"
+    }
+  },
+  "native_join": {
+    "samples": 34,
+    "all_original_held_guards_rechecked": true,
+    "phases": [
+      {
+        "phase": "post-Ghost-setup",
+        "count": 3,
+        "latch_states": [
+          [
+            3,
+            0
+          ]
+        ],
+        "remaining_fixed_first_last": [
+          107960,
+          107880
+        ]
+      },
+      {
+        "phase": "A-capture",
+        "count": 1,
+        "latch_states": [
+          [
+            3,
+            0
+          ]
+        ],
+        "remaining_fixed_first_last": [
+          107820,
+          107820
+        ]
+      },
+      {
+        "phase": "A-positive",
+        "count": 3,
+        "latch_states": [
+          [
+            3,
+            0
+          ]
+        ],
+        "remaining_fixed_first_last": [
+          107760,
+          107360
+        ]
+      },
+      {
+        "phase": "hold-Boolean-setup",
+        "count": 2,
+        "latch_states": [
+          [
+            3,
+            0
+          ]
+        ],
+        "remaining_fixed_first_last": [
+          107340,
+          107280
+        ]
+      },
+      {
+        "phase": "hold-newer-setup",
+        "count": 2,
+        "latch_states": [
+          [
+            3,
+            0
+          ]
+        ],
+        "remaining_fixed_first_last": [
+          107240,
+          107180
+        ]
+      },
+      {
+        "phase": "hold-established-application",
+        "count": 1,
+        "latch_states": [
+          [
+            4,
+            1
+          ]
+        ],
+        "remaining_fixed_first_last": [
+          108000,
+          108000
+        ]
+      },
+      {
+        "phase": "hold-established",
+        "count": 3,
+        "latch_states": [
+          [
+            4,
+            1
+          ]
+        ],
+        "remaining_fixed_first_last": [
+          108000,
+          108000
+        ]
+      },
+      {
+        "phase": "release-Boolean",
+        "count": 3,
+        "latch_states": [
+          [
+            4,
+            1
+          ]
+        ],
+        "remaining_fixed_first_last": [
+          108000,
+          108000
+        ]
+      },
+      {
+        "phase": "release-newer",
+        "count": 3,
+        "latch_states": [
+          [
+            4,
+            1
+          ]
+        ],
+        "remaining_fixed_first_last": [
+          108000,
+          108000
+        ]
+      },
+      {
+        "phase": "release-application",
+        "count": 2,
+        "latch_states": [
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            0
+          ]
+        ],
+        "remaining_fixed_first_last": [
+          108000,
+          107960
+        ]
+      },
+      {
+        "phase": "release-progress",
+        "count": 11,
+        "latch_states": [
+          [
+            5,
+            0
+          ]
+        ],
+        "remaining_fixed_first_last": [
+          107940,
+          106620
+        ]
+      }
+    ],
+    "getter_block": {
+      "address_start": "00398248",
+      "address_end_exclusive": "003983d0",
+      "bytes": 392,
+      "sha256": "a6148398d23c537eace7982ed2bb29bff9e88da01c3e98b87a795fe863879884",
+      "selected_words": {
+        "00398248": "889d0031",
+        "0039824c": "80bd0038",
+        "00398254": "98810071",
+        "0039825c": "80dd0034",
+        "00398260": "90a10074",
+        "00398264": "90c10078"
+      },
+      "direct_copy": "receiver+31 Boolean\u2192stack+71; receiver+38 appliedrevision\u2192stack+74; receiver+34 ownerreset\u2192stack+78. Temporary capture response begins atstack+70."
+    },
+    "source_contract": "captures/ps3/analysis/20261015-warsat-progress/native-contract.json",
+    "source_contract_sha256": "d38da26f8d0d71666a37d230cf49716637189e6389a452294b44238f0166729f"
+  },
+  "current_Go_reader": {
+    "file": "v2/internal/bap/object_capture_sense.go",
+    "sha256": "f8f33cca119739150ba6647c50b80c47146a04ee9e0d07f6023496498d6933b5",
+    "path": "ObjectSenseState.Capture selects exactly8080244d; fields map to HoldReset,ResetRevision. qualifiedObjectCapture additionally matches current authority and may reject temporarily mismatched received-vs-applied state."
+  },
+  "limits": [
+    "Reuse the same013experiment and source/root184originals; no new runtime, experiment count, aliases, owner edit or automatic acceptance.",
+    "No causal sensed setter, generic capture Revision, OwnerResetRevision/team/filter effect, every-tick timing, revision comparator range, completion or reward.",
+    "The observed3/4/5are positive revisions; equal-revision publication can differ from the applied latch, not evidence of client feedback copying every request.",
+    "UI originals bracket progress/hold/release; no per-packet screenshot synchronization or whole-image equality."
+  ],
+  "canonical_status_edits": 0,
+  "new_runtime_cases": 0
+}

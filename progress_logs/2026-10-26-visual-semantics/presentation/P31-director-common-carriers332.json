@@ -1,0 +1,271 @@
+{
+  "id": "P31-director-common-carriers332",
+  "created_unix": 1793550018.617228,
+  "status": "source-only ten-row proposal; no canonical mutation",
+  "owner_rows": {
+    "95": {
+      "name": "DirectorActivityRequest.Subtype",
+      "source_id": "sym_1ac5a049c0b41e63be7e67cc",
+      "classification": "supporting-operation-discriminator",
+      "role": "Decoded C2a field2 numeric operation selector; shared1/2/3/4 stage enum, not a UI enum.",
+      "scope": "ParseDirectorActivityRequest accepts numeric field2 and refuses missing/zero subtype; handleDirector branches on the shared enum. Priorstage003 independently closes native reservation/setup/release operations and the exact separate dispatch context.",
+      "dynamic_result_held": "not_run"
+    },
+    "96": {
+      "name": "DirectorActivityRequest.Token",
+      "source_id": "sym_3ba5878b3ccd518f9cde5eb1",
+      "classification": "supporting-transaction-correlation",
+      "role": "Decoded C2a field3 full64-bit numeric transaction token, echoed numerically into S2b field2.",
+      "scope": "Native48fb18 requires a nonzero pending64-bit value and compares it with decoded response+8. Current source preserves uint64 numeric value; canonical output encoding is independent of the request varint width.",
+      "dynamic_result_held": "not_run"
+    },
+    "97": {
+      "name": "DirectorActivityRequest.SelectionRaw",
+      "source_id": "sym_f662fb6e814730471ae7989b",
+      "classification": "supporting-typed-payload",
+      "role": "Owned byte copy of C2a field11 activity/category selection submessage.",
+      "scope": "Parser copies the field11 bytes before ParseDirectorSelection validates exactly two nonzero distinct uint32 scalar fields1/2. handleDirector uses the decoded pair for ordinary selection/admission/publication; this does not promote either activity/category label, availability or admission success.",
+      "dynamic_result_held": "not_run"
+    },
+    "98": {
+      "name": "DirectorActivityRequest.PeerSetupHandle",
+      "source_id": "sym_1321062dcefff069f90d3a4d",
+      "classification": "supporting-operation-handle",
+      "role": "Optional C2a subtype2 field8.1 setup handle; reuse if present, otherwise server allocation.",
+      "scope": "Native setup sender48f214..228 emits its existing nonzero owner+230 handle with an explicit presence byte. Current parser retains numeric value; directorPeerSetupStatusHandle echoes it when present and allocates only when absent. Priorstage003 closes returned subtype2 field5.1 handle and separate subtype3 release behavior.",
+      "dynamic_result_held": "not_run"
+    },
+    "99": {
+      "name": "DirectorActivityRequest.PeerSetupHandlePresent",
+      "source_id": "sym_06cc98d8e191dc616c6f0b19",
+      "classification": "supporting-wire-presence",
+      "role": "Presence of the C2a subtype2 field8.1 setup handle, separate from its numeric value.",
+      "scope": "directorActivityPeerSetupHandle returns(value,true) only for a matching nested varint; absence returns(0,false). The server uses this exact Boolean to choose reuse vs allocate. No Boolean UI meaning or all zero-handle behavior is inferred.",
+      "dynamic_result_held": "not_run"
+    },
+    "103": {
+      "name": "DirectorActivityRequest.PeerRecord",
+      "source_id": "sym_1a513db2a5575b6fdd3cab01",
+      "classification": "supporting-wire-ownership",
+      "role": "Owned60-byte peer connection record copied from C2a subtype2 field8.2.2.1.",
+      "scope": "Native request8\u219201306402.field2\u219201306b09.field2\u2192013069ff.field1 is a separate byte record, not the adjacent state field8.2.1 or PeerName. Parser requires exact60B and nonempty companion name before returning it; normal publication parses the typed WorldJoinDataBase60 record under separately reviewed ownership/admission guards.",
+      "dynamic_result_held": "not_run"
+    },
+    "105": {
+      "name": "DirectorActivityRequest.Fields",
+      "source_id": "sym_cf5db28977f3e4e5750fadbf",
+      "classification": "supporting-diagnostic-projection",
+      "role": "Top-level decoded protobuf field list retained by the Director request parser.",
+      "scope": "wire.Parse preserves field order/numbers/wire types/decoded uint64 values and owns copies of length-delimited/fixed bytes. out.Fields stores that parsed list; it is not an exact original varint-byte transcript or an independently named native presentation parameter.",
+      "dynamic_result_held": "not_run"
+    },
+    "106": {
+      "name": "DirectorActivityStatus.Subtype",
+      "source_id": "sym_52f9d35fb669694a58b81028",
+      "classification": "supporting-operation-discriminator",
+      "role": "S2b field1 echoes the request operation selector as the shared numeric subtype.",
+      "scope": "DirectorActivityStatus.Marshal encodes field1, independently of its transaction token or typed Body. Native response handlers inspect decoded+4 after separate request-context routing, including setup response2 vs release3. Only priorstage003 known stage meanings are reused.",
+      "dynamic_result_held": "not_run"
+    },
+    "107": {
+      "name": "DirectorActivityStatus.Token",
+      "source_id": "sym_eecad93ecfeb0af6a0df778d",
+      "classification": "supporting-transaction-correlation",
+      "role": "S2b field2 numeric uint64 transaction token echoed from request field3.",
+      "scope": "BuildDirectorActivityStatus carries req.Token unchanged; encoder writes canonical protobuf varint. Native decoded response token+8 feeds the48fb18 equality guard. No cryptographic nonce, authentication or handle identity claim.",
+      "dynamic_result_held": "not_run"
+    },
+    "108": {
+      "name": "DirectorActivityStatus.Body",
+      "source_id": "sym_79eefca417cd51169beeef0f",
+      "classification": "supporting-typed-payload",
+      "role": "Already encoded subtype-specific protobuf field body appended after common S2b status/subtype/token.",
+      "scope": "Ordinary builders encode reservation field3, selection-policy field4 or setup/release field5 before passing Body; Marshal appends them after StatusOK and common fields1/2. Native status descriptor separates these nested bodies. No unrecognized-body validation or semantic promotion of nested leaves.",
+      "dynamic_result_held": "not_run"
+    }
+  },
+  "current_inputs": [
+    {
+      "path": "v2/internal/bap/packets.go",
+      "bytes": 31565,
+      "sha256": "44b5082f7fc04094c9013f7d5e496ab7cca2d8c6932024e39d3ac14da946026b"
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "bytes": 75965,
+      "sha256": "655d649b9bb9aefd18b91a5f7963fd4fead3fc627ef5808717390c85f9cbcab8"
+    },
+    {
+      "path": "v2/internal/bap/director_selection.go",
+      "bytes": 4469,
+      "sha256": "75f7d9796d02e896577995b4b7dadd1c4efde93cf4fbb3c3b608ae1e066e378b"
+    },
+    {
+      "path": "v2/internal/bap/director_policy.go",
+      "bytes": 3002,
+      "sha256": "57334b18b6f17dff8da3eead5aeaa0154417aacf1aef4204b96f0eb1d7feb6b4"
+    },
+    {
+      "path": "v2/internal/bap/peer_publication.go",
+      "bytes": 11706,
+      "sha256": "29edac1bd7ddd1b583d2ad739a2eb88f36218edf7514c7cf2d18ecac012a8e23"
+    },
+    {
+      "path": "internal/worldwire/peer_record.go",
+      "bytes": 2143,
+      "sha256": "5345280d76d89ce888a29e87dcced5bb0fa07b30f890c0a667d341a113184246"
+    },
+    {
+      "path": "internal/wire/wire.go",
+      "bytes": 3690,
+      "sha256": "4aa86e6c09172855d7924ece6c35e32e4050fde760c6499bd5f383b7453a7770"
+    },
+    {
+      "path": "v2/internal/bap/packets_test.go",
+      "bytes": 11086,
+      "sha256": "e8b5601518d5f840fc711e0a4c3057b6992bd0feb36c5b0903ff21bb14f2fbac"
+    }
+  ],
+  "prior_proofs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/director-peer-setup-stage-source003.json",
+      "bytes": 13768,
+      "sha256": "9ed82aa536c6529e68a54c08e3f536c0b6557631d69156c57e7e6485707dba09"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P31-director-carriers-source245.json",
+      "bytes": 18061,
+      "sha256": "a033ec22a7f4884d5821e628018bbd779d69f1a91664e02f88d015b262d5f1e4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P31-default-override-source243.json",
+      "bytes": 11580,
+      "sha256": "ed52430c77c70ef7afcebbe7c24b276ab57f13a3755e33ebdec8abcedfa18bda"
+    }
+  ],
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "native_message_identity": [
+    "Request virtual table13e9d98 has ID OPD1858d70\u2192477d3c(return2a) and serializer OPD1858d80\u2192477d44, which supplies descriptor01306496 to bfcad8.",
+    "Response virtual table13e9dc0 has ID OPD1858d90\u2192477d94(return2b) and decoder OPD1858da8\u2192477d9c, which supplies01306900 to bfc00c.",
+    "Request descriptor fields2/3 are32-bit subtype and64-bit token; field8 points01306402 (setup handle/peer), field11 points01306454 (two32-bit selection values). Response1/2 are the distinct32-bit subtype and64-bit token, with nested fields3/4/5 kept separate."
+  ],
+  "existing_actual_pairs": "Reuse only stage003 minimized private reservation/setup and retail release capsules, full numeric token equality and optional handle. No new extraction/experiment, names/peer credentials or payload defaults.",
+  "native_spans": [
+    {
+      "label": "request/status message virtuals",
+      "start": "013e9d98",
+      "end_exclusive": "013e9dd0",
+      "bytes": 56,
+      "sha256": "eac0045e2b6414325bdb19e3e14438454fb3873f4431196966b0cc7a786d52c6",
+      "raw_hex": "01858d7001858d7801858d8001858d8801858b0001858b0801858b1001858b18000000000000000001858d9001858d9801858da001858da8"
+    },
+    {
+      "label": "message OPDs",
+      "start": "01858d70",
+      "end_exclusive": "01858db0",
+      "bytes": 64,
+      "sha256": "fd021083571213ffff9bd46f2d17f2eb666bd519d88024ef1a2b8d4506e52517",
+      "raw_hex": "00477d3c01891798000a62200189179800477d44018917980007ddb00189179800477d940189179800025ad8018917980007ddb00189179800477d9c01891798"
+    },
+    {
+      "label": "C2a request serializer and S2b decoder",
+      "start": "00477d3c",
+      "end_exclusive": "00477df0",
+      "bytes": 180,
+      "sha256": "7e514b0fe5a11785ece9c84ef5d035358fbc6b77042e6c3396d6c307fc209a11",
+      "raw_hex": "3860002a4e8000207c0802a648920cd5f821ff61f80100b033c1007060bd000060c40000611f000063c3000078e5002048784a713c80013063c300003084649663a5000048784d598081007c909f0000382100a048920cdc3860002b4e8000207c0802a648920c7df821ff61f80100b033c10070611d000063c3000060ff000078a50020487836993c80013063c300003084690063a50000487842392c0300004182000c38802020909f0000382100a048920c80"
+    },
+    {
+      "label": "request protobuf fields",
+      "start": "01306496",
+      "end_exclusive": "0130657a",
+      "bytes": 228,
+      "sha256": "7f84f4ca72bcf9b1e240e5ba2463002bcc75b898adb4fac2c835db43780e71a1",
+      "raw_hex": "000000011004fc000000040000000000000000000000021004fc000000040000000000000000000000031008f8000000080000000000000000000000041004fc000000040000000000000000000000051004fc000000040000000000000000000000061004fc000000040000000000000000000000071608f80000016800000000013063b6000000081608f8000001f80000000001306402000000091608f80000001000000000013061100000000a1604fc0000001000000000013064540000000b1604fc00000010000000000130645400000000000000000000000000000000000000"
+    },
+    {
+      "label": "setup request fields",
+      "start": "01306402",
+      "end_exclusive": "0130644e",
+      "bytes": 76,
+      "sha256": "818912360a48f02af052f8ba830ace894786c1d0f6c2b7b16253defa7a9caba3",
+      "raw_hex": "000000011008f8000000080000000000000000000000021608f8000001d80000000001306b09000000031004fc00000004000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "label": "setup peer submessage",
+      "start": "01306b09",
+      "end_exclusive": "01306b55",
+      "bytes": 76,
+      "sha256": "227ed1e03c4a4be8dd9bbf8d4d941e64f2f58898aa1ed98fd315f26140a3cec8",
+      "raw_hex": "000000011608f8000001500000000001306a25000000021604fc0000005800000000013069ff000000031501ff00000021000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "label": "selection scalar pair",
+      "start": "01306454",
+      "end_exclusive": "0130648d",
+      "bytes": 57,
+      "sha256": "9c44ad03d756e46798a035cebe080753442e27310adf822f55a97f3d058cb07c",
+      "raw_hex": "000000011004fc000000040000000000000000000000021004fc00000004000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "label": "status protobuf fields",
+      "start": "01306900",
+      "end_exclusive": "01306985",
+      "bytes": 133,
+      "sha256": "40b25e9850a4733be2a4e9d2ff2ba701ddbf5e189eece4f7f43287b6fdc37a2c",
+      "raw_hex": "000000011004fc000000040000000000000000000000021008f8000000080000000000000000000000031604fc00001b6400000000013065ef000000041604fc0000041800000000013067dd000000051604fc000000100000000001306110000000061608f80000006800000000013068c700000000000000000000000000000000000000"
+    },
+    {
+      "label": "setup optional uint64 handle",
+      "start": "01306110",
+      "end_exclusive": "01306136",
+      "bytes": 38,
+      "sha256": "2d8d578116a8e7821e9e3288ec35dfbb4ce422d69b7aa3146d34a3b41588520c",
+      "raw_hex": "000000011008f800000008000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "label": "setup sender token/subtype",
+      "start": "0048f1c8",
+      "end_exclusive": "0048f22c",
+      "bytes": 100,
+      "sha256": "744082eede398e07215f6449c86eb3205707fc1a4606c944769a8c8fb6f898ba",
+      "raw_hex": "807f021c388000023ba00001907f022c80bf021863e30000908100cc9ba100c880df00349ba100e890c100ec9ba100f090a100f49ba100d0908100d49ba100d84bb8561df86100e09ba10270e89f02302c240000418200103860000198610278f8810280"
+    },
+    {
+      "label": "setup sender peer body",
+      "start": "0048f22c",
+      "end_exclusive": "0048f244",
+      "bytes": 24,
+      "sha256": "c55185886f114f3ca917620127e7ef70c897ccce6934310307cca9344030295a",
+      "raw_hex": "3ba0000130610290309f004038a001d89ba102884850f141"
+    },
+    {
+      "label": "transaction equality",
+      "start": "0048fb18",
+      "end_exclusive": "0048fb50",
+      "bytes": 56,
+      "sha256": "15c1ceb77613098eedb54ad2178ea7eb3d111be4f462647b131bad64742df4e6",
+      "raw_hex": "606600003860000138a00000e8c600002c26000041820014e88400087c262000408200104800001060a300004800000860a300004e800020"
+    },
+    {
+      "label": "response subtype/handle",
+      "start": "0048f938",
+      "end_exclusive": "0048f978",
+      "bytes": 64,
+      "sha256": "e80e60319574f7881b5525376093d84a032eec570c81a171c397fbf6bb9a501a",
+      "raw_hex": "807e022c907e0238807f00042c8300032f0300012c0300024181000c409900244800000c4085001448000018e87f1fa8f87e02304800000c38600000f87e0230"
+    }
+  ],
+  "exclusions": [
+    "100 PeerSetupIdentityState and101/102 PeerSetupPhase/Present remain outside this proposal; descriptor/parser provenance is under separate audit.",
+    "104 PeerName retains its separate actual recipient obligation; neither request record nor response common body inherits a name pixel grade.",
+    "Known stages and widths only; Go uint64 storage for subtype does not prove arbitrary >32-bit native operation compatibility.",
+    "Unknown policy operands, candidate scores/capacity, selected activity labels, authentication and release/admission semantics remain separately scoped.",
+    "No broad unusedness claim follows from a bounded parser-use search. All ten native dynamic_result values remain not_run; no new Boolean enum/visual/native grade."
+  ],
+  "source_edits": 0,
+  "owner_edits": 0,
+  "new_experiments": 0,
+  "runtime_actions": 0
+}

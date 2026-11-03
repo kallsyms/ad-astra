@@ -1,0 +1,120 @@
+// All input bodies here are offline admission controls, not native observations.
+func TestDreadPolicy085ClaimPreservesPreparedFixtureOnce(t *testing.T) {
+	main := restoredDreadPatrolMain(t)
+	before := restoredDreadPatrolSnapshot(t, main)
+	tables := restoredDreadPatrolTableDigests(t, main)
+	id, err := main.earnedDreadPatrolLaunchID(t.Context(), dreadPatrolSelection, earnedDreadPatrolOwner, "unused-random-id")
+	if err != nil || id != earnedDreadPatrolInstanceID || !reflect.DeepEqual(before, restoredDreadPatrolSnapshot(t, main)) ||
+		!reflect.DeepEqual(tables, restoredDreadPatrolTableDigests(t, main)) {
+		t.Fatal("claim changed the explicit prepared fixture", id, err)
+	}
+	if _, err := main.earnedDreadPatrolLaunchID(t.Context(), dreadPatrolSelection, earnedDreadPatrolOwner, "duplicate"); err == nil {
+		t.Fatal("earned launch claimed twice")
+	}
+}
+
+func TestDreadPolicy085CurrentAdmissionRequiresFreshReadyStartedAndBeacon(t *testing.T) {
+	main := restoredDreadPatrolMain(t)
+	before := restoredDreadPatrolSnapshot(t, main)
+	history := restoredDreadPatrolOldHistory(t, main)
+	activity := selectRestoredDreadPatrol(t, main)
+	if !reflect.DeepEqual(before, activity.game.Snapshot()) {
+		t.Fatal("baseline current source open changed prepared state")
+	}
+	primary, join := freshRestoredDreadPatrolPrimary(t, main)
+	core := primary.selectedCore
+	if !core.earnedDreadPatrolRestore || core.Startup != nil || core.Story.Ready || core.Story.Started ||
+		core.Definition.InitialInsertion != 152 || core.Definition.InitialSpawnHash != EmptyDefinitionHash {
+		t.Fatal("fresh admission reused old native readiness or wrong source insertion")
+	}
+	publishRestoredDreadPatrolCurrent(t, primary, join, 152)
+	if !core.ClientSceneInitialized || core.Story.Ready || core.Story.Started {
+		t.Fatal("Current alone supplied player readiness")
+	}
+	runCheckpointExpiryRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 19, 1, true, false))
+	if !core.Story.Ready || core.Story.Started {
+		t.Fatal("Ready-only did not preserve independent Started requirement")
+	}
+	runCheckpointExpiryRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 19, 2, true, true))
+	after := activity.game.Snapshot().State
+	for _, key := range []string{"beacons", "scoutComplete", "raceComplete", "huntGroup", "destroyedBlights", "bossKill", "bossQuota", "stats", "completed", "interrupted"} {
+		if !reflect.DeepEqual(before.State[key], after[key]) {
+			t.Fatal("ordinary restoration changed an earned fact", key, before.State[key], after[key])
+		}
+	}
+	if !core.Story.Started || after["phase"] != "plant1" || after["scene"] != "mausoleum" || after["raceArmed"] != false ||
+		after["raceCharge"] != float64(0) || len(after["raceCheckpoints"].(map[string]any)) != 0 || after["needsRestore"] != false {
+		t.Fatal("ordinary restore retained transient race or skipped new beacon1", after)
+	}
+	if !reflect.DeepEqual(history, restoredDreadPatrolOldHistory(t, main)) {
+		t.Fatal("admission changed original67 events or explicit migration68")
+	}
+}
+
+func TestDreadPolicy085RefusesChangedOwnerSnapshotOrActualJournal(t *testing.T) {
+	for _, change := range []string{"owner", "snapshot", "journal"} {
+		t.Run(change, func(t *testing.T) {
+			main := restoredDreadPatrolMain(t)
+			switch change {
+			case "owner":
+				main.authenticatedAccountID = "foreign-account"
+			case "snapshot":
+				if _, err := main.server.Store.DB().ExecContext(t.Context(), "UPDATE game_instances SET state_json=state_json||' ' WHERE id=?", earnedDreadPatrolInstanceID); err != nil { t.Fatal(err) }
+			case "journal":
+				if _, err := main.server.Store.DB().ExecContext(t.Context(), "UPDATE game_events SET event_json=event_json||' ' WHERE instance_id=? AND revision=27", earnedDreadPatrolInstanceID); err != nil { t.Fatal(err) }
+			}
+			before := restoredDreadPatrolTableDigests(t, main)
+			if _, err := main.earnedDreadPatrolLaunchID(t.Context(), dreadPatrolSelection, earnedDreadPatrolOwner, "unused"); err == nil {
+				t.Fatal("accepted changed fixture", change)
+			}
+			if !reflect.DeepEqual(before, restoredDreadPatrolTableDigests(t, main)) { t.Fatal("refusal mutated database") }
+		})
+	}
+}
+
+func TestDreadPolicy085WrongCurrentOrPrematureStartedRefuses(t *testing.T) {
+	for _, test := range []struct {
+		name                         string
+		worldOrdinal, contentOrdinal int32
+		started                      bool
+	}{{"world-index-is-not-content-map", 19, 19, false}, {"wrong-content-map", 152, 1, false},
+		{"Started-before-Ready-publication", 152, 19, true}} {
+		t.Run(test.name, func(t *testing.T) {
+			main := restoredDreadPatrolMain(t)
+			activity := selectRestoredDreadPatrol(t, main)
+			primary, join := freshRestoredDreadPatrolPrimary(t, main)
+			publishRestoredDreadPatrolCurrent(t, primary, join, test.worldOrdinal)
+			before := activity.game.Snapshot()
+			core := primary.selectedCore
+			rows := runCheckpointExpiryRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), test.contentOrdinal, 1, true, test.started))
+			// The ordinary player-readmission handler may acknowledge this
+			// native player report after Input. That does not authorize the
+			// private cold lifetime's Ready publication. Inspect the actual
+			// output rather than treating shared player flags as our latch.
+			for _, row := range rows {
+				if row.RowKind != SASensorAuthUpdate {
+					continue
+				}
+				parsed, err := parseSensorInitializationRecords(row.Body)
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, record := range parsed.Records {
+					if record.Key != core.lifetimeSensorKey() {
+						continue
+					}
+					value, err := readActivityLifetimeRecord(record.initialSensorRecord)
+					if err != nil || value.Phase == ActivityLifetimeReady {
+						t.Fatal("unqualified world/player tuple published private cold Ready", value, err)
+					}
+				}
+			}
+			after := activity.game.Snapshot()
+			for _, field := range []string{"beacons", "scoutComplete", "raceComplete", "raceCharge", "huntGroup", "destroyedBlights", "bossKill", "stats", "completed"} {
+				if !reflect.DeepEqual(before.State[field], after.State[field]) {
+					t.Fatal("unqualified readiness changed an earned/unearned fact", field)
+				}
+			}
+		})
+	}
+}

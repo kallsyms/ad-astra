@@ -1,0 +1,126 @@
+{
+  "id": "player-monitor-predicates055-source-proposal001",
+  "date": "2026-11-01",
+  "status": "source-only prerequisite proposal; no source/owner/root edits",
+  "case_ids": [
+    "actors::go.bap.PlayerMonitorState.Filter",
+    "actors::go.bap.PlayerMonitorSense.AnyMatched",
+    "actors::go.bap.PlayerMonitorSense.AllMatched"
+  ],
+  "source_ids": [
+    "sym_41a1cdbfd0dc13e3d8abc22d",
+    "sym_58515ad6765a822bd2bbad12",
+    "sym_72e9a20b40180dc6d3987e5e"
+  ],
+  "owner_pointers": [
+    "actors/inventory.json#/fields/165",
+    "actors/inventory.json#/fields/167",
+    "actors/inventory.json#/fields/168"
+  ],
+  "proposed_source_contract_status": "qualified_native_effective_mask_predicates",
+  "proposed_classification": "lane (held); only the native/source contract metadata is qualified",
+  "proposed_scope": "Filter selects the player-slot mask resolved from the referenced entity filter, with a distinct null participant-base path and a later native mask restriction. On valid source paths, AnyMatched tests whether source occupancy intersects the final effective mask; AllMatched tests whether that intersection equals the effective mask. Empty effective selection yields false/true/count0 and is not occupancy or life.",
+  "name_assessment": "Current Filter/AnyMatched/AllMatched names are supported by the exact native operations. Refine the AllMatched description to the final effective eligible mask rather than raw filter membership or all connected players; no rename/wire change is required.",
+  "native_source": "actors/player-monitor-predicates055/source-proof001.json",
+  "retained_actual_wire": "actors/player-monitor-predicates055/retained-c06-full-decode001.json",
+  "important_distinctions": [
+    "Resolved empty filter != null-shaped reference != nonnull-shaped unresolved lookup; these select different source branches.",
+    "An additional native mask restriction can empty the effective selection even when the referenced entity set is nonempty. Its broader gameplay eligibility name remains unresolved.",
+    "PlayerInclude0 is an Include operation on the player entity enumerator; it is not an empty/zero-bit selection.",
+    "A missing or unsupported authored source can return before refreshing the sensed payload. Stale/default cache is not a fresh empty result.",
+    "Mandatory native bool fields at0/1 remain distinct from MatchedCount and the echoed authority scalar; no Unknown08/global-revision meaning follows."
+  ],
+  "actual_consumer_status": "Concrete current server event/predicate paths are identified for public-event AnyMatched ring presence, Crota crossing AllMatched+count>0, and Warmind pipe AnyMatched&&AllMatched&&count1. They are reconstructed policy consumers, not newly recovered retail event/UI bindings.",
+  "dynamic_limits": [
+    "Lane classification and dynamic visual eligibility remain unchanged; this source prerequisite does not remove the pending visual obligation for Filter, AnyMatched or AllMatched.",
+    "All three original native_visual_status=not_run_current_task values remain unchanged. No observational/causal Boolean or Filter promotion is proposed.",
+    "Root223 remains scoped to MatchedCount0/1/0/1 and visible GuardiansLinked association. The actual retained Boolean pairs00/11 do not discriminate Any versus All or empty-mask semantics.",
+    "No F28-to-HUD setter, all-player/global-filter rule, per-player life, scene-wide/multiplayer coverage or generic reference safety claim.",
+    "No actual native empty-filter/partial-overlap test or captured retail event consuming the two Booleans independently is added. Algebraic examples are not guest execution.",
+    "No fresh GUI/emulator/Go job, packet publication, account change, memory read/write, new source ID or visual experiment."
+  ],
+  "proposed_metadata_only": {
+    "165": {
+      "source_claim_status": "qualified_native_effective_mask_contract",
+      "claimed_meaning": "Selects a referenced entity-filter player mask; a null-shaped reference uses the native participant base mask, with the native final eligibility restriction retained.",
+      "native_visual_status": "not_run_current_task"
+    },
+    "167": {
+      "source_claim_status": "qualified_native_effective_mask_contract",
+      "claimed_meaning": "True exactly when source occupancy has a nonempty intersection with the final effective selection mask.",
+      "native_visual_status": "not_run_current_task"
+    },
+    "168": {
+      "source_claim_status": "qualified_native_effective_mask_contract",
+      "claimed_meaning": "True exactly when the source intersection equals the final effective selection mask; empty effective selection is true and does not establish occupancy or life.",
+      "native_visual_status": "not_run_current_task"
+    }
+  },
+  "remaining_witness_prerequisite": "The actual AnyMatched/AllMatched distinction requires a qualified partial-versus-full selected-player witness. The exact effective selection and source-volume ownership must be known. Current one-player count/HUD observations cannot supply that distinction. Filter needs its own scoped selected-set/recipient evidence. No new UI/runtime trial is prepared or requested by this source-only prerequisite.",
+  "proof_pins": [
+    {
+      "file": "actors/player-monitor-predicates055/source-proof001.json",
+      "sha256": "d290726431b0eaa294416e4bcfad340faa637d764b4ed6718c5bf396c9d8cd4a"
+    },
+    {
+      "file": "actors/player-monitor-predicates055/retained-c06-full-decode001.json",
+      "sha256": "f2fc0e9de3c2b58de8b2c7068725790a39223cd93eb37fd26fc92cc7cc5ef75b"
+    }
+  ],
+  "current_source_pins": [
+    {
+      "file": "v2/internal/bap/player_monitor_state.go",
+      "sha256": "847e2de9cdc4cef85f34a5856e9ce7c0a09b482dad73619082c6909579d5ebe5"
+    },
+    {
+      "file": "v2/internal/bap/mission_control_sensors.go",
+      "sha256": "137dbf24665b3021eae257e07351c539ea1ec84f535683b8be18caf491886457"
+    },
+    {
+      "file": "v2/internal/bap/public_events.go",
+      "sha256": "fb7ce39ace98718278877032fa2d1739fce7af4b266df9974fa92712d8207e0f"
+    },
+    {
+      "file": "v2/internal/bap/crotas_end_bridge.go",
+      "sha256": "c72e311b074aa21c4a8cf524de823ea77eb8ae59a274ff108d7f00618684a149"
+    },
+    {
+      "file": "v2/internal/game/scripts/crotas_end.js",
+      "sha256": "77cd16f7e62ccbfa4241865ae4c5ee88f2051adbff8369a080317eee4b7c8128"
+    },
+    {
+      "file": "v2/internal/bap/warmind_pipe_encounters.go",
+      "sha256": "f46065b5c369777eca1ae4defd432314629b097a84e0bc72bc2ecda03969016d"
+    },
+    {
+      "file": "v2/internal/game/scripts/warmind.js",
+      "sha256": "6a5e0d02925ad648e3391012f8d76a819b4f41fd031f4766db5e7af2b746b1b5"
+    },
+    {
+      "file": "tools/offline_schema_record.py",
+      "sha256": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb"
+    },
+    {
+      "file": "tools/resolve_bap7b_descriptors.py",
+      "sha256": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5"
+    }
+  ],
+  "retained_evidence_pins": [
+    {
+      "file": "actors/monitor-matched-count-root-independent-review001.json",
+      "sha256": "261f0216e4eb6afd3b4e12df6da53d418382812e12d3c2e99eba688797791748"
+    },
+    {
+      "file": "actors/monitor-matched-count-reuse-result001.json",
+      "sha256": "5767b5d4d87a46ef6dc8333b5dd702ad1178d2e012aeda629554afe27b42c80c"
+    },
+    {
+      "file": "captures/rpcs3/analysis/20261015-warsat-linked-players/counter-native-positive.json",
+      "sha256": "3eef25104a1d54b581c401ca0896f7710311e327d8b944f8bd32752676df02c2"
+    }
+  ],
+  "new_visual_experiments": 0,
+  "new_source_ids": 0,
+  "owner_inventory_changed": false,
+  "overall_visual_obligation": "These are actual gameplay fields. Existing lane classification, dynamic not-run status and visual eligibility remain actionable. They are not encoder-only hints or source-binding-only declarations."
+}

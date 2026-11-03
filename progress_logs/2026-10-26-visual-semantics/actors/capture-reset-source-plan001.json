@@ -1,0 +1,132 @@
+{
+  "id": "actors::plan.f4.capture_reset_isolation001",
+  "status": "source_proposal_pending_review_no_build_or_runtime",
+  "date": "2026-10-27",
+  "canonical_cases": [
+    {
+      "id": "actors::go.bap.ObjectCaptureArgument.HoldReset",
+      "source_id": "sym_48e9707c3217e36d7e8ed67f"
+    },
+    {
+      "id": "actors::go.bap.ObjectCaptureArgument.ResetRevision",
+      "source_id": "sym_a1e9d427ec0e528809123b1b"
+    }
+  ],
+  "proposed_runtime_cases": [
+    "actors::runtime.f4.capture_hold_reset_latch",
+    "actors::runtime.f4.capture_reset_revision_application_gate"
+  ],
+  "preserved_review": "warsat-capture-root-independent-review001.json",
+  "preserved_scope": "Root164/165 historical fraction and joint Ghost-start observation; no isolated revision or Boolean acceptance added.",
+  "files": {
+    "capture-reset-isolation-plan001.md": {
+      "sha256": "37635118985f5bc7687a908e4a81daf9f93391b09fab7ab1d5778b33bdcecd12",
+      "bytes": 6037,
+      "lines": 88
+    },
+    "private-public-capture-fixture.go.txt": {
+      "sha256": "d86f5572bcf9d7969294a680378d5434333a39367aed515d0409d7df603a61a4",
+      "bytes": 13830,
+      "lines": 316
+    },
+    "private-public-capture-fixture-test.go.txt": {
+      "sha256": "2340158294a48a4ce92865ce6d42ed7fc81089e7a662c7589d8a35f4d9fb24bc",
+      "bytes": 9239,
+      "lines": 215
+    },
+    "private-public-capture-entry.diff": {
+      "sha256": "0c629add88cc30ee781aa28bda031f5f09e8d0f7e70e408e4cc9e0510e5a9a78",
+      "bytes": 1044,
+      "lines": 30
+    }
+  },
+  "source_sha256": {
+    "v2/internal/bap/public_events.go": "fb7ce39ace98718278877032fa2d1739fce7af4b266df9974fa92712d8207e0f",
+    "v2/internal/bap/content/public_events.json": "e1415faf43d493a63bd89552459745912913ed80a2615d8b65c5f972e2f80e2c",
+    "v2/internal/bap/object_capture_sense.go": "f8f33cca119739150ba6647c50b80c47146a04ee9e0d07f6023496498d6933b5",
+    "v2/internal/bap/destination_feedback_publication.go": "0aa300fb4e6980f5aa20fbfb90c38baa910d57b7114948fc94d18cd9ca918530",
+    "v2/internal/bap/public_mission_authority.go": "9fca87aa73489a6e2d790bba36bdef0191e4681f4dd526f843f566a80d864910",
+    "captures/ps3/analysis/20261015-warsat-progress/native-contract.txt": "5289a0fb49bfd4f9bcbc68feaa91002447c03d2eca12aaa514bec0c39cc7b712",
+    "captures/ps3/analysis/20261015-warsat-progress/native-contract.json": "d38da26f8d0d71666a37d230cf49716637189e6389a452294b44238f0166729f",
+    "captures/rpcs3/analysis/20261015-warsat-progress/native-progress-positive.json": "11ddb21967e26b23d015633f729bbcb19055a2e0ea3557fc349e0d9baecbd89d"
+  },
+  "private_base": {
+    "source": "a3950x:/tmp/d1-visual-semantics-20261026/actors-token-source",
+    "binary": "d1-v2-server-actor-probe-build10",
+    "binary_sha256": "56e50d055ed2a7a2f652f4f2dcb7035f4a481adc959329cd4e6d76d6b2b4fea6",
+    "probe_before_sha256": "f9a715d649ff76aae4f187705a406e0bf46aa38801540000500fffc307d517c9",
+    "probe_proposed_after_sha256": "0fc797d5c17586ac22bb86715ae1c41aff20ebcbfaabeec04d02611a881dd000",
+    "public_events_source_matches_current": true
+  },
+  "source_gate": {
+    "receiver": "00397fa4",
+    "cache_reset_revision": "+0x38",
+    "cache_hold_reset": "+0x31",
+    "comparison": "signed strictly newer ResetRevision; equal does not latch changed HoldReset",
+    "effect": "0039729c restores configured capture time, clears selected rate and capturing team when latched true; reset plus hold, not merely pause",
+    "windows_reviewed": "warsat-capture-historical-review.json/native_identity",
+    "received_vs_applied": "Current authority can carry a new Boolean at equal revision while the applied native latch remains unchanged; production matching may decline that mismatched C06."
+  },
+  "timing": {
+    "duration_seconds": 180,
+    "authored_one_contact_rate": 1.0,
+    "waves": 8,
+    "first_new_wave_code": 3,
+    "first_new_wave_bin_lower_bound": "2/14",
+    "first_new_wave_elapsed_lower_bound_seconds": 25.714285714285715,
+    "hard_native_elapsed_seconds": 18,
+    "measured_wall_bound_seconds": 45,
+    "final_resume_bound_seconds": 8,
+    "independent_inputs_held": [
+      "duration",
+      "authored occupied/empty rate selectors",
+      "raw/effective contact masks",
+      "participant identity/team",
+      "filter",
+      "uncontested state"
+    ],
+    "expected_downstream_change": [
+      "selected runtime rate",
+      "capturing team",
+      "remaining native time",
+      "visible percentage"
+    ]
+  },
+  "adapter_boundary": {
+    "serving_sources_edited": false,
+    "staged_only": true,
+    "entry": "one private fixture field and one domain dispatch; primary ready guard unchanged",
+    "reuse": [
+      "prepareMissionCommands/apply/commitWithDeferredWorld",
+      "destinationFeedbackRowsLocked",
+      "preparePublicMissionAuthority",
+      "missionPublicationReceipt with queued guard",
+      "sendSelectedAccountResponsesAndWait"
+    ],
+    "allowed_mutations": [
+      "one capture HoldReset Boolean",
+      "strictly newer positive ResetRevision"
+    ],
+    "forbidden": [
+      "event phase/occurrence/percent/deadline/reward",
+      "sensed or occupancy values",
+      "native timer/progress writes",
+      "new socket/admission",
+      "restart/generation or unrelated F4 fields"
+    ],
+    "failure": "Original staged authority may be uncertain after failed whole write; no silent rollback/retry through an expired identity."
+  },
+  "checks": {
+    "gofmt": "passed for two staged source files",
+    "tests": "staged, not compiled or executed; no build lease requested",
+    "native_whole_record_decode": "required after reviewed focused real-writer tests and before any live activation",
+    "host_batch": "required offline complete phase/native-reader preflight before any live activation"
+  },
+  "next_dependencies": [
+    "Root source/diff review",
+    "Focused queued-writer tests with actual full S05/native schema decode",
+    "Small private variant build only if approved",
+    "Targeted current component reader and full batch offline preflight",
+    "Exact disposable DB copy + retained-cell audit and Moon access qualification; no fixture progression/event-state changes inferred from old Lair access"
+  ]
+}

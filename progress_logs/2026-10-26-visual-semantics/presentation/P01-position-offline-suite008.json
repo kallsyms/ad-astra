@@ -1,0 +1,117 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "scenario": "normal",
+      "actions": [
+        "inspect",
+        "capture-original",
+        "disclosed-target61-setup",
+        "capture-positive",
+        "B-position-x-plus8",
+        "A2-positive-restore",
+        "full-original-cleanup"
+      ],
+      "screenshots": [
+        "A-position",
+        "B-position-x-plus8",
+        "A2-positive-restore"
+      ],
+      "passed": true
+    },
+    {
+      "scenario": "missing-alias",
+      "actions": [
+        "inspect"
+      ],
+      "screenshots": [],
+      "passed": true
+    },
+    {
+      "scenario": "nonempty-list",
+      "actions": [
+        "inspect"
+      ],
+      "screenshots": [],
+      "passed": true
+    },
+    {
+      "scenario": "B-reader-refusal",
+      "actions": [
+        "inspect",
+        "capture-original",
+        "disclosed-target61-setup",
+        "capture-positive",
+        "B-position-x-plus8",
+        "full-original-cleanup"
+      ],
+      "screenshots": [
+        "A-position"
+      ],
+      "passed": true
+    },
+    {
+      "scenario": "A2-frame-fails",
+      "actions": [
+        "inspect",
+        "capture-original",
+        "disclosed-target61-setup",
+        "capture-positive",
+        "B-position-x-plus8",
+        "A2-positive-restore",
+        "full-original-cleanup"
+      ],
+      "screenshots": [
+        "A-position",
+        "B-position-x-plus8",
+        "A2-positive-restore"
+      ],
+      "passed": true
+    },
+    {
+      "scenario": "B-uncertain",
+      "actions": [
+        "inspect",
+        "capture-original",
+        "disclosed-target61-setup",
+        "capture-positive",
+        "B-position-x-plus8"
+      ],
+      "screenshots": [
+        "A-position"
+      ],
+      "passed": true
+    },
+    {
+      "scenario": "A2-uncertain",
+      "actions": [
+        "inspect",
+        "capture-original",
+        "disclosed-target61-setup",
+        "capture-positive",
+        "B-position-x-plus8",
+        "A2-positive-restore"
+      ],
+      "screenshots": [
+        "A-position",
+        "B-position-x-plus8"
+      ],
+      "passed": true
+    }
+  ],
+  "actual_existing_sender_file_transport": true,
+  "no_game_process_or_native_writes": true,
+  "limit": "Synthetic I/O and bytes only; actual source validity, original native records and marker frames remain required.",
+  "scripts": {
+    "P01-position-prepare008.py": "7520046b07a4112420beb7559f457c1f08130d483a9d659f5df2b0f7f11e5d98",
+    "P01-empty-alias-offline008.py": "48f7efa23bffdf86c1df274f814daa8eeecf90770e904ea531eb08c768a423c2",
+    "P01-position-reader-offline008.py": "1ed43b881e9da725314071217dc0316e1447a8a7dfe8cf6a9067f7c018fec443",
+    "P01-position-batch-offline008.py": "84ed06f15deab51facde856e0fc396fbdc065085e18cbec89b9998aa7d72d3b5",
+    "P01-read-empty-alias008.py": "78c247af7fe69bd0973f1992dbaba1c6e9575ea8f40173c8d44e276256cffe30",
+    "P01-position-bind008.py": "350504a6d3c5ea3c2e090d641f8392c847b1ef4bfba6aeed3138e4851e4379ca",
+    "P01-position-admission008.py": "6e8bbb4542bbc6c13d81c219b4de27bc2640cb9ea31d177a9af53d51d9110984",
+    "P01-position-wire-offline008.py": "62959b9a34afa4b6f8ce8655195d2551450cf4fadb63d7101ce64b7992d61f85",
+    "P01-position-batch008.py": "35d4e335e8490ff5f331dbb40b146a2a00c400175e7d7809b5457e0d74b7a2be",
+    "P01-read-waypoint-position008.py": "0974ac233215172681f4b5e3243041caed0ccf979f22866f02ba0f7895d9ec31"
+  }
+}

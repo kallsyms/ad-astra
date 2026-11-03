@@ -1,0 +1,32 @@
+{
+  "date": "2026-10-28",
+  "status": "one material failure-path correction required; bounded field/fixture plan otherwise sound",
+  "reviewed_inputs": {
+    "../actors/holder-filter-plan001.json": "7feead529d33eb171b73376ca171a92c8ad6d27c01894da6d419147a75da308e",
+    "../actors/holder-filter-staged-source001.json": "baba62af3e03fdd977dabe01e6eeb38f176b286bbe236c34d9787824a1fc29c3",
+    "../actors/private-holder-filter-helper001.go.txt": "a18789736f677f89db319cabc4e97546fd3a09c2fc6bf613ed670e52f60e26c3",
+    "../actors/private-holder-filter-tests001.go.txt": "77aafe3b0c776a72092576c66cf97443639f75e47ef95ee94bc7f4ae129909fa",
+    "../actors/private-holder-filter-entry001.diff": "9b74fbe57aa786b58e8634f06b8858913d3070aa8aade0dd740d16257978df90",
+    "../actors/holder-filter-existing-f24-join001.json": "8b0b3f0403ebc8cf582a6b01030468740d8e2bd2417e634e79d49635e973fcd9"
+  },
+  "case": "actors::go.bap.HolderSensorState.Filter",
+  "source_ids": ["sym_4a1b39820240c564d3d27221"],
+  "material_finding": {
+    "id": "baseline-deletion-does-not-revoke-queued-guard",
+    "location": "applyHolderFilterLocked projector-error branch and shared visualHolderFilterGuard",
+    "behavior": "Deleting fixture.Baselines prevents that private baseline lookup, but the already-retained story plan/receipts/snapshots hold the guard pointer and its copied Baseline value. The actual guard never consults the deleted map. Ordinary resumePendingMissionPublications may therefore retry/enqueue a retained plan after the private action reports uncertainty, within its still-valid owner/state/deadline scope.",
+    "precision": "The real writer exits on its own fatal transport error; this is not an assertion that the exited writer sends a second copy. Prequeue/timeouts can leave the writer alive, and retained enqueue attempts are independently outside the intended no-retry contract.",
+    "correction": "Add a race-safe shared guard revocation/permit checked before its other conditions. Revoke on every projector error before returning and releasing outer activity.mu. The same shared pointer must cover primary receipts and owner snapshots; do not read fixture maps/stage from the writer.",
+    "focused_tests": "Actual timeout/partial failure -> wait for activity unlock -> ordinary retained-plan resume must cause no second enqueue. A late queued writer must refuse while its owner/current/state and request deadline still match, so revocation rather than incidental expiry is tested. Preserve already-entered transport uncertainty without claiming rollback or nondelivery.",
+    "coordination": "Actors accepted the finding, preserving001 and adopting the reviewed ENV203 shared permit pattern with retained-plan/late-writer regressions. Offline serving-build clearance remains pending that correction."
+  },
+  "otherwise_supported": [
+    "Only the exact original F33:94 reference and canonical typed null are accepted, with Targets=nil. Null selects the source-qualified empty direct collection rather than a guessed wildcard/player set.",
+    "The fixed Crota Current0/Playing Abyss lifetime, complete authored F33 Insidefalse, retained/effective F12 and F24 siblings are checked independently. Captured JSON decoding supplies independent slice storage for the held player arrays; the queued test mutates the actual retained token slice and detects drift.",
+    "BeforeChecked is accessed by ordinary guard callers under Session.mu. It validates Before during precommit, then the exact staged After at queued writer/commit. The new guard takes no activity, registry or game-runtime lock.",
+    "Tests drive prepare/project/queued writeMessages and whole-write acknowledgement, checking exact full92-bit F24 vectors for original/null/original/cleanup, permitting only ordinary F15 companion clocks. Core staging after partial failure is explicitly distinguished from successful delivery.",
+    "The same reset policy across measured legs is a declared context; complete actual native output decode and settled received F24/UI readbacks remain required. Source predicts target removal and Shielded change, not actual damage immunity or raid progression.",
+    "The checkpoint1 source fixture is disclosed setup. Root218 recipient reuse does not by itself qualify Holder.Filter, Targets, Operation, Inside or broad null semantics."
+  ],
+  "reviewer_actions": "Read-only source/test/plan review and identity sidecar only. No source edits, tests/builds, native reads, runtime, host takeover, canonical/root status edits or lease."
+}

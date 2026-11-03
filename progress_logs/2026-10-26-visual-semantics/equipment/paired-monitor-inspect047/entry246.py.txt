@@ -1,0 +1,56 @@
+"""UNVALIDATED DRAFT, stopped at user wind-down; never staged or executed.
+
+Retained as text only. The loading245 integration and this wrapper have not
+passed the required target-image/helper-environment checks and are not ready
+for a future boot.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+import entry186 as base
+from loading245 import event_window, selected_identity
+
+
+def compare_ready(fresh, expected):
+    actual = dict(process=fresh['identity']['process'],world=fresh['identity']['world'],
+        own=fresh['identity']['own'],other=fresh['identity']['other'])
+    wanted = {key:expected[key] for key in ('process','world','own','other')}
+    base.require(actual==wanted,'full qualified loading owners/source changed before strict entry')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--runtime',type=Path,required=True)
+    parser.add_argument('--ready',type=Path,required=True)
+    parser.add_argument('--label',required=True)
+    args = parser.parse_args()
+    ready = json.loads(args.ready.read_text())
+    base.require(ready['status']=='both_full_guardians_ready' and ready['field_writes']==0,
+                 'only a complete read-only loading receipt may start strict entry')
+    base.require(ready['runtime_sha256']==hashlib.sha256(args.runtime.read_bytes()).hexdigest(),
+                 'loading receipt belongs to another deployment')
+    runtime = json.loads(args.runtime.read_text())
+    base.configure_runtime(runtime)
+    window = event_window(base.SERVER_LOG.read_text(),ready['instance'])
+    if window['status']!='not_deployed_yet':
+        print(json.dumps(dict(status='ordinary_reentry_needed',source_window=window,field_writes=0,
+            limit='Healthy pair retained; no late field attempt or cold close for a missed normal opportunity.')))
+        return 3
+    original = base.Window
+    class BoundWindow(original):
+        def guard(self,who,label,baseline=True):
+            result = super().guard(who,label,baseline)
+            if who not in self.spawn:
+                compare_ready(result,ready['identities'][who])
+            return result
+    base.Window = BoundWindow
+    sys.argv = [sys.argv[0],'--runtime',str(args.runtime),'--label',args.label,'--instance',ready['instance']]
+    base.main()
+    return 0
+
+
+if __name__=='__main__':
+    raise SystemExit(main())

@@ -1,0 +1,818 @@
+--- base/internal/bapwire/appearance.go
++++ private/internal/bapwire/appearance.go
+@@ -17,7 +17,9 @@
+ 	Face int16
+ 	// HairIndex selects hair or an Exo head attachment.
+ 	HairIndex int8
+-	// FeatureIndex retains the public customization name; its native visual role is unverified.
++	// FeatureIndex 0 selects category-17 eyebrow geometry for Human/Masculine
++	// Face 584. The installed creator has no legal alternate; this is not a
++	// universal part or alternate-index claim.
+ 	FeatureIndex int8
+ 	DecalIndex   int8
+ 	SkinColor    int16
+@@ -30,7 +32,8 @@
+ 	// of channels 0/1 remain unverified.
+ 	FeatureColor [3]int16
+ 	DecalColor   int16
+-	// Personality retains the public customization key; its native visual role is unverified.
++	// Personality preserves the public API's opaque value at native +0x1c.
++	// Default preview projections omit it; no pose or animation meaning is established.
+ 	Personality uint32
+ 	HelmetMode  uint8
+ }
+--- base/v2/internal/bap/activity.go
++++ private/v2/internal/bap/activity.go
+@@ -24,6 +24,7 @@
+ 	publicEvents                  *patrolPublicEvents
+ 	storyApplied                  map[string]bool
+ 	storyPending                  map[string]*storyDeliveryPlan
++	f37Timing                     *f37TimingScope
+ 	presentationRetired           map[string]bool // Handled stale one-shot intent; separate from successful wire delivery.
+ 	retiredMissionPublications    map[string]bool // Cancelled delivery IDs; never successful wire receipts.
+ 	mu                            activityMutex
+@@ -94,6 +95,11 @@
+ 			return err
+ 		}
+ 		id := kind + "-" + hex.EncodeToString(nonce[:])
++		continuedID, continuationErr := f37ContinuationID(ctx, s, kind, id, owner)
++		if continuationErr != nil {
++			return continuationErr
++		}
++		id = continuedID
+ 		var runtime *game.Instance
+ 		if mission, ok := definition.gameDefinition(); ok {
+ 			mission.ActivityHash = selection.ActivityHash
+@@ -241,6 +247,9 @@
+ // investment projection. The common outbox advances only after every active
+ // participant has acknowledged this command.
+ func (a *activityInstance) deliverMissionCommand(ctx context.Context, c game.Command, state map[string]any) error {
++	if err := f37GateCommand(a, c); err != nil {
++		return err
++	}
+ 	project := a.missionProjector(state)
+ 	if err := a.persistMissionCheckpoint(ctx, c); err != nil {
+ 		return err
+--- base/v2/internal/bap/activity_incident.go
++++ private/v2/internal/bap/activity_incident.go
+@@ -17,6 +17,8 @@
+ 
+ // ActivityPhaseIncident is8080048e,212 wire bits. The activity index and phase
+ // hash agree with earlier S01/lifetime authority and authored phase catalogs.
++// Native type18 copies both identifiers into incident context and compares
++// them with optional match criteria (0026d350/0026d408).
+ // Unknown28 is the Boolean child of80800985; it is not a completion predicate.
+ type ActivityPhaseIncident struct {
+ 	Header        SensorIncidentHeader
+--- base/v2/internal/bap/actor_sensor_state.go
++++ private/v2/internal/bap/actor_sensor_state.go
+@@ -45,7 +45,7 @@
+ }
+ type ActorPassengerState struct {
+ 	Squads     []SensorReference
+-	Generation uint32 // Native+44 changes the attached cohort; clearing retains it.
++	Generation uint32 // Native+44: a different value rearms passenger processing; equality alone retains completion.
+ }
+ 
+ // ActorCommandChanges is80800512. Nil entries encode absent vector elements,
+--- base/v2/internal/bap/devils_lair_projection.go
++++ private/v2/internal/bap/devils_lair_projection.go
+@@ -59,6 +59,10 @@
+ 			return err
+ 		}
+ 		commands = append(retired, commands...)
++	}
++	commands, err = f37GuardCommands(ctx, a, effect+"/"+c.ID, commands)
++	if err != nil {
++		return err
+ 	}
+ 	return a.projectMissionPresentationCommands(ctx, c, state, commands, devilsLairPresentationScenes)
+ }
+--- base/v2/internal/bap/global_activity_state.go
++++ private/v2/internal/bap/global_activity_state.go
+@@ -23,6 +23,9 @@
+ 	activityVariableBytes16 uint32 = 0x80804376
+ 	// Native002139dc selects these schemas from specialized package
+ 	// initializers. Both transmit a signed byte in -1..2, with wire bias1.
++	// AIAggression is a provisional label from the FNV1 preimage
++	// "ai_aggression_tier" for key 0x65de5ea5; its decision consumer and
++	// individual value meanings remain unqualified.
+ 	activityVariableTier                 uint32 = 0x8080443f
+ 	activityVariableAIAggression         uint32 = 0x80804616
+ 	activityVariableFirstPlay            uint32 = 0x06e8f892
+--- base/v2/internal/bap/passenger_sensor_state.go
++++ private/v2/internal/bap/passenger_sensor_state.go
+@@ -8,7 +8,9 @@
+ // passenger cohort. Its consumer meaning remains unresolved.
+ type PassengerSensorState struct {
+ 	Unknown00 uint32
+-	Actor     SensorReference
++	// In the installed F2 path, Actor selects the passenger; the component
++	// definition supplies its carrier separately.
++	Actor SensorReference
+ 	// Immutable fresh sensed state belongs to this mission controller's
+ 	// lifetime, not to a replacement socket. Validated host feedback retires it.
+ 	initialSense *PassengerSensorSense
+@@ -18,7 +20,8 @@
+ // fields use the same scalar/reference layout, not the same ownership as auth.
+ type PassengerSensorSense struct {
+ 	Unknown00 uint32
+-	Actor     SensorReference
++	// Actor exports the cached passenger reference, not the authored carrier.
++	Actor SensorReference
+ }
+ 
+ func freshPassengerSense() *PassengerSensorSense {
+--- base/v2/internal/bap/selected_account_core.go
++++ private/v2/internal/bap/selected_account_core.go
+@@ -194,6 +194,9 @@
+ 			return nil, err
+ 		}
+ 	}
++	if err := f37ContinuationDefinition(s, selection, join.Identity, &definition); err != nil {
++		return nil, err
++	}
+ 	global, err := definition.State(ActivityGlobalInputs{Role: s.selectedAccountStreamRole(), InstanceTime: time.Now(), CharacterGlobals: variables})
+ 	if err != nil {
+ 		return nil, err
+@@ -262,6 +265,9 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
++	}
++	if err := f37ContinuationCore(s, core); err != nil {
++		return nil, err
+ 	}
+ 	grant, err := allocateWorldEntities(&core.Allocated, [3]int{initialPlayerEntityGrant, 0, 0})
+ 	if err != nil {
+--- base/v2/internal/bap/sensor_commands.go
++++ private/v2/internal/bap/sensor_commands.go
+@@ -56,9 +56,11 @@
+ 	Unknown04 uint32
+ }
+ 
+-// PerformanceSensorState is family40/schema80800556. Absent fields retain
+-// existing state; an explicit empty Arguments vector clears it. Lighting and
+-// animation updates commonly change arguments without restarting the task.
++// PerformanceSensorState is family40/schema80800556. The server composer keeps
++// omitted Command/Arguments and replaces explicit Arguments[] with an empty
++// vector. The writer emits only present fields. Native
++// 0021e664 emits pairs through AI policy input84 outside the newer-Generation
++// Task branch; this does not establish their graph or rendered effects.
+ // Guardian captures append argument pairs while retaining earlier pairs.
+ // These are server-published commands, not client completion callbacks or a
+ // recovered duration table; neither hash in PerformanceArgument has a proven role.
+--- base/v2/internal/bap/server.go
++++ private/v2/internal/bap/server.go
+@@ -420,6 +420,7 @@
+ 		registry = NewRegistry()
+ 		s.Registry = registry
+ 	}
++	go s.watchF37Timing(ctx)
+ 	ln, err := net.Listen("tcp", s.Addr)
+ 	if err != nil {
+ 		return err
+--- base/v2/internal/bap/visual_f37_caller_test.go
++++ private/v2/internal/bap/visual_f37_caller_test.go
+@@ -0,0 +1,288 @@
++package bap
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/binary"
++	"encoding/hex"
++	"encoding/json"
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"sync"
++	"testing"
++	"time"
++
++	"github.com/kallsyms/ad-astra/v2/internal/db"
++)
++
++type f37TestWriter struct {
++	mu     sync.Mutex
++	rows   [][]byte
++	pauses chan chan struct{}
++	resume chan struct{}
++}
++
++func f37StartWriter(t *testing.T, s *Session) *f37TestWriter {
++	t.Helper()
++	ctx, cancel := context.WithCancel(t.Context())
++	s.lifetime = ctx
++	s.conn = &storyPartialWriteConn{}
++	s.cryptoReady, s.crypto = true, newSessionCryptoFromPlaintext(sessionPlaintext())
++	w := &f37TestWriter{pauses: make(chan chan struct{}), resume: make(chan struct{})}
++	done := make(chan struct{})
++	go func() {
++		defer close(done)
++		for {
++			select {
++			case <-ctx.Done():
++				return
++			case acknowledged := <-w.pauses:
++				close(acknowledged)
++				select {
++				case <-ctx.Done():
++					return
++				case <-w.resume:
++				}
++			case batch := <-s.outbound:
++				err := s.writeMessages(batch.messages)
++				if err == nil {
++					w.mu.Lock()
++					for _, message := range batch.messages {
++						if message.msgID == 9 {
++							w.rows = append(w.rows, append([]byte(nil), message.payload...))
++						}
++					}
++					w.mu.Unlock()
++				}
++				if batch.done != nil {
++					batch.done <- err
++				}
++			}
++		}
++	}()
++	t.Cleanup(func() { cancel(); <-done; s.retireSelectedAccountCore() })
++	return w
++}
++
++func (w *f37TestWriter) pause() { ack := make(chan struct{}); w.pauses <- ack; <-ack }
++
++func f37Admitted(t *testing.T) (*Session, *f37TestWriter) {
++	t.Helper()
++	t.Setenv("D1_F37_WALKER_FIXTURE", "earned-AC-111")
++	if _, err := destinationPackageScene("devils-lair", 16); err != nil {
++		t.Fatal(err)
++	}
++	input, err := os.ReadFile(os.Getenv("F37_FIXTURE_DB"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	sum := sha256.Sum256(input)
++	if hex.EncodeToString(sum[:]) != "75448edc99a345ad0ce657e56c8f670afc83e06d6cda51973ca09542525fa278" {
++		t.Fatal("exact independent prefix clone required")
++	}
++	path := filepath.Join(t.TempDir(), "fixture.sqlite")
++	if err := os.WriteFile(path, input, 0600); err != nil {
++		t.Fatal(err)
++	}
++	root, err := db.Open(t.Context(), path, "none")
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { _ = root.Close() })
++	store, err := root.WithAccount(t.Context(), "local-account")
++	if err != nil {
++		t.Fatal(err)
++	}
++	raw, err := store.LoadGameState(t.Context(), f37Instance)
++	if err != nil {
++		t.Fatal(err)
++	}
++	sum = sha256.Sum256(raw)
++	if hex.EncodeToString(sum[:]) != f37PrebindSHA {
++		t.Fatal("ordinary DB open changed exact prebind snapshot")
++	}
++	registry := NewRegistry()
++	server := &Server{Registry: registry, Store: store, RequireAuthentication: true, SharedTower: true}
++	main := &Session{id: "f37-main", role: "main", server: server, remote: "172.30.234.20:10000", authenticatedAccountID: "local-account", outbound: make(chan outboundBatch, 16)}
++	registry.register(main)
++	f37StartWriter(t, main)
++	if _, err := main.resourceActivity.selectActivity(devilsLairActivity); err != nil {
++		t.Fatal(err)
++	}
++	if err := main.selectMissionInstance(t.Context(), true, 1, devilsLairActivity); err != nil {
++		t.Fatal(err)
++	}
++	before := main.activity.game.Snapshot()
++	primary := &Session{id: "f37-primary", role: "activity", server: server, remote: "172.30.234.20:10001", authenticatedAccountID: "local-account", outbound: make(chan outboundBatch, 16)}
++	registry.register(primary)
++	writer := f37StartWriter(t, primary)
++	if err := primary.issueActivityServiceLease(nil); err != nil {
++		t.Fatal(err)
++	}
++	token := primary.currentServiceToken()
++	join := SelectedAccountJoin{ServiceToken: binary.BigEndian.Uint64(token[:]), Identity: SelectedAccountJoinIdentity{AccountKey: 0x4000000007bad13f, CharacterKey: 0x200000000ef35ec8, HardwareID: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}, ConnectionIdentity: 285}}
++	body, err := join.Marshal()
++	if err != nil {
++		t.Fatal(err)
++	}
++	request := NewSelectedAccountRequest(token, SAJoinRequest, body, 0)
++	if err := primary.observeResourceJoin(t.Context(), request.Marshal()); err != nil {
++		t.Fatal(err)
++	}
++	runTriggerAdmissionRequest(t, primary, request)
++	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(token, SASendClientHeartbeat, []byte{0}, 0))
++	core := primary.selectedCore
++	var world SchemaBitWriter
++	world.WriteBit(true)
++	writeWorldDelta(&world, worldAuthority{Current: &worldReference{bubbleReference: phaseSceneReferenceForTest(t, core.Catalog, 16)}})
++	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(token, SAClientAuthoritativeDataUpdate, world.Bytes(), 0))
++	key := core.primaryPlayerSensorKey()
++	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, request, key, 2, 1, true, false))
++	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, request, key, 2, 2, true, true))
++	if core.Definition.InitialInsertion != 16 || !core.Story.Started || primary.activity.id != f37Instance ||
++		!reflect.DeepEqual(before.State, primary.activity.game.Snapshot().State) {
++		t.Fatal("ordinary cold admission changed earned State or insertion")
++	}
++	primary.mu.Lock()
++	err = f37ReadyLocked(primary, core)
++	primary.mu.Unlock()
++	if err != nil {
++		t.Fatal(err)
++	}
++	return primary, writer
++}
++
++func f37Input(t *testing.T) []struct {
++	Frame int    `json:"frame"`
++	Body  string `json:"body_hex"`
++} {
++	t.Helper()
++	raw, err := os.ReadFile(os.Getenv("F37_ORIGINAL_INPUT"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	var input struct {
++		Frames []struct {
++			Frame int    `json:"frame"`
++			Body  string `json:"body_hex"`
++		} `json:"frames"`
++	}
++	if err := json.Unmarshal(raw, &input); err != nil {
++		t.Fatal(err)
++	}
++	if len(input.Frames) != 89 || input.Frames[0].Frame != 8658 {
++		t.Fatal("exact original AC C06 prefix required")
++	}
++	return input.Frames
++}
++
++func f37RunSense(t *testing.T, s *Session, body string) error {
++	t.Helper()
++	raw, err := hex.DecodeString(body)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, err := DecodeStorySense(raw); err != nil {
++		t.Fatal("whole original native batch must decode", err)
++	}
++	return s.handleGeneratedStory(s.lifetime, NewSelectedAccountRequest(s.currentServiceToken(), SAKind06, raw, 0))
++}
++
++func TestF37EarnedAdmissionHeldWholeCommandAndNativeSequence(t *testing.T) {
++	s, writer := f37Admitted(t)
++	a := s.activity
++	itemsBefore, err := s.server.Store.ItemsForCharacter(t.Context(), "titan-light8")
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := f37RunSense(t, s, f37Input(t)[0].Body); err != nil && !errors.Is(err, errStoryStreamPending) {
++		t.Fatal(err)
++	}
++	state := a.game.Snapshot()
++	if state.State["phase"] != "walker" || len(state.Pending) != 1 || state.Pending[0].Objective != "devils_lair_walker" || a.f37Timing != nil {
++		t.Fatalf("original local C06 did not leave the existing whole command held: %+v", state)
++	}
++	request := f37BeginRequest{CaseID: "F37-WALKER-ENTRY111", SessionID: s.id, DeadlineMillis: time.Now().Add(time.Minute).UnixMilli()}
++	a.mu.Lock()
++	err = f37Begin(t.Context(), a, s, request)
++	a.mu.Unlock()
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, frame := range f37Input(t)[1:] {
++		if err := f37RunSense(t, s, frame.Body); err != nil {
++			t.Fatalf("original frame%d: %v", frame.Frame, err)
++		}
++	}
++	key := StorySensorKey{Key: 0x634863c2, Variant: 37, Index: 21}
++	passenger, ok := s.selectedCore.MissionAuthority[key].(PassengerSensorState)
++	if !ok || passenger.Unknown00 != 2 || passenger.Actor != nullSensorReference() {
++		t.Fatalf("ordinary release differs: %+v", passenger)
++	}
++	itemsAfter, err := s.server.Store.ItemsForCharacter(t.Context(), "titan-light8")
++	if err != nil {
++		t.Fatal(err)
++	}
++	if !reflect.DeepEqual(itemsBefore, itemsAfter) || !reflect.DeepEqual(state.State["stats"], a.game.Snapshot().State["stats"]) {
++		t.Fatal("observation changed inventory or earned statistics")
++	}
++	writer.mu.Lock()
++	rows := append([][]byte(nil), writer.rows...)
++	writer.mu.Unlock()
++	encoded := make([]string, len(rows))
++	for i, row := range rows {
++		encoded[i] = hex.EncodeToString(row)
++	}
++	proof := map[string]any{"whole_serialized_writer": true, "transport": "test fake connection; not native RPCS3 receive", "ordinary_C06_batches": 89, "passenger_release": passenger, "final_snapshot": a.game.Snapshot(), "written_selected_envelopes": encoded, "items_held": true, "stats_held": true}
++	raw, _ := json.MarshalIndent(proof, "", "  ")
++	if err := os.WriteFile(os.Getenv("F37_CALLER_OUTPUT"), append(raw, '\n'), 0600); err != nil {
++		t.Fatal(err)
++	}
++}
++
++func TestF37DelayedFrozenWriterDeadlineCannotRenew(t *testing.T) {
++	s, writer := f37Admitted(t)
++	if err := f37RunSense(t, s, f37Input(t)[0].Body); err != nil && !errors.Is(err, errStoryStreamPending) {
++		t.Fatal(err)
++	}
++	a := s.activity
++	writer.pause()
++	writer.mu.Lock()
++	before := len(writer.rows)
++	writer.mu.Unlock()
++	ctx, cancel := context.WithTimeout(t.Context(), 500*time.Millisecond)
++	defer cancel()
++	done := make(chan error, 1)
++	go func() {
++		a.mu.Lock()
++		defer a.mu.Unlock()
++		done <- f37Begin(ctx, a, s, f37BeginRequest{CaseID: "F37-WALKER-ENTRY111", SessionID: s.id, DeadlineMillis: time.Now().Add(time.Minute).UnixMilli()})
++	}()
++	queuedUntil := time.Now().Add(250 * time.Millisecond)
++	for len(s.outbound) == 0 && time.Now().Before(queuedUntil) {
++		time.Sleep(time.Millisecond)
++	}
++	if len(s.outbound) == 0 {
++		writer.resume <- struct{}{}
++		t.Fatal("meaningful queued publication was not reached before deadline")
++	}
++	<-ctx.Done()
++	writer.resume <- struct{}{}
++	if err := <-done; !errors.Is(err, context.DeadlineExceeded) {
++		t.Fatal("delayed write not refused", err)
++	}
++	a.mu.Lock()
++	err := a.drain(t.Context())
++	a.mu.Unlock()
++	if !errors.Is(err, context.DeadlineExceeded) {
++		t.Fatal("frozen retry renewed original deadline", err)
++	}
++	writer.mu.Lock()
++	after := len(writer.rows)
++	writer.mu.Unlock()
++	if after != before || len(a.storyPending) == 0 {
++		t.Fatal("expired whole burst wrote or lost its refusal plan")
++	}
++}
+--- base/v2/internal/bap/visual_f37_continuation.go
++++ private/v2/internal/bap/visual_f37_continuation.go
+@@ -0,0 +1,95 @@
++package bap
++
++// Private earned AC presentation. No archived engine runs in this server.
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"net"
++	"os"
++
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++const f37Instance = "devils-lair-760355278d91ee667aa95e2a77aa04b9"
++const f37Owner = "local-account/titan-light8"
++const f37PrebindSHA = "7e1f4c799d8c69143239926041100941b9103a72012b1a708dd1dcbfd8991ffc"
++
++func f37Enabled() bool { return os.Getenv("D1_F37_WALKER_FIXTURE") == "earned-AC-111" }
++
++func f37OwnedPeer(s *Session) bool {
++	if s == nil || s.server == nil || s.server.Store == nil {
++		return false
++	}
++	host, _, err := net.SplitHostPort(s.remote)
++	return err == nil && host == "172.30.234.20" && s.registryAccountID() == "local-account"
++}
++
++func f37ContinuationID(ctx context.Context, s *Session, kind, id, owner string) (string, error) {
++	if !f37Enabled() || kind != "devils-lair" {
++		return id, nil
++	}
++	if !f37OwnedPeer(s) || owner != f37Owner {
++		return "", fmt.Errorf("F37 exact authenticated earned owner required")
++	}
++	raw, err := s.server.Store.LoadGameState(ctx, f37Instance)
++	if err != nil {
++		return "", err
++	}
++	sum := sha256.Sum256(raw)
++	if hex.EncodeToString(sum[:]) != f37PrebindSHA {
++		return "", fmt.Errorf("F37 exact independent prebind snapshot required")
++	}
++	var snapshot game.Snapshot
++	if err := json.Unmarshal(raw, &snapshot); err != nil {
++		return "", err
++	}
++	if snapshot.ID != f37Instance || snapshot.Owner != owner || snapshot.Revision != 3151 ||
++		snapshot.ActivityHash != devilsLairHash || snapshot.State["phase"] != "reach_blast" ||
++		snapshot.State["scene"] != "refinery" || snapshot.State["sceneEpoch"] != float64(1) ||
++		snapshot.State["ready"] != true || snapshot.State["interrupted"] != false || len(snapshot.Pending) != 0 {
++		return "", fmt.Errorf("F37 earned pre-Blast state differs")
++	}
++	return f37Instance, nil
++}
++
++func f37ContinuationDefinition(s *Session, selection DirectorSelection, join SelectedAccountJoinIdentity, definition *ActivityGlobalDefinition) error {
++	if !f37Enabled() || selection != devilsLairActivity {
++		return nil
++	}
++	if !f37OwnedPeer(s) || join.AccountKey != 0x4000000007BAD13F || join.CharacterKey != 0x200000000EF35EC8 {
++		return fmt.Errorf("F37 selected account/character differs")
++	}
++	main := s.associatedMain()
++	if main == nil || main.missionInstance() == nil || main.missionInstance().id != f37Instance {
++		return fmt.Errorf("F37 exact earned instance was not reopened")
++	}
++	definition.InitialInsertion = 16
++	definition.InitialSpawnHash = EmptyDefinitionHash
++	definition.InitialLoad = InitialActivityLoadIdle
++	return nil
++}
++
++func f37ContinuationCore(s *Session, core *selectedAccountCore) error {
++	if !f37Enabled() || core.Selection != devilsLairActivity || core.Role != SelectedAccountPrimaryStream {
++		return nil
++	}
++	if !f37OwnedPeer(s) || core.Join.Identity.AccountKey != 0x4000000007BAD13F || core.PlayerCharacterKey != 0x200000000EF35EC8 {
++		return fmt.Errorf("F37 exact primary ownership required")
++	}
++	scene, err := destinationPackageScene("devils-lair", 16)
++	if err != nil {
++		return err
++	}
++	if err := core.initializeDevilsLairScene(scene); err != nil {
++		return err
++	}
++	life, supported, err := devilsLairSceneEntryLifetime(scene, initialActivityLifetimeState(ActivityLifetimeInitial))
++	if err != nil || !supported {
++		return fmt.Errorf("F37 source-defined Blast entry lifetime unavailable: %v", err)
++	}
++	core.MissionAuthority[core.lifetimeSensorKey()] = life
++	return nil
++}
+--- base/v2/internal/bap/visual_f37_timing.go
++++ private/v2/internal/bap/visual_f37_timing.go
+@@ -0,0 +1,241 @@
++package bap
++
++// One literal owned request releases an existing whole authored outbox command.
++// It is a disclosed test timing control, not a new mission event or F37 value.
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"fmt"
++	"os"
++	"path/filepath"
++	"time"
++
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++type f37TimingScope struct {
++	session         *Session
++	core            *selectedAccountCore
++	generation      uint64
++	join            SelectedAccountJoin
++	until           time.Time
++	writerDeadlines map[string]time.Time // Activity lock; each command binds once.
++}
++
++type f37WriterGuard struct {
++	scope    f37TimingScope
++	deadline time.Time // Immutable across queueing, recovery and frozen retries.
++}
++
++func f37ReadyLocked(s *Session, core *selectedAccountCore) error {
++	if !f37OwnedPeer(s) || s.authenticatedAccountID != "local-account" || s.closed.Load() ||
++		s.selectedCore != core || !s.selectedCoreOwned || s.resourceJoin == nil ||
++		s.resourceJoinRole != SelectedAccountPrimaryStream || s.resourceJoinGeneration == 0 ||
++		s.activity == nil || s.activity.id != f37Instance || s.activity.owner != f37Owner ||
++		core == nil || core.Role != SelectedAccountPrimaryStream || core.Selection != devilsLairActivity ||
++		core.Join.Identity.AccountKey != 0x4000000007BAD13F || core.Join.Identity.CharacterKey != 0x200000000EF35EC8 ||
++		s.resourceJoin.Identity != core.Join.Identity || s.resourceJoin.ServiceToken != core.Join.ServiceToken ||
++		!core.Published || core.Story == nil || !core.Story.Started ||
++		core.Publication.loadPending() || core.Load.GoalPhase != 0 {
++		return fmt.Errorf("F37 admitted primary owner/readiness differs")
++	}
++	wire := s.restorationWire()
++	if wire.current == nil || wire.current.Index != 16 || wire.pendingScene != nil || !wire.purgeReceived {
++		return fmt.Errorf("F37 settled owned Blast16 required")
++	}
++	clock, world := core.publicationGameplayClock()
++	if !clock.started || clock.stopped || world == 0 || clock.worldID != world {
++		return fmt.Errorf("F37 active publication world required")
++	}
++	return nil
++}
++
++func (g f37WriterGuard) validateStoryPublication(s *Session, core *selectedAccountCore) error {
++	if s == nil || core == nil || g.scope.session == nil || g.scope.core == nil {
++		return fmt.Errorf("F37 publication admission absent")
++	}
++	if time.Now().After(g.deadline) || time.Now().After(g.scope.until) {
++		return context.DeadlineExceeded
++	}
++	if s != g.scope.session || core != g.scope.core || s.resourceJoinGeneration != g.scope.generation ||
++		core.Join.Identity != g.scope.join.Identity || core.Join.ServiceToken != g.scope.join.ServiceToken {
++		return fmt.Errorf("F37 immutable publication admission differs")
++	}
++	return f37ReadyLocked(s, core)
++}
++
++func f37GateCommand(a *activityInstance, command game.Command) error {
++	if !f37Enabled() || a.id != f37Instance {
++		return nil
++	}
++	switch command.Type {
++	case "activity.complete", "activity.results", "activity.xp", "strike.quest.credit":
++		return fmt.Errorf("F37 observation cannot award or complete gameplay")
++	}
++	if command.Type == "encounter.activate" && command.Objective == "devils_lair_walker" && a.f37Timing == nil {
++		return fmt.Errorf("%w: F37 existing whole Walker command held for owned view", errStoryStreamPending)
++	}
++	return nil
++}
++
++func f37GuardCommands(ctx context.Context, a *activityInstance, id string, commands []storySensorCommand) ([]storySensorCommand, error) {
++	if !f37Enabled() || a.id != f37Instance || a.f37Timing == nil {
++		return commands, nil
++	}
++	deadline := time.Now().Add(5 * time.Second)
++	if value, ok := ctx.Deadline(); ok && value.Before(deadline) {
++		deadline = value
++	}
++	if a.f37Timing.until.Before(deadline) {
++		deadline = a.f37Timing.until
++	}
++	if old, exists := a.f37Timing.writerDeadlines[id]; exists {
++		deadline = old
++	} else {
++		if len(a.f37Timing.writerDeadlines) >= 32 {
++			return nil, fmt.Errorf("F37 finite command count exceeded")
++		}
++		a.f37Timing.writerDeadlines[id] = deadline
++	}
++	guard := f37WriterGuard{scope: *a.f37Timing, deadline: deadline}
++	out := append([]storySensorCommand(nil), commands...)
++	for index := range out {
++		out[index].PublicationGuard = guard
++	}
++	return out, nil
++}
++
++type f37BeginRequest struct {
++	CaseID         string `json:"case_id"`
++	SessionID      string `json:"expected_session_id"`
++	DeadlineMillis int64  `json:"deadline_unix_milli"`
++}
++
++// Caller holds the activity lock; no game mutex is held here.
++func f37Begin(ctx context.Context, a *activityInstance, s *Session, request f37BeginRequest) error {
++	if a == nil || a.id != f37Instance || a.f37Timing != nil || request.CaseID != "F37-WALKER-ENTRY111" || request.SessionID != s.id {
++		return fmt.Errorf("F37 exact one-shot request/admission required")
++	}
++	now := time.Now()
++	until := time.UnixMilli(request.DeadlineMillis)
++	if !until.After(now) || until.After(now.Add(90*time.Second)) {
++		return fmt.Errorf("F37 bounded observation deadline required")
++	}
++	state := a.game.Snapshot()
++	if state.State["phase"] != "walker" || state.State["sceneEpoch"] != float64(2) ||
++		len(state.Pending) == 0 || state.Pending[0].Type != "encounter.activate" || state.Pending[0].Objective != "devils_lair_walker" {
++		return fmt.Errorf("F37 real local Blast admission and held original command required")
++	}
++	s.mu.Lock()
++	if s.activity != a {
++		s.mu.Unlock()
++		return fmt.Errorf("F37 activity admission changed")
++	}
++	if err := f37ReadyLocked(s, s.selectedCore); err != nil {
++		s.mu.Unlock()
++		return err
++	}
++	a.f37Timing = &f37TimingScope{session: s, core: s.selectedCore, generation: s.resourceJoinGeneration,
++		join: *s.resourceJoin, until: until, writerDeadlines: make(map[string]time.Time)}
++	s.mu.Unlock()
++	return a.drain(ctx)
++}
++
++func (s *Server) watchF37Timing(ctx context.Context) {
++	if !f37Enabled() || s.Role != "main" || s.Registry == nil {
++		return
++	}
++	const root = "/run/f37"
++	if err := os.MkdirAll(root, 0700); err != nil {
++		return
++	}
++	ticker := time.NewTicker(200 * time.Millisecond)
++	defer ticker.Stop()
++	for {
++		select {
++		case <-ctx.Done():
++			return
++		case <-ticker.C:
++		}
++		s.Registry.mu.RLock()
++		var candidates []*Session
++		for _, target := range s.Registry.sessions {
++			if target.role == "activity" && target.authenticatedAccountID == "local-account" {
++				candidates = append(candidates, target)
++			}
++		}
++		s.Registry.mu.RUnlock()
++		var target *Session
++		for _, candidate := range candidates {
++			candidate.mu.Lock()
++			core := candidate.selectedCore
++			err := f37ReadyLocked(candidate, core)
++			candidate.mu.Unlock()
++			if err == nil {
++				if target != nil {
++					target = nil
++					break
++				}
++				target = candidate
++			}
++		}
++		if target == nil {
++			continue
++		}
++		target.mu.Lock()
++		activity := target.activity
++		target.mu.Unlock()
++		if activity == nil {
++			continue
++		}
++		activity.mu.Lock()
++		state := activity.game.Snapshot()
++		held := activity.f37Timing == nil && state.State["phase"] == "walker" &&
++			state.State["sceneEpoch"] == float64(2) && len(state.Pending) > 0 &&
++			state.Pending[0].Type == "encounter.activate" && state.Pending[0].Objective == "devils_lair_walker"
++		activity.mu.Unlock()
++		if !held {
++			continue
++		}
++		status, _ := json.Marshal(map[string]any{"ready": true, "session_id": target.id, "instance_id": f37Instance, "character": "200000000ef35ec8"})
++		_ = os.WriteFile(filepath.Join(root, "status.tmp"), status, 0600)
++		_ = os.Rename(filepath.Join(root, "status.tmp"), filepath.Join(root, "status.json"))
++		raw, err := os.ReadFile(filepath.Join(root, "begin.json"))
++		if os.IsNotExist(err) {
++			continue
++		}
++		if err != nil || len(raw) > 2048 {
++			return
++		}
++		var request f37BeginRequest
++		decoder := json.NewDecoder(bytes.NewReader(raw))
++		decoder.DisallowUnknownFields()
++		err = decoder.Decode(&request)
++		if err == nil {
++			deadline := time.Now().Add(5 * time.Second)
++			if requested := time.UnixMilli(request.DeadlineMillis); requested.Before(deadline) {
++				deadline = requested
++			}
++			attempt, cancel := context.WithDeadline(ctx, deadline)
++			target.mu.Lock()
++			a := target.activity
++			target.mu.Unlock()
++			if a == nil {
++				err = fmt.Errorf("F37 activity disappeared")
++			} else {
++				a.mu.Lock()
++				err = f37Begin(attempt, a, target, request)
++				a.mu.Unlock()
++			}
++			cancel()
++		}
++		result := map[string]any{"case_id": request.CaseID, "session_id": target.id, "success": err == nil, "whole_existing_authored_command": true}
++		if err != nil {
++			result["error"] = err.Error()
++		}
++		body, _ := json.MarshalIndent(result, "", "  ")
++		_ = os.WriteFile(filepath.Join(root, "begin-result.json"), append(body, '\n'), 0600)
++		return // One request only; no implicit rearm/renewal after refusal.
++	}
++}
+--- base/v2/internal/investment/weapon_stats.go
++++ private/v2/internal/investment/weapon_stats.go
+@@ -8,7 +8,7 @@
+ // Native gameplay indices, distinct from public stat hashes and display bars.
+ const (
+ 	NativeStatLight  int8 = 0
+-	NativeStatAttack int8 = 11 // Raw Attack points, before the client's rating conversion.
++	NativeStatAttack int8 = 11 // Native stat index for Attack/STAT_DAMAGE.
+ )
+ 
+ type NativeStat struct {

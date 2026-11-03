@@ -1,0 +1,179 @@
+{
+  "id": "P15-Anomaly-F14-structural-source008",
+  "status": "source_only_no_semantic_or_gameplay_policy",
+  "placement": {
+    "catalog": "pvp_anomaly",
+    "key": "c2dacaf7",
+    "family": 14,
+    "index": 4,
+    "name": "team_picker",
+    "sense_schema": "80802884",
+    "authority_schema": null
+  },
+  "schema_graph": {
+    "80802884": {
+      "root_address": "01164008",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155892369,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        }
+      ],
+      "array": null
+    },
+    "80804e91": {
+      "root_address": "01182c98",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 5,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 5,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155892394,
+          "aux0": 16777216,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 4,
+          "bit_or_hash": 4,
+          "tag": 0
+        }
+      ],
+      "array": null
+    },
+    "80804eaa": {
+      "root_address": "0116b388",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155880645,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 12,
+          "bit_or_hash": 12,
+          "tag": 0
+        }
+      ],
+      "array": {
+        "capacity": 16,
+        "child_handle": 2155880645,
+        "child_stride": 12,
+        "child_field_count": 2,
+        "scalar_field": null
+      }
+    },
+    "808020c5": {
+      "root_address": "011cb89c",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155888734,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 5,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 2147483648,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 8,
+          "bit_or_hash": 8,
+          "tag": 0
+        }
+      ],
+      "array": null
+    },
+    "8080405e": {
+      "root_address": "011841f4",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 7,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 8,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 1,
+          "bit_or_hash": 1,
+          "tag": 0
+        }
+      ],
+      "array": {
+        "capacity": 8,
+        "child_handle": null,
+        "child_stride": 1,
+        "child_field_count": 0,
+        "scalar_field": {
+          "index": 0,
+          "type_id": 7,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 8,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 1,
+          "bit_or_hash": 1,
+          "tag": 0
+        }
+      }
+    }
+  },
+  "missing_shared_metadata": [
+    "80802884",
+    "80804e91",
+    "80804eaa",
+    "808020c5"
+  ],
+  "already_present_child": "8080405e",
+  "extent": "mandatory5-bit count0..16, then count tuples each8 raw octets and mandatory biased32;5+96*N body bits. Normal C06 framing/sequence/padding remains independently parsed.",
+  "semantics": "No assignment of the octets to character/account identity and no name or policy for the signed32 field. No Team request is executed.",
+  "shared_decoder": "Existing scanSelectedSchemaState handles nested/count/capacity/widths and retains raw fields; only four generated dictionary entries are required.",
+  "fixtures": {
+    "path": "P15-F14-native-fixtures008.json",
+    "sha256": "e3e80f5c4cc19ec3e5d36509b84ce120fa7538b433e46ef69e2e4ec33036e186",
+    "valid_count0_bits": 5,
+    "valid_count16_bits": 1541,
+    "overflow17_refused_by_native_reader": true
+  },
+  "production_source_changed": false,
+  "runtime_started": false
+}

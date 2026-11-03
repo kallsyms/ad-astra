@@ -1,0 +1,28 @@
+00c5aac8 80bd0028 lwz r5, 0x28(r29)
+00c5aacc 62640000 ori r4, r19, 0
+00c5aad0 2c050000 cmpwi r5, 0
+00c5aad4 4182000c beq 0xc5aae0
+00c5aad8 7c9d2814 addc r4, r29, r5
+00c5aadc 30840028 addic r4, r4, 0x28
+00c5aae0 789d0020 clrldi r29, r4, 0x20
+00c5aae4 2c1d0000 cmpwi r29, 0
+00c5aae8 41820050 beq 0xc5ab38
+00c5aaec 627c0000 ori r28, r19, 0
+00c5aaf0 32562000 addic r18, r22, 0x2000
+00c5aaf4 63940000 ori r20, r28, 0
+00c5aaf8 807d0000 lwz r3, 0(r29)
+00c5aafc 7c1c1800 cmpw r28, r3
+00c5ab00 40800038 bge 0xc5ab38
+00c5ab04 807d0004 lwz r3, 4(r29)
+00c5ab08 309e0088 addic r4, r30, 0x88
+00c5ab0c 62450000 ori r5, r18, 0
+00c5ab10 7c7d1814 addc r3, r29, r3
+00c5ab14 7c63a014 addc r3, r3, r20
+00c5ab18 78630020 clrldi r3, r3, 0x20
+00c5ab1c a0630014 lhz r3, 0x14(r3)
+00c5ab20 7c630734 extsh r3, r3
+00c5ab24 4bfff5d1 bl 0xc5a0f4
+00c5ab28 32940008 addic r20, r20, 8
+00c5ab2c 33de0004 addic r30, r30, 4
+00c5ab30 339c0001 addic r28, r28, 1
+00c5ab34 4bffffc4 b 0xc5aaf8

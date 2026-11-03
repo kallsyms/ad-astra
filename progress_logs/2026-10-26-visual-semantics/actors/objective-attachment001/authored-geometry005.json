@@ -1,0 +1,261 @@
+{
+  "id": "objective-attachment-authored-geometry005",
+  "date": "2026-10-31",
+  "classification": "source/retained-native context only; no runtime or visual upgrade",
+  "parent": "downstream-source004.json",
+  "authored_inputs": [
+    {
+      "retained_extraction_path": ".d1/lair-generation-tags/80cb9299_ref-80800861_type-10_subtype-00.bin",
+      "sha256": "d4ab099d6c372cbf352a6689e0fc2ff838dcb1ea8e39944ed160325b0f6e582d",
+      "tag": "80cb9299",
+      "descriptor_offset": 2420,
+      "schema": "80800688",
+      "actual_native_parent_header": [
+        2160824985,
+        2420,
+        2155873928
+      ],
+      "join": "Exact descriptor tag/offset/schema match the retained native F3 parent, whose resource is4c63792c:3:22."
+    },
+    {
+      "retained_extraction_path": ".d1/lair-generation-tags/80cb9296_ref-80800861_type-10_subtype-00.bin",
+      "sha256": "c10af21b9f02f0185443ef5cab0baffb10d98566f376aab33268ffd167db5d89",
+      "tag": "80cb9296",
+      "descriptor_offset": 312,
+      "schema": "80800633",
+      "join": "Typed80800633 source bindings resolve the exact registry/family/index references named by policy row4; no integer/tag-candidate matching."
+    }
+  ],
+  "policy_row": {
+    "row": 4,
+    "selector": 6,
+    "name_hash": "10f523d8",
+    "firing_area_sets": [
+      "4c63792c:42:134",
+      "4c63792c:42:135"
+    ]
+  },
+  "sets": [
+    {
+      "key": "4c63792c:42:134",
+      "members": [
+        {
+          "component_ordinal": 0,
+          "area_ordinal": 8,
+          "area": "4c63792c:41:161"
+        }
+      ]
+    },
+    {
+      "key": "4c63792c:42:135",
+      "members": [
+        {
+          "component_ordinal": 0,
+          "area_ordinal": 2,
+          "area": "4c63792c:41:155"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "key": "4c63792c:41:155",
+      "ordinal": 2,
+      "minimum": [
+        50.29999923706055,
+        -117.5,
+        3.8999996185302734
+      ],
+      "maximum": [
+        65.5,
+        -102.20000457763672,
+        9.899999618530273
+      ],
+      "vertices": [
+        [
+          59.30000305175781,
+          -102.20000457763672,
+          3.8999996185302734
+        ],
+        [
+          50.29999923706055,
+          -110.9000015258789,
+          3.9000000953674316
+        ],
+        [
+          56.5,
+          -117.5,
+          3.8999996185302734
+        ],
+        [
+          65.5,
+          -108.30000305175781,
+          3.8999996185302734
+        ]
+      ],
+      "triangles": [
+        [
+          2,
+          3,
+          0
+        ],
+        [
+          2,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "key": "4c63792c:41:161",
+      "ordinal": 8,
+      "minimum": [
+        31.475019454956055,
+        -131.59365844726562,
+        3.6691336631774902
+      ],
+      "maximum": [
+        53.859352111816406,
+        -107.51695251464844,
+        8.669134140014648
+      ],
+      "vertices": [
+        [
+          41.485660552978516,
+          -131.59365844726562,
+          3.6691336631774902
+        ],
+        [
+          53.859352111816406,
+          -119.40951538085938,
+          3.6691341400146484
+        ],
+        [
+          41.230987548828125,
+          -107.51695251464844,
+          3.6691341400146484
+        ],
+        [
+          31.475019454956055,
+          -117.48416900634766,
+          3.6691341400146484
+        ],
+        [
+          33.8267707824707,
+          -119.96527862548828,
+          3.6691341400146484
+        ],
+        [
+          31.714771270751953,
+          -121.84752655029297,
+          3.6691341400146484
+        ]
+      ],
+      "triangles": [
+        [
+          5,
+          0,
+          1
+        ],
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          3,
+          4
+        ],
+        [
+          5,
+          1,
+          4
+        ]
+      ]
+    }
+  ],
+  "retained_member_positions": [
+    {
+      "actor_handle": "6df58007",
+      "owner": 201031725,
+      "position": [
+        44.76176834106445,
+        -119.1412353515625,
+        7.736605644226074
+      ]
+    },
+    {
+      "actor_handle": "3ef58005",
+      "owner": 771457061,
+      "position": [
+        38.04983901977539,
+        -125.32664489746094,
+        4.725664138793945
+      ]
+    },
+    {
+      "actor_handle": "56f58003",
+      "owner": 1358659615,
+      "position": [
+        39.83509826660156,
+        -129.4930877685547,
+        4.625278472900391
+      ]
+    },
+    {
+      "actor_handle": "6ff58008",
+      "owner": 1190887443,
+      "position": [
+        44.655235290527344,
+        -124.61448669433594,
+        6.060529708862305
+      ]
+    },
+    {
+      "actor_handle": "0cf58009",
+      "owner": 771457037,
+      "position": [
+        32.020999908447266,
+        -123.1744384765625,
+        5.202256202697754
+      ]
+    }
+  ],
+  "AABB_checks": [
+    {
+      "area": "4c63792c:41:155",
+      "contains_actor_center_AABB": {
+        "6df58007": false,
+        "3ef58005": false,
+        "56f58003": false,
+        "6ff58008": false,
+        "0cf58009": false
+      }
+    },
+    {
+      "area": "4c63792c:41:161",
+      "contains_actor_center_AABB": {
+        "6df58007": true,
+        "3ef58005": true,
+        "56f58003": true,
+        "6ff58008": true,
+        "0cf58009": true
+      }
+    }
+  ],
+  "context_finding": "All five retained actor centers are inside the authored3D bounding box of candidate area4c63792c:41:161 (set134). Reusing row4 can therefore leave a cohort already within one valid candidate region; no visible relocation is intrinsically required by the geometry. The selected native set/goal was not sampled.",
+  "limits": [
+    "AABB containment is not polygon/triangle, floor, path, actor-foot or navigation-goal containment.",
+    "The source does not establish that membership or every area assignment commands visible movement.",
+    "The local extraction paths name retained research inputs, not durable installed package availability; raw input hashes and the exact observed native parent descriptor join are preserved here.",
+    "No complete raw tag or game binary is added to tracked evidence.",
+    "No new native run, controller action, source/inventory promotion, policy/selector change, or completion claim."
+  ],
+  "next_step": "Find a source-qualified cohort whose admission/spawn position is separated from all its valid authored destination regions and whose actual goal consumer uses the resolved assignment. Until then retain298 as inconclusive rather than repeat the same stationary aggroed shooters.",
+  "parser_sources": {
+    "tools/package_encounter_graph.py": "2868d7a76c37bd7c632ae398d6c66ab3cc90c90cd6bb313729cd22881e60e8d5",
+    "tools/package_collectibles.py": "f677fcb8a583770a1c00d9ad97aa81a26cc7285eb586b6a0ea070879382f714f",
+    "tools/package_sensor_catalog.py": "e7bba90054d13fd0c709e7f08c58c6c5ffe7cb0d860918488bb69b8a9ec29e3b"
+  }
+}

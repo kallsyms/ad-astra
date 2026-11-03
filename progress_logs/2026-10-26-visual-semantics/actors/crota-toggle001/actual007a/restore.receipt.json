@@ -1,0 +1,154 @@
+{
+  "binary_sha256": "6a10a3e3ab1d75b89645b963da6a42eb3b6c58aff02373354ecada60e2180e14",
+  "case_id": "ACT-CROTA-TOGGLE013-007a-failure-restore",
+  "finished_unix_milli": 1793512452946,
+  "request": {
+    "case_id": "ACT-CROTA-TOGGLE013-007a-failure-restore",
+    "action": "restore",
+    "scope": "activity",
+    "domain": "crota_toggle",
+    "expected_session_id": "activity-d79bb047-d1c0-431e-9a79-15575730af08",
+    "catalog": "crotas-end",
+    "registry": 3421644485,
+    "family": 2,
+    "sensor_name": "sq_ultra_knight__boss",
+    "baseline_id": "ACT-CROTA-TOGGLE013-007a-original",
+    "field": "",
+    "value": null,
+    "setup_state": null,
+    "parameters": {
+      "expected_enabled": false,
+      "expected_revision": 3
+    },
+    "deadline_unix_milli": 1793512461809
+  },
+  "request_sha256": "ea8f976b99c703ac4748f975d3083cfb816e673c9bb299de268c541e5a9e2ace",
+  "result": {
+    "activity": "crotas-end-e34ed5e0eef9f900fdfd27a258b2cc91",
+    "before": {
+      "Generation": 1,
+      "Unknown04": 0,
+      "Unknown05": 0,
+      "Enabled": true,
+      "Route": null,
+      "Commands": {
+        "Revision": 3,
+        "StartingCursor": 0,
+        "Entries": [
+          {
+            "Key": {
+              "NameHash": 386070397,
+              "Enabled": false
+            },
+            "Value": {
+              "Schema": 2155874227
+            }
+          }
+        ]
+      },
+      "Passengers": null
+    },
+    "captured_baseline": {
+      "Generation": 1,
+      "Unknown04": 0,
+      "Unknown05": 0,
+      "Enabled": true,
+      "Route": null,
+      "Commands": {
+        "Revision": 2,
+        "StartingCursor": 0,
+        "Entries": [
+          {
+            "Key": {
+              "NameHash": 386070397,
+              "Enabled": true
+            },
+            "Value": {
+              "Schema": 2155874227
+            }
+          }
+        ]
+      },
+      "Passengers": null
+    },
+    "catalog": "crotas-end",
+    "character_key": "2000000021f35ec8",
+    "committed": {
+      "Generation": 1,
+      "Unknown04": 0,
+      "Unknown05": 0,
+      "Enabled": true,
+      "Route": null,
+      "Commands": {
+        "Revision": 4,
+        "StartingCursor": 0,
+        "Entries": [
+          {
+            "Key": {
+              "NameHash": 386070397,
+              "Enabled": true
+            },
+            "Value": {
+              "Schema": 2155874227
+            }
+          }
+        ]
+      },
+      "Passengers": null
+    },
+    "committed_record_bits": 128,
+    "committed_record_evidence": "re-encoded retained authority; original S05 trace is independent required evidence",
+    "committed_record_hex": "6000000053200000010006e8b817bbec",
+    "current": {
+      "Ordinal": 32,
+      "Hash": 2166136261,
+      "Index": 32,
+      "Kind": 0,
+      "Mode": 0
+    },
+    "epoch": 0,
+    "generation": 1,
+    "occurrence": 1,
+    "requested": {
+      "Generation": 1,
+      "Unknown04": 0,
+      "Unknown05": 0,
+      "Enabled": true,
+      "Route": null,
+      "Commands": {
+        "Revision": 2,
+        "StartingCursor": 0,
+        "Entries": [
+          {
+            "Key": {
+              "NameHash": 386070397,
+              "Enabled": true
+            },
+            "Value": {
+              "Schema": 2155874227
+            }
+          }
+        ]
+      },
+      "Passengers": null
+    },
+    "response_context": 107,
+    "response_context_after": 108,
+    "selection": {
+      "ActivityHash": 1836893116,
+      "ActivityType": 837773392
+    },
+    "sensor_clock": {
+      "Sequence": 1969,
+      "At": "2026-11-01T05:50:53.048169047Z",
+      "Frame": 0
+    },
+    "sensor_sequence": 1969,
+    "sensor_sequence_after": 1999,
+    "session_id": "activity-d79bb047-d1c0-431e-9a79-15575730af08",
+    "tick_interval_milliseconds": 100
+  },
+  "source_digest": "6e14707c3df8916d61e05472adf1521b83969013da33a4cdd1f8f4326c60893e",
+  "started_unix_milli": 1793512452945,
+  "status": "written"
+}

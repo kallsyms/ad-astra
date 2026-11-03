@@ -1,0 +1,171 @@
+{
+  "experiment_id": "eq-material-requirement-variant-001",
+  "canonical_case_id": "equipment.native.talent.material_requirement_variant",
+  "source_ids": [
+    "sym_6fdf5d82988e1dbe753e514b"
+  ],
+  "status": "concrete plan and minimal private source staged for root review; no build or runtime",
+  "prepared_utc": "2026-10-27T12:12:53.851368+00:00",
+  "hypothesis": "RuntimeItemState.MaterialVariant selects the installed material cost set for a talent upgrade. The measured native node 3 step 0 should show Spinmetal 8, Relic Iron 8, then Spinmetal 8 when the byte changes 0/1/0.",
+  "installed_source": {
+    "evidence": "installed-source-qualified.json",
+    "native_grid": 338,
+    "public_grid_hash": 267493576,
+    "grid_tag": "80a6323a",
+    "grid_sha256": "f3e820d80b81fab2527cdce892b9c8df7d45ab76a714a274e1f83e0005cb85b2",
+    "native_variant_count": 4,
+    "constructor_domain": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "measured_values": [
+      0,
+      1,
+      0
+    ],
+    "node": 3,
+    "native_step": 0,
+    "public_row": 0,
+    "public_column": 3,
+    "name": "Upgrade Damage",
+    "selector_list": [
+      286,
+      287,
+      288,
+      289
+    ],
+    "A_costs": [
+      [
+        "Glimmer",
+        750
+      ],
+      [
+        "Weapon Parts",
+        16
+      ],
+      [
+        "Spinmetal",
+        8
+      ]
+    ],
+    "B_costs": [
+      [
+        "Glimmer",
+        750
+      ],
+      [
+        "Weapon Parts",
+        16
+      ],
+      [
+        "Relic Iron",
+        8
+      ]
+    ],
+    "flags": "Retain both authored bytes without assigning new meanings."
+  },
+  "existing_fixture": {
+    "host": "a7950x",
+    "owner_root": "/home/nickgregory/d1-visual-semantics-20261026/equipment",
+    "closed_source_db": "evidence/server/variant2-run002-final-closed-20261027/server.sqlite",
+    "closed_source_db_sha256": "bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39",
+    "original_stopped_db_sha256": "7080bb5617cf4c69f7b0d225585fc02cfa285912e4e21a089061a1e5aba7febe",
+    "character_id": "titan-light8",
+    "character_key": "200000000ef35ec8",
+    "prepared_level": 20,
+    "prepared_light": 1,
+    "item_key": "60000019d457b339",
+    "raw_kind": 34861,
+    "public_hash": 1265320643,
+    "container": "backpack",
+    "item_base_required_quality": [
+      1,
+      0,
+      0
+    ],
+    "native_progression": 232,
+    "initial_xp": [
+      0,
+      0,
+      0
+    ],
+    "acquired_nodes": [
+      0,
+      6
+    ],
+    "rolls": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "new_grants": false,
+    "new_purchases": false
+  },
+  "xp_prerequisite": {
+    "status": "exact native source qualified; not yet prepared",
+    "native_gate": "00c54b14..3c compares activation +0x14 required rank 4 against 00c451e4, which reads talent XP[0] and progression index 232.",
+    "public_source": "Pinned progression hash 2958601622 weapon_superior_auto_rifle has step amounts [0,3570,4284] and repeatLastStep true. This alone is not used as the native prerequisite.",
+    "native_source_request": "Manager +0x228=001ccf84 calls +0xd4=001d10f8; inner root +0x18c selects 80a60da5. Only index 232 is requested after hash equality.",
+    "policy": "If XP setup is required, use the exact qualified native rank-4 threshold once, before baseline, through the existing typed XP fixture or a stopped clone preparation with an exact old-row comparison. Hold XP, nodes and all other talents throughout the measured block. No arbitrary XP sweep or XP semantic claim.",
+    "evidence": "xp-prerequisite-source.json",
+    "native_minimum_rank4_xp": 12138,
+    "prepared_input": "XP[0] 0 to 12138 once in a new stopped clone before baseline, with all other item/talent fields held."
+  },
+  "private_handler": {
+    "files": [
+      "private-material-fixture.go.txt",
+      "private-material-fixture-test.go.txt",
+      "private-context-domain.patch"
+    ],
+    "manifest": "private-handler-stage-manifest.json",
+    "reuse": "Existing private main-handler registration, request deadlines/journal, exact owned item context, loadRuntimeItemStates, BuildRuntimeItemState, ownedInvestmentKeys, ownedResourceMessages and enqueueBatchAndWait.",
+    "scope": "One newly registered private domain and one explicit context-domain allow-list addition. Full current runtime state is cloned; only MaterialVariant differs. No production source, schema, persistent TalentState, randomization or cost policy change.",
+    "guards": [
+      "Exact selected main session and character/account/key/raw kind/public hash/grid/progression.",
+      "Exact carried item hash and complete saved talent hash; node 3 remains unpurchased.",
+      "Explicit node 3, step 0, expected last-published body hash and variant; only reviewed values 0 and 1 accepted.",
+      "First request must publish the established zero baseline. Failed/uncertain publication blocks that baseline from automatic retry.",
+      "Same session and unchanged item/talents required for every leg.",
+      "Only one runtime child under the actual owned account investment parent; full typed body round-trip required."
+    ],
+    "publication_receipt": "No item database commit. Sequence allocation may persist lifecycle records. Whole socket-write completion is separate from native cache observation and visible cost text.",
+    "tests": [
+      "Independent accepted native frame 7787 body round-trip; MaterialVariant 0 to 1 changes only body bit 851, then exact full restoration.",
+      "Reject different/missing node, step, unreviewed value, missing expected state, bad hash and unrelated field.",
+      "Existing private guard/codec tests will run in the exact isolated overlay."
+    ],
+    "build": "After root review only, use a new independent private source copy and output binary; preserve the existing source/binary. Native GOMAXPROCS=2 and go -p2 with infrastructure slot coordination."
+  },
+  "runtime_sequence": [
+    "Create a new guarded disposable DB clone and unique trace directory. Preserve original DB, config, launcher and expired request bytes. Use the same approved RPCS3/game hashes, Vulkan and LLVM settings; establish quoted Null audio in the stopped owned profile with an exact one-field diff and actual native Backend: Null verification.",
+    "If needed, prepare the exact source-qualified XP prerequisite before boot/measurement and freeze its journal. Do not grant an item, acquire a node or change balances/materials.",
+    "Boot, qualify real menu input and traffic, select the same Titan, and open the carried Unwilling Soul-09 Upgrade page. Hover the exact row 0 column 3 Upgrade Damage step. Do not press purchase.",
+    "A: explicitly publish the full typed default-zero runtime item. Reopen the same Upgrade step using equal bounded navigation, require a readable material cost list, and preserve original screenshot/native body/DB snapshot. If rendering or the required cost surface is unusable, stop before B.",
+    "B: issue the unique guarded request for only MaterialVariant 1. Confirm whole-write receipt and original native child identity, reopen the same exact step, and capture the changed third material with the two common costs held.",
+    "A2: issue only MaterialVariant 0 with the exact expected B body hash. Reopen the same step and preserve the restored cost list, full native runtime-body restoration and unchanged semantic DB snapshots.",
+    "Stop only owned runtime processes, snapshot closed traces/consistent DB/receipts, independently decode the original complete runtime bodies, and relay original media to a new immutable NAS directory. Restore the consistent pretrial DB/config/launcher/request only after stopped-boundary hashes verify."
+  ],
+  "acceptance": {
+    "required": [
+      "Independent original native item bodies bind the exact owned key/raw kind and differ only at /4/5, with full A2 restoration.",
+      "Original native menu screenshots show Spinmetal 8 / Relic Iron 8 / Spinmetal 8 for the same named node; Glimmer 750 and Weapon Parts 16 stay fixed.",
+      "No intervening ordinary runtime-item publication resets the field before the observed B surface.",
+      "Item/talent/equipment/selected-reference/world semantic state, balances and inventory membership are held; lifecycle/sequence differences are disclosed.",
+      "No native purchase request or item/balance/material mutation occurs."
+    ],
+    "scope": "One causal material requirement selector in the exact installed cost panel. Values 2/3 remain inventoried source-domain values, not new named enum obligations. No paid purchase, sufficiency, persistence, randomization distribution, all-node/all-grid or cosmetic effect claim."
+  },
+  "stop_conditions": [
+    "Unqualified route/current binding, mismatched hashes or source identities.",
+    "No usable A cost surface or no source-qualified XP prerequisite.",
+    "Failed or uncertain socket write, independent ordinary item overwrite, client stall, or unexpected semantic DB change.",
+    "A legal 1 publication with unchanged qualified visible cost is an inconclusive result until the tooltip/native source binding is checked; do not repeat arbitrary values."
+  ]
+}

@@ -1,0 +1,23 @@
+	if (!hair_readbacks.empty())
+	{
+		bool complete = hair_probe_queued && hair_probe_queue_phase("post");
+		// Also retire partially queued copies after a refusal before releasing
+		// their buffers. There is deliberately no pre-draw flush.
+		flush_command_queue(true);
+		for (auto& row : hair_readbacks)
+		{
+			const auto* data = static_cast<const u8*>(row.buffer->map(0, row.bytes));
+			fs::file output(fmt::format("%s/%s-%s.raw", hair_probe_dir, row.phase, row.name), fs::rewrite);
+			if (!output || output.write(data, row.bytes) != row.bytes)
+			{
+				complete = false;
+				hair_probe_record(fmt::format("refusal\t%s\t%s\toutput_write\n", row.phase, row.name));
+			}
+			row.buffer->unmap();
+		}
+		complete &= hair_readbacks.size() == 8;
+		hair_probe_record(fmt::format("complete\t%u\taspects=%u\tallocated_bytes=%u\n",
+			complete ? 1u : 0u, static_cast<u32>(hair_readbacks.size()), static_cast<u32>(hair_probe_total_bytes)));
+		rsx_log.notice("D1 selected hair attachments: complete=%u draw=%u aspects=%u bytes=%u",
+			complete ? 1u : 0u, m_frame_stats.draw_calls, static_cast<u32>(hair_readbacks.size()), static_cast<u32>(hair_probe_total_bytes));
+	}

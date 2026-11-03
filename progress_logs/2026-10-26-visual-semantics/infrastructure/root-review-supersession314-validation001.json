@@ -1,0 +1,97 @@
+{
+  "kind": "read-only reducer regression against current owner/ledger inputs; no generated outputs written",
+  "ledger_lines": 316,
+  "ledger_sha256": "34929c7f355ee72dc8e22ed7cdcde223422df8a411b44ea2d5c31e3b952d86d0",
+  "original311_line_sha256": "11c6ab49bf38dd4d74875a3ffdae7bc59f40bf14ea41b77671722e0f8e4ac18f",
+  "source_pins": {
+    "tools/merge_visual_semantics_inventory.py": "8ab584e1e97866a09b21e46f49bc4712685f4feac4a839ec98db867aeaf46119",
+    "tools/tests/test_merge_visual_semantics_inventory.py": "aec98c58386533644f16b0cda3fc676f47729dd7969f6f768f5aab5df8e5c469"
+  },
+  "source_results": {
+    "sym_64084f4fac0fad070af7f333": {
+      "name": "DisplayName",
+      "direct_result_reviews": [
+        "inventory/root-result-reviews.jsonl:314"
+      ],
+      "qualified_scopes": [
+        {
+          "review": "inventory/root-result-reviews.jsonl:314",
+          "scope": "Stored db.Account.DisplayName is visibly rendered as the account name in the actual Ad Astra inventory RPCN account selector. Exact web recipient only; native contact-header and other name producers remain separate.",
+          "remaining_witnesses": [],
+          "source_coverage_limit": "",
+          "not_claimed": [
+            "Observational two-account fixture, not a sole-field causal rename A/B/A.",
+            "No native contact-header, self RPCN header, ParticipationMember.DisplayName, DirectorPeer.Name, JoiningPlayer.Name, Session.localOnlineName or provider OnlineID acceptance.",
+            "No live external account writes, provider HTTP calls, emulator runtime, gameplay capture or production source hook.",
+            "The exact native lookup-support boundary and unresolved native-name assignment remain as recorded in source033; web verification does not alias them."
+          ]
+        }
+      ]
+    },
+    "sym_1eec72cece290ef0e87d7246": {
+      "name": "OnlineID",
+      "direct_result_reviews": [
+        "inventory/root-result-reviews.jsonl:316"
+      ],
+      "qualified_scopes": [
+        {
+          "review": "inventory/root-result-reviews.jsonl:316",
+          "scope": "RPCNLink.OnlineID is visibly rendered as the linked RPCN account name on the actual Account page. Web recipient only.",
+          "remaining_witnesses": [],
+          "source_coverage_limit": "",
+          "not_claimed": [
+            "Observational exact web template binding, not an isolated rename A/B/A or signed live RPCN ticket verification.",
+            "The fixture link name equals its game DB display name in037; this proposal relies on the exact typed links\u2192choice\u2192template path, never equal strings alone. Account.DisplayName uses a different path verified by034.",
+            "No native contact/self header, Session.localOnlineName, DirectorPeer.Name, ParticipationMember.DisplayName or rpcnauth.Identity.OnlineID acceptance.",
+            "No unique ownership claim from a human-facing label; issuer/user ID remain the identity keys.",
+            "Independent exact OnlineID acceptance after root314 explicitly superseded the mistaken311 Account attribution; not retrospective validation of311."
+          ]
+        }
+      ]
+    },
+    "sym_b265288c59f97c6d8e18e85e": {
+      "name": "localOnlineName",
+      "direct_result_reviews": [],
+      "qualified_scopes": []
+    }
+  },
+  "superseded_case_history": [
+    {
+      "root_review": "inventory/root-result-reviews.jsonl:311",
+      "review_id": "root-account-display-name-web034",
+      "status": "verified-observational",
+      "covered_source_ids": [
+        "sym_1eec72cece290ef0e87d7246"
+      ],
+      "accepted_scope": "Stored db.Account.DisplayName is visibly rendered as the account name in the actual Ad Astra inventory RPCN account selector. Exact web recipient only; native contact-header and other name producers remain separate.",
+      "evidence": [
+        "identity/contact-recipient033/name-source-boundary024.json",
+        "identity/contact-recipient033/web034-proposal001.json",
+        "identity/contact-recipient033/web034-result001.json"
+      ],
+      "remaining_witnesses": [],
+      "not_claimed": [
+        "Observational two-account fixture, not a sole-field causal rename A/B/A.",
+        "No native contact-header, self RPCN header, ParticipationMember.DisplayName, DirectorPeer.Name, JoiningPlayer.Name, Session.localOnlineName or provider OnlineID acceptance.",
+        "No live external account writes, provider HTTP calls, emulator runtime, gameplay capture or production source hook.",
+        "The exact native lookup-support boundary and unresolved native-name assignment remain as recorded in source033; web verification does not alias them."
+      ],
+      "superseded_by": "inventory/root-result-reviews.jsonl:314",
+      "superseded_by_review_id": "root-account-display-name-source-correction038",
+      "correction_reason": "Review311 assigned Account.DisplayName evidence to RPCNLink.OnlineID by mistake. Exact frozen catalog and declaration reconciliation establish Account.DisplayName as sym_64084f4fac0fad070af7f333. Replace311 attribution, not its retained original evidence; no OnlineID acceptance follows from311."
+    }
+  ],
+  "assertions": {
+    "ledger_bytes_unchanged": true,
+    "old311_absent_all_active_case_scopes": true,
+    "old311_absent_all_direct_source_coverage": true,
+    "corrected314_exactAccount_source_accepted": true,
+    "independent316_actualOnlineID_review_retained": true,
+    "311_history_retained_with314_correction_reason": true
+  },
+  "focused_tests": {
+    "module": "tools.tests.test_merge_visual_semantics_inventory",
+    "tests": 40,
+    "passed": true
+  }
+}

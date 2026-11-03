@@ -1,0 +1,171 @@
+{
+  "status": "proposal_accepted_source_only_no_new_visual_result",
+  "field": "CharacterInvestmentState.NextItemOrder",
+  "source_id": "sym_3ec6b26e7cffdd22e0ce76ac",
+  "supported_name": "Next per-character ordinal to assign to a membership ItemOrder, not itemcount/capacity.",
+  "independent_native_basis": [
+    "Context virtual+44 yields selectedrow; c3eb8c takes selected+30; c3ed2c..44 passes that header address asargument1 to109ccac.",
+    "109ccc8 preserves headeraddress inr25;109cd68 loadsheader[0],109cd78 stores it at entry+14;109cd8c..98 incrementsheader. Source supports name independent of root-level field adjacency or a visible sort hypothesis."
+  ],
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "canonical_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "native_windows": [
+    {
+      "start": "00c3e9d4",
+      "stop_exclusive": "00c3e9f0",
+      "raw_hex": "8118000060d5000080880044808400007c8903a64e9e0421607f0000",
+      "raw_sha256": "1c4297bfbc34642877063d6275a4a9d706066cd881e99c7886a8a594c451a090",
+      "disassembly": [
+        "00c3e9d4 81180000 lwz r8, 0(r24)",
+        "00c3e9d8 60d50000 ori r21, r6, 0",
+        "00c3e9dc 80880044 lwz r4, 0x44(r8)",
+        "00c3e9e0 80840000 lwz r4, 0(r4)",
+        "00c3e9e4 7c8903a6 mtctr r4",
+        "00c3e9e8 4e9e0421 bdnzctrl ",
+        "00c3e9ec 607f0000 ori r31, r3, 0"
+      ]
+    },
+    {
+      "start": "00c3eb88",
+      "stop_exclusive": "00c3eb94",
+      "raw_hex": "887d0010337f00307c630774",
+      "raw_sha256": "c5d50787a2660548c1821f9ee241a11171385d0ffab8519347e6e0dfbd9ce3e0",
+      "disassembly": [
+        "00c3eb88 887d0010 lbz r3, 0x10(r29)",
+        "00c3eb8c 337f0030 addic r27, r31, 0x30",
+        "00c3eb90 7c630774 extsb r3, r3"
+      ]
+    },
+    {
+      "start": "00c3ed2c",
+      "stop_exclusive": "00c3ed48",
+      "raw_hex": "6363000062c400006265000063c6000063a70000628900004845df69",
+      "raw_sha256": "53f1959093710d03966663488bb51f9a6500da82e3e1315fdf81d71e22098944",
+      "disassembly": [
+        "00c3ed2c 63630000 ori r3, r27, 0",
+        "00c3ed30 62c40000 ori r4, r22, 0",
+        "00c3ed34 62650000 ori r5, r19, 0",
+        "00c3ed38 63c60000 ori r6, r30, 0",
+        "00c3ed3c 63a70000 ori r7, r29, 0",
+        "00c3ed40 62890000 ori r9, r20, 0",
+        "00c3ed44 4845df69 bl 0x109ccac"
+      ]
+    },
+    {
+      "start": "0109ccac",
+      "stop_exclusive": "0109cd24",
+      "raw_hex": "7c0802a6480054a9f821feb1f80101606098000060f5000060d600006079000061330000a078000060b7000062640000611400007c6307344bba121981d500043a00000083f5000839e00001887600437feef8142c030000408200e061de00007c1ff000408100d457c328347f9918147b9c0020a07c0008",
+      "raw_sha256": "805338fb61c5cde47e7c692128829ea6aa71ea23c1cf97989777317b411b3cee",
+      "disassembly": [
+        "0109ccac 7c0802a6 mflr r0",
+        "0109ccb0 480054a9 bl 0x10a2158",
+        "0109ccb4 f821feb1 stdu r1, -0x150(r1)",
+        "0109ccb8 f8010160 std r0, 0x160(r1)",
+        "0109ccbc 60980000 ori r24, r4, 0",
+        "0109ccc0 60f50000 ori r21, r7, 0",
+        "0109ccc4 60d60000 ori r22, r6, 0",
+        "0109ccc8 60790000 ori r25, r3, 0",
+        "0109cccc 61330000 ori r19, r9, 0",
+        "0109ccd0 a0780000 lhz r3, 0(r24)",
+        "0109ccd4 60b70000 ori r23, r5, 0",
+        "0109ccd8 62640000 ori r4, r19, 0",
+        "0109ccdc 61140000 ori r20, r8, 0",
+        "0109cce0 7c630734 extsh r3, r3",
+        "0109cce4 4bba1219 bl 0xc3defc",
+        "0109cce8 81d50004 lwz r14, 4(r21)",
+        "0109ccec 3a000000 li r16, 0",
+        "0109ccf0 83f50008 lwz r31, 8(r21)",
+        "0109ccf4 39e00001 li r15, 1",
+        "0109ccf8 88760043 lbz r3, 0x43(r22)",
+        "0109ccfc 7feef814 addc r31, r14, r31",
+        "0109cd00 2c030000 cmpwi r3, 0",
+        "0109cd04 408200e0 bne 0x109cde4",
+        "0109cd08 61de0000 ori r30, r14, 0",
+        "0109cd0c 7c1ff000 cmpw r31, r30",
+        "0109cd10 408100d4 ble 0x109cde4",
+        "0109cd14 57c32834 slwi r3, r30, 5",
+        "0109cd18 7f991814 addc r28, r25, r3",
+        "0109cd1c 7b9c0020 clrldi r28, r28, 0x20",
+        "0109cd20 a07c0008 lhz r3, 8(r28)"
+      ]
+    },
+    {
+      "start": "0109cd68",
+      "stop_exclusive": "0109cd9c",
+      "raw_hex": "80d900006283000080fc00206265000090dc001c80d800187ce6337890dc00204bba1821807900002c1d00003063000190790000",
+      "raw_sha256": "a270988a4f0fc15a766357351404bed9f4c54806969986bb260b6675ecc8fc74",
+      "disassembly": [
+        "0109cd68 80d90000 lwz r6, 0(r25)",
+        "0109cd6c 62830000 ori r3, r20, 0",
+        "0109cd70 80fc0020 lwz r7, 0x20(r28)",
+        "0109cd74 62650000 ori r5, r19, 0",
+        "0109cd78 90dc001c stw r6, 0x1c(r28)",
+        "0109cd7c 80d80018 lwz r6, 0x18(r24)",
+        "0109cd80 7ce63378 or r6, r7, r6",
+        "0109cd84 90dc0020 stw r6, 0x20(r28)",
+        "0109cd88 4bba1821 bl 0xc3e5a8",
+        "0109cd8c 80790000 lwz r3, 0(r25)",
+        "0109cd90 2c1d0000 cmpwi r29, 0",
+        "0109cd94 30630001 addic r3, r3, 1",
+        "0109cd98 90790000 stw r3, 0(r25)"
+      ]
+    }
+  ],
+  "current_source": [
+    {
+      "path": "v2/internal/bap/resource_state.go",
+      "sha256": "7a8f34728ed5b1262424a9d361bd96d7c5c1486ede2599c19f9a15f9fce6008c"
+    },
+    {
+      "path": "v2/internal/bap/selected_reference.go",
+      "sha256": "e6a77e9113ce5a92d4268d77f8698b6f47cd7af1746fbcde7d266456580c04b5"
+    },
+    {
+      "path": "v2/internal/db/reference_order.go",
+      "sha256": "008b7a658c001ed1a22278adfeff9770509ba56a2bfc13a87a0c114be17dc8e6"
+    },
+    {
+      "path": "v2/internal/db/store.go",
+      "sha256": "f37baad4618ac1d4fa3baa04b1496522e7256c05c9abdd5539e4d6b8ed57b490"
+    }
+  ],
+  "current_producer": "Store.NextItemOrder reads independent account-scoped character_inventory_state.next_item_order. loadCharacterInvestmentState assigns it to this field; Marshal passes it into BuildSelectedReferenceDeltaBody at selected root3.0 (+30), biased signed32 withmax7fffffff. New membership without explicitorder allocates currentboundary thenincrements transactionally. Recovery can raise boundary toobservedreference/receiptorders; loweringarbitraryfixtureheader is not a stable intervention.",
+  "retained_join": {
+    "path": "progress_logs/2026-10-26-visual-semantics/equipment/re-reference-order-001/original-vault-allocation-join.json",
+    "sha256": "0acf76925b3dd34f9adb6536403724f382b8dda6c6d4ac7dce765d5d38e74d67",
+    "actual_request_publication_success": [
+      [
+        9443,
+        9445,
+        9446
+      ],
+      [
+        9622,
+        9624,
+        9625
+      ]
+    ],
+    "prior_header_assigned_next_incremented": [
+      [
+        57,
+        57,
+        58
+      ],
+      [
+        58,
+        58,
+        59
+      ]
+    ],
+    "source_role_only": "Those actualTake controls prove server allocation and receivedheader/referenceassociation; they do not establish guest-local allocation invocation or an independent header-only visualeffect."
+  },
+  "proposed_classification": "source-binding",
+  "proposed_source_contract_status": "qualified_per_character_item_order_allocator_boundary",
+  "no_new_runtime_or_Go_or_production_change": true,
+  "limits": [
+    "Only this existing sourceID is proposed; no alias/helper/enum or extra value promotion.",
+    "Retained membership UI and accepted per-entry ItemOrder causality remain separate; no copied causal acceptance for the header.",
+    "No wrap/exhaustion/nativeoverflow policy, lower-header trial, count/capacity meaning or arbitrary repair semantics established.",
+    "Existing dynamic status and all old context limits should remain unchanged; no new widget needed for this supporting allocation role."
+  ]
+}

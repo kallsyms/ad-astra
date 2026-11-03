@@ -1,0 +1,26 @@
+{
+  "id": "Integer-keyed-recipient-wording026",
+  "case_id": "environment::ENV.FIELD.ActivityVariableValue.Integer",
+  "source_id": "sym_61380f6b8e7f5720c5b2ce5d",
+  "owner_row": 30,
+  "proposed_runtime_status": "not-run unchanged",
+  "classification": "lane unchanged",
+  "finding": "The field is a tagged signed32 integer. Exact installed node297/overlay80a5ea3b declares key620dbdcd value1. Its strike_faction_override name is a matching FNV1 preimage, not proof of native faction/affiliation or visible behavior. Existing052 already exhausts the bounded202 direct-config cohort; no duplicate extraction or boot is warranted.",
+  "proposed_code_change": "Only local test variable/failure wording plus explicit provenance/consumer limit; generated authored-label comment is retained as label provenance. No production behavior, bytes, initializer, value, type, field name or codec change.",
+  "source": {
+    "path": "v2/internal/bap/activity_variable_values_test.go",
+    "sha256": "9e86b905ba20e4d5db821784aa00d1107a992e6bf44aff75ce9956ceba0d75e6"
+  },
+  "patch": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-integer052/wording-correction026.patch",
+    "sha256": "12e4e9864e39d8628accb0d713af8f5e6e8a925469a2bff6f3c0bc3a1d2d02a4"
+  },
+  "prior_boundary": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-integer052/sealed-boundary052.json",
+    "sha256": "81b72276bde0df91cf7cfe5b0056e82d1260b5c72398c8ec99776ccde430cf18"
+  },
+  "owner_metadata_proposal": "Point row30 at retained consumer-boundary052 and explicitly retain an unresolved authored getter/native recipient; no unused/server-only/no-visible-effect classification or visual grade.",
+  "new_visual_experiments": 0,
+  "source_edit_applied": false,
+  "validation": "Read-only exact replacement assertion and reviewed diff only. Cosmetic test-local wording does not require native or broad Go validation."
+}

@@ -1,0 +1,100 @@
+// This offline command prepares one disclosed, owned Cryptarch input.
+// It is not linked into the serving binary.
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"log"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+const fixtureDB = "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-cryptarch-sale-001/trial-001/server.sqlite"
+
+func main() {
+	database := flag.String("db", "", "exact owned disposable fixture DB")
+	expected := flag.String("expected-sha256", "", "verified pre-grant SQLite snapshot hash")
+	flag.Parse()
+	if flag.NArg() != 0 || *database != fixtureDB || len(*expected) != 64 {
+		log.Fatal("refuse non-exact fixture path/hash")
+	}
+	resolved, err := filepath.EvalSymlinks(*database)
+	if err != nil || resolved != fixtureDB {
+		log.Fatal("refuse symlink or absent fixture DB")
+	}
+	raw, err := os.ReadFile(*database)
+	if err != nil {
+		log.Fatal(err)
+	}
+	sum := sha256.Sum256(raw)
+	if hex.EncodeToString(sum[:]) != *expected {
+		log.Fatal("pre-grant DB hash mismatch")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	store, err := db.Open(ctx, *database, "none")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer store.Close()
+	owned, err := store.WithAccount(ctx, "local-account")
+	if err != nil {
+		log.Fatal(err)
+	}
+	character, err := owned.Character(ctx, "titan-light8")
+	if err != nil || character.AccountID != "local-account" || character.RuntimeKeyHex != "200000000ef35ec8" || character.Class != "titan" || character.Level != 20 || character.Light != 1 {
+		log.Fatal("exact owner/character/level fixture mismatch")
+	}
+	items, err := owned.ItemsForCharacter(ctx, character.ID)
+	if err != nil {
+		log.Fatal(err)
+	}
+	for _, item := range items {
+		if item.RawBAPKind == 0x87af {
+			log.Fatal("input engram already exists; never replay this grant")
+		}
+	}
+	definition, ok := investment.APIItemByRawKind(0x87af)
+	sale, supported := investment.CryptarchSaleByIndex(17, 113)
+	if !ok || !supported || sale.CostKind != 0x87af || definition.Hash != 1948261676 || definition.Name != "Encrypted Engram" || definition.BucketHash != 20886954 || definition.ItemType != 8 || definition.TierType != 3 || definition.MaxStack != 1 || definition.Equippable {
+		log.Fatal("fixed installed cost/sale definition mismatch")
+	}
+	log.Print("All fixed input guards passed; ordinary GrantItem is about to commit")
+	item, err := owned.GrantItem(ctx, db.GrantItemInput{
+		OwnerAccountID: character.AccountID, CharacterID: character.ID,
+		RawBAPKind: int(definition.RawKind), PublicHash: int64(definition.Hash),
+		Name: definition.Name, Bucket: "legs", Container: "backpack",
+		PowerLevel: character.Level, StackCount: 1, Locked: false,
+	})
+	if err != nil {
+		log.Fatal("GrantItem failed; inspect disposable DB before any retry: ", err)
+	}
+	ref, err := owned.SelectedItemReference(ctx, character.ID, item.RuntimeKeyHex)
+	if err != nil || ref.RawBAPKind != 0x87af || ref.Meta0 == nil || *ref.Meta0 != 1 {
+		log.Fatal("Grant committed but reference validation failed; do not replay")
+	}
+	reward, err := investment.CryptarchReward(sale, character.Class, item.RuntimeKeyHex)
+	if err != nil {
+		log.Fatal("Grant committed but expected preservation reward failed: ", err)
+	}
+	result := struct {
+		InputCommitted bool                         `json:"input_committed"`
+		Item           db.Item                      `json:"item"`
+		Reference      db.SelectedItemReference     `json:"reference"`
+		Sale           investment.CryptarchSale     `json:"sale"`
+		ExpectedReward investment.APIItemDefinition `json:"expected_preservation_reward"`
+		Limit          string                       `json:"limit"`
+	}{true, item, ref, sale, reward, "Disclosed unearned cost fixture. Expected reward is a source prediction, not a publication, earned drop or retail probability claim."}
+	if err := json.NewEncoder(os.Stdout).Encode(result); err != nil {
+		log.Fatal(fmt.Errorf("grant committed; receipt output failed: %w", err))
+	}
+}

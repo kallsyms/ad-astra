@@ -1,0 +1,16 @@
+--- cinematic203-diagnostic-entry007.go.txt
++++ cinematic203-diagnostic-entry008.go.txt
+@@ -76,11 +76,8 @@
+ 	if err := session.server.Store.DB().QueryRowContext(ctx, "SELECT count(*) FROM accounts").Scan(&accounts); err != nil || accounts != 1 {
+ 		return selection, launchContext, fmt.Errorf("cinematic203 entry requires its sole disposable account")
+ 	}
+-	if session.server.Registry == nil {
+-		return selection, launchContext, fmt.Errorf("cinematic203 entry lacks its isolated registry")
+-	}
+-	main := session.server.Registry.sessionsForRole("main")
+-	if len(main) != 1 || main[0] != session {
++	main, err := environmentHeroReturnSingleMain(session.server.Registry)
++	if err != nil || main != session {
+ 		return selection, launchContext, fmt.Errorf("cinematic203 entry requires its one owned main client")
+ 	}
+ 	if session.closed.Load() || request.DeadlineUnixMilli <= time.Now().UnixMilli() || request.DeadlineUnixMilli > time.Now().Add(2*time.Minute).UnixMilli() {

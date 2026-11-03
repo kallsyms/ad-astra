@@ -4,13 +4,17 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
+	"sort"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
 // BuildAPIInventoryUpdate strips initialization-only activity/Director state
 // from the existing inventory projection. API updates must never replay those
-// fields into a running mission. Rebuild membership/equipment prefixes sparsely.
+// fields into a running mission. Rebuild membership/equipment and only the
+// represented buckets' stored discovery history sparsely.
 func BuildAPIInventoryUpdate(ctx context.Context, store *db.Store, cid string, sequence uint32) ([]byte, error) {
 	payload, e := ProjectCharacterInventory(ctx, store, cid, sequence)
 	if e != nil {
@@ -37,6 +41,7 @@ func BuildAPIInventoryUpdate(ctx context.Context, store *db.Store, cid string, s
 		return nil, err
 	}
 	parent := ResourceParent{Type: ResourceParentInvestment, Key: accountKey, Sequence: sequence}
+	discoveries := make(map[int]bool)
 	for _, p := range list.Parents {
 		if p.Type != ResourceParentInvestment {
 			continue
@@ -54,6 +59,18 @@ func BuildAPIInventoryUpdate(ctx context.Context, store *db.Store, cid string, s
 					return nil, e
 				}
 				if present {
+					for _, entry := range entries {
+						if entry.Kind == nil || entry.Key == nil || *entry.Key == 0 {
+							continue
+						}
+						definition, known := investment.APIItemByRawKind(*entry.Kind)
+						if !known {
+							continue
+						}
+						if flag, known := investment.InventoryDiscoveryFlag(definition.BucketHash); known {
+							discoveries[flag.SourceSlot] = true
+						}
+					}
 					body, e := buildSelectedReferenceDeltaBody(count, entries)
 					if e != nil {
 						return nil, e
@@ -68,6 +85,28 @@ func BuildAPIInventoryUpdate(ctx context.Context, store *db.Store, cid string, s
 					parent.Children = append(parent.Children, ResourceChild{Token: child.Token, Key: child.Key, Body: buildSelectedEquipmentBody(equipment)})
 				}
 			}
+		}
+	}
+	if len(discoveries) != 0 {
+		// Publish acquired facts for this character's represented buckets.
+		// False/unknown entries remain absent: inventory updates do not clear
+		// history or infer discovery from initial baseline membership.
+		slots := make([]int, 0, len(discoveries))
+		for slot := range discoveries {
+			slots = append(slots, slot)
+		}
+		sort.Ints(slots)
+		values, err := selectedHistoryValuesFromInventory(payload, slots)
+		if err != nil {
+			return nil, err
+		}
+		for slot, value := range values {
+			if value != uint64(investment.HistoryTrue) {
+				delete(values, slot)
+			}
+		}
+		if len(values) != 0 {
+			parent.Children = append(parent.Children, ResourceChild{Token: selectedCharacterSummaryChildToken, Key: characterKey, Body: buildSelectedHistoryDelta(values)})
 		}
 	}
 	items, err := store.ItemsForCharacter(ctx, cid)
@@ -186,7 +225,15 @@ func (s *Session) pushAPIInventory(ctx context.Context, event DebugEvent) error 
 		messages = append(messages, outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), worldPayload))
 	}
 	messages = append(messages, outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), payload))
-	return s.enqueueBatchAndWait(ctx, messages)
+	if err := s.enqueueBatchAndWait(ctx, messages); err != nil {
+		return err
+	}
+	if err := s.refreshPeerProfiles(ctx); err != nil {
+		// The caller's inventory is already committed. A remote observer's
+		// failed publication must not turn a successful owned action into an error.
+		slog.Warn("public profile update failed", "session_id", s.id, "err", err)
+	}
+	return nil
 }
 
 // Project committed inventory and discovery together through the ordinary

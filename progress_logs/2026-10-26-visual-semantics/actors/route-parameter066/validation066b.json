@@ -1,0 +1,68 @@
+{
+  "result": "PASS",
+  "source_physical_rehash_count": 2575,
+  "exact_delta": [
+    "v2/internal/bap/server.go",
+    "v2/internal/bap/visual_route066.go",
+    "v2/internal/bap/visual_route066_test.go",
+    "v2/internal/bap/visual_semantics_probe_fixture.go",
+    "v2/internal/bap/visual_semantics_probe_fixture_test.go"
+  ],
+  "files": [
+    {
+      "path": "/tmp/d1-route-parameter066/evidence/source066b.json",
+      "bytes": 465244,
+      "sha256": "57bf91730f5185035a20cf5977e23464b4f259911e2b0bb7844ae9501f7ea802"
+    },
+    {
+      "path": "/tmp/d1-route-parameter066/evidence/template066b.json",
+      "bytes": 889,
+      "sha256": "5574a570ee9da8b02d85b2717e51f0910dee2ee70c9901fbb7acbaaa6531e47b"
+    },
+    {
+      "path": "/tmp/d1-route-parameter066/evidence/focused066b.jsonl",
+      "bytes": 17523,
+      "sha256": "11c4bc6a97aeebbf6b57cc9b4d5e2044261d90f53680637bd7b9e9d11a18173d"
+    },
+    {
+      "path": "/tmp/d1-route-parameter066/evidence/sequence066b.json",
+      "bytes": 1046,
+      "sha256": "e521dc616021536333e270b37ace0300ba215b703f404f3ef3f6c19757fa29a1"
+    },
+    {
+      "path": "/tmp/d1-route-parameter066/evidence/race066b.log",
+      "bytes": 3909,
+      "sha256": "6e8e35ef9a03a113477c14cd74667717b319c5abec998a4e63adca31468b694f"
+    },
+    {
+      "path": "/tmp/d1-route-parameter066/evidence/staticcheck066b.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/d1-route-parameter066/evidence/build066b.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/d1-route-parameter066/bin/d1-v2-server066",
+      "bytes": 162722506,
+      "sha256": "806aa0ff8991805d45672120a31db1530be2ab9dcd1cea61580d4127e1420f4e"
+    }
+  ],
+  "source_only": true,
+  "native_grade": false,
+  "focused_top": 11,
+  "focused_including_subtests": 17,
+  "targeted_race_top": 2,
+  "staticcheck": "2026.2.1 (v0.8.1), BAP only",
+  "env": {
+    "GOMAXPROCS": "2",
+    "GOFLAGS": "",
+    "CGO_ENABLED": "0;1 for race"
+  },
+  "notes": [
+    "The ordinary transport automation input control consumed retained C06 frames; no native trial is implied.",
+    "Failed/incomplete first preparations remain retained and are not validation inputs."
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "id": "equipment-condition-triggered-boolean-disposition078",
+  "created_unix": 1793555573.1229088,
+  "result": "No false pending Boolean alternative; preserve exact existing lane/not-run visible contract. No new adjudication or grade proposed.",
+  "scope": "One actual Boolean declaration family, QuestAcquisitionPolicy.ConditionTriggered; current equipment manual enums checked only to test the assigned stale-metadata hypothesis.",
+  "master": {
+    "path": "progress_logs/2026-10-26-visual-semantics/inventory/master-cases.jsonl",
+    "bytes": 8482955,
+    "sha256": "683659fbf424ac54a366099b40952b5d7acf14b27d869830756b56dcc9b3f55d"
+  },
+  "manual_boolean_alternative_check": {
+    "owner_inventory": {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/inventory.json",
+      "bytes": 4735127,
+      "sha256": "8c6f9f32396a275268223b10203ec30fb645f1696fbc8850ed330296363c0534"
+    },
+    "equipment_eqenum_cases": 177,
+    "literal_boolean_values_in_owner_supplement": 0,
+    "only_named_false_true_cases": [
+      {
+        "case_id": "equipment::eqenum_d857c4faef818baecce5",
+        "symbol": "False",
+        "value": 1,
+        "status": "verified-causal",
+        "root_review": "inventory/root-result-reviews.jsonl:258"
+      },
+      {
+        "case_id": "equipment::eqenum_f1c42f4cbdfd58248673",
+        "symbol": "True",
+        "value": 3,
+        "status": "verified-causal",
+        "root_review": "inventory/root-result-reviews.jsonl:258"
+      }
+    ],
+    "conclusion": "NativeHistory raw1/3 already root258 C; no pending literal Boolean control was found."
+  },
+  "exact_declaration": {
+    "owner_row": 1338,
+    "case_id": "equipment::sym_1e730aabbb307d164879b1b1",
+    "source_id": "sym_1e730aabbb307d164879b1b1",
+    "name": "QuestAcquisitionPolicy.ConditionTriggered",
+    "type": "bool",
+    "json": "conditionTriggered,omitempty",
+    "status": "not-run",
+    "classification": "lane",
+    "dynamic_eligible_candidate": true
+  },
+  "original_source_adjudication": {
+    "path": "progress_logs/2026-10-26-visual-semantics/inventory/root-scope-adjudications.jsonl",
+    "line": 2116,
+    "review_status": "accepted-source-only",
+    "classification_held": "lane",
+    "evidence_ref": "identity/source-association-007-evidence.json#condition-triggered-acquisition",
+    "scope_limit": "Internal routing boolean, not an on-wire native flag or claim that all acquisition routes are exclusive/equivalent. No automatic acquisition/policy proof.",
+    "original_evidence": {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/source-association-007-evidence.json",
+      "bytes": 91334,
+      "sha256": "77cae6f2a611930717bea4636ab83f83a7b273c599f2894b65cca3b2ac6bd8ef"
+    },
+    "group_id": "condition-triggered-acquisition",
+    "original_exact_claim": "ConditionTriggered selects acquisition policies considered by persistent current-condition reconciliation. False skips that route; independent vendor/activity/combat/trusted named paths remain separate. True does not manufacture objective credit or bypass the same acquisition prerequisite."
+  },
+  "current_source_pins": [
+    {
+      "path": "v2/internal/investment/quest_progression_policy.go",
+      "bytes": 21701,
+      "sha256": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f"
+    },
+    {
+      "path": "v2/internal/investment/quest_progression_policies.json",
+      "bytes": 955370,
+      "sha256": "83dec757ca2221fae160340a06efa07cdbe853222bf26f49170f2d11a378c0b2"
+    },
+    {
+      "path": "v2/internal/db/quest_acquisition.go",
+      "bytes": 9080,
+      "sha256": "404dba8f0dc8032897620aa5989b7d290b80321e8c275b510e92844146f795a9"
+    },
+    {
+      "path": "v2/internal/db/quest_eligibility.go",
+      "bytes": 9453,
+      "sha256": "3e7a3301434c1a541678d641cf0f4f0e81fbb939837c2283bc075f9d4fbb92a5"
+    },
+    {
+      "path": "v2/internal/db/quest_talents.go",
+      "bytes": 3584,
+      "sha256": "406c50556fe7beea52a550c873f727013c2f8b12a52a042c9e4c47fc74312490"
+    }
+  ],
+  "source_conclusion": [
+    "reconcileQuestAcquisitionsTx skips !ConditionTriggered. True requires ReacquireNever, exact character ownership, common eligibility and acquireQuestTx; it does not manufacture eligibility or objective credit.",
+    "False skips only this route. Vendor/activity/combat/trusted named routes are separate, so no global-disabled acquisition or complementary False widget follows.",
+    "Six true policies declare Super Path acquisition from exact class+availableTalents grid/node predicates. Their preservation-policy basis explicitly reconstructs first-grant threshold from free-node item-XP availability, distinct from acquired-node possession.",
+    "This is an internal policy Boolean, not a separate wire flag; newly owned quest receipt/reference/UI can still be a gameplay-visible consumer. The prior source-only acceptance intentionally retained this obligation. Current pending therefore is a legitimate recipient gap, not stale metadata."
+  ],
+  "six_true_policies": [
+    {
+      "id": "available-super-path-38829",
+      "start_kind": 38829,
+      "class": 1,
+      "available_talents": [
+        {
+          "gridHash": 1354605290,
+          "nodeIndex": 19
+        }
+      ]
+    },
+    {
+      "id": "available-super-path-38839",
+      "start_kind": 38839,
+      "class": 1,
+      "available_talents": [
+        {
+          "gridHash": 4105408709,
+          "nodeIndex": 20
+        }
+      ]
+    },
+    {
+      "id": "available-super-path-38849",
+      "start_kind": 38849,
+      "class": 0,
+      "available_talents": [
+        {
+          "gridHash": 4027063972,
+          "nodeIndex": 20
+        }
+      ]
+    },
+    {
+      "id": "available-super-path-38859",
+      "start_kind": 38859,
+      "class": 0,
+      "available_talents": [
+        {
+          "gridHash": 1457455054,
+          "nodeIndex": 20
+        }
+      ]
+    },
+    {
+      "id": "available-super-path-38869",
+      "start_kind": 38869,
+      "class": 2,
+      "available_talents": [
+        {
+          "gridHash": 329013260,
+          "nodeIndex": 20
+        }
+      ]
+    },
+    {
+      "id": "available-super-path-38879",
+      "start_kind": 38879,
+      "class": 2,
+      "available_talents": [
+        {
+          "gridHash": 2164667995,
+          "nodeIndex": 20
+        }
+      ]
+    }
+  ],
+  "remaining_prerequisite": "One exact current-condition acquisition joined to a source-qualified talent-availability transition and newly owned native quest/reference/UI, keeping acquired-node state distinct and disclosing any synthetic XP fixture. No runtime or policy mutation requested.",
+  "limits": [
+    "No inventory/master/ledger/status/source-coverage change or new Boolean cases. No new source-only acceptance needed.",
+    "Bounty007 automatic/vendor/EventKind/Target role scopes remain distinct.",
+    "No additional enumeration, Go/build, native or GPU; original legitimate gameplay gap held."
+  ]
+}

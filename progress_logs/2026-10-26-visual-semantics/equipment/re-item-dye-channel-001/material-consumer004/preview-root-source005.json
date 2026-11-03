@@ -1,0 +1,242 @@
+{
+  "date": "2026-10-31",
+  "scope": "Source-qualified typed preview component/provider; no actual runtime instance or final material receiver yet.",
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "source_patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "runtime_patch_manifest_separate": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "tree_source": "progress_logs/2026-10-26-visual-semantics/infrastructure/public-slots-contact-widget-typed-root-source004.json",
+  "tree_source_sha256": "928a48ecbdf297911ebbd94d0938d3f491f60f74807bcec36a2919410a02020f",
+  "typed_roots": {
+    "manager": "01b3a660",
+    "ready_byte_offset": "880",
+    "screen_heads": [
+      "78",
+      "a0"
+    ],
+    "screen_node_offset": "360",
+    "child_head_offset": "28",
+    "child_node_offset": "20",
+    "parent_offset": "1c",
+    "preview": {
+      "vtable": "013f2b40",
+      "metadata": "018e6c90",
+      "uid": "5c3d6b4e5b48dce2",
+      "bytes": 296
+    },
+    "provider": {
+      "widget_pointer_offset": "94",
+      "vtable": "013f2ac0",
+      "metadata": "018e6c70",
+      "uid": "e3a8758d98969e0e",
+      "bytes": 92
+    },
+    "payload": {
+      "provider_pointer_offset": "54",
+      "bytes": 72,
+      "embedded_pointer_follows": 0
+    }
+  },
+  "qualified_edges": [
+    "Factory00f05a98 allocates0x128; ctor00793890 passes metadata018e6c90 to base00750cf4 and installs vtable013f2b40.",
+    "Setter00f08a38 accepts metadata ancestry018e6c70 and stores provider at widget+94. Reader follows only the exact factory type013f2ac0/018e6c70, conservatively excluding derived types.",
+    "Update0079438c follows provider+54 and copies15words payload+8..40 to widget+4c..84. The reader captures the full72B payload without interpreting embedded pointers.",
+    "Widget+B8 is an opaque source block, passed to0046f4bc. Its assembled result goes to0071f46c at00794c04, the previously qualified palette-cache builder.",
+    "Update takes payload+44 as an output address and, after0092a3c4 accepts a queued request, stores local stack+88 there. This is an opaque identifier, not a proven entity/resource handle."
+  ],
+  "read_contract": {
+    "maximum_screens": 32,
+    "maximum_components": 2048,
+    "maximum_depth": 32,
+    "maximum_exact_candidates": 4,
+    "maximum_guest_read_bytes_including_rechecks": 196608,
+    "maximum_elapsed_seconds": 8,
+    "read_operations": [
+      "read32"
+    ],
+    "guards": [
+      "Exact PID/start ticks and PINE socket peer before/after",
+      "NPUB31202,01.24,approved PPU UUID and running status",
+      "All retained native spans equal before and after",
+      "Ready byte/two list heads/backlinks/parent links/headers remain stable",
+      "Exact candidate/provider object bytes and payload rechecked; discard races"
+    ],
+    "writes_calls_inputs": [],
+    "raw_output": "Private NAS/ignored evidence only; stdout exposes status/path/counts, never payload words."
+  },
+  "limits": [
+    "No live instance has been sampled. No absence/non-use conclusion follows from zero matches or a refused snapshot.",
+    "Does not establish which widget is the selected armor preview or bind palette output to a final material instance.",
+    "Widget+B8 and payload+44 remain opaque; no resource/entity handle lookup or global heap scan is authorized by this contract.",
+    "Coordinate with identity's sole252 controller after ClanTag; no navigation or second controller for the read."
+  ],
+  "raw_spans": [
+    {
+      "name": "manager_getter",
+      "start": "007555dc",
+      "bytes": 20,
+      "sha256": "1be2157075dac9bbcf7fb2bb2ac1f57444c400292e3f4556222108d1986051e0",
+      "hex": "3c6001b43063a6603063000f546300364e800020"
+    },
+    {
+      "name": "manager_ready",
+      "start": "00755658",
+      "bytes": 16,
+      "sha256": "76b883a81609713625b252fce9ee61b5bf6ad4878f8c4c635f1141890d04ee48",
+      "hex": "3c6001b43063a660886308804e800020"
+    },
+    {
+      "name": "manager_constructor",
+      "start": "007553e4",
+      "bytes": 388,
+      "sha256": "d672300a1c2348c32ec2162123ed52b7ca37a3ff1ff2c0ab29c6c1d5a8c4aa70",
+      "hex": "7c0802a648643629f821ff61f80100b0607e00003be000003cc0018a33be000c63e4000093fe000493fe000880c6f5a02c8600004186000860c4000063e50000418600143c600002606340007ca6181478a5002063a30000485c35f53cc0018a339e003063e4000080c6f5a02c060000418200143c600002606340007c8618147884002063e500002c060000418200143c600004606380007ca6181478a5002063830000485c35a93c60811c93fe005c63db000060639dc593fe006063fa0000907e0064907e0068907e006c907e0070309b0078307b0098909b0078909b007c93fb00909bfb00944bf7e96538600000335a00012c1a0002f87b0080f87b0088337b00284180ffcc809e005c93fe01083860ffff9bfe010c5484103a93fe011093fe011493fe01187c9e201493fe011c93fe012093fe012478840020907e0128907e012c93fe01309bfe013493fe08509bfe086093fe086493fe086893fe086c93a40054807e005c68630001786317647c7e18147863002093830054382100a0486434fc"
+    },
+    {
+      "name": "screen_insert",
+      "start": "00756578",
+      "bytes": 236,
+      "sha256": "c7bea02d8d90d9f2c864dc1a74b48f0bad339a1d68469d037eec75bf693fa867",
+      "hex": "7c0802a648642499f821ff61f80100b060fd000060dc000060bb0000609f0000607e00004bf405592c030000418200103c600134e8a31ce84800000c3c600134e8a31cf06363000063a600006384000038e00000480d57bd607d00002c1d0000418200807be32ea47be41f247c6320147ffe181463a3000033df00787bde0020480045117be3002080dd026880a300787c05f0004182001c8065ff087c0618004180001080a500007c05f0004082ffec90bd036080850004307d0360909d0364808500049064000090650004e88100389861003863c30000788446204873e01963a30000382100a048642404"
+    },
+    {
+      "name": "child_walk",
+      "start": "00750ad8",
+      "bytes": 128,
+      "sha256": "4703ef8610c1f37d7d42752e1143544041bd7d986441bd657aa315f11b676a58",
+      "hex": "7c0802a648647f3df821ff61f80100b0606500003860000033850028609e0000607f000083a500287c1de0004182004c807dfff480be000063e600007c0328004082000838c00001307dffe02c06000041820008480000243081007090a100704bffffa12c0300004082001083bd00007c1de0004082ffbc382100a048647f14"
+    },
+    {
+      "name": "base_component_constructor",
+      "start": "00750b58",
+      "bytes": 412,
+      "sha256": "4037a38bc4048389932649539803d8bfc41dfac155bd74f7228dd1af7b84c695",
+      "hex": "7c0802a648647ebdf821ff71f80100a03ca0013f607f000030a57ee8307f0004609c000090bf00004bbde1113c60013f3c80811c3063f3703bc000003ca0000060849dc5907f000060a5ffff3860ffff939f0008b3df001230df0020909f0014309f0028907f000cb0bf001093df0018307f003093df001c90df002090df0024909f0028909f002c4812e64193df004493df003c93df0040807c00109bdf0048547d0528547e05ac4bfc9fa5809c0010548507bc2c05000041820010a0df001260c600014800001038a00000a0df001250a607fe5485067238e000002c05000060c5000050e507bc4182000860c50002548605ee38e000002c06000060a6000050e6077a4182000860a60004548505ac38e000002c05000060c5000050e507384182000860c500082c1d00004082000c2c1e0000408200142c0300004082000c60a60010480000103860000060a60000506606f6548304e660c500002c03000038600000506506b44182000860c50020548304a460a400002c03000038600000506406724182000860a4004060837e00b07f00123821009048647d78"
+    },
+    {
+      "name": "preview_factory",
+      "start": "00f05a98",
+      "bytes": 72,
+      "sha256": "b849ddb4f0d6fd0543ccc6784a4e2e210b26786297613d432077b0c2e175b6bf",
+      "hex": "7c0802a64819c701f821ff81f8010090386001284be14e353be000002c0300004182001c33e3000357ff003a2c1f00004182000c63e300004b88ddc163e30000382100804819c724"
+    },
+    {
+      "name": "preview_constructor",
+      "start": "00793890",
+      "bytes": 100,
+      "sha256": "158097d5e5c4f6f28020aaa2951018656374d1a66b74b901a255f2c66e5bbab9",
+      "hex": "7c0802a648605185f821ff61f80100b03c80018e607e000030846c904bfbd4493c60013f38a0000130632b4038c000003ce0811c3880ffff907e000060e39dc598be008898de00893ca001b490de008c3ce001b43d0001b4907e009090de0094909e0098"
+    },
+    {
+      "name": "preview_base_bridge",
+      "start": "00750cf4",
+      "bytes": 32,
+      "sha256": "4af05ed9917372cd70c4a94de35960dee3a08e6dca554a14e84c2ff7f33d2d4c",
+      "hex": "f821ff917c0802a6f80100804bfffe59e80100807c0803a6382100704e800020"
+    },
+    {
+      "name": "provider_factory",
+      "start": "00f05668",
+      "bytes": 112,
+      "sha256": "46b65ce6fe9c7849f2e925215b30598cfaaa1b3db564e23604bc134381402531",
+      "hex": "7c0802a64819cb31f821ff81f80100903860005c4be152653be000002c0300004182004433e3000357ff003a2c1f0000418200343c80018e3ca001c763e3000030846c7030a5a0484b9714053c60013f3c80013f30632ac030842b20907f0000909f004c63e30000382100804819cb2c"
+    },
+    {
+      "name": "provider_base_constructor",
+      "start": "00876ab4",
+      "bytes": 72,
+      "sha256": "0f624bd071db33b8c1a8d239e6ced22d063a33e8cb2d819acfd32b735e336bea",
+      "hex": "7c0802a648521f6df821ff81f8010090607f00004beddeed3c600140388000003ca001403063a9e030a5aa40909f0054989f0058907f000090bf004c989f00593821008048521f90"
+    },
+    {
+      "name": "typed_provider_setter",
+      "start": "00f08a38",
+      "bytes": 88,
+      "sha256": "2d70859cb72b2538eee884cdb0008be9f96551d67fbf01dedaf308307c56071f",
+      "hex": "7c0802a64819975df821ff81f8010090609f0000607e00002c1f00004182002c3c60018e30636c70e8a30008807f000860a400004b848f7d2c0300004182001493fe00944800000c38600000907e00943821008048199770"
+    },
+    {
+      "name": "preview_update_entry",
+      "start": "0079438c",
+      "bytes": 56,
+      "sha256": "683c2c4ffacec5df83a4b7d0025fc5356d00765edff40034aa1df8ca872414ab",
+      "hex": "7c0802a64860466df821ed71f80112a0607900004b8977c1a09900123ae00000548406302c04000041820010887900892c03000040820080"
+    },
+    {
+      "name": "provider_fifteen_word_copy",
+      "start": "007943c4",
+      "bytes": 108,
+      "sha256": "c18d9d395fb694dd7c121605541ae7ad5b8b02e39b7074336447f91796343483",
+      "hex": "80b9009438c0000f2c0500004182003c80a500542c05000041820030632400007cc903a68065000830a500049064004c308400044200fff0386000019879008998790088480000282c04000040820020632400007cc903a692e4004c308400044200fff83860000198790088"
+    },
+    {
+      "name": "preview_source_offset",
+      "start": "00794440",
+      "bytes": 16,
+      "sha256": "1f99575968685cc0b21de2d93deaabfbc917c6a42ec1855dddf76588f3a99379",
+      "hex": "3f00811c8879008833f900b863189dc5"
+    },
+    {
+      "name": "provider_output_address",
+      "start": "00794adc",
+      "bytes": 44,
+      "sha256": "ac4e8a96790e964d2449273d8179ba20e87e66bf4a24af3b76a963fa40286bee",
+      "hex": "8099009483d900b062f900002c040000418200188084005462f900002c04000041820008332400444ba36d29"
+    },
+    {
+      "name": "assembled_source_call",
+      "start": "00794b80",
+      "bytes": 12,
+      "sha256": "be3ab178b32641a9b37aed83937128c2739c06faea9b12f1027bd4ec2f1bad4a",
+      "hex": "63e30000308100784bcda935"
+    },
+    {
+      "name": "palette_builder_call",
+      "start": "00794bfc",
+      "bytes": 12,
+      "sha256": "b1d1a526a30beec5afe498b13b36074c635013e2859ec9bfd292d86ab62a76bb",
+      "hex": "30810e98306100784bf8a869"
+    },
+    {
+      "name": "queued_request_output_identifier",
+      "start": "00794ea0",
+      "bytes": 52,
+      "sha256": "3be84b91445dec6a11377112f4a32c44184a3aee090fb2ef84532c02fa0e35f1",
+      "hex": "9b8111f430611038988111f598a111f698c111f793c111f84819550d2c030000418200142c1900004182000c8061008890790000"
+    },
+    {
+      "name": "opaque_source_block_getter",
+      "start": "00f08a9c",
+      "bytes": 12,
+      "sha256": "5f0cae3377b65572bf42bbf41aabd343c0d869b0efcb84f5fa347e2af4ebedf4",
+      "hex": "308400b8908300004e800020"
+    },
+    {
+      "name": "preview_update_vtable_slot",
+      "start": "013f2b78",
+      "bytes": 4,
+      "sha256": "4a347c7bf221757e0d41aa512b6ebacab8112f020f3bb815161d8e7b3933d46e",
+      "hex": "01869648"
+    },
+    {
+      "name": "preview_update_opd",
+      "start": "01869648",
+      "bytes": 8,
+      "sha256": "b4890e08c22007ab3ea5485119fccc766d6181e22c785c26414c2f24a8a15716",
+      "hex": "0079438c01891798"
+    },
+    {
+      "name": "preview_metadata_uid",
+      "start": "018e6c98",
+      "bytes": 8,
+      "sha256": "05e7ade11a4241a02dcc7cbb4499c9f877df22de19724a6ac88ac1975edf02de",
+      "hex": "5c3d6b4e5b48dce2"
+    },
+    {
+      "name": "provider_metadata_uid",
+      "start": "018e6c78",
+      "bytes": 8,
+      "sha256": "eaddaae338bcfa3e8adff4754a33f9ba857938b7e24b165773e1a8897b2a86be",
+      "hex": "e3a8758d98969e0e"
+    }
+  ]
+}

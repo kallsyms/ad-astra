@@ -1,0 +1,92 @@
+// Fixed, disclosed component membership prerequisite; this is not an earned award.
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"reflect"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+func main() {
+	if err := prepare(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func prepare() error {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	root, err := db.Open(ctx, "/home/nickgregory/d1-visual-semantics-20261026/equipment/publicslots001/server/session006.sqlite", "none")
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	store, err := root.WithAccount(ctx, "local-account")
+	if err != nil {
+		return err
+	}
+	c, err := store.Character(ctx, "titan-light8")
+	if err != nil || c.RuntimeKeyHex != "200000000ef35ec8" || c.Level != 2 || c.Light != 8 {
+		return fmt.Errorf("subject guard failed: %v", err)
+	}
+	a, err := store.Account(ctx, "local-account")
+	if err != nil || a.ParentKeyHex != "4000000007bad13f" {
+		return fmt.Errorf("account guard failed: %v", err)
+	}
+	before, err := store.ListItems(ctx)
+	if err != nil || len(before) != 24 {
+		return fmt.Errorf("expected unchanged24-item fixture: %v", err)
+	}
+	for _, item := range before {
+		if item.Bucket == "temporary" || (item.RawBAPKind >= 37367 && item.RawBAPKind <= 37371) {
+			return fmt.Errorf("temporary membership already exists; do not retry")
+		}
+	}
+	var progressionBefore string
+	if err := store.DB().QueryRowContext(ctx, "SELECT progression_json FROM characters WHERE id = ?", c.ID).Scan(&progressionBefore); err != nil {
+		return err
+	}
+	definition, ok := investment.APIItemByRawKind(37367)
+	if !ok || definition.BucketHash != 2422292810 || investment.BucketName(definition.BucketHash) != "temporary" {
+		return fmt.Errorf("installed component definition guard failed")
+	}
+	item, err := store.GrantItem(ctx, db.GrantItemInput{CharacterID: c.ID, PublicHash: int64(definition.Hash),
+		RawBAPKind: 37367, Name: definition.Name, Bucket: "temporary", Container: "backpack", StackCount: 1})
+	if err != nil {
+		return fmt.Errorf("grant failed; inspect committed state before any retry: %w", err)
+	}
+	after, err := store.ListItems(ctx)
+	if err != nil || len(after) != 25 {
+		return fmt.Errorf("post-grant inventory count guard failed: %v", err)
+	}
+	for _, old := range before {
+		found := false
+		for _, current := range after {
+			if current.ID == old.ID {
+				found = reflect.DeepEqual(old, current)
+			}
+		}
+		if !found {
+			return fmt.Errorf("an unrelated existing item changed after the committed grant")
+		}
+	}
+	var progressionAfter string
+	if err := store.DB().QueryRowContext(ctx, "SELECT progression_json FROM characters WHERE id = ?", c.ID).Scan(&progressionAfter); err != nil || progressionAfter != progressionBefore {
+		return fmt.Errorf("progression/history changed after the committed grant: %v", err)
+	}
+	ref, err := store.SelectedItemReference(ctx, c.ID, item.RuntimeKeyHex)
+	if err != nil || ref.Slot != 209 || ref.RawBAPKind != 37367 {
+		return fmt.Errorf("temporary209 reference guard failed after the committed grant: %v", err)
+	}
+	return json.NewEncoder(os.Stdout).Encode(map[string]any{"operation": "Store.GrantItem", "earned": false,
+		"item": item, "selected_reference": ref, "bucket_hash": definition.BucketHash,
+		"unrelated24_items_held": true, "progression_history_byte_exact": true,
+		"required_next_step": "ordinary inventory publication and exact-name notice observation; no acknowledgement/expiry claim"})
+}

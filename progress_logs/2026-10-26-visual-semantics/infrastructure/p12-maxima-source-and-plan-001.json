@@ -1,0 +1,307 @@
+{
+  "id": "infra-p12-maxima-source-and-plan001",
+  "created_utc": "2026-10-27T18:47:37.979597+00:00",
+  "owner": "infrastructure",
+  "canonical_owner": "presentation",
+  "execution_owner": null,
+  "status": "source-only review; conditional plan, not executable or runtime-approved",
+  "dynamic_status_change": false,
+  "cases": [
+    {
+      "case_id": "presentation::rpcs3_vitals.snapshot.maximum_health",
+      "source_ids": [
+        "pyc_587116d81b00dc319b312831",
+        "sym_39f9833eceed33da13d7e666"
+      ],
+      "cache_offset_hex": "0x4",
+      "baseline": 85.0,
+      "source_getter_offset_hex": "0x10"
+    },
+    {
+      "case_id": "presentation::rpcs3_vitals.snapshot.maximum_shield",
+      "source_ids": [
+        "pyc_a60c83a5b71c2c11983be4ac",
+        "sym_8f1159166574ab2743ebad11"
+      ],
+      "cache_offset_hex": "0x10",
+      "baseline": 65.0,
+      "source_getter_offset_hex": "0x24"
+    }
+  ],
+  "coordination": {
+    "presentation": "No duplicate P12 work; owner is reviewing Summary category selection. Canonical cases/source IDs unchanged.",
+    "environment": "Confirms concrete upstream getter and renderer remain unresolved; no maximum-effect transfer from vitality assist."
+  },
+  "inputs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/p12-consumer-review.json",
+      "sha256": "62094e47641e6b6494b424b4f429e7b7b2b99f840298d87e0ec888ff5fa00d0d",
+      "bytes": 10281
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/p12-native-source-receipt.json",
+      "sha256": "8d0d808f2b9be12e073fad117a4a2935350ec1526dc971dcee8f578230164294",
+      "bytes": 6835
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/p12-property-readers-receipt.json",
+      "sha256": "79daad79901c584170223e7a131ed5a8e5a7b05e926d6e6f288c74d70d78aee9",
+      "bytes": 1941
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/p12-result.json",
+      "sha256": "97a535d7c053b8f180e3884e35b28da330383aaafbf5363fc28237386b2f033b",
+      "bytes": 16673
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/p12-root-independent-review.json",
+      "sha256": "3dc3dc7b3e8210fb8aaa4694f1ed9e1f852a1c33715e307d756dd9e55f15da44",
+      "bytes": 7876
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/p12_readonly_observe_v2.py",
+      "sha256": "a428e0cd9e5c3527560861fc64cf8e8524e5a63df212554269bc4f77b8188e3f",
+      "bytes": 10285
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/p12-observation-plan.json",
+      "sha256": "a3f9d3c52f85e7638e81029cce40ae8d143d8db1138bafc8a7b8922509ccf6ac",
+      "bytes": 6707
+    },
+    {
+      "path": "tools/rpcs3_vitals.py",
+      "sha256": "14a7aa0cded5518574d4bda649d83aeae2fdcea76349420d22e6d82d7dfeb83a",
+      "bytes": 1945
+    },
+    {
+      "path": "tools/rpcs3_vitality_assist.py",
+      "sha256": "650189d258a0565a01bb53117e55b79f6e77482f286134de04fa3b076984011a",
+      "bytes": 18987
+    },
+    {
+      "path": "captures/rpcs3/analysis/20260912-mission-reconciliation/x-vitality-probe.json",
+      "sha256": "08c0b9283e32cba9e38a1b73696cf33977762fbaebb7a98cc93ba5a218dd67fa",
+      "bytes": 620
+    },
+    {
+      "path": "captures/ps3/analysis/20261009-dreadnaught-trials/vitality-known-limit-native.json",
+      "sha256": "9f04595f25d0031bdd6ab479d0aefcbb317d3e1fd00060618223762358751f77",
+      "bytes": 2717
+    }
+  ],
+  "remote_exports_rehashed_and_read": [
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p12-native-consumer-001/vitals-fill-wordwise.txt",
+      "sha256": "8ab2689bb24b342f4d96ae1af3bc85a3261e3d347e4aa427bac2236475b85e28"
+    },
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p12-native-consumer-001/source-vital-getter-disasm.txt",
+      "sha256": "ae3abd657c8bee06eebe83076c8aedba227c1b924cf3413b65ea65763bd51681"
+    },
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p12-native-consumer-001/vitals-first-caller-disasm.txt",
+      "sha256": "da36271362491b2772fdfa4fe3ca74a3876a89e7e04b9cba987ab787001fd6c6"
+    },
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p12-native-consumer-001/vitals-second-caller-disasm.txt",
+      "sha256": "763c721df0b5bf991d8e358db0258316f5bd80417139f189e47b9633de2e9168"
+    },
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p12-native-consumer-001/vitals-fill-tail-disasm.txt",
+      "sha256": "a7d1585a7d7d9d196f568593888a4e2bab4675b2e217183036121eedf01e94ab"
+    },
+    {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p12-native-consumer-001/cache-producer-2db38c-disasm.txt",
+      "sha256": "efcb4726be73e36fb9bbbb566fe91178fcbc0f8ba4edaa2f91651888b6dc0123"
+    }
+  ],
+  "producer_review": {
+    "function": "002db0f0",
+    "native_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "maximum_health": "002db10c lfs source+0x10;002db114 stfs cache+4",
+    "current_health": "002db118..12c source+4 multiplied by source+0x10, written cache+0",
+    "maximum_shield": "002db13c..140 source+0x24 to cache+0x10",
+    "current_shield": "002db144..14c source+0x18 multiplied by source+0x24, written cache+0xc",
+    "other_cache_products": "cache+8=source+0xc*health maximum;cache+0x14=source+0x20*shield maximum. These are distinct unnamed products, not normalized floats. Do not alias them to named current fields.",
+    "ratio_evidence": "002db190..1bc divides current-health cache+0 by maximum cache+4 for a later conditional/flag path. It does not qualify a bar-renderer getter.",
+    "normalization_inference": "If a source fraction stays fixed, changing its maximum changes the cached current proportionally. Their ratio stays fixed; full/full or proportional scaling may leave normalized HUD pixels unchanged. This is an algebraic sensitivity argument, not a claimed final HUD formula.",
+    "upstream": "002dbbbc calls00292670 through interface-relative method/adjustment+e8/+ec, returns temporary0x3c source block then002dbbec builds cache. Concrete implementation remains unresolved.",
+    "source_cache_namespace_limit": "Owned vitality component limits, its retained damage fractions, source getter block, local-player HUD cache and BAP/server fields are separate. Root151 fractions did not track regeneration; no alias to source fractions is established."
+  },
+  "one_new_bounded_read": {
+    "method": "Read-only100-byte PT_LOAD ELF range, existing Capstone5.0.3 venv; no Ghidra or runtime access.",
+    "range": [
+      "0x002dbb10",
+      "0x002dbb74"
+    ],
+    "bytes_hex": "60e703ff7ce5283880e3000054a530327ca728147cc86e7078a50020550974be612903ff80e500307c8439d680e5001080a500347c8720147887002080e700087ce5283854c704fe7c8520107d2540389081015454a430328063000080b702587c632014",
+    "range_sha256": "a203238846360d8b2f858a9592b56fc6d3cc54ff360b0b5f1c305c2a46ab054f",
+    "finding": "002dbb60 stores runtime resource-resolved pointer into temporary receiver+0;002dbb6c loads descriptor/context from HUD object+0x258. Together with retained caller, this does not resolve the concrete+e8 implementation statically. Stop this branch here.",
+    "first_attempt": "Qualified ELF hash passed; presumed shared/tools/disasm_ppc_elf.py absent, subprocess exited2 before disassembly. Corrected bounded in-memory ELF segment decode used existing Capstone venv; no installation or project mutation."
+  },
+  "existing_hook_assessment": {
+    "read_only_reusable": [
+      "presentation/p12_readonly_observe_v2.py owner/player-datum/local-index join",
+      "tools/rpcs3_vitals.py four cache floats",
+      "OwnedComponentProbe and process/resource-handle/lifetime checks from existing vitality helper",
+      "original ordinary Moon floor/camera/Flashbang/natural regeneration context, only after fresh qualification"
+    ],
+    "unsuitable_unchanged": [
+      "rpcs3_vitality_assist.py --scale scales all4 component limits and permits only uniform baseline-based scale; it cannot independently select health or shield.",
+      "--maintain/--combined use100x and/or damage refresh, which would confound maximum/current and ordinary regeneration.",
+      "No independent server/BAP maximum publisher was identified in reviewed source; reusing a generic sensor probe does not create one.",
+      "Direct HUD cache writes are not proposed: producer overwrites/lifetime and final reader remain unresolved."
+    ],
+    "smallest_future_delta": "After concrete getter/pool join, a private one-pool selector may reuse owned-component discovery and exact receipt restoration; health pair+98/+9c or shield pair+20/+24 only, without altering damage/current/cache. Those pairs are provisional source inputs until the join is proven. No helper implemented now."
+  },
+  "prerequisites_before_any_test_build_or_runtime": [
+    {
+      "id": "getter-pool-join",
+      "requirement": "Resolve actual local-owned+e8 getter implementation and show which selected pool limit pair produces source+10 or+24, including class/definition/owner/resource identity. A historical limit-assist receipt alone is insufficient."
+    },
+    {
+      "id": "independent-pool-effect",
+      "requirement": "Offline review/tests must pin exactly one maximum-producing pool input/pair, other pool held, no damage refresh/current/cache writes, exact before/after/restoration, no possibly applied write retry. Do not assume the two words in a provisional pair are equivalent named fields."
+    },
+    {
+      "id": "frame-sensitivity",
+      "requirement": "Demonstrate capture/sample cadence can bracket matched partial-current cohorts and a visible ordinary red/white HUD interval. If acquisition/current-ratio bounds overlap, no visual effect claim."
+    },
+    {
+      "id": "fresh-owner-fixture",
+      "requirement": "Fresh owned disposable Moon fixture/profile, nonzero identity lookup and correct selected/P0/P2/native Orbit, exact executable/custom runtime and full player datum/local-index0 join. No stale process/owner or copied donor-name mismatch."
+    }
+  ],
+  "conditional_protocol": {
+    "stage_order": "Health maximum first. Shield is a separate subsequent stage using the qualified mechanism, only after health source/reader/capture prerequisites pass. No automatic second trial.",
+    "limits_per_episode": "Exactly one ordinary self-Flashbang from full natural current/maximum and charged grenade; stationary on qualified floor, no assists, travel, combat/enemy or mission progress. Observe natural regeneration for at most20s as root151. Wait naturally for the next fully charged/full baseline before another phase; no refill.",
+    "phases": [
+      {
+        "stage": "health maximum",
+        "A1": {
+          "component_limits": [
+            65.0,
+            65.0,
+            85.0,
+            85.0
+          ],
+          "cache_maxima": [
+            85.0,
+            65.0
+          ]
+        },
+        "B_candidate": {
+          "component_limits": [
+            65.0,
+            65.0,
+            127.5,
+            127.5
+          ],
+          "cache_maxima": [
+            127.5,
+            65.0
+          ]
+        },
+        "A2": "Exact saved input words restored; require natural cache maxima85/65 and valid full current before repeated ordinary episode.",
+        "comparison": "During health regeneration, shield0 held. Select cache-current health bins shared by A/B/A2. At H63.75, candidate ratios are0.75/0.50/0.75. This is a predicted discriminating cohort, not an asserted HUD transfer function.",
+        "negative_control": "Compare equal measured H/M cohorts across phases; unchanged normalized fill is expected if final reader is normalized. Full/full alone is not a maximum-effect control."
+      },
+      {
+        "stage": "shield maximum",
+        "A1": {
+          "component_limits": [
+            65.0,
+            65.0,
+            85.0,
+            85.0
+          ],
+          "cache_maxima": [
+            85.0,
+            65.0
+          ]
+        },
+        "B_candidate": {
+          "component_limits": [
+            97.5,
+            97.5,
+            85.0,
+            85.0
+          ],
+          "cache_maxima": [
+            85.0,
+            97.5
+          ]
+        },
+        "A2": "Exact saved input words restored; native baseline verified before next ordinary episode.",
+        "comparison": "During shield regeneration, health full85 held. Shared current-shield32.5 gives candidate ratios0.50/0.333333/0.50. Confirm actual overlapping samples; do not infer damage amount from identical L2 input.",
+        "negative_control": "Equal S/M cohorts across phases distinguish maximum normalization from a simple absolute-current display."
+      }
+    ],
+    "candidate_value_policy": "1.5x values are exact finite float32 examples chosen above baseline with substantial ratio separation. They are not qualified legal authoritative bounds until the getter/pool join and exact writer review pass. No all-value sweep.",
+    "held": "Same process/lifetime/player datum/local index0/character/hardware/scene/view/class/loadout/level/server tuple, unchanged other maximum and all server/database gameplay rows. Grenade recharge and natural clock/regeneration are measured covariates. Retained damage words may differ across ordinary hits and are recorded, not reset or equated to instantaneous current.",
+    "sampling_and_images": "Reuse read-only sampler; capture ordinary HUD originals with before/after read brackets or continuous frame timestamps. Require same-camera ROI and nonoverlapping measured normalized-current intervals at matched absolute-current cohorts. No screenshot during whiteout can serve as bar oracle. Original capture timing remains an interval, not an invented exposure instant.",
+    "stop_conditions": [
+      "No concrete getter/pool join, unqualified target values or no stable independent maximum lifetime: stop before building/running.",
+      "Unsupported baseline/current or incomplete restore: preserve diagnostic and stop; do not introduce current/damage/cache writes to force the result.",
+      "Full HUD hidden, no overlapping current cohorts, all normalized intervals overlap or current cap/regeneration differs without attribution: inconclusive, no value sweep.",
+      "Death/respawn/resource owner/process/scene/camera change: stop; do not adopt new player or retry an uncertain write."
+    ],
+    "acceptance": "Requires exact source intervention/publication to one maximum, other maximum held, measured cache response, A/B/A ordinary HUD correspondence in discriminating partial-current cohorts and actual restoration. Final maximum-cache-to-renderer causality remains unclaimed unless its reader is separately bound. Root decides result scope; no automatic promotion."
+  },
+  "priority_updates_for_next_refresh": [
+    {
+      "owner": "identity",
+      "case_ids": [
+        "identity::identity.appearance.FeatureIndex"
+      ],
+      "source_ids": [
+        "sym_1c71141d29d8d1ae1344de49"
+      ],
+      "source": {
+        "path": "progress_logs/2026-10-26-visual-semantics/identity/creator-feature-supported-domain-001.json",
+        "sha256": "882e65d683c02eaf769b5068ffd16e1cb8b640900ae9e4d4f04e275de9731b76",
+        "bytes": 7279
+      },
+      "update": "Registered six-row creator domain supports only selector0; all28 Human/Awoken faces have one category17/18 variant and14Exo faces have none. There is no legal nonzero contrast in this table. Remove generic request to try another guessed FeatureIndex; retain source-qualified domain and unqualified visual meaning, without global absence claim."
+    },
+    {
+      "owner": "equipment",
+      "case_ids": [
+        "equipment::sym_740f0587d487b8f58b0bee47"
+      ],
+      "source_ids": [
+        "sym_740f0587d487b8f58b0bee47",
+        "sym_4862a155f727049fb7c7572a",
+        "sym_59512c22bbdc830d1c547b71",
+        "sym_36ee15f22b9b20ae7093b56e"
+      ],
+      "source": {
+        "path": "progress_logs/2026-10-26-visual-semantics/equipment/eq-world-stat-source-001-result.json",
+        "sha256": "eb2f549db1070f96c1817441991fa14fb9ff23e37dd72c9295197f9d349711f7",
+        "bytes": 4713
+      },
+      "update": "Read-only unchanged Tower sample now joins ordinary served World stat11=2 to received and assembled owned vectors; keyed materialized float0x38d1b717 is approximately0.0001. Admission/source association is supported for that sample. Next blocker is exact normalization/recomputation and final UI/damage consumer, not another identical admission canary. No causal propagation, damage/Attack/UI or general precedence pass."
+    }
+  ],
+  "work_activity": {
+    "game_launches": 0,
+    "pine_reads": 0,
+    "pine_writes": 0,
+    "serving_edits": 0,
+    "builds": 0,
+    "tests": 0,
+    "Ghidra_queries": 0,
+    "new_package_extractions": 0
+  },
+  "root_review_required": "Plan/source review only; no root-ledger or canonical status changed.",
+  "validation": {
+    "plan_source_hashes_current": true,
+    "canonical_two_maximum_cases_still_not_run": true,
+    "no_extra_case_or_field_created": true,
+    "100byte_native_window_hash_checked": true,
+    "candidate_values_exact_f32": true,
+    "sensitivity_arithmetic_checked": true,
+    "local_md_links_and_whitespace": "passed",
+    "scope": "Static plan validation only; no native semantic result or runtime readiness."
+  }
+}

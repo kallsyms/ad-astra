@@ -1,0 +1,73 @@
+{
+  "status": "PASS",
+  "exit_code": 0,
+  "start_unix": 1793646471.118634,
+  "end_unix": 1793646471.3689594,
+  "argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--cpus",
+    "1",
+    "--memory",
+    "512m",
+    "--entrypoint",
+    "python3",
+    "-e",
+    "PYTHONPATH=/run/tools:/run/observers/actors/squad-candidate-set007",
+    "-v",
+    "/home/nickgregory/d1-visual-semantics-20261026/environment-tower-state009/tools:/run/tools:ro",
+    "-v",
+    "/run/user/1000/d1-crota-candidate009-254/observers:/run/observers:ro",
+    "-v",
+    "/tmp/d1-candidate-coherence141:/run/observers/actors/squad-candidate-set007:ro",
+    "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+    "/run/observers/actors/squad-candidate-set007/check_content138.py",
+    "-v"
+  ],
+  "image": "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+  "staged_bytes": 350971,
+  "network": "none",
+  "gpu_devices": false,
+  "profile_mounts": false,
+  "files": [
+    {
+      "path": "actual009/samples-0.jsonl",
+      "bytes": 77131,
+      "sha256": "699266758f0a9459c847968ba33625d112b0d30f1785215de70ea1531359879b"
+    },
+    {
+      "path": "actual009/samples-1.jsonl",
+      "bytes": 11102,
+      "sha256": "2a654346ecf64d0b24bca240745f1c9c099bb41c6f053c1b3556f30a8b6943f4"
+    },
+    {
+      "path": "actual009/samples-2.jsonl",
+      "bytes": 230973,
+      "sha256": "58d0750a8ef4ec8e8df5b2b0dd6ecfc9dcec7daec5a7e90d6303470da857fcdc"
+    },
+    {
+      "path": "candidate_content136.py",
+      "bytes": 4749,
+      "sha256": "60af862274b5a4ce9f0b83fdc973c42a3c7dd8a062d764b7b6829ae2abc16afe"
+    },
+    {
+      "path": "check_content138.py",
+      "bytes": 8676,
+      "sha256": "7a2546b00a41c1561d23dbfa2848e14f549409bb2efe18e7d6621c2a160c9bdf"
+    },
+    {
+      "path": "read_candidate137.py",
+      "bytes": 15646,
+      "sha256": "5ff12f471b20e51347225fe956be6f84afa33d672408da7042e816f996e60318"
+    },
+    {
+      "path": "sample_candidate137.py",
+      "bytes": 2694,
+      "sha256": "29e5680707d2e1a0f63c570dc429fecf3a3a7682cc2a341d09b78e615577e57b"
+    }
+  ],
+  "log_sha256": "039c5253c2ca29011f4d1ef257efde75e9e4f012df23c99bf3764bf159b2ba11"
+}

@@ -1,0 +1,262 @@
+package bap
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"io"
+	"reflect"
+	"testing"
+	"time"
+)
+
+func TestVisualWipeTimerPolicyIsAnOwnedLaunchCopy(t *testing.T) {
+	original := activityDefinitions[devilsLairActivity]
+	copy := visualWipeTimerPolicy(original, visualWipeTimerAccount, visualWipeTimerCharacter, "200000000ef35ec8")
+	if copy.Checkpoints == original.Checkpoints || copy.Checkpoints.Countdown != 30*time.Second || original.Checkpoints.Countdown != 4*time.Second {
+		t.Fatal("private policy changed global state or lost its duration")
+	}
+	copy.Checkpoints.Countdown = original.Checkpoints.Countdown
+	before, after := reflect.ValueOf(*original.Checkpoints), reflect.ValueOf(*copy.Checkpoints)
+	for i := 0; i < before.NumField(); i++ {
+		a, b := before.Field(i), after.Field(i)
+		if a.Kind() == reflect.Func {
+			if a.Pointer() != b.Pointer() {
+				t.Fatal("private preparation changed a callback", before.Type().Field(i).Name)
+			}
+		} else if !reflect.DeepEqual(a.Interface(), b.Interface()) {
+			t.Fatal("private preparation changed another policy", before.Type().Field(i).Name)
+		}
+	}
+	for _, identity := range [][3]string{{"other", visualWipeTimerCharacter, "200000000ef35ec8"}, {visualWipeTimerAccount, "other", "200000000ef35ec8"}, {visualWipeTimerAccount, visualWipeTimerCharacter, "2000000011f35ec8"}} {
+		result := visualWipeTimerPolicy(original, identity[0], identity[1], identity[2])
+		if result.Checkpoints != original.Checkpoints {
+			t.Fatal("another owner received private duration")
+		}
+	}
+}
+
+func TestVisualWipeTimerDisplayPreparationKeepsSiblings(t *testing.T) {
+	state, err := checkpointCountdownState(500, 30*time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state.RespawnRestricted, state.Unknown01 = false, false
+	activity := &activityInstance{kind: "devils-lair", owner: visualWipeTimerAccount + "/" + visualWipeTimerCharacter}
+	session := &Session{selectedCore: &selectedAccountCore{Join: SelectedAccountJoin{Identity: SelectedAccountJoinIdentity{
+		AccountKey: visualWipeTimerAccountKey, CharacterKey: visualWipeTimerCharacterKey,
+	}}}}
+	definition := checkpointDefinition{Countdown: 30 * time.Second, Wipe: visualWipeTimerKey}
+	prepared := visualWipeTimerDisplay(activity, session, definition, state)
+	if !prepared.Timer.Running || prepared.Timer.Rate != 0 || prepared.Timer.RemainingTicks != 20 {
+		t.Fatal("paused display preparation differs", prepared)
+	}
+	prepared.Timer.Rate, prepared.Timer.RemainingTicks = state.Timer.Rate, state.Timer.RemainingTicks
+	if !reflect.DeepEqual(prepared, state) {
+		t.Fatal("display preparation changed an uncontrolled sibling")
+	}
+	activity.owner = "other/owner"
+	if result := visualWipeTimerDisplay(activity, session, definition, state); !reflect.DeepEqual(result, state) {
+		t.Fatal("another owner received display preparation")
+	}
+}
+
+func visualWipeTimerTrial(t *testing.T) (*activityInstance, *Session, *storyPartialWriteConn, *visualProbeFixture, visualSemanticsProbeRequest) {
+	t.Helper()
+	definition := visualWipeTimerPolicy(activityDefinitions[devilsLairActivity], visualWipeTimerAccount, visualWipeTimerCharacter, "200000000ef35ec8")
+	scene, err := destinationPackageScene("devils-lair", 152)
+	if err != nil {
+		t.Fatal(err)
+	}
+	core := &selectedAccountCore{Catalog: "devils-lair", Selection: devilsLairActivity, Definition: definition.Global, Role: SelectedAccountPrimaryStream}
+	if err := definition.Mission.InitializeScene(core, scene); err != nil {
+		t.Fatal(err)
+	}
+	core.Published, core.ClientSceneInitialized, core.PlayerCharacterKey = true, true, visualWipeTimerCharacterKey
+	core.Join.Identity.AccountKey, core.Join.Identity.CharacterKey = visualWipeTimerAccountKey, visualWipeTimerCharacterKey
+	core.Join.Identity.HardwareID = [8]byte{1}
+	core.Membership = initialSelectedAccountMembership(core.Join)
+	core.Senses = map[StorySensorKey]StorySenseRecord{core.primaryPlayerSensorKey(): {
+		Sequence: 1, PlayerState: &PlayerSensorState{Core: PlayerCore{ContentOrdinal: 19, Unknown08: true, Unknown09: true}},
+	}}
+	clock, err := newGameplayClock(700, 500)
+	if err != nil {
+		t.Fatal(err)
+	}
+	core.World.TickIntervalMilliseconds = 100
+	core.MissionAuthority[activityScoreboardKey] = ActivityScoreboard{gameplayClock: clock, ClockReference: &ActivityClockReference{WorldID: resourcePointer(uint64(700))}}
+	core.MissionAuthority[StorySensorKey{storyCommonRegistry, 16, 3}] = ActivityLifetimeState{Phase: ActivityLifetimePlaying, MapBubble: 19}
+	core.MissionAuthority[visualWipeTimerKey] = HardWipeState{RespawnRestricted: true, Unknown01: true, Timer: inactiveActivityTimer()}
+	activity := &activityInstance{kind: "devils-lair", selection: devilsLairActivity, policy: &definition, owner: visualWipeTimerAccount + "/" + visualWipeTimerCharacter}
+	connection := &storyPartialWriteConn{}
+	session := &Session{id: "private-wipe-timer-session", selectedCore: core, selectedCoreOwned: true, activity: activity, restorationSocket: 1,
+		resourceJoinGeneration: 1, serviceToken: [8]byte{1}, outbound: make(chan outboundBatch, 8),
+		conn: connection, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	session.towerBubble.current = &bubbleReference{Ordinal: 152, Index: 152, Hash: 0x3b7ef6f6, Kind: 1}
+	session.towerBubble.sensorSequence = 500
+	session.towerBubble.sensorOwner = 7
+	session.towerBubble.sensorOwners[19] = bubbleSensorOwner{enabled: true, owner: 7, generation: 1}
+	activity.sockets[0] = session
+	c := &activity.checkpoint
+	c.definition, err = checkpointDefinitionFor(definition, "refinery", "refinery_wave_1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.state = &sceneCheckpoint{scene: "refinery", sceneEpoch: 1, current: worldReference{bubbleReference: *session.towerBubble.current}, deathID: "offline-owned-death"}
+	c.admissionCore, c.admissionGeneration = core, 1
+	c.sourceOwner, c.recipientOwner = 7, 7
+	t.Cleanup(c.cancel)
+	// This is the ordinary checkpoint publisher and its real queued writer.
+	// The offline retained death context is not a native death observation.
+	records, err := runEchoOptionalPublication(t, session, func(ctx context.Context) error {
+		activity.mu.Lock()
+		defer activity.mu.Unlock()
+		return c.publishWipe(ctx, activity, session, checkpointWipeCountdown)
+	})
+	if err != nil || len(records) == 0 || !c.countdownPublished || c.timer == nil {
+		t.Fatal("ordinary private30s countdown did not publish/schedule", err)
+	}
+	for _, record := range records {
+		if record.Key == visualWipeTimerKey {
+			t.Logf("INITIAL_PREP_F34 bits=%d hex=%s", record.Bits, hex.EncodeToString(record.Data))
+		}
+	}
+	state := core.MissionAuthority[visualWipeTimerKey].(HardWipeState)
+	if state.Timer.RemainingTicks != 20 || state.Timer.Rate != 0 || !state.Timer.Running || state.Timer.SampleTick != int32(session.towerBubble.sensorSequence)-1 {
+		t.Fatal("ordinary timer lost final-header clock binding", state.Timer)
+	}
+	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{}, Seen: map[string]string{}}
+	request := visualSemanticsProbeRequest{CaseID: "P03-WIPE-TIMER-001-capture", Action: "capture", Scope: "activity", Domain: "hard_wipe", Catalog: "devils-lair",
+		ExpectedSessionID: session.id, Registry: storyCommonRegistry, Family: 34, SensorName: "hard_wipe_globals", BaselineID: "P03-WIPE-TIMER-001", DeadlineUnixMilli: time.Now().Add(8 * time.Second).UnixMilli()}
+	activity.mu.Lock()
+	_, err = fixture.applyActivity(request, activity, session)
+	activity.mu.Unlock()
+	if err != nil {
+		t.Fatal("exact natural-countdown-shaped capture refused", err)
+	}
+	return activity, session, connection, fixture, request
+}
+
+func TestVisualWipeTimerOrdinaryPublisherAndTypedABA(t *testing.T) {
+	activity, session, _, fixture, request := visualWipeTimerTrial(t)
+	core := session.selectedCore
+	original := core.MissionAuthority[visualWipeTimerKey].(HardWipeState)
+	var payloads []initialSensorRecord
+	for i, value := range []int32{20, 10, 20} {
+		request.CaseID = []string{"P03-WIPE-TIMER-001-A", "P03-WIPE-TIMER-001-B", "P03-WIPE-TIMER-001-A2"}[i]
+		request.Action, request.Field = "publish", "/Timer/RemainingTicks"
+		request.Value, _ = json.Marshal(value)
+		if i == 2 {
+			request.Action, request.Field, request.Value = "restore", "", nil
+		}
+		records, err := runEchoOptionalPublication(t, session, func(context.Context) error {
+			activity.mu.Lock()
+			defer activity.mu.Unlock()
+			_, err := fixture.applyActivity(request, activity, session)
+			return err
+		})
+		if err != nil {
+			t.Fatal("actual typed checkpoint control failed", i, err)
+		}
+		found := false
+		for _, record := range records {
+			if record.Key != visualWipeTimerKey {
+				continue
+			}
+			state, err := readHardWipeRecord(record.initialSensorRecord)
+			if err != nil || state.Timer.RemainingTicks != value {
+				t.Fatal("actual F34 payload did not decode", err, state)
+			}
+			state.Timer.RemainingTicks = original.Timer.RemainingTicks
+			if !reflect.DeepEqual(state, original) {
+				t.Fatal("typed F34 changed a sibling or timer reference")
+			}
+			payloads = append(payloads, record.initialSensorRecord)
+			t.Logf("ACTUAL_F34 phase=%d bits=%d hex=%s", i, record.Bits, hex.EncodeToString(record.Data))
+			found = true
+		}
+		if !found {
+			t.Fatal("actual writer omitted F34")
+		}
+	}
+	if !reflect.DeepEqual(payloads[0], payloads[2]) || activity.checkpoint.state.step != 0 || activity.checkpoint.timer == nil {
+		t.Fatal("restoration was not exact or ordinary scheduled reset changed")
+	}
+}
+
+func TestVisualWipeTimerQueuedScopeAndTransportFailures(t *testing.T) {
+	for _, change := range []string{"current", "owner", "selected", "authority_clear", "not_in_flight", "partial_write"} {
+		t.Run(change, func(t *testing.T) {
+			activity, session, connection, fixture, request := visualWipeTimerTrial(t)
+			request.CaseID, request.Action, request.Field, request.Value = "P03-WIPE-TIMER-001-B", "publish", "/Timer/RemainingTicks", json.RawMessage("10")
+			ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
+			defer cancel()
+			done := make(chan error, 1)
+			go func() {
+				activity.mu.Lock()
+				defer activity.mu.Unlock()
+				_, err := fixture.applyActivity(request, activity, session)
+				done <- err
+			}()
+			batch := nextStoryBatch(t, ctx, session)
+			writes := connection.writes
+			session.mu.Lock()
+			switch change {
+			case "current":
+				session.towerBubble.current.Index++
+			case "owner":
+				session.towerBubble.sensorOwners[19] = bubbleSensorOwner{enabled: true, owner: 8}
+			case "selected":
+				session.selectedCore.Join.Identity.CharacterKey++
+			case "authority_clear":
+				session.selectedCore.MissionAuthority[visualWipeTimerKey] = HardWipeState{Timer: inactiveActivityTimer()}
+			case "not_in_flight":
+				session.selectedCore.MissionPublishing = false
+			case "partial_write":
+				connection.fail = true
+			}
+			session.mu.Unlock()
+			writeErr := finishStoryBatch(session, batch)
+			projectErr := <-done
+			if change == "partial_write" {
+				if !errors.Is(writeErr, io.ErrClosedPipe) || !errors.Is(projectErr, io.ErrClosedPipe) {
+					t.Fatal("partial write acquired success", writeErr, projectErr)
+				}
+			} else if writeErr == nil || projectErr == nil || connection.writes != writes {
+				t.Fatal("changed queued context reached transport", writeErr, projectErr)
+			}
+		})
+	}
+}
+
+func TestVisualWipeTimerRejectsUnqualifiedRequests(t *testing.T) {
+	activity, session, _, fixture, request := visualWipeTimerTrial(t)
+	for _, change := range []string{"field", "value", "whole_setup", "late_capture", "new_checkpoint"} {
+		t.Run(change, func(t *testing.T) {
+			next := request
+			next.Action, next.Field, next.Value = "publish", "/Timer/RemainingTicks", json.RawMessage("10")
+			originalClock, serial := session.towerBubble.sensorSequence, activity.checkpoint.serial
+			switch change {
+			case "field":
+				next.Field = "/RespawnRestricted"
+			case "value":
+				next.Value = json.RawMessage("300")
+			case "whole_setup":
+				next.Action = "setup"
+			case "late_capture":
+				next.Action = "capture"
+				session.towerBubble.sensorSequence += 60
+			case "new_checkpoint":
+				activity.checkpoint.serial++
+			}
+			activity.mu.Lock()
+			_, err := fixture.applyActivity(next, activity, session)
+			activity.mu.Unlock()
+			session.towerBubble.sensorSequence, activity.checkpoint.serial = originalClock, serial
+			if err == nil || len(session.outbound) != 0 {
+				t.Fatal("unqualified request prepared a publication", change, err)
+			}
+		})
+	}
+}

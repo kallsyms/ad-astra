@@ -1,0 +1,102 @@
+{
+  "state": "parallel-native-visual-verification",
+  "source": {
+    "head": "321cf163fb99358d50f82d9c91bd3ecb969d6843",
+    "workspace": "main with preserved existing uncommitted work",
+    "snapshot_owner": "visual_semantics_infrastructure",
+    "separate_script_verification_worktree": "untouched",
+    "snapshot_sha256": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "server_sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f"
+  },
+  "scope": {
+    "required": "Every named semantic field and enum value with a visible client effect; indirect lifecycle controls separately qualified",
+    "content_ids": "Individual content IDs inventoried separately; named semantic fields and enum values are the dynamic audit scope",
+    "unknown_fields": "Inventoried but no invented semantic meaning",
+    "evidence": "Controlled contrasts plus images/video and exact state/wire evidence; prior evidence separately identified"
+  },
+  "workers": {
+    "identity": {
+      "agent": "visual_semantics_identity",
+      "host": "a3950x",
+      "slot": "A",
+      "private_credential_row": 1
+    },
+    "actors": {
+      "agent": "visual_semantics_actors",
+      "host": "a3950x",
+      "slot": "B",
+      "private_credential_row": 5
+    },
+    "equipment": {
+      "agent": "visual_semantics_equipment",
+      "host": "a7950x",
+      "slot": "A",
+      "private_credential_row": 2
+    },
+    "environment": {
+      "agent": "visual_semantics_environment",
+      "host": "epyc2",
+      "slot": "A",
+      "private_credential_row": 3
+    },
+    "presentation": {
+      "agent": "visual_semantics_presentation",
+      "host": "epyc2",
+      "slot": "B",
+      "private_credential_row": 4
+    }
+  },
+  "infrastructure_owner": "visual_semantics_infrastructure",
+  "launch_gate": "All five core domain inventories accepted for isolated baseline/qualified cases; per-ID tail and supplements still require explicit review before completeness claims",
+  "constraints": [
+    "No local builds, bulk assets or media; low local disk",
+    "Unique Docker server/client, DB, profile, RPCN identity, ports and controller owner per trial",
+    "Preserve existing containers/assets; relay a7950x artifacts through a3950x",
+    "No experimental flags in production; mutations confined to private trial variants with diff/hash provenance",
+    "No commit/push requested",
+    "Do not convert inconclusive/no visible effect into verified",
+    "Inspect every source file/declaration; record exclusions and alias equivalence rather than sampling"
+  ],
+  "inventory": {
+    "production_go_declarations": 8599,
+    "go_fields": 6528,
+    "go_constants": 939,
+    "go_types": 1118,
+    "go_aliases": 14,
+    "go_parse_errors": 0,
+    "initial_unowned_review_assignments": "inventory/tail-review-assignments.jsonl",
+    "test_declarations_excluded": 6591,
+    "source_disposition_conflicts": 0,
+    "go_review_ownership_gaps": 0,
+    "case_definition_gap_summary": "inventory/case-definition-gaps/summary.json",
+    "limit": "Source ownership/review reconciled; semantic case associations and native visual trials remain incomplete. No coverage percentage inferred from ownership."
+  },
+  "runtime_blocker": {
+    "observed": "Official RPCN protocol34 vs qualified customruntime32 (underlying implementation30 with historical32constant override)",
+    "owner": "visual_semantics_infrastructure",
+    "plan": "Isolated source-qualified upstreamnetwork/API backport, preservePINE/GDB/pad/graphics;onecanarybeforefiveclientrollout",
+    "build_host": "epyc2",
+    "old_trees": "preservedread-only",
+    "status": "resolved by qualified minimal protocol34 backport; identity canary passed and independent copies deployed to all five clients",
+    "previous_impact": "NativeBuffalo before credentialauth/SignOn/BAP;no visual semanticcases passed",
+    "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "canary_evidence": "identity/canary-receipt.json",
+    "qualification_limit": "Login, BAP, character selection and preview passed on identity; each owner must qualify its own scene and controls before semantic tests"
+  },
+  "ghidra_lease": {
+    "owner": null,
+    "scope": "Remote read-only project; serialize future queries through infrastructure",
+    "completed": "Identity released unused lease; environment completed two bounded queries and released lease"
+  },
+  "rendering": {
+    "runtime_variant_sha256": "4e0abb24abb95d644afa0ef74d07824fc183213d35fe5028eacb6ea6535bfc59",
+    "result": "Negative controlled A/B/A on seeded Titan; original runtime restored, no rollout",
+    "evidence": "identity/render-format-receipt.json",
+    "remaining": "Clean creator view available; prepared fixture and material rendering effects still under investigation"
+  },
+  "local_disk": {
+    "status": "Recovered via hash-verified archive of inactive media/logs",
+    "evidence": "infrastructure/local-archive-inactive-media-receipt.json",
+    "policy": "Bulk builds/media remain remote; active task, sources, game assets, captures and Codex history excluded"
+  }
+}

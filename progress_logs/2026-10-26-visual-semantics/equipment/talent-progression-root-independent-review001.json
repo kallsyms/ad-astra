@@ -1,0 +1,86 @@
+{
+  "review_id": "root-equipment-talent-progression001",
+  "reviewer": "root",
+  "lane": "equipment",
+  "case_ids": [
+    "equipment::sym_4a2edb13e7b8d4a8f2c1ab36"
+  ],
+  "covered_source_ids": [
+    "sym_4a2edb13e7b8d4a8f2c1ab36"
+  ],
+  "status": "verified-causal",
+  "acceptance_scope": "Received TalentState.Progression232\u2192214\u2192232, with item XP10000 and other item state held, reversibly changes the owned Unwilling Soul-09 editor progress ring and green node markers. Scoped progression-table selector effect; no purchase availability claim.",
+  "evidence": [
+    "equipment/talent-progression-root-independent-review001.json",
+    "equipment/eq-talent-progression-001-result.json",
+    "equipment/re-talent-progression-001/plan001.json",
+    "equipment/re-talent-progression-001/build-receipt001.json"
+  ],
+  "independent_review": [
+    "Root viewed original A/B/A2 screenshots: partial Upgrade Damage ring versus completed ring and additional green plus markers, then restored partial ring. Material costs50/750Glimmer,3/16WeaponParts,0/8Spinmetal remain insufficient; tooltip placement and normal model idle pose differ.",
+    "Root independently decoded all four original target item publications46/184/315/336 through pristine80801732 with complete1238bit/155byte bodies and zero padding. Only native /4/0/3 changes33000\u219232982 (typed232\u2192214); A2 whole item equals A. No intervening target overwrite.",
+    "Root independently decoded the complete World64 and five selected-account publications46/50/69/74/94. All precede A184; none publish during treatment. Sparse selected records are not incorrectly compared byte-for-byte to the full initial record.",
+    "Root checked original client method requests; no purchase/equip/swap request. Root independently compared all tables in four original DB snapshots and checked integrity/FKs: only activity_sessions/resource_sequences vary. Items, talent state, equipped selection, references, currencies and upgrades remain exact.",
+    "Root rehashed all121 frozen NAS artifacts totaling34260029bytes. Original closure records both owned containers stopped; restoration receipt records all five global inputs restored. GPU handed back to presentation."
+  ],
+  "not_claimed": [
+    "No Select prompt, purchase eligibility, purchase, earned XP, damage/combat effect, all progression rows or exact live rank getter proof.",
+    "Curve214 is installed Thunderlord progression deliberately paired with Unwilling for this diagnostic; this is not a retail-authored Unwilling build.",
+    "XP0 was prepared once before baseline, then held10000 throughout. No XP causality or materials/cost formula is inferred.",
+    "Earlier offline review001 wrongly compared full and sparse pre-A selected bodies; corrected without another runtime or packet change."
+  ],
+  "archive": {
+    "host": "a3950x",
+    "root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-026/talent-progression001",
+    "manifest_sha256": "4db3072c69eec6f90261ef521d38b6beb740372dec8792ff0242b116dfaae73c",
+    "verified_files": 121,
+    "verified_bytes": 34260029
+  },
+  "root_native_summary": {
+    "trace_sha256": "850f1d7be33ae4e4dc5479b35546089682ee5e69fc788ac424ceee542f00405f",
+    "item_key": "60000019d457b339",
+    "changes": [
+      [
+        "/4/0/3",
+        33000,
+        32982
+      ]
+    ],
+    "phases": [
+      {
+        "frame": 184,
+        "sha256": "5de11837eb0bf9a09151bc21eafcad16e7e4378bdc9c41d6cbcd6d28831fb5a3",
+        "bytes": 155
+      },
+      {
+        "frame": 315,
+        "sha256": "88c69fb9cdd52ebdcc6a97c7c51a6dc52efaf90014174f16a5f37e92d2771480",
+        "bytes": 155
+      },
+      {
+        "frame": 336,
+        "sha256": "5de11837eb0bf9a09151bc21eafcad16e7e4378bdc9c41d6cbcd6d28831fb5a3",
+        "bytes": 155
+      }
+    ],
+    "A2_byte_identical_to_A": true,
+    "all_target_frames": [
+      [
+        46,
+        33000
+      ],
+      [
+        184,
+        33000
+      ],
+      [
+        315,
+        32982
+      ],
+      [
+        336,
+        33000
+      ]
+    ]
+  }
+}

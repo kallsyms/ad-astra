@@ -1,0 +1,170 @@
+"""One ordinary Moon occurrence; original video and terminal-state trigger only.
+
+The checkpoint observer schedules screenshots. Complete original wire/native
+schema decoding, not this observer, decides the eventual OwnerTeam association.
+No capture setter, filter/revision/timer/sensor or mission write is present.
+"""
+from pathlib import Path
+from datetime import datetime
+import hashlib,importlib.util,json,math,re,signal,sqlite3,subprocess,time
+B=Path('/home/nickgregory/d1-visual-semantics-20261026/environment/nvidia-cold013')
+R=Path('/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/ownerteam-observation002')
+C='d1-visual-semantics-environment-cold013-client'
+D=['docker','exec','-e','DISPLAY=:99','-e','XDG_CONFIG_HOME=/run/client','-e','RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log',C]
+CTL='/run/tools/rpcs3ctl.py';G='/run/evidence/ownerteam-observation002'
+SITE='moon_world/1/25211add/pf_event_countdown_dropship[0]'
+count=0
+
+def save(p,v):
+ with p.open('x') as f:json.dump(v,f,indent=2);f.write('\n')
+
+def call(label,command,timeout=30,allowed=False):
+ global count
+ count+=1;stem=f'{count:03d}-{label}';before=time.time()
+ p=subprocess.run(command,capture_output=True,text=True,timeout=timeout)
+ (R/'setup'/f'{stem}.stdout').write_text(p.stdout);(R/'setup'/f'{stem}.stderr').write_text(p.stderr)
+ with (R/'setup/controller-journal.jsonl').open('a') as f:
+  f.write(json.dumps({'label':label,'start':before,'end':time.time(),'argv':command,'exit':p.returncode})+'\n')
+ if p.returncode and not allowed:raise RuntimeError(label+' failed; retained original stdout/stderr')
+ return p
+
+def shot(label):
+ return call(label,D+['python3',CTL,'screenshot','--full-screen',G+'/client/'+label+'.png'],timeout=12)
+
+def remote_python(label,code):return call(label,D+['python3','-c',code])
+
+def start_child(name,argv):
+ code="from pathlib import Path;import subprocess,json,time;root=Path("+repr(G)+");argv="+repr(argv)+";log=(root/'client'/"+repr(name+'.log')+").open('x');p=subprocess.Popen(argv,stdout=log,stderr=subprocess.STDOUT,start_new_session=True);start=int(Path('/proc/'+str(p.pid)+'/stat').read_text().rsplit(')',1)[1].split()[19]);v={'pid':p.pid,'start_ticks':start,'argv':argv,'time':time.time()};(root/'setup'/"+repr(name+'-process.json')+").write_text(json.dumps(v));print(json.dumps(v))"
+ return json.loads(remote_python('start-'+name,code).stdout)
+
+def stop_child(name,child,signum):
+ code="from pathlib import Path;import os,signal,time,json;p="+repr(child)+";f=Path('/proc/'+str(p['pid'])+'/stat');present=f.exists();same=present and int(f.read_text().rsplit(')',1)[1].split()[19])==p['start_ticks'];assert not present or same;os.kill(p['pid'],"+str(signum)+") if same else None;print(json.dumps({'name':"+repr(name)+",'same_process':bool(same),'signal':"+str(signum)+",'time':time.time()}))"
+ return remote_python('stop-'+name,code)
+
+def events(instance):
+ with sqlite3.connect('file:'+str(B/'server/ownerteam-observation002.sqlite')+'?mode=ro',uri=True,timeout=1) as c:
+  rows=c.execute('select id,state_json from game_instances where id=?',(instance,)).fetchall()
+ found=[]
+ for key,data in rows:
+  s=json.loads(data)
+  if s.get('owner')!='local-account/titan-light8' or s.get('activity')!='moon-patrol':continue
+  state=s.get('state',{}).get('public_events',{}).get('state',[])
+  for e in state:
+   if e.get('site')==SITE:found.append({'instance':key,**e})
+ if len(found)>1:raise RuntimeError('ambiguous owned ordinary event')
+ return found[0] if found else None
+
+def main():
+ assert not (R/'setup/controller-journal.jsonl').exists()
+ expected=None;rec=None;assist=None;outcome={'start':time.time(),'experimental_capture_writes':0}
+ try:
+  # Stage was fully prepared before the one final Launch action. This observer
+  # waits only for an ordinary first-person Current8 admission.
+  before=time.monotonic();guard=None;player=None
+  while time.monotonic()-before<180:
+   code="import sys,json;sys.path.insert(0,'/run/tools');from rpcs3_assist_probe import player_snapshot,process_identity;from rpcs3_transition_state import verify_peer;from rpcs3ctl import PineClient;c=PineClient(28012);p=process_identity();verify_peer(28012,p[0]);assert c.query_string('uuid')=='PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a';assert c.read('read32',c.read('read32',0x01abc8ac)+0x90)==8;a,g=player_snapshot(c);assert a['camera']['camera_mode']==4;print(json.dumps({'process':p,'player':a,'guardian':g}))"
+   p=call('admission-read',D+['python3','-c',code],allowed=True)
+   if p.returncode==0:
+    player=json.loads(p.stdout);expected=player['process'];break
+   time.sleep(1)
+  if player is None:raise RuntimeError('ordinary Current8 first-person admission not reached')
+  save(R/'native/admission-player.json',player)
+  # Bind this ordinary native activity admission to the exact disposable owner.
+  frames=[]
+  for line in (R/'server/traces-run-001/decrypted_bap.jsonl').read_text().splitlines():
+   try:frames.append(json.loads(line))
+   except json.JSONDecodeError:continue
+  joins=[];self_keys=[]
+  for f in frames:
+   if f.get('kind')!='bap_frame':continue
+   raw=bytes.fromhex(f.get('payload_hex',''))
+   if f.get('direction')=='client_to_server' and f.get('id')==8 and len(raw)>=73 and int.from_bytes(raw[9:13],'big')==3:
+    if int.from_bytes(raw[49:57],'big')==0x4000000007bad13f and int.from_bytes(raw[57:65],'big')==0x200000000ef35ec8:
+     joins.append({'frame':f['frame_order'],'connection':f['conn_index'],'payload_sha256':hashlib.sha256(raw).hexdigest()})
+   if f.get('direction')=='server_to_client' and f.get('id')==0x18 and len(raw)>=8 and int.from_bytes(raw[-8:],'big')==0x4000000007bad13f:
+    self_keys.append({'frame':f['frame_order'],'connection':f['conn_index'],'parent_key':'4000000007bad13f'})
+  if not joins or not self_keys:raise RuntimeError('exact own C03/self C18 packet join missing')
+  save(R/'native/admission-wire-owner.json',{'C03':joins,'nonzero_self_C18':self_keys,'selected_character':'200000000ef35ec8'})
+  guard=D+['python3','-c',code.replace("p=process_identity();","p=process_identity();assert list(p)=="+repr(expected)+";")]
+  # Execute the EXACT route read, with automatic physics discovery, before
+  # waiting for deployment. SYS_PTRACE restores its documented read path;
+  # no source, owner, lifetime or physics guard is bypassed.
+  actor=json.loads(call('route-read-preflight',D+['python3',CTL,'memory','actor','--physics-component','auto']).stdout)
+  if actor['address']!=player['player']['address'] or actor['uuid']!='PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a' or actor['camera']['camera_mode']!=4:
+   raise RuntimeError('actual route read differs from qualified owned player')
+  again=json.loads(call('route-read-owner-confirm',guard).stdout)
+  if again['guardian']!=player['guardian'] or again['player']['address']!=actor['address']:
+   raise RuntimeError('owned player changed during route-read preflight')
+  save(R/'native/route-read-preflight.json',{'passed':True,'actual_actor':actor,'owned_player_after':again,'read_path':'documented SYS_PTRACE; exact standard auto actor+physics guards retained'})
+  # Original motion qualification: ordinary short input at admitted spawn.
+  call('entry-motion',D+['python3',CTL,'pad','stick','left','--x','0','--y','-0.3','--duration','0.2'])
+  moved=json.loads(call('entry-after-motion',guard).stdout)
+  if math.dist(player['player']['position'],moved['player']['position'])<.01:raise RuntimeError('entry movement did not qualify liveness')
+  save(R/'native/entry-motion.json',{'before':player,'after':moved})
+  command=json.loads((R/'setup/recorder-preflight.json').read_text())['command'];assert json.loads((R/'setup/recorder-preflight.json').read_text())['passed']
+  rec=start_child('normal-ffmpeg',command)
+  shot('active-entry-original')
+  deadline=time.monotonic()+120;deploy=None;pattern=re.compile(r'time=(\S+).*msg="public event deploy" instance=(\S+) site='+re.escape(SITE)+r' occurrence=(\d+)')
+  while time.monotonic()<deadline:
+   lines=(R/'server/stdout.log').read_text();matches=pattern.findall(lines)
+   if matches:
+    if len(matches)!=1:raise RuntimeError('ambiguous first ordinary deployment')
+    deploy=datetime.fromisoformat(matches[0][0].replace('Z','+00:00')).timestamp();outcome['instance']=matches[0][1];outcome['occurrence']=int(matches[0][2]);break
+   time.sleep(.5)
+  if deploy is None or time.time()>deploy+38:raise RuntimeError('ordinary deploy missing/already late')
+  time.sleep(max(0,deploy+33-time.time()))
+  call('ground-owner',guard)
+  target=D+['python3','/run/tools/rpcs3_interaction_target.py','--key','25211add','--index','41','--expected-config','0x80d5e3bc','--pid',str(expected[0])]
+  first=None
+  for i in range(5):
+   if time.time()>deploy+38:break
+   p=call('ground-target',target,allowed=True)
+   if p.returncode==0:first=json.loads(p.stdout);break
+   time.sleep(1)
+  if first is None:raise RuntimeError('exact grounded target absent')
+  time.sleep(1);second=json.loads(call('ground-target-confirm',target).stdout)
+  for v in [first,second]:
+   if v['position']!=[-297.29290771484375,-359.6213073730469,-.5]:raise RuntimeError('target not at qualified grounded position')
+  for k in ['entity_handle','entity_address','sensed_generation','position']:
+   if first[k]!=second[k]:raise RuntimeError('grounded source changed')
+  if time.time()>deploy+40:raise RuntimeError('grounding exceeded ordinary route window')
+  call('route',['python3',str(R/'setup/route_local_docker.py'),'replay',str(R/'setup/postlanding-route.json'),'--host','a3950x','--container',C,'--control',CTL,'--display',':99','--trace',str(R/'server/traces-run-001/decrypted_bap.jsonl'),'--output-dir',str(R/'client/approach001')],timeout=45)
+  nav_path=R/'setup/continuous-nav.py';spec=importlib.util.spec_from_file_location('nav',nav_path);nav=importlib.util.module_from_spec(spec);spec.loader.exec_module(nav);nav.DOCKER=D;nav.CONTROL=CTL
+  navigation=nav.walk_capture_corridor(call,guard,player);save(R/'native/corridor-navigation.json',navigation)
+  shot('prompt-before-Ghost-original')
+  ocr=call('prompt-ocr',['tesseract',str(R/'client/prompt-before-Ghost-original.png'),'stdout','--psm','11']).stdout.upper()
+  if not ('DEPLOY' in ocr and 'GHOST' in ocr):raise RuntimeError('actual Deploy Ghost prompt absent')
+  call('player-only-scale',D+['python3','/run/tools/rpcs3_vitality_assist.py','--scale','100','--output',G+'/native/vitality-scale.json'])
+  assist=start_child('vitality-refresh',['python3','/run/tools/rpcs3_vitality_assist.py','--refresh-seconds','300','--output',G+'/native/vitality-refresh.jsonl'])
+  if time.time()>deploy+58:raise RuntimeError('ordinary deploy window exhausted before Ghost')
+  call('ordinary-Ghost',D+['python3',CTL,'pad','press','square','--duration','2'])
+  began=time.monotonic();last_input=0;last_shot=0;terminal=None;sample=0
+  while time.monotonic()-began<250:
+   e=events(outcome['instance']);now=time.time();sample+=1
+   with (R/'native/checkpoint-observer.jsonl').open('a') as f:f.write(json.dumps({'time':now,'event':e})+'\n')
+   if e and e['instance']==outcome['instance'] and e['occurrence']==outcome['occurrence'] and e['phase'] in ['success','failure']:
+    terminal={'observed':now,'event':e};break
+   if time.monotonic()-last_shot>=12:shot('defense-%03d-original'%sample);last_shot=time.monotonic()
+   if time.monotonic()-last_input>=6:
+    # Deliberate ordinary aim/fire and tiny alternating look preserve input
+    # liveness without leaving the measured floor or inventing enemy outcomes.
+    current=json.loads(call('defense-owner',guard).stdout)
+    if current['guardian']!=player['guardian'] or current['player']['address']!=player['player']['address']:raise RuntimeError('owned player changed')
+    call('ordinary-look',D+['python3',CTL,'pad','stick','right','--x',str(.12 if sample%2 else -.12),'--y','0','--duration','0.12'])
+    call('ordinary-attack',D+['python3',CTL,'pad','press','r2','--duration','0.2']);last_input=time.monotonic()
+   time.sleep(.25)
+  if terminal is None:raise RuntimeError('ordinary event lacked terminal before bounded observation limit')
+  outcome['terminal']=terminal
+  for i,offset in enumerate([0,.5,2,5,8,10]):
+   time.sleep(max(0,terminal['observed']+offset-time.time()));shot('terminal-%02d-original'%i)
+  outcome['result']='ordinary '+terminal['event']['phase']+' retained; full wire/original visual review still required'
+ except BaseException as e:
+  outcome.update(result='bounded setup/observation limitation',error_type=type(e).__name__,error=str(e))
+ finally:
+  call('final-clear',D+['python3',CTL,'pad','clear','--all'],allowed=True)
+  if assist:stop_child('vitality-refresh',assist,signal.SIGTERM)
+  if rec:stop_child('normal-ffmpeg',rec,signal.SIGINT)
+  outcome['end']=time.time();save(R/'setup/ordinary-run-result.json',outcome);print(json.dumps(outcome),flush=True)
+ return 0 if 'terminal' in outcome else 1
+
+if __name__=='__main__':raise SystemExit(main())

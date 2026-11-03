@@ -1,0 +1,330 @@
+{
+  "id": "infrastructure.public-slots-native-fixture-review001",
+  "created_utc": "2026-10-31T04:36:25.807793+00:00",
+  "status": "source/fixture guidance qualified; no field visual result or runtime launched by infrastructure",
+  "exact_case": {
+    "case_id": "presentation::JoinPolicy.PublicSlots",
+    "source_id": "sym_8e45cc98f7ea2c169be7c575",
+    "source": "internal/bapwire/resource_lifecycle.go:44",
+    "current_status": "not-run",
+    "schema_path": "e274e8af\u219280801810 field4/native+20\u2192808018db field0\u2192808018e5 field0/signedbyte+0",
+    "compact_native_offset": "20",
+    "codec_width": 8,
+    "codec_bias": 128,
+    "source_register": "Existing frozen8599 declaration already inside unchanged338; no alias or denominator addition."
+  },
+  "source_inputs": [
+    {
+      "path": "equipment/privacy-review001/native-source001.json",
+      "bytes": 24807,
+      "sha256": "b9881b3c835e84b9387d519c8b0f703e7064fb6dfa38016c668b480959edc2f1"
+    },
+    {
+      "path": "equipment/privacy-review001/retained-wire001.json",
+      "bytes": 12614,
+      "sha256": "2c5283dbd93b66cb852ddbf98fdfd22f4d94f358b72f35c9bc3fbbaf8d446f2e"
+    },
+    {
+      "path": "equipment/privacy-review001/original-evidence001.json",
+      "bytes": 5748,
+      "sha256": "19eb6cb3e37562ed4c8d2dee2ea07418588ae76672065daa42843cf26fb2cafa"
+    },
+    {
+      "path": "infrastructure/shared-tower-lease.json",
+      "bytes": 4741,
+      "sha256": "00a8f9df26503b3614431147b04aff1931a33b5613e53d7efc1eb2abe49f5a59"
+    },
+    {
+      "path": "infrastructure/shared-tower-merge-receipt.json",
+      "bytes": 10477,
+      "sha256": "5ed803f347e691f3859ae05b5aac8095e65457a718a88c3973ee50af742f7d24"
+    },
+    {
+      "path": "identity/remote-light006/private_fixture.go.tmpl",
+      "bytes": 16853,
+      "sha256": "cb8d571ea800cee8d2dd4908ec4803086598dcb58380e88128af218112fc3b1e"
+    },
+    {
+      "path": "identity/remote-light006/private_scope_v2.go.tmpl",
+      "bytes": 10561,
+      "sha256": "141e2c9448dfe6e9bd9e9cbe332af51e8af0698201b5b860bef017a44bee4865"
+    },
+    {
+      "path": "identity/remote-light006/private_fixture_test_v2.go.tmpl",
+      "bytes": 18458,
+      "sha256": "c3f9f6f6a51206af6b5a7a27939209110c0a286b5fc143585e261114348e8ebc"
+    },
+    {
+      "path": "presentation/P06-shared-tower-fixture-qualification-001.json",
+      "bytes": 7719,
+      "sha256": "83290084e0d3d612f3f0655b3ef368cfedece10c127511bd6b446bc72c3dae99"
+    }
+  ],
+  "current_source_hashes": [
+    {
+      "path": "internal/bapwire/resource_lifecycle.go",
+      "sha256": "f8563889fae83347b52a6f40177be07b12e4394d705afc1e80e650ba9b7ed8a6"
+    },
+    {
+      "path": "v2/internal/bap/fireteam.go",
+      "sha256": "64886dccaf9d62eb37994de99f425ecd09231480740d3a248996c897cfe394f8"
+    },
+    {
+      "path": "v2/internal/bap/public_peers.go",
+      "sha256": "5da862d226210db2b83c6248de0a25759d8489617e368edd23d45510eb19a53d"
+    },
+    {
+      "path": "tools/visual_semantics_probe.go.tmpl",
+      "sha256": "b1d3689ca5100a993a5c4a62202ad72f68a972e7962de2873e23d8a0cd340a43"
+    }
+  ],
+  "qualified_native": {
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "full_join_checker": "equipment/privacy-review001/native-source001.json retains complete0074bc84..0074c248 raw bytes; independently section-matched during Privacy review. This review independently disassembled the finite new getter/selector/count helpers and comparison spans.",
+    "default_capacity": "0074bdbc loads unsignedbytecompact+20 into r26, then0074bdd0 signextends it. This is existing Go PublicSlots, not inferred from the field name.",
+    "alternate_capacity": {
+      "condition": "00349634(1)\u2192ctx. If mode atctx+8468 dispatches to0074be14 and helper008fec9c seesctx+408!=-1, helper008f86e0 returnsctx+400. Scan20 enabled entries via membership+1c54 bitmask, stridee0, comparing entryidentity+1ca0 to targetidentityr23 via001325c4; a match replaces r26 with signextendedcompact+21 at0074be64..68. Otherwise+20 remains selected.",
+      "mode_table_address": "013382c0",
+      "mode_destinations": [
+        {
+          "mode": 0,
+          "destination": "0074be10"
+        },
+        {
+          "mode": 1,
+          "destination": "0074be10"
+        },
+        {
+          "mode": 2,
+          "destination": "0074be10"
+        },
+        {
+          "mode": 3,
+          "destination": "0074be10"
+        },
+        {
+          "mode": 4,
+          "destination": "0074be14"
+        },
+        {
+          "mode": 5,
+          "destination": "0074be14"
+        },
+        {
+          "mode": 6,
+          "destination": "0074be14"
+        },
+        {
+          "mode": 7,
+          "destination": "0074be14"
+        },
+        {
+          "mode": 8,
+          "destination": "0074be14"
+        },
+        {
+          "mode": 9,
+          "destination": "0074be14"
+        },
+        {
+          "mode": 10,
+          "destination": "0074be14"
+        }
+      ],
+      "mode_limit": "States0..3 select default branch;4..10 can enter membership scan, with missing/out-of-range state defaulting. A state number alone does not prove a matching target.",
+      "manager_root_derivation": "00349634 reads initialized manager at[01abca14]. For index1, controller=manager+1*12208+([manager+12208+8]*9100)+10, maskedu32. No live pointer was read by infrastructure.",
+      "friendship_limit": "This identity/session selector is distinct from Privacy1 social flagbit3. RPCN friendship absence alone does not establish that PublicSlots rather than+21 is selected; no global Public/Friend taxonomy is inferred."
+    },
+    "incoming_count": "0074beb0 calls008c12bc\u2192008c1098 for the current domain0 session. It returns a local peer index, filtered player mask and player entries.0074bed0..befc counts enabled entries whose+0c equals that local peer index. Qualify the actual solo observer/local-member context; a server roster count is supporting context, not a captured native register.",
+    "capacity_comparison": "0074bf04 compares count versus selected signedcapacity. If count<=capacity, no capacity denial is added. If count>capacity: activityshortcompact+8!=-1 selects denial2 when heldsignedUnknown08(+28) equals helper00c36754(activityshort) output, else denial1; activityshort=-1 selects denial4. All are in the UI mask. The test does not require a particular full/refusal string label.",
+    "Unknown08_limit": "00c36754 resolves installed activity data and returns a relative-block+8 integer or-1. Keep this input unnamed/held. This review does not independently establish a platform enum from the existing source comment.",
+    "visible_model": "0088a888..98 calls checker inmode1.0088a89c..cc computes contact+130bit0 from checker success and(mask&1fffff)==0. The complete native words and r22zero path are retained in the prior independent Privacy receipt. The final authored getter/string selector is still not independently decoded.",
+    "new_raw_windows": [
+      {
+        "start": "00349634",
+        "stop_exclusive": "003496a8",
+        "file_offset": 3380788,
+        "bytes": 116,
+        "sha256": "f3d5694e76207f49d1fbe6cd0d5fcedefee707530c7da4b201801e8ac0611117",
+        "hex": "3cc001ac38a000002c83ffff60a4000080c6ca142c0600004182001488e600002c0700004182000860c500002c0500004182003c418600383c8000013cc00000608422087c6321d660c691007c8518147c65181478840020808400087c8431d67c6320143083001078840020608300004e800020"
+      },
+      {
+        "start": "008fec9c",
+        "stop_exclusive": "008fecb4",
+        "file_offset": 9366684,
+        "bytes": 24,
+        "sha256": "61b00c7ed5f33f1ea557e1d16fe656b6b4fe384ccbea0b4f9503b70d406c15a5",
+        "hex": "80630408306300017c6300345463dffe686300014e800020"
+      },
+      {
+        "start": "008f86e0",
+        "stop_exclusive": "008f86e8",
+        "file_offset": 9340640,
+        "bytes": 8,
+        "sha256": "990a32a6866a9d71d76b8cdd89dc4e7d8255c4bec37f7687564c93ba9432dd84",
+        "hex": "306304004e800020"
+      },
+      {
+        "start": "008c1098",
+        "stop_exclusive": "008c12bc",
+        "file_offset": 9113752,
+        "bytes": 548,
+        "sha256": "3b432252107883ec4c6f63fa70f9f58e33d0590df5e96b1029b21c07ee14be5a",
+        "hex": "7c0802a6484d7955f821ff21f80100f03d600000615400003d400000613700006115000060f6000083e1015460d800008361015c607d000060b90000609a000048037609607e000063a300004803dcb183be5bcc2c1a00007ba33e247ba41f247c6418107c8318147c6320147c7e1814787c0020eb9c01784182000893ba00002c1900004182000c807e0010907900002c1800004182000c807e000c907800002c1700004182000c307e0030907700002c1b00004182000c307e1c58907b00003ae000012c1600004082001c2c150000408200142c1400004082000c2c1f00004182013863c30000837e0028833e1c50835e002c4804c1ad6078000063c30000480461c92c03ffff418200e0327e0030325e018c7c1d1800418200bc78643e2478651f247c8520107ca420147c8428147ca4981478a5002080c5002c2c8600012f0600082c06000a4182008c418600882c3c000041820014e8a501487c3c280040820008409800707ee51830608600007ca528f8388000007cc69014337bffff7f5a2838788517647ca5301478a5002080a500002c05ffff418200147ee528303339ffff7ca528f87f182838608500003880ffff30a500012c8500012c0500004c4023424182000860a400002c04ffff4082ffb46064000063c30000480460a12c03ffff4082ff302c16000041820008937600002c15000041820008935500002c14000041820008933400002c1f000041820008931f000062e30000382100e0484d7788"
+      },
+      {
+        "start": "008c12bc",
+        "stop_exclusive": "008c134c",
+        "file_offset": 9114300,
+        "bytes": 144,
+        "sha256": "8f2ef7a478d9a3c7edae6de5969805736e619a5d35144229b0206966a55803c2",
+        "hex": "7c0802a6484d7741f821ff21f80100f03d6000003ae00000607800003860000060990000615f000082c10154613e0000611d000092e1008060fc000060db00003081008060ba00004bffdb552c0300004182003480610080fbe100706304000063250000fac1007863460000636700006388000063a9000063ca00004bfffd616077000062e30000382100e0484d7708"
+      },
+      {
+        "start": "00c36754",
+        "stop_exclusive": "00c367b4",
+        "file_offset": 12740436,
+        "bytes": 96,
+        "sha256": "f5bb2e775a0e37223689c92c5f6626cb3a6812d5ae54305a200384a1ab2d3474",
+        "hex": "7c0802a6481622c9f821ff81f8010090607e00003be0ffff4b5985cd80a300007fc4073480a5018480a500007ca903a64e9e0421808300102c040000418200187c632014306300107863002083e300087fff07b463e3000038210080481622d4"
+      }
+    ]
+  },
+  "derived_codec_reference_only": {
+    "source": "Historical Privacy0 complete9B join leaf; a deterministic native-schema decode illustration, NOT a live baseline or publication.",
+    "samples": [
+      {
+        "body_hex": "0e1614831573deb981",
+        "consumed_bits": 72,
+        "padding_bits": 0,
+        "root_presence": [
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "join_presence": [
+          true,
+          true,
+          true
+        ],
+        "policy": {
+          "PublicSlots": 5,
+          "FriendSlots": 5,
+          "Privacy": 0,
+          "BlockingFlags": 0
+        },
+        "Unknown04_raw": 2327441244,
+        "Unknown08_raw": 129
+      },
+      {
+        "body_hex": "0e0214831573deb981",
+        "consumed_bits": 72,
+        "padding_bits": 0,
+        "root_presence": [
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "join_presence": [
+          true,
+          true,
+          true
+        ],
+        "policy": {
+          "PublicSlots": 0,
+          "FriendSlots": 5,
+          "Privacy": 0,
+          "BlockingFlags": 0
+        },
+        "Unknown04_raw": 2327441244,
+        "Unknown08_raw": 129
+      }
+    ],
+    "changed_bits_msb_first": [
+      11,
+      13
+    ],
+    "xor_hex": "001400000000000000",
+    "limit": "Recapture current live Join state and every companion. Current bodies may have different optional fields/lengths; never copy historical Unknown04/08 or schema bytes as live defaults."
+  },
+  "concrete_pair": {
+    "owner": "equipment owns both controllers/new clients/sharedserver; root confirmed subject252row1 plus observer253row5 on3950.",
+    "subject": {
+      "host": "a3950x",
+      "namespace": 252,
+      "rpcn_row": 1,
+      "ip": "172.30.252.20"
+    },
+    "observer": {
+      "host": "a3950x",
+      "namespace": 253,
+      "rpcn_row": 5,
+      "ip": "172.30.252.21"
+    },
+    "shared_network": "Equipment reports172.30.252.0/24 initially empty; same owned bridge for both clients, separate netns/profiles/PINE. Server.10, STUN.11/.12.",
+    "availability_evidence": "Owner privately checked identity3950row1 and actors3950row5 profiles: distinct NPIDs/sameRPCN, original clients stoppedPID0. Root assigned this exact pair. Infrastructure did not repeat host/profile probes or print credentials.",
+    "other_ownership": "ENV234row3 and presentation7950/235row4 reserved; originals held. No borrowing another running client/controller.",
+    "no_launch_by_this_review": true
+  },
+  "existing_DB_fixture": {
+    "preferred_immutable_copy": "epyc2:/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/server/initial-shared-fixture.sqlite",
+    "expected_sha256": "fc56c67fe53ab50756db628797a362516576c0cff0424a78650b597a3438b844",
+    "verification_limit": "Historical lease/merge receipts pin this copy; current file availability/hash is for owner to confirm before copying. Do not substitute the later mutable server.sqlite unchecked.",
+    "accounts": [
+      "local-account with base account4000000007bad13f/character200000000ef35ec8",
+      "presentation-shared with offset100000000: account4000000107bad13f/character200000010ef35ec8"
+    ],
+    "fixture_state": "Two distinct level2/Light8/20item accounts, disclosed access42/527. No fresh unlock/reward/completion setup is needed for a Tower menu.",
+    "routing": "Disposable copy only; -shared-tower -seed none and -local-account-bindings map.20/.21 to the two existing DBaccounts. Bind actual row1/5 NP identities to their fresh sessions; old row3/4 online names/sessionIDs are historical.",
+    "HTTP_limit": "IP\u2192DBselection is not auth. Old P06 needed a private source-IP local HTTP-login adapter because unscopedIssueLocalLogin rejects multiaccountDB. Reuse the current valid auth/local-routing path or exact reviewed private adapter in disposable source only; unknown clients fail closed."
+  },
+  "private_projection_recommendation": {
+    "existing_adapter": "identity/remote-light006/private_fixture.go.tmpl +private_scope_v2.go.tmpl +private_fixture_test_v2.go.tmpl, narrow adapted names/field/actual pair guards in a disposable source copy. Reuse existing request/receipt and outbound writer boundary rather than a new framework.",
+    "ordinary_source_path": [
+      "observeFireteamTarget decodes hostC02be underfireteamEvents and retains merged publicJoinState; it only publishes when publicChanged.",
+      "sendPublicPeerResource serializes initial/cache publication under subject.fireteamEvents and observer.publicPeerSendMu, appends a fresh live publicJoinStateChild LAST, advances observer-specific P2 sequence and uses enqueueBatchAndWait.",
+      "sendPublicJoinState advances the same observer sequence but only enqueue-acks; raw enqueue is not a whole-write receipt. Existing private writer attempt/planned/written receipt should be retained."
+    ],
+    "critical_last_child_rule": "Do not patch only the earlier cached full compact Join field. The appended live Join child is later in the same ordered P2 parent and can overwrite it. Narrowly replace the unique expected final live Join child for the exact target token/key, preserving earlier cached children and complete source pages.",
+    "typed_leaf_method": "Decode/validate the live fullPublicJoinState. Build only a typed bapwire.PublicJoinState policy delta with PublicSlots desired0or5 and baseline FriendSlots/Privacy/BlockingFlags. Leave Unknown04/08 absent in the delta and mergeSparseSchema into the captured full Join state; use publicJoinStateChild to serialize root4. Its policy includes all four fields, so explicitly compare other three and every full/public companion.",
+    "phase_publication": "Use the existing sender explicitly for each owned phase even if hostC02be remains unchanged. Mutate only the per-recipient copy at prepare time after live-Join append/before final marshal; do not wait for an ordinary publicChanged report to trigger B. Preserve locks and recipient sequence behavior.",
+    "source_not_mutated": [
+      "subject.publicJoinState",
+      "publicResources cached baseline",
+      "participationRoster",
+      "fireteamTarget/peer descriptor",
+      "server admission/capacity policy",
+      "DB or RPCN friendship"
+    ],
+    "minimum_adapter_checks": [
+      "Exact fresh subject/observer main+activity association, account+character, Current24, room and distinctslot/generation/lifetime guards; update old row3/4 hardcoded identities to the authorized actual row1/5 tuple, retaining guard strength.",
+      "Capture one sensitive existing menu/baseline with received actual PublicSlots5/FriendSlots5/Privacy0/flags0; original group/companion/source pages and live Join state retained.",
+      "Request whitelist only PublicSlots0/5, expected predecessor, fresh caseID/deadline. No generic arbitrary field/mask editor.",
+      "One expected final live Join child; typed desired/actual schema whole records; all other public/body/sibling fields equal apart from ordinary envelope sequence. Guard scope again at writer boundary; retain actual whole payload/context/planned/written receipt and received frame.",
+      "If source or subscription changes, ambiguous target, partial write or timeout: classify/refuse; no blind retry or simultaneous FriendSlots/flags sweep.",
+      "Source mutation remains recipient-only; host C02be stays5. Disclose the private projected0 as the treatment, never claim the host itself emitted0."
+    ]
+  },
+  "bounded_trial_scope": {
+    "A": "Ordinary native subject Public selection; two live independent Tower occupants, exact selected subject Game-details on observer, enabled Join and complete current typed public state. Keep menu open.",
+    "B": "Sole recipient PublicSlots5\u21920; actual wire/received/natively sensitive UI result, with friendcapacity5/Privacy0/flags0 and identities/local membership stable. No Join click is needed during contrast.",
+    "restore": "Restore captured5 if guards remain coherent. A clean one-way disabled result can support bounded causal field effect; do not delay for an invented ABA prerequisite. If a guard fails, preserve refusal and stop only owned trial state.",
+    "if_B_insensitive": "Do not call the field wrong/unused or sweep other fields. Qualify the alternate+21 selector/current local-session identity set or application path, then decide whether this context is eligible.",
+    "not_claimed": "No universal capacity rule, actual admission authorization, negative/wrapping capacities, friendcapacity independence, mask meanings, static card labels or unrelated aliases."
+  },
+  "validation": {
+    "pinned_ELF_and_native_raw_spans": true,
+    "new_finite_native_helpers_disassembled": true,
+    "derived_before_after_native_decode_exactly72bits": true,
+    "existing_sender_and_template_paths_reviewed": true,
+    "current_pair_availability_reported_by_owner_root": true,
+    "infrastructure_host_or_game_control": false,
+    "production_or_inventory_or_master_changes": false,
+    "no_live_result": true
+  }
+}

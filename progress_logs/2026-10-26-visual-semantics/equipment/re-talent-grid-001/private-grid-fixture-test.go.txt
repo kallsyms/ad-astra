@@ -1,0 +1,112 @@
+package bap
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// Complete independently captured Unwilling body, retained in the root148
+// material fixture. Clearing the nonshared node below precedes all measured selector legs.
+const visualGridNativeBodyHex = "b000000cea2bd99cc0000000000000001e00000007000000018000c416f80000000c000000060000000301d17f7f7f7f7f7f7f7f7f7f7f7f7f7f7fc0a94040000000000040000000000000000000000000000000000000000000000000000000002000000000000000100bfffbfffbfffbfffbfffbfffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000"
+
+func TestVisualGridOriginalBodyControl(t *testing.T) {
+	original, err := hex.DecodeString(visualGridNativeBodyHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sum := sha256.Sum256(original); hex.EncodeToString(sum[:]) != "b95976e0a5d040edcbfe0197290c4e1cb2816a0fa6170d0b19e6159c627156f3" {
+		t.Fatal("complete independent original fixture changed")
+	}
+	state, err := DecodeRuntimeItemState(original)
+	if err != nil || state.Key != 0x60000019d457b339 || state.RawKind != 0x882d ||
+		state.Talents.Grid != 338 || state.Talents.Progression != 232 || state.MaterialVariant != 0 {
+		t.Fatal("independent native fixture differs", err)
+	}
+	if !bytes.Equal(BuildRuntimeItemState(state), original) {
+		t.Fatal("complete original body does not round-trip")
+	}
+	state.Talents.Nodes[6] = 0
+	a := BuildRuntimeItemState(state)
+	state.Talents.Grid = 279
+	b := BuildRuntimeItemState(state)
+	if len(a) != 155 || len(b) != len(a) {
+		t.Fatal("selector treatment changed complete body extent")
+	}
+	if bytes.Equal(a, b) {
+		t.Fatal("grid treatment did not change the complete original body")
+	}
+	decoded, err := DecodeRuntimeItemState(b)
+	if err != nil || decoded != state {
+		t.Fatal("complete B does not decode exactly", err)
+	}
+	state.Talents.Grid = 338
+	a2 := BuildRuntimeItemState(state)
+	if !bytes.Equal(a, a2) {
+		t.Fatal("complete A2 differs from A")
+	}
+	// Test-only artifacts for the independent pristine-schema decoder. This
+	// environment variable is never read by the server or private handler.
+	if directory := os.Getenv("D1_GRID_ORACLE_DIR"); directory != "" {
+		if err := os.Mkdir(directory, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		for name, body := range map[string][]byte{"A": a, "B": b, "A2": a2} {
+			if err := os.WriteFile(filepath.Join(directory, name+".item.bin"), body, 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+}
+
+func TestVisualGridInputsRequireExactPublishControl(t *testing.T) {
+	values := map[string]any{
+		"anchor_node": 0, "anchor_step": 0,
+		"expected_last_published_grid": 338, "next_grid": 279,
+		"expected_last_published_body_sha256": "b95976e0a5d040edcbfe0197290c4e1cb2816a0fa6170d0b19e6159c627156f3",
+	}
+	request := func(changes map[string]any) visualSemanticsProbeRequest {
+		copy := make(map[string]any)
+		for key, value := range values {
+			copy[key] = value
+		}
+		for key, value := range changes {
+			copy[key] = value
+		}
+		body, err := json.Marshal(copy)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return visualSemanticsProbeRequest{Domain: visualGridDomain, Action: "publish",
+			Field: "/Talents/Grid", BaselineID: "grid-review", Value: body}
+	}
+	if _, err := visualGridInputs(request(nil)); err != nil {
+		t.Fatal(err)
+	}
+	for _, trial := range []map[string]any{
+		{"anchor_node": 2}, {"anchor_step": 1}, {"anchor_node": nil},
+		{"expected_last_published_grid": 0}, {"next_grid": -1},
+		{"next_grid": 1135}, {"next_grid": nil},
+		{"expected_last_published_body_sha256": "bad"},
+	} {
+		if _, err := visualGridInputs(request(trial)); err == nil {
+			t.Fatal("unreviewed control accepted", trial)
+		}
+	}
+	for _, action := range []string{"inspect", "capture", "restore", "unknown", ""} {
+		r := request(nil)
+		r.Action = action
+		if _, err := visualGridInputs(r); err == nil {
+			t.Fatal("non-publish action accepted", action)
+		}
+	}
+	r := request(nil)
+	r.Field = "/Talents/XP/0"
+	if _, err := visualGridInputs(r); err == nil {
+		t.Fatal("unrelated field accepted")
+	}
+}

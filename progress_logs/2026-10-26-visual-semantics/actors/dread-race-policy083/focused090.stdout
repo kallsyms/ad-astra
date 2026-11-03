@@ -1,0 +1,19 @@
+=== RUN   TestDreadPolicy089ActualReadyPublishesColdLifetimeOnce
+2026/11/02 21:49:44 INFO mission instance created instance_id=dread-patrol-c26771dedb6ecb4b5e69e2190eca030f owner=generated-destination/generated-destination:titan-light8
+--- PASS: TestDreadPolicy089ActualReadyPublishesColdLifetimeOnce (1.68s)
+=== RUN   TestDreadPolicy085CurrentAdmissionRequiresFreshReadyStartedAndBeacon
+2026/11/02 21:49:45 INFO mission instance created instance_id=dread-patrol-c26771dedb6ecb4b5e69e2190eca030f owner=generated-destination/generated-destination:titan-light8
+--- PASS: TestDreadPolicy085CurrentAdmissionRequiresFreshReadyStartedAndBeacon (0.48s)
+=== RUN   TestDreadPolicy085WrongCurrentOrPrematureStartedRefuses
+=== RUN   TestDreadPolicy085WrongCurrentOrPrematureStartedRefuses/world-index-is-not-content-map
+2026/11/02 21:49:45 INFO mission instance created instance_id=dread-patrol-c26771dedb6ecb4b5e69e2190eca030f owner=generated-destination/generated-destination:titan-light8
+=== RUN   TestDreadPolicy085WrongCurrentOrPrematureStartedRefuses/wrong-content-map
+2026/11/02 21:49:46 INFO mission instance created instance_id=dread-patrol-c26771dedb6ecb4b5e69e2190eca030f owner=generated-destination/generated-destination:titan-light8
+=== RUN   TestDreadPolicy085WrongCurrentOrPrematureStartedRefuses/Started-before-Ready-publication
+2026/11/02 21:49:46 INFO mission instance created instance_id=dread-patrol-c26771dedb6ecb4b5e69e2190eca030f owner=generated-destination/generated-destination:titan-light8
+--- PASS: TestDreadPolicy085WrongCurrentOrPrematureStartedRefuses (1.20s)
+    --- PASS: TestDreadPolicy085WrongCurrentOrPrematureStartedRefuses/world-index-is-not-content-map (0.41s)
+    --- PASS: TestDreadPolicy085WrongCurrentOrPrematureStartedRefuses/wrong-content-map (0.40s)
+    --- PASS: TestDreadPolicy085WrongCurrentOrPrematureStartedRefuses/Started-before-Ready-publication (0.39s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	3.793s

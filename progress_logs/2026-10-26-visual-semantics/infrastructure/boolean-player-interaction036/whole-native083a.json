@@ -1,0 +1,64 @@
+{
+  "status": "PASS generated complete native S01 isolation",
+  "ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "phases": [
+    {
+      "phase": "A",
+      "source_sha256": "31411f32da7c5864a6e81541a14e5205e3730ff704fcafb029b0254904031e6d",
+      "bytes": 236,
+      "original_sha256": "9edd40dd32562027e93d9a3ba7ec2acb28d140d06035c0c4fdddd9bbea2e1666",
+      "WorldServerTime": 1793621234,
+      "consumed_bits": 1888,
+      "zero_padding_bits": 0,
+      "target_entry": 0,
+      "Boolean": false
+    },
+    {
+      "phase": "B",
+      "source_sha256": "089909c9398d4a7ccab1942b6a653dd728b68eea9a47a5cc034cccf2923acfc8",
+      "bytes": 236,
+      "original_sha256": "0a9618025367b0816f9fbb4874cf2ab0f2f273cde04182b2eef7592e8e3dd013",
+      "WorldServerTime": 1793621236,
+      "consumed_bits": 1888,
+      "zero_padding_bits": 0,
+      "target_entry": 0,
+      "Boolean": true
+    },
+    {
+      "phase": "A2",
+      "source_sha256": "ce428ced679d327183e0a9d29021a4b1fdc71a192352fe622285dd3c931b5077",
+      "bytes": 236,
+      "original_sha256": "e90bd2b7d47200c5350869d8b2ee92649528a2906a564da72a1635689a46e4e5",
+      "WorldServerTime": 1793621236,
+      "consumed_bits": 1888,
+      "zero_padding_bits": 0,
+      "target_entry": 0,
+      "Boolean": false
+    }
+  ],
+  "sole_native_leaf": [
+    9,
+    "value",
+    1,
+    "value",
+    1,
+    "value",
+    0,
+    0,
+    "value",
+    1,
+    "value",
+    "fields",
+    0,
+    "value"
+  ],
+  "sole_wire_bit": [
+    757
+  ],
+  "A_equals_A2": true,
+  "clock_normalization": "Only WorldServerTime from independently admitted generated lifetimes",
+  "limits": [
+    "Private producer/generated whole-writer controls only; no gameplay, callback-execution or S01 runtime origin claim.",
+    "Actual cold S01, final effective-map last match, empty F16 parameters, higher override isolation, real death and owned lifetime/source guards remain live prerequisites."
+  ]
+}

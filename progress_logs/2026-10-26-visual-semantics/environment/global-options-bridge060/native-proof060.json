@@ -1,0 +1,117 @@
+{
+  "status": "independent conditional source-copy bridge only; no runtime/read/write/field grade",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "requested_edge": "Handler3338a0 r28 allocation versus effective-map rebuild getter71a338",
+  "spans": [
+    {
+      "role": "temporary_allocation_and_ctor",
+      "first": "003338b8",
+      "end_exclusive": "00333900",
+      "bytes": 72,
+      "sha256": "a0def2d20caa8dd8cf16467fd46d3cd148f6c66385487a47ad33380251adfd74",
+      "raw_hex": "3cc0012f306100703880297038a0003263fa000030c64180488d025d807d00003bc0000163db00002c0317b8408202b863bf0000838100746383000048b1a07963830000483e6b09"
+    },
+    {
+      "role": "actual_parameter_region_copy",
+      "first": "00333b30",
+      "end_exclusive": "00333b60",
+      "bytes": 48,
+      "sha256": "68986e018036287f4fc6da2f242ecb95a177053276e7fa3cf97536ad0c368ae1",
+      "raw_hex": "887f0683309f0008987c1250887f0684987c125188bf0685307c125898bc125288df068638a005f898dc12534866a825"
+    },
+    {
+      "role": "success_branch_to_static_options_copy",
+      "first": "00333cbc",
+      "end_exclusive": "00333d64",
+      "bytes": 168,
+      "sha256": "242cc021fca43a9f2433b47fc66350f8072617c6c0efb6f4ccfe90a49c2bee7b",
+      "raw_hex": "2c1f000041820160806100744bcf7e994bcf7e95887f06802c03000041820008635e000063a30000488bd1e12c0300004182004c63c30000635e00002c030000418200304bed564180c100743ce0018563a4000030c6125030e74e7038a000014bed6be12c03000041820008637e00002c1e000040820028480001344bde1f592c030000418200d82c1e000041820120887f06802c030000418200c43860297080810074481588f5"
+    },
+    {
+      "role": "static_options_object_initialization",
+      "first": "0048c664",
+      "end_exclusive": "0048c694",
+      "bytes": 48,
+      "sha256": "42e8753f4bae63340b08d867c848d441e9d65e26e295c3cb3599fbddcb3385a3",
+      "raw_hex": "3c6001c63f6001c6609e000033bbbf908863e9082c030000408200d03c60013f3be000003063b080339d00d0907bbf90"
+    },
+    {
+      "role": "whole_options_buffer_copy",
+      "first": "0048c74c",
+      "end_exclusive": "0048c764",
+      "bytes": 24,
+      "sha256": "75387a3134e4f4ee554569348fbb35a115fc654103b03caa7bb8cc4d1c10bd03",
+      "raw_hex": "307d000863c4000038a0297048511c29382100a04890c304"
+    },
+    {
+      "role": "registered_apply_callback",
+      "first": "00e5f3b0",
+      "end_exclusive": "00e5f3d4",
+      "bytes": 36,
+      "sha256": "7248fd2c842308d6a574880345950320dd9b420dba6704fc0f17fa6387a0b7a6",
+      "raw_hex": "f821ff917c0802a6f8010080306300084b8bad61e80100807c0803a6382100704e800020"
+    },
+    {
+      "role": "live_options_commit_copy",
+      "first": "0071a120",
+      "end_exclusive": "0071a178",
+      "bytes": 88,
+      "sha256": "205977beebc888f124763ab8102b1949ddf780f96525a6643d298d0c67b2f47a",
+      "raw_hex": "7c0802a64867e8f9f821ff71f80100a0607e00004b911a2d3fe001b33ca001b33860000163c4000080df886083a5886438a029609866000083ff8860307f00084828422163a30000309e296038a0001048284211807f000c"
+    },
+    {
+      "role": "effective_map_source_getter",
+      "first": "0071a338",
+      "end_exclusive": "0071a348",
+      "bytes": 16,
+      "sha256": "c638b0c85c8f679f46cb13cd4a5f3807548ca35362d9fe2a8e8b79034dd06faa",
+      "raw_hex": "3c6001b380638860306300084e800020"
+    },
+    {
+      "role": "opcode_allocator_wrapper",
+      "first": "00c03b2c",
+      "end_exclusive": "00c03b60",
+      "bytes": 52,
+      "sha256": "785231f6acf37203c09537bc9d101d439944bd67d219d184f8a040eb5968aed1",
+      "raw_hex": "7c0802a648194ef1f821ff81f8010090609e0000607f00007bc30020388000074b4d1f81907f000493df00003821008048194f28"
+    },
+    {
+      "role": "options_apply_vtable",
+      "first": "013eb080",
+      "end_exclusive": "013eb08c",
+      "bytes": 12,
+      "sha256": "147004c31a6e8311b50dc1ad9db377f32a5a6cf98da2fac9e72bb6e93298028b",
+      "raw_hex": "0184dee00185a1700185a178"
+    },
+    {
+      "role": "options_apply_opd",
+      "first": "0185a178",
+      "end_exclusive": "0185a180",
+      "bytes": 8,
+      "sha256": "a2ec0483e1ac0d508fc642bf452629200993b04cfe7158930ab656c5c53e788f",
+      "raw_hex": "00e5f3b001891798"
+    },
+    {
+      "role": "allocator_label_is_ascii",
+      "first": "012f4180",
+      "end_exclusive": "012f4195",
+      "bytes": 21,
+      "sha256": "9efa218eaab6ec13b39e8d57ef8b3d753b194f6c129341fde4a30f2ed419c3b8",
+      "raw_hex": "6368616e67655f776f726c645f6f7074696f6e7300"
+    }
+  ],
+  "result": [
+    "C03B2C allocates the requested temporary buffer and returns its pointer at caller stack+74. Handler3338A0 loads that distinct pointer into r28 and initializes it with71A404.012f4180 is ASCII change_world_options allocator label, not a type/schema object.",
+    "The S01 tail copy at333B34..5C writes source message+8 into r28+1258 for0x5f8 bytes. This provenance is the other worker's broader bridge; this independent receipt pins only the exact source/destination/count, without claiming all earlier wire-decoder joins.",
+    "71A338 returns live pointer L=*01b28860+8. It does not return r28. Therefore a direct pointer-equality or unadjusted allocation identity claim would be wrong.",
+    "On the branch through333D58..60,48C654 receives r28 from stack+74. It installs vtable013eb080 at static object T=01c5bf90 and copies exactly0x2970 bytes r28→T+8 (48C74C..758). The branch is gated by the preceding load/context result; this is not an unconditional handler-wide commit.",
+    "Registered T vtable+8/OPD0185a178 is E5F3B0. It adds8 to its object argument and calls71A120.71A120 copies0x2960 bytes from its input to L, using99E380 at71A160. Its separate16-byte tail copy to*01b28864 does not overlap the parameter region.",
+    "Accordingly the original r28+1258 region becomes L+1258 after that registered apply callback. The effective-map rebuild's count/entries at getter+125c/+1260 have exactly the same relative offsets, without an additional8-byte shift."
+  ],
+  "limits": [
+    "No assertion that E5F3B0 executed in any retained runtime, no observed native effective map, and no hot/cold Boolean effect. Normal registered callback and conditional successful-copy path are source-qualified only.",
+    "Opcode3→3338A0 dispatch and full S01 wire/loader origin remain owned by visual_gpu_runtime; no classification or status change from this independent receipt.",
+    "No schema/type claim from allocator label or matched buffer size. No type or namespace equivalence with F16 Parameters125.",
+    "No Go/source/runtime/Ghidra project mutation; canonical mapped native bytes only."
+  ]
+}

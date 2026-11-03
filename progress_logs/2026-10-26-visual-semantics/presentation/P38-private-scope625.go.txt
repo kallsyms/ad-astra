@@ -1,0 +1,101 @@
+package bap
+
+import (
+	"encoding/json"
+	"testing"
+	"time"
+)
+
+func markerStopRequest(action, name, baseline string) visualSemanticsProbeRequest {
+	return visualSemanticsProbeRequest{CaseID: action + "/" + baseline, Action: action,
+		Scope: "activity", Domain: "sequence", Catalog: "buried-city", Registry: 0xc588d132,
+		Family: 5, SensorName: name, BaselineID: baseline,
+		DeadlineUnixMilli: time.Now().Add(5 * time.Second).UnixMilli()}
+}
+
+func TestVisualMarkerStopScopeRefusesOtherRecipientsAndFields(t *testing.T) {
+	control := markerStopRequest("publish", "seq_d_penthouse_sfx01", "active17")
+	control.Field, control.Value = "/Marker", json.RawMessage("255")
+	if err := visualMarkerStopRequest(control); err != nil {
+		t.Fatal("ordinary stop control refused", err)
+	}
+	changes := map[string]func(*visualSemanticsProbeRequest){
+		"foreign catalog": func(r *visualSemanticsProbeRequest) { r.Catalog = "dark-within" },
+		"foreign controller": func(r *visualSemanticsProbeRequest) { r.SensorName = "seq_m_intro_s01" },
+		"foreign namespace": func(r *visualSemanticsProbeRequest) { r.Registry++ },
+		"main session": func(r *visualSemanticsProbeRequest) { r.Scope = "main" },
+		"arguments": func(r *visualSemanticsProbeRequest) { r.Field = "/Arguments/0" },
+		"unnamed marker": func(r *visualSemanticsProbeRequest) { r.Value = json.RawMessage("7") },
+		"arbitrary setup": func(r *visualSemanticsProbeRequest) { r.SetupState = json.RawMessage(`{"Marker":0}`) },
+	}
+	for name, change := range changes {
+		t.Run(name, func(t *testing.T) {
+			request := control
+			change(&request)
+			if err := visualMarkerStopRequest(request); err == nil {
+				t.Fatal("unqualified mutation accepted")
+			}
+		})
+	}
+}
+
+func TestVisualMarkerStopUsesOrdinaryWholeWriterAndStopClock(t *testing.T) {
+	mission := newBuriedCityAVTrial(t)
+	trial := mission.trial
+	session := trial.sessions[1]
+	key := StorySensorKey{0xc588d132, 5, 17}
+	fixture := visualProbeFixture{Registry: &Registry{sessions: map[string]*Session{session.id: session}},
+		Baselines: map[string]visualProbeBaseline{}}
+	// Late F5 controllers can be native constructor-only until their first
+	// ordinary command. Prime must publish its disclosed stopped baseline.
+	session.mu.Lock()
+	delete(session.selectedCore.MissionAuthority, key)
+	session.mu.Unlock()
+	apply := func(request visualSemanticsProbeRequest) any {
+		t.Helper()
+		request.ExpectedSessionID = session.id
+		result, err := fixture.apply(request)
+		if err != nil {
+			t.Fatal(request.Action, err)
+		}
+		return result
+	}
+	mark := trial.Mark()
+	apply(markerStopRequest("prime", "seq_d_penthouse_sfx01", "prime17"))
+	apply(markerStopRequest("capture", "seq_d_penthouse_sfx01", "stopped17"))
+	start := markerStopRequest("publish", "seq_d_penthouse_sfx01", "stopped17")
+	start.Field, start.Value = "/Marker", json.RawMessage("0")
+	apply(start)
+	before := len(trial.Observations())
+	refused := markerStopRequest("prime", "seq_d_penthouse_sfx01", "late-prime")
+	refused.ExpectedSessionID = session.id
+	if _, err := fixture.apply(refused); err == nil || len(trial.Observations()) != before {
+		t.Fatal("prime overwrote an active retained controller")
+	}
+	apply(markerStopRequest("capture", "seq_d_penthouse_sfx01", "active17"))
+	stop := markerStopRequest("publish", "seq_d_penthouse_sfx01", "active17")
+	stop.Field, stop.Value = "/Marker", json.RawMessage("255")
+	apply(stop)
+	var states []retailPresentationObservation
+	for _, row := range trial.Observations()[mark:] {
+		if row.Role == 1 && row.Key == key && !row.Refresh {
+			states = append(states, row)
+		}
+	}
+	if len(states) != 3 {
+		t.Fatalf("ordinary writer did not emit prime/start/stop: %+v", states)
+	}
+	for index, marker := range []uint8{255, 0, 255} {
+		state := states[index].State
+		if state.Marker != marker || len(state.Arguments) != 0 || state.Source != nullSensorReference() {
+			t.Fatal("whole writer changed held companions", states[index])
+		}
+		if marker == 255 && state.StartTick != -1 || marker == 0 && state.StartTick != int32(states[index].Header-1) {
+			t.Fatal("ordinary activation/stop sampling was bypassed", states[index])
+		}
+	}
+	retained := session.selectedCore.MissionAuthority[key].(SequenceSensorState)
+	if retained.Marker != 255 || retained.StartTick != -1 {
+		t.Fatal("whole stop was not committed to the owned authority", retained)
+	}
+}

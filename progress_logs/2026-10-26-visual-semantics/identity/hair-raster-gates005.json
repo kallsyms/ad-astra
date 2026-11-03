@@ -1,0 +1,152 @@
+{
+  "id": "identity-hair-recorded-raster-gates005",
+  "date": "2026-10-31",
+  "status": "Recorded-state finite exclusion; no visible/name acceptance",
+  "capture": "hair-rsx001/capture.rrc.gz",
+  "prior": "hair-write-state-followup004.json",
+  "draws": [
+    {
+      "draw": 7094,
+      "registers": {
+        "stencil_enable": {
+          "method": "0328",
+          "raw": "00000001"
+        },
+        "stencil_func": {
+          "method": "0330",
+          "raw": "00000202"
+        },
+        "stencil_ref": {
+          "method": "0334",
+          "raw": "00000024"
+        },
+        "stencil_read_mask": {
+          "method": "0338",
+          "raw": "00000004"
+        },
+        "two_sided_stencil": {
+          "method": "0348",
+          "raw": "00000001"
+        },
+        "back_stencil_func": {
+          "method": "0350",
+          "raw": "00000202"
+        },
+        "back_stencil_ref": {
+          "method": "0354",
+          "raw": "00000024"
+        },
+        "back_stencil_read_mask": {
+          "method": "0358",
+          "raw": "00000004"
+        },
+        "depth_bounds_enable": {
+          "method": "0380",
+          "raw": "00000000"
+        },
+        "depth_bounds_min": {
+          "method": "0384",
+          "raw": "00000000"
+        },
+        "depth_bounds_max": {
+          "method": "0388",
+          "raw": "3f800000"
+        },
+        "scissor_x": {
+          "method": "08c0",
+          "raw": "10000000"
+        },
+        "scissor_y": {
+          "method": "08c4",
+          "raw": "10000000"
+        },
+        "cull_face": {
+          "method": "1830",
+          "raw": "00000405"
+        },
+        "front_face": {
+          "method": "1834",
+          "raw": "00000901"
+        },
+        "cull_enable": {
+          "method": "183c",
+          "raw": "00000000"
+        }
+      }
+    },
+    {
+      "draw": 10284,
+      "registers": {
+        "stencil_enable": {
+          "method": "0328",
+          "raw": "00000000"
+        },
+        "stencil_func": {
+          "method": "0330",
+          "raw": "00000207"
+        },
+        "stencil_ref": {
+          "method": "0334",
+          "raw": "00000024"
+        },
+        "stencil_read_mask": {
+          "method": "0338",
+          "raw": "00000000"
+        },
+        "two_sided_stencil": {
+          "method": "0348",
+          "raw": "00000000"
+        },
+        "back_stencil_func": {
+          "method": "0350",
+          "raw": "00000207"
+        },
+        "back_stencil_ref": {
+          "method": "0354",
+          "raw": "00000024"
+        },
+        "back_stencil_read_mask": {
+          "method": "0358",
+          "raw": "00000000"
+        },
+        "depth_bounds_enable": {
+          "method": "0380",
+          "raw": "00000000"
+        },
+        "depth_bounds_min": {
+          "method": "0384",
+          "raw": "00000000"
+        },
+        "depth_bounds_max": {
+          "method": "0388",
+          "raw": "3f800000"
+        },
+        "scissor_x": {
+          "method": "08c0",
+          "raw": "10000000"
+        },
+        "scissor_y": {
+          "method": "08c4",
+          "raw": "10000000"
+        },
+        "cull_face": {
+          "method": "1830",
+          "raw": "00000405"
+        },
+        "front_face": {
+          "method": "1834",
+          "raw": "00000901"
+        },
+        "cull_enable": {
+          "method": "183c",
+          "raw": "00000001"
+        }
+      }
+    }
+  ],
+  "scope": "Existing exact RRC/FIFO reconstruct helpers reused. No capture, full renderer or field trial.",
+  "limits": [
+    "Depth/stencil contents, triangle coverage/winding, scissor overlap, later passes and final composition are not reconstructed.",
+    "Non-NEVER comparison and nonzero scissor do not prove any fragment survived."
+  ]
+}

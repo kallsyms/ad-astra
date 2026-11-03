@@ -1,0 +1,76 @@
+{
+  "trace_sha256": "a14baffd624766cab0694d34daf14cab1c70ae68b2223c169df4cdd8499fd9a5",
+  "decoder_contract": "Existing strict S05 framing; ActivityScoreboard marshal schema in v2/internal/bap/activity_scoreboard.go: reset+authority, Players/Teams/Totals/Unknown4438/DefinitionHash presence, ClockReference presence, biased32 Ticks, optional WorldID.",
+  "records": [
+    {
+      "leg": "U",
+      "frame_order": 268,
+      "sensor_sequence": 259,
+      "record": {
+        "key": "24c67333",
+        "variant": 15,
+        "index": 0,
+        "bits": 41,
+        "sha256": "c676f6b120a95965e68b0d0fcf81ea0611bc0b0712950234e06484f22ad50a86",
+        "payload_hex": "418000003c00"
+      },
+      "ticks": 60,
+      "world_id_present": false,
+      "other_optional_fields_present": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding_zero_bits": 7
+    },
+    {
+      "leg": "A",
+      "frame_order": 320,
+      "sensor_sequence": 436,
+      "record": {
+        "key": "24c67333",
+        "variant": 15,
+        "index": 0,
+        "bits": 41,
+        "sha256": "d561a3973600cb3727a9fd13664be8252dfff9c93f33a7393d56d41c67f454ed",
+        "payload_hex": "41800000ed00"
+      },
+      "ticks": 237,
+      "world_id_present": false,
+      "other_optional_fields_present": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding_zero_bits": 7
+    },
+    {
+      "leg": "B",
+      "frame_order": 326,
+      "sensor_sequence": 476,
+      "record": {
+        "key": "24c67333",
+        "variant": 15,
+        "index": 0,
+        "bits": 41,
+        "sha256": "48cb919fa1470bd442ffc0fda6b6703f19b290d58d592f96c6dd2e0d3da93d80",
+        "payload_hex": "418000011500"
+      },
+      "ticks": 277,
+      "world_id_present": false,
+      "other_optional_fields_present": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "padding_zero_bits": 7
+    }
+  ],
+  "interpretation": "The sole companion is ordinary monotonic scoreboard ClockReference ticks; WorldID and all nonclock fields are omitted, retaining predecessor values. Whole S05 streams are not claimed to differ by one bit: that claim applies to the complete selected F4 records."
+}

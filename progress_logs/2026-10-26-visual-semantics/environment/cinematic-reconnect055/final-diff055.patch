@@ -1,0 +1,262 @@
+--- a/v2/internal/bap/mission_world_publication.go
++++ b/v2/internal/bap/mission_world_publication.go
+@@ -15,9 +15,9 @@
+ 	index  int
+ 	state  CinematicSensorState
+ 	intent cinematicCommandIntent
+-	// An observed Ended incident may follow a partially written activation.
+-	// Its frozen sample survives restoration of an earlier inactive baseline.
+-	pendingActivation *int32
++	// The owning command fixes this sample on first preparation. Transport
++	// rebasing and feedback after a partial write retain the same activation.
++	activation *int32
+ }
+ 
+ // Cinematic starts use the final sensor publication tick even before gameplay
+@@ -29,7 +29,8 @@
+ 		return nil, fmt.Errorf("cinematic stage lacks a valid clock or preceding authority")
+ 	}
+ 	changed := make(map[StorySensorKey]missionSensorState, len(s.cinematics))
+-	for _, command := range s.cinematics {
++	for index := range s.cinematics {
++		command := &s.cinematics[index]
+ 		if command.index < 0 || command.index >= len(records) || records[command.index].Key.Variant != 6 {
+ 			return nil, fmt.Errorf("cinematic stage has invalid record index")
+ 		}
+@@ -41,10 +42,13 @@
+ 			// The owning command/whole-write plan authorizes this start. Its
+ 			// frozen publication tick is stable across retries; a wire flag is
+ 			// not evidence that a different command may reuse an activation.
+-			next.Unknown00 = int32(publication - 1)
++			if command.activation == nil {
++				command.activation = resourcePointer(int32(publication - 1))
++			}
++			next.Unknown00 = *command.activation
+ 		case cinematicStop:
+-			if command.pendingActivation != nil {
+-				next.Unknown00 = *command.pendingActivation
++			if command.activation != nil {
++				next.Unknown00 = *command.activation
+ 			} else if exists && (old.Unknown08 || len(old.Unknown18) != 0) {
+ 				next.Unknown00 = old.Unknown00
+ 			} else {
+--- a/v2/internal/bap/guardian_startup_publication.go
++++ b/v2/internal/bap/guardian_startup_publication.go
+@@ -226,7 +226,7 @@
+ 		}
+ 		command := missionCinematicPublication{index: len(stages.current) - 1, state: movie, intent: observed.lifecycle.commandIntent()}
+ 		if observed.activationKnown {
+-			command.pendingActivation = resourcePointer(observed.activation)
++			command.activation = resourcePointer(observed.activation)
+ 		}
+ 		stages.cinematics = append(stages.cinematics, command)
+ 		publication.states[key] = observed.state
+--- a/v2/internal/bap/mission_cinematic.go
++++ b/v2/internal/bap/mission_cinematic.go
+@@ -47,6 +47,9 @@
+ 	playing    bool
+ 	movie      CinematicSensorState
+ 	feedback   cinematicFeedback
++	// Native feedback may precede the activation's whole-write receipt.
++	// Keep that exact prepared authority separate from the desired feedback.
++	activation *CinematicSensorState
+ 	delivered  *uint32
+ 	returned   bool
+ 	completed  bool
+@@ -205,18 +208,25 @@
+ 	if definition.LifetimeUnknown02 != nil {
+ 		life.Unknown02 = *definition.LifetimeUnknown02
+ 	}
+-	if err := a.projectStoryCommands(ctx, activationID, []storySensorCommand{
++	publicationErr := a.projectStoryCommands(ctx, activationID, []storySensorCommand{
+ 		{Role: 1, Registry: storyCommonRegistry, Name: "lifetime", Family: 16, State: life},
+ 		{Role: 1, Registry: definition.Registry, Name: definition.SensorName, Family: 6, State: movie, Cinematic: cinematicStart},
+-	}); err != nil {
+-		return err
+-	}
+-	s.mu.Lock()
+-	if state.feedback.Lifecycle == cinematicIdle {
++	})
++	s.mu.Lock()
++	if state.activation == nil && s.selectedCore == state.core &&
++		(a.storyPending[activationID] != nil || a.storyApplied[activationID]) {
++		if prepared, ok := coreMissionCinematic(state.core, state.key); ok && prepared.Unknown08 {
++			state.activation = resourcePointer(prepared)
++		}
++	}
++	if publicationErr == nil && state.feedback.Lifecycle == cinematicIdle {
+ 		state.movie, _ = s.selectedCore.MissionAuthority[state.key].(CinematicSensorState)
+ 		state.feedback.Lifecycle = cinematicPlaying
+ 	}
+ 	s.mu.Unlock()
++	if publicationErr != nil {
++		return publicationErr
++	}
+ 	state.playing = true
+ 	return nil
+ }
+@@ -251,6 +261,7 @@
+ 			if s.selectedCore == state.core {
+ 				if movie, ok := state.core.MissionAuthority[state.key].(CinematicSensorState); ok && movie.Unknown08 {
+ 					state.movie = movie
++					state.activation = resourcePointer(movie)
+ 					state.feedback.Lifecycle = cinematicPlaying
+ 				}
+ 			}
+@@ -302,10 +313,18 @@
+ 		// admission and recover this exact typed movie before it owns feedback.
+ 		// A fresh core, another character or a constructor default is insufficient.
+ 		movie, retained := coreMissionCinematic(core, state.key)
++		expected := state.movie
++		if state.delivered == nil && state.activation != nil &&
++			a.storyApplied["cinematic-playing/"+state.commandID] {
++			// Recovery first completes the original activation's whole write.
++			// Owned feedback waiting behind it is published only after fresh
++			// admission transfers this exact activation to the replacement.
++			expected = *state.activation
++		}
+ 		valid := core != nil && !s.closed.Load() && !core.PeerWithdrawn && core.Published && core.ClientSceneInitialized &&
+ 			core.Role == SelectedAccountPrimaryStream && core.Selection == state.core.Selection && core.Catalog == state.core.Catalog &&
+ 			core.Join.Identity.CharacterKey == state.owner && core.Story != nil && core.Story.PlayerReadmission && core.Story.Started &&
+-			retained && reflect.DeepEqual(movie, state.movie)
++			retained && reflect.DeepEqual(movie, expected)
+ 		if !valid {
+ 			s.mu.Unlock()
+ 			return errStoryStreamPending
+@@ -316,6 +335,10 @@
+ 	if !state.playing {
+ 		if !a.storyApplied["cinematic-playing/"+state.commandID] {
+ 			return nil
++		}
++		if !state.feedback.Observed && state.activation != nil {
++			state.movie = *state.activation
++			state.feedback.Lifecycle = cinematicPlaying
+ 		}
+ 		state.playing = true
+ 	}
+--- /dev/null
++++ b/v2/internal/bap/cinematic_partial_replacement_test.go
+@@ -0,0 +1,123 @@
++package bap
++
++import (
++	"errors"
++	"io"
++	"reflect"
++	"testing"
++)
++
++func TestMissionCinematicPartialActivationFeedbackThenReplacement(t *testing.T) {
++	for _, trial := range []struct {
++		name  string
++		event uint16
++	}{
++		{"no-feedback", 0},
++		{"started", IncidentCinematicStarted},
++		{"ended", IncidentCinematicEnded},
++		{"retired", IncidentCinematicRetired},
++	} {
++		t.Run(trial.name, func(t *testing.T) {
++			previous, join := laterMoonCinematicTrial(t, false)
++			if _, err := drainLaterMovie(t, previous, false); !errors.Is(err, errStoryStreamPending) {
++				t.Fatal("prepare movie scene", err)
++			}
++			activity, state := previous.activity, previous.activity.cinematic
++			advanceLaterMovieRequest(t, previous, movieCurrentRequest(join, 25, EmptyDefinitionHash))
++			advanceLaterMovieRequest(t, previous, startupPlayerRequest(t, join, 3, 1, true, true))
++			advanceLaterMovieRequest(t, previous, startupLoadRequest(join, 3, state.definition.Scene))
++			advanceLaterMovieRequest(t, previous, startupLoadRequest(join, 0, state.definition.Scene))
++			if _, err := drainLaterMovie(t, previous, true); !errors.Is(err, io.ErrClosedPipe) || state.playing {
++				t.Fatal("partial activation claimed a complete playback receipt", err)
++			}
++			activation, ok := coreMissionCinematic(previous.selectedCore, state.key)
++			if !ok || !activation.Unknown08 {
++				t.Fatal("failed activation did not retain its prepared authority")
++			}
++			if trial.event != 0 {
++				feedback := cinematicRequest(t, join, trial.event, 31, state.owner, state.key)
++				if _, err := runCinematicStoryRequest(t, previous, feedback, true); !errors.Is(err, io.ErrClosedPipe) {
++					t.Fatal("retain owned feedback behind failed activation", err)
++				}
++				if !state.feedback.Observed || state.feedback.LastSerial == nil || *state.feedback.LastSerial != 31 ||
++					state.playing || state.completed || state.delivered != nil {
++					t.Fatal("feedback advanced without its whole-write receipt")
++				}
++			}
++			wanted := state.movie
++			if trial.event == 0 {
++				wanted = activation
++			}
++			oldCore := state.core
++			replacement, written := cinematicReplacementWithWrites(t, previous, join)
++			written = append(written, prepareCinematicReadmission(t, replacement, join)...)
++			ordinal := replacement.selectedCore.Load.Goal.Index >> 3
++			written = append(written, cinematicReadmissionRequest(t, replacement, startupPlayerRequest(t, join, ordinal, 200, true, false))...)
++			if state.core != oldCore || replacement.selectedCore.Story.Started {
++				t.Fatal("Ready-only replacement inherited cinematic ownership")
++			}
++			started := cinematicReadmissionRequest(t, replacement, startupPlayerRequest(t, join, ordinal, 201, true, true))
++			requireCinematicReadmissionAck(t, replacement, started)
++			written = append(written, started...)
++			ordinary := NewSelectedAccountRequest(join.ServiceToken, SAActivityClientKeepaliveRequest, nil, 0)
++			for range 3 {
++				written = append(written, cinematicReadmissionRequest(t, replacement, ordinary)...)
++			}
++			current, ok := coreMissionCinematic(replacement.selectedCore, state.key)
++			if !ok || !reflect.DeepEqual(current, wanted) || state.core != replacement.selectedCore || !state.playing || len(activity.storyPending) != 0 {
++				t.Fatalf("replacement lost activation or feedback: activation=%d current=%+v wanted=%+v oldCore=%v playing=%v delivered=%v pending=%d",
++					activation.Unknown00, current, wanted, state.core == oldCore, state.playing, state.delivered, len(activity.storyPending))
++			}
++			if trial.event == 0 {
++				if state.feedback.Observed || state.delivered != nil || state.feedback.LastSerial != nil || state.feedback.Lifecycle != cinematicPlaying {
++					t.Fatal("replacement invented feedback or lost the active command")
++				}
++			} else if state.delivered == nil || *state.delivered != 31 || state.feedback.LastSerial == nil || *state.feedback.LastSerial != 31 {
++				t.Fatal("replacement lost its owned feedback receipt")
++			}
++			starts := 0
++			for _, batch := range written {
++				for _, row := range feedbackBatchRows(t, batch) {
++					if row.RowKind != SASensorAuthUpdate {
++						continue
++					}
++					parsed, err := parseSensorInitializationRecords(row.Body)
++					if err != nil {
++						t.Fatal(err)
++					}
++					for _, record := range parsed.Records {
++						if record.Key != state.key {
++							continue
++						}
++						if record.Bits < 2 {
++							t.Fatal("truncated cinematic record")
++						}
++						if bitAt(record.Data, 1) == 0 {
++							continue // Registration/sense-only rows carry no authority.
++						}
++						movie, err := readCinematicSensorRecord(record.initialSensorRecord)
++						if err != nil {
++							t.Fatal(err)
++						}
++						if movie.Unknown08 {
++							starts++
++							if !reflect.DeepEqual(movie, activation) {
++								t.Fatal("replacement resampled the original activation", movie, activation)
++							}
++						}
++					}
++				}
++			}
++			if starts == 0 {
++				t.Fatal("replacement did not write the frozen activation")
++			}
++			wantRetirements := float64(0)
++			if trial.event == IncidentCinematicRetired {
++				wantRetirements = 1
++			}
++			if state.completed != (trial.event == IncidentCinematicRetired) || activity.game.Snapshot().State["retirements"] != wantRetirements {
++				t.Fatal("replacement lost once-only retirement policy")
++			}
++		})
++	}
++}

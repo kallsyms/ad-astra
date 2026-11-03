@@ -1,0 +1,58 @@
+{
+  "id": "infrastructure.native_liveness.position015.monitor_receipts",
+  "host": "a7950x",
+  "status": "Both read-only monitors closed; no independent semantic/application result",
+  "monitors": [
+    {
+      "name": "native-liveness-position015-001",
+      "root": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/evidence/infrastructure/native-liveness-position015-001",
+      "manifest_sha256": "6ebf7688431016cecf3409b4e31685b33d0fa75a332c77ecfd790cb03088bfc3",
+      "files": 6,
+      "bytes": 2213204,
+      "finished": {
+        "time": 1793211267.3146257,
+        "duration_s": 251.02057456970215,
+        "triggered": false,
+        "last_CFA_by_connection": {},
+        "client_or_server_control": false
+      }
+    },
+    {
+      "name": "native-liveness-position015-002",
+      "root": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/evidence/infrastructure/native-liveness-position015-002",
+      "manifest_sha256": "c0c9d48951a39709e2bf931b7a478cdf76557c7be22c47613efa4f1d8e4b3aad",
+      "files": 5,
+      "bytes": 10690597,
+      "finished": {
+        "time": 1793212181.3276525,
+        "duration_s": 716.0536465644836,
+        "triggered": false,
+        "last_CFA_by_connection": {
+          "0": 1793212177.1419895
+        },
+        "client_or_server_control": false
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "monitor": "001",
+      "host_pid": 825015,
+      "native_pid": 736,
+      "start_ticks": "138662661",
+      "scope": "Startup-only alternate-ELF scan; no main CFA, no heartbeat baseline or UI liveness conclusion."
+    },
+    {
+      "monitor": "002",
+      "host_pid": 829405,
+      "native_pid": 677,
+      "start_ticks": "138716041",
+      "scope": "After owner/root-approved private RO-view restart,93mainCFAs and no automated heartbeat-gap trigger; final age4.185s at nativeZ. UI/field outcomes remain controller/root evidence."
+    }
+  ],
+  "listed_files": 11,
+  "listed_bytes": 12903801,
+  "controls": "No PINE/RSP, native memory write, button, client/server signal or configuration change by infrastructure; only guarded /proc, packet metadata and diagnostic host reads.",
+  "storage_limit": "Sealed on owner's7950evidence path, not claimed already NAS-archived. Owner should include or separately archive these folders and hashes without changing an already immutable bundle.",
+  "canonical_status_changes": 0
+}

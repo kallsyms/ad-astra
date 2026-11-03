@@ -1,0 +1,113 @@
+{
+  "status": "bounded native Tier downstream extension, no runtime",
+  "prior": "../../actors/activity-variable-downstream-review-001.json",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "boot_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "additional_gate": {
+    "key": "c990281a",
+    "slot": "01addb18",
+    "initialized_at": "0045c174",
+    "exact_FNV1_preimage": "enable_challenge",
+    "wordlist": ".d1/quicktag-src/wordlist.txt.zst",
+    "wordlist_sha256": "2a13a43e90925ab928cda43df2afa054515c0b3719ab002cadeedcdbe1b006ef",
+    "single_key_query_entries": 4449879,
+    "preimage_not_retail_literal_proof": true,
+    "absent_in_exact_startup_asset": true,
+    "startup_asset_sha256": "f34c3749d4ff9622e9c2aaedd0e49663c2f1bc3f4199369aa513d215e4e8b3ec",
+    "absence_not_global_claim": true
+  },
+  "interface": {
+    "vtable": "013e9280",
+    "offset": "48",
+    "opd": "018575a8",
+    "method": "003ece58",
+    "installed_at": "01acc998",
+    "installer": "003ed054",
+    "method_calls": "00723cd4 ->0045c088; no actual authored invocation claimed"
+  },
+  "spans": [
+    {
+      "role": "scalar_setter",
+      "start": "0072a758",
+      "stop_exclusive": "0072a7e0",
+      "bytes": 136,
+      "sha256": "45611fc8da35ddbef028ce0cac8f0843e9c2995a80904fa79313aa4e4befd53c",
+      "raw_hex": "f821ff917c0802a6f801008060640000806425b8d02426782c03ffff4182005c3ca001897c646e70546304fe548674be80a56d5060c603ff7cc420385484303280a500007c8520147884002080a400307c6329d680a40010808400347c6518147865002080a500087ca420387c641810786300204bc004f1e80100807c0803a6382100704e800020",
+      "boot_equal": true
+    },
+    {
+      "role": "guarded_object_field_writer",
+      "start": "0032acbc",
+      "stop_exclusive": "0032ad2c",
+      "bytes": 112,
+      "sha256": "e739b014091cdd0015fc61ac860204de3543c93b7bf59b90555dba5630d2916d",
+      "raw_hex": "7c0802a63181fff848a6de1948a6de61f821ff81f8010090607f00003c6001a2ffe00890388000013063113880bf001c54a6edba2c85ffff54a506fe7c8428307c63302e7c6320382c030000418200144186000c807f00144bebc619d3ff1378382100803181fff848a6de5548a6deb0",
+      "boot_equal": true
+    },
+    {
+      "role": "gated_scalar_accessor",
+      "start": "0045c088",
+      "stop_exclusive": "0045c148",
+      "bytes": 192,
+      "sha256": "1e8f16423f370fe7dcb7ba670f8aac3b4e0632be4a2b5c4730ebcb3129eb94f6",
+      "raw_hex": "7c0802a63181fff84893ca4d4893ca95f821ff71f80100a03c800004607f00003884bf2030610070c3e40000487baf05806100702c030000408200743c8001ad306100748084db18908100744bdb7d852c030000418200583c80018f80840b7080a30004808400007c8428102c0400004082003c886300082c030000418200304bd3e2993c8001b357e5043e1ca5293080849450808400047c84281478840020c02426784bd6b971ffe00890fc20f890382100903181fff84893ca394893ca94",
+      "boot_equal": true
+    },
+    {
+      "role": "additional_boolean_initializer",
+      "start": "0045c148",
+      "stop_exclusive": "0045c17c",
+      "bytes": 52,
+      "sha256": "f4b287725588dc8c69aa2b5ce9f3827cb0e12f80ab6b571523609b3bad0d86ab",
+      "raw_hex": "386000013ca001ad7c6300343cc001ad5463dffe3ce0c990686300013c8001ad60e7281a9065db109066db1490e4db184e800020",
+      "boot_equal": true
+    },
+    {
+      "role": "interface_scalar_accessor",
+      "start": "003ece58",
+      "stop_exclusive": "003ece98",
+      "bytes": 64,
+      "sha256": "edb232e5d1caf6fadd9b1c4d941c96e3aa07a4472622249340ba133e2cd7d5b0",
+      "raw_hex": "7c0802a6489abccdf821ff81f80100903c60000438a3bf2060830000c3e5000048336e5d2c03ffff4182000c4806f205ffe00890fc20f89038210080489abd44",
+      "boot_equal": true
+    },
+    {
+      "role": "interface_vtable_install",
+      "start": "003ed038",
+      "stop_exclusive": "003ed05c",
+      "bytes": 36,
+      "sha256": "3a493fd58e972f9c289b24fdaffd59a58f3a08442252b1c3765640fb5b3e29ca",
+      "raw_hex": "3c80013f686300019148c98c3ca001ad308492809069c990906bc9949085c9984e800020",
+      "boot_equal": true
+    },
+    {
+      "role": "known_owner_scalar_adapter",
+      "start": "0039b5a0",
+      "stop_exclusive": "0039b5dc",
+      "bytes": 60,
+      "sha256": "2405b6e88a9b0b4921b5aea84fbb5de6dcfc85ed1c4429ba194dcf9ab513517b",
+      "raw_hex": "7c0802a6489fd585f821ff81f80100903c8000043884bf20c3e40000483887192c03ffff4182000c480c0ac1ffe00890fc20f89038210080489fd600",
+      "boot_equal": true
+    },
+    {
+      "role": "copied_scalar_restore",
+      "start": "00328d54",
+      "stop_exclusive": "00328d88",
+      "bytes": 52,
+      "sha256": "71dbae30804f52a1bea329aceb04e857d4973ac7175517b32f031d8ba226f96a",
+      "raw_hex": "63e3000063c4000038a01390486756213c6001b3809f11607c8407b4806394504bde97dd2c0300004182000cc03e1378484019d5",
+      "boot_equal": true
+    },
+    {
+      "role": "tier_getter",
+      "start": "00c16fb8",
+      "stop_exclusive": "00c17050",
+      "bytes": 152,
+      "sha256": "7a9c706ab39455e9c61a58dcf8effc3cae0cd00a167a51510e164be9c8588bfe",
+      "raw_hex": "7c0802a648181a65f821ff71f80100a03c8001c1607f0000306100703bc0000080847970908100704b5fcfc92c0300004182005c3c80018e80a4ed5c8083000480a500007ca520102c050000408200108bc300087fde0774480000343ca0018f80a50b8c80a500007c8520102c0400004082001c806300082c8300032c0300004c402342418200087c7e077493df00003821009048181a38",
+      "boot_equal": true
+    }
+  ],
+  "runtime_requests": 0
+}

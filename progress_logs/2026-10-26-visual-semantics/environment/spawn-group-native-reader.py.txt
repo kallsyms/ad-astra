@@ -1,0 +1,142 @@
+"""Independent native-schema and authored-point audit of three closed trials."""
+from pathlib import Path
+import hashlib
+import json
+import math
+import sys
+
+SOURCE = Path("/tmp/d1-visual-semantics-20261026/environment-spawn-source")
+sys.path.insert(0, str(SOURCE / "tools"))
+from analyze_story_sensors import frames, sensor_records
+from decode_bap_schema_bits import ElfImageClient
+from decode_service_select import decode_service_select
+from offline_schema_record import NativeSchemaReader
+from package_encounter_graph import spawn_points
+
+ROOT = Path("/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001")
+ELF = Path("/home/nickgregory/d1-strikes-20261008/game/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf")
+EXPECTED = {
+    "a1": ("ce0c5a6f25f9d9ee11307cc9e45d1e18f8a8f0ce92f4559cc8cbe3a9dda7b7a7", 0x73253222),
+    "b": ("b8cd38558e7962a27944168572dd5dca5a5514dddb011f1b9170a67afd348483", 0x0c76999d),
+    "a2": ("126a59a672e01d2e425ed17d34a7e91f14a815b11c175cf1014082cf208f4d0c", 0x73253222),
+}
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def field(fields, offset):
+    matches = [entry for entry in fields if entry["offset"] == offset]
+    assert len(matches) == 1 and matches[0]["present"]
+    return matches[0]["value"]
+
+
+def differences(a, b):
+    assert [entry["offset"] for entry in a] == [entry["offset"] for entry in b]
+    return [dict(native_offset=x["offset"], reference=x["value"], treatment=y["value"])
+            for x, y in zip(a, b) if x != y]
+
+
+assert sha(ELF) == "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c"
+native = NativeSchemaReader(ElfImageClient(ELF, 0x10000))
+from verify_bubble_roundtrip import Bits
+
+fixture = json.loads((SOURCE / "tools/tests/fixtures/crota-spawn-points.json").read_text())
+blob = bytes.fromhex(fixture["hex"])
+assert hashlib.sha256(blob).hexdigest() == fixture["sha256"] == "8b5cf5067fddd24f0e84ae508df9ee1411000356a02bd5a5685d183cfbe924cb"
+points = spawn_points(blob)
+assert len(points) == 45
+groups = {f"{value:08x}": [point for point in points if point["name_hash"] == f"{value:08x}"]
+          for value in (0x73253222, 0x0c76999d)}
+assert all(len(points) == 6 for points in groups.values())
+out = {"elf_sha256": sha(ELF), "authored_point_table_sha256": fixture["sha256"], "trials": {}, "matched_phase_differences": []}
+for case, (trace_hash, expected_group) in EXPECTED.items():
+    trial = ROOT / ("spawn-group-" + case)
+    trace = trial / "server/closed-evidence/decrypted_bap.jsonl"
+    assert sha(trace) == trace_hash
+    records, requests = [], []
+    for connection, row in frames(trace):
+        payload = bytes.fromhex(row["payload_hex"])
+        meta = dict(frame=row["frame_order"], time=row["frame_ts"], connection=connection,
+                    context=row["context"], payload_sha256=hashlib.sha256(payload).hexdigest())
+        if row["id"] == 6 and row["direction"] == "client_to_server":
+            try:
+                decoded = decode_service_select(payload)
+            except (ValueError, EOFError) as error:
+                requests.append(dict(meta, error=str(error)))
+            else:
+                requests.append(dict(meta, **decoded))
+        if row["id"] != 9 or len(payload) < 17 or int.from_bytes(payload[9:13], "big") != 5:
+            continue
+        assert len(payload) == 17 + int.from_bytes(payload[13:17], "big")
+        stream = sensor_records(payload[17:], include_payload=True)
+        for record in stream["records"]:
+            if (record["key"], record["variant"], record["index"]) != ("24c67333", 16, 3):
+                continue
+            reader = Bits(bytes.fromhex(record["payload_hex"]))
+            reset, present = reader.u(1), reader.u(1)
+            assert present == 1
+            fields = native.read(reader, 0x808008a3)
+            assert reader.pos == record["bits"]
+            if field(fields, "4") - 0x80000000 != 4:
+                continue
+            assert field(fields, "c") - 0x80000000 == 4
+            assert field(fields, "4c8") - 1 == 32 and field(fields, "4cc") == expected_group
+            records.append(dict(meta, reset=reset, bits=record["bits"], record_hex=record["payload_hex"],
+                epoch=stream["epoch"], sequence=stream["sequence"], phase=field(fields, "0") - 1,
+                native_fields=fields, group=f"{expected_group:08x}"))
+    desired = [request for request in requests if request.get("descriptor", {}).get("resolved_activity_index") == 15]
+    assert desired and all(request["descriptor"]["checkpoint_ordinal"] == 4 for request in desired)
+    assert records
+    watch = json.loads((trial / "server/landing-watch-result.json").read_text())
+    assert watch["status"] == "landing-captured-before-controller-or-memory-write" and watch["mutations"] == []
+    metrics = []
+    for sample in watch["samples"]:
+        pose = sample["pose"]
+        choices = groups[f"{expected_group:08x}"]
+        distance = lambda point: math.dist(pose["position"][:2], point["position"][:2])
+        point = min(choices, key=distance)
+        other = groups["0c76999d" if expected_group == 0x73253222 else "73253222"]
+        q, r = pose["quaternion"], point["rotation"]
+        cosine = abs(sum(a * b for a, b in zip(q, r))) / math.sqrt(sum(v * v for v in q) * sum(v * v for v in r))
+        angular_error = 2 * math.acos(min(1, cosine))
+        delta_z = pose["position"][2] - point["position"][2]
+        assert distance(point) < 0.05 and abs(delta_z) < 1 and angular_error < 0.001
+        metrics.append(dict(time=sample["time"], position=pose["position"], quaternion=q,
+            camera=pose["camera"], physics=pose["physics"], authored_point=point,
+            horizontal_error_metres=distance(point), settled_z_offset_metres=delta_z,
+            opposite_group_horizontal_distance=min(distance(candidate) for candidate in other),
+            sign_equivalent_quaternion_error_radians=angular_error))
+    images = [{"path": str(trial / f"client/landing-{index:02d}.png"),
+               "sha256": sha(trial / f"client/landing-{index:02d}.png")} for index in (1, 2)]
+    out["trials"][case] = dict(trace=str(trace), trace_sha256=trace_hash,
+        preparation=json.loads((trial / "server/preparation.json").read_text()),
+        service_select_requests=requests, records=records, landing_metrics=metrics, images=images,
+        wire_gate=watch["wire_gate"], watcher_armed_unix=watch["armed_unix"])
+
+phase_sets = [{record["phase"] for record in trial["records"]} for trial in out["trials"].values()]
+common = sorted(set.intersection(*phase_sets))
+assert 0 in common and 1 in common
+for phase in common:
+    a, b, c = [next(record for record in out["trials"][case]["records"] if record["phase"] == phase) for case in ("a1", "b", "a2")]
+    assert a["bits"] == b["bits"] == c["bits"] == 341 and a["reset"] == b["reset"] == c["reset"]
+    diff = differences(a["native_fields"], b["native_fields"])
+    assert diff == [{"native_offset": "4cc", "reference": 0x73253222, "treatment": 0x0c76999d}]
+    assert a["native_fields"] == c["native_fields"] and a["record_hex"] == c["record_hex"]
+    raw_a, raw_b = bytes.fromhex(a["record_hex"]), bytes.fromhex(b["record_hex"])
+    changed = [bit for bit in range(341) if (raw_a[bit // 8] >> (7 - bit % 8) & 1) != (raw_b[bit // 8] >> (7 - bit % 8) & 1)]
+    assert changed and all(154 <= bit < 186 for bit in changed)
+    out["matched_phase_differences"].append(dict(phase=phase, frames={"a1": a["frame"], "b": b["frame"], "a2": c["frame"]},
+        native_differences=diff, changed_record_bits=changed, A1_A2_record_bytes_identical=True))
+out["week_rebase"] = json.loads((ROOT / "spawn-group-fixture-002/cross-week-metadata-comparison.json").read_text())
+assert out["week_rebase"]["status"] == "passed"
+out["limits"] = ["Cold native spawn selection for two authored groups in one normal checkpoint context only.",
+    "Full slice32 is held and not independently tested; native fitness/collision chooses a member.",
+    "A2 uses a current-week metadata rebase; effective native F16 records match A1 exactly, but fixture DB bytes do not.",
+    "Menu timing/cursor corrections precede admission; no controller/memory writes occur before either landing sample.",
+    "No combat, retail timing, earned checkpoint/rewards, general checkpoint policy or hot respawn effect claim."]
+target = ROOT / "spawn-group-native-proof.json"
+target.open("x").write(json.dumps(out, indent=2) + "\n")
+print(json.dumps({"path": str(target), "sha256": sha(target), "bytes": target.stat().st_size,
+    "matched_phases": common, "positions": {case: trial["landing_metrics"][-1]["position"] for case, trial in out["trials"].items()}}))

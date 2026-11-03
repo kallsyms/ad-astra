@@ -1,0 +1,824 @@
+{
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "closed_raw_trace_sha256": "c91cbf8d8b779fcca06a39ed9adbd5e846a25fd36f8699e8bc500919ce6211f6",
+  "observer_main_connection": 1,
+  "subject_main_connection": 0,
+  "cases": [
+    {
+      "historical_field": "JoinPolicy.BlockingFlags",
+      "values": [
+        0,
+        1,
+        0
+      ],
+      "phases": [
+        {
+          "phase": "A",
+          "value": 0,
+          "actual_frame": {
+            "conn_index": 1,
+            "frame_order": 1252,
+            "context": 136,
+            "frame_ts": 1793426842.831137
+          },
+          "payload_sha256": "3a7b69f914c5297a8b5df82f98bb4b9c19c5b0b636cf1deb07b8751699ac1cdf",
+          "payload_bytes": 202,
+          "parent_sequence": 10,
+          "children": [
+            {
+              "index": 0,
+              "token": "3e3ace74",
+              "key": "4000000007bad13f",
+              "bytes": 81,
+              "sha256": "61ac4d2d924aaf1bd48562160cb5d5eba23e695737d338551aac9742cd41582b"
+            },
+            {
+              "index": 1,
+              "token": "e274e8af",
+              "key": "200000000ef35ec8",
+              "bytes": 39,
+              "sha256": "e75ac2231d44cef6ee85dd94fd8ac70b27892ebfcc2d8a227cdcfa5706718c66",
+              "public": {
+                "presence": [
+                  true,
+                  true,
+                  true
+                ],
+                "policy_presence": true,
+                "policy": {
+                  "PublicSlots": 5,
+                  "FriendSlots": 5,
+                  "Privacy": 0,
+                  "Privacy_wire_code": 1,
+                  "BlockingFlags": 0
+                },
+                "Unknown04": 361050115,
+                "Unknown04_wire_code": 2508533763,
+                "Unknown08": 1,
+                "Unknown08_wire_code": 129
+              }
+            },
+            {
+              "index": 2,
+              "token": "e274e8af",
+              "key": "200000000ef35ec8",
+              "bytes": 9,
+              "sha256": "2053b6f305bd2bd56ed269dc225dd53a5a6070bdda904918ad40cfbc0972a2ef",
+              "public": {
+                "presence": [
+                  true,
+                  true,
+                  true
+                ],
+                "policy_presence": true,
+                "policy": {
+                  "PublicSlots": 5,
+                  "FriendSlots": 5,
+                  "Privacy": 0,
+                  "Privacy_wire_code": 1,
+                  "BlockingFlags": 0
+                },
+                "Unknown04": 361050115,
+                "Unknown04_wire_code": 2508533763,
+                "Unknown08": 1,
+                "Unknown08_wire_code": 129
+              },
+              "body_hex": "0e1614832b0a600781"
+            }
+          ],
+          "native_receipt": "native-flags-A002.json",
+          "native_row": "600dae78",
+          "native_policy_bytes_0x20_23": [
+            5,
+            5,
+            0,
+            0
+          ],
+          "native_time": [
+            1793426843.046256,
+            1793426843.1778176
+          ],
+          "pid": 43,
+          "process_start_ticks": 495911750,
+          "screenshot": {
+            "started": 1793426843.2688906,
+            "finished": 1793426843.8558187,
+            "returncode": 0,
+            "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime002/observer/client/blockingflags002-A.png",
+            "bytes": 184329,
+            "mtime_ns": 1793426843829075500,
+            "sha256": "070edf89284d972197be5730cd1f286b6c5dbcd14400d4c449cd7719c3394a9f"
+          },
+          "subject_C02be": {
+            "actual_frame": {
+              "conn_index": 0,
+              "frame_order": 1209,
+              "context": 155,
+              "frame_ts": 1793426827.0873284
+            },
+            "full_envelope_sha256": "48473e57ac1be9045fe552b5d1b5c885b56b193ca1fd063c690a34b39275f4ed",
+            "full_envelope_bytes": 2403,
+            "public": {
+              "presence": [
+                true,
+                true,
+                true
+              ],
+              "policy_presence": true,
+              "policy": {
+                "PublicSlots": 5,
+                "FriendSlots": 5,
+                "Privacy": 0,
+                "Privacy_wire_code": 1,
+                "BlockingFlags": 0
+              },
+              "Unknown04": 361050115,
+              "Unknown04_wire_code": 2508533763,
+              "Unknown08": 1,
+              "Unknown08_wire_code": 129
+            },
+            "raw_peer_credentials_exported": false
+          }
+        },
+        {
+          "phase": "B",
+          "value": 1,
+          "actual_frame": {
+            "conn_index": 1,
+            "frame_order": 1289,
+            "context": 140,
+            "frame_ts": 1793426857.1133482
+          },
+          "payload_sha256": "941df3dd9232ed56da1f45d8c6d398ae5e37ff3f5b3461bb97179c49c53f4245",
+          "payload_bytes": 202,
+          "parent_sequence": 11,
+          "children": [
+            {
+              "index": 0,
+              "token": "3e3ace74",
+              "key": "4000000007bad13f",
+              "bytes": 81,
+              "sha256": "61ac4d2d924aaf1bd48562160cb5d5eba23e695737d338551aac9742cd41582b"
+            },
+            {
+              "index": 1,
+              "token": "e274e8af",
+              "key": "200000000ef35ec8",
+              "bytes": 39,
+              "sha256": "e75ac2231d44cef6ee85dd94fd8ac70b27892ebfcc2d8a227cdcfa5706718c66",
+              "public": {
+                "presence": [
+                  true,
+                  true,
+                  true
+                ],
+                "policy_presence": true,
+                "policy": {
+                  "PublicSlots": 5,
+                  "FriendSlots": 5,
+                  "Privacy": 0,
+                  "Privacy_wire_code": 1,
+                  "BlockingFlags": 0
+                },
+                "Unknown04": 361050115,
+                "Unknown04_wire_code": 2508533763,
+                "Unknown08": 1,
+                "Unknown08_wire_code": 129
+              }
+            },
+            {
+              "index": 2,
+              "token": "e274e8af",
+              "key": "200000000ef35ec8",
+              "bytes": 9,
+              "sha256": "6121d6816645480558324b0985e656f90c6976a0bd62c730278c545e91485340",
+              "public": {
+                "presence": [
+                  true,
+                  true,
+                  true
+                ],
+                "policy_presence": true,
+                "policy": {
+                  "PublicSlots": 5,
+                  "FriendSlots": 5,
+                  "Privacy": 0,
+                  "Privacy_wire_code": 1,
+                  "BlockingFlags": 1
+                },
+                "Unknown04": 361050115,
+                "Unknown04_wire_code": 2508533763,
+                "Unknown08": 1,
+                "Unknown08_wire_code": 129
+              },
+              "body_hex": "0e1614872b0a600781"
+            }
+          ],
+          "native_receipt": "native-flags-B002.json",
+          "native_row": "600dae78",
+          "native_policy_bytes_0x20_23": [
+            5,
+            5,
+            0,
+            1
+          ],
+          "native_time": [
+            1793426857.2790592,
+            1793426857.4093294
+          ],
+          "pid": 43,
+          "process_start_ticks": 495911750,
+          "screenshot": {
+            "started": 1793426857.470701,
+            "finished": 1793426858.0705469,
+            "returncode": 0,
+            "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime002/observer/client/blockingflags002-B.png",
+            "bytes": 187300,
+            "mtime_ns": 1793426858040083700,
+            "sha256": "0c052898bc1e48d3bd9792a424a6777ce2d37f11582f592448d616fde30fc108"
+          },
+          "subject_C02be": {
+            "actual_frame": {
+              "conn_index": 0,
+              "frame_order": 1209,
+              "context": 155,
+              "frame_ts": 1793426827.0873284
+            },
+            "full_envelope_sha256": "48473e57ac1be9045fe552b5d1b5c885b56b193ca1fd063c690a34b39275f4ed",
+            "full_envelope_bytes": 2403,
+            "public": {
+              "presence": [
+                true,
+                true,
+                true
+              ],
+              "policy_presence": true,
+              "policy": {
+                "PublicSlots": 5,
+                "FriendSlots": 5,
+                "Privacy": 0,
+                "Privacy_wire_code": 1,
+                "BlockingFlags": 0
+              },
+              "Unknown04": 361050115,
+              "Unknown04_wire_code": 2508533763,
+              "Unknown08": 1,
+              "Unknown08_wire_code": 129
+            },
+            "raw_peer_credentials_exported": false
+          }
+        },
+        {
+          "phase": "A2",
+          "value": 0,
+          "actual_frame": {
+            "conn_index": 1,
+            "frame_order": 1440,
+            "context": 154,
+            "frame_ts": 1793426913.8106985
+          },
+          "payload_sha256": "357326b4cd7ba2fc914f5215e8acf32e88dc71fd66f887019f2f94a4c4e59809",
+          "payload_bytes": 202,
+          "parent_sequence": 12,
+          "children": [
+            {
+              "index": 0,
+              "token": "3e3ace74",
+              "key": "4000000007bad13f",
+              "bytes": 81,
+              "sha256": "61ac4d2d924aaf1bd48562160cb5d5eba23e695737d338551aac9742cd41582b"
+            },
+            {
+              "index": 1,
+              "token": "e274e8af",
+              "key": "200000000ef35ec8",
+              "bytes": 39,
+              "sha256": "e75ac2231d44cef6ee85dd94fd8ac70b27892ebfcc2d8a227cdcfa5706718c66",
+              "public": {
+                "presence": [
+                  true,
+                  true,
+                  true
+                ],
+                "policy_presence": true,
+                "policy": {
+                  "PublicSlots": 5,
+                  "FriendSlots": 5,
+                  "Privacy": 0,
+                  "Privacy_wire_code": 1,
+                  "BlockingFlags": 0
+                },
+                "Unknown04": 361050115,
+                "Unknown04_wire_code": 2508533763,
+                "Unknown08": 1,
+                "Unknown08_wire_code": 129
+              }
+            },
+            {
+              "index": 2,
+              "token": "e274e8af",
+              "key": "200000000ef35ec8",
+              "bytes": 9,
+              "sha256": "2053b6f305bd2bd56ed269dc225dd53a5a6070bdda904918ad40cfbc0972a2ef",
+              "public": {
+                "presence": [
+                  true,
+                  true,
+                  true
+                ],
+                "policy_presence": true,
+                "policy": {
+                  "PublicSlots": 5,
+                  "FriendSlots": 5,
+                  "Privacy": 0,
+                  "Privacy_wire_code": 1,
+                  "BlockingFlags": 0
+                },
+                "Unknown04": 361050115,
+                "Unknown04_wire_code": 2508533763,
+                "Unknown08": 1,
+                "Unknown08_wire_code": 129
+              },
+              "body_hex": "0e1614832b0a600781"
+            }
+          ],
+          "native_receipt": "native-flags-A2002.json",
+          "native_row": "600dae78",
+          "native_policy_bytes_0x20_23": [
+            5,
+            5,
+            0,
+            0
+          ],
+          "native_time": [
+            1793426913.952275,
+            1793426914.0915854
+          ],
+          "pid": 43,
+          "process_start_ticks": 495911750,
+          "screenshot": {
+            "started": 1793426914.147654,
+            "finished": 1793426914.700442,
+            "returncode": 0,
+            "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime002/observer/client/blockingflags002-A2.png",
+            "bytes": 183570,
+            "mtime_ns": 1793426914676119900,
+            "sha256": "9f481c7f9d7ebe3d67ac9851308b7b30f4b06912e42d820f7616725acff2c375"
+          },
+          "subject_C02be": {
+            "actual_frame": {
+              "conn_index": 0,
+              "frame_order": 1369,
+              "context": 167,
+              "frame_ts": 1793426887.239573
+            },
+            "full_envelope_sha256": "48473e57ac1be9045fe552b5d1b5c885b56b193ca1fd063c690a34b39275f4ed",
+            "full_envelope_bytes": 2403,
+            "public": {
+              "presence": [
+                true,
+                true,
+                true
+              ],
+              "policy_presence": true,
+              "policy": {
+                "PublicSlots": 5,
+                "FriendSlots": 5,
+                "Privacy": 0,
+                "Privacy_wire_code": 1,
+                "BlockingFlags": 0
+              },
+              "Unknown04": 361050115,
+              "Unknown04_wire_code": 2508533763,
+              "Unknown08": 1,
+              "Unknown08_wire_code": 129
+            },
+            "raw_peer_credentials_exported": false
+          }
+        }
+      ],
+      "only_final_join_child_changes": true,
+      "wire_changed_bits_msb_first": [
+        29
+      ],
+      "native_changed_byte_offsets": [
+        35
+      ],
+      "complete_native_A2_equals_A": true,
+      "unchanged_sibling_bytes": true
+    },
+    {
+      "historical_field": "JoinPolicy.FriendSlots",
+      "values": [
+        5,
+        0,
+        5
+      ],
+      "phases": [
+        {
+          "phase": "A",
+          "value": 5,
+          "actual_frame": {
+            "conn_index": 1,
+            "frame_order": 1520,
+            "context": 162,
+            "frame_ts": 1793426943.0480883
+          },
+          "payload_sha256": "a3d0fcd0beaa287313b301f4134e5162c21a87d30ea677e49e1c73d8effe0767",
+          "payload_bytes": 202,
+          "parent_sequence": 13,
+          "children": [
+            {
+              "index": 0,
+              "token": "3e3ace74",
+              "key": "4000000007bad13f",
+              "bytes": 81,
+              "sha256": "61ac4d2d924aaf1bd48562160cb5d5eba23e695737d338551aac9742cd41582b"
+            },
+            {
+              "index": 1,
+              "token": "e274e8af",
+              "key": "200000000ef35ec8",
+              "bytes": 39,
+              "sha256": "e75ac2231d44cef6ee85dd94fd8ac70b27892ebfcc2d8a227cdcfa5706718c66",
+              "public": {
+                "presence": [
+                  true,
+                  true,
+                  true
+                ],
+                "policy_presence": true,
+                "policy": {
+                  "PublicSlots": 5,
+                  "FriendSlots": 5,
+                  "Privacy": 0,
+                  "Privacy_wire_code": 1,
+                  "BlockingFlags": 0
+                },
+                "Unknown04": 361050115,
+                "Unknown04_wire_code": 2508533763,
+                "Unknown08": 1,
+                "Unknown08_wire_code": 129
+              }
+            },
+            {
+              "index": 2,
+              "token": "e274e8af",
+              "key": "200000000ef35ec8",
+              "bytes": 9,
+              "sha256": "2053b6f305bd2bd56ed269dc225dd53a5a6070bdda904918ad40cfbc0972a2ef",
+              "public": {
+                "presence": [
+                  true,
+                  true,
+                  true
+                ],
+                "policy_presence": true,
+                "policy": {
+                  "PublicSlots": 5,
+                  "FriendSlots": 5,
+                  "Privacy": 0,
+                  "Privacy_wire_code": 1,
+                  "BlockingFlags": 0
+                },
+                "Unknown04": 361050115,
+                "Unknown04_wire_code": 2508533763,
+                "Unknown08": 1,
+                "Unknown08_wire_code": 129
+              },
+              "body_hex": "0e1614832b0a600781"
+            }
+          ],
+          "native_receipt": "native-friend-A002.json",
+          "native_row": "600dae78",
+          "native_policy_bytes_0x20_23": [
+            5,
+            5,
+            0,
+            0
+          ],
+          "native_time": [
+            1793426943.3553302,
+            1793426943.4853914
+          ],
+          "pid": 43,
+          "process_start_ticks": 495911750,
+          "screenshot": {
+            "started": 1793426943.5352304,
+            "finished": 1793426944.0864775,
+            "returncode": 0,
+            "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime002/observer/client/friendslots002-A.png",
+            "bytes": 185279,
+            "mtime_ns": 1793426944061140900,
+            "sha256": "2e8c72a9863029551996a5555b2f5ce5d78c24d3862fa61f1c19d947f85a3d96"
+          },
+          "subject_C02be": {
+            "actual_frame": {
+              "conn_index": 0,
+              "frame_order": 1449,
+              "context": 173,
+              "frame_ts": 1793426917.20345
+            },
+            "full_envelope_sha256": "48473e57ac1be9045fe552b5d1b5c885b56b193ca1fd063c690a34b39275f4ed",
+            "full_envelope_bytes": 2403,
+            "public": {
+              "presence": [
+                true,
+                true,
+                true
+              ],
+              "policy_presence": true,
+              "policy": {
+                "PublicSlots": 5,
+                "FriendSlots": 5,
+                "Privacy": 0,
+                "Privacy_wire_code": 1,
+                "BlockingFlags": 0
+              },
+              "Unknown04": 361050115,
+              "Unknown04_wire_code": 2508533763,
+              "Unknown08": 1,
+              "Unknown08_wire_code": 129
+            },
+            "raw_peer_credentials_exported": false
+          }
+        },
+        {
+          "phase": "B",
+          "value": 0,
+          "actual_frame": {
+            "conn_index": 1,
+            "frame_order": 1551,
+            "context": 164,
+            "frame_ts": 1793426955.230446
+          },
+          "payload_sha256": "462094706fc63798efd00e8c3b3612fde356d7664c8863cd0de0a14334151579",
+          "payload_bytes": 202,
+          "parent_sequence": 14,
+          "children": [
+            {
+              "index": 0,
+              "token": "3e3ace74",
+              "key": "4000000007bad13f",
+              "bytes": 81,
+              "sha256": "61ac4d2d924aaf1bd48562160cb5d5eba23e695737d338551aac9742cd41582b"
+            },
+            {
+              "index": 1,
+              "token": "e274e8af",
+              "key": "200000000ef35ec8",
+              "bytes": 39,
+              "sha256": "e75ac2231d44cef6ee85dd94fd8ac70b27892ebfcc2d8a227cdcfa5706718c66",
+              "public": {
+                "presence": [
+                  true,
+                  true,
+                  true
+                ],
+                "policy_presence": true,
+                "policy": {
+                  "PublicSlots": 5,
+                  "FriendSlots": 5,
+                  "Privacy": 0,
+                  "Privacy_wire_code": 1,
+                  "BlockingFlags": 0
+                },
+                "Unknown04": 361050115,
+                "Unknown04_wire_code": 2508533763,
+                "Unknown08": 1,
+                "Unknown08_wire_code": 129
+              }
+            },
+            {
+              "index": 2,
+              "token": "e274e8af",
+              "key": "200000000ef35ec8",
+              "bytes": 9,
+              "sha256": "832833dfd1495efd7dbbeb8d9e9d3bd60c0dbbc369ecc39c5444bacfac9e2d3d",
+              "public": {
+                "presence": [
+                  true,
+                  true,
+                  true
+                ],
+                "policy_presence": true,
+                "policy": {
+                  "PublicSlots": 5,
+                  "FriendSlots": 0,
+                  "Privacy": 0,
+                  "Privacy_wire_code": 1,
+                  "BlockingFlags": 0
+                },
+                "Unknown04": 361050115,
+                "Unknown04_wire_code": 2508533763,
+                "Unknown08": 1,
+                "Unknown08_wire_code": 129
+              },
+              "body_hex": "0e1600832b0a600781"
+            }
+          ],
+          "native_receipt": "native-friend-B002.json",
+          "native_row": "600dae78",
+          "native_policy_bytes_0x20_23": [
+            5,
+            0,
+            0,
+            0
+          ],
+          "native_time": [
+            1793426955.3724592,
+            1793426955.5071757
+          ],
+          "pid": 43,
+          "process_start_ticks": 495911750,
+          "screenshot": {
+            "started": 1793426955.554609,
+            "finished": 1793426956.10487,
+            "returncode": 0,
+            "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime002/observer/client/friendslots002-B.png",
+            "bytes": 188432,
+            "mtime_ns": 1793426956075149800,
+            "sha256": "48cb58ca8fbecfc36d50122f29395b987c2bf8e961fe7653b12d07951ec007dd"
+          },
+          "subject_C02be": {
+            "actual_frame": {
+              "conn_index": 0,
+              "frame_order": 1531,
+              "context": 180,
+              "frame_ts": 1793426947.2697368
+            },
+            "full_envelope_sha256": "48473e57ac1be9045fe552b5d1b5c885b56b193ca1fd063c690a34b39275f4ed",
+            "full_envelope_bytes": 2403,
+            "public": {
+              "presence": [
+                true,
+                true,
+                true
+              ],
+              "policy_presence": true,
+              "policy": {
+                "PublicSlots": 5,
+                "FriendSlots": 5,
+                "Privacy": 0,
+                "Privacy_wire_code": 1,
+                "BlockingFlags": 0
+              },
+              "Unknown04": 361050115,
+              "Unknown04_wire_code": 2508533763,
+              "Unknown08": 1,
+              "Unknown08_wire_code": 129
+            },
+            "raw_peer_credentials_exported": false
+          }
+        },
+        {
+          "phase": "A2",
+          "value": 5,
+          "actual_frame": {
+            "conn_index": 1,
+            "frame_order": 1683,
+            "context": 178,
+            "frame_ts": 1793427003.5470686
+          },
+          "payload_sha256": "af4efcea126b5decea2844338639db64e051dc84ce66a7fa0e9921443cfd7696",
+          "payload_bytes": 202,
+          "parent_sequence": 15,
+          "children": [
+            {
+              "index": 0,
+              "token": "3e3ace74",
+              "key": "4000000007bad13f",
+              "bytes": 81,
+              "sha256": "61ac4d2d924aaf1bd48562160cb5d5eba23e695737d338551aac9742cd41582b"
+            },
+            {
+              "index": 1,
+              "token": "e274e8af",
+              "key": "200000000ef35ec8",
+              "bytes": 39,
+              "sha256": "e75ac2231d44cef6ee85dd94fd8ac70b27892ebfcc2d8a227cdcfa5706718c66",
+              "public": {
+                "presence": [
+                  true,
+                  true,
+                  true
+                ],
+                "policy_presence": true,
+                "policy": {
+                  "PublicSlots": 5,
+                  "FriendSlots": 5,
+                  "Privacy": 0,
+                  "Privacy_wire_code": 1,
+                  "BlockingFlags": 0
+                },
+                "Unknown04": 361050115,
+                "Unknown04_wire_code": 2508533763,
+                "Unknown08": 1,
+                "Unknown08_wire_code": 129
+              }
+            },
+            {
+              "index": 2,
+              "token": "e274e8af",
+              "key": "200000000ef35ec8",
+              "bytes": 9,
+              "sha256": "2053b6f305bd2bd56ed269dc225dd53a5a6070bdda904918ad40cfbc0972a2ef",
+              "public": {
+                "presence": [
+                  true,
+                  true,
+                  true
+                ],
+                "policy_presence": true,
+                "policy": {
+                  "PublicSlots": 5,
+                  "FriendSlots": 5,
+                  "Privacy": 0,
+                  "Privacy_wire_code": 1,
+                  "BlockingFlags": 0
+                },
+                "Unknown04": 361050115,
+                "Unknown04_wire_code": 2508533763,
+                "Unknown08": 1,
+                "Unknown08_wire_code": 129
+              },
+              "body_hex": "0e1614832b0a600781"
+            }
+          ],
+          "native_receipt": "native-friend-A2002.json",
+          "native_row": "600dae78",
+          "native_policy_bytes_0x20_23": [
+            5,
+            5,
+            0,
+            0
+          ],
+          "native_time": [
+            1793427003.7856956,
+            1793427003.9221919
+          ],
+          "pid": 43,
+          "process_start_ticks": 495911750,
+          "screenshot": {
+            "started": 1793427003.9968908,
+            "finished": 1793427004.724499,
+            "returncode": 0,
+            "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime002/observer/client/friendslots002-A2.png",
+            "bytes": 184486,
+            "mtime_ns": 1793427004695188400,
+            "sha256": "eda9deae250eab27a7f79fb8454c52a50b47e0816420221721519270bf8dc28e"
+          },
+          "subject_C02be": {
+            "actual_frame": {
+              "conn_index": 0,
+              "frame_order": 1612,
+              "context": 186,
+              "frame_ts": 1793426977.2387092
+            },
+            "full_envelope_sha256": "48473e57ac1be9045fe552b5d1b5c885b56b193ca1fd063c690a34b39275f4ed",
+            "full_envelope_bytes": 2403,
+            "public": {
+              "presence": [
+                true,
+                true,
+                true
+              ],
+              "policy_presence": true,
+              "policy": {
+                "PublicSlots": 5,
+                "FriendSlots": 5,
+                "Privacy": 0,
+                "Privacy_wire_code": 1,
+                "BlockingFlags": 0
+              },
+              "Unknown04": 361050115,
+              "Unknown04_wire_code": 2508533763,
+              "Unknown08": 1,
+              "Unknown08_wire_code": 129
+            },
+            "raw_peer_credentials_exported": false
+          }
+        }
+      ],
+      "only_final_join_child_changes": true,
+      "wire_changed_bits_msb_first": [
+        19,
+        21
+      ],
+      "native_changed_byte_offsets": [
+        33
+      ],
+      "complete_native_A2_equals_A": true,
+      "unchanged_sibling_bytes": true
+    }
+  ],
+  "complete_host_C02be_reports_equal_across_all_six_phases": true,
+  "Flags_restore_equals_fresh_Friend_baseline": true,
+  "all_six_screenshots_follow_matching_native_confirmation": true,
+  "source_scope": "Exact two fixed recipient-only JoinPolicy leaves; neither admission policy nor host participation changed.",
+  "limits": [
+    "Literal In Orbit label held despite actual guarded Current24 Tower.",
+    "No native contact-pointer/denial-register sample or final authored string getter is claimed.",
+    "No RPCN friendship or actual server matchmaking semantics is inferred."
+  ]
+}

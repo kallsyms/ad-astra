@@ -1,0 +1,157 @@
+{
+  "status": "quiet008 private tests/staticcheck/build PASS; source and archive members reread; binary unlaunched",
+  "archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/performance-fixture057/quiet008",
+  "filesystem": {
+    "target": "/mnt/srv",
+    "source": "192.168.1.8:/mnt/Tank/srv",
+    "fstype": "nfs",
+    "options": "rw,relatime,vers=3,rsize=1048576,wsize=1048576,namlen=255,hard,fatal_neterrors=none,proto=tcp,timeo=600,retrans=2,sec=sys,mountaddr=192.168.1.8,mountvers=3,mountport=60033,mountproto=udp,local_lock=none,addr=192.168.1.8"
+  },
+  "plain_source": "/home/nickgregory/d1-env-performance057-source008",
+  "verified_source_files": 2556,
+  "manifest_sha256": "b12737c07fe382d122e9bccb730111e6e4cabd7b43d9a42b0c88fe0319460d8e",
+  "source_archive": {
+    "name": "exact-source008.tar.gz",
+    "bytes": 20147109,
+    "sha256": "a31efc098cab39d6ece165088fd3f66009e11b2091e71acf885ecaa51a8ab855"
+  },
+  "test_summary": {
+    "top_level_pass": [
+      "TestPerformance057WriterAcceptsOnlyItsPreparedCommand",
+      "TestPerformance057WriterRejectsStaleOwnerActorAndTransport",
+      "TestPerformance057PartialWriteRetainsOnlyItsFrozenCommand",
+      "TestPerformance057RequestRejectsCounterfactualsAndOtherControllers",
+      "TestPerformance057FixtureKeepsExactAuthoredSkolasAndIdlePerformance",
+      "TestPerformance057FixtureCannotProjectMissionOutcomes",
+      "TestPerformance057ActualCombatInputSkipsStatisticsAndAwards",
+      "TestPerformance057RuntimeCannotEnqueueOutcomeCommands",
+      "TestPerformance057ConstructedOuterAdmissionRequiresStarted"
+    ],
+    "pass_tests_and_subtests": 15,
+    "fail": 0
+  },
+  "executions": {
+    "fixture-tests008": {
+      "argv": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "-overlay",
+        "/tmp/d1-env-performance057/overlay008.json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestPerformance057",
+        "-count=1",
+        "-timeout",
+        "3m",
+        "-json"
+      ],
+      "cwd": "/home/nickgregory/d1-env-cinematic-revision048-migration",
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOTOOLCHAIN": "go1.26.3",
+        "GOFLAGS": "-p=2"
+      },
+      "manifest_sha256": "b12737c07fe382d122e9bccb730111e6e4cabd7b43d9a42b0c88fe0319460d8e",
+      "verified_source_files": 2556,
+      "begin": 1793516861.6519647,
+      "end": 1793516909.746762,
+      "returncode": 0,
+      "output_sha256": "a6d0a73e101ab3fd3c530f88bc606ba176caca64abac89da1591151b7648ade2"
+    },
+    "staticcheck008": {
+      "argv": [
+        "go",
+        "run",
+        "-p",
+        "2",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "cwd": "/home/nickgregory/d1-env-performance057-source008",
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOTOOLCHAIN": "go1.26.3",
+        "GOFLAGS": "-p=2"
+      },
+      "manifest_sha256": "b12737c07fe382d122e9bccb730111e6e4cabd7b43d9a42b0c88fe0319460d8e",
+      "verified_source_files": 2556,
+      "begin": 1793516910.3829515,
+      "end": 1793516996.30409,
+      "returncode": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "build008": {
+      "argv": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/tmp/d1-env-performance057/d1-v2-server-performance057-008",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "cwd": "/home/nickgregory/d1-env-performance057-source008",
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOTOOLCHAIN": "go1.26.3",
+        "GOFLAGS": "-p=2"
+      },
+      "manifest_sha256": "b12737c07fe382d122e9bccb730111e6e4cabd7b43d9a42b0c88fe0319460d8e",
+      "verified_source_files": 2556,
+      "begin": 1793516996.304328,
+      "end": 1793516999.6061609,
+      "returncode": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "files": [
+    {
+      "name": "inputs008.json",
+      "bytes": 462275,
+      "sha256": "b12737c07fe382d122e9bccb730111e6e4cabd7b43d9a42b0c88fe0319460d8e"
+    },
+    {
+      "name": "overlay008.json",
+      "bytes": 9463,
+      "sha256": "899ea6f9ad10c19a025d92a26bb237ce479401c11e85eb05503a7e223712bf04"
+    },
+    {
+      "name": "fixture-tests008.log",
+      "bytes": 43519,
+      "sha256": "a6d0a73e101ab3fd3c530f88bc606ba176caca64abac89da1591151b7648ade2"
+    },
+    {
+      "name": "fixture-tests008-execution.json",
+      "bytes": 701,
+      "sha256": "086b2c29b00ea97760e1d126c0e03f7c652beb1e2a6872a5c2332e4d30796db3"
+    },
+    {
+      "name": "staticcheck008.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "staticcheck008-execution.json",
+      "bytes": 581,
+      "sha256": "feb85c02874ae1c174131286322b00a8367cfc14c08c654612d10597c558a8f4"
+    },
+    {
+      "name": "build008.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "build008-execution.json",
+      "bytes": 615,
+      "sha256": "a65d859fc7d86c02b53bbcec5872a5cdd3a4a41eb75b89202112e9a11b88318c"
+    },
+    {
+      "name": "d1-v2-server-performance057-008",
+      "bytes": 162708958,
+      "sha256": "f40f31ec6dba7c822c86777d8ea5ea3d7dfdf89308155a67abe592ef2512640b"
+    }
+  ],
+  "native_runtime": false
+}

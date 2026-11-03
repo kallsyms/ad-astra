@@ -1,0 +1,97 @@
+{
+  "created_utc": "2026-10-27T10:22:32.811239+00:00",
+  "inputs": [
+    {
+      "path": "inventory/root-result-reviews.jsonl",
+      "bytes": 255455,
+      "sha256": "c3bd7b0b105131d739b425f7e284a6537460e4d2ebf31dbc8a50ae8c9982df4b"
+    },
+    {
+      "path": "inventory/root-scope-adjudications.jsonl",
+      "bytes": 2627870,
+      "sha256": "294b6f365611a97931ed9808f970b53f28f58a45efaa7702c793d73f7f6d78cc"
+    },
+    {
+      "path": "inventory/root-supplement-adjudications.jsonl",
+      "bytes": 563292,
+      "sha256": "7ca29dbffd94fe23f38a5bfa0341f4a77f3a837664d2b4418cbec299956e6ee8"
+    },
+    {
+      "path": "inventory/root-native-resource-adjudications.jsonl",
+      "bytes": 185548,
+      "sha256": "bf67252e5af92f309bedef0a09dd341410bd6b63bc960d67fcfac83596ea82e4"
+    },
+    {
+      "path": "inventory/master-summary.json",
+      "bytes": 24457,
+      "sha256": "b8272f1ed31b9e15192a9f20cbd205f851220c6a172ef74296835f1373085a0e"
+    },
+    {
+      "path": "inventory/native-resource-claims-summary.json",
+      "bytes": 9658,
+      "sha256": "b6393e269b16cad7de428630455fd4fffcada5296274478ec9c9b60b78a930bd"
+    },
+    {
+      "path": "inventory/remaining-native-consumers.json",
+      "bytes": 269175,
+      "sha256": "4c9e5a9d9d731279b6bcc0195765cf8fd38be2ee220c005f5b2adda38c843f12"
+    },
+    {
+      "path": "inventory/tool-source-reference-index.json",
+      "bytes": 21853,
+      "sha256": "2eda64df28d82986e7d946f5294b3e1cbe64e5e39389dcb2078904c9d1050536"
+    },
+    {
+      "path": "inventory/runtime-executor-assignments.jsonl",
+      "bytes": 1964,
+      "sha256": "4f7f54a5802cd0449964dda02c604e9efac3cf8278039a34290778b4e2575bb0"
+    },
+    {
+      "path": "infrastructure/spawn-group-naming-check-receipt.json",
+      "bytes": 6748,
+      "sha256": "5b83a9604baac0b46c06c659af46d354d1a4a04be6a3428ace59f80784132570"
+    },
+    {
+      "path": "infrastructure/local-review-cleanup-003.json",
+      "bytes": 251150,
+      "sha256": "72e7efbc96158a74034fd46d3309c4e77823b509b9cf18a8f4f6783c27d39fc5"
+    },
+    {
+      "path": "infrastructure/spinmetal-history-receipt.json",
+      "bytes": 12718,
+      "sha256": "4c65c4903f807ba6c7bf64119bdd809ad7b173a7c9913918ae4cbd00351c4f35"
+    },
+    {
+      "path": "infrastructure/council-device-source-receipt.json",
+      "bytes": 4469,
+      "sha256": "6a0d1422a1868083a81f9fa3897f626ca7b967fcd31d0c310a3c620044dba737"
+    }
+  ],
+  "root_ledger_rows": {
+    "inventory/root-result-reviews.jsonl": 135,
+    "inventory/root-scope-adjudications.jsonl": 1281,
+    "inventory/root-supplement-adjudications.jsonl": 173,
+    "inventory/root-native-resource-adjudications.jsonl": 127
+  },
+  "production_go_declarations": 8599,
+  "missing_case_definitions": 0,
+  "open_handoff_source_ids": 0,
+  "unresolved_case_references": 0,
+  "unresolved_consumer_namespace_joins": [],
+  "review_conflicts": 0,
+  "warnings": [],
+  "native_source_reviewed_ids": 127,
+  "native_pending_source_fields": 0,
+  "native_pending_enum_values": 0,
+  "validation": {
+    "merger_tests": 34,
+    "result": "passed",
+    "scoped_diff_check": "passed",
+    "remote_naming_test_events": 41
+  },
+  "limits": [
+    "Source accounting and explicit ownership are complete at this checkpoint; native semantic verification remains scoped and unfinished.",
+    "Case/alias/source-occurrence totals are not independent trial counts.",
+    "Native-resource source decisions do not promote visual statuses."
+  ]
+}

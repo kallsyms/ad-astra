@@ -1,0 +1,11 @@
+name: equipment-single-cross-with-connected-neutral
+defaults:
+  pad_clear_on_exit: false
+  pad_neutral_ttl_ms: 30000
+steps:
+  - press:
+      button: cross
+      duration: 0.12
+      preconnect: 0.2
+      neutral_ttl_ms: 30000
+  - wait: 0.6

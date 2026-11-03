@@ -1,0 +1,12 @@
+--- before/actor_sensor_state.go
++++ after/actor_sensor_state.go
+@@ -32,7 +32,8 @@
+ 	Reference            SensorReference
+ 	// ParameterIndex selects a referenced float for conditional transform
+ 	// initialization. This authority path queues it only when no actor handle
+-	// exists at the allocation check; hot updates clear the pending input
++	// exists at the allocation check; updates retaining an existing actor clear
++	// that pending input
+ 	// (00257034..0025712c). -1 also leaves no pending parameter. Native route+2c.
+ 	// Authored bounds and visible effects require a qualified recipient.
+ 	ParameterIndex int64 `json:"Operation"`

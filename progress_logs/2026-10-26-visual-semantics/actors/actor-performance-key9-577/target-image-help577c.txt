@@ -1,0 +1,63 @@
+Usage of serve:
+  -api-origin string
+    	public API origin for browser OAuth callback
+  -bap-activity string
+    	activity BAP TCP listen address; use external to advertise the default endpoint without binding it (default "127.0.0.1:30001")
+  -bap-main string
+    	main BAP TCP listen address (default "127.0.0.1:10000")
+  -cert string
+    	TLS certificate file
+  -changelog-git-dir string
+    	Git repository for login changelog; empty disables (default ".")
+  -content-base-url string
+    	override retail content base URL advertised by SignOn
+  -content-manifest-file string
+    	validated content catalog JSON or signed/unsigned manifest protobuf (default: embedded signed PS3 catalog)
+  -content-path string
+    	override retail content manifest path advertised by SignOn
+  -db string
+    	SQLite path or PostgreSQL postgres:// connection URL (default ".d1/v2/server.sqlite")
+  -http string
+    	HTTP listen address (default "127.0.0.1:8080")
+  -https string
+    	HTTPS listen address (default "127.0.0.1:8443")
+  -identity-client-id string
+    	registered environment OAuth client ID
+  -identity-url string
+    	Ad Astra account service HTTPS origin
+  -insecure-local-auth
+    	UNSAFE: allow unsigned offline research game logins (API authentication is still required)
+  -key string
+    	TLS private key file
+  -local-account-bindings string
+    	local harness JSON map of client IPs to existing DB accounts; not authentication
+  -log-level value
+    	minimum log level: debug, info, warn or error; debug adds per-frame and unsigned-login request detail (default INFO)
+  -metrics string
+    	Prometheus operator listen address; empty disables (default "127.0.0.1:9091")
+  -package-dir string
+    	explicit package directory for unsigned manifest synthesis; requires a client accepting unsigned manifests
+  -package-namespace value
+    	namespace for explicit package synthesis (default 0xd00000bb; update 0xa0000001)
+  -rpcn-public-key string
+    	trusted RPCN secp224k1 PUBLIC KEY PEM (required unless insecure local auth)
+  -rpcn-service-id string
+    	expected signed NP ticket service ID (default "UP0002-BLUS31181_00")
+  -sandbox
+    	enable authenticated account-scoped /Sandbox/ APIs
+  -seed string
+    	initial DB seed: none (default); opt-in demos: tower-solo-gold, d1-showcase, guardian-intro (default "none")
+  -service-locator string
+    	override BAP service-select locator
+  -shared-tower
+    	enable shared Tower peer admission (isolated client network addresses required)
+  -stun string
+    	comma-separated STUN UDP listen addresses (default "127.0.0.2:3478,127.0.0.2:3074")
+  -stun-alternate-ip string
+    	explicit local IP for alternate-source SignOn NAT replies
+  -trace-dir string
+    	directory for v2 BAP JSONL traces
+  -world-population-budget int
+    	maximum ambient actors per authored public scene; 0 uses 16 (local scheduling policy) (default 16)
+  -world-udp string
+    	comma-separated world/activity UDP listen addresses

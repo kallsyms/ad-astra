@@ -1,0 +1,143 @@
+{
+  "review_id": "root-equipment-results-quantity001",
+  "reviewer": "root",
+  "lane": "presentation",
+  "case_ids": [
+    "presentation::missionRewardItem.Quantity"
+  ],
+  "covered_source_ids": [
+    "sym_3876702d5c71fc64b9a2ebe1"
+  ],
+  "status": "verified-causal",
+  "acceptance_scope": "Results outer missionRewardItem.Quantity 2 to 3 to 2 changes the readable Weapon Parts tile count, with owned inventory stack 3 and complete embedded State/Kind held.",
+  "evidence": [
+    "equipment/results-quantity-root-independent-review001.json"
+  ],
+  "independent_review": [
+    "Verified all 54 sealed files and manifest SHA256, including complete trace and exact comparison originals.",
+    "Viewed original A/B/A2 images: same Activity Rewards tile visibly shows 2/3/2 after symmetric page refresh and settling. Earlier unready A image remains preserved.",
+    "Independently decoded all 101 F15 records with pristine ELF schema808008d0, exact bit consumption and zero padding. Frames467/862/922 are2981bits at4786c0e0:15:0, no reset.",
+    "Full A/B diff consists of outer Quantity at native reward schema808019a8 offseta8, plus ordinary clock sample. Full A/A2 diff is only clock; complete reward row restores exactly.",
+    "Independently compared embedded RuntimeItemState against original frame30 standalone155B body/hash9b0463be927a3c25b6ad8078eaa39d7bb099cb33bc234db8694128e7f2a53bab.",
+    "Independently decoded selected frame30: slot0 Weapon Parts key60000019d457b32f/kind34372/Meta0 count3.",
+    "Read actual typed request/write receipts, preparation and eight held inventory-table comparison receipts, explicit empty-rewards/original-Playing cleanup and stopped/restored global baseline receipt."
+  ],
+  "not_claimed": [
+    "One legal owned material and positive quantities2/3 in one native Results tile; no universal item/category/value coverage or final CUI getter identification.",
+    "No inventory StackCount, reward Kind/State semantics, earned reward, actual item delivery, purchase or persistence-policy promotion.",
+    "Disclosed access-history42/527 preparation and synthetic HUD Results fixture; no earned mission completion.",
+    "Ordinary clock advances and symmetric lifecycle/page refresh remain explicit covariates; no full-packet or whole-image equality claim.",
+    "Root checked sealed DB equality receipts, not independent full-database queries."
+  ],
+  "sealed_bundle": {
+    "root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-018/results-quantity001",
+    "manifest_sha256": "17a27c626945bd43b14386efb1be0b534b1b8d01e83655ddb1b544b470ff9377",
+    "files": 54,
+    "bytes": 3919300
+  },
+  "worker_result": {
+    "case": "eq-results-quantity-001",
+    "canonical_case_ids": [
+      "equipment::sym_3876702d5c71fc64b9a2ebe1"
+    ],
+    "runtime_case": "equipment.native.results.outer_quantity",
+    "source_ids": [
+      "sym_3876702d5c71fc64b9a2ebe1"
+    ],
+    "status": "qualified_causal_pending_root_review",
+    "claim": "With the complete owned Weapon Parts State and Kind held, changing only the Results outer Quantity from 2 to 3 and restoring 2 changes the visible native tile count from 2 to 3 and back to 2.",
+    "native_frames": [
+      467,
+      862,
+      922
+    ],
+    "trace": "decrypted_bap.jsonl",
+    "native_schema": "808008d0",
+    "reward_schema": "808019a8",
+    "field_path": "/0/value/1/value/0/0/value/3/value/1/value/0/0/value/fields/1/value",
+    "held_item_key": "60000019d457b32f",
+    "held_kind": 34372,
+    "held_owned_stack_and_selected_meta0": 3,
+    "held_runtime_item_sha256": "9b0463be927a3c25b6ad8078eaa39d7bb099cb33bc234db8694128e7f2a53bab",
+    "private_binary_sha256": "01c17adb12864008316c57153293fe361d27581df7ca2aee71444addbe7cc670",
+    "account_key": "4000000007bad13f",
+    "character_key": "200000000ef35ec8",
+    "activity_session": "activity-ede35abc-3b2e-4631-89b9-330b74b34cc7",
+    "Current": 56,
+    "epoch": 0,
+    "generation": 1,
+    "fixture": "Disclosed unearned history overrides at source slots 42 and 527, followed by typed HUD Results setup. No mission completion, grant or purchase is claimed.",
+    "originals": [
+      "originals/A-quantity2.png",
+      "originals/B-quantity3.png",
+      "originals/A2-quantity2.png"
+    ],
+    "setup_notes": "The initial early A frame was unready. A later six-second settle produced readable count 2. Actual L1 to Advancement and R1 to Activity Rewards demonstrated page readiness. Measured B and A2 use the same bounded page cycle and settling time; the refreshed original A image is the comparison.",
+    "wire_limits": "All 101 F15 records were decoded completely. Only outer Quantity changes inside the complete reward row; full F15 also advances the independent clock member /5/0. The restored reward row equals A exactly. Full-record byte restoration is not claimed.",
+    "cleanup": "Explicit clear to empty Rewards and captured original Playing restoration acknowledged; both owned containers stopped and five global baseline hashes restored.",
+    "remaining_limit": "One legal owned material, one native Results tile, positive quantities 2 and 3. No earned or delivered quantity, inventory StackCount, other item/category/value, purchase, persistence policy or final CUI getter identity claim.",
+    "original_trial_root": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-results-quantity-001/trial-002",
+    "original_closed_DB": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-results-quantity-001/trial-002/closed-server.sqlite",
+    "prepared_source_DB": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/rewards-quantity-access-preparation-002/closed-access-source.sqlite"
+  },
+  "root_native_review": {
+    "count": 101,
+    "A_B": [
+      [
+        "/0/value/1/value/0/0/value/3/value/1/value/0/0/value/fields/1/value",
+        2147483650,
+        2147483651
+      ],
+      [
+        "/5/value/0/value",
+        2147483774,
+        2147485337
+      ]
+    ],
+    "A_A2": [
+      [
+        "/5/value/0/value",
+        2147483774,
+        2147485544
+      ]
+    ],
+    "embedded_state_equals_original": true
+  },
+  "frame_metadata": [
+    {
+      "conn": 1,
+      "key": "4786c0e0",
+      "index": 0,
+      "reset": 0,
+      "bits": 2981,
+      "sha256": "84fe536deda32cdeec6ada8f6604041daaa1990e030c0c2379d429e78ee48e4b",
+      "frame": 467
+    },
+    {
+      "conn": 1,
+      "key": "4786c0e0",
+      "index": 0,
+      "reset": 0,
+      "bits": 2981,
+      "sha256": "a9aab3d05667eba89bcb42b3bdf5f86f5082cc48e3a6ac6f0e622cbfad5c0811",
+      "frame": 862
+    },
+    {
+      "conn": 1,
+      "key": "4786c0e0",
+      "index": 0,
+      "reset": 0,
+      "bits": 2981,
+      "sha256": "c4a2b4b72cdd07d29303ae8100666bcf3068d937d94553a0e349690ae70574b5",
+      "frame": 922
+    }
+  ],
+  "trace_sha256": "b95bcfb2e8bd18ea6aec895f349ff0686b197b5ed07ae1e1bbdc0699846a5e80",
+  "executor_lane": "equipment",
+  "canonical_link_correction": {
+    "original_executor_label": "equipment::sym_3876702d5c71fc64b9a2ebe1",
+    "canonical_case": "presentation::missionRewardItem.Quantity",
+    "reason": "Exact source sym_3876702d5c71fc64b9a2ebe1 already has a presentation canonical case; equipment executed this trial. Preserve original case identity rather than creating a duplicate.",
+    "semantic_scope_changed": false
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "id": "equipment-receipts100-owner-integration101",
+  "lease": "Explicit equipment owner release; exactly five declarations only; Amanda138 correction024 preserved",
+  "before_inventory_sha256": "629717fd753d7b83fa0e51d689015db03766b30745a9e841eaccd741809074bf",
+  "after_inventory_sha256": "59430bdd7eb0648f55b43c8a7fd428f9a88b9eb5bf016ca43a423cafde888fce",
+  "proposal": {
+    "path": "identity/equipment-quest-claim-receipts100-proposal.json",
+    "sha256": "f25b0d45f5d8c8456a9612d57ac8e860d93813738e0f2aca161308e324810e92"
+  },
+  "rows": [
+    {
+      "row": 521,
+      "source_id": "sym_5b6720813bdcb60a8117b5b1",
+      "review_id": "root-equipment-receipts100-521",
+      "root_line": 2570,
+      "root_line_sha256": "bdc5b0e0c17e84b50a4c93de92780bedf2bd9177e28c04d7ca7b6551d43d60fd",
+      "prior_metadata": {
+        "claimed_meaning": "Exact retired/redeemed quest-step identity",
+        "visual_scope": "candidate_native_or_indirect",
+        "classification": null,
+        "source_role": null
+      },
+      "current_metadata": {
+        "claimed_meaning": "Persisted redeemed quest-instance key used for exact retry equality and allocator collision avoidance; historical receipts without RetiredKeys use this key as the sole known retirement fallback.",
+        "visual_scope": "source_receipt",
+        "classification": "source-binding",
+        "source_role": "supporting-receipt-identity"
+      },
+      "held_status": {
+        "status": "unreviewed",
+        "assessment_status": "unverified",
+        "current_run": {
+          "status": "not_started",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "row": 522,
+      "source_id": "sym_dc7846123ab9b7f7d41fdf16",
+      "review_id": "root-equipment-receipts100-522",
+      "root_line": 2571,
+      "root_line_sha256": "7375835adb9327ff08835642287e6841a404e744a31c634276bd912c03994519",
+      "prior_metadata": {
+        "claimed_meaning": "Exact public rewarded step identity",
+        "visual_scope": "candidate_native_or_indirect",
+        "classification": null,
+        "source_role": null
+      },
+      "current_metadata": {
+        "claimed_meaning": "Persisted completed-step public hash, copied from validated source policy and used to address/check its durable claim; it is not an additional native item-hash control.",
+        "visual_scope": "source_receipt",
+        "classification": "source-binding",
+        "source_role": "supporting-receipt-identity"
+      },
+      "held_status": {
+        "status": "unreviewed",
+        "assessment_status": "unverified",
+        "current_run": {
+          "status": "not_started",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "row": 523,
+      "source_id": "sym_1b544dd9c77b9ab84ddf54e3",
+      "review_id": "root-equipment-receipts100-523",
+      "root_line": 2572,
+      "root_line_sha256": "4f173292ff530751f65271804d99c5660972fdc54d295b57a01c5fa9fabe2796",
+      "prior_metadata": {
+        "claimed_meaning": "Exact user-selected reward public identity",
+        "visual_scope": "candidate_native_or_indirect",
+        "classification": null,
+        "source_role": null
+      },
+      "current_metadata": {
+        "claimed_meaning": "Persisted validated reward-choice hash used for exact retry and vendor binding equality; zero denotes no declared choice on the no-choice path.",
+        "visual_scope": "source_receipt",
+        "classification": "source-binding",
+        "source_role": "supporting-receipt-identity"
+      },
+      "held_status": {
+        "status": "unreviewed",
+        "assessment_status": "unverified",
+        "current_run": {
+          "status": "not_started",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "row": 524,
+      "source_id": "sym_89eefbfe39d2fcaaef535cd1",
+      "review_id": "root-equipment-receipts100-524",
+      "root_line": 2573,
+      "root_line_sha256": "bf92aada6643a584282776bb0e891691c52d7fd9215dee54ff788ce514077f35",
+      "prior_metadata": {
+        "claimed_meaning": "Exact newly created successor-step runtime identity",
+        "visual_scope": "candidate_native_or_indirect",
+        "classification": null,
+        "source_role": null
+      },
+      "current_metadata": {
+        "claimed_meaning": "Persisted identity returned by transactional successor insertion, forwarded into mutation membership bookkeeping and allocator seeding; the source chain determines which successor is created.",
+        "visual_scope": "source_receipt",
+        "classification": "source-binding",
+        "source_role": "supporting-receipt-identity"
+      },
+      "held_status": {
+        "status": "unreviewed",
+        "assessment_status": "unverified",
+        "current_run": {
+          "status": "not_started",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "row": 532,
+      "source_id": "sym_a6269f1cab6039344b9f339f",
+      "review_id": "root-equipment-receipts100-532",
+      "root_line": 2574,
+      "root_line_sha256": "500ec9e9d181a3b25b5f685943bb00cf254e304827a0fb29d144293f9c1eda67",
+      "prior_metadata": {
+        "claimed_meaning": "Qualified scalar publication flag retained across retries",
+        "visual_scope": "candidate_native_or_indirect",
+        "classification": null,
+        "source_role": null
+      },
+      "current_metadata": {
+        "claimed_meaning": "Persisted eligibility hint for publishing the current trusted selected-character native scalar vector; retained claims and qualified current stages can keep it true without a new scalar write in the current attempt.",
+        "visual_scope": "source_publication_hint",
+        "classification": "source-binding",
+        "source_role": "supporting-publication-hint"
+      },
+      "held_status": {
+        "status": "unreviewed",
+        "assessment_status": "unverified",
+        "current_run": {
+          "status": "not_started",
+          "evidence": []
+        }
+      }
+    }
+  ],
+  "changed_row_indices": [
+    521,
+    522,
+    523,
+    524,
+    532
+  ],
+  "deep_held_except_selected_rows_sha256": "e1398bba0adffd849927bc5a025f43edb045d82d1c4405db1bd61fa1579e95bb",
+  "validation": "All nonselected declarations including current Amanda138 and all other top-level sections deep equal; original text outside five row objects retained. Selected IDs/owners/locations/names/source_review/all statuses/current_run/controlled_experiment/required evidence held. Exact source-binding/source role/current-claim/scope metadata only, with prior metadata preserved. No C/O/native Boolean,007 visual inheritance, root result/experiment/count or production/runtime change.",
+  "production_or_runtime_edits": false
+}

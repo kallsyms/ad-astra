@@ -1,0 +1,104 @@
+{
+  "id": "normal005-resource6-character-key-wire230",
+  "source_trace_bytes": 1435266,
+  "source_trace_sha256": "a8f98189d55a04dfadc2d78aba84e5ca4801e1c95533676e455069ef5765ceb9",
+  "query": {
+    "conn_index": 4,
+    "frame_order": 2249,
+    "frame_ts": 1793535286.1233594,
+    "context": 94
+  },
+  "query_payload_hex": "064000000007bad13f",
+  "positive": {
+    "conn_index": 4,
+    "frame_order": 2251,
+    "frame_ts": 1793535286.1319594,
+    "context": 95,
+    "parent_type": 6,
+    "parent_key": "4000000007bad13f",
+    "sequence": 1,
+    "flags": 1,
+    "children": [
+      {
+        "token": "7c570c6c",
+        "key": "4000000007bad13f",
+        "payload_bytes": 17,
+        "schema": "808018dc",
+        "target_key": "200000000ef35ec8",
+        "consumed_bits": 129,
+        "zero_padding_bits": 7
+      },
+      {
+        "token": "cd35804d",
+        "key": "200000000ef35ec8",
+        "payload_bytes": 64,
+        "schema": "8080188a",
+        "details_key": "200000000ef35ec8",
+        "consumed_bits": 505,
+        "zero_padding_bits": 7,
+        "roster_capacity": 20,
+        "members": [
+          {
+            "index": 0,
+            "account_key": "4000000007bad13f",
+            "name_matches_DB": true
+          }
+        ],
+        "six_roster_scalars_absent": true
+      }
+    ]
+  },
+  "withdrawal": {
+    "conn_index": 4,
+    "frame_order": 2528,
+    "frame_ts": 1793535395.9408457,
+    "context": 117,
+    "parent_type": 6,
+    "parent_key": "4000000007bad13f",
+    "sequence": 2,
+    "flags": 1,
+    "children": [
+      {
+        "token": "7c570c6c",
+        "key": "4000000007bad13f",
+        "payload_bytes": 17,
+        "schema": "808018dc",
+        "target_key": "0000000000000000",
+        "consumed_bits": 129,
+        "zero_padding_bits": 7
+      },
+      {
+        "token": "cd35804d",
+        "key": "200000000ef35ec8",
+        "payload_bytes": 0,
+        "deleted": true,
+        "previous_character_key": true
+      }
+    ]
+  },
+  "subject_compact2": {
+    "conn_index": 4,
+    "frame_order": 1851,
+    "frame_ts": 1793535171.8178256,
+    "context": 69,
+    "child_key": "200000000ef35ec8",
+    "payload_bytes": 39,
+    "consumed_bits": 310,
+    "zero_padding_bits": 2,
+    "ActivityIndex_present": true,
+    "ActivityIndex": 1
+  },
+  "observer_C0e6_after_positive": [],
+  "private_complete_original": {
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/name160-resource6-047/evidence/server/normal005-wire-native230.private.json",
+    "bytes": 27932,
+    "sha256": "a5205061d261d4a9a8f842ef0cb70c75095a306ea604a1ad67b67a71614b6cb0",
+    "names_present_do_not_export": true
+  },
+  "source_reader_sha256": "ac1bb3b3633b56812483660be3b6d86370b8e6425e4427d6ef2cfce4ce6e4476",
+  "limits": [
+    "Normal005 ordinary member name is compared privately with DB; no plaintext, character codes, or name hash exported.",
+    "Subject standard disconnect withdraws the native resource link and deletes old character child; no C0e/ABA or cached text erasure claim.",
+    "No controller or DB writes; full source payloads/native name fields remain on private host only."
+  ]
+}

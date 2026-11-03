@@ -1,0 +1,110 @@
+package app
+
+import (
+	"context"
+	"crypto/sha256"
+	"fmt"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/internal/wire"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func TestEnvironmentHeroReturnSingleTenantHTTPBootstrap(t *testing.T) {
+	inputs := []struct {
+		name, path, hash string
+		status           int
+	}{
+		{"multi-account-root-refuses", "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-earned019/current-master019.sqlite", "9d8c2dcf4a8c1a1a41dc98f071109207f068eeb89f8cb7cfe9d0fa46ea4a0082", 503},
+		{"projected-root-issues-owned-login", "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-earned021/projected-raw.sqlite", "5a78a9754f3e8563c208dfce433eda181c4b6b36abfd05ce272150a660d03a68", 200},
+	}
+	for _, input := range inputs {
+		t.Run(input.name, func(t *testing.T) {
+			raw, err := os.ReadFile(input.path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if fmt.Sprintf("%x", sha256.Sum256(raw)) != input.hash {
+				t.Fatal("input changed")
+			}
+			path := filepath.Join(t.TempDir(), "bootstrap.sqlite")
+			if err := os.WriteFile(path, raw, 0600); err != nil {
+				t.Fatal(err)
+			}
+			ctx := context.Background()
+			store, err := db.Open(ctx, path, "none")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer store.Close()
+			// Use the unscoped root exactly as app.Run does. BAP's singleton IP map is
+			// intentionally not substituted for the HTTP store/account domain.
+			cfg := DefaultConfig()
+			cfg.InsecureLocalAuth = true
+			cfg.BAPMainAddr = "172.30.234.10:10000"
+			cfg.ContentBaseURL = "http://172.30.234.10:8080/retail/v1"
+			handler, err := newGameHTTPHandler(cfg, store)
+			if err != nil {
+				t.Fatal(err)
+			}
+			req := httptest.NewRequest("POST", "https://www2.signon.deadorbit.net/SignOn?platform=ps3_ppu&build=51539.16.07.26.1808.v230", strings.NewReader(""))
+			req.RemoteAddr = "172.30.234.20:4567"
+			res := httptest.NewRecorder()
+			handler.ServeHTTP(res, req)
+			if res.Code != input.status {
+				t.Fatal("unexpected actual HTTP status", res.Code)
+			}
+			if input.status == 503 {
+				if !strings.Contains(res.Body.String(), "local session unavailable") {
+					t.Fatal("wrong refusal")
+				}
+				return
+			}
+			account, err := store.CurrentAccount(ctx)
+			if err != nil || account.ID != "generated-destination" || account.ParentKeyHex != "400000000abad13f" || account.SelectedCharacterID != "generated-destination:titan-light8" {
+				t.Fatal("root account mismatch", err)
+			}
+			fields, err := wire.Parse(res.Body.Bytes())
+			if err != nil {
+				t.Fatal(err)
+			}
+			var token []byte
+			for _, f := range fields {
+				if f.Number == 2 {
+					nested, err := wire.Parse(f.Bytes)
+					if err != nil {
+						t.Fatal(err)
+					}
+					for _, n := range nested {
+						if n.Number == 4 {
+							token = n.Bytes
+						}
+					}
+				}
+			}
+			if len(token) != 32 {
+				t.Fatal("HTTP success lacks opaque login lease")
+			}
+			owner, err := store.AuthenticateLogin(ctx, token)
+			if err != nil || owner != account.ID {
+				t.Fatal("issued login not bound to exact retained owner", err)
+			}
+			if _, err := store.LoginTokenKeys(ctx, token); err != nil {
+				t.Fatal("issued keys not retained", err)
+			}
+			rows, err := store.DB().QueryContext(ctx, "pragma foreign_key_check")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer rows.Close()
+			if rows.Next() {
+				t.Fatal("projected root has foreign-key failure")
+			}
+			t.Log("actual root-store HTTP SignOn200 and opaque lease/key lookup bind generated-destination; no token/key bytes exported")
+		})
+	}
+}

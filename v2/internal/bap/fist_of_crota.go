@@ -53,7 +53,7 @@ func fistOfCrotaDefinition() activityDefinition {
 	}
 	definition.Checkpoints = spec.checkpointPolicy(fistOfCrotaSelection, map[string]checkpointEncounter{
 		"grotto": {Scene: checkpointScenePolicy{Index: 120, Registry: storyCommonRegistry, EntryPhaseIndex: 1,
-			SpawnPointName: 0xc9ca884f}, Phases: []string{"approach", "boss"}},
+			SpawnGroupName: 0xc9ca884f}, Phases: []string{"approach", "boss"}},
 	}, 4*time.Second, fistOfCrotaLifetime)
 	return definition
 }

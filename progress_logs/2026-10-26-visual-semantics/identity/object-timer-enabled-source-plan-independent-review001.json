@@ -1,0 +1,66 @@
+{
+  "id": "identity.object-timer-enabled.source-plan-independent-review001",
+  "recorded_at": "2026-10-29T18:35:35.059799+00:00",
+  "status": "CLEAR bounded source/plan for private implementation; helper/reader/queued-writer readiness and runtime are not cleared by this receipt",
+  "canonical": "presentation::ObjectTimerArgument.Enabled",
+  "source_id": "sym_7e146f1814e670d2b9e43837",
+  "inputs": [
+    {
+      "path": "environment/object-timer-expiry-source-followup005.json",
+      "bytes": 8738,
+      "sha256": "117fb26584fafdf032f961ef4a254ed37f353c9bf796dbcc34b84390c5aa083a"
+    },
+    {
+      "path": "environment/object-timer-enabled-contrast-plan001.json",
+      "bytes": 9564,
+      "sha256": "45cf7029affec98995320104528162313c9aac5676d4663817829c49776444cf"
+    },
+    {
+      "path": "identity/object-timer-enabled-source-proof001.json",
+      "bytes": 16420,
+      "sha256": "a204de206853dab09742112ed0c801b87a9b56e1e765ae28575678e8bca9715f"
+    },
+    {
+      "path": "identity/object-timer-clock-domain-proof001.json",
+      "bytes": 6578,
+      "sha256": "1bd1bf4b75e2b12b4dcc0de44281ff19d423d8fba16b4f1a1080ed2c2b20dff3"
+    },
+    {
+      "path": "presentation/P02-object-timer-gameplay-scope003.json",
+      "bytes": 16592,
+      "sha256": "07fa2ad05a3d40aa86ecc66f1ff5f736ed1fb0d98709b373ac12d4d159de76df"
+    }
+  ],
+  "native_causality": {
+    "disabled": "00c82d08..c82d20 reads receiver+20 and branches to00c82ee0..ee8, clearing fraction+e8 and seconds+ec. A completed core does not bypass this gate.",
+    "enabled": "00c82e3c..e54 samples the embedded core through c15634/c15080/c15198;00c82e58..ed8 computes/clamps fraction and seconds. Thus held completed core can produce1 only through Enabled; actual native state/fraction remain required.",
+    "latch": "00c82eec..c82fa0 tracks Enabled/fraction and one-shot completion at+45; a disabled fraction0 resets it. Configured event input0 separately observes timer_value and enters authored inclusive threshold[1,FLT_MAX]. Source predicts a crossing; no instruction execution is claimed.",
+    "recipient": "Existing source005 explicitly joins8108e466 action2(kind10)\u21928108e50b/8108e587\u2192kind20/resource8108e658 to ordinary retained effect pools, per-view records and image/color render data. Exact hue/pixel result remains unobserved.",
+    "child_lifetime": "0065dcb8 stores resource/duration/expiry;0065d7e8 ages/removes it and0065d7a8 is the distinct event stop path. A2 disables the timer, not a proved immediate child-cancel command."
+  },
+  "independent_source_checks": {
+    "retained_windows": "5696 bytes of3 complete source005 timer/lifecycle/pool windows match local pristine ELF using actual ELF section VA/offset mapping; compact exact rows retained in source-proof001.",
+    "clock": "Four exact function bodies/152bytes independently match pristine ELF:0012fc8c\u2192002b9de8 reads same *01ab6710+c signedtick;0012fccc\u2192002ba598 reads same object+4Hz and converts seconds\u00d7Hz usingfctiw. Planned birth/expiry waits therefore use the actual effect simulation clock, not wall/render timing.",
+    "tools": "Existing read-only Capstone and tools/elf_ppc_refs.parse_sections only; no Ghidra lock/query, game/native process, native function call, controller, GPU or Go execution."
+  },
+  "sequence_assessment": [
+    "U must be an applied Enabledtrue, paused unexpired core with native fraction0. Birth independently fires10/5/4-native-second actions; wait>10 observed same-clock seconds and require a stable readable living-owner view.",
+    "A preparation may change Enabled and core before measurement. Its applied Enabledfalse/completed core/fraction0 and readable baseline are mandatory before B.",
+    "B changes only inner Enabled totrue; all complete core bytes including SampleTick/Rate, Unknown20, outer state, prepared generation, sibling arguments/source/lifecycle remain held. Actual native fraction1 and original visible response must join the complete delivered write.",
+    "A2 changes only inner Enabled tofalse with the completed core held. It must restore native fraction0; continue beyond at least7 same-clock seconds after the later actual fraction1/readable treatment, then require the readable baseline. This is ordinary child expiry, not an isolated cancellation witness.",
+    "Keep finale waiting, no oversoul/deadline/crystal gather, with living same-owner camera. Any death, impact/clear, source drift, superseding target write or uncertain publication refuses; no repeat is authorized by this review."
+  ],
+  "concrete_cleanup_correction": {
+    "issue": "Plan001 promises exact original full F4 cleanup, but normal applyMissionSensorCommand overwrites Object.Generation with the retained generation and advances it on Restart or disabled\u2192enabled. The setup generation cannot be rolled back through ordinary publication.",
+    "resolution_agreed_with_ENV": "Preserve plan001, append corrected cleanup contract. A/B/A2 hold the prepared generation; cleanup restores original outer/argument values with disclosed monotonic generation and explicit owned Restart retirement outside the measured A2. Do not claim full pre-setup byte equality.",
+    "readiness": "Exact correction, full queued-writer/sole-leaf decode and cleanup behavior will be reviewed with the staged helper. It is not a blocker to the already-authorized preparation."
+  },
+  "remaining_concrete_readiness": [
+    "Pin current816ba419 null optional start/stop/expiry callback bindings (retained assetSHAeb11a98ada3962a2314f18e7c5643d9d4aa4461ff6d5c21aaed8e201f92b5d5c) and corresponding native handle identities. U does not replace this source check.",
+    "Reader must use source-derived resource/definition/runtime layers, actual core/Enabled/fraction, clock coherence and existing explicit living-owner evidence; a camera/Current match alone is not labeled alive proof.",
+    "Review actual helper detached preparation/commit, revocable permits and actual queued writer/error/late completion; pristine full-record decode must hold all A/B/A2 leaves except innerEnabled. No framework expansion required.",
+    "Fresh assigned234/RPCN3/profile/DB/HTTP/C17, native-reader/recorder argv and ordinary host guards remain ENV-owned live preconditions. No boot or runtime clearance is provided here."
+  ],
+  "attribution_limit": "Kind26 co-triggers remain in this authored threshold. A positive sole-Enabled change can establish the exact gate/combined authored expiry response; living camera and held assistance do not alone isolate kind20 pixels from ordinary damage feedback. No independent damage, cancellation, precise hue, child-only or generic effect-name promotion.",
+  "scope_limits": "Inner Enabled only under this disclosed completed-core fixture. No Timer scalar/core, Unknown20, outerEnabled, natural earned campaign/raid, server deadline or global seconds meaning. No inventory/ledger/master/status changes."
+}

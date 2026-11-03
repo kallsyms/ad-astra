@@ -1,0 +1,149 @@
+// Private initial normal-respawn experiment; never installed in serving source.
+package bap
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"log/slog"
+	"net"
+	"os"
+	"time"
+)
+
+const environmentPersonalRespawnInitialPath = "/run/server/environment-personal-respawn-initial.json"
+const environmentPersonalRespawnInitialOriginalSHA = "fdaaca4398bb74f19143655018c3dbce3588c5422b7643d452e346d0f4539536"
+
+type environmentPersonalRespawnInitialFixture struct {
+	CaseID          string  `json:"case_id"`
+	Seconds         float32 `json:"seconds"`
+	MinOriginalTime uint64  `json:"min_original_time"`
+	MaxOriginalTime uint64  `json:"max_original_time"`
+}
+
+func environmentPersonalRespawnInitialApplies(core *selectedAccountCore) bool {
+	return core != nil && core.Selection == restorationActivity && core.Role == SelectedAccountPrimaryStream
+}
+
+// Called under Session.mu after the existing-core return and successful sensor
+// preparation, before assigning the fresh core or publishing its first S01.
+func applyEnvironmentPersonalRespawnInitial(session *Session, core *selectedAccountCore) error {
+	// An unrelated or auxiliary admission never reads the private control file.
+	if !environmentPersonalRespawnInitialApplies(core) {
+		return nil
+	}
+	data, err := os.ReadFile(environmentPersonalRespawnInitialPath)
+	if os.IsNotExist(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	return applyEnvironmentPersonalRespawnInitialData(session, core, data, time.Now())
+}
+
+func applyEnvironmentPersonalRespawnInitialData(session *Session, core *selectedAccountCore, data []byte, now time.Time) error {
+	if !environmentPersonalRespawnInitialApplies(core) {
+		return nil
+	}
+	if len(data) > 4096 {
+		return fmt.Errorf("private initial respawn fixture exceeds 4096 bytes")
+	}
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	var fixture environmentPersonalRespawnInitialFixture
+	if err := decoder.Decode(&fixture); err != nil {
+		return err
+	}
+	if err := decoder.Decode(new(any)); err != io.EOF {
+		return fmt.Errorf("private initial respawn fixture has trailing data")
+	}
+	var expected float32
+	switch fixture.CaseID {
+	case "ENV-NORMAL-RESPAWN-COLD012-A1", "ENV-NORMAL-RESPAWN-COLD012-A2":
+		expected = 3
+	case "ENV-NORMAL-RESPAWN-COLD012-B7":
+		expected = 7
+	default:
+		return fmt.Errorf("private initial respawn case is not approved")
+	}
+	if fixture.Seconds != expected {
+		return fmt.Errorf("private initial respawn case/value differs")
+	}
+	if session == nil || session.closed.Load() || session.selectedCore != nil || session.role != "activity" || session.conn == nil {
+		return fmt.Errorf("private initial respawn requires a fresh live activity session")
+	}
+	host, _, err := net.SplitHostPort(session.conn.RemoteAddr().String())
+	if err != nil || !net.ParseIP(host).Equal(net.ParseIP("172.30.234.20")) {
+		return fmt.Errorf("private initial respawn socket is outside the owned lease")
+	}
+	if core.Catalog != "restoration" || core.Published || core.ClientSceneInitialized || core.ResumedMission || core.MissionPublishing {
+		return fmt.Errorf("private initial respawn requires unpublished non-resumed Restoration")
+	}
+	identity := core.Join.Identity
+	if identity.AccountKey != 0x4000000007bad13f || identity.CharacterKey != 0x200000000ef35ec8 ||
+		core.PlayerCharacterKey != identity.CharacterKey || identity.HardwareID == ([8]byte{}) {
+		return fmt.Errorf("private initial respawn owned identity differs")
+	}
+	var token [8]byte
+	binary.BigEndian.PutUint64(token[:], core.Join.ServiceToken)
+	if core.Join.ServiceToken == 0 || token != session.serviceToken {
+		return fmt.Errorf("private initial respawn service binding differs")
+	}
+	state := core.Globals
+	if state.ActiveActivityIndex != 163 || state.Descriptor.ResolvedIndex != 163 ||
+		state.Descriptor.CheckpointOrdinal != -1 || state.InsertionPoint != 56 || len(state.Variables) != 6 {
+		return fmt.Errorf("private initial respawn original scene differs")
+	}
+	if now.Unix() < 0 || fixture.MinOriginalTime > fixture.MaxOriginalTime ||
+		fixture.MaxOriginalTime-fixture.MinOriginalTime > 1200 ||
+		uint64(now.Unix()) < fixture.MinOriginalTime || uint64(now.Unix()) > fixture.MaxOriginalTime ||
+		state.WorldServerTime < fixture.MinOriginalTime || state.WorldServerTime > fixture.MaxOriginalTime {
+		return fmt.Errorf("private initial respawn original-time window differs")
+	}
+	original, err := state.Marshal()
+	if err != nil {
+		return err
+	}
+	normalized := state
+	normalized.WorldServerTime = 0
+	normalizedBody, err := normalized.Marshal()
+	if err != nil {
+		return err
+	}
+	if digest := sha256.Sum256(normalizedBody); hex.EncodeToString(digest[:]) != environmentPersonalRespawnInitialOriginalSHA {
+		return fmt.Errorf("private initial respawn timestamp-zeroed original S01 differs: %x", digest)
+	}
+	// Reuse the 008 builder, including exact original roundtrip, absent-key and
+	// 3/7 guards. Parse the result so ordinary caches and retransmissions agree.
+	changed, err := environmentPersonalRespawnBody(original, &fixture.Seconds)
+	if err != nil {
+		return err
+	}
+	prepared, err := ParseGlobalActivityState(changed)
+	if err != nil {
+		return err
+	}
+	held := prepared
+	held.Variables = held.Variables[:len(held.Variables)-1]
+	heldBody, err := held.Marshal()
+	if err != nil || !bytes.Equal(heldBody, original) {
+		return fmt.Errorf("private initial respawn changed an original sibling")
+	}
+	// Commit only after every guard. No clock, seed, hash, persistent state or
+	// counter is edited. The ordinary initial publisher and writer own delivery.
+	core.Globals = prepared
+	slog.Info("private initial normal-respawn snapshot", "case", fixture.CaseID,
+		"session_id", session.id, "account_key", identity.AccountKey, "character_key", identity.CharacterKey,
+		"hardware_id_sha256", fmt.Sprintf("%x", sha256.Sum256(identity.HardwareID[:])),
+		"service_token_sha256", fmt.Sprintf("%x", sha256.Sum256(token[:])),
+		"seconds", fixture.Seconds, "original_body_hex", hex.EncodeToString(original),
+		"prepared_body_hex", hex.EncodeToString(changed),
+		"original_body_sha256", fmt.Sprintf("%x", sha256.Sum256(original)),
+		"prepared_body_sha256", fmt.Sprintf("%x", sha256.Sum256(changed)))
+	return nil
+}

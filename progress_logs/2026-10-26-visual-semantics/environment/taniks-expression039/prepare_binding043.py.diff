@@ -1,0 +1,21 @@
+--- prepare_binding042.py
++++ prepare_binding043.py
+@@ -34,7 +34,8 @@
+     identity = dict(character_key_hex=character,
+                     hardware_sha256=hashlib.sha256(hardware.to_bytes(8, "big")).hexdigest())
+     player = read.player(identity)
+-    require(player["avatar"] == player_owner, "selected logical player is not the current owned body")
++    from player_body043 import owned_body
++    owned_body(read, player, player_owner)
+     index = read.read("read16", 0x01A1DEC0)
+     header = read.words(0x01917100, 3)
+     require(0 < index <= 1024 and 0 < header[2] <= 4096, "selected registry metadata differs")
+@@ -87,7 +88,7 @@
+     pins = {Path(row["path"]).name: row["sha256"] for row in package["pins"]}
+     linked = load("linked061", args.linked_reader,
+                   "a29bb3d05f59e157d5a20007ed33f59da84233bd866cb5cae290770bbc405af3")
+-    controller = load("controller042", args.controller_reader, pins["read_controller042.py"])
++    controller = load("controller042", args.controller_reader, "710884183c59b983b1e13aa5977652f4272078aecca65fe17211b7ac2b5eb7f7")
+     sys.path.insert(0, str(args.tools))
+     from rpcs3_assist_probe import process_identity
+     from rpcs3_memory import relocation_lifetime

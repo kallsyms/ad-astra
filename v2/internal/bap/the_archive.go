@@ -58,7 +58,7 @@ func theArchiveDefinition() activityDefinition {
 	}
 	definition.Checkpoints = spec.checkpointPolicy(theArchiveSelection, map[string]checkpointEncounter{
 		"hall":  {Scene: checkpointScenePolicy{Index: 0, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"clear-hall", "access", "reach-vault"}},
-		"vault": {Scene: checkpointScenePolicy{Index: 208, Registry: storyCommonRegistry, EntryPhaseIndex: 3, SpawnPointName: theArchiveVaultSpawn}, Phases: []string{"core", "defend", "repair-1", "repair-2", "extract"}},
+		"vault": {Scene: checkpointScenePolicy{Index: 208, Registry: storyCommonRegistry, EntryPhaseIndex: 3, SpawnGroupName: theArchiveVaultSpawn}, Phases: []string{"core", "defend", "repair-1", "repair-2", "extract"}},
 	}, 4*time.Second, theArchiveLifetime)
 	return definition
 }
@@ -265,7 +265,7 @@ func theArchiveEffects(command game.Command, snapshot map[string]any) ([]storySe
 				if !ok || life.PhaseIndex != 3 {
 					continue
 				}
-				checkpointScenePolicy{Index: 208, SpawnPointName: theArchiveVaultSpawn}.applySpawnOverride(&life)
+				checkpointScenePolicy{Index: 208, SpawnGroupName: theArchiveVaultSpawn}.applySpawnOverride(&life)
 				commands[index].State = life
 			}
 		}

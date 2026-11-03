@@ -1,0 +1,1958 @@
+{
+  "id": "P36-whole-wire-native-independent435",
+  "date": "2026-11-01",
+  "scope": "Read-only complete actual S05/native Arguments join; audible effect and field grades unclaimed.",
+  "selected_remote_original": {
+    "host": "a7950x",
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/sequence-arguments224-363/evidence/server/independent-wire-native435-selected.json",
+    "bytes": 169643,
+    "sha256": "8ab4d517a2e9f8616b4ee98aaaf46ed8a4adb5d6670ca6975ddcb0d377a7fa43"
+  },
+  "trace": {
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/sequence-arguments224-363/evidence/server/traces/decrypted_bap.jsonl",
+    "bytes": 3239544,
+    "sha256": "0c23b54dbbbea158163e2a6fe6ea18b88ceb1806666f9ef73a52f1b0c164c46c",
+    "closed": true
+  },
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "inputs": [
+    {
+      "path": "tools/offline_schema_record.py",
+      "sha256": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb"
+    },
+    {
+      "path": "tools/analyze_story_sensors.py",
+      "sha256": "61fd886edc3ba0b2d5abf249fda65b3b8a42287488fbb6872b4803985c2e01c7"
+    },
+    {
+      "path": "tools/resolve_bap7b_descriptors.py",
+      "sha256": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5"
+    },
+    {
+      "path": "v2/internal/bap/sensor_commands.go",
+      "sha256": "e9965dc0f4515725853e63bf4873deab81c0e1aab6a5c92df217ea5c426959a6"
+    },
+    {
+      "path": "v2/internal/bap/activity_scoreboard.go",
+      "sha256": "4843dd8eeca484bf234b5fffe77fbb325303101ffadb5d3e29673ada00756a8b"
+    }
+  ],
+  "actual_updates": [
+    {
+      "case_id": "P36-A406",
+      "frame": 3506,
+      "time": 1793560125.557316,
+      "connection": 1,
+      "complete_envelope_hex": "010eadd80373f4124e0000000500000031000000086bb17b01b7c1a00380000020f8000012e004000000060472771403fffd1e1b03808400000000014a0c00007d48",
+      "envelope_sha256": "de111378130572150bff4b1f8b05ed87317b55d3e8cf8d4d9d0cccb1d7534e10",
+      "body_hex": "000000086bb17b01b7c1a00380000020f8000012e004000000060472771403fffd1e1b03808400000000014a0c00007d48",
+      "body_sha256": "2c0fda7db9a283241f3f87684a5a0744b6374dc50f4c69bc91616be02fdbef86",
+      "parsed_body": {
+        "epoch": 0,
+        "sequence": 4311,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "8bd80dbe",
+            "variant": 5,
+            "index": 14,
+            "bits": 131,
+            "sha256": "9ac0f46a77e6cda593ccceec4b78d7fcf5dd6f703ebbc25d8d791afa1fa63d99",
+            "payload_hex": "e000004b80100000001811c9dc500fffe0",
+            "payload_sha256": "a6705fa21e85c01075e3bffd8bb1594b165ab274c213f1d4bb41a6e1d0c561eb"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 15,
+            "index": 0,
+            "bits": 41,
+            "sha256": "982444877e8b04d548a8b4ca3deebabb755867c0666de59a8abe974c29c14624",
+            "payload_hex": "4180000fa900",
+            "payload_sha256": "b8b33840f906a49f8442e403d00c806f6fef739f0355e34b5ef65401db559c50"
+          }
+        ]
+      },
+      "request": {
+        "case_id": "P36-A406",
+        "action": "publish",
+        "scope": "activity",
+        "domain": "sequence",
+        "expected_session_id": "activity-511efea8-09bd-4966-a11b-ad82a369385d",
+        "catalog": "dark-within",
+        "registry": 2346192318,
+        "family": 5,
+        "sensor_name": "seq_m_cue1",
+        "baseline_id": "P36-original405",
+        "deadline_unix_milli": 1793560130554,
+        "field": "/Arguments/0",
+        "value": 1
+      },
+      "receipt": {
+        "binary_sha256": "0167aad12990f94f1f66d666397c4dd5855ce45c3dfd21964324486893a9dba1",
+        "case_id": "P36-A406",
+        "finished_unix_milli": 1793560125557,
+        "request": {
+          "case_id": "P36-A406",
+          "action": "publish",
+          "scope": "activity",
+          "domain": "sequence",
+          "expected_session_id": "activity-511efea8-09bd-4966-a11b-ad82a369385d",
+          "catalog": "dark-within",
+          "registry": 2346192318,
+          "family": 5,
+          "sensor_name": "seq_m_cue1",
+          "baseline_id": "P36-original405",
+          "field": "/Arguments/0",
+          "value": 1,
+          "setup_state": null,
+          "parameters": null,
+          "deadline_unix_milli": 1793560130554
+        },
+        "request_sha256": "c20c116991e52769841c3307111ce28860a4ab0df5a671115663a0e1cde4cf18",
+        "result": {
+          "activity": "dark-within-ab50616316c659fc3b24112307a19103",
+          "before": {
+            "StartTick": 302,
+            "Marker": 0,
+            "Arguments": [
+              3
+            ],
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "captured_baseline": {
+            "StartTick": 302,
+            "Marker": 0,
+            "Arguments": [
+              3
+            ],
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "catalog": "dark-within",
+          "character_key": "2000000021f35ec8",
+          "committed": {
+            "StartTick": 302,
+            "Marker": 0,
+            "Arguments": [
+              1
+            ],
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "committed_record_bits": 131,
+          "committed_record_evidence": "re-encoded retained authority; original S05 trace is independent required evidence",
+          "committed_record_hex": "6000004b80100000001811c9dc500fffe0",
+          "current": {
+            "Ordinal": 64,
+            "Hash": 4138881012,
+            "Index": 64,
+            "Kind": 0,
+            "Mode": 0
+          },
+          "epoch": 0,
+          "generation": 1,
+          "occurrence": 3,
+          "requested": {
+            "Arguments": [
+              1
+            ],
+            "Marker": 0,
+            "Source": {
+              "Family": -1,
+              "Index": -1,
+              "Registry": 2166136261
+            },
+            "StartTick": 302
+          },
+          "response_context": 218,
+          "response_context_after": 219,
+          "selection": {
+            "ActivityHash": 3120351938,
+            "ActivityType": 1686739444
+          },
+          "sensor_clock": {
+            "Sequence": 4309,
+            "At": "2026-11-01T19:01:34.488004944Z",
+            "Frame": 0
+          },
+          "sensor_sequence": 4309,
+          "sensor_sequence_after": 4311,
+          "session_id": "activity-511efea8-09bd-4966-a11b-ad82a369385d",
+          "tick_interval_milliseconds": 100
+        },
+        "source_digest": "P36-private363/b1d3689ca5100a993a5c4a62202ad72f68a972e7962de2873e23d8a0cd340a43",
+        "started_unix_milli": 1793560125556,
+        "status": "written"
+      },
+      "native_target_record": {
+        "reset": true,
+        "authority_present": true,
+        "schema": "808029a1",
+        "authority": [
+          {
+            "offset": "0",
+            "present": true,
+            "value": 2147483950
+          },
+          {
+            "offset": "4",
+            "present": true,
+            "value": 0
+          },
+          {
+            "offset": "8",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 1
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": [
+                  [
+                    {
+                      "offset": "4",
+                      "present": true,
+                      "value": 1
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "offset": "18",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2166136261
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": 0
+              },
+              {
+                "offset": "6",
+                "present": true,
+                "value": 32767
+              }
+            ]
+          }
+        ],
+        "bits_consumed": 131,
+        "zero_padding_bits": 5
+      },
+      "native_clock_record": {
+        "reset": false,
+        "authority_present": true,
+        "schema": "808008d0",
+        "authority": [
+          {
+            "offset": "0",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4210",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "43d4",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4438",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "445c",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4460",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2147487657
+              },
+              {
+                "offset": "8",
+                "present": false,
+                "value": null
+              }
+            ]
+          }
+        ],
+        "bits_consumed": 41,
+        "zero_padding_bits": 7
+      },
+      "semantic_authority": {
+        "StartTick": 302,
+        "Marker": 0,
+        "Arguments": [
+          1
+        ],
+        "Source": {
+          "Registry": 2166136261,
+          "Family": -1,
+          "Index": -1
+        }
+      },
+      "clock_ticks": 4009,
+      "deadline_margin_ms": 4996.683837890625,
+      "trace_after_receipt_start_ms": 1.316162109375,
+      "first_native_after_write_seconds": 0.3560373783111572
+    },
+    {
+      "case_id": "P36-B410",
+      "frame": 4484,
+      "time": 1793560242.0580337,
+      "connection": 1,
+      "complete_envelope_hex": "010eadd80373f4124e00000005000000310000000ab2317b01b7c1a00380000020f8000012e0040000000a0472771403fffd1e1b03808400000000014a0c0000a1b0",
+      "envelope_sha256": "104662dba6dbeb8f73f4bd465e3613c97aeedd36cf22c9f2d6a01649098fa5f6",
+      "body_hex": "0000000ab2317b01b7c1a00380000020f8000012e0040000000a0472771403fffd1e1b03808400000000014a0c0000a1b0",
+      "body_sha256": "95a4a45166985530c8e66109b515d4dbf03cfc598d26d4cb0cd2df0ebc0c2b54",
+      "parsed_body": {
+        "epoch": 0,
+        "sequence": 5476,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "8bd80dbe",
+            "variant": 5,
+            "index": 14,
+            "bits": 131,
+            "sha256": "f2adc1c03e8d4a11c0de3d9876a10f6fd7cf6b49006f5ff37869d942546f5610",
+            "payload_hex": "e000004b80100000002811c9dc500fffe0",
+            "payload_sha256": "1fa2dc2aefc4ffd210f59de4d2639bd363c1cf3b5f86598cfe5e9756325f01e5"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 15,
+            "index": 0,
+            "bits": 41,
+            "sha256": "95df8946d8b45411552a0661cbb37eb4bbcb07a8e5168aa3621ff06143d2d465",
+            "payload_hex": "418000143600",
+            "payload_sha256": "ad28d69b1bece2b351d79e3587a78fd62c520a1248ee460bc03da9461918c7bb"
+          }
+        ]
+      },
+      "request": {
+        "case_id": "P36-B410",
+        "action": "publish",
+        "scope": "activity",
+        "domain": "sequence",
+        "expected_session_id": "activity-511efea8-09bd-4966-a11b-ad82a369385d",
+        "catalog": "dark-within",
+        "registry": 2346192318,
+        "family": 5,
+        "sensor_name": "seq_m_cue1",
+        "baseline_id": "P36-original405",
+        "deadline_unix_milli": 1793560246918,
+        "field": "/Arguments/0",
+        "value": 2
+      },
+      "receipt": {
+        "binary_sha256": "0167aad12990f94f1f66d666397c4dd5855ce45c3dfd21964324486893a9dba1",
+        "case_id": "P36-B410",
+        "finished_unix_milli": 1793560242058,
+        "request": {
+          "case_id": "P36-B410",
+          "action": "publish",
+          "scope": "activity",
+          "domain": "sequence",
+          "expected_session_id": "activity-511efea8-09bd-4966-a11b-ad82a369385d",
+          "catalog": "dark-within",
+          "registry": 2346192318,
+          "family": 5,
+          "sensor_name": "seq_m_cue1",
+          "baseline_id": "P36-original405",
+          "field": "/Arguments/0",
+          "value": 2,
+          "setup_state": null,
+          "parameters": null,
+          "deadline_unix_milli": 1793560246918
+        },
+        "request_sha256": "51c07bc3c7871d3b14e687e0c3b8f8cc37860ad4dbb50b7e0c462e688e64abce",
+        "result": {
+          "activity": "dark-within-ab50616316c659fc3b24112307a19103",
+          "before": {
+            "StartTick": 302,
+            "Marker": 0,
+            "Arguments": [
+              1
+            ],
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "captured_baseline": {
+            "StartTick": 302,
+            "Marker": 0,
+            "Arguments": [
+              3
+            ],
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "catalog": "dark-within",
+          "character_key": "2000000021f35ec8",
+          "committed": {
+            "StartTick": 302,
+            "Marker": 0,
+            "Arguments": [
+              2
+            ],
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "committed_record_bits": 131,
+          "committed_record_evidence": "re-encoded retained authority; original S05 trace is independent required evidence",
+          "committed_record_hex": "6000004b80100000002811c9dc500fffe0",
+          "current": {
+            "Ordinal": 64,
+            "Hash": 4138881012,
+            "Index": 64,
+            "Kind": 0,
+            "Mode": 0
+          },
+          "epoch": 0,
+          "generation": 1,
+          "occurrence": 3,
+          "requested": {
+            "Arguments": [
+              2
+            ],
+            "Marker": 0,
+            "Source": {
+              "Family": -1,
+              "Index": -1,
+              "Registry": 2166136261
+            },
+            "StartTick": 302
+          },
+          "response_context": 257,
+          "response_context_after": 258,
+          "selection": {
+            "ActivityHash": 3120351938,
+            "ActivityType": 1686739444
+          },
+          "sensor_clock": {
+            "Sequence": 5475,
+            "At": "2026-11-01T19:01:34.488004944Z",
+            "Frame": 0
+          },
+          "sensor_sequence": 5475,
+          "sensor_sequence_after": 5476,
+          "session_id": "activity-511efea8-09bd-4966-a11b-ad82a369385d",
+          "tick_interval_milliseconds": 100
+        },
+        "source_digest": "P36-private363/b1d3689ca5100a993a5c4a62202ad72f68a972e7962de2873e23d8a0cd340a43",
+        "started_unix_milli": 1793560242057,
+        "status": "written"
+      },
+      "native_target_record": {
+        "reset": true,
+        "authority_present": true,
+        "schema": "808029a1",
+        "authority": [
+          {
+            "offset": "0",
+            "present": true,
+            "value": 2147483950
+          },
+          {
+            "offset": "4",
+            "present": true,
+            "value": 0
+          },
+          {
+            "offset": "8",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 1
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": [
+                  [
+                    {
+                      "offset": "4",
+                      "present": true,
+                      "value": 2
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "offset": "18",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2166136261
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": 0
+              },
+              {
+                "offset": "6",
+                "present": true,
+                "value": 32767
+              }
+            ]
+          }
+        ],
+        "bits_consumed": 131,
+        "zero_padding_bits": 5
+      },
+      "native_clock_record": {
+        "reset": false,
+        "authority_present": true,
+        "schema": "808008d0",
+        "authority": [
+          {
+            "offset": "0",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4210",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "43d4",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4438",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "445c",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4460",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2147488822
+              },
+              {
+                "offset": "8",
+                "present": false,
+                "value": null
+              }
+            ]
+          }
+        ],
+        "bits_consumed": 41,
+        "zero_padding_bits": 7
+      },
+      "semantic_authority": {
+        "StartTick": 302,
+        "Marker": 0,
+        "Arguments": [
+          2
+        ],
+        "Source": {
+          "Registry": 2166136261,
+          "Family": -1,
+          "Index": -1
+        }
+      },
+      "clock_ticks": 5174,
+      "deadline_margin_ms": 4859.96630859375,
+      "trace_after_receipt_start_ms": 1.03369140625,
+      "first_native_after_write_seconds": 0.3208479881286621
+    },
+    {
+      "case_id": "P36-A2-414",
+      "frame": 5583,
+      "time": 1793560384.3074818,
+      "connection": 1,
+      "complete_envelope_hex": "010eadd80373f4124e00000005000000310000000d79b17b01b7c1a00380000020f8000012e004000000060472771403fffd1e1b03808400000000014a0c0000ce28",
+      "envelope_sha256": "d7dcc5e5f5282dad17de2f659649ccbbe88f4c509e1bec2c774f753f5dc7f648",
+      "body_hex": "0000000d79b17b01b7c1a00380000020f8000012e004000000060472771403fffd1e1b03808400000000014a0c0000ce28",
+      "body_sha256": "c10ac82b5f842f034e7a945b58c504027beb8e6497f4725249fe0824b96f51af",
+      "parsed_body": {
+        "epoch": 0,
+        "sequence": 6899,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "8bd80dbe",
+            "variant": 5,
+            "index": 14,
+            "bits": 131,
+            "sha256": "9ac0f46a77e6cda593ccceec4b78d7fcf5dd6f703ebbc25d8d791afa1fa63d99",
+            "payload_hex": "e000004b80100000001811c9dc500fffe0",
+            "payload_sha256": "a6705fa21e85c01075e3bffd8bb1594b165ab274c213f1d4bb41a6e1d0c561eb"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 15,
+            "index": 0,
+            "bits": 41,
+            "sha256": "a4483c814b1dfcafa2628f6bf4130472b5d5d071b7c531dac842b69864b70aac",
+            "payload_hex": "41800019c500",
+            "payload_sha256": "e7178d09f922a8534a1c4516fe5fea11b8b2b22e34c9165346cf5161d05fef40"
+          }
+        ]
+      },
+      "request": {
+        "case_id": "P36-A2-414",
+        "action": "publish",
+        "scope": "activity",
+        "domain": "sequence",
+        "expected_session_id": "activity-511efea8-09bd-4966-a11b-ad82a369385d",
+        "catalog": "dark-within",
+        "registry": 2346192318,
+        "family": 5,
+        "sensor_name": "seq_m_cue1",
+        "baseline_id": "P36-original405",
+        "deadline_unix_milli": 1793560389097,
+        "field": "/Arguments/0",
+        "value": 1
+      },
+      "receipt": {
+        "binary_sha256": "0167aad12990f94f1f66d666397c4dd5855ce45c3dfd21964324486893a9dba1",
+        "case_id": "P36-A2-414",
+        "finished_unix_milli": 1793560384307,
+        "request": {
+          "case_id": "P36-A2-414",
+          "action": "publish",
+          "scope": "activity",
+          "domain": "sequence",
+          "expected_session_id": "activity-511efea8-09bd-4966-a11b-ad82a369385d",
+          "catalog": "dark-within",
+          "registry": 2346192318,
+          "family": 5,
+          "sensor_name": "seq_m_cue1",
+          "baseline_id": "P36-original405",
+          "field": "/Arguments/0",
+          "value": 1,
+          "setup_state": null,
+          "parameters": null,
+          "deadline_unix_milli": 1793560389097
+        },
+        "request_sha256": "2f38301a972f7c569e49680839c9c5744d848a77d2eac9b44ad6ee3ce4af2ad4",
+        "result": {
+          "activity": "dark-within-ab50616316c659fc3b24112307a19103",
+          "before": {
+            "StartTick": 302,
+            "Marker": 0,
+            "Arguments": [
+              2
+            ],
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "captured_baseline": {
+            "StartTick": 302,
+            "Marker": 0,
+            "Arguments": [
+              3
+            ],
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "catalog": "dark-within",
+          "character_key": "2000000021f35ec8",
+          "committed": {
+            "StartTick": 302,
+            "Marker": 0,
+            "Arguments": [
+              1
+            ],
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "committed_record_bits": 131,
+          "committed_record_evidence": "re-encoded retained authority; original S05 trace is independent required evidence",
+          "committed_record_hex": "6000004b80100000001811c9dc500fffe0",
+          "current": {
+            "Ordinal": 64,
+            "Hash": 4138881012,
+            "Index": 64,
+            "Kind": 0,
+            "Mode": 0
+          },
+          "epoch": 0,
+          "generation": 1,
+          "occurrence": 3,
+          "requested": {
+            "Arguments": [
+              1
+            ],
+            "Marker": 0,
+            "Source": {
+              "Family": -1,
+              "Index": -1,
+              "Registry": 2166136261
+            },
+            "StartTick": 302
+          },
+          "response_context": 305,
+          "response_context_after": 306,
+          "selection": {
+            "ActivityHash": 3120351938,
+            "ActivityType": 1686739444
+          },
+          "sensor_clock": {
+            "Sequence": 6896,
+            "At": "2026-11-01T19:01:34.488004944Z",
+            "Frame": 0
+          },
+          "sensor_sequence": 6896,
+          "sensor_sequence_after": 6899,
+          "session_id": "activity-511efea8-09bd-4966-a11b-ad82a369385d",
+          "tick_interval_milliseconds": 100
+        },
+        "source_digest": "P36-private363/b1d3689ca5100a993a5c4a62202ad72f68a972e7962de2873e23d8a0cd340a43",
+        "started_unix_milli": 1793560384307,
+        "status": "written"
+      },
+      "native_target_record": {
+        "reset": true,
+        "authority_present": true,
+        "schema": "808029a1",
+        "authority": [
+          {
+            "offset": "0",
+            "present": true,
+            "value": 2147483950
+          },
+          {
+            "offset": "4",
+            "present": true,
+            "value": 0
+          },
+          {
+            "offset": "8",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 1
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": [
+                  [
+                    {
+                      "offset": "4",
+                      "present": true,
+                      "value": 1
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "offset": "18",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2166136261
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": 0
+              },
+              {
+                "offset": "6",
+                "present": true,
+                "value": 32767
+              }
+            ]
+          }
+        ],
+        "bits_consumed": 131,
+        "zero_padding_bits": 5
+      },
+      "native_clock_record": {
+        "reset": false,
+        "authority_present": true,
+        "schema": "808008d0",
+        "authority": [
+          {
+            "offset": "0",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4210",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "43d4",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4438",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "445c",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4460",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2147490245
+              },
+              {
+                "offset": "8",
+                "present": false,
+                "value": null
+              }
+            ]
+          }
+        ],
+        "bits_consumed": 41,
+        "zero_padding_bits": 7
+      },
+      "semantic_authority": {
+        "StartTick": 302,
+        "Marker": 0,
+        "Arguments": [
+          1
+        ],
+        "Source": {
+          "Registry": 2166136261,
+          "Family": -1,
+          "Index": -1
+        }
+      },
+      "clock_ticks": 6597,
+      "deadline_margin_ms": 4789.518310546875,
+      "trace_after_receipt_start_ms": 0.481689453125,
+      "first_native_after_write_seconds": 0.30678892135620117
+    },
+    {
+      "case_id": "P36-restore419",
+      "frame": 6173,
+      "time": 1793560466.5578122,
+      "connection": 1,
+      "complete_envelope_hex": "010eadd80373f4124e00000005000000310000000f14b17b01b7c1a00380000020f8000012e0040000000e0472771403fffd1e1b03808400000000014a0c0000e7d8",
+      "envelope_sha256": "f2d44e9e42844f33bc86a042fc35d33339dcbc66ca0ea6aff5aa9b5b97c3963b",
+      "body_hex": "0000000f14b17b01b7c1a00380000020f8000012e0040000000e0472771403fffd1e1b03808400000000014a0c0000e7d8",
+      "body_sha256": "ed3d4de67e7cfc6f677370cd1c00088ea00a0230e3ea53a84b67f53842556a39",
+      "parsed_body": {
+        "epoch": 0,
+        "sequence": 7721,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "8bd80dbe",
+            "variant": 5,
+            "index": 14,
+            "bits": 131,
+            "sha256": "dcf30fbbbf2664ea056d3bf311b740cac6d70b19605e7d5a82a1e6f5523b4101",
+            "payload_hex": "e000004b80100000003811c9dc500fffe0",
+            "payload_sha256": "62c7d01ae2d91fbdd7887902dbfa3b1f88a576a0c20e2903c188f614c6aed7f2"
+          },
+          {
+            "key": "4786c0e0",
+            "variant": 15,
+            "index": 0,
+            "bits": 41,
+            "sha256": "62e7f7b52546f8775651c157d72ca6a90e5feae0d31cdfeb8ba49ec97ffcbeee",
+            "payload_hex": "4180001cfb00",
+            "payload_sha256": "2d7111a37fdd04ab766c80c9c8b25e071abfa48b61d626b07725191816296f67"
+          }
+        ]
+      },
+      "request": {
+        "case_id": "P36-restore419",
+        "action": "restore",
+        "scope": "activity",
+        "domain": "sequence",
+        "expected_session_id": "activity-511efea8-09bd-4966-a11b-ad82a369385d",
+        "catalog": "dark-within",
+        "registry": 2346192318,
+        "family": 5,
+        "sensor_name": "seq_m_cue1",
+        "baseline_id": "P36-original405",
+        "deadline_unix_milli": 1793560471535
+      },
+      "receipt": {
+        "binary_sha256": "0167aad12990f94f1f66d666397c4dd5855ce45c3dfd21964324486893a9dba1",
+        "case_id": "P36-restore419",
+        "finished_unix_milli": 1793560466557,
+        "request": {
+          "case_id": "P36-restore419",
+          "action": "restore",
+          "scope": "activity",
+          "domain": "sequence",
+          "expected_session_id": "activity-511efea8-09bd-4966-a11b-ad82a369385d",
+          "catalog": "dark-within",
+          "registry": 2346192318,
+          "family": 5,
+          "sensor_name": "seq_m_cue1",
+          "baseline_id": "P36-original405",
+          "field": "",
+          "value": null,
+          "setup_state": null,
+          "parameters": null,
+          "deadline_unix_milli": 1793560471535
+        },
+        "request_sha256": "2ad3bafee317b7a26ee9c5c472bf7662ad2399021d54e8728914c3e132e93db2",
+        "result": {
+          "activity": "dark-within-ab50616316c659fc3b24112307a19103",
+          "before": {
+            "StartTick": 302,
+            "Marker": 0,
+            "Arguments": [
+              1
+            ],
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "captured_baseline": {
+            "StartTick": 302,
+            "Marker": 0,
+            "Arguments": [
+              3
+            ],
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "catalog": "dark-within",
+          "character_key": "2000000021f35ec8",
+          "committed": {
+            "StartTick": 302,
+            "Marker": 0,
+            "Arguments": [
+              3
+            ],
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "committed_record_bits": 131,
+          "committed_record_evidence": "re-encoded retained authority; original S05 trace is independent required evidence",
+          "committed_record_hex": "6000004b80100000003811c9dc500fffe0",
+          "current": {
+            "Ordinal": 64,
+            "Hash": 4138881012,
+            "Index": 64,
+            "Kind": 0,
+            "Mode": 0
+          },
+          "epoch": 0,
+          "generation": 1,
+          "occurrence": 3,
+          "requested": {
+            "StartTick": 302,
+            "Marker": 0,
+            "Arguments": [
+              3
+            ],
+            "Source": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            }
+          },
+          "response_context": 333,
+          "response_context_after": 334,
+          "selection": {
+            "ActivityHash": 3120351938,
+            "ActivityType": 1686739444
+          },
+          "sensor_clock": {
+            "Sequence": 7715,
+            "At": "2026-11-01T19:01:34.488004944Z",
+            "Frame": 0
+          },
+          "sensor_sequence": 7715,
+          "sensor_sequence_after": 7721,
+          "session_id": "activity-511efea8-09bd-4966-a11b-ad82a369385d",
+          "tick_interval_milliseconds": 100
+        },
+        "source_digest": "P36-private363/b1d3689ca5100a993a5c4a62202ad72f68a972e7962de2873e23d8a0cd340a43",
+        "started_unix_milli": 1793560466557,
+        "status": "written"
+      },
+      "native_target_record": {
+        "reset": true,
+        "authority_present": true,
+        "schema": "808029a1",
+        "authority": [
+          {
+            "offset": "0",
+            "present": true,
+            "value": 2147483950
+          },
+          {
+            "offset": "4",
+            "present": true,
+            "value": 0
+          },
+          {
+            "offset": "8",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 1
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": [
+                  [
+                    {
+                      "offset": "4",
+                      "present": true,
+                      "value": 3
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "offset": "18",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2166136261
+              },
+              {
+                "offset": "4",
+                "present": true,
+                "value": 0
+              },
+              {
+                "offset": "6",
+                "present": true,
+                "value": 32767
+              }
+            ]
+          }
+        ],
+        "bits_consumed": 131,
+        "zero_padding_bits": 5
+      },
+      "native_clock_record": {
+        "reset": false,
+        "authority_present": true,
+        "schema": "808008d0",
+        "authority": [
+          {
+            "offset": "0",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4210",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "43d4",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4438",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "445c",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "4460",
+            "present": true,
+            "value": [
+              {
+                "offset": "0",
+                "present": true,
+                "value": 2147491067
+              },
+              {
+                "offset": "8",
+                "present": false,
+                "value": null
+              }
+            ]
+          }
+        ],
+        "bits_consumed": 41,
+        "zero_padding_bits": 7
+      },
+      "semantic_authority": {
+        "StartTick": 302,
+        "Marker": 0,
+        "Arguments": [
+          3
+        ],
+        "Source": {
+          "Registry": 2166136261,
+          "Family": -1,
+          "Index": -1
+        }
+      },
+      "clock_ticks": 7419,
+      "deadline_margin_ms": 4977.187744140625,
+      "trace_after_receipt_start_ms": 0.812255859375,
+      "first_native_after_write_seconds": 0.3013598918914795
+    }
+  ],
+  "native_samples": [
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/sequence-arguments224-363/evidence/client/f5-readiness401.json",
+      "bytes": 14374,
+      "sha256": "38a85a9d0bde4a04cf463a2ae76404e931d3a3c57e83dc8b0e1991c1697460dc",
+      "sample": {
+        "pid": 926,
+        "start_ticks": 173500172,
+        "observed_unix": 1793560008.0185819,
+        "qualified": true,
+        "read_only": true,
+        "guest_calls": 0,
+        "data_writes": 0,
+        "context": {
+          "index": 147,
+          "registry": 869677312
+        },
+        "F5": {
+          "pair_address": 869680008,
+          "pair": [
+            804921374,
+            0,
+            2155882169
+          ],
+          "allocation": {
+            "handle": 804921374,
+            "table": 808314176,
+            "slot": 1619496552,
+            "resolved": 1618724912
+          },
+          "receiver": 1618724912
+        },
+        "authority_words": [
+          302,
+          0,
+          1,
+          3,
+          0,
+          0,
+          2166136261,
+          4278255615
+        ],
+        "selection": {
+          "groups": 1,
+          "retained_mask": 3,
+          "index": 1
+        },
+        "predicate_shift": {
+          "raw_word": 3966763008,
+          "ppc_slw_bit": 1
+        },
+        "child_pair": [
+          4194120425,
+          1962593047
+        ],
+        "child": {
+          "handle": 1962593047,
+          "slot": 1614065320,
+          "counter": 4194120425,
+          "fields": {
+            "8": 1613997184,
+            "12": 24,
+            "16": 8192,
+            "24": 4,
+            "28": 24,
+            "32": 4294967295,
+            "36": 4294967295,
+            "48": 982
+          },
+          "address": 1614720688
+        },
+        "audio": {
+          "event": 1614721144,
+          "audio_object": 1711104020,
+          "name_hash": 2724869341,
+          "value_address": 1614721200,
+          "value_hash": 1100754038
+        },
+        "stationary": true,
+        "bytes_read": 3584,
+        "limit": "Non-atomic bounded native readiness only. No safe floor, audible branch, independent bank State or visible/causal result."
+      },
+      "owner_character": "2000000021f35ec8",
+      "owner_guardian": 50038045,
+      "owner_before_equals_after": true
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/sequence-arguments224-363/evidence/client/f5-A407.json",
+      "bytes": 14367,
+      "sha256": "fb4d62473ea0b6d776256e0316fb98fde369d7549e45a7c7ad3c745e3caeb4cc",
+      "sample": {
+        "pid": 926,
+        "start_ticks": 173500172,
+        "observed_unix": 1793560125.9133534,
+        "qualified": true,
+        "read_only": true,
+        "guest_calls": 0,
+        "data_writes": 0,
+        "context": {
+          "index": 147,
+          "registry": 869677312
+        },
+        "F5": {
+          "pair_address": 869680008,
+          "pair": [
+            804921374,
+            0,
+            2155882169
+          ],
+          "allocation": {
+            "handle": 804921374,
+            "table": 808314176,
+            "slot": 1619496552,
+            "resolved": 1618724912
+          },
+          "receiver": 1618724912
+        },
+        "authority_words": [
+          302,
+          0,
+          1,
+          1,
+          0,
+          0,
+          2166136261,
+          4278255615
+        ],
+        "selection": {
+          "groups": 1,
+          "retained_mask": 1,
+          "index": 0
+        },
+        "predicate_shift": {
+          "raw_word": 3966763008,
+          "ppc_slw_bit": 1
+        },
+        "child_pair": [
+          4194120425,
+          1962593047
+        ],
+        "child": {
+          "handle": 1962593047,
+          "slot": 1614065320,
+          "counter": 4194120425,
+          "fields": {
+            "8": 1613997184,
+            "12": 24,
+            "16": 8192,
+            "24": 4,
+            "28": 24,
+            "32": 4294967295,
+            "36": 4294967295,
+            "48": 982
+          },
+          "address": 1614720688
+        },
+        "audio": {
+          "event": 1614721144,
+          "audio_object": 1711104020,
+          "name_hash": 2724869341,
+          "value_address": 1614721200,
+          "value_hash": 1281810935
+        },
+        "stationary": true,
+        "bytes_read": 3584,
+        "limit": "Non-atomic bounded native readiness only. No safe floor, audible branch, independent bank State or visible/causal result."
+      },
+      "owner_character": "2000000021f35ec8",
+      "owner_guardian": 50038045,
+      "owner_before_equals_after": true
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/sequence-arguments224-363/evidence/client/f5-A409-final.json",
+      "bytes": 14369,
+      "sha256": "1d37e6d4d0c6f7a558992d22934296ff5dfd12606931a91b8ffaaaadedff0b0e",
+      "sample": {
+        "pid": 926,
+        "start_ticks": 173500172,
+        "observed_unix": 1793560241.6774588,
+        "qualified": true,
+        "read_only": true,
+        "guest_calls": 0,
+        "data_writes": 0,
+        "context": {
+          "index": 147,
+          "registry": 869677312
+        },
+        "F5": {
+          "pair_address": 869680008,
+          "pair": [
+            804921374,
+            0,
+            2155882169
+          ],
+          "allocation": {
+            "handle": 804921374,
+            "table": 808314176,
+            "slot": 1619496552,
+            "resolved": 1618724912
+          },
+          "receiver": 1618724912
+        },
+        "authority_words": [
+          302,
+          0,
+          1,
+          1,
+          0,
+          0,
+          2166136261,
+          4278255615
+        ],
+        "selection": {
+          "groups": 1,
+          "retained_mask": 1,
+          "index": 0
+        },
+        "predicate_shift": {
+          "raw_word": 3966763008,
+          "ppc_slw_bit": 1
+        },
+        "child_pair": [
+          4194120425,
+          1962593047
+        ],
+        "child": {
+          "handle": 1962593047,
+          "slot": 1614065320,
+          "counter": 4194120425,
+          "fields": {
+            "8": 1613997184,
+            "12": 24,
+            "16": 8192,
+            "24": 4,
+            "28": 24,
+            "32": 4294967295,
+            "36": 4294967295,
+            "48": 982
+          },
+          "address": 1614720688
+        },
+        "audio": {
+          "event": 1614721144,
+          "audio_object": 1711104020,
+          "name_hash": 2724869341,
+          "value_address": 1614721200,
+          "value_hash": 1281810935
+        },
+        "stationary": true,
+        "bytes_read": 3584,
+        "limit": "Non-atomic bounded native readiness only. No safe floor, audible branch, independent bank State or visible/causal result."
+      },
+      "owner_character": "2000000021f35ec8",
+      "owner_guardian": 50038045,
+      "owner_before_equals_after": true
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/sequence-arguments224-363/evidence/client/f5-B411.json",
+      "bytes": 14376,
+      "sha256": "8f940b5f00f11a94d6ca62d21e157a131ff7e37066e48f7aa369ab1155c2e08f",
+      "sample": {
+        "pid": 926,
+        "start_ticks": 173500172,
+        "observed_unix": 1793560242.3788817,
+        "qualified": true,
+        "read_only": true,
+        "guest_calls": 0,
+        "data_writes": 0,
+        "context": {
+          "index": 147,
+          "registry": 869677312
+        },
+        "F5": {
+          "pair_address": 869680008,
+          "pair": [
+            804921374,
+            0,
+            2155882169
+          ],
+          "allocation": {
+            "handle": 804921374,
+            "table": 808314176,
+            "slot": 1619496552,
+            "resolved": 1618724912
+          },
+          "receiver": 1618724912
+        },
+        "authority_words": [
+          302,
+          0,
+          1,
+          2,
+          0,
+          0,
+          2166136261,
+          4278255615
+        ],
+        "selection": {
+          "groups": 1,
+          "retained_mask": 2,
+          "index": 1
+        },
+        "predicate_shift": {
+          "raw_word": 3966763008,
+          "ppc_slw_bit": 1
+        },
+        "child_pair": [
+          4194120425,
+          1962593047
+        ],
+        "child": {
+          "handle": 1962593047,
+          "slot": 1614065320,
+          "counter": 4194120425,
+          "fields": {
+            "8": 1613997184,
+            "12": 24,
+            "16": 8192,
+            "24": 4,
+            "28": 24,
+            "32": 4294967295,
+            "36": 4294967295,
+            "48": 982
+          },
+          "address": 1614720688
+        },
+        "audio": {
+          "event": 1614721144,
+          "audio_object": 1711104020,
+          "name_hash": 2724869341,
+          "value_address": 1614721200,
+          "value_hash": 1100754038
+        },
+        "stationary": true,
+        "bytes_read": 3584,
+        "limit": "Non-atomic bounded native readiness only. No safe floor, audible branch, independent bank State or visible/causal result."
+      },
+      "owner_character": "2000000021f35ec8",
+      "owner_guardian": 50038045,
+      "owner_before_equals_after": true
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/sequence-arguments224-363/evidence/client/f5-B413-final.json",
+      "bytes": 14376,
+      "sha256": "91f7aa92981bd885a5cfb208652878b177a7493bd42c3081a8006f32f603b831",
+      "sample": {
+        "pid": 926,
+        "start_ticks": 173500172,
+        "observed_unix": 1793560340.4101338,
+        "qualified": true,
+        "read_only": true,
+        "guest_calls": 0,
+        "data_writes": 0,
+        "context": {
+          "index": 147,
+          "registry": 869677312
+        },
+        "F5": {
+          "pair_address": 869680008,
+          "pair": [
+            804921374,
+            0,
+            2155882169
+          ],
+          "allocation": {
+            "handle": 804921374,
+            "table": 808314176,
+            "slot": 1619496552,
+            "resolved": 1618724912
+          },
+          "receiver": 1618724912
+        },
+        "authority_words": [
+          302,
+          0,
+          1,
+          2,
+          0,
+          0,
+          2166136261,
+          4278255615
+        ],
+        "selection": {
+          "groups": 1,
+          "retained_mask": 2,
+          "index": 1
+        },
+        "predicate_shift": {
+          "raw_word": 3966763008,
+          "ppc_slw_bit": 1
+        },
+        "child_pair": [
+          4194120425,
+          1962593047
+        ],
+        "child": {
+          "handle": 1962593047,
+          "slot": 1614065320,
+          "counter": 4194120425,
+          "fields": {
+            "8": 1613997184,
+            "12": 24,
+            "16": 8192,
+            "24": 4,
+            "28": 24,
+            "32": 4294967295,
+            "36": 4294967295,
+            "48": 982
+          },
+          "address": 1614720688
+        },
+        "audio": {
+          "event": 1614721144,
+          "audio_object": 1711104020,
+          "name_hash": 2724869341,
+          "value_address": 1614721200,
+          "value_hash": 1100754038
+        },
+        "stationary": true,
+        "bytes_read": 3584,
+        "limit": "Non-atomic bounded native readiness only. No safe floor, audible branch, independent bank State or visible/causal result."
+      },
+      "owner_character": "2000000021f35ec8",
+      "owner_guardian": 50038045,
+      "owner_before_equals_after": true
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/sequence-arguments224-363/evidence/client/f5-A2-415.json",
+      "bytes": 14369,
+      "sha256": "e3f953bed61bf9036fd8b1e603709806bb517c014afc5fb86c6978cc553240bb",
+      "sample": {
+        "pid": 926,
+        "start_ticks": 173500172,
+        "observed_unix": 1793560384.6142707,
+        "qualified": true,
+        "read_only": true,
+        "guest_calls": 0,
+        "data_writes": 0,
+        "context": {
+          "index": 147,
+          "registry": 869677312
+        },
+        "F5": {
+          "pair_address": 869680008,
+          "pair": [
+            804921374,
+            0,
+            2155882169
+          ],
+          "allocation": {
+            "handle": 804921374,
+            "table": 808314176,
+            "slot": 1619496552,
+            "resolved": 1618724912
+          },
+          "receiver": 1618724912
+        },
+        "authority_words": [
+          302,
+          0,
+          1,
+          1,
+          0,
+          0,
+          2166136261,
+          4278255615
+        ],
+        "selection": {
+          "groups": 1,
+          "retained_mask": 1,
+          "index": 0
+        },
+        "predicate_shift": {
+          "raw_word": 3966763008,
+          "ppc_slw_bit": 1
+        },
+        "child_pair": [
+          4194120425,
+          1962593047
+        ],
+        "child": {
+          "handle": 1962593047,
+          "slot": 1614065320,
+          "counter": 4194120425,
+          "fields": {
+            "8": 1613997184,
+            "12": 24,
+            "16": 8192,
+            "24": 4,
+            "28": 24,
+            "32": 4294967295,
+            "36": 4294967295,
+            "48": 982
+          },
+          "address": 1614720688
+        },
+        "audio": {
+          "event": 1614721144,
+          "audio_object": 1711104020,
+          "name_hash": 2724869341,
+          "value_address": 1614721200,
+          "value_hash": 1281810935
+        },
+        "stationary": true,
+        "bytes_read": 3584,
+        "limit": "Non-atomic bounded native readiness only. No safe floor, audible branch, independent bank State or visible/causal result."
+      },
+      "owner_character": "2000000021f35ec8",
+      "owner_guardian": 50038045,
+      "owner_before_equals_after": true
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/sequence-arguments224-363/evidence/client/f5-A2-418-final.json",
+      "bytes": 14368,
+      "sha256": "9b68b076ff13a1f0a4295d59a9bb902c03f08413f2d57ab6e18d5b1858fee236",
+      "sample": {
+        "pid": 926,
+        "start_ticks": 173500172,
+        "observed_unix": 1793560434.309619,
+        "qualified": true,
+        "read_only": true,
+        "guest_calls": 0,
+        "data_writes": 0,
+        "context": {
+          "index": 147,
+          "registry": 869677312
+        },
+        "F5": {
+          "pair_address": 869680008,
+          "pair": [
+            804921374,
+            0,
+            2155882169
+          ],
+          "allocation": {
+            "handle": 804921374,
+            "table": 808314176,
+            "slot": 1619496552,
+            "resolved": 1618724912
+          },
+          "receiver": 1618724912
+        },
+        "authority_words": [
+          302,
+          0,
+          1,
+          1,
+          0,
+          0,
+          2166136261,
+          4278255615
+        ],
+        "selection": {
+          "groups": 1,
+          "retained_mask": 1,
+          "index": 0
+        },
+        "predicate_shift": {
+          "raw_word": 3966763008,
+          "ppc_slw_bit": 1
+        },
+        "child_pair": [
+          4194120425,
+          1962593047
+        ],
+        "child": {
+          "handle": 1962593047,
+          "slot": 1614065320,
+          "counter": 4194120425,
+          "fields": {
+            "8": 1613997184,
+            "12": 24,
+            "16": 8192,
+            "24": 4,
+            "28": 24,
+            "32": 4294967295,
+            "36": 4294967295,
+            "48": 982
+          },
+          "address": 1614720688
+        },
+        "audio": {
+          "event": 1614721144,
+          "audio_object": 1711104020,
+          "name_hash": 2724869341,
+          "value_address": 1614721200,
+          "value_hash": 1281810935
+        },
+        "stationary": true,
+        "bytes_read": 3584,
+        "limit": "Non-atomic bounded native readiness only. No safe floor, audible branch, independent bank State or visible/causal result."
+      },
+      "owner_character": "2000000021f35ec8",
+      "owner_guardian": 50038045,
+      "owner_before_equals_after": true
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/sequence-arguments224-363/evidence/client/f5-restored420.json",
+      "bytes": 14375,
+      "sha256": "76db6f4853f37350f3baac7baf5b2668eb0a69e04e4ca80a0412a02dad132a59",
+      "sample": {
+        "pid": 926,
+        "start_ticks": 173500172,
+        "observed_unix": 1793560466.859172,
+        "qualified": true,
+        "read_only": true,
+        "guest_calls": 0,
+        "data_writes": 0,
+        "context": {
+          "index": 147,
+          "registry": 869677312
+        },
+        "F5": {
+          "pair_address": 869680008,
+          "pair": [
+            804921374,
+            0,
+            2155882169
+          ],
+          "allocation": {
+            "handle": 804921374,
+            "table": 808314176,
+            "slot": 1619496552,
+            "resolved": 1618724912
+          },
+          "receiver": 1618724912
+        },
+        "authority_words": [
+          302,
+          0,
+          1,
+          3,
+          0,
+          0,
+          2166136261,
+          4278255615
+        ],
+        "selection": {
+          "groups": 1,
+          "retained_mask": 3,
+          "index": 1
+        },
+        "predicate_shift": {
+          "raw_word": 3966763008,
+          "ppc_slw_bit": 1
+        },
+        "child_pair": [
+          4194120425,
+          1962593047
+        ],
+        "child": {
+          "handle": 1962593047,
+          "slot": 1614065320,
+          "counter": 4194120425,
+          "fields": {
+            "8": 1613997184,
+            "12": 24,
+            "16": 8192,
+            "24": 4,
+            "28": 24,
+            "32": 4294967295,
+            "36": 4294967295,
+            "48": 982
+          },
+          "address": 1614720688
+        },
+        "audio": {
+          "event": 1614721144,
+          "audio_object": 1711104020,
+          "name_hash": 2724869341,
+          "value_address": 1614721200,
+          "value_hash": 1100754038
+        },
+        "stationary": true,
+        "bytes_read": 3584,
+        "limit": "Non-atomic bounded native readiness only. No safe floor, audible branch, independent bank State or visible/causal result."
+      },
+      "owner_character": "2000000021f35ec8",
+      "owner_guardian": 50038045,
+      "owner_before_equals_after": true
+    }
+  ],
+  "same_native_audio_object": true,
+  "same_owned_F5_allocation_child_counter": true,
+  "arguments_path": [
+    3,
+    1,
+    2,
+    1,
+    3
+  ],
+  "source_guard_review": {
+    "reviewed": [
+      "exact dark-within8bd80dbe:5:14/seq_m_cue1 selector",
+      "only Arguments[0]1/2 publication, capture3 and complete restore",
+      "same main/core/activity/generation/occurrence/epoch/Current at actual writer",
+      "serialized activity mutex, session lock released before queue"
+    ],
+    "remaining_absolute_deadline_gap": "Template request parser checks deadline, but queued/frozen writer guard does not retain it; independent5s timeout can extend a shorter absolute request deadline. Correct structurally with actual writer/frozen retry deadline check plus queued-expiry negative; current actual writes all precede deadlines."
+  },
+  "closure": {
+    "id": "P36-runtime-closed434",
+    "started_unix": 1793561176.9683912,
+    "finished_unix": 1793561187.1705031,
+    "native_pid": 926,
+    "native_start_ticks": 173500172,
+    "native_processes": [],
+    "tracked_pid": null,
+    "containers": [
+      {
+        "name": "d1-presentation-f5args363-server",
+        "id": "6f63f2f9eeb226d7516fbf5efbf84ec2188b71c47d7c3e01c201a36d96633b25",
+        "state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 0,
+          "Error": "",
+          "StartedAt": "2026-11-01T18:53:06.194315703Z",
+          "FinishedAt": "2026-11-01T19:26:16.999655922Z"
+        }
+      },
+      {
+        "name": "d1-presentation-f5args363-client",
+        "id": "b4888499709774b11e8b7d20da65f914e1b5dc2bb4803d923ad75421dc2994d2",
+        "state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 137,
+          "Error": "",
+          "StartedAt": "2026-11-01T18:47:07.502940498Z",
+          "FinishedAt": "2026-11-01T19:26:26.995720775Z"
+        }
+      }
+    ],
+    "F5": "Original complete authority restored419 and native420 qualified before subsequent ordinary P12 approach/respawn.",
+    "P12": "Only inspect421/425/426/432; no maxima/scalar writes, no notified A/B action. Final432 qualified original65/65/85/85 andall1.",
+    "recorder": "404 naturally completed its exact600s cap before closure; ffprobe duration600.000, no matching ffmpeg remained at stopattempt428.369 capped900s separately.",
+    "helpers": "Both Luna driver invocations ended; no active controller/assist/refresher. Owned Pulse/Xvfb ended with client container. No source/profile/cache deletion.",
+    "unresolved": "Audible F5 effect and independent State/media association remain under finite offline review; no maximum grade."
+  },
+  "limits": [
+    "Native/reset/source semantics and exact selected state are qualified separately from audibility. No RMS/heard effect claim.",
+    "F5 target records have reset=true; Marker0/StartTick302/nullSource are held, with no field counterfactual or rename/enum qualification.",
+    "Only Arguments[0] masks1/2 and complete captured3 restore are observed; no Source or Marker/StartTick action.",
+    "Whole S05 bodies contain only the target F5 and normal clock companion. Clock ticks vary normally.",
+    "Retained in-memory re-encoding is not the actual wire record: reset/presence can differ. Actual complete S05 originals are authoritative.",
+    "No runtime control, data write, source mutation, Go job, blind resend or new experiment was performed by this reviewer."
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "actors::source.body_raw_write_publication",
+  "status": "source_qualified_dirty_bypass_ui_cache_unresolved",
+  "current_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "historical_storage_proof": "captures/ps3/analysis/20261007-encounter-workflow/crota-body-vitality-storage.json",
+  "current_range_identity": [
+    {
+      "start": "00447a10",
+      "end_exclusive": "00447a40",
+      "sha256": "2dc880e2187b54206c3b87e76a60b19326f96ed55dcafe2f30403ffbe42a050c",
+      "baseline_and_current_bytes_equal": true,
+      "role": "Ordinary damage calls both remaining-fraction setters."
+    },
+    {
+      "start": "0044ae00",
+      "end_exclusive": "0044ae7c",
+      "sha256": "c72ff9056f458088483301e1f24aee27b1d0508f61998a7df7118304c548d87e",
+      "baseline_and_current_bytes_equal": true,
+      "role": "Authority setter stores the fraction then calls dirty publication; local setter delegates to local storage."
+    },
+    {
+      "start": "004390e0",
+      "end_exclusive": "00439120",
+      "sha256": "30041e6f4668491be6efe7c3b899dc5751451763e70bd478873d5cdde83a1431",
+      "baseline_and_current_bytes_equal": true,
+      "role": "Dirty publication resolves the component resource handle and calls001e732c."
+    },
+    {
+      "start": "00438928",
+      "end_exclusive": "0043894c",
+      "sha256": "293945850447ff2bd0f373c67fec8e082af7a66199b5b6b33db0d02eb766e421",
+      "baseline_and_current_bytes_equal": true,
+      "role": "Local fraction storage setter."
+    }
+  ],
+  "disassembly": "progress_logs/2026-10-26-visual-semantics/actors/body-publication-current-consumers.txt",
+  "disassembly_sha256": "697e0a96cf046de85b1a9f14578593b09e10c012341b4a2e29e61457436207d1",
+  "finding": "Ordinary native damage passes the same remaining fraction through0044ae00 and0044ae48. The authority setter calls004390e0 after its store; that path calls001e732c with the component resource handle. The memory helper writes the two fractions directly and bypasses this notification.",
+  "limit": "This qualifies a missing native notification. It does not independently identify the Shank nameplate cache consumer, prove the centered bar identity, or establish that the missing notification caused the unchanged bar.",
+  "next_sensitive_control": "Use a source-qualified ordinary hit after disclosed positive preconditioning, with a fixed valid starter weapon and unambiguous actor binding; compare actual pool delta, damage feedback and bar after the hit. A full-versus-half durability comparison is a separate alternative. Do not inject a dirty notification or repeat unchanged raw-write bar tapes."
+}

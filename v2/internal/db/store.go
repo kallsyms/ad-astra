@@ -51,8 +51,11 @@ type Character struct {
 }
 
 type ItemDye struct {
-	Channel int `json:"channel"`
-	Color   int `json:"color"`
+	// PaletteLookupIndex keys instance overrides and selects configured native
+	// palette-cache slots (0071efe8). Slots apply in order; each palette carries
+	// its own material category, separate from this lookup index.
+	PaletteLookupIndex int `json:"channel"`
+	Color              int `json:"color"` // Native palette-table index paired with the lookup index.
 }
 type Item struct {
 	Dyes           []ItemDye `json:"dyes,omitempty"`
@@ -151,6 +154,9 @@ type GrantItemInput struct {
 	Locked              bool                        `json:"locked"`
 	Plugs               []GrantPlugInput            `json:"plugs"`
 	SelectedRef         *SelectedItemReferenceInput `json:"selected_reference,omitempty"`
+	// NativeCreation is an internal authored recipe, independent of PowerLevel.
+	// It initializes new talent state without replacing saved same-kind state.
+	NativeCreation *investment.ItemCreationParameters `json:"-"`
 }
 
 type GrantPlugInput struct {
@@ -187,23 +193,35 @@ type CreatedCharacter struct {
 }
 
 type starterLoadoutTemplate struct {
-	RawBAPKind int
-	PublicHash int64
-	Name       string
-	Bucket     string
-	Container  string
-	PowerLevel int
+	RawBAPKind     int
+	PublicHash     int64
+	Name           string
+	Bucket         string
+	Container      string
+	PowerLevel     int
+	NativeCreation investment.ItemCreationParameters
 }
 
+// Independent retail Titan and Warlock create bursts agree on these native
+// armor/Ghost roles. Hunter uses the same authored role policy with its own item
+// IDs; no retained retail Hunter create burst independently confirms that class.
+// Unspecified roles intentionally retain zero creation parameters. Stored API
+// PowerLevel is separate from this native initialization recipe.
 var starterLoadoutTemplates = []starterLoadoutTemplate{
 	{RawBAPKind: 0x82c9, Name: "Starter Subclass", Bucket: "subclass", Container: "equipped"},
 	{RawBAPKind: 0x82c8, Name: "Starter Class Kit", Bucket: "class_ability", Container: "inventory"},
-	{RawBAPKind: 0x8188, Name: "Starter Helmet", Bucket: "helmet", Container: "equipped"},
-	{RawBAPKind: 0x8182, Name: "Starter Gauntlets", Bucket: "gauntlets", Container: "equipped"},
-	{RawBAPKind: 0x8184, Name: "Starter Chest Armor", Bucket: "chest", Container: "equipped"},
-	{RawBAPKind: 0x818a, Name: "Starter Leg Armor", Bucket: "legs", Container: "equipped"},
-	{RawBAPKind: 0x8186, Name: "Starter Class Item", Bucket: "class_item", Container: "equipped"},
-	{RawBAPKind: 0x835e, Name: "Starter Ghost", Bucket: "ghost", Container: "equipped"},
+	{RawBAPKind: 0x8188, Name: "Starter Helmet", Bucket: "helmet", Container: "equipped",
+		NativeCreation: investment.ItemCreationParameters{ItemLevel: 1, RequiredLevel: 1}},
+	{RawBAPKind: 0x8182, Name: "Starter Gauntlets", Bucket: "gauntlets", Container: "equipped",
+		NativeCreation: investment.ItemCreationParameters{ItemLevel: 1, RequiredLevel: 1}},
+	{RawBAPKind: 0x8184, Name: "Starter Chest Armor", Bucket: "chest", Container: "equipped",
+		NativeCreation: investment.ItemCreationParameters{ItemLevel: 1, RequiredLevel: 1}},
+	{RawBAPKind: 0x818a, Name: "Starter Leg Armor", Bucket: "legs", Container: "equipped",
+		NativeCreation: investment.ItemCreationParameters{ItemLevel: 1, RequiredLevel: 1}},
+	{RawBAPKind: 0x8186, Name: "Starter Class Item", Bucket: "class_item", Container: "equipped",
+		NativeCreation: investment.ItemCreationParameters{ItemLevel: 1, RequiredLevel: 1}},
+	{RawBAPKind: 0x835e, Name: "Starter Ghost", Bucket: "ghost", Container: "equipped",
+		NativeCreation: investment.ItemCreationParameters{ItemLevel: 1}},
 	{RawBAPKind: 0x833d, Name: "Starter Emblem", Bucket: "emblem", Container: "equipped"},
 	{RawBAPKind: 0x8d70, Name: "Default Shader", Bucket: "shader", Container: "equipped"},
 	{RawBAPKind: 0x9176, Name: "Point", Bucket: "emote", Container: "equipped"},
@@ -341,7 +359,7 @@ VALUES (?, ?, ?, ?, ?, ?, ?)`,
 		}
 		zero := 0
 		item := GrantItemInput{OwnerAccountID: "local-account", CharacterID: characterID, RuntimeKeyHex: i.Key, PublicHash: int64(d.Hash), RawBAPKind: int(i.Kind), Name: d.Name, Bucket: i.Bucket, Container: container, PowerLevel: i.Talents.ItemLevel, StackCount: i.Count, SelectedRef: &SelectedItemReferenceInput{Slot: i.Slot, Meta0: &i.Count, ItemOrder: &i.Order, Meta2: &zero, Source: "explicit-demo-seed"}}
-		if err := grantItemTx(ctx, tx, item, now); err != nil {
+		if err := grantItemWithPoliciesTx(ctx, tx, item, now, true, true, grantDeliveryBaseline); err != nil {
 			return err
 		}
 		if i.Equipped {
@@ -915,9 +933,10 @@ VALUES (?, ?, ?, ?, ?, ?, ?)`,
 			Bucket:         template.Bucket,
 			Container:      template.Container,
 			PowerLevel:     template.PowerLevel,
+			NativeCreation: &template.NativeCreation,
 			StackCount:     1,
 		}
-		if err := grantItemTx(ctx, tx, item, now); err != nil {
+		if err := grantItemWithPoliciesTx(ctx, tx, item, now, true, true, grantDeliveryBaseline); err != nil {
 			return "", err
 		}
 		if item.Bucket == "quest" {
@@ -1038,7 +1057,7 @@ func insertItemTx(ctx context.Context, tx *transaction, item GrantItemInput, now
 	if occupied != 0 {
 		return errors.New("runtime item key occupied")
 	}
-	return grantItemWithPoliciesTx(ctx, tx, item, now, true, false)
+	return grantItemWithPoliciesTx(ctx, tx, item, now, true, false, grantDeliveryImmediate)
 }
 
 // backpackGrant is a new instance of a catalog item for a character's backpack.
@@ -1049,15 +1068,29 @@ func backpackGrant(definition investment.APIItemDefinition, account, character, 
 }
 
 func grantItemTx(ctx context.Context, tx *transaction, item GrantItemInput, now string) error {
-	return grantItemWithReferencePolicyTx(ctx, tx, item, now, true)
+	return grantItemWithReferencePolicyTx(ctx, tx, item, now, true, grantDeliveryImmediate)
 }
 
 // Pending activity awards carry a results-page reference until Continue.
-func grantItemWithReferencePolicyTx(ctx context.Context, tx *transaction, item GrantItemInput, now string, rebuild bool) error {
-	return grantItemWithPoliciesTx(ctx, tx, item, now, rebuild, true)
+func grantItemWithReferencePolicyTx(ctx context.Context, tx *transaction, item GrantItemInput, now string, rebuild bool, delivery itemGrantDelivery) error {
+	return grantItemWithPoliciesTx(ctx, tx, item, now, rebuild, true, delivery)
 }
 
-func grantItemWithPoliciesTx(ctx context.Context, tx *transaction, item GrantItemInput, now string, rebuild, replace bool) error {
+type itemGrantDelivery uint8
+
+const (
+	grantDeliveryImmediate itemGrantDelivery = iota
+	grantDeliveryOnReturn
+	grantDeliveryBaseline // Authored/imported initial state is not a new acquisition.
+)
+
+func grantItemWithPoliciesTx(ctx context.Context, tx *transaction, item GrantItemInput, now string, rebuild, replace bool, delivery itemGrantDelivery) error {
+	if delivery != grantDeliveryImmediate && delivery != grantDeliveryOnReturn && delivery != grantDeliveryBaseline {
+		return errors.New("unsupported item delivery policy")
+	}
+	if creation := item.NativeCreation; creation != nil && (creation.ItemLevel < 0 || creation.RequiredLevel < 0 || creation.QualityLevel < 0) {
+		return errors.New("negative native item creation parameter")
+	}
 	if ref := item.SelectedRef; ref != nil {
 		if ref.CharacterID != "" && ref.CharacterID != item.CharacterID || ref.RuntimeKeyHex != "" && ref.RuntimeKeyHex != item.RuntimeKeyHex {
 			return errors.New("selected reference must identify the granted item and character")
@@ -1182,6 +1215,11 @@ WHERE character_id=? AND runtime_key_hex=?`, ref.CharacterID, ref.RuntimeKeyHex)
 	// state survives re-grants; the source definition supplies initial defaults.
 	state := investment.InitialTalentState(uint16(item.RawBAPKind))
 	state.ItemLevel = item.PowerLevel
+	if creation := item.NativeCreation; creation != nil {
+		state.ItemLevel = int(creation.ItemLevel)
+		state.RequiredLevel = int(creation.RequiredLevel)
+		state.QualityLevel = int(creation.QualityLevel)
+	}
 	encoded, err := json.Marshal(state)
 	if err != nil {
 		return err
@@ -1192,6 +1230,11 @@ WHERE character_id=? AND runtime_key_hex=?`, ref.CharacterID, ref.RuntimeKeyHex)
 	}
 	if _, err = tx.ExecContext(ctx, talentQuery, id, string(encoded)); err != nil {
 		return err
+	}
+	if delivery == grantDeliveryImmediate {
+		if err := discoverOwnedInventoryItemTx(ctx, tx, item.OwnerAccountID, item.CharacterID, id); err != nil {
+			return err
+		}
 	}
 	if rebuild && item.CharacterID != "" {
 		return rebuildCharacterReferencesTx(ctx, tx, item.CharacterID, now)

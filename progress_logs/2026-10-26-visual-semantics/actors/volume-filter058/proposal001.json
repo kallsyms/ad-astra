@@ -1,0 +1,231 @@
+{
+  "id": "volume-filter058-source-consumer-proposal001",
+  "date": "2026-11-01",
+  "status": "source-only exact consumer correction; no dynamic promotion",
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "source_patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "cases": [
+    {
+      "case_id": "actors::go.bap.VolumeFilterPredicate.Operation",
+      "source_id": "sym_e2f6fcc864cce5b9d5965ee5",
+      "owner_pointer": "actors/inventory.json#/fields/153",
+      "proposed_classification": "lane (held)",
+      "native_visual_status": "not_run_current_task (held)",
+      "pending_visual_obligation": true,
+      "source_contract_status": "qualified_native_volume_membership_set_operation",
+      "name_assessment": "Keep Operation. Correct the exclusive shared002867f4 consumer attribution: the volume evaluator has a distinct direct exclusion path.",
+      "proposed_claimed_meaning": "Typed Include0 with Inside=true enumerates occupants from a resolved physical volume and adds matching entities; Include0 with Inside=false adds nothing. Typed Exclude1 tests each existing candidate against cached volume membership and removes it exactly when membership equals Inside.",
+      "consumer": "native00286d48; Include uses002867f4, Exclude marks existing slots directly."
+    },
+    {
+      "case_id": "actors::go.bap.VolumeFilterPredicate.Volume",
+      "source_id": "sym_9f435cf41ddade90a2068ef8",
+      "owner_pointer": "actors/inventory.json#/fields/155",
+      "proposed_classification": "lane (held)",
+      "native_visual_status": "not_run_current_task (held)",
+      "pending_visual_obligation": true,
+      "source_contract_status": "qualified_native_volume_reference_contact_domain",
+      "name_assessment": "Keep Volume. It names a resolved authored volume source and physical cached-contact domain, not direct coordinate containment.",
+      "proposed_claimed_meaning": "Reference resolved by002106c0 to the volume receiver supplying a physical handle and cached contacts. Reference kind58 uses the alternate source triplet through00155c50 flag1; it is distinct from the normal BAP controller domain.",
+      "consumer": "native00286d48\u2192002106c0/00155c50 and001596d4\u219200156460."
+    }
+  ],
+  "native_schema_8080046e": [
+    {
+      "index": 0,
+      "type_id": 3,
+      "has_presence": false,
+      "nested_handle": 4294967295,
+      "aux0": 1,
+      "bit_width": 2,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 0,
+      "bit_or_hash": 0,
+      "tag": 0
+    },
+    {
+      "index": 1,
+      "type_id": 2,
+      "has_presence": false,
+      "nested_handle": 4294967295,
+      "aux0": 0,
+      "bit_width": 0,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 1,
+      "bit_or_hash": 1,
+      "tag": 0
+    },
+    {
+      "index": 2,
+      "type_id": 1,
+      "has_presence": false,
+      "nested_handle": 2155873457,
+      "aux0": 0,
+      "bit_width": 0,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 4,
+      "bit_or_hash": 4,
+      "tag": 0
+    }
+  ],
+  "independent_current_elf_instruction_checks": [
+    {
+      "address": "00286d60",
+      "raw_hex": "307e0014",
+      "meaning": "Resolve the Volume reference at predicate payload+4, runtime wrapper+14."
+    },
+    {
+      "address": "00286d68",
+      "raw_hex": "4bf89959",
+      "meaning": "Call002106c0."
+    },
+    {
+      "address": "00286d78",
+      "raw_hex": "41820178",
+      "meaning": "Failed reference resolution returns without changing the current set."
+    },
+    {
+      "address": "00286dc8",
+      "raw_hex": "2c080000",
+      "meaning": "Operation is tested against zero."
+    },
+    {
+      "address": "00286de0",
+      "raw_hex": "408200c0",
+      "meaning": "Every nonzero operation takes the existing-set membership branch; only0/1 are typed-supported."
+    },
+    {
+      "address": "00286de8",
+      "raw_hex": "2c030001",
+      "meaning": "Include0 enumerates only when Inside byte equals1."
+    },
+    {
+      "address": "00286df0",
+      "raw_hex": "83bd0004",
+      "meaning": "Include resolves physical handle from the volume receiver+4."
+    },
+    {
+      "address": "00286e58",
+      "raw_hex": "4bed0f65",
+      "meaning": "Initialize physical contact iterator."
+    },
+    {
+      "address": "00286e90",
+      "raw_hex": "4bfff965",
+      "meaning": "Include applies each enumerated entity through shared002867f4."
+    },
+    {
+      "address": "00286ec8",
+      "raw_hex": "4bed280d",
+      "meaning": "Existing-set branch calls001596d4 for the candidate."
+    },
+    {
+      "address": "00286ed0",
+      "raw_hex": "7c632278",
+      "meaning": "Compare membership Boolean to Inside."
+    },
+    {
+      "address": "00286ed8",
+      "raw_hex": "4082000c",
+      "meaning": "Unequal membership retains the slot."
+    },
+    {
+      "address": "00286edc",
+      "raw_hex": "3860ffff",
+      "meaning": "Equal membership selects deletion marker-1."
+    },
+    {
+      "address": "00286ee0",
+      "raw_hex": "907c0004",
+      "meaning": "Existing-set branch directly writes the deletion marker; no shared-operation call."
+    },
+    {
+      "address": "00210708",
+      "raw_hex": "2c05003a",
+      "meaning": "Reference kind58 is one of the alternate-source domains."
+    },
+    {
+      "address": "00210710",
+      "raw_hex": "38800001",
+      "meaning": "Alternate domain chooses00155c50 flag1."
+    },
+    {
+      "address": "001596e8",
+      "raw_hex": "80a50004",
+      "meaning": "Membership reads the volume receiver physical handle+4."
+    },
+    {
+      "address": "001596f0",
+      "raw_hex": "4182005c",
+      "meaning": "Missing physical handle returnsfalse, unlike unresolved reference no-op."
+    },
+    {
+      "address": "00159748",
+      "raw_hex": "4bffcd19",
+      "meaning": "Membership delegates to cached contact lookup00156460."
+    }
+  ],
+  "suggested_source_comment": [
+    "// VolumeFilterPredicate (8080046e) uses native 00286d48. Include adds cached",
+    "// occupants only when Inside is true; Exclude removes existing candidates",
+    "// whose cached membership equals Inside. An unresolved reference is a no-op.",
+    "// The resolved volume needs its own physical/contact initialization; coordinates",
+    "// alone do not establish membership. Include players before excluding Outside",
+    "// to restrict a player set; including occupants can also admit non-player entities."
+  ],
+  "limits": [
+    "Only source meaning/consumer metadata and a concise comment are proposed. Lane classification, native not-run status and pending visual obligations for both fields remain unchanged.",
+    "Root218 Inside-only causal scope remains intact. A held Volume reference or Operation in that trial is not a new O/C field result, shared enum grade or alias.",
+    "Only typed-supported operations0/1 are described as Include/Exclude. Native nonzero dispatch is a source observation, not acceptance of wire values-1/2 or a new enum meaning.",
+    "Contacts are cached physical contacts converted to entity comparison keys. Coordinates, raw contact IDs, count changes and membership are not equivalent to player ownership/life or damage protection.",
+    "An unresolved reference returns without changing the current set. A resolved receiver with no physical handle is a distinct state: membership returnsfalse and the exclusion branch can remove candidates when Inside=false. Do not use these interchangeably as null/missing controls.",
+    "No GPU, Go, emulator, packet publication, native memory read/write, new source ID, inventory/ledger/master edit or visual experiment."
+  ],
+  "retained_sensitive_recipient_prerequisite": {
+    "review_id": "root-actors-volume-inside004",
+    "root_review": 218,
+    "filter": "f72adf7f:33:94",
+    "holder": "f72adf7f:24:54",
+    "volume": "446cbbee:58:7",
+    "effect_entity": "8108e13a",
+    "visible_recipient": "Shielded on one owned Crota Abyss player",
+    "qualified_membership": "Existing29 observation sets/116 native comparison-key proofs establish the same owned candidate/membertrue in the retained lifetime. This is historical readiness, not current runtime qualification.",
+    "Operation_next_sensitive_comparison": "After fresh initialized-source/owned-candidate/membertrue/readable-UI qualification, compound baseline Player Include0 + Volume Include0 + Inside=true, then change only Volume Operation0\u21921\u21920. Expected include/clear/include of that candidate. No Inside or Volume mutation in the measured block.",
+    "Volume_next_sensitive_comparison": "With Player Include0 + Volume Exclude1 + Inside=true held, a separate sole-reference canonical unresolved/current/unresolved comparison could discriminate that source. Canonical unresolved resolver behavior and actual cache application must first be qualified; do not substitute a valid but uninitialized physical volume.",
+    "missing_prepared_inputs": "No Operation/Volume private mutation adapter or current runtime prepared. Reuse exact existing typed publication and source/membership guards only after own fixture/lifetime qualification. No boot requested or authorized by this proposal.",
+    "cleanup": "Restore exact authored filter separately; preserve current occurrence/generation, holder/player companions and full write/native ownership guards."
+  },
+  "current_source_pins": [
+    {
+      "file": "v2/internal/bap/mission_control_sensors.go",
+      "sha256": "137dbf24665b3021eae257e07351c539ea1ec84f535683b8be18caf491886457"
+    }
+  ],
+  "retained_evidence_pins": [
+    {
+      "file": "actors/volume-filter-source-review001.json",
+      "sha256": "a36470144049cc0194ac791f84b877f741a66e3c6e4b5b73aca078cf78ce9853"
+    },
+    {
+      "file": "actors/volume-filter-native-windows001.json",
+      "sha256": "9fe76dbe14c18288877bdf6563bd4ddd0acde98dd9c26f190e11d347ff125b33"
+    },
+    {
+      "file": "actors/volume-inside-root-independent-review004.json",
+      "sha256": "68e181dc0f0fbe4bf0a85f8fa774cace4fe1c1b4d492acbc535222fb6f2feeae"
+    },
+    {
+      "file": "actors/volume-inside-native-summary004.json",
+      "sha256": "378f449c1ad124c607c9e0773e27eebc64dfb1af9b8b4e16314685789fd422ce"
+    },
+    {
+      "file": "presentation/inside-membership-independent-review004.json",
+      "sha256": "b30bc2b700ba80015c4033e0758e617f51c2e8eef1f817bbd937fbd187596410"
+    }
+  ],
+  "new_source_ids": 0,
+  "new_visual_experiments": 0
+}

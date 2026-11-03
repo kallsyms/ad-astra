@@ -1,0 +1,94 @@
+{
+  "kind": "devils-lair",
+  "baseline": "321cf163",
+  "production_changes": 0,
+  "documentation_changes": 1,
+  "proposed_reversals": 0,
+  "accepted_reversals": 0,
+  "decisions": [
+    {
+      "id": "DL3-1",
+      "prior_behavior": "Earlier presentation/music work adds retained cue1 masks2/4 and ordered cage cleanup; second combined pass fixes loss of already-written object proof during unrelated pending output.",
+      "current_observation": "Fresh original fixture reads cue1 tick4974 at1\u21922\u21924, alarm stop8400/source3c3ec728:44:55 before cue1 stop8412. Current script uses complete3/4-member mesh cohorts and two cage retirements, with committed Blast cleanup fallback. Accepted/rejected writer records preserve musical update without immediate xx70.",
+      "evidence": "raw-reading.json original_fixture/prior_control_pins; devils_lair.js mesh/cage handlers; devils_lair_objectives.go exact committed collector",
+      "proposed_behavior": "Retain complete source-qualified object proof, retained activation age and alarm-before-music ordering; no extra native delay or partial cohort.",
+      "classification": "corroborated",
+      "confidence": "high captured outputs/current collector boundary; exact retail delays unresolved",
+      "missing_discriminator": "Original causal scheduling behind additional native delay and separate laser feedback.",
+      "validation": "Inherited unchanged original5178 input/actual5176 writer and pending-output/old-policy controls; no new run.",
+      "prior_reports": [
+        "../../2026-10-22-music-trigger-pass/devils-lair/README.md",
+        "../../2026-10-22-strike-second-pass/devils-lair/README.md"
+      ]
+    },
+    {
+      "id": "DL3-2",
+      "prior_behavior": "Music pass adds earned Walker cue2 and post-defender live-Sepiks cue3; second pass retains both.",
+      "current_observation": "Fresh literal130-byte cue2 bank has twoSetState actions and noPlay/media. Fresh2255-byte cue3 bank rechecks activeState+Play and exitSwitch/native30000msStop/reset. Existing qualified68s then152s repeated media support remains prior evidence, not new fingerprint.",
+      "evidence": "raw-reading.json fresh_bank_reads; prior bank-event-paths.json and music report",
+      "proposed_behavior": "Retain live-encounter anchors and explicit old-stop/new-start publication ordering; waveform absence cannot delete State-only cue2. Native playlist/exit delay remains client-owned.",
+      "classification": "corroborated",
+      "confidence": "high source event path; medium original trigger",
+      "missing_discriminator": "Native dispatch/eligibility and exact arrival-versus-engagement callback; no new audible acceptance.",
+      "validation": "Inherited old-script omission, immune/defender-negative and writer-order controls; no new run.",
+      "prior_reports": [
+        "../../2026-10-22-music-trigger-pass/devils-lair/README.md",
+        "../../2026-10-22-strike-second-pass/devils-lair/README.md"
+      ]
+    },
+    {
+      "id": "DL3-3",
+      "prior_behavior": "Both passes preserve captured named/fixed actor policy and conservative clear-paced subwaves; Sepiks teleport and exact reinforcement scheduling remain unimplemented.",
+      "current_observation": "Fresh source-roster filter over private maps1/2/19/21 groups0/2 reproduces66F1/13F2. Current1c/3c enable eight zero-demand-parent Shanks,3e major and Walker/Sepiks fixed actors separately. Known unused pilot/Shank/anti-cheese groups still lack ordinary producer. Native captured overlap remains a real pacing mismatch.",
+      "evidence": "raw-reading.json population_review; current script stages and fixed actor effect builders; game contract original frames",
+      "proposed_behavior": "Retain finite fixed actors and final-major-only gate, leaving overlap/teleport/refill quantities explicitly unresolved; do not activate source alternatives wholesale.",
+      "classification": "unresolved",
+      "confidence": "high fixed-actor coverage; low retail timing/cadence",
+      "missing_discriminator": "Qualified controller/task/allocation scheduling for overlapping subwaves, Sepiks teleports and optional transport/add policy.",
+      "validation": "Inherited independent sparse4 and fixed-actor/vector tests; no new full census extraction or count claim.",
+      "prior_reports": [
+        "../../2026-10-22-music-trigger-pass/devils-lair/README.md",
+        "../../2026-10-22-strike-second-pass/devils-lair/README.md"
+      ]
+    },
+    {
+      "id": "DL3-4",
+      "prior_behavior": "Second pass identifies xx70 subtitle but rejects starting it on immediate mesh ACK; x125/other later speech remains unresolved.",
+      "current_observation": "Re-inspected both mesh contacts show xx60 then xx70 with1/3 visible; secondary reaches2/3 by480, preserving correction of earlier480\u2013600 summary. Fresh original anchors show xx60 tick6694 and xx70 tick6744. Prior minimal ACK control starts finite xx60 at10000 and candidatexx70 at10001, versus source3.768s duration.",
+      "evidence": "raw-reading.json original_fixture/viewed_contacts/prior_control_pins; visual-review.json",
+      "proposed_behavior": "Retain xx70 occurrence identification but no immediate-ACK activation, fitted delay or FIFO. Preserve source-supported x120/x130 reconstruction and unresolved x125 producer.",
+      "classification": "unresolved",
+      "confidence": "high subtitle/order and counterexample; low missing producer",
+      "missing_discriminator": "Later earned native callback or genuine scheduler ownership; one-landmark waveform/null tie adds no identification strength.",
+      "validation": "Historical minimally spaced selected-writer rejection retained, not newly executed or oracle rewritten.",
+      "prior_reports": [
+        "../../2026-10-22-music-trigger-pass/devils-lair/README.md",
+        "../../2026-10-22-strike-second-pass/devils-lair/README.md"
+      ]
+    },
+    {
+      "id": "DL3-5",
+      "prior_behavior": "Current runtime note retained an October18 predecessor paragraph saying current masks2/4 were omitted.",
+      "current_observation": "Exact source contradicts that sentence. Initial review also mistakenly inferred alarm START was implemented; full builder search found only alarm STOP, and root confirmed preserving the missing start.",
+      "evidence": "notes.patch/note-pins.json; devils_lair_effect_commands.go music2/4 and alarm-stop cases; current console builder cue1+xx50",
+      "proposed_behavior": "Correct only leased Retail presentation boundaries section to accepted masks/cleanup and remaining omissions; preserve historical chronology elsewhere.",
+      "classification": "evidence-correction",
+      "confidence": "high exact source/document discrepancy",
+      "missing_discriminator": "Alarm-start producer and original spacing remain unresolved; documentation correction does not fix them.",
+      "validation": "git diff --check for leased note passes; exact intake/final note hashes and patch retained.",
+      "review_history": [
+        "Initial review claim: masks2/4 and alarm start implemented.",
+        "Corrected after exact builder inspection: masks2/4 and alarm stop implemented; alarm start remains absent.",
+        "Root agreed to preserve missing start and count corrected review claim separately from production reversal."
+      ],
+      "prior_reports": [
+        "../../2026-10-22-music-trigger-pass/devils-lair/README.md",
+        "../../2026-10-22-strike-second-pass/devils-lair/README.md"
+      ],
+      "correction_scope": "prior-documentation",
+      "review_history_scope": "current-review-premise"
+    }
+  ],
+  "cross_pass_evidence_corrections": 1,
+  "current_review_premise_corrections": 1
+}

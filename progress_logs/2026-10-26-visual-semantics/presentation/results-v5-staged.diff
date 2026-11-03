@@ -1,0 +1,259 @@
+--- a/v2/internal/bap/visual_semantics_probe_fixture.go
++++ b/v2/internal/bap/visual_semantics_probe_fixture.go
+@@ -449,6 +449,9 @@
+ 		"result": contextRecord})
+ 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+ 	defer cancel()
++	if err := fixture.prepareVisualResultsCountdown(ctx, request, baseline, command.State, contextRecord); err != nil {
++		return contextRecord, err
++	}
+ 	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, []storySensorCommand{command}); err != nil {
+ 		return contextRecord, err
+ 	}
+--- /dev/null
++++ b/v2/internal/bap/visual_semantics_results_fixture.go
+@@ -0,0 +1,140 @@
++package bap
++
++import (
++	"context"
++	"encoding/json"
++	"fmt"
++	"math"
++	"os"
++	"path/filepath"
++	"reflect"
++	"time"
++)
++
++// This private experiment case prepares a Results HUD, not mission completion.
++const visualResultsSetupCase = "P03-STATS-011-results-setup"
++
++func visualResultsLifetimeFixture() ActivityLifetimeState {
++	state := initialActivityLifetimeState(ActivityLifetimeResults)
++	state.Unknown01 = 0
++	state.Unknown02 = false
++	state.PhaseIndex = 3
++	state.Parameters = []ActivityLifetimeParameter{{
++		Key: 0x6620573f, Value: &SensorParameter{Boolean: true},
++	}}
++	return state
++}
++
++func visualResultsCountdownPlan(request visualSemanticsProbeRequest, baseline visualProbeBaseline, state missionSensorState, sample int64) (storySensorCommand, bool, error) {
++	if request.CaseID != visualResultsSetupCase {
++		return storySensorCommand{}, false, nil
++	}
++	lifetime, ok := state.(ActivityLifetimeState)
++	if request.Action != "setup" || request.Domain != "lifetime" || request.Catalog != "restoration" ||
++		request.Registry != storyCommonRegistry || request.Family != 16 || request.SensorName != "lifetime" ||
++		baseline.Core == nil || baseline.Core.Catalog != "restoration" ||
++		baseline.Key != (StorySensorKey{storyCommonRegistry, 16, 3}) ||
++		baseline.Current.Index != 56 || baseline.Epoch != 0 ||
++		!ok || !reflect.DeepEqual(lifetime, visualResultsLifetimeFixture()) {
++		return storySensorCommand{}, true, fmt.Errorf("Results fixture requires its exact captured Restoration starting lifetime")
++	}
++	if sample < 0 || sample > math.MaxInt32 {
++		return storySensorCommand{}, true, fmt.Errorf("Results fixture countdown sample is outside native range")
++	}
++	return storySensorCommand{
++		Role: 1, Registry: storyCommonRegistry, Name: "lifetime_timer", Family: 17,
++		State:            missionTimerState{missionCountdownState(0, int32(sample))},
++		PublicationGuard: visualProbePublicationGuard{Baseline: baseline},
++	}, true, nil
++}
++
++func writeVisualResultsReceipt(path string, record any) error {
++	blob, err := json.MarshalIndent(record, "", "  ")
++	if err != nil {
++		return err
++	}
++	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
++		return err
++	}
++	file, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0644)
++	if err != nil {
++		return err
++	}
++	if _, err := file.Write(append(blob, '\n')); err != nil {
++		file.Close()
++		return err
++	}
++	if err := file.Sync(); err != nil {
++		file.Close()
++		return err
++	}
++	return file.Close()
++}
++
++func (fixture *visualProbeFixture) prepareVisualResultsCountdown(ctx context.Context, request visualSemanticsProbeRequest, baseline visualProbeBaseline, state missionSensorState, result map[string]any) error {
++	if request.CaseID != visualResultsSetupCase {
++		return nil
++	}
++	if _, needed, err := visualResultsCountdownPlan(request, baseline, state, 0); err != nil || !needed {
++		return err
++	}
++	session := baseline.Session
++	if session == nil || baseline.Activity == nil {
++		return fmt.Errorf("Results fixture lacks its captured live session/activity")
++	}
++	session.mu.Lock()
++	guard := visualProbePublicationGuard{Baseline: baseline}
++	if err := guard.validateStoryPublication(session, baseline.Core); err != nil {
++		session.mu.Unlock()
++		return err
++	}
++	wire := session.restorationWire()
++	wire.advanceSensorClock(time.Now())
++	sample := int64(wire.sensorSequence) + 1
++	command, needed, err := visualResultsCountdownPlan(request, baseline, state, sample)
++	session.mu.Unlock()
++	if err != nil || !needed {
++		return err
++	}
++	directory := filepath.Join(filepath.Dir(visualProbeReceiptPath), "results-fixture-011")
++	intent := map[string]any{
++		"case_id": request.CaseID, "request_sha256": fixture.RequestSHA,
++		"binary_sha256": fixture.BinarySHA, "status": "planned",
++		"time_unix_milli": time.Now().UnixMilli(), "countdown": command.State,
++		"current": baseline.Current, "epoch": baseline.Epoch,
++		"scope": "HUD qualification only; no completion, reward or durable game mutation",
++	}
++	if err := writeVisualResultsReceipt(filepath.Join(directory, request.CaseID+"-countdown-planned.json"), intent); err != nil {
++		return fmt.Errorf("Results countdown intent was not durable: %w", err)
++	}
++	result["results_countdown_intent"] = intent
++	if err := baseline.Activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID+"/canonical-countdown", []storySensorCommand{command}); err != nil {
++		return err
++	}
++	session.mu.Lock()
++	key := baseline.Core.activityTimerSensorKey()
++	retained, ok := baseline.Core.MissionAuthority[key].(missionTimerState)
++	sampleAfter := wire.sensorSequence
++	contextAfter := wire.responseContext
++	session.mu.Unlock()
++	if !ok {
++		return fmt.Errorf("Results countdown was not retained by ordinary publication")
++	}
++	if _, err := terminalMissionCountdown(retained.ActivityTimerState); err != nil {
++		return fmt.Errorf("Results countdown is not canonical: %w", err)
++	}
++	written := map[string]any{
++		"case_id": request.CaseID, "request_sha256": fixture.RequestSHA,
++		"status": "countdown_projector_completed", "time_unix_milli": time.Now().UnixMilli(),
++		"retained": retained, "sensor_sequence_after": sampleAfter,
++		"response_context_after": contextAfter,
++		"limit":                  "Retained state and projector completion; original S05 trace remains required wire evidence",
++	}
++	result["results_countdown_completed"] = written
++	if err := writeVisualResultsReceipt(filepath.Join(directory, request.CaseID+"-countdown-written.json"), written); err != nil {
++		return fmt.Errorf("Results countdown completed but its receipt failed: %w", err)
++	}
++	// The caller now publishes F16 through the ordinary Results branch, which
++	// derives terminal F17 from this retained countdown in that callback pass.
++	return nil
++}
+--- /dev/null
++++ b/v2/internal/bap/visual_semantics_results_fixture_test.go
+@@ -0,0 +1,101 @@
++package bap
++
++import (
++	"encoding/json"
++	"os"
++	"path/filepath"
++	"testing"
++)
++
++func TestVisualResultsCountdownExactQualification(t *testing.T) {
++	request := visualSemanticsProbeRequest{
++		CaseID: visualResultsSetupCase, Action: "setup", Domain: "lifetime",
++		Catalog: "restoration", Registry: storyCommonRegistry, Family: 16, SensorName: "lifetime",
++	}
++	baseline := visualProbeBaseline{
++		Core: &selectedAccountCore{Catalog: "restoration"},
++		Key:  StorySensorKey{storyCommonRegistry, 16, 3},
++	}
++	baseline.Current.Index = 56
++	command, needed, err := visualResultsCountdownPlan(request, baseline, visualResultsLifetimeFixture(), 1234)
++	if err != nil || !needed || command.Name != "lifetime_timer" || command.Family != 17 || command.Role != 1 {
++		t.Fatalf("canonical plan = %#v, needed=%v, error=%v", command, needed, err)
++	}
++	state, ok := command.State.(missionTimerState)
++	if !ok {
++		t.Fatal("countdown did not retain its typed mission wrapper")
++	}
++	terminal, err := terminalMissionCountdown(state.ActivityTimerState)
++	if err != nil || terminal.RemainingTicks != 0 || terminal.SampleTick != 1234 {
++		t.Fatalf("ordinary terminal constructor = %#v, %v", terminal, err)
++	}
++	if _, ok := command.PublicationGuard.(visualProbePublicationGuard); !ok {
++		t.Fatal("countdown lost the captured lifetime publication guard")
++	}
++}
++
++func TestVisualResultsCountdownRejectsOtherScopes(t *testing.T) {
++	request := visualSemanticsProbeRequest{
++		CaseID: visualResultsSetupCase, Action: "setup", Domain: "lifetime",
++		Catalog: "restoration", Registry: storyCommonRegistry, Family: 16, SensorName: "lifetime",
++	}
++	baseline := visualProbeBaseline{
++		Core: &selectedAccountCore{Catalog: "restoration"},
++		Key:  StorySensorKey{storyCommonRegistry, 16, 3},
++	}
++	baseline.Current.Index = 56
++	for _, name := range []string{"catalog", "action", "controller", "scene", "epoch", "state", "sample"} {
++		t.Run(name, func(t *testing.T) {
++			r, b, state, sample := request, baseline, visualResultsLifetimeFixture(), int64(1234)
++			switch name {
++			case "catalog":
++				r.Catalog = "tower"
++			case "action":
++				r.Action = "publish"
++			case "controller":
++				b.Key.Index = 4
++			case "scene":
++				b.Current.Index = 48
++			case "epoch":
++				b.Epoch = 1
++			case "state":
++				state.Phase = ActivityLifetimePlaying
++			case "sample":
++				sample = -1
++			}
++			if _, needed, err := visualResultsCountdownPlan(r, b, state, sample); !needed || err == nil {
++				t.Fatalf("invalid scope accepted: needed=%v, error=%v", needed, err)
++			}
++		})
++	}
++	request.CaseID = "another-ordinary-probe"
++	if _, needed, err := visualResultsCountdownPlan(request, baseline, visualResultsLifetimeFixture(), 1234); needed || err != nil {
++		t.Fatalf("unrelated probe changed: needed=%v, error=%v", needed, err)
++	}
++}
++
++func TestVisualResultsIntentIsExclusiveAndReadable(t *testing.T) {
++	path := filepath.Join(t.TempDir(), "intent", "case.json")
++	record := map[string]any{"case_id": visualResultsSetupCase, "status": "planned"}
++	if err := writeVisualResultsReceipt(path, record); err != nil {
++		t.Fatal(err)
++	}
++	blob, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var parsed map[string]any
++	if err := json.Unmarshal(blob, &parsed); err != nil || parsed["status"] != "planned" {
++		t.Fatalf("unreadable intent: %#v, %v", parsed, err)
++	}
++	if err := writeVisualResultsReceipt(path, map[string]any{"status": "replacement"}); err == nil {
++		t.Fatal("existing intent was overwritten")
++	}
++	after, _ := os.ReadFile(path)
++	if string(after) != string(blob) {
++		t.Fatal("refused overwrite changed original bytes")
++	}
++	if err := writeVisualResultsReceipt(t.TempDir(), record); err == nil {
++		t.Fatal("directory was accepted as a receipt file")
++	}
++}

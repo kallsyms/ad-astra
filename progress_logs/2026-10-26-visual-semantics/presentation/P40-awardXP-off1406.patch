@@ -1,0 +1,11 @@
+--- a/v2/internal/game/scripts/mission_common.js
++++ b/v2/internal/game/scripts/mission_common.js
+@@ -113,7 +113,7 @@
+         // solo policy; new party events always carry the field above.
+         return event.solo === true || event.teamWipe === true;
+     },
+-    storyCombat: {strictPrecision:false, initialPrimary:false, awardXP:true},
++    storyCombat: {strictPrecision:false, initialPrimary:false, awardXP:false},
+     strikeCombat: {strictPrecision:true, initialPrimary:true, awardXP:false},
+     bindDeathStatistics: function(ctx, allowed) {
+         this.originalOwner = ctx.owner;

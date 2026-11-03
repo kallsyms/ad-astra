@@ -1,0 +1,40 @@
+package bap
+
+import (
+	"bytes"
+	"testing"
+)
+
+func TestP27Resource6SubjectLiteralAndOrdinaryNamesHeld(t *testing.T) {
+	trial := newPeerDetailsTrial(t)
+	const target = uint64(0x4000000007bad13f)
+	if _, err := trial.subject.server.Store.DB().ExecContext(trial.ctx,
+		"UPDATE accounts SET parent_key_hex = ? WHERE id = ?", "4000000007bad13f", trial.subject.authenticatedAccountID); err != nil {
+		t.Fatal(err)
+	}
+	trial.account = target
+	ordinary, err := trial.subject.ownedParticipationRoster(trial.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := detailsRosterBytes(ordinary)
+	if err != nil {
+		t.Fatal(err)
+	}
+	done := startDetailsSubscription(trial)
+	parent := finishDetailsBatch(t, trial, nextDetailsBatch(t, trial))
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	if got := detailsName(t, parent); got != "P27 ALPHA" {
+		t.Fatalf("resource6 fixture name = %q", got)
+	}
+	ordinary, err = trial.subject.ownedParticipationRoster(trial.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	after, err := detailsRosterBytes(ordinary)
+	if err != nil || !bytes.Equal(before, after) || trial.subject.localOnlineName != "details-subject" {
+		t.Fatal("fixture changed ordinary roster/local name", err)
+	}
+}

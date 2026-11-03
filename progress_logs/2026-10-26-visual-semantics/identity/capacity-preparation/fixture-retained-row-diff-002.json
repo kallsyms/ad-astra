@@ -1,0 +1,105 @@
+{
+  "scope": "Disclosed copy-only removal of native-created unselected Warlock. No native DeleteCharacter or earned progression claim.",
+  "source_original": "/home/nickgregory/d1-visual-semantics-20261026/identity/server/server.sqlite",
+  "source_sha256": "ee3e42157298d5c38fd13dec36fdbd66ba2fcc7a7f46901ad55edd440368104b",
+  "postimage": "/home/nickgregory/d1-visual-semantics-20261026/identity/server/capacity-two-character-001.sqlite",
+  "postimage_sha256": "89326a5039d42648058d139b7c4244460485905b26aaad5c822007ee20681c54",
+  "table_count": 59,
+  "schema_identical": true,
+  "foreign_key_violations_before": 0,
+  "foreign_key_violations_after": 0,
+  "quick_check": "ok",
+  "changed_tables": [
+    {
+      "table": "activity_sessions",
+      "before": 16,
+      "after": 16,
+      "removed": 3,
+      "added": 3,
+      "all_removed_rows_target_character_or_items": true,
+      "all_added_rows_declared_character_nulling": true
+    },
+    {
+      "table": "character_equipment",
+      "before": 35,
+      "after": 24,
+      "removed": 11,
+      "added": 0,
+      "all_removed_rows_target_character_or_items": true,
+      "all_added_rows_declared_character_nulling": true
+    },
+    {
+      "table": "character_inventory_state",
+      "before": 3,
+      "after": 2,
+      "removed": 1,
+      "added": 0,
+      "all_removed_rows_target_character_or_items": true,
+      "all_added_rows_declared_character_nulling": true
+    },
+    {
+      "table": "characters",
+      "before": 3,
+      "after": 2,
+      "removed": 1,
+      "added": 0,
+      "all_removed_rows_target_character_or_items": true,
+      "all_added_rows_declared_character_nulling": true
+    },
+    {
+      "table": "containers",
+      "before": 12,
+      "after": 8,
+      "removed": 4,
+      "added": 0,
+      "all_removed_rows_target_character_or_items": true,
+      "all_added_rows_declared_character_nulling": true
+    },
+    {
+      "table": "item_talent_state",
+      "before": 48,
+      "after": 34,
+      "removed": 14,
+      "added": 0,
+      "all_removed_rows_target_character_or_items": true,
+      "all_added_rows_declared_character_nulling": true
+    },
+    {
+      "table": "items",
+      "before": 48,
+      "after": 34,
+      "removed": 14,
+      "added": 0,
+      "all_removed_rows_target_character_or_items": true,
+      "all_added_rows_declared_character_nulling": true
+    },
+    {
+      "table": "quest_progress",
+      "before": 3,
+      "after": 2,
+      "removed": 1,
+      "added": 0,
+      "all_removed_rows_target_character_or_items": true,
+      "all_added_rows_declared_character_nulling": true
+    },
+    {
+      "table": "selected_item_references",
+      "before": 48,
+      "after": 34,
+      "removed": 14,
+      "added": 0,
+      "all_removed_rows_target_character_or_items": true,
+      "all_added_rows_declared_character_nulling": true
+    }
+  ],
+  "unexpected_differences": [],
+  "retained_character_rows_exact": true,
+  "accounts_exact": true,
+  "remaining_keys": [
+    "200000000ef35ec8",
+    "200000000ef38648"
+  ],
+  "removed_item_count": 14,
+  "ready_for_packet_dryrun": true,
+  "clone_invalid_marker_absent": true
+}

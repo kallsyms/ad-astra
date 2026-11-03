@@ -1,0 +1,182 @@
+{
+  "format_version": 1,
+  "owner": "actors",
+  "status": "source-reviewed; native cases not run",
+  "source_acceptance": {
+    "review": "root ledger scope 804",
+    "accepted_source_rows": 36,
+    "native_result_promotion": false
+  },
+  "inputs": {
+    "progress_logs/2026-10-26-visual-semantics/inventory/loot-pickup-source-case-proposals.json": "80535791cc8cfd2e98d72f3b719dbc3b45ebbb5a06a502054779a9ad00adb920",
+    "progress_logs/2026-10-26-visual-semantics/inventory/case-definition-gaps/loot-pickup-source-proposals.jsonl": "dda3e910f0575dcd6dec9e87a8af0e7b8cca3934604927d377e1785d59d2d298"
+  },
+  "source_sha256": {
+    "v2/internal/bap/loot_pickup.go": "43af69a87c08632a29488b920c71bbe4de3c6536883f916c5f31fe0ce581b6c6",
+    "v2/internal/db/quest_loot.go": "a74a223b08aff69e7c3e527dcd2f0a39868d7e5ff5772f2ae2c64a3d66f28297",
+    "v2/internal/investment/quest_loot.go": "6bf42e0302b9659e6f9b6a901606d0ac9e1144f5491ac4d8ff7555624e000055",
+    "v2/internal/bap/quest_loot.go": "494ddbf6e8da631642124842a622f80e2fd12d6f2e90f7a90e9a764ee3901821",
+    "v2/internal/investment/quest_objectives.go": "b4c0b3789354e5cbd3e80bf33d6f8d5d092b599cc4c411784dbd70c60d21b6c6"
+  },
+  "source_rows": [
+    "sym_26dae8e650d1cb474138fb20",
+    "sym_9ce874cecd72caaad8a306fc",
+    "sym_4bbda5e79cbf7a69927268df",
+    "sym_af9b3c1b276d4cfc75b61caf",
+    "sym_f2c1ca5802c080a617e4234a",
+    "sym_b76d8d92e8c9969f72246ec8",
+    "sym_e9dc255926aab5968b681deb",
+    "sym_47c8886fb68d725ee447af46",
+    "sym_94f535c2820a77ebb815d6a6",
+    "sym_994f53d063b7a224a8308039",
+    "sym_852f49a4179441ccd6c3d1fd",
+    "sym_590826e282089c15ceac1a60",
+    "sym_dfc119cc70f34a897f0cd3b6",
+    "sym_bf6258fdf52fb59b1e52a253",
+    "sym_54a79177f262ae2e3a7b6ac2",
+    "sym_8cef2bf7ab76988352b9e714",
+    "sym_f214f5cc97725e2100e029ff",
+    "sym_30e40e903b02558425f99248",
+    "sym_c26c9c1c429120b2618d0a67",
+    "sym_c564244577c11fefda54cffc",
+    "sym_62033a720610eb2d31fcf111",
+    "sym_e575e78730238dd073041016",
+    "sym_36b601065706eeaace40a6a6",
+    "sym_fe3a488faf28b4660a014d83",
+    "sym_9ecf09264f2b384d95f04676",
+    "sym_66ce8935b78823269eaf4603",
+    "sym_343f0741ff62c354bd69de19",
+    "sym_5c57f7fb3b784474847c5514",
+    "sym_ba95248c17aeb0ecb7f4c5b4",
+    "sym_b96bafd84cfddbfc30124388",
+    "sym_0ed7524bebff2e277069e367",
+    "sym_be2d8c5dbb64f167dc6a5720",
+    "sym_b048591802e06c11448fd55c",
+    "sym_91b1281c260a36749347ad6d",
+    "sym_3dea91b3c168a8d700f5e11d",
+    "sym_680d3c1ce90c4a5c36f1773c"
+  ],
+  "preserved_historical_case": "equipment::equipment.native.quest_loot.native4.shiplink_historical",
+  "limits": [
+    "The four definitions identify current consumers and possible controls. All four remain not-run.",
+    "The historical Shiplink witness changed Slot, RawKind and Quantity jointly. It does not isolate these fields.",
+    "Category 5 and completion results 0/1 retain their scoped source meanings; no broader native enum qualification is claimed.",
+    "Nonce, counter and Slot wrappers remain identity or allocation bookkeeping. HasExtras has no qualified semantic meaning."
+  ],
+  "cases": [
+    {
+      "case_id": "native.loot_allocation.kind",
+      "canonical_owner": "actors",
+      "kind": "consumer_qualified_case_definition",
+      "source_ids": [
+        "sym_26dae8e650d1cb474138fb20"
+      ],
+      "claimed_meaning": "Installed biased 16-bit compact kind selects a physical descriptor; -1 encodes 0x7fff to disable its slot. This is separate from an inventory item grant.",
+      "wire_contract": "Selected root.field10 / 80801701.field1[slot] / 81829.field0, uint16.",
+      "dynamic_status": "not-run",
+      "producer_consumer": [
+        "v2/internal/bap/loot_pickup.go:46-56 native request parser;79-151 selected field10 encoder;154-190 inverse decoder",
+        "v2/internal/bap/quest_loot.go:79-107 exact DB projection;114-153 owned request conversion/outcomes",
+        "v2/internal/db/quest_loot.go:153-242 allocation;276-328 original-bound objective credit;330-429 pickup"
+      ],
+      "scenario": {
+        "controls": "Known representative installed kind versus disabled slot, same owned context.",
+        "observations": "Actual qualified native world/completion consumer, original wire and owned state. Packets alone are not visual proof."
+      },
+      "limits": [
+        "No per-content-ID trial. Current ownership/dedup behavior is not established by the historical witness.",
+        "Definition only; no native result promotion.",
+        "Historical Shiplink is a separate joint Slot/RawKind/Quantity observation."
+      ]
+    },
+    {
+      "case_id": "native.loot_allocation.quantity",
+      "canonical_owner": "actors",
+      "kind": "consumer_qualified_case_definition",
+      "source_ids": [
+        "sym_4bbda5e79cbf7a69927268df"
+      ],
+      "claimed_meaning": "Physical allocation signed quantity. Current pickup also increments the original bound quest objective by that persisted quantity, without an inventory grant.",
+      "wire_contract": "81829.field1: signed 32-bit via sign-bit XOR; live quantity > 0, disabled quantity 0.",
+      "dynamic_status": "not-run",
+      "producer_consumer": [
+        "v2/internal/bap/loot_pickup.go:46-56 native request parser;79-151 selected field10 encoder;154-190 inverse decoder",
+        "v2/internal/bap/quest_loot.go:79-107 exact DB projection;114-153 owned request conversion/outcomes",
+        "v2/internal/db/quest_loot.go:153-242 allocation;276-328 original-bound objective credit;330-429 pickup"
+      ],
+      "scenario": {
+        "controls": "Representative quantity contrast at qualified physical/objective consumer; hold kind/context.",
+        "observations": "Actual qualified native world/completion consumer, original wire and owned state. Packets alone are not visual proof."
+      },
+      "limits": [
+        "Historical 4/100 is joint pickup/quantity evidence, not individual quantity causality.",
+        "Definition only; no native result promotion.",
+        "Historical Shiplink is a separate joint Slot/RawKind/Quantity observation."
+      ]
+    },
+    {
+      "case_id": "native.loot_allocation.category",
+      "canonical_owner": "actors",
+      "kind": "consumer_qualified_case_definition",
+      "source_ids": [
+        "sym_f2c1ca5802c080a617e4234a",
+        "sym_62033a720610eb2d31fcf111"
+      ],
+      "claimed_meaning": "Biased four-bit allocation category echoed by native pickup. Source accepts only 5, observed as generic-drop; other encoded values have no claimed names.",
+      "wire_contract": "81829.field2 and 80801757 request prefix: uint4 = value + 1.",
+      "dynamic_status": "not-run",
+      "producer_consumer": [
+        "v2/internal/bap/loot_pickup.go:46-56 native request parser;79-151 selected field10 encoder;154-190 inverse decoder",
+        "v2/internal/bap/quest_loot.go:79-107 exact DB projection;114-153 owned request conversion/outcomes",
+        "v2/internal/db/quest_loot.go:153-242 allocation;276-328 original-bound objective credit;330-429 pickup"
+      ],
+      "scenario": {
+        "controls": "Qualify the category 5 association; establish a real consumer before an independent contrast.",
+        "observations": "Actual qualified native world/completion consumer, original wire and owned state. Packets alone are not visual proof."
+      },
+      "limits": [
+        "No expansion into 15 named enum cases or a generic pickup permission.",
+        "Definition only; no native result promotion.",
+        "Historical Shiplink is a separate joint Slot/RawKind/Quantity observation."
+      ]
+    },
+    {
+      "case_id": "native.loot_pickup.completion_result",
+      "canonical_owner": "actors",
+      "kind": "consumer_qualified_case_definition",
+      "source_ids": [
+        "sym_5c57f7fb3b784474847c5514",
+        "sym_ba95248c17aeb0ecb7f4c5b4"
+      ],
+      "claimed_meaning": "Generated pickup completion result: successful 0 is captured; rejected 1 is reconstructed generic non-success, with the exact retail error name unresolved.",
+      "wire_contract": "Go uint8 encoded in a native four-bit generated completion result; the completion source nonce is zero, not an item key.",
+      "dynamic_status": "not-run",
+      "producer_consumer": [
+        "v2/internal/bap/loot_pickup.go:46-56 native request parser;79-151 selected field10 encoder;154-190 inverse decoder",
+        "v2/internal/bap/quest_loot.go:79-107 exact DB projection;114-153 owned request conversion/outcomes",
+        "v2/internal/db/quest_loot.go:153-242 allocation;276-328 original-bound objective credit;330-429 pickup"
+      ],
+      "scenario": {
+        "controls": "Identify actual native completion/error feedback before claiming a visible effect.",
+        "observations": "Actual qualified native world/completion consumer, original wire and owned state. Packets alone are not visual proof."
+      },
+      "limits": [
+        "No captured retail-specific rejection enum name or native error UI.",
+        "Definition only; no native result promotion.",
+        "Historical Shiplink is a separate joint Slot/RawKind/Quantity observation."
+      ],
+      "values": [
+        {
+          "symbol": "lootPickupSucceeded",
+          "value": 0,
+          "claim": "Observed successful completion; current visual effect pending."
+        },
+        {
+          "symbol": "lootPickupRejected",
+          "value": 1,
+          "claim": "Reconstructed non-success policy; retail-specific name unqualified."
+        }
+      ]
+    }
+  ]
+}

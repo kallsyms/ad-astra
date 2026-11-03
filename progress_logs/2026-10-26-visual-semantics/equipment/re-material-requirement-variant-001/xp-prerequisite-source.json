@@ -1,0 +1,39 @@
+{
+  "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-progression232-001/80a60da5_ref-80801779_type-10_subtype-00.bin",
+  "sha256": "5e923583d06bbbdecb7e2bcb663469a805ebc6182a079726c53b05175f759157",
+  "row_offset": 7456,
+  "row_hex": "b058ad9602010000000000030000ba94000000070000babc00000000ffff0000",
+  "native_repeat_offset": 7461,
+  "native_repeat_byte": 1,
+  "amounts": [
+    0,
+    3570,
+    4284
+  ],
+  "threshold": 12138,
+  "below": {
+    "rank": 3,
+    "remainder": 4283,
+    "next_step_index": 2
+  },
+  "at": {
+    "rank": 4,
+    "remainder": 0,
+    "next_step_index": 2
+  },
+  "initial": {
+    "rank": 1,
+    "remainder": 0,
+    "next_step_index": 1
+  },
+  "status": "source-qualified diagnostic prerequisite only; no XP write or earned progression claim",
+  "native_windows": [
+    "c54b0c-grid-rank-cost-gate.txt",
+    "c451e4-talent-xp0-rank.txt",
+    "c450ac-progression-rank-repeat.txt",
+    "1ccf84-progression-index-getter.txt",
+    "1d10f8-progression-table-root-getter.txt"
+  ],
+  "explanation": "Eligibility compares activation rank 4 with the evaluator. Talent XP[0] is passed as its signed total. The native repeat branch reads row byte +5, not byte +4. Only the positive last amount is repeated; the exact minimum for rank 4 is 0 + 3570 + 4284 + 4284 = 12138.",
+  "setup": "Prepare XP[0] = 12138 once in the stopped disposable clone, preserving XP[1/2] and every other talent field. Freeze before/after row and full snapshot before boot. Hold this input throughout A/B/A; do not purchase the node."
+}

@@ -1,0 +1,116 @@
+{
+  "id": "sequence-retained-endpoint-check003",
+  "created_utc": "2026-10-31T22:55:43.966210+00:00",
+  "result": "actual_nonnull_Source_delivered_but_no_prequalified_endpoint_join",
+  "source_contract_review": "root-waypoint-sequence-consumer-contract001",
+  "prior_recipe": "infrastructure/sequence-authored-source-recipe002.json",
+  "source_id": "sym_562cd7485e6c1c92514385b4",
+  "actual_record": {
+    "artifact": "progress_logs/2026-10-22-story-av-pass/dark-within/original-retail-rows-v2.json.gz",
+    "artifact_sha256": "7c5cc8ae2397f6e280ae2dd5ff58a7e16340083dfc5415a5002c3743eb7ac49f",
+    "row": 167,
+    "record_index": 2,
+    "frame": 46551,
+    "context": 219,
+    "direction": "output",
+    "header": {
+      "Epoch": 0,
+      "Ownership": null,
+      "Sequence": 2281,
+      "StreamStart": false
+    },
+    "parent_payload_sha256": "1d970fba12a617fac8b402ae8abb1f9ab164f7d9a90b4593aba8116fb27f22ac",
+    "resource": "41d61614:5:45",
+    "record_bits": 99,
+    "record_raw_hex": "e000023a00041d616145b00d00",
+    "record_MSB_bytes_sha256": "9ad14493ca416f8f5d05258510832af6d9b8afbb02a87da7c07e849daaf47605",
+    "independent_fixed_width_decode": {
+      "record_prefix": 3,
+      "start_tick_raw": 2147485928,
+      "marker": 0,
+      "argument_count": 0,
+      "source_registry": "41d61614",
+      "source_family_raw": 45,
+      "source_index_raw": 32872,
+      "padding": 0,
+      "start_tick": 2280,
+      "source_family": 44,
+      "source_index": 104
+    },
+    "retained_decoder_agrees": true
+  },
+  "prior_inactive_observations": [
+    {
+      "frame": 44769,
+      "state": {
+        "StartTick": -1,
+        "Marker": 255,
+        "Arguments": null,
+        "Source": {
+          "Registry": 2166136261,
+          "Family": -1,
+          "Index": -1
+        }
+      }
+    },
+    {
+      "frame": 44907,
+      "state": {
+        "StartTick": -1,
+        "Marker": 255,
+        "Arguments": null,
+        "Source": {
+          "Registry": 2166136261,
+          "Family": -1,
+          "Index": -1
+        }
+      }
+    },
+    {
+      "frame": 45462,
+      "state": {
+        "StartTick": -1,
+        "Marker": 255,
+        "Arguments": null,
+        "Source": {
+          "Registry": 2166136261,
+          "Family": -1,
+          "Index": -1
+        }
+      }
+    },
+    {
+      "frame": 46221,
+      "state": {
+        "StartTick": -1,
+        "Marker": 255,
+        "Arguments": null,
+        "Source": {
+          "Registry": 2166136261,
+          "Family": -1,
+          "Index": -1
+        }
+      }
+    }
+  ],
+  "existing_endpoint_audit": {
+    "artifact": "progress_logs/2026-10-22-story-av-pass/dark-within/audio-ledger-final.json.gz",
+    "artifact_sha256": "808a903e339407c19434baac744f231dd375bf4464433f8aef265685cf059cdf",
+    "exact_wave_controller_candidates": 36,
+    "wave_reference_names": [
+      "576847367.wav",
+      "877433003.wav",
+      "885424416.wav"
+    ],
+    "supported_or_reviewed_candidates": 0,
+    "all36_identity_status": "candidate",
+    "other_reviewed_speech_music": "Belongs to other source controllers/identities; not borrowed."
+  },
+  "decision": "Keep Sequence.Source source-only and active. Exact delivered nonnull104 closes the empty/null-baseline uncertainty, but it is not a qualified actual child transform or matching audible/visible activation. No new O acceptance proposed.",
+  "arguments": "This record count0 does not qualify nonempty Arguments. Existing cue1 bank/recipe has meaningful slots but requires sensitive recipient/eligible-choice evidence.",
+  "limits": [
+    "Retained complete-packet derivative is referenced; only the selected13B record was independently decoded here. No new original-PCAP or whole-media verification is claimed.",
+    "No timing alignment from the hardware capture to separate public videos, no waveform candidate promoted, no spatial causality claim.",
+    "No runtime, production/owner edit, master rebuild, source/status promotion or new experiment."
+  ]
+}

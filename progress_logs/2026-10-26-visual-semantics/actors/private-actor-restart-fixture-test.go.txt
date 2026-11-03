@@ -1,0 +1,123 @@
+package bap
+
+import (
+	"encoding/json"
+	"reflect"
+	"testing"
+)
+
+func visualActorRestartTestInput(t *testing.T) (visualSemanticsProbeRequest, visualProbeBaseline, []byte) {
+	t.Helper()
+	state := ActorSensorState{Generation: resourcePointer(uint32(1)), Enabled: true}
+	blob, err := json.Marshal(state)
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := visualSemanticsProbeRequest{Action: "restart_actor", Scope: "activity", Domain: "actor",
+		Catalog: "devils-lair", Registry: 0x4c63792c, Family: 2, SensorName: "sq_objective_fallen01d__shank01",
+		ExpectedSessionID: "owned-session", Parameters: json.RawMessage(`{"expected_actor_generation":1}`)}
+	baseline := visualProbeBaseline{Session: &Session{id: request.ExpectedSessionID},
+		Key: StorySensorKey{Key: request.Registry, Variant: 2, Index: 28}, State: blob}
+	baseline.Current.Index = 152
+	return request, baseline, blob
+}
+
+func TestVisualActorRestartRejectsUnownedOrDriftedInputs(t *testing.T) {
+	request, baseline, blob := visualActorRestartTestInput(t)
+	for _, change := range []struct {
+		name   string
+		modify func(*visualSemanticsProbeRequest)
+	}{
+		{"other source", func(r *visualSemanticsProbeRequest) { r.SensorName = "sq_objective_fallen01d__shank02" }},
+		{"other session", func(r *visualSemanticsProbeRequest) { r.ExpectedSessionID = "other-session" }},
+		{"unexpected generation", func(r *visualSemanticsProbeRequest) {
+			r.Parameters = json.RawMessage(`{"expected_actor_generation":2}`)
+		}},
+		{"additional parameter", func(r *visualSemanticsProbeRequest) {
+			r.Parameters = json.RawMessage(`{"expected_actor_generation":1,"raw_generation":9}`)
+		}},
+		{"field patch", func(r *visualSemanticsProbeRequest) { r.Field = "/Enabled" }},
+	} {
+		t.Run(change.name, func(t *testing.T) {
+			changed := request
+			change.modify(&changed)
+			if _, err := visualActorRestartCommand(changed, baseline, blob); err == nil {
+				t.Fatal("unsupported restart accepted")
+			}
+		})
+	}
+	disabled, err := json.Marshal(ActorSensorState{Generation: resourcePointer(uint32(1))})
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseline.State = disabled
+	if _, err := visualActorRestartCommand(request, baseline, disabled); err == nil {
+		t.Fatal("disabled actor accepted")
+	}
+	baseline.State = blob
+	if _, err := visualActorRestartCommand(request, baseline, disabled); err == nil {
+		t.Fatal("authority drift accepted")
+	}
+}
+
+func TestVisualActorRestartUsesOrdinaryProjectorAndHoldsPeers(t *testing.T) {
+	request, baseline, blob := visualActorRestartTestInput(t)
+	commands, err := visualProbeEncounterCommands("refinery_shanks_1c_disabled")
+	if err != nil {
+		t.Fatal(err)
+	}
+	core := &selectedAccountCore{Catalog: "devils-lair", MissionSeed: 123,
+		MissionAuthority: map[StorySensorKey]missionSensorState{}}
+	setup := core.prepareMissionCommands()
+	for _, command := range commands {
+		key, err := command.sensorKey(core.Catalog)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := setup.apply(key, command.State, command.Restart, 100); err != nil {
+			t.Fatal(err)
+		}
+	}
+	setup.commit(core)
+	core.MissionAuthority[baseline.Key] = ActorSensorState{Generation: resourcePointer(uint32(1)), Enabled: true}
+	before := make(map[StorySensorKey]missionSensorState, len(core.MissionAuthority))
+	for key, state := range core.MissionAuthority {
+		before[key] = state
+	}
+	command, err := visualActorRestartCommand(request, baseline, blob)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !command.Restart || command.State.(ActorSensorState).Generation != nil {
+		t.Fatal("helper supplied a raw generation instead of ordinary Restart")
+	}
+	guard := command.PublicationGuard.(*visualActorRestartPublicationGuard)
+	if err := guard.validateActorState(core); err != nil {
+		t.Fatal(err)
+	}
+	prepared := core.prepareMissionCommands()
+	application, err := prepared.apply(baseline.Key, command.State, command.Restart, 101)
+	if err != nil {
+		t.Fatal(err)
+	}
+	published := application.Publication.(ActorSensorState)
+	want := ActorSensorState{Generation: resourcePointer(uint32(2)), Enabled: true}
+	if !reflect.DeepEqual(published, want) || !reflect.DeepEqual(application.Retained, want) {
+		t.Fatal("ordinary restart introduced an unexpected actor covariate")
+	}
+	record, err := published.record(false)
+	if err != nil || record.Bits != 45 || record.Data[0]&0x80 != 0 {
+		t.Fatal("unexpected ordinary actor record framing", err)
+	}
+	prepared.commit(core)
+	if err := guard.validateActorState(core); err != nil {
+		t.Fatal(err)
+	}
+	core.MissionAuthority[baseline.Key] = before[baseline.Key]
+	if !reflect.DeepEqual(core.MissionAuthority, before) {
+		t.Fatal("a parent, peer or unrelated state changed")
+	}
+	if err := guard.validateActorState(core); err == nil {
+		t.Fatal("queued guard accepted old or unrelated authority after preparation")
+	}
+}

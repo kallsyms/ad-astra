@@ -1,0 +1,51 @@
+{
+  "id": "bounded-reviewed-floor-travel075b-lease-amendment",
+  "prior": {
+    "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/validation075.json",
+    "sha256": "87b7fdfc81b3f7aca744c40049ecaefe6c10c457fedb75e34c5b0a17ddd2d724",
+    "bytes": 2126
+  },
+  "preserved_before": {
+    "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/floor_travel075.before-lease-fix.py.txt",
+    "sha256": "916258d59cebfa6beabb5df3a7302052eca3814a0db47a86257911f0265c8976",
+    "bytes": 11465
+  },
+  "pins": [
+    {
+      "path": "tools/rpcs3_floor_travel.py",
+      "sha256": "2efd742f74e001087a54d44308637d2953fd8ed7c4197167cbd4e9bf6ce042df",
+      "bytes": 13338
+    },
+    {
+      "path": "tools/tests/test_floor_travel.py",
+      "sha256": "8ce6f3fcd020f52aa8248e25012a05cd71852e10036010d3caf32772197445fc",
+      "bytes": 14231
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/floor-points075.json",
+      "sha256": "9b2c13d0278d8c90eb3d4754603f569b72d3b92b34d73156dbb0deadf6aeede8",
+      "bytes": 1383
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/floor-canary075b.log",
+      "sha256": "bd83e35c1bf3bdeb9268d1fbce4ef4c2d45f74d7e2be29e5d21a149b91a3a429",
+      "bytes": 1360
+    }
+  ],
+  "actual_image": "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+  "tests": {
+    "local": 12,
+    "actual_e88": 12
+  },
+  "exact_amendment": [
+    "Lease holder poll checked in observations and every transport/control call, including heading pulses. Lost lease prevents further input and pad clear.",
+    "Stop/absolute/leg deadline checked before each face/stick and internal non-clear pad pulse; clear remains allowed only while same lease is held.",
+    "Injected face\u2192lease-loss/stop/expiry controls assert no following stick. CLI cleanup after lease loss asserts zero control/clear. Bounded wait/terminate/kill only own SSH Popen.",
+    "New client frames mean original activity-connection traffic, not independent sensor/combat progress. Actual displacement remains mandatory."
+  ],
+  "documentation": {
+    "path": "tools/README.md",
+    "section": "Bounded travel on a reviewed floor segment"
+  },
+  "no_new_native_go_or_status_claim": true
+}

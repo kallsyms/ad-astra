@@ -1,0 +1,104 @@
+{
+  "id": "personality061-assembled-parent-source001",
+  "case": "identity::identity.appearance.Personality",
+  "source_id": "sym_a9e562c7e172ba818fa4bb38",
+  "scope": "Bounded CPU continuation through the second direct materializer caller; no runtime, legal alternate, visual claim, source classification or grade change",
+  "correction": "035 finite-followup statement that0046e780 has only0046f590 as a direct caller was incomplete. Canonical direct branches also include0046ee6c; earlier Hair source already retained that call, but the Personality-specific continuation had not joined it. Historical receipts remain unchanged.",
+  "field": {
+    "schema": "8080181a",
+    "native_offset": "1c",
+    "type_id": 9,
+    "bits": 32,
+    "optional": false,
+    "limit": "Native unsigned32 wire identity does not independently establish personality, pose or hash semantics."
+  },
+  "new_exact_chain": [
+    "0046ed4c retains input appearance r7 as r26 and the ABI output pointer as r30. It assembles the configuration at parent output+10;0046ee58 supplies r4=r26 and0046ee64 supplies r7=r30+10 to0046e780. The unchanged appearance+1c word therefore reaches assembled parent+14.",
+    "Wrapper0046f0dc passes its r5 output pointer through the stack argument to0046ed4c. Its sole direct caller002b7698 supplies cache entry+18 as that output, so the same word resides at this exact cache entry+2c.",
+    "002b76d4 iterates20 entries at stride0xd08, with64-bit identity atentry+8. The ready-stage call002b784c passes that same entry to002b7244. This is a source-rooted cache chain; no live selected-entry or menu binding is claimed.",
+    "002b7274 forms entry+28, the assembled configuration start.002b72dc/e4 passes it to0071f46c, followed by the established part/palette preparation002e2f24. Prior whole-body review of0071f46c qualifies its named part/palette inputs, but it does not load or forward the configuration+4 word on that route."
+  ],
+  "result": "The second materializer yields an additional exact retained forwarding/cache contract. Its traced material consumer still does not expose a Personality-sensitive input. No new pose/animation recipient or named legal alternate is supplied.",
+  "remaining": "A different exact reader of the retained assembled word, or an authored/native setter with a meaningful alternate, remains necessary for a sensitive trial. Do not repeat the old creator/roster palette reader or launch a value sweep. Other assembled-parent callers remain distinct; no global unusedness claim.",
+  "prior_evidence": [
+    "identity/personality-native-reader-followup-001.json",
+    "identity/player-level-metric-name035-proposal.json",
+    "identity/hair-material-source-followup-002.json",
+    "identity/appearance-material-consumer-followup-002.json"
+  ],
+  "source_spans": [
+    {
+      "label": "word copied to configuration+4",
+      "address": "0046e7a4",
+      "bytes": 16,
+      "raw_hex": "809e001c60d8000060dd0000909c0004",
+      "sha256": "19d18b69ced16f5c90e67ce8493f7dbe457ecb4e775488155a14a97a78c146c5"
+    },
+    {
+      "label": "input and ABI output bindings",
+      "address": "0046ed4c",
+      "bytes": 52,
+      "raw_hex": "7c0802a648929c91f821fec1f80101503d40000038600000613400006115000083c101bc60fa000083e101b460db0000f87e0000",
+      "sha256": "d78411ef4714d63e69f4cb86db1b43c615ddfdf5bf11b6b49fdc4940a012d62e"
+    },
+    {
+      "label": "parent configuration start",
+      "address": "0046edc0",
+      "bytes": 12,
+      "raw_hex": "333e0010607c000063230000",
+      "sha256": "64de1480d468af47819941a9a58417e6bf10339ab9d81f9b21651ece5f5e95af"
+    },
+    {
+      "label": "exact second materializer call",
+      "address": "0046ee4c",
+      "bytes": 36,
+      "raw_hex": "60a600008101007c636300006344000063a5000090de001c63270000610600004bfff915",
+      "sha256": "7b0200b9d4a0f72f15d458d3b1060433b81fca8d91efe8dc989b5641224bc9cd"
+    },
+    {
+      "label": "ABI forwarding wrapper",
+      "address": "0046f0dc",
+      "bytes": 80,
+      "raw_hex": "f821ff817c0802a6f801009060a6000038e000006085000060640000f8c10078f8e1007038600000392000003940000030c5000830e5000c310500304bfffc35e80100907c0803a6382100804e800020",
+      "sha256": "cd99ec4ffc43d1ed7bf8ab5005614972f14eab37cb6fbed93b31e565e828040a"
+    },
+    {
+      "label": "cache entry+18 supplied as output",
+      "address": "002b7640",
+      "bytes": 100,
+      "raw_hex": "e87d0008339e00182c2300004182005c63fb0000481c4b4de89d0008607f0000636300002c2400004182002463e300004bdeebb130dd00086065000078c6002063e3000038800000481c6d456064000063a3000063850000481b7a452c03000040820010",
+      "sha256": "0bad31856c5e924d4081cfa2850b5edc1b38b4428a5b6aa31ce49e9dca7f9579"
+    },
+    {
+      "label": "twenty entry stride loop",
+      "address": "002b77e8",
+      "bytes": 24,
+      "raw_hex": "a07c0018337b0001339c0010b07d00102c1b001433bd0d08",
+      "sha256": "0a50a42fd1360c47d793eea59d7b8425a9befb1b2e67a9fd2039f9cbe4b5dd12"
+    },
+    {
+      "label": "same ready entry passed to consumer",
+      "address": "002b7834",
+      "bytes": 28,
+      "raw_hex": "7c8307743063fffc2c0300004082001063e3000063c400004bfff9f9",
+      "sha256": "6bf30af9e8bd8986c506f61e0c99e52ff84732e6e11ac620507ade6029bf5d29"
+    },
+    {
+      "label": "configuration base to established material preparation",
+      "address": "002b7274",
+      "bytes": 116,
+      "raw_hex": "33fd00284bf145a98083000080840034808400007c8903a64e9e0421889d0029607e000030a106547c84077448468531889d002a63c3000030a106557c8407744846855d3fc0811c336104b43860000d63de9dc5636500007c6903a693c5000430a500204200fff863e300006364000048468189",
+      "sha256": "313eca426ba4acbc4b3aa4dd9d71f66df80de875340799059691b5695c7afac1"
+    }
+  ],
+  "direct_branches": [
+    {
+      "address": "0046ee6c",
+      "instruction": "4bfff915"
+    },
+    {
+      "address": "0046f590",
+      "instruction": "4bfff1f1"
+    }
+  ]
+}

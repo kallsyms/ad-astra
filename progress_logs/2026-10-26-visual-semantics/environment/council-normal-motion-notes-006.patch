@@ -1,0 +1,28 @@
+--- notes/device-motion.md (before006)
++++ notes/device-motion.md (after006)
+@@ -49,6 +49,25 @@
+ unverified. Received authority and applied physical target differ during the
+ equal controls. See the [revision result](../progress_logs/2026-10-26-visual-semantics/actors/f4-channel2-revision-result.md).
+ 
++An absent group or motion wrapper does not suppress this Council device's
++current interpolation or threshold selection. In native `005bb07c`, interpolation
++through `005baaf0` precedes the optional motion-wrapper work, and `005bade8`
++still updates the authored `vis/position_on` versus `position_off` selector.
++The missing wrapper limits the moving-mesh oracle; it does not establish that
++the physical current or pane selector cannot change. The
++[bounded source correction](../progress_logs/2026-10-26-visual-semantics/environment/council-immediate-wrapper-correction-003.json)
++retains the exact branch and call evidence.
++
++Normal-transition readiness run006 observed channel 2 current passing through
++approximately one-third and two-thirds in both directions while every Immediate
++revision stayed 0. All 2,934 samples retained the source, owner and other channel
++fields. The authored 0.1 duration is in native simulation time; it does not
++establish 100ms of wall time or displayed latency. The original video bounds
++pane disappearance and restoration conservatively, with a bright renderer
++obstruction during disappearance. This adds scoped normal native evidence,
++without a new field pass or a visually resolved Immediate comparison. See the
++[independent readiness review](../progress_logs/2026-10-26-visual-semantics/environment/council-normal-motion-root-review006.json).
++
+ The [fresh controlled trial](../progress_logs/2026-10-26-visual-semantics/actors/f22-saber-motion.md)
+ links the source identity, original wire, image hashes, same-owner native
+ samples, scoped root review and restoration receipts. The

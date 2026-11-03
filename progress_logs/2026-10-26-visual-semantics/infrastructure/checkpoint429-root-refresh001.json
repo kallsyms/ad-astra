@@ -1,0 +1,195 @@
+{
+  "id": "checkpoint429-root-refresh001",
+  "created_utc": "2026-11-02T05:58:53.689099+00:00",
+  "root_result_reviews": 429,
+  "stable_inputs": 61,
+  "case_count": 3235,
+  "visual_statuses": {
+    "verified-observational": 439,
+    "verified-causal": 269,
+    "not-run": 2509,
+    "inconclusive": 18
+  },
+  "status_changes": [
+    {
+      "case": "equipment::sym_279d1a94a06056c07a8bfc4c",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case": "equipment::sym_8b1ce1ce994564f3f92de3fe",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case": "equipment::sym_39c020ac177935f0d18fb6ae",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case": "equipment::sym_560a22ca5832f6959a5dc5a4",
+      "before": "not-run",
+      "after": "verified-observational"
+    }
+  ],
+  "pending_summary": {
+    "pending_case_rows": 139,
+    "case_statuses": {
+      "not-run": 125,
+      "inconclusive": 14
+    },
+    "planning_families": 101,
+    "family_basis": {
+      "declared_named_enum_type": 3,
+      "declaring_type_consumer_definition_pending": 19,
+      "declaring_type_with_owner_plan": 47,
+      "explicit_owner_scenario": 8,
+      "individual_binding_definition_pending": 23,
+      "accepted_source_consumer_group": 1
+    },
+    "by_owner": {
+      "identity": {
+        "pending_case_rows": 4,
+        "planning_families": 2,
+        "owner_scenario_definitions": 0,
+        "generic_field_placeholders": 0,
+        "families_with_existing_scoped_evidence": 1
+      },
+      "equipment": {
+        "pending_case_rows": 12,
+        "planning_families": 9,
+        "owner_scenario_definitions": 10,
+        "generic_field_placeholders": 3,
+        "families_with_existing_scoped_evidence": 4
+      },
+      "environment": {
+        "pending_case_rows": 31,
+        "planning_families": 20,
+        "owner_scenario_definitions": 9,
+        "generic_field_placeholders": 0,
+        "families_with_existing_scoped_evidence": 3
+      },
+      "actors": {
+        "pending_case_rows": 63,
+        "planning_families": 47,
+        "owner_scenario_definitions": 80,
+        "generic_field_placeholders": 0,
+        "families_with_existing_scoped_evidence": 10
+      },
+      "presentation": {
+        "pending_case_rows": 29,
+        "planning_families": 23,
+        "owner_scenario_definitions": 13,
+        "generic_field_placeholders": 0,
+        "families_with_existing_scoped_evidence": 7
+      }
+    },
+    "separate_source_definition_gaps": {
+      "unique_source_ids": 0,
+      "by_lane": {
+        "identity": {
+          "source_declarations": 0,
+          "declaring_groups": 0
+        },
+        "equipment": {
+          "source_declarations": 0,
+          "declaring_groups": 0
+        },
+        "environment": {
+          "source_declarations": 0,
+          "declaring_groups": 0
+        },
+        "actors": {
+          "source_declarations": 0,
+          "declaring_groups": 0
+        },
+        "presentation": {
+          "source_declarations": 0,
+          "declaring_groups": 0
+        }
+      },
+      "limit": "Shared owner assignments can count one source ID in multiple lane reports; source association gaps are not new dynamic case counts."
+    },
+    "content_scope": "Mission-specific objective IDs, squad/content selectors and script phase vocabularies remain separate content/policy inventories. Shared typed fields and named enum meanings remain obligations; no per-label or per-asset trial creation.",
+    "limits": [
+      "Planning families are not a count of independent required trials or verified fields.",
+      "Named type context alone does not prove a common native consumer; unresolved families require source/RE definition first.",
+      "Existing scoped results can avoid duplicate setup after route/source review; they do not promote a parent or all aliases.",
+      "Positive cases with explicit remaining witnesses remain in the master queue; this report focuses not-run/inconclusive controls."
+    ]
+  },
+  "historical_pending_rows_with_accepted_current_role_links": [
+    "equipment::equipment.native.item.dye_color.level2_attempt",
+    "equipment::equipment.native.item.dye_color.channel1_level20_attempt",
+    "equipment::equipment.native.item.dye_channel.roster",
+    "equipment::equipment.native.item.dye_channel.db_routing_roster",
+    "environment::runtime.WorldServerTime.hot_retained_copy",
+    "environment::runtime.PerformanceSensorState.Command.tower_optional",
+    "environment::runtime.CinematicSensorState.Phase.guardian_first_movie_2_3",
+    "actors::runtime.f2.body_cohort_half_unresolved",
+    "actors::runtime.f2.enabled_same_generation_retention",
+    "presentation::PlayerObjectiveState.Phase=1",
+    "presentation::PlayerObjectiveState.Phase=2",
+    "presentation::PlayerObjectiveState.Phase=4",
+    "presentation::P03-F34-wipe-timer-002",
+    "presentation::P03-F34-wipe-timer-001",
+    "presentation::P13-NUX-QUAL-001",
+    "presentation::P01-MAP-004",
+    "presentation::P01-MAP-MODE3-005-prerequisite",
+    "presentation::P01-POSITION-QUAL-008",
+    "presentation::P06-clan-tag-001"
+  ],
+  "current_obligation_metadata_inputs": [
+    {
+      "path": "presentation/inventory.json",
+      "sha256": "8b38256477c858ae79006bdf19eec8aeaf11272cb03ed67a42b0271d14418597"
+    },
+    {
+      "path": "presentation/runtime-semantic-cases.json",
+      "sha256": "6d17f322f086dcd1bd13dc71f5f665eb0fcb166a08c6d49a156588bb1a6e8753"
+    },
+    {
+      "path": "actors/inventory.json",
+      "sha256": "5c6f354d921356a8183b5b313f0f037a917ed2b64fde024e6000da20acb80374"
+    },
+    {
+      "path": "actors/runtime-semantic-cases.json",
+      "sha256": "bfb3c081cbaba104afa77feeffdc6082ab99feeefe464ce5e485d0442ac7cc27"
+    },
+    {
+      "path": "equipment/runtime-semantic-cases.json",
+      "sha256": "b9bf998ae2bf793e907e2f1222b0207cdead379c61db93aade9d67aa1bfa1749"
+    },
+    {
+      "path": "environment/runtime-semantic-cases.json",
+      "sha256": "e54a94cb642f7a2c86ee5883bb1741389a36d4ea192968762c228820eb4ef50d"
+    }
+  ],
+  "preserved_checkpoint_overlays": [
+    "checkpoint363_source_and_recipient_overlay",
+    "checkpoint369_updates",
+    "checkpoint373_updates",
+    "checkpoint375_correction",
+    "checkpoint375_source_batch001",
+    "checkpoint377_review",
+    "checkpoint377_source_batch002",
+    "checkpoint379_review",
+    "checkpoint383_review",
+    "checkpoint387_review",
+    "checkpoint396_review",
+    "checkpoint397_review",
+    "checkpoint397_source002",
+    "checkpoint400_review",
+    "checkpoint401_review",
+    "checkpoint405_review",
+    "checkpoint406_review",
+    "checkpoint411_review",
+    "checkpoint414_review",
+    "checkpoint415_review"
+  ],
+  "limits": [
+    "Four fixed quest-binding roles supported by retained native endpoints;0newtrials.",
+    "These source-binding cases were outside the eligible pending family count; that count remains139.",
+    "All3235caseIDs held;61masterinputs rehashed;6explicit liveobligationinputs."
+  ]
+}

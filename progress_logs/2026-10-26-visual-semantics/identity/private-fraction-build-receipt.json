@@ -1,0 +1,21 @@
+{
+  "private_only": true,
+  "source_baseline_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "server_sha256": "171edcd09dbc494f64e5698efebbe7a1ece001624fc2a5f857800ef3cd580975",
+  "source_receipt_sha256": "a3ba6c0e66f3f3c12db7799f686b5267511c5018f34eaf3164559392b570bcbe",
+  "overlay_sha256": "9498237ca1c9ecde2e797eb477f066626d8b5b1bdc0866862b4683ec9081e85f",
+  "compiler": "go1.26.3",
+  "flags": "GOMAXPROCS=2 go build -p 2 -overlay=... ./v2/cmd/d1-v2-server",
+  "focused_checks": {
+    "passed": 4,
+    "log_sha256": "542f36fb6717113e1b15804fd7139d489dd1090118ab9455caca672703484e6d",
+    "first_attempt": "Two tests lacked original hardware fixtures in shared base; independent exact-source check clone supplied only those two existing files, then allfour passed. No test IOhooks or production logic changes.",
+    "fixtures": {
+      "captures/ps3/analysis/guardian-intro/reassembled-full-mission.jsonl": "cd54a5a73301b093e118411e7e5879d569a4ccbed24613222af64742d09910ac",
+      "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl": "f2c98a8cb8e38ae4b87e1236e587d40cf514a71d3223fce2994ede1d78e52099"
+    }
+  },
+  "scope": "Only cached CharacterDisplay.LevelFraction for owned selected or world path via ordinary C01f8; no XP/build float or other field mutation",
+  "profile": "unchangedfe2 runtime, LLVMboth/Vulkan, AudioNull",
+  "source_preparation_guard": "First source-anchor check expected a blank line absent from frozen base; stopped beforebuild. Failed three-file copy preserved separately; successful source hashes/diff are in receipt."
+}

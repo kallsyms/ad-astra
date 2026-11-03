@@ -1,0 +1,58 @@
+{
+  "id": "identity.cui-binder.root-context-followup002",
+  "recorded_at": "2026-10-29T14:44:29.529578+00:00",
+  "status": "bounded existing-source handoff to presentation; no new RE/runtime/tool changes or semantic status updates",
+  "prior_seal": {
+    "receipt": "identity/cui-binder-source001.json",
+    "sha256": "142cf5da2fae165b88ab50dc21caf8d4ab75de1f8de028b7b5517aaa4fbf820d"
+  },
+  "independent_cross_family_check": {
+    "receipt": "presentation/P10-objective-count-authored-binding-review004.json",
+    "sha256": "cf0767503b9bc74ebb741170940cb3994d435884d44927120b12cf858cc56d3a",
+    "parser_sha256": "c0c8e35d9c4dc901cfba9e9db5a8a101cfb0eb0836115068d1c3fa77a945d3fd",
+    "programs": 7,
+    "bytes": 66908,
+    "widgets": 164,
+    "prefixes": 25,
+    "bindings": 157,
+    "outcome": "All parsed; widget UID/offset/tail matched separate source003 raw-table decoder, all decoded pair bytes/scalar slots checked against original bytes. No explicit Objective UID in these seven local tables.",
+    "limit": "No property16 attribution, global absence, loaded-recipient claim or implicit/root exclusion follows."
+  },
+  "known_root_semantics": [
+    {
+      "path": "0082b694 entry / 0082b714..b728",
+      "facts": "r3=context,r4=wrapper handle,r5=16-bit partial selector. Full-load selector0 copies context+18 into align4(context+23)[0]. Slot0 is supplied rather than allocated from a program widget UID row.",
+      "artifact": "identity/cui-binder-source001/program-followup-prefix007.json"
+    },
+    {
+      "path": "0082b88c..b894 / 0082b924..b954",
+      "facts": "Resolved wrapper+c supplies program handle to component allocation0082b42c and subsequent program application0082b130. This does not identify the upstream policy selecting the wrapper.",
+      "artifact": "identity/cui-binder-source001/program-followup-prefix007.json"
+    },
+    {
+      "path": "0082999c / 00829a34..a9c",
+      "facts": "RAW source index0 directly selects context+18 even when a nested program has nonzero base. Nonzero source indices add the caller base, then use the context component table/range checks.",
+      "artifact": "identity/cui-binder-source001/program-binding-prefixes009.json"
+    },
+    {
+      "path": "00829a9c..af8",
+      "facts": "Destination index uses rawDest+base and the context component table; it has no analogous raw-zero source shortcut. In root base0, destination0 selects the slot initialized with context+18.",
+      "artifact": "identity/cui-binder-source001/property-binding-tail010.json"
+    },
+    {
+      "path": "00754cd8..ce4 / 00754d74..dd8",
+      "facts": "The exact component UID\u2192packed-code helper loads actual object+50 and invokes00755204; packed-index helper also uses object+50. This is a scope lookup technique, not a claim that compiled binder calls the UID helper.",
+      "artifact": "identity/cui-binder-source001/scope-lookup018.json"
+    },
+    {
+      "path": "008815a0 / 00881310\u21920088ccb8",
+      "facts": "Binding preparation follows the supplied actual object virtual type/property dispatch using already-packed paths. Objective-specific class/factory/scope delegation remains presentation\u2019s source obligation.",
+      "artifacts": [
+        "identity/cui-binder-source001/binding-path-prepare020.json",
+        "identity/cui-binder-source001/path-resolver-prefix014.json"
+      ]
+    }
+  ],
+  "precise_next_join": "Existing prefix0082b964 saves r3=context,r4 inr29,r5 wrapper handle and starts association preparation; retained007 range ends0082b9ec before a demonstrated context+18 assignment. Presentation owns that constructor/caller tail plus actual Objective factory\u2192root association. No Objective implicit-root claim is made here.",
+  "coordination": "Exact pointers sent to root/presentation; no duplicate query/decoder work, no host or tool lease retained."
+}

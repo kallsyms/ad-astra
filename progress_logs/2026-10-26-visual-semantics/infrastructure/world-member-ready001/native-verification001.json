@@ -1,0 +1,55 @@
+{
+  "id": "world-member-ready-native-verification001",
+  "source_id": "sym_969f9ff1da102cd7533dcbc5",
+  "case_id": "environment::ENV.FIELD.bubbleMember.Ready",
+  "original_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "verified_retained_ranges": 10,
+  "verified_retained_bytes": 5044,
+  "all_ranges_original_boot_equal": true,
+  "native_field": {
+    "member_handle": "80800c6f",
+    "nested_offset": "08",
+    "nested_handle": "80800e4a",
+    "bool_offset": "11",
+    "requested_member_cache": "outer+490",
+    "consumer_byte": "outer+4a9"
+  },
+  "instruction_checks": {
+    "00354aec": "887f0081",
+    "00354b70": "2c1c0005",
+    "00354bf0": "887f04a9",
+    "00354c28": "4bfebd09",
+    "00354c5c": "60830020",
+    "00354c74": "887f0499",
+    "00354dc4": "60830040"
+  },
+  "pins": [
+    {
+      "path": "v2/internal/bap/bubble.go",
+      "bytes": 17669,
+      "sha256": "8864fc6930870db71e3e856569c237d50a9e4aed831161d4b6eece3bcf1ea6a5"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen20-normal-slot/receipt.json",
+      "bytes": 10102,
+      "sha256": "a92a49bc97a3b125332b86fd8e486b6b02cd3fb01d98fdd977f117289d818593"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen20-normal-slot/native-evidence.txt",
+      "bytes": 20084,
+      "sha256": "f727aad011cdab8dc0043bbafb1656302d6ba640c92c49aa1d7e3db49be0558c"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen20-normal-slot/native-member-fields.json",
+      "bytes": 2391,
+      "sha256": "a5a99d0f6bec1f88d373bac90ecc36e2fdc6c824a95895da0d483e1efbc46669"
+    },
+    {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/queen20-normal-slot/code-range-verification.json",
+      "bytes": 3083,
+      "sha256": "def6bbab4810485d0cfe60b0b122fd088df96f75ba3db404f058bdc2f6c8975c"
+    }
+  ],
+  "runtime_or_go_execution": false
+}

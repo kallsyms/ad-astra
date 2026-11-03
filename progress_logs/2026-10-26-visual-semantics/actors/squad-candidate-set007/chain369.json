@@ -1,0 +1,256 @@
+{
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--name",
+    "d1-candidate-chain369-cpu",
+    "--network",
+    "none",
+    "--read-only",
+    "--cap-drop",
+    "ALL",
+    "--memory",
+    "512m",
+    "--cpus",
+    "1",
+    "--tmpfs",
+    "/tmp:rw,nosuid,nodev,size=32m",
+    "--workdir",
+    "/run/observers/actors/squad-candidate-set007",
+    "-e",
+    "DISPLAY=:99",
+    "-e",
+    "PYTHONPATH=/run/tools:/run/observers/actors/squad-candidate-set007:/run/observers/actors/ai-objective-reference003",
+    "-e",
+    "QT_QPA_PLATFORM_PLUGIN_PATH=/usr/plugins/platforms",
+    "-e",
+    "RPCS3_BIN=/run/rpcs3",
+    "-e",
+    "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+    "-e",
+    "XDG_CONFIG_HOME=/run/client",
+    "-e",
+    "XDG_RUNTIME_DIR=/tmp/runtime-root",
+    "--mount",
+    "type=bind,src=/dev/shm/d1-candidate353-252/tools,dst=/run/tools,readonly",
+    "--mount",
+    "type=bind,src=/dev/shm/d1-candidate353-252/observers,dst=/run/observers,readonly",
+    "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+    "python3",
+    "-c",
+    "\nimport hashlib,json,subprocess,sys\nfrom pathlib import Path\nbase='/run/observers/actors/squad-candidate-set007'\nai='/run/observers/actors/ai-objective-reference003'\ncommands=[\n ('sampler',['python3',base+'/sample_candidate247.py','--binding','/run/evidence/native-binding011.json','--output','/run/observations/candidate-actual366/samples-0.jsonl','--seconds','74','--help']),\n ('fresh_reader',['python3',base+'/read_candidate246.py','--pid','43','--character','2000000021f35ec8','--binding','/run/evidence/native-binding011.json','--output','/run/observations/candidate-actual366/resume-0.json','--help']),\n ('camera',['python3','/run/tools/rpcs3ctl.py','memory','actor','--expect-angles','0','0','--angles','1','0','--output','/run/observations/candidate-actual366/camera-1.json','--help']),\n ('known_floor',['python3','/run/tools/rpcs3ctl.py','memory','actor','--physics-component','auto','--expect','-686.636474609375','806.1567993164062','-1134.5277099609375','--expect-angles','0','0','--position','-671.6680297851562','825.4554443359375','-1134.1439208984375','--output','/run/observations/candidate-actual366/floor-B-left-entry.json','--help']),\n ('original',['python3','/run/tools/rpcs3ctl.py','screenshot','/run/observations/candidate-actual366/A-selection-810964df-at-1-original.png','--full-screen','--help']),\n ('ready',['python3',base+'/enter_ready155.py','--output','/run/observations/ready331','--seconds','180','--help']),\n ('cleanup',['python3',base+'/cleanup_assist158.py','--ready','/run/observations/ready331','--output','/run/observations/cleanup.json','--help']),\n ('scale',['python3','/run/tools/rpcs3_vitality_assist.py','--scale','100','--output','/run/observations/scale.json','--help']),\n ('refresh',['python3','/run/tools/rpcs3_vitality_assist.py','--combined-seconds','180','--output','/run/observations/refresh.jsonl','--help']),\n ('restore',['python3','/run/tools/rpcs3_vitality_assist.py','--restore','/run/observations/scale.json','--output','/run/observations/restored.json','--help']),\n ('ffmpeg',['ffmpeg','-hide_banner','-h','encoder=libx264']),\n]\nrecords=[]\nfor label,argv in commands:\n p=subprocess.run(argv,cwd=base,capture_output=True,text=True,timeout=10)\n records.append(dict(label=label,argv=argv,returncode=p.returncode,stdout=p.stdout,stderr=p.stderr))\n if p.returncode:print(json.dumps({'status':'FAIL','checks':records}));raise SystemExit(1)\nimport bounded_recording077 as recorder\nfrom call_reference009 import SAMPLER_STOP_SCRIPT\nanonymous={'recorder_start':recorder.START_SCRIPT,'recorder_stop':recorder.STOP_SCRIPT,\n 'sampler_stop':SAMPLER_STOP_SCRIPT.replace('sample_reference005.py','sample_candidate247.py')}\nfor label,source in anonymous.items():\n compile(source,label,'exec')\n records.append(dict(label=label,status='exact_script_imports_and_syntax_compile_only',sha256=hashlib.sha256(source.encode()).hexdigest()))\nprint(json.dumps({'status':'PASS','checks':records,'limits':'--help imports/argparse and recorder encoder/syntax only; no PINE/native read, display, input, memory writes, requests, profiles, game files or network supplied'}))\n"
+  ],
+  "start_unix": 1793673046.6585126,
+  "finished_unix": 1793673047.760499,
+  "returncode": 0,
+  "stderr": "",
+  "result": {
+    "status": "PASS",
+    "checks": [
+      {
+        "label": "sampler",
+        "argv": [
+          "python3",
+          "/run/observers/actors/squad-candidate-set007/sample_candidate247.py",
+          "--binding",
+          "/run/evidence/native-binding011.json",
+          "--output",
+          "/run/observations/candidate-actual366/samples-0.jsonl",
+          "--seconds",
+          "74",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: sample_candidate247.py [-h] --binding BINDING --output OUTPUT\n                              [--seconds SECONDS]\n\nBounded read-only placement sampler; every accepted row has full guards.\n\noptions:\n  -h, --help         show this help message and exit\n  --binding BINDING\n  --output OUTPUT\n  --seconds SECONDS\n",
+        "stderr": ""
+      },
+      {
+        "label": "fresh_reader",
+        "argv": [
+          "python3",
+          "/run/observers/actors/squad-candidate-set007/read_candidate246.py",
+          "--pid",
+          "43",
+          "--character",
+          "2000000021f35ec8",
+          "--binding",
+          "/run/evidence/native-binding011.json",
+          "--output",
+          "/run/observations/candidate-actual366/resume-0.json",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: read_candidate246.py [-h] --pid PID --character CHARACTER\n                            [--binding BINDING] --output OUTPUT\n                            [--prepare PREPARE]\n\nRead owned F1 placement inputs, registered regions and first member position.\nRegion instances, installed definitions and actors are separate namespaces. No\nguest calls, input, memory writes, safe-floor or universal-alive inference.\n\noptions:\n  -h, --help            show this help message and exit\n  --pid PID\n  --character CHARACTER\n  --binding BINDING\n  --output OUTPUT\n  --prepare PREPARE\n",
+        "stderr": ""
+      },
+      {
+        "label": "camera",
+        "argv": [
+          "python3",
+          "/run/tools/rpcs3ctl.py",
+          "memory",
+          "actor",
+          "--expect-angles",
+          "0",
+          "0",
+          "--angles",
+          "1",
+          "0",
+          "--output",
+          "/run/observations/candidate-actual366/camera-1.json",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: rpcs3ctl.py memory actor [-h] [--address ADDRESS] [--ipc-port IPC_PORT]\n                                [--physics-component PHYSICS_COMPONENT]\n                                [--position POSITION POSITION POSITION]\n                                [--allow-unverified-position]\n                                [--expect EXPECT EXPECT EXPECT]\n                                [--angles YAW PITCH]\n                                [--expect-angles YAW PITCH] [--output OUTPUT]\n\noptions:\n  -h, --help            show this help message and exit\n  --address ADDRESS     Discover the current local-player allocation, or use\n                        an explicit address with ownership checks\n  --ipc-port IPC_PORT\n  --physics-component PHYSICS_COMPONENT\n                        Use auto on Linux to discover the live player\n                        component, or an explicit observed address; ownership\n                        is validated\n  --position POSITION POSITION POSITION\n  --allow-unverified-position\n                        RE probes only: this transform write is overwritten by\n                        movement\n  --expect EXPECT EXPECT EXPECT\n  --angles YAW PITCH    Camera input angles in radians; positive pitch looks\n                        down\n  --expect-angles YAW PITCH\n  --output OUTPUT\n",
+        "stderr": ""
+      },
+      {
+        "label": "known_floor",
+        "argv": [
+          "python3",
+          "/run/tools/rpcs3ctl.py",
+          "memory",
+          "actor",
+          "--physics-component",
+          "auto",
+          "--expect",
+          "-686.636474609375",
+          "806.1567993164062",
+          "-1134.5277099609375",
+          "--expect-angles",
+          "0",
+          "0",
+          "--position",
+          "-671.6680297851562",
+          "825.4554443359375",
+          "-1134.1439208984375",
+          "--output",
+          "/run/observations/candidate-actual366/floor-B-left-entry.json",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: rpcs3ctl.py memory actor [-h] [--address ADDRESS] [--ipc-port IPC_PORT]\n                                [--physics-component PHYSICS_COMPONENT]\n                                [--position POSITION POSITION POSITION]\n                                [--allow-unverified-position]\n                                [--expect EXPECT EXPECT EXPECT]\n                                [--angles YAW PITCH]\n                                [--expect-angles YAW PITCH] [--output OUTPUT]\n\noptions:\n  -h, --help            show this help message and exit\n  --address ADDRESS     Discover the current local-player allocation, or use\n                        an explicit address with ownership checks\n  --ipc-port IPC_PORT\n  --physics-component PHYSICS_COMPONENT\n                        Use auto on Linux to discover the live player\n                        component, or an explicit observed address; ownership\n                        is validated\n  --position POSITION POSITION POSITION\n  --allow-unverified-position\n                        RE probes only: this transform write is overwritten by\n                        movement\n  --expect EXPECT EXPECT EXPECT\n  --angles YAW PITCH    Camera input angles in radians; positive pitch looks\n                        down\n  --expect-angles YAW PITCH\n  --output OUTPUT\n",
+        "stderr": ""
+      },
+      {
+        "label": "original",
+        "argv": [
+          "python3",
+          "/run/tools/rpcs3ctl.py",
+          "screenshot",
+          "/run/observations/candidate-actual366/A-selection-810964df-at-1-original.png",
+          "--full-screen",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: rpcs3ctl.py screenshot [-h] [--full-screen] [--native]\n                              [--ipc-port IPC_PORT] [--pid PID]\n                              [path]\n\npositional arguments:\n  path\n\noptions:\n  -h, --help           show this help message and exit\n  --full-screen\n  --native             Trigger the custom RPCS3 in-renderer screenshot through\n                       PINE.\n  --ipc-port IPC_PORT\n  --pid PID\n",
+        "stderr": ""
+      },
+      {
+        "label": "ready",
+        "argv": [
+          "python3",
+          "/run/observers/actors/squad-candidate-set007/enter_ready155.py",
+          "--output",
+          "/run/observations/ready331",
+          "--seconds",
+          "180",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: enter_ready155.py [-h] --output OUTPUT [--seconds SECONDS]\n\nUse existing bounded player assists and a measured floor at Current32\nreadiness.\n\noptions:\n  -h, --help         show this help message and exit\n  --output OUTPUT\n  --seconds SECONDS\n",
+        "stderr": ""
+      },
+      {
+        "label": "cleanup",
+        "argv": [
+          "python3",
+          "/run/observers/actors/squad-candidate-set007/cleanup_assist158.py",
+          "--ready",
+          "/run/observations/ready331",
+          "--output",
+          "/run/observations/cleanup.json",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: cleanup_assist158.py [-h] --ready READY --output OUTPUT\n\nStop only the exact owned helper, then independently attempt guarded restore.\n\noptions:\n  -h, --help       show this help message and exit\n  --ready READY\n  --output OUTPUT\n",
+        "stderr": ""
+      },
+      {
+        "label": "scale",
+        "argv": [
+          "python3",
+          "/run/tools/rpcs3_vitality_assist.py",
+          "--scale",
+          "100",
+          "--output",
+          "/run/observations/scale.json",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: rpcs3_vitality_assist.py [-h]\n                                [--scale SCALE | --restore RESTORE | --combined-seconds COMBINED_SECONDS | --refresh-seconds REFRESH_SECONDS | --maintain-seconds MAINTAIN_SECONDS]\n                                [--output OUTPUT] [--ipc-port IPC_PORT]\n\nOpt-in Destiny 1.24 vitality-limit probe for local emulator mission tests.\nThis raises a player-owned component's limits, not a verified invincibility\nflag. It requires an exact executable and known baseline, records reversible\nwrites, and never changes enemies or injects mission progress. Run inside\nLinux RPCS3's container through the same PINE control environment as\nrpcs3ctl.py.\n\noptions:\n  -h, --help            show this help message and exit\n  --scale SCALE\n  --restore RESTORE\n  --combined-seconds COMBINED_SECONDS\n                        Bounded fixed100x maintenance plus damage refresh;\n                        stops on respawn\n  --refresh-seconds REFRESH_SECONDS\n                        Bounded diagnostic player damage-pool refresh\n  --maintain-seconds MAINTAIN_SECONDS\n                        Bounded fixed100x player-limit maintenance; stops on\n                        respawn\n  --output OUTPUT       required new evidence file for writes\n  --ipc-port IPC_PORT\n",
+        "stderr": ""
+      },
+      {
+        "label": "refresh",
+        "argv": [
+          "python3",
+          "/run/tools/rpcs3_vitality_assist.py",
+          "--combined-seconds",
+          "180",
+          "--output",
+          "/run/observations/refresh.jsonl",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: rpcs3_vitality_assist.py [-h]\n                                [--scale SCALE | --restore RESTORE | --combined-seconds COMBINED_SECONDS | --refresh-seconds REFRESH_SECONDS | --maintain-seconds MAINTAIN_SECONDS]\n                                [--output OUTPUT] [--ipc-port IPC_PORT]\n\nOpt-in Destiny 1.24 vitality-limit probe for local emulator mission tests.\nThis raises a player-owned component's limits, not a verified invincibility\nflag. It requires an exact executable and known baseline, records reversible\nwrites, and never changes enemies or injects mission progress. Run inside\nLinux RPCS3's container through the same PINE control environment as\nrpcs3ctl.py.\n\noptions:\n  -h, --help            show this help message and exit\n  --scale SCALE\n  --restore RESTORE\n  --combined-seconds COMBINED_SECONDS\n                        Bounded fixed100x maintenance plus damage refresh;\n                        stops on respawn\n  --refresh-seconds REFRESH_SECONDS\n                        Bounded diagnostic player damage-pool refresh\n  --maintain-seconds MAINTAIN_SECONDS\n                        Bounded fixed100x player-limit maintenance; stops on\n                        respawn\n  --output OUTPUT       required new evidence file for writes\n  --ipc-port IPC_PORT\n",
+        "stderr": ""
+      },
+      {
+        "label": "restore",
+        "argv": [
+          "python3",
+          "/run/tools/rpcs3_vitality_assist.py",
+          "--restore",
+          "/run/observations/scale.json",
+          "--output",
+          "/run/observations/restored.json",
+          "--help"
+        ],
+        "returncode": 0,
+        "stdout": "usage: rpcs3_vitality_assist.py [-h]\n                                [--scale SCALE | --restore RESTORE | --combined-seconds COMBINED_SECONDS | --refresh-seconds REFRESH_SECONDS | --maintain-seconds MAINTAIN_SECONDS]\n                                [--output OUTPUT] [--ipc-port IPC_PORT]\n\nOpt-in Destiny 1.24 vitality-limit probe for local emulator mission tests.\nThis raises a player-owned component's limits, not a verified invincibility\nflag. It requires an exact executable and known baseline, records reversible\nwrites, and never changes enemies or injects mission progress. Run inside\nLinux RPCS3's container through the same PINE control environment as\nrpcs3ctl.py.\n\noptions:\n  -h, --help            show this help message and exit\n  --scale SCALE\n  --restore RESTORE\n  --combined-seconds COMBINED_SECONDS\n                        Bounded fixed100x maintenance plus damage refresh;\n                        stops on respawn\n  --refresh-seconds REFRESH_SECONDS\n                        Bounded diagnostic player damage-pool refresh\n  --maintain-seconds MAINTAIN_SECONDS\n                        Bounded fixed100x player-limit maintenance; stops on\n                        respawn\n  --output OUTPUT       required new evidence file for writes\n  --ipc-port IPC_PORT\n",
+        "stderr": ""
+      },
+      {
+        "label": "ffmpeg",
+        "argv": [
+          "ffmpeg",
+          "-hide_banner",
+          "-h",
+          "encoder=libx264"
+        ],
+        "returncode": 0,
+        "stdout": "Encoder libx264 [libx264 H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10]:\n    General capabilities: dr1 delay threads \n    Threading capabilities: other\n    Supported pixel formats: yuv420p yuvj420p yuv422p yuvj422p yuv444p yuvj444p nv12 nv16 nv21 yuv420p10le yuv422p10le yuv444p10le nv20le gray gray10le\nlibx264 AVOptions:\n  -preset            <string>     E..V....... Set the encoding preset (cf. x264 --fullhelp) (default \"medium\")\n  -tune              <string>     E..V....... Tune the encoding params (cf. x264 --fullhelp)\n  -profile           <string>     E..V....... Set profile restrictions (cf. x264 --fullhelp)\n  -fastfirstpass     <boolean>    E..V....... Use fast settings when encoding first pass (default true)\n  -level             <string>     E..V....... Specify level (as defined by Annex A)\n  -passlogfile       <string>     E..V....... Filename for 2 pass stats\n  -wpredp            <string>     E..V....... Weighted prediction for P-frames\n  -a53cc             <boolean>    E..V....... Use A53 Closed Captions (if available) (default true)\n  -x264opts          <string>     E..V....... x264 options\n  -crf               <float>      E..V....... Select the quality for constant quality mode (from -1 to FLT_MAX) (default -1)\n  -crf_max           <float>      E..V....... In CRF mode, prevents VBV from lowering quality beyond this point. (from -1 to FLT_MAX) (default -1)\n  -qp                <int>        E..V....... Constant quantization parameter rate control method (from -1 to INT_MAX) (default -1)\n  -aq-mode           <int>        E..V....... AQ method (from -1 to INT_MAX) (default -1)\n     none            0            E..V.......\n     variance        1            E..V....... Variance AQ (complexity mask)\n     autovariance    2            E..V....... Auto-variance AQ\n     autovariance-biased 3            E..V....... Auto-variance AQ with bias to dark scenes\n  -aq-strength       <float>      E..V....... AQ strength. Reduces blocking and blurring in flat and textured areas. (from -1 to FLT_MAX) (default -1)\n  -psy               <boolean>    E..V....... Use psychovisual optimizations. (default auto)\n  -psy-rd            <string>     E..V....... Strength of psychovisual optimization, in <psy-rd>:<psy-trellis> format.\n  -rc-lookahead      <int>        E..V....... Number of frames to look ahead for frametype and ratecontrol (from -1 to INT_MAX) (default -1)\n  -weightb           <boolean>    E..V....... Weighted prediction for B-frames. (default auto)\n  -weightp           <int>        E..V....... Weighted prediction analysis method. (from -1 to INT_MAX) (default -1)\n     none            0            E..V.......\n     simple          1            E..V.......\n     smart           2            E..V.......\n  -ssim              <boolean>    E..V....... Calculate and print SSIM stats. (default auto)\n  -intra-refresh     <boolean>    E..V....... Use Periodic Intra Refresh instead of IDR frames. (default auto)\n  -bluray-compat     <boolean>    E..V....... Bluray compatibility workarounds. (default auto)\n  -b-bias            <int>        E..V....... Influences how often B-frames are used (from INT_MIN to INT_MAX) (default INT_MIN)\n  -b-pyramid         <int>        E..V....... Keep some B-frames as references. (from -1 to INT_MAX) (default -1)\n     none            0            E..V.......\n     strict          1            E..V....... Strictly hierarchical pyramid\n     normal          2            E..V....... Non-strict (not Blu-ray compatible)\n  -mixed-refs        <boolean>    E..V....... One reference per partition, as opposed to one reference per macroblock (default auto)\n  -8x8dct            <boolean>    E..V....... High profile 8x8 transform. (default auto)\n  -fast-pskip        <boolean>    E..V....... (default auto)\n  -aud               <boolean>    E..V....... Use access unit delimiters. (default auto)\n  -mbtree            <boolean>    E..V....... Use macroblock tree ratecontrol. (default auto)\n  -deblock           <string>     E..V....... Loop filter parameters, in <alpha:beta> form.\n  -cplxblur          <float>      E..V....... Reduce fluctuations in QP (before curve compression) (from -1 to FLT_MAX) (default -1)\n  -partitions        <string>     E..V....... A comma-separated list of partitions to consider. Possible values: p8x8, p4x4, b8x8, i8x8, i4x4, none, all\n  -direct-pred       <int>        E..V....... Direct MV prediction mode (from -1 to INT_MAX) (default -1)\n     none            0            E..V.......\n     spatial         1            E..V.......\n     temporal        2            E..V.......\n     auto            3            E..V.......\n  -slice-max-size    <int>        E..V....... Limit the size of each slice in bytes (from -1 to INT_MAX) (default -1)\n  -stats             <string>     E..V....... Filename for 2 pass stats\n  -nal-hrd           <int>        E..V....... Signal HRD information (requires vbv-bufsize; cbr not allowed in .mp4) (from -1 to INT_MAX) (default -1)\n     none            0            E..V.......\n     vbr             1            E..V.......\n     cbr             2            E..V.......\n  -avcintra-class    <int>        E..V....... AVC-Intra class 50/100/200/300/480 (from -1 to 480) (default -1)\n  -me_method         <int>        E..V....... Set motion estimation method (from -1 to 4) (default -1)\n     dia             0            E..V.......\n     hex             1            E..V.......\n     umh             2            E..V.......\n     esa             3            E..V.......\n     tesa            4            E..V.......\n  -motion-est        <int>        E..V....... Set motion estimation method (from -1 to 4) (default -1)\n     dia             0            E..V.......\n     hex             1            E..V.......\n     umh             2            E..V.......\n     esa             3            E..V.......\n     tesa            4            E..V.......\n  -forced-idr        <boolean>    E..V....... If forcing keyframes, force them as IDR frames. (default false)\n  -coder             <int>        E..V....... Coder type (from -1 to 1) (default default)\n     default         -1           E..V.......\n     cavlc           0            E..V.......\n     cabac           1            E..V.......\n     vlc             0            E..V.......\n     ac              1            E..V.......\n  -b_strategy        <int>        E..V....... Strategy to choose between I/P/B-frames (from -1 to 2) (default -1)\n  -chromaoffset      <int>        E..V....... QP difference between chroma and luma (from INT_MIN to INT_MAX) (default 0)\n  -sc_threshold      <int>        E..V....... Scene change threshold (from INT_MIN to INT_MAX) (default -1)\n  -noise_reduction   <int>        E..V....... Noise reduction (from INT_MIN to INT_MAX) (default -1)\n  -udu_sei           <boolean>    E..V....... Use user data unregistered SEI if available (default false)\n  -x264-params       <dictionary> E..V....... Override the x264 configuration using a :-separated list of key=value parameters\n  -mb_info           <boolean>    E..V....... Set mb_info data through AVSideData, only useful when used from the API (default false)\n\n\nExiting with exit code 0\n",
+        "stderr": ""
+      },
+      {
+        "label": "recorder_start",
+        "status": "exact_script_imports_and_syntax_compile_only",
+        "sha256": "31110929e63838fcc3eee60a662ca364c19c5663a06b740886b7414fae774984"
+      },
+      {
+        "label": "recorder_stop",
+        "status": "exact_script_imports_and_syntax_compile_only",
+        "sha256": "3cbdd0fe1c1a760186b523a47d98904d9b25ad6f116a3a655aa2d72c5c6878c2"
+      },
+      {
+        "label": "sampler_stop",
+        "status": "exact_script_imports_and_syntax_compile_only",
+        "sha256": "9d5e41a4ddcae07c1bfb3fd641998a86090fb4f632a2e3d35abc6a7f138332bf"
+      }
+    ],
+    "limits": "--help imports/argparse and recorder encoder/syntax only; no PINE/native read, display, input, memory writes, requests, profiles, game files or network supplied"
+  },
+  "source_sha256": "8d6bad960819d490e9d4e7ab49a64d29c089bc0cf2a2796a820376c81a2580a5"
+}

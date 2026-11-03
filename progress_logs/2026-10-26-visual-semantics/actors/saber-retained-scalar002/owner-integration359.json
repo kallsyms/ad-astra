@@ -1,0 +1,88 @@
+{
+  "id": "actors-combat-identity-root389-391-integration359",
+  "date": "2026-11-01",
+  "root_reviews": [
+    389,
+    390,
+    391
+  ],
+  "scope": "Exact fields203/220/221 observational retained report roles only.",
+  "inventory_before_sha256": "08807e9923818b7f6e10902e39403354c34e76adb3a1eb1222f5fbf09f91b9bc",
+  "inventory_after_sha256": "bc43c3b7bea58421d00cf6defa9ee35888c0359fbfe6a169ef3f4b590f4eb409",
+  "modified_fields": {
+    "203": "go.bap.CombatActor.CharacterKey",
+    "220": "go.bap.CombatIncident.Attacker",
+    "221": "go.bap.CombatIncident.Victim"
+  },
+  "previous_rows": {
+    "203": {
+      "id": "go.bap.CombatActor.CharacterKey",
+      "source": {
+        "path": "v2/internal/bap/combat_incident.go",
+        "line": 48
+      },
+      "type": "CombatActor",
+      "field": "CharacterKey",
+      "go_type": "*uint64",
+      "group": "combat_incident",
+      "schema": "80803020|8080301e",
+      "native_visual_status": "not_run_current_task",
+      "source_claim_status": "reviewed_production_name",
+      "claimed_meaning": "Context-dependent type35 player identity in combat report; zero for ordinary nonplayer victims, not universal type35 interpretation.",
+      "scenario": "combat_terminal",
+      "effect_kind": "observation",
+      "units": "uint64 identity",
+      "lifetime": "incident actor context",
+      "consumer": "combat_incident.go; notes/fixed-actor-combat-identity.md",
+      "ast_id": "sym_24b35325bb4fefa1166f064f"
+    },
+    "220": {
+      "id": "go.bap.CombatIncident.Attacker",
+      "source": {
+        "path": "v2/internal/bap/combat_incident.go",
+        "line": 76
+      },
+      "type": "CombatIncident",
+      "field": "Attacker",
+      "go_type": "CombatActor",
+      "group": "combat_incident",
+      "schema": null,
+      "native_visual_status": "not_run_current_task",
+      "source_claim_status": "reviewed_production_name",
+      "claimed_meaning": "Typed attacking actor context, independent of reporting subject.",
+      "scenario": "combat_terminal",
+      "effect_kind": "observation",
+      "units": "CombatActor",
+      "lifetime": "one incident",
+      "consumer": "notes/fixed-actor-terminal-admission.md",
+      "ast_id": "sym_2b27df34cb05390637160178"
+    },
+    "221": {
+      "id": "go.bap.CombatIncident.Victim",
+      "source": {
+        "path": "v2/internal/bap/combat_incident.go",
+        "line": 76
+      },
+      "type": "CombatIncident",
+      "field": "Victim",
+      "go_type": "CombatActor",
+      "group": "combat_incident",
+      "schema": null,
+      "native_visual_status": "not_run_current_task",
+      "source_claim_status": "reviewed_production_name",
+      "claimed_meaning": "Typed victim context; static AI/member identities do not supply allocation generation.",
+      "scenario": "combat_terminal",
+      "effect_kind": "observation",
+      "units": "CombatActor",
+      "lifetime": "one incident",
+      "consumer": "notes/fixed-actor-terminal-admission.md",
+      "ast_id": "sym_da5b1f189678da715e21dbb3"
+    }
+  },
+  "accepted_proof": {
+    "path": "actors/saber-retained-scalar002/combat-identity-retained356.json",
+    "sha256": "9ee6842547dc1f4b223293b190305bfd13a575269236d6595bbe64910d6b0d82"
+  },
+  "all_siblings_enums_and_other_sections_deep_held": true,
+  "new_experiment_or_source_coverage": false
+}

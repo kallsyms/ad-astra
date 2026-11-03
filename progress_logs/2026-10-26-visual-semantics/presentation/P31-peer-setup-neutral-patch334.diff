@@ -1,0 +1,187 @@
+--- a/v2/internal/bap/packets.go
++++ b/v2/internal/bap/packets.go
+@@ -761,12 +761,14 @@
+ 	SelectionRaw           []byte
+ 	PeerSetupHandle        uint64
+ 	PeerSetupHandlePresent bool
+-	PeerSetupIdentityState []byte
+-	PeerSetupPhase         uint64
+-	PeerSetupPhasePresent  bool
+-	PeerRecord             []byte
+-	PeerName               string
+-	Fields                 []wire.Field
++	// Retain these nested raw operands without asserting identity or phase
++	// semantics. Legacy JSON keys remain stable for diagnostic consumers.
++	PeerSetupUnknownField4        []byte `json:"PeerSetupIdentityState"`
++	PeerSetupUnknownField5        uint64 `json:"PeerSetupPhase"`
++	PeerSetupUnknownField5Present bool   `json:"PeerSetupPhasePresent"`
++	PeerRecord                    []byte
++	PeerName                      string
++	Fields                        []wire.Field
+ }
+ 
+ func ParseDirectorActivityRequest(payload []byte) (DirectorActivityRequest, error) {
+@@ -797,7 +799,7 @@
+ 	}
+ 	if out.Subtype == DirectorActivitySubtypePeerSetup {
+ 		out.PeerSetupHandle, out.PeerSetupHandlePresent = directorActivityPeerSetupHandle(fields)
+-		out.PeerSetupIdentityState, out.PeerSetupPhase, out.PeerSetupPhasePresent = directorActivityPeerSetupState(fields)
++		out.PeerSetupUnknownField4, out.PeerSetupUnknownField5, out.PeerSetupUnknownField5Present = directorActivityPeerSetupState(fields)
+ 		out.PeerRecord, out.PeerName = directorActivityPeerIdentity(fields)
+ 	}
+ 	return out, nil
+@@ -828,19 +830,19 @@
+ 				if err != nil {
+ 					continue
+ 				}
+-				var identity []byte
+-				var phase uint64
+-				var phasePresent bool
++				var field4Raw []byte
++				var field5 uint64
++				var field5Present bool
+ 				for _, stateField := range state {
+ 					switch {
+ 					case stateField.Number == 4 && stateField.Type == wire.TypeBytes:
+-						identity = append([]byte(nil), stateField.Bytes...)
++						field4Raw = append([]byte(nil), stateField.Bytes...)
+ 					case stateField.Number == 5 && stateField.Type == wire.TypeVarint:
+-						phase = stateField.Value
+-						phasePresent = true
++						field5 = stateField.Value
++						field5Present = true
+ 					}
+ 				}
+-				return identity, phase, phasePresent
++				return field4Raw, field5, field5Present
+ 			}
+ 		}
+ 	}
+--- a/v2/internal/bap/packets_test.go
++++ b/v2/internal/bap/packets_test.go
+@@ -121,14 +121,14 @@
+ func TestParseDirectorActivityPeerSetupHandle(t *testing.T) {
+ 	source := "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl"
+ 
+-	phaseZero := loadFixtureBAPFrameForTest(t, source, MsgDirectorActivityReq, 13958)
+-	req, err := ParseDirectorActivityRequest(phaseZero.Payload)
++	field5Zero := loadFixtureBAPFrameForTest(t, source, MsgDirectorActivityReq, 13958)
++	req, err := ParseDirectorActivityRequest(field5Zero.Payload)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+-	if !req.PeerSetupPhasePresent || req.PeerSetupPhase != 0 || len(req.PeerSetupIdentityState) != 20 ||
+-		bytes.Equal(req.PeerSetupIdentityState, make([]byte, 20)) {
+-		t.Fatalf("phase-zero peer setup state = phase:%d present:%v identity:%x", req.PeerSetupPhase, req.PeerSetupPhasePresent, req.PeerSetupIdentityState)
++	if !req.PeerSetupUnknownField5Present || req.PeerSetupUnknownField5 != 0 || len(req.PeerSetupUnknownField4) != 20 ||
++		bytes.Equal(req.PeerSetupUnknownField4, make([]byte, 20)) {
++		t.Fatalf("field5-zero peer setup raw operands = field5:%d present:%v field4:%x", req.PeerSetupUnknownField5, req.PeerSetupUnknownField5Present, req.PeerSetupUnknownField4)
+ 	}
+ 
+ 	withHandle := loadFixtureBAPFrameForTest(t, source, MsgDirectorActivityReq, 14071)
+@@ -139,9 +139,9 @@
+ 	if req.Subtype != DirectorActivitySubtypePeerSetup || !req.PeerSetupHandlePresent || req.PeerSetupHandle != 0x02757555 {
+ 		t.Fatalf("peer setup handle = %#x present=%v subtype=%d", req.PeerSetupHandle, req.PeerSetupHandlePresent, req.Subtype)
+ 	}
+-	if !req.PeerSetupPhasePresent || req.PeerSetupPhase != 1 || len(req.PeerSetupIdentityState) != 20 ||
+-		bytes.Equal(req.PeerSetupIdentityState, make([]byte, 20)) {
+-		t.Fatalf("phase-one peer setup state = phase:%d present:%v identity:%x", req.PeerSetupPhase, req.PeerSetupPhasePresent, req.PeerSetupIdentityState)
++	if !req.PeerSetupUnknownField5Present || req.PeerSetupUnknownField5 != 1 || len(req.PeerSetupUnknownField4) != 20 ||
++		bytes.Equal(req.PeerSetupUnknownField4, make([]byte, 20)) {
++		t.Fatalf("field5-one peer setup raw operands = field5:%d present:%v field4:%x", req.PeerSetupUnknownField5, req.PeerSetupUnknownField5Present, req.PeerSetupUnknownField4)
+ 	}
+ 
+ 	withoutHandle := loadFixtureBAPFrameForTest(t, source, MsgDirectorActivityReq, 14152)
+@@ -151,6 +151,92 @@
+ 	}
+ 	if req.Subtype != DirectorActivitySubtypePeerSetup || req.PeerSetupHandlePresent {
+ 		t.Fatalf("simple peer setup unexpectedly carried handle %#x", req.PeerSetupHandle)
++	}
++}
++
++func TestDirectorPeerSetupUnknownFieldsRetainRawTransport(t *testing.T) {
++	for _, tc := range []struct {
++		name    string
++		body    string
++		present bool
++	}{
++		{"field5-zero-present", "1002420e120c0a0a22060001027f80ff2800", true},
++		{"field5-absent", "1002420c120a0a0822060001027f80ff", false},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			body, err := hex.DecodeString(tc.body)
++			if err != nil {
++				t.Fatal(err)
++			}
++			request, err := ParseDirectorActivityRequest(body)
++			if err != nil {
++				t.Fatal(err)
++			}
++			// This diagnostic parser preserves field4's length-delimited bytes;
++			// it does not decode or normalize the nested native scalar array.
++			if !bytes.Equal(request.PeerSetupUnknownField4, []byte{0, 1, 2, 127, 128, 255}) ||
++				request.PeerSetupUnknownField5 != 0 || request.PeerSetupUnknownField5Present != tc.present {
++				t.Fatalf("raw operands = field4:%x field5:%d present:%v", request.PeerSetupUnknownField4,
++					request.PeerSetupUnknownField5, request.PeerSetupUnknownField5Present)
++			}
++		})
++	}
++}
++
++func TestDirectorPeerSetupUnknownFieldsLegacyJSON(t *testing.T) {
++	for _, tc := range []struct {
++		name    string
++		legacy  string
++		field4  []byte
++		field5  uint64
++		present bool
++	}{
++		{
++			name:    "present-zero",
++			legacy:  `{"PeerSetupIdentityState":"AAECf4D/","PeerSetupPhase":0,"PeerSetupPhasePresent":true}`,
++			field4:  []byte{0, 1, 2, 127, 128, 255},
++			present: true,
++		},
++		{
++			// Preserve the existing Go/JSON uint64 domain; this is not a claim
++			// that the native one-byte operand accepts this value.
++			name:   "existing-uint64-domain",
++			legacy: `{"PeerSetupIdentityState":null,"PeerSetupPhase":18446744073709551615,"PeerSetupPhasePresent":false}`,
++			field5: ^uint64(0),
++		},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			var request DirectorActivityRequest
++			if err := json.Unmarshal([]byte(tc.legacy), &request); err != nil {
++				t.Fatal(err)
++			}
++			if !bytes.Equal(request.PeerSetupUnknownField4, tc.field4) ||
++				request.PeerSetupUnknownField5 != tc.field5 || request.PeerSetupUnknownField5Present != tc.present {
++				t.Fatalf("legacy operands changed: field4:%x field5:%d present:%v", request.PeerSetupUnknownField4,
++					request.PeerSetupUnknownField5, request.PeerSetupUnknownField5Present)
++			}
++			encoded, err := json.Marshal(request)
++			if err != nil {
++				t.Fatal(err)
++			}
++			var got, want map[string]json.RawMessage
++			if err := json.Unmarshal(encoded, &got); err != nil {
++				t.Fatal(err)
++			}
++			if err := json.Unmarshal([]byte(tc.legacy), &want); err != nil {
++				t.Fatal(err)
++			}
++			for key, value := range want {
++				if !bytes.Equal(got[key], value) {
++					t.Fatalf("legacy JSON %s = %s, want %s", key, got[key], value)
++				}
++			}
++			for _, key := range []string{"PeerSetupUnknownField4", "PeerSetupUnknownField5", "PeerSetupUnknownField5Present"} {
++				if _, present := got[key]; present {
++					t.Fatalf("neutral Go name leaked into JSON: %s", key)
++				}
++			}
++		})
+ 	}
+ }
+ 

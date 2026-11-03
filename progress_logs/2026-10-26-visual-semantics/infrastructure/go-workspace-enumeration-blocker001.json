@@ -1,0 +1,9 @@
+{
+  "id": "infrastructure.go_workspace_enumeration_blocker001",
+  "created_utc": "2026-10-31T16:15:10.636422+00:00",
+  "reported_by": "root",
+  "command": "go list ./...",
+  "blocker": "Pre-existing historical .go evidence under captures and infrastructure/check_shared_tower_projections.go triggers internal-import errors.",
+  "scope": "Baseline evidence-tree hygiene, not a SessionMemberSlots rename or importer helper failure. Focused production-package checks remain valid.",
+  "actions": "No broad move/rename/cleanup or fullsuite success claim. Future fullCI requires separate handling of historical evidence Go files."
+}

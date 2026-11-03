@@ -23,6 +23,23 @@ func capacityTestPlayer(server *Server, n int) *Session {
 	return s
 }
 
+// Capacity tests start from explicitly loaded rooms. The real C03/bootstrap/
+// Current transition is covered separately by the public discovery entry test.
+func loadCapacityTestHost(t *testing.T, main *Session) {
+	t.Helper()
+	room := main.sharedTower
+	if room == nil || room.host != main || room.world != nil {
+		t.Fatal("capacity fixture did not create a fresh host room")
+	}
+	world := &Session{role: "activity", server: main.server, sharedTower: room, sharedTowerMain: main}
+	room.world = world
+	room.streams = map[*Session]int{world: 0}
+	room.bootstrapReady = true
+	room.scoreboard = &ActivityScoreboard{}
+	room.state.Slots[0].Identity = bytes.Repeat([]byte{1}, 40)
+	room.state.Slots[0].Authority = &worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{Index: 24}}}
+}
+
 func TestTowerCapacityWaterfallAndRetries(t *testing.T) {
 	r := NewRegistry()
 	server := &Server{SharedTower: true, Registry: r}
@@ -39,6 +56,7 @@ func TestTowerCapacityWaterfallAndRetries(t *testing.T) {
 			if response != nil || s.sharedTower.host != s {
 				t.Fatal("new room must bootstrap its own host")
 			}
+			loadCapacityTestHost(t, s)
 		} else if !bytes.Equal(response, BuildPeerDirectorStatus(req, players[i/16*16].sharedTowerPeer, players[i/16*16].sharedTowerName)) {
 			t.Fatal("guest received the wrong world's peer advertisement")
 		}
@@ -81,8 +99,16 @@ func TestTowerCapacityConcurrentAdmission(t *testing.T) {
 	for i := range players {
 		players[i] = capacityTestPlayer(server, i)
 	}
+	// Allocate six independent hosts before any is eligible for discovery,
+	// then race the remaining guests against their real capacity limits.
+	for _, host := range players[:6] {
+		host.towerDirector(DirectorActivityRequest{Subtype: DirectorActivitySubtypePeerReservation})
+	}
+	for _, host := range players[:6] {
+		loadCapacityTestHost(t, host)
+	}
 	var wg sync.WaitGroup
-	for _, s := range players {
+	for _, s := range players[6:] {
 		wg.Go(func() { s.towerDirector(DirectorActivityRequest{Subtype: DirectorActivitySubtypePeerReservation}) })
 	}
 	wg.Wait()
@@ -107,6 +133,7 @@ func TestTowerCapacityPendingNativeRelease(t *testing.T) {
 	req := DirectorActivityRequest{Subtype: DirectorActivitySubtypePeerReservation}
 	host := capacityTestPlayer(server, 0)
 	host.towerDirector(req)
+	loadCapacityTestHost(t, host)
 	room := host.sharedTower
 	mask := uint32(0xffff)
 	room.state.Counters[1] = &mask // disconnected native reservations still pending C0d
@@ -131,6 +158,9 @@ func TestTowerCapacityCountsDepartedReservationsAndNewAdmissions(t *testing.T) {
 	for i := range players {
 		players[i] = capacityTestPlayer(server, i)
 		players[i].towerDirector(req)
+		if i == 0 {
+			loadCapacityTestHost(t, players[i])
+		}
 	}
 	room := players[0].sharedTower
 	// Only host + first guest completed native reservations; the other fourteen
@@ -139,7 +169,7 @@ func TestTowerCapacityCountsDepartedReservationsAndNewAdmissions(t *testing.T) {
 	reserved := uint32(3)
 	room.state.Counters[1] = &reserved
 	stream := &Session{sharedTowerMain: players[1]}
-	room.streams = map[*Session]int{stream: 1}
+	room.streams[stream] = 1
 	players[1].closeTowerGeneration()
 	next := capacityTestPlayer(server, 16)
 	next.towerDirector(req)

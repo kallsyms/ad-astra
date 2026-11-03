@@ -1,0 +1,123 @@
+--- helper003
++++ helper004
+@@ -31,6 +31,24 @@
+ 	HardwareSHA256 string `json:"hardware_sha256"`
+ }
+ 
++type visualCountDefendState struct {
++	Wave int
++	Percent int32
++	ProgressMillis int64
++	FractionCode uint8
++	OwnerTeam int8
++	ResetRevision int32
++}
++
++func visualCountDefendSnapshot(event *patrolPublicEvent) (visualCountDefendState, bool) {
++	if event == nil || event.NativeCapture == nil {
++		return visualCountDefendState{}, false
++	}
++	return visualCountDefendState{Wave: event.Wave, Percent: event.Percent,
++		ProgressMillis: event.ProgressMillis, FractionCode: event.NativeCapture.FractionCode,
++		OwnerTeam: event.NativeCapture.OwnerTeam, ResetRevision: event.NativeCapture.ResetRevision}, true
++}
++
+ type visualCountBaseline struct {
+ 	Session    *Session
+ 	Core       *selectedAccountCore
+@@ -44,6 +62,8 @@
+ 	Mask       ObjectivePlayerMask
+ 	Connected  uint32
+ 	Reserved   uint32
++	Defend     visualCountDefendState
++	Spawner    json.RawMessage
+ 	Original   json.RawMessage
+ 	Last       json.RawMessage
+ 	CapturedAt int64
+@@ -87,18 +107,28 @@
+ 	}
+ 	e := b.Activity.publicEvents.Events[8]
+ 	if e != b.Event || e.owner != core || e.Occurrence != b.Parameters.Occurrence || e.SiteID != visualCountSite ||
+-		e.Phase != publicEventDeploy || e.Wave != -1 || e.Percent != 0 || e.ProgressMillis != 0 ||
+-		e.Participated || e.Rewarded || e.CompletedAt != 0 || e.Pending || e.publication != nil ||
+-		e.Deadline != b.Parameters.EventDeadline || e.published != core || e.publishedPhase != publicEventDeploy ||
+-		e.publishedWave != -1 || e.retainedPhase != publicEventDeploy || e.retainedWave != -1 ||
+-		!e.ringPresent || e.ringPlayers != 1 {
+-		return fmt.Errorf("%w: Count stable owned deploy occurrence or real ring observation changed", errStoryPublicationScope)
++		e.Phase != publicEventDefend || !e.Participated || !e.objectInactive || e.lastObjectSequence == 0 ||
++		e.captureOwner != core || e.Rewarded || e.CompletedAt != 0 || e.Pending || e.publication != nil ||
++		e.Deadline != b.Parameters.EventDeadline || e.published != core || e.publishedPhase != publicEventDefend ||
++		e.publishedWave != b.Defend.Wave || e.retainedPhase != publicEventDefend || e.retainedWave != b.Defend.Wave ||
++		e.ringPresent || e.ringPlayers != 0 || e.occupied {
++		return fmt.Errorf("%w: Count stable owned Defend occurrence or outside observation changed", errStoryPublicationScope)
++	}
++	defend, qualified := visualCountDefendSnapshot(e)
++	if !qualified || defend != b.Defend || defend.Wave < 0 || defend.Percent < 0 || defend.Percent >= 100 ||
++		defend.ProgressMillis < 0 || defend.OwnerTeam != -2 || defend.FractionCode > 15 ||
++		defend.ResetRevision != int32(e.Occurrence*2+1) {
++		return fmt.Errorf("%w: Count captured Defend progress, wave or native reset changed", errStoryPublicationScope)
++	}
++	spawner, err := json.Marshal(core.MissionAuthority[StorySensorKey{0x25211add, 4, 41}])
++	if err != nil || !bytes.Equal(spawner, b.Spawner) {
++		return fmt.Errorf("%w: Count actual post-Ghost spawner authority changed", errStoryPublicationScope)
+ 	}
+ 	monitor, present := core.Senses[StorySensorKey{0x25211add, 28, 221}]
+ 	sense, valid := playerMonitorSense(monitor)
+-	if !present || !valid || monitor.Sequence == 0 || !sense.AnyMatched || sense.MatchedCount != 1 ||
++	if !present || !valid || monitor.Sequence == 0 || sense.AnyMatched || sense.MatchedCount != 0 ||
+ 		sense.Unknown08 != int32(e.Occurrence) {
+-		return fmt.Errorf("%w: Count lacks the native owned participant observation", errStoryPublicationScope)
++		return fmt.Errorf("%w: Count lacks the native outside-circle observation", errStoryPublicationScope)
+ 	}
+ 	authority, err := json.Marshal(core.MissionAuthority[visualCountKey])
+ 	if err != nil || !bytes.Equal(authority, guard.Expected) {
+@@ -108,6 +138,10 @@
+ 	defer b.World.mu.Unlock()
+ 	if b.World.Scenes[8] != b.Scene || b.Scene == nil || !b.World.Owners[8].matches(s, core) {
+ 		return fmt.Errorf("%w: Count public replacement owner changed", errStoryPublicationScope)
++	}
++	worldSpawner, err := json.Marshal(b.Scene.Authority[StorySensorKey{0x25211add, 4, 41}])
++	if err != nil || !bytes.Equal(worldSpawner, b.Spawner) {
++		return fmt.Errorf("%w: Count world post-Ghost spawner authority changed", errStoryPublicationScope)
+ 	}
+ 	worldState, err := json.Marshal(b.Scene.Authority[visualCountKey])
+ 	if err != nil || !bytes.Equal(worldState, guard.Expected) {
+@@ -211,10 +245,26 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
++		event := a.publicEvents.Events[8]
++		defend, qualified := visualCountDefendSnapshot(event)
++		spawner, hasSpawner := core.MissionAuthority[StorySensorKey{0x25211add, 4, 41}].(ObjectInitialState)
++		if !qualified || !hasSpawner || !spawner.Enabled || len(spawner.Arguments) != 2 {
++			return nil, fmt.Errorf("Count requires actual ordinary post-Ghost capture source")
++		}
++		capture := spawner.Arguments[1].Capture
++		if capture == nil || capture.HoldReset || capture.Revision != int32(p.Occurrence) ||
++			capture.ResetRevision != int32(p.Occurrence*2+1) || capture.Filter == nil ||
++			*capture.Filter != (StorySensorKey{0x25211add, 33, 222}) {
++			return nil, fmt.Errorf("Count post-Ghost capture latch/filter differs")
++		}
++		spawnerJSON, err := json.Marshal(spawner)
++		if err != nil {
++			return nil, err
++		}
+ 		b = &visualCountBaseline{Session: s, Core: core, Activity: a, World: core.PublicWorld,
+ 			Event: a.publicEvents.Events[8], Identity: core.Join.Identity, Parameters: p, Current: current,
+ 			Mask: *state.PlayerMask, Connected: *core.Membership.Counters[0], Reserved: *core.Membership.Counters[1],
+-			Original: original, Last: original, CapturedAt: time.Now().UnixMilli()}
++			Defend: defend, Spawner: spawnerJSON, Original: original, Last: original, CapturedAt: time.Now().UnixMilli()}
+ 		b.World.mu.Lock()
+ 		b.Scene = b.World.Scenes[8]
+ 		b.World.mu.Unlock()
+@@ -242,7 +292,9 @@
+ 	}
+ 	result := map[string]any{"session_id": s.id, "activity": a.id, "parameters": p,
+ 		"current": b.Current, "original": b.Original, "before": b.Last, "step_before": b.Step,
+-		"native_latch_and_visible_baseline_are_separate_host_gates": true}
++		"native_latch_and_visible_baseline_are_separate_host_gates": true,
++		"captured_defend": b.Defend, "post_ghost_spawner": b.Spawner,
++		"ordinary_progress_drift_refuses_without_override": true}
+ 	if request.Action == "capture" {
+ 		fixture.ObjectiveCounts[request.BaselineID] = b
+ 		completed = true

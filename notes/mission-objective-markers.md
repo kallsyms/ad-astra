@@ -5,6 +5,89 @@ landing positions. A typed target reference accompanies every entry and may
 resolve independently; neither a waypoint nor its vector proves safe terrain,
 an interaction volume, or an enemy location.
 
+## Typed target registration
+
+In the qualified Restoration opening/NavMode context, waypoint 0 retains Kind 9,
+source, map 7 and vector while Target `1200a031:44:42` → explicit native-null →
+captured target renders the white diamond present → absent → present.
+Native 0057a7d8 calls 00155f60 on entry+0x20: its syntactic predicate requires signed
+family and index different from −1, and registration separately requires nonzero
+Kind. Registry is not checked by that predicate. A false predicate removes the
+exact registered entry through 0057a70c.
+
+This is a scoped compound Target witness, not an independent registry/family/index
+or coordinate-precedence result. Original 2481-bit A/B/A2 records 398/619/630 differ
+only inside Target; A and restored A are byte-identical. See the
+[target receipt](../progress_logs/2026-10-26-visual-semantics/presentation/P01-target001-result.json)
+and its root 174 independent review.
+
+## Waypoint glyph selection
+
+With the same valid opening F44 target, Kind 9 → 3 → captured 9 changes the
+marker from a nested outlined diamond to a filled center diamond and back.
+Original records 510/929/941 differ only in the five-bit Kind value, with exact
+authority and UI-record restoration. Owner, camera, map, source and target hold;
+Ghost particles and scene animation remain ordinary covariates. This adds a
+nonzero glyph contrast to the earlier scoped Kind 0/9 visibility witness. It
+does not establish a universal area or route meaning for Kind 3, or meanings
+for other codes. See the
+[root 197 result](../progress_logs/2026-10-26-visual-semantics/presentation/P01-kind009-result.json)
+and its independent review.
+
+## Map and vector eligibility
+
+The qualified opening's effective authored mode is 0. A guarded native read joins
+its registered waypoint to the selected singleton and the exact marker UI array
+returned by 0039318c and consumed through 00810dc8. Changing only MapBubble
+7 → 13 → captured 7 changes the candidate/selected destination and current-map
+equality 1 → 0 → 1, while all six sampled UI records remain byte-identical. The
+three original NavMode frames retain the white diamond in the same place. This
+mode-0 result remains visually inconclusive; it does not establish that map
+metadata is irrelevant in other authored modes. See the
+[root 178 result](../progress_logs/2026-10-26-visual-semantics/presentation/P01-map004-result.json).
+
+The Moon Warsat objective `25211add:32:0` has a different authored mode, 3,
+confirmed in the loaded `80d5e2b8` definition. With effective Source null and
+current map 1, MapBubble 2 → 1 → captured 2 renders the center white shield
+marker present → absent → present. The exact owned candidate/selected/UI path
+changes 1 → 0 → 1. Full 3160-bit records differ only in MapBubble; separate
+cleanup restores the captured original map 1. This qualifies current-map
+suppression for this mode-3 marker, while the mode-0 result above remains
+inconclusive. Ghost, timer digits, camera sway and the joining banner animate
+normally. See the
+[root 180 result](../progress_logs/2026-10-26-visual-semantics/presentation/P01-map-mode3-006-result.json).
+
+Native candidate creation first asks Target for entities or a transform; stored
+Position is a fallback when those paths fail. A resolving target therefore does
+not independently qualify Position. During F32 application, 003a6ca8 also copies
+the parent reference into each effective child Source, while the authored text
+row supplies the mode byte. Those derived values are not independent child
+controls on this path; no receipt or client-report meaning is inferred. Exact
+source windows and limits are in the
+[source review](../progress_logs/2026-10-26-visual-semantics/presentation/P01-waypoint-ui-source002.json).
+
+A separate Moon fallback fixture qualifies **Position.X**. After disclosed
+Map2/F4 lifecycle preparation, the initialized target has no entity or transform.
+Changing only X from −297.29290771484375 to −293.29290771484375 and back moves
+the shield marker center → left → center. Native candidate XYZ matches the
+source; selected/UI XY follows X, while selected/UI Z stays observed +0 instead
+of source Z−0.5. That Z relationship remains unverified. Full 3160-bit records
+374/380/382 differ only in X, and restored A is byte-identical. Body pose and
+commanded angles hold; actual camera forward/up animate by about1.02° A-to-B,
+with ordinary Ghost, banner, outline and countdown changes. The separate
+original Map1/F4 g+2 cleanup is retained. This establishes this X fallback effect,
+not Y/Z semantics, general units or safe terrain. See the
+[root209 result](../progress_logs/2026-10-26-visual-semantics/presentation/P01-position017r3-result.json)
+and its independent review.
+
+An authored Restoration family-61 alias offers a possible Position fallback,
+since the transform dispatcher has no family-61 branch. It still needs a loaded,
+initialized alias with an empty entity list. In the scoped Current-56 test, the
+correct registry's initialized placement span contained 26 entries, excluding
+authored alias 46. The reader refused before Target preparation or a Position
+change. This is a separate fixture prerequisite failure; that trial did not run Position;
+see [the qualification](../progress_logs/2026-10-26-visual-semantics/presentation/P01-position008-result.json).
+
 ## Objective countdown presentation
 
 F32/schema80802a1b contains two independent timer controls: the80800ab3 core at
@@ -28,6 +111,16 @@ Read-only1.24 native analysis establishes:
 - 007659c8 copies HUD+110 into objective-provider+e0;00814edc copies that value
   into objective-widget+180. 00815bf4 sets a timer-present bit4000 exactly when
   the value is not-1. The exact digit formatter/rounding remains unqualified.
+
+The controlled F32 zero-rate trial confirms that the bounds clamp accumulated
+elapsed ticks before subtracting their difference from stored `ElapsedTicks`.
+With `ElapsedTicks=500` and `RemainingTicks=1200`, the display is 2:00 within the
+bounds, 2:40 with `MaxElapsedTicks=100`, and 1:10 with `MinElapsedTicks=1000`.
+Under a fixed maximum of 100, elapsed ticks 500 → 0 → 500 render 2:40 → 2:00 → 2:40.
+The fixture uses 100 ms ticks and keeps `Running=true`; other timer consumers and
+mission duration policies remain separate. Exact one-field records, restorations
+and frame hashes are in the
+[native receipt](../progress_logs/2026-10-26-visual-semantics/presentation/P02-clamp010-result.json).
 
 Authority+04 supplies a reference copied into every waypoint Source by
 003a6c28; +0c selects a20-byte authored objective text record through003a67ac.

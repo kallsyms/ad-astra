@@ -1,0 +1,90 @@
+{
+  "kind": "last-array",
+  "baseline_commit": "321cf163",
+  "decisions": [
+    {
+      "id": "music-ending-order",
+      "prior": {
+        "pass1": {
+          "report": "progress_logs/2026-10-22-story-av-pass/last-array/README.md",
+          "behavior": "Retained music7\u219215\u219231\u219263, with stop at return."
+        },
+        "pass2": {
+          "report": "progress_logs/2026-10-23-mission-second-pass/last-array/README.md",
+          "behavior": "Moved stop to earned defense clear after active63; retained finish derives stopped state."
+        }
+      },
+      "current_observation": "Original19920 active63/StartTick3701 precedes19927 stopped63/-1; return19979 later. Native secondary Stop_E_O owns40000ms delay. Current script queues defense-clear then music-stop before finish.",
+      "evidence": [
+        "raw-observations.json",
+        "reviewed-frames.json",
+        "validation.json"
+      ],
+      "proposed_behavior": "Retain accepted active63\u2192stop order and stopped finish, with unknown exact native callback. No measured1.5s server wait or transport-based stop.",
+      "classification": "corroborated",
+      "confidence": "High for qualified source/capture ordering; exact producer/variant or playback limits remain.",
+      "missing_discriminator": "Exact native stop callback; current defenseComplete is qualified best-effort anchor, not exact retail time.",
+      "validation": "16 original payload/frame/context/timestamp matches and30 unchanged baseline files; actual selected-writer/order/restore controls and combined checks inherited, no new Go run."
+    },
+    {
+      "id": "pressure-feedback",
+      "prior": {
+        "pass1": {
+          "report": "progress_logs/2026-10-22-story-av-pass/last-array/README.md",
+          "behavior": "Incorrectly claimed no consumed-template field10, while retaining finite first pressure2,2."
+        },
+        "pass2": {
+          "report": "progress_logs/2026-10-23-mission-second-pass/last-array/README.md",
+          "behavior": "Corrected complete-source174field10/80positive reports; kept refills4,4/6,6/8,8 unresolved."
+        }
+      },
+      "current_observation": "Direct nested19255[2,2],19795[2],19843pressure[6,8]/required[1] reread and original payloads verified. Positive consumption disproves absence without proving kills or finite/unbounded refill budget.",
+      "evidence": [
+        "raw-observations.json",
+        "reviewed-frames.json",
+        "validation.json"
+      ],
+      "proposed_behavior": "Preserve evidence correction and finite current cohort; no arbitrary repeat budget, synthetic death credit or refill-on-reconnect.",
+      "classification": "corroborated",
+      "confidence": "High for qualified source/capture ordering; exact producer/variant or playback limits remain.",
+      "missing_discriminator": "Source task/predicate deciding each pressure demand and finite stop budget, joined to original input/output.",
+      "validation": "16 original payload/frame/context/timestamp matches and30 unchanged baseline files; actual selected-writer/order/restore controls and combined checks inherited, no new Go run."
+    },
+    {
+      "id": "speech-prerequisites",
+      "prior": {
+        "pass1": {
+          "report": "progress_logs/2026-10-22-story-av-pass/last-array/README.md",
+          "behavior": "VO11 and13/14/15 continuation callbacks unresolved; no fitted durations/FIFO."
+        },
+        "pass2": {
+          "report": "progress_logs/2026-10-23-mission-second-pass/last-array/README.md",
+          "behavior": "Source11 mode1/F58:30 is broad Array volume, not assaultF58:39;13/14/15 mode0 do not supply missing callbacks."
+        }
+      },
+      "current_observation": "Source prerequisites reread; B1433 prompt while inside and C1179 opening context precede outside ships. Native eligibility is not completion or next-cue producer.",
+      "evidence": [
+        "raw-observations.json",
+        "reviewed-frames.json",
+        "validation.json"
+      ],
+      "proposed_behavior": "Retain current speech selection and source-owned eligibility; no console/outdoor substitute or coarmed continuation.",
+      "classification": "unresolved",
+      "confidence": "High for qualified source/capture ordering; exact producer/variant or playback limits remain.",
+      "missing_discriminator": "Original finished-speech/task producer and variant context for missing continuations.",
+      "validation": "16 original payload/frame/context/timestamp matches and30 unchanged baseline files; actual selected-writer/order/restore controls and combined checks inherited, no new Go run."
+    }
+  ],
+  "classification_counts": {
+    "corroborated": 2,
+    "unresolved": 1
+  },
+  "convergence": {
+    "pass1_to_pass2_production_changes": 1,
+    "this_pass_production_test_changes": 0,
+    "proposed_reversals": 0,
+    "accepted_reversals": 0,
+    "production_oscillations": 0,
+    "qualification": "Pass2 music stop refinement retained. Pass2 quota absence correction is evidence correction, not a new refill policy. No reversing either correction."
+  }
+}

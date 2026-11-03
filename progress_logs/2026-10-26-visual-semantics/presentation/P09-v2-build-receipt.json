@@ -1,0 +1,66 @@
+{
+  "source": {
+    "source": "/tmp/d1-visual-semantics-20261026/presentation-progress-v2-source",
+    "parent": "/tmp/d1-visual-semantics-20261026/presentation-progress-source",
+    "status": "staged_gofmt_only_no_test_build_launch",
+    "unchanged_parent_files": 3489,
+    "publisher_unchanged_sha256": "c2274e67ba5f34487a7cd8e1479896fd5fee6fc2a0d945364cde5af799123f0a",
+    "files": {
+      "v2/internal/bap/visual_progress_source_probe.go": {
+        "before": "a4f274559b0495f62d026bfdccc9638e562f4be0676436043caa2b3817b22c3c",
+        "after": "ec268480998791bab71995b5fc421e72e429558e2f100843b3383592c2b43b79"
+      },
+      "v2/internal/bap/visual_progress_source_probe_test.go": {
+        "before": "6eec8b7a2c0004d8596675a22c7e5ff45ef22097282913fbb7954b0308bfe98f",
+        "after": "84534836c0f8a55b4bb0cbb47bd8a132cbb478b8738cf7e5e124d086ba199c93"
+      }
+    },
+    "diff_sha256": "a71a95910f3262c54f9a879a66ae404be05a6547a9f74f733936b0695e7e7288",
+    "diff_lines": 170,
+    "baseline": "closed-source-020/positive-deploy-baseline-001.json",
+    "scope": "Only positive-monitor capture eligibility retargeted to Deploy/Wave-1/zero progress/no participation and at least30sremaining. Reference allowlist, owner/current/member/writer/retirement guards unchanged. No approach or Ghost needed."
+  },
+  "steps": [
+    {
+      "name": "focused-tests",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-json",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "TestVisualProgressSource|TestPublicEvent|TestWarsat|TestObjectivePlayerMask|Test.*MissionPublication",
+        "-count=1"
+      ],
+      "exit": 0,
+      "seconds": 50.61936997808516,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/P09-v2-offline-001/focused-tests.log",
+      "log_sha256": "45c50b3301e1f0f7f2b6f29312dfa030c5eb3c0c6ab99da9a21fb7938bf16ff5"
+    },
+    {
+      "name": "build",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/bin/d1-v2-server-visual-progress-source-v2",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit": 0,
+      "seconds": 15.940349578857422,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/P09-v2-offline-001/build.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "no_launch": true,
+  "status": "passed",
+  "binary": {
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/bin/d1-v2-server-visual-progress-source-v2",
+    "sha256": "19527fb12f8b5a54ad38e878908521cdc5360d1038492d6113fd395839f3020d",
+    "bytes": 162545594
+  }
+}

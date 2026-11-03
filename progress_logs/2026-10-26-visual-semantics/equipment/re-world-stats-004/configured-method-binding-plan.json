@@ -1,0 +1,45 @@
+{
+  "status": "source-only configured-method binding preparation; no runtime or field mutation",
+  "original_owned_equipment": {
+    "frame": 66,
+    "body_sha256": "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9",
+    "key": "60000019d4484597",
+    "kind": 36375,
+    "pattern_index": 5,
+    "model_index": 2339,
+    "original_encoded_pattern": 32773,
+    "original_encoded_model": 35107
+  },
+  "installed_catalog": {
+    "file": "v2/internal/investment/api_items.json",
+    "rawBAPKind": 36375,
+    "publicHash": 727840013,
+    "name": "Marshal-A",
+    "weaponSandboxPatternIndex": 5,
+    "gearArtArrangementIndex": 2339,
+    "limit": "The original native equipment record independently supplies the same pattern 5; public catalog agreement alone is not used as a native selector proof."
+  },
+  "exact_getter_chain": [
+    "0071e2f0 obtains the definition manager via 002a2930. It reads the equipment signed16 pattern at +0x0a and calls 002a66dc.",
+    "002a65f8 resolves that manager's outer root directly, then reads its raw +0x190 child handle. It does not hop outer +8 to the separate inner root.",
+    "002a66d4 returns the resolved child raw base +4. 002a66dc checks the pattern against the count there and selects the exact 24-byte row."
+  ],
+  "row_formula": {
+    "raw_child_base": "R",
+    "getter_result": "G = R + 4",
+    "count": "u32(G)",
+    "relative": "u32(G + 4)",
+    "selected_row": "G + relative + 0x14 + 5 * 24",
+    "source_positions": [
+      "002a66d4",
+      "002a6700",
+      "002a6708",
+      "002a670c..002a6728"
+    ],
+    "limit": "Do not add +4 a second time or substitute the inner root. Count, array header and row bounds must qualify before following a row handle."
+  },
+  "bounded_request": "Verify outer 80a58000 raw+0x190, extract only its explicit child, select row 5 using this source formula. Follow only row 5's actual asset/hash binding after exact native Assets lookup provenance; no catalog sweep.",
+  "actual_next_boundary": "The installed output method list consumed by 0044f1c4 is at its separately resolved metadata +0x6c. 00290a28 invokes each configured record. Need to establish whether the owned weapon's actual list selects callback e3a3d834 /00305944; shared output helpers and shape alone are insufficient.",
+  "instruction_manifest": "instruction-manifest.json",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json"
+}

@@ -1,0 +1,92 @@
+{
+  "id": "P12-health-fresh-sensitivity938",
+  "created_unix": 1793593477.328813,
+  "status": "offline_PASS_no_native_no_GPU_no_field_grade",
+  "review_finding": "Shield or health recovery after observed A must refuse before B/A2 writes, rather than postwrite refusal.",
+  "scope": "13-line fresh cache/final-source sensitivity gate before target_for; current-preserving target math and original restoration held. Frame931 changes only pinned helper hash. Plan fixes ratio prose to0.5..0.85.",
+  "current": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-health-scaled930.py",
+      "bytes": 21029,
+      "sha256": "dc526699eeebb8423db837f00ba096adff27fcdb1049f645f0af106f5220d7ac"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-health-scaled-frame931.py",
+      "bytes": 2719,
+      "sha256": "5223da9f9636e4dc6295da2a01aa82f4fefc0c23b0a983582bc6861dee4201c6"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-health-scaled-controls932.py",
+      "bytes": 11164,
+      "sha256": "ee0cfab808fdca9d947e1a534f4e7b87038be94e17c68389556ddcb0b136ca1b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-health-scaled-validation937.py",
+      "bytes": 5561,
+      "sha256": "1235b101b1ba671e51b5b954e9efc6456a317c1502ff3c4d34f34bc84aadac5f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-health-scaled-validation937.json",
+      "bytes": 41263,
+      "sha256": "2a98cb377cd8ab4762cdff7d17b130873b516028fc9f17e9206b043665cda968"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-maximum-health-sensitive-plan928.json",
+      "bytes": 11704,
+      "sha256": "aa28d5dd7859b4c6f4cd61409cc31f1f3270571c9fe9301f2de64fa05ac7a753"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-health-fresh-sensitivity936.diff",
+      "bytes": 1313,
+      "sha256": "cae99a89d6385a2c52c21d61a3cf29987b94710ee2f560b84a1236e971cece0b"
+    }
+  ],
+  "preserved": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-health-scaled930-before936.py.txt",
+      "bytes": 20311,
+      "sha256": "252071b37b6fd519700ccecb17b6e0c82c6738973c6f13bae9f7e770ab060072"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-health-scaled-controls932-before936.py.txt",
+      "bytes": 10683,
+      "sha256": "7f6e9992f124215bb1eafc50b7577c004d4ab25d959b99810f680ff6cbcd2d4d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-health-scaled-frame931-before936.py.txt",
+      "bytes": 2719,
+      "sha256": "1264a4a3b3b52d3051cfa76b2732b358f2917f6b9d29f33cb32e3b9460324dea"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-maximum-health-sensitive-plan928-before936.json.txt",
+      "bytes": 10536,
+      "sha256": "32d33fb25f5575c517175b5e1f5d44481a20e5a19d0456290ce2fff7c200c883"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P12-health-scaled-validation935.json",
+      "bytes": 33564,
+      "sha256": "e4b77e34173a8106d384473339203d74aa4eb3aaeb21caa2f5f5663fb8435b9f"
+    }
+  ],
+  "validation": {
+    "case_count": 21,
+    "network": "none",
+    "gpu": false,
+    "cpus": 1,
+    "remote_root": "a3950x:/home/nickgregory/d1-visual-semantics-20261026/presentation/health-scaled930",
+    "remote_receipt": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-scaled930/validation937.json",
+    "new_refusals": [
+      "shield_before_B",
+      "full_health_before_B",
+      "shield_before_A2",
+      "full_health_before_A2"
+    ],
+    "zero_write_attempts": true,
+    "no_prewrite_journal": true
+  },
+  "limits": [
+    "CPU mock execution only; no maximum-health/native/pixel grade.",
+    "Coherent scaled semantic maximum intervention, not raw word isolation or server-authoritative health.",
+    "No continuous held-current/pixel proportion claim; natural current variation is sampled."
+  ]
+}

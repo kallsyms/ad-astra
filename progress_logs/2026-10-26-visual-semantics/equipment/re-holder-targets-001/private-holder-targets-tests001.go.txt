@@ -1,0 +1,347 @@
+package bap
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"testing"
+	"time"
+)
+
+func visualHolderTargetsTestInput(t *testing.T) (visualSemanticsProbeRequest, visualProbeBaseline, visualHolderTargetsSnapshot) {
+	t.Helper()
+	r, b, _ := visualVolumeInsideTestInput(t)
+	b.Key, b.Domain = visualVolumeHolderKey, visualHolderTargetsDomain
+	r.Domain, r.Family, r.SensorName = visualHolderTargetsDomain, 24, visualHolderTargetsName
+	r.Field = "/Targets"
+	r.Value, _ = json.Marshal(visualHolderTargetsAllPlayers)
+	b.Core.MissionAuthority[b.Key] = HolderSensorState{Filter: nullSensorReference()}
+	snapshot, err := visualHolderTargetsCurrent(b.Core, b.Key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b.State, err = json.Marshal(snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return r, b, snapshot
+}
+
+func TestVisualHolderTargetsActualWriterAndAPIJSON(t *testing.T) {
+	r, b, original := visualHolderTargetsTestInput(t)
+	r.BaselineID = "holder-authored"
+	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{r.BaselineID: b}}
+	for index, leg := range []struct {
+		action, expected string
+		mode             string
+		bits             int
+	}{
+		{"publish", "50000000102393b8a01ffff0100191f80800e320", visualHolderTargetsAllPlayers, 157},
+		{"publish", "50000000102393b8a01fffc0", visualHolderTargetsAbsent, 92},
+		{"publish", "50000000102393b8a01ffff0100191f80800e320", visualHolderTargetsAllPlayers, 157},
+		{"restore", "50000000102393b8a01fffc0", visualHolderTargetsAbsent, 92},
+	} {
+		r.CaseID, r.Action, r.Field, r.Value = fmt.Sprintf("holder-api-%d", index), leg.action, "", nil
+		if leg.action == "publish" {
+			r.Field = "/Targets"
+			r.Value, _ = json.Marshal(leg.mode)
+		}
+		wire := b.Session.restorationWire()
+		metadata := map[string]any{"session_id": b.Session.id, "catalog": b.Core.Catalog, "activity": b.Activity.id,
+			"generation": b.Session.resourceJoinGeneration, "occurrence": b.Core.PhaseScenes.occurrence,
+			"epoch": wire.sensorEpoch, "current": *wire.current,
+			"character_key": fmt.Sprintf("%016x", b.Core.Join.Identity.CharacterKey)}
+		type outcome struct {
+			result any
+			err    error
+		}
+		done := make(chan outcome, 1)
+		b.Activity.mu.Lock()
+		b.Session.mu.Lock()
+		go func() {
+			result, err := fixture.applyHolderTargetsLocked(r, b.Activity, b.Session, b.Core, metadata)
+			done <- outcome{result, err}
+		}()
+		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+		batch := nextStoryBatch(t, ctx, b.Session)
+		rows := feedbackBatchRows(t, batch)
+		if len(rows) != 1 || rows[0].RowKind != SASensorAuthUpdate {
+			t.Fatal("holder Targets did not emit one complete S05")
+		}
+		parsed, err := parseSensorInitializationRecords(rows[0].Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		targets := 0
+		for _, row := range parsed.Records {
+			if row.Key == b.Key {
+				targets++
+				if row.Bits != leg.bits || hex.EncodeToString(row.Data) != leg.expected {
+					t.Fatalf("actual F24 differs from native vector: %+v", row)
+				}
+			} else if row.Key.Variant != 15 {
+				t.Fatalf("extra controller record %+v", row.Key)
+			}
+		}
+		if targets != 1 {
+			t.Fatal("missing or duplicate selected F24")
+		}
+		if err := finishStoryBatch(b.Session, batch); err != nil {
+			t.Fatal(err)
+		}
+		result := <-done
+		cancel()
+		b.Activity.mu.Unlock()
+		if result.err != nil || !b.Activity.storyApplied["visual-probe/"+r.CaseID] {
+			t.Fatal("no whole-write acknowledgement", result.err)
+		}
+		current, err := visualHolderTargetsCurrent(b.Core, b.Key)
+		current.TargetsMode = original.TargetsMode
+		if err != nil || !reflect.DeepEqual(current, original) {
+			t.Fatal("holder Targets changed captured siblings", err)
+		}
+		blob, err := json.Marshal(map[string]any{"case_id": r.CaseID, "status": "written", "result": result.result,
+			"body_hex": hex.EncodeToString(rows[0].Body)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("HOLDER_TARGETS_ACTUAL_JSON %s", blob)
+	}
+}
+
+func TestVisualHolderTargetsRejectsRequests(t *testing.T) {
+	for _, value := range []string{"null", "false", "0", "{}", `"unknown"`, `"all_players" true`, `[]`} {
+		r, b, c := visualHolderTargetsTestInput(t)
+		r.Value = json.RawMessage(value)
+		if _, err := visualHolderTargetsCommand(r, b, c); err == nil {
+			t.Fatal("unlisted holder reference accepted", value)
+		}
+	}
+	for _, edit := range []func(*visualSemanticsProbeRequest, *visualProbeBaseline, *visualHolderTargetsSnapshot){
+		func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline, _ *visualHolderTargetsSnapshot) {
+			r.Field = "/Filter"
+		},
+		func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline, _ *visualHolderTargetsSnapshot) {
+			r.Action = "setup"
+		},
+		func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline, _ *visualHolderTargetsSnapshot) {
+			r.SetupState = json.RawMessage("{}")
+		},
+		func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline, _ *visualHolderTargetsSnapshot) {
+			r.Parameters = json.RawMessage("{}")
+		},
+		func(_ *visualSemanticsProbeRequest, b *visualProbeBaseline, _ *visualHolderTargetsSnapshot) {
+			b.Domain = visualVolumeInsideDomain
+		},
+		func(_ *visualSemanticsProbeRequest, _ *visualProbeBaseline, c *visualHolderTargetsSnapshot) {
+			c.Effective.Team++
+		},
+		func(_ *visualSemanticsProbeRequest, _ *visualProbeBaseline, c *visualHolderTargetsSnapshot) {
+			c.Holder.Unknown04++
+		},
+		func(_ *visualSemanticsProbeRequest, _ *visualProbeBaseline, c *visualHolderTargetsSnapshot) {
+			c.Filter = json.RawMessage("{}")
+		},
+		func(_ *visualSemanticsProbeRequest, _ *visualProbeBaseline, c *visualHolderTargetsSnapshot) {
+			c.Lifetime = json.RawMessage("{}")
+		},
+	} {
+		r, b, c := visualHolderTargetsTestInput(t)
+		edit(&r, &b, &c)
+		if _, err := visualHolderTargetsCommand(r, b, c); err == nil {
+			t.Fatal("uncontrolled holder change accepted")
+		}
+	}
+}
+
+func TestVisualHolderTargetsCurrentAndQueuedGuards(t *testing.T) {
+	for _, edit := range []func(*selectedAccountCore){
+		func(c *selectedAccountCore) { c.Join.Identity.CharacterKey++ },
+		func(c *selectedAccountCore) {
+			c.MissionAuthority[visualVolumeInsideKey] = visualVolumeInsideState(true)
+		},
+		func(c *selectedAccountCore) {
+			c.MissionAuthority[visualVolumeHolderKey] = HolderSensorState{Filter: visualHolderFilterReference, Targets: &AllPlayerHolderTargets{}}
+		},
+		func(c *selectedAccountCore) {
+			c.MissionAuthority[StorySensorKey{Key: crotasEndCommonRegistry, Variant: 16, Index: 3}] = crotasEndPhaseLifetime(4)
+		},
+	} {
+		_, b, _ := visualHolderTargetsTestInput(t)
+		edit(b.Core)
+		if _, err := visualHolderTargetsCurrent(b.Core, b.Key); err == nil {
+			t.Fatal("changed held player, F33, holder or lifetime accepted")
+		}
+	}
+	r, b, c := visualHolderTargetsTestInput(t)
+	r.Value, _ = json.Marshal(visualHolderTargetsAllPlayers)
+	command, err := visualHolderTargetsCommand(r, b, c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	guard := command.PublicationGuard.(*visualHolderTargetsGuard)
+	if err := guard.validateStoryPublication(b.Session, b.Core); err != nil || !guard.BeforeChecked {
+		t.Fatal("before-check missing", err)
+	}
+	b.Core.MissionAuthority[b.Key] = command.State
+	if err := guard.validateStoryPublication(b.Session, b.Core); err != nil {
+		t.Fatal("exact staged state refused", err)
+	}
+	player := b.Core.MissionAuthority[b.Core.primaryPlayerSensorKey()].(missionPlayerState)
+	player.ObjectTokens[0] ^= 1
+	if err := guard.validateStoryPublication(b.Session, b.Core); err == nil {
+		t.Fatal("queued in-place player drift accepted")
+	}
+	player.ObjectTokens[0] ^= 1
+	guard.Deadline = time.Now().UnixMilli() - 1
+	if err := guard.validateStoryPublication(b.Session, b.Core); err == nil {
+		t.Fatal("expired queued holder write accepted")
+	}
+}
+
+func TestVisualHolderTargetsPartialWriteRetiresBaseline(t *testing.T) {
+	r, b, _ := visualHolderTargetsTestInput(t)
+	r.Value, _ = json.Marshal(visualHolderTargetsAllPlayers)
+	r.CaseID, r.BaselineID = "holder-partial", "holder-authored"
+	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{r.BaselineID: b}}
+	type outcome struct {
+		result any
+		err    error
+	}
+	done := make(chan outcome, 1)
+	b.Activity.mu.Lock()
+	defer b.Activity.mu.Unlock()
+	b.Session.mu.Lock()
+	go func() {
+		result, err := fixture.applyHolderTargetsLocked(r, b.Activity, b.Session, b.Core, map[string]any{})
+		done <- outcome{result, err}
+	}()
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	batch := nextStoryBatch(t, ctx, b.Session)
+	b.Session.conn.(*storyPartialWriteConn).fail = true
+	if err := finishStoryBatch(b.Session, batch); err == nil {
+		t.Fatal("partial write reported success")
+	}
+	result := <-done
+	metadata, ok := result.result.(map[string]any)
+	_, retained := fixture.Baselines[r.BaselineID]
+	if result.err == nil || !ok || metadata["publication_uncertain"] != true || metadata["baseline_retired"] != true ||
+		retained || b.Activity.storyApplied["visual-probe/"+r.CaseID] {
+		t.Fatal("partial write lost uncertainty or allowed baseline reuse", result.err)
+	}
+	if _, ok := b.Core.MissionAuthority[b.Key].(HolderSensorState).Targets.(AllPlayerHolderTargets); !ok {
+		t.Fatal("ordinary core staging was not exercised")
+	}
+	b.Activity.mu.Unlock()
+	resumeErr := b.Session.resumePendingMissionPublications(t.Context())
+	b.Activity.mu.Lock()
+	if resumeErr != nil {
+		t.Fatal(resumeErr)
+	}
+	select {
+	case <-b.Session.outbound:
+		t.Fatal("partial-write holder plan was enqueued again")
+	default:
+	}
+	t.Log("HOLDER_TARGETS_PARTIAL_WRITE staged=all_players success=false uncertain=true baseline_retired=true")
+}
+
+func TestVisualHolderTargetsTimeoutRevokesQueuedAndUnqueuedPlans(t *testing.T) {
+	for _, queued := range []bool{false, true} {
+		t.Run(map[bool]string{false: "before-enqueue", true: "queued-late-writer"}[queued], func(t *testing.T) {
+			r, b, _ := visualHolderTargetsTestInput(t)
+			r.Value, _ = json.Marshal(visualHolderTargetsAllPlayers)
+			r.CaseID, r.BaselineID = "holder-timeout", "holder-authored"
+			r.DeadlineUnixMilli = time.Now().Add(time.Minute).UnixMilli()
+			fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{r.BaselineID: b}}
+			if !queued {
+				b.Session.outbound = make(chan outboundBatch)
+			}
+			done := make(chan error, 1)
+			go func() {
+				b.Activity.mu.Lock()
+				defer b.Activity.mu.Unlock()
+				b.Session.mu.Lock()
+				_, err := fixture.applyHolderTargetsLocked(r, b.Activity, b.Session, b.Core, map[string]any{})
+				done <- err
+			}()
+			var batch outboundBatch
+			if queued {
+				ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+				defer cancel()
+				batch = nextStoryBatch(t, ctx, b.Session)
+			}
+			select {
+			case err := <-done:
+				_, retained := fixture.Baselines[r.BaselineID]
+				if err == nil || retained {
+					t.Fatal("unacknowledged holder action retained its baseline", err)
+				}
+			case <-time.After(7 * time.Second):
+				t.Fatal("bounded projector timeout did not return")
+			}
+			// Match ENV203's retained-plan test: wait for the activity unlock so
+			// ordinary resume cannot skip the plan solely due to TryLock.
+			b.Activity.mu.Lock()
+			b.Activity.mu.Unlock()
+			b.Session.outbound = make(chan outboundBatch, 4)
+			if err := b.Session.resumePendingMissionPublications(t.Context()); err != nil {
+				t.Fatal(err)
+			}
+			select {
+			case <-b.Session.outbound:
+				t.Fatal("revoked holder timeout plan was enqueued again")
+			default:
+			}
+			if queued {
+				if err := finishStoryBatch(b.Session, batch); err == nil {
+					t.Fatal("late queued holder write acquired authority after revocation")
+				}
+			}
+			if b.Session.conn.(*storyPartialWriteConn).writes != 0 {
+				t.Fatal("revoked holder plan reached the transport")
+			}
+		})
+	}
+}
+
+func TestVisualHolderTargetsCaptureAndEntryRefusals(t *testing.T) {
+	r, b, _ := visualHolderTargetsTestInput(t)
+	r.Action, r.Field, r.Value, r.BaselineID = "capture", "", nil, "fresh-holder"
+	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{}}
+	b.Session.mu.Lock()
+	if _, err := fixture.applyHolderTargetsLocked(r, b.Activity, b.Session, b.Core, map[string]any{}); err != nil {
+		t.Fatal("authored capture refused", err)
+	}
+	if _, exists := fixture.Baselines[r.BaselineID]; !exists || len(b.Session.outbound) != 0 {
+		t.Fatal("capture failed to retain original or unexpectedly queued a write")
+	}
+	for _, edit := range []func(*visualSemanticsProbeRequest, *visualProbeBaseline){
+		func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline) { r.ExpectedSessionID = "other" },
+		func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline) { r.Family = 33 },
+		func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline) { r.SensorName = "other" },
+		func(_ *visualSemanticsProbeRequest, b *visualProbeBaseline) { b.Session.towerBubble.current = nil },
+		func(_ *visualSemanticsProbeRequest, b *visualProbeBaseline) { b.Session.towerBubble.current.Index = 8 },
+		func(_ *visualSemanticsProbeRequest, b *visualProbeBaseline) { b.Activity.kind = "crotas-end-hard" },
+	} {
+		r, b, _ := visualHolderTargetsTestInput(t)
+		edit(&r, &b)
+		fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{}}
+		b.Session.mu.Lock()
+		if _, err := fixture.applyHolderTargetsLocked(r, b.Activity, b.Session, b.Core, map[string]any{}); err == nil {
+			t.Fatal("invalid owned entry/current accepted")
+		}
+	}
+}
+
+func TestVisualHolderTargetsRefusesTypedNilAndUnlistedVariant(t *testing.T) {
+	var typedNil *AllPlayerHolderTargets
+	for _, value := range []HolderTargets{typedNil, &AllPlayerHolderTargets{}} {
+		if _, err := visualHolderTargetsMode(value); err == nil {
+			t.Fatal("pointer or typed-nil target variant accepted")
+		}
+	}
+}

@@ -20,7 +20,7 @@ func TestScourgeOfWinterEarnedDoorAndPlayerWholeWriteRetry(t *testing.T) {
 	playerKey := StorySensorKey{storyCommonRegistry, 12, 5}
 	doorKey := StorySensorKey{scourgeMission, 4, 16}
 	live := initialPlayerSensorState(0x2000000011f35ec8)
-	live.Level = 40
+	live.LevelMetric = 40
 	live.Core = PlayerCore{ContentOrdinal: 11, DefinitionHash: 0xaabbccdd, Unknown08: true, Unknown09: true}
 	live.Adjustments = []PlayerAdjustment{{Unknown00: 3, Unknown04: 4}}
 	live.ObjectTokens = []uint32{0x12345678}
@@ -67,7 +67,7 @@ func TestScourgeOfWinterEarnedDoorAndPlayerWholeWriteRetry(t *testing.T) {
 		t.Fatal(err)
 	}
 	player := core.MissionAuthority[playerKey].(missionPlayerState).PlayerSensorState
-	if player.CharacterKey != live.CharacterKey || player.Core != live.Core || player.Level != live.Level ||
+	if player.CharacterKey != live.CharacterKey || player.Core != live.Core || player.LevelMetric != live.LevelMetric ||
 		!reflect.DeepEqual(player.Adjustments, live.Adjustments) || len(player.ObjectTokens) != 0 ||
 		core.Senses[playerKey].Sequence != 77 || !reflect.DeepEqual(*core.Senses[playerKey].PlayerState, live) {
 		t.Fatal("phase authorization replacement changed the owned player/Ready/sequence")

@@ -1,0 +1,37 @@
+{
+  "status": "active exact source revision for approved checks; no tests/build/runtime yet",
+  "base_plan": "environment/countdown6-plan-001.json",
+  "initial_review": "environment/countdown6-review-manifest-001.json",
+  "initial_draft_preserved": true,
+  "reason": "Source-proven ordinary projector invokes guard idle Before, stages exact After and sets MissionPublishing before queued writer. Ingress requires idle exact predecessor; validation branches on MissionPublishing, never a generic either-state allowance.",
+  "qualified_pattern": "presentation/P04-inflight-v3-source-receipt.json; visualRewardsPublicationGuard in Rewards003, owner confirmed",
+  "private_source": [
+    {
+      "target": "v2/internal/bap/visual_semantics_probe_fixture.go",
+      "source": "environment/countdown6-visual_semantics_probe_fixture.go.txt",
+      "sha256": "6e69ca5c11c2043dc8516c2a714811818b8ab9de454ac527855f23c784d32ec1",
+      "bytes": 21427
+    },
+    {
+      "target": "v2/internal/bap/environment_countdown6.go",
+      "source": "environment/countdown6-isolation-002.go.txt",
+      "sha256": "ada7c8e7b8ce4c24aadd8d4c6fa5ab4be887627c273bd384ff28348aabd44ed8",
+      "bytes": 6765
+    },
+    {
+      "target": "v2/internal/bap/environment_countdown6_test.go",
+      "source": "environment/countdown6-isolation-002-test.go.txt",
+      "sha256": "6dafe0c78c2ce8d97b128fbece5c1d97462d5c3e2b808f6e36dc073dc20504a1",
+      "bytes": 10082
+    }
+  ],
+  "patch": {
+    "path": "environment/countdown6-isolation-002.patch",
+    "sha256": "33d95eb265c5190e952e181b9edebb3d24593b1e136c4e8e231dd38d7bf1d54c"
+  },
+  "independent_decoder": {
+    "path": "environment/countdown6-pristine-reader-002.py",
+    "sha256": "f9bb0a0938b29ad4c8ca08c63b74d22da2bee30645d2ff5866e517699ec7d69e"
+  },
+  "checks": "Actual projector\u2192queue\u2192writeMessages path asserts staged MissionPublishing before write and drift rejection; normal Results regressions unchanged. No compile wasted on the known invalid initial draft."
+}

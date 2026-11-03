@@ -1,0 +1,138 @@
+{
+  "id": "f4-immediate-known-car-door-source002",
+  "scope": "Finite retained source candidate only; no new runtime/native observation or field acceptance.",
+  "fixture": {
+    "path": "v2/internal/bap/testdata/cayde-stash-first-lift.json",
+    "sha256": "e92ad19b8718129a4941bd89dc40a2a587475f27676fb97b7044e97ad26bb1f5"
+  },
+  "source_tags": [
+    {
+      "tag": "80cc0eea",
+      "schema": "80800734",
+      "bytes": 7668,
+      "sha256": "9593bc3087d2603dc2806d934e5e4479a0f58164a14ea14a5ced363532eb86d9"
+    },
+    {
+      "tag": "80cc0efa",
+      "schema": "80800861",
+      "bytes": 2288,
+      "sha256": "8f6a063ef906101ec1c28166ca60ca03e927965c0ed48b0d3d12bcc224942be3"
+    },
+    {
+      "tag": "80cc0f04",
+      "schema": "80800861",
+      "bytes": 2288,
+      "sha256": "2a56b5ed54b61e4e64016943de2ae56cd8d47bde05acfe1e0be08833d1ce2cd6"
+    },
+    {
+      "tag": "80cc0eed",
+      "schema": "80800861",
+      "bytes": 1238,
+      "sha256": "e4202cff546c5264b45c215c033b3ea613cd07aec9e6e30c6923b7bd7e97d3d1"
+    },
+    {
+      "tag": "80cc0eee",
+      "schema": "80800861",
+      "bytes": 1235,
+      "sha256": "16deab2cbc37d65057f7b325ef0761244db2ef52048a7fdeb91af895ac05e06c"
+    }
+  ],
+  "bindings": [
+    {
+      "name": "specops_ball_elevator_b.o_door_bottom",
+      "key": "9d6d5f70",
+      "variant": 4,
+      "index": 45,
+      "config_tag": "80cc0eed",
+      "descriptor_offset": 820,
+      "auth_schema": "808007d9",
+      "sense_schema": "80800387",
+      "placements": [
+        {
+          "offset": 960,
+          "template": "80cc0eea",
+          "template_offset": 12,
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "position": [
+            -257.83172607421875,
+            -505.0616149902344,
+            23.154348373413086
+          ],
+          "arguments": []
+        }
+      ]
+    },
+    {
+      "name": "specops_ball_elevator_b.o_door_top",
+      "key": "9d6d5f70",
+      "variant": 4,
+      "index": 46,
+      "config_tag": "80cc0eee",
+      "descriptor_offset": 820,
+      "auth_schema": "808007d9",
+      "sense_schema": "80800387",
+      "placements": [
+        {
+          "offset": 960,
+          "template": "80cc0eea",
+          "template_offset": 12,
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "position": [
+            -257.83172607421875,
+            -505.0616149902344,
+            309.9583435058594
+          ],
+          "arguments": []
+        }
+      ]
+    }
+  ],
+  "physical": {
+    "tag": "80cc0f04",
+    "export_prefix_offset": "50",
+    "export_prefix_hex": "80cc0f04000004b4808025e3",
+    "definition_relative_offset": "4b4",
+    "motion_parameter_descriptor_offset": "6e4",
+    "motion_parameter_descriptor_hex": "80cc0f04000001d08080220a811c9dc540000000",
+    "motion_parameter_schema": "8080220a",
+    "fallback_key": "811c9dc5",
+    "fallback_word": "40000000",
+    "fallback_value": 2.0,
+    "qualification": "Existing source003 qualifies native motion interpolation using definition+230 and current/target atdevice+190/+198. The retained interpolation source consumes descriptor+10. This parameter is native simulation duration; actual displayed time remains to be observed."
+  },
+  "prior_evidence": {
+    "source_review": "captures/ps3/analysis/20261011-cayde-stash-first-lift/independent-review.json",
+    "important_route_distinction": "The accepted car-b ride/door gameplay used F22 motion controller commands. F4 wrappers allocated their physical entities. Do not reuse that as an F4 immediate/current or visible endpoint result.",
+    "earned_db": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/spawn-fallback018/transfer/earned-source.sqlite",
+    "earned_db_sha256": "efd9969eedafbbb9728697accb38a6f496ab1a8aa0a9ef91b6e4859da332cdf9",
+    "starting_state": "Accepted revision461 Cayde238, Spire/map1/Current8, physical car-b ride and power scan earned7kills/5deaths; before later climb checkpoint. This is not pristine lower-door state.",
+    "known_supported_top_floor": [
+      -256.062347,
+      -505.357178,
+      310.121887
+    ],
+    "floor_limit": "A prior supported-floor reference, not permission to hop without fresh owner/physics/source guards or to assume the door view remains unobstructed."
+  },
+  "proposed_recipient": "Prefer topdoor9d6d5f70:4:46/80cc0eee at existing upper car-b arrival so car movement and boarding are unnecessary; bottom45 remains an unselected alternative.",
+  "unresolved_before_runtime": [
+    "Fresh same-owner F4 wrapper\u2192physical80cc0f04 linkage/fullgeneration and native motion applicability.",
+    "Actual target/current/revisions/Immediate and sameview at the upper door; the earned DB does not establish a pristine closed target.",
+    "All sibling/F22 drivers held and no fresh higher counter/policy overwrite; prior F22 identity is not the same field path.",
+    "Absolute queued-writer/frozen-retry deadline and uncertain-write controls in the exact serving path."
+  ],
+  "limits": [
+    "No new source family/schema equivalence, alias promotion or F22\u2192F4 grade transfer.",
+    "No physical door polarity, wall-time duration, collision/ride or earned mission/reward claim from the static descriptor.",
+    "No generic root/child offset or component namespace assumptions borrowed from the old actor cUnit or ammo readers."
+  ]
+}

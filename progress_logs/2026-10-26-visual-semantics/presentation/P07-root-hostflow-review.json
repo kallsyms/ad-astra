@@ -1,0 +1,15 @@
+{
+  "reviewer": "root",
+  "status": "source-reviewed; live result pending",
+  "files_sha256": {
+    "P07-final-host-batch.py": "32639b11778ab46b0e8bde439879d330b67b28418271b7c6d58db59dbf05c379",
+    "P07-final-scope-reader.py": "b418b6d57a1ae24180f4d87ab0c566be6de6b704ba410b6efbb37aa7c12a1772",
+    "P07-final-request-sender.py": "27215bce4b5d371fc7cdc3aa6d6765e868a2d6edda487751cc03498eb40663a2"
+  },
+  "review": "Read all295lines of batch, scope reader and sender. Reviewed capture/control/zero/restore flow, original Current/hash vs authored StateHash namespace, receipt-based cleanup, uncertain-publication no-blind-retry and bounded waits. One-off offline success/failure-path receipt reviewed; prior017 failure preserved.",
+  "limits": [
+    "Offline stubs do not qualify actual UI/mask effect or current native ownership.",
+    "Fresh attempt must use distinct paths/DB/request namespace and repeat same preflight after path substitution.",
+    "Known private v2 build unchanged; no new visual success claimed."
+  ]
+}

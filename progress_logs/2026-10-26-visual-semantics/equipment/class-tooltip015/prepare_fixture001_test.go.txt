@@ -1,0 +1,125 @@
+package bap
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"reflect"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+// Fixture preparation invokes the existing grant API on an offline copy. It
+// introduces no serving hook, class override, reward or progression mutation.
+func TestPrepareClassTooltip015(t *testing.T) {
+	ctx := context.Background()
+	root, err := db.Open(ctx, os.Getenv("D1_CLASS015_DB"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	store, err := root.WithAccount(ctx, "pair-leader")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const cid = "pair-leader:generated-destination:titan-light8"
+	character, err := store.Character(ctx, cid)
+	if err != nil || character.Class != "titan" || character.Level != 40 || character.Light != 269 {
+		t.Fatal("qualified Titan fixture changed", err)
+	}
+	account, err := store.Account(ctx, character.AccountID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := store.ItemsForCharacter(ctx, cid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	helmets, ghosts := 0, 0
+	for _, item := range before {
+		if item.Bucket == "helmet" {
+			helmets++
+		}
+		if item.PublicHash == 2751204699 && item.RawBAPKind == 33630 && item.Container == "backpack" {
+			ghosts++
+		}
+	}
+	if helmets > 6 || ghosts != 1 {
+		t.Fatal("helmet capacity or existing Generalist Shell changed", helmets, ghosts)
+	}
+	type candidate struct {
+		Hash  uint32 `json:"item_hash"`
+		Kind  uint16 `json:"raw_kind"`
+		Class int    `json:"class_type"`
+		Key   string `json:"runtime_key"`
+		Name  string `json:"item_name"`
+	}
+	items := []candidate{{Hash: 2001487260, Kind: 32971, Class: 0},
+		{Hash: 3793369594, Kind: 32783, Class: 1},
+		{Hash: 4045656577, Kind: 33159, Class: 2}}
+	for i := range items {
+		want := &items[i]
+		definition, ok := investment.APIItemByRawKind(want.Kind)
+		if !ok || definition.Hash != want.Hash || definition.ClassType != want.Class || definition.BucketHash != 3448274439 ||
+			!definition.Equippable || definition.TalentGridHash != 0 || definition.MaxStack != 1 {
+			t.Fatal("installed base helmet identity/role changed", want.Kind)
+		}
+		for _, old := range before {
+			if old.PublicHash == int64(want.Hash) || old.RawBAPKind == int(want.Kind) {
+				t.Fatal("candidate already exists; do not regrant", want.Kind)
+			}
+		}
+		item, err := store.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: account.ID, CharacterID: cid,
+			PublicHash: int64(want.Hash), RawBAPKind: int(want.Kind), Name: definition.Name,
+			Bucket: "helmet", Container: "backpack", PowerLevel: 1, StackCount: 1})
+		if err != nil {
+			t.Fatal(err)
+		}
+		want.Key, want.Name = item.RuntimeKeyHex, item.Name
+	}
+	after, err := store.ItemsForCharacter(ctx, cid)
+	if err != nil || len(after) != len(before)+3 {
+		t.Fatal("unexpected inventory size", err)
+	}
+	for _, old := range before {
+		found := false
+		for _, item := range after {
+			if item.RuntimeKeyHex == old.RuntimeKeyHex {
+				found = reflect.DeepEqual(item, old)
+			}
+		}
+		if !found {
+			t.Fatal("preexisting item changed", old.RuntimeKeyHex)
+		}
+	}
+	current, err := store.Character(ctx, cid)
+	if err != nil || !reflect.DeepEqual(current, character) {
+		t.Fatal("character/equipment/progression/history changed", err)
+	}
+	currentAccount, err := store.Account(ctx, account.ID)
+	if err != nil || !reflect.DeepEqual(currentAccount, account) {
+		t.Fatal("account changed", err)
+	}
+	selected, err := BuildCharacterInvestmentResources(ctx, store, cid, 1, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	accountBody, err := BuildAccountInvestmentResources(ctx, store, account, 0, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	output := map[string]any{"new_carried_helmets": items, "all_preexisting_items_unchanged": true,
+		"character_account_progression_history_unchanged": true, "existing_generalist_shell_retained": true,
+		"normal_grant_initializer": "PowerLevel1 and existing defaults; no NativeCreation override or new creation-policy claim",
+		"selected_hex":             hex.EncodeToString(selected), "account_hex": hex.EncodeToString(accountBody)}
+	data, err := json.MarshalIndent(output, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(os.Getenv("D1_CLASS015_OUTPUT"), append(data, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

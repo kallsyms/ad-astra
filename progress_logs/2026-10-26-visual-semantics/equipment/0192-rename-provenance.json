@@ -1,0 +1,419 @@
+{
+  "change": "Naming-only correction for shared native0192 item actions",
+  "evidence": [
+    "eq-material-discard-001-result.json",
+    "eq-weapon-dismantle-001-result.json"
+  ],
+  "renames": {
+    "GeneratedTokenUseRewardPackage": "GeneratedTokenUseItem",
+    "ParseUseRewardPackageRequest": "ParseUseItemRequest",
+    "UseRewardPackageRequest": "UseItemRequest",
+    "PackageKey": "ItemKey",
+    "handleRewardPackageUse": "handleItemUse",
+    "sendBountyRejection": "sendItemUseRejection",
+    "usePackage": "useItem",
+    "package-use request": "item-use request",
+    "reward-package request": "item-use request",
+    "\"package_key\"": "\"item_key\"",
+    "use-package parser": "item-use parser"
+  },
+  "historical_source_symbols": [
+    {
+      "id": "sym_ab9f4cba9b9a1a8a0961fb44",
+      "language": "go",
+      "kind": "constant",
+      "location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 15,
+        "column": 2,
+        "end_line": 15
+      },
+      "package": "bap",
+      "owner": "",
+      "name": "GeneratedTokenUseRewardPackage",
+      "type": "uint16",
+      "expression": "0x0192",
+      "value": "402",
+      "value_kind": "Int",
+      "evaluation": "go/types",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_72f8e76c265e25285b455c14",
+      "language": "go",
+      "kind": "type_definition",
+      "location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 34,
+        "column": 6,
+        "end_line": 40
+      },
+      "package": "bap",
+      "owner": "",
+      "name": "UseRewardPackageRequest",
+      "type": "struct {\n\tHasKey     bool\n\tRawKind    uint16\n\tCount      int32\n\tPackageKey uint64\n\tTail       []byte\n}",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_0a2a1b9a857c0c47255d40bc",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 35,
+        "column": 2,
+        "end_line": 35
+      },
+      "package": "bap",
+      "owner": "UseRewardPackageRequest",
+      "name": "HasKey",
+      "type": "bool",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_d06046f8d0ea6451adfe3b1e",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 36,
+        "column": 2,
+        "end_line": 36
+      },
+      "package": "bap",
+      "owner": "UseRewardPackageRequest",
+      "name": "RawKind",
+      "type": "uint16",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_f0b63a0bc45329a375a7465d",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 37,
+        "column": 2,
+        "end_line": 37
+      },
+      "package": "bap",
+      "owner": "UseRewardPackageRequest",
+      "name": "Count",
+      "type": "int32",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_1b85ed2ca909ebea6693bc5b",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 38,
+        "column": 2,
+        "end_line": 38
+      },
+      "package": "bap",
+      "owner": "UseRewardPackageRequest",
+      "name": "PackageKey",
+      "type": "uint64",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_d91e4ba30e487b8198a5ad78",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 39,
+        "column": 2,
+        "end_line": 39
+      },
+      "package": "bap",
+      "owner": "UseRewardPackageRequest",
+      "name": "Tail",
+      "type": "[]byte",
+      "test": false,
+      "status": "unreviewed"
+    }
+  ],
+  "source_files": [
+    {
+      "file": "v2/internal/bap/server.go",
+      "before_sha256": "652f4e67e8272882e7ff1860053aa90e4e12f877c0637455e3d9a23d467b105c",
+      "after_sha256_before_gofmt": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8",
+      "after_sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8"
+    },
+    {
+      "file": "v2/internal/bap/item_dismantles.go",
+      "before_sha256": "f36f33ef0cfa6004de0271d5a378cc77497b5949e8f15063d05e809d918b5396",
+      "after_sha256_before_gofmt": "82a3ecdad0a64119f0e7599fefa9b22fe00dde663a306d87b9b98227d028f323",
+      "after_sha256": "82a3ecdad0a64119f0e7599fefa9b22fe00dde663a306d87b9b98227d028f323"
+    },
+    {
+      "file": "v2/internal/bap/quest_bounty_progression_test.go",
+      "before_sha256": "8db925f10a02ea7e226d0968a072d5e43e5dfb46bf980b144e13f15ad5998a60",
+      "after_sha256_before_gofmt": "aa8ca625c93ba9ebb67932ea3c105af613ead54b487c430baa1f011ef9deb3ce",
+      "after_sha256": "aa8ca625c93ba9ebb67932ea3c105af613ead54b487c430baa1f011ef9deb3ce"
+    },
+    {
+      "file": "v2/internal/bap/generated.go",
+      "before_sha256": "3de739ab22d9293b005b847fc55acdd292e3dc96853102dbd99b8297ddcea5d5",
+      "after_sha256_before_gofmt": "eaf4c0f79939e97ae7380c5b624a9ace7a438066e8ab997802349e4bbbaaa523",
+      "after_sha256": "f38ab0571d1cb99013085bdb0798b73d9f6d6a1de0b85dc0f5596aff826b63ad"
+    },
+    {
+      "file": "v2/internal/bap/frame_test.go",
+      "before_sha256": "dec5862c9794e7db42222281c84776b906db2f48b13ea5d77b6db5a92e4a1017",
+      "after_sha256_before_gofmt": "8d20d1ac731d18f19b7d5bbd7c6b27b8b5df062f6a561c149f5be5bd8550d571",
+      "after_sha256": "8d20d1ac731d18f19b7d5bbd7c6b27b8b5df062f6a561c149f5be5bd8550d571"
+    },
+    {
+      "file": "v2/internal/bap/bounties.go",
+      "before_sha256": "91c0611f9c42ebf948b90d3c33b77161cc1615b81600bbbb39bc6b85cb9edf33",
+      "after_sha256_before_gofmt": "74af167b284d0809e0832e214df9835cf6519481058f56c2470af7ef3cb77264",
+      "after_sha256": "74af167b284d0809e0832e214df9835cf6519481058f56c2470af7ef3cb77264"
+    },
+    {
+      "file": "v2/internal/bap/item_dismantles_test.go",
+      "before_sha256": "ae6b6c0d60cf06bde7200aa9b9dd3deb41de650714b4a4c2c951d7b4285305a5",
+      "after_sha256_before_gofmt": "f1174cf9cbfb0835d771ce06735e202f93a6fe6ca0a2fb22fb8248d32b55c38d",
+      "after_sha256": "f1174cf9cbfb0835d771ce06735e202f93a6fe6ca0a2fb22fb8248d32b55c38d"
+    },
+    {
+      "file": "v2/internal/bap/bounties_test.go",
+      "before_sha256": "138da5e30fd0d2afe800a0f97f37c10f5803fef47da21b1c0f2069041dc3d221",
+      "after_sha256_before_gofmt": "7227d0986a8edab95206065e1920927cd371105d02cb0f16e9590b8f5f81556b",
+      "after_sha256": "7227d0986a8edab95206065e1920927cd371105d02cb0f16e9590b8f5f81556b"
+    }
+  ],
+  "wire_value_unchanged": "0x0192",
+  "behavior_unchanged": "No parser offsets, widths, routing, status, bounds or persistence logic changed. Existing unsupported material discard and native0196 no-op success remain unsupported.",
+  "inventory_policy": "Original global AST snapshot IDs and chronological evidence remain historical. Map each listed old declaration/owner to the renamed declaration; do not erase or silently regenerate old IDs.",
+  "remote_check_source": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/naming-check-source",
+  "diff_sha256": "79e66e8006f4c48c2098e5c02c84453fa4a4abdb77ecc6d9814f2202f246da41",
+  "overlay_correction": "Initial test-copy ordering error retained private baseline server.go and was caught by a compile failure. Main server.go was restored from its exact pre-edit hash, then only approved naming replacements reapplied. A completed explicit eight-file transfer and source hash check supersede the failed overlay. No serving binary changed.",
+  "exact_source_check": {
+    "files": 2513,
+    "mismatches": [],
+    "manifest_sha256": "18ada7e3c8348d8965f9290ff999915e37ce9a42b347cbc0b7a33d2625f82942"
+  },
+  "focused_tests": {
+    "status": "passed",
+    "host": "a7950x",
+    "source_directory": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/naming-check-source",
+    "GOTOOLCHAIN": "go1.26.3",
+    "GOMAXPROCS": 2,
+    "parallel_packages": 2,
+    "command": "go test -p 2 ./v2/internal/bap ./v2/internal/db ./v2/internal/investment -run \"Test(GeneratedRequestParsers|CapturedBountyClaimBitPacking|BountyNativeClaimResponseAndRetry|NativeBountyClaimCreditsOnlyAnAlreadyOwnedQuest|NativeWeaponDismantle|WeaponDismantle|ExoticDismantle)\" -count=1",
+    "output": [
+      "ok github.com/kallsyms/ad-astra/v2/internal/bap 0.438s",
+      "ok github.com/kallsyms/ad-astra/v2/internal/db 0.622s",
+      "ok github.com/kallsyms/ad-astra/v2/internal/investment 0.083s"
+    ],
+    "additional_checks": [
+      "Remote gofmt on all eight changed Go files",
+      "No old shared0192 identifiers remain in current v2/internal or internal Go code",
+      "git diff --check passed for owned changes"
+    ],
+    "failed_initial_overlay": "BAP compile failed due to stale private registry hook and old names in copied server.go. Exact pre-edit main hash restored and eight files explicitly recopied; this failure is preserved in overlay_correction."
+  },
+  "source_id_mapping_method": "Exact stableID algorithm in tools/source-symbol-inventory/main.go:293, with every original hash independently reproduced before applying renamed owner/name or three-line comment shift.",
+  "source_id_mapping": [
+    {
+      "old_id": "sym_ab9f4cba9b9a1a8a0961fb44",
+      "new_id": "sym_4e865cd628f1bf15859bc1f3",
+      "old_symbol": ".GeneratedTokenUseRewardPackage",
+      "new_symbol": ".GeneratedTokenUseItem",
+      "old_location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 15,
+        "column": 2,
+        "end_line": 15
+      },
+      "new_location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 15,
+        "column": 2,
+        "end_line": 15
+      },
+      "change": "identifier rename or comment-induced line shift; semantics and wire unchanged"
+    },
+    {
+      "old_id": "sym_72f8e76c265e25285b455c14",
+      "new_id": "sym_6101624cf5265c0c4dc16f35",
+      "old_symbol": ".UseRewardPackageRequest",
+      "new_symbol": ".UseItemRequest",
+      "old_location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 34,
+        "column": 6,
+        "end_line": 40
+      },
+      "new_location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 37,
+        "column": 6,
+        "end_line": 43
+      },
+      "change": "identifier rename or comment-induced line shift; semantics and wire unchanged"
+    },
+    {
+      "old_id": "sym_0a2a1b9a857c0c47255d40bc",
+      "new_id": "sym_178800b83ef975ea6cb3fc97",
+      "old_symbol": "UseRewardPackageRequest.HasKey",
+      "new_symbol": "UseItemRequest.HasKey",
+      "old_location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 35,
+        "column": 2,
+        "end_line": 35
+      },
+      "new_location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 38,
+        "column": 2,
+        "end_line": 38
+      },
+      "change": "identifier rename or comment-induced line shift; semantics and wire unchanged"
+    },
+    {
+      "old_id": "sym_d06046f8d0ea6451adfe3b1e",
+      "new_id": "sym_2b2ffea3885c8a619ce23acc",
+      "old_symbol": "UseRewardPackageRequest.RawKind",
+      "new_symbol": "UseItemRequest.RawKind",
+      "old_location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 36,
+        "column": 2,
+        "end_line": 36
+      },
+      "new_location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 39,
+        "column": 2,
+        "end_line": 39
+      },
+      "change": "identifier rename or comment-induced line shift; semantics and wire unchanged"
+    },
+    {
+      "old_id": "sym_f0b63a0bc45329a375a7465d",
+      "new_id": "sym_a7b083c1b3cea8bc5682b993",
+      "old_symbol": "UseRewardPackageRequest.Count",
+      "new_symbol": "UseItemRequest.Count",
+      "old_location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 37,
+        "column": 2,
+        "end_line": 37
+      },
+      "new_location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 40,
+        "column": 2,
+        "end_line": 40
+      },
+      "change": "identifier rename or comment-induced line shift; semantics and wire unchanged"
+    },
+    {
+      "old_id": "sym_1b85ed2ca909ebea6693bc5b",
+      "new_id": "sym_632907f43b1e5acca63ba0d7",
+      "old_symbol": "UseRewardPackageRequest.PackageKey",
+      "new_symbol": "UseItemRequest.ItemKey",
+      "old_location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 38,
+        "column": 2,
+        "end_line": 38
+      },
+      "new_location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 41,
+        "column": 2,
+        "end_line": 41
+      },
+      "change": "identifier rename or comment-induced line shift; semantics and wire unchanged"
+    },
+    {
+      "old_id": "sym_d91e4ba30e487b8198a5ad78",
+      "new_id": "sym_86a8091ee9064e3f27457861",
+      "old_symbol": "UseRewardPackageRequest.Tail",
+      "new_symbol": "UseItemRequest.Tail",
+      "old_location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 39,
+        "column": 2,
+        "end_line": 39
+      },
+      "new_location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 42,
+        "column": 2,
+        "end_line": 42
+      },
+      "change": "identifier rename or comment-induced line shift; semantics and wire unchanged"
+    },
+    {
+      "old_id": "sym_18ee60fb26b97420cb7d3ed7",
+      "new_id": "sym_62d9b583546da18496ffa527",
+      "old_symbol": ".VaultTransferRequest",
+      "new_symbol": ".VaultTransferRequest",
+      "old_location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 42,
+        "column": 6,
+        "end_line": 42
+      },
+      "new_location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 45,
+        "column": 6,
+        "end_line": 45
+      },
+      "change": "identifier rename or comment-induced line shift; semantics and wire unchanged"
+    },
+    {
+      "old_id": "sym_806fc31e3c4078345dd0489e",
+      "new_id": "sym_1b0d4d06d25b46c9a8190698",
+      "old_symbol": ".ChangeCharacterRequest",
+      "new_symbol": ".ChangeCharacterRequest",
+      "old_location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 44,
+        "column": 6,
+        "end_line": 44
+      },
+      "new_location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 47,
+        "column": 6,
+        "end_line": 47
+      },
+      "change": "identifier rename or comment-induced line shift; semantics and wire unchanged"
+    },
+    {
+      "old_id": "sym_32d57558719dd7da614e7739",
+      "new_id": "sym_697174738dbade4f941db8a7",
+      "old_symbol": ".SelectCharacterRequest",
+      "new_symbol": ".SelectCharacterRequest",
+      "old_location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 46,
+        "column": 6,
+        "end_line": 46
+      },
+      "new_location": {
+        "file": "v2/internal/bap/generated.go",
+        "line": 49,
+        "column": 6,
+        "end_line": 49
+      },
+      "change": "identifier rename or comment-induced line shift; semantics and wire unchanged"
+    }
+  ]
+}

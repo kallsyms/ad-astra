@@ -265,7 +265,7 @@ func testCityCompletionHandoff(t *testing.T, late bool) {
 	if activated != late {
 		t.Fatal("City completion edge did not follow the exact whole write")
 	}
-	if !core.City.completionPending || core.City.CompletionPublished || len(primary.outbound) != 0 || core.MissionAuthority[core.City.Keys[1]].(CinematicSensorState).Phase != CinematicIdle {
+	if !core.City.completionPending || core.City.CompletionPublished || len(primary.outbound) != 0 || core.MissionAuthority[core.City.Keys[1]].(CinematicSensorState).Revision != cinematicInitialRevision {
 		t.Fatal("failed history refresh released movie or discarded intent")
 	}
 	firstReceipt, found, err := main.server.Store.ActivityAwardReceipt(ctx, mission.id, "city-arrival", character.ID)
@@ -283,7 +283,7 @@ func testCityCompletionHandoff(t *testing.T, late bool) {
 	if err := waitStartupDelivery(t, ctx, done); err != nil {
 		t.Fatal(err)
 	}
-	if core.City.completionPending || !core.City.CompletionPublished || core.MissionAuthority[core.City.Keys[1]].(CinematicSensorState).Phase != CinematicPlaying {
+	if core.City.completionPending || !core.City.CompletionPublished || core.MissionAuthority[core.City.Keys[1]].(CinematicSensorState).Revision != cinematicStartRevision {
 		t.Fatal("history retry did not release retained movie")
 	}
 	main.mu.Lock()

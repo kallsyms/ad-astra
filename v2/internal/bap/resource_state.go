@@ -14,9 +14,12 @@ import (
 // Activity participation is initialized separately, so publishing inventory
 // during play never replaces the active session with a historical participant.
 type CharacterInvestmentState struct {
-	Character               db.Character
-	Items                   []db.Item
-	References              []db.SelectedItemReference
+	Character    db.Character
+	Items        []db.Item
+	References   []db.SelectedItemReference
+	TrackedItems map[string]bool
+	// NextItemOrder is the per-character boundary for allocating entry ItemOrder,
+	// separate from the membership count or the containing account resource.
 	NextItemOrder           uint32
 	Progressions            []CharacterProgression
 	History                 []uint8
@@ -34,9 +37,11 @@ type CharacterProgression struct {
 // the validated, presence-aware native client settings stored by C02bd; they
 // are current account data rather than a captured default.
 type AccountInvestmentState struct {
-	Key               uint64
-	CharacterKeys     []uint64
-	CharacterCapacity uint32
+	Key           uint64
+	CharacterKeys []uint64
+	// Unknown60 is the unsigned 32-bit native 808018c7 field 2 at +0x60.
+	// Its meaning is unqualified; the literal 3 is separate from the DB roster limit.
+	Unknown60         uint32 `json:"CharacterCapacity"`
 	SelectedCharacter uint64
 	Preferences       []byte
 	Items             []db.Item
@@ -49,7 +54,7 @@ func (s CharacterInvestmentState) Marshal() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	refs, err := storedReferenceEntries(s.Items, s.References)
+	refs, err := storedReferenceEntries(s.Items, s.References, s.TrackedItems)
 	if err != nil {
 		return nil, err
 	}
@@ -171,7 +176,7 @@ func (s AccountInvestmentState) Marshal() ([]byte, error) {
 		w.WriteUint(k, 64)
 	}
 	w.WriteBit(true)
-	w.WriteUint(uint64(s.CharacterCapacity), 32)
+	w.WriteUint(uint64(s.Unknown60), 32)
 	w.WriteBit(true)
 	w.WriteUint(s.SelectedCharacter, 64)
 	w.WriteBit(false) // account notification metadata
@@ -203,7 +208,7 @@ func (s AccountInvestmentState) Marshal() ([]byte, error) {
 	return w.Bytes(), nil
 }
 
-func storedReferenceEntries(items []db.Item, refs []db.SelectedItemReference) ([]SelectedReferenceEntry, error) {
+func storedReferenceEntries(items []db.Item, refs []db.SelectedItemReference, tracked map[string]bool) ([]SelectedReferenceEntry, error) {
 	locked := map[string]bool{}
 	for _, i := range items {
 		locked[i.RuntimeKeyHex] = i.Locked
@@ -231,6 +236,9 @@ func storedReferenceEntries(items []db.Item, refs []db.SelectedItemReference) ([
 			entry.Meta[n] = &v
 		}
 		flags := inventoryReferenceFlags(*entry.Meta[2], locked[ref.RuntimeKeyHex])
+		if state, present := tracked[ref.RuntimeKeyHex]; present {
+			flags = trackedReferenceFlags(flags, state)
+		}
 		entry.Meta[2] = &flags
 		entries[ref.Slot] = entry
 	}
@@ -249,6 +257,10 @@ func loadCharacterInvestmentState(ctx context.Context, store *db.Store, cid stri
 		return s, err
 	}
 	s.References, err = store.ListSelectedItemReferences(ctx, cid)
+	if err != nil {
+		return s, err
+	}
+	s.TrackedItems, err = store.ItemTrackedStates(ctx, cid)
 	if err != nil {
 		return s, err
 	}
@@ -289,7 +301,7 @@ func loadCharacterInvestmentState(ctx context.Context, store *db.Store, cid stri
 }
 
 func loadAccountInvestmentState(ctx context.Context, store *db.Store, account db.Account, selected uint64) (AccountInvestmentState, error) {
-	s := AccountInvestmentState{CharacterCapacity: 3, SelectedCharacter: selected}
+	s := AccountInvestmentState{Unknown60: 3, SelectedCharacter: selected}
 	var err error
 	s.Key, err = parseHexUint64(account.ParentKeyHex)
 	if err != nil {

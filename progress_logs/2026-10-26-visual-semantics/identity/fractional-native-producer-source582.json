@@ -1,0 +1,220 @@
+{
+  "id": "fractional-native-producer582-source",
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "mapping": "Every native span is within exactly one file-backed PT_LOAD; VA mapped using program headers, never VA-as-fileoffset.",
+  "spans": [
+    {
+      "start": "00c57ba8",
+      "end_exclusive": "00c57be8",
+      "role": "builder arguments: output is caller stack+80 low pointer word+84; computed progression array retained from register r5",
+      "file_offset": 12876712,
+      "bytes": 64,
+      "sha256": "1383fd90c7f2b5271a6bd7108b6856fda16aca56f10145e282a56c646c9d45d7",
+      "raw_hex": "f9410d0839600e20f9210d10f9010d807d615814f8e10d88f8c10d18f8a10d20f8810d68f8610d70806b0074808b007c80ab0084f8810d48f8610d50f8a10d78"
+    },
+    {
+      "start": "00c57dac",
+      "end_exclusive": "00c57dbc",
+      "role": "initialize exact8c8-byte build output from default record",
+      "file_offset": 12877228,
+      "bytes": 16,
+      "sha256": "3c369a42ef21d1a2d33999eed236ccbbf917baa700dbd01de8a07f5580084478",
+      "raw_hex": "e8610d7838a008c8e8810d304bd465c9"
+    },
+    {
+      "start": "00c5803c",
+      "end_exclusive": "00c58108",
+      "role": "independent installed selectors: integer0 from117, float4 from1, float8 from0",
+      "file_offset": 12877884,
+      "bytes": 204,
+      "sha256": "51e8d1f3ca70e966dda50bb522dd36890d80186e9a6baee3788ed0fe40a08f17",
+      "raw_hex": "4bfee8f1a0610ccc7c630734306300012c0300004182003030610cce4bfee8d5a0c10cce30610b98b0c10078620400007cc507344bfee7a9e8610d7880810b989083000030610cd04bfee8e5a0610cd07c630734306300012c0300004182002c30610cd24bfee8c9a0610cd2e8810d787c630734786317647c70181478630020c0230000d024000430610cd44bfee829a0610cd47c630734306300012c0300004182002c30610cd64bfee80da0610cd6e8810d787c630734786317647c70181478630020c0230000d0240008"
+    },
+    {
+      "start": "0046f21c",
+      "end_exclusive": "0046f344",
+      "role": "computed-cache+4004 to register r5; stack90 typed output tocommon assembled builder register r8",
+      "file_offset": 4583964,
+      "bytes": 296,
+      "sha256": "fc8254951ceaffca2f0f72384b6e16eb2eccba64161c1b97371f564f753d873b",
+      "raw_hex": "30610090489ecaa963430000487c5455607b00002c1300004182002c807300042c030000418200203361095863630000489ecc19634300006264000063650000487c5af1634f000063790000323e000832f9480433590004808f0000621b000061e3000033394004331e29008084000c32de6800808400007c8903a64e9e042163c40000487c7f6d808f00006075000061e30000637400008084002c808400007c8903a64e9e04212c03000041820008329e6a1031610090fa81007063a30000fa61007862e8000062c9000063440000f961008062aa0000632500006226000063070000487e88992c030000418200083b6000012c1b00004182003c38600004fa61007030fe000cfa41007863c50000313e29a0622600003101009063e40000638a00004bfffa0d"
+    },
+    {
+      "start": "00c4692c",
+      "end_exclusive": "00c469a4",
+      "role": "manager-definition DE selector and distinct DC selector",
+      "file_offset": 12806444,
+      "bytes": 120,
+      "sha256": "6f509d2ff200ef33a0b22d4393a83c39bb00e6b45b0f80823fb848dedcb88e17",
+      "raw_hex": "7c0802a6481520f5f821ff81f8010090607f00004b584ee18083000080840034808400007c8903a64e9e0421a06300deb07f000038210080481521247c0802a6481520b9f821ff81f8010090607f00004b584ea58083000080840034808400007c8903a64e9e0421a06300dcb07f000038210080481520e8"
+    },
+    {
+      "start": "00c468f0",
+      "end_exclusive": "00c4692c",
+      "role": "manager-definition DA selector",
+      "file_offset": 12806384,
+      "bytes": 60,
+      "sha256": "3163e7b6c28bcc6ccd045fea258a53a0edc635845bc2ef4f54e333e53a4ff851",
+      "raw_hex": "7c0802a648152131f821ff81f8010090607f00004b584f1d8083000080840034808400007c8903a64e9e0421a06300dab07f00003821008048152160"
+    },
+    {
+      "start": "00c46818",
+      "end_exclusive": "00c46860",
+      "role": "indexed float to native floor to integer",
+      "file_offset": 12806168,
+      "bytes": 72,
+      "sha256": "ad1373c6ca603cdba1db7f5595018437ae91ba304fe20e3f37687cebc07ed18c",
+      "raw_hex": "7c0802a648152209f821ff81f80100907ca50734607f000078a517647c84281478830020c02300004bd50691fc20081cd8210070e86100705463003e907f0000382100804815222c"
+    },
+    {
+      "start": "00c471a8",
+      "end_exclusive": "00c47364",
+      "role": "type3 derived progression: resolve80801a0c, read referenced index, evaluateintcurve, write destination entry",
+      "file_offset": 12808616,
+      "bytes": 444,
+      "sha256": "bf4f6c3350959a778ebdbc314122324720ab993b02a938557ae206d5c5182153",
+      "raw_hex": "7c0802a63181fff84815190548151975f821ff11f80101006099000060d7000060b80000607a00004b58465180830000808400d4808400007c8903a64e9e04213bc00000607f000063d60000807f00007c1e18004080051080bf00047bc32ea47cbf28147f0407747c6518147875002033a300147bbd0020887500187c6307747c6418102c030000408204d07bdb17642c180004418100182c180002408104bc2c1800034081001c480001142c1800054081023c2c180006408103344800049c80f5002c62dc00002c070000418200a87c7d38143083001862c300007884002080e4fffc2c07ffff418200583c8001897ce36e70546574be80846d5060a503ff7ca3183854e504fe54633032808400007c64181478630020808300307c8521d680a30010806300347c8520147885002080a500087ca318387c632010786300203c80018f8084b5e4808400044b4b17192c0300004182002082b5002c62c700002c1500004182000c7cfda81430e7001878fc00203c600030a0fc0000386383207ce707342c07ffffc02300004182002078e31764309c00047cb718147883002078a40020c024000048214ba97c77d81478630020d0230000480003a0"
+    },
+    {
+      "start": "00e5bef8",
+      "end_exclusive": "00e5c0b0",
+      "role": "integer curve evaluation with floatinput and linear segment arithmetic",
+      "file_offset": 14991096,
+      "bytes": 440,
+      "sha256": "94bce337fa8bf431b39270fbc936deeb7e5e09f2cf1f8532cfbf89d7ca5ba545",
+      "raw_hex": "7c0802a63181fff8482463454824639df821ff51f80100c03c800004607e0000ffe008903864bf2083fe0000c02300002c9f00012c1f00004081017c809e0004307fffff7cbe201478631f2478a600207ca5181478a5002080e600147ce707b4f8e1001880650014c84100187c6307b4fc40169cf8610018fc401018ec9f1028c8610018fc601e9cffe417eefc601818ec9f1828ffe4f8eefc1f1000ff1f180041810020806600187c6307b4f8610018c8210018fc200e9cfc200818480000f841980020806500187c6307b4f8610018c8210018fc200e9cfc200818480000d83b600001408500d03b80000833be00047ca4e814307cfff87cc5181478c600207ca5e014810600107d0307b4f8610018c8410018fc40169cfc401018fc1f10004180008478a5002080e500107ce307b4f8610018c8610018fc601e9cfc601818fc1f18004cc113824186005c7c683810ec7f10287c6307b4f861001880660014808500147c6307b4c82100187c8407b4fc200e9cf8610018fc200818ec630824c8410018f8810018fc40169cfc201018c8410018fc40169cfc4010184bd95f8d809e0004337b0001339c00087c1bf8004180ff40382100b0"
+    },
+    {
+      "start": "00c3457c",
+      "end_exclusive": "00c3461c",
+      "role": "base progression computation followed by derived kinds5/6/3/4 into same progression array",
+      "file_offset": 12731772,
+      "bytes": 160,
+      "sha256": "59d1f18c30ab7b4cd1727d4bd42680b8fc309fdc4f31c374c0a89a62bbd9104a",
+      "raw_hex": "6363000063e40000480128d53378000832f8290032dd480432bd0004306109884b7ac7958901098862c50000990100706363000062e400006326000031386a107d08077462a70000634a00004801c34962a300006344000038a0000563e6000048012bcd62a300006344000038a0000663e6000048012bb962a300006344000038a0000363e6000048012ba562a300006344000038a0000463e6000048012b91"
+    },
+    {
+      "start": "001cf50c",
+      "end_exclusive": "001cf5bc",
+      "role": "typed installed manager+34 resolves inner root+54 and returns childraw+8",
+      "file_offset": 1832204,
+      "bytes": 176,
+      "sha256": "ac18ea71d41698d77d0b8f83eac00d84bd794383b392b3cf34953bb91bf8a3ef",
+      "raw_hex": "f821ff917c0802a6f80100808083000080840004808400007c8903a64e9e04213ca001a230a5081c808500282c040000408200603c800189806300547c666e70546304fe54c774be80846d5060e703ff7ce630388084000054c630327c8430147884002080c400307c6331d680c40010808400347c6618147866002080c600087cc420387c8418107884002090850028386000002c0400004182000830640008e80100807c0803a6382100704e800020"
+    },
+    {
+      "start": "013e64ac",
+      "end_exclusive": "013e64b0",
+      "role": "exact provider vtable+34",
+      "file_offset": 20800684,
+      "bytes": 4,
+      "sha256": "c4a0c2653594270f86ab8ee5d37cb8196349c8909f7984a62642db6099a20781",
+      "raw_hex": "0184ee78"
+    },
+    {
+      "start": "0184ee78",
+      "end_exclusive": "0184ee80",
+      "role": "provider+34 OPD to1cf50c",
+      "file_offset": 25423480,
+      "bytes": 8,
+      "sha256": "bc990b45657e17eeed0f61227ac5d012bbb90fbc56778a3522868bc2456c9b21",
+      "raw_hex": "001cf50c01891798"
+    },
+    {
+      "start": "00c57e0c",
+      "end_exclusive": "00c57e1c",
+      "role": "restore incoming register r5 from stackd20 into r16 used by scalar writers",
+      "file_offset": 12877324,
+      "bytes": 16,
+      "sha256": "f07fca42a8974f56fbf2b584c0878f7b1f870e47b9bbf1b429a0faf3876d3614",
+      "raw_hex": "60780000625a0000ea010d203b800000"
+    }
+  ],
+  "installed_assets": [
+    {
+      "path": ".d1/encounter-research-20261007/tags/80a58001_ref-80801750_type-10_subtype-00.bin",
+      "bytes": 696,
+      "sha256": "ceedf8ac2e084ab103791cf37fcfd617c534c48aa706f99fafc9dc82a5be91df",
+      "selected": [
+        {
+          "offset": 84,
+          "bytes": 4,
+          "role": "global configuration child handle",
+          "hex": "80a5f237"
+        }
+      ]
+    },
+    {
+      "path": ".d1/strike-rollout-20261008/director-gates/additional-tags/80a5f237_ref-80801950_type-10_subtype-00.bin",
+      "bytes": 1568,
+      "sha256": "f33adbe9174f9ee9f6c0365db53582cfbdc8c4f51ee6e2d98d474c6bf2a50c22",
+      "selected": [
+        {
+          "offset": 226,
+          "bytes": 6,
+          "role": "nativeDA/DC/DE after qualifiedraw+8 getter",
+          "hex": "000000010075"
+        }
+      ]
+    },
+    {
+      "path": ".d1/story-quest-progression-base-20261014/tags/80a60da5_ref-80801779_type-10_subtype-00.bin",
+      "bytes": 64160,
+      "sha256": "5e923583d06bbbdecb7e2bcb663469a805ebc6182a079726c53b05175f759157",
+      "selected": [
+        {
+          "offset": 32,
+          "bytes": 64,
+          "role": "computed definitions0and1; exact32-byte record stride",
+          "hex": "447ca1b4040000000000000000000000000000000000000000001eacffff0000e3547a64030000000000002900001ed4000000000000000000002024ffff0000"
+        },
+        {
+          "offset": 3776,
+          "bytes": 32,
+          "role": "base CharacterLevel117 definition",
+          "hex": "6650c0f9010000000000002800004f9400000009000050ec0000000000050000"
+        },
+        {
+          "offset": 8292,
+          "bytes": 96,
+          "role": "derived1 payload plus declared integer curve points",
+          "hex": "ffff000000000000ffff000000000000ffff000080801a0c00750000000000040000000c000000008080018400000004808046ea000000000000000000000001000000010000002800000028000000290000002c0000002a0000003080801a0a"
+        }
+      ]
+    }
+  ],
+  "selectors": {
+    "integer0": 117,
+    "fractional4": 1,
+    "effective8": 0
+  },
+  "derived_progression1": {
+    "hash": "e3547a64",
+    "type": 3,
+    "source_index": 117,
+    "source_name_provenance": "Existing mapped bounty-rank004 confirmation010 qualifies117 as CharacterLevel/6650c0f9.",
+    "points": [
+      [
+        1,
+        1
+      ],
+      [
+        40,
+        40
+      ],
+      [
+        41,
+        44
+      ],
+      [
+        42,
+        48
+      ]
+    ],
+    "valid_current_character_level_domain": "1..40: this first curve segment preserves the CharacterLevel117 scale; no beyond40 legality or bit-exact floating arithmetic claim."
+  },
+  "limits": [
+    "Static native producer and installed constants only. No proof receivedWorld+4 feeds this computed array.",
+    "Provider/cache/selected-character precedence not observed in a fresh runtime. No new consumer grade or visual effect."
+  ]
+}

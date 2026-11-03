@@ -1,0 +1,450 @@
+{
+  "id": "P09-count-tier-source007",
+  "source_id": "sym_087d009e7fe49471c96da1e0",
+  "canonical": "presentation::PlayerObjectiveState.ObjectiveCount",
+  "status": "exact retained static table/text mapping; no new gameplay outcome",
+  "program": "80aaa3ac",
+  "program_sha256": "6b9ad61701f16a29e9c1fc4b584c14b8244b3bca67f9af82abac1f55c7c55f5d",
+  "source_manifest": "presentation/P10-objective-count-source006-sealed/manifest006.json",
+  "bindings": [
+    {
+      "index": 27,
+      "offset": 68128,
+      "source_component": 93,
+      "destination_component": 101,
+      "source_path": {
+        "offset": 68132,
+        "prefix_offset": 4928,
+        "pairs": [
+          {
+            "offset": 68136,
+            "code": 1552,
+            "argument": 0,
+            "scope_index": 3,
+            "property_index": 16
+          }
+        ]
+      },
+      "destination_path": {
+        "offset": 68144,
+        "prefix_offset": 4928,
+        "pairs": [
+          {
+            "offset": 68148,
+            "code": 1542,
+            "argument": 0,
+            "scope_index": 3,
+            "property_index": 6
+          }
+        ]
+      },
+      "raw_source_reserved": "0000",
+      "raw_destination_reserved": "0000",
+      "raw_variant_tail": "0000000000000000"
+    },
+    {
+      "index": 34,
+      "offset": 68352,
+      "source_component": 93,
+      "destination_component": 110,
+      "source_path": {
+        "offset": 68356,
+        "prefix_offset": 4928,
+        "pairs": [
+          {
+            "offset": 68360,
+            "code": 1552,
+            "argument": 0,
+            "scope_index": 3,
+            "property_index": 16
+          }
+        ]
+      },
+      "destination_path": {
+        "offset": 68368,
+        "prefix_offset": 4928,
+        "pairs": [
+          {
+            "offset": 68372,
+            "code": 512,
+            "argument": 0,
+            "scope_index": 1,
+            "property_index": 0
+          }
+        ]
+      },
+      "raw_source_reserved": "0000",
+      "raw_destination_reserved": "0000",
+      "raw_variant_tail": "0000000000000000"
+    },
+    {
+      "index": 35,
+      "offset": 68384,
+      "source_component": 110,
+      "destination_component": 111,
+      "source_path": {
+        "offset": 68388,
+        "prefix_offset": 4928,
+        "pairs": [
+          {
+            "offset": 68392,
+            "code": 2561,
+            "argument": 0,
+            "scope_index": 5,
+            "property_index": 1
+          }
+        ]
+      },
+      "destination_path": {
+        "offset": 68400,
+        "prefix_offset": 4928,
+        "pairs": [
+          {
+            "offset": 68404,
+            "code": 1029,
+            "argument": 0,
+            "scope_index": 2,
+            "property_index": 5
+          }
+        ]
+      },
+      "raw_source_reserved": "0000",
+      "raw_destination_reserved": "0000",
+      "raw_variant_tail": "0000000000000000"
+    }
+  ],
+  "source_spans": [
+    {
+      "offset": 164,
+      "bytes": 8,
+      "raw_hex": "0000000200011dc8"
+    },
+    {
+      "offset": 73324,
+      "bytes": 68,
+      "raw_hex": "808001840000000280802be60000000000000000411e05d68f72675d000000050000003400000009000000bcece61a7ac127e8c00000000400000cdc0000000400000d54"
+    },
+    {
+      "offset": 11040,
+      "bytes": 12,
+      "raw_hex": "ffffe820020100000000da6e"
+    },
+    {
+      "offset": 20784,
+      "bytes": 12,
+      "raw_hex": "ffffc210040000000000afd0"
+    },
+    {
+      "offset": 66940,
+      "bytes": 38,
+      "raw_hex": "808001840000000980805bb50000000000000000ffff0143006200d40145014400f400730142"
+    },
+    {
+      "offset": 65800,
+      "bytes": 8,
+      "raw_hex": "ece61a7ac127e8c0"
+    },
+    {
+      "offset": 76668,
+      "bytes": 116,
+      "raw_hex": "808001840000000480802aca00000000000000000000000063fab3649293372c000000004182f252a2f8874d00000000ca31b2591a3f0ab1000000004182f252a2f8874d00000000e8cdc05b4072dc1f000000004b6b5c5ddbbbc4a600000000f6893f6a14996d41000000004182f252a2f8874d"
+    },
+    {
+      "offset": 76796,
+      "bytes": 244,
+      "raw_hex": "808001840000000480802a3e000000000000000000000001000000ec000000000000000000000000000000000000000000000000000000030000010c00000000000000000000000000000000000000010000017400000000000000000000000000000000000000000000000000000003000001940000000000000000000000000000000000000001000001fc000000000000000000000000000000000000000000000000000000030000021c00000000000000000000000000000000000000010000028400000000000000000000000000000000000000000000000000000003000002a400000000000000000000000000000000"
+    }
+  ],
+  "bridge": {
+    "row_selector_component": 110,
+    "reference_property": "0201",
+    "component_ref_literal": 212,
+    "component_ref_offset": 66966,
+    "provider_component": 212,
+    "provider_class_uid": "00000000f6215a33",
+    "provider_class": "c_static_data_local_component",
+    "provider_property": "0400",
+    "table_uid_offset": 65800,
+    "table_uid": "ece61a7ac127e8c0",
+    "table_descriptor_offset": 73368,
+    "text_component": 111,
+    "text_binding": "110:0a01 ->111:0405",
+    "text_column_uid": "ca31b2591a3f0ab1",
+    "text_column_type_uid": "4182f252a2f8874d",
+    "native_ref_proof": "provider-native-source007.json:0082a5d8",
+    "native_provider_proof": "provider-native-source007.json:018e8310/01037358/00878450"
+  },
+  "rows": [
+    {
+      "count": 0,
+      "string_hash": "98578af0",
+      "numeric_cell": {
+        "offset": 77072,
+        "bytes": 32,
+        "raw_hex": "000000000000000000000000e8cdc05b00000000000000000000000000000000"
+      },
+      "string_cell": {
+        "offset": 77168,
+        "bytes": 32,
+        "raw_hex": "000000000000000000000000ca31b259000000000000000098578af000000000"
+      },
+      "row_descriptor": {
+        "offset": 76816,
+        "bytes": 56,
+        "raw_hex": "00000001000000ec000000000000000000000000000000000000000000000000000000030000010c00000000000000000000000000000000"
+      },
+      "string_allocation": {
+        "offset": 77116,
+        "bytes": 116,
+        "raw_hex": "808001840000000380804dd9000000000000000000000000000000000000000063fab36400000000000000001e848d0c00000000000000000000000000000000ca31b259000000000000000098578af000000000000000000000000000000000f6893f6a0000000000000000535a35cf00000000"
+      }
+    },
+    {
+      "count": 1,
+      "string_hash": "fcd78373",
+      "numeric_cell": {
+        "offset": 77264,
+        "bytes": 32,
+        "raw_hex": "000000000000000000000000e8cdc05b00000000000000000000000100000000"
+      },
+      "string_cell": {
+        "offset": 77360,
+        "bytes": 32,
+        "raw_hex": "000000000000000000000000ca31b2590000000000000000fcd7837300000000"
+      },
+      "row_descriptor": {
+        "offset": 76872,
+        "bytes": 56,
+        "raw_hex": "0000000100000174000000000000000000000000000000000000000000000000000000030000019400000000000000000000000000000000"
+      },
+      "string_allocation": {
+        "offset": 77308,
+        "bytes": 116,
+        "raw_hex": "808001840000000380804dd9000000000000000000000000000000000000000063fab36400000000000000004bb5504900000000000000000000000000000000ca31b2590000000000000000fcd7837300000000000000000000000000000000f6893f6a0000000000000000a3b2c78800000000"
+      }
+    },
+    {
+      "count": 2,
+      "string_hash": "6a875ac4",
+      "numeric_cell": {
+        "offset": 77456,
+        "bytes": 32,
+        "raw_hex": "000000000000000000000000e8cdc05b00000000000000000000000200000000"
+      },
+      "string_cell": {
+        "offset": 77552,
+        "bytes": 32,
+        "raw_hex": "000000000000000000000000ca31b25900000000000000006a875ac400000000"
+      },
+      "row_descriptor": {
+        "offset": 76928,
+        "bytes": 56,
+        "raw_hex": "00000001000001fc000000000000000000000000000000000000000000000000000000030000021c00000000000000000000000000000000"
+      },
+      "string_allocation": {
+        "offset": 77500,
+        "bytes": 116,
+        "raw_hex": "808001840000000380804dd9000000000000000000000000000000000000000063fab3640000000000000000540fa73600000000000000000000000000000000ca31b25900000000000000006a875ac400000000000000000000000000000000f6893f6a00000000000000009d53a05b00000000"
+      }
+    },
+    {
+      "count": 3,
+      "string_hash": "cc0a1649",
+      "numeric_cell": {
+        "offset": 77648,
+        "bytes": 32,
+        "raw_hex": "000000000000000000000000e8cdc05b00000000000000000000000300000000"
+      },
+      "string_cell": {
+        "offset": 77744,
+        "bytes": 32,
+        "raw_hex": "000000000000000000000000ca31b2590000000000000000cc0a164900000000"
+      },
+      "row_descriptor": {
+        "offset": 76984,
+        "bytes": 56,
+        "raw_hex": "000000010000028400000000000000000000000000000000000000000000000000000003000002a400000000000000000000000000000000"
+      },
+      "string_allocation": {
+        "offset": 77692,
+        "bytes": 116,
+        "raw_hex": "808001840000000380804dd9000000000000000000000000000000000000000063fab3640000000000000000f15b3e5b00000000000000000000000000000000ca31b2590000000000000000cc0a164900000000000000000000000000000000f6893f6a000000000000000022fa4d9200000000"
+      }
+    }
+  ],
+  "localization": [
+    {
+      "container": "80aa27a1",
+      "english": "80aaf50d_english",
+      "container_sha256": "3cd9ebd1ade6db0aade42ef678675c0e963fcf3a13cc938896cea66a0d268fd1",
+      "english_sha256": "dfc69b50b81d31e197cf1a2451fe4a2c447292a30197dfc64715b17149cb75f2",
+      "selected": [
+        {
+          "count": 0,
+          "string_hash": "98578af0",
+          "text": "",
+          "hash_offset": 828,
+          "hash_raw_hex": "98578af0",
+          "combination_offset": 14520,
+          "combination_raw_hex": "0000000000000000",
+          "parts": []
+        },
+        {
+          "count": 1,
+          "string_hash": "fcd78373",
+          "text": "Bronze Tier",
+          "hash_offset": 1368,
+          "hash_raw_hex": "fcd78373",
+          "combination_offset": 15600,
+          "combination_raw_hex": "ffffe1c800000001",
+          "parts": [
+            {
+              "part_offset": 7864,
+              "part_raw_hex": "00000000000013f3811c9dc5000b000b001f00f4",
+              "bytes_offset": 12975,
+              "encoded_hex": "2353504f5b4601354a4653",
+              "shift": 31,
+              "decoded": "Bronze Tier"
+            }
+          ]
+        },
+        {
+          "count": 2,
+          "string_hash": "6a875ac4",
+          "text": "Silver Tier",
+          "hash_offset": 612,
+          "hash_raw_hex": "6a875ac4",
+          "combination_offset": 14088,
+          "combination_raw_hex": "ffffd68000000001",
+          "parts": [
+            {
+              "part_offset": 3464,
+              "part_raw_hex": "0000000000001b9c811c9dc5000b000b001f00f4",
+              "bytes_offset": 10536,
+              "encoded_hex": "344a4d57465301354a4653",
+              "shift": 31,
+              "decoded": "Silver Tier"
+            }
+          ]
+        },
+        {
+          "count": 3,
+          "string_hash": "cc0a1649",
+          "text": "Gold Tier",
+          "hash_offset": 1092,
+          "hash_raw_hex": "cc0a1649",
+          "combination_offset": 15048,
+          "combination_raw_hex": "ffffdd8800000001",
+          "parts": [
+            {
+              "part_offset": 6224,
+              "part_raw_hex": "00000000000016b1811c9dc500090009001f00f4",
+              "bytes_offset": 12037,
+              "encoded_hex": "28504d4501354a4653",
+              "shift": 31,
+              "decoded": "Gold Tier"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "container": "80aad070",
+      "english": "80aad8bd_english",
+      "container_sha256": "f820c7e3538ec3f092a19b45f394f2b487921481aa4e1d954f36bc431e519605",
+      "english_sha256": "e64858bb562a623b52367d7c6484e1995f80790fe2708ac1e1b345f4d6f42b07",
+      "selected": [
+        {
+          "count": 0,
+          "string_hash": "98578af0",
+          "text": "",
+          "hash_offset": 828,
+          "hash_raw_hex": "98578af0",
+          "combination_offset": 14488,
+          "combination_raw_hex": "0000000000000000",
+          "parts": []
+        },
+        {
+          "count": 1,
+          "string_hash": "fcd78373",
+          "text": "Bronze Tier",
+          "hash_offset": 1364,
+          "hash_raw_hex": "fcd78373",
+          "combination_offset": 15560,
+          "combination_raw_hex": "ffffe1dc00000001",
+          "parts": [
+            {
+              "part_offset": 7844,
+              "part_raw_hex": "00000000000013e5811c9dc5000b000b001f00f4",
+              "bytes_offset": 12941,
+              "encoded_hex": "2353504f5b4601354a4653",
+              "shift": 31,
+              "decoded": "Bronze Tier"
+            }
+          ]
+        },
+        {
+          "count": 2,
+          "string_hash": "6a875ac4",
+          "text": "Silver Tier",
+          "hash_offset": 612,
+          "hash_raw_hex": "6a875ac4",
+          "combination_offset": 14056,
+          "combination_raw_hex": "ffffd6a000000001",
+          "parts": [
+            {
+              "part_offset": 3464,
+              "part_raw_hex": "0000000000001b8c811c9dc5000b000b001f00f4",
+              "bytes_offset": 10520,
+              "encoded_hex": "344a4d57465301354a4653",
+              "shift": 31,
+              "decoded": "Silver Tier"
+            }
+          ]
+        },
+        {
+          "count": 3,
+          "string_hash": "cc0a1649",
+          "text": "Gold Tier",
+          "hash_offset": 1088,
+          "hash_raw_hex": "cc0a1649",
+          "combination_offset": 15008,
+          "combination_raw_hex": "ffffdd9c00000001",
+          "parts": [
+            {
+              "part_offset": 6204,
+              "part_raw_hex": "00000000000016a3811c9dc500090009001f00f4",
+              "bytes_offset": 12003,
+              "encoded_hex": "28504d4501354a4653",
+              "shift": 31,
+              "decoded": "Gold Tier"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "animation": {
+    "component": 101,
+    "count_property": "0606",
+    "change_policy_property": "0607",
+    "authored_policy": 1,
+    "literal_entry": {
+      "offset": 10224,
+      "bytes": 12,
+      "raw_hex": "ffffeb50060700000000d858"
+    },
+    "native_policy_member": "+a4",
+    "policy": "new signed value greater than previous signed value",
+    "previous_member": "+a0",
+    "current_member": "+9c",
+    "source": "P10-objective-count005/count-animation-update009.json and provider-native-source007.json",
+    "limit": "3->1 is not an animation retrigger control; no live widget latch sampled"
+  },
+  "limits": [
+    "Category1 Moon consumer only; other categories unknown.",
+    "Count1/Bronze has an actual visible association. Values2/3 are source-only.",
+    "Active localization-container selector was not sampled; both retained UI banks independently agree.",
+    "B/A2 lacked visible tier labels; no visual A/B/A pass, no unusedness or global field rename."
+  ]
+}

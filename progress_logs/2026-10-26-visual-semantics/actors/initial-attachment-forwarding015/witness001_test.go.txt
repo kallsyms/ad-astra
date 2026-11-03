@@ -1,0 +1,108 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"testing"
+)
+
+func TestInitialAttachmentForwarding015(t *testing.T) {
+	scene, err := destinationPackageScene("devils-lair", 152)
+	if err != nil {
+		t.Fatal(err)
+	}
+	definition, err := scene.sensorNamed("4c63792c", "sq_objective_fallen01a", 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key, err := definition.sensorKey()
+	if err != nil || key != (StorySensorKey{0x4c63792c, 1, 24}) || definition.AuthSchema == nil ||
+		*definition.AuthSchema != "8080071e" || definition.SenseSchema == nil || *definition.SenseSchema != "80800357" {
+		t.Fatal("exact registered assignment recipient differs", key, err)
+	}
+	type output struct {
+		Attachment  *int32                  `json:"attachment"`
+		Selector    int32                   `json:"selector"`
+		Definition  SensorInitialDefinition `json:"definition"`
+		WholeS05Hex string                  `json:"whole_s05_hex"`
+		InitialHex  string                  `json:"initial_record_hex"`
+		HotHex      string                  `json:"hot_record_hex"`
+		RecordBits  int                     `json:"record_bits"`
+	}
+	four, three, selector := int32(4), int32(3), int32(6)
+	objective := StorySensorKey{0x4c63792c, 3, 22}
+	var outputs []output
+	var first map[StorySensorKey]initialSensorRecord
+	for _, attachment := range []*int32{&four, &three, nil} {
+		initialState := SensorInitialState{Squad: &SquadInitialState{
+			AIObjective: objective, Unknown68: &selector, ObjectiveAttachment: attachment,
+		}}
+		body, err := buildNamedPackageSceneInitial(scene, []namedSensorInitialState{{
+			Registry: "4c63792c", Name: "sq_objective_fallen01a", Family: 1, State: initialState,
+		}}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		records, err := readInitialSensorRecords(body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cold, ok := records[key]
+		if !ok {
+			t.Fatal("registered initial builder omitted assignment recipient")
+		}
+		hot, err := (SquadSensorState{
+			AIObjective: &SensorReference{objective.Key, int8(objective.Variant), int16(objective.Index)},
+			Unknown68:   &selector, ObjectiveAttachment: attachment,
+		}).record(false)
+		if err != nil || cold.Bits != hot.Bits || len(cold.Data) != len(hot.Data) {
+			t.Fatal("cold/hot complete target extents differ", err)
+		}
+		withoutReset := bytes.Clone(cold.Data)
+		if withoutReset[0]&0x80 == 0 || hot.Data[0]&0x80 != 0 {
+			t.Fatal("explicit constructor-reset distinction missing")
+		}
+		withoutReset[0] &^= 0x80
+		if !bytes.Equal(withoutReset, hot.Data) {
+			t.Fatal("attachment does not reach identical typed serializer")
+		}
+		if first == nil {
+			first = records
+		} else {
+			if len(first) != len(records) {
+				t.Fatal("unrequested initial record presence changed")
+			}
+			for otherKey, prior := range first {
+				if otherKey == key {
+					continue
+				}
+				actual, ok := records[otherKey]
+				if !ok || actual.Bits != prior.Bits || !bytes.Equal(actual.Data, prior.Data) {
+					t.Fatal("unrelated initial authority changed", otherKey)
+				}
+			}
+		}
+		outputs = append(outputs, output{attachment, selector, definition,
+			hex.EncodeToString(body), hex.EncodeToString(cold.Data), hex.EncodeToString(hot.Data), cold.Bits})
+	}
+	badValue := int32(31)
+	bad := SensorInitialState{Squad: &SquadInitialState{
+		AIObjective: objective, Unknown68: &selector, ObjectiveAttachment: &badValue,
+	}}
+	if _, _, err := encodeSensorInitial(definition, bad); err == nil {
+		t.Fatal("out-of-range five-bit attachment accepted")
+	}
+	path := os.Getenv("INITIAL_ATTACHMENT_FORWARDING015")
+	if path == "" {
+		t.Fatal("exclusive actual whole-output path required")
+	}
+	encoded, err := json.MarshalIndent(outputs, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, append(encoded, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

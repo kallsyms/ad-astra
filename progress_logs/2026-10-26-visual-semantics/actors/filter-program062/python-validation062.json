@@ -1,0 +1,64 @@
+{
+  "status": "PASS; network-none GPU-free e88 CPU canary only",
+  "image": "e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+  "commands": [
+    "docker run --rm --network none --cpus 2 --memory 512m -v /tmp/d1-filter-program062/python:/run/observer:ro --workdir /run/observer IMAGE python3 -m unittest -v test062",
+    "docker run --rm --network none --cpus 2 --memory 512m -v /tmp/d1-filter-program062/python:/run/observer:ro --workdir /run/observer IMAGE python3 /run/observer/read_filter062.py --help"
+  ],
+  "files": [
+    {
+      "path": "read_crota_volume_membership.py",
+      "bytes": 10560,
+      "sha256": "4450fc985f29fe4fe63b0c55aef4f58133107f14b306ed21197c886834f9ba27"
+    },
+    {
+      "path": "read_crota_volume_source.py",
+      "bytes": 7648,
+      "sha256": "d4065038ad9c046420505b188caf55ec36168e5739554bf9cedf550cb99ade3e"
+    },
+    {
+      "path": "read_filter062.py",
+      "bytes": 14170,
+      "sha256": "a676ff42c02020583cb50e13a6aa4612753c601252aa1fc1684db8412ec06bd9"
+    },
+    {
+      "path": "read_lair_player_reference.py",
+      "bytes": 22115,
+      "sha256": "c88a68fbac645c044408c3ccaa5291496ce94cd454512633e07a9c07d65d2f20"
+    },
+    {
+      "path": "retained-cache062.json",
+      "bytes": 3471,
+      "sha256": "ead38f0cd24259c4ad3c279f27af60fde3610da50c62c676ff826088e328c1d8"
+    },
+    {
+      "path": "sequence062.py",
+      "bytes": 5290,
+      "sha256": "736d80c454b0b750e811c1ec3862bab36f1e969b29ab97734e97291244d148d7"
+    },
+    {
+      "path": "states062.py",
+      "bytes": 812,
+      "sha256": "c2b5027fb9b8bc637210b6274eab559262e50334da802bed3aad7b3df735f6df"
+    },
+    {
+      "path": "test062.py",
+      "bytes": 7858,
+      "sha256": "655b8f2cc977e75fbf605e95daf8b3a242437ff5dd0f3f5ba80b04eab012b175"
+    }
+  ],
+  "controls": {
+    "methods": 9,
+    "exit_code": 0,
+    "log_sha256": "48789400f62dbbd815d5c5e5789ae72426f64f5a9b789c5b8a8a08d48292f709"
+  },
+  "help": {
+    "exit_code": 0,
+    "log_sha256": "ffa231225c923a621b66709cdf6a2fec48393e897ed17b9b2106de54a8b5f47b"
+  },
+  "limits": [
+    "Cache-parser prefix only replays the exact root218 raw cache; four other states are explicitly synthetic edits.",
+    "Resource resolver is replaced by its historical exact result in that prefix control; no full-main/player/volume native success is claimed.",
+    "No network, PINE, GPU, emulator, controller, field write or runtime instance."
+  ]
+}

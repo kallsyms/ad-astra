@@ -1,0 +1,151 @@
+package bap
+
+import (
+	"encoding/hex"
+	"testing"
+)
+
+func TestMissionGroupPatrolNativeReservationThroughOwnPlayerStartup(t *testing.T) {
+	// Whole Director selection from the refused paired Moon launch047,
+	// C2a record9423/context893. It must traverse the registered Patrol policy,
+	// rather than a Story alias used solely to get past peer reservation.
+	raw, err := hex.DecodeString("08cebbc3cc0410d7e5ee830d")
+	if err != nil {
+		t.Fatal(err)
+	}
+	selection, err := ParseDirectorSelection(raw)
+	if err != nil || selection != moonPatrolActivity {
+		t.Fatal("actual Moon Patrol selector changed", selection, err)
+	}
+	leader, follower, _, _ := newMissionGroupPairForSelection(t, selection)
+	bindMissionPairLocally(t, leader, follower)
+	requests := nativeBareMissionRequests(t)
+	parseJoin := func(name string) SelectedAccountJoin {
+		t.Helper()
+		join, err := ParseSelectedAccountJoin(requests[name].Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return join
+	}
+	host := admitLocalMissionService(t, leader, "patrol-host-primary", missionGroupJoinIdentity(t, leader, parseJoin("native_leader_primary_join"), 1))
+	join := missionGroupJoinIdentity(t, follower, parseJoin("native_guest_bare_primary_join"), 2)
+	join.ServiceToken = host.selectedCore.Join.ServiceToken
+	reservation := missionGroupReservation(t, host, requests["native_leader_reserves_guest"], 1, join.Identity)
+	if err := host.handleGeneratedStory(t.Context(), reservation); err != nil {
+		t.Fatal("actual Patrol peer reservation refused", err)
+	}
+	view := follower.missionInstance()
+	if view.group.admitted[view] || len(view.missionParticipants()) != 1 {
+		t.Fatal("reservation fabricated the guest's own admission")
+	}
+	guest := bareMissionTransport(t, follower, "patrol-guest-bare-primary")
+	request := bareMissionJoinRequest(t, join)
+	if err := guest.observeResourceJoin(t.Context(), request.Marshal()); err != nil {
+		t.Fatal(err)
+	}
+	runTriggerAdmissionRequest(t, guest, request)
+	auxiliaryTemplate := parseJoin("native_guest_auxiliary_join")
+	hostWorld := admitLocalMissionService(t, leader, "patrol-host-world", missionGroupJoinIdentity(t, leader, auxiliaryTemplate, 1))
+	guestWorld := admitLocalMissionService(t, follower, "patrol-guest-world", missionGroupJoinIdentity(t, follower, auxiliaryTemplate, 2))
+	if view != guest.selectedCore.MissionProjection || view == leader.missionInstance() ||
+		view.id != leader.missionInstance().id || view.sockets[0] != guest ||
+		guest.selectedCore.MissionGroupSlot != 1 || host.selectedCore.MissionGroupSlot != 0 ||
+		guest.selectedCore.primaryPlayerSensorKey() == host.selectedCore.primaryPlayerSensorKey() {
+		t.Fatal("Patrol admission lost the separate authenticated player projection")
+	}
+	lease := follower.activityServiceLeases[guest.id]
+	if lease.Role != SelectedAccountPrimaryStream || lease.Token != host.currentServiceToken() ||
+		guestWorld.selectedCore.Role != SelectedAccountCurrentWorldStream ||
+		guestWorld.selectedCore.MissionGroupSlot != 1 || guestWorld.selectedCore.MissionRoomKey == "primary" {
+		t.Fatal("auxiliary admission displaced the guest's primary lease")
+	}
+	for _, stream := range []*Session{host, guest, hostWorld, guestWorld} {
+		runTriggerAdmissionRequest(t, stream, NewSelectedAccountRequest(stream.currentServiceToken(), SASendClientHeartbeat, []byte{0}, 0))
+		missionSequenceCurrent(t, stream, 8)
+		if !stream.selectedCore.Published || !stream.selectedCore.ClientSceneInitialized {
+			t.Fatal("whole admission/current publication did not initialize the Patrol scene", stream.id)
+		}
+	}
+	if hostWorld.selectedCore.PublicWorld == nil || guestWorld.selectedCore.PublicWorld != hostWorld.selectedCore.PublicWorld {
+		t.Fatal("paired Patrol auxiliary streams did not join one normal public world")
+	}
+	for _, pair := range [][2]*Session{{host, hostWorld}, {guest, guestWorld}} {
+		primary, world := pair[0], pair[1]
+		if world.selectedCore.Join.Identity.CharacterKey != primary.selectedCore.Join.Identity.CharacterKey {
+			t.Fatal("auxiliary stream acquired another player's identity")
+		}
+		core := primary.selectedCore
+		key := core.primaryPlayerSensorKey()
+		joinRequest := SelectedAccountRequest{ServiceToken: primary.currentServiceToken()}
+		runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, joinRequest, key, 1, 1, true, false))
+		if !core.Story.Ready || core.Story.Started {
+			t.Fatal("own Ready-only observation did not produce the player-only acknowledgement", primary.id)
+		}
+		runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, joinRequest, key, 1, 2, true, true))
+		if !core.Story.Started || core.currentMissionPlayer(key).Unknown44 != 1 {
+			t.Fatal("own Started observation did not commit the whole player acknowledgement", primary.id)
+		}
+		if primary == host && (guest.selectedCore.Story.Ready || guest.selectedCore.Story.Started) {
+			t.Fatal("host feedback advanced the guest's own startup")
+		}
+	}
+	if host.closed.Load() || guest.closed.Load() || hostWorld.closed.Load() || guestWorld.closed.Load() {
+		t.Fatal("normal paired Patrol startup closed an admitted transport")
+	}
+}
+
+func TestMissionGroupPatrolRejectsUnqualifiedBareGuest(t *testing.T) {
+	for _, negative := range []string{"unbound-stream", "foreign-account", "foreign-character", "unreserved"} {
+		t.Run(negative, func(t *testing.T) {
+			leader, follower, template, reservation := newMissionGroupPairForSelection(t, moonPatrolActivity)
+			bindMissionPairLocally(t, leader, follower)
+			host := admitLocalMissionService(t, leader, "patrol-host", missionGroupJoinIdentity(t, leader, template, 1))
+			join := missionGroupJoinIdentity(t, follower, template, 2)
+			join.ServiceToken = host.selectedCore.Join.ServiceToken
+			if negative != "unreserved" {
+				if err := host.handleGeneratedStory(t.Context(), missionGroupReservation(t, host, reservation, 1, join.Identity)); err != nil {
+					t.Fatal(err)
+				}
+			}
+			stream := bareMissionTransport(t, follower, "patrol-rejected-guest")
+			switch negative {
+			case "unbound-stream":
+				delete(stream.server.LocalAccountBindings, connectionHost(stream.remote))
+			case "foreign-account":
+				stream.server.LocalAccountBindings[connectionHost(stream.remote)] = leader.registryAccountID()
+			case "foreign-character":
+				join.Identity.CharacterKey++
+			}
+			if err := stream.observeResourceJoin(t.Context(), bareMissionJoinRequest(t, join).Marshal()); err == nil {
+				t.Fatal("Patrol capability bypassed the guest identity/reservation guard")
+			}
+			if stream.resourceServiceOwned || stream.selectedCore != nil || follower.missionInstance().sockets[0] != nil {
+				t.Fatal("rejected Patrol join acquired a primary stream")
+			}
+		})
+	}
+}
+
+func TestMissionGroupPlayerLimitRequiresSupportedCooperativeProtocol(t *testing.T) {
+	for _, selection := range []DirectorSelection{darkWithinActivity, cosmodromePatrolActivity, moonPatrolActivity, venusPatrolActivity, marsPatrolActivity} {
+		definition := activityDefinitions[selection]
+		activity := activityInstance{selection: selection, policy: &definition}
+		if activity.playerLimit() != 3 {
+			t.Fatal("registered cooperative Story/Patrol lost its three-player limit", selection)
+		}
+	}
+	for _, activityType := range []uint32{directorActivityTypeSocial, directorActivityTypeStrike, directorActivityTypeStrikePlaylist, directorActivityTypeNightfall, directorActivityTypeMoonRaid, directorActivityTypeCinematic, 0xffffffff} {
+		definition := activityDefinitions[moonPatrolActivity]
+		activity := activityInstance{selection: DirectorSelection{moonPatrolActivity.ActivityHash, activityType}, policy: &definition}
+		if activity.playerLimit() != 1 {
+			t.Fatal("unimplemented cooperative activity category gained admission", activityType)
+		}
+	}
+	definition := activityDefinitions[moonPatrolActivity]
+	definition.StoryProtocol = false
+	activity := activityInstance{selection: moonPatrolActivity, policy: &definition}
+	if activity.playerLimit() != 1 {
+		t.Fatal("Patrol category alone bypassed the protocol capability")
+	}
+}

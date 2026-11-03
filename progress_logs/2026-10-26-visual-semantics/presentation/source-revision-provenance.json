@@ -1,0 +1,1235 @@
+{
+  "source": "presentation/presentation-naming-review-final.json",
+  "source_files": {
+    "v2/internal/bap/announcements.go": "9ac409e20d831c36b0997fb4b7e52fa5c38ab16fb1a65a28065464ac39dfebb7",
+    "v2/internal/bap/activity_admission_state.go": "d5d56988347617a5e9d4997f97391543a4de1d5b7e475bab1f9a017a09bbdb58"
+  },
+  "method": "Same Go AST inventory scanner/stableID as frozen census; two finalized files parsed in an independent remote staging directory.",
+  "frozen_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "frozen_declarations": 82,
+  "current_declarations": 82,
+  "unchanged_ids": 29,
+  "source_id_mapping": [
+    {
+      "old_id": "sym_cf96fb357f21ac7902104bec",
+      "new_id": "sym_72fe62e46a496acedea26e5d",
+      "old_symbol": ".ActivityTimerState",
+      "new_symbol": ".ActivityTimerState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 113,
+        "column": 6,
+        "end_line": 123
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 119,
+        "column": 6,
+        "end_line": 129
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_cce1cfb9c4e49e47e20e0d15",
+      "new_id": "sym_a0d1f93838ad6239a9afceb5",
+      "old_symbol": "ActivityTimerState.Running",
+      "new_symbol": "ActivityTimerState.Running",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 114,
+        "column": 2,
+        "end_line": 114
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 120,
+        "column": 2,
+        "end_line": 120
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_30738c33624a49100a95e725",
+      "new_id": "sym_6909609e2e3868cd51dc68e3",
+      "old_symbol": "ActivityTimerState.MinElapsedTicks",
+      "new_symbol": "ActivityTimerState.MinElapsedTicks",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 115,
+        "column": 2,
+        "end_line": 115
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 121,
+        "column": 2,
+        "end_line": 121
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_62934eb4b377fe6c75a85b57",
+      "new_id": "sym_6a3737337d8ef3a62e0042df",
+      "old_symbol": "ActivityTimerState.MaxElapsedTicks",
+      "new_symbol": "ActivityTimerState.MaxElapsedTicks",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 116,
+        "column": 2,
+        "end_line": 116
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 122,
+        "column": 2,
+        "end_line": 122
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_b32fcd61fcc776046980ab55",
+      "new_id": "sym_f56c82021950dd34457f1da2",
+      "old_symbol": "ActivityTimerState.ElapsedTicks",
+      "new_symbol": "ActivityTimerState.ElapsedTicks",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 117,
+        "column": 2,
+        "end_line": 117
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 123,
+        "column": 2,
+        "end_line": 123
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_e11e78a02a19ceea99ffd9c8",
+      "new_id": "sym_b9b9203aa33cea7a6e43a2f5",
+      "old_symbol": "ActivityTimerState.RemainingTicks",
+      "new_symbol": "ActivityTimerState.RemainingTicks",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 118,
+        "column": 2,
+        "end_line": 118
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 124,
+        "column": 2,
+        "end_line": 124
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_f8902f43ee9498e047ac8a75",
+      "new_id": "sym_81fc2612e00d926c3e9a6126",
+      "old_symbol": "ActivityTimerState.SampleTick",
+      "new_symbol": "ActivityTimerState.SampleTick",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 119,
+        "column": 2,
+        "end_line": 119
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 125,
+        "column": 2,
+        "end_line": 125
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_0819fb5b37121ef7f09e8cc9",
+      "new_id": "sym_cc19354c542d2ad3c866e643",
+      "old_symbol": "ActivityTimerState.Rate",
+      "new_symbol": "ActivityTimerState.Rate",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 120,
+        "column": 2,
+        "end_line": 120
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 126,
+        "column": 2,
+        "end_line": 126
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_6b18d2a20ae20c937af36cf3",
+      "new_id": "sym_30e3d0952d623c6d14a890bc",
+      "old_symbol": "ActivityTimerState.Unknown1C",
+      "new_symbol": "ActivityTimerState.Unknown1C",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 121,
+        "column": 2,
+        "end_line": 121
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 127,
+        "column": 2,
+        "end_line": 127
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_eddb17ec5f64f387e74b3ec1",
+      "new_id": "sym_45148c72f43a6a4c7d517eac",
+      "old_symbol": "ActivityTimerState.Unknown20",
+      "new_symbol": "ActivityTimerState.Unknown20",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 122,
+        "column": 2,
+        "end_line": 122
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 128,
+        "column": 2,
+        "end_line": 128
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_27357174d11cf2a1c4e0c103",
+      "new_id": "sym_bc9bcd5f816a1d1f044c6507",
+      "old_symbol": ".ActivityLifetimePhase",
+      "new_symbol": ".ActivityLifetimePhase",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 167,
+        "column": 6,
+        "end_line": 167
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 173,
+        "column": 6,
+        "end_line": 173
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_23b528402140971e51c542af",
+      "new_id": "sym_d62c5ffd91b134d0c0479573",
+      "old_symbol": ".ActivityLifetimeInitial",
+      "new_symbol": ".ActivityLifetimeInitial",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 170,
+        "column": 2,
+        "end_line": 170
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 176,
+        "column": 2,
+        "end_line": 176
+      },
+      "change": "location_shift_only",
+      "old_value": "0",
+      "new_value": "0",
+      "old_expression": "0",
+      "new_expression": "0"
+    },
+    {
+      "old_id": "sym_97f5b35b850e52acdd2ab7be",
+      "new_id": "sym_0b4f554c8ce6f677231ec9a1",
+      "old_symbol": ".ActivityLifetimeReady",
+      "new_symbol": ".ActivityLifetimeReady",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 171,
+        "column": 2,
+        "end_line": 171
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 177,
+        "column": 2,
+        "end_line": 177
+      },
+      "change": "location_shift_only",
+      "old_value": "1",
+      "new_value": "1",
+      "old_expression": "1",
+      "new_expression": "1"
+    },
+    {
+      "old_id": "sym_18bff6be61ffc3acd9cabd0b",
+      "new_id": "sym_f72beecd91981c3913bfec1d",
+      "old_symbol": ".ActivityLifetimePlaying",
+      "new_symbol": ".ActivityLifetimePlaying",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 172,
+        "column": 2,
+        "end_line": 172
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 178,
+        "column": 2,
+        "end_line": 178
+      },
+      "change": "location_shift_only",
+      "old_value": "3",
+      "new_value": "3",
+      "old_expression": "3",
+      "new_expression": "3"
+    },
+    {
+      "old_id": "sym_ac5b4e61de14efcce614f3d3",
+      "new_id": "sym_a30efb9d02f543fb6b60b74c",
+      "old_symbol": ".ActivityLifetimeCinematic",
+      "new_symbol": ".ActivityLifetimeCinematic",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 173,
+        "column": 2,
+        "end_line": 173
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 179,
+        "column": 2,
+        "end_line": 179
+      },
+      "change": "location_shift_only",
+      "old_value": "4",
+      "new_value": "4",
+      "old_expression": "4",
+      "new_expression": "4"
+    },
+    {
+      "old_id": "sym_cf8e34062f764095a6255edc",
+      "new_id": "sym_455ebace91da6dadaad3d135",
+      "old_symbol": ".ActivityLifetimeCountdown",
+      "new_symbol": ".ActivityLifetimeCountdown",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 174,
+        "column": 2,
+        "end_line": 174
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 180,
+        "column": 2,
+        "end_line": 180
+      },
+      "change": "location_shift_only",
+      "old_value": "6",
+      "new_value": "6",
+      "old_expression": "6",
+      "new_expression": "6"
+    },
+    {
+      "old_id": "sym_d44767fdf0e26c78fda64e0d",
+      "new_id": "sym_36393cb5729a5fea75cb5e2b",
+      "old_symbol": ".ActivityLifetimeResults",
+      "new_symbol": ".ActivityLifetimeResults",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 175,
+        "column": 2,
+        "end_line": 175
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 181,
+        "column": 2,
+        "end_line": 181
+      },
+      "change": "location_shift_only",
+      "old_value": "7",
+      "new_value": "7",
+      "old_expression": "7",
+      "new_expression": "7"
+    },
+    {
+      "old_id": "sym_c7388f333b58704784383e3e",
+      "new_id": "sym_67e80ec07b66926d75ad6c35",
+      "old_symbol": ".ActivityLifetimeState",
+      "new_symbol": ".ActivityLifetimeState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 181,
+        "column": 6,
+        "end_line": 200
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 187,
+        "column": 6,
+        "end_line": 206
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_9f22cca9e5b904af826f73cd",
+      "new_id": "sym_066f5d5da3773e333b6eaac7",
+      "old_symbol": "ActivityLifetimeState.Phase",
+      "new_symbol": "ActivityLifetimeState.Phase",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 182,
+        "column": 2,
+        "end_line": 182
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 188,
+        "column": 2,
+        "end_line": 188
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_827d436f3bae727a2dacfc8c",
+      "new_id": "sym_9d08c1876da5d0c19cb4587b",
+      "old_symbol": "ActivityLifetimeState.Unknown01",
+      "new_symbol": "ActivityLifetimeState.Unknown01",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 183,
+        "column": 2,
+        "end_line": 183
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 189,
+        "column": 2,
+        "end_line": 189
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_855c176c5fc18875944bba7a",
+      "new_id": "sym_041d735f87997516f86972f8",
+      "old_symbol": "ActivityLifetimeState.Unknown02",
+      "new_symbol": "ActivityLifetimeState.Unknown02",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 184,
+        "column": 2,
+        "end_line": 184
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 190,
+        "column": 2,
+        "end_line": 190
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_e4e375dda2f7963e625dbf65",
+      "new_id": "sym_f7caa5112ccdc47df76fb7d1",
+      "old_symbol": "ActivityLifetimeState.PhaseIndex",
+      "new_symbol": "ActivityLifetimeState.PhaseIndex",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 185,
+        "column": 2,
+        "end_line": 185
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 191,
+        "column": 2,
+        "end_line": 191
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_5a750d33d5acfdb07d265819",
+      "new_id": "sym_277d2a7a006172e93cbf0a45",
+      "old_symbol": "ActivityLifetimeState.PhaseHash",
+      "new_symbol": "ActivityLifetimeState.PhaseHash",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 186,
+        "column": 2,
+        "end_line": 186
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 192,
+        "column": 2,
+        "end_line": 192
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_4ab90e2da6aa1d8a5218cb9e",
+      "new_id": "sym_27f84932420858bca90440b8",
+      "old_symbol": "ActivityLifetimeState.MapBubble",
+      "new_symbol": "ActivityLifetimeState.MapBubble",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 187,
+        "column": 2,
+        "end_line": 187
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 193,
+        "column": 2,
+        "end_line": 193
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_bbd9b7a6d211d42d931d7788",
+      "new_id": "sym_3b1c4df31bb2cf42b4354e3b",
+      "old_symbol": "ActivityLifetimeState.Parameters",
+      "new_symbol": "ActivityLifetimeState.Parameters",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 188,
+        "column": 2,
+        "end_line": 188
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 194,
+        "column": 2,
+        "end_line": 194
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_bb8c9449e4283a947dc7dbbc",
+      "new_id": "sym_7a7568fd35b01a7e25713ca9",
+      "old_symbol": "ActivityLifetimeState.Unknown4C4",
+      "new_symbol": "ActivityLifetimeState.Unknown4C4",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 189,
+        "column": 2,
+        "end_line": 189
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 195,
+        "column": 2,
+        "end_line": 195
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_3f61b0d3b373e06869d07ac6",
+      "new_id": "sym_bb84156a512f0d04a761ee2b",
+      "old_symbol": "ActivityLifetimeState.SpawnOverrideSlice",
+      "new_symbol": "ActivityLifetimeState.SpawnOverrideSlice",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 192,
+        "column": 2,
+        "end_line": 192
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 198,
+        "column": 2,
+        "end_line": 198
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_1a1a2fbc002a4d14e881091a",
+      "new_id": "sym_d5b9f720e1e144074fdae3fc",
+      "old_symbol": "ActivityLifetimeState.SpawnPointName",
+      "new_symbol": "ActivityLifetimeState.SpawnPointName",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 193,
+        "column": 2,
+        "end_line": 193
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 199,
+        "column": 2,
+        "end_line": 199
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_29857bac62afa0996f74e2f6",
+      "new_id": "sym_04acf1a21aea53a30ea0e450",
+      "old_symbol": "ActivityLifetimeState.Unknown4D0",
+      "new_symbol": "ActivityLifetimeState.Unknown4D0",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 194,
+        "column": 2,
+        "end_line": 194
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 200,
+        "column": 2,
+        "end_line": 200
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_04a91b58948ee8ab1991f603",
+      "new_id": "sym_bb143d751a92def52e648e07",
+      "old_symbol": "ActivityLifetimeState.Unknown4D4",
+      "new_symbol": "ActivityLifetimeState.Unknown4D4",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 195,
+        "column": 2,
+        "end_line": 195
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 201,
+        "column": 2,
+        "end_line": 201
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_fccb7edef0611c275e1e845e",
+      "new_id": "sym_38e0cf69ffbe071338f84af9",
+      "old_symbol": "ActivityLifetimeState.Unknown4D8",
+      "new_symbol": "ActivityLifetimeState.Unknown4D8",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 196,
+        "column": 2,
+        "end_line": 196
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 202,
+        "column": 2,
+        "end_line": 202
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_626731a8b515b9f97106f3e4",
+      "new_id": "sym_dbbfcc2544d00795da962872",
+      "old_symbol": "ActivityLifetimeState.Source",
+      "new_symbol": "ActivityLifetimeState.Source",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 197,
+        "column": 2,
+        "end_line": 197
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 203,
+        "column": 2,
+        "end_line": 203
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_15656ceae7b286d7ceca24c9",
+      "new_id": "sym_bfecb094f39be58566ddd4fb",
+      "old_symbol": "ActivityLifetimeState.Unknown4E4",
+      "new_symbol": "ActivityLifetimeState.Unknown4E4",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 198,
+        "column": 2,
+        "end_line": 198
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 204,
+        "column": 2,
+        "end_line": 204
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_24a38164b1301154e0d78d8c",
+      "new_id": "sym_f5dad4444dc82311aa50a6d0",
+      "old_symbol": "ActivityLifetimeState.Unknown4E8",
+      "new_symbol": "ActivityLifetimeState.Unknown4E8",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 199,
+        "column": 2,
+        "end_line": 199
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 205,
+        "column": 2,
+        "end_line": 205
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_bd2f1bd660fe2f3d84782745",
+      "new_id": "sym_3f9549148c05eda79a36b9c2",
+      "old_symbol": ".ActivityLifetimeParameter",
+      "new_symbol": ".ActivityLifetimeParameter",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 213,
+        "column": 6,
+        "end_line": 216
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 219,
+        "column": 6,
+        "end_line": 222
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_2d6da6fc967b23da2ab98555",
+      "new_id": "sym_5470cf18b15c8fb5c38e7229",
+      "old_symbol": "ActivityLifetimeParameter.Key",
+      "new_symbol": "ActivityLifetimeParameter.Key",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 214,
+        "column": 2,
+        "end_line": 214
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 220,
+        "column": 2,
+        "end_line": 220
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_1332c41d877aced6f3b42997",
+      "new_id": "sym_10c61dec1b444499f5069052",
+      "old_symbol": "ActivityLifetimeParameter.Value",
+      "new_symbol": "ActivityLifetimeParameter.Value",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 215,
+        "column": 2,
+        "end_line": 215
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 221,
+        "column": 2,
+        "end_line": 221
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_cb195c1194f09303907d0be3",
+      "new_id": "sym_402f8e9f642268679df9b6ca",
+      "old_symbol": ".SensorParameter",
+      "new_symbol": ".SensorParameter",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 220,
+        "column": 6,
+        "end_line": 222
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 226,
+        "column": 6,
+        "end_line": 228
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_660278b657ca2abdd20c9099",
+      "new_id": "sym_deba3b11ed3bb06fd8511a21",
+      "old_symbol": "SensorParameter.Boolean",
+      "new_symbol": "SensorParameter.Boolean",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 221,
+        "column": 2,
+        "end_line": 221
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 227,
+        "column": 2,
+        "end_line": 227
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_c9039fbf961abc4b66fd6fb9",
+      "new_id": "sym_7234276e8c38e9a43832e179",
+      "old_symbol": ".NewUserExperienceState",
+      "new_symbol": ".NewUserExperienceState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 265,
+        "column": 6,
+        "end_line": 271
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 271,
+        "column": 6,
+        "end_line": 277
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_256eb4fbb0205aa95061dcdf",
+      "new_id": "sym_5155e6020c7b1e28e8edca06",
+      "old_symbol": "NewUserExperienceState.Entries",
+      "new_symbol": "NewUserExperienceState.Entries",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 266,
+        "column": 2,
+        "end_line": 266
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 272,
+        "column": 2,
+        "end_line": 272
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_2e90b16c318860c34b7c8877",
+      "new_id": "sym_3fc7c08167560b91e2b0db82",
+      "old_symbol": "NewUserExperienceState.Unknown284",
+      "new_symbol": "NewUserExperienceState.Unknown284",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 267,
+        "column": 2,
+        "end_line": 267
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 273,
+        "column": 2,
+        "end_line": 273
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_b2f84159fa3140aa1e9330fd",
+      "new_id": "sym_4a9d97a9bb4fab083c536673",
+      "old_symbol": "NewUserExperienceState.inactiveEntries",
+      "new_symbol": "NewUserExperienceState.inactiveEntries",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 269,
+        "column": 2,
+        "end_line": 269
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 275,
+        "column": 2,
+        "end_line": 275
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_2bb7100d46cbb8ce16803f0b",
+      "new_id": "sym_85b245d745f84942595ef66a",
+      "old_symbol": "NewUserExperienceState.inactiveUnknown284",
+      "new_symbol": "NewUserExperienceState.inactiveUnknown284",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 270,
+        "column": 2,
+        "end_line": 270
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 276,
+        "column": 2,
+        "end_line": 276
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_32af8ea3913fcc8f3b242a5e",
+      "new_id": "sym_7c496e0c82764c155d6f6802",
+      "old_symbol": ".NewUserExperienceEntry",
+      "new_symbol": ".NewUserExperienceEntry",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 272,
+        "column": 6,
+        "end_line": 278
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 278,
+        "column": 6,
+        "end_line": 284
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_174f56b586fbd017fe28d3ec",
+      "new_id": "sym_7ed5997e6aaaf85b3b06d605",
+      "old_symbol": "NewUserExperienceEntry.Unknown00",
+      "new_symbol": "NewUserExperienceEntry.Unknown00",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 273,
+        "column": 2,
+        "end_line": 273
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 279,
+        "column": 2,
+        "end_line": 279
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_579ff81a9da07fef8dc4df34",
+      "new_id": "sym_572185f6755e2d7a8870e28d",
+      "old_symbol": "NewUserExperienceEntry.Unknown01",
+      "new_symbol": "NewUserExperienceEntry.Unknown01",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 273,
+        "column": 2,
+        "end_line": 273
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 279,
+        "column": 2,
+        "end_line": 279
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_be9900c691bbf3998920c460",
+      "new_id": "sym_0746282cb6d6355fcc14e33a",
+      "old_symbol": "NewUserExperienceEntry.DefinitionHash",
+      "new_symbol": "NewUserExperienceEntry.DefinitionHash",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 274,
+        "column": 2,
+        "end_line": 274
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 280,
+        "column": 2,
+        "end_line": 280
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_bcd497f89e9fe822040cb7bc",
+      "new_id": "sym_f7b2bde388e1954f187d5ddb",
+      "old_symbol": "NewUserExperienceEntry.Unknown08",
+      "new_symbol": "NewUserExperienceEntry.Unknown08",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 275,
+        "column": 2,
+        "end_line": 275
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 281,
+        "column": 2,
+        "end_line": 281
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_d486a25c2c73bea061300a3b",
+      "new_id": "sym_721e6cc437f2d087820b0d15",
+      "old_symbol": "NewUserExperienceEntry.Unknown0C",
+      "new_symbol": "NewUserExperienceEntry.Unknown0C",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 275,
+        "column": 2,
+        "end_line": 275
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 281,
+        "column": 2,
+        "end_line": 281
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_845a81d93b8a88f9b3b29df6",
+      "new_id": "sym_71c4efef78fe793402d2bedb",
+      "old_symbol": "NewUserExperienceEntry.Unknown10",
+      "new_symbol": "NewUserExperienceEntry.Unknown10",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 276,
+        "column": 2,
+        "end_line": 276
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 282,
+        "column": 2,
+        "end_line": 282
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_f8a75e8c9c81ef7520278238",
+      "new_id": "sym_5f54f3dc87daaaa7e2ea09de",
+      "old_symbol": "NewUserExperienceEntry.Unknown11",
+      "new_symbol": "NewUserExperienceEntry.Unknown11",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 277,
+        "column": 2,
+        "end_line": 277
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 283,
+        "column": 2,
+        "end_line": 283
+      },
+      "change": "location_shift_only",
+      "old_value": null,
+      "new_value": null,
+      "old_expression": null,
+      "new_expression": null
+    },
+    {
+      "old_id": "sym_f51d3076a6692ca59f16d832",
+      "new_id": "sym_b658169653527c94b3d7c2dd",
+      "old_symbol": ".announcementTemplateBlueFlame",
+      "new_symbol": ".announcementTemplateFlameFistWrench",
+      "old_location": {
+        "file": "v2/internal/bap/announcements.go",
+        "line": 15,
+        "column": 2,
+        "end_line": 15
+      },
+      "new_location": {
+        "file": "v2/internal/bap/announcements.go",
+        "line": 15,
+        "column": 2,
+        "end_line": 15
+      },
+      "change": "identifier_rename_same_value",
+      "old_value": "3184535630",
+      "new_value": "3184535630",
+      "old_expression": "0xbdd0284e",
+      "new_expression": "0xbdd0284e"
+    }
+  ],
+  "unmatched_old_ids": [],
+  "policy": "Name/location provenance only; source census, semantic cases, wire values and historical result scopes unchanged."
+}

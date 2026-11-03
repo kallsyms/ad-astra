@@ -1,0 +1,207 @@
+{
+  "id": "candidate-set-production-use001",
+  "current_source_pins": [
+    {
+      "path": "v2/internal/bap/squad_sensor_state.go",
+      "bytes": 6596,
+      "sha256": "50ec323d8fea3403be2fe9eb66d9c33d7bdbf765ed55975578cecab575f20b56"
+    },
+    {
+      "path": "v2/internal/bap/mission_population.go",
+      "bytes": 4950,
+      "sha256": "7bb77401fbfc7f87d5ac6c39ede16d32a13681dbcda143baade334de5629b83f"
+    },
+    {
+      "path": "v2/internal/bap/public_ambient_policy.go",
+      "bytes": 6293,
+      "sha256": "301291136bc518778dad6b66fd792479c06cfbfa105bbce745e4598bd6aff26b"
+    },
+    {
+      "path": "v2/internal/bap/public_world_state.go",
+      "bytes": 22106,
+      "sha256": "dc3dcc5a3d2ea808dc2c5f9c1f1ec381447e2e9321e7b55cf5230612890dbf4a"
+    },
+    {
+      "path": "v2/internal/bap/crotas_end_finale.go",
+      "bytes": 9004,
+      "sha256": "c705b909471e21cada4ebab530f59133ee58a0b4c4b2cd4f76ce6fe259d8186e"
+    },
+    {
+      "path": "v2/internal/bap/public_monitor_ambush.go",
+      "bytes": 14696,
+      "sha256": "dc9a77d9a887e400216d4744846072d3fef2ad2eb2db701e5f6f925fdf996bd8"
+    },
+    {
+      "path": "v2/internal/bap/eye_gate_lord_population.go",
+      "bytes": 12317,
+      "sha256": "5d8ed4c4840b7dab7de59fc4f8a751042947a58ea30da38d8538f0fb8b07c549"
+    },
+    {
+      "path": "v2/internal/bap/rising_tide_population.go",
+      "bytes": 11277,
+      "sha256": "09a890b534e311b85103871447d9c2ee16039929de5b48e91922eb0347a5bbb7"
+    },
+    {
+      "path": "v2/internal/bap/guardian_command_state.go",
+      "bytes": 14354,
+      "sha256": "ebad9713f5ed84ba7100760d6034d13be003fbaa6178f2dd29301e89180fb657"
+    },
+    {
+      "path": "v2/internal/bap/content/public_ambient_policy.json",
+      "bytes": 25352,
+      "sha256": "9555e2cc653e49e5f719cc146a3010830fe7368768bde668109c01c0178966d7"
+    }
+  ],
+  "reviewed_occurrences": [
+    {
+      "path": "v2/internal/bap/squad_sensor_state.go",
+      "line": 20,
+      "text": "MemberSelection     *SquadMemberSelection"
+    },
+    {
+      "path": "v2/internal/bap/squad_sensor_state.go",
+      "line": 40,
+      "text": "// SquadMemberSelection is native808015e1 at squad authority+40. Native"
+    },
+    {
+      "path": "v2/internal/bap/squad_sensor_state.go",
+      "line": 41,
+      "text": "// 0020de90/00247530 use CandidateSet to select one of the three authored"
+    },
+    {
+      "path": "v2/internal/bap/squad_sensor_state.go",
+      "line": 44,
+      "text": "type SquadMemberSelection struct {"
+    },
+    {
+      "path": "v2/internal/bap/squad_sensor_state.go",
+      "line": 45,
+      "text": "CandidateSet                    int8"
+    },
+    {
+      "path": "v2/internal/bap/squad_sensor_state.go",
+      "line": 49,
+      "text": "func (s SquadMemberSelection) write(w *SchemaBitWriter) error {"
+    },
+    {
+      "path": "v2/internal/bap/squad_sensor_state.go",
+      "line": 53,
+      "text": "}{{s.CandidateSet, 2}, {s.Unknown01, 2}, {s.Unknown02, 2}, {s.Unknown03, 3}} {"
+    },
+    {
+      "path": "v2/internal/bap/squad_sensor_state.go",
+      "line": 146,
+      "text": "w.WriteBit(s.MemberSelection != nil)"
+    },
+    {
+      "path": "v2/internal/bap/squad_sensor_state.go",
+      "line": 147,
+      "text": "if s.MemberSelection != nil {"
+    },
+    {
+      "path": "v2/internal/bap/squad_sensor_state.go",
+      "line": 148,
+      "text": "if err := s.MemberSelection.write(w); err != nil {"
+    },
+    {
+      "path": "v2/internal/bap/mission_population.go",
+      "line": 49,
+      "text": "CandidateSet         int8"
+    },
+    {
+      "path": "v2/internal/bap/mission_population.go",
+      "line": 69,
+      "text": "if len(counts) != len(definition.Members) || len(counts) == 0 || len(counts) > 8 || definition.CandidateSet < 0 || definition.CandidateSet > 2 {"
+    },
+    {
+      "path": "v2/internal/bap/mission_population.go",
+      "line": 73,
+      "text": "if count < 0 || count > 0 && len(definition.Members[i].Alternatives[definition.CandidateSet]) == 0 {"
+    },
+    {
+      "path": "v2/internal/bap/mission_population.go",
+      "line": 85,
+      "text": "state.MemberSelection = &SquadMemberSelection{CandidateSet: definition.CandidateSet}"
+    },
+    {
+      "path": "v2/internal/bap/public_ambient_policy.go",
+      "line": 21,
+      "text": "CandidateSet          int8   `json:\"candidate_set\"`"
+    },
+    {
+      "path": "v2/internal/bap/public_ambient_policy.go",
+      "line": 69,
+      "text": "if err != nil || policy.Index < 0 || policy.Name == \"\" || policy.CandidateSet != 0 ||"
+    },
+    {
+      "path": "v2/internal/bap/public_ambient_policy.go",
+      "line": 140,
+      "text": "// CandidateSet is an explicit native selection, not a search across arrays."
+    },
+    {
+      "path": "v2/internal/bap/public_ambient_policy.go",
+      "line": 144,
+      "text": "if len(category.Alternatives[policy.CandidateSet]) == 0 {"
+    },
+    {
+      "path": "v2/internal/bap/public_world_state.go",
+      "line": 379,
+      "text": "if len(category.Alternatives[candidate.policy.CandidateSet]) > 0 && budget > 0 {"
+    },
+    {
+      "path": "v2/internal/bap/public_world_state.go",
+      "line": 399,
+      "text": "command.MemberSelection = resourcePointer(SquadMemberSelection{CandidateSet: candidate.policy.CandidateSet})"
+    },
+    {
+      "path": "v2/internal/bap/crotas_end_finale.go",
+      "line": 90,
+      "text": "state.MemberSelection = &SquadMemberSelection{}"
+    },
+    {
+      "path": "v2/internal/bap/crotas_end_finale.go",
+      "line": 92,
+      "text": "state.MemberSelection.CandidateSet = 1"
+    },
+    {
+      "path": "v2/internal/bap/public_monitor_ambush.go",
+      "line": 137,
+      "text": "DesiredMemberCounts: &counts, MemberSelection: &SquadMemberSelection{CandidateSet: 0},"
+    },
+    {
+      "path": "v2/internal/bap/eye_gate_lord_population.go",
+      "line": 142,
+      "text": "squadState.MemberSelection = &SquadMemberSelection{CandidateSet: 0}"
+    },
+    {
+      "path": "v2/internal/bap/rising_tide_population.go",
+      "line": 152,
+      "text": "state.MemberSelection = &SquadMemberSelection{CandidateSet: 0}"
+    },
+    {
+      "path": "v2/internal/bap/guardian_command_state.go",
+      "line": 381,
+      "text": "if next.MemberSelection == nil {"
+    },
+    {
+      "path": "v2/internal/bap/guardian_command_state.go",
+      "line": 382,
+      "text": "next.MemberSelection = old.MemberSelection"
+    }
+  ],
+  "public_ambient_config_entries": 53,
+  "public_ambient_values": [
+    0
+  ],
+  "guards": [
+    "missionSquadCommands rejects CandidateSet<0 or>2 before indexing any member alternative or returning commands, including later nonzero-demand categories.",
+    "Public ambient policy loading requires exactly CandidateSet0; generated public commands retain that validated value.",
+    "Direct typed producers use0; Crota finale uses zero-valued struct or sets1. The retained-state merger preserves an old selection but does not introduce\u22121.",
+    "Current non-test typed Go/JS identifier and candidate_set use audit found no ordinary\u22121 emitter. Serializer still accepts\u22121 as an encoding value."
+  ],
+  "conclusion": "No production bug demonstrated. Do not tighten codec or change behavior based on the hypothetical later-category\u22121 address path.",
+  "limits": [
+    "This typed-producer audit does not reinterpret opaque historical raw capture replay or establish universal safety of all encodable states.",
+    "No runtime or new behavior test; production code unchanged."
+  ]
+}

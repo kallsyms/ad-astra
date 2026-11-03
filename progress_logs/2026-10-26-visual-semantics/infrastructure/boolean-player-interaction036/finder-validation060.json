@@ -1,0 +1,68 @@
+{
+  "id": "Boolean-linked-finder060-CPU-validation",
+  "status": "CPU-only preparatory reader; independent source review pending; no live paired result",
+  "source_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/finder-source060.json",
+      "sha256": "fe34e8796cc6c771bb72f7c5cb05fcf58bbb3472bac246806a925ac14edba073",
+      "bytes": 12858
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/read_receiver060.py",
+      "sha256": "3198427d5e32d5d1f6fd5ffdd5ab98097cdae144c09b730a541b8d55ccacb187",
+      "bytes": 16889
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/test_reader060.py",
+      "sha256": "a4c3798038b4f0520159ee2ad04a3076739e366815fc3cb5965880bca7eeec72",
+      "bytes": 9023
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/pair-prerequisites058.json",
+      "sha256": "55df62b70a9cd1902c882793675caa405aecb26644abb315e11dc21e88286fe5",
+      "bytes": 3355
+    }
+  ],
+  "source_span_reread": {
+    "canonical_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "spans": 22,
+    "all_raw_spans_byte_equal": true
+  },
+  "local_controls": {
+    "command": "python3 progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/test_reader060.py -v",
+    "exit_code": 0,
+    "test_methods": 8,
+    "seconds": 0.029
+  },
+  "actual_image_controls": {
+    "host": "a3950x",
+    "image": "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+    "name": "d1-infra-boolean-reader060-canary",
+    "command": "docker run --rm --network none --cpus 1 --memory 512m --volume /home/nickgregory/d1-visual-semantics-20261026/infrastructure/waypoint-kind053/reader060:/probe:ro --entrypoint python3 IMAGE /probe/test_reader060.py -v",
+    "exit_code": 0,
+    "test_methods": 8,
+    "seconds": 0.056,
+    "network": "none",
+    "GPU_devices_or_requests": false,
+    "actual_native_process": false,
+    "remote_three_file_hashes_equal": true,
+    "container_removed_on_exit": true
+  },
+  "controls": [
+    "Exact linked recipient with typed true and false; no guest writes/calls",
+    "Changed userdata generation, owner allocation marker, main-entity generation, component owner and bound target reference refuse",
+    "Owned observer body must map to exact logical observer identity",
+    "Missing/wrongtyped effective key, runtime type/Current mismatch and changed pool roots refuse",
+    "Nonzero independent block/delay and relationship not proved1 refuse",
+    "Native direct relationship and explicit two-resource definition fallback both exercised; absence refuses",
+    "Duplicate exact recipient and component-list cycle refuse",
+    "Native signed resource-index form independently distinguished from positive form",
+    "Last matching effective typed entry wins, including explicit false"
+  ],
+  "limits": [
+    "Sparse fake-memory fixtures validate the source-derived reader logic; they do not establish an installed live receiver or gameplay effect.",
+    "First reader supports relationship1 only through equal non-special signed codes, whether direct or native definition fallback; unequal-code matrix remains untraced/refused.",
+    "Actual cold S01 namespace/override provenance and normal paired peer/death context remain prerequisites before a treatment.",
+    "No new runtime/Go/inventory/semantic grade/retail label from this package."
+  ]
+}

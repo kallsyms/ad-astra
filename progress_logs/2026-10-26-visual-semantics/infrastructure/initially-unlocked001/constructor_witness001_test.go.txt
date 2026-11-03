@@ -1,0 +1,113 @@
+package bap
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+// The ordinary fresh-character constructor must carry authored initial node
+// defaults through storage and the actual inventory writer, without an import,
+// purchase, XP preparation or state rewrite. This is source-only policy proof.
+func TestInitiallyUnlockedFreshConstructor001(t *testing.T) {
+	dir := os.Getenv("D1_INITIALLY_UNLOCKED_DIR")
+	if dir == "" {
+		t.Skip("explicit output directory required")
+	}
+	ctx := context.Background()
+	store, err := db.Open(ctx, filepath.Join(t.TempDir(), "fresh.sqlite"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	account, err := store.ResolveRPCNAccount(ctx, "disposable-initial-policy", "fresh-titan", "Fresh Titan")
+	if err != nil {
+		t.Fatal(err)
+	}
+	scoped, err := store.WithAccount(ctx, account.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	created, err := scoped.CreateCharacter(ctx, db.CreateCharacterInput{Class: "titan", Race: "human"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	items, err := scoped.ItemsForCharacter(ctx, created.Character.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var striker *db.Item
+	for i := range items {
+		if items[i].Bucket == "subclass" && items[i].Container == "equipped" {
+			if striker != nil {
+				t.Fatal("multiple equipped subclasses")
+			}
+			striker = &items[i]
+		}
+	}
+	if striker == nil || striker.RawBAPKind != 33478 {
+		t.Fatal("fresh Striker identity missing", striker)
+	}
+	state, err := scoped.ItemTalents(ctx, striker.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if state.Grid != 132 || state.Progression != 109 || state.XP != [3]int32{} {
+		t.Fatal("fresh constructor did not preserve zero-XP grid", state)
+	}
+	var active []int
+	for index, value := range state.Nodes {
+		if value != 0 {
+			if value != 1 || (index != 9 && index != 12 && index != 24) {
+				t.Fatal("unexpected acquired default node", index, value)
+			}
+			active = append(active, index)
+		}
+	}
+	if len(active) != 3 || state.Nodes[0] != 0 ||
+		state.Abilities[2] != [3]int8{9, 0, 0} || state.Abilities[4] != [3]int8{12, 0, 0} ||
+		state.Abilities[3] != [3]int8{-1, -1, -1} {
+		t.Fatal("authored initial defaults or false Lift control changed", state)
+	}
+	patterns := investment.ActiveAbilityPatterns(state)
+	if patterns != [5]int8{-1, -1, 7, -1, 13} {
+		t.Fatal("initial default ability patterns changed", patterns)
+	}
+	payload, err := BuildAPIInventoryUpdate(ctx, scoped, created.Character.ID, 927)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var children []map[string]any
+	for _, parent := range list.Parents {
+		for _, child := range parent.Children {
+			children = append(children, map[string]any{
+				"parent_type": parent.Type, "parent_key": fmt.Sprintf("%016x", parent.Key),
+				"sequence": parent.Sequence, "token": fmt.Sprintf("%08x", child.Token),
+				"key": fmt.Sprintf("%016x", child.Key), "body_hex": hex.EncodeToString(child.Body),
+			})
+		}
+	}
+	raw, err := json.MarshalIndent(map[string]any{
+		"passed": true, "scope": "source-only authored fresh initialization policy",
+		"character": created.Character, "striker": striker, "stored_talents": state,
+		"initial_active_node_indices": active, "active_ability_patterns": patterns,
+		"whole_resource_list_hex": hex.EncodeToString(payload), "children": children,
+	}, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "constructor-output001.json"), append(raw, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

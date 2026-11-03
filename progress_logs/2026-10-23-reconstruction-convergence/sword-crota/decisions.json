@@ -1,0 +1,47 @@
+{
+  "baseline": "321cf163",
+  "activity": "sword-crota",
+  "proposed_reversals": 0,
+  "changes": [],
+  "decisions": [
+    {
+      "id": "retained-counter",
+      "prior_behavior_claim": "First AV retained2/3 after the third Prince because only successor-stage entry refreshed progress. Second pass adds final3/3 with OmitPhase, preserving active/retired state.",
+      "prior_report": "progress_logs/2026-10-23-mission-second-pass/sword-crota/README.md#implementation-and-runtime-checks",
+      "current_observation_evidence": "Current accessor counts three distinct clearedActors. Completed cleanup alone emits F32:21 Completed3/OmitPhase; checkpoint-reset does not. Four contacts/80samples show rapid HUD retirement, not a visibly proved3/3 frame. Independent source contract hash and installed objective binding rechecked.",
+      "proposed_behavior": "Retain final3/3 consistency delta without reactivation or new native-display claim.",
+      "classification": "corroborated",
+      "confidence": "High for retained-state consistency; native3/3 visibility remains unproved.",
+      "missing_discriminator": "Original retail objective-progress authority or a positive3/3 frame; not required to retain the qualified consistency correction.",
+      "validation": "Code/source pins match321cf163; original active/retired actual-writer comparisons and force-phase reactivation control inherit combined baseline.",
+      "behavior_path": ["first: retained2/3", "second: retained3/3 without phase update", "third: retain"],
+      "oscillation": "No proposed reversal; sampled lack of3/3 does not contradict a retained-state fix."
+    },
+    {
+      "id": "ordered-practice-princes",
+      "prior_behavior_claim": "First AV replaced earlier concurrent/any-order Princes with pickup→practice→three source-bound successive Princes; optional support nongating. Second retains it.",
+      "prior_report": "progress_logs/2026-10-22-story-av-pass/sword-crota/analysis.md",
+      "current_observation_evidence": "Re-viewed primary1572-1644/secondary642-750 show Kill Swarm Princes0/3 during practice before first Prince. Endings1706-1726/816-844 show automatic completion without Ghost/deposit. Secondary has a visible teammate. Source distinct actor/controller pairs remain separate despite shared member names.",
+      "proposed_behavior": "Retain existing objective during practice, ordered Prince admission and optional-support policy; do not revert from current evidence to the older native trial's concurrency.",
+      "classification": "corroborated",
+      "confidence": "High for observed objective/order context; exact hidden counts and release callbacks remain reconstructed.",
+      "missing_discriminator": "Qualified ordinary full allocation/terminal history and exact source callbacks; earlier concurrent-policy native acceptance does not supply this.",
+      "validation": "Current code and pinned source reread; existing practice/Prince-order/surviving-support and legacy migration controls inherited, no new native run.",
+      "behavior_path": ["pre-AV native policy: concurrent/any-order", "first AV: practice and successive Princes", "second: retain", "third: retain"],
+      "oscillation": "One earlier evidence-driven staging correction, no proposed flip-back. Historical native scope remains explicitly older."
+    },
+    {
+      "id": "earlier-music-and-native-gaps",
+      "prior_behavior_claim": "Third-Prince16 has unique source/positive media support; earlier2/4/8 are best-effort. Native State, omitted entrance-group joins and WizardF40 performance remain unrecovered.",
+      "prior_report": "progress_logs/2026-10-22-story-av-pass/sword-crota/analysis.md",
+      "current_observation_evidence": "The same four contacts keep16 in third-boss context; existing positive landmarks805.48-829.28 are support, not onset/command clocks. Earlier branches and local performance gain no discriminator. Secondary co-op and primary commentary cannot establish a complete solo census or missing audio.",
+      "proposed_behavior": "Retain bounded2/4/8/16 policy and native release, with earlier anchors unproved; no new group, duplicate performance, queue or timer.",
+      "classification": "unresolved",
+      "confidence": "High that no unique new producer/branch was recovered; existing policy is not certified exact retail timing.",
+      "missing_discriminator": "Original native music mask/State or source predicate for earlier stages; typed activation/identity join for omitted guards orF40 performance.",
+      "validation": "Music source fixture/contract pins and existing writer/music controls inherited; no re-fingerprinting or upgraded audio result.",
+      "behavior_path": ["first: inferred earlier masks, supported16, explicit gaps", "second: retain", "third: retain uncertainty"],
+      "oscillation": "No new behavior change; stable gaps remain gaps."
+    }
+  ]
+}

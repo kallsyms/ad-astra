@@ -1,0 +1,110 @@
+--- chain017-test
++++ chain019-test
+@@ -45,6 +45,36 @@
+ 	return blob
+ }
+ 
++func environmentHeroReturnEarnedInput(t *testing.T) []byte {
++	t.Helper()
++	blob, err := os.ReadFile("/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-earned019/source-master-d177.sqlite")
++	if err != nil {
++		t.Fatal(err)
++	}
++	if fmt.Sprintf("%x", sha256.Sum256(blob)) != "d1774151f7fa207378e056d8b988b9e3f0b56d06d5330e31a17719a1a3db4225" {
++		t.Fatal("earned source changed")
++	}
++	return blob
++}
++
++func environmentHeroReturnEarnedJoins(t *testing.T) []environmentHeroReturnCapturedFrame {
++	t.Helper()
++	blob, err := os.ReadFile("/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-earned019/native203-joins.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	if fmt.Sprintf("%x", sha256.Sum256(blob)) != "3630515a1265e1a1590724aa2cd6d17af1d96ea4f91b1c09cd57444be42be47d" {
++		t.Fatal("native203 join capsule changed")
++	}
++	var input struct {
++		Joins []environmentHeroReturnCapturedFrame `json:"joins"`
++	}
++	if err := json.Unmarshal(blob, &input); err != nil {
++		t.Fatal(err)
++	}
++	return input.Joins
++}
++
+ func environmentHeroReturnCapturedInputs(t *testing.T) environmentHeroReturnCapturedChain {
+ 	t.Helper()
+ 	blob := environmentHeroReturnPinnedInput(t, "requests.json", "81c28e623ea939af48b4f5fc7dfecf14fe2c4116d71a786b7946a53287ec27fd")
+@@ -68,7 +98,7 @@
+ 	t.Helper()
+ 	// Mirror the normal transport constructor, including a separate bound
+ 	// Server/Store view for each connection and its immutable account label.
+-	blob := environmentHeroReturnPinnedInput(t, "source-master.sqlite", "0da8f963a9fe91550864d4299ca02343c323946e66ccacaac8ac170e8bdb3c0d")
++	blob := environmentHeroReturnEarnedInput(t)
+ 	path := filepath.Join(t.TempDir(), "actual-owned.sqlite")
+ 	if err := os.WriteFile(path, blob, 0600); err != nil {
+ 		t.Fatal(err)
+@@ -78,12 +108,12 @@
+ 		t.Fatal(err)
+ 	}
+ 	t.Cleanup(func() { _ = root.Close() })
+-	store, err := root.WithAccount(t.Context(), "local-account")
++	store, err := root.WithAccount(t.Context(), environmentHeroReturnAccount)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	registry := NewRegistry()
+-	server := &Server{Role: "main", Store: store, Registry: registry,
++	server := &Server{Role: "main", Store: store, Registry: registry, LocalAccountBindings: map[string]string{"172.30.234.20": environmentHeroReturnAccount},
+ 		WorldHosts: worldhost.NewDirectory(worldwire.SockAddr{IP: [4]byte{172, 30, 234, 10}, PortLE: 3074})}
+ 	ctx, cancel := context.WithCancel(t.Context())
+ 	main := &Session{id: t.Name(), role: "main", remote: "172.30.234.20:4567", server: server,
+@@ -164,7 +194,7 @@
+ 	if main.metricsAccountID == "" {
+ 		environmentHeroReturnPersistTestSession(t, main)
+ 	}
+-	view, err := main.server.Store.WithAccount(t.Context(), "local-account")
++	view, err := main.server.Store.WithAccount(t.Context(), environmentHeroReturnAccount)
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -241,7 +271,7 @@
+ 	selections, gates := environmentHeroReturnReplayDirector(t, main, marker, beforeService)
+ 	s := environmentHeroReturnChainActivity(t, main, "actual-native-primary")
+ 	if s.server == main.server || s.server.Store == main.server.Store || s.server.Registry != main.server.Registry ||
+-		s.server.Store.DB() != main.server.Store.DB() || s.registryAccountID() != "local-account" || main.registryAccountID() != "local-account" {
++		s.server.Store.DB() != main.server.Store.DB() || s.registryAccountID() != environmentHeroReturnAccount || main.registryAccountID() != environmentHeroReturnAccount {
+ 		t.Fatal("harness did not preserve normal per-connection bound server/account identity")
+ 	}
+ 	original, err := ParseServiceSelectRequest(environmentHeroReturnFrameBytes(t, service))
+@@ -284,8 +314,8 @@
+ 		t.Fatal("actual service retry replaced the exact lease")
+ 	}
+ 	var native environmentHeroReturnCapturedFrame
+-	for _, frame := range fixture.Joins {
+-		if frame.Frame == 408 {
++	for _, frame := range environmentHeroReturnEarnedJoins(t) {
++		if frame.Frame == 528 {
+ 			native = frame
+ 		}
+ 	}
+@@ -293,7 +323,7 @@
+ 		t.Fatal("missing original owned native C03")
+ 	}
+ 	envelope, join, err := ParseSelectedAccountJoinRequest(environmentHeroReturnFrameBytes(t, native))
+-	if err != nil || join.Identity.AccountKey != 0x4000000007bad13f || join.Identity.CharacterKey != environmentHeroReturnCharacter {
++	if err != nil || join.Identity.AccountKey != 0x400000000abad13f || join.Identity.CharacterKey != environmentHeroReturnCharacter {
+ 		t.Fatal("captured native C03 is not the exact owned row3 identity", join.Identity, err)
+ 	}
+ 	originalJoin := join
+@@ -376,7 +406,7 @@
+ 		t.Fatal("auxiliary service displaced primary/launch intent")
+ 	}
+ 	// Rehash the immutable original after all queued-writer operations.
+-	_ = environmentHeroReturnPinnedInput(t, "source-master.sqlite", "0da8f963a9fe91550864d4299ca02343c323946e66ccacaac8ac170e8bdb3c0d")
++	_ = environmentHeroReturnEarnedInput(t)
+ }
+ 
+ // These refusal controls isolate the final ordinary lease boundary. The

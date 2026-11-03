@@ -1,0 +1,372 @@
+package bap
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+func restoredDreadPatrolMain(t *testing.T) *Session {
+	t.Helper()
+	fixture := os.Getenv("D1_EARNED_DREAD_RACE_FIXTURE")
+	if fixture == "" {
+		t.Fatal("private immutable DB fixture required for disposable restoration; checks must not skip")
+	}
+	data, err := os.ReadFile(fixture)
+	if err != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != "90801257ea78817b3802d09f5574e76b770dd9fe311972ae3d9437b52995c1e9" {
+		t.Fatal("original earned database differs", err)
+	}
+	path := filepath.Join(t.TempDir(), "disposable.sqlite")
+	if err := os.WriteFile(path, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	root, err := db.Open(t.Context(), path, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = root.Close() })
+	store, err := root.WithAccount(t.Context(), "generated-destination")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	main := &Session{id: "restored-main", role: "main", authenticatedAccountID: "generated-destination",
+		server: &Server{Store: store, Registry: NewRegistry(), RequireAuthentication: true}, lifetime: ctx,
+		outbound: make(chan outboundBatch, 8), conn: &storyPartialWriteConn{}, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	if _, err := store.UpsertActivitySession(t.Context(), db.ActivitySessionInput{ID: main.id, AccountID: "generated-destination", CharacterID: "generated-destination:titan-light8", Kind: "main"}); err != nil {
+		t.Fatal(err)
+	}
+	writerDone := make(chan struct{})
+	go func() {
+		defer close(writerDone)
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case batch := <-main.outbound:
+				err := main.writeMessages(batch.messages)
+				if batch.done != nil {
+					batch.done <- err
+				}
+			}
+		}
+	}()
+	t.Cleanup(func() { cancel(); <-writerDone })
+	main.server.Registry.register(main)
+	earnedDreadPatrolClaim.Lock()
+	earnedDreadPatrolClaim.main = nil
+	earnedDreadPatrolClaim.Unlock()
+	t.Cleanup(func() {
+		earnedDreadPatrolClaim.Lock()
+		earnedDreadPatrolClaim.main = nil
+		earnedDreadPatrolClaim.Unlock()
+	})
+	return main
+}
+
+func restoredDreadPatrolTableDigests(t *testing.T, main *Session) map[string]string {
+	t.Helper()
+	rows, err := main.server.Store.DB().QueryContext(t.Context(), "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var tables []string
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			t.Fatal(err)
+		}
+		tables = append(tables, name)
+	}
+	if err := rows.Close(); err != nil {
+		t.Fatal(err)
+	}
+	result := map[string]string{}
+	for _, name := range tables {
+		rows, err := main.server.Store.DB().QueryContext(t.Context(), `SELECT * FROM "`+strings.ReplaceAll(name, `"`, `""`)+`"`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		columns, err := rows.Columns()
+		if err != nil {
+			t.Fatal(err)
+		}
+		var records []string
+		for rows.Next() {
+			values := make([]any, len(columns))
+			pointers := make([]any, len(columns))
+			for i := range values {
+				pointers[i] = &values[i]
+			}
+			if err := rows.Scan(pointers...); err != nil {
+				t.Fatal(err)
+			}
+			encoded, err := json.Marshal(values)
+			if err != nil {
+				t.Fatal(err)
+			}
+			records = append(records, string(encoded))
+		}
+		if err := rows.Err(); err != nil {
+			t.Fatal(err)
+		}
+		if err := rows.Close(); err != nil {
+			t.Fatal(err)
+		}
+		slices.Sort(records)
+		encoded, err := json.Marshal(struct{ Columns, Rows []string }{columns, records})
+		if err != nil {
+			t.Fatal(err)
+		}
+		result[name] = fmt.Sprintf("%x", sha256.Sum256(encoded))
+	}
+	return result
+}
+
+func restoredDreadPatrolSnapshot(t *testing.T, main *Session) game.Snapshot {
+	t.Helper()
+	raw, err := main.server.Store.LoadGameState(t.Context(), earnedDreadPatrolInstanceID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var result game.Snapshot
+	if err := json.Unmarshal(raw, &result); err != nil {
+		t.Fatal(err)
+	}
+	return result
+}
+
+func restoredDreadPatrolOldHistory(t *testing.T, main *Session) map[string]string {
+	t.Helper()
+	result := map[string]string{}
+	for table, fields := range map[string]string{"game_events": "revision,event_json", "game_event_receipts": "event_id,revision"} {
+		rows, err := main.server.Store.DB().QueryContext(t.Context(), "SELECT "+fields+" FROM "+table+" WHERE instance_id=? AND revision<=68 ORDER BY "+fields, earnedDreadPatrolInstanceID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var records []string
+		for rows.Next() {
+			var one, two any
+			if err := rows.Scan(&one, &two); err != nil {
+				t.Fatal(err)
+			}
+			data, err := json.Marshal([]any{one, two})
+			if err != nil {
+				t.Fatal(err)
+			}
+			records = append(records, string(data))
+		}
+		if err := rows.Err(); err != nil {
+			t.Fatal(err)
+		}
+		if err := rows.Close(); err != nil {
+			t.Fatal(err)
+		}
+		data, err := json.Marshal(records)
+		if err != nil {
+			t.Fatal(err)
+		}
+		result[table] = fmt.Sprintf("%x", sha256.Sum256(data))
+	}
+	return result
+}
+
+func freshRestoredDreadPatrolPrimary(t *testing.T, main *Session) (*Session, SelectedAccountRequest) {
+	t.Helper()
+	account, character, err := main.accountProjectionState(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	accountKey, _ := parseHexUint64(account.ParentKeyHex)
+	characterKey, _ := parseHexUint64(character.RuntimeKeyHex)
+	ctx, cancel := context.WithCancel(main.lifetime)
+	primary := &Session{id: "fresh-restored-primary", role: "activity", server: main.server,
+		authenticatedAccountID: main.authenticatedAccountID, lifetime: ctx, outbound: make(chan outboundBatch, 8)}
+	main.server.Registry.register(primary)
+	if err := primary.issueActivityServiceLease(nil); err != nil {
+		t.Fatal(err)
+	}
+	token := primary.currentServiceToken()
+	join := SelectedAccountJoin{ServiceToken: binary.BigEndian.Uint64(token[:]), Identity: SelectedAccountJoinIdentity{
+		AccountKey: accountKey, CharacterKey: characterKey, HardwareID: [8]byte{9, 8, 7, 6, 5, 4, 3, 2}, ConnectionIdentity: 981234,
+	}}
+	body, err := join.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := NewSelectedAccountRequest(token, SAJoinRequest, body, 0)
+	if err := primary.observeResourceJoin(t.Context(), request.Marshal()); err != nil {
+		t.Fatal(err)
+	}
+	if primary.selectedCore != nil {
+		t.Fatal("fresh C03 was pre-admitted")
+	}
+	t.Cleanup(func() {
+		cancel()
+		primary.mu.Lock()
+		primary.stopSensorIdle()
+		if primary.selectedCore != nil {
+			primary.selectedCore.Publication.stop()
+		}
+		primary.mu.Unlock()
+	})
+	runCheckpointExpiryRequest(t, primary, request)
+	return primary, request
+}
+
+func selectRestoredDreadPatrol(t *testing.T, main *Session) *activityInstance {
+	t.Helper()
+	if _, err := main.resourceActivity.selectActivity(dreadPatrolSelection); err != nil {
+		t.Fatal(err)
+	}
+	if err := main.selectMissionInstance(t.Context(), true, 4321, dreadPatrolSelection); err != nil {
+		t.Fatal(err)
+	}
+	return main.missionInstance()
+}
+
+func publishRestoredDreadPatrolCurrent(t *testing.T, primary *Session, join SelectedAccountRequest, ordinal int32) {
+	t.Helper()
+	runCheckpointExpiryRequest(t, primary, NewSelectedAccountRequest(join.ServiceToken, SASendClientHeartbeat, []byte{0}, 0))
+	current := worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{
+		Index: 152, Ordinal: ordinal, Hash: EmptyDefinitionHash, Kind: 1}}, State: resourcePointer(int8(0))}
+	runCheckpointExpiryRequest(t, primary, postResetPreloadRequest(primary, current))
+}
+
+// All input bodies here are offline admission controls, not native observations.
+func TestDreadPolicy085ClaimPreservesPreparedFixtureOnce(t *testing.T) {
+	main := restoredDreadPatrolMain(t)
+	before := restoredDreadPatrolSnapshot(t, main)
+	tables := restoredDreadPatrolTableDigests(t, main)
+	id, err := main.earnedDreadPatrolLaunchID(t.Context(), dreadPatrolSelection, earnedDreadPatrolOwner, "unused-random-id")
+	if err != nil || id != earnedDreadPatrolInstanceID || !reflect.DeepEqual(before, restoredDreadPatrolSnapshot(t, main)) ||
+		!reflect.DeepEqual(tables, restoredDreadPatrolTableDigests(t, main)) {
+		t.Fatal("claim changed the explicit prepared fixture", id, err)
+	}
+	if _, err := main.earnedDreadPatrolLaunchID(t.Context(), dreadPatrolSelection, earnedDreadPatrolOwner, "duplicate"); err == nil {
+		t.Fatal("earned launch claimed twice")
+	}
+}
+
+func TestDreadPolicy085CurrentAdmissionRequiresFreshReadyStartedAndBeacon(t *testing.T) {
+	main := restoredDreadPatrolMain(t)
+	before := restoredDreadPatrolSnapshot(t, main)
+	history := restoredDreadPatrolOldHistory(t, main)
+	activity := selectRestoredDreadPatrol(t, main)
+	if !reflect.DeepEqual(before, activity.game.Snapshot()) {
+		t.Fatal("baseline current source open changed prepared state")
+	}
+	primary, join := freshRestoredDreadPatrolPrimary(t, main)
+	core := primary.selectedCore
+	if !core.earnedDreadPatrolRestore || core.Startup != nil || core.Story.Ready || core.Story.Started ||
+		core.Definition.InitialInsertion != 152 || core.Definition.InitialSpawnHash != EmptyDefinitionHash {
+		t.Fatal("fresh admission reused old native readiness or wrong source insertion")
+	}
+	publishRestoredDreadPatrolCurrent(t, primary, join, 152)
+	if !core.ClientSceneInitialized || core.Story.Ready || core.Story.Started {
+		t.Fatal("Current alone supplied player readiness")
+	}
+	runCheckpointExpiryRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 19, 1, true, false))
+	if !core.Story.Ready || core.Story.Started {
+		t.Fatal("Ready-only did not preserve independent Started requirement")
+	}
+	runCheckpointExpiryRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 19, 2, true, true))
+	after := activity.game.Snapshot().State
+	for _, key := range []string{"beacons", "scoutComplete", "raceComplete", "huntGroup", "destroyedBlights", "bossKill", "bossQuota", "stats", "completed", "interrupted"} {
+		if !reflect.DeepEqual(before.State[key], after[key]) {
+			t.Fatal("ordinary restoration changed an earned fact", key, before.State[key], after[key])
+		}
+	}
+	if !core.Story.Started || after["phase"] != "plant1" || after["scene"] != "mausoleum" || after["raceArmed"] != false ||
+		after["raceCharge"] != float64(0) || len(after["raceCheckpoints"].(map[string]any)) != 0 || after["needsRestore"] != false {
+		t.Fatal("ordinary restore retained transient race or skipped new beacon1", after)
+	}
+	if !reflect.DeepEqual(history, restoredDreadPatrolOldHistory(t, main)) {
+		t.Fatal("admission changed original67 events or explicit migration68")
+	}
+}
+
+func TestDreadPolicy085RefusesChangedOwnerSnapshotOrActualJournal(t *testing.T) {
+	for _, change := range []string{"owner", "snapshot", "journal"} {
+		t.Run(change, func(t *testing.T) {
+			main := restoredDreadPatrolMain(t)
+			switch change {
+			case "owner":
+				main.authenticatedAccountID = "foreign-account"
+			case "snapshot":
+				if _, err := main.server.Store.DB().ExecContext(t.Context(), "UPDATE game_instances SET state_json=state_json||' ' WHERE id=?", earnedDreadPatrolInstanceID); err != nil {
+					t.Fatal(err)
+				}
+			case "journal":
+				if _, err := main.server.Store.DB().ExecContext(t.Context(), "UPDATE game_events SET event_json=event_json||' ' WHERE instance_id=? AND revision=27", earnedDreadPatrolInstanceID); err != nil {
+					t.Fatal(err)
+				}
+			}
+			before := restoredDreadPatrolTableDigests(t, main)
+			if _, err := main.earnedDreadPatrolLaunchID(t.Context(), dreadPatrolSelection, earnedDreadPatrolOwner, "unused"); err == nil {
+				t.Fatal("accepted changed fixture", change)
+			}
+			if !reflect.DeepEqual(before, restoredDreadPatrolTableDigests(t, main)) {
+				t.Fatal("refusal mutated database")
+			}
+		})
+	}
+}
+
+func TestDreadPolicy085WrongCurrentOrPrematureStartedRefuses(t *testing.T) {
+	for _, test := range []struct {
+		name                         string
+		worldOrdinal, contentOrdinal int32
+		started                      bool
+	}{{"world-index-is-not-content-map", 19, 19, false}, {"wrong-content-map", 152, 1, false},
+		{"Started-before-Ready-publication", 152, 19, true}} {
+		t.Run(test.name, func(t *testing.T) {
+			main := restoredDreadPatrolMain(t)
+			activity := selectRestoredDreadPatrol(t, main)
+			primary, join := freshRestoredDreadPatrolPrimary(t, main)
+			publishRestoredDreadPatrolCurrent(t, primary, join, test.worldOrdinal)
+			before := activity.game.Snapshot()
+			core := primary.selectedCore
+			rows := runCheckpointExpiryRequest(t, primary, startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), test.contentOrdinal, 1, true, test.started))
+			// The ordinary player-readmission handler may acknowledge this
+			// native player report after Input. That does not authorize the
+			// private cold lifetime's Ready publication. Inspect the actual
+			// output rather than treating shared player flags as our latch.
+			for _, row := range rows {
+				if row.RowKind != SASensorAuthUpdate {
+					continue
+				}
+				parsed, err := parseSensorInitializationRecords(row.Body)
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, record := range parsed.Records {
+					if record.Key != core.lifetimeSensorKey() {
+						continue
+					}
+					value, err := readActivityLifetimeRecord(record.initialSensorRecord)
+					if err != nil || value.Phase == ActivityLifetimeReady {
+						t.Fatal("unqualified world/player tuple published private cold Ready", value, err)
+					}
+				}
+			}
+			after := activity.game.Snapshot()
+			for _, field := range []string{"beacons", "scoutComplete", "raceComplete", "raceCharge", "huntGroup", "destroyedBlights", "bossKill", "stats", "completed"} {
+				if !reflect.DeepEqual(before.State[field], after.State[field]) {
+					t.Fatal("unqualified readiness changed an earned/unearned fact", field)
+				}
+			}
+		})
+	}
+}

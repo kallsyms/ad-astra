@@ -1,0 +1,86 @@
+{
+  "case_id": "P07-F32-reserved-group-mask-001",
+  "semantic_case_ids": ["presentation::PlayerObjectiveState.PlayerMask"],
+  "source_ast_ids": ["sym_7fab2177d95c58e2da6b4cac"],
+  "status": "source_plan_only_not_built_not_run",
+  "field": "PlayerObjectiveState.PlayerMask",
+  "legacy_alias": "Unknown2C0",
+  "representation": "Optional signed int32, XOR-0x80000000 wire encoding; native runtime +0x3d0. Keep the current name through the trial.",
+  "claimed_meaning": "Select reserved membership GROUPs for objective presentation. This is not a family12 ordinal or an assumed player-pool bit.",
+  "source_contract": {
+    "files": [
+      "v2/internal/bap/objective_player_mask.go",
+      "v2/internal/bap/selected_account_host_state.go",
+      "v2/internal/bap/public_events.go",
+      "v2/internal/bap/public_world_state.go",
+      "v2/internal/bap/destination_feedback_publication.go",
+      "v2/internal/bap/story_delivery.go"
+    ],
+    "native": [
+      "001dac78 joins owned player HardwareID to reserved GROUP indices 0..18.",
+      "003a68c0 / 003a6a48 project selected GROUP bits through native player +0x04 into the local player-pool eligibility mask; authored categories 1 and 5 read this gate.",
+      "The category0 Restoration objective bypasses this gate and is not an eligible sensitivity fixture."
+    ],
+    "durable_source_evidence": [
+      "captures/ps3/analysis/20261015-hud-countdown/category-eligibility-evidence.json",
+      "captures/ps3/analysis/20261015-hud-countdown/category-eligibility-native.txt",
+      "captures/ps3/analysis/20261015-guardians-linked/native-evidence.json"
+    ],
+    "limit": "Prior captures and native/source findings qualify a hypothesis and fixture; they are not a current visual pass."
+  },
+  "fixture": {
+    "catalog": "moon_world",
+    "current_index": 8,
+    "map_bubble": 1,
+    "state_hash": "337a19a3",
+    "site_id": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+    "objective": "25211add:32:0",
+    "capture_source": "25211add:4:41",
+    "authored_config": "80d5e2b8",
+    "authored_config_sha256": "3574022d26ffbf11ee579ce50668729ef8d438bcb21c9d4ee95983bdaee9a598",
+    "authored_category": 1,
+    "phase": "Existing naturally scheduled publicEventDeploy; already successfully published to the exact CurrentWorld owner. Do not enter defense or interact with Ghost.",
+    "deadline": "Keep the source's original 60-second deploy deadline. Require at least 15 seconds left before capture and finish the precomputed contrast before expiry.",
+    "historical_fixture_receipt": "../infrastructure/moon-fixture-qualification-receipt.json",
+    "historical_db": "/mnt/srv/tmp/d1-sleeper-warsats-20261015/final-archive-2030/server-final-all-planets.sqlite",
+    "historical_db_sha256": "cadfd5ef01ca95c431bf60f1a2fa872ffde784821ba31cedf3dad7562dfdc46d",
+    "required_extraction": "Extract only account pair-leader and its owned selected pair-leader:generated-destination:titan-light8 into a new single-tenant disposable DB using the typed copy path. Never bind the six-account historical DB to unscoped authentication.",
+    "character": "Disclosed research Exo masculine Titan level40/Light300, runtime key 2000000021f35ec8. Native Moon-card access is still a fresh acceptance boundary; historical progression is not earned in this trial.",
+    "runtime": "Existing leased row4 custom protocol34 RPCS3, Vulkan, LLVM PPU/SPU, private profile/network235. No historical credentials/profile/cache copy. Use own warm cache; coordinate any Moon first-world shader compile with environment.",
+    "safe_route": "tools/input_examples/routes/moon_patrol_warsat_approach.json",
+    "safe_wait": "Qualified approach floor [-296.3833618,-348.9523621,-0.8055197], yaw4.63/pitch0, about 11m north of landing center. A 3.6m landing-center wait killed a prior Guardian and is excluded.",
+    "disclosure": "Assisted guarded known-route travel and, if needed, fixed guard-qualified vitality refresh are HUD setup. No event completion, earned progression, combat or reward claim."
+  },
+  "membership_acceptance": [
+    "Freeze original C03 join and latest S0b membership from the actual CurrentWorld connection; decode schema80800e98 identity and schema808009ed reserved/connected masks with exact uint64 identifiers encoded as strings.",
+    "Join the admitted identity's first8 HardwareID bytes to exactly one reserved GROUP below19; require its connected and reserved bits and no duplicate reserved HardwareID. Log equality/digests in compact receipts, not credentials.",
+    "Independently read the guard-qualified owned native player identity and native player +0x04 GROUP index; match its HardwareID/character identity to C03/S0b. The native player-pool index and family12 ordinal remain distinct.",
+    "Require the fresh server localObjectivePlayerMask to equal exactly 1<<that observed GROUP, rather than assuming GROUP0 from a historical solo run."
+  ],
+  "private_hook": {
+    "source": "Separate private copy of the immutable c3fa source; no production flags or API.",
+    "callpoint": "activityInstance.publishPublicEvent, after actual CurrentWorld admission/scene owner checks, before its ordinary players early-return and typed command preparation.",
+    "state": "One unexported event-local pointer; it is not checkpoint JSON. Fixed private atomic request path and exclusive case journals. No goroutine, fabricated Primary binding, a.sockets entry or parallel network writer.",
+    "operations": "capture; publish desired mask equal to captured GROUP bit or zero, with exact expected previous mask; explicit restore to captured GROUP bit. Every request binds exact session/activity/current/hash/epoch/admission generation/event occurrence/deadline/GROUP and short expiry.",
+    "only_field": "Override only the generated PlayerObjectiveState.PlayerMask and its existing publishedPlayers bookkeeping. Require stable already-published deploy phase/wave/owner so site.commands emits only this F32. Keep authored phase, presentation, target, demand, deadline, percent, capture reset and rewards unchanged.",
+    "writer": "Use destinationFeedbackRowsLocked and ordinary sendSelectedAccountResponsesAndWait. Attach existing missionPublicationReceipt with exact immutable CurrentWorld owner/current/epoch/membership/state guard, checked by actual pre-write and whole-write callbacks. Writer takes Session.mu and normal PublicWorld.mu only; never reacquire the activity mutex.",
+    "journal": "Exclusive durable planned intent before retention/publication; final receipt records requested and actual typed F32, generated row body/hash/context and actual receipt.written. Original closed S05 remains the independent wire witness. An uncertain write blocks new probe requests; no blind frozen-row retry.",
+    "normal_covariate": "Source timer SampleTick/RemainingTicks and sensor sequence advance normally against the same original deadline; record exact native fields/timing. Mask is the only independently assigned experimental field.",
+    "cleanup": "Explicit restore is mandatory. On scope or deadline change, stop the override and let the ordinary source own successor state; do not label that an A restoration. Preserve uncertainty and stop on any partial write or guard failure."
+  },
+  "short_batch": [
+    "Prepare all commands, reader, unique screenshots and restoration before boot. Qualify actual account, Moon Director card, Current8, input displacement, traffic and category1 resource link; stop on a missing prerequisite.",
+    "Use the qualified route before scheduling deploy; keep clear of the landing center. After real deploy settles, inspect original F32 and membership/native identity. Require visible original timer and enough remaining deadline.",
+    "Capture exact context. Publish unchanged actual GROUP mask A-control; independently review full frame and native timer eligibility before dependent B.",
+    "Publish zero B; independently capture full frame plus guard-qualified resource/runtime eligibility samples. Expected scoped effect is timer suppression; absent/inconclusive pixels do not prove nonvisual semantics.",
+    "Restore captured GROUP mask A2 immediately; capture the timer's return with elapsed time and native eligibility samples. Stop on failed restoration, scope change or an unclear baseline.",
+    "Freeze original trace/DB/logs and screenshot hashes under unique case/phase names, stop only owned runtime, and analyze offline. No additional count/timer semantics or event completion trial."
+  ],
+  "focused_checks_before_build": [
+    "Baseline source publishing remains unchanged with no private request.",
+    "Reject Primary role, wrong Current/hash/epoch/generation/owner, duplicate or disconnected GROUP, stale deadline and changed event occurrence without retaining or sending a probe field.",
+    "Requested zero changes only F32.PlayerMask relative to the same normal generated command; restore and unchanged controls retain all other fields. Stable override survives ordinary callbacks without changing event phase/deadline or capture demand.",
+    "Actual writer guard rejects replaced owner/current/membership after enqueue; planned receipt precedes publication, and transport failure is journaled as uncertain and blocks a new request."
+  ],
+  "completion_limit": "A successful test would establish category1 local GROUP eligibility only. It would not establish all authored categories, per-player identity semantics, ObjectiveCount, Guardians Linked, ProgressSource, unrelated waypoint fields or one-to-one group/player membership."
+}

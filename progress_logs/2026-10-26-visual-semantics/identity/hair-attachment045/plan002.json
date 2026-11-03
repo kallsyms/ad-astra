@@ -1,0 +1,56 @@
+{
+  "id": "identity-hair-selected-attachment045-plan",
+  "date": "2026-10-31",
+  "status": "Offline feasibility complete; no patch build or runtime started",
+  "question": "Does the exact palette-bound Hair1 draw produce a nonempty head-region color change, and what actual stencil bit2/depth eligibility exists immediately before it?",
+  "why_this_can_answer": "Copying actual Vulkan color-A/color-B/depth/stencil images before and after the exact guarded draw would measure surviving output, rather than only matching program/input buffers. A color delta identifies the selected draw contribution; a globally missing required stencil bit would establish rejection. Neither result by itself verifies a HairColor field name or final screenshot composite.",
+  "exact_base": {
+    "host": "epyc2",
+    "source": "/tmp/d1-visual-semantics-20261026/rpcn34/source",
+    "source_VKDraw_sha256": "40bacbe5f1df11132c62c7e78e84fa3a2fec07a1e0f11838775e04cec8972b47",
+    "original_warm_build": "/tmp/d1-visual-semantics-20261026/rpcn34/owned/build",
+    "build_bytes_rounded": "356MiB",
+    "source_bytes_rounded": "479MiB",
+    "known_binary_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "binary_receipt": "/tmp/d1-visual-semantics-20261026/rpcn34/owned/rpcn34-binary.sha256",
+    "builder": "d1-visual-semantics-rpcn34-build-20261026 exited0/PID0",
+    "builder_image": "sha256:04f6ff76fcc5cee58dfd627b8405996b0388eebdea0c9f377e091531a601ae3e",
+    "compiler": "clang++-22; Ninja; existing /opt/llvm; PCH disabled",
+    "source_provenance": "infrastructure/rpcn34/protocol-compatibility-audit.json and source-change-receipt.json establish the retained RPCN34 source stage. Local macOS .d1/rpcs3-src has many unrelated diagnostics and will not be copied as the build base."
+  },
+  "minimal_patch": {
+    "files": [
+      "rpcs3/Emu/RSX/VK/VKDraw.cpp"
+    ],
+    "base_change": "Add one opt-in, replay-only, one-shot selected-attachment probe around the existing VKGSRender::end geometry emission. Preserve RRCv6, thread::capture_frame default behavior, all shader/ROP values and RPCN/PINE/GDB source unchanged.",
+    "reuse": "Adapt the already existing local first-CEB Vulkan aspect readback: render-target memory_barrier/get_surface, push/pop layouts, vk::buffer host-visible-coherent allocation, color helper and separate raw depth/stencil aspect vkCmdCopyImageToBuffer. Do not enable unrelated Apple diagnostics.",
+    "pre": "After normal depth/color write barriers and before resource binding/draw emission, close any render pass and queue pre copies without flushing. Emit the existing draw normally afterward.",
+    "post": "After every original emit_geometry subdraw and m_rtts.on_write, close the pass and queue post copies, then hard-sync/map once. This avoids a pre-draw command-buffer flush that could invalidate bound program/descriptor state.",
+    "lifetime": "Keep all readback buffers alive through the single post-draw completion. Check image/surface identity and dimensions both phases; do not change renderer values.",
+    "output": "Four native aspects (A, B, depth, stencil) per phase plus one numeric metadata sidecar and exact selected FP bytes. Native format/row length/aspect recorded; no assumed depth.f32 or color channel ordering."
+  },
+  "guards": {
+    "enabled_only": "Explicit own output directory plus arm file; require g_fxo named_thread<rsx_replay_thread> exists, using the same existing type check as Emulator::BootRsxCapture/stop. No game session is eligible.",
+    "draw": "Raw shader program0dd6a1c1 / program offset0dd6a1c0, original2016B program expected; index address05aa494e, DMA10, aggregate721, known input mask/format tuple, clip1024x624 and targetA+B13. Record actual code bytes for external exact96093a\u2026 confirmation before interpreting output.",
+    "attachments": "Require actual local colorA ce8e0000, colorB cde10000 and depth cf400000; source raw offsets independently recovered in capture-prerequisites001.json. Bound surface/image handles, compatible color bytes-per-pixel, depth z24s8-compatible4B aspect, stencil8bit, one layer/depth1 and samplecount1. Refuse unsupported format/MSAA instead of guessing.",
+    "caps": "Exactly one selected aggregate draw, no more than64MiB total raw readback, expected1024x624 extent; no repeated frame sampling or target search. Output staging is remote/NAS; no full local media copy.",
+    "initialization": "RRC command531 explicitly clears the same depth/stencil target with mask3 and packed value00000004 before draw7094. This gives a recorded initial stencil bit2=1, not proof of its surviving per-pixel state. Color attachments do not have a corresponding retained clear here, so original-frame color equivalence remains a separate gate."
+  },
+  "isolated_build": {
+    "root": "epyc2:/tmp/d1-visual-semantics-20261026/identity-hair-attachment045 (new owned root)",
+    "method": "Copy only356MiB warm build preserving mtimes (reflink if supported). Bind original source read-only at /rpcs3, with one separately stored patched VKDraw.cpp bound read-only over that single file. Bind only the new build root writable at /owned. Reuse exact builder image and dependencies read-only. No shared source/build/runtime replacement.",
+    "budget": "At most6 C++ build workers and16GiB memory; separate from Go slots. Host currently64 CPUs and186GB free. First inspect ninja dry-run; expect selected translation unit plus link. Stop before an unexpected broad rebuild.",
+    "output": "New private binary and patch/source/base receipts; leave fe2b binary and original profile/cache/controller leases untouched."
+  },
+  "bounded_runtime_after_build_review": {
+    "mode": "Replay the retained immutable hair-rsx001/capture.rrc.gz, with fresh own profile/cache in an isolated GPU container and network disabled. No RPCN credentials, game/account DB, server or gameplay field actions.",
+    "control": "Standard rpcs3ctl start --boot-path /run/input/capture.rrc.gz --extra-arg=--rsx-capture makes the existing boot target the capture option value. Use the ordinary qualified AMD renderer recipe only after explicit GPU coordination, then normal rpcs3ctl screenshot/stop and PID0 closure.",
+    "limits": "One baseline replay and one selected diagnostic pass are sufficient initially. Require actual renderer/input/capture match; compare overall replay head/scene to retained original as a replay diagnostic. Any missing-state or materially different replay remains scoped, with no original-frame equivalence or visual field pass.",
+    "analysis": "Compute pre-stencil(bit2), exact pre/post A/B differences, changed-pixel bounds, depth/stencil changes and a standalone raster plot from the native-format metadata. No compositor reconstruction or synthetic field output."
+  },
+  "next_review": "Root reviews this concrete plan before any C++ build. Implement the one-file overlay and review exact diff/ninja actions next; no expensive build has run.",
+  "evidence": {
+    "file": "capture-prerequisites001.json",
+    "sha256": "01cbe5d59445b99e1a422beff3be02cd249686a709fe154dd7aaf62e7bbd82bf"
+  }
+}

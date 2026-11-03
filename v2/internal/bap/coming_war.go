@@ -61,7 +61,7 @@ func comingWarDefinition() activityDefinition {
 			"base": {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"investigate", "survive"}},
 			// Authored resident0 group ad82cd01 is the upper entrance already
 			// qualified by the native panel passage trial, before the descent.
-			"airfield": {Scene: checkpointScenePolicy{Index: 0, Registry: storyCommonRegistry, EntryPhaseIndex: 5, SpawnPointName: comingWarAirfieldEntranceSpawn}, Phases: []string{"ship"}},
+			"airfield": {Scene: checkpointScenePolicy{Index: 0, Registry: storyCommonRegistry, EntryPhaseIndex: 5, SpawnGroupName: comingWarAirfieldEntranceSpawn}, Phases: []string{"ship"}},
 		}, 4*time.Second, comingWarLifetime),
 	}
 }
@@ -179,7 +179,7 @@ func comingWarLifetime(phase int32) ActivityLifetimeState {
 	if phase == 5 {
 		// The normal Playing objective and post-reset reconstruction retain
 		// the same authored entrance group as the checkpoint Initial lifetime.
-		checkpointScenePolicy{Index: 0, SpawnPointName: comingWarAirfieldEntranceSpawn}.applySpawnOverride(&life)
+		checkpointScenePolicy{Index: 0, SpawnGroupName: comingWarAirfieldEntranceSpawn}.applySpawnOverride(&life)
 	}
 	return life
 }

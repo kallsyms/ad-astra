@@ -567,7 +567,7 @@ func checkpointLoad(epoch byte, state int8, publicationClock int32, phase int8, 
 	if target {
 		reference = WorldLoadReference{Unknown00: 1, Index: current.Index, Hash: current.Hash}
 	}
-	return (MembershipLoadState{Epoch: epoch, Phase: state, Counter: publicationClock, GoalPhase: phase, Goal: reference}).Marshal()
+	return (MembershipLoadState{Epoch: epoch, Phase: state, Unknown04: publicationClock, GoalPhase: phase, Goal: reference}).Marshal()
 }
 
 // Schema80800c21 is WorldResetState (historically Extra), with mandatory

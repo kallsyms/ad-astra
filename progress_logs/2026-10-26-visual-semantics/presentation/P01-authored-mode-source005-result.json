@@ -1,0 +1,33 @@
+{
+  "status": "bounded_source_outcome_no_runtime",
+  "Restoration": {
+    "source_tag": "80cc3a29",
+    "native_definition_offset": 1124,
+    "remote_receipt": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/P01-authored-mode-source005/receipt.json",
+    "payload_sha256": "07bde4a08c246914c5b83274bbf923294e24317676edd9232961a2feea1a0a4c",
+    "matches_catalog_provenance": true,
+    "row_count": 1,
+    "rows": [
+      {
+        "index": 0,
+        "offset": 1264,
+        "mode_raw": 0,
+        "bytes": "e196dd18811c9dc54846579b811c9dc500000000"
+      }
+    ],
+    "outcome": "No differing-mode row in this reviewed package candidate; do not repeat mode0 or guess a new row. This does not prove all loaded revision bytes."
+  },
+  "Moon": {
+    "source_evidence": "captures/ps3/analysis/20261015-guardians-linked/native-evidence.json",
+    "source_tag": "80d5e2b8",
+    "source_sha256": "3574022d26ffbf11ee579ce50668729ef8d438bcb21c9d4ee95983bdaee9a598",
+    "definition_schema": "80802993",
+    "definition_offset": 1124,
+    "row_index": 0,
+    "row_offset": 1264,
+    "row_hex": "1268ddff748ffb92c04ab88e811c9dc500030600",
+    "mode_at_row_plus11": 3,
+    "native_consumption": "003a6c90..003a6c9c reads row+11 into waypoint+1;0057b610..648 tests that exact signed mode and map/source match, jumping0057b734 before candidate creation for mode3/match."
+  },
+  "bounded_decision": "Use only this source-grounded Moon mode3 lead for a new plan; no arbitrary mode/hash/row sweep."
+}

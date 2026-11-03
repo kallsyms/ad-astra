@@ -1,0 +1,71 @@
+{
+  "id": "moving-observer108",
+  "scope": "Shared opt-in read-only moving telemetry; no runtime/native or field-grade claim.",
+  "CLI": "python3 tools/rpcs3ctl.py memory actor --physics-component <previously discovered explicit component> --expect-owner <full generation> --observe-motion",
+  "design": "Initial stationary discovery is unchanged. Repeated mode reads use no arena scan: fresh owned actor poses bracket one body batch; full selected-player generation, component owner/pointer tuple, body slot, process/start/UUID and final root are rechecked. Motion history is reported, not used as relocation eligibility.",
+  "unavailable_interval": "Body outside fresh actor-position bracket returns motion_observation.coherent=false with raw body/root diagnostics; no missing-body or identity-loss conclusion. Owner/pointer/lifetime drift still refuses.",
+  "relocation_guards_held": {
+    "physics_snapshot": {
+      "byte_equal_to_HEAD": true,
+      "sha256": "f6b094de6eb0267bf17a94148b9094a4da9f44d70956777234ce31d49c65f926"
+    },
+    "relocation_lifetime": {
+      "byte_equal_to_HEAD": true,
+      "sha256": "927a4afbf9620087d63302b0349430f9cf62b625313bf4ca40faab93393b836f"
+    },
+    "relocation_readback": {
+      "byte_equal_to_HEAD": true,
+      "sha256": "2edec7e1cd03cb52c5d2f5eb88b708eed43b9b53998a043a7e24760e30ed2b66"
+    }
+  },
+  "default_actor_path_byte_equal_to_HEAD_after_removing_new_read_only_branch": true,
+  "existing_prior_change_preserved": "Prior independently accepted sole-candidate actor-reference correction remains outside this change. No live/frozen donor files were replaced.",
+  "tests": {
+    "local_command": "python3 - <<'PY'\nimport unittest\nsuite=unittest.TestSuite()\nfor pattern in ['test_motion_observer.py','test_memory_readback.py','test_actor_control.py']:\n suite.addTests(unittest.defaultTestLoader.discover('tools/tests',pattern=pattern))\nresult=unittest.TextTestRunner(verbosity=1).run(suite)\nraise SystemExit(not result.wasSuccessful())\nPY",
+    "methods": 29,
+    "local": "PASS0.040s",
+    "actual95d8": "PASS0.051s; networknone/readOnly/1CPU/512MiB, no GPU/PINE/profile/cache/native mounts",
+    "meaningful_controls": [
+      "Fresh pose after movement during prior discovery; no repeated scan.",
+      "Moving history observed but original relocation helper still rejects it.",
+      "Same-slot foreign generation, late component header/body pointer and process/root changes refuse.",
+      "Unbracketed motion explicitly unavailable; malformed bounds/nonfinite body refuse.",
+      "CLI forbids position/angle writes and implicit/unknown component/owner before PINE.",
+      "Existing relocation/readback/foreign-candidate tests remain passing."
+    ]
+  },
+  "documentation_excerpt": {
+    "path": "tools/README.md",
+    "text": "For continuous **read-only** navigation telemetry, first discover the component\nwhile stationary, then reuse its explicit address and full owner generation:\n\n```sh\npython3 tools/rpcs3ctl.py memory actor --physics-component <component-address> \\\n  --expect-owner <full-owner-handle> --observe-motion\n```\n\nThis mode takes fresh actor poses around each body read and rechecks the full\nowner and component/body pointers. It never scans the arena or permits writes.\n`motion_observation.coherent=false` marks an unavailable position interval;\nretain its diagnostics. Moving histories do not imply a missing body, and this\nmode never establishes relocation readiness. Relocation's stationary, posture,\nexpected-position and write-journal requirements remain unchanged.",
+    "sha256": "a9129ec81d6821e85bf36439ab38fe4eb4e29dba57c6e8fbd2db224047c49cff"
+  },
+  "pins": [
+    {
+      "path": "tools/rpcs3_memory.py",
+      "bytes": 45573,
+      "sha256": "d80fbc28ad1e6b511124b44e5db648b3bfd571adcff0cb4ca7daa8bc55895d06"
+    },
+    {
+      "path": "tools/tests/test_motion_observer.py",
+      "bytes": 7873,
+      "sha256": "63a80e73a6e7cbce18b6ef8e79c214456118696db7a44f9ad64f228b3b42e18a"
+    },
+    {
+      "path": "tools/tests/test_memory_readback.py",
+      "bytes": 11510,
+      "sha256": "66ff1a13833ba8f31bef30590d12ff3061742a36d0b9af43b80e7ffc416d2c28"
+    },
+    {
+      "path": "tools/tests/test_actor_control.py",
+      "bytes": 19638,
+      "sha256": "6c50ea21d6a0858d0810455f74fa9635e298d3c8c985a122b3fcbc6ce7787ddc"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/moving-observer108/actual-image-controls108.json",
+      "bytes": 4113,
+      "sha256": "1255e34dd8669f9efc65fbaf37375b5c1fd2cab9bead41ac6d97d07a958b5df6"
+    }
+  ],
+  "no_hot_copy_or_new_native": true,
+  "no_Go_job": true
+}

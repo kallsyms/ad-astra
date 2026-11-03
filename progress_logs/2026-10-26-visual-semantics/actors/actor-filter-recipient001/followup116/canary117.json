@@ -1,0 +1,91 @@
+{
+  "status": "PASS",
+  "image": "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+  "cid": "3d12b74eda3241e0739d72b4cc4bfa9ac8086ebd9945d26629d101f397b6a326",
+  "argv": [
+    "docker",
+    "create",
+    "--name",
+    "d1-actor-predicate117-cpu-canary",
+    "--network",
+    "none",
+    "--runtime",
+    "runc",
+    "--cpus",
+    "1",
+    "--memory",
+    "512m",
+    "--pids-limit",
+    "64",
+    "--read-only",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--tmpfs",
+    "/tmp:rw,size=16m",
+    "-e",
+    "PYTHONDONTWRITEBYTECODE=1",
+    "-e",
+    "PYTHONPATH=/run/tools:/run/observer",
+    "-e",
+    "NVIDIA_VISIBLE_DEVICES=void",
+    "--mount",
+    "type=bind,src=/dev/shm/d1-actor-predicate117-canary,dst=/run/observer,readonly",
+    "--mount",
+    "type=bind,src=/dev/shm/d1-device-channels110-234/tools,dst=/run/tools,readonly",
+    "--entrypoint",
+    "python3",
+    "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+    "-c",
+    "import rpcs3ctl,rpcs3_assist_probe,rpcs3_transition_state,rpcs3_memory,read_lair_player_reference; import unittest; suite=unittest.defaultTestLoader.discover(\"/run/observer\",pattern=\"test_recipient117.py\"); result=unittest.TextTestRunner(verbosity=2).run(suite); raise SystemExit(not result.wasSuccessful())"
+  ],
+  "start": 1793669921.7125018,
+  "end": 1793669921.8890193,
+  "network": "none",
+  "runtime": "runc",
+  "devices": [],
+  "device_requests": null,
+  "nano_cpus": 1000000000,
+  "memory": 536870912,
+  "final_state": {
+    "Status": "exited",
+    "Running": false,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 0,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-11-03T01:38:41.729245753Z",
+    "FinishedAt": "2026-11-03T01:38:41.863675418Z"
+  },
+  "files": [
+    {
+      "name": "canary117.stderr",
+      "bytes": 1353,
+      "sha256": "ad6741a71e3d533f020a0a463b587c8e063ce76708351171095383b6b1af9cbd"
+    },
+    {
+      "name": "canary117.stdout",
+      "bytes": 64,
+      "sha256": "38da9696fd490c67b28b86063f5871d8c1ef376c8873c6f3c0eaf5818c5463db"
+    },
+    {
+      "name": "read_lair_player_reference.py",
+      "bytes": 22115,
+      "sha256": "c88a68fbac645c044408c3ccaa5291496ce94cd454512633e07a9c07d65d2f20"
+    },
+    {
+      "name": "test_recipient117.py",
+      "bytes": 9478,
+      "sha256": "4978b51e7a91a014389868ccf1531c02f4c5896d225aec085c971f2b0716db66"
+    },
+    {
+      "name": "read_recipient117.py",
+      "bytes": 17091,
+      "sha256": "715728a28eb1a3a822aa03438fd574b710b810b5c66ff1d9c0c667c27fa3ecb3"
+    }
+  ]
+}

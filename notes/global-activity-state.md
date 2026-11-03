@@ -22,20 +22,20 @@ The most important load-critical fields found so far are:
 handle `0x80800e76`. Its wrapper reaches body handle `0x80800b8f`, static root
 `0x0118f5ac`. The body schema's native stride is exactly `0x658`.
 
-The active Ghidra types are:
+The native object boundaries are:
 
 ```text
 GlobalActivityStateDecoded1624                 0x658
   HostActivityBubbleState84                    0x054
   uint32 initialWorldControllerSliceOrdinal    0x004
   uint32 initialWorldControllerSliceKey        0x004
-  uint32 field5c                               0x004
+  uint32 activityResourceChecksum              0x004
   GlobalActivityStateTail1528                  0x5f8
 
 GlobalActivityStateTail1528
   valid/padding                                0x004
   GlobalActivityStateVariableMap1204           0x4b4
-  uint32 variableMapStateHash                  0x004
+  uint32 unknown518                            0x004
   bool/padding                                 0x004
   uint64 worldserverTimeSecondsSince1970       0x008
   GlobalActivityStateOptionalIndexList204      0x0cc
@@ -50,6 +50,14 @@ Generated field metadata usually reports the cumulative native end offset,
 not the member's start offset. For example, root field 4 reports `0x14` but
 the four-byte value begins at native `+0x10`. Nested schema stride is the
 reliable way to recover the member boundary.
+
+The required u32 at `+0x518` is `Unknown518` in Go, retaining JSON
+`VariableStateHash`. The [bounded native and naming
+review](../progress_logs/2026-10-26-visual-semantics/infrastructure/variable-state-hash032/source-review032.json)
+confirms that the native constructor initializes it to `811c9dc5` and the
+examined paths store or forward it. The old `variableMapStateHash` annotation
+did not establish an algorithm or decision consumer. Its meaning and indirect
+effects remain unresolved.
 
 ## Complete Tower Wire Decode
 
@@ -70,7 +78,7 @@ The fixed prefix is common to the longer activity bodies:
 | `0x063..0x262` | `+0x014` | `0,0,0,0,0,-1...` | 64 signed bubble-state selectors |
 | `0x263..0x26c` | `+0x054` | biased 10-bit value `24` | initial world-controller slice ordinal; may also encode the startup insertion choice |
 | `0x26d..0x28c` | `+0x058` | `0x811c9dc5` | paired initial slice key; empty FNV in Tower and plausibly the spawn-point identifier |
-| `0x28d..0x2ac` | `+0x05c` | `0xdf967705` | activity-specific hash/value, exact role unknown |
+| `0x28d..0x2ac` | `+0x05c` | `0xdf967705` | activity-resource compatibility checksum |
 | from `0x2ad` | `+0x060` | nested handle `0x80800cc5` | `GlobalActivityStateTail1528` |
 
 For the 13-entry Tower tail, the remaining fields land at these exact bit
@@ -94,6 +102,14 @@ positions:
 These bit positions after the variable map are Tower-specific. Adding map
 entries or selecting a wider value schema shifts every following wire field;
 the native offsets remain fixed.
+
+The [native checksum validation](../progress_logs/2026-10-26-visual-semantics/infrastructure/resource-checksum001/source-proposal001.json)
+at `00272a78` compares `+0x5c` with the resolved activity asset's header word
+`+8+4*role`. A mismatch reports error5 with the literal `activity checksum
+mismatch` and skips that role's bubble reconciliation. An unresolved `-1` asset
+defers the comparison. This supports the serving name `ResourceChecksum`; it
+does not establish a CRC/hash algorithm or an independently authored visual
+parameter. No invalid-checksum gameplay trial is needed for this source role.
 
 A corpus pass over all 25 tracked `decrypted_bap.jsonl` files found kind-`0x01`
 global-activity-state bodies in 19 files. Every decoded optional-index count
@@ -143,6 +159,18 @@ notification in `CommitWorldControllerActivityClientState` at `0x00335dac`.
 
 This makes the count and all 64 selectors replay-sensitive even when two
 captures happen to contain the same bytes.
+
+The accepted [cold Tower contrast](../progress_logs/2026-10-26-visual-semantics/infrastructure/environment-consumer-batch006/result017.json)
+qualifies only resource-map slot2: State[2] `0 / -1 / 0` changed the same
+guarded doorway route from Hangar map2/Current16 with visible Roni 55-30, to
+map0/Current0 with a ghostlike view, then restored the normal Hangar and Plaza
+round trip in a fresh process. Complete initial native records differed only
+in that selector and WorldServerTime. The shared earlier request0 was retained
+in the chronology; only A/A2 superseded it with request16. This establishes
+the exact cold map-selection consequence, not a graceful disabled barrier,
+hot-update behavior, other selector meanings or a production defect. Guarded
+travel, fresh lifetimes, owned compiled-cache reuse and the disclosed opaque
+physics-word difference remain part of the evidence scope.
 
 ## Typed Activity Variable Map
 
@@ -203,13 +231,21 @@ high-confidence recovered name: the readable preimage comes from the string
 corpus, while the hash, type, value, and Tower placement are independently
 present in D1 data.
 
-The same key has broader D1-native context. Startup-global tag `0x80b1a06d`
-(class/ref `0x80802951`) contains 52 occurrences of a typed
-`0x808007cb / 0xb3e043b7` bool assignment, all with value false, among
-other gameplay tuning variables such as the independently resolved
-`ability_recharge_rate_scalar`. This supports a layered model: startup/global
-records establish defaults and an activity initializer can override a key,
-as Tower does by setting idle controllers allowed.
+The same key has broader D1-native context. The qualified startup-global
+`0x80b1a06d` payload (class/ref `0x80802951`, SHA256
+`f34c3749d4ff9622e9c2aaedd0e49663c2f1bc3f4199369aa513d215e4e8b3ec`)
+contains **53** typed `0x808007cb / 0xb3e043b7` Boolean assignments, all false.
+This count applies to that exact payload, alongside other gameplay tuning
+variables such as the independently resolved `ability_recharge_rate_scalar`.
+Selected initializers and the later S01 map form distinct layers; Tower's
+initializer supplies this key with true.
+
+The [bounded native review](../progress_logs/2026-10-26-visual-semantics/environment/boolean-key-consumer-review001.json)
+has not joined this key to a decision reader. The recovered name and the
+initializer values do not prove gamepad-inactivity behavior: the known native
+input-watchdog path reads controller mode, input ages and configured thresholds,
+but no edge from this key was established. This is not an unused-field finding;
+keep the recovered label and the consumer gap separate.
 
 Tower has 13 bool entries; only `allow_idle_controllers` is true in the
 examined state. The Venus example has 14 entries, including the two 16-byte
@@ -255,6 +291,114 @@ Most importantly, none of the four matching activity initializer rows
 contains any of the shared twelve anonymous bool keys. Those keys are added by
 the authoritative selected-account/world service from another source; they
 are not local activity defaults embedded in these package rows.
+
+### Normal Personal-Respawn Real Recipient
+
+[Root review 207](../progress_logs/2026-10-26-visual-semantics/environment/personal-respawn-cold-accepted-013.json)
+qualifies one keyed Real consumer: cold initial `0x1f8692de` values 3 and 7
+reach the native current/effective maps and initialize the unrestricted personal
+death counter to 90 and 210 at 30 Hz. Original Guardian Down images show a
+countdown and then ready. These are game-clock seconds for this recipient;
+`ActivityVariableValue.Real` remains a generic IEEE-754 scalar with no universal
+units. The native authored baseline is 5; the disclosed private initial hook
+changes only this keyed input while preserving the original S01 siblings apart
+from the ordinary fresh-session timestamp.
+
+A2 restores native value 3 but has no repeated death/countdown, so a full visual
+3/7/3 return is unverified. The prior hot S01 resend reached the wire while the
+current mirror/effective map retained the old state; this cold result does not
+establish hot-update application. Darkness/co-op keys, F34 wipe timing, other
+keyed Real recipients and exact wall-clock duration remain separate. Final
+cleanup stops the temporary process/core and restores configuration; no live
+recovery of effective default 5 is claimed.
+
+One separate [keyed Boolean source
+consumer](../progress_logs/2026-10-26-visual-semantics/environment/keyed-boolean050/consumer-review050.json)
+is now joined for `7005ebae`, whose existing FNV1 label is
+`join_in_progress_dead`. The installed startup asset has four exact typed true
+assignments. At `003ab830`, an effective-map lookup validates the native Boolean
+type before reading its payload. With common F16 Phase3, an existing pending
+player bit and the F34/map restriction predicate, true selects `0071c020`, which
+initializes the personal/revive counters. Separate companion `62da8b8a` can select
+that branch without the restriction predicate; it has no independent result in
+this review. Nearby getters for `7ea192d2` and `9cb6c092` are different bindings.
+
+This is a source contract, with no actual join, dead-player presentation or
+countdown observation. It does not qualify another Boolean key, establish a
+universal polarity, or resolve the `allow_idle_controllers` consumer gap.
+
+The [accepted SpawnOverrideSlice contrast](../progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/paired-result019.md)
+qualifies a separate normal personal-respawn selector. At Spire/Current8 with
+explicit group `4fbe0667` and actual nonempty player fallback `e65d6fee`, slice8
+keeps the gantry group; slice-1 takes the native fallback getter and produces
+the lower landing. Both complete selected calls join the full player identity,
+selection-time fallback and passed group to actual respawn C12/journal receipts
+and fresh owned bodies. Independent F16 decoding isolates offset4c8.
+
+This uses a disclosed synthetic initial lower spawn from the same earned Cayde
+snapshot, typed owned-weapon preparation, bounded ammo refill and ordinary
+controller death/respawn. The source trace uses static PPU diagnostics; LLVM is
+restored afterward. Other positive slices, groups, maps and spawn modes remain
+unqualified, and no earned checkpoint, completion, reward or other field grade
+follows. Postlanding fallback alone is not the selection-time witness.
+
+The `Initial0` and `Ready1` lifetime labels describe observed server startup
+stages. The [retained normal startup association](../progress_logs/2026-10-26-visual-semantics/environment/lifetime-startup089/meaning-limit089.json)
+joins complete phase0→1→3 records with owned, explicitly present F12 feedback.
+Distinct native numeric0/1 meanings remain unqualified by the
+[bounded callback/getter review](../progress_logs/2026-10-26-visual-semantics/environment/lifetime-startup089/native-boundary090.json).
+Packet/feedback ordering alone is not phase-specific visible validation.
+
+The [accepted PhaseIndex notification contrast](../progress_logs/2026-10-26-visual-semantics/environment/phase-index021/result026.md)
+qualifies conditional native body recreation. After ordinary selfrocket death
+at the normal Crota entrance, typed effective `6fe14f01=true`, no avatar and
+`0071aba4=false` are measured before one isolated index0→1 publication. A new
+owned body and visible revive/firstperson follow without Square; the held-index0
+control stays down until ordinary Square. All other F16 authority fields remain
+held, including the entrance phase/hash/map/spawn tuple. This is synthetic
+notification validation, not Abyss progression or numeric phase-array selection.
+No transient action52/kind3 was sampled and no `player.respawned` mission event
+was emitted in the treatment. The native body recreation and original images
+support the effect; ordinary manual-respawn telemetry and companion fields
+remain separate.
+
+The [accepted lifetime Boolean pair](../progress_logs/2026-10-26-visual-semantics/environment/lifetime-boolean027/result027.md)
+isolates inline `SensorParameter.Boolean` at `6fe14f01`. Both legs separately
+stage a one-entry F16 parameter while alive and read the final effective map
+before ordinary death and the later index0→1 notification. False stays down
+with no native avatar through the measured samples; true recreates an owned
+body with a visible revive and firstperson return without Square. The complete
+407-bit original stage and index records differ only at the Boolean payload
+bit; all other effective-map words match. Source ordering matters: the callback
+notifies an index change before rebuilding changed parameters, so those writes
+cannot be combined. This qualifies that key and recipient only, with the
+synthetic entrance tuple held. It does not qualify the separate S01 Boolean
+declaration, other keys, transient kind3 observation or mission respawn telemetry.
+The false leg's last native sample is 16.675 seconds after the original index
+record, followed by ordinary Square at 19.674 seconds; it is not a 20-second
+post-index hold.
+
+The [cold S01 Boolean observation](../progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/result083.md)
+separately qualifies `ActivityVariableValue.Boolean` through key `6fe14f01`.
+Complete original S01 false/true values reach the live options copy and final
+explicit `80800004` effective map, with later F16 parameter/modifier layers
+empty. After real rocket death, the same complete 341-bit index0→1 notification
+leaves false without an avatar through the measured samples, while true
+recreates a new owned body and first-person view without Square. This is bounded
+observation: fresh A used initial checkpoint ordinal-1 and restarted B used0;
+world time also differs. It is not an isolated Boolean-only pixel contrast or
+an A2 restoration. No server `player.respawned` event accompanied the native
+recreation. Other keys, joining-counter/paired-revive decisions, typed variants
+and the distinct F16 parameter declaration retain their own scopes.
+
+The [separate lifetime hash source path](../progress_logs/2026-10-26-visual-semantics/environment/lifetime-phasehash028/proposal028.json)
+qualifies reporting context only. The common F16 hash is stored at snapshot
+`+b1b8`; both dispatch parents pass snapshot`+8`, so the encoder copies that
+same word from relative`+b1b0` into a generated kind`0x25` outbound object.
+Snapshot filling is probability/configuration gated. This source chain does
+not establish an emitted report, its schema or retail field label, or an
+authored phase selector/rendered effect. `PhaseHash` retains its current name
+and native visual N, separately from the accepted index/Boolean effects.
 
 ### The Shared 12-Boolean Block
 
@@ -485,9 +629,14 @@ is sampled close to activity creation, but do not prove that creation time is
 its semantic type. Related-build Bungie schemas consistently name the
 analogous activity-host value `worldserver_time/seconds_since_1970`, and
 persist a universe-owned `global_time`; see
-`notes/newer-bungie-types-cross-title-re.md`. It remains the strongest known
-server-supplied per-instance input related to the fixed replayed Tower time of
-day, but the renderer/lighting consumer has not yet been proven.
+`notes/newer-bungie-types-cross-title-re.md`. The field is a server-supplied
+per-instance timestamp. Native `001d9038` adds elapsed simulation
+seconds to estimate absolute server time, and its immediate caller `002fc8f0`
+can normalize that estimate into a repeating phase with a supplied period. The
+period, indirect registration and visible binding remain unresolved; this does
+not establish a relation to Tower daylight. See the current conclusion and
+[bounded consumer proof](../progress_logs/2026-10-26-visual-semantics/environment/native-server-time-reader/consumer-proof.md)
+in the Tower time investigation.
 
 ## End-To-End Sink Chain
 
@@ -553,7 +702,7 @@ focused interpretations for the three prefix members:
 | --- | --- |
 | `+0x54 initialWorldControllerSliceOrdinal` | runtime initial-slice ordinal, plausibly selected by the insertion-point index |
 | `+0x58 initialWorldControllerSliceKey` | paired slice/spawn key; related-build candidate is initial spawn-point name |
-| `+0x5c field5c` | initial slice-set name or initial phase name |
+| `+0x5c activityResourceChecksum` | D1 directly validates the resolved asset header; the earlier related-build phase/slice-name guess is superseded |
 
 The D1 1.24 state-2 caller obtains this persistent object through `0x001da240`
 and reads `+0x54/+0x58` at `0x00352678/0x0035267c` before calling world-
@@ -568,8 +717,25 @@ setter received `0x48`, directly confirming this wire-to-native path for the
 projected target as well. The valid run-380 repeat did not reach producer
 `0x00354240`, localizing the next blocker to world-controller ordinal
 resolution/readiness/state gating after the setter. The exact resource-facing
-distinction among insertion point, slice set, and spawn remains unresolved;
-retain the generic `+0x5c` name.
+distinction among insertion point, slice set, and spawn remains unresolved for
+the `+0x54/+0x58` pair. The separate `+0x5c` checksum recipient is established
+by the validation above.
+
+The current Go field for `+0x58` is `ReferenceHash`, retaining the legacy JSON
+key `SpawnHash`. The [native reference path and compatibility
+checks](../progress_logs/2026-10-26-visual-semantics/infrastructure/reference-hash-name031/result-proposal031.json)
+establish its independent hash operand: `00352138` stores it at pending
+reference `+4`, the transition swaps the pending and active records, and normal
+C15 reports the current/requested reference hashes. The server also echoes
+later `Current.Hash` into this field. A native spawn-selection relationship
+remains unresolved; F16 named spawn-group validity does not establish S01 input
+validity. The `+0x54` operand is now `ReferenceIndex`, retaining JSON
+`InsertionPoint`. Native bootstrap copies that operand to both reference
+members; later production echoes `Current.Index`, while the dormant
+`CurrentReference` API branch still copies `Ordinal`. The [naming
+correction](../progress_logs/2026-10-26-visual-semantics/infrastructure/reference-index-name034/result-proposal034.json)
+preserves that behavior and does not make general C15 `Ordinal` and `Index`
+equivalent or establish a spatial insertion-point effect.
 
 Run 382 resolved the readiness half of that ambiguity. At the fifth exact
 target global row, ordinal `0x48`'s table entry changed from
@@ -1013,8 +1179,9 @@ python3 tools/decode_bap_schema_bits.py \
   records semantically; none occurs in the 19 tracked decrypted files that
   contain global-activity-state bodies.
 - Recover names for the remaining variable-map FNV hashes.
-- Prove whether `worldserverTimeSecondsSince1970` feeds lighting directly or seeds a
-  later world-controller/random-state object.
+- Recover the actual period and visible/content binding of the repeating-phase
+  caller at `002fc8f0`; establish any additional lighting or seed consumer of
+  `worldserverTimeSecondsSince1970` independently.
 
 ## Guarded Event Producer And Activity-Service Settling
 

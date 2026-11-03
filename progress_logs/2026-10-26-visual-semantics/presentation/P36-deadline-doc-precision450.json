@@ -1,0 +1,12 @@
+{
+  "id": "P36-deadline-doc-precision450",
+  "created_unix": 1793562908.2556841,
+  "path": "tools/README.md",
+  "before_sha256": "788d137f0a2e35eafae7ceec52a095dcd739316c81fd98b76269253c9289d603",
+  "after_sha256": "1ec1d47bbd643b80aab9a31906e775d0b472a1f6162cbd58da560e94a6881029",
+  "exact_before": "The request deadline also bounds the five-second publication context and stays\non the queued receipt's admission guard. An expired queued write or frozen retry\ncannot encrypt, write or acknowledge the frame. Expiry cannot recall bytes from\na transport write that has already begun; retain that partial-write uncertainty.\n",
+  "exact_after": "The publication context uses the request deadline with a five-second cap on\ncaller waiting. The queued receipt retains the explicit request deadline: expiry\nat guard admission refuses encryption and frozen retries. Processing admitted\nbefore expiry, including encryption and batch assembly, can finish later; expiry\ncannot recall pending bytes or bytes already handed to the transport.\n",
+  "scope": "Documentation-only precision after independent review; Go/templates and final447 executed tests/staticcheck remain unchanged.",
+  "correction": "446's write-refusal wording means expired-at-guard admission only. There is no second explicit deadline check between encryption/assembly and io.Copy; already admitted processing may complete late. The5s cap bounds caller context, whereas queued guard retains explicit requestdeadline.",
+  "limits": "No hard physical-write cutoff, recall, source replay or general transport redesign is claimed."
+}

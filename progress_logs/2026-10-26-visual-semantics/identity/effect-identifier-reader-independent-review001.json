@@ -1,0 +1,135 @@
+{
+  "id": "identity.effect-identifier-reader-independent-review001",
+  "created_utc": "2026-10-29T00:06:23.234314+00:00",
+  "status": "bounded-source-and-offline-reader-contract-clear; no-material-finding",
+  "canonical_case": "actors::go.bap.PlayerEffectFilterPredicate.Identifier",
+  "source_ids": [
+    "sym_cd32d024f5b951208bbf3374"
+  ],
+  "reviewed_artifacts": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/effect-identifier-source-review001.json",
+      "sha256": "9baf367a459e303958180bc51cacfc4d5521a3302ed398838436b6846c285f09"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/effect-identifier-plan001.json",
+      "sha256": "68fc8a1f423cea3277e910bb31936788438a9c606a5444ece233cf378e04a23c"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/effect-identifier-reader-source-addendum001.json",
+      "sha256": "75b82c932c09b10c93f4f6e38d2d8137d2f2d98690df3830427bb47fee0f300d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/effect-identifier-reader-preflight001.json",
+      "sha256": "d178c0086b598d40d4c32574b2533d2e94172d9327dd9449b00e01399eed6dfd"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/read_player_effect_identifiers.py",
+      "sha256": "4f48500bd411b38e4d3556c50e1d2789c7022d482aefd0f73c3025dee0e319d1"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/preflight_player_effect_identifiers.py",
+      "sha256": "51dbf85e66dd8a563efbd633f7ecac52eb6b0224b307b80fd8848d0f646a0265"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/effect-identifier-source001/borrowed-prefix-windows001.json",
+      "sha256": "cf76c6e249c9a9662f6294c677e154de47d7aecfb80839e4ba12f49a296e5ad3"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/effect-identifier-source001/80aac612_ref-8080058a_type-10_subtype-00.bin",
+      "sha256": "af65c39500d524ec3176ea132233e4f54ae1d7968236d30604721f0d860e6460"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/effect-identifier-source001/8108e0f8_ref-80800861_type-10_subtype-00.bin",
+      "sha256": "3d4434ee2e1b3d11ca117ebacd9cd51f8ece794ef09845daeb23f979bdf7495c"
+    }
+  ],
+  "independent_pristine_check": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/effect-identifier-pristine-check001.json",
+    "sha256": "bc83794cc4af1dfe96852fc079080a0269d43ddc35867fb42606de6ca0865808",
+    "result": "All8new exact source windows plus4existing chain/conversion prefixes match current pristine c096 through ELF64 big-endian PT_LOAD mapping. No Ghidra query, guest or host runtime access."
+  },
+  "independent_offline_execution": {
+    "command": "python3 progress_logs/2026-10-26-visual-semantics/actors/preflight_player_effect_identifiers.py",
+    "exit_code": 0,
+    "tests": 24,
+    "failures": 0,
+    "runtime_seconds_reported": 0.006,
+    "scope": "Sparse synthetic runtime scaffolding with exact retained176B metadata and1192B component bytes; no current receiver availability claim."
+  },
+  "source_checks": [
+    {
+      "entries": [
+        "00581308",
+        "001fbfd0"
+      ],
+      "finding": "Exact Player predicate path uses01a1d720 iterator/full guardian at playerrow+54, entityhead+3c, loaded query018f2580 and option1; mode0 initialized explicitly. Caller still must source-bind supplied guardian/context to the independently owned candidate."
+    },
+    {
+      "entries": [
+        "001fbbe0",
+        "001fb910"
+      ],
+      "finding": "Positive object pool compacts SLOT to ROOT. Flags mask0x2 is read at ROOT; next handle is read from original SLOT+14. Complete80800906 blob/parser uses definitionview+1c, not arbitrary class metadata or stride-as-extent."
+    },
+    {
+      "entries": [
+        "001fb9a4",
+        "001fc4e4"
+      ],
+      "finding": "Option1 tests read16(ROOT+14+2*signed16(row0)) & row.low16, skipping masked rows initially and on advance. Reader0..63 mask-index guard is explicitly diagnostic; refusal never means native absence."
+    },
+    {
+      "entries": [
+        "001fbca0",
+        "001fbdb4"
+      ],
+      "finding": "Mode0 selects greatest CURRENT signed row+8, with strict greater-than comparison, first-on-tie and INT_MIN sentinel. It advances only the selected record. Unselected INT_MIN current rows remain separately reported; native exhaustion is not falsely described as every unmasked row invoked."
+    },
+    {
+      "entries": [
+        "001fbaf4",
+        "00204754",
+        "005813e4"
+      ],
+      "finding": "Six-word export conversion preserves sourcehandle/definitionview/metadatahandle plus ownobject/runtimeoffset/class. Invoker receives resolved metadata and own runtime object+exportoffset. Definition view and callback definitionRoot are distinct."
+    },
+    {
+      "entries": [
+        "00291dc0",
+        "004a0cb4"
+      ],
+      "finding": "Own metadata relative table+38/+3c controls method/member adjustment. Reader validates exact callback004a0cb4/TOC01891798 then reads adjustedThis resource/offset, resolves signed asset bank, validates embedded8080255d and obtains definitionRoot+54. It does not use exportview+54."
+    },
+    {
+      "entries": [
+        "80aac612"
+      ],
+      "finding": "Exact176B header words b0/8080212a/808027dc/8/10 establish this blob extent and declared interface. External8080058a remains package/type-loader identity. Loader output OPD/adjustment cells in offline fixture are synthetic, expressly not current runtime proof."
+    }
+  ],
+  "safety_and_completeness": [
+    "Read-only module uses only read_many; no guest call, memory write, scan, controller input, retry or process operation.",
+    "Unique full guardian is checked in entity row and passed context before/after; all held object, slot, descriptor, mask, source, metadata and callback words are re-read within one10s/128KiB budget.",
+    "Self-described blob lengths<=32KiB and standard checked_pointer range replace the old v004 hard arena assumption. Slot stride is never used as body extent; own runtime offset/source pair is checked separately.",
+    "All chain objects up to diagnostic16-object bound are visited before result. A later zero receiver makes readyfalse; unsupported class/callback/source, cycle, mutation or incomplete domain raises and cannot establish zero absence.",
+    "Finally always attempts metadata and context readbacks, preserving refusal and raw accumulated result. The source/current/process/UUID/native-code/context callback remains an integration prerequisite, not a claim supplied by this coremodule."
+  ],
+  "tests_assessed": [
+    "Exact retained metadata/component layout; adjusted definitionRoot differs from exportview by44.",
+    "Signed bank arithmetic/high asset addresses, ROOT vs SLOT link, high/low halfword mask, negative index refusal.",
+    "Second object with zero after positive Darkness match; later unknown receiver refuses absence; flags2 native skip; wrong query/entityclass refusal.",
+    "Current-row merge/ties/INT_MIN; method adjustment and unsupported virtual source pair; exact callback/TOC, view and metadata extent refusals.",
+    "Full owner mismatch, final owner/source mutation and cyclic chain fail closed."
+  ],
+  "remaining_live_gate": [
+    "Module is not yet a standalone deployed host reader. Integrate existing fully qualified PID/start/UUID/current/character/HID/member/pose source callback with actual host paths/permissions; no invented self cache or new scanner.",
+    "Fresh current query/interface/source/This chain must complete, returning Darkness e40065e2 present and0 absent before a typed predicate scaffold can be measured. Historical snapshots and offline raw bytes do not establish this.",
+    "Independent Darkness holder52/filter93 and owned membership remain held. Controlled Shielded attachment may legitimately appear/disappear; do not require incidental whole-component/allocator equality.",
+    "No runtime/GPU assignment or visual/Identifier acceptance follows from this review. Typed adapter/publication/host lifecycle review remains separate."
+  ],
+  "new_runtime_or_build": false,
+  "new_RE_query": false,
+  "actor_files_edited": false,
+  "owner_or_status_edits": false
+}

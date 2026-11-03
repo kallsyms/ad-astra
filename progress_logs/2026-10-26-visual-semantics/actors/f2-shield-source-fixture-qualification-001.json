@@ -1,0 +1,183 @@
+{
+  "date": "2026-10-27",
+  "owner": "actors",
+  "canonical_case_id": "actors::dynamic.actor.shieldVitality",
+  "proposed_runtime_case_id": "actors::runtime.f2.crota_shield_ordinary_damage_recovery",
+  "status": "source_qualified_candidate_not_launched",
+  "binding": {
+    "key": "cbf226c5:2:10",
+    "config": "8108e2d9",
+    "template": "8108e353",
+    "entity": "8108e476",
+    "damage": "8108e4b8",
+    "body_kind": 0,
+    "body_pool": 0,
+    "shield_kind": 1,
+    "shield_pool": 1,
+    "sense_schema": "808005d9",
+    "shield_field": 9,
+    "held_generation": "fresh measured current authority and native generation; never assumed from archive"
+  },
+  "native_route": "00257e88 calls shield interface0057c0d8, through00431b70/00437078, aggregating kind1 current/max and clamping0..1. The four-bit field9 is independent of Body field8. This is source context, not a new visual result.",
+  "offline_existing_reader": {
+    "helper": "tools/rpcs3_enemy_vitality.py",
+    "no_helper_change_required": true,
+    "invocation": "EnemyProbe read only, omit --remaining; existing read returns all five authoritative/local pools. Shield is words1/6, Body words0/5 under the extracted-source guards.",
+    "contract": {
+      "entity": 2164843638,
+      "damage": 2164843704,
+      "definition_offset": 2168,
+      "pools": 5,
+      "body": 0,
+      "offsets": [
+        1200,
+        1204,
+        1208,
+        1212,
+        1216,
+        1284,
+        1324,
+        1364,
+        1404,
+        1444
+      ],
+      "guards": {
+        "652": 5,
+        "656": 528,
+        "1184": 5,
+        "1188": 2155882719,
+        "1192": 0,
+        "1196": 0,
+        "692": 5,
+        "696": 536,
+        "1232": 5,
+        "1236": 2155883569,
+        "1240": 0,
+        "1244": 0
+      },
+      "sections": [
+        {
+          "name": 1845389165,
+          "kind": 0,
+          "pool": 0
+        },
+        {
+          "name": 1161967626,
+          "kind": 1,
+          "pool": 1
+        },
+        {
+          "name": 1238023944,
+          "kind": 4,
+          "pool": 2
+        },
+        {
+          "name": 2343408966,
+          "kind": 4,
+          "pool": 3
+        },
+        {
+          "name": 1100754030,
+          "kind": 4,
+          "pool": 4
+        }
+      ],
+      "entity_sha256": "9b56649536fd045a3d961bc2cfb4f8106a4f76fd46b480db3240e5b5c9cceec6",
+      "damage_sha256": "3cca703cba72d6e919006ab9acf9e543b4bdaa3bd2769ebd679b2fd222e0253e"
+    }
+  },
+  "historical_leads": {
+    "ordinary_gun_observation": "Thunderlord ordinary fire: shield1\u21920\u21921 with Body1; rifle also partial depletion/recovery.",
+    "original_image_and_trace_provenance": "Not recovered in the bounded current task index/log/source lookup. Infrastructure independently confirmed that exact gap. Do not promote summaries as current visual evidence."
+  },
+  "fresh_contrast": [
+    "Use disclosed stopped owned Normal Finale Resume5 checkpoint fixture through existing Admit/Advance operations, not earned progression. Preserve source DB and all prepared differences.",
+    "Qualify actual native Director Resume5 and Current32, exact finale registry/actor10, source/controller/header/generation and full actor/entity/component handle. Qualify an ordinarily summoned visible Crota and the existing measured upper-platform route.",
+    "At a visible full shield baseline, read exact Body and shield pools and original F2 feedback. Hold valid gun/loadout and any player-only survival assist fixed.",
+    "Record continuous video and original S05/C06. Apply one bounded ordinary L1+R1 burst aimed at the exact current owner; prefer a partial depletion over a boss-break/sword sequence.",
+    "Stop firing and observe native natural shield recovery, matching visual shield bar/layer and original field9 while Body remains unchanged. Abort attribution on owner/generation/controller changes. No enemy or sensed writes.",
+    "Stop and restore owned disposable setup. No sword, boss kill, reward, completion or kneeling claim is required."
+  ],
+  "before_runtime_prerequisites": [
+    "Completed: four exact tags freshly re-extracted from registered packages; see registered_source_receipt.",
+    "Stopped fixture helper needs exact source-copy/hash/DB path and Ordinal5 preparation reviewed; the existing Council helper is intentionally Ordinal4/path-pinned and must not be bypassed. No serving change is proposed.",
+    "Exact existing root/mission archival qualified gun fixture or retained native tuple is required. Equipment reports no qualified strong level40 tuple in its lane; the October3 earned40/335 snapshot/admission acceptance does not qualify weapon creation/Attack/damage.",
+    "Host batch and read-only five-pool mapping must execute offline; any player-only assist settings must be journaled and held.",
+    "Fresh native visible baseline and same-owner safe firing view are qualification gates; no boot until the concrete preparation is reviewed."
+  ],
+  "limits": [
+    "The Shanks used for Body/retirement have no kind1 shield section and cannot cover this field.",
+    "Crota source mapping does not qualify ordinary enemies, all quantizer codes, absolute shield capacity, element modifiers, immunity, sword eligibility, stun timing or field causality.",
+    "Historical reset/stun graph observations are separate from Shield vitality. No arithmetic formula or named meaning for other pool kinds is invented."
+  ],
+  "sources": [
+    {
+      "path": ".d1/encounter-research-20261007/tags/8108e2d9_ref-80800861_type-10_subtype-00.bin",
+      "bytes": 2870,
+      "sha256": "e562d66abbab4b2d4facb7ab047ffa35f738f5bdfd4616c6666d0f85a3d67bf6"
+    },
+    {
+      "path": ".d1/encounter-research-20261007/tags/8108e353_ref-808012d9_type-10_subtype-00.bin",
+      "bytes": 944,
+      "sha256": "e9237119210c327ba66a82cf8e79bcf5164a15c54af8736a1f44d7e5f1b80365"
+    },
+    {
+      "path": ".d1/encounter-research-20261007/tags/8108e476_ref-80800734_type-10_subtype-00.bin",
+      "bytes": 32548,
+      "sha256": "9b56649536fd045a3d961bc2cfb4f8106a4f76fd46b480db3240e5b5c9cceec6"
+    },
+    {
+      "path": ".d1/encounter-research-20261007/tags/8108e4b8_ref-80800861_type-10_subtype-00.bin",
+      "bytes": 9630,
+      "sha256": "3cca703cba72d6e919006ab9acf9e543b4bdaa3bd2769ebd679b2fd222e0253e"
+    },
+    {
+      "path": "captures/ps3/analysis/20261007-encounter-workflow/crota-fixed-boss-contract.json",
+      "bytes": 3695,
+      "sha256": "42f131efa114fe6ab04decf692d9e47fa94f52c115a5a68a00f8a95a26e13cc1"
+    },
+    {
+      "path": "captures/ps3/analysis/20261007-encounter-workflow/crota-body-vitality-storage.json",
+      "bytes": 4527,
+      "sha256": "300ee357a2e0bf9d4c6ee0859b5f4f5cf559917ed74f8d486c2d6082ae926389"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261007-crota-review/crota-native-shield-break.json",
+      "bytes": 3502,
+      "sha256": "0f360fd6b27106faac7b1914919386e82748d97a60a1609feef654afc9bfa7dd"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261007-crota-review/crota-rifle-shield-trials.json",
+      "bytes": 9547,
+      "sha256": "48a2e6f291a608bfe71e8e3b7b761bfff44e7905798588c396cf61023e9e1e85"
+    },
+    {
+      "path": "tools/rpcs3_enemy_vitality.py",
+      "bytes": 12080,
+      "sha256": "7d407d8c6759f021b1ae7d84fce4439451f490848bf4c6b8a1e1b32ed6313d43"
+    },
+    {
+      "path": "tools/input_examples/routes/crotas_end_finale_crystal_approach.json",
+      "bytes": 975,
+      "sha256": "cb467a175c9bb3967f062e1d82237a5566d580a8ea5da23418e27402e1c22e68"
+    },
+    {
+      "path": "tools/input_examples/routes/crotas_end_finale_upper_platform.json",
+      "bytes": 1088,
+      "sha256": "fa03a7fd847d4c075410a3f7d5f4ff3e6d39f189e776b8967ee422d0a31f2e19"
+    }
+  ],
+  "registered_source_receipt": {
+    "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/actors-crota-shield-source-receipt.json",
+    "sha256": "1815a34fff9951863380643a0973983e0aef978c82d812bd8ab911cb2b634df1",
+    "result": "Four exact retained payload hashes, four registered compressed blocks, zero integrity issues, package hashes unchanged."
+  },
+  "weapon_recipe_status": {
+    "qualified_strong_thunderlord_tuple": false,
+    "equipment_source_reply": "Equipment has no qualified strong Thunderlord materialized tuple. Existing safe creation shape is GrantItem Bucket heavy/Container backpack/Count1/PowerLevel1, followed by account-scoped EquipItem by actual key and native tuple/tooltip/ammo/damage qualification. Raw Y1 Thunderlord0x8821/public3191797831/grid1640565964; Y2 raw0x93e0/public57660787/grid3198215480. Power335 must not be reused as ItemLevel.",
+    "consequence": "A disclosed ordinary creation fixture can be sensitivity-qualified with one bounded burst; sufficient Crota Shield damage is not promised. No synthetic high Attack/ItemLevel tuple is proposed as already valid.",
+    "previous_power1_creation_proposal": "Superseded without runtime by root preference for an existing qualified level40/equipment fixture."
+  },
+  "cheaper_context_comparison": "f2-shield-cheaper-context-comparison-001.json",
+  "fixture_preference": "Reuse an existing qualified level40/equipment fixture and ordinary gun. Do not create a new Thunderlord or assume Power1 sensitivity."
+}

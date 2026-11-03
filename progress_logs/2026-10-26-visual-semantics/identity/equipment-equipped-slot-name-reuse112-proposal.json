@@ -1,0 +1,499 @@
+{
+  "id": "equipment-equipped-slot-name-reuse112-proposal",
+  "status": "root review requested; no owner/grade edits applied",
+  "request": "Exactly15 existing manual EquippedSlot cases: reuse prior normal-equip wire/UI evidence for bounded observational selected equipped-slot name/assignment roles. Original causal cases and their distinct world/roster limits remain unchanged; zero new experiments or source-ID coverage.",
+  "declaring_scope": "EquippedSlot is a manual supplemental dimension over the string\u2192int rosterEquipmentSlots map, not a separate Go declared enum. Its indices are distinct from public BucketHash values, item raw kinds, selected inventory-reference positions and arrangement/palette indices.",
+  "current_source_route": [
+    {
+      "source": "v2/internal/bap/roster_equipment.go:9-17",
+      "fact": "One map defines16 named category positions0..15 in20-entry equipment arrays; no unnamed16..19 or all-slot meaning is inferred."
+    },
+    {
+      "source": "v2/internal/bap/resource_state.go:67-95",
+      "fact": "For current equipped stored items, the map indexes the selected20-key equipment array and rejects duplicate occupancy before serialization."
+    },
+    {
+      "source": "v2/internal/bap/equipment_projection.go:184-213",
+      "fact": "The same map indexes normal world808017fd.3.6 gameplay equipment records8080183c. Record key/kind/model data is derived for that item/class."
+    },
+    {
+      "source": "v2/internal/bap/roster_equipment.go:20-62",
+      "fact": "A separate P3 roster path also uses the map for20 model records. Sharing the map proves source assignment only; it does not automatically transfer a live Character/world render result to Roster or every preview."
+    },
+    {
+      "source": "v2/internal/bap/stored_metadata.go:86-99",
+      "fact": "Map membership selects equipped talent/stat contributors. This additional functional consequence is not certified by slot-label/icon evidence."
+    }
+  ],
+  "requested_cases": [
+    {
+      "case_id": "equipment::eqenum_78e55b4ac89bea2d68ab",
+      "owner_pointer": "equipment/inventory.json#/supplement/100",
+      "dimension": "EquippedSlot",
+      "name": "helmet",
+      "value": 1,
+      "source_edge": "manual label helmet=1 -> rosterEquipmentSlots['helmet']=1 -> selected equipped key[1] in the accepted native Equip/UI witness; world[1] and P3 roster[1] are additional source callers with their own scopes",
+      "original_review_id": "root-equipment-armor002-native-armor-helmet-equipped_key",
+      "root_line": 108,
+      "root_line_sha256": "f47155a1cc9cb5fd225c5275767789794ca0cadd8c8de9e1fe3d5fb3493bf6ed",
+      "original_accepted_case_ids": [
+        "equipment::equipment.native.armor.helmet.equipped_key"
+      ],
+      "original_grade": "verified-causal",
+      "original_acceptance_scope": "Actual native Equip selects the alternate owned Helmet in slot 1, then actual native Equip restores the original. The native drawer and equipped tooltip/icon agree with request/success contexts, selected/world equipment keys and consistent DB snapshots.",
+      "reused_result": "equipment/eq-armor-routing-002-result.json",
+      "requested_grade": "verified-observational",
+      "requested_claim": "The named helmet category is assigned to selected equipped slot1 in the exact native equip/wire/icon-tooltip route already observed and restored. This is a held-index name/assignment association, not an isolated index-mutation experiment or a new world/Roster rendering grade.",
+      "new_experiment": false,
+      "new_source_coverage": false
+    },
+    {
+      "case_id": "equipment::eqenum_94a6b5b5a3f6921a0af1",
+      "owner_pointer": "equipment/inventory.json#/supplement/101",
+      "dimension": "EquippedSlot",
+      "name": "gauntlets",
+      "value": 2,
+      "source_edge": "manual label gauntlets=2 -> rosterEquipmentSlots['gauntlets']=2 -> selected equipped key[2] in the accepted native Equip/UI witness; world[2] and P3 roster[2] are additional source callers with their own scopes",
+      "original_review_id": "root-equipment-armor002-native-armor-gauntlets-equipped_key",
+      "root_line": 105,
+      "root_line_sha256": "16f64b7971ea7e7208ee719eb95c31e1dd4a77bff3127ed4987ef09a792fd9a3",
+      "original_accepted_case_ids": [
+        "equipment::equipment.native.armor.gauntlets.equipped_key"
+      ],
+      "original_grade": "verified-causal",
+      "original_acceptance_scope": "Actual native Equip selects the alternate owned Gauntlets in slot 2, then actual native Equip restores the original. The native drawer and equipped tooltip/icon agree with request/success contexts, selected/world equipment keys and consistent DB snapshots.",
+      "reused_result": "equipment/eq-armor-routing-002-result.json",
+      "requested_grade": "verified-observational",
+      "requested_claim": "The named gauntlets category is assigned to selected equipped slot2 in the exact native equip/wire/icon-tooltip route already observed and restored. This is a held-index name/assignment association, not an isolated index-mutation experiment or a new world/Roster rendering grade.",
+      "new_experiment": false,
+      "new_source_coverage": false
+    },
+    {
+      "case_id": "equipment::eqenum_a340e8e041bf2abe9ca0",
+      "owner_pointer": "equipment/inventory.json#/supplement/102",
+      "dimension": "EquippedSlot",
+      "name": "chest",
+      "value": 3,
+      "source_edge": "manual label chest=3 -> rosterEquipmentSlots['chest']=3 -> selected equipped key[3] in the accepted native Equip/UI witness; world[3] and P3 roster[3] are additional source callers with their own scopes",
+      "original_review_id": "root-equipment-armor002-native-armor-chest-equipped_key",
+      "root_line": 104,
+      "root_line_sha256": "be66cce2b4be436a798310a36b3f0cd9f26207bca3d9ceef1ced7eb14b7823cc",
+      "original_accepted_case_ids": [
+        "equipment::equipment.native.armor.chest.equipped_key"
+      ],
+      "original_grade": "verified-causal",
+      "original_acceptance_scope": "Actual native Equip selects the alternate owned Chest Armor in slot 3, then actual native Equip restores the original. The native drawer and equipped tooltip/icon agree with request/success contexts, selected/world equipment keys and consistent DB snapshots.",
+      "reused_result": "equipment/eq-armor-routing-002-result.json",
+      "requested_grade": "verified-observational",
+      "requested_claim": "The named chest category is assigned to selected equipped slot3 in the exact native equip/wire/icon-tooltip route already observed and restored. This is a held-index name/assignment association, not an isolated index-mutation experiment or a new world/Roster rendering grade.",
+      "new_experiment": false,
+      "new_source_coverage": false
+    },
+    {
+      "case_id": "equipment::eqenum_ae9b9a705c7da284b489",
+      "owner_pointer": "equipment/inventory.json#/supplement/103",
+      "dimension": "EquippedSlot",
+      "name": "legs",
+      "value": 4,
+      "source_edge": "manual label legs=4 -> rosterEquipmentSlots['legs']=4 -> selected equipped key[4] in the accepted native Equip/UI witness; world[4] and P3 roster[4] are additional source callers with their own scopes",
+      "original_review_id": "root-equipment-armor002-native-armor-legs-equipped_key",
+      "root_line": 106,
+      "root_line_sha256": "0a2f470c48d7f743bcad2a7a2d160aa89c8d854c9cd741f0eb78053b5b57b015",
+      "original_accepted_case_ids": [
+        "equipment::equipment.native.armor.legs.equipped_key"
+      ],
+      "original_grade": "verified-causal",
+      "original_acceptance_scope": "Actual native Equip selects the alternate owned Leg Armor in slot 4, then actual native Equip restores the original. The native drawer and equipped tooltip/icon agree with request/success contexts, selected/world equipment keys and consistent DB snapshots.",
+      "reused_result": "equipment/eq-armor-routing-002-result.json",
+      "requested_grade": "verified-observational",
+      "requested_claim": "The named legs category is assigned to selected equipped slot4 in the exact native equip/wire/icon-tooltip route already observed and restored. This is a held-index name/assignment association, not an isolated index-mutation experiment or a new world/Roster rendering grade.",
+      "new_experiment": false,
+      "new_source_coverage": false
+    },
+    {
+      "case_id": "equipment::eqenum_a902370a3f4311ee57ab",
+      "owner_pointer": "equipment/inventory.json#/supplement/104",
+      "dimension": "EquippedSlot",
+      "name": "class_item",
+      "value": 5,
+      "source_edge": "manual label class_item=5 -> rosterEquipmentSlots['class_item']=5 -> selected equipped key[5] in the accepted native Equip/UI witness; world[5] and P3 roster[5] are additional source callers with their own scopes",
+      "original_review_id": "root-equipment-armor002-native-armor-class_item-equipped_key",
+      "root_line": 107,
+      "root_line_sha256": "a5f1a323526355cb2a74545096a2de6f1f9f4c7f4a9f035874beed2b60833038",
+      "original_accepted_case_ids": [
+        "equipment::equipment.native.armor.class_item.equipped_key"
+      ],
+      "original_grade": "verified-causal",
+      "original_acceptance_scope": "Actual native Equip selects the alternate owned Titan Mark in slot 5, then actual native Equip restores the original. The native drawer and equipped tooltip/icon agree with request/success contexts, selected/world equipment keys and consistent DB snapshots.",
+      "reused_result": "equipment/eq-armor-routing-002-result.json",
+      "requested_grade": "verified-observational",
+      "requested_claim": "The named class_item category is assigned to selected equipped slot5 in the exact native equip/wire/icon-tooltip route already observed and restored. This is a held-index name/assignment association, not an isolated index-mutation experiment or a new world/Roster rendering grade.",
+      "new_experiment": false,
+      "new_source_coverage": false
+    },
+    {
+      "case_id": "equipment::eqenum_817f1f2a30a3dd4bb870",
+      "owner_pointer": "equipment/inventory.json#/supplement/105",
+      "dimension": "EquippedSlot",
+      "name": "primary",
+      "value": 6,
+      "source_edge": "manual label primary=6 -> rosterEquipmentSlots['primary']=6 -> selected equipped key[6] in the accepted native Equip/UI witness; world[6] and P3 roster[6] are additional source callers with their own scopes",
+      "original_review_id": "root-equipment.native.primary.equipped_key-001",
+      "root_line": 3,
+      "root_line_sha256": "278061993f5c588332a425a1cdd24e206692836a20545eea73d44885127360a1",
+      "original_accepted_case_ids": [
+        "equipment::equipment.native.primary.equipped_key"
+      ],
+      "original_grade": "verified-causal",
+      "original_acceptance_scope": "Ordinary native equip request selects exact owned item key in primary slot6; selected/world publications and equipped icon revert A/B/A",
+      "reused_result": "equipment/eq-equip-primary-001-result.json",
+      "requested_grade": "verified-observational",
+      "requested_claim": "The named primary category is assigned to selected equipped slot6 in the exact native equip/wire/icon-tooltip route already observed and restored. This is a held-index name/assignment association, not an isolated index-mutation experiment or a new world/Roster rendering grade.",
+      "new_experiment": false,
+      "new_source_coverage": false
+    },
+    {
+      "case_id": "equipment::eqenum_5f4c4fb94540edb301c4",
+      "owner_pointer": "equipment/inventory.json#/supplement/106",
+      "dimension": "EquippedSlot",
+      "name": "special",
+      "value": 7,
+      "source_edge": "manual label special=7 -> rosterEquipmentSlots['special']=7 -> selected equipped key[7] in the accepted native Equip/UI witness; world[7] and P3 roster[7] are additional source callers with their own scopes",
+      "original_review_id": "root-equipment-weapon-slots001-special",
+      "root_line": 116,
+      "root_line_sha256": "6c70621e29cf2f7cba76cef0f1627517db5075059c1eacb9f7ebb28f32396665",
+      "original_accepted_case_ids": [
+        "equipment::equipment.native.special.equipped_key"
+      ],
+      "original_grade": "verified-causal",
+      "original_acceptance_scope": "Actual native Equip selects the alternate owned special weapon in slot 7, then actual native Equip restores the baseline item. Distinct refreshed equipped icons and tooltips agree with exact native request/success contexts, selected/world equipment keys and DB membership.",
+      "reused_result": "equipment/eq-weapon-slots-001-result.json",
+      "requested_grade": "verified-observational",
+      "requested_claim": "The named special category is assigned to selected equipped slot7 in the exact native equip/wire/icon-tooltip route already observed and restored. This is a held-index name/assignment association, not an isolated index-mutation experiment or a new world/Roster rendering grade.",
+      "new_experiment": false,
+      "new_source_coverage": false
+    },
+    {
+      "case_id": "equipment::eqenum_aad14494768e0dcb61a7",
+      "owner_pointer": "equipment/inventory.json#/supplement/107",
+      "dimension": "EquippedSlot",
+      "name": "heavy",
+      "value": 8,
+      "source_edge": "manual label heavy=8 -> rosterEquipmentSlots['heavy']=8 -> selected equipped key[8] in the accepted native Equip/UI witness; world[8] and P3 roster[8] are additional source callers with their own scopes",
+      "original_review_id": "root-equipment-weapon-slots001-heavy",
+      "root_line": 117,
+      "root_line_sha256": "77b9aa59342ac8beb7d76bfc5fa783a7c929020e005b0a0fe487fa45599df7ea",
+      "original_accepted_case_ids": [
+        "equipment::equipment.native.heavy.equipped_key"
+      ],
+      "original_grade": "verified-causal",
+      "original_acceptance_scope": "Actual native Equip selects the alternate owned heavy weapon in slot 8, then actual native Equip restores the baseline item. Distinct refreshed equipped icons and tooltips agree with exact native request/success contexts, selected/world equipment keys and DB membership.",
+      "reused_result": "equipment/eq-weapon-slots-001-result.json",
+      "requested_grade": "verified-observational",
+      "requested_claim": "The named heavy category is assigned to selected equipped slot8 in the exact native equip/wire/icon-tooltip route already observed and restored. This is a held-index name/assignment association, not an isolated index-mutation experiment or a new world/Roster rendering grade.",
+      "new_experiment": false,
+      "new_source_coverage": false
+    },
+    {
+      "case_id": "equipment::eqenum_122dd0b739de1b3908b5",
+      "owner_pointer": "equipment/inventory.json#/supplement/108",
+      "dimension": "EquippedSlot",
+      "name": "ship",
+      "value": 9,
+      "source_edge": "manual label ship=9 -> rosterEquipmentSlots['ship']=9 -> selected equipped key[9] in the accepted native Equip/UI witness; world[9] and P3 roster[9] are additional source callers with their own scopes",
+      "original_review_id": "root-equipment-ship-002-selection",
+      "root_line": 78,
+      "root_line_sha256": "9e1304b89c9c9b12f0e5c0bfcd740ab71fc007e34466c1cb84d4e143262de416",
+      "original_accepted_case_ids": [
+        "equipment::equipment.native.ship.equipped_key"
+      ],
+      "original_grade": "verified-causal",
+      "original_acceptance_scope": "Actual native Equip selects Kestrel Class AX0 in slot 9, then restores Arcadia. Refreshed equipment icons and native tooltips identify the selected ship. Under the same actual character-reselection condition, Orbit renders Kestrel and then the restored Arcadia model. Selected/world keys, full character-roster cards and DB state bind the exact owned instances.",
+      "reused_result": "equipment/eq-ship-002-result.json",
+      "requested_grade": "verified-observational",
+      "requested_claim": "The named ship category is assigned to selected equipped slot9 in the exact native equip/wire/icon-tooltip route already observed and restored. This is a held-index name/assignment association, not an isolated index-mutation experiment or a new world/Roster rendering grade.",
+      "new_experiment": false,
+      "new_source_coverage": false
+    },
+    {
+      "case_id": "equipment::eqenum_9b77f6d56c45c5b61f06",
+      "owner_pointer": "equipment/inventory.json#/supplement/109",
+      "dimension": "EquippedSlot",
+      "name": "vehicle",
+      "value": 10,
+      "source_edge": "manual label vehicle=10 -> rosterEquipmentSlots['vehicle']=10 -> selected equipped key[10] in the accepted native Equip/UI witness; world[10] and P3 roster[10] are additional source callers with their own scopes",
+      "original_review_id": "root-equipment-vehicle-001-selection",
+      "root_line": 91,
+      "root_line_sha256": "0c70acfbd2d350cf72e5bc8e81a43d3caad02e5461de058a9fd296a46c4bd271",
+      "original_accepted_case_ids": [
+        "equipment::equipment.native.vehicle.equipped_key"
+      ],
+      "original_grade": "verified-causal",
+      "original_acceptance_scope": "Actual native Equip selects the owned S-20 Nomad in vehicle slot 10, then an actual native Equip restores the owned Sparrow S-10. Refreshed equipment icons/tooltips and named native Preview show the selected vehicle and its restored presentation. Exact request/success, selected/world publications and DB membership bind both actions.",
+      "reused_result": "equipment/eq-vehicle-selection-001-result.json",
+      "requested_grade": "verified-observational",
+      "requested_claim": "The named vehicle category is assigned to selected equipped slot10 in the exact native equip/wire/icon-tooltip route already observed and restored. This is a held-index name/assignment association, not an isolated index-mutation experiment or a new world/Roster rendering grade.",
+      "new_experiment": false,
+      "new_source_coverage": false
+    },
+    {
+      "case_id": "equipment::eqenum_a3eb43057f797fae69d3",
+      "owner_pointer": "equipment/inventory.json#/supplement/110",
+      "dimension": "EquippedSlot",
+      "name": "ghost",
+      "value": 11,
+      "source_edge": "manual label ghost=11 -> rosterEquipmentSlots['ghost']=11 -> selected equipped key[11] in the accepted native Equip/UI witness; world[11] and P3 roster[11] are additional source callers with their own scopes",
+      "original_review_id": "root-equipment-ghost-002-selection",
+      "root_line": 98,
+      "root_line_sha256": "15faa2ae6b64d82356a5893fce8336e2ecca69be8d3a2386af4fa90561f41e50",
+      "original_accepted_case_ids": [
+        "equipment::equipment.native.ghost.equipped_key"
+      ],
+      "original_grade": "verified-causal",
+      "original_acceptance_scope": "Actual native Equip selects the owned Crimson Shell in Ghost slot 11, then actual native Equip restores Generalist Shell. Refreshed Character icons and tooltips identify the selected shell. Native request/success, selected/world keys and DB membership bind both actions.",
+      "reused_result": "equipment/eq-ghost-selection-002-result.json",
+      "requested_grade": "verified-observational",
+      "requested_claim": "The named ghost category is assigned to selected equipped slot11 in the exact native equip/wire/icon-tooltip route already observed and restored. This is a held-index name/assignment association, not an isolated index-mutation experiment or a new world/Roster rendering grade.",
+      "new_experiment": false,
+      "new_source_coverage": false
+    },
+    {
+      "case_id": "equipment::eqenum_22d1d033242500237066",
+      "owner_pointer": "equipment/inventory.json#/supplement/111",
+      "dimension": "EquippedSlot",
+      "name": "emblem",
+      "value": 12,
+      "source_edge": "manual label emblem=12 -> rosterEquipmentSlots['emblem']=12 -> selected equipped key[12] in the accepted native Equip/UI witness; world[12] and P3 roster[12] are additional source callers with their own scopes",
+      "original_review_id": "root-equipment-emblem-001",
+      "root_line": 70,
+      "root_line_sha256": "e067be57c6d2a0d4a1570f87d4dae21643f4ce3838b8b739dad796e0139447de",
+      "original_accepted_case_ids": [
+        "equipment::equipment.native.emblem.equipped_key"
+      ],
+      "original_grade": "verified-causal",
+      "original_acceptance_scope": "Actual native Equip selects Rune of the Disciple in slot 12, then restores Officer Crest. The header and native roster change from the red Officer icon and gray banner to yellow triangles and dark green, then return. Selected equipped keys, world slot 12 and DB containers bind both exact instances.",
+      "reused_result": "equipment/eq-emblem-001-result.json",
+      "requested_grade": "verified-observational",
+      "requested_claim": "The named emblem category is assigned to selected equipped slot12 in the exact native equip/wire/icon-tooltip route already observed and restored. This is a held-index name/assignment association, not an isolated index-mutation experiment or a new world/Roster rendering grade.",
+      "new_experiment": false,
+      "new_source_coverage": false
+    },
+    {
+      "case_id": "equipment::eqenum_210facc7c928577a1bfa",
+      "owner_pointer": "equipment/inventory.json#/supplement/112",
+      "dimension": "EquippedSlot",
+      "name": "shader",
+      "value": 13,
+      "source_edge": "manual label shader=13 -> rosterEquipmentSlots['shader']=13 -> selected equipped key[13] in the accepted native Equip/UI witness; world[13] and P3 roster[13] are additional source callers with their own scopes",
+      "original_review_id": "root-equipment-shader-001",
+      "root_line": 60,
+      "root_line_sha256": "97ba736eb2e3bfc2ad4ec94bdcf86b54b5c48edda1e5c00d37aad0f86a0cd8dd",
+      "original_accepted_case_ids": [
+        "equipment::equipment.native.shader.equipped_key"
+      ],
+      "original_grade": "verified-causal",
+      "original_acceptance_scope": "Ordinary native equip selects Chatterwhite then Default Shader in equipped slot13; the same armor becomes white then returns to its original brown/green appearance. Selected key and world equipment tables independently bind each exact shader key.",
+      "reused_result": "equipment/eq-shader-001-result.json",
+      "requested_grade": "verified-observational",
+      "requested_claim": "The named shader category is assigned to selected equipped slot13 in the exact native equip/wire/icon-tooltip route already observed and restored. This is a held-index name/assignment association, not an isolated index-mutation experiment or a new world/Roster rendering grade.",
+      "new_experiment": false,
+      "new_source_coverage": false
+    },
+    {
+      "case_id": "equipment::eqenum_301a5f3ef62bb1f0fb04",
+      "owner_pointer": "equipment/inventory.json#/supplement/113",
+      "dimension": "EquippedSlot",
+      "name": "emote",
+      "value": 14,
+      "source_edge": "manual label emote=14 -> rosterEquipmentSlots['emote']=14 -> selected equipped key[14] in the accepted native Equip/UI witness; world[14] and P3 roster[14] are additional source callers with their own scopes",
+      "original_review_id": "root-equipment-emote-001-selection",
+      "root_line": 101,
+      "root_line_sha256": "3535e778055f1ff1933bc48106019af9c2d95318ede215f331f18ef46579adbe",
+      "original_accepted_case_ids": [
+        "equipment::equipment.native.emote.equipped_key"
+      ],
+      "original_grade": "verified-causal",
+      "original_acceptance_scope": "Actual native Equip selects the owned Point emote in slot 14, then actual native Equip restores the owned I Don't Know emote. Refreshed equipped icons and tooltips agree with the exact native request/success, selected/world keys and DB membership.",
+      "reused_result": "equipment/eq-emote-selection-001-result.json",
+      "requested_grade": "verified-observational",
+      "requested_claim": "The named emote category is assigned to selected equipped slot14 in the exact native equip/wire/icon-tooltip route already observed and restored. This is a held-index name/assignment association, not an isolated index-mutation experiment or a new world/Roster rendering grade.",
+      "new_experiment": false,
+      "new_source_coverage": false
+    },
+    {
+      "case_id": "equipment::eqenum_6cc12171b93a5c77fb37",
+      "owner_pointer": "equipment/inventory.json#/supplement/114",
+      "dimension": "EquippedSlot",
+      "name": "horn",
+      "value": 15,
+      "source_edge": "manual label horn=15 -> rosterEquipmentSlots['horn']=15 -> selected equipped key[15] in the accepted native Equip/UI witness; world[15] and P3 roster[15] are additional source callers with their own scopes",
+      "original_review_id": "root-equipment-horn001-selection",
+      "root_line": 115,
+      "root_line_sha256": "c92c4243ecf2ba5f7a20039b069d36f903a719a6db49d9cb0ccffe79a59d9247",
+      "original_accepted_case_ids": [
+        "equipment::equipment.native.horn.equipped_key"
+      ],
+      "original_grade": "verified-causal",
+      "original_acceptance_scope": "Actual native Equip selects the owned Basic Horn in slot 15, then actual native Equip restores Happy Horn. Refreshed Sparrow Horn icons and tooltips agree with exact native requests/success, selected/world equipment keys and DB membership.",
+      "reused_result": "equipment/eq-horn-selection-001-result.json",
+      "requested_grade": "verified-observational",
+      "requested_claim": "The named horn category is assigned to selected equipped slot15 in the exact native equip/wire/icon-tooltip route already observed and restored. This is a held-index name/assignment association, not an isolated index-mutation experiment or a new world/Roster rendering grade.",
+      "new_experiment": false,
+      "new_source_coverage": false
+    }
+  ],
+  "scope_limits": [
+    "Only held-index named assignment in the exact existing selected equipped-key native equip route and its visibly identified category/icon/tooltip. No new C for the manual wrapper; no mutation/permutation of schema indices required. World evidence retains only each original review scope.",
+    "Preserve every original C/O witness scope, independent model/pattern/palette/stat/ability/rendering limitations, source hashes at original execution and recorded assistance/normal publication covariates.",
+    "No P3 roster all-model/full-render implication, slot0 subclass or unnamed16..19 grade. BucketHash manual alternatives already have their own root268 reuse and are not changed here.",
+    "No blanket source-ID/alias/container/child coverage. These manual wrapper cases do not create new AST IDs or duplicate experiments.",
+    "If future work asks for another publication route or a specific model/stat response, it needs its own recipient; this reuse qualifies the already-observed assignment/name role only."
+  ],
+  "still_pending_class_routes": {
+    "cases": [
+      {
+        "case_id": "equipment::eqenum_61c508a4862d6f46b042",
+        "owner_pointer": "equipment/inventory.json#/supplement/69",
+        "dimension": "ClassType.itemEligibility",
+        "name": "Titan",
+        "value": 0,
+        "disposition": "keep pending; distinct item-eligibility predicate, not an identity/CompactClass alias"
+      },
+      {
+        "case_id": "equipment::eqenum_4d96345c3b45a4743be7",
+        "owner_pointer": "equipment/inventory.json#/supplement/70",
+        "dimension": "ClassType.itemEligibility",
+        "name": "Hunter",
+        "value": 1,
+        "disposition": "keep pending; distinct item-eligibility predicate, not an identity/CompactClass alias"
+      },
+      {
+        "case_id": "equipment::eqenum_fc118de589daf76f21e2",
+        "owner_pointer": "equipment/inventory.json#/supplement/71",
+        "dimension": "ClassType.itemEligibility",
+        "name": "Warlock",
+        "value": 2,
+        "disposition": "keep pending; distinct item-eligibility predicate, not an identity/CompactClass alias"
+      },
+      {
+        "case_id": "equipment::eqenum_95ab141d7d97b8ceb400",
+        "owner_pointer": "equipment/inventory.json#/supplement/72",
+        "dimension": "ClassType.itemEligibility",
+        "name": "Any",
+        "value": 3,
+        "disposition": "keep pending; distinct item-eligibility predicate, not an identity/CompactClass alias"
+      }
+    ],
+    "declaring_enum": "investment.Class:uint8,ClassTitan0/ClassHunter1/ClassWarlock2/ClassAny3 in character.go:3-12",
+    "actual_route": "ParseClass accepts playable0..2; db.itemEquipEligibility compares resolvedAPIItemDefinition.ClassType against int(ClassAny) or the parsed character class; invalid characters are rejected. db.aPIMutateAttempt enforces this result for equip, while API projection/UI can expose eligibility. This is a real guard, not a native identity scalar.",
+    "existing_names_only": "Root75 identity class forwarding and root350 CompactClass qualify their own identity routes. Root110 names ClassType0 Titan armor and normal Titan equip, but does not independently isolate a class mismatch or prove Hunter/Warlock item eligibility and Any across all3 classes. Use these as references, not automatic class-eligibility grades.",
+    "next_meaningful_contrast": "A class-qualified owned item under its matching and a mismatching playable character, holding level/location/other restrictions; separately an Any3 item on all3 valid classes. Compare the actual allowed/rejected equip/API eligibility with its specific visible item/action response. No synthetic playableAny character or creation/UI inheritance."
+  },
+  "still_pending_unknown_route": {
+    "case_id": "equipment::eqenum_7eb3b5d0ba4dd50175ff",
+    "owner_pointer": "equipment/inventory.json#/supplement/158",
+    "dimension": "NativeHistoryValue",
+    "name": "Unknown",
+    "value": 0,
+    "disposition": "keep pending; source name means uninitialized raw2-bit history value, not a public Unknown label or missing ordinary false screenshot",
+    "source": "investment.HistoryUnknown:uint8=0; raw1/3 retain known-false/known-true. Structural codec bias makes raw0/1 decode-1/0, while CheckRuntimeUnlockFlagCont00c5be74 tests native2 for true.",
+    "recipient_limit": "Existing true-only Boolean gates collapse unknown/raw0 and known-false/raw1 to false. A known-vs-uninitialized sensitive reader/recipient is needed; repeating a raw0-vs1 trial at such a gate would be insensitive. No global unused/impossible assertion.",
+    "namespace_separation": "ItemLocation.Unknown0,supplement21; TierType.Unknown0,supplement28; generated Source1 status values and scalar numeric0 are distinct and excluded. No raw-source namespace equivalence."
+  },
+  "current_source_pins": [
+    {
+      "path": "v2/internal/bap/roster_equipment.go",
+      "bytes": 2509,
+      "sha256": "bc250f23d2adb9f4a50f9d9d80cea2304fe7122f37784bc8adaf2f8b3f74c6dc"
+    },
+    {
+      "path": "v2/internal/bap/resource_state.go",
+      "bytes": 14588,
+      "sha256": "47883c016abd953948d8b5c0d4779e67b6d8e3d3f3f257d0b6f34f7add95c2ee"
+    },
+    {
+      "path": "v2/internal/bap/equipment_projection.go",
+      "bytes": 6306,
+      "sha256": "96f7f8b0d5409d727e844e5754eae9340a0946f192b2d3b4aaf15b8b47deb988"
+    },
+    {
+      "path": "v2/internal/bap/stored_metadata.go",
+      "bytes": 5493,
+      "sha256": "4c8e6a4cc78f82ef0452ede52db6384d174d7264ba465fb3d8ed89068a0c0dd1"
+    },
+    {
+      "path": "v2/internal/investment/character.go",
+      "bytes": 2901,
+      "sha256": "0da1860e93ccb8ead2055f71d921f6676467c8b27242ca52638f74a33aff4444"
+    },
+    {
+      "path": "v2/internal/db/equip_eligibility.go",
+      "bytes": 4942,
+      "sha256": "4d5baf039e25a29ca4d5b7efd2a6b574d16afcbcb5e3437584c29e4aba10744f"
+    },
+    {
+      "path": "v2/internal/db/api.go",
+      "bytes": 10792,
+      "sha256": "c5114ce7e3b11fb38bedf325f2c723bff8b4df4005e42660866e451c4d8c6310"
+    },
+    {
+      "path": "v2/internal/investment/character_history.go",
+      "bytes": 2346,
+      "sha256": "9fff2bc1ee31093f730beb0da9e56ea3702045a2af23d112d76f8093dd5b257a"
+    }
+  ],
+  "reused_result_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/eq-armor-routing-002-result.json",
+      "bytes": 59175,
+      "sha256": "22bb550e6436b8bf26325667cdddd38b70d005efbbaae5b4c4e0b149887fdf26"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/eq-emblem-001-result.json",
+      "bytes": 17808,
+      "sha256": "68ab2a0766fe67f79d3fb6ac10510cde5f85a376ba2ff00bf4b1154518f6dd68"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/eq-emote-selection-001-result.json",
+      "bytes": 9090,
+      "sha256": "5737f3be0a429686ff04db0486e984dbd834362ab77712b318e5df1e18c6813b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/eq-equip-primary-001-result.json",
+      "bytes": 19414,
+      "sha256": "3f74262e7b0df887fabf8b845cdbeb03ca43f03c2aa9ba302e8fa171f22f0cfa"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/eq-ghost-selection-002-result.json",
+      "bytes": 9750,
+      "sha256": "9578b76e87097bd36a95c52cbb44b8053b80b8dcf991718a8f6b33e0d13a5724"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/eq-horn-selection-001-result.json",
+      "bytes": 17935,
+      "sha256": "c57b5247b47efa2d40a060f188264d68b3cef545441951d9a7624f6514090598"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/eq-shader-001-result.json",
+      "bytes": 12110,
+      "sha256": "0da2ccbe0692f166ca8060e0ac744f381d303cedba96d253fff86ff10e62e951"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/eq-ship-002-result.json",
+      "bytes": 23458,
+      "sha256": "f78b4a53aaacebb96a855a70d6b30b7b40d79db1d06fd31dfbb25f51134aea75"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/eq-vehicle-selection-001-result.json",
+      "bytes": 9099,
+      "sha256": "d8de954f5a38cd8ba183f89647be8bba0370da292903fb6dbae3f7d9bd472a6a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/eq-weapon-slots-001-result.json",
+      "bytes": 34170,
+      "sha256": "afedc4e673cf466d23da36bbf54f955fbe58c0e94608e6a88bac09edea2b9520"
+    }
+  ],
+  "validation": "Resolved all15 exact pending case inventory_locations to current supplemental rows; checked every label/value against the actual map and direct selected/world callers, then matched its own prior root acceptance explicitly naming that same slot. Read original accepted result/contract scope; no original experiment rerun, new native observations, Go/build, owner inventory/root ledger/master edit or independent grade application.",
+  "operations": "Source1 actual110 is corrected by111 to the existing explicit Value case under root405; this proposal uses exact current queue inventory_locations rather than inferring case existence from one owner file."
+}

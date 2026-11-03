@@ -1,0 +1,88 @@
+{
+  "scope": "exact existing environment fields249/253; source-only adjudication",
+  "classification": "supporting-buffer-initialization",
+  "cases": [
+    {
+      "row": 249,
+      "case_id": "ENV.FIELD.PlayerSensorRecord.Reset",
+      "source_id": "sym_f424aa17517ec4a6992462a6",
+      "original_row_sha256": "d2c12f192272f6a70301df70a6fa8e235a8dbe2d9ec03acbf752d93c00444d96"
+    },
+    {
+      "row": 253,
+      "case_id": "ENV.FIELD.PlayerSensorObservation.Reset",
+      "source_id": "sym_bd793b88edcff9858dd28803",
+      "original_row_sha256": "289ffd2adb85e854c66890931e4fbe1932638318f46db34122de5facb1b08bbe"
+    }
+  ],
+  "source": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/player-reset055/source055.json",
+    "sha256": "a1d6603f1ef5aa736937e2259ab6d743d2b4c945550976ddc4c5625941430d8d",
+    "extractor": "progress_logs/2026-10-26-visual-semantics/environment/player-reset055/source055.py",
+    "extractor_sha256": "874adcdcc02b4925b19947730a6800ef11ef770eed5680bf31479f45e3b16841"
+  },
+  "meaning": "The independent envelope bit reinitializes its own native schema decode buffer before applying the optional body. Authority uses sensor+28/+2c; sensed uses+34/+38. Shared initializer performs schema-sized zero fills and conditional metadata initialization. Reset=false does not invoke that initializer; initial-pending records retain the native scratch/refusal behavior.",
+  "current_names": "Reset retained. Authoritative versus sensed reset names match the actual separate branches, destinations and bit order.",
+  "runtime_status": "Original not-run/N held for both fields; no new native or visual grade and no status transfer from accepted player lifecycle/PhaseIndex observations.",
+  "historical_hypothesis": "Prior avatar/load effect experiment remains retained as unsupported. Reset is not a direct avatar unload/reload command on this established parser path; downstream effects from changed decoded state remain possible and unmeasured.",
+  "experiment_disposition": "Do not create a full-payload false/true visual trial: complete fields may overwrite initialization and cannot independently test that role. Any future semantic value claim must name a specific sparse decoded-state consumer and applicable buffer/lifecycle.",
+  "production_comment_review": {
+    "path": "v2/internal/bap/player_sensor_state.go",
+    "result": "Existing comment says independent sensed-buffer reset and absent sensed state on authority-only updates, consistent with the recovered source. No production code/comment change needed."
+  },
+  "integration_requested": "Preserve full historical rows and source IDs. Add current source role/classification and replace the unsupported avatar/load trial as current acquisition plan; do not edit runtime_status or promote dynamic evidence.",
+  "original_rows": [
+    {
+      "id": "ENV.FIELD.PlayerSensorRecord.Reset",
+      "source": "v2/internal/bap/player_sensor_state.go",
+      "line": 40,
+      "type": "PlayerSensorRecord",
+      "field": "Reset",
+      "go_type": "bool",
+      "group": "ENV-G04",
+      "disposition": "visual-candidate",
+      "reason": "Required1-bit authoritative-buffer reset intent. Admission constructors set it; missionPlayerState.record passes its reset argument. A native avatar/load effect from changing this bit alone is unverified.",
+      "encoding_units_null": "required1-bit Boolean; false/true, independent of sensed reset",
+      "claim": "Required1-bit authoritative-buffer reset intent. Admission constructors set it; missionPlayerState.record passes its reset argument. A native avatar/load effect from changing this bit alone is unverified.",
+      "experiment": "Hold admitted Current, player identity and typed payload fixed. Compare authority and sensed reset bits independently with false/true/reverted controls and native player/readiness feedback. Nullable envelopes alias concrete payload cases. Sequence is supporting publication state. No visual acceptance follows from encoding alone.",
+      "runtime_status": "not-run",
+      "consumer_evidence": [
+        "v2/internal/bap/player_sensor_state.go:132 marshal",
+        "v2/internal/bap/player_sensor_state.go:155 parser",
+        "v2/internal/bap/player_sensor_state.go:183 explicit initialPlayerSensorRecord",
+        "v2/internal/bap/story_projection.go:440 missionPlayerState.record",
+        "v2/internal/bap/story_delivery.go:440 frozen authority validation"
+      ],
+      "ast_id": "sym_f424aa17517ec4a6992462a6"
+    },
+    {
+      "id": "ENV.FIELD.PlayerSensorObservation.Reset",
+      "source": "v2/internal/bap/player_sensor_state.go",
+      "line": 46,
+      "type": "PlayerSensorObservation",
+      "field": "Reset",
+      "go_type": "bool",
+      "group": "ENV-G04",
+      "disposition": "visual-candidate",
+      "reason": "Required1-bit sensed-buffer reset intent, independent of authoritative reset. The explicit initializer sets it when seeding that buffer. Native effect of toggling this bit alone is unverified.",
+      "encoding_units_null": "required1-bit Boolean inside a present observation",
+      "claim": "Required1-bit sensed-buffer reset intent, independent of authoritative reset. The explicit initializer sets it when seeding that buffer. Native effect of toggling this bit alone is unverified.",
+      "experiment": "Hold admitted Current, player identity and typed payload fixed. Compare authority and sensed reset bits independently with false/true/reverted controls and native player/readiness feedback. Nullable envelopes alias concrete payload cases. Sequence is supporting publication state. No visual acceptance follows from encoding alone.",
+      "runtime_status": "not-run",
+      "consumer_evidence": [
+        "v2/internal/bap/player_sensor_state.go:132 marshal",
+        "v2/internal/bap/player_sensor_state.go:155 parser",
+        "v2/internal/bap/player_sensor_state.go:183 explicit initialPlayerSensorRecord",
+        "v2/internal/bap/story_projection.go:440 missionPlayerState.record",
+        "v2/internal/bap/story_delivery.go:440 frozen authority validation"
+      ],
+      "ast_id": "sym_bd793b88edcff9858dd28803"
+    }
+  ],
+  "limits": [
+    "No direct native player-buffer snapshot or reset counterfactual was run.",
+    "No schema leaf defaults or avatar downstream effect inferred.",
+    "No claim that all buffer-initialization consequences are invisible.",
+    "No broad source absence claim; only ten exact native spans and17 verified direct calls are qualified."
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "source": "/home/nickgregory/d1-visual-semantics-20261026/actors/server/actor-crota-shield001.sqlite",
+  "source_closed_sha256": "c4b58ecc7f5ee550b8cd3e1539560d0f17bb5e2c7e63fbf821966ba651c3e7d8",
+  "target": "/home/nickgregory/d1-visual-semantics-20261026/actors/server/actor-crota-shield003.sqlite",
+  "target_sha256": "8f4a1616857980d47cfeb594a92a76599b32da2132d3a36e7eace8f8a6753227",
+  "immutable_modern_ancestor_sha256": "5950a336ad0b952764c0c2dce0e19f1954e40a6a865b8b37783fc61be1a4e480",
+  "original_request": {
+    "kind": "bap_frame",
+    "direction": "client_to_server",
+    "frame_kind": 1,
+    "id": 23,
+    "context": 19,
+    "payload_hex": "000107ff52504353335f7675736c58386d5963520000000000000000000000000000000000000000",
+    "frame_ts": 1793125544.2904663,
+    "frame_order": 39,
+    "conn_index": 0,
+    "frame_offset": 39
+  },
+  "account": "generated-destination",
+  "before_display_name": "RPCS3_vzMFq3fIFZ",
+  "after_display_name": "RPCS3_vuslX8mYcR",
+  "character_loadout_progression_checkpoint_unchanged": true,
+  "checkpoint_ordinal": 5,
+  "source_wal_bytes": 0,
+  "initial_preparation_refusal": "A zero-byte retained WAL correctly caused the initial absence-only check to refuse before clone/write. Stopped state and zero WAL size independently checked; source body copied unchanged.",
+  "diff": {
+    "tables": {
+      "accounts": {
+        "before_count": 1,
+        "after_count": 1,
+        "inserted": [],
+        "deleted": [],
+        "modified": [
+          {
+            "key": "[\"generated-destination\"]",
+            "columns": {
+              "display_name": {
+                "before": "RPCS3_vzMFq3fIFZ",
+                "after": "RPCS3_vuslX8mYcR"
+              }
+            },
+            "before_sha256": "87d486e203ee74aa358d5556031b5c84746ecc8acbcbf248e2230b4ccc2db59f",
+            "after_sha256": "9502174f6a397f9b3b8e9cd37b225845d3486527b9c853064115215798569d04"
+          }
+        ],
+        "schema_changed": false,
+        "before_columns": [
+          [
+            0,
+            "id",
+            "TEXT",
+            0,
+            null,
+            1
+          ],
+          [
+            1,
+            "display_name",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            2,
+            "selected_character_id",
+            "TEXT",
+            0,
+            null,
+            0
+          ],
+          [
+            3,
+            "service_token_hex",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            4,
+            "created_at",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            5,
+            "updated_at",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            6,
+            "parent_key_hex",
+            "TEXT",
+            0,
+            null,
+            0
+          ]
+        ],
+        "after_columns": [
+          [
+            0,
+            "id",
+            "TEXT",
+            0,
+            null,
+            1
+          ],
+          [
+            1,
+            "display_name",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            2,
+            "selected_character_id",
+            "TEXT",
+            0,
+            null,
+            0
+          ],
+          [
+            3,
+            "service_token_hex",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            4,
+            "created_at",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            5,
+            "updated_at",
+            "TEXT",
+            1,
+            null,
+            0
+          ],
+          [
+            6,
+            "parent_key_hex",
+            "TEXT",
+            0,
+            null,
+            0
+          ]
+        ]
+      }
+    },
+    "summary": {
+      "inserted": 0,
+      "deleted": 0,
+      "modified": 1,
+      "schema_changed": 0
+    }
+  }
+}

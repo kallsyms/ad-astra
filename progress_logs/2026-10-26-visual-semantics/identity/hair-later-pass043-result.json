@@ -1,0 +1,88 @@
+{
+  "id": "identity-hair-later-source-pass043",
+  "date": "2026-10-31",
+  "status": "Source/recorded-state distinction only; HairColor1/2 remain inconclusive",
+  "source_id": "sym_bb25ac508ef8024caa4f3c2b",
+  "case_ids": [
+    "identity.appearance.HairColor[1]",
+    "identity.appearance.HairColor[2]"
+  ],
+  "original_capture": "hair-selected-draw-result001.json",
+  "prior_finite_material_review": "hair-sensitivity-followup003.json",
+  "raster_gates": {
+    "Hair1": "Selected7094 enables two-sided stencil EQUAL with ref0x24/readmask4, so surviving fragments depend on stencil bit2=1. Depth bounds and culling are disabled; scissor origin0/size4096 both axes. This is a conditional eligibility edge, not a NEVER test or proof of survival.",
+    "Hair2": "Selected10284 disables stencil and depth bounds, uses enabled BACK culling and the same4096 scissor. No uniform stencil/depth-bounds/zero-scissor rejection is established.",
+    "limit": "No captured stencil/depth contents, actual winding/triangle coverage, final fragment or subsequent composite is reconstructed."
+  },
+  "later_same_input_pass": {
+    "command": 28891,
+    "prior_material_command": 7094,
+    "source_streams": "Both complete declared5496/7328-byte source prefixes match the captured stream addresses used by qualified7094.",
+    "index_inputs": "Both have index address05aa494e, DMA10 and identical packets18000000/ff000019/ff000119/b7000219, aggregate721indices. No earlier same-address full-prefix match was found by this finite captured command check.",
+    "program": "Actual bound registered state5462, offset0ddbc080/location0,192bytes, SHA6e9ec521c38a40aa92b5b5d5602457039dcf550b4e3a9f98508297640f6fd5c5.",
+    "literal": {
+      "program": "program-28891.fp",
+      "literal_16B_index": 9,
+      "literal_RGBA_hex": "3ed6c2ad3eaa23b03e2ae6a43f800000",
+      "literal_RGBA": [
+        0.41945400834083557,
+        0.332303524017334,
+        0.16689544916152954,
+        1.0
+      ],
+      "palette_source": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-hair-material-001/hair-palette-data-extract-035/80a6fa2f_ref-80801af4_type-10_subtype-00.bin",
+      "source_sha256": "5a4694a98ac23a6e866f81cbb2d1d1f21baa2cb56a138c285ef9a1db0ff22445",
+      "source_bytes": 274,
+      "exact_full_vector_match_offset": 144,
+      "exact_RGB_match_offset": 144,
+      "scope": "Selected later FP literal compared to known held HairColor0=2412 source. No final fragment or screenshot attribution."
+    },
+    "RGB_expression": "MOV at16B index8 writes R0.xyz from literal9, with execution mask7(always) and resultscale0. A texture-based conditional KIL precedes this instruction, so this describes surviving fragments.",
+    "palette_role": "The complete literal matches held HairColor0 selector2412 palette80a6fa2f at+0x90. It is separate from Hair1 palette2413 vectors at the earlier7094 material draw.",
+    "different_attachment": "Later targetA064e1780 differs from earlier targetA0e8e0000; both retain depth attachment0f400000. This does not prove a later overwrite of earlier output.",
+    "unqualified": "Later VP/camera/coverage, sampled texture alpha, attachment compositing and screenshot contribution remain unqualified. Equal geometry/index input does not establish equal projected positions or final visible output."
+  },
+  "decision": "No new field acceptance, name correction or palette/style trial. The held primary palette has a distinct actual later draw path, while secondary palette contribution remains a rendering/sensitivity gap. Do not treat the test-context lack of contrast as global unusedness.",
+  "raw_new_outputs": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/hair-rsx001/hair-followup043",
+  "source_pins": [
+    {
+      "file": ".d1/rpcs3-src/rpcs3/Emu/RSX/gcm_enums.h",
+      "sha256": "3a67c3b4bf822c387c45e2ee9eed25900221dc814cb17f2503fe09b34d1aac02"
+    },
+    {
+      "file": ".d1/rpcs3-src/rpcs3/Emu/RSX/rsx_decode.h",
+      "sha256": "8eb58b4c658362bccef93720b95485071513dc346a4b75b0e5c97970669c9c59"
+    },
+    {
+      "file": ".d1/rpcs3-src/rpcs3/Emu/RSX/rsx_methods.h",
+      "sha256": "ae73e6e6a8f6a8c966586733f2a90740cef489e9271497aca18bd845599b1ffd"
+    },
+    {
+      "file": ".d1/rpcs3-src/rpcs3/Emu/RSX/Program/RSXFragmentProgram.h",
+      "sha256": "adf3b0b0183787c358ce5c8b7220009bd746e2f916d4c5cf17a0db80f036b791"
+    },
+    {
+      "file": "tools/fp_disasm.py",
+      "sha256": "dfdbde8e767d1286f01153412d62227019fe868e3dd5ae4accb8cc134f53ea40"
+    }
+  ],
+  "evidence": [
+    {
+      "file": "hair-raster-gates005.json",
+      "sha256": "09a99720d2261a273b6824f33f896e0869127ab6b0b22c8c7d20a6cf40a52cfa"
+    },
+    {
+      "file": "hair-same-stream-draws006.json",
+      "sha256": "8ea1fe2898635fed4026d680d0ae8e472126895908df51ac504e3fcad27a5cd2"
+    },
+    {
+      "file": "hair-later-pass043.json",
+      "sha256": "f9722e3cd6f931b5ba383e6aed0466ec5cabac0d3cd5a26cc019c04e5844fd1d"
+    },
+    {
+      "file": "hair-later-pass043-disassembly.txt",
+      "sha256": "c8a56bca46febbbdee92defc6056301d3b360430fcfb79d27bb9b1c877872cea"
+    }
+  ],
+  "validation": "Existing reviewed bounded RRC parse/FIFO helpers, exact registered block selection and actual shader union fields. New JSONs parsed; no runtime, capture, decoder relaxation, Go job, live read/write or full renderer."
+}

@@ -1,0 +1,33 @@
+--- 007/v2/internal/bap/visual_semantics_anomaly_fixture.go
++++ 008/v2/internal/bap/visual_semantics_anomaly_fixture.go
+@@ -23,6 +23,9 @@
+ 	activityDefinitions[visualAnomalySelection] = activityDefinition{
+ 		Kind: "anomaly-results-fixture", Catalog: "pvp_anomaly", WorldCatalog: "pvp_anomaly_world",
+ 		Destination: "pvp_anomaly", PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
++		// This fixture supplies the existing typed service-policy override used
++		// by the authored Clash Director member, rather than a persisted unlock.
++		Availability: &activityAvailability{Flag: 434},
+ 		Global: ActivityGlobalDefinition{
+ 			ActivityIndex: 128, ActivityIdentifier: "pvp_anomaly", BubbleCount: 1,
+ 			InitialInsertion: 0, InitialSpawnHash: EmptyDefinitionHash,
+--- 007/v2/internal/bap/visual_semantics_anomaly_fixture_test.go
++++ 008/v2/internal/bap/visual_semantics_anomaly_fixture_test.go
+@@ -11,6 +11,18 @@
+ 	ordinary := activityDefinitions[restorationActivity]
+ 	if ordinary.Catalog != "restoration" || ordinary.Global.ActivityIndex != 163 || ordinary.Mission == nil {
+ 		t.Fatal("private map fixture changed ordinary Restoration")
++	}
++	flagCount := 0
++	for _, flag := range generatedSummaryState(time.Unix(1700000000, 0)).UnlockFlags {
++		if flag.ID == 434 {
++			flagCount++
++			if flag.Status != 2 {
++				t.Fatal("private Clash availability did not use native true enum2")
++			}
++		}
++	}
++	if flagCount != 1 {
++		t.Fatal("private Clash availability must be unique in the existing typed summary projection")
+ 	}
+ 	definition, err := activityGlobalDefinition(visualAnomalySelection)
+ 	if err != nil {

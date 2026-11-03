@@ -1,0 +1,139 @@
+{
+  "reader_sha256": "e1d89893b4be0fd8b2bec277e78e5daffeb5f82870b422a77b61f239e25674df",
+  "preflight_sha256": "c8e2f93cd066a26533deb67ee3a10eab9138b958b002d3d5986d4bb079426559",
+  "cases": [
+    {
+      "kind": "positive",
+      "held": false,
+      "revision": 3,
+      "elapsed": 2,
+      "reads": 108
+    },
+    {
+      "kind": "positive",
+      "held": false,
+      "revision": 4,
+      "elapsed": 6,
+      "reads": 108
+    },
+    {
+      "kind": "positive",
+      "held": true,
+      "revision": 5,
+      "elapsed": 0,
+      "reads": 108
+    },
+    {
+      "kind": "positive",
+      "held": false,
+      "revision": 6,
+      "elapsed": 8,
+      "reads": 108
+    },
+    {
+      "kind": "refusal",
+      "name": "wrong_controller",
+      "error": "wrong Moon source controller namespace"
+    },
+    {
+      "kind": "refusal",
+      "name": "pending",
+      "error": "dispatch pending"
+    },
+    {
+      "kind": "refusal",
+      "name": "target_owner",
+      "error": "capture target owner/allocation changed"
+    },
+    {
+      "kind": "refusal",
+      "name": "target_generation",
+      "error": "capture target owner/allocation changed"
+    },
+    {
+      "kind": "refusal",
+      "name": "class",
+      "error": "wrong capture receiver class/definition/full owner"
+    },
+    {
+      "kind": "refusal",
+      "name": "full_owner",
+      "error": "wrong capture receiver class/definition/full owner"
+    },
+    {
+      "kind": "refusal",
+      "name": "authority_generation",
+      "error": "capture controller authority changed generation/enable"
+    },
+    {
+      "kind": "refusal",
+      "name": "duration",
+      "error": "capture source duration/rate definition changed"
+    },
+    {
+      "kind": "refusal",
+      "name": "authored_rate",
+      "error": "capture source duration/rate definition changed"
+    },
+    {
+      "kind": "refusal",
+      "name": "native_rate",
+      "error": "capture selected another rate or capturing team"
+    },
+    {
+      "kind": "refusal",
+      "name": "clock_conversion",
+      "error": "effective held duration/scene conversion differs from baseline"
+    },
+    {
+      "kind": "refusal",
+      "name": "raw_contact",
+      "error": "capture no longer has the same one eligible contact"
+    },
+    {
+      "kind": "refusal",
+      "name": "effective_contact",
+      "error": "capture no longer has the same one eligible contact"
+    },
+    {
+      "kind": "refusal",
+      "name": "contested",
+      "error": "capture owner/team/notification state changed"
+    },
+    {
+      "kind": "refusal",
+      "name": "elapsed_bound",
+      "error": "capture exceeded the bounded native elapsed interval"
+    },
+    {
+      "kind": "refusal",
+      "name": "wrong_reset",
+      "error": "native accepted reset revision differs from phase"
+    },
+    {
+      "kind": "refusal",
+      "name": "wrong_latch",
+      "error": "latch and recalculated fields not yet coherent"
+    },
+    {
+      "kind": "refusal",
+      "name": "wrong_filter",
+      "error": "capture filter or latch is unsupported"
+    },
+    {
+      "kind": "collector_success",
+      "outputs": [
+        "binding.json",
+        "held-native.json",
+        "qualification.json",
+        "setup-observations.jsonl"
+      ],
+      "occurrence": 1,
+      "next_defense_reset_revision": 3,
+      "configured_fixed": 108000
+    }
+  ],
+  "collector_sha256": "63217e4ab6365843a8bf13218903671221c01972f4fbff6aeae5c4b63168bf68",
+  "checks": "Four complete success paths and eighteen changed-source/identity/contact/rate/time/latch refusals. Native helpers are read-only stubs; signed asset arithmetic runs against synthetic bytes.",
+  "limit": "Offline code sensitivity only; no current native or visual result, PID/PINE wrapper or full host batch qualification."
+}

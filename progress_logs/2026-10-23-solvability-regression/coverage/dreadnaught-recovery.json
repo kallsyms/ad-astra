@@ -1,0 +1,55 @@
+{
+  "source_scope": "Final eight-file frozen production/test successor, final v5 focused run",
+  "selector": "^Test(TheDreadnaught|MissionPresentation)",
+  "passing_cases": 129,
+  "failed_cases": 0,
+  "packages": [
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "elapsed": 0.463
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "elapsed": 5.247
+    }
+  ],
+  "log_sha256": "126833cc63969d595645c69c0fee631c0d7f10a34c84e7c86aa25237ed1471f6",
+  "pre_fix_control": {
+    "scope": "Pre-fix Dreadnaught script and adapter with successor regression harness and behavior-preserving shared helper extraction",
+    "successor_sha256": {
+      "v2/internal/game/scripts/the_dreadnaught.js": "2a6922d3c8ec0d0042ee14678c3c4c2c3da0b288b821145a867a3679085a35a1",
+      "v2/internal/bap/the_dreadnaught.go": "935508e138b384b439e99afc5486a318153fd84c6ac0f9e30570b9cb94206bb6"
+    },
+    "old_policy_sha256": {
+      "v2/internal/game/scripts/the_dreadnaught.js": "9af06bea6b1375771a1edd87d33f20f53b9abf66dc4360383535f7fbf4b9b956",
+      "v2/internal/bap/the_dreadnaught.go": "81a6762f0b3828a937b58270ca42ef7c932bff8aff076793390c8e98a8f090e3"
+    },
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "-run",
+      "^TestTheDreadnaughtLostCoreWitnessPublishesOneGuardedNewLife$/^reconnect_immediate$",
+      "-count=1",
+      "-v"
+    ],
+    "exit_code": 1,
+    "discriminating_failure": true,
+    "successor_restored": true
+  },
+  "control_harness_scope": "The immediate reconnect regression body is identical in final v5; v5 extends only the separate backtrack-return test. The old control substitutes original Dread script and adapter, retaining successor harness and behavior-preserving shared helper extraction.",
+  "asserted_boundaries": [
+    "Actual destinationCoreSensorFeedback ownership/commit and normal adapter Input emit recovery core-state, then actual whole selected writer publishes exactly one enabled newer F4 life.",
+    "Old Enabled-only writer retains the same generation; old script/adapter fail the new-life assertion.",
+    "No credit from old witness, never-live/unbound/stale terminal, or new-life terminal before fresh live evidence.",
+    "Temporary Started hold + two newer same-life getters retain one outbox; partial failed write retains one immutable generation/plan and retries.",
+    "Earned core and sibling authority remain equal. Ordinary unrestricted personal respawn preserves current witness without restart.",
+    "Actual owned Current and Ready/Started backtrack cancels preplan/frozen partial-write source, preserves newer constructors and never fabricates storyApplied success.",
+    "Return to Cores repairs the retained old dead life under a new source command; old cancelled ID cannot revive; independent newer constructor needs fresh live/dead.",
+    "Shared Family5 presentation retirement tests retain their existing behavior."
+  ],
+  "limits": [
+    "Complete encoded native schemas are labelled generated protocol fixtures, not a native mission272 allocation/playthrough.",
+    "No RPCS3, enemy vitality writes, imported mission snapshot, generic completion flag or synthetic ordinary Cores checkpoint."
+  ]
+}

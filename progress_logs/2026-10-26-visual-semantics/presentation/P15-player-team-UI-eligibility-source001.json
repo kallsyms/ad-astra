@@ -1,0 +1,67 @@
+{
+  "id": "P15-results-player-Team-UI-eligibility-source001",
+  "status": "source_only_not_sampled_in_runtime001",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "windows": [
+    {
+      "label": "player_row_builder_early_returns",
+      "address": "003a3b04",
+      "bytes": 112,
+      "sha256": "7b9a7dfe1275474065de6c61a7318e9adeb203565091c9c2efa3718e9e132d9f",
+      "raw_hex": "7c0802a63181fff8489f4fa9489f5019f821ff11f80101006079000060d600007b2326e46098000020c300007863366460b700007ea61814306100707eb6a81433f500087bff002033df005063c400004bd926a1806100702c03ffff418205704bdb467d2c030000418205643c600189"
+    },
+    {
+      "label": "participant_reference_selection",
+      "address": "003a4c50",
+      "bytes": 124,
+      "sha256": "065ad764d2db5692589ec9c243b2fc72b5e8f3bbcb7058daa03493bdd6b812b4",
+      "raw_hex": "807c00007c1d18004080007430960010306100704bd9159180a100702c05ffff4182004854a404fe80b7000c7c8429d680b70008306100747c85201478940020628400004bd903b980a1007490b5000088740040546307fe2c0300004182001060be0000480000089315000032d6042032b5000433bd00014bffff88"
+    },
+    {
+      "label": "character_reference_lookup_prefix",
+      "address": "001361f4",
+      "bytes": 316,
+      "sha256": "8700827b01635728740b73b04b27a48f92b9aef2ad6ed1e910069ed758eab8c4",
+      "raw_hex": "7c0802a648c62815f821ff31f80100e038c00000607e000030610070609d000038a00008f8c100703be0ffff488713212c0300004182027c3f8001a2337cd72063630000809cd720808400088344000848c633ed6065000030610078634400004bf983e1817cd72083410078936100889161008c806100807c1a1800408002345744043e80ab001063a300007c8429d680ab00007c85201438a000087884002030840018488712a980c10080812100782c0300008161008c60c5000080e100848101007c408200b83c8000007c0930006084ffff6085000040800008612400005486043e7c06280080a100884182008c608300008085001c7cc431d680e50018810500087cc730148085003080a500207cc830145487004278c900203d004000546604fe7d083810806900007c6528382c080000408200283c608000"
+    },
+    {
+      "label": "player_context_getter",
+      "address": "001581e0",
+      "bytes": 84,
+      "sha256": "280794367519099b875fc9f7f4a6c1b10bfed8003c6f22f7131bc2e6ff67eb7a",
+      "raw_hex": "f821ff917c0802a6f8010080388000002c03ffff4182002c3c8001a2546304fe3084d72080a4000c7c6329d6808400087c641814786300204bfffef96064000060830000e80100807c0803a6382100704e800020"
+    },
+    {
+      "label": "nested_player_source_resolution",
+      "address": "00158110",
+      "bytes": 208,
+      "sha256": "6d6a6eb41edbfb4c7dda57b698356c9f77a1710d3ab210a67a7fc1578fabb556",
+      "raw_hex": "606600003860000080c600502c06ffff418200bc3ca001897cc46e7054c604fe548774be80a56d5060e703ff7ce420385484303280e500007c8720147884002080a400307ca629d680c40010808400347cc628146065000078c80020806800087c6320387cc3301078c600208086013c2c04ffff418200547c836e70548404fe546574be60a503ff7ca3183880a60140546330327c6718147863002080c300307c8431d680c30010806300347c8620147886002080c600087cc318387c6320107ca3281478a5002060a300004e800020"
+    },
+    {
+      "label": "team_metadata_gate",
+      "address": "002a2a84",
+      "bytes": 68,
+      "sha256": "e31151625aac9cb8307495eab10404f9160ab5aed8b3ffaadae1fd00c446ca2f",
+      "raw_hex": "7c0802a648af5f9df821ff81f80100903be000004bf28d952c0300004182001c3c60018a80639968806300002c03ffff418200083be0000163e300003821008048af5fc4"
+    }
+  ],
+  "player_row_prerequisites": [
+    "003a4c50 iterates authority Players, calls001361f4 on each CharacterKey at row+10, and stores -1 when that reference has no matching current native player metadata.",
+    "003a3b04 calls001361f4 for the row character; lookup -1 exits at003a40d0 before row presentation. A non-null001581e0 result is independently required at003a3b64..6c.",
+    "001581e0 selects the native player row from manager01a1d720 data+8/stride+c using the low13bits of its handle, then calls00158110.",
+    "00158110 requires player-row+50 resource handle not ffffffff. Its resolved resource must also have a nonempty handle at+13c; the nested resource plus+140 offset is the returned presentation context.",
+    "Existing actors/player-tokens-provider-source-correction003.json and tools/rpcs3_carry_observe.py qualify the same20-slot/1b0 player mapping, CharacterKey+18, source+50 and guardian+54. Reuse that bounded mapping, not a heap scan."
+  ],
+  "Team_prerequisites": [
+    "A two-Team F15 authority does not by itself prove that the UI model has two eligible Team rows.",
+    "Infrastructure results-team-id-source-followup001.json qualifies0078c2ac: Team presentation binding runs only when model+3f08 equals2;0078d8c0 also requires002a2a84 true.",
+    "002a2a84 requires001cb82c manager availability and a nonempty word0 in the object referenced by global01899968.",
+    "The actual Team IDs must resolve through the registered category13 list used by00c0fe50. infrastructure/results-team-category13-locator001.json gives that finite read-only locator; no actual ID2 or ID0/1 definition membership was sampled here."
+  ],
+  "limits": [
+    "These are exact source eligibility conditions, not proof of which one caused runtime001 zero rows.",
+    "The physical camera/actor is not an inherent publication prerequisite for F15 UI; writer ownership/readiness remains unchanged. This source identifies a separate current player metadata/variant prerequisite in the visible row builder.",
+    "Do not infer a sensitive Totals consumer, rename unnamed fields or promote Team/Statistics from native application alone."
+  ]
+}

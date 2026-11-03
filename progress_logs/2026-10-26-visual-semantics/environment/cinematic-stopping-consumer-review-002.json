@@ -1,0 +1,195 @@
+{
+  "date": "2026-10-27",
+  "status": "source-only; exact authority callback joined, final playback completion unresolved",
+  "case_id": "ENV.ENUM.CinematicPhase.CinematicStopping",
+  "source_ids": [
+    "sym_206a4c8ed8ec727b8fdd9182"
+  ],
+  "related_fields": [
+    {
+      "case_id": "ENV.FIELD.CinematicSensorState.Phase",
+      "source_id": "sym_af98ef02db303ee152b98662"
+    },
+    {
+      "case_id": "ENV.FIELD.CinematicSensorState.Unknown08",
+      "source_id": "sym_26cf74f1230175a765f73203",
+      "scope": "Native paired-flag consumer association; no new visual result or global semantic rename."
+    },
+    {
+      "case_id": "ENV.FIELD.CinematicSensorState.Unknown09",
+      "source_id": "sym_accdf1521d5e9798fbfe6dcc",
+      "scope": "Native conditional film-resource operation association; exact final role unresolved."
+    }
+  ],
+  "runtime_case_unchanged": "environment::runtime.CinematicSensorState.Phase.guardian_first_movie_2_3",
+  "runtime_status": "inconclusive; no new runtime, build, guest write or guest function call",
+  "prior_review": "cinematic-stopping-consumer-review-001.json",
+  "artifact_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-stopping-consumer-002",
+  "sealed_manifest": {
+    "file": "sealed-manifest.json",
+    "sha256": "dfd57ba11a7f1a411c42ce679f39e0982f00785d280007c28c4c191da0040a6e",
+    "artifact_count": 41,
+    "artifact_bytes": 104265
+  },
+  "provenance": {
+    "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "boot_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "compared_native_ranges": 19,
+    "native_range_mismatches": 0,
+    "native_range_proof": "native-window-provenance.json",
+    "ghidra": "Two bounded mandatory-flock readOnly/noanalysis queries exited and released the lease. Existing short prologue functions are not treated as full callback decompilation. Raw instructions supply the behavioral evidence."
+  },
+  "placed_source": {
+    "context": "Hero's Return node203; exact placed component, independent of the prior Guardian006 runtime receiver",
+    "contract": "captures/ps3/analysis/20261014-heroes-return203-source/source-contract.json",
+    "contract_sha256": "61b1a132963f8fec534ddbe41ff2b6c4173aafd02183324831a0cab404a3ba9a",
+    "raw_tag": "80c3e01b",
+    "raw_bytes": 749,
+    "raw_sha256": "e62e0d8d663089c9f9d6d62e527564b0743a835f4fb5ddbcd0aeabceb5228bbb",
+    "runtime": {
+      "raw_offset": "0x3c",
+      "schema": "80802286",
+      "size": "0x1e0",
+      "parent_schema": "80800404",
+      "parent_size": "0x108"
+    },
+    "authority_apply_reference": {
+      "runtime_offset": "0x64",
+      "raw_offset": "0xa0",
+      "words": ["80802286", "00000003", "80c3e01b", "0000003c", "80802286"]
+    },
+    "post_apply_reference": {
+      "runtime_offset": "0x78",
+      "words": ["ffffffff", "ffffffff", "ffffffff", "00000000", "ffffffff"],
+      "limit": "Absent in this exact placement; no global absence claim."
+    },
+    "other_configured_reference": {
+      "runtime_offset": "0xb4",
+      "method": 2,
+      "limit": "Invocation lifecycle has not been independently joined."
+    },
+    "definition": {
+      "raw_offset": "0x220",
+      "schema": "808021db",
+      "film_word_offset": "0x44",
+      "film_word": "99e41606",
+      "limit": "Authored identity, without movie-duration or content inference."
+    },
+    "evidence": "placed-method-binding.json"
+  },
+  "exact_registration": {
+    "native_guid": "8bca73dc",
+    "guid_pointer_pair": "013802d8: [01bd42e8, 8bca73dc]",
+    "type_pointer_global": "018f1eb8",
+    "initializer": "00971450",
+    "registry_base": "018bfe14",
+    "initializer_guard": "From 00971490 through 009725a8, 1095 consecutive instructions are only lwz/stw/lis and do not change r3 after the registry-base calculation at 0097148c.",
+    "class_load": "00972580 loads 018f1eb8 into r7; 0097259c reads its first word into r4.",
+    "class_store": "009725a8 stores that exact native class ID at registry base +0xccc = 018c0ae0.",
+    "row_words": ["00000000", "0136e6e0", "00000004"],
+    "method_3": {
+      "row": "0136e710",
+      "words": ["0185da68", "00000000", "4d7ddecb", "02000000"],
+      "opd": ["00581000", "01891798"],
+      "callback": "00581000"
+    },
+    "method_2_callback": "00580d98",
+    "evidence": ["registration-binding-verification.json", "cinematic-method-registration-candidate.json"]
+  },
+  "authority_join": {
+    "generic_route": "0027a304 selects the actual configured reference at record +0x64, then 002905d4 invokes the resolved method; 0019a690/0012acc8 resolve class and method references.",
+    "typed_callback": "00581000 resolves the incoming authority using type global 018f1eb4 and calls 00580a98.",
+    "authority_type_global": "018f1eb4 -> 01bd42c8; GUID58d3a348 matches schema8080254d, native size212.",
+    "retained_copy": "00580a98 copies 0xd4 bytes to component +0x108 via 0099e380.",
+    "field_layout": {
+      "Unknown00": "+0x108 (authority +0x00)",
+      "Phase": "+0x10c (authority +0x04, raw u32)",
+      "Unknown08": "+0x110 (authority +0x08, bool)",
+      "Unknown09": "+0x111 (authority +0x09, bool)",
+      "local_playback_flag": "+0x1dc, outside the 212-byte authority"
+    },
+    "evidence": ["authority-method-581000.txt", "authority-native-fields.json", "authority-apply-580a98.txt"]
+  },
+  "bounded_behavior": [
+    {
+      "instructions": "00580ab4..00580ac4",
+      "finding": "Read old Phase, copy authority, compare new Phase. Equality skips the remaining apply actions; there is no literal Phase2/3/4 branch in this callback."
+    },
+    {
+      "instructions": "00580ac8..00580ae0",
+      "finding": "After a Phase change, compare incoming Unknown08 with the local +0x1dc flag. Equal flags skip the start/stop-side edge handling."
+    },
+    {
+      "instructions": "00580ae4..00580c14; 00580928..00580a84",
+      "finding": "The true edge checks local participant/source/team conditions, then calls 00580928. That function uses authored definition +0x44, calls 00425654 with argument1, stores its result in +0x1dc and emits a configured event token. Final movie start internals are outside this pass."
+    },
+    {
+      "instructions": "00580c18..00580cf0",
+      "finding": "The false edge with a set local flag uses the authored film word. Depending on 00424c40, it calls either 0038aad0 or 004257b0 plus the configured event emitter, then clears +0x1dc. This is a concrete playback-transition path, not proof of immediate visible stop."
+    },
+    {
+      "instructions": "00580cf4..00580d78; 00425c00..00425d20",
+      "finding": "Unknown09 true with local flag clear separately calls 00425c00 for the same film. That helper tests 002920a8, then conditionally calls 00425088 and 0013f4b8. Final drain/finish semantics and acknowledgement are not yet qualified."
+    },
+    {
+      "instructions": "0038a990..0038aac8; 0038aad0..0038ab04",
+      "finding": "The transition helper builds a timed entry with the film word and opaque vector, sampling clock/conversion helpers. The caller supplies float 0.1; its wall-time units and exact visual completion are unqualified."
+    },
+    {
+      "instructions": "00580d98..00580ffc",
+      "finding": "Configured method2 also checks local flags and authored-film predicates, and can call transition/event paths. Its per-frame or callback invocation schedule has not been joined."
+    }
+  ],
+  "producer_and_capture_crosscheck": {
+    "current_producer": {
+      "file": "v2/internal/bap/cinematic_lifecycle.go",
+      "sha256": "88ce0ba0a9a9a7a961f95bd69d9459f0b397d1a7c9ffa81c9a621f700b85e896",
+      "start": "startCinematic assigns Playing2 and Unknown08=true, with activation sampled separately.",
+      "ended": "applyCinematicIncident accepts owned Ended feedback, assigns Stopping3, clears Unknown08=false and normalizes Unknown18 to the owner.",
+      "retired": "Owned Retired feedback replaces the full state with Retired4, null Source and Team-1.",
+      "limit": "These are compound serving lifecycle transitions. Their labels do not establish native enum-only commands."
+    },
+    "guardian003": {
+      "review": "guardian-003-lifecycle-review.md",
+      "native_extract": "guardian-003-intro-wire.json",
+      "finding": "Two Started2120 to Retired734 sequences lasted approximately 99.33 s and 47.35 s; outgoing Phase4 followed native retirement. Neither Phase3 nor Ended1393 was observed in that intro extract.",
+      "limit": "Existing observational play/retire result remains separate; no stop/drain witness is created."
+    },
+    "guardian006": {
+      "native_proof": "guardian-006-native-phase-proof.json",
+      "native_proof_sha256": "2dd80374acaaa69e3be9b601f8c1a6720fd29515c9c2b0ac1ac6d15e110c54e3",
+      "control_frame": 188,
+      "treatment_frame": 190,
+      "treatment_time": 1793085185.6467683,
+      "held_fields": "activation 96, Unknown08=true, Unknown09=false, same one-character vector and all other full-record fields",
+      "finding": "The sole Phase2 to Phase3 treatment left both flags fixed. The original bounded video continued panning, with no Ended1393/Retired734 in the 8.815 s wire tail.",
+      "interpretation": "Consistent with the recovered apply gate and paired-flag path. Exact first-Guardian placed callback and retained local flag were not measured in that run, so this is explanatory source support, not a retrospective native-acceptance pass."
+    }
+  },
+  "rejected_leads": [
+    "Zero cached/schema-address references did not establish absence of a consumer.",
+    "Descriptor +0x28/+0x2c words were not treated as callback pointers; their apparent code locations were inside unrelated functions.",
+    "A flags-low16 to method-row hypothesis failed three independently qualified equipment mappings and was discarded. Actual registration now follows the exact type-pointer global and startup stores."
+  ],
+  "naming_recommendation": {
+    "change_kind": "comment-only proposal for parent review; not applied",
+    "file": "v2/internal/bap/activity_admission_state.go",
+    "before_declaration": "type CinematicPhase uint32",
+    "proposed_comment": "CinematicPhase labels the serving lifecycle. Native 00580a98 uses a change in this word to reconsider paired playback flags; the enum value alone does not establish an immediate native playback command.",
+    "preserve": "Existing field and enum spellings, raw u32 encoding, all serving behavior, historical logs and canonical case IDs.",
+    "reason": "Current CinematicStopping spelling needs lifecycle scope; the bounded callback does not select a stop branch from literal 3. No global counter/revision rename is established by this pass."
+  },
+  "remaining_boundary": {
+    "specific_next_static_join": "Follow the exact authored-film delegate behind 004257b0 -> 00291aa0 and the readiness predicate 00425c00 -> 002920a8, including the configured method/receiver and completion event. Separately qualify the actual first-Guardian placement +0x64 and retained local flag before reusing its runtime as a receiver proof.",
+    "runtime_plan": null,
+    "reason_no_trial": "A reversible, distinct stop/drain/finish oracle and exact currently measured receiver are not established. Repeating Phase3 alone would duplicate the prior inconclusive contrast."
+  },
+  "scope_limits": [
+    "No new visual, audio or runtime result; CinematicStopping remains unverified as an independent native command.",
+    "The class/placement source joins are not a global proof that Phase is a revision counter or that no other Phase consumer exists.",
+    "Unknown08/Unknown09 have concrete local consumer associations but retain unresolved global names and no independent visual verification.",
+    "No broad cinematic replay, hash sweep, source behavior edit or general harness was introduced.",
+    "Owned environment runtime and shared RE lease are stopped/released."
+  ]
+}

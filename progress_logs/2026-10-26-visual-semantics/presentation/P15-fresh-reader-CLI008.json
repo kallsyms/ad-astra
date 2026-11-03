@@ -1,0 +1,26 @@
+[
+  {
+    "scenario": "qualified",
+    "returncode": 0,
+    "stdout": "{\"pid\": 4242, \"process_start_ticks\": 424242, \"phase\": 3, \"teams\": [], \"native_ticks_before\": 0, \"native_ticks_after\": 0}\n",
+    "stderr": ""
+  },
+  {
+    "scenario": "wrong_team",
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/run/local-tools/P15-cli-reader-preflight008.py\", line 183, in <module>\n    runpy.run_path(sys.argv[0], run_name=\"__main__\")\n  File \"/usr/lib/python3.10/runpy.py\", line 289, in run_path\n    return _run_module_code(code, init_globals, run_name,\n  File \"/usr/lib/python3.10/runpy.py\", line 96, in _run_module_code\n    _run_code(code, mod_globals, init_globals,\n  File \"/usr/lib/python3.10/runpy.py\", line 86, in _run_code\n    exec(code, run_globals)\n  File \"/run/local-tools/P15-read-anomaly008.py\", line 306, in <module>\n    main()\n  File \"/run/local-tools/P15-read-anomaly008.py\", line 296, in main\n    result = snapshot(PineClient(28012), args, source, code)\n  File \"/run/local-tools/P15-read-anomaly008.py\", line 201, in snapshot\n    raise RuntimeError(\"actual primary F12 character/Team binding differs\")\nRuntimeError: actual primary F12 character/Team binding differs\n"
+  },
+  {
+    "scenario": "missing_metadata",
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/run/local-tools/P15-cli-reader-preflight008.py\", line 183, in <module>\n    runpy.run_path(sys.argv[0], run_name=\"__main__\")\n  File \"/usr/lib/python3.10/runpy.py\", line 289, in run_path\n    return _run_module_code(code, init_globals, run_name,\n  File \"/usr/lib/python3.10/runpy.py\", line 96, in _run_module_code\n    _run_code(code, mod_globals, init_globals,\n  File \"/usr/lib/python3.10/runpy.py\", line 86, in _run_code\n    exec(code, run_globals)\n  File \"/run/local-tools/P15-read-anomaly008.py\", line 306, in <module>\n    main()\n  File \"/run/local-tools/P15-read-anomaly008.py\", line 296, in main\n    result = snapshot(PineClient(28012), args, source, code)\n  File \"/run/local-tools/P15-read-anomaly008.py\", line 204, in snapshot\n    raise RuntimeError(\"selected player lacks the actual Results metadata recipient\")\nRuntimeError: selected player lacks the actual Results metadata recipient\n"
+  },
+  {
+    "scenario": "wrong_config",
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/run/local-tools/P15-cli-reader-preflight008.py\", line 183, in <module>\n    runpy.run_path(sys.argv[0], run_name=\"__main__\")\n  File \"/usr/lib/python3.10/runpy.py\", line 289, in run_path\n    return _run_module_code(code, init_globals, run_name,\n  File \"/usr/lib/python3.10/runpy.py\", line 96, in _run_module_code\n    _run_code(code, mod_globals, init_globals,\n  File \"/usr/lib/python3.10/runpy.py\", line 86, in _run_code\n    exec(code, run_globals)\n  File \"/run/local-tools/P15-read-anomaly008.py\", line 306, in <module>\n    main()\n  File \"/run/local-tools/P15-read-anomaly008.py\", line 296, in main\n    result = snapshot(PineClient(28012), args, source, code)\n  File \"/run/local-tools/P15-read-anomaly008.py\", line 187, in snapshot\n    config = configuration(client, source)\n  File \"/run/local-tools/P15-read-anomaly008.py\", line 97, in configuration\n    raise RuntimeError(\"selected configuration offset/override differs\")\nRuntimeError: selected configuration offset/override differs\n"
+  }
+]

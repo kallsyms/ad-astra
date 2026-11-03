@@ -1,0 +1,100 @@
+{
+  "id": "identity.capture-filter-writer-log-independent-check003",
+  "created_utc": "2026-10-29T08:12:53.908110+00:00",
+  "log": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/source/capture-filter001/focused-checks-attempt002.log",
+  "log_sha256": "e677e3cec9da4a840d4c5c01477f7f9e4c99658a4e250d2005ccec8877b732d0",
+  "log_bytes": 18430,
+  "focused_outcome": "PASS",
+  "four_named_actual_writer_outputs_match_native_receipt": true,
+  "records": [
+    {
+      "leg": "setup-B",
+      "body_hex": "000000000124a4235ba8a0388000001332c04004793808008f28",
+      "fully_parsed_stream": {
+        "epoch": 0,
+        "sequence": 2,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "25211add",
+            "variant": 33,
+            "index": 226,
+            "bits": 76,
+            "sha256": "b7799baa74394ada46318b29f48e6281804f6f0463252855a58b7e18c22304fd",
+            "payload_hex": "cb010011e4e020023ca0"
+          }
+        ]
+      }
+    },
+    {
+      "leg": "N-control",
+      "body_hex": "000000000224a4235ba1600a40000064580000009c08e4ee2807fffb0100428112908d6ea280de80000001e0200a7fa000000060000000d000000004a4235ba8a03780",
+      "fully_parsed_stream": {
+        "epoch": 0,
+        "sequence": 4,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41,
+            "bits": 401,
+            "sha256": "f8d471864f02263251a6220be4cdad2a5e35a0f89f6fff0573128b40b9b942a7",
+            "payload_hex": "60000002702393b8a01fffec04010a044a4235ba8a037a00000007808029fe80000001800000034000000012908d6ea280de00"
+          }
+        ]
+      }
+    },
+    {
+      "leg": "B-excluded",
+      "body_hex": "0000000002a4a4235ba1600a40000064580000009c08e4ee2807fffb0100428112908d6ea280de80000001e0200a7fa000000060000000d000000004a4235ba8a03880",
+      "fully_parsed_stream": {
+        "epoch": 0,
+        "sequence": 5,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41,
+            "bits": 401,
+            "sha256": "1a5c5c68b009fc4e22d4d3d4de932a7eaca9d79029b9a81abd6aa67564fdce9c",
+            "payload_hex": "60000002702393b8a01fffec04010a044a4235ba8a037a00000007808029fe80000001800000034000000012908d6ea280e200"
+          }
+        ]
+      }
+    },
+    {
+      "leg": "C-original",
+      "body_hex": "000000000324a4235ba1600a40000064580000009c08e4ee2807fffb0100428112908d6ea280de80000001e0200a7fa000000060000000d000000004a4235ba8a03780",
+      "fully_parsed_stream": {
+        "epoch": 0,
+        "sequence": 6,
+        "stream_start": false,
+        "enabled": null,
+        "owner_count": null,
+        "owners": [],
+        "records": [
+          {
+            "key": "25211add",
+            "variant": 4,
+            "index": 41,
+            "bits": 401,
+            "sha256": "f8d471864f02263251a6220be4cdad2a5e35a0f89f6fff0573128b40b9b942a7",
+            "payload_hex": "60000002702393b8a01fffec04010a044a4235ba8a037a00000007808029fe80000001800000034000000012908d6ea280de00"
+          }
+        ]
+      }
+    }
+  ],
+  "scope": "Read-only original offline test log; full sensor framing parsed independently; no tests/build/runtime executed by reviewer."
+}

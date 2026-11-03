@@ -1,0 +1,25 @@
+from pathlib import Path
+import hashlib,json,os,subprocess,time
+SOURCE=Path('/tmp/d1-visual-semantics-20261026/environment-cinematic203-source')
+BASE=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001')
+ROOT=BASE/'cinematic203-earned023'
+manifest=BASE/'cinematic203-earned019/source-after019.json'
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+assert sha(manifest)=='bed25145c7e9deb9a0e4b17ef1d13aa0238529c75c061c40051933ab3d9ee07e'
+source=json.loads(manifest.read_text())
+for r in source:assert sha(SOURCE/r['path'])==r['sha256']
+overlay=ROOT/'overlay023.json';assert not overlay.exists()
+overlay.write_text(json.dumps({'Replace':{
+ str(SOURCE/'v2/internal/app/environment_hero_return_bootstrap_test.go'):str(ROOT/'cinematic203-http-bootstrap023-test.go.txt'),
+ str(SOURCE/'v2/internal/bap/environment_hero_return_self_startup_test.go'):str(ROOT/'cinematic203-self-startup023-test.go.txt')}}))
+env=os.environ.copy();env.update(GOMAXPROCS='2',GOTOOLCHAIN='go1.26.3',GOCACHE='/home/nickgregory/.cache/go-build',TMPDIR='/tmp/d1-visual-semantics-20261026/environment-cinematic203-go-tmp')
+go='/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go';checks=[]
+for name,package,regex in [('http023','./v2/internal/app','^TestEnvironmentHeroReturnSingleTenantHTTPBootstrap$'),('self023','./v2/internal/bap','^TestEnvironmentHeroReturnRetainedSelfStartup$')]:
+ command=[go,'test','-p','2','-count=1','-timeout','180s','-overlay',str(overlay),'-json','-run',regex,package];start=time.time()
+ with (ROOT/(name+'.stdout')).open('x') as out,(ROOT/(name+'.stderr')).open('x') as err:result=subprocess.run(command,cwd=SOURCE,env=env,stdout=out,stderr=err)
+ checks.append({'name':name,'command':command,'start':start,'end':time.time(),'exit_code':result.returncode,'stdout_sha256':sha(ROOT/(name+'.stdout')),'stderr_sha256':sha(ROOT/(name+'.stderr'))})
+ if result.returncode:break
+for r in source:assert sha(SOURCE/r['path'])==r['sha256']
+receipt={'passed':all(x['exit_code']==0 for x in checks),'source_unchanged':True,'source_manifest_sha256':sha(manifest),'serving_binary_unchanged':True,'checks':checks,'limits':'HTTP+actual capturedC17 and participation with disclosed ordinary self-subscription test inputs; no native post-fix application or visual cinematic claim'}
+with (ROOT/'checks023.json').open('x') as f:json.dump(receipt,f,indent=2)
+print(json.dumps(receipt));raise SystemExit(0 if receipt['passed'] else 1)

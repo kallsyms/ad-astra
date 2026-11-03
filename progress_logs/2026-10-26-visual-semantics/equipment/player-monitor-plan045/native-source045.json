@@ -1,0 +1,121 @@
+{
+  "format_version": 1,
+  "status": "offline_source_and_installed_binding_only",
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "mapping": "Unique file-backed PT_LOAD plus existing load_elf_lookup; full-range endpoint equality checked. No raw-VA ELF slicing.",
+  "source_windows": [
+    {
+      "label": "participant_base_root",
+      "start": "001353d0",
+      "end_exclusive": "001353dc",
+      "file_offset": "001253d0",
+      "pt_load_index": 0,
+      "bytes": 12,
+      "sha256": "08ae0d9ee146df1c4ba70a033c2000f7c7b9cef8902c903184f49e89d0d67807",
+      "raw_hex": "3c6001a28063d7144e800020",
+      "role": "Native null-filter base-mask root getter; caller0013728c reads root+4."
+    },
+    {
+      "label": "participant_base_and_final_restriction",
+      "start": "0013728c",
+      "end_exclusive": "001374d4",
+      "file_offset": "0012728c",
+      "pt_load_index": 0,
+      "bytes": 584,
+      "sha256": "15169c72b0fd35b0424bc74ebf73feade7d5e5018380ab61c866d04e9ca89504",
+      "raw_hex": "7c0802a648c61795f821ff81f8010090607f00004bffe13180630004907f00003821008048c617d87c0802a648c61759f821ff41f80100d03880ffff607d00003be00000908100704bff74912c03ffff4182001060640000306100704bfff755834100702c1affff418201d43fc001a2574304fe339ed720809ed72080bc000c7c6329d680bc0008808400087f451814638300007b5a00208364000848c623096065000030610074636400004bf972fd81610074807ed72093810084906100888061007c7c0b1800408001743b600001335a0030808100885563043e80a400107c6329d6808400007fc418147bde0020339e003063830000480a35852c030000418200246383000063440000480a358d2c03000041820010807e00447f6318307fff1b78816100748081007c316b0001608c000061880000916100747c0b4000408000c481210080610c0000616700005529f87e618a00002c090000912100804082007c316b001f556b00347c0b400091610074408000906167000080a1007860e600007cc32e705463103a7c6307b47d25182e912100802c09000040820040608a0000614c0000316600207c0b400091610074408000506167000060e600007cc32e705463103a7c6307b47d25182e912100802c0900004182ffd0552307fe614c00002c0300004082001c31670001614800007c0b4000916100744180ff48608c00007c0b60004080002c80a100885563ecfa556406fe7f64203080a5000880a500087c65182e7c6320382c0300004182fef47c0b60004180fe9c93fd0000382100c048c61590",
+      "role": "001372b4 iterates active native player rows; includes bit1<<row+44 only when uint64(row+30) is nonzero and equals current player row+30. No name for this opaque64-bit value is inferred."
+    },
+    {
+      "label": "nonzero_and_equal64",
+      "start": "001da908",
+      "end_exclusive": "001da944",
+      "file_offset": "001ca908",
+      "pt_load_index": 0,
+      "bytes": 60,
+      "sha256": "5740376b680b62366b98b4c23770e47e8067266b8dc81d0dc633ef5c4a84e52c",
+      "raw_hex": "6064000038600000e88400002c24000041820008386000014e8000206065000038600000e8a50000e88400007c25200040820008386000014e800020",
+      "role": "Complete two small comparators called by001372b4, not guessed scalar width."
+    },
+    {
+      "label": "source_entity_contact_expansion",
+      "start": "00157dbc",
+      "end_exclusive": "00157fec",
+      "file_offset": "00147dbc",
+      "pt_load_index": 0,
+      "bytes": 560,
+      "sha256": "76c6bf181b0992ee0b3494c9b7ed00e9ed6d048e635e4d4bf1c2732c6c8a4b92",
+      "raw_hex": "7c0802a648c40c49f821ff31f80100e0607d00003be0000093fd000083c400282c1e0000418201b863fc0000807e00187c1c1800408001a8807d00042c0301004182019c809e0014306100707c84f814788400208084000048068c793c6001a28081007030631cb0548404fe3361007880a3000c7c8429d680a30008806300247c8520147885002080a500087ca318387c63201078780020636300008318001c630400004bfe5c113f2001a2809d0004571a04fe3339d9e08079000c7c7a19d680b900087c6518147863002088a300087ca507743065fff72c030000418200343065fff42c030000418200283065fff82c0300004182001c3065fff52c030000418200103065fff32c0300004082001c5483103a308400017c7d181478630020909d000493030008636300004bfe5b9d636300004bfe5be12c030000418200948079000c7c7a19d6809900087c64181478630020888300087c8407743064fff72c030000418200343064fff42c030000418200283064fff82c0300004182001c3064fff52c030000418200103064fff32c0300004082003030610074636400004bfe5c25807d00045464103a306300017c9d201478840020907d00048061007490640008636300004bfe5b6d4bffff6433ff0004339c00014bfffe54382100d048c40abc606400003860000080a40000808400047c05200040800008386000014e8000208083000030840001908300004e80002080a4000054a5103a7c8428147884002080840008908300004e800020",
+      "role": "Contact iterator input is the resolved source-body resource: pointer+28, list pointer/count+14/+18. Native expands contact keys and related entity types8/9/11/12/13; raw contacts are not guardian handles. The outer loop checks output count==256, not a proved global allocation capacity. A future reader must impose its own explicit bounds and refuse unsupported traversals."
+    },
+    {
+      "label": "source_entity_to_participant_bits",
+      "start": "0015839c",
+      "end_exclusive": "001584c0",
+      "file_offset": "0014839c",
+      "pt_load_index": 0,
+      "bytes": 292,
+      "sha256": "3ab18de07aa4eb984d95b5cad23190a58e99f40964732f42ca4a87d94aeccecf",
+      "raw_hex": "7c0802a648c4067df821ff71f80100a0607f00003bc000002c1fffff418200fc3c8001a23061007463dd00008084df0090810074480bba892c030000418200243c80018f80840b7080a30004808400007c8428102c040000408200088ba300082c1d0000418200344bffdd6980a3000063e4000080a5009c80a500007ca903a64e9e04212c03ffff418200543bc000017fde18304800004863e40000306100704bfdea1d808100702c04ffff418200303c6001a2548404fe3063d7203bc0000180a3000c7c8429d6806300087c632014786300208063004c7fde18303c6001a257e404fe3063d9e080a3000c7c8429d6806300087c632014787f0020807f00344bffff017fde1b78807f00304bfffef57fde1b787bde002063c300003821009048c405b0",
+      "role": "Complete Source entity-to-mask conversion: context-dependent mode; ordinary path resolves native player row and shifts1 by row+4c, distinct from Filter row+44. Also recursively unions engine row+34 and+30. Those links are not assigned new parent/child names here."
+    },
+    {
+      "label": "source_physical_interface_query",
+      "start": "00e24e44",
+      "end_exclusive": "00e24ef0",
+      "file_offset": "00e14e44",
+      "pt_load_index": 0,
+      "bytes": 172,
+      "sha256": "834cc1fa7fdb3d4ed840800a8cd2bbcb1a59d52553f364e79223421e6889ae23",
+      "raw_hex": "7c0802a64827d355f821ff71f80100a03cc0018e607f00006083000030a100708086ef5038c00000808400004b3224d13880ffff2c030000418200683c6001898081007c7c856e70548404fe54a674be80636d5060c603ff7cc528388063000054a530327c63281480a100807863002080c300307c8431d680c30010806300347c8620147886002080c600087cc318387c6320107c6328147863002080830014909f0000382100904827d314",
+      "role": "Source entity branch queries147340 using class token referenced by018def50, resolves returned resource, reads+14 handle. No unobserved live interface token or component identity is invented."
+    }
+  ],
+  "rechecked_existing055": [
+    {
+      "start": "00c13308",
+      "end_exclusive": "00c13604",
+      "sha256": "1c4e5be17774bf7795a9c5305121cdb4ed72d3b767d3013dfaa176e63f6f4fdb"
+    },
+    {
+      "start": "0021621c",
+      "end_exclusive": "00216364",
+      "sha256": "ac770eb59363177088b011961a0f1d6961be7e3914a2ae26d2077c896683c238"
+    }
+  ],
+  "installed_monitor": {
+    "tag": "80d5e35c",
+    "bytes": 591,
+    "sha256": "6daa2def76f4853d9778037dc85cc50a13f8f12822dc79aecc22d8ef31610d38",
+    "catalog": "v2/internal/bap/content/moon_world_sensor_catalog.json",
+    "catalog_sha256": "f3152ea627fe8a6c6cac7f6a8df12dac48ec93b407295dc9378583eab7ea43d7",
+    "descriptor": {
+      "offset": 60,
+      "raw_hex": "80d5e35c00000160808005b9",
+      "definition_offset": 352,
+      "definition_schema": "808005b9"
+    },
+    "sensor_header": {
+      "offset": 388,
+      "raw_hex": "25211add1c0000dd0000000103000000",
+      "registry": "25211add",
+      "family": 28,
+      "index": 221
+    },
+    "authored_source": {
+      "offset": 420,
+      "relative_definition_offset": 68,
+      "raw_hex": "25211add04000029",
+      "registry": "25211add",
+      "family": 4,
+      "index": 41
+    },
+    "definition_window": {
+      "offset": 352,
+      "raw_hex": "80d5e35c0000003c808006d5811c9dc5ffffffffffffffffffffffff00000000ffffffff25211add1c0000dd0000000103000000811c9dc5808005c3808006eb0000007025211add0400002980800184"
+    },
+    "limit": "Exact installed authored Source, not a live controller/body/interface/membership sample. It selects the F2/F4 entity branch of00c13308, not the family50/51/58 volume-wrapper+8 path."
+  },
+  "dynamic_reads": 0,
+  "runtime_changes": 0
+}

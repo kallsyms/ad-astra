@@ -1,0 +1,137 @@
+{
+  "id": "P15-normal-playable-hot-config-prequalification003",
+  "status": "bounded_setup_did_not_qualify_Team_recipient_no_field_acceptance",
+  "runtime": "a3950x namespace253/RPCNrow5, native88/start501285674; same warm private profile/caches; custom RPCS3 and LLVM recompilers",
+  "server_binary_sha256": "ccbaee997c037c2b8e31be7db38bac158104efe54868b56d4521733eb4c0c3ea",
+  "admission": {
+    "Current": 56,
+    "epoch": 0,
+    "generation": 1,
+    "character": "2000000021f35ec8",
+    "full_C03_C15_S01_and_F15_epoch_qualified": true,
+    "actual_camera": 4,
+    "position": [
+      47.222625732421875,
+      -738.7313842773438,
+      10.271240234375
+    ],
+    "source": "runtime002/probe/admission001.json"
+  },
+  "normal_metadata": {
+    "eligible": true,
+    "index": 0,
+    "row_address": 1612068992,
+    "guardian": 989560841,
+    "source_handle": "1bfa2038",
+    "nested_handle": "1bfa2038",
+    "nested_offset": 384,
+    "resolved_source": 1618757136,
+    "roots": [
+      1610636608,
+      1612068992,
+      432
+    ]
+  },
+  "configuration": {
+    "indices": [
+      163,
+      -1,
+      -1,
+      163
+    ],
+    "handle": "80b1a06d",
+    "offset": 224,
+    "category": "648999f4",
+    "scoreboard_asset": "80aa3d87",
+    "row_hex": "648999f480aac484811c9dc5811c9dc50700000041f000000100000040a00000408000000002137480aa3dab0f0f0f00000214c280aa3d8700000000000214ea80aaf84200000000ffffffff000213bc80aae241000213ec80aa3d850002143580aa3d860000000400002ab80000000400002ae00000000100002af8000000010000000000000001000000000000001100002b100000000b00002b38000000010000000000000001000000000000000400002bf00000002900002c38ffffffff"
+  },
+  "F15_asset": "80aa3d87",
+  "Team_category13": {
+    "start": 300,
+    "count": 0,
+    "rows": []
+  },
+  "application": {
+    "setup_wire": {
+      "frame": 523,
+      "context": 76,
+      "indices": [
+        163,
+        95,
+        0
+      ],
+      "body_sha256": "48d48b38a4cf588d3c1cba5bb9441b11fb125363017055a0d25e82c5d6858222"
+    },
+    "native_samples": 5,
+    "native_sample_interval": [
+      1793480215.91524,
+      1793480220.6443353
+    ],
+    "all_observed_world_selector_mirrors": [
+      163,
+      -1,
+      -1,
+      163
+    ],
+    "all_selected_config_and_F15_assets": "80aa3d87",
+    "restore_wire": {
+      "frame": 539,
+      "context": 79,
+      "indices": [
+        163,
+        -1,
+        -1
+      ],
+      "body_sha256": "21342355000e31891d6c3d6ae5d2e54569c448dcce37622816df43c917ad0b1e"
+    },
+    "only_secondary_selector_and_variant_changed_on_wire": true,
+    "original_body_resent_once": true,
+    "native_original_configuration_and_metadata_verified_after_ack": true,
+    "Team_treatment_sent": false,
+    "whole_F15_F16_records_decoded": {
+      "F15": 51,
+      "F16": 5,
+      "two_Team_records": 0
+    }
+  },
+  "private_NAS_base": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/results-team001/runtime002",
+  "proofs": [
+    {
+      "path": "server/full-S01-wire-proof003.json",
+      "sha256": "06d6c124b0ce19b6f1e27401ca6df420450e79c818befa917dc743ca5dccb5ce"
+    },
+    {
+      "path": "server/full-F15-F16-wire-proof003.json",
+      "sha256": "99f510a30f5cdb10a9c18818ab01e134328c07833b0c6f86b3f8e4bbfd554f83"
+    },
+    {
+      "path": "client/normal-world017.png",
+      "sha256": "6fd99cc434b72fc9184fcbb9e7ce530b1fbdc0967357145cc1abba4b44d3ce5e"
+    },
+    {
+      "path": "client/restored-world018.png",
+      "sha256": "4d46b3ad7abb981974cfcfefe66cd32870a292574dd8d6d514863f2e61581d19"
+    }
+  ],
+  "original_video": {
+    "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/results-team001/runtime002/client/config-prequalification003-original.mp4",
+    "bytes": 30925949,
+    "sha256": "a0b35b4e7033c912699ae07face0aea54e033a36c1973b47a7d0a812ea73ea8d",
+    "ffprobe": {
+      "format": {
+        "duration": "120.000000",
+        "size": "30925949"
+      }
+    },
+    "bounded_seconds": 120
+  },
+  "source_prerequisite": "Known selected-config constructor003adb74 calls00394f04/00394df0 during world initialization; known refresh003ad704 only rebuilds variables from already-selected config. Normal Restoration currently registers zero category13 Team definitions. A compatible authored activity/config with actual player metadata and registered Team definitions must qualify before Team name/presentation tests.",
+  "limits": [
+    "The observed world-selector mirror did not change; no claim that every native copy of S01 ignored the packet.",
+    "This is setup prequalification, not an intervention on Team.Team, Team.Statistics, Entry.Team, Totals or DefinitionHash.",
+    "No Team unusedness/wrong-name conclusion. No mission completion, rewards or earned progress claimed.",
+    "Prior trial001 initial95/black-world/empty-Results history remains unchanged. No repeat hot-S01 or arbitrary initial95 planned."
+  ],
+  "runtime_status": "Closed cleanly after acknowledged original-body cleanup: native processes empty/tracked PIDnull; both exact owned runtime002 containers exited/PID0; pad cleared; recorder closed. Warm private profile/cache retained.",
+  "runtime_closure": "presentation/P15-config-prequalification003/owned-runtime-closure004.json"
+}

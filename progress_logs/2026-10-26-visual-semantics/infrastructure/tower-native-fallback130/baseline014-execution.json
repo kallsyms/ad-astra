@@ -1,0 +1,31 @@
+{
+  "command": [
+    "go",
+    "test",
+    "-overlay",
+    "/tmp/d1-tower-public-host-policy014/baseline-overlay014.json",
+    "./v2/internal/bap",
+    "-run",
+    "^TestTowerPublicDiscovery",
+    "-count=1",
+    "-json"
+  ],
+  "rc": 1,
+  "started_unix": 1793535590.673619,
+  "finished_unix": 1793535637.2560277,
+  "log_sha256": "55996eb60f6512770c3e91f0e5fa5ffb1332c1d6ddcca9f4403f6250b4adc4b5",
+  "top_pass": 0,
+  "including_subtests": 2,
+  "failed": [
+    "TestTowerPublicDiscoveryWaitsForActualHostBootstrapAndCurrent",
+    "TestTowerPublicDiscoveryExcludesDeadRetiredAndUnadmittedHosts/world-closed",
+    "TestTowerPublicDiscoveryExcludesDeadRetiredAndUnadmittedHosts/missing-stream",
+    "TestTowerPublicDiscoveryExcludesDeadRetiredAndUnadmittedHosts/missing-identity",
+    "TestTowerPublicDiscoveryExcludesDeadRetiredAndUnadmittedHosts/missing-current",
+    "TestTowerPublicDiscoveryExcludesDeadRetiredAndUnadmittedHosts/negative-current",
+    "TestTowerPublicDiscoveryExcludesDeadRetiredAndUnadmittedHosts/host-not-member",
+    "TestTowerPublicDiscoveryExcludesDeadRetiredAndUnadmittedHosts",
+    ""
+  ],
+  "expected_failure": true
+}

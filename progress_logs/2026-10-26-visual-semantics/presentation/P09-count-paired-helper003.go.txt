@@ -1,0 +1,343 @@
+package bap
+
+// Private disposable-source adapter. The only experiment is the finite Count
+// 1/3/1 sequence, with the same Phase 1 -> 3 refresh on each leg. Neither an
+// event, contact observation, timer nor gameplay completion is manufactured.
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"sync/atomic"
+	"time"
+)
+
+const visualCountDomain = "public_objective_count"
+const visualCountSite = "moon_world/1/25211add/pf_event_countdown_dropship[0]"
+
+var visualCountKey = StorySensorKey{0x25211add, 32, 0}
+
+type visualCountParameters struct {
+	ActivityID     string `json:"activity_id"`
+	Occurrence     uint32 `json:"occurrence"`
+	Generation     uint64 `json:"generation"`
+	Epoch          byte   `json:"epoch"`
+	EventDeadline  int64  `json:"event_deadline"`
+	Group          int    `json:"group"`
+	CurrentHash    string `json:"current_hash_hex"`
+	Character      string `json:"character_key_hex"`
+	HardwareSHA256 string `json:"hardware_sha256"`
+}
+
+type visualCountBaseline struct {
+	Session    *Session
+	Core       *selectedAccountCore
+	Activity   *activityInstance
+	World      *publicWorldState
+	Scene      *publicSceneState
+	Event      *patrolPublicEvent
+	Identity   SelectedAccountJoinIdentity
+	Parameters visualCountParameters
+	Current    json.RawMessage
+	Mask       ObjectivePlayerMask
+	Connected  uint32
+	Reserved   uint32
+	Original   json.RawMessage
+	Last       json.RawMessage
+	CapturedAt int64
+	Step       int
+	Restoring  bool
+	Retired    atomic.Bool
+}
+
+type visualCountGuard struct {
+	Baseline *visualCountBaseline
+	Expected json.RawMessage
+	Deadline int64
+	Permit   *atomic.Bool
+}
+
+// The caller holds activity.mu until the existing writer completes. Every
+// writer callback holds Session.mu; none takes the activity/Instance lock.
+func (guard visualCountGuard) validateStoryPublication(s *Session, core *selectedAccountCore) error {
+	b := guard.Baseline
+	now := time.Now().UnixMilli()
+	if b == nil || b.Event == nil || b.World == nil || b.Retired.Load() || guard.Permit == nil || !guard.Permit.Load() ||
+		s != b.Session || core != b.Core || s.selectedCore != core || s.closed.Load() ||
+		s.resourceJoinGeneration != b.Parameters.Generation || core.Join.Identity != b.Identity ||
+		core.Role != SelectedAccountCurrentWorldStream || core.Catalog != "moon_world" ||
+		!core.Published || !core.ClientSceneInitialized || core.PeerWithdrawn || core.MissionPublishing ||
+		core.PublicWorld != b.World || b.Activity.retired || b.Activity.publicEvents == nil ||
+		now >= guard.Deadline || guard.Deadline > b.Parameters.EventDeadline ||
+		now-b.CapturedAt >= 45000 {
+		return fmt.Errorf("%w: Count owner, permit, admission or bounded deadline changed", errStoryPublicationScope)
+	}
+	reference, committed := core.auxiliarySceneReference(nil)
+	current, err := json.Marshal(reference)
+	wire := s.restorationWire()
+	group, admitted := core.localMembershipGroup()
+	if !committed || reference == nil || reference.Index != 8 || err != nil || !bytes.Equal(current, b.Current) ||
+		wire.sensorEpoch != b.Parameters.Epoch || wire.pendingScene != nil || wire.handoff && !wire.purgeReceived ||
+		!admitted || group != b.Parameters.Group || core.localObjectivePlayerMask() != b.Mask ||
+		core.Membership.Counters[0] == nil || core.Membership.Counters[1] == nil ||
+		*core.Membership.Counters[0] != b.Connected || *core.Membership.Counters[1] != b.Reserved {
+		return fmt.Errorf("%w: Count actual Current, epoch or reserved GROUP changed", errStoryPublicationScope)
+	}
+	e := b.Activity.publicEvents.Events[8]
+	if e != b.Event || e.owner != core || e.Occurrence != b.Parameters.Occurrence || e.SiteID != visualCountSite ||
+		e.Phase != publicEventDeploy || e.Wave != -1 || e.Percent != 0 || e.ProgressMillis != 0 ||
+		e.Participated || e.Rewarded || e.CompletedAt != 0 || e.Pending || e.publication != nil ||
+		e.Deadline != b.Parameters.EventDeadline || e.published != core || e.publishedPhase != publicEventDeploy ||
+		e.publishedWave != -1 || e.retainedPhase != publicEventDeploy || e.retainedWave != -1 ||
+		!e.ringPresent || e.ringPlayers != 1 {
+		return fmt.Errorf("%w: Count stable owned deploy occurrence or real ring observation changed", errStoryPublicationScope)
+	}
+	monitor, present := core.Senses[StorySensorKey{0x25211add, 28, 221}]
+	sense, valid := playerMonitorSense(monitor)
+	if !present || !valid || monitor.Sequence == 0 || !sense.AnyMatched || sense.MatchedCount != 1 ||
+		sense.Unknown08 != int32(e.Occurrence) {
+		return fmt.Errorf("%w: Count lacks the native owned participant observation", errStoryPublicationScope)
+	}
+	authority, err := json.Marshal(core.MissionAuthority[visualCountKey])
+	if err != nil || !bytes.Equal(authority, guard.Expected) {
+		return fmt.Errorf("%w: Count complete retained F32 differs from preceding successful publication", errStoryPublicationScope)
+	}
+	b.World.mu.Lock()
+	defer b.World.mu.Unlock()
+	if b.World.Scenes[8] != b.Scene || b.Scene == nil || !b.World.Owners[8].matches(s, core) {
+		return fmt.Errorf("%w: Count public replacement owner changed", errStoryPublicationScope)
+	}
+	worldState, err := json.Marshal(b.Scene.Authority[visualCountKey])
+	if err != nil || !bytes.Equal(worldState, guard.Expected) {
+		return fmt.Errorf("%w: Count complete world replacement F32 changed", errStoryPublicationScope)
+	}
+	return nil
+}
+
+func validateVisualCountRequest(request visualSemanticsProbeRequest) error {
+	if request.Domain != visualCountDomain || request.Scope != "activity" || request.ExpectedSessionID == "" ||
+		request.BaselineID == "" || request.Catalog != "moon_world" || request.Registry != visualCountKey.Key ||
+		request.Family != 32 || request.SensorName != "pf_event_countdown_dropship[0].pf_preset.po_event_countdown" ||
+		len(request.SetupState) != 0 || request.DeadlineUnixMilli <= time.Now().UnixMilli() {
+		return fmt.Errorf("Count requires the exact owned Moon objective and explicit unexpired request")
+	}
+	return nil
+}
+
+func (fixture *visualProbeFixture) applyObjectiveCount(request visualSemanticsProbeRequest) (any, error) {
+	if err := validateVisualCountRequest(request); err != nil {
+		return nil, err
+	}
+	for _, s := range fixture.Registry.sessionsForRole("activity") {
+		if s.id != request.ExpectedSessionID {
+			continue
+		}
+		main := s.associatedMain()
+		if main == nil {
+			return nil, errVisualProbePending
+		}
+		a := main.missionInstance()
+		if a == nil || a.kind != "moon-patrol" {
+			return nil, fmt.Errorf("Count requires the admitted Moon activity")
+		}
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		if s.associatedMain() != main || main.missionInstance() != a {
+			return nil, fmt.Errorf("Count associated activity changed before admission lock")
+		}
+		unlock, err := s.lockDestinationAdmission(SelectedAccountRequest{ServiceToken: s.serviceToken})
+		if err != nil {
+			return nil, err
+		}
+		return fixture.applyObjectiveCountLocked(request, a, s, unlock)
+	}
+	return nil, errVisualProbePending
+}
+
+func (fixture *visualProbeFixture) applyObjectiveCountLocked(request visualSemanticsProbeRequest, a *activityInstance, s *Session, unlock func()) (any, error) {
+	locked := true
+	defer func() {
+		if locked {
+			unlock()
+		}
+	}()
+	if err := validateVisualCountRequest(request); err != nil {
+		return nil, err
+	}
+	var p visualCountParameters
+	if err := visualProbeDecode(request.Parameters, &p); err != nil {
+		return nil, err
+	}
+	core := s.selectedCore
+	if core == nil || core.PublicWorld == nil || a.publicEvents == nil {
+		return nil, errVisualProbePending
+	}
+	if fixture.ObjectiveCounts == nil {
+		fixture.ObjectiveCounts = map[string]*visualCountBaseline{}
+	}
+	b := fixture.ObjectiveCounts[request.BaselineID]
+	if request.Action == "capture" {
+		if b != nil || request.Field != "" || len(request.Value) != 0 {
+			return nil, fmt.Errorf("Count capture refuses an existing baseline or patch")
+		}
+		group, admitted := core.localMembershipGroup()
+		reference, committed := core.auxiliarySceneReference(nil)
+		hardware := sha256.Sum256(core.Join.Identity.HardwareID[:])
+		if !admitted || group < 0 || group >= objectivePlayerGroupLimit || !committed || reference == nil ||
+			p.ActivityID != a.id || p.Occurrence == 0 || p.Generation != s.resourceJoinGeneration ||
+			p.Epoch != s.restorationWire().sensorEpoch || p.Group != group ||
+			p.CurrentHash != fmt.Sprintf("%08x", reference.Hash) ||
+			p.Character != fmt.Sprintf("%016x", core.Join.Identity.CharacterKey) ||
+			p.HardwareSHA256 != hex.EncodeToString(hardware[:]) ||
+			core.Membership.Counters[0] == nil || core.Membership.Counters[1] == nil ||
+			p.EventDeadline-time.Now().UnixMilli() < 30000 {
+			return nil, fmt.Errorf("Count capture explicit activity/character/GROUP/deadline join differs")
+		}
+		state, ok := core.MissionAuthority[visualCountKey].(PlayerObjectiveState)
+		if !ok || state.Phase != 3 || state.OmitPhase || state.Unknown0C == nil || *state.Unknown0C != 0 ||
+			state.ProgressSource == nil || *state.ProgressSource != (SensorReference{0x25211add, 4, 41}) ||
+			state.ObjectiveCount == nil || *state.ObjectiveCount != 0 || state.PlayerMask == nil ||
+			*state.PlayerMask != ObjectivePlayerMask(uint32(1)<<group) || state.ShowTimer == nil || !*state.ShowTimer ||
+			state.Timer == nil || !state.Timer.Running {
+			return nil, fmt.Errorf("Count capture lacks the exact eligible original Phase3/Count0/row0 objective")
+		}
+		current, err := json.Marshal(reference)
+		if err != nil {
+			return nil, err
+		}
+		original, err := json.Marshal(state)
+		if err != nil {
+			return nil, err
+		}
+		b = &visualCountBaseline{Session: s, Core: core, Activity: a, World: core.PublicWorld,
+			Event: a.publicEvents.Events[8], Identity: core.Join.Identity, Parameters: p, Current: current,
+			Mask: *state.PlayerMask, Connected: *core.Membership.Counters[0], Reserved: *core.Membership.Counters[1],
+			Original: original, Last: original, CapturedAt: time.Now().UnixMilli()}
+		b.World.mu.Lock()
+		b.Scene = b.World.Scenes[8]
+		b.World.mu.Unlock()
+	} else if b == nil {
+		return nil, fmt.Errorf("Count action has no captured baseline")
+	}
+	if a != b.Activity || p.ActivityID != a.id {
+		return nil, fmt.Errorf("Count action follows a different activity lifetime")
+	}
+	if p != b.Parameters {
+		return nil, fmt.Errorf("Count explicit captured parameters changed")
+	}
+	permit := &atomic.Bool{}
+	permit.Store(true)
+	completed := false
+	defer func() {
+		permit.Store(false)
+		if !completed {
+			b.Retired.Store(true)
+		}
+	}()
+	guard := visualCountGuard{Baseline: b, Expected: b.Last, Deadline: request.DeadlineUnixMilli, Permit: permit}
+	if err := guard.validateStoryPublication(s, core); err != nil {
+		return nil, err
+	}
+	result := map[string]any{"session_id": s.id, "activity": a.id, "parameters": p,
+		"current": b.Current, "original": b.Original, "before": b.Last, "step_before": b.Step,
+		"native_latch_and_visible_baseline_are_separate_host_gates": true}
+	if request.Action == "capture" {
+		fixture.ObjectiveCounts[request.BaselineID] = b
+		completed = true
+		return result, nil
+	}
+	var desired PlayerObjectiveState
+	if err := visualProbeDecode(b.Original, &desired); err != nil {
+		return nil, err
+	}
+	nextStep := b.Step
+	if request.Action == "restore_arm" {
+		if b.Restoring || request.Field != "" || len(request.Value) != 0 {
+			return nil, fmt.Errorf("invalid Count restore arm")
+		}
+		desired.Phase = 1
+	} else if request.Action == "restore_settle" {
+		if !b.Restoring || request.Field != "" || len(request.Value) != 0 {
+			return nil, fmt.Errorf("Count restore needs its preceding arm")
+		}
+	} else {
+		if b.Restoring || b.Step >= 6 {
+			return nil, fmt.Errorf("Count finite sequence exhausted or restoring")
+		}
+		count := []int32{1, 1, 3, 3, 1, 1}[b.Step]
+		if b.Step%2 == 0 {
+			var requested int32
+			if request.Action != "arm" || request.Field != "/ObjectiveCount" ||
+				visualProbeDecode(request.Value, &requested) != nil || requested != count {
+				return nil, fmt.Errorf("Count arm differs from the finite 1/3/1 sequence")
+			}
+			desired.Phase = 1
+		} else if request.Action != "settle" || request.Field != "" || len(request.Value) != 0 {
+			return nil, fmt.Errorf("Count settle must follow its paired Phase1 arm")
+		}
+		desired.ObjectiveCount = resourcePointer(count)
+		nextStep++
+	}
+	s.towerBubble.advanceSensorClock(time.Now())
+	preparation := core.prepareMissionCommands()
+	if _, err := preparation.apply(visualCountKey, desired, false, s.towerBubble.sensorSequence); err != nil {
+		return nil, err
+	}
+	prepared := preparation.changed[visualCountKey]
+	after, err := json.Marshal(prepared)
+	if err != nil {
+		return nil, err
+	}
+	expected, err := json.Marshal(desired)
+	if err != nil || !bytes.Equal(after, expected) {
+		return nil, fmt.Errorf("Count ordinary preparation changed an uncontrolled sibling")
+	}
+	worldReceipt, err := s.preparePublicMissionAuthority(core, map[StorySensorKey]missionSensorState{visualCountKey: prepared})
+	if err != nil {
+		return nil, err
+	}
+	record, err := missionCommandRecord(prepared, false)
+	if err != nil {
+		return nil, err
+	}
+	body, err := marshalSensorUpdates(map[StorySensorKey]initialSensorRecord{visualCountKey: record})
+	if err != nil {
+		return nil, err
+	}
+	rows := []SelectedAccountResponse{s.towerBubble.sensorResponse(s.serviceToken, body)}
+	clock, _ := core.publicationGameplayClock()
+	receipt := &missionPublicationReceipt{core: core, generation: s.resourceJoinGeneration, clock: clock,
+		worldAuthority: worldReceipt, guards: []storyPublicationGuard{guard},
+		commitStates: map[StorySensorKey]missionSensorState{visualCountKey: prepared}}
+	rows[0].missionPublication = receipt
+	result["prepared"], result["rows"], result["step_after"] = json.RawMessage(after), rows, nextStep
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "result": result})
+	unlock()
+	locked = false
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := s.sendSelectedAccountResponsesAndWait(ctx, rows); err != nil {
+		receipt.retired.Store(true)
+		return result, err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !receipt.written.Load() {
+		return result, fmt.Errorf("Count whole write did not commit")
+	}
+	guard.Expected = after
+	if err := guard.validateStoryPublication(s, core); err != nil {
+		return result, err
+	}
+	b.Last, b.Step = after, nextStep
+	if request.Action == "restore_arm" {
+		b.Restoring = true
+	}
+	if request.Action == "restore_settle" {
+		b.Retired.Store(true)
+	}
+	completed = true
+	return result, nil
+}

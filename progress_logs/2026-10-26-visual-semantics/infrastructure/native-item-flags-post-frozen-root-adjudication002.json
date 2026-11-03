@@ -1,0 +1,169 @@
+{
+  "id": "root-native-item-flags-post-frozen-adjudication002",
+  "created_utc": "2026-10-31T22:18:47.027174+00:00",
+  "reviewer": "root",
+  "review_id": "root-native-item-flags-post-frozen002",
+  "basis": "Explicit root review of the exact post-frozen association002 and actual equipment008/source004 evidence. Separate from numbered visual result ledger308; no frozen source IDs assigned.",
+  "proposal": {
+    "path": "infrastructure/native-item-flags-post-frozen-name-association002.json",
+    "sha256": "e1dede0d87e5ad77a369a869eb29b7417f3083709b8c41b9d0257298416f9a3b"
+  },
+  "decisions": [
+    {
+      "symbol": "bap.GeneratedTokenItemStateFlags",
+      "path": "v2/internal/bap/generated.go",
+      "line": 17,
+      "frozen_source_id": null,
+      "frozen_universe_changed": false,
+      "limits": "No independent widget or all generated-token behavior; source association only.",
+      "classification": "supporting_dispatch_discriminant",
+      "dynamic_status": null,
+      "source_contract_status": "qualified",
+      "accepted_scope": "Native generated request token0196 selects the item-state flags request handler. Source/parser/guard contract only; no separate visible assertion."
+    },
+    {
+      "symbol": "bap.ItemStateFlagsRequest.HasKey",
+      "path": "v2/internal/bap/generated.go",
+      "line": 50,
+      "frozen_source_id": null,
+      "frozen_universe_changed": false,
+      "limits": "False is a refused request, not an independently observed UI state.",
+      "classification": "supporting_schema_presence",
+      "dynamic_status": null,
+      "source_contract_status": "qualified",
+      "accepted_scope": "Presence bit for the item runtime key. Source/parser/guard contract only; no separate visible assertion."
+    },
+    {
+      "symbol": "bap.ItemStateFlagsRequest.ItemKey",
+      "path": "v2/internal/bap/generated.go",
+      "line": 51,
+      "frozen_source_id": null,
+      "frozen_universe_changed": false,
+      "limits": "Exact2 owned items only; no global ownership or arbitrary item behavior.",
+      "classification": "post_frozen_protocol_identity_companion",
+      "dynamic_status": "verified-observational",
+      "accepted_scope": "Exact native008 request identity companion joined to the same selected owned item/native membership and UI; retain the two-item context."
+    },
+    {
+      "symbol": "bap.ItemStateFlagsRequest.RawKind",
+      "path": "v2/internal/bap/generated.go",
+      "line": 52,
+      "frozen_source_id": null,
+      "frozen_universe_changed": false,
+      "limits": "Not the public definition hash or a new kind enum/value domain.",
+      "classification": "post_frozen_protocol_identity_companion",
+      "dynamic_status": "verified-observational",
+      "accepted_scope": "Exact native008 request identity companion joined to the same selected owned item/native membership and UI; retain the two-item context."
+    },
+    {
+      "symbol": "bap.ItemStateFlagsRequest.Flags",
+      "path": "v2/internal/bap/generated.go",
+      "line": 53,
+      "frozen_source_id": null,
+      "frozen_universe_changed": false,
+      "limits": "Only Lock bit0/Track bit1 are named and exercised. Unknown bits are held/refused, not new named obligations.",
+      "classification": "post_frozen_native_state_flags",
+      "dynamic_status": "verified-causal",
+      "accepted_scope": "Actual008 Lock/Unlock and questTrack/Untrack knownbit changes, persisted/published/reopened/reselected in the owned context; other bits and categories held."
+    },
+    {
+      "symbol": "bap.CharacterInvestmentState.TrackedItems",
+      "path": "v2/internal/bap/resource_state.go",
+      "line": 20,
+      "frozen_source_id": null,
+      "frozen_universe_changed": false,
+      "limits": "Absent map entry preserves imported reference fallback; false is explicit clear. No separate native cache domain or other item category.",
+      "classification": "post_frozen_source_forwarder",
+      "dynamic_status": "verified-observational",
+      "accepted_scope": "Explicit presence-aware preference map participates in the actual008 tracking projection/reselection; absent legacy fallback and explicit false remain distinct."
+    },
+    {
+      "symbol": "db.APIMutation.ExpectedRawBAPKind",
+      "path": "v2/internal/db/api.go",
+      "line": 18,
+      "frozen_source_id": null,
+      "frozen_universe_changed": false,
+      "limits": "Zero disables this guard. No independent UI meaning or new native wire leaf.",
+      "classification": "supporting_transaction_identity_guard",
+      "dynamic_status": null,
+      "source_contract_status": "qualified",
+      "accepted_scope": "Optional expected raw-kind guard, checked transactionally before mutation. Source/parser/guard contract only; no separate visible assertion."
+    },
+    {
+      "symbol": "bap.inventoryReferenceTracked",
+      "path": "v2/internal/bap/item_state_flags.go",
+      "line": 15,
+      "frozen_source_id": null,
+      "frozen_universe_changed": false,
+      "limits": "No new encoded value/domain, experiment or source acceptance; original frozen shared constant stays its own sourceID.",
+      "classification": "exact_implementation_alias",
+      "dynamic_status": null,
+      "source_contract_status": "qualified",
+      "accepted_scope": "Same existing qualified ItemStateTracked decodedvalue2/bit1; current004 shared-constant reuse tested. This alias introduces no independent native field/domain or source acceptance.",
+      "reuses_visual_endpoint": "root307 existing tracked-bit causal scope"
+    }
+  ],
+  "supporting_declarations": [
+    {
+      "symbol": "bap.ItemStateFlagsRequest",
+      "path": "v2/internal/bap/generated.go",
+      "line": 49,
+      "role": "Typed request container for the four leaves above; no additional widget.",
+      "classification": "supporting_typed_container_or_helper",
+      "source_contract_status": "qualified",
+      "dynamic_status": null
+    },
+    {
+      "symbol": "bap.ParseItemStateFlagsRequest",
+      "path": "v2/internal/bap/generated.go",
+      "line": 84,
+      "role": "Strict request parser; exact17B,129used bits+7zero padding.",
+      "classification": "supporting_typed_container_or_helper",
+      "source_contract_status": "qualified",
+      "dynamic_status": null
+    },
+    {
+      "symbol": "bap.trackedReferenceFlags",
+      "path": "v2/internal/bap/item_state_flags.go",
+      "line": 17,
+      "role": "Changes only bit1 while preserving other flags.",
+      "classification": "supporting_typed_container_or_helper",
+      "source_contract_status": "qualified",
+      "dynamic_status": null
+    },
+    {
+      "symbol": "bap.Session.handleItemStateFlags",
+      "path": "v2/internal/bap/item_state_flags.go",
+      "line": 25,
+      "role": "Owned main-session native request\u2192transaction\u2192whole inventory publication\u2192completion.",
+      "classification": "supporting_typed_container_or_helper",
+      "source_contract_status": "qualified",
+      "dynamic_status": null
+    },
+    {
+      "symbol": "db.Store.ItemTrackedStates",
+      "path": "v2/internal/db/api.go",
+      "line": 260,
+      "role": "Returns explicit quest preferences only; absence remains distinct from false.",
+      "classification": "supporting_typed_container_or_helper",
+      "source_contract_status": "qualified",
+      "dynamic_status": null
+    }
+  ],
+  "frozen_census": {
+    "declarations": 8599,
+    "unchanged": true
+  },
+  "fixed_register": {
+    "source_ids": 338,
+    "unchanged": true
+  },
+  "new_experiments": 0,
+  "new_frozen_source_acceptances": 0,
+  "limits": [
+    "Only actual008 Lock and questTrack knownbits; no other bit/category/HTTP endpoint/wholeDB scope.",
+    "Token,HasKey,ExpectedRawBAPKind,containers/helpers remain source-qualified supporting contracts, not visual positives.",
+    "Existing source and numbered result acceptance counts are unchanged; this records reviewed names introduced after the frozen census.",
+    "Source003 deployment and tested value-identical004 refactor remain separately pinned in association002."
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "review_id": "actual-Tower-006-unleased-cleanup-mismatch",
+  "private_window_sha256": "be1a89d071ad5c41ccf0a49d5aae2b8e34ee37154c246b4042df28ccdaaa496c",
+  "private_window_rows": 33,
+  "window_unix": [
+    1793477160.114,
+    1793477169.823
+  ],
+  "main_generated_operations": [
+    {
+      "frame": 817,
+      "token": "01f9"
+    },
+    {
+      "frame": 833,
+      "token": "00ce"
+    }
+  ],
+  "leave_frame": 832,
+  "purge_frame": 834,
+  "purge_body_sha256": "c1f1fc10fc44e830b831c014621632ff3ba877a257eccdf65089607755d2b0f7",
+  "purge_service_token_matches_leave": true,
+  "claim_joins": [
+    {
+      "claim_frame": 828,
+      "claim_body_sha256": "a42763804a5abccd5e9bd06d5ce167a54372c98960908c86c2d04b14c9b831de",
+      "claim_epoch": 1,
+      "claim_kind": 4,
+      "purge_kind_matches": true,
+      "purge_is_subset": true,
+      "nonempty_intersection": true,
+      "matches_exact_receipted_claim_class": true
+    },
+    {
+      "claim_frame": 830,
+      "claim_body_sha256": "902f3cec420df274cf17ed247920f958932f77fff154f90f4e9d7100147f484f",
+      "claim_epoch": 1,
+      "claim_kind": 4,
+      "purge_kind_matches": true,
+      "purge_is_subset": false,
+      "nonempty_intersection": false,
+      "matches_exact_receipted_claim_class": false
+    }
+  ],
+  "C15_observed": false,
+  "transport_effect": "Old activity transport closes after recognized C1a at20:06:02.665Z; native reaches character select.",
+  "guard_leaf_findings": {
+    "claim_classification": "Passed: the error was reached after recognized owned-claim classification, independently supported by the exact wire mask join.",
+    "token_equality": "C1a token equals its C0e token; no token bytes exported.",
+    "new_character_selection": "None between C01f9 and C1a; the only later generated operation is read-only00ce roster.",
+    "native_source_lifetime": "No replacement C03 occurs between leave and purge; old core retirement is established by entering the departed-tail handler.",
+    "main_numeric_generation_and_deselected_flag": "Not logged as runtime values. Source preserves these across C01f9; roster does not mutate them.",
+    "lease_and_owned_flag": "Missing by the actual old Tower path: only destination catalogs issue Msg06 leases, Tower has no catalog, and no mission lease is claimed by its C03. These required leaves alone reject cleanup regardless of the other leaves."
+  },
+  "native_service_contract": {
+    "request_frame": 114,
+    "variant": 3,
+    "request_bytes": 4111,
+    "host_request_bytes": 1649,
+    "resolved_activity_index": 1,
+    "checkpoint_ordinal": -1,
+    "request_sha256": "0a63791a04fb9367954ea6b0046fc801d2a2e893cfede5940f20ef32ca005e8c",
+    "status_frame": 115,
+    "status_code": 200,
+    "status_bytes": 139,
+    "join_frame": 116,
+    "join_envelope_and_body_tokens_match_S07": true
+  },
+  "private_data_exported": false
+}

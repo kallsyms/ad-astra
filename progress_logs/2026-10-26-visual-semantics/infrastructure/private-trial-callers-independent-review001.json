@@ -1,0 +1,137 @@
+{
+  "id": "private-trial-callers-independent-review001",
+  "date": "2026-10-30",
+  "scope": "Finite private Count/Timer caller runtime only; no semantic acceptance, source graph/server3493 re-review, live controller actions, GPU operation or build.",
+  "status": "Caller fixes reviewed and exercised; workers retain live-run ownership.",
+  "files": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/object-timer-block010.py",
+      "bytes": 18011,
+      "sha256": "3f53214830c81ae7027101381ef7b1a8fc2ec65bee0af69be45b5e8f09912602"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/object-timer-block010-test.py",
+      "bytes": 9145,
+      "sha256": "1305b1f291d579a2108874161d3852830d21eb7087e238181e982ce856f71cf9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/object-timer-reader010.py",
+      "bytes": 18778,
+      "sha256": "ba2130337c9e48aab44208880edcae48e9b7dda1f576295e1bdcf3d1c9581f1f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/object-timer-entry012.py",
+      "bytes": 9660,
+      "sha256": "b1c60b72fc6940ebddaa9ba9c476c696deeb2cf5fc8744147123ab77e4e239af"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/object-timer-host-run012.py",
+      "bytes": 6526,
+      "sha256": "a70ddd0fca92247a1e4f21a25e270f901ba30ea89b5da45d812336b4b8ccb893"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/object-timer-runtime012.py",
+      "bytes": 4088,
+      "sha256": "f78d523b7be68bce68f9ddb6561667b082a7f441b97b4f53155b961cbea7ec36"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/object-timer-runtime-environment011.json",
+      "bytes": 172,
+      "sha256": "49bdf0871d7cca5e40147d6c1af36158f1d4f8506aa30461874ac3adc81429db"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P09-count-batch007.py",
+      "bytes": 11133,
+      "sha256": "4be7209beae1841f4f83eb455241f8159d1d88c40014cec47e3042a66d0fe2aa"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P09-count-continue007.py",
+      "bytes": 2908,
+      "sha256": "bc2e66d4c351fd5884b1e1866b154a1002a37613328b05961640de566abc24dc"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P09-count-chain007.py",
+      "bytes": 7198,
+      "sha256": "44c360ffcb2892f3db954929e5de477dc77dbb1dd62647df41f478b70edbf2f4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P09-count-client-env007.json",
+      "bytes": 236,
+      "sha256": "03739d37f16698b531878ece7144a3897333ebd8ccf9d4c5cadd2d34bcf98c0f"
+    }
+  ],
+  "count": {
+    "fixes": [
+      "Bounded read-only application poll accepts only intended tuple or exact retained predecessor; foreign/superseding values refuse.",
+      "A phase3 receipt is resolved by label, without a sample serial assumption.",
+      "A timed-out acknowledged publication is retained separately and only admitted as a pending predecessor during guarded cleanup.",
+      "Cleanup-started state prevents a second restore publication if cleanup itself times out.",
+      "Continuous chain runs A/B/A2/cleanup without a model pause, using the prior root-qualified exact Count1 surface."
+    ],
+    "real006": {
+      "host": "a7950x",
+      "root": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence/count-run006",
+      "receipts_sha256": "017c88520d53ef60f2b7e150f86825f5c509b7ead1000568ea93af57662db782",
+      "immediate_native_sha256": "b05f961cef26d75c5a66b2346649baebbaa5699fe92052f8af28d5980292461d",
+      "late_native_sha256": "b3b28becb5f4bfd6f7d52f52a22db3a5b3d97ef6e997fc93720ee3ad4ab383e2",
+      "fact": "A-arm was acknowledged written; immediate guarded read retained3/0; later same lifetime/source read had1/1. Late read does not establish a short apply latency or validate expired-baseline cleanup."
+    },
+    "replay": {
+      "id": "private-count-caller-replay007",
+      "source": "progress_logs/2026-10-26-visual-semantics/presentation/P09-count-batch007.py",
+      "source_sha256": "4be7209beae1841f4f83eb455241f8159d1d88c40014cec47e3042a66d0fe2aa",
+      "checks": [
+        "actual006 written A1 receipt parsed by007 request",
+        "actual006 old3/0 then applied1/1 records with explicitly modeled short tick/buffer progress accepted after2 read-only samples",
+        "illegal3/99 authority refused",
+        "actual handler calls immediate cleanup once on application timeout",
+        "actual handler never repeats cleanup when already started or cleanup itself times out"
+      ],
+      "actual_first_native": [
+        3,
+        0
+      ],
+      "actual_late_native": [
+        1,
+        1
+      ],
+      "modeled_timing": true,
+      "scope": "Caller function/handler replay only; temporary file publications and native/controller boundaries are fixtures. No server/native/GPU/control operation or field acceptance."
+    },
+    "output_preflight": "Worker reports real UID create+append checks on all007 output roots; shared guest environment preserved."
+  },
+  "timer": {
+    "fixes": [
+      "Existing success action order and native waits preserved.",
+      "Known fraction/screenshot failures permit one existing cleanup after fresh same-binding source/owner requalification inside original120s; uncertain publication and guard failure prohibit cleanup/retry.",
+      "Pending authority must equal the last fully qualified native predecessor; arbitrary same-owner authority refuses.",
+      "Direct TimerAuthorityPending raw evidence no longer nests itself, preserving serializable direct and nested refusal records.",
+      "Original monotonic bound caps request validity, receipt polling and screenshot timeout; actual timeout/remaining bound is logged.",
+      "Runtime012 checks root and five child directories as the effective UID; shared four-key environment propagates through the entry/host chain."
+    ],
+    "tests": {
+      "focused010": 6,
+      "original_block009_compatibility": 4,
+      "original_reader009_compatibility": 9,
+      "actual_image_selected": 18,
+      "actual_image": "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+      "actual_image_proof": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/object-timer006/setup/entrypoint-preflight012.json",
+      "actual_image_proof_sha256": "68b8af856686cf39d98afb2298573862e7ccf2421ecc4b2e6d7504a4d6de4c04",
+      "proof_scope": "Actual-image imports, real CLI parser/helper path checks, root/subdir canaries and serialized caller tests. Native boundaries in these tests are fixtures. No private field request."
+    }
+  },
+  "limits": [
+    "Count replay uses actual serialized receipt/native records with explicitly modeled short tick/buffer progression; it does not establish actual apply timing.",
+    "This review does not assert a live Count or Timer field pass, native simulation rate or visual causality.",
+    "Original failed runs and009/011 source artifacts remain preserved. No new approval gate or general framework was added."
+  ],
+  "owned_new_files": [
+    "environment/object-timer-block010.py",
+    "environment/object-timer-block010-test.py",
+    "environment/object-timer-reader010.py"
+  ],
+  "validation": [
+    "Python syntax and whitespace review passed for owned artifacts.",
+    "git diff --check for owned artifacts returned no findings."
+  ]
+}

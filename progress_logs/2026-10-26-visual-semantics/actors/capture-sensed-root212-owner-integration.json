@@ -1,0 +1,57 @@
+{
+  "root_review": 212,
+  "updated_utc": "2026-10-28T21:01:52.855628+00:00",
+  "integration_owner": "infrastructure under explicit root authorization; lane notified of metadata hold",
+  "accepted_update": {
+    "root_review": 212,
+    "review_id": "root-actors-capture-sensed-reuse013",
+    "canonical_case_ids": [
+      "actors::go.bap.ObjectCaptureSense.HoldReset",
+      "actors::go.bap.ObjectCaptureSense.ResetRevision"
+    ],
+    "source_ids": [
+      "sym_2b4968686f3e454af54ba9db",
+      "sym_e7b51d51fdf9860b64057ac8"
+    ],
+    "status": "verified-observational",
+    "same_experiment": "capture-reset013",
+    "review_receipt": "capture-sensed-root-independent-review013.json",
+    "review_sha256": "e4a2550a6dbafe70ec9c0e543d8242c260f6b4f0279f60bf7b45fbfbd5853c2b",
+    "derived_source_join": "../infrastructure/capture-sensed-existing-source-join001.json",
+    "scope": "Existing qualified Moon Warsat013 client feedback reports applied capture HoldReset/ResetRevision false3\u2192true4\u2192false5 alongside progress/held/released UI. Scoped sensed-field observation, not setter causality.",
+    "limits": [
+      "No causal feedback setter, generic Revision/OwnerResetRevision/team/filter effect, comparator-range proof, completion/reward, per-packet screenshot synchronization or all capture recipients.",
+      "No additional experiment count or automatic promotion of adjacent fields/aliases. Earlier authority result scope remains unchanged."
+    ],
+    "new_runtime_cases": 0,
+    "new_runtime_or_experiment": false
+  },
+  "changed_files": {
+    "actors/inventory.json": {
+      "before_sha256": "9b617cc113dd12c7e3b7ae4681b8bc575c675e8646c0b993541f4aa35881eb9b",
+      "after_sha256": "843f60244e0f3cdcb889d44cdf489d2eeac2e5b820d568c99d14bc6a9efa71e7"
+    },
+    "actors/capture-reset-live-result001.json": {
+      "before_sha256": "f27b1b1d1dc3a49df2a3486bba0d2394c8626a388f022e84ce25dec7e2724c99",
+      "after_sha256": "e5990481647866fd34e7dfa205986c8e3f1e2ab8232384147fc585f1af379a8c"
+    },
+    "actors/remaining-native-consumers-001.json": {
+      "before_sha256": "e1838cb9b924c1875e9356950bf6dd93cdc9399a3fcdb5c72c8fa661d158fe49",
+      "after_sha256": "bf0a923b2bd734db378625eb13eb44563fabb9ac8d1b5c7cb3d7237b249269fc"
+    },
+    "actors/remaining-readiness-after-root212.json": {
+      "before_sha256": null,
+      "after_sha256": "44e0e17fa5365bb3bab0dc0527fd603ef78584535198d9f82fd267d1da3123ca"
+    }
+  },
+  "untouched_runtime_registry_sha256": "ae550e80ea81b6c2d533d6fe4cbab37de9733105d510c26c4b02c0edf5a1a853",
+  "validation": {
+    "only_exact_inventory_rows_changed": true,
+    "other_declarations_and_parent_statuses_unchanged": true,
+    "old_result_keys_unchanged": true,
+    "runtime_registry_unchanged_no_new_alias": true,
+    "immutable_originals_unchanged": true,
+    "no_runtime_or_new_experiment": true,
+    "no_production_behavior_or_comment_change": true
+  }
+}

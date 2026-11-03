@@ -1,0 +1,48 @@
+{
+  "id": "actor-route-parameter-index001",
+  "status": "proposed-source-qualified-naming-correction",
+  "source_id": "sym_683ce1af8cbda14d1f026d74",
+  "case_id": "actors::go.bap.ActorRouteState.Operation",
+  "owner_pointer": "actors/inventory.json#/fields/12",
+  "prior_symbol": "bap.ActorRouteState.Operation",
+  "proposed_symbol": "bap.ActorRouteState.ParameterIndex",
+  "proposed_json_tag": "Operation",
+  "proposed_comment": "Native route+2c indexes the referenced float parameter table used for transform evaluation; -1 leaves no pending parameter. Authored bounds and visible route behavior remain unqualified.",
+  "reason": "Current generic Operation interpretation is unsupported; exact native propagation proves a float parameter-table index. ParameterIndex is neutral about waypoint/action semantics.",
+  "source_contract_scope": "Native80800836+2c, embedded at full80800868+58, is queued with its reference and selects float table[parameter] before transform evaluation. This is source-only naming support, with no visual promotion or enum value names.",
+  "native_proof": {
+    "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/actor-route-parameter-index001/native-source001.json",
+    "bytes": 5721,
+    "sha256": "ea812af307b173b3a4d524c7b8a1996a4c4e66d51b89904ad468639433a0bdd5"
+  },
+  "use_audit": {
+    "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/actor-route-parameter-index001/use-audit001.json",
+    "bytes": 9337,
+    "sha256": "0ff40c041f75e1366faa9df55214da7d3191e929fd4372cb21e05cf68775d97b"
+  },
+  "reader_pins": [
+    {
+      "path": "tools/offline_schema_record.py",
+      "bytes": 3678,
+      "sha256": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb"
+    },
+    {
+      "path": "tools/resolve_bap7b_descriptors.py",
+      "bytes": 34771,
+      "sha256": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5"
+    },
+    {
+      "path": "tools/disasm_ppc_elf.py",
+      "bytes": 2027,
+      "sha256": "e70d5be6d8f66769af96e366fa86d16934510336eaaf11a815dc60aca5a9d2e2"
+    }
+  ],
+  "new_visual_experiments": 0,
+  "source_universe_expansion": false,
+  "source_edits_performed": false,
+  "limits": [
+    "Preserve exact numeric values, legacy JSON, wire bytes, frozen sourceID and original caseID.",
+    "No actor route action, movement, authored index domain or arbitrary family reference claim.",
+    "No master rebuild or owner status change until root review."
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "review_number": 252,
+  "created_utc": "2026-10-31T04:03:07.979394+00:00",
+  "decision": "accept-bounded-oneway-causal-privacy",
+  "review": {
+    "reviewer": "root",
+    "lane": "equipment",
+    "review_id": "root-privacy-oneway001",
+    "case_ids": [
+      "presentation::JoinPolicy.Privacy"
+    ],
+    "covered_source_ids": [
+      "sym_27a7e6f6b709999c3d3905df"
+    ],
+    "status": "verified-causal",
+    "acceptance_scope": "For the same selected non-friend host in the retained open Game-details menu, changing Privacy1 to0 removes the Friends Only refusal and enables Join Fireteam. Complete host and guest-visible policy records isolate the Privacy change while identity, roster/capacity and other policy fields remain held. This is a bounded one-way causal join-eligibility result, not all privacy modes or contexts.",
+    "independent_review": [
+      "Root independently viewed original privacy-before.png,02-join-fireteam.png and01-guest-game-list.png. The same selected host and guest/menu remain visible; the red Friends Only reason and disabled Join are replaced by enabled Join. The guest roster shows one fireteam member and an empty Friends section. Native friendship flags were not sampled.",
+      "Independent replay reproduced the retained minimized wire proof byte-identically. Complete2403-byte host C02be reports consume19204bits plus4zero padding bits and differ only at Privacy. All other decoded fields and raw companions remain equal; sensitive peer material was not copied into tracked evidence.",
+      "The selected host public records are complete9-byte,72-bit entries: Privacy1-to0 encodes biased010-to001, changing exactly bits23/24. Capacities5/5,flags0 and public companions remain held. Exact parent host/account/character and revision sequence are joined; initialization deltas are folded, with no intervening selected-host compact update before the join.",
+      "Qualified native0074bc84 mode1 adds denial0x1000 for Privacy1 when the friendship bit is clear, while Privacy0 adds no Privacy-specific denial. UI-model call0088a898 consumes the low21 denial bits into contact+130bit0. This independent native predicate supports the original visible eligibility change; no live denial/object sample is claimed.",
+      "Historical successful join and mutual gameplay are retained as subsequent context, not substitutes for the immediate controlled menu contrast. The exact enabled-screenshot timestamp is absent, so there is no frame-level latency claim. No new emulator run or production fix was needed."
+    ],
+    "not_claimed": [
+      "No A2 reversal, friend-bypass validation, universal Public admission guarantee, capacity/flags/cache alias promotion or newly verified enum-member rows.",
+      "Values2/3 remain native-source-only, and other codec values have no additional named visual meaning here.",
+      "No direct native friendship, denial mask or contact-object sampling; final authored button/refusal-string getter was not independently decoded. Historical packet/UI context bounds the claim."
+    ],
+    "evidence": [
+      "equipment/privacy-root-review001.json",
+      "equipment/privacy-review001/result001.json",
+      "equipment/privacy-review001/retained-wire001.json",
+      "equipment/privacy-review001/native-source001.json",
+      "equipment/privacy-review001/original-evidence001.json",
+      "infrastructure/privacy-oneway-independent-review001.json"
+    ]
+  },
+  "source_receipts": [
+    {
+      "path": "equipment/privacy-review001/result001.json",
+      "bytes": 4955,
+      "sha256": "a7c4a06dffac5a298bf8e42554284ab99670c2587c122484a6bb1bda18c0ac7f"
+    },
+    {
+      "path": "equipment/privacy-review001/retained-wire001.json",
+      "bytes": 12614,
+      "sha256": "2c5283dbd93b66cb852ddbf98fdfd22f4d94f358b72f35c9bc3fbbaf8d446f2e"
+    },
+    {
+      "path": "equipment/privacy-review001/native-source001.json",
+      "bytes": 24807,
+      "sha256": "b9881b3c835e84b9387d519c8b0f703e7064fb6dfa38016c668b480959edc2f1"
+    },
+    {
+      "path": "equipment/privacy-review001/original-evidence001.json",
+      "bytes": 5748,
+      "sha256": "19eb6cb3e37562ed4c8d2dee2ea07418588ae76672065daa42843cf26fb2cafa"
+    },
+    {
+      "path": "infrastructure/privacy-oneway-independent-review001.json",
+      "bytes": 22189,
+      "sha256": "09824995dd8285576aca70462e7bc2a952262766c1b7a04c96d76f088c8348f9"
+    }
+  ],
+  "original_images": [
+    {
+      "path": "captures/rpcs3/20260916-friends-fireteams/nearby/privacy-before.png",
+      "sha256": "2271c028c2f58deb0a8a2299b7de10e03777b14bc66172179ba5a7a0f9b7bc71",
+      "root_individually_viewed": true
+    },
+    {
+      "path": "captures/rpcs3/20260916-friends-fireteams/nearby/02-join-fireteam.png",
+      "sha256": "facbe068a05b2d68fbd4b064b1a41dc629a0ec1ad82afef0d678e16acfe7608f",
+      "root_individually_viewed": true
+    },
+    {
+      "path": "captures/rpcs3/20260916-friends-fireteams/nearby/01-guest-game-list.png",
+      "sha256": "b967f4e5b88d8f224fdacef2de4683f7dad755a258fb38c688086d6db1a16030",
+      "root_individually_viewed": true
+    }
+  ],
+  "new_runtime": false
+}

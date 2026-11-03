@@ -1,0 +1,11 @@
+name: performance057-open-director
+# First calibrated menu segment of orbit_open_venus_ishtar_card_nogate.yml.
+# Stop at the destination map; do not select or launch an unobserved card.
+steps:
+  - pad_clear: {all: true}
+  - stick: {stick: left, x: -1.0, y: -1.0, duration: 2.0}
+  - stick: {stick: left, x: 0.36, y: 0.0, duration: 0.75}
+  - stick: {stick: left, x: 0.0, y: 1.0, duration: 1.35}
+  - wait: 0.5
+  - press: {button: cross, duration: 0.35}
+  - wait: 2.5

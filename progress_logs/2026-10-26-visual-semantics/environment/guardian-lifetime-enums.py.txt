@@ -1,0 +1,107 @@
+"""Private epyc2 driver; guarded typed publications, screenshots and pose reads.
+
+This file is evidence of the disposable trial driver, not production tooling.
+The server's admission/Current guard remains the authority for every write.
+"""
+
+import json
+from pathlib import Path
+import subprocess
+import time
+
+
+ROOT = Path('/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/guardian-002')
+LANE = Path('/home/nickgregory/d1-visual-semantics-20261026/environment')
+RECEIPTS = ROOT.parent / 'environment-live-v3/server/probe-receipts.jsonl'
+CONTAINER = 'd1-visual-semantics-environment-20261026-client'
+SESSION = 'activity-2ec2977a-f18e-4913-ab79-0af158f4d296'
+BASELINE = 'ENV-G05-guardian002-lifetime-enums-002'
+
+
+def control(*arguments, check=True):
+    return subprocess.run([
+        'docker', 'exec', '-e', 'RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log',
+        '-e', 'XDG_CONFIG_HOME=/run/client', CONTAINER, 'python3',
+        '/run/tools/rpcs3ctl.py', *map(str, arguments),
+    ], capture_output=True, check=check)
+
+
+def request(case, action, value=None):
+    document = {
+        'case_id': case, 'action': action, 'scope': 'activity',
+        'domain': 'lifetime', 'expected_session_id': SESSION,
+        'catalog': 'guardian', 'registry': 0x4786c0e0, 'family': 16,
+        'sensor_name': 'lifetime', 'baseline_id': BASELINE,
+        'deadline_unix_milli': int((time.time() + 15) * 1000),
+    }
+    if value is not None:
+        document.update(field='/Phase', value=value)
+    path = LANE / 'server/environment-probe-request.json'
+    pending = path.with_suffix('.pending')
+    pending.write_text(json.dumps(document) + '\n')
+    pending.replace(path)
+    deadline = time.monotonic() + 18
+    while time.monotonic() < deadline:
+        for line in RECEIPTS.read_text().splitlines():
+            row = json.loads(line)
+            if row.get('case_id') == case and row.get('status') != 'planned':
+                if row['status'] not in ('written', 'observed'):
+                    raise RuntimeError(row)
+                return row
+        time.sleep(0.1)
+    raise RuntimeError('Receipt timed out. Do not resend this case.')
+
+
+def observe(label):
+    directory = ROOT / 'lifetime-controls' / label
+    directory.mkdir(parents=True, exist_ok=False)
+    directory.chmod(0o777)
+    pose = json.loads(control('memory', 'pose').stdout)
+    actor_result = control('memory', 'actor', '--physics-component', 'auto', check=False)
+    actor = json.loads(actor_result.stdout) if actor_result.returncode == 0 else None
+    record = {'time': time.time(), 'pose': pose, 'actor': actor,
+              'actor_error': actor_result.stderr.decode() if actor is None else None}
+    control('screenshot', '--full-screen',
+            f'/run/evidence/guardian-002/lifetime-controls/{label}/screen.png')
+    (directory / 'observation.json').write_text(json.dumps(record, indent=2) + '\n')
+    return record
+
+
+capture = request('ENV-G05-guardian002-lifetime-enums-capture', 'capture')
+(ROOT / 'lifetime-capture.json').write_text(json.dumps(capture, indent=2) + '\n')
+assert capture['result']['baseline']['Phase'] == 3
+before = observe('enums-A0-playing')
+assert before['actor'] is not None
+owner = before['actor']['physics']['owner']
+results = []
+
+# Each treatment changes only Phase, followed by restoration of Playing3.
+# Results7 is held for a separate prerequisite check; no timer is fabricated.
+for case, action, value, label in [
+    ('ENV-G05-guardian002-initial0', 'publish', 0, 'C-initial0'),
+    ('ENV-G05-guardian002-initial0-revert', 'restore', None, 'C-revert'),
+    ('ENV-G05-guardian002-cinematic4', 'publish', 4, 'D-cinematic4'),
+    ('ENV-G05-guardian002-cinematic4-revert', 'restore', None, 'D-revert'),
+    ('ENV-G05-guardian002-countdown6', 'publish', 6, 'E-countdown6'),
+    ('ENV-G05-guardian002-countdown6-revert', 'restore', None, 'E-revert'),
+    ('ENV-G05-guardian002-film8', 'publish', 8, 'F-film8'),
+    ('ENV-G05-guardian002-film8-revert', 'restore', None, 'F-revert'),
+]:
+    receipt = request(case, action, value)
+    samples = []
+    for index in range(3):
+        time.sleep(2)
+        sample = observe(f'{label}-{index}')
+        samples.append(sample)
+        # A readable camera alone is insufficient for player ownership.
+        if sample['actor'] is None or sample['actor']['physics']['owner'] != owner:
+            results.append({'case': case, 'receipt': receipt, 'samples': samples,
+                            'stop_reason': 'Actor ownership or playable guard changed'})
+            (ROOT / 'lifetime-enum-results.json').write_text(json.dumps(results, indent=2) + '\n')
+            raise RuntimeError('Ownership changed; stopped without further publication.')
+    results.append({'case': case, 'receipt': receipt, 'samples': samples})
+    (ROOT / 'lifetime-enum-results.json').write_text(json.dumps(results, indent=2) + '\n')
+    print(json.dumps({'case': case, 'phase': receipt['result']['committed']['Phase'],
+                      'owner': owner, 'samples': len(samples)}), flush=True)
+
+print('Declared lifetime phase contrasts complete; no visual interpretation inferred.', flush=True)

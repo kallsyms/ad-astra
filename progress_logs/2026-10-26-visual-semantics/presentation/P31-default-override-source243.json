@@ -1,0 +1,268 @@
+{
+  "id": "P31-director-default-override-source243",
+  "created_unix": 1793541081.0731678,
+  "status": "source-only two-name-role proposal; no owner edit",
+  "owner_rows": {
+    "87": {
+      "name": "DirectorCandidateRules.Default",
+      "source_id": "sym_6c8b47789a98beb9985f3132",
+      "role": "fallback complete candidate-rule row selected before override scan"
+    },
+    "88": {
+      "name": "DirectorCandidateRules.Overrides",
+      "source_id": "sym_4224d0238fd47e4712b50093",
+      "role": "ordered candidate-rule rows; first exact match of two opaque derived keys replaces fallback row in eligible branch"
+    }
+  },
+  "dynamic_result_held": "not_run for both",
+  "classification": "source-qualified conditional configuration selection; not independent UI parameters",
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "protobuf_descriptors": {
+    "selection": [
+      {
+        "address": "013067dd",
+        "field": 1,
+        "flags": "16",
+        "alignment": 4,
+        "unknown_byte": "fc",
+        "native_size": 80,
+        "aux": 0,
+        "nested_descriptor": "01306628",
+        "raw_hex": "000000011604fc000000500000000001306628"
+      },
+      {
+        "address": "013067f0",
+        "field": 2,
+        "flags": "16",
+        "alignment": 4,
+        "unknown_byte": "fc",
+        "native_size": 960,
+        "aux": 0,
+        "nested_descriptor": "013067a4",
+        "raw_hex": "000000021604fc000003c000000000013067a4"
+      }
+    ],
+    "candidate_rules": [
+      {
+        "address": "013067a4",
+        "field": 1,
+        "flags": "16",
+        "alignment": 4,
+        "unknown_byte": "fc",
+        "native_size": 56,
+        "aux": 0,
+        "nested_descriptor": "0130670c",
+        "raw_hex": "000000011604fc00000038000000000130670c"
+      },
+      {
+        "address": "013067b7",
+        "field": 2,
+        "flags": "26",
+        "alignment": 4,
+        "unknown_byte": "fc",
+        "native_size": 56,
+        "aux": 16,
+        "nested_descriptor": "0130670c",
+        "raw_hex": "000000022604fc00000038000000100130670c"
+      }
+    ],
+    "rule_fields": [
+      {
+        "address": "0130670c",
+        "field": 1,
+        "flags": "10",
+        "alignment": 4,
+        "unknown_byte": "fc",
+        "native_size": 4,
+        "aux": 0,
+        "nested_descriptor": "00000000",
+        "raw_hex": "000000011004fc000000040000000000000000"
+      },
+      {
+        "address": "0130671f",
+        "field": 2,
+        "flags": "10",
+        "alignment": 4,
+        "unknown_byte": "fc",
+        "native_size": 4,
+        "aux": 0,
+        "nested_descriptor": "00000000",
+        "raw_hex": "000000021004fc000000040000000000000000"
+      },
+      {
+        "address": "01306732",
+        "field": 3,
+        "flags": "10",
+        "alignment": 4,
+        "unknown_byte": "fc",
+        "native_size": 4,
+        "aux": 0,
+        "nested_descriptor": "00000000",
+        "raw_hex": "000000031004fc000000040000000000000000"
+      },
+      {
+        "address": "01306745",
+        "field": 4,
+        "flags": "10",
+        "alignment": 4,
+        "unknown_byte": "fc",
+        "native_size": 4,
+        "aux": 0,
+        "nested_descriptor": "00000000",
+        "raw_hex": "000000041004fc000000040000000000000000"
+      },
+      {
+        "address": "01306758",
+        "field": 5,
+        "flags": "10",
+        "alignment": 4,
+        "unknown_byte": "fc",
+        "native_size": 4,
+        "aux": 0,
+        "nested_descriptor": "00000000",
+        "raw_hex": "000000051004fc000000040000000000000000"
+      },
+      {
+        "address": "0130676b",
+        "field": 6,
+        "flags": "12",
+        "alignment": 4,
+        "unknown_byte": "fc",
+        "native_size": 4,
+        "aux": 0,
+        "nested_descriptor": "00000000",
+        "raw_hex": "000000061204fc000000040000000000000000"
+      },
+      {
+        "address": "0130677e",
+        "field": 7,
+        "flags": "10",
+        "alignment": 4,
+        "unknown_byte": "fc",
+        "native_size": 4,
+        "aux": 0,
+        "nested_descriptor": "00000000",
+        "raw_hex": "000000071004fc000000040000000000000000"
+      }
+    ]
+  },
+  "native_layout": {
+    "source": "S2b field4 Selection, exact prior search-timeout source contract",
+    "received_selection": "00490a8c tests received+1b80 and copies418B fromreceived+1b84 to requestOwner+34",
+    "selection_field2": "presence/alignment at Selection+54; CandidateRules body at Selection+58 = requestOwner+8c",
+    "default": "CandidateRules field1 has presence/alignment4 plus38B rule, value at requestOwner+90",
+    "overrides": "count at CandidateRules+3c=requestOwner+c8, array startsCandidateRules+40=requestOwner+cc; stride38, descriptor capacity16",
+    "extent_checks": [
+      "4+50+4+3c0=418",
+      "4+38+4+16*38=3c0"
+    ]
+  },
+  "native_selector": [
+    "48ff28 retains requestOwner inr28;490068 initializes chosen rule pointerr30=requestOwner+90 before key lookup.",
+    "490064..8c derives two32-bit keys through336080/3360a8. Both must differ from811c9dc5, and received override count+c8 must bepositive, before the scan. No semantic names are assigned to those keys or Rule.UnknownField1/2.",
+    "4900c8 reads override key1 at owner+d0 (=row+4),4900d4 reads key2 atowner+d8 (=row+c); exact pair match chooses that row at owner+cc.4900e4 exits on the first match. Unmatched rows advance38; otherwise the original default pointer remains.",
+    "490104..3c reads controls from the chosen whole row+34/+14/+1c/+24/+2c. It does not merge one matching field into the default. Existing independent clamping/eligibility remains.",
+    "490474 loops domains0..2. Domain0 uses490174; domains1/2 invoke48ff28. Inside48ff28, input+1c must beeligible, input+4 must differ from-1, and3374c8 gates this rule-selection branch. These conditions remain explicit rather than claiming global/unconditional overrides."
+  ],
+  "current_producers": [
+    {
+      "path": "internal/bapwire/director.go",
+      "bytes": 3538,
+      "sha256": "f3768558f9ecb4ab33f7796aa499439438c5b91933c468fff07b9923a157c534"
+    },
+    {
+      "path": "v2/internal/bap/director_policy.go",
+      "bytes": 3002,
+      "sha256": "57334b18b6f17dff8da3eead5aeaa0154417aacf1aef4204b96f0eb1d7feb6b4"
+    }
+  ],
+  "producer_scope": "DirectorCandidateRules.Marshal serializes Default as field1 and ordered Overrides as repeated field2. Current directorSelectionState supplies one default and four ordered override records. Their two selector-key fields remain unnamed; no actual native matching-override execution is asserted.",
+  "native_spans": [
+    {
+      "start": "013067dd",
+      "bytes": 57,
+      "label": "Selection protobuf field1/2 descriptors",
+      "raw_hex": "000000011604fc000000500000000001306628000000021604fc000003c000000000013067a400000000000000000000000000000000000000",
+      "sha256": "6d628776e0f42a5f2f6470c755de333d54cf7d3bdb4eb163016084b30bf0d674"
+    },
+    {
+      "start": "013067a4",
+      "bytes": 57,
+      "label": "candidate default/repeated rule descriptors",
+      "raw_hex": "000000011604fc00000038000000000130670c000000022604fc00000038000000100130670c00000000000000000000000000000000000000",
+      "sha256": "c395a6501efacdc3c72ee3bbef40c30fc1c8fe9d0d83a47940c213b28e9d91bb"
+    },
+    {
+      "start": "0130670c",
+      "bytes": 152,
+      "label": "seven rule scalar descriptors and terminator",
+      "raw_hex": "000000011004fc000000040000000000000000000000021004fc000000040000000000000000000000031004fc000000040000000000000000000000041004fc000000040000000000000000000000051004fc000000040000000000000000000000061204fc000000040000000000000000000000071004fc00000004000000000000000000000000000000000000000000000000000000",
+      "sha256": "3a33a41c3819e65983437d9dcfdd28433603977e96ce763c5cfe374768f1107c"
+    },
+    {
+      "start": "00490a8c",
+      "bytes": 56,
+      "label": "received whole Selection copy",
+      "raw_hex": "887f1b8033be00182c0300004182003038c00001309f1b84307e003438a0041898de00304850d8d13880000063a30000909e002c4bfff099",
+      "sha256": "3f4eeb37503fa1725f7a9a3b49e150487638ad0fbf38a6d7ef5caea1052c251f"
+    },
+    {
+      "start": "0048ff28",
+      "bytes": 88,
+      "label": "exact requestOwner register binding and initial input gates",
+      "raw_hex": "7c0802a63181fff848908b9d48908bf5f821ff51f80100c0609e000060bf0000607c000063e300004841c2d9887e001c2c03000041820204807e00042c03ffff418201f8a07e00007c6307344bea6edd607d000063830000",
+      "sha256": "46fb88cd28f1e49805a389acfa4188e5d213bd10c11478e0dc8dae664ced23c4"
+    },
+    {
+      "start": "00490020",
+      "bytes": 64,
+      "label": "rule-selection eligibility branch",
+      "raw_hex": "807e00047c6307b44bea74a12c03000040820030386000002c1d0014907f0090408100083ba00014386000013880000063be0000907f009c989f0001480000f8",
+      "sha256": "2c4bb35978018220b8a65b53b7755f50966dc3387cc7f83ea9ffc5e0c3171817"
+    },
+    {
+      "start": "00490060",
+      "bytes": 156,
+      "label": "default pointer, key derivation, ordered matching and fallback",
+      "raw_hex": "837e00043061007033dc00904bea60153c80811c7f6307b4609b9dc53081007430a1007893610074936100784bea601d80c100747c7b30102c0300004182005c3c60811c8101007860639dc57c6340102c0300004182004480fc00c82c0700004081003838800000807c00d07c03300040820018807c00d87c0340004082000c33dc00cc4800001430840001339c00387c0438004180ffd438600001",
+      "sha256": "80d6e941d35913e1f3632882a29fd6370d51534a82c4624a5390831ad70a171b"
+    },
+    {
+      "start": "00490104",
+      "bytes": 64,
+      "label": "selected whole-rule control reads",
+      "raw_hex": "807e0034907f0008408100083ba0001493bf0090809e0014909f0098807e001c907f009c807e00247c0320004081000860830000907f00a0c03e002c609e0000",
+      "sha256": "572878262425555f78eabddf7c25b58d70c1f0b861de873118ee7d9a595ee4e4"
+    },
+    {
+      "start": "004905dc",
+      "bytes": 112,
+      "label": "domain branch choosing the rule-aware builder",
+      "raw_hex": "3c60811c2c9effff60639dc52f1e00019061009c906100a4419d000c40850050480000142c9e000240990020408500304800003c30a100903081007063a300004bfffb594800002830a100903081007063a300004bfff8f94800001430a100903081007063a300004bfff8e5339f0470",
+      "sha256": "9fb477d9ce394eabb42472e015bbbb3c18485c820c286c3e3b40a3d4ad9bcd41"
+    }
+  ],
+  "prior_source": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/peer-reader001/search-timeout-source001.json",
+      "bytes": 10841,
+      "sha256": "036719f76d2787508c1f40cc7ae976b1188ae4f9638baccab2ae7db7d121e764"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/peer-reader001/search-timeout-owner-integration001.json",
+      "bytes": 985,
+      "sha256": "01650425eae9c9a79fa19eec3140dd2b730cc36314c83478c750c8564e7b57e2"
+    }
+  ],
+  "limits": [
+    "Both owner rows retain runtime N; no visual, isolated causal, actual matchmaking success or production override test.",
+    "Only Default/Overrides roles and source layout are qualified. Rule keys/score fields, domain numeric meanings and other policy operands keep their current unknown/independent scopes.",
+    "The native descriptor bounds repeated storage at16; no guarantee for arbitrary larger Go Overrides slices or malformed native input is inferred. Current normal producer emits4 override rows, within this native capacity; their live selection is unobserved.",
+    "No new runtime, native call/write, source edit, numerical validation or test framework."
+  ],
+  "runtime_actions": 0,
+  "memory_writes": 0,
+  "production_edits": 0,
+  "owner_edits": 0,
+  "new_experiments": 0
+}

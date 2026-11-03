@@ -1,0 +1,47 @@
+{
+  "source": "/tmp/d1-visual-semantics-20261026/presentation-results-v6-source",
+  "source_files": {
+    "v2/internal/bap/visual_semantics_probe_fixture.go": "218bce481c7f970a03cd1bd024d69fbaade84a03edd8adbf17c186f06b74fc68",
+    "v2/internal/bap/visual_semantics_results_fixture.go": "d113a5366656a418ee17e60921c6c25c56b5cf7fae57ed2db564ebce56c593c2",
+    "v2/internal/bap/visual_semantics_results_fixture_test.go": "514844c4f8ae0eb796940077c7edf419da2edc8135255576d0e31c7966c8d9bc"
+  },
+  "checks": [
+    {
+      "name": "focused-tests",
+      "command": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "TestVisualProbe|TestVisualResults|TestTerminalMissionCountdown",
+        "-count=1"
+      ],
+      "started_unix": 1793085165.9463975,
+      "finished_unix": 1793085211.905093,
+      "exit_code": 0,
+      "log_sha256": "102f2cf5da237e2e563dd5afab5ba630774385c1c8371d75b59ece54aae19223"
+    },
+    {
+      "name": "build",
+      "command": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/bin/d1-v2-server-visual-probe-v6-results-clock",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "started_unix": 1793085211.905322,
+      "finished_unix": 1793085227.7559958,
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "binary": {
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/bin/d1-v2-server-visual-probe-v6-results-clock",
+    "sha256": "d0879a8d0785caec86299dc8559c5af8c22ee6c2657f26883aa5629c4c30b4a3"
+  }
+}

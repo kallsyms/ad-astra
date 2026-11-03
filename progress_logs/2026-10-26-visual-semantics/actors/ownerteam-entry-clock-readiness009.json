@@ -1,0 +1,28 @@
+{
+  "status": "PASS exact generated guard code",
+  "source": "progress_logs/2026-10-26-visual-semantics/actors/run_moon_ownerteam_continuous009.py",
+  "source_sha256": "6c58eafe8f815e1d34011ff1be904504c98a8c896127fd454e29d5454a98bad7",
+  "cases": [
+    {
+      "case": "ready",
+      "outcome": "ready",
+      "raw_clock_retained": true
+    },
+    {
+      "case": "clock-pointer-changed",
+      "outcome": "rejected",
+      "raw_clock_retained": true
+    },
+    {
+      "case": "clock-scale-changed",
+      "outcome": "rejected",
+      "raw_clock_retained": true
+    },
+    {
+      "case": "process-changed",
+      "outcome": "rejected",
+      "raw_clock_retained": true
+    }
+  ],
+  "scope": "Read-only current-run clock enrichment in existing ownership reads; no emulator/input/state or added wait."
+}

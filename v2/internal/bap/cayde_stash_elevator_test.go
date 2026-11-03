@@ -252,7 +252,7 @@ func TestCaydeStashLiftEarnedArrivalReentryRestoresGantrySpawn(t *testing.T) {
 	state := runtime.Snapshot().State
 	if state["phase"] != "bridge" || state["liftArrived"] != true ||
 		life.Phase != ActivityLifetimePlaying || life.PhaseIndex != 1 || life.MapBubble != 1 ||
-		life.SpawnOverrideSlice != 8 || life.SpawnPointName != 0x4fbe0667 {
+		life.SpawnOverrideSlice != 8 || life.SpawnGroupName != 0x4fbe0667 {
 		t.Fatal("earned bridge reentry omitted its objective/lifetime/gantry recovery", state, life)
 	}
 	send("cayde.lift.monitor", map[string]any{"name": "b:bottom", "revision": revision, "count": 1})

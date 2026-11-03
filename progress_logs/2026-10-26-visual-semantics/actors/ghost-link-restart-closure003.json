@@ -1,0 +1,67 @@
+{
+  "started": 1793206507.0522723,
+  "session": "activity-a112ba17-11a9-40f3-91f6-c92f5d96fd36",
+  "setup_only": false,
+  "batch_code": 0,
+  "teardown": [
+    {
+      "command": [
+        "docker",
+        "exec",
+        "-e",
+        "DISPLAY=:99",
+        "-e",
+        "XDG_CONFIG_HOME=/run/client",
+        "-e",
+        "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+        "-e",
+        "PYTHONPATH=/run/evidence/tools:/run/tools",
+        "d1-visual-semantics-actors-20261026-client",
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "stop"
+      ],
+      "code": 0,
+      "stdout": "stopped RPCS3 pids=[50]\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "stop",
+        "d1-visual-semantics-actors-20261026-server"
+      ],
+      "code": 0,
+      "stdout": "d1-visual-semantics-actors-20261026-server\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/bin/python3",
+        "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/tools/record_local_docker.py",
+        "finish",
+        "--metadata",
+        "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/ghost-link-restart003/recording001.json",
+        "--output",
+        "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/client/ghost-link-restart003-original.mp4"
+      ],
+      "code": 0,
+      "stdout": "{\"status\": \"exported\", \"pid\": 8087, \"directory\": \"/run/shots/d1-recording-1793206451579942502\"}\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "stop",
+        "d1-visual-semantics-actors-20261026-client"
+      ],
+      "code": 0,
+      "stdout": "d1-visual-semantics-actors-20261026-client\n",
+      "stderr": ""
+    }
+  ],
+  "start-server.sh_restored_sha256": "d22148468730bbd4b209429827f6f2bbef207af55739212c0687c0c68d2526fa",
+  "start-game.sh_restored_sha256": "7e1a83657d5c63bd6cb016abd467f821687d915cbc75e55e75b6fc07eed73b1e",
+  "baseline_db_sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab",
+  "closed": 1793206563.2516398
+}

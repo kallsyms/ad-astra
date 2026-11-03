@@ -38,12 +38,13 @@ func (s *Store) AdmitGameParticipant(ctx context.Context, instanceID, accountID,
 		if _, err := lockQuestCharacterTx(ctx, tx, accountID, characterID); err != nil {
 			return err
 		}
-		query := `SELECT state_json FROM game_instances WHERE id=?`
+		query := `SELECT revision,state_json FROM game_instances WHERE id=?`
 		if tx.postgres {
 			query += ` FOR UPDATE`
 		}
 		var raw string
-		if err := tx.QueryRowContext(ctx, query, instanceID).Scan(&raw); err != nil {
+		var revision uint64
+		if err := tx.QueryRowContext(ctx, query, instanceID).Scan(&revision, &raw); err != nil {
 			return err
 		}
 		var snapshot struct {
@@ -67,9 +68,20 @@ func (s *Store) AdmitGameParticipant(ctx context.Context, instanceID, accountID,
 		if _, err := questCharacterTx(ctx, tx, owner[0], owner[1], false); err != nil {
 			return fmt.Errorf("game participant host ownership mismatch: %w", err)
 		}
+		var active int
+		prior := tx.QueryRowContext(ctx, `SELECT active FROM game_participants WHERE instance_id=? AND account_id=? AND character_id=?`, instanceID, accountID, characterID).Scan(&active)
+		if prior != nil && !errors.Is(prior, sql.ErrNoRows) {
+			return prior
+		}
+		newAdmission := errors.Is(prior, sql.ErrNoRows) || active == 0
 		if _, err := tx.ExecContext(ctx, `INSERT INTO game_participants(instance_id,account_id,character_id,admitted_at_unix_milli,active) VALUES(?,?,?,?,1)
 ON CONFLICT(instance_id,character_id) DO UPDATE SET active=1`, instanceID, accountID, characterID, time.Now().UnixMilli()); err != nil {
 			return err
+		}
+		if newAdmission {
+			if err := recordPublicEventParticipantAdmissionTx(ctx, tx, instanceID, revision, []byte(raw)); err != nil {
+				return err
+			}
 		}
 		return tx.Commit()
 	})

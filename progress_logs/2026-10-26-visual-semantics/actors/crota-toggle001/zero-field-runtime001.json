@@ -1,0 +1,98 @@
+{
+  "id": "actors.crota-toggle001.zero-field-runtime001",
+  "status": "closed_before_sensitive_baseline_or_private_field_action",
+  "classification": "No Toggle visual result; owner/source guards preserved.",
+  "server_binary_sha256": "10421d017de917c7e4dd52d7a0ac6c510bb147e7e8ca20e5d863be776458ae51",
+  "native": {
+    "pid": 1949,
+    "start_ticks": 1115295503,
+    "namespace": 233,
+    "RPCN_row": 2,
+    "Current": 32
+  },
+  "admission": {
+    "service_select_frame": 208,
+    "activity_index": 15,
+    "checkpoint_ordinal": 5,
+    "service_selector_hex": "0517800f60",
+    "Director_selection_hex": "08bc87f3eb0610d0d0bd8f03",
+    "self_lookup_answer": [
+      81,
+      82
+    ],
+    "own_subscriptions": [
+      85,
+      87
+    ],
+    "complete_P2_P0": [
+      89,
+      90
+    ]
+  },
+  "qualified_native": [
+    {
+      "actor": "31f58000",
+      "owner": "1efb82db",
+      "sample": "native-preflight002.jsonl"
+    },
+    {
+      "actor": "5ef58015",
+      "owner": "5efb82c0",
+      "sample": "native-preflight004.jsonl"
+    }
+  ],
+  "input": {
+    "name": "1702f77d",
+    "interface": "8108e51c",
+    "mask": "0000020000000000",
+    "Body_Shield": "Both1; no ordinary shot sent."
+  },
+  "player_lifetimes": {
+    "first": 654016512,
+    "second": 1929085577,
+    "finding": "The old-owner reader refused. The applied assist and hop already used the new owner; the reset preceded both actions. Cause of that earlier reset unproven."
+  },
+  "field_and_firing_actions": {
+    "inspect": 0,
+    "capture": 0,
+    "publish": 0,
+    "restore": 0,
+    "ordinary_firing": 0
+  },
+  "movement": {
+    "firing_floor": "Same-Current32 retained landing applied and remained physically stable on the fresh player.",
+    "line_of_sight": "Fresh owner-based aim showed Crota on the left balcony behind the low wall; no firing was attempted.",
+    "upper_route": "Refused stale activity before any write; not retried.",
+    "summon": "Ordinary around-crystal gathering by Luna fast/low; exact same conversation resumed after the player reset."
+  },
+  "blocker": {
+    "native_departure_frame": 1964,
+    "terminal_C15_frame": 1965,
+    "departure_unix": 1793488989.6852982,
+    "error": "departed world withdrawal is not terminal feedback",
+    "causality": "Native C0e completed before cleanup rejection. Rejection did not originate departure.",
+    "input_timing": "Last stick ended1793488866.507,123.18s before C0e. No in-world digital aim/fire was sent. Native watchdog uses the older digital/stick-category timestamp; live clock/threshold was not sampled, so idle remains inference.",
+    "independent_decode": "progress_logs/2026-10-31-crota-sparse-terminal-tail/native-decode001.json"
+  },
+  "cleanup": {
+    "pad_clear": "success",
+    "native_stop": "success",
+    "containers": "owned client/server exited/PID0",
+    "assist": "Bounded300s player-only helper; exact-process stop check refused at teardown. Owned container closure removed all children.",
+    "vitality_restore": "Guard refused without playable camera; no restore success claimed. Disposable native memory destroyed by owned process/container closure."
+  },
+  "corrections": [
+    "Host envelope001 label collided with owned-world data; successor002 uses .command.json. Original data preserved.",
+    "Caller001 was never invoked; successor002 uses actual PS3 L1/R1 firing with a focused control/zero-stop test.",
+    "Driver preflight initially confused service/Director selector namespaces and a stale copied trace. Both refusals preceded driver input; corrected adapter synchronizes before entry.",
+    "Private derived metadata001 used legacy17B C08 offset and is withdrawn. Metadata002 uses exact21B C08/17B C09 headers; originals unchanged."
+  ],
+  "not_claimed": [
+    "Toggle visual or causal result",
+    "Shield-zero/stun baseline",
+    "Exact idle threshold",
+    "Cleanup fix keeping an already departed admission alive",
+    "Earned raid completion or rewards"
+  ],
+  "next": "Review common terminal cleanup fix independently. A later bounded attempt needs purposeful ordinary digital and stick input plus visible line of sight before Shield-zero/stun qualification."
+}

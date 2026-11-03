@@ -1,0 +1,23 @@
+{
+  "steps": [
+    {
+      "label": "race042",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-p",
+        "2",
+        "-count=1",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "TestTaniks(TypedCommandWholeWriterAndRestoration|LateQueuedExpiryBlocksTransportAndRetry)$"
+      ],
+      "CGO_ENABLED": "1",
+      "exit": 1,
+      "seconds": 99.445960521698
+    }
+  ],
+  "source_manifest_sha256": "cc76c859a9f821e4a5861002775ba032b4e6722c34a0872601f5d1c8e204a956"
+}

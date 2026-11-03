@@ -1,0 +1,127 @@
+// Private disposable-fixture command. This is not a production unlock policy.
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+const sourceDB = "/home/nickgregory/d1-visual-semantics-20261026/identity/server/subclass-slot002/server.sqlite"
+const targetDB = "/home/nickgregory/d1-visual-semantics-20261026/identity/server/subclass-slot003/server.sqlite"
+const sourceSHA = "e45a2aff46ee1ca885c2dd561552d4b98dbba2d0332fdf0952856245cb823216"
+
+func main() {
+	if len(os.Args) != 2 || os.Args[1] != "apply-owned-level15-fact" {
+		fmt.Fprintln(os.Stderr, "explicit apply-owned-level15-fact required")
+		os.Exit(2)
+	}
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
+	for _, path := range []string{sourceDB, targetDB} {
+		if err := checkClosedPreimage(path); err != nil {
+			return err
+		}
+	}
+	source, err := os.Stat(sourceDB)
+	if err != nil {
+		return err
+	}
+	target, err := os.Stat(targetDB)
+	if err != nil || os.SameFile(source, target) {
+		return fmt.Errorf("exclusive independent fixture copy required")
+	}
+	claim, err := os.OpenFile(targetDB+".setup-started", os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		return err
+	}
+	if err := claim.Close(); err != nil {
+		return err
+	}
+	completed := false
+	defer func() {
+		if !completed {
+			_ = os.WriteFile(targetDB+".invalid", []byte("Discard partial fixture; do not retry.\n"), 0600)
+		}
+	}()
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	store, err := db.Open(ctx, targetDB, "none")
+	if err != nil {
+		return err
+	}
+	scoped, err := store.WithAccount(ctx, "local-account")
+	if err != nil {
+		_ = store.Close()
+		return err
+	}
+	before, err := scoped.AccountHistory(ctx)
+	if err != nil || len(before) != 2560 || before[1212] != 1 {
+		_ = store.Close()
+		return fmt.Errorf("exact account Level15 false preimage required")
+	}
+	want := slices.Clone(before)
+	want[1212] = 3
+	after, updateErr := scoped.UpdateAccountHistory(ctx, map[int]uint8{1212: 3})
+	closeErr := store.Close()
+	if updateErr != nil {
+		return updateErr
+	}
+	if closeErr != nil {
+		return closeErr
+	}
+	if !slices.Equal(after, want) {
+		return fmt.Errorf("unexpected account history delta")
+	}
+	if err := checkClosedPreimage(sourceDB); err != nil {
+		return err
+	}
+	if err := json.NewEncoder(os.Stdout).Encode(map[string]any{
+		"fixture_only": true, "source_sha256": sourceSHA, "account": "local-account",
+		"source_slot": 1212, "runtime_flag": 2482, "public_hash": "6416dd91",
+		"native_label": "Level 15", "before": before[1212], "after": after[1212],
+		"all_other_history_bytes_held": true, "earned_progress_claim": false,
+	}); err != nil {
+		return err
+	}
+	completed = true
+	return nil
+}
+
+func checkClosedPreimage(path string) error {
+	resolved, err := filepath.EvalSymlinks(path)
+	if err != nil || resolved != path {
+		return fmt.Errorf("unexpected fixture path alias: %s", path)
+	}
+	for _, suffix := range []string{"-wal", "-journal"} {
+		info, err := os.Stat(path + suffix)
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil || info.Size() != 0 {
+			return fmt.Errorf("live SQLite sidecar: %s", path+suffix)
+		}
+	}
+	blob, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	digest := sha256.Sum256(blob)
+	if hex.EncodeToString(digest[:]) != sourceSHA {
+		return fmt.Errorf("fixture preimage changed: %s", path)
+	}
+	return nil
+}

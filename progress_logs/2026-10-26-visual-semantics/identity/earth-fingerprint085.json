@@ -1,0 +1,78 @@
+{
+  "id": "earth-strikes-actor007-fingerprint-refresh085",
+  "created_unix": 1793560957.140401,
+  "status": "Applied only12 digest replacements; exact focused fingerprint test PASS",
+  "baseline": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/earth-fingerprint074.json",
+    "bytes": 4886,
+    "sha256": "1e20b1075bdc84fb6583458b448ce8a13a4997777515977dce7b17414bf06534"
+  },
+  "actor_note_review": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/earth-notes-actor007-353.json",
+    "bytes": 586,
+    "sha256": "49ade70eb4dc7069c80f509f74a2508322f087389994515110b336321ac5b1e2"
+  },
+  "actor_note_patch": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/earth-notes-actor007-353.patch",
+    "bytes": 2059,
+    "sha256": "b95d93488001341a77c5dc7152390d117140cc6519e03c34b3d7e70bccfa8bbf"
+  },
+  "note": {
+    "path": "notes/earth-strikes.md",
+    "bytes": 52876,
+    "sha256": "05ae158b0c5172978c11360f7d8ce49e90c2ac7bc2875fdd0eef74a091eba882"
+  },
+  "old_note_sha256": "64ff43abc92746636bc2ebcc622de6d1f9ad19008d7c42d0d7b73d5faf35a343",
+  "contract": {
+    "path": "v2/internal/missiondoors/testdata/strike-doors.json",
+    "bytes": 293789,
+    "sha256": "8fe8c577ebbeee2b664d4f2304529d93ca3c587383f351c42b3fccf4df4a57ca"
+  },
+  "old_contract_sha256": "eda616b8c16d15c709f46f74d149eb10b37f1f3da35b89ccd87c10a711fc82c2",
+  "metadata_patch": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/earth-fingerprint085.diff",
+    "bytes": 7538,
+    "sha256": "9c1c7a6d4788c9c5327106462a43ca1cc556392e6f3cd398900226c0d570a462"
+  },
+  "review": "Exact inverse353 patch reconstructs074 note bytes. Only the accepted same-boss argument/profile/visible A-B/native restoration and earlier005 refusal chronology paragraphs changed. No gate command, event, rule, trigger, route, mission phase policy or feasibility assertion changes; actor bounds remain explicit. The12 source references are provenance links to the whole note, not assertions that all note paragraphs are barrier prerequisites.",
+  "preservation": {
+    "replaced_digest_strings": 12,
+    "all_other_contract_bytes_exact": true,
+    "story_contract_sha256": "59de81801515a79dd095fc93441f23a95a902584be1037d6f6ebb490368d00d3",
+    "unique_source_fingerprints_verified": 276,
+    "reference_occurrences_verified": 1030,
+    "missiondoors_go_files_match074": 6,
+    "no_gate_or_feasibility_change": true
+  },
+  "execution": {
+    "source": "/tmp/d1-earth-fingerprint085/source",
+    "base": "/tmp/d1-earth-fingerprint074/source",
+    "command": [
+      "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+      "test",
+      "-json",
+      "-count=1",
+      "./v2/internal/missiondoors",
+      "-run",
+      "^TestReviewedRosterContractCoverageAndFingerprints$",
+      "-timeout",
+      "120s"
+    ],
+    "returncode": 0,
+    "started_unix": 1793560930.4543087,
+    "finished_unix": 1793560932.0217054,
+    "source_fingerprints": 276,
+    "base_preimages_held": {
+      "notes/earth-strikes.md": "64ff43abc92746636bc2ebcc622de6d1f9ad19008d7c42d0d7b73d5faf35a343",
+      "v2/internal/missiondoors/testdata/strike-doors.json": "eda616b8c16d15c709f46f74d149eb10b37f1f3da35b89ccd87c10a711fc82c2"
+    },
+    "focused_test_passes": 1,
+    "log": {
+      "path": "/tmp/d1-earth-fingerprint085/focused085.jsonl",
+      "bytes": 1519,
+      "sha256": "73e89bba1998cbd8f3e857377f20873da26af64ca2069185bcb0015ed0fea886"
+    },
+    "stderr": ""
+  },
+  "execution_scope": "One2CPU remote focused fingerprint test on owned hardlink clone of exact074 source with physical note/contract overlays. All276 referenced sources and six missiondoors Go files verified before run; base preimages remain unchanged. No broad Go run, server/native build, inventory or master update."
+}

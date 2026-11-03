@@ -1,0 +1,48 @@
+{
+  "id": "actors.normal-load-scoping400",
+  "status": "offline_pass_no_runtime",
+  "supersedes_provisional_helper_pins_in": "loading-amendment398.json",
+  "pins": [
+    {
+      "path": "tools/rpcs3_load_gate.py",
+      "sha256": "fd2769e77703e4ab91c5ccc5f7b98ab9097a4a329572528e0fd0225c56b7c006"
+    },
+    {
+      "path": "tools/tests/test_load_gate.py",
+      "sha256": "ed98521699820d67e2935aacc3a07da72b29530f7a7056d0b8342b334613d883"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/object-source275/prepare_boundary397.py",
+      "sha256": "5f2fcf033d4ee41e6ad568c5d5b605d3244dd315340570f9bec479fe7a410360"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/object-source275/loading-amendment398.json",
+      "sha256": "1e14cfc6d502565614bee1bdc01cb4792d07cb419476865c02ed3a644ce1911d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/object-source275/load-gate398-preimage.py.txt",
+      "sha256": "060c3b8d96be533f5daf75a4f7caff05f30115e11ed896f6db6444ac3d223a17"
+    }
+  ],
+  "narrow_delta": [
+    "Require actual client IP and join frame conn_index through connection-NNN.bap.jsonl header metadata; foreign client traffic cannot satisfy freshness.",
+    "Verify existing PINE peer PID before/after each read-only guest observation.",
+    "Name Current+0x90 correctly as Ordinal, not general Index; CLI --ordinal.",
+    "Source397 updated to actual185.20/Ordinal32. No frozen field reader/writer/caller change."
+  ],
+  "validation": {
+    "local": "9 controls PASS",
+    "target": "9 controls PASS on exact e88, no network/GPU; guest verify_peer/pose_snapshot/process_identity imports PASS using actual frozen Source375 tools.",
+    "actual_closed_trace": {
+      "path": "a3950x:/dev/shm/d1-object-source375-252/traces/decrypted_bap.jsonl",
+      "own185": "latest own frame363/connection1 found, correctly stale after closure",
+      "foreign198": "frame_order null, no matching connection"
+    },
+    "no_active_runtime": "No native/PINE/controls or other trial profiles accessed."
+  },
+  "limits": [
+    "Synthetic delay controls establish gate scheduling, not a real positive playable admission.",
+    "Full trial owner/source guards run once after gate and remain terminal.",
+    "Normal event/opportunity deadlines remain separate from loading, no automatic field attempt."
+  ]
+}

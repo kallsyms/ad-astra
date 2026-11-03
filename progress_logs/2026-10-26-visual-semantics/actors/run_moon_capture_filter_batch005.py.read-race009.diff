@@ -1,0 +1,39 @@
+--- run_moon_capture_filter_batch005.py.before-read-race009.txt
++++ run_moon_capture_filter_batch005.py
+@@ -46,10 +46,32 @@
+         unready = None
+ 
+         def native(index):
+-            return reader.read_capture(self.client, self.entry, self.held["component_handle"],
+-                int(self.held["target"]["entity_handle"], 16), self.held["target"]["sensed_generation"],
+-                self.held["native"]["configured_fixed"], self.qualification["defense_reset_revision"], False,
+-                expected_filter=index, expected_revision=self.qualification["occurrence"])
++            for attempt in range(3):
++                try:
++                    return reader.read_capture(self.client, self.entry, self.held["component_handle"],
++                        int(self.held["target"]["entity_handle"], 16), self.held["target"]["sensed_generation"],
++                        self.held["native"]["configured_fixed"], self.qualification["defense_reset_revision"], False,
++                        expected_filter=index, expected_revision=self.qualification["occurrence"])
++                except reader.CaptureReadRace as error:
++                    self.journal("native-read-races.jsonl", dict(attempt=attempt, sample=error.sample))
++                    retry_player, retry_owner = reader.player_snapshot(self.client, self.qualification["guardian"])
++                    retry_context = references.observe(self.client, self.filter_context, resources.resource)
++                    retry_candidate = players.read_player_candidates(self.client, retry_owner, self.character)
++                    error.sample.update(retry_player=retry_player, retry_owner=retry_owner,
++                                        retry_context=retry_context, retry_candidate=retry_candidate)
++                    self.journal("native-read-race-requalification.jsonl", dict(attempt=attempt, sample=error.sample))
++                    if (tuple(reader.process_identity()) != tuple(self.qualification["process"]) or
++                            self.client.query_string("uuid") != reader.UUID or
++                            retry_owner != self.qualification["guardian"] or
++                            references.held_identity(retry_context) != references.held_identity(before) or
++                            retry_candidate != candidate or
++                            any(retry_player[key] != self.qualification["player"][key]
++                                for key in ("position", "angles", "quaternion")) or
++                            self.client.read("read32", self.client.read("read32", 0x01ABC8AC) + 0x90) != 8):
++                        raise common.reader.CaptureObservationRejected("owner/pose/source changed across discarded storage read", error.sample) from error
++                    if attempt == 2:
++                        raise common.reader.CaptureReadRace("three discarded capture storage samples", error.sample) from error
++                    time.sleep(0.05)
+ 
+         try:
+             result = native(self.desired_filter)

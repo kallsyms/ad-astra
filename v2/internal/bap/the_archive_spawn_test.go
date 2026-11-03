@@ -99,7 +99,7 @@ func TestTheArchiveVaultCheckpointUsesIndependentResidentSpawn(t *testing.T) {
 				phase = ActivityLifetimePlaying
 			}
 			if err != nil || life.Phase != phase || life.PhaseIndex != 3 || life.MapBubble != 26 ||
-				life.SpawnOverrideSlice != 208 || life.SpawnPointName != group {
+				life.SpawnOverrideSlice != 208 || life.SpawnGroupName != group {
 				t.Fatalf("Vault checkpoint retained the old unnamed recovery: %+v %v", life, err)
 			}
 		})
@@ -128,10 +128,10 @@ func TestTheArchiveVaultSpawnRequiresCurrentEarnedDefense(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			life := archiveProjectedLifetime(t, tc.objective, map[string]any{"scene": tc.scene, "ghostDeployed": tc.deployed})
 			if tc.want {
-				if life.SpawnOverrideSlice != 208 || life.SpawnPointName != group {
+				if life.SpawnOverrideSlice != 208 || life.SpawnGroupName != group {
 					t.Fatal("earned Vault lost resident recovery", life)
 				}
-			} else if life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
+			} else if life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
 				t.Fatal("Hall/travel/unearned publication acquired a foreign Vault recovery", life)
 			}
 		})
@@ -194,7 +194,7 @@ func TestTheArchiveCapturedRetryHallAndVaultReentryPreservesEarnedState(t *testi
 	if stats["kills"] != float64(10) || stats["deaths"] != float64(2) {
 		t.Fatal("retry changed earned statistics", stats)
 	}
-	if life := archiveProjectedLifetime(t, "defend", state); life.SpawnOverrideSlice != 208 || life.SpawnPointName != archiveIndependentVaultSpawn(t) {
+	if life := archiveProjectedLifetime(t, "defend", state); life.SpawnOverrideSlice != 208 || life.SpawnGroupName != archiveIndependentVaultSpawn(t) {
 		t.Fatal("fresh admitted Vault did not restore the earned recovery", life)
 	}
 	// The actual trace emitted all six generation2 demand[1] controllers.

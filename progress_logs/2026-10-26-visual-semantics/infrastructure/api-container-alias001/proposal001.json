@@ -1,0 +1,129 @@
+{
+  "id": "api-container-alias-source-contract001-proposal",
+  "created_utc": "2026-11-01T02:39:11.424517+00:00",
+  "status": "proposed two exact existing wrapper source contracts; no owner/ledger/master edits",
+  "mappings": [
+    {
+      "owner_pointer": "equipment/inventory.json#/supplement/15",
+      "case_id": "equipment::eqenum_f107ca1ef3845478566f",
+      "name": "inventory",
+      "proposed_classification": "supporting-container",
+      "dynamic_status": null,
+      "source_contract_status": "qualified_current_storage_API_projection_alias",
+      "verified_scope": "The inventory literal is an active carried-item storage spelling used by class-kit/quest initial templates, quest transitions and a migration. Current itemEquipEligibility accepts inventory/backpack/equipped separately from vault; discovery accepts the same carried set. In the exact real API projection, stored inventory and backpack for the same item yield byte-identical complete Summary responses at public location1/isEquippedfalse, with alias restoration. This qualifies only the current storage/projection role, not universal native/equip/bucket equivalence.",
+      "writer_reader_boundaries": [
+        "store.go initial templates and quest_transitions.go explicitly write inventory. Ordinary transfer outputs backpack, while other bucket-specific policies still distinguish inventory/class_ability.",
+        "Default location1 and isEquippedfalse are API projection facts; the already312 backpack cell is not copied into a new visual acceptance for inventory."
+      ]
+    },
+    {
+      "owner_pointer": "equipment/inventory.json#/supplement/20",
+      "case_id": "equipment::eqenum_6b0ba405f79bcbeaadff",
+      "name": "lost_items",
+      "proposed_classification": "supporting-container",
+      "dynamic_status": null,
+      "source_contract_status": "qualified_legacy_read_compatibility_alias",
+      "verified_scope": "The lost_items string is admitted by the existing SQL storage CHECKs and read as postmaster by both API projection branches and the web model. Actual typed GrantItem inputs prove that the legal stored lost_items/postmaster spellings for the same item produce byte-identical complete Summary responses at location4/isEquippedfalse, with alias restoration. Finite current internal/cmd literal use audit finds no automatic writer for lost_items; import writes postmaster for BucketLostItems. Generic GrantItem/sandbox input remains capable of supplying legal container strings, so this is a legacy/read compatibility alias, not a universal unusedness claim.",
+      "writer_reader_boundaries": [
+        "Current literal occurrences are exactly two DB CHECK domains, two API projection readers, and one web isPostmaster reader; generic supplied-input paths are explicitly separate.",
+        "Current import converts BucketLostItems to postmaster. The new test deliberately supplies lost_items via the existing typed writer; it is not an observed live grant, overflow, pickup or native Postmaster event."
+      ]
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "v2/internal/db/store.go",
+      "bytes": 62696,
+      "sha256": "6af7acffaae666a6f29c6d40ca35e313ef6295f3063524c200b658c76d9fdfdc"
+    },
+    {
+      "path": "v2/internal/db/import.go",
+      "bytes": 15332,
+      "sha256": "a6a3902202121cf1b5d67f13e3a0c0d3daa94113e3559e50396194d5c7139d7e"
+    },
+    {
+      "path": "v2/internal/db/migrations.go",
+      "bytes": 21039,
+      "sha256": "e5f3dcd80f5e42c9b9d580df4cb52ca3486dd29b25a624da569a9bd3e3af3edb"
+    },
+    {
+      "path": "v2/internal/db/quest_transitions.go",
+      "bytes": 6319,
+      "sha256": "25f2ddfa4ccaebb967411324649d9a6b4686007f88012e211c6b167a77dba433"
+    },
+    {
+      "path": "v2/internal/db/inventory_discovery.go",
+      "bytes": 2071,
+      "sha256": "987050b90cda5cafdc0bca99442bcdc8efb96c0e48dcf1b13d539f802b381be4"
+    },
+    {
+      "path": "v2/internal/db/api.go",
+      "bytes": 10792,
+      "sha256": "c5114ce7e3b11fb38bedf325f2c723bff8b4df4005e42660866e451c4d8c6310"
+    },
+    {
+      "path": "v2/internal/destinyapi/projection.go",
+      "bytes": 11818,
+      "sha256": "92692f182fecbfee7609896a90e4d7d518bfdfdec12833b947e288a7bb1d6ebf"
+    },
+    {
+      "path": "v2/internal/destinyapi/item_state.go",
+      "bytes": 3514,
+      "sha256": "dcdfe74a9c097156c2aa5f68a4a0c453b283f4858dbc3d2fba2a4689c27c3b86"
+    },
+    {
+      "path": "v2/internal/destinyapi/server_test.go",
+      "bytes": 7121,
+      "sha256": "113a1f4e1b1077a326aa4f1af755f0873a3b2fc768582a1ba443e22c5639ba7c"
+    },
+    {
+      "path": "v2/internal/accountservice/web/inventory-api.mjs",
+      "bytes": 4763,
+      "sha256": "549391ab69472a9a2a05c312b046604aae910113de089fef7e3b20cab5be3da3"
+    },
+    {
+      "path": "v2/internal/accountservice/web/inventory-model.mjs",
+      "bytes": 2530,
+      "sha256": "ffad96272e0dd521a70eeaf61aa759e7be3126e23482a920aeb9d1ec785a14f2"
+    }
+  ],
+  "evidence": {
+    "compact_output": {
+      "path": "infrastructure/api-container-alias001/projection-result001.json",
+      "sha256": "698dc8cef6b005b1ba5e2f798f9593f05341c85118078fbd998bcb3858e4abb1"
+    },
+    "executed_helper": {
+      "path": "infrastructure/api-container-alias001/projection_witness001_test.go.txt",
+      "sha256": "8d4675d3ad6fa4c4f8752c2b05877e0d69aeb4d91eabde8ab0e55f772bf76dab"
+    },
+    "raw_archive": {
+      "archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/api-container-alias001",
+      "selected_sources": 11,
+      "output_sha256": "a191be9a2dd7836e43ad56367f725c148be1d94e618304ce2ff9b6dc5170aeab"
+    }
+  },
+  "execution": {
+    "host": "epyc2",
+    "source_snapshot": "/tmp/d1-api-single-equip001/source-input001.json (2542 exactly pinned production inputs at the just-passed single EquipItem snapshot)",
+    "overlay": "/tmp/d1-api-container-alias001/overlay001.json",
+    "current_relevant_sources": 11,
+    "limits": "Reuses the immutable last-passed dependency stage plus one explicit destinyapi test; current selected API/writer/reader pins match. Concurrent unrelated cinematic changes are not claimed as part of this test snapshot.",
+    "test": "TestContainerAliasProjectionWitness001",
+    "top_level": 1,
+    "subcases": 2,
+    "complete_actual_handler_responses": 6,
+    "test_seconds": 0.12,
+    "package_seconds": 0.48,
+    "pass": true,
+    "Go_limits": "GOMAXPROCS2/-p2; no broad suite/CI claim",
+    "closed": "Test exited and temp DBs closed; no HTTP listener, browser, RPCN/native/GPU lease."
+  },
+  "scope_accounting": "Two existing synthetic container-case IDs only, no Go sourceID/source-universe/case expansion or visual experiment. Existing supporting-container owner classification can express this accepted role without inventing an AST ID; no merger framework change proposed.",
+  "not_claimed": [
+    "Source-contract comparison only; no browser/native/visual status promotion or new runtime.",
+    "Same disclosed Weapon Parts item and character per pair; typed GrantItem materializes the exact legal stored literal. This is diagnostic fixture input, not an ordinary earned acquisition.",
+    "Actual production Inventory/Summary handler runs with existing apiSetup disposable DB/test authentication; no public identity/authentication security conclusion.",
+    "The complete HTTP response byte comparison happens before JSON evidence formatting in the executed Go test. Compact hashes normalize the recorded JSON objects; they are not original wire-byte hashes.",
+    "Only stored Container and ordinary UpdatedAt differ per pair; wholeDB, discovery/reference and all inventory policy equivalence is not claimed."
+  ]
+}

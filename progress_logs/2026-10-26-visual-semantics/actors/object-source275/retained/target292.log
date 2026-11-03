@@ -1,0 +1,88 @@
+test_ambiguous_B_never_publishes_cleanup (__main__.CallerControls) ... ERROR
+test_complete_sequence_is_two_fresh_legs_then_restore (__main__.CallerControls) ... ERROR
+test_known_prepublication_stop_restores_once (__main__.CallerControls) ... ERROR
+test_stop_marker_error_does_not_skip_owned_cleanup (__main__.CallerControls) ... ERROR
+ERROR
+
+======================================================================
+ERROR: test_ambiguous_B_never_publishes_cleanup (__main__.CallerControls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/run/observers/actors/object-source275/test_source290.py", line 203, in test_ambiguous_B_never_publishes_cleanup
+    phase, result = self.run_caller("uncertain")
+  File "/run/observers/actors/object-source275/test_source290.py", line 108, in run_caller
+    records = original_records()
+  File "/run/observers/actors/object-source275/test_source290.py", line 32, in original_records
+    for row in json.loads((HERE / "retained/focused283-whole.json").read_text()):
+  File "/usr/lib/python3.10/pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+PermissionError: [Errno 13] Permission denied: '/run/observers/actors/object-source275/retained/focused283-whole.json'
+
+======================================================================
+ERROR: test_complete_sequence_is_two_fresh_legs_then_restore (__main__.CallerControls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/run/observers/actors/object-source275/test_source290.py", line 196, in test_complete_sequence_is_two_fresh_legs_then_restore
+    phase, result = self.run_caller()
+  File "/run/observers/actors/object-source275/test_source290.py", line 108, in run_caller
+    records = original_records()
+  File "/run/observers/actors/object-source275/test_source290.py", line 32, in original_records
+    for row in json.loads((HERE / "retained/focused283-whole.json").read_text()):
+  File "/usr/lib/python3.10/pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+PermissionError: [Errno 13] Permission denied: '/run/observers/actors/object-source275/retained/focused283-whole.json'
+
+======================================================================
+ERROR: test_known_prepublication_stop_restores_once (__main__.CallerControls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/run/observers/actors/object-source275/test_source290.py", line 210, in test_known_prepublication_stop_restores_once
+    phase, result = self.run_caller("known")
+  File "/run/observers/actors/object-source275/test_source290.py", line 108, in run_caller
+    records = original_records()
+  File "/run/observers/actors/object-source275/test_source290.py", line 32, in original_records
+    for row in json.loads((HERE / "retained/focused283-whole.json").read_text()):
+  File "/usr/lib/python3.10/pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+PermissionError: [Errno 13] Permission denied: '/run/observers/actors/object-source275/retained/focused283-whole.json'
+
+======================================================================
+ERROR: test_stop_marker_error_does_not_skip_owned_cleanup (__main__.CallerControls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/run/observers/actors/object-source275/test_source290.py", line 216, in test_stop_marker_error_does_not_skip_owned_cleanup
+    phase, result = self.run_caller(stop_error=True)
+  File "/run/observers/actors/object-source275/test_source290.py", line 108, in run_caller
+    records = original_records()
+  File "/run/observers/actors/object-source275/test_source290.py", line 32, in original_records
+    for row in json.loads((HERE / "retained/focused283-whole.json").read_text()):
+  File "/usr/lib/python3.10/pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+PermissionError: [Errno 13] Permission denied: '/run/observers/actors/object-source275/retained/focused283-whole.json'
+
+======================================================================
+ERROR: setUpClass (__main__.NativeOutputControls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/run/observers/actors/object-source275/test_source290.py", line 42, in setUpClass
+    cls.records = original_records()
+  File "/run/observers/actors/object-source275/test_source290.py", line 32, in original_records
+    for row in json.loads((HERE / "retained/focused283-whole.json").read_text()):
+  File "/usr/lib/python3.10/pathlib.py", line 1134, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+PermissionError: [Errno 13] Permission denied: '/run/observers/actors/object-source275/retained/focused283-whole.json'
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.050s
+
+FAILED (errors=5)

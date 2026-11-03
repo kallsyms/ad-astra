@@ -1,0 +1,166 @@
+{
+  "id": "P27-resource6-target-domain-source129",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "findings": {
+    "cross_resource_key": "7a69d8 takes link+8, then7a69f8..6a00 queries kind2/slot1 keyed by that value.6a10 reads the result+8 signed16 and requires !=-1 before resolving activity labels.",
+    "slot_registration": "01304ed0[2]\u219247ca40; slot1 branch47ca88 count231/stride30/schemaobjectglobal018eb690\u219201bc1830, exactpair01361910=[01bc1830,e274e8af]; unique inline token entry01187eb0 embeds schema80801810 at01187eec.",
+    "schema_fields": [
+      {
+        "index": 0,
+        "type_id": 6,
+        "has_presence": true,
+        "nested_handle": 4294967295,
+        "aux0": 0,
+        "bit_width": 64,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 0,
+        "bit_or_hash": 0,
+        "tag": 0
+      },
+      {
+        "index": 1,
+        "type_id": 4,
+        "has_presence": true,
+        "nested_handle": 4294967295,
+        "aux0": 32768,
+        "bit_width": 16,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 8,
+        "bit_or_hash": 8,
+        "tag": 1
+      },
+      {
+        "index": 2,
+        "type_id": 3,
+        "has_presence": true,
+        "nested_handle": 4294967295,
+        "aux0": 128,
+        "bit_width": 8,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 10,
+        "bit_or_hash": 10,
+        "tag": 2
+      },
+      {
+        "index": 3,
+        "type_id": 1,
+        "has_presence": true,
+        "nested_handle": 2155878136,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 12,
+        "bit_or_hash": 12,
+        "tag": 3
+      },
+      {
+        "index": 4,
+        "type_id": 1,
+        "has_presence": true,
+        "nested_handle": 2155878619,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 32,
+        "bit_or_hash": 32,
+        "tag": 10
+      }
+    ],
+    "key_domain": "Current BuildCharacterSessionResources emits kind2 compact child e274e8af keyed by selected character.RuntimeKeyHex; first native compact word64 is CharacterKey and native+8 is ActivityIndex. Resource6 link target must match that child key to support this cross-lookup.",
+    "current_bug": "sendPeerDetails sets linkTarget and details child key to account, while normal compact child is character. This is a policy-key mismatch without a need to assign meanings to new Unknown00 fields.",
+    "cached_ui": "When link+8==0,7a6788 branches directly7a69d4, bypassing the roster collection refresh7a6914. Native rows were deleted but open modal collection may retain prior rows. This is consistent with actual123, not proof of a missing server notifier.",
+    "literal_status_limit": "This finite slice proves the activity-label source and failing key-domain prerequisite. Exact localization branch that spells In Orbit is not yet independently labeled; live key correction recheck remains pending."
+  },
+  "production_pins": [
+    {
+      "path": "v2/internal/bap/public_peer_details.go",
+      "sha256": "2eba34e3b45f344d63a4abbc1392a0e335bb99f5ddeb9a8cb2176f8da23fb04d"
+    },
+    {
+      "path": "v2/internal/bap/resource_lifecycle.go",
+      "sha256": "d394014588dcc152e9e6fd33f6483a92780f8f4fad31cf00999b9aadc2046ca5"
+    },
+    {
+      "path": "internal/bapwire/resource_lifecycle.go",
+      "sha256": "d349bddeeded4d78e85bbe17560dc704589723f6caf4bcc7694e1082f7a0ec18"
+    }
+  ],
+  "spans": [
+    {
+      "label": "kind_dispatch",
+      "start": "01304ed0",
+      "bytes": 32,
+      "raw_hex": "0047c8f40047c9740047ca400047cad80047cb700047cca80047ccfc0047cd90",
+      "sha256": "afdba058742aa85f947c443309d1f3c4204a823e83d9dcda9db98f3d7618b671"
+    },
+    {
+      "label": "kind2_slots",
+      "start": "0047ca40",
+      "bytes": 152,
+      "raw_hex": "388000e74185000c409900704800000c409d0038480000643ca000013d00018f60a524d8392000507c63281480a8b6cc908600049126000890660000806500009066000c4800004c3ca000013d00018f60a56d08392000307c63281480a8b690908600049126000890660000806500009066000c4800001c38e000003860ffff90e6000090e6000490e600089066000c60e3000048000368",
+      "sha256": "b7c5228f1aa345b2c94f4c9c2c39125c813e7200d5a8f20ae673704e68280e1b"
+    },
+    {
+      "label": "kind2_slot1_schema_global",
+      "start": "018eb690",
+      "bytes": 4,
+      "raw_hex": "01bc1830",
+      "sha256": "c12f38c846d6236aae67c54475111c5134a31c35b3edb7b75d12b1c6e6799e1a"
+    },
+    {
+      "label": "slot1_object_token_pair",
+      "start": "01361910",
+      "bytes": 8,
+      "raw_hex": "01bc1830e274e8af",
+      "sha256": "c297e9d0566b753aede55365e4dbdb6547020ab17ab3eec30903b81026ffd0da"
+    },
+    {
+      "label": "compact_inline_descriptor",
+      "start": "01187eb0",
+      "bytes": 292,
+      "raw_hex": "e274e8af00000000808017dc00000030080000000004040000003c20000000000000000000000000000dad9c0000000c808000508080010a000000058080181000000030000000290000000e000000000000000000000000000000003f00000006010000ffffffff000000000000004000000000000000000000000800000008000000013f00000004010000ffffffff000080000000001000000000000000000000000a0000000a000000023f00000003010000ffffffff000000800000000800000000000000000000000c0000000c000000033f00000001010000808016f80000000000000000000000000000000000000020000000200000000a3f00000001010000808018db000000000000000000000000000000000000007ce2c6953100000000",
+      "sha256": "667ca501083815223dc2b8a38ae7ecea98773ff33b4b6f7bc9b2e29d30b8ae62"
+    },
+    {
+      "label": "details_activity_target",
+      "start": "007a69d4",
+      "bytes": 128,
+      "raw_hex": "4bcd57cde89f0008607f00002c2400004182023863e300004b8ff8356065000063e300003880000263a600004bcd79cd607f00002c1f000041820210a07f00087c6307342c03ffff418202004bafc0652c030000418201f44bafbf05607e00002c1e0000418201e4a0bf00083061039c63c400007ca507344bafc57d8061039c",
+      "sha256": "4551b86294b4c0d61c04bea4e3e44decdcd61f90b332345630b38d83e8640262"
+    },
+    {
+      "label": "model_activity_labels",
+      "start": "007a6a54",
+      "bytes": 456,
+      "raw_hex": "2c030000418201c4808103a02c040000418201b880c400003c60811c7c84301438a0ffff60639dc57886002090a103a4906103a830860008306103a480c6000c30a1039890c103984808b9e5806103a430810078907800c0806103a8548407be907800c42c0400004182001038600000f86100784800001c38600002602400007c6903a692e40078308400044200fff880a1039c808500102c840000418600107c65201430630010906100783061007080c10078546307be2c03000080660008907801444182001038600000f86100704800001c38600002602600007c6903a692e6007030c600044200fff8418600107c652014306300109061007080c10070306103ac63c4000080c6000c90d8014888a5005a7ca507744bafc7e9806103ac2c030000418200a4806103b02c030000418200984b8d72292c030000418200403c60811c80e103b03880ffff60669dc530a10394306103b4908103b490c103b880c700103087000c90c103944808b8c180a103b4808103b84800003c3c60811c3880ffff80e103b060669dc530a10390306103bc908103bc90c103c03087000480c7000890c103904808b88580a103bc808103c090b800c8806103b0909800cc4bff21919878015c",
+      "sha256": "305b872554eaecc8db5e617f755957f390835346a81ba2980efcb72fbc03f9af"
+    },
+    {
+      "label": "getter_property2_and3",
+      "start": "00f24158",
+      "bytes": 136,
+      "raw_hex": "409a0044a0bf000280c40004307f00047ca407347c8330002c040000309e00c03bc000004082001c4086001463a300004bf871753bc00001480000083bc0000048000290409e0044a0bf0002307f0004808400047c8320007ca30734309e00c82c0300003bc000004082001c4086001463a300004bf871313bc00001480000083bc000004800024c",
+      "sha256": "709e7be1103fdec60911dc295500f39acaec86aba0df87154ebfa3fb39a2bea4"
+    },
+    {
+      "label": "null_link_skips_collection_refresh",
+      "start": "007a6774",
+      "bytes": 68,
+      "raw_hex": "607f00002c1f0000418204a0e87f000833bf00082c2300004182024863c300004b8ffa8d6065000063c300003880000663a600004bcd7c25607e00002c1e000041820220",
+      "sha256": "aa75b187793bde3311127e23d1326818f9c827f27b8773e09892ca3e70ccef7f"
+    },
+    {
+      "label": "collection_refresh",
+      "start": "007a68f8",
+      "bytes": 32,
+      "raw_hex": "60870000308103c5306100e030b800d490f8014030d8010830e103c64877e461",
+      "sha256": "2f0e0db1f7be88e97827cb2cf0681ceab9a6c2dfcf8d5092df3d7e3e4d49b959"
+    }
+  ],
+  "runtime_limit": "No guest/native/cache was modified; old127 name result remains immutable."
+}

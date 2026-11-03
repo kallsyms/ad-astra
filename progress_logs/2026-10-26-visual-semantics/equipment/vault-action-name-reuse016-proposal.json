@@ -1,0 +1,204 @@
+{
+  "id": "vault-action-name-reuse016",
+  "status": "four_exact_manual_selector_name_associations_for_root_review",
+  "cases": [
+    {
+      "case_id": "equipment::eqenum_ab6331be9f2f1ed1895c",
+      "owner": "equipment/inventory.json#/supplement/6",
+      "frozen_manual_name": "DepositWeapon",
+      "current_symbol": "bap.InventoryDepositPrimaryWeapon",
+      "value": 39554,
+      "recommended": "verified-observational",
+      "scope": "Actual native Cross on carried Khvostov in the Vault context sends 0195 operation 9a82, key 60000019d4579372 and amount 1. The selected reference at slot 93 is removed and the same key appears at account vault reference slot 200; the refreshed native weapon vault shows Khvostov at 1/108.",
+      "source_name_limit": "Legacy Weapon/Armor labels are narrowed by the current source member name to the actual Primary/Chest endpoint. No every-weapon/armor claim.",
+      "original_root_review": {
+        "line": 130,
+        "review_id": "root-equipment-native-vault-deposit_primary_weapon001",
+        "raw_line_sha256": "b79770d8caae00d6ae2d297ee9ff52ff44d56382a369770a6ccafef7c33f9cf8",
+        "case_ids": [
+          "equipment::equipment.native.vault.deposit_primary_weapon"
+        ],
+        "limits": [
+          "Tutorial banner obscures Store wording; actual request, resulting inventory membership, and refreshed Vault are the scoped behavioral evidence.",
+          "Immediate post-Take occupancy text is cached until refresh.",
+          "Quantity1 is held; no independent amount scaling or all-bucket policy proof."
+        ]
+      },
+      "actual_request_redecoded_from_original": {
+        "request_frame": 9381,
+        "response_frame": 9384,
+        "context": 114,
+        "request_payload_hex": "01959a8260000019d45793728e0e8000000100",
+        "response_payload_hex": "00c801951800000460",
+        "item_key": "60000019d4579372",
+        "raw_kind": 36366,
+        "amount": 1,
+        "tail": 0,
+        "publication_frames": [
+          9382,
+          9383
+        ]
+      }
+    },
+    {
+      "case_id": "equipment::eqenum_43d93f1c5dac44360142",
+      "owner": "equipment/inventory.json#/supplement/7",
+      "frozen_manual_name": "DepositArmor",
+      "current_symbol": "bap.InventoryDepositChestArmor",
+      "value": 39561,
+      "recommended": "verified-observational",
+      "scope": "Actual native Cross on carried Lightmail Chest Armor sends operation 9a89, key 60000019d42416a6 and amount 1. The selected reference at slot 63 is removed and the same key appears at account vault reference slot 20. The refreshed armor vault visibly shows Lightmail at 1/108.",
+      "source_name_limit": "Legacy Weapon/Armor labels are narrowed by the current source member name to the actual Primary/Chest endpoint. No every-weapon/armor claim.",
+      "original_root_review": {
+        "line": 132,
+        "review_id": "root-equipment-native-vault-deposit_chest_armor001",
+        "raw_line_sha256": "b96a98357505ee90a0cd7dca942b64f23ce686c0c20088ee5dc38fea51043d6f",
+        "case_ids": [
+          "equipment::equipment.native.vault.deposit_chest_armor"
+        ],
+        "limits": [
+          "Tutorial banner obscures Store wording; actual request, resulting inventory membership, and refreshed Vault are the scoped behavioral evidence.",
+          "Immediate post-Take occupancy text is cached until refresh.",
+          "Quantity1 is held; no independent amount scaling or all-bucket policy proof."
+        ]
+      },
+      "actual_request_redecoded_from_original": {
+        "request_frame": 9546,
+        "response_frame": 9549,
+        "context": 142,
+        "request_payload_hex": "01959a8960000019d42416a680c88000000100",
+        "response_payload_hex": "00c8019518000004b0",
+        "item_key": "60000019d42416a6",
+        "raw_kind": 32968,
+        "amount": 1,
+        "tail": 0,
+        "publication_frames": [
+          9547,
+          9548
+        ]
+      }
+    },
+    {
+      "case_id": "equipment::eqenum_3ddaede8331a9e7822c8",
+      "owner": "equipment/inventory.json#/supplement/8",
+      "frozen_manual_name": "WithdrawArmor",
+      "current_symbol": "bap.InventoryWithdrawChestArmor",
+      "value": 39574,
+      "recommended": "verified-observational",
+      "scope": "The native Lightmail vault tooltip visibly offers Take. Actual Cross sends operation 9a96. The same instance returns to the Titan backpack with count 1, account reference 20 empties and selected reference 63 returns. Native acquisition, carried Lightmail and refreshed armor vault 0/108 are visible. Its selected order changes from 22 to 58.",
+      "source_name_limit": "Legacy Weapon/Armor labels are narrowed by the current source member name to the actual Primary/Chest endpoint. No every-weapon/armor claim.",
+      "original_root_review": {
+        "line": 133,
+        "review_id": "root-equipment-native-vault-withdraw_chest_armor001",
+        "raw_line_sha256": "d6789b966611d5f2bbef9faece323cf317af00f3c5b0f60c7a5f190fd206e545",
+        "case_ids": [
+          "equipment::equipment.native.vault.withdraw_chest_armor"
+        ],
+        "limits": [
+          "Tutorial banner obscures Store wording; actual request, resulting inventory membership, and refreshed Vault are the scoped behavioral evidence.",
+          "Immediate post-Take occupancy text is cached until refresh.",
+          "Quantity1 is held; no independent amount scaling or all-bucket policy proof."
+        ]
+      },
+      "actual_request_redecoded_from_original": {
+        "request_frame": 9622,
+        "response_frame": 9625,
+        "context": 155,
+        "request_payload_hex": "01959a9660000019d42416a680c88000000100",
+        "response_payload_hex": "00c8019518000004e0",
+        "item_key": "60000019d42416a6",
+        "raw_kind": 32968,
+        "amount": 1,
+        "tail": 0,
+        "publication_frames": [
+          9623,
+          9624
+        ]
+      }
+    },
+    {
+      "case_id": "equipment::eqenum_10be60cf4ce3ec727b14",
+      "owner": "equipment/inventory.json#/supplement/9",
+      "frozen_manual_name": "WithdrawWeapon",
+      "current_symbol": "bap.InventoryWithdrawWeapon",
+      "value": 39576,
+      "recommended": "verified-observational",
+      "scope": "Actual native Cross on that vault Khvostov sends operation 9a98. The same instance returns to the Titan backpack with count 1, account reference 200 empties and selected reference 93 returns. Native acquisition appears and a later refreshed weapon vault shows 0/108. Its selected order changes from 30 to 57.",
+      "source_name_limit": "Legacy Weapon/Armor labels are narrowed by the current source member name to the actual Primary/Chest endpoint. No every-weapon/armor claim.",
+      "original_root_review": {
+        "line": 131,
+        "review_id": "root-equipment-native-vault-withdraw_primary_weapon001",
+        "raw_line_sha256": "09ac0efa691d5d57d0e63b0e157a9f41fbbf8727f29cb6a78dcfa29dc96dd900",
+        "case_ids": [
+          "equipment::equipment.native.vault.withdraw_primary_weapon"
+        ],
+        "limits": [
+          "Tutorial banner obscures Store wording; actual request, resulting inventory membership, and refreshed Vault are the scoped behavioral evidence.",
+          "Immediate post-Take occupancy text is cached until refresh.",
+          "Quantity1 is held; no independent amount scaling or all-bucket policy proof."
+        ]
+      },
+      "actual_request_redecoded_from_original": {
+        "request_frame": 9443,
+        "response_frame": 9446,
+        "context": 125,
+        "request_payload_hex": "01959a9860000019d45793728e0e8000000100",
+        "response_payload_hex": "00c801951800000480",
+        "item_key": "60000019d4579372",
+        "raw_kind": 36366,
+        "amount": 1,
+        "tail": 0,
+        "publication_frames": [
+          9444,
+          9445
+        ]
+      }
+    }
+  ],
+  "new_visual_experiments": 0,
+  "no_new_runtime_Go_or_source_edit": true,
+  "current_source_bridge": "Current typed constants retain exactly9a82/9a89/9a96/9a98. ParseVaultTransferRequest reads19B0195, operation2..4/key4..12/tail12..19. The current handler compares these exact members, derives ToVault true for the two deposit members and false for the two withdraw members, validates owned key/kind and signed-biased amount, and invokes normal APIMutate TransferItem/publication. Later General/Special cases are added routes, not claimed byte-equivalent whole-handler history.",
+  "current_source_name_correction": "Production names already narrowed after the original audit: InventoryDepositPrimaryWeapon, InventoryDepositChestArmor, InventoryWithdrawChestArmor; InventoryWithdrawWeapon retains only the observed Primary endpoint in this reuse. Propose preserving frozen manual IDs/names with explicit current_symbol mapping and corrected scoped claimed_meaning, not generic all-weapon/armor meaning. No production behavior change.",
+  "fresh_original_check": "Read exactly the retained9682679B original frozen trace on3950 NAS, rehashedbc4fb2f0\u20268b1c and independently reparsed four actual0195 requests and matched00c80195 successes/contexts. Payloads above are original bytes. Native membership/full tables/DB movement and original screenshots are the already independently reviewed root130\u2013133 endpoints, reused in their exact original scope.",
+  "trace": {
+    "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/vault-roundtrip-001/cases/eq-vault-roundtrip-001/decrypted_bap.frozen.jsonl",
+    "bytes": 9682679,
+    "sha256": "bc4fb2f0aae7cf12e20f3dfd214dc07e72458d26cdc68c9dbcf1b5540ddd8b1c"
+  },
+  "limits": [
+    "O name/selector association reuse only; no new manualC or newAST coverage. Original root130\u2013133 causal consumers retain their own grades.",
+    "One Primary Khvostov and one Chest Lightmail, quantity1. Other weapon/armor categories, amount/capacity/eligibility branches, generic withdrawal selectors and current API delivery are not inferred.",
+    "Original Special9a83 refusal remains preserved as historical failure; later repair does not retroactively alter that result. General/Special native successes have independent cases and are not included.",
+    "Tutorial obscures Store wording; original request and refreshed Vault membership are the accepted Store evidence. Native Chest Take wording is independently visible.",
+    "Immediate post-Take occupancy was cached until normal refresh; no screenshot-only count inference.",
+    "Both exact keys/counts/owner return to backpack and vault empties; ordinary selected order/source/timestamps/next-order change. No complete DB/body equality restoration claim.",
+    "No grade or semantic promotion for sibling manual enum/API/talent/quest cases."
+  ],
+  "pins": [
+    {
+      "path": "v2/internal/bap/inventory_actions.go",
+      "sha256": "d8e9e81758dfca1739b08313cafb59c5cac58434b19da4efd30f78ed9898e1b1"
+    },
+    {
+      "path": "internal/bapwire/generated.go",
+      "sha256": "0459d5a95077437907a6edbc0d09b329caf7f3c6d838ebde5cb7a016f1591544"
+    },
+    {
+      "path": "v2/internal/db/api.go",
+      "sha256": "c5114ce7e3b11fb38bedf325f2c723bff8b4df4005e42660866e451c4d8c6310"
+    },
+    {
+      "path": "equipment/eq-vault-roundtrip-001-result.json",
+      "sha256": "f86ef3aaa857529b6e05672af2da5baac0505aeebf419c9220d302d05fdde6bb"
+    },
+    {
+      "path": "equipment/eq-vault-roundtrip-001-wire-summary.json",
+      "sha256": "a23390a5dc0640b124c093d494a5563c7575381e7af3aac9db6f45ab5032a6b2"
+    },
+    {
+      "path": "equipment/vault-token-correction-20261027.json",
+      "sha256": "74f69f0b751e8db9ed3b7ff52d83b6b1b69d734b0f3752051c1bf4284a95e12b"
+    }
+  ],
+  "owner_edits_pending_root_review": true
+}

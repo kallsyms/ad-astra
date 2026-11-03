@@ -1,0 +1,374 @@
+{
+  "status": "two_requested_branches_passed_through_actual_stable_wrapper",
+  "script": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/server/visual-probe-position-017/P01-position-prepare017.py",
+  "script_sha256": "470f57f6359787eee228c97748559b9819cf4ce9ce023342c0aa3c980f0ffc97",
+  "cases": [
+    {
+      "case": "route_timeout",
+      "status": "failed_stop",
+      "stop_commands": 2,
+      "events": [
+        {
+          "kind": "armed_read_only_world_wait",
+          "time_unix": 1793216380.291
+        },
+        {
+          "kind": "world_ready",
+          "time_unix": 1793216380.291,
+          "pose": {
+            "address": 1613614160,
+            "position": [
+              -434.2673645019531,
+              -449.8345642089844,
+              -20.685546875
+            ],
+            "head_position": [
+              -434.2673645019531,
+              -449.8345642089844,
+              -19.035547256469727
+            ],
+            "quaternion": [
+              0.0,
+              0.0,
+              0.8650563359260559,
+              0.5016747117042542
+            ],
+            "camera": {
+              "address": 812553232,
+              "director": 812551024,
+              "player_index": 0,
+              "camera_mode": 4,
+              "position": [
+                -434.2673645019531,
+                -449.8345642089844,
+                -19.035547256469727
+              ],
+              "velocity": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "forward": [
+                -0.4966449737548828,
+                0.8679537773132324,
+                0.0
+              ],
+              "up": [
+                0.0,
+                -0.0,
+                1.0
+              ]
+            },
+            "angles_address": 812184968,
+            "angles": [
+              2.090524673461914,
+              0.0
+            ],
+            "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+          }
+        },
+        {
+          "kind": "fixed_assist_started",
+          "time_unix": 1793216380.291,
+          "pid": 4321,
+          "assist_started_unix": 1793216380.291,
+          "mode": "bounded90sdamage_pool_refresh"
+        },
+        {
+          "kind": "unchanged_guarded_route_begin",
+          "time_unix": 1793216380.291,
+          "command": [
+            "python3",
+            "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/server/visual-probe-position-017/P09-local-route.py",
+            "replay",
+            "/home/nickgregory/d1-visual-semantics-20261026/shared/tools/input_examples/routes/moon_patrol_warsat_approach.json",
+            "--host",
+            "owned-local-docker",
+            "--container",
+            "d1-visual-semantics-presentation-20261026-client",
+            "--control",
+            "/run/server/visual-probe-position-017/P09-rpcs3ctl.py",
+            "--trace",
+            "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/evidence/server/traces-waypoint-position-017r2/decrypted_bap.jsonl",
+            "--output-dir",
+            "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/evidence/client/P01-position-017r2-warsat-approach"
+          ]
+        },
+        {
+          "kind": "failed_stop",
+          "time_unix": 1793216380.291,
+          "error": "TimeoutExpired(['python3', '/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/server/visual-probe-position-017/P09-local-route.py', 'replay', '/home/nickgregory/d1-visual-semantics-20261026/shared/tools/input_examples/routes/moon_patrol_warsat_approach.json', '--host', 'owned-local-docker', '--container', 'd1-visual-semantics-presentation-20261026-client', '--control', '/run/server/visual-probe-position-017/P09-rpcs3ctl.py', '--trace', '/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/evidence/server/traces-waypoint-position-017r2/decrypted_bap.jsonl', '--output-dir', '/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/evidence/client/P01-position-017r2-warsat-approach'], 90)",
+          "stdout": "route subprocess bounded output",
+          "stderr": "completion unknown"
+        },
+        {
+          "kind": "owned_assist_stopped",
+          "time_unix": 1793216380.291
+        },
+        {
+          "kind": "owned_runtime_stopped",
+          "time_unix": 1793216380.291,
+          "command": [
+            "docker",
+            "exec",
+            "-e",
+            "DISPLAY=:99",
+            "-e",
+            "XDG_CONFIG_HOME=/run/client",
+            "-e",
+            "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+            "d1-visual-semantics-presentation-20261026-client",
+            "python3",
+            "/run/tools/rpcs3ctl.py",
+            "stop"
+          ],
+          "stdout": "ok",
+          "stderr": ""
+        },
+        {
+          "kind": "owned_runtime_stopped",
+          "time_unix": 1793216380.291,
+          "command": [
+            "docker",
+            "stop",
+            "d1-visual-semantics-presentation-20261026-waypointposition017-server"
+          ],
+          "stdout": "ok",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "case": "post_route_missing_script",
+      "status": "pre_treatment_output_refusal_runtime_preserved",
+      "stop_commands": 0,
+      "events": [
+        {
+          "kind": "armed_read_only_world_wait",
+          "time_unix": 1793216380.291
+        },
+        {
+          "kind": "world_ready",
+          "time_unix": 1793216380.291,
+          "pose": {
+            "address": 1613614160,
+            "position": [
+              -434.2673645019531,
+              -449.8345642089844,
+              -20.685546875
+            ],
+            "head_position": [
+              -434.2673645019531,
+              -449.8345642089844,
+              -19.035547256469727
+            ],
+            "quaternion": [
+              0.0,
+              0.0,
+              0.8650563359260559,
+              0.5016747117042542
+            ],
+            "camera": {
+              "address": 812553232,
+              "director": 812551024,
+              "player_index": 0,
+              "camera_mode": 4,
+              "position": [
+                -434.2673645019531,
+                -449.8345642089844,
+                -19.035547256469727
+              ],
+              "velocity": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "forward": [
+                -0.4966449737548828,
+                0.8679537773132324,
+                0.0
+              ],
+              "up": [
+                0.0,
+                -0.0,
+                1.0
+              ]
+            },
+            "angles_address": 812184968,
+            "angles": [
+              2.090524673461914,
+              0.0
+            ],
+            "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+          }
+        },
+        {
+          "kind": "fixed_assist_started",
+          "time_unix": 1793216380.291,
+          "pid": 4321,
+          "assist_started_unix": 1793216380.291,
+          "mode": "bounded90sdamage_pool_refresh"
+        },
+        {
+          "kind": "unchanged_guarded_route_begin",
+          "time_unix": 1793216380.291,
+          "command": [
+            "python3",
+            "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/server/visual-probe-position-017/P09-local-route.py",
+            "replay",
+            "/home/nickgregory/d1-visual-semantics-20261026/shared/tools/input_examples/routes/moon_patrol_warsat_approach.json",
+            "--host",
+            "owned-local-docker",
+            "--container",
+            "d1-visual-semantics-presentation-20261026-client",
+            "--control",
+            "/run/server/visual-probe-position-017/P09-rpcs3ctl.py",
+            "--trace",
+            "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/evidence/server/traces-waypoint-position-017r2/decrypted_bap.jsonl",
+            "--output-dir",
+            "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/evidence/client/P01-position-017r2-warsat-approach"
+          ]
+        },
+        {
+          "kind": "unchanged_guarded_route_return",
+          "time_unix": 1793216380.291,
+          "exit": 0,
+          "stdout": "route_passed",
+          "stderr": ""
+        },
+        {
+          "kind": "ordinary_navmode_input",
+          "time_unix": 1793216380.291,
+          "output": "ok"
+        },
+        {
+          "kind": "natural_deploy_gate",
+          "time_unix": 1793216380.291,
+          "remaining_millis": 59000.0,
+          "event": {
+            "site": "moon_world/1/25211add/pf_event_countdown_dropship[0]",
+            "occurrence": 1,
+            "phase": "deploy",
+            "next_at": 1793216377215,
+            "deadline": 1793216439291,
+            "progress_millis": 0,
+            "completed_at": 0,
+            "participated": false,
+            "rewarded": false,
+            "pending": true,
+            "percent": 0,
+            "wave": -1
+          }
+        },
+        {
+          "kind": "failed_stop",
+          "time_unix": 1793216380.291,
+          "error": "CalledProcessError(2, ['python3', '/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/server/visual-probe-position-017/P01-position-scope017.py'])",
+          "stdout": "",
+          "stderr": "python3: can't open file: [Errno 2] No such file or directory"
+        },
+        {
+          "kind": "owned_assist_stopped",
+          "time_unix": 1793216380.291
+        },
+        {
+          "kind": "healthy_pre_treatment_output_refusal",
+          "time_unix": 1793216380.291,
+          "pose": {
+            "address": 1613614160,
+            "position": [
+              -434.2673645019531,
+              -449.8345642089844,
+              -20.685546875
+            ],
+            "head_position": [
+              -434.2673645019531,
+              -449.8345642089844,
+              -19.035547256469727
+            ],
+            "quaternion": [
+              0.0,
+              0.0,
+              0.8650563359260559,
+              0.5016747117042542
+            ],
+            "camera": {
+              "address": 812553232,
+              "director": 812551024,
+              "player_index": 0,
+              "camera_mode": 4,
+              "position": [
+                -434.2673645019531,
+                -449.8345642089844,
+                -19.035547256469727
+              ],
+              "velocity": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "forward": [
+                -0.4966449737548828,
+                0.8679537773132324,
+                0.0
+              ],
+              "up": [
+                0.0,
+                -0.0,
+                1.0
+              ]
+            },
+            "angles_address": 812184968,
+            "angles": [
+              2.090524673461914,
+              0.0
+            ],
+            "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+            "physics": {
+              "component": 1615644016,
+              "body": 845623168,
+              "owner": 2147189729,
+              "positions": [
+                [
+                  -434.2673645019531,
+                  -449.8345642089844,
+                  -20.685546875,
+                  0.0
+                ],
+                [
+                  -434.2673645019531,
+                  -449.8345642089844,
+                  -19.575546264648438,
+                  54.766334533691406
+                ],
+                [
+                  -434.2673645019531,
+                  -449.8345642089844,
+                  -19.575546264648438,
+                  0.0
+                ]
+              ],
+              "quaternion": [
+                0.0,
+                0.0,
+                0.8650578260421753,
+                0.501672089099884
+              ]
+            }
+          }
+        },
+        {
+          "kind": "runtime_preserved_for_readiness_review",
+          "time_unix": 1793216380.291,
+          "no_assist": true,
+          "no_private_request": true,
+          "field_subprocess_started": false,
+          "route_started": true,
+          "route_completed": true,
+          "known_no_write": false
+        }
+      ]
+    }
+  ],
+  "limits": "Only subprocess/native/database/clock I/O stubbed; actual deployed helper and exact embedded assist code executed/compiled. Frozen017 owner/pose/route/event inputs reused; no native process or server was started or stopped."
+}

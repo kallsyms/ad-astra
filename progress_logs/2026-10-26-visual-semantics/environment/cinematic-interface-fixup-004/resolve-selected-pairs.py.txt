@@ -1,0 +1,28 @@
+import hashlib,json,struct,sys
+from pathlib import Path
+sys.path.insert(0,'/tmp/d1-visual-semantics-20261026/source/tools')
+from elf_ppc_refs import parse_sections
+from capstone import Cs,CS_ARCH_PPC,CS_MODE_64,CS_MODE_BIG_ENDIAN
+R=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-interface-fixup-004')
+E=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf');b=E.read_bytes();assert hashlib.sha256(b).hexdigest()=='c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8';sections=parse_sections(b)
+def read(a,n):
+ s=next(s for s in sections if s.addr<=a and a+n<=s.addr+s.size);return b[s.offset+a-s.addr:s.offset+a-s.addr+n]
+def word(a):return struct.unpack('>I',read(a,4))[0]
+P=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-stopping-consumer-003/film-receiver-extract-002/tags/80aa9a07_ref-8080058a_type-10_subtype-00.bin')
+m=P.read_bytes();assert hashlib.sha256(m).hexdigest()=='3746faaab904526000ab8b5c72df117e44e453b2d95387c61048592c1aa0b782'
+def mw(o):return struct.unpack_from('>I',m,o)[0]
+assert mw(8)==0x80800957;count=mw(0xc);rel=mw(0x10);assert count==29 and rel==0x10
+rows=[];md=Cs(CS_ARCH_PPC,CS_MODE_64|CS_MODE_BIG_ENDIAN)
+for label,wrapper,offset in [('request',0x00291aa0,0x48),('readiness',0x002920a8,0x98)]:
+ # Loader002596a4: row0=base+relative+20, then16B stride.
+ # Wrapper: pair=base+relative+offset. Row's output pair is+8.
+ delta=offset-0x20-8;assert delta>=0 and delta%16==0;i=delta//16;assert i<count
+ raw=rel+0x20+i*16;assert raw+8==rel+offset
+ cls,ordinal,old0,old1=struct.unpack_from('>4I',m,raw);assert cls==0x80802b63 and old0==old1==0 and ordinal<38
+ registry=0x01366890+ordinal*16;opd,adjust=struct.unpack('>2I',read(registry,8));callback=word(opd)
+ row={'wrapper':f'{wrapper:08x}','wrapper_pair_offset':hex(offset),'loader_row0_expression':'base + read32(base+10) +20','row_index':i,'raw_row_offset':hex(raw),'raw_resolved_pair_offset':hex(raw+8),'configured_class':f'{cls:08x}','configured_ordinal':ordinal,'registry_row':f'{registry:08x}','OPD':f'{opd:08x}','receiver_adjustment_word':f'{adjust:08x}','callback':f'{callback:08x}','initial_serialized_pair':[old0,old1]};rows.append(row)
+ with (R/f'selected-{label}-{callback:08x}.txt').open('x') as out:
+  out.write(json.dumps(row)+'\n')
+  for ins in md.disasm(read(callback,0x180),callback):out.write(f'{ins.address:08x}: {ins.bytes.hex()} {ins.mnemonic} {ins.op_str}\n')
+(R/'selected-interface-pairs.json').write_text(json.dumps({'metadata_asset':str(P),'metadata_sha256':hashlib.sha256(m).hexdigest(),'selected_pairs':rows,'correction':'Compare actual loader and wrapper address expressions, not a guessed array/header base. Same metadata base/relative cancel. Receiver identity still uses separately qualified selected export and ordinary metadata load route.'},indent=2)+'\n')
+print(json.dumps(rows,indent=2))

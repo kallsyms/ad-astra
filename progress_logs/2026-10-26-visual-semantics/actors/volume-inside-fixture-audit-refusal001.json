@@ -1,0 +1,9 @@
+{
+  "reason": "Initial post-write audit expected the older game_states table name; typed helper uses game_instances.",
+  "action": "Read-only re-audit only; helper is not invoked again.",
+  "additional_audit_refusals": [
+    "Explicit inventory check used item_talents instead of actual item_talent_state; no DB write.",
+    "Ordinary typed checkpoint also materializes exact legacy unlock_flags for its six policy slots; source-qualified read-only audit now records this projection."
+  ],
+  "fixture_sha256": "cc20a225487843c8482ed5f8070f23c984e5dd03e3de00d5bdc7732c370ea5dc"
+}

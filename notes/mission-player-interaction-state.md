@@ -7,12 +7,154 @@ use the typed `DecodeGhostInteractionReport` decoder. Target validation remains
 caller-specific: the paired Dark Within path binds the exact authored token,
 while the legacy same-character paths do not yet check it explicitly.
 
+The [retained Dark Within deployment](../progress_logs/2026-10-26-visual-semantics/actors/interaction-target-retained002/proposal002.json)
+qualifies `InteractionIncident.Target` as the authored interaction token for the
+observed door console. The prompt, actual report and raised shutter are joined;
+the token is separate from both reporter and initiating-player identities.
+The separate [Spinmetal report](../progress_logs/2026-10-26-visual-semantics/actors/collectible-target-retained003/proposal003.json)
+qualifies `CollectibleIncident.Target` in its own native namespace. Distinct
+nodes share its authored component token, so it is not a unique node or actor
+identity. These observational roles do not establish isolated token causality,
+the remaining report fields, reward credit or the whole collectible claim policy.
+
+Interaction feedback's `Revision` is an accepted interaction-state cache,
+not a count of player actions. Native `00c8261c` accepts a strictly newer supplied
+sensed entry before a strictly newer authority entry; `00c8273c` emits the cached
+revision. Real interaction can change `Active` and increments a separate receipt
+word. The supplied sensed bank's upstream origin remains unqualified. The
+[source contract](../progress_logs/2026-10-26-visual-semantics/actors/interaction-revision056/proposal001.json)
+clarifies the name without adding a Revision visual result.
+
 Native Restoration's authoritative player schema `808022a5` includes a counted
 u32 list at `root.2.3`: child `80800646` → `8080419a` → `80804345`, capacity 8.
 The authoritative object stores the count at `+0x48` and inline elements at
-`+0x4c`. The token values can be resolved to authored interaction objects;
-the exact client consumer semantics remain unresolved. In particular, calling
-the list an interaction allowlist is a hypothesis, not an established name.
+`+0x4c`. Native Hash predicates test membership in this counted identifier list.
+At the qualified Lair Refinery console, removing `1c450a3d` removes **Deploy
+Ghost** and restoring the exact list restores it. Same-token controls leave
+the prompt and complete received cache unchanged. All four publications use
+ordinary authority reset with sensed state absent; other player fields, the
+filter/controller and pose remain held. Root review 177 accepted this narrow
+causal result in the [trial receipt](../progress_logs/2026-10-26-visual-semantics/actors/player-tokens-result002.json).
+This does not establish a general permission grant or every token's consumer.
+
+The same console also qualifies the separate F33 player-set operation. Holding
+the authored Hash predicate first, appending `PlayerFilterPredicate` with
+Include0 keeps **Deploy Ghost** visible; changing only its operation to Exclude1
+removes the prompt, and restoring0 returns it. The full F4 reference, F12 token
+provider, solo player candidate and pose remain held. Native `002867f4` includes
+or removes matching IDs from the ordered set; exclusion does not enumerate a
+complement. The disclosed two-predicate setup and its measured restoration are
+separate from restoring the authored Hash-only original. Root review179 accepted
+this scoped [causal result](../progress_logs/2026-10-26-visual-semantics/identity/filter-operation-result002.json);
+it does not establish other predicate classes, multiplayer policy or completed
+interaction behavior.
+
+The separate `PlayerSensorReferenceFilterPredicate.Player` selects one referenced
+player. At the same Lair console, the authored Hash predicate and appended
+Player-reference Exclude 1 stay fixed: canonical null retains **Deploy Ghost**,
+the exact owned `4786c0e0:12:5` reference removes it, and null restoration returns
+it. Full F4/F12 state, token, owner and measured pose remain held. Root review 193
+accepted this scoped [causal result](../progress_logs/2026-10-26-visual-semantics/actors/player-reference-result001.json).
+Null follows an empty lookup/no-op path, not wildcard matching. The diagnostic
+predicate is removed in separate authored-state cleanup; this does not establish
+other references, multiplayer policy or interaction acceptance.
+
+Holding that exact owned reference, changing only its predicate Operation from
+Include 0 to Exclude 1 removes **Deploy Ghost**; restoring Include 0 returns it.
+The same-value Include control leaves the prompt unchanged. Root review 199
+accepted this separate [field result](../progress_logs/2026-10-26-visual-semantics/actors/player-reference-operation-result001.json)
+with the Hash predicate, full F4/F12 state, owner and measured pose held. It does
+not extend the shared Operation enum to other predicate classes or establish
+interaction acceptance.
+
+The separate `HashFilterPredicate.Hash` input is also qualified at this console.
+With the complete player token list `[1c450a3d]` held, the authored Hash control
+retains **Deploy Ghost**, scalar Hash 0 removes it, and exact original restoration
+returns it. Root review 203 accepted this [field result](../progress_logs/2026-10-26-visual-semantics/actors/hash-filter-token-result001.json).
+Native `0028696c→00158110→00158358` tests counted identifier equality; zero has
+no special branch and is simply absent from this exact provider list. The raw
+predicate operation, F4/F12 state, source, owner and measured pose remain held.
+This does not establish wildcard/null semantics, other token meanings, an
+Operation enum, permissions or interaction completion. Rendering artifacts and
+tutorial animation are excluded from the prompt result.
+
+The Volume predicate has its own evaluator at `00286d48`: Include with
+`Inside=true` enumerates cached occupants, while Exclude directly removes
+existing candidates whose membership equals `Inside`. Its kind58 reference
+uses the alternate source triplet and a physical contact cache. An unresolved
+reference is a no-op; a resolved volume without a physical handle instead
+returns false membership. These are [source contracts](../progress_logs/2026-10-26-visual-semantics/actors/volume-filter058/proposal001.json);
+separate Operation and Volume visual results remain pending.
+
+The separate `VolumeFilterPredicate.Inside` is qualified at Crota's Abyss
+landing volume. With Player Include 0 followed by Volume Exclude 1 held,
+Inside false retains **Shielded**, true removes it, and false restores it.
+Root review 218 accepted this [field result](../progress_logs/2026-10-26-visual-semantics/actors/volume-inside-result004.json).
+Native candidate and contact conversions independently yield the same owned
+comparison key throughout; unrelated raw contacts can vary. Inside selects
+membership truth, then Exclude subtracts the selected candidate. Include false
+does not enumerate a universal outside set. This verifies displayed status
+inclusion for one initialized volume, not damage immunity or multiplayer
+behavior. The disclosed checkpoint, full authored cleanup and earlier partial
+003 remain separate.
+
+The holder's separate `Filter` selector is also qualified at the same Abyss
+recipient. With the full F33/F12 state and absent `Targets` held, the original
+filter reference retains **Shielded**, canonical null removes it, and restoring
+the reference returns it. Root review 221 accepted this
+[field result](../progress_logs/2026-10-26-visual-semantics/actors/holder-filter-result001.json).
+Native `00c11ef0` falls back to the direct collection when the reference is
+null; an absent collection selects no targets. The four original 92-bit updates
+hold reset false and differ only in `Filter`. This tests displayed target
+inclusion, with full authored cleanup, rather than damage protection or a
+direct-target collection variant.
+
+The separate `HolderSensorState.Targets` selector is qualified with canonical
+null `Filter` held. The typed player collection, absent collection and restored
+player collection show **Shielded**, remove it and restore it on the owned solo
+player. Root review 225 accepted this
+[field result](../progress_logs/2026-10-26-visual-semantics/equipment/eq-holder-targets-001-result.json).
+The result covers the Targets union at this recipient; it does not independently
+validate the AllPlayers name, multiplayer completeness or damage immunity. Full
+F33/F12 state and the measured pose hold; separate cleanup restores the authored
+holder. The B scene-rendering artifact is excluded.
+
+`PlayerEffectFilterPredicate.Identifier` is also qualified at this recipient.
+With the original Player/Volume prefix and a fixed appended Exclude predicate,
+Identifier `0 → e40065e2 → 0` shows **Shielded**, removes it and restores it.
+Root review 226 accepted the
+[sealed field result](../progress_logs/2026-10-26-visual-semantics/actors/effect-identifier-result001.json).
+Every complete owned eligible-component read contains `e40065e2` and excludes
+zero. Independent Darkness sources, F24/F12 state and measured pose hold.
+Appending the third predicate is disclosed setup; exact original two-predicate
+cleanup is separate. This verifies matching selection, with no wildcard-zero,
+Operation, effect-activation, immunity or multiplayer claim.
+
+The separate `PlayerEffectFilterPredicate.Operation` input is now qualified
+with Identifier `e40065e2` fixed. Include 0, Exclude 1 and Include 0 retain,
+remove and restore the owned **Shielded** label while the original prefix and
+independent Darkness source hold. [Root review 231](../progress_logs/2026-10-26-visual-semantics/actors/effect-operation-root-independent-review001.json)
+accepted this [field result](../progress_logs/2026-10-26-visual-semantics/actors/effect-operation-result001.json).
+The appended predicate is disclosed setup; exact original cleanup is separate.
+This does not promote the shared Operation enum, other predicate types or new
+Identifier/count semantics. The 40 qualified native sets and 50 post-baseline
+pose brackets hold; NPC/radar and rendering changes are excluded.
+
+The observed eligible ID removed and recreated with the label is `0d3c3fb0`
+(source `80aabb23`); `74692c52` (source `8108e13b`) remains eligible. This
+supersedes the earlier planning prediction that `74692c52` itself would
+disappear. Its persistence does not disprove the installed modifier's historical
+shielding association; a parent/grant relationship remains unqualified. The
+[ID correction](../progress_logs/2026-10-26-visual-semantics/actors/effect-identifier-observed-ID-correction001.json)
+preserves those distinct evidence levels. Scene/weapon artifacts and tutorial
+animation are excluded from the label result.
+
+`00158110` takes a native player row, distinct from the transform row. The
+owned player mapping, CharacterKey and full unit handle join its source to
+the exact F12 resource; provider `+0x180` contains the copied identifier list.
+The [receiver-class correction](../progress_logs/2026-10-26-visual-semantics/actors/player-tokens-provider-source-correction003.json)
+preserves the earlier wrong-receiver refusal. A valid resource handle alone
+does not qualify the receiver class.
 
 | Token | World object | Mission slot reference |
 | --- | --- | --- |

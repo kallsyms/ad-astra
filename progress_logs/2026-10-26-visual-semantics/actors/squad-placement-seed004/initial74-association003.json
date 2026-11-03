@@ -1,0 +1,13 @@
+{
+  "id": "squad-initial-objective-source-association003",
+  "proposal_only": true,
+  "target": "actors/inventory.json#/fields/74",
+  "source_id": "sym_07c0ec5a3bbab062e2dc9bc4",
+  "declaration": "SquadInitialState.AIObjective",
+  "proposed_scope": "Exact initialization wrapper projects its reference into SquadSensorState.AIObjective and calls the same F1 writer. This is a source/wire-leaf association to accepted44/root430, not a new independently observed initial-state effect.",
+  "source": "v2/internal/bap/sensor_initialization.go:166; command:=SquadSensorState{AIObjective:&objective,...};command.write(&w)",
+  "independent_fixture": "v2/internal/bap/squad_routing_initialization_test.go TestSquadRoutingMatchesNativeWarmind checks the actual35-bit hardware capture suffix after removing only its explicit initializer reference/reset differences.",
+  "canonical_context": "actors/ai-objective-reference003/proposal095.json; root-ai-objective-reference095/root430",
+  "proposed_metadata_only": "Link the same native authority field0/8080071e context while preserving74's N/status/history and separate cold-initialization obligation. No automatic field44 C transfer, new experiment, enum, policy-revision or runtime claim.",
+  "owner_and_runtime_changes": "none"
+}

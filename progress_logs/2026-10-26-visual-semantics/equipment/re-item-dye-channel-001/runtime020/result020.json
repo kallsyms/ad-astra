@@ -1,0 +1,238 @@
+{
+  "id": "dye-gear-registry-runtime020",
+  "date": "2026-11-01",
+  "status": "before_stable_after_guard_refusal_no_recipient_qualification",
+  "question": "Does ordinary Orbit\u2192Character change exact registered player-gear candidates and their typed material-interface cache?",
+  "source_plan": "material-consumer004/player-gear-registry-observation-plan020.json",
+  "source_plan_sha256": "a7cc2193e105578bb3d85fededfbc04b84a1e49085f59b071cd38fbfd19e5811",
+  "independent_review": "material-consumer004/independent-review020.json",
+  "independent_review_sha256": "5c7740750ab48e5d36f058bd96945846b3ab0a9450c4f403d3bc2f5a8daa9ce3",
+  "native": {
+    "pid": 101,
+    "start_ticks": 506121720,
+    "UUID": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "renderer": "NVIDIA2060SUPER/Vulkan",
+    "PPU_SPU": "LLVM"
+  },
+  "fixture": {
+    "source": "/home/nickgregory/d1-visual-semantics-20261026/identity-clan-tag047/server/final-closed017.sqlite",
+    "level": 20,
+    "light": 335,
+    "selected_runtime_key": "200000000ef35ec8",
+    "existing_disclosed_access": [
+      42,
+      527
+    ],
+    "new_gameplay_or_item_fixture_edits": false
+  },
+  "server": {
+    "binary_sha256": "65f88d0d9e592c9ce66d40fb54fad19abb932b16ccc8643cffa28e0a0cf29fed",
+    "source_pin": "Frozen pureAlert002 build002/source-overlay pins insetup;predates073.Notwholecurrentservervalidation."
+  },
+  "actual_identity": {
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/gear-registry020/evidence/setup/live-identity020.json",
+    "bytes": 817,
+    "sha256": "1843296fe307721793072ab90837c973d73e4929719b89a0fbcd26e9f01a65de"
+  },
+  "before": {
+    "status": "stable_registered_player_gear_snapshot_only",
+    "bytes_read": 480,
+    "records": [
+      {
+        "index": 0,
+        "address": 1621964288,
+        "registration_type": 2,
+        "token": 1593491667,
+        "counter": 1613924657
+      }
+    ],
+    "type0_candidates": 0,
+    "raw": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/gear-registry020/evidence/before-preview020.json",
+      "bytes": 2646,
+      "sha256": "36ff9510b55e012fc0817f1ba9e8739713d2d425b879c73390f8e277d84d3d15"
+    }
+  },
+  "after": {
+    "status": "refused_diagnostic_only",
+    "refusal": "ValueError: component full generation mismatch",
+    "registry_stride": 12,
+    "registry_capacity": 79,
+    "bitmap": [
+      25,
+      0,
+      0
+    ],
+    "initial_reported_occupied": 3,
+    "raw": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/gear-registry020/evidence/after-preview020.json",
+      "bytes": 927,
+      "sha256": "85d5e60c31c4b328383bb5a1a90d1c5e9fea5ae9d6836d74f5afe9c9fabd6c3a"
+    }
+  },
+  "interpretation": [
+    "The completeOrbit snapshot qualifies registry metadata and one type2 row; no type0 component was present.",
+    "The Character original shows a rendered avatar, while the after-read partialtyped registry had bitmap0x19 before a full-generation guard refused. The partial after metadata was not final-rechecked and is not a stable candidate comparison.",
+    "The borrowed resolved-object+14 full-token predicate is qualified only for the earlier ammo component route, not this generic player/material route. Mock snapshots and192 registration encoding vectors do not independently validate that field offset.",
+    "Rejected component token/prefix were read but NOTserialized by020; they are unavailable after teardown. No raw-byte or namespace conclusion is invented.",
+    "No avatar ownership, material receiver, five-handle cache, palette/Channel effect or visualfieldgrade was established."
+  ],
+  "next_step": "Source the generic01a21cb0 allocator/resolver full-generation contract independently; successorreader mustretain bounded already-read token/prefix diagnostic beforevalidation. No newruntime beforeguardreview.",
+  "held_table_comparisons": {
+    "characters": {
+      "before": {
+        "rows": 1,
+        "sha256": "954b02fa714cecb5d234b903493c4a065eac30f2f156add410dc45a899a97c0d"
+      },
+      "after": {
+        "rows": 1,
+        "sha256": "954b02fa714cecb5d234b903493c4a065eac30f2f156add410dc45a899a97c0d"
+      },
+      "equal": true
+    },
+    "items": {
+      "before": {
+        "rows": 27,
+        "sha256": "0c876d09b4a2fcf3fe2c023623ea6b699e4bb6d88f0ee8befb5034d2de7c1e13"
+      },
+      "after": {
+        "rows": 27,
+        "sha256": "0c876d09b4a2fcf3fe2c023623ea6b699e4bb6d88f0ee8befb5034d2de7c1e13"
+      },
+      "equal": true
+    },
+    "item_plugs": {
+      "before": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "after": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "equal": true
+    },
+    "selected_item_references": {
+      "before": {
+        "rows": 27,
+        "sha256": "6bf38408b261833f53f00e1f0216258db322d8e723f88e596d04f43d671c1e4d"
+      },
+      "after": {
+        "rows": 27,
+        "sha256": "6bf38408b261833f53f00e1f0216258db322d8e723f88e596d04f43d671c1e4d"
+      },
+      "equal": true
+    },
+    "character_equipment": {
+      "before": {
+        "rows": 13,
+        "sha256": "a0f26d121388ce6b3fc98f65671718b3c2582a80628b3b383de54d907616d373"
+      },
+      "after": {
+        "rows": 13,
+        "sha256": "a0f26d121388ce6b3fc98f65671718b3c2582a80628b3b383de54d907616d373"
+      },
+      "equal": true
+    },
+    "api_item_state": {
+      "before": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "after": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "equal": true
+    },
+    "api_imported_items": {
+      "before": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "after": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "equal": true
+    },
+    "item_talent_state": {
+      "before": {
+        "rows": 27,
+        "sha256": "5d8009e64b3f575618bf498f3c798ceb54b8d11438ca67038e97987de9438a82"
+      },
+      "after": {
+        "rows": 27,
+        "sha256": "5d8009e64b3f575618bf498f3c798ceb54b8d11438ca67038e97987de9438a82"
+      },
+      "equal": true
+    },
+    "item_visual_state": {
+      "before": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "after": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "equal": true
+    },
+    "bungie_item_receipts": {
+      "before": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "after": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "equal": true
+    },
+    "item_talent_upgrades": {
+      "before": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "after": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "equal": true
+    },
+    "character_inventory_state": {
+      "before": {
+        "rows": 1,
+        "sha256": "fec074a42f6ede6574662ec48b03b9f1af6b8168a9059afca2fb33f480c6abcd"
+      },
+      "after": {
+        "rows": 1,
+        "sha256": "fec074a42f6ede6574662ec48b03b9f1af6b8168a9059afca2fb33f480c6abcd"
+      },
+      "equal": true
+    }
+  },
+  "originals": [
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/gear-registry020/evidence/originals/013-orbit.png",
+      "bytes": 921084,
+      "sha256": "f6d863ba58b2608792fc499a65e2f363e55c56ad5aae6ca33be8e0878b0ce22f"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/gear-registry020/evidence/originals/015-character-settled.png",
+      "bytes": 466596,
+      "sha256": "32dcb850d8269c84aaeea48907629422c676ce016391e50b0f0e25e5a4c546d8"
+    }
+  ],
+  "closure": {
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/gear-registry020/evidence/closure020.json",
+    "bytes": 586,
+    "sha256": "28ea9c05a0e77d04aaca6600d505b836253b7531f5345fa3dd547bda3744dd82"
+  },
+  "bootstrap_limits": [
+    "Firstpid54exitedprePINEaftermissingexecQtpluginpath; exactlogpreserved. CorrectedknownDISPLAY/XDG/QTenvwithoutprofile/DBedit; actualpid101 thenadvancedtitle\u2192emailNotNow\u2192content\u2192roster\u2192Orbit. Venus/Mars ordinaryCrossacknowledgmentsworked.",
+    "No equip,palette,history,appearance,actor,assist,guestwrite or guestcall. Onlyordinarypadnavigation andtwo readattempts. Runtime/privateprofiles/evidencepreserved."
+  ],
+  "cleanup": "Native101standardstopped,padclear,processes[]/trackednull;clientexit137/OOMfalse/PID0;serverexit0/PID0;252/row1explicitlyhandedbacktopresentation.",
+  "owner_inventory_status_changes": []
+}

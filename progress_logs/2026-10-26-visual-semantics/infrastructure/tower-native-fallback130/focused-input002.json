@@ -1,0 +1,47 @@
+{
+  "base": "production073",
+  "base_manifest_sha256": "c85e3770fc7cb1ffaa615560a868b69843b910ee82a1a5d7c5330c4fd79abedd",
+  "files": [
+    {
+      "path": "v2/internal/bap/tower_native_fallback.go",
+      "bytes": 3531,
+      "sha256": "a41c3a03ebaa8ce0b06826f3fb5061490701dc9178e9ea389dab182ee580ab50"
+    },
+    {
+      "path": "v2/internal/bap/tower_native_fallback_test.go",
+      "bytes": 9269,
+      "sha256": "d4b9c8670d75ab4f1e4d369f777e5ca26b08557a3da235833b800e58d6c94427"
+    },
+    {
+      "path": "v2/internal/bap/tower_shared_state.go",
+      "bytes": 28878,
+      "sha256": "e385a54e961e25fe4da2912ac96e21c15918d3f5da1575689f41f7a474b10486"
+    },
+    {
+      "path": "v2/internal/bap/tower_admission_wait_test.go",
+      "bytes": 10528,
+      "sha256": "75f588e1b0d1e75b204ffe452ed4aebb003535f87afc85622f19f79685c30312"
+    },
+    {
+      "path": "v2/internal/bap/public_peer_details.go",
+      "bytes": 19141,
+      "sha256": "b4d90908da6940470c499ae9e6caf02a56524103f161e82ea28970d092e7988b"
+    },
+    {
+      "path": "v2/internal/bap/public_peer_details_test.go",
+      "bytes": 29144,
+      "sha256": "13eee1355ef08d8abfa86f674ba4f294a8f8e84d4b31fdc5b1961e4e2d567687"
+    },
+    {
+      "path": "v2/internal/app/server.go",
+      "bytes": 16396,
+      "sha256": "1bd2fdda35848454653a949a0ad3127c7d0aa64ed86459663543a5ede61058e1"
+    },
+    {
+      "path": "v2/internal/app/local_signon_bindings_test.go",
+      "bytes": 6514,
+      "sha256": "7a55c1d550a07f682c19e06b9d01403175add3baf54a654137c1c525f8939937"
+    }
+  ],
+  "baseline_limit": "Original production073 shared-state flow plus compiled new helper/test inputs; new helpers are unused by original flow. Baseline only exercises captured-behavior negative controls."
+}

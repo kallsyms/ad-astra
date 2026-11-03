@@ -1,0 +1,166 @@
+{
+  "case_id": "equipment.native.item.quality_level",
+  "experiment_id": "eq-quality-001",
+  "result": "verified_qualified_causal",
+  "semantic_cases": [
+    {
+      "id": "equipment.native.item.quality_level",
+      "source_ids": [
+        "sym_16dd18b54d3517d16a340d10"
+      ],
+      "claim": "Only quality scalar changed; native Attack changed. Same compact definition/tier/background,base1,required1,storedPower1,Light1,Magazine25 fixed.",
+      "result": "qualified_causal",
+      "limit": "Same native Khvostov context and listed values only;no global stat formula/domain,damage scaling,rarity or import-alias claim"
+    }
+  ],
+  "source_ids": [
+    "sym_16dd18b54d3517d16a340d10"
+  ],
+  "source_symbol": "investment.TalentState.QualityLevel",
+  "controlled_values_A_B_A2": [
+    0,
+    5,
+    0
+  ],
+  "native_attack_A_B_A2": [
+    5,
+    7,
+    5
+  ],
+  "wire": "signed16 biased0x8000 at80801732.2.2",
+  "definition": {
+    "key": "60000019d4579372",
+    "raw_kind": 36366,
+    "public_hash": 481987224,
+    "name": "KHVOSTOV 7G-02",
+    "container_during_scalar_contrast": "backpack"
+  },
+  "character": {
+    "id": "titan-light8",
+    "level": 2,
+    "light": 1
+  },
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+  "private_binary_sha256": "f40c003a0daf440e32fcbfad958cab11d549bf76e6755e0f4b7ddf81a8fc0333",
+  "fixture_manifest_sha256": "b37fcc24182d4d3cd984de5eac0ca5e7fb66abd5b125e9358d6a403a9fa2566f",
+  "assists": [
+    "Requested unquotedRendererNull parsed YAMLnull;effective backendCubeb remained fixed across A/B;no disabled-audio/audible/recovery-cause claim"
+  ],
+  "input_changes": [
+    {
+      "path": "/qualityLevel",
+      "before": 0,
+      "after": 5
+    }
+  ],
+  "native_baseline": {
+    "frame_order": 151,
+    "context": 69,
+    "frame_ts": 1793065222.9623156,
+    "parent_type": 4,
+    "parent_key": "4000000007bad13f",
+    "sequence": 63,
+    "flags": 0,
+    "token": "0eb6ac38",
+    "key": "60000019d4579372",
+    "body_sha256": "4c48a2e11bbf90560bfe5b6c24ae33eabd309b3cf5f1eff1853da2aae4abcc3a",
+    "bits_consumed": 1238,
+    "body_bits": 1240,
+    "levels": {
+      "base": 1,
+      "required": 1,
+      "quality": 0
+    }
+  },
+  "native_publications": [
+    {
+      "frame_order": 157,
+      "context": 71,
+      "frame_ts": 1793065233.4632099,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 64,
+      "flags": 0,
+      "token": "0eb6ac38",
+      "key": "60000019d4579372",
+      "body_sha256": "b40427deb0fa3f0e309c348985c009449ed1fa25279ccb5883a7dea7aa876366",
+      "bits_consumed": 1238,
+      "body_bits": 1240,
+      "levels": {
+        "base": 1,
+        "required": 1,
+        "quality": 5
+      },
+      "case_id": "eq-quality-001-publish-B",
+      "encoded_changes_from_previous": [
+        {
+          "path": "/2/2",
+          "before": 32768,
+          "after": 32773
+        }
+      ]
+    },
+    {
+      "frame_order": 165,
+      "context": 74,
+      "frame_ts": 1793065251.7117853,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 65,
+      "flags": 0,
+      "token": "0eb6ac38",
+      "key": "60000019d4579372",
+      "body_sha256": "4c48a2e11bbf90560bfe5b6c24ae33eabd309b3cf5f1eff1853da2aae4abcc3a",
+      "bits_consumed": 1238,
+      "body_bits": 1240,
+      "levels": {
+        "base": 1,
+        "required": 1,
+        "quality": 0
+      },
+      "case_id": "eq-quality-001-restore-A2",
+      "encoded_changes_from_previous": [
+        {
+          "path": "/2/2",
+          "before": 32773,
+          "after": 32768
+        }
+      ]
+    }
+  ],
+  "complete_investment_A_equals_A2": true,
+  "screenshots": [
+    {
+      "path": "client/73-baselevel-A2-restored.png",
+      "sha256": "f31c9ef06046ac538380077be87962b136ca2058fc0695ae08b779b69554f7cb"
+    },
+    {
+      "path": "client/74-quality-B-value5.png",
+      "sha256": "80c973a31e31844c2e4d49966f284e1bebb6eac4edc52668837787609ef6c7f2"
+    },
+    {
+      "path": "client/75-quality-A2-restored.png",
+      "sha256": "d43ee4dcc287d5a02413202666b56537fa785ee3074ff72380bb293dc56b8f5a"
+    }
+  ],
+  "evidence": "cases/eq-quality-001/scalar-evidence.json",
+  "limits": [
+    "DisplayedAttack is a client-derived output,not equality with base/quality/storedPower",
+    "No damage/ammo firing claim;Magazine25 is visible definition/UI association only",
+    "All unrelated field/enum values remain pending",
+    "Appearance is clean in this current restart but no graphics-fix cause inferred"
+  ],
+  "frozen_trace": {
+    "path": "cases/eq-scalar-bundle-001/decrypted_bap.jsonl",
+    "sha256": "828de5bfdfbf3c16da8508abcf6e843febf2341c43dd3cc55305a356b1e2b003",
+    "bytes": 473636
+  },
+  "historical_assistance_labels_before_dated_correction": [
+    "Audio.RendererNull heldfixed;no audio claim",
+    "private typed scalar prepare/publish/restore;not earned item progression"
+  ],
+  "provenance_addenda": [
+    "audio-provenance-correction-2026-10-26.json"
+  ]
+}

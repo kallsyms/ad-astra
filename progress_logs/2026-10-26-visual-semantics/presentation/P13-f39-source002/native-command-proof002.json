@@ -1,0 +1,293 @@
+{
+  "id": "P13.f39.native-command-consumer002",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "authority_type": {
+    "schema": "80802aef",
+    "guid": "0e24a214",
+    "parent": null,
+    "size": 712,
+    "flags": "04000000",
+    "name_token": "00000000",
+    "index_address": "010a9aa0",
+    "descriptor_address": "011944c8"
+  },
+  "layouts": {
+    "80802aef": {
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155891548,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155892297,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 644,
+          "bit_or_hash": 644,
+          "tag": 32
+        }
+      ],
+      "array": null
+    },
+    "80804b5c": {
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 5,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 6,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155892344,
+          "aux0": 16777216,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 4,
+          "bit_or_hash": 4,
+          "tag": 0
+        }
+      ],
+      "array": null
+    },
+    "80804e78": {
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155882338,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 20,
+          "bit_or_hash": 20,
+          "tag": 1
+        }
+      ],
+      "array": {
+        "capacity": 32,
+        "child_handle": 2155882338,
+        "child_stride": 20,
+        "child_field_count": 7,
+        "scalar_field": null
+      }
+    },
+    "80802762": {
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 3,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 1,
+          "bit_width": 4,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 3,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 1,
+          "bit_width": 6,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 1,
+          "bit_or_hash": 1,
+          "tag": 0
+        },
+        {
+          "index": 2,
+          "type_id": 9,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 4,
+          "bit_or_hash": 4,
+          "tag": 0
+        },
+        {
+          "index": 3,
+          "type_id": 5,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 5,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 8,
+          "bit_or_hash": 8,
+          "tag": 0
+        },
+        {
+          "index": 4,
+          "type_id": 5,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 5,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 12,
+          "bit_or_hash": 12,
+          "tag": 0
+        },
+        {
+          "index": 5,
+          "type_id": 3,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 4294967295,
+          "bit_width": 6,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 16,
+          "bit_or_hash": 16,
+          "tag": 0
+        },
+        {
+          "index": 6,
+          "type_id": 2,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 17,
+          "bit_or_hash": 17,
+          "tag": 0
+        }
+      ],
+      "array": null
+    }
+  },
+  "windows": [
+    {
+      "purpose": "Exact Entries count/cursor/20-byte dispatch and command branches",
+      "address": "003a6098",
+      "bytes": 800,
+      "raw_hex": "7c0802a6489f2979f821ff31f80100e0607f00003bc00000807f010c809f01087c0320004080000893df0108807f010c809f01082c9e00007c0320004c4131c2418202bc4bf16eb5809f0108607c0000788526e4788417647c8520147fbf20147bbd0020889d01107c8407743064ffff28030006418102703c600130788417643063e57c7c63202e7c6903a64e800420638300004bf17c6d2c0300004082003080bd0114308100703061007490a100704bf18085808100742c04ffff41820228638300004bf1898d4800021c3bc000014bffff5c80bd01143061007c90a10078308100784bf180518061007c2c03ffff418201f4638300004bf17c093c80018980a1007c7ca66e7054a504fe54c774be80846d5060e703ff7ce630388084000054c630327c8430147884002080c400307ca531d680c40010808400347ca6281478a6002080c600087cc420387c8428107c03200040820190638300004bc71d1d809d01187c03200041800044638300004bc71d09809d011c7c03200040800030638300004bc71cf5607b0000638300004bf177cd638300004bc71ce17c03d8004082ffb8638300004bf17b59638300004bc71cc9809d01187c032000408001283bc000014bfffe6880bd0114306100843081008090a100804bf17f5d806100842c03ffff41820100638300004bf17b15808100843ca001897c866e70548404fe54c774be80a56d5060e703ff7ce6303880a5000054c630327ca5301478a5002080c500307c8431d680c5001080a500347c8620147886002080c600087cc528387c8520107c0320004082009c638300004bf16dad48000090638300004bf16bfd4800008480bd01143061008c90a10088308100884bf17ec18061008c3081009890610098887d01119861009c88bd01206383000098a1009e88bd012198a1009d4bf1843d4800004080bd0114306100943081009090a100904bf17e7d80610094308100a0906100a088bd01116383000098a100a44bf186bd4800000c638300004bf1816d2c1e00004082fd44807f010830630001907f01084bfffd34382100d0489f26cc7c0802a6489f2685f821ff81f80100903ca0018f80c40000607f0000",
+      "sha256": "ae043822cd31bc4a56f93431f042dc9b14200dcea3115a5734a124096ad6d8f6"
+    },
+    {
+      "purpose": "Typed authority descriptor and full 712-byte copy to instance+10c",
+      "address": "003a639c",
+      "bytes": 80,
+      "raw_hex": "7c0802a6489f2685f821ff81f80100903ca0018f80c40000607f0000808400043061007080a51edc90c1007090810074808500004bc6c53d60640000307f010c38a002c8485f7fa138210080489f26a0",
+      "sha256": "74272e0dae1d13cdd18fec992f248f518d335303fcf1a46801b7ed815dc5f52e"
+    },
+    {
+      "purpose": "Authority metadata pointer01bd46b8",
+      "address": "018f1edc",
+      "bytes": 4,
+      "raw_hex": "01bd46b8",
+      "sha256": "6b62e59a8a4592a15e52c69df495fba15dea5eca2b65a618c298b1b383a57ef8"
+    },
+    {
+      "purpose": "Runtime metadata pointer to GUID0e24a214",
+      "address": "0137a2e8",
+      "bytes": 8,
+      "raw_hex": "01bd46b80e24a214",
+      "sha256": "082820e4a0653109ba138e68286d19d20247bf198acfbc3c90af464eecb2949b"
+    },
+    {
+      "purpose": "Exact first-byte command dispatch table, values1..7",
+      "address": "012fe57c",
+      "bytes": 32,
+      "raw_hex": "00000000003a6128003a616c003a6260003a62f0003a62fc003a6340003a6374",
+      "sha256": "634b2b710aca599250cba3c3744c88558011209c2e5ff95f64f1a2c830cfcb30"
+    },
+    {
+      "purpose": "Command7 target: queue-count+38 cleared",
+      "address": "002be4e4",
+      "bytes": 12,
+      "raw_hex": "38800000908300384e800020",
+      "sha256": "13fdf8e1dd9027a736a0b96eb53a31cd5a7c933d75951a6bc493b2bc42bbdf6f"
+    },
+    {
+      "purpose": "DefinitionHash resolver compares sequence resource+4 public ID",
+      "address": "002be1cc",
+      "bytes": 316,
+      "raw_hex": "7c0802a648ada84df821ff71f80100a0607e0000609f00003ba0ffff306100704bf592c180c100702c06ffff418201043c8001897cc36e70546574be81246d5060a503ff54c404fe7ca3183854633032812900007c6918147863002038e0000060e6000080a300307c8429d680a30010806300347c8520147885002080a500087ca318387d0320107908002080a800042c0500004081009c814800087d4850147c6a3014786b0020816b001c2c0bffff418200707d636e70546474be608403ff7c831838556404fe546330327c69181478630020816300307c8459d681630010806300347c8b2014819f0000788b0020816b00087d6318387c63201078630020806300047c0360004082001854e318387c6a18147863002083a3001c4800001430e7000130c600087c0728004180ff6c93be00003821009048ada768",
+      "sha256": "10b0ff81b1fb1ab2a928519ef9da891ed98cadbeb36e7c47a4946105f600d0da"
+    },
+    {
+      "purpose": "Start request: checks type/current sequence and first authored row gate",
+      "address": "002beae8",
+      "bytes": 292,
+      "raw_hex": "7c0802a648ad9f35f821ff71f80100a0607f00002c04ffff4182003890810070306100704be4917d3c80018f80a1007080842bfc808400047c0320004182001c80630004808400047c0320004182000c3bc00004480000c43c8001897ca36e7054a504fe546674be80846d5060c603ff7cc3183854633032808400007c64181478630020808300307c8521d680a30010806300347c85201480df0000788500202c06ffff80a500087ca318387ca3201078a500204182000c3bc000024800005c8085000c63e300007c8520143084000c78840020308400104bffe8e1607e00002c1e000140820020386000003880ffff80a10070907f000490bf0000909f0030480000182c1e00034082001063e30000808100704bffe3a163c300003821009048ad9e7c",
+      "sha256": "983db9a8ce05dd2f4247b13686bd13b1f4813dc4504aef21d66f813cdb2dd1fc"
+    },
+    {
+      "purpose": "Stop current sequence and record observed sequence",
+      "address": "002bd094",
+      "bytes": 192,
+      "raw_hex": "7c0802a648adb989f821ff71f80100a0607f0000809f00002c04ffff4182009063e300004bfffee5807f00002c03ffff418200584bf0e7652c0300004182004c3fc001ad33de61d463c300004bff4bd16064000030610070481ce065808100702c04ffff41820024807f00007c6320102c0300004082001463c300004bff4ba138800001481ce1f53880ffff307f0008909f0000909f0004481acd2d307f0010481acd2538600000987f00183821009048adb9407c0802a648adb8d5f821ff51",
+      "sha256": "1685820bef79b38bacc817ddecc1b518b157f39a5e1fac68491dd736978ea87c"
+    },
+    {
+      "purpose": "Advance sequence: authored flag lookup and true-valued flag setter",
+      "address": "002bd9f4",
+      "bytes": 300,
+      "raw_hex": "7c0802a648adb015f821ff31f80100e0607c000083fc00002c1fffff418203803c8001897fe36e70546574be80846d5060a503ff7ca3183857e504fe54633032808400007c64181478630020337c0008808300307c8521d680a30010806300347c85201480dc00047885002080a500087ca318387fe3201054c438307bff00206363000080bf000c7cbf28147fa52014481ac3d5335c001063430000481ac3c94bf0dd997bbd00202c0300004182007c4bf1129560640000807d007c30a10080906100803061008880c4000080c601f080c600007cc903a64e9e0421a3c100887fde07342c1effff418200403321008a632300004bff15d138c00000306100706324000038a00008f8c10070486e9a412c030000418200143061008a63c4000038a00001481b03253c60811c",
+      "sha256": "efd5a3186c335aebf078ba928710544901162bc1ea6fcce924c921eb8b062d8e"
+    },
+    {
+      "purpose": "Generic authored persistent flag reader; not a bit0x10 join",
+      "address": "0046dca4",
+      "bytes": 404,
+      "raw_hex": "7c0802a64892ad75f821ff71f80100a0609e0000607f00003ba000004bd5db6d2c030000418201684bd5db5580a300007fc4073480a501ec80a500007ca903a64e9e0421607e00002c1e000041820140887e00047c6307742c8300012f03ffff2c0300004181000c409901244800000c4085009448000118887f000098610030887f0001889f000288bf000398610031887f000498810032889f000598a1003388bf000688df0007986100349881003598a1003698c10037e86100304be3bd052c030000418200c888be0005388000017ca507747ca62e7054a506fe78c617647c8428307c63301478630020806304007c6320387c630034547ddffe6bbd00014800008c887f000098610030887f0001889f000288bf000398610031887f000498810032889f000598a1003388bf000688df0007986100349881003598a1003698c10037e86100304be3ba452c0300004182003c88be0005388000017ca5077454a606fe7ca52e707c84303078a517647c632814786300208063000c7c6320387c630034547ddffe6bbd000163a3000038210090",
+      "sha256": "e6888c3755370fccc9bf3351c829f950b0e38972300c97a16a5fd30a12a3d6ac"
+    },
+    {
+      "purpose": "Generic authored persistent flag setter; not a bit0x10 join",
+      "address": "0046de3c",
+      "bytes": 444,
+      "raw_hex": "7c0802a64892abddf821ff71f80100a060be0000609f0000607d00004bd5d9d52c030000418201944bd5d9bd80a300007fe4073480a501ec80a500007ca903a64e9e0421607f00002c1f00004182016c887f000457de063e7c6307742c8300012f03ffff2c0300004181000c4099014c4800000c408500a848000140887d000098610030887d0001889d000288bd000398610031887d000498810032889d000598a1003388bd000688dd0007986100349881003598a1003698c10037e86100304be3bb692c030000418200f088bf0005388000012c1e00007ca507747ca62e7054a506fe78c617647c8428307fe330147bff002041820014807f04007c632378907f0400480000b47c8320f8809f04007c831838907f0400480000a0887d000098610030887d0001889d000288bd000398610031887d000498810032889d000598a1003388bd000688dd0007986100349881003598a1003698c10037e86100304be3b8952c0300004182005088bf0005388000012c1e00007ca507747ca62e7054a506fe78c617647c8428307fe330147bff002041820014807f000c7c632378907f000c480000147c8320f8809f000c7c831838907f000c38210090",
+      "sha256": "d4eebb17a90e7d73b2be9ccad03929ac2e148bb6ef9f50d1bd624b089747d376"
+    }
+  ],
+  "descriptor_bridge": "018f1edc\u219201bd46b8; native GUID map0137a2e8\u21920e24a214; type index\u219280802aef/712 bytes;003a639c copies to instance+10c.",
+  "entries_consumer": "003a6098 reads count+10c, entries+110 with20-byte stride, consumed cursor+108. Cursor resets only when greater than the current count.",
+  "source_commands": {
+    "1": "Resolve DefinitionHash; request sequence start if no current sequence. Authored first-row gates can refuse.",
+    "3": "Resolve DefinitionHash; stop only when it equals the current sequence.",
+    "7": "Clear queued-entry count+38 only. This does not stop the current sequence."
+  },
+  "claim": "Source correction only: default Tower command7 cannot directly select Your Subclass. No Entries visual pass, child-field/enum naming or untested code meaning follows.",
+  "preference_bit": "The prior sole settings delta0x10 remains unjoined to its exact native reader/writer."
+}

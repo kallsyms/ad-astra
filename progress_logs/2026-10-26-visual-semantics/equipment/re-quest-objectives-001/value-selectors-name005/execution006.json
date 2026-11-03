@@ -1,0 +1,31 @@
+{
+  "started": 1793506813.5080547,
+  "build": [
+    "go",
+    "test",
+    "-c",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-value-selectors-name005/overlay006.json",
+    "-o",
+    "/tmp/d1-value-selectors-name005/bap-name006.test",
+    "./v2/internal/bap"
+  ],
+  "build_cwd": "/tmp/d1-general-vault-take001/combined-private-source004",
+  "run": [
+    "/tmp/d1-value-selectors-name005/bap-name006.test",
+    "-test.v",
+    "-test.count=1",
+    "-test.parallel=1",
+    "-test.timeout=90s",
+    "-test.run",
+    "^(TestRuntimeItem.*|TestUpgradeMaterialSetIndex.*|TestStoredInventory.*|TestProjectCharacterInventoryRewritesPersistedQuestProgress|TestProjectD1ShowcaseSeedIncludesIconicWeaponsAndQuests|TestWarmindSparrowDeltaBuildersIncludeEquipmentAndOwnedHistory|TestAPIInventoryPublishesCurrentBucketDiscoveryOnly)$"
+  ],
+  "run_cwd": "/tmp/d1-value-selectors-name005/runtime/v2/internal/bap",
+  "overlay_sha256": "119917299a801d849684788acc1452f152f07fbef0e577b87e15e838b1835abe",
+  "scope": "Naming-only ValueSelectors plus separate stale Warmind discovery expectation; exact complete retained capture rows staged at runtime paths.",
+  "build_exit": 0,
+  "test_exit": 0,
+  "finished": 1793506858.1813247
+}

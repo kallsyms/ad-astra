@@ -1,0 +1,54 @@
+{
+  "status": "staged_offline_waiting_explicit_environment_final_GPU_handback",
+  "canonical_case": "equipment::equipment.native.emblem.character_display_association",
+  "source_id": "sym_fc491410443586760dc8d85c",
+  "own_isolation": {
+    "host": "a3950x",
+    "rpcn_row": 1,
+    "client": "d1-visual-semantics-identity-20261026-client",
+    "server": "d1-visual-semantics-identity-20261026-server",
+    "network": "d1-visual-semantics-identity-20261026",
+    "client_ip": "172.30.231.20",
+    "server_ip": "172.30.231.10",
+    "stun_ips": ["172.30.231.11", "172.30.231.12"],
+    "root": "/home/nickgregory/d1-visual-semantics-20261026/identity",
+    "profile": "client/rpcs3",
+    "profile_config_sha256": "63640aefaa31a6b08acbce9eacbe7e6716ae5d6030200104eb87134b86d2ca6b",
+    "original_server_launcher_sha256": "bd48d99d8efa4bfba869d58b7eba163913a2d229068d3e305c932f2defd6198f",
+    "original_game_launcher_sha256": "a55a986182e6b5808e81c0921c983a7b2e0b21b7c0c5157cdb36357c05612314",
+    "read_only_preflight": "Both own containers exited/PID0; source fixture has no WAL/SHM/journal. No ENV container, controller, profile or active log changed. Recheck after handback before deployment."
+  },
+  "runtime": {
+    "server_sha256": "594f0d815999a3439ed1c4bc108bdcebda5a67735dad02af64bdc3f34a41df60",
+    "custom_rpcs3": "bin/rpcn34/rpcs3",
+    "custom_rpcs3_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "boot_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "expected_actual_ppu": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "modes": "PPU LLVM, SPU LLVM, Vulkan; no debugger/trace ring or client memory intervention",
+    "game_view": "Existing owned RO game mount's USRDIR file listing exposes only EBOOT.1.24.signon8443.signedmanifest.elf among ELF/BIN/SELF siblings. Explicit boot path uses that file. Preserve originals; if fresh discover reports another executable, refuse and qualify a filtered own view instead of deleting siblings."
+  },
+  "fixture": {
+    "source": "server/subclass-slot003/server.sqlite",
+    "source_sha256": "e63e8f21a3e5baee7105a9b1bd6a24a1550707147ae5281ce611e91c8e3c91a9",
+    "offline_copy": "NAS identity/trial-001/emblem-display001/setup/baseline-source.sqlite",
+    "runtime_copy": "server/emblem-display001/server.sqlite",
+    "checks": "quick_check OK, FK0,59 total tables including sqlite_sequence; no source sidecars. Source/raw copy exact and independent. Typed request preparation on a second exclusive snapshot leaves all59 tables unchanged.",
+    "typed_loader_request_state_sha256": "3156f485010fd22ad301d18a700bb1f61fe8badd0dcc6c5795dec2bb15f8a874",
+    "request_values": [826, 829, 826],
+    "history": "First table-count check excluded sqlite_sequence and refused58; preserved exact existing copy and recovered count59 without another copy/mutation. No runtime or field result came from that setup refusal.",
+    "no_earning_claim": "Inherited level20/335/XP148000 and account1212 setup are held context, with original retained source preserved."
+  },
+  "deployment_after_handback": [
+    "Inform root before start. Verify own and ENV handback ownership, actual stopped own process state and source/profile/launcher/runtime hashes. Preserve exact original launchers/modes and baseline DB/config before temporary installation.",
+    "Copy only the reviewed private server binary into own bin/emblem-display001 and the exact independent fixture into own server/emblem-display001. Install the private server launcher only in own root; use the private game launcher selecting the custom binary. Old shared/default binary and original DB are untouched.",
+    "Start own231 server/display only after explicit final ENV handback, verify actual executing-user path permissions and standard control/discover/status. Boot cached own row1 and wait for actual16bfd UUID and compilation completion.",
+    "Ordinary title/login/roster, confirm exact character and C01f8 key, Orbit responsiveness and baseline Character header before any private request. If setup changes typed held inputs, preserve zero-write refusal and recompute only from a consistent owned snapshot; do not relax guard."
+  ],
+  "measured_menu_lifecycle": [
+    "A: atomically install prepared826 request, native Settings > Log Out > Change Character, observe confirmation/C01f9, native same-character Log In/C01f8, ordinary Orbit then Start to Character. Capture actual full header and original native resource traffic.",
+    "B: atomically install829 request; same native Change Character/reselection/Start lifecycle. Confirm exact World leaf, fixed equipped slot12 and no superseding826, then sample same header screen.",
+    "A2: install826 request and repeat the same lifecycle; require exact native World restore and inspect reversible header outcome. Then remove the fixture separately.",
+    "Use original screenshots/current cursor for bounded corrections. A missed hover is recoverable setup within a healthy phase; no blind symmetric movement or automatic teardown on cursor miss. Confirm actual labels before Cross."
+  ],
+  "closure": "Stop only own RPCS3/server/display and helpers. Remove/disable private request and trial launchers, restore original server/game scripts/modes and profile/config/DB bindings, verify original hashes and source unchanged. Preserve complete original traffic, per-leg images and separate cleanup receipt. No row/source/family auto-upgrade; Root71 association remains if this sole-route contrast is inconclusive."
+}

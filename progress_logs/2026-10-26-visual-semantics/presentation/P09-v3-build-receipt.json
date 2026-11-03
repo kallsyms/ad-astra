@@ -1,0 +1,58 @@
+{
+  "source": {
+    "status": "staged_diagnostic_only_not_tested_or_built",
+    "parent_helper_sha256": "ec268480998791bab71995b5fc421e72e429558e2f100843b3383592c2b43b79",
+    "helper_sha256": "1fbc595e351e86eb2a459c2bb8b1da700babecff8309a9d2c7c6d2c8ba0d5456",
+    "test_sha256": "6d9e5c64a2ed7a7df1bccc05b0d00e8a7a3044e425bf93ffcb530fd541adcd1f",
+    "diff_sha256": "ed4b3bc0fc0c5d9a823001e50bfcf44ff3f6beda77dd094bb990eb5d561a1a2a",
+    "diff_lines": 120,
+    "scope": "Original capture condition is byte-identical; only its refusal branch gains named boolean checks and private ephemeral facts in the existing error result. No acceptance, publisher, runtime, command schema, source reference or writer guard changes. Tests cover ring retirement, pending publication and retained phase refusal without state mutation.",
+    "source": "/tmp/d1-visual-semantics-20261026/presentation-progress-v3-source",
+    "parent": "/tmp/d1-visual-semantics-20261026/presentation-progress-v2-source",
+    "verified_parent_file_count": 3491,
+    "publisher_sha256": "c2274e67ba5f34487a7cd8e1479896fd5fee6fc2a0d945364cde5af799123f0a"
+  },
+  "steps": [
+    {
+      "name": "focused-tests",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-json",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "TestVisualProgressSource|TestPublicEvent|TestWarsat|TestObjectivePlayerMask|Test.*MissionPublication",
+        "-count=1"
+      ],
+      "exit": 0,
+      "seconds": 51.44739439897239,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/P09-v3-offline-001/focused-tests.log",
+      "log_sha256": "598e5cc9fc34a5cdb06867e3317fb42bfc7d2b8f5e7d3d568aad0e178025fa09"
+    },
+    {
+      "name": "build",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/bin/d1-v2-server-visual-progress-source-v3",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit": 0,
+      "seconds": 16.067682299762964,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/P09-v3-offline-001/build.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "no_launch": true,
+  "status": "passed",
+  "binary": {
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/bin/d1-v2-server-visual-progress-source-v3",
+    "sha256": "e0ee8c1a265ed795ccc6c62a6089e0e8aa5ebc1a1a07a200c5124b99d6df2ed4",
+    "bytes": 162555546
+  }
+}

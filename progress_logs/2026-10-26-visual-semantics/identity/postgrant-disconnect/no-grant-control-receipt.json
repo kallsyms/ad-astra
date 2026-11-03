@@ -1,0 +1,27 @@
+{
+  "case_id": "identity.sidefinding.postgrant_change_character.no_grant_control",
+  "status": "ordinary native roster returned; source cause unresolved",
+  "action": {
+    "frame_order": 2535,
+    "frame_ts": 1793077076.9111443,
+    "conn_index": 3,
+    "context": 58,
+    "payload_hex": "01f900"
+  },
+  "action_utc": "2026-10-27T04:57:56.911144+00:00",
+  "same_connection": 3,
+  "completed_snapshot_boundary": 2565,
+  "observed_connection_seconds_after_change": 43.451367139816284,
+  "exact_character_items_equipment_talents_state_equal": true,
+  "state_sha256": "3b2e16f10887e6fbd3852877cf439d3b7d38cfb8fa971f65dd77d9cef6e132f4",
+  "observation": "Warlock after successful native ClassAny Equip; no further helper grant/fixture edits; native Change Character returned three-card roster without Pony and same connection keepalives continued",
+  "native_roster_request_frame": 2541,
+  "native_roster_response_frame": 2542,
+  "diagnostic_frame": 2540,
+  "diagnostic_interpretation": "Native id171 also occurs on successful control. Earlier snapshot's client_error_frame key identifies this message, not proof of fatal error or cause.",
+  "limits": [
+    "Comparison also follows fresh relogin and ordinary native item materialization; does not isolate grant as cause.",
+    "Earlier two failed changes remain unchanged snapshots; no protocol patch.",
+    "No reusable broad lifetime/selection guarantee."
+  ]
+}

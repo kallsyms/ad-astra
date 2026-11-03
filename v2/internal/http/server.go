@@ -28,7 +28,7 @@ type Config struct {
 	Metrics         *observability.Metrics
 	RPCN            *rpcnauth.Verifier
 	IssueLogin      func(context.Context, string, string, string, time.Time) ([]byte, error)
-	IssueLocalLogin func(context.Context, time.Time) ([]byte, error)
+	IssueLocalLogin func(context.Context, net.IP, time.Time) ([]byte, error)
 	LoginTokenKeys  func(context.Context, []byte) (bapwire.TokenKeys, error)
 	SignOn          signon.Options
 	ContentManifest manifest.Options
@@ -162,7 +162,7 @@ func (s *Server) handleSignOn(w nethttp.ResponseWriter, r *nethttp.Request, body
 	} else {
 		var err error
 		if s.cfg.IssueLocalLogin != nil {
-			opts.SessionBlob, err = s.cfg.IssueLocalLogin(r.Context(), opts.SessionExpires)
+			opts.SessionBlob, err = s.cfg.IssueLocalLogin(r.Context(), opts.ObservedClientIP, opts.SessionExpires)
 		} else {
 			opts.SessionBlob = make([]byte, 32)
 			_, err = rand.Read(opts.SessionBlob)

@@ -1,0 +1,46 @@
+{
+  "id": "P05-crota-caller-controls1823",
+  "outcomes": [
+    {
+      "name": "ready",
+      "status": "ready",
+      "permits_finish_request": true,
+      "actual_reader_samples": 1,
+      "process_guards": 2,
+      "memory_writes": 0,
+      "guest_calls": 0,
+      "emitted_results_requests": 0
+    },
+    {
+      "name": "stale-cache",
+      "status": "expired",
+      "permits_finish_request": false,
+      "actual_reader_samples": 3,
+      "process_guards": 6,
+      "memory_writes": 0,
+      "guest_calls": 0,
+      "emitted_results_requests": 0
+    },
+    {
+      "name": "foreign-generation",
+      "status": "refused",
+      "permits_finish_request": false,
+      "actual_reader_samples": 1,
+      "process_guards": 1,
+      "memory_writes": 0,
+      "guest_calls": 0,
+      "emitted_results_requests": 0
+    },
+    {
+      "name": "cache-settles",
+      "status": "ready",
+      "permits_finish_request": true,
+      "actual_reader_samples": 2,
+      "process_guards": 4,
+      "memory_writes": 0,
+      "guest_calls": 0,
+      "emitted_results_requests": 0
+    }
+  ],
+  "limit": "Actual caller selector/reader path with deterministic memory controls; no game, server writer or screenshot claim."
+}

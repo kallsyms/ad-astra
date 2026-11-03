@@ -1,0 +1,592 @@
+package missionexplore
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"reflect"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+func TestCheckpointExtraContinuationProbe(t *testing.T) {
+	const root = "/mnt/nas/srv/tmp/d1-solvability-20261023/"
+	collection, err := ReadCollection(root + "replay/verified-seeds")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(root + "replay/verified-exploration.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var report struct {
+		Policies []struct {
+			ID          string       `json:"id"`
+			Kind        string       `json:"kind"`
+			Exploration CorpusResult `json:"exploration"`
+		} `json:"policies"`
+	}
+	if err := json.Unmarshal(raw, &report); err != nil {
+		t.Fatal(err)
+	}
+	seeds := make(map[int]Seed)
+	for _, seed := range collection.Seeds {
+		seeds[seed.Token] = seed
+	}
+	type probe struct {
+		Policy               string              `json:"policy"`
+		Kind                 string              `json:"kind"`
+		Trial                string              `json:"trial"`
+		SeedToken            int                 `json:"seed_token"`
+		SeedTest             string              `json:"seed_test"`
+		InjectionBefore      map[string]any      `json:"injection_before"`
+		SuffixEvents         []game.Event        `json:"suffix_events"`
+		Final                game.Snapshot       `json:"final"`
+		Result               ReplayTrial         `json:"result"`
+		Continuation         []game.Event        `json:"continuation,omitempty"`
+		ContinuationFinal    map[string]any      `json:"continuation_final,omitempty"`
+		ContinuationCommands []game.Command      `json:"continuation_commands"`
+		Initial              game.Snapshot       `json:"cold_initial"`
+		Definition           game.Definition     `json:"canonical_definition"`
+		History              []game.Event        `json:"cold_history"`
+		Operations           []RecordedOperation `json:"cold_operations,omitempty"`
+	}
+	var output []probe
+	for _, policy := range report.Policies {
+		completed := make(map[int]bool)
+		for _, trial := range policy.Exploration.Trials {
+			if trial.Name == "baseline" && (trial.CompletionCommands > 0 || trial.FinalPhase == "postgame") {
+				completed[trial.SeedToken] = true
+			}
+		}
+		for _, trial := range policy.Exploration.Trials {
+			if !completed[trial.SeedToken] || trial.CompletionCommands > 0 || trial.FinalPhase == "postgame" ||
+				(trial.Name != "death-checkpoint-retry" || !checkpointContinuationSupported(policy.Kind)) {
+				continue
+			}
+			seed := seeds[trial.SeedToken]
+			baseline, err := replaySeed(t.Context(), seed, "baseline", -1, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			at := len(seed.Events) / 2
+			row := probe{Policy: policy.ID, Kind: policy.Kind, Trial: trial.Name, SeedToken: seed.Token,
+				SeedTest: seed.Test, InjectionBefore: baseline.before[at], Initial: seed.Initial, Definition: seed.Definition}
+			var steps []ReplayStep
+			row.Result, err = replaySeedObserved(t.Context(), seed, trial.Name, at, baseline.before,
+				func(step ReplayStep) { row.Final = step.After; steps = append(steps, step) })
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, step := range steps {
+				row.History = append(row.History, step.Event)
+			}
+			for _, event := range seed.Events[at:] {
+				row.SuffixEvents = append(row.SuffixEvents, event.Event)
+			}
+			{
+				row.Operations = seed.Operations
+				now := int64(1700000000000)
+				run, err := game.OpenDefinitionWithClock(t.Context(), seed.Initial.ID, seed.Initial.Owner, seed.Definition, newMemoryStore(), func() time.Time { return time.UnixMilli(now) })
+				if err != nil {
+					t.Fatal(err)
+				}
+				operationIndex, originalPosition := 0, 0
+				applied := map[int]bool{}
+				applyOperations := func(position int) {
+					if applied[position] {
+						return
+					}
+					applied[position] = true
+					for operationIndex < len(seed.Operations) && seed.Operations[operationIndex].BeforeEvent == position {
+						operation := seed.Operations[operationIndex]
+						operationIndex++
+						var err error
+						if operation.Kind == "reload" {
+							err = run.Reload(t.Context(), operation.Source)
+						} else if operation.Kind == "drain" {
+							attempt := 0
+							err = run.Drain(t.Context(), func(game.Command) error {
+								errorText := ""
+								if attempt < len(operation.Attempts) {
+									errorText = operation.Attempts[attempt].Error
+								}
+								attempt++
+								if errorText != "" {
+									return errors.New(errorText)
+								}
+								return nil
+							})
+						} else {
+							t.Fatal("unsupported original operation", operation.Kind)
+						}
+						actual := ""
+						if err != nil {
+							actual = err.Error()
+						}
+						if actual != operation.Error {
+							t.Fatal("operation error mismatch", actual, operation.Error)
+						}
+					}
+				}
+				for _, step := range steps {
+					applyOperations(originalPosition)
+					if len(step.Commands) > 0 {
+						now = step.Commands[0].IssuedAtUnixMilli
+					}
+					err := run.Dispatch(t.Context(), step.Event)
+					if (err != nil) != (step.Error != "") {
+						t.Fatal("cold diagnostic reproduction changed expected error")
+					}
+					if !strings.HasPrefix(step.Event.ID, "perturb/") {
+						originalPosition++
+					}
+				}
+				applyOperations(originalPosition)
+				if operationIndex != len(seed.Operations) {
+					t.Fatal("original operations were not reproduced")
+				}
+				if !reflect.DeepEqual(run.Snapshot(), row.Final) {
+					t.Fatal("cold diagnostic reproduction changed final snapshot")
+				}
+				row.Continuation = checkpointExtraContinuation(t, policy.Kind, run, seed.Definition)
+				row.ContinuationFinal = run.Snapshot().State
+				row.ContinuationCommands = run.Snapshot().Pending[len(row.Final.Pending):]
+				complete, results := 0, 0
+				for _, command := range row.ContinuationCommands {
+					if command.Type == "activity.complete" {
+						complete++
+					}
+					if command.Type == "activity.results" {
+						results++
+					}
+				}
+				if (row.ContinuationFinal["phase"] != "postgame" && !(policy.Kind == "cerberus-vae-iii-taken" && row.ContinuationFinal["phase"] == "results")) || complete != 1 || results != 1 {
+					t.Errorf("continuation failed %s/%s: phase=%v complete=%d results=%d", policy.Kind, trial.Name, row.ContinuationFinal["phase"], complete, results)
+				}
+			}
+			output = append(output, row)
+		}
+	}
+	encoded, err := json.MarshalIndent(output, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(root+"replay/diagnostic-triage/checkpoint-extra-continuation-proofs.json", append(encoded, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("Recorded %d exact unfinished restart/respawn diagnostic states", len(output))
+}
+
+// Continue the exact dispatched history from another cold VM after checking
+// full snapshot equality. No earned state is assigned or imported.
+func coverageLegalContinuation(t *testing.T, kind string, run *game.Instance) []game.Event {
+	t.Helper()
+	var events []game.Event
+	send := func(kind string, data map[string]any) {
+		if data == nil {
+			data = map[string]any{}
+		}
+		state := run.Snapshot().State
+		for field, key := range map[string]string{"scene": "scene", "epoch": "sceneEpoch", "observationEpoch": "observationEpoch"} {
+			if _, ok := data[field]; !ok {
+				data[field] = state[key]
+			}
+		}
+		if _, ok := data["sequence"]; !ok {
+			data["sequence"] = 100000 + len(events)
+		}
+		event := game.Event{ID: fmt.Sprintf("legal-continuation/%d", len(events)), Type: kind, Data: data}
+		if err := run.Dispatch(t.Context(), event); err != nil {
+			t.Fatal(err)
+		}
+		events = append(events, event)
+	}
+	actorDeath := func(name string, generation int, retired bool) {
+		vitality := 15
+		if retired {
+			vitality = 14
+		} // Full15 is an unbound default, not a live witness.
+		send("strike.actor", map[string]any{"name": name, "generation": generation, "authorityGeneration": generation, "bodyVitality": vitality, "retired": false})
+		send("strike.actor.killed", map[string]any{"name": name, "authorityGeneration": generation, "killed": true, "requiresDeathWitness": true, "allowsRetiredDeathWitness": retired})
+		send("strike.actor", map[string]any{"name": name, "generation": generation, "authorityGeneration": generation, "bodyVitality": 0, "retired": retired})
+	}
+	quota := func(name string, generation int, counts []int) {
+		send("strike.squad", map[string]any{"name": name, "generation": generation, "authorityGeneration": generation, "quota": counts, "consumedByTemplate": counts})
+	}
+	if run.Snapshot().State["interrupted"] == true {
+		send("strike.checkpoint.retry", map[string]any{"epoch": run.Snapshot().State["sceneEpoch"].(float64) + 1})
+	}
+	switch kind {
+	case "shadow-call":
+		send("strike.shadow.start", map[string]any{"atUnixMilli": 1000000})
+		send("strike.collectible", map[string]any{"name": "chest", "atUnixMilli": 1000100})
+		send("strike.squad", map[string]any{"name": "wizards", "generation": 9, "authorityGeneration": 9, "quota": []int{3}, "consumedByTemplate": []int{3}, "atUnixMilli": 1000200})
+		for serial := 0; serial < 3; serial++ {
+			send("strike.quest.kill", map[string]any{"name": "wizards", "authorityGeneration": 9, "serial": fmt.Sprintf("retry-%d", serial), "atUnixMilli": 1000300 + serial})
+		}
+	case "sunless-cell":
+		send("strike.scene.ready", map[string]any{"id": "asylum"})
+		for _, name := range []string{"rune_left", "rune_right"} {
+			send("strike.object", map[string]any{"name": name, "generation": 9, "authorityGeneration": 9, "authorityInteractionRevision": 1, "authorityInteractionActive": false, "interactionRevision": 1, "interactionActive": true})
+		}
+		for _, name := range []string{"sq_terrace_left", "sq_terrace_right", "sq_suppress_left", "sq_suppress_right", "sq_stormers_weak", "sq_stormers_strong", "sq_door_bouncer", "sq_door_enforcer", "sq_door_guardian"} {
+			quota(name, 9, []int{1})
+		}
+		send("strike.scene.ready", map[string]any{"id": "crypts"})
+		send("strike.trigger", map[string]any{"name": "bridge"})
+		send("strike.trigger", map[string]any{"name": "descended"})
+		actorDeath("darkblade", 9, false)
+	case "cerberus-vae-iii":
+		send("strike.scene.ready", map[string]any{"id": "trenchworks"})
+		for _, name := range []string{"guard-2", "guard-3", "goliath"} {
+			actorDeath(name, 9, false)
+		}
+		send("strike.scene.ready", map[string]any{"id": "land-tank"})
+		quota("sq_repair_resident_anchor1", 9, []int{2})
+		actorDeath("valus", 9, false)
+	case "coming-war":
+		send("strike.scene.ready", map[string]any{"id": "base"})
+		actorDeath("syrok", 9, false)
+		quota("arena-psions-left", 9, []int{3})
+		quota("arena-psions-right", 9, []int{3})
+		send("strike.scene.ready", map[string]any{"id": "airfield"})
+		send("strike.trigger", map[string]any{"name": "airfield"})
+		send("strike.trigger", map[string]any{"name": "exfil"})
+		send("coming-war.outro.retired", nil)
+	case "enemy-of-my-enemy":
+		for _, name := range []string{"statue:first", "statue:0", "statue:8"} {
+			revision := run.Snapshot().State["scanRevision"]
+			send("strike.ghost-link", map[string]any{"name": name, "authorityRevision": revision, "restartRevision": revision, "scanning": false, "normalizedProgress": 1})
+		}
+		send("strike.trigger", map[string]any{"name": "enter-gate"})
+		for _, name := range []string{"_sq_hive_portal_thrall_bot", "_sq_hive_portal_thrall_mid", "_sq_hive_portal_thrall_top"} {
+			quota(name, 9, []int{1})
+		}
+		send("strike.trigger", map[string]any{"name": "contain-enter-gate"})
+		actorDeath("echo", 9, false)
+	case "chamber-night":
+		for _, name := range []string{"witch-c", "witch-a", "witch-b"} {
+			actorDeath(name, 9, true)
+		}
+		for _, group := range []struct {
+			name   string
+			counts []int
+		}{
+			{"sq_thrall", []int{3}}, {"sq_knights_a", []int{1, 1, 1, 1}}, {"sq_troopers_a", []int{2}},
+			{"sq_thrall_exploders_b1", []int{1, 1}}, {"sq_knights_b", []int{1, 1}}, {"sq_troopers_b", []int{2}},
+		} {
+			quota(group.name, 9, group.counts)
+		}
+		quota("telthor", 9, []int{1})
+		send("strike.quest.kill", map[string]any{"name": "telthor", "combatantHash": uint32(0x1ba8ebe4), "authorityGeneration": 9})
+		quota("sq_thrall_miniboss", 9, []int{1, 1, 1})
+		quota("sq_troopers_c", 9, []int{2})
+		send("strike.interaction", map[string]any{"name": "shard"})
+	case "regicide":
+		send("strike.scene.ready", map[string]any{"id": "asylum"})
+		actorDeath("taaun", 9, false)
+		actorDeath("baxx", 9, false)
+		send("strike.trigger", map[string]any{"name": "tower-enter"})
+		send("strike.scene.ready", map[string]any{"id": "trenchway"})
+		send("strike.trigger", map[string]any{"name": "bridge"})
+		send("strike.trigger", map[string]any{"name": "orb-arrival"})
+		send("strike.scene.ready", map[string]any{"id": "altar"})
+		send("strike.trigger", map[string]any{"name": "oryx-line"})
+		actorDeath("oryx", 9, false)
+		send("regicide.outro.retired", nil)
+	case "the-dreadnaught":
+		send("strike.scene.ready", map[string]any{"id": "cores"})
+		send("strike.object", map[string]any{"name": "wall", "generation": 9, "authorityGeneration": 9, "hasLiveEntity": true, "boundDead": false})
+		revision := run.Snapshot().State["scanRevision"]
+		send("strike.ghost-link", map[string]any{"name": "scan:wall", "authorityRevision": revision, "restartRevision": revision, "scanning": false, "normalizedProgress": 1})
+		send("strike.object", map[string]any{"name": "wall", "generation": 9, "authorityGeneration": 9, "hasLiveEntity": false, "boundDead": true})
+		send("strike.scene.ready", map[string]any{"id": "hull"})
+		send("strike.interaction", map[string]any{"name": "beacon"})
+		actorDeath("goliath", 9, false)
+		send("the-dreadnaught.dustoff.retired", nil)
+	case "wolves-gambit":
+		send("strike.trigger", map[string]any{"name": "oracle-arrival", "atUnixMilli": 2000000})
+		for _, name := range []string{"oracle-do", "oracle-ti", "oracle-fa", "oracle-re", "oracle-mi", "oracle-so"} {
+			send("strike.object", map[string]any{"name": name, "generation": 9, "authorityGeneration": 9, "hasLiveEntity": false, "boundDead": true, "atUnixMilli": 2000100})
+		}
+		for _, name := range []string{"sq_cap_add_1_a", "sq_cap_add_1_b", "sq_cap_add_2_a", "sq_cap_add_2_b", "sq_cap_add_3_a", "sq_cap_add_3_b", "sq_cap_add_1_rush", "sq_cap_add_2_rush", "sq_cap_add_3_rush"} {
+			quota(name, 9, []int{1})
+		}
+		actorDeath("captain-spear", 9, false)
+		send("strike.actor.cohort.dead", map[string]any{"id": "captains", "trusted": true})
+	case "devils-lair":
+		send("strike.interaction.completed", map[string]any{"id": "barrier"})
+		groups := [][]string{
+			{"sq_objective_fallen01a", "sq_objective_fallen01b"}, {"sq_objective_fallen01c"}, {"sq_objective_fallen01d", "sq_objective_fallen01e"},
+			{"sq_objective_fallen02b", "sq_objective_fallen02c"}, {"sq_objective_fallen02d", "sq_objective_fallen02e"},
+			{"sq_objective_hive01", "sq_objective_hive02", "sq_objective_fallen03a", "sq_objective_fallen03b"},
+			{"sq_objective_hive03", "sq_objective_hive04"}, {"sq_objective_fallen01d", "sq_objective_fallen01e"}, {"sq_objective_fallen02d", "sq_objective_fallen02e"}, {"sq_objective_fallen03c"},
+		}
+		clear := func(names []string) {
+			for _, name := range names {
+				send("strike.squad.state", map[string]any{"name": name, "state": 4, "memberCount": 1})
+				send("strike.squad.state", map[string]any{"name": name, "state": 2, "memberCount": 0})
+			}
+		}
+		for _, group := range groups {
+			clear(group)
+		}
+		send("strike.route.arrived", map[string]any{"id": "blast", "epoch": run.Snapshot().State["sceneEpoch"].(float64) + 1})
+		clear([]string{"sq_tank"})
+		send("strike.route.arrived", map[string]any{"id": "lair", "epoch": run.Snapshot().State["sceneEpoch"].(float64) + 1})
+		clear([]string{"sq_bossbattle_fallen01", "sq_bossbattle_fallen02", "sq_bossbattle_fallen03", "sq_bossbattle_fallen04"})
+		clear([]string{"sq_bossbattle_boss01"})
+	case "promethean-code":
+		revision := run.Snapshot().State["scanRevision"]
+		send("strike.ghost-link", map[string]any{"name": "codes", "authorityRevision": revision, "restartRevision": revision, "scanning": false, "normalizedProgress": 1})
+	case "cayde-stash":
+		actorDeath("echo", 9, false)
+		send("strike.interaction", map[string]any{"name": "cache"})
+	case "first-firewall":
+		send("strike.trigger", map[string]any{"name": "console"})
+		for wave, groups := range game.FirstFirewallWaveCohorts() {
+			for groupIndex, group := range groups {
+				actors := map[string]any{}
+				var serials []int
+				for index, name := range group.Actors {
+					actors[name] = map[string]any{"generation": 9, "liveSequence": 1, "retiredZeroSequence": 2}
+					serials = append(serials, 1+wave*16+groupIndex*8+index)
+				}
+				send("strike.actor.cohort.dead", map[string]any{"id": group.ID, "trusted": true, "authorityGeneration": 9, "actors": actors, "terminalSerials": serials})
+			}
+		}
+		actorDeath("kandorak", 9, false)
+	case "worlds-grave":
+		for _, name := range []string{"pool-thrall-a", "pool-thrall-b", "pool-thrall-c", "pool-thrall-d"} {
+			actorDeath(name, 9, true)
+		}
+		quota("sq_m3_push_a_c", 9, []int{2})
+		quota("sq_m3_push_b_a", 9, []int{1})
+		quota("sq_m3_push_b_c", 9, []int{2})
+		for _, name := range []string{"late-cleaver-1", "late-cleaver-2"} {
+			actorDeath(name, 9, true)
+		}
+	case "dread-patrol":
+		for group := 0; group < 3; group++ {
+			for blight := 0; blight < 3; blight++ {
+				prefix := fmt.Sprintf("taken_hunt_shroud._blight_group[%d]._blight[%d]", group, blight)
+				if group == 2 {
+					prefix = fmt.Sprintf("taken_hunt_shroud_ultra_group._blight[%d]", blight)
+				}
+				send("strike.object", map[string]any{"name": prefix + "._blight", "generation": 9, "authorityGeneration": 9, "hasLiveEntity": false, "boundDead": true})
+				for squad := 0; squad < 2; squad++ {
+					if group == 2 && blight == 0 && squad == 1 {
+						continue
+					}
+					quota(fmt.Sprintf("%s._sq_taken[%d]", prefix, squad), 9, []int{1})
+				}
+			}
+		}
+		send("strike.quest.kill", map[string]any{"name": "taken_hunt_shroud_ultra_group._blight[0]._sq_taken[0]", "authorityGeneration": 9, "atUnixMilli": 400000})
+	}
+	send("mission.countdown.elapsed", nil)
+	return events
+}
+
+func checkpointContinuationSupported(kind string) bool {
+	switch kind {
+	case "blighted-chalice", "cerberus-vae-iii-taken", "dust-palace", "dust-palace-taken", "fallen-saber", "exclusion-zone", "fist-of-crota", "siege-warmind", "summoning-pits":
+		return true
+	}
+	return false
+}
+
+func checkpointExtraContinuation(t *testing.T, kind string, run *game.Instance, definition game.Definition) []game.Event {
+	t.Helper()
+	var events []game.Event
+	send := func(kind string, data map[string]any) {
+		if data == nil {
+			data = map[string]any{}
+		}
+		state := run.Snapshot().State
+		for field, key := range map[string]string{"scene": "scene", "epoch": "sceneEpoch", "observationEpoch": "observationEpoch"} {
+			if _, exists := data[field]; !exists {
+				data[field] = state[key]
+			}
+		}
+		if _, exists := data["sequence"]; !exists {
+			data["sequence"] = 200000 + len(events)
+		}
+		event := game.Event{ID: fmt.Sprintf("extra-continuation/%d", len(events)), Type: kind, Data: data}
+		if err := run.Dispatch(t.Context(), event); err != nil {
+			t.Fatal(err)
+		}
+		events = append(events, event)
+	}
+	quota := func(name string, counts []int) {
+		send("strike.squad", map[string]any{"name": name, "generation": 9, "authorityGeneration": 9, "quota": counts, "consumedByTemplate": counts})
+	}
+	actorDeath := func(name string, retired bool) {
+		sequence := 200000 + len(events)
+		send("strike.actor", map[string]any{"name": name, "generation": 9, "authorityGeneration": 9, "bodyVitality": 14, "retired": false, "sequence": sequence})
+		send("strike.actor.killed", map[string]any{"name": name, "authorityGeneration": 9, "killed": true, "requiresDeathWitness": true, "allowsRetiredDeathWitness": retired, "currentLifetimeSequence": sequence, "terminalSerial": 300000 + len(events)})
+		send("strike.actor", map[string]any{"name": name, "generation": 9, "authorityGeneration": 9, "bodyVitality": 0, "retired": retired})
+	}
+	if run.Snapshot().State["interrupted"] == true {
+		send("strike.checkpoint.retry", map[string]any{"epoch": run.Snapshot().State["sceneEpoch"].(float64) + 1})
+	}
+	switch kind {
+	case "blighted-chalice":
+		send("strike.scene.ready", map[string]any{"id": "pits"})
+		start := int(run.Snapshot().State["locksOpened"].(float64)) + 1
+		for wave := start; wave <= 3; wave++ {
+			quota(fmt.Sprintf("hive-thrall-%d", wave), []int{1})
+			quota(fmt.Sprintf("hive-floor-%d", wave), []int{1})
+			if wave > 1 {
+				quota(fmt.Sprintf("hive-upper-%d", wave), []int{1})
+			}
+			send("strike.object", map[string]any{"name": fmt.Sprintf("husk-lock-%d", wave), "generation": 9, "authorityGeneration": 9, "hasLiveEntity": true, "authorityInteractionRevision": 4, "authorityInteractionActive": false, "interactionRevision": 4, "interactionActive": true})
+		}
+		send("strike.scene.ready", map[string]any{"id": "shrine"})
+		send("strike.object", map[string]any{"name": "entrance-blight", "generation": 9, "authorityGeneration": 9, "hasLiveEntity": false, "boundDead": true})
+		quota("shrine-worshipers", []int{1})
+		actorDeath("malok", false)
+	case "cerberus-vae-iii-taken":
+		send("strike.scene.ready", map[string]any{"id": "trenchworks"})
+		for stage := 1; stage <= 3; stage++ {
+			send("strike.trigger", map[string]any{"name": fmt.Sprintf("arena-lure-%d", stage)})
+			for member := 0; member < 4; member++ {
+				quota(fmt.Sprintf("sq_taken_gatehouse_arena_stage%d[%d]", stage, member), []int{1})
+			}
+		}
+		actorDeath("gate-lord", false)
+		send("strike.scene.ready", map[string]any{"id": "land-tank"})
+		for _, name := range []string{"sq_tank_taken_upper", "sq_tank_taken_middle_right", "sq_tank_taken_middle_center", "sq_tank_taken_middle_left", "sq_tank_taken_middle_back", "sq_tank_taken_exit", "sq_tank_taken_bossroom_anchor", "sq_tank_taken_bossroom_fodder", "sq_tank_cabal_bossroom_defenders"} {
+			quota(name, []int{1})
+		}
+		actorDeath("valus", false)
+	case "dust-palace", "dust-palace-taken":
+		type dustPolicy struct {
+			Defenders [][]string          `json:"defenders"`
+			Approach  map[string][]string `json:"approach"`
+		}
+		policy := dustPolicy{Defenders: [][]string{
+			{"sq_gate01_cabal01a", "sq_gate01_cabal01b", "sq_gate01_cabal02", "sq_gate01_cabal03a", "sq_gate01_cabal03b", "sq_gate01_miniboss"},
+			{"sq_gate02_cabal01", "sq_gate02_cabal02a", "sq_gate02_cabal02b", "sq_gate02_cabal03", "sq_gate02_cabal04", "sq_gate02_miniboss"},
+			{"sq_gate03_cabal01", "sq_gate03_cabal02", "sq_gate03_psion03", "sq_gate03_psion04", "sq_gate03_miniboss"}}, Approach: map[string][]string{
+			"atrium":    {"sq_atriumlower_cabal01a", "sq_atriumlower_cabal01b", "sq_atriumlower_cabal02a", "sq_atriumlower_cabal02b", "sq_atriumupper_cabal01", "sq_atriumupper_cabal02"},
+			"overwatch": {"sq_foyer_psion01", "sq_foyer_psion02", "sq_foyer_cabal03", "sq_foyer_cabal04", "sq_foyer_cabal05"},
+			"cortex":    {"sq_courtyard_cabal01a", "sq_courtyard_cabal01b", "sq_courtyard_cabal02"}}}
+		if kind == "dust-palace-taken" {
+			marker := "var DustPalaceEncounterPolicy = "
+			start := strings.Index(definition.Source, marker)
+			if start < 0 {
+				t.Fatal("missing canonical branch policy")
+			}
+			start += len(marker)
+			end := strings.Index(definition.Source[start:], ";")
+			if end < 0 {
+				t.Fatal("unclosed canonical branch policy")
+			}
+			var configured struct {
+				Branches map[string]dustPolicy `json:"branches"`
+			}
+			if err := json.Unmarshal([]byte(definition.Source[start:start+end]), &configured); err != nil {
+				t.Fatal(err)
+			}
+			policy = configured.Branches[run.Snapshot().State["branch"].(string)]
+		}
+		doors := int(run.Snapshot().State["doorsOpened"].(float64))
+		for gate := doors + 1; gate <= 3; gate++ {
+			scene, approach := "palace", "atrium"
+			if gate == 3 {
+				scene, approach = "overwatch", "overwatch"
+			}
+			send("strike.scene.ready", map[string]any{"id": scene})
+			if gate > 1 {
+				for _, name := range policy.Approach[approach] {
+					quota(name, []int{1})
+				}
+			}
+			send("strike.interaction", map[string]any{"name": fmt.Sprintf("console-%d", gate)})
+			for _, name := range policy.Defenders[gate-1] {
+				quota(name, []int{1})
+			}
+		}
+		send("strike.scene.ready", map[string]any{"id": "cortex"})
+		for _, name := range policy.Approach["cortex"] {
+			quota(name, []int{1})
+		}
+		send("strike.interaction", map[string]any{"name": "console-4"})
+		for _, name := range []string{"arc-flayer", "solar-flayer", "void-flayer"} {
+			actorDeath(name, false)
+		}
+	case "fallen-saber":
+		send("strike.scene.ready", map[string]any{"id": "bunker"})
+		for _, name := range []string{"sq_mind_a_fodder", "sq_mind_a_fallen", "sq_mind_a_fallen_1", "sq_mind_a_fallen_anchor"} {
+			quota(name, []int{1})
+		}
+		send("strike.object", map[string]any{"name": "coolant", "generation": 9, "authorityGeneration": 9, "hasLiveEntity": false, "boundDead": true})
+		send("strike.object", map[string]any{"name": "deposit", "generation": 9, "authorityGeneration": 9, "authorityInteractionRevision": 1, "authorityInteractionActive": false, "interactionRevision": 1, "interactionActive": true})
+		send("strike.scene.ready", map[string]any{"id": "arena"})
+		quota("sq_intro_servitor_1", []int{1})
+		quota("sq_intro_servitor_2", []int{1})
+		actorDeath("saber", false)
+	case "fist-of-crota":
+		send("strike.scene.ready", map[string]any{"id": "grotto"})
+		send("strike.trigger", map[string]any{"name": "boss_approach"})
+		actorDeath("sardon", true)
+	case "siege-warmind":
+		send("strike.scene.ready", map[string]any{"id": "vault"})
+		for _, suffix := range []string{"", "_1", "_2", "_3", "_4", "_5"} {
+			quota("sq_minions_init_thrall"+suffix, []int{1, 1})
+		}
+		for portal := 0; portal < 6; portal++ {
+			for _, group := range []string{"wizard", "a", "b", "c", "d"} {
+				quota(fmt.Sprintf("sq_minions_%s%d", group, portal), []int{1})
+			}
+		}
+		actorDeath("might", true)
+	case "summoning-pits":
+		send("strike.scene.ready", map[string]any{"id": "gatehouse"})
+		send("strike.interaction", map[string]any{"name": "gate-ghost"})
+		for _, name := range []string{"sq_wave_left01", "sq_wave_left_sustain01", "sq_wave_right01", "sq_wave_right_sustain01", "sq_wave_left03", "sq_wave_right03", "sq_wave_rear03", "sq_wave_boss"} {
+			quota(name, []int{1})
+		}
+		send("strike.scene.ready", map[string]any{"id": "pits"})
+		actorDeath("phogoth", false)
+	case "exclusion-zone":
+		release := func(name string) {
+			path := 1
+			if name == "boss" {
+				path = 3
+			}
+			for _, ack := range []int{0, 1, 2, 3, 4} {
+				send("exclusion.transport", map[string]any{"name": name, "generation": 9, "authorityGeneration": 9, "path": path, "passengers": ack})
+			}
+		}
+		send("strike.scene.ready", map[string]any{"id": "bunker"})
+		release("base")
+		quota("sq_base_phalanx", []int{2})
+		for _, name := range []string{"sq_base_legionary_a", "sq_base_legionary_b", "sq_base_legionary_c"} {
+			quota(name, []int{1})
+		}
+		send("strike.trigger", map[string]any{"name": "assault-door"})
+		release("sand")
+		for _, name := range []string{"sq_sand_legionary_a", "sq_sand_legionary_b", "sq_sand_legionary_c", "sq_backup_legionary_a", "sq_backup_legionary_b"} {
+			quota(name, []int{3})
+		}
+		quota("sq_anchor_centurion", []int{1})
+		send("strike.scene.ready", map[string]any{"id": "checkpoint"})
+		send("strike.trigger", map[string]any{"name": "checkpoint-road"})
+		send("strike.trigger", map[string]any{"name": "checkpoint-bunker"})
+		send("strike.interaction", map[string]any{"name": "console"})
+		release("boss")
+		actorDeath("bracus", true)
+		send("strike.pickup", map[string]any{"name": "key", "trusted": true, "target": uint32(0x0cd4d5f7), "mapBubble": 3, "serial": 500001})
+		send("strike.scene.ready", map[string]any{"id": "valley"})
+		send("strike.interaction", map[string]any{"name": "monitor"})
+	}
+	send("mission.countdown.elapsed", nil)
+	return events
+}

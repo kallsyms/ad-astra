@@ -1,0 +1,73 @@
+{
+  "scope": "offline stubbed orchestration only; no native, pixel or network claim",
+  "checks_passed": true,
+  "operations": [
+    [
+      "inspect",
+      "world-inspect"
+    ],
+    [
+      "capture",
+      "life-capture"
+    ],
+    [
+      "setup",
+      "results-setup"
+    ],
+    [
+      "capture",
+      "reward-empty-capture"
+    ],
+    [
+      "setup",
+      "reward-qualification"
+    ],
+    [
+      "restore",
+      "A-playing"
+    ],
+    [
+      "setup",
+      "A-results"
+    ],
+    [
+      "capture",
+      "reward-owned-capture"
+    ],
+    [
+      "publish",
+      "B-empty"
+    ],
+    [
+      "restore",
+      "B-playing"
+    ],
+    [
+      "setup",
+      "B-results"
+    ],
+    [
+      "restore",
+      "A2-restore"
+    ],
+    [
+      "restore",
+      "A2-playing"
+    ],
+    [
+      "setup",
+      "A2-results"
+    ],
+    [
+      "publish",
+      "cleanup-empty"
+    ],
+    [
+      "restore",
+      "cleanup-playing"
+    ]
+  ],
+  "original_capture_paths_exercised": 6,
+  "uncertain_publication_single_request_then_stop": true,
+  "native_reader_limit": "Existing remote pose/native guards are not executed by these I/O stubs."
+}

@@ -1,0 +1,26 @@
+{
+  "status": "private_writer_self_refusal_reproduced_and_corrected",
+  "production_code_changed": false,
+  "actual_B_receipt_status_preserved": "publication_error_state_may_be_uncertain",
+  "actual_observation": "No B target record in closed S05 trace; final native named input remained true. No B semantic claim.",
+  "cause": "Predecessor-only guard passed before preparation commit, then refused its own normalized actor authority before enqueue.",
+  "fix": "Per-command ordered guard: exact predecessor first, exact existing-producer normalized state thereafter; unchanged admission/source/lifetime checks every time.",
+  "regression": "Actual private capture/request handler, ordinary projector, queued S05, encrypted writer whole receipt and restore all execute. Additional ordered-state negatives reject projected-first, reverted and foreign revision states.",
+  "runtime": "All owned native and helper processes closed after original uncertainty; no rerun yet.",
+  "files": {
+    "before.json": "1134b001969b24c03f17274fac3a95c518492a1a5e8d9843eff0ec87a76804cb",
+    "crota-before.go.txt": "12154bcedf387c223b14113dfcfb55db60d6b22256390da428730b241a601de5",
+    "actual-wire006u.json": "6136194e12c9f8b6215435554833bfd48f878d57e3c73fe62218bf22b77ad967",
+    "probe-before.go.txt": "990ab1df7db157bbace4cc17a3a48e85cfaf4815cdf6fca184a4718dbc8a230c",
+    "after.stdout": "f58d27879a28f64b940149a6f740f32893d260a70125dd1b27be9370cfa1c11b",
+    "after.json": "8628635c4ef43b91f619f3dfb56737b2c7426e8db4de39e49f330a506b95400c",
+    "writer_test.go.txt": "4c0afab013c4559701c6c6d96b21500537d3325bde4f8d8b06b64460604c0a24",
+    "before002.json": "aacb99ed1ddc3cd76c616abfb394d8fc26d47c7e8865e033e70558b4e5fd2209",
+    "reproduction_test.go.txt": "27caceb2f8e143d2067de43802fd9a2360de497e9a53dec7a2382c35e5485e16",
+    "crota-after.go.txt": "811d772b31ebb4629b921cd05fae7a1b1a3984120404f05aa6a8fb3059a4342e",
+    "probe-after.go.txt": "d41d60e05d055b7cd4ee34a598e23f28405284c961c38fec2a09c50eeba3d52c",
+    "private-fix.patch": "e64c5d40d3c1d0278023c06d82aa8a8c59e5626da5f44618439368b4b8df82ee",
+    "before.stdout": "33b568ad49396b715124ce6b265caacf18f6a5b2df352bd41b13ea444f5c2b92",
+    "before002.stdout": "63181fc1949324d95a4da807ae566bbc236a60ac901416ee239639f45b98c6bc"
+  }
+}

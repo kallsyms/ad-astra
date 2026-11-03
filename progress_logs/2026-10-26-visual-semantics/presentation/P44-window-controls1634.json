@@ -1,0 +1,43 @@
+{
+  "id": "P44-window-controls1634",
+  "status": "pass",
+  "results": [
+    {
+      "case": "positive",
+      "returncode": 0,
+      "hops": 1,
+      "dependent_crossings": 1,
+      "fixed_post_seconds": 20.00000000008731,
+      "recorder_finalized": true,
+      "pad_clear": true
+    },
+    {
+      "case": "wrong-selection",
+      "returncode": 2,
+      "hops": 0,
+      "dependent_crossings": 0,
+      "fixed_post_seconds": null,
+      "recorder_finalized": true,
+      "pad_clear": true
+    },
+    {
+      "case": "uncertain-hop-observer-refusal",
+      "returncode": 2,
+      "hops": 1,
+      "dependent_crossings": 0,
+      "fixed_post_seconds": 20.00000000008731,
+      "recorder_finalized": true,
+      "pad_clear": true
+    },
+    {
+      "case": "missing-startup-caption",
+      "returncode": 2,
+      "hops": 0,
+      "dependent_crossings": 0,
+      "fixed_post_seconds": null,
+      "recorder_finalized": true,
+      "pad_clear": true
+    }
+  ],
+  "scope": "Real orchestration with fake I/O/clock only; observer data/physics/native/movie execution remain separate."
+}

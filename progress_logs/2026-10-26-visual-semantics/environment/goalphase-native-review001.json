@@ -1,0 +1,165 @@
+{
+  "status": "bounded-offline-source-and-original-packet-review",
+  "prior_native_output": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/launch-source-joins-001/native-launch-joins.json",
+  "elf": "/home/nickgregory/d1-strikes-20261008/game/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf",
+  "elf_expected_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "whole_ELF_or_media_rehashed": false,
+  "rows": [
+    {
+      "frame": 98,
+      "connection": 1,
+      "time": 1793085166.575125,
+      "service_token": "01a41bb3b8a6063e",
+      "payload_sha256": "9b75434fa63dcafc77fed73c1b9160e62b695c623b1f78a2a00c4d9c8c86606a",
+      "consumed_bits": 58370,
+      "zero_padding_bits": 6,
+      "load": {
+        "goal_phase": 2,
+        "reference_unknown00": 1,
+        "reference_index": 113,
+        "reference_hash": 3941344053
+      },
+      "character_paths": [
+        "root+8[0]+250+0+18"
+      ]
+    },
+    {
+      "frame": 157,
+      "connection": 1,
+      "time": 1793085175.0816767,
+      "service_token": "01a41bb3b8a6063e",
+      "payload_sha256": "e2962d255599b89249e80d4590e9cf140f4635bf8c5b1cd941fa7e302dbfb825",
+      "consumed_bits": 13426,
+      "zero_padding_bits": 6,
+      "load": {
+        "goal_phase": 3,
+        "reference_unknown00": 1,
+        "reference_index": 113,
+        "reference_hash": 3941344053
+      },
+      "character_paths": []
+    },
+    {
+      "frame": 167,
+      "connection": 1,
+      "time": 1793085175.583185,
+      "service_token": "01a41bb3b8a6063e",
+      "payload_sha256": "786ff399008e85b30d09aad9edb7332aa38aaad11e59a46e2dcb60b6765fce90",
+      "consumed_bits": 13426,
+      "zero_padding_bits": 6,
+      "load": {
+        "goal_phase": 0,
+        "reference_unknown00": 1,
+        "reference_index": 113,
+        "reference_hash": 3941344053
+      },
+      "character_paths": []
+    }
+  ],
+  "schema_path": [
+    {
+      "handle": "808009ed",
+      "fields": [
+        {
+          "offset": "2e48",
+          "type": 1,
+          "bits": 0,
+          "nested_handle": "80800bd7"
+        }
+      ]
+    },
+    {
+      "handle": "80800bd7",
+      "fields": [
+        {
+          "offset": "21c8",
+          "type": 1,
+          "bits": 0,
+          "nested_handle": "80800bf9"
+        }
+      ]
+    },
+    {
+      "handle": "80800bf9",
+      "fields": [
+        {
+          "offset": "0",
+          "type": 3,
+          "bits": 3,
+          "nested_handle": "ffffffff"
+        },
+        {
+          "offset": "4",
+          "type": 1,
+          "bits": 0,
+          "nested_handle": "80800e0a"
+        }
+      ]
+    },
+    {
+      "handle": "80800e0a",
+      "fields": [
+        {
+          "offset": "0",
+          "type": 7,
+          "bits": 8,
+          "nested_handle": "ffffffff"
+        },
+        {
+          "offset": "4",
+          "type": 5,
+          "bits": 10,
+          "nested_handle": "ffffffff"
+        },
+        {
+          "offset": "8",
+          "type": 9,
+          "bits": 32,
+          "nested_handle": "ffffffff"
+        }
+      ]
+    }
+  ],
+  "native_windows": [
+    {
+      "start": "001d9f34",
+      "stop": "001d9f50",
+      "bytes": 28,
+      "sha256": "b8108e1003f38640fd1d69497bccd3cdf187d2a4e611d76f53937bba91acc744",
+      "raw_hex": "f821ff51f80100c0607d0000609f00004bfffd25307d00684809c571",
+      "disassembly": "section= va=0x10230 range=0x1d9f34:0x1d9f50\n0x001d9f34: f821ff51  stdu r1, -0xb0(r1)\n0x001d9f38: f80100c0  std r0, 0xc0(r1)\n0x001d9f3c: 607d0000  ori r29, r3, 0\n0x001d9f40: 609f0000  ori r31, r4, 0\n0x001d9f44: 4bfffd25  bl 0x1d9c68\n0x001d9f48: 307d0068  addic r3, r29, 0x68\n0x001d9f4c: 4809c571  bl 0x2764bc\n"
+    },
+    {
+      "start": "002764bc",
+      "stop": "002764e0",
+      "bytes": 36,
+      "sha256": "e577974bf883d2060e3d3608f7f2457ad93464106a5f3921946a7cae1f225688",
+      "raw_hex": "f821ff917c0802a6f8010080306300084bf64531e80100807c0803a6382100704e800020",
+      "disassembly": "section= va=0x10230 range=0x2764bc:0x2764e0\n0x002764bc: f821ff91  stdu r1, -0x70(r1)\n0x002764c0: 7c0802a6  mflr r0\n0x002764c4: f8010080  std r0, 0x80(r1)\n0x002764c8: 30630008  addic r3, r3, 8\n0x002764cc: 4bf64531  bl 0x1da9fc\n0x002764d0: e8010080  ld r0, 0x80(r1)\n0x002764d4: 7c0803a6  mtlr r0\n0x002764d8: 38210070  addi r1, r1, 0x70\n0x002764dc: 4e800020  blr\n"
+    },
+    {
+      "start": "001da20c",
+      "stop": "001da230",
+      "bytes": 36,
+      "sha256": "c5692597c3f41c7162cdd704e5c022b3b38db3e9022bdec1b432438d2a2ee67e",
+      "raw_hex": "4bf7bf6180e3000030bf508063e4000030df002080e7008480e700007ce903a64e9e0421",
+      "disassembly": "section= va=0x10230 range=0x1da20c:0x1da230\n0x001da20c: 4bf7bf61  bl 0x15616c\n0x001da210: 80e30000  lwz r7, 0(r3)\n0x001da214: 30bf5080  addic r5, r31, 0x5080\n0x001da218: 63e40000  ori r4, r31, 0\n0x001da21c: 30df0020  addic r6, r31, 0x20\n0x001da220: 80e70084  lwz r7, 0x84(r7)\n0x001da224: 80e70000  lwz r7, 0(r7)\n0x001da228: 7ce903a6  mtctr r7\n0x001da22c: 4e9e0421  bdnzctrl\n"
+    },
+    {
+      "start": "0057c4b0",
+      "stop": "0057c4dc",
+      "bytes": 44,
+      "sha256": "0cbf40f686e4077e7a96fbc28999c5979048c23abb16eaba2a48d53e34850149",
+      "raw_hex": "f821ff917c0802a6f80100806083000060a4000060c500004be31ac5e80100807c0803a6382100704e800020",
+      "disassembly": "section= va=0x10230 range=0x57c4b0:0x57c4dc\n0x0057c4b0: f821ff91  stdu r1, -0x70(r1)\n0x0057c4b4: 7c0802a6  mflr r0\n0x0057c4b8: f8010080  std r0, 0x80(r1)\n0x0057c4bc: 60830000  ori r3, r4, 0\n0x0057c4c0: 60a40000  ori r4, r5, 0\n0x0057c4c4: 60c50000  ori r5, r6, 0\n0x0057c4c8: 4be31ac5  bl 0x3adf8c\n0x0057c4cc: e8010080  ld r0, 0x80(r1)\n0x0057c4d0: 7c0803a6  mtlr r0\n0x0057c4d4: 38210070  addi r1, r1, 0x70\n0x0057c4d8: 4e800020  blr\n"
+    },
+    {
+      "start": "003adf8c",
+      "stop": "003ae118",
+      "bytes": 396,
+      "sha256": "d13f3f9d108aee92d17872176ff4721d95caafc55337cd569d4dfb4adea66455",
+      "raw_hex": "7c0802a6489eaa91f821ff71f80100a060be000088a40000386000007ca50774607f00002c05000088de000030a5fffd7cc607742c8500004c4233822f86000041820008386000012f030000409e004c419a013488640004987e000480640008907e00088064000c907e000c4bd81c95889e0000907e0010306400017c6407743084fffc987e00002c040000408200f89bfe0000480000f03066ffff2c030000408200604bfa2a212c030000418200d84bfa29c12c030000418200cc807e00083081007080be000c88de00047c6307b490a1007060c500004bfa2919887e0000306300017c6407743084fffc987e00002c040000408200909bfe0000480000883066fffe2c0300004082003c4bfa29f5309e00084bdaad7d2c03000041820068887e0000306300017c640774987e00003064fffc2c0300004082004c9bfe0000480000443066fffd2c03000040820038408600344bfe2f892c030000408200084837b241887e0000306300017c6407743084fffc987e00002c040000408200089bfe000038210090489ea970",
+      "disassembly": "section= va=0x10230 range=0x3adf8c:0x3ae118\n0x003adf8c: 7c0802a6  mflr r0\n0x003adf90: 489eaa91  bl 0xd98a20\n0x003adf94: f821ff71  stdu r1, -0x90(r1)\n0x003adf98: f80100a0  std r0, 0xa0(r1)\n0x003adf9c: 60be0000  ori r30, r5, 0\n0x003adfa0: 88a40000  lbz r5, 0(r4)\n0x003adfa4: 38600000  li r3, 0\n0x003adfa8: 7ca50774  extsb r5, r5\n0x003adfac: 607f0000  ori r31, r3, 0\n0x003adfb0: 2c050000  cmpwi r5, 0\n0x003adfb4: 88de0000  lbz r6, 0(r30)\n0x003adfb8: 30a5fffd  addic r5, r5, -3\n0x003adfbc: 7cc60774  extsb r6, r6\n0x003adfc0: 2c850000  cmpwi cr1, r5, 0\n0x003adfc4: 4c423382  cror cr0eq, cr0eq, cr1eq\n0x003adfc8: 2f860000  cmpwi cr7, r6, 0\n0x003adfcc: 41820008  beq 0x3adfd4\n0x003adfd0: 38600001  li r3, 1\n0x003adfd4: 2f030000  cmpwi cr6, r3, 0\n0x003adfd8: 409e004c  bne cr7, 0x3ae024\n0x003adfdc: 419a0134  beq cr6, 0x3ae110\n0x003adfe0: 88640004  lbz r3, 4(r4)\n0x003adfe4: 987e0004  stb r3, 4(r30)\n0x003adfe8: 80640008  lwz r3, 8(r4)\n0x003adfec: 907e0008  stw r3, 8(r30)\n0x003adff0: 8064000c  lwz r3, 0xc(r4)\n0x003adff4: 907e000c  stw r3, 0xc(r30)\n0x003adff8: 4bd81c95  bl 0x12fc8c\n0x003adffc: 889e0000  lbz r4, 0(r30)\n0x003ae000: 907e0010  stw r3, 0x10(r30)\n0x003ae004: 30640001  addic r3, r4, 1\n0x003ae008: 7c640774  extsb r4, r3\n0x003ae00c: 3084fffc  addic r4, r4, -4\n0x003ae010: 987e0000  stb r3, 0(r30)\n0x003ae014: 2c040000  cmpwi r4, 0\n0x003ae018: 408200f8  bne 0x3ae110\n0x003ae01c: 9bfe0000  stb r31, 0(r30)\n0x003ae020: 480000f0  b 0x3ae110\n0x003ae024: 3066ffff  addic r3, r6, -1\n0x003ae028: 2c030000  cmpwi r3, 0\n0x003ae02c: 40820060  bne 0x3ae08c\n0x003ae030: 4bfa2a21  bl 0x350a50\n0x003ae034: 2c030000  cmpwi r3, 0\n0x003ae038: 418200d8  beq 0x3ae110\n0x003ae03c: 4bfa29c1  bl 0x3509fc\n0x003ae040: 2c030000  cmpwi r3, 0\n0x003ae044: 418200cc  beq 0x3ae110\n0x003ae048: 807e0008  lwz r3, 8(r30)\n0x003ae04c: 30810070  addic r4, r1, 0x70\n0x003ae050: 80be000c  lwz r5, 0xc(r30)\n0x003ae054: 88de0004  lbz r6, 4(r30)\n0x003ae058: 7c6307b4  extsw r3, r3\n0x003ae05c: 90a10070  stw r5, 0x70(r1)\n0x003ae060: 60c50000  ori r5, r6, 0\n0x003ae064: 4bfa2919  bl 0x35097c\n0x003ae068: 887e0000  lbz r3, 0(r30)\n0x003ae06c: 30630001  addic r3, r3, 1\n0x003ae070: 7c640774  extsb r4, r3\n0x003ae074: 3084fffc  addic r4, r4, -4\n0x003ae078: 987e0000  stb r3, 0(r30)\n0x003ae07c: 2c040000  cmpwi r4, 0\n0x003ae080: 40820090  bne 0x3ae110\n0x003ae084: 9bfe0000  stb r31, 0(r30)\n0x003ae088: 48000088  b 0x3ae110\n0x003ae08c: 3066fffe  addic r3, r6, -2\n0x003ae090: 2c030000  cmpwi r3, 0\n0x003ae094: 4082003c  bne 0x3ae0d0\n0x003ae098: 4bfa29f5  bl 0x350a8c\n0x003ae09c: 309e0008  addic r4, r30, 8\n0x003ae0a0: 4bdaad7d  bl 0x158e1c\n0x003ae0a4: 2c030000  cmpwi r3, 0\n0x003ae0a8: 41820068  beq 0x3ae110\n0x003ae0ac: 887e0000  lbz r3, 0(r30)\n0x003ae0b0: 30630001  addic r3, r3, 1\n0x003ae0b4: 7c640774  extsb r4, r3\n0x003ae0b8: 987e0000  stb r3, 0(r30)\n0x003ae0bc: 3064fffc  addic r3, r4, -4\n0x003ae0c0: 2c030000  cmpwi r3, 0\n0x003ae0c4: 4082004c  bne 0x3ae110\n0x003ae0c8: 9bfe0000  stb r31, 0(r30)\n0x003ae0cc: 48000044  b 0x3ae110\n0x003ae0d0: 3066fffd  addic r3, r6, -3\n0x003ae0d4: 2c030000  cmpwi r3, 0\n0x003ae0d8: 40820038  bne 0x3ae110\n0x003ae0dc: 40860034  bne cr1, 0x3ae110\n0x003ae0e0: 4bfe2f89  bl 0x391068\n0x003ae0e4: 2c030000  cmpwi r3, 0\n0x003ae0e8: 40820008  bne 0x3ae0f0\n0x003ae0ec: 4837b241  bl 0x72932c\n0x003ae0f0: 887e0000  lbz r3, 0(r30)\n0x003ae0f4: 30630001  addic r3, r3, 1\n0x003ae0f8: 7c640774  extsb r4, r3\n0x003ae0fc: 3084fffc  addic r4, r4, -4\n0x003ae100: 987e0000  stb r3, 0(r30)\n0x003ae104: 2c040000  cmpwi r4, 0\n0x003ae108: 40820008  bne 0x3ae110\n0x003ae10c: 9bfe0000  stb r31, 0(r30)\n0x003ae110: 38210090  addi r1, r1, 0x90\n0x003ae114: 489ea970  b 0xd98a84\n"
+    }
+  ]
+}

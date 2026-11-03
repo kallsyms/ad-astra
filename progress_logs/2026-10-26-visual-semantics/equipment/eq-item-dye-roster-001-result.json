@@ -1,0 +1,193 @@
+{
+  "experiment_id": "eq-item-dye-roster-001",
+  "review_status": "pending_root_review",
+  "result": "qualified_causal_roster_consumer_scoped",
+  "semantic_cases": [
+    {
+      "id": "equipment.native.item.dye_color.roster",
+      "source_ids": [
+        "sym_bea630da444096034d651957",
+        "sym_b7cfc9c4f0e2d5e82e6bb7e8"
+      ],
+      "result": "qualified_causal_roster_consumer_scoped",
+      "claim": "For the same owned Scoutmail in the native character roster, instance Color567\u21923805\u2192567 on held channel0 changes the upper chest plate from dark to white to dark. The equipped Default Shader, item key/kind/model, all other dyes, appearance, level/Light and saved talents are held. Original full native roster cards differ solely in that Color and restore exactly.",
+      "limit": "Fresh roster-avatar consumer only. Channel is held and is not independently verified. No Character menu/peer/gameplay/import/API/MaterialVariant, shader-item or all-palette claim. Breathing/pose varies naturally; full-image pixel equality is not claimed.",
+      "experiment_id": "eq-item-dye-roster-001",
+      "evidence": "eq-item-dye-roster-001-result.json"
+    }
+  ],
+  "source_ids": [
+    "sym_bea630da444096034d651957",
+    "sym_b7cfc9c4f0e2d5e82e6bb7e8"
+  ],
+  "held_source_ids": [
+    "sym_641f471225a8d6e8d370a0e0"
+  ],
+  "context": {
+    "character": "titan-light8 /200000000ef35ec8, Titan Exo Male, level20/Light1/Power1",
+    "chest_key": "60000019d457a789",
+    "raw_kind": 32979,
+    "public_hash": 248874959,
+    "arrangement": 197,
+    "shader": "Default Shader, raw36208, equipped key held",
+    "channel": 0,
+    "colors": [
+      567,
+      3805,
+      567
+    ],
+    "authored_channel_hash": 662199250,
+    "authored_palette_hashes": [
+      2549587629,
+      4233363990,
+      2549587629
+    ],
+    "avatar_surface": "Fresh native00ce roster card80801954, field4.6[3].0.5[0].0.1",
+    "native_equipment_record": "8080183c with six808046bc dye pairs. Channel is biased signed8; Color is a biased signed16 palette selector, not an RGB triplet."
+  },
+  "controls": {
+    "setup": "Three independent stopped DB clones from the same closed prepared fixturebb93b3d6\u2026. A/A2 contain a single channel0 override equal to the authored Scoutmail default; B changes only its Color to the authored same-channel Chatterwhite palette. No shader selection or grant.",
+    "legal_definition_context": "Scoutmail has that default channel and no lockedDyes. The pinned Chatterwhite definition supplies palette3805 for the same channel. Default Shader remains equipped, so only the instance override changes.",
+    "native_lifetimes": "Three fresh owned custom RPCS3 processes, same profile/runtime/configuration. Native title Cross, NotNow Circle and identical Titan-hover input; no login to Orbit, equip, reward or gameplay action.",
+    "native_liveness": "The native cursor moves onto the Titan and displays Select Character/Log In, alongside actual roster request/response and visible avatar.",
+    "original_baseline": "Original DB7080bb56\u2026 remains untouched throughout the isolated clones. Both containers stopped and config/launcher/stale probe request restored after A2."
+  },
+  "original_native_requests": [
+    {
+      "phase": "A",
+      "frame_order": 10,
+      "context": 5,
+      "payload_hex": "00ce44000000007bad13f0"
+    },
+    {
+      "phase": "B",
+      "frame_order": 10,
+      "context": 5,
+      "payload_hex": "00ce44000000007bad13f0"
+    },
+    {
+      "phase": "A2",
+      "frame_order": 10,
+      "context": 5,
+      "payload_hex": "00ce44000000007bad13f0"
+    }
+  ],
+  "original_native_cards": [
+    {
+      "phase": "A",
+      "frame_order": 11,
+      "conn_index": 0,
+      "context": 5,
+      "parent_key": "4000000007bad13f",
+      "sequence": 0,
+      "flags": 1,
+      "body_bytes": 950,
+      "body_sha256": "90c0f56aa9317ec2d7c1df2749c25fd1d7e1d58fd963ce917b04667af8b56fab"
+    },
+    {
+      "phase": "B",
+      "frame_order": 11,
+      "conn_index": 0,
+      "context": 5,
+      "parent_key": "4000000007bad13f",
+      "sequence": 0,
+      "flags": 1,
+      "body_bytes": 950,
+      "body_sha256": "55eee2a71b428392a5a1aad3b0183e0a20e3ea77fe1f60b829cde05a8c6effaf"
+    },
+    {
+      "phase": "A2",
+      "frame_order": 11,
+      "conn_index": 0,
+      "context": 5,
+      "parent_key": "4000000007bad13f",
+      "sequence": 0,
+      "flags": 1,
+      "body_bytes": 950,
+      "body_sha256": "90c0f56aa9317ec2d7c1df2749c25fd1d7e1d58fd963ce917b04667af8b56fab"
+    }
+  ],
+  "native_full_card_A_to_B": [
+    {
+      "path": "/4/value/6/value/3/0/value/5/value/0/0/value/1/value",
+      "before": 33335,
+      "after": 36573
+    }
+  ],
+  "native_full_card_A2_equals_A": true,
+  "database_visual_A_to_B": [
+    {
+      "path": "/0/state/0/color",
+      "before": 567,
+      "after": 3805
+    }
+  ],
+  "database_visual_A2_equals_A": true,
+  "all_other_closed_tables_held": true,
+  "closed_database_lifecycle_changes": "Only activity_sessions, login_sessions, login_session_keys and resource_sequences differ in addition to the intended item_visual_state row. These are separately preserved; no full DB-byte restoration across native login lifetimes is claimed.",
+  "screenshots": [
+    {
+      "path": "A/864-roster-dye-A-Titan-hover/002-wait.png",
+      "sha256": "69d392af4ec2ce3d9f541ec8f2abfefdd3316c9b15c0d06923f0252caade6f7f"
+    },
+    {
+      "path": "B/867-roster-dye-B-Titan-hover/002-wait.png",
+      "sha256": "90b1c1c2c11ea8c46fb12bcfddf525bb8d4878cdf9497059006da9bafb13fe3a"
+    },
+    {
+      "path": "A2/870-roster-dye-A2-Titan-hover/002-wait.png",
+      "sha256": "f206cb46b90abbccaf542e13f158cec902307e1ac312e860419190572f82c6a4"
+    }
+  ],
+  "frozen_traces": [
+    {
+      "path": "A/traces/decrypted_bap.jsonl",
+      "sha256": "03c0e42597bd05443c76064692fbc9393959ffe08539c52467a7141a1080a140",
+      "bytes": 37824
+    },
+    {
+      "path": "B/traces/decrypted_bap.jsonl",
+      "sha256": "9a7a332bf18edc42121085f3cdc33ce42480a4b8959727214bdc38a9007267e4",
+      "bytes": 31826
+    },
+    {
+      "path": "A2/traces/decrypted_bap.jsonl",
+      "sha256": "7864aa58d2a9b2501f2ef123889f0f6189ec424ca40c052a86d90ce240da9c32",
+      "bytes": 34828
+    }
+  ],
+  "runtime": {
+    "rpcs3_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "server_sha256": "f40c003a0daf440e32fcbfad958cab11d549bf76e6755e0f4b7ddf81a8fc0333",
+    "elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "config_sha256": "921091eb545a0591cebe45580df57d7fd52bb351b9217daa084b901ea0c0425c",
+    "actual_modes": "Vulkan RTX3060Ti; LLVM PPU and SPU. Quoted Audio.Renderer Null and actual Backend:Null line verified independently in each phase. No audio effect or stall-cause claim.",
+    "build_policy": "No additional serving build or production mutation. Existing private variant served the ordinary roster path; its mutation ticker request was disabled and never used in this trial."
+  },
+  "source_review": "re-dye-consumers-001/source-review.json",
+  "plan": "re-dye-consumers-001/proposed-roster-contrast.json",
+  "wire_and_database_evidence": "eq-item-dye-roster-001-wire-evidence.json",
+  "archive": {
+    "files_verified": 87,
+    "bytes": 31084394,
+    "pngs": 31,
+    "manifest_sha256": "0e7144cbd872ad8c3c64daf2f6ead85abe581a12b9f58786f347b7accca4419a",
+    "readonly_originals": true,
+    "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-005/dye-roster-001"
+  },
+  "nas_snapshot": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-005/dye-roster-001",
+  "restoration_receipt": "dye-roster-restoration-receipt.json",
+  "input_qualification_limits": [
+    "The first preparation attempt failed at mkdir permission before any fixture directory or mutation; the stopped owned-host preparation then succeeded under existing host privileges.",
+    "Phase A standard input flow862 completed, then an independent rg read failed because rg is absent inside the client image. Its original screenshots establish the successful Cross; it was not repeated.",
+    "Each fresh emulator required explicit owned Experimental Build Warning confirmation. The first window-activation request was unsupported by the headless WM, but targeted Left/Return accepted the dialog and PINE/game progression confirmed the result. No game input was inferred from that UI receipt."
+  ],
+  "limits": [
+    "Fresh roster-avatar consumer only. Channel is held and is not independently verified. No Character menu/peer/gameplay/import/API/MaterialVariant, shader-item or all-palette claim. Breathing/pose varies naturally; full-image pixel equality is not claimed.",
+    "These fresh-roster results do not promote the prior insensitive Character-menu observations or prove live world/peer dye consumption.",
+    "Existing unearned level20/history/gear preparations are inherited from the disclosed closed fixture and held; no new earning/progression action occurred.",
+    "No independent Channel, default/locked/shader precedence, public hash delivery, all armor or all palette contract is claimed."
+  ],
+  "completed_utc": "2026-10-27T11:23:47.961528+00:00"
+}

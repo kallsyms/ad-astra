@@ -1,0 +1,64 @@
+0044fe00 7c0802a6 mflr     r0
+0044fe04 48948c0d bl       0xd98a10
+0044fe08 f821ff61 stdu     r1, -0xa0(r1)
+0044fe0c f80100b0 std      r0, 0xb0(r1)
+0044fe10 60660000 ori      r6, r3, 0
+0044fe14 38600000 li       r3, 0
+0044fe18 609f0000 ori      r31, r4, 0
+0044fe1c 607e0000 ori      r30, r3, 0
+0044fe20 80a60080 lwz      r5, 0x80(r6)
+0044fe24 2c050000 cmpwi    r5, 0
+0044fe28 4182000c beq      0x44fe34
+0044fe2c 7fc62814 addc     r30, r6, r5
+0044fe30 33de0080 addic    r30, r30, 0x80
+0044fe34 7bde0020 clrldi   r30, r30, 0x20
+0044fe38 2c1e0000 cmpwi    r30, 0
+0044fe3c 418200bc beq      0x44fef8
+0044fe40 809f0000 lwz      r4, 0(r31)
+0044fe44 607b0000 ori      r27, r3, 0
+0044fe48 2c84ffff cmpwi    cr1, r4, -1
+0044fe4c 2c040000 cmpwi    r4, 0
+0044fe50 4c423382 cror     cr0eq, cr0eq, cr1eq
+0044fe54 418200a0 beq      0x44fef4
+0044fe58 809f0008 lwz      r4, 8(r31)
+0044fe5c 2c04ffff cmpwi    r4, -1
+0044fe60 41820094 beq      0x44fef4
+0044fe64 83be0000 lwz      r29, 0(r30)
+0044fe68 607c0000 ori      r28, r3, 0
+0044fe6c 2c1d0000 cmpwi    r29, 0
+0044fe70 40810034 ble      0x44fea4
+0044fe74 63da0000 ori      r26, r30, 0
+0044fe78 307a0004 addic    r3, r26, 4
+0044fe7c 63e40000 ori      r4, r31, 0
+0044fe80 78630020 clrldi   r3, r3, 0x20
+0044fe84 4bd4ab1d bl       0x19a9a0
+0044fe88 2c030000 cmpwi    r3, 0
+0044fe8c 40820068 bne      0x44fef4
+0044fe90 339c0001 addic    r28, r28, 1
+0044fe94 335a0014 addic    r26, r26, 0x14
+0044fe98 7c1de000 cmpw     r29, r28
+0044fe9c 4181ffdc bgt      0x44fe78
+0044fea0 83be0000 lwz      r29, 0(r30)
+0044fea4 2c1d0002 cmpwi    r29, 2
+0044fea8 4182004c beq      0x44fef4
+0044feac 7ba326e4 sldi     r3, r29, 4
+0044feb0 7ba41764 sldi     r4, r29, 2
+0044feb4 30bd0001 addic    r5, r29, 1
+0044feb8 7c632014 addc     r3, r3, r4
+0044febc 3b600001 li       r27, 1
+0044fec0 7c7e1814 addc     r3, r30, r3
+0044fec4 90be0000 stw      r5, 0(r30)
+0044fec8 78630020 clrldi   r3, r3, 0x20
+0044fecc 809f0000 lwz      r4, 0(r31)
+0044fed0 90830004 stw      r4, 4(r3)
+0044fed4 809f0004 lwz      r4, 4(r31)
+0044fed8 90830008 stw      r4, 8(r3)
+0044fedc 809f0008 lwz      r4, 8(r31)
+0044fee0 9083000c stw      r4, 0xc(r3)
+0044fee4 809f000c lwz      r4, 0xc(r31)
+0044fee8 90830010 stw      r4, 0x10(r3)
+0044feec 809f0010 lwz      r4, 0x10(r31)
+0044fef0 90830014 stw      r4, 0x14(r3)
+0044fef4 63630000 ori      r3, r27, 0
+0044fef8 382100a0 addi     r1, r1, 0xa0
+0044fefc 48948b64 b        0xd98a60

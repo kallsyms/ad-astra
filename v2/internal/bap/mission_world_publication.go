@@ -12,44 +12,49 @@ type missionSequencePublication struct {
 }
 
 type missionCinematicPublication struct {
-	index int
-	state CinematicSensorState
-	// An observed Ended incident may follow a partially written activation.
-	// Its frozen sample survives restoration of an earlier Idle baseline.
-	pendingActivation *int32
+	index  int
+	state  CinematicSensorState
+	intent cinematicCommandIntent
+	// The owning command fixes this sample on first preparation. Transport
+	// rebasing and feedback after a partial write retain the same activation.
+	activation *int32
 }
 
 // Cinematic starts use the final sensor publication tick even before gameplay
 // time begins. The two Guardian captures contain eight independent starts at
-// header-1; Stopping retains that activation and Retired clears its sample.
+// header-1. Explicit stop intent retains that activation; clear intent resets
+// its sample. These policies do not interpret numeric wire revisions.
 func (s missionPublicationStage) bindCinematicPublications(records []orderedInitialSensorRecord, prior map[StorySensorKey]missionSensorState, publication uint32) (map[StorySensorKey]missionSensorState, error) {
 	if publication == 0 || publication-1 > math.MaxInt32 || prior == nil {
 		return nil, fmt.Errorf("cinematic stage lacks a valid clock or preceding authority")
 	}
 	changed := make(map[StorySensorKey]missionSensorState, len(s.cinematics))
-	for _, command := range s.cinematics {
+	for index := range s.cinematics {
+		command := &s.cinematics[index]
 		if command.index < 0 || command.index >= len(records) || records[command.index].Key.Variant != 6 {
 			return nil, fmt.Errorf("cinematic stage has invalid record index")
 		}
 		key := records[command.index].Key
 		next := command.state
 		old, exists := prior[key].(CinematicSensorState)
-		switch next.Phase {
-		case CinematicPlaying:
-			if exists && old.Phase == CinematicPlaying {
-				next.Unknown00 = old.Unknown00
-			} else {
-				next.Unknown00 = int32(publication - 1)
+		switch command.intent {
+		case cinematicStart:
+			// The owning command/whole-write plan authorizes this start. Its
+			// frozen publication tick is stable across retries; a wire flag is
+			// not evidence that a different command may reuse an activation.
+			if command.activation == nil {
+				command.activation = resourcePointer(int32(publication - 1))
 			}
-		case CinematicStopping:
-			if exists && (old.Phase == CinematicPlaying || old.Phase == CinematicStopping) {
+			next.Unknown00 = *command.activation
+		case cinematicStop:
+			if command.activation != nil {
+				next.Unknown00 = *command.activation
+			} else if exists && (old.Unknown08 || len(old.Unknown18) != 0) {
 				next.Unknown00 = old.Unknown00
-			} else if command.pendingActivation != nil {
-				next.Unknown00 = *command.pendingActivation
 			} else {
 				return nil, fmt.Errorf("cinematic stop lacks its activation")
 			}
-		case CinematicRetired:
+		case cinematicClear:
 			next.Unknown00 = 0
 		}
 		record, err := missionCommandRecord(next, bitAt(records[command.index].Data, 0) != 0)

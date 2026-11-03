@@ -1,0 +1,23 @@
+{
+  "id": "tower-native-fallback-independent007",
+  "source_pins": {
+    "v2/internal/bap/tower_native_fallback.go": "98ed723b51af4926455882238e9000aa75c6ddb16b8558441fe03650d2b7dd2a",
+    "v2/internal/bap/tower_shared_state.go": "d8c16b29b5e6de45c6e66c08efc8f3070e6d0b22b5cb72d4f226cd6449471d2c",
+    "v2/internal/bap/tower_native_fallback_test.go": "00576858a986089ec6c863476d3c09a4d8527fe61e3324a27a2b026bc750ea51"
+  },
+  "successor": "005 differs from reviewed004 only by two leading-error-string lowercase fixes; inverse verified byte-identical004 shared-state pin",
+  "verdict": "No concrete blocker in bounded lock/admission source review.",
+  "checks": [
+    "towerMu precedes registry snapshot then room.mu, matching bindTowerStream. No Session.mu taken under room.mu.",
+    "Concurrent registration either is included in snapshot or binds after main new-room pointer installation.",
+    "Existing streams/admissions/pendingAdmissions/published reservation/wire identity reservations refuse before mutations.",
+    "Production handleSelectedAccount calls observeResourceJoin first: exact service lease, selected account/character and generation are validated.",
+    "Exact repeated admission/profile stays idempotent; new guest names actual offered native host, rechecked at final admission."
+  ],
+  "tests_read": "Concurrent register/bind, provisional-only split, existing ownership/refusal, wrong host and actual writer profile tests inspected. No independent execution.",
+  "limits": [
+    "Read-only review; no test/race/build pass claimed by reviewer.",
+    "Detached Store=nil fixtures are not production authentication evidence.",
+    "Root owns numerical profile policy interpretation."
+  ]
+}

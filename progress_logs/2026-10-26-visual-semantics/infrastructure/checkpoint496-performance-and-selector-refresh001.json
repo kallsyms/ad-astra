@@ -1,0 +1,47 @@
+{
+  "id": "checkpoint496-performance-and-selector-refresh001",
+  "created_utc": "2026-11-03T04:17:18.390535+00:00",
+  "root_reviews": [
+    491,
+    492,
+    493,
+    494,
+    495,
+    496
+  ],
+  "changes": [
+    {
+      "case_id": "actors::go.bap.SquadMemberSelection.CandidateSet",
+      "before": "inconclusive",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "actors::go.bap.ActorFilterPredicate.Actor",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "actors::enum.ActorCommandKeySchema.9",
+      "before": "not-run",
+      "after": "verified-causal"
+    }
+  ],
+  "counts": {
+    "verified-observational": 495,
+    "verified-causal": 280,
+    "not-run": 2441,
+    "inconclusive": 19,
+    "eligible_pending_rows": 19
+  },
+  "refresh_checks": {
+    "case_ids_held": 3235,
+    "frozen_declarations": 8599,
+    "master_input_hashes": 62,
+    "historical_overlays": 20
+  },
+  "limits": [
+    "CandidateSet and Actor filter are bounded named-role observations, not successful alternative/null contrasts.",
+    "Key9 causal result is one installed task6 recipient, no animation-name or universal mapping.",
+    "Crota Kills production-fix acceptance does not change other statistics grades."
+  ]
+}

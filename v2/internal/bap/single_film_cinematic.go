@@ -6,10 +6,10 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
-// singleFilmPostgame is the terminal lifetime phase of an installed one-movie
-// activity. Existing cinematic publication qualifies phase8 as the terminal
-// lifetime; its use for these single-film dependencies still requires native
-// validation.
+// singleFilmPostgame is the terminal lifetime phase used by installed one-movie
+// activities. Hero's Return203 has an observed phase8 publication after film
+// retirement and before return to Orbit. Other single-film dependencies and
+// independent phase8 control remain unverified.
 const singleFilmPostgame = ActivityLifetimePhase(8)
 
 // singleFilmCinematic describes an installed activity whose whole mission is
@@ -104,7 +104,7 @@ func (film singleFilmCinematic) initial(scene packageSceneDefinition) ([]namedSe
 	if scene.MapBubble == film.MapBubble && scene.StateIndex == 1 {
 		commands = append(commands, storySensorCommand{Role: 1, Registry: film.Movie,
 			Name: film.SensorName, Family: 6,
-			State: CinematicSensorState{Phase: CinematicIdle, Source: nullSensorReference(), Team: -1}})
+			State: CinematicSensorState{Revision: cinematicInitialRevision, Source: nullSensorReference(), Team: -1}})
 	}
 	return annotations, commands, nil
 }

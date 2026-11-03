@@ -1,0 +1,52 @@
+--- a/p12_readonly_observe.py
++++ b/p12_readonly_observe_v2.py
+@@ -44,22 +44,46 @@
+     mapping = client.read('read32', 0x01B294F0)
+     if not 0x10000 <= mapping < 0x70000000 - 0x10100:
+         raise RuntimeError('local player mapping pointer outside range')
+-    datum = client.read('read32', actor['address'] - 0x90 + 0x4C)
++    # Reuse the accepted P07 native-player join, not the actor-entity row.
++    owner_mapping, players, stride = client.read_many(
++        [('read32', address) for address in (0x01A1D714, 0x01A1D728, 0x01A1D72C)])
++    if (stride != 0x1B0 or not 0x60000000 <= players < 0x68000000
++            or not 0x30000000 <= owner_mapping < 0x70000000 or owner_mapping % 4):
++        raise RuntimeError('native player pool layout changed')
++    handles = client.read_many([('read32', owner_mapping + 8 + index * 4) for index in range(20)])
++    matches = [index for index, handle in enumerate(handles) if handle == state['owner']]
++    if len(matches) != 1 or matches[0] >= 16:
++        raise RuntimeError('owned generation lacks unique native player row')
++    player = players + matches[0] * stride
++    identity = client.read_many([('read8', player + 4), ('read64', player + 8),
++                                ('read64', player + 0x18), ('read32', player + 0x4C)])
++    if identity[2] != 0x2000000021F35EC8:
++        raise RuntimeError('native player character differs from the owned fixture')
++    datum = identity[3]
+     reverse = client.read('read32', mapping + 0xCC)
+     membership = client.read('read8', mapping + (datum & 0xFFFF) + 0xD4)
+     if datum == 0xFFFFFFFF or reverse != datum or membership != 1:
+         raise RuntimeError('full player datum/local cache index join failed')
+     cache = cache_snapshot(client)
+     after = probe.guard(state)
++    roots_after = client.read_many(
++        [('read32', address) for address in (0x01A1D714, 0x01A1D728, 0x01A1D72C)])
++    identity_after = client.read_many([('read8', player + 4), ('read64', player + 8),
++                                      ('read64', player + 0x18), ('read32', player + 0x4C)])
+     if (client.read('read32', 0x01B294F0) != mapping
+-            or client.read('read32', after['actor']['address'] - 0x90 + 0x4C) != datum):
++            or roots_after != [owner_mapping, players, stride] or identity_after != identity
++            or client.read('read32', owner_mapping + 8 + matches[0] * 4) != state['owner']):
+         raise RuntimeError('local cache mapping moved during observation')
+     return dict(start_unix=started, end_unix=time.time(), process=process_identity(),
+                 owner=state['owner'], resource_handle=state['resource_handle'],
+                 component=component, actor=actor, limits=state['limits'],
+                 raw_damage_words=words, damage_fractions=damage, cache=cache,
+                 cache_join=dict(local_index=0, cache_base=VITALS, mapping=mapping,
+-                                actor_player_datum=datum, reverse_player_datum=reverse,
++                                native_player_datum=datum, reverse_player_datum=reverse,
++                                native_player_row=player, native_player_pool=players,
++                                owner_mapping=owner_mapping, owner_pool_index=matches[0],
++                                character_key_hex=f"{identity[2]:016x}",
++                                hardware_sha256=hashlib.sha256(identity[1].to_bytes(8, "big")).hexdigest(),
+                                 forward_local_membership=membership))
+ 
+ 

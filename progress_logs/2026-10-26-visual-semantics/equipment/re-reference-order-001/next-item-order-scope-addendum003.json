@@ -1,0 +1,30 @@
+{
+  "status": "scope_and_offset_clarification_before_adjudication",
+  "supersedes_ambiguous_phrase_in": "next-item-order-source-contract002.json/current_producer",
+  "correct_counter_scope": "Per character. Account is only authorization/container scope, not the allocation-key scope.",
+  "db_key": "character_inventory_state PRIMARY KEY(character_id), foreignkeycharacters(id); allocateItemOrderTx receives cid and updates only this key.",
+  "actual_read": "Store.NextItemOrder(ctx,cid) joins s.character_id=c.id and restricts c.id=cid. The additional (?=empty OR c.account_id=Store.accountID) predicate restricts access to that character; it does not share the counter across account characters.",
+  "actual_caller": "loadCharacterInvestmentState(ctx,store,cid) obtains store.Character(ctx,cid), calls Store.NextItemOrder(ctx,cid), and assigns that result. BuildCharacterInvestmentResources carries it in the selected child keyed by state.Character.RuntimeKeyHex; account.ParentKeyHex keys only the outerInvestmentparent.",
+  "actual_wire": [
+    {
+      "frame": 9445,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "child_token": "eb4b8439",
+      "child_key": "200000000ef35ec8",
+      "body_bytes": 7247
+    },
+    {
+      "frame": 9624,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "child_token": "eb4b8439",
+      "child_key": "200000000ef35ec8",
+      "body_bytes": 7247
+    }
+  ],
+  "native_scope": "Context virtual+44 gives the selected-character native row. Header address is selected+30; the counter operations address exactly this row, without account-container arithmetic.",
+  "entry_offset": "Callee r25 is header=selected+30. r28=r25+slot*20. Nativeentrybase=r28+8. Store109cd78 at r28+1c is therefore entrybase+14; header load/increment use r25+0.",
+  "source_name_basis": "Independent exact DBkey, senderkey, receivedselectedrow and allocator arithmetic support per-character allocation ordinal; the containing Go type name is not the evidence.",
+  "unchanged_limits": "Source-only proposal; no guest-local invocation, header-only pixelcausality, count/capacity, wrap/overflow or aliases are promoted."
+}

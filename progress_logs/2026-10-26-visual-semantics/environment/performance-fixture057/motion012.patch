@@ -1,0 +1,58 @@
+--- once057.py before motion012
++++ once057.py motion012
+@@ -78,14 +78,15 @@
+     require(physics['uuid'] == 'PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a' and
+             physics['physics']['owner'] == n['guardian'] and
+             physics['address'] == n['player']['address'] and
+-            math.dist(physics['position'], SUPPORT) <= .5,
+-            'owned physical standing qualification differs')
++            physics['camera']['camera_mode'] == 4 and
++            len(physics['position']) == 3 and all(math.isfinite(value) for value in physics['position']),
++            'owned playable physical identity differs')
+     return actor, performance
+ 
+ 
+ def qualification(q):
+-    require(q['status'] == 'standing-responsive-owned192' and not q.get('offline_fixture', False),
+-            'actual normal-admission owned192 standing/response qualification required')
++    require(q['status'] == 'owned-responsive192' and not q.get('offline_fixture', False),
++            'actual normal-admission owned192 physical/response qualification required')
+     require({'native', 'physics', 'inspect', 'support', 'responsive', 'runtime_env', 'recording_preflight'} <= q['files'].keys(),
+             'complete actual qualification originals required')
+     for item in q['tool_pins']:
+@@ -129,8 +130,14 @@
+ def same_physics(before, after):
+     require(before['address'] == after['address'] and before['uuid'] == after['uuid'] and
+             all(before['physics'][key] == after['physics'][key] for key in ('owner', 'component', 'body')) and
+-            math.dist(before['position'], after['position']) <= .05,
+-            'owned rigid body or standing position changed')
++            before['camera']['camera_mode'] == after['camera']['camera_mode'] == 4,
++            'owned playable rigid body changed')
++    # No pose intervention occurs in this trial. Enemy-induced movement is
++    # diagnostic context, not an ownership or target Task/State prerequisite.
++    distance = math.dist(before['position'], after['position'])
++    require(math.isfinite(distance), 'invalid physical position observation')
++    return dict(before=before['position'], after=after['position'], displacement_meters=distance,
++                role='observational only; motion limits visible causality')
+ 
+ 
+ def final_receipt(record, request, digest):
+@@ -282,7 +289,8 @@
+         require(len(native) == 1, 'one exact idle native record required')
+         physics = self.physics('fresh-physics.json')
+         idle(fresh, native[0], physics)
+-        same_native(self.q['_native'], native[0]); same_physics(self.q['_physics'], physics)
++        same_native(self.q['_native'], native[0])
++        save(self.output / 'fresh-physics-motion.json', same_physics(self.q['_physics'], physics))
+         self.run('client', 'python3', '/run/tools/rpcs3ctl.py', 'screenshot', '--full-screen',
+                  '/run/' + str((self.output / 'before.png').relative_to(ROOT)))
+         # NAS destination and ffmpeg availability are checked before the command.
+@@ -309,7 +317,7 @@
+                 final_native = rows(self.output / 'last-idle.jsonl')
+                 require(len(final_native) == 1, 'one last idle record required')
+                 same_native(native[0], final_native[0])
+-                same_physics(physics, self.physics('last-physics.json'))
++                save(self.output / 'last-physics-motion.json', same_physics(physics, self.physics('last-physics.json')))
+                 require(recorder.poll() is None and observer.poll() is None,
+                         'evidence window ended before command; no command')
+                 self.request('publish')

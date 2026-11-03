@@ -1,0 +1,61 @@
+{
+  "id": "identity-capacity-consumer036-source-boundary",
+  "date": "2026-10-31",
+  "status": "Finite native cache/callback binding; CharacterCapacity visible meaning still unresolved",
+  "case": "identity::identity.roster.capacity",
+  "wire_source_id": "sym_ee405677a244a0ad542abcc4",
+  "native_source_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "scope": "Read-only exact known static source, selected call targets and local caller contexts. No native runtime, heap read, function call, memory/DB/wire mutation or new comparison.",
+  "raw4_class1_pool": {
+    "selector": "0047c8b8 rawtype4\u21920047cb70, class1 entry01304ef4\u21920047cbc4",
+    "rows_from_manager": "0x26a68",
+    "reserved_rows": 1,
+    "row_stride": "0x6db8",
+    "schema_reference_global": "018eb698",
+    "schema_reference_points_to": "01bc1850",
+    "runtime_schema_word_read": false,
+    "expected_account_schema": "808018c7 per prior exact resource/descriptor association; this static followup does not independently read the live pool header",
+    "limit": "Reserved pool capacity1 is native storage allocation, separate from received account+60 scalar and DB creation policy3."
+  },
+  "exact_create_callback_binding": {
+    "component": "Existing CUI bootflow user-advance callback00790588 gets controller via0035d4bc\u2192service context+1e94 and current flow value via0035d414\u2192context+1e90.",
+    "installed_controller": "00369274/78 installs character-start object+48 through0035d484\u21920035c1cc.",
+    "controller_interface": "Secondary vtable013e8d94 has adjustment-48 metadata, slot18\u2192OPD01855e68/code00369568; slot1c\u2192OPD01855e78/code003695d8.",
+    "advance": "00369568 accepts flow40/38/39 and tests interface+0c internal state; previous5 transitions to6 via interface+10.",
+    "back": "003695d8 accepts flow41 and previous6 transitions to4.",
+    "update": "003692f4 uses internal object+60/+64 state. State5 requests native transition28, which exact normalizer maps to40; state6 requests29\u219241.",
+    "labels": "A consecutive static flow-name table at012f9344 has index40 pointing to character selection and41 to character creation. No dynamic flow-value sample was taken.",
+    "limit": "Controller object+60 is internal phase, not typed account+60 CharacterCapacity. Constants3 in this state machine are phases, not proved character-slot limits."
+  },
+  "empty_roster_prerequisite": {
+    "call": "00369460\u21920035d1cc",
+    "resource_path": "0035d29c gets manager0047c1a0;0035d2b4 calls0007ddb0 (literal0);0035d2c4 sets rawtype3;0035d2c8 calls0047e3cc with class0 and resolved account key.",
+    "field": "On a valid returned roster record,0035d2d4 reads+8 membership count; zero yields creation branch, nonzero selection branch. Missing prerequisites retain conservative creation default.",
+    "limit": "This is the rawtype3 roster count path, not rawtype4/class1 account+60. It establishes empty-roster entry behavior only, not max slots or a positive CharacterCapacity witness."
+  },
+  "remaining_typed_account_route": {
+    "lookup": "Exact generic0047e3cc static BL scan yields117 candidate sites;15 have nearby rawtype4 literal. Constant helper bodies distinguish class1 from classes0/3/4 before any field attribution.",
+    "const_wrapper": "002aee1c returns rawtype4/class1 account via0047e3cc; exact wrapper has11 direct BL sites. No immediate account+60 read was qualified in those bounded contexts.",
+    "current_account_interface": "002a1bdc resolves an account key then calls002aee1c. Its OPD01852e30 appears at013e783c in an interface table. It has no direct BL callers in the fixed image; a virtual consumer remains unresolved.",
+    "missing_edge": "A true typed account+60 read through that interface or another exact account reader, joined to a visible/supporting policy recipient.",
+    "no_global_absence": "Candidate scans are not exhaustive semantic usage proofs; indirect/inlined/delegated paths remain possible."
+  },
+  "history_and_corrections": [
+    "Prior root152 wire2/3/2 unchanged Create surface remains inconclusive; no repetition proposed.",
+    "Wrong-address Ghidra probe018fb698 and unrelated0035d494 probe were investigative exclusions only; final schema-global address is computed from lis399 plus signed-18792 as018eb698, and current-flow getter is0035d414. Neither excluded probe supports a claim.",
+    "Earlier native field/property nomenclature and immutable captures remain untouched."
+  ],
+  "decision": "No new sensitive condition is established. Keep CharacterCapacity unverified and the lane stopped. The next source target is the actual virtual account+60 recipient; do not substitute pool allocation1, controller phase3 or DB policy3.",
+  "evidence": {
+    "windows": "qualified-windows014.json",
+    "local_candidate_receipts": [
+      "exact-call-candidates004.json",
+      "controller-candidates005.json",
+      "state-setter-candidates010.json",
+      "typed-lookup-candidates011.json",
+      "account-getter-call-candidates012.json",
+      "current-account-candidates013.json"
+    ],
+    "readonly_query_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/capacity-consumer036"
+  }
+}

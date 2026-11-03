@@ -40,14 +40,14 @@ func exclusionZoneShipCommand(key ActorCommandKey) *ActorCommand {
 	return &ActorCommand{Key: key, Value: ActorEmptyValue{Schema: 0x808007b3}}
 }
 
-func exclusionZoneTransportCommands(id, operation string, passengers []SensorReference) ([]storySensorCommand, error) {
+func exclusionZoneTransportCommands(id, action string, passengers []SensorReference) ([]storySensorCommand, error) {
 	transport, found := exclusionZoneTransportFor(id)
 	if !found {
 		return nil, fmt.Errorf("unknown Exclusion Zone transport %q", id)
 	}
 	actor := ActorSensorState{Enabled: true}
 	command := primarySensorCommand(transport.Registry, transport.Pilot, 2, actor)
-	switch operation {
+	switch action {
 	case "start":
 		entries := []*ActorCommand{
 			exclusionZoneShipCommand(ActorReferenceCommand{Schema: 0x80800547,
@@ -69,7 +69,7 @@ func exclusionZoneTransportCommands(id, operation string, passengers []SensorRef
 		entries = append(entries, exclusionZoneShipCommand(ActorArgumentCommand{
 			Name: exclusionZoneShipInput, Values: [4]float32{1, 1, 1, 1}}))
 		actor.Commands = &ActorCommandChanges{Entries: entries}
-		actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Arrival}, Operation: 0}
+		actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Arrival}, ParameterIndex: 0}
 		command.State, command.Restart = actor, true
 		// The fixed pilot is the sole member. Zero dynamic demand does not
 		// duplicate it, and its parent intentionally has no AI objective.
@@ -79,13 +79,13 @@ func exclusionZoneTransportCommands(id, operation string, passengers []SensorRef
 		parent.Restart = true
 		return []storySensorCommand{parent, command}, nil
 	case "approach":
-		actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Arrival}, Operation: 1}
+		actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Arrival}, ParameterIndex: 1}
 	case "attach":
-		operation := int64(0)
+		parameterIndex := int64(0)
 		if id == "boss" {
-			operation = 2
+			parameterIndex = 2
 		}
-		actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Arrival}, Operation: operation,
+		actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Arrival}, ParameterIndex: parameterIndex,
 			Arguments: []ActorRouteArgument{{Name: exclusionZoneShipInput, Values: [4]float32{1, 1, 1, 1}}}}
 		actor.Passengers = &ActorPassengerState{Squads: slices.Clone(passengers)}
 	case "depart":
@@ -99,10 +99,10 @@ func exclusionZoneTransportCommands(id, operation string, passengers []SensorRef
 				Unknown08: EmptyDefinitionHash, Reference: nullSensorReference(), Unknown14: -1}),
 		}}
 		actor.Passengers = &ActorPassengerState{Squads: []SensorReference{}}
-		actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Departure}, Operation: 0,
+		actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Departure}, ParameterIndex: 0,
 			Arguments: []ActorRouteArgument{{Name: exclusionZoneShipInput}}}
 	case "advance":
-		actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Departure}, Operation: 1,
+		actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Departure}, ParameterIndex: 1,
 			Arguments: []ActorRouteArgument{{Name: exclusionZoneShipInput}}}
 	case "restore":
 		// Supported primary replacement copies full retained actor authority.
@@ -117,7 +117,7 @@ func exclusionZoneTransportCommands(id, operation string, passengers []SensorRef
 		parent.Restart = true
 		return []storySensorCommand{parent, command}, nil
 	default:
-		return nil, fmt.Errorf("unknown Exclusion Zone transport operation %q", operation)
+		return nil, fmt.Errorf("unknown Exclusion Zone transport action %q", action)
 	}
 	command.State = actor
 	return []storySensorCommand{command}, nil

@@ -158,13 +158,13 @@ Headless Ghidra on the unmodified 1.24 ELF, plus read-only PINE inspection:
   offset/count/stride/schema. The manager pointer is at `01ad5fa4`; the older
   default globals in `resolve_bap7b_descriptors.py` do not apply to this build.
 
-The live descriptors establish the following decoded layouts (resource7 now
-has wire encoders; resource6 remains unimplemented):
+The live descriptors establish the following decoded layouts. Resource7 has
+wire encoders, and resource6 now has a bounded self/same-Tower implementation:
 
 | Resource/class | Schema | Decoded stride | Observed role |
 | --- | --- | --- | --- |
-| 6/0 | `808018dc` | `0x10` | Link for player-details resource; full semantics pending |
-| 6/1 | `8080188a` | `0x3e8` | Player-details state; full semantics pending |
+| 6/0 | `808018dc` | `0x10` | Player-details link; target key at `+8` |
+| 6/1 | `8080188a` | `0x3e8` | Player-details state; nested participation roster at `+8` |
 | 7/0 | `8080192c` | `0x10` | Account key → join target key |
 | 7/1 | `80801899` | `0x98` | Join target key → peer connection data |
 
@@ -209,7 +209,43 @@ Two prerequisites were fixed and verified in game:
   invalidations; preferences still persist. Both clients completed first-run
   settings without the former Porcupine disconnect.
 
-Remaining work includes resource6 player details, richer live activity presence,
+Resource6 subscriptions permit an explicitly authenticated/bound self account or
+an actual peer in the same admitted Tower room. The projection includes only the
+subject's owned member key, emblem and display name; it forwards no client-proposed
+foreign members or private roster scalars. Key retention is bounded, and queued
+publications recheck the exact subscription, character and admission lifetime.
+Departure clears only the old lifetime, including after Current clears or the
+activity closes. C16's connection nonce may rotate; the stable first32 identity
+bytes include hardware, opaque `Unknown08`, account and character. The parent6
+request and link are account-keyed; the link target and details child use the
+subject's selected character key, matching the compact resource2/1 lookup.
+The leading neutral `Unknown00` assignments are explicit server policy, not
+retail identity-name claims. Native layouts and the reviewed capability are in
+`progress_logs/2026-10-26-visual-semantics/presentation/P27-kind6-provider031.json`
+and `P27-resource6-source-diff050.json` in that directory. The paired trial
+`P27-participation-display-name-result127.json` observes the subject-only literal
+`P27 ALPHA` in the remote **Fireteam Members** row, with matching actual resource6
+wire and native cache; the compact header retains its ordinary name. This is one
+cold observational name witness. The initial account-keyed target missed the
+compact character lookup and displayed **In Orbit** while both players were in
+Tower. The corrected key path is source-qualified in
+`P27-resource6-target-domain-source129.json`; the paired recheck
+`P27-target-key-result185.json` joins the actual character-keyed page and native
+cache to **Tower // Social**, with the same member literal and ordinary header.
+The compact `80801810` activity field is a signed content selector: retained
+index1 selects the installed Tower name and Social type, then the details model
+passes both localized values through its formatter to that text. This bounded
+observational role is recorded in `P28-compact-activity-result233.json`; the key
+fix was not an isolated activity-index treatment. The optional body character
+key and the outer compact child key are separate encoded locations; the retained
+full record duplicates the selected character key, while its sparse companion
+omits the body key (`P28-compact-body-key235.json`). Their mismatch precedence is
+not established.
+Subject disconnect withdraws the link and native details, but the open modal
+retains a cached name row. The null-link CUI branch bypasses the collection
+refresh, so that cache limit remains separate from the corrected key lookup.
+
+Remaining work includes friend/offline resource6 authorization, richer live activity presence,
 Nearby friend requests/invitations, and broader activity/group-launch validation. Resource7 publication
 and native orbit admission are now implemented as described below.
 Do not manufacture a joined roster from an invitation or a matched reservation.
@@ -296,6 +332,18 @@ Only policy blocks non-friends; Public allows them. Both clients rendered green
 fireteam nameplates and controller movement after the guest reloaded the Tower.
 Evidence: `captures/rpcs3/20260916-friends-fireteams/nearby/`; investigation and
 failed trials: `progress_logs/2026-09-16-nearby-fireteam-join.md`.
+
+An October 30 recheck isolates `JoinPolicy.Privacy` in that retained open-menu
+comparison: decoded `1→0` (three-bit value+1, encoded `010→001`) removes the
+Friends Only refusal and enables Join for the same selected non-friend host.
+Complete host participation reports change only Privacy; capacities 5/5,
+blocking flags and public-state companions stay fixed in the guest's compact
+records. Native `0074bc84`, called in mode1 at `0088a898`, supplies the matching
+friendship-dependent denial predicate. This is a bounded one-way result; native
+friendship flags and the exact enabled-picture clock were not sampled. Other
+values, friend bypass and forwarding aliases remain unverified. See the
+[accepted Privacy review](../progress_logs/2026-10-26-visual-semantics/equipment/privacy-root-review001.json)
+and its hashed original capture references.
 
 Three server lifecycle details matter:
 

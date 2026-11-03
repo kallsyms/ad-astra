@@ -1,0 +1,85 @@
+// Disposable, fixed four-item setup for category presentation observations.
+// These items are granted test prerequisites; no earned reward is claimed.
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+func main() {
+	if err := prepare(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func prepare() error {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	root, err := db.Open(ctx, "/home/nickgregory/d1-visual-semantics-20261026/equipment/publicslots001/server/session004.sqlite", "none")
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	store, err := root.WithAccount(ctx, "local-account")
+	if err != nil {
+		return err
+	}
+	character, err := store.Character(ctx, "titan-light8")
+	if err != nil || character.RuntimeKeyHex != "200000000ef35ec8" || character.Level != 2 || character.Light != 8 {
+		return fmt.Errorf("subject character guard failed: %v", err)
+	}
+	account, err := store.Account(ctx, "local-account")
+	if err != nil || account.ParentKeyHex != "4000000007bad13f" {
+		return fmt.Errorf("subject account guard failed: %v", err)
+	}
+	items, err := store.ListItems(ctx)
+	if err != nil || len(items) != 20 {
+		return fmt.Errorf("initial twenty-item fixture guard failed: %v", err)
+	}
+	for _, item := range items {
+		if item.Container == "vault" || item.Bucket == "consumable" || item.Bucket == "bounty" || item.Bucket == "mission" || item.Bucket == "material" {
+			return fmt.Errorf("destination category already occupied; setup is not retryable")
+		}
+	}
+	encoder := json.NewEncoder(os.Stdout)
+	for _, kind := range []uint16{33482, 38439, 34377, 34372} {
+		definition, ok := investment.APIItemByRawKind(kind)
+		if !ok {
+			return fmt.Errorf("missing installed item definition %d", kind)
+		}
+		item, err := store.GrantItem(ctx, db.GrantItemInput{
+			CharacterID: character.ID, PublicHash: int64(definition.Hash), RawBAPKind: int(kind),
+			Name: definition.Name, Bucket: investment.BucketName(definition.BucketHash),
+			Container: "backpack", StackCount: 1,
+		})
+		if err != nil {
+			return fmt.Errorf("grant %d failed; inspect earlier committed receipts, do not retry: %w", kind, err)
+		}
+		if err := encoder.Encode(map[string]any{"operation": "Store.GrantItem", "runtime_key": item.RuntimeKeyHex,
+			"raw_kind": kind, "public_hash": definition.Hash, "name": definition.Name,
+			"bucket": item.Bucket, "bucket_hash": definition.BucketHash, "quantity": 1, "earned": false}); err != nil {
+			return err
+		}
+		if kind == 34372 {
+			if err := store.APIMutate(ctx, db.APIMutation{Action: "TransferItem", CharacterID: character.ID,
+				ItemKey: item.RuntimeKeyHex, ToVault: true, Amount: 1}); err != nil {
+				return fmt.Errorf("General Vault prepared transfer failed; do not retry: %w", err)
+			}
+			if err := encoder.Encode(map[string]any{"operation": "Store.APIMutate.TransferItem", "runtime_key": item.RuntimeKeyHex,
+				"to_vault": true, "quantity": 1, "vault_bucket_hash": investment.VaultBucketHash(item.Bucket),
+				"native_transfer_claim": false}); err != nil {
+				return err
+			}
+		}
+	}
+	return encoder.Encode(map[string]any{"status": "prepared", "disclosed_fixture_grants_not_earned": true,
+		"required_next_step": "actual native refresh and category observation"})
+}

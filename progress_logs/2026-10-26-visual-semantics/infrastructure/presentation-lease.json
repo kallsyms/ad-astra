@@ -1,0 +1,53 @@
+{
+  "lane": "presentation",
+  "host": "epyc2",
+  "credential_row": 4,
+  "username": "RPCS3_7KCJ0UIUcU",
+  "root": "/home/nickgregory/d1-visual-semantics-20261026/presentation",
+  "profile": "/home/nickgregory/d1-visual-semantics-20261026/presentation/client/rpcs3",
+  "evidence": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001",
+  "network": "d1-visual-semantics-presentation-20261026",
+  "server_container": "d1-visual-semantics-presentation-20261026-server",
+  "client_container": "d1-visual-semantics-presentation-20261026-client",
+  "addresses": {
+    "server": "172.30.235.10",
+    "stun": "172.30.235.11",
+    "stun_alternate": "172.30.235.12",
+    "client": "172.30.235.20"
+  },
+  "ports": {
+    "http": 8080,
+    "https": 8443,
+    "bap_main": 10000,
+    "bap_activity": 30001,
+    "stun": [
+      3478,
+      3074
+    ],
+    "world_udp": 3074
+  },
+  "display": ":99 (separate container IPC namespace)",
+  "pine": "/tmp/rpcs3.sock inside owned client only;port28012",
+  "tools": "/tmp/d1-visual-semantics-20261026/source/tools",
+  "server_binary": "/home/nickgregory/d1-visual-semantics-20261026/presentation/bin/d1-v2-server",
+  "server_sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+  "runtime": "/home/nickgregory/d1-visual-semantics-20261026/presentation/bin/rpcn34/rpcs3",
+  "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+  "boot_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "license_policy": "Existing title exdata bind mounted read-only; no license bytes copied",
+  "state": "created/stopped; no game or server started",
+  "fixture": "tower-solo-gold,disposable DB created on first server start",
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "shared_binary_source": "NAS immutable baseline bin/d1-v2-server",
+  "preflight_fixes": [
+    "Native executable copy with0755 (NFS cannot inherit CIFS executable mode)",
+    "Owned evidence directories permit container writes under NFS root-squash",
+    "Owned profile Aspectratio969 corrected to quoted16:9"
+  ],
+  "baseline_runtime": {
+    "path": "/home/nickgregory/d1-strikes-20261008/runtime/rpcs3.typeless8205060c",
+    "sha256": "1f2f79e7c0af5f837973f7a8ca39742b4baa04624766ce08983377adebc80c25"
+  },
+  "rpcn_protocol": 34,
+  "runtime_canary": "Identity a3950x: real public RPCN auth/ticket, SignOn, encrypted BAP, native character/menu/input; does not establish world/matchmaking/field semantics on this lane."
+}

@@ -1,0 +1,847 @@
+{
+  "format_version": 1,
+  "date": "2026-10-27",
+  "owner": "identity",
+  "status": "source-only definitions; pending-root-review",
+  "input": "../inventory/native-resource-review-identity-002.json",
+  "input_sha256": "85509b215ebccc07b424cfc19ff3143dc8cc95d24cbd2335d10b13f79e43be0c",
+  "source_definition_namespaces": [
+    "native-resource-export",
+    "native-resource-export-enum"
+  ],
+  "source_ids_reviewed": [
+    "pyexport_7e0163baeb1b917f4bdf3876",
+    "pyexport_5f4c91072c43e53354cda436",
+    "pyexport_88ea68a035b75cc8f070d100",
+    "pyexport_d4253601aef74481d4e0179b",
+    "pyexport_13abd2dddcdc5e7c4d82f2ee",
+    "pyexport_edbca00e83a052701c03198b",
+    "pyexport_cff9c67d37308059993ec0c8",
+    "pyexport_94da23c0edee5a7e0085457f",
+    "pyexport_d27b514d6567e3b903c77d83",
+    "pyexport_2573c3b6c92016a74e33c8ee",
+    "pyexport_d83813c573c04610b8bb72f9",
+    "pyexport_b1daf3a3049c33d69b3171a9",
+    "pyexport_6e1e72b2e86fb07efa813460",
+    "pyexport_a68d9af47334ffe5d5d31848",
+    "pyexport_3e55c99577bcad25096b192c",
+    "pyexport_04a3227b7c3798d41061fa1b",
+    "pyexport_dac269016c1aaa0f57828020",
+    "pyexport_609750aed2b22aa0b02c6b22",
+    "pyexport_63be3d04b9d4449772194327",
+    "pyexport_9311940293aac3768853696f",
+    "pyexport_66605a91d02a157b5c735006",
+    "pyexport_fea0133bd738b271e24a9883",
+    "pyexport_be6442a9d9f47670ec658ae7",
+    "pyexport_3aa3e0920db54ccc38cf2194",
+    "pyexport_9b7f05fa20df8f9b9633ab12",
+    "pyexport_a553512a6d906a527d25543d",
+    "pyexport_561a5c21f25b6c0b4579e0ca",
+    "pyexport_4700cd7c696a2ae533c40b25",
+    "pyexport_89e8147bf18a8e8313e05ff7",
+    "pyexport_f1186621562f167eda6def34",
+    "nativeenum.pattern_comparison.0",
+    "nativeenum.pattern_comparison.1",
+    "nativeenum.pattern_comparison.2",
+    "nativeenum.pattern_comparison.3",
+    "nativeenum.pattern_comparison.4",
+    "nativeenum.pattern_comparison.5",
+    "nativeenum.pattern_conditional_operator.0",
+    "nativeenum.pattern_conditional_operator.1",
+    "nativeenum.pattern_context_source.0",
+    "nativeenum.pattern_context_source.1",
+    "nativeenum.pattern_context_source.2",
+    "nativeenum.expression_actor_context.0",
+    "nativeenum.expression_actor_context.1",
+    "nativeenum.expression_actor_context.2"
+  ],
+  "offset_notation": "Native addresses and field offsets are hexadecimal unless explicitly marked decimal; enum numeric values are decimal.",
+  "cases": [
+    {
+      "case_id": "native.pattern.conditional",
+      "canonical_owner": "identity",
+      "kind": "source_qualified_native_consumer_definition",
+      "source_ids": [
+        "pyexport_7e0163baeb1b917f4bdf3876",
+        "pyexport_edbca00e83a052701c03198b",
+        "pyexport_cff9c67d37308059993ec0c8",
+        "pyexport_94da23c0edee5a7e0085457f",
+        "pyexport_d27b514d6567e3b903c77d83",
+        "nativeenum.pattern_conditional_operator.0",
+        "nativeenum.pattern_conditional_operator.1"
+      ],
+      "fields": [
+        {
+          "source_id": "pyexport_7e0163baeb1b917f4bdf3876",
+          "symbol": "parse_pattern.actions.invert",
+          "classification": "native-named-parameter-source-association",
+          "schema": "808003ae predicate row",
+          "offset": "row+0",
+          "type": "known Boolean0direct/1invert",
+          "offset_notation": "hexadecimal",
+          "expression": "bool(blob[p])"
+        },
+        {
+          "source_id": "pyexport_edbca00e83a052701c03198b",
+          "symbol": "parse_pattern.actions.operator",
+          "classification": "native-named-parameter-source-association",
+          "schema": "80802a17",
+          "offset": "payload+8=list+4",
+          "type": "signedbyte enum",
+          "offset_notation": "hexadecimal",
+          "expression": "{0: 'all', 1: 'any'}.get(mode, mode)"
+        },
+        {
+          "source_id": "pyexport_cff9c67d37308059993ec0c8",
+          "symbol": "parse_pattern.actions.predicates",
+          "classification": "supporting-native-dispatch-container",
+          "schema": "80802a17",
+          "offset": "payload+0c counted808003ae rows",
+          "type": "predicate list",
+          "offset_notation": "hexadecimal",
+          "expression": "predicates"
+        },
+        {
+          "source_id": "pyexport_94da23c0edee5a7e0085457f",
+          "symbol": "parse_pattern.actions.on_true",
+          "classification": "supporting-native-dispatch-container",
+          "schema": "80802a17",
+          "offset": "payload+18 action array",
+          "type": "true branch container",
+          "offset_notation": "hexadecimal",
+          "expression": "actions(target + 24, depth + 1)"
+        },
+        {
+          "source_id": "pyexport_d27b514d6567e3b903c77d83",
+          "symbol": "parse_pattern.actions.on_false",
+          "classification": "supporting-native-dispatch-container",
+          "schema": "80802a17",
+          "offset": "payload+28 action array",
+          "type": "false branch container",
+          "offset_notation": "hexadecimal",
+          "expression": "actions(target + 40, depth + 1)"
+        }
+      ],
+      "enum_values": [
+        {
+          "source_id": "nativeenum.pattern_conditional_operator.0",
+          "enum_group": "nativeenum.pattern_conditional_operator",
+          "name": "all",
+          "value": 0,
+          "classification": "native-enum-value-source-association",
+          "native_binding": "all: stop at first false result; empty list true",
+          "dynamic_status": "not-run",
+          "limits": [
+            "One-byte independent fixture mutation is decoder evidence only; no native any-mode live result.",
+            "Empty lists return true for both all/any; do not substitute conventional empty-any false.",
+            "Historical byte1 wording is superseded by native record-byte0 proof in the dated addendum.",
+            "Neighbor bytes+9..+b and unsupported inversion/mode values remain unresolved; no live result."
+          ]
+        },
+        {
+          "source_id": "nativeenum.pattern_conditional_operator.1",
+          "enum_group": "nativeenum.pattern_conditional_operator",
+          "name": "any",
+          "value": 1,
+          "classification": "native-enum-value-source-association",
+          "native_binding": "any: stop at first true result; empty list true",
+          "dynamic_status": "not-run",
+          "limits": [
+            "One-byte independent fixture mutation is decoder evidence only; no native any-mode live result.",
+            "Empty lists return true for both all/any; do not substitute conventional empty-any false.",
+            "Historical byte1 wording is superseded by native record-byte0 proof in the dated addendum.",
+            "Neighbor bytes+9..+b and unsupported inversion/mode values remain unresolved; no live result."
+          ]
+        }
+      ],
+      "claimed_meaning": "Apply each known Boolean inversion record, combine predicate results with all/any, and retain separate true/false target contexts and child lists.",
+      "producer_consumer": "005dd100 passes definition+4 to00c0d92c;00c0d82c dispatches each predicate. Native list mode is signedbyte definition+8; record byte0 selects direct0/negate1. True/false child wrappers are definition+14/+24, containing arrays+18/+28.",
+      "source_evidence": [
+        "conditional-operator-byte-source-review.json",
+        "native-resource-source-addendum-20261027.md",
+        "captures/rpcs3/analysis/20261006-crotas-end/bridge-poison-patterns-ak.json",
+        "tools/tests/fixtures/encounter-patterns.json#8108e530"
+      ],
+      "dynamic_status": "not-run",
+      "visible_acceptance": "With a known predicate and sensitive child effect, preserve target/branches and distinguish all/any or one inversion at the existing consumer. Container spelling requires no separate experiment.",
+      "controls": "Definition only; no run scheduled. Use a qualified visible consumer and representative valid assets. Exact derived views, containers and native constants do not create independent mutable controls or redundant trials.",
+      "limits": [
+        "Empty lists return true for both all/any; do not substitute conventional empty-any false.",
+        "Historical byte1 wording is superseded by native record-byte0 proof in the dated addendum.",
+        "Neighbor bytes+9..+b and unsupported inversion/mode values remain unresolved; no live result."
+      ]
+    },
+    {
+      "case_id": "native.pattern.expression_comparison",
+      "canonical_owner": "identity",
+      "kind": "source_qualified_native_consumer_definition",
+      "source_ids": [
+        "pyexport_5f4c91072c43e53354cda436",
+        "pyexport_88ea68a035b75cc8f070d100",
+        "pyexport_d4253601aef74481d4e0179b",
+        "pyexport_13abd2dddcdc5e7c4d82f2ee",
+        "nativeenum.pattern_comparison.0",
+        "nativeenum.pattern_comparison.1",
+        "nativeenum.pattern_comparison.2",
+        "nativeenum.pattern_comparison.3",
+        "nativeenum.pattern_comparison.4",
+        "nativeenum.pattern_comparison.5"
+      ],
+      "fields": [
+        {
+          "source_id": "pyexport_5f4c91072c43e53354cda436",
+          "symbol": "parse_pattern.actions.comparison_code",
+          "classification": "native-named-parameter-source-association",
+          "schema": "8080292c",
+          "offset": "payload+54",
+          "type": "byte enum",
+          "offset_notation": "hexadecimal",
+          "expression": "blob[value + 84]"
+        },
+        {
+          "source_id": "pyexport_88ea68a035b75cc8f070d100",
+          "symbol": "parse_pattern.actions.comparison",
+          "classification": "derived-native-enum-view",
+          "schema": "8080292c",
+          "offset": "same payload+54",
+          "type": "name-map alias",
+          "offset_notation": "hexadecimal",
+          "expression": "comparison"
+        },
+        {
+          "source_id": "pyexport_d4253601aef74481d4e0179b",
+          "symbol": "parse_pattern.actions.compared_lane",
+          "classification": "native-consumer-constant-annotation",
+          "schema": "8080292c",
+          "offset": "evaluated vector lane0",
+          "type": "fixed native lane index",
+          "offset_notation": "hexadecimal",
+          "expression": "0"
+        },
+        {
+          "source_id": "pyexport_13abd2dddcdc5e7c4d82f2ee",
+          "symbol": "parse_pattern.actions.absolute_tolerance",
+          "classification": "native-consumer-constant-annotation",
+          "schema": "8080292c",
+          "offset": "native constant00096210",
+          "type": "float32 constant",
+          "offset_notation": "hexadecimal",
+          "expression": "0.0010000000474974513"
+        }
+      ],
+      "enum_values": [
+        {
+          "source_id": "nativeenum.pattern_comparison.0",
+          "enum_group": "nativeenum.pattern_comparison",
+          "name": "approximately_equal",
+          "value": 0,
+          "classification": "native-enum-value-source-association",
+          "native_binding": "abs(left.x-right.x) < native tolerance",
+          "dynamic_status": "not-run",
+          "limits": [
+            "Finite operand interpretation only; native NaN and rounding behavior not promoted.",
+            "comparison is an exact name-map of comparison_code, not a second control.",
+            "compared_lane0 and absolute_tolerance are decoder annotations of native constants.",
+            "No NaN/rounding parity, unsupported mode meaning, or new visible acceptance."
+          ]
+        },
+        {
+          "source_id": "nativeenum.pattern_comparison.1",
+          "enum_group": "nativeenum.pattern_comparison",
+          "name": "not_approximately_equal",
+          "value": 1,
+          "classification": "native-enum-value-source-association",
+          "native_binding": "abs(left.x-right.x) >= native tolerance",
+          "dynamic_status": "not-run",
+          "limits": [
+            "Finite operand interpretation only; native NaN and rounding behavior not promoted.",
+            "comparison is an exact name-map of comparison_code, not a second control.",
+            "compared_lane0 and absolute_tolerance are decoder annotations of native constants.",
+            "No NaN/rounding parity, unsupported mode meaning, or new visible acceptance."
+          ]
+        },
+        {
+          "source_id": "nativeenum.pattern_comparison.2",
+          "enum_group": "nativeenum.pattern_comparison",
+          "name": "less_or_equal",
+          "value": 2,
+          "classification": "native-enum-value-source-association",
+          "native_binding": "left.x <= right.x",
+          "dynamic_status": "not-run",
+          "limits": [
+            "Finite operand interpretation only; native NaN and rounding behavior not promoted.",
+            "comparison is an exact name-map of comparison_code, not a second control.",
+            "compared_lane0 and absolute_tolerance are decoder annotations of native constants.",
+            "No NaN/rounding parity, unsupported mode meaning, or new visible acceptance."
+          ]
+        },
+        {
+          "source_id": "nativeenum.pattern_comparison.3",
+          "enum_group": "nativeenum.pattern_comparison",
+          "name": "greater_or_equal",
+          "value": 3,
+          "classification": "native-enum-value-source-association",
+          "native_binding": "left.x >= right.x",
+          "dynamic_status": "not-run",
+          "limits": [
+            "Finite operand interpretation only; native NaN and rounding behavior not promoted.",
+            "comparison is an exact name-map of comparison_code, not a second control.",
+            "compared_lane0 and absolute_tolerance are decoder annotations of native constants.",
+            "No NaN/rounding parity, unsupported mode meaning, or new visible acceptance."
+          ]
+        },
+        {
+          "source_id": "nativeenum.pattern_comparison.4",
+          "enum_group": "nativeenum.pattern_comparison",
+          "name": "less",
+          "value": 4,
+          "classification": "native-enum-value-source-association",
+          "native_binding": "left.x < right.x",
+          "dynamic_status": "not-run",
+          "limits": [
+            "Finite operand interpretation only; native NaN and rounding behavior not promoted.",
+            "comparison is an exact name-map of comparison_code, not a second control.",
+            "compared_lane0 and absolute_tolerance are decoder annotations of native constants.",
+            "No NaN/rounding parity, unsupported mode meaning, or new visible acceptance."
+          ]
+        },
+        {
+          "source_id": "nativeenum.pattern_comparison.5",
+          "enum_group": "nativeenum.pattern_comparison",
+          "name": "greater",
+          "value": 5,
+          "classification": "native-enum-value-source-association",
+          "native_binding": "left.x > right.x",
+          "dynamic_status": "not-run",
+          "limits": [
+            "Finite operand interpretation only; native NaN and rounding behavior not promoted.",
+            "comparison is an exact name-map of comparison_code, not a second control.",
+            "compared_lane0 and absolute_tolerance are decoder annotations of native constants.",
+            "No NaN/rounding parity, unsupported mode meaning, or new visible acceptance."
+          ]
+        }
+      ],
+      "claimed_meaning": "Compare the two contextual expression outputs' lane0 using six native modes; approximate equality is strict absolute-difference<tolerance for finite values.",
+      "producer_consumer": "005de240 evaluates left definition+4 and right+2c via00c0be88; signedbyte mode+54 selects005de300..005de438 branches. Native float at00096210 is0.0010000000474974513. Values0/1 approximate equal/not;2<=,3>=,4<,5>.",
+      "source_evidence": [
+        "conditional-operator-byte-source-review.json#native/windows",
+        "notes/encounter-native-semantics.md#Expression-VM-and-contextual-variables",
+        "tools/tests/fixtures/encounter-patterns.json#8108e111"
+      ],
+      "dynamic_status": "not-run",
+      "visible_acceptance": "After qualifying a visible branch and authored inputs, vary one known comparison mode or input around its native threshold while retaining both expressions. Lane/tolerance are native constants, not extra writable fields.",
+      "controls": "Definition only; no run scheduled. Use a qualified visible consumer and representative valid assets. Exact derived views, containers and native constants do not create independent mutable controls or redundant trials.",
+      "limits": [
+        "comparison is an exact name-map of comparison_code, not a second control.",
+        "compared_lane0 and absolute_tolerance are decoder annotations of native constants.",
+        "No NaN/rounding parity, unsupported mode meaning, or new visible acceptance."
+      ]
+    },
+    {
+      "case_id": "native.pattern.entity_selection",
+      "canonical_owner": "identity",
+      "kind": "source_qualified_native_consumer_definition",
+      "source_ids": [
+        "pyexport_2573c3b6c92016a74e33c8ee",
+        "pyexport_d83813c573c04610b8bb72f9"
+      ],
+      "fields": [
+        {
+          "source_id": "pyexport_2573c3b6c92016a74e33c8ee",
+          "symbol": "parse_pattern.actions.include_players",
+          "classification": "native-named-parameter-source-association",
+          "schema": "80802afd",
+          "offset": "payload+0",
+          "type": "Boolean cohort flag",
+          "offset_notation": "hexadecimal",
+          "expression": "bool(blob[target])"
+        },
+        {
+          "source_id": "pyexport_d83813c573c04610b8bb72f9",
+          "symbol": "parse_pattern.actions.include_iterator_1",
+          "classification": "native-structural-selector-unresolved-role",
+          "schema": "80802afd",
+          "offset": "payload+1",
+          "type": "Boolean cohort flag",
+          "offset_notation": "hexadecimal",
+          "expression": "bool(blob[target + 1])"
+        }
+      ],
+      "enum_values": [],
+      "claimed_meaning": "Two authored flags independently select explicit player slots and native iterator category1 before child-pattern dispatch.",
+      "producer_consumer": "Schema80802afd/handler005dd204 reads definition+0/+1 and builds a fresh target context before array+8 children; the iterator category is not identified as players.",
+      "source_evidence": [
+        "captures/ps3/analysis/20261007-encounter-workflow/crota-immunity-consumers.json",
+        "tools/tests/fixtures/encounter-patterns.json#8108e5b5"
+      ],
+      "dynamic_status": "not-run",
+      "visible_acceptance": "Use a qualified visible recipient set before comparing either selection flag. Identify category1 through its native registry before assigning a gameplay cohort name.",
+      "controls": "Definition only; no run scheduled. Use a qualified visible consumer and representative valid assets. Exact derived views, containers and native constants do not create independent mutable controls or redundant trials.",
+      "limits": [
+        "include_iterator_1 is an intentionally structural label; its entity role is unknown.",
+        "No immunity duration, vulnerability policy, or all-player meaning follows from this source selection."
+      ]
+    },
+    {
+      "case_id": "native.pattern.context_rebinding",
+      "canonical_owner": "identity",
+      "kind": "source_qualified_native_consumer_definition",
+      "source_ids": [
+        "pyexport_b1daf3a3049c33d69b3171a9",
+        "pyexport_6e1e72b2e86fb07efa813460",
+        "pyexport_a68d9af47334ffe5d5d31848",
+        "nativeenum.pattern_context_source.0",
+        "nativeenum.pattern_context_source.1",
+        "nativeenum.pattern_context_source.2"
+      ],
+      "fields": [
+        {
+          "source_id": "pyexport_b1daf3a3049c33d69b3171a9",
+          "symbol": "parse_pattern.actions.target_source",
+          "classification": "native-structural-selector-unresolved-role",
+          "schema": "8080286a",
+          "offset": "payload+0",
+          "type": "byte enum",
+          "offset_notation": "hexadecimal",
+          "expression": "contexts.get(blob[target], blob[target])"
+        },
+        {
+          "source_id": "pyexport_6e1e72b2e86fb07efa813460",
+          "symbol": "parse_pattern.actions.context_source",
+          "classification": "native-structural-selector-unresolved-role",
+          "schema": "8080286a",
+          "offset": "payload+1",
+          "type": "byte enum",
+          "offset_notation": "hexadecimal",
+          "expression": "contexts.get(blob[target + 1], blob[target + 1])"
+        },
+        {
+          "source_id": "pyexport_a68d9af47334ffe5d5d31848",
+          "symbol": "parse_pattern.actions.empty_context_runs_once",
+          "classification": "native-consumer-guard-annotation",
+          "schema": "8080286a",
+          "offset": "0057d288 empty-context dispatch branch",
+          "type": "literalTrue annotation",
+          "offset_notation": "hexadecimal",
+          "expression": "True"
+        }
+      ],
+      "enum_values": [
+        {
+          "source_id": "nativeenum.pattern_context_source.0",
+          "enum_group": "nativeenum.pattern_context_source",
+          "name": "context_actor_08",
+          "value": 0,
+          "classification": "native-offset-enum-source-association-role-unresolved",
+          "native_binding": "context actor at+08",
+          "dynamic_status": "not-run",
+          "limits": [
+            "Caller actor roles at+08/+0c unresolved. This enum0 is not expression actor_context0.",
+            "context_actor_08/0c name offsets, not owner/instigator/attacker.",
+            "Pattern source0 differs from contextual-expression actor_context0.",
+            "Some context propagation remains unresolved; source association is not visual proof."
+          ]
+        },
+        {
+          "source_id": "nativeenum.pattern_context_source.1",
+          "enum_group": "nativeenum.pattern_context_source",
+          "name": "input_targets",
+          "value": 1,
+          "classification": "native-offset-enum-source-association-role-unresolved",
+          "native_binding": "input target list",
+          "dynamic_status": "not-run",
+          "limits": [
+            "Caller actor roles at+08/+0c unresolved. This enum0 is not expression actor_context0.",
+            "context_actor_08/0c name offsets, not owner/instigator/attacker.",
+            "Pattern source0 differs from contextual-expression actor_context0.",
+            "Some context propagation remains unresolved; source association is not visual proof."
+          ]
+        },
+        {
+          "source_id": "nativeenum.pattern_context_source.2",
+          "enum_group": "nativeenum.pattern_context_source",
+          "name": "context_actor_0c",
+          "value": 2,
+          "classification": "native-offset-enum-source-association-role-unresolved",
+          "native_binding": "context actor at+0c",
+          "dynamic_status": "not-run",
+          "limits": [
+            "Caller actor roles at+08/+0c unresolved. This enum0 is not expression actor_context0.",
+            "context_actor_08/0c name offsets, not owner/instigator/attacker.",
+            "Pattern source0 differs from contextual-expression actor_context0.",
+            "Some context propagation remains unresolved; source association is not visual proof."
+          ]
+        }
+      ],
+      "claimed_meaning": "Rebind the child's target list and context actor from two independent source selectors; preserve the known empty-context once-dispatch guard.",
+      "producer_consumer": "Schema8080286a/handler0057d288 reads source bytes+0/+1 and dispatches childarray+8. Each selector's0=context+08 actor,1=input target list,2=context+0c actor. Empty-context once is a native guard annotation, not an authored Boolean.",
+      "source_evidence": [
+        "notes/static-encounter-reconstruction.md#Containers-and-expressions",
+        "notes/encounter-native-semantics.md#Expression-VM-and-contextual-variables",
+        "tools/tests/fixtures/encounter-patterns.json#8108e111"
+      ],
+      "dynamic_status": "not-run",
+      "visible_acceptance": "First bind actual caller targets and the two context actors to a sensitive named getter/effect. Then a single known source change can distinguish rebinding; do not guess actor roles.",
+      "controls": "Definition only; no run scheduled. Use a qualified visible consumer and representative valid assets. Exact derived views, containers and native constants do not create independent mutable controls or redundant trials.",
+      "limits": [
+        "context_actor_08/0c name offsets, not owner/instigator/attacker.",
+        "Pattern source0 differs from contextual-expression actor_context0.",
+        "Some context propagation remains unresolved; source association is not visual proof."
+      ]
+    },
+    {
+      "case_id": "native.pattern.spatial_query",
+      "canonical_owner": "identity",
+      "kind": "source_qualified_native_consumer_definition",
+      "source_ids": [
+        "pyexport_3e55c99577bcad25096b192c",
+        "pyexport_04a3227b7c3798d41061fa1b",
+        "pyexport_dac269016c1aaa0f57828020",
+        "pyexport_609750aed2b22aa0b02c6b22",
+        "pyexport_63be3d04b9d4449772194327"
+      ],
+      "fields": [
+        {
+          "source_id": "pyexport_3e55c99577bcad25096b192c",
+          "symbol": "parse_pattern.actions.aggregate_targets",
+          "classification": "native-named-parameter-source-association",
+          "schema": "80802157",
+          "offset": "payload+5",
+          "type": "Boolean query aggregation flag",
+          "offset_notation": "hexadecimal",
+          "expression": "bool(blob[target + 5])"
+        },
+        {
+          "source_id": "pyexport_04a3227b7c3798d41061fa1b",
+          "symbol": "parse_pattern.actions.run_with_empty_targets",
+          "classification": "native-named-parameter-source-association",
+          "schema": "80802157",
+          "offset": "payload+14",
+          "type": "Boolean empty-target dispatch flag",
+          "offset_notation": "hexadecimal",
+          "expression": "bool(blob[target + 20])"
+        },
+        {
+          "source_id": "pyexport_dac269016c1aaa0f57828020",
+          "symbol": "parse_pattern.actions.query_category",
+          "classification": "native-selector-unresolved-role",
+          "schema": "80802157",
+          "offset": "payload+18",
+          "type": "u32 query category",
+          "offset_notation": "hexadecimal",
+          "expression": "package.word(blob, target + 24)"
+        },
+        {
+          "source_id": "pyexport_609750aed2b22aa0b02c6b22",
+          "symbol": "parse_pattern.actions.radius",
+          "classification": "native-named-parameter-source-association",
+          "schema": "808028b1 sphere query",
+          "offset": "query+0",
+          "type": "float32 radius",
+          "offset_notation": "hexadecimal",
+          "expression": "scalar_float(blob, query)"
+        },
+        {
+          "source_id": "pyexport_63be3d04b9d4449772194327",
+          "symbol": "parse_pattern.actions.center_offset",
+          "classification": "native-named-parameter-source-association",
+          "schema": "808028b1 sphere query",
+          "offset": "query+10",
+          "type": "float32[3] center offset",
+          "offset_notation": "hexadecimal",
+          "expression": "[scalar_float(blob, query + 16 + i * 4) for i in range(3)]"
+        }
+      ],
+      "enum_values": [],
+      "claimed_meaning": "Retain the spatial-query aggregation and empty-target flags, category selector, and sphere radius/center parameters as distinct authored controls.",
+      "producer_consumer": "80802157 handler0057dbc8 dispatches children+0c, reads aggregate byte+5, empty-target byte+14 and category word+18. Its relative query payload808028b1 stores radiusfloat+0 and centerfloat3+10.",
+      "source_evidence": [
+        "notes/static-encounter-reconstruction.md#Containers-and-expressions",
+        "notes/encounter-native-semantics.md#Expression-VM-and-contextual-variables",
+        "tools/tests/fixtures/encounter-patterns.json#8108e111"
+      ],
+      "dynamic_status": "not-run",
+      "visible_acceptance": "Identify the category registry and owning sphere transform, then qualify a visible recipient set before a radius/center or dispatch-flag contrast.",
+      "controls": "Definition only; no run scheduled. Use a qualified visible consumer and representative valid assets. Exact derived views, containers and native constants do not create independent mutable controls or redundant trials.",
+      "limits": [
+        "query_category remains a numeric authored selector with no recovered cohort vocabulary.",
+        "Do not assume center_offset is an absolute world position, player permission radius, or safe landing point.",
+        "The two real flags stay separate from the rebind operation's literal empty-context annotation."
+      ]
+    },
+    {
+      "case_id": "native.pattern.target_quota",
+      "canonical_owner": "identity",
+      "kind": "source_qualified_native_consumer_definition",
+      "source_ids": [
+        "pyexport_9311940293aac3768853696f",
+        "pyexport_66605a91d02a157b5c735006",
+        "pyexport_fea0133bd738b271e24a9883"
+      ],
+      "fields": [
+        {
+          "source_id": "pyexport_9311940293aac3768853696f",
+          "symbol": "parse_pattern.actions.fraction",
+          "classification": "native-named-parameter-source-association",
+          "schema": "808024cf",
+          "offset": "payload+4",
+          "type": "float32 quota fraction",
+          "offset_notation": "hexadecimal",
+          "expression": "scalar_float(blob, target + 4)"
+        },
+        {
+          "source_id": "pyexport_66605a91d02a157b5c735006",
+          "symbol": "parse_pattern.actions.minimum",
+          "classification": "native-named-parameter-source-association",
+          "schema": "808024cf",
+          "offset": "payload+8",
+          "type": "u32 quota minimum",
+          "offset_notation": "hexadecimal",
+          "expression": "package.word(blob, target + 8)"
+        },
+        {
+          "source_id": "pyexport_fea0133bd738b271e24a9883",
+          "symbol": "parse_pattern.actions.maximum",
+          "classification": "native-named-parameter-source-association",
+          "schema": "808024cf",
+          "offset": "payload+c",
+          "type": "u32 quota maximum",
+          "offset_notation": "hexadecimal",
+          "expression": "package.word(blob, target + 12)"
+        }
+      ],
+      "enum_values": [],
+      "claimed_meaning": "Retain authored quota fraction and distinct minimum/maximum counts for target partitioning, with selected/remaining/insufficient branches kept separate.",
+      "producer_consumer": "Schema808024cf/handler0057dea8 reads float+4 and u32+8/+c. Arrays+14/+20/+2c carry selected/remaining/insufficient contexts. Optional ranking word+0 and alternate registered handler remain unresolved.",
+      "source_evidence": [
+        "notes/static-encounter-reconstruction.md#Containers-and-expressions",
+        "tools/tests/fixtures/encounter-patterns.json#8108e111"
+      ],
+      "dynamic_status": "not-run",
+      "visible_acceptance": "Qualify a fixed target cohort and visible branch recipients; vary one quota parameter in the primary handler, preserving ranking/caller/branch identities.",
+      "controls": "Definition only; no run scheduled. Use a qualified visible consumer and representative valid assets. Exact derived views, containers and native constants do not create independent mutable controls or redundant trials.",
+      "limits": [
+        "No invented rounding/clamping/domain limits or completion-policy requirement.",
+        "Do not concatenate branch arrays as one execution order.",
+        "No consumer equivalence with squad population quota or server policy counters."
+      ]
+    },
+    {
+      "case_id": "native.pattern.timer_update",
+      "canonical_owner": "identity",
+      "kind": "source_qualified_native_consumer_definition",
+      "source_ids": [
+        "pyexport_be6442a9d9f47670ec658ae7",
+        "pyexport_3aa3e0920db54ccc38cf2194",
+        "pyexport_9b7f05fa20df8f9b9633ab12",
+        "pyexport_a553512a6d906a527d25543d"
+      ],
+      "fields": [
+        {
+          "source_id": "pyexport_be6442a9d9f47670ec658ae7",
+          "symbol": "parse_pattern.actions.set_duration",
+          "classification": "native-named-parameter-source-association",
+          "schema": "8080287b",
+          "offset": "payload+30",
+          "type": "Boolean update-presence flag",
+          "offset_notation": "hexadecimal",
+          "expression": "bool(blob[target + 48])"
+        },
+        {
+          "source_id": "pyexport_3aa3e0920db54ccc38cf2194",
+          "symbol": "parse_pattern.actions.set_rate",
+          "classification": "native-named-parameter-source-association",
+          "schema": "8080287b",
+          "offset": "payload+31",
+          "type": "Boolean update-presence flag",
+          "offset_notation": "hexadecimal",
+          "expression": "bool(blob[target + 49])"
+        },
+        {
+          "source_id": "pyexport_9b7f05fa20df8f9b9633ab12",
+          "symbol": "parse_pattern.actions.rate",
+          "classification": "native-named-parameter-source-association",
+          "schema": "8080287b",
+          "offset": "payload+32",
+          "type": "byte rate-table ordinal",
+          "offset_notation": "hexadecimal",
+          "expression": "blob[target + 50]"
+        },
+        {
+          "source_id": "pyexport_a553512a6d906a527d25543d",
+          "symbol": "parse_pattern.actions.duration_expression",
+          "classification": "native-named-parameter-source-association",
+          "schema": "8080287b",
+          "offset": "payload+8 when set_duration",
+          "type": "contextual float4 expression",
+          "offset_notation": "hexadecimal",
+          "expression": "package_expression_vm.contextual_expression(blob, target + 8)"
+        }
+      ],
+      "enum_values": [],
+      "claimed_meaning": "Identifier-keyed timer commands optionally update duration and rate independently; a rate-only command does not reset duration.",
+      "producer_consumer": "Schema8080287b/0057edc0 sends identifier command: set-duration byte+30 gates contextual expression+8; set-rate byte+31 gates rate ordinal+32.00c88a98 applies optional outputs independently;00285670 indexes rate table012e58c8 (0pause,5multiplier1).",
+      "source_evidence": [
+        "captures/rpcs3/analysis/20261006-crotas-end/relic-timers-al.json",
+        "notes/crotas-end.md#Native-relic-timers",
+        "tools/tests/fixtures/encounter-patterns.json#810963c1"
+      ],
+      "dynamic_status": "not-run",
+      "visible_acceptance": "Bind an actual owned timer/identifier and visible countdown/effect, then distinguish duration-only and rate-only updates at fixed starting state. Reuse exact shared consumer proof for export views.",
+      "controls": "Definition only; no run scheduled. Use a qualified visible consumer and representative valid assets. Exact derived views, containers and native constants do not create independent mutable controls or redundant trials.",
+      "limits": [
+        "rate is a byte table ordinal, not a floating rate scalar, elapsed seconds or S05 rate field.",
+        "Other table ordinals and precise relic pickup/drop binding remain unknown.",
+        "Native timing does not establish a wall-clock server respawn delay."
+      ]
+    },
+    {
+      "case_id": "native.expression.named_channel_indexes",
+      "canonical_owner": "identity",
+      "kind": "source_qualified_native_consumer_definition",
+      "source_ids": [
+        "pyexport_561a5c21f25b6c0b4579e0ca",
+        "pyexport_4700cd7c696a2ae533c40b25",
+        "pyexport_89e8147bf18a8e8313e05ff7"
+      ],
+      "fields": [
+        {
+          "source_id": "pyexport_561a5c21f25b6c0b4579e0ca",
+          "symbol": "component.writable_slot",
+          "classification": "native-named-parameter-source-association",
+          "schema": "80800883 expression channel",
+          "offset": "row+2c",
+          "type": "signedint16 retained slot ordinal",
+          "offset_notation": "hexadecimal",
+          "expression": "struct.unpack_from('>h', blob, row + 44)[0]"
+        },
+        {
+          "source_id": "pyexport_4700cd7c696a2ae533c40b25",
+          "symbol": "component.writable_names",
+          "classification": "supporting-native-name-index-container",
+          "schema": "808008f6 expression component",
+          "offset": "root+88,8080087bstride12",
+          "type": "scoped writable index",
+          "offset_notation": "hexadecimal",
+          "expression": "named_channels(136, True)"
+        },
+        {
+          "source_id": "pyexport_89e8147bf18a8e8313e05ff7",
+          "symbol": "component.native_input_names",
+          "classification": "supporting-native-name-index-container",
+          "schema": "808008f6 expression component",
+          "offset": "root+90,8080087bstride12",
+          "type": "scoped getter index",
+          "offset_notation": "hexadecimal",
+          "expression": "named_channels(144, False)"
+        }
+      ],
+      "enum_values": [],
+      "claimed_meaning": "Expression retained-slot ordinals and the writable/getter scoped-name indexes are separate. A getter name does not imply an expression writable slot.",
+      "producer_consumer": "808008f6 root+70 array80800883/stride64 has signed16 channel+2c writable_slot. Writable root+88 and getter root+90 use8080087b/stride12 scope/name/channel rows. Actor key8→00289640→001fe454→001fdcdc/001fdbe8→001fe344 writes retainedfloat4+dirty;001fe074 resolves getters.",
+      "source_evidence": [
+        "tools/package_expression_vm.py:component",
+        "tools/tests/test_package_expression_vm.py:test_native_body_vitality_is_not_a_writable_actor_argument",
+        "tools/tests/fixtures/taniks-expression-channels.json",
+        "notes/static-encounter-reconstruction.md#Writable-expression-inputs-versus-native-getters"
+      ],
+      "dynamic_status": "not-run",
+      "visible_acceptance": "Resolve a legitimate writable name to its channel/slot and a sensitive getter/effect before one retained-value contrast. Index containers share exact child/consumer proof without separate visual trials.",
+      "controls": "Definition only; no run scheduled. Use a qualified visible consumer and representative valid assets. Exact derived views, containers and native constants do not create independent mutable controls or redundant trials.",
+      "limits": [
+        "slot-1 means no writable expression slot on this route, not globally read-only actor state.",
+        "The distinct retained scalar argument setter001fe500/interface808003ce→00c6d628 remains separate.",
+        "No vitality transfer/health policy inferred from channel names or alias tables."
+      ]
+    },
+    {
+      "case_id": "native.expression.actor_context",
+      "canonical_owner": "identity",
+      "kind": "source_qualified_native_consumer_definition",
+      "source_ids": [
+        "pyexport_f1186621562f167eda6def34",
+        "nativeenum.expression_actor_context.0",
+        "nativeenum.expression_actor_context.1",
+        "nativeenum.expression_actor_context.2"
+      ],
+      "fields": [
+        {
+          "source_id": "pyexport_f1186621562f167eda6def34",
+          "symbol": "contextual_expression.actor_context",
+          "classification": "native-structural-selector-unresolved-role",
+          "schema": "80800682 named expression input",
+          "offset": "row+4",
+          "type": "byte actor-context enum",
+          "offset_notation": "hexadecimal",
+          "expression": "blob[row + 4]"
+        }
+      ],
+      "enum_values": [
+        {
+          "source_id": "nativeenum.expression_actor_context.0",
+          "enum_group": "nativeenum.expression_actor_context",
+          "name": "current_target",
+          "value": 0,
+          "classification": "native-offset-enum-source-association-role-unresolved",
+          "native_binding": "current target",
+          "dynamic_status": "not-run",
+          "limits": [
+            "Caller actor roles at+08/+0c unresolved. This enum0 is not pattern context_source0.",
+            "This enum's0=current target differs from pattern rebind0=context_actor_08.",
+            "Context actor08/0c roles are unresolved; selector identity alone does not establish visible behavior.",
+            "No VM rounding/NaN parity or global default-value semantics."
+          ]
+        },
+        {
+          "source_id": "nativeenum.expression_actor_context.1",
+          "enum_group": "nativeenum.expression_actor_context",
+          "name": "context_actor_08",
+          "value": 1,
+          "classification": "native-offset-enum-source-association-role-unresolved",
+          "native_binding": "context actor at+08",
+          "dynamic_status": "not-run",
+          "limits": [
+            "Caller actor roles at+08/+0c unresolved. This enum0 is not pattern context_source0.",
+            "This enum's0=current target differs from pattern rebind0=context_actor_08.",
+            "Context actor08/0c roles are unresolved; selector identity alone does not establish visible behavior.",
+            "No VM rounding/NaN parity or global default-value semantics."
+          ]
+        },
+        {
+          "source_id": "nativeenum.expression_actor_context.2",
+          "enum_group": "nativeenum.expression_actor_context",
+          "name": "context_actor_0c",
+          "value": 2,
+          "classification": "native-offset-enum-source-association-role-unresolved",
+          "native_binding": "context actor at+0c",
+          "dynamic_status": "not-run",
+          "limits": [
+            "Caller actor roles at+08/+0c unresolved. This enum0 is not pattern context_source0.",
+            "This enum's0=current target differs from pattern rebind0=context_actor_08.",
+            "Context actor08/0c roles are unresolved; selector identity alone does not establish visible behavior.",
+            "No VM rounding/NaN parity or global default-value semantics."
+          ]
+        }
+      ],
+      "claimed_meaning": "Each contextual expression named-input record selects current target or one of two caller-supplied context actors before native getter evaluation.",
+      "producer_consumer": "00c0be88 reads up to8 inputs80800682/stride8: nameword+0, actor-context byte+4, unresolvedbytes+5..7.0=current target,1=context+08,2=context+0c;001fe074 resolves namedfloat4 getters, then00266470 evaluates. Missing actors leave zero-initialized inputs.",
+      "source_evidence": [
+        "tools/package_expression_vm.py:contextual_expression",
+        "notes/encounter-native-semantics.md#Expression-VM-and-contextual-variables",
+        "progress_logs/2026-10-08-static-encounter-semantics.md"
+      ],
+      "dynamic_status": "not-run",
+      "visible_acceptance": "Bind an actual pattern caller with distinct known targets/context getters and a sensitive effect, then change one valid context selector. No guessed owner/instigator roles.",
+      "controls": "Definition only; no run scheduled. Use a qualified visible consumer and representative valid assets. Exact derived views, containers and native constants do not create independent mutable controls or redundant trials.",
+      "limits": [
+        "This enum's0=current target differs from pattern rebind0=context_actor_08.",
+        "Context actor08/0c roles are unresolved; selector identity alone does not establish visible behavior.",
+        "No VM rounding/NaN parity or global default-value semantics."
+      ]
+    }
+  ],
+  "limits": [
+    "Source association only; no new visual status promotion or mandatory per-occurrence trial.",
+    "Real named retail controls remain in scope without a Go writer. Exact aliases/containers share source proof while concrete child obligations remain separate."
+  ]
+}

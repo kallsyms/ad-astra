@@ -1,0 +1,20 @@
+{
+  "command": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "./v2/internal/bap",
+    "-run",
+    "^TestVisualPublicCapture",
+    "-count=1",
+    "-v",
+    "-timeout",
+    "90s"
+  ],
+  "exit_code": 0,
+  "seconds": 42.39333653450012,
+  "test_sha256": "ea861d3432eeeebba83178cf71b776be666565ac06564ecf0cfa0d1198d42765",
+  "serving_build": false,
+  "source_changes": "test-only result serialization logs; serving .go files unchanged"
+}

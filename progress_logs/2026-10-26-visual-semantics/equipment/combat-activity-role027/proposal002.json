@@ -1,0 +1,149 @@
+{
+  "id": "combat-activity-role027-proposal002",
+  "status": "proposed_exact_historical_O_input_roles_no_new_trial",
+  "cases": [
+    {
+      "case_id": "equipment::sym_cadc6302ddf3b9c400d1f15f",
+      "source_id": "sym_cadc6302ddf3b9c400d1f15f",
+      "owner_pointer": "equipment/inventory.json#/declarations/1329",
+      "owner": "QuestActivityBinding",
+      "name": "Kind",
+      "proposed_grade": "verified-observational",
+      "claim": "Held Kind venus-patrol matches the exact stored activity string of the earned native4 instance used by allocation2 and the accepted physical Shiplink pickup endpoint."
+    },
+    {
+      "case_id": "equipment::sym_c3c1df02d6fb1e439dcf0f63",
+      "source_id": "sym_c3c1df02d6fb1e439dcf0f63",
+      "owner_pointer": "equipment/inventory.json#/declarations/1330",
+      "owner": "QuestActivityBinding",
+      "name": "ActivityHash",
+      "proposed_grade": "verified-observational",
+      "claim": "Held ActivityHash2045385030 matches the exact stored activity hash of that same earned native4 instance; paired with held kind, not an independently varied selector."
+    },
+    {
+      "case_id": "equipment::sym_817492281b557c4c5adc523d",
+      "source_id": "sym_817492281b557c4c5adc523d",
+      "owner_pointer": "equipment/inventory.json#/declarations/1333",
+      "owner": "QuestCombatBinding",
+      "name": "ActivityBindings",
+      "proposed_grade": "verified-observational",
+      "claim": "The single allowed activity binding venus-patrol/2045385030 is evaluated against that exact stored instance snapshot before the source-bound allocation2; the physical pickup and4/100 endpoint remain the accepted historical54 observation."
+    }
+  ],
+  "new_independent_edge": "Original native4 earned SQLite is still present at its originally pinned48,336,896B/SHA5ced4bb7\u2026fe3f46. Readonly immutable extraction reads actual game_instances.state_json for allocation2 instance; activity andactivity_hash are explicit fields, not inferred from its textual ID.",
+  "joined_tuple": {
+    "instance": "venus-patrol-fb4004e4669d4ca4a10de966088bd23f",
+    "lifetime": "d29f598a987a5a12ef992ac66622501daae8a1dc3452617a06677b80e7d81238/df37e89673c64a6f/20",
+    "source_serial": "6862f5bf",
+    "source_character": "2000000011f35ec8",
+    "actual_stored_activity": "venus-patrol",
+    "actual_stored_activity_hash": 2045385030
+  },
+  "exact_accepted_endpoint": "Root54 original real Vandal kill\u2192physical allocation2/source6862f5bf\u2192ordinary0259\u2192original6f53ca7150de903c/raw39118 ScatteredPack4/100. Root119/411 accepted Destination/CombatantHashes only; their missing source activity tuple is now supplied independently by the original DB.",
+  "current_source_chain": [
+    "game.Snapshot.Activity/ActivityHash JSON tags read actual state_json activity/activity_hash.",
+    "questCombatInstanceTx selects game_instances.state_json by exact request.InstanceID and decodes that Snapshot; current extra ownership/dedup guards remain separate.",
+    "applyQuestCombatFactTx passes the Snapshot to allocateQuestLootTx; questCombatBindingMatches requires Destination/hash plus at leastone ActivityBindings member whose Kind/hash match Snapshot.",
+    "Selected immutable policy single context is venus-patrol/2045385030; same downstream matcher/allocator/credit/publication route already checked119/118.",
+    "Exact original fact/allocation2/pickup request rows independently equal retained native4-postpickup.json; sameinstance,lifetime,serial,sourcecharacter,payloadhash and quest4/100 join accepted54."
+  ],
+  "policy": {
+    "id": "scattered-pack-shiplinks-vandal",
+    "combatBindings": [
+      {
+        "destination": "venus",
+        "activityBindings": [
+          {
+            "kind": "venus-patrol",
+            "activityHash": 2045385030
+          }
+        ],
+        "combatantHashes": [
+          4038597108
+        ]
+      }
+    ],
+    "rawKind": 39118,
+    "objectiveHash": 2309900462,
+    "item": {
+      "rawKind": 35893,
+      "hash": 2982560407,
+      "quantity": 4,
+      "itemLevel": 0
+    },
+    "dropRule": "every-qualified-kill",
+    "basis": "Deterministic qualifying Vandal drop preservation policy. Retail RNG and selection among three native Shiplink variants are not recovered.",
+    "sources": [
+      "captures/ps3/analysis/20261014-scattered-pack-loot-producer/source-contract.json"
+    ],
+    "pickupRule": "quest-progress-only",
+    "definitionVersion": "ps3-1.24-quest-progression-v1"
+  },
+  "independent_original_rows_equal": true,
+  "prior119_current_pins_all_still_equal": true,
+  "readonly_DB_integrity_FK_hash_before_after_pass": true,
+  "limits": [
+    "Historical fixed-input observational role only; no selector intervention/C or freshcurrentgameplay.",
+    "Current upstream participation/ownership/dedup changed since54; no validation of those branches or general activity acceptance domain.",
+    "No automatic grade for declaration1242/1243 objective-event filters, activity-completed156, otherbindings or parentpolicies.",
+    "One earned physical pickup4/100; preserve disclosed deterministicquantity4/variant/accessfixture/vitality-super/travel limits from54, no retailRNG/fullquest claim.",
+    "Snapshot rowrevision1 predates kill and is retained; exactlifetime comes from fact/allocation/pickup, not an invented field ongame_instances."
+  ],
+  "proof_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/combat-activity-role027/extract_earned001.py",
+      "sha256": "eacbef42da0576edb4ba6f1da0e5384969909d78ee988ae69cd0aec1e19848ae"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/combat-activity-role027/earned-snapshot001.json",
+      "sha256": "5e16fce87bf165a44bf5411dc7443844945c7d04bda657160052ac486c655896"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261014-scattered-pack-native-auxiliary-loot/native4-receipt.json",
+      "sha256": "6b323ca435e3384392639a54e3245de72dfed892d9ef86ac2330f32ba61c8688"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261014-scattered-pack-native-auxiliary-loot/native4-teardown.json",
+      "sha256": "355684b26170b5b3760db98021f44650246bdd130da94ae52c0817e1743bdb90"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261014-scattered-pack-native-auxiliary-loot/native4-postpickup.json",
+      "sha256": "65bb9c1e856860082d8352729e4c456da4cdc04cc6fd0edd2d6d9eb9c5ede826"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261014-scattered-pack-native-auxiliary-loot/independent-native4-acceptance-review.json",
+      "sha256": "de6253282188de40ab314fbb3a3343e3c1f1bb626744534709e1d3843b759e7c"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/equipment-shiplink-binding-reuse119-proposal.json",
+      "sha256": "03c3a6897e84f06da01705a57410c00898fc1940ca313f734139bfed2d50be0d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/historical-native4-source-comparison.json",
+      "sha256": "e22cf575f353485c01db35e57059de998fa939b2fa50d5faf8467fb7a6410c50"
+    }
+  ],
+  "current_pins": [
+    {
+      "path": "v2/internal/investment/quest_progression_policy.go",
+      "sha256": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f"
+    },
+    {
+      "path": "v2/internal/investment/quest_progression_policies.json",
+      "sha256": "83dec757ca2221fae160340a06efa07cdbe853222bf26f49170f2d11a378c0b2"
+    },
+    {
+      "path": "v2/internal/db/quest_loot.go",
+      "sha256": "a74a223b08aff69e7c3e527dcd2f0a39868d7e5ff5772f2ae2c64a3d66f28297"
+    },
+    {
+      "path": "v2/internal/db/quest_combat_facts.go",
+      "sha256": "3dad0f997395e2df5e292ffd5594ffd4c922881c08c102ac96889cbe4675959f"
+    },
+    {
+      "path": "v2/internal/game/runtime.go",
+      "sha256": "af84994f38a19058da8be33a55151ae9443a59c801a2809a2bdbdc63f3a46d40"
+    }
+  ],
+  "owner_changes": "None before rootreview; exactly3 existing cases proposed, zero newcase/sourceID/nativeexperiment."
+}

@@ -1,0 +1,105 @@
+package bap
+
+// Private semantic fixture. This file is installed only by an exclusive Go
+// overlay; the ordinary producer and the persistent account have no clan edit.
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"sort"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+var privateIdentityClanPath = "/run/experiment/account-clan047.json"
+
+type privateIdentityClanRequest struct {
+	BaselineID   string `json:"baseline_id"`
+	AccountID    string `json:"account_id"`
+	CharacterKey string `json:"character_key"`
+	StateSHA256  string `json:"state_sha256"`
+	Mode         string `json:"mode"`
+}
+
+func privateIdentityClanStateHash(c db.Character, progress [][3]int32, items []db.Item) (string, error) {
+	c.CreatedAt, c.UpdatedAt = "", ""
+	owned := append([]db.Item(nil), items...)
+	for index := range owned {
+		owned[index].CreatedAt, owned[index].UpdatedAt = "", ""
+	}
+	sort.Slice(owned, func(i, j int) bool { return owned[i].RuntimeKeyHex < owned[j].RuntimeKeyHex })
+	data, err := json.Marshal(struct {
+		Character    db.Character
+		Progressions [][3]int32
+		Items        []db.Item
+	}{c, progress, owned})
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("%x", sha256.Sum256(data)), nil
+}
+
+func privateIdentityClanLinks(account db.Account, c db.Character, progress [][3]int32, items []db.Item, links bapwire.AccountCharacterLinks) (bapwire.AccountCharacterLinks, error) {
+	data, err := os.ReadFile(privateIdentityClanPath)
+	if os.IsNotExist(err) {
+		return links, nil
+	}
+	if err != nil {
+		return links, fmt.Errorf("private clan fixture read: %w", err)
+	}
+	var request privateIdentityClanRequest
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&request); err != nil {
+		return links, fmt.Errorf("private clan fixture decode: %w", err)
+	}
+	if err := decoder.Decode(new(any)); err != io.EOF {
+		return links, fmt.Errorf("private clan fixture trailing data")
+	}
+	digest, err := hex.DecodeString(request.StateSHA256)
+	if request.BaselineID != "ID-CLAN047" || err != nil || len(digest) != sha256.Size ||
+		request.AccountID != "local-account" || request.CharacterKey != "200000000ef35ec8" ||
+		(request.Mode != "empty" && request.Mode != "control" && request.Mode != "treatment") {
+		return links, fmt.Errorf("private clan fixture request guard")
+	}
+	if account.ID != request.AccountID || account.ParentKeyHex != "4000000007bad13f" ||
+		account.SelectedCharacterID != "titan-light8" || c.ID != account.SelectedCharacterID ||
+		c.AccountID != account.ID || c.RuntimeKeyHex != request.CharacterKey || c.Class != "titan" ||
+		c.Race != "exo" || c.Gender != "masculine" || c.Level != 20 || c.Light != 335 ||
+		len(progress) <= 5 || progress[5][0] != 148000 {
+		return links, fmt.Errorf("private clan fixture exact character/account guard")
+	}
+	if links.AccountKey == nil || *links.AccountKey != 0x4000000007bad13f ||
+		links.SelectedCharacter == nil || *links.SelectedCharacter != 0x200000000ef35ec8 ||
+		links.ClanName == nil || *links.ClanName != [27]uint16{} ||
+		links.ClanTag == nil || *links.ClanTag != [5]uint16{} {
+		return links, fmt.Errorf("private clan fixture requires complete original empty links")
+	}
+	stateHash, err := privateIdentityClanStateHash(c, progress, items)
+	if err != nil || stateHash != request.StateSHA256 {
+		return links, fmt.Errorf("private clan fixture held-state guard")
+	}
+	// Disclosed setup holds the populated Name throughout both Tag legs.
+	// Only the five-unit Tag differs between control and treatment. Empty
+	// separately disables the fixture and restores both original arrays.
+	name, tag := [27]uint16{}, [5]uint16{}
+	if request.Mode == "control" || request.Mode == "treatment" {
+		for index, value := range "VISUAL AUDIT" {
+			name[index] = uint16(value)
+		}
+		label := "QZ7"
+		if request.Mode == "treatment" {
+			label = "TZ9"
+		}
+		for index, value := range label {
+			tag[index] = uint16(value)
+		}
+	}
+	links.ClanName, links.ClanTag = &name, &tag
+	return links, nil
+}

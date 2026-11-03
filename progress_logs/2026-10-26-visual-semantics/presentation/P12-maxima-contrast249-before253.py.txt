@@ -1,0 +1,232 @@
+"""Bounded same-owner P12 maximum/current contrast; no CUI, cache or dirty writes."""
+
+import argparse
+import hashlib
+import importlib.util
+import json
+import math
+import os
+from pathlib import Path
+import struct
+import time
+
+from rpcs3ctl import PineClient
+
+
+READER_SHA256 = "cb4d5c38103c4608cef87a2ed0ac5f9f9b85f93a1958dd3871e36f31a30b73f4"
+PHASES = ("inspect", "health-A", "health-B", "health-A2", "shield-A", "shield-B", "shield-A2", "restore")
+OFFSETS = (0x20, 0x24, 0x98, 0x9C)
+ABSENT = 0xFFFFFFFF
+
+
+def float_word(value):
+    if not math.isfinite(value):
+        raise ValueError("nonfinite float")
+    return struct.unpack(">I", struct.pack(">f", value))[0]
+
+
+def word_float(value):
+    return struct.unpack(">f", struct.pack(">I", value))[0]
+
+
+def load_reader(path):
+    if hashlib.sha256(path.read_bytes()).hexdigest() != READER_SHA256:
+        raise ValueError("unqualified wrapper reader")
+    spec = importlib.util.spec_from_file_location("p12_wrapper192", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def typed_array(reader, root, field, schema, stride):
+    count, relative = reader.words(root + field, 2)
+    if count != 4:
+        raise ValueError("expected exact four-element array")
+    header = (root + field + 4 + relative) & ABSENT
+    if reader.words(header - 4, 5) != [0x80800184, 4, schema, 0, 0]:
+        raise ValueError("typed array header changed")
+    return [header + 16 + index * stride for index in range(4)]
+
+
+def observe(client, args, module):
+    wrapper = module.snapshot(client, args, {})
+    if (wrapper["entry"] != 0x00437078 or wrapper["opd"] != 0x01857F88
+            or wrapper["adjustment"] != 0 or not wrapper["receiver_equals_owned_vitality"]):
+        raise ValueError("owned provider dispatch differs")
+    component = wrapper["receiver"]
+    reader = module.Read(client)
+    definition_handle, definition_view, schema = reader.words(component, 3)
+    if [definition_handle, definition_view, schema] != [0x80A6A11F, 0x784, 0x80AABD40]:
+        raise ValueError("owned component template differs")
+    if reader.word(component + 0x45C) != ABSENT:
+        raise ValueError("additional linked damage component")
+    resource = module.resource(reader, definition_handle)
+    definition = resource["resolved"] + definition_view
+    if reader.word(definition - 4) != schema:
+        raise ValueError("definition schema differs")
+    sections = typed_array(reader, definition, 0x110, 0x808029BC, 0x8C)
+    section_pairs = [reader.words(row + 0x6C, 2) for row in sections]
+    if section_pairs != [[0x01000000, 0], [0, 1], [0x03000000, 2], [0x03000000, 3]]:
+        raise ValueError("health/shield section routing differs")
+    pools = typed_array(reader, definition, 0x1CC, 0x808029CC, 0x3C)
+    expected_flags = [5, 3, 3, 0]
+    for index, row in enumerate(pools):
+        words = reader.words(row, 15)
+        if words[0] != index or words[3] != expected_flags[index] << 24:
+            raise ValueError("pool identity/maximum flags differ")
+    scalar_rows = typed_array(reader, component, 0x28C, 0x808028DF, 4)
+    scalar_words = client.read_many([("read32", row) for row in scalar_rows])
+    scalars = [word_float(word) for word in scalar_words]
+    if not all(math.isfinite(value) and 0 <= value <= 1 for value in scalars):
+        raise ValueError("pool scalar outside native fraction range")
+    limits = wrapper["owned_vitality"]["limits"]
+    reader.recheck()
+    module.process_guard(args.pid, args.start_ticks)
+    character_words = client.read_many([("read32", wrapper["player_row"] + offset) for offset in (0x18, 0x1C)])
+    if (not module.component_is_current(client, component)
+            or client.read("read32", component + 0x1C) != args.owner
+            or ((character_words[0] << 32) | character_words[1]) != args.character):
+        raise ValueError("owned component retired")
+    return {"wrapper": wrapper, "component": component,
+            "resource_handle": client.read("read32", component + 0x14),
+            "definition_resource": resource, "scalar_rows": scalar_rows,
+            "limits": limits, "scalar_words": scalar_words,
+            "scalars": scalars, "metadata_words": reader.retained}
+
+
+def target_for(original, phase):
+    limits = list(original["limits"])
+    scalars = list(original["scalars"])
+    if phase.startswith("health-"):
+        scalars[0], scalars[1] = 0.0, 0.25
+        if phase == "health-B":
+            limits[2], limits[3], scalars[1] = limits[2] * 2, limits[3] * 2, 0.125
+    elif phase.startswith("shield-"):
+        scalars[0], scalars[1] = 0.5, 1.0
+        if phase == "shield-B":
+            limits[0], limits[1], scalars[0] = limits[0] * 2, limits[1] * 2, 0.25
+    return {"limits": limits, "scalars": scalars}
+
+
+def cache_sample(client):
+    addresses = [0x01AB6B30 + offset for offset in (0, 4, 12, 16)]
+    words = client.read_many([("read32", address) for address in addresses])
+    return {"time_unix": time.time(), "words": words, "values": [word_float(word) for word in words]}
+
+
+def coherent_cache(sample, state):
+    health_max, shield_max = state["limits"][3], state["limits"][1]
+    expected = [health_max * state["scalars"][1], health_max,
+                shield_max * state["scalars"][0], shield_max]
+    return all(math.isfinite(actual) and abs(actual - wanted) <= max(0.002, abs(wanted) * 0.00002)
+               for actual, wanted in zip(sample["values"], expected))
+
+
+def run(client, args, module, result):
+    before = observe(client, args, module)
+    result["before"] = before
+    result["lifetime"] = {key: getattr(args, key) for key in ("pid", "start_ticks", "owner", "character")}
+    if args.phase == "inspect":
+        if (tuple(before["limits"]) not in ((65.0, 65.0, 85.0, 85.0), (82.5, 82.5, 85.0, 85.0))
+                or before["scalars"] != [1.0] * 4):
+            raise ValueError("unassisted full original required")
+        result["original"] = {key: before[key] for key in ("limits", "scalars", "resource_handle")}
+        result["expected"] = target_for(result["original"], "restore")
+        sample = cache_sample(client)
+        result["cache_samples"] = [sample]
+        if not coherent_cache(sample, result["expected"]):
+            raise ValueError("actual original cache/max/current equation differs")
+        result["status"] = "qualified_original"
+        return
+    previous = json.loads(args.receipt.read_text())
+    if previous["lifetime"] != result["lifetime"]:
+        raise ValueError("receipt belongs to another lifetime")
+    original = previous["original"]
+    result["original"] = original
+    if before["resource_handle"] != original["resource_handle"]:
+        raise ValueError("receipt component generation differs")
+    if args.phase != "restore":
+        expected = previous["expected"]
+        if before["limits"] != expected["limits"] or before["scalars"] != expected["scalars"]:
+            raise ValueError("previous coherent state changed; restore original")
+        sample = cache_sample(client)
+        result["cache_before"] = sample
+        if not coherent_cache(sample, expected):
+            raise ValueError("prewrite cache/current/max equation differs")
+    else:
+        allowed_limits = [target_for(original, phase)["limits"] for phase in ("restore", "health-B", "shield-B")]
+        if before["limits"] not in allowed_limits:
+            raise ValueError("foreign limit intervention prevents restoration")
+    target = target_for(original, args.phase)
+    result["expected"] = target
+    component = before["component"]
+    addresses = [component + offset for offset in OFFSETS] + before["scalar_rows"][:2]
+    current = before["limits"] + before["scalars"][:2]
+    wanted = target["limits"] + target["scalars"][:2]
+    writes = [("write32", address, float_word(value))
+              for address, value, old in zip(addresses, wanted, current) if value != old]
+    module.process_guard(args.pid, args.start_ticks)
+    if (not module.component_is_current(client, component)
+            or client.read("read32", component + 0x1C) != args.owner):
+        raise ValueError("last prewrite ownership guard refused")
+    last_words = client.read_many([("read32", address) for address in addresses])
+    if args.phase != "restore" and last_words != [float_word(value) for value in current]:
+        raise ValueError("source changed immediately before write")
+    result["writes"] = writes
+    result["write_started_unix"] = time.time()
+    # The journal is durable before the non-atomic PINE write batch.
+    with args.output.open("x") as stream:
+        result["journal_created"] = True
+        json.dump(result, stream, indent=2)
+        stream.write("\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+    result["write_attempted"] = True
+    client.write_many(writes)
+    result["write_finished_unix"] = time.time()
+    after = observe(client, args, module)
+    result["after"] = after
+    if after["limits"] != target["limits"] or after["scalars"] != target["scalars"]:
+        raise ValueError("native target did not retain exact scalar/limit values")
+    samples = []
+    result["cache_samples"] = samples
+    for _ in range(8):
+        samples.append(cache_sample(client))
+        if coherent_cache(samples[-1], target):
+            result["status"] = "applied_coherent_endpoint"
+            return
+        time.sleep(0.04)
+    raise ValueError("actual cache endpoint unqualified; restore original")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--reader", type=Path, required=True)
+    parser.add_argument("--pid", type=int, required=True)
+    parser.add_argument("--start-ticks", type=int, required=True)
+    parser.add_argument("--owner", type=lambda text: int(text, 0), required=True)
+    parser.add_argument("--character", type=lambda text: int(text, 16), required=True)
+    parser.add_argument("--phase", choices=PHASES, required=True)
+    parser.add_argument("--receipt", type=Path)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if args.output.exists() or (args.phase != "inspect" and not args.receipt):
+        parser.error("new output and previous receipt required")
+    result = {"id": "P12-coherent-maxima249", "phase": args.phase,
+              "started_unix": time.time(), "status": "planned", "write_attempted": False}
+    try:
+        module = load_reader(args.reader)
+        run(PineClient(28012, timeout=3), args, module, result)
+    except Exception as error:
+        result.update(status="refused_or_incomplete", error=f"{type(error).__name__}: {error}")
+    result["finished_unix"] = time.time()
+    # An already-created file is this invocation's prewrite journal only.
+    with args.output.open("w" if result.get("journal_created") else "x") as stream:
+        json.dump(result, stream, indent=2)
+        stream.write("\n")
+    print(json.dumps({key: result[key] for key in ("id", "phase", "status", "write_attempted")}))
+    return 0 if result["status"] in ("qualified_original", "applied_coherent_endpoint") else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

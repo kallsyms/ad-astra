@@ -1,0 +1,31 @@
+{
+  "status": "private_overlay_only_no_deployment",
+  "canonical_case": "equipment::equipment.native.emblem.character_display_association",
+  "source_id": "sym_fc491410443586760dc8d85c",
+  "archive": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/trial-001/source/emblem-display001",
+  "source_receipt_sha256": "8d891944598789f5de4f0eaf550120c7f4eac8c0f6139388908071a8538d5394",
+  "overlay_sha256": "b5f5065b7963a37c9505407a56ab5147bd56d9f2d505b6b7bbdebfedd56627a0",
+  "files": [
+    {
+      "path": "v2/internal/bap/stored_metadata.go",
+      "baseline_sha256": "4c8e6a4cc78f82ef0452ede52db6384d174d7264ba465fb3d8ed89068a0c0dd1",
+      "private_sha256": "2d6cadda6c4de92cbb93ea2dcefd375ec8daae558c0c27b79d8b81e5b60593b5"
+    },
+    {
+      "path": "v2/internal/bap/visual_identity_emblem.go",
+      "baseline_sha256": null,
+      "private_sha256": "37878bee3e182e4e5aed48bc88545bd1ef9e2e07ca2856236da73961244356d0"
+    },
+    {
+      "path": "v2/internal/bap/visual_identity_emblem_test.go",
+      "baseline_sha256": null,
+      "private_sha256": "738c488ec65aabc4273d9661603e28edd393780956d613154e62d0ccbc23cbfd"
+    }
+  ],
+  "world_callsite_diff": "--- /tmp/d1-visual-semantics-20261026/helmet-check-source/v2/internal/bap/stored_metadata.go\n+++ /tmp/d1-visual-semantics-20261026/identity-emblem-overlay002/stored_metadata.go\n@@ -68,9 +68,13 @@\n \tfor range 12 {\n \t\tw.WriteBit(false)\n \t}\n-\twriteStoredDisplay(&w, c, progress, items)\n+\tdisplay, err := privateIdentityEmblemDisplay(c, progress, items)\n+\tif err != nil {\n+\t\treturn nil, err\n+\t}\n+\tw.WriteBit(true)\n+\tdisplay.WriteTo(&w)\n \treplacement := w.Bytes()\n-\tvar err error\n \tfor field := range 4 {\n \t\tbody, err = replace(body, replacement, SchemaWorldCharacter, 3, field)\n \t\tif err != nil {\n",
+  "scope": "Only the local CharacterDisplay.Emblem pointer at the World projection; signed826/829. No shared storedCharacterDisplay, selected, compact, participation or DB producer edits. Missing private request preserves ordinary behavior.",
+  "guard": "Strict owned request, nonempty baselineID, exact account/key/class/race/gender/level20/Light335/slot5XP148000, exactly one fixed Officer instance and full normalized Character/progression/items SHA256. Refusal returns nil World body before schema replacement/publication.",
+  "fingerprint_limits": "The normalized fingerprint intentionally excludes only created/updated timestamps, and does not include talents/reference/history tables; all full native sibling, other-route and DB invariants still require actual runtime comparison. It is not evidence of earned progress or general eligibility.",
+  "offline_fixture_limit": "Archived1616B World body projected with minimal synthetic typed test inputs; that body/input pair is not represented as a complete live DB snapshot.",
+  "runtime_state": "No deployment, GPU/RE lease, client input or field publication. Wait for root3950A allocation and ENV release. Root71 observational association is retained if a later independent contrast is inconclusive."
+}

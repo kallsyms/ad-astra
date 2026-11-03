@@ -253,6 +253,16 @@ func (activity *activityInstance) prepareMissionPresentation(command game.Comman
 // written stages and later scene constructors, restore only matching speculative
 // authority, release the exact plan, and keep deferred normal scene demand.
 func (activity *activityInstance) retireMissionPresentation(id string) {
+	activity.retireMissionPublication(id, func(key StorySensorKey) bool { return key.Variant == 5 })
+	if activity.presentationRetired == nil {
+		activity.presentationRetired = make(map[string]bool)
+	}
+	activity.presentationRetired[id] = true
+}
+
+// Callers name the authority families their optional request may restore. A
+// later constructor or successfully written stage always keeps its authority.
+func (activity *activityInstance) retireMissionPublication(id string, restore func(StorySensorKey) bool) {
 	if plan := activity.storyPending[id]; plan != nil {
 		for _, owner := range plan.owners {
 			session := owner.target
@@ -271,7 +281,7 @@ func (activity *activityInstance) retireMissionPresentation(id string) {
 				owner.advanceWrittenSnapshot()
 				for _, batch := range plan.batches {
 					for key, prepared := range batch.after {
-						if key.Variant != 5 || !reflect.DeepEqual(core.MissionAuthority[key], prepared) {
+						if !restore(key) || !reflect.DeepEqual(core.MissionAuthority[key], prepared) {
 							continue
 						}
 						if prior := owner.baseline[key]; prior != nil {
@@ -303,8 +313,8 @@ func (activity *activityInstance) retireMissionPresentation(id string) {
 		}
 		delete(activity.storyPending, id)
 	}
-	if activity.presentationRetired == nil {
-		activity.presentationRetired = make(map[string]bool)
+	if activity.retiredMissionPublications == nil {
+		activity.retiredMissionPublications = make(map[string]bool)
 	}
-	activity.presentationRetired[id] = true
+	activity.retiredMissionPublications[id] = true
 }

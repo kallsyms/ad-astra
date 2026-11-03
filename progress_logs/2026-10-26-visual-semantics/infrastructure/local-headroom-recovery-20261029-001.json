@@ -1,0 +1,83 @@
+{
+  "id": "infrastructure.local_headroom_recovery20261029_001",
+  "created_utc": "2026-10-29T12:01:16.406758+00:00",
+  "authorization": "Root urgent local Mac disk recovery under existing user old-experiment/log cleanup and inactive-session local-compression history-preservation authorization. ENV explicitly handed over its closed local copy directories.",
+  "target_and_stop": "Stopped immediately after actual free space exceeded3GiB; no further cleanup expansion.",
+  "free_bytes_at_start": 164659200,
+  "free_bytes_after": 3659649024,
+  "actual_free_MiB": 3490.1,
+  "actual_free_GiB": 3.408,
+  "inactive_Codex_sessions": {
+    "files": 71,
+    "all_mtime_older_than7days": true,
+    "before_after_lsof_process_reference_and_stable_size_mtime_inode_owner_mode_checks": true,
+    "exact_original_decompressed_bytes_and_SHA256_verified_before_unlink": true,
+    "local_sibling_gzip_only": true,
+    "no_NAS_log_transfer": true,
+    "original_mode_mtime_uid_gid_and_restore_hashes_retained": true,
+    "reclaimed_bytes": 2799422466,
+    "source_paths_metadata_in_receipts_only_no_conversation_content_exposed": true
+  },
+  "closed_ENV_copies": {
+    "files": 176,
+    "archive": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/local-headroom-env-copies001",
+    "manifest": "manifest.json",
+    "every_remote_file_bytes_hash_verified_before_local_unlink": true,
+    "reclaimed_allocated_bytes": 123506688,
+    "redirects_left": true,
+    "unselected_bin_md_pyc_source_and_other_files_preserved": true
+  },
+  "old_generated_experiment_logs": {
+    "files": 5659,
+    "archive": ".d1/runlogs/inactive-generated-logs-20261029-001.tar.gz",
+    "manifest": ".d1/runlogs/inactive-generated-logs-20261029-001.manifest.json",
+    "original_bytes": 693284144,
+    "archive_bytes": 132166526,
+    "every_tar_entry_bytes_SHA256_verified_before_unlink": true,
+    "older_than7days_closed_stable_and_not_process_referenced": true,
+    "local_archive_and_manifest_mode": "0600",
+    "per_file_restore_modes_mtime_ns_in_manifest": true,
+    "reclaimed_allocated_bytes": 572571648
+  },
+  "reclaimed_bytes_total": 3495500802,
+  "failed_attempts_preserved": {
+    "001": "Initial469MiB sibling compression ran out of temporary space; partial removed, original untouched at that point.",
+    "002": "65small files preserved/verified successfully; next469MiB attempt ran out of temporary space. Its partial removed and original retained until successful003.",
+    "003": "Six larger inactive logs compressed/verified successfully after bootstrap; completed and stopped at target."
+  },
+  "no_active_recent_root_subagent_session_changes": true,
+  "no_source_game_assets_credentials_cache_or_client_changes": true,
+  "no_unarchived_evidence_removed": true,
+  "no_Go_temp_outputs_available": "Presentation-confirmed failed go-build1288753910 already absent; no go-build dirs or local go/compile/link job remained.",
+  "prior_235_and231_checkpoints_unchanged": true,
+  "master_builders_run": 0,
+  "git_diff_check": "pass",
+  "component_receipts": [
+    {
+      "path": "infrastructure/inactive-session-local-compression-001.json",
+      "bytes": 973,
+      "sha256": "bf71ad937bc347d8d23db14ba24096e95911d38580fe517cd82fce37cdcbad1d"
+    },
+    {
+      "path": "infrastructure/inactive-session-local-compression-002.json",
+      "bytes": 70115,
+      "sha256": "ce646bfe7d99dd54b22a98360c4998e7ba5a7cb99f7ce5d79198e4d8fcbd7ea6"
+    },
+    {
+      "path": "infrastructure/inactive-session-local-compression-003.json",
+      "bytes": 7333,
+      "sha256": "694f52f796c3c25004eef0819749531ba3f59c371e80a459db9d63572223edf3"
+    },
+    {
+      "path": "infrastructure/local-headroom-env-copies001.json",
+      "bytes": 718,
+      "sha256": "57a5a4ad521d485a46ac4a4f108cc832309b6e2adfe9a5b4cb9027a7ac5940bc"
+    },
+    {
+      "path": "infrastructure/local-inactive-generated-log-archive001.json",
+      "bytes": 1286,
+      "sha256": "b9e224ddd5c197db5be681a7a633be03cd83739a743cc89ff7f5af81369928fe"
+    }
+  ],
+  "restore_instructions": "Session gzip restores and exact metadata are in per-file receipts. Generated logs restore from their local tar.gz/manifest; closed ENV copies restore from the verified private NAS archive with redirects."
+}

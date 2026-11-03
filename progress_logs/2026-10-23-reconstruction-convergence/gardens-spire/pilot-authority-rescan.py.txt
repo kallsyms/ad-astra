@@ -1,0 +1,63 @@
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, 'tools')
+from analyze_story_sensors import frames, sensor_records
+from offline_actor_record import decode_actor_record
+
+source = Path('.d1/research/20261021-encounter-workbench/decrypted/decrypted_bap.jsonl')
+out = Path('progress_logs/2026-10-23-reconstruction-convergence/gardens-spire')
+assert hashlib.sha256(source.read_bytes()).hexdigest() == '34c0ed6b95161003f9125a467bb09faee10e79b7df38c8c731b3077ebc02b35c'
+selected = []
+errors = []
+messages = 0
+total_records = 0
+positive_passengers = []
+passenger_squad_records = []
+for connection, frame in frames(source):
+    if connection != 24 or not 58300 <= frame['frame_order'] <= 60950 or frame['id'] != 9:
+        continue
+    body = bytes.fromhex(frame['payload_hex'])
+    if len(body) < 17 or int.from_bytes(body[9:13], 'big') != 5:
+        continue
+    messages += 1
+    if len(body) != 17 + int.from_bytes(body[13:17], 'big'):
+        errors.append({'frame': frame['frame_order'], 'error': 'envelope extent'})
+        continue
+    try:
+        stream = sensor_records(body[17:], include_payload=True)
+    except ValueError as error:
+        errors.append({'frame': frame['frame_order'], 'error': str(error)})
+        continue
+    total_records += len(stream['records'])
+    for position, record in enumerate(stream['records']):
+        if record['key'] == 'f305afe6' and record['variant'] == 1 and record['index'] in (16, 29, 30):
+            passenger_squad_records.append({'frame': frame['frame_order'], 'header_sequence': stream['sequence'],
+                'epoch': stream['epoch'], 'record_position': position, 'record': record})
+        if record['key'] != 'f305afe6' or record['variant'] != 2 or record['index'] not in (32, 34, 36):
+            continue
+        try:
+            decoded = decode_actor_record(record)
+        except ValueError as error:
+            errors.append({'frame': frame['frame_order'], 'sensor': record['index'], 'error': str(error)})
+            continue
+        row = {'frame': frame['frame_order'], 'capture_time_us': round(frame['frame_ts'] * 1_000_000),
+               'header_sequence': stream['sequence'], 'epoch': stream['epoch'],
+               'record_position': position, 'record': record, 'decoded': decoded}
+        selected.append(row)
+        passengers = decoded.get('authority', {}).get('passengers', {})
+        if passengers.get('squads'):
+            positive_passengers.append({'frame': row['frame'], 'pilot': record['index'],
+                'passengers': passengers, 'record_position': position, 'header_sequence': stream['sequence']})
+result = {'source_sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
+    'scope': 'Every original conn24 S05 in58300..60950; no enabled/generation/authority-change filtering before full actor decode.',
+    'S05_messages': messages, 'all_records': total_records, 'pilot_records': selected,
+    'positive_passengers': positive_passengers, 'passenger_squad_records': passenger_squad_records, 'errors': errors,
+    'limits': ['Lossless existing parser, complete record extents checked; not a new actor consumer or source of defaults.',
+        'Outbound task/cohort identity and inbound receipt order are independent witnesses; co-publication alone does not recover causality.']}
+(out / 'pilot-authority-rescan.json').write_text(json.dumps(result, indent=2) + '\n')
+print('S05', messages, 'all records', total_records, 'pilot records', len(selected), 'errors', len(errors))
+for row in positive_passengers:
+    print('positive attachment', row)

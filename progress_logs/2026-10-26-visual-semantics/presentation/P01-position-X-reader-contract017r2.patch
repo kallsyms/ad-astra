@@ -1,0 +1,37 @@
+--- accepted-reader017.py
++++ proposed-reader017.py
+@@ -95,14 +95,29 @@
+ 
+ def require_fallback_vector(value, offset):
+     expected = [-297.29290771484375 + offset, -359.6213073730469, -0.5]
+-    if value["position"] != expected:
++    expected_bytes = struct.pack(">3f", *expected)
++    if struct.pack(">3f", *value["position"]) != expected_bytes:
+         raise ValueError("Position differs from the captured source plus exact X offset")
+     require_marker_polarity(value, True)
+-    for candidate in value["candidates"] + [{"raw_hex": value["selected_candidate_hex"]}]:
+-        vector = list(struct.unpack(">3f", bytes.fromhex(candidate["raw_hex"])[0x20:0x2C]))
+-        if vector != expected:
++    for candidate in value["candidates"]:
++        raw = bytes.fromhex(candidate["raw_hex"])
++        if len(raw) != 0x80 or raw[0x20:0x2C] != expected_bytes:
+             raise ValueError("fallback candidate does not equal supplied Position")
+-
++    # This exact fixture retains selected/UI Z=+0 while the source/candidate
++    # has Z=-0.5. Only X is controlled; no identity formula for derived Z is used.
++    projected_bytes = struct.pack(">3f", expected[0], expected[1], 0.0)
++    selected = bytes.fromhex(value["selected_candidate_hex"])
++    if len(selected) != 0x80 or selected[0x20:0x2C] != projected_bytes:
++        raise ValueError("selected XY or captured derived Z differs")
++    matches = []
++    for record in value["ui_records"]:
++        raw = bytes.fromhex(record["raw_hex"])
++        if len(raw) != 0x3C:
++            raise ValueError("UI marker record length differs")
++        if raw[:4] == selected[4:8] and raw[4] == 8:
++            matches.append(raw)
++    if len(matches) != 1 or matches[0][8:20] != projected_bytes:
++        raise ValueError("selected UI XY or captured derived Z differs")
+ 
+ 
+ def fallback_vector_diagnostic(value, offset):

@@ -1,0 +1,99 @@
+--- qualify_moon_capture012-used.py
++++ qualify_moon_capture013-proposed.py
+@@ -20,6 +20,10 @@
+     client = reader.PineClient(28012)
+     if client.query_string("uuid") != reader.UUID:
+         raise RuntimeError("wrong owned game executable")
++    def retain(stage, **values):
++        with (args.output_dir / "setup-observations.jsonl").open("a") as out:
++            out.write(json.dumps(dict(stage=stage, time=time.time(), **values)) + "\n")
++
+     player, guardian = reader.player_snapshot(client)
+     director = client.read("read32", 0x01ABC8AC)
+     if client.read("read32", director + 0x90) != 8:
+@@ -29,23 +33,69 @@
+               if (entry["key"], entry["variant"], entry["index"]) == ("25211add", 4, 41)]
+     target = reader.read_target(client, entry, 0x80D5E3BC)
+     owner = int(target["entity_handle"], 16)
+-    # Existing read-only owned-component discovery is used once, before Ghost.
+-    # The timed batch subsequently resolves only this exact full handle.
+-    pid, component = discover_owned_component(client, owner, 0x80AA856A, 0x808028FB)
+-    if pid != process[0]:
+-        raise RuntimeError("source component discovery changed process")
++    retain("before-discovery", player=player, guardian=guardian, process=process)
++    began = time.monotonic()
++    try:
++        pid, component = discover_owned_component(client, owner, 0x80AA856A, 0x808028FB)
++    except BaseException as error:
++        retain("discovery-rejected", duration=time.monotonic() - began, error=repr(error))
++        raise
++    discovery_seconds = time.monotonic() - began
++    retain("discovery-complete", duration=discovery_seconds, pid=pid, component=component)
++    try:
++        after_discovery, after_owner = reader.player_snapshot(client)
++    except BaseException as error:
++        retain("after-discovery-player-rejected", duration=discovery_seconds, error=repr(error))
++        raise
++    retain("after-discovery", player=after_discovery, guardian=after_owner,
++           before=player, duration=discovery_seconds)
++    if pid != process[0] or after_owner != guardian or reader.process_identity() != process:
++        raise RuntimeError("discovery changed process or owned player")
+     handle = client.read("read32", component + 0x14)
+-    observed = reader.read_capture(client, entry, handle, owner, target["sensed_generation"],
+-                                   108000, expected_held=True)
+-    if reader.process_identity() != process or client.read("read32", director + 0x90) != 8:
+-        raise RuntimeError("deployment owner/scene changed during qualification")
+-    after, after_guardian = reader.player_snapshot(client, guardian)
+-    if after_guardian != guardian or any(after[key] != player[key] for key in ("position", "angles", "quaternion")):
+-        raise RuntimeError("owned player moved during qualification")
+-    observed.update(process=list(process), guardian=guardian, player=player, player_after=after,
+-                    qualified=True, qualification_time=time.time(),
+-                    discovery="Existing read-only owned component discovery before Ghost; no timed-batch scans.")
+-    qualification = dict(process=list(process), guardian=guardian, player=player,
++
++    # This is ordinary interaction setup, not the measured pose freeze.
++    # Require a coherent owner/contact read with matching short-interval pose
++    # after discovery. Never compare poses across the expensive discovery or
++    # call an arrival observation with nonzero velocity stationary.
++    deadline = time.monotonic() + 2
++    while True:
++        before, before_owner = reader.player_snapshot(client)
++        current = client.read("read32", director + 0x90)
++        retain("before-readiness", player=before, guardian=before_owner, current=current)
++        if before_owner != guardian or reader.process_identity() != process or current != 8:
++            raise RuntimeError("post-discovery owner/scene changed")
++        try:
++            observed = reader.read_capture(client, entry, handle, owner, target["sensed_generation"],
++                                           108000, expected_held=True)
++        except reader.CaptureObservationUnready as error:
++            retain("readiness-unready", player=before, guardian=before_owner, native=error.sample)
++            if time.monotonic() >= deadline:
++                raise RuntimeError("post-discovery source readiness deadline expired")
++            time.sleep(0.05)
++            continue
++        except BaseException as error:
++            retain("readiness-rejected", player=before, guardian=before_owner,
++                   native=getattr(error, "sample", None), error=repr(error))
++            raise
++        after, after_guardian = reader.player_snapshot(client)
++        after_current = client.read("read32", director + 0x90)
++        retain("after-readiness", before=before, after=after, guardian_before=before_owner,
++               guardian_after=after_guardian, native=observed, current=after_current)
++        if (reader.process_identity() != process or after_guardian != guardian or after_current != 8):
++            raise RuntimeError("post-discovery owner/scene changed during qualification")
++        if any(before[key] != after[key] for key in ("position", "angles", "quaternion")):
++            if time.monotonic() >= deadline:
++                raise RuntimeError("post-discovery pose readiness deadline expired")
++            time.sleep(0.05)
++            continue
++        break
++    observed.update(process=list(process), guardian=guardian, player=after, player_before=before,
++                    player_after=after, qualified=True, qualification_time=time.time(),
++                    discovery_seconds=discovery_seconds, player_before_discovery=player,
++                    player_after_discovery=after_discovery,
++                    discovery="Read-only discovery precedes the eligible post-discovery source observation.",
++                    pose_limit="Setup motion is retained; measured pose guards begin after real Ghost acknowledgement.")
++    qualification = dict(process=list(process), guardian=guardian, player=after,
+                          occurrence=observed["native"]["revision"],
+                          defense_reset_revision=observed["native"]["reset_revision"] + 1,
+                          current=8, source_key="25211add:4:41")

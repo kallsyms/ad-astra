@@ -1,0 +1,82 @@
+R24_WRITE_CANDIDATES ['0x7fc118', '0x7fc178', '0x7fc19c']
+WINDOW around 007fc118
+  7fc0e8: 40 81 00 18  	bf	1, 0x7fc100 <+0x7ebed0>
+  7fc0ec: b3 77 00 d4  	sth 27, 212(23)
+  7fc0f0: 80 83 00 00  	lwz 4, 0(3)
+  7fc0f4: 90 97 00 9c  	stw 4, 156(23)
+  7fc0f8: 80 63 00 04  	lwz 3, 4(3)
+  7fc0fc: 90 77 00 a0  	stw 3, 160(23)
+  7fc100: 33 bd 00 01  	addic 29, 29, 1
+  7fc104: 7f bd 07 b4  	extsw 29, 29
+  7fc108: 7c 1e e8 00  	cmpw	30, 29
+  7fc10c: 41 81 ff a0  	bt	1, 0x7fc0ac <+0x7ebe7c>
+  7fc110: 62 5b 00 00  	ori 27, 18, 0
+  7fc114: 83 df 00 00  	lwz 30, 0(31)
+  7fc118: 62 98 00 00  	ori 24, 20, 0
+  7fc11c: 63 7d 00 00  	ori 29, 27, 0
+  7fc120: 2c 1e 00 00  	cmpwi	30, 0
+  7fc124: 40 81 00 78  	bf	1, 0x7fc19c <+0x7ebf6c>
+  7fc128: 33 3f 00 04  	addic 25, 31, 4
+  7fc12c: 80 9f 00 04  	lwz 4, 4(31)
+  7fc130: 57 63 08 3c  	slwi 3, 27, 1
+  7fc134: 7c 84 c8 14  	addc 4, 4, 25
+  7fc138: 7c 64 18 14  	addc 3, 4, 3
+  7fc13c: 78 63 00 20  	clrldi	3, 3, 32
+  7fc140: a3 43 00 10  	lhz 26, 16(3)
+  7fc144: 7f 5a 07 34  	extsh 26, 26
+  7fc148: 2c 1a ff ff  	cmpwi	26, -1
+  7fc14c: 41 82 00 40  	bt	2, 0x7fc18c <+0x7ebf5c>
+WINDOW around 007fc178
+  7fc148: 2c 1a ff ff  	cmpwi	26, -1
+  7fc14c: 41 82 00 40  	bt	2, 0x7fc18c <+0x7ebf5c>
+  7fc150: 62 03 00 00  	ori 3, 16, 0
+  7fc154: 63 64 00 00  	ori 4, 27, 0
+  7fc158: 4b c8 60 d9  	bl 0x482230 <+0x472000>
+  7fc15c: 80 97 01 34  	lwz 4, 308(23)
+  7fc160: 80 c3 00 08  	lwz 6, 8(3)
+  7fc164: 80 a3 00 00  	lwz 5, 0(3)
+  7fc168: 7c a5 30 10  	subc	5, 6, 5
+  7fc16c: 7c 05 20 00  	cmpw	5, 4
+  7fc170: 40 81 00 1c  	bf	1, 0x7fc18c <+0x7ebf5c>
+  7fc174: 90 b7 01 34  	stw 5, 308(23)
+  7fc178: 63 58 00 00  	ori 24, 26, 0
+  7fc17c: 80 63 00 04  	lwz 3, 4(3)
+  7fc180: 63 7d 00 00  	ori 29, 27, 0
+  7fc184: 7c 63 30 10  	subc	3, 6, 3
+  7fc188: 90 77 01 38  	stw 3, 312(23)
+  7fc18c: 33 7b 00 01  	addic 27, 27, 1
+  7fc190: 7f 7b 07 b4  	extsw 27, 27
+  7fc194: 7c 1e d8 00  	cmpw	30, 27
+  7fc198: 41 81 ff 94  	bt	1, 0x7fc12c <+0x7ebefc>
+  7fc19c: 7f 18 07 34  	extsh 24, 24
+  7fc1a0: 2c 18 ff ff  	cmpwi	24, -1
+  7fc1a4: 41 82 00 b8  	bt	2, 0x7fc25c <+0x7ec02c>
+  7fc1a8: 7c 9d f0 00  	cmpw 1, 29, 30
+  7fc1ac: 2c 1d 00 00  	cmpwi	29, 0
+WINDOW around 007fc19c
+  7fc16c: 7c 05 20 00  	cmpw	5, 4
+  7fc170: 40 81 00 1c  	bf	1, 0x7fc18c <+0x7ebf5c>
+  7fc174: 90 b7 01 34  	stw 5, 308(23)
+  7fc178: 63 58 00 00  	ori 24, 26, 0
+  7fc17c: 80 63 00 04  	lwz 3, 4(3)
+  7fc180: 63 7d 00 00  	ori 29, 27, 0
+  7fc184: 7c 63 30 10  	subc	3, 6, 3
+  7fc188: 90 77 01 38  	stw 3, 312(23)
+  7fc18c: 33 7b 00 01  	addic 27, 27, 1
+  7fc190: 7f 7b 07 b4  	extsw 27, 27
+  7fc194: 7c 1e d8 00  	cmpw	30, 27
+  7fc198: 41 81 ff 94  	bt	1, 0x7fc12c <+0x7ebefc>
+  7fc19c: 7f 18 07 34  	extsh 24, 24
+  7fc1a0: 2c 18 ff ff  	cmpwi	24, -1
+  7fc1a4: 41 82 00 b8  	bt	2, 0x7fc25c <+0x7ec02c>
+  7fc1a8: 7c 9d f0 00  	cmpw 1, 29, 30
+  7fc1ac: 2c 1d 00 00  	cmpwi	29, 0
+  7fc1b0: 4c 40 23 42  	crorc 2, 0, 4
+  7fc1b4: 41 82 00 a8  	bt	2, 0x7fc25c <+0x7ec02c>
+  7fc1b8: 62 03 00 00  	ori 3, 16, 0
+  7fc1bc: 63 a4 00 00  	ori 4, 29, 0
+  7fc1c0: 4b c8 60 71  	bl 0x482230 <+0x472000>
+  7fc1c4: 60 7f 00 00  	ori 31, 3, 0
+  7fc1c8: 92 41 06 34  	stw 18, 1588(1)
+  7fc1cc: 92 41 06 38  	stw 18, 1592(1)
+  7fc1d0: 63 03 00 00  	ori 3, 24, 0

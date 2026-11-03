@@ -1,0 +1,50 @@
+{
+  "pass": true,
+  "requests": [
+    {
+      "case_id": "P03-WIPE-TIMER-001-offline-restore",
+      "action": "restore",
+      "scope": "activity",
+      "domain": "hard_wipe",
+      "expected_session_id": "activity-offline-same-owner",
+      "catalog": "devils-lair",
+      "registry": 1200013536,
+      "family": 34,
+      "sensor_name": "hard_wipe_globals",
+      "baseline_id": "P03-WIPE-TIMER-001",
+      "field": "",
+      "deadline_unix_milli": 1793186314453
+    },
+    {
+      "case_id": "P03-WIPE-TIMER-001-offline-capture",
+      "action": "capture",
+      "scope": "activity",
+      "domain": "hard_wipe",
+      "expected_session_id": "activity-offline-same-owner",
+      "catalog": "devils-lair",
+      "registry": 1200013536,
+      "family": 34,
+      "sensor_name": "hard_wipe_globals",
+      "baseline_id": "P03-WIPE-TIMER-001",
+      "field": "",
+      "deadline_unix_milli": 1793186314452
+    },
+    {
+      "case_id": "P03-WIPE-TIMER-001-offline-B",
+      "action": "publish",
+      "scope": "activity",
+      "domain": "hard_wipe",
+      "expected_session_id": "activity-offline-same-owner",
+      "catalog": "devils-lair",
+      "registry": 1200013536,
+      "family": 34,
+      "sensor_name": "hard_wipe_globals",
+      "baseline_id": "P03-WIPE-TIMER-001",
+      "field": "/Timer/RemainingTicks",
+      "deadline_unix_milli": 1793186314453,
+      "value": 10
+    }
+  ],
+  "actual_root_transport_uid": "0",
+  "no_live_request_path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/server/visual-probe-wipe-timer-001/sender-offline"
+}

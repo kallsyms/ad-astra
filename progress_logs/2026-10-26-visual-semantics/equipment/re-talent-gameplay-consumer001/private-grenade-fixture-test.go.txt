@@ -1,0 +1,202 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+// Original accepted native Lift purchase, frame 754, complete Striker body.
+// Source trace and independent extraction are retained beside this test.
+const visualGrenadeOriginalItemHex = "b000000cea120b54c0000000000000001e00000003000000018000c163780001388c000000060000000300db8f80807f7f7f8980808080808c8080c0424040000000000000000040000040000040000000000000000040000000000000000000002000000000000000100bfffbfffbfffbfffbfffbfffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000"
+
+func visualGrenadeTestSource(t *testing.T) RuntimeItemState {
+	t.Helper()
+	original, err := hex.DecodeString(visualGrenadeOriginalItemHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if visualGrenadeBodySHA(original) != "0750ce93359a45b320a8c2962934ba0f4657de82bde117a8f7ef5ba1314dcfb7" {
+		t.Fatal("original native body hash changed")
+	}
+	state, err := DecodeRuntimeItemState(original)
+	if err != nil || !bytes.Equal(BuildRuntimeItemState(state), original) {
+		t.Fatalf("complete original native item does not round-trip exactly: %v", err)
+	}
+	if state.Key != visualGrenadeItemKey || state.RawKind != 0x82c6 ||
+		state.Talents.XP[0] != 5000 || state.Talents.Nodes[16] != 0 {
+		t.Fatal("independent native source identity or prerequisite baseline changed")
+	}
+	// Disclosed prerequisite setup, separate from the measured selected byte.
+	state.Talents.XP[0] = 31000
+	state.Talents.Nodes[16] = 1
+	if state.Talents != visualGrenadeExpectedTalents() {
+		t.Fatal("prepared source differs beyond the two disclosed prerequisites")
+	}
+	return state
+}
+
+func visualGrenadeExportBody(t *testing.T, name string, body []byte) {
+	t.Helper()
+	directory := os.Getenv("D1_VISUAL_GRENADE_OUTPUT_DIR")
+	if directory == "" {
+		return
+	}
+	file, err := os.OpenFile(filepath.Join(directory, name), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := file.Write(body); err != nil {
+		file.Close()
+		t.Fatal(err)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestVisualGrenadeItemNativeSoleField(t *testing.T) {
+	source := visualGrenadeTestSource(t)
+	before := source
+	a, err := visualGrenadeItemBody(source, 15)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := visualGrenadeItemBody(source, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a2, err := visualGrenadeItemBody(source, 15)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(a) != 155 || len(b) != len(a) || !bytes.Equal(a, a2) || source != before {
+		t.Fatal("source mutated, body size changed, or complete item did not restore")
+	}
+	var changed []int
+	for index := range a {
+		for bit := range 8 {
+			if (a[index]^b[index])&(1<<uint(7-bit)) != 0 {
+				changed = append(changed, index*8+bit)
+			}
+		}
+	}
+	// The independent original native schema puts the first signed selected
+	// node byte at bits 352..359. Biased 15->16 changes exactly its low 5 bits.
+	if !reflect.DeepEqual(changed, []int{355, 356, 357, 358, 359}) {
+		t.Fatalf("changes extend beyond the exact native selected node: %v", changed)
+	}
+	visualGrenadeExportBody(t, "item-A.body", a)
+	visualGrenadeExportBody(t, "item-B.body", b)
+	visualGrenadeExportBody(t, "item-A2.body", a2)
+}
+
+func TestVisualGrenadeWorldTypedCompanion(t *testing.T) {
+	item := visualGrenadeTestSource(t)
+	source := CharacterInvestmentState{
+		Character: db.Character{ID: "titan-light8", AccountID: "local-account",
+			RuntimeKeyHex: "200000000ef35ec8", Class: "titan", Level: 20, Light: 1},
+		Items: []db.Item{{RuntimeKeyHex: "60000019d42416a9", RawBAPKind: 0x82c6,
+			PublicHash: 2455559914, Bucket: "subclass", Container: "equipped"}},
+	}
+	talents := []db.ItemTalentState{{RuntimeKeyHex: "60000019d42416a9", State: item.Talents}}
+	before := append([]db.ItemTalentState(nil), talents...)
+	a, err := visualGrenadeWorldBody(source, talents, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := visualGrenadeWorldBody(source, talents, 23)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a2, err := visualGrenadeWorldBody(source, talents, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(a) != len(b) || bytes.Equal(a, b) || !bytes.Equal(a, a2) || !reflect.DeepEqual(talents, before) {
+		t.Fatal("World companion did not change/restore independently or mutated source talents")
+	}
+	// Export complete bodies for an independent pristine-ELF schema reader.
+	// This Go builder comparison alone is not a native field-difference proof.
+	visualGrenadeExportBody(t, "world-A.body", a)
+	visualGrenadeExportBody(t, "world-B.body", b)
+	visualGrenadeExportBody(t, "world-A2.body", a2)
+}
+
+func TestVisualGrenadeRequestBounds(t *testing.T) {
+	hash := "0750ce93359a45b320a8c2962934ba0f4657de82bde117a8f7ef5ba1314dcfb7"
+	parameters, err := json.Marshal(visualGrenadeParameters{
+		ExpectedItemSHA: hash, ExpectedTalentSHA: hash, ExpectedSourceWorldSHA: hash,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	makeRequest := func(field string, previous, next int) visualSemanticsProbeRequest {
+		value, err := json.Marshal(visualGrenadeValue{
+			ExpectedSelector: &previous, NextSelector: &next, ExpectedBodySHA: hash,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return visualSemanticsProbeRequest{Action: "publish", Scope: "main", Domain: visualGrenadeDomain,
+			Field: field, BaselineID: "grenade-001", Parameters: parameters, Value: value}
+	}
+	for _, request := range []visualSemanticsProbeRequest{
+		makeRequest(visualGrenadeItemField, 15, 16),
+		makeRequest(visualGrenadeItemField, 16, 15),
+		makeRequest(visualGrenadeWorldField, 32, 23),
+		makeRequest(visualGrenadeWorldField, 23, 32),
+	} {
+		if _, _, err := visualGrenadeInputs(request); err != nil {
+			t.Fatalf("reviewed control refused: %v", err)
+		}
+	}
+	invalid := []visualSemanticsProbeRequest{
+		makeRequest(visualGrenadeItemField, 15, 1),
+		makeRequest(visualGrenadeItemField, 32, 23),
+		makeRequest(visualGrenadeWorldField, 15, 16),
+		makeRequest("/Talents/Nodes/16", 15, 16),
+	}
+	unknown := makeRequest(visualGrenadeItemField, 15, 16)
+	unknown.Value = json.RawMessage(`{"expected_last_published_selector":15,"next_selector":16,"expected_last_published_body_sha256":"` + hash + `","purchase":true}`)
+	invalid = append(invalid, unknown)
+	for _, action := range []string{"inspect", "unknown"} {
+		wrongAction := makeRequest(visualGrenadeItemField, 15, 16)
+		wrongAction.Action = action
+		invalid = append(invalid, wrongAction)
+	}
+	for _, request := range invalid {
+		if _, _, err := visualGrenadeInputs(request); err == nil {
+			t.Fatal("accepted an unreviewed field, value or unknown member")
+		}
+	}
+}
+
+func TestVisualGrenadeRefusesChangedSource(t *testing.T) {
+	source := visualGrenadeTestSource(t)
+	for _, mutation := range []func(*RuntimeItemState){
+		func(s *RuntimeItemState) { s.Key++ },
+		func(s *RuntimeItemState) { s.RawKind++ },
+		func(s *RuntimeItemState) { s.Talents.Nodes[16] = 0 },
+		func(s *RuntimeItemState) { s.Talents.XP[0]-- },
+		func(s *RuntimeItemState) { s.Talents.Rolls[0] = 1 },
+		func(s *RuntimeItemState) { s.Talents.Abilities[3][0] = -1 },
+	} {
+		changed := source
+		mutation(&changed)
+		if _, err := visualGrenadeItemBody(changed, 16); err == nil {
+			t.Fatal("accepted altered identity, prerequisite or sibling talent")
+		}
+	}
+	for _, next := range []int{-1, 0, 1, 20, 32} {
+		if _, err := visualGrenadeItemBody(source, next); err == nil {
+			t.Fatal("accepted an unreviewed selected node")
+		}
+	}
+}

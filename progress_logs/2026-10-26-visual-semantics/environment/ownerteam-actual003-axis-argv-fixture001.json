@@ -1,0 +1,35 @@
+{
+  "source": "progress_logs/2026-10-26-visual-semantics/actors/capture-filter003-setup-originals/continuous001-commands.json",
+  "source_sha256": "0ba14339ce7c1348af89f054b50d51564f984e3cd6e6563daedcf157e3acb7a9",
+  "original_record": {
+    "phase": "bounded-stick-pulse-01",
+    "command": [
+      "docker",
+      "exec",
+      "-e",
+      "DISPLAY=:99",
+      "-e",
+      "XDG_CONFIG_HOME=/run/client",
+      "-e",
+      "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+      "-e",
+      "PYTHONPATH=/run/evidence/tools:/run/tools",
+      "d1-visual-semantics-actors-20261026-client",
+      "python3",
+      "/run/tools/rpcs3ctl.py",
+      "pad",
+      "stick",
+      "left",
+      "--x",
+      "-1.5985793267557904e-05",
+      "--y",
+      "-0.6499999998034266",
+      "--duration",
+      "0.18"
+    ],
+    "start": 1793271592.7490652,
+    "end": 1793271593.1121795,
+    "returncode": 2
+  },
+  "stderr_source": "actors/capture-filter003-setup-originals/continuous001-bounded-stick-pulse-01.stderr"
+}

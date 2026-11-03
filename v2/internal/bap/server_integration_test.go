@@ -294,7 +294,7 @@ func TestStreamingSessionFakeClientFlow(t *testing.T) {
 	if got := hex.EncodeToString(activityState.Payload[0x2c:0x32]); got != "7f000001020c" {
 		t.Fatalf("activity-state public endpoint = %s", got)
 	}
-	if got := binary.BigEndian.Uint32(activityState.Payload[0x68:0x6c]); got != ActivityStateModeDirect {
+	if got := binary.BigEndian.Uint32(activityState.Payload[0x68:0x6c]); got != bapwire.ActivityStateModeIPv4 {
 		t.Fatalf("activity-state tail marker = %#x", got)
 	}
 	for _, block := range [][]byte{activityState.Payload[:0x18], activityState.Payload[0x40:0x68], activityState.Payload[0x70:]} {

@@ -1,0 +1,48 @@
+{
+  "status": "source-only nonjoin correction",
+  "corrects": "method-list-binding-receipt.json",
+  "original_receipt_sha256": "e3f0179de806165ba0a6fdab30c28e15f050931d661ba84a8e9a87f4290e4bbe",
+  "finding": "The next_bound_property entity export is not joined to the local caller. 001fa21c queries the calling component and its own definition metadata; 00147340 searches the whole entity. The same generic property GUID 9fb9b3cc does not equate these routes.",
+  "retained": "The exact 1939b49e provider getter/export and 0044eff0 max-two list writer association remain qualified.",
+  "nonjoining_branch": {
+    "whole_entity_export": "80aa2c97 / runtime 80800594 / definition 808008f6",
+    "payload_sha256": "ea673e6398c8b906e1c856195802ecdf4bfaf463770b782e823fd17a15ace204",
+    "actual_metadata": "80aad75e / 8080058a / 160 bytes",
+    "metadata_sha256": "718ef299a9ab6e834f0f6343d42d151312ef25f1f5e370c6bd2d0efd46e8b24d",
+    "method_pairs": [
+      [
+        "80800594",
+        4
+      ],
+      [
+        "80800594",
+        5
+      ],
+      [
+        "80800594",
+        6
+      ],
+      [
+        "80800594",
+        7
+      ],
+      [
+        "80800594",
+        8
+      ],
+      [
+        "80800594",
+        9
+      ],
+      [
+        "80800594",
+        10
+      ]
+    ],
+    "meaning": "Generic float4 expression property choices; this does not select weapon method 100 or callback 00305944."
+  },
+  "limits": [
+    "No original source receipt was rewritten.",
+    "No live method selection, damage/UI effect or new runtime follows."
+  ]
+}

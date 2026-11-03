@@ -1,0 +1,86 @@
+--- 011/v2/internal/bap/visual_semantics_anomaly_fixture.go
++++ 012/v2/internal/bap/visual_semantics_anomaly_fixture.go
+@@ -105,3 +105,12 @@
+ 	core.MissionAuthority = activityAdmissionAuthorities(core.missionPlayerCharacters(), layout)
+ 	return nil
+ }
++
++func visualAnomalySelectedActivityIndex(selection DirectorSelection, worldIndex int16) int16 {
++	if selection == visualAnomalySelection && worldIndex == 128 {
++		// Actual C06 requests the selected Restoration entry163. The private
++		// cold S01 instantiates world128 independently; lease guards stay exact.
++		return 163
++	}
++	return worldIndex
++}
+--- 011/v2/internal/bap/visual_semantics_anomaly_fixture_test.go
++++ 012/v2/internal/bap/visual_semantics_anomaly_fixture_test.go
+@@ -1,7 +1,10 @@
+ package bap
+ 
+ import (
++	"crypto/sha256"
+ 	"encoding/hex"
++	"fmt"
++	"os"
+ 	"testing"
+ 	"time"
+ 
+@@ -176,3 +179,46 @@
+ 		t.Fatal("refused stale join acquired a publication owner")
+ 	}
+ }
++
++func TestVisualAnomalyCapturedColdServiceIntent(t *testing.T) {
++	body, err := os.ReadFile(os.Getenv("D1_P15_C06_FIXTURE"))
++	if err != nil {
++		t.Fatal("actual private C06 literal unavailable", err)
++	}
++	if fmt.Sprintf("%x", sha256.Sum256(body)) != "41fdeaa33bc108626f94573862fbb2bc601eb9672a24add381eda2f0211b6fa9" {
++		t.Fatal("actual C06 literal changed")
++	}
++	request, err := ParseServiceSelectRequest(body)
++	if err != nil || request.HostRequest.Descriptor.ResolvedIndex != 163 || request.HostRequest.Descriptor.CheckpointOrdinal != -1 {
++		t.Fatal("actual cold service intent differs", err)
++	}
++	main := newPeerPublicationSession(t, NewRegistry(), nil, "anomaly-cold-literal012")
++	if _, err := main.resourceActivity.selectActivity(visualAnomalySelection); err != nil {
++		t.Fatal(err)
++	}
++	if main.resourceActivity.Activity.ActivityIndex != 163 {
++		t.Fatal("client-facing selected descriptor changed")
++	}
++	global, err := activityGlobalDefinition(visualAnomalySelection)
++	if err != nil || global.ActivityIndex != 128 {
++		t.Fatal("cold world definition was coupled to entry descriptor", err)
++	}
++	primary := &Session{id: "anomaly-cold-service012", role: "activity", server: main.server, authenticatedAccountID: main.authenticatedAccountID}
++	main.server.Registry.register(primary)
++	if err := primary.issueActivityServiceLease(&request); err != nil {
++		t.Fatal("actual C06 rejected by unchanged lease validator", err)
++	}
++	lease := main.activityServiceLeases[primary.id]
++	if lease.RequestedActivity == nil || lease.RequestedActivity.ResolvedIndex != 163 ||
++		lease.Generation != main.resourceActivity.Generation || lease.Token != primary.currentServiceToken() {
++		t.Fatal("lease did not retain exact request/generation/token")
++	}
++	wrong := request
++	wrong.HostRequest.Descriptor.ResolvedIndex = 128
++	if err := primary.issueActivityServiceLease(&wrong); err == nil {
++		t.Fatal("world index admitted as a different client request")
++	}
++	if main.activityServiceLeases[primary.id] != lease {
++		t.Fatal("refused request changed owned lease")
++	}
++}
+--- 011/v2/internal/bap/activity_resource_state.go
++++ 012/v2/internal/bap/activity_resource_state.go
+@@ -63,7 +63,7 @@
+ 	if !ok {
+ 		return activity, fmt.Errorf("activity resource identity unavailable for hash %d/category %d", selection.ActivityHash, selection.ActivityType)
+ 	}
+-	activity.ActivityIndex = definition.Global.ActivityIndex
++	activity.ActivityIndex = visualAnomalySelectedActivityIndex(selection, definition.Global.ActivityIndex)
+ 	activity.MissionLevel = int32(definition.MissionLevel)
+ 	activity.Unknown04 = -1
+ 	return activity, nil

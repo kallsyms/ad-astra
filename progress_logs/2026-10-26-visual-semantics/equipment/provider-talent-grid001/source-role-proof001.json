@@ -1,0 +1,348 @@
+{
+  "status": "exact_existing323_execution_and_field927_source_join",
+  "field": "identity.Item.TalentGridHash",
+  "source_id": "sym_70dba00c889ba817f3029e23",
+  "owner": "equipment/inventory.json#/declarations/927",
+  "actual_field_assignment": [
+    "Actual GET Inventory/Summary item JSON has talentGridHash4027063972; json.Unmarshal into identity.Item uses that exact tag.",
+    "importTalents starts hash := item.TalentGridHash. Nonzero executed values select TalentGridByHash(hash) and require hash==PS3itemDefinition.TalentGridHash before setting compact Grid/Progression.",
+    "Matching record stores grid132/progression109/XP5000 and ordinary BuildAPIInventoryUpdate emits complete independently decoded native item/reference/summary/account bodies.",
+    "The different_installed_grid subcase explicitly assigns item.TalentGridHash=4247453613 (another real installed grid); character import succeeds but the item is skipped with the exact grid-mismatch warning.",
+    "Zero/omitted hash fallback exists in source but is not an executed927 case here. The separate wrong_progression_hash control is held context, not new927 scope."
+  ],
+  "current_executed_bridge": [
+    {
+      "path": "v2/internal/investment/talents.go",
+      "executed323_sha256": "8d1f9b534a4cd086eeaadcc5f0c3d320acc18e3afd14019d1a170e5a555f8253",
+      "current_sha256": "8d1f9b534a4cd086eeaadcc5f0c3d320acc18e3afd14019d1a170e5a555f8253",
+      "whole_file_equal": true
+    },
+    {
+      "path": "v2/internal/investment/talent_grids.json",
+      "executed323_sha256": "53a732ad581f33fd7c4c379705150b86baf971a130fb8a5ece2130600f9c7ac5",
+      "current_sha256": "53a732ad581f33fd7c4c379705150b86baf971a130fb8a5ece2130600f9c7ac5",
+      "whole_file_equal": true
+    },
+    {
+      "path": "v2/internal/investment/api_items.go",
+      "executed323_sha256": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1",
+      "current_sha256": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1",
+      "whole_file_equal": true
+    },
+    {
+      "path": "v2/internal/db/import.go",
+      "executed323_sha256": "a6a3902202121cf1b5d67f13e3a0c0d3daa94113e3559e50396194d5c7139d7e",
+      "current_sha256": "a6a3902202121cf1b5d67f13e3a0c0d3daa94113e3559e50396194d5c7139d7e",
+      "whole_file_equal": true
+    },
+    {
+      "path": "v2/internal/db/import_talents.go",
+      "executed323_sha256": "eb735ba7f7707026789f8c2a34f3c3c414a3ebed1cdbcdc7e8685577df858733",
+      "current_sha256": "eb735ba7f7707026789f8c2a34f3c3c414a3ebed1cdbcdc7e8685577df858733",
+      "whole_file_equal": true
+    },
+    {
+      "path": "v2/internal/identity/client.go",
+      "executed323_sha256": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860",
+      "current_sha256": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860",
+      "whole_file_equal": true
+    },
+    {
+      "path": "v2/internal/destinyapi/item_state.go",
+      "executed323_sha256": "d20f32818ad3b88e1e1bc3ef3ae55a4085a3c95fec16dd34006ca8fd847674b4",
+      "current_sha256": "0a57d83431084e7b5a65bb855809f38f969c52482336a14252d93373e13c7d44",
+      "whole_file_equal": false,
+      "excluded_deltas": "Approved ItemDye field rename and eligibility-fallback comment only; no talentGridHash assignment change.",
+      "only_listed_symbols_comments_whitespace_differ": true
+    },
+    {
+      "path": "v2/internal/bap/api_inventory.go",
+      "executed323_sha256": "6561047513624c20a675a90784f16268dc90b43fef89bc88aefe37f6d0e7a204",
+      "current_sha256": "6561047513624c20a675a90784f16268dc90b43fef89bc88aefe37f6d0e7a204",
+      "whole_file_equal": true
+    },
+    {
+      "path": "v2/internal/bap/equipment_record.go",
+      "executed323_sha256": "e0d92f5f031e3d01b0a671e54c5b505bfb2c8b0f918194cea5fd8d123c8cea3e",
+      "current_sha256": "e0d92f5f031e3d01b0a671e54c5b505bfb2c8b0f918194cea5fd8d123c8cea3e",
+      "whole_file_equal": true
+    },
+    {
+      "path": "v2/internal/bap/resource_state.go",
+      "executed323_sha256": "7a8f34728ed5b1262424a9d361bd96d7c5c1486ede2599c19f9a15f9fce6008c",
+      "current_sha256": "47883c016abd953948d8b5c0d4779e67b6d8e3d3f3f257d0b6f34f7add95c2ee",
+      "whole_file_equal": false,
+      "excluded_deltas": "Approved account field60 symbol/legacy JSON tag and allocator comment only; character/native talent writer unchanged.",
+      "only_listed_symbols_comments_whitespace_differ": true
+    },
+    {
+      "path": "v2/internal/bap/stored_inventory.go",
+      "executed323_sha256": "b026343a88bab276be3dde5d0e6299e71c1b39c31943f0475203d6bf35ac783c",
+      "current_sha256": "1c28e5484e76e17e31c6c206695f80663fc3a2ac063b5cff6816c4ef839e869a",
+      "whole_file_equal": false,
+      "excluded_deltas": "Approved neutral ValueSelectors symbol/comment only; talent overlay onto stored item state unchanged.",
+      "only_listed_symbols_comments_whitespace_differ": true
+    },
+    {
+      "path": "internal/bitstream/bits.go",
+      "executed323_sha256": "91d974722c3a0604c64024d15304976ddfe45cbeaca33d3cf2cf8dd42e26e3f2",
+      "current_sha256": "91d974722c3a0604c64024d15304976ddfe45cbeaca33d3cf2cf8dd42e26e3f2",
+      "whole_file_equal": true
+    }
+  ],
+  "selected_executed_records": [
+    {
+      "case": "matching_hashes",
+      "actual_export_field_talentGridHash": 4027063972,
+      "actual_normalized_import_field_talentGridHash": 4027063972,
+      "prepared_progression": {
+        "progressionHash": 1235322459,
+        "currentProgress": 5000,
+        "dailyProgress": 0,
+        "weeklyProgress": 0
+      },
+      "import_result": {
+        "characterId": "character-200000000ef38848",
+        "importedItems": 1,
+        "importedVaultItems": 0,
+        "importedCurrencies": 0,
+        "importedProgressions": 1,
+        "importedActivities": 0,
+        "importedQuestHistory": 0,
+        "accountAlreadyImported": false,
+        "skippedItemHashes": [],
+        "warnings": [
+          "Bungie did not export character customization.",
+          "Mapped activity completion flags, equipment discovery, and the Tower intro access prerequisite are restored. Other activity availability and advisor quest completions are preserved; Bungie does not export the complete PS3 unlock/history state. Missing completion facts are not inferred from availability or reward claims."
+        ],
+        "alreadyImported": false
+      },
+      "stored_native_tuple": {
+        "grid": 132,
+        "progression": 109,
+        "xp": [
+          5000,
+          0,
+          0
+        ]
+      },
+      "expected_item_skip_warning": null
+    },
+    {
+      "case": "different_installed_grid",
+      "actual_export_field_talentGridHash": 4027063972,
+      "actual_normalized_import_field_talentGridHash": 4247453613,
+      "prepared_progression": {
+        "progressionHash": 1235322459,
+        "currentProgress": 5000,
+        "dailyProgress": 0,
+        "weeklyProgress": 0
+      },
+      "import_result": {
+        "characterId": "character-200000000ef38848",
+        "importedItems": 0,
+        "importedVaultItems": 0,
+        "importedCurrencies": 0,
+        "importedProgressions": 1,
+        "importedActivities": 0,
+        "importedQuestHistory": 0,
+        "accountAlreadyImported": false,
+        "skippedItemHashes": [
+          2455559914
+        ],
+        "warnings": [
+          "Bungie did not export character customization.",
+          "Striker (2455559914) skipped: talent grid is unavailable or differs from the PS3 definition",
+          "Mapped activity completion flags, equipment discovery, and the Tower intro access prerequisite are restored. Other activity availability and advisor quest completions are preserved; Bungie does not export the complete PS3 unlock/history state. Missing completion facts are not inferred from availability or reward claims."
+        ],
+        "alreadyImported": false
+      },
+      "stored_native_tuple": null,
+      "expected_item_skip_warning": "talent grid is unavailable or differs from the PS3 definition"
+    },
+    {
+      "case": "wrong_progression_hash",
+      "actual_export_field_talentGridHash": 4027063972,
+      "actual_normalized_import_field_talentGridHash": 4027063972,
+      "prepared_progression": {
+        "progressionHash": 1235322458,
+        "currentProgress": 5000,
+        "dailyProgress": 0,
+        "weeklyProgress": 0
+      },
+      "import_result": {
+        "characterId": "character-200000000ef38848",
+        "importedItems": 0,
+        "importedVaultItems": 0,
+        "importedCurrencies": 0,
+        "importedProgressions": 1,
+        "importedActivities": 0,
+        "importedQuestHistory": 0,
+        "accountAlreadyImported": false,
+        "skippedItemHashes": [
+          2455559914
+        ],
+        "warnings": [
+          "Bungie did not export character customization.",
+          "Striker (2455559914) skipped: invalid item progression",
+          "Mapped activity completion flags, equipment discovery, and the Tower intro access prerequisite are restored. Other activity availability and advisor quest completions are preserved; Bungie does not export the complete PS3 unlock/history state. Missing completion facts are not inferred from availability or reward claims."
+        ],
+        "alreadyImported": false
+      },
+      "stored_native_tuple": null,
+      "expected_item_skip_warning": "invalid item progression"
+    }
+  ],
+  "retained_evidence": [
+    {
+      "path": "infrastructure/talent-grid-hash-wrapper001/producer-output001.json",
+      "bytes": 110396,
+      "sha256": "a13f6f33271e6998480b99d3503dd8fcef954a42e4fdd355f42f31a916102ba6"
+    },
+    {
+      "path": "infrastructure/talent-grid-hash-wrapper001/native-decode001.json",
+      "bytes": 2881,
+      "sha256": "407bc2d52654dcdbe1ea30cf86bc56be0845a50084c3ea7df21d0fe91be71499"
+    },
+    {
+      "path": "infrastructure/talent-grid-hash-wrapper001/source-pins001.json",
+      "bytes": 3248,
+      "sha256": "05d85ee53902dc95d98b7225abfdc9d8938d75d9d440b00c75beac1e41d1a184"
+    },
+    {
+      "path": "infrastructure/talent-grid-hash-wrapper001/import_witness001_test.go.txt",
+      "bytes": 6084,
+      "sha256": "f9651eb0438faf01431dc271d89eca117b40242dd8e02b7b50fc99076229377b"
+    },
+    {
+      "path": "infrastructure/talent-grid-hash-wrapper001/test001.log",
+      "bytes": 601,
+      "sha256": "609197cea217dfce2595b53f1051c7c34d91093c113a587d12b01dd95f5af688"
+    },
+    {
+      "path": "infrastructure/talent-grid-hash-wrapper001/installed-grid-row001.json",
+      "bytes": 13927,
+      "sha256": "c2cb7a6fbf540c433d625f9105dd85ee9aaaf380fe40f511d9199a314754bf57"
+    },
+    {
+      "path": "infrastructure/talent-grid-hash-wrapper001/proposal001.json",
+      "bytes": 7567,
+      "sha256": "ce4a08881470826b6ea9fc5e9e86c1192806fe002a7c08ba897730ed5c9eb507"
+    }
+  ],
+  "native_decode_summary": {
+    "id": "talent-grid-hash-native-decode001",
+    "source": "producer-output001.json",
+    "source_sha256": "a13f6f33271e6998480b99d3503dd8fcef954a42e4fdd355f42f31a916102ba6",
+    "qualified_pristine_elf_sha256_from_prior_pin": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "complete_bodies": [
+      {
+        "token": "eb4b8439",
+        "key": "200000000ef38848",
+        "schema": "80801714",
+        "bytes": 7247,
+        "sha256": "7fc3c8ccba43e8220adf6421c60072cbb0445c75254b0f4841848087f69ec498",
+        "consumed_bits": 57972,
+        "zero_padding_bits": 4
+      },
+      {
+        "token": "eb4b8439",
+        "key": "200000000ef38848",
+        "schema": "80801714",
+        "bytes": 163,
+        "sha256": "5b4ec0c77dae63a617c641d9c836c331f13dd7563d08a5cce35b6a2d3081f036",
+        "consumed_bits": 1298,
+        "zero_padding_bits": 6
+      },
+      {
+        "token": "0eb6ac38",
+        "key": "6001000000000024",
+        "schema": "80801732",
+        "bytes": 155,
+        "sha256": "17eb222725c565e921fa4167caf6510b7aa0edab1e381b85334cce46ada93566",
+        "consumed_bits": 1238,
+        "zero_padding_bits": 2
+      },
+      {
+        "token": "b5df2907",
+        "key": "41f4c88ffcfcbac3",
+        "schema": "808018c7",
+        "bytes": 7384,
+        "sha256": "3f0f37c59dc9a24e952689b6f5c76ccd968aca6c0e68a963fb88e835dbf18269",
+        "consumed_bits": 59066,
+        "zero_padding_bits": 6
+      }
+    ],
+    "actual_target_key": "6001000000000024",
+    "target_reference": [
+      {
+        "slot": 40,
+        "kind": 33478,
+        "count": 1
+      }
+    ],
+    "target_talents": [
+      {
+        "kind": 33478,
+        "grid": 132,
+        "progression": 109,
+        "xp": [
+          5000,
+          0,
+          0
+        ],
+        "nodes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "retained_endpoint": "equipment/eq-talent-Lift-fresh-002-result.json#context",
+    "scope": "Current real item import accepts public grid4027063972 and progressionHash1235322459 with nonzero itemXP5000, emits native grid132/progression109/XP[5000,0,0]. Same exact selector/XP tuple as the existing qualified Lift recipient; no whole-payload or node-history equivalence.",
+    "limits": [
+      "The two wrong-hash controls skip only the item with their exact expected warning; the character import succeeds.",
+      "XP5000 is disclosed preparation, not earned. This is source binding only, not a new purchase, curve effect, required-XP threshold or all-grid/hash-domain claim.",
+      "Existing Lift acquisition/selection and native grid/curve meanings retain their own prior scopes."
+    ]
+  },
+  "nearby_acceptances": "Root323 accepted installed TalentGrid.Hash1561 and ProgressionHash1564 public identities; this927 input field is separately read, executed and joined, not automatically inherited.",
+  "limits": [
+    "No new execution/native/UI, no zero-hash fallback execution claim, no all-grid validation or curve/purchase/earned meaning.",
+    "Imported item target key6001000000000024 differs from original Lift target60000019d42416a9; only exact Striker33478/grid132/progression109/XP5000 tuple is associated. No fullbody/node-history/identity equivalence.",
+    "Fresh independent import stores, not causal same-item ABA. Other exported provider metadata and disclosed XP5000 preparation retain original323 limits."
+  ]
+}

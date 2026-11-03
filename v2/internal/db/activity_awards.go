@@ -256,6 +256,10 @@ ON CONFLICT(account_id,public_hash) DO UPDATE SET value=CASE
 		}
 	}
 	award.Items = append([]GrantItemInput(nil), award.Items...)
+	delivery := grantDeliveryImmediate
+	if award.DeferItemsUntilReturn {
+		delivery = grantDeliveryOnReturn
+	}
 	for _, item := range award.Items {
 		if item.CharacterID != award.CharacterID || item.OwnerAccountID != award.AccountID || item.RuntimeKeyHex == "" || item.RawBAPKind == 0 || (item.Container != "backpack" && !(award.DeferItemsUntilReturn && item.Container == "inventory")) || item.StackCount <= 0 || item.SelectedRef == nil {
 			return fail(fmt.Errorf("invalid activity inventory award"))
@@ -277,7 +281,7 @@ ON CONFLICT(account_id,public_hash) DO UPDATE SET value=CASE
 		if occupied != 0 {
 			return fail(fmt.Errorf("activity reward reference slot occupied"))
 		}
-		if err = grantItemWithReferencePolicyTx(ctx, tx, item, now, !award.DeferItemsUntilReturn); err != nil {
+		if err = grantItemWithReferencePolicyTx(ctx, tx, item, now, !award.DeferItemsUntilReturn, delivery); err != nil {
 			return fail(err)
 		}
 	}
@@ -510,10 +514,8 @@ func (s *Store) deliverActivityAwardAttempt(ctx context.Context, instanceID, eve
 				}
 			}
 		}
-		if flag, ok := investment.InventoryDiscoveryFlag(investment.BucketHash(item.Bucket)); ok {
-			if err = completeNativeHistoryTx(ctx, tx, characterID, []int{flag.SourceSlot}); err != nil {
-				return false, err
-			}
+		if err = discoverOwnedInventoryItemTx(ctx, tx, award.AccountID, characterID, item.RuntimeKeyHex); err != nil {
+			return false, err
 		}
 	}
 	if err = tx.Commit(); err != nil {

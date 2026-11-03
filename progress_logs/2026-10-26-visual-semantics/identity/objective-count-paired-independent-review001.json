@@ -1,0 +1,129 @@
+{
+  "id": "identity.objective-count-paired.independent-review001",
+  "date": "2026-10-29T16:13:20.992625+00:00",
+  "status": "CLEAR for already-authorized single private build under pinned source; no runtime/visual acceptance",
+  "field": "presentation::PlayerObjectiveState.ObjectiveCount",
+  "source_id": "sym_087d009e7fe49471c96da1e0",
+  "inputs": {
+    "capsule": {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P09-count-preparation004.json",
+      "bytes": 4059,
+      "sha256": "cd062da93b2a9b7aeac841b9345201701ecab8ded3724c848e5bda7384e3ae1a"
+    },
+    "helper": {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P09-count-paired-helper003.go.txt",
+      "bytes": 14396,
+      "sha256": "2fcd23d7ff3f1a1bab9e66edaee3d480432c6f40bfd92ab5a3a2bf5c8e432b2a"
+    },
+    "tests": {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P09-count-paired-tests005.go.txt",
+      "bytes": 14073,
+      "sha256": "afd930985d7581cc9901374d793730efdbd99c7317c546c4d047e169cc185995"
+    },
+    "plan": {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P09-count-paired-plan002.json",
+      "bytes": 6475,
+      "sha256": "7206790a1f0a5cba1febb00cfccc39c60f45d4052adf98d465e308722587590d"
+    },
+    "stage": {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P09-count-stage001.py",
+      "bytes": 5183,
+      "sha256": "e3a6c501e4b5538c27f9bb02a4628bec0ffa5d166023ba1661e8a40a74642dc6"
+    },
+    "decoder": {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/P09-count-native-proof001.py",
+      "bytes": 4659,
+      "sha256": "336b45e65ea94e1a9c71c438bd9104e07e33f3aeb5ee85941945544c7a63ce92"
+    },
+    "all_capsule_input_hashes_checked": true
+  },
+  "resolved_findings": [
+    {
+      "initial": "Helper001 read main.missionInstance twice; reselection between reads could return nil before a.kind.",
+      "fix": "Helper002 reads once and requalifies associated main/exact current activity after acquiring a.mu and before admission/session lock."
+    },
+    {
+      "initial": "A later action did not compare incoming locked activity with captured b.Activity, allowing saved activity fields to be read under a different mutex.",
+      "fix": "Helper002 requires pointer identity a==b.Activity plus exact ActivityID before accessing saved guard event state."
+    },
+    {
+      "initial": "Test004 replacement activity had nil publicEvents and exited before exercising the pointer guard.",
+      "fix": "Test005 shares same event pointer/core/wire/stringID and requires exact lifetime error, with zero enqueue and unchanged ordinary snapshot."
+    }
+  ],
+  "reviewed_contract": [
+    "Exact Moon Current8, source25211add:32:0/site countdown, actual reserved GROUP/player mask and native F28 singleton occurrence are pinned; full retained/world F32 and timer/source/waypoint siblings remain held.",
+    "Count sequence is finite1/3/1, each with the same Phase1 arm thenPhase3 settle. Cleanup is separate capturedCount0 with the same paired arm/settle; no arbitrary field/value or gameplay completion command.",
+    "Desired state is decoded from immutable original; preparation detaches authority and has PublicWorld=nil. Shared core/world stay Before until ordinary whole-write receipt commits commitStates/worldAuthority; final guard checks After.",
+    "Activity serialization remains held while awaiting writer. Writer guards do not acquire activity/Instance locks; session-to-world order matches unchanged ordinary helpers.",
+    "Per-operation atomic Permit and baseline retirement prevent queued/late publication after failure/timeout. Actual send error also retires receipt; partial exposure remains uncertain and is not retried.",
+    "Helper003 wraps existing errStoryPublicationScope in all seven diagnostic branches without relaxing their conditions. Thin dispatch is before generic activity path; no double activity lock.",
+    "The six ordinary dependency files read during review exactly match the pinned EPYC source:story_delivery,mission_command_application,public_mission_authority,activity,destination_startup,tower_instance."
+  ],
+  "focused_outcome": {
+    "root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P09-count-preparation001",
+    "log": "focused004.jsonl",
+    "log_sha256": "0b6f0de411ecd28e21ab40e8e0e32a5c9cf492de6240f0edf94470aad3716595",
+    "exit": 0,
+    "seconds": 16.256,
+    "top_level_methods": 5,
+    "pass_events": 19,
+    "coverage": "Eight real writer/cleanup bodies and actual ordinary snapshots; eleven queued drifts; partial write, queued/unqueued timeout and late writer; finite request refusals; replacement lifetime refusal. No reviewer Go execution.",
+    "source_files": 3493,
+    "before_after_manifest_sha256": "ba59e32dc241630211fe820fdb4c7f3b812c0b03fb49ab5da7faa2dec6cddfaa",
+    "reviewer_verified": "Read actual pass/fail events, exact helper/test entries, and before/after3493 path arrays equality; no unrelated suite rerun."
+  },
+  "serialization": {
+    "native_proof": "native-proof004.json",
+    "native_proof_sha256": "f1b8209fb2be4191794a37667afaaeafed0d5dcd2feade48eb16efb89b0bbc95",
+    "envelopes": "actual-envelopes004.jsonl",
+    "envelopes_sha256": "e2cfbc30e22d5dc351613908151073d7be9f51c5606af0d45751de8123b56647",
+    "native_source": "Pristinec096 ELF,80802a1b NativeSchemaReader; decoder verifies resetfalse/authoritytrue, exact source tuple and complete3160bits for each record.",
+    "records": 8,
+    "phases": [
+      1,
+      3,
+      1,
+      3,
+      1,
+      3,
+      1,
+      3
+    ],
+    "counts": [
+      1,
+      1,
+      3,
+      3,
+      1,
+      1,
+      0,
+      0
+    ],
+    "held": "All decoded fields exceptPhase atoffset0 andCount at2c4 are equal. A2 target payloads equal A; cleanup returns complete captured typed original.",
+    "reviewer_verified": "Reviewed native decoder and actual raw output/proof. Independently compared all eight returned Go base64 Body bytes to original COUNT_WIRE output and proof hashes; independently checked full decoded sibling equality and biased Phase/Count values. No reconstructed fake envelopes or reviewer codec/test rerun."
+  },
+  "native_latch_scope": {
+    "prior": "captures/ps3/analysis/20261015-guardians-linked/refresh-evidence.json",
+    "decompile": "captures/ps3/analysis/20261015-hud-countdown/native-hud-data-path.txt",
+    "main_range": "00814edc..0081532c",
+    "main_bytes": 1104,
+    "main_sha256": "86195697ccf07ee201be4f16cad56b67b8c776c109ba3aa024d3bb4233100f6b",
+    "verification": "Existing instruction bytes including five supporting ranges match current pristinec096 ELF through independent section mapping.",
+    "meaning": "Stable same ID/Phase3/authored row fast path skips+184. Full/qualifying non2/4 phase replacement copies provider+e4\u2192widget+184. Phase1\u21923 is a source-supported refresh attempt, not proof the UI polled the intermediate phase.",
+    "root_refinement": "Widget+184 sampling is optional diagnostic. Exact owned nativeF32/full wire plus original readable1\u21923\u21921 under identical rearm may qualify the scoped effect; explicitly say +184 unsampled if omitted.",
+    "mandatory_runtime_gates": [
+      "Readable one-element A before any B; invisible A ends the contrast with cleanup/inconclusive.",
+      "Exact actor/source/Current/native F32 phase/count/row/mask/timer plus complete traffic brackets across the paired legs.",
+      "Readable three-element B then matched one-element A2; final captured original nativeF32 cleanup separate from A2.",
+      "No uncertain write retry, no hot-count-only/whole-widget/global counter interpretation.",
+      "No field promotion from source or offline tests; unchanged view does not make Count/name wrong."
+    ]
+  },
+  "scope_limits": [
+    "No serving build, runtime, controller, host/GPU lease, new RE query or shared-tool edit by reviewer.",
+    "Prior helper/test/plan versions and failures remain unchanged as history.",
+    "No live widget locator was supplied or invented. No atlas/image/resource or native gameplay completion claim.",
+    "No master/inventory/status edits. Presentation owns later build/runtime preparation under root scheduling."
+  ]
+}

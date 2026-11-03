@@ -1,0 +1,315 @@
+{
+  "scope": "All current Go files referencing ActorRouteState under v2; direct Route.Operation and route.Operation selector searches under v2/internal/tools; no production JavaScript/Python symbol consumer found. Legacy JSON key will be preserved regardless of absent explicit frontend use.",
+  "files": [
+    {
+      "path": "v2/internal/bap/guardian_scene_commands.go",
+      "bytes": 28561,
+      "sha256": "7a14e15c6928909ad5b7297c09133d450dbeb04fc81d7ac8029914a95f415514",
+      "operation_use_sites": [
+        {
+          "line": 412,
+          "text": "Operation: -1,"
+        },
+        {
+          "line": 425,
+          "text": "Operation: -1,"
+        },
+        {
+          "line": 438,
+          "text": "Operation: -1,"
+        },
+        {
+          "line": 451,
+          "text": "Operation: -1,"
+        },
+        {
+          "line": 464,
+          "text": "Operation: -1,"
+        },
+        {
+          "line": 477,
+          "text": "Operation: -1,"
+        },
+        {
+          "line": 490,
+          "text": "Operation: -1,"
+        },
+        {
+          "line": 503,
+          "text": "Operation: -1,"
+        },
+        {
+          "line": 516,
+          "text": "Operation: -1,"
+        },
+        {
+          "line": 529,
+          "text": "Operation: -1,"
+        },
+        {
+          "line": 542,
+          "text": "Operation: -1,"
+        },
+        {
+          "line": 555,
+          "text": "Operation: -1,"
+        },
+        {
+          "line": 568,
+          "text": "Operation: -1,"
+        },
+        {
+          "line": 581,
+          "text": "Operation: -1,"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/actor_named_arguments.go",
+      "bytes": 1968,
+      "sha256": "f3f6253715c04bf7918bdd1677e530837c68a2d76a422b615e792ac66270c46d",
+      "operation_use_sites": [
+        {
+          "line": 19,
+          "text": "route := ActorRouteState{Reference: nullSensorReference(), Operation: -1}"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/actor_named_arguments_test.go",
+      "bytes": 3894,
+      "sha256": "b7091cf2cbc8be616415cf7c67e8e9fc27a79f85163514ac2778cffbcef44c9d",
+      "operation_use_sites": [
+        {
+          "line": 15,
+          "text": "Unknown08: []uint32{0x55667788}, Reference: SensorReference{key.Key, 3, 32}, Operation: 9,"
+        },
+        {
+          "line": 45,
+          "text": "if after.Route.Reference != before.Route.Reference || after.Route.Operation != before.Route.Operation ||"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "bytes": 106796,
+      "sha256": "014f663a6a2d3e6f1f0965d4bf148a318551d75416b3f442b94c1a7a6a1c71b2",
+      "operation_use_sites": [
+        {
+          "line": 1268,
+          "text": "Operation: -1,"
+        },
+        {
+          "line": 1291,
+          "text": "Operation: -1,"
+        },
+        {
+          "line": 1334,
+          "text": "Operation: -1,"
+        },
+        {
+          "line": 1357,
+          "text": "Operation: -1,"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/fallen_saber_population.go",
+      "bytes": 5105,
+      "sha256": "5c2239ad7c17f420418ebc560644fc9a9976a09f5160e99364680f08697b346b",
+      "operation_use_sites": [
+        {
+          "line": 111,
+          "text": "Reference: nullSensorReference(), Operation: -1,"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/blighted_chalice_population.go",
+      "bytes": 6965,
+      "sha256": "2593ebfd55eebf8219417cd67a81a618d6266625b84179f8bb1c22742a76e6b3",
+      "operation_use_sites": [
+        {
+          "line": 138,
+          "text": "Reference: nullSensorReference(), Operation: -1,"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/crotas_end_council_test.go",
+      "bytes": 5227,
+      "sha256": "e84f89537f8c1e1817cf07fec3f04d84e5cdd3cf445ab1a9210a9f4dda9acd82",
+      "operation_use_sites": [
+        {
+          "line": 15,
+          "text": "route := &ActorRouteState{Unknown00: 3, Reference: SensorReference{crotasEndCouncilRegistry, 16, 0}, Operation: 0}"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/actor_sensor_state.go",
+      "bytes": 10147,
+      "sha256": "8a532d57a4512ce27102b13f0d314586784f797588f74c022de099cbeb08b23b",
+      "operation_use_sites": [
+        {
+          "line": 33,
+          "text": "Operation            int64 // native+2c, uint32 with a wire bias of one"
+        },
+        {
+          "line": 243,
+          "text": "if r.Unknown00 > 0x7fffffff || r.Unknown04 > 31 || r.Unknown05 > 31 || len(r.Unknown08) > 6 || len(r.Arguments) > 4 || r.Operation < -1 || r.Operation > 0xfffffffe {"
+        },
+        {
+          "line": 256,
+          "text": "w.WriteUint(uint64(r.Operation+1), 32)"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "bytes": 84600,
+      "sha256": "45d5acfa5c9f7be834d140f98792b4e7c8cc3b0081285d52f3fd8e7c5305b057",
+      "operation_use_sites": [
+        {
+          "line": 627,
+          "text": "Operation: -1,"
+        },
+        {
+          "line": 1463,
+          "text": "Operation: 0,"
+        },
+        {
+          "line": 1556,
+          "text": "Operation: 0,"
+        },
+        {
+          "line": 1570,
+          "text": "Operation: 0,"
+        },
+        {
+          "line": 1620,
+          "text": "Operation: 0,"
+        },
+        {
+          "line": 1651,
+          "text": "Operation: 1,"
+        },
+        {
+          "line": 1729,
+          "text": "Operation: 1,"
+        },
+        {
+          "line": 1747,
+          "text": "Operation: 0,"
+        },
+        {
+          "line": 1768,
+          "text": "Operation: 1,"
+        },
+        {
+          "line": 1854,
+          "text": "Operation: 1,"
+        },
+        {
+          "line": 1868,
+          "text": "Operation: 1,"
+        },
+        {
+          "line": 1886,
+          "text": "Operation: 0,"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/exclusion_zone_transport.go",
+      "bytes": 10885,
+      "sha256": "dd4bbe702d993a76bbb201a578dc0373a62e7534fdacba8bb016fee4de68f24e",
+      "operation_use_sites": [
+        {
+          "line": 72,
+          "text": "actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Arrival}, Operation: 0}"
+        },
+        {
+          "line": 82,
+          "text": "actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Arrival}, Operation: 1}"
+        },
+        {
+          "line": 88,
+          "text": "actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Arrival}, Operation: operation,"
+        },
+        {
+          "line": 102,
+          "text": "actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Departure}, Operation: 0,"
+        },
+        {
+          "line": 105,
+          "text": "actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Departure}, Operation: 1,"
+        }
+      ]
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_effect_commands.go",
+      "bytes": 68696,
+      "sha256": "ab92d377a420e2d1e438c2fa6d70117d12a831a3e57acaed9889110c87c33132",
+      "operation_use_sites": [
+        {
+          "line": 2993,
+          "text": "Operation: 1,"
+        },
+        {
+          "line": 3015,
+          "text": "Operation: 2,"
+        },
+        {
+          "line": 3136,
+          "text": "Operation: 1,"
+        }
+      ]
+    }
+  ],
+  "frozen_source_row": {
+    "id": "sym_683ce1af8cbda14d1f026d74",
+    "language": "go",
+    "kind": "struct_field",
+    "location": {
+      "file": "v2/internal/bap/actor_sensor_state.go",
+      "line": 25,
+      "column": 2,
+      "end_line": 25
+    },
+    "package": "bap",
+    "owner": "ActorRouteState",
+    "name": "Operation",
+    "type": "int64",
+    "comment": "native+2c, uint32 with a wire bias of one",
+    "test": false,
+    "status": "unreviewed"
+  },
+  "current_owner": {
+    "id": "go.bap.ActorRouteState.Operation",
+    "source": {
+      "path": "v2/internal/bap/actor_sensor_state.go",
+      "line": 25
+    },
+    "type": "ActorRouteState",
+    "field": "Operation",
+    "go_type": "int64",
+    "group": "f2.actor_control",
+    "schema": "80800868+20",
+    "native_visual_status": "not_run_current_task",
+    "source_claim_status": "reviewed_production_name",
+    "claimed_meaning": "Native route+2c uint32 with wire bias one; operation intent has not been established from its name.",
+    "scenario": "actor_route",
+    "effect_kind": "unresolved_named",
+    "units": "-1..0xfffffffe",
+    "lifetime": null,
+    "consumer": "actor_sensor_state.go",
+    "ast_id": "sym_683ce1af8cbda14d1f026d74"
+  },
+  "intended_changes": [
+    "Rename only ActorRouteState.Operation to ParameterIndex, retaining int64 and json:\"Operation\".",
+    "Rename typed literal fields and selectors in the exact current source files, retaining all numeric values, wire bias/range guards and ordering.",
+    "Add one legacy JSON-key compatibility check and use existing retained actor-argument controls; perform remote focused tests on exact hash-matched source.",
+    "Retain source ID/case and pending visual status; record historical-to-current spelling association after root review."
+  ]
+}

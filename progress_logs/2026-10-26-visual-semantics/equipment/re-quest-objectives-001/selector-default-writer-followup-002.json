@@ -1,0 +1,54 @@
+{
+  "reviewed_utc": "2026-10-27T17:43:08.757168+00:00",
+  "status": "source-only native default writer; transmitted root5 visible reader unresolved",
+  "canonical_case_id": "equipment::sym_50c78ad58f59ea5207e005e3",
+  "source_ids": [
+    "sym_50c78ad58f59ea5207e005e3"
+  ],
+  "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "boot_comparison": {
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "all_window_instruction_bytes_match": true,
+    "windows": 2
+  },
+  "windows": [
+    {
+      "path": "c40688-native-item-default-constructor.txt",
+      "native_start": 12846728,
+      "native_end": 12847360,
+      "file_offset": 12781192,
+      "instruction_bytes": 632,
+      "instruction_sha256": "fbafbb289b6e898fc2230ca8fd660645908bc01bd9cf8f4efe2645e72f1f94f5",
+      "text_sha256": "4b3f3dd82ddd9380d4c411644681714df5575f70ff5274f9210485e604054acf"
+    },
+    {
+      "path": "c5a0a0-paired-selector-counter-default-writer.txt",
+      "native_start": 12951712,
+      "native_end": 12951796,
+      "file_offset": 12886176,
+      "instruction_bytes": 84,
+      "instruction_sha256": "13362d1fe6e543b0d2434239de60840dd987dde91bdbcf3b32149f994969e67b",
+      "text_sha256": "66948474c7f4610ebf1eb773d43fc58506aa4d1cc797ff1482d7b2548900e384"
+    }
+  ],
+  "qualified_path": [
+    "00c40688 copies a native 0xa8-byte default item record. At 00c407c4..07e4, manager virtual +0x1fc resolves the raw kind from the input record; the result is held as the installed item definition in r28.",
+    "00c408c8..08ec resolves that installed definition's relative +0x28 component and passes it with the output record to 00c5a0a0.",
+    "00c5a0a0 loops component count and eight-byte entries, copying entry signed16 storage +0x14 to output +0x78 with stride 2, and entry signed32 storage +0x18 to output +0x88 with stride 4. The transmitted schema maps those output vectors to root5 and root6 respectively."
+  ],
+  "bounded_scan": {
+    "range": [
+      "00c30000",
+      "00c60000"
+    ],
+    "words": 49152,
+    "method": "Capstone PPC64 big-endian, skipdata enabled; exact literal 0x78 operand candidates only, excluding direct r1 accesses. This does not find alias-computed offsets or prove global absence.",
+    "root5_candidate": "00c5a0dc is a write, not a read. Other candidates were unrelated stack/copy/object accesses and are not used to assign runtime-item semantics."
+  },
+  "known_visible_reader": "00c5c1bc resolves installed +0x28 selectors and reads runtime +0x88/root6 positionally; it does not consume transmitted runtime +0x78/root5. Prior native-reader-contract.json and root136 counter result remain unchanged.",
+  "limits": [
+    "No root5 reader, journal effect, merge precedence or current projector proof is recovered.",
+    "Default-record construction is separate from wire decoding and a guest display consuming the received field.",
+    "No runtime, build, item/DB mutation, Ghidra project change, palette test or additional counter contrast."
+  ]
+}

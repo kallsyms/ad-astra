@@ -1,0 +1,43 @@
+--- diagnostic-entry008-test
++++ diagnostic-entry019-test
+@@ -3,39 +3,13 @@
+ import (
+ 	"encoding/json"
+ 	"os"
+-	"path/filepath"
+ 	"testing"
+ 	"time"
+-
+-	"github.com/kallsyms/ad-astra/v2/internal/db"
+ )
+ 
+ func environmentHeroReturnEntryTestContext(t *testing.T) (*Session, string) {
+ 	t.Helper()
+-	store, err := db.Open(t.Context(), filepath.Join(t.TempDir(), "entry.sqlite"), "tower-solo-gold")
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	t.Cleanup(func() { _ = store.Close() })
+-	session := &Session{id: t.Name(), role: "main", remote: "172.30.234.20:4567",
+-		server: &Server{Store: store, Registry: NewRegistry()}}
+-	session.server.Registry.register(session)
+-	request := environmentHeroReturnEntryRequest{CaseID: environmentHeroReturnPrefix + "entry", ExpectedMainSessionID: session.id,
+-		DeadlineUnixMilli: time.Now().Add(time.Minute).UnixMilli()}
+-	blob, err := json.Marshal(request)
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	path := filepath.Join(t.TempDir(), "entry.json")
+-	if err := os.WriteFile(path, blob, 0600); err != nil {
+-		t.Fatal(err)
+-	}
+-	t.Cleanup(func() {
+-		environmentHeroReturnEntryClaims.Lock()
+-		delete(environmentHeroReturnEntryClaims.BySession, session)
+-		environmentHeroReturnEntryClaims.Unlock()
+-	})
+-	return session, path
++	return environmentHeroReturnChainMain(t)
+ }
+ 
+ func TestEnvironmentHeroReturnEntryRetryDoesNotReenterAfterDeparture(t *testing.T) {

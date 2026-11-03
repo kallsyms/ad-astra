@@ -1,0 +1,377 @@
+{
+  "id": "7950-headroom-recovery-20261101-001",
+  "created_utc": "2026-11-01T08:13:13.474953+00:00",
+  "status": "verified inactive archive copies reread before exact local unlink",
+  "source_host": "a7950x",
+  "source_available_before": 88465408,
+  "source_available_after": 2341703680,
+  "files_removed": 13,
+  "bytes_reclaimed": 2253491499,
+  "archive_host": "epyc2",
+  "archive_root": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/7950-headroom-20261101-001",
+  "archive_filesystem": {
+    "source": "192.168.1.8:/mnt/Tank/srv",
+    "target": "/mnt/srv",
+    "fstype": "nfs"
+  },
+  "existing_NUX_archive_host": "a3950x",
+  "files": [
+    {
+      "source": {
+        "relative": "presentation/closed-nux-export014/nux-A005-B007-C010-closed014.tar",
+        "source": "/home/nickgregory/d1-visual-semantics-20261026/presentation/closed-nux-export014/nux-A005-B007-C010-closed014.tar",
+        "bytes": 302192640,
+        "sha256": "9c468c7980dd346cca7f36479ee55b568978af7734ea37f9c7f1588c629254d2",
+        "device": 64513,
+        "inode": 28841480,
+        "mtime_ns": 1793469002662363639,
+        "nlink": 1
+      },
+      "archive": {
+        "destination": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/closed-nux-export014/nux-A005-B007-C010-closed014.tar",
+        "host": "a3950x",
+        "bytes": 302192640,
+        "sha256": "9c468c7980dd346cca7f36479ee55b568978af7734ea37f9c7f1588c629254d2",
+        "re_read_verified": true,
+        "filesystem": {
+          "source": "//nas.nyc.home.as65535.net/srv",
+          "target": "/mnt/nas/srv",
+          "fstype": "cifs"
+        }
+      },
+      "removal": {
+        "removed": "/home/nickgregory/d1-visual-semantics-20261026/presentation/closed-nux-export014/nux-A005-B007-C010-closed014.tar",
+        "bytes": 302192640,
+        "source_metadata_rechecked": true,
+        "root_open_handle_check": "none",
+        "running_container_mount_check": "none",
+        "available_after": 390664192
+      }
+    },
+    {
+      "source": {
+        "relative": "actors/moon-ownerteam007/runtime/bin/d1-v2-server-actor-probe-build20",
+        "source": "/home/nickgregory/d1-visual-semantics-20261026/actors/moon-ownerteam007/runtime/bin/d1-v2-server-actor-probe-build20",
+        "bytes": 162819278,
+        "sha256": "74af5dc6b325979b5bfed14585de67bef08069f296fdf763a09fd2896e85c3b0",
+        "device": 64513,
+        "inode": 28967634,
+        "mtime_ns": 1793285116567746166,
+        "nlink": 1
+      },
+      "archive": {
+        "destination": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/7950-headroom-20261101-001/files/actors/moon-ownerteam007/runtime/bin/d1-v2-server-actor-probe-build20",
+        "bytes": 162819278,
+        "sha256": "74af5dc6b325979b5bfed14585de67bef08069f296fdf763a09fd2896e85c3b0",
+        "re_read_verified": true
+      },
+      "removal": {
+        "removed": "/home/nickgregory/d1-visual-semantics-20261026/actors/moon-ownerteam007/runtime/bin/d1-v2-server-actor-probe-build20",
+        "bytes": 162819278,
+        "source_metadata_rechecked": true,
+        "root_open_handle_check": "none",
+        "running_container_mount_check": "none",
+        "available_after": 553467904
+      }
+    },
+    {
+      "source": {
+        "relative": "equipment/holder-targets001/runtime001/bin/d1-v2-holder-targets001",
+        "source": "/home/nickgregory/d1-visual-semantics-20261026/equipment/holder-targets001/runtime001/bin/d1-v2-holder-targets001",
+        "bytes": 162801530,
+        "sha256": "54b82bcc96c2c15bb49d973f6b0079b9e9df86caf132824ef95ae8159177a2ae",
+        "device": 64513,
+        "inode": 28990711,
+        "mtime_ns": 1793232593640795048,
+        "nlink": 1
+      },
+      "archive": {
+        "destination": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/7950-headroom-20261101-001/files/equipment/holder-targets001/runtime001/bin/d1-v2-holder-targets001",
+        "bytes": 162801530,
+        "sha256": "54b82bcc96c2c15bb49d973f6b0079b9e9df86caf132824ef95ae8159177a2ae",
+        "re_read_verified": true
+      },
+      "removal": {
+        "removed": "/home/nickgregory/d1-visual-semantics-20261026/equipment/holder-targets001/runtime001/bin/d1-v2-holder-targets001",
+        "bytes": 162801530,
+        "source_metadata_rechecked": true,
+        "root_open_handle_check": "none",
+        "running_container_mount_check": "none",
+        "available_after": 716210176
+      }
+    },
+    {
+      "source": {
+        "relative": "infrastructure/lifetime-map001/bin/d1-v2-server-lifetime-map001",
+        "source": "/home/nickgregory/d1-visual-semantics-20261026/infrastructure/lifetime-map001/bin/d1-v2-server-lifetime-map001",
+        "bytes": 162764894,
+        "sha256": "2b6e75ac833f85582f8448b08cf65eb790ec6e54091dfdf1a57ea2b346f6855f",
+        "device": 64513,
+        "inode": 1084387,
+        "mtime_ns": 1793227582296225124,
+        "nlink": 1
+      },
+      "archive": {
+        "destination": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/7950-headroom-20261101-001/files/infrastructure/lifetime-map001/bin/d1-v2-server-lifetime-map001",
+        "bytes": 162764894,
+        "sha256": "2b6e75ac833f85582f8448b08cf65eb790ec6e54091dfdf1a57ea2b346f6855f",
+        "re_read_verified": true
+      },
+      "removal": {
+        "removed": "/home/nickgregory/d1-visual-semantics-20261026/infrastructure/lifetime-map001/bin/d1-v2-server-lifetime-map001",
+        "bytes": 162764894,
+        "source_metadata_rechecked": true,
+        "root_open_handle_check": "none",
+        "running_container_mount_check": "none",
+        "available_after": 878981120
+      }
+    },
+    {
+      "source": {
+        "relative": "environment-cinematic-revision048/bin/d1-v2-revision048",
+        "source": "/home/nickgregory/d1-visual-semantics-20261026/environment-cinematic-revision048/bin/d1-v2-revision048",
+        "bytes": 162700199,
+        "sha256": "5ea83c79fcef3e152c382de9cea539b8009d4f8c94dc234ea090bff709f15d27",
+        "device": 64513,
+        "inode": 28975376,
+        "mtime_ns": 1793501557949122203,
+        "nlink": 1
+      },
+      "archive": {
+        "destination": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/7950-headroom-20261101-001/files/environment-cinematic-revision048/bin/d1-v2-revision048",
+        "bytes": 162700199,
+        "sha256": "5ea83c79fcef3e152c382de9cea539b8009d4f8c94dc234ea090bff709f15d27",
+        "re_read_verified": true
+      },
+      "removal": {
+        "removed": "/home/nickgregory/d1-visual-semantics-20261026/environment-cinematic-revision048/bin/d1-v2-revision048",
+        "bytes": 162700199,
+        "source_metadata_rechecked": true,
+        "root_open_handle_check": "none",
+        "running_container_mount_check": "none",
+        "available_after": 1041682432
+      }
+    },
+    {
+      "source": {
+        "relative": "identity-contact030/bin/d1-v2-server-contact030-http007",
+        "source": "/home/nickgregory/d1-visual-semantics-20261026/identity-contact030/bin/d1-v2-server-contact030-http007",
+        "bytes": 162663310,
+        "sha256": "0b605f01e8896b2295c84baee405f4ad5c1947c4571f86619c64eb683ed4e320",
+        "device": 64513,
+        "inode": 28973854,
+        "mtime_ns": 1793482139802386265,
+        "nlink": 1
+      },
+      "archive": {
+        "destination": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/7950-headroom-20261101-001/files/identity-contact030/bin/d1-v2-server-contact030-http007",
+        "bytes": 162663310,
+        "sha256": "0b605f01e8896b2295c84baee405f4ad5c1947c4571f86619c64eb683ed4e320",
+        "re_read_verified": true
+      },
+      "removal": {
+        "removed": "/home/nickgregory/d1-visual-semantics-20261026/identity-contact030/bin/d1-v2-server-contact030-http007",
+        "bytes": 162663310,
+        "source_metadata_rechecked": true,
+        "root_open_handle_check": "none",
+        "running_container_mount_check": "none",
+        "available_after": 1204277248
+      }
+    },
+    {
+      "source": {
+        "relative": "identity-contact030/bin/d1-v2-server-contact030",
+        "source": "/home/nickgregory/d1-visual-semantics-20261026/identity-contact030/bin/d1-v2-server-contact030",
+        "bytes": 162658466,
+        "sha256": "81a9ac1f1c084cca296cf9d3d2fbfd93dda164a3ca0c45d34232ebf97db1c8fc",
+        "device": 64513,
+        "inode": 28973825,
+        "mtime_ns": 1793481196992818960,
+        "nlink": 1
+      },
+      "archive": {
+        "destination": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/7950-headroom-20261101-001/files/identity-contact030/bin/d1-v2-server-contact030",
+        "bytes": 162658466,
+        "sha256": "81a9ac1f1c084cca296cf9d3d2fbfd93dda164a3ca0c45d34232ebf97db1c8fc",
+        "re_read_verified": true
+      },
+      "removal": {
+        "removed": "/home/nickgregory/d1-visual-semantics-20261026/identity-contact030/bin/d1-v2-server-contact030",
+        "bytes": 162658466,
+        "source_metadata_rechecked": true,
+        "root_open_handle_check": "none",
+        "running_container_mount_check": "none",
+        "available_after": 1366937600
+      }
+    },
+    {
+      "source": {
+        "relative": "equipment/account-offers009/bin/server009",
+        "source": "/home/nickgregory/d1-visual-semantics-20261026/equipment/account-offers009/bin/server009",
+        "bytes": 162500800,
+        "sha256": "1f6673d5e32dcc97084b576ef441eee3062d5a51b93427fb1d959e2801e928d4",
+        "device": 64513,
+        "inode": 28745063,
+        "mtime_ns": 1793514038784248966,
+        "nlink": 1
+      },
+      "archive": {
+        "destination": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/7950-headroom-20261101-001/files/equipment/account-offers009/bin/server009",
+        "bytes": 162500800,
+        "sha256": "1f6673d5e32dcc97084b576ef441eee3062d5a51b93427fb1d959e2801e928d4",
+        "re_read_verified": true
+      },
+      "removal": {
+        "removed": "/home/nickgregory/d1-visual-semantics-20261026/equipment/account-offers009/bin/server009",
+        "bytes": 162500800,
+        "source_metadata_rechecked": true,
+        "root_open_handle_check": "none",
+        "running_container_mount_check": "none",
+        "available_after": 1529425920
+      }
+    },
+    {
+      "source": {
+        "relative": "equipment/quest-choicehash001/runtime002/bin/d1-v2-server",
+        "source": "/home/nickgregory/d1-visual-semantics-20261026/equipment/quest-choicehash001/runtime002/bin/d1-v2-server",
+        "bytes": 162498866,
+        "sha256": "bc983239e6d90cc9cfc3d801cd852562bce58576eacbcf1674e2c0abb62f2076",
+        "device": 64513,
+        "inode": 28992643,
+        "mtime_ns": 1793209679626552688,
+        "nlink": 1
+      },
+      "archive": {
+        "destination": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/7950-headroom-20261101-001/files/equipment/quest-choicehash001/runtime002/bin/d1-v2-server",
+        "bytes": 162498866,
+        "sha256": "bc983239e6d90cc9cfc3d801cd852562bce58576eacbcf1674e2c0abb62f2076",
+        "re_read_verified": true
+      },
+      "removal": {
+        "removed": "/home/nickgregory/d1-visual-semantics-20261026/equipment/quest-choicehash001/runtime002/bin/d1-v2-server",
+        "bytes": 162498866,
+        "source_metadata_rechecked": true,
+        "root_open_handle_check": "none",
+        "running_container_mount_check": "none",
+        "available_after": 1691873280
+      }
+    },
+    {
+      "source": {
+        "relative": "equipment/bin/d1-v2-server-departure-claim001",
+        "source": "/home/nickgregory/d1-visual-semantics-20261026/equipment/bin/d1-v2-server-departure-claim001",
+        "bytes": 162498866,
+        "sha256": "bc983239e6d90cc9cfc3d801cd852562bce58576eacbcf1674e2c0abb62f2076",
+        "device": 64513,
+        "inode": 1081739,
+        "mtime_ns": 1793209679626552688,
+        "nlink": 1
+      },
+      "archive": {
+        "destination": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/7950-headroom-20261101-001/files/equipment/bin/d1-v2-server-departure-claim001",
+        "bytes": 162498866,
+        "sha256": "bc983239e6d90cc9cfc3d801cd852562bce58576eacbcf1674e2c0abb62f2076",
+        "re_read_verified": true
+      },
+      "removal": {
+        "removed": "/home/nickgregory/d1-visual-semantics-20261026/equipment/bin/d1-v2-server-departure-claim001",
+        "bytes": 162498866,
+        "source_metadata_rechecked": true,
+        "root_open_handle_check": "none",
+        "running_container_mount_check": "none",
+        "available_after": 1854373888
+      }
+    },
+    {
+      "source": {
+        "relative": "identity/clan-links001/bin/d1-v2-server-clan-links001",
+        "source": "/home/nickgregory/d1-visual-semantics-20261026/identity/clan-links001/bin/d1-v2-server-clan-links001",
+        "bytes": 162479458,
+        "sha256": "d47f1d2e45122f5205db38cf547d7e96fe04831322a8ea6a344e98737ea926e9",
+        "device": 64513,
+        "inode": 28991528,
+        "mtime_ns": 1793235884688074360,
+        "nlink": 1
+      },
+      "archive": {
+        "destination": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/7950-headroom-20261101-001/files/identity/clan-links001/bin/d1-v2-server-clan-links001",
+        "bytes": 162479458,
+        "sha256": "d47f1d2e45122f5205db38cf547d7e96fe04831322a8ea6a344e98737ea926e9",
+        "re_read_verified": true
+      },
+      "removal": {
+        "removed": "/home/nickgregory/d1-visual-semantics-20261026/identity/clan-links001/bin/d1-v2-server-clan-links001",
+        "bytes": 162479458,
+        "source_metadata_rechecked": true,
+        "root_open_handle_check": "none",
+        "running_container_mount_check": "none",
+        "available_after": 2016837632
+      }
+    },
+    {
+      "source": {
+        "relative": "equipment/bin/d1-v2-server",
+        "source": "/home/nickgregory/d1-visual-semantics-20261026/equipment/bin/d1-v2-server",
+        "bytes": 162456596,
+        "sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+        "device": 64513,
+        "inode": 26525933,
+        "mtime_ns": 1793058489862141068,
+        "nlink": 1
+      },
+      "archive": {
+        "destination": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/7950-headroom-20261101-001/files/equipment/bin/d1-v2-server",
+        "bytes": 162456596,
+        "sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+        "re_read_verified": true
+      },
+      "removal": {
+        "removed": "/home/nickgregory/d1-visual-semantics-20261026/equipment/bin/d1-v2-server",
+        "bytes": 162456596,
+        "source_metadata_rechecked": true,
+        "root_open_handle_check": "none",
+        "running_container_mount_check": "none",
+        "available_after": 2179244032
+      }
+    },
+    {
+      "source": {
+        "relative": "shared/bin/d1-v2-server",
+        "source": "/home/nickgregory/d1-visual-semantics-20261026/shared/bin/d1-v2-server",
+        "bytes": 162456596,
+        "sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+        "device": 64513,
+        "inode": 26525895,
+        "mtime_ns": 1793058196880837629,
+        "nlink": 1
+      },
+      "archive": {
+        "destination": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/7950-headroom-20261101-001/files/shared/bin/d1-v2-server",
+        "bytes": 162456596,
+        "sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+        "re_read_verified": true
+      },
+      "removal": {
+        "removed": "/home/nickgregory/d1-visual-semantics-20261026/shared/bin/d1-v2-server",
+        "bytes": 162456596,
+        "source_metadata_rechecked": true,
+        "root_open_handle_check": "none",
+        "running_container_mount_check": "none",
+        "available_after": 2341703680
+      }
+    }
+  ],
+  "preserved": [
+    "identity-squad-alert002/bin/server003 reserved for Dye",
+    "Offers009 and Alert profiles/evidence/state/tools",
+    "presentation/nvidia-position015 caches/profile/evidence",
+    "all game/package/shared cache/profile trees",
+    "all secrets and active Codex/session material"
+  ],
+  "no_directories_or_cache_or_profiles_removed": true,
+  "no_local_bulk_staging": true,
+  "archive_manifest": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/7950-headroom-20261101-001/manifest001.json",
+    "sha256": "b9f3669b1d6500a9f1d22983ad544630e76ad62fc29a698b1affcbec8b5cace2"
+  }
+}

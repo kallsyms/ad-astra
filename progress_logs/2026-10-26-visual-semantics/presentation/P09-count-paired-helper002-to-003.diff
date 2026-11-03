@@ -1,0 +1,52 @@
+--- P09-count-paired-helper002.go.txt
++++ P09-count-paired-helper003.go.txt
+@@ -72,7 +72,7 @@
+ 		core.PublicWorld != b.World || b.Activity.retired || b.Activity.publicEvents == nil ||
+ 		now >= guard.Deadline || guard.Deadline > b.Parameters.EventDeadline ||
+ 		now-b.CapturedAt >= 45000 {
+-		return fmt.Errorf("Count owner, permit, admission or bounded deadline changed")
++		return fmt.Errorf("%w: Count owner, permit, admission or bounded deadline changed", errStoryPublicationScope)
+ 	}
+ 	reference, committed := core.auxiliarySceneReference(nil)
+ 	current, err := json.Marshal(reference)
+@@ -83,7 +83,7 @@
+ 		!admitted || group != b.Parameters.Group || core.localObjectivePlayerMask() != b.Mask ||
+ 		core.Membership.Counters[0] == nil || core.Membership.Counters[1] == nil ||
+ 		*core.Membership.Counters[0] != b.Connected || *core.Membership.Counters[1] != b.Reserved {
+-		return fmt.Errorf("Count actual Current, epoch or reserved GROUP changed")
++		return fmt.Errorf("%w: Count actual Current, epoch or reserved GROUP changed", errStoryPublicationScope)
+ 	}
+ 	e := b.Activity.publicEvents.Events[8]
+ 	if e != b.Event || e.owner != core || e.Occurrence != b.Parameters.Occurrence || e.SiteID != visualCountSite ||
+@@ -92,26 +92,26 @@
+ 		e.Deadline != b.Parameters.EventDeadline || e.published != core || e.publishedPhase != publicEventDeploy ||
+ 		e.publishedWave != -1 || e.retainedPhase != publicEventDeploy || e.retainedWave != -1 ||
+ 		!e.ringPresent || e.ringPlayers != 1 {
+-		return fmt.Errorf("Count stable owned deploy occurrence or real ring observation changed")
++		return fmt.Errorf("%w: Count stable owned deploy occurrence or real ring observation changed", errStoryPublicationScope)
+ 	}
+ 	monitor, present := core.Senses[StorySensorKey{0x25211add, 28, 221}]
+ 	sense, valid := playerMonitorSense(monitor)
+ 	if !present || !valid || monitor.Sequence == 0 || !sense.AnyMatched || sense.MatchedCount != 1 ||
+ 		sense.Unknown08 != int32(e.Occurrence) {
+-		return fmt.Errorf("Count lacks the native owned participant observation")
++		return fmt.Errorf("%w: Count lacks the native owned participant observation", errStoryPublicationScope)
+ 	}
+ 	authority, err := json.Marshal(core.MissionAuthority[visualCountKey])
+ 	if err != nil || !bytes.Equal(authority, guard.Expected) {
+-		return fmt.Errorf("Count complete retained F32 differs from preceding successful publication")
++		return fmt.Errorf("%w: Count complete retained F32 differs from preceding successful publication", errStoryPublicationScope)
+ 	}
+ 	b.World.mu.Lock()
+ 	defer b.World.mu.Unlock()
+ 	if b.World.Scenes[8] != b.Scene || b.Scene == nil || !b.World.Owners[8].matches(s, core) {
+-		return fmt.Errorf("Count public replacement owner changed")
++		return fmt.Errorf("%w: Count public replacement owner changed", errStoryPublicationScope)
+ 	}
+ 	worldState, err := json.Marshal(b.Scene.Authority[visualCountKey])
+ 	if err != nil || !bytes.Equal(worldState, guard.Expected) {
+-		return fmt.Errorf("Count complete world replacement F32 changed")
++		return fmt.Errorf("%w: Count complete world replacement F32 changed", errStoryPublicationScope)
+ 	}
+ 	return nil
+ }

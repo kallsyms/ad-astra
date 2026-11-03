@@ -10,13 +10,13 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/investment"
 )
 
-func (s *Session) handleRewardPackageUse(ctx context.Context, plain Plaintext) error {
-	r, ok := ParseUseRewardPackageRequest(plain.Payload)
+func (s *Session) handleItemUse(ctx context.Context, plain Plaintext) error {
+	r, ok := ParseUseItemRequest(plain.Payload)
 	if !ok {
-		return fmt.Errorf("malformed reward-package request")
+		return fmt.Errorf("malformed item-use request")
 	}
-	if s.role != "main" || s.server == nil || s.server.Store == nil || !r.HasKey || r.PackageKey == 0 || r.Count != 1 {
-		return s.sendBountyRejection(ctx, plain.Context)
+	if s.role != "main" || s.server == nil || s.server.Store == nil || !r.HasKey || r.ItemKey == 0 || r.Count != 1 {
+		return s.sendItemUseRejection(ctx, plain.Context)
 	}
 	// Native Square dismantling uses this same0192 schema. The exact typed
 	// item definition distinguishes it from bounty/package consumption.
@@ -33,10 +33,10 @@ func (s *Session) handleRewardPackageUse(ctx context.Context, plain Plaintext) e
 	if err != nil {
 		return err
 	}
-	claim, applied, err := s.server.Store.ClaimBounty(ctx, a.ID, cid, fmt.Sprintf("%016x", r.PackageKey), r.RawKind)
+	claim, applied, err := s.server.Store.ClaimBounty(ctx, a.ID, cid, fmt.Sprintf("%016x", r.ItemKey), r.RawKind)
 	if err != nil {
-		slog.Info("bounty claim rejected", "key", fmt.Sprintf("%016x", r.PackageKey), "reason", err)
-		return s.sendBountyRejection(ctx, plain.Context)
+		slog.Info("bounty claim rejected", "key", fmt.Sprintf("%016x", r.ItemKey), "reason", err)
+		return s.sendItemUseRejection(ctx, plain.Context)
 	}
 	slog.Info("bounty redeemed", "receipt", claim, "applied", applied)
 	current, _, err := s.reconcileCurrentQuestState(ctx, a.ID, cid)
@@ -79,10 +79,10 @@ func (s *Session) handleRewardPackageUse(ctx context.Context, plain Plaintext) e
 		break
 	}
 	award := outboundEncryptedMessage(MsgResourceList, s.nextAppSeq(ctx), body)
-	return s.enqueueBatchAndWait(ctx, []outboundMessage{award, outboundEncryptedMessage(MsgGeneratedResponse, plain.Context, NewGeneratedStatus(GeneratedTokenUseRewardPackage, 0).Marshal())})
+	return s.enqueueBatchAndWait(ctx, []outboundMessage{award, outboundEncryptedMessage(MsgGeneratedResponse, plain.Context, NewGeneratedStatus(GeneratedTokenUseItem, 0).Marshal())})
 }
-func (s *Session) sendBountyRejection(ctx context.Context, contextID uint32) error {
-	return s.enqueue(ctx, outboundEncryptedMessage(MsgGeneratedResponse, contextID, buildGeneratedFailure(GeneratedTokenUseRewardPackage)))
+func (s *Session) sendItemUseRejection(ctx context.Context, contextID uint32) error {
+	return s.enqueue(ctx, outboundEncryptedMessage(MsgGeneratedResponse, contextID, buildGeneratedFailure(GeneratedTokenUseItem)))
 }
 
 // 80801714.root.8: seven-bit length followed by 127 sparse 8080176b

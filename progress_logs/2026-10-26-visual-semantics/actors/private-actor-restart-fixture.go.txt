@@ -1,0 +1,121 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"time"
+)
+
+type visualActorRestartParameters struct {
+	ExpectedGeneration *uint32 `json:"expected_actor_generation"`
+}
+
+// One source-pinned actor only. The ordinary projector owns the generation
+// increment; this helper never supplies a raw generation or sensed state.
+func visualActorRestartCommand(request visualSemanticsProbeRequest, baseline visualProbeBaseline, currentJSON []byte) (storySensorCommand, error) {
+	var command storySensorCommand
+	key := StorySensorKey{Key: 0x4c63792c, Variant: 2, Index: 28}
+	if request.Action != "restart_actor" || request.Scope != "activity" || request.Domain != "actor" ||
+		request.Catalog != "devils-lair" || request.Registry != key.Key || request.Family != 2 ||
+		request.SensorName != "sq_objective_fallen01d__shank01" || baseline.Key != key || baseline.Current.Index != 152 ||
+		baseline.Session == nil || request.ExpectedSessionID != baseline.Session.id || request.Field != "" ||
+		len(request.Value) != 0 || len(request.SetupState) != 0 || !bytes.Equal(currentJSON, baseline.State) {
+		return command, fmt.Errorf("restart requires the exact owned source-28 baseline without field/setup changes")
+	}
+	var parameters visualActorRestartParameters
+	decoder := json.NewDecoder(bytes.NewReader(request.Parameters))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&parameters); err != nil {
+		return command, fmt.Errorf("decode restart parameters: %w", err)
+	}
+	if err := decoder.Decode(new(any)); err != io.EOF {
+		return command, fmt.Errorf("restart parameters must contain one JSON object")
+	}
+	var current ActorSensorState
+	if err := json.Unmarshal(currentJSON, &current); err != nil {
+		return command, err
+	}
+	if parameters.ExpectedGeneration == nil || current.Generation == nil || *current.Generation == 0 ||
+		*current.Generation >= 0x7fffffff || *parameters.ExpectedGeneration != *current.Generation || !current.Enabled ||
+		current.Route != nil || current.Commands != nil || current.Passengers != nil {
+		return command, fmt.Errorf("restart requires the expected enabled, positive-generation, uncommanded fixed actor")
+	}
+	after := current
+	after.Generation = resourcePointer(*current.Generation + 1)
+	afterJSON, err := json.Marshal(after)
+	if err != nil {
+		return command, err
+	}
+	command = storySensorCommand{Role: 1, Registry: key.Key, Name: request.SensorName, Family: 2, Restart: true,
+		State:            ActorSensorState{Enabled: current.Enabled, Unknown04: current.Unknown04, Unknown05: current.Unknown05},
+		PublicationGuard: &visualActorRestartPublicationGuard{Baseline: baseline, Before: currentJSON, After: afterJSON}}
+	return command, nil
+}
+
+// Projection checks the exact old authority before committing staged state.
+// Every subsequent queued-writer/receipt check requires the exact planned new
+// authority. A state from an unrelated restart or control never satisfies it.
+type visualActorRestartPublicationGuard struct {
+	Baseline      visualProbeBaseline
+	Before, After []byte
+	BeforeChecked bool
+}
+
+func (guard *visualActorRestartPublicationGuard) validateActorState(core *selectedAccountCore) error {
+	actual, err := json.Marshal(core.MissionAuthority[guard.Baseline.Key])
+	if err != nil {
+		return err
+	}
+	expected := guard.Before
+	if guard.BeforeChecked {
+		expected = guard.After
+	}
+	if !bytes.Equal(actual, expected) {
+		return fmt.Errorf("source-28 restart authority changed outside its exact planned transition")
+	}
+	guard.BeforeChecked = true
+	return nil
+}
+
+func (guard *visualActorRestartPublicationGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if err := (visualProbePublicationGuard{Baseline: guard.Baseline}).validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	return guard.validateActorState(core)
+}
+
+// Called with session.mu held, following the normal admission/baseline checks.
+func (fixture *visualProbeFixture) applyActorRestartLocked(request visualSemanticsProbeRequest, activity *activityInstance, session *Session, core *selectedAccountCore, baseline visualProbeBaseline, currentJSON []byte, contextRecord map[string]any) (any, error) {
+	command, err := visualActorRestartCommand(request, baseline, currentJSON)
+	session.mu.Unlock()
+	if err != nil {
+		return contextRecord, err
+	}
+	contextRecord["before"] = json.RawMessage(currentJSON)
+	contextRecord["captured_baseline"] = baseline.State
+	contextRecord["server_restart_requested"] = true
+	contextRecord["requested_sparse_state"] = command.State
+	contextRecord["scope_limit"] = "Ordinary Restart path. Actual original S05 reset/framing and all covariates must be inspected; a retained-state re-encode is not wire proof."
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "request_sha256": fixture.RequestSHA,
+		"planned_unix_milli": time.Now().UnixMilli(), "request": request, "result": contextRecord})
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, []storySensorCommand{command}); err != nil {
+		return contextRecord, err
+	}
+	session.mu.Lock()
+	defer session.mu.Unlock()
+	committed := core.MissionAuthority[baseline.Key]
+	contextRecord["committed"] = committed
+	wire := session.restorationWire()
+	contextRecord["sensor_sequence_after"], contextRecord["response_context_after"] = wire.sensorSequence, wire.responseContext
+	if record, err := committed.record(false); err == nil {
+		contextRecord["committed_record_bits"], contextRecord["committed_record_hex"] = record.Bits, hex.EncodeToString(record.Data)
+		contextRecord["committed_record_evidence"] = "re-encoded retained authority; original S05 trace is independent required evidence"
+	}
+	return contextRecord, nil
+}

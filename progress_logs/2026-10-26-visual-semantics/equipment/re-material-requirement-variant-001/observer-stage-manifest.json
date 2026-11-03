@@ -1,0 +1,19 @@
+{
+  "status": "root-approved one-pulse observer; offline tests passed; no observer runtime yet",
+  "files": [
+    {
+      "path": "observe_start_pulse.py",
+      "sha256": "ac45f86766b8f255f25e1821e4e3f6d365cf2ef7bc555d96da6fb3bda380a035"
+    },
+    {
+      "path": "test_observe_start_pulse.py",
+      "sha256": "c5b1f26bb4e09c92ba60c08bcd3170074e5162cfd9c013880b64290a9eac387a"
+    }
+  ],
+  "offline_tests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s progress_logs/2026-10-26-visual-semantics/equipment/re-material-requirement-variant-001 -p test_observe_start_pulse.py -v",
+    "passed": 2,
+    "duration_seconds": 0.002
+  },
+  "scope": "Observe the unchanged standard FlowRunner and PineClient. No common helper or emulator edit; overlay readback is not a guest edge trace."
+}

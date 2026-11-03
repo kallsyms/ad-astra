@@ -1,0 +1,97 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/hex"
+	"errors"
+	"testing"
+)
+
+func TestEnvironmentTowerPerformanceExistingRecord(t *testing.T) {
+	state, err := environmentCryptarchPerformanceState()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Independently extracted from the original native Tower trace frame214,
+	// key8cc31436/family40/index55, trace SHA604a0cc9...392d. The initial
+	// record's reset bit is explicitly disabled for an ordinary update.
+	golden, err := hex.DecodeString("fca3ae7fbab3cb32f000000030")
+	if err != nil {
+		t.Fatal(err)
+	}
+	golden[0] &^= 0x80
+	record, body, err := environmentTowerPerformanceRecord(state)
+	if err != nil || record.Bits != 103 || !bytes.Equal(record.Data, golden) {
+		t.Fatal("existing native performance record changed", err, record)
+	}
+	parsed, err := parseSensorInitializationRecords(body)
+	if err != nil || len(parsed.Records) != 1 || parsed.Records[0].Key != environmentCryptarchPerformanceKey ||
+		parsed.Header.StreamStart || !bytes.Equal(parsed.Records[0].Data, golden) {
+		t.Fatal("publication changed another controller or opened the registry", err, parsed)
+	}
+	state.Command.Generation = 2
+	changed, _, err := environmentTowerPerformanceRecord(state)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for bit := 0; bit < record.Bits; bit++ {
+		left := record.Data[bit/8] >> (7 - bit%8) & 1
+		right := changed.Data[bit/8] >> (7 - bit%8) & 1
+		if left != right && (bit < 67 || bit >= 99) {
+			t.Fatalf("generation intervention changed bit%d outside its32-bit span", bit)
+		}
+	}
+}
+
+func TestEnvironmentTowerPerformanceActualSharedWriter(t *testing.T) {
+	for _, stale := range []bool{false, true} {
+		name := "same-admission"
+		if stale {
+			name = "changed-current"
+		}
+		t.Run(name, func(t *testing.T) {
+			state, err := environmentCryptarchPerformanceState()
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, body, err := environmentTowerPerformanceRecord(state)
+			if err != nil {
+				t.Fatal(err)
+			}
+			core := &selectedAccountCore{Published: true, ClientSceneInitialized: true}
+			connection := &environmentTrialWriteConn{}
+			session := &Session{selectedCore: core, selectedCoreOwned: true,
+				resourceJoinGeneration: 4, conn: connection, cryptoReady: true,
+				crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+			session.towerBubble.current = &bubbleReference{Index: 24, Ordinal: 24}
+			baseline := visualProbeBaseline{Session: session, Core: core,
+				Generation: 4, Current: *session.towerBubble.current}
+			response := session.towerBubble.sensorResponse(session.serviceToken, body)
+			original := append([]byte(nil), response.Body...)
+			response.missionPublication = &missionPublicationReceipt{core: core, generation: 4,
+				guards: []storyPublicationGuard{visualProbePublicationGuard{Baseline: baseline}}}
+			messages := selectedAccountResponseBatch([]SelectedAccountResponse{response})
+			if stale {
+				session.towerBubble.current.Index = 16
+			}
+			err = session.writeMessages(messages)
+			if stale {
+				if !errors.Is(err, errStoryPublicationScope) || connection.Len() != 0 {
+					t.Fatal("changed Current reached transport", err)
+				}
+				return
+			}
+			if err != nil || connection.Len() == 0 || !response.missionPublication.written.Load() {
+				t.Fatal("same-admission publication did not write", err)
+			}
+			after, err := ParseSelectedAccountResponse(messages[0].payload)
+			if err != nil || !bytes.Equal(after.Body, original) {
+				t.Fatal("shared writer reparse changed the performance body", err)
+			}
+			parsed, err := parseSensorInitializationRecords(after.Body)
+			if err != nil || len(parsed.Records) != 1 || parsed.Records[0].Key != environmentCryptarchPerformanceKey {
+				t.Fatal("actual publication was not the single owned controller", err)
+			}
+		})
+	}
+}

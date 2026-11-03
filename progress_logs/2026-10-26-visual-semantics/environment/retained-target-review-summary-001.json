@@ -1,0 +1,195 @@
+{
+  "date": "2026-10-27",
+  "owner": "environment",
+  "status": "proposed-for-root-review",
+  "proposal": "environment/retained-target-proposals-001.json",
+  "sha256": "ec0798cfbbe798e1442e65c5b03df0d2663baf62af50c1c84cb921e60a0d79ff",
+  "input_assignment": "infrastructure/retained-target-assignment-environment-001.json",
+  "input_sha256": "e95253a23e746071a782f1039a917e46c335ddc6db56d75971bf4183a0190894",
+  "counts": {
+    "case_rows": 71,
+    "native_source_occurrences": 21,
+    "exact_cross_owner_same_leaf_links": 3,
+    "nontransmitted_named_policy_values": 2,
+    "case_rows_with_existing_scoped_result_links": 6,
+    "case_role_counts": {
+      "same_retained_leaf_with_existing_scoped_result": 5,
+      "distinct_named_native_enum_value_pending": 6,
+      "nontransmitted_named_server_policy_branch": 2,
+      "duplicate_inventory_occurrence_same_native_leaf": 3,
+      "distinct_native_descriptor_leaf_pending": 3,
+      "distinct_native_lifetime_child_pending": 5,
+      "separate_native_incident_payload_pending": 2,
+      "distinct_native_clock_or_sample_leaf_pending": 7,
+      "shared_tagged_payload_representation_keep_keyed_consumers": 6,
+      "distinct_native_cinematic_selector_pending": 2,
+      "distinct_native_global_input_pending": 7,
+      "distinct_native_load_machine_member_pending": 9,
+      "native_optional_command_or_arguments_pending": 5,
+      "distinct_native_buffer_reset_pending": 2,
+      "distinct_native_bubble_authority_member_pending": 7
+    }
+  },
+  "validation": {
+    "exact_case_coverage": 71,
+    "exact_native_source_coverage": 21,
+    "source_file_hashes_matched": 17,
+    "all_target_links_exist": true,
+    "target_link_occurrences_checked": 36,
+    "missing_case_source_evidence": 0,
+    "canonical_files_mutated": false,
+    "runtime_or_native_guest_write": false
+  },
+  "proposed_exact_shared_leaf_links": [
+    {
+      "source_case_id": "environment::ENV.FIELD.ActivityClockReference.Ticks",
+      "source_ids": [
+        "sym_f0ab674d964f5c969dbc98c0"
+      ],
+      "target_case_ids": [
+        "presentation::ActivityClockReference.Ticks"
+      ],
+      "scope": "Exact same AST declaration as presentation::ActivityClockReference.Ticks. Root169 is Summary-only elapsed-time observation with interval held."
+    },
+    {
+      "source_case_id": "environment::ENV.FIELD.ActivityClockReference.WorldID",
+      "source_ids": [
+        "sym_3b0131589f406fd84c484d14"
+      ],
+      "target_case_ids": [
+        "presentation::ActivityClockReference.WorldID"
+      ],
+      "scope": "Exact same AST declaration as presentation::ActivityClockReference.WorldID; independent world binding effect remains pending."
+    },
+    {
+      "source_case_id": "environment::ENV.FIELD.SelectedActivityDelta.WallTime",
+      "source_ids": [
+        "sym_818923a282628423f89b3805"
+      ],
+      "target_case_ids": [
+        "presentation::SelectedActivityDelta.WallTime"
+      ],
+      "scope": "Exact same AST declaration as presentation::SelectedActivityDelta.WallTime; same Unix producer as Times.UnixTime is not a native-consumer alias."
+    }
+  ],
+  "nontransmitted_named_policy_branches": [
+    {
+      "case_id": "environment::ENV.ENUM.InitialActivityLoad.InitialActivityLoadCinematic",
+      "source_ids": [
+        "sym_6fe7123ba6e7f078b0d60591"
+      ],
+      "native_child_case_ids": [
+        "environment::ENV.FIELD.MembershipLoadState.GoalPhase",
+        "environment::ENV.FIELD.WorldLoadReference.Index",
+        "environment::ENV.FIELD.WorldLoadReference.Hash",
+        "environment::ENV.ENUM.ActivityLifetimePhase.ActivityLifetimeReady"
+      ],
+      "scope": "The cinematic server policy sets primary MembershipLoadState.GoalPhase2 and an explicit initial reference; literal policy value1 is not serialized."
+    },
+    {
+      "case_id": "environment::ENV.ENUM.InitialActivityLoad.InitialActivityLoadIdle",
+      "source_ids": [
+        "sym_0345a38d98ffa6e90f4eaf61"
+      ],
+      "native_child_case_ids": [
+        "environment::ENV.FIELD.MembershipLoadState.GoalPhase",
+        "environment::ENV.FIELD.WorldLoadReference.Index",
+        "environment::ENV.FIELD.WorldLoadReference.Hash",
+        "environment::ENV.ENUM.ActivityLifetimePhase.ActivityLifetimeReady"
+      ],
+      "scope": "Idle policy leaves normal global insertion as the route and initializes InitialLoadComplete. Literal policy value0 is not a native idle enum."
+    }
+  ],
+  "existing_result_history_links": [
+    {
+      "case_id": "environment::ENV.ENUM.ActivityLifetimePhase.ActivityLifetimeCinematic",
+      "links": [
+        {
+          "review": "inventory/root-result-reviews.jsonl:56",
+          "case_id": "environment::runtime.ActivityLifetime.Phase.guardian_movie_playable"
+        }
+      ],
+      "scope": "Root56 directly covers this exact Phase4 enum source ID only in Guardian003 authored-movie correspondence."
+    },
+    {
+      "case_id": "environment::ENV.ENUM.CinematicPhase.CinematicPlaying",
+      "links": [
+        {
+          "review": "inventory/root-result-reviews.jsonl:55",
+          "case_id": "environment::runtime.CinematicSensorState.Phase.guardian_authored_play_retire"
+        }
+      ],
+      "scope": "Root55 directly covers Playing2 before matching Started feedback for the exact two Guardian003 movie indices."
+    },
+    {
+      "case_id": "environment::ENV.ENUM.CinematicPhase.CinematicRetired",
+      "links": [
+        {
+          "review": "inventory/root-result-reviews.jsonl:55",
+          "case_id": "environment::runtime.CinematicSensorState.Phase.guardian_authored_play_retire"
+        }
+      ],
+      "scope": "Root55 directly covers Retired4 after owned native retirement; it does not establish enum-only stop causality."
+    },
+    {
+      "case_id": "environment::ENV.FIELD.ActivityClockReference.Ticks",
+      "links": [
+        {
+          "review": "inventory/root-result-reviews.jsonl:169",
+          "case_id": "presentation::ActivityClockReference.Ticks"
+        }
+      ],
+      "scope": "Exact same AST declaration as presentation::ActivityClockReference.Ticks. Root169 is Summary-only elapsed-time observation with interval held."
+    },
+    {
+      "case_id": "environment::ENV.FIELD.ActivityLifetimeState.SpawnPointName",
+      "links": [
+        {
+          "review": "inventory/root-result-reviews.jsonl:129",
+          "case_id": "environment::runtime.ActivityLifetimeState.SpawnPointName.crota_council_hall_cold_admission"
+        }
+      ],
+      "scope": "Exact accepted Root129 source leaf. Current spelling SpawnGroupName retains legacy JSON key and canonical source/case ID; fixed Slice32 and same-map candidate-set limits remain."
+    },
+    {
+      "case_id": "environment::ENV.FIELD.CinematicSensorState.Phase",
+      "links": [
+        {
+          "review": "inventory/root-result-reviews.jsonl:55",
+          "case_id": "environment::runtime.CinematicSensorState.Phase.guardian_authored_play_retire"
+        },
+        {
+          "review": "inventory/root-result-reviews.jsonl:103",
+          "case_id": "environment::runtime.CinematicSensorState.Phase.guardian_first_movie_2_3"
+        }
+      ],
+      "scope": "Keep Root55 observational play/retire history and separate Root103 inconclusive stopping history on this same field; do not replace either with a blanket pass."
+    }
+  ],
+  "native_source_roles": {
+    "stored_AI_geometry": 4,
+    "scoped_native_resource_selector": 2,
+    "computed_scoped_reference_alias": 1,
+    "typed_native_initializer_selector": 3,
+    "typed_native_choice_selector": 3,
+    "authored_entity_transform": 2,
+    "authored_squad_point_geometry": 2,
+    "authored_squad_region_geometry": 4
+  },
+  "native_target_boundary": "All 21 exact source occurrences retain accepted source roles. None has an established canonical native leaf target; do not synthesize cases or transfer spawn/player/camera visual evidence. The computed firing-area alias alone links its two exact selector source IDs.",
+  "source_only_boundaries": [
+    "environment/cinematic-stopping-consumer-review-003.json",
+    "environment/initial-spawn-hash-consumer-review-002.json"
+  ],
+  "no_changes": [
+    "No canonical case status, classification, or owner edits.",
+    "No production source edits for this reconciliation.",
+    "No runtime, build, package extraction, or new native scan."
+  ],
+  "limits": [
+    "Presentation confirmed exact duplicate targets for Ticks/WorldID/WallTime; only Root169 Summary clock observation is reused.",
+    "No geometry/placement export is aliased to F16 spawn rows or diagnostic player/camera pose.",
+    "No new runtime, Go build, package extraction or broad native scan occurred for this reconciliation.",
+    "Current reader bucket lists are planning views; unlisted actual native leaves remain explicit here."
+  ]
+}

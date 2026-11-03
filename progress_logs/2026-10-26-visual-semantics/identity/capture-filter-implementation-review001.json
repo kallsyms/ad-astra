@@ -1,0 +1,36 @@
+{
+  "id": "identity.capture-filter-implementation-review001",
+  "created_utc": "2026-10-29T07:48:23.755696+00:00",
+  "status": "material_finding_sent; implementation not cleared yet",
+  "artifacts": [
+    {
+      "path": "actors/private-public-capture-filter-helper001.go.txt",
+      "sha256": "1e0ca894cf15a1e9e62978530a45a307fc5c053502b4a2d343c1938bfa1202b9"
+    },
+    {
+      "path": "actors/private-public-capture-filter-tests001.go.txt",
+      "sha256": "6e4d6049edfb1f6f0990014babc5d3bf60f521cef29901b4f62f6590fa68a840"
+    },
+    {
+      "path": "actors/private-public-capture-filter-entry001.diff",
+      "sha256": "7f65e456f12c2a63606583aaf11437fc1b73c078d31c6ebb08767faf96c4d90a"
+    },
+    {
+      "path": "actors/private-public-capture-filter-delta001.diff",
+      "sha256": "31aacb5e400436f0e9502a4e21fead5fac7579ff69bf7d19053c83fd18122830"
+    }
+  ],
+  "primary_finding": {
+    "severity": "unwritten setup can bypass private whole-write boundary",
+    "path": "applyPublicCaptureLocked calls commitWithDeferredWorld, staging B226 in actual core.MissionAuthority before the guarded batch is written. MissionPublishing stays false; the private guard requires false.",
+    "ordinary_reader": "destinationCoreSensorSnapshotLocked calls buildDestinationSensorSnapshot without the private permit. initializePublicWorldScene copies existing world.Authority entries but does not remove a new B226 absent from that map. The final MissionAuthority loop serializes B.",
+    "failure_case": "While private B setup is queued, or after its guard refusal/timeout but before teardown, an ordinary full snapshot can publish the staged B despite a retired permit/baseline. This is a source-derived route, not an observed runtime event.",
+    "test_gap": "The no-resend test calls resumePendingMissionPublications without constructing a retained storyPending plan. It does not cover ordinary snapshot generation from the staged authority.",
+    "requested_minimal_resolution": "Keep unpublished B out of actual core snapshot authority until whole-write commit, using existing receipt.commitStates with detached ordinary rows or an equally narrow correct boundary. Add an actual ordinary full-snapshot regression while queued and after refusal/timeout. No production or framework refactor is requested.",
+    "not_fixed_by": "Retiring only the explicit batch receipt, permit or baseline does not guard an independent ordinary snapshot."
+  },
+  "other_delta_review": "Fixed A/B references, independent JSON byte snapshots, full F4 normalization against the original, separate A/B predicate and F12 guards, whole-write receipt/final scope checks, permit revocation before outer activity unlock and no invented B reset otherwise fit the reviewed plan. Actual focused checks/native outputs and the phase-aware reader remain pending.",
+  "tests_run_by_reviewer": false,
+  "runtime_or_build_or_shared_RE": false,
+  "owner_status_edits": false
+}

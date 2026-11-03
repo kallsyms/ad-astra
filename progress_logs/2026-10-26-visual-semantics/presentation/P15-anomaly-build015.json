@@ -1,0 +1,66 @@
+{
+  "id": "P15-Anomaly-cold-Restoration-entry-build015",
+  "base_build": "P15-anomaly-build014.json",
+  "changed_files": [
+    {
+      "path": "v2/internal/bap/visual_semantics_anomaly_fixture.go",
+      "base_sha256": "74551422030a024c8a70dc441cda6a26e1edb4e5b3edf1ea24d16c61db516d2b",
+      "sha256": "0b6a8c82974c50c11bb4c5e3ed5af9073cc48512c09f512e431b8d26829c5894"
+    },
+    {
+      "path": "v2/internal/bap/visual_semantics_anomaly_fixture_test.go",
+      "base_sha256": "7daa6e78fd31550f0e5d7f09df5df2321269b8bf3a8426336abc551a138b5ba9",
+      "sha256": "0c9202b6e1afd2a276cb25ad4a631f9debcb202bab354c363470982cf3b79e48"
+    }
+  ],
+  "all_other_source_files_identical": true,
+  "delta_sha256": "9d7198c8f262855e80ed855e4ce1c89f62bea0642c4e8798d0d5ecb835abaebe",
+  "offline_check": {
+    "started_unix": 1793489675.154581,
+    "finished_unix": 1793489721.5232005,
+    "returncode": 0,
+    "stdout": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t2.309s\n",
+    "stderr": "",
+    "changed_files": [
+      "v2/internal/bap/visual_semantics_anomaly_fixture.go",
+      "v2/internal/bap/visual_semantics_anomaly_fixture_test.go"
+    ],
+    "existing_cold_entry_clock_policy": "Restoration selection keeps existing initially-paused clock policy; no gameplay-start claim"
+  },
+  "build": {
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "",
+    "binary": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/build-anomaly-results011/d1-v2-server-anomaly011",
+      "bytes": 162750350,
+      "sha256": "bb4cbbb08579c4b2a3ae9ff1c6c315b3441906b0d555a0a9e681140f04701cfc"
+    }
+  },
+  "independent_cold_entry": {
+    "trace": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/results-team001/runtime002/server/trace002/decrypted_bap.jsonl",
+    "frame": 110,
+    "connection": 0,
+    "field11_hex": "08c395f3cf0b10f4b3a6a406",
+    "selection_hash": 3120351939,
+    "Director_category": 1686739444
+  },
+  "fixture": {
+    "actual_cold_selection": "Restoration",
+    "map_node": 128,
+    "mode_node": 95,
+    "scoreboard_category": "ebb81a5f",
+    "primary_F15": "c2dacaf7:15:1",
+    "predicted_native_team_IDs": [
+      16,
+      17
+    ],
+    "initially_paused_gameplay_clock": true
+  },
+  "limits": [
+    "Private source only, replacing the exact known Restoration definition in this frozen tree.",
+    "No ordinary Clash matchmaking, Restoration gameplay or mission completion claim.",
+    "Native config/source/metadata/Team16/17 qualification still required before Results.",
+    "Initial failed test retained; failure identified existing selector clock-pause policy, then assertion updated to keep actual behavior."
+  ]
+}

@@ -36,6 +36,7 @@ func (m ConnectRefuse) WriteTo(w *bitstream.SchemaBitWriter) {
 
 // ConnectClosed is constructed by 00941624 and written by 008c9180.
 // The receiver's generation precedes the sender's generation and a five-bit reason.
+// Native reader 008c9290 accepts reason values 0..13, not every five-bit value.
 type ConnectClosed struct {
 	RecipientGeneration uint32
 	SenderGeneration    uint32
@@ -45,6 +46,9 @@ type ConnectClosed struct {
 func (ConnectClosed) peerKind() PeerMessageKind { return PeerConnectClosed }
 func (ConnectClosed) nativeSize() uint16        { return 12 }
 func (m ConnectClosed) WriteTo(w *bitstream.SchemaBitWriter) {
+	if m.Reason >= 14 {
+		panic("worldwire: invalid native connection close reason")
+	}
 	w.WriteUint(uint64(m.RecipientGeneration), 32)
 	w.WriteUint(uint64(m.SenderGeneration), 32)
 	bounded(w, uint64(m.Reason), 5)
@@ -158,7 +162,11 @@ func ParsePeerControlPacket(body []byte) ([]PeerMessage, error) {
 		case PeerConnectRefuse:
 			message = ConnectRefuse{Generation: uint32(r.uint(32)), InitialSequence: uint32(r.uint(32)), Reason: uint8(r.uint(3))}
 		case PeerConnectClosed:
-			message = ConnectClosed{RecipientGeneration: uint32(r.uint(32)), SenderGeneration: uint32(r.uint(32)), Reason: uint8(r.uint(5))}
+			closed := ConnectClosed{RecipientGeneration: uint32(r.uint(32)), SenderGeneration: uint32(r.uint(32)), Reason: uint8(r.uint(5))}
+			if closed.Reason >= 14 {
+				return nil, fmt.Errorf("invalid native connection close reason %d", closed.Reason)
+			}
+			message = closed
 		case PeerJoinRefuse:
 			message = JoinRefuse{SessionID: r.uint(64), JoinID: r.uint(64), Reason: uint8(r.uint(6))}
 		case PeerJoinComplete:
@@ -282,8 +290,8 @@ func (r *peerControlReader) joinRequest() JoinRequest {
 	}
 	for range count {
 		player := JoiningPlayer{ID: r.uint(64)}
-		for i := range player.Name {
-			player.Name[i] = byte(r.uint(8))
+		for i := range player.NPID {
+			player.NPID[i] = byte(r.uint(8))
 		}
 		for i := range player.Unknown470 {
 			player.Unknown470[i] = r.uint(1) != 0

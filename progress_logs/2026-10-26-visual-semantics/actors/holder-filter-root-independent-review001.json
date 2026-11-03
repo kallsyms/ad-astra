@@ -1,0 +1,42 @@
+{
+  "date": "2026-10-28",
+  "root_ledger_row": 221,
+  "review_id": "root-actors-holder-filter001",
+  "reviewer": "root",
+  "lane": "actors",
+  "case_ids": [
+    "actors::go.bap.HolderSensorState.Filter"
+  ],
+  "covered_source_ids": [
+    "sym_4a1b39820240c564d3d27221"
+  ],
+  "status": "verified-causal",
+  "acceptance_scope": "With empty explicit Targets and a held player filter selecting the owned guardian, the holder Filter reference produces Shielded; canonical null removes it, and the original reference restores it. Distinct holder recipient-selection control.",
+  "evidence": [
+    "actors/holder-filter-root-independent-review001.json",
+    "actors/holder-filter-result001.json",
+    "actors/holder-filter-manifest001.json",
+    "actors/holder-filter-artifact-hashes001.json",
+    "actors/holder-filter-native-summary001.json",
+    "identity/holder-filter-independent-review002.json",
+    "identity/holder-filter-host-independent-review001.json"
+  ],
+  "independent_review": [
+    "Root directly viewed original A/B/C images: Shielded present/absent/present, same scene. Radar/tutorial animation excluded.",
+    "Root independently decoded original trace0bf8fe27dbaa1d7a5f727d1f190ea3bc6824d3097d9c232f595cde06542b4835: all7F24 records consume92bits through pristine8080065c, sensed body absent and four zero byte-padding bits. Measured454/468/482/495 resetfalse; only Filter tuple changes from f72adf7f:F33:94 to canonicalnull 811c9dc5:-1:-1. Targets selector absent, remaining fields held; complete A2/cleanup equalA. No target F33/F12 publication during measured interval.",
+    "Root rehashed197 original/source artifacts,49823755bytes, ledgerd595252af77bf97af0b7ae73a73c3605a077a8754d96e161f0972a77c87f5c46. Root independently read29 original observation sets/116 owned membership proofs: process66/start476147957, guardian2130411527, membershipkey2012921909 true, one pose tuple, full F33/F12 held and masked holder siblings identical. Actual holder reference transitions and absent Targets checked.",
+    "Source review grounds null reference fallback to explicit Targets and removal when that collection is empty. Worker whole-write receipts, authored restoration and all4teardown0 evidence retained and rehashed; explicit stopped GPU handback occurred before ENV restart."
+  ],
+  "not_claimed": [
+    "No nonempty Targets validation, all holder effects, arbitrary reference namespaces or additional Inside/Operation acceptance.",
+    "Displayed Shielded only, not damage immunity, strength, earned raid completion or rewards.",
+    "Synthetic typed checkpoint/access fixture disclosed; no enemy/contact/health writes or assists; ambient animation is not a field effect."
+  ],
+  "runtime": "a3950x ownedB privatebuild16 024f7e98daf04689fe5cfc8e8c3fc1552f3d863160ac31faae3e31cac66491d2",
+  "archive_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001",
+  "original_image_hashes": {
+    "A": "36582c93648f6617f689e14c78582a4f0a7f61a892535eb63382fca72ce8c243",
+    "B": "c1d8550cc8c27396b8143f514f1935e1c3e12dfd9c77b3f3b66763ffb984617e",
+    "C": "38aa2347f61b77b4c5ce1c2c97dde10c0487a2c17743737566ee0ed16094244c"
+  }
+}

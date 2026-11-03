@@ -1,0 +1,123 @@
+{
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "provenance": "Canonical PT_LOAD mapped PPC bytes and OPDs, direct call branch decoding; no project or runtime",
+  "spans": [
+    {
+      "label": "registered incident allocation handle",
+      "va": "004699e0",
+      "stop_exclusive": "00469a00",
+      "file_offset": 4561376,
+      "bytes": 32,
+      "raw_hex": "40820020309f000c3061007c4bcac7258081007c386000017c8407b44bd60c25",
+      "sha256": "04a831909d0421454bb5966731866f2911b081c2a83836d9e8a3b4f5a8904b9a"
+    },
+    {
+      "label": "context registration stores handle",
+      "va": "001ca620",
+      "stop_exclusive": "001ca638",
+      "file_offset": 1812000,
+      "bytes": 24,
+      "raw_hex": "3ca001a27863176430a507207c6307b47c85192e4e800020",
+      "sha256": "4e87af77f5401e520da5ad3cdfd8afa331f3834e57736df491065c73862de0f8"
+    },
+    {
+      "label": "incident service selector and resolve",
+      "va": "001ca6f4",
+      "stop_exclusive": "001ca77c",
+      "file_offset": 1812212,
+      "bytes": 136,
+      "raw_hex": "f821ff917c0802a6f8010080888d912c7c8407742c0400004082002c480a0c7d808300008084000c808400007c8903a64e9e04212c0300004082000838600001606400003c6001a278841764306307347c8507b47c63282e2c0300004082001c3c6001a2306307207c632014786300204bf4b65580630000e80100807c0803a6382100704e800020",
+      "sha256": "c639a7b0353b3a9fbaa48acddc0e5ab3c862702abd98850da7e445c8908019f1"
+    },
+    {
+      "label": "key context constructor and three virtual getters",
+      "va": "00270d5c",
+      "stop_exclusive": "00270e24",
+      "file_offset": 2493788,
+      "bytes": 200,
+      "raw_hex": "7c0802a648b27cc1f821ff81f8010090607f00008864000088a4000188c4000288e40003987f000498bf000598df000698ff00078864000488a4000588c4000688840007987f000898bf000998df000a989f000b4bf599458083000033df000480a4002c63c4000080a500007ca903a64e9e0421907f000c4bf5992180a3000063c4000080a5003080a500007ca903a64e9e0421907f00104bf5990180a3000063c4000080a5003480a500007ca903a64e9e0421907f00143821008048b27c6c806300104e800020",
+      "sha256": "964ebf0042551be3ea1634113b80ce0b83a11ed8c4465467920eb80ca116924a"
+    },
+    {
+      "label": "typed key-context vtable",
+      "va": "013e7110",
+      "stop_exclusive": "013e7120",
+      "file_offset": 20803856,
+      "bytes": 16,
+      "raw_hex": "01850838018508400185084801850850",
+      "sha256": "6bfb41b5a69c709106664bc28e85d36ad40d93adaa542a90282a407e1d98dcd2"
+    },
+    {
+      "label": "typed context OPDs",
+      "va": "01850838",
+      "stop_exclusive": "01850858",
+      "file_offset": 25430072,
+      "bytes": 32,
+      "raw_hex": "0026f8a00189179800079d840189179800270e1c018917980011a49001891798",
+      "sha256": "c3ee80ce97eb6cbd293a9a067b3bb4f0556be58a912ec92293a1b82f07dcc9a1"
+    },
+    {
+      "label": "typed full-state return",
+      "va": "00270e1c",
+      "stop_exclusive": "00270e24",
+      "file_offset": 2493980,
+      "bytes": 8,
+      "raw_hex": "806300104e800020",
+      "sha256": "5ebd29690e1079ddfb16e1adf73e6b41f587953790b46035605cbc0d7484dba2"
+    },
+    {
+      "label": "first event constructor with context vtable",
+      "va": "00cb7c38",
+      "stop_exclusive": "00cb7c78",
+      "file_offset": 13270072,
+      "bytes": 64,
+      "raw_hex": "3c60013e33a100c030a3711063e4000063a3000090a100c04b5b910d3fe0018e3381007063840000807ff444806300004b5b397d3081008863a300004b5b422d",
+      "sha256": "9fdbe62e1e9086662c5f632ee3a750607a5288390879945aed456b7978b5cc24"
+    },
+    {
+      "label": "second event constructor",
+      "va": "00cb7e00",
+      "stop_exclusive": "00cb7e40",
+      "file_offset": 13270528,
+      "bytes": 64,
+      "raw_hex": "3c60013e63c4000030a3711033c100c863c3000090a100c84b5b8f453f80018f3361007063640000807c17bc806300004b5b37b53081008863c300004b5b4065",
+      "sha256": "1ee93b90c8624d0dce19dfb0fcfe9b20605e73216c9cd9bba7b4452f24612445"
+    },
+    {
+      "label": "third event constructor",
+      "va": "00cb810c",
+      "stop_exclusive": "00cb814c",
+      "file_offset": 13271308,
+      "bytes": 64,
+      "raw_hex": "3c60013e63e4000030a3711033e100c863e3000090a100c84b5b8c393fa0018e3381007063840000807df454806300004b5b34a93081008863e300004b5b3d59",
+      "sha256": "55d9de7a4014fe9a7987f514fa1639d886d1aeefe236f95b337d44512e930dfa"
+    },
+    {
+      "label": "fourth event constructor",
+      "va": "00cb81f4",
+      "stop_exclusive": "00cb8234",
+      "file_offset": 13271540,
+      "bytes": 64,
+      "raw_hex": "3c60013e334100d030a37110638400006343000090a100d04b5b8b513f80018e3321007063240000807cf468806300004b5b33c130810088634300004b5b3c71",
+      "sha256": "745e93780b713929ea3cc6ee64d3a8c3cbbb76f95c36dd7b2701d4291c236c34"
+    },
+    {
+      "label": "predicate constructor and exact evaluator",
+      "va": "005afa38",
+      "stop_exclusive": "005afa5c",
+      "file_offset": 5896760,
+      "bytes": 36,
+      "raw_hex": "334100a0634300008081009c93c100a0308400184bcc1311307f0040634400004bcba5b5",
+      "sha256": "44489fcbe4d1ff0763b7ea4af0efd0a7526994be5811b790040a7a18b8b674a6"
+    },
+    {
+      "label": "metadata consumer exact fullstate slot8 and Corebyte copies",
+      "va": "0026c010",
+      "stop_exclusive": "0026c048",
+      "file_offset": 2474000,
+      "bytes": 56,
+      "raw_hex": "8085000863c30000808400007c8903a64e9e042180be00002c0300004182001c8883000b989f00218883000c989f00228863000a987f0020",
+      "sha256": "12aef91d80b06a4565ab53f1cfc84cca935afae54125ebecc3d7c68726ef030e"
+    }
+  ]
+}

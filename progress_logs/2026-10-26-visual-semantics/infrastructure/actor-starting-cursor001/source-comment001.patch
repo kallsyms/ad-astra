@@ -1,0 +1,14 @@
+--- a/v2/internal/bap/actor_sensor_state.go
++++ b/v2/internal/bap/actor_sensor_state.go
+@@ -53,7 +53,10 @@
+ // six-bit native+04 starting cursor only when the revision changes; an equal
+ // revision refresh does not restart command execution.
+ type ActorCommandChanges struct {
+-	Revision       uint32
++	Revision uint32
++	// StartingCursor is an initial sequence position. Native initializes a
++	// command only below the active Entries count; at/past-end has no current
++	// command. The six-bit values 32..63 do not add command slots.
+ 	StartingCursor uint8
+ 	Entries        []*ActorCommand
+ 	// Native storage has 32 slots even when Entries exposes a shorter active

@@ -1,0 +1,22 @@
+{
+  "date": "2026-10-30",
+  "status": "private_source_packaging_failure_confirmed_loader_seam",
+  "incident": "Presentation F39 accepted C03 conn1/frame306, then C25frame312 closed at05:01:04.401Z with invalid character NUL looking for beginning of value; only initialF15, noF39.",
+  "owner_finding": "Presentation owner found163-byte AppleDouble ._*_sensor_catalog.json files in the private source copy. All147 real content JSON files passed owner validation. Owner removed only._* packaging sidecars and is rebuilding. Original failure and source/sidecar evidence remain with that owner.",
+  "independent_source_check": {
+    "host": "epyc2",
+    "private_source": "/home/nickgregory/d1-visual-semantics-20261026/presentation/build-f39-start002/source",
+    "file": "v2/internal/bap/package_scene_catalog.go",
+    "sha256": "5f489ea698a851e1bf8e53810a9d1d750ef96cda077f4cba864ae4c73a79c181",
+    "embed_line": 17,
+    "embed_pattern": "content/*_sensor_catalog.json",
+    "loader": "loadPackageScenes sync.OnceValues line131 ->readPackageScenes line174 ->fs.Glob samepattern line176 ->fs.ReadFile line185 ->json.Unmarshal line196, returning the original JSON parse error without filename context.",
+    "Tower_consumer": "towerObservationDefinitions calls loadPackageScenes directly in tower_core_sensors.go.",
+    "after_owner_removal_matching_catalog_sidecars": 0,
+    "additional_observation": "A first bounded attempt to inspect *.go in the same copied directory also encountered a non-UTF8 AppleDouble sidecar; corrected read used exact loader filename. No broad RE or duplicate catalog scan performed."
+  },
+  "initializer_boundary": "The sole reviewed private F39 initializer change adds a literal NewUserExperienceEntry to towerAdmissionLayout. It does not parse JSON. The invalid-NUL error is consistent with package catalog metadata entering the embedded JSON loader, not evidence against the field or the now-correct account mapping.",
+  "required_repair": "Repackage the private source without AppleDouble metadata, keep actual Go/content/fixture inputs unchanged, rebuild the private binary and use the new binary in the owned server. Deleting source sidecars alone cannot alter bytes already embedded in the old binary, and loadPackageScenes caches its error for that process. Presentation owns this repair and runtime continuation.",
+  "limits": "Owner supplied the original sidecar identification/hash; reviewer reached the catalog after removal and independently confirmed the exact frozen loader seam and absence of remaining matching sidecars. No claim of post-rebuild admission success until actual receipts arrive.",
+  "reviewer_actions": "Read-only source/metadata inspection only; no controller, server, DB, source or guard mutation; no ledger or field-status change."
+}

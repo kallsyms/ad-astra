@@ -1,0 +1,82 @@
+{
+  "id": "normal005-sequential-guest-independent-review013",
+  "time_unix": 1793535364.283225,
+  "binary_sha256": "5123464230530cf45df5913f562f3d190eb784e0502f1c8eb4da2137fd79a34c",
+  "private_wire_prefix": {
+    "path": "evidence/server/infra-normal005-prefix012.private.jsonl",
+    "bytes": 1252022,
+    "sha256": "c3d7b1d984301bb702a40aa10ae33883e01d0a3dc21f31f8f4ee2b7bb75e9d89"
+  },
+  "result": "Same normal005 binary preserves the native guest-to-host path after separate simultaneous self-host rooms.",
+  "subject": {
+    "connection": 2,
+    "original_C03": 298,
+    "native_profile": 3,
+    "hardware": "own",
+    "Current": 24
+  },
+  "observer": {
+    "connection": 5,
+    "C03": 1860,
+    "S04": 1864,
+    "native_profile": 2,
+    "profile_hardware_matches_subject": true,
+    "exact_admission_profile_echo": true,
+    "result": 0,
+    "Current": 24,
+    "S07_origin": {
+      "connection": 2,
+      "frame": 295,
+      "ts": 1793534476.8005254
+    }
+  },
+  "membership": {
+    "active_streams_equal": true,
+    "member_bubble_rows_equal": true,
+    "account_slots": {
+      "0": "4000000007bad13f",
+      "1": "4000000107bad13f"
+    },
+    "masks": [
+      3,
+      3,
+      3
+    ],
+    "last_membership": [
+      {
+        "frame": 2013,
+        "ts": 1793535197.9885411,
+        "revision": 18,
+        "complete_schema": true
+      },
+      {
+        "frame": 2016,
+        "ts": 1793535197.9888582,
+        "revision": 18,
+        "complete_schema": true
+      }
+    ]
+  },
+  "visible_observation": "Presentation owner reports actual remote avatar/nameplate and R3 prompt in normal005-sequential-tower221.png; image/detail proof is owned separately by presentation.",
+  "limits": [
+    "This reader performs no controls.",
+    "C03/S04/S0b full decode and retained sparse merge; C15 Current prefix only.",
+    "New guest has no separate S07: its inner/outer token exactly matches subject S07 frame295 on connection2. Earlier per-stream-only check was inapplicable and is not a protocol failure.",
+    "Simultaneous native self-host coherence and sequential shared membership both pass; simultaneous shared-mesh success remains unproven.",
+    "No new audit/visual grade, denominator or master change."
+  ],
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/sequential-runtime013.json",
+      "sha256": "5c2e474d309023c743e053536556ceb6aef698440f5608ab8df82903fa297e9c"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/decode-runtime013.py",
+      "sha256": "ced89375492f981ba729a353accae5548553fd0cdb129f15fdd788970bf6f6c7"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/parallel-runtime-review011.json",
+      "sha256": "7cb6a1b5094d68665fc62e91e949cc49f3a0c7fdd0eb15d08bbaec904181b074"
+    }
+  ]
+}

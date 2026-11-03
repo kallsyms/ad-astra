@@ -1,0 +1,41 @@
+{
+  "id": "P17-fresh-reader-CLI001",
+  "passed": true,
+  "memory_writes": 0,
+  "guest_calls": 0,
+  "models_only_not_runtime_evidence": true,
+  "results": [
+    {
+      "mode": "qualified",
+      "started_unix": 1793495483.7979054,
+      "finished_unix": 1793495484.1288848,
+      "returncode": 0,
+      "stdout": "{\"pid\": 4242, \"process_start_ticks\": 424242, \"phase\": 3, \"entries\": [], \"hud_bonus_rows\": [], \"native_ticks_before\": 0, \"native_ticks_after\": 0}\n",
+      "stderr": ""
+    },
+    {
+      "mode": "wrong_team",
+      "started_unix": 1793495484.1290104,
+      "finished_unix": 1793495484.3936603,
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/run/local-tools/P17-cli-reader-preflight001.py\", line 186, in <module>\n    runpy.run_path(sys.argv[0], run_name=\"__main__\")\n  File \"/usr/lib/python3.10/runpy.py\", line 289, in run_path\n    return _run_module_code(code, init_globals, run_name,\n  File \"/usr/lib/python3.10/runpy.py\", line 96, in _run_module_code\n    _run_code(code, mod_globals, init_globals,\n  File \"/usr/lib/python3.10/runpy.py\", line 86, in _run_code\n    exec(code, run_globals)\n  File \"/run/local-tools/P17-read-entry-team001.py\", line 335, in <module>\n    main()\n  File \"/run/local-tools/P17-read-entry-team001.py\", line 325, in main\n    result = snapshot(PineClient(28012), args, source, code)\n  File \"/run/local-tools/P17-read-entry-team001.py\", line 211, in snapshot\n    raise RuntimeError(\"actual primary F12 character/Team binding differs\")\nRuntimeError: actual primary F12 character/Team binding differs\n"
+    },
+    {
+      "mode": "missing_metadata",
+      "started_unix": 1793495484.3937585,
+      "finished_unix": 1793495484.6419845,
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/run/local-tools/P17-cli-reader-preflight001.py\", line 186, in <module>\n    runpy.run_path(sys.argv[0], run_name=\"__main__\")\n  File \"/usr/lib/python3.10/runpy.py\", line 289, in run_path\n    return _run_module_code(code, init_globals, run_name,\n  File \"/usr/lib/python3.10/runpy.py\", line 96, in _run_module_code\n    _run_code(code, mod_globals, init_globals,\n  File \"/usr/lib/python3.10/runpy.py\", line 86, in _run_code\n    exec(code, run_globals)\n  File \"/run/local-tools/P17-read-entry-team001.py\", line 335, in <module>\n    main()\n  File \"/run/local-tools/P17-read-entry-team001.py\", line 325, in main\n    result = snapshot(PineClient(28012), args, source, code)\n  File \"/run/local-tools/P17-read-entry-team001.py\", line 214, in snapshot\n    raise RuntimeError(\"selected player lacks the actual Results metadata recipient\")\nRuntimeError: selected player lacks the actual Results metadata recipient\n"
+    },
+    {
+      "mode": "wrong_config",
+      "started_unix": 1793495484.6420832,
+      "finished_unix": 1793495484.8912446,
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"/run/local-tools/P17-cli-reader-preflight001.py\", line 186, in <module>\n    runpy.run_path(sys.argv[0], run_name=\"__main__\")\n  File \"/usr/lib/python3.10/runpy.py\", line 289, in run_path\n    return _run_module_code(code, init_globals, run_name,\n  File \"/usr/lib/python3.10/runpy.py\", line 96, in _run_module_code\n    _run_code(code, mod_globals, init_globals,\n  File \"/usr/lib/python3.10/runpy.py\", line 86, in _run_code\n    exec(code, run_globals)\n  File \"/run/local-tools/P17-read-entry-team001.py\", line 335, in <module>\n    main()\n  File \"/run/local-tools/P17-read-entry-team001.py\", line 325, in main\n    result = snapshot(PineClient(28012), args, source, code)\n  File \"/run/local-tools/P17-read-entry-team001.py\", line 197, in snapshot\n    config = configuration(client, source)\n  File \"/run/local-tools/P17-read-entry-team001.py\", line 97, in configuration\n    raise RuntimeError(\"selected configuration offset/override differs\")\nRuntimeError: selected configuration offset/override differs\n"
+    }
+  ]
+}

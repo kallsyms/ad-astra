@@ -1,0 +1,465 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func candidateAdmitted(t *testing.T) (*Session, *candidateWriter) {
+	t.Helper()
+	// Load the installed catalog before starting timed admission writers.
+	// Race-instrumented first-use loading is setup, not a transport deadline.
+	if _, err := destinationPackageScene("crotas-end", 32); err != nil {
+		t.Fatal(err)
+	}
+	// This closed, hash-pinned DB has the actual account/character keys used by
+	// the private guard. The test does not rewrite a core after admission.
+	path := os.Getenv("CANDIDATE007_FIXTURE_DB")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal("closed source fixture required", err)
+	}
+	sum := sha256.Sum256(data)
+	if hex.EncodeToString(sum[:]) != "b4dcaa6f43e7d8ac6bc472b40b959150f03153ddc97b065faafcd976fb301ef4" {
+		t.Fatal("source fixture hash changed")
+	}
+	copyPath := filepath.Join(t.TempDir(), "private.sqlite")
+	if err := os.WriteFile(copyPath, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	root, err := db.Open(t.Context(), copyPath, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = root.Close() })
+	store, err := root.WithAccount(t.Context(), "pair-leader")
+	if err != nil {
+		t.Fatal(err)
+	}
+	account, err := store.CurrentAccount(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, role := range []string{"main", "primary"} {
+		kind := "main"
+		if role == "primary" {
+			kind = "activity"
+		}
+		if _, err := store.UpsertActivitySession(t.Context(), db.ActivitySessionInput{
+			ID: "objective-reference-" + role, AccountID: account.ID,
+			CharacterID: account.SelectedCharacterID, Kind: kind,
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	registry := NewRegistry()
+	server := &Server{Registry: registry, Store: store,
+		LocalAccountBindings: map[string]string{"172.30.254.20": "pair-leader"}}
+	main := &Session{id: "objective-reference-main", role: "main", server: server,
+		remote: "172.30.254.20:10000", metricsAccountID: account.ID, outbound: make(chan outboundBatch, 8)}
+	registry.register(main)
+	candidateStartWriter(t, main)
+	if _, err := main.resourceActivity.selectActivity(crotasEndActivity); err != nil {
+		t.Fatal(err)
+	}
+	if err := main.selectMissionInstance(t.Context(), true, 1, crotasEndActivity); err != nil {
+		t.Fatal(err)
+	}
+	primary := &Session{id: "objective-reference-primary", role: "activity", server: server,
+		remote: "172.30.254.20:10001", metricsAccountID: account.ID, outbound: make(chan outboundBatch, 8)}
+	registry.register(primary)
+	transport := candidateStartWriter(t, primary)
+	resume, err := ParseServiceSelectRequest(capturedServiceSelectForTest(t, 3, 5))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := primary.issueActivityServiceLease(&resume); err != nil {
+		t.Fatal(err)
+	}
+	token := primary.currentServiceToken()
+	join := SelectedAccountJoin{ServiceToken: binary.BigEndian.Uint64(token[:]),
+		Identity: SelectedAccountJoinIdentity{AccountKey: 0x400000001abad13f, CharacterKey: 0x2000000021f35ec8,
+			HardwareID: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}, ConnectionIdentity: 285}}
+	body, err := join.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := NewSelectedAccountRequest(token, SAJoinRequest, body, 0)
+	if err := primary.observeResourceJoin(t.Context(), request.Marshal()); err != nil {
+		t.Fatal(err)
+	}
+	runTriggerAdmissionRequest(t, primary, request)
+	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(token, SASendClientHeartbeat, []byte{0}, 0))
+	core := primary.selectedCore
+	initial := core.Definition.InitialInsertion
+	var writer SchemaBitWriter
+	writer.WriteBit(true)
+	writeWorldDelta(&writer, worldAuthority{Current: &worldReference{bubbleReference: phaseSceneReferenceForTest(t, core.Catalog, initial)}})
+	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(token, SAClientAuthoritativeDataUpdate, writer.Bytes(), 0))
+	key := core.primaryPlayerSensorKey()
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, request, key, initial>>3, 1, true, false))
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, request, key, initial>>3, 2, true, true))
+	if core.Join.Identity != join.Identity || core.PlayerCharacterKey != join.Identity.CharacterKey || len(core.PlayerSenseOwners) != 0 {
+		t.Fatal("normal primary admission changed its owner or fabricated an ambient owner map")
+	}
+	if !core.Story.Started {
+		t.Fatalf("ordinary initial Ready/Started did not start story: initial=%d current=%+v load=%+v", initial, primary.restorationWire().current, core.Load)
+	}
+	clock, world := core.publicationGameplayClock()
+	if !clock.started || clock.stopped || world == 0 || clock.worldID != world || !visualProbeReady(primary, core) {
+		t.Fatal("normal Ready/Started did not queue the Playing handshake and start its clock")
+	}
+	if _, err := squadAssignmentScope(primary, core); err != nil {
+		t.Fatalf("private candidate scope refused: %v; current=%+v load=%+v lifetime=%+v state=%+v ready=%t admission=%+v", err, primary.restorationWire().current, core.Load, core.MissionAuthority[core.lifetimeSensorKey()], core.MissionAuthority[squadAssignmentKey], squadAssignmentPlayerReady(primary, core), core.Admission)
+	}
+	return primary, transport
+}
+
+type candidateWriter struct {
+	mu      sync.Mutex
+	batches []outboundBatch
+}
+
+func candidateStartWriter(t *testing.T, session *Session) *candidateWriter {
+	t.Helper()
+	writer := &candidateWriter{}
+	ctx, cancel := context.WithCancel(t.Context())
+	session.lifetime = ctx
+	session.conn = &storyPartialWriteConn{}
+	session.cryptoReady, session.crypto = true, newSessionCryptoFromPlaintext(sessionPlaintext())
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case batch := <-session.outbound:
+				writer.mu.Lock()
+				err := session.writeMessages(batch.messages)
+				copyBatch := batch
+				copyBatch.messages = append([]outboundMessage(nil), batch.messages...)
+				for index := range copyBatch.messages {
+					copyBatch.messages[index].payload = bytes.Clone(copyBatch.messages[index].payload)
+				}
+				writer.batches = append(writer.batches, copyBatch)
+				writer.mu.Unlock()
+				if batch.done != nil {
+					batch.done <- err
+				}
+			}
+		}
+	}()
+	t.Cleanup(func() {
+		cancel()
+		<-done
+		session.retireSelectedAccountCore()
+	})
+	return writer
+}
+
+func candidateRequest(action string, step int) visualSemanticsProbeRequest {
+	request := visualSemanticsProbeRequest{CaseID: fmt.Sprintf("ACTORS-CANDIDATE-%s-%d", action, step),
+		Action: action, Scope: "activity", Domain: "squad", Catalog: "crotas-end",
+		ExpectedSessionID: "objective-reference-primary", Registry: crotasEndFinaleRegistry, Family: 1,
+		SensorName: "sq_knights_cleaver_left", BaselineID: "candidate-original",
+		DeadlineUnixMilli: time.Now().Add(5 * time.Second).UnixMilli()}
+	if action == "publish" {
+		request.Field = "/CandidateStep"
+		request.Value = json.RawMessage(fmt.Sprint(step))
+	}
+	return request
+}
+
+func candidateCaptured(t *testing.T) (*visualProbeFixture, *Session, *candidateWriter) {
+	t.Helper()
+	primary, writer := candidateAdmitted(t)
+	fixture := &visualProbeFixture{Registry: primary.server.Registry, Baselines: map[string]visualProbeBaseline{}}
+	if _, err := fixture.apply(candidateRequest("capture", 0)); err != nil {
+		t.Fatal(err)
+	}
+	return fixture, primary, writer
+}
+
+func TestCandidate007ActualAdmissionQueuedSequenceAndRestore(t *testing.T) {
+	fixture, session, writer := candidateCaptured(t)
+	base := fixture.Baselines["candidate-original"]
+	original := bytes.Clone(base.State)
+	var proof []map[string]any
+	for step := 1; step <= 3; step++ {
+		action := "publish"
+		if step == 3 {
+			action = "restore"
+		}
+		writer.mu.Lock()
+		beforeBatches := len(writer.batches)
+		beforeWrites := session.conn.(*storyPartialWriteConn).writes
+		writer.mu.Unlock()
+		request := candidateRequest(action, step)
+		result, err := fixture.apply(request)
+		if err != nil {
+			t.Fatal(step, err)
+		}
+		writer.mu.Lock()
+		batches := append([]outboundBatch(nil), writer.batches[beforeBatches:]...)
+		written := session.conn.(*storyPartialWriteConn).writes - beforeWrites
+		writer.mu.Unlock()
+		if written != 1 || len(batches) != 1 || batches[0].messages[0].missionPublication == nil ||
+			!batches[0].messages[0].missionPublication.written.Load() {
+			t.Fatal("one exact whole-write receipt required", step, written, len(batches))
+		}
+		rows := feedbackBatchRows(t, batches[0])
+		var bodies []string
+		for _, row := range rows {
+			records, err := readInitialSensorRecords(row.Body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, exists := records[squadAssignmentKey]; exists {
+				bodies = append(bodies, hex.EncodeToString(row.Body))
+			}
+		}
+		if len(bodies) != 1 {
+			t.Fatal("exact target missing or duplicated in whole S05", step)
+		}
+		session.activity.mu.Lock()
+		if !session.activity.storyApplied["visual-probe/"+request.CaseID] || len(session.activity.storyPending) != 0 {
+			t.Fatal("actual delivered journal/pending invariant differs")
+		}
+		session.activity.mu.Unlock()
+		proof = append(proof, map[string]any{"step": step, "result": result, "whole_s05_hex": bodies[0]})
+	}
+	session.mu.Lock()
+	restored := session.selectedCore.MissionAuthority[squadAssignmentKey].(SquadSensorState)
+	session.mu.Unlock()
+	if *restored.Generation != 3 || restored.MemberSelection.CandidateSet != 0 || (*restored.DesiredMemberCounts)[0] != 1 {
+		t.Fatal("captured semantic restoration differs")
+	}
+	restored.Generation = resourcePointer(uint32(1))
+	restoredJSON, _ := json.Marshal(restored)
+	if !bytes.Equal(restoredJSON, original) {
+		t.Fatal("unrequested captured semantics changed", string(restoredJSON), string(original))
+	}
+	if _, err := fixture.apply(candidateRequest("publish", 2)); err == nil {
+		t.Fatal("completed sequence replayed a successful request")
+	}
+	output := os.Getenv("CANDIDATE007_QUEUED_OUTPUT")
+	if output == "" {
+		t.Fatal("independent native decode output required")
+	}
+	data, err := json.MarshalIndent(proof, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(output, append(data, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestCandidate007PredecessorAndUncertaintyRefusals(t *testing.T) {
+	for _, name := range []string{"out-of-order", "changed-source", "uncertain", "expired", "foreign-scope"} {
+		t.Run(name, func(t *testing.T) {
+			fixture, session, writer := candidateCaptured(t)
+			request := candidateRequest("publish", 1)
+			session.mu.Lock()
+			before, _ := json.Marshal(session.selectedCore.MissionAuthority[squadAssignmentKey])
+			session.mu.Unlock()
+			switch name {
+			case "out-of-order":
+				request.Value = json.RawMessage("2")
+			case "changed-source":
+				session.mu.Lock()
+				state := session.selectedCore.MissionAuthority[squadAssignmentKey].(SquadSensorState)
+				state.SpawnSeed = resourcePointer(*state.SpawnSeed + 1)
+				session.selectedCore.MissionAuthority[squadAssignmentKey] = state
+				before, _ = json.Marshal(state)
+				session.mu.Unlock()
+			case "uncertain":
+				base := fixture.Baselines[request.BaselineID]
+				base.AssignmentBlocked = true
+				fixture.Baselines[request.BaselineID] = base
+			case "expired":
+				request.DeadlineUnixMilli = time.Now().Add(-time.Second).UnixMilli()
+			case "foreign-scope":
+				request.Registry++
+			}
+			writer.mu.Lock()
+			written := session.conn.(*storyPartialWriteConn).writes
+			writer.mu.Unlock()
+			if _, err := fixture.apply(request); err == nil {
+				t.Fatal("unsafe or stale publication accepted", name)
+			}
+			writer.mu.Lock()
+			afterWritten := session.conn.(*storyPartialWriteConn).writes
+			writer.mu.Unlock()
+			session.mu.Lock()
+			after, _ := json.Marshal(session.selectedCore.MissionAuthority[squadAssignmentKey])
+			session.mu.Unlock()
+			if afterWritten != written || !bytes.Equal(before, after) {
+				t.Fatal("refusal mutated or published", name)
+			}
+		})
+	}
+}
+func candidateProtectedBootstrap(t *testing.T, store *db.Store) map[string]any {
+	t.Helper()
+	const characterID = "pair-leader:generated-destination:titan-light8"
+	quests, err := store.ListQuestProgress(t.Context(), characterID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	items, err := store.ItemsForCharacter(t.Context(), characterID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	claims, err := store.ListQuestRewardClaims(t.Context(), characterID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	acquisitions, err := store.ListQuestAcquisitions(t.Context(), characterID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	character, err := store.Character(t.Context(), characterID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	previousGame, err := store.LoadGameState(t.Context(), "crotas-end-23729b5cf88429085b7c38b46ed5da6e")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return map[string]any{"quests": quests, "items": items, "claims": claims,
+		"acquisitions": acquisitions, "character": character, "previous_game": string(previousGame)}
+}
+
+func TestCandidate007ActualSelectCharacterAndOwnBootstrapStable(t *testing.T) {
+	input, err := os.ReadFile(os.Getenv("CANDIDATE007_FIXTURE_DB"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sum := sha256.Sum256(input); hex.EncodeToString(sum[:]) != "b4dcaa6f43e7d8ac6bc472b40b959150f03153ddc97b065faafcd976fb301ef4" {
+		t.Fatal("closed source DB changed")
+	}
+	path := filepath.Join(t.TempDir(), "bootstrap.sqlite")
+	if err := os.WriteFile(path, input, 0600); err != nil {
+		t.Fatal(err)
+	}
+	root, err := db.Open(t.Context(), path, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = root.Close() })
+	store, err := root.WithAccount(t.Context(), "pair-leader")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.UpsertActivitySession(t.Context(), db.ActivitySessionInput{
+		ID: "candidate-bootstrap", AccountID: "pair-leader",
+		CharacterID: "pair-leader:generated-destination:titan-light8", Kind: "main",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	registry := NewRegistry()
+	server := &Server{Store: store, Registry: registry, SharedTower: true,
+		LocalAccountBindings: map[string]string{"172.30.254.20": "pair-leader"}}
+	main := &Session{id: "candidate-bootstrap", role: "main", server: server,
+		remote: "172.30.254.20:10000", metricsAccountID: "pair-leader", outbound: make(chan outboundBatch, 64)}
+	registry.register(main)
+	writer := candidateStartWriter(t, main)
+	before := candidateProtectedBootstrap(t, store)
+	request := binary.BigEndian.AppendUint16(nil, GeneratedTokenSelectCharacter)
+	request = binary.BigEndian.AppendUint64(request, 0x2000000021f35ec8)
+	if err := main.handleGenerated(t.Context(), Plaintext{ID: MsgGeneratedRequest, Context: 101, Payload: append(request, 0)}); err != nil {
+		t.Fatal("actual C01f8 refused closed fixture", err)
+	}
+	for _, kind := range []byte{0, 2} {
+		payload := append([]byte{kind}, binary.BigEndian.AppendUint64(nil, 0x400000001abad13f)...)
+		if err := main.handleBootstrapResourceGate(t.Context(), Plaintext{ID: 0x0c, Context: uint32(102 + kind), Payload: payload}); err != nil {
+			t.Fatal("actual own resource bootstrap", kind, err)
+		}
+	}
+	for index, token := range []uint16{GeneratedTokenCharacterRoster, GeneratedTokenSummary} {
+		if err := main.handleGenerated(t.Context(), Plaintext{ID: MsgGeneratedRequest, Context: uint32(110 + index),
+			Payload: binary.BigEndian.AppendUint16(nil, token)}); err != nil {
+			t.Fatal("ordinary roster/summary builder", token, err)
+		}
+	}
+	done := make(chan error, 1)
+	main.outbound <- outboundBatch{done: done}
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	if after := candidateProtectedBootstrap(t, store); !reflect.DeepEqual(before, after) {
+		t.Fatal("ordinary bootstrap mutated protected character/quest/item/award/Game state")
+	}
+	writer.mu.Lock()
+	written := main.conn.(*storyPartialWriteConn).writes
+	writer.mu.Unlock()
+	if written == 0 {
+		t.Fatal("bootstrap never reached the real serialized writer")
+	}
+}
+func TestCandidate007GuardRejectsProjectedFirstAndForeignState(t *testing.T) {
+	for _, name := range []string{"projected-first", "ordered", "reverted", "sibling", "current", "expired"} {
+		t.Run(name, func(t *testing.T) {
+			fixture, session, _ := candidateCaptured(t)
+			base := fixture.Baselines["candidate-original"]
+			desired, err := squadAssignmentState(base.State, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			guard, err := newSquadAssignmentGuard(base, base.State, desired, time.Now().Add(time.Minute).UnixMilli())
+			if err != nil {
+				t.Fatal(err)
+			}
+			session.activity.mu.Lock()
+			defer session.activity.mu.Unlock()
+			session.mu.Lock()
+			defer session.mu.Unlock()
+			core := session.selectedCore
+			original := core.MissionAuthority[squadAssignmentKey]
+			if name == "projected-first" {
+				core.MissionAuthority[squadAssignmentKey] = desired
+				if guard.validateStoryPublication(session, core) == nil {
+					t.Fatal("prepared state borrowed before predecessor qualification")
+				}
+				return
+			}
+			if err := guard.validateStoryPublication(session, core); err != nil {
+				t.Fatal("exact predecessor refused", err)
+			}
+			core.MissionAuthority[squadAssignmentKey] = desired
+			if err := guard.validateStoryPublication(session, core); err != nil {
+				t.Fatal("own prepared state refused", err)
+			}
+			switch name {
+			case "ordered":
+				return
+			case "reverted":
+				core.MissionAuthority[squadAssignmentKey] = original
+			case "sibling":
+				core.MissionAuthority[StorySensorKey{crotasEndFinaleRegistry, 2, 10}] = ActorSensorState{Enabled: true}
+			case "current":
+				session.towerBubble.current.Index++
+			case "expired":
+				guard.Base.DeadlineUnixMilli = time.Now().Add(-time.Second).UnixMilli()
+			}
+			if guard.validateStoryPublication(session, core) == nil {
+				t.Fatal("foreign or stale queued writer scope survived", name)
+			}
+		})
+	}
+}

@@ -1,0 +1,50 @@
+{
+  "case_id": "identity.display.fraction",
+  "source_ast_id": "sym_e8be76281de5c464cb4f0668",
+  "approved_scope": "Only native cached CharacterDisplay.LevelFraction; selected and world independently; ordinary C01f8 reload. No new packet publisher or worldbuild probe.",
+  "baseline": {
+    "XP_slot5": [
+      3210,
+      0,
+      0
+    ],
+    "Level": 2,
+    "Light": 8,
+    "Power": 8,
+    "GrimoireScore": 120,
+    "selected_fraction": 0.5634146341463414,
+    "world_fraction": 0.5634146341463414,
+    "world_build": [
+      2,
+      2.5634146341463415,
+      2.5634146341463415,
+      8
+    ]
+  },
+  "cases": [
+    {
+      "scope": "world",
+      "value": 0.25,
+      "other_scope": "baseline held",
+      "control_restore": "remove private file"
+    },
+    {
+      "scope": "selected",
+      "value": 0.25,
+      "other_scope": "baseline held",
+      "control_restore": "remove private file"
+    }
+  ],
+  "acceptance": [
+    "Original outgoing native body changes exactly the requested cachefloat leaf; all XP/build/other fields held and full body restores.",
+    "Native LEVEL tooltip Progress to Level3 and Orbit card green bar reviewed at fixed integerLevel2.",
+    "Unchanged bar is scoped negative/inconclusive until a positive same-observer path qualifies sensitivity; no generic field no-effect claim."
+  ],
+  "limits": [
+    "No earned XP or real rank crossing.",
+    "P2/public/API/peer/native worldbuild.1 consumers remain separate.",
+    "Additional arbitrary scalar values are outside this bounded case."
+  ],
+  "private_build": "private-fraction-build-receipt.json",
+  "source": "private-fraction-overlay-source.json"
+}

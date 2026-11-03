@@ -1,0 +1,129 @@
+{
+  "plan_id": "environment-countdown6-001",
+  "status": "prepared private plan/diff/tests for root review; no checks/build/runtime",
+  "canonical_case_ids": [
+    "ENV.ENUM.ActivityLifetimePhase.ActivityLifetimeCountdown",
+    "ENV.FIELD.ActivityLifetimeState.Phase"
+  ],
+  "source_ids": [
+    "sym_cf8e34062f764095a6255edc",
+    "sym_9f22cca9e5b904af826f73cd"
+  ],
+  "distinct_question": "With complete prepared F16 fixed except Phase, and a disclosed positive F17 held byte-identical, does Phase3\u21926\u21923 show and remove the Mission End label/count while restoring responsive play?",
+  "original_association": "environment/countdown6-source-witness-001.json",
+  "prior_results": {
+    "root175": "environment/lifetime-phase-accepted-002.json; prior3/7/3 reused for baseline/route only, no Countdown6 transfer",
+    "guardian002": "lost original trace; no result used",
+    "immediate": "Council006 native interpolation source/readiness only; no displayed Immediate oracle; no repeat proposed"
+  },
+  "source": {
+    "current_producers": [
+      "v2/internal/bap/authored_strike.go:authoredStrikeSpec.resultCommands",
+      "v2/internal/bap/devils_lair_projection.go:results.prepare/results.present",
+      "v2/internal/bap/crotas_end.go:results.prepare/results.present"
+    ],
+    "timer_contract": "v2/internal/bap/activity_admission_state.go:ActivityTimerState, native00c15080/00c15198. Nonrunning returns stored RemainingTicks without advancing/clamping;300 ticks correspond to30s in the mission launch/S05 clock, not F15 stats/native30Hz/WallTime/WorldServerTime.",
+    "source_hashes": {
+      "v2/internal/bap/activity_admission_state.go": "050b599a0ea9e3b4e694468c2130819a28273dcd4958098aac65aeabe19ada08",
+      "v2/internal/bap/mission_control.go": "69f952f0f81bbad972b992244f7852d242008dc217e4ff65d344bbaaacf2d711",
+      "v2/internal/bap/authored_strike.go": "504c160b8849f8b6c311ea39b9338880cfb33599dc5bc0fc33610a68201c1896",
+      "v2/internal/bap/story_projection.go": "f1534d4333f185bdc6330819c2b7c242f29f56c279901185d823d1bd4cc68488",
+      "v2/internal/bap/guardian_command_state.go": "7fcadb1eb97b6a61251dd45c7c05da4cd6c540486afdc5d58c62aa8512709fd6"
+    },
+    "final_widget": "Historical actual Mission End UI plus native F16/F17 sequence ground the hypothesis. A direct Phase6-to-widget reader has not been proved."
+  },
+  "fixture": {
+    "source": "epyc2:/home/nickgregory/d1-visual-semantics-20261026/environment/server/p08-sequence-001.closed.sqlite",
+    "sha256": "0da8f963a9fe91550864d4299ca02343c323946e66ccacaac8ac170e8bdb3c0d",
+    "account": "local-account",
+    "character": "titan-light8",
+    "character_key": "200000000ef35ec8",
+    "level": 2,
+    "light": 8,
+    "catalog": "restoration",
+    "current_index": 56,
+    "current_ordinal": 56,
+    "current_hash": 782826392,
+    "epoch": 0,
+    "preparation": "Existing disclosed legacy42+527 access only; fresh stopped copy with schema/all59-table row equality and source pre/post hash. No DB/progression/equipment/reward edits.",
+    "route": "Prior Phase002 ordinary own title\u2192Titan\u2192Orbit\u2192Earth\u2192Restoration Restart/Launch and safe opening floor; no combat/mission replay."
+  },
+  "timer_setup": {
+    "type": "missionTimerState{ActivityTimerState}",
+    "Running": false,
+    "MinElapsedTicks": 0,
+    "MaxElapsedTicks": 300,
+    "ElapsedTicks": 0,
+    "RemainingTicks": 300,
+    "SampleTick": 0,
+    "Rate": 1,
+    "Unknown1C": false,
+    "Unknown20": 0,
+    "why": "Disclosed fixed HUD prerequisite. Source nonrunning getter holds positive300 without clock resampling/deadline. It differs from the historical Runningtrue sample and is not a separate Running/Rate claim.",
+    "eligibility": "If this paused positive setup already shows Mission End under Phase3, or B lacks a counter/label, isolated Phase6 sensitivity is inconclusive. No alternate Running/Rate/value sweep."
+  },
+  "lifetime_setup": {
+    "Phase": 3,
+    "Unknown01": 0,
+    "Unknown02": false,
+    "PhaseIndex": 3,
+    "PhaseHash": "811c9dc5",
+    "MapBubble": 7,
+    "Parameters": [
+      {
+        "Key": "6620573f",
+        "Boolean": true
+      }
+    ],
+    "others": "Exact initial sentinels from prior root175 fixed fixture; full407-bit record held except Phase."
+  },
+  "private_delta": {
+    "base": "Independent exact3499-file cinematic-v5 manifest,5c8f46943dca718b1cf15c5f64c350ab27526015f6bde6a0dd4cf486826b7bcc",
+    "scope": "Two new private files plus8-line generic private publisher hook. No production/source policy change, no Phase002 Results bypass, no raw writer, no general timer initializer.",
+    "setup": "Exact ENV-COUNTDOWN6-001-setup only: existing typed projector receives F17 then fixed Phase3 F16 in one batch. Refuses existing retained timer and guards captured predecessor at queue/write boundaries.",
+    "measured": "Exact A-control3/B-countdown6/A2-playing3 only; F16-only, frozen full predecessor + positive held F17 checked at queue/write boundaries. Ordinary unprefixed requests retain one-command behavior.",
+    "guards": "Exact captured Session/core/activity/generation/occurrence/Current/epoch/owner, primary Restoration, character200000000ef35ec8, lifetime4786c0e0:16:3/timer:17:2,deadline,no pending handoff, published/initialized scene.",
+    "source": "environment/countdown6-isolation-001.go.txt",
+    "tests": "environment/countdown6-isolation-001-test.go.txt",
+    "publisher": "environment/countdown6-visual_semantics_probe_fixture.go.txt",
+    "patch": "environment/countdown6-isolation-001.patch"
+  },
+  "checks_before_build": [
+    "gofmt/diff and full pinned source+3-file overlay manifest, no extras/hardlinks.",
+    "go test -json -p2 ./v2/internal/bap -run '^(TestEnvironmentCountdown6|TestResultsRejectsUnavailableOrOverflowedCountdownBeforeCommit$|TestResultsApplicationRetainsDeadlineAcrossDelayedPublication$)' -count=1",
+    "Real typed projector\u2192queued batch\u2192writeMessages reparse/re-Marshal\u2192encryption: setup exactlyF17+F16; every measured batch exactlyF16, full held timer unchanged; full407-bit A1/A2 identical and A/B only bits4/5.",
+    "Pristine c096 native schema decode of actual-writer setup/legs by countdown6-pristine-reader-001.py; full228-bit F17 pausedpositive300 and sole native Phase4\u21927 biased codes.",
+    "Queued timer/predecessor/Current/epoch/admission/occurrence/character drift refuses before connection writes; wrong case/heldfield and ordinary case negatives.",
+    "Separate2CPU binary only after root review and passing focused/pristine checks; no serving rollout yet."
+  ],
+  "run_prerequisites": [
+    "Root exact source/tests approval and passing isolated checks/build.",
+    "Identity explicitly stops/restores and hands epyc2 row3/RPCN3 back; presentation/identity compile windows coordinated. No shared236 control or process kill.",
+    "Reuse original isolated234 owned client/server, private valid audio sink/device, custom RPCN34/Vulkan/LLVM+LLVM/profile, unique trace/DB/stdout/request IDs, frozen append-only journal prefix.",
+    "Offline exact final argv/rehearsal for changed paths and all refused/uncertain-publication branches; no in-world source/fixture setup."
+  ],
+  "measured_sequence": [
+    "Ordinary warm Restoration admission; qualify fresh exact character/controller/Current56/owner/pose and real walk/jump. Original full F16 and native inactive F17 retained separately; require full initial F17 equals inactiveActivityTimer() before any setup.",
+    "Capture original retained F16; publish exact disclosed positiveF17+fixedPhase3 setup once; capture new lifetime and timer baselines. Require original A frame with no Mission End label and responsive owned jump/land. If A is insensitive/changed, do not sendB.",
+    "A-control3 unchanged once, original full frame; B-countdown6 once, original full frames/video after settle. Positive oracle is actual Mission End label and positive counter, not packet receipt or a generic overlay. No Results/rewards/completion trigger.",
+    "A2-playing3 once only after B positive; require label removed plus responsive owned jump/land, same owner and pose bracket. If latches/no-return, inconclusive; no forced re-entry.",
+    "Restore original full F16 and initial native inactive F17 through captured typed timer baseline setup if guards hold. This leaves a new inactive retained server timer until owned shutdown, disclosed; do not erase authority behind writer. Stop only owned234 RPCS3/server/audio and restore baseline launcher/config, preserve all originals."
+  ],
+  "held_siblings": [
+    "Entire full F16 except Phase, including PhaseIndex/PhaseHash/MapBubble/parameters/source/spawn/Unknown4C4.",
+    "F17 full228-bit positive setup body, no resampling/Running/Rate/tick writes during measured block.",
+    "Owner/session/core/activity/Current/epoch/character/camera/floor/HUD/stat/reward vectors; ordinary sparseF15 tick progression separately decoded.",
+    "No guest-memory treatment or earned completion/reward/progression claim."
+  ],
+  "failure_stops": [
+    "Existing timer before setup, initial native timer mismatch, changed owner/context/fields, no responsive A, A already shows targetUI: stop before B.",
+    "Any extra native F17 or non-Phase fullF16 delta during measured block invalidates isolation.",
+    "NoB targetUI or noA2 responsive reverse: inconclusive, no alternative timer/phase/scene control.",
+    "Unknown/partial publication: no blind retry; preserve actual trace and stop safely."
+  ],
+  "limits": [
+    "Historical Phase6 association is observational, not proof of independent enum effect.",
+    "Paused positive F17 is a disclosed compound prerequisite, not a running-countdown/timer-field or exact30-second duration result.",
+    "Only this scene/HUD fixture and this named6 value; no0..8 sweep, Result7 repeat, final retail completion or pixel-perfect HUD claim."
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "closed_unix": 1793579304.5279815,
+  "containers": [
+    {
+      "id": "7f3759cdbbbfd283b4c5ce9358f6712cba849b81417bed637cacae719bd2263e",
+      "name": "/d1-identity-item-equipped121-client",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 137,
+        "Error": "",
+        "StartedAt": "2026-11-02T00:02:13.606701428Z",
+        "FinishedAt": "2026-11-02T00:28:24.080378734Z"
+      }
+    },
+    {
+      "id": "a6c3ba0987dfa177ff1a98fbdff4ec7e2f4e5c4a7b1eaa5dbd67c5bf7a6134ec",
+      "name": "/d1-identity-item-equipped121-server",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-11-01T23:48:53.197077478Z",
+        "FinishedAt": "2026-11-02T00:28:24.329155995Z"
+      }
+    }
+  ],
+  "commands": [
+    {
+      "argv": [
+        "python3",
+        "/home/nickgregory/d1-visual-semantics-20261026/identity/item-equipped121/local-tools/guest_command122.py",
+        "--label",
+        "native-stop138",
+        "--timeout",
+        "45",
+        "--",
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "stop"
+      ],
+      "returncode": 0,
+      "stdout": "{\"label\": \"native-stop138\", \"returncode\": 0, \"output\": \"/home/nickgregory/d1-visual-semantics-20261026/identity/item-equipped121/evidence/setup001/native-stop138.command.json\"}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "/home/nickgregory/d1-visual-semantics-20261026/identity/item-equipped121/local-tools/guest_command122.py",
+        "--label",
+        "native-closed-status138",
+        "--timeout",
+        "45",
+        "--",
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "status"
+      ],
+      "returncode": 0,
+      "stdout": "{\"label\": \"native-closed-status138\", \"returncode\": 0, \"output\": \"/home/nickgregory/d1-visual-semantics-20261026/identity/item-equipped121/evidence/setup001/native-closed-status138.command.json\"}\n",
+      "stderr": ""
+    },
+    {
+      "container": "7f3759cdbbbfd283b4c5ce9358f6712cba849b81417bed637cacae719bd2263e",
+      "operation": "stop",
+      "returncode": 0,
+      "stdout": "Flag --time has been deprecated, use --timeout instead\n7f3759cdbbbfd283b4c5ce9358f6712cba849b81417bed637cacae719bd2263e\n",
+      "stderr": ""
+    },
+    {
+      "container": "a6c3ba0987dfa177ff1a98fbdff4ec7e2f4e5c4a7b1eaa5dbd67c5bf7a6134ec",
+      "operation": "stop",
+      "returncode": 0,
+      "stdout": "Flag --time has been deprecated, use --timeout instead\na6c3ba0987dfa177ff1a98fbdff4ec7e2f4e5c4a7b1eaa5dbd67c5bf7a6134ec\n",
+      "stderr": ""
+    }
+  ]
+}

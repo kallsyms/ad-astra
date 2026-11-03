@@ -1,0 +1,165 @@
+{
+  "id": "spawn-slice019-independent072",
+  "reviewer": "visual_identity_completion",
+  "verdict": "PASS for sealed002 finite private source/publisher/death/lifecycle preparation. Both reported source defects are corrected. No native spawn/fallback/death/respawn or visual result is supplied by this review.",
+  "scope": "Read-only independent source, original native spans, selected physical inputs and existing real-writer validation. No source edit, new Go/build, runtime control or root ledger/inventory change by reviewer.",
+  "inputs": [
+    {
+      "path": "environment/consumer-priority016/group-staging-proposal019.json",
+      "bytes": 6386,
+      "sha256": "e1193d133a46227dbf40e9ceaccf6d12d54288b2b4771acb990815dd2befdc5d"
+    },
+    {
+      "path": "environment/consumer-priority016/group-staging-source019.json",
+      "bytes": 3023,
+      "sha256": "9b45086bca5fa680f75e588170f047acc87e0ee3a2d8cdb89ce151e597e6a15b"
+    },
+    {
+      "path": "environment/consumer-priority016/fixture019/source-receipt001.json",
+      "bytes": 2588,
+      "sha256": "87c51915476832d0e05582653f007c47ad4659e90740ffda648d2949a893c5d1"
+    },
+    {
+      "path": "environment/consumer-priority016/fixture019/source-receipt002.json",
+      "bytes": 2177,
+      "sha256": "0a9798a1ff5039c7dcec283dfe4c5500e1eb5e7852cbb5da5d114da100c42d51"
+    },
+    {
+      "path": "environment/consumer-priority016/fixture019/fixture002.go.txt",
+      "bytes": 16866,
+      "sha256": "bf5f6641771210d6d6f6b5c4fcdc47c589e9708f70e0110834588d57917fbb82"
+    },
+    {
+      "path": "environment/consumer-priority016/fixture019/fixture002_test.go.txt",
+      "bytes": 19366,
+      "sha256": "4f43cd82c62d15d5e3ce245b43d11385d4b13247bdc30dd2c794e8c55fe1db41"
+    },
+    {
+      "path": "environment/consumer-priority016/fixture019/source-changes002.diff",
+      "bytes": 42134,
+      "sha256": "4c536c6f81c840b8c63d955868796629d6e8c6e0e5cafe2fb818ccf98f13b949"
+    },
+    {
+      "path": "environment/consumer-priority016/fixture019/validation002.json",
+      "bytes": 2794,
+      "sha256": "19cd94a67b480e3cca800f11464144bf9816c6b7f70d432fe11c7aa5f388e635"
+    }
+  ],
+  "source_facts": [
+    "The exact accepted Cayde six-hook continuation base is materialized, not an overlay; manifest comparison9173\u21929175 shows only5 modified existing BAP paths plus2 private fixture files, no removed paths. Original auth/snapshot/admission hooks remain; the private flag changes typed initial group consistently to e65d6fee only in the earnedCayde/climb context.",
+    "One staged publication takes a typed complete F16 Before, changes common explicit group to4fbe0667 and the requested comparison slice8 or-1, and serializes non-reset through after.record(false) and the existing wholeS05 writer. Other lifetime members and mission outcomes are not deliberately rewritten. A/B compares matched fresh lifetimes, not a reversible hot current-world claim.",
+    "The initial staged writer owns exact session/core/activity/generation/occurrence/epoch/Current and selected primary character, with normal core publication/clientscene/Started/readiness guards. Its permit/deadline/Before checks occur at queued write and commit. Authority is committed only after whole transport success. Rejection/partial uncertainty consumes the once-only scope and never resends/rearms.",
+    "Normal policy reconciliation deliberately copies the core. Sealed001 read mutable original Session/wire fields after the normal projector released Session.mu. Sealed002 replaces that with one immutable atomic projection payload plus prepared-core value fields; no unconditional helper lock or unlocked liveSession lookup remains in projection.",
+    "Sealed001 also checked held-slice expiry only at preparation for ordinary projected receipts. Sealed002 validates all later once-staged core receipts, including spawn019=nil ordinary publications, at the existing writer/commit under Session.mu. The original scope/current/generation/occurrence/epoch/deadline and retained/queued lifetime tuple must still match. Expiry/drift refuses output rather than silently accepting a lateB or rearming.",
+    "Ordinary death remains an actual game journal/stat event in the offline control: loaded snapshot deaths5\u21926, revision/journal/persisted state advance, held climb/scene/bridge/lift conditions remain, and the real ordinary prepared projector queues and retains the comparison slice. This is an offline direct semantic combat.report event test, not a nativeC12 death/respawn observation.",
+    "The C06 LoadEpoch bridge copies the middle manager byte from the existing10-bit decoded prefix via byte(prefix>>1); it adds diagnostic/source metadata without changing bit consumption or native state values. It supports matching actual sensed primary metadata to the committedS05 epoch; it is not native body/life proof.",
+    "All5 group-staging019 source spans were independently checked through explicit ELFPT_LOAD mapping. The full F16 callback copies the authority but does not establish a group/slice-change respawn notification; held phase/index avoid their separate callbacks. Alive staging still needs actual poststage native continuity and pending-spawn/fallback observations."
+  ],
+  "verified_execution": {
+    "source_digest": "e04f6356851eadac825d9833ff7f80662a5bfb4e935e9de6e72a56fc1eb13de5",
+    "source_manifest_sha256": "fba91828c11b84542ab881329505057bb330aeb7766beb345512d72290d943e3",
+    "selected_physical_files_independently_rehashed": 7,
+    "selected_paths": [
+      "v2/internal/bap/spawn_slice019.go",
+      "v2/internal/bap/spawn_slice019_test.go",
+      "v2/internal/bap/selected_account_core.go",
+      "v2/internal/bap/guardian_command_state.go",
+      "v2/internal/bap/earned_cayde_stash_restore.go",
+      "v2/internal/bap/story_delivery.go",
+      "v2/internal/bap/story_decode.go"
+    ],
+    "manifest_entries": 9175,
+    "full_manifest_bytes": 1184843202,
+    "materialization_limit": "Reviewer checked the manifest identity/difference set and7 selected physical files; owner runner hashes all materialized inputs before/after. Reviewer did not independently rehash all1.18GB of unchanged base/artifacts.",
+    "checks": [
+      {
+        "name": "race",
+        "argv": [
+          "go",
+          "test",
+          "-race",
+          "-p",
+          "2",
+          "./v2/internal/bap",
+          "-run",
+          "^TestSpawn019FrozenPreparationDoesNotReadLiveSession$",
+          "-count=1",
+          "-timeout",
+          "120s",
+          "-v"
+        ],
+        "returncode": 0,
+        "log_sha256": "c88d10c67cab624c259fbab3e3ba2a1c56f310fd7e6da371800ee0d65c53539a"
+      },
+      {
+        "name": "staticcheck",
+        "argv": [
+          "/home/nickgregory/d1-visual-semantics-20261026/environment/spawn-slice019/tools/staticcheck-v0.8.1",
+          "./v2/internal/bap"
+        ],
+        "returncode": 0,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "focused",
+        "argv": [
+          "go",
+          "test",
+          "-p",
+          "2",
+          "./v2/internal/bap",
+          "-run",
+          "^(TestSpawn019|TestEarnedCaydeStash|TestCaydeStash|TestStoryDelivery|TestStoryReplacement|TestDecodeStorySense)",
+          "-count=1",
+          "-timeout",
+          "180s",
+          "-v"
+        ],
+        "returncode": 0,
+        "log_sha256": "8ff27d5a84d692acc3c61203983a3319849fd5e2affcc00d7e4a008230f31d38"
+      },
+      {
+        "name": "build",
+        "argv": [
+          "go",
+          "build",
+          "-p",
+          "2",
+          "-o",
+          "/home/nickgregory/d1-visual-semantics-20261026/environment/spawn-slice019/bin/d1-v2-server-spawn-slice019-002",
+          "./v2/cmd/d1-v2-server"
+        ],
+        "returncode": 0,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "final_focused_top_passes": 28,
+    "final_focused_passes_including_subtests": 78,
+    "targeted_concurrent_preparation_race_passes": 1,
+    "initial_private_focused_controls_including_subtests": 24,
+    "actual_environment": "Go1.26.3/GOMAXPROCS2/nooverlay. CGO1 only for race, CGO0 otherwise. validation002.environment records the default; exact runner validate019-002.py selects the per-check race override.",
+    "runner_pin": {
+      "host": "a3950x",
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/environment/spawn-slice019/validate019-002.py",
+      "bytes": 2464,
+      "sha256": "67aa73eb9f67a39e1590f5b57030da2bd044196bcbc9f780e1ea784189ab806e"
+    },
+    "binary_independently_rehashed": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/environment/spawn-slice019/bin/d1-v2-server-spawn-slice019-002",
+      "bytes": 121828270,
+      "sha256": "8b3eedd288af4b1e450365b79f36c0ed61d61205be9794d46300d3d46fc73462"
+    },
+    "external_fixture_observed_after_validation": {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/spawn-fallback018/transfer/earned-source.sqlite",
+      "bytes": 48336896,
+      "sha256": "efd9969eedafbbb9728697accb38a6f496ab1a8aa0a9ef91b6e4859da332cdf9"
+    }
+  },
+  "runtime_scope_limits": [
+    "Before any staged comparison, native ordinary lower-group creation must actually land safely, establish the lower-volume fallback and show coherent owned body/datum/physics/F16/Current identity. The source group name is not a placement result.",
+    "After alive staging, immediate respawn, source/phase/checkpoint/scene drift or fallback loss invalidates the sensitive setup. Repeated full-authority handling is not asserted side-effect free merely because other fields remain equal.",
+    "One ordinary death/respawn per matched freshA/B life, within the original held-scope deadline, must retain exact selected-call/fallback at the actual selection and originals. A postlanding cached fallback or expired B is insufficient. No pose/fallback/nativekill/outcome write or invented progress.",
+    "The source predicate permits deaths5 or6, but native one-death eligibility still belongs to the live caller/observations. No enemy-health action, broad respawn policy, all-groups or visual acceptance follows from offline direct semantic event tests.",
+    "After expiry/source drift or uncertain partial output, close this bounded owned fixture; the once-staged scope is not an automatic restoration. Final runtime package, actual application and teardown are future owner work, not cleared by synthetic controls alone."
+  ]
+}

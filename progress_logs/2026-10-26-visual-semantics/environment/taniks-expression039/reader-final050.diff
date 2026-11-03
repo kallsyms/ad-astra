@@ -1,0 +1,25 @@
+--- read_taniks_ui045.py
++++ read_taniks_ui050.py
+@@ -154,7 +154,7 @@
+     node = component + 0x68
+     reference = read.words(node, 7)
+     require(reference[:3] == [0x809DD0AD, 0x27C, 0x80AAF353]
+-            and reference[5:] == [0x80802089, owner]
++            and reference[5:] == [0x8080209B, owner]
+             and reference[3] not in (0, ABSENT)
+             and read.resource(reference[3]) + reference[4] == component,
+             "registered unit UI request reference differs")
+@@ -302,7 +302,12 @@
+     diagnostic["stage"] = "full_binding_recheck"
+     require(current_target(client, target["owner"], target["definition"]) == target,
+             "target full allocation or definition changed")
+-    read.recheck()
++    for operation, address, original in read.reads:
++        current = read.client.read(operation, address)
++        if current != original:
++            diagnostic["recheck_failure"] = dict(operation=operation, address=address,
++                                                 original=original, current=current)
++        require(current == original, "source, root, allocation or receiver changed during sample")
+     # current_target reads its own entity headers outside Reader.reads. Rejoin
+     # that full lifetime after the long source/UI reread as well.
+     require(current_target(client, target["owner"], target["definition"]) == target,

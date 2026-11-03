@@ -1,0 +1,44 @@
+{
+  "scope": "Actual offline Guardian retry/delivery and ordinary main publisher; no live session claim",
+  "source_execution": "execution003.json",
+  "raw_synthetic_input_sha256": "8987845d8195282483a42c697b7d9dca34f86a6b2107e9c536dd1912283d8ba6",
+  "canonical_decoder_patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "prior_fresh_levels": [
+    5,
+    0,
+    0
+  ],
+  "corrected_fresh_levels": [
+    1,
+    1,
+    0
+  ],
+  "stored_power_held": 5,
+  "retail_source": "captures/ps3/traffic/20260528-235922/decrypted/decrypted_bap.jsonl",
+  "retail_frame": 1202,
+  "retail_body_sha256": "4c48a2e11bbf90560bfe5b6c24ae33eabd309b3cf5f1eff1853da2aae4abcc3a",
+  "actual_native": {
+    "token": "0eb6ac38",
+    "schema": "80801732",
+    "key": "67720fcd34586b83",
+    "parent_type": 4,
+    "native_levels": [
+      1,
+      1,
+      0
+    ],
+    "complete_body_hex": "b3b907e69a2c35c1c0000000000000001e00000007000000038000c707780000000c0000000600000002ffff7f7f7f7f7f7f7f7f7f7f7f7f7f7f7fc08bc040000000000000000000000000000000000000000000000000000000000000000000002000000000000000100bfffbfffbfffbfffbfffbfffbfffbfffe0000000200000002000000020000000200000002000000020000000200000000",
+    "body_sha256": "ab1467488a1319be532aef4872d4ba0f24c2b562aa846325aed1bb8c7dd6a1eb",
+    "body_bytes": 155,
+    "consumed_bits": 1238,
+    "zero_padding_bits": 2,
+    "whole_publication_sha256": "3e6f93f6d7daa3086727d9742db0e6c156952b949c20b2851b14c2c4ba95e216",
+    "whole_publication_bytes": 23143,
+    "identity_normalized_body_equals_retained_retail": true
+  },
+  "limits": [
+    "Capture-backed Guardian recipe only; arbitrary grants retain their prior policy",
+    "Installed pickup identifies the event/model, not an embedded creation recipe",
+    "No global Attack/Defense formula or required-level derivation"
+  ]
+}

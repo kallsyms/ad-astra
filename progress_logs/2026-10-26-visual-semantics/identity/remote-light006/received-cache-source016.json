@@ -1,0 +1,106 @@
+{
+  "query_sha256": "16dae3ea70063dfc8407bf31d8d92edc847d346d0a0d879e7dbda35e78c4cfa7",
+  "program_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "readonly_query_results": [
+    {
+      "mode": "decompile",
+      "program": "EBOOT.1.24.elf",
+      "executable_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+      "language": "PowerPC:BE:64:A2ALT-32addr",
+      "function_count": 49030,
+      "policy": "read-only query; no program mutation APIs"
+    },
+    {
+      "requested": "0047e3cc",
+      "resolved": "0047e3cc",
+      "function": "FUN_0047e3cc",
+      "entry": "0047e3cc",
+      "status": "complete",
+      "decompilation": "\nlonglong * FUN_0047e3cc(int param_1,uint param_2,int param_3,longlong *param_4)\n\n{\n  int iVar1;\n  int iVar2;\n  int iVar3;\n  int iVar4;\n  \n  iVar1 = param_1 + (param_2 & 0x7ffffff) * 0x60 + param_3 * 0x10;\n  iVar2 = 0;\n  iVar3 = 0;\n  if (*(int *)(&DAT_00049398 + iVar1) != -1) {\n    iVar2 = param_1 + *(int *)(&DAT_00049398 + iVar1) + 0x40a0;\n  }\n  iVar4 = 0;\n  if (0 < (short)*(undefined4 *)(&DAT_0004939c + iVar1)) {\n    do {\n      if (*(longlong *)(iVar2 + iVar3) == *param_4) {\n        return (longlong *)(iVar2 + iVar3);\n      }\n      iVar4 = iVar4 + 1;\n      iVar3 = iVar3 + *(int *)(&DAT_000493a0 + iVar1);\n    } while (iVar4 < (short)*(undefined4 *)(&DAT_0004939c + iVar1));\n  }\n  return (longlong *)0x0;\n}\n\n"
+    },
+    {
+      "requested": "000a6220",
+      "resolved": "000a6220",
+      "function": ".opd.FUN_000a6220",
+      "entry": "000a6220",
+      "status": "complete",
+      "decompilation": "\nundefined8 _opd_FUN_000a6220(void)\n\n{\n  return 1;\n}\n\n"
+    },
+    {
+      "requested": "0007ddb0",
+      "resolved": "0007ddb0",
+      "function": ".opd.FUN_0007ddb0",
+      "entry": "0007ddb0",
+      "status": "complete",
+      "decompilation": "\nundefined8 _opd_FUN_0007ddb0(void)\n\n{\n  return 0;\n}\n\n"
+    },
+    {
+      "requested": "00772a80",
+      "resolved": "00772a80",
+      "status": "no_existing_function"
+    }
+  ],
+  "inline_schema_headers": [
+    {
+      "handle": "80801810",
+      "root": "01187eec",
+      "header": [
+        5,
+        2155878416,
+        48,
+        41,
+        14
+      ],
+      "layout": "inline124"
+    },
+    {
+      "handle": "808016f8",
+      "root": "01161b94",
+      "header": [
+        3,
+        2155878136,
+        20,
+        18,
+        6
+      ],
+      "layout": "inline124"
+    }
+  ],
+  "exact_pristine_windows": [
+    {
+      "start": "0047e3cc",
+      "stop": "0047e46c",
+      "hex": "78842ea478a526e47ce420147c8438143ce000047c83201460e793987c8428143ca00004788a00203c80000460a9939c7d0a3814608593a0388000007d2a482e81080000608700007caa282e314800012c0a00004182000c7c834014308440a07d29073460e800002c09000061030000408100347d443814e9660000794a0020e98a00007c2c58004082000c6143000048000014310800017ce728147c084800",
+      "sha256": "f23f114686f5ef4e8c948c783d5759bf2203ef4c4a8d9aca32afab58dfe9bc78"
+    },
+    {
+      "start": "000a6220",
+      "stop": "000a6230",
+      "hex": "386000014e800020f821ff817c0802a6",
+      "sha256": "536a27c15eddea48da977c28857647fd268ca8da3af101c678e972d597196021"
+    },
+    {
+      "start": "0007ddb0",
+      "stop": "0007ddc0",
+      "hex": "386000004e8000206000000060000000",
+      "sha256": "0c1371965dd6d3dee3c71e14b3a2ffcafce94932c3eb9ec3c245121078cc0caf"
+    }
+  ],
+  "runtime": "No process, read, write or controller operation; pair already handed back",
+  "manager_getter_exact_pristine_boot_window": [
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf",
+      "start": "0047c1a0",
+      "stop": "0047c1b4",
+      "hex": "3c6001ad30635fa0806300044e800020f821ff71",
+      "sha256": "c26a7899538c1847ad1c01e460807cb0d77449f60b68959d95f00a454a71e673"
+    },
+    {
+      "path": "/home/nickgregory/d1-strikes-20261008/game/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf",
+      "start": "0047c1a0",
+      "stop": "0047c1b4",
+      "hex": "3c6001ad30635fa0806300044e800020f821ff71",
+      "sha256": "c26a7899538c1847ad1c01e460807cb0d77449f60b68959d95f00a454a71e673"
+    }
+  ]
+}

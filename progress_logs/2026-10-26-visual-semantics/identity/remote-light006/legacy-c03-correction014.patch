@@ -1,0 +1,130 @@
+--- private_scope.go.tmpl
++++ private_scope_v2.go.tmpl
+@@ -38,20 +38,27 @@
+ 
+ func remoteCompactLightPeerSnapshot(main, activity *Session, account, character uint64) (remoteCompactLightPeer, error) {
+ 	peer := remoteCompactLightPeer{Main: main, Activity: activity, Account: account, Character: character}
+-	if main == nil || activity == nil || activity.associatedMain() != main || main.closed.Load() || activity.closed.Load() {
+-		return peer, fmt.Errorf("paired session association changed")
++	if main == nil || activity == nil {
++		return peer, fmt.Errorf("paired session missing: main=%t activity=%t", main != nil, activity != nil)
++	}
++	if activity.associatedMain() != main || main.closed.Load() || activity.closed.Load() {
++		return peer, fmt.Errorf("paired session association changed: main=%s activity=%s associated=%t main_closed=%t activity_closed=%t",
++			main.id, activity.id, activity.associatedMain() == main, main.closed.Load(), activity.closed.Load())
+ 	}
+ 	main.mu.Lock()
+ 	selection, generation := main.resourceActivity.Selection, main.resourceActivity.Generation
+ 	initialized := main.resourceActivity.ParticipationInitialized
++	admissionToken, admissionConnection := main.resourceActivity.AdmissionToken, main.resourceActivity.AdmissionConnection
+ 	lease, leased := main.activityServiceLeases[activity.id]
+ 	main.mu.Unlock()
+-	if selection != towerActivity || generation == 0 || !initialized || !leased || lease.Session != activity || lease.Generation != generation || lease.Role != SelectedAccountPrimaryStream {
+-		return peer, fmt.Errorf("paired main lacks initialized Tower participation")
++	if selection != towerActivity || generation == 0 || !initialized {
++		return peer, fmt.Errorf("paired main lacks initialized Tower participation: main=%s selection=%08x/%08x generation=%d participation_initialized=%t",
++			main.id, selection.ActivityHash, selection.ActivityType, generation, initialized)
+ 	}
+ 	a, c, err := main.accountProjectionState(context.Background())
+ 	if err != nil || a.ParentKeyHex != fmt.Sprintf("%016x", account) || c.RuntimeKeyHex != fmt.Sprintf("%016x", character) {
+-		return peer, fmt.Errorf("paired selected account or character changed: %v", err)
++		return peer, fmt.Errorf("paired selected account or character changed: main=%s account=%s character=%s error=%v",
++			main.id, a.ParentKeyHex, c.RuntimeKeyHex, err)
+ 	}
+ 	activity.mu.Lock()
+ 	defer activity.mu.Unlock()
+@@ -59,11 +66,33 @@
+ 	if activity.resourceJoin == nil || activity.resourceJoinGeneration != generation ||
+ 		activity.resourceJoinRole != SelectedAccountPrimaryStream || !activity.selectedCoreOwned ||
+ 		b.current == nil || b.current.Index != 24 || !b.active || b.pendingScene != nil || b.handoff && !b.purgeReceived {
+-		return peer, fmt.Errorf("paired activity does not own settled Tower Current24")
++		return peer, fmt.Errorf("paired activity does not own settled Tower Current24: activity=%s join=%t join_generation=%d main_generation=%d role=%d core_owned=%t current=%v active=%t pending=%t handoff=%t purged=%t",
++			activity.id, activity.resourceJoin != nil, activity.resourceJoinGeneration, generation, activity.resourceJoinRole,
++			activity.selectedCoreOwned, b.current, b.active, b.pendingScene != nil, b.handoff, b.purgeReceived)
+ 	}
+ 	join := activity.resourceJoin
+-	if join.Identity.AccountKey != account || join.Identity.CharacterKey != character || join.ServiceToken != binary.BigEndian.Uint64(lease.Token[:]) {
+-		return peer, fmt.Errorf("paired C03 identity changed")
++	serviceMatches := binary.BigEndian.Uint64(activity.serviceToken[:]) == join.ServiceToken
++	if join.Identity.AccountKey != account || join.Identity.CharacterKey != character || !serviceMatches {
++		return peer, fmt.Errorf("paired C03 identity or current service token changed: activity=%s account=%016x character=%016x service_matches=%t",
++			activity.id, join.Identity.AccountKey, join.Identity.CharacterKey, serviceMatches)
++	}
++	if leased {
++		if !activity.resourceServiceOwned || lease.Session != activity || lease.Generation != generation ||
++			lease.Role != SelectedAccountPrimaryStream || binary.BigEndian.Uint64(lease.Token[:]) != join.ServiceToken {
++			return peer, fmt.Errorf("paired generated service lease changed: activity=%s service_owned=%t lease_session_matches=%t lease_generation=%d main_generation=%d lease_role=%d lease_token_matches=%t",
++				activity.id, activity.resourceServiceOwned, lease.Session == activity, lease.Generation, generation, lease.Role,
++				binary.BigEndian.Uint64(lease.Token[:]) == join.ServiceToken)
++		}
++	} else {
++		// Tower's service-select route uses bindTowerStream, not the generated
++		// mission lease issuer. observeResourceJoin still validates the selected
++		// identity and retains its primary C03 token/connection on the main.
++		tokenMatches := admissionToken == join.ServiceToken && join.ServiceToken != 0
++		connectionMatches := admissionConnection == join.Identity.ConnectionIdentity
++		if activity.resourceServiceOwned || !tokenMatches || !connectionMatches {
++			return peer, fmt.Errorf("paired legacy Tower admission changed: activity=%s service_owned=%t lease_present=%t admission_token_matches=%t admission_connection_matches=%t",
++				activity.id, activity.resourceServiceOwned, leased, tokenMatches, connectionMatches)
++		}
+ 	}
+ 	peer.Core, peer.Generation = activity.selectedCore, generation
+ 	peer.Current, peer.Epoch, peer.SensorEpoch = *b.current, b.epoch, b.sensorEpoch
+--- private_fixture_test.go.tmpl
++++ private_fixture_test_v2.go.tmpl
+@@ -87,11 +87,13 @@
+ 		server := &Server{SharedTower: true, Store: view, Registry: r}
+ 		main := &Session{id: "main-" + account, role: "main", remote: ip + ":40000", server: server, metricsAccountID: account, localOnlineName: name, cryptoReady: true}
+ 		main.resourceActivity = activityResourceState{Selection: towerActivity, Generation: 1, ParticipationInitialized: true}
+-		join := &SelectedAccountJoin{ServiceToken: uint64(slot + 100), Identity: SelectedAccountJoinIdentity{AccountKey: ak, CharacterKey: ck}}
++		join := &SelectedAccountJoin{ServiceToken: uint64(slot + 100), Identity: SelectedAccountJoinIdentity{AccountKey: ak, CharacterKey: ck, ConnectionIdentity: uint64(slot + 1000)}}
+ 		activity := &Session{id: "activity-" + account, role: "activity", remote: ip + ":40001", server: server, metricsAccountID: account,
+ 			resourceJoin: join, resourceJoinGeneration: 1, resourceJoinRole: SelectedAccountPrimaryStream, selectedCoreOwned: true, cryptoReady: true}
+ 		binary.BigEndian.PutUint64(activity.serviceToken[:], join.ServiceToken)
+-		main.activityServiceLeases = map[string]activityServiceLease{activity.id: {Session: activity, Generation: 1, Role: SelectedAccountPrimaryStream, Token: activity.serviceToken}}
++		// Actual shared Tower uses retained C03 admission, not a generated mission lease.
++		main.resourceActivity.AdmissionToken = join.ServiceToken
++		main.resourceActivity.AdmissionConnection = join.Identity.ConnectionIdentity
+ 		activity.towerBubble.current = &bubbleReference{Ordinal: 24, Index: 24}
+ 		activity.towerBubble.active = true
+ 		main.sharedTower = a
+@@ -399,3 +401,39 @@
+ 	}
+ 	fmt.Println("REMOTE_COMPACT_LIGHT_REFUSALS all_zero_write=true")
+ }
++
++// Exercise the real Tower ownership branch; the encrypted asynchronous round
++// trip above now also uses these lease-absent C03 admissions throughout.
++func TestRemoteCompactLightLegacyAdmission(t *testing.T) {
++	_, scope, _ := remoteCompactLightTestFixture(t)
++	peer := scope.Subject
++	checkRejected := func(label string, change, restore func()) {
++		t.Helper()
++		change()
++		if err := scope.validate(); err == nil {
++			t.Errorf("%s accepted", label)
++		}
++		restore()
++		if err := scope.validate(); err != nil {
++			t.Fatalf("%s restoration: %v", label, err)
++		}
++	}
++	token := peer.Main.resourceActivity.AdmissionToken
++	connection := peer.Main.resourceActivity.AdmissionConnection
++	service := peer.Activity.serviceToken
++	checkRejected("retained admission token", func() { peer.Main.resourceActivity.AdmissionToken++ }, func() { peer.Main.resourceActivity.AdmissionToken = token })
++	checkRejected("retained admission connection", func() { peer.Main.resourceActivity.AdmissionConnection++ }, func() { peer.Main.resourceActivity.AdmissionConnection = connection })
++	checkRejected("current service token", func() { peer.Activity.serviceToken[7]++ }, func() { peer.Activity.serviceToken = service })
++	checkRejected("generated ownership without lease", func() { peer.Activity.resourceServiceOwned = true }, func() { peer.Activity.resourceServiceOwned = false })
++	checkRejected("C03 character", func() { peer.Activity.resourceJoin.Identity.CharacterKey++ }, func() { peer.Activity.resourceJoin.Identity.CharacterKey-- })
++	checkRejected("join generation", func() { peer.Activity.resourceJoinGeneration++ }, func() { peer.Activity.resourceJoinGeneration-- })
++	for _, p := range []remoteCompactLightPeer{scope.Subject, scope.Observer} {
++		p.Main.activityServiceLeases = map[string]activityServiceLease{p.Activity.id: {Session: p.Activity, Generation: p.Generation, Role: SelectedAccountPrimaryStream, Token: p.Activity.serviceToken}}
++		p.Activity.resourceServiceOwned = true
++	}
++	if err := scope.validate(); err != nil {
++		t.Fatalf("valid generated branch rejected: %v", err)
++	}
++	lease := peer.Main.activityServiceLeases[peer.Activity.id]
++	checkRejected("changed generated lease", func() { bad := lease; bad.Generation++; peer.Main.activityServiceLeases[peer.Activity.id] = bad }, func() { peer.Main.activityServiceLeases[peer.Activity.id] = lease })
++}

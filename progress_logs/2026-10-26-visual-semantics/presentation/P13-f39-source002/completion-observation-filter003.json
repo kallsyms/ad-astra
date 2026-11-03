@@ -1,0 +1,30 @@
+{
+  "id": "P13.f39.completion-observation-filter003",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "authority_native_base": "resource+10c",
+  "authority_second_vector_native_offset": "284",
+  "authority_second_vector_instance_offset": "390",
+  "sensed_vector_instance_offset": "3d4",
+  "source_claim": "The ordinary NUX sequence-completion path adds an ID to F39 sensed state only when it matches an entry in the independent authority second vector. The existing default Tower second vector is empty, so this path does not append a completion ID for that default.",
+  "limits": [
+    "Source-only exact path; do not globally name Unknown284 or promote its visual/report semantics.",
+    "Does not prove no other event/report route exists.",
+    "Entries and account-preference bit0x10 remain separate consumers; do not demand an F39 completion report from an empty configured filter."
+  ],
+  "windows": [
+    {
+      "address": "002bcf9c",
+      "bytes": 248,
+      "raw_hex": "7c0802a648adba85f821ff71f80100a030610074609f0000480e8edd806100742c03ffff418200cc3ca001897fe46e70548674be80a56d5060c603ff7cc4203857e604fe5484303280a500007c852014788400203d00811c61089dc580e400307cc639d680e40010808400347cc7301478c7002080e700087ce420387c843010789f002083ff00047c88f8102c040000418200607c646e70546304fe548674be60c603ff7cc42038548430327c85201480a100787884002080c400307c6331d680c4001080e400347c661814308100707866002080c6000893e100707cc638387c6618107c63281478630020480e94113821009048adb9f8",
+      "sha256": "b395f6f7b915ed4c1cbce7fc90c2905614e4e8deb3b0c99eecb578a10aa0abe8",
+      "purpose": "Obtain exact F39 resource via003a5e90, then send completed sequence publicID to003a6498"
+    },
+    {
+      "address": "003a6498",
+      "bytes": 132,
+      "raw_hex": "392000008103039060670000612600002c080000408100708147039480a400007c0a28004082005060c7000060660000810303d47c0740004080001c810603d87c0828004182004030c6000430e700014bffffe05505103a30c800017ca3281478a5002090c303d480640000906503d8480000143129000130e700047c0940004180ff98",
+      "sha256": "98a74bbe0cb50c5685c1bfdaf105fd5fc3ced98615d9afa26659f29e46a5696d",
+      "purpose": "Require completed publicID in authority vector+390 before append/dedup into sensed vector+3d4"
+    }
+  ]
+}

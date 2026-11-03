@@ -1,0 +1,9 @@
+00c3eb88 887d0010 lbz r3, 0x10(r29)
+00c3eb8c 337f0030 addic r27, r31, 0x30
+00c3eb90 7c630774 extsb r3, r3
+00c3eb94 2c83ffff cmpwi cr1, r3, -1
+00c3eb98 2f030001 cmpwi cr6, r3, 1
+00c3eb9c 2c030000 cmpwi r3, 0
+00c3eba0 4181000c bgt 0xc3ebac
+00c3eba4 4085008c ble cr1, 0xc3ec30
+00c3eba8 4800000c b 0xc3ebb4

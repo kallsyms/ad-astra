@@ -1,0 +1,31 @@
+{
+  "scope": "Comments and exact root201/root202 source metadata only; no Go behavior change.",
+  "source": {
+    "path": "v2/internal/bap/ghost_link_sensor_state.go",
+    "before_sha256": "129b4090fdff7584744ba8c95590e939476637e919285f0fdaf30d0a1bf2ab66",
+    "after_sha256": "f03fc6430a41a529253f0c55b2668d94cbd80e7784d222c2353123887c7cd0d0",
+    "non_comment_lines_equal": true
+  },
+  "notes": {
+    "path": "notes/earth-strikes.md",
+    "before_sha256": "1df6f9079f2ed145ee49bd154450212e2d9c1744fd1041bf7cb82fca0e9513ec",
+    "after_sha256": "d284cc67d62d937e81f462c380c327e6e80327f26dfa5c1aa51874a5f49ac7f4"
+  },
+  "source_metadata_correction": {
+    "case": "actors::go.bap.GhostLinkSense.RestartRevision",
+    "source_id": "sym_cc0d8867d865f3724bd5b83a",
+    "before": "Authority setter and lifecycle wording copied into a sensed field.",
+    "after": "Observed accepted revision through native 00c838d4→00c84124; no writable sensed control."
+  },
+  "reviews": [
+    "ghost-link-restart-root-independent-review003.json",
+    "ghost-link-feedback-root-independent-review003.json"
+  ],
+  "checks": [
+    "gofmt on changed Go file",
+    "git diff --check",
+    "JSON parse, unique runtime IDs, local review/evidence links",
+    "Go non-comment lines unchanged"
+  ],
+  "runtime": "Stopped/restored; no new build or gameplay."
+}

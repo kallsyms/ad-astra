@@ -1,0 +1,69 @@
+{
+  "id": "native-item-lock-track008",
+  "status": "completed_owned_dynamic_validation_root_review_requested",
+  "finding": "Native0196 Lock and questTrack now persist through existing owned API mutations and authoritative native reference projection; ordinary reopen and same-character reselection retain padlock/green markers. Ordinary Unlock andUntrack restore bothfalse.",
+  "before": "failure-proof001.json",
+  "native_source": "native-source001.json",
+  "production_patch": "production003.patch",
+  "current_value_identical_refactor": [
+    "shared-flag-constants004.patch",
+    "current-source-after004.json"
+  ],
+  "deployed_build": "server-build008.json",
+  "deployed_source": "current-production-manifest003.json",
+  "native_proof": {
+    "path": "native-proof008.json",
+    "sha256": "dfa51681b3237bb9ff10bd1d564bb2842d334316c3526d27ff593951038d0e02"
+  },
+  "originals": "selected-originals008.json",
+  "typed_identity_preflight": "identity-preflight008.json",
+  "restoration": "restoration008.json",
+  "tests": {
+    "deployed_inputs": "focused003.json",
+    "current_shared_constants": "focused004.json",
+    "passed_top_level_each": 16,
+    "passed_including_subtests_each": 50,
+    "postgres": "Not run: no readily available service/config onEPYC or local5432.",
+    "full_CI": false
+  },
+  "current_source_reuses": {
+    "Locked": "investment.ItemStateLocked=1",
+    "Tracked": "investment.ItemStateTracked=2",
+    "limit": "Value-identical sharedconstant refactor tested; deployed008 retains separately pinned source003."
+  },
+  "candidate_existing_audit_rows": [
+    {
+      "pointer": "declarations[1055]",
+      "id": "sym_c1b51279a15a071bd5bb0e3d",
+      "name": "ItemStateTracked",
+      "value": 2
+    },
+    {
+      "pointer": "supplement[14]",
+      "id": "eqenum_ecba870d1b98e5a62303",
+      "name": "SetQuestTrackedState",
+      "scope": "Existing APIMutation operation called by actual native0196 Track/Untrack; no new publicHTTP endpoint trial."
+    },
+    {
+      "pointer": "supplement[27]",
+      "id": "eqenum_00aa7bbb878e0bbea75e",
+      "name": "Tracked",
+      "value": 2
+    }
+  ],
+  "limits": [
+    "One owned level2 Titan and incomplete RetrieveYourShip quest; no bounty or other Track-target semantics.",
+    "Only nativeKnown Lock/Track bit changes accepted; unknown lowbits held/highlegacybits preserved, compound knownbit flips refused.",
+    "Existing publicAPI tracking policy remains quest-only; API and native reads agree on explicit preference first, legacy quest reference fallback.",
+    "Current tooltip can cache prior state until ordinary reopen; positive/reversal originals use reopened and reselected surfaces.",
+    "No arbitrary0196 capability, allflags, earned rewards, world progression or unaffected wholeDB equivalence claim.",
+    "Post-frozen named helpers tracked separately; no frozen universe expansion or owner row promotion by this result."
+  ],
+  "continuation": {
+    "subject": "a3950x namespace252 row1 native61/start499966246",
+    "server": "d1-equipment-item-flags008-server",
+    "healthy_session_preserved": true,
+    "native_endpoint": "Orbit after ordinary restoration",
+    "no_commit_or_push": true
+  }
+}

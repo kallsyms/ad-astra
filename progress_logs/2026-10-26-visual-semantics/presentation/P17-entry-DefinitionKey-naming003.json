@@ -1,0 +1,22 @@
+{
+  "id": "P17-entry-DefinitionKey-naming003",
+  "historical_id": "ActivityScoreboardEntry.Unknown00",
+  "historical_ast_id": "sym_3d4f0fedcf426dd69a9257f0",
+  "current_name": "ActivityScoreboardEntry.DefinitionKey",
+  "JSON_key_held": "Unknown00",
+  "type_held": "*int32",
+  "wire": "presence+raw32, native8080099a type9 aux0=0; signed Go carrier preserves raw bits",
+  "semantic_source": "003a5490 compares authority entry key against the actual authored definition entry key; native logical offset0 vs aligned authority+443c are distinct layouts",
+  "actual_witness": "P17 attempt002: raw1333f055 resolves authored row and HUD text, held across Team16/17/16; failed001 raw9333f055 retained with no matching HUD row",
+  "runtime_source_frozen": "Entry002 binary/source retain Unknown00 Go spelling and JSON; rename follows live trial, no runtime rebuild",
+  "production_tests": "presentation/P17-production-tests003.json",
+  "production_source_files": {
+    "v2/internal/bap/activity_scoreboard.go": "85913fd214fcc70a973507db34f380a5051501e8391cc52db598c5d6c2318266",
+    "v2/internal/bap/activity_scoreboard_entry_test.go": "85214c222faa4be255c6d46273a88e7dcb52b2ffff94540d5c431652c7d8b291",
+    "v2/internal/bap/testdata/activity-scoreboard-entry-native.json": "c6c8c246b4719f130cdf8a5fd215142abaaf4e23ef272417a8d18e2e91b6f151"
+  },
+  "native_source_receipt": "presentation/P17-entry-team-source002.json",
+  "source_receipt_sha256": "15eafaf023c3efc15fc7fb681a7d08f5c7a555a6d62b23c6482ae766fd65c18b",
+  "no_frozen_census_or_source_ID_regeneration": true,
+  "scope": "Naming-only followup after scoped raw32 codec correction; no rename of Unknown08/Unknown4438 or global scalar helper changes"
+}

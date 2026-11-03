@@ -1,0 +1,138 @@
+package bap
+
+// Private eligibility only: normal SABER arena admission and one authored boss.
+// No Warsat, carry, guard clear, mission completion or reward is earned here.
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+var saberScalarSelection = installedStrikeActivities[285].Selection
+var saberScalarActor = StorySensorKey{saberArena, 2, 56}
+var saberScalarSquad = StorySensorKey{saberArena, 1, 55}
+
+func saberScalarLifetimeMatches(life ActivityLifetimeState) bool {
+	want := fallenSaberLifetime(5)
+	return life.Phase == want.Phase && life.PhaseIndex == want.PhaseIndex &&
+		life.PhaseHash == want.PhaseHash && life.MapBubble == want.MapBubble
+}
+
+func saberScalarDefinition() activityDefinition {
+	definition := fallenSaberDefinition()
+	definition.Global.InitialInsertion = 40
+	definition.Global.InitialLoad = InitialActivityLoadIdle
+	definition.Completes = false
+	definition.RewardItems = nil
+	definition.Checkpoints = nil
+	mission := *definition.Mission
+	mission.Startup = nil
+	mission.Schedule = nil
+	mission.CombatInput = false
+	mission.PrepareResults = false
+	mission.CompletionRewards = nil
+	ordinaryDefinition := mission.Definition
+	mission.Definition = func() game.Definition {
+		value := ordinaryDefinition()
+		commands := make([]game.CommandCapability, 0, len(value.Commands))
+		for _, command := range value.Commands {
+			switch command.Type {
+			case "activity.xp", "activity.stats", "activity.complete", "activity.results", "strike.quest.credit":
+				continue
+			}
+			commands = append(commands, command)
+		}
+		value.Commands = commands
+		return value
+	}
+	mission.Project = func(context.Context, *activityInstance, game.Command, map[string]any) error {
+		return nil
+	}
+	mission.InitializeScene = saberScalarInitialize
+	ordinaryReconcile := mission.ReconcileScene
+	mission.ReconcileScene = func(ctx context.Context, activity *activityInstance, session *Session) error {
+		if ordinaryReconcile != nil {
+			if err := ordinaryReconcile(ctx, activity, session); err != nil {
+				return err
+			}
+		}
+		// Normal Ready/Started replaces the cold lifetime. Restore only the
+		// disclosed fixed eligibility through the ordinary queued projector.
+		session.mu.Lock()
+		core, wire := session.selectedCore, session.restorationWire()
+		if core == nil || core.Catalog != "fallen-saber" || core.Selection != saberScalarSelection ||
+			!visualProbeReady(session, core) || wire.current.Index != 40 || wire.current.Ordinal != 40 {
+			session.mu.Unlock()
+			return nil
+		}
+		life, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+		if ok && saberScalarLifetimeMatches(life) {
+			session.mu.Unlock()
+			return nil
+		}
+		baseline := visualProbeBaseline{Session: session, Core: core, Activity: activity,
+			Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence,
+			Epoch: wire.sensorEpoch, Current: *wire.current}
+		commandID := fmt.Sprintf("saber-scalar-eligibility/%s/%d", session.id, session.resourceJoinGeneration)
+		session.mu.Unlock()
+		return activity.projectStoryCommands(ctx, commandID, []storySensorCommand{{Role: 1,
+			Registry: strikeCommonRegistry, Name: "lifetime", Family: 16, State: fallenSaberLifetime(5),
+			PublicationGuard: visualProbePublicationGuard{Baseline: baseline}}})
+	}
+	definition.Mission = &mission
+	return definition
+}
+
+func init() {
+	// Reuse the normal installed descriptor metadata rather than inventing a
+	// launch selector or inheriting an older private registration.
+	definitions := map[DirectorSelection]activityDefinition{}
+	if err := registerInstalledStrike(definitions, 285, saberScalarDefinition()); err != nil {
+		panic(err)
+	}
+	activityDefinitions[saberScalarSelection] = definitions[saberScalarSelection]
+}
+
+func saberScalarInitialize(core *selectedAccountCore, scene packageSceneDefinition) error {
+	if core == nil || core.Role != SelectedAccountPrimaryStream || core.Catalog != "fallen-saber" ||
+		scene.MapBubble != 5 || scene.StateIndex != 0 || scene.StateHash != "88fe7049" {
+		return fmt.Errorf("SABER scalar fixture requires its exact primary arena scene")
+	}
+	annotations, commands, err := fallenSaberInitial(scene)
+	if err != nil {
+		return err
+	}
+	for index := range commands {
+		if commands[index].Family == 16 && commands[index].Registry == strikeCommonRegistry {
+			commands[index].State = fallenSaberLifetime(5)
+		}
+	}
+	if err := core.initializeMissionScene(scene, annotations, commands); err != nil {
+		return err
+	}
+	actor, ok := core.MissionAuthority[saberScalarActor].(ActorSensorState)
+	if !ok {
+		return fmt.Errorf("SABER scalar fixture lacks its authored fixed actor")
+	}
+	if actor.Generation != nil {
+		return nil
+	}
+	// This is the existing fixed-boss constructor only. Phase-change producers
+	// also change F1 routing and are deliberately not used by the experiment.
+	commands, err = fallenSaberBossCommands(0, true)
+	if err != nil {
+		return err
+	}
+	for _, command := range commands {
+		key, err := command.sensorKey(core.Catalog)
+		if err != nil {
+			return err
+		}
+		if _, _, err := core.applyMissionSensorCommand(key, command.State, command.Restart, core.MissionClock); err != nil {
+			return err
+		}
+	}
+	return nil
+}

@@ -1,0 +1,39 @@
+{
+  "id": "bounded-reviewed-floor-travel075",
+  "scope": "Controller prerequisite, no field/status/experiment claim",
+  "pins": [
+    {
+      "path": "tools/rpcs3_floor_travel.py",
+      "sha256": "916258d59cebfa6beabb5df3a7302052eca3814a0db47a86257911f0265c8976",
+      "bytes": 11465
+    },
+    {
+      "path": "tools/tests/test_floor_travel.py",
+      "sha256": "8730aac9df7a1bc21f8e797434943ccd3c5fd4c720e2090693f9b9473a13b6f0",
+      "bytes": 10243
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/floor-points075.json",
+      "sha256": "9b2c13d0278d8c90eb3d4754603f569b72d3b92b34d73156dbb0deadf6aeede8",
+      "bytes": 1383
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/floor-canary075.log",
+      "sha256": "484ba27efd10412826f0a38482dec7134eefb9222c9811fe5409c23cd68d9906",
+      "bytes": 1047
+    }
+  ],
+  "tests": {
+    "local": 9,
+    "actual_e88": 9
+  },
+  "behavior": [
+    "One existing host flock for the entire controller lifetime; busy lease sends no inputs, including no pad-clear into someone else control.",
+    "Ordinary look/heading/stick only; no memory writes. Each leg needs>=0.5 actual net displacement, each pulse>=0.15, progress toward reviewed endpoint and strictly newer original client traffic.",
+    "Exact process/start/UUID/fullowner, activityselector/admissiontoken/Current and short reviewed segment fence. Changed/left/stale/blocked stops, never synthetic heartbeat.",
+    "Operator creates stopfile and waits full process exit/lease release before route/measurement control. Bounded five-minute request and short leg deadlines; no indefinite idle claim."
+  ],
+  "floor": "Original before/after of actual ordinary eastward trigger47 approach, not enemy coordinates or invented new landing.",
+  "runtime": "Not executed live; root holds next pair until074 and loop ready, then equipment028 handback.",
+  "remaining": "Next fresh pair must still qualify actual location/traffic/body and live loop displacement before using it during any short read gap."
+}

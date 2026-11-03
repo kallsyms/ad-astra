@@ -1,0 +1,34 @@
+"""Exact known-key references only; no gameplay or Ghidra mutation."""
+import hashlib,json,struct,sys
+from pathlib import Path
+sys.path.insert(0,'/tmp/d1-visual-semantics-20261026/source/tools')
+from elf_ppc_refs import parse_sections,find_be32_hits,SHF_ALLOC,SHF_EXECINSTR
+from capstone import Cs,CS_ARCH_PPC,CS_MODE_64,CS_MODE_BIG_ENDIAN
+elf=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf')
+out=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/boolean-key-consumer-001')
+data=elf.read_bytes();digest=hashlib.sha256(data).hexdigest();assert digest=='c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8'
+sections=parse_sections(data);key=0xb3e043b7;high=key>>16;low=key&0xffff
+literal=[dict(file_offset=o,va=a,section=n) for o,a,n in find_be32_hits(data,sections,key)]
+pairs=[];highs=[]
+for sec in sections:
+ if sec.flags&(SHF_ALLOC|SHF_EXECINSTR)!=(SHF_ALLOC|SHF_EXECINSTR):continue
+ for off in range(sec.offset,sec.offset+sec.size-3,4):
+  w=struct.unpack_from('>I',data,off)[0]
+  if w>>26!=15 or (w>>16)&31 or w&0xffff!=high:continue
+  reg=(w>>21)&31;va=sec.addr+off-sec.offset;highs.append(va)
+  for no in range(off+4,min(off+4*17,sec.offset+sec.size-3),4):
+   v=struct.unpack_from('>I',data,no)[0];op=v>>26
+   if v&0xffff!=low:continue
+   if (op==14 and (v>>16)&31==reg) or (op==24 and (v>>21)&31==reg):
+    pairs.append(dict(lis=va,combine=sec.addr+no-sec.offset,lis_register=reg,combine_opcode=op,lis_word=f'{w:08x}',combine_word=f'{v:08x}'))
+assert len(pairs)<=16 and len(literal)<=16,'known key has too many refs for this bounded pass'
+result={'key':f'{key:08x}','pristine_elf_sha256':digest,'literal_be32_refs':literal,'high_half_sites':highs,'same_register_lis_addi_or_ori_pairs':pairs,'scope_limit':'One exact key. Pair scan within16 instructions; indirect/computed/table keys and other materializations not exhaustively excluded.'}
+with (out/'known-key-refs.json').open('x') as f:json.dump(result,f,indent=2)
+md=Cs(CS_ARCH_PPC,CS_MODE_64|CS_MODE_BIG_ENDIAN)
+for p in pairs:
+ a=p['lis']-32;b=p['combine']+64;sec=next(s for s in sections if s.addr<=a and b<=s.addr+s.size)
+ buf=data[sec.offset+a-sec.addr:sec.offset+b-sec.addr]
+ with (out/f"key-pair-{p['lis']:08x}.txt").open('x') as f:
+  f.write(f'pristine_sha256={digest} range={a:08x}:{b:08x}\n')
+  for i in md.disasm(buf,a):f.write(f'{i.address:08x}: {i.bytes.hex()} {i.mnemonic} {i.op_str}\n')
+print(json.dumps(result,indent=2))

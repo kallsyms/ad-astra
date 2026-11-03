@@ -1,0 +1,157 @@
+{
+  "date_utc": "2026-10-31T04:37:29.437157+00:00",
+  "status": "inactive_trial_media_archived_and_verified_then_exact_sources_removed",
+  "reason": "a7950x root filesystem full, nonroot available0, blocked active presentation F39 admission. User-authorized old experimental artifact cleanup/archive scope; parent assigned bounded support.",
+  "source_host": "a7950x",
+  "archive_host": "a3950x",
+  "destination_mount": {
+    "path": "/mnt/nas/srv/tmp",
+    "actual_mount": "/mnt/nas/srv",
+    "filesystem": "cifs",
+    "source": "//nas.nyc.home.as65535.net/srv",
+    "observed_available": "12T",
+    "a7950x_NAS_mount_present": false,
+    "host_configuration_changes": false
+  },
+  "removed_exact_regular_files": 9,
+  "removed_original_bytes": 2244655598,
+  "removed_original_GiB": 2.09,
+  "method": "Read bounded old trial paths, selected inactive recordings/logs, SHA256/size and inode/mtime stable-source checks. Streamed explicit file list from a7950x into fresh NAS directories through a3950x; no temporary bulk copy on the full source disk. Every destination file was SHA256/size matched and a NAS manifest written before any source deletion. Rehashed source and rechecked inode/mtime/size immediately before unlinking only the nine selected regular files. No directory deletion, broad prune or host configuration change.",
+  "batches": [
+    {
+      "archive_host": "a3950x",
+      "archive_root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/a7950x-disk-relief-20261031-001",
+      "started_unix": 1793421294.0963771,
+      "archive_verified_unix": 1793421322.063154,
+      "ended_unix": 1793421324.004815,
+      "bytes": 1462260259,
+      "files": [
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence/count-run004/preflight/previous-RPCS3.log",
+          "archive": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/a7950x-disk-relief-20261031-001/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence/count-run004/preflight/previous-RPCS3.log",
+          "bytes": 305463047,
+          "sha256": "692c9618fe920630b59c773ada675d5bf633f2256d6bf6c9cfb2f7064939df8d",
+          "source_allocated_bytes": 305471488,
+          "source_removed_after_destination_digest_match": true
+        },
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence/count-run003/original-video",
+          "archive": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/a7950x-disk-relief-20261031-001/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence/count-run003/original-video",
+          "bytes": 464129189,
+          "sha256": "cd6a2af8dda140598c048632bf59e335e5f169a4d83240933d30dbef7a919de8",
+          "source_allocated_bytes": 464134144,
+          "source_removed_after_destination_digest_match": true
+        },
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence/pre-count-run002/client/field-entry-original002.mp4",
+          "archive": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/a7950x-disk-relief-20261031-001/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence/pre-count-run002/client/field-entry-original002.mp4",
+          "bytes": 124997676,
+          "sha256": "07f8f0baa269759737a365f3ec1db696cd7dacca61ac57a2b8f1323343a23365",
+          "source_allocated_bytes": 125005824,
+          "source_removed_after_destination_digest_match": true
+        },
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence/pre-count-run002/client/setup-original001.mp4",
+          "archive": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/a7950x-disk-relief-20261031-001/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence/pre-count-run002/client/setup-original001.mp4",
+          "bytes": 332161294,
+          "sha256": "03bf9fe86a66572ccb948ee98c82af50c6cdc999f2eb72b6a928078a6f9603ee",
+          "source_allocated_bytes": 332169216,
+          "source_removed_after_destination_digest_match": true
+        },
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence/count-run006/original-video.mp4",
+          "archive": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/a7950x-disk-relief-20261031-001/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence/count-run006/original-video.mp4",
+          "bytes": 235509053,
+          "sha256": "476fa9310a563de40d0960ff3d35bd7ca3fd0b6e7440d0fe7f2a1cba11fe2d7e",
+          "source_allocated_bytes": 235515904,
+          "source_removed_after_destination_digest_match": true
+        }
+      ],
+      "action_receipt_sha256": "64802e553a1b4ee9d58920c2b9c1c414c678beb5967113fb3d27d365bd8af1ad"
+    },
+    {
+      "archive_host": "a3950x",
+      "archive_root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/a7950x-disk-relief-20261031-002",
+      "started_unix": 1793421379.9995468,
+      "archive_verified_unix": 1793421395.694125,
+      "ended_unix": 1793421396.644224,
+      "bytes": 782395339,
+      "files": [
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/actors/moon-ownerteam007/runtime/evidence/client/ownerteam-ordinary009-original.mp4",
+          "archive": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/a7950x-disk-relief-20261031-002/d1-visual-semantics-20261026/actors/moon-ownerteam007/runtime/evidence/client/ownerteam-ordinary009-original.mp4",
+          "bytes": 143377613,
+          "sha256": "19b6eb11c840cabd3129ab3cd8077edd591b1ba53e3424a9bc5700a5340989ea",
+          "source_allocated_bytes": 143384576,
+          "source_removed_after_destination_digest_match": true
+        },
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/actors/moon-ownerteam007/runtime/evidence/client/ownerteam-ordinary008-original.mp4",
+          "archive": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/a7950x-disk-relief-20261031-002/d1-visual-semantics-20261026/actors/moon-ownerteam007/runtime/evidence/client/ownerteam-ordinary008-original.mp4",
+          "bytes": 122988240,
+          "sha256": "f2f61d3a2184bfaff0c077afac3f731b23c6cac40b681327e633b1596b337a1d",
+          "source_allocated_bytes": 122994688,
+          "source_removed_after_destination_digest_match": true
+        },
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/identity/clan-links001/evidence/solo-ui.mp4",
+          "archive": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/a7950x-disk-relief-20261031-002/d1-visual-semantics-20261026/identity/clan-links001/evidence/solo-ui.mp4",
+          "bytes": 430084876,
+          "sha256": "7f707b43cfeda03cb8584cc31f0f6fbee3e6d762691dd6992b270e8bfa6e1bdd",
+          "source_allocated_bytes": 430092288,
+          "source_removed_after_destination_digest_match": true
+        },
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/identity/clan-links001/evidence/runtime-final-RPCS3.log",
+          "archive": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/a7950x-disk-relief-20261031-002/d1-visual-semantics-20261026/identity/clan-links001/evidence/runtime-final-RPCS3.log",
+          "bytes": 85944610,
+          "sha256": "0fe3166ec18be5ec0c674452bbb048e9aad61dabd800b97c08fb6d8f4eb282ce",
+          "source_allocated_bytes": 85950464,
+          "source_removed_after_destination_digest_match": true
+        }
+      ],
+      "action_receipt_sha256": "78c65dab1542ec51e5e55f55b63f660a0c1d9c9eb5720f3ced83c5aad673a4ef"
+    }
+  ],
+  "NAS_receipts": [
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/a7950x-disk-relief-20261031-001/archive-action001.json",
+      "sha256": "64802e553a1b4ee9d58920c2b9c1c414c678beb5967113fb3d27d365bd8af1ad"
+    },
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/a7950x-disk-relief-20261031-001/archive-manifest001.json",
+      "sha256": "7f24496c133de47e542bac5c64b7e0038d1f6c4e679523f9ec8a812bde61b706"
+    },
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/a7950x-disk-relief-20261031-002/archive-action002.json",
+      "sha256": "78c65dab1542ec51e5e55f55b63f660a0c1d9c9eb5720f3ced83c5aad673a4ef"
+    },
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/a7950x-disk-relief-20261031-002/archive-manifest002.json",
+      "sha256": "36017108b82231d32809ff1988a1e7848c7ac05ec6ba5f012157a7f11af71733"
+    }
+  ],
+  "postcheck": {
+    "nonroot_available_bytes": 2167017472,
+    "actual_UID": 1000,
+    "create_append_fsync_canary_passed": true,
+    "canary_removed": true,
+    "rounded_df_may_still_show_100_percent": true
+  },
+  "preserved": {
+    "active_F39_entire_root": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-f39-start002",
+    "shared_position_cache": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/cache",
+    "shared_RPC_cache": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/client/rpcs3/cache",
+    "shared_game_view_and_RPC_binary": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015",
+    "shared_tools": "/home/nickgregory/d1-visual-semantics-20261026/shared/tools",
+    "Count007_original": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence/count-run007/original-video.mp4",
+      "bytes": 151089686,
+      "sha256": "4063773556ff771b6c0f0a3b9020c30b7f2f87e43bb67578607665d55e6dd37f",
+      "postcheck_matches_existing_P09_count_runtime007_result": true
+    },
+    "all_active_build_profile_cache_runtime_paths": true,
+    "tracked_captures_source_credentials": true
+  },
+  "handoff": "Presentation owner notified after first1.46GB release and again after final2.24GB release. Cleanup did not stop/restart or control emulator/server/recorder, and does not establish F39 admission success."
+}

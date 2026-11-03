@@ -1,0 +1,36 @@
+=== RUN   TestActorCommandsDistinguishOmissionClearAndInactiveSlots
+--- PASS: TestActorCommandsDistinguishOmissionClearAndInactiveSlots (0.00s)
+=== RUN   TestPrivateCrotaToggleOrdinaryProducerRoundTrip
+    visual_crota_toggle_fixture_test.go:44: strict adapter changed the ordinary retained state <nil>
+--- FAIL: TestPrivateCrotaToggleOrdinaryProducerRoundTrip (1.29s)
+=== RUN   TestPrivateCrotaToggleStrictShapeRefusals
+=== RUN   TestPrivateCrotaToggleStrictShapeRefusals/other_value
+=== RUN   TestPrivateCrotaToggleStrictShapeRefusals/other_cursor
+=== RUN   TestPrivateCrotaToggleStrictShapeRefusals/empty_vector
+=== RUN   TestPrivateCrotaToggleStrictShapeRefusals/omitted_slot
+=== RUN   TestPrivateCrotaToggleStrictShapeRefusals/outer_disabled
+=== RUN   TestPrivateCrotaToggleStrictShapeRefusals/missing_generation
+=== RUN   TestPrivateCrotaToggleStrictShapeRefusals/other_name
+--- PASS: TestPrivateCrotaToggleStrictShapeRefusals (0.00s)
+    --- PASS: TestPrivateCrotaToggleStrictShapeRefusals/other_value (0.00s)
+    --- PASS: TestPrivateCrotaToggleStrictShapeRefusals/other_cursor (0.00s)
+    --- PASS: TestPrivateCrotaToggleStrictShapeRefusals/empty_vector (0.00s)
+    --- PASS: TestPrivateCrotaToggleStrictShapeRefusals/omitted_slot (0.00s)
+    --- PASS: TestPrivateCrotaToggleStrictShapeRefusals/outer_disabled (0.00s)
+    --- PASS: TestPrivateCrotaToggleStrictShapeRefusals/missing_generation (0.00s)
+    --- PASS: TestPrivateCrotaToggleStrictShapeRefusals/other_name (0.00s)
+=== RUN   TestPrivateCrotaToggleWriterPinsSourceAndActorLifetime
+=== RUN   TestPrivateCrotaToggleWriterPinsSourceAndActorLifetime/loading
+=== RUN   TestPrivateCrotaToggleWriterPinsSourceAndActorLifetime/wrong_lifetime
+=== RUN   TestPrivateCrotaToggleWriterPinsSourceAndActorLifetime/new_actor_generation
+=== RUN   TestPrivateCrotaToggleWriterPinsSourceAndActorLifetime/foreign_command
+=== RUN   TestPrivateCrotaToggleWriterPinsSourceAndActorLifetime/new_current
+--- PASS: TestPrivateCrotaToggleWriterPinsSourceAndActorLifetime (0.00s)
+    --- PASS: TestPrivateCrotaToggleWriterPinsSourceAndActorLifetime/loading (0.00s)
+    --- PASS: TestPrivateCrotaToggleWriterPinsSourceAndActorLifetime/wrong_lifetime (0.00s)
+    --- PASS: TestPrivateCrotaToggleWriterPinsSourceAndActorLifetime/new_actor_generation (0.00s)
+    --- PASS: TestPrivateCrotaToggleWriterPinsSourceAndActorLifetime/foreign_command (0.00s)
+    --- PASS: TestPrivateCrotaToggleWriterPinsSourceAndActorLifetime/new_current (0.00s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	1.683s
+FAIL

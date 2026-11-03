@@ -1,0 +1,65 @@
+{
+  "scope": "Only player component explicit runtime/definition dynamic schema resources, not native fixed class-index records.",
+  "files": [
+    {
+      "tag": "80aabd3f",
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/p12-component-source-001/schema-views/80aabd3f_ref-80800000_type-10_subtype-00.bin",
+      "bytes": 5817,
+      "sha256": "2d287f480b1d80aab2904ed5ce184ea9c526cda9ce8c5089b5b467e5a4a53f19",
+      "header128_hex": "000016b9e6101191000000008080236c00000490100000000004040000143cbb00000118000008400000085c00000aa400000a5c8080096d00000cf4010000008080008b0200000000000cbc00000019808008a880aabd40808000d600000001000010de04000000ffffffff00000000000010ce8080000410000000808000d6",
+      "ascii_tail": [
+        "object_bs.damage.damage_component",
+        "update_prephysics",
+        "update_postmove",
+        "try_to_get_damage_impulse_modifier",
+        "trigger_shield_recharge",
+        "tracked_threshold_crossed_bitvector",
+        "tracked_sequence_handles",
+        "tracked_garbage_bitvector",
+        "stat_collection",
+        "sobject_handle",
+        "set_section_enabled",
+        "set_is_invulnerable"
+      ]
+    },
+    {
+      "tag": "80aabd40",
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/p12-component-source-001/schema-views/80aabd40_ref-80800000_type-10_subtype-00.bin",
+      "bytes": 3403,
+      "sha256": "1594dfb2368ad791cfc2e686d7e7f1b9a988b871009cc4c10f39766f7b84647d",
+      "header128_hex": "00000d4be7545f81000000008080287200000308040000000004040000543cbf000000400000000000000374000005d4000000008080096d00000830010000008080008b02000000000007f800000019808005d880aabd3f808000508080013100000cab000003080000055800000308000004e8040804080000000400000000",
+      "ascii_tail": [
+        "object_bs.damage.damage_component",
+        "update_prephysics_interface",
+        "update_postmove_interface",
+        "stat_collection",
+        "shield_sections",
+        "set_initial_stat_value",
+        "set_import_defaults",
+        "selector_interface",
+        "s_damage_transfer_to_different_authority_message_handler",
+        "routing_markers",
+        "render_debug_interface",
+        "prevent_predictive_death"
+      ]
+    }
+  ],
+  "block_integrity": {
+    "tags": 2,
+    "blocks": 1,
+    "issues": []
+  },
+  "command": [
+    "/home/nickgregory/d1-destination-core-20260926/tool/target/debug/examples/tag_meta",
+    "/tmp/d1-visual-semantics-20261026/equipment-configured-method-components-001",
+    "80aabd3f",
+    "80aabd40",
+    "-v",
+    "d1_ttk",
+    "-p",
+    "ps3",
+    "--extract-dir",
+    "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/p12-component-source-001/schema-views"
+  ],
+  "limit": "No size/property interpretation until80800000 schema layout is bound."
+}

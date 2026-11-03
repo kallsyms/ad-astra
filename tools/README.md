@@ -1,5 +1,117 @@
 # RPCS3 Automation Tools
 
+## Source declaration inventories and read-only Ghidra queries
+
+`source-symbol-inventory` inventories supplied Go source files with the Go AST,
+including grouped/embedded/anonymous struct fields, type definitions/aliases and
+all constants. Run it remotely with the module's pinned Go toolchain:
+
+```sh
+go run ./tools/source-symbol-inventory --root SOURCE \
+  --files go-files.json --output-dir OUTPUT
+```
+
+The input is a JSON array of repo-relative Go paths. Production and test rows
+are separate; file hashes, parse coverage and best-effort constant-evaluation
+diagnostics are retained. `collect_source_symbol_inventory.py --source-root
+SOURCE --manifest baseline-manifest.json --output-dir OUTPUT` supplements it
+with Python AST bindings/properties, exhaustive JavaScript tokens and JSON key
+patterns. JavaScript tokens and sampled JSON values are candidates, not inferred
+enum meanings; use `inventory_js_semantics.cjs` for Acorn property/member/constant
+syntax. See the [visual semantics inventory schema](../progress_logs/2026-10-26-visual-semantics/inventory/README.md)
+for deterministic IDs, source scope, content identity separation and limits.
+
+The collector also writes full JSON scalar domains and exact numeric/hex
+content-key occurrences. Use `--json-domains-only` with a distinct output
+directory to expand a previous JSON census without replacing its raw outputs.
+The 64-value samples in the key-pattern file are a compact preview; the domain
+sidecar retains all observed values. Content IDs and literal domains do not
+establish semantic enums by themselves.
+
+`merge_visual_semantics_inventory.py` joins the five domain inventories,
+explicit source reviews, handoffs and append-only root result reviews. Its
+default root is `progress_logs/2026-10-26-visual-semantics`. It keeps containers,
+unknowns, content identities, external domains and diagnostic controls separate
+from provisional live cases. Run its focused checks with
+`python3 -m unittest tools.tests.test_merge_visual_semantics_inventory`.
+An append-only root correction can name exact earlier `supersedes_review_ids`
+with a `correction_reason`; superseded scopes remain historical and no longer
+contribute direct source coverage. See [the review controls](../notes/visual-field-verification.md).
+If a review accidentally targets an absent declaration-derived case instead of
+an existing explicit case, a later root review may supply
+`case_target_corrections` alongside that explicit supersession. Each mapping
+names `review_id`, exact `from_case_ids`, existing `to_case_ids`, and unchanged
+`covered_source_ids`. The merger validates the source/target relationship and
+unchanged accepted scope/status, preserves the original target as history, and
+never creates a case or guesses an alias. See root405 for a concrete example.
+The optional `inventory/root-case-scope-adjudications.jsonl` requires an accepted
+root record naming one exact existing `case_id` and its complete frozen AST
+`covered_source_ids`, with a reason, evidence and `no_status_transfer: true`.
+It pins each record as input provenance and applies only a non-promoting case
+scope, preserving the prior scope, result status, source adjudications and
+canonical siblings. No positive canonical result implicitly changes another
+case's scope. Run `python3 -m unittest tools.tests.test_merge_visual_semantics_case_scope`
+for these guards.
+It retains explicit source revision/name aliases without replacing the frozen
+census. Unnamed automatically expanded numeric/bit domains remain outside the
+named-enum queue; a root-reviewed scoped effect can still qualify one subcase.
+Exact cross-owner case IDs and accepted consumer-group links retain their source
+provenance without adding duplicate trials. Stale labels on reviewed non-live
+source remain in a separate scope-resolution sidecar. The task's exact
+HTTP output-property boundary list is checked against case kind, owner scope,
+source location and frozen file hash; it cannot blanket-exclude API mutation inputs.
+Named native-resource exports use a separate `pyexport_` / `nativeenum.` index
+and root source-review ledger. The merger may reference those exact namespaces
+without inventing Go declarations or cases. Accepted source roles and decoder
+revisions preserve the frozen ID/location; they never promote visual status.
+Explicit supplemental source IDs retain their original Python occurrence/group
+namespaces. Runtime executor assignments can hand a case to another lane while
+preserving its canonical ID, owner and result status. Receiving-owner legacy
+label resolutions keep exact source IDs, target children and original labels;
+they neither infer a new case nor extend native result coverage.
+
+`build_visual_semantics_supplement_queue.py --inventory-dir INVENTORIES
+--review-input REVIEW_INPUT.json --output-dir OUTPUT` groups the non-Go census
+for source review on the remote host. The review input carries exact existing
+case/source links, pending script aliases and JSON reader reviews. Its queue
+keeps unresolved consumer ownership explicit, distinguishes export metadata,
+and preserves every source occurrence in a binding group. Python local/library
+references and repeated JS names are syntax candidates, not additional gameplay
+fields or experiments. Whole-file tool roles and actual typed JSON/JS readers
+still require source review before disposition or semantic association.
+Run its independent checks with
+`python3 -m unittest tools.tests.test_visual_semantics_supplement_queue`.
+
+`build_visual_semantics_contact_sheets.py --plan PLAN --output-dir NEW_DIRECTORY`
+creates full-frame review sheets from explicitly hash-qualified original images.
+All source SHA256s must match before rendering; originals are never modified.
+It preserves aspect ratio, places labels outside frames, and writes a transform
+and output-hash manifest. JPEGs are bounded review aids, not replacements for
+original pixel evidence. Use unique output directories and retain missing or
+overwritten supporting frames explicitly in the plan.
+
+`verify_bubble_roundtrip.py --since UNIX_TIME` retains preceding authority
+events only as same-admission context. The initial Plaza reference may predate
+the window; both destination/return crossings and the required claims/purges
+must be newly observed inside it. The report separates `context_events` from
+`observed_events`, records the S04 admission boundary, and prevents a later or
+foreign admission from supplying selector state or dwell traffic. Prefix replay
+uses the same mask/source/selector/epoch checks as observed events.
+
+`GhidraReadOnlyQuery.java` performs bounded `info`, `refs`, or `decompile`
+queries on an existing analyzed project. Unlike helpers that create missing
+functions, it never changes program definitions. Use an independent project
+copy, the matching official Ghidra release and `-readOnly -noanalysis`:
+
+```sh
+analyzeHeadless PROJECT_DIRECTORY PROJECT -readOnly -noanalysis -process EBOOT.1.24.elf \
+  -max-cpu 2 -scriptPath tools -postScript GhidraReadOnlyQuery.java decompile 0xADDRESS
+```
+
+At most sixteen addresses are accepted; references stop after64 rows and each
+decompilation has a twenty-second timeout. Missing functions stay missing. PS3
+OPD entries resolve to existing code functions without defining or renaming them.
+
 ## Offline Python checks and retained research tools
 
 CI runs the general portable suite with Python 3.12 or newer, independently of
@@ -24,7 +136,9 @@ A lack of current server references does not make an offline tool obsolete:
 - `probe_udp_capture.py <pcap>` summarizes UDP traffic without needing session
   keys. `mutate_bap7b_capture.py <input.jsonl> <output.jsonl>` makes bounded,
   length-preserving offline resource mutations; it never sends them to a server.
-- `fp_disasm.py` decodes saved RSX shader programs. `ghidra_dump_range.py`,
+- `fp_disasm.py` decodes saved RSX shader programs. Source absolute and indexed
+  input flags follow the separate native SRC0/SRC1/SRC2 layouts; it is not a
+  shader interpreter. `ghidra_dump_range.py`,
   `ghidra_find_refs.py`, and `ghidra_search_symbols.py` are Ghidra scripts, not
   ordinary Python commands; run them through read-only Ghidra analysis as shown
   in their headers.
@@ -187,6 +301,26 @@ Start Destiny through RPCS3:
 ```sh
 python3 tools/rpcs3ctl.py start --wait-pine 10
 ```
+
+`start` checks the executable, any explicit boot file or directory, and writes
+a temporary create/append/fsync probe in its actual state and launch-log
+directories before spawning RPCS3. With positive `--wait-pine`, early process
+exit or unavailable PINE at the deadline returns failure. A live process stays
+running and tracked for inspection after a timeout. Without that wait, startup
+remains asynchronous. Supply the existing image's Qt/runtime environment and
+the intended ELF as usual; the helper preserves that configuration.
+An existing PID file must be writable; preflight preserves its old contents
+until the new process starts.
+
+When reusing a container preparation script, copy and verify its runtime
+dependencies as well as the script. This includes any referenced Vulkan ICD
+descriptor and its in-image library, the owned display/window-manager setup,
+and optional audio socket/configuration. Check these inside the new container
+before starting RPCS3; a copied script can exit before emulator startup when a
+descriptor is missing. Preserve the donor's working GPU injection and process
+limits, including a stack limit set in the same shell that starts RPCS3.
+Dismiss Qt dialogs with cleanup that releases any keys pressed on that owned
+display even if the dialog window disappears.
 
 Check process and PINE state:
 
@@ -526,8 +660,11 @@ For the Venus mission replay loop, use
 `tools/input_examples/from_charselect_titan_launch_venus_ishtar_nogate.yml`.
 Start at character select with the Titan already highlighted in the top slot;
 running it from the title screen can enter character creation instead. It
-first calls the running v2 server's destination debug endpoint to expose Venus,
-then selects the Titan, waits for orbit, dismisses any initial unlock cards with
+first stores an optional destination preference through the running server's
+debug endpoint. That preference does not expose Venus or change the orbit
+background; the Director node must already be available from the character's
+owned history and unlocks. The flow then selects the Titan, waits for orbit,
+dismisses any initial unlock cards with
 repeated full-length Cross presses, opens the Director, selects Venus and the
 Ishtar Collective story mission, then presses Launch. Run it with
 `uv run tools/rpcs3ctl.py flow ... --output-dir <dir>` so every step has a
@@ -2521,6 +2658,24 @@ measured cursor position plus the emitted stick state and duration. Cursor
 screenshots must come from the RPCS3 window; the helper refuses accidental
 full-screen cursor captures unless `--full-screen` is explicit.
 
+For the settled 1280x720 character screen with the intended character in the
+first card, restrict detection to the center-to-card corridor. Bright armor on
+the left can otherwise win the generic cursor detector. The existing Titan
+selection flows use this ROI and click once after two near-target samples:
+
+```sh
+python3 tools/rpcs3ctl.py cursor --roi 560,240,640,220 goto \
+  --x 850 --y 330 --max-steps 12 --trace .d1/runlogs/charselect-cursor.jsonl
+```
+
+Inspect the saved hover for the intended card and `Log In` before a separate
+manual Cross. If that hover is already visibly qualified, use one bounded Cross
+instead of rerunning cursor detection. Different image sizes or card layouts
+need their own target/ROI; this corridor is not a world or Director preset.
+The `from_charselect_titan_orbit_nogate.yml` flow still needs the caller to
+qualify the character screen first; it now uses cursor feedback rather than
+the old timed stick sweeps and double Cross.
+
 Run an input script:
 
 ```sh
@@ -2537,7 +2692,13 @@ uv run tools/rpcs3ctl.py flow my-flow.yml --output-dir .d1/runlogs/flow-review
 Flow scripts use the inline `uv` dependencies in `tools/rpcs3ctl.py` for
 `PyYAML` and `Pillow`. They are meant for deterministic menu automation with
 screen feedback rather than blind sleeps. Relative paths in a flow are resolved
-from the YAML file's directory. Supported step forms include:
+from the YAML file's directory.
+
+For a settled paired Tower world, `input_examples/paired_tower_roster_short_taps.yml`
+uses the tested single menu taps and stops at Roster. Review the exact account
+order before continuing the [observed Public/Join sequence](../progress_logs/2026-10-26-visual-semantics/equipment/paired-monitor-inspect047/FORMATION190.md).
+
+Supported step forms include:
 
 ```yaml
 steps:
@@ -3203,6 +3364,14 @@ effective renderer and PPU/SPU decoder settings in the native RPCS3 log, as well
 as the profile YAML. Its setup correction and reusable preflight are retained
 under `captures/rpcs3/analysis/20261010-dark-beyond-implementation/`.
 
+Wait for dependency preparation to finish successfully before Vulkan probes or
+native boot. Confirm actual Vulkan device enumeration and the native used-renderer
+log; global YAML and `nvidia-smi` alone do not establish rendering readiness.
+A requested Vulkan renderer explicitly rejected as unsupported is a device-support
+fallback, not evidence of a YAML parse failure. The [retained before/after probes](../progress_logs/2026-10-26-visual-semantics/infrastructure/channel-A001-renderer-readiness-addendum002.json)
+failed before preparation completed and passed afterward; the original old-container
+cause remains unknown.
+
 `tools/input_examples/routes/dark_beyond_accelerator.md` covers the first normal
 Moon mission's opening after actual playable admission. It stops before the
 accelerator scan so the supervisor can correlate owned native kills and the
@@ -3222,6 +3391,22 @@ It records the current PS3 mapping: L1 aim, R1 rifle fire, L2+R2 Striker super.
 The supervisor verifies quotas and the Oracle transition; the driver cannot
 infer a kill from a disappearing target or an empty room. Start a new driver
 thread after a native client restart.
+
+`routes/crotas_end_abyss_spawn_clearance.md` bounds ordinary local clearance
+beside the Abyss spawn rock before a stationary HUD audit. It keeps the driver
+on the current floor and separates its observations from native ownership,
+membership, pose and field-publication checks. A brief empty view or a driver
+completion is not a kill or encounter-completion receipt.
+
+`routes/visual_semantics_crota_toggle_summon.md` bounds ordinary movement around
+the Finale checkpoint crystal into its gathering volume. It stops at a visible
+encounter change; the supervisor separately qualifies the bound Crota actor.
+It permits no fighting and does not establish a shield-stun or raid result.
+
+`routes/visual_semantics_crota_toggle_line_of_sight.md` bounds ordinary movement
+to an unobstructed view of the green "Crota, Son of Oryx"; the orange Swordbearer
+is a different recipient. The supervisor checks the original view and actual
+damage separately before starting a field contrast.
 
 `tools/input_examples/routes/mission_death_public_barrens.md` bounds a Garden's
 Spire public-area death check to one ordinary death and respawn. The supervisor
@@ -3540,7 +3725,10 @@ motion-history positions by the same XYZ delta, preserving their fourth words
 and center-of-mass offset, then updates the rendering cache. Half-unit and
 larger relocations survived ordinary walking; see the physics evidence linked
 in `notes/rpcs3-world-driving.md`. Actor discovery requires the transform row's owner handle to identify that
-row, excluding stale and adjacent copies of the same position. On Linux,
+row, excluding stale and adjacent copies of the same position. Even a sole
+nearby transform must agree with both full-generation player references; a
+teammate near a stale camera position cannot substitute for the owned player.
+The existing nearby-head limits still apply to that referenced transform. On Linux,
 `auto` finds the current component by the local owner handle and
 validates its body; this handles pool compaction during bubble loading.
 Multiple validated component copies referencing the same body are accepted;
@@ -3548,6 +3736,21 @@ distinct matching bodies are rejected as ambiguous.
 An explicit address can also be supplied. Mismatched owners or moving histories
 are rejected. The helper requires expected values and a new evidence file.
 PINE batches the writes but does not pause the guest CPU.
+
+For continuous **read-only** navigation telemetry, first discover the component
+while stationary, then reuse its explicit address and full owner generation:
+
+```sh
+python3 tools/rpcs3ctl.py memory actor --physics-component <component-address> \
+  --expect-owner <full-owner-handle> --observe-motion
+```
+
+This mode takes fresh actor poses around each body read and rechecks the full
+owner and component/body pointers. It never scans the arena or permits writes.
+`motion_observation.coherent=false` marks an unavailable position interval;
+retain its diagnostics. Moving histories do not imply a missing body, and this
+mode never establishes relocation readiness. Relocation's stationary, posture,
+expected-position and write-journal requirements remain unchanged.
 The journal records `write_call_returned` and, on failure, `failure_phase`.
 A `post-write verification failed` error means the write call returned before
 the subsequent pose/physics check failed; it is not a rejected pre-write guard.
@@ -3866,8 +4069,13 @@ out of `.d1`.
 decodes the known server `05` sensor framing. Record payloads remain opaque;
 `variant` is an identifier field, not a proven sensor-class name. Stream-start
 is not labeled a reset. The JSON includes packet counts, ownership maps,
-record keys/bit lengths and unique payload digests; unrecognized bodies remain
+record keys/bit lengths and unique legacy digests; unrecognized bodies remain
 explicitly `unparsed`.
+
+For `sensor_records(..., include_payload=True)`, `payload_sha256` hashes
+`bytes.fromhex(payload_hex)`, including low zero padding in the emitted
+MSB-aligned bytes. The legacy `sha256` field retains its historical digest of
+the record's unsigned bit value right-aligned in the same byte count.
 
 ```sh
 python3 tools/analyze_story_sensors.py \
@@ -4621,13 +4829,33 @@ telemetry and is not itself an authoritative write target.
 The level-one intro's65 shield /85 health baseline is also recognized, scaling
 to6500/8500. The same ownership and baseline checks apply.
 
+For source/receiver investigations, distinguish resource **slot stride**, an
+indexed type's **fixed size**, serialized **view offsets**, and actual live
+object/relative-array extent. The native resource resolver uses table+`0x30` to
+locate a slot, then applies masked forwarding. That stride alone does not bound
+the resolved object's storage. A type-index size likewise need not include
+trailing data: the exact equipment method-list writer appends at most two
+entries through config+`0x94`, inside its qualified 152-byte resource region,
+despite an indexed fixed size of 56. Prove bounds with the actual allocation,
+relative headers/counts and writer; do not silently remove a failed size guard.
+
+Keep handle and header domains separate. A positive owned-component header at
+`+0x14` is not the HUD API wrapper's resource/view pair at `+0/+4`. Negative asset
+references also require their source-qualified arithmetic-shift index and
+unsigned32 address-wrap rules; do not reuse a positive-component resolver as a
+general asset locator. The P12 bounded lookup qualified its owner/cache baseline
+but found no receiver after unsupported filters; this is not absence proof or
+a maximum-field effect. See [the exact P12 limitation](../progress_logs/2026-10-26-visual-semantics/infrastructure/p12-readonly-receiver-closure-005.json)
+and [the independent equipment writer bound](../progress_logs/2026-10-26-visual-semantics/equipment/re-world-stats-004/method-list-binding-receipt.json).
 
 For the Dark Within approach, `tools/rpcs3_dark_within.py --vitality-scale 100`
 explicitly enables the guarded diagnostic vitality helper after spawn. Use
 `--route tools/input_examples/routes/dark_within_wizard_approach.json` for the
 west-stair route: the office waypoint lies beyond the actual objective trigger.
 Route hops may specify `expect_signal` as `key:family:index`; verification is
-scoped to the selected launch and primary activity connection. `preserve_view:
+scoped to the selected launch and primary activity connection. The decoder checks
+the complete C08 envelope length; its opaque sender word may be nonzero in a
+paired session and is not an ownership check. `preserve_view:
 true` performs position-only relocation, useful when damage flinch prevents an
 angle write from settling. Heading then belongs to controller inputs. This
 eight-hop route was validated in completed AC/AD mission runs.
@@ -4655,11 +4883,17 @@ paired with the separately bounded damage-fraction probe above; neither mode is
 evidence of normal unassisted survival. Stop owned helper processes when the run
 ends.
 
-`rpcs3_mission_target.py` is a read-only current-unit lookup for the Gotra
+`rpcs3_mission_target.py` is a read-only entity/content-resource lookup for the Gotra
 instance (definition80cd0476), validated against its visible nameplate. It
 checks the current table generation and component owner, and refuses missing or
 ambiguous targets. This prevents treating an old boss spawn coordinate as the
 boss's current position.
+
+The imported `current_target()` result retains legacy keys `unit` and
+`unit_handle`. They identify the content resource reached through entity
+row+3c, whose header+4 is the entity definition and header+3c its owner.
+They do not identify the engine cUnit object. Applying cUnit member offsets
+requires a separate NPC binding; the target lookup does not supply one.
 
 `rpcs3_mission_aim.py --container NAME --control /run/OWNED/tools/rpcs3ctl.py --trace TRACE --selector HEX --bubble INDEX
 --owner OWNER --definition HASH --output-dir RUN/aim` aims the player camera at
@@ -5525,7 +5759,12 @@ analysis helpers, not replacement client interpreters. Unknown payloads stay
 explicit; candidate arrays do not specify desired population. See
 `notes/encounter-native-semantics.md` for native consumers, exact layouts,
 Crota/Devil's Lair contracts and the boundary between package mechanisms and
-reconstructed server policy. Independent fixtures run with:
+reconstructed server policy. Independent fixtures are included under `tools/tests/`.
+
+Conditional action `80802a17` exports `operator` from the signed byte at payload
+`+8` (0 `all`, 1 `any`). Reading a big-endian word would misdecode native bytes
+`01000000` as 16777216; the neighboring bytes have no established meaning. The
+original-tag regression fixture preserves predicates and both child branches.
 
 Entity definitions also export `component_bindings`: exact input and output
 resource/schema/offset views, component ordinals, and output channel ordinals
@@ -6552,6 +6791,14 @@ the actual offer. `reef_petra_quest_offer.md` records the ordinary approach and
 exact Welcome to the Reef text, whose references to Variks and the other NPCs
 are quest objectives rather than a different vendor identity.
 
+`tools/input_examples/routes/reef_cryptarch_visit.md` bounds a separate approach
+to Master Ives for the Welcome to the Reef introduction. It stops before the
+final dialogue action; the supervisor qualifies the actual `0388` request and
+quest-counter publication. Vendor proximity or opening alone is not credit.
+`reef_master_ives_measured_approach.json` records the later successful standing
+interaction pose. Replay still requires fresh owned-player physics and loaded
+Reef0; it establishes travel, with the dialogue action verified separately.
+
 ### Patrol terminal catalog
 
 `package_patrol_terminals.py` exports primary-scenario Patrol interaction
@@ -7556,6 +7803,11 @@ node set, and refuses unsupported costs, conditions or restrictions. Reproduce
 the catalog with `--fixture v2/internal/investment/testdata/talent_activation_sources.json`,
 `--output <policy.json>` and `--evidence <decoded-rows.json>`; the source contract
 is `captures/ps3/analysis/20261014-talent-upgrade-prerequisite-correction/source-contract.json`.
+The same output includes separate switch policies for qualified free,
+deterministic, single-step members of native same-set groups. Their own set is
+read at node+0x1c and is kept distinct from the activation's prerequisite set.
+Switch policies do not broaden the purchase-policy closure; unresolved costs,
+conditions, variable properties and sequential steps remain unsupported.
 
 `package_relic_talent_policies.py` inspects inventory puzzle grids against the
 exact table/grid hashes in `v2/internal/investment/talent_grids.json`. Pass
@@ -7605,6 +7857,13 @@ retains the normal identity, Current, loaded-floor and physics checks. Native
 ring occupancy, actual combat and terminal/reward evidence are separate from a
 successful route replay.
 
+For Moon, the 11 metre approach floor is supported but was inside an observed
+landing hazard in the October 28 semantics trials. Wait at the admitted spawn
+until the exact Warsat is grounded. The separate
+`moon_patrol_warsat_ghost_front.json` then reuses a measured alive interaction
+floor. Require a readable **Deploy Ghost** prompt and ordinary defense
+acknowledgement; a successful hop or Square input alone does not establish them.
+
 ## Offline mission dependency inventory
 
 `go run ./v2/cmd/mission-dependency-inventory` inventories every implemented
@@ -7642,12 +7901,16 @@ the schema, coverage and limitations.
 
 `collect_mission_domain_seeds.py` observes the existing game tests through a
 temporary Go source overlay. It changes no checked-in source and starts no
-server or emulator. Original events, definitions, test outcomes and fingerprints
-are bounded to 64 MiB/five minutes and remain ignored local trial state.
+server or emulator. Format 2 observes original opens, dispatches, Drain delivery
+attempts (including partial/failing calls) and Reload sources. Original events,
+definitions, test outcomes, exact snapshot fingerprints and command vectors are
+bounded to 256 MiB by default/five minutes and remain ignored local trial state.
+`--trace-limit-mib` accepts 1–1024 MiB; truncation exits unsuccessfully even if the
+Go tests pass, and replay refuses failed/truncated collections.
 
 ```sh
 python3 tools/collect_mission_domain_seeds.py \
-  --output-dir .d1/runlogs/<unique-label>/seeds
+  --output-dir .d1/runlogs/<unique-label>/seeds --trace-limit-mib 256
 go run ./v2/cmd/mission-state-explore \
   -seed-dir .d1/runlogs/<unique-label>/seeds \
   -output .d1/runlogs/<unique-label>/exploration.json \
@@ -7661,6 +7924,12 @@ client feasibility and show missing models and bounds. Same-ID retransmissions
 and durable restores must preserve original state; new-ID duplicate/reorder/wipe
 branches are diagnostics. They do not establish physical room access, native
 enemy/pickup production, DB rewards or exhaustive mission liveness.
+Original command issue/deadline times remain exact. Baselines compare complete
+snapshots and ordered delivery outcomes as well as state and emitted commands;
+emitted completion counts include subsequently drained output. Legacy collections
+are explicitly qualified as event-state/emission-only. Original reopened
+instances remain separately scoped restored prefixes rather than inferred cold
+lineages, and external store-fault injection is not simulated.
 
 The reusable `v2/internal/missionexplore` search engine refuses unknown constrained
 events and propagates unknown/bounded continuations instead of inventing
@@ -7668,6 +7937,26 @@ deadlocks. Historical Shadow door, Last Array progression and respawn source
 mutations prove discrimination of local fault controls. Read
 [`notes/offline-mission-exploration.md`](../notes/offline-mission-exploration.md)
 for state equality, explicit clocks, fixture scope, resource bounds and checks.
+The refreshed run and operation omission controls are recorded in
+[`progress_logs/2026-10-23-solvability-regression/replay/`](../progress_logs/2026-10-23-solvability-regression/replay/README.md).
+
+`mission-door-audit` reuses the same format 2 baselines for the independently
+reviewed gate groups and event contracts. Its 53 gameplay and six film rows keep
+unknown or adapter-owned boundaries explicit. Assumed successful gate endpoints
+remain assumptions; this audit does not establish full physical routes.
+
+```sh
+GOMAXPROCS=2 go run -p=2 ./v2/cmd/mission-door-audit \
+  -seed-dir <format2-seeds> -inventory <fresh-mission-inventory.json> \
+  -repo-root . -output <audit.json> -summary <audit.md>
+go test ./v2/internal/missiondoors ./v2/cmd/mission-door-audit
+```
+
+Read [`notes/assumed-door-audit.md`](../notes/assumed-door-audit.md) for the
+current contract scope. Diagnostic trials record actual perturbation indices
+and swapped events. A distinct current-scope continuation after fresh-ID
+duplicates preserves the original failed fixed suffix and logs each scope
+replacement; neither branch proves native re-admission.
 
 `population_source_prepare.py` creates a fresh raw dependency cohort for requested
 catalogs from an already manifest-selected package view. It checks the view's
@@ -8134,3 +8423,171 @@ Only candidate mission files are editable; evidence, coverage and evaluators
 must be immutable in the worker sandbox. Preserve existing production cues when
 evidence is incomplete. Focused tests:
 `python3 -m unittest tools.tests.test_encounter_audio_evidence`.
+
+### Isolated visual-semantics field fixture
+
+`visual_semantics_probe.py` installs `visual_semantics_probe.go.tmpl` into a
+disposable copy of the server source. It refuses the checkout containing the
+tool. Build that copy into the trial's private binary directory; the installer
+adds no production flag or HTTP route. Its request and receipt paths are fixed
+at compile time, and its manifest records the baseline and changed source hashes.
+
+```sh
+python3 tools/visual_semantics_probe.py \
+  --source-root /tmp/d1-visual-trial-source \
+  --source-digest '<qualified baseline digest>' \
+  --request-path /run/server/visual-probe/request.json \
+  --receipt-path /run/server/visual-probe/receipts.jsonl \
+  --manifest /tmp/d1-visual-trial-source/visual-probe-manifest.json
+```
+
+Write a request atomically with a unique `case_id`, an explicit unexpired
+`deadline_unix_milli`, and `scope: "activity"`. `action: "inspect"` records an
+actually ready primary's session, scene, clock and typed controller states.
+`capture` additionally requires that exact `expected_session_id`, `catalog`,
+`registry`, `family`, `sensor_name`, `domain`, and a new `baseline_id`.
+`publish` changes one existing JSON-pointer `field` to `value` in that captured
+baseline; `restore` republishes it. A source-qualified `setup` may install a
+complete typed display fixture, but is labelled qualification-only. Capture a
+new baseline after setup before running individual comparisons.
+
+The publication context uses the request deadline with a five-second cap on
+caller waiting. The queued receipt retains the explicit request deadline: expiry
+at guard admission refuses encryption and frozen retries. Processing admitted
+before expiry, including encryption and batch assembly, can finish later; expiry
+cannot recall pending bytes or bytes already handed to the transport.
+
+Supported typed activity domains are `objective`, `timer`, `sequence`, `music`,
+`hard_wipe`, `scoreboard`, `new_user`, `lifetime`, `performance`, and `object`.
+JSON pointers use the models' actual serialized names, including retained legacy
+keys such as `/Unknown2C` for objective `ShowTimer`. Pointer mutation never writes
+memory or bypasses a codec. The ready primary and baseline must retain the exact
+admission, Current, scene occurrence and sensor epoch. A changed unrelated field
+requires a restore or a newly qualified capture. The projector can normalize
+activation samples or generations; compare requested and committed states in the
+receipt and decode the original server trace before assigning a result.
+
+A private lane-specific adapter may register a typed `scope: "main"` domain in
+the isolated source. No main mutation is supplied by default. Preserve one
+controller owner per client, record A/B/A screenshots and packet/frame timing,
+and distinguish this diagnostic display fixture from earned gameplay progress.
+The receipt contains the actual running binary SHA256, source digest, request
+hash, publication counters and whole-write outcome. It is not visual acceptance.
+
+The [grouped device110 package](../progress_logs/2026-10-26-visual-semantics/infrastructure/actor-object-arguments109/runnable110/README.md)
+reuses this private writer for a bounded twelve-state channel0/1 comparison.
+Its observer, original-record decoder, real deployment preflight and one-controller
+caller keep native quantitative evidence separate from pixels. Initial empty
+physics targets are a bounded read-only prerequisite; ownership/source failures
+never authorize a field write or a blind retry.
+
+`inventory_js_semantics.cjs` refines an exhaustive lexical inventory with Acorn
+syntax trees for live mission scripts and account-service web JavaScript/ESM.
+Run it on a host with Acorn already installed, against the exact frozen source:
+
+```sh
+node tools/inventory_js_semantics.cjs \
+  --source-root /tmp/qualified-source \
+  --lexical-census /tmp/inventory/script-schema-symbols.jsonl \
+  --output-dir /tmp/inventory
+```
+
+It writes syntax occurrences, distinct file/binding candidates, literal domains,
+source hashes and parse-error coverage. Every occurrence retains its own Acorn
+ID and any matching original lexical IDs. Missing lexical joins remain counted;
+negative literals, regexes and templates can expose lexical-scanner limits.
+Computed dynamic properties remain explicit unknowns. Methods, source metadata,
+thresholds, content IDs and actual visible consumers still need lane review;
+neither repeated tokens nor literal comparisons are automatically visual cases.
+
+`inspect_cui_program.py` reads an already extracted PS3 1.24 `80802dd5` compiled
+CUI program. The caller must qualify that root class from extraction provenance;
+length and typed child arrays do not authenticate it. The tool performs no package
+extraction or emulator access:
+
+```sh
+python3 tools/inspect_cui_program.py /path/to/program.bin --output /tmp/program.json
+python3 -m unittest tools.tests.test_inspect_cui_program
+```
+
+It checks the declared resource length, signed relative offsets, allocation tag,
+duplicate counts, typed schemas and complete spans. Supported arrays are child
+programs (`80802cbc`, stride 8), component records (`80802c6d`, stride 16), shared
+path descriptors (`8080313a`, stride 8), path pairs (`808031cc`, stride 4), and
+bindings (`80802005`, stride 32). Native `0082999c` and `00881240`/`008814e0`
+distinguish each binding's source component/path at `+0`/`+4` from its destination
+at `+0xc`/`+0x10`. `0088cbe4`/`0088cc40`/`0088ce04` resolve a shared prefix followed
+by the inline final pair; `00755204` supplies the scope/property encoding.
+
+The output retains component indices, packed scope/property indices, signed
+arguments and the opaque final eight binding bytes. It does not assign property
+names, evaluate conversions or visibility, resolve arbitrary template graphs, or
+prove a loaded revision or visible output. The retained-window tests distinguish
+known contact Name/Level/Light paths and an independently registered text-widget
+destination. Source provenance and the bounded ClanTag result are in
+`progress_logs/2026-10-26-visual-semantics/identity/cui-binder-source001.json`.
+
+### Bounded travel on a reviewed floor segment
+
+`rpcs3_floor_travel.py` walks between two measured same-floor points using the
+existing ordinary heading/stick controls. It requires a fresh container,
+process/start-time, executable UUID, full player owner, exact activity selector,
+gameplay admission token, Current and live trace binding. The plan records both
+original point sources and their hashes. A source pin is provenance; review the
+floor and its prerequisites before running. The helper does no pathfinding,
+memory position writes, combat, interaction or mission-state repair.
+
+```sh
+python3 tools/rpcs3_floor_travel.py --host HOST --container EXACT_CID \
+  --control /run/ctl_runtime.py --trace RUN/client-control.jsonl \
+  --binding RUN/fresh-travel-binding.json --plan RUN/reviewed-floor.json \
+  --lease-path /home/USER/OWN_TRIAL/control-client.lock \
+  --stop-file RUN/stop-travel --output RUN/travel.jsonl --seconds 180
+```
+
+The binding contains `container`, `connection`, `admission_token` and `lifetime`
+(`process: [pid,start_ticks]`, `uuid`, `owner`). Use the same host flock path as
+all other controllers for that client. Create the stop file and await process
+exit/lease release before giving the route or measurement control. Each leg must
+show actual displacement, progress toward its reviewed endpoint, and newer
+original client frames on the same activity connection. Those frames alone do
+not establish sensor or combat progress. Look-only or blocked input fails immediately. A changed
+body, admission, activity, Current, stale stream or departure refuses further
+movement. A thin trace must retain every original client frame for that
+connection, including C08 kind6, plus the original Current, leave and admission
+rows. Do not manufacture timestamps or filter traffic and then weaken the guard.
+Lease loss also prevents further control and pad clearing into another owner's
+session. Stop/deadline checks precede each movement action and heading pulse.
+Normal SSH exit acknowledges release; transport failure or forced local-holder
+cleanup leaves remote release unknown. A subsequent controller must acquire the
+actual host lock before acting.
+The helper requests at most five minutes of travel and is not an unattended idle
+substitute; bounded transport/cleanup may finish after that deadline.
+
+Displacement and traffic alone do **not** qualify inactivity protection. Native
+gameplay keeps the older digital-change and analog-category timestamps; walking
+alone can leave the combined clock stale. For a bounded preparation window, add
+`--input-feedback`: each leg uses Select to inspect and close the objective view,
+then requires actual displacement and read-only native digital, analog and
+combined clock advances. The existing inactivity probe supplies executable,
+selected-user, gameplay-stage and timer-policy guards. A missed button sample,
+stale category, changed policy or probe refusal fails the leg; requested inputs
+are not treated as sampled inputs. Cached-clock fallback still leaves native
+ages unavailable. Qualify this mode under the current owner before exposing a
+second player to death, and keep its controller lease until the short measured
+sequence takes over. This changes no inactivity duration or policy. The earlier
+075 displacement-only controls remain historical travel checks, not evidence
+that either input category or the combined clock advanced.
+
+`rpcs3_load_gate.py` runs on a Linux container host before a short native trial's
+setup deadline. Pass the owned `--client`, `--environment`, exact native `--pid`
+and `--start`, expected `--ordinal`, actual `--client-ip`, own ordinary `--trace`,
+and fresh `--output`. The observed Current+0x90 is the Ordinal, not a general Index.
+It waits up to120 seconds for the first-person camera and advancing, recent BAP
+traffic scoped through per-connection client metadata, while holding process/start/
+executable identity and verifying the PINE peer. A published Current alone
+does not establish playable admission. Loading observations and refusals are
+retained; the helper sends no input or memory writes. Run the trial's full
+selected-player/owner/source qualification once after admission. An ownership or
+source failure there remains terminal; this gate does not retry it or start any
+experiment deadline while the world is loading.

@@ -1,0 +1,281 @@
+--- v2/v2/internal/bap/visual_semantics_rewards_fixture.go
++++ v3/v2/internal/bap/visual_semantics_rewards_fixture.go
+@@ -46,13 +46,35 @@
+ 	}
+ }
+ 
++// Ingress still calls visualProbeReady, which refuses any existing publisher.
++// The ordinary projector sets MissionPublishing and stages requested authority
++// before its delivery and writer guards run. Preserve every other readiness
++// condition here; the guard below checks the exact expected phase of authority.
++func visualRewardsPublicationReady(session *Session, core *selectedAccountCore) bool {
++	if session.closed.Load() || core == nil || core.Role != SelectedAccountPrimaryStream || !core.Published ||
++		!core.ClientSceneInitialized || core.PeerWithdrawn {
++		return false
++	}
++	wire := session.restorationWire()
++	if wire.current == nil || wire.current.Index < 0 || wire.current.Ordinal < 0 || wire.pendingScene != nil || wire.handoff && !wire.purgeReceived {
++		return false
++	}
++	player := core.Senses[core.primaryPlayerSensorKey()]
++	if player.Sequence == 0 || player.LoadEpoch != wire.sensorEpoch || player.PlayerState == nil ||
++		player.PlayerState.Core.ContentOrdinal != wire.current.Index>>3 || !player.PlayerState.Core.Ready() || !player.PlayerState.Core.Started() {
++		return false
++	}
++	clock, world := core.publicationGameplayClock()
++	return clock.started && !clock.stopped && world != 0 && clock.worldID == world
++}
++
+ // Caller holds the session lock, including at the real queued writer boundary.
+ func validateVisualRewardsScope(session *Session, core *selectedAccountCore, baseline visualProbeBaseline) error {
+ 	if baseline.Key != (StorySensorKey{storyCommonRegistry, 15, 0}) || baseline.Current.Index != 56 || baseline.Epoch != 0 ||
+ 		core == nil || core.Catalog != "restoration" || core.MissionGroupSlot != 0 ||
+ 		core.Join.Identity.AccountKey != visualRewardsAccountKey || core.Join.Identity.CharacterKey != visualRewardsCharacterKey ||
+ 		baseline.Activity == nil || baseline.Activity.owner != visualRewardsAccount+"/"+visualRewardsCharacter ||
+-		!visualProbeReady(session, core) {
++		!visualRewardsPublicationReady(session, core) {
+ 		return fmt.Errorf("Rewards trial requires its exact solo Restoration owner/current")
+ 	}
+ 	// Four sockets are this account's replication roles. Solo admission is
+@@ -216,6 +238,7 @@
+ type visualRewardsPublicationGuard struct {
+ 	Baseline visualProbeBaseline
+ 	Before   ActivityScoreboard
++	After    ActivityScoreboard
+ }
+ 
+ func (guard visualRewardsPublicationGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+@@ -229,7 +252,14 @@
+ 	if !ok {
+ 		return fmt.Errorf("Rewards writer lost its typed scoreboard")
+ 	}
+-	return visualRewardsControlled(guard.Before, current, true)
++	// Before preparation, only the captured authority is valid. Once this
++	// projector owns delivery, it has already staged the requested authority.
++	// A publishing flag with unrelated/prior authority does not pass.
++	expected := guard.Before
++	if core.MissionPublishing {
++		expected = guard.After
++	}
++	return visualRewardsControlled(expected, current, true)
+ }
+ 
+ func visualRewardsDesired(request visualSemanticsProbeRequest, baseline visualProbeBaseline, currentJSON []byte, result map[string]any) ([]byte, storyPublicationGuard, error) {
+@@ -262,5 +292,5 @@
+ 	result["qualification_only"] = request.Action == "setup"
+ 	result["reward_policy"] = "HUD vector only; no award, delivery, inventory, quest, progression or completion mutation"
+ 	blob, err := json.Marshal(desired)
+-	return blob, visualRewardsPublicationGuard{Baseline: baseline, Before: current}, err
+-}
++	return blob, visualRewardsPublicationGuard{Baseline: baseline, Before: current, After: desired}, err
++}
+--- /dev/null
++++ v3/v2/internal/bap/visual_semantics_rewards_projector_test.go
+@@ -0,0 +1,207 @@
++package bap
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"io"
++	"testing"
++	"time"
++)
++
++// Reuse the ordinary story delivery harness: prepare/commit speculatively,
++// enqueue an actual outbound batch, then invoke the real serialized writer.
++func TestVisualRewardsOrdinaryProjectorWriterLifecycle(t *testing.T) {
++	for _, change := range []string{"owned", "unrelated_pending_at_ingress", "unrelated_authority", "not_in_flight", "replaced_core", "current", "owner", "partial_write"} {
++		t.Run(change, func(t *testing.T) {
++			definition := activityDefinitions[restorationActivity]
++			scene, err := destinationPackageScene("restoration", 56)
++			if err != nil {
++				t.Fatal(err)
++			}
++			core := &selectedAccountCore{Catalog: "restoration", Selection: restorationActivity,
++				Definition: definition.Global, Role: SelectedAccountPrimaryStream}
++			if err := definition.Mission.InitializeScene(core, scene); err != nil {
++				t.Fatal(err)
++			}
++			core.Published, core.ClientSceneInitialized = true, true
++			core.Join.Identity.AccountKey, core.Join.Identity.CharacterKey = visualRewardsAccountKey, visualRewardsCharacterKey
++			core.Membership = initialSelectedAccountMembership(core.Join)
++			core.Senses = map[StorySensorKey]StorySenseRecord{core.primaryPlayerSensorKey(): {
++				Sequence: 1, PlayerState: &PlayerSensorState{Core: PlayerCore{ContentOrdinal: 7, Unknown08: true, Unknown09: true}},
++			}}
++			before := visualRewardsTestBoard(t, nil)
++			clock, err := newGameplayClock(700, 500)
++			if err != nil {
++				t.Fatal(err)
++			}
++			before.gameplayClock, before.ClockReference.Ticks = clock, 0
++			core.MissionAuthority[activityScoreboardKey] = before
++			core.MissionAuthority[StorySensorKey{storyCommonRegistry, 16, 3}] = visualResultsLifetimeFixture()
++			core.MissionAuthority[StorySensorKey{storyCommonRegistry, 17, 2}] = missionTimerState{missionCountdownState(0, 500)}
++			owned := visualRewardsTestOwned()
++			after, err := visualRewardsTransition("setup", before, before, owned)
++			if err != nil {
++				t.Fatal(err)
++			}
++			activity := &activityInstance{kind: definition.Kind, selection: restorationActivity, policy: &definition,
++				owner: visualRewardsAccount + "/" + visualRewardsCharacter}
++			connection := &storyPartialWriteConn{fail: change == "partial_write"}
++			session := &Session{selectedCore: core, selectedCoreOwned: true, activity: activity, restorationSocket: 1,
++				resourceJoinGeneration: 1, serviceToken: [8]byte{1}, outbound: make(chan outboundBatch, 8),
++				conn: connection, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
++			session.towerBubble.current = &bubbleReference{Ordinal: 56, Index: 56, Hash: 782826392, Kind: 1}
++			session.towerBubble.sensorSequence = 500
++			activity.sockets[0] = session
++			baseline := visualProbeBaseline{Session: session, Core: core, Activity: activity, Generation: 1,
++				Current: *session.towerBubble.current, Key: activityScoreboardKey, Domain: "rewards"}
++			guard := visualRewardsPublicationGuard{Baseline: baseline, Before: before, After: after}
++			if change == "unrelated_pending_at_ingress" {
++				core.MissionPublishing = true
++				fixture := &visualProbeFixture{}
++				_, err := fixture.applyActivity(visualSemanticsProbeRequest{Catalog: "restoration", Action: "capture"}, activity, session)
++				if !errors.Is(err, errVisualProbePending) || len(session.outbound) != 0 || connection.writes != 0 {
++					t.Fatal("unrelated pending publication passed actual ingress", err)
++				}
++				t.Log("actual ingress refused unrelated MissionPublishing before preparing or writing a row")
++				return
++			}
++			encoded, err := json.Marshal(after)
++			if err != nil {
++				t.Fatal(err)
++			}
++			typed, err := visualProbeTypedState("rewards", encoded)
++			if err != nil {
++				t.Fatal(err)
++			}
++			command := storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "scoreboard", Family: 15,
++				State: typed, PublicationGuard: guard}
++			ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
++			defer cancel()
++			done := make(chan error, 1)
++			go func() {
++				activity.mu.Lock()
++				defer activity.mu.Unlock()
++				done <- activity.projectStoryCommands(ctx, "private-rewards-projector-lifecycle", []storySensorCommand{command})
++			}()
++			batch := nextStoryBatch(t, ctx, session)
++			if !core.MissionPublishing {
++				t.Fatal("ordinary projector did not establish its real in-flight marker")
++			}
++			staged := core.MissionAuthority[activityScoreboardKey].(ActivityScoreboard)
++			if (*staged.Players)[0].Rewards == nil || len(*(*staged.Players)[0].Rewards) != 2 {
++				t.Fatal("ordinary projector did not speculatively retain the requested vector")
++			}
++			t.Log("real projector enqueued with MissionPublishing=true and requested two-item authority already staged")
++			session.mu.Lock()
++			switch change {
++			case "unrelated_authority":
++				core.MissionAuthority[activityScoreboardKey] = before
++			case "not_in_flight":
++				core.MissionPublishing = false
++			case "replaced_core":
++				replacement := *core
++				session.selectedCore = &replacement
++			case "current":
++				session.towerBubble.current.Index++
++			case "owner":
++				core.Join.Identity.CharacterKey++
++			}
++			session.mu.Unlock()
++			writeErr := finishStoryBatch(session, batch)
++			projectErr := <-done
++			if change == "owned" {
++				if writeErr != nil || projectErr != nil || connection.writes == 0 || !activity.storyApplied["private-rewards-projector-lifecycle"] {
++					t.Fatal("owned real projector/write failed", writeErr, projectErr)
++				}
++				var rewards int
++				for _, message := range batch.messages {
++					row, err := ParseSelectedAccountResponse(message.payload)
++					if err != nil {
++						t.Fatal(err)
++					}
++					if row.RowKind != SASensorAuthUpdate {
++						continue
++					}
++					stream, err := parseSensorInitializationRecords(row.Body)
++					if err != nil {
++						t.Fatal(err)
++					}
++					for _, record := range stream.Records {
++						if record.Key != activityScoreboardKey {
++							continue
++						}
++						decoded, _, err := parseActivityScoreboard(record.initialSensorRecord)
++						if err != nil || decoded.Players == nil || (*decoded.Players)[0].Rewards == nil {
++							t.Fatal("actual S05 payload omitted vector", err)
++						}
++						rewards = len(*(*decoded.Players)[0].Rewards)
++					}
++				}
++				if rewards != 2 {
++					t.Fatal("actual serialized S05 vector count differs", rewards)
++				}
++				t.Log("real whole writer succeeded; emitted S05 decodes exactly two rewards")
++				for _, step := range []struct {
++					action string
++					count  int
++				}{{"publish", 0}, {"restore", 2}} {
++					current := core.MissionAuthority[activityScoreboardKey].(ActivityScoreboard)
++					desired, err := visualRewardsTransition(step.action, after, current, owned)
++					if err != nil {
++						t.Fatal("real retained state cannot support next transition", step.action, err)
++					}
++					blob, err := json.Marshal(desired)
++					if err != nil {
++						t.Fatal(err)
++					}
++					state, err := visualProbeTypedState("rewards", blob)
++					if err != nil {
++						t.Fatal(err)
++					}
++					command.State = state
++					command.PublicationGuard = visualRewardsPublicationGuard{Baseline: baseline, Before: current, After: desired}
++					records, err := runEchoOptionalPublication(t, session, func(ctx context.Context) error {
++						activity.mu.Lock()
++						defer activity.mu.Unlock()
++						return activity.projectStoryCommands(ctx, "private-rewards-"+step.action, []storySensorCommand{command})
++					})
++					if err != nil {
++						t.Fatal("actual projector/writer rejected transition", step.action, err)
++					}
++					found := false
++					for _, record := range records {
++						if record.Key != activityScoreboardKey {
++							continue
++						}
++						board, _, err := parseActivityScoreboard(record.initialSensorRecord)
++						if err != nil || board.Players == nil {
++							t.Fatal("transition payload not independently parseable", err)
++						}
++						player := (*board.Players)[0]
++						count := 0
++						if player.Rewards != nil {
++							count = len(*player.Rewards)
++						} else if !player.ClearRewards {
++							t.Fatal("native rewards field absent instead of explicit empty")
++						}
++						if count != step.count {
++							t.Fatal("actual vector differs", step.action, count)
++						}
++						found = true
++					}
++					if !found {
++						t.Fatal("missing actual transition S05")
++					}
++					t.Logf("real projector/writer %s emitted native reward count%d", step.action, step.count)
++				}
++			} else if change == "partial_write" {
++				if !errors.Is(writeErr, io.ErrClosedPipe) || !errors.Is(projectErr, io.ErrClosedPipe) || activity.storyApplied["private-rewards-projector-lifecycle"] {
++					t.Fatal("partial transport acquired success", writeErr, projectErr)
++				}
++			} else if writeErr == nil || projectErr == nil || connection.writes != 0 || activity.storyApplied["private-rewards-projector-lifecycle"] {
++				t.Fatal("replaced/unrelated queued context reached transport", writeErr, projectErr, connection.writes)
++			}
++		})
++	}
++}

@@ -1,0 +1,32 @@
+=== RUN   TestPatrolReference303ActualSelectCharacterAndOwnBootstrapStable
+--- PASS: TestPatrolReference303ActualSelectCharacterAndOwnBootstrapStable (2.32s)
+=== RUN   TestPatrolReference303ActualAdmissionWholeWriterAndRestore
+2026/11/03 00:44:40 INFO mission instance created instance_id=cosmodrome-patrol-94a81aeac64f9f2dc1fb8e712eb29236 owner=pair-leader/pair-leader:generated-destination:titan-light8
+    visual_patrol_reference_test.go:54: publish mission service is not available yet: publication request scope changed
+--- FAIL: TestPatrolReference303ActualAdmissionWholeWriterAndRestore (3.74s)
+=== RUN   TestPatrolReference303RefusalsDoNotPublish
+=== RUN   TestPatrolReference303RefusalsDoNotPublish/uncertain
+2026/11/03 00:44:42 INFO mission instance created instance_id=cosmodrome-patrol-3291a8132c34e4088326cddfe021e771 owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestPatrolReference303RefusalsDoNotPublish/expired
+2026/11/03 00:44:45 INFO mission instance created instance_id=cosmodrome-patrol-fdeec55c5441946ce42cea0ebdb8fb01 owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestPatrolReference303RefusalsDoNotPublish/changed-generation
+2026/11/03 00:44:47 INFO mission instance created instance_id=cosmodrome-patrol-91190d8c0fda62d6ccac501c1c3745cc owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestPatrolReference303RefusalsDoNotPublish/changed-filter
+2026/11/03 00:44:50 INFO mission instance created instance_id=cosmodrome-patrol-edff276a8e0cf2c7163e95f743dd839b owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestPatrolReference303RefusalsDoNotPublish/foreign-host
+2026/11/03 00:44:53 INFO mission instance created instance_id=cosmodrome-patrol-77088d9d588780a172ce72bc351924ce owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestPatrolReference303RefusalsDoNotPublish/wrong-field
+2026/11/03 00:44:56 INFO mission instance created instance_id=cosmodrome-patrol-77c9b5bec9f347d96bf44e4d3118ea6e owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestPatrolReference303RefusalsDoNotPublish/invalid-value
+2026/11/03 00:44:59 INFO mission instance created instance_id=cosmodrome-patrol-9608977a540030d5741502c5bdec8fda owner=pair-leader/pair-leader:generated-destination:titan-light8
+--- PASS: TestPatrolReference303RefusalsDoNotPublish (18.60s)
+    --- PASS: TestPatrolReference303RefusalsDoNotPublish/uncertain (2.49s)
+    --- PASS: TestPatrolReference303RefusalsDoNotPublish/expired (2.50s)
+    --- PASS: TestPatrolReference303RefusalsDoNotPublish/changed-generation (2.69s)
+    --- PASS: TestPatrolReference303RefusalsDoNotPublish/changed-filter (2.79s)
+    --- PASS: TestPatrolReference303RefusalsDoNotPublish/foreign-host (3.16s)
+    --- PASS: TestPatrolReference303RefusalsDoNotPublish/wrong-field (2.97s)
+    --- PASS: TestPatrolReference303RefusalsDoNotPublish/invalid-value (1.99s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	25.124s
+FAIL

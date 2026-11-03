@@ -1,0 +1,78 @@
+{
+  "id": "cold-tower-actual-image-canary010",
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "actual server process init A",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "log": "server-A.log"
+    },
+    {
+      "name": "actual server process init B",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "log": "server-B.log"
+    },
+    {
+      "name": "actual server process init A2",
+      "returncode": 0,
+      "expected_returncode": 0,
+      "log": "server-A2.log"
+    },
+    {
+      "name": "actual server process init invalid",
+      "returncode": 2,
+      "expected_returncode": 2,
+      "log": "server-invalid.log"
+    },
+    {
+      "name": "actual server process init empty",
+      "returncode": 2,
+      "expected_returncode": 2,
+      "log": "server-empty.log"
+    },
+    {
+      "name": "actual client image imports/discover/stopped-status/flow-help/route-validation",
+      "returncode": 0,
+      "log": "client-cli.log"
+    }
+  ],
+  "server_image": "sha256:31551adaf068c1fc45797ad85a9f79e3343d13aea7401546c7d5458ba7008be7",
+  "client_image": "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+  "binary_sha256": "7a1819aed6db8d084015973cb57a61d0b45a424cf86dc53c4a071a39ebd5c9b5",
+  "tools_files_verified": 719,
+  "log_pins": [
+    {
+      "path": "client-cli.log",
+      "bytes": 1149,
+      "sha256": "806cf812fd764bc57252dfdfe16318676a7a8113a7d40843a2c46a325d8787d0"
+    },
+    {
+      "path": "server-A.log",
+      "bytes": 2961,
+      "sha256": "31fcedc535b4d6fed43eb0bc494d7b930f1ec7ca728a2d89a0db6976d78506ea"
+    },
+    {
+      "path": "server-A2.log",
+      "bytes": 2961,
+      "sha256": "31fcedc535b4d6fed43eb0bc494d7b930f1ec7ca728a2d89a0db6976d78506ea"
+    },
+    {
+      "path": "server-B.log",
+      "bytes": 2961,
+      "sha256": "31fcedc535b4d6fed43eb0bc494d7b930f1ec7ca728a2d89a0db6976d78506ea"
+    },
+    {
+      "path": "server-empty.log",
+      "bytes": 248,
+      "sha256": "98363e4445a430c1145cae4ca448242376ffaabc42762a98dafd108dd5fb264b"
+    },
+    {
+      "path": "server-invalid.log",
+      "bytes": 253,
+      "sha256": "581e2fcbda5c6d6ba82958d2b5ae00b5a033e3ebf31516163c7c141ec483472e"
+    }
+  ],
+  "scope": "Ephemeral network-none canary containers removed; no RPCS3 boot, game-server listener, DB write, controller input, live profile/cache mount or treatment."
+}

@@ -1,0 +1,113 @@
+// Private isolated trial source only; no model Marshal hook.
+package bap
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"log/slog"
+	"os"
+)
+
+var environmentTrialWorldTimeFixturePath = "/run/server/environment-world-time.json"
+
+type environmentTrialWorldTimeFixture struct {
+	Case                     string  `json:"case"`
+	ServiceTokenSHA256       string  `json:"service_token_sha256"`
+	ExpectedActivityIndex    int16   `json:"expected_activity_index"`
+	ExpectedInsertionPoint   int32   `json:"expected_insertion_point"`
+	ExpectedResourceChecksum uint32  `json:"expected_resource_checksum"`
+	ExpectedCachedWorldTime  uint64  `json:"expected_cached_world_time"`
+	ExpectedCachedBodySHA256 string  `json:"expected_cached_body_sha256"`
+	WorldServerTime          *uint64 `json:"world_server_time"`
+}
+
+// Called after the shared writer has reparsed/re-Marshaled rows and validated
+// its ordinary ownership receipts, but before framing, encryption or transport.
+func environmentTrialFinalizeWorldTime(message outboundMessage) ([]byte, error) {
+	if message.msgID != MsgSelectedAccountResp {
+		return message.payload, nil
+	}
+	response, err := ParseSelectedAccountResponse(message.payload)
+	if err != nil || response.RowKind != SAGlobalActivityState {
+		return message.payload, err
+	}
+	data, err := os.ReadFile(environmentTrialWorldTimeFixturePath)
+	if os.IsNotExist(err) {
+		return message.payload, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	response, err = environmentTrialApplyWorldTimeFixture(response, data)
+	if err != nil {
+		return nil, err
+	}
+	return response.Marshal(), nil
+}
+
+func environmentTrialApplyWorldTimeFixture(response SelectedAccountResponse, data []byte) (SelectedAccountResponse, error) {
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	var fixture environmentTrialWorldTimeFixture
+	if err := decoder.Decode(&fixture); err != nil {
+		return response, fmt.Errorf("private timestamp fixture decode: %w", err)
+	}
+	if err := decoder.Decode(new(any)); err != io.EOF {
+		return response, fmt.Errorf("private timestamp fixture has trailing data")
+	}
+	if fixture.Case == "" {
+		return response, fmt.Errorf("private timestamp fixture requires a case label")
+	}
+	if digest, err := hex.DecodeString(fixture.ServiceTokenSHA256); err != nil || len(digest) != sha256.Size {
+		return response, fmt.Errorf("private timestamp fixture requires a service-token digest")
+	}
+	token := sha256.Sum256(response.ServiceToken[:])
+	if hex.EncodeToString(token[:]) != fixture.ServiceTokenSHA256 {
+		return response, nil
+	}
+	if digest, err := hex.DecodeString(fixture.ExpectedCachedBodySHA256); err != nil || len(digest) != sha256.Size {
+		return response, fmt.Errorf("private timestamp fixture requires the cached body digest")
+	}
+	state, err := ParseGlobalActivityState(response.Body)
+	if err != nil {
+		return response, err
+	}
+	desired := fixture.ExpectedCachedWorldTime
+	if fixture.WorldServerTime != nil {
+		desired = *fixture.WorldServerTime
+	}
+	if state.ActiveActivityIndex != fixture.ExpectedActivityIndex || state.InsertionPoint != fixture.ExpectedInsertionPoint ||
+		state.ResourceChecksum != fixture.ExpectedResourceChecksum ||
+		state.WorldServerTime != fixture.ExpectedCachedWorldTime && state.WorldServerTime != desired {
+		return response, fmt.Errorf("private timestamp target changed scene or input time")
+	}
+	canonical, err := state.Marshal()
+	if err != nil || !bytes.Equal(canonical, response.Body) {
+		return response, fmt.Errorf("private timestamp S01 failed unchanged byte roundtrip")
+	}
+	input := state.WorldServerTime
+	state.WorldServerTime = fixture.ExpectedCachedWorldTime
+	baseline, err := state.Marshal()
+	if err != nil {
+		return response, err
+	}
+	digest := sha256.Sum256(baseline)
+	if hex.EncodeToString(digest[:]) != fixture.ExpectedCachedBodySHA256 {
+		return response, fmt.Errorf("private timestamp S01 changed outside the controlled field")
+	}
+	state.WorldServerTime = desired
+	response.Body, err = state.Marshal()
+	if err != nil {
+		return response, err
+	}
+	digest = sha256.Sum256(response.Body)
+	slog.Info("private timestamp final wire control", "case", fixture.Case,
+		"expected_cached_unix_seconds", fixture.ExpectedCachedWorldTime,
+		"input_body_unix_seconds", input, "wire_unix_seconds", desired,
+		"body_sha256", hex.EncodeToString(digest[:]), "core_snapshot_mutated", false)
+	return response, nil
+}

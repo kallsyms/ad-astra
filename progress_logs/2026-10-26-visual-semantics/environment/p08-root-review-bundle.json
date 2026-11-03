@@ -1,0 +1,833 @@
+{
+  "bundle_id": "environment-p08-sequence-001",
+  "sealed_utc": "2026-10-27T11:48:25.959961+00:00",
+  "review_status": "pending-root-review; no canonical case promotion by executor",
+  "canonical_case_ids": [
+    "presentation::SequenceSensorState.Marker",
+    "presentation::SequenceSensorState.StartTick",
+    "presentation::SequenceSensorState.Arguments",
+    "presentation::SequenceSensorState.Source",
+    "presentation::MusicSensorState.Arguments"
+  ],
+  "source_ids": {
+    "Marker": "sym_5dc2c0fb5a67e060246529bf",
+    "StartTick": "sym_465102ab343e18ce21e708ae",
+    "Arguments": "sym_0a50d131f4c28d5958a30621",
+    "Source": "sym_562cd7485e6c1c92514385b4",
+    "SequenceStoppedMarker255": "sym_4887828cde13cb403b15a04a",
+    "MusicArguments": "sym_268d77ae7a2c3ccc4152b72f"
+  },
+  "runtime": {
+    "server_binary_sha256": "b742a082ef237b651ba70f407040b03b0f84c484802cdeecd93bdbda932567ac",
+    "custom_rpcs3_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "game": "NPUB31202/01.24",
+    "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "renderer": "AMD Vulkan; LLVM PPU and SPU",
+    "client_pid": 133668,
+    "audio": "Private row3 Pulse Unix socket/null sink d1_p08, RPCS3 PID bound as sole uncorked sink input; no host/presentation audio."
+  },
+  "bindings": {
+    "activity": "restoration-ae5d2429da542c517fcab155db5bdbf7",
+    "catalog": "restoration",
+    "character_key": "200000000ef35ec8",
+    "current": {
+      "Ordinal": 56,
+      "Hash": 782826392,
+      "Index": 56,
+      "Kind": 1,
+      "Mode": 0
+    },
+    "epoch": 0,
+    "generation": 1,
+    "occurrence": 1,
+    "response_context": 206,
+    "selection": {
+      "ActivityHash": 3120351939,
+      "ActivityType": 1686739444
+    },
+    "sensor_clock": {
+      "Sequence": 4875,
+      "At": "2026-10-27T11:04:55.760969932Z",
+      "Frame": 0
+    },
+    "sensor_sequence": 4875,
+    "session_id": "activity-6189eb64-52e2-407d-89b6-6ce922490d46",
+    "tick_interval_milliseconds": 100
+  },
+  "controller": {
+    "catalog": "restoration",
+    "registry": "0de80b0d",
+    "family": 5,
+    "index": 3,
+    "name": "seq_d_o1_s01",
+    "schema": "808029a1"
+  },
+  "recording": {
+    "measured_video": "client/cue-controls-001.mkv",
+    "video_seconds": 25,
+    "video_fps": 20,
+    "original_audio_rate": 48000,
+    "original_audio_channels": 2,
+    "original_audio_codec": "pcm_s16le",
+    "recording_started_unix": 1793099582.583717,
+    "capture_command": [
+      "ffmpeg",
+      "-nostdin",
+      "-hide_banner",
+      "-thread_queue_size",
+      "1024",
+      "-f",
+      "x11grab",
+      "-framerate",
+      "20",
+      "-video_size",
+      "1280x720",
+      "-i",
+      ":99.0",
+      "-thread_queue_size",
+      "1024",
+      "-f",
+      "pulse",
+      "-server",
+      "unix:/run/p08-audio-001/native",
+      "-ac",
+      "2",
+      "-i",
+      "d1_p08.monitor",
+      "-t",
+      "25",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "veryfast",
+      "-crf",
+      "20",
+      "-pix_fmt",
+      "yuv420p",
+      "-c:a",
+      "pcm_s16le",
+      "-af",
+      "aresample=async=1:first_pts=0",
+      "/run/evidence/p08-sequence-001/client/cue-controls-001.mkv"
+    ],
+    "timeline_limit": "Video PTS and writer wall clock are distinct; capture start supplies bounded alignment, not a measured acoustic onset."
+  },
+  "actual_wire": {
+    "reader": "Actual ELF native descriptors, after outer reset+state-present bits; every target consumes exactly99bits; no Go reencoding used for wire result.",
+    "target_records": 12,
+    "outer_reset_bit": 1,
+    "arguments_count": 0,
+    "source_reference": {
+      "Registry": "811c9dc5",
+      "Family": -1,
+      "Index": -1
+    },
+    "identical_update_record_exactly_equal_to_start_record": true,
+    "events": [
+      {
+        "case_id": "ENV-P08-SEQ-001-QUAL-setup-stopped",
+        "role": "qualification",
+        "requested": {
+          "Arguments": null,
+          "Marker": 255,
+          "Source": {
+            "Family": -1,
+            "Index": -1,
+            "Registry": 2166136261
+          },
+          "StartTick": 423
+        },
+        "committed": {
+          "StartTick": -1,
+          "Marker": 255,
+          "Arguments": null,
+          "Source": {
+            "Registry": 2166136261,
+            "Family": -1,
+            "Index": -1
+          }
+        },
+        "wire_frame": 1290,
+        "wire_time_unix": 1793099465.65509,
+        "recording_seconds": -116.92862701416016,
+        "sequence": 3699,
+        "native": {
+          "StartTick": -1,
+          "Marker": 255,
+          "argument_count": 0,
+          "Arguments": [],
+          "Source": {
+            "Registry": "811c9dc5",
+            "Family": -1,
+            "Index": -1
+          }
+        },
+        "record_bits": 99,
+        "record_hex": "dfffffffffc811c9dc500fffe0",
+        "outer_reset_bit": 1
+      },
+      {
+        "case_id": "ENV-P08-SEQ-001-QUAL-start0",
+        "role": "qualification",
+        "requested": {
+          "Arguments": null,
+          "Marker": 0,
+          "Source": {
+            "Family": -1,
+            "Index": -1,
+            "Registry": 2166136261
+          },
+          "StartTick": -1
+        },
+        "committed": {
+          "StartTick": 3704,
+          "Marker": 0,
+          "Arguments": null,
+          "Source": {
+            "Registry": 2166136261,
+            "Family": -1,
+            "Index": -1
+          }
+        },
+        "wire_frame": 1292,
+        "wire_time_unix": 1793099466.161369,
+        "recording_seconds": -116.42234802246094,
+        "sequence": 3705,
+        "native": {
+          "StartTick": 3704,
+          "Marker": 0,
+          "argument_count": 0,
+          "Arguments": [],
+          "Source": {
+            "Registry": "811c9dc5",
+            "Family": -1,
+            "Index": -1
+          }
+        },
+        "record_bits": 99,
+        "record_hex": "e000039e000811c9dc500fffe0",
+        "outer_reset_bit": 1
+      },
+      {
+        "case_id": "ENV-P08-SEQ-001-setup-stopped",
+        "role": "setup",
+        "requested": {
+          "Arguments": null,
+          "Marker": 255,
+          "Source": {
+            "Family": -1,
+            "Index": -1,
+            "Registry": 2166136261
+          },
+          "StartTick": 3704
+        },
+        "committed": {
+          "StartTick": -1,
+          "Marker": 255,
+          "Arguments": null,
+          "Source": {
+            "Registry": 2166136261,
+            "Family": -1,
+            "Index": -1
+          }
+        },
+        "wire_frame": 1598,
+        "wire_time_unix": 1793099584.6541815,
+        "recording_seconds": 2.0704643726348877,
+        "sequence": 4889,
+        "native": {
+          "StartTick": -1,
+          "Marker": 255,
+          "argument_count": 0,
+          "Arguments": [],
+          "Source": {
+            "Registry": "811c9dc5",
+            "Family": -1,
+            "Index": -1
+          }
+        },
+        "record_bits": 99,
+        "record_hex": "dfffffffffc811c9dc500fffe0",
+        "outer_reset_bit": 1
+      },
+      {
+        "case_id": "ENV-P08-SEQ-001-start0",
+        "role": "measured-control",
+        "requested": {
+          "Arguments": null,
+          "Marker": 0,
+          "Source": {
+            "Family": -1,
+            "Index": -1,
+            "Registry": 2166136261
+          },
+          "StartTick": -1
+        },
+        "committed": {
+          "StartTick": 4893,
+          "Marker": 0,
+          "Arguments": null,
+          "Source": {
+            "Registry": 2166136261,
+            "Family": -1,
+            "Index": -1
+          }
+        },
+        "wire_frame": 1599,
+        "wire_time_unix": 1793099585.1497893,
+        "recording_seconds": 2.5660722255706787,
+        "sequence": 4894,
+        "native": {
+          "StartTick": 4893,
+          "Marker": 0,
+          "argument_count": 0,
+          "Arguments": [],
+          "Source": {
+            "Registry": "811c9dc5",
+            "Family": -1,
+            "Index": -1
+          }
+        },
+        "record_bits": 99,
+        "record_hex": "e00004c7400811c9dc500fffe0",
+        "outer_reset_bit": 1
+      },
+      {
+        "case_id": "ENV-P08-SEQ-001-identical0",
+        "role": "measured-control",
+        "requested": {
+          "Arguments": null,
+          "Marker": 0,
+          "Source": {
+            "Family": -1,
+            "Index": -1,
+            "Registry": 2166136261
+          },
+          "StartTick": 4893
+        },
+        "committed": {
+          "StartTick": 4893,
+          "Marker": 0,
+          "Arguments": null,
+          "Source": {
+            "Registry": 2166136261,
+            "Family": -1,
+            "Index": -1
+          }
+        },
+        "wire_frame": 1602,
+        "wire_time_unix": 1793099586.1539721,
+        "recording_seconds": 3.5702550411224365,
+        "sequence": 4904,
+        "native": {
+          "StartTick": 4893,
+          "Marker": 0,
+          "argument_count": 0,
+          "Arguments": [],
+          "Source": {
+            "Registry": "811c9dc5",
+            "Family": -1,
+            "Index": -1
+          }
+        },
+        "record_bits": 99,
+        "record_hex": "e00004c7400811c9dc500fffe0",
+        "outer_reset_bit": 1
+      },
+      {
+        "case_id": "ENV-P08-SEQ-001-stop255",
+        "role": "measured-control",
+        "requested": {
+          "Arguments": null,
+          "Marker": 255,
+          "Source": {
+            "Family": -1,
+            "Index": -1,
+            "Registry": 2166136261
+          },
+          "StartTick": 4893
+        },
+        "committed": {
+          "StartTick": -1,
+          "Marker": 255,
+          "Arguments": null,
+          "Source": {
+            "Registry": 2166136261,
+            "Family": -1,
+            "Index": -1
+          }
+        },
+        "wire_frame": 1604,
+        "wire_time_unix": 1793099587.1452608,
+        "recording_seconds": 4.561543703079224,
+        "sequence": 4914,
+        "native": {
+          "StartTick": -1,
+          "Marker": 255,
+          "argument_count": 0,
+          "Arguments": [],
+          "Source": {
+            "Registry": "811c9dc5",
+            "Family": -1,
+            "Index": -1
+          }
+        },
+        "record_bits": 99,
+        "record_hex": "dfffffffffc811c9dc500fffe0",
+        "outer_reset_bit": 1
+      },
+      {
+        "case_id": "ENV-P08-SEQ-001-restart0",
+        "role": "measured-control",
+        "requested": {
+          "Arguments": null,
+          "Marker": 0,
+          "Source": {
+            "Family": -1,
+            "Index": -1,
+            "Registry": 2166136261
+          },
+          "StartTick": -1
+        },
+        "committed": {
+          "StartTick": 4923,
+          "Marker": 0,
+          "Arguments": null,
+          "Source": {
+            "Registry": 2166136261,
+            "Family": -1,
+            "Index": -1
+          }
+        },
+        "wire_frame": 1606,
+        "wire_time_unix": 1793099588.153593,
+        "recording_seconds": 5.569875955581665,
+        "sequence": 4924,
+        "native": {
+          "StartTick": 4923,
+          "Marker": 0,
+          "argument_count": 0,
+          "Arguments": [],
+          "Source": {
+            "Registry": "811c9dc5",
+            "Family": -1,
+            "Index": -1
+          }
+        },
+        "record_bits": 99,
+        "record_hex": "e00004cec00811c9dc500fffe0",
+        "outer_reset_bit": 1
+      },
+      {
+        "case_id": "ENV-P08-SEQ-001-cleanup255",
+        "role": "measured-control",
+        "requested": {
+          "Arguments": null,
+          "Marker": 255,
+          "Source": {
+            "Family": -1,
+            "Index": -1,
+            "Registry": 2166136261
+          },
+          "StartTick": 4923
+        },
+        "committed": {
+          "StartTick": -1,
+          "Marker": 255,
+          "Arguments": null,
+          "Source": {
+            "Registry": 2166136261,
+            "Family": -1,
+            "Index": -1
+          }
+        },
+        "wire_frame": 1614,
+        "wire_time_unix": 1793099590.152937,
+        "recording_seconds": 7.5692198276519775,
+        "sequence": 4944,
+        "native": {
+          "StartTick": -1,
+          "Marker": 255,
+          "argument_count": 0,
+          "Arguments": [],
+          "Source": {
+            "Registry": "811c9dc5",
+            "Family": -1,
+            "Index": -1
+          }
+        },
+        "record_bits": 99,
+        "record_hex": "dfffffffffc811c9dc500fffe0",
+        "outer_reset_bit": 1
+      }
+    ]
+  },
+  "proposed_runtime_scopes": [
+    {
+      "case_id": "ENV-P08-SEQ-001-start-output",
+      "canonical_case_ids": [
+        "presentation::SequenceSensorState.Marker"
+      ],
+      "proposal": "Scoped sound/speaker/caption-presence correspondence for eligible start0 after255, with ordinary StartTick resampling as explicit covariate; not independent Marker-only or Tick-only proof.",
+      "status": "pending-root-review"
+    },
+    {
+      "case_id": "ENV-P08-SEQ-001-identical-retention",
+      "canonical_case_ids": [
+        "presentation::SequenceSensorState.Marker",
+        "presentation::SequenceSensorState.StartTick"
+      ],
+      "proposal": "Same marker retains exact99-bit record/StartTick4893 while outer sequence advances4894\u21924904; no immediate acoustic-prefix repeat in declared post-identical window. No runtime child-handle read.",
+      "status": "pending-root-review"
+    },
+    {
+      "case_id": "ENV-P08-SEQ-001-stop-continuation",
+      "canonical_case_ids": [
+        "presentation::SequenceSensorState.Marker"
+      ],
+      "proposal": "Marker255/-1 packets sent and restored. Immediate mute/child-stop semantics remain inconclusive; caption/speaker persisted and matching material recurred in passive tail.",
+      "status": "inconclusive"
+    }
+  ],
+  "audio_analysis": {
+    "comparison": "client/p08-audio-comparison-001.json",
+    "reproduction_script": "client/p08-audio-correlation-001.py",
+    "template_recording": "client/ordinary-landing-001.mkv",
+    "template_video_seconds": [
+      70,
+      71
+    ],
+    "derived_pcm": "FFmpeg default -ac1 downmix, -ar16000, pcm_s16le; exact derived inputs preserved. Do not assume an unspecified channel matrix.",
+    "signal_math": "float64 PCM/32768; fourth-order causal300..3500Hz Butterworth; template mean removed; normalized FFT cross-correlation using sliding query energy.",
+    "independent_recompute": "FFT-energy reproduction agrees with original direct-convolution outputs to floating-point precision.",
+    "peaks": {
+      "pre-start-null": {
+        "candidate_template_start": 0.2910625,
+        "normalized_correlation": 0.07230245541713319,
+        "scan_start_times": [
+          0,
+          1.5
+        ]
+      },
+      "fresh-start-window": {
+        "candidate_template_start": 3.0738125,
+        "normalized_correlation": 0.9768115431379651,
+        "scan_start_times": [
+          2.6,
+          3.8
+        ]
+      },
+      "post-identical-window": {
+        "candidate_template_start": 4.24775,
+        "normalized_correlation": 0.08412905381054891,
+        "scan_start_times": [
+          3.6,
+          4.5
+        ]
+      },
+      "post-restart-window": {
+        "candidate_template_start": 6.8245,
+        "normalized_correlation": -0.17258353158988005,
+        "scan_start_times": [
+          5.6,
+          7.0
+        ]
+      },
+      "passive-tail": {
+        "candidate_template_start": 11.8205,
+        "normalized_correlation": 0.9949182239572145,
+        "scan_start_times": [
+          8,
+          23.9
+        ]
+      }
+    },
+    "attribution_limit": "Template alignments are not acoustic onset. Late repetition is not assigned to restart, final255 or any child handle/cue without provenance."
+  },
+  "visual_observations": {
+    "baseline1s": "No GHOST overlay; intermittent scene corruption already present before first measured start.",
+    "start3_1s": "GHOST overlay and yellow caption pixels present.",
+    "identical4_1s": "GHOST/caption persist.",
+    "stop5_1s": "GHOST/caption persist about0.54s afterstop.",
+    "restart6_1s": "GHOST/caption remain; not independent evidence of new child start.",
+    "cleanup8_6s": "GHOST/caption remain about1.03s afterfinal255.",
+    "tail12_3s": "GHOST/caption still present about4.73s afterfinal255.",
+    "tail24s": "GHOST/caption absent in this sampled frame; no fitted exact end time.",
+    "text_limit": "Existing Your Subclass tutorial panel occludes caption text; no readable-line identity claim.",
+    "renderer_limit": "Intermittent custom-renderer texture corruption predates first measured start and persists across states; no world/lighting effect claim."
+  },
+  "source_limit": {
+    "callback": "00c8e164 compares marker; cleanup when changed is gated by native byte+130; can clear+128/+12c and invokes0013f4b8, then copies authority. Marker255 skips new activation path.",
+    "boundary": "Runtime value/role of+130 and actual downstream child/audio handle were not read. Immediate release helper body only partially exported; no inferred universal child-mute semantics."
+  },
+  "independent_cases_not_run": [
+    "presentation::SequenceSensorState.StartTick",
+    "presentation::SequenceSensorState.Arguments",
+    "presentation::SequenceSensorState.Source",
+    "presentation::MusicSensorState.Arguments"
+  ],
+  "other_limits": [
+    "Fresh start/stop normally resamples or clears StartTick; no false one-field A/B/A.",
+    "Outer reset bit stayed1; no independent reset semantics claim.",
+    "Audio input playback was not available to the model; actual recordings/Pulse process binding and numeric waveform evidence are preserved rather than claimed listening.",
+    "No combat, rewards, mission completion or new serving source/build.",
+    "P12 remains not-run."
+  ],
+  "teardown": "Owned RPCS3/server/Pulse stopped; native subtitle preference restored to Language-Based(Default), profile bytes and launchers restored; original source DB untouched;157373-byte old journal prefix verified byte-identical.",
+  "artifacts": [
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/preparation-receipt.json",
+      "role": "original capture or preparation/teardown receipt",
+      "bytes": 1816,
+      "sha256": "2948ddc4bd0bdfc0de9f73aa0118dc5797fd32e8f8898d43c0eff18b303853d3"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/closed-receipt.json",
+      "role": "original capture or preparation/teardown receipt",
+      "bytes": 1726,
+      "sha256": "1977b003b463e486872b97596b6ca25f9b6afd62d694be1e8b12733cf2b79fdb"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/server/closed/decrypted_bap.jsonl",
+      "role": "original capture or preparation/teardown receipt",
+      "bytes": 1082634,
+      "sha256": "0a60126eff6ba5070b1a9ab5b3f15cbd21d3d137918c555eb93a9b9ff7c80727"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/server/closed/probe-appended-original.jsonl",
+      "role": "original capture or preparation/teardown receipt",
+      "bytes": 62922,
+      "sha256": "06999d904bca0fbeee16eea10334b278eee1df2a509d119e85bd2c5356a05d37"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/ordinary-landing-001.mkv",
+      "role": "original capture or preparation/teardown receipt",
+      "bytes": 48103362,
+      "sha256": "d4860a5c5b91b8b7274c6864debe8915017c97f54afae1cf7f3fdb90dd4b94cb"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/cue-qualification-001.mkv",
+      "role": "original capture or preparation/teardown receipt",
+      "bytes": 15229475,
+      "sha256": "10c6f917b80f755670c3e9dc7ef060cfdc7529b990b77f80cc5ee9af4ac12c21"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/cue-controls-001.mkv",
+      "role": "original capture or preparation/teardown receipt",
+      "bytes": 19626909,
+      "sha256": "abe4b6e563b52feb7f6bc2b7eb8314950079e536bf8c5669f27d4bfcdb51a5ce"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/ordinary-landing-001.capture.json",
+      "role": "original capture or preparation/teardown receipt",
+      "bytes": 846,
+      "sha256": "d7f1956152cdaf6fd64aaef258cb8306bd120a93e5996d92429da61ce295893b"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/cue-controls-001.capture.json",
+      "role": "original capture or preparation/teardown receipt",
+      "bytes": 715,
+      "sha256": "7e9c5a6e218d7026879754b898cf80748c0d681c466affdad87bcd16c4edcc0e"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/cue-qualification-001.capture.json",
+      "role": "original capture or preparation/teardown receipt",
+      "bytes": 721,
+      "sha256": "29b0262fa469182f551d9a0a3561f2e5c4d15357ed37eaf5dab6c4d81c269114"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/control-owner-before-001.json",
+      "role": "original capture or preparation/teardown receipt",
+      "bytes": 625,
+      "sha256": "0dd1d9e72e5cf0e9d64e7f5e93fa567085665e5130fd916b61e4e8420bca2d00"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/pulse-native-preflight-001.json",
+      "role": "original capture or preparation/teardown receipt",
+      "bytes": 3615,
+      "sha256": "adfe0cb1c4a577a18dca145c9c2abe4d1e88ae0927e9b2bc52af2db3c441f639"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/subtitles-enabled-selected-001.png",
+      "role": "original full-frame rpcs3ctl screenshot",
+      "bytes": 446225,
+      "sha256": "b07d0efc414a8bcec2738ae094f50880090c049f5208dabab8dc903aca293fea"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/cue-qualification-001.png",
+      "role": "original full-frame rpcs3ctl screenshot",
+      "bytes": 1019480,
+      "sha256": "1fc8a5055c22afc3246a440cc6f404975b23d25fd410a8daff991fa5a8dbcfee"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/after-controls-001.png",
+      "role": "original full-frame rpcs3ctl screenshot",
+      "bytes": 1061272,
+      "sha256": "b3b5064b2e03a1a58ba2b031a3fdbe0d71b8fa744a4bfea4e597fdc9e15df562"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/subtitle-cleanup-default-selected-001.png",
+      "role": "original full-frame rpcs3ctl screenshot",
+      "bytes": 447098,
+      "sha256": "e3dc249138c413b6713c9aa69dc13f63f83c953628a4a62673cfdc8def4a0d62"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/control-frame-baseline.png",
+      "role": "full-frame still decoded from original measured video; not a separate screenshot capture",
+      "bytes": 1408326,
+      "sha256": "dbc694e44629936d49209bab63d829eed422cb532848573c91e7e1501919ccb5"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/control-frame-start0.png",
+      "role": "full-frame still decoded from original measured video; not a separate screenshot capture",
+      "bytes": 1336037,
+      "sha256": "296e68389283d2bb1ac90327a8077a2984a022ce7f0f88de9850afeee9416a08"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/control-frame-identical0.png",
+      "role": "full-frame still decoded from original measured video; not a separate screenshot capture",
+      "bytes": 1488066,
+      "sha256": "047cd505ca15fe79d1061b233447728c1b92cb2ae95c019d7d66cf759fca0a75"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/control-frame-stop255.png",
+      "role": "full-frame still decoded from original measured video; not a separate screenshot capture",
+      "bytes": 1368294,
+      "sha256": "c6ac8689257769be04f38381a5255154535c046676cdcb5d47f3dbda2b44fd83"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/control-frame-restart0.png",
+      "role": "full-frame still decoded from original measured video; not a separate screenshot capture",
+      "bytes": 1439629,
+      "sha256": "49aa04e55280408e03630f2860a2ccfff295b2795b3a86312264ee022e484c32"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/control-frame-cleanup255.png",
+      "role": "full-frame still decoded from original measured video; not a separate screenshot capture",
+      "bytes": 1238820,
+      "sha256": "68c61cefe925bcda8f37532a676d25edc021671eed657f4ba268545f035e4781"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/control-frame-tail12.png",
+      "role": "full-frame still decoded from original measured video; not a separate screenshot capture",
+      "bytes": 1482270,
+      "sha256": "9ad2c58c27ba8e702336d0b81b715d25e3272b8fe1b89a50f092200647d0a7f8"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/control-frame-tail24.png",
+      "role": "full-frame still decoded from original measured video; not a separate screenshot capture",
+      "bytes": 1207546,
+      "sha256": "ca8540a71ae0e5fe14eb63df3426d3a393f60785027d095d914245e096aa753a"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/server/closed/p08-native-f5-records-001.json",
+      "role": "derived analysis/review/compact listening evidence; original recordings retained",
+      "bytes": 23364,
+      "sha256": "39b5cb556ca1138182c1618cf3ba832c0acd34bd498842391ff14b77ad74b50f"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/server/cue-control-timeline-001.jsonl",
+      "role": "derived analysis/review/compact listening evidence; original recordings retained",
+      "bytes": 36125,
+      "sha256": "3ad4160a03dc46e7fbfb1c9228fa75ad9219275b8addef7b607f999f0b97447e"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/server/cue-qualification-timeline-001.jsonl",
+      "role": "derived analysis/review/compact listening evidence; original recordings retained",
+      "bytes": 23064,
+      "sha256": "9c4ca5d67d6365b9ab9c6194126a4f4b6893b723fdc1ef2c15c690dd12959cb7"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/control-owner-after-tool-output-001.json",
+      "role": "derived analysis/review/compact listening evidence; original recordings retained",
+      "bytes": 1352,
+      "sha256": "da8ef84472ffb670b3c1f8f1027853c5e1dcf3598955e4bb8742789d20785b65"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/p08-audio-comparison-001.json",
+      "role": "derived analysis/review/compact listening evidence; original recordings retained",
+      "bytes": 5743,
+      "sha256": "2ed6b80c52ccc9900efb9f7b72010c638fcc36eb6f359098ab1e659e11500394"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/p08-audio-correlation-001.py",
+      "role": "derived analysis/review/compact listening evidence; original recordings retained",
+      "bytes": 2073,
+      "sha256": "be1452a53d2ebfb6ada17578008681dc1ae9e3080130431619b21f5f85adbb4b"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/ordinary-landing-001.mono16k.wav",
+      "role": "derived analysis/review/compact listening evidence; original recordings retained",
+      "bytes": 3840078,
+      "sha256": "a42df681523d38df600e4fcea086cfe5e1c75472d17910f2214e530b7284c137"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/cue-controls-001.mono16k.wav",
+      "role": "derived analysis/review/compact listening evidence; original recordings retained",
+      "bytes": 800078,
+      "sha256": "30ee29df07a8ea575f962a1eed2ae5c12142dc88ba1fdda00524daa7cf00c7b8"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/ordinary-template70-71-001.wav",
+      "role": "derived analysis/review/compact listening evidence; original recordings retained",
+      "bytes": 192078,
+      "sha256": "c1b491f8f23410534cc558bbd9c3281fdfd74bb7d94d8549a7c48f4160a4b506"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/cue-controls-listen-001.mp3",
+      "role": "derived analysis/review/compact listening evidence; original recordings retained",
+      "bytes": 200873,
+      "sha256": "8a86a736d3e72fb3a7417b522ae0480c541160fca9440b0c72c583bb27cc07cf"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/ordinary-cue-listen70-76-001.mp3",
+      "role": "derived analysis/review/compact listening evidence; original recordings retained",
+      "bytes": 48736,
+      "sha256": "0978bbc5669250d78ca6fd0b7a293eea7d0cb0358d5505391c05d6fd7cada56b"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/audio-analysis-ffmpeg-version.txt",
+      "role": "derived analysis/review/compact listening evidence; original recordings retained",
+      "bytes": 1838,
+      "sha256": "5b320c97f515e79171f10a2147d875ffb6b14bd2b25681047b73c46fe0a527ee"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/p08-full-decode-checks.json",
+      "role": "derived analysis/review/compact listening evidence; original recordings retained",
+      "bytes": 1893,
+      "sha256": "cce1cbee6fa94b2a57234a026088f2d3e8cb818d96b02b835ef09a8f1955d19d"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/cue-controls-contact-sheet-001.jpg",
+      "role": "derived analysis/review/compact listening evidence; original recordings retained",
+      "bytes": 364066,
+      "sha256": "8b2c328ac23eb6e5a8b69fd7916df374ce7fa83d236e3450f785e0234e50f363"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/cue-passive-tail-review-001.jpg",
+      "role": "derived analysis/review/compact listening evidence; original recordings retained",
+      "bytes": 117387,
+      "sha256": "31cb7b479760f4c32b1b91d53b50477111fd682e7aaef42db910af15c7c05ef7"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/server/native/marker-callback-c8e164.txt",
+      "role": "bounded original-ELF byte disassembly; immediate release body intentionally partial",
+      "bytes": 2702,
+      "sha256": "c73d746892d8d503dd9edda0f4de69b12fa6cdb0d28f5a6d7bd434a66b7db212"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/server/native/marker-callback-tail-c8e280.txt",
+      "role": "bounded original-ELF byte disassembly; immediate release body intentionally partial",
+      "bytes": 1617,
+      "sha256": "60b499ad9e12e4257ee4828c38427e5db2abbac25e8d24a1007f0400d264552b"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/server/native/immediate-release-13f4b8.txt",
+      "role": "bounded original-ELF byte disassembly; immediate release body intentionally partial",
+      "bytes": 1173,
+      "sha256": "31ff687208f44106a32240ed126d2fb51af8d5195895b748709150135c6435b6"
+    }
+  ]
+}

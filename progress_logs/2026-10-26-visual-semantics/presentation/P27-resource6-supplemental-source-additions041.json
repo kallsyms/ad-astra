@@ -1,0 +1,67 @@
+{
+  "id": "P27-resource6-supplemental-source-additions041",
+  "status": "supplemental current-source inventory only; no frozen census or visual grade change",
+  "source_sha256": "28429e745c245356221a70b0b0e16b1f4aab14740b67e9bd9912d9243b539c9f",
+  "id_algorithm": "tools/source-symbol-inventory/main.go stableID: go|file|struct_field|owner|name|line|column|fieldOrdinal, SHA256 first12bytes",
+  "collector_sha256": "5f36353c845e4601a425301f7caf02bf7b5edb002a3784bdb60de86fad75db8f",
+  "fields": [
+    {
+      "source_id": "sym_ab8e3413c7297505f5b11794",
+      "canonical": "ResourceDetailsLink.Unknown00",
+      "source": "internal/bapwire/resource_details.go",
+      "line": 8,
+      "column": 2,
+      "field_ordinal": 0,
+      "native_source_contract": null,
+      "meaning_status": "neutral_unknown",
+      "dynamic_result": "not_run",
+      "visual_grade": null
+    },
+    {
+      "source_id": "sym_f150d0a581cf7b68b5e8730b",
+      "canonical": "ResourceDetailsLink.TargetKey",
+      "source": "internal/bapwire/resource_details.go",
+      "line": 9,
+      "column": 2,
+      "field_ordinal": 1,
+      "native_source_contract": "Mandatory64-bit selector used by native007a6778 as the6/class1 lookup key.",
+      "meaning_status": "source_qualified_current_addition",
+      "dynamic_result": "not_run",
+      "visual_grade": null
+    },
+    {
+      "source_id": "sym_dd6427354b2ef295cec8f649",
+      "canonical": "ResourcePlayerDetails.Unknown00",
+      "source": "internal/bapwire/resource_details.go",
+      "line": 22,
+      "column": 2,
+      "field_ordinal": 0,
+      "native_source_contract": null,
+      "meaning_status": "neutral_unknown",
+      "dynamic_result": "not_run",
+      "visual_grade": null
+    },
+    {
+      "source_id": "sym_6d2128f6d436a4b0b89584e1",
+      "canonical": "ResourcePlayerDetails.Roster",
+      "source": "internal/bapwire/resource_details.go",
+      "line": 23,
+      "column": 2,
+      "field_ordinal": 1,
+      "native_source_contract": "Optional existing80801927 roster carried at native details+8 into the source-qualified Fireteam Members model.",
+      "meaning_status": "source_qualified_current_addition",
+      "dynamic_result": "not_run",
+      "visual_grade": null
+    }
+  ],
+  "native_evidence": [
+    "presentation/P27-kind6-provider031.json",
+    "internal/bapwire/testdata/resource-details-native.json"
+  ],
+  "future_actual_recipient_evidence": "Pending ordinary resource6 publication/visibleName160 trial; no grade inherited from original primary field160.",
+  "frozen_denominators_held": {
+    "source_ids": 8599,
+    "named_cases": 338
+  },
+  "no_master_or_owner_census_regeneration": true
+}

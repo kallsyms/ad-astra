@@ -1,0 +1,133 @@
+{
+  "status": "Native before/after attachment observation; no field-name acceptance",
+  "program_sha256": "79ebc52cf224e071c8fc06b95d88eef4213d66ab5ac747fe10d92a9500ee5681",
+  "width": 1024,
+  "height": 624,
+  "stencil_test_enabled": false,
+  "stencil_changed_pixels": 0,
+  "stencil_changed_bounds": null,
+  "depth": {
+    "Vulkan_format": 130,
+    "raw_four_byte_changed_pixels": 0,
+    "changed_bounds": null,
+    "interpretation": "Exact native aspect bytes compared; no numeric depth unpacking assumed."
+  },
+  "colors": {
+    "color-a": {
+      "Vulkan_format": 44,
+      "bpp": 4,
+      "raw_texel_changed_pixels": 341,
+      "raw_changed_bounds": [
+        502,
+        99,
+        535,
+        134
+      ],
+      "finite_RGB_changed_pixels": 341,
+      "changed_bounds": [
+        502,
+        99,
+        535,
+        134
+      ],
+      "nonfinite_before_or_after_pixels": 0,
+      "maximum_absolute_component_delta": 0.40784311294555664
+    },
+    "color-b": {
+      "Vulkan_format": 44,
+      "bpp": 4,
+      "raw_texel_changed_pixels": 338,
+      "raw_changed_bounds": [
+        502,
+        99,
+        535,
+        134
+      ],
+      "finite_RGB_changed_pixels": 338,
+      "changed_bounds": [
+        502,
+        99,
+        535,
+        134
+      ],
+      "nonfinite_before_or_after_pixels": 0,
+      "maximum_absolute_component_delta": 0.14117646217346191
+    }
+  },
+  "files": [
+    {
+      "file": "pre-color-a.raw",
+      "bytes": 2555904,
+      "sha256": "f0499ec10de09063186302479c63f77304839196853a1000497639f8f07bb08a",
+      "mtime_ns": 1793502713633027321
+    },
+    {
+      "file": "pre-color-b.raw",
+      "bytes": 2555904,
+      "sha256": "621e46bec67ae01f1dea6110c719dc4f4b96c1eab90793d220bc46846731a429",
+      "mtime_ns": 1793502713634027372
+    },
+    {
+      "file": "pre-depth.raw",
+      "bytes": 2555904,
+      "sha256": "57323397afcb6c831036f31e267f15b06d8fbf1455d233d36a5205ac2aee0338",
+      "mtime_ns": 1793502713635027423
+    },
+    {
+      "file": "pre-stencil.raw",
+      "bytes": 638976,
+      "sha256": "c6f352aa0b994f30c097979290f5c2577ae5457fea68c821c3110b95e35ce921",
+      "mtime_ns": 1793502713636027474
+    },
+    {
+      "file": "post-color-a.raw",
+      "bytes": 2555904,
+      "sha256": "f02fc56b63edb3806bcf6c7f3ada76d1e3486e032601aa17365658797748ab7b",
+      "mtime_ns": 1793502713636027474
+    },
+    {
+      "file": "post-color-b.raw",
+      "bytes": 2555904,
+      "sha256": "0a829da67a2a7ba85f5b23facb6ecdfcf694eeacbeec280d8fc1fc6d427ba324",
+      "mtime_ns": 1793502713637027526
+    },
+    {
+      "file": "post-depth.raw",
+      "bytes": 2555904,
+      "sha256": "57323397afcb6c831036f31e267f15b06d8fbf1455d233d36a5205ac2aee0338",
+      "mtime_ns": 1793502713638027577
+    },
+    {
+      "file": "post-stencil.raw",
+      "bytes": 638976,
+      "sha256": "c6f352aa0b994f30c097979290f5c2577ae5457fea68c821c3110b95e35ce921",
+      "mtime_ns": 1793502713639027628
+    }
+  ],
+  "capture_iteration": {
+    "ordinal": 161,
+    "log_line": 2288,
+    "notice": "\u00b7! 0:00:27.697560 {RSX [0x1000d2a0]} RSX: D1 selected Hair2 attachments: complete=1 draw=35 aspects=8 bytes=20971520",
+    "actual_renderer": "\u00b7! 0:00:00.813772 RSX: Vulkan: Renderer initialized on device 'AMD Radeon Graphics (RADV GFX1201)'",
+    "source": "rsx_replay.cpp:180..245 emits one loop-start context attribute at 187 per iteration; source SHA 60ec9cefa8a154b4df9601f59101d30a9259933b56e08b40a51ccacb3a99f964",
+    "limit": "Ordinal counts source replay iterations, not original gameplay frames or final display equivalence."
+  },
+  "limits": [
+    "Replayed capture with instrumented synchronization; original-frame equivalence is not assumed.",
+    "No HairColor field was changed; a selected-draw output region is not a visual name pass.",
+    "The frame has a retained depth/stencil clear but no matching retained color clear.",
+    "The derivative changes a shared program also used later at 10513; only first application 10284 is selected. No full-frame attribution.",
+    "Native buffer previews use direct format decoding and clipping to 0..1, without final composition or tone mapping."
+  ],
+  "versions": {
+    "numpy": "1.26.4",
+    "matplotlib": "3.6.3"
+  },
+  "nearest_pixel_crop_bounds": [
+    490,
+    87,
+    547,
+    146
+  ],
+  "independent_disabled_write_invariants_pass": true
+}

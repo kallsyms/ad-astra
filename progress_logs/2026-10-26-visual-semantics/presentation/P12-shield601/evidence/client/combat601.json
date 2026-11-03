@@ -1,0 +1,315 @@
+{
+  "id": "P12-combat601",
+  "started_unix": 1793568491.0633204,
+  "stages": [
+    {
+      "argv": [
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "memory",
+        "actor",
+        "--physics-component",
+        "auto"
+      ],
+      "started_unix": 1793568491.068671,
+      "finished_unix": 1793568491.1807756,
+      "returncode": 0,
+      "stdout": "{\"address\": 1613423696, \"position\": [47.199275970458984, -185.19100952148438, -32.3009033203125], \"head_position\": [47.199275970458984, -185.19100952148438, -30.650903701782227], \"quaternion\": [0.0, 0.0, 0.9223440885543823, 0.3863694667816162], \"camera\": {\"address\": 812553232, \"director\": 812551024, \"player_index\": 0, \"camera_mode\": 4, \"position\": [47.199275970458984, -185.19100952148438, -30.650903701782227], \"velocity\": [0.0, 0.0, 0.0], \"forward\": [-0.31514906883239746, 0.9487236142158508, -0.024586934596300125], \"up\": [-0.007750893011689186, 0.02333325892686844, 0.9996976852416992]}, \"angles_address\": 812184968, \"angles\": [1.8915104866027832, 0.02458944357931614], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\", \"physics\": {\"component\": 1615020864, \"body\": 845703168, \"owner\": 603684865, \"positions\": [[47.199275970458984, -185.19100952148438, -32.3009033203125, 0.0], [47.199275970458984, -185.19100952148438, -31.190902709960938, 35.39996337890625], [47.199275970458984, -185.19100952148438, -31.190902709960938, 0.0]], \"quaternion\": [0.0, 0.0, 0.9223437905311584, 0.3863702118396759]}}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "memory",
+        "actor",
+        "--physics-component",
+        "auto",
+        "--expect",
+        "47.199275970458984",
+        "-185.19100952148438",
+        "-32.3009033203125",
+        "--position",
+        "12.0358581543",
+        "-234.2887878418",
+        "-43.6593208313",
+        "--output",
+        "/run/evidence/client/floor601.json"
+      ],
+      "started_unix": 1793568491.1810224,
+      "finished_unix": 1793568492.3192117,
+      "returncode": 0,
+      "stdout": "{\"before\": {\"address\": 1613423696, \"position\": [47.199275970458984, -185.19100952148438, -32.3009033203125], \"head_position\": [47.199275970458984, -185.19100952148438, -30.650903701782227], \"quaternion\": [0.0, 0.0, 0.9223440885543823, 0.3863694667816162], \"camera\": {\"address\": 812553232, \"director\": 812551024, \"player_index\": 0, \"camera_mode\": 4, \"position\": [47.199275970458984, -185.19100952148438, -30.650903701782227], \"velocity\": [0.0, 0.0, 0.0], \"forward\": [-0.31514906883239746, 0.9487236142158508, -0.024586934596300125], \"up\": [-0.007750893011689186, 0.02333325892686844, 0.9996976852416992]}, \"angles_address\": 812184968, \"angles\": [1.8915104866027832, 0.02458944357931614], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\", \"physics\": {\"component\": 1615020864, \"body\": 845703168, \"owner\": 603684865, \"positions\": [[47.199275970458984, -185.19100952148438, -32.3009033203125, 0.0], [47.199275970458984, -185.19100952148438, -31.190902709960938, 35.39996337890625], [47.199275970458984, -185.19100952148438, -31.190902709960938, 0.0]], \"quaternion\": [0.0, 0.0, 0.9223437905311584, 0.3863702118396759]}}, \"requested\": [12.0358581543, -234.2887878418, -43.6593208313], \"requested_angles\": null, \"writes\": [[\"write32\", 1613423696, 1094750944], [\"write32\", 1613423700, 3278522862], [\"write32\", 1613423704, 3257836325], [\"write32\", 845703456, 1094750944], [\"write32\", 845703460, 3278522862], [\"write32\", 845703464, 3257836325], [\"write32\", 845703472, 1094750944], [\"write32\", 845703476, 3278522862], [\"write32\", 845703480, 3257545345], [\"write32\", 845703488, 1094750944], [\"write32\", 845703492, 3278522862], [\"write32\", 845703496, 3257545345]], \"status\": \"planned\", \"write_call_returned\": false, \"time\": 1793568491.2807238, \"verification_lifetime\": {\"process\": [18123, 174210695], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\", \"owner\": 603684865}}\n{\"address\": 1613423696, \"position\": [12.035858154296875, -234.28878784179688, -43.65932083129883], \"head_position\": [12.035858154296875, -234.28878784179688, -42.00931930541992], \"quaternion\": [0.0, 0.0, 0.9223440885543823, 0.3863694667816162], \"camera\": {\"address\": 812553232, \"director\": 812551024, \"player_index\": 0, \"camera_mode\": 4, \"position\": [12.035858154296875, -234.28878784179688, -42.00931930541992], \"velocity\": [0.0, 0.0, 0.0], \"forward\": [-0.31514906883239746, 0.9487236142158508, -0.024586934596300125], \"up\": [-0.007750893011689186, 0.02333325892686844, 0.9996976852416992]}, \"angles_address\": 812184968, \"angles\": [1.8915104866027832, 0.02458944357931614], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\", \"physics\": {\"component\": 1615020864, \"body\": 845703168, \"owner\": 603684865, \"positions\": [[12.035858154296875, -234.28878784179688, -43.65932083129883, 0.0], [12.035858154296875, -234.28878784179688, -42.549320220947266, 35.39996337890625], [12.035858154296875, -234.28878784179688, -42.549320220947266, 0.0]], \"quaternion\": [0.0, 0.0, 0.9223437905311584, 0.3863702118396759]}}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "/run/private/aim599.py"
+      ],
+      "started_unix": 1793568492.3192208,
+      "finished_unix": 1793568492.5233407,
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "flow",
+        "/run/private/engage590.yml",
+        "--full-screen",
+        "--output-dir",
+        "/run/evidence/client/engage600"
+      ],
+      "started_unix": 1793568492.5233686,
+      "finished_unix": 1793568494.0542145,
+      "returncode": 0,
+      "stdout": "{\n  \"name\": \"p12-engage590\",\n  \"output_dir\": \"/run/evidence/client/engage600\",\n  \"script\": \"/run/private/engage590.yml\",\n  \"status\": \"ok\",\n  \"steps\": [\n    {\n      \"action\": \"press\",\n      \"elapsed\": 1.45,\n      \"index\": 1,\n      \"result\": {\n        \"buttons\": [\n          \"l1\",\n          \"r1\"\n        ],\n        \"duration\": 0.3,\n        \"port\": 0,\n        \"preconnect\": 0.5\n      },\n      \"review_screenshot\": \"/run/evidence/client/engage600/001-press.png\",\n      \"status\": \"ok\"\n    }\n  ]\n}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "/run/private/P12-shield-observed452.py",
+        "--reader",
+        "/run/private/P12-direct-wrapper-read192.py",
+        "--pid",
+        "18123",
+        "--start-ticks",
+        "174210695",
+        "--owner",
+        "603684865",
+        "--character",
+        "2000000021f35ec8",
+        "--phase",
+        "shield-A-notified",
+        "--receipt",
+        "/run/evidence/client/inspect530.json",
+        "--notifier-timeout",
+        "8",
+        "--output",
+        "/run/evidence/client/shield-A602.json"
+      ],
+      "started_unix": 1793568494.0542452,
+      "finished_unix": 1793568500.6540468,
+      "returncode": 0,
+      "stdout": "{\"id\": \"P12-observed-shield452\", \"phase\": \"shield-A-notified\", \"status\": \"observed_coherent_endpoint\", \"write_attempted\": true}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "/run/private/P12-shield-observed-frame453.py",
+        "--writer",
+        "/run/private/P12-shield-observed452.py",
+        "--reader",
+        "/run/private/P12-direct-wrapper-read192.py",
+        "--receipt",
+        "/run/evidence/client/shield-A602.json",
+        "--output",
+        "/run/evidence/client/A604-before.json"
+      ],
+      "started_unix": 1793568500.654076,
+      "finished_unix": 1793568500.7605858,
+      "returncode": 0,
+      "stdout": "{\"status\": \"observed_same_maximum\", \"error\": null}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "screenshot",
+        "/run/evidence/client/A604.png",
+        "--full-screen"
+      ],
+      "started_unix": 1793568500.7606227,
+      "finished_unix": 1793568501.7432039,
+      "returncode": 0,
+      "stdout": "/run/evidence/client/A604.png\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "/run/private/P12-shield-observed-frame453.py",
+        "--writer",
+        "/run/private/P12-shield-observed452.py",
+        "--reader",
+        "/run/private/P12-direct-wrapper-read192.py",
+        "--receipt",
+        "/run/evidence/client/shield-A602.json",
+        "--output",
+        "/run/evidence/client/A604-after.json"
+      ],
+      "started_unix": 1793568501.7432353,
+      "finished_unix": 1793568501.847647,
+      "returncode": 0,
+      "stdout": "{\"status\": \"observed_same_maximum\", \"error\": null}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "/run/private/P12-shield-observed452.py",
+        "--reader",
+        "/run/private/P12-direct-wrapper-read192.py",
+        "--pid",
+        "18123",
+        "--start-ticks",
+        "174210695",
+        "--owner",
+        "603684865",
+        "--character",
+        "2000000021f35ec8",
+        "--phase",
+        "shield-B",
+        "--receipt",
+        "/run/evidence/client/shield-A602.json",
+        "--output",
+        "/run/evidence/client/shield-B605.json"
+      ],
+      "started_unix": 1793568501.8476639,
+      "finished_unix": 1793568502.068847,
+      "returncode": 0,
+      "stdout": "{\"id\": \"P12-observed-shield452\", \"phase\": \"shield-B\", \"status\": \"observed_coherent_endpoint\", \"write_attempted\": true}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "/run/private/P12-shield-observed-frame453.py",
+        "--writer",
+        "/run/private/P12-shield-observed452.py",
+        "--reader",
+        "/run/private/P12-direct-wrapper-read192.py",
+        "--receipt",
+        "/run/evidence/client/shield-B605.json",
+        "--output",
+        "/run/evidence/client/B606-before.json"
+      ],
+      "started_unix": 1793568502.068884,
+      "finished_unix": 1793568502.185724,
+      "returncode": 0,
+      "stdout": "{\"status\": \"observed_same_maximum\", \"error\": null}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "screenshot",
+        "/run/evidence/client/B606.png",
+        "--full-screen"
+      ],
+      "started_unix": 1793568502.1857526,
+      "finished_unix": 1793568503.1066732,
+      "returncode": 0,
+      "stdout": "/run/evidence/client/B606.png\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "/run/private/P12-shield-observed-frame453.py",
+        "--writer",
+        "/run/private/P12-shield-observed452.py",
+        "--reader",
+        "/run/private/P12-direct-wrapper-read192.py",
+        "--receipt",
+        "/run/evidence/client/shield-B605.json",
+        "--output",
+        "/run/evidence/client/B606-after.json"
+      ],
+      "started_unix": 1793568503.1067057,
+      "finished_unix": 1793568503.2210712,
+      "returncode": 0,
+      "stdout": "{\"status\": \"observed_same_maximum\", \"error\": null}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "memory",
+        "actor",
+        "--physics-component",
+        "auto"
+      ],
+      "started_unix": 1793568503.2225795,
+      "finished_unix": 1793568503.3326745,
+      "returncode": 0,
+      "stdout": "{\"address\": 1613423696, \"position\": [12.035858154296875, -234.28878784179688, -43.65932083129883], \"head_position\": [12.035858154296875, -234.28878784179688, -42.00931930541992], \"quaternion\": [0.0, 0.0, 0.9223440885543823, 0.3863694667816162], \"camera\": {\"address\": 812553232, \"director\": 812551024, \"player_index\": 0, \"camera_mode\": 4, \"position\": [12.035858154296875, -234.28878784179688, -42.00931930541992], \"velocity\": [0.0, 0.0, 0.0], \"forward\": [-0.6309316754341125, 0.7750617861747742, -0.034702230244874954], \"up\": [-0.021907933056354523, 0.026912588626146317, 0.9993976950645447]}, \"angles_address\": 812184968, \"angles\": [2.254039764404297, 0.03470908850431442], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\", \"physics\": {\"component\": 1615020864, \"body\": 845703168, \"owner\": 603684865, \"positions\": [[12.035858154296875, -234.28878784179688, -43.65932083129883, 0.0], [12.035858154296875, -234.28878784179688, -42.549320220947266, 35.39996337890625], [12.035858154296875, -234.28878784179688, -42.549320220947266, 0.0]], \"quaternion\": [0.0, 0.0, 0.9223437905311584, 0.3863702118396759]}}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "memory",
+        "actor",
+        "--physics-component",
+        "auto",
+        "--expect",
+        "12.035858154296875",
+        "-234.28878784179688",
+        "-43.65932083129883",
+        "--position",
+        "47.199275970458984",
+        "-185.19100952148438",
+        "-32.3009033203125",
+        "--output",
+        "/run/evidence/client/safe-return601.json"
+      ],
+      "started_unix": 1793568503.3329062,
+      "finished_unix": 1793568504.463125,
+      "returncode": 0,
+      "stdout": "{\"before\": {\"address\": 1613423696, \"position\": [12.035858154296875, -234.28878784179688, -43.65932083129883], \"head_position\": [12.035858154296875, -234.28878784179688, -42.00931930541992], \"quaternion\": [0.0, 0.0, 0.9223440885543823, 0.3863694667816162], \"camera\": {\"address\": 812553232, \"director\": 812551024, \"player_index\": 0, \"camera_mode\": 4, \"position\": [12.035858154296875, -234.28878784179688, -42.00931930541992], \"velocity\": [0.0, 0.0, 0.0], \"forward\": [-0.6309316754341125, 0.7750617861747742, -0.034702230244874954], \"up\": [-0.021907933056354523, 0.026912588626146317, 0.9993976950645447]}, \"angles_address\": 812184968, \"angles\": [2.254039764404297, 0.03470908850431442], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\", \"physics\": {\"component\": 1615020864, \"body\": 845703168, \"owner\": 603684865, \"positions\": [[12.035858154296875, -234.28878784179688, -43.65932083129883, 0.0], [12.035858154296875, -234.28878784179688, -42.549320220947266, 35.39996337890625], [12.035858154296875, -234.28878784179688, -42.549320220947266, 0.0]], \"quaternion\": [0.0, 0.0, 0.9223437905311584, 0.3863702118396759]}}, \"requested\": [47.199275970458984, -185.19100952148438, -32.3009033203125], \"requested_angles\": null, \"writes\": [[\"write32\", 1613423696, 1111280655], [\"write32\", 1613423700, 3275305190], [\"write32\", 1613423704, 3254858784], [\"write32\", 845703456, 1111280655], [\"write32\", 845703460, 3275305190], [\"write32\", 845703464, 3254858784], [\"write32\", 845703472, 1111280655], [\"write32\", 845703476, 3275305190], [\"write32\", 845703480, 3254355704], [\"write32\", 845703488, 1111280655], [\"write32\", 845703492, 3275305190], [\"write32\", 845703496, 3254355704]], \"status\": \"planned\", \"write_call_returned\": false, \"time\": 1793568503.427369, \"verification_lifetime\": {\"process\": [18123, 174210695], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\", \"owner\": 603684865}}\n{\"address\": 1613423696, \"position\": [47.199275970458984, -185.19100952148438, -32.3009033203125], \"head_position\": [47.199275970458984, -185.19100952148438, -30.650903701782227], \"quaternion\": [0.0, 0.0, 0.9223440885543823, 0.3863694667816162], \"camera\": {\"address\": 812553232, \"director\": 812551024, \"player_index\": 0, \"camera_mode\": 4, \"position\": [47.199275970458984, -185.19100952148438, -30.650903701782227], \"velocity\": [0.0, 0.0, 0.0], \"forward\": [-0.6309316754341125, 0.7750617861747742, -0.034702230244874954], \"up\": [-0.021907933056354523, 0.026912588626146317, 0.9993976950645447]}, \"angles_address\": 812184968, \"angles\": [2.254039764404297, 0.03470908850431442], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\", \"physics\": {\"component\": 1615020864, \"body\": 845703168, \"owner\": 603684865, \"positions\": [[47.199275970458984, -185.19100952148438, -32.3009033203125, 0.0], [47.199275970458984, -185.19100952148438, -31.190902709960938, 35.39996337890625], [47.199275970458984, -185.19100952148438, -31.190902709960938, 0.0]], \"quaternion\": [0.0, 0.0, 0.9223437905311584, 0.3863702118396759]}}\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "/run/private/P12-shield-observed452.py",
+        "--reader",
+        "/run/private/P12-direct-wrapper-read192.py",
+        "--pid",
+        "18123",
+        "--start-ticks",
+        "174210695",
+        "--owner",
+        "603684865",
+        "--character",
+        "2000000021f35ec8",
+        "--phase",
+        "restore",
+        "--receipt",
+        "/run/evidence/client/shield-A602.json",
+        "--output",
+        "/run/evidence/client/original-restore608.json"
+      ],
+      "started_unix": 1793568504.464225,
+      "finished_unix": 1793568504.5979712,
+      "returncode": 0,
+      "stdout": "{\"id\": \"P12-observed-shield452\", \"phase\": \"restore\", \"status\": \"applied_coherent_endpoint\", \"write_attempted\": true}\n",
+      "stderr": ""
+    }
+  ],
+  "exposed_started_unix": 1793568494.0542169,
+  "B_image_bracketed": true,
+  "safe_returned_unix": 1793568504.4631402,
+  "A": {
+    "status": "observed_coherent_endpoint",
+    "error": null,
+    "write_attempted": true
+  },
+  "B": {
+    "status": "observed_coherent_endpoint",
+    "error": null,
+    "write_attempted": true
+  },
+  "restore_returncode": 0,
+  "finished_unix": 1793568504.597974
+}

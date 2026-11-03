@@ -1,0 +1,33 @@
+--- cinematic203-stop-publisher007-test.go.txt
++++ cinematic203-stop-publisher008-test.go.txt
+@@ -291,3 +291,30 @@
+ 		}
+ 	}
+ }
++
++func TestEnvironmentHeroReturnFinalWriterRefusesRegistryContention(t *testing.T) {
++	fixture, activity, session := environmentHeroReturnTestContext()
++	environmentHeroReturnTestWrite(t, fixture, activity, session, "setup")
++	environmentHeroReturnTestCapture(t, fixture, activity, session)
++	batch, done := environmentHeroReturnTestQueue(t, fixture, activity, session, "control")
++	conn := &storyPartialWriteConn{}
++	session.conn = conn
++	registry := session.server.Registry
++	registry.mu.Lock()
++	finished := make(chan error, 1)
++	go func() { finished <- finishStoryBatch(session, batch) }()
++	select {
++	case err := <-finished:
++		registry.mu.Unlock()
++		if err == nil {
++			t.Fatal("contended registry scope reached the final writer")
++		}
++	case <-time.After(time.Second):
++		registry.mu.Unlock()
++		<-finished
++		t.Fatal("final writer blocked on a registry lock while holding Session.mu")
++	}
++	if err := <-done; err == nil || conn.writes != 0 || fixture.HeroReturnStage != environmentHeroReturnBlocked {
++		t.Fatal("registry contention wrote bytes or failed to block the private scope", err, conn.writes)
++	}
++}

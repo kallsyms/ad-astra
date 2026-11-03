@@ -1,0 +1,97 @@
+package bap
+
+// Private earned AC presentation. No archived engine runs in this server.
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"net"
+	"os"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+const f37Instance = "devils-lair-760355278d91ee667aa95e2a77aa04b9"
+const f37Owner = "local-account/titan-light8"
+const f37PrebindSHA = "4ddabc8924ed794821ed88570d9b4877495a4bb9d7ff3593ad31f53264e9d641"
+
+func f37Enabled() bool { return os.Getenv("D1_F37_WALKER_FIXTURE") == "earned-AC-111" }
+
+func f37OwnedPeer(s *Session) bool {
+	if s == nil || s.server == nil || s.server.Store == nil {
+		return false
+	}
+	host, _, err := net.SplitHostPort(s.remote)
+	return err == nil && host == "172.30.234.20" && s.registryAccountID() == "local-account"
+}
+
+func f37ContinuationID(ctx context.Context, s *Session, kind, id, owner string) (string, error) {
+	if !f37Enabled() || kind != "devils-lair" {
+		return id, nil
+	}
+	if !f37OwnedPeer(s) || owner != f37Owner {
+		return "", fmt.Errorf("F37 exact authenticated earned owner required")
+	}
+	raw, err := s.server.Store.LoadGameState(ctx, f37Instance)
+	if err != nil {
+		return "", err
+	}
+	sum := sha256.Sum256(raw)
+	if hex.EncodeToString(sum[:]) != f37PrebindSHA {
+		return "", fmt.Errorf("F37 exact independent prebind snapshot required")
+	}
+	var snapshot game.Snapshot
+	if err := json.Unmarshal(raw, &snapshot); err != nil {
+		return "", err
+	}
+	if snapshot.ID != f37Instance || snapshot.Owner != owner || snapshot.Revision != 3152 ||
+		snapshot.ActivityHash != devilsLairHash || snapshot.State["phase"] != "walker" ||
+		snapshot.State["scene"] != "blast" || snapshot.State["sceneEpoch"] != float64(2) ||
+		snapshot.State["ready"] != true || snapshot.State["interrupted"] != false || len(snapshot.Pending) != 1 ||
+		snapshot.Pending[0].ID != "strike/arrival/blast/2/0" || snapshot.Pending[0].Type != "encounter.activate" ||
+		snapshot.Pending[0].Objective != "devils_lair_walker" {
+		return "", fmt.Errorf("F37 earned pre-Blast state differs")
+	}
+	return f37Instance, nil
+}
+
+func f37ContinuationDefinition(s *Session, selection DirectorSelection, join SelectedAccountJoinIdentity, definition *ActivityGlobalDefinition) error {
+	if !f37Enabled() || selection != devilsLairActivity {
+		return nil
+	}
+	if !f37OwnedPeer(s) || join.AccountKey != 0x4000000007BAD13F || join.CharacterKey != 0x200000000EF35EC8 {
+		return fmt.Errorf("F37 selected account/character differs")
+	}
+	main := s.associatedMain()
+	if main == nil || main.missionInstance() == nil || main.missionInstance().id != f37Instance {
+		return fmt.Errorf("F37 exact earned instance was not reopened")
+	}
+	definition.InitialInsertion = 16
+	definition.InitialSpawnHash = EmptyDefinitionHash
+	definition.InitialLoad = InitialActivityLoadIdle
+	return nil
+}
+
+func f37ContinuationCore(s *Session, core *selectedAccountCore) error {
+	if !f37Enabled() || core.Selection != devilsLairActivity || core.Role != SelectedAccountPrimaryStream {
+		return nil
+	}
+	if !f37OwnedPeer(s) || core.Join.Identity.AccountKey != 0x4000000007BAD13F || core.PlayerCharacterKey != 0x200000000EF35EC8 {
+		return fmt.Errorf("F37 exact primary ownership required")
+	}
+	scene, err := destinationPackageScene("devils-lair", 16)
+	if err != nil {
+		return err
+	}
+	if err := core.initializeDevilsLairScene(scene); err != nil {
+		return err
+	}
+	life, supported, err := devilsLairSceneEntryLifetime(scene, initialActivityLifetimeState(ActivityLifetimeInitial))
+	if err != nil || !supported {
+		return fmt.Errorf("F37 source-defined Blast entry lifetime unavailable: %v", err)
+	}
+	core.MissionAuthority[core.lifetimeSensorKey()] = life
+	return nil
+}

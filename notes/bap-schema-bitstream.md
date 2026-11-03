@@ -321,16 +321,26 @@ Top-level fields:
 
 | Field | Row offset | Type | Nested handle | Current meaning |
 | --- | --- | --- | --- | --- |
-| 0 | `0x08` | u64 | - | Visible race/species enum (`0=Human`, `1=Awoken`, `2=Exo`). |
-| 1 | `0x0c` | nested | `0x808017fc` | Three byte-sized fields; visible role still unknown. |
-| 2 | `0x30` | nested | `0x8080181a` | Compact appearance/customization-like block. |
-| 3 | `0x68` | nested | `0x80801755` | First nested u32 is visible level. |
-| 4 | `0x930` | nested | `0x80801855` | Equipment/resource-like nested block. |
-| 5 | `0x84` | nested/ref | `0x80801923` | Hash/ref metadata; likely generated/repeated-like. |
+| 0 | `0x00` | u64 | - | Character key. |
+| 1 | `0x08` | nested | `0x808017fc` | Identity byte fields. |
+| 2 | `0x0c` | nested | `0x8080181a` | Appearance/customization block. |
+| 3 | `0x30` | nested | `0x80801755` | Optional resource scalars; native meanings remain unqualified. |
+| 4 | `0x68` | nested | `0x80801855` | Build: integer/fractional level, effective rank and Light prefix. |
+| 5 | `0x930` | nested | `0x80801923` | Separate trailing metadata. |
 
-The visible light/power values at `row+0x734` and `row+0x73c` do not appear as
-direct fixed fields in this root. They likely come through generated/repeated
-substructure handling or a cached decoded child path.
+[The exact descriptor correction](../progress_logs/2026-10-26-visual-semantics/environment/activity-times-source020/source-path020.json)
+separates the build from `80801755`. Selected `80801714` embeds the latter at
+field9/+3b98. The wire Go fields at +08/+0c/+10 are `Unknown08`, `Unknown0C`,
+and `Unknown10`; their legacy JSON names `GlobalTicks`, `SelectedTicks`, and
+`UnixTime` are retained. The server supplies elapsed time since registry start
+at 8 Hz, elapsed time since character selection at 4 Hz, and Unix seconds,
+respectively. Those producer units do not establish native simulation,
+playtime/history, level or UI semantics. S02/S04 and scoreboard clocks have
+separate owners. The [name correction and compatibility evidence](../progress_logs/2026-10-26-visual-semantics/environment/activity-times-name101/source-change101.json)
+preserves the serialized bytes.
+
+The earlier `row+0x734`/`row+0x73c` mutation observations are not declared
+`80801755` fields and do not establish its meaning.
 
 The first four `80801855` fields distinguish integer character level,
 fractional character level, a separate effective rank, and floating-point Light.
@@ -351,6 +361,20 @@ mission metadata permits its green Launch and actual Current88 admission; see
 `captures/rpcs3/analysis/20261015-sleeper-effective-rank/receipt.json`.
 Equipment refreshes use the same metadata projector, and later XP updates must
 not regress the Light-derived rank.
+
+The Roster loadout's field4.6 carries twenty equipment records (`8080183c`);
+each record's field5 carries six optional palette lookup/index pairs. The
+lookup index is biased signed8, while the palette index is biased signed16.
+`db.ItemDye.PaletteLookupIndex` retains the legacy JSON key `channel`. Native
+`0071efe8` uses that index to choose configured palette-cache slots; the
+resolved palette carries a separate material category used by the later setter.
+It is not a body-region number. On Scoutmail's fresh character-selection
+preview, swapping only lookup indices0/1 with same-category palettes3805/567
+held reversibly changes the upper plate dark/white/dark. The complete Roster
+cards differ only in those two lookup leaves. This does not establish live
+World/Character-menu consumption; that separate update route was insensitive.
+See `progress_logs/2026-10-26-visual-semantics/equipment/re-item-dye-channel-001/material-consumer004/result027.json`
+and its `actual-wire-native027.json` and `source-review004.json` companions.
 
 ## Known Decoder/Validation Behavior
 
@@ -651,10 +675,10 @@ against the table-index model.
 Raw RE of the v1.24 client item-card path gives the current best model for the
 compact value while also limiting what we can claim. The code around
 `0x0046bae8` materializes package descriptors from fields already present on the
-item object and then calls generic descriptor/UI helpers. The separate
-`0x002a2fcc -> 0x002a3174` path has the same descriptor-materializer shape
-before invoking a virtual/helper call. These late paths consume an already
-selected item kind; they do not show how a public hash/name becomes that kind.
+item object and then calls generic descriptor/UI helpers. This does not show
+how a public hash/name becomes that kind. The former association of
+`0x002a2fc8` with normalized item selectors is withdrawn: the active 1.24
+service/table join identifies that function as an Activity-node lookup below.
 This still makes `0x8e0e` a client wire value whose decoded/package-entry value
 is `0x0e0e`. Candidate rows such as `0x80aa8e0e` remain useful static
 correlations, but public hash/name to raw-wire-kind resolution should now use
@@ -667,33 +691,21 @@ therefore inspect the manager row and cached table tags while the item UI is
 open, but direct static payload searches in the child metadata rows are not the
 public/investment-to-raw-kind bridge.
 
-Static follow-up on 2026-06-12 corrected the table-index wording above. The
-observed manager child rows are generated from package data and consume a
-normalized small index, not the raw BAP value directly. `0x002a2ee4` resolves
-`0x80a58000` through the global package manager at `0x01896d50`, caches it at
-`DAT_01ab5150`, resolves child `0x80a58003` from root offset `+0x20`, and
-returns the child row plus four bytes. `0x002a2fc8` bounds-checks the signed
-input against that child count (`0x1d4`) before indexing
-`table + rel + 0x14 + index * 4`. The sibling `0x002a65f8`/`0x002a66dc` path
-resolves child `0x80a58031` from root offset `+0x190`, whose count is only
-`0x1f`, before indexing `0x18`-byte entries. Raw `0x8e0e` and decoded
-`0x0e0e` are both out of range for these observed child rows, so older live
-probes that treated them as direct indices likely read adjacent package memory.
-The remaining separate bridge here is presentation-only: decoded
-`0x0eb6ac38.root.3`/item state into the small table selector consumed by these
-late card helpers.
+The active 1.24 qualification resolves `0x80a58000 +0x20` to `0x80a5f21a`,
+a 338-entry Activity UI table. `0x002a2fc8` uses the same signed-short selector
+for that row and the native Activity-node table `0x80a60d9f`. Its vfunc `+0x188`
+belongs to the service at `[0x01897cf0]`, whose constructor installs vtable
+`0x013e6478`; it is not an item-kind normalization call. `0x002a3354` uses the
+native node byte `+0x5a` to select an Activity-type row in `0x80a5f21c`.
+Independent public Activity definitions match 334 of the 338 type hashes.
+Selector 260 is First Firewall (`0x3bf1dac0`); selector 272 is Dreadnaught
+(`0xbe2a2b4d`). Historical `0x80a58003` and nearby metadata annotations do not
+establish the namespace of this active function. See
+`progress_logs/2026-10-26-visual-semantics/equipment/re-account-offers-001/active-recipient008.json`.
 
-Later static checks pinned down how these "runtime" tables are generated:
-`0x80a58003` is itself a static package row under the `0x80a58000`
-investment-globals root. `0x002a2fc8` calls the package-manager vfunc at
-`+0x188` before resolving the chosen slot, so the runtime table is static tag
-data plus lazy package resolution, not a separately synthesized array. The
-static row uses alternating zero/tag words. In the known controls,
-`0x80a58086` (Khvostov metadata) sits at selector slot `0x39`, and
-`0x80a58088` (Marshal-A metadata) sits at selector slot `0x3d`. The open bridge
-is still how BAP raw values such as `0x8e0e`/`0x8e17` populate those small
-presentation selector slots; this is distinct from the now-known
-public-hash-to-raw-kind table `0x80a5f241`.
+The separate `0x002a65f8`/`0x002a66dc` family and item/card tuple builders need
+their own typed joins. Neither raw `0x8e0e` nor decoded `0x0e0e` should be
+passed to an unrelated small table merely because it shares the manager root.
 
 The helper family resolves several static children from the same root: `+0x48`
 for the byte selector path used by `0x002a3980`, `+0x170` for the halfword path
@@ -1035,6 +1047,14 @@ through001d9750 /001da7e0. The existing100ms sensor clock and its retained
 high-water sequence supply both the join anchor and subsequent S05 sequence.
 All61 admissions from eight independent retail runs have firstS05=anchor+1;
 shared/rejoining worlds have retained anchors, so fresh9/10 is not a constant.
+The exact successful S04 path forwards +190 through the registered provider and
+event1a into clock+38. Valid matching-epoch S05 publications reanchor that same
+clock before sensor decoding. Native getters add elapsed time using the interval
+and retain nondecreasing caches; the anchor installer does not clear those
+caches, so restoring a prior anchor alone is not proven clock restoration.
+This is a source-qualified synchronization role, with no new cadence, timer UI
+or daylight acceptance. See the
+[bounded clock-anchor proof](../progress_logs/2026-10-26-visual-semantics/environment/clock-anchor058/proposal058.json).
 
 Scoreboard808008d0+4460 is `ActivityClockReference{Ticks,WorldID}`. Native
 00c17200 resolves the world ID and converts ticks using that world's interval.

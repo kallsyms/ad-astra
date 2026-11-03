@@ -1,0 +1,47 @@
+{
+  "id": "closed-F39-originals-restore-pointer065",
+  "archive_host": "epyc2",
+  "archive_path": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/a7950-disk-recovery065/files065.tar",
+  "archive_sha256": "4325d5c3fcecd659fb8624a7630380275d84a90f97d1d45aa475bc196f089fd1",
+  "verified_receipt_sha256": "de511e56e8e2539b8ddb441d6cac3754c1bca754acea11fbd88871b38582bed4",
+  "original_paths_and_members": [
+    {
+      "original": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-f39-gating004/evidence/crota001/videos/ordinary-summon003.mp4",
+      "member": "presentation/nvidia-f39-gating004/evidence/crota001/videos/ordinary-summon003.mp4",
+      "bytes": 95669414,
+      "sha256": "fc332eff4b8342013dd88e6d5f6fcfb214ea909e3fe773246d428edd73e414d6"
+    },
+    {
+      "original": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-f39-gating004/evidence/crota001/videos/ordinary-shield005.mp4",
+      "member": "presentation/nvidia-f39-gating004/evidence/crota001/videos/ordinary-shield005.mp4",
+      "bytes": 65667181,
+      "sha256": "abd7fe94ce3ec35662c7b96d20abe359cb30138e5eb1b81bf4d9da0be95f2f7a"
+    },
+    {
+      "original": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-f39-gating004/evidence/A005/video/original-A005.mp4",
+      "member": "presentation/nvidia-f39-gating004/evidence/A005/video/original-A005.mp4",
+      "bytes": 66439676,
+      "sha256": "41a9ac40d1de4ec933da9c1730593689c321c7741946568f5fd5a9dfd61b79bb"
+    },
+    {
+      "original": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-f39-gating004/evidence/B007/video/original-B007.mp4",
+      "member": "presentation/nvidia-f39-gating004/evidence/B007/video/original-B007.mp4",
+      "bytes": 71768059,
+      "sha256": "cd190ab78090d88764e6d97ed49b51e09d9dee2fcdd4aa60d7aa213d63dc1c3c"
+    },
+    {
+      "original": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-f39-gating004/evidence/C010/video/original-C010.mp4",
+      "member": "presentation/nvidia-f39-gating004/evidence/C010/video/original-C010.mp4",
+      "bytes": 71622587,
+      "sha256": "15d7a90aeb1b6ff39bb7b67853e18c7f94108103481f877041c1b4d6863c71cc"
+    },
+    {
+      "original": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-f39-gating004/evidence/video/original-f39-gating004.mp4",
+      "member": "presentation/nvidia-f39-gating004/evidence/video/original-f39-gating004.mp4",
+      "bytes": 66848623,
+      "sha256": "df6f973f48e552ebb27ba069620f769c5d43df208e8b1985c1d30e1bfa119898"
+    }
+  ],
+  "restore": "Read only the needed tar member on EPYC, write a new original path with exclusive creation, then verify its exact SHA256 before use. No original media bytes were copied to Mac.",
+  "held": "All selected frames/proofJSON/source/profile/cache and every other file."
+}

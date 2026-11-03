@@ -1,0 +1,51 @@
+{
+  "id": "monitor047-self-provenance575",
+  "scope": "Clarify reused self561 flow basename versus the fresh047 self-control085 invocation; no new capture, input or native read.",
+  "primary_review": "identity/monitor047-inspect-support574.json",
+  "primary_review_sha256": "60b938242f7b3f4db4431cc53544b929486bdd2619dc7686aecd6fe135e5d25c",
+  "actual_047_flow": {
+    "client": "follower",
+    "owner_reports_native_pid": 58,
+    "script": "/run/bundle/flows495/self561.yml",
+    "output_dir": "/run/evidence/self-control085",
+    "start_unix": 1793657015.2592416,
+    "end_unix": 1793657025.615648,
+    "exit_code": 0,
+    "step5_screenshot": "/run/evidence/self561.png",
+    "step5_unique_review_screenshot": "/run/evidence/self-control085/005-screenshot.png"
+  },
+  "pins": [
+    {
+      "host": "a3950x",
+      "path": "/run/user/1000/d1-monitor-inspect047-pair/follower/evidence/control-1793657025615697937.json",
+      "bytes": 1989,
+      "sha256": "076eb351e2215a05978f7ef2f390d9f1fa65f8dd1d35c54b8b75418a59ca0315"
+    },
+    {
+      "host": "a3950x",
+      "path": "/run/user/1000/d1-monitor-inspect047-pair/follower/evidence/self-control085/flow-summary.json",
+      "bytes": 1490,
+      "sha256": "cf1ea3e13ee479744aa9770e0709b33a7eeaf1af101bd28f26e1ef359afb8ee0"
+    },
+    {
+      "host": "a3950x",
+      "path": "/run/user/1000/d1-monitor-inspect047-pair/follower/evidence/self-control085/005-screenshot.png",
+      "bytes": 500124,
+      "sha256": "8508fd4189abe9a22b2f6a76244c355c8463fe1f4c1561dcc993c88f4427f868"
+    },
+    {
+      "host": "a3950x",
+      "path": "/run/user/1000/d1-monitor-inspect047-pair/follower/evidence/self561.png",
+      "bytes": 500124,
+      "sha256": "8508fd4189abe9a22b2f6a76244c355c8463fe1f4c1561dcc993c88f4427f868"
+    }
+  ],
+  "both047_image_paths_byte_exact_equal": true,
+  "old495_self561_sha256": "73c298aacb45d38603e89f346f37e454be6d5f34b06dc51e369ea33d806c2b8d",
+  "equals_old495_image": false,
+  "limits": [
+    "The actual image is fresh047 self085.561 is only inherited YAML output spelling; no old495 image is used for same-runtime047 assertions.",
+    "Flow success alone is not icon proof; the existing actual image was directly viewed in574.",
+    "No runtime closure, Account.DisplayName input-choice, material, tooltip or Monitor grade."
+  ]
+}

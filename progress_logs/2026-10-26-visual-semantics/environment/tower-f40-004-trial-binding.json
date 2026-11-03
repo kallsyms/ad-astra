@@ -1,0 +1,28 @@
+{
+  "source_db": "/home/nickgregory/d1-visual-semantics-20261026/environment/server/server-environment-live-v3.sqlite",
+  "source_sha256": "44cb55252fbd4804fd12327acbd141451cf5fbdd3da32ed188fd5015b035548c",
+  "target_db": "/home/nickgregory/d1-visual-semantics-20261026/environment/server/server-environment-tower-f40-004.sqlite",
+  "target_sha256": "44cb55252fbd4804fd12327acbd141451cf5fbdd3da32ed188fd5015b035548c",
+  "method": "SQLite backup from stopped original Tower v3 snapshot; no state edits",
+  "fixture": "unearned original tower-solo-gold with preserved native setup preferences and inventory",
+  "changes": "None",
+  "controller": "Current24 / 8cc31436:40:55 / vendor_performance_sensor_cryptarch",
+  "starting_authority": "existing typed Tower default; actual initial S05 must match before interventions",
+  "profile": "same owned row3, brightness4 and language-based subtitles",
+  "trace_path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/tower-f40-004/server/traces-run-001",
+  "trace_reuse_policy": "start script refuses existing trace path",
+  "server_binary": "d1-v2-server-environment-f40-v4; hash must be bound after successful build",
+  "private_receipts": "trial-001/environment-live-v3/server/probe-receipts.jsonl; case subset exported separately",
+  "server_binary_sha256": "a40a88ed9765bc5d9606a371778ee1c403e7c4463ceb6f59ad1d620feb1a9eed",
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "private_source": {
+    "environment_tower_performance.go": "3e495c6beb7ff34d5a5d3994e66e5b94be1238e3a31db5b937065f56cab991d8",
+    "environment_tower_performance_test.go": "efedb1b0c19e18d26288a17cf0eec626210a4eb90565a272c4d559167e350ffb",
+    "visual_semantics_probe_fixture.go": "d5711a78f4c445655929ac555401620c645d0059c3668fff39eaf5afe8354100"
+  },
+  "focused_tests": {
+    "command": "GOMAXPROCS=2 go test -p 2 ./v2/internal/bap -run TestEnvironmentTowerPerformance|TestEnvironmentTrialWorldTime|TestVisualProbe -count=1",
+    "result": "passed in1.779s",
+    "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/tower-performance-tests.log"
+  }
+}

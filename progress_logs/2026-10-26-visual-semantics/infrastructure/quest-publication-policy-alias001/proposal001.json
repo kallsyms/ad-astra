@@ -1,0 +1,251 @@
+{
+  "id": "quest-publication-policy-alias001",
+  "status": "proposed-source-only-owner-reconciliation",
+  "scope": "Five existing synthetic enum rows only. No new AST/source IDs, cases, protocol values, tests, screenshots, runtime or visual acceptance.",
+  "proposal_case_count": 5,
+  "cases": [
+    {
+      "case_id": "equipment::eqenum_9d033cbd2f2da1b5a32f",
+      "owner_pointer": "equipment/inventory.json#/supplement/170",
+      "dimension": "QuestProgressMutation.Mode",
+      "name": "set",
+      "value": "set",
+      "classification": "structural_type_or_source_policy",
+      "source_contract_status": "qualified_internal_operation_contract",
+      "scope": "The internal trusted QuestProgressMutation.Mode string set replaces each explicitly addressed objective counter with the supplied nonnegative value, capped at the authored objective target. On revision0, it additionally requires every defined objective to establish a complete baseline. Unspecified objective counters are preserved afterward. This reuses the exact already-accepted Mode source contract; it is not a native resource enum or a separate quest widget state.",
+      "prior_owner_row": {
+        "id": "eqenum_9d033cbd2f2da1b5a32f",
+        "kind": "enum_value",
+        "dimension": "QuestProgressMutation.Mode",
+        "name": "set",
+        "value": "set",
+        "lane": "equipment",
+        "semantic_group": "quest",
+        "source_evidence": [
+          "v2/internal/db/quest_progress.go:43"
+        ],
+        "claimed_meaning": "Trusted server/admin objective mutation mode;current state is still published through ordinary native selectors/values",
+        "visual_scope": "candidate_native_or_indirect",
+        "assessment_status": "unverified",
+        "current_run": {
+          "status": "not_started",
+          "evidence": []
+        },
+        "controlled_experiment": {
+          "manipulated_value": "set",
+          "group_ref": "groups.quest"
+        },
+        "limits": [
+          "Each value has a separate pending result; catalog membership is not native visual proof"
+        ]
+      }
+    },
+    {
+      "case_id": "equipment::eqenum_60229aac28a0f82474ba",
+      "owner_pointer": "equipment/inventory.json#/supplement/171",
+      "dimension": "QuestProgressMutation.Mode",
+      "name": "increment",
+      "value": "increment",
+      "classification": "structural_type_or_source_policy",
+      "source_contract_status": "qualified_internal_operation_contract",
+      "scope": "The internal trusted QuestProgressMutation.Mode string increment adds each explicitly supplied nonnegative objective delta to the current addressed counter, capped at the authored target. Revision0 still requires the separate complete set baseline. This reuses the exact already-accepted Mode source contract; it is not a native resource enum or a separate quest widget state.",
+      "prior_owner_row": {
+        "id": "eqenum_60229aac28a0f82474ba",
+        "kind": "enum_value",
+        "dimension": "QuestProgressMutation.Mode",
+        "name": "increment",
+        "value": "increment",
+        "lane": "equipment",
+        "semantic_group": "quest",
+        "source_evidence": [
+          "v2/internal/db/quest_progress.go:43"
+        ],
+        "claimed_meaning": "Trusted server/admin objective mutation mode;current state is still published through ordinary native selectors/values",
+        "visual_scope": "candidate_native_or_indirect",
+        "assessment_status": "unverified",
+        "current_run": {
+          "status": "not_started",
+          "evidence": []
+        },
+        "controlled_experiment": {
+          "manipulated_value": "increment",
+          "group_ref": "groups.quest"
+        },
+        "limits": [
+          "Each value has a separate pending result; catalog membership is not native visual proof"
+        ]
+      }
+    },
+    {
+      "case_id": "equipment::eqenum_a36954c21ccafba741e3",
+      "owner_pointer": "equipment/inventory.json#/supplement/172",
+      "dimension": "SelectedReferenceMode",
+      "name": "empty_current_alias",
+      "value": "",
+      "classification": "structural_type_or_source_policy",
+      "source_contract_status": "qualified_current_publication_option_alias",
+      "scope": "The empty selected-reference mode is the current-state default. The normalizer returns current; pushInventoryMutation admits the raw empty spelling through its explicit default branch, while the debug packet planner uses the normalizer. Both reach the ordinary current persisted account/character resource path, not a historical/sparse reference recipe.",
+      "prior_owner_row": {
+        "id": "eqenum_a36954c21ccafba741e3",
+        "kind": "enum_value",
+        "dimension": "SelectedReferenceMode",
+        "name": "empty_current_alias",
+        "value": "",
+        "lane": "equipment",
+        "semantic_group": "membership",
+        "source_evidence": [
+          "v2/internal/bap/item_received.go:20",
+          "v2/internal/bap/inventory_mutation.go:122"
+        ],
+        "claimed_meaning": "Accepted current-owned-state publication spelling;historical capture/sparse variants reject",
+        "visual_scope": "candidate_native_or_indirect",
+        "assessment_status": "unverified",
+        "current_run": {
+          "status": "not_started",
+          "evidence": []
+        },
+        "controlled_experiment": {
+          "manipulated_value": "",
+          "group_ref": "groups.membership"
+        },
+        "limits": [
+          "Each value has a separate pending result; catalog membership is not native visual proof"
+        ]
+      }
+    },
+    {
+      "case_id": "equipment::eqenum_f0dafdabd075bea50780",
+      "owner_pointer": "equipment/inventory.json#/supplement/173",
+      "dimension": "SelectedReferenceMode",
+      "name": "current",
+      "value": "current",
+      "classification": "structural_type_or_source_policy",
+      "source_contract_status": "qualified_current_publication_option_alias",
+      "scope": "The current selected-reference mode is the canonical current-owned-state publication spelling. Both the Session publication guard and debug packet planner accept its normalized value; unsupported noncurrent modes are rejected. The builder loads current persisted account/character resources and does not serialize this string as a native enum.",
+      "prior_owner_row": {
+        "id": "eqenum_f0dafdabd075bea50780",
+        "kind": "enum_value",
+        "dimension": "SelectedReferenceMode",
+        "name": "current",
+        "value": "current",
+        "lane": "equipment",
+        "semantic_group": "membership",
+        "source_evidence": [
+          "v2/internal/bap/item_received.go:20",
+          "v2/internal/bap/inventory_mutation.go:122"
+        ],
+        "claimed_meaning": "Accepted current-owned-state publication spelling;historical capture/sparse variants reject",
+        "visual_scope": "candidate_native_or_indirect",
+        "assessment_status": "unverified",
+        "current_run": {
+          "status": "not_started",
+          "evidence": []
+        },
+        "controlled_experiment": {
+          "manipulated_value": "current",
+          "group_ref": "groups.membership"
+        },
+        "limits": [
+          "Each value has a separate pending result; catalog membership is not native visual proof"
+        ]
+      }
+    },
+    {
+      "case_id": "equipment::eqenum_342606dfe3e38768d9fb",
+      "owner_pointer": "equipment/inventory.json#/supplement/174",
+      "dimension": "SelectedReferenceMode",
+      "name": "owned_current_alias",
+      "value": "owned",
+      "classification": "structural_type_or_source_policy",
+      "source_contract_status": "qualified_current_publication_option_alias",
+      "scope": "The owned selected-reference mode is a compatibility spelling normalized to current by the exact switch. The Session publication guard and debug packet planner then use the same current-state path. This is a local option alias, not a distinct native ownership mode or widget.",
+      "prior_owner_row": {
+        "id": "eqenum_342606dfe3e38768d9fb",
+        "kind": "enum_value",
+        "dimension": "SelectedReferenceMode",
+        "name": "owned_current_alias",
+        "value": "owned",
+        "lane": "equipment",
+        "semantic_group": "membership",
+        "source_evidence": [
+          "v2/internal/bap/item_received.go:20",
+          "v2/internal/bap/inventory_mutation.go:122"
+        ],
+        "claimed_meaning": "Accepted current-owned-state publication spelling;historical capture/sparse variants reject",
+        "visual_scope": "candidate_native_or_indirect",
+        "assessment_status": "unverified",
+        "current_run": {
+          "status": "not_started",
+          "evidence": []
+        },
+        "controlled_experiment": {
+          "manipulated_value": "owned",
+          "group_ref": "groups.membership"
+        },
+        "limits": [
+          "Each value has a separate pending result; catalog membership is not native visual proof"
+        ]
+      }
+    }
+  ],
+  "prior_mode_acceptance": {
+    "source_id": "sym_14ccffaee2b227a557629848",
+    "proposal_id": "identity-source-assoc005-sym_14ccffaee2b227a557629848",
+    "root_record": "infrastructure/quest-publication-policy-alias001/prior-mode-root-record001.json",
+    "contract_ref": "identity/source-association-005-evidence.json#progress-mode",
+    "record_unchanged": true
+  },
+  "source_proof": "infrastructure/quest-publication-policy-alias001/source-windows001.json",
+  "use_audit": {
+    "roots": [
+      "v2",
+      "internal",
+      "tools"
+    ],
+    "extensions": [
+      ".go",
+      ".py",
+      ".mjs",
+      ".html",
+      ".js"
+    ],
+    "terms": [
+      "SelectedReferenceMode",
+      "selected_reference_mode",
+      "selected-reference-mode"
+    ],
+    "current_results": "All production occurrences are the two Go input fields, one normalizer/export wrapper, the Session guard, and debug input/plan forwarding. The one current test occurrence requests typed_sparse and expects BadRequest; it is cited as source only, not newly executed. The direct BuildInventoryMutationResources function does not inspect SelectedReferenceMode: this contract is specifically the normalizer and its Session/debug gates, not a claim that every possible direct builder invocation validates that option."
+  },
+  "limits": [
+    "Source-only internal policy/option contracts; current_run remains not_started and no visual status is added.",
+    "The two quest operation labels already have exact accepted Mode semantics; this repairs synthetic enum owner scope rather than creating a new experiment.",
+    "No inherited RuntimeItem.ValueSelectors/objective-vector semantics, quest UI, earned award, progression/history, replay or policy-coverage acceptance.",
+    "No native enum, item order/slot, reference-membership equivalence, ownership security or widget assertion for selected-reference aliases.",
+    "The Session guard rejects retired noncurrent options before its sequence/delivery/resource-publication steps; a direct call to the lower-level builder bypasses this option guard.",
+    "No production source, root ledgers, frozen8599 census or master builder changes."
+  ],
+  "proposed_integration": {
+    "owner_rows": [
+      170,
+      171,
+      172,
+      173,
+      174
+    ],
+    "preserve": [
+      "id",
+      "kind",
+      "dimension",
+      "name",
+      "value",
+      "source_evidence",
+      "claimed_meaning",
+      "visual_scope",
+      "current_run",
+      "controlled_experiment"
+    ],
+    "replace_pending_trial_limit_with_source_contract_limits": true,
+    "retain_prior_source_assessment": true,
+    "root_review_artifact": "infrastructure/quest-publication-policy-alias001/root-review001.json"
+  }
+}

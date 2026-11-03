@@ -1,0 +1,80 @@
+{
+  "68": {
+    "id": "go.bap.ObjectInitialState.Generation",
+    "source": {
+      "path": "v2/internal/bap/sensor_initialization.go",
+      "line": 31
+    },
+    "type": "ObjectInitialState",
+    "field": "Generation",
+    "go_type": "int32",
+    "group": "initialization",
+    "schema": "808007d9",
+    "native_visual_status": "attempted_but_projector_normalized",
+    "source_claim_status": "reviewed_production_name",
+    "claimed_meaning": "Object allocation lifetime acknowledged by matching family4 generation.",
+    "scenario": "object_allocation",
+    "effect_kind": "indirect_lifecycle",
+    "units": "signed32",
+    "lifetime": "object allocation",
+    "consumer": "native 0021546c",
+    "ast_id": "sym_a707c062a5602ed00e1aae69",
+    "current_trial_limit": "retained-cage-controls.md: requested generation was replaced by managed-object policy; no direct generation contrast."
+  },
+  "69": {
+    "id": "go.bap.ObjectInitialState.Enabled",
+    "source": {
+      "path": "v2/internal/bap/sensor_initialization.go",
+      "line": 32
+    },
+    "type": "ObjectInitialState",
+    "field": "Enabled",
+    "go_type": "bool",
+    "group": "initialization",
+    "schema": "808007d9",
+    "native_visual_status": "attempted_supporting_native_only",
+    "source_claim_status": "reviewed_production_name",
+    "claimed_meaning": "Authored object allocation gate with generation/definition-dependent retention. A managed object can keep its bound entity when disabled at an unchanged generation; visible/collision and interaction/capture state use separate controls.",
+    "scenario": "object_allocation",
+    "effect_kind": "allocation",
+    "units": "Boolean",
+    "lifetime": "object authority",
+    "consumer": "native 0021546c; sensor_initialization.go",
+    "ast_id": "sym_0615d5c9c5e771ad2fd418b3",
+    "current_trial_limit": "retained-cage-controls.md: same-generation disable retained entity; re-enable canonicalized fresh generation; no isolated visual acceptance.",
+    "prior_assessment_before_object_enabled_claim079": {
+      "id": "go.bap.ObjectInitialState.Enabled",
+      "source": {
+        "path": "v2/internal/bap/sensor_initialization.go",
+        "line": 32
+      },
+      "type": "ObjectInitialState",
+      "field": "Enabled",
+      "go_type": "bool",
+      "group": "initialization",
+      "schema": "808007d9",
+      "native_visual_status": "attempted_supporting_native_only",
+      "source_claim_status": "reviewed_production_name",
+      "claimed_meaning": "Requests authored object allocation/withdrawal, independent of capture/interaction completion and visible collision.",
+      "scenario": "object_allocation",
+      "effect_kind": "allocation",
+      "units": "Boolean",
+      "lifetime": "object authority",
+      "consumer": "native 0021546c; sensor_initialization.go",
+      "ast_id": "sym_0615d5c9c5e771ad2fd418b3",
+      "current_trial_limit": "retained-cage-controls.md: same-generation disable retained entity; re-enable canonicalized fresh generation; no isolated visual acceptance."
+    },
+    "current_claim_precision079": {
+      "review_id": "root-object-enabled-claim079",
+      "status": "accepted-claim-precision-source-only",
+      "evidence": "actors/object-enabled-claim079/proposal079.json",
+      "scope": "Definition/generation-dependent allocation and retention caveat. Exact existing source011 gameplay lane remains; no native grade or exemption.",
+      "limits": [
+        "Current supporting-native-only status, prior normalized-generation failures and complete historical evidence remain unchanged.",
+        "No new independent Enabled/Generation causal or visual acceptance; the observed same-generation disable retained cage11, while re-enable advanced committed generation and explicit requested generations were normalized.",
+        "Keep exact source011 gameplay lane and actual allocation/retention obligation. No field exclusion, new semantic alias, sibling grade, universal visibility/death/despawn/collision effect or new experiment.",
+        "Current production comments already describe managed retention; no source/code/comment change or test is needed for this owner-claim clarification."
+      ]
+    }
+  }
+}

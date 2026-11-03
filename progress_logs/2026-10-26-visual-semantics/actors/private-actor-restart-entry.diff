@@ -1,0 +1,12 @@
+--- build7/visual_semantics_probe_fixture.go
++++ build8/visual_semantics_probe_fixture.go
+@@ -441,6 +441,9 @@
+ 	if request.Action == "prepare_encounter" {
+ 		return fixture.prepareEncounterLocked(request, activity, session, core, baseline, currentJSON, contextRecord)
+ 	}
++	if request.Action == "restart_actor" {
++		return fixture.applyActorRestartLocked(request, activity, session, core, baseline, currentJSON, contextRecord)
++	}
+ 	session.mu.Unlock()
+ 	var desired []byte
+ 	switch request.Action {

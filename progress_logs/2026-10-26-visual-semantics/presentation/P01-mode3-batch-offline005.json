@@ -1,0 +1,134 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "scenario": "normal",
+      "actions": [
+        "capture",
+        "publish",
+        "publish",
+        "restore_positive",
+        "restore_original"
+      ],
+      "screenshots": [
+        "A-map2",
+        "B-map1",
+        "A2-captured-map2"
+      ],
+      "passed": true,
+      "projected_seconds": 11.401
+    },
+    {
+      "scenario": "positive-oracle-fails",
+      "actions": [
+        "capture",
+        "publish",
+        "restore_original"
+      ],
+      "screenshots": [],
+      "passed": true,
+      "projected_seconds": 4.001
+    },
+    {
+      "scenario": "B-native-fails",
+      "actions": [
+        "capture",
+        "publish",
+        "publish"
+      ],
+      "screenshots": [
+        "A-map2"
+      ],
+      "passed": true,
+      "projected_seconds": 6.301
+    },
+    {
+      "scenario": "A2-screenshot-fails",
+      "actions": [
+        "capture",
+        "publish",
+        "publish",
+        "restore_positive",
+        "restore_original"
+      ],
+      "screenshots": [
+        "A-map2",
+        "B-map1",
+        "A2-captured-map2"
+      ],
+      "passed": true,
+      "projected_seconds": 11.4
+    },
+    {
+      "scenario": "B-uncertain",
+      "actions": [
+        "capture",
+        "publish",
+        "publish"
+      ],
+      "screenshots": [
+        "A-map2"
+      ],
+      "passed": true,
+      "projected_seconds": 5.301
+    },
+    {
+      "scenario": "A2-uncertain",
+      "actions": [
+        "capture",
+        "publish",
+        "publish",
+        "restore_positive"
+      ],
+      "screenshots": [
+        "A-map2",
+        "B-map1"
+      ],
+      "passed": true,
+      "projected_seconds": 8.35
+    },
+    {
+      "scenario": "cleanup-uncertain",
+      "actions": [
+        "capture",
+        "publish",
+        "publish",
+        "restore_positive",
+        "restore_original"
+      ],
+      "screenshots": [
+        "A-map2",
+        "B-map1",
+        "A2-captured-map2"
+      ],
+      "passed": true,
+      "projected_seconds": 11.4
+    },
+    {
+      "scenario": "short-window",
+      "actions": [],
+      "screenshots": [],
+      "passed": true,
+      "projected_seconds": 0.001
+    }
+  ],
+  "actual_existing_sender_file_transport": true,
+  "limits": "Game I/O, clock, native bytes and pixels are explicit offline stubs; no native/UI evidence.",
+  "log_sha256": "7bf696e7e27017cbb7d7fb703538294fe33c786fa407beb384da7dffd29b186f",
+  "files": {
+    "P01-map-mode3-batch005.py": "fbc47d543e90c25f63f1612a4d96f8c3663d4c11bdc968f0caa5d37afe423764",
+    "P01-mode3-batch-offline005.py": "29be3a2b8c9346a464c955dad32630cb2222c9fd0d0bc74907dfba2606900574",
+    "P01-read-waypoint-mode3-005.py": "3d49fd1f7e91209a763c2a444b9546ea5706b2d0a964e52c0f46ff3f059993f3"
+  },
+  "budget_basis": {
+    "native_read_budget_seconds": 0.75,
+    "retained_native_max_seconds": 0.4241502285003662,
+    "screenshot_budget_seconds": 1.3,
+    "retained_screenshot_max_seconds": 1.23,
+    "each_write_or_capture_budget_seconds": 0.75,
+    "settle_seconds_per_phase": 0.25,
+    "normal_projected_total_seconds": 11.4,
+    "required_actual_remaining_at_capture_seconds": 30,
+    "limit": "Projected conservative schedule; actual timings decide."
+  }
+}

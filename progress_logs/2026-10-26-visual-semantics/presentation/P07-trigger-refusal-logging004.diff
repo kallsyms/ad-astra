@@ -1,0 +1,18 @@
+--- reviewed/P07-trigger-paired-helper003.go.txt
++++ private/P07-trigger-paired-helper004.go.txt
+@@ -132,7 +132,14 @@
+ }
+ 
+ // Caller holds activity.mu and Session.mu. Every return releases Session.mu.
+-func (fixture *visualProbeFixture) applyTriggerFinishLocked(request visualSemanticsProbeRequest, activity *activityInstance, session *Session, core *selectedAccountCore, metadata map[string]any) (any, error) {
++func (fixture *visualProbeFixture) applyTriggerFinishLocked(request visualSemanticsProbeRequest, activity *activityInstance, session *Session, core *selectedAccountCore, metadata map[string]any) (result any, resultErr error) {
++	compared := map[string]any{"case_id": request.CaseID, "action": request.Action, "domain": request.Domain, "scope": request.Scope,
++		"expected_session_id": request.ExpectedSessionID, "actual_session_id": session.id, "requested_catalog": request.Catalog, "actual_catalog": core.Catalog,
++		"requested_registry": request.Registry, "requested_family": request.Family, "requested_name": request.SensorName,
++		"activity_id": activity.id, "owner": activity.owner, "current": metadata["current"], "generation": session.resourceJoinGeneration,
++		"occurrence": core.PhaseScenes.occurrence, "epoch": session.restorationWire().sensorEpoch, "field": request.Field,
++		"value_bytes": len(request.Value), "setup_bytes": len(request.SetupState), "parameter_bytes": len(request.Parameters)}
++	defer func() { earnedLastArrayLogRefusal("paired-request", resultErr, compared) }()
+ 	wire := session.restorationWire()
+ 	key, err := (storySensorCommand{Registry: request.Registry, Name: request.SensorName, Family: request.Family}).sensorKey(core.Catalog)
+ 	if err != nil || activity.kind != "last-array" || request.Scope != "activity" || request.Domain != visualTriggerFinishDomain ||

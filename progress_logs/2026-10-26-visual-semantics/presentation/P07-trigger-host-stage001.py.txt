@@ -1,0 +1,44 @@
+"""Stage only the assigned7950/235 Trigger namespace; native start is separate."""
+from pathlib import Path
+import hashlib,json,shutil,subprocess,time
+ROOT=Path('/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-trigger-finish001')
+PREVIOUS=ROOT.with_name('nvidia-lastarray002')
+POSITION=ROOT.with_name('nvidia-position015')
+CLIENT='d1-visual-semantics-trigger-finish001-client'
+SERVER='d1-visual-semantics-trigger-finish001-server'
+DISPLAY='d1-visual-semantics-presentation-20261026-client'
+NETWORK='d1-visual-semantics-presentation-20261026'
+IMAGE='d1-rpcs3-runtime-validation:20260811'
+sha=lambda p:hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
+def run(args):
+ p=subprocess.run(args,capture_output=True,text=True)
+ if p.returncode:raise RuntimeError(json.dumps({'command':args,'exit':p.returncode,'stderr':p.stderr[-4096:]}))
+ return p.stdout
+assert sha(ROOT/'bin/d1-v2-server')=='8069bad14aaca177f4a2689e8f79daa58c696e6495105da10b304a0d8b1c7b8e'
+assert sha(ROOT/'server/server.sqlite')=='d68ef2e28ea431d7406eea43412b3cd86515eec86d20166f7ddd030a88fd7eeb'
+assert sha(POSITION/'rpcs3')=='fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a'
+assert shutil.disk_usage(ROOT).free>2*1024**3
+for name in [CLIENT,SERVER]:
+ p=subprocess.run(['docker','inspect',name],capture_output=True,text=True);assert p.returncode!=0,'preserve existing container '+name
+for name in ['d1-visual-semantics-equipment-choice238-client','d1-visual-semantics-equipment-choice238-server','d1-visual-semantics-lastarray002-client','d1-visual-semantics-lastarray002-server']:
+ row=json.loads(run(['docker','inspect',name]))[0];assert not row['State']['Running'] and row['State']['Pid']==0,name
+p=subprocess.run(['docker','exec',DISPLAY,'pgrep','-x','rpcs3'],capture_output=True,text=True);assert p.returncode==1 and not p.stdout
+baseline={name:sha(ROOT/'client/rpcs3'/name) for name in ['config.yml','rpcn.yml']}
+shutil.copy2(PREVIOUS/'configure_addresses.py',ROOT/'configure_addresses.py')
+(ROOT/'server/account-bindings.json').write_text(json.dumps({'172.30.235.20':'generated-destination'})+'\n')
+start=(PREVIOUS/'start-server.sh').read_text().replace('export TMPDIR=/tmp SQLITE_TMPDIR=/tmp','export TMPDIR=/tmp SQLITE_TMPDIR=/tmp\nexport D1_EARNED_LAST_ARRAY_RESTORE=last-array-b778e17af9ddec7d8e5bbda9fc25e689')
+(ROOT/'start-server.sh').write_text(start);(ROOT/'start-server.sh').chmod(0o755);(ROOT/'bin/d1-v2-server').chmod(0o755)
+for path in ['trigger-reader.py','trigger-request.py','prepare-client.sh','start-game.sh','configure_addresses.py','server/account-bindings.json','bin/d1-v2-server']:
+ assert (ROOT/path).is_file(),path
+record={'time':time.time(),'scope':'stopped thin deployment; no native start','root':str(ROOT),'source_profile':str(PREVIOUS/'client/rpcs3'),'profile_hashes':baseline,'binary_sha256':sha(ROOT/'bin/d1-v2-server'),'db_sha256':sha(ROOT/'server/server.sqlite'),'cache_reuse':[], 'original_display_was_running':True}
+# Release only our known display-only old endpoint, and restore it on closure.
+run(['docker','stop',DISPLAY]);record['old_display_stopped']=True
+base=['docker','create','--name']
+server=base+[SERVER,'--network',NETWORK,'--ip','172.30.235.10','-v',str(ROOT)+':/run','-v','/home/nickgregory/d1-strikes-20261008/certs:/run/certs:ro','-v','/home/nickgregory/d1-visual-semantics-20261026/shared/tools:/run/tools:ro','--entrypoint','/bin/bash',IMAGE,'/run/start-server.sh']
+client=base+[CLIENT,'--network',NETWORK,'--ip','172.30.235.20','--gpus','all','--cap-add','SYS_PTRACE','--ipc','private','--shm-size','2g','-e','NVIDIA_DRIVER_CAPABILITIES=all','-v',str(ROOT)+':/run','-v',str(ROOT/'evidence')+':/run/evidence','-v',str(POSITION/'cache')+':/root/.cache/rpcs3','-v',str(POSITION/'client/rpcs3/cache')+':/run/client/rpcs3/cache','-v',str(PREVIOUS/'client/rpcs3/dev_hdd1')+':/run/client/rpcs3/dev_hdd1','-v',str(POSITION/'rpcs3')+':/run/bin/rpcn34/rpcs3:ro','-v','/home/nickgregory/d1c/rpcs3-config/dev_hdd0/game/NPUB31202:/run/game-source:ro','-v',str(POSITION/'game-view015/NPUB31202')+':/run/client/rpcs3/dev_hdd0/game/NPUB31202:ro','-v','/home/nickgregory/d1c/rpcs3-config/dev_flash:/run/client/rpcs3/dev_flash:ro','-v','/home/nickgregory/d1c/rpcs3-config/dev_hdd0/home/00000001/exdata:/run/client/rpcs3/dev_hdd0/home/00000001/exdata:ro','-v','/home/nickgregory/d1-visual-semantics-20261026/shared/tools:/run/tools:ro','--entrypoint','/bin/bash',IMAGE,'/run/prepare-client.sh']
+record['commands']=[server,client]
+for command in [server,client]:run(command)
+for name in [CLIENT,SERVER]:
+ value=json.loads(run(['docker','inspect',name]))[0];assert not value['State']['Running'];record.setdefault('containers',[]).append({'name':name,'id':value['Id'],'mounts':[{k:r[k] for k in ['Source','Destination','RW']} for r in value['Mounts']]})
+with (ROOT/'evidence/deployed-stage001.json').open('x') as out:json.dump(record,out,indent=2);out.write('\n')
+print(json.dumps({'status':'staged','client':CLIENT,'server':SERVER,'native_started':False,'total_owned_bytes':sum(p.stat().st_size for p in ROOT.rglob('*') if p.is_file())}))

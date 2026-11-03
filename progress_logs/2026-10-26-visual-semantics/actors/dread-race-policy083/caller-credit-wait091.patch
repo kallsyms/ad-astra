@@ -1,0 +1,33 @@
+--- run_one_contact088.py
++++ run_one_contact091.py
+@@ -51,7 +51,7 @@
+     parser.add_argument('--trace', default='/run/active-traces087/decrypted_bap.jsonl')
+     args = parser.parse_args()
+     ctl = LocalControl()
+-    evidence = Path('/run/evidence') / ('contact088-' + args.leg)
++    evidence = Path('/run/evidence') / ('contact091-' + Path(args.database).stem)
+     evidence.mkdir()
+     output = evidence / 'timeline.jsonl'
+     trace = Path(args.trace)
+@@ -181,10 +181,18 @@
+             with (evidence / 'ordinary-blue7-input.jsonl').open('xb') as stream:
+                 subprocess.run([sys.executable, '/run/continuous-pad088.py', str(path), '--pid', str(args.pid)],
+                                stdout=stream, stderr=subprocess.STDOUT, check=True, timeout=12)
++            # Actual090 credit arrived24.4ms after the immediate DB read.
++            # Await that one ordinary route's ingress; never replay the trigger.
++            first_read_unix = time.time()
+             contact = state()
+-            if not contact['state']['raceCheckpoints'].get('race-normal-7'):
+-                raise RuntimeError('no actual blue7 credit after the ordinary route')
+-            emit('actual-blue7-contact', mission=contact)
++            emit('first-post-route-state', mission=contact)
++            credit_deadline = time.monotonic() + 2
++            while not contact['state']['raceCheckpoints'].get('race-normal-7'):
++                if time.monotonic() >= credit_deadline:
++                    raise RuntimeError('no actual blue7 credit within2s after the ordinary route')
++                time.sleep(0.05)
++                contact = state()
++            emit('actual-blue7-contact', mission=contact, first_read_unix=first_read_unix)
+             try:
+                 input_after = input_clock_snapshot(clock_client, process_identity, input_clocks_only=True)
+                 emit('native-input-clocks-after-purposeful-square-and-real-movement', observation=input_after,

@@ -1,0 +1,121 @@
+{
+  "purpose": "Restore disk headroom for the active ENV048 cinematic trial by archiving inactive exact presentation server binaries.",
+  "source_host": "a7950x",
+  "source_root": "/home/nickgregory/d1-visual-semantics-20261026",
+  "archive_host": "epyc2",
+  "archive_root": "/mnt/srv/tmp/d1-visual-semantics-20261026/a7950x-disk-relief-20261101-005",
+  "archive_filesystem": {
+    "source": "192.168.1.8:/mnt/Tank/srv",
+    "mountpoint": "/mnt/srv",
+    "type": "nfs"
+  },
+  "archive": {
+    "relative_path": "presentation-inactive-binaries005.tar",
+    "bytes": 975585280,
+    "sha256": "12d693dad866f3e0117899adb8a08abe0b3ac43b3182df742587d69948405e0e"
+  },
+  "files": [
+    {
+      "relative_path": "presentation/nvidia-f39-gating004/bin/d1-v2-server-B007",
+      "size": 162593313,
+      "sha256": "bd7bb716bf972fd0e862087f3f30690d7abf6726ddea618cded749abba5226fb",
+      "inode": 28841257,
+      "device": 64513,
+      "nlink": 1,
+      "blocks": 317576,
+      "mtime_ns": 1793465216620133354,
+      "ctime_ns": 1793465216620133354
+    },
+    {
+      "relative_path": "presentation/nvidia-f39-gating004/bin/d1-v2-server-normal001",
+      "size": 162592385,
+      "sha256": "f1d4f4833279bccc6af05da194557caa18a57339545675623a5dd46754e39dc0",
+      "inode": 28841455,
+      "device": 64513,
+      "nlink": 1,
+      "blocks": 317576,
+      "mtime_ns": 1793468906504823402,
+      "ctime_ns": 1793468906504823402
+    },
+    {
+      "relative_path": "presentation/nvidia-f39-gating004/bin/d1-v2-server-A005",
+      "size": 162593305,
+      "sha256": "a1ae0aa495f1861554a5ef9e11b935c6acacf8e1515c9b9c5725cbb6d19507f0",
+      "inode": 28841187,
+      "device": 64513,
+      "nlink": 1,
+      "blocks": 317576,
+      "mtime_ns": 1793464258023845426,
+      "ctime_ns": 1793464258023845426
+    },
+    {
+      "relative_path": "presentation/nvidia-f39-gating004/bin/d1-v2-server-C010",
+      "size": 162597385,
+      "sha256": "67d4d8ec8541fe98cc6e5e9362cf563d4086dd88434a6b60da79ed5926f9f5b4",
+      "inode": 28841353,
+      "device": 64513,
+      "nlink": 1,
+      "blocks": 317584,
+      "mtime_ns": 1793466493263684430,
+      "ctime_ns": 1793466493263684430
+    },
+    {
+      "relative_path": "presentation/nvidia-f39-gating004/bin/d1-v2-server",
+      "size": 162597385,
+      "sha256": "67d4d8ec8541fe98cc6e5e9362cf563d4086dd88434a6b60da79ed5926f9f5b4",
+      "inode": 28840897,
+      "device": 64513,
+      "nlink": 1,
+      "blocks": 317584,
+      "mtime_ns": 1793466496184677260,
+      "ctime_ns": 1793466496184677260
+    },
+    {
+      "relative_path": "presentation/nvidia-position015/bin/d1-v2-server-waypointposition-010",
+      "size": 162595111,
+      "sha256": "b1909b775cccfffa6d36aa193001a905b2072e94f1caafb08e54051046a8d49c",
+      "inode": 28876035,
+      "device": 64513,
+      "nlink": 1,
+      "blocks": 317584,
+      "mtime_ns": 1793210212103073983,
+      "ctime_ns": 1793210212103073983
+    }
+  ],
+  "removed_bytes": 975568884,
+  "allocated_bytes": 975605760,
+  "available_before": 243077120,
+  "available_after": 1218678784,
+  "verification": {
+    "all_six_archive_members_size_and_sha256_equal_source": true,
+    "source_inode_size_device_linkcount_blocks_mtime_ctime_and_sha256_rechecked_before_unlink": true,
+    "root_proc_fd_exe_cwd_root_maps_zero_open_uses": true,
+    "root_proc_permission_denials": 0,
+    "active_docker_mounts_do_not_include_selected_files": true,
+    "exact_paths_only_no_directory_removal": true
+  },
+  "preserved": [
+    "Current ENV048 root, binary, DB, profile and recorder",
+    "Position015 game, RPCS3 emulator binary, profile and caches used by ENV048",
+    "All other containers, shared game/package/profile/shader caches and Codex sessions"
+  ],
+  "evidence": {
+    "source-preflight.json": {
+      "nas_path": "/mnt/srv/tmp/d1-visual-semantics-20261026/a7950x-disk-relief-20261101-005/source-preflight.json",
+      "sha256": "c9b950f5bbbbedced74655670a870c3b1e7cd209a4ef262f3fcea882a16772a7"
+    },
+    "archive-verification.json": {
+      "nas_path": "/mnt/srv/tmp/d1-visual-semantics-20261026/a7950x-disk-relief-20261101-005/archive-verification.json",
+      "sha256": "95ba3463e610c2589ad0bdb708fd292795807ba2a8384ed9da3013d92701c6df"
+    },
+    "unlink-result.json": {
+      "nas_path": "/mnt/srv/tmp/d1-visual-semantics-20261026/a7950x-disk-relief-20261101-005/unlink-result.json",
+      "sha256": "558e19082176fe94455016b0dc8f802aa4d30fb2ba872011824fc3aa4ce44189"
+    },
+    "unlink-journal.jsonl": {
+      "nas_path": "/mnt/srv/tmp/d1-visual-semantics-20261026/a7950x-disk-relief-20261101-005/unlink-journal.jsonl",
+      "sha256": "71f0eca4b61b1ba9dd73b0d12cd8ee22df354ac82494e8ab66c7d7578cdc830f"
+    }
+  },
+  "preflight_correction": "First source metadata comparison included atime and failed after reading the first file; no unlink occurred. Successful preflight excludes access time and compares stable identity/size/allocation/change timestamps."
+}

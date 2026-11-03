@@ -17,6 +17,8 @@ const (
 
 // ActivityPhaseIncident is8080048e,212 wire bits. The activity index and phase
 // hash agree with earlier S01/lifetime authority and authored phase catalogs.
+// Native type18 copies both identifiers into incident context and compares
+// them with optional match criteria (0026d350/0026d408).
 // Unknown28 is the Boolean child of80800985; it is not a completion predicate.
 type ActivityPhaseIncident struct {
 	Header        SensorIncidentHeader

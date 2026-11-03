@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "/usr/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-crota-toggle001/writer-guard002/overlay-after.json",
+    "./v2/internal/bap",
+    "-run",
+    "^TestPrivate(QuietCrota|CrotaToggle)",
+    "-count=1",
+    "-v"
+  ],
+  "started": 1793510840.2945285,
+  "finished": 1793510884.6969316,
+  "returncode": 0,
+  "source_hashes": {
+    "crota-after.go.txt": "811d772b31ebb4629b921cd05fae7a1b1a3984120404f05aa6a8fb3059a4342e",
+    "probe-after.go.txt": "d41d60e05d055b7cd4ee34a598e23f28405284c961c38fec2a09c50eeba3d52c",
+    "writer_test.go.txt": "4c0afab013c4559701c6c6d96b21500537d3325bde4f8d8b06b64460604c0a24"
+  }
+}

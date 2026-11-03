@@ -1,0 +1,79 @@
+{
+  "id": "P12-fresh-CLI-diagnostics-preflight194",
+  "image": "e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+  "rows": [
+    {
+      "mode": "help",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stderr": ""
+    },
+    {
+      "mode": "good",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stderr": "",
+      "stage": "complete",
+      "retained_word_count": 82
+    },
+    {
+      "mode": "virtual",
+      "expected_exit": 0,
+      "exit_code": 0,
+      "stderr": "",
+      "stage": "complete",
+      "retained_word_count": 84
+    },
+    {
+      "mode": "bad-code",
+      "expected_exit": 2,
+      "exit_code": 2,
+      "stderr": "",
+      "stage": "native_source_code",
+      "retained_word_count": 2
+    },
+    {
+      "mode": "bad-character",
+      "expected_exit": 2,
+      "exit_code": 2,
+      "stderr": "",
+      "stage": "native_player_row",
+      "retained_word_count": 32
+    },
+    {
+      "mode": "bad-owner",
+      "expected_exit": 2,
+      "exit_code": 2,
+      "stderr": "",
+      "stage": "owned_vitality",
+      "retained_word_count": 6
+    },
+    {
+      "mode": "bad-generation",
+      "expected_exit": 2,
+      "exit_code": 2,
+      "stderr": "",
+      "stage": "owned_HUD_object",
+      "retained_word_count": 46
+    },
+    {
+      "mode": "changed-wrapper",
+      "expected_exit": 2,
+      "exit_code": 2,
+      "stderr": "",
+      "stage": "final_recheck",
+      "retained_word_count": 82
+    },
+    {
+      "mode": "retired-vitality",
+      "expected_exit": 2,
+      "exit_code": 2,
+      "stderr": "",
+      "stage": "final_recheck",
+      "retained_word_count": 82
+    }
+  ],
+  "all_passed": true,
+  "reader_sha256": "cb4d5c38103c4608cef87a2ed0ac5f9f9b85f93a1958dd3871e36f31a30b73f4",
+  "scope": "diagnostics-only successor; same bounds, reads, refusals and direct/virtual dispatch. All successful partial typed words retained on failure."
+}

@@ -101,8 +101,9 @@ type JoiningPeer struct {
 	Unknown54 *uint8
 }
 type JoiningPlayer struct {
-	ID         uint64
-	Name       [36]byte
+	ID uint64
+	// NPID is the native NP identity, not a rendered display name.
+	NPID       [36]byte `json:"Name"`
 	Unknown470 [4]bool
 }
 
@@ -146,7 +147,7 @@ func (j JoinRequest) WriteTo(w *bitstream.SchemaBitWriter) {
 	w.WriteUint(uint64(len(j.Players)), 5)
 	for _, p := range j.Players {
 		w.WriteUint(p.ID, 64)
-		for _, b := range p.Name {
+		for _, b := range p.NPID {
 			w.WriteUint(uint64(b), 8)
 		}
 		for _, flag := range p.Unknown470 {

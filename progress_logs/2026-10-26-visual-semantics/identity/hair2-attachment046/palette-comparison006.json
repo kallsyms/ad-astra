@@ -1,0 +1,95 @@
+{
+  "status": "Native palette-literal diagnostic; no appearance-field or final-display acceptance",
+  "guards": {
+    "pre_depth_identical": true,
+    "post_depth_identical": true,
+    "pre_stencil_identical": true,
+    "post_stencil_identical": true,
+    "color-a_coverage_identical": false,
+    "color-a_pre_colors_identical_in_region": true,
+    "color-b_coverage_identical": true,
+    "color-b_pre_colors_identical_in_region": true
+  },
+  "colors": {
+    "color-a": {
+      "coverage_pixels": 341,
+      "coverage_bounds": [
+        502,
+        99,
+        535,
+        134
+      ],
+      "RGB_changed_pixels_in_region": 341,
+      "RGB_change_bounds": [
+        502,
+        99,
+        535,
+        134
+      ],
+      "maximum_absolute_RGB_byte_delta": 48,
+      "mean_signed_RGB_byte_delta": [
+        13.422287390029325,
+        17.961876832844574,
+        25.533724340175954
+      ],
+      "pre_colors_differing_outside_region": 0
+    },
+    "color-b": {
+      "coverage_pixels": 338,
+      "coverage_bounds": [
+        502,
+        99,
+        535,
+        134
+      ],
+      "RGB_changed_pixels_in_region": 0,
+      "RGB_change_bounds": null,
+      "maximum_absolute_RGB_byte_delta": 0,
+      "mean_signed_RGB_byte_delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "pre_colors_differing_outside_region": 7716
+    }
+  },
+  "source": "inputs002.json",
+  "capture_iterations": {
+    "A": {
+      "ordinal": 164,
+      "log_line": 2296,
+      "notice": "\u00b7! 0:00:28.013518 {RSX [0x1000d2a0]} RSX: D1 selected Hair2 attachments: complete=1 draw=35 aspects=8 bytes=20971520",
+      "actual_renderer": "\u00b7! 0:00:00.815578 RSX: Vulkan: Renderer initialized on device 'AMD Radeon Graphics (RADV GFX1201)'",
+      "source": "rsx_replay.cpp:180..245 emits one loop-start context attribute at 187 per iteration; source SHA 60ec9cefa8a154b4df9601f59101d30a9259933b56e08b40a51ccacb3a99f964",
+      "limit": "Ordinal counts source replay iterations, not original gameplay frames or final display equivalence."
+    },
+    "B": {
+      "ordinal": 161,
+      "log_line": 2288,
+      "notice": "\u00b7! 0:00:27.697560 {RSX [0x1000d2a0]} RSX: D1 selected Hair2 attachments: complete=1 draw=35 aspects=8 bytes=20971520",
+      "actual_renderer": "\u00b7! 0:00:00.813772 RSX: Vulkan: Renderer initialized on device 'AMD Radeon Graphics (RADV GFX1201)'",
+      "source": "rsx_replay.cpp:180..245 emits one loop-start context attribute at 187 per iteration; source SHA 60ec9cefa8a154b4df9601f59101d30a9259933b56e08b40a51ccacb3a99f964",
+      "limit": "Ordinal counts source replay iterations, not original gameplay frames or final display equivalence."
+    }
+  },
+  "shared_program_applications": [
+    10284,
+    10513
+  ],
+  "separate_existing_field_to_literal_link": {
+    "field": "bapwire.Appearance.HairColor[2]",
+    "source_id": "sym_bb25ac508ef8024caa4f3c2b",
+    "evidence": [
+      "../hair-selected-draw-result001.json",
+      "../hair-hover002-result001.json",
+      "../../infrastructure/hair-hover-treatment-bindings-independent001.json"
+    ],
+    "scope": "Prior actual field 2414/2417 publications join the selected source geometry and one bound palette vector. This replay changes that literal input directly; it does not perform another live field trial."
+  },
+  "guard_pass": false,
+  "limits": [
+    "One authored palette literal changed in an immutable derived RRC; no live field was changed here. The same program is applied again later at10513, so no full-frame attribution follows.",
+    "Existing native field-to-literal source/input proofs are separate from this GPU-output diagnostic.",
+    "Black replay display, missing matching color initialization and original-frame/final-compositor equivalence remain unresolved."
+  ]
+}

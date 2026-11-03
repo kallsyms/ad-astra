@@ -1,0 +1,23 @@
+00cac158: 80c50000 lwz r6, 0(r5)
+00cac15c: 2c04ffff cmpwi r4, -1
+00cac160: 80e30028 lwz r7, 0x28(r3)
+00cac164: 40820008 bne 0xcac16c
+00cac168: 38800000 li r4, 0
+00cac16c: 78882ea4 sldi r8, r4, 5
+00cac170: 78841f24 sldi r4, r4, 3
+00cac174: 7c633814 addc r3, r3, r7
+00cac178: 7c882014 addc r4, r8, r4
+00cac17c: 39000004 li r8, 4
+00cac180: 7c632014 addc r3, r3, r4
+00cac184: 60a70000 ori r7, r5, 0
+00cac188: 78640020 clrldi r4, r3, 0x20
+00cac18c: 30630038 addic r3, r3, 0x38
+00cac190: 7d0903a6 mtctr r8
+00cac194: 90c40048 stw r6, 0x48(r4)
+00cac198: 78660020 clrldi r6, r3, 0x20
+00cac19c: 80670004 lwz r3, 4(r7)
+00cac1a0: 30e70004 addic r7, r7, 4
+00cac1a4: 90660014 stw r3, 0x14(r6)
+00cac1a8: 30c60004 addic r6, r6, 4
+00cac1ac: 4200fff0 bdnz 0xcac19c
+00cac1b0: 4e800020 blr

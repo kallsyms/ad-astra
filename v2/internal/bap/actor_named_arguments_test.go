@@ -12,7 +12,7 @@ func TestActorNamedPhasePreservesLiveAuthority(t *testing.T) {
 	const otherName uint32 = 0x11223344
 	initial := ActorSensorState{Enabled: true, Unknown04: 1, Unknown05: 2,
 		Route: &ActorRouteState{Unknown00: 4, Unknown04: 3, Unknown05: 7,
-			Unknown08: []uint32{0x55667788}, Reference: SensorReference{key.Key, 3, 32}, Operation: 9,
+			Unknown08: []uint32{0x55667788}, Reference: SensorReference{key.Key, 3, 32}, ParameterIndex: 9,
 			Arguments: []ActorRouteArgument{{Name: otherName, Values: [4]float32{5, 6, 7, 8}}}},
 		Commands: &ActorCommandChanges{StartingCursor: 1, Entries: []*ActorCommand{
 			{Key: ActorEmptyCommand{}, Value: ActorEmptyValue{Schema: 0x808007b3}},
@@ -42,10 +42,13 @@ func TestActorNamedPhasePreservesLiveAuthority(t *testing.T) {
 			!reflect.DeepEqual(after.Commands, before.Commands) || !reflect.DeepEqual(after.Passengers, before.Passengers) {
 			t.Fatal("phase update changed the live actor lifetime")
 		}
-		if after.Route.Reference != before.Route.Reference || after.Route.Operation != before.Route.Operation ||
-			after.Route.Unknown00 != before.Route.Unknown00 || after.Route.Unknown04 != before.Route.Unknown04 ||
+		if after.Route.Reference != before.Route.Reference || after.Route.ParameterIndex != before.Route.ParameterIndex ||
+			after.Route.Unknown04 != before.Route.Unknown04 ||
 			after.Route.Unknown05 != before.Route.Unknown05 || !reflect.DeepEqual(after.Route.Unknown08, before.Route.Unknown08) {
 			t.Fatal("phase update changed unrelated routing/configuration")
+		}
+		if after.Route.Unknown00 != []uint32{5, 6, 6}[step] {
+			t.Fatal("changed arguments did not invalidate native inputs, or duplicate rearmed them", after.Route.Unknown00)
 		}
 		if len(after.Route.Arguments) != 2 || after.Route.Arguments[0] != before.Route.Arguments[0] ||
 			after.Route.Arguments[1].Values[0] != phase {

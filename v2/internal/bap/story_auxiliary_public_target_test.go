@@ -235,7 +235,7 @@ func TestSkywatchNativePrivateContextPreloadsUnboundPublicTarget(t *testing.T) {
 			current.Peer.Owner = core.Join.ServiceToken
 			runCheckpointExpiryRequest(t, fresh, postResetPreloadRequest(fresh, worldAuthority{Current: current, State: resourcePointer(int8(5))}))
 			if reference, committed := core.sceneReference(&fresh.towerBubble); reference == nil || reference.Index != 0 || !committed ||
-				!core.ClientSceneInitialized || core.Globals.InsertionPoint != 0 || fresh.activity != nil {
+				!core.ClientSceneInitialized || core.Globals.ReferenceIndex != 0 || fresh.activity != nil {
 				t.Fatal("actual owned Current could not initialize the unbound public scene")
 			}
 		})
@@ -328,7 +328,7 @@ func TestSkywatchTargetRejectsUnvalidatedIntent(t *testing.T) {
 			}
 			if name == "public current" {
 				runCheckpointExpiryRequest(t, fresh, postResetPreloadRequest(fresh, first))
-				if core.AuxiliaryScene == nil || core.AuxiliaryScene.Index != 0 || core.Globals.InsertionPoint != 0 || fresh.activity != nil {
+				if core.AuxiliaryScene == nil || core.AuxiliaryScene.Index != 0 || core.Globals.ReferenceIndex != 0 || fresh.activity != nil {
 					t.Fatal("ordinary unbound public source-first admission changed")
 				}
 			}

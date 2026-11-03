@@ -1,0 +1,33 @@
+{
+  "id": "P15-Anomaly-F19-structural-source009",
+  "status": "isolated_source_only_no_gameplay_policy",
+  "placement": {
+    "key": "b1281ca4",
+    "family": 19,
+    "index": 12,
+    "name": "singularity.flag_distance_sensor",
+    "sense_schema": "80800f32",
+    "authority_schema": "80800f2a"
+  },
+  "scope": "Shared map declares this Rift-related component; that does not activate a Rift rule or establish meanings for its scalar fields.",
+  "native_root": "0116a084",
+  "raw_source_window": {
+    "bytes": 192,
+    "sha256": "12fda6fb6e054b5bf1215cdf07d21f8b64541c86c51756e09f442b216d0e7d7f",
+    "raw_hex": "80800f32000000060000000600000001000000000000000000000000000000003f00000004000000ffffffff000080000000001000000000000000000000000200000002000000003f00000004000000ffffffff000080000000001000000000000000000000000400000004000000003f00000004010000ffffffff00008000000000100000000000000000000000ac5680d66a008426a6ffffffff00000030100000000000060000003d000000000000000000000000000000000000000014"
+  },
+  "layout": "Two mandatory biased16 values atnative+0/+2; optional biased16 at+4. Exactly33bits absent or49bits present.",
+  "existing_decoder_sufficient": true,
+  "new_structural_definitions": 1,
+  "new_semantic_policy": false,
+  "fixtures": {
+    "path": "P15-F19-native-fixtures009.json",
+    "sha256": "76665ed0efb4814e7d4a18a0045504b49d63f09e328dcbdaf577807efaad4a60"
+  },
+  "all_missing_sense_roots_checked": [
+    "80802884",
+    "80800f32"
+  ],
+  "existing_family4_special_decoder": "80800387",
+  "production_source_changed": false
+}

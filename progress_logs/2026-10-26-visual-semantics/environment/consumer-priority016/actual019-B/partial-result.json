@@ -1,0 +1,115 @@
+{
+  "result": "partial B: actual whole-write + normal rocket death, zero respawn input and zero selection hits; no landing/visual selector grade",
+  "reason": "At+10s actual OCR reads RESPawn IN2 but omits Guardian Down; executed003 breaks on missing title. Subsequent standard closure preserved full50s independent recording. Actual field command was never retried.",
+  "trial": "B",
+  "source_binary_sha256": "611b0ebc667711d734f094c1e35f7052d0167f831c3226867a35628131b7d84a",
+  "native": [
+    41,
+    509376990
+  ],
+  "window": {
+    "trial": "B",
+    "started_unix": 1793561289.3868532,
+    "normal_fire_count": 1,
+    "database": "working.sqlite",
+    "square_attempts": [],
+    "limit": "Native/wire/clip join remains independent.",
+    "stage_qualified": true,
+    "square_prompt_unavailable": 1,
+    "respawn_receipt": null,
+    "final_revision": 501,
+    "final_state": {
+      "actors": {},
+      "bossDead": false,
+      "bridgePowered": true,
+      "carryRecoveryRequests": {},
+      "carryRevisions": {},
+      "completed": false,
+      "elevatorCleared": true,
+      "interrupted": false,
+      "liftArrived": true,
+      "liftMode": "arrived",
+      "liftRevision": 3,
+      "liftSequences": {
+        "a:bottom": 1,
+        "a:top": 1,
+        "b:bottom": 1,
+        "b:top": 1,
+        "c:bottom": 1,
+        "c:top": 1
+      },
+      "objects": {},
+      "observationEpoch": 7,
+      "phase": "climb",
+      "scanRevision": 2,
+      "scanSequence": 122,
+      "scene": "spire",
+      "sceneEpoch": 9,
+      "selectedLift": "b",
+      "squads": {
+        "optional:taken_mid_squad01": {
+          "authorityGeneration": 1,
+          "cleared": false,
+          "generation": 1,
+          "sequence": 22
+        }
+      },
+      "stats": {
+        "deaths": 6,
+        "kills": 7,
+        "precision": 0,
+        "primary": 0
+      }
+    },
+    "cleanup_errors": [],
+    "capture_finished_unix": 1793561339.6305783
+  },
+  "trace_full_sha256": "b95b27064a548f3bbe6a0f3c8bc47db3b4d0892906617d060e26e45b6fb376c5",
+  "trace_cleanup_ok": true,
+  "retention": "Full private traces/video/DB remain NAS; selected proof only is durable.",
+  "closure": {
+    "time": 1793561355.987498,
+    "native": [
+      41,
+      509376990
+    ],
+    "states": {
+      "d1-environment-spawn-slice019-B-server": {
+        "id": "28ac33e6f9abb72d6d19d041eb95ae87d86b8210d9d23a6df4642c3be414e033",
+        "state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 0,
+          "Error": "",
+          "StartedAt": "2026-11-01T19:18:03.848669032Z",
+          "FinishedAt": "2026-11-01T19:29:00.672388055Z"
+        }
+      },
+      "d1-environment-spawn-slice019-B-client": {
+        "id": "0def0c55ef2aa1279f6061f51d86753cfecef6f056d19ed5cb7d89732923fcc7",
+        "state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 137,
+          "Error": "",
+          "StartedAt": "2026-11-01T19:18:04.323762705Z",
+          "FinishedAt": "2026-11-01T19:29:15.856415411Z"
+        }
+      }
+    },
+    "decoder_restored": "Recompiler (LLVM)",
+    "assist": "One guarded ammo refill; no maintenance/vitality/super/teleport",
+    "normal_fire_count": 1,
+    "result": "window-result.json; native/wire/clip join pending"
+  }
+}

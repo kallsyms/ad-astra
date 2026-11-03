@@ -1,0 +1,162 @@
+{
+  "id": "definition-supporting-contract003",
+  "status": "proposed-source-only",
+  "mappings": [
+    {
+      "source_id": "sym_afe8e3872596202ad7bd34bb",
+      "symbol": "APIItemDefinition.ObjectiveHashes",
+      "owner_pointer": "equipment/inventory.json#/declarations/994",
+      "classification": "supporting-external-or-provenance",
+      "scope": "Current public definition carries the objective-identity list under objectiveHashes and emits it unchanged in definitions.items. The actual existing web fixture emitted nonempty[829956676] for Escape the Cosmodrome; the retained D1 objective table independently identifies that value as a public objective. Current typed Go code has no ObjectiveHashes read beyond declaration/serialization, and current web model does not copy/read the list. Qualified metadata/identifier-list contract only, not native selector/progress transport or every objective ordering/value."
+    },
+    {
+      "source_id": "sym_c96417ca49297181cce3f0a7",
+      "symbol": "APIItemDefinition.QuestlineHash",
+      "owner_pointer": "equipment/inventory.json#/declarations/995",
+      "classification": "server-policy-input",
+      "scope": "Current questlineItemHash is the public parent-quest identity, not the individual step or objective. Actual emitted Escape the Cosmodrome2425003314 names parent2843507888; tiny original public step/parent rows retained. Real conflict, completion/eligibility and successor-policy code groups/checks by definition.QuestlineHash. Current web ignores this metadata; backend parent-identity/policy contract only, not a visible quest title or policy-outcome acceptance."
+    },
+    {
+      "source_id": "sym_0cfba4e7d48496dcfeaab9bd",
+      "symbol": "APIItemDefinition.Visual",
+      "owner_pointer": "equipment/inventory.json#/declarations/997",
+      "classification": "supporting-typed-container",
+      "scope": "Optional typed ItemVisualDefinition container carries equippingBlock-derived pattern, art arrangement and dye subfields. Actual equipmentRecordForItem/writeRosterEquipment and equipmentDyes read those members through this pointer. Public definitions also serialize visualDefinition, while the web item model does not copy/use it. Qualified container/binding role; no separate pointer-toggle widget, no new render-member semantics or claim that the native render children are unused."
+    }
+  ],
+  "actual_emission": {
+    "source": "infrastructure/api-definition001/browser-result002.json",
+    "full_response_archive": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/api-definition001/output002/result.json",
+    "selected_definition": "actual-emitted-quest-definition003.json",
+    "sha256": "1038901a81140441045b9f55d08a69dcf68b736d18bc722471c14b30681a4e9c",
+    "meaning": "Actual nonempty metadata emission, not a demonstrated selected visual/objective consumer."
+  },
+  "public_D1_rows": {
+    "source_artifact": ".d1/recovered-public-manifest-20261014/world_sql_content_39adcbfdc2021172e8ccf4720ca76023.content",
+    "known_prior_verified_sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+    "selection": "Three direct indexed SQLite queries, mode=ro&immutable=1; exact original JSON bytes retained without whole manifest copy/rehash.",
+    "originals": [
+      {
+        "table": "DestinyInventoryItemDefinition",
+        "public_hash": 2425003314,
+        "sqlite_signed_id": -1869963982,
+        "path": "quest-step-original003.json",
+        "bytes": 1482,
+        "sha256": "aba812b2389734908f412a97d9405470b6e3b441a967a792dd03421653c4ed80"
+      },
+      {
+        "table": "DestinyInventoryItemDefinition",
+        "public_hash": 2843507888,
+        "sqlite_signed_id": -1451459408,
+        "path": "quest-parent-original003.json",
+        "bytes": 1155,
+        "sha256": "76f9e8b6357e088226652757eb6a4ff441a166ab0d455199c12a806a04754f75"
+      },
+      {
+        "table": "DestinyObjectiveDefinition",
+        "public_hash": 829956676,
+        "sqlite_signed_id": 829956676,
+        "path": "objective-original003.json",
+        "bytes": 372,
+        "sha256": "01f43afdf4b79d9aa72ba6c7752acf04f63d131d36e3f11137d7447de2a107fc"
+      }
+    ]
+  },
+  "source_pins": {
+    "v2/internal/investment/api_items.go": {
+      "bytes": 4685,
+      "sha256": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1"
+    },
+    "v2/internal/investment/quest_progression_policy.go": {
+      "bytes": 21701,
+      "sha256": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f"
+    },
+    "v2/internal/investment/quest_policy_validation.go": {
+      "bytes": 3470,
+      "sha256": "1d701156549818c8b0a0ad2b362406a4d00510fb840ec2eb83c81089827ee572"
+    },
+    "v2/internal/db/quest_parent_conflicts.go": {
+      "bytes": 3325,
+      "sha256": "818cb4a639fedd9659e300a6e24132d1d9288b0296caba9d233b02373107d13d"
+    },
+    "v2/internal/db/quest_eligibility.go": {
+      "bytes": 9453,
+      "sha256": "3e7a3301434c1a541678d641cf0f4f0e81fbb939837c2283bc075f9d4fbb92a5"
+    },
+    "v2/internal/db/quest_facts.go": {
+      "bytes": 19208,
+      "sha256": "b77c915b45b46d2b4dd712912084755ab58b507f0c1a33f00dc4b8f512d6cd23"
+    },
+    "v2/internal/db/quest_transitions.go": {
+      "bytes": 6319,
+      "sha256": "25f2ddfa4ccaebb967411324649d9a6b4686007f88012e211c6b167a77dba433"
+    },
+    "v2/internal/bap/equipment_record.go": {
+      "bytes": 2522,
+      "sha256": "e0d92f5f031e3d01b0a671e54c5b505bfb2c8b0f918194cea5fd8d123c8cea3e"
+    },
+    "v2/internal/bap/roster_equipment.go": {
+      "bytes": 2498,
+      "sha256": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506"
+    },
+    "v2/internal/bap/equipment_dyes.go": {
+      "bytes": 1777,
+      "sha256": "076898ceb3705154432ab01feb65df9ac26df290723bc746035d7b783f5b06b4"
+    },
+    "v2/internal/destinyapi/definitions.go": {
+      "bytes": 1483,
+      "sha256": "2ed63fdd5062f3e4d70b2efc1ac47d439c1a55502610f6156b751007e9cd7938"
+    },
+    "v2/internal/accountservice/web/inventory-api.mjs": {
+      "bytes": 4763,
+      "sha256": "549391ab69472a9a2a05c312b046604aae910113de089fef7e3b20cab5be3da3"
+    },
+    "v2/internal/accountservice/web/inventory.js": {
+      "bytes": 15438,
+      "sha256": "e81c07523afab69d33dee7b69075bfb624611af0383d6ea7580b2291a59988e8"
+    }
+  },
+  "finite_use_audit": {
+    "ObjectiveHashes": "Exact typed member has only its APIItemDefinition declaration; encoding/json serializes it in real definitions response. No Go typed member reader or current inventory-model selector. Reflection/pass-through is explicitly retained, not claimed global unusedness.",
+    "QuestlineHash": [
+      "quest_parent_conflicts.go groups carried steps by parent hash and refuses ambiguous parents.",
+      "quest_eligibility.go checks whether the parent already has an active step.",
+      "quest_facts.go and quest_native_values.go join completion/progression state using that parent identity.",
+      "quest_progression_policy.go/quest_policy_validation.go validate current and successor definitions against policy/chain parent IDs."
+    ],
+    "Visual": [
+      "equipment_record.go reads Visual.WeaponPattern and ArrangementForClass, with existing default/guard behavior.",
+      "roster_equipment.go resolves equipped items into separate pattern/arrangement/key records.",
+      "equipment_dyes.go reads DefaultDyes, CustomDyes and LockedDyes; actual palette/channel semantics remain their own accepted or unresolved child roles."
+    ]
+  },
+  "explicit_remaining_children": [
+    {
+      "source_id": "sym_50c78ad58f59ea5207e005e3",
+      "name": "RuntimeItemState.ObjectiveSelectors",
+      "status": "separate active native provider/visible recipient gap; public ObjectiveHashes emission does not close it."
+    },
+    {
+      "names": [
+        "ItemVisualDefinition.WeaponPattern",
+        "ArtArrangement",
+        "DefaultDyes",
+        "CustomDyes",
+        "LockedDyes",
+        "DefinitionDye.ChannelHash",
+        "ItemArtArrangement.ClassHash"
+      ],
+      "status": "Retain original individual scopes, joint-render limitations and unresolved member/recipient gaps. Container source qualification does not promote them."
+    },
+    {
+      "name": "quest parent policies",
+      "status": "Actual conflict/completion/reward/eligibility outcomes beyond existing accepted cases are broader policy followups, not inferred from metadata emission."
+    }
+  ],
+  "limits": [
+    "Three exact source-only roles, visual/dynamic statuses unchanged; no new source IDs/cases/experiments or production changes.",
+    "CurrentJS non-use does not exclude unknown native/other consumers. ObjectiveSelectors and render members remain explicitly active where unqualified.",
+    "Identifiers and structured container are supporting roles; no invented independent widget or blanket metadata-to-native alias.",
+    "No fresh source/API execution here; reuse the accepted317 fixture emission and finite current source consumers with tiny public originals."
+  ]
+}

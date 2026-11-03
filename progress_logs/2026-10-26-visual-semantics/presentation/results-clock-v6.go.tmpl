@@ -1,0 +1,62 @@
+// visualResultsStatisticClockControls permits the ordinary idle clock sample
+// to advance during this one private Results-statistics trial. World identity,
+// the entire non-clock state and the requested one-statistic mask stay checked.
+func visualResultsStatisticClockControls(request visualSemanticsProbeRequest, baseline visualProbeBaseline, currentJSON, currentControl, baselineControl []byte) ([]byte, []byte, map[string]any, error) {
+	if request.Domain != "scoreboard" || request.Catalog != "restoration" ||
+		baseline.Key != (StorySensorKey{storyCommonRegistry, 15, 0}) ||
+		!strings.HasPrefix(request.CaseID, "P03-STATS-012-slot") {
+		return nil, nil, nil, fmt.Errorf("clock allowance is limited to the private Results statistic trial")
+	}
+	parts := strings.Split(request.Field, "/")
+	if len(parts) != 5 || parts[1] != "Players" || parts[3] != "Statistics" {
+		return nil, nil, nil, fmt.Errorf("clock allowance requires one named player statistic")
+	}
+	player, playerErr := strconv.Atoi(parts[2])
+	statistic, statisticErr := strconv.Atoi(parts[4])
+	named := map[int]bool{0: true, 4: true, 10: true, 11: true, 18: true, 20: true, 22: true}
+	if playerErr != nil || statisticErr != nil || player != 0 || !named[statistic] {
+		return nil, nil, nil, fmt.Errorf("clock allowance requires the owned row and a named statistic")
+	}
+	var current, captured ActivityScoreboard
+	if err := visualProbeDecode(currentJSON, &current); err != nil {
+		return nil, nil, nil, err
+	}
+	if err := visualProbeDecode(baseline.State, &captured); err != nil {
+		return nil, nil, nil, err
+	}
+	before, now := captured.ClockReference, current.ClockReference
+	if before == nil || now == nil || before.WorldID == nil || now.WorldID == nil ||
+		*before.WorldID == 0 || *before.WorldID != *now.WorldID || now.Ticks < before.Ticks {
+		return nil, nil, nil, fmt.Errorf("Results clock must advance monotonically in the captured world")
+	}
+	session := baseline.Session
+	if session == nil || baseline.Core == nil {
+		return nil, nil, nil, fmt.Errorf("Results clock lacks its captured owner")
+	}
+	session.mu.Lock()
+	lifetime, lifeOK := baseline.Core.MissionAuthority[StorySensorKey{storyCommonRegistry, 16, 3}].(ActivityLifetimeState)
+	timer, timerOK := baseline.Core.MissionAuthority[StorySensorKey{storyCommonRegistry, 17, 2}].(missionTimerState)
+	sameCore := session.selectedCore == baseline.Core
+	session.mu.Unlock()
+	if !sameCore || !lifeOK || lifetime.Phase != ActivityLifetimeResults || !timerOK {
+		return nil, nil, nil, fmt.Errorf("Results clock allowance requires the same Results lifetime and timer")
+	}
+	if _, err := terminalMissionCountdown(timer.ActivityTimerState); err != nil {
+		return nil, nil, nil, err
+	}
+	currentControl, err := visualProbePatch(currentControl, "/ClockReference/Ticks", json.RawMessage("null"))
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	baselineControl, err = visualProbePatch(baselineControl, "/ClockReference/Ticks", json.RawMessage("null"))
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	covariate := map[string]any{
+		"captured": before, "current_before_publication": now,
+		"allowance": "only monotonic Ticks in the same world; all other non-target fields remain checked",
+		"limit": "ordinary projector preserves its live clock; actual S05 clock and stat values remain required",
+	}
+	return currentControl, baselineControl, covariate, nil
+}
+

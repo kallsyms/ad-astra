@@ -32,15 +32,15 @@ func (core *selectedAccountCore) observeCityState(key StorySensorKey, state miss
 	city := core.City
 	previous := city.observed[key]
 	if movie, ok := core.MissionAuthority[key].(CinematicSensorState); ok &&
-		(movie.Phase == CinematicPlaying || movie.Phase == CinematicStopping) && !previous.activationKnown {
+		movie.Unknown08 && !previous.activationKnown {
 		previous.activationKnown, previous.activation = true, movie.Unknown00
 	}
 	if city.observed == nil {
 		city.observed = make(map[StorySensorKey]observedCinematicState)
 	}
 	city.nextObservation++
-	next := observedCinematicState{state: state, revision: city.nextObservation}
-	if movie, ok := state.(CinematicSensorState); ok && movie.Phase == CinematicStopping {
+	next := observedCinematicState{state: state, revision: city.nextObservation, lifecycle: core.cinematicLifecycle[key]}
+	if _, ok := state.(CinematicSensorState); ok && next.lifecycle == cinematicStopping {
 		next.activationKnown, next.activation = previous.activationKnown, previous.activation
 	}
 	city.observed[key] = next
@@ -58,7 +58,7 @@ func (core *selectedAccountCore) acknowledgeCityObservations(revisions map[Story
 		if !exists || observed.revision != revision {
 			continue
 		}
-		if movie, ok := observed.state.(CinematicSensorState); ok && movie.Phase == CinematicRetired {
+		if _, ok := observed.state.(CinematicSensorState); ok && observed.lifecycle == cinematicRetired {
 			if city.Phase == 0 && key == city.Keys[0] {
 				city.continuation = cityNextScene
 			} else if city.Phase == 1 && key == city.Keys[1] {
@@ -87,7 +87,7 @@ func (core *selectedAccountCore) bindCityPublicationObservations(publication *ci
 		}
 		observed.state = publication.states[key]
 		if movie, ok := observed.state.(CinematicSensorState); ok {
-			if movie.Phase == CinematicPlaying || movie.Phase == CinematicStopping {
+			if observed.lifecycle == cinematicPlaying || observed.lifecycle == cinematicStopping {
 				observed.activationKnown, observed.activation = true, movie.Unknown00
 			}
 			for i, movieKey := range city.Keys {
@@ -122,6 +122,7 @@ func (core *selectedAccountCore) noteCityLoadPublished(publication *cityLoadPubl
 func (s *Session) prepareCityStatePublication(token [8]byte, loadChanged bool) (*cinematicStatePublication, error) {
 	core := s.selectedCore
 	preparedCore := *core
+	preparedCore.cinematicLifecycle = maps.Clone(core.cinematicLifecycle)
 	preparedCore.ActivityEvents = core.ActivityEvents.clone()
 	preparedCity := *core.City
 	if core.PlayerEntry != nil {
@@ -136,6 +137,7 @@ func (s *Session) prepareCityStatePublication(token [8]byte, loadChanged bool) (
 	*core.City = preparedCity
 	core.PlayerEntry = preparedCore.PlayerEntry
 	core.ActivityEvents = preparedCore.ActivityEvents
+	core.cinematicLifecycle = preparedCore.cinematicLifecycle
 	core.Load, core.Globals, core.Membership = preparedCore.Load, preparedCore.Globals, preparedCore.Membership
 	if publication.membership != nil && core.DeferredMissionSnapshot != nil {
 		core.DeferredMissionSnapshot.cityLoad = true
@@ -175,7 +177,7 @@ func prepareCityStatePublication(core *selectedAccountCore, wire towerBubbleStat
 		city.selectPhase(1)
 		core.Load.Goal = WorldLoadReference{Unknown00: 2, Index: 26, Hash: EmptyDefinitionHash}
 		core.Load.GoalPhase = 2
-		core.Globals.InsertionPoint = 26
+		core.Globals.ReferenceIndex = 26
 		loadChanged = true
 	case cityCountdown:
 		city.countdownPending = true

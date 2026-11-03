@@ -1,0 +1,154 @@
+"""Independent complete-record checks for three existing UI associations."""
+import gzip
+import hashlib
+import json
+import sqlite3
+import sys
+from pathlib import Path
+
+BASE = Path('/mnt/srv/tmp/d1-visual-semantics-20261026')
+OUT = BASE/'infrastructure/talent-dye-existing-independent-review001'
+OUT.mkdir(exist_ok=False)
+sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+sys.path.insert(0, '/tmp/d1-visual-semantics-20261026/source/tools')
+from analyze_bap7b_capture import parse_bap7b_payload
+from offline_schema_record import NativeSchemaReader
+from resolve_bap7b_descriptors import ElfImageClient
+from verify_bubble_roundtrip import Bits
+
+elf = BASE/'infrastructure/re-source/EBOOT.1.24.ca.elf'
+assert sha(elf) == 'c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8'
+client = ElfImageClient(elf, 0x10000)
+reader = NativeSchemaReader(client)
+handles = {}
+inputs = json.loads(Path('/tmp/talent-dye-existing-inputs001.json').read_text())
+
+def value(fields, offset):
+    matches = [f for f in fields if f['offset'] == offset]
+    assert len(matches) == 1 and matches[0]['present'], offset
+    return matches[0]['value']
+
+def decode(path, expected, wanted):
+    assert sha(path) == expected
+    frames = {f['frame_order']: f for f in map(json.loads, path.read_text().splitlines()) if f.get('kind') == 'bap_frame'}
+    decoded = []
+    envelopes = 0
+    for frame in frames.values():
+        if frame.get('direction') != 'server_to_client' or frame.get('id') != 123:
+            continue
+        parents = parse_bap7b_payload(frame, bytes.fromhex(frame['payload_hex']))
+        envelopes += 1
+        for parent in parents:
+            for child in parent.children:
+                if not child.payload or (child.token, child.key) not in wanted:
+                    continue
+                if child.token not in handles:
+                    handles[child.token] = client.schema_handle_for_token(child.token)
+                handle, root = handles[child.token]
+                bits = Bits(child.payload)
+                fields = reader.read(bits, handle)
+                padding = len(child.payload)*8-bits.pos
+                assert 0 <= padding <= 7 and bits.u(padding) == 0
+                decoded.append(dict(frame=frame['frame_order'], time=frame['frame_ts'], context=frame['context'], connection=frame['conn_index'], parent=parent.parent_type, parent_key=f'{parent.parent_key:016x}', sequence=parent.sequence, flags=parent.flags, token=f'{child.token:08x}', key=f'{child.key:016x}', schema=f'{handle:08x}', bytes=len(child.payload), bits=len(child.payload)*8-padding, padding_zero_bits=padding, payload_sha256=hashlib.sha256(child.payload).hexdigest(), fields=fields))
+    return frames, decoded, envelopes
+
+def differences(a, b, path=''):
+    if type(a) != type(b): return [dict(path=path,before=a,after=b)]
+    if isinstance(a,dict):
+        assert a.keys() == b.keys()
+        return [d for k in a for d in differences(a[k],b[k],path+'/'+str(k))]
+    if isinstance(a,list):
+        assert len(a) == len(b)
+        return [d for k in range(len(a)) for d in differences(a[k],b[k],path+'/'+str(k))]
+    return [] if a == b else [dict(path=path,before=a,after=b)]
+
+def abilities(item):
+    arrays = value(value(item['fields'],'28'),'10')
+    out = []
+    for row in arrays:
+        core = value(row,'3')
+        out.append([value(x,'1')-128 for x in value(core,'0')]+[value(core,'2')-128])
+    return out
+
+# Native decoder offset names are retained in full proof. The stable native
+# World field positions below are separately named by the existing schema.
+def patterns(world):
+    return [row[0]['value'][0]['value']-128 for row in world['fields'][3]['value'][4]['value']]
+
+def perks(world):
+    return [row[0]['value']-32768 for row in world['fields'][3]['value'][9]['value']]
+
+switches = []
+for run, expected, request_frame, before_frame, after_frame, before_world, after_world, node in [
+    ('001','8f6d230f25975f94fa126f4b6afe10724d1ba7fad0a25e377814acab83149d31',138,32,140,50,139,16),
+    ('002','977260d8c0cf72e2b7597ab5dfbd56c9fdc4e722efb242a641162aac8b7d94d0',140,34,142,50,141,15),
+]:
+    root = BASE/f'presentation/ability-patterns-switch239-runtime{run}'
+    frames, decoded, envelopes = decode(root/'evidence/server/traces/decrypted_bap.jsonl', expected, {(0x0eb6ac38,0x60000019d42416a9),(0x30d274d2,0x200000000ef35ec8)})
+    request = frames[request_frame]
+    raw = bytes.fromhex(request['payload_hex'])
+    assert len(raw) == 12 and raw[:2] == b'\x03\x22' and raw[-1] == 0
+    assert int.from_bytes(raw[2:10],'big') == 0x60000019d42416a9 and raw[10]-128 == node
+    assert len([f for f in frames.values() if f.get('direction')=='client_to_server' and f.get('id')==10 and f.get('payload_hex','').startswith('0322')]) == 1
+    ack = frames[request_frame+3]
+    ar = Bits(bytes.fromhex(ack['payload_hex']))
+    assert ar.u(16)==200 and ar.u(16)==0x322
+    ack_fields=reader.read(ar,0x80801796)
+    pad=len(bytes.fromhex(ack['payload_hex']))*8-ar.pos
+    assert ack_fields[0]['value']==1 and 0<=pad<=7 and ar.u(pad)==0
+    assert ack['context']==request['context'] and ack['conn_index']==request['conn_index']==0
+    at = {(r['frame'],r['token']):r for r in decoded}
+    before,after=at[(before_frame,'0eb6ac38')],at[(after_frame,'0eb6ac38')]
+    wb,wa=at[(before_world,'30d274d2')],at[(after_world,'30d274d2')]
+    assert before['bytes']==after['bytes']==155 and before['bits']==after['bits']==1238
+    assert abilities(before)[0]==[15 if node==16 else 16,0,0] and abilities(after)[0]==[node,0,0]
+    delta=differences(before['fields'],after['fields'])
+    assert len(delta)==3 and {d['path'] for d in delta}=={'/4/value/1/value/0/0/value/0/value/0/0/value','/4/value/3/value/15/0/value','/4/value/3/value/16/0/value'}
+    assert patterns(wb)==[32 if node==16 else 23,-1,7,9,13] and patterns(wa)==[23 if node==16 else 32,-1,7,9,13]
+    assert (208 in perks(wb))==(node==16) and (208 in perks(wa))==(node==15)
+    switches.append(dict(run=run,trace_sha256=expected,envelopes=envelopes,decoded=decoded,request=request,ack=ack,ack_native=ack_fields,ack_padding_zero_bits=pad,item_delta=delta,abilities_before=abilities(before),abilities_after=abilities(after),patterns_before=patterns(wb),patterns_after=patterns(wa),passives_before=perks(wb),passives_after=perks(wa),World_build_delta=differences(wb['fields'][3],wa['fields'][3])))
+
+dbpath=BASE/'presentation/ability-patterns-switch239-runtime002/evidence/native/reverse-after.sqlite'
+assert sha(dbpath)=='ba8ecb2358f1b4f36ddc95e90d9441cfa1277ec2144d90ed1710a975bc558f20'
+db=sqlite3.connect(f'file:{dbpath}?mode=ro&immutable=1',uri=True)
+assert db.execute('PRAGMA quick_check').fetchone()==('ok',) and not db.execute('PRAGMA foreign_key_check').fetchall()
+requests=[]
+for request_id, request_json, receipt_json in db.execute('SELECT request_id,request_json,receipt_json FROM item_talent_upgrades'):
+    request,receipt=json.loads(request_json),json.loads(receipt_json)
+    if not request_id.endswith(('/64','/65')):continue
+    assert request['switch_only'] is True and request['item_key']=='60000019d42416a9'
+    assert receipt['definition_version']=='ps3-1.24-free-talent-switch-v1' and receipt['result']['outcome']=='talent-node-selected'
+    assert request['node_index']==(16 if request_id.endswith('/64') else 15)
+    requests.append(dict(request_id=request_id,request=request,receipt=receipt))
+assert len(requests)==2
+state=json.loads(db.execute('SELECT state_json FROM item_talent_state WHERE item_id=?',('60000019d42416a9',)).fetchone()[0])
+assert state['abilities']==switches[1]['abilities_after']
+
+shader=BASE/'equipment/trial-004/shader-block-001/cases/eq-shader-001'
+frames,decoded,envelopes=decode(shader/'frozen-bap.jsonl','ffc96c450f356fa1b473b15c87f25aca38cca14b16b46a41b94a92126e56c411',{(0x30d274d2,0x200000000ef35ec8)})
+snapshots=[]
+for name,h,shader_kind in [('A20.json','2e738e0d433542865c17ab1abf9a27ae2ef53400c284686707beb725a9fd8d85',36208),('B20.json','c51aa7356c2a30428ed88a1d9e39b68c3fb353d3a0e58b67d20b4fe808470d14',34586),('A2-qualified-20.json','97d0f5c1f148c69b3a0c2fc90d72ab15a9350e0805622090fe2b78ae7d757ec3',36208)]:
+    p=shader/name;assert sha(p)==h
+    snapshot=json.loads(p.read_text());s=snapshot['state']
+    assert not s['item_visual_state']
+    item=next(i for i in s['items']if i['runtime_key_hex']=='60000019d457a789')
+    assert item['raw_bap_kind']==32979 and item['public_hash']==248874959 and item['container']=='equipped'
+    assert any(i['raw_bap_kind']==shader_kind and i['bucket']=='shader'and i['container']=='equipped'for i in s['items'])
+    snapshots.append(dict(file=name,sha256=h,item=item,instance_overrides=[],shader_kind=shader_kind))
+native_palettes=[]
+for n,colors in [(1396,[567,568,569]),(1899,[3805,3806,3807]),(1957,[567,568,569])]:
+    row=next(x for x in decoded if x['frame']==n)
+    equipment=row['fields'][3]['value'][6]['value']
+    chest=equipment[3][0]['value']
+    assert chest[0]['value']==0x60000019d457a789 and chest[1]['value']==32979
+    pairs=[[x[0]['value'][0]['value']-128,x[0]['value'][1]['value']-32768]for x in chest[5]['value']]
+    assert pairs==[[0,colors[0]],[1,colors[1]],[2,colors[2]],[-1,-1],[-1,-1],[-1,-1]]
+    native_palettes.append(dict(frame=n,payload_sha256=row['payload_sha256'],bytes=row['bytes'],bits=row['bits'],padding_zero_bits=row['padding_zero_bits'],chest=chest,pairs=pairs))
+assert native_palettes[0]['chest']==native_palettes[2]['chest']
+for req,ack in [(1898,1901),(1956,1959)]:
+    assert frames[req]['payload_hex'].startswith('0193') and frames[ack]['payload_hex'].startswith('00c80193')
+    assert frames[req]['context']==frames[ack]['context']
+result=dict(pristine_ELF_sha256=sha(elf),source_inputs=inputs,switches=switches,closed_reverse_DB=dict(path=str(dbpath),sha256=sha(dbpath),requests=requests,final_state=state),default_dyes=dict(trace_sha256=sha(shader/'frozen-bap.jsonl'),envelopes=envelopes,decoded=decoded,snapshots=snapshots,native_chest_palettes=native_palettes),scope='Three source/ordinary packet/UI associations only. UI originals already reviewed are reused. No isolated boolean/triple/catalog causality, fresh action, full same-life ABA or equipped passive effect.')
+raw=(json.dumps(result,indent=2)+'\n').encode()
+p=OUT/'native-db-source-proof001.json.gz';p.write_bytes(gzip.compress(raw,mtime=0));assert gzip.decompress(p.read_bytes())==raw
+print(json.dumps(dict(path=str(p),compressed_sha256=sha(p),decoded_sha256=hashlib.sha256(raw).hexdigest(),decoded_bytes=len(raw),switch_records=[len(r['decoded'])for r in switches],shader_records=len(decoded),DB_requests=[r['request_id']for r in requests],native_palettes=[r['pairs']for r in native_palettes])))

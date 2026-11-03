@@ -1,0 +1,52 @@
+"""Stage the reviewed ordinary Moon fixture in the stopped owned234 stack."""
+from pathlib import Path
+import hashlib,json,shutil,sqlite3,subprocess,time,stat
+B=Path('/home/nickgregory/d1-visual-semantics-20261026/environment/nvidia-cold013')
+R=Path('/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/ownerteam-observation001')
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+def save(p,d):
+ with p.open('x') as f:json.dump(d,f,indent=2);f.write('\n')
+for n in ['d1-visual-semantics-environment-cold013-client','d1-visual-semantics-environment-cold013-server']:
+ s=json.loads(subprocess.check_output(['docker','inspect',n,'--format','{{json .State}}'],text=True));assert not s['Running'] and s['Pid']==0
+assert not list((B/'server').glob('environment*.json'))
+assert not (B/'start-game.sh').exists() and not (B/'start-server.sh').exists()
+master=B/'server/ownerteam-master001.sqlite';assert sha(master)=='3a25c69555fa1cc054c916506b3ebf0871cfb4c5fca88e3c325b8fbb60dad501'
+bin=B/'bin/d1-v2-server-environment-cinematic203-v019';assert sha(bin)=='2773efba1221045bd3c011db53648f58d66378ed438e9dcbd0a4e5ed21d38e6e'
+config=B/'client/rpcs3/config.yml';assert sha(config)=='a2619d4a7d1ef095c972aed2da553934beb7e3c4aa962a13d90b790f52325dcc'
+assert sha(B/'client/rpcs3/rpcn.yml')=='d3e560a28084162c6829aee6c129c1a783ca201dbe5ba3e39dcbcb1d29900f51'
+assert sha(B/'bin/rpcn34/rpcs3')=='fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a'
+shutil.copyfile(config,R/'setup/original-config.yml')
+s=config.read_text();assert s.count('Adapter: AMD Radeon Graphics (RADV GFX1201)')==1
+config.write_text(s.replace('Adapter: AMD Radeon Graphics (RADV GFX1201)','Adapter: NVIDIA GeForce RTX 2060 SUPER'))
+assert sha(config)=='6d1e99c504eab697151ee9dde1b19778f76a2857cc81b16d707932d6217d1aca'
+db=B/'server/ownerteam-observation001.sqlite';assert not db.exists();shutil.copyfile(master,db);db.chmod(0o666)
+assert sha(db)==sha(master)
+with sqlite3.connect('file:'+str(db)+'?mode=ro&immutable=1',uri=True) as c:
+ assert c.execute('pragma integrity_check').fetchone()[0]=='ok' and not c.execute('pragma foreign_key_check').fetchall()
+ assert c.execute('select id,parent_key_hex,selected_character_id,display_name from accounts').fetchall()==[('local-account','4000000007bad13f','titan-light8','RPCS3_vzMFq3fIFZ')]
+ assert c.execute('select id,runtime_key_hex,level,light from characters').fetchall()==[('titan-light8','200000000ef35ec8',40,335)]
+server=(B/'setup/completed-013-start-server.sh').read_text().replace('personal-respawn-cold013-A2','ownerteam-observation001').replace('cold013-A2.sqlite','ownerteam-observation001.sqlite').replace('d1-v2-server-environment-personal-respawn012','d1-v2-server-environment-cinematic203-v019')
+server=server.rstrip()+' > /run/evidence/ownerteam-observation001/server/stdout.log 2>&1\n'
+game=(B/'setup/completed-013-start-game.sh').read_text().replace('personal-respawn-cold013-A2','ownerteam-observation001')
+gate='''python3 - <<'PREFLIGHT'
+import json
+from pathlib import Path
+root=Path('/run/evidence/ownerteam-observation001/setup')
+for name in ['recorder-preflight.json','journal-open-preflight.json','preboot-status.json','http-bootstrap.json']:
+ p=root/name
+ if not p.exists() or json.loads(p.read_text()).get('passed') is not True:
+  raise SystemExit('Required preboot gate missing/failed: '+name)
+PREFLIGHT
+'''
+game=game.replace('python3 tools/rpcs3ctl.py start',gate+'python3 tools/rpcs3ctl.py start')
+for name,s in [('start-game.sh',game),('start-server.sh',server)]:
+ with (B/name).open('x') as f:f.write(s)
+ subprocess.run(['bash','-n',str(B/name)],check=True)
+ shutil.copyfile(B/name,R/'setup'/name)
+old=R.parent/'cinematic203-runtime028/setup/recorder.py'
+assert old.exists();text=old.read_text().replace('cinematic203-runtime028','ownerteam-observation001')
+(R/'setup/recorder.py').write_text(text)
+journal=R.parent/'environment-live-v3/server/probe-receipts.jsonl';mode=stat.S_IMODE(journal.stat().st_mode)
+prefix_bytes=journal.stat().st_size;prefix_sha=sha(journal);journal.chmod(mode|2)
+save(R/'setup/preparation.json',{'status':'own stopped fixture staged; no native/server launched','time':time.time(),'source_master':str(master),'source_master_sha256':sha(master),'DB':str(db),'DB_sha256':sha(db),'binary_sha256':sha(bin),'config_original_sha256':sha(R/'setup/original-config.yml'),'config_NVIDIA_sha256':sha(config),'RPCN_sha256':sha(B/'client/rpcs3/rpcn.yml'),'journal':str(journal),'journal_original_mode':mode,'journal_prefix_bytes':prefix_bytes,'journal_prefix_sha256':prefix_sha,'auth':'ordinary isolated insecure-local-auth, one local-account; no binding/admission remap or private capture setter','private_files_absent':True,'gameplay_state_unchanged_before_boot':True,'source_actor_DB_sha256':'380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab'})
+print(json.dumps({'status':'staged','DB_sha256':sha(db),'start_game_sha256':sha(B/'start-game.sh'),'start_server_sha256':sha(B/'start-server.sh')}))

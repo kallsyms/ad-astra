@@ -1,0 +1,39 @@
+{
+  "id": "P27-resource6-broad050-budget059-result",
+  "source_input": "P27-resource6-production-input050.json",
+  "start_time_unix": 1793520342.1057904,
+  "end_time_unix": 1793520786.8754935,
+  "command": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "-timeout",
+    "30m",
+    "./internal/bapwire",
+    "./v2/internal/bap",
+    "-count=1",
+    "-json"
+  ],
+  "cwd": "/tmp/d1-presentation-resource-details032/production050",
+  "GOMAXPROCS": "2",
+  "prior050": "default10m test budget exhausted after1907 top-level passes; no individual assertion failures",
+  "exit_code": 0,
+  "top_level_passes": 2664,
+  "failures": [],
+  "packages": [
+    {
+      "Time": "2026-11-01T08:05:42.932543262Z",
+      "Action": "pass",
+      "Package": "github.com/kallsyms/ad-astra/internal/bapwire",
+      "Elapsed": 0.014
+    },
+    {
+      "Time": "2026-11-01T08:13:06.617739177Z",
+      "Action": "pass",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Elapsed": 441.968
+    }
+  ],
+  "log_sha256": "10e257b249b6ae4f4e6d87fc889a0065e7586d3e20c0ccba9bc6dfad2283e773"
+}

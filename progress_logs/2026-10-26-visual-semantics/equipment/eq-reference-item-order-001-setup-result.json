@@ -1,0 +1,57 @@
+{
+  "experiment_id": "eq-reference-item-order-001",
+  "status": "setup_unqualified_no_measured_permutation",
+  "claim": "A Primary drawer opened, but subsequent target hover input stalled on exact repeated pixels before both readable target tooltips. B/A2 never activated. No ItemOrder or NextItemOrder visual result.",
+  "native_full_selected_frames": [
+    34
+  ],
+  "actual_header": 59,
+  "pair_item_order_A": {
+    "60000019d457b335": 40,
+    "60000019d4579372": 57
+  },
+  "trace_sha256": "8720796fe38e6aa9fe742b641d474f8e2d8a0575ed79e7b80f2bd3565a97d90c",
+  "trace_bytes": 106653,
+  "original_images": [
+    {
+      "path": "client/928-order-A-primary-hover/002-wait.png",
+      "sha256": "84805b16a5b4dd08548e676875d29fe2c213cb2d9d7e86a57f543b31b3ea3327",
+      "bytes": 440845
+    },
+    {
+      "path": "client/929-order-A-Trax-hover/002-wait.png",
+      "sha256": "fd7a1d0e3c6df3a126f79f1e53399273e0572f2ae3debb7be37671f5eccfbd15",
+      "bytes": 441646
+    },
+    {
+      "path": "client/930-order-A-Trax-hover-correct/002-wait.png",
+      "sha256": "fd7a1d0e3c6df3a126f79f1e53399273e0572f2ae3debb7be37671f5eccfbd15",
+      "bytes": 441646
+    }
+  ],
+  "raw_table_guard": [
+    "accounts",
+    "activity_sessions",
+    "login_session_keys",
+    "login_sessions",
+    "resource_sequences"
+  ],
+  "account_timestamp_addendum": {
+    "account_id": "local-account",
+    "sole_changed_column": "updated_at",
+    "before": "2026-10-27T09:23:33.436366152Z",
+    "after": "2026-10-27T16:47:54.520604922Z",
+    "all_other_account_cells_equal": true,
+    "limit": "The original strict closure flagged the raw accounts table. This independent column-level qualification does not rewrite that receipt or qualify the unreadable UI gate."
+  },
+  "restored_hashes": {
+    "server/server.sqlite": "7080bb5617cf4c69f7b0d225585fc02cfa285912e4e21a089061a1e5aba7febe",
+    "client/rpcs3/config.yml": "d78e67d488a75198211511011599833fafbc5a125ecb423e77ad509767d99834",
+    "start-server.sh": "eeaf8c70f85eea445fd5378019ea1768951aef676ec06bb41e3a073fa49e1872",
+    "start-game.sh": "7e1a83657d5c63bd6cb016abd467f821687d915cbc75e55e75b6fc07eed73b1e",
+    "server/visual-probe/equipment-lock-request.json": "1b14da11220fd29c0cef3c777259d71ef2b08ce39661bd07f614d2070d4ff57c"
+  },
+  "source_db_sha256": "bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39",
+  "containers_stopped": true,
+  "recovery": "One unchanged fresh recovery will use the same source and two-cell plan with a continuous standard known-control flow. No field-value, scope, server or emulator change."
+}

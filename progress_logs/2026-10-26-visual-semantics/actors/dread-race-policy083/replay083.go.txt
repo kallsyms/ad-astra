@@ -1,0 +1,154 @@
+// Offline fixture preparation only. This program never opens a server or client.
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
+	"reflect"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+type historicalEvent struct {
+	Revision uint64     `json:"revision"`
+	Event    game.Event `json:"event"`
+}
+
+type historicalInput struct {
+	Instance game.Snapshot     `json:"instance"`
+	Events   []historicalEvent `json:"events"`
+}
+
+type result struct {
+	Scope             string            `json:"scope"`
+	InputSHA256       string            `json:"input_sha256"`
+	Original          game.Snapshot     `json:"original"`
+	Reconstructed     game.Snapshot     `json:"reconstructed"`
+	SemanticEvents    int               `json:"semantic_events"`
+	HistoricalAcks    int               `json:"historical_ack_records"`
+	OfflineCommands   []game.Command    `json:"offline_commands_not_native_delivery"`
+	EarnedComparisons map[string]bool   `json:"earned_comparisons"`
+	StateDifferences  map[string][2]any `json:"state_differences"`
+	RestartPreview    game.Snapshot     `json:"ordinary_restart_preview"`
+	RestoredPreview   game.Snapshot     `json:"ordinary_scene_ready_preview"`
+	RestoredEarned    map[string]bool   `json:"restored_earned_comparisons"`
+}
+
+func main() {
+	inputPath := flag.String("input", "", "retained actual event/source identity JSON")
+	outputPath := flag.String("output", "", "exclusive output JSON")
+	flag.Parse()
+	if err := run(*inputPath, *outputPath); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func run(inputPath, outputPath string) error {
+	input, err := os.ReadFile(inputPath)
+	if err != nil {
+		return err
+	}
+	var original historicalInput
+	if err := json.Unmarshal(input, &original); err != nil {
+		return err
+	}
+	if original.Instance.ID != "dread-patrol-c26771dedb6ecb4b5e69e2190eca030f" ||
+		original.Instance.ActivityHash != 2084307227 || original.Instance.Revision != 67 || len(original.Events) != 67 {
+		return fmt.Errorf("not the retained exact earned revision67 input")
+	}
+	ctx := context.Background()
+	definition := game.DreadPatrolDefinition()
+	definition.ActivityHash = original.Instance.ActivityHash
+	clock := time.UnixMilli(1)
+	instance, err := game.OpenDefinitionWithClock(ctx, original.Instance.ID, original.Instance.Owner, definition, nil, func() time.Time { return clock })
+	if err != nil {
+		return err
+	}
+	output := result{
+		Scope:       "Current real reducer replay of retained actual ingress; all output acknowledgments are offline bookkeeping only, never native delivery. No database mutation.",
+		InputSHA256: fmt.Sprintf("%x", sha256.Sum256(input)), Original: original.Instance,
+		EarnedComparisons: make(map[string]bool), StateDifferences: make(map[string][2]any),
+	}
+	for index, row := range original.Events {
+		if row.Revision != uint64(index+1) {
+			return fmt.Errorf("non-contiguous actual history at row%d", index)
+		}
+		if row.Event.Type == "command.delivered" {
+			output.HistoricalAcks++
+			continue
+		}
+		if at, ok := row.Event.Data["atUnixMilli"].(float64); ok {
+			clock = time.UnixMilli(int64(at))
+		}
+		if err := instance.Dispatch(ctx, row.Event); err != nil {
+			return fmt.Errorf("actual revision%d/%s: %w", row.Revision, row.Event.Type, err)
+		}
+		output.SemanticEvents++
+		// Drain is deliberately an offline sink. It tests real reducer/outbox
+		// production without claiming that new presentation commands were played.
+		if err := instance.Drain(ctx, func(command game.Command) error {
+			output.OfflineCommands = append(output.OfflineCommands, command)
+			return nil
+		}); err != nil {
+			return err
+		}
+	}
+	output.Reconstructed = instance.Snapshot()
+	for _, key := range []string{"beacons", "scoutComplete", "raceComplete", "raceCharge", "raceCheckpoints", "huntGroup", "destroyedBlights", "bossKill", "bossQuota", "stats", "completed", "interrupted"} {
+		output.EarnedComparisons[key] = reflect.DeepEqual(original.Instance.State[key], output.Reconstructed.State[key])
+	}
+	keys := make(map[string]bool)
+	for key := range original.Instance.State {
+		keys[key] = true
+	}
+	for key := range output.Reconstructed.State {
+		keys[key] = true
+	}
+	for key := range keys {
+		before, after := original.Instance.State[key], output.Reconstructed.State[key]
+		if !reflect.DeepEqual(before, after) {
+			output.StateDifferences[key] = [2]any{before, after}
+		}
+	}
+	// These are offline previews of the ordinary adapter event types. They
+	// establish migration compatibility, not a fresh native admission/Ready.
+	if err := instance.Dispatch(ctx, game.Event{ID: "fixture083/preview/observation", Type: "strike.observation.restarted"}); err != nil {
+		return err
+	}
+	output.RestartPreview = instance.Snapshot()
+	state := output.RestartPreview.State
+	if err := instance.Dispatch(ctx, game.Event{ID: "fixture083/preview/scene", Type: "strike.scene.ready", Data: map[string]any{
+		"id": "mausoleum", "epoch": state["sceneEpoch"], "observationEpoch": state["observationEpoch"],
+	}}); err != nil {
+		return err
+	}
+	output.RestoredPreview = instance.Snapshot()
+	output.RestoredEarned = make(map[string]bool)
+	for key := range output.EarnedComparisons {
+		output.RestoredEarned[key] = reflect.DeepEqual(original.Instance.State[key], output.RestoredPreview.State[key])
+		if !output.RestoredEarned[key] {
+			return fmt.Errorf("current ordinary restore changed retained earned fact %s", key)
+		}
+	}
+	state = output.RestoredPreview.State
+	if state["phase"] != "plant1" || state["scene"] != "mausoleum" || state["raceArmed"] != false || state["needsRestore"] != false {
+		return fmt.Errorf("current ordinary restore did not require a fresh beacon1 interaction")
+	}
+	data, err := json.MarshalIndent(output, "", "  ")
+	if err != nil {
+		return err
+	}
+	file, err := os.OpenFile(outputPath, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	_, err = file.Write(append(data, '\n'))
+	return err
+}

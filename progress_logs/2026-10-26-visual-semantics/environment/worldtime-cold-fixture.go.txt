@@ -1,0 +1,163 @@
+// Private isolated Tower cold-clock experiment; never copied into serving source.
+package bap
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"log/slog"
+	"net"
+	"os"
+	"time"
+)
+
+const environmentColdClockPath = "/run/server/environment-cold-clock.json"
+const environmentColdClockNormalizedSHA = "8286ef00905a143d8624f9209908a9ef109b0092fcf8ad388368ead937c21c76"
+const environmentColdClockTokenSHA = "df2f0196002c1448b88587f47e8547dc31f82ed09dd84f8007ed27c672057acd"
+
+type environmentColdClockFixture struct {
+	CaseID          string `json:"case_id"`
+	WorldServerTime uint64 `json:"world_server_time"`
+	MinOriginalTime uint64 `json:"min_original_time"`
+	MaxOriginalTime uint64 `json:"max_original_time"`
+}
+
+func environmentColdClockApplies(core *selectedAccountCore) bool {
+	return core != nil && core.Selection == towerActivity && core.Role == SelectedAccountPrimaryStream
+}
+
+// Called under Session.mu only after the existing-core retransmission branch
+// has returned, before assigning a fresh core or publishing its first S01.
+func applyEnvironmentColdClockFixture(session *Session, core *selectedAccountCore) error {
+	// Auxiliary and unrelated admissions retain their ordinary behavior even
+	// while the private fixture exists. Only the intended primary Tower is gated.
+	if !environmentColdClockApplies(core) {
+		return nil
+	}
+	data, err := os.ReadFile(environmentColdClockPath)
+	if os.IsNotExist(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	return applyEnvironmentColdClockData(session, core, data, time.Now())
+}
+
+func applyEnvironmentColdClockData(session *Session, core *selectedAccountCore, data []byte, now time.Time) error {
+	if !environmentColdClockApplies(core) {
+		return nil
+	}
+	if len(data) > 4096 {
+		return fmt.Errorf("private cold clock fixture exceeds 4096 bytes")
+	}
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	var fixture environmentColdClockFixture
+	if err := decoder.Decode(&fixture); err != nil {
+		return err
+	}
+	if err := decoder.Decode(new(any)); err != io.EOF {
+		return fmt.Errorf("private cold clock fixture has trailing data")
+	}
+	targets := map[string]uint64{
+		"ENV-WST-COLD-001-A1": 1793114254,
+		"ENV-WST-COLD-001-B":  1793116054,
+		"ENV-WST-COLD-001-A2": 1793114254,
+	}
+	target, ok := targets[fixture.CaseID]
+	if !ok || fixture.WorldServerTime != target {
+		return fmt.Errorf("private cold clock case/target pair is not approved")
+	}
+	if session == nil || core == nil {
+		return fmt.Errorf("private cold clock requires session and fresh core")
+	}
+	if session.closed.Load() || session.selectedCore != nil {
+		return fmt.Errorf("private cold clock session closed=%t existing_core=%t", session.closed.Load(), session.selectedCore != nil)
+	}
+	if session.role != "activity" || core.Role != SelectedAccountPrimaryStream {
+		return fmt.Errorf("private cold clock role session=%q core=%d", session.role, core.Role)
+	}
+	if session.conn == nil {
+		return fmt.Errorf("private cold clock socket is absent")
+	}
+	host, _, err := net.SplitHostPort(session.conn.RemoteAddr().String())
+	if err != nil || !net.ParseIP(host).Equal(net.ParseIP("172.30.234.20")) {
+		return fmt.Errorf("private cold clock socket address is outside the lease")
+	}
+	if core.Selection != towerActivity || core.Catalog != "" || core.Published || core.ClientSceneInitialized {
+		return fmt.Errorf("private cold clock requires unpublished ordinary Tower: selection=%+v catalog=%q published=%t scene_initialized=%t",
+			core.Selection, core.Catalog, core.Published, core.ClientSceneInitialized)
+	}
+	if core.Join.Identity.AccountKey != 0x4000000007bad13f ||
+		core.Join.Identity.CharacterKey != 0x200000000ef35ec8 ||
+		core.PlayerCharacterKey != 0x200000000ef35ec8 {
+		return fmt.Errorf("private cold clock join identity changed: account=%x join_character=%x player=%x",
+			core.Join.Identity.AccountKey, core.Join.Identity.CharacterKey, core.PlayerCharacterKey)
+	}
+	var joinToken [8]byte
+	binary.BigEndian.PutUint64(joinToken[:], core.Join.ServiceToken)
+	tokenSHA := sha256.Sum256(joinToken[:])
+	if hex.EncodeToString(tokenSHA[:]) != environmentColdClockTokenSHA || joinToken != session.serviceToken {
+		return fmt.Errorf("private cold clock service-token binding changed")
+	}
+	state := core.Globals
+	if state.ActiveActivityIndex != 1 || state.InsertionPoint != 24 ||
+		state.ResourceChecksum != 0xdf967705 || state.Descriptor.CheckpointOrdinal != -1 {
+		return fmt.Errorf("private cold clock scene changed: activity=%d insertion=%d checksum=%08x checkpoint=%d",
+			state.ActiveActivityIndex, state.InsertionPoint, state.ResourceChecksum, state.Descriptor.CheckpointOrdinal)
+	}
+	if now.Unix() < 0 || fixture.MinOriginalTime > fixture.MaxOriginalTime ||
+		fixture.MaxOriginalTime-fixture.MinOriginalTime > 1200 ||
+		uint64(now.Unix()) < fixture.MinOriginalTime || uint64(now.Unix()) > fixture.MaxOriginalTime ||
+		state.WorldServerTime < fixture.MinOriginalTime || state.WorldServerTime > fixture.MaxOriginalTime {
+		return fmt.Errorf("private cold clock original-time window changed: original=%d now=%d min=%d max=%d",
+			state.WorldServerTime, now.Unix(), fixture.MinOriginalTime, fixture.MaxOriginalTime)
+	}
+	displacement := target - state.WorldServerTime
+	if target < state.WorldServerTime {
+		displacement = state.WorldServerTime - target
+	}
+	if displacement > 7200 {
+		return fmt.Errorf("private cold clock displacement exceeds one measured period")
+	}
+	original, err := state.Marshal()
+	if err != nil {
+		return err
+	}
+	originalTime := state.WorldServerTime
+	state.WorldServerTime = 0
+	normalized, err := state.Marshal()
+	if err != nil {
+		return err
+	}
+	normalizedSHA := sha256.Sum256(normalized)
+	if hex.EncodeToString(normalizedSHA[:]) != environmentColdClockNormalizedSHA {
+		return fmt.Errorf("private cold clock timestamp-zeroed S01 changed: sha256=%x", normalizedSHA)
+	}
+	state.WorldServerTime = target
+	changed, err := state.Marshal()
+	if err != nil {
+		return err
+	}
+	restored := state
+	restored.WorldServerTime = originalTime
+	restoredBytes, err := restored.Marshal()
+	if err != nil || !bytes.Equal(restoredBytes, original) {
+		return fmt.Errorf("private cold clock changed outside its typed scalar")
+	}
+	// Commit only after all checks. No InstanceTime, seed, clock or other field
+	// is edited; the existing publisher/writer handles this ordinary typed state.
+	core.Globals = state
+	slog.Info("private cold world-time snapshot", "case", fixture.CaseID, "session_id", session.id,
+		"account_key", core.Join.Identity.AccountKey, "character_key", core.PlayerCharacterKey,
+		"original_unix_seconds", originalTime, "world_server_time", target,
+		"normalized_body_sha256", fmt.Sprintf("%x", normalizedSHA),
+		"original_body_sha256", fmt.Sprintf("%x", sha256.Sum256(original)),
+		"changed_body_sha256", fmt.Sprintf("%x", sha256.Sum256(changed)))
+	return nil
+}

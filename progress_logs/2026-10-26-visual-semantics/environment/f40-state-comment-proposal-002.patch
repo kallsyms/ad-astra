@@ -1,0 +1,17 @@
+diff --git a/v2/internal/bap/sensor_commands.go b/v2/internal/bap/sensor_commands.go
+--- a/v2/internal/bap/sensor_commands.go
++++ b/v2/internal/bap/sensor_commands.go
+@@ -36,8 +36,11 @@
+ }
+ 
+ // PerformanceCommand is80800538, the task/state/generation value at native+00
+-// of80800556. Task and State identify authored performance graph nodes; the
+-// generation belongs to this sensor's current mission instance.
++// of80800556. Task names an authored action under the native performance
++// category. State is a state/status hash checked through the performance
++// interface before acknowledging Generation; its concrete native domain
++// remains unresolved. Generation belongs to this sensor's current mission
++// instance.
+ type PerformanceCommand struct {
+ 	Task       uint32
+ 	State      uint32

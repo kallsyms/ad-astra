@@ -1,0 +1,43 @@
+{
+  "id": "Crota-fixture-history-units-clarification022",
+  "preserves": [
+    "qualification020.json",
+    "projection-native020.json",
+    "decode020.py"
+  ],
+  "correction": "The qualification describes stored/history encoded codes3/1 as native values in a few sentences. The exact codes/assertions are correct; native80804c21 subtracts bias1, so they decode to2/0. This clarification is mandatory when reusing020 for runtime.",
+  "descriptor": {
+    "handle": "80804c21",
+    "field": 0,
+    "native_type": 3,
+    "has_presence": true,
+    "wire_bits": 2,
+    "bias": 1,
+    "native_array_capacity": 2048
+  },
+  "history": {
+    "discovery296": {
+      "stored_and_wire_code": 3,
+      "decoded_native_status": 2,
+      "predicate": true
+    },
+    "completion106_107_and_checkpoints477_482": {
+      "stored_and_wire_code": 1,
+      "decoded_native_status": 0,
+      "predicate": false
+    },
+    "legacy_override296": {
+      "stored_legacy_probe": 7,
+      "following_presence_removed": 3,
+      "decoded_native_status": 2
+    }
+  },
+  "separate_target": "RuntimeUnlockFlag.Status is a Go native-status value: desired2/1/2 is encoded3/2/3. Do not substitute the stored history convention for this field.",
+  "unchanged": "No bytes, code, test result, fixture, discovery eligibility, source0 absence or visible status changed. No rerun is needed.",
+  "pins": {
+    "qualification020.json": "0c832ca4c145d21ff16b508e4a1eaf28a0b2cd04373dd07bd5bf62c56ce09e33",
+    "projection-native020.json": "5fab115523900a4481ad54f126556d1360c0a4fe03b02789d0b44b84f922a7e0",
+    "decode020.py": "fda3b7425a94d5c521348cded56c05080b8d787b2be30710c75919914513694d",
+    "source020.json": "60d6de82aba3a3ac0ccf848b58ca63fcbaf06fd93cd104d24aca87d2b3b4b112"
+  }
+}

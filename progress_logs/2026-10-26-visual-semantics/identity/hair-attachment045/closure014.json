@@ -1,0 +1,25 @@
+{
+  "time": 1793497783.992672,
+  "container": "d1-visual-semantics-hair-attachment045-replay",
+  "native_stop_helper": "stopped RPCS3 pids=[117]",
+  "status": {
+    "ipc_socket": "/tmp/rpcs3.sock",
+    "pine_error": "RPCS3 is not running.",
+    "processes": [],
+    "tracked_pid": null
+  },
+  "ps_after_native_stop": "    PID COMMAND         COMMAND\n      1 sleep           sleep infinity\n     68 Xvfb            Xvfb :99 -screen 0 1280x720x24 -ac -nolisten tcp\n    117 rpcs3-probe     [rpcs3-probe] <defunct>\n    691 ps              ps -eo pid,comm,args\n",
+  "container_state": {
+    "Status": "exited",
+    "Pid": 0,
+    "ExitCode": 137,
+    "OOMKilled": false
+  },
+  "probe_outputs": [
+    [
+      "armed.disabled-014",
+      0
+    ]
+  ],
+  "scope": "No field changes, RPCN, server, guest calls or memory writes. Replay-only one arm produced no metadata/readback; exact guard not observed. Black unarmed baseline and discarded display queue remain replay limitations."
+}

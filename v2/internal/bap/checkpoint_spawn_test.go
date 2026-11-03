@@ -17,7 +17,7 @@ func TestCrotasSharedSliceRetainsEncounterSpawnAcrossRetry(t *testing.T) {
 	} {
 		t.Run(tc.scene, func(t *testing.T) {
 			ordinary := crotasEndPhaseLifetime(tc.phase)
-			if ordinary.SpawnOverrideSlice != 32 || ordinary.SpawnPointName != tc.name {
+			if ordinary.SpawnOverrideSlice != 32 || ordinary.SpawnGroupName != tc.name {
 				t.Fatalf("ordinary phase lost its native spawn group: %+v", ordinary)
 			}
 			for _, kind := range []string{"crotas-end", "crotas-end-hard"} {
@@ -46,7 +46,7 @@ func TestCrotasSharedSliceRetainsEncounterSpawnAcrossRetry(t *testing.T) {
 					if resume {
 						phase = ActivityLifetimePlaying
 					}
-					if life.Phase != phase || life.SpawnOverrideSlice != 32 || life.SpawnPointName != tc.name {
+					if life.Phase != phase || life.SpawnOverrideSlice != 32 || life.SpawnGroupName != tc.name {
 						t.Fatalf("%s resume=%v selected another encounter: %+v", kind, resume, life)
 					}
 				}
@@ -58,13 +58,13 @@ func TestCrotasSharedSliceRetainsEncounterSpawnAcrossRetry(t *testing.T) {
 func TestCheckpointWithoutNamedSpawnPreservesDefault(t *testing.T) {
 	for _, phase := range []int{0, 1, 2} {
 		life := crotasEndPhaseLifetime(phase)
-		if life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
+		if life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
 			t.Fatalf("phase%d replaced its working native default: %+v", phase, life)
 		}
 	}
 	life := initialActivityLifetimeState(ActivityLifetimePlaying)
 	checkpointScenePolicy{Index: 168}.applySpawnOverride(&life)
-	if life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
+	if life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
 		t.Fatal("unnamed shared checkpoint policy invented an override")
 	}
 }

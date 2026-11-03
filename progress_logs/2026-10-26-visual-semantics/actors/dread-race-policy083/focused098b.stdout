@@ -1,0 +1,25 @@
+=== RUN   TestDreadTarget098PublishedRequiredMatchesCompletionThreshold
+=== RUN   TestDreadTarget098PublishedRequiredMatchesCompletionThreshold/baseline
+=== RUN   TestDreadTarget098PublishedRequiredMatchesCompletionThreshold/target20
+--- PASS: TestDreadTarget098PublishedRequiredMatchesCompletionThreshold (1.30s)
+    --- PASS: TestDreadTarget098PublishedRequiredMatchesCompletionThreshold/baseline (1.29s)
+    --- PASS: TestDreadTarget098PublishedRequiredMatchesCompletionThreshold/target20 (0.01s)
+=== RUN   TestDreadPolicy089ActualReadyPublishesColdLifetimeOnce
+2026/11/02 23:47:19 INFO mission instance created instance_id=dread-patrol-c26771dedb6ecb4b5e69e2190eca030f owner=generated-destination/generated-destination:titan-light8
+--- PASS: TestDreadPolicy089ActualReadyPublishesColdLifetimeOnce (0.46s)
+=== RUN   TestDreadPolicy085CurrentAdmissionRequiresFreshReadyStartedAndBeacon
+2026/11/02 23:47:19 INFO mission instance created instance_id=dread-patrol-c26771dedb6ecb4b5e69e2190eca030f owner=generated-destination/generated-destination:titan-light8
+--- PASS: TestDreadPolicy085CurrentAdmissionRequiresFreshReadyStartedAndBeacon (0.43s)
+=== RUN   TestDreadPolicy085WrongCurrentOrPrematureStartedRefuses
+=== RUN   TestDreadPolicy085WrongCurrentOrPrematureStartedRefuses/world-index-is-not-content-map
+2026/11/02 23:47:20 INFO mission instance created instance_id=dread-patrol-c26771dedb6ecb4b5e69e2190eca030f owner=generated-destination/generated-destination:titan-light8
+=== RUN   TestDreadPolicy085WrongCurrentOrPrematureStartedRefuses/wrong-content-map
+2026/11/02 23:47:20 INFO mission instance created instance_id=dread-patrol-c26771dedb6ecb4b5e69e2190eca030f owner=generated-destination/generated-destination:titan-light8
+=== RUN   TestDreadPolicy085WrongCurrentOrPrematureStartedRefuses/Started-before-Ready-publication
+2026/11/02 23:47:21 INFO mission instance created instance_id=dread-patrol-c26771dedb6ecb4b5e69e2190eca030f owner=generated-destination/generated-destination:titan-light8
+--- PASS: TestDreadPolicy085WrongCurrentOrPrematureStartedRefuses (1.27s)
+    --- PASS: TestDreadPolicy085WrongCurrentOrPrematureStartedRefuses/world-index-is-not-content-map (0.43s)
+    --- PASS: TestDreadPolicy085WrongCurrentOrPrematureStartedRefuses/wrong-content-map (0.43s)
+    --- PASS: TestDreadPolicy085WrongCurrentOrPrematureStartedRefuses/Started-before-Ready-publication (0.41s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	3.870s

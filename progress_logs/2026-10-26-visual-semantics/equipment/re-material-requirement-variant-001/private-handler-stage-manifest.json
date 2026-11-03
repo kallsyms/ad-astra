@@ -1,0 +1,30 @@
+{
+  "status": "staged for root source review; not installed, tested, built or launched",
+  "base_source": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/lock-source",
+  "base_context_file_sha256": "602512d0d5919dfc674b0e963ba0b29aa2467d4ecce49903e8da94b5d14251a6",
+  "new_context_file_sha256": "27c6510eb5a0ffd8d9768d4234c3c50a86662d3de6606b83d82b42c71731749d",
+  "artifacts": [
+    {
+      "path": "private-material-fixture.go.txt",
+      "bytes": 7663,
+      "sha256": "2e72aa837de5417966064e75187367f373bd2125ecca6cd0ad32ec0c33c26c89"
+    },
+    {
+      "path": "private-material-fixture-test.go.txt",
+      "bytes": 4023,
+      "sha256": "a421610df61e7eb796a826830587c7a06b3d9bcb3a84868a87847bc727742458"
+    },
+    {
+      "path": "private-context-domain.patch",
+      "bytes": 817,
+      "sha256": "96a760de7c3775c88ffbeca213cbeb2fe787ce5d7443076ca35b938d7a8978de"
+    },
+    {
+      "path": "accepted-runtime-body-fixture.json",
+      "bytes": 793,
+      "sha256": "5e54ed0d37b7553c066b0e10d3bec73cd3b6eb08bcefabfc7e177a785022c674"
+    }
+  ],
+  "format": "Native a7950x gofmt accepted and formatted both source-text artifacts and the proposed context delta. No compilation has occurred.",
+  "serialization": "The existing ticker serializes calls within one registry. A narrow mutex protects the material baseline map and the entire publication transition across possible distinct registries; no unsynchronized map access remains."
+}

@@ -1,0 +1,1368 @@
+{
+  "id": "P12-health-dual-native-result1086",
+  "lifetime": {
+    "pid": 45,
+    "start_ticks": 177676701,
+    "owner": 1543208961,
+    "character": 2305843009783291592
+  },
+  "field": "presentation::rpcs3_vitals.snapshot.maximum_health",
+  "canonical_row": 471,
+  "stages": {
+    "inspect1072.json": {
+      "status": "qualified_original",
+      "phase": "inspect",
+      "started_unix": 1793602846.0970032,
+      "finished_unix": 1793602846.150398,
+      "write_attempted": false,
+      "before": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "endpoint_after": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "expected": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "block1073/health-A-prepare.json": {
+      "status": "prepared_source_pending_notification",
+      "phase": "health-A-prepare",
+      "started_unix": 1793602846.664252,
+      "finished_unix": 1793602846.764626,
+      "write_started_unix": 1793602846.7392657,
+      "write_finished_unix": 1793602846.7428815,
+      "write_attempted": true,
+      "writes": [
+        [
+          "write32",
+          1615031304,
+          1174720512
+        ],
+        [
+          "write32",
+          1615031308,
+          1174720512
+        ],
+        [
+          "write32",
+          1615032352,
+          0
+        ],
+        [
+          "write32",
+          1615032356,
+          1061158912
+        ],
+        [
+          "write32",
+          1615032436,
+          0
+        ],
+        [
+          "write32",
+          1615032476,
+          1061158912
+        ]
+      ],
+      "before": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "after": {
+        "limits": [
+          65.0,
+          65.0,
+          8500.0,
+          8500.0
+        ],
+        "scalars": [
+          0.0,
+          0.75,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          0.0,
+          0.75,
+          1.0,
+          1.0
+        ]
+      },
+      "expected": {
+        "limits": [
+          65.0,
+          65.0,
+          8500.0,
+          8500.0
+        ],
+        "scalars": [
+          0.0,
+          0.75,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          0.0,
+          0.75,
+          1.0,
+          1.0
+        ]
+      },
+      "cache_before": {
+        "cache_values": [
+          85.0,
+          85.0,
+          65.0,
+          65.0
+        ],
+        "source_fractions_before": [
+          1.0,
+          1.0
+        ],
+        "source_fractions_after": [
+          1.0,
+          1.0
+        ],
+        "recovery_fractions_before": [
+          1.0,
+          1.0
+        ],
+        "recovery_fractions_after": [
+          1.0,
+          1.0
+        ],
+        "fraction_copies_coherent": true,
+        "normalized_cache": [
+          1.0,
+          1.0
+        ],
+        "coherent_source_cache_bracket": true,
+        "started_unix": 1793602846.716467,
+        "finished_unix": 1793602846.7165074
+      }
+    },
+    "block1073/health-A-observe.json": {
+      "status": "observed_coherent_endpoint",
+      "phase": "health-A-observe",
+      "started_unix": 1793602849.9510195,
+      "finished_unix": 1793602854.52142,
+      "write_attempted": false,
+      "before": {
+        "limits": [
+          65.0,
+          65.0,
+          8500.0,
+          8500.0
+        ],
+        "scalars": [
+          0.0,
+          0.7647331953048706,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          0.0,
+          0.7647331953048706,
+          1.0,
+          1.0
+        ]
+      },
+      "endpoint_after": {
+        "limits": [
+          65.0,
+          65.0,
+          8500.0,
+          8500.0
+        ],
+        "scalars": [
+          0.0,
+          0.7647331953048706,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          0.0,
+          0.7647331953048706,
+          1.0,
+          1.0
+        ]
+      },
+      "expected": {
+        "limits": [
+          65.0,
+          65.0,
+          8500.0,
+          8500.0
+        ],
+        "scalars": [
+          0.0,
+          0.75,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          0.0,
+          0.75,
+          1.0,
+          1.0
+        ]
+      },
+      "observed_prewrite_sample": {
+        "cache_values": [
+          6500.23193359375,
+          8500.0,
+          0.0,
+          65.0
+        ],
+        "source_fractions_before": [
+          0.0,
+          0.7647331953048706
+        ],
+        "source_fractions_after": [
+          0.0,
+          0.7647331953048706
+        ],
+        "recovery_fractions_before": [
+          0.0,
+          0.7647331953048706
+        ],
+        "recovery_fractions_after": [
+          0.0,
+          0.7647331953048706
+        ],
+        "fraction_copies_coherent": true,
+        "normalized_cache": [
+          0.7647331686580883,
+          0.0
+        ],
+        "coherent_source_cache_bracket": true,
+        "started_unix": 1793602854.4964175,
+        "finished_unix": 1793602854.496459
+      },
+      "cache_before": {
+        "cache_values": [
+          6500.23193359375,
+          8500.0,
+          0.0,
+          65.0
+        ],
+        "source_fractions_before": [
+          0.0,
+          0.7647331953048706
+        ],
+        "source_fractions_after": [
+          0.0,
+          0.7647331953048706
+        ],
+        "recovery_fractions_before": [
+          0.0,
+          0.7647331953048706
+        ],
+        "recovery_fractions_after": [
+          0.0,
+          0.7647331953048706
+        ],
+        "fraction_copies_coherent": true,
+        "normalized_cache": [
+          0.7647331686580883,
+          0.0
+        ],
+        "coherent_source_cache_bracket": true,
+        "started_unix": 1793602854.4964175,
+        "finished_unix": 1793602854.496459
+      },
+      "observed_sample": {
+        "cache_values": [
+          6500.23193359375,
+          8500.0,
+          0.0,
+          65.0
+        ],
+        "source_fractions_before": [
+          0.0,
+          0.7647331953048706
+        ],
+        "source_fractions_after": [
+          0.0,
+          0.7647331953048706
+        ],
+        "recovery_fractions_before": [
+          0.0,
+          0.7647331953048706
+        ],
+        "recovery_fractions_after": [
+          0.0,
+          0.7647331953048706
+        ],
+        "fraction_copies_coherent": true,
+        "normalized_cache": [
+          0.7647331686580883,
+          0.0
+        ],
+        "coherent_source_cache_bracket": true,
+        "started_unix": 1793602854.4964175,
+        "finished_unix": 1793602854.496459
+      }
+    },
+    "block1073/health-B.json": {
+      "status": "observed_coherent_endpoint",
+      "phase": "health-B",
+      "started_unix": 1793602854.678158,
+      "finished_unix": 1793602854.829844,
+      "write_started_unix": 1793602854.757654,
+      "write_finished_unix": 1793602854.760042,
+      "write_attempted": true,
+      "writes": [
+        [
+          "write32",
+          1615031304,
+          1183109120
+        ],
+        [
+          "write32",
+          1615031308,
+          1183109120
+        ],
+        [
+          "write32",
+          1615032356,
+          1053891301
+        ],
+        [
+          "write32",
+          1615032476,
+          1053891301
+        ]
+      ],
+      "before": {
+        "limits": [
+          65.0,
+          65.0,
+          8500.0,
+          8500.0
+        ],
+        "scalars": [
+          0.0,
+          0.8168166279792786,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          0.0,
+          0.8168166279792786,
+          1.0,
+          1.0
+        ]
+      },
+      "after": {
+        "limits": [
+          65.0,
+          65.0,
+          17000.0,
+          17000.0
+        ],
+        "scalars": [
+          0.0,
+          0.4188249707221985,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          0.0,
+          0.4188249707221985,
+          1.0,
+          1.0
+        ]
+      },
+      "endpoint_after": {
+        "limits": [
+          65.0,
+          65.0,
+          17000.0,
+          17000.0
+        ],
+        "scalars": [
+          0.0,
+          0.4188249707221985,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          0.0,
+          0.4188249707221985,
+          1.0,
+          1.0
+        ]
+      },
+      "expected": {
+        "limits": [
+          65.0,
+          65.0,
+          17000.0,
+          17000.0
+        ],
+        "scalars": [
+          0.0,
+          0.4084083139896393,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          0.0,
+          0.4084083139896393,
+          1.0,
+          1.0
+        ]
+      },
+      "observed_prewrite_sample": {
+        "cache_values": [
+          6942.94140625,
+          8500.0,
+          0.0,
+          65.0
+        ],
+        "source_fractions_before": [
+          0.0,
+          0.8168166279792786
+        ],
+        "source_fractions_after": [
+          0.0,
+          0.8168166279792786
+        ],
+        "recovery_fractions_before": [
+          0.0,
+          0.8168166279792786
+        ],
+        "recovery_fractions_after": [
+          0.0,
+          0.8168166279792786
+        ],
+        "fraction_copies_coherent": true,
+        "normalized_cache": [
+          0.8168166360294118,
+          0.0
+        ],
+        "coherent_source_cache_bracket": true,
+        "started_unix": 1793602854.7337098,
+        "finished_unix": 1793602854.7337527
+      },
+      "cache_before": {
+        "cache_values": [
+          6942.94140625,
+          8500.0,
+          0.0,
+          65.0
+        ],
+        "source_fractions_before": [
+          0.0,
+          0.8168166279792786
+        ],
+        "source_fractions_after": [
+          0.0,
+          0.8168166279792786
+        ],
+        "recovery_fractions_before": [
+          0.0,
+          0.8168166279792786
+        ],
+        "recovery_fractions_after": [
+          0.0,
+          0.8168166279792786
+        ],
+        "fraction_copies_coherent": true,
+        "normalized_cache": [
+          0.8168166360294118,
+          0.0
+        ],
+        "coherent_source_cache_bracket": true,
+        "started_unix": 1793602854.7337098,
+        "finished_unix": 1793602854.7337527
+      },
+      "observed_sample": {
+        "cache_values": [
+          7120.0244140625,
+          17000.0,
+          0.0,
+          65.0
+        ],
+        "source_fractions_before": [
+          0.0,
+          0.4188249707221985
+        ],
+        "source_fractions_after": [
+          0.0,
+          0.4188249707221985
+        ],
+        "recovery_fractions_before": [
+          0.0,
+          0.4188249707221985
+        ],
+        "recovery_fractions_after": [
+          0.0,
+          0.4188249707221985
+        ],
+        "fraction_copies_coherent": true,
+        "normalized_cache": [
+          0.41882496553308823,
+          0.0
+        ],
+        "coherent_source_cache_bracket": true,
+        "started_unix": 1793602854.8080807,
+        "finished_unix": 1793602854.8081212
+      },
+      "prewrite_health_sensitivity": {
+        "cache_values": [
+          6942.94140625,
+          8500.0,
+          0.0,
+          65.0
+        ]
+      }
+    },
+    "block1073/A-brackets.json": {
+      "status": "qualified_native_window",
+      "phase": "A",
+      "started_unix": 1793602854.5286512,
+      "finished_unix": 1793602854.6274385,
+      "frame_pts_interval": [
+        1793602854.5541644,
+        1793602854.5983677
+      ],
+      "samples": [
+        {
+          "observed_sample": {
+            "started_unix": 1793602854.5541234,
+            "finished_unix": 1793602854.5541644,
+            "addresses": [
+              1615031184,
+              1615031188,
+              1615031304,
+              1615031308,
+              1615032352,
+              1615032356,
+              1615032436,
+              1615032476,
+              28011312,
+              28011316,
+              28011324,
+              28011328,
+              1615032436,
+              1615032476,
+              1615032352,
+              1615032356,
+              1615031184,
+              1615031188,
+              1615031304,
+              1615031308
+            ],
+            "words": [
+              1115815936,
+              1115815936,
+              1174720512,
+              1174720512,
+              0,
+              1061580857,
+              0,
+              1061580857,
+              1171121713,
+              1174720512,
+              0,
+              1115815936,
+              0,
+              1061580857,
+              0,
+              1061580857,
+              1115815936,
+              1115815936,
+              1174720512,
+              1174720512
+            ],
+            "source_fractions_before": [
+              0.0,
+              0.7751498818397522
+            ],
+            "source_fractions_after": [
+              0.0,
+              0.7751498818397522
+            ],
+            "recovery_fractions_before": [
+              0.0,
+              0.7751498818397522
+            ],
+            "recovery_fractions_after": [
+              0.0,
+              0.7751498818397522
+            ],
+            "fraction_copies_coherent": true,
+            "cache_values": [
+              6588.77392578125,
+              8500.0,
+              0.0,
+              65.0
+            ],
+            "normalized_cache": [
+              0.7751498736213235,
+              0.0
+            ],
+            "coherent_source_cache_bracket": true,
+            "atomic": false,
+            "final_fraction_copies_coherent": true
+          },
+          "endpoint_guard_finished_unix": 1793602854.5746703
+        },
+        {
+          "observed_sample": {
+            "started_unix": 1793602854.5983677,
+            "finished_unix": 1793602854.5984178,
+            "addresses": [
+              1615031184,
+              1615031188,
+              1615031304,
+              1615031308,
+              1615032352,
+              1615032356,
+              1615032436,
+              1615032476,
+              28011312,
+              28011316,
+              28011324,
+              28011328,
+              1615032436,
+              1615032476,
+              1615032352,
+              1615032356,
+              1615031184,
+              1615031188,
+              1615031304,
+              1615031308
+            ],
+            "words": [
+              1115815936,
+              1115815936,
+              1174720512,
+              1174720512,
+              0,
+              1061755620,
+              0,
+              1061755620,
+              1171303047,
+              1174720512,
+              0,
+              1115815936,
+              0,
+              1061755620,
+              0,
+              1061755620,
+              1115815936,
+              1115815936,
+              1174720512,
+              1174720512
+            ],
+            "source_fractions_before": [
+              0.0,
+              0.7855665683746338
+            ],
+            "source_fractions_after": [
+              0.0,
+              0.7855665683746338
+            ],
+            "recovery_fractions_before": [
+              0.0,
+              0.7855665683746338
+            ],
+            "recovery_fractions_after": [
+              0.0,
+              0.7855665683746338
+            ],
+            "fraction_copies_coherent": true,
+            "cache_values": [
+              6677.31591796875,
+              8500.0,
+              0.0,
+              65.0
+            ],
+            "normalized_cache": [
+              0.7855665785845588,
+              0.0
+            ],
+            "coherent_source_cache_bracket": true,
+            "atomic": false,
+            "final_fraction_copies_coherent": true
+          },
+          "endpoint_guard_finished_unix": 1793602854.6274345
+        }
+      ]
+    },
+    "block1073/B-brackets.json": {
+      "status": "qualified_native_window",
+      "phase": "B",
+      "started_unix": 1793602854.8379207,
+      "finished_unix": 1793602854.9360685,
+      "frame_pts_interval": [
+        1793602854.8606963,
+        1793602854.9137533
+      ],
+      "samples": [
+        {
+          "observed_sample": {
+            "started_unix": 1793602854.8606539,
+            "finished_unix": 1793602854.8606963,
+            "addresses": [
+              1615031184,
+              1615031188,
+              1615031304,
+              1615031308,
+              1615032352,
+              1615032356,
+              1615032436,
+              1615032476,
+              28011312,
+              28011316,
+              28011324,
+              28011328,
+              1615032436,
+              1615032476,
+              1615032352,
+              1615032356,
+              1615031184,
+              1615031188,
+              1615031304,
+              1615031308
+            ],
+            "words": [
+              1115815936,
+              1115815936,
+              1183109120,
+              1183109120,
+              0,
+              1054590351,
+              0,
+              1054590351,
+              1172572381,
+              1183109120,
+              0,
+              1115815936,
+              0,
+              1054590351,
+              0,
+              1054590351,
+              1115815936,
+              1115815936,
+              1183109120,
+              1183109120
+            ],
+            "source_fractions_before": [
+              0.0,
+              0.4292416274547577
+            ],
+            "source_fractions_after": [
+              0.0,
+              0.4292416274547577
+            ],
+            "recovery_fractions_before": [
+              0.0,
+              0.4292416274547577
+            ],
+            "recovery_fractions_after": [
+              0.0,
+              0.4292416274547577
+            ],
+            "fraction_copies_coherent": true,
+            "cache_values": [
+              7297.10791015625,
+              17000.0,
+              0.0,
+              65.0
+            ],
+            "normalized_cache": [
+              0.42924164177389706,
+              0.0
+            ],
+            "coherent_source_cache_bracket": true,
+            "atomic": false,
+            "final_fraction_copies_coherent": true
+          },
+          "endpoint_guard_finished_unix": 1793602854.8833807
+        },
+        {
+          "observed_sample": {
+            "started_unix": 1793602854.9137533,
+            "finished_unix": 1793602854.913795,
+            "addresses": [
+              1615031184,
+              1615031188,
+              1615031304,
+              1615031308,
+              1615032352,
+              1615032356,
+              1615032436,
+              1615032476,
+              28011312,
+              28011316,
+              28011324,
+              28011328,
+              1615032436,
+              1615032476,
+              1615032352,
+              1615032356,
+              1615031184,
+              1615031188,
+              1615031304,
+              1615031308
+            ],
+            "words": [
+              1115815936,
+              1115815936,
+              1183109120,
+              1183109120,
+              0,
+              1055289401,
+              0,
+              1055289401,
+              1173297713,
+              1183109120,
+              0,
+              1115815936,
+              0,
+              1055289401,
+              0,
+              1055289401,
+              1115815936,
+              1115815936,
+              1183109120,
+              1183109120
+            ],
+            "source_fractions_before": [
+              0.0,
+              0.4500749409198761
+            ],
+            "source_fractions_after": [
+              0.0,
+              0.4500749409198761
+            ],
+            "recovery_fractions_before": [
+              0.0,
+              0.4500749409198761
+            ],
+            "recovery_fractions_after": [
+              0.0,
+              0.4500749409198761
+            ],
+            "fraction_copies_coherent": true,
+            "cache_values": [
+              7651.27392578125,
+              17000.0,
+              0.0,
+              65.0
+            ],
+            "normalized_cache": [
+              0.45007493681066174,
+              0.0
+            ],
+            "coherent_source_cache_bracket": true,
+            "atomic": false,
+            "final_fraction_copies_coherent": true
+          },
+          "endpoint_guard_finished_unix": 1793602854.936065
+        }
+      ]
+    },
+    "block1073/original-restore.json": {
+      "status": "applied_coherent_endpoint",
+      "phase": "restore",
+      "started_unix": 1793602856.2281897,
+      "finished_unix": 1793602856.3068185,
+      "write_started_unix": 1793602856.262481,
+      "write_finished_unix": 1793602856.2642572,
+      "write_attempted": true,
+      "writes": [
+        [
+          "write32",
+          1615031304,
+          1118437376
+        ],
+        [
+          "write32",
+          1615031308,
+          1118437376
+        ],
+        [
+          "write32",
+          1615032352,
+          1065353216
+        ],
+        [
+          "write32",
+          1615032356,
+          1065353216
+        ],
+        [
+          "write32",
+          1615032436,
+          1065353216
+        ],
+        [
+          "write32",
+          1615032476,
+          1065353216
+        ]
+      ],
+      "before": {
+        "limits": [
+          65.0,
+          65.0,
+          17000.0,
+          17000.0
+        ],
+        "scalars": [
+          0.0,
+          0.8667422533035278,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          0.0,
+          0.8667422533035278,
+          1.0,
+          1.0
+        ]
+      },
+      "after": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "endpoint_after": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "expected": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "block1073/block1071.json": {
+      "started_unix": 1793602846.2044487,
+      "finished_unix": 1793602856.4518318,
+      "restore_receipt": "/run/evidence/client/block1073/health-B.json",
+      "restore_returncode": 0,
+      "safe_returned_unix": 1793602856.180937
+    },
+    "restored-check1081.json": {
+      "status": "refused_or_incomplete",
+      "phase": "inspect",
+      "error": "RuntimeError: playable camera required for actor discovery",
+      "started_unix": 1793602911.809745,
+      "finished_unix": 1793602911.8168502,
+      "write_attempted": false
+    },
+    "block1033/health-A-observe.json": {
+      "status": "refused_or_incomplete",
+      "phase": "health-A-observe",
+      "error": "ValueError: ordinary notification did not produce a coherent A cache; no field action",
+      "started_unix": 1793602100.9860961,
+      "finished_unix": 1793602109.121309,
+      "write_attempted": false,
+      "before": {
+        "limits": [
+          65.0,
+          65.0,
+          8500.0,
+          8500.0
+        ],
+        "scalars": [
+          0.0,
+          0.75,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "endpoint_after": {
+        "limits": [
+          65.0,
+          65.0,
+          8500.0,
+          8500.0
+        ],
+        "scalars": [
+          0.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "block1033/original-restore.json": {
+      "status": "applied_coherent_endpoint",
+      "phase": "restore",
+      "started_unix": 1793602110.4495087,
+      "finished_unix": 1793602110.5712757,
+      "write_started_unix": 1793602110.4827442,
+      "write_finished_unix": 1793602110.4850924,
+      "write_attempted": true,
+      "writes": [
+        [
+          "write32",
+          1615031304,
+          1118437376
+        ],
+        [
+          "write32",
+          1615031308,
+          1118437376
+        ],
+        [
+          "write32",
+          1615032352,
+          1065353216
+        ]
+      ],
+      "before": {
+        "limits": [
+          65.0,
+          65.0,
+          8500.0,
+          8500.0
+        ],
+        "scalars": [
+          0.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "after": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "endpoint_after": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "expected": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    }
+  },
+  "pins": [
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1017/evidence/client/inspect1072.json",
+      "bytes": 17838,
+      "sha256": "25b45e75cbb7bbe529b32434bdfa27a77c3e2e57dcf58526a9a63680e395a72b"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1017/evidence/client/block1073/health-A-prepare.json",
+      "bytes": 37308,
+      "sha256": "9a86430f9e106809fb74daae182ff4b2e88b944949a2563c38e88db8d72b1ac2"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1017/evidence/client/block1073/health-A-observe.json",
+      "bytes": 31336,
+      "sha256": "c0d2c49effe290c61e33aa04db326745a81015749b0f30c9567b642e0d37a9ed"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1017/evidence/client/block1073/health-B.json",
+      "bytes": 41783,
+      "sha256": "c9a6d72bedd29b0d2991a208371ebd35825422608aede1162f4f912d411d2436"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1017/evidence/client/block1073/A-brackets.json",
+      "bytes": 45519,
+      "sha256": "c7b0542f54df32e12b871751f4b27bd0ac7433d0012e28a165e0cb65e71ae16b"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1017/evidence/client/block1073/B-brackets.json",
+      "bytes": 45536,
+      "sha256": "e9c3178561a5e39cdb214b3c624082664d01bdff03589c88153733d3d92d7f41"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1017/evidence/client/block1073/original-restore.json",
+      "bytes": 26735,
+      "sha256": "a1b56290d2bf82eb46641590ef3b0c3acacdf5e56086c4e129ef73fd2a664480"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1017/evidence/client/block1073/block1071.json",
+      "bytes": 17334,
+      "sha256": "75e22f860268cd1168b559ebe1179ac7798ac6cf43b105bf3cd94a28440c71df"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1017/evidence/client/restored-check1081.json",
+      "bytes": 270,
+      "sha256": "c63ff22ce88af3f2f7d1cc84d54ac2902e0bac7134e08f7a5935db1413be21f8"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1017/evidence/client/block1033/health-A-observe.json",
+      "bytes": 26667,
+      "sha256": "99b6a9bfa0ca15322fc27de326acf646a81d3a4edea119eab99aac9f84658d4d"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1017/evidence/client/block1033/original-restore.json",
+      "bytes": 26747,
+      "sha256": "0e75ea51241a01e6db0a04e062ff1968f681182fcd117b0377e9cff43fe39858"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1017/evidence/closure1084.json",
+      "bytes": 1906,
+      "sha256": "8c6dcb8b7a09c6889eefc090caea545cd58dace2d8f8bec888f10d0b4a7cd84e"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1017/evidence/identity-independent-actors097.json",
+      "bytes": 1842,
+      "sha256": "d7e10d4b773afbed54fbb9e519cf1999b13527a4eab732d7ac67ea84915fa011"
+    }
+  ],
+  "limits": [
+    "Diagnostic coherent semantic maximum contrast with scaled native health limits; not server authority or isolated raw-word causality.",
+    "Ordinary damage and regeneration vary; non-atomic source/cache samples are endpoint consistency only.",
+    "A original is obscured by incoming attack; no readable pixel A/B or health visual grade claimed.",
+    "Immediate restore fully qualified; later1081 independent inspect refused playable camera before any write."
+  ],
+  "closure": {
+    "id": "P12-health-dual-closure1084",
+    "started_unix": 1793602911.7001092,
+    "actions": [
+      {
+        "label": "restored-check1081",
+        "returncode": 2,
+        "stdout": "{\"id\": \"P12-health-dual1006\", \"phase\": \"inspect\", \"status\": \"refused_or_incomplete\", \"write_attempted\": false}\n",
+        "stderr": ""
+      },
+      {
+        "label": "stop1082",
+        "returncode": 0,
+        "stdout": "stopped RPCS3 pids=[45]\n",
+        "stderr": ""
+      },
+      {
+        "label": "status1083",
+        "returncode": 0,
+        "stdout": "{\n  \"ipc_socket\": \"/tmp/runtime-root/rpcs3.sock\",\n  \"pine_error\": \"RPCS3 is not running.\",\n  \"processes\": [],\n  \"tracked_pid\": null\n}\n",
+        "stderr": ""
+      }
+    ],
+    "container_stop": {
+      "returncode": 0,
+      "stdout": "d1-health-dual1017-client\nd1-health-dual1017-server\n",
+      "stderr": ""
+    },
+    "containers": [
+      {
+        "id": "0c00979b73f616725f729c71bd44aa9a18959465e946bfb6c183864e8613eedf",
+        "name": "/d1-health-dual1017-client",
+        "state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 137,
+          "Error": "",
+          "StartedAt": "2026-11-02T06:27:49.703354071Z",
+          "FinishedAt": "2026-11-02T07:02:02.308081792Z"
+        }
+      },
+      {
+        "id": "bf8fc56938eb27111776e40966300645912693f3bf845b897e029100d659f1ad",
+        "name": "/d1-health-dual1017-server",
+        "state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 0,
+          "Error": "",
+          "StartedAt": "2026-11-02T06:27:49.597943669Z",
+          "FinishedAt": "2026-11-02T07:01:52.309289144Z"
+        }
+      }
+    ],
+    "finished_unix": 1793602922.4465668
+  }
+}

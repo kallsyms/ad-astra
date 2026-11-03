@@ -1,0 +1,55 @@
+{
+  "root_review": 215,
+  "updated_utc": "2026-10-28T21:52:57.613699+00:00",
+  "integration_owner": "infrastructure under explicit root authorization; lane notified and acknowledged metadata hold",
+  "accepted_update": {
+    "root_review": 215,
+    "review_id": "root-equipment-vendor-action-index-reuse001",
+    "canonical_case_ids": [
+      "equipment::sym_17b526cd517c0ea2eaf83a30"
+    ],
+    "source_ids": [
+      "sym_17b526cd517c0ea2eaf83a30"
+    ],
+    "status": "verified-observational",
+    "same_experiment": "eq-zavala-vendor-event-001",
+    "review_receipt": "vendor-action-index-root-independent-review001.json",
+    "review_sha256": "63573a19cf5602e9c286e89310e4886e0b885b0c20046aa77b1628e034d8c543",
+    "derived_source_join": "../infrastructure/operand-selected-source-joins002.json",
+    "scope": "Exact local QuestVendorBinding.ActionIndex0 matches the signed action operand in the already-observed Zavala Accept Titan Gear transaction. One binding/action association, no independent selector intervention.",
+    "limits": [
+      "No generic action0 meaning, action enum universe, SaleIndex/ChoiceHash/eligibility/reward policy, independent causal selector or whole-tuple promotion.",
+      "No new experiment count. DB forwarding aliases are not separately promoted merely by this association."
+    ],
+    "new_runtime_cases": 0,
+    "new_runtime_or_experiment": false
+  },
+  "changed_files": {
+    "equipment/inventory.json": {
+      "before_sha256": "64e578bc3fc51520cba51a18103caaefc5742e06a3076c111f4b4655ffcfcb94",
+      "after_sha256": "1b5c4f0f9413ec2e3642e4c935fd3815a50bda17cd357d993765db77ba58970c"
+    },
+    "equipment/eq-zavala-vendor-event-001-result.json": {
+      "before_sha256": "e8b00ddb0b70e3177df10cf8b249a7d39db3e8c64d69e36c2b630274e5dca99e",
+      "after_sha256": "e100ce416cd7770efddfe7fe4218c1eb8a649a037024b61766d6b12f67c85b77"
+    },
+    "equipment/remaining-native-consumers.json": {
+      "before_sha256": "498f7dee426b04950a3d82e99a6e3c73da04d5be88632b99956608e1b5f0aaca",
+      "after_sha256": "708d219d68c74e8678b539dc3a80b5115ccdcfd412b7a414ca5e84fac6f25517"
+    },
+    "equipment/final-readiness.json": {
+      "before_sha256": "8c9c0cc16e7971278ea8439fb5ed522c0786ec3b0ea8fcaa6e60d0bd32ea2e35",
+      "after_sha256": "2acada37baf14cee49f243bcfb95726c9dd253c13aa48c346c11d70aedd0f12b"
+    }
+  },
+  "untouched_runtime_registry_sha256": "f49d25da7f41714f6cf12e8ecf0fac846b0ccdea71363a7ee07526512fec351b",
+  "validation": {
+    "only_exact_inventory_row_changed": true,
+    "other_declarations_and_parent_statuses_unchanged": true,
+    "old_result_keys_unchanged": true,
+    "runtime_registry_unchanged_no_new_alias": true,
+    "immutable_originals_unchanged": true,
+    "no_runtime_or_new_experiment": true,
+    "no_production_behavior_or_comment_change": true
+  }
+}

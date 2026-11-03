@@ -1,0 +1,40 @@
+{
+  "status": "Bounded Mode55 recipient followthrough remains unresolved; N/history held",
+  "case_id": "environment::ENV.FIELD.bubbleReference.Mode",
+  "source_id": "sym_723b06e4692384f207cf1ead",
+  "canonical_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "range": {
+    "first": "00350000",
+    "stop_exclusive": "00360000"
+  },
+  "finite_check": "Aligned opcode34 byte loads at displacement000d/009d/00ad/013d: zero. Opcode32/40/42 packed loads at000c/009c/00ac/013c:16syntactic candidates, not automatically reference accesses.",
+  "packed_candidates": [
+    "00352a08",
+    "00352a24",
+    "00354228",
+    "00354b34",
+    "00355c00",
+    "003569b0",
+    "003581a0",
+    "00358448",
+    "00358634",
+    "003598f8",
+    "00359a08",
+    "0035b520",
+    "0035e2a0",
+    "0035e8c8",
+    "0035ec18",
+    "0035f1b8"
+  ],
+  "concrete_rejected_example": "00354228 reads+ac from the003402d0 controller object, established by00354158/15c and00354190/194, not the reference record. Other packed candidates are not treated as qualified references merely from displacement.",
+  "outcome": "No new qualified reference-Mode consumer or descriptive name. Do not repeat the098 context-code getter callers or broaden this finite read into an all-program absence claim.",
+  "limits": [
+    "No unused/no-effect/source-exemption inference; no grade/name/source/owner change.",
+    "No new runtime, writes, tests, Go or Ghidra lease."
+  ],
+  "prior_receipt": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/reference-mode098/native-boundary098.json",
+    "sha256": "e494e79aa8bba3e3cc46bf94efc04a52f5019a981279ccbac30192ee4407ec4f",
+    "bytes": 29819
+  }
+}

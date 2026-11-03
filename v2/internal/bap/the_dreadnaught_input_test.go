@@ -89,7 +89,11 @@ func TestTheDreadnaughtNormalInputRequiresRequestedCurrentLiveBoundCoreDeath(t *
 		if err != nil || len(decoded.Records) != 1 || decoded.Records[0].Sensor != key {
 			t.Fatal("complete encoded F4 lost its exact core identity", err)
 		}
-		if err := adapter.Input(ctx, activity, session, NewSelectedAccountRequest([8]byte{}, SAKind06, body, 0)); err != nil {
+		request := NewSelectedAccountRequest(join.ServiceToken, SAKind06, body, 0)
+		if _, err := session.destinationCoreSensorFeedback(request); err != nil {
+			t.Fatal(err)
+		}
+		if err := adapter.Input(ctx, activity, session, request); err != nil {
 			t.Fatal(err)
 		}
 	}

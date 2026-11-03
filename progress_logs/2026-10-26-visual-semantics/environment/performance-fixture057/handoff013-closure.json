@@ -1,0 +1,119 @@
+{
+  "status": "stopped for fresh worker handoff; no field request in013",
+  "containers": [
+    {
+      "name": "d1-env-performance057-client",
+      "id": "24d484d08f726ca462c6dad07affce020510085d91ce182933d45a58ca6ecde5",
+      "image": "sha256:0912d9db6f463494711987c6f4563e6e50c9b62b464fd1cd21247f516d01bd94",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 137,
+        "Error": "",
+        "StartedAt": "2026-11-01T10:17:38.026094815Z",
+        "FinishedAt": "2026-11-01T10:27:54.190392899Z"
+      }
+    },
+    {
+      "name": "d1-env-performance057-server",
+      "id": "e73eb9f61108113b9402bd81f89c3854fa4a9c03ae1e9ee550b1da6a88399bb8",
+      "image": "sha256:0912d9db6f463494711987c6f4563e6e50c9b62b464fd1cd21247f516d01bd94",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-11-01T10:18:16.862873798Z",
+        "FinishedAt": "2026-11-01T10:27:49.188526686Z"
+      }
+    }
+  ],
+  "files": [
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/environment-performance057/bin/d1-v2-server-performance057-009",
+      "bytes": 162709382,
+      "sha256": "f969b1376f77f2544b4d6b40e3f44595b2b0686b62f886e8dfcbd8d55b89f8fe"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/environment-performance057/evidence/tools/once057.py",
+      "bytes": 20711,
+      "sha256": "f13ed21115b1bedd3e63b422d3f17567bee794d97598607c54a00de64a38b4ac"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/environment-performance057/evidence/tools/read_performance057.py",
+      "bytes": 12964,
+      "sha256": "aacc9e4ea5069332b853678dc31509a890edacc4416d78b31a07844af968475b"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/environment-performance057/evidence/tools/freeze_run013.py",
+      "bytes": 8238,
+      "sha256": "732c4d3267dcc5456c7c6ce38559c2123f65bf82907bb5be8b233e33205ab348"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/environment-performance057/evidence/tools/cleanup_assist013.py",
+      "bytes": 2556,
+      "sha256": "6d2695db5db84c3e151f14eab598985109c0ffcf458b79b2d13254040a2dca05"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/environment-performance057/evidence/tools/fixed_actor_snapshot.py",
+      "bytes": 3472,
+      "sha256": "b8d4c9aa28fbc57cb86281241ee2b33736034714a9f6c69040f8b98ec96ce6d0"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/environment-performance057/runtime057.json",
+      "bytes": 300,
+      "sha256": "52b623698588323138ebff8e517bdda4be5d4dbc2c5a4e658911ca90a9ae2ec9"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/environment-performance057/start-server057.sh",
+      "bytes": 683,
+      "sha256": "bebe66665ec2b4ba711690b732e31a561fa15b0f3c401353b276d1bbb09e9316"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/environment-performance057/ctl057.py",
+      "bytes": 919,
+      "sha256": "6bcdc0c0cf5d25a4f5b47be0f5fbfd9245470e035938132b9adac2c44fa8e9cf"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/environment-performance057/evidence/setup057/native-identity013.json",
+      "bytes": 40,
+      "sha256": "28164dadfd03590fb22d5349caca1d524d8e5584744738b86a926a14414ba033"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/environment-performance057/evidence/setup057/output-canary013.json",
+      "bytes": 3750,
+      "sha256": "1a66a73411dbfd985324c51211823b6c7c51e15073cbd5a0cec139c1545ab4c8"
+    }
+  ],
+  "probe": [
+    {
+      "name": "receipts057.jsonl",
+      "bytes": 0
+    }
+  ],
+  "native_output_files": [],
+  "uid": {
+    "evidence": {
+      "uid": 1000,
+      "gid": 1000
+    },
+    "evidence/native013": {
+      "uid": 1000,
+      "gid": 1000
+    },
+    "probe": {
+      "uid": 1000,
+      "gid": 1000
+    }
+  }
+}

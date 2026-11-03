@@ -1,0 +1,96 @@
+{
+  "cases": [
+    {
+      "case": "loading",
+      "disposition": "loading metadata retained",
+      "native": {
+        "ready": false,
+        "current": null,
+        "pose_director": 0,
+        "players": 0,
+        "player_index": null,
+        "camera_mode": null
+      }
+    },
+    {
+      "case": "wrong_scene",
+      "disposition": "loading metadata retained",
+      "native": {
+        "ready": false,
+        "current": 7,
+        "pose_director": 1677721600,
+        "players": 1660944384,
+        "player_index": 0,
+        "camera_mode": 4
+      }
+    },
+    {
+      "case": "cinematic",
+      "disposition": "loading metadata retained",
+      "native": {
+        "ready": false,
+        "current": 8,
+        "pose_director": 1677721600,
+        "players": 1660944384,
+        "player_index": 0,
+        "camera_mode": 3
+      }
+    },
+    {
+      "case": "ready",
+      "disposition": "ready",
+      "native": {
+        "ready": true,
+        "current": 8,
+        "pose_director": 1677721600,
+        "players": 1660944384,
+        "player_index": 0,
+        "camera_mode": 4,
+        "player": {
+          "address": 1611661312
+        },
+        "guardian": 2012971018
+      }
+    },
+    {
+      "case": "wrong_pid",
+      "disposition": "hard refusal",
+      "error": ""
+    },
+    {
+      "case": "wrong_uuid",
+      "disposition": "hard refusal",
+      "error": ""
+    },
+    {
+      "case": "owner_refusal",
+      "disposition": "hard refusal",
+      "error": "player lifetime changed"
+    },
+    {
+      "case": "delayed_32s",
+      "disposition": "native readiness passed after more than 15 s; no field window started",
+      "retained_samples": 129,
+      "elapsed": 32.0
+    },
+    {
+      "case": "native_guard_refusal",
+      "disposition": "native readiness identity/source guard refused; see retained sample",
+      "retained_samples": 1,
+      "elapsed": 0
+    },
+    {
+      "case": "session_closed",
+      "disposition": "owned ambient session closed before native world readiness",
+      "retained_samples": 1,
+      "elapsed": 0
+    },
+    {
+      "case": "deployment_expired",
+      "disposition": "existing source deployment window expired before native world readiness",
+      "retained_samples": 154,
+      "elapsed": 38.25
+    }
+  ],
+  "limits": "Exact proposed readiness code and AST loop, synthetic metadata/process results. No live source or semantic result."
+}

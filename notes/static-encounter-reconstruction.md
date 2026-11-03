@@ -98,6 +98,46 @@ They are not runtime identities and do not carry authority generations.
 | 55/56/58/60/61 | Bubble reference/path/volume/phase/slot reference | Named resources may have no wire schemas; do not emit every named slot as a sensor. |
 | 59 | Meaning unresolved | Named slots include `crystal`, `barriers`, objective containers and bridge assemblies. Their presence does not prove a wire controller or a scripting interface. |
 
+In the installed Lair F37 controller, `Actor` selects the passenger Walker
+(`634863c2:F2:4`); its definition separately supplies carrier Skiff `F2:6`.
+The ordinary whole command's null→Walker→null authority and native feedback
+accompany continuous views of the carried Walker and its landing. This is an
+observed fixed passenger role, not isolated field causality or a verified engine
+parent binding. See
+`progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/result212.json`.
+The rejected entity reads used the family4 weak field at `+2e0` on a family2
+controller. The corrected F2 path uses controller `+174`, the full large-actor
+token at `+2c`, and its separate engine owner at `+30`, with engine lifetime
+checks retained. The original samples lack those actor cells and cannot acquire
+a parent claim retrospectively; see the source and offline controls in
+`progress_logs/2026-10-26-visual-semantics/equipment/lair-passenger-retained110/reader-correction218.json`.
+
+The Refinery squad's `ObjectiveAttachment` has a controlled routing witness:
+with its AI-objective reference, selector6, generation and five native members
+held, attachment4/3/4 selects area sets134/133/134. The cohort is stationary
+during the 12-second baseline, relocates during 15 seconds on row3, then moves
+back toward its original region after captured4 restoration. Matched originals
+show foreground departure; they do not identify all five models or establish
+a complete visual return. Row3 with captured selector6 is a disclosed synthetic
+context, not proof that the selector is unused. The AI-objective reference
+remained fixed in this witness. Root425 accepted only this attachment field; the earlier
+4/-1/4 trial remains inconclusive. See
+`progress_logs/2026-10-26-visual-semantics/actors/squad-objective-assignment002/proposal095.json`.
+
+The same squad now has an independent `AIObjective` reference witness:
+22/20/22 with attachment4 and selector6 held selects parent-row area
+sets134/113/134. Five full actor/owner bindings stay fixed; their native positions
+are stationary in A, relocate125–144m in B, then return toward the original
+region after captured22 restoration. Matched originals show foreground
+departure and return. Adjacent samples include jumps over100m, so this proves
+bounded relocation/routing, not continuous walking or a precise teleport
+mechanism. Parent20 row4 authors selector7; captured6 is a disclosed synthetic
+context. Initial reference presence and the later sparse setup are preserved
+separately. Root430 accepted only `SquadSensorState.AIObjective`, with no
+all-five visual identity, exact position rewind, HUD-objective or other-field
+claim. See
+`progress_logs/2026-10-26-visual-semantics/actors/ai-objective-reference003/proposal095.json`.
+
 For a phase-owned return trigger, separate volume proximity from when its
 controller is armed. Ishtar's accepted completion kept F29:31 disabled through
 defense, enabled it after the final required quota, then received an owned2665
@@ -630,16 +670,30 @@ map table first. These are native spawn candidates, not a claim that arbitrary
 teleport placement is safe.
 
 Native00c16740 iterates rows and00c16b04 mode2 filters by group hash. Family16
-lifetime authority+4c8/+4cc select current slice and named group;00c0849c and
-003a9718 consume them before native fitness/collision ranking. The slice is the
-full world slice index (Lens32), not map ordinal4. Preserve default -1/empty
-when no grounded group exists. Check both unload/rejoin initialization and
-Playing resume: several encounter phases may share one map and its default
+lifetime authority+4c8/+4cc hold `SpawnOverrideSlice` and `SpawnGroupName`.
+00c0849c/003a9718 apply the override group only when its full slice equals the
+current slice (Lens32, not map ordinal4); this is an eligibility guard, not a
+spawn-table selector. Native fitness/collision ranking then selects a point.
+An absent override, slice -1, empty group or slice mismatch uses the per-player
+group at native +580. Script adapter002fbe70 calls setter003a8740; local reset
+003abd3c clears that group to811c9dc5. Its value is not a universal activity
+default. A nonempty selected group with no acceptable candidate suppresses
+generic fallback (003a9d60..78), so an invented group can prevent spawning.
+Preserve unset overrides when no grounded group exists. Check both unload/rejoin
+initialization and Playing resume: several encounter phases may share one map and its default
 spawn, which is why map identity alone cannot restore a late encounter.
 
 The independent Lens fixture and decoded groups are in
 `tools/tests/fixtures/crota-spawn-points.json` and
 `captures/ps3/analysis/20261007-encounter-workflow/crota-spawn-points.json`.
+
+A controlled native cold-admission comparison now qualifies the F16 group hash
+within normal Crota Council checkpoint 4: Council → Hall → Council hashes place
+the untouched owned player at the corresponding authored points. Initial,
+Ready and Playing authority records differ only at native `+4cc`; A1/A2 restore
+complete record bytes. Slice 32 stays fixed and is not independently verified.
+A2's disclosed weekly fixture rebase changes only reset/setup metadata. See
+[the scoped result and original-artifact manifest](../progress_logs/2026-10-26-visual-semantics/environment/spawn-group-result-review.md).
 
 Player spawn placement tables also belong to the **destination map graph**,
 which is separate from the scenario's sensor resource lists. For PS3 1.24,
@@ -831,8 +885,9 @@ Pits config `80d568d0` supplies15 such points; normalized proof is in
 
 Initial native Pits and Nexus trials exposed a presentation distinction:
 setting objective phase1 alone leaves Ghost's tracked-objective list empty.
-Established Lair/Crota presentation uses phase3; waypoint mode1 publishes a
-route target and mode8 an area target. New mission projections must supply
+Established Lair/Crota presentation uses phase3; [the held Restoration NavMode contrast](../progress_logs/2026-10-26-visual-semantics/infrastructure/waypoint-kind053/result053.json)
+shows waypoint Kind1 as a star in a circle and Kind8 as a shield; route/area
+meanings remain unestablished. New mission projections must supply
 the actual scoped point and its authored map/position, and clear retired
 waypoint lists. Player spawn and a drained objective outbox do not prove HUD
 presentation. Test the visible objective separately.

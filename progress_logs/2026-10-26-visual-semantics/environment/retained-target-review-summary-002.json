@@ -1,0 +1,157 @@
+{
+  "date": "2026-10-27",
+  "owner": "environment",
+  "status": "proposed-for-root-review",
+  "proposal": "environment/retained-target-proposals-002.json",
+  "proposal_sha256": "3155d6f9ea7f8cc8519f1a4d343cb25326e86af58840d34cd0c724c3ff38023c",
+  "input_assignment": "infrastructure/retained-target-assignment-environment-002.json",
+  "input_sha256": "cf901257ac8976aa81bf29a3d497145d4320e6356ffdd2c6ef9b3f677297ec4c",
+  "counts": {
+    "case_rows": 137,
+    "native_source_occurrences": 13,
+    "typed_forwarding_case_rows": 7,
+    "exact_cross_owner_same_leaf_rows": 1,
+    "source_policy_association_rows": 10,
+    "named_schema_selector_values": 13,
+    "case_rows_with_existing_result_history": 15,
+    "case_role_counts": {
+      "same_leaf_existing_scoped_result_history": 13,
+      "retained_named_native_enum_value": 19,
+      "distinct_native_consumer_or_feedback_member": 85,
+      "exact_typed_forwarding_to_existing_native_leaf": 7,
+      "distinct_sensed_echo_with_supporting_authority_history": 2,
+      "duplicate_inventory_occurrence_same_native_leaf": 1,
+      "source_policy_to_existing_native_children": 10
+    },
+    "native_role_counts": {
+      "unresolved_native_result_offset": 2,
+      "unresolved_iterator_category": 1,
+      "distinct_context_rebind_selector": 2,
+      "unresolved_spatial_query_category": 1,
+      "distinct_expression_actor_selector": 1,
+      "named_native_offset_enum_value_pending": 6
+    },
+    "case_rows_with_supporting_authority_history": 2
+  },
+  "validation": {
+    "exact_case_order_and_coverage": true,
+    "exact_native_order_and_coverage": true,
+    "current_sources_hash_verified": 42,
+    "target_case_link_occurrences_checked": 76,
+    "all_target_case_links_resolve": true,
+    "new_canonical_case_ids": 0,
+    "status_or_classification_mutations": 0,
+    "supporting_history_context_case_links_checked": 4,
+    "all_source_reference_file_paths_resolve": true
+  },
+  "typed_forwarding": [
+    {
+      "case_id": "actors::go.bap.ActorInitialState.Enabled",
+      "source_ids": [
+        "sym_0f290f6ba291ffe0a53f3224"
+      ],
+      "targets": [
+        "actors::go.bap.ActorSensorState.Enabled"
+      ],
+      "scope": "Exact startup forwarding: encodeSensorState constructs ActorSensorState.Enabled and calls the same writer. This source wrapper adds admission/reset context, not a second native Enabled leaf; preserve cold/warm allocation limits."
+    },
+    {
+      "case_id": "actors::go.bap.ActorInitialState.Generation",
+      "source_ids": [
+        "sym_2a25462d7a3ddf575ef157fd"
+      ],
+      "targets": [
+        "actors::go.bap.ActorSensorState.Generation"
+      ],
+      "scope": "Exact startup forwarding: encodeSensorState takes the address of ActorInitialState.Generation and serializes ActorSensorState.Generation. Preserve admission/reset context; no additional native generation control or broad respawn claim."
+    },
+    {
+      "case_id": "actors::go.bap.SquadInitialState.AIObjective",
+      "source_ids": [
+        "sym_07c0ec5a3bbab062e2dc9bc4"
+      ],
+      "targets": [
+        "actors::go.bap.SquadSensorState.AIObjective"
+      ],
+      "scope": "Startup StorySensorKey is validated as family3 and converted field-for-field to SquadSensorState.AIObjective before the same writer. This constructor is not a new native objective reference consumer."
+    },
+    {
+      "case_id": "actors::go.bap.SquadInitialState.DesiredMemberCounts",
+      "source_ids": [
+        "sym_c663924a490c4b20fe3b55d2"
+      ],
+      "targets": [
+        "actors::go.bap.SquadSensorState.DesiredMemberCounts"
+      ],
+      "scope": "Startup desired-count pointer is passed unchanged to SquadSensorState.DesiredMemberCounts. Nil/empty semantics and category quota are retained; no second native count field or living-population claim."
+    },
+    {
+      "case_id": "actors::go.bap.SquadInitialState.Generation",
+      "source_ids": [
+        "sym_bcf61b6cff0da88a3eaf13a3"
+      ],
+      "targets": [
+        "actors::go.bap.SquadSensorState.Generation"
+      ],
+      "scope": "Startup Generation pointer passes unchanged to SquadSensorState.Generation. Preserve admission/reset context and the exact cohort-retirement/reallocation scope, with no death equivalence."
+    },
+    {
+      "case_id": "actors::go.bap.SquadInitialState.ObjectiveAttachment",
+      "source_ids": [
+        "sym_302edd7ba0ca2b0ae90f4b27"
+      ],
+      "targets": [
+        "actors::go.bap.SquadSensorState.ObjectiveAttachment"
+      ],
+      "scope": "Startup ObjectiveAttachment pointer passes unchanged to SquadSensorState.ObjectiveAttachment. The native authored row binding stays pending; no alias to CandidateSet or objective hash slot."
+    },
+    {
+      "case_id": "actors::go.bap.storySensorCommand.PlayerTokens",
+      "source_ids": [
+        "sym_262e4b777b5f0c51e3793f4e"
+      ],
+      "targets": [
+        "actors::go.bap.PlayerSensorState.ObjectTokens"
+      ],
+      "scope": "Server helper copies the requested list into currentMissionPlayer.ObjectTokens and publishes the F12 leaf. Link the existing exact token-list consumer and its contextual Lair prompt result; no blanket behavior for every token."
+    }
+  ],
+  "same_leaf_cross_owner": [
+    {
+      "case_id": "actors::go.bap.PlayerSensorState.Team",
+      "source_ids": [
+        "sym_d74058205844689aad102bdb"
+      ],
+      "targets": [
+        "presentation::PlayerSensorState.Team"
+      ],
+      "scope": "Same AST/native field as presentation::PlayerSensorState.Team. Its exact Tower Team0/1/0 publication/restoration remained render-inconclusive; preserve that history without general affinity or nameplate-color semantics."
+    }
+  ],
+  "critical_separations": [
+    "ActorRouteArgument and ActorArgumentCommand share Go storage but reach different native expression/scalar setter paths; no native-leaf alias.",
+    "All 10 key-schema and 3 value-schema selectors retain individual schema/value/payload identities.",
+    "Two capture sensed echoes reference Root165 only as supporting authority history; they gain no sensed visual result.",
+    "Existing F22, F4, allocation, body, passenger and loot result histories retain exact actor/device/context and joint-control limits.",
+    "Ten server policy cases link concrete native output children without inventing per-policy native fields or retail timing claims.",
+    "All 13 native occurrences retain their existing source-definition namespace; none becomes a fabricated master case or named gameplay cohort."
+  ],
+  "native_source_roles": {
+    "unresolved_native_result_offset": 2,
+    "unresolved_iterator_category": 1,
+    "distinct_context_rebind_selector": 2,
+    "unresolved_spatial_query_category": 1,
+    "distinct_expression_actor_selector": 1,
+    "named_native_offset_enum_value_pending": 6
+  },
+  "review_limits": [
+    "Root97 body observation remains distinct from shield, maximum vitality, or notification-only cause.",
+    "F4 Council target/revision results do not verify Immediate or F22; F22 SABER results do not verify every channel.",
+    "Ghost Enabled glyph result does not qualify restart, physical scan completion, or interaction event identity.",
+    "Capture sensed echo/history does not turn the joint reset control into two independent causal results.",
+    "Source policy formulas forward to existing numeric/timer/control leaves; expiry, completion, awards and authored recipient sensitivity remain separate.",
+    "Same integer selector values across pattern and expression context enums have different mappings; offset labels do not imply owner/instigator cohorts."
+  ],
+  "runtime": "No runtime, native guest writes, build, package extraction or new RE.",
+  "integration": "Root review required; infrastructure owns canonical integration. No status/classification/owner changes made."
+}

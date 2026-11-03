@@ -507,8 +507,10 @@ replication are **not implemented**; control acceptance is not world readiness.
 The September 28 custom RPCS3 trial confirmed server-initiated bdDTLS and
 strictly authenticated native control replies, correlated to the current
 connection/session/join IDs. Native application admission returned ConnectRefuse
-2 and JoinRefuse 21; the meaning of 21 remains unresolved. This does not establish
-reliable/world replication. The optional client-initiated trial reached PeerIntro,
+2 and JoinRefuse 21. The later [peer-control review](peer-connection.md) binds
+the former headless join's 21 to a missing valid joining-player reference in
+`00900a54`; this is a structural admission failure, not a recovered UI error
+label or successful world replication. The optional client-initiated trial reached PeerIntro,
 QoS and repeated registration, but emitted no Init within the bounded capture;
 native responder acceptance therefore remains unverified, with no cause assigned
 to that pre-initiation gap. The outbound pcap missed the handshake; retained
@@ -519,3 +521,12 @@ and `transport-inbound-proof.json` in that directory. Native function anchors
 and implementation evidence remain in
 `progress_logs/2026-09-27-strict-transport-handshake.md`; runtime scope and source
 are in `progress_logs/2026-09-28-final-review-acceptance.md`.
+
+Activity-state modes describe native address encodings. Decoder `00478b80`
+reads one 32-bit word for mode4 and eight 16-bit words for mode16; the latter's
+address semantics remain opaque. Current code uses the shared
+`bapwire.ActivityStateModeIPv4` / `ActivityStateMode16Value` constants. The unused
+Direct/Relay aliases overstated the recovered meaning and were removed; see the
+[source association and focused checks](../progress_logs/2026-10-26-visual-semantics/infrastructure/activity-state-mode-name-provenance001.json).
+Neither a direct/relayed route nor an IPv6 consumer is established by those
+values.

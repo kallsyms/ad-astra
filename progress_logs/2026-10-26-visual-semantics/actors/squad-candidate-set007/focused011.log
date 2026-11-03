@@ -1,0 +1,44 @@
+=== RUN   TestCandidate007ActualAdmissionQueuedSequenceAndRestore
+2026/11/02 15:59:02 INFO mission instance created instance_id=crotas-end-27654e64562097072908c740fd4d990c owner=pair-leader/pair-leader:generated-destination:titan-light8
+--- PASS: TestCandidate007ActualAdmissionQueuedSequenceAndRestore (1.66s)
+=== RUN   TestCandidate007PredecessorAndUncertaintyRefusals
+=== RUN   TestCandidate007PredecessorAndUncertaintyRefusals/out-of-order
+2026/11/02 15:59:02 INFO mission instance created instance_id=crotas-end-00de2cb44fe1560fc6d0cabad904322e owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestCandidate007PredecessorAndUncertaintyRefusals/changed-source
+2026/11/02 15:59:03 INFO mission instance created instance_id=crotas-end-324c93a13ccdc564e648ce8784569420 owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestCandidate007PredecessorAndUncertaintyRefusals/uncertain
+2026/11/02 15:59:03 INFO mission instance created instance_id=crotas-end-1c6977070b79fc4d26513c2c587b3c31 owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestCandidate007PredecessorAndUncertaintyRefusals/expired
+2026/11/02 15:59:03 INFO mission instance created instance_id=crotas-end-94e8f9b32933cc64d3933089c267ecaf owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestCandidate007PredecessorAndUncertaintyRefusals/foreign-scope
+2026/11/02 15:59:03 INFO mission instance created instance_id=crotas-end-f790e28a80b1d258cbb779846f46b45d owner=pair-leader/pair-leader:generated-destination:titan-light8
+--- PASS: TestCandidate007PredecessorAndUncertaintyRefusals (1.35s)
+    --- PASS: TestCandidate007PredecessorAndUncertaintyRefusals/out-of-order (0.34s)
+    --- PASS: TestCandidate007PredecessorAndUncertaintyRefusals/changed-source (0.26s)
+    --- PASS: TestCandidate007PredecessorAndUncertaintyRefusals/uncertain (0.25s)
+    --- PASS: TestCandidate007PredecessorAndUncertaintyRefusals/expired (0.26s)
+    --- PASS: TestCandidate007PredecessorAndUncertaintyRefusals/foreign-scope (0.25s)
+=== RUN   TestCandidate007ActualSelectCharacterAndOwnBootstrapStable
+--- PASS: TestCandidate007ActualSelectCharacterAndOwnBootstrapStable (0.22s)
+=== RUN   TestCandidate007GuardRejectsProjectedFirstAndForeignState
+=== RUN   TestCandidate007GuardRejectsProjectedFirstAndForeignState/projected-first
+2026/11/02 15:59:04 INFO mission instance created instance_id=crotas-end-e8892075285ccfaa74fa9ff94912a2de owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestCandidate007GuardRejectsProjectedFirstAndForeignState/ordered
+2026/11/02 15:59:04 INFO mission instance created instance_id=crotas-end-cb424ce14d220ab6a4d66f8701e89b1c owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestCandidate007GuardRejectsProjectedFirstAndForeignState/reverted
+2026/11/02 15:59:04 INFO mission instance created instance_id=crotas-end-13416751162ab5bb5a2a9202a28035da owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestCandidate007GuardRejectsProjectedFirstAndForeignState/sibling
+2026/11/02 15:59:05 INFO mission instance created instance_id=crotas-end-befad01118775f8bc05a2dde8174cd50 owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestCandidate007GuardRejectsProjectedFirstAndForeignState/current
+2026/11/02 15:59:05 INFO mission instance created instance_id=crotas-end-d7c0931d14ed61c57aa169d758b4e026 owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestCandidate007GuardRejectsProjectedFirstAndForeignState/expired
+2026/11/02 15:59:05 INFO mission instance created instance_id=crotas-end-e049f6565785f83e29e105defbadc48c owner=pair-leader/pair-leader:generated-destination:titan-light8
+--- PASS: TestCandidate007GuardRejectsProjectedFirstAndForeignState (1.75s)
+    --- PASS: TestCandidate007GuardRejectsProjectedFirstAndForeignState/projected-first (0.24s)
+    --- PASS: TestCandidate007GuardRejectsProjectedFirstAndForeignState/ordered (0.33s)
+    --- PASS: TestCandidate007GuardRejectsProjectedFirstAndForeignState/reverted (0.26s)
+    --- PASS: TestCandidate007GuardRejectsProjectedFirstAndForeignState/sibling (0.29s)
+    --- PASS: TestCandidate007GuardRejectsProjectedFirstAndForeignState/current (0.27s)
+    --- PASS: TestCandidate007GuardRejectsProjectedFirstAndForeignState/expired (0.36s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	5.460s

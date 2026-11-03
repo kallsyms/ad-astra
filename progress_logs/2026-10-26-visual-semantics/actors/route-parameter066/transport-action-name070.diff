@@ -1,0 +1,28 @@
+--- before/exclusion_zone_transport.go
++++ after/exclusion_zone_transport.go
+@@ -40,14 +40,14 @@
+ 	return &ActorCommand{Key: key, Value: ActorEmptyValue{Schema: 0x808007b3}}
+ }
+ 
+-func exclusionZoneTransportCommands(id, parameterIndex string, passengers []SensorReference) ([]storySensorCommand, error) {
++func exclusionZoneTransportCommands(id, action string, passengers []SensorReference) ([]storySensorCommand, error) {
+ 	transport, found := exclusionZoneTransportFor(id)
+ 	if !found {
+ 		return nil, fmt.Errorf("unknown Exclusion Zone transport %q", id)
+ 	}
+ 	actor := ActorSensorState{Enabled: true}
+ 	command := primarySensorCommand(transport.Registry, transport.Pilot, 2, actor)
+-	switch parameterIndex {
++	switch action {
+ 	case "start":
+ 		entries := []*ActorCommand{
+ 			exclusionZoneShipCommand(ActorReferenceCommand{Schema: 0x80800547,
+@@ -117,7 +117,7 @@
+ 		parent.Restart = true
+ 		return []storySensorCommand{parent, command}, nil
+ 	default:
+-		return nil, fmt.Errorf("unknown Exclusion Zone transport parameterIndex %q", parameterIndex)
++		return nil, fmt.Errorf("unknown Exclusion Zone transport action %q", action)
+ 	}
+ 	command.State = actor
+ 	return []storySensorCommand{command}, nil

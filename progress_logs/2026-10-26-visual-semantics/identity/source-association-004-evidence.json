@@ -1,0 +1,1222 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "canonical_domain": "equipment",
+  "status": "proposed source-only review; no native/owner promotion",
+  "assignment": "../inventory/identity-source-association-review-004.json",
+  "assignment_sha256": "decb94f46fcf3280951e1e15a089c7a48c0e7035c8a9fce6cc0dbb45f9ba36d8",
+  "source_id_count": 40,
+  "source_ids": [
+    "sym_634d31e67b5d16f86847c324",
+    "sym_44838ad442a774bc33025641",
+    "sym_685e62e19a8b6f4a9c92cdd9",
+    "sym_e561d3d714c7d934d4ac67c6",
+    "sym_a24058b59d09f1968e292be2",
+    "sym_98adfacf252a997db4613ba5",
+    "sym_a10b51462d23ccb14571015b",
+    "sym_7610e9a384549a210893f4d2",
+    "sym_ec3b942027ad082320bbe0c9",
+    "sym_70dba00c889ba817f3029e23",
+    "sym_9f2e5a7398467d46c6ad4ce8",
+    "sym_57f0b2bd9f42581a4c1dd6cf",
+    "sym_5e3a79046924c454aa645d32",
+    "sym_1788ceca1f71c5ecf65429fb",
+    "sym_8661bcc76bfa614c7cb2b6d6",
+    "sym_217e18c806259f1432df8b3a",
+    "sym_f14a3d993e528e59486a8d7a",
+    "sym_05197e687b224656a79eb2ec",
+    "sym_44a050d12819d7be8916a4c0",
+    "sym_1411e603f19c723d67f07a04",
+    "sym_4ff8262e4daa558663b42faa",
+    "sym_84ae874c4dea9fc7a8215243",
+    "sym_b6691f65b1b716b5c81ba0df",
+    "sym_125e048b34d088ba2211c843",
+    "sym_3b3f860a3884ce6632b066fd",
+    "sym_9f516792fa863aea0a5c440c",
+    "sym_893fad5432655973458da37d",
+    "sym_65b7b8086ea9a72a4980462a",
+    "sym_a32dc40db9619e4770e79dd3",
+    "sym_7746dde0845294b9491e0a96",
+    "sym_6485f234e466c6dfae5d6531",
+    "sym_a36871cd7a4bf34ddc2cc410",
+    "sym_afe8e3872596202ad7bd34bb",
+    "sym_c96417ca49297181cce3f0a7",
+    "sym_0cfba4e7d48496dcfeaab9bd",
+    "sym_bf26daf01c98e1b1458f0634",
+    "sym_72490f1dfeb0e8f795ac6b45",
+    "sym_b94a3c5359a82f3c31a8e88a",
+    "sym_45f8a409029ba3f56e7fc857",
+    "sym_9a6cf153835cce0bb9c3a8f2"
+  ],
+  "declaring_file_count": 4,
+  "consumer_group_count": 21,
+  "source_files": [
+    {
+      "file": "v2/internal/db/store.go",
+      "current_sha256": "ce8b07c15430f1b8fc3df39aed3866f5320a25784c5af16be139617ed2136daa",
+      "frozen_sha256": "0d9131df78088d1c4ba3f6bbe83713f2677a827704cd40b8c242adf42fa7521f",
+      "matches_frozen": false
+    },
+    {
+      "file": "v2/internal/db/starter_loadout.go",
+      "current_sha256": "32f6cfe96b6b9e1dbe5344ba1b111e5d5df7a0b155f0c053d68430c058b01b33",
+      "frozen_sha256": "32f6cfe96b6b9e1dbe5344ba1b111e5d5df7a0b155f0c053d68430c058b01b33",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/identity/client.go",
+      "current_sha256": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860",
+      "frozen_sha256": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/import.go",
+      "current_sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab",
+      "frozen_sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/import_account.go",
+      "current_sha256": "e0acd1fe2682e631db89b8af6cbfbd4be377a04b5ad51ef56bf03640d5851098",
+      "frozen_sha256": "e0acd1fe2682e631db89b8af6cbfbd4be377a04b5ad51ef56bf03640d5851098",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/import_dyes.go",
+      "current_sha256": "0602b2c0cadeeab34b3b61540c88c0383f4da842ac6e8971667821f4a75ae75d",
+      "frozen_sha256": "0602b2c0cadeeab34b3b61540c88c0383f4da842ac6e8971667821f4a75ae75d",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/import_quests.go",
+      "current_sha256": "fe0d369f138762e6618cdf2ed1d4753ace7ac04c1dbd88cb0bd208c25ade6938",
+      "frozen_sha256": "fe0d369f138762e6618cdf2ed1d4753ace7ac04c1dbd88cb0bd208c25ade6938",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/import_talents.go",
+      "current_sha256": "eb735ba7f7707026789f8c2a34f3c3c414a3ebed1cdbcdc7e8685577df858733",
+      "frozen_sha256": "eb735ba7f7707026789f8c2a34f3c3c414a3ebed1cdbcdc7e8685577df858733",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/stored_inventory.go",
+      "current_sha256": "b026343a88bab276be3dde5d0e6299e71c1b39c31943f0475203d6bf35ac783c",
+      "frozen_sha256": "205eab8eef1ad9a0796a11bb1e3a265a71c7f5e75e56cc4dbac36321da186bc2",
+      "matches_frozen": false
+    },
+    {
+      "file": "v2/internal/bap/resource_state.go",
+      "current_sha256": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319",
+      "frozen_sha256": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/import_account.go",
+      "current_sha256": "dbde591b94c83f14f71f0483f96c2028a1731005915a12ef0b64f1f23c01eac8",
+      "frozen_sha256": "dbde591b94c83f14f71f0483f96c2028a1731005915a12ef0b64f1f23c01eac8",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/roster_equipment.go",
+      "current_sha256": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506",
+      "frozen_sha256": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/equipment_record.go",
+      "current_sha256": "e0d92f5f031e3d01b0a671e54c5b505bfb2c8b0f918194cea5fd8d123c8cea3e",
+      "frozen_sha256": "e0d92f5f031e3d01b0a671e54c5b505bfb2c8b0f918194cea5fd8d123c8cea3e",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/equipment_dyes.go",
+      "current_sha256": "076898ceb3705154432ab01feb65df9ac26df290723bc746035d7b783f5b06b4",
+      "frozen_sha256": "076898ceb3705154432ab01feb65df9ac26df290723bc746035d7b783f5b06b4",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/import_references.go",
+      "current_sha256": "ee8882d5d87463f03c3ce34beaf7537ac1ea908f59df40e1bce744b53b2223a4",
+      "frozen_sha256": "ee8882d5d87463f03c3ce34beaf7537ac1ea908f59df40e1bce744b53b2223a4",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/investment/api_items.go",
+      "current_sha256": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1",
+      "frozen_sha256": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/investment/import_buckets.go",
+      "current_sha256": "cdd337396b16580a1960558267d6556db2edd370b9ba11089605c1ebb05e2ace",
+      "frozen_sha256": "cdd337396b16580a1960558267d6556db2edd370b9ba11089605c1ebb05e2ace",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/investment/import_buckets.json",
+      "current_sha256": "4a12130a906ea5871cc0a91788ad0749ec02158148c84906b4a6f2c261652ed3",
+      "frozen_sha256": "4a12130a906ea5871cc0a91788ad0749ec02158148c84906b4a6f2c261652ed3",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/investment/quest_objectives.go",
+      "current_sha256": "b4c0b3789354e5cbd3e80bf33d6f8d5d092b599cc4c411784dbd70c60d21b6c6",
+      "frozen_sha256": "b4c0b3789354e5cbd3e80bf33d6f8d5d092b599cc4c411784dbd70c60d21b6c6",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/investment/quest_progression_policy.go",
+      "current_sha256": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f",
+      "frozen_sha256": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/investment/character.go",
+      "current_sha256": "0da1860e93ccb8ead2055f71d921f6676467c8b27242ca52638f74a33aff4444",
+      "frozen_sha256": "cba5acff02cb9c8203e1445eb918ea4089e857f3a72762a24a05c9d405cc3764",
+      "matches_frozen": false
+    },
+    {
+      "file": "v2/internal/db/api.go",
+      "current_sha256": "c318c5d4a252a542e38376502d02e9f7500b21028886be7657ad1d442f87f131",
+      "frozen_sha256": "c318c5d4a252a542e38376502d02e9f7500b21028886be7657ad1d442f87f131",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/equip_eligibility.go",
+      "current_sha256": "4d5baf039e25a29ca4d5b7efd2a6b574d16afcbcb5e3437584c29e4aba10744f",
+      "frozen_sha256": "4d5baf039e25a29ca4d5b7efd2a6b574d16afcbcb5e3437584c29e4aba10744f",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/db/stack_awards.go",
+      "current_sha256": "60c4247cb0630c9d19e68966cf0aea05d2bf3cfa246759f239c26592cb3f3e21",
+      "frozen_sha256": "60c4247cb0630c9d19e68966cf0aea05d2bf3cfa246759f239c26592cb3f3e21",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/destinyapi/projection.go",
+      "current_sha256": "92692f182fecbfee7609896a90e4d7d518bfdfdec12833b947e288a7bb1d6ebf",
+      "frozen_sha256": "92692f182fecbfee7609896a90e4d7d518bfdfdec12833b947e288a7bb1d6ebf",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/destinyapi/definitions.go",
+      "current_sha256": "2ed63fdd5062f3e4d70b2efc1ac47d439c1a55502610f6156b751007e9cd7938",
+      "frozen_sha256": "2ed63fdd5062f3e4d70b2efc1ac47d439c1a55502610f6156b751007e9cd7938",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/destinyapi/item_state.go",
+      "current_sha256": "d20f32818ad3b88e1e1bc3ef3ae55a4085a3c95fec16dd34006ca8fd847674b4",
+      "frozen_sha256": "d20f32818ad3b88e1e1bc3ef3ae55a4085a3c95fec16dd34006ca8fd847674b4",
+      "matches_frozen": true
+    },
+    {
+      "file": "v2/internal/bap/item_state.go",
+      "current_sha256": "ea2d07a3c01292bf5f48fe7d6acc3307d7c654f45f7c271eb7663d39becf8fc0",
+      "frozen_sha256": "b5dbbb05006f438ff92289854994b0c90f343e52f06389f91372f89d2f50f78c",
+      "matches_frozen": false
+    }
+  ],
+  "frozen_baseline": {
+    "digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "root": "epyc2:/tmp/d1-visual-semantics-20261026/helmet-check-source",
+    "matching_files": 24,
+    "changed_files": 4,
+    "head_hashes": [
+      {
+        "file": "v2/internal/db/store.go",
+        "head_sha256": "0d9131df78088d1c4ba3f6bbe83713f2677a827704cd40b8c242adf42fa7521f"
+      },
+      {
+        "file": "v2/internal/bap/stored_inventory.go",
+        "head_sha256": "205eab8eef1ad9a0796a11bb1e3a265a71c7f5e75e56cc4dbac36321da186bc2"
+      },
+      {
+        "file": "v2/internal/investment/character.go",
+        "head_sha256": "cba5acff02cb9c8203e1445eb918ea4089e857f3a72762a24a05c9d405cc3764"
+      },
+      {
+        "file": "v2/internal/bap/item_state.go",
+        "head_sha256": "b5dbbb05006f438ff92289854994b0c90f343e52f06389f91372f89d2f50f78c"
+      }
+    ],
+    "head_equals_frozen": true,
+    "changed_context": "Existing ItemDye.Color/MaterialVariant/objective-selector comments and Helmet constant rename/comment only. Reviewed state constants/logic unchanged; frozen declaration IDs/locations retained."
+  },
+  "prior_accepted_source_batches": [
+    {
+      "evidence": "source-association-002-evidence.json",
+      "root_ledger_end": 1469,
+      "scope": "Only explicitly linked existing grant/reference/native edges and limits reused."
+    },
+    {
+      "evidence": "source-association-003-evidence.json",
+      "root_ledger_end": 1659,
+      "scope": "Only explicitly linked talent/progression transforms and child scopes reused."
+    }
+  ],
+  "accepted_output_evidence": [
+    {
+      "case": "equipment.native.item.dye_color.roster",
+      "receipt": "../equipment/eq-item-dye-roster-001-result.json",
+      "scope": "Fixed Scoutmail, held channel0, roster Color567/3805/567 only; no provider/import or all-channel promotion."
+    },
+    {
+      "case": "equipment.definition.shader.palette_association",
+      "receipt": "../equipment/eq-shader-001-result.json",
+      "scope": "Exact definition palette association only."
+    },
+    {
+      "case": "equipment.definition.ship.arrangement_model_association",
+      "receipt": "../equipment/eq-ship-002-result.json",
+      "scope": "Existing representative ship model/arrangement context only."
+    },
+    {
+      "case": "equipment.native.material.stack_count",
+      "receipt": "../equipment/eq-material-count-001-result.json",
+      "scope": "Logical/reference count leaf, not definition MaxStack bound."
+    },
+    {
+      "case": "equipment.native.lock.indicator / reference.meta2.lock_bit",
+      "receipt": "../equipment/eq-lock-001-result.json",
+      "scope": "Owned lock/bit0 only; not unknown provider state bits or tracking HUD."
+    },
+    {
+      "case": "equipment.native.currency.glimmer_balance / hash_selection",
+      "receipts": [
+        "../equipment/eq-glimmer-001-result.json",
+        "../equipment/eq-currency-hash-002-result.json"
+      ],
+      "scope": "Exact balance/hash output; no account import/vault policy."
+    }
+  ],
+  "groups": [
+    {
+      "id": "starter-template",
+      "source_ids": [
+        "sym_634d31e67b5d16f86847c324",
+        "sym_44838ad442a774bc33025641",
+        "sym_685e62e19a8b6f4a9c92cdd9",
+        "sym_e561d3d714c7d934d4ac67c6",
+        "sym_a24058b59d09f1968e292be2",
+        "sym_98adfacf252a997db4613ba5"
+      ],
+      "symbols": [
+        "starterLoadoutTemplate.RawBAPKind",
+        "starterLoadoutTemplate.PublicHash",
+        "starterLoadoutTemplate.Name",
+        "starterLoadoutTemplate.Bucket",
+        "starterLoadoutTemplate.Container",
+        "starterLoadoutTemplate.PowerLevel"
+      ],
+      "disposition": "source-only-starter-recipe-to-existing-grant-inputs",
+      "claim": "Class-specific bucket lookup replaces template compact kinds, then resolves PublicHash/Name from the definition. createCharacterTx forwards the six recipe fields to GrantItemInput (with classScopedStarterName for Name). Existing templates leave PowerLevel at its Go zero default; no unit or retail-stat normalization is inferred.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/starter_loadout.go",
+          "line": 10,
+          "end_line": 39,
+          "fact": "Resolve class-specific kinds by named bucket; refresh hash/name from definition."
+        },
+        {
+          "file": "v2/internal/db/store.go",
+          "line": 198,
+          "end_line": 211,
+          "fact": "Current template recipe literals and locations."
+        },
+        {
+          "file": "v2/internal/db/store.go",
+          "line": 902,
+          "end_line": 925,
+          "fact": "Construct new owned GrantItemInput from template."
+        },
+        {
+          "file": "v2/internal/db/store.go",
+          "line": 1580,
+          "end_line": 1593,
+          "fact": "Subclass admin name adjustment is separate from compact identity."
+        }
+      ],
+      "prior_source_proofs": [
+        "source-association-002-evidence.json#compact-kind",
+        "source-association-002-evidence.json#admin-name",
+        "source-association-002-evidence.json#power-origin"
+      ],
+      "target_cases": [
+        "identity::identity.operation.CreateCharacter",
+        "equipment::equipment.native.primary.carried_membership"
+      ],
+      "limits": "Recipe association only, not per-starter-item field verification or earned inventory. Native names still resolve from installed compact identity; Name is local/admin text. PowerLevel retains the prior origin caveats; no weapon-before-intro or creation policy proof."
+    },
+    {
+      "id": "provider-dyes",
+      "source_ids": [
+        "sym_a10b51462d23ccb14571015b"
+      ],
+      "symbols": [
+        "Item.Dyes"
+      ],
+      "disposition": "source-only-imported-dye-container-with-resolution-precedence",
+      "claim": "Provider Dyes converts channel/dye hashes to stored native channel/palette indices. Nil Dyes on an equipped item can use matching peerView equipment dyes; an explicit empty list differs. Item visual state feeds Item.Dyes, but final equipment resolution layers definition defaults, shader custom dyes, instance overrides and locked definition dyes.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 283,
+          "end_line": 301,
+          "fact": "Nil fallback, conversion and item_visual_state persistence."
+        },
+        {
+          "file": "v2/internal/db/import_dyes.go",
+          "line": 10,
+          "end_line": 24,
+          "fact": "Bounded hash-to-index conversion with duplicate detection."
+        },
+        {
+          "file": "v2/internal/bap/equipment_dyes.go",
+          "line": 32,
+          "end_line": 49,
+          "fact": "Definition/shader/instance/locked palette precedence."
+        },
+        {
+          "file": "v2/internal/bap/roster_equipment.go",
+          "line": 62,
+          "end_line": 76,
+          "fact": "Six native channel/palette pairs."
+        }
+      ],
+      "prior_source_proofs": [
+        "source-association-002-evidence.json#compact-kind"
+      ],
+      "target_cases": [
+        "equipment::equipment.native.item.dye_color.roster",
+        "equipment::equipment.definition.shader.palette_association"
+      ],
+      "limits": "Container retains Channel/Color and all resolution obligations. Only surviving exact palette leaves can reuse the accepted roster Color result; provider import, nil/empty, locked override and other channels/materials are not promoted. MaterialVariant is separate."
+    },
+    {
+      "id": "provider-talent-containers",
+      "source_ids": [
+        "sym_7610e9a384549a210893f4d2",
+        "sym_70dba00c889ba817f3029e23",
+        "sym_9f2e5a7398467d46c6ad4ce8"
+      ],
+      "symbols": [
+        "Item.Nodes",
+        "Item.TalentGridHash",
+        "Item.Progression"
+      ],
+      "disposition": "source-only-containers-and-selector-into-reviewed-talent-materializer",
+      "claim": "An installed definition with a talent grid calls importTalents. The provider grid selector is defaulted/validated against that definition; Nodes and Progression supply the already-reviewed typed hash/step/activation and three-channel transforms. The resulting whole state is persisted over the grant's initializer.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 217,
+          "end_line": 225,
+          "fact": "Call typed materializer for the selected installed grid."
+        },
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 303,
+          "end_line": 308,
+          "fact": "Persist materialized state after grant/default construction."
+        },
+        {
+          "file": "v2/internal/db/import_talents.go",
+          "line": 22,
+          "end_line": 41,
+          "fact": "Grid identity and progression requirements."
+        }
+      ],
+      "prior_source_proofs": [
+        "source-association-003-evidence.json#owned-materialized-state",
+        "source-association-003-evidence.json#public-step-to-native-step",
+        "source-association-003-evidence.json#provider-progress-counters"
+      ],
+      "target_cases": [
+        "equipment::equipment.native.talent.Lift.purchase",
+        "equipment::equipment.native.talent.xp0.select_visibility",
+        "equipment::equipment.native.talent.roll_property"
+      ],
+      "limits": "Only exact qualified child leaves reuse evidence. Daily/Weekly, grid/progression selectors, sequential/random routes, State/Hidden, selected versus acquired abilities and importer execution retain prior limits."
+    },
+    {
+      "id": "provider-native-item-levels",
+      "source_ids": [
+        "sym_57f0b2bd9f42581a4c1dd6cf",
+        "sym_5e3a79046924c454aa645d32",
+        "sym_1788ceca1f71c5ecf65429fb"
+      ],
+      "symbols": [
+        "Item.ItemLevel",
+        "Item.QualityLevel",
+        "Item.EquipRequiredLevel"
+      ],
+      "disposition": "source-only-exact-native-talent-level-inputs",
+      "claim": "importTalents validates then copies provider ItemLevel/QualityLevel/EquipRequiredLevel into the distinct materialized ItemLevel/QualityLevel/RequiredLevel leaves. Import persists that state, overriding the initializer rather than substituting PrimaryStat or stored PowerLevel.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/import_talents.go",
+          "line": 12,
+          "end_line": 18,
+          "fact": "Exact separate level/quality copy."
+        },
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 303,
+          "end_line": 308,
+          "fact": "Persist fully imported materialized state."
+        }
+      ],
+      "prior_source_proofs": [
+        "source-association-003-evidence.json#owned-materialized-state",
+        "source-association-002-evidence.json#power-origin"
+      ],
+      "target_cases": [
+        "equipment::equipment.native.item.base_level",
+        "equipment::equipment.native.item.quality_level",
+        "equipment::equipment.native.item.required_level"
+      ],
+      "limits": "Reuse the three independently accepted native leaves only; provider route/clamps/bounds not visually run. These values do not become Attack/Defense, stored PowerLevel or character Light."
+    },
+    {
+      "id": "provider-content-and-instance-identity",
+      "source_ids": [
+        "sym_8661bcc76bfa614c7cb2b6d6",
+        "sym_217e18c806259f1432df8b3a"
+      ],
+      "symbols": [
+        "Item.Hash",
+        "Item.ID"
+      ],
+      "disposition": "source-only-public-content-selection-and-external-instance-provenance",
+      "claim": "Provider itemHash resolves the installed PS3 definition, supplying separate compact kind and public hash. Provider itemInstanceId is used for source dedup/receipts; a fresh native type6 key is independently allocated. The source instance string is not copied as that native key.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 166,
+          "end_line": 184,
+          "fact": "Dedup source instance and resolve public content identity."
+        },
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 257,
+          "end_line": 262,
+          "fact": "Allocate destination key and create owned item from installed definition."
+        },
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 334,
+          "end_line": 340,
+          "fact": "Record source item ID to destination runtime-key association."
+        }
+      ],
+      "prior_source_proofs": [
+        "source-association-002-evidence.json#public-hash",
+        "source-association-002-evidence.json#runtime-key"
+      ],
+      "target_cases": [
+        "equipment::equipment.definition.primary.tooltip_name_type",
+        "equipment::equipment.native.primary.equipped_key"
+      ],
+      "limits": "Representative installed content tuple and owned-key meaning only; import/dedup execution and other assets are unrun. Do not alias provider instance ID to native key or infer public/compact numeric equivalence."
+    },
+    {
+      "id": "provider-equipped",
+      "source_ids": [
+        "sym_f14a3d993e528e59486a8d7a"
+      ],
+      "symbols": [
+        "Item.Equipped"
+      ],
+      "disposition": "source-only-conditional-location-and-membership-input",
+      "claim": "Provider isEquipped selects equipped location only for a character-owned, definition-equippable item when that bucket has no earlier imported occupant; shared items stay vault. Import records character_equipment for accepted equipped rows and publishes through the existing owned equipment/reference routes.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 227,
+          "end_line": 248,
+          "fact": "Shared/vault and conditional equipped selection."
+        },
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 329,
+          "end_line": 334,
+          "fact": "Persist separate equipment membership row."
+        }
+      ],
+      "prior_source_proofs": [
+        "source-association-002-evidence.json#container-selection"
+      ],
+      "target_cases": [
+        "equipment::equipment.native.primary.equipped_key",
+        "equipment::equipment.native.primary.carried_membership"
+      ],
+      "limits": "Conditional transform, not direct wire boolean. Reuse native membership/equipped-key meaning only; duplicate bucket, shared item and importer policy are not newly verified."
+    },
+    {
+      "id": "provider-count-and-state",
+      "source_ids": [
+        "sym_05197e687b224656a79eb2ec",
+        "sym_44a050d12819d7be8916a4c0",
+        "sym_1411e603f19c723d67f07a04"
+      ],
+      "symbols": [
+        "Item.Stack",
+        "Item.Locked",
+        "Item.State"
+      ],
+      "disposition": "source-only-quantity-lock-and-separate-tracked-metadata-transforms",
+      "claim": "Provider Stack is accepted within definition MaxStack and becomes GrantItemInput.StackCount. Locked is ORed with Item.State Locked bit0. State Tracked bit1 is separately persisted in api_item_state and re-exposed by the public API; remaining bits are retained in raw provenance, not inferred as native flags.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 188,
+          "end_line": 193,
+          "fact": "Validate stack against selected definition."
+        },
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 261,
+          "end_line": 262,
+          "fact": "Copy count and combine explicit Locked with bit0."
+        },
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 316,
+          "end_line": 320,
+          "fact": "Persist tracked bit1 separately."
+        },
+        {
+          "file": "v2/internal/investment/character.go",
+          "line": 130,
+          "end_line": 134,
+          "fact": "Explicit Locked/Tracked constants."
+        },
+        {
+          "file": "v2/internal/destinyapi/projection.go",
+          "line": 118,
+          "end_line": 126,
+          "fact": "Public API reconstructs those two state bits from owned data."
+        }
+      ],
+      "prior_source_proofs": [
+        "source-association-002-evidence.json#quantity",
+        "source-association-002-evidence.json#lock-and-other-flags"
+      ],
+      "target_cases": [
+        "equipment::equipment.native.material.stack_count",
+        "equipment::equipment.native.lock.indicator",
+        "equipment::equipment.native.reference.meta2.lock_bit"
+      ],
+      "limits": "Only quantity/lock leaves share accepted native contexts. Tracked has only the current API reader here, not a proven native HUD tracking effect; unknown bits remain unresolved. Do not equate top-level Item.State to provider TalentNode.State."
+    },
+    {
+      "id": "provider-primary-stat",
+      "source_ids": [
+        "sym_4ff8262e4daa558663b42faa"
+      ],
+      "symbols": [
+        "Item.PrimaryStat"
+      ],
+      "disposition": "origin-dependent-public-stat-container-not-native-item-level",
+      "claim": "The optional provider PrimaryStat.Value supplies stored PowerLevel, with the existing PS3 Light-contributing definition cap. The independently imported native item/base/required/quality state remains separate.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 249,
+          "end_line": 257,
+          "fact": "Read public primary-stat value and conditional cap."
+        },
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 261,
+          "end_line": 262,
+          "fact": "Forward stored power input separately from materialized talent."
+        }
+      ],
+      "prior_source_proofs": [
+        "source-association-002-evidence.json#power-origin"
+      ],
+      "target_cases": [
+        "equipment::sym_4ff8262e4daa558663b42faa"
+      ],
+      "limits": "No blanket public Attack/Defense/base-level/raw native stat or Light equivalence; preserve prior origin-specific consumer gaps and no importer/native unit promotion."
+    },
+    {
+      "id": "provider-raw-item",
+      "source_ids": [
+        "sym_84ae874c4dea9fc7a8215243"
+      ],
+      "symbols": [
+        "Item.Raw"
+      ],
+      "disposition": "source-only-external-provenance-and-api-overlay",
+      "claim": "Item.UnmarshalJSON retains the original provider bytes when no explicit Raw is supplied. Import stores them as api_imported_items.source_json. The public API uses that provenance as a base, then replaces current owned identity/location/count/state/objective and talent values; native runtime/equipment encoders do not consume this opaque JSON.",
+      "source_refs": [
+        {
+          "file": "v2/internal/identity/client.go",
+          "line": 195,
+          "end_line": 205,
+          "fact": "Retain original provider JSON."
+        },
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 321,
+          "end_line": 328,
+          "fact": "Persist source JSON."
+        },
+        {
+          "file": "v2/internal/destinyapi/projection.go",
+          "line": 178,
+          "end_line": 196,
+          "fact": "Overlay current owned fields on preserved metadata."
+        },
+        {
+          "file": "v2/internal/destinyapi/item_state.go",
+          "line": 31,
+          "end_line": 59,
+          "fact": "Reset/derive talent-facing output from materialized state."
+        }
+      ],
+      "prior_source_proofs": [
+        "source-association-003-evidence.json#provider-node-metadata"
+      ],
+      "target_cases": [],
+      "limits": "Do not invent native semantics for arbitrary Raw keys or erase actual named typed children. This is provenance/API behavior, not proof of native route functionality."
+    },
+    {
+      "id": "account-inventory-and-vault",
+      "source_ids": [
+        "sym_b6691f65b1b716b5c81ba0df",
+        "sym_125e048b34d088ba2211c843"
+      ],
+      "symbols": [
+        "AccountSnapshot.Inventory",
+        "AccountSnapshot.Vault"
+      ],
+      "disposition": "source-only-active-account-wide-import-containers",
+      "claim": "Account.Inventory currencies populate owned account balances without replacing existing balances. Both Account.Inventory items and Account.Vault items enter importItemsTx with shared=true/no character owner, then ordinary account shared-reference/runtime-item publishers expose them. These containers are actively consumed, not merely archived.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/import_account.go",
+          "line": 38,
+          "end_line": 70,
+          "fact": "Import account currency children."
+        },
+        {
+          "file": "v2/internal/db/import_account.go",
+          "line": 110,
+          "end_line": 119,
+          "fact": "Import both account inventory and vault through shared item path."
+        },
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 227,
+          "end_line": 240,
+          "fact": "Shared import chooses vault/capacity layout."
+        },
+        {
+          "file": "v2/internal/bap/import_account.go",
+          "line": 15,
+          "end_line": 50,
+          "fact": "Publish owned vault instances and account currency singleton references."
+        }
+      ],
+      "prior_source_proofs": [
+        "source-association-002-evidence.json#local-ownership",
+        "source-association-002-evidence.json#container-selection"
+      ],
+      "target_cases": [
+        "equipment::equipment.native.currency.glimmer_balance",
+        "equipment::equipment.native.currency.hash_selection"
+      ],
+      "limits": "Preserve item, currency, definition and reference child obligations. Existing balance/hash observations can share exact output semantics; account import execution/reservation/merge/vault-transfer policy remains unrun."
+    },
+    {
+      "id": "account-provenance",
+      "source_ids": [
+        "sym_3b3f860a3884ce6632b066fd",
+        "sym_9f516792fa863aea0a5c440c",
+        "sym_893fad5432655973458da37d"
+      ],
+      "symbols": [
+        "AccountSnapshot.Raw",
+        "AccountSnapshot.Advisors",
+        "AccountSnapshot.Triumphs"
+      ],
+      "disposition": "account-source-provenance-no-current-native-setter",
+      "claim": "The three account-level raw metadata fields survive marshaling into bungie_account_imports.snapshot_json, but the reviewed account importer reads Inventory/Vault instead of these opaque bodies. They are distinct from character-level Snapshot.Advisors, whose completion predicates have separate active readers.",
+      "source_refs": [
+        {
+          "file": "v2/internal/identity/client.go",
+          "line": 220,
+          "end_line": 228,
+          "fact": "Account-level metadata declarations."
+        },
+        {
+          "file": "v2/internal/db/import_account.go",
+          "line": 110,
+          "end_line": 128,
+          "fact": "Active child import then preserve complete account snapshot."
+        },
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 149,
+          "end_line": 154,
+          "fact": "Separate whole character snapshot provenance."
+        }
+      ],
+      "prior_source_proofs": [],
+      "target_cases": [],
+      "limits": "No current native setter is claimed for these account metadata blobs. Do not generalize to character advisors/history or discard consumed account item/currency children; no guessed Triumph/entitlement behavior."
+    },
+    {
+      "id": "definition-bucket",
+      "source_ids": [
+        "sym_65b7b8086ea9a72a4980462a"
+      ],
+      "symbols": [
+        "APIItemDefinition.BucketHash"
+      ],
+      "disposition": "source-only-definition-category-selector",
+      "claim": "The selected installed item's BucketHash determines the named item bucket, import layout and supported equipped grouping; API definitions also expose it. It is a public category identity, not the selected-reference address or equipped numeric slot.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 188,
+          "end_line": 193,
+          "fact": "Resolve named bucket from definition hash."
+        },
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 264,
+          "end_line": 279,
+          "fact": "Choose character reference layout from definition or postmaster override."
+        },
+        {
+          "file": "v2/internal/destinyapi/definitions.go",
+          "line": 20,
+          "end_line": 24,
+          "fact": "Expose selected item definition metadata."
+        }
+      ],
+      "prior_source_proofs": [
+        "source-association-002-evidence.json#bucket-selection"
+      ],
+      "target_cases": [
+        "equipment::equipment.native.primary.carried_membership",
+        "equipment::equipment.native.primary.equipped_key"
+      ],
+      "limits": "Representative category source association only; no every-bucket/native category causal sweep. Keep public category hash, selected primary93..102 and equipped primary6 separate."
+    },
+    {
+      "id": "definition-action-gates",
+      "source_ids": [
+        "sym_a32dc40db9619e4770e79dd3",
+        "sym_7746dde0845294b9491e0a96"
+      ],
+      "symbols": [
+        "APIItemDefinition.Equippable",
+        "APIItemDefinition.NonTransferable"
+      ],
+      "disposition": "distinct-server-definition-gates-not-native-wire-booleans",
+      "claim": "Equippable gates itemEquipEligibility and whether a provider equipped flag is accepted. NonTransferable independently blocks the API TransferItem branch. Both remain public definition metadata; no current producer serializes either as a standalone native flag.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/equip_eligibility.go",
+          "line": 68,
+          "end_line": 73,
+          "fact": "Equippable definition gate."
+        },
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 243,
+          "end_line": 248,
+          "fact": "Conditional equipped import."
+        },
+        {
+          "file": "v2/internal/db/api.go",
+          "line": 102,
+          "end_line": 107,
+          "fact": "Independent NonTransferable transfer guard."
+        },
+        {
+          "file": "v2/internal/destinyapi/definitions.go",
+          "line": 20,
+          "end_line": 24,
+          "fact": "Definitions response retains static metadata."
+        }
+      ],
+      "prior_source_proofs": [],
+      "target_cases": [
+        "equipment::sym_a32dc40db9619e4770e79dd3",
+        "equipment::sym_7746dde0845294b9491e0a96"
+      ],
+      "limits": "Real distinct action policy inputs retained; do not reduce them to generic membership aliases or infer native client button behavior from server/API guards. Existing successful equip/transfer does not prove both boolean branches or all actions; no policy replay requested."
+    },
+    {
+      "id": "definition-max-stack",
+      "source_ids": [
+        "sym_6485f234e466c6dfae5d6531"
+      ],
+      "symbols": [
+        "APIItemDefinition.MaxStack"
+      ],
+      "disposition": "distinct-per-instance-stack-bound",
+      "claim": "MaxStack bounds provider imported Stack and governs compatible-stack merging/new stack quantities in grantStacksTx. It also appears in external definitions. This is per-instance quantity capacity, distinct from bucket slot Capacity and next item-order counters.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 188,
+          "end_line": 193,
+          "fact": "Reject unsupported provider stack quantity."
+        },
+        {
+          "file": "v2/internal/db/stack_awards.go",
+          "line": 21,
+          "end_line": 35,
+          "fact": "Select compatible partial stacks below MaxStack."
+        },
+        {
+          "file": "v2/internal/db/stack_awards.go",
+          "line": 57,
+          "end_line": 75,
+          "fact": "Merge/split bounded quantities."
+        }
+      ],
+      "prior_source_proofs": [],
+      "target_cases": [
+        "equipment::sym_6485f234e466c6dfae5d6531"
+      ],
+      "limits": "Do not promote the held-definition Weapon Parts2/5/2 count result into a MaxStack-bound causal proof. Retain the real source consumer and unrun bound policy without a new exhaustive boundary/grant test."
+    },
+    {
+      "id": "definition-talent-grid",
+      "source_ids": [
+        "sym_a36871cd7a4bf34ddc2cc410"
+      ],
+      "symbols": [
+        "APIItemDefinition.TalentGridHash"
+      ],
+      "disposition": "source-only-content-selector-into-existing-talent-path",
+      "claim": "Definition TalentGridHash selects the installed authored grid, validates/defaults the provider selector and determines whether talent import runs. Native state carries the separate authored grid index, not this public hash.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 217,
+          "end_line": 225,
+          "fact": "Gate materializer by installed definition grid."
+        },
+        {
+          "file": "v2/internal/db/import_talents.go",
+          "line": 22,
+          "end_line": 30,
+          "fact": "Definition/provider consistency and native index assignment."
+        }
+      ],
+      "prior_source_proofs": [
+        "source-association-003-evidence.json#grid-public-and-native-identity"
+      ],
+      "target_cases": [
+        "equipment::equipment.native.talent.Lift.purchase",
+        "equipment::equipment.native.talent.roll_property"
+      ],
+      "limits": "Reuse only exact already-qualified children and source mapping. No grid-selector-only visual proof or per-grid expansion."
+    },
+    {
+      "id": "definition-objective-list",
+      "source_ids": [
+        "sym_afe8e3872596202ad7bd34bb"
+      ],
+      "symbols": [
+        "APIItemDefinition.ObjectiveHashes"
+      ],
+      "disposition": "public-objective-definition-metadata-with-separate-native-counter-path",
+      "claim": "ObjectiveHashes is exported with whole API item definitions. Current native quest import/materialization instead resolves QuestDefinition by compact kind and uses that catalog's ordered objective hashes, targets, selectors and value vector. The reviewed production Go code has no direct read of APIItemDefinition.ObjectiveHashes beyond metadata serialization.",
+      "source_refs": [
+        {
+          "file": "v2/internal/investment/api_items.go",
+          "line": 24,
+          "end_line": 26,
+          "fact": "Separate public objective hash list and questline identity."
+        },
+        {
+          "file": "v2/internal/destinyapi/definitions.go",
+          "line": 20,
+          "end_line": 24,
+          "fact": "Whole item definition exported."
+        },
+        {
+          "file": "v2/internal/investment/quest_objectives.go",
+          "line": 9,
+          "end_line": 20,
+          "fact": "Separate ordered native quest objective model."
+        },
+        {
+          "file": "v2/internal/db/import.go",
+          "line": 195,
+          "end_line": 207,
+          "fact": "Resolve quest definition and imported counter vector."
+        }
+      ],
+      "prior_source_proofs": [],
+      "target_cases": [
+        "equipment::sym_afe8e3872596202ad7bd34bb"
+      ],
+      "limits": "Retain its legitimate public retail metadata role and distinct native objective children, not a fabricated direct counter/selector alias. No whole-list native effect or per-objective asset test; provider counters remain separately mapped."
+    },
+    {
+      "id": "definition-questline",
+      "source_ids": [
+        "sym_c96417ca49297181cce3f0a7"
+      ],
+      "symbols": [
+        "APIItemDefinition.QuestlineHash"
+      ],
+      "disposition": "source-only-quest-family-identity-and-policy-consistency",
+      "claim": "QuestlineHash is the public parent quest-family identity, distinct from an individual step itemHash/objective hash. Registered quest transition policy checks this field against its QuestHash alongside the step's public/compact identity; it is also exported in definitions.",
+      "source_refs": [
+        {
+          "file": "v2/internal/investment/quest_progression_policy.go",
+          "line": 172,
+          "end_line": 180,
+          "fact": "Validate parent questline identity for registered transitions."
+        },
+        {
+          "file": "v2/internal/destinyapi/definitions.go",
+          "line": 20,
+          "end_line": 24,
+          "fact": "Retain definition metadata."
+        }
+      ],
+      "prior_source_proofs": [],
+      "target_cases": [
+        "equipment::sym_c96417ca49297181cce3f0a7"
+      ],
+      "limits": "Source family-binding role only, with no claim this public hash is sent as a native objective counter or that all chain transitions/rewards execute. Keep actual step/native-value policy children separate."
+    },
+    {
+      "id": "definition-visual-container",
+      "source_ids": [
+        "sym_0cfba4e7d48496dcfeaab9bd"
+      ],
+      "symbols": [
+        "APIItemDefinition.Visual"
+      ],
+      "disposition": "supporting-visual-definition-container-with-real-child-consumers",
+      "claim": "Visual supplies separate weapon pattern, class-aware art arrangement and definition/shader/locked dye inputs. equipmentRecordForItem uses the first two (with the installed Ghost override), while resolvedEquipmentDyes resolves the palette layers and writes concrete channel/color pairs.",
+      "source_refs": [
+        {
+          "file": "v2/internal/investment/api_items.go",
+          "line": 31,
+          "end_line": 63,
+          "fact": "Visual children and class-specific/generic arrangement resolution."
+        },
+        {
+          "file": "v2/internal/bap/equipment_record.go",
+          "line": 23,
+          "end_line": 40,
+          "fact": "Resolve pattern/arrangement and bounded Ghost special case."
+        },
+        {
+          "file": "v2/internal/bap/equipment_dyes.go",
+          "line": 32,
+          "end_line": 49,
+          "fact": "Definition/shader/instance/locked dye sources."
+        }
+      ],
+      "prior_source_proofs": [],
+      "target_cases": [
+        "equipment::equipment.definition.ship.arrangement_model_association",
+        "equipment::equipment.definition.shader.palette_association",
+        "equipment::equipment.native.item.dye_color.roster"
+      ],
+      "limits": "Container closure preserves child-specific obligations. Exact ship/model/palette evidence is reusable only within its context; no whole-Visual, all-class, Ghost, weapon behavior or all-material promotion."
+    },
+    {
+      "id": "bucket-layout-active-roles",
+      "source_ids": [
+        "sym_bf26daf01c98e1b1458f0634",
+        "sym_b94a3c5359a82f3c31a8e88a",
+        "sym_45f8a409029ba3f56e7fc857",
+        "sym_9a6cf153835cce0bb9c3a8f2"
+      ],
+      "symbols": [
+        "InventoryBucketLayout.Hash",
+        "InventoryBucketLayout.Start",
+        "InventoryBucketLayout.Capacity",
+        "InventoryBucketLayout.Shared"
+      ],
+      "disposition": "source-only-layout-key-region-bound-and-ownership-domain",
+      "claim": "Hash keys layout lookup. Start anchors the inventory-reference region; Capacity bounds occupied slots; Shared distinguishes account-wide layouts from character references/currency singletons. Rebuild and account publishers consume those roles separately, while definitions=true exposes Capacity as itemCount metadata.",
+      "source_refs": [
+        {
+          "file": "v2/internal/investment/import_buckets.go",
+          "line": 18,
+          "end_line": 35,
+          "fact": "Hash-keyed catalog lookup."
+        },
+        {
+          "file": "v2/internal/db/import_references.go",
+          "line": 83,
+          "end_line": 124,
+          "fact": "Character-only layout, region retention/allocation and Capacity bound."
+        },
+        {
+          "file": "v2/internal/bap/import_account.go",
+          "line": 23,
+          "end_line": 49,
+          "fact": "Vault regions and shared singleton currency layout."
+        },
+        {
+          "file": "v2/internal/destinyapi/definitions.go",
+          "line": 30,
+          "end_line": 40,
+          "fact": "Expose bucket capacity metadata."
+        }
+      ],
+      "prior_source_proofs": [
+        "source-association-002-evidence.json#reference-slot",
+        "source-association-002-evidence.json#next-item-order"
+      ],
+      "target_cases": [
+        "equipment::equipment.native.primary.carried_membership",
+        "equipment::equipment.native.currency.glimmer_balance"
+      ],
+      "limits": "Do not alias bucket Capacity to per-instance MaxStack, membership count or NextItemOrder. Primary example hash1498876634/index2/start93/capacity10/sharedfalse is static context; no capacity-bound, every-layout or shared-ownership policy trial."
+    },
+    {
+      "id": "bucket-authored-index",
+      "source_ids": [
+        "sym_72490f1dfeb0e8f795ac6b45"
+      ],
+      "symbols": [
+        "InventoryBucketLayout.Index"
+      ],
+      "disposition": "authored-index-retained-native-consumer-unqualified",
+      "claim": "Index is retained as a separate authored numeric catalog ordinal. Reviewed current InventoryLayout consumers use Hash/Start/Capacity/Shared but do not read or serialize this Index field; no exact native Index reader was found in the existing assigned source/notes evidence.",
+      "source_refs": [
+        {
+          "file": "v2/internal/investment/import_buckets.go",
+          "line": 8,
+          "end_line": 14,
+          "fact": "Separate index declaration."
+        },
+        {
+          "file": "v2/internal/investment/import_buckets.go",
+          "line": 18,
+          "end_line": 35,
+          "fact": "Catalog preserves the numeric field while lookup is keyed by Hash."
+        },
+        {
+          "file": "v2/internal/destinyapi/definitions.go",
+          "line": 30,
+          "end_line": 40,
+          "fact": "External bucket reply selects Hash/Name/Capacity, not Index."
+        }
+      ],
+      "prior_source_proofs": [],
+      "target_cases": [
+        "equipment::sym_72490f1dfeb0e8f795ac6b45"
+      ],
+      "limits": "Retain this legitimate authored field and unresolved native meaning; lack of a Go publisher is not proof of unused retail semantics. Do not alias it to Start, reference slot, equipped slot, item order or capacity. No new extraction or runtime is proposed."
+    },
+    {
+      "id": "provider-objective-counters",
+      "source_ids": [
+        "sym_ec3b942027ad082320bbe0c9"
+      ],
+      "symbols": [
+        "Item.Objectives"
+      ],
+      "disposition": "source-only-hash-joined-objective-values-with-native-children-retained",
+      "claim": "Provider objective records join by public objective hash into the selected installed quest definition's order. An explicit progress counter is bounded by the authored target; missing progress is accepted only with declared completion, then uses target. Persisted values feed RuntimeItemState.Objectives/root6, independently from definition selectors/root5.",
+      "source_refs": [
+        {
+          "file": "v2/internal/db/import_quests.go",
+          "line": 15,
+          "end_line": 49,
+          "fact": "Hash match, unknown/missing distinction and value/target conversion."
+        },
+        {
+          "file": "v2/internal/db/import_quests.go",
+          "line": 52,
+          "end_line": 57,
+          "fact": "Persist quest definition and ordered values."
+        },
+        {
+          "file": "v2/internal/bap/stored_inventory.go",
+          "line": 60,
+          "end_line": 70,
+          "fact": "Owned quest values replace the runtime item objective vector."
+        },
+        {
+          "file": "v2/internal/bap/item_state.go",
+          "line": 119,
+          "end_line": 126,
+          "fact": "Separate objective selector and objective value vectors."
+        }
+      ],
+      "prior_source_proofs": [],
+      "target_cases": [
+        "equipment::sym_ec3b942027ad082320bbe0c9"
+      ],
+      "limits": "Real native counter children remain in scope. No provider import, missing/complete policy, objective UI or all-objective semantic promotion from this container; public ObjectiveHashes list, compact selector and current counter are separate."
+    }
+  ],
+  "retained_distinct_or_unqualified_roles": [
+    "InventoryBucketLayout.Index has no recovered native reader; retain, do not exclude from unservedness or alias to Start/slot/order.",
+    "Equippable and NonTransferable have distinct server/API action gates, with native boolean/button causality unqualified.",
+    "MaxStack is a genuine per-stack bound; held count changes do not prove that bound.",
+    "Item.State trackedbit1 currently has API reader only; native HUD tracking and other bits remain unqualified.",
+    "ObjectiveHashes public metadata does not erase the separate native quest selector/value children.",
+    "Visual and provider/account containers retain all consumed child obligations."
+  ],
+  "global_limits": [
+    "No production source, equipment owner/status, root-ledger, build, RE or runtime changes.",
+    "No policy completeness, per-asset/grid/channel or arbitrary byte/value sweep.",
+    "Incoming provider routes remain unrun even when exact outgoing leaves can reuse accepted native naming evidence.",
+    "Account-level raw advisors/triumph metadata is not equated with separately consumed character-level advisor/history predicates."
+  ],
+  "existing_artifact_hashes": [
+    {
+      "path": "identity/source-association-002-evidence.json",
+      "sha256": "f21415ccc3aeb977a1039d722168b202e67478b800f0d48b71c7c7f7556555c3"
+    },
+    {
+      "path": "identity/source-association-003-evidence.json",
+      "sha256": "a6ff2fc9f4b06e081fcf000434dd015ffb095bd97f86de42d76d8c34beb5bc18"
+    },
+    {
+      "path": "equipment/eq-item-dye-roster-001-result.json",
+      "sha256": "1f293d24b777984a310092be5a5ff472bd76d27d71f4f3be5b6e74f83733643e"
+    },
+    {
+      "path": "equipment/eq-shader-001-result.json",
+      "sha256": "0da2ccbe0692f166ca8060e0ac744f381d303cedba96d253fff86ff10e62e951"
+    },
+    {
+      "path": "equipment/eq-ship-002-result.json",
+      "sha256": "f78b4a53aaacebb96a855a70d6b30b7b40d79db1d06fd31dfbb25f51134aea75"
+    },
+    {
+      "path": "equipment/eq-material-count-001-result.json",
+      "sha256": "d3d3c30121eab7e7ba5535bdcce69f67c0bc03f932c8c1f1e53165ae747677a6"
+    },
+    {
+      "path": "equipment/eq-lock-001-result.json",
+      "sha256": "899ce6b162709fc29e7d95630d4fecfede651250d4b197940807a7e819f62ac1"
+    },
+    {
+      "path": "equipment/eq-glimmer-001-result.json",
+      "sha256": "8f39e834c9458a1c094dd9bbd1e1cec6b53977a9107c647ddaee70f4d4569218"
+    },
+    {
+      "path": "equipment/eq-currency-hash-002-result.json",
+      "sha256": "c7a802078ec29e95e88b1f9b659207218e8a92d175b545a6b88d7f9a757e1221"
+    }
+  ]
+}

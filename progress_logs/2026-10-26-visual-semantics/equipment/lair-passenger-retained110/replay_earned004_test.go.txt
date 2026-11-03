@@ -1,0 +1,228 @@
+package game_test
+
+// Private, offline-only recovery control. It does not open or mutate a DB.
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"reflect"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+	legacy "github.com/kallsyms/ad-astra/v2/internal/gamelegacy"
+)
+
+type retainedWalkerStore struct {
+	raw      []byte
+	receipts map[string]uint64
+}
+
+func (s *retainedWalkerStore) LoadGameState(context.Context, string) ([]byte, error) {
+	return append([]byte(nil), s.raw...), nil
+}
+
+func (s *retainedWalkerStore) CommitGameState(_ context.Context, _ string, revision uint64, raw, _ []byte, ids ...string) error {
+	var prior game.Snapshot
+	if len(s.raw) > 0 {
+		if err := json.Unmarshal(s.raw, &prior); err != nil {
+			return err
+		}
+	}
+	if prior.Revision != revision {
+		return fmt.Errorf("retained replay CAS %d != %d", prior.Revision, revision)
+	}
+	if s.receipts == nil {
+		s.receipts = make(map[string]uint64)
+	}
+	for _, id := range ids {
+		if s.receipts[id] == 0 {
+			s.receipts[id] = revision + 1
+		}
+	}
+	s.raw = append([]byte(nil), raw...)
+	return nil
+}
+
+func (s *retainedWalkerStore) GameEventSeen(_ context.Context, _ string, id string, revision uint64) (bool, error) {
+	at := s.receipts[id]
+	return at != 0 && at <= revision, nil
+}
+
+func TestRetainedACEarnedWalkerPrefix004(t *testing.T) {
+	raw, err := os.ReadFile(os.Getenv("D1_RETAINED_WALKER_INPUT"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(raw)
+	if hex.EncodeToString(sum[:]) != "b52bb4fab8f34c415653bdfcf4fc76863b49213fe2e0f35dc92b920280d0e2af" {
+		t.Fatal("original immutable export differs")
+	}
+	var input struct {
+		OldScript      string `json:"old_script"`
+		FinalRaw       string `json:"final_raw_snapshot"`
+		PrefixRevision uint64 `json:"prefix_revision"`
+		Events         []struct {
+			Revision uint64     `json:"revision"`
+			Event    game.Event `json:"event"`
+		} `json:"events"`
+	}
+	if err := json.Unmarshal(raw, &input); err != nil {
+		t.Fatal(err)
+	}
+	var closed game.Snapshot
+	if err := json.Unmarshal([]byte(input.FinalRaw), &closed); err != nil {
+		t.Fatal(err)
+	}
+	if closed.ID != "devils-lair-760355278d91ee667aa95e2a77aa04b9" ||
+		closed.Owner != "local-account/titan-light8" || closed.Revision != 7487 ||
+		closed.ActivityHash != 0 || closed.DefinitionHash != "97df80b136a28e94bbab5db2cc5e55127b5d2f7c70fe9b6e242c3fa5e17c44d2" || input.PrefixRevision != 3151 {
+		t.Fatal("exact old AC identity/revision required")
+	}
+	scriptSum := sha256.Sum256([]byte(input.OldScript))
+	if hex.EncodeToString(scriptSum[:]) != closed.ScriptHash {
+		t.Fatal("archived assembled script does not match actual snapshot")
+	}
+	ctx := t.Context()
+	clock := func() time.Time { return time.UnixMilli(0) }
+	oldDefinition := legacy.DevilsLairDefinition()
+	oldDefinition.Source = input.OldScript
+	store := &retainedWalkerStore{}
+	runtime, err := legacy.OpenDefinition(ctx, closed.ID, closed.Owner, oldDefinition, store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var prefix game.Snapshot
+	var prefixRaw []byte
+	stopDrain := errors.New("one original delivered event only")
+	for _, row := range input.Events {
+		if row.Event.Type == "command.delivered" {
+			pending := runtime.Snapshot().Pending
+			if len(pending) == 0 || pending[0].ID != row.Event.ID {
+				t.Fatalf("original delivered command differs at revision%d", row.Revision)
+			}
+			applied := false
+			err = runtime.Drain(ctx, func(command legacy.Command) error {
+				if applied {
+					return stopDrain
+				}
+				if command.ID != row.Event.ID {
+					return fmt.Errorf("wrong original command")
+				}
+				applied = true
+				return nil
+			})
+			if err != nil && !errors.Is(err, stopDrain) {
+				t.Fatal(err)
+			}
+		} else {
+			event := legacy.Event{ID: row.Event.ID, Type: row.Event.Type, Data: row.Event.Data}
+			if err := runtime.Dispatch(ctx, event); err != nil {
+				t.Fatalf("original event revision%d: %v", row.Revision, err)
+			}
+		}
+		if runtime.Snapshot().Revision != row.Revision {
+			t.Fatalf("original revision not reproduced at%d", row.Revision)
+		}
+		if row.Revision == input.PrefixRevision {
+			prefixRaw = append([]byte(nil), store.raw...)
+			if err := json.Unmarshal(prefixRaw, &prefix); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if !reflect.DeepEqual(runtime.Snapshot().State, closed.State) || len(runtime.Snapshot().Pending) != 0 || string(store.raw) != input.FinalRaw {
+		diagnostic, _ := json.MarshalIndent(map[string]any{
+			"replayed": runtime.Snapshot().State, "closed": closed.State,
+			"pending": runtime.Snapshot().Pending, "unqualified_prefix": prefix,
+		}, "", "  ")
+		_ = os.WriteFile(os.Getenv("D1_RETAINED_WALKER_OUTPUT")+".refusal006.json", diagnostic, 0600)
+		t.Fatal("full original replay differs from independently closed final gameplay State/outbox")
+	}
+	if prefix.State["phase"] != "reach_blast" || prefix.State["scene"] != "refinery" ||
+		prefix.State["sceneEpoch"] != float64(1) || prefix.State["ready"] != true ||
+		prefix.State["interrupted"] != false || len(prefix.Pending) != 0 {
+		t.Fatal("journal prefix is not an earned, quiet pre-Blast boundary")
+	}
+	// A disposable continuation must not lower the revision in the original DB.
+	// Here an isolated memory store carries only the original prefix receipts.
+	prefixStore := &retainedWalkerStore{raw: prefixRaw, receipts: map[string]uint64{}}
+	for id, revision := range store.receipts {
+		if revision <= prefix.Revision {
+			prefixStore.receipts[id] = revision
+		}
+	}
+	originalPrefixReceiptCount := len(prefixStore.receipts)
+	definition := game.DevilsLairDefinition()
+	definition.ActivityHash = 4227723344
+	if _, err := game.OpenDefinitionWithClock(ctx, closed.ID, closed.Owner, definition, prefixStore, clock); err == nil {
+		t.Fatal("legacy prefix unexpectedly passed modern variant guard")
+	}
+	probe, err := game.OpenDefinitionWithClock(ctx, "metadata-only-probe", closed.Owner, definition, nil, clock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Proposed explicit fixture migration: only variant/capability identities.
+	// The normal binder performs its own script.reloaded commit afterward.
+	prefix.ActivityHash = definition.ActivityHash
+	prefix.DefinitionHash = probe.Snapshot().DefinitionHash
+	prefixStore.raw, err = json.Marshal(prefix)
+	if err != nil {
+		t.Fatal(err)
+	}
+	continued, err := game.OpenDefinitionWithClock(ctx, closed.ID, closed.Owner, definition, prefixStore, clock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bound := continued.Snapshot()
+	if !reflect.DeepEqual(bound.State, prefix.State) || !reflect.DeepEqual(bound.Pending, prefix.Pending) ||
+		bound.Revision != prefix.Revision+1 || bound.ScriptHash == prefix.ScriptHash {
+		t.Fatal("normal current binder changed earned gameplay State or failed explicit reload")
+	}
+	for n, kind := range []string{"activity.ready", "strike.observation.restarted"} {
+		if err := continued.Dispatch(ctx, game.Event{ID: fmt.Sprintf("private-offline-readiness/%d", n), Type: kind}); err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(continued.Snapshot().State, prefix.State) || len(continued.Snapshot().Pending) != 0 {
+			t.Fatalf("readiness%s changed earned State or invented commands", kind)
+		}
+	}
+	// Use the next REAL original event only as an offline caller control.
+	arrival := input.Events[3151]
+	if arrival.Revision != 3152 || arrival.Event.ID != "strike/arrival/blast/2" {
+		t.Fatal("exact next earned event missing")
+	}
+	if err := continued.Dispatch(ctx, arrival.Event); err != nil {
+		t.Fatal(err)
+	}
+	arrived := continued.Snapshot()
+	if arrived.State["phase"] != "walker" || !reflect.DeepEqual(arrived.State["stats"], prefix.State["stats"]) {
+		t.Fatal("normal Blast caller did not begin Walker while retaining earned statistics")
+	}
+	for _, command := range arrived.Pending {
+		if command.Type != "objective.activate" && command.Type != "encounter.activate" {
+			t.Fatal("arrival generated a completion or reward command")
+		}
+	}
+	proof := map[string]any{
+		"id": "retained-AC-earned-prefix004", "original_revisions_replayed": len(input.Events),
+		"full_final_gameplay_state_equal": true, "full_final_raw_snapshot_equal": true, "full_final_pending_empty": true,
+		"earned_original_prefix": json.RawMessage(prefixRaw), "metadata_migrated_prefix": prefix,
+		"current_bound_snapshot": bound, "original_prefix_receipt_count": originalPrefixReceiptCount,
+		"ready_and_observation_preserve_gameplay_state": true,
+		"offline_next_original_arrival":                 arrival, "offline_arrival_state": arrived.State,
+		"offline_arrival_pending": arrived.Pending,
+		"limits":                  []string{"No physical/native admission tested.", "No DB rewound or written; runtime DB continuation still needs an explicit prefix-only journal/CAS clone.", "The original final character inventory/rewards are later-earned and are not rewound or re-granted.", "Only variant/capability metadata is proposed for migration; normal current binder changes script hash/revision."},
+	}
+	output, err := json.MarshalIndent(proof, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(os.Getenv("D1_RETAINED_WALKER_OUTPUT"), append(output, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

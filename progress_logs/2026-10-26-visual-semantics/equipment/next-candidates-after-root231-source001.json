@@ -1,0 +1,141 @@
+{
+  "id": "equipment-next-candidates-after-root231-source001",
+  "created_utc": "2026-10-29T07:03:23.622050+00:00",
+  "scope": "Bounded existing-readiness/source review; no canonical/status edits, no runtime or build performed by this review. Subsequent parent authorization to prepare ChoiceHash is recorded separately below.",
+  "input_sha256": {
+    "infrastructure/readiness-281-audit-current.json": "e39b9e8938c2638b9f1829bc5ce271d85512020d0202d120118ea622891e34d6",
+    "infrastructure/next-consumer-priorities-226.json": "978c0671447a55ba7a8a9ffb113200c9425b982d539bb42c7228d2ceda5f8610",
+    "equipment/unready213-source-audit001.json": "a526bc913f8f42c126bd6a872d4804b30737e53694514a5867c4571414140294",
+    "equipment/roster-light-stat0-root-independent-review001.json": "03aebd65b6a73224f00c9964b02000478b6fcd3f144abf7083f3ccad87c8badd",
+    "equipment/eq-item-dye-roster-001-result.json": "1f293d24b777984a310092be5a5ff472bd76d27d71f4f3be5b6e74f83733643e"
+  },
+  "current_source_sha256": {
+    "v2/internal/investment/reward_policies.go": "d3d7f04d9198aac4c4019e231c4bb7969021daae47f922205515fad7ebb50d49",
+    "v2/internal/investment/quest_progression_policies.json": "83dec757ca2221fae160340a06efa07cdbe853222bf26f49170f2d11a378c0b2",
+    "v2/internal/db/quest_vendor_actions.go": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50",
+    "v2/internal/db/quest_rewards.go": "aaed1f1e5212a44920a94364c5703d83af2cb19e2202bbab61b430a6afc4018d",
+    "v2/internal/investment/talents.go": "9ed93ce1448cfaf6f12a533a69a5970bbae07f241d0f210ef6b67721e94966d6",
+    "v2/internal/investment/talent_grids.json": "53a732ad581f33fd7c4c379705150b86baf971a130fb8a5ece2130600f9c7ac5",
+    "v2/internal/bap/stored_metadata.go": "4c8e6a4cc78f82ef0452ede52db6384d174d7264ba465fb3d8ed89068a0c0dd1",
+    "v2/internal/bap/equipment_dyes.go": "076898ceb3705154432ab01feb65df9ac26df290723bc746035d7b783f5b06b4"
+  },
+  "candidates": [
+    {
+      "priority": 1,
+      "symbol": "QuestVendorBinding.ChoiceHash",
+      "canonical": "equipment::sym_e695778ba6258f3c5a6d5b63",
+      "source_id": "sym_e695778ba6258f3c5a6d5b63",
+      "readiness": "Source-qualified ordinary action; disclosed eligible fixture and positive UI recipient still required. Parent has now authorized preparation.",
+      "scope_correction": "Old unready213 check searched Hunter step9751 against the Titan fixture. Correct Titan step is9759; both remain absent in the exact current stopped fixture.",
+      "exact_context": {
+        "quest_kind": 38745,
+        "quest_hex": "9759",
+        "step_hash": 244570843,
+        "quest_hash": 2843507888,
+        "vendor": 25,
+        "event": 19,
+        "action": 0,
+        "sale": 249,
+        "choice_hash": 727840013,
+        "choice_kind": 36375,
+        "choice_name": "Marshal-A",
+        "item_level": 2,
+        "native_parent": {
+          "runtime_id": 481,
+          "source_slot": 32,
+          "value": 500
+        },
+        "objective": {
+          "runtime_id": 486,
+          "hash": 1137213224,
+          "target": 1,
+          "baseline_value": 0
+        },
+        "incomplete_flag": {
+          "runtime_id": 5938,
+          "scope": "character_history",
+          "source_slot": 1537
+        }
+      },
+      "source": "quest_progression_policies transitions13/stages9759; rule-proposal-with-vendors chains[titan_intro].steps[9759].completion.nativeEventJoins; quest_vendor_actions validates listed hash, then claimQuestStepTx matches exact public choice and grants it.",
+      "oracle": "Named Banshee ordinary choice panel followed by one actual selection, original0388 tuple, committed ChoiceHash receipt, unique matching item grant/old-step retirement and native/readable post-state. Observational binding only; Sale and ChoiceHash remain coupled in the ordinary request.",
+      "precise_gap": "No eligible9759 owned step in the retained Titan fixture; no joined readable Banshee choice-panel original. Prepare a separate disclosed incomplete step with source-derived stage/flag prerequisites, preserve original DB and unrelated state, and confirm actual ordinary eligibility before boot."
+    },
+    {
+      "priority": 2,
+      "symbol": "TalentStep.PassivePerks",
+      "canonical": "equipment::sym_98940946e6db1dd4fd133d1e",
+      "source_id": "sym_98940946e6db1dd4fd133d1e",
+      "readiness": "Not live-ready; concrete upstream candidate only.",
+      "exact_context": {
+        "item": "The Armamentarium",
+        "raw_kind": 33832,
+        "public_hash": 2272644375,
+        "grid_hash": 162125018,
+        "grid_index": 178,
+        "node": 0,
+        "step": 0,
+        "property": 0,
+        "passive_index": 277,
+        "initially_unlocked": false
+      },
+      "source": "ActivePassivePerks resolves node/step/property; stored_metadata gathers only equipped talents, deduplicates at most16 and emits World3.5 signed16 slots. Y2 Armamentarium uses different grid742/passive753 and is not substituted.",
+      "proposed_oracle": "A second grenade-charge/capacity HUD effect is only a candidate hypothesis; source does not yet bind passive277 to that effect. Existing grenade HUD/throw witness supplies a possible recipient, not passive semantics.",
+      "precise_gap": "Recover exact retained installed perk277 name/config/consumer-to-charge association before choosing values or claiming sensitivity. No item grant, perk list mutation, broad asset traversal or runtime is proposed in this review."
+    }
+  ],
+  "fixture_read": {
+    "host": "a7950x",
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-selected-reference-kind-001/trial-002/final.sqlite",
+    "sha256_before_and_after": "980de40111cdaa6a8ba8bdcd0b4b147e74b8a1f7194d44d974e4d3204aef2b20",
+    "mode": "SQLite mode=ro&immutable=1",
+    "quest_rows": [
+      {
+        "key": "60000019d45798ec",
+        "kind": 38747,
+        "public_hash": 386582621,
+        "name": "Retrieve Your Ship",
+        "container": "backpack"
+      },
+      {
+        "key": "60000019d457b348",
+        "kind": 38774,
+        "public_hash": 2983809943,
+        "name": "Talk to Zavala",
+        "container": "inventory"
+      }
+    ],
+    "existing_claim_step_hashes": [
+      80336626,
+      2159896293,
+      4119986712
+    ],
+    "nonzero_choice_hash_receipts": 0,
+    "limit": "Exact stopped fixture only; no global absence claim."
+  },
+  "reuse_dispositions": [
+    {
+      "symbol": "DefaultDyes",
+      "source_id": "sym_b1399e5a905b7bf45ec82dfc",
+      "disposition": "Composition-source adjudication only, no new runtime proposed. Accepted roster Color A/A2 explicitly carried an equal-default instance override, so those images cannot independently prove fallback. The earlier override-removed World restoration has exact wire equality but an insensitive menu surface."
+    },
+    {
+      "symbol": "NativeStatLight",
+      "source_id": "sym_bc1cc48ec561c09c061b89b0",
+      "disposition": "Root190 explicitly has covered_source_ids=[] and retains index0 as held name/source association. BaseWeaponStats removes index0. No invented per-weapon emission or duplicate roster-value trial."
+    },
+    {
+      "symbol": "TalentNodeUpgradeRequest.NodeIndex",
+      "source_id": "sym_16762204c3b54b24c6237d78",
+      "disposition": "Root25 already binds normal Lift request node0 to the parser/DB forwarding route. Existing source adjudication keeps no independent visual ledger row; no new purchase."
+    }
+  ],
+  "excluded": [
+    "Accepted item/roster/World controls and root231 Operation",
+    "Root220 Values actual authored-widget binding remains unresolved",
+    "Channel/root5/header and uninitialized-history gaps have no new recipient evidence",
+    "Cross-lane Clan and LastArray Enabled already assigned; no duplication"
+  ],
+  "subsequent_parent_authorization": "Root directed preparation of the disclosed Titan9759 fixture and ordinary Banshee observation without an extra serving probe/build; runtime host/profile handoff must still be coordinated.",
+  "changes": "New evidence sidecar only; inventories/statuses unchanged."
+}

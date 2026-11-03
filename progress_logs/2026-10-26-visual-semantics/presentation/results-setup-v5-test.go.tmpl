@@ -1,0 +1,101 @@
+package bap
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestVisualResultsCountdownExactQualification(t *testing.T) {
+	request := visualSemanticsProbeRequest{
+		CaseID: visualResultsSetupCase, Action: "setup", Domain: "lifetime",
+		Catalog: "restoration", Registry: storyCommonRegistry, Family: 16, SensorName: "lifetime",
+	}
+	baseline := visualProbeBaseline{
+		Core: &selectedAccountCore{Catalog: "restoration"},
+		Key:  StorySensorKey{storyCommonRegistry, 16, 3},
+	}
+	baseline.Current.Index = 56
+	command, needed, err := visualResultsCountdownPlan(request, baseline, visualResultsLifetimeFixture(), 1234)
+	if err != nil || !needed || command.Name != "lifetime_timer" || command.Family != 17 || command.Role != 1 {
+		t.Fatalf("canonical plan = %#v, needed=%v, error=%v", command, needed, err)
+	}
+	state, ok := command.State.(missionTimerState)
+	if !ok {
+		t.Fatal("countdown did not retain its typed mission wrapper")
+	}
+	terminal, err := terminalMissionCountdown(state.ActivityTimerState)
+	if err != nil || terminal.RemainingTicks != 0 || terminal.SampleTick != 1234 {
+		t.Fatalf("ordinary terminal constructor = %#v, %v", terminal, err)
+	}
+	if _, ok := command.PublicationGuard.(visualProbePublicationGuard); !ok {
+		t.Fatal("countdown lost the captured lifetime publication guard")
+	}
+}
+
+func TestVisualResultsCountdownRejectsOtherScopes(t *testing.T) {
+	request := visualSemanticsProbeRequest{
+		CaseID: visualResultsSetupCase, Action: "setup", Domain: "lifetime",
+		Catalog: "restoration", Registry: storyCommonRegistry, Family: 16, SensorName: "lifetime",
+	}
+	baseline := visualProbeBaseline{
+		Core: &selectedAccountCore{Catalog: "restoration"},
+		Key:  StorySensorKey{storyCommonRegistry, 16, 3},
+	}
+	baseline.Current.Index = 56
+	for _, name := range []string{"catalog", "action", "controller", "scene", "epoch", "state", "sample"} {
+		t.Run(name, func(t *testing.T) {
+			r, b, state, sample := request, baseline, visualResultsLifetimeFixture(), int64(1234)
+			switch name {
+			case "catalog":
+				r.Catalog = "tower"
+			case "action":
+				r.Action = "publish"
+			case "controller":
+				b.Key.Index = 4
+			case "scene":
+				b.Current.Index = 48
+			case "epoch":
+				b.Epoch = 1
+			case "state":
+				state.Phase = ActivityLifetimePlaying
+			case "sample":
+				sample = -1
+			}
+			if _, needed, err := visualResultsCountdownPlan(r, b, state, sample); !needed || err == nil {
+				t.Fatalf("invalid scope accepted: needed=%v, error=%v", needed, err)
+			}
+		})
+	}
+	request.CaseID = "another-ordinary-probe"
+	if _, needed, err := visualResultsCountdownPlan(request, baseline, visualResultsLifetimeFixture(), 1234); needed || err != nil {
+		t.Fatalf("unrelated probe changed: needed=%v, error=%v", needed, err)
+	}
+}
+
+func TestVisualResultsIntentIsExclusiveAndReadable(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "intent", "case.json")
+	record := map[string]any{"case_id": visualResultsSetupCase, "status": "planned"}
+	if err := writeVisualResultsReceipt(path, record); err != nil {
+		t.Fatal(err)
+	}
+	blob, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var parsed map[string]any
+	if err := json.Unmarshal(blob, &parsed); err != nil || parsed["status"] != "planned" {
+		t.Fatalf("unreadable intent: %#v, %v", parsed, err)
+	}
+	if err := writeVisualResultsReceipt(path, map[string]any{"status": "replacement"}); err == nil {
+		t.Fatal("existing intent was overwritten")
+	}
+	after, _ := os.ReadFile(path)
+	if string(after) != string(blob) {
+		t.Fatal("refused overwrite changed original bytes")
+	}
+	if err := writeVisualResultsReceipt(t.TempDir(), record); err == nil {
+		t.Fatal("directory was accepted as a receipt file")
+	}
+}

@@ -52,7 +52,7 @@ uses a `.pb` extension.
 | `0x0a/0x0b` | Generated completion request/response. Common `80801796` response has transport status u16, request token u16, application result4 biased1, signed self-family version32 biased`80000000`, then zero padding4 (9 bytes). Retail success result0 appears as `00 c8 <token> 18 <shifted-version>`. The old `NewGeneratedStatus(token,1)` pseudo-denial still encoded success and invalid padding; normal mutation denials now encode explicit nonzero1/version0 as a preservation policy. Exact D1 failure enum labels remain unrecovered. Token `0x0259` additionally requires a full zero nonce (25 bytes); early `0x01f7`, `0x00ce`, and `0x00cd` responses also have separate typed bodies. See `captures/ps3/analysis/20261014-scattered-pack-loot-producer/followup/0259-completion-contract.json`. |
 | `0x0c/0x0d` | Status-like request/response around key `07bad13f`; response body is normal `00c8`. |
 | `0x7b` | Main resource/record-list carrier. This is the major production-data source, not just a boot gate. |
-| `0x20/0x21` | Notice query / server-supplied dialog response. Empty client request; reply is `00c8` plus protobuf fields: optional UTF-8 body (1), title (2), unused-by-consumer string (3), required template hash (4). `00c82000` means no strings and default template, so no dialog. Static receive-to-UI chain and post-dismissal requery are documented in `notes/server-announcements.md`; nonempty display remains dynamically untested. |
+| `0x20/0x21` | Notice query / server-supplied dialog response. Empty client request; reply is `00c8` plus protobuf fields: optional UTF-8 body (1), title (2), unused-by-consumer string (3), required dialog-record selector (4). `00c82000` means no strings and default template, so no dialog. Native illustrated Title/Body contrasts and the held `bdd0284e` selector association are verified within the scopes in `notes/server-announcements.md`. |
 | `0x15/0x16` | Client sends an identity/capability protobuf-like envelope after `0x21`; server replies plain `00c8`. Retail payload includes duplicated binary identity/capability blobs with PS3/user/build strings. |
 | `0xab` | BAP push/container, not Demonware 210. Handler reads an inner two-byte id, decodes through BAP tables, and inserts a simulation queue event. Retail has later client protobuf-like `0xab` payloads containing session/network/status strings. In Tower no-peer replay, the post-activity `0xab` response is branch-controlling: the May 28 tail graft can steer the client into the captured `0x0068`, `0x12`, repeated `0x2a`, and `0x10 -> 0x11` sequence. The remaining failure is after the activity selected-account terminal/post-terminal path closes, not before this main sequence. |
 | `0x12/0x13` | Client-configuration request/response, named by native `0x008c7f48`. Request is the eight-byte token from SignOn content-envelope field 1; the observed unchanged response is `00c8` plus fields `1 = token`, `2 = 0`. Token internals and field 2 semantics remain unresolved. See [client configuration](packet-structs/0x12-0x13-token-status.md). |
@@ -469,10 +469,10 @@ qualifications; unresolved rows remain explicit:
 
 | Token | Observed role |
 | --- | --- |
-| `0x0192` | Use/consume treasure or reward package; creates inventory item rows and updates p4 summary rows. |
+| `0x0192` | Shared item-use request: bounty/package consumption, weapon dismantle, and material Discard use the same 17-byte layout. `UseItemRequest` retains presence, runtime item key, raw kind and biased count. Supported dispatch is separate: weapon dismantling retires the exact item and publishes salvage; generic material discard remains unsupported. Current controlled evidence and the naming-only correction are recorded in `progress_logs/2026-10-26-visual-semantics/equipment/eq-weapon-dismantle-001-result.json` and `progress_logs/2026-10-26-visual-semantics/equipment/0192-rename-provenance.json`. |
 | `0x0194` | Current v1.24 item-action dispatcher maps action code `6` at row `+0x64` to this wrapper, adjacent to action code `5` -> observed `0x0193 <runtime-key> 00`. Static wrapper-template comparison confirms `0x0194` has the same normalized serializer shape as `0x0193` and stages the same u64 runtime-key argument, so the likely body shape is `0x0194 <runtime-key> 00`. The jump table sits after `cui::c_item_progression_reward_item_container`; unlike `0x0193`, no direct caller outside that action table is currently known. Treat it as a progression/reward item-container action candidate rather than a proven ordinary hover/seen clear. No durable decrypted capture currently sends this token. |
 | `0x0195` | Generic item/container transfer, claim, or receive completion. Vault examples in `20260609-154432` use `u16 token`, `u16 transfer_op`, `u64 item_key`, `7-byte tail`; a postmaster claim in `20260604-192149` uses the same token with a zero item-key slot. Paired server rows update p4 `b5df2907`/`eb4b8439` container state. |
-| `0x0196` | Observed six times in `20260616-161919` as a 17-byte reward/progression acknowledgement body, usually after quest tracking, reward, or accept moments. Most responses are compact `00c8 0196` acknowledgements plus a p4 `0xeb4b8439` selected-character summary row (`len=207` or `224`), but two contexts also create reward item rows: the `16:36:47` response sends p0 `0x30d274d2`, p4 `0xb5df2907`/`0xeb4b8439`, objective row `0x60000019d42416a9`, and runtime rows `0x80cf`/`0x87e7`; the corpus summary reports four selected rows created by `0x0196`. Static current-ELF action codes `8`, `9`, `11`, and `12` in the progression reward item-container table branch here. Treat this as a progression/reward summary or bundle action, not a per-item hover/seen clear. |
+| `0x0196` | Observed Lock/quest Track form: 17 bytes containing `u16 token`, presence bit, `u64 item_key`, raw `u16 kind`, biased signed32 reference flags, and seven zero padding bits. Native `007e12fc` actions8/9 set/clear Lock bit0 and11/12 set/clear Track bit1 from the32-byte reference at `+0x18`. Actual R3 Lock/Unlock and incomplete-quest Track/Untrack requests now use existing owned API mutations and publish current inventory before success. Padlock/green tracking markers persist through ordinary reopen and same-character reselection; both states restore through ordinary actions. Explicit tracking preference wins over the legacy quest-reference fallback in API and native projection. See `progress_logs/2026-10-26-visual-semantics/equipment/track001/result008.json`. Older reward-timed hardware occurrences do not establish a general acknowledgement meaning or authorize unknown flag/target operations. |
 | `0x0259` | Generic physical world-loot pickup, 19 bytes: token16, category+1 (4 bits), biased source serial32, source character64, biased allocation ID32, zero padding4. Selected-character field10/schema `80801701` holds64 source-bound records (`80801829`); the client matches a local death/source-position ring and creates physical categories3/5. Hardware shows an ordinary kill, two allocations, two real pickups and two slot clears. This mechanism is independent of mission scripting. Scattered Pack uses a separately declared Shiplink drop/consumption policy; a live Shiplink trial and retail RNG are separate limits. See `captures/ps3/analysis/20261014-scattered-pack-loot-producer/`. |
 | `0x02bd` | Large settings/UI-state write. Helmet toggle pair differed by one byte in the client body and produced small p0/p4 deltas. |
 | `0x02be` | Large refresh/poll-like generated request; appears during startup and often near `0x02bd`, but also independently. |
@@ -587,6 +587,22 @@ Current inventory item-row model:
   `9a96/60000019d42416a6/80c88000000100` for armor withdrawal. Deposits carry
   the moved item key in the `b5df2907` delta; withdrawals carry it in the
   `eb4b8439` delta.
+- Ordinary General Vault actions on Weapon Parts emit `0x0195` selectors
+  `0x9a97` for Take and `0x9a85` for Store. The reconstructed server's Take
+  and Store paths were verified with one owned stack: account reference 128
+  and selected material reference 0 moved in opposite directions before each
+  successful completion. Ordinary drawer refresh showed the stored item with
+  Take; withdrawal produced its acquisition notice and carried Materials icon.
+  Immediate counters/tooltips remained cached in this run. Neighboring selectors
+  are not inferred. See
+  `progress_logs/2026-10-26-visual-semantics/equipment/categories001/general-and-temporary-native-proof006.json`.
+- Special weapon Store uses the distinct selector `0x9a83`; Special Take uses
+  `0x9a98`, shared with the observed Primary withdrawal. Both directions were
+  verified on one disclosed Preacher Mk. 11 fixture after the source-qualified
+  discovery prerequisite, with its previous discovery override restored afterward.
+  The current Go constant is `InventoryWithdrawWeapon`; this does not establish
+  a Heavy weapon consumer. See
+  `progress_logs/2026-10-26-visual-semantics/equipment/categories001/special-vault-native-proof007.json`.
 - The same `0x0195` token appears in the postmaster claim capture
   `captures/ps3/traffic/20260604-192149`: request
   `01959495000000000000000096158000000100` produced p4 `b5df2907`/`eb4b8439`
@@ -635,10 +651,15 @@ Current inventory item-row model:
   investment data rather than the BAP runtime item row.
 - Static RE identifies the compact-kind resolver as the active investment
   manager table `0x80a5f241`, not the older `0x80aaNNNN` correlation.
-  Manager vfunc `+0xb4` (`0x001d0b68`) resolves manager root `0x80a58000` and
-  reads `root+0x144`; manager vfunc `+0x1fc` (`0x001cca50`) indexes the
+  The named wrapper `0x80a58000` selects inner root `0x80a58001` at raw `+0x08`;
+  the manager's virtual slot `+0x04` resolves that inner root. Manager vfunc
+  `+0xb4` (`0x001d0b68`) reads its `+0x144`; manager vfunc `+0x1fc`
+  (`0x001cca50`) indexes the
   resulting table as `(public_hash, zero, investment_item_row_tag)` entries.
   Entry index `idx` maps to raw BAP kind `idx | 0x8000`.
+  Exact wrapper/inner extraction and native-hop provenance are retained in
+  `progress_logs/2026-10-26-visual-semantics/infrastructure/equipment-inner-globals-receipt.json`
+  and `progress_logs/2026-10-26-visual-semantics/equipment/re-world-stats-001/source-review.json`.
 - Important active-table controls: Khvostov is decoded index `0x0e0e` / raw
   `0x8e0e` / public hash `0x1cba8a98`; Gjallarhorn is decoded index `0x0825`
   / raw `0x8825` / public hash `0x4bf4be3f`; public hash `0x6873ae9c` maps to
@@ -1103,12 +1124,18 @@ Top-level schema fields:
 
 | Field | Row offset | Type | Nested handle | Meaning |
 | --- | --- | --- | --- | --- |
-| 0 | `0x08` | u64 | - | character key |
-| 1 | `0x0c` | nested | `0x808017fc` | race, gender, class |
-| 2 | `0x30` | nested | `0x8080181a` | compact appearance/customization-like block |
-| 3 | `0x68` | nested | `0x80801755` | play-time/history metadata |
-| 4 | `0x930` | nested | `0x80801855` | level, loadout and cached stats |
-| 5 | `0x84` | nested/ref | `0x80801923` | hash/ref or generated/repeated-like metadata |
+| 0 | `0x00` | u64 | - | character key |
+| 1 | `0x08` | nested | `0x808017fc` | identity byte fields |
+| 2 | `0x0c` | nested | `0x8080181a` | appearance/customization block |
+| 3 | `0x30` | nested | `0x80801755` | optional resource scalars; native meanings unqualified |
+| 4 | `0x68` | nested | `0x80801855` | build: level, effective rank, Light and equipment/stats |
+| 5 | `0x930` | nested | `0x80801923` | separate trailing metadata |
+
+[The exact descriptor correction](../progress_logs/2026-10-26-visual-semantics/environment/activity-times-source020/source-path020.json)
+places `80801755` separately at selected `80801714.field9/+3b98`. The current
+server writes elapsed counters and Unix seconds, with no recovered native clock,
+playtime/history, level or UI meaning. The earlier mutation addresses above
+remain observations of that run, not evidence assigning a role to this block.
 
 The visible power offsets do not appear as direct fixed fields in this root;
 they likely arrive through generated/repeated substructure handling or cached
@@ -1282,3 +1309,21 @@ See [quest-reward-execution.md](quest-reward-execution.md) for package layouts,
 request examples, authorized bindings and evidence limits. Quest reward claims
 filter stale captured rows and send one live deletion after inventory projection;
 retries do not emit a second deletion of the absent quest item.
+
+The October 28 ordinary Zavala observation recorded one `0x0388` tuple
+`9/28/0/113` after the **Talk to Zavala / Accept Titan Gear** dialog. The
+inventory publication and success completion preceded a later activity-stream
+cleanup rejection. An ordinary reconnect then showed the committed **Mark of
+Lost Charge** in the carried inventory, without repeating the action. This is
+an exact-value EventIndex/source association, with no independent selector
+contrast or immediate completed-reward UI claim. See the
+[scoped result](../progress_logs/2026-10-26-visual-semantics/equipment/eq-zavala-vendor-event-001-result.json).
+
+That Tower leave also sent a kind-5 `C1a` purge matching the preceding
+whole-written kind-4 `S17` claim. The shared departure handler now preserves
+copied claims only from the departing source's committed release and attaches
+them only after successful leave. A matching terminal purge is consumed without
+output or restored authority, under the existing owner, token, generation and
+replacement-admission guards. The separate Results cleanup path is retained.
+[Fixture and race checks](../progress_logs/2026-10-26-visual-semantics/equipment/re-zavala-vendor-event-001/departure-cleanup-build-receipt001.json)
+cover the correction; the inventory reconnect did not exercise that fixed tail.

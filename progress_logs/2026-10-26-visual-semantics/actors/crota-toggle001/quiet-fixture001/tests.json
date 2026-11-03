@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "/usr/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-crota-toggle001/quiet001/overlay.json",
+    "./v2/internal/bap",
+    "-run",
+    "^TestPrivate(QuietCrota|CrotaToggle)",
+    "-count=1",
+    "-v"
+  ],
+  "cwd": "/tmp/d1-general-vault-take001/combined-source003",
+  "started": 1793506908.8837647,
+  "finished": 1793506954.2343667,
+  "returncode": 0,
+  "env": {
+    "GOMAXPROCS": "2",
+    "CGO_ENABLED": "0",
+    "CROTA_TOGGLE_NATIVE_OUTPUT": "/tmp/d1-crota-toggle001/quiet001/native-records.json"
+  }
+}

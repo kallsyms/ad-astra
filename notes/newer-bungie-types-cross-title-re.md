@@ -283,12 +283,12 @@ candidates, not proved renames:
 | --- | --- | --- |
 | `+0x54 field54` | biased 10-bit activity-specific value | insertion-point index or activity-local initial-slice index |
 | `+0x58 spawnPointIdentifierHash` | Tower empty; Highway resolves to `spawn_highway_ch1` | initial spawn-point name |
-| `+0x5c field5c` | activity-specific 32-bit hash/value | initial slice-set name or initial phase name |
+| `+0x5c activityResourceChecksum` | D1 compares the resolved asset's role-specific checksum | earlier phase/slice-name guess superseded by native validation |
 
-A runtime trace at the D1 slice-transition sink should record all three prefix
-members and the active bubble hash. The newer schema has reduced the useful
-candidate set substantially, but does not justify renaming `+0x54` or `+0x5c`
-yet.
+A runtime trace at the D1 slice-transition sink can still record the prefix
+members and active bubble hash. The newer schema alone does not name `+0x54`.
+The separate D1 [checksum validation](global-activity-state.md) now substantiates
+`+0x5c` independently of these cross-title candidates.
 
 ## World Time Ownership
 
@@ -310,14 +310,16 @@ Therefore the best current name for D1
 `GlobalActivityStateDecoded1624 +0x520` is
 `worldserverTimeSecondsSince1970`. D1 capture timing still proves the value is
 sampled within roughly two seconds of fresh Tower instance creation, but that
-does not make creation time its semantic type. A frozen replay still freezes a
-server-owned absolute-time input and can therefore plausibly freeze a
+does not make creation time its semantic type. A frozen replay holds a
+server-owned absolute-time input constant. The later D1 consumer review
+recovers an estimate of absolute server seconds and an immediate caller that
+forms a repeating phase; the actual supplied period and content binding remain
+unknown. Neither cross-title clock naming nor that D1 caller proves a
 time-of-day choice.
 
-This cross-title evidence strengthens the main/universe-server side of the
-Tower-lighting model. It does not yet prove the D1 rendering sink or whether
-the value is used directly, quantized into a sky phase, or mixed into a shared
-world-controller seed.
+This cross-title evidence supports the absolute-clock naming. The D1 rendering
+sink and any relation to sky phase or a shared world-controller seed remain
+unresolved. See the current conclusion in `notes/tower-time-of-day-static-re.md`.
 
 ## Unlocks, Activity Actions, And Persistence
 

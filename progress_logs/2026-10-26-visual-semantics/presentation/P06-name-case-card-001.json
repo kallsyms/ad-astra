@@ -1,0 +1,180 @@
+{
+  "case_id": "P06-participation-name-001",
+  "status": "qualified_UI_case_card; private_adapter_not_yet_published",
+  "semantic_id": "ParticipationMember.DisplayName",
+  "ast_id": "sym_161856bac480371817069003",
+  "qualified_surface": "Presentation client native Roster/FIRETEAM self row, with both peers independently listed under GAME.",
+  "qualified_binding": {
+    "session_id": "main-1a2fab6f-a206-4406-8699-81f7c24f3be2",
+    "account": "presentation-shared",
+    "account_key": "4000000107bad13f",
+    "character_key": "200000010ef35ec8",
+    "member_slot": 0,
+    "source_ip": "172.30.236.21"
+  },
+  "restart_rule": "Rebind every session/lifetime/writer guard from the next actual admission; these historical identifiers do not authorize a future publication.",
+  "producer": "ownedParticipationRoster baseline -> deep copied ParticipationRoster slot0.DisplayName -> SelectedActivityDelta{Roster:&copy} -> selectedSessionResourceMessages(ctx,delta,false) -> ordinary enqueue/writer under resourcePublishMu",
+  "width": "17 UTF-16 units including trailing NUL; each scalar biased by0x8000",
+  "states": [
+    {
+      "phase": "original",
+      "name": "RPCS3_7KCJ0UIUcU",
+      "utf16_units": [
+        82,
+        80,
+        67,
+        83,
+        51,
+        95,
+        55,
+        75,
+        67,
+        74,
+        48,
+        85,
+        73,
+        85,
+        99,
+        85,
+        0
+      ]
+    },
+    {
+      "phase": "A1",
+      "name": "P06 ALPHA",
+      "utf16_units": [
+        80,
+        48,
+        54,
+        32,
+        65,
+        76,
+        80,
+        72,
+        65,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "B",
+      "name": "P06 BETA",
+      "utf16_units": [
+        80,
+        48,
+        54,
+        32,
+        66,
+        69,
+        84,
+        65,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "A2",
+      "name": "P06 ALPHA",
+      "utf16_units": [
+        80,
+        48,
+        54,
+        32,
+        65,
+        76,
+        80,
+        72,
+        65,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "cleanup",
+      "name": "RPCS3_7KCJ0UIUcU",
+      "utf16_units": [
+        82,
+        80,
+        67,
+        83,
+        51,
+        95,
+        55,
+        75,
+        67,
+        74,
+        48,
+        85,
+        73,
+        85,
+        99,
+        85,
+        0
+      ]
+    }
+  ],
+  "guards": [
+    "exact main session/account/selected character/resource parent+child/member slot/account key",
+    "expected predecessor name and unchanged other roster fields/members",
+    "request deadline and exclusive case ID",
+    "planned receipt before enqueue; ordinary writer completion receipt separately",
+    "no blind retry after uncertain enqueue/write",
+    "fresh observed movement between short blocks"
+  ],
+  "native_reader": {
+    "transport": "S7B Resource",
+    "parent": 4,
+    "account_key": "4000000107bad13f",
+    "token": "0xeb4b8439",
+    "child_key": "200000010ef35ec8",
+    "schema": "80801714",
+    "path": "field7 participation8080193c -> field1 network -> field1 roster80801927 -> field0 members[20]808016d7 -> member0 field2 name[17]biased16",
+    "start_bit": "bit0 of exact child body, no S05 authority wrapper"
+  },
+  "capture_plan": [
+    "Open qualified native roster; capture original row.",
+    "A1/B/A2: same open surface, short settle, exact unique full frames and actual packet timing/field joins.",
+    "Same-value unchanged-input control if reopening is needed; do not treat empty or latched UI as proof of no effect.",
+    "Observer captures the subject nameplate and GAME row as consumer separation controls, with exact identity unchanged.",
+    "Final original cleanup; verify row text and actual original field payload restored."
+  ],
+  "hold_fixed": [
+    "RPCN online ID",
+    "account DB DisplayName",
+    "JoiningPlayer/PeerAdmission/Director PeerName",
+    "other member fields and rows",
+    "character/equipment/emblem",
+    "party admission/privacy",
+    "world/player Team/clan strings"
+  ],
+  "limits": [
+    "Self FIRETEAM row proof does not establish a peer fireteam membership or remote-nameplate consumer.",
+    "ASCII contrast does not validate Unicode/truncation behavior.",
+    "Projected diagnostic names are not naturally earned/persistent account state.",
+    "Shared Tower fixture does not causally validate Config.SharedTower."
+  ],
+  "ownership": {
+    "server_and_enqueue": "environment",
+    "presentation_client_and_case_readers": "presentation",
+    "pair_profile_network": "infrastructure"
+  }
+}

@@ -87,7 +87,7 @@ func TestGuardianContinuationAndMixedSnapshotDemandSurviveReplacement(t *testing
 		t.Fatal(err)
 	}
 	old.towerBubble.current = &bubbleReference{Index: 104, Ordinal: 104, Hash: EmptyDefinitionHash, Kind: 1}
-	old.selectedCore.Globals.InsertionPoint = 104
+	old.selectedCore.Globals.ReferenceIndex = 104
 	old.restorationSent = map[string]bool{"guardian-gameplay-current": true}
 	old.outbound = make(chan outboundBatch, 1)
 	conn := &storyPartialWriteConn{}

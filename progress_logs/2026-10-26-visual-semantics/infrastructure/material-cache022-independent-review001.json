@@ -1,0 +1,55 @@
+{
+  "id": "material-cache022-independent-review001",
+  "reviewer": "visual_identity_completion",
+  "verdict": "PASS for bounded read-only cache/receiver diagnostic; no new dynamic or visual grade",
+  "source_proof": {
+    "path": "equipment/re-item-dye-channel-001/material-consumer004/cache-reference-receiver-source022.json",
+    "sha256": "cd10d5de21069c5c480518ad7507ba3dd1938215f72cb6c38557c9086e478df6"
+  },
+  "file_pins": [
+    {
+      "path": "equipment/re-item-dye-channel-001/material-consumer004/read_material_cache022.py",
+      "sha256": "289282609bb2cfd48cf1754e99ddaeb433c45d4d5289f8b72dd2ed22e315d74a"
+    },
+    {
+      "path": "equipment/re-item-dye-channel-001/material-consumer004/check_material_cache022.py",
+      "sha256": "71da64333419f4d43ca2c7d35cc98e395e24683fbc028ba05a9619bacf404a27"
+    },
+    {
+      "path": "equipment/re-item-dye-channel-001/material-consumer004/read_player_gear_registry021.py",
+      "sha256": "d6b484001c1edde9076d9a7159813207fe81485c243ba17e93085b347db56638"
+    },
+    {
+      "path": "equipment/re-item-dye-channel-001/material-consumer004/generic-object-pool-guard-source021.json",
+      "sha256": "f55bde64208b5d159c88638cdf7f72f453b8e3128a362b6be1b09118f8082cea"
+    }
+  ],
+  "pristine_check": {
+    "ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "spans": 19,
+    "bytes": 3192,
+    "all_raw_bytes_and_hashes_match": true
+  },
+  "independent_execution": {
+    "command": "python3 -m unittest discover -s progress_logs/2026-10-26-visual-semantics/equipment/re-item-dye-channel-001/material-consumer004 -p check_material_cache022.py",
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "runtime_calls_or_controls": 0
+  },
+  "findings": [
+    "00116a88 returns the service table pointer-cell; dereference gives the exact known player-cache object. Prefix index+1 matches the one-based small reference; primary count/ID guard excludes fallback IDs beginning257. Retirement clears the same retained pointer-cell slot.",
+    "Cache pool is independent of component/registration pools. Capacity19/payload120/alignment4, counter outside payload, facade/free count/bitmap, own identity and reconstructed full token are checked before reading one exact occupied model entry. Signed/normal token vectors are covered separately.",
+    "The eight common selectors and five ordered cache handles match004c8168/004c5ce4 offsets. All inputs remain in output; absent, empty-wrapper and other-type results do not become palette or visible-part claims. Authored category0..3 is enforced; unsigned extraction refuses signed-negative byte values too.",
+    "Loaded metadata80aa9a13/class80801b4f and owned-chain root equality qualify the exact interface. Native00292fa0 adds the slot3c this adjustment before direct/virtual slot38 OPD dispatch; reader requires0066d028/TOC01891798. Prefix/count and up to16 source-stride part records remain diagnostics.",
+    "Read022 reuses frozen021 process/registration/component/entity/root generations and retains all candidates. One overall3s SIGALRM and combined196608B budget bracket the continuation; every newly read word is retained/rechecked and final process identity must equal the original.",
+    "Root runtime+10 remains unclassified, and is not used as a size or a root-token predicate. Root/child prefix distinctions and old020 unlocalized refusal remain held."
+  ],
+  "limits": [
+    "No native process, controller, memory read/write, guest call, server build or runtime action by the reviewer.",
+    "Arena limits and16-part ceiling are diagnostic refusal bounds, not universal native allocation capacities.",
+    "No attribution of the type0 candidate/cache/material records to the visible Character avatar, body part, final draw or Channel visual effect.",
+    "This diagnostic reader is not a new prerequisite or runtime gate for the separately qualified single-field Channel contrast."
+  ],
+  "source_or_helper_edits_by_reviewer": false
+}

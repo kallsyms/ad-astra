@@ -1,0 +1,72 @@
+{
+  "status": "Not applicable: no requested-world acquisition; no Ready grade or field treatment",
+  "raw_original": {
+    "host": "a7950x",
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/identity/paired-public-inspect495/evidence/subject/client/ready104.jsonl",
+    "storage": "Owner RAM-backed evidence; full495 preservation remains with identity",
+    "bytes": 545692,
+    "sha256": "d8980a4a6469a6f708b050bf8a2bd40ef712a6395d0995282f67879b8754434f",
+    "mtime_ns": 1793647880492141401,
+    "first_unix": 1793647790.494127,
+    "last_sample_unix": 1793647880.4806643,
+    "process": [
+      69,
+      182273258
+    ],
+    "source_sha256": "c5052e763dc70115b3e3b9cb6d6470e57cb4b7b42800080b7fad37acc2cda231",
+    "observations": 1756,
+    "all_refusals": true
+  },
+  "selected_originals": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/world-member-ready104/selected-observations104.jsonl",
+    "sha256": "1bd506e2a3f461d40d318d9913bc215e82a6cda1aeb4f2f435a18981e4a8946c",
+    "lines": [
+      "first original observation",
+      "last original observation",
+      "original final completed receipt"
+    ]
+  },
+  "observed_context": "Identity owner reports both clients stayed in Orbit because the normal Tower flow missed SetDestination; no actual world acquisition during104. Subject later had unchanged frames/stale main0 traffic, while observer remained healthy. These are contextual facts, not causal attribution.",
+  "runtime_observations": {
+    "source_and_process_fences_completed": true,
+    "samples": 1756,
+    "qualified": 0,
+    "possible_ready_intervals": 0,
+    "refusals": {
+      "requested-member group selector not initialized": 1756
+    },
+    "writes": 0,
+    "guest_calls": 0
+  },
+  "trace_timing": {
+    "host": "a7950x",
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/identity/paired-public-inspect495/server/active-traces495/decrypted_bap.jsonl",
+    "prefix_through_frame": 621,
+    "prefix_bytes": 378815,
+    "prefix_sha256": "04e79c45127c4f56a315336779a182a35ac0084f45b2c0640d89f409af68824e",
+    "client_request": {
+      "frame": 620,
+      "connection": 0,
+      "id": 250,
+      "unix": 1793647859.119025
+    },
+    "server_reply": {
+      "frame": 621,
+      "connection": 0,
+      "id": 251,
+      "unix": 1793647859.1191752
+    },
+    "first_sample_before_last_reply_seconds": 68.62504816055298,
+    "last_sample_after_last_reply_seconds": 21.361489057540894,
+    "final_file_write_after_last_reply_seconds": 21.372966051101685,
+    "owner_stale_check_unix": 1793648101.953,
+    "stale_check_after_last_sample_seconds": 221.4723358154297,
+    "precision": "Sample times are embedded originals. The final completed receipt has no embedded wall time; final-file mtime is the file-write witness, not an exact process-exit timestamp."
+  },
+  "disposition": "Keep104 OFF further495 recovery/Inspect, as root directed. Do not restart/poll in Orbit. Future optional recording needs an explicit actual membership/request-group-selector acquisition event and a smaller known interval/read budget.",
+  "limits": [
+    "No Ready=false interpretation from uninitialized cache, broad no-effect/no-endpoint conclusion, branch execution or native field grade.",
+    "Read-only sampling overlapped the last heartbeat; neither overlap nor later stall proves causality or excludes a contribution. No further live PINE/control calls were made for this analysis.",
+    "Core Inspect recovery does not wait for this side check. No source, inventory, ledger or aggregate changes."
+  ]
+}

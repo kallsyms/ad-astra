@@ -1,0 +1,174 @@
+{
+  "baseline_db_sha256": "e8975cecd80cd0d6f971a29495de9ebbde8877906d118373e9f37448f50ae9e3",
+  "prepared_db_sha256": "9bcdf5640c144f2f741025352a290d4c5bd7d6795dd1bae86517cebef2565087",
+  "changed_tables": [
+    {
+      "table": "account_offers",
+      "before_count": 1,
+      "after_count": 1,
+      "removed_or_changed_rows": 1,
+      "added_or_changed_rows": 1
+    },
+    {
+      "table": "activity_awards",
+      "before_count": 0,
+      "after_count": 2,
+      "removed_or_changed_rows": 0,
+      "added_or_changed_rows": 2
+    },
+    {
+      "table": "activity_checkpoints",
+      "before_count": 0,
+      "after_count": 1,
+      "removed_or_changed_rows": 0,
+      "added_or_changed_rows": 1
+    },
+    {
+      "table": "characters",
+      "before_count": 1,
+      "after_count": 1,
+      "removed_or_changed_rows": 1,
+      "added_or_changed_rows": 1
+    },
+    {
+      "table": "game_events",
+      "before_count": 2066,
+      "after_count": 2067,
+      "removed_or_changed_rows": 0,
+      "added_or_changed_rows": 1
+    },
+    {
+      "table": "game_instances",
+      "before_count": 9,
+      "after_count": 10,
+      "removed_or_changed_rows": 0,
+      "added_or_changed_rows": 1
+    }
+  ],
+  "unchanged_tables": [
+    "account_announcements",
+    "account_currencies",
+    "account_history",
+    "account_preferences",
+    "account_weekly_award_counts",
+    "accounts",
+    "activity_pending_rewards",
+    "activity_pending_stack_awards",
+    "activity_sessions",
+    "api_authorizations",
+    "api_imported_items",
+    "api_item_state",
+    "bounty_claims",
+    "bungie_account_imports",
+    "bungie_imports",
+    "bungie_item_receipts",
+    "character_equipment",
+    "character_inventory_state",
+    "containers",
+    "debug_events",
+    "game_event_receipts",
+    "game_participants",
+    "imported_activity_access",
+    "imported_progressions",
+    "imported_quest_history",
+    "item_plugs",
+    "item_talent_state",
+    "item_talent_upgrades",
+    "item_visual_state",
+    "items",
+    "login_session_keys",
+    "login_sessions",
+    "native_activity_results",
+    "quest_acquisitions",
+    "quest_fact_receipts",
+    "quest_loot_allocations",
+    "quest_loot_counters",
+    "quest_loot_pickups",
+    "quest_progress",
+    "quest_progress_events",
+    "quest_purchase_requests",
+    "quest_reward_claims",
+    "quest_vendor_requests",
+    "resource_sequences",
+    "reward_progression_layouts",
+    "reward_progressions",
+    "rpcn_identities",
+    "runtime_key_high_water",
+    "schema_migrations",
+    "selected_item_references",
+    "sqlite_sequence",
+    "vendor_purchases",
+    "weekly_award_claims"
+  ],
+  "history_changes": [
+    {
+      "slot": 296,
+      "before": 1,
+      "after": 3
+    },
+    {
+      "slot": 481,
+      "before": 1,
+      "after": 3
+    }
+  ],
+  "ordinary_checkpoint_legacy_projection_changes": [
+    {
+      "slot": 477,
+      "before": null,
+      "after": 3
+    },
+    {
+      "slot": 478,
+      "before": null,
+      "after": 3
+    },
+    {
+      "slot": 479,
+      "before": null,
+      "after": 3
+    },
+    {
+      "slot": 480,
+      "before": null,
+      "after": 3
+    },
+    {
+      "slot": 481,
+      "before": null,
+      "after": 7
+    },
+    {
+      "slot": 482,
+      "before": null,
+      "after": 3
+    }
+  ],
+  "offer_changes": [
+    {
+      "slot": 222,
+      "before": 2,
+      "after": 3
+    }
+  ],
+  "other_profile_fields_equal": true,
+  "other_character_columns_equal_except_timestamp": true,
+  "checkpoint_rows": [
+    {
+      "character_id": "titan-light8",
+      "activity": "crotas-end",
+      "period_start": 1793091600,
+      "ordinal": 4,
+      "instance_id": "actors-council-shield-offline-fixture001",
+      "launch_started_at": 1793095975780822204
+    }
+  ],
+  "integrity": "ok",
+  "foreign_key_issues": [],
+  "native_history106_107": [
+    1,
+    1
+  ],
+  "unearned_fixture": true,
+  "audit_note": "The first read-only audit refused an assumption that unlock_flags would remain empty. The ordinary checkpoint API materializes477..482 as3/7; these exact expected source-policy cochanges are recorded rather than hidden."
+}

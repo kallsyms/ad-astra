@@ -1,0 +1,176 @@
+--- native_reader002.py@081
++++ native_reader002.py@082
+@@ -33,16 +33,21 @@
+ 
+ 
+ def resolve_resource(client, handle):
+-    """The catalog's native pool formula, including unsigned32 subtraction."""
++    """0020f878..c4: signed pool selection and unsigned32 subtraction."""
+     if not 0 <= handle < 0xFFFFFFFF:
+         raise RuntimeError("invalid native resource handle")
+     root = client.read("read32", 0x01896D50)
+     if not 0x10000 <= root < 0x80000000 - 4:
+         raise RuntimeError("invalid native resource root")
+     tables = client.read("read32", root)
+-    if not 0x10000 <= tables < 0x80000000 - 65536:
++    if not 0x10000 <= tables < 0x80000000 - 0x100000:
+         raise RuntimeError("invalid native resource root")
+-    table = tables + ((handle >> 13) & 0x3FF) * 64
++    # srawi precedes srwi/or/and. High-bit definition references therefore
++    # select a wider table range than positive runtime resource handles.
++    signed_handle = handle if handle < 0x80000000 else handle - 0x100000000
++    shifted = (signed_handle >> 13) & 0xFFFFFFFF
++    table_index = shifted & ((shifted >> 18) | 0x3FF)
++    table = tables + table_index * 64
+     data = client.read("read32", table + 0x10)
+     size, mask = words(client, table + 0x30, 2)
+     if not 0x10000 <= data < 0x80000000 or not 0 < size <= 1 << 20:
+--- read_command_buffer078.py@081
++++ read_command_buffer078.py@082
+@@ -13,8 +13,8 @@
+ NAME = 0xED8750E2
+ 
+ 
+-def pointer(value, size):
+-    if value % 4 or not 0x10000 <= value <= 0x70000000 - size:
++def pointer(value, size, upper=0x70000000):
++    if value % 4 or not 0x10000 <= value <= upper - size:
+         raise RuntimeError("dispatch typed pointer outside its bounded address space")
+     return value
+ 
+@@ -49,7 +49,10 @@
+         definition_handle, definition_offset, _ = actor["resource_prefix"]
+         if not 0 <= definition_offset < 1 << 20:
+             raise RuntimeError("dispatch definition offset exceeds the controller bound")
+-        definition = pointer(self.resolve(client, definition_handle) + definition_offset, 0x30)
++        # The definition is file-backed, unlike the following runtime heaps.
++        # Keep the resolver's address bound for this exact reference only.
++        definition = pointer(self.resolve(client, definition_handle) + definition_offset,
++                             0x30, upper=0x80000000)
+         reference_key = client.read("read32", definition + 0x24)
+         mask_index = client.read("read32", definition + 0x2C)
+         self.diagnostic["definition_reference"] = dict(address=definition, key=reference_key,
+@@ -83,9 +86,14 @@
+         authority_index = client.read("read16", sensor + 0x2C)
+         self.diagnostic["authority_location"] = dict(size=authority_size, relative=relative,
+                                                       registry_index=authority_index)
+-        if authority_size != AUTHORITY_BYTES or authority_index != index:
+-            raise RuntimeError("incoming authority size or registry ownership changed")
+-        authority = pointer(registry + relative, AUTHORITY_BYTES)
++        if authority_size != AUTHORITY_BYTES or not 0 < authority_index <= 1024:
++            raise RuntimeError("incoming authority size or registry index changed")
++        # 001de520 uses the namespace carried by this exact bound sensor.
++        # It need not equal the selected namespace used by provider lookup.
++        authority_location = pointer(0x01917100 + header[0] +
++                                     authority_index * header[2] + 0x30, 4)
++        authority_registry = pointer(client.read("read32", authority_location), 0x510)
++        authority = pointer(authority_registry + relative, AUTHORITY_BYTES)
+         logical = dict(definition_handle=definition_handle, definition_offset=definition_offset,
+                        reference_key=reference_key, mask_index=mask_index, provider_key_index=key_index,
+                        provider_handle=provider_handle, authority_size=authority_size,
+@@ -93,6 +101,8 @@
+         if self.expected is not None and logical != self.expected:
+             raise RuntimeError("dispatch logical binding changed")
+         return dict(logical=logical, registry=registry, registry_location=location,
++                    authority_registry=authority_registry,
++                    authority_registry_location=authority_location,
+                     definition=definition, provider=provider, authority=authority,
+                     resource=actor["resource_address"], sensor=sensor)
+ 
+@@ -150,7 +160,8 @@
+             self.expected = before["logical"]
+         return dict(read_start_unix=started, read_end_unix=time.time(),
+                     logical=before["logical"], addresses={key: before[key] for key in
+-                        ("registry", "definition", "provider", "authority", "resource", "sensor")},
++                        ("registry", "definition", "provider", "authority", "resource", "sensor",
++                         "authority_registry", "authority_registry_location")},
+                     value=first, final_mask_words=[last["mask844_word"], last["mask850_word"]])
+ 
+ 
+--- test_command_buffer078.py@081
++++ test_command_buffer078.py@082
+@@ -4,6 +4,7 @@
+ 
+ from read_command_buffer078 import CommandBufferReader, NAME, sample_with_dispatch
+ from read_scalar002 import IncoherentRead
++from native_reader002 import resolve_resource
+ 
+ 
+ class Memory:
+@@ -24,6 +25,31 @@
+     def put(self, address, values):
+         for index, value in enumerate(values):
+             self.values["read32", address + index * 4] = value
++
++
++class ResourceResolverTests(unittest.TestCase):
++    def test_signed_definition_reference_uses_native_wider_table(self):
++        # Independent PPC-derived operands: 0x80cc2001 -> srawi13 fffc0661,
++        # srwi18 3fff, and-with(3fff|3ff) gives index661, slot1.
++        memory = Memory()
++        memory.values["read32", 0x01896D50] = 0x20000
++        memory.values["read32", 0x20000] = 0x30000
++        table = 0x30000 + 0x661 * 64
++        memory.values["read32", table + 0x10] = 0x10000000
++        memory.put(table + 0x30, [0x100, 0xFFFFFFFC])
++        memory.values["read32", 0x10000108] = 0x20
++        self.assertEqual(resolve_resource(memory, 0x80CC2001), 0x100000E0)
++        self.assertNotIn(("read32", 0x30000 + 0x261 * 64 + 0x10), memory.calls)
++
++    def test_positive_runtime_reference_retains_existing_table_and_slot(self):
++        memory = Memory()
++        memory.values["read32", 0x01896D50] = 0x20000
++        memory.values["read32", 0x20000] = 0x30000
++        table = 0x30000 + 1 * 64
++        memory.values["read32", table + 0x10] = 0x60000000
++        memory.put(table + 0x30, [0x40, 0xFFFFFFFC])
++        memory.values["read32", 0x60002208] = 0x100
++        self.assertEqual(resolve_resource(memory, 0x2088), 0x60002100)
+ 
+ 
+ class CommandBufferTests(unittest.TestCase):
+@@ -80,6 +106,35 @@
+         self.assertEqual(first["logical"], second["logical"])
+         self.assertNotIn("scalar_applied", second)
+ 
++    def test_file_backed_definition_can_exceed_runtime_heap_ceiling(self):
++        self.definition = 0x72200A64
++        self.locations[0x80CC2001] = 0x72200000
++        self.memory.values["read32", self.definition + 0x24] = 0xD420FC29
++        self.memory.values["read32", self.definition + 0x2C] = 2
++        self.assertTrue(self.reader().read()["value"]["dispatch_gate"])
++        self.locations[0x2088] = 0x72250000
++        with self.assertRaisesRegex(RuntimeError, "typed pointer"):
++            self.reader().read()
++
++    def test_authority_uses_its_sensor_namespace_and_retains_that_binding(self):
++        other_registry = 0x60108000
++        other_authority = other_registry + 0x13580
++        self.memory.values["read16", self.sensor + 0x2C] = 346
++        location = 0x01917100 + 0x100 + 346 * 0x40 + 0x30
++        self.memory.values["read32", location] = other_registry
++        for (operation, address), value in list(self.memory.values.items()):
++            if self.authority <= address < self.authority + 0x908:
++                self.memory.values[operation, other_authority + address - self.authority] = value
++        reader = self.reader()
++        observed = reader.read()
++        self.assertEqual(observed["logical"]["authority_registry_index"], 346)
++        self.assertEqual(observed["addresses"]["registry"], self.registry)
++        self.assertEqual(observed["addresses"]["authority_registry"], other_registry)
++        self.assertTrue(observed["value"]["dispatch_gate"])
++        self.memory.values["read16", self.sensor + 0x2C] = 345
++        with self.assertRaisesRegex(RuntimeError, "logical binding changed"):
++            reader.read()
++
+     def test_both_mask_bits_are_required_and_false_is_retained(self):
+         for first, second, wanted in [(0, 0, False), (4, 4, False), (4, 0, True)]:
+             with self.subTest(first=first, second=second):
+@@ -146,7 +201,7 @@
+         for address, operation, replacement in [
+                 (self.registry + 0x10, "read32", 0x12345678),
+                 (self.registry + 0x14, "read32", 0xFFFFFFFF),
+-                (self.sensor + 0x2C, "read16", 344),
++                (self.sensor + 0x2C, "read16", 0),
+                 (self.sensor + 0x24, "read32", 0x900),
+                 (self.registry_location, "read32", 0x60009000)]:
+             with self.subTest(address=hex(address)):

@@ -1,0 +1,114 @@
+{
+  "id": "P12-health-A-dual-focused1068",
+  "helper": "inputs1009/P12-health-dual1062.py",
+  "helper_sha256": "d07bfe488a233369ba8f889be7d4833d48c53d8c18415536c3a40e902c92d340",
+  "results": [
+    {
+      "name": "original",
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1006/controls1063/original.json",
+      "sha256": "62483d1b3d4e9a6accb61a89b6fa46471abca4d7e8d28777d721519f6423832d",
+      "status": "qualified_original",
+      "write_attempted": false
+    },
+    {
+      "name": "prepared",
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1006/controls1063/prepared.json",
+      "sha256": "ae1384eafabbec97293bda1d746426f5b12d2df4a30c8aede50b8c17f509272c",
+      "status": "prepared_source_pending_notification",
+      "write_attempted": true
+    },
+    {
+      "name": "observe_stale",
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1006/controls1063/observe_stale.json",
+      "sha256": "2891ffaafc2879b72038c3a28fb9c4e11a744db2414f95484f145aebff9891f0",
+      "status": "refused_or_incomplete",
+      "write_attempted": false
+    },
+    {
+      "name": "skip_observation",
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1006/controls1063/skip_observation.json",
+      "sha256": "2197b9974d0e3f2ac2aadc76078dc48d2d14deccad7fbcdfa44e5e6d9353d93a",
+      "status": "refused_or_incomplete",
+      "write_attempted": false
+    },
+    {
+      "name": "observedA",
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1006/controls1063/observedA.json",
+      "sha256": "117464397bf460a8bc9e16cfd333fc0e3cd3918417d25f284596e837bd99c9b8",
+      "status": "observed_coherent_endpoint",
+      "write_attempted": false
+    },
+    {
+      "name": "stale_recovery",
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1006/controls1063/stale_recovery.json",
+      "sha256": "a7deef04f3c723b7c01d7260c2d3431548d0b7ae1295a8cf784b1f5b5da963ee",
+      "status": "refused_or_incomplete",
+      "write_attempted": false
+    },
+    {
+      "name": "restore_A",
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1006/controls1063/restore_A.json",
+      "sha256": "0748d6e5e1a9e22e4fa5bd2f08ad57433c0d2ee12d374a36e514159259dd9cce",
+      "status": "applied_coherent_endpoint",
+      "write_attempted": true
+    },
+    {
+      "name": "foreign_restore1068",
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1006/controls1063/foreign_restore1068.json",
+      "sha256": "2a29e9bbd4155180cfab8ff942052d04b7df41f8b488415ecd6fd51ef6fa8cfc",
+      "status": "refused_or_incomplete",
+      "write_attempted": false
+    }
+  ],
+  "limits": "Same actual full-CLI fixtures1008; A target delta only. Earlier foreign_restore_A used an unsupported mode and did not inject foreign state; retained as invalid control, corrected1068 injects9000.",
+  "prepared_dual_primary": [
+    [
+      0.0,
+      0.75
+    ],
+    [
+      0.0,
+      0.75
+    ]
+  ],
+  "restored_original": true,
+  "foreign_9000_refused": true,
+  "corrected_foreign_argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--cpus",
+    "1",
+    "--memory",
+    "512m",
+    "--entrypoint",
+    "python3",
+    "-v",
+    "/home/nickgregory/d1-visual-semantics-20261026/presentation/p12-wrapper192:/p12:ro",
+    "-v",
+    "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1006/inputs1009:/new:ro",
+    "-v",
+    "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-dual1006/controls1063:/out",
+    "e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+    "/new/P12-health-dual-controls1008.py",
+    "--wrapper-controls",
+    "/p12/P12-wrapper-cli-preflight193.py",
+    "--reader",
+    "/p12/P12-direct-wrapper-read192.py",
+    "--writer",
+    "/new/P12-health-dual1062.py",
+    "--definition",
+    "/p12/static248/80a6a11f_ref-80800861_type-10_subtype-00.bin",
+    "--mode",
+    "restore-partial-foreign",
+    "--phase",
+    "restore",
+    "--output",
+    "/out/foreign_restore1068.json",
+    "--receipt",
+    "/out/prepared.json"
+  ],
+  "finished_unix": 1793602652.3361354
+}

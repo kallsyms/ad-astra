@@ -1,0 +1,55 @@
+{
+  "id": "saber-scalar-offline-preflight003",
+  "argv": [
+    "/opt/homebrew/opt/python@3.14/bin/python3.14",
+    "-m",
+    "unittest",
+    "test_read_scalar002",
+    "test_native_reader001",
+    "test_call_scalar001",
+    "-v"
+  ],
+  "cwd": "/Users/nickgregory/dev/d1/progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002",
+  "started_unix": 1793525142.301274,
+  "finished_unix": 1793525143.3971741,
+  "exit_code": 0,
+  "log_sha256": "1e76684eb2ceccfe23dfd2f34e0301b97c1ab4a6ec0ab07d6e19271f60b048c7",
+  "checks": 20,
+  "files": [
+    {
+      "path": "read_scalar002.py",
+      "bytes": 4747,
+      "sha256": "897de6496fee226d68f6aaec7170a39a3832f48e68316a40b74dc8488148ea33"
+    },
+    {
+      "path": "test_read_scalar002.py",
+      "bytes": 4651,
+      "sha256": "09c75080ce73ac9b31df887ba6a6df738c09488295d3296a1335f61ee9776d39"
+    },
+    {
+      "path": "native_reader001.py",
+      "bytes": 13665,
+      "sha256": "6bfc6f33109f0a1912d19151294f7fe308da4c3017b97193fe8974b7eb9f7748"
+    },
+    {
+      "path": "test_native_reader001.py",
+      "bytes": 5078,
+      "sha256": "bac3fb7997e73b8d1ecfa84ab5d51c0f651f53844264fa4046aa1d477c2b38bd"
+    },
+    {
+      "path": "call_scalar001.py",
+      "bytes": 12356,
+      "sha256": "ecf0bb7a61aa7737f0bd32c9bd7fbe0f8e5630b180a2717bb8d7d7976ea3fe1b"
+    },
+    {
+      "path": "test_call_scalar001.py",
+      "bytes": 13010,
+      "sha256": "6864035b344bf21413bb8547361b31aa5ab058eefcd65021825fda5c931f80a4"
+    }
+  ],
+  "limits": [
+    "Synthetic memory/controller fixtures and filesystem/tool-output adapters exercise actual reader/caller paths, not a live native scalar endpoint.",
+    "The framing control uses the retained original 308-bit F2 payload and verifies whole-S05 connection/epoch/sequence/unique-record selection.",
+    "No RPCS3/server/native/GPU action or scalar/visible-phase acceptance."
+  ]
+}

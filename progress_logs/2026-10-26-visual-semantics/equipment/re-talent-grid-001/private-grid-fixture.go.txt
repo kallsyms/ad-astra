@@ -1,0 +1,211 @@
+package bap
+
+// Private source-copy fixture. Never install this handler in serving source.
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"sync"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+const visualGridDomain = "equipment_talent_grid"
+
+type visualGridValue struct {
+	AnchorNode         *int   `json:"anchor_node"`
+	AnchorStep         *int   `json:"anchor_step"`
+	ExpectedGrid       *int   `json:"expected_last_published_grid"`
+	NextGrid           *int   `json:"next_grid"`
+	ExpectedRuntimeSHA string `json:"expected_last_published_body_sha256"`
+}
+
+type visualGridBaseline struct {
+	Session     *Session
+	ItemSHA     string
+	TalentSHA   string
+	State       RuntimeItemState
+	CurrentGrid int
+	Blocked     bool
+}
+
+var (
+	visualGridMu        sync.Mutex
+	visualGridBaselines = map[string]visualGridBaseline{}
+)
+
+func init() {
+	visualSemanticsMainHandlers[visualGridDomain] = visualGridSelector
+}
+
+// Both signed indices are within the qualified 1135-row installed grid table.
+// Only the reviewed common Auto Rifle node is active in either layout.
+func visualGridAllowed(index int) bool {
+	return index >= 0 && index < 1135 && (index == 338 || index == 279)
+}
+
+func visualGridInputs(request visualSemanticsProbeRequest) (visualGridValue, error) {
+	var value visualGridValue
+	if request.Domain != visualGridDomain || request.Field != "/Talents/Grid" || request.Action != "publish" ||
+		request.BaselineID == "" || len(request.BaselineID) > 128 {
+		return value, fmt.Errorf("exact grid publish domain, field and baseline required")
+	}
+	if err := visualProbeDecode(request.Value, &value); err != nil {
+		return value, err
+	}
+	if value.AnchorNode == nil || *value.AnchorNode != 0 ||
+		value.AnchorStep == nil || *value.AnchorStep != 0 ||
+		value.ExpectedGrid == nil || !visualGridAllowed(*value.ExpectedGrid) ||
+		value.NextGrid == nil || !visualGridAllowed(*value.NextGrid) {
+		return value, fmt.Errorf("only shared node 0 step 0 and reviewed grid indices 338/279 are allowed")
+	}
+	digest, err := hex.DecodeString(value.ExpectedRuntimeSHA)
+	if err != nil || len(digest) != 32 {
+		return value, fmt.Errorf("exact last-published runtime body hash required")
+	}
+	return value, nil
+}
+
+func visualGridSelector(ctx context.Context, session *Session, request visualSemanticsProbeRequest) (any, error) {
+	// Each registry has one serial ticker, but separate registries can coexist.
+	// Protect the private baseline and its full publication transition together.
+	visualGridMu.Lock()
+	defer visualGridMu.Unlock()
+
+	value, err := visualGridInputs(request)
+	if err != nil {
+		return nil, err
+	}
+	store, character, item, definition, parameters, err := visualEquipmentItemContext(ctx, session, request)
+	if err != nil {
+		return nil, err
+	}
+	if character.ID != "titan-light8" || character.RuntimeKeyHex != "200000000ef35ec8" ||
+		item.OwnerAccountID != "local-account" || item.RuntimeKeyHex != "60000019d457b339" ||
+		item.RawBAPKind != 0x882d || item.PublicHash != 1265320643 ||
+		item.Bucket != "primary" || item.Container != "backpack" ||
+		definition.TalentGridHash != 267493576 ||
+		parameters.ExpectedItemSHA == "" || parameters.ExpectedTalentSHA == "" {
+		return nil, fmt.Errorf("exact owned carried Unwilling Soul-09 fixture required")
+	}
+	states, err := loadRuntimeItemStates(ctx, store, character.ID, []db.Item{item})
+	if err != nil {
+		return nil, err
+	}
+	state, present := states[0x60000019d457b339]
+	if !present || state.Talents.Grid != 338 || state.Talents.Progression != 232 ||
+		state.MaterialVariant != 0 || state.Talents.XP != [3]int32{} ||
+		state.Talents.Nodes != [36]byte{1} {
+		return nil, fmt.Errorf("exact shared intrinsic node only, zero XP, and persisted grid338/progression232 required")
+	}
+	if err := visualEquipmentValidateTalents(state.Talents, definition, character); err != nil {
+		return nil, err
+	}
+	starter, starterKnown := investment.TalentGridByHash(4247453613)
+	if !starterKnown || starter.Index != 279 || len(starter.Nodes) != 1 ||
+		starter.Nodes[0].Variable != -1 || starter.Nodes[0].StepCount != 1 || len(starter.Nodes[0].Steps) != 1 {
+		return nil, fmt.Errorf("exact one-node starter Auto Rifle grid required")
+	}
+	intrinsic := starter.Nodes[0].Steps[0]
+	if intrinsic.Step != 0 || intrinsic.Property != 0 || intrinsic.PropertyCount != 1 ||
+		!intrinsic.InitiallyUnlocked || len(intrinsic.PassivePerks) != 1 || intrinsic.PassivePerks[0] != 417 ||
+		len(intrinsic.Abilities) != 0 || len(intrinsic.AbilityPatterns) != 0 || len(starter.Limits) != 0 ||
+		state.Talents.Rolls != [8]byte{} {
+		return nil, fmt.Errorf("exact shared intrinsic and zero-roll fixture required")
+	}
+	for _, ability := range state.Talents.Abilities {
+		if ability != [3]int8{-1, -1, -1} {
+			return nil, fmt.Errorf("ability triples must remain absent in both grid layouts")
+		}
+	}
+	itemSHA, talentSHA := visualEquipmentSHA(item), visualEquipmentSHA(state.Talents)
+	if itemSHA != parameters.ExpectedItemSHA || talentSHA != parameters.ExpectedTalentSHA {
+		return nil, fmt.Errorf("owned item or complete saved talents differ from the explicit baseline")
+	}
+	baseline, known := visualGridBaselines[request.BaselineID]
+	if !known {
+		if *value.ExpectedGrid != 338 || *value.NextGrid != 338 {
+			return nil, fmt.Errorf("first control must publish the established grid 338 baseline")
+		}
+		baseline = visualGridBaseline{Session: session, ItemSHA: itemSHA, TalentSHA: talentSHA, State: state, CurrentGrid: 338}
+	}
+	if baseline.Blocked || baseline.Session != session || baseline.ItemSHA != itemSHA ||
+		baseline.TalentSHA != talentSHA || baseline.State != state ||
+		int(baseline.CurrentGrid) != *value.ExpectedGrid {
+		return nil, fmt.Errorf("baseline changed, connection changed, or prior publication is uncertain")
+	}
+	current := baseline.State
+	current.Talents.Grid = baseline.CurrentGrid
+	if visualGridBodySHA(BuildRuntimeItemState(current)) != value.ExpectedRuntimeSHA {
+		return nil, fmt.Errorf("last successful fixture body differs from the explicit hash")
+	}
+	next := baseline.State
+	next.Talents.Grid = *value.NextGrid
+	body := BuildRuntimeItemState(next)
+	decoded, err := DecodeRuntimeItemState(body)
+	if err != nil || decoded != next {
+		return nil, fmt.Errorf("complete typed runtime body did not round-trip")
+	}
+	parentKey, _, err := ownedInvestmentKeys(ctx, store, character.ID)
+	if err != nil {
+		return nil, err
+	}
+	list := ResourceList{Parents: []ResourceParent{{
+		Type: ResourceParentInvestment,
+		Key:  parentKey,
+		Children: []ResourceChild{{
+			Token: runtimeItemChildToken,
+			Key:   next.Key,
+			Body:  body,
+		}},
+	}}}
+	result := map[string]any{
+		"item_database_commit":               false,
+		"whole_runtime_item_write_completed": false,
+		"baseline_id":                        request.BaselineID,
+		"runtime_key_hex":                    item.RuntimeKeyHex,
+		"parent_key_hex":                     fmt.Sprintf("%016x", parentKey),
+		"item_sha256":                        itemSHA,
+		"talent_sha256":                      talentSHA,
+		"before_body_sha256":                 value.ExpectedRuntimeSHA,
+		"after_body_sha256":                  visualGridBodySHA(body),
+		"before_grid":                        baseline.CurrentGrid,
+		"after_grid":                         next.Talents.Grid,
+		"anchor_node":                        0,
+		"anchor_step":                        0,
+		"installed_grid_row_count":           1135,
+		"allowed_grids":                      []int{338, 279},
+		"held_xp0":                           0,
+		"held_progression":                   232,
+		"limit":                              "The expected grid tracks the last successful fixture publication, not a native cache read. Independent original traffic and visible editor layout evidence are required. Starter Auto Rifle grid279 on Unwilling is a diagnostic non-retail pairing. Only publication sequence records may be persisted; no item, talent, balance, material or purchase write is performed.",
+	}
+	messages, err := session.ownedResourceMessages(ctx, list)
+	if err != nil {
+		return result, err
+	}
+	if len(messages) != 1 {
+		return result, fmt.Errorf("expected exactly one owned runtime publication")
+	}
+	result["application_context"] = messages[0].context
+	encoded, err := ParseResourceListPayload(messages[0].payload)
+	if err != nil || len(encoded.Parents) != 1 {
+		return result, fmt.Errorf("could not inspect allocated resource envelope")
+	}
+	result["resource_sequence"] = encoded.Parents[0].Sequence
+	if err := session.enqueueBatchAndWait(ctx, messages); err != nil {
+		baseline.Blocked = true
+		visualGridBaselines[request.BaselineID] = baseline
+		return result, fmt.Errorf("publication failed or is uncertain; no automatic retry: %w", err)
+	}
+	baseline.CurrentGrid = next.Talents.Grid
+	visualGridBaselines[request.BaselineID] = baseline
+	result["whole_runtime_item_write_completed"] = true
+	return result, nil
+}
+
+func visualGridBodySHA(body []byte) string {
+	digest := sha256.Sum256(body)
+	return hex.EncodeToString(digest[:])
+}

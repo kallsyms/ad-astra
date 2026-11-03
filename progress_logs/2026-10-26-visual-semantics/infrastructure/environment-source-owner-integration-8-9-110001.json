@@ -1,0 +1,135 @@
+{
+  "id": "environment-source-owner-integration-8-9-110001",
+  "time_unix": 1793539653.049101,
+  "coordination": "Explicit temporary exact-row write handback from performance owner; no concurrent writer. Release immediately after this receipt.",
+  "path": "progress_logs/2026-10-26-visual-semantics/environment/inventory.json",
+  "before_sha256": "130754ea97063b44e784ef1036880bd5fb54e8ed011143964c93e735c1169f9f",
+  "after_sha256": "c63f860126d5718c6f41793fc5593899a8b88f533fc2891e669c41e79a97b6de",
+  "rows": [
+    8,
+    9,
+    110
+  ],
+  "review_ids": [
+    "root-phase-index-guarded-spawn001",
+    "root-resource-checksum001",
+    "root-global-unknown60-name003"
+  ],
+  "dynamic_statuses_held": {
+    "8": "not-run",
+    "9": "not-run",
+    "110": "not-run"
+  },
+  "frozen_id_name_type_location_units_held": true,
+  "all_sibling_rows_deep_equal": true,
+  "all_other_top_level_sections_deep_equal": true,
+  "counts_denominators_and_runtime_wrappers_unchanged": true,
+  "preserved_in_particular": [
+    "Performance Generation2487 source metadata",
+    "Task370/Command371 acceptance",
+    "all source hash lists and frozen census",
+    "all native/visual grades"
+  ],
+  "changed_keys": {
+    "8": [
+      "disposition",
+      "claim",
+      "source_contract_checksum001",
+      "reason",
+      "historical_group_claim",
+      "consumer_evidence"
+    ],
+    "9": [
+      "current_symbol",
+      "legacy_json_name",
+      "claim",
+      "source_contract_unknown60_003",
+      "reason",
+      "prior_source_assessment_before_unknown60_003",
+      "current_field",
+      "consumer_evidence"
+    ],
+    "110": [
+      "claim",
+      "source_contract_spawn_notification001",
+      "consumer_evidence"
+    ]
+  },
+  "prior_rows": {
+    "8": {
+      "id": "ENV.FIELD.GlobalActivityState.ResourceChecksum",
+      "source": "v2/internal/bap/global_activity_state.go",
+      "line": 122,
+      "type": "GlobalActivityState",
+      "field": "ResourceChecksum",
+      "go_type": "uint32",
+      "group": "ENV-G03",
+      "disposition": "visual-candidate",
+      "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+      "encoding_units_null": "required u32",
+      "claim": "Authored activity/bubble selection and initial insertion/spawn; content-dependent world or objective behavior.",
+      "experiment": "ENV-G03",
+      "runtime_status": "not-run",
+      "consumer_evidence": [
+        "notes/global-activity-state.md:104",
+        "native001d8470 validates count, accepts selector-1/0, rejects positive selectors",
+        "native00c3d6fc checkpoint ordinal resolution",
+        "v2/internal/bap/activity_global_definition.go:42"
+      ],
+      "ast_id": "sym_fa1105ba60a0ac7114adf52d"
+    },
+    "9": {
+      "id": "ENV.FIELD.GlobalActivityState.Valid",
+      "source": "v2/internal/bap/global_activity_state.go",
+      "line": 123,
+      "type": "GlobalActivityState",
+      "field": "Valid",
+      "go_type": "bool",
+      "group": "ENV-G03",
+      "disposition": "visual-candidate",
+      "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+      "encoding_units_null": "required bool",
+      "claim": "Authored activity/bubble selection and initial insertion/spawn; content-dependent world or objective behavior.",
+      "experiment": "ENV-G03",
+      "runtime_status": "not-run",
+      "consumer_evidence": [
+        "notes/global-activity-state.md:104",
+        "native001d8470 validates count, accepts selector-1/0, rejects positive selectors",
+        "native00c3d6fc checkpoint ordinal resolution",
+        "v2/internal/bap/activity_global_definition.go:42"
+      ],
+      "ast_id": "sym_1f2371ad7d63565fab02c7ab"
+    },
+    "110": {
+      "id": "ENV.FIELD.ActivityLifetimeState.PhaseIndex",
+      "source": "v2/internal/bap/activity_admission_state.go",
+      "line": 185,
+      "type": "ActivityLifetimeState",
+      "field": "PhaseIndex",
+      "go_type": "int32",
+      "group": "ENV-G05",
+      "disposition": "visual-candidate",
+      "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+      "encoding_units_null": "biased s32; default -1",
+      "claim": "Changed-index notification: callback invokes concrete client interface+60 only when previous index != -1 and received index differs. No index values are passed to that method.",
+      "experiment": "ENV-G05",
+      "runtime_status": "not-run",
+      "consumer_evidence": [
+        "v2/internal/bap/activity_admission_state.go:181",
+        "v2/internal/bap/guardian_command_state.go:42 retained lifetime merge",
+        "native00c0849c/003a9718 ordinary named-group spawn restriction",
+        "lifetime-consumers049/consumer-review049.json; root reviewed exact source branches, no visual promotion"
+      ],
+      "ast_id": "sym_e4e375dda2f7963e625dbf65",
+      "historical_group_claim": "Lifecycle control selects gameplay/cinematic/countdown/results and constrains named-group spawning.",
+      "source_contract049": {
+        "review": "lifetime-consumers049/consumer-review049.json",
+        "native_receipt": "lifetime-consumers049/native-source049.json",
+        "scope": "bounded source-only contract; pending independent visible qualification",
+        "role": "Changed-index notification: callback invokes concrete client interface+60 only when previous index != -1 and received index differs. No index values are passed to that method.",
+        "limits": "Native visible/value-specific role and authored phase-array indexing remain unqualified."
+      }
+    }
+  },
+  "no_master_regeneration": true
+}

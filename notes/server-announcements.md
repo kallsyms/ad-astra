@@ -200,7 +200,7 @@ layout whose base does not contain the default error-icon nodes.
 | Field-4 dialog ID | Packaged illustration (visual identification) | Screen tag | Component data | Bitmap wrapper → texture header → pixels |
 | --- | --- | --- | --- | --- |
 | `0x9d5aab2d` | Bronze shield, fist holding lightning, wrench and numeral 7 | `80814011` | `80814038` | `8081405e → 8081407a → 80814082` |
-| `0xbdd0284e` | Blue flame, fist and wrench | `80814013` | `80814039` | `8081405f → 8081407b → 80814083` |
+| `0xbdd0284e` | Flame, fist and wrench (orange in native rendering) | `80814013` | `80814039` | `8081405f → 8081407b → 80814083` |
 | `0xbed029b3` | Destiny Operations Center badge | `80814014` | `8081403a` | `80814060 → 8081407c → 80814084` |
 | `0xcd58a6fc` | Blue equipment/interior scene; extraction partially corrupt, full illustration unidentified | `80814018` | `80814044` | `80814061 → 8081407d → 80814085` |
 | `0xf1276fdd` | Postmaster robot illustration | `8081401b` | `80814047` | `80814062 → 8081407e → 80814086` |
@@ -245,6 +245,19 @@ revision, and the session continues into orbit. The runtime illustration shows
 an **orange** flame with fist/wrench and a blue top border; the earlier blue-flame
 label described the offline extraction. No client graphics or asset changes were
 made. Screenshots: `captures/rpcs3/analysis/20260916-welcome-notice/`.
+
+The October 26 isolated native notice trial independently confirmed the orange
+illustration while changing Title and Body separately, restoring each original
+payload exactly. Its receipt is
+`progress_logs/2026-10-26-visual-semantics/presentation/P07-announcement010-result.json`.
+The source constant is now `announcementTemplateFlameFistWrench`, retaining the
+same `0xbdd0284e` dialog ID. This corrects the artwork label; the trial held the
+template fixed and does not establish a causal template-selection contrast.
+The [root334 source/packet/original join](../progress_logs/2026-10-26-visual-semantics/presentation/P20-Announcement-Template-retained-observation001.json)
+qualifies `AnnouncementStatus.Template` observationally for this one dialog ID:
+native field4 selects its packaged record, layout and illustrated screen. No
+other template value, isolated selector contrast or value above native32 bits
+is covered.
 
 ## Operator broadcasts: September 16 RE and rejected long-poll trial
 

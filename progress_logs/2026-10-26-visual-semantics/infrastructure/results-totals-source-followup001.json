@@ -1,0 +1,76 @@
+{
+  "status": "finite_source_followup_no_visible_totals_binding_qualified",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "requested_field": "ActivityScoreboard.Totals authority+0x43d4 count /+0x43d8 float storage",
+  "known_sensitive_getters": {
+    "00c0efc8": "Resolves the scoreboard asset, matches player identity in the authority player array, then reads the selected player stat vector at row+0x20.",
+    "00c0f130": "Resolves the scoreboard asset, finds the team identifier in authority+0x4210 team rows and selected authored stat descriptor, then reads a bounded team value at authority+0x421c+teamStride+statStride."
+  },
+  "known_ui_model": "003a5328 loops local UI model+0x4320 rows and calls 003a40e8. This local UI offset is not an alias for the authority layout.",
+  "direct_43d4_instruction_check": {
+    "scope": "Aligned D-form instructions in the native code range through 0x010a0000; field-offset candidate check only, not a complete indirect/data-flow proof.",
+    "candidates": [
+      "007fd204",
+      "007fef4c",
+      "00982e44",
+      "00993410",
+      "00c0efb8"
+    ],
+    "classification": [
+      "The C0 constructor writes its count at 00c0efb8.",
+      "007fd204 and 007fef4c are stores in a different CUI record; the latter copies source+0x408c into destination+0x43d4.",
+      "00982e44 and 00993410 initialize globals at high base addresses; they are not Scoreboard Totals reads."
+    ]
+  },
+  "next_source_obligation": "A typed Totals getter or generic binding that reaches a visible widget remains unqualified. Team behavior can be tested separately while Totals is held.",
+  "not_claimed": [
+    "No proof that Totals has no consumer anywhere.",
+    "No field, source, policy or visual acceptance from the lack of a direct constant-offset reader.",
+    "No runtime action, fixture edit, source rename or gate added."
+  ],
+  "native_spans": [
+    {
+      "role": "Totals constructor count store",
+      "address": "00c0efb8",
+      "bytes": 12,
+      "raw_hex": "907f43d4382100a048189aa8",
+      "sha256": "6e07d3151ac73899e5dc9c9c21dc04e0f824d2bb17c709908ccc3a6ab8771818"
+    },
+    {
+      "role": "Player stat getter",
+      "address": "00c0efc8",
+      "bytes": 356,
+      "raw_hex": "7c0802a63181fff848189af948189b55f821ff51f80100c03cc00004607e00003866bf20609f000083be4470c3e300002c1dffff4182011c3c8001897fa36e70546674be80846d5060c603ff7cc3183857a604fe54633032808400007c64181478630020390000003ba0ffff611b0000808300307c8621d680c300108063003463ba00007c86201480a50000636700007886002080c600087cc318387d2320107929002080c900282c060000408100a48069002c7c6918147c633814786300208063003c7c0328004082000c611d0000480000143108000130e700147c0830004180ffd02c1dffff4182006863dc0000807e00007c1b18004080003063e30000309c001038a000084bd984712c0300004082000c637a000048000010339c0420337b00014bffffcc2c1affff418200247b432ea47ba4176478652ea47c6328147c7e18147c63201478630020c3e30020fc20f890382100b03181fff848189a4148189ab0",
+      "sha256": "4dd918b3e296466d56d403233ece947a66007ad065c2a1b27c3f93028c17ae62"
+    },
+    {
+      "role": "Team stat getter",
+      "address": "00c0f130",
+      "bytes": 352,
+      "raw_hex": "7c0802a6481898edf821ffc1f80100503cc000048163447038c6bf202c0bffffc0260000418201343bc000008103421038c0ffff80e500007c9f0774606c000063ca000060c900002c08000040810030888c42147c8407747c9f20102c0400004082000c63c600004800001433de0001318c00387c1e40004180ffd83ca001897d646e70556b04fe548c74be80a56d50618c03ff7d8420385484303280a500007c8520147884002080a400307cab29d6816400107cab28148164003478ac002061440000818c00087d8b58387d6b2810796b002080ab00307c0428004080003480ab00347cab28147ca5501478a5002080a500447c0538004082000c6089000048000010314a0014308400014bffffc82c06ffff418200442c89ffff7c0640004c4603424182003478c4366478c51f247cc520107cc3301478c30020806342187c09180040800014792317647c66181478630020c023421c38210040481897f8",
+      "sha256": "b85f7782cf449f8317cffd12a8c4efbd8b9037f8b779c705827c53819bdb799f"
+    },
+    {
+      "role": "Results local team loop",
+      "address": "003a5328",
+      "bytes": 40,
+      "raw_hex": "807f43207c1b1800408000206363000063c4000062e500004bffeda9337b00017f7b07b44bffffdc",
+      "sha256": "91273197c01a90674f23d5bcf25e48de1bb8e20c7d4b75450d1d93a6a952937a"
+    },
+    {
+      "role": "Other CUI record initialization",
+      "address": "007fd1f4",
+      "bytes": 48,
+      "raw_hex": "3860000293be43d063c400007c6903a6936443d4934443d8936443dc934443e0936443e4934443e83084001c4200ffe4",
+      "sha256": "8ecfa3d957d443991cd82db607ee5331e972eb9842b4aceb8798255693eb3878"
+    },
+    {
+      "role": "Other CUI record copy",
+      "address": "007fef34",
+      "bytes": 88,
+      "raw_hex": "807f408862a4000063e500007ec903a6907543d08065408c906443d480654090906443d880654094906443dc80654098906443e08065409c906443e4806540a0906443e8886540a430a5001c986443ec3084001c4200ffc0",
+      "sha256": "94b4379d5e739b15e7bc1fb6df9791fe548b83f1c192063cb861d77971645a03"
+    }
+  ]
+}

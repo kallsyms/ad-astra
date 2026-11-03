@@ -1,0 +1,87 @@
+{
+  "format_version": 1,
+  "date": "2026-10-28",
+  "status": "source_review_clear_for_focused_offline_checks_and_one_build_after_passing_checks",
+  "reviewer": "presentation supporting actors",
+  "canonical_case": "actors::go.bap.PlayerEffectFilterPredicate.Identifier",
+  "source_id": "sym_cd32d024f5b951208bbf3374",
+  "scope": "Review of the private typed adapter and queued-publication safety only. Identity owns the native enumeration-reader review. No runtime, host/controller assignment, field acceptance or source edits by presentation.",
+  "reviewed_inputs": [
+    {
+      "path": "../actors/effect-identifier-adapter-draft001.json",
+      "bytes": 2107,
+      "sha256": "00fc49b5ec0b1c4bf567f86984b11585f90bb5d09bdbc5c7652ae70bc13bbe48"
+    },
+    {
+      "path": "../actors/private-effect-identifier-helper002.go.txt",
+      "bytes": 13038,
+      "sha256": "bc7f5703f438badad8694dfc6c490ac74353de4a83e1ea034b786f95d63bfd47"
+    },
+    {
+      "path": "../actors/private-effect-identifier-tests002.go.txt",
+      "bytes": 12262,
+      "sha256": "b0eb8679a853b1a18fe6b4830368ed4842c5ab13708f8d16e8a8b0d523be4115"
+    },
+    {
+      "path": "../actors/private-effect-identifier-entry001.diff",
+      "bytes": 383,
+      "sha256": "88283fbd8e2e61b822915f06d0bcda8c5e10af9e6610336358fbeeb85ce51532"
+    },
+    {
+      "path": "../actors/effect-identifier-adapter-correction002.json",
+      "bytes": 713,
+      "sha256": "df79081c43f685401e82393d3dc3a283ec22d0863b7e0a81073115453141b720"
+    }
+  ],
+  "inherited_baseline": {
+    "source": "a3950x:/tmp/d1-visual-semantics-20261026/actors-holder-filter-source",
+    "receipt": "../actors/holder-filter-build016.json",
+    "go_source_count": 2041,
+    "go_source_manifest_sha256": "188830e23676f113c5147d977b84974e23a3632ddf4a9ed84a4209177f856095",
+    "binary_sha256": "024f7e98daf04689fe5cfc8e8c3fc1552f3d863160ac31faae3e31cac66491d2",
+    "standard": "Existing Holder002 admission/current guard, Before/After guard phase, actual typed projector, shared revocable permit, uncertainty and baseline retirement.",
+    "independent_actions": "Read the actual frozen private probe dispatch/readiness/publication guard at its a3950x path and compared the new helper against retained Holder002 source. No source install, Go job or binary operation by reviewer."
+  },
+  "source_findings": [
+    "The new three-line domain dispatch precedes Holder dispatch after the existing exact session/baseline and ordinary readiness checks. The helper pins Crota primary, Current0, owned full F12 and playing Abyss lifetime.",
+    "The authored F33:94 baseline must have exactly two predicates: Player Include0, then Volume Exclude1/Insidefalse referencing446cbbee:58:7. Captured JSON must match that complete canonical state.",
+    "Disclosed setup appends exactly one PlayerEffectFilterPredicate with Exclude1 and Identifier0. It cannot accept caller-authored setup state or arbitrary parameters.",
+    "Measured publication accepts only /Identifier with uint32 values0 or e40065e2 after setup. Other predicates, operations and references remain fixed. Zero is an absent-control value requiring native proof, not a wildcard or enable state.",
+    "Measured restoration keeps the third predicate and returns Identifier0. Separate restore reconstructs the exact original two-predicate state; captured original equality makes this the full authored cleanup, rather than treating the measured control as the original.",
+    "The display F24:54 remains its complete original holder. Independent Darkness F24:52 remains its exact reference to F33:93, and F33:93 remains its complete PlayerInclude vector. They are rechecked in visualEffectIdentifierCurrent at command and actual queued-writer validation.",
+    "Complete retained/effective F12, lifetime, display holder and independent Darkness authorities are held. No native attachment/component list or cardinality is part of this Go snapshot. Shielded removal therefore is not blocked by whole-list equality in this adapter.",
+    "The ordinary typed F33 projector supplies reset=true through missionCommandRecord for complete ObjectFilterState. The new actual-writer tests compare complete records and export the actual written S05; retained-state re-encoding is explicitly labeled as such.",
+    "The shared atomic permit is checked first by the guard, followed by the inherited exact admission/current/occurrence/epoch guard, explicit deadline and Before/After state. It remains the same guard in queued/retained delivery plans.",
+    "Every projector error revokes the permit and retires the baseline before activity.mu is released. Partial or uncertain delivery cannot be retried through the same baseline or a retained plan; the code does not claim that revocation undoes bytes already sent."
+  ],
+  "material_issue_resolved": {
+    "original": "Draft001 copied current retained/effective PlayerSensorState into expected Before/After. Its slices could share live ObjectTokens/Adjustments backing arrays, so queued in-place mutation could change both current and expected state.",
+    "fix": "Helper002 assigns before.Retained and before.Effective from the independently decoded captured snapshot, exactly matching Holder002.",
+    "regression": "Tests002 mutate nonempty queued ObjectTokens and Adjustments in place and require refusal, then restore them. This is the single requested guard correction; draft001 remains preserved.",
+    "correction_diff": "../actors/private-effect-identifier-helper-correction002.diff",
+    "test_diff": "../actors/private-effect-identifier-tests-correction002.diff"
+  },
+  "staged_test_review": {
+    "actual_writer": "Five legs use the real projector, finishStoryBatch and feedbackBatchRows: setup third0, unchanged third0 control, e400 treatment, third0 restoration, then authored two-predicate cleanup. Each checks one complete F33 and no companion controllers except ordinary F15 clock.",
+    "request_and_template_refusals": "Invalid JSON/domain/field/value/setup/parameters, publish before setup, changed full player/lifetime/holders/independent filter, changed Inside and changed effect Operation refuse.",
+    "queued_refusals": "Initial and staged transition checks, in-place player slice changes, independent Darkness holder drift and revoked permit refuse.",
+    "error_paths": "Actual partial-write baseline retirement and retained-plan refusal; unqueued timeout, queued late-writer timeout, ordinary resume refusal and zero late transport writes are covered using the inherited pattern.",
+    "execution_status": "These new checks are staged and reviewed, not executed by presentation. Actors owns execution, exact source/binary binding and native whole-record decode."
+  },
+  "clearance": {
+    "recipient": "actors",
+    "permitted": "Install the exact reviewed helper002/tests002/entry001 in an isolated copy of the frozen base; coordinate the existing2CPU slot; run focused actual-writer/refusal checks and pristine whole-record decode; after those pass, perform the single already-root-authorized serving build.",
+    "no_further_source_gate_for_unchanged_reviewed_delta": true,
+    "runtime_host_assigned": false
+  },
+  "live_prerequisites_and_limits": [
+    "The complete fresh eligible native enumeration must independently establish e40065e2 present and0 absent before any setup/treatment, with actual positive readable Shielded and the owned source/member/current/pose joins.",
+    "Across phases preserve complete coherent enumeration and the independent Darkness receiver/Identifier/query eligibility, owner/source and0 absence. Allow the expected Shielded74692c52 attachment and list/cardinality to change. Do not compare the whole native component list across phases.",
+    "Identity's enumeration-reader review is separate; host callback/integration and actual deployed path/readiness gates remain pending. This review does not clear any unstaged host wrapper or assign a GPU.",
+    "No attachment writer, effect-enable Boolean, universal identifier meaning, damage immunity, raid completion, native effect result or field-status promotion follows from this source review."
+  ],
+  "reviewer_runtime": false,
+  "reviewer_source_edits": false,
+  "reviewer_build_or_tests": false,
+  "canonical_or_status_edits": false
+}

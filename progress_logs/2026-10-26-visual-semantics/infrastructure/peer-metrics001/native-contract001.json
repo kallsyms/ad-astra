@@ -1,0 +1,78 @@
+{
+  "qualified_elf_sha256_inherited": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "fresh_spans": [
+    {
+      "label": "difficulty writer: source float+0c, label and19-bit quantizer",
+      "start": "008aa02c",
+      "end_exclusive": "008aa054",
+      "bytes": 40,
+      "sha256": "369572cd5bbaaed0ae8e82d10f17a11a88a1663a764606fa2a201b77d0614a27",
+      "raw_hex": "3c800135c03b000c39000013fc40f8903084a4b8fc60f09039200000638300003940000148344acd"
+    },
+    {
+      "label": "difficulty reader: label and19-bit unquantizer to+0c",
+      "start": "008aa2cc",
+      "end_exclusive": "008aa2fc",
+      "bytes": 48,
+      "sha256": "8015f977ef2fc11891bacd004730251720c571e5e53b812851186553b5ccc649",
+      "raw_hex": "fc20f0903ca00135fc40f89063a3000038e00013909e0008390000003085a4b8392000014834502563a30000d03e000c"
+    },
+    {
+      "label": "score writer: second optional field, label and20-bit quantizer",
+      "start": "009447ec",
+      "end_exclusive": "00944830",
+      "bytes": 68,
+      "sha256": "ceb16c68bc18ead5191cc242e2f0b3f6cb37fe61f9f7e2f7c3a76b43f4c8a04c",
+      "raw_hex": "2c1d0000418200343c600006c03f01c43c800136fc40f89038a3e61063c3000030848ee83900001439200000c065000439400001482aa2fd63c3000063e400004bf66c7d"
+    },
+    {
+      "label": "score reader: second optional field, label and20-bit unquantizer to+1c4",
+      "start": "00944888",
+      "end_exclusive": "009448f4",
+      "bytes": 108,
+      "sha256": "f7cd39bfc8389851765ba9046ea3c16eacc28367cd679f0c5b46d38c1ecbb088",
+      "raw_hex": "482aa95d2c030000418200583c6000063c80013638a3e6103920000130848ee86383000038e00014c3c50000c3e5000439000000fc20f090fc40f890482aaa51fc01f0003ba00000d03f01c441800010fc01f800418100083ba00001480000103c60bf803ba00001907f01c4"
+    }
+  ],
+  "native_strings": [
+    {
+      "address": "0134a4b8",
+      "string": "least-qualified-player-difficulty-delta",
+      "bytes": 40,
+      "sha256": "5cd4bd13e5d6a19ab0d802f1519c06d944a1887301ccbbdd0d01de94d27c3bb0",
+      "raw_hex": "6c656173742d7175616c69666965642d706c617965722d646966666963756c74792d64656c746100"
+    },
+    {
+      "address": "01358ee8",
+      "string": "mm-session-score",
+      "bytes": 17,
+      "sha256": "8a77ced85aaacb302e1380b724d6aad0b3298b037975396773c14e1ef1e36758",
+      "raw_hex": "6d6d2d73657373696f6e2d73636f726500"
+    }
+  ],
+  "bindings": [
+    {
+      "symbol": "PlayerSet.DifficultyDeltaCode",
+      "native_writer": "008a9f08/body008a9f18",
+      "native_reader": "008aa264",
+      "native_offset": "c",
+      "wire_bits": 19,
+      "label_address": "0134a4b8",
+      "writer_call": "008aa050\u219200beeb1c, r8=19",
+      "reader_call": "008aa2f0\u219200bef314, r7=19; result stored+0c",
+      "scope": "Raw quantization code for exactly the native least-qualified-player difficulty-delta channel. Native string qualifies the name; float units, computed policy and any HUD/gameplay effect are not established."
+    },
+    {
+      "symbol": "ExtendedPeerState.ScoreCode",
+      "native_writer": "009446a0",
+      "native_reader": "00944840",
+      "native_offset": "1c4",
+      "wire_bits": 20,
+      "label_address": "01358ee8",
+      "writer_call": "00944820\u219200beeb1c, r8=20, second optional field",
+      "reader_call": "009448c4\u219200bef314, r7=20; result stored+1c4",
+      "scope": "Optional raw quantization code for exactly the native mm-session-score channel preceding shared PeerState. No HUD points, rank, activity score, user-visible control or units are asserted."
+    }
+  ]
+}

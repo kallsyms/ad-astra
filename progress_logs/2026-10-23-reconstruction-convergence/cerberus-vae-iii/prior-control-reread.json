@@ -1,0 +1,115 @@
+{
+  "log": "progress_logs/2026-10-22-strike-second-pass/cerberus-vae-iii/final-removal-control.jsonl.gz",
+  "sha256": "5685ab82230b9f0240da937764aa5ce2afb2250dce98bd21a3dc3ee3154bda66",
+  "failure_output": [
+    {
+      "test": "TestCerberusMusicCancelledCheckpointRetainsPublishedOccurrence",
+      "output": "cerberus_music_checkpoint_test.go:131: retail controller transition count 1/0: [{Role:1 At:0s Header:10012 Key:{Key:2213881936 Variant:5 Index:1} State:{StartTick:-1 Marker:255 Arguments:[12] Source:{Registry:2166136261 Family:-1 Index:-1}} Refresh:false}]"
+    },
+    {
+      "test": "TestCerberusMusicCommittedCheckpointRetiresOnlyAfterRetry",
+      "output": "cerberus_music_checkpoint_test.go:154: actual selected refresh omitted expected music authority &{-1 255 [12] {2166136261 -1 -1}} 0"
+    },
+    {
+      "test": "TestCerberusMusicPendingCheckpointKeepsQueuedAndFrozenStartThroughReopen/queued",
+      "output": "cerberus_music_checkpoint_test.go:258: actual selected refresh omitted expected music authority &{-1 255 [12] {2166136261 -1 -1}} 0"
+    },
+    {
+      "test": "TestCerberusMusicPendingCheckpointKeepsQueuedAndFrozenStartThroughReopen/partial-write",
+      "output": "cerberus_music_checkpoint_test.go:258: actual selected refresh omitted expected music authority &{-1 255 [12] {2166136261 -1 -1}} 0"
+    }
+  ],
+  "writer_pins": [
+    {
+      "source": "progress_logs/2026-10-22-strike-second-pass/cerberus-vae-iii/final-cancelled-writer.json",
+      "sha256": "22a6e6e7cb5afcef9f7c30a78df76c3ce01cf64fe659f59690e52b74fff118eb",
+      "keys": [
+        "final_state",
+        "populations",
+        "presentation"
+      ],
+      "state_subset": {
+        "musicMode": "valus",
+        "interrupted": false,
+        "phase": "valus",
+        "completed": false
+      }
+    },
+    {
+      "source": "progress_logs/2026-10-22-strike-second-pass/cerberus-vae-iii/final-control-cancelled-writer.json",
+      "sha256": "377dd214fef6f547b944b6ffe68e0fc14228a57ffcf579cf62f27c2c5ffbffbe",
+      "keys": [
+        "final_state",
+        "populations",
+        "presentation"
+      ],
+      "state_subset": {
+        "musicMode": "stop",
+        "interrupted": true,
+        "phase": "valus",
+        "completed": false
+      }
+    },
+    {
+      "source": "progress_logs/2026-10-22-strike-second-pass/cerberus-vae-iii/final-pending-writers/queued.json",
+      "sha256": "834558901ec6e49d548e55ec34c79da9e49b8fd26e37ad29ca8f8150fd721255",
+      "keys": [
+        "final_state",
+        "populations",
+        "presentation"
+      ],
+      "state_subset": {
+        "musicMode": "valus",
+        "interrupted": false,
+        "phase": "valus",
+        "completed": false
+      }
+    },
+    {
+      "source": "progress_logs/2026-10-22-strike-second-pass/cerberus-vae-iii/final-pending-writers/partial-write.json",
+      "sha256": "95289f58ec5522b2a7ff539080a312ae7e6deb72a2a4578fcce3b92933698ffd",
+      "keys": [
+        "final_state",
+        "populations",
+        "presentation"
+      ],
+      "state_subset": {
+        "musicMode": "valus",
+        "interrupted": false,
+        "phase": "valus",
+        "completed": false
+      }
+    },
+    {
+      "source": "progress_logs/2026-10-22-strike-second-pass/cerberus-vae-iii/final-control-pending-writers/queued.json",
+      "sha256": "8b4b0e914a30a47598d952a2017116485b4ed4a6f7e4087c2d793d2085db35a7",
+      "keys": [
+        "final_state",
+        "populations",
+        "presentation"
+      ],
+      "state_subset": {
+        "musicMode": "stop",
+        "interrupted": true,
+        "phase": "valus",
+        "completed": false
+      }
+    },
+    {
+      "source": "progress_logs/2026-10-22-strike-second-pass/cerberus-vae-iii/final-control-pending-writers/partial-write.json",
+      "sha256": "452285d83ee9339132298413fd66bd8aa9a801984ec2bf7e3539edab10b51903",
+      "keys": [
+        "final_state",
+        "populations",
+        "presentation"
+      ],
+      "state_subset": {
+        "musicMode": "stop",
+        "interrupted": true,
+        "phase": "valus",
+        "completed": false
+      }
+    }
+  ],
+  "limits": "Previous exact final tests with intake script fail on prematuremarker255/StartTick\u22121, including queued/frozen starts. These are retained executions, not new runs; control artifacts stop at first failure."
+}

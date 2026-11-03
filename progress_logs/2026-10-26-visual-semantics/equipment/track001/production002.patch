@@ -1,0 +1,716 @@
+--- a/v2/internal/db/api.go
++++ b/v2/internal/db/api.go
+@@ -15,6 +15,7 @@
+ type APIMutation struct {
+ 	Action, CharacterID, ItemKey string
+ 	ItemHash                     uint32
++	ExpectedRawBAPKind           uint16
+ 	Amount                       int
+ 	ToVault, State               bool
+ 	ItemKeys                     []string
+@@ -60,6 +61,9 @@
+ 		if e = tx.QueryRowContext(ctx, `SELECT id,owner_account_id,COALESCE(character_id,''),public_hash,raw_bap_kind,bucket,container,stack_count,locked FROM items WHERE runtime_key_hex=?`, key).Scan(&item.ID, &item.OwnerAccountID, &item.CharacterID, &item.PublicHash, &item.RawBAPKind, &item.Bucket, &item.Container, &item.StackCount, &locked); e != nil || item.OwnerAccountID != owner {
+ 			return errors.New("item not owned")
+ 		}
++		if in.ExpectedRawBAPKind != 0 && item.RawBAPKind != int(in.ExpectedRawBAPKind) {
++			return errors.New("item kind mismatch")
++		}
+ 		effectiveHash, def, known := investment.ResolveAPIItem(uint32(item.PublicHash), uint16(item.RawBAPKind))
+ 		if in.ItemHash != 0 && in.ItemHash != effectiveHash {
+ 			return errors.New("item hash mismatch")
+@@ -237,11 +241,40 @@
+ }
+ func (s *Store) APIItemTracked(ctx context.Context, id string) (bool, error) {
+ 	var v int
+-	e := s.db.QueryRowContext(ctx, `SELECT a.tracked FROM api_item_state a JOIN items i ON i.id=a.item_id WHERE a.item_id=? AND (?='' OR i.owner_account_id=?)`, id, s.accountID, s.accountID).Scan(&v)
++	// Explicit API/native preferences win. An older imported quest may only
++	// have the native reference bit, which is also the projection's fallback.
++	e := s.db.QueryRowContext(ctx, `SELECT COALESCE(a.tracked,
++CASE WHEN i.bucket='quest' AND (r.meta2 & 2)<>0 THEN 1 ELSE 0 END)
++FROM items i LEFT JOIN api_item_state a ON a.item_id=i.id
++LEFT JOIN selected_item_references r ON r.character_id=i.character_id AND r.runtime_key_hex=i.runtime_key_hex
++WHERE i.id=? AND (?='' OR i.owner_account_id=?)`, id, s.accountID, s.accountID).Scan(&v)
+ 	if errors.Is(e, sql.ErrNoRows) {
+ 		return false, nil
+ 	}
+ 	return v != 0, e
++}
++
++// ItemTrackedStates returns explicit quest-tracking preferences for a character.
++// Missing rows stay absent so older imported native reference flags are not
++// mistaken for an explicit request to clear tracking.
++func (s *Store) ItemTrackedStates(ctx context.Context, characterID string) (map[string]bool, error) {
++	rows, err := s.db.QueryContext(ctx, `SELECT i.runtime_key_hex,a.tracked
++FROM api_item_state a JOIN items i ON i.id=a.item_id
++WHERE i.character_id=? AND i.bucket='quest' AND (?='' OR i.owner_account_id=?)`, characterID, s.accountID, s.accountID)
++	if err != nil {
++		return nil, err
++	}
++	defer rows.Close()
++	states := map[string]bool{}
++	for rows.Next() {
++		var key string
++		var tracked bool
++		if err := rows.Scan(&key, &tracked); err != nil {
++			return nil, err
++		}
++		states[key] = tracked
++	}
++	return states, rows.Err()
+ }
+ 
+ func (s *Store) APIItemSource(ctx context.Context, id string) (string, error) {
+--- a/v2/internal/db/api_item_flags_test.go
++++ b/v2/internal/db/api_item_flags_test.go
+@@ -0,0 +1,108 @@
++package db
++
++import (
++	"path/filepath"
++	"reflect"
++	"testing"
++)
++
++func TestAPIItemFlagsExpectedKindRejectsBeforeMutation(t *testing.T) {
++	ctx := t.Context()
++	root, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "item-flags.sqlite"), "none")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer root.Close()
++	account, err := root.ResolveRPCNAccount(ctx, "flags", "owner", "Owner")
++	if err != nil {
++		t.Fatal(err)
++	}
++	store, err := root.WithAccount(ctx, account.ID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	created, err := store.CreateCharacter(ctx, CreateCharacterInput{Class: "titan"})
++	if err != nil {
++		t.Fatal(err)
++	}
++	before, err := store.GrantItem(ctx, GrantItemInput{CharacterID: created.Character.ID, RawBAPKind: 38747, Bucket: "quest", Container: "backpack", StackCount: 1})
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, action := range []string{"SetLockState", "SetQuestTrackedState"} {
++		if err := store.APIMutate(ctx, APIMutation{Action: action, CharacterID: created.Character.ID, ItemKey: before.RuntimeKeyHex, ExpectedRawBAPKind: 38771, State: true}); err == nil {
++			t.Fatal("transaction accepted mismatched raw kind", action)
++		}
++		after, err := store.ItemByRuntimeKey(ctx, before.RuntimeKeyHex)
++		if err != nil || !reflect.DeepEqual(before, after) {
++			t.Fatal("kind mismatch partially mutated item", before, after, err)
++		}
++		states, err := store.ItemTrackedStates(ctx, created.Character.ID)
++		if err != nil || len(states) != 0 {
++			t.Fatal("kind mismatch inserted tracking preference", states, err)
++		}
++	}
++}
++
++func TestAPIItemTrackedUsesLegacyQuestFallbackAndExplicitPreference(t *testing.T) {
++	ctx := t.Context()
++	root, err := openBackendStore(t, ctx, filepath.Join(t.TempDir(), "legacy-tracked.sqlite"), "none")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer root.Close()
++	account, err := root.ResolveRPCNAccount(ctx, "tracked", "owner", "Owner")
++	if err != nil {
++		t.Fatal(err)
++	}
++	store, err := root.WithAccount(ctx, account.ID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	created, err := store.CreateCharacter(ctx, CreateCharacterInput{Class: "titan"})
++	if err != nil {
++		t.Fatal(err)
++	}
++	meta0, order, flags := 1, 24, 0x142
++	item, err := store.GrantItem(ctx, GrantItemInput{CharacterID: created.Character.ID, RawBAPKind: 38747, Bucket: "quest", Container: "backpack", StackCount: 1, SelectedRef: &SelectedItemReferenceInput{Slot: 278, Meta0: &meta0, ItemOrder: &order, Meta2: &flags, Source: "legacy-tracked-test"}})
++	if err != nil {
++		t.Fatal(err)
++	}
++	tracked, err := store.APIItemTracked(ctx, item.ID)
++	if err != nil || !tracked {
++		t.Fatal("API disagrees with absent-row legacy native Track flag", tracked, err)
++	}
++	states, err := store.ItemTrackedStates(ctx, created.Character.ID)
++	if err != nil || len(states) != 0 {
++		t.Fatal("legacy read fabricated an explicit preference", states, err)
++	}
++	for _, desired := range []bool{false, true, false} {
++		if err := store.APIMutate(ctx, APIMutation{Action: "SetQuestTrackedState", CharacterID: created.Character.ID, ItemKey: item.RuntimeKeyHex, ExpectedRawBAPKind: 38747, State: desired}); err != nil {
++			t.Fatal(err)
++		}
++		tracked, err = store.APIItemTracked(ctx, item.ID)
++		if err != nil || tracked != desired {
++			t.Fatal("explicit preference did not override legacy bit", desired, tracked, err)
++		}
++		states, err = store.ItemTrackedStates(ctx, created.Character.ID)
++		if value, present := states[item.RuntimeKeyHex]; err != nil || !present || value != desired {
++			t.Fatal("projection lost explicit preference", states, err)
++		}
++		ref, err := store.SelectedItemReference(ctx, created.Character.ID, item.RuntimeKeyHex)
++		if err != nil || ref.Meta2 == nil || *ref.Meta2 != flags {
++			t.Fatal("preference overwrote legacy or unrelated flags", ref, err)
++		}
++	}
++	other, err := root.ResolveRPCNAccount(ctx, "tracked", "other", "Other")
++	if err != nil {
++		t.Fatal(err)
++	}
++	foreign, err := root.WithAccount(ctx, other.ID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	tracked, err = foreign.APIItemTracked(ctx, item.ID)
++	if err != nil || tracked {
++		t.Fatal("tracking read crossed account boundary", tracked, err)
++	}
++}
+--- a/v2/internal/bap/generated.go
++++ b/v2/internal/bap/generated.go
+@@ -14,6 +14,7 @@
+ 	GeneratedTokenProfileGate           uint16 = 0x01f7
+ 	GeneratedTokenUseItem               uint16 = 0x0192
+ 	GeneratedTokenEquipItem             uint16 = bapwire.GeneratedTokenEquipItem
++	GeneratedTokenItemStateFlags        uint16 = 0x0196
+ 	GeneratedTokenVaultTransfer         uint16 = bapwire.GeneratedTokenVaultTransfer
+ 	GeneratedTokenCreateCharacter       uint16 = 0x01f5
+ 	GeneratedTokenSelectCharacter       uint16 = bapwire.GeneratedTokenSelectCharacter
+@@ -42,6 +43,16 @@
+ 	Tail    []byte
+ }
+ 
++// ItemStateFlagsRequest is native 0196. The item-action sender preserves the
++// other low-byte flags when setting or clearing Lock (bit0) or Track (bit1).
++// Parsing the signed, biased wire value does not authorize other flag changes.
++type ItemStateFlagsRequest struct {
++	HasKey  bool
++	ItemKey uint64
++	RawKind uint16
++	Flags   int32
++}
++
+ type VaultTransferRequest = bapwire.VaultTransferRequest
+ 
+ type ChangeCharacterRequest = bapwire.ChangeCharacterRequest
+@@ -67,6 +78,19 @@
+ 		RawKind: uint16(readMSBUintBits(payload, 81, 16)),
+ 		Count:   int32(readMSBUintBits(payload, 97, 32) - 0x80000000),
+ 		Tail:    append([]byte(nil), payload[10:]...),
++	}, true
++}
++
++func ParseItemStateFlagsRequest(payload []byte) (ItemStateFlagsRequest, bool) {
++	token, ok := GeneratedRequestToken(payload)
++	if !ok || token != GeneratedTokenItemStateFlags || len(payload) != 17 || readMSBUintBits(payload, 129, 7) != 0 {
++		return ItemStateFlagsRequest{}, false
++	}
++	return ItemStateFlagsRequest{
++		HasKey:  readMSBUintBits(payload, 16, 1) != 0,
++		ItemKey: readMSBUintBits(payload, 17, 64),
++		RawKind: uint16(readMSBUintBits(payload, 81, 16)),
++		Flags:   int32(readMSBUintBits(payload, 97, 32) - 0x80000000),
+ 	}, true
+ }
+ 
+--- a/v2/internal/bap/server.go
++++ b/v2/internal/bap/server.go
+@@ -1230,6 +1230,9 @@
+ 	if token == GeneratedTokenEquipItem || token == GeneratedTokenVaultTransfer {
+ 		return s.handleInventoryAction(ctx, plain, token)
+ 	}
++	if token == GeneratedTokenItemStateFlags {
++		return s.handleItemStateFlags(ctx, plain)
++	}
+ 	if token == GeneratedTokenSettingsWrite {
+ 		return s.handleSettingsWrite(ctx, plain)
+ 	}
+--- a/v2/internal/bap/item_state_flags.go
++++ b/v2/internal/bap/item_state_flags.go
+@@ -0,0 +1,100 @@
++package bap
++
++import (
++	"context"
++	"encoding/json"
++	"fmt"
++	"log/slog"
++
++	"github.com/kallsyms/ad-astra/v2/internal/db"
++)
++
++// Native 007e12fc actions11/12 set/clear reference+0x18 bit1, while actions8/9
++// set/clear bit0. Actual 0196 Lock/Track requests preserve the other low bits.
++const inventoryReferenceTracked int32 = 2
++
++func trackedReferenceFlags(flags int32, tracked bool) int32 {
++	flags &^= inventoryReferenceTracked
++	if tracked {
++		flags |= inventoryReferenceTracked
++	}
++	return flags
++}
++
++func (s *Session) handleItemStateFlags(ctx context.Context, plain Plaintext) error {
++	reject := func(reason string) error {
++		slog.Info("item state flags rejected", "reason", reason)
++		return s.sendEncrypted(ctx, MsgGeneratedResponse, plain.Context, buildGeneratedFailure(GeneratedTokenItemStateFlags))
++	}
++	request, ok := ParseItemStateFlagsRequest(plain.Payload)
++	if !ok || !request.HasKey || request.ItemKey>>60 != 6 || request.Flags < 0 || request.Flags > 255 {
++		return reject("invalid item state flags request")
++	}
++	if s.role != "main" || s.server == nil || s.server.Store == nil {
++		return reject("main inventory unavailable")
++	}
++	account, character, err := s.accountProjectionState(ctx)
++	if err != nil || character.ID == "" {
++		return reject("no owned selected character")
++	}
++	store, err := s.server.Store.WithAccount(ctx, account.ID)
++	if err != nil {
++		return err
++	}
++	item, err := store.ItemByRuntimeKey(ctx, fmt.Sprintf("%016x", request.ItemKey))
++	if err != nil || item.RawBAPKind != int(request.RawKind) {
++		return reject("item identity mismatch")
++	}
++	if item.CharacterID != character.ID && item.Container != "vault" {
++		return reject("item is not on selected character or in owned vault")
++	}
++	var flags int32
++	if item.Container != "vault" {
++		reference, err := store.SelectedItemReference(ctx, character.ID, item.RuntimeKeyHex)
++		if err != nil || reference.RawBAPKind != item.RawBAPKind {
++			return reject("owned membership unavailable")
++		}
++		if reference.Meta2 != nil {
++			flags = int32(*reference.Meta2)
++		}
++	}
++	flags = inventoryReferenceFlags(flags, item.Locked)
++	tracked, err := store.ItemTrackedStates(ctx, character.ID)
++	if err != nil {
++		return err
++	}
++	if state, present := tracked[item.RuntimeKeyHex]; present {
++		flags = trackedReferenceFlags(flags, state)
++	}
++	const knownFlags = inventoryReferenceLocked | inventoryReferenceTracked
++	if (request.Flags^flags)&0xfc != 0 {
++		return reject("unrelated item flags changed")
++	}
++	mutation := db.APIMutation{CharacterID: character.ID, ItemKey: item.RuntimeKeyHex, ExpectedRawBAPKind: request.RawKind}
++	switch (request.Flags ^ flags) & knownFlags {
++	case 0:
++		// Repeated set requests publish current authoritative state, without
++		// toggling it or interpreting an unchanged legacy flag as a mutation.
++	case inventoryReferenceLocked:
++		mutation.Action = "SetLockState"
++		mutation.State = request.Flags&inventoryReferenceLocked != 0
++	case inventoryReferenceTracked:
++		if item.CharacterID != character.ID || item.Bucket != "quest" {
++			return reject("tracking target is not an owned quest")
++		}
++		mutation.Action = "SetQuestTrackedState"
++		mutation.State = request.Flags&inventoryReferenceTracked != 0
++	default:
++		return reject("multiple item flags changed")
++	}
++	if mutation.Action != "" {
++		if err := store.APIMutate(ctx, mutation); err != nil {
++			return reject(err.Error())
++		}
++	}
++	body, _ := json.Marshal(map[string]string{"character_id": character.ID})
++	if err := s.pushAPIInventory(ctx, DebugEvent{Type: "api_inventory_sync", Payload: body}); err != nil {
++		return err
++	}
++	return s.sendEncrypted(ctx, MsgGeneratedResponse, plain.Context, NewGeneratedStatus(GeneratedTokenItemStateFlags, s.nextGeneratedSequence()).Marshal())
++}
+--- a/v2/internal/bap/resource_state.go
++++ b/v2/internal/bap/resource_state.go
+@@ -17,6 +17,7 @@
+ 	Character               db.Character
+ 	Items                   []db.Item
+ 	References              []db.SelectedItemReference
++	TrackedItems            map[string]bool
+ 	NextItemOrder           uint32
+ 	Progressions            []CharacterProgression
+ 	History                 []uint8
+@@ -49,7 +50,7 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	refs, err := storedReferenceEntries(s.Items, s.References)
++	refs, err := storedReferenceEntries(s.Items, s.References, s.TrackedItems)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -203,7 +204,7 @@
+ 	return w.Bytes(), nil
+ }
+ 
+-func storedReferenceEntries(items []db.Item, refs []db.SelectedItemReference) ([]SelectedReferenceEntry, error) {
++func storedReferenceEntries(items []db.Item, refs []db.SelectedItemReference, tracked map[string]bool) ([]SelectedReferenceEntry, error) {
+ 	locked := map[string]bool{}
+ 	for _, i := range items {
+ 		locked[i.RuntimeKeyHex] = i.Locked
+@@ -231,6 +232,9 @@
+ 			entry.Meta[n] = &v
+ 		}
+ 		flags := inventoryReferenceFlags(*entry.Meta[2], locked[ref.RuntimeKeyHex])
++		if state, present := tracked[ref.RuntimeKeyHex]; present {
++			flags = trackedReferenceFlags(flags, state)
++		}
+ 		entry.Meta[2] = &flags
+ 		entries[ref.Slot] = entry
+ 	}
+@@ -249,6 +253,10 @@
+ 		return s, err
+ 	}
+ 	s.References, err = store.ListSelectedItemReferences(ctx, cid)
++	if err != nil {
++		return s, err
++	}
++	s.TrackedItems, err = store.ItemTrackedStates(ctx, cid)
+ 	if err != nil {
+ 		return s, err
+ 	}
+--- a/v2/internal/bap/item_state_flags_test.go
++++ b/v2/internal/bap/item_state_flags_test.go
+@@ -0,0 +1,329 @@
++package bap
++
++import (
++	"context"
++	"encoding/hex"
++	"errors"
++	"reflect"
++	"testing"
++	"time"
++
++	"github.com/kallsyms/ad-astra/v2/internal/db"
++)
++
++func TestParseNativeItemStateFlagsCaptures(t *testing.T) {
++	for _, trial := range []struct {
++		name, payload string
++		key           uint64
++		kind          uint16
++		flags         int32
++	}{
++		// October31 live main0/frame3850, ordinary R3 on Marshal-A.
++		{"lock", "0196b000000cea2422cbc70bc000000080", 0x60000019d4484597, 36375, 1},
++		// Same native61/main0/frame2182, ordinary Track on Retrieve Your Ship.
++		{"track", "0196b000000cea2bcc764badc000000100", 0x60000019d45798ec, 38747, 2},
++		// Retained eq-weapon-dismantle-001 actual R3 Unlock, frame1174.
++		{"unlock", "0196b000000cea2bd99844734000000000", 0x60000019d457b330, 35046, 0},
++	} {
++		t.Run(trial.name, func(t *testing.T) {
++			payload, err := hex.DecodeString(trial.payload)
++			if err != nil {
++				t.Fatal(err)
++			}
++			request, ok := ParseItemStateFlagsRequest(payload)
++			if !ok || !request.HasKey || request.ItemKey != trial.key || request.RawKind != trial.kind || request.Flags != trial.flags {
++				t.Fatal("actual native request decoded incorrectly", request, ok)
++			}
++			for _, invalid := range [][]byte{payload[:16], append(append([]byte(nil), payload...), 0)} {
++				if _, ok := ParseItemStateFlagsRequest(invalid); ok {
++					t.Fatal("accepted wrong request length")
++				}
++			}
++			payload[16] |= 1
++			if _, ok := ParseItemStateFlagsRequest(payload); ok {
++				t.Fatal("accepted nonzero trailing padding")
++			}
++		})
++	}
++}
++
++func TestNativeItemStateFlagsPersistAndPublishLockAndTrack(t *testing.T) {
++	for _, trial := range []struct {
++		name, key, bucket, capture string
++		kind                       int
++		set                        int32
++	}{
++		{"lock", "60000019d4484597", "primary", "0196b000000cea2422cbc70bc000000080", 36375, 1},
++		{"track", "60000019d45798ec", "quest", "0196b000000cea2bcc764badc000000100", 38747, 2},
++	} {
++		t.Run(trial.name, func(t *testing.T) {
++			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
++			defer cancel()
++			store, account, character := newQuestMutationTestStore(t, ctx)
++			item, err := store.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: account.ID, CharacterID: character.ID, RuntimeKeyHex: trial.key, RawBAPKind: trial.kind, Bucket: trial.bucket, Container: "backpack", StackCount: 1})
++			if err != nil {
++				t.Fatal(err)
++			}
++			main := &Session{id: "native-flags", role: "main", server: &Server{Store: store}, outbound: make(chan outboundBatch, 2)}
++			actual, err := hex.DecodeString(trial.capture)
++			if err != nil {
++				t.Fatal(err)
++			}
++			for index, flags := range []int32{trial.set, trial.set, 0, 0} {
++				request := actual
++				if flags == 0 {
++					key, _ := parseHexUint64(item.RuntimeKeyHex)
++					request = testItemStateFlagsPayload(key, uint16(trial.kind), 0)
++				}
++				batch := runGeneratedMutationRequest(t, ctx, main, uint32(80+index), request, nil)
++				assertPublishedItemFlags(t, batch, item.RuntimeKeyHex, flags)
++				completion := <-main.outbound
++				if len(completion.messages) != 1 || completion.messages[0].msgID != MsgGeneratedResponse || completion.messages[0].context != uint32(80+index) {
++					t.Fatal("missing completion after written inventory")
++				}
++				assertItemFlagsSuccess(t, completion.messages[0].payload)
++				current, err := store.ItemByRuntimeKey(ctx, item.RuntimeKeyHex)
++				if err != nil || current.Locked != (flags&1 != 0) {
++					t.Fatal("lock state was not persisted", current, err)
++				}
++				tracked, err := store.APIItemTracked(ctx, item.ID)
++				if err != nil || tracked != (flags&2 != 0) {
++					t.Fatal("track state was not persisted", tracked, err)
++				}
++				// Full character projection on reselection reads the committed
++				// preference rather than relying on the prior menu's local icon.
++				payload, err := ProjectCharacterInventory(ctx, store, character.ID, 99)
++				if err != nil {
++					t.Fatal(err)
++				}
++				assertPublishedItemFlags(t, outboundBatch{messages: []outboundMessage{{msgID: MsgResourceList, payload: payload}}, done: make(chan error)}, item.RuntimeKeyHex, flags)
++			}
++		})
++	}
++}
++
++func TestNativeItemStateFlagsRefuseUnsupportedChanges(t *testing.T) {
++	for _, trial := range []struct {
++		name, bucket, role string
++		key                uint64
++		kind               uint16
++		flags              int32
++	}{
++		{"wrong kind", "primary", "main", 0x60000019d4484597, 36366, 1},
++		{"missing item", "primary", "main", 0x6000000000000001, 36375, 1},
++		{"non-item key", "primary", "main", 0x20000019d4484597, 36375, 1},
++		{"non-quest track", "primary", "main", 0x60000019d4484597, 36375, 2},
++		{"compound change", "quest", "main", 0x60000019d4484597, 36375, 3},
++		{"unknown flag", "primary", "main", 0x60000019d4484597, 36375, 4},
++		{"negative flags", "primary", "main", 0x60000019d4484597, 36375, -1},
++		{"high flags", "primary", "main", 0x60000019d4484597, 36375, 256},
++		{"activity stream", "primary", "activity", 0x60000019d4484597, 36375, 1},
++	} {
++		t.Run(trial.name, func(t *testing.T) {
++			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
++			defer cancel()
++			store, account, character := newQuestMutationTestStore(t, ctx)
++			before, err := store.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: account.ID, CharacterID: character.ID, RuntimeKeyHex: "60000019d4484597", RawBAPKind: 36375, Bucket: trial.bucket, Container: "backpack", StackCount: 1})
++			if err != nil {
++				t.Fatal(err)
++			}
++			main := &Session{id: "native-flags-refusal", role: trial.role, server: &Server{Store: store}, outbound: make(chan outboundBatch, 2)}
++			batch := runGeneratedMutationRequest(t, ctx, main, 81, testItemStateFlagsPayload(trial.key, trial.kind, trial.flags), nil)
++			if len(batch.messages) != 1 || batch.messages[0].msgID != MsgGeneratedResponse || batch.done != nil {
++				t.Fatal("refused flag request published inventory")
++			}
++			assertGeneratedFailure(t, batch.messages[0].payload, GeneratedTokenItemStateFlags)
++			after, err := store.ItemByRuntimeKey(ctx, before.RuntimeKeyHex)
++			if err != nil || !reflect.DeepEqual(before, after) {
++				t.Fatal("refused request mutated item", before, after, err)
++			}
++			states, err := store.ItemTrackedStates(ctx, character.ID)
++			if err != nil || len(states) != 0 {
++				t.Fatal("refused request wrote tracking preference", states, err)
++			}
++		})
++	}
++}
++
++func TestNativeItemStateFlagsDoNotSucceedBeforePublication(t *testing.T) {
++	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
++	defer cancel()
++	store, account, character := newQuestMutationTestStore(t, ctx)
++	const key = "60000019d4484597"
++	if _, err := store.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: account.ID, CharacterID: character.ID, RuntimeKeyHex: key, RawBAPKind: 36375, Bucket: "primary", Container: "backpack", StackCount: 1}); err != nil {
++		t.Fatal(err)
++	}
++	main := &Session{id: "native-flags-write", role: "main", server: &Server{Store: store}, outbound: make(chan outboundBatch, 2)}
++	request, _ := hex.DecodeString("0196b000000cea2422cbc70bc000000080")
++	writeError := errors.New("inventory write failed")
++	batch := runGeneratedMutationRequest(t, ctx, main, 82, request, writeError)
++	assertPublishedItemFlags(t, batch, key, 1)
++	select {
++	case <-main.outbound:
++		t.Fatal("reported success after failed publication")
++	default:
++	}
++	// The committed desired value is safe to resend. It is a set, not a toggle.
++	batch = runGeneratedMutationRequest(t, ctx, main, 83, request, nil)
++	assertPublishedItemFlags(t, batch, key, 1)
++	assertItemFlagsSuccess(t, (<-main.outbound).messages[0].payload)
++}
++
++func TestNativeItemStateFlagsRefuseOtherCharacterAndAccount(t *testing.T) {
++	for _, foreignAccount := range []bool{false, true} {
++		name := "other character"
++		if foreignAccount {
++			name = "other account"
++		}
++		t.Run(name, func(t *testing.T) {
++			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
++			defer cancel()
++			store, account, character := newQuestMutationTestStore(t, ctx)
++			source := store
++			owner := account.ID
++			if foreignAccount {
++				other, err := store.ResolveRPCNAccount(ctx, "flags", "foreign", "Foreign")
++				if err != nil {
++					t.Fatal(err)
++				}
++				owner = other.ID
++				source, err = store.WithAccount(ctx, other.ID)
++				if err != nil {
++					t.Fatal(err)
++				}
++			}
++			created, err := source.CreateCharacter(ctx, db.CreateCharacterInput{Class: "hunter"})
++			if err != nil {
++				t.Fatal(err)
++			}
++			if !foreignAccount {
++				if err := store.SelectCharacter(ctx, character.ID); err != nil {
++					t.Fatal(err)
++				}
++			}
++			const key = "60000019d4484597"
++			before, err := source.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: owner, CharacterID: created.Character.ID, RuntimeKeyHex: key, RawBAPKind: 36375, Bucket: "primary", Container: "backpack", StackCount: 1})
++			if err != nil {
++				t.Fatal(err)
++			}
++			main := &Session{id: "foreign-flags", role: "main", server: &Server{Store: store}, outbound: make(chan outboundBatch, 2)}
++			request, _ := hex.DecodeString("0196b000000cea2422cbc70bc000000080")
++			batch := runGeneratedMutationRequest(t, ctx, main, 84, request, nil)
++			if len(batch.messages) != 1 || batch.messages[0].msgID != MsgGeneratedResponse || batch.done != nil {
++				t.Fatal("foreign item flags published inventory")
++			}
++			assertGeneratedFailure(t, batch.messages[0].payload, GeneratedTokenItemStateFlags)
++			after, err := source.ItemByRuntimeKey(ctx, key)
++			if err != nil || !reflect.DeepEqual(before, after) {
++				t.Fatal("foreign item changed", before, after, err)
++			}
++		})
++	}
++}
++
++func TestNativeItemStateFlagsPreserveImportedMetadata(t *testing.T) {
++	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
++	defer cancel()
++	store, account, character := newQuestMutationTestStore(t, ctx)
++	meta0, order, rawFlags := 1, 24, 0x144
++	const key = "60000019d4484597"
++	item, err := store.GrantItem(ctx, db.GrantItemInput{OwnerAccountID: account.ID, CharacterID: character.ID, RuntimeKeyHex: key, RawBAPKind: 36375, Bucket: "primary", Container: "backpack", StackCount: 1, SelectedRef: &db.SelectedItemReferenceInput{Slot: 93, Meta0: &meta0, ItemOrder: &order, Meta2: &rawFlags, Source: "legacy-flags-test"}})
++	if err != nil {
++		t.Fatal(err)
++	}
++	main := &Session{id: "legacy-flags", role: "main", server: &Server{Store: store}, outbound: make(chan outboundBatch, 2)}
++	itemKey, _ := parseHexUint64(item.RuntimeKeyHex)
++	// The native sender carries only the low byte. It preserves unknown bit2
++	// while the persistent projection must also retain the imported high bits.
++	batch := runGeneratedMutationRequest(t, ctx, main, 85, testItemStateFlagsPayload(itemKey, 36375, 5), nil)
++	assertPublishedItemFlags(t, batch, key, 0x145)
++	assertItemFlagsSuccess(t, (<-main.outbound).messages[0].payload)
++	ref, err := store.SelectedItemReference(ctx, character.ID, key)
++	if err != nil || ref.Meta2 == nil || *ref.Meta2 != rawFlags || *ref.Meta0 != meta0 || *ref.ItemOrder != order {
++		t.Fatal("native lock replaced unrelated imported reference metadata", ref, err)
++	}
++}
++
++func TestTrackedProjectionPreservesAbsentAndUnrelatedFlags(t *testing.T) {
++	meta0, order, flags := 4, 27, 0x142
++	refs := []db.SelectedItemReference{{RuntimeKeyHex: "6000000000000001", RawBAPKind: 38747, Slot: 278, Meta0: &meta0, ItemOrder: &order, Meta2: &flags}}
++	items := []db.Item{{RuntimeKeyHex: refs[0].RuntimeKeyHex, Locked: true}}
++	for _, trial := range []struct {
++		states map[string]bool
++		want   int32
++	}{
++		{nil, 0x143},
++		{map[string]bool{refs[0].RuntimeKeyHex: false}, 0x141},
++		{map[string]bool{refs[0].RuntimeKeyHex: true}, 0x143},
++	} {
++		entries, err := storedReferenceEntries(items, refs, trial.states)
++		if err != nil || entries[278].Meta[2] == nil || *entries[278].Meta[2] != trial.want || *entries[278].Meta[0] != 4 || *entries[278].Meta[1] != 27 || flags != 0x142 {
++			t.Fatal("tracking projection changed unrelated or source metadata", entries[278], err)
++		}
++	}
++}
++
++func testItemStateFlagsPayload(key uint64, kind uint16, flags int32) []byte {
++	var writer SchemaBitWriter
++	writer.WriteUint(uint64(GeneratedTokenItemStateFlags), 16)
++	writer.WriteBit(true)
++	writer.WriteUint(key, 64)
++	writer.WriteUint(uint64(kind), 16)
++	writer.WriteUint(uint64(uint32(flags)^0x80000000), 32)
++	return writer.Bytes()
++}
++
++func assertPublishedItemFlags(t *testing.T, batch outboundBatch, key string, want int32) {
++	t.Helper()
++	if batch.done == nil {
++		t.Fatal("inventory publication was not awaited")
++	}
++	itemKey, err := parseHexUint64(key)
++	if err != nil {
++		t.Fatal(err)
++	}
++	found := false
++	for _, message := range batch.messages {
++		if message.msgID != MsgResourceList {
++			t.Fatal("unexpected pre-publication response", message.msgID)
++		}
++		list, err := ParseResourceListPayload(message.payload)
++		if err != nil {
++			t.Fatal(err)
++		}
++		for _, parent := range list.Parents {
++			for _, child := range parent.Children {
++				if child.Token != selectedCharacterSummaryChildToken {
++					continue
++				}
++				_, refs, _, err := decodeSelectedReferencePrefix(child.Body)
++				if err != nil {
++					t.Fatal(err)
++				}
++				for _, ref := range refs {
++					if ref.Key != nil && *ref.Key == itemKey {
++						found = true
++						if ref.Meta[2] == nil || *ref.Meta[2] != want {
++							t.Fatal("published flags do not match committed desired state", ref, want)
++						}
++					}
++				}
++			}
++		}
++	}
++	if !found {
++		t.Fatal("publication omitted exact owned item")
++	}
++}
++
++func assertItemFlagsSuccess(t *testing.T, payload []byte) {
++	t.Helper()
++	reader := newBubbleReader(payload)
++	if reader.u(16) != StatusOK || reader.u(16) != uint64(GeneratedTokenItemStateFlags) || reader.u(4) != 1 {
++		t.Fatal("invalid item flags success")
++	}
++	reader.u(32)
++	if !reader.padding() {
++		t.Fatal("invalid success padding")
++	}
++}

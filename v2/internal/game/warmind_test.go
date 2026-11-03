@@ -55,6 +55,20 @@ func testWarmindRequiresInteractionsWavesAndNativeArray(t *testing.T, nonclear i
 	phase("scan_amplifiers")
 	interact("amplifier_coast")
 	phase("infiltrate_skywatch")
+	// The terminal is beyond the basement gate. The admitted F1:11 producer
+	// reports a live pipe-room cohort before its newer clear releases F4:0;
+	// a reduced script-only fixture that omits this pair cannot prove passage.
+	send("warmind.piperoom.state", map[string]any{"squad": "pipe_room", "state": 4, "sequence": 1})
+	send("warmind.piperoom.state", map[string]any{"squad": "pipe_room", "state": 2, "sequence": 2})
+	doorCommands := 0
+	for _, command := range i.Snapshot().Pending {
+		if command.Type == "encounter.activate" && command.Objective == "warmind_pipe_room_door" {
+			doorCommands++
+		}
+	}
+	if doorCommands != 1 {
+		t.Fatal("qualified upstream pipe-room clear did not release exactly one basement gate", doorCommands)
+	}
 	interact("skywatch_terminal")
 	phase("defend_wave_1")
 	for wave, indices := range [][]int{{30, 31, 32}, {33, 35, 37, 38, 39}, {40, 42}} {

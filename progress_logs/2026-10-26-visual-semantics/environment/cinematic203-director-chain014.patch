@@ -1,0 +1,22 @@
+--- a/v2/internal/bap/server.go
++++ b/v2/internal/bap/server.go
+@@ -1781,6 +1781,10 @@
+ }
+ 
+ func (s *Session) handleDirector(ctx context.Context, plain Plaintext) error {
++	return s.environmentHeroReturnHandleDirector(ctx, plain, environmentHeroReturnDirectorEntry)
++}
++
++func (s *Session) environmentHeroReturnHandleDirector(ctx context.Context, plain Plaintext, entry environmentHeroReturnEntryTransform) error {
+ 	req, err := ParseDirectorActivityRequest(plain.Payload)
+ 	if err != nil {
+ 		return err
+@@ -1828,7 +1832,7 @@
+ 		launchSelection := len(req.SelectionRaw) > 0
+ 		selection, _ := ParseDirectorSelection(req.SelectionRaw)
+ 		launchContext := plain.Context
+-		selection, launchContext, err = environmentHeroReturnDirectorEntry(ctx, s, launchContext, selection)
++		selection, launchContext, err = entry(ctx, s, launchContext, selection)
+ 		if err != nil {
+ 			return err
+ 		}

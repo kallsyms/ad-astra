@@ -1,0 +1,36 @@
+{
+  "id": "personality-name-treatment418",
+  "authorization": "Root accepted417 API-derived opaque spelling/comment and narrow current planning correction; no rename or grade.",
+  "name_origin417": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/personality-public-name-origin417.json",
+    "sha256": "ed3910dad34258a4bfeb90a13023c8690dd42bb1542f6ee5d8379b4ad3b589a8"
+  },
+  "changes": [
+    {
+      "path": "internal/bapwire/appearance.go",
+      "before_sha256": "71d376c85d87aa7c15bea6c4c72ece743cbb83cc0ebc2672b7b86e8d43b3f72c",
+      "after_sha256": "a8976ddaa471dbcca59ead517209e0e1cba98436fade7048bca70f38dca8dde0",
+      "scope": "Only Personality comment changed; removing full-line comments gives identical bytes. gofmt applied."
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/inventory.json",
+      "before_sha256": "e1218cd1ee95e13d63e01bcb1bea2f19ff738d5fc3efbb80143190d92cccdb6f",
+      "after_sha256": "ff60c35ff87d6089e6888b0b7e3d918d0b6b2eb72be835a8d574b249071f5d17",
+      "scope": "Only Personality claimed/planning/limits/next-action prose and name-provenance metadata; full old prose embedded; all status/ID/wire/source/history/siblings deep-held."
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/unresolved-native-consumers.json",
+      "before_sha256": "3a3febb513a1d781e4cbf253f5f0a27b011a0c191df310e6ac64810686dc2f6f",
+      "after_sha256": "f24268b8e8f71f937a0877c37d470b4269e2039d53aec7b96d7e0ffbf9d60f33",
+      "scope": "Only Personality current metadata; full preceding row embedded; siblings/history/source IDs held."
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/remaining-sensitive-contrast-summary.json",
+      "before_sha256": "cfb104999c0dbd39feddebe13e7e2599f0f58d2489012886974489ad32efa04f",
+      "after_sha256": "1563915cd409a70e333688533bb93fdb15242dac8fdf2cd11bab6a93c26f5332",
+      "scope": "Only Personality next action; original historical counts/status and all other entries held."
+    }
+  ],
+  "validation": "gofmt applied, comment-stripped Go bytes identical; all metadata replacement/deep-hold assertions pass. Documentation/comment-only change; no Go/emulator tests or build needed.",
+  "preserved": "Personality name, API/JSON/wire bits/native layout/source IDs and N pending status; all sibling grades and actual other-context gaps retained."
+}

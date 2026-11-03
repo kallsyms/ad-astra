@@ -1,0 +1,130 @@
+{
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "baseline_files_verified": 3489,
+  "baseline_changed": [
+    "v2/internal/bap/server.go"
+  ],
+  "private_source": [
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/actors-token-source/v2/internal/bap/visual_semantics_actor_cold_fixture.go",
+      "bytes": 7656,
+      "sha256": "d296f6d638958d17a5bca81fa972fd2b512a62e5e660f79aee417c580e87f3be"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/actors-token-source/v2/internal/bap/visual_semantics_actor_cold_fixture_test.go",
+      "bytes": 2217,
+      "sha256": "cef85495afb80650596cccbf5c5cac93bee73da2173afef38aaf12384c772f0a"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/actors-token-source/v2/internal/bap/visual_semantics_actor_restart_fixture.go",
+      "bytes": 5822,
+      "sha256": "be12de530f70f936a1dec726e9452568d5db635fc8ade1ff6b7bd667070bfac9"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/actors-token-source/v2/internal/bap/visual_semantics_actor_restart_fixture_test.go",
+      "bytes": 4749,
+      "sha256": "80c9116b7c30e6f759ba807ed52b4882b47284f07b24aed548058f9c17d936fa"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/actors-token-source/v2/internal/bap/visual_semantics_encounter_fixture.go",
+      "bytes": 8309,
+      "sha256": "c457921af758fc6492d4438241243df578b36045b5a5b3b740a1d7d7d5f6b7ff"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/actors-token-source/v2/internal/bap/visual_semantics_encounter_fixture_test.go",
+      "bytes": 5959,
+      "sha256": "bfacde1fa52bbf5f25fb93edb27f165a5d5727ebb21dbbabb3d366f82c474c16"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/actors-token-source/v2/internal/bap/visual_semantics_player_tokens_fixture.go",
+      "bytes": 10817,
+      "sha256": "8bb29a72fbbe2924e8ba3ffcb099bde67837c2db8c798e301d280060bef0838d"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/actors-token-source/v2/internal/bap/visual_semantics_player_tokens_fixture_test.go",
+      "bytes": 14469,
+      "sha256": "3fcf949a51e559ed4fc19fb52a514aef02d617944e82b4ce800619ed17121fc9"
+    },
+    {
+      "path": "/tmp/d1-visual-semantics-20261026/actors-token-source/v2/internal/bap/visual_semantics_probe_fixture.go",
+      "bytes": 19178,
+      "sha256": "f9a715d649ff76aae4f187705a406e0bf46aa38801540000500fffc307d517c9"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/source/private-player-tokens001/focused-tests001.log",
+      "bytes": 3203,
+      "sha256": "b4c2c6fa0421922a9f911f6ff97d69287f04f7c09061be926af9314e0a0a8739"
+    },
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/source/private-player-tokens001/focused-tests002.log",
+      "bytes": 8025,
+      "sha256": "cab8f06e30ed0d17fccc2060a27907bffac8baf68565f926f4162e21e555acfe"
+    },
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/source/private-player-tokens001/focused-tests003.log",
+      "bytes": 9891,
+      "sha256": "4f45b40df9974da2534fe640d73369a4f109c23ea70b6f4f679531cc3daaf269"
+    },
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/source/private-player-tokens001/native-writer-records003.json",
+      "bytes": 43700,
+      "sha256": "8e6bb25b5573499d96e1cb1821343782f50151c61c95957931d290ab1fad12f6"
+    },
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/source/private-player-tokens001/decode_player_tokens_writer.py",
+      "bytes": 4692,
+      "sha256": "94ab22695f70dbe9e0d628b214a22836b6b7cd140ccca2542fa5018667382d7e"
+    }
+  ],
+  "test_command": "GOTOOLCHAIN=go1.26.3 GOMAXPROCS=2 go test -p 2 ./v2/internal/bap -run TestVisualPlayerTokens -count=1 -v",
+  "focused_tests_passed": true,
+  "focused_test_seconds": 1.245,
+  "serving_binary_built": false,
+  "runtime_started": false,
+  "build9_restriction_hooks_present": false,
+  "id": "actors::source.player_tokens_writer_validation003",
+  "source_id": "sym_88a9574c3c6b125f80588d1a",
+  "status": "Focused actual-writer and independent native whole-record checks passed; no live semantics result.",
+  "framing_correction": "The first test preserved at focused-tests001.log expected reset false from a retained-state re-encode and refused actual framing before writer execution. The ordinary missionCommandRecord path forces reset true for complete player authority. All eight final control/remove/restore records retain that reset and omit sensed state; no publisher behavior was changed.",
+  "incremental_helper_changes": [
+    "Explicit local nil-Current refusal, in addition to outer visualProbeReady rejection.",
+    "Receipt-only re-encode calls missionCommandRecord(committed,false), matching ordinary full-authority reset framing. It remains marked secondary; the actual serialized response and native decode are independent evidence."
+  ],
+  "native_check": "All eight records consumed exactly with pristine ELF descriptors: singleton control/remove/restore 340/308/340 bits; multi-token 404/372/404; sensed-merge control/removal 404/372. Both full restores equal control authority exactly. Removal changes only the native token count/list; all other native fields held.",
+  "decoder_report_correction": "Initial reporting extraction asked for token-array element offset 0. Native descriptors expose element offset 4. Complete records had already consumed correctly; initial decoder source is preserved on NAS and corrected extraction passes. No encoder or authority change.",
+  "build_authorization": "Root authorized the private binary build after these compact hashes/results. Runtime additionally requires offline full batch and exact native selector/provider/owner guard qualification plus an unchanged-token sensitivity control.",
+  "local_files": [
+    {
+      "path": "private-player-tokens-fixture.go.txt",
+      "bytes": 10817,
+      "sha256": "8bb29a72fbbe2924e8ba3ffcb099bde67837c2db8c798e301d280060bef0838d"
+    },
+    {
+      "path": "private-player-tokens-fixture-test.go.txt",
+      "bytes": 14469,
+      "sha256": "3fcf949a51e559ed4fc19fb52a514aef02d617944e82b4ce800619ed17121fc9"
+    },
+    {
+      "path": "private-player-tokens-entry.diff",
+      "bytes": 566,
+      "sha256": "86305ab9e5668200900b02849f7dbd6396dc84ffeaa76c3beb0d085cfe368ad8"
+    },
+    {
+      "path": "private-player-tokens-review002.diff",
+      "bytes": 1994,
+      "sha256": "c8d0c162a09599e21a076c91160cc0602bfd16630cfee9bccac197630fa1c3d8"
+    },
+    {
+      "path": "decode_player_tokens_writer.py",
+      "bytes": 4692,
+      "sha256": "94ab22695f70dbe9e0d628b214a22836b6b7cd140ccca2542fa5018667382d7e"
+    },
+    {
+      "path": "player-tokens-native-writer-records003.json",
+      "bytes": 43700,
+      "sha256": "8e6bb25b5573499d96e1cb1821343782f50151c61c95957931d290ab1fad12f6"
+    }
+  ]
+}

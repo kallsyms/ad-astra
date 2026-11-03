@@ -1,0 +1,503 @@
+{
+  "id": "P44-quiet-ownership-result1778",
+  "kind": "bounded controlled ownership comparison; proposed enum220/case1 only, awaiting root review",
+  "targets": [
+    "presentation/inventory.json#/enum_values/220",
+    "presentation/mission-common-policy-cases-001.json#/cases/1"
+  ],
+  "recommended_result": "verified-causal",
+  "prior_enum220": {
+    "id": "MissionCommon.presentation.ownership=activity",
+    "field": "MissionCommon.presentation.ownership",
+    "value": "activity",
+    "width_bits": null,
+    "claimed_meaning": "Activity-scoped one-shot server publication intent: omit the ordinary script/native source-scene equality gate while retaining activity/seed, current player/clock and current authored-F5 compatibility. Configured startup cues still require their separate captured native source proof; no playback acknowledgement.",
+    "kind": "named_script_enum",
+    "dynamic_result": "not_run",
+    "acceptance": "individual qualified A/B/A; own screenshot or explicit unavailable/inconclusive result",
+    "prior_assessment_before425": {
+      "id": "MissionCommon.presentation.ownership=activity",
+      "field": "MissionCommon.presentation.ownership",
+      "value": "activity",
+      "width_bits": null,
+      "claimed_meaning": "one-shot tied to activity",
+      "kind": "named_script_enum",
+      "dynamic_result": "not_run",
+      "acceptance": "individual qualified A/B/A; own screenshot or explicit unavailable/inconclusive result"
+    },
+    "source_role_review425": {
+      "evidence": [
+        "identity/presentation-policy-status-source425.json"
+      ],
+      "role": "Meaningful server source-publication policy; visible timing/cancellation behavior remains pending.",
+      "native_result_held": "not_run",
+      "no_visual_grade_inherited": true,
+      "root_review": 425
+    }
+  },
+  "prior_case1": {
+    "case_id": "P-POLICY-presentation-source-ownership",
+    "status": "not_run",
+    "kind": "source_policy",
+    "fields": [
+      "ownership",
+      "presentationCues[key].owner",
+      "source.scene",
+      "source.epoch",
+      "cue key/id"
+    ],
+    "enums": {
+      "ownership": [
+        "scene",
+        "activity"
+      ]
+    },
+    "meaning": "Both forms record one-shot intent by presentation/id. Scene ownership requires its current scene/epoch and retires superseded intent; activity ownership omits that scene requirement. Exact publication readiness remains independently guarded.",
+    "producer_consumer": "mission_common.js presentation -> readMissionPresentationSource -> prepareMissionPresentation -> projectMissionPresentationCommands -> primary F5 sequence with original writer guard",
+    "acceptance": "Use one known visible sequence/subtitle asset and hold its content/clock fixed. Qualify an A/B/A source ownership contrast under an actual controlled source transition; duplicate-command and source-mismatch negative controls. Receipt of an intent is not playback acknowledgement.",
+    "limits": [
+      "Do not claim scene-specific deduplication reset: cues are keyed by presentation/id in the durable activity map.",
+      "No dynamic phase, subtitle or audio control proof is inherited."
+    ],
+    "source_ids": [
+      "jsc_2228fdb1f54ebc8d5dc5e00e",
+      "jsc_747d79e02be23d18b0875193",
+      "jsc_293a7f90b0b1cfe2870903ac",
+      "jsc_9c8ac0bc5e6b0a0f201ebbc0",
+      "jsc_45b80c5b37dfd572dff8a009",
+      "jsc_06c89b34810d5fc270d36dc6",
+      "jsc_cbacc2f5abc5d2f034b32315",
+      "jsc_ec7063cd7d0720b98a994468",
+      "jsc_824768d7ec9e20a0fe7731ac"
+    ],
+    "source_file": "v2/internal/game/scripts/mission_common.js",
+    "claim": "Both forms record one-shot intent by presentation/id. Scene ownership requires its current scene/epoch and retires superseded intent; activity ownership omits that scene requirement. Exact publication readiness remains independently guarded.",
+    "controls": [
+      "Hold cue identity, asset, activation clock and native readiness fixed in independently qualified source contexts.",
+      "Use the same duplicate-intent control to distinguish durable one-shot suppression from playback.",
+      "Compare publication and actual rendered cue separately; source retirement or outbox commit is not playback acknowledgement."
+    ],
+    "evidence_kind": "source_policy_definition; no_native_execution",
+    "script_phase_alias_to_F32": false,
+    "current_scope_review425": {
+      "review": "identity/presentation-policy-status-source425.json",
+      "root_source_adjudication": "root-startup-status425-manual covers only the three manual status-label cases; not this broader source-ID bundle.",
+      "scope": "Scene/activity remains a distinct server publication-scope behavior obligation: a qualified cue in an actually compatible source transition must distinguish retirement from publication. No ownership-string native enum or automatic activity-wide content eligibility is claimed. Preserve the existing duplicate-intent and source-mismatch requirements.",
+      "status_held": "not_run",
+      "prior_F5_start_stop_evidence": "Context only; root140/141/415 does not qualify this timing/source-ownership policy."
+    }
+  },
+  "claimed_scope": "For the qualified DarkWithin0 cue across actual Current56\u219248, scene ownership retires the superseded intent and keeps0 stopped in qualified samples; activity ownership retains its activity intent and publishes a fresh current-clock0 which executes its exact child and renders the distinct Skywatch subtitle. Activity ownership omits the captured source-scene equality gate while current activity/player/clock/authored-F5 compatibility remain required.",
+  "treatments": {
+    "common": "Both cold clones use the same initial fixture, profile lineage, startup200 ticks, route/one guarded floor hop/ordinary crossing, exact0 asset, common20s pre-planner gate, real source helper/projector/writer and fixed45s read-only recorder window.",
+    "difference": "Only diagnostic scope owner scene/activity is changed. The identical private capability/source mapping makes installed0 legal; it does not make the owner decision.",
+    "private_binary": {
+      "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/quiet-scope1735/server1735",
+      "sha256": "6cedb8aaf1fb07df27b0d9cbfa0ade9176740fad01d93ad97b090f00dfaaa972"
+    },
+    "production_boundary": "Private1735 over frozen1678/435, independently scoped; not normal1752 and no validation inheritance to the new scoreboard fix."
+  },
+  "actual": {
+    "F": {
+      "owner": "scene",
+      "pid": 21,
+      "start_ticks": 184331879,
+      "boundary_unix": 1793668262.2237144,
+      "finished_unix": 1793668308.0757973,
+      "original_pending": {
+        "instance": "dark-within-cc6e6e79f8208bb9d63f1a7aa721351e",
+        "scene": "route-7-0",
+        "sceneEpoch": 1,
+        "startup": {
+          "deadline": 1793668278926,
+          "nativeEpoch": 0,
+          "occurrence": 1,
+          "sceneIndex": 56,
+          "seed": "f09c5445d8be410b",
+          "status": "pending",
+          "targetTick": 497
+        }
+      },
+      "original_after": {
+        "instance": "dark-within-cc6e6e79f8208bb9d63f1a7aa721351e",
+        "scene": "route-6-0",
+        "sceneEpoch": 2,
+        "startup": {
+          "deadline": 1793668278926,
+          "nativeEpoch": 0,
+          "occurrence": 1,
+          "sceneIndex": 56,
+          "seed": "f09c5445d8be410b",
+          "status": "retired",
+          "targetTick": 497
+        }
+      },
+      "timer_processing_lateness_ms": 1,
+      "qualified_native_samples": 264,
+      "phase1_samples": 0,
+      "stable_receiver_across_56_to_48": true,
+      "target_history": [
+        {
+          "frame": 286,
+          "time": 1793668229.2762072,
+          "connection": 1,
+          "context": 8,
+          "epoch": 0,
+          "sequence": 3,
+          "StartTick": -1,
+          "Marker": 255,
+          "argument_count": 0,
+          "Arguments": [],
+          "Source": [
+            2166136261,
+            0,
+            32767
+          ]
+        },
+        {
+          "frame": 391,
+          "time": 1793668249.3935983,
+          "connection": 1,
+          "context": 34,
+          "epoch": 0,
+          "sequence": 202,
+          "StartTick": -1,
+          "Marker": 255,
+          "argument_count": 0,
+          "Arguments": [],
+          "Source": [
+            2166136261,
+            0,
+            32767
+          ]
+        },
+        {
+          "frame": 394,
+          "time": 1793668249.3966234,
+          "connection": 1,
+          "context": 36,
+          "epoch": 0,
+          "sequence": 203,
+          "StartTick": -1,
+          "Marker": 255,
+          "argument_count": 0,
+          "Arguments": [],
+          "Source": [
+            2166136261,
+            0,
+            32767
+          ]
+        },
+        {
+          "frame": 583,
+          "time": 1793668266.5905454,
+          "connection": 1,
+          "context": 59,
+          "epoch": 0,
+          "sequence": 375,
+          "StartTick": -1,
+          "Marker": 255,
+          "argument_count": 0,
+          "Arguments": [],
+          "Source": [
+            2166136261,
+            0,
+            32767
+          ]
+        },
+        {
+          "frame": 595,
+          "time": 1793668266.5992577,
+          "connection": 1,
+          "context": 63,
+          "epoch": 0,
+          "sequence": 377,
+          "StartTick": -1,
+          "Marker": 255,
+          "argument_count": 0,
+          "Arguments": [],
+          "Source": [
+            2166136261,
+            0,
+            32767
+          ]
+        }
+      ],
+      "selected_originals": [
+        {
+          "path": "post-314.png",
+          "start": 1793668288.985357,
+          "end": 1793668289.6759233,
+          "post_boundary_seconds": 26.761642694473267,
+          "both_brackets_qualified": true
+        }
+      ]
+    },
+    "G": {
+      "owner": "activity",
+      "pid": 21,
+      "start_ticks": 184422905,
+      "boundary_unix": 1793669081.1838338,
+      "finished_unix": 1793669127.0157664,
+      "original_pending": {
+        "instance": "dark-within-8c368c9fe6b81e391a39d41e56a0d253",
+        "scene": "route-7-0",
+        "sceneEpoch": 1,
+        "startup": {
+          "deadline": 1793669097158,
+          "nativeEpoch": 0,
+          "occurrence": 1,
+          "sceneIndex": 56,
+          "seed": "4b1648064b0371b5",
+          "status": "pending",
+          "targetTick": 499
+        }
+      },
+      "original_after": {
+        "instance": "dark-within-8c368c9fe6b81e391a39d41e56a0d253",
+        "scene": "route-6-0",
+        "sceneEpoch": 2,
+        "startup": {
+          "deadline": 1793669097158,
+          "nativeEpoch": 0,
+          "occurrence": 1,
+          "sceneIndex": 56,
+          "seed": "4b1648064b0371b5",
+          "status": "retired",
+          "targetTick": 499
+        }
+      },
+      "timer_processing_lateness_ms": 0,
+      "qualified_native_samples": 239,
+      "phase1_samples": 54,
+      "stable_receiver_across_56_to_48": true,
+      "target_history": [
+        {
+          "frame": 244,
+          "time": 1793669047.3036304,
+          "connection": 1,
+          "context": 8,
+          "epoch": 0,
+          "sequence": 3,
+          "StartTick": -1,
+          "Marker": 255,
+          "argument_count": 0,
+          "Arguments": [],
+          "Source": [
+            2166136261,
+            0,
+            32767
+          ]
+        },
+        {
+          "frame": 346,
+          "time": 1793669067.3024864,
+          "connection": 1,
+          "context": 32,
+          "epoch": 0,
+          "sequence": 201,
+          "StartTick": -1,
+          "Marker": 255,
+          "argument_count": 0,
+          "Arguments": [],
+          "Source": [
+            2166136261,
+            0,
+            32767
+          ]
+        },
+        {
+          "frame": 349,
+          "time": 1793669067.3051915,
+          "connection": 1,
+          "context": 34,
+          "epoch": 0,
+          "sequence": 202,
+          "StartTick": -1,
+          "Marker": 255,
+          "argument_count": 0,
+          "Arguments": [],
+          "Source": [
+            2166136261,
+            0,
+            32767
+          ]
+        },
+        {
+          "frame": 533,
+          "time": 1793669084.9672873,
+          "connection": 1,
+          "context": 57,
+          "epoch": 0,
+          "sequence": 378,
+          "StartTick": -1,
+          "Marker": 255,
+          "argument_count": 0,
+          "Arguments": [],
+          "Source": [
+            2166136261,
+            0,
+            32767
+          ]
+        },
+        {
+          "frame": 550,
+          "time": 1793669084.9794009,
+          "connection": 1,
+          "context": 61,
+          "epoch": 0,
+          "sequence": 380,
+          "StartTick": -1,
+          "Marker": 255,
+          "argument_count": 0,
+          "Arguments": [],
+          "Source": [
+            2166136261,
+            0,
+            32767
+          ]
+        },
+        {
+          "frame": 666,
+          "time": 1793669105.5016909,
+          "connection": 1,
+          "context": 70,
+          "epoch": 0,
+          "sequence": 583,
+          "StartTick": 582,
+          "Marker": 0,
+          "argument_count": 0,
+          "Arguments": [],
+          "Source": [
+            2166136261,
+            0,
+            32767
+          ]
+        }
+      ],
+      "selected_originals": [
+        {
+          "path": "post-301.png",
+          "start": 1793669107.813044,
+          "end": 1793669108.4408116,
+          "post_boundary_seconds": 26.629210233688354,
+          "both_brackets_qualified": true
+        },
+        {
+          "path": "post-307.png",
+          "start": 1793669108.8865964,
+          "end": 1793669109.5233717,
+          "post_boundary_seconds": 27.702762603759766,
+          "both_brackets_qualified": true
+        }
+      ]
+    }
+  },
+  "native_join": "G actualframe666/context70/epoch0/sequence583 carries exactStartTick582/Marker0/emptyArgs/nullSource. Canonical native decode consumes all bits/padding; selected whole envelope and clock companions retained. It follows the original startup deadline and equals sequence\u22121. Exact0 full-generation child80cb9484/schema80800610, kind5/phase1 and nonnull returned dialogue pair are sampled around the visible originals.",
+  "visible": {
+    "F": "Unaltered scene control at26.762s post-crossing shows same measured floor/view with no Skywatch subtitle at that sampled frame.",
+    "G": "Unaltered activity originals at26.629/27.703s post-crossing display exact installed0 Skywatch line. Both strict Current48/native-child/phase1 brackets qualify. No enhancement/crop applied."
+  },
+  "closure": "Both native21 lifetimes standard-stopped; both status reports processes[]/trackednull; all4 CIDs exited/PID0/OOMfalse; recorder/padclear/Xkeyup complete. No treatment-field, health, enemy or progress writes and no guest calls. The disclosed guarded route relocation is the sole memory write; remaining input is ordinary pad control.",
+  "limits": [
+    "Bounded two-cold-run contrast, no continuous A/B/A hold or all-scene/content eligibility claim. Natural daylight and absolute frame timing differ; no exact-render/pixel-ratio inference.",
+    "Original200 startup is source-cancelled in both runs. F timer processed1ms after its deadline andG atdeadline; no calibrated photon/deadline onset claim.",
+    "Child phase1 precedes callback; raw returned pair alone is not proof of current active dialogue-manager entry. Actual selected subtitle supplies visible evidence here.",
+    "selectedDuration9.302 is authored duration, never elapsed age. No audio/pan/gain or exclusive audio attribution.",
+    "No generic reconnect robustness test or broader policy bundles accepted. Earlier C/E1721 no-caption result and all failed/refused histories remain intact.",
+    "No sibling219/startupcase0/Source225/Stats11 status transfer; their accepted scopes remain separate."
+  ],
+  "decoder_diagnostic": "First1777 reuse retained an obsolete exact timer-at-deadline assertion from1719. ActualF timer is1ms late; source cancellation/deadline identity were unchanged. Final decoder reports actual lateness and checks not-earlier-than deadline; no source/runtime change.",
+  "pins": [
+    {
+      "path": "presentation/P44-quiet-whole1777.py",
+      "bytes": 10022,
+      "sha256": "6efb358c65becd1ac11fd66a12be80b086bded27a06962f013b53189bfdea98f"
+    },
+    {
+      "path": "presentation/P44-quiet-whole1777.json",
+      "bytes": 452923,
+      "sha256": "62e0def1da89dfd36b1358598f6ab166057585a04bff94ef394b16f69a23b87f"
+    },
+    {
+      "path": "presentation/P44-quiet1776/scene-F.png",
+      "bytes": 1106288,
+      "sha256": "335bc8c9fee2a684e055149a8603249057ab8a1718014f614cc7923024a68f71"
+    },
+    {
+      "path": "presentation/P44-quiet1776/activity-G.png",
+      "bytes": 1155398,
+      "sha256": "a7bb06643b0a2a90732eb0bdf6393b252ffae6b6193e7b674844684c7889cc1d"
+    },
+    {
+      "path": "presentation/P44-quiet1776/activity-G-tail.png",
+      "bytes": 1159141,
+      "sha256": "7aff905d68d9b201945ce5a3351baf57185626b57dca1759585b66380f0a35f6"
+    },
+    {
+      "path": "presentation/P44-quiet1776/closure-F.json",
+      "bytes": 2965,
+      "sha256": "b6539b4f21235daa3d0762edce21a21dcfc52f950265562b6a41565f28e47fa3"
+    },
+    {
+      "path": "presentation/P44-quiet1776/closure-G.json",
+      "bytes": 2965,
+      "sha256": "f7c5cb268c53e7886d2946290814b53f2445a6622dfcf1e3ba85034007af2f06"
+    },
+    {
+      "path": "presentation/P44-child-phase-read1732.py",
+      "bytes": 11968,
+      "sha256": "225aac82ad3f036617677db0e73a28398e629d04037a88bd2a27d1b3f759c177"
+    },
+    {
+      "path": "presentation/P44-window1745.py",
+      "bytes": 17940,
+      "sha256": "7f9c3399c63376a29c6d0cc19f16fbdf14113615c57e39f95ca161c2e09faa9a"
+    },
+    {
+      "path": "presentation/P44-scope-quiet-fixture1735.go.txt",
+      "bytes": 3066,
+      "sha256": "1fb89d3d9018ec1f528e09641a276bd4faf4aa529725667f1bb9aad7f71dd987"
+    },
+    {
+      "path": "presentation/P44-scope-quiet1735_test.go.txt",
+      "bytes": 4376,
+      "sha256": "611010a0ac3b4f41dd8ed9250ed4d53d2a3f6739d2bb9eca9592fcf1ed729335"
+    },
+    {
+      "path": "presentation/P44-quiet-results1737.json",
+      "bytes": 397,
+      "sha256": "62397ae52f7921dd6c95f78439d4a44fa8fd5bfe83584ba962d026824f610ff2"
+    },
+    {
+      "path": "presentation/P44-quiet-staticcheck1738.json",
+      "bytes": 135,
+      "sha256": "7f711895b468e66d29aca746042d0569b34fd5b701dbf5d58c6a5cbb647fd704"
+    },
+    {
+      "path": "presentation/P44-quiet-canaries1747.json",
+      "bytes": 525,
+      "sha256": "faf136731fe1d09ea06e329f9f1a331ee5cc40326afe13d3cd2cb350d0aff60c"
+    },
+    {
+      "path": "presentation/P44-actual-image-control1748.json",
+      "bytes": 1014,
+      "sha256": "440f369560ebe9588a1f26c3932af0008d7c7d34241f821bd48746a46bbc8fba"
+    },
+    {
+      "path": "presentation/P44-actual-image-window1748.json",
+      "bytes": 3519,
+      "sha256": "27527700169a2c9719e5fe7a2c36b894d06fc7dac2356e4dc52753ea702df986"
+    },
+    {
+      "path": "presentation/P44-native-gap-source1730.json",
+      "bytes": 21031,
+      "sha256": "97399973193ed3354c0bef2cb1d738f05c8747434c56d1977200496a32e87a2f"
+    },
+    {
+      "path": "presentation/P44-one-shot-duration-correction1734.json",
+      "bytes": 2745,
+      "sha256": "af14d2b2cea290bfa66210a85726453ada71d3fa42668fff83f22777aca5b933"
+    }
+  ]
+}

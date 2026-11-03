@@ -1,0 +1,105 @@
+{
+  "passed": true,
+  "source_before_manifest_sha256": "7dbc5ebf8b771f2bb65aa22d3cd2cb69d0f445416debce04ec115565dced5889",
+  "source_after_manifest_sha256": "bed25145c7e9deb9a0e4b17ef1d13aa0238529c75c061c40051933ab3d9ee07e",
+  "source_files": 3505,
+  "source_unchanged_during_checks": true,
+  "checks": [
+    {
+      "name": "projection-build019",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-overlay",
+        "/tmp/d1-visual-semantics-20261026/environment-cinematic203-earned019/projection-overlay.json",
+        "-o",
+        "/tmp/d1-visual-semantics-20261026/environment-cinematic203-earned019/check-earned",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "start": 1793234089.0810642,
+      "end": 1793234103.995127,
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "projection019",
+      "command": [
+        "/tmp/d1-visual-semantics-20261026/environment-cinematic203-earned019/check-earned",
+        "/tmp/d1-visual-semantics-20261026/environment-cinematic203-earned019/current.sqlite"
+      ],
+      "start": 1793234105.3759062,
+      "end": 1793234106.1016219,
+      "exit_code": 0,
+      "stdout_sha256": "fa04e3f7238d24e06d18be333e0e108b23f1e11dc90da8f0328bae4f5b0216a6",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "actual-chain019",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "-count=1",
+        "-timeout",
+        "180s",
+        "-json",
+        "-run",
+        "^TestEnvironmentHeroReturnActualCapturedAdmissionChain$",
+        "./v2/internal/bap"
+      ],
+      "start": 1793234108.2959073,
+      "end": 1793234158.1703906,
+      "exit_code": 0,
+      "stdout_sha256": "8bed6ff71344ca69b7b9b579ea240822e4fc1593ce0fd7eff564831b3905ff70",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "focused019",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "-count=1",
+        "-timeout",
+        "180s",
+        "-json",
+        "-run",
+        "^TestEnvironmentHeroReturn",
+        "./v2/internal/bap"
+      ],
+      "start": 1793234158.498033,
+      "end": 1793234186.262951,
+      "exit_code": 0,
+      "stdout_sha256": "03b733aea423b57e6e7f158574aa7874a515eb0ecd946637a5f670a820df8c10",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "unchanged019",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "-count=1",
+        "-timeout",
+        "180s",
+        "-json",
+        "-run",
+        "^TestHeroReturn",
+        "./v2/internal/bap"
+      ],
+      "start": 1793234186.468522,
+      "end": 1793234191.6615124,
+      "exit_code": 0,
+      "stdout_sha256": "e02d82bb392a659f500abf6abc050a40843b52b76e8328a692aaa2886a3cec27",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "migration_sha256": "3cf2f0ec5982037398b020a4f72ed8a869fafa2e8ecd7c19be0619b3f5c778ba",
+  "runtime": false
+}

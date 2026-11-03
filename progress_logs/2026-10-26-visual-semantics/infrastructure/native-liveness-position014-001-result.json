@@ -1,0 +1,173 @@
+{
+  "id": "infrastructure.native_liveness.position014.result001",
+  "status": "diagnostic liveness failure; no semantic field result or source/status promotion",
+  "controller_owner": "presentation",
+  "monitor_owner": "infrastructure read-only",
+  "binary_profile": "Same b190/fe2/normalLLVM/own235 profile as012success and013failure; noRSP, private/experiment/preparation requests before failure.",
+  "process": {
+    "host_pid": 239808,
+    "native_pid": 197066,
+    "start_ticks": "1087427281"
+  },
+  "positive_baseline": {
+    "roster_hover_ended": 1793209071.5679522,
+    "venus_to_mars_input_ended": 1793209115.7204928,
+    "baseline_CFA_count_before_gap": 19,
+    "typical_CFA_interval_s_approx": 5.05
+  },
+  "first_gap": {
+    "last_CFA": 1793209150.6341364,
+    "first_thread_sample": 1793209165.9797752,
+    "second_thread_sample": 1793209166.9926167,
+    "age_s": 15.265817403793335,
+    "threshold_s": 15.149027466773987,
+    "no_extra_input_before_evidence": true,
+    "trigger_sha256": "b855f271fdfc485f2105b1db087cc8ac5b694722e9600493ba089f922a4415a9"
+  },
+  "timely_thread_findings": {
+    "sample_interval_s": 1.0128414630889893,
+    "hz": 100,
+    "rsx_delta_ticks": 101,
+    "each_six_SPU_delta_ticks": [
+      102,
+      101,
+      102,
+      101,
+      102,
+      101
+    ],
+    "SPU_LLVM_worker_delta_ticks": 0,
+    "PPU_main_delta_ticks": 0,
+    "some_PPU_jobs_delta_ticks": [
+      6,
+      23,
+      4,
+      5
+    ],
+    "limit": "Thread scheduling/counters are not guest PCs, lock ownership, or deadlock proof. Healthy roster baseline also had busy RSX/SPUs."
+  },
+  "wait_channel_correction": {
+    "host_wchan": "all0, permission-masked; must not infer running from0",
+    "container_supplement": "Read-only docker exec --user0 /proc; no ptrace/RSP/memory/input/signal",
+    "first_time": 1793209217.998605,
+    "second_time": 1793209219.0060766,
+    "delay_after_first_gap_sample_s": 52.01882982254028,
+    "sha256": "6c1f77f950c7716f9a9224b223e89b64ef3c6d8b2d908d2ebf772b859aa33de1",
+    "observed": "PPU main/jobs futex waits, RSX/sixSPU running; several PPUjobs still accrue CPU. Kernel stacks permission-denied. Later than initial CPU capture, before sole Cross."
+  },
+  "gap_host_resources": {
+    "time": 1793209166.9926293,
+    "load": [
+      32.19189453125,
+      23.3232421875,
+      19.8837890625
+    ],
+    "pressure": {
+      "cpu": "some avg10=6.59 avg60=4.02 avg300=2.34 total=23037471018\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+      "memory": "some avg10=0.00 avg60=0.00 avg300=0.00 total=1992153378\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=1988788001",
+      "io": "some avg10=0.00 avg60=0.02 avg300=0.05 total=6118588491\nfull avg10=0.00 avg60=0.01 avg300=0.04 total=5991853446"
+    },
+    "memory": {
+      "MemTotal": "528004672 kB",
+      "MemAvailable": "458780376 kB",
+      "SwapFree": "8137080 kB"
+    },
+    "docker_stats": {
+      "exit": 0,
+      "stdout": "{\"BlockIO\":\"382MB / 1.4GB\",\"CPUPerc\":\"760.15%\",\"Container\":\"d1-visual-semantics-presentation-20261026-client\",\"ID\":\"6215a802820e\",\"MemPerc\":\"14.53%\",\"MemUsage\":\"3.488GiB / 24GiB\",\"Name\":\"d1-visual-semantics-presentation-20261026-client\",\"NetIO\":\"9.57MB / 7.19MB\",\"PIDs\":\"86\"}\n{\"BlockIO\":\"3.8MB / 328kB\",\"CPUPerc\":\"1.95%\",\"Container\":\"d1-visual-semantics-presentation-20261026-waypointposition014-server\",\"ID\":\"b20fc1303da2\",\"MemPerc\":\"0.01%\",\"MemUsage\":\"42.6MiB / 503.5GiB\",\"Name\":\"d1-visual-semantics-presentation-20261026-waypointposition014-server\",\"NetIO\":\"26.9kB / 98kB\",\"PIDs\":\"29\"}\n",
+      "stderr": ""
+    },
+    "kernel": {
+      "exit": 0,
+      "stderr": "",
+      "lines_read": 8,
+      "matching_events": []
+    },
+    "cgroup": {
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+      "memory.current": "4284456960",
+      "memory.max": "25769803776",
+      "cpu.stat": "usage_usec 222121084385\nuser_usec 200030297209\nsystem_usec 22090787175\nnice_usec 207000\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+      "cpu.max": "max 100000",
+      "pids.current": "86",
+      "pids.max": "618432"
+    }
+  },
+  "independent_cross_discriminator": {
+    "controller": "presentation only, root authorized after artifacts complete",
+    "before_start": 1793209248.676549,
+    "input_started": 1793209250.3508923,
+    "input_finished": 1793209250.8486242,
+    "neutral_finished": 1793209251.1434634,
+    "after_start": 1793209254.1435835,
+    "after_end": 1793209255.316016,
+    "before_and_after_original_sha256": "ad0065e9c251d6ae1f009f978bec596ed11c36733d8b2aab9a0e8d51824719be",
+    "CFA_count": 19,
+    "CFA_age_s": 104.24615526199341,
+    "PINE_status": "running",
+    "basis": "Original image/input facts from owner P01-position014-result.json; own watcher corroborates same-process heartbeat gap.",
+    "outcome": "Expected Mars modal dismissal did not occur; coupled UI and heartbeat progression failure after positive baseline."
+  },
+  "concurrent_environment012": {
+    "Go_focused": [
+      1793208976.77,
+      1793209027.891
+    ],
+    "pristine": [
+      1793209083.74,
+      1793209085.065
+    ],
+    "Go_regressions": [
+      1793209085.116,
+      1793209090.2
+    ],
+    "Go_build": [
+      1793209090.354,
+      1793209106.625
+    ],
+    "native_pid": 249179,
+    "start_ticks": "1087465976",
+    "derived_native_boot_approx": 1793209188.76,
+    "boot_uncertainty_s": 1,
+    "native_stopped": 1793209617.633,
+    "GPU": "RADV GFX1201/25.2.8,LLVM+LLVM",
+    "ordering": "Build ended59.355s before first014gap sample; derivedENVnativeboot22.780s after firstgap. Ordering does not exclude other host interactions or establish cause.014was solo session, not exclusive host.",
+    "later_A1_failure_owner_report": {
+      "last_CFA": 1793209335.837733,
+      "input_corrections": 12,
+      "effect": "No roster cursor/hover movement beforeC01f8; same pixels/flip",
+      "sole_Cross_bracket": [
+        1793209566.097,
+        1793209566.319
+      ],
+      "native_cpu_evidence": "Owner retained83threads over3.23s, RSX/SPUs324/323ticks and somePPU8/9/10activity; no global thread-stop claim.",
+      "source": "Environment owner handoff; independent raw replay/field interpretation not performed by infrastructure."
+    }
+  },
+  "closure": {
+    "watcher": {
+      "root": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/native-liveness-position014-001",
+      "manifest_sha256": "ed4f04f92a7233f232cd1585c8907c1d55b0fd88bfec576950fe6afb00d7c095",
+      "files": 9,
+      "bytes": 4552620,
+      "finished": {
+        "time": 1793209308.913725,
+        "duration_s": 404.0814926624298,
+        "triggered": true,
+        "last_CFA_by_connection": {
+          "0": 1793209150.6341364
+        },
+        "client_or_server_control": false
+      },
+      "trigger_first": 1793209165.9797752,
+      "trigger_second": 1793209166.9926167
+    },
+    "owner_case": "presentation/P01-position014-result.json",
+    "owner_closed_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-waypoint-position-014",
+    "owner_manifest_sha256": "c6ec507c86090bcfdeeb4464525d8e27e53bbacb298ab67b521724c61121901f",
+    "owner_closure_sha256": "8565fceaff24a1b0c2e3978a0d43b030761c1f9a1f897cedc4c3b55f1a4e56e5",
+    "state": "Owner reports native/server stopped and baseline restored; watcher exited normally after owner stop-monitor. Infrastructure sent no native/server signal."
+  },
+  "interpretation": "NormalLLVM solo/noRSP can lose heartbeat and ordinary UI progression while RSX/SPUs remain busy. Resource/compile/GPU-reset cause was not established. No identical epyc retry or graphics/driver/cache reset is proposed.",
+  "next_step": "Root-approved isolated NVIDIA host discriminator: presentation015on7950after equipment postcommit readback handback; later ENVcold012on3950Aafter actor closure. Owners stage only thin private payloads and reuse cached image/RO installed game; no big game/source copy."
+}

@@ -1,0 +1,52 @@
+{
+  "id": "checkpoint457-squad-and-current-scope-refresh001",
+  "created_utc": "2026-11-02T19:34:56.126564+00:00",
+  "root_reviews": [
+    457
+  ],
+  "source_scopes": [
+    "publication-policy076",
+    "command-container078",
+    "object-enabled-claim079",
+    "membership-word105",
+    "startup-policy105"
+  ],
+  "case_only_scopes": [
+    "presentation1612",
+    "presentation1615"
+  ],
+  "changes": [
+    {
+      "case_id": "actors::go.bap.SquadSensorState.DesiredMemberCounts",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "actors::go.bap.SquadSensorState.Generation",
+      "before": "not-run",
+      "after": "verified-observational"
+    }
+  ],
+  "counts": {
+    "verified-observational": 468,
+    "verified-causal": 275,
+    "not-run": 2472,
+    "inconclusive": 20,
+    "eligible_pending_rows": 55
+  },
+  "refresh_checks": {
+    "case_ids_held": 3235,
+    "frozen_declarations": 8599,
+    "master_input_hashes": 62,
+    "historical_overlays": 20,
+    "merger_tests": 56,
+    "loader_tests": 3,
+    "diff_check": "PASS"
+  },
+  "limits": [
+    "Only2current squad fields gain bounded O; no new gameplay or inherited C.",
+    "Unknown native operands/rawnumericvalues and exact oldtrial contexts retain all original statuses.",
+    "Manual Statistics20 has a genuinely emptyASTset; merger now accepts explicit exactempty only when no unresolved source IDs exist, with testedboundcase rejection. Firstrefusal precededoutput.",
+    "Squads16 remains genuine lane; source container proposal080 was not accepted as exemption."
+  ]
+}

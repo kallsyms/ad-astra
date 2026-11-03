@@ -1,0 +1,159 @@
+{
+  "id": "vendor-turnin-stored-policy018",
+  "status": "stored_true_input_association_to_existing235_for_root_review",
+  "case_id": "equipment::sym_b7b939a7b44415dde532b9db",
+  "source_id": "sym_b7b939a7b44415dde532b9db",
+  "owner": "equipment/inventory.json#/declarations/1431",
+  "symbol": "investment.QuestRewardPolicy.VendorTurnIn",
+  "recommended": "verified-observational",
+  "scope": "Embedded9759 QuestRewardPolicy.VendorTurnIn=true is the stored native-vendor reward trigger input in accepted Banshee25/19/0/249 Requisition. It is carried by transition.Reward and checked against the actual true vendor execution mode before the ordinary0388 result retires9759 and grants Marshal-A plus975a. Input-role/name association only, true held; no isolated bool intervention.",
+  "exact_catalog": {
+    "path": "v2/internal/investment/quest_progression_policies.json#/transitions/13/reward/vendorTurnIn",
+    "value": true,
+    "step_kind": "9759",
+    "step_hash": 244570843,
+    "quest_hash": 2843507888,
+    "successor_hash": 2804855770,
+    "reward_kind": 38745,
+    "vendor_tuple": [
+      25,
+      19,
+      0,
+      249
+    ]
+  },
+  "source_chain": [
+    "QuestStepTransitionByKind9759 selects the explicit transition; cloneQuestStepTransition copies its nonnil Reward and retains VendorTurnIn=true.",
+    "Actual handleQuestVendorReward parses the original0388 tuple and forwards to ApplyQuestVendorActionRequest for the owned selected character.",
+    "The exact eligible binding reaches turnInQuestTx, which calls claimQuestStepTx(...,transition,binding.ChoiceHash,true). It first requires the vendor trigger, copies *transition.Reward, then requires matching policy identities and policy.VendorTurnIn==vendorTurnIn. This stored true field is read, not derived from the argument.",
+    "Existing accepted request2192/context593, complete publication2193 and ACK2194 join Marshal-A Acquire/toast/settled UI and the exact committed DB claim, within all235 limits."
+  ],
+  "current_vs_served_source_bridge": {
+    "freshly_rehashed_original_build_tree": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/departure-claim-test-source",
+    "all_six_original_files_byte_equal_current": true,
+    "files": [
+      {
+        "path": "v2/internal/investment/reward_policies.go",
+        "sha256": "d3d7f04d9198aac4c4019e231c4bb7969021daae47f922205515fad7ebb50d49"
+      },
+      {
+        "path": "v2/internal/investment/quest_progression_policies.json",
+        "sha256": "83dec757ca2221fae160340a06efa07cdbe853222bf26f49170f2d11a378c0b2"
+      },
+      {
+        "path": "v2/internal/investment/quest_progression_policy.go",
+        "sha256": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f"
+      },
+      {
+        "path": "v2/internal/db/quest_vendor_actions.go",
+        "sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+      },
+      {
+        "path": "v2/internal/db/quest_rewards.go",
+        "sha256": "aaed1f1e5212a44920a94364c5703d83af2cb19e2202bbab61b430a6afc4018d"
+      },
+      {
+        "path": "v2/internal/bap/quest_rewards.go",
+        "sha256": "cf875e2c1bb534ce8f113717d07bbcf5f51403f1a0a917df186448fbc904fd3c"
+      }
+    ],
+    "binary_sha256": "bc983239e6d90cc9cfc3d801cd852562bce58576eacbcf1674e2c0abb62f2076",
+    "build_receipt": "equipment/re-zavala-vendor-event-001/departure-cleanup-build-receipt001.json",
+    "delta": "equipment/re-zavala-vendor-event-001/departure-claim-exact-source-delta.json",
+    "boundary": "Only3 listed departure BAP production files differ from c3fa baseline; these6 relevant reward files remain baseline and match current. Actual235 mounted binary rehashed independently in existing review."
+  },
+  "original_root_review": {
+    "line": 235,
+    "review_id": "root-equipment-choicehash002",
+    "raw_line_sha256": "6830cc2327e13bec45f7ddade1d3af70a15014df8fcbdf09e4f561381981e341",
+    "accepted_scope": "The ordinary Banshee Requisition choice for Marshal-A sends vendor/event/action/sale25/19/0/249; its exact local QuestVendorBinding.ChoiceHash727840013 selects the visibly granted Marshal-A reward. The old9759 step retires and975a successor is created. This verifies a local reward-choice policy association, not an on-wire ChoiceHash operand or isolated selector causality.",
+    "not_claimed": [
+      "No independent ChoiceHash scalar intervention, all four choices, acquired weapon combat/damage, stat units or neighboring field/enum promotion.",
+      "No assertion that the client transmits ChoiceHash or that every preparation/runtime database table remained identical.",
+      "No earned quest-state setup, no runtime result from the separate epyc startup-only attempt, and no claim that all process exit codes were0."
+    ]
+  },
+  "actual_existing_originals": {
+    "root": "actual_runtime.root/evidence/client",
+    "hashes": {
+      "017-Banshee-dialog.png": null,
+      "019-Marshal-qualified.png": "565e3a8b207deb2b4d42af44d3b1a63f135f5e610e08357bb0bc93f2dd881ec1",
+      "020-before-acquire.png": "544bb9b7116110f7799f21429b5de637ab4edd157d4cb6279a8278f6966d1e3b",
+      "021-after-acquire-0.png": "a179a2ca29cdb93373ded35a4108fba8add93977d15372ae115dd230c75d5804",
+      "023-after-acquire-settled.png": "6b74d7725e924cddd9adcf26035e2ba0dd343d8021f99f8e0eaf2b1c0fb82919"
+    },
+    "observed": "019/020 show Marshal-A and XAcquire on the first reward card;021 shows the Marshal-A toast;023 returns to normal Banshee shop. No further item selection/equip occurred."
+  },
+  "retained_actual_request": {
+    "frame": 2192,
+    "context": 593,
+    "payload_hex": "03889980138000800000f900",
+    "vendor": 25,
+    "event": 19,
+    "action": 0,
+    "sale": 249,
+    "complete_bytes": 12,
+    "request_count": 1
+  },
+  "retained_DB_claim": {
+    "step_hash": 244570843,
+    "choice_hash": 727840013,
+    "retired_keys": [
+      "6001e90000000001"
+    ],
+    "granted_items": [
+      "6001e90000000002"
+    ],
+    "successor_key": "6001e90000000003",
+    "completed_objective_values": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "claimed_at": "2026-10-29T08:47:42.402582337Z"
+  },
+  "007_non_join_correction": "No field association borrowed from007:96fe is a bounty claim, explicit972c/972d transitions have Reward=nil, so local policy.VendorTurnIn is synthesized from execution mode. Original9759 has a genuine stored Reward input.",
+  "proof_pins": [
+    {
+      "path": "equipment/eq-quest-choicehash-001-result.json",
+      "sha256": "2e8645b09a0f380cecacdd520e0cc54be4ac94f7ab2fdcd6e907081128dd5167"
+    },
+    {
+      "path": "equipment/choicehash-root-independent-review002.json",
+      "sha256": "ab1c01c81c5f327bb1edce9e4758f01d98c0154eb35303e405aa946194ea638b"
+    },
+    {
+      "path": "infrastructure/choicehash002-completed-run-independent-review001.json",
+      "sha256": "f53697198bb926d6fdcc537a033beeb5a13cdcd9d5d3f76e7286b5b5d8ef4e61"
+    },
+    {
+      "path": "equipment/re-quest-choicehash-001/helper-build001.json",
+      "sha256": "7990d424348604ab7f4156c08e57d9fd66d931fdd0cb1c544d2dc4c6587b45df"
+    },
+    {
+      "path": "equipment/re-zavala-vendor-event-001/departure-cleanup-build-receipt001.json",
+      "sha256": "6a093cb88824fc3ccce1033a3a78103a3451c5a17ce7b0216f77ad55d75c7c36"
+    },
+    {
+      "path": "equipment/re-zavala-vendor-event-001/departure-claim-exact-source-delta.json",
+      "sha256": "88b7bedff2b10d48dd6149fdd8900f3603877db69d3e25cd04dcc1a07b9a6a48"
+    },
+    {
+      "path": "equipment/bounty-completion007/result007.json",
+      "sha256": "312024731139ed2c8ffe872139d9a3dcf360d6cce4cde1c0f2bcebe3c8f30a5f"
+    }
+  ],
+  "limits": [
+    "Only exact1431 stored true input role and actual235 recipient. No false/allreward/nativeC or automatic/vendor manual-grade inheritance.",
+    "Boolean is not a serialized native operand; client sends exact vendor tuple.",
+    "All235 synthetic prerequisite setup,20/1,choice/grant/closure and no-earned-campaign limits retained.",
+    "No new runtime/build/test/source edit or case/AST universe. Six original/current file hashes match; no whole-current-server validation.",
+    "No sibling ChoiceHash/sale/eligibility/availability/class/quantity/itemlevel grade."
+  ],
+  "owner_edit_pending_root_review": true
+}

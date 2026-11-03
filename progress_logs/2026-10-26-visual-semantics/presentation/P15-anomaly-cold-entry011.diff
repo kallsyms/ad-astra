@@ -1,0 +1,95 @@
+--- 010/v2/internal/bap/visual_semantics_anomaly_fixture.go
++++ 011/v2/internal/bap/visual_semantics_anomaly_fixture.go
+@@ -10,9 +10,10 @@
+ // authored map/mode for Results UI, without a PvP gameplay or reward policy.
+ const visualAnomalyRegistry uint32 = 0xc2dacaf7
+ 
+-// The actual C02a field11 is 08afa5d8f20310e7d2cabb0d. Director category
+-// d772a967 is distinct from selected scoreboard/config category ebb81a5f.
+-var visualAnomalySelection = DirectorSelection{ActivityHash: 0x3e5612af, ActivityType: 0xd772a967}
++// This disposable fixture uses the captured Restoration Director entry only
++// as a working cold-admission path. Its instantiated map128/mode95 is Anomaly/
++// Clash, so this does not verify normal Clash matchmaking or Restoration play.
++var visualAnomalySelection = restorationActivity
+ 
+ func visualAnomalyPolicyFlags(flags []bapwire.RuntimeUnlockFlag) []bapwire.RuntimeUnlockFlag {
+ 	for _, flag := range flags {
+@@ -34,8 +35,9 @@
+ }
+ 
+ func init() {
+-	if _, exists := activityDefinitions[visualAnomalySelection]; exists {
+-		panic("private Anomaly fixture would replace an existing selection")
++	ordinary, exists := activityDefinitions[visualAnomalySelection]
++	if !exists || ordinary.Kind != "restoration" || ordinary.Catalog != "restoration" || ordinary.Global.ActivityIndex != 163 {
++		panic("private cold-entry fixture requires the exact retained Restoration definition")
+ 	}
+ 	activityDefinitions[visualAnomalySelection] = activityDefinition{
+ 		Kind: "anomaly-results-fixture", Catalog: "pvp_anomaly", WorldCatalog: "pvp_anomaly_world",
+--- 010/v2/internal/bap/visual_semantics_anomaly_fixture_test.go
++++ 011/v2/internal/bap/visual_semantics_anomaly_fixture_test.go
+@@ -8,25 +8,28 @@
+ 	"github.com/kallsyms/ad-astra/internal/wire"
+ )
+ 
+-func capturedClashSelection(t *testing.T) []byte {
++func capturedColdEntrySelection(t *testing.T) []byte {
+ 	t.Helper()
+-	// Actual failed pre-admission C02a frame260, field11; do not regenerate
+-	// this independent input from the fixture's own constants.
+-	raw, err := hex.DecodeString("08afa5d8f20310e7d2cabb0d")
++	// Actual retained runtime002 C02a frame110, field11, from ordinary
++	// Restoration admission; independent of this cold fixture constructor.
++	raw, err := hex.DecodeString("08c395f3cf0b10f4b3a6a406")
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	selection, err := ParseDirectorSelection(raw)
+-	if err != nil || selection != visualAnomalySelection || selection.ActivityType == 0xebb81a5f {
+-		t.Fatal("private Director selection differs from captured category", selection, err)
++	if err != nil || selection != restorationActivity || selection != visualAnomalySelection {
++		t.Fatal("private cold entry differs from captured Restoration selection", selection, err)
+ 	}
+ 	return raw
+ }
+ 
+ func TestVisualAnomalyAuthoredConstructor(t *testing.T) {
+-	ordinary := activityDefinitions[restorationActivity]
+-	if ordinary.Catalog != "restoration" || ordinary.Global.ActivityIndex != 163 || ordinary.Mission == nil {
+-		t.Fatal("private map fixture changed ordinary Restoration")
++	if _, exists := activityDefinitions[DirectorSelection{ActivityHash: 0x3e5612af, ActivityType: 0xd772a967}]; exists {
++		t.Fatal("cold entry accidentally registered unsupported Clash matchmaking")
++	}
++	ordinary := activityDefinitions[darkWithinActivity]
++	if ordinary.Catalog != "dark-within" || ordinary.Mission == nil {
++		t.Fatal("private cold entry changed an unrelated activity")
+ 	}
+ 	flagCount := 0
+ 	for _, flag := range generatedSummaryState(time.Unix(1700000000, 0)).UnlockFlags {
+@@ -59,7 +62,7 @@
+ 	if definition.ActivityIndex != 128 || definition.ActivityIdentifier != "pvp_anomaly" ||
+ 		definition.InitialInsertion != 0 || definition.InitialSpawnHash != EmptyDefinitionHash ||
+ 		definition.PrimaryChecksum != 0x627186ae || definition.WorldChecksum != 0xc4647343 ||
+-		definition.GameplayClockInitiallyPaused || !definition.HasGameplayStatistics {
++		!definition.GameplayClockInitiallyPaused || !definition.HasGameplayStatistics {
+ 		t.Fatal("private definition differs from its fixed authored metadata", definition)
+ 	}
+ 	global, err := definition.State(ActivityGlobalInputs{Role: SelectedAccountPrimaryStream, InstanceTime: time.Unix(1700000000, 0)})
+@@ -104,7 +107,7 @@
+ 	request.Varint(1, 2)
+ 	request.Varint(2, uint64(DirectorActivitySubtypeDirectorSelection))
+ 	request.Varint(3, 0x1234)
+-	request.Bytes(11, capturedClashSelection(t))
++	request.Bytes(11, capturedColdEntrySelection(t))
+ 	if err := main.handleDirector(t.Context(), Plaintext{ID: MsgDirectorActivityReq, Context: 10, Payload: request.BytesValue()}); err != nil {
+ 		t.Fatal("ordinary Director selection", err)
+ 	}
+@@ -153,7 +156,7 @@
+ 	request.Varint(1, 2)
+ 	request.Varint(2, uint64(DirectorActivitySubtypeDirectorSelection))
+ 	request.Varint(3, 0x2345)
+-	request.Bytes(11, capturedClashSelection(t))
++	request.Bytes(11, capturedColdEntrySelection(t))
+ 	if err := main.handleDirector(t.Context(), Plaintext{ID: MsgDirectorActivityReq, Context: 20, Payload: request.BytesValue()}); err != nil {
+ 		t.Fatal(err)
+ 	}

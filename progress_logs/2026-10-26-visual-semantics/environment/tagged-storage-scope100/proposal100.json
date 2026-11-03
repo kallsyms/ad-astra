@@ -1,0 +1,149 @@
+{
+  "date": "2026-11-02",
+  "status": "Source-only generic representation-scope proposal; no grade/native completion",
+  "classification": "supporting-tagged-payload-storage",
+  "targets": [
+    {
+      "owner": "environment",
+      "owner_row": 30,
+      "case_id": "environment::ENV.FIELD.ActivityVariableValue.Integer",
+      "source_id": "sym_61380f6b8e7f5720c5b2ce5d",
+      "field": "Integer",
+      "selected_native_schemas": [
+        "80800007"
+      ],
+      "runtime_status": "not-run",
+      "grade": "N"
+    },
+    {
+      "owner": "environment",
+      "owner_row": 31,
+      "case_id": "environment::ENV.FIELD.ActivityVariableValue.Enum",
+      "source_id": "sym_da055a855468b73d1282b1b1",
+      "field": "Enum",
+      "selected_native_schemas": [
+        "8080443f",
+        "80804616"
+      ],
+      "runtime_status": "not-run",
+      "grade": "N"
+    },
+    {
+      "owner": "environment",
+      "owner_row": 32,
+      "case_id": "environment::ENV.FIELD.ActivityVariableValue.Bytes",
+      "source_id": "sym_6fdcfba0a4d2e691129a9df3",
+      "field": "Bytes",
+      "selected_native_schemas": [
+        "80804376",
+        "808040ff"
+      ],
+      "runtime_status": "not-run",
+      "grade": "N"
+    }
+  ],
+  "reason": "Integer/Enum/Bytes are schema-selected storage members, not independently named gameplay selectors. Their key and recipient determine any gameplay effect. The exact representation is native-source-qualified; the old generic activity/spawn boilerplate does not identify such a recipient.",
+  "proposed_claims": {
+    "Integer": "Generic tagged signed32 payload selected by schema80800007. Key-specific recipients/units/effects remain unresolved; no faction, timer, selection or spawn meaning is asserted by this member name.",
+    "Enum": "Generic specialized signed-byte code selected by8080443f/80804616 and encoded2bits with bias1 (-1..2). Per-key/type Tier/AIAggression effects remain separate source-followup obligations; no per-value difficulty/aggression label.",
+    "Bytes": "Generic fixed16 signed-byte vector selected by80804376\u2192808040ff. The member owns storage/encoding, not16 named controls or the unresolved objective-key/slot meanings."
+  },
+  "native_source": "verify100 independently re-read six pristine schemas, including selected-value type41, signed32 bias80000000, specialized signed-byte2bit bias1, and fixed16 signed-byte vector8bit bias128. Native root VAs/file offsets remain distinct, correcting provenance only without rewriting006 history.",
+  "exact_Go_role": "The selected v.Schema alone chooses which member is encoded/decoded. The payload members carry no Key field or recipient-specific operation. Explicit enum bounds protect representation; an inactive alternative is not another control. Nil tagged value is absent, not a false/default payload.",
+  "current_actor_context": "Actor enum inventories explicitly name ENV.FIELD.ActivityVariableValue.Enum as representation owner and preserve two separate type-consumer RE obligations with unclassified numeric labels/no mandatory per-number sweep. Those owner entries, statuses and obligations are untouched.",
+  "unresolved_key_semantic_followups": [
+    {
+      "kind": "Integer keyed recipient",
+      "pointers": [
+        "environment/keyed-integer052/sealed-boundary052.json",
+        "environment/integer-origin-candidate099/source099.json"
+      ],
+      "remaining": "Exact meaningful native recipient/decision for an emitted legitimate Integer key;300 is not a timer/UI proof."
+    },
+    {
+      "kind": "Specialized enum type consumers",
+      "pointers": [
+        "actors/inventory.json#/enums/4",
+        "actors/inventory.json#/enums/5",
+        "identity/activity-tier-aggression-consumer427.json",
+        "identity/activity-enum-registered-terminal-addendum430.json"
+      ],
+      "remaining": "Tier/AIAggression type-consumer/source association and any concrete named effect remain distinct from this generic signed-byte field. Existing actor numeric labels remain unclassified, all native statuses unchanged."
+    },
+    {
+      "kind": "Fixed16-byte keyed/slot recipients",
+      "pointers": [
+        "infrastructure/typed-alternative-reuse046.json",
+        "environment/initial-variable-inputs-result036.json"
+      ],
+      "remaining": "Keys66a8938f/f00beea0 and individual slot roles are unresolved; raw arrays do not create16 named controls or prove objective UI semantics."
+    }
+  ],
+  "scope_limit": [
+    "No native O/C grade, S01-origin observation or UI/scalar effect follows from this source review. All not-run/N statuses remain held.",
+    "This storage classification is not a classification of any meaningful per-key recipient as nonvisual. Integer620dbdcd and2d5bb36e consumers, Tier/AIAggression type consumers, and Bytes66a8938f/f00beea0 slot meanings remain explicit unresolved followups.",
+    "Do not transfer accepted Real/Boolean effects, F16 Boolean namespace, installed-config Integer rows or actor type/value results into these Go fields.",
+    "No no-effect/unused/server-only claim, arbitrary typed value/key injection, per-number visual sweep or new native experiment.",
+    "Current generic payload claims replace broad activity/spawn boilerplate; the full prior rows and source contracts must remain history. No actor enum/other case or source-ID changes."
+  ],
+  "source_only_not_grade": true,
+  "owner_inventory_changed": false,
+  "new_visual_experiments": 0,
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/tagged-storage-scope100/verify100.py",
+      "sha256": "15d3e2ba3a5938ba5cfbca6d8280fff828ed55a75d953b70f0599cc2a95f7011",
+      "bytes": 5391
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/tagged-storage-scope100/source-role100.json",
+      "sha256": "119274dffb99b322da41460cde86d60aa9e75c5fb549af53c59dee6fb70d7f63",
+      "bytes": 5669
+    },
+    {
+      "path": "v2/internal/bap/global_activity_state.go",
+      "sha256": "be699d45901c81691e41abbf035b4ab77530abd65772a137524436015d545646",
+      "bytes": 9427
+    },
+    {
+      "path": "tools/offline_schema_record.py",
+      "sha256": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb",
+      "bytes": 3678
+    },
+    {
+      "path": "tools/resolve_bap7b_descriptors.py",
+      "sha256": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5",
+      "bytes": 34771
+    },
+    {
+      "path": "tools/elf_ppc_refs.py",
+      "sha256": "e9d757b9211f58b0e89d05ca862d38d362db6f55fb51eb1110c854433fa488b0",
+      "bytes": 6535
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/typed-alternative-reuse046.json",
+      "sha256": "994280616de2c1cacfcc6aafc453521550c01ae4ddc737e8de2ee5124895b336",
+      "bytes": 15258
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/environment-consumer-batch006/enum-native-join006.json",
+      "sha256": "b3e6043c4f4b965cb12ad1c7a5fd66ad4579a70d54e1ca5ee91c784962bf80ff",
+      "bytes": 4658
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-integer052/sealed-boundary052.json",
+      "sha256": "81b72276bde0df91cf7cfe5b0056e82d1260b5c72398c8ec99776ccde430cf18",
+      "bytes": 1489
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/integer-origin-candidate099/source099.json",
+      "sha256": "e51d8798fd2863ba2d8a25b979e9884e45b41d67ca4ab064586c2fcf7c3cab58",
+      "bytes": 3622
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/initial-variable-inputs-result036.json",
+      "sha256": "e9099470cbfe13d9bd1a8708d9f632fdd20131ae840d94cd57f72d29155245fb",
+      "bytes": 7208
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+import hashlib,json,math,pathlib,subprocess,time
+root=pathlib.Path("/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/environment-live-v3")
+lane=pathlib.Path("/home/nickgregory/d1-visual-semantics-20261026/environment")
+container="d1-visual-semantics-environment-20261026-client"
+session="activity-8142b102-1402-4569-9fd9-e365e00e15ef"
+baseline_id="ENV-G01-v3-tower-baseline-001"
+def ctl(*arguments):
+ return subprocess.run(["docker","exec","-e","RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log","-e","XDG_CONFIG_HOME=/run/client",container,"python3","/run/tools/rpcs3ctl.py",*map(str,arguments)],capture_output=True,check=True)
+def request(case,action,value=None):
+ data={"case_id":case,"action":action,"scope":"owned_activity","domain":"global_time","expected_session_id":session,"baseline_id":baseline_id,"deadline_unix_milli":int((time.time()+15)*1000)}
+ if value is not None:data.update(field="/WorldServerTime",value=value)
+ p=lane/"server/environment-probe-request.json";tmp=p.with_suffix(".pending");tmp.write_text(json.dumps(data)+"\n");tmp.replace(p)
+ end=time.monotonic()+18
+ while time.monotonic()<end:
+  path=root/"server/probe-receipts.jsonl"
+  if path.exists():
+   matching=[]
+   for line in path.read_text().splitlines():
+    row=json.loads(line)
+    if row.get("case_id")==case and row.get("status")!="planned":matching.append(row)
+   if matching:
+    row=matching[-1]
+    assert row["status"] in ("written","observed"),row
+    return row
+  time.sleep(.1)
+ raise RuntimeError("request receipt timed out; do not resend")
+def observation(label):
+ p=root/"cases"/label;p.mkdir(parents=True,exist_ok=False);p.chmod(0o777)
+ subprocess.run(["docker","exec",container,"python3","/run/bin/native-clock-observer.py","--output",f"/run/evidence/environment-live-v3/cases/{label}/native.json"],capture_output=True,check=True)
+ native=json.loads((p/"native.json").read_text())
+ actor=json.loads(ctl("memory","actor","--physics-component","auto").stdout)
+ (p/"actor.json").write_text(json.dumps(actor,indent=2)+"\n")
+ ctl("screenshot","--full-screen",f"/run/evidence/environment-live-v3/cases/{label}/screen.png")
+ return native,actor
+def same_pose(a,b):
+ return all(a[k]==b[k] for k in ["address","director","player_index","camera_mode"]) and all(math.dist(a[k],b[k])<.00001 for k in ["position","velocity","forward","up"])
+previous=json.loads((root/"clock-aba-first.json").read_text())
+first=(previous[0]["native"],previous[0]["actor"])
+timestamp=previous[0]["requested_wire_timestamp"]
+cases=[
+ ("ENV-G01-v3-B1","publish",timestamp+1),
+ ("ENV-G01-v3-A2","restore",None),
+ ("ENV-G01-v3-B6h","publish",timestamp+21600),
+ ("ENV-G01-v3-A3","restore",None),
+ ("ENV-G01-v3-B12h","publish",timestamp+43200),
+ ("ENV-G01-v3-A4","restore",None),
+ ("ENV-G01-v3-Bminus6h","publish",timestamp-21600),
+ ("ENV-G01-v3-A5","restore",None),
+]
+results=[]
+for case,action,value in cases:
+ receipt=request(case,action,value)
+ expected=timestamp if value is None else value
+ time.sleep(3)
+ native,actor=observation(case)
+ assert same_pose(native["pose"],first[0]["pose"]),"camera drift"
+ assert actor["physics"]["owner"]==first[1]["physics"]["owner"],"owner changed"
+ assert math.dist(actor["position"],first[1]["position"])<.0001,"root moved"
+ assert native["controllers"]==first[0]["controllers"],"native world/seed/clock-offset changed"
+ received=[row["worldserver_time_raw_u64"] for row in native["receivers"] if row["global_ready"] and row["global_valid"]]
+ entry=dict(case=case,requested_wire_timestamp=expected,received_native_timestamps=received,receiver_matches=expected in received,receipt=receipt,native=native,actor=actor)
+ results.append(entry)
+ (root/"clock-large-contrasts.json").write_text(json.dumps(results,indent=2)+"\n")
+ print(json.dumps({"case":case,"expected":expected,"received":received,"receiver_matches":entry["receiver_matches"],"current_native_clock_ms":native["current_native_clock_ms"]}),flush=True)
+ assert expected in received,"native receiver did not adopt treatment"
+print("Bounded timestamp contrasts complete",flush=True)

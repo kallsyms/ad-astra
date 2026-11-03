@@ -1,0 +1,325 @@
+package bap
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"reflect"
+	"testing"
+	"time"
+)
+
+func route071TestInput(t *testing.T) (visualSemanticsProbeRequest, visualProbeBaseline) {
+	t.Helper()
+	ordinary := newExclusionZoneAVTrial(t)
+	player := initialPlayerSensorState(0x200000000ef35ec8)
+	player.LevelMetric = 53.5
+	core := &selectedAccountCore{Catalog: "exclusion-zone", Role: SelectedAccountPrimaryStream,
+		Selection: marsExclusionZoneActivity, Story: &storyMissionState{Kind: "exclusion-zone"},
+		Published: true, ClientSceneInitialized: true, PlayerCharacterKey: player.CharacterKey,
+		Admission: &ActivityAdmissionLayout{Registry: 0x4786c0e0, FirstPlayer: 5, PlayerSlots: 16,
+			Lifetime: 3, Timer: 2, Scoreboard: 0, ExperienceIndex: -1, LifetimePhase: ActivityLifetimePlaying},
+		MissionAuthority: map[StorySensorKey]missionSensorState{
+			{Key: 0x4786c0e0, Variant: 12, Index: 5}: missionPlayerState{player},
+			{Key: 0x4786c0e0, Variant: 16, Index: 3}: ActivityLifetimeState{Phase: ActivityLifetimePlaying, MapBubble: 18},
+		}}
+	core.Join.Identity.CharacterKey = player.CharacterKey
+	core.PhaseScenes.occurrence = 2
+	activity := &activityInstance{kind: "exclusion-zone", selection: marsExclusionZoneActivity,
+		game: ordinary.trial.activity.game}
+	session := &Session{id: "owned-route071", activity: activity, selectedCore: core, selectedCoreOwned: true,
+		resourceJoinGeneration: 7, restorationSocket: 1, outbound: make(chan outboundBatch, 2),
+		conn: &storyPartialWriteConn{}, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	current := bubbleReference{Ordinal: 144, Index: 144, Hash: 0x4a8c5926, Kind: 1}
+	session.towerBubble.current = &current
+	activity.sockets[0] = session
+	snapshot, err := route071Current(activity, core)
+	if err != nil {
+		t.Fatal(err)
+	}
+	blob, err := json.Marshal(route071Scope{Original: snapshot, ExpiresUnixMilli: time.Now().Add(180 * time.Second).UnixMilli()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseline := visualProbeBaseline{Session: session, Core: core, Activity: activity, Generation: 7, Occurrence: 2,
+		Current: current, Key: route071Actor, Domain: route071Domain, State: blob}
+	request := visualSemanticsProbeRequest{CaseID: "route071-test", BaselineID: "original", Action: "setup",
+		Scope: "activity", Domain: route071Domain, Catalog: "exclusion-zone", Registry: route071Actor.Key,
+		Family: 2, SensorName: "sq_dropship_base__pilot", ExpectedSessionID: session.id,
+		DeadlineUnixMilli: time.Now().Add(3 * time.Second).UnixMilli()}
+	return request, baseline
+}
+
+type route071Outcome struct {
+	value any
+	err   error
+}
+
+func route071Start(r visualSemanticsProbeRequest, b visualProbeBaseline, fixture *visualProbeFixture) <-chan route071Outcome {
+	if fixture == nil {
+		fixture = &visualProbeFixture{Baselines: map[string]visualProbeBaseline{r.BaselineID: b}}
+	}
+	done := make(chan route071Outcome, 1)
+	b.Activity.mu.Lock()
+	b.Session.mu.Lock()
+	go func() {
+		value, err := fixture.applyRoute071Locked(r, b.Activity, b.Session, b.Core, map[string]any{})
+		b.Activity.mu.Unlock()
+		done <- route071Outcome{value, err}
+	}()
+	return done
+}
+
+func route071Warm(t *testing.T) {
+	t.Helper()
+	if _, err := destinationPackageScene("exclusion-zone", 144); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestRoute071WholeWriterAndMatchedFreshAllocations(t *testing.T) {
+	r, b := route071TestInput(t)
+	route071Warm(t)
+	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{r.BaselineID: b}}
+	initialGame := b.Activity.game.Snapshot().State
+	var parent json.RawMessage
+	var firstCreated ActorSensorState
+	for number, step := range []struct{ action, field, value string }{
+		{"setup", "", ""}, {"restore", "", ""}, {"publish", "/Route/ParameterIndex", "0"},
+		{"restore", "", ""}, {"publish", "/Route/ParameterIndex", "1"}, {"restore", "", ""},
+	} {
+		r.CaseID = fmt.Sprintf("route071-writer-%d", number)
+		r.Action, r.Field, r.Value = step.action, step.field, json.RawMessage(step.value)
+		r.DeadlineUnixMilli = time.Now().Add(3 * time.Second).UnixMilli()
+		done := route071Start(r, b, fixture)
+		ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+		batch := nextStoryBatch(t, ctx, b.Session)
+		cancel()
+		rows := feedbackBatchRows(t, batch)
+		if len(rows) != 1 || rows[0].RowKind != SASensorAuthUpdate {
+			t.Fatal("not one complete S05 batch")
+		}
+		parsed, err := parseSensorInitializationRecords(rows[0].Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		actorRecords, parentRecords := 0, 0
+		for _, record := range parsed.Records {
+			switch record.Key {
+			case route071Actor:
+				actorRecords++
+			case route071Parent:
+				parentRecords++
+			default:
+				if record.Key.Variant != 15 {
+					t.Fatal("uncontrolled companion", record.Key)
+				}
+			}
+		}
+		if actorRecords != 1 || (parentRecords == 1) != (number == 0) {
+			t.Fatal("wrong exact actor/parent batch", actorRecords, parentRecords)
+		}
+		if err := finishStoryBatch(b.Session, batch); err != nil {
+			t.Fatal(err)
+		}
+		got := <-done
+		if got.err != nil || !b.Activity.storyApplied["visual-probe/"+r.CaseID] {
+			t.Fatal("whole write failed", got.err)
+		}
+		actor := b.Core.MissionAuthority[route071Actor].(ActorSensorState)
+		if actor.Commands != nil || actor.Passengers != nil || actor.Generation == nil || *actor.Generation != uint32(number+1) ||
+			!reflect.DeepEqual(initialGame, b.Activity.game.Snapshot().State) {
+			t.Fatal("fresh generation/commands/mission state differs", actor)
+		}
+		current, err := route071Current(b.Activity, b.Core)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if number == 0 {
+			parent = current.Parent
+		}
+		if string(current.Parent) != string(parent) {
+			t.Fatal("matched lifetimes changed parent/quota/generation")
+		}
+		if step.action == "restore" && actor.Enabled {
+			t.Fatal("retirement left actor enabled")
+		}
+		if step.action == "publish" {
+			if !actor.Enabled || actor.Route.ParameterIndex != int64(step.value[0]-'0') {
+				t.Fatal("fresh actor index/enabled differs")
+			}
+			if number == 2 {
+				firstCreated = actor
+			}
+			if number == 4 {
+				control := actor
+				route := *actor.Route
+				route.ParameterIndex = firstCreated.Route.ParameterIndex
+				control.Route, control.Generation = &route, firstCreated.Generation
+				if !reflect.DeepEqual(control, firstCreated) {
+					t.Fatal("matched new lifetime differs beyond generation/index")
+				}
+			}
+		}
+		t.Logf("ROUTE071_WRITER step=%d action=%s body_hex=%s", number, step.action, hex.EncodeToString(rows[0].Body))
+	}
+}
+
+func TestRoute071ExpiredQueueWritesNothing(t *testing.T) {
+	r, b := route071TestInput(t)
+	route071Warm(t)
+	r.DeadlineUnixMilli = time.Now().Add(30 * time.Millisecond).UnixMilli()
+	done := route071Start(r, b, nil)
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	batch := nextStoryBatch(t, ctx, b.Session)
+	time.Sleep(time.Until(time.UnixMilli(r.DeadlineUnixMilli)) + 10*time.Millisecond)
+	if err := finishStoryBatch(b.Session, batch); !errors.Is(err, errStoryPublicationScope) {
+		t.Fatal("expired actual queued writer was not refused", err)
+	}
+	if got := <-done; got.err == nil {
+		t.Fatal("expired work accepted")
+	}
+	if conn := b.Session.conn.(*storyPartialWriteConn); conn.writes != 0 {
+		t.Fatal("expired setup wrote transport bytes")
+	}
+}
+
+func TestRoute071RejectsForeignAndUnrelatedActuators(t *testing.T) {
+	r, b := route071TestInput(t)
+	commands, err := route071Setup(b.Core)
+	if err != nil {
+		t.Fatal(err)
+	}
+	apply := func(commands []storySensorCommand) {
+		t.Helper()
+		for _, command := range commands {
+			key, err := command.sensorKey(b.Core.Catalog)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, _, err := b.Core.applyMissionSensorCommand(key, command.State, command.Restart, 1); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	apply(commands)
+	r.Action, r.Field, r.Value = "publish", "/Route/ParameterIndex", json.RawMessage("1")
+	if _, err := route071Commands(r, b.Core); err == nil {
+		t.Fatal("existing enabled actor accepted a hot index change")
+	}
+	r.Action, r.Field, r.Value = "restore", "", nil
+	stop, err := route071Commands(r, b.Core)
+	if err != nil || len(stop) != 1 {
+		t.Fatal("F2-only typed retirement differs", err)
+	}
+	apply(stop)
+	if _, err := route071Commands(r, b.Core); err == nil {
+		t.Fatal("already disabled actor retired twice")
+	}
+	r.Action, r.Field, r.Value = "publish", "/Route/ParameterIndex", json.RawMessage("1")
+	if _, err := route071Commands(r, b.Core); err != nil {
+		t.Fatal(err)
+	}
+	for _, value := range []string{"-1", "2", "null", "1.0", `"1"`} {
+		r.Value = json.RawMessage(value)
+		if _, err := route071Commands(r, b.Core); err == nil {
+			t.Fatal("unsupported index accepted", value)
+		}
+	}
+	r.Value = json.RawMessage("1")
+	actor := b.Core.MissionAuthority[route071Actor].(ActorSensorState)
+	actor.Commands = &ActorCommandChanges{Entries: []*ActorCommand{{Key: ActorArgumentCommand{Name: exclusionZoneShipInput}}}}
+	b.Core.MissionAuthority[route071Actor] = actor
+	if _, err := route071Commands(r, b.Core); err == nil {
+		t.Fatal("executable command-bearing actuator accepted")
+	}
+}
+
+func TestRoute071OriginalPilotInputsDoNotStartOrdinaryTransport(t *testing.T) {
+	a := newExclusionZoneAVTrial(t)
+	session := a.trial.sessions[1]
+	core := session.selectedCore
+	snapshot, err := route071Current(a.trial.activity, core)
+	if err != nil {
+		t.Fatal(err)
+	}
+	blob, err := json.Marshal(route071Scope{Original: snapshot, ExpiresUnixMilli: time.Now().Add(180 * time.Second).UnixMilli()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := visualProbeBaseline{Session: session, Core: core, Activity: a.trial.activity,
+		Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence,
+		Epoch: session.restorationWire().sensorEpoch, Current: *session.restorationWire().current,
+		Key: route071Actor, Domain: route071Domain, State: blob}
+	r := visualSemanticsProbeRequest{CaseID: "route071-native-policy-control", Action: "setup", Scope: "activity",
+		Domain: route071Domain, ExpectedSessionID: session.id, Catalog: "exclusion-zone",
+		Registry: route071Actor.Key, Family: 2, SensorName: "sq_dropship_base__pilot", BaselineID: "original",
+		DeadlineUnixMilli: time.Now().Add(3 * time.Second).UnixMilli()}
+	if got := <-route071Start(r, b, nil); got.err != nil {
+		t.Fatal("actual whole setup for original-native control", got.err)
+	}
+	priorSequence := core.Senses[route071Actor].Sequence
+	before := a.trial.activity.game.Snapshot().State
+	// These are the retained original full native C06 inputs, not synthesized
+	// ACK/path fields. Without the ordinary control interaction no base
+	// transport is registered; that policy remains unmodified.
+	a.inputFrames(38399, 38418)
+	after := a.trial.activity.game.Snapshot().State
+	if got := core.Senses[route071Actor]; got.Sequence <= priorSequence || len(got.NativeFields) == 0 {
+		t.Fatal("original native pilot bodies were not actually admitted")
+	}
+	if before["phase"] != "vent" || after["phase"] != "vent" ||
+		!reflect.DeepEqual(before["transports"], after["transports"]) ||
+		!reflect.DeepEqual(before["issuedCohorts"], after["issuedCohorts"]) {
+		t.Fatal("unregistered native pilot input changed ordinary progression")
+	}
+}
+
+func TestRoute071ExpiredCreateQueueWritesNothing(t *testing.T) {
+	r, b := route071TestInput(t)
+	route071Warm(t)
+	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{r.BaselineID: b}}
+	for i, action := range []string{"setup", "restore"} {
+		r.CaseID, r.Action = fmt.Sprintf("route071-pre-expiry-%d", i), action
+		r.DeadlineUnixMilli = time.Now().Add(3 * time.Second).UnixMilli()
+		done := route071Start(r, b, fixture)
+		ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+		batch := nextStoryBatch(t, ctx, b.Session)
+		cancel()
+		if err := finishStoryBatch(b.Session, batch); err != nil {
+			t.Fatal(err)
+		}
+		if got := <-done; got.err != nil {
+			t.Fatal(got.err)
+		}
+	}
+	priorWrites := b.Session.conn.(*storyPartialWriteConn).writes
+	before := b.Core.MissionAuthority[route071Actor].(ActorSensorState)
+	r.CaseID, r.Action, r.Field, r.Value = "route071-create-expired", "publish", "/Route/ParameterIndex", json.RawMessage("0")
+	r.DeadlineUnixMilli = time.Now().Add(30 * time.Millisecond).UnixMilli()
+	done := route071Start(r, b, fixture)
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	batch := nextStoryBatch(t, ctx, b.Session)
+	time.Sleep(time.Until(time.UnixMilli(r.DeadlineUnixMilli)) + 10*time.Millisecond)
+	if err := finishStoryBatch(b.Session, batch); !errors.Is(err, errStoryPublicationScope) {
+		t.Fatal("expired actual create was not refused", err)
+	}
+	if got := <-done; got.err == nil {
+		t.Fatal("expired new allocation accepted")
+	}
+	if b.Session.conn.(*storyPartialWriteConn).writes != priorWrites {
+		t.Fatal("expired new allocation wrote transport")
+	}
+	after := b.Core.MissionAuthority[route071Actor].(ActorSensorState)
+	// The existing publisher commits retained authority before the queued wire
+	// guard. Expiry guarantees zero transport, not a server-state rollback.
+	// Runtime callers must stop on this error and must never resend the create.
+	if before.Enabled || !after.Enabled || after.Generation == nil ||
+		*after.Generation != *before.Generation+1 {
+		t.Fatal("expired queued creation did not preserve the disclosed retained-state boundary")
+	}
+}

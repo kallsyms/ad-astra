@@ -1,0 +1,83 @@
+{
+  "id": "Taniks-layout-index-state-halfword052",
+  "canonical_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "observed": {
+    "layout": 864207472,
+    "address": 864207488,
+    "word_before": 14774419,
+    "word_after": 14766227,
+    "index": 225,
+    "state_before": 28819,
+    "state_after": 20627
+  },
+  "spans": [
+    {
+      "start": "0081b3a0",
+      "end_exclusive": "0081b3ec",
+      "role": "Concrete observed vtable013f7a40 initialization calls base80d5a0",
+      "raw_hex": "7c0802a64857d681f821ff81f80100903c80018e3ca001c6607f00003084789030a53a384bff21dd3c60013f3ca0013f1041038c30637a4038c000003c80811c30a57ab060849dc5907f0000",
+      "sha256": "3f1239fa9725dcbca08e2442b5044d462158276f029da7de0d53c4fb3b8e6133"
+    },
+    {
+      "start": "0080d5a0",
+      "end_exclusive": "0080d5e4",
+      "role": "Base constructor delegates7526a8",
+      "raw_hex": "7c0802a64858b481f821ff81f8010090607f00004bf450f53c60013f388000003ca0013f306373b830a57428909f0098909f009c907f000090bf004c382100804858b4a8",
+      "sha256": "bff720f09997c24bf520411a7916834a692abc567b58b159f95260e0ceb58b87"
+    },
+    {
+      "start": "007526a8",
+      "end_exclusive": "007526ec",
+      "role": "Next base delegates763040",
+      "raw_hex": "7c0802a648646379f821ff81f8010090607f0000480109853c60013f3c80013f3063f3b83ca0811c3084f42860a59dc5907f0000909f004c90bf009438210080486463a0",
+      "sha256": "81f8b5c16f335f4cc0666a1d322c9852596158cd7852af39597bbeea09d99538"
+    },
+    {
+      "start": "00763040",
+      "end_exclusive": "00763060",
+      "role": "Base delegates7549b4",
+      "raw_hex": "7c0802a6486359d9f821ff71f80100a03cc00076607f00003bc615804bff1959",
+      "sha256": "8e8010b5842eefb4343317958c2c13de2d2c571320e695578a0c358125591776"
+    },
+    {
+      "start": "007549b4",
+      "end_exclusive": "007549f4",
+      "role": "Base delegates750cf4",
+      "raw_hex": "7c0802a648644069f821ff81f8010090607f000060be00004bffc3293c60013f93df00503c80013f30a3f4b83084f51463c3000090bf0000909f004c480005b9",
+      "sha256": "96a127daa4058353b6e3b7c3c7e949b7f6abe3f38aad40388d3f8a8bee881d13"
+    },
+    {
+      "start": "00750cf4",
+      "end_exclusive": "00750d14",
+      "role": "Base delegates750b58",
+      "raw_hex": "f821ff917c0802a6f80100804bfffe59e80100807c0803a6382100704e800020",
+      "sha256": "4af05ed9917372cd70c4a94de35960dee3a08e6dca554a14e84c2ff7f33d2d4c"
+    },
+    {
+      "start": "00750b58",
+      "end_exclusive": "00750c34",
+      "role": "Base initializes separate +10 index halfword FFFF and +12 flags halfword zero; flags are set from context",
+      "raw_hex": "7c0802a648647ebdf821ff71f80100a03ca0013f607f000030a57ee8307f0004609c000090bf00004bbde1113c60013f3c80811c3063f3703bc000003ca0000060849dc5907f000060a5ffff3860ffff939f0008b3df001230df0020909f0014309f0028907f000cb0bf001093df0018307f003093df001c90df002090df0024909f0028909f002c4812e64193df004493df003c93df0040807c00109bdf0048547d0528547e05ac4bfc9fa5809c0010548507bc2c05000041820010a0df001260c600014800001038a00000a0df001250a607fe5485067238e00000",
+      "sha256": "658787dce2d34fff4c0017347d6c70f179cd8c14a9661abe61a64dabd1823ed1"
+    },
+    {
+      "start": "0075107c",
+      "end_exclusive": "007510ec",
+      "role": "Normal helper ORs2000 into +12 flags and notifies object+3c",
+      "raw_hex": "7c0802a6486479a5f821ff81f80100905484063e2c04000041820050a0830012548404a42c04000040820040607f00002c1f000041820034a07f0012546404a42c0400004082002460652000307f003c38800008b0bf001248019c8d83ff001c2c1f00004082ffd438210080486479a0",
+      "sha256": "9a759fe58851b2e578b99b84898350517fd20b0fcfe1f028c62031fde84020e1"
+    },
+    {
+      "start": "00762fdc",
+      "end_exclusive": "00763028",
+      "role": "Update clears2000 in +12 state halfword before normal forward call",
+      "raw_hex": "4800005438c00000a0fe001263c3000050c704a462e4000063050000b0fe00124bfff645480000306066000038a0000063c3000050a604a462e4000063050000b0de00124bfff62163c30000",
+      "sha256": "3ad34a36f8da53f0d7e7b7ea79bb848bec76404b3aeb0bc9d64444578e509d3c"
+    }
+  ],
+  "interpretation": "Observed layout inherits the exact initialized index/state halfword layout. +12 is mutable UI state, including the actually changing2000 bit; no draw-property meaning asserted. +10 index remains a stable identity fence. All other identity/owner/generation/node/row/instance/style checks and full tracked recheck remain.",
+  "limits": [
+    "No per-bit exception or new native effect claim.",
+    "Successful instance binding does not prove updater execution or visible response."
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "id": "actors::result.f4.filter_modes001",
+  "status": "qualified_scoped_results",
+  "runtime_cases": [
+    {
+      "id": "actors::runtime.f4.filter_modes_null_reference",
+      "canonical_case_ids": [
+        "actors::enum.ObjectFilterMode.1",
+        "actors::enum.ObjectFilterMode.2"
+      ],
+      "source_ids": [
+        "sym_a0039ac75eeb30efc1ade0d5",
+        "sym_bc1a03b94be0148a88605dcd"
+      ],
+      "semantic_ids": [
+        "enum.ObjectFilterMode.1",
+        "enum.ObjectFilterMode.2"
+      ],
+      "claim": "With null Reference held, named mode 1 sets the native requirement flag to 1 and suppresses Deploy Ghost; mode 2 clears it to 0 and shows the prompt. Repeated 1 \u2192 2 \u2192 1 controls preserve the exact component, owner, controller, other authority fields and player pose.",
+      "limit": "Exact Lair GenericInteraction console and stationary full-owned player, null Reference held for the mode contrasts. Mode2 with a nonnull reference selects nonmatches by source; that context is not dynamically covered. No Square, scan, Active/revision contrast, carry, collision, combat or mission-completion claim. The fixed Level40/335 diagnostic loadout is not evidence for equipment semantics.",
+      "result": "qualified_partial_causal",
+      "evidence": "filter-modes-result001.json",
+      "manifest": "filter-modes-manifest001.json",
+      "artifact_ledger": "filter-modes-artifact-hashes001.json",
+      "host_evidence_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/bundles/f4-filter-modes001",
+      "parent_scenario": "interaction_filter",
+      "image_paths": [
+        "A-null-mode1.png",
+        "B-clear-mode2.png",
+        "C-require-mode1.png",
+        "E-clear-mode2.png",
+        "G-require-mode1.png",
+        "H-authored-restored.png"
+      ],
+      "wire_paths": [
+        "joined-original-publications.json",
+        "native-original-s05-decode.json"
+      ],
+      "review": "Pending separate independent mode1/2 review.",
+      "root_review_ids": [
+        171
+      ],
+      "review_receipt": "filter-modes-root-independent-review001.json"
+    },
+    {
+      "id": "actors::runtime.f4.filter_mode0_retains_requirement",
+      "canonical_case_id": "actors::enum.ObjectFilterMode.0",
+      "source_ids": [
+        "sym_35e11b5dbe38eb3e142a33be"
+      ],
+      "semantic_ids": [
+        "enum.ObjectFilterMode.0"
+      ],
+      "claim": "In the same warm component with null Reference, mode 0 retains requirement 1 and no prompt after mode 1. After mode 2 establishes requirement 0, mode 0 retains 0 and the visible Deploy Ghost prompt. Full component, owner, controller and pose lineage is held across both histories.",
+      "limit": "Scoped warm-state retention observation in both prior states. No cold/default initialization, nonnull-reference, unknown mode, reset, allocation or universal filter claim.",
+      "result": "qualified_partial_observation",
+      "evidence": "filter-modes-result001.json",
+      "manifest": "filter-modes-manifest001.json",
+      "artifact_ledger": "filter-modes-artifact-hashes001.json",
+      "host_evidence_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/bundles/f4-filter-modes001",
+      "parent_scenario": "interaction_filter",
+      "image_paths": [
+        "C-require-mode1.png",
+        "D-keep-required-mode0.png",
+        "E-clear-mode2.png",
+        "F-keep-clear-mode0.png"
+      ],
+      "wire_paths": [
+        "joined-original-publications.json",
+        "native-original-s05-decode.json"
+      ],
+      "review": "Pending separate independent warm mode0 retention review.",
+      "root_review_ids": [
+        172
+      ],
+      "review_receipt": "filter-modes-root-independent-review001.json"
+    }
+  ],
+  "manifest": "filter-modes-manifest001.json",
+  "manifest_sha256": "03180489685f000aa472ff2ea7dcdbbe1a8588d53548fa9c3d2a422ebb95ddff",
+  "artifact_ledger": "filter-modes-artifact-hashes001.json",
+  "closure": "filter-modes-closure001.json",
+  "plan": "filter-modes-plan001.json",
+  "source_comment": "filter-mode-comment-result001.json",
+  "trace_sha256": "c52264a2d3498ac33579b973b482cca5cc3a902a77ba63df0e3778d3fa3b8a89",
+  "original_target_s05_frames": [
+    681,
+    826,
+    832,
+    836,
+    842,
+    848,
+    854,
+    860,
+    864
+  ],
+  "observations": {
+    "images": 8,
+    "native_brackets": 16,
+    "requirement_lineage": [
+      1,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "mode_lineage": [
+      1,
+      2,
+      1,
+      0,
+      2,
+      0,
+      1,
+      1
+    ],
+    "null_reference_held": "A through G; H restores full authored baseline",
+    "process": [
+      50,
+      466755365
+    ],
+    "guardian": 704348886,
+    "component_handle": 1257947699,
+    "interaction_revision": 0,
+    "generation": 1
+  },
+  "closure_summary": "Owned emulator/server stopped; original launchers restored; source DB hash unchanged; no assists or Square; one independent post-batch identity read refused unsupported pool with final owner stable and no retry.",
+  "root_review_ids": [
+    171,
+    172
+  ],
+  "review_receipt": "filter-modes-root-independent-review001.json"
+}

@@ -1,0 +1,228 @@
+package bap
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"math"
+	"strings"
+	"time"
+)
+
+func deviceImmediateFields(step int) (ObjectArgumentFields, error) {
+	if step < 0 || step > 4 {
+		return ObjectArgumentFields{}, fmt.Errorf("completed device sequence")
+	}
+	fields := ObjectArgumentFields{Channel2Revision: int32(step + 1)}
+	if step%2 == 0 {
+		fields.Channel2Target = 1
+	}
+	if step == 3 {
+		fields.Channel2ImmediateRevision = 1
+	}
+	return fields, nil
+}
+
+func deviceImmediateRequest(request visualSemanticsProbeRequest) error {
+	if !strings.HasPrefix(request.CaseID, "ACTORS-F4-IMMEDIATE-") || request.Scope != "activity" ||
+		request.Domain != "object" || request.Catalog != "cayde-stash" || request.Registry != caydeStashBall ||
+		request.Family != 4 || request.SensorName != "specops_ball_elevator_b.o_door_top" ||
+		len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+		return fmt.Errorf("exact private car-b top-door request required")
+	}
+	switch request.Action {
+	case "inspect", "capture", "restore":
+		if request.Field != "" || len(request.Value) != 0 {
+			return fmt.Errorf("read/restoration cannot replace another field")
+		}
+	case "publish":
+		if request.Field != "/arguments/0/fields" {
+			return fmt.Errorf("only existing device fields can be selected")
+		}
+		var fields ObjectArgumentFields
+		if err := visualProbeDecode(request.Value, &fields); err != nil {
+			return err
+		}
+		if _, err := (ObjectInitialState{Enabled: true, Arguments: []ObjectInitialArgument{{Fields: &fields}}}).record(false); err != nil {
+			return err
+		}
+	default:
+		return fmt.Errorf("unsupported device action")
+	}
+	return nil
+}
+
+func deviceImmediatePlayerReady(session *Session, core *selectedAccountCore) bool {
+	if core == nil || core.Role != SelectedAccountPrimaryStream || !core.Published || !core.ClientSceneInitialized ||
+		core.PeerWithdrawn || core.Story == nil || !core.Story.Started {
+		return false
+	}
+	wire := session.restorationWire()
+	if wire.current == nil || wire.pendingScene != nil || wire.handoff && !wire.purgeReceived {
+		return false
+	}
+	key := core.primaryPlayerSensorKey()
+	player := core.Senses[key]
+	return core.PlayerCharacterKey == core.Join.Identity.CharacterKey && player.Sensor == key &&
+		player.Sequence > 0 && player.LoadEpoch == wire.sensorEpoch && player.PlayerState != nil &&
+		player.PlayerState.Core.ContentOrdinal == 1 && player.PlayerState.Core.Ready() && player.PlayerState.Core.Started()
+}
+
+func deviceImmediateScope(session *Session, core *selectedAccountCore) ([]byte, error) {
+	if session == nil || session.server == nil || session.server.RequireAuthentication || session.authenticatedAccountID != "" ||
+		session.registryAccountID() != "generated-destination" || len(session.server.LocalAccountBindings) != 1 ||
+		session.server.LocalAccountBindings["172.30.234.20"] != "generated-destination" || connectionHost(session.remote) != "172.30.234.20" ||
+		core == nil || session.activity == nil || session.activity.retired || session.selectedCore != core || !session.selectedCoreOwned || core.Catalog != "cayde-stash" ||
+		core.Selection != caydeStashSelection || session.resourceJoinRole != SelectedAccountPrimaryStream ||
+		session.resourceJoinGeneration == 0 || session.resourceJoin == nil ||
+		core.Join.Identity.AccountKey != 0x400000000abad13f || core.Join.Identity.CharacterKey != 0x2000000011f35ec8 ||
+		session.resourceJoin.Identity != core.Join.Identity || session.resourceJoin.ServiceToken != core.Join.ServiceToken ||
+		core.Globals.ReferenceIndex != 8 || core.Definition.InitialInsertion != 8 || core.Load.GoalPhase != 0 ||
+		core.Publication.loadPending() || !deviceImmediatePlayerReady(session, core) {
+		return nil, errStoryPublicationScope
+	}
+	wire := session.restorationWire()
+	if wire.current.Index != 8 || wire.current.Ordinal != 8 {
+		return nil, errStoryPublicationScope
+	}
+	life, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	want := deviceImmediateLifetime()
+	if !ok || life.Phase != want.Phase || life.PhaseIndex != want.PhaseIndex || life.PhaseHash != want.PhaseHash ||
+		life.MapBubble != want.MapBubble || life.SpawnGroupName != want.SpawnGroupName {
+		return nil, errStoryPublicationScope
+	}
+	door, ok := core.MissionAuthority[deviceImmediateDoor].(ObjectInitialState)
+	if !ok || door.Generation <= 0 || !door.Enabled || door.Source != nil || len(door.Arguments) != 1 || door.Arguments[0].Fields == nil {
+		return nil, errStoryPublicationScope
+	}
+	if _, err := door.record(false); err != nil {
+		return nil, err
+	}
+	for _, car := range []string{"a", "b", "c"} {
+		for _, member := range []string{"o_elevator", "o_door_bottom", "o_door_top"} {
+			key, err := (storySensorCommand{Registry: caydeStashBall, Name: caydeStashLiftName(car, member), Family: 4}).sensorKey(core.Catalog)
+			if err != nil {
+				return nil, err
+			}
+			state, ok := core.MissionAuthority[key].(ObjectInitialState)
+			if !ok || !state.Enabled || state.Generation <= 0 || state.Source != nil {
+				return nil, errStoryPublicationScope
+			}
+		}
+		for _, member := range []string{"d_elevator", "d_door_bottom", "d_door_top"} {
+			key, err := (storySensorCommand{Registry: caydeStashBall, Name: caydeStashLiftName(car, member), Family: 22}).sensorKey(core.Catalog)
+			if err != nil {
+				return nil, err
+			}
+			state, ok := core.MissionAuthority[key].(DeviceControllerState)
+			if !ok || state != deviceImmediateController(car, member) {
+				return nil, errStoryPublicationScope
+			}
+		}
+	}
+	held := map[string]missionSensorState{}
+	for key, state := range core.MissionAuthority {
+		if key.Key == caydeStashBall && (key.Variant == 4 || key.Variant == 22) && key != deviceImmediateDoor {
+			held[fmt.Sprintf("%08x:%d:%d", key.Key, key.Variant, key.Index)] = state
+		}
+	}
+	if len(held) == 0 {
+		return nil, fmt.Errorf("held car/door authority is absent")
+	}
+	return json.Marshal(held)
+}
+
+func deviceImmediateState(blob []byte, step int) (ObjectInitialState, error) {
+	var state ObjectInitialState
+	if err := visualProbeDecode(blob, &state); err != nil {
+		return state, err
+	}
+	fields, err := deviceImmediateFields(step)
+	if err != nil {
+		return state, err
+	}
+	if state.Generation <= 0 || !state.Enabled || state.Source != nil || len(state.Arguments) != 1 || state.Arguments[0].Fields == nil {
+		return state, fmt.Errorf("exact captured object and device argument required")
+	}
+	state.Arguments = append([]ObjectInitialArgument(nil), state.Arguments...)
+	state.Arguments[0].Fields = &fields
+	return state, nil
+}
+
+func deviceImmediateNext(baseline visualProbeBaseline, before []byte, request visualSemanticsProbeRequest) (ObjectInitialState, error) {
+	if baseline.DeviceBlocked || baseline.DeviceStep >= 4 {
+		return ObjectInitialState{}, fmt.Errorf("device sequence finished or publication uncertain; no retry")
+	}
+	beforeState, err := deviceImmediateState(baseline.State, baseline.DeviceStep)
+	if err != nil {
+		return ObjectInitialState{}, err
+	}
+	expected, err := json.Marshal(beforeState)
+	if err != nil || !bytes.Equal(expected, before) {
+		return ObjectInitialState{}, fmt.Errorf("exact device predecessor changed")
+	}
+	if baseline.DeviceStep < 3 {
+		if request.Action != "publish" {
+			return ObjectInitialState{}, fmt.Errorf("three ordered device publications required")
+		}
+		var fields ObjectArgumentFields
+		if err := visualProbeDecode(request.Value, &fields); err != nil {
+			return ObjectInitialState{}, err
+		}
+		want, _ := deviceImmediateFields(baseline.DeviceStep + 1)
+		actual, _ := json.Marshal(fields)
+		wanted, _ := json.Marshal(want)
+		if !bytes.Equal(actual, wanted) || math.Float32bits(fields.Channel0Target) != 0 || math.Float32bits(fields.Channel1Target) != 0 {
+			return ObjectInitialState{}, fmt.Errorf("device fields differ from the sole ordered contrast")
+		}
+	} else if request.Action != "restore" {
+		return ObjectInitialState{}, fmt.Errorf("only captured target restoration is permitted")
+	}
+	return deviceImmediateState(baseline.State, baseline.DeviceStep+1)
+}
+
+type deviceImmediateGuard struct {
+	Base           visualProbePublicationGuard
+	Before         [32]byte
+	Prepared       [32]byte
+	Held           [32]byte
+	preparedPassed *bool
+}
+
+func newDeviceImmediateGuard(baseline visualProbeBaseline, before []byte, desired ObjectInitialState, deadline int64) (deviceImmediateGuard, error) {
+	if deadline <= time.Now().UnixMilli() || baseline.Key != deviceImmediateDoor || len(baseline.DeviceHeld) == 0 {
+		return deviceImmediateGuard{}, fmt.Errorf("exact device capture and unexpired deadline required")
+	}
+	prepared, err := json.Marshal(desired)
+	if err != nil {
+		return deviceImmediateGuard{}, err
+	}
+	return deviceImmediateGuard{Base: visualProbePublicationGuard{Baseline: baseline, DeadlineUnixMilli: deadline},
+		Before: sha256.Sum256(before), Prepared: sha256.Sum256(prepared), Held: sha256.Sum256(baseline.DeviceHeld), preparedPassed: new(bool)}, nil
+}
+
+// The normal serialized projector/session writer owns these reads and the
+// command-local progression flag. No unrelated writer may authorize either state.
+func (guard deviceImmediateGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if err := guard.Base.validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	held, err := deviceImmediateScope(session, core)
+	if err != nil || sha256.Sum256(held) != guard.Held {
+		return errStoryPublicationScope
+	}
+	current, err := json.Marshal(core.MissionAuthority[deviceImmediateDoor])
+	if err != nil {
+		return err
+	}
+	digest := sha256.Sum256(current)
+	if !*guard.preparedPassed && digest == guard.Before {
+		return nil
+	}
+	if digest == guard.Prepared {
+		*guard.preparedPassed = true
+		return nil
+	}
+	return errStoryPublicationScope
+}

@@ -1,0 +1,78 @@
+{
+  "id": "presentation-policy-status-integration426",
+  "root_review": 425,
+  "root_scope_id": "root-startup-status425-manual (exact enum221\u2013223 only)",
+  "proposal": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/presentation-policy-status-source425.json",
+    "bytes": 22190,
+    "sha256": "0984dae182f9af675c72743fb32d68b380ba9ce730c6b7b073167f1f727f5a48"
+  },
+  "owner_coordination": "Presentation owner explicitly cleared this exact five-enum plus two append-only policy-case lease; no conflicting writer.",
+  "changed": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/inventory.json",
+      "before_sha256": "aea1b5e8c8c930fd650df4c4b12821180dc2f17407ff0bea16d8d3ace34d6c33",
+      "after": {
+        "path": "progress_logs/2026-10-26-visual-semantics/presentation/inventory.json",
+        "bytes": 1313862,
+        "sha256": "7bd31639df0e1a8ef3a073dd83cc61193614d3e8da984d4cfe6833478efc89e2"
+      }
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/presentation/mission-common-policy-cases-001.json",
+      "before_sha256": "60911a9dae7059966fd9e17abe700a14f60e3b6c6d8d46abc7052064b798789a",
+      "after": {
+        "path": "progress_logs/2026-10-26-visual-semantics/presentation/mission-common-policy-cases-001.json",
+        "bytes": 11326,
+        "sha256": "848d6acbe42e8d52a376f3c641b8ed74397b34ae629db13619e208504852815c"
+      }
+    }
+  ],
+  "durable_exact_diff": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/presentation-policy-status-integration426.diff",
+    "bytes": 11351,
+    "sha256": "3ee5f50a3a36e573e88ef88f49828066495ed9c33a557dac7dfadcfd0219360b"
+  },
+  "exact_changes": {
+    "enum219_220": "Correct server source-scope meanings only plus retained original row and source-review metadata. Meaningful ownership gates remain lane/not-run.",
+    "enum221_222_223": "Correct durable startup lifecycle meanings and source-only runtime_publication_lifecycle classification; retain not_run and full original rows. No native status/grade upgrade.",
+    "manual_cases0_1": "Append current_scope_review425 only. All original keys, status, source IDs, acceptance, history and every other case remain unchanged; startup timing/source and ownership behavior remain pending."
+  },
+  "targeted_loader_checks": [
+    {
+      "case_id": "presentation::MissionCommon.presentation.ownership=scene",
+      "classification": "lane",
+      "status": "not-run"
+    },
+    {
+      "case_id": "presentation::MissionCommon.presentation.ownership=activity",
+      "classification": "lane",
+      "status": "not-run"
+    },
+    {
+      "case_id": "presentation::startupPresentation.status=pending",
+      "classification": "nonvisual",
+      "status": "not-run"
+    },
+    {
+      "case_id": "presentation::startupPresentation.status=retired",
+      "classification": "nonvisual",
+      "status": "not-run"
+    },
+    {
+      "case_id": "presentation::startupPresentation.status=issued",
+      "classification": "nonvisual",
+      "status": "not-run"
+    }
+  ],
+  "preservation_checks": [
+    "All owner sections outside enum_values deep-equal before.",
+    "All enum siblings outside219\u2013223 deep-equal before.",
+    "Every original target field except corrected claimed_meaning held; full original target row retained.",
+    "Manual cases0/1 original content deep-equal before after removing only the new metadata key; case2/top-level/source hashes held.",
+    "Both broad manual cases still classify lane and remain not_run.",
+    "No production, source-ID census, master or root-ledger mutation."
+  ],
+  "validation": "JSON parse/deep comparison, exact current loader case_scope/make_case checks, diff review/check. No new tests, Go/build, runtime or visual claim.",
+  "lease_status": "released after sealing; owners notified separately"
+}

@@ -1,0 +1,72 @@
+{
+  "id": "tower-native-fallback-production-correction008",
+  "sealed_unix": 1793534179.7949271,
+  "status": "source/behavior/race/staticcheck/build passed; post-build runtime pending",
+  "problem": "A provisional Director guest can send a native self-host C03. The old shared admission overwrote its profile/mesh owner and created a two-player BAP room even though both native clients remained separate hosts.",
+  "change": "Preserve the explicit native fallback in a fresh room before any reservation/admission; require actual guest profile2 with the current host identity in both public/direct paths; retain optional profile fields; refuse changed repeated profiles while retaining an existing exact admission after owner change.",
+  "owned_files": [
+    "v2/internal/bap/tower_native_fallback.go",
+    "v2/internal/bap/tower_native_fallback_test.go",
+    "v2/internal/bap/tower_shared_state.go",
+    "v2/internal/bap/tower_admission_wait_test.go",
+    "v2/internal/bap/tower_shared_lifecycle_test.go"
+  ],
+  "preexisting_parent_guard": "production073 already contains the selected-core leave guard; it is retained unchanged and is not part of this fallback change. The owned-diff005 boolean records no injection was needed, not removal.",
+  "combined_normal_inputs": "Qualified production073 +fallback5 +canonical binding1842 +normal target-key1302. Two added source files yield2558 source files; no private P27 name literal or generic probe hook.",
+  "binary": {
+    "path": "/tmp/d1-tower-native-fallback130/server005",
+    "bytes": 162694001,
+    "sha256": "5123464230530cf45df5913f562f3d190eb784e0502f1c8eb4da2137fd79a34c"
+  },
+  "source": {
+    "root": "/tmp/d1-tower-native-fallback130/plain005",
+    "files": 2558,
+    "manifest_sha256": "feef6494cea58a80c7f741363d1358d212068287bc2580e01bf1886a1b1907cb",
+    "post_validation_pins": "PASS"
+  },
+  "validation": {
+    "baseline002": "Three actual-entry behavioral controls fail on original130 shared-state flow; new helper compiles but is unused by that flow. No full baseline suite claim.",
+    "semantic004": "29 top/60 including subtests pass;10 top/22 including subtests pass under race, no warnings. Includes concurrent stream registration, existing ownership refusal, valid guest-first admission, actual sparse-profile writer and idempotent/changed-profile controls.",
+    "final005": "5 final focused methods pass; pinned staticcheck v0.8.1 ./... and one normal server build pass. Only difference from004 is two lowercased error strings; reversing them exactly restores tested004 bytes.",
+    "history": "Earlier virtual-overlay staticcheck could not read added physical files; the plain004 run then found two ST1005 error-string capitalization issues. Both pipelines stopped before build. Original receipts/logs retained;005 is the only successful server build."
+  },
+  "limits": [
+    "No generalized UnknownAC enum semantics.",
+    "New guest checks do not retroactively reclassify an existing exact admission against a later room owner.",
+    "No post-build native/visual acceptance yet; presentation owns normal plan188 controls.",
+    "Early-host Director advertising remains separate eligibility-policy followup; simultaneous shared-mesh success is not established.",
+    "Four unrelated current comment/format-only file differences are disclosed by workspace-bridge005; no unqualified whole-workspace build claim.",
+    "No audit inventory/master/coverage/source-census change."
+  ],
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/native-profile-contract001.json",
+      "sha256": "c2028d236349c106001212198aff9209f80f958e77b518d42bc97c1b526f67f4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/fallback-coherence005.patch",
+      "sha256": "914c61fac660aa709fd314d7a25ea474f76259a39bd534b7bd9ac0a09d68b7c4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/effective-source005.json",
+      "sha256": "feef6494cea58a80c7f741363d1358d212068287bc2580e01bf1886a1b1907cb"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/workspace-bridge005.json",
+      "sha256": "7ffc04496e3bae6fe0a909186a3d5e1f9c9d2c3f362c236f54443bd673e50769"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/validation005.json",
+      "sha256": "e93f14ddb63e9018fa1bf9799d5256c7df9ef998af7b9cc2ac5dbd3e91e0258b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/validation-files005.json",
+      "sha256": "b1bf871037c04e09f74edba23d1c8f0095e9e4913cc4affb05d657893e0606ff"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/independent-review007.json",
+      "sha256": "87280641d9dfd97a7fcb0edcc6c33c7ab9eeeb3f0c45c86737bb96c5cd9f8150"
+    }
+  ],
+  "source_or_runtime_freeze": "Only source005 snapshot/binary frozen; unrelated source/runtime work may continue."
+}

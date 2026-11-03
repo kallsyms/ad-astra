@@ -1,0 +1,613 @@
+{
+  "format_version": 1,
+  "status": "CPU-source-and-candidate-proposal-only-no-runtime-or-grade-promotion",
+  "case_id": "environment::ENV.FIELD.ActivityLifetimeState.SpawnOverrideSlice",
+  "source_id": "sym_3f61b0d3b373e06869d07ac6",
+  "previous_result": "actual017/selection-time-result017.json",
+  "original_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "native_boot_match": {
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "spans": [
+      {
+        "role": "cached_group_initializer",
+        "start": "00c0d384",
+        "stop_exclusive": "00c0d3d8",
+        "bytes": 84,
+        "sha256": "b9ec092a37a06ad0e1bac6d59d1c1c96cad8d8a7f67989f9338da0e59280dd3c",
+        "raw_hex": "7c0802a64818b69df821ff81f80100903ca0018e80c40000607f0000808400043061007080a5f1a890c1007090810074808500004b51dc092c0300004182000c80630008907f002038600001382100804818b6b4",
+        "boot_equal": true
+      },
+      {
+        "role": "set_recipient_callback",
+        "start": "00c0d3d8",
+        "stop_exclusive": "00c0d484",
+        "bytes": 172,
+        "sha256": "74d64477939166ea36db52a859ac39e28f2d3d05f27422a1faf760bfae84aeba",
+        "raw_hex": "7c0802a64818b649f821ff71f80100a0607f0000608300004b52e92160640000306100784bfe0d8d808100782c04ffff418200703c60811c80bf002060639dc57c6328102c03000041820058306100704b529d9d808100702c04ffff418200443c6001a2548404fe3063d72080a3000c7c8429d6806300087c6320147863002088830040548407fe2c0400004182001480bf00203081007490a100744b5213e138600001382100904818b608",
+        "boot_equal": true
+      },
+      {
+        "role": "clear_recipient_callback",
+        "start": "00c0d484",
+        "stop_exclusive": "00c0d534",
+        "bytes": 176,
+        "sha256": "d94d3c966b5b9b9c4d974d85876c514b1af667ee3f2d0473b6b089600eb1d8d5",
+        "raw_hex": "7c0802a64818b59df821ff71f80100a0607f0000608300004b52e87560640000306100784bfe0ce1808100782c04ffff418200743c60811c80bf002060639dc57c6328102c0300004182005c306100704b529cf1808100702c04ffff418200483c6001a2548404fe3063d72080a3000c7c8429d6806300087c6320147863002088830040548407fe2c040000418200183ca0811c3081007460a59dc590a100744b52133138600001382100904818b558",
+        "boot_equal": true
+      },
+      {
+        "role": "activity_interface_wrapper",
+        "start": "0012e854",
+        "stop_exclusive": "0012e8a4",
+        "bytes": 80,
+        "sha256": "34a435aa79a523fe83c250ae21f12073f30ecf40e799c2828d688beb8a0aa8a3",
+        "raw_hex": "f821ff817c0802a6f80100903cc001896067000030a1007080c67c448064000060e400009061007060c3000080c6000080c600b480c600007cc903a64e9e0421e80100907c0803a6382100804e800020",
+        "boot_equal": true
+      },
+      {
+        "role": "activity_interface_adapter",
+        "start": "002fbe70",
+        "stop_exclusive": "002fbea4",
+        "bytes": 52,
+        "sha256": "18e452bb61c6d45400b0adc44a767684ddbf891089ad662364505017e8184afc",
+        "raw_hex": "f821ff817c0802a6f801009030c1007080a500006083000060c4000090a10070480ac8b1e80100907c0803a6382100804e800020",
+        "boot_equal": true
+      },
+      {
+        "role": "runtime_guid_init_to_method_registry",
+        "start": "0028fb10",
+        "stop_exclusive": "0028fb3c",
+        "bytes": 44,
+        "sha256": "6b9d4791e4efeab7ee84a48767b91a6add70268f13975cb699ada585ea637320",
+        "raw_hex": "80a7f1ac3ce0018e908805dc8086000080c9f1b43d20018e908805e88085000080a7f1c43ce0018e908805f4",
+        "boot_equal": true
+      },
+      {
+        "role": "runtime_guid_index_pair",
+        "start": "012ea648",
+        "stop_exclusive": "012ea650",
+        "bytes": 8,
+        "sha256": "a89fef54f9811540ed3670a060050af6729ad22cfab2b1d06075d2cdb45d8c00",
+        "raw_hex": "01aaf650070760ec",
+        "boot_equal": true
+      },
+      {
+        "role": "initializer_guid_index_pair",
+        "start": "012ef4b0",
+        "stop_exclusive": "012ef4b8",
+        "bytes": 8,
+        "sha256": "5481788106e15d0e07602139dbc6cd0024b555c7d25dbad5e7f8c28581542f5c",
+        "raw_hex": "01aaf640de96b253",
+        "boot_equal": true
+      },
+      {
+        "role": "guid_provider_pointers",
+        "start": "018df1a8",
+        "stop_exclusive": "018df1b0",
+        "bytes": 8,
+        "sha256": "803e0f5c0a2e5e49d3576b33d5c7a916bed45088723985b4abb1fa987a047a2e",
+        "raw_hex": "01aaf64001aaf650",
+        "boot_equal": true
+      },
+      {
+        "role": "runtime_method_registry",
+        "start": "01899560",
+        "stop_exclusive": "0189956c",
+        "bytes": 12,
+        "sha256": "8dcb053ec90134f6d269f1ec6cefd7ab8a82073697744ff00932adbaebc93995",
+        "raw_hex": "00000000012e890000000003",
+        "boot_equal": true
+      },
+      {
+        "role": "runtime_three_methods",
+        "start": "012e8900",
+        "stop_exclusive": "012e8930",
+        "bytes": 48,
+        "sha256": "45a228ee624ddfd15603335a181d901986a559e20c43801595a0d71c026b216a",
+        "raw_hex": "018834080000000067774671020000000188341000000000a134c3bf010000000188341800000000a134c3bf01000000",
+        "boot_equal": true
+      },
+      {
+        "role": "callback_opds",
+        "start": "01883408",
+        "stop_exclusive": "01883420",
+        "bytes": 24,
+        "sha256": "dbfe5214f33528fef16c6bdc5a38efdbf8a9e9b4e28c7b923ba6f1959894bf01",
+        "raw_hex": "00c0d3840189179800c0d3d80189179800c0d48401891798",
+        "boot_equal": true
+      },
+      {
+        "role": "activity_vtable_slot_b4",
+        "start": "013e7da4",
+        "stop_exclusive": "013e7da8",
+        "bytes": 4,
+        "sha256": "caba4d736049056810d728a3d47a2da2168b7ef47b7e96db8da33826348286da",
+        "raw_hex": "01853f00",
+        "boot_equal": true
+      },
+      {
+        "role": "activity_adapter_opd",
+        "start": "01853f00",
+        "stop_exclusive": "01853f08",
+        "bytes": 8,
+        "sha256": "4552edfa675789cbea9cfc152145bb540a029a3148045c05fa99772db1f270d1",
+        "raw_hex": "002fbe7001891798",
+        "boot_equal": true
+      }
+    ]
+  },
+  "source_contract": {
+    "cached_group": "00c0d384 reads a typed80800618 initializer via native GUID de96b253; on successful lookup it copies initializer+8 to component+20. The default asset initializer is empty811c9dc5; each placed volume may supply its own initializer.",
+    "set_callback": "00c0d3d8 decodes the incoming full entity reference (13bd10/00bee188), requires a valid reference and cached group!=811c9dc5, resolves a player through001371c4, and requires the resulting native player row+40 bit0. It passes that player row and cached hash to0012e854.",
+    "clear_callback": "00c0d484 repeats those recipient/nonempty-component/local-bit guards, but passes811c9dc5 to0012e854. It does not compare the currently stored fallback with its own cached hash and does not restore a previous volume value.",
+    "write_chain": "0012e854 loads global activity interface01897c44 and vtable+b4; OPD01853f00/code002fbe70 copies the hash and calls003a8740. The setter reads native player row+4c as full datum and writes0071d75c(datum)+580. Accessor adds50 to userdata record, so this is the exact record+5d0 fallback sampled in017.",
+    "dispatch_join": "Runtime schema8080041c GUID070760ec is native index pair012ea648\u219201aaf650. GUID provider018df1ac is used by0028fb10..38 to fill method registry01899560, whose3-method table012e8900 has constructor00c0d384, ordinal1\u2192OPD01883410\u219200c0d3d8, ordinal2\u2192OPD01883418\u219200c0d484. Entity80aa9bcd exports10560bb0 through80aa9bce ordinal1 and e8484a6f through80aa9bcf ordinal2, both to its8080041c component80aa9bd0.",
+    "event_scope": "These are two source-bound entity notifications exported by the authored volume template. Generic producers00156290/00156678 construct10560bb0/e8484a6f events carrying the exact entity reference. Their interface IDs and set/clear consumers are established; enter/exit labels remain a contextual interpretation until an actual owned overlap callback is captured. No activation schedule, death-time persistence or selection-time nonempty value is claimed here.",
+    "reset_limit": "Existing016 proves003abd3c clears the same fallback through003961e4/00333790. This work does not establish which ordinary death/reset paths invoke that clear or whether a corpse leaving the authored volume clears first. A native selection baseline must measure this. No universal activity default is inferred."
+  },
+  "native_types": {
+    "80800618": {
+      "schema": "80800618",
+      "guid": "de96b253",
+      "parent": "8080080f",
+      "size": 12,
+      "flags": "04000000",
+      "name_token": "00000000",
+      "index_address": "010c0f10",
+      "descriptor_address": "0114b190"
+    },
+    "8080041c": {
+      "schema": "8080041c",
+      "guid": "070760ec",
+      "parent": "8080040a",
+      "size": 48,
+      "flags": "10000025",
+      "name_token": "00000000",
+      "index_address": "010a8dd8",
+      "descriptor_address": "010f6b18"
+    },
+    "80800759": {
+      "schema": "80800759",
+      "guid": "ef9ea68d",
+      "parent": "80800912",
+      "size": 80,
+      "flags": "04000000",
+      "name_token": "00000000",
+      "index_address": "010c2cc8",
+      "descriptor_address": "01151ca0"
+    },
+    "8080091c": {
+      "schema": "8080091c",
+      "guid": "10560bb0",
+      "parent": "8080042d",
+      "size": 8,
+      "flags": "04000000",
+      "name_token": "00000000",
+      "index_address": "010a9e98",
+      "descriptor_address": "0115b9f0"
+    },
+    "80800634": {
+      "schema": "80800634",
+      "guid": "e8484a6f",
+      "parent": "8080042d",
+      "size": 8,
+      "flags": "04000000",
+      "name_token": "00000000",
+      "index_address": "010c1fa0",
+      "descriptor_address": "011891fc"
+    }
+  },
+  "selected_assets": {
+    "80aa9bcd": {
+      "filename": "80aa9bcd_ref-80800734_type-10_subtype-00.bin",
+      "size": 628,
+      "sha256": "3c776cbdfc3b02746c4f06d8ffeeb998c5cd08c51f32a0cc567aa832d63ba58b",
+      "raw_hex": "000002740000000880800906811c9dc5000000020000004c0000000000000000000000000000000015da39a8000000080000006000000007000000b800000007000001900000000200000218ffffffffffffffff0000000000000205808001840000000280800715000000000000000080aabbf8000000000000000080aa9bd0000000000000000000000000808001840000000880800361000000000000000010560bb0000100013709dbe20003000163bda00200040001e8484a6f00060001ffffffff0000000099277a8a000500012b1bb31b000200010ffd6163000000010000000000000000000000008080018400000007808003700000000000000000000000000000000000000000808005af80aabbf80000012880aabbfe0000000000000000000000008080041c80aa9bd0000000b480aa9bce000000000000000000000000808005af80aabbf80000014c80aabbff000000000000000000000000808005af80aabbf80000010080aabc00000000010000000000000000808005af80aabbf80000014080aabc01000000000000000000000000808005af80aabbf80000013480aabc020000000000000000000000008080041c80aa9bd0000000c480aa9bcf0000000000000000808001840000000780800790000000000000000080aabbf800000060000000000000000080aa9bd000000050000000010000000080aabbf800000060000000000000000080aabbf800000060000000000000000080aabbf800000060000000000000000080aabbf800000060000000000000000080aa9bd0000000500000000100000000000000000000000000000000808001840000000280800006000000000000000000000000"
+    },
+    "80aa9bd0": {
+      "filename": "80aa9bd0_ref-80800861_type-10_subtype-00.bin",
+      "size": 252,
+      "sha256": "eb9b1a7c27104527383dc564629f98180ecef72ca80239a0b4e942dcdfc7eb61",
+      "raw_hex": "000000fc000000380000004800000078000000000000000000000001000000c4ffffffffffffffff00000048000000280010000805010000808006180000000000000000811c9dc5000000008080041c80aa9bd000000084808007590000000000000000ffffffff00000000ffffffff811c9dc50000000000000000000000008080075980aa9bd0000000508080041c00000000ffffffff00000000ffffffffffffffff00000000ffffffff0000000000000000ffffffd080aa9bce000000008080091cffffffc080aa9bcf000000008080063400000000000000008080018400000001808009300000000000000000ffffff608080041c0000ffff"
+    },
+    "80aa9bce": {
+      "filename": "80aa9bce_ref-8080058a_type-10_subtype-00.bin",
+      "size": 64,
+      "sha256": "20e1acca9733147a3103a67d691eb30881d4eb6af27fec6bbd82d8fe52655fb8",
+      "raw_hex": "0000004080800813808009a1000000010000001000000000000000008080018400000001808005c000000000000000008080041c000000010000000000000000"
+    },
+    "80aa9bcf": {
+      "filename": "80aa9bcf_ref-8080058a_type-10_subtype-00.bin",
+      "size": 64,
+      "sha256": "1d35c59237ebd58d1fbfe4486cffdb97411b6e70aea9351be4f805ab0b05d2cf",
+      "raw_hex": "0000004080800813808009a1000000010000001000000000000000008080018400000001808005c000000000000000008080041c000000020000000000000000"
+    }
+  },
+  "entity_exports": {
+    "10560bb0": [
+      {
+        "guid": "10560bb0",
+        "hash_bucket": 0,
+        "export_index": 1,
+        "offset": 284,
+        "unknown_00": 0,
+        "runtime_offset": 0,
+        "unknown_08": 0,
+        "native_class_reference": "8080041c",
+        "component_resource": "80aa9bd0",
+        "definition_view_offset": 180,
+        "interface_metadata": "80aa9bce"
+      }
+    ],
+    "e8484a6f": [
+      {
+        "guid": "e8484a6f",
+        "hash_bucket": 3,
+        "export_index": 6,
+        "offset": 424,
+        "unknown_00": 0,
+        "runtime_offset": 0,
+        "unknown_08": 0,
+        "native_class_reference": "8080041c",
+        "component_resource": "80aa9bd0",
+        "definition_view_offset": 196,
+        "interface_metadata": "80aa9bcf"
+      }
+    ]
+  },
+  "extraction": {
+    "host": "a3950x",
+    "private_root": "/home/nickgregory/d1-performance057-static-postmortem013/fallback-provider018",
+    "manifest": {
+      "path": "captures/ps3/content/cdn-manifest-51273.pb",
+      "sha256": "71b93e17069eeaa6288da7ceb4abc12a295fe5dea887dd33d8de1a875d3203c0"
+    },
+    "packages": "/home/nickgregory/d1-mars-exclusion-ordinary-trial1-20261012/source-evidence/manifest-packages",
+    "tool": "/home/nickgregory/d1-destination-core-20260926/tool/target/debug/examples/tag_meta",
+    "version": "d1_ttk",
+    "integrity": {
+      "tags": 5,
+      "blocks": 2,
+      "issues": []
+    },
+    "reuse_check": "Shared shape80aabbf8 SHA828f8206\u2026192de independently matches the prior Echo proof. No runtime/GPU/client access used for extraction."
+  },
+  "authored_candidates": {
+    "echo": {
+      "prior_proof": {
+        "path": "captures/ps3/analysis/20261009-echo-environment-primitives/authored-volume-contract.json",
+        "sha256": "b9c210a0240a0803944beae2fcd4c47d5a05b3cfdfe7f04d15f5a808a4fa5cf9"
+      },
+      "source_tag": "80feaa15",
+      "key": "9a907e17:58:163",
+      "name": "sv_spawn_override_boss",
+      "map": 25,
+      "current": 200,
+      "template": "80aa9bcd",
+      "initializer_schema": "80800618",
+      "initializer_offset": 14060,
+      "initializer_raw_hex": "000000000000000193fb83dd",
+      "fallback_group": "93fb83dd",
+      "spawn_table": "81012878",
+      "spawn_row": 32,
+      "point": [
+        603.2193603515625,
+        97.38883972167969,
+        -5.338542938232422
+      ],
+      "limitation": "Authored geometry/point only; previous Tracker kill-volume/terminal ambiguity makes this a less tractable first context."
+    },
+    "cayde": {
+      "activity": 238,
+      "map": 1,
+      "current": 8,
+      "config": "80cc0e71",
+      "config_sha256": "30788a35cd73caee03a49440abc3f20eb806b06be12a6a3ec63774451ceb40a5",
+      "config_fixture": {
+        "path": "v2/internal/bap/testdata/cayde-stash-first-lift.json",
+        "sha256": "e92ad19b8718129a4941bd89dc40a2a587475f27676fb97b7044e97ad26bb1f5"
+      },
+      "spawn_inventory": {
+        "path": "captures/ps3/analysis/20261008-strike-inventory/map-80cda002-spawns.json",
+        "sha256": "8e71ed5618e76e7d02394983936f9e31264b2a10e3d34f49937bf661f1e67457"
+      },
+      "volumes": [
+        {
+          "name": "gantry_spawn_override",
+          "key": "9d6d5f70:58:130",
+          "map_bubble": 1,
+          "row_offset": 4960,
+          "template": "80aa9bcd",
+          "minimum": [
+            -336.27545166015625,
+            -554.7720947265625,
+            287.12042236328125
+          ],
+          "maximum": [
+            -187.91355895996094,
+            -461.0768127441406,
+            368.12042236328125
+          ],
+          "initializer_offset": 9932,
+          "initializer_schema": "80800618",
+          "initializer_raw_hex": "00000000000000014fbe0667",
+          "group": "4fbe0667",
+          "matching_points": [
+            {
+              "source_table": "80cda349",
+              "offset": 272,
+              "rotation": [
+                0.0,
+                0.0,
+                -0.04361947998404503,
+                0.999048113822937
+              ],
+              "position": [
+                -251.27420043945312,
+                -504.6732177734375,
+                310.06524658203125
+              ],
+              "unknown_1c": 1.0,
+              "name_hash": "4fbe0667",
+              "unknown_24": "00000000",
+              "unknown_28": "00000000",
+              "unknown_2c": "00000000"
+            }
+          ]
+        },
+        {
+          "name": "lower_level_spawn_override",
+          "key": "9d6d5f70:58:131",
+          "map_bubble": 1,
+          "row_offset": 5200,
+          "template": "80aa9bcd",
+          "minimum": [
+            -182.89927673339844,
+            -555.74609375,
+            280.693603515625
+          ],
+          "maximum": [
+            -93.06655883789062,
+            -445.13323974609375,
+            340.693603515625
+          ],
+          "initializer_offset": 10108,
+          "initializer_schema": "80800618",
+          "initializer_raw_hex": "0000000000000001e65d6fee",
+          "group": "e65d6fee",
+          "matching_points": [
+            {
+              "source_table": "80cda349",
+              "offset": 128,
+              "rotation": [
+                0.0,
+                0.0,
+                -0.043619509786367416,
+                0.999048113822937
+              ],
+              "position": [
+                -173.5461883544922,
+                -505.4508056640625,
+                316.06524658203125
+              ],
+              "unknown_1c": 1.0,
+              "name_hash": "e65d6fee",
+              "unknown_24": "00000000",
+              "unknown_28": "00000000",
+              "unknown_2c": "00000000"
+            }
+          ]
+        },
+        {
+          "name": "outer_ring_spawn_override",
+          "key": "9d6d5f70:58:132",
+          "map_bubble": 1,
+          "row_offset": 5440,
+          "template": "80aa9bcd",
+          "minimum": [
+            -195.79931640625,
+            -549.7366943359375,
+            354.84375
+          ],
+          "maximum": [
+            -108.08966064453125,
+            -463.59783935546875,
+            365.84375
+          ],
+          "initializer_offset": 10320,
+          "initializer_schema": "80800618",
+          "initializer_raw_hex": "0000000000000001c591b3d6",
+          "group": "c591b3d6",
+          "matching_points": [
+            {
+              "source_table": "80cda349",
+              "offset": 368,
+              "rotation": [
+                0.0,
+                0.0,
+                0.9659258127212524,
+                -0.25881901383399963
+              ],
+              "position": [
+                -125.67523193359375,
+                -521.7811279296875,
+                358.25
+              ],
+              "unknown_1c": 1.0,
+              "name_hash": "c591b3d6",
+              "unknown_24": "00000000",
+              "unknown_28": "00000000",
+              "unknown_2c": "00000000"
+            }
+          ]
+        },
+        {
+          "name": "top_level_spawn_override",
+          "key": "9d6d5f70:58:133",
+          "map_bubble": 1,
+          "row_offset": 5680,
+          "template": "80aa9bcd",
+          "minimum": [
+            -166.9352264404297,
+            -525.292724609375,
+            360.0064392089844
+          ],
+          "maximum": [
+            -124.23394775390625,
+            -484.4158630371094,
+            377.0064392089844
+          ],
+          "initializer_offset": 10664,
+          "initializer_schema": "80800618",
+          "initializer_raw_hex": "0000000000000001725ec1ac",
+          "group": "725ec1ac",
+          "matching_points": [
+            {
+              "source_table": "80cda349",
+              "offset": 416,
+              "rotation": [
+                0.0,
+                0.0,
+                0.8433913588523865,
+                0.5372995734214783
+              ],
+              "position": [
+                -137.39132690429688,
+                -508.4869079589844,
+                361.125
+              ],
+              "unknown_1c": 1.0,
+              "name_hash": "725ec1ac",
+              "unknown_24": "00000000",
+              "unknown_28": "00000000",
+              "unknown_2c": "00000000"
+            }
+          ]
+        },
+        {
+          "name": "grav_lift_spawn_override",
+          "key": "9d6d5f70:58:134",
+          "map_bubble": 1,
+          "row_offset": 5920,
+          "template": "80aa9bcd",
+          "minimum": [
+            -148.74270629882812,
+            -533.309326171875,
+            363.6937561035156
+          ],
+          "maximum": [
+            -118.89437866210938,
+            -489.70379638671875,
+            375.6937561035156
+          ],
+          "initializer_offset": 10976,
+          "initializer_schema": "80800618",
+          "initializer_raw_hex": "0000000000000001710ea9ac",
+          "group": "710ea9ac",
+          "matching_points": [
+            {
+              "source_table": "80cda349",
+              "offset": 704,
+              "rotation": [
+                0.0,
+                0.0,
+                0.8433913588523865,
+                0.5372995734214783
+              ],
+              "position": [
+                -142.7269287109375,
+                -497.0447692871094,
+                364.0
+              ],
+              "unknown_1c": 1.0,
+              "name_hash": "710ea9ac",
+              "unknown_24": "00000000",
+              "unknown_28": "00000000",
+              "unknown_2c": "00000000"
+            }
+          ]
+        }
+      ],
+      "preferred_candidate": "9d6d5f70:58:131",
+      "explicit_group": "4fbe0667",
+      "explicit_point": {
+        "source_table": "80cda349",
+        "offset": 272,
+        "rotation": [
+          0.0,
+          0.0,
+          -0.04361947998404503,
+          0.999048113822937
+        ],
+        "position": [
+          -251.27420043945312,
+          -504.6732177734375,
+          310.06524658203125
+        ],
+        "unknown_1c": 1.0,
+        "name_hash": "4fbe0667",
+        "unknown_24": "00000000",
+        "unknown_28": "00000000",
+        "unknown_2c": "00000000"
+      },
+      "source_distance_metres": 77.96312272868167,
+      "policy_source": {
+        "path": "v2/internal/bap/cayde_stash.go",
+        "sha256": "e3babae3f1a3f6fee1b5683577161b7d818afd444d835eb50c32a7c06d9b8dfe"
+      },
+      "policy_scope": "Actual admitted Spire, bridge/scan or climb before climbCheckpoint=true. Current production code chooses4fbe0667; after earned checkpoint it choosesc591b3d6. Preserve snapshot/cue and current phase rather than inventing an earlier policy state."
+    }
+  },
+  "earned_reuse": {
+    "receipt": {
+      "path": "captures/ps3/analysis/20261011-cayde-stash-earned-climb-continuation/receipt.json",
+      "sha256": "c63b114452bf66c0162797dbecbbcfd9ca17a4f5959c6bf9fc62f7077b589285"
+    },
+    "source_sha256": "036991568f36dc4de634e8dae942e00e18ce21f01fb8a249935a801bb3b1ff07",
+    "binary_host": "a3950x",
+    "binary_path": "/home/nickgregory/d1-cayde-earned-power-climb-20261011-dread-final2/bin/d1-v2-server",
+    "binary_sha256": "68d39eac2fd655f0589fd034effd92a45be0d22259d82d732ac1b5761ecdb210",
+    "binary_bytes": 121830412,
+    "binary_reverified": true,
+    "snapshot_host": "epyc2",
+    "snapshot_path": "/home/nickgregory/d1-dreadnaught-20261009/server/cayde-stash238-earned-scan-trial5-20261011/earned-power-climb-seven-kills-five-deaths.sqlite",
+    "database_sha256": "efd9969eedafbbb9728697accb38a6f496ab1a8aa0a9ef91b6e4859da332cdf9",
+    "database_bytes": 48336896,
+    "database_reverified": true,
+    "snapshot_sha256": "db2d487e91da12ecd52aec90f525378fe195c3013c431ffdb9a8e47cd15cc938",
+    "earned": {
+      "revision": 461,
+      "phase": "climb",
+      "liftArrived": true,
+      "selectedLift": "b",
+      "bridgePowered": true,
+      "climbCheckpoint": false,
+      "kills": 7,
+      "deaths": 5,
+      "precision": 0,
+      "primary": 0
+    },
+    "private_restore": "Existing private six-hook source requires exact saved instance, owner, script, definition and snapshot hashes. It cold-admits Current8 with group4fbe0667 and original7/5 stats; normal Resume invalidates stale observations. No new restore framework, reward/progression adjustment or production option is proposed.",
+    "safe_route": {
+      "path": "tools/input_examples/routes/caydes_stash_lift_climb_cache.md",
+      "sha256": "14e05260c3222d5e88062fc376106918f2bad9d60d21072c863d582971f9992e"
+    },
+    "route_limits": "Native accepted car-b top floor[-256.062347,-505.357178,310.121887] and ordinary east gantry exit are valid comparison context. The lower-level point[-173.546,-505.451,316.065] is not an independently qualified foot location. Existing route hops console\u2192checkpoint; it does not prove an unaided path across the lower-level volume. Reach it through visible ordinary traversal from a fresh owned gantry spawn; no blind source-coordinate hop."
+  },
+  "proposed_next_test": {
+    "lease": "a3950x252/RPCNrow1 only after root leases it; no ownership asserted by this document",
+    "stage1": "Reuse exact accepted earned-climb binary and immutable snapshot in an isolated disposable clone. Verify normal238 selection, actual Current8, owned fresh player datum/character/full generation and fullphysics, actual group4fbe0667/override slice8, F32 cue, original7/5 stats and no checkpoint/boss/cache progress. Arbitrary-PC observation requires the already-qualified PPU Interpreter(static)/SPU LLVM configuration for this specific source diagnostic; verify the actual effective boot decoder, then restore LLVM on closure. No normal gameplay/mission validation is inferred from this decoder experiment.",
+    "stage2": "Prearm the already qualified standard source observer for00c0d3d8/00c0d484,003a8764 and the017 selection late sites. With sole controller, ordinary visible traversal from earned gantry into the authored lower-level volume must produce a full-reference callback joined to the fresh owned player and a native e65d6fee setter receipt. No arbitrary fallback write, no source-coordinate pose write, no assumed contact from point containment.",
+    "stage3": "Observe one ordinary respawn selection with the explicit slice/group unchanged. Require full datum/character/row/owner join, actual fallback storage e65d6fee at selection, explicit4fbe0667/slice8, Current8, eligible/equal branch and effective4fbe0667. Independent original recording and fresh native postspawn must show actual landing/support. Ordinary death statistics must advance honestly; starting7/5 is not held artificially. If contact removal or reset empties fallback first, preserve that negative prerequisite and stop without a slice mutation.",
+    "contrast_only_after_baseline": "Only after that actual nonempty distinct baseline and fresh safe landing, prepare a minimal typed F16 publication in the existing private publisher: same source/fixture/earned context/group and all sibling fields, one exact SpawnOverrideSlice=-1 request, whole-write receipt. Requalify the actual owned fallback at the next ordinary selection; require native mismatch/invalid gate and effectivee65d6fee followed by genuine supported landing. No native field write or arbitrary snapshot, no unearned checkpoint. Source/build/controls require review before publication; none are implemented or authorized by this source document.",
+    "expected_visible_difference": "Matching slice8 selects named gantry group4fbe0667 near[-251.274,-504.673,310.065]; invalid/mismatching slice selects the measured nonempty lower-level fallbacke65d6fee near[-173.546,-505.451,316.065], subject to normal fitness/safety. Those positions are predictions from authored rows, not safe-foot certificates.",
+    "bounds": "One purposeful traversal to first setter/clear evidence and one ordinary baseline selection. Use the existing sole-controller workflow and fresh ownership. If no legitimate source-linked nonempty candidate survives to selection, no blind retry, invented group, forced completion, or another Council boot. Root reviews the actual baseline and exact typed publisher before any contrast; no automatic visual-grade inheritance from source proof."
+  },
+  "limits": [
+    "No new runtime/controller/assist/GPU operation in018; actual017 is closed and252/row1 released.",
+    "Slice remains visualN. This is a source predicate/provider proposal; no inventory/master/case-count change.",
+    "Callback interfaces/ordinals are exact; enter/exit names are contextual source interpretation and not a live overlap witness.",
+    "The existing accepted earned snapshot is a continuation, not an unaided full mission or new earned progress.",
+    "No proof that every fallback writer or every reset path is exhausted."
+  ]
+}

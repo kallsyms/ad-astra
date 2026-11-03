@@ -1,0 +1,169 @@
+"""Decode closed Moon009 original C06 and complete owned F12/F4 records."""
+import collections
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+BASE = Path('/home/nickgregory/d1-visual-semantics-20261026')
+ROOT = BASE / 'actors/moon-ownerteam007/runtime/evidence'
+OUT = BASE / 'infrastructure/ownerteam009-independent-review001'
+OUT.mkdir(exist_ok=True, parents=True)
+assert not any(OUT.iterdir()), 'Do not overwrite an existing proof'
+sys.path.insert(0, str(BASE / 'shared/tools'))
+from analyze_story_sensors import sensor_records
+from offline_schema_record import NativeSchemaReader
+from resolve_bap7b_descriptors import ElfImageClient
+from verify_bubble_roundtrip import Bits
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def field(fields, offset):
+    found = [item for item in fields or [] if item['offset'] == offset]
+    assert len(found) <= 1
+    return found[0]['value'] if found and found[0]['present'] else None
+
+
+def selected_schemas(value, wanted):
+    found = []
+    if isinstance(value, dict):
+        if value.get('handle') == wanted:
+            found.append(value.get('fields'))
+        for child in value.values():
+            found.extend(selected_schemas(child, wanted))
+    elif isinstance(value, list):
+        for child in value:
+            found.extend(selected_schemas(child, wanted))
+    return found
+
+
+def padding(bits, body):
+    remaining = len(body) * 8 - bits.pos
+    assert 0 <= remaining <= 7
+    assert bits.u(remaining) == 0
+    return remaining
+
+
+elf = Path('/home/nickgregory/d1c/rpcs3-config/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.ca.elf')
+assert sha(elf) == 'c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8'
+native = NativeSchemaReader(ElfImageClient(elf, 0x10000))
+schemas = {39: 0x80802b18, 12: 0x80802c30, 4: 0x80800387, 1: 0x80800357,
+           3: 0x80800830, 28: 0x808005c3, 2: 0x808005d9, 24: 0x8080048a, 37: 0x8080228d}
+trace = ROOT / 'server/traces-ownerteam009/decrypted_bap.jsonl'
+assert sha(trace) == 'd5f57ae613df22460158a9366772498f890b007cebf0a1144e307723e0a3a7f7'
+raw_trace = trace.read_bytes()
+assert raw_trace.endswith(b'\n')
+frames = [row for row in map(json.loads, raw_trace.splitlines()) if row.get('kind') == 'bap_frame']
+batches, players, authority, streams = [], [], [], []
+for row in frames:
+    packet = bytes.fromhex(row.get('payload_hex', ''))
+    if len(packet) < 17 or row['id'] not in (8, 9):
+        continue
+    kind = int.from_bytes(packet[9:13], 'big')
+    client = row['id'] == 8
+    start = 21 if client else 17
+    assert len(packet) == start + int.from_bytes(packet[13:17], 'big')
+    if client:
+        assert packet[17:21] == bytes(4)
+    common = dict(frame=row['frame_order'], time=row['frame_ts'], connection=row['conn_index'],
+                  context=row['context'], service_token=(packet[:8] if client else packet[1:9]).hex(),
+                  packet_sha256=hashlib.sha256(packet).hexdigest())
+    body = packet[start:]
+    if client and kind == 6:
+        bits = Bits(body)
+        prefix = bits.u(10)
+        assert prefix & 1 == 0
+        records = []
+        while bits.u(1):
+            key, family, index = bits.u(32), bits.u(7) - 1, bits.u(16) - 32768
+            assert bool(bits.u(1))
+            assert family in schemas, (row['frame_order'], family)
+            fields = native.read(bits, schemas[family])
+            sequence = bits.u(32)
+            record = dict(key=f'{key:08x}', family=family, index=index, sequence=sequence,
+                          sense_schema=f'{schemas[family]:08x}', fields=fields)
+            captures = selected_schemas(fields, '8080244d')
+            if captures:
+                assert family == 4 and len(captures) == 1
+                capture = captures[0]
+                record['capture'] = dict(owner_team=field(capture, '0') - 3,
+                    hold_reset=field(capture, '1'), reset_revision=field(capture, '4') - 0x80000000,
+                    owner_reset_revision=field(capture, '8') - 0x80000000,
+                    fraction_code=field(capture, 'c'))
+            records.append(record)
+        used = bits.pos
+        batches.append(dict(common, prefix=prefix, consumed_bits=used,
+                            zero_padding_bits=padding(bits, body), records=records))
+    elif not client and kind == 5:
+        stream = sensor_records(body, include_payload=True)
+        streams.append(dict(common, epoch=stream['epoch'], sequence=stream['sequence'],
+                            keys=[{key: record[key] for key in ['key', 'variant', 'index', 'bits']} for record in stream['records']]))
+        for record in stream['records']:
+            family = record['variant']
+            target = family == 4 and (record['key'], record['index']) == ('25211add', 41)
+            if family != 12 and not target:
+                continue
+            bits = Bits(bytes.fromhex(record['payload_hex']))
+            reset, present = bool(bits.u(1)), bool(bits.u(1))
+            fields = native.read(bits, 0x808022a5 if family == 12 else 0x808007d9) if present else None
+            sense = None
+            if bits.pos < record['bits']:
+                sense = dict(present=bool(bits.u(1)))
+                if sense['present']:
+                    sense['wrapper'] = [bits.u(1), bits.u(1)]
+                    sense['value_present'] = bool(bits.u(1))
+                    if sense['value_present']:
+                        sense['fields'] = native.read(bits, schemas[family])
+                    sense['tail_word'] = bits.u(32)
+            assert bits.pos == record['bits'], (row['frame_order'], family, bits.pos, record['bits'])
+            item = dict(common, epoch=stream['epoch'], sequence=stream['sequence'], record=record,
+                        reset=reset, present=present, fields=fields, sense=sense,
+                        zero_padding_bits=padding(bits, bytes.fromhex(record['payload_hex'])))
+            if family == 12:
+                player = field(fields, '3c')
+                item['character'] = field(player, '0')
+                team = field(player, '9')
+                item['team'] = team - 3 if team is not None else None
+                players.append(item)
+            else:
+                authority.append(item)
+
+capture = [dict(frame=batch['frame'], time=batch['time'], connection=batch['connection'],
+                service_token=batch['service_token'], context=batch['context'], prefix=batch['prefix'], **record)
+           for batch in batches for record in batch['records'] if 'capture' in record]
+assert capture
+binding = json.loads((ROOT / 'probe/ownerteam-ordinary009/ownerteam001/fresh-owned-F12.json').read_text())
+character = int(binding['character_key'], 16)
+owned = [row for row in players if row['character'] == character and row['connection'] == binding['source_connection']]
+assert owned and {row['team'] for row in owned} == {binding['actual_team']}
+target_capture = [row for row in capture if (row['key'], row['family'], row['index']) == ('25211add', 4, 41)
+                  and row['connection'] == binding['source_connection']]
+assert target_capture and {row['capture']['owner_team'] for row in target_capture} == {-2, binding['actual_team']}
+states = []
+for row in target_capture:
+    signature = row['capture']
+    if states and states[-1]['capture'] == signature:
+        states[-1].update(last_frame=row['frame'], last_time=row['time'], count=states[-1]['count'] + 1)
+    else:
+        states.append(dict(frame=row['frame'], time=row['time'], last_frame=row['frame'], last_time=row['time'], count=1, capture=signature))
+proof = dict(trace=dict(path=str(trace), sha256=sha(trace), bytes=trace.stat().st_size),
+             pristine_ELF_sha256=sha(elf), C06=batches, complete_F12=players,
+             capture_F4_authority=authority, S05_streams=streams,
+             source_connection=binding['source_connection'], character=f'{character:016x}', actual_team=binding['actual_team'],
+             target_capture=target_capture, capture_states=states,
+             scope='Complete original C06 batches and full F12/F4 target records, including wrappers and padding; identity/visible event assessment is separate.')
+encoded = (json.dumps(proof, indent=2) + '\n').encode()
+path = OUT / 'complete-C06-F12-proof001.json.gz'
+path.write_bytes(gzip.compress(encoded, mtime=0))
+summary = dict(path=str(path), compressed_sha256=sha(path), decoded_bytes=len(encoded), decoded_sha256=hashlib.sha256(encoded).hexdigest(),
+               C06_batches=len(batches), C06_records=sum(len(row['records']) for row in batches),
+               families=dict(collections.Counter(record['family'] for row in batches for record in row['records'])),
+               full_F12=len(players), owned_F12=len(owned), F4_authority=len(authority), S05_streams=len(streams),
+               source_connection=binding['source_connection'], actual_character=f'{character:016x}', actual_team=binding['actual_team'],
+               target_capture_count=len(target_capture), target_capture_states=states)
+(OUT / 'complete-native-summary001.json').write_text(json.dumps(summary, indent=2) + '\n')
+print(json.dumps(summary))

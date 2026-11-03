@@ -1,0 +1,256 @@
+{
+  "id": "infrastructure.status_evidence_input_correction235001",
+  "created_utc": "2026-10-29T09:47:48.267619+00:00",
+  "authorization": "Root requested the six specifically identified235 stale source status_warning input corrections; no new status/scope/evidence interpretation.",
+  "cause": "The existing runtime_evidence/dynamic_evidence/review_evidence keys are not read by merger.evidence_paths. Add evidence containing only the same accepted existing links.",
+  "changes": [
+    {
+      "inventory_path": "environment/inventory.json#/production_fields/22",
+      "case_id": "environment::ENV.FIELD.ActivityDescriptor.CheckpointOrdinal",
+      "source_id": "sym_efc30e8c83fa40cb2cc3599d",
+      "existing_root_review": 224,
+      "only_added_key": "evidence",
+      "added_evidence": [
+        "environment/checkpoint-ordinal-accepted001.json",
+        "environment/checkpoint-ordinal-root-independent-review001.json",
+        "infrastructure/checkpoint-ordinal-existing-evidence-proposal001.json"
+      ],
+      "source_status_values_unchanged": [
+        "verified-observational"
+      ],
+      "status_reader_before": {
+        "status": "not-run",
+        "warning": "Explicit positive status has no attached result evidence; kept not-run."
+      },
+      "status_reader_after": {
+        "status": "verified-observational",
+        "warning": null
+      },
+      "all_existing_row_keys_values_unchanged": true
+    },
+    {
+      "inventory_path": "environment/inventory.json#/production_fields/29",
+      "case_id": "environment::ENV.FIELD.ActivityVariableValue.Real",
+      "source_id": "sym_9ece03a97abc0b07cc9294d0",
+      "existing_root_review": 207,
+      "only_added_key": "evidence",
+      "added_evidence": [
+        "environment/personal-respawn-cold-accepted-013.json",
+        "environment/personal-respawn-cold-root-independent-review013.json",
+        "environment/personal-respawn-cold-result-013.json",
+        "environment/personal-respawn-cold-manifest-013.json"
+      ],
+      "source_status_values_unchanged": [
+        "verified-causal"
+      ],
+      "status_reader_before": {
+        "status": "not-run",
+        "warning": "Explicit positive status has no attached result evidence; kept not-run."
+      },
+      "status_reader_after": {
+        "status": "verified-causal",
+        "warning": null
+      },
+      "all_existing_row_keys_values_unchanged": true
+    },
+    {
+      "inventory_path": "environment/inventory.json#/production_fields/107",
+      "case_id": "environment::ENV.FIELD.ActivityLifetimeState.Phase",
+      "source_id": "sym_9f22cca9e5b904af826f73cd",
+      "existing_root_review": 189,
+      "only_added_key": "evidence",
+      "added_evidence": [
+        "environment/countdown6-accepted-002.json",
+        "environment/countdown6-root-independent-review002.json",
+        "environment/countdown6-result-002.json",
+        "environment/lifetime-phase-accepted-002.json"
+      ],
+      "source_status_values_unchanged": [
+        "verified-causal"
+      ],
+      "status_reader_before": {
+        "status": "not-run",
+        "warning": "Explicit positive status has no attached result evidence; kept not-run."
+      },
+      "status_reader_after": {
+        "status": "verified-causal",
+        "warning": null
+      },
+      "all_existing_row_keys_values_unchanged": true
+    },
+    {
+      "inventory_path": "environment/inventory.json#/production_fields/112",
+      "case_id": "environment::ENV.FIELD.ActivityLifetimeState.MapBubble",
+      "source_id": "sym_4ab90e2da6aa1d8a5218cb9e",
+      "existing_root_review": 222,
+      "only_added_key": "evidence",
+      "added_evidence": [
+        "environment/lifetime-mapbubble-accepted001.json",
+        "environment/lifetime-mapbubble-root-independent-review001.json",
+        "environment/lifetime-mapbubble-root-closure-trace-addendum001.json",
+        "infrastructure/lifetime-map-result001.json"
+      ],
+      "source_status_values_unchanged": [
+        "verified-causal"
+      ],
+      "status_reader_before": {
+        "status": "not-run",
+        "warning": "Explicit positive status has no attached result evidence; kept not-run."
+      },
+      "status_reader_after": {
+        "status": "verified-causal",
+        "warning": null
+      },
+      "all_existing_row_keys_values_unchanged": true
+    },
+    {
+      "inventory_path": "environment/inventory.json#/declared_enum_values/8",
+      "case_id": "environment::ENV.ENUM.ActivityLifetimePhase.ActivityLifetimeCountdown",
+      "source_id": "sym_cf8e34062f764095a6255edc",
+      "existing_root_review": 189,
+      "only_added_key": "evidence",
+      "added_evidence": [
+        "environment/countdown6-accepted-002.json",
+        "environment/countdown6-root-independent-review002.json",
+        "environment/countdown6-result-002.json"
+      ],
+      "source_status_values_unchanged": [
+        "verified-causal"
+      ],
+      "status_reader_before": {
+        "status": "not-run",
+        "warning": "Explicit positive status has no attached result evidence; kept not-run."
+      },
+      "status_reader_after": {
+        "status": "verified-causal",
+        "warning": null
+      },
+      "all_existing_row_keys_values_unchanged": true
+    },
+    {
+      "inventory_path": "presentation/inventory.json#/fields/22",
+      "case_id": "presentation::ObjectiveWaypoint.Target",
+      "source_id": "sym_5f48575f5c912b7e911dca73",
+      "existing_root_review": 174,
+      "only_added_key": "evidence",
+      "added_evidence": [
+        "presentation/P01-target001-result.json",
+        "presentation/waypoint-target-root-independent-review001.json"
+      ],
+      "source_status_values_unchanged": [
+        "verified-causal"
+      ],
+      "status_reader_before": {
+        "status": "not-run",
+        "warning": "Explicit positive status has no attached result evidence; kept not-run."
+      },
+      "status_reader_after": {
+        "status": "verified-causal",
+        "warning": null
+      },
+      "all_existing_row_keys_values_unchanged": true
+    }
+  ],
+  "files": [
+    {
+      "path": "environment/inventory.json",
+      "before_sha256": "ead1944ef33458ac609f9bcf2757ac8a9e7dfc5d4f4f15fcdd00f6b240c139a9",
+      "after_sha256": "47cc96bbba415f932625e2b471843a9d04768faba451a89d9445dc68eb8a5bed",
+      "only_added_metadata_keys": 5
+    },
+    {
+      "path": "presentation/inventory.json",
+      "before_sha256": "27478d36b0badb0a10fb586c50778b3cb3534c9616611fab612d9627323592d7",
+      "after_sha256": "f4fc7a3a44e146bd787af09000645b3ed7e7c2d48930f1b2a01b4ddb3e5abf47",
+      "only_added_metadata_keys": 1
+    }
+  ],
+  "evidence_references_verified": {
+    "environment/checkpoint-ordinal-accepted001.json": {
+      "sha256": "d2d82ff438d1441a370501434f51137bf5845d3dbda1dd051e7fd46d9e3ed8c4",
+      "bytes": 1834
+    },
+    "environment/checkpoint-ordinal-root-independent-review001.json": {
+      "sha256": "cec2ba662d651323306d627d4641a91d4ffade71f329674106e6428df5f4f131",
+      "bytes": 6246
+    },
+    "infrastructure/checkpoint-ordinal-existing-evidence-proposal001.json": {
+      "sha256": "4cd6ce2933bece3bc876db5fe2701ca0fb05075d19d45666538ac49be753d671",
+      "bytes": 15665
+    },
+    "environment/personal-respawn-cold-accepted-013.json": {
+      "sha256": "7069492e0a31d46aadca9cc3d876892736225e460e45677c19610ba065ed6207",
+      "bytes": 2399
+    },
+    "environment/personal-respawn-cold-root-independent-review013.json": {
+      "sha256": "0c3d54b262150bb8f1d68be7d677fe38a8ddcd81ebf75d7036745fc5f5ff52c2",
+      "bytes": 4227
+    },
+    "environment/personal-respawn-cold-result-013.json": {
+      "sha256": "eeeed141a143368373368caccd033d9de815960779d627383a9d8b8256d90390",
+      "bytes": 9654
+    },
+    "environment/personal-respawn-cold-manifest-013.json": {
+      "sha256": "7f6c7ad1449e2b2e992f66ef8fc494d3212a2320882e7e6e13e6032ee6000e05",
+      "bytes": 14137
+    },
+    "environment/countdown6-accepted-002.json": {
+      "sha256": "292c5827f8b2e3d35d014d10d705f17deb3b03db4fa71003e035e44dc3693be5",
+      "bytes": 2538
+    },
+    "environment/countdown6-root-independent-review002.json": {
+      "sha256": "970ba59b115f90ab1978bb264c5b313c59230699025a1579dede153b79783db6",
+      "bytes": 4971
+    },
+    "environment/countdown6-result-002.json": {
+      "sha256": "b61f9442700b72ce813c209efd027e0ed41ff8cd8fd2c1a1170f0af9af095b93",
+      "bytes": 11705
+    },
+    "environment/lifetime-phase-accepted-002.json": {
+      "sha256": "0476db9fc0397573383bd78559042c9813666343c640b8f54c67c414676702f7",
+      "bytes": 2590
+    },
+    "environment/lifetime-mapbubble-accepted001.json": {
+      "sha256": "6245dad7c63a4abc255b9ce67fb8f04f2f4c7fb38af00cb4a007d9e6fbe6551c",
+      "bytes": 2214
+    },
+    "environment/lifetime-mapbubble-root-independent-review001.json": {
+      "sha256": "a35724089486a5c5cc7c5d3a206479948a63841f5c9fc0671be8548848149567",
+      "bytes": 3468
+    },
+    "environment/lifetime-mapbubble-root-closure-trace-addendum001.json": {
+      "sha256": "8f63d8233ecf1c632731374c1a5e9ccbb5fd7f628f1087177a3584e132f3603e",
+      "bytes": 1167
+    },
+    "infrastructure/lifetime-map-result001.json": {
+      "sha256": "77c8405eb20b6dc60d1dde168783b916e3a8284455265967cbf5d3c8384f5f68",
+      "bytes": 9115
+    },
+    "presentation/P01-target001-result.json": {
+      "sha256": "8f0ee7faeea9cd1b94b56a55ab795e5755a6ed8ff3442448022db18d7b87e0e4",
+      "bytes": 9551
+    },
+    "presentation/waypoint-target-root-independent-review001.json": {
+      "sha256": "6f8ded90e43bb243159ac51b75611efc7d3c9d9e425c74af198edb07f72bf482",
+      "bytes": 15369
+    }
+  },
+  "all_other_parsed_inventory_keys_values_unchanged": true,
+  "statuses_claims_runtime_scopes_limits_and_historical_failures_unchanged": true,
+  "no_canonical_status_promotion": true,
+  "direct_status_reader_checks": {
+    "rows": 6,
+    "expected_accepted_statuses": 6,
+    "warnings_after": 0
+  },
+  "frozen_checkpoint235": {
+    "path": "infrastructure/checkpoint-refresh-235.json",
+    "sha256": "a026b9f7ecd87978e690c091d4cca9cc8e7c69df1728346b855fc5674bfbed1d",
+    "unchanged": true
+  },
+  "all235_generated_output_hashes_unchanged": true,
+  "previous_immutable_checkpoints_unchanged": true,
+  "builders_run": 0,
+  "runtime_or_build_or_source_hunt": false,
+  "next_refresh_only": "Current generated235 case annotations are retained as immutable provenance; the next authorized builder will consume these corrected source evidence keys."
+}

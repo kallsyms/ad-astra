@@ -23,6 +23,9 @@ const (
 	activityVariableBytes16 uint32 = 0x80804376
 	// Native002139dc selects these schemas from specialized package
 	// initializers. Both transmit a signed byte in -1..2, with wire bias1.
+	// AIAggression is a provisional label from the FNV1 preimage
+	// "ai_aggression_tier" for key 0x65de5ea5; its decision consumer and
+	// individual value meanings remain unqualified.
 	activityVariableTier                 uint32 = 0x8080443f
 	activityVariableAIAggression         uint32 = 0x80804616
 	activityVariableFirstPlay            uint32 = 0x06e8f892
@@ -112,29 +115,38 @@ type ActivityOptionalIndex struct {
 // GlobalActivityState is 80800b8f (S01), with tail 80800cc5 at native +60.
 // Variable-sized wire maps move every later field. Native offsets provide
 // stable names where the client consumers do not establish intent.
+// Unknown60 is a required Boolean with unresolved decision meaning; its
+// historical JSON key remains Valid for diagnostic state compatibility.
 type GlobalActivityState struct {
 	Unknown00, Unknown01, Unknown02 bool
 	Unknown08                       uint64
 	BubbleCount                     int32
 	BubbleStates                    [64]int8
-	InsertionPoint                  int32
-	SpawnHash                       uint32
-	ResourceChecksum                uint32
-	Valid                           bool
-	Variables                       []ActivityVariable
-	VariableStateHash               uint32
-	Unknown51C                      bool
-	WorldServerTime                 uint64
-	OptionalIndices                 []ActivityOptionalIndex
-	Descriptor                      ActivityDescriptor
-	ActiveActivityIndex             int16
-	Unknown62A                      int16
-	Unknown62C                      int32
-	ActivityIdentifier              [40]byte
+	// ReferenceIndex seeds the world-controller reference. Native bootstrap
+	// copies it to reference+0 and+8; the server later echoes Current.Index.
+	// General reference Ordinal and Index remain distinct.
+	ReferenceIndex int32 `json:"InsertionPoint"`
+	// ReferenceHash seeds the initial world-controller reference. The server
+	// later echoes Current.Hash here; native spawn-selection meaning is unresolved.
+	ReferenceHash    uint32 `json:"SpawnHash"`
+	ResourceChecksum uint32
+	Unknown60        bool `json:"Valid"`
+	Variables        []ActivityVariable
+	// The native constructor initializes Unknown518 to 0x811c9dc5.
+	// Its meaning is unresolved; the historical JSON key is retained.
+	Unknown518          uint32 `json:"VariableStateHash"`
+	Unknown51C          bool
+	WorldServerTime     uint64
+	OptionalIndices     []ActivityOptionalIndex
+	Descriptor          ActivityDescriptor
+	ActiveActivityIndex int16
+	Unknown62A          int16
+	Unknown62C          int32
+	ActivityIdentifier  [40]byte
 }
 
 func (s GlobalActivityState) Marshal() ([]byte, error) {
-	if s.BubbleCount < 0 || s.BubbleCount > 64 || s.InsertionPoint < -1 || s.InsertionPoint > 1022 || len(s.Variables) > 50 || len(s.OptionalIndices) > 50 || s.Descriptor.Unknown01 < -1 || s.Descriptor.Unknown01 > 6 {
+	if s.BubbleCount < 0 || s.BubbleCount > 64 || s.ReferenceIndex < -1 || s.ReferenceIndex > 1022 || len(s.Variables) > 50 || len(s.OptionalIndices) > 50 || s.Descriptor.Unknown01 < -1 || s.Descriptor.Unknown01 > 6 {
 		return nil, fmt.Errorf("global activity state exceeds native bounds")
 	}
 	var w SchemaBitWriter
@@ -146,10 +158,10 @@ func (s GlobalActivityState) Marshal() ([]byte, error) {
 	for _, v := range s.BubbleStates {
 		w.WriteUint(uint64(uint8(v)^0x80), 8)
 	}
-	w.WriteUint(uint64(s.InsertionPoint+1), 10)
-	w.WriteUint(uint64(s.SpawnHash), 32)
+	w.WriteUint(uint64(s.ReferenceIndex+1), 10)
+	w.WriteUint(uint64(s.ReferenceHash), 32)
 	w.WriteUint(uint64(s.ResourceChecksum), 32)
-	w.WriteBit(s.Valid)
+	w.WriteBit(s.Unknown60)
 	w.WriteUint(uint64(len(s.Variables)), 6)
 	for _, v := range s.Variables {
 		w.WriteUint(uint64(v.Key), 32)
@@ -157,7 +169,7 @@ func (s GlobalActivityState) Marshal() ([]byte, error) {
 			return nil, err
 		}
 	}
-	w.WriteUint(uint64(s.VariableStateHash), 32)
+	w.WriteUint(uint64(s.Unknown518), 32)
 	w.WriteBit(s.Unknown51C)
 	w.WriteUint(s.WorldServerTime, 64)
 	w.WriteUint(uint64(len(s.OptionalIndices)), 6)
@@ -206,10 +218,10 @@ func ParseGlobalActivityState(body []byte) (GlobalActivityState, error) {
 	for i := range s.BubbleStates {
 		s.BubbleStates[i] = int8(uint8(r.u(8)) ^ 0x80)
 	}
-	s.InsertionPoint = int32(r.u(10)) - 1
-	s.SpawnHash = uint32(r.u(32))
+	s.ReferenceIndex = int32(r.u(10)) - 1
+	s.ReferenceHash = uint32(r.u(32))
 	s.ResourceChecksum = uint32(r.u(32))
-	s.Valid = r.bit()
+	s.Unknown60 = r.bit()
 	count := int(r.u(6))
 	if count > 50 {
 		return s, fmt.Errorf("global activity variable capacity exceeded")
@@ -217,7 +229,7 @@ func ParseGlobalActivityState(body []byte) (GlobalActivityState, error) {
 	for range count {
 		s.Variables = append(s.Variables, ActivityVariable{Key: uint32(r.u(32)), Value: readActivityVariableValue(r)})
 	}
-	s.VariableStateHash = uint32(r.u(32))
+	s.Unknown518 = uint32(r.u(32))
 	s.Unknown51C = r.bit()
 	s.WorldServerTime = r.u(64)
 	count = int(r.u(6))

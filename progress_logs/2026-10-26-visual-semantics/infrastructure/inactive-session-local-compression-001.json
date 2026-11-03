@@ -1,0 +1,14 @@
+{
+  "id": "infrastructure.inactive_session_local_compression001",
+  "authorization": "Existing user instruction: compress inactive logs locally and preserve history; root explicitly reaffirmed it for urgent disk headroom.",
+  "started_utc": "2026-10-29T11:43:09.570259+00:00",
+  "scope": "Only exact listed old inactive session logs; no active/recent root/subagent rollouts, source, game, cache, evidence or client controls.",
+  "free_bytes_before": 164659200,
+  "files": [],
+  "history_preserved_locally": true,
+  "NAS_log_transfer": false,
+  "restore": "gzip -dc -- <original.jsonl.gz> > <original.jsonl>; restore mode and mtime_ns from this receipt; verify original SHA256 before using restored file.",
+  "finished_utc": "2026-10-29T11:46:24.973910+00:00",
+  "outcome": "First469MiB candidate needed more temporary space than available; gzip write refused ENOSPC. Partial gzip removed, original retained unchanged; no uncompressed file removed.",
+  "files_removed": 0
+}

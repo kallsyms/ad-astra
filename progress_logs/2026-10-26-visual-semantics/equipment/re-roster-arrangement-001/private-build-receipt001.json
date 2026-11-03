@@ -1,0 +1,13 @@
+{
+  "status": "Six focused tests, complete pristine-native output decode and one private build passed. No runtime yet.",
+  "baseline_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "overlay_sha256": "1a0da3e3c41c234a42e6c3cc6664620c54d1c52acbe5e5026c5b19219ac4a6c2",
+  "binary_sha256": "d7de50c0ab29316ae4257b116fcba76610112ba7f6bb2e4dd4069bd21d0ac23e",
+  "binary": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/bin/d1-v2-server-roster-arrangement-probe",
+  "focused_command": "GOTOOLCHAIN=go1.26.3 GOMAXPROCS=2 go test -p 2 ./v2/internal/bap -run ^TestVisualRosterArrangement -count=1",
+  "focused_top_level_tests": 6,
+  "native_result": "Exact complete A/B/A2 native envelopes decoded with pristine ELF: sole card /4/6/3/0/3 arrangement197/780/197; full A2 restore and all non-target children held.",
+  "evidence": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/roster-arrangement-focused001",
+  "build_command": "GOTOOLCHAIN=go1.26.3 GOMAXPROCS=2 go build -p 2 -o ../bin/d1-v2-server-roster-arrangement-probe ./v2/cmd/d1-v2-server",
+  "slot_released": true
+}

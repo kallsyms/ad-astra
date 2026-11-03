@@ -139,7 +139,7 @@ func TestLastRitesActualExitRequestsLensWithFrozenWholeWriteRetry(t *testing.T) 
 	}
 	first := attempts[0]
 	global, err := ParseGlobalActivityState(first[0].Body)
-	if err != nil || global.InsertionPoint != 32 || global.SpawnHash != EmptyDefinitionHash {
+	if err != nil || global.ReferenceIndex != 32 || global.ReferenceHash != EmptyDefinitionHash {
 		t.Fatal("travel global did not select the declared Lens/default insertion", global, err)
 	}
 	membership, ok := decodeTowerMembership(first[1].Body)

@@ -1,0 +1,36 @@
+"""Add only documented SYS_PTRACE to the stopped owned client recipe.
+Keep the original container stopped and named for exact restoration.
+"""
+import subprocess,json,hashlib,time
+from pathlib import Path
+NAME='d1-visual-semantics-environment-cold013-client';OLD=NAME+'-before-ownerteam002'
+R=Path('/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/ownerteam-observation002')
+assert not R.exists()
+for p in [R,R/'setup',R/'client',R/'native',R/'server']:p.mkdir();p.chmod(0o777)
+original=json.loads(subprocess.check_output(['docker','inspect',NAME],text=True))[0]
+assert not original['State']['Running'] and original['State']['Pid']==0
+assert not subprocess.run(['docker','container','inspect',OLD],capture_output=True).returncode==0
+assert original['HostConfig']['CapAdd'] is None and not original['HostConfig']['Privileged']
+subprocess.run(['docker','rename',NAME,OLD],check=True)
+config=original['Config'];host=original['HostConfig']
+argv=['docker','create','--name',NAME,'--hostname',config['Hostname'],'--gpus','all','--ipc','private','--shm-size',str(host['ShmSize']),'--network',host['NetworkMode'],'--ip','172.30.234.20','--cap-add','SYS_PTRACE']
+for option in host['SecurityOpt'] or []:argv+=['--security-opt',option]
+for env in config['Env']:argv+=['--env',env]
+for m in original['Mounts']:
+ assert m['Type']=='bind'
+ argv+=['--mount','type=bind,src='+m['Source']+',dst='+m['Destination']+(',readonly' if not m['RW'] else '')]
+argv+=[original['Image'],*config['Cmd']]
+subprocess.run(argv,check=True,capture_output=True)
+new=json.loads(subprocess.check_output(['docker','inspect',NAME],text=True))[0]
+for k in ['Hostname','User','Env','Cmd','Image','WorkingDir','Entrypoint']:
+ # Config.Image may be the original name versus the identical image ID used
+ # at create; image content is checked independently below.
+ if k!='Image':assert new['Config'][k]==config[k],k
+assert new['Image']==original['Image']
+assert [(m['Source'],m['Destination'],m['RW']) for m in new['Mounts']]==[(m['Source'],m['Destination'],m['RW']) for m in original['Mounts']]
+for k in ['IpcMode','ShmSize','NetworkMode','SecurityOpt','Privileged','CapDrop','DeviceRequests','Ulimits','NanoCpus','Memory']:
+ assert new['HostConfig'][k]==host[k],k
+assert new['HostConfig']['CapAdd']==['SYS_PTRACE']
+value={'status':'stopped owned recipe correction only; no native/server started','time':time.time(),'original_container':OLD,'corrected_container':NAME,'same_image':new['Image'],'same_hostname':True,'same_user_environment_command_mounts':True,'same_readonly_game_flash_tools_and_profile_cache_mounts':True,'same_GPU_privateIPC_2GiBshm_securityoptions':True,'only_intended_capability_delta':'CAP_SYS_PTRACE; no privileged mode, seccomp or host setting change','original_config_and_profile_untouched':True,'next_gate':'Actual in-world memory actor --physics-component auto and owned player/UUID comparison BEFORE deployment wait; source/physics/write guards unchanged.','restore':'At final closure stop corrected container; archive its diagnostic container under a closed name and rename original back. Do not delete either layer during this trial.'}
+(R/'setup/container-read-fix.json').write_text(json.dumps(value,indent=2)+'\n')
+print(json.dumps(value))

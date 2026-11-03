@@ -1,0 +1,220 @@
+{
+  "id": "actors::offline.volume_inside001",
+  "status": "offline_checks_and_private_build_passed; no runtime outcome",
+  "canonical_case": "actors::go.bap.VolumeFilterPredicate.Inside",
+  "source_id": "sym_d03b78b84a988536a237f69f",
+  "source": "a3950x:/tmp/d1-visual-semantics-20261026/actors-volume-filter-source",
+  "source_manifest_sha256": "8fb90b3b1387bbc3070daa95ed32f6da459ad88b4c799f0ac96feb627a9267b7",
+  "private_binary": {
+    "source": "/tmp/d1-visual-semantics-20261026/actors-volume-filter-source",
+    "command": [
+      "go",
+      "build",
+      "-p",
+      "2",
+      "-o",
+      "/home/nickgregory/d1-visual-semantics-20261026/actors/bin/d1-v2-server-actor-probe-build15",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "GOTOOLCHAIN": "go1.26.3",
+    "GOMAXPROCS": "2",
+    "exit_code": 0,
+    "seconds": 14.61625361442566,
+    "go_source_count": 2039,
+    "go_source_manifest_sha256": "8fb90b3b1387bbc3070daa95ed32f6da459ad88b4c799f0ac96feb627a9267b7",
+    "source_unchanged_during_build": true,
+    "build14_source_binary_unchanged": true,
+    "focused_checks": "focused-tests001.log",
+    "native_whole_record_decode": "native-actual-writer001.json",
+    "binary": "/home/nickgregory/d1-visual-semantics-20261026/actors/bin/d1-v2-server-actor-probe-build15",
+    "launcher_changed": false,
+    "runtime_started": false,
+    "binary_sha256": "d9d724b649b9e618a19c5c1c8e0dc4738aa914f27654e9235178f907ed18108d",
+    "binary_bytes": 162723420
+  },
+  "delta": "Exactly three Go files differ from frozen build 14: the new exact Inside adapter, its focused tests and the three-line domain dispatch hook. No production or serving change.",
+  "passed_go_tests": [
+    "TestVisualHashFilterActualWriterAndAPIJSON",
+    "TestVisualHashFilterRejectsArbitraryRequests",
+    "TestVisualHashFilterSinglePredicateCurrentGuards",
+    "TestVisualHashFilterQueuedGuardChecksBeforeAndAfter",
+    "TestVisualHashFilterPartialWritePreservesUncertainty",
+    "TestVisualPlayerReferenceActualWriterNativeFixturesAndOriginalRestore",
+    "TestVisualPlayerReferenceRejectsUncontrolledTransitions",
+    "TestVisualPlayerReferenceQueuedGuardRejectsInPlacePlayerDrift",
+    "TestVisualPlayerReferenceQueuedScopeFailureRetainsUncertainResult",
+    "TestVisualPlayerReferenceCurrentRejectsOtherReferenceAndOperation",
+    "TestVisualPlayerReferencePartialWriteRetainsUncertainStaging",
+    "TestVisualPlayerReferenceOperationActualWriterNativeFixtures",
+    "TestVisualPlayerReferenceOperationRejectsOtherAxis",
+    "TestVisualPlayerReferenceOperationActualAPIJSON",
+    "TestVisualVolumeInsideActualWriterAndAPIJSON",
+    "TestVisualVolumeInsideRejectsRequests",
+    "TestVisualVolumeInsideCurrentGuards",
+    "TestVisualVolumeInsideQueuedGuard",
+    "TestVisualVolumeInsidePartialWriteUncertain",
+    "TestVisualVolumeInsideEntryRefusesWrongCurrent"
+  ],
+  "writer_native": {
+    "records": 4,
+    "bits_each": 132,
+    "inside_sequence": [
+      false,
+      true,
+      false,
+      false
+    ],
+    "sole_changed_bits": [
+      76
+    ],
+    "reset": true,
+    "sensed_authority": null,
+    "control_restore_cleanup_identical": true,
+    "ordinary_companions": "Only the selected F33 and permitted ordinary F15 clock records; no additional controller mutation."
+  },
+  "partial_write": "Ordinary core staging remains distinct from completed delivery. The focused partial-write failure records uncertain status and no success; no blind resend or semantic claim.",
+  "source_selection_limit": "With Exclude 1, 00286ec8 calls 001596d4 for each existing candidate. The membership Boolean is compared with Inside byte +11; equality selects that candidate for subtraction. Inside false removes nonmembers, while Inside true removes members. The separate Include 0 branch enumerates occupants only when Inside is true. Include false does not enumerate a universal outside set. Selection and final set operation are distinct; the existing Inside name remains plausible.",
+  "metadata_rehearsal": {
+    "status": "passed",
+    "cases": [
+      {
+        "case": "distinct-second-triplet-and-signed-bank",
+        "outcome": "qualified"
+      },
+      {
+        "case": "absent-volume-source",
+        "outcome": "VolumeSourceUnready",
+        "message": "fixed reference has no initialized source"
+      },
+      {
+        "case": "no-physical-instance",
+        "outcome": "VolumeSourceUnready",
+        "message": "volume has no physical instance"
+      },
+      {
+        "case": "no-contact-cache",
+        "outcome": "VolumeSourceUnready",
+        "message": "volume contact cache is not initialized"
+      },
+      {
+        "case": "foreign-F33-source",
+        "outcome": "RuntimeError",
+        "message": "reference context does not own the exact live F33 resource"
+      },
+      {
+        "case": "wrong-controller",
+        "outcome": "RuntimeError",
+        "message": "fixed controller key/schema changed"
+      },
+      {
+        "case": "volume-index-out-of-span",
+        "outcome": "RuntimeError",
+        "message": "fixed reference is outside its source span"
+      }
+    ],
+    "reader_sha256": "d025ed91ad0a91aa648d7a00af7512bdc30ce64f3b0b1b3ba6d6c8052587b5db",
+    "limit": "Synthetic namespace/readiness checks only; no native volume, contact membership, live guard or visible effect acceptance."
+  },
+  "reader_limit": "Metadata helper only. It proves neither current live source nor owned contact membership and cannot authorize publication by itself.",
+  "runtime_status": {
+    "client": "exited / PID 0",
+    "server": "exited / PID 0",
+    "serving_launcher_changed": false,
+    "db_changed": false,
+    "gpu_owner": "ENV isolated 3950A; identity UI expected before future Crota",
+    "go_lease": "released",
+    "re_lease": "released"
+  },
+  "remaining_prerequisites": [
+    "At the future owned Crota baseline, match the current reference context to F33:94 and resolve 446cbbee:58:7 through its flag 1 / +51c triplet. Require a coherent non-null physical volume. The rehearsal proves this namespace distinction only; it is not a live source or membership observation.",
+    "Prepare the disclosed typed checkpoint 1 clone, qualify actual Current 0 / phase 1 / map 0 and safely grounded owned actor, then ordinary movement and a fresh readable Shielded baseline. Historical successful landing and timing-dependent fall failures remain separate; no blind falling relocation.",
+    "Finish the small host wrapper by reusing existing ownership, pose, original recording, receipt, bounded application polling and immediate guarded cleanup. The metadata helper is not the full publication guard. Require stable volume/contact metadata and solo candidate with positive Shielded; independently decoded owned contact membership is not required or claimed.",
+    "ENV retains the 3950 GPU. Identity simple UI is expected next. No actor runtime is authorized at this preparation boundary."
+  ],
+  "artifacts": [
+    {
+      "path": "volume-inside-build015.json",
+      "sha256": "30eae622ff913c36f38517f137cc58b48b4c3ad26323fb9de5447520f4c895f9",
+      "bytes": 975
+    },
+    {
+      "path": "volume-inside-native-writer001.json",
+      "sha256": "d2b29b486937bed4bd1583a4c97c055aaf3c26a56ff03558b118b9c86ebfc3f6",
+      "bytes": 12436
+    },
+    {
+      "path": "volume-inside-actual-api-json001.json",
+      "sha256": "e917f96d1d886baf6335ce7ba106e558e88fe72d0bd2e77bf52c345965fde9b3",
+      "bytes": 30679
+    },
+    {
+      "path": "volume-inside-private-delta001.diff",
+      "sha256": "41271927e9f5b2854bc78c6efbe73ec008f689c807521928af87cd48f5608361",
+      "bytes": 25636
+    },
+    {
+      "path": "volume-inside-private-helper001.go.txt",
+      "sha256": "41f7e243146a27bd1b68cac682e26412e5f3b33539602edad4e362a31a394d49",
+      "bytes": 10530
+    },
+    {
+      "path": "volume-inside-private-tests001.go.txt",
+      "sha256": "1422555783c1cd2ae35f7fecf4a0349b1c91fc5c7ba74e59f09acfe8abcf5b4e",
+      "bytes": 13608
+    },
+    {
+      "path": "volume-inside-private-entry001.go.txt",
+      "sha256": "33e8287c41898e20bc6625e273ba8091fde848397b0c9beb44e9cc2c6dbc7301",
+      "bytes": 19729
+    },
+    {
+      "path": "volume-inside-focused-tests001.log",
+      "sha256": "01a08cde39c3c616a11778094a620a25ef4b75636635fa5d9fa4c216c7d0e12a",
+      "bytes": 50800
+    },
+    {
+      "path": "read_crota_volume_source.py",
+      "sha256": "d025ed91ad0a91aa648d7a00af7512bdc30ce64f3b0b1b3ba6d6c8052587b5db",
+      "bytes": 6053
+    },
+    {
+      "path": "preflight_crota_volume_source001.py",
+      "sha256": "9e9ef4e01c16ed0581d530dc745904e834a198738848ebc0036a5fc104c25a6a",
+      "bytes": 4820
+    },
+    {
+      "path": "volume-source-readiness-preflight001.json",
+      "sha256": "af65cc33284a68b4c5f1879901a125dcc5fc98897cdf5018f027abbe87b7b018",
+      "bytes": 1249
+    },
+    {
+      "path": "volume-filter-native-windows001.json",
+      "sha256": "9fe76dbe14c18288877bdf6563bd4ddd0acde98dd9c26f190e11d347ff125b33",
+      "bytes": 3121
+    },
+    {
+      "path": "volume-filter-lookup-window002.json",
+      "sha256": "291f7a91d3ce93ba133c73c503c6f35abaeb3d575bcd1c0657456c2117af894e",
+      "bytes": 1024
+    },
+    {
+      "path": "volume-filter-inside-plan001.json",
+      "sha256": "03e0e0bcda02c6dc564d58dcad7b667045910dd83d2b550fb0563c8e4076395a",
+      "bytes": 8187
+    }
+  ],
+  "evidence_levels": {
+    "static_source": "Native membership selection and its composition with held Exclude 1 are source-qualified. Include false does not enumerate a universal outside set.",
+    "offline_reader": "Synthetic fixtures qualify flag 1 / second-triplet lookup, signed bank arithmetic and strict source/physical identity checks. They establish no live volume or membership.",
+    "live_prerequisite": "Require exact initialized source and physical-volume handle, stable contact metadata, held solo Player candidate and owned pose, plus readable Shielded before publication.",
+    "permitted_result": "A sole Inside change with reversible Shielded response can establish scoped visible filter behavior. It does not independently decode which raw contact record belongs to the owned Guardian or establish a universal geometry/membership claim."
+  },
+  "derived_plan_updates": [
+    {
+      "path": "volume-filter-inside-plan001.json",
+      "previous_sha256": "1f63a1ce5c9978c04be02b42bc04d7e5027997282ba402d2340bf5febc4f8e6c",
+      "current_sha256": "03e0e0bcda02c6dc564d58dcad7b667045910dd83d2b550fb0563c8e4076395a",
+      "reason": "Mutable plan advanced from build-only readiness to completed host/fixture and ordered GPU handback; no evidence/source/binary change."
+    }
+  ]
+}

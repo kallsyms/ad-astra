@@ -1,0 +1,168 @@
+{
+  "id": "infrastructure.charselect_cursor_roi_correction001",
+  "created_utc": "2026-10-29T09:58:45.300848+00:00",
+  "scope": "Offline saved-image/caller correction only; no live RPCS3/controller/build/configuration changes.",
+  "problem": "Generic brightness/ring ranking selects Titan armor; legacy timed sweeps overshoot the first character card, then blindly press Cross twice.",
+  "existing_recovery_sources": {
+    "presentation": {
+      "host": "a7950x",
+      "root": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-trigger-finish001",
+      "initial": "shots/004-current-login.png",
+      "actual_Login_hover": "shots/005-roster-hover.png",
+      "ordinary_Cross_success": "shots/006-after-login.png",
+      "journal": "evidence/controller-actions001.jsonl"
+    },
+    "equipment": {
+      "paths": [
+        ".d1/runlogs/eq-choicehash001/7950/005-login-flow-final.png",
+        ".d1/runlogs/eq-choicehash001/7950/006-cursor-refusal.png",
+        ".d1/runlogs/eq-choicehash001/7950/007-after-confirmed-login.png"
+      ],
+      "limit": "Owner reports actual Login recovery but no sealed exact pulse journal; no pulse timing inferred."
+    }
+  },
+  "change": {
+    "files": [
+      "tools/input_examples/from_charselect_titan_orbit_nogate.yml",
+      "tools/input_examples/select_titan_orbit.yml",
+      "tools/README.md"
+    ],
+    "ROI": [
+      560,
+      240,
+      640,
+      220
+    ],
+    "target": [
+      850,
+      330
+    ],
+    "samples": 2,
+    "tolerance_px": 25,
+    "max_steps": 12,
+    "Cross_duration_seconds": 0.12,
+    "generic_cursor_detector_changed": false,
+    "replacement": "One ROI-constrained feedback click replaces the timed two-stick sweep and double Cross. Existing scene/image prerequisites and post-login waiting remain.",
+    "documentation": "Limit to settled1280x720 first-character card; if matching actual LogIn hover is already visible, use one bounded ordinary Cross instead of repeating detection. Other resolutions/layouts require their own qualified target/ROI."
+  },
+  "saved_image_checks": [
+    {
+      "image": "initial",
+      "sha256": "240658a2dc776e152b2e5fa77582bf7f4999eb7ef396f0b851745f7886eab7a9",
+      "full": {
+        "x": 235.84,
+        "y": 238.18,
+        "bbox": [
+          211,
+          200,
+          274,
+          264
+        ],
+        "seconds": 1.942
+      },
+      "roi": {
+        "x": 641.02,
+        "y": 357.83,
+        "bbox": [
+          611,
+          330,
+          669,
+          388
+        ],
+        "seconds": 0.797
+      }
+    },
+    {
+      "image": "hover",
+      "sha256": "99aed7f91fa1d75f588b8cf4f6fa4bf4c6dd4fdb80c5fc7e228f90eb43365a3c",
+      "full": {
+        "x": 356.74,
+        "y": 483.39,
+        "bbox": [
+          302,
+          445,
+          388,
+          525
+        ],
+        "seconds": 1.938
+      },
+      "roi": {
+        "x": 846.41,
+        "y": 330.82,
+        "bbox": [
+          818,
+          319,
+          876,
+          351
+        ],
+        "seconds": 0.799
+      }
+    }
+  ],
+  "input_order_checks": {
+    "flows": 2,
+    "scenarios_each": [
+      "success",
+      "cursor_lost",
+      "target_never_reached"
+    ],
+    "passed": 6,
+    "uses_actual_FlowRunner_and_run_cursor_command": true,
+    "PINE_client_screenshots_and_sleep_mocked": true,
+    "detector_outputs_from_original_saved_images": true,
+    "success": "One character Cross only after two near-target samples and pad clear. Gated flow retains its separate title Cross.",
+    "failure": "Lost cursor or12samples without reaching target clears pad and refuses the character Cross.",
+    "live_inputs": 0,
+    "dry_runs": "Both modified YAML flows pass through actual parser/runner with --dry-run. Direct system python lacked PyYAML; uv --with pyyaml supplies the existing documented dependency."
+  },
+  "archive": {
+    "host": "epyc2",
+    "root": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/charselect-cursor-roi001",
+    "files": 7,
+    "bytes": 1460455,
+    "all_hashes_match": true,
+    "files0444_dirs0555": true,
+    "manifest": {
+      "initial.png": {
+        "bytes": 718848,
+        "sha256": "240658a2dc776e152b2e5fa77582bf7f4999eb7ef396f0b851745f7886eab7a9"
+      },
+      "hover.png": {
+        "bytes": 714796,
+        "sha256": "99aed7f91fa1d75f588b8cf4f6fa4bf4c6dd4fdb80c5fc7e228f90eb43365a3c"
+      },
+      "check_flows.py": {
+        "bytes": 4704,
+        "sha256": "db435325932d8b35cab6b55958afb16a9bedb4ada26169f82a72246cf65f09fc"
+      },
+      "flow-checks.json": {
+        "bytes": 19301,
+        "sha256": "730d57592853079d1ffa81188bdfb7e97c3e6f98e8524ec8e6b32fa87549bb23"
+      },
+      "saved-image-check.json": {
+        "bytes": 859,
+        "sha256": "f6d7d99ce05434161fd0cf5056d15628d76a641273fedbe6e9a6e43b1015a6db"
+      },
+      "from_charselect_titan_orbit_nogate.yml": {
+        "bytes": 603,
+        "sha256": "d6946d6213003ae09320a0f98c57b81287f05d9c1d61c10ddaaaea485ec69643"
+      },
+      "select_titan_orbit.yml": {
+        "bytes": 1344,
+        "sha256": "177fa14bced934c7d8cd4765cb38e0c8b8c4dec54b85f6585740af346dba6ec4"
+      }
+    }
+  },
+  "modified_flow_sha256": {
+    "tools/input_examples/from_charselect_titan_orbit_nogate.yml": "d6946d6213003ae09320a0f98c57b81287f05d9c1d61c10ddaaaea485ec69643",
+    "tools/input_examples/select_titan_orbit.yml": "177fa14bced934c7d8cd4765cb38e0c8b8c4dec54b85f6585740af346dba6ec4"
+  },
+  "generic_rpcs3ctl_sha256_unchanged": "0ef804451985ddab58be4d691ea3b61445161706192a96f77de1a514a5816d1e",
+  "limits": [
+    "No fresh-session live stick travel, timing or success-rate claim.",
+    "Caller must qualify the actual intended first-card character screen; cursor geometry is not account identity or a general UI classifier.",
+    "No live helper replaced and no active/frozen trial source/profile touched.",
+    "Existing unrelated tools/README edits preserved; no commit/push."
+  ],
+  "git_diff_check": "pass"
+}

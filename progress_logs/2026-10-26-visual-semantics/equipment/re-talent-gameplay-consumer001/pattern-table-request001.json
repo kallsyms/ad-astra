@@ -1,0 +1,52 @@
+{
+  "status": "source-only bounded installed-table request; no gameplay qualification",
+  "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "remote_instruction_root": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/re-talent-gameplay-consumer001",
+  "source_join": [
+    "0071f86c receives the assembled loadout. The already-qualified World copy places build field 4 at assembled +0x418, as five 0x44-byte records.",
+    "0071fbbc and 0071fc00 form the slot input at assembled +0x418 + slot*0x44. 0071fc28 reads the signed pattern byte. 0071fc48 calls 002a6818 with the definition wrapper returned by 002a2930 and that pattern.",
+    "002a6734 resolves the wrapper resource, reads its +0x188 resource handle at 002a67b0, resolves that resource using the signed bank arithmetic and returns child raw +4 at 002a6810.",
+    "002a6818 sign-extends the pattern and checks it against the count at getter result G. The row pointer is G + u32(G+4) + 0x14 + pattern*28. This follows the explicit shifts/subtraction at 002a6848..60; no inner-root hop or second +4 is applied.",
+    "0071fc60 reads the selected row first word and 0071fc74 resolves that exact hash through 002086d8. A resolved resource handle is stored at materialized output +0xcc8 + slot*0x8c. The pattern itself is stored at +0xccc.",
+    "0071fcc8 and 0071fd00 process per-slot and global modifier hashes. These modifier consumers do not independently prove a grenade or jump effect."
+  ],
+  "instruction_windows": [
+    {
+      "file": "ability-pattern-table-getter.txt",
+      "start": "002a6734",
+      "end_exclusive": "002a6818",
+      "bytes": 228,
+      "sha256": "8a74d9c5647ff0a2eaef89d425ac3a9716a06c1336c5f239f8442be6f89b0575",
+      "boot_equal": true
+    },
+    {
+      "file": "ability-pattern-definition-getter.txt",
+      "start": "002a6818",
+      "end_exclusive": "002a6954",
+      "bytes": 316,
+      "sha256": "fb012dcb6c35ccb68f4fa1cb14d93ce0bc67a8da072d86afbf19f83c01e57dae",
+      "boot_equal": true
+    },
+    {
+      "file": "assembled-loadout-ability-continuation.txt",
+      "start": "0071fc10",
+      "end_exclusive": "0071fee0",
+      "bytes": 720,
+      "sha256": "945015cbe3865e9b7811608506ca9766c6fa8b872faeaa2f737a25dc07f08ef1",
+      "boot_equal": true
+    }
+  ],
+  "bounded_request": "Check exact qualified outer 80a58000 raw +0x188, reuse or extract only its explicit child, validate native count/row bounds and return rows 23 and 32 by the formula above. Do not follow assets until the exact first-word hash and Assets lookup are qualified.",
+  "candidate_only": {
+    "grid": 132,
+    "grenade_slot": 0,
+    "node_15_pattern": 32,
+    "node_16_pattern": 23,
+    "limits": [
+      "Installed definitions and raw source are not an observed gameplay effect.",
+      "The receiver/input/projectile consumer and current own-item versus World precedence remain under review.",
+      "No runtime or serving build is requested."
+    ]
+  }
+}

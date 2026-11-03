@@ -1,0 +1,92 @@
+{
+  "format_version": 1,
+  "kind": "restoration",
+  "baseline_commit": "321cf163",
+  "decisions": [
+    {
+      "id": "boss-music-release",
+      "prior": {
+        "pass1": {
+          "report": "progress_logs/2026-10-22-story-av-pass/restoration/README.md",
+          "behavior": "Music release still followed full completion/support clear."
+        },
+        "pass2": {
+          "report": "progress_logs/2026-10-23-mission-second-pass/restoration/README.md#original-source-discriminator-and-correction",
+          "behavior": "Qualified Riksis group2clear releases music; supports remain completion prerequisites."
+        }
+      },
+      "current_observation": "Raw5133 group2clear and owned boss combat precede5141 F5:1 stop255,tick-1,args15,while support4clear is5315. B482/486 retains Vandal combat before489missionend; A death-to-complete gap is much shorter.",
+      "evidence": [
+        "raw-observations.json",
+        "reviewed-frames.json",
+        "v2/internal/bap/restoration_music.go",
+        "v2/internal/game/scripts/restoration.js"
+      ],
+      "proposed_behavior": "Retain the separate qualified boss music release and final support completion gate; native secondary owns tail.",
+      "classification": "corroborated",
+      "confidence": "High for captured authority/order and bounded reconstructed producer; no audio-onset or full native scheduler claim.",
+      "missing_discriminator": "Exact native upstream mission callback and audible release/State behavior across unobserved variants.",
+      "validation": "11selected original payloads/timestamps verified;23activity pins match combined seed; prior old-policy/failed-writer controls and combined checks inherited."
+    },
+    {
+      "id": "network-return-gap",
+      "prior": {
+        "pass1": {
+          "report": "progress_logs/2026-10-22-story-av-pass/restoration/README.md",
+          "behavior": "Own published target ACK3313 earns15/16/music3 at3317; return11 remains an identified gap."
+        },
+        "pass2": {
+          "report": "progress_logs/2026-10-23-mission-second-pass/restoration/README.md#new-viewing-and-the-rejected-alternatives",
+          "behavior": "Preserve that boundary; reject invented6.027s continuation/coarming11, distinguish mode0 cues10/11 from mode2 cues15/16."
+        }
+      },
+      "current_observation": "Original3265 starts10,3304 starts11,and3317 starts15/16/music3. Source80cc3a41/42 have no prerequisites/mode0;80cc3a46/47 require F58:23/24/mode2. A274/C102/108 show return speech before leaving network,without a new input/finished-speech callback.",
+      "evidence": [
+        "raw-observations.json",
+        "reviewed-frames.json",
+        "progress_logs/2026-10-23-mission-second-pass/restoration/config-prerequisites.json"
+      ],
+      "proposed_behavior": "Retain existing owned-ACK producers15/16/music3; keep11 unresolved. Do not reinterpret a published target echo as completion or infer a speech queue/timer.",
+      "classification": "unresolved",
+      "confidence": "High that11 is identified and these proposed substitutions remain unqualified; exact native eligibility/owner unresolved.",
+      "missing_discriminator": "Original sequence-finished/native script producer or independently earned input for3304.",
+      "validation": "Selected original output bytes and4config hashes rechecked; known-role publication tests inherited. Initial raw question refined after prior comparison to distinguish already-implemented15/16 from omitted11."
+    },
+    {
+      "id": "optional-health-support-rounds",
+      "prior": {
+        "pass1": {
+          "report": "progress_logs/2026-10-22-story-av-pass/restoration/README.md",
+          "behavior": "Preserve existing70/40health-driven optional reuse of three fixed supports; no speculative extra populations."
+        },
+        "pass2": {
+          "report": "progress_logs/2026-10-23-mission-second-pass/restoration/README.md#complete-populationpresentation-accounting",
+          "behavior": "Full positive F2 census finds onlyRiksis3 and supports5/7/9,with initial and two refills each; no new population."
+        }
+      },
+      "current_observation": "Native bound health fixture seeds Riksis4107 then body10at4514/body6at4884 before refills4518/4898. Complete positive identity census remains four F2keys. Refreshed Prima general encounter text states70/40reinforcement; its modifier table adds extra Vandals forHeroic/Epic and is not an ordinary-count oracle.",
+      "evidence": [
+        "v2/internal/bap/testdata/restoration-reinforcement-hardware.json",
+        "progress_logs/2026-10-23-mission-second-pass/restoration/positive-fixed-actor-census.json",
+        "https://primagames.com/eguides/destiny-signature-series-strategy-guide/earth/restoration"
+      ],
+      "proposed_behavior": "Retain two optional rounds and shared bound-vitality/generation admission. Preserve conservative all-supports-free release; do not add modifier actors, exact native scheduling or live-count claims.",
+      "classification": "corroborated",
+      "confidence": "High for source identities/bounded health observations; conservative scheduling remains reconstruction.",
+      "missing_discriminator": "Original scheduler for per-slot release/failed allocation/refill budget beyond this normal capture.",
+      "validation": "Independent complete native fixture unchanged and pinned;23activity hashes match exact baseline; prior meaningful generation/zero/retirement/recovery checks inherited."
+    }
+  ],
+  "classification_counts": {
+    "corroborated": 2,
+    "unresolved": 1
+  },
+  "convergence": {
+    "pass1_to_pass2_changed_decisions": 1,
+    "pass2_to_current_behavior_changes": 0,
+    "proposed_reversals": 0,
+    "accepted_reversals": 0,
+    "production_oscillations": 0,
+    "qualification": "One earlier wrong release boundary was corrected from stronger original output evidence; this review retains it. Stable remaining uncertainty does not establish retail completeness."
+  }
+}

@@ -11,20 +11,26 @@ import (
 type ActivityScoreboard struct {
 	// Publication history belongs to the referenced gameplay world. It is
 	// retained by value and is never part of schema808008d0 serialization.
-	gameplayClock  gameplayClockState
-	Players        *[]ActivityScoreboardPlayer
-	Teams          *[]ActivityScoreboardTeam
-	Totals         *[]*float32
-	Unknown4438    *[]ActivityScoreboardEntry
-	DefinitionHash *uint32
-	ClockReference *ActivityClockReference
+	gameplayClock gameplayClockState
+	Players       *[]ActivityScoreboardPlayer
+	Teams         *[]ActivityScoreboardTeam
+	// Native+43d4 is an optional vector of up to 24 optional float32 values.
+	// Its aggregate meaning and visible consumer remain unqualified.
+	Unknown43D4 *[]*float32 `json:"Totals"`
+	Unknown4438 *[]ActivityScoreboardEntry
+	// Native+445c selects a keyed configuration within the already-selected
+	// scoreboard definition; native+4470 is its separate asset handle.
+	ConfigurationKey *uint32 `json:"DefinitionHash"`
+	ClockReference   *ActivityClockReference
 }
 type ActivityScoreboardPlayer struct {
 	CharacterKey *uint64
 	Unknown08    bool
 	Statistics   *[]*float32
 	// Nil retains rewards; nonnil is a current committed reward vector.
-	Rewards      *[]missionRewardItem
+	Rewards *[]missionRewardItem
+	// ClearRewards publishes an empty Rewards vector when Rewards is nil.
+	// It is an encoder hint, not a native Boolean; nonnil Rewards takes precedence.
 	ClearRewards bool
 }
 type ActivityScoreboardTeam struct {
@@ -32,9 +38,11 @@ type ActivityScoreboardTeam struct {
 	Statistics *[]*float32
 }
 type ActivityScoreboardEntry struct {
-	Unknown00 *int32
-	Unknown08 *uint64
-	Team      *int8
+	// DefinitionKey matches an authored scoreboard entry key (native003a5490).
+	// It is raw32 (type9, aux0=0), including its high bit; retain the legacy JSON key.
+	DefinitionKey *int32 `json:"Unknown00"`
+	Unknown08     *uint64
+	Team          *int8
 }
 
 // ActivityClockReference is the scoreboard reference at native+4460.
@@ -121,7 +129,7 @@ func (s ActivityScoreboard) marshal(reset bool) (initialSensorRecord, error) {
 			}
 		}
 	}
-	if err := writeFloatVector(&w, s.Totals, 5, 24); err != nil {
+	if err := writeFloatVector(&w, s.Unknown43D4, 5, 24); err != nil {
 		return initialSensorRecord{}, err
 	}
 	w.WriteBit(s.Unknown4438 != nil)
@@ -131,16 +139,16 @@ func (s ActivityScoreboard) marshal(reset bool) (initialSensorRecord, error) {
 		}
 		w.WriteUint(uint64(len(*s.Unknown4438)), 2)
 		for _, e := range *s.Unknown4438 {
-			writeJoinScalar(&w, e.Unknown00, 32, 0x80000000)
+			writeJoinScalar(&w, e.DefinitionKey, 32, 0)
 			writeJoinScalar(&w, e.Unknown08, 64, 0)
 			if err := writeScoreboardTeam(&w, e.Team); err != nil {
 				return initialSensorRecord{}, err
 			}
 		}
 	}
-	w.WriteBit(s.DefinitionHash != nil)
-	if s.DefinitionHash != nil {
-		w.WriteUint(uint64(*s.DefinitionHash), 32)
+	w.WriteBit(s.ConfigurationKey != nil)
+	if s.ConfigurationKey != nil {
+		w.WriteUint(uint64(*s.ConfigurationKey), 32)
 	}
 	w.WriteBit(s.ClockReference != nil)
 	if p := s.ClockReference; p != nil {
@@ -212,7 +220,7 @@ func parseActivityScoreboard(record initialSensorRecord) (ActivityScoreboard, bo
 		}
 		s.Teams = &p
 	}
-	s.Totals = readFloatVector(r, 5, 24)
+	s.Unknown43D4 = readFloatVector(r, 5, 24)
 	if r.bit() {
 		n := int(r.u(2))
 		if n > 2 {
@@ -220,7 +228,7 @@ func parseActivityScoreboard(record initialSensorRecord) (ActivityScoreboard, bo
 		}
 		p := make([]ActivityScoreboardEntry, n)
 		for i := range p {
-			p[i].Unknown00 = readParticipationScalar(r, p[i].Unknown00, 32, 0x80000000)
+			p[i].DefinitionKey = readParticipationScalar(r, p[i].DefinitionKey, 32, 0)
 			p[i].Unknown08 = readParticipationScalar(r, p[i].Unknown08, 64, 0)
 			p[i].Team = readScoreboardTeam(r)
 		}
@@ -228,7 +236,7 @@ func parseActivityScoreboard(record initialSensorRecord) (ActivityScoreboard, bo
 	}
 	if r.bit() {
 		v := uint32(r.u(32))
-		s.DefinitionHash = &v
+		s.ConfigurationKey = &v
 	}
 	if r.bit() {
 		p := &ActivityClockReference{Ticks: int32(uint32(r.u(32)) ^ 0x80000000)}

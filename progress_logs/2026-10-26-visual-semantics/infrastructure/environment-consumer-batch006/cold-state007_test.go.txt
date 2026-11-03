@@ -1,0 +1,165 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+)
+
+func TestColdTowerState007DefinitionGuards(t *testing.T) {
+	baseline := activityDefinitions[towerActivity]
+	if _, err := coldTowerDefinition007(baseline, "later"); err == nil {
+		t.Fatal("unknown cold phase accepted")
+	}
+	for _, change := range []func(*activityDefinition){
+		func(d *activityDefinition) { d.Kind = "restoration" },
+		func(d *activityDefinition) { d.Global.ActivityIndex++ },
+		func(d *activityDefinition) { d.Global.ActivityIdentifier = "another" },
+		func(d *activityDefinition) { d.Global.BubbleCount = 4 },
+		func(d *activityDefinition) { d.Global.InitialInsertion = 16 },
+		func(d *activityDefinition) { d.Global.InitialSpawnHash = 1 },
+		func(d *activityDefinition) { d.Global.PrimaryChecksum++ },
+		func(d *activityDefinition) { d.Global.WorldChecksum++ },
+		func(d *activityDefinition) { d.Global.DisabledBubbles = []int{3} },
+	} {
+		changed := baseline
+		change(&changed)
+		if _, err := coldTowerDefinition007(changed, "B"); err == nil {
+			t.Fatal("foreign cold baseline accepted")
+		}
+	}
+	for _, phase := range []string{"A", "B", "A2"} {
+		next, err := coldTowerDefinition007(baseline, phase)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if phase == "B" && !reflect.DeepEqual(next.Global.DisabledBubbles, []int{2}) {
+			t.Fatal("wrong legitimate resource-map index")
+		}
+		next.Global.DisabledBubbles = baseline.Global.DisabledBubbles
+		if !reflect.DeepEqual(next.Global, baseline.Global) || len(baseline.Global.DisabledBubbles) != 0 {
+			t.Fatal("cold fixture changed a companion or its baseline")
+		}
+	}
+}
+
+func TestColdTowerState007ActualHostAdmissionAndWholeWriter(t *testing.T) {
+	var control []byte
+	var controlTime uint64
+	for _, phase := range []string{"A", "B", "A2"} {
+		t.Run(phase, func(t *testing.T) {
+			baseline := activityDefinitions[towerActivity]
+			next, err := coldTowerDefinition007(baseline, phase)
+			if err != nil {
+				t.Fatal(err)
+			}
+			// This test's finite definition substitution ends only after its
+			// normal stream writer has stopped. Production files are unchanged.
+			activityDefinitions[towerActivity] = next
+			t.Cleanup(func() { activityDefinitions[towerActivity] = baseline })
+			_, main, _, template, _ := towerGuestFirstTrial(t)
+			join := towerNativeHostJoinForTest(t, main, template, 1)
+			stream, req := towerAdmissionStream(t, main, "cold-state-"+phase, join)
+			capture := &missionMembershipCaptureConn{key: bytes.Clone(stream.crypto.key), nonce: bytes.Clone(stream.crypto.txNonce)}
+			stream.conn = capture
+			if handled, err := stream.handleSharedTower(t.Context(), req, 1, 0); handled || err != nil {
+				t.Fatal("native self-host did not keep normal host admission", handled, err)
+			}
+			if handled, err := stream.handleSelectedAccountCore(t.Context(), req); !handled || err != nil {
+				t.Fatal("normal selected-account C03 admission failed", handled, err)
+			}
+			rows, err := stream.publishSelectedAccountCore(NewSelectedAccountRequest(stream.serviceToken, SASendClientHeartbeat, nil, 0))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := stream.sendGeneratedAccountResponses(t.Context(), rows); err != nil {
+				t.Fatal("normal queued whole write failed", err)
+			}
+			capture.mu.Lock()
+			responses := append([]SelectedAccountResponse(nil), capture.responses...)
+			capture.mu.Unlock()
+			var body []byte
+			for _, row := range responses {
+				if row.RowKind == SAGlobalActivityState {
+					if body != nil {
+						t.Fatal("more than one cold global publication")
+					}
+					body = bytes.Clone(row.Body)
+				}
+			}
+			if body == nil {
+				t.Fatal("actual encrypted writer did not deliver S01")
+			}
+			global, err := ParseGlobalActivityState(body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if global.ActiveActivityIndex != 1 || global.BubbleCount != 5 || global.InsertionPoint != 24 ||
+				global.ResourceChecksum != 0xdf967705 || global.BubbleStates[3] != 0 {
+				t.Fatal("cold global changed activity/map3/compatibility companions")
+			}
+			want := int8(0)
+			if phase == "B" {
+				want = -1
+			}
+			if global.BubbleStates[2] != want {
+				t.Fatal("normal cold producer did not apply only map2 selector", global.BubbleStates)
+			}
+			actualTime := global.WorldServerTime
+			if phase == "A" {
+				controlTime = actualTime
+			}
+			// Separate cold lifetimes legitimately have distinct Unix start
+			// seconds. Normalize only this known source field for the comparison;
+			// preserve the actual emitted body and timestamp in the export.
+			global.WorldServerTime = controlTime
+			normalized, err := global.Marshal()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if phase == "A" {
+				control = bytes.Clone(normalized)
+			} else {
+				if len(control) != len(normalized) {
+					t.Fatal("cold selector changed the global length")
+				}
+				for bit := 0; bit < len(control)*8; bit++ {
+					a := (control[bit/8] >> (7 - bit%8)) & 1
+					b := (normalized[bit/8] >> (7 - bit%8)) & 1
+					// Native S01: 3 flags+64 bits+32-bit count; map2
+					// then occupies bits[115,123). 0/-1 flip all8 bits.
+					if phase == "B" && bit >= 115 && bit < 123 {
+						if a == b {
+							t.Fatalf("map2 native selector bit%d did not change", bit)
+						}
+					} else if a != b {
+						t.Fatalf("unrelated cold global bit%d changed", bit)
+					}
+				}
+			}
+			if output := os.Getenv("D1_COLD_STATE_OUTPUT"); output != "" {
+				data, err := json.MarshalIndent(map[string]any{"phase": phase, "S01_hex": hex.EncodeToString(body),
+					"WorldServerTime": actualTime, "normalized_hex": hex.EncodeToString(normalized), "parsed": global,
+					"scope": "generated model C03 through normal handler/queued encrypted writer; not a native gameplay observation"}, "", "  ")
+				if err != nil {
+					t.Fatal(err)
+				}
+				file, err := os.OpenFile(filepath.Join(output, phase+".json"), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := file.Write(append(data, '\n')); err != nil {
+					_ = file.Close()
+					t.Fatal(err)
+				}
+				if err := file.Close(); err != nil {
+					t.Fatal(err)
+				}
+			}
+		})
+	}
+}

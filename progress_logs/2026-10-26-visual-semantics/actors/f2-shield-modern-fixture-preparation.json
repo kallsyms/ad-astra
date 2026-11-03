@@ -1,0 +1,45 @@
+{
+  "source": "epyc2:/home/nickgregory/d1-visual-semantics-20261026/presentation/server/rewards-stabilized-002.sqlite",
+  "source_sha256": "5950a336ad0b952764c0c2dce0e19f1954e40a6a865b8b37783fc61be1a4e480",
+  "prepared_db": "/home/nickgregory/d1-visual-semantics-20261026/actors/server/actor-crota-shield001.sqlite",
+  "prepared_sha256": "d3ef2447004d499ec5e63204fb0bfbd4ab248161d71ec846970a7f34e3cd62f9",
+  "previous_failed_clone": "/home/nickgregory/d1-visual-semantics-20261026/actors/server/actor-crota-shield001-closed.sqlite",
+  "previous_failed_clone_sha256": "25c04eafb0daf13be22c59904c69f1389d8e90c5dad34a2f9f3ccc4be612f138",
+  "diff_summary": {
+    "inserted": 5,
+    "deleted": 0,
+    "modified": 1,
+    "schema_changed": 0
+  },
+  "changed_tables": [
+    "activity_awards",
+    "activity_checkpoints",
+    "characters",
+    "game_events",
+    "game_instances"
+  ],
+  "checkpoint_accompanying_progression_delta": {
+    "unlock_flags": [
+      {
+        "slot": "482",
+        "before": 3,
+        "after": 7
+      }
+    ],
+    "native_history": [
+      {
+        "slot": 482,
+        "before": 1,
+        "after": 3
+      }
+    ]
+  },
+  "all_other_character_inventory_talent_progression_cells_unchanged": true,
+  "transplant_required": false,
+  "pre_manifest_readonly_query_refusal": "After byte-identical copy, a readonly pre-manifest query used nonexistent game_instances.instance_id. No mutation occurred. Existing typed checkpoint helper then opened exact5950 source hash and completed; journal and full-source diff establish preparation.",
+  "strict_audit_refusals": [
+    "No-character-cell-change assertion refused the ordinary checkpoint flag delta.",
+    "An audit expected override7 directly in native_history; exact persisted native encoding is1to3 while override is3to7. No further database mutation."
+  ],
+  "earned_progression": false
+}

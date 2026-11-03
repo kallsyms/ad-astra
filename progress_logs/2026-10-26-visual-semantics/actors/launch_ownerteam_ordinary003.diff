@@ -1,0 +1,83 @@
+--- ordinary002
++++ ordinary003
+@@ -9,15 +9,15 @@
+ import time
+ 
+ ROOT = Path('/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001')
+-OUT = ROOT / 'probe/ownerteam-ordinary002'
++OUT = ROOT / 'probe/ownerteam-ordinary003'
+ HOST_ROOT = Path('/home/nickgregory/d1-visual-semantics-20261026/actors')
+ CLIENT = 'd1-visual-semantics-actors-20261026-client'
+ SERVER = 'd1-visual-semantics-actors-20261026-server'
+ DOCKER = ['docker', 'exec', '-e', 'DISPLAY=:99', '-e', 'XDG_CONFIG_HOME=/run/client',
+           '-e', 'PYTHONPATH=/run/evidence/tools:/run/tools', CLIENT]
+ CONTROL = DOCKER + ['python3', '/run/tools/rpcs3ctl.py']
+-def preserve_preghost_contact_not_ready(out, ready_code, run=subprocess.run):
+-    """Retain a neutral healthy life after the exact pre-Ghost contact refusal."""
++def preserve_preghost_setup_not_ready(out, ready_code, run=subprocess.run):
++    """Retain a neutral healthy no-publication setup after known-complete travel."""
+     if (out / 'baseline001').exists() or (out / 'continuous001/ordinary-Ghost.stdout').exists():
+         return False
+     if (ROOT / 'probe/request.json').exists():
+@@ -26,8 +26,18 @@
+     journal = ROOT / 'probe/receipts.jsonl'
+     if hashlib.sha256(journal.read_bytes()).hexdigest() != fixture['private_journal_before_sha256']:
+         return False
+-    refused = out / 'continuous001/held-qualification.stderr'
+-    if not refused.exists() or 'capture no longer has the same one eligible contact' not in refused.read_text():
++    # Classify by completed actions and fresh state, not exception text.
++    # No partial/uncertain pose write or attempted Ghost is adopted.
++    history = out / 'continuous001/commands.json'
++    failure = out / 'continuous001/failure.json'
++    if not history.exists() or not failure.exists():
++        return False
++    actions = json.loads(history.read_text())
++    failed_phase = json.loads(failure.read_text()).get('phase')
++    if failed_phase == 'ordinary-Ghost' or any(row['phase']=='ordinary-Ghost' for row in actions):
++        return False
++    hops = [row for row in actions if row['phase']=='known-floor-direct-hop']
++    if len(hops)!=1 or hops[0]['returncode']!=0 or failed_phase=='known-floor-direct-hop':
+         return False
+     neutral = run(CONTROL + ['pad', 'set', '--lx', '128', '--ly', '128',
+         '--rx', '128', '--ry', '128', '--ttl-ms', '5000'], capture_output=True, text=True, timeout=10)
+@@ -148,25 +158,25 @@
+                 raise RuntimeError('operational startup stalled for 300 s without readiness or deployment; not a field cutoff')
+             time.sleep(.25)
+     print(json.dumps(dict(stage='native-ready', **result)), flush=True)
+-    field_command = ['python3', str(ROOT / 'tools/run_moon_ownerteam_continuous002.py'),
++    field_command = ['python3', str(ROOT / 'tools/run_moon_ownerteam_continuous003.py'),
+                      '--character', '0x200000000ef35ec8', '--pid', str(identity[0]),
+                      '--start-ticks', str(identity[1]), '--instance', instances[0],
+                      '--session', sessions[1], '--output', str(OUT / 'continuous001')]
+     field = subprocess.run(field_command)
+     result['ordinary_setup_execution'] = dict(command=field_command, returncode=field.returncode)
+     if field.returncode:
+-        if preserve_preghost_contact_not_ready(OUT, ready_code):
++        if preserve_preghost_setup_not_ready(OUT, ready_code):
+             preserve_setup = True
+             result.update(status='healthy_preGhost_setup_preserved_no_publication',
+-                disposition='Neutral same-owner/source life retained after contact-not-ready; no automatic input or Ghost. Actual raw rejection remains retained.')
++                disposition='Neutral same-owner/source life retained after source-qualified no-action setup condition; no automatic input or Ghost. Actual raw rejection remains retained.')
+         else:
+             raise RuntimeError('ordinary Ghost setup refused; no terminal continuation')
+     else:
+         assert not (ROOT / 'probe/request.json').exists()
+-        continuation_command = ['python3', str(ROOT / 'tools/run_moon_ownerteam_ordinary002.py'),
++        continuation_command = ['python3', str(ROOT / 'tools/run_moon_ownerteam_ordinary003.py'),
+             '--baseline', str(OUT / 'baseline001/ordinary-binding.json'), '--held-dir', str(OUT / 'held001'),
+-            '--db', str(HOST_ROOT / 'server/actor-ownerteam-ordinary002.sqlite'),
+-            '--trace', str(ROOT / 'server/traces-ownerteam-ordinary002/decrypted_bap.jsonl'),
++            '--db', str(HOST_ROOT / 'server/actor-ownerteam-ordinary003.sqlite'),
++            '--trace', str(ROOT / 'server/traces-ownerteam-ordinary003/decrypted_bap.jsonl'),
+             '--instance', instances[0], '--output', str(OUT / 'ownerteam001')]
+         ordinary = subprocess.run(continuation_command)
+         result['OwnerTeam_execution'] = dict(command=continuation_command,
+@@ -190,7 +200,7 @@
+             cleanup.append(dict(command=command, code=item.returncode, stdout=item.stdout, stderr=item.stderr))
+         if record.exists() and json.loads(record.read_text())['status'] == 'recording':
+             command = ['python3', str(ROOT / 'tools/record_local_docker.py'), 'finish',
+-                       '--metadata', str(record), '--output', str(ROOT / 'client/ownerteam-ordinary002-original.mp4')]
++                       '--metadata', str(record), '--output', str(ROOT / 'client/ownerteam-ordinary003-original.mp4')]
+             item = subprocess.run(command, capture_output=True, text=True)
+             cleanup.append(dict(command=command, code=item.returncode, stdout=item.stdout, stderr=item.stderr))
+         item = subprocess.run(['docker', 'stop', CLIENT], capture_output=True, text=True)

@@ -1,0 +1,43 @@
+{
+  "date": "2026-10-28",
+  "root_ledger_row": 223,
+  "review_id": "root-actors-monitor-matched-count-reuse001",
+  "reviewer": "root",
+  "lane": "actors",
+  "case_ids": [
+    "actors::go.bap.PlayerMonitorSense.MatchedCount"
+  ],
+  "covered_source_ids": [
+    "sym_4384a78fa9b479c743210aac"
+  ],
+  "status": "verified-observational",
+  "acceptance_scope": "Historical solo Warsat ring crossings report MatchedCount0/1/0/1 alongside independently visible GuardiansLinked0/1/0/1 and transmitting presentation. Association of the sensed matched-player count, not a HUD setter or proof this report drives that widget.",
+  "evidence": [
+    "actors/monitor-matched-count-root-independent-review001.json",
+    "equipment/actors-f28-existing-evidence-candidate001.json"
+  ],
+  "independent_review": [
+    "Root rehashed both complete historical traces (positive283bbf468301341e20f752272f053e919209a7b47c61b5fd420a4f866808d75b, negative79ef32dc788bbb03ec6446f466f59fd17c4addce2142a78470becf79356abbd5). Fully decoded all eight targeted C06 batches through pristine schemas with terminating/padding checks, including positive424 companionF1:46. F28:221 fields2 decode0/1/0/1 with sequences4/5/6/7 in both runs.",
+    "Root independently viewed all four positive historical JPEGs and negative one-a original. Positive outside/inside pairs show Linked0/1/0/1; negative inside shows Linked0 despite MatchedCount1. Rehashed all eight original JPEGs. Retained ordinary stick movement timestamps bracket reports/images; teleport route and bounded vitality assistance are disclosed.",
+    "Root decoded source F33:222 initial absent authority and later full PlayerInclude0 publications214/325/406. F28 authority follows that filter and remains fixed through measured crossings; current parser maps native field2 with signed32bias. Existing independent native-model receipt documents volume-mask/filter intersection and popcount. These joins support a sensed count without substituting production-generated test values."
+  ],
+  "not_claimed": [
+    "No F28-to-HUD causal dependency. Prior negative directly disproves simple report=value-to-widget assumptions; final HUD binding uses separate F32ProgressSource and native spawner callback.",
+    "AnyMatched and AllMatched track together in this one-player observation; their distinct labels, empty-filter truth and multiplayer split are not independently visually verified here and are not promoted.",
+    "No second runtime, fresh build, shared-world counting, universal filter/player-set rule or Unknown08 meaning.",
+    "Historical custom emulator/client patch and assisted route are preserved as original provenance, not asserted to be current fe2 runtime."
+  ],
+  "original_positive_proof": {
+    "path": "captures/rpcs3/analysis/20261015-warsat-linked-players/counter-native-positive.json",
+    "sha256": "3eef25104a1d54b581c401ca0896f7710311e327d8b944f8bd32752676df02c2"
+  },
+  "source_parser": {
+    "path": "v2/internal/bap/player_monitor_state.go",
+    "sha256": "847e2de9cdc4cef85f34a5856e9ce7c0a09b482dad73619082c6909579d5ebe5"
+  },
+  "original_native_model": "captures/ps3/analysis/20261015-guardians-linked/native-evidence.json",
+  "original_client_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "original_server_build": "f22f1083e197b5ee407b3a809e4ea514b79333e31ceb42f118a2ad36976abe42",
+  "original_trace_root": "epyc2:/mnt/srv/tmp/d1-sleeper-warsats-20261015/hud-linked-players-trial2/traces",
+  "source_authority_limit": "Root decoded complete later41bit F33 authorities and F28 authority fields; no claim root independently decoded the initial F28 S05 sensed-metadata wrapper."
+}

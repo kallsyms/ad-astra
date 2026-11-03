@@ -1,0 +1,25 @@
+pristine_sha256=c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8 range=0x002ba598:0x002ba5f8
+0x002ba598: f821ffc1  stdu r1, -0x40(r1)
+0x002ba59c: 3c6001ab  lis r3, 0x1ab
+0x002ba5a0: 80636710  lwz r3, 0x6710(r3)
+0x002ba5a4: 80630004  lwz r3, 4(r3)
+0x002ba5a8: 7c6307b4  extsw r3, r3
+0x002ba5ac: f861fff0  std r3, -0x10(r1)
+0x002ba5b0: c841fff0  lfd f2, -0x10(r1)
+0x002ba5b4: fc40169c  fcfid f2, f2
+0x002ba5b8: fc401018  frsp f2, f2
+0x002ba5bc: ec2100b2  fmuls f1, f1, f2
+0x002ba5c0: fc20081c  fctiw f1, f1
+0x002ba5c4: d8210030  stfd f1, 0x30(r1)
+0x002ba5c8: e8610030  ld r3, 0x30(r1)
+0x002ba5cc: 5463003e  slwi r3, r3, 0
+0x002ba5d0: 7c6307b4  extsw r3, r3
+0x002ba5d4: 38210040  addi r1, r1, 0x40
+0x002ba5d8: 4e800020  blr
+0x002ba5dc: 3c6001ab  lis r3, 0x1ab
+0x002ba5e0: 80636710  lwz r3, 0x6710(r3)
+0x002ba5e4: 80630014  lwz r3, 0x14(r3)
+0x002ba5e8: 7c6307b4  extsw r3, r3
+0x002ba5ec: 4e800020  blr
+0x002ba5f0: 40a00000  bge
+0x002ba5f4: 60000000  nop

@@ -1,0 +1,170 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"time"
+)
+
+// This fixture exists only in the actor worker's separately manifested source.
+// It qualifies an absent retained F2 branch, not an invented native baseline.
+type visualProbeColdActorScope struct {
+	CurrentIndex     *int32  `json:"current_index"`
+	Occurrence       *uint64 `json:"occurrence"`
+	Epoch            *uint8  `json:"epoch"`
+	ParentRegistry   *uint32 `json:"parent_registry"`
+	ParentSensorName string  `json:"parent_sensor_name"`
+}
+
+type visualProbeColdActorPublicationGuard struct {
+	Baseline           visualProbeBaseline
+	ParentKey          StorySensorKey
+	ParentState        []byte
+	ExpectedActorState []byte
+	Prepared           bool
+}
+
+func (guard *visualProbeColdActorPublicationGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if err := (visualProbePublicationGuard{Baseline: guard.Baseline}).validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	return guard.validateAuthority(core)
+}
+
+// The projector validates before staging and the writer validates afterward.
+// The same request-owned guard must see absence first, then only its exact
+// staged state. A failed prepare cannot authorize a different later request.
+func (guard *visualProbeColdActorPublicationGuard) validateAuthority(core *selectedAccountCore) error {
+	if !guard.Prepared {
+		if core.MissionPublishing || core.MissionAuthority[guard.Baseline.Key] != nil {
+			return fmt.Errorf("cold target acquired retained authority before preparation")
+		}
+	} else {
+		actor, err := json.Marshal(core.MissionAuthority[guard.Baseline.Key])
+		if err != nil || !bytes.Equal(actor, guard.ExpectedActorState) {
+			return fmt.Errorf("cold actor differs from this request's exact staged authority")
+		}
+	}
+	parent, err := json.Marshal(core.MissionAuthority[guard.ParentKey])
+	if err != nil || !bytes.Equal(parent, guard.ParentState) {
+		return fmt.Errorf("cold actor parent authority changed before writer")
+	}
+	guard.Prepared = true
+	return nil
+}
+
+// Caller holds activity.mu and session.mu. Every return releases session.mu.
+func (fixture *visualProbeFixture) qualifyColdActorLocked(request visualSemanticsProbeRequest, activity *activityInstance, session *Session, core *selectedAccountCore, key StorySensorKey, command storySensorCommand, result map[string]any) (any, error) {
+	locked := true
+	defer func() {
+		if locked {
+			session.mu.Unlock()
+		}
+	}()
+	if request.Domain != "actor" || request.Family != 2 || core.MissionAuthority[key] != nil {
+		return nil, fmt.Errorf("cold qualification requires actor/F2 without retained mission authority")
+	}
+	if _, exists := fixture.Baselines[request.BaselineID]; exists {
+		return nil, fmt.Errorf("cold qualification cannot reuse an established baseline")
+	}
+	var scope visualProbeColdActorScope
+	if err := visualProbeDecode(request.Parameters, &scope); err != nil {
+		return nil, fmt.Errorf("cold actor scope: %w", err)
+	}
+	wire := session.restorationWire()
+	if scope.CurrentIndex == nil || scope.Occurrence == nil || scope.Epoch == nil || scope.ParentRegistry == nil || scope.ParentSensorName == "" ||
+		wire.current == nil || *scope.CurrentIndex != wire.current.Index || *scope.Occurrence != core.PhaseScenes.occurrence || *scope.Epoch != wire.sensorEpoch {
+		return nil, fmt.Errorf("cold qualification requires exact explicit current/occurrence/epoch and parent")
+	}
+	scene, err := destinationPackageScene(core.Catalog, wire.current.Index)
+	if err != nil {
+		return nil, err
+	}
+	definition, err := scene.sensorNamed(fmt.Sprintf("%08x", request.Registry), request.SensorName, 2)
+	if err != nil {
+		return nil, err
+	}
+	definedKey, err := definition.sensorKey()
+	if err != nil || definedKey != key || definition.Global || definition.AuthSchema == nil || *definition.AuthSchema != "80800868" ||
+		definition.SenseSchema == nil || *definition.SenseSchema != "808005d9" || !core.VisitedScenes[wire.current.Index] || !core.VisitedSensors[key] {
+		return nil, fmt.Errorf("cold actor is not an initialized local F2 controller in exact current scene")
+	}
+	parentDefinition, err := scene.sensorNamed(fmt.Sprintf("%08x", *scope.ParentRegistry), scope.ParentSensorName, 1)
+	if err != nil {
+		return nil, err
+	}
+	parentKey, err := parentDefinition.sensorKey()
+	if err != nil {
+		return nil, err
+	}
+	parent, ok := core.MissionAuthority[parentKey].(SquadSensorState)
+	if !ok || parent.DesiredMemberCounts == nil || len(*parent.DesiredMemberCounts) == 0 || !core.VisitedSensors[parentKey] {
+		return nil, fmt.Errorf("cold actor requires established local parent demand")
+	}
+	for _, count := range *parent.DesiredMemberCounts {
+		if count != 0 {
+			return nil, fmt.Errorf("cold actor requires explicit zero-demand parent authority")
+		}
+	}
+	// Zero demand does not prove absence of existing actors. The worker must
+	// separately record the native parent membership and authored parent linkage.
+	typed, err := visualProbeTypedState("actor", request.SetupState)
+	if err != nil {
+		return nil, err
+	}
+	actor, ok := typed.(ActorSensorState)
+	if !ok || actor.Generation == nil || *actor.Generation == 0 || actor.Enabled || actor.Unknown04 != 0 || actor.Unknown05 != 0 ||
+		actor.Route != nil || actor.Commands != nil || actor.Passengers != nil {
+		return nil, fmt.Errorf("cold actor seed must be disabled positive-generation eligible-default state without route/commands/passengers")
+	}
+	parentJSON, err := json.Marshal(parent)
+	if err != nil {
+		return nil, err
+	}
+	actorJSON, err := json.Marshal(actor)
+	if err != nil {
+		return nil, err
+	}
+	baseline := visualProbeBaseline{Session: session, Core: core, Activity: activity,
+		Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence,
+		Epoch: wire.sensorEpoch, Current: *wire.current, Key: key, Domain: "actor"}
+	command.State = actor
+	command.PublicationGuard = &visualProbeColdActorPublicationGuard{Baseline: baseline, ParentKey: parentKey, ParentState: parentJSON, ExpectedActorState: actorJSON}
+	result["qualification_only"] = true
+	result["before_retained_mission_authority"] = nil
+	if initial, exists := core.SensorAuthority[key]; exists {
+		result["initial_constructor_state"] = initial
+	}
+	result["requested"] = actor
+	result["parent_key"] = parentKey
+	result["parent_published_authority"] = parent
+	result["native_preflight_required"] = "Independent native F2 binding/schema, zero parent membership, authored parent linkage and subsequent generation ACK; no sensed state is synthesized."
+	session.mu.Unlock()
+	locked = false
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "request": request,
+		"request_sha256": fixture.RequestSHA, "planned_unix_milli": time.Now().UnixMilli(), "result": result})
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, []storySensorCommand{command}); err != nil {
+		return result, err
+	}
+	session.mu.Lock()
+	locked = true
+	committed := core.MissionAuthority[key]
+	result["committed"] = committed
+	result["sensor_sequence_after"] = wire.sensorSequence
+	result["response_context_after"] = wire.responseContext
+	if committed != nil {
+		record, err := committed.record(false)
+		if err != nil {
+			return result, err
+		}
+		result["committed_record_bits"] = record.Bits
+		result["committed_record_hex"] = hex.EncodeToString(record.Data)
+		result["committed_record_evidence"] = "Re-encoded retained authority; original S05 and native C06 are separately required. Capture a new measured baseline only after native qualification."
+	}
+	return result, nil
+}

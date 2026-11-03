@@ -8,7 +8,7 @@ import (
 // Native gameplay indices, distinct from public stat hashes and display bars.
 const (
 	NativeStatLight  int8 = 0
-	NativeStatAttack int8 = 11
+	NativeStatAttack int8 = 11 // Native stat index for Attack/STAT_DAMAGE.
 )
 
 type NativeStat struct {
@@ -35,8 +35,8 @@ var weaponStats = func() map[uint16][]NativeStat {
 	return out
 }()
 
-// BaseWeaponStats supplies package base values and the stored item's Attack.
-// The server must not send public interpolated bars or another item's values.
+// BaseWeaponStats copies package base values and inserts attack unchanged at
+// the native Attack index. It performs no creation-level or display-bar conversion.
 // Additional talent-stat arithmetic is not inferred here from display metadata.
 func BaseWeaponStats(kind uint16, attack int) []NativeStat {
 	var out []NativeStat

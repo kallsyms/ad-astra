@@ -1,0 +1,137 @@
+{
+  "review_status": "Proposal for independent root review; no inventory, runtime-case or source status changed",
+  "reused_experiment": "eq-cryptarch-sale-001",
+  "existing_review": 194,
+  "proposed_case_id": "equipment.native.vendor.rahool_identity",
+  "canonical_case_id": "equipment::sym_99c8a30153dfd74bd55e9bd9",
+  "source_ids": [
+    "sym_99c8a30153dfd74bd55e9bd9"
+  ],
+  "symbol": "bap.VendorPurchaseRequest.Vendor",
+  "source_location": "v2/internal/bap/vendor_purchase.go:17",
+  "source_sha256": "7c09895dfff09d804bc1ebabcec5eb102fed0a2ed7237055016633c800df6245",
+  "recommended_scope": "Observational association of native request Vendor 17 with the actually approached Master Rahool/Cryptarch in this one Tower interaction and successful Decode. No independent selector causality, other vendor values, NPC spawning or global vendor-table identity claim.",
+  "independent_identity_join": {
+    "visible_identity": {
+      "original": {
+        "path": "client/019-Rahool-interact.png",
+        "bytes": 888234,
+        "sha256": "ad29c7e00a696e0363fd69299108c0bac7c5f0e3a249e13a1c85759b0bad4192"
+      },
+      "observation": "The original clearly prints Master Rahool and Cryptarch beside the approached NPC, with the Square Approach affordance."
+    },
+    "continuity": [
+      "The known guarded route passed Rahool OCR and current owner/physics/UUID checks.",
+      "Two ordinary movement pulses lead to client 019. Square for 4 seconds opens the same blue-faced robed NPC in the Decode Engram panel, client 020.",
+      "The same panel exposes the owned Leg Armor Engram cost 1/1 and X Decode in client 021.",
+      "The next and only actual purchase Cross produces original request 625. No other NPC approach or vendor switch occurs.",
+      "The request succeeds and the ordinary panel/item result is independently accepted in Root194."
+    ],
+    "packet_identity": {
+      "frame_order": 625,
+      "context": 148,
+      "payload_hex": "0385918071800000003570fbdf00",
+      "wire_field": "byte offset 2, encoded 0x91; signed i8 bias 128 gives 17",
+      "completion_frame": 627,
+      "committed_vendor": 17,
+      "committed_sale": 113
+    },
+    "reader_forwarding": "ParseVendorPurchaseRequest line 26 decodes p[2]-128. handleVendorPurchase forwards request.Vendor to the owned transaction; the committed receipt retains 17 and the matching RPC context.",
+    "missing_join_for_this_scope": null,
+    "unqualified_but_not_required_for_this_scope": "A direct spawned NPC entity-GUID to native vendor-table row binding is not sealed here. It is unnecessary for this visual identity/action/request association and is not claimed.",
+    "non_circularity": "The visual identity and actual native request supply the association independently of the extractor hardcoded VENDORS list. The configured row is corroborating source context, not the independent identity oracle."
+  },
+  "existing_case_boundaries": {
+    "Sale": "Root194 remains the exact observational Sale 113 case. This proposal adds no selector mutation and does not rewrite its original held-Vendor limit.",
+    "CostKind": "Still separate. The visible/consumed kind association can be reviewed on its own scope, but no status is changed here.",
+    "RewardProxyKind": "Unused production provenance. No visual consumer or alias is added."
+  },
+  "other_already_visible_members": [
+    {
+      "canonical_case_id": "equipment::sym_967cbcf7243300f96c253c11",
+      "symbol": "investment.CryptarchSale.CostKind",
+      "current_status": "Source association only; possible separate scoped observational review",
+      "evidence": "The exact installed row has CostKind 0x87af. The current DB consumer queries that kind plus its matching public hash, owner, unlocked state and stack 1. Original native frame 34 identifies the sole prepared cost item as kind 0x87af in slot 75; client 021 shows the corresponding Leg Armor Engram and cost 1/1. The transaction removes that exact key, and the original tombstone/receipt agree.",
+      "limit": "Potential observation is only the named cost-kind binding in this row. Cost quantity, eligibility alternatives, necessity/counterfactuals, other costs and independent GUI selection by mutating CostKind remain unqualified. Root194 held-context classification is unchanged."
+    },
+    {
+      "canonical_case_ids": [
+        "equipment::sym_b91fa87ba7883555edf1fd8b",
+        "equipment::sym_129cd493293bf18737f904cc"
+      ],
+      "symbols": [
+        "investment.CryptarchSale.Vendor",
+        "investment.CryptarchSale.Sale"
+      ],
+      "current_status": "Exact source lookup/address associations, not new native scalar controls",
+      "evidence": "CryptarchSaleByIndex compares this row pair to the request operands; the known row is 17/113. Existing Root194 and this Vendor proposal can be reused as context without another transaction.",
+      "limit": "The static catalog fields are separate source occurrences and were not mutated. Do not auto-promote them from identical numbers."
+    },
+    {
+      "canonical_case_ids": [
+        "equipment::sym_e5c8ad12775faafccee9aff0",
+        "equipment::sym_effd1b6d2b12a46239397cea"
+      ],
+      "symbols": [
+        "bap.VendorPurchaseRequest.HasTimestamp",
+        "bap.VendorPurchaseRequest.Timestamp"
+      ],
+      "current_status": "Transport/receipt context only",
+      "evidence": "The original request carries presence true and timestamp 1793193918; the receipt agrees.",
+      "limit": "No timestamp widget, nonce, deduplication or time-policy visual effect is established."
+    },
+    {
+      "canonical_case_ids": [
+        "equipment::sym_590c7c9bca6fea294f47cef4",
+        "equipment::sym_e2b3a61a5cbd1984c4fb238d",
+        "equipment::sym_95896e638f78360a4eb331e4",
+        "equipment::sym_0ce5d6edb4f67f02cdbbfa83",
+        "equipment::sym_d4eb540cc890ef2e9edc0c2c"
+      ],
+      "symbols": [
+        "db.VendorPurchase.Vendor",
+        "db.VendorPurchase.Sale",
+        "db.VendorPurchase.ConsumedKey",
+        "db.VendorPurchase.GrantedKey",
+        "db.VendorPurchase.GrantedKind"
+      ],
+      "current_status": "Source/committed-receipt evidence; no distinct visual scalar",
+      "evidence": "Exact receipt joins request operands and the native old/new item identities.",
+      "limit": "These receipt snapshots are not additional transmitted fields or independent visible controls."
+    },
+    {
+      "canonical_case_id": "equipment::sym_550011f69adbda120791b2c9",
+      "symbol": "investment.CryptarchSale.RewardProxyKind",
+      "current_status": "Provenance-only exclusion unchanged",
+      "evidence": "CryptarchReward does not read RewardProxyKind. The source row retains the package proxy as provenance.",
+      "limit": "No loot probability, retail roll table or proxy-driven visible effect can be inferred from the one granted item."
+    },
+    {
+      "canonical_case_id": "equipment::sym_13e4247ac32ed71da6ea94f6",
+      "symbol": "investment.StatDefense",
+      "current_status": "Visible word/number is context, without a new stat-hash/unit claim",
+      "evidence": "Client 026 displays Defense 100 on the unique Agema Type 1 output.",
+      "limit": "No sealed public hash 3897883278 to this final native displayed-stat consumer is added by this evidence. Stored creation input 20 versus displayed 100 must not be collapsed into a unit or API-stat equivalence."
+    },
+    {
+      "symbols": [
+        "input/output RuntimeItemState.RawKind",
+        "SelectedItemReference key and Meta0",
+        "item name/type/tier and carried membership"
+      ],
+      "current_status": "Existing identity/content/membership evidence reused in exact scopes",
+      "evidence": "Root194 independently decoded the complete old/new bodies and references and matched the unique output tooltip.",
+      "limit": "No whole RuntimeItemState, stack-count, all item definitions, equipped state, classification, order allocator or new API field pass follows. Prior accepted item/reference controls remain reusable."
+    }
+  ],
+  "artifacts": {
+    "bundle_root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-022/cryptarch-sale001",
+    "host": "a3950x",
+    "manifest_sha256": "7c26aa6d4f065da5fb807add9e4000204ce3348a22b9105775bae22c1ae34391",
+    "root194_review": "cryptarch-sale-root-independent-review001.json",
+    "worker_result": "eq-cryptarch-sale-001-result.json"
+  },
+  "runtime_or_build_actions": 0,
+  "status_changes": 0,
+  "recorded_utc": "2026-10-28T14:03:28.044953+00:00"
+}

@@ -1,0 +1,403 @@
+{
+  "ready": true,
+  "time": 1793166091.957309,
+  "source": "/home/nickgregory/d1-visual-semantics-20261026/environment/server/server-environment-spawn-fixture.sqlite",
+  "source_sha256": "d366bdb5d095d19fdff525a3aeb13d881a325df3a498d3a371a79670e65d3315",
+  "target": "/home/nickgregory/d1-visual-semantics-20261026/environment/server/council-immediate-readiness-002.sqlite",
+  "target_sha256": "46927c9f73ecef5ab2548fb05bd5b32784a4bdce9ac17f33b106e14dbb6fa325",
+  "tables": [
+    {
+      "table": "account_announcements",
+      "schema": "CREATE TABLE account_announcements (\n account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,\n revision TEXT NOT NULL\n )",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "account_currencies",
+      "schema": "CREATE TABLE account_currencies (\n account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,\n public_hash BIGINT NOT NULL, value BIGINT NOT NULL CHECK(value>=0 AND value<=2147483647),\n PRIMARY KEY(account_id,public_hash))",
+      "rows_sha256": "ad49c94093d4d17017a8fde137cf1d109131ba471770df4216ecd3842661ee97",
+      "count": 1
+    },
+    {
+      "table": "account_history",
+      "schema": "CREATE TABLE account_history (\n account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,\n state_hex TEXT NOT NULL CHECK(length(state_hex)=5120)\n )",
+      "rows_sha256": "93c1a98da56f3e4e44221847fb3ef119125f22d48f0eeccaee030a590a118f32",
+      "count": 1
+    },
+    {
+      "table": "account_offers",
+      "schema": "CREATE TABLE account_offers (\n account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,\n state_hex TEXT NOT NULL CHECK(length(state_hex)=512)\n )",
+      "rows_sha256": "e357f256c0896c7ddc507768aca69392cc52d66e6ba54a7d6732f7403f25170b",
+      "count": 1
+    },
+    {
+      "table": "account_preferences",
+      "schema": "CREATE TABLE account_preferences(account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE, state_hex TEXT NOT NULL, helmet_mode BIGINT CHECK(helmet_mode IN (1,2)))",
+      "rows_sha256": "ee8e3d8d6dc2580e2164b6df41e319aaf046c3da9250ef34e3ca3c49ec028988",
+      "count": 1
+    },
+    {
+      "table": "account_weekly_award_counts",
+      "schema": "CREATE TABLE account_weekly_award_counts (\n account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,\n policy_slot TEXT NOT NULL,\n period_start BIGINT NOT NULL,\n claim_count BIGINT NOT NULL CHECK(claim_count>0),\n PRIMARY KEY(account_id,policy_slot)\n)",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "accounts",
+      "schema": "CREATE TABLE accounts (\n\t\tid TEXT PRIMARY KEY,\n\t\tdisplay_name TEXT NOT NULL,\n\t\tparent_key_hex TEXT NOT NULL,\n\t\tselected_character_id TEXT,\n\t\tservice_token_hex TEXT NOT NULL,\n\t\tcreated_at TEXT NOT NULL,\n\t\tupdated_at TEXT NOT NULL\n\t)",
+      "rows_sha256": "3725d374e63d685445fdc2c5de48d6803118880db3037889dbafa385cdc0313a",
+      "count": 1
+    },
+    {
+      "table": "activity_awards",
+      "schema": "CREATE TABLE activity_awards (\n\t\tinstance_id TEXT NOT NULL REFERENCES game_instances(id),\n\t\tevent_id TEXT NOT NULL,\n\t\tcharacter_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,\n\t\treceipt_json TEXT NOT NULL,\n\t\tPRIMARY KEY(instance_id,event_id,character_id)\n\t)",
+      "rows_sha256": "b4fbf8bf70302b7c1557d0c634882d4222eadb212539c7992ecf6ca217797fe0",
+      "count": 2
+    },
+    {
+      "table": "activity_checkpoints",
+      "schema": "CREATE TABLE activity_checkpoints (\n character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,\n activity TEXT NOT NULL,\n period_start BIGINT NOT NULL,\n ordinal BIGINT NOT NULL,\n instance_id TEXT NOT NULL,\n launch_started_at BIGINT NOT NULL,\n PRIMARY KEY(character_id,activity)\n)",
+      "rows_sha256": "f73e34477f0cef5b84a3a815810fa8b9ea7e03a31e54bd76ea2911de266601ab",
+      "count": 1
+    },
+    {
+      "table": "activity_pending_rewards",
+      "schema": "CREATE TABLE activity_pending_rewards (\n        runtime_key_hex TEXT PRIMARY KEY REFERENCES items(runtime_key_hex),\n        instance_id TEXT NOT NULL,\n        event_id TEXT NOT NULL,\n        character_id TEXT NOT NULL,\n        FOREIGN KEY(instance_id,event_id,character_id) REFERENCES activity_awards(instance_id,event_id,character_id) ON DELETE CASCADE\n    )",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "activity_pending_stack_awards",
+      "schema": "CREATE TABLE activity_pending_stack_awards (\n instance_id TEXT NOT NULL,\n event_id TEXT NOT NULL,\n character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,\n PRIMARY KEY(instance_id,event_id,character_id),\n FOREIGN KEY(instance_id,event_id,character_id) REFERENCES activity_awards(instance_id,event_id,character_id)\n)",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "activity_sessions",
+      "schema": "CREATE TABLE activity_sessions (\n\t\tid TEXT PRIMARY KEY,\n\t\taccount_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,\n\t\tcharacter_id TEXT REFERENCES characters(id) ON DELETE SET NULL,\n\t\tkind TEXT NOT NULL CHECK(kind IN ('main','activity')),\n\t\tselected_account_token_hex TEXT NOT NULL DEFAULT '',\n\t\ttower_phase TEXT NOT NULL DEFAULT 'boot',\n\t\tactivity_endpoint TEXT NOT NULL DEFAULT '',\n\t\tnext_app_sequence BIGINT NOT NULL DEFAULT 1,\n\t\tcreated_at TEXT NOT NULL,\n\t\tupdated_at TEXT NOT NULL\n\t)",
+      "rows_sha256": "be2cec76e6d0a6007f47b20b74fd5d35fd5cc5380c108d37366cc15a11868629",
+      "count": 6
+    },
+    {
+      "table": "api_authorizations",
+      "schema": "CREATE TABLE api_authorizations(state TEXT PRIMARY KEY,cookie TEXT NOT NULL,verifier TEXT NOT NULL,expiry BIGINT NOT NULL)",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "api_imported_items",
+      "schema": "CREATE TABLE api_imported_items(item_id TEXT PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE, source_json TEXT NOT NULL, equip_required_level BIGINT NOT NULL DEFAULT 0)",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "api_item_state",
+      "schema": "CREATE TABLE api_item_state(item_id TEXT PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE, tracked BIGINT NOT NULL DEFAULT 0)",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "bounty_claims",
+      "schema": "CREATE TABLE bounty_claims (\n\t\tcharacter_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,\n\t\truntime_key_hex TEXT NOT NULL,\n\t\treceipt_json TEXT NOT NULL,\n\t\tPRIMARY KEY(character_id,runtime_key_hex)\n\t)",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "bungie_account_imports",
+      "schema": "CREATE TABLE bungie_account_imports (\n membership_type BIGINT NOT NULL, membership_id TEXT NOT NULL,\n account_id TEXT NOT NULL REFERENCES accounts(id), result_json TEXT NOT NULL DEFAULT '{}',\n snapshot_json TEXT NOT NULL DEFAULT '{}', PRIMARY KEY(membership_type,membership_id), UNIQUE(account_id))",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "bungie_imports",
+      "schema": "CREATE TABLE bungie_imports(membership_type BIGINT NOT NULL, membership_id TEXT NOT NULL, source_character_id TEXT NOT NULL, account_id TEXT NOT NULL REFERENCES accounts(id), character_id TEXT NOT NULL, snapshot_json TEXT NOT NULL, result_json TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY(membership_type,membership_id,source_character_id))",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "bungie_item_receipts",
+      "schema": "CREATE TABLE bungie_item_receipts (\n membership_type BIGINT NOT NULL, membership_id TEXT NOT NULL, source_item_id TEXT NOT NULL,\n runtime_key_hex TEXT NOT NULL, PRIMARY KEY(membership_type,membership_id,source_item_id))",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "character_equipment",
+      "schema": "CREATE TABLE character_equipment (\n\t\tcharacter_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,\n\t\tbucket TEXT NOT NULL,\n\t\titem_id TEXT NOT NULL REFERENCES items(id) ON DELETE CASCADE,\n\t\tcreated_at TEXT NOT NULL,\n\t\tupdated_at TEXT NOT NULL,\n\t\tPRIMARY KEY(character_id, bucket)\n\t)",
+      "rows_sha256": "6ea6ba19292fab4ffa9983531fa16c909885190dde4ce8cc8d5c25d8cbec50bd",
+      "count": 13
+    },
+    {
+      "table": "character_inventory_state",
+      "schema": "CREATE TABLE character_inventory_state (\n character_id TEXT PRIMARY KEY REFERENCES characters(id) ON DELETE CASCADE,\n next_item_order BIGINT NOT NULL CHECK(next_item_order >= 0 AND next_item_order <= 2147483647)\n)",
+      "rows_sha256": "561f2eca2d8e136ad30da07acb91ad0742b6c67ef98ac4314c0b332e7a80c700",
+      "count": 1
+    },
+    {
+      "table": "characters",
+      "schema": "CREATE TABLE characters (\n\t\tid TEXT PRIMARY KEY,\n\t\taccount_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,\n\t\truntime_key_hex TEXT NOT NULL UNIQUE,\n\t\tclass TEXT NOT NULL CHECK(class IN ('titan','hunter','warlock')),\n\t\trace TEXT NOT NULL DEFAULT '',\n\t\tgender TEXT NOT NULL DEFAULT '',\n\t\tlevel BIGINT NOT NULL DEFAULT 1,\n\t\tlight BIGINT NOT NULL DEFAULT 0,\n\t\tpower BIGINT NOT NULL DEFAULT 0,\n\t\tappearance_json TEXT NOT NULL DEFAULT '{}',\n\t\tprogression_json TEXT NOT NULL DEFAULT '{}',\n\t\tcreated_at TEXT NOT NULL,\n\t\tupdated_at TEXT NOT NULL\n\t)",
+      "rows_sha256": "ece83fccaf0ae11d5a9e2bd8df380f04f0d3a8a134093ed7551a5f053cf80ac9",
+      "count": 1
+    },
+    {
+      "table": "containers",
+      "schema": "CREATE TABLE containers (\n\t\tid TEXT PRIMARY KEY,\n\t\taccount_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,\n\t\tcharacter_id TEXT REFERENCES characters(id) ON DELETE CASCADE,\n\t\tname TEXT NOT NULL,\n\t\tkind TEXT NOT NULL CHECK(kind IN ('equipped','inventory','backpack','vault','postmaster','lost_items')),\n\t\tcreated_at TEXT NOT NULL,\n\t\tupdated_at TEXT NOT NULL\n\t)",
+      "rows_sha256": "c742fc6a90d304450fc973bd18417daa96f45918ab230a2bc1c6c6432a63cdbc",
+      "count": 4
+    },
+    {
+      "table": "debug_events",
+      "schema": "CREATE TABLE debug_events (\n\t\tid INTEGER PRIMARY KEY AUTOINCREMENT,\n\t\towner_account_id TEXT REFERENCES accounts(id),\n\t\ttype TEXT NOT NULL,\n\t\tstatus TEXT NOT NULL CHECK(status IN ('queued','sent','failed')),\n\t\tsession_id TEXT NOT NULL DEFAULT '',\n\t\tpayload_json TEXT NOT NULL DEFAULT '{}',\n\t\tresult_json TEXT NOT NULL DEFAULT '{}',\n\t\tcreated_at TEXT NOT NULL,\n\t\tdispatched_at TEXT NOT NULL DEFAULT ''\n\t)",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "game_event_receipts",
+      "schema": "CREATE TABLE game_event_receipts (\n\t\tinstance_id TEXT NOT NULL REFERENCES game_instances(id) ON DELETE CASCADE,\n\t\tevent_id TEXT NOT NULL,\n\t\trevision BIGINT NOT NULL,\n\t\tPRIMARY KEY(instance_id,event_id)\n\t)",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "game_events",
+      "schema": "CREATE TABLE game_events (\n\t\tinstance_id TEXT NOT NULL REFERENCES game_instances(id) ON DELETE CASCADE,\n\t\trevision BIGINT NOT NULL,\n\t\tevent_json TEXT NOT NULL,\n\t\tPRIMARY KEY(instance_id, revision)\n\t)",
+      "rows_sha256": "6bba2d2147d8d78ebe0adda71580285b9e7fa1c64a02722c9153ff4fe3588bf1",
+      "count": 1
+    },
+    {
+      "table": "game_instances",
+      "schema": "CREATE TABLE game_instances (\n\t\tid TEXT PRIMARY KEY,\n\t\trevision BIGINT NOT NULL,\n\t\tstate_json TEXT NOT NULL,\n\t\tupdated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))\n\t)",
+      "rows_sha256": "1eb28d30576757dc3d575bad94de2f1ae95a64f78ce3fd06b3c0a02550587317",
+      "count": 1
+    },
+    {
+      "table": "game_participants",
+      "schema": "CREATE TABLE game_participants (\n instance_id TEXT NOT NULL REFERENCES game_instances(id) ON DELETE CASCADE,\n account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,\n character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,\n admitted_at_unix_milli BIGINT NOT NULL,\n active BIGINT NOT NULL CHECK(active IN (0,1)),\n PRIMARY KEY(instance_id,character_id))",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "imported_activity_access",
+      "schema": "CREATE TABLE imported_activity_access (\n character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,\n public_hash BIGINT NOT NULL, source_json TEXT NOT NULL, PRIMARY KEY(character_id,public_hash))",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "imported_progressions",
+      "schema": "CREATE TABLE imported_progressions (\n character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,\n public_hash BIGINT NOT NULL, source_json TEXT NOT NULL, PRIMARY KEY(character_id,public_hash))",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "imported_quest_history",
+      "schema": "CREATE TABLE imported_quest_history (\n character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,\n public_hash BIGINT NOT NULL, source_json TEXT NOT NULL, PRIMARY KEY(character_id,public_hash))",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "item_plugs",
+      "schema": "CREATE TABLE item_plugs (\n\t\tid INTEGER PRIMARY KEY AUTOINCREMENT,\n\t\titem_id TEXT NOT NULL REFERENCES items(id) ON DELETE CASCADE,\n\t\tsocket BIGINT NOT NULL,\n\t\tplug_hash BIGINT NOT NULL,\n\t\tenabled BIGINT NOT NULL DEFAULT 1 CHECK(enabled IN (0,1)),\n\t\tcreated_at TEXT NOT NULL,\n\t\tupdated_at TEXT NOT NULL,\n\t\tUNIQUE(item_id, socket)\n\t)",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "item_talent_state",
+      "schema": "CREATE TABLE item_talent_state(item_id TEXT PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE, state_json TEXT NOT NULL)",
+      "rows_sha256": "b419b2cfb346b0759afdbab3c50dafe9a737ebb54c9c4d0add7db19aee4340f5",
+      "count": 20
+    },
+    {
+      "table": "item_talent_upgrades",
+      "schema": "CREATE TABLE item_talent_upgrades (\n account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,\n request_id TEXT NOT NULL,\n character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,\n request_json TEXT NOT NULL,\n receipt_json TEXT NOT NULL,\n PRIMARY KEY(account_id,request_id))",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "item_visual_state",
+      "schema": "CREATE TABLE item_visual_state(item_id TEXT PRIMARY KEY REFERENCES items(id) ON DELETE CASCADE, state_json TEXT NOT NULL)",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "items",
+      "schema": "CREATE TABLE items (\n\t\tid TEXT PRIMARY KEY,\n\t\towner_account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,\n\t\tcharacter_id TEXT REFERENCES characters(id) ON DELETE SET NULL,\n\t\truntime_key_hex TEXT NOT NULL UNIQUE,\n\t\tpublic_hash BIGINT NOT NULL DEFAULT 0,\n\t\traw_bap_kind BIGINT NOT NULL,\n\t\tname TEXT NOT NULL,\n\t\tbucket TEXT NOT NULL,\n\t\tcontainer TEXT NOT NULL CHECK(container IN ('equipped','inventory','backpack','vault','postmaster','lost_items')),\n\t\tpower_level BIGINT NOT NULL DEFAULT 0,\n\t\tstack_count BIGINT NOT NULL DEFAULT 1,\n\t\tlocked BIGINT NOT NULL DEFAULT 0 CHECK(locked IN (0,1)),\n\t\tcreated_at TEXT NOT NULL,\n\t\tupdated_at TEXT NOT NULL\n\t)",
+      "rows_sha256": "f8ce800df026567cb0f92102c9ad8bf95ed7618a9b3a23276973569ece0936d5",
+      "count": 20
+    },
+    {
+      "table": "login_session_keys",
+      "schema": "CREATE TABLE login_session_keys (\n             token_hash TEXT PRIMARY KEY REFERENCES login_sessions(token_hash) ON DELETE CASCADE,\n             key_hex TEXT NOT NULL CHECK(length(key_hex)=32),\n             mac_key_hex TEXT NOT NULL CHECK(length(mac_key_hex)=32))",
+      "rows_sha256": "81fe55986ec42c58300bc59957b4a1c67a08a9d2ac73de5045f83dd1e77c5775",
+      "count": 6
+    },
+    {
+      "table": "login_sessions",
+      "schema": "CREATE TABLE login_sessions (\n token_hash TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,\n expires_ms BIGINT NOT NULL)",
+      "rows_sha256": "e0e8fab2f46eca115b04687ac1e29949e4893aaf5957ea11d6da75f2a0b7c246",
+      "count": 6
+    },
+    {
+      "table": "native_activity_results",
+      "schema": "CREATE TABLE native_activity_results (\n instance_id TEXT NOT NULL REFERENCES game_instances(id) ON DELETE CASCADE,\n character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,\n account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,\n request_json TEXT NOT NULL,\n prepared_json TEXT NOT NULL,\n receipt_json TEXT,\n PRIMARY KEY(instance_id,character_id))",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "quest_acquisitions",
+      "schema": "CREATE TABLE quest_acquisitions (\n character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,\n quest_hash BIGINT NOT NULL,\n policy_id TEXT NOT NULL,\n receipt_json TEXT NOT NULL,\n PRIMARY KEY(character_id,quest_hash))",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "quest_fact_receipts",
+      "schema": "CREATE TABLE quest_fact_receipts (\n character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,\n event_id TEXT NOT NULL,\n request_json TEXT NOT NULL,\n receipt_json TEXT NOT NULL,\n PRIMARY KEY(character_id,event_id))",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "quest_loot_allocations",
+      "schema": "CREATE TABLE quest_loot_allocations (\n character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,\n allocation_id BIGINT NOT NULL,\n instance_id TEXT NOT NULL REFERENCES game_instances(id) ON DELETE CASCADE,\n lifetime_id TEXT NOT NULL,\n slot BIGINT NOT NULL,\n binding_json TEXT NOT NULL,\n pickup_json TEXT,\n PRIMARY KEY(character_id,allocation_id))",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "quest_loot_counters",
+      "schema": "CREATE TABLE quest_loot_counters (\n character_id TEXT PRIMARY KEY REFERENCES characters(id) ON DELETE CASCADE,\n next_allocation_id BIGINT NOT NULL)",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "quest_loot_pickups",
+      "schema": "CREATE TABLE quest_loot_pickups (\n account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,\n request_id TEXT NOT NULL,\n character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,\n request_json TEXT NOT NULL,\n receipt_json TEXT NOT NULL,\n PRIMARY KEY(account_id,request_id))",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "quest_progress",
+      "schema": "CREATE TABLE quest_progress (\n\t\truntime_key_hex TEXT PRIMARY KEY REFERENCES items(runtime_key_hex) ON DELETE CASCADE,\n\t\tcharacter_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,\n\t\tdefinition_json TEXT NOT NULL,\n\t\tvalues_json TEXT NOT NULL,\n\t\trevision BIGINT NOT NULL CHECK(revision > 0),\n\t\tupdated_at TEXT NOT NULL,\n\t\tpolicy_version TEXT NOT NULL DEFAULT ''\n\t)",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "quest_progress_events",
+      "schema": "CREATE TABLE quest_progress_events (\n\t\truntime_key_hex TEXT NOT NULL REFERENCES quest_progress(runtime_key_hex) ON DELETE CASCADE,\n\t\tevent_id TEXT NOT NULL,\n\t\trequest_json TEXT NOT NULL,\n\t\tPRIMARY KEY(runtime_key_hex, event_id)\n\t)",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "quest_purchase_requests",
+      "schema": "CREATE TABLE quest_purchase_requests (\n account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,\n request_id TEXT NOT NULL,\n character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,\n request_json TEXT NOT NULL,\n receipt_json TEXT NOT NULL,\n PRIMARY KEY(account_id,request_id))",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "quest_reward_claims",
+      "schema": "CREATE TABLE quest_reward_claims (\n character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,\n step_hash BIGINT NOT NULL,\n runtime_key_hex TEXT NOT NULL,\n receipt_json TEXT NOT NULL,\n PRIMARY KEY(character_id,step_hash)\n )",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "quest_vendor_requests",
+      "schema": "CREATE TABLE quest_vendor_requests (\n account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,\n request_id TEXT NOT NULL,\n character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,\n request_json TEXT NOT NULL,\n receipt_json TEXT NOT NULL,\n PRIMARY KEY(account_id,request_id))",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "resource_sequences",
+      "schema": "CREATE TABLE resource_sequences (\n\t\tsession_id TEXT NOT NULL REFERENCES activity_sessions(id) ON DELETE CASCADE,\n\t\tparent_type BIGINT NOT NULL,\n\t\tparent_key_hex TEXT NOT NULL,\n\t\tnext_sequence BIGINT NOT NULL,\n\t\tPRIMARY KEY(session_id, parent_type, parent_key_hex)\n\t)",
+      "rows_sha256": "100188c87b21ed17334639a517ed97fdf5cf52176b4ecbe69ef40ac492fa230c",
+      "count": 9
+    },
+    {
+      "table": "reward_progression_layouts",
+      "schema": "CREATE TABLE reward_progression_layouts (\n character_id TEXT PRIMARY KEY REFERENCES characters(id) ON DELETE CASCADE,\n entry_count BIGINT NOT NULL CHECK(entry_count > 0 AND entry_count <= 127)\n )",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "reward_progressions",
+      "schema": "CREATE TABLE reward_progressions (\n\t\tcharacter_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,\n\t\tslot BIGINT NOT NULL CHECK(slot >= 0 AND slot < 127),\n\t\tvalue0 BIGINT NOT NULL CHECK(value0 >= 0 AND value0 <= 2147483647),\n\t\tvalue1 BIGINT NOT NULL CHECK(value1 >= 0 AND value1 <= 2147483647),\n\t\tvalue2 BIGINT NOT NULL CHECK(value2 >= 0 AND value2 <= 2147483647),\n\t\tPRIMARY KEY(character_id,slot)\n\t)",
+      "rows_sha256": "09f39b8057ce31c4c6f353472834033b32de2c246402751287dfb487ab6d6837",
+      "count": 1
+    },
+    {
+      "table": "rpcn_identities",
+      "schema": "CREATE TABLE rpcn_identities (\n issuer TEXT NOT NULL, user_id TEXT NOT NULL, account_id TEXT NOT NULL REFERENCES accounts(id),\n PRIMARY KEY(issuer,user_id), UNIQUE(issuer,account_id))",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "runtime_key_high_water",
+      "schema": "CREATE TABLE runtime_key_high_water (\n\t\tresource_type BIGINT PRIMARY KEY CHECK(resource_type IN (2,6)),\n\t\tlast_key BIGINT NOT NULL CHECK(\n\t\t\t(resource_type=2 AND last_key BETWEEN 2305843009213693952 AND 3458764513820540927) OR\n\t\t\t(resource_type=6 AND last_key BETWEEN 6917529027641081856 AND 8070450532247928831))\n\t)",
+      "rows_sha256": "f8e0d0f1c4321f22218cb58cf8b45a0fd9a71a82a0a9a5abada1be72cdaf1cb7",
+      "count": 2
+    },
+    {
+      "table": "schema_migrations",
+      "schema": "CREATE TABLE schema_migrations (version BIGINT PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT NOT NULL)",
+      "rows_sha256": "eb23de145f02c09eb67d4f8a89ab96d69faa8e597a1620d77bbd0d78441a9017",
+      "count": 22
+    },
+    {
+      "table": "selected_item_references",
+      "schema": "CREATE TABLE selected_item_references (\n\t\tcharacter_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,\n\t\truntime_key_hex TEXT NOT NULL REFERENCES items(runtime_key_hex) ON DELETE CASCADE,\n\t\traw_bap_kind BIGINT NOT NULL,\n\t\tslot BIGINT NOT NULL,\n\t\tselected_count BIGINT NOT NULL DEFAULT 0,\n\t\tmeta0 BIGINT,\n\t\tmeta1 BIGINT,\n\t\tmeta2 BIGINT,\n\t\tsource TEXT NOT NULL DEFAULT '',\n\t\tcreated_at TEXT NOT NULL,\n\t\tupdated_at TEXT NOT NULL,\n\t\tPRIMARY KEY(character_id, runtime_key_hex)\n\t)",
+      "rows_sha256": "bfde83a6c95df1c6aa39707d6a9cfba88a26d98e92a6c062a4d0d28813892ae2",
+      "count": 20
+    },
+    {
+      "table": "sqlite_sequence",
+      "schema": "CREATE TABLE sqlite_sequence(name,seq)",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "vendor_purchases",
+      "schema": "CREATE TABLE vendor_purchases (\n account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,\n request_id TEXT NOT NULL,\n character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,\n consumed_key TEXT NOT NULL UNIQUE,\n granted_key TEXT NOT NULL UNIQUE,\n receipt_json TEXT NOT NULL,\n PRIMARY KEY(account_id,request_id))",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    },
+    {
+      "table": "weekly_award_claims",
+      "schema": "CREATE TABLE weekly_award_claims (\n character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE,\n policy_slot TEXT NOT NULL,\n period_start BIGINT NOT NULL,\n PRIMARY KEY(character_id,policy_slot)\n)",
+      "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "count": 0
+    }
+  ],
+  "all_tables_and_schema_equal": true,
+  "checkpoint": [
+    [
+      "titan-light8",
+      "crotas-end",
+      1793091600,
+      4
+    ]
+  ],
+  "integrity": "ok",
+  "foreign_key_errors": 0,
+  "original_launchers": {
+    "start-server.sh": {
+      "sha256": "a9ea1686e5b596c39cb818e90cb8ba1d31e22e82cbb0082bf13003dff3d7c10c",
+      "bytes": 971
+    },
+    "start-game.sh": {
+      "sha256": "7c2f62d8a4a19aba0fea09bdd7b229041a02c339578575b1592920218d44f9cc",
+      "bytes": 475
+    }
+  },
+  "trial_launchers": {
+    "start-server.sh": "26a96807bc3ea7c19e57b24645f142aafb011c9670421d67d4aaf655c9f528e2",
+    "start-game.sh": "e74f7e0360d65bb1d14cddb4259838ca569c036cdfbb97661a4dacd9a2b973c4"
+  },
+  "profile_before": {
+    "client/rpcs3/games.yml": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "client/rpcs3/rpcn.yml": "d3e560a28084162c6829aee6c129c1a783ca201dbe5ba3e39dcbcb1d29900f51",
+    "client/rpcs3/config.yml": "a2619d4a7d1ef095c972aed2da553934beb7e3c4aa962a13d90b790f52325dcc",
+    "client/rpcs3/gem.yml": "e3ae2f123a8179b8b41825ed78ebf02aed881ce6d6f45b88e3f733a445bb37a6",
+    "client/rpcs3/ipc.yml": "57de55dd11761ffb941713168e8a0a8cf2eddccd79b588c72ef03691bd7865fb",
+    "client/rpcs3/players_history.yml": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "client/rpcs3/gem_mouse.yml": "f4f330f0a3cd39701c691bbf17e9450be2e9508947495f73f1eef4cf3873fa0f",
+    "client/rpcs3/gem_real.yml": "1966aeb9d8bd5c541cb3953f9a632a2b02890e8e18c8420ec4313a667590ea90",
+    "client/rpcs3/recording.yml": "57b19830e42b374697e617ae19cfb79c654b5d6065e7f1881bb5bf7a2a8e585f"
+  },
+  "no_semantic_requests": true,
+  "no_fixture_mutation": true,
+  "preserved_unused001": true
+}

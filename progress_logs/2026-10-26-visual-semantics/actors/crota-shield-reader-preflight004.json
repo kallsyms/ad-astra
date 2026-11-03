@@ -1,0 +1,124 @@
+{
+  "native_access": false,
+  "write_api_available": false,
+  "actual_extracted_contract": {
+    "entity": 2164843638,
+    "damage": 2164843704,
+    "definition_offset": 2168,
+    "pools": 5,
+    "body": 0,
+    "offsets": [
+      1200,
+      1204,
+      1208,
+      1212,
+      1216,
+      1284,
+      1324,
+      1364,
+      1404,
+      1444
+    ],
+    "guards": {
+      "652": 5,
+      "656": 528,
+      "1184": 5,
+      "1188": 2155882719,
+      "1192": 0,
+      "1196": 0,
+      "692": 5,
+      "696": 536,
+      "1232": 5,
+      "1236": 2155883569,
+      "1240": 0,
+      "1244": 0
+    },
+    "sections": [
+      {
+        "name": 1845389165,
+        "kind": 0,
+        "pool": 0
+      },
+      {
+        "name": 1161967626,
+        "kind": 1,
+        "pool": 1
+      },
+      {
+        "name": 1238023944,
+        "kind": 4,
+        "pool": 2
+      },
+      {
+        "name": 2343408966,
+        "kind": 4,
+        "pool": 3
+      },
+      {
+        "name": 1100754030,
+        "kind": 4,
+        "pool": 4
+      }
+    ],
+    "entity_sha256": "9b56649536fd045a3d961bc2cfb4f8106a4f76fd46b480db3240e5b5c9cceec6",
+    "damage_sha256": "3cca703cba72d6e919006ab9acf9e543b4bdaa3bd2769ebd679b2fd222e0253e"
+  },
+  "cases": [
+    {
+      "case": "ordinary-fraction-evolution",
+      "passed": true,
+      "reason": "qualified evolving read-only sample",
+      "pool_reads": 1,
+      "catalog_reads": 2,
+      "final_process_guards": 1
+    },
+    {
+      "case": "pending-authority",
+      "passed": true,
+      "reason": "controller registry resource or sensor reference changed",
+      "pool_reads": 1,
+      "catalog_reads": 2,
+      "final_process_guards": 0
+    },
+    {
+      "case": "generation-change",
+      "passed": true,
+      "reason": "Crota controller/allocation/generation changed; stop attribution",
+      "pool_reads": 1,
+      "catalog_reads": 2,
+      "final_process_guards": 0
+    },
+    {
+      "case": "late-scene-change",
+      "passed": true,
+      "reason": "actual shared Moon Current32 required",
+      "pool_reads": 1,
+      "catalog_reads": 2,
+      "final_process_guards": 0
+    },
+    {
+      "case": "late-process-change",
+      "passed": true,
+      "reason": "emulator lifetime changed",
+      "pool_reads": 1,
+      "catalog_reads": 2,
+      "final_process_guards": 1
+    },
+    {
+      "case": "late-damage-destination",
+      "passed": true,
+      "reason": "damage destination changed after controller reads",
+      "pool_reads": 1,
+      "catalog_reads": 2,
+      "final_process_guards": 1
+    },
+    {
+      "case": "late-damage-header",
+      "passed": true,
+      "reason": "damage identity changed after controller reads",
+      "pool_reads": 1,
+      "catalog_reads": 2,
+      "final_process_guards": 1
+    }
+  ]
+}

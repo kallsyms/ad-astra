@@ -1,0 +1,14 @@
+{
+  "format_version": 1,
+  "status": "built_not_yet_live",
+  "source_baseline_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "binary_sha256": "9762678a8f4280cf013479ac32b83d7f16471cae73c51fbce909538f3ac044f8",
+  "previous_binary_sha256": "4f568274f81d2d8436fc0d14dec26fcb1c42916bb3cf4dda27df359c814a6822",
+  "baseline_binary_sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+  "source_files": {
+    "visual_semantics_probe_fixture.go": "b90072486f06a0414725a17fad48616b83af041348b341a3d005537b892f80cd",
+    "visual_semantics_actor_cold_fixture.go": "3e126f2baf42bd660adf342ba94adee90efa26645b41eb01958e0a217fd6c49f"
+  },
+  "build_command": "GOTOOLCHAIN=go1.26.3 GOMAXPROCS=2 go build -p 2 -o actors/bin/d1-v2-server-actor-probe-build4 ./v2/cmd/d1-v2-server",
+  "cold_scope": "Only disabled positive-generation default eligible ActorSensorState on visited current local80800868/808005d9 F2 with typed zero-demand parent. Exact current/occurrence/epoch and parent required; queued writer rechecks target still absent and unchanged parent. External authored-parent linkage/native absence/native ACK are separately required. No fake sensed state, no HTTP API."
+}

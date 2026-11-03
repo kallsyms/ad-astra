@@ -1,0 +1,66 @@
+{
+  "id": "fresh-Guardian-native-creation009",
+  "status": "scoped_production_recipe_fix_verified_native",
+  "problem": "Fresh Guardian grant storedPower5 was copied to native creation5 while required stayed0; independent retail grant is creation1/required1/quality0.",
+  "change": "Explicit typed NativeCreation parameters initialize new native talent state through the shared grant primitive. Guardian recipe1/1/0 is separate from storedPower5; existing same-kind saved state and unspecified grant callers retain their prior policy.",
+  "source_patch": "production003.patch",
+  "source_hashes": "source-after003.json",
+  "current_production_input_manifest": "current-production-manifest003.json",
+  "tests": {
+    "execution": "execution003.json",
+    "passed_top_level": 8,
+    "passed_including_subtests": 11,
+    "full_native_grant_vs_independent_retained_body": "SHA-pinned155B excerpt after identity normalization",
+    "initial_capture_fixture_staging_failure_preserved": "execution002.json",
+    "PostgreSQL": "Not run; no readily available configured service. SQLite focused DB behavior passed.",
+    "full_CI": "Not claimed; no commit/push."
+  },
+  "binary": {
+    "sha256": "d40389d8f2eff53a74a9eb5f3f196e266c289f0306ee617e7e01906b76853c63",
+    "build_receipt": "server-build009.json",
+    "source_overlay": "/tmp/d1-power-origin001/overlay003.json"
+  },
+  "fixture": {
+    "host": "a3950x",
+    "namespace": 252,
+    "RPCN_row": 1,
+    "client_container": "d1-equipment-publicslots004-subject",
+    "native_pid": 7808,
+    "server_container": "d1-equipment-native-creation009b-server",
+    "server_id": "778feb56e5f6081bc58b10dd1ba3dd21c87d3b93e51f162c4f745bbb21e204f1",
+    "DB": "/home/nickgregory/d1-visual-semantics-20261026/equipment/publicslots001/server/native-creation009.sqlite",
+    "seed": "guardian-intro, one unarmed level1/Light0 Titan;13initialitems",
+    "original_character_DB": "session008.sqlite preserved; original owned server stopped/PID0",
+    "setup": "Private DB display name aligned to profile/prior actual self-lookup, no values exported. Single subject binding. Initial unused-pair-binding/trace-path refusals retained; seed was not repeated."
+  },
+  "runtime": {
+    "NAS": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/power-origin001/runtime009",
+    "trace": "server/trace009b/decrypted_bap.jsonl",
+    "route": "tools/input_examples/routes/guardian_first_weapon.json",
+    "route_result": "24guardedhops passed in351.27593064308167s; no mission completion",
+    "assists": "Existing measured guarded travel plus ordinary trigger approach/pickup and R1; no enemy/mission-sensor writes or vitality/super assists",
+    "pickup_frame": 1495,
+    "publication_frame": 1497,
+    "key": "61cc56f69051ad17",
+    "native_creation_required_quality": [
+      1,
+      1,
+      0
+    ],
+    "stored_power": 5,
+    "identity_normalized_complete_native_body_equals_retail": true,
+    "visible_firing": "Original rifle_pickup25 then rifle_fire24 loaded ammunition;reserve293held",
+    "originals": "selected-originals009.json",
+    "independent_native_minimization": "native-proof009.json",
+    "controller_state": "Route helper completed; owned native remains healthy in Character menu."
+  },
+  "remaining_gaps": [
+    "Primary category remains locked after this legitimate pickup; exact discovery failure separately documented in discovery-gap009.json. No tooltip Attack claim.",
+    "Other real grant origins remain in grant-fallback-audit003.json; no generalized Power/creation formula or all-item default.",
+    "Actual CreateCharacter starter recipe is a separate next fix; this live fixture used the captured intro seed.",
+    "No whole-mission completion, global rendering pass or server-stored retail Power scalar claim."
+  ],
+  "supporting_source": "authored-source004.json",
+  "canonical_decoder_patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "deployed_game_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json"
+}

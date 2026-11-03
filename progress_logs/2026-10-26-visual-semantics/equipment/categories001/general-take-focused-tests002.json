@@ -1,0 +1,19 @@
+{
+  "args": [
+    "go",
+    "test",
+    "-overlay=/tmp/d1-general-vault-take001/overlay002.json",
+    "-p",
+    "2",
+    "./v2/internal/bap",
+    "-run",
+    "Test(NativeGeneralVaultTake|APIInventory|APIMembership|GeneratedCompletion|GeneratedMutationDenials|NativeTalentUpgrade|NativeRelicSwap)",
+    "-count=1"
+  ],
+  "returncode": 0,
+  "seconds": 27.163285732269287,
+  "dependency_files": 2170,
+  "dependency_mismatches": 0,
+  "stdout_sha256": "96c652d51d92fa5bbc273cb06a89f7aa2b6106866286c5fe26551ea753256d5c",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

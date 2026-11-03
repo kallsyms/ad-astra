@@ -1,0 +1,145 @@
+package bap
+
+// Private continuation of the actual closed064 instance. This does not grant a
+// Director checkpoint, dispatch earned events again or change the saved state.
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"net"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+const visualLairEarnedID = "devils-lair-55f2a0fe5d970870c31af970707c9e09"
+const visualLairEarnedOwner = "pair-leader/pair-leader:generated-destination:titan-light8"
+const visualLairEarnedSHA = "9eb5951a913c113c0171501fbc326a24d14b20756daca8167e1b547b52b6b1b2"
+
+func visualLairOwnedPeer(s *Session) bool {
+	if s == nil || s.server == nil || s.server.Store == nil {
+		return false
+	}
+	host, _, err := net.SplitHostPort(s.remote)
+	return err == nil && host == "172.30.254.20" &&
+		s.server.LocalAccountBindings[host] == "pair-leader"
+}
+
+func visualLairEarnedState(snapshot game.Snapshot) error {
+	state := snapshot.State
+	if snapshot.ID != visualLairEarnedID || snapshot.Owner != visualLairEarnedOwner ||
+		snapshot.Activity != "devils-lair" || snapshot.ActivityHash != devilsLairHash ||
+		state["phase"] != "refinery_wave_1" || state["scene"] != "refinery" ||
+		state["stage"] != "1a" || state["ready"] != true || state["interrupted"] != false {
+		return fmt.Errorf("exact reached Refinery first-wave state required")
+	}
+	return nil
+}
+
+// Called after the normal owner/selection is resolved, before OpenDefinition.
+// OpenDefinition still checks owner, activity/hash and command capabilities.
+func visualLairContinuationID(ctx context.Context, s *Session, kind, id, owner string) (string, error) {
+	if kind != "devils-lair" || !visualLairOwnedPeer(s) {
+		return id, nil
+	}
+	if owner != visualLairEarnedOwner {
+		return "", fmt.Errorf("private earned continuation owner differs")
+	}
+	raw, err := s.server.Store.LoadGameState(ctx, visualLairEarnedID)
+	if err != nil {
+		return "", err
+	}
+	sum := sha256.Sum256(raw)
+	if hex.EncodeToString(sum[:]) != visualLairEarnedSHA {
+		return "", fmt.Errorf("unmodified actual064 persisted snapshot required")
+	}
+	var snapshot game.Snapshot
+	if err := json.Unmarshal(raw, &snapshot); err != nil {
+		return "", err
+	}
+	if err := visualLairEarnedState(snapshot); err != nil {
+		return "", err
+	}
+	return visualLairEarnedID, nil
+}
+
+func visualLairContinuationActivity(s *Session) (*activityInstance, error) {
+	main := s.associatedMain()
+	if main == nil {
+		return nil, fmt.Errorf("earned continuation lacks associated main")
+	}
+	activity := main.missionInstance()
+	if activity == nil || activity.id != visualLairEarnedID || activity.game == nil {
+		return nil, fmt.Errorf("actual earned instance was not reopened")
+	}
+	activity.mu.Lock()
+	defer activity.mu.Unlock()
+	if activity.retired {
+		return nil, fmt.Errorf("earned continuation instance retired")
+	}
+	if err := visualLairEarnedState(activity.game.Snapshot()); err != nil {
+		return nil, err
+	}
+	return activity, nil
+}
+
+// This is a private initial load, not a persisted Director checkpoint ordinal.
+func visualLairContinuationDefinition(s *Session, selection DirectorSelection, identity SelectedAccountJoinIdentity, definition *ActivityGlobalDefinition) error {
+	if selection != devilsLairActivity || !visualLairOwnedPeer(s) {
+		return nil
+	}
+	if identity.AccountKey != 0x400000001abad13f || identity.CharacterKey != 0x2000000021f35ec8 {
+		return fmt.Errorf("earned continuation selected account/character differs")
+	}
+	if _, err := visualLairContinuationActivity(s); err != nil {
+		return err
+	}
+	definition.InitialInsertion = 152
+	definition.InitialSpawnHash = EmptyDefinitionHash
+	definition.InitialLoad = InitialActivityLoadIdle
+	return nil
+}
+
+// Reconstruct the normal owned scene authorities before initial serialization.
+// The game snapshot itself is untouched. Per-player token/input commands have
+// no State and remain with ordinary player startup rather than being fabricated.
+func visualLairContinuationCore(s *Session, core *selectedAccountCore) error {
+	if core.Selection != devilsLairActivity || !visualLairOwnedPeer(s) || core.Role != SelectedAccountPrimaryStream {
+		return nil
+	}
+	if _, err := visualLairContinuationActivity(s); err != nil {
+		return err
+	}
+	scene, err := destinationPackageScene("devils-lair", 152)
+	if err != nil {
+		return err
+	}
+	if err := core.initializeDevilsLairScene(scene); err != nil {
+		return err
+	}
+	life, supported, err := devilsLairSceneEntryLifetime(scene, initialActivityLifetimeState(ActivityLifetimeInitial))
+	if err != nil || !supported {
+		return fmt.Errorf("source-defined Refinery entry lifetime unavailable: %v", err)
+	}
+	core.MissionAuthority[core.lifetimeSensorKey()] = life
+	for _, effect := range []string{"objective.activate/devils_lair_defend_barrier", "encounter.activate/devils_lair_refinery_1a"} {
+		commands, err := devilsLairEffectCommands(effect)
+		if err != nil {
+			return err
+		}
+		for _, command := range commands {
+			if command.State == nil {
+				continue
+			}
+			key, err := command.sensorKey("devils-lair")
+			if err != nil {
+				return err
+			}
+			if _, _, err := core.applyMissionSensorCommand(key, command.State, command.Restart, core.MissionClock, command.Cinematic); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}

@@ -52,7 +52,7 @@ func TestCityArrivalAVWrittenLoadWaitsForCurrentAcknowledgement(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				if movie.Phase == CinematicPlaying {
+				if movie.Revision == cinematicStartRevision {
 					if movie.Unknown00 != int32(sequence-1) {
 						t.Fatal("fly-in activation lost its actual publication clock")
 					}
@@ -68,7 +68,7 @@ func TestCityArrivalAVWrittenLoadWaitsForCurrentAcknowledgement(t *testing.T) {
 		if err := s.handleSelectedAccount(ctx, Plaintext{Payload: input.Marshal()}); err != nil {
 			t.Fatal(err)
 		}
-		if count, _ := playing(); count != 0 || core.City.Movies[1].Phase != CinematicIdle {
+		if count, _ := playing(); count != 0 || core.City.Movies[1].Revision != cinematicInitialRevision {
 			t.Fatal("written load/unrelated traffic started fly-in before its current C24")
 		}
 	}

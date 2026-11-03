@@ -1,0 +1,104 @@
+"""Recheck the completed offline review against its committed source baseline."""
+from collections import Counter
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+from urllib.parse import unquote
+
+ROOT = Path('progress_logs/2026-10-23-reconstruction-convergence')
+BASELINE = '321cf163fb99358d50f82d9c91bd3ecb969d6843'
+
+
+def write(name, value):
+    (ROOT / name).write_text(json.dumps(value, indent=2, sort_keys=True) + '\n')
+
+
+ledger = json.loads((ROOT / 'coordination.json').read_text())
+assert len(ledger['activities']) == 59
+assert all(a['state'] == 'accepted' for a in ledger['activities'])
+counts = Counter()
+activities = []
+for activity in ledger['activities']:
+    path = ROOT / activity['kind'] / 'decisions.json'
+    data = json.loads(path.read_text())
+    decisions = data['decisions']
+    classified = Counter(d['classification'] for d in decisions)
+    counts.update(classified)
+    activities.append({
+        'kind': activity['kind'], 'category': activity['category'],
+        'owner': activity['owner'], 'decisions': len(decisions),
+        'classifications': dict(classified),
+        'report': activity['kind'] + '/README.md',
+        'decisions_sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+    })
+assert not counts.get('proposed-reversal', 0)
+write('comparison.json', {
+    'baseline': BASELINE, 'activities': activities,
+    'activity_count': len(activities), 'decision_count': sum(counts.values()),
+    'classifications': dict(counts), 'accepted_production_reversals': 0,
+    'production_changes': 0,
+    'evidence_correction_scopes': {
+        'prior_documentation': ['devils-lair/DL3-5', 'wolves-gambit/WG3-6'],
+        'prior_evidence': ['gardens-spire/GS3-1', 'wolves-gambit/WG3-5'],
+        'current_review_premise': ['echo-chamber/EC3-4'],
+    },
+    'limits': 'Bounded retained-evidence review; corroborated does not mean complete retail fidelity. Unknowns remain unknown. No new native playback acceptance.',
+})
+
+source_paths = ['internal', 'v2', 'tools', 'testdata', 'go.mod', 'go.sum', '.github/workflows/ci.yml']
+source_diff = subprocess.check_output([
+    'git', 'diff', '--name-only', BASELINE, '--', *source_paths,
+], text=True).splitlines()
+untracked_source = subprocess.check_output([
+    'git', 'ls-files', '--others', '--exclude-standard', '--', *source_paths,
+], text=True).splitlines()
+assert not source_diff and not untracked_source
+manifest = json.loads(gzip.decompress(Path(
+    'progress_logs/2026-10-23-mission-second-pass/integration-final/tested-source-manifest.json.gz'
+).read_bytes()))
+pins = json.loads(Path(
+    'progress_logs/2026-10-23-mission-second-pass/integration-final/local-overlay-manifest.json'
+).read_text())
+changed = [p for p in pins if hashlib.sha256(Path(p).read_bytes()).hexdigest() != manifest[p]]
+assert not changed
+
+json_files = list(ROOT.rglob('*.json'))
+for path in json_files:
+    json.loads(path.read_text())
+missing_links = []
+link_count = 0
+for path in ROOT.rglob('*.md'):
+    for target in re.findall(r'\]\(([^\n)]+)\)', path.read_text()):
+        target = target.strip('<>').split('#')[0]
+        if not target or '://' in target or target.startswith('mailto:'):
+            continue
+        link_count += 1
+        if not (path.parent / unquote(target)).exists():
+            missing_links.append({'source': str(path), 'target': target})
+assert not missing_links, missing_links
+subprocess.run(['git', 'diff', '--check'], check=True)
+notes = subprocess.check_output(['git', 'diff', '--name-only', BASELINE], text=True).splitlines()
+assert sorted(notes) == sorted([
+    'notes/devils-lair-runtime.md', 'notes/gardens-spire-mission.md',
+    'notes/wolves-gambit-mission.md',
+])
+write('validation.json', {
+    'baseline': BASELINE,
+    'source_changes': source_diff, 'untracked_source': untracked_source,
+    'tested_source_pins_checked': len(pins), 'tested_source_pin_changes': changed,
+    'json_files_parsed': len(json_files), 'relative_links_checked': link_count,
+    'missing_relative_links': missing_links, 'git_diff_check': 'pass',
+    'current_note_sha256': {p: hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in notes},
+    'inherited_validation': {
+        'report': '../2026-10-23-mission-second-pass/integration-final/README.md',
+        'go_cases_passed': 11137, 'go_cases_skipped': 2, 'server_build': 'pass',
+        'test_only_lint_successor_cases_passed': 198, 'staticcheck_v0.8.1': 'pass',
+        'rerun_full_suite': False,
+    },
+    'new_execution': 'Spire report-only production decoder overlay; 1942 original inputs, 359 pilot records, zero malformed. Immutable seed unchanged. Not a serving or gameplay test.',
+    'rpcs3_run': False, 'push': False,
+})
+print(json.dumps({'activities': len(activities), 'decisions': sum(counts.values()), 'classifications': dict(counts), 'source_pins': len(pins), 'links': link_count}))

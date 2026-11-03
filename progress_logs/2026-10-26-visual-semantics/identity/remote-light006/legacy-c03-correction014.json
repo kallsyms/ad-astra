@@ -1,0 +1,20 @@
+{
+  "status": "focused/native checks and single corrected build passed; bounded retry authorized",
+  "prior_zero_write": "runtime001-zero-write-result.json",
+  "mistake": "The initial private guard reused the pre-v3 generated-lease requirement; actual Tower service-select uses bindTowerStream, not the generated lease issuer. No Light publication occurred.",
+  "qualified_precedent": "environment/shared-tower/legacy-admission-source-review.json and environment_pair_controls.go.legacy-v3.txt",
+  "correction": "Only peer snapshot now validates current service token and route-specific retained main C03 token/connection when lease absent. Existing generated branch validates matching owned lease. Selection, participation, generation, account/character, Current24/epochs, room/slots/Ready/Started and final writer guards retained. No production policy edits.",
+  "source_hashes": {
+    "private_scope_v2.go.tmpl": "141e2c9448dfe6e9bd9e9cbe332af51e8af0698201b5b860bef017a44bee4865",
+    "private_fixture_test_v2.go.tmpl": "c3f9f6f6a51206af6b5a7a27939209110c0a286b5fc143585e261114348e8ebc",
+    "legacy-c03-correction014.patch": "b5f5d4433d3487b6bc93df1c53392e4cfbdf380fb5ee8c12567936c9d5898540",
+    "runtime_batch.py": "45a718a8fae1f1a22fe024da4ce0044c42b9336131050a462f9584dd7354fca1"
+  },
+  "checks": {
+    "focused": "source/focused-legacy-checks011.log:5top tests pass; actual async8/42/8/cleanup uses lease-absent C03; legacy+generated refusal cases retained",
+    "native": "native-writer-legacy013.json:4writer records, soleLightbits152/156,fullbodyrestore",
+    "build": "build-legacy-receipt012.json"
+  },
+  "binary_sha256": "69c60a90be832f6107199ff7379591f5e86c128f7da8119751d14907a878ad59",
+  "runtime_boundary": "Both clients/server stopped/restored. Fresh repeat002 DB/trace/controls next; original runtime001 remains sealed and no status promotion."
+}

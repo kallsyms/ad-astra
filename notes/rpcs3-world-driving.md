@@ -7,6 +7,15 @@ menu inputs with OCR checkpoints and a fresh in-world camera gate.
 Remote Linux testing uses a dedicated Xvfb display
 inside an owned GPU container; local Mac RPCS3 must remain headless.
 
+For a dedicated Linux/Xvfb trial, pass `--full-screen` explicitly to screenshot,
+cursor, and feedback-flow commands, including
+`tools/rpcs3ctl.py flow <flow.yml> --output-dir <trial-directory> --full-screen`.
+Without it, the screenshot stage can refuse unavailable window bounds after
+earlier controller steps have already run. This is an invocation failure, not
+evidence of a stalled emulator. Inspect the saved partial flow and current
+screen, then continue from that state rather than replaying completed inputs.
+Only use full-display capture on the trial's dedicated display.
+
 On a3950x, the current shared base is
 `/home/nickgregory/d1-shared-runtime/current-ps3-1.24`: bind `config-lower` to
 `/config-lower` and `bin/rpcs3` to `/run/rpcs3`, both read-only. The
@@ -28,11 +37,111 @@ Cloning a container's Config, HostConfig and mounts does not copy packages
 installed in its writable layer. Before booting each new client, verify that
 the Python interpreter used by its actual cursor, screenshot, route and flow
 commands can import `PIL` and `yaml`; use the standard tooling environment.
+For an NVIDIA donor, preserve its Docker `HostConfig.DeviceRequests` as well
+as device nodes and environment variables. Device nodes alone do not reproduce
+`--gpus all`; an incomplete clone can lose Vulkan support and fail while
+falling back to OpenGL. Verify the intended renderer is available inside the
+actual client container after its owned Xvfb/display is running and before
+starting the game. A probe in a plain container without that display is not
+equivalent to the working RPCS3 launch environment; NVML visibility alone also
+does not establish graphics readiness.
+
+In the root-user NVIDIA `95d8` container recipes, the driver also writes
+`/root/.cache/nvidia/GLCache`. The RPCS3 profile and compiled-cache RAM mounts
+did not cover this path: closed actor014 and Source1327 accumulated about
+54 MB and 69 MB there in their Docker writable layers. Before creating a new
+trial, inspect its actual per-process cache path and bind it to that trial's
+owned RAM storage; retain a verified NAS copy when closing the trial. Preserve
+the runtime settings and leave active containers unchanged. This observed path
+does not establish another UID's cache path or AMD behavior. The
+[growth inspection](../progress_logs/2026-10-26-visual-semantics/actors/squad-placement-visible005/upper-growth078.json)
+and [closed-cache retention receipt](../progress_logs/2026-10-26-visual-semantics/actors/squad-placement-visible005/container-reclaim081.json)
+record the exact scope.
+
+The closed `actors/f4-immediate001` SSD `dev_hdd1` bootstrap duplicate was
+archived and reclaimed after both successor owners verified independent RAM
+copies of all17 files. Its old profile path is no longer a complete bootstrap
+donor. Restore the exact members into a new owned profile from the
+[retention map](../progress_logs/2026-10-26-visual-semantics/actors/squad-placement-visible005/reclaim106.json)
+before reuse; the canonical game source and actual trial DB were retained.
+
+The validated Linux launch recipe sets `ulimit -s 65536` in the **same shell**
+that then runs `rpcs3ctl.py start`, stopping if setting the limit fails. A limit
+set in an earlier `docker exec` preparation shell does not carry into a later
+exec. Preserve the donor's actual launch recipe and verify the effective limit;
+otherwise the custom emulator can terminate before any game UUID or traffic.
+
+After streaming a server binary, verify its executable permission as well as its
+hash, then check the owned server process and required listeners before starting
+the native client. A matching hash does not establish launchability: a private
+P3 trial preserved an exit 126 from a mode 0600 binary, then reached the roster
+after chmod 0700, listener checks and one clean native restart; see its
+[launch correction and bounded result](../progress_logs/2026-10-26-visual-semantics/identity/p3-fractional205/result284.json).
+
+For the NVIDIA `game-view015` layout, boot the explicit
+`USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf` path. Its `EBOOT.BIN` alias
+resolves outside the logical HG game directory; RPCS3's HG argument-path code
+uses a canonical-directory-length substring and can fail before the PPU UUID.
+The same ELF bytes reached the expected PPU identity and Title through the
+explicit path after three preserved pregame failures through the alias. The
+[source and mounted-path finding](../progress_logs/2026-10-26-visual-semantics/infrastructure/environment-consumer-batch006/HG-boot-path-finding014.json)
+records the exact build, paths and inference limits. Preserve this known-good
+path; arbitrary filename padding is not a supported workaround. The earlier
+stack and seccomp corrections did not independently resolve this failure.
+
 A route can finish its guarded memory write before an optional image preview
 fails on a missing dependency. Check its write journal and actual player state
 instead of repeating the write. After a stopped-container restart, verify the
 owned display process before removing a stale Xvfb lock; never remove another
 trial's display files.
+
+Clone SQLite trial state with `Connection.backup` and explicitly close both
+connections before booting the clone. A Python connection context commits or
+rolls back but does not close; copying only the main file can omit committed
+WAL changes. Validate each derived DB against its private profile, account and
+character keys, plus the held trial state. Equal file hashes alone do not prove
+that the intended fixture edits reached the copies.
+
+## Evidence and bounded trial recovery
+
+Qualify the role of every memory pointer before using its offsets. An entity
+row, content-resource root, registered component and engine cUnit are distinct
+objects even when a helper uses a short name such as `unit`. A directly owned,
+typed component can supply a better observation than an unresolved intermediate
+object. Source extracts must translate ELF virtual addresses through mapped
+sections or `PT_LOAD`; record the resulting file offset.
+
+Derive structured empty references and other guard defaults from the actual
+producer and native descriptor. Do not assume every empty member is all ones.
+A synthetic reader control can validate its own mistaken default; compare its
+fixture with a real received record before treating it as an admission guard.
+
+Prepare the view, weapon and other prerequisites before starting short sampler,
+recording and assistance windows. A bounded read-only sampler may resume after
+a specifically classified incoherent read once fresh ownership and source
+checks pass. Preserve already committed publication receipts and any uncertain
+write outcome; restarting observation does not authorize replaying a memory
+mutation or field publication. This does not impose an exactly-once rule on
+ordinary controller input. Once death and the owned lifecycle are qualified,
+bounded respawn-button retries may continue until a real respawn receipt or
+fresh body appears. OCR is supporting observation; missing title text alone
+should not block an otherwise qualified ordinary input.
+
+Before closing a healthy client, check the finite follow-up consumers already
+prepared for that session. Ordinary travel along a measured route may supply a
+missing damage or interaction notification; a quiet safe starting point alone
+is not a failed consumer test. Hand over the sole controller explicitly, keep
+original restores and ownership guards, and avoid a new boot just to repeat an
+insensitive setup.
+
+For a respawn claim, join the actual death input and persisted accounting to
+the selection-time state and the new body. A new body or `scene.ready` can also
+follow a handler error, disconnect or expired private fixture. Check server
+errors and lifetime chronology before interpreting that outcome. Exercise a
+private fixture through the real incoming packet path offline: direct helper
+tests can miss event-data preparation performed by that path.
+
+These distinctions are illustrated by the [November 1 audit continuation](../progress_logs/2026-11-01-visual-semantics-continuation.md).
 
 ## Story mission travel
 
@@ -63,6 +172,18 @@ during an overlay press that underlying input may be temporarily hidden. A
 verified standard Cross delivery, cleared the leftover native input with joint
 Left/Return key release, then advanced normally without a restart or FIFO change.
 The joint release does not identify which individual key caused the held flag.
+
+For paired Tower formation on the tested 1280×720 e88/customfe2 setup, use single
+menu taps around 0.06s and review each meaningful screen. Longer Start presses
+sometimes ended back in the world; the exact repeat/timing cause is unqualified.
+The [paired Roster flow](../tools/input_examples/paired_tower_roster_short_taps.yml)
+and [observed formation sequence](../progress_logs/2026-10-26-visual-semantics/equipment/paired-monitor-inspect047/FORMATION190.md)
+retain the successful Public→Join route and ordinary eight-second Triangle return to Orbit.
+Treat an initial loading camera as readiness, not an identity failure: allow a
+bounded normal loading window with traffic/native/screenshot checks before
+requiring both complete playable guardians. A ten-second camera deadline closed
+the otherwise healthy second 190 client prematurely; its Monitor trial stayed
+ungraded.
 
 Use ordinary movement for trigger crossings, bubble boundaries, interactions,
 combat and short approach checks. After one or two failed visual attempts, or

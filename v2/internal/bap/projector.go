@@ -95,8 +95,10 @@ func normalizeProjectedDestination(value any) string {
 	}
 }
 
-// These modes select the remaining activity adapters only. Inventory and
-// progression always come from the owned database, regardless of destination.
+// These legacy values remain accepted for stored/debug compatibility and
+// admission metrics labels. They do not select an activity adapter, orbit
+// background, inventory or progression. Native state comes from owned data
+// and the validated Director selection.
 func SupportedDestinationProjectionModes() []string {
 	return []string{DestinationProjectionModeTowerInventory, DestinationProjectionModeMoonInventory,
 		DestinationProjectionModeMoonP0, DestinationProjectionModeMoonP0P2, DestinationProjectionModeMoonP0P2P4,

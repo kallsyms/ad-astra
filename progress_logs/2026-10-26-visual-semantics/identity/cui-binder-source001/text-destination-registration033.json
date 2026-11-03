@@ -1,0 +1,56 @@
+{
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "windows": [
+    {
+      "start": "018e8390",
+      "size": 32,
+      "label": "c_text_widget static class descriptor",
+      "sha256": "8c4613c7206a8b26854c0970709e3d02f2d9210630c550ed903b6fb530b09cbd",
+      "raw_hex": "0000000000000000000000000ce30d0b00000a42018782e00186372000000000",
+      "section": "",
+      "file_offset": 26051472
+    },
+    {
+      "start": "018782e0",
+      "size": 8,
+      "label": "factory OPD",
+      "sha256": "ebd67ba34152437d76143d758767d09e19b624047c1e3af23002aa6b9a9a9531",
+      "raw_hex": "01037c3801891798",
+      "section": "",
+      "file_offset": 25592544
+    },
+    {
+      "start": "01347398",
+      "size": 14,
+      "label": "initializer name literal",
+      "sha256": "ed228ad9e44ba1e0be56f4f4084e4e4422600787f492644eac3d22cc5c8780fd",
+      "raw_hex": "635f746578745f77696467657400",
+      "section": "",
+      "file_offset": 20149144
+    },
+    {
+      "start": "013fad48",
+      "size": 32,
+      "label": "primary vtable prefix",
+      "sha256": "419a1a23e2b21a2246c70907fa73560dd0917636138c31fffb97c613d94e1a62",
+      "raw_hex": "018782e8018782f00186380801863810018643e0018643e8018643f0018643f8",
+      "section": "",
+      "file_offset": 20884808
+    },
+    {
+      "start": "0087c2c0",
+      "size": 208,
+      "label": "exact initializer literal pool",
+      "sha256": "5aba7589fad77fec706a6093d317c355c8a0a997a6789f930f099f31cf5cb113",
+      "raw_hex": "310aa1df27c1e61fa7dbfdb8ecad4d918ec4634a3002dc890fa54b39127763b06dd81e019d847467e9ee5209f87dc3ac8c7a6ebdd20f3bdb93890e20aaf9d4e651766bfb9bf578a4eb7fbeb8e2605547659b4965cb57dfee8be284e9e74371614b68ee31a980416e99dc4261eff8b9e973f637090f5b8d6580bd319f1d3d54f9bbd9354a4d524651a7093fa274417c26a88111cb9c300f0a12481bcfddeca2c4eacea70776aba78a4a3723826f3ce4faec5b9c8fcde7e57279478e69282c93a417647bc31534d72bf2876df5f332b943",
+      "section": "",
+      "file_offset": 8831680
+    }
+  ],
+  "joins": [
+    "Descriptor+8 UID000000000ce30d0b matches exact compiled child widget13.",
+    "Descriptor+14 OPD018782e0 resolves01037c38; native factory passes this descriptor and scope01c6a0c8.",
+    "Exact scope initializer0087ca80 receives name literal01347398 c_text_widget and parent01c60650.",
+    "Only initialized UID/type fields of property row6 are used; the constant evaluator separately reports initialized byte counts."
+  ]
+}

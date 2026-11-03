@@ -1,0 +1,89 @@
+{
+  "date": "2026-10-27",
+  "status": "pending-root-integration",
+  "source_review_only": true,
+  "semantic_cases": [
+    {
+      "id": "equipment.generated.summary.scalar_id",
+      "source_ids": [
+        "sym_0ade2b7606861834fa73b7b0"
+      ],
+      "symbol": "RuntimeUnlockValue.ID",
+      "status": "not-run",
+      "wire": {
+        "schema": "80801a3c",
+        "field": 0,
+        "native_offset": "0x00",
+        "logical_type": "int16",
+        "encoding": "required signed16 with code = int64(ID)+0x8000, presence bit supplied by full summary snapshot",
+        "parent": "80801941 field4/native+0x108 counted UnlockValues vector, capacity50"
+      },
+      "producer": "generatedSummaryState emits one source1 pair {ID:37,Value:2} in both 00cd and 01f7 shared summary payloads.",
+      "consumer": "Existing native RE at ApplyUnlockSourceToMergedState00c5b068 source1 copies each runtime ID/value pair into the merged scalar table. Expression opcode10 reads a scalar namespace distinct from the flag region; no concrete visible consumer for current runtime ID37 is identified here.",
+      "claimed_meaning": "Runtime scalar-table identifier for this source1 entry, not a selected-character source-array slot, public content hash, schedule flag or history index.",
+      "visible_acceptance": "A qualified native UI expression must demonstrably read the selected runtime scalar ID, with the observed value and all other inputs held fixed; source and native packets must bind baseline/treatment/restoration.",
+      "experiment": "Not scheduled. First identify a legitimate visible expression/consumer of a source1 entry. Only then contrast one source-valid entry ID with Value fixed and retain exact full shared-state restoration; do not guess alternate IDs.",
+      "limits": [
+        "Wire type bounds are known; native accepted ID bounds/invalid-ID handling are not established by this review.",
+        "The producer's runtime ID37 is a content-dependent default, not 37 vector slots or a named enum value.",
+        "No scalar37-specific gameplay meaning, visible sensitivity or other source namespace equivalence is claimed."
+      ]
+    },
+    {
+      "id": "equipment.generated.summary.scalar_value",
+      "source_ids": [
+        "sym_9730439ce05ca15b3a9ed33c"
+      ],
+      "symbol": "RuntimeUnlockValue.Value",
+      "status": "not-run",
+      "wire": {
+        "schema": "80801a3c",
+        "field": 1,
+        "native_offset": "0x04",
+        "logical_type": "int32",
+        "encoding": "required signed32 with code = int64(Value)+0x80000000, presence bit supplied by full summary snapshot"
+      },
+      "producer": "The current source1 entry is runtime ID37/value2. The same GeneratedSummaryState.writeTo method is called by summary/profile response wrappers.",
+      "consumer": "Native source1 copies the scalar's decoded 32-bit value into the merged scalar table. The downstream expression path is source-qualified generally; runtime37's concrete visible consumer and units remain unresolved.",
+      "claimed_meaning": "The value carried for the identified source1 runtime scalar. The code2 is not a Boolean/status enum and is not HistoryTrue/False or a schedule availability status.",
+      "visible_acceptance": "A grounded same-ID native consumer must visibly respond to one field-only scalar change and revert, with exact outgoing ID/Value and unchanged companion state.",
+      "experiment": "Not scheduled. Qualify a visible source1 consumer before choosing a representative source-valid scalar contrast; keep ID and other unlock sources fixed and preserve full-state A/B/A packet evidence.",
+      "limits": [
+        "Signed32 is the recovered wire representation; scalar-specific units/sign/clamping and expression interpretation are unqualified.",
+        "No native meaning is inferred solely from the current constant value2 or selected native_values[]."
+      ]
+    },
+    {
+      "id": "equipment.generated.talent.switch_route",
+      "source_ids": [
+        "sym_b262698f59886d2c0a693b98"
+      ],
+      "symbol": "GeneratedTokenTalentNodeSwitch",
+      "status": "not-run",
+      "definition_kind": "distinct-operation-route-context; selector source association does not require an independent numeric-selector trial",
+      "wire": {
+        "token": "0x0322",
+        "decimal": 802,
+        "request": "12 bytes: big-endian token, u64 item key, node-index byte biased128, terminal zero"
+      },
+      "producer_consumer": "handleGenerated dispatches0322 alongside0321 to handleTalentNodeUpgrade; exact token comparison sets db.TalentNodeUpgradeRequest.SwitchOnly=true. Current DB permits supported relic-policy switches, rejects the generic non-relic switch path, and uses exclusive-node clearing/selection in upgradeRelicTalentTx.",
+      "claimed_meaning": "Selects the switch-only talent operation for the exact owned item/node, distinct from the0321 acquisition route.",
+      "visible_acceptance": "If later pursued, an actual native0322 request must select a legitimate supported mutually exclusive relic node, publish its actual node change and return to the original choice. The supported item/node/prerequisite context must be qualified first.",
+      "experiment": "No run proposed now. Existing0321 Lift purchase does not establish0322. A later prepared relic A/B/A UI selection may supply the route witness only if the original client request is actually0322.",
+      "limits": [
+        "No all-subclass/talent switching policy or cost/XP eligibility claim.",
+        "Source SwitchOnly forwarding is established here; native route functionality/visual correspondence remains not-run."
+      ]
+    }
+  ],
+  "source_namespace_guards": [
+    "source1 summary scalars are explicit runtime-ID/value pairs, capacity50; the current one entry is ID37/value2.",
+    "selected-character80801714 field12 is a separate1024-entry signed32 source array mapped by source7; its array index37 is not runtime ID37.",
+    "RuntimeUnlockFlag.Status (source1 flags), source12 schedule flags, character/history values and account offers/history retain their distinct domains.",
+    "Generic opcode10 scalar-read machinery does not identify a visible consumer for any chosen runtime ID."
+  ],
+  "limits": [
+    "No emulator, new visual experiment, policy test expansion or catalog extraction was performed.",
+    "Definitions preserve not-run status and require qualified consumers rather than guessed numeric treatments."
+  ]
+}

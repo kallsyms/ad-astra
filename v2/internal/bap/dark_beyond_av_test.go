@@ -289,7 +289,7 @@ func (trial *darkBeyondAVTrial) guardianMovie(t *testing.T) {
 		}
 	}
 	admit(state.definition.Scene)
-	if !state.playing || state.movie.Phase != CinematicPlaying {
+	if !state.playing || state.movie.Revision != cinematicStartRevision {
 		t.Fatal("movie never activated", state)
 	}
 	trial.native(t, cinematicRequest(t, join, IncidentCinematicRetired, 31, state.owner, state.key))

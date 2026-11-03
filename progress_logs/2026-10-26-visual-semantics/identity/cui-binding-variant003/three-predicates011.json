@@ -1,0 +1,160 @@
+{
+  "asset_sha256": "6b9ad61701f16a29e9c1fc4b584c14b8244b3bca67f9af82abac1f55c7c55f5d",
+  "bytes": 80740,
+  "root_class_provenance": "presentation/P10-objective-count006/80aaa3ac-extraction.r2.json advertises80802dd5; parser does not authenticate root class.",
+  "tool_sha256": "c0c8e35d9c4dc901cfba9e9db5a8a101cfb0eb0836115068d1c3fa77a945d3fd",
+  "rows": [
+    {
+      "binding_index": 28,
+      "record_offset": 68160,
+      "record_hex": "005d0000ffff08fc06100000006a0000ffff08f00200000002000000fffffbe4",
+      "source_component": 93,
+      "source_path": [
+        [
+          1552,
+          0
+        ]
+      ],
+      "destination_component": 106,
+      "destination_path": [
+        [
+          512,
+          0
+        ]
+      ],
+      "variant_tag": 2,
+      "relative_field_offset": 68188,
+      "signed_relative": -1052,
+      "operand_offset": 67136,
+      "operand_hex": "0400000000000001",
+      "comparison_opcode": 4,
+      "signed_threshold": 1,
+      "predicate": "signed32(Count) >= 1"
+    },
+    {
+      "binding_index": 30,
+      "record_offset": 68224,
+      "record_hex": "005d0000ffff08bc06100000006b0000ffff08b00200000002000000fffffbac",
+      "source_component": 93,
+      "source_path": [
+        [
+          1552,
+          0
+        ]
+      ],
+      "destination_component": 107,
+      "destination_path": [
+        [
+          512,
+          0
+        ]
+      ],
+      "variant_tag": 2,
+      "relative_field_offset": 68252,
+      "signed_relative": -1108,
+      "operand_offset": 67144,
+      "operand_hex": "0400000000000002",
+      "comparison_opcode": 4,
+      "signed_threshold": 2,
+      "predicate": "signed32(Count) >= 2"
+    },
+    {
+      "binding_index": 32,
+      "record_offset": 68288,
+      "record_hex": "005d0000ffff087c06100000006c0000ffff08700200000002000000fffffb74",
+      "source_component": 93,
+      "source_path": [
+        [
+          1552,
+          0
+        ]
+      ],
+      "destination_component": 108,
+      "destination_path": [
+        [
+          512,
+          0
+        ]
+      ],
+      "variant_tag": 2,
+      "relative_field_offset": 68316,
+      "signed_relative": -1164,
+      "operand_offset": 67152,
+      "operand_hex": "0400000000000003",
+      "comparison_opcode": 4,
+      "signed_threshold": 3,
+      "predicate": "signed32(Count) >= 3"
+    }
+  ],
+  "derived_truth_table": [
+    {
+      "signed_count": -2147483648,
+      "outputs": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "signed_count": -1,
+      "outputs": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "signed_count": 0,
+      "outputs": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "signed_count": 1,
+      "outputs": [
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "signed_count": 2,
+      "outputs": [
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "signed_count": 3,
+      "outputs": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "signed_count": 4,
+      "outputs": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "signed_count": 2147483647,
+      "outputs": [
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "limits": [
+    "Truth table is source-derived, not executed native/runtime output.",
+    "Only this asset/three bindings; no general expression or variant VM.",
+    "Destination0200 semantic name, resource/image content, visibility and actual loaded application remain presentation\u2019s separate joins."
+  ]
+}

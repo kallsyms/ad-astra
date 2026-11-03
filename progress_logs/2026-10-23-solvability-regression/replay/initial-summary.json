@@ -1,0 +1,174 @@
+{
+  "stage": "initial baseline before operation observer upgrade",
+  "source_revision": "321cf163",
+  "raw_evidence_root": "/mnt/nas/srv/tmp/d1-solvability-20261023/replay",
+  "collections": {
+    "initial-seeds": {
+      "scope": "existing synthetic game tests; no client/map feasibility established",
+      "runtime_sha256": "af84994f38a19058da8be33a55151ae9443a59c801a2809a2bdbdc63f3a46d40",
+      "collector_sha256": "c541ab00f5ef825a06d404059e3b0a294a5025ac0829784eb0692e6986ba3a1c",
+      "command": [
+        "go",
+        "test",
+        "-overlay",
+        "<generated read-only overlay>",
+        "./v2/internal/game",
+        "-json",
+        "-count=1",
+        "-timeout=300s"
+      ],
+      "return_code": 0,
+      "trace_limit_bytes": 67108864,
+      "truncated": true,
+      "opens": 915,
+      "events": 35339,
+      "expected_or_unexpected_dispatch_errors": 44,
+      "trace_sha256": "1b671e8d49d12722588f0caebbca2e044b73a660c929c89fea9d556154645d1c"
+    },
+    "untruncated-seeds": {
+      "scope": "existing synthetic game tests; no client/map feasibility established",
+      "runtime_sha256": "af84994f38a19058da8be33a55151ae9443a59c801a2809a2bdbdc63f3a46d40",
+      "collector_sha256": "7f54bc440458b48bddf363c620b860c9f14610649613bcf50ecd3db7bb47e9a4",
+      "command": [
+        "go",
+        "test",
+        "-overlay",
+        "<generated read-only overlay>",
+        "./v2/internal/game",
+        "-json",
+        "-count=1",
+        "-timeout=300s"
+      ],
+      "return_code": 0,
+      "trace_limit_bytes": 268435456,
+      "truncated": false,
+      "opens": 1328,
+      "events": 41407,
+      "expected_or_unexpected_dispatch_errors": 45,
+      "trace_sha256": "bc89a2aaac625456203841a1a7194f5f1ae5031a02be1ce46d5b44610b1a2338"
+    }
+  },
+  "result_sha256": "a39261d31c87d1a243a75cb1a4a6a158b1defb19dddcd5b58ba97f9e42b1d485",
+  "policies": 72,
+  "verified_baselines": 130,
+  "trials": 1016,
+  "dispatches": 46184,
+  "mismatch_policies": 0,
+  "diagnostic_error_policies": 0,
+  "noncompletion_rows": [
+    {
+      "id": "awoken:ca8ae272714b",
+      "kind": "awoken",
+      "scope": "quest_cinematic",
+      "status": "unmodeled-no-canonical-cold-passing-seed",
+      "candidate_seeds": 0,
+      "rejected_seed_reasons": {}
+    },
+    {
+      "id": "blighted-chalice:26e365331331",
+      "kind": "blighted-chalice",
+      "scope": "strike",
+      "status": "synthetic-domain-prefix-and-perturbations-only",
+      "candidate_seeds": 3,
+      "rejected_seed_reasons": {
+        "noncanonical-script": 23,
+        "restored-or-preinitialized-prefix": 7
+      }
+    },
+    {
+      "id": "city-arrival:8fd14d2ed3c9",
+      "kind": "city-arrival",
+      "scope": "cinematic",
+      "status": "unmodeled-no-canonical-cold-passing-seed",
+      "candidate_seeds": 0,
+      "rejected_seed_reasons": {
+        "noncanonical-script": 1
+      }
+    },
+    {
+      "id": "crotas-end-hard:70d05ea43bdf",
+      "kind": "crotas-end-hard",
+      "scope": "raid",
+      "status": "synthetic-domain-prefix-and-perturbations-only",
+      "candidate_seeds": 9,
+      "rejected_seed_reasons": {
+        "restored-or-preinitialized-prefix": 8
+      }
+    },
+    {
+      "id": "dust-palace:a82ecd8e62f9",
+      "kind": "dust-palace",
+      "scope": "strike",
+      "status": "synthetic-domain-prefix-and-perturbations-only",
+      "candidate_seeds": 1,
+      "rejected_seed_reasons": {
+        "noncanonical-script": 7
+      }
+    },
+    {
+      "id": "guardian-intro:f365a977c09f",
+      "kind": "guardian-intro",
+      "scope": "main_story_tutorial",
+      "status": "synthetic-script-postgame-external-completion-unresolved",
+      "candidate_seeds": 6,
+      "rejected_seed_reasons": {
+        "no-input-events": 1,
+        "noncanonical-script": 1,
+        "restored-or-preinitialized-prefix": 8
+      }
+    },
+    {
+      "id": "hangar-stakes:ff5a2af94ae5",
+      "kind": "hangar-stakes",
+      "scope": "quest_cinematic",
+      "status": "unmodeled-no-canonical-cold-passing-seed",
+      "candidate_seeds": 0,
+      "rejected_seed_reasons": {}
+    },
+    {
+      "id": "heroes-return:1b9b4c2d1a20",
+      "kind": "heroes-return",
+      "scope": "quest_cinematic",
+      "status": "unmodeled-no-canonical-cold-passing-seed",
+      "candidate_seeds": 0,
+      "rejected_seed_reasons": {}
+    },
+    {
+      "id": "key-awaits:2d3af9b85bec",
+      "kind": "key-awaits",
+      "scope": "quest_cinematic",
+      "status": "unmodeled-no-canonical-cold-passing-seed",
+      "candidate_seeds": 0,
+      "rejected_seed_reasons": {}
+    },
+    {
+      "id": "shield-brothers:97dbba508557",
+      "kind": "shield-brothers",
+      "scope": "strike",
+      "status": "synthetic-domain-prefix-and-perturbations-only",
+      "candidate_seeds": 1,
+      "rejected_seed_reasons": {
+        "noncanonical-script": 32
+      }
+    },
+    {
+      "id": "speaker:46ff70ccc19d",
+      "kind": "speaker",
+      "scope": "quest_cinematic",
+      "status": "unmodeled-no-canonical-cold-passing-seed",
+      "candidate_seeds": 0,
+      "rejected_seed_reasons": {}
+    },
+    {
+      "id": "undying-mind-taken:eaaa842362e8",
+      "kind": "undying-mind-taken",
+      "scope": "strike",
+      "status": "synthetic-domain-prefix-and-perturbations-only",
+      "candidate_seeds": 3,
+      "rejected_seed_reasons": {
+        "noncanonical-script": 21,
+        "restored-or-preinitialized-prefix": 1
+      }
+    }
+  ]
+}

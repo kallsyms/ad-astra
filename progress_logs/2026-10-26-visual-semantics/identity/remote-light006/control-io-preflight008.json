@@ -1,0 +1,28 @@
+{
+  "created_utc": "2026-10-28T10:02:55.834355+00:00",
+  "scope": "same exact server image/UID and mounted control path; no game/GPU/server process or network",
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "-i",
+    "--name",
+    "d1-identity-remote-light-io-preflight006",
+    "--network",
+    "none",
+    "--read-only",
+    "--user",
+    "0:0",
+    "--mount",
+    "type=bind,source=/mnt/srv/tmp/d1-visual-semantics-20261026/shared-tower/trial-001/server/remote-light006-control,target=/run/evidence/server/remote-light006-control",
+    "--entrypoint",
+    "python3",
+    "sha256:e76f5145d564bf98f599bbb351bb09315889dac5fd1d013864b6967c7f0485be",
+    "-"
+  ],
+  "returncode": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 5, in <module>\nPermissionError: [Errno 13] Permission denied: '/run/evidence/server/remote-light006-control/.io-preflight006'\n",
+  "control_mode": "0o775",
+  "remaining_control_files": []
+}

@@ -1,0 +1,280 @@
+{
+  "case_id": "actors::runtime.f34.living_restriction_skull_hud",
+  "canonical_case_id": "presentation::HardWipeState.RespawnRestricted",
+  "source_ids": [
+    "sym_6ddc68a1bc23f746b760d69f"
+  ],
+  "status": "scoped causal result pending root review",
+  "claim": "With the same living player, camera, timer and matched Lair lifetime, false removes the skull beside the top bar; true restores it. Repeated false and explicit clearing to the ordinary true policy reproduce both endpoints.",
+  "limits": [
+    "Living skull indicator only; no death, revive delay, wipe countdown, timer visibility or party behavior claim.",
+    "The normal publisher reasserts unchanged F16 with F34. All other F34 fields and all decoded F16 fields match across the five actual original publications.",
+    "The cached native Boolean is supporting evidence. Actual original screenshots establish the visible effect. Broad lighting and shield-bar brightness changes are not attributed to this field.",
+    "A disclosed unearned level/loadout fixture and fixed 100x player-limit assist were held during the contrast; assist restoration succeeded on the same player lifetime.",
+    "The initial read-only preflight refused a runtime-class/definition-header mismatch before any capture/set. Its originals and exact tagged-source correction are retained. No game restart or guard weakening was used."
+  ],
+  "session": "activity-075c42c4-5717-4be4-9564-dfc0828fefde",
+  "current": 152,
+  "epoch": 0,
+  "occurrence": 2,
+  "guardian": 2130411529,
+  "process": [
+    215689,
+    463335782
+  ],
+  "image_count": 16,
+  "bracket_count": 32,
+  "s05_frames": [
+    964,
+    1627,
+    1640,
+    1653,
+    1666
+  ],
+  "s05_sequences": [
+    2057,
+    6898,
+    7003,
+    7108,
+    7205
+  ],
+  "source_trace": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/server/traces-build9-restriction-hud001/decrypted_bap.jsonl",
+  "trace_sha256": "0cd3adb5004d31d683ff9d4a9deb7c54eb6130cd0d6c230141febab8d3e8e2b0",
+  "camera_and_player_pose_held": {
+    "position": [
+      32.00394058227539,
+      -136.00286865234375,
+      6.834521293640137
+    ],
+    "head_position": [
+      32.00394058227539,
+      -136.00286865234375,
+      8.48452091217041
+    ],
+    "quaternion": [
+      0.0,
+      0.0,
+      0.9510561227798462,
+      0.30901822447776794
+    ],
+    "angles": [
+      2.5,
+      0.0
+    ],
+    "camera": {
+      "address": 812553232,
+      "director": 812551024,
+      "player_index": 0,
+      "camera_mode": 4,
+      "position": [
+        32.00394058227539,
+        -136.00286865234375,
+        8.48452091217041
+      ],
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "forward": [
+        -0.8011431694030762,
+        0.5984726548194885,
+        0.0
+      ],
+      "up": [
+        0.0,
+        -0.0,
+        1.0
+      ]
+    }
+  },
+  "sensor_bindings_held": {
+    "16": {
+      "key": "4786c0e0",
+      "variant": 16,
+      "index": 3,
+      "sensor_address": 1621762048,
+      "resource_address": 1618768192,
+      "resource_handle": 1559896148,
+      "sense_schema": null,
+      "auth_schema": "808008a3",
+      "activity": 4294967295,
+      "initial_pending": false,
+      "update_pending": false
+    },
+    "34": {
+      "key": "4786c0e0",
+      "variant": 34,
+      "index": 1,
+      "sensor_address": 1621761904,
+      "resource_address": 1618767552,
+      "resource_handle": 1358569554,
+      "sense_schema": null,
+      "auth_schema": "808004a4",
+      "activity": 4294967295,
+      "initial_pending": false,
+      "update_pending": false
+    }
+  },
+  "representative_originals": [
+    {
+      "phase": "S-policy-true",
+      "source_original": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/b9-restriction-hud002/S-policy-true/00.png",
+      "bundle_original": "representative-S-policy-true.png",
+      "sha256": "8b9866226d969a6bfa385661c09836e48b8b9b4578f99792e6ec751a48bd4d6c"
+    },
+    {
+      "phase": "A-false",
+      "source_original": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/b9-restriction-hud002/A-false/00.png",
+      "bundle_original": "representative-A-false.png",
+      "sha256": "6da8d8357314777dbc9be06e21184808261013fad8c897cfb1f6036f46cfe7dc"
+    },
+    {
+      "phase": "B-true",
+      "source_original": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/b9-restriction-hud002/B-true/00.png",
+      "bundle_original": "representative-B-true.png",
+      "sha256": "65411be8dd01c7120fc1342cd9724b23f180a83c5baa0cd1b99f9d5d76ca2a3e"
+    },
+    {
+      "phase": "C-false",
+      "source_original": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/b9-restriction-hud002/C-false/00.png",
+      "bundle_original": "representative-C-false.png",
+      "sha256": "6b8746d887ecc6501776736cc08f1aefc6f7f7f1eddacabd94456018f5377232"
+    },
+    {
+      "phase": "D-policy-restored",
+      "source_original": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/b9-restriction-hud002/D-policy-restored/00.png",
+      "bundle_original": "representative-D-policy-restored.png",
+      "sha256": "3d7a4e23ac26ad7a1aa4500e788daf7e82aea590a939b06cc63f45415609b8a0"
+    }
+  ],
+  "authority_changed_keys_after_restoration": [
+    "4786c0e0:15:0"
+  ],
+  "closure": {
+    "closed_unix": 1793101837.2481744,
+    "trace": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/server/traces-build9-restriction-hud001/decrypted_bap.jsonl",
+    "trace_sha256": "0cd3adb5004d31d683ff9d4a9deb7c54eb6130cd0d6c230141febab8d3e8e2b0",
+    "trace_bytes": 1023021,
+    "launcher_restored_sha256": "d22148468730bbd4b209429827f6f2bbef207af55739212c0687c0c68d2526fa",
+    "baseline_db_sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab",
+    "owned_rpcn34_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "build9_sha256": "e3f6c19f1257fc2f4d797cd9b0dc757c2475560b11ea7ca272b29d5129a13337",
+    "assist_restoration": {
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+      "pid": 215689,
+      "owner": 2130411529,
+      "component": 1614246080,
+      "limits": [
+        6500.0,
+        6500.0,
+        8500.0,
+        8500.0
+      ],
+      "actor": {
+        "address": 1613425232,
+        "position": [
+          32.00394058227539,
+          -136.00286865234375,
+          6.834521293640137
+        ],
+        "head_position": [
+          32.00394058227539,
+          -136.00286865234375,
+          8.48452091217041
+        ],
+        "quaternion": [
+          0.0,
+          0.0,
+          0.9510561227798462,
+          0.30901822447776794
+        ],
+        "camera": {
+          "address": 812553232,
+          "director": 812551024,
+          "player_index": 0,
+          "camera_mode": 4,
+          "position": [
+            32.00394058227539,
+            -136.00286865234375,
+            8.48452091217041
+          ],
+          "velocity": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "forward": [
+            -0.8011431694030762,
+            0.5984726548194885,
+            0.0
+          ],
+          "up": [
+            0.0,
+            -0.0,
+            1.0
+          ]
+        },
+        "angles_address": 812184968,
+        "angles": [
+          2.5,
+          0.0
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+      },
+      "status": "restored",
+      "requested": [
+        65.0,
+        65.0,
+        85.0,
+        85.0
+      ],
+      "writes": [
+        [
+          "write32",
+          1614246112,
+          1115815936
+        ],
+        [
+          "write32",
+          1614246116,
+          1115815936
+        ],
+        [
+          "write32",
+          1614246232,
+          1118437376
+        ],
+        [
+          "write32",
+          1614246236,
+          1118437376
+        ]
+      ],
+      "time": 1793101812.2843714
+    },
+    "batch_completed": {
+      "session": "activity-075c42c4-5717-4be4-9564-dfc0828fefde",
+      "pid": "215689",
+      "guardian": "2130411529",
+      "current": 152,
+      "lifetime_sha256": "df37ea3d44a49b19538884d9d90f9d420ce347402d0d5d88d8b582a357078c69",
+      "original_policy_restored": true,
+      "scope": "living restriction/HUD contrast; no death extension or visual acceptance from cache alone"
+    },
+    "server_inspect": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-10-27T11:24:32.813100094Z",
+      "FinishedAt": "2026-10-27T11:50:17.840456742Z"
+    }
+  },
+  "artifact_ledger_sha256": "7da95081d0a903fa25d60984a3dcf17f255e7c309507d143a2d88b10847313e8"
+}

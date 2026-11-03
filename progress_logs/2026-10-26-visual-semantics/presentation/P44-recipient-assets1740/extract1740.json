@@ -1,0 +1,40 @@
+{
+  "command": [
+    "/home/nickgregory/d1-destination-core-20260926/tool/target/debug/examples/tag_meta",
+    "/tmp/d1-power-origin001/registered-view001",
+    "-v",
+    "d1_ttk",
+    "-p",
+    "ps3",
+    "--extract-dir",
+    "/tmp/d1-stat11-supported1738/raw1740",
+    "0x80aae242",
+    "0x80cb9484"
+  ],
+  "returncode": 0,
+  "library_pins": [
+    {
+      "path": "oo2core_3_win64.dll",
+      "bytes": 879104,
+      "sha256": "205e34a75c796ded46127d472a80adb0eb848ead6184e5eba71c8e37906046e5"
+    },
+    {
+      "path": "liblinoodle3.so",
+      "bytes": 1701856,
+      "sha256": "0167cfd2b31623ce15afd129c3ad568776d63af223824ab085254b7ea0730e35"
+    }
+  ],
+  "files": [
+    {
+      "path": "/tmp/d1-stat11-supported1738/raw1740/80cb9484_ref-80800861_type-10_subtype-00.bin",
+      "bytes": 1244,
+      "sha256": "5deb62b31e34d63020ff4d66eaa9ee03e0b823357e372f21014d17bdf377d37e"
+    },
+    {
+      "path": "/tmp/d1-stat11-supported1738/raw1740/80aae242_ref-8080099c_type-10_subtype-00.bin",
+      "bytes": 5056,
+      "sha256": "25507114dd55211e72ab8599dc12934eb44c2538669125127c28bdd28515c199"
+    }
+  ],
+  "prior_refusal": "1739 lacked DLL in owned CWD; same verified block/view, no output before foreign-exception abort. Copied matching existing DLL/SO into owned CWD; original tool/assets untouched."
+}

@@ -24,7 +24,7 @@ func TestOfflineGuardianCinematicSampleSurvey(t *testing.T) {
 			t.Fatal(err)
 		}
 		type cinematicPrefix struct {
-			phase  CinematicPhase
+			phase  CinematicRevision
 			sample int32
 		}
 		prior := map[StorySensorKey]cinematicPrefix{}
@@ -53,10 +53,10 @@ func TestOfflineGuardianCinematicSampleSurvey(t *testing.T) {
 				r := newBubbleReader(record.Data)
 				reset := r.u(1) != 0
 				r.u(1)
-				value := cinematicPrefix{sample: int32(uint32(r.u(32)) ^ 0x80000000), phase: CinematicPhase(r.u(32))}
+				value := cinematicPrefix{sample: int32(uint32(r.u(32)) ^ 0x80000000), phase: CinematicRevision(r.u(32))}
 				previous, exists := prior[record.Key]
 				records++
-				if value.phase == CinematicPlaying && (!exists || previous.phase != CinematicPlaying) {
+				if value.phase == cinematicStartRevision && (!exists || previous.phase != cinematicStartRevision) {
 					starts++
 				}
 				t.Logf("source%s frame%d context%d sequence%d priorSequence%d key%08x:%d:%d reset%v sample%d phase%d priorPresent%v priorSample%d priorPhase%d", source.path, frame.Order, frame.Context, sequence, lastSequence, record.Key.Key, record.Key.Variant, record.Key.Index, reset, value.sample, value.phase, exists, previous.sample, previous.phase)

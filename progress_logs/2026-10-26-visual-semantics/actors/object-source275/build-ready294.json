@@ -1,0 +1,84 @@
+{
+  "id": "object-source275-frozen283",
+  "status": "offline_ready_no_native_result",
+  "source_host": "epyc2",
+  "source_directory": "/tmp/d1-object-source275/source283",
+  "binary": "/tmp/d1-object-source275/server283",
+  "binary_sha256": "5744d5df5a01a7a6d6ad5998cb130b65adab1d9130e38acf87964fa680be73f7",
+  "source_digest": "545fb73cfc21758f8df62032651835e9c7e5878a4ae89d13b83d224e1cec9698",
+  "source_manifest": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/object-source275/retained/source283.json",
+    "sha256": "9e29f12fd034c157571d1b8d1f4aff83f37166b7c38d041f7a0913db45c7d420",
+    "bytes": 466623
+  },
+  "pure566_manifest_sha256": "e42087403e637daeb56d9a8308fe21064df183f20f84b2171dbf1ba22e55663d",
+  "checks": [
+    {
+      "label": "focused283",
+      "argv": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "-count=1",
+        "-v",
+        "-run",
+        "^TestObjectSource275",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "seconds": 51.744006395339966,
+      "log_sha256": "f24e35515f290b07207c63d9784d836ec5a271427a6fb6e5a2d0660fc1f1b64e"
+    },
+    {
+      "label": "race283",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-p",
+        "2",
+        "-count=1",
+        "-run",
+        "^TestObjectSource275RefusalsDoNotPublish$",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "seconds": 98.23351240158081,
+      "log_sha256": "c30d4a9363950662d792be98a3eb0b91fee6ac9abd244ad807b619e1207eae7b"
+    },
+    {
+      "label": "staticcheck283",
+      "argv": [
+        "go",
+        "run",
+        "-p",
+        "2",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "seconds": 60.58313512802124,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "build283",
+      "argv": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/tmp/d1-object-source275/server283",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit": 0,
+      "seconds": 3.057971477508545,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "limits": [
+    "focused283 all four top-level tests passed; race283 covers changed refusal subcases only. Prior full-path race280 passed before test-snapshot/error-string-only correction.",
+    "No shared production source or owner status changed. No live F4, PINE, camera, Source publication or prop visibility result."
+  ]
+}

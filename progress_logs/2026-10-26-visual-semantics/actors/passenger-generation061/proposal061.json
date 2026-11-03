@@ -1,0 +1,82 @@
+{
+  "status": "source-only exact sequencing-role proposal; runtimeN/history held",
+  "case_id": "actors::go.bap.ActorPassengerState.Generation",
+  "source_id": "sym_9d4a2e9809e00c3344428b7f",
+  "field_row": 17,
+  "classification": "supporting-passenger-cohort-rearm",
+  "current_name_held": "Generation",
+  "full_prior_current_row": {
+    "id": "go.bap.ActorPassengerState.Generation",
+    "source": {
+      "path": "v2/internal/bap/actor_sensor_state.go",
+      "line": 37
+    },
+    "type": "ActorPassengerState",
+    "field": "Generation",
+    "go_type": "uint32",
+    "group": "f2.actor_control",
+    "schema": "80800868+8c0",
+    "native_visual_status": "not_run_current_task",
+    "source_claim_status": "reviewed_production_name",
+    "claimed_meaning": "New cohort generation rearms attachment; equal generation does not restart completed empty cohort.",
+    "scenario": "actor_passengers",
+    "effect_kind": "indirect_lifecycle",
+    "units": "31-bit unsigned",
+    "lifetime": "carrier cohort",
+    "consumer": "native 00256788/002587b0",
+    "ast_id": "sym_9d4a2e9809e00c3344428b7f"
+  },
+  "native_proof": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/passenger-generation061/native-proof061.json",
+    "bytes": 5639,
+    "sha256": "531727e657cfde1a941c010d633eae7776bb9c7f310d1e16b7e7464b7b350511"
+  },
+  "current_source": {
+    "path": "v2/internal/bap/actor_sensor_state.go",
+    "bytes": 10562,
+    "sha256": "62f63a015ee89044f986db609d162c80171d25ce139d0b952cfafeda570c9c95",
+    "declaration_excerpt": "type ActorPassengerState struct {\n\tSquads     []SensorReference\n\tGeneration uint32 // Native+44 changes the attached cohort; clearing retains it.\n}\n",
+    "writer_excerpt": "\tw.WriteBit(s.Passengers != nil)\n\tif p := s.Passengers; p != nil {\n\t\tif len(p.Squads) > 8 || p.Generation > 0x7fffffff {\n\t\t\treturn fmt.Errorf(\"actor passengers outside bounds\")\n\t\t}\n\t\tw.WriteUint(uint64(len(p.Squads)), 4)\n\t\tfor _, ref := range p.Squads {\n\t\t\tif err := ref.write(w); err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t}\n\t\tw.WriteUint(uint64(p.Generation), 31)\n\t}\n\treturn nil\n}\n"
+  },
+  "prior_evidence": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/carrier-historical-review.json",
+      "bytes": 7837,
+      "sha256": "eefb3023bca3f4c037ab22c2e3182cdd17e061a2ed7ccaea21db749247008fb9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/carrier-historical-native-join.json",
+      "bytes": 42632,
+      "sha256": "3404fec14835f6a2b92a22122863c993b60647ecb2c0ae70b721e78b9fc84ec8"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/carrier-historical-original-wire-joins.json",
+      "bytes": 15916,
+      "sha256": "61ce37b44e55549923c371de179038ae34efa08092fbabfb30f5b76b1ac3139e"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20260927-spawn-lifecycle/native-excerpts.json",
+      "bytes": 49910,
+      "sha256": "7e393f8944d7765916713a8e590ec487ff1e2b8d0dd0f0aadbaba72321ca0cf8"
+    }
+  ],
+  "meaning": "A received value differing from the cached passenger-cohort token rearms one deferred passenger-processing attempt. Equal value alone preserves a completed cohort. This token sequences cohort processing; it is distinct from actor allocation generation and command Revision.",
+  "source_findings": [
+    "Current writer emits the nested passenger count/references followed by31-bit Generation. Native F2 authority80800868 has passenger count/list+8c0/+8c4 and token+904 (nested+44). This is not the F37 passenger-actor reference or a shared Generation alias.",
+    "Authority updater25725C..264 passes the received authority and actor sensor receiver to256788. The exact compare at2567E8..7F4 uses equality/mismatch, not signed or unsigned greater-than. A lower different legal token also reaches mismatch processing; no monotonic/newer or wrap semantic is inferred.",
+    "256788 first checks Enabled, receiver retirement flag+14c, actor handle+174 and carrier-interface availability. For equal token and pending flag+13c==0, it does no new rearm. Existing active processing may poll and become retryable through289E24; this is separate from equality alone restarting a completed cohort.",
+    "Every invocation first resets the deferred stage+0a14 toff. After mismatch or its existing active-poll condition, enabled/nonretiring/valid-actor path writes stage0, pending flag+13c=1 and cached token+138=received+904 at256944..954. Disabled/retired paths can also set pending and cache the token with stage1; token echo/pending alone is not an allocation proof.",
+    "Regular/deferred hooks2574EC and25677C invoke256144. At stage0 it obtains actual F2 authority908B through1DE520, clears pending for an empty list, resolves each referenced squad through155C50 and dispatches the attachment vector with owner+cached token through2918E0. If the carrier interface is unavailable, stage1 traverses referenced squads and invokes20BEC4 before clearing pending. There is no unconditional immediate visible attachment from a received token alone.",
+    "Completion handler289D64 resolves the retained owner reference and calls2587B0, whose exact body clears pending+13c. Subsequent demand changes alone do not enter the mismatch branch for equal token. These are sequencing/rearm conditions, not a passenger count, kind, flight route or a new lifetime allocation identity.",
+    "Historical current-source bridge and original wire/native joins already show the authored Guardian joint cohort atGeneration1 with nonzero demand and allocated ground passengers. That witness changed the cohort/refs/demand/route together and explicitly does not isolate rearm or equal-token suppression. Its O/other accepted grades are not transferred here."
+  ],
+  "proposed_current_claim": "Passenger-cohort token: a different received value rearms deferred processing under actor/interface gates; an equal token alone does not restart a completed cohort. Actual allocation still depends on referenced squads, demand/candidates and carrier capacity/lifetime.",
+  "proposed_comment": "Native+44: a different value rearms passenger processing; equality alone retains completion.",
+  "limits": [
+    "No new runtime, controller input, native write, allocation or visual grade. Original not_run_current_task/status/IDs/units/history remain held.",
+    "Do not call this a strictly newer revision, actor generation, epoch, animation, troop count, guaranteed spawn or all-context no-visual-impact claim. Rearmed processing can have downstream visible allocation effects when actual prerequisites qualify.",
+    "No grade inheritance from the historical joint carrier, Command Revision18/StartingCursor19, accepted actor allocation generations or identity F37 Actor161/164 source investigation.",
+    "No arbitrary-generation gameplay sweep or completed-cohort replay solely for bookkeeping. A causal rearm claim beyond this source role would need the same live carrier after completed+13c0 with positive held squad deficit/capacity, exact equal/different token-only authority join and actual new-member allocation; no such matched live fixture is qualified here.",
+    "Current Go comment correction is proposed only; no production source, inventory, runtime registry or aggregate file was edited by061."
+  ]
+}

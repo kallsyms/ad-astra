@@ -1,0 +1,63 @@
+{
+  "kind": "private_Candidate_reader_source_boundary",
+  "status": "source_verified_not_runtime_result",
+  "ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "entity": {
+    "table": "01a1d9e8",
+    "stride": "01a1d9ec",
+    "slot": "full owner & 0x1fff",
+    "full_owner_offset": "0x0c",
+    "content_resource_handle_offset": "0x3c"
+  },
+  "exact_source": [
+    {
+      "function": "00141538",
+      "role": "If component root mask2 and entity mask4 are clear, sets component mask2 and entity mask0x10 and schedules bounded work."
+    },
+    {
+      "function": "001410bc",
+      "role": "Entity mask4 selects the separate00140fd0 branch. Otherwise mask0x10 is cleared while marked components are traversed, unlinked/released and dependent callbacks invoked."
+    },
+    {
+      "function": "00140fd0",
+      "role": "Separate whole-entity branch target; no universal death/deallocation label established here."
+    }
+  ],
+  "conclusions": [
+    "Mask0x10 indicates deferred per-component work on this examined path; it is not an alive/dead predicate or an independent common-row layout identity.",
+    "A stable0x10 observation cannot authorize arbitrary component accesses. The exact full-owned typed resource and every link/header consumed by this reader must independently qualify.",
+    "Mask4 remains a conservative rejection for this private reader. This is not a universal bit-name claim."
+  ],
+  "analysis_limits": [
+    "Ghidra normalized only known GCC save-prologue calls in temporary analysis; project was read-only and changes discarded. Raw ELF bytes in native240 are unchanged.",
+    "Positive exact spans use explicit executable PT_LOAD mapping for every span. Earlier bit-locator scans are locator-only and do not establish exhaustive absence.",
+    "No generic target enumerator, production code, field grade or runtime was changed."
+  ],
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/entity-lifetime-flags237/native240.json",
+      "bytes": 3903,
+      "sha256": "bc1b05d2fd85a639b03614ce4fc98246827e6d96308f2105cdd57c9cca953979"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/entity-lifetime-flags237/decompile240.txt",
+      "bytes": 5721,
+      "sha256": "8ad84e759bf57d38bc634723d980e36409800060dc578bfc5190377c7554e6f4"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/entity-lifetime-flags237/verify_native254.py",
+      "bytes": 1384,
+      "sha256": "e8e918bb010e8b2de97d4a1c0c9779631fab4bb8f62d0273563a173857563e5e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/entity-lifetime-flags237/verify_native254.log",
+      "bytes": 113,
+      "sha256": "73d2aebbe755064a3ecdc671a2b83fe1777503bea05431efa7f8c6794961cdc9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/entity-lifetime-flags237/locator-spans237.json",
+      "bytes": 8018,
+      "sha256": "afe626d3c3e1e5b97487fb1b9cf0355d668b9f4ea58bf14df1550be20c7e8d8f"
+    }
+  ]
+}

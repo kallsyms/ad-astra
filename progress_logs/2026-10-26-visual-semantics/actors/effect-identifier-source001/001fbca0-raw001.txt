@@ -1,0 +1,68 @@
+001fbca0: 7c0802a6 mflr r0
+001fbca4: 48b9cd7d bl 0xd98a20
+001fbca8: f821ff81 stdu r1, -0x80(r1)
+001fbcac: f8010090 std r0, 0x90(r1)
+001fbcb0: 607f0000 ori r31, r3, 0
+001fbcb4: 3860ffff li r3, -1
+001fbcb8: 809f0614 lwz r4, 0x614(r31)
+001fbcbc: 2c840002 cmpwi cr1, r4, 2
+001fbcc0: 2f040001 cmpwi cr6, r4, 1
+001fbcc4: 2f84ffff cmpwi cr7, r4, -1
+001fbcc8: 2c040000 cmpwi r4, 0
+001fbccc: 4181000c bgt 0x1fbcd8
+001fbcd0: 409d0150 ble cr7, 0x1fbe20
+001fbcd4: 480000e0 b 0x1fbdb4
+001fbcd8: 4099000c ble cr6, 0x1fbce4
+001fbcdc: 40850070 ble cr1, 0x1fbd4c
+001fbce0: 48000140 b 0x1fbe20
+001fbce4: 607e0000 ori r30, r3, 0
+001fbce8: 807f0604 lwz r3, 0x604(r31)
+001fbcec: 2c030000 cmpwi r3, 0
+001fbcf0: 40810038 ble 0x1fbd28
+001fbcf4: 3063ffff addic r3, r3, -1
+001fbcf8: 78641f24 sldi r4, r3, 3
+001fbcfc: 7ca42014 addc r5, r4, r4
+001fbd00: 7c842814 addc r4, r4, r5
+001fbd04: 7c9f2014 addc r4, r31, r4
+001fbd08: 78840020 clrldi r4, r4, 0x20
+001fbd0c: a0840004 lhz r4, 4(r4)
+001fbd10: 7c840734 extsh r4, r4
+001fbd14: 30840001 addic r4, r4, 1
+001fbd18: 2c040000 cmpwi r4, 0
+001fbd1c: 4182000c beq 0x1fbd28
+001fbd20: 7c7e07b4 extsw r30, r3
+001fbd24: 48000020 b 0x1fbd44
+001fbd28: 63e30000 ori r3, r31, 0
+001fbd2c: 4bfffeb5 bl 0x1fbbe0
+001fbd30: 2c030000 cmpwi r3, 0
+001fbd34: 41820010 beq 0x1fbd44
+001fbd38: 807f0604 lwz r3, 0x604(r31)
+001fbd3c: 33c3ffff addic r30, r3, -1
+001fbd40: 7fde07b4 extsw r30, r30
+001fbd44: 63c30000 ori r3, r30, 0
+001fbd48: 480000d8 b 0x1fbe20
+001fbd4c: 60650000 ori r5, r3, 0
+001fbd50: 807f0608 lwz r3, 0x608(r31)
+001fbd54: 809f0604 lwz r4, 0x604(r31)
+001fbd58: 7c032000 cmpw r3, r4
+001fbd5c: 40800050 bge 0x1fbdac
+001fbd60: 7cc32010 subfc r6, r3, r4
+001fbd64: 30c6ffff addic r6, r6, -1
+001fbd68: 7cc607b4 extsw r6, r6
+001fbd6c: 78c71f24 sldi r7, r6, 3
+001fbd70: 7d073814 addc r8, r7, r7
+001fbd74: 7ce74014 addc r7, r7, r8
+001fbd78: 7cff3814 addc r7, r31, r7
+001fbd7c: 78e70020 clrldi r7, r7, 0x20
+001fbd80: a0e70004 lhz r7, 4(r7)
+001fbd84: 7ce70734 extsh r7, r7
+001fbd88: 30e70001 addic r7, r7, 1
+001fbd8c: 2c070000 cmpwi r7, 0
+001fbd90: 4182000c beq 0x1fbd9c
+001fbd94: 60c50000 ori r5, r6, 0
+001fbd98: 48000014 b 0x1fbdac
+001fbd9c: 30630001 addic r3, r3, 1
+001fbda0: 7c032000 cmpw r3, r4
+001fbda4: 907f0608 stw r3, 0x608(r31)
+001fbda8: 4180ffb8 blt 0x1fbd60
+001fbdac: 60a30000 ori r3, r5, 0

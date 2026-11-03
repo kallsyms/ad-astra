@@ -1,0 +1,191 @@
+{
+  "id": "root401-broad-validation002",
+  "completed_utc": "2026-11-01T22:39:08.996445+00:00",
+  "initial": {
+    "source_manifest_sha256": "d757a16760b85320764ff28a42f2e1938223fddebc37b0039b3b58dd0be4163f",
+    "source_files": 2571,
+    "source_bytes_held": true,
+    "GOMAXPROCS": 2,
+    "CGO_ENABLED": 0,
+    "jobs": [
+      {
+        "name": "go-test-all",
+        "argv": [
+          "/usr/bin/go",
+          "test",
+          "-p",
+          "2",
+          "-count=1",
+          "-json",
+          "./..."
+        ],
+        "exit_code": 1,
+        "elapsed_seconds": 458.6,
+        "log": "/tmp/d1-visual-root401-validation001/go-test-all.log"
+      },
+      {
+        "name": "staticcheck-all",
+        "argv": [
+          "/usr/bin/go",
+          "run",
+          "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+          "./..."
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 91.05,
+        "log": "/tmp/d1-visual-root401-validation001/staticcheck-all.log"
+      }
+    ],
+    "postgres_matrix_run": false,
+    "ui_checks_run": false
+  },
+  "source_with_fixtures": "/tmp/d1-visual-root401-validation001/source-with-fixtures002",
+  "support_manifest_sha256": "e5b7ff0f80709014aaa06d22f5bd25d6ed396ecad7f676dc342cc35a66c6df17",
+  "support_files": [
+    {
+      "path": "captures/ps3/analysis/20261016-assumed-door-audit/story-route-evidence.json",
+      "bytes": 15612,
+      "sha256": "7e5f3c08f992249ada081804ff9a639bd6b69d420a40ab295ce7dd1ffcbbf712"
+    },
+    {
+      "path": "notes/devils-lair-runtime.md",
+      "bytes": 22865,
+      "sha256": "872bd53a8ba6f4dcb3f99ca1ab7ce876fe7f7efedf8c7bdf08fc7a9bbc2f0516"
+    },
+    {
+      "path": "notes/earth-strikes.md",
+      "bytes": 52876,
+      "sha256": "05ae158b0c5172978c11360f7d8ce49e90c2ac7bc2875fdd0eef74a091eba882"
+    },
+    {
+      "path": "notes/shield-brothers.md",
+      "bytes": 5639,
+      "sha256": "23a9445ba4d27566c1453a4cc482caf383610279746b8ff9b992f44fbb17b099"
+    },
+    {
+      "path": "notes/strike-reconstruction.md",
+      "bytes": 29170,
+      "sha256": "ffc42333bf19774d8efd555c9517c8ca8d9cedd671475d80c4e06650f166ec04"
+    },
+    {
+      "path": "notes/sunless-cell.md",
+      "bytes": 19681,
+      "sha256": "ddeedf4d496742a20e6113268d40f02301958a2e2e1938ea5362e72f26109ee4"
+    },
+    {
+      "path": "notes/venus-strikes.md",
+      "bytes": 44875,
+      "sha256": "7f10b4272e1b98b5a4299e6a25f0964c74a36e1099cfecc7797a87abcad05487"
+    },
+    {
+      "path": "progress_logs/2026-10-09-strike-mode-audit-evidence/installed-reward-selectors.json",
+      "bytes": 14106,
+      "sha256": "acb7ac01a2441d7798f1a24f6a29973d922ea67d68dc578bcbec46d39ec3ecc9"
+    },
+    {
+      "path": "tools/export_git_history.py",
+      "bytes": 2329,
+      "sha256": "e94c71404b365b1df22d34a2ad626d085ff3c4ce5ba735dd9e70ec3998be152f"
+    }
+  ],
+  "summary": [
+    {
+      "log": "/tmp/d1-visual-root401-validation001/go-test-all.log",
+      "sha256": "7b9a19e296a036adc60453a589dc1d4ed88641d15480afd2ddc79e38346397bd",
+      "passed_packages": [
+        "github.com/kallsyms/ad-astra/internal/bapwire",
+        "github.com/kallsyms/ad-astra/internal/bitstream",
+        "github.com/kallsyms/ad-astra/internal/manifest",
+        "github.com/kallsyms/ad-astra/internal/peerprofile",
+        "github.com/kallsyms/ad-astra/internal/signon",
+        "github.com/kallsyms/ad-astra/internal/stunwire",
+        "github.com/kallsyms/ad-astra/internal/wire",
+        "github.com/kallsyms/ad-astra/internal/worldwire",
+        "github.com/kallsyms/ad-astra/v2/cmd/ad-astra-auth",
+        "github.com/kallsyms/ad-astra/v2/cmd/d1-sensor-inspect",
+        "github.com/kallsyms/ad-astra/v2/cmd/d1-strike-quest-setup",
+        "github.com/kallsyms/ad-astra/v2/cmd/mission-door-audit",
+        "github.com/kallsyms/ad-astra/v2/internal/app",
+        "github.com/kallsyms/ad-astra/v2/internal/accountservice",
+        "github.com/kallsyms/ad-astra/v2/internal/db",
+        "github.com/kallsyms/ad-astra/v2/internal/debugapi",
+        "github.com/kallsyms/ad-astra/v2/internal/destinyapi",
+        "github.com/kallsyms/ad-astra/v2/internal/game",
+        "github.com/kallsyms/ad-astra/v2/internal/http",
+        "github.com/kallsyms/ad-astra/v2/internal/identity",
+        "github.com/kallsyms/ad-astra/v2/internal/missionconstraints",
+        "github.com/kallsyms/ad-astra/v2/internal/missionexplore",
+        "github.com/kallsyms/ad-astra/v2/internal/missioninventory",
+        "github.com/kallsyms/ad-astra/v2/internal/observability",
+        "github.com/kallsyms/ad-astra/v2/internal/persistence",
+        "github.com/kallsyms/ad-astra/v2/internal/rpcnauth",
+        "github.com/kallsyms/ad-astra/v2/internal/stun",
+        "github.com/kallsyms/ad-astra/v2/internal/worldhost",
+        "github.com/kallsyms/ad-astra/v2/internal/bap"
+      ],
+      "failures": [
+        {
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/changelog",
+          "Test": "TestCommitRangesAndExport",
+          "Elapsed": 0.22
+        },
+        {
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/changelog",
+          "Elapsed": 0.463
+        },
+        {
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/investment",
+          "Test": "TestHeroicStrikeEligibilityMatchesInstalledPlaylistChildren",
+          "Elapsed": 0
+        },
+        {
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/investment",
+          "Test": "TestNightfallStrikeEligibilityMatchesInstalledPlaylistChildren",
+          "Elapsed": 0
+        },
+        {
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/investment",
+          "Elapsed": 0.284
+        },
+        {
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/missiondoors",
+          "Test": "TestReviewedRosterContractCoverageAndFingerprints",
+          "Elapsed": 0.02
+        },
+        {
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/missiondoors",
+          "Elapsed": 0.334
+        }
+      ],
+      "skipped_packages": [
+        "github.com/kallsyms/ad-astra/internal/demonware",
+        "github.com/kallsyms/ad-astra/internal/httpcommon",
+        "github.com/kallsyms/ad-astra/v2/cmd/d1-db-copy",
+        "github.com/kallsyms/ad-astra/v2/cmd/d1-fixture-catalog",
+        "github.com/kallsyms/ad-astra/v2/cmd/d1-p2p-decode",
+        "github.com/kallsyms/ad-astra/v2/cmd/d1-v2-server",
+        "github.com/kallsyms/ad-astra/v2/cmd/encounter-replay",
+        "github.com/kallsyms/ad-astra/v2/cmd/mission-dependency-inventory",
+        "github.com/kallsyms/ad-astra/v2/cmd/mission-state-explore",
+        "github.com/kallsyms/ad-astra/v2/internal/securetoken"
+      ]
+    },
+    {
+      "log": "/tmp/d1-visual-root401-validation001/support-fixture-recheck002.log",
+      "sha256": "b86a7239f18b644bcad8e96598a574206152859b391945f2c972c2a41c09335a",
+      "passed_packages": [
+        "github.com/kallsyms/ad-astra/v2/internal/changelog",
+        "github.com/kallsyms/ad-astra/v2/internal/investment",
+        "github.com/kallsyms/ad-astra/v2/internal/missiondoors"
+      ],
+      "failures": [],
+      "skipped_packages": []
+    }
+  ],
+  "final_status": "all32_tested_packages_pass_across_initial_and_fixture_only_reruns;staticcheck_all_pass",
+  "source_and_support_hashes_held_after_checks": true,
+  "limits": [
+    "Initial full run failed four tests across three packages because narrow build snapshot omitted test support inputs; source unchanged, affected full packages rerun after adding pinned support.",
+    "10 command packages contain no tests. PostgreSQL and UI matrices were not run. No push requested."
+  ]
+}

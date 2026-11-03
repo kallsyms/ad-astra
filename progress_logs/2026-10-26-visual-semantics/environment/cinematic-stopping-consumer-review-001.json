@@ -1,0 +1,62 @@
+{
+  "date": "2026-10-27",
+  "status": "source-only; native phase receiver unresolved",
+  "case_id": "ENV.ENUM.CinematicPhase.CinematicStopping",
+  "source_ids": [
+    "sym_206a4c8ed8ec727b8fdd9182"
+  ],
+  "related_runtime_case": "environment::runtime.CinematicSensorState.Phase.guardian_first_movie_2_3",
+  "prior_runtime_review": "guardian-006-review.md",
+  "scope": "Bounded read-only schema-root and component-registration lead, without a runtime launch or guest-memory mutation.",
+  "provenance": {
+    "runtime_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "ghidra_program": "EBOOT.1.24.elf",
+    "ghidra_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "policy": "Mandatory nonblocking flock; readOnly/noanalysis; lease released."
+  },
+  "findings": {
+    "authority_schema": "8080254d",
+    "static_inline_schema_root": "0116ac04",
+    "field_count": 9,
+    "native_stride": 212,
+    "refs_queries": [
+      "0116ac04",
+      "0116abc4"
+    ],
+    "cached_reference_results": 0,
+    "component_class": "80802286",
+    "component_class_basis": "Existing Guardian catalog F6 indices 10/22, not a qualified raw first-movie placement binding.",
+    "bounded_aligned_elf_word_hits": 0
+  },
+  "interpretation": [
+    "Neither zero cached references nor zero aligned class-word hits establishes absence of a native consumer.",
+    "No F6 update callback, retained Phase field reader, or Phase3-specific visible predicate was recovered.",
+    "The prior Phase2-to-3 first-movie contrast remains inconclusive and separate from prior play/retire observation.",
+    "Ordinary server Ended transition also changes Unknown08 and participants; Phase-only treatment does not establish the compound transition."
+  ],
+  "next_boundary": "Need an exact component registration/update callback or native retained-state join with a distinct safe visible oracle before another Phase mutation. No blind Guardian replay.",
+  "artifact_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-stopping-consumer-001",
+  "artifacts": [
+    {
+      "file": "schema-root.json",
+      "bytes": 1599,
+      "sha256": "7df9bbf70acfddeb26463fe69fe6719dedf39aa9ea356cc8196bc3fc3416975d"
+    },
+    {
+      "file": "schema-root-refs.log",
+      "bytes": 4759,
+      "sha256": "3dce3506ac334453ceb1fa0e519a69e4af54fe28839eda5856bb04a9addb9f3b"
+    },
+    {
+      "file": "schema-root-refs-recovered.json",
+      "bytes": 951,
+      "sha256": "7b7367d92be1c3fcde378686c285612e606fa7ca4ef414c660f883071b56eac6"
+    },
+    {
+      "file": "component-class-words.json",
+      "bytes": 303,
+      "sha256": "7216aab06a77ef9bfed0604bc9b95905d67f692dccc0afbcc6ba3c58cb52bf95"
+    }
+  ],
+  "parsing_note": "Initial post-query JSON-line parser rejected Ghidra logger suffix. Original log retained; exact first JSON objects recovered via raw_decode with suffix retained. No query repeated."
+}

@@ -1,0 +1,145 @@
+{
+  "created_utc": "2026-10-27T23:15:11.520908+00:00",
+  "source": "/tmp/d1-visual-semantics-20261026/actors-token-source",
+  "destination_host": "epyc2",
+  "destination": "/tmp/d1-visual-semantics-20261026/identity-filter-operation-source",
+  "baseline_manifest": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/baseline-manifest.json",
+  "baseline_manifest_sha256": "a6c52112a6d1f97cce767adb287ec0b5f8e60fb0ca2d3f8be9867149290f3985",
+  "build10_receipt": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/source/private-player-tokens001/build10-receipt.json",
+  "build10_receipt_sha256": "2afa8ea3240d8992b40630d7339c6c0774ffe6d02315c78ba52840f106ea6b2b",
+  "source_files": 3498,
+  "source_bytes": 193805339,
+  "source_manifest": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/identity-filter-operation-source-001/source-manifest.json",
+  "source_manifest_sha256": "d1d35c577bfb280f23a9ae1d60471016534519b542bd5be01084232310a23e6e",
+  "source_server_sha256": "82a3a1308ef307d2309c20b110d40b3529c8711de83315ef014912479e8b486c",
+  "server_hook_only_reconstruction_matches_baseline": true,
+  "private_files_matched_build10": 9,
+  "baseline_files_verified": 3489,
+  "excluded_generated_caches": [
+    {
+      "path": "tools/__pycache__/analyze_bap7b_capture.cpython-312.pyc",
+      "sha256": "bde96aa0e16fd638bca459a2399566e84f922b0089ca8d2eb87bfd53592ef604"
+    },
+    {
+      "path": "tools/__pycache__/analyze_bap_activity_launches.cpython-312.pyc",
+      "sha256": "09a1cccbc747f654abaf8844b6daef47322d9e552329a02eb74243854e57b646"
+    },
+    {
+      "path": "tools/__pycache__/analyze_collection_trial.cpython-312.pyc",
+      "sha256": "57d68084f1bb2fe011cf5a1208aaf0fd3d94c8f0e3c6a9e53b2529ca80fa77c2"
+    },
+    {
+      "path": "tools/__pycache__/analyze_story_sensors.cpython-312.pyc",
+      "sha256": "435a9c8d2caae560648bff07cb051fe4799e93a0cc03526351fb7c53b2489537"
+    },
+    {
+      "path": "tools/__pycache__/audit_combat_checkpoint.cpython-312.pyc",
+      "sha256": "570175cd7ba643a0cf2f53bc35e8b55ec491e5e10612acbbeb90b7ebce68c24a"
+    },
+    {
+      "path": "tools/__pycache__/augment_content_manifest.cpython-312.pyc",
+      "sha256": "ee2531660f2ab04557738dc15672122e887735ca2e3787dcf63f9a089298bd99"
+    },
+    {
+      "path": "tools/__pycache__/capture_presentation_timeline.cpython-312.pyc",
+      "sha256": "5dd3d40d7efeb446098f5f4271709b0cf4747c7ff7fb8a6505a5009c096b26ad"
+    },
+    {
+      "path": "tools/__pycache__/decode_bap_schema_bits.cpython-312.pyc",
+      "sha256": "f8b746285979bb2fa0c80882d5112312d8ab3e14eca8b7653307fa5a137c81a4"
+    },
+    {
+      "path": "tools/__pycache__/diff_bap_capture.cpython-312.pyc",
+      "sha256": "39d0426dac9410679974a3ec3107789ba43021d78558e6ad4b98be05bbee40a0"
+    },
+    {
+      "path": "tools/__pycache__/encounter_workbench.cpython-312.pyc",
+      "sha256": "ba7a3d5b88ccf235d855679744c8ae2c4cdf78d0da0355aadbd9c3428c07abf7"
+    },
+    {
+      "path": "tools/__pycache__/offline_actor_record.cpython-312.pyc",
+      "sha256": "7c557b500a32c6625963c045c8eaded4c22ec52e791b5e200600ad16f8a7f04a"
+    },
+    {
+      "path": "tools/__pycache__/offline_schema_record.cpython-312.pyc",
+      "sha256": "5357334a8db11595e4b70ff40f9292d2469851dc91af74eeebd2946d63bbb751"
+    },
+    {
+      "path": "tools/__pycache__/package_component_graph.cpython-312.pyc",
+      "sha256": "d68efd1d9cd1c37aafcf48ce508af0b947ace8e74e5fda19e4011bd2b76a447d"
+    },
+    {
+      "path": "tools/__pycache__/package_native_types.cpython-312.pyc",
+      "sha256": "c77b358ec3109e6b180345ea093b5f38c9d56d3a56b9b900ab1de8427b13a0ee"
+    },
+    {
+      "path": "tools/__pycache__/package_sensor_catalog.cpython-312.pyc",
+      "sha256": "06fe218abed912f96f5f915fcb7e4d07f2235c17a2c8925ee2237c7fbbf8f557"
+    },
+    {
+      "path": "tools/__pycache__/prepare_manifest_package_view.cpython-312.pyc",
+      "sha256": "06a650e8f896649f42be38850fea26ae9f99419dcb8700a4af4d6c25231d77d4"
+    },
+    {
+      "path": "tools/__pycache__/resolve_bap7b_descriptors.cpython-312.pyc",
+      "sha256": "91d484c7fb8b8d85d5ea75b5e943474143ee9395fd012e2d6dbc239bcc1f6737"
+    },
+    {
+      "path": "tools/__pycache__/rpcs3_decision_pause.cpython-312.pyc",
+      "sha256": "edbc2f1e30da5e2c128d7d5383fa13bd377cb54be8e84f4577506c7ccf3fe3cf"
+    },
+    {
+      "path": "tools/__pycache__/rpcs3_memory_drive.cpython-312.pyc",
+      "sha256": "e74ecf98a50c0a02106e497bd3415b06390714cf6d4cca256cfac09d09f42822"
+    },
+    {
+      "path": "tools/__pycache__/rpcs3_mission_aim.cpython-312.pyc",
+      "sha256": "db91c5c8e6fe249e0910c0f8aff4a31afac7d27acbd256711f580934f31e44dc"
+    },
+    {
+      "path": "tools/__pycache__/rpcs3_mission_route.cpython-312.pyc",
+      "sha256": "5b76ed6117c3c5eae2b2d0a640327f540a4bf6c1bf7bc73b17db8bd9e6f56ad5"
+    },
+    {
+      "path": "tools/__pycache__/rpcs3_strike_setup.cpython-312.pyc",
+      "sha256": "2d8613417681507510e49b063632da74ce2903d59e3cded7affcf80e5b981148"
+    },
+    {
+      "path": "tools/__pycache__/rpcs3_visual_drive.cpython-312.pyc",
+      "sha256": "45de743e5183dbfa22ea4018cf019b459bf523f4e8379316c1c40ffcf74f9f32"
+    },
+    {
+      "path": "tools/__pycache__/rpcs3ctl.cpython-312.pyc",
+      "sha256": "3f54637c5020d01919a937f965d339619d74b67d47a7f6a2824ebd8b4d3b56c1"
+    },
+    {
+      "path": "tools/__pycache__/summarize_selected_refs.cpython-312.pyc",
+      "sha256": "70a64a3e069a894baa5bfc49cfc801ef02c1edd9a15322c4e8d23724ab872ed6"
+    },
+    {
+      "path": "tools/__pycache__/verify_bubble_roundtrip.cpython-312.pyc",
+      "sha256": "fa0b96ddcba17b5162c2c1f644040cfcfd7cb4753deca66280583509f4c46d70"
+    },
+    {
+      "path": "tools/__pycache__/verify_package_tag_blocks.cpython-312.pyc",
+      "sha256": "d829a005fc142686fd2231d833650479ac9812e786433057c39956a8417c011a"
+    }
+  ],
+  "symlinks": 0,
+  "build9_hook_delta_present": false,
+  "source_edits": 0,
+  "destination_files_verified": 3498,
+  "destination_bytes_verified": 193805339,
+  "destination_extra_files": [],
+  "destination_hardlinks": 0,
+  "destination_symlinks": 0,
+  "copy_transport": "Direct SSH tar stream a3950x to epyc2; no local or NAS source archive created.",
+  "source_unchanged_after_copy": true,
+  "Go_checks": 0,
+  "builds": 0,
+  "runtime_actions": 0,
+  "original_generated_caches_unchanged": 27,
+  "completed_utc": "2026-10-27T23:18:35.762772+00:00",
+  "baseline_choice": "Later exact build10 private hashes used; initial source-reconstruction artifact predates two strengthened token files.",
+  "transport_refusal": "Initial SSH argument quoting refused at remote shell parse before Python/file mutation; corrected command ran the manifest preflight."
+}

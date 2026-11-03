@@ -1,0 +1,62 @@
+from pathlib import Path
+import sys,json,hashlib
+sys.path.insert(0,'tools')
+from offline_schema_record import NativeSchemaReader
+from resolve_bap7b_descriptors import ElfImageClient
+from verify_bubble_roundtrip import Bits
+from analyze_story_sensors import sensor_records
+p=Path('/tmp/d1-capture-ownerteam-review001');trace=p/'decrypted_bap.jsonl'
+assert hashlib.sha256(trace.read_bytes()).hexdigest()=='fc62b2619249827be8680ad86ad9568737f0fac9c6ddeb0f7a8988f5ec074b74'
+native=NativeSchemaReader(ElfImageClient(Path('.d1/ps3-capture/EBOOT.1.24.elf'),0x10000))
+rows=[json.loads(l) for l in trace.open()];records=[]
+value=lambda fs,o:next(x['value'] for x in fs if x['offset']==o)
+for row in rows:
+ frame=row.get('frame_order')
+ if frame not in [1072,1114,1115,323]:continue
+ payload=bytes.fromhex(row['payload_hex']);client=row['id']==8;start=21 if client else 17
+ assert len(payload)==start+int.from_bytes(payload[13:17],'big')
+ body=payload[start:];kind=int.from_bytes(payload[9:13],'big')
+ result={k:row.get(k) for k in ['frame_order','frame_ts','conn_index','context','direction','id']}
+ result.update(selected_kind=kind,payload_sha256=hashlib.sha256(payload).hexdigest(),body_sha256=hashlib.sha256(body).hexdigest())
+ if frame in [1072,1114]:
+  assert client and kind==6
+  bits=Bits(body);prefix=bits.u(10);batch=[]
+  while bits.u(1):
+   key=bits.u(32);family=bits.u(7)-1;index=bits.u(16)-32768;present=bits.u(1)
+   assert family==4 and present
+   state=bits.u(32)-0x80000000;enabled=bits.u(1);counter=bits.u(32)-0x80000000
+   words=[bits.u(32),bits.u(32)];count=bits.u(2);values=[]
+   for _ in range(count):
+    selected=bits.u(1);handle=bits.u(32) if selected else 0xffffffff
+    fields=native.read(bits,handle) if selected else []
+    values.append({'schema':f'{handle:08x}','native_fields':fields})
+   sequence=bits.u(32)
+   batch.append({'key':f'{key:08x}','family':family,'index':index,'state':state,'enabled':enabled,'counter':counter,'words':words,'sequence':sequence,'values':values})
+  used=bits.pos;padding=len(body)*8-used;assert 0<=padding<=7 and bits.u(padding)==0
+  result.update(prefix=prefix,records=batch,consumed_bits=used,zero_padding_bits=padding)
+  cap=next(v['native_fields'] for v in batch[0]['values'] if v['schema']=='8080244d')
+  result['capture']={'owner_team':value(cap,'0')-3,'hold_reset':value(cap,'1'),'reset_revision':value(cap,'4')-0x80000000,'owner_reset_revision':value(cap,'8')-0x80000000,'fraction_code':value(cap,'c')}
+ else:
+  assert not client and kind==5
+  stream=sensor_records(body,True);selected=[]
+  for record in stream['records']:
+   if frame==323 and (record['key'],record['variant'],record['index'])!=('eaaf16e2',12,0):continue
+   if frame==1115 and record['variant']!=32:continue
+   bits=Bits(bytes.fromhex(record['payload_hex']));reset=bits.u(1);present=bits.u(1);assert present
+   handle=0x808022a5 if frame==323 else 0x80802a1b
+   fields=native.read(bits,handle)
+   if frame==323:
+    sense=bits.u(1)
+    if sense:
+     bits.u(1);bits.u(1)
+     if bits.u(1):native.read(bits,0x80802c30)
+     bits.u(32)
+   assert bits.pos==record['bits'],(frame,bits.pos,record['bits'])
+   selected.append({'key':record['key'],'family':record['variant'],'index':record['index'],'bits':record['bits'],'reset':reset,'native_fields':fields})
+  result['S05']=selected
+ records.append(result)
+out=p/'native-decode001.json';out.write_text(json.dumps({'records':records},indent=2)+'\n')
+for r in records:
+ print({k:v for k,v in r.items() if k not in ['records','S05']})
+ if 'S05'in r:
+  print('S05fields',[(x['family'],[(f['offset'],f['value']) for f in x['native_fields'] if f['offset'] in ['0','3c','44']]) for x in r['S05']])

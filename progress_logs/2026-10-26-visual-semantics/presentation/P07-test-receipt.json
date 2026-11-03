@@ -1,0 +1,41 @@
+{
+  "source": {
+    "source": "/tmp/d1-visual-semantics-20261026/presentation-mask-source",
+    "baseline_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "unchanged_baseline_files_reverified": 3488,
+    "status": "staged_gofmt_only_no_tests_no_build_no_launch",
+    "files": {
+      "v2/internal/bap/visual_group_mask_probe.go": {
+        "sha256": "70132f7ffb3bffb5d604a85b3698bbfbf556881e7501bc8f6d486a75735b05bb",
+        "lines": 435
+      },
+      "v2/internal/bap/visual_group_mask_probe_test.go": {
+        "sha256": "309278f8f668d740f288e0c99e70efdc838fa0cde612c9a244422345e6030b24",
+        "lines": 333
+      },
+      "v2/internal/bap/public_events.go": {
+        "sha256": "cbdfbdeec747f761f12536bd7af472e14c7c18a3603246776344987d5e7e8d33",
+        "lines": 1001
+      }
+    },
+    "diff_sha256": "c9500a8fd13b0a909d762e0c76e6248adf053f6f0af455e28030fa06bd184fd1",
+    "lifecycle": "Scope/phase/deadline retirement runs before blocked/frozen handling, cancels only own frozen receipt and resumes ordinary source advance. Writer never takes activity mutex."
+  },
+  "command": [
+    "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+    "test",
+    "-json",
+    "-p",
+    "2",
+    "./v2/internal/bap",
+    "-run",
+    "TestVisualGroupMask|TestPublicEvent|TestWarsat|TestObjectivePlayerMask|Test.*MissionPublication",
+    "-count=1"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 50.414910439401865,
+  "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/P07-offline-001/focused-tests.jsonl",
+  "log_sha256": "05cfe05276c4d684d9b2158c34527a0cef769cfe69179cac3785b0c64aab9619",
+  "status": "passed",
+  "no_server_build_or_launch": true
+}

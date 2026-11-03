@@ -1,0 +1,415 @@
+{
+  "receipt_id": "gpu-runtime-loss001",
+  "recorded_at_utc": "2026-10-31T02:01:09.204943+00:00",
+  "scope": "Read-only investigation of the failed a7950x presentation-owned container; host/container policy comparison on the healthy a3950x equipment-owned client. No semantic audit witness is promoted by this infrastructure receipt.",
+  "source": {
+    "url": "https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/troubleshooting.html#containers-losing-access-to-gpus-with-error-failed-to-initialize-nvml-unknown-error",
+    "read_at_utc": "2026-10-31T02:00:02Z",
+    "finding": "NVIDIA documents that hook-injected cgroup permissions can disappear when systemd reloads container scopes, and recommends explicit device declarations or CDI. Some runtime/symlink combinations need additional care."
+  },
+  "method": {
+    "ownership": "Presentation worker controlled namespace235/row4 on a7950x; equipment worker controlled namespace252/row1 on a3950x. Both explicitly coordinated read-only inspection.",
+    "reads": [
+      "Selected Docker inspect/info/version fields",
+      "Host stat of existing NVIDIA nodes",
+      "systemctl show of the owned container scope",
+      "Bounded host systemd/kernel journal intervals",
+      "a7950x failed container only: Python stat and bounded O_RDONLY|O_NONBLOCK|O_CLOEXEC open/close of existing NVIDIA character nodes",
+      "Read-only effective cgroup BPF attachment listing"
+    ],
+    "mutations": "No host/container restart, daemon reload, driver change, Docker configuration change, permission change, RPCS3 input or guest-memory operation by this investigator. Presentation stopped its own native process and recorder before the final device-open capture.",
+    "a3950x_limit": "No container exec, GPU/NVML/Vulkan probe or controller action; healthy client was preserved."
+  },
+  "a7950x": {
+    "captured_at_utc": "2026-10-31T01:58:35.946725+00:00",
+    "docker": {
+      "ServerVersion": "28.3.3",
+      "KernelVersion": "6.8.0-146-generic",
+      "OperatingSystem": "Ubuntu 24.04.4 LTS",
+      "CgroupDriver": "systemd",
+      "CgroupVersion": "2",
+      "DefaultRuntime": "runc"
+    },
+    "runc_version": "1.2.5 (v1.2.5-0-g59923ef)",
+    "nvidia_toolkit_version": "1.18.2",
+    "systemd_version": "255.4-1ubuntu8.18",
+    "healthy_host_gpu_query": {
+      "rc": 0,
+      "raw": "0, NVIDIA GeForce RTX 3060 Ti, 580.178.04, 00000000:08:00.0, GPU-06c09d35-5851-b93e-40fa-6dc9fb658d3d, 47, P8\n"
+    },
+    "failed_container": {
+      "Id": "734c8266da31be2b8824a58579bad2308b41d15d84a4e66370713a7899e02e9f",
+      "Name": "/d1-visual-semantics-objective-count001-client",
+      "Created": "2026-10-31T01:47:10.690161904Z",
+      "Image": "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+      "HostConfig": {
+        "Runtime": "runc",
+        "Devices": [],
+        "DeviceCgroupRules": null,
+        "DeviceRequests": [
+          {
+            "Driver": "",
+            "Count": -1,
+            "DeviceIDs": null,
+            "Capabilities": [
+              [
+                "gpu"
+              ]
+            ],
+            "Options": {}
+          }
+        ],
+        "Privileged": false,
+        "CapAdd": [
+          "CAP_SYS_PTRACE"
+        ],
+        "CapDrop": null,
+        "CgroupnsMode": "private",
+        "CgroupParent": "",
+        "SecurityOpt": null,
+        "UsernsMode": "",
+        "RestartPolicy": {
+          "Name": "no",
+          "MaximumRetryCount": 0
+        }
+      },
+      "Config": {
+        "User": "",
+        "NVIDIA_environment": [
+          "NVIDIA_DRIVER_CAPABILITIES=all",
+          "NVIDIA_VISIBLE_DEVICES=all"
+        ]
+      }
+    },
+    "proc_cgroup_raw": "0::/system.slice/docker-734c8266da31be2b8824a58579bad2308b41d15d84a4e66370713a7899e02e9f.scope\n",
+    "proc_identity_and_capability_raw": "Uid:\t0\t0\t0\t0\nGid:\t0\t0\t0\t0\nCapInh:\t0000000000000000\nCapPrm:\t00000000a80c25fb\nCapEff:\t00000000a80c25fb\nCapBnd:\t00000000a80c25fb\nCapAmb:\t0000000000000000\nNoNewPrivs:\t0\n",
+    "systemd_scope_raw": "ControlGroup=/system.slice/docker-734c8266da31be2b8824a58579bad2308b41d15d84a4e66370713a7899e02e9f.scope\nDelegate=yes\nDevicePolicy=strict\nDeviceAllow=block-* m\nDeviceAllow=char-* m\nDeviceAllow=/dev/char/1:3 rwm\nDeviceAllow=/dev/char/1:5 rwm\nDeviceAllow=/dev/char/1:7 rwm\nDeviceAllow=/dev/char/1:8 rwm\nDeviceAllow=/dev/char/1:9 rwm\nDeviceAllow=/dev/char/5:0 rwm\nDeviceAllow=/dev/char/5:1 rwm\nDeviceAllow=/dev/char/5:2 rwm\nDeviceAllow=/dev/char/10:200 rwm\nDeviceAllow=char-136 rwm\nActiveEnterTimestamp=Fri 2026-10-30 21:47:10 EDT\nInvocationID=e3d9fbe5b25348d2bb1e0468fe1f06b1\n",
+    "device_open_capture_at_utc": "2026-10-31T01:59:20.557141+00:00",
+    "device_open_results": {
+      "uid": 0,
+      "mode_and_ownership": "All five entries were character devices, st_mode=020666, uid=0, gid=0. Host stat agreed on paths/device numbers.",
+      "nodes": [
+        {
+          "path": "/dev/nvidia-modeset",
+          "major": 195,
+          "minor": 254,
+          "read_open_errno": 1
+        },
+        {
+          "path": "/dev/nvidia-uvm",
+          "major": 508,
+          "minor": 0,
+          "read_open_errno": 1
+        },
+        {
+          "path": "/dev/nvidia-uvm-tools",
+          "major": 508,
+          "minor": 1,
+          "read_open_errno": 1
+        },
+        {
+          "path": "/dev/nvidia0",
+          "major": 195,
+          "minor": 0,
+          "read_open_errno": 1
+        },
+        {
+          "path": "/dev/nvidiactl",
+          "major": 195,
+          "minor": 255,
+          "read_open_errno": 1
+        }
+      ]
+    },
+    "device_open_command_exit_code": 0,
+    "effective_cgroup_bpf_raw": "ID       AttachType      Name           \n9315     cgroup_device                                  \n9316     cgroup_device                                  \n9352     cgroup_device   sd_devices                     \n",
+    "reload_window_raw": "2026-10-30T21:55:40-04:00 a7950x systemd[1]: Reloading requested from client PID 2664310 ('systemctl') (unit session-154991.scope)...\n2026-10-30T21:55:40-04:00 a7950x systemd[1]: Reloading...\n2026-10-30T21:55:40-04:00 a7950x systemd[1]: Reloading finished in 361 ms.\n2026-10-30T21:55:40-04:00 a7950x systemd[1]: Reloading requested from client PID 2664438 ('systemctl') (unit session-154991.scope)...\n2026-10-30T21:55:40-04:00 a7950x systemd[1]: Reloading...\n2026-10-30T21:55:41-04:00 a7950x systemd[1]: Reloading finished in 382 ms.\n",
+    "kernel_gpu_denial_window": {
+      "since_utc": "2026-10-31T01:42:00Z",
+      "until_utc": "2026-10-31T01:58:35.946725+00:00",
+      "query_rc": 1,
+      "raw": "-- No entries --\n"
+    },
+    "symptom_and_timing_from_owner": {
+      "created_utc": "2026-10-31T01:47:10.690161904Z",
+      "owner_report": "Actual Vulkan initialized on RTX3060Ti with LLVM; fresh container then lost NVML access within about eight minutes. Native PID45 stalled at ticks3743/present952631296. Native and recorder stopped by the presentation owner after the failed sample.",
+      "owner_evidence_paths": [
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence/count-run004/preflight/fresh-container004.json",
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence/count-run004/preflight/actual-vulkan-fresh004.json",
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence/count-run005/preflight/stalled005.json",
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence/count-run005/preflight/stop-native005.json"
+      ],
+      "limit": "Owner evidence paths identify remote trial provenance; the independently retained policy/errno/journal data needed for this infrastructure conclusion are embedded in this receipt. The exact native freeze instant was not captured by this investigator."
+    }
+  },
+  "a3950x_comparison": {
+    "captured_at_utc": "2026-10-31T02:00:01.853284+00:00",
+    "container": {
+      "Id": "acabfd20416c7429999d9a57646049eda9bc74307bb0981c6ec5956fe1ebd000",
+      "Name": "/d1-equipment-rahool-context002-client",
+      "Image": "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+      "started_at_utc": "2026-10-31T01:56:03.631162479Z",
+      "Runtime": "runc",
+      "Devices": [],
+      "DeviceRequests": [
+        {
+          "Driver": "",
+          "Count": -1,
+          "DeviceIDs": null,
+          "Capabilities": [
+            [
+              "gpu"
+            ]
+          ],
+          "Options": {}
+        }
+      ],
+      "Privileged": false
+    },
+    "docker_info_raw": "ServerVersion=28.3.3 CgroupDriver=systemd CgroupVersion=2 DefaultRuntime=runc\n",
+    "nvidia_toolkit_version": "1.17.8",
+    "runc_version": "1.2.5",
+    "scope_raw": "ControlGroup=/system.slice/docker-acabfd20416c7429999d9a57646049eda9bc74307bb0981c6ec5956fe1ebd000.scope\nDevicePolicy=strict\nDeviceAllow=char-136 rwm\nDeviceAllow=/dev/char/10:200 rwm\nDeviceAllow=/dev/char/5:2 rwm\nDeviceAllow=/dev/char/5:1 rwm\nDeviceAllow=/dev/char/5:0 rwm\nDeviceAllow=/dev/char/1:9 rwm\nDeviceAllow=/dev/char/1:8 rwm\nDeviceAllow=/dev/char/1:7 rwm\nDeviceAllow=/dev/char/1:5 rwm\nDeviceAllow=/dev/char/1:3 rwm\nDeviceAllow=char-* m\nDeviceAllow=block-* m\n",
+    "host_nodes": [
+      {
+        "path": "/dev/nvidia-modeset",
+        "major": 195,
+        "minor": 254
+      },
+      {
+        "path": "/dev/nvidia-uvm",
+        "major": 511,
+        "minor": 0
+      },
+      {
+        "path": "/dev/nvidia-uvm-tools",
+        "major": 511,
+        "minor": 1
+      },
+      {
+        "path": "/dev/nvidia0",
+        "major": 195,
+        "minor": 0
+      },
+      {
+        "path": "/dev/nvidiactl",
+        "major": 195,
+        "minor": 255
+      }
+    ],
+    "recent_reload_events_raw": "2026-10-31T01:42:44+00:00 a3950x systemd[1]: Reloading requested from client PID 879662 ('systemctl') (unit snapd.service)...\n2026-10-31T01:42:44+00:00 a3950x systemd[1]: Reloading...\n2026-10-31T01:42:45+00:00 a3950x systemd[1]: Reloading finished in 1668 ms.\n2026-10-31T01:42:46+00:00 a3950x systemd[1]: Reloading requested from client PID 879777 ('systemctl') (unit snapd.service)...\n2026-10-31T01:42:46+00:00 a3950x systemd[1]: Reloading...\n2026-10-31T01:42:47+00:00 a3950x systemd[1]: Reloading finished in 920 ms.\n2026-10-31T01:42:47+00:00 a3950x systemd[1]: Reloading requested from client PID 879908 ('systemctl') (unit snapd.service)...\n2026-10-31T01:42:47+00:00 a3950x systemd[1]: Reloading...\n2026-10-31T01:42:48+00:00 a3950x systemd[1]: Reloading finished in 1008 ms.\n2026-10-31T01:42:48+00:00 a3950x systemd[1]: Reloading requested from client PID 880341 ('systemctl') (unit snapd.service)...\n2026-10-31T01:42:48+00:00 a3950x systemd[1]: Reloading...\n2026-10-31T01:42:49+00:00 a3950x systemd[1]: Reloading finished in 954 ms.\n2026-10-31T01:42:51+00:00 a3950x systemd[1]: Reloading requested from client PID 880544 ('systemctl') (unit snapd.service)...\n2026-10-31T01:42:51+00:00 a3950x systemd[1]: Reloading...\n2026-10-31T01:42:52+00:00 a3950x systemd[1]: Reloading finished in 948 ms.\n2026-10-31T01:55:36+00:00 a3950x systemd[1]: Reloading requested from client PID 895821 ('systemctl') (unit session-772511.scope)...\n2026-10-31T01:55:36+00:00 a3950x systemd[1]: Reloading...\n2026-10-31T01:55:37+00:00 a3950x systemd[1]: Reloading finished in 926 ms.\n2026-10-31T01:55:37+00:00 a3950x systemd[1]: Reloading requested from client PID 895877 ('systemctl') (unit session-772511.scope)...\n2026-10-31T01:55:37+00:00 a3950x systemd[1]: Reloading...\n2026-10-31T01:55:38+00:00 a3950x systemd[1]: Reloading finished in 901 ms.\n",
+    "interpretation": "The healthy client had restarted after the recorded reloads. Its hook-only recipe still omits NVIDIA devices from the strict systemd allow list, which is a prospective vulnerability rather than evidence that it had already lost access at this capture."
+  },
+  "assessment": {
+    "established": "The failed a7950x container had present world-readable/writable NVIDIA character nodes but root could not open any of the five (EPERM); its strict systemd scope omitted their major/minor pairs, while host GPU access remained healthy.",
+    "inference": "High confidence that device-cgroup access loss caused the container GPU refusal. Two actual systemd reloads at 01:55:40Z immediately preceding the observed failure strongly fit the documented trigger.",
+    "limits": [
+      "No intentional reload was performed, and no controlled reload intervention is claimed.",
+      "The caller identity/intent behind the reloads is not established.",
+      "This does not diagnose every earlier simulation stall or GPU failure.",
+      "A healthy host NVML response or requested renderer setting alone does not qualify the client renderer."
+    ]
+  },
+  "owned_mitigation": {
+    "executor": "Presentation owner, not this read-only investigator",
+    "status": "Explicit-device recreation independently verifies all five systemd allow entries and preserved selected configuration. The same native client retained healthy GPU access and ordinary menu responses beyond the prior approximately eight-minute failure window; no natural host reload occurred during this observation.",
+    "retain": [
+      "Exact qualified image95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+      "Existing NVIDIA --gpus all library injection and mounted driver libraries",
+      "Existing mounts, Vulkan/LLVM configuration, network namespace, profile, identity row and CPU assignment"
+    ],
+    "additional_docker_flags": [
+      "--device=/dev/nvidia0:/dev/nvidia0:rwm",
+      "--device=/dev/nvidiactl:/dev/nvidiactl:rwm",
+      "--device=/dev/nvidia-modeset:/dev/nvidia-modeset:rwm",
+      "--device=/dev/nvidia-uvm:/dev/nvidia-uvm:rwm",
+      "--device=/dev/nvidia-uvm-tools:/dev/nvidia-uvm-tools:rwm"
+    ],
+    "device_numbers": "Use actual host path bindings, not fixed major assumptions: a7950x UVM=508, a3950x UVM=511 in these captures.",
+    "validation": [
+      "Inspect HostConfig.Devices and systemd DeviceAllow for all actual pairs.",
+      "Owner verifies actual NVIDIA Vulkan enumeration and native used-renderer log after dependency preparation.",
+      "Owner measures source-qualified native progress against monotonic wall time and bounded actual controller response.",
+      "Observe the retained client for at least the earlier eight-minute failure window under its ordinary intended work, recording timestamped progress at start/end and sparse NVML/device evidence outside timed gameplay.",
+      "If a natural host reload occurs during that interval, preserve the journal and continued device/native progress; do not trigger a host reload during other gameplay."
+    ],
+    "limit": "Explicit device declarations are a source-grounded container-local mitigation; successful startup or a bounded quiet observation does not guarantee indefinite GPU access or prove reload resistance without an observed reload.",
+    "independent_new_scope_verification": {
+      "time": "2026-10-31T02:01:15.298630+00:00",
+      "inspect": {
+        "Id": "2faa2036f353fc0a82fcc51b1809982f9bcffc46298e32691ba8cc97669865f8",
+        "Name": "/d1-visual-semantics-objective-count001-client",
+        "Image": "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+        "created_at_utc": "2026-10-31T02:00:13.836117432Z",
+        "Runtime": "runc",
+        "Devices": [
+          {
+            "PathOnHost": "/dev/nvidia0",
+            "PathInContainer": "/dev/nvidia0",
+            "CgroupPermissions": "rwm"
+          },
+          {
+            "PathOnHost": "/dev/nvidiactl",
+            "PathInContainer": "/dev/nvidiactl",
+            "CgroupPermissions": "rwm"
+          },
+          {
+            "PathOnHost": "/dev/nvidia-modeset",
+            "PathInContainer": "/dev/nvidia-modeset",
+            "CgroupPermissions": "rwm"
+          },
+          {
+            "PathOnHost": "/dev/nvidia-uvm",
+            "PathInContainer": "/dev/nvidia-uvm",
+            "CgroupPermissions": "rwm"
+          },
+          {
+            "PathOnHost": "/dev/nvidia-uvm-tools",
+            "PathInContainer": "/dev/nvidia-uvm-tools",
+            "CgroupPermissions": "rwm"
+          }
+        ],
+        "DeviceRequests": [
+          {
+            "Driver": "",
+            "Count": -1,
+            "DeviceIDs": null,
+            "Capabilities": [
+              [
+                "gpu"
+              ]
+            ],
+            "Options": {}
+          }
+        ],
+        "Privileged": false
+      },
+      "scope_raw": "ControlGroup=/system.slice/docker-2faa2036f353fc0a82fcc51b1809982f9bcffc46298e32691ba8cc97669865f8.scope\nDelegate=yes\nDevicePolicy=strict\nDeviceAllow=/dev/char/508:1 rwm\nDeviceAllow=/dev/char/508:0 rwm\nDeviceAllow=/dev/char/195:255 rwm\nDeviceAllow=/dev/char/195:254 rwm\nDeviceAllow=/dev/char/195:0 rwm\nDeviceAllow=char-136 rwm\nDeviceAllow=/dev/char/10:200 rwm\nDeviceAllow=/dev/char/5:2 rwm\nDeviceAllow=/dev/char/5:1 rwm\nDeviceAllow=/dev/char/5:0 rwm\nDeviceAllow=/dev/char/1:9 rwm\nDeviceAllow=/dev/char/1:8 rwm\nDeviceAllow=/dev/char/1:7 rwm\nDeviceAllow=/dev/char/1:5 rwm\nDeviceAllow=/dev/char/1:3 rwm\nDeviceAllow=char-* m\nDeviceAllow=block-* m\nActiveEnterTimestamp=Fri 2026-10-30 22:00:13 EDT\n",
+      "effective_bpf_raw": "ID       AttachType      Name           \n9396     cgroup_device                                  \n9397     cgroup_device                                  \n"
+    },
+    "observation_not_before_utc": "2026-10-31T02:08:14Z",
+    "actual_char_symlinks": {
+      "time": "2026-10-31T02:01:46.717591+00:00",
+      "nodes": [
+        {
+          "path": "/dev/char/195:0",
+          "resolved": "/dev/nvidia0",
+          "major": 195,
+          "minor": 0
+        },
+        {
+          "path": "/dev/char/195:254",
+          "resolved": "/dev/nvidia-modeset",
+          "major": 195,
+          "minor": 254
+        },
+        {
+          "path": "/dev/char/195:255",
+          "resolved": "/dev/nvidiactl",
+          "major": 195,
+          "minor": 255
+        },
+        {
+          "path": "/dev/char/508:0",
+          "resolved": "/dev/nvidia-uvm",
+          "major": 508,
+          "minor": 0
+        },
+        {
+          "path": "/dev/char/508:1",
+          "resolved": "/dev/nvidia-uvm-tools",
+          "major": 508,
+          "minor": 1
+        }
+      ]
+    },
+    "independent_recipe_preservation": {
+      "time": "2026-10-31T02:02:07.652686+00:00",
+      "old_id": "734c8266da31be2b8824a58579bad2308b41d15d84a4e66370713a7899e02e9f",
+      "new_id": "2faa2036f353fc0a82fcc51b1809982f9bcffc46298e32691ba8cc97669865f8",
+      "equal_fields": [
+        "Image",
+        "Path",
+        "Args",
+        "Config.User",
+        "Config.Entrypoint",
+        "Config.Cmd",
+        "Config.WorkingDir",
+        "Config.Env",
+        "HostConfig.Binds",
+        "HostConfig.Runtime",
+        "HostConfig.DeviceRequests",
+        "HostConfig.Privileged",
+        "HostConfig.CapAdd",
+        "HostConfig.CapDrop",
+        "HostConfig.SecurityOpt",
+        "HostConfig.CgroupnsMode",
+        "HostConfig.NetworkMode",
+        "HostConfig.CpusetCpus",
+        "HostConfig.CpuShares",
+        "HostConfig.CpuPeriod",
+        "HostConfig.CpuQuota",
+        "HostConfig.Memory",
+        "HostConfig.MemorySwap",
+        "HostConfig.Dns",
+        "HostConfig.ExtraHosts",
+        "HostConfig.IpcMode",
+        "HostConfig.PidMode",
+        "HostConfig.UsernsMode",
+        "HostConfig.ShmSize",
+        "HostConfig.Ulimits",
+        "HostConfig.ReadonlyRootfs",
+        "Mounts.normalized"
+      ],
+      "raw_unequal_fields": [
+        "HostConfig.Mounts"
+      ],
+      "hostconfig_mounts_equal_after_keying_by_target": true,
+      "hostconfig_mounts_keyed_differences": [],
+      "explicit_device_change": {
+        "old_count": 0,
+        "new_count": 5
+      },
+      "interpretation": "All selected effective settings and normalized actual mounts are preserved. Raw HostConfig.Mounts ordering alone differs; keyed entries are identical.",
+      "limit": "Selected inspect configuration comparison; does not assert unchanged writable filesystem or runtime process state."
+    },
+    "bounded_stability_observation": {
+      "independent_final_host_capture_at_utc": "2026-10-31T02:08:50.905017+00:00",
+      "final_systemd_scope_raw": "ControlGroup=/system.slice/docker-2faa2036f353fc0a82fcc51b1809982f9bcffc46298e32691ba8cc97669865f8.scope\nDevicePolicy=strict\nDeviceAllow=/dev/char/508:1 rwm\nDeviceAllow=/dev/char/508:0 rwm\nDeviceAllow=/dev/char/195:255 rwm\nDeviceAllow=/dev/char/195:254 rwm\nDeviceAllow=/dev/char/195:0 rwm\nDeviceAllow=char-136 rwm\nDeviceAllow=/dev/char/10:200 rwm\nDeviceAllow=/dev/char/5:2 rwm\nDeviceAllow=/dev/char/5:1 rwm\nDeviceAllow=/dev/char/5:0 rwm\nDeviceAllow=/dev/char/1:9 rwm\nDeviceAllow=/dev/char/1:8 rwm\nDeviceAllow=/dev/char/1:7 rwm\nDeviceAllow=/dev/char/1:5 rwm\nDeviceAllow=/dev/char/1:3 rwm\nDeviceAllow=char-* m\nDeviceAllow=block-* m\n",
+      "natural_reload_query": {
+        "since_utc": "2026-10-31T02:00:13Z",
+        "until_utc": "2026-10-31T02:08:50.905017+00:00",
+        "rc": 1,
+        "raw": "-- No entries --\n"
+      },
+      "owner_vulkan_enumeration": {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence/count-run006/preflight/actual-vulkan006.json",
+        "sha256": "4151d63e5992bd6ca654486b88a515a63c9f211e67dc0dd3559bf00988bd2e13",
+        "capture_time_unix": 1793412034.1963735,
+        "exit": 0,
+        "device_name": "NVIDIA GeForce RTX 3060 Ti",
+        "driver": "580.178.04",
+        "raw_stdout": "==========\nVULKANINFO\n==========\n\nVulkan Instance Version: 1.4.341\n\n\nInstance Extensions: count = 24\n-------------------------------\nVK_EXT_acquire_drm_display             : extension revision 1\nVK_EXT_acquire_xlib_display            : extension revision 1\nVK_EXT_debug_report                    : extension revision 10\nVK_EXT_debug_utils                     : extension revision 2\nVK_EXT_direct_mode_display             : extension revision 1\nVK_EXT_display_surface_counter         : extension revision 1\nVK_EXT_surface_maintenance1            : extension revision 1\nVK_EXT_swapchain_colorspace            : extension revision 5\nVK_KHR_device_group_creation           : extension revision 1\nVK_KHR_display                         : extension revision 23\nVK_KHR_external_fence_capabilities     : extension revision 1\nVK_KHR_external_memory_capabilities    : extension revision 1\nVK_KHR_external_semaphore_capabilities : extension revision 1\nVK_KHR_get_display_properties2         : extension revision 1\nVK_KHR_get_physical_device_properties2 : extension revision 2\nVK_KHR_get_surface_capabilities2       : extension revision 1\nVK_KHR_portability_enumeration         : extension revision 1\nVK_KHR_surface                         : extension revision 25\nVK_KHR_surface_protected_capabilities  : extension revision 1\nVK_KHR_wayland_surface                 : extension revision 6\nVK_KHR_xcb_surface                     : extension revision 6\nVK_KHR_xlib_surface                    : extension revision 6\nVK_LUNARG_direct_driver_loading        : extension revision 1\nVK_NV_display_stereo                   : extension revision 1\n\nInstance Layers: count = 1\n--------------------------\nVK_LAYER_KHRONOS_validation Khronos Validation Layer 1.3.204  version 1\n\nDevices:\n========\nGPU0:\n\tapiVersion         = 4211000 (1.4.312)\n\tdriverVersion      = 2435612928 (0x912c8100)\n\tvendorID           = 0x10de\n\tdeviceID           = 0x2489\n\tdeviceType         = PHYSICAL_DEVICE_TYPE_DISCRETE_GPU\n\tdeviceName         = NVIDIA GeForce RTX 3060 Ti\n\tdriverID           = DRIVER_ID_NVIDIA_PROPRIETARY\n\tdriverName         = NVIDIA\n\tdriverInfo         = 580.178.04\n\tconformanceVersion = 1.4.1.3\n\tdeviceUUID         = 06c09d35-5851-b93e-40fa-6dc9fb658d3d\n\tdriverUUID         = f0e773c0-8ed4-56b7-842b-3368d137712a\n",
+        "raw_stderr": "WARNING: [Loader Message] Code 0 : loader_scan_for_direct_drivers: The VK_LUNARG_direct_driver_loading extension was enabled but the pNext chain of VkInstanceCreateInfo did not contain the VkDirectDriverLoadingListLUNARG structure.\nerror: XDG_RUNTIME_DIR not set in the environment.\n"
+      },
+      "owner_sparse_native_samples": {
+        "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-objective-count001/evidence/count-run006/preflight/sparse-GPU-stability006.jsonl",
+        "sha256": "f1b843516098464d55fb60cdad3f8eb7dfc14ab396bc54c324acc2c3f63fdb04",
+        "raw_jsonl": "{\"time\": 1793412256.4585469, \"process\": [63, 158784933], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\", \"clock_pointer\": 1610636544, \"present\": 398983168, \"hz\": 0, \"scale\": 0, \"tick\": 0, \"clock30_qualified\": false, \"nvml\": \"NVIDIA GeForce RTX 3060 Ti, 580.178.04\", \"renderer_lines\": [\"\\u00b7! 0:00:00.456539 RSX: Vulkan: Renderer initialized on device 'NVIDIA GeForce RTX 3060 Ti'\"]}\n{\"time\": 1793412495.176024, \"observations\": [{\"time\": 1793412463.1738648, \"process\": [63, 158784933], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\", \"present\": 800719106}, {\"time\": 1793412495.0937448, \"process\": [63, 158784933], \"uuid\": \"PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a\", \"present\": 863437063}], \"nvml\": \"NVIDIA GeForce RTX 3060 Ti, 580.178.04\", \"limit\": \"Native completed-buffer counter and ordinary menu/controller response; gameplay clock is uninitialized in menus, not simulation speed.\"}\n"
+      },
+      "container_uptime_at_final_owner_sample_seconds": 481.34,
+      "same_native_identity_in_sparse_samples": true,
+      "owner_report": "At02:08:15Z native63/start158784933 remained responsive to actual menu/controller transitions; present leaf advanced800719106 to863437063 over31.92s, and NVML still identified3060Ti/580.178.04. Ordinary Moon launch followed at02:08:17Z.",
+      "limits": [
+        "This observes GPU access, renderer progress and ordinary menu response; the gameplay clock was uninitialized in menus, so simulation speed is not claimed.",
+        "Activity-scene clock qualification remains with the presentation owner before the field intervention.",
+        "No natural systemd reload was logged after the recreation and before the final host capture. This is not a controlled or observed reload-survival test.",
+        "Eight minutes of ordinary progress does not establish indefinite stability."
+      ]
+    }
+  },
+  "validation": {
+    "documentation_only": "JSON parsed; device errno/policy/config invariants checked; every local link in notes/visual-field-verification.md resolves; whitespace checked using git diff --no-index --check for both new/edited files.",
+    "code_and_emulator_testing": "No code changes, tests, gameplay actions or global runtime changes by this investigator. Presentation owner executed its own container recreation and renderer/progress checks."
+  }
+}

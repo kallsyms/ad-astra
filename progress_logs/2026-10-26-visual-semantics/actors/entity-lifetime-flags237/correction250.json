@@ -1,0 +1,123 @@
+{
+  "kind": "private_reader_correction",
+  "status": "offline_controls_PASS_no_runtime",
+  "source": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/entity-lifetime-flags237/source243.json",
+    "bytes": 3044,
+    "sha256": "4ef14ac5e2f04d0b4acce7b2dda6d2a3cf40ed3c1548ee5f1fdd394044f257fc"
+  },
+  "guard_rules": [
+    "Remove the whole-word UNIT_FLAGS whitelist only from the already-bound private content reader. Generic tools/rpcs3_mission_target.py remains untouched.",
+    "Reject full owner, full content handle or selected immutable definition mismatch; reject entity mask4.",
+    "Bracket content pool indirection, both typed headers, entity table and entity flag tuple. Changed flags, backing addresses or any consumed pool link discard the complete read.",
+    "Bracket exact squad/member token, full actor handle, owner and member count across the complete content read. Address/flag drift discards; identity replacement refuses; ordinary position changes are allowed.",
+    "Retain actual before/after tuples and consumed-link observations on content refusals; unavailable diagnostic reads remain null/error. No mixed sample is accepted."
+  ],
+  "controls": {
+    "local_content_tests": 20,
+    "target_image_tests": 37,
+    "target_image": "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+    "network": "none",
+    "GPU": false,
+    "profile_mounts": false,
+    "actual_exported_identity_substages": 80,
+    "actual203_initial_refusal_tuples": 3,
+    "limits": "Exported identity substage replay excludes the pool resolver. The actual203 refusals have no typed headers/resolved root; they exercise only require_initial. Explicit fault injections are not observed ordered PINE transcripts."
+  },
+  "runtime_budget": {
+    "old_actual203_full_read_seconds": {
+      "min": 0.013893842697143555,
+      "median": 0.016718149185180664,
+      "max": 0.024172067642211914,
+      "samples": 51
+    },
+    "new_latency": "Not measured live. Adds bounded final content-link/header/table and member rechecks; no new polling or resolver loops. Preparation and actual scope-inspect occur before the existing75s field block.",
+    "sampler": "Existing10Hz schedule and8 consecutive coherence misses retained; ninth miss stops. Fatal identity/transport errors do not become retries.",
+    "caller": "Existing75s block, once-only publication, uncertain-write no-retry, restoration and recorder cleanup held. No live qualification or runtime lease claimed."
+  },
+  "unchanged_results": [
+    "Actual009 and actual203 remain refused/unknown zero-treatment attempts.",
+    "CandidateSet62 remains inconclusive/root452; no Wizard rendered-model result exists."
+  ],
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/candidate_content244.py",
+      "bytes": 8018,
+      "sha256": "7c661a7a0afd204d5861e47fb72d6f16622fe15d3a013e3390d9765bacac894a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/read_candidate246.py",
+      "bytes": 16757,
+      "sha256": "9105aa2804ae92e34c3e00f518cdc2254d1b4952221258fef345867cbd2a3fee"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/sample_candidate247.py",
+      "bytes": 2694,
+      "sha256": "c06909d7da7b4e400932859e39109f12c2b7188f19c1062bf5309ecc873d4f71"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/call_candidate248.py",
+      "bytes": 20305,
+      "sha256": "360ed64dbc8eacb3f375a588fb84944fd95a31a0636674a91b0e0b9b284a648d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/prepare_candidate249.py",
+      "bytes": 7332,
+      "sha256": "af2d243ad2db1489097f3607ee47dfe9840a4efa7ee824acd12f728d2ff7fcfb"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/check_content245.py",
+      "bytes": 16334,
+      "sha256": "c7c8e95679ca91eccd904ef3da244056a9e68573f5cf5cf5e4431139627f471a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/check_content245.log",
+      "bytes": 3247,
+      "sha256": "a5cd0713867937a0cb4163711035faf05048168140bec6f794ce52de34c98ccb"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/check_candidate251.py",
+      "bytes": 16357,
+      "sha256": "ef95ba6d4b80e81081a1afdcf9830c1fdadab9b3beddc14598386db3d5bbc173"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/target_runner253.py",
+      "bytes": 555,
+      "sha256": "d2799db22939996fbb348ed0ff6a93cddceb1e91a280b7b305b75534d0496199"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/run_target253.py",
+      "bytes": 1414,
+      "sha256": "159e8e6d5a4f360f3ddddba97e9188fc635a4c13f7f11522ec4af6212b89b1a9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/target253.json",
+      "bytes": 1298,
+      "sha256": "6a87d62a66c7271835f148ab9bebb23a94ae3f456000df81490caff5bc55eb9c"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/target253.log",
+      "bytes": 3792,
+      "sha256": "d373c327eda365bf27e8db31865441290a8a9ce3ef76901195148391100f486c"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/entity-lifetime-flags237/correction250.diff",
+      "bytes": 18330,
+      "sha256": "21696489b92d9327528178905c2cd2fb231f3d28a9a3aa1b7ebcf5cfc275421a"
+    }
+  ],
+  "preimage": {
+    "directory": "progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/frozen252",
+    "target": {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/target252.json",
+      "bytes": 1299,
+      "sha256": "3a41892d9ff68b86b05fb414eb69f98617ae1425d488d0e621389c2c3575e078"
+    },
+    "log": {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/squad-candidate-set007/target252.log",
+      "bytes": 3687,
+      "sha256": "c56933a546176b8f4521558b8d44708da520a39dec3512081c474d9fbfca080f"
+    },
+    "reason": "Preserved successful36-control preimage before adding exact member-to-content coherence diagnostics and its one focused control."
+  }
+}

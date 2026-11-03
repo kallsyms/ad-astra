@@ -1,0 +1,94 @@
+"""Read-only screenshot scheduling after actors' exact Filter restoration.
+
+No controller, native memory, serving or checkpoint writes. The actor owns all
+ordinary input/assistance and continuous video. Checkpoint state triggers original
+screenshots only; full original C06/F12/F32/F5 and images decide acceptance later.
+"""
+import json
+from pathlib import Path
+import sqlite3
+import time
+
+SITE = 'moon_world/1/25211add/pf_event_countdown_dropship[0]'
+OWNER = 'local-account/titan-light8'
+
+
+def read_event(db_path, instance, occurrence):
+    with sqlite3.connect('file:' + str(db_path) + '?mode=ro', uri=True, timeout=1) as db:
+        row = db.execute('select state_json from game_instances where id=?', (instance,)).fetchone()
+    if row is None:
+        raise RuntimeError('owned event instance missing')
+    snapshot = json.loads(row[0])
+    if snapshot.get('owner') != OWNER or snapshot.get('activity') != 'moon-patrol':
+        raise RuntimeError('owned Moon checkpoint identity changed')
+    checkpoint = snapshot.get('state', {}).get('public_events', {})
+    events = checkpoint.get('state')
+    # This is the actual stored map[int32]*patrolPublicEvent shape, verified
+    # against the original closed002 DB, not an assumed list of events.
+    if not isinstance(events, dict) or not isinstance(events.get('8'), dict):
+        raise RuntimeError('Current8 public-event checkpoint unavailable')
+    event = events['8']
+    if event.get('site') != SITE or event.get('occurrence') != occurrence:
+        raise RuntimeError('Moon source or occurrence changed')
+    return event
+
+
+def observe_terminal(db_path, instance, occurrence, expected_reset, actual_team,
+                     output_dir, screenshot, *, now=time.time, sleep=time.sleep):
+    """Caller already holds fresh source/owner/restore/recording gates.
+
+    screenshot(label) must retain an untouched original and before/after clock
+    bracket using the actor's own capture helper. It must not issue input.
+    The actor independently maintains purposeful ordinary input and ownership.
+    """
+    root = Path(output_dir)
+    root.mkdir(exist_ok=False)
+    baseline = read_event(db_path, instance, occurrence)
+    capture = baseline.get('native_capture')
+    if (baseline.get('phase') != 'defend' or not isinstance(capture, dict) or
+            capture.get('owner_team') == actual_team or
+            capture.get('reset_revision') != expected_reset):
+        raise RuntimeError('no qualified preterminal baseline after exact Filter restore')
+    deadline = baseline['deadline']
+    if deadline <= int(now() * 1000):
+        raise RuntimeError('original defense deadline already elapsed')
+    with (root / 'baseline.json').open('x') as f:
+        json.dump({'time': now(), 'instance': instance, 'occurrence': occurrence,
+                   'baseline': baseline, 'actual_F12_team': actual_team,
+                   'scope': 'Read-only trigger; native/wire/visual evidence still required.'}, f, indent=2)
+    screenshot('ownerteam-preterminal-original')
+    terminal = None
+    with (root / 'checkpoint-observations.jsonl').open('x') as journal:
+        while int(now() * 1000) <= deadline + 1000:
+            try:
+                event = read_event(db_path, instance, occurrence)
+            except sqlite3.OperationalError as error:
+                # A busy read is a recorded missed observation, not authority
+                # to change a deadline, infer terminal or retry any write.
+                journal.write(json.dumps({'time': now(), 'read_error': str(error)}) + '\n')
+                journal.flush()
+                sleep(.25)
+                continue
+            if event.get('deadline') != deadline:
+                raise RuntimeError('ordinary defense deadline changed')
+            row = {'time': now(), 'event': event}
+            journal.write(json.dumps(row) + '\n')
+            journal.flush()
+            if event.get('phase') in ('success', 'failure'):
+                terminal = row
+                break
+            if event.get('phase') != 'defend':
+                raise RuntimeError('terminal publication interval was not observed')
+            sleep(.25)
+    if terminal is None:
+        raise RuntimeError('no terminal observation by original bounded deadline')
+    for index, offset in enumerate((0, .5, 2, 5, 8, 10)):
+        sleep(max(0, terminal['time'] + offset - now()))
+        screenshot('ownerteam-terminal-%02d-original' % index)
+    result = {'status': 'ordinary terminal recorded; no semantic acceptance inferred',
+              'terminal': terminal, 'deadline_unchanged': True,
+              'full_wire_and_original_visual_review_required': True,
+              'limits': 'Disclosed prior Filter block; no OwnerTeam setter, direct renderer dependency, latency or reward/earning claim.'}
+    with (root / 'result.json').open('x') as f:
+        json.dump(result, f, indent=2)
+    return result

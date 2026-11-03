@@ -1,0 +1,132 @@
+package main
+
+// The existing actor volume fixture's two documented access calls only.
+// No checkpoint, equipment, reward, XP, completion, or serving-code change.
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+const database = "/home/nickgregory/d1-visual-semantics-20261026/environment/nvidia-cold013/server/object-timer006.sqlite"
+const journal = "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/object-timer006/setup/documented-access011.json"
+
+func must(err error) {
+	if err != nil {
+		panic(err)
+	}
+}
+
+func main() {
+	if filepath.Clean(database) != database {
+		panic("exact owned fixture required")
+	}
+	if _, err := os.Stat(filepath.Join(filepath.Dir(database), "object-timer-request.json")); !os.IsNotExist(err) {
+		panic("private requests must remain absent")
+	}
+	out, err := os.OpenFile(journal, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0644)
+	must(err)
+	defer out.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	store, err := db.Open(ctx, database, "none")
+	must(err)
+	defer store.Close()
+	account, err := store.CurrentAccount(ctx)
+	must(err)
+	if account.ID != "local-account" || account.SelectedCharacterID != "titan-light8" || account.ParentKeyHex != "4000000007bad13f" || account.DisplayName != "RPCS3_vzMFq3fIFZ" {
+		panic("owned account/name changed")
+	}
+	scoped, err := store.WithAccount(ctx, account.ID)
+	must(err)
+	character, err := scoped.Character(ctx, account.SelectedCharacterID)
+	must(err)
+	if character.RuntimeKeyHex != "200000000ef35ec8" || character.Level != 40 || character.Light != 335 || character.Power != 335 {
+		panic("owned character/loadout changed")
+	}
+	var before map[string]json.RawMessage
+	must(json.Unmarshal([]byte(character.ProgressionJSON), &before))
+	var history []uint8
+	must(json.Unmarshal(before["native_history"], &history))
+	var legacy map[int]uint8
+	must(json.Unmarshal(before[investment.UnlockFlagProgressionKey], &legacy))
+	if len(history) != investment.HistoryEntryCount || history[296] != investment.HistoryFalse {
+		panic("exact discovery baseline changed")
+	}
+	if _, exists := legacy[296]; exists {
+		panic("unexpected legacy discovery override")
+	}
+	offers, err := scoped.AccountOffers(ctx)
+	must(err)
+	if len(offers) != investment.AccountOfferEntryCount || offers[222] != 2 {
+		panic("exact entitlement baseline changed")
+	}
+	var checkpoint int
+	must(store.DB().QueryRowContext(ctx, "SELECT ordinal FROM activity_checkpoints WHERE character_id=? AND activity='crotas-end'", character.ID).Scan(&checkpoint))
+	if checkpoint != 5 {
+		panic("checkpoint5 changed")
+	}
+	originalHistory := append([]uint8(nil), history...)
+	originalOffers := append([]uint8(nil), offers...)
+	history[296] = investment.HistoryTrue
+	_, err = scoped.UpdateCharacterProgression(ctx, character.ID, map[string]any{"native_history": history})
+	must(err)
+	_, err = scoped.UpdateAccountOffers(ctx, map[int]uint8{222: 3})
+	must(err)
+	current, err := scoped.Character(ctx, character.ID)
+	must(err)
+	var after map[string]json.RawMessage
+	must(json.Unmarshal([]byte(current.ProgressionJSON), &after))
+	var actualHistory []uint8
+	must(json.Unmarshal(after["native_history"], &actualHistory))
+	actualOffers, err := scoped.AccountOffers(ctx)
+	must(err)
+	if len(before) != len(after) || len(actualHistory) != len(originalHistory) || len(actualOffers) != len(originalOffers) {
+		panic("profile shape changed")
+	}
+	for key, old := range before {
+		if key != "native_history" {
+			var a, b any
+			must(json.Unmarshal(old, &a))
+			must(json.Unmarshal(after[key], &b))
+			x, _ := json.Marshal(a)
+			y, _ := json.Marshal(b)
+			if string(x) != string(y) {
+				panic("unrelated profile key changed: " + key)
+			}
+		}
+	}
+	for index, value := range actualHistory {
+		expected := originalHistory[index]
+		if index == 296 {
+			expected = investment.HistoryTrue
+		}
+		if value != expected {
+			panic("unrelated native history changed")
+		}
+	}
+	for index, value := range actualOffers {
+		expected := originalOffers[index]
+		if index == 222 {
+			expected = 3
+		}
+		if value != expected {
+			panic("unrelated offer changed")
+		}
+	}
+	must(store.DB().QueryRowContext(ctx, "SELECT ordinal FROM activity_checkpoints WHERE character_id=? AND activity='crotas-end'", character.ID).Scan(&checkpoint))
+	if checkpoint != 5 {
+		panic("checkpoint changed")
+	}
+	result := map[string]any{"time": time.Now().UnixMilli(), "status": "documented diagnostic access only", "database": database, "account": account.ID, "character": character.ID, "native_history296": []uint8{1, 3}, "account_offer222": []uint8{2, 3}, "checkpoint_held": checkpoint, "all_other_profile_history_offer_cells_held": true, "before_profile_sha256": fmt.Sprintf("%x", sha256.Sum256([]byte(character.ProgressionJSON))), "after_profile_sha256": fmt.Sprintf("%x", sha256.Sum256([]byte(current.ProgressionJSON))), "ordinary_concurrent_session_bookkeeping_excluded": true, "earned_progression": false, "inventory_calls": 0, "checkpoint_calls": 0, "reward_calls": 0}
+	must(json.NewEncoder(out).Encode(result))
+	must(out.Sync())
+	fmt.Println("documented access cells updated and exact sibling audit passed")
+}

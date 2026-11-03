@@ -1,0 +1,325 @@
+package bap
+
+import (
+	"context"
+	"encoding/binary"
+	"encoding/hex"
+	"reflect"
+	"testing"
+	"time"
+)
+
+// This is an offline publication fixture. The unchanged HeroReturn admission
+// tests separately exercise genuine lease/scene/owned-incident acceptance.
+func environmentHeroReturnTestContext() (*visualProbeFixture, *activityInstance, *Session) {
+	key := StorySensorKey{heroReturnMovie, 6, 0}
+	movie := CinematicSensorState{Unknown00: 222, Phase: CinematicPlaying, Unknown08: true,
+		Source: nullSensorReference(), Team: -1, Unknown9C: []uint64{77}}
+	life := initialActivityLifetimeState(ActivityLifetimeCinematic)
+	life.PhaseIndex, life.PhaseHash, life.MapBubble = 0, heroReturnPhase, 2
+	core := &selectedAccountCore{Catalog: heroReturnCatalog, Selection: heroReturnSelection,
+		Role: SelectedAccountPrimaryStream, Published: true, ClientSceneInitialized: true,
+		Admission:        &ActivityAdmissionLayout{Registry: storyCommonRegistry, Lifetime: 3, Timer: 2, FirstPlayer: 5, ExperienceIndex: -1},
+		MissionAuthority: map[StorySensorKey]missionSensorState{key: movie, {storyCommonRegistry, 16, 3}: life}}
+	core.Definition.InitialInsertion, core.Globals.InsertionPoint = heroReturnSlice, heroReturnSlice
+	core.Load.Goal = WorldLoadReference{Unknown00: 1, Index: heroReturnSlice, Hash: EmptyDefinitionHash}
+	core.Join = SelectedAccountJoin{ServiceToken: 123, Identity: SelectedAccountJoinIdentity{
+		AccountKey: 0x4000000007bad13f, CharacterKey: environmentHeroReturnCharacter}}
+	player := initialPlayerSensorState(0)
+	player.Core = PlayerCore{ContentOrdinal: 2, DefinitionHash: EmptyDefinitionHash, Unknown08: true, Unknown09: true}
+	core.Senses = map[StorySensorKey]StorySenseRecord{core.primaryPlayerSensorKey(): {Sequence: 1, LoadEpoch: 7, PlayerState: &player}}
+	activity := &activityInstance{kind: heroReturnCatalog, selection: heroReturnSelection, owner: "local-account/titan-light8"}
+	join := core.Join
+	server := &Server{Registry: NewRegistry()}
+	main := &Session{id: "hero-return006-main", role: "main", remote: "172.30.234.20:4566", server: server}
+	server.Registry.register(main)
+	session := &Session{id: "hero-return006-primary", role: "activity", remote: "172.30.234.20:4567", server: server,
+		selectedCore: core, selectedCoreOwned: true, activity: activity, restorationSocket: 1,
+		resourceJoin: &join, resourceJoinGeneration: 1, resourceJoinRole: SelectedAccountPrimaryStream,
+		outbound: make(chan outboundBatch, 4), conn: &storyPartialWriteConn{}, cryptoReady: true,
+		crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	binary.BigEndian.PutUint64(session.serviceToken[:], 123)
+	session.towerBubble.current = &bubbleReference{Index: heroReturnSlice, Ordinal: heroReturnSlice, Hash: EmptyDefinitionHash, Kind: 1}
+	session.towerBubble.sensorEpoch = 7
+	activity.sockets[0] = session
+	activity.cinematic = &missionCinematicState{core: core, owner: environmentHeroReturnCharacter, key: key,
+		playing: true, movie: environmentHeroReturnClone(movie), feedback: cinematicFeedback{Started: true, LastSerial: resourcePointer(uint32(10))},
+		delivered: resourcePointer(uint32(10)), definition: missionCinematicDefinition{Name: "end", Registry: heroReturnMovie,
+			SensorName: environmentHeroReturnSensor, Scene: core.Load.Goal, Result: missionCinematicResultAfterRetirement}}
+	fixture := &visualProbeFixture{Baselines: make(map[string]visualProbeBaseline)}
+	return fixture, activity, session
+}
+
+func environmentHeroReturnTestRequest(action string, session *Session) visualSemanticsProbeRequest {
+	return visualSemanticsProbeRequest{CaseID: environmentHeroReturnPrefix + action, Action: action,
+		Scope: "activity", Domain: "hero_return_stop", Catalog: heroReturnCatalog, Registry: heroReturnMovie,
+		Family: 6, SensorName: environmentHeroReturnSensor, ExpectedSessionID: session.id,
+		BaselineID: environmentHeroReturnBaseline, DeadlineUnixMilli: time.Now().Add(10 * time.Second).UnixMilli()}
+}
+
+func environmentHeroReturnTestCapture(t *testing.T, fixture *visualProbeFixture, activity *activityInstance, session *Session) {
+	t.Helper()
+	activity.mu.Lock()
+	defer activity.mu.Unlock()
+	if _, err := fixture.applyEnvironmentHeroReturnStop(environmentHeroReturnTestRequest("capture", session), activity, session); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func environmentHeroReturnTestQueue(t *testing.T, fixture *visualProbeFixture, activity *activityInstance, session *Session, action string) (outboundBatch, <-chan error) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	t.Cleanup(cancel)
+	done := make(chan error, 1)
+	go func() {
+		activity.mu.Lock()
+		defer activity.mu.Unlock()
+		_, err := fixture.applyEnvironmentHeroReturnStop(environmentHeroReturnTestRequest(action, session), activity, session)
+		done <- err
+	}()
+	batch := nextStoryBatch(t, ctx, session)
+	if !session.selectedCore.MissionPublishing {
+		t.Fatal("ordinary projector did not stage After before queued writer")
+	}
+	return batch, done
+}
+
+func environmentHeroReturnTestWrite(t *testing.T, fixture *visualProbeFixture, activity *activityInstance, session *Session, action string) orderedInitialSensorRecord {
+	t.Helper()
+	batch, done := environmentHeroReturnTestQueue(t, fixture, activity, session, action)
+	if err := finishStoryBatch(session, batch); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	rows := feedbackBatchRows(t, batch)
+	if len(rows) != 1 || rows[0].RowKind != SASensorAuthUpdate {
+		t.Fatal("private cinematic publisher emitted another resource row", rows)
+	}
+	stream, _, _, _ := admissionStreamForTest(t, rows[0].Body)
+	if len(stream.Records) != 1 || stream.Records[0].Key != (StorySensorKey{heroReturnMovie, 6, 0}) {
+		t.Fatal("private cinematic publisher emitted another sensor", stream.Records)
+	}
+	record := stream.Records[0]
+	t.Logf("actual HeroReturn %s F6 bits=%d hex=%s", action, record.Bits, hex.EncodeToString(record.Data))
+	return record
+}
+
+func TestEnvironmentHeroReturnActualWriterTerminalPairOnly(t *testing.T) {
+	fixture, activity, session := environmentHeroReturnTestContext()
+	setup := environmentHeroReturnTestWrite(t, fixture, activity, session, "setup")
+	environmentHeroReturnTestCapture(t, fixture, activity, session)
+	control := environmentHeroReturnTestWrite(t, fixture, activity, session, "control")
+	stop := environmentHeroReturnTestWrite(t, fixture, activity, session, "stop")
+	if !reflect.DeepEqual(setup.initialSensorRecord, control.initialSensorRecord) {
+		t.Fatal("identical control restarted or changed the prepared movie")
+	}
+	before, err := readCinematicSensorRecord(control.initialSensorRecord)
+	if err != nil {
+		t.Fatal(err)
+	}
+	after, err := readCinematicSensorRecord(stop.initialSensorRecord)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := environmentHeroReturnClone(before)
+	want.Phase, want.Unknown08 = CinematicStopping, false
+	if !reflect.DeepEqual(after, want) || before.Unknown00 != 222 || len(before.Unknown18) != 1 || before.Unknown18[0] != environmentHeroReturnCharacter {
+		t.Fatal("stop changed a held sibling/activation or lacked normalized baseline", before, after)
+	}
+	if fixture.HeroReturnStage != environmentHeroReturnStopped || activity.cinematic.movie.Phase != CinematicPlaying || !activity.cinematic.movie.Unknown08 {
+		t.Fatal("private publisher invented ordinary feedback or replayed the film")
+	}
+	if _, err := environmentHeroReturnRequest(environmentHeroReturnTestRequest("stop", session), fixture.HeroReturnStage); err == nil {
+		t.Fatal("terminal stop accepted a replay")
+	}
+}
+
+func TestEnvironmentHeroReturnQueuedWriterRejectsDrift(t *testing.T) {
+	for _, drift := range []string{"character", "token", "current", "goal", "epoch", "participant_alias", "other_array_alias", "activation", "timer", "lifetime", "deadline", "auth_mode", "main_count"} {
+		t.Run(drift, func(t *testing.T) {
+			fixture, activity, session := environmentHeroReturnTestContext()
+			environmentHeroReturnTestWrite(t, fixture, activity, session, "setup")
+			environmentHeroReturnTestCapture(t, fixture, activity, session)
+			batch, done := environmentHeroReturnTestQueue(t, fixture, activity, session, "control")
+			core := session.selectedCore
+			conn := &storyPartialWriteConn{}
+			session.conn = conn
+			switch drift {
+			case "character":
+				core.Join.Identity.CharacterKey++
+			case "token":
+				session.serviceToken[7]++
+			case "current":
+				session.towerBubble.current.Hash++
+			case "goal":
+				core.Load.Goal.Hash++
+			case "epoch":
+				session.towerBubble.sensorEpoch++
+			case "auth_mode":
+				session.server.RequireAuthentication = true
+			case "main_count":
+				session.server.Registry.register(&Session{id: "other-main", role: "main", remote: "172.30.234.21:4567", server: session.server})
+			case "participant_alias", "other_array_alias", "activation":
+				key := StorySensorKey{heroReturnMovie, 6, 0}
+				movie := core.MissionAuthority[key].(CinematicSensorState)
+				if drift == "participant_alias" {
+					movie.Unknown18[0]++
+				} else if drift == "other_array_alias" {
+					movie.Unknown9C[0]++
+				} else {
+					movie.Unknown00++
+				}
+				core.MissionAuthority[key] = movie
+			case "timer":
+				core.MissionAuthority[core.activityTimerSensorKey()] = missionTimerState{ActivityTimerState{RemainingTicks: 1}}
+			case "lifetime":
+				life := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+				life.PhaseIndex++
+				core.MissionAuthority[core.lifetimeSensorKey()] = life
+			case "deadline":
+				for _, message := range batch.messages {
+					for _, original := range message.missionPublication.guards {
+						guard := original.(environmentHeroReturnGuard)
+						guard.Deadline = time.Now().Add(-time.Second).UnixMilli()
+						message.missionPublication.guards = []storyPublicationGuard{guard}
+					}
+				}
+			}
+			if err := finishStoryBatch(session, batch); err == nil || <-done == nil || conn.writes != 0 || fixture.HeroReturnStage != environmentHeroReturnBlocked {
+				t.Fatal("drift reached actual writer or did not permanently block the private case", drift)
+			}
+		})
+	}
+}
+
+func TestEnvironmentHeroReturnPartialWriteBlocksFurtherActions(t *testing.T) {
+	fixture, activity, session := environmentHeroReturnTestContext()
+	batch, done := environmentHeroReturnTestQueue(t, fixture, activity, session, "setup")
+	session.conn = &storyPartialWriteConn{fail: true}
+	if err := finishStoryBatch(session, batch); err == nil || <-done == nil || fixture.HeroReturnStage != environmentHeroReturnBlocked {
+		t.Fatal("uncertain setup publication was treated as a written fixture")
+	}
+	// The source delivery plan remains retained, but revocation must stop an
+	// ordinary resume before any second enqueue, regardless of writer liveness.
+	activity.mu.Lock()
+	activity.mu.Unlock()
+	if err := session.resumePendingMissionPublications(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-session.outbound:
+		t.Fatal("uncertain publication was re-enqueued by ordinary traffic")
+	default:
+	}
+	for _, action := range []string{"setup", "capture", "control", "stop"} {
+		if _, err := environmentHeroReturnRequest(environmentHeroReturnTestRequest(action, session), fixture.HeroReturnStage); err == nil {
+			t.Fatal("blocked case admitted another action", action)
+		}
+	}
+}
+
+func TestEnvironmentHeroReturnTimeoutRevokesQueuedAndUnqueuedPlans(t *testing.T) {
+	for _, queued := range []bool{false, true} {
+		t.Run(map[bool]string{false: "before-enqueue", true: "queued-late-writer"}[queued], func(t *testing.T) {
+			fixture, activity, session := environmentHeroReturnTestContext()
+			if !queued {
+				// Keep the live writer unavailable without a transport failure.
+				session.outbound = make(chan outboundBatch)
+			}
+			done := make(chan error, 1)
+			go func() {
+				activity.mu.Lock()
+				defer activity.mu.Unlock()
+				_, err := fixture.applyEnvironmentHeroReturnStop(environmentHeroReturnTestRequest("setup", session), activity, session)
+				done <- err
+			}()
+			var batch outboundBatch
+			if queued {
+				ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+				defer cancel()
+				batch = nextStoryBatch(t, ctx, session)
+			}
+			select {
+			case err := <-done:
+				if err == nil || fixture.HeroReturnStage != environmentHeroReturnBlocked {
+					t.Fatal("missing writer acknowledgement was treated as success", err)
+				}
+			case <-time.After(7 * time.Second):
+				t.Fatal("bounded projector timeout did not return")
+			}
+			// The result channel precedes the helper goroutine's deferred unlock.
+			// Ensure TryLock can run the retained-plan path, not silently skip it.
+			activity.mu.Lock()
+			activity.mu.Unlock()
+			session.outbound = make(chan outboundBatch, 4)
+			if err := session.resumePendingMissionPublications(t.Context()); err != nil {
+				t.Fatal(err)
+			}
+			select {
+			case <-session.outbound:
+				t.Fatal("revoked timeout plan gained another enqueue")
+			default:
+			}
+			if queued {
+				// A late writer has the original receipt/permit, not a new scope.
+				if err := finishStoryBatch(session, batch); err == nil {
+					t.Fatal("late queued write acquired authority after cancellation")
+				}
+			}
+			if session.conn.(*storyPartialWriteConn).writes != 0 {
+				t.Fatal("a revoked timeout plan reached the transport")
+			}
+		})
+	}
+}
+
+func TestEnvironmentHeroReturnRejectsOtherCasesAndRestore(t *testing.T) {
+	_, _, session := environmentHeroReturnTestContext()
+	for _, change := range []func(*visualSemanticsProbeRequest){
+		func(r *visualSemanticsProbeRequest) { r.CaseID += "-retry" },
+		func(r *visualSemanticsProbeRequest) { r.Action = "restore" },
+		func(r *visualSemanticsProbeRequest) { r.Field = "/Unknown08" },
+		func(r *visualSemanticsProbeRequest) { r.Registry++ },
+		func(r *visualSemanticsProbeRequest) { r.DeadlineUnixMilli = time.Now().Add(-time.Second).UnixMilli() },
+	} {
+		request := environmentHeroReturnTestRequest("stop", session)
+		change(&request)
+		if _, err := environmentHeroReturnRequest(request, environmentHeroReturnControlled); err == nil {
+			t.Fatal("unsupported single-field/replay request was accepted", request)
+		}
+	}
+}
+
+func TestEnvironmentHeroReturnFinalWriterRefusesRegistryContention(t *testing.T) {
+	fixture, activity, session := environmentHeroReturnTestContext()
+	environmentHeroReturnTestWrite(t, fixture, activity, session, "setup")
+	environmentHeroReturnTestCapture(t, fixture, activity, session)
+	batch, done := environmentHeroReturnTestQueue(t, fixture, activity, session, "control")
+	conn := &storyPartialWriteConn{}
+	session.conn = conn
+	registry := session.server.Registry
+	registry.mu.Lock()
+	finished := make(chan error, 1)
+	// The complete writer performs ordinary membership preparation before this
+	// boundary; those steps may legitimately take a registry lock without
+	// Session.mu. Exercise the exact final function called by writeMessages.
+	go func() { finished <- session.validateMissionPublication(batch.messages[0].missionPublication) }()
+	select {
+	case err := <-finished:
+		registry.mu.Unlock()
+		batch.done <- err
+		if err == nil {
+			t.Fatal("contended registry scope reached the final writer")
+		}
+	case <-time.After(time.Second):
+		registry.mu.Unlock()
+		err := <-finished
+		batch.done <- err
+		t.Fatal("final writer blocked on a registry lock while holding Session.mu")
+	}
+	if err := <-done; err == nil || conn.writes != 0 || fixture.HeroReturnStage != environmentHeroReturnBlocked {
+		t.Fatal("registry contention wrote bytes or failed to block the private scope", err, conn.writes)
+	}
+}

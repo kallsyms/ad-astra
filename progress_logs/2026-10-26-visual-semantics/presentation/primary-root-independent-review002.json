@@ -1,0 +1,51 @@
+{
+  "result": {
+    "review_id": "root-presentation-primary002",
+    "reviewer": "root",
+    "lane": "presentation",
+    "case_ids": [
+      "presentation::ActivityScoreboardPlayer.Statistics[10]"
+    ],
+    "covered_source_ids": [
+      "sym_581c5d267d4927128c20c418"
+    ],
+    "status": "verified-causal",
+    "acceptance_scope": "In the qualified Restoration Mission Summary category/seed context, changing only F15 statistic10 from6 to3 to6 changes the labeled Primary Weapon Kills count accordingly. Other displayed statistics and selection eligibility stay fixed.",
+    "evidence": [
+      "presentation/P05-primary002-result.json",
+      "presentation/primary-root-independent-review002.json"
+    ],
+    "independent_review": [
+      "Verified the original final1,628,092-byte trace and all three original screenshot hashes; viewed labeled6/3/6 with Kills8, PrecisionKills2, Deaths1 and Orbs0 unchanged.",
+      "Independently decoded458 full F15/F16 records using pristine native schemas. F15 frames1387/2833/3200 differ only in statistic10 and ordinary Clock.Ticks; all are1662bits with identical world ID60977e9ba685bbb5.",
+      "Original F16 Playing frames2834/3203 match exactly, as do Results2844/3210. No claim that synthetic receipt reset flags equal the original envelope.",
+      "Matched each image bracket to the held6/3/6 native value. One clock-only update3194 occurs during B capture; no statistic update occurs then.",
+      "Reviewed current23-row descriptor, seed0 and fixed local-player guard receipts; nonzero6/3/6 preserves category weights and actual Primary label qualifies the surface.",
+      "Reviewed fourteen-table bidirectional SQL EXCEPT audit: character, inventory, rewards and quest state unchanged.",
+      "Reviewed closure: count restored6 before later inactivity; full-original cleanup request rejected as expired, not retried. Private request disabled, normal stopped endpoint/launchers/DB restored."
+    ],
+    "not_claimed": [
+      "No earned kills, mission completion or reward grant; this is a disclosed HUD-only fixture.",
+      "No statistics11/20 meaning, universal category layout, hot-update behavior or all multiplayer rows.",
+      "Full original scoreboard/Playing cleanup did not occur; measured count restoration and stopped baseline restoration are separate.",
+      "Elapsed clock/time changes are expected. Original records, not receipt reconstructions, establish the matching lifecycle pairs."
+    ]
+  },
+  "original_trace_sha256": "2bfad75c6156aeed78a4aa4e3f2f6efc136549ef3e09826ae1e35222cb416819",
+  "selected_original_frames": [
+    1387,
+    2833,
+    3200
+  ],
+  "independent_complete_records": 458,
+  "native_delta_paths": [
+    "/0/1/0/0/2/1/10/0",
+    "/5/0"
+  ],
+  "clock_ticks": [
+    3839,
+    9477,
+    10894
+  ],
+  "during_B_clock_only_frame": 3194
+}

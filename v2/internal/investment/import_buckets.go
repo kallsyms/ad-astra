@@ -39,10 +39,13 @@ type VaultBucket struct {
 	Name string
 }
 
+// GeneralVaultBucketHash identifies the installed shared bucket at slots 128..199.
+const GeneralVaultBucketHash uint32 = 138197802
+
 var VaultBuckets = [...]VaultBucket{
 	{Hash: 4046403665, Name: "primary"},
 	{Hash: 3003523923, Name: "helmet"},
-	{Hash: 138197802, Name: "material"},
+	{Hash: GeneralVaultBucketHash, Name: "material"},
 }
 
 func VaultBucketHash(bucket string) uint32 {

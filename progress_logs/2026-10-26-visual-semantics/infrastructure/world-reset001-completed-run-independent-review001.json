@@ -1,0 +1,269 @@
+{
+  "id": "infrastructure.world_reset001_completed_run_independent_review001",
+  "date": "2026-10-29",
+  "result": "Supports scoped observational WorldResetState.Phase checkpoint-feedback association; root decides acceptance.",
+  "primary": {
+    "canonical_id": "environment::ENV.FIELD.WorldResetState.Phase",
+    "source_id": "sym_5262748384d26aa80b95d471",
+    "field": "WorldResetState.Phase",
+    "schema": "80800c21 at80800c56+200"
+  },
+  "proposal": {
+    "path": "environment/world-reset-observation001.json",
+    "sha256": "b7a03f29ef24655cd6cd670208608c00dfbfaa2d32d11eca35f729fbacc4a352"
+  },
+  "originals": {
+    "root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/world-reset001/runtime001",
+    "manifest": "sealed-manifest001.json",
+    "manifest_sha256": "e5bc1f9256ee975f19a7e63abb9ebaf7a8d1116018851ae4befa640511a414a3",
+    "trace": "evidence/server/traces/decrypted_bap.jsonl",
+    "trace_sha256": "6643f4365bfde57e999df191c95fd7da732e557569d3a43db2e1fbd07305ffa2",
+    "trace_bytes": 1001997,
+    "archive_policy": "Reuse existing owner archive/copy verification; no whole-video or whole-archive rehash."
+  },
+  "full_native_decode": {
+    "pristine_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "counts": {
+      "C15": 38,
+      "S0B": 44,
+      "F12": 231
+    },
+    "all_complete_bodies_and_zero_padding": true,
+    "F12_sense_wrappers_and_record_bit_extents_checked": true,
+    "header": "Actual8-byte service token is client packet[0:8], server packet[1:9]; generated server stream byte is excluded. Worker001 prefix label was superseded by002; this review uses actual originals.",
+    "same_reset_operation": {
+      "connection": 1,
+      "service_token": "deb0444de6eeab54",
+      "unknown01": 1,
+      "start_tick": 6996,
+      "frames": [
+        1194,
+        1213,
+        1224,
+        1228
+      ],
+      "times": [
+        1793283494.2194896,
+        1793283495.104886,
+        1793283496.8993015,
+        1793283497.2356398
+      ],
+      "phases": [
+        2,
+        3,
+        4,
+        0
+      ]
+    },
+    "initial_requested_reference": {
+      "ordinal": 152,
+      "index": 152,
+      "hash": 998176502,
+      "Current": "absent"
+    },
+    "later_reports": "Reset-only sparse reports preserve absent world/reference fields; absence is not a cleared reference.",
+    "actual_membership_echoes": [
+      [
+        1196,
+        2
+      ],
+      [
+        1202,
+        2
+      ],
+      [
+        1207,
+        2
+      ],
+      [
+        1214,
+        3
+      ],
+      [
+        1225,
+        4
+      ],
+      [
+        1229,
+        0
+      ]
+    ],
+    "membership_load_phase_progression": [
+      [
+        1184,
+        1
+      ],
+      [
+        1186,
+        2
+      ],
+      [
+        1215,
+        3
+      ],
+      [
+        1225,
+        4
+      ],
+      [
+        1229,
+        0
+      ]
+    ],
+    "membership_epoch_and_counter": [
+      1,
+      2454
+    ],
+    "membership_authority_path": "root+8[0]+250+28, distinct from Load at root+2e48+21c0/21c8",
+    "full_same_operation_identity_anchors": {
+      "family": "S0B group identity",
+      "frames": [
+        282,
+        399,
+        886,
+        897
+      ],
+      "member_index": 0,
+      "character": "200000000ef35ec8",
+      "connection": 1,
+      "service_token": "deb0444de6eeab54"
+    },
+    "owned_character_F12_records": 21,
+    "retry_scope": "Load3 follows same-operation Phase3 with newly published owned F12. The source planner couples this to ordinary retry; no separate runtime retry-log receipt or exact internal invocation trace is claimed."
+  },
+  "native_ownership_and_responsiveness": {
+    "journal": "evidence/client/native-reset.jsonl",
+    "samples": 2587,
+    "living_samples": 2490,
+    "process": [
+      635,
+      145840629
+    ],
+    "before_owner": 1945862870,
+    "after_owner": 1895530506,
+    "same_character": "200000000ef35ec8",
+    "guard": "Actual watcher recomputes living owner/player mapping only at camera4, requires local player0 and exact character, rechecks mapping/character and process+UUID. It does not retain a fixed old owner across reconstruction.",
+    "refusals": "Two transient AssistReadRace samples retained, with no helper write following them. Non-atomic sampling remains explicit.",
+    "movement": {
+      "path": "evidence/client/post-reset-input-proof.json",
+      "sha256": "bb0c32b06d8d275d47ad4859e20e3f71bae32cef647420ec6a1179a1c5bcdd45",
+      "ordinary_control": "One left stick y=-.45 for0.4s, returncode0; no health/vitality/field assist.",
+      "input_bracket": [
+        1793283542.3831449,
+        1793283542.851155
+      ],
+      "new_owner_held": 1895530506,
+      "player_row_held": 1612068992,
+      "ticks": [
+        8449,
+        8463
+      ],
+      "independently_recomputed_actor_distance_m": 0.33344407600238973
+    },
+    "native_map_limit": "Same character/fresh owner and reconstructed Refinery UI are joined. This watcher does not independently expose a Current152 field; the exact152 target is the original protocol reference."
+  },
+  "visible_lifecycle": {
+    "video": "evidence/client/reset-original.mkv",
+    "video_sha256_from_seal": "3afdf60a89e257546486e2a7232d15c49646f67a7ff9848f56f6ec1907fa795a",
+    "method": "Individually downloaded/viewed only3 selected untouched video-derived PNGs and checked their existing hashes. Original frame index/PTS provenance is reused from sealed extraction.",
+    "selected_originals": [
+      {
+        "path": "derived/transition-frames/frame-02.png",
+        "pts": 294.8,
+        "frame_index": 2948,
+        "sha256": "1e6d730792c151140e3d405ff61b5d6201c773422419d959bade5acba03ede0f",
+        "viewed": "Guardian Down,0:02, Dreg/Shock Pistol attacker; death-background rendering corruption visible."
+      },
+      {
+        "path": "derived/transition-frames/frame-03.png",
+        "pts": 298.0,
+        "frame_index": 2980,
+        "sha256": "77b6e9f06a1235d3dcbc2c3047087a589a75ad1a715806e702a3cb155f65f3f1",
+        "viewed": "The Darkness Consumed You; Restarting From Last Checkpoint."
+      },
+      {
+        "path": "derived/transition-frames/frame-04.png",
+        "pts": 303.0,
+        "frame_index": 3030,
+        "sha256": "d8815bc956f3bcc94306fa77013b8d1ecb4c7406e7fb86eb38a33615a33eedd0",
+        "viewed": "Reconstructed Refinery first-person scene and Hack Mesh Generator objective."
+      }
+    ],
+    "temporal_limit": "Same recorded event/life. PTS-to-wall mapping uses recorder launch bracket and is approximate; no instantaneous pixel/feedback-phase boundary or per-value display meaning. Persistent LevelUp banner and rendering artifacts are excluded."
+  },
+  "source_and_fixture": {
+    "source_actor_DB_sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab",
+    "disposable_name_master_sha256": "fc6b04239733f668f58a389164eb5718b36cb9b035b9ed73bfb73f066971eab9",
+    "disclosure": "Existing actor-owned fixture; only disclosed owned row1 display-name adaptation before normal admission. Known guarded route/hops used for travel, then ordinary Ghost interaction and enemy damage. No earned mission/completion claim, death-counter edit or phase injection.",
+    "serving_binary_sha256": "b742a082ef237b651ba70f407040b03b0f84c484802cdeecd93bdbda932567ac",
+    "serving_source": "Frozenv5, not current-main binary. Exactly7 reset codec/planner/session/transport files independently hash-match current and the recorded frozen source; no entire-main equivalence assertion. Checkpoint definition member rename retains JSON semantics.",
+    "current_exact_consumer_files": [
+      {
+        "path": "v2/internal/bap/world_load_state.go",
+        "sha256": "cb38276ba19bb151028f6a36492c65230bf5c796499ce92c2e892052ba273bc8"
+      },
+      {
+        "path": "v2/internal/bap/world_authority.go",
+        "sha256": "78f2db9bd07fc6ae4c71234390b0877cf2a0dafac127da27ee327ef6d13a81c8"
+      },
+      {
+        "path": "v2/internal/bap/checkpoint.go",
+        "sha256": "955285a6308f23392d9cc0b2f876f783781b95feecacaa116d1afa7a5d96dcd5"
+      },
+      {
+        "path": "v2/internal/bap/checkpoint_session.go",
+        "sha256": "f3f2a242a035002189c902cc0ea1e0213c0eafe0525fb8f9a7aeb4a8f51b02f1"
+      },
+      {
+        "path": "v2/internal/bap/mission_checkpoint_hooks.go",
+        "sha256": "cc74d02ec4886e556dc8144c71578f97ac57bf0cc509670be660e86b2a607454"
+      },
+      {
+        "path": "v2/internal/bap/mission_checkpoint_transport.go",
+        "sha256": "8aa8e3573a4b525a15df2d71ba140b41e1b3142859bad9c92b1ea4140cba6ba0"
+      },
+      {
+        "path": "v2/internal/bap/story_generation.go",
+        "sha256": "2decb8258bc311424cefb428c64b3aeb948fecb0b6e3bc686f5cf88b206925b8"
+      }
+    ],
+    "actual_role": "Ordinary C15 reset feedback decoded to ResetState and consumed by sceneCheckpoint.advance. Extra is a historical local alias for named Phase; validated feedback plus independent load/player convergence gates withdrawal/rebuild/retry/completion. Separate MembershipLoadState.Phase is the server control input.",
+    "source_review": "environment/world-reset-production-scope-review002.json",
+    "source_review_sha256": "950fd597b7f5e184252edd3d9b55003f9a7c3c6de4224812a1eb5e8f7f40e689"
+  },
+  "closure": {
+    "path": "evidence/stopped-gpu-handback001.json",
+    "sha256": "c40e29f017bb5eacd1ba037bbf66e6499e4cf52b1e42b6e4c75f3e3b3a97b759",
+    "containers_running": false,
+    "container_PIDs_zero": true,
+    "host_live_rpcs3": [],
+    "private_field_requests": 0,
+    "health_or_vitality_assists": false,
+    "source_71_profile_hashes_unchanged_receipt": true,
+    "launchers_untouched": true,
+    "GPU_RPCN1_released": true,
+    "exit_limit": "Native cleanly stopped first; server exits0 and client sleep-container137 after Docker stop timeout. This is retained, not labelled exit0."
+  },
+  "independent_proof": {
+    "root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/world-reset001-independent-review001",
+    "manifest_sha256": "aabf974f847c9f7f9e9316cf72e311317dcafff4354c3746c54204c6d9d5f29f",
+    "gzip_sha256": "2da8c472477f90f2992cd9295668550fed1b0bb1c3b6323b68df194dd1b327e8",
+    "decoded_bytes": 19039302,
+    "decoded_sha256": "2e149bd018189d707d735b636a128c5616677b0006c90c549b5e89553ff1f779",
+    "ordered_join_sha256": "d983043f26c8c366f6d6e591ecd1f37a338a68020d2f5e1b58874f7603a05242",
+    "scripts": [
+      "infrastructure/world-reset001-independent-reader001.py.txt",
+      "infrastructure/world-reset001-independent-join002.py.txt"
+    ],
+    "files_readonly": true
+  },
+  "justified_scope": "Named WorldResetState.Phase is checkpoint-reset feedback associated with genuine death/wipe, ordered membership/reconstruction, and a responsive fresh same-character avatar. Observational association only.",
+  "excluded": [
+    "No independently named numeric phase meanings or Phase1 report; no setter/command equivalence or isolated Phase causality.",
+    "No promotion of Unknown01, StartTick units, MembershipLoad/WorldSlice fields or aliases.",
+    "Earlier ordinary personal-respawn reset-child absence36/36 remains valid for that separate path.",
+    "No mission completion/rewards, timed pixel boundary, performance/hardware cause or new trial."
+  ],
+  "material_exceptions": [],
+  "runtime_status_master_or_ledger_changes": false
+}

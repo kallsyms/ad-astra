@@ -1,0 +1,35 @@
+{
+  "date": "2026-10-30",
+  "result": "initial-load-policy-retained-result016.json",
+  "result_sha256": "29a9611f61fac43c4dc11dbd6a276b730347ae0b3f79cb0f6929aa56e69eaf89",
+  "refinement": "Only the two explicit named InitialActivityLoad enum endpoints are eligible new visual-review candidates. The result's InitialLoad field entry is supporting constructor context, not a third visual acceptance or a request to reclassify the field.",
+  "preserved_supporting_field": {
+    "case_id": "environment::ENV.FIELD.ActivityGlobalDefinition.InitialLoad",
+    "source_id": "sym_8c87c303311dd517b39fd0f0",
+    "classification": "supporting-admission-policy",
+    "scope_adjudication": "inventory/root-scope-adjudications.jsonl:1322",
+    "dynamic_eligible_candidate": false,
+    "reason": "No separate GlobalActivityState wire field; preserve the real constructor-to-GoalPhase/Goal route without inventing an InitialLoad native enum."
+  },
+  "eligible_named_endpoints": [
+    {
+      "case_id": "environment::ENV.ENUM.InitialActivityLoad.InitialActivityLoadIdle",
+      "source_id": "sym_0345a38d98ffa6e90f4eaf61",
+      "value": 0,
+      "prior_status": "not-run",
+      "source_scope": "inventory/root-scope-adjudications.jsonl:2316",
+      "proposal": "Exact ordinary Crota15 admission leaves initial GoalPhase0/reference-1 and reaches the visible playable scene. Observational policy endpoint only; no implication that later cinematics are forbidden."
+    },
+    {
+      "case_id": "environment::ENV.ENUM.InitialActivityLoad.InitialActivityLoadCinematic",
+      "source_id": "sym_6fe7123ba6e7f078b0d60591",
+      "value": 1,
+      "prior_status": "not-run",
+      "source_scope": "inventory/root-scope-adjudications.jsonl:755",
+      "proposal": "Exact HeroReturn203 admission sends initial GoalPhase2/reference17, reaches Current17, and has the retained visible film with disclosed participant normalization. Observational policy endpoint only."
+    }
+  ],
+  "current_source_proof": "initial-load-retained016/source-current-comparison016.json",
+  "current_source_proof_sha256": "722bb1d0e643914d30a709f22c4becdcde523b5a261e0755678d5b49f5673ac1",
+  "unchanged_limits": "Different fixtures; no isolated policy intervention, native0/1 enum mapping, GoalPhase or other sibling promotion, timing unit, reward or blanket current-main equivalence. No inventory, scope-ledger, result-ledger or master changes."
+}

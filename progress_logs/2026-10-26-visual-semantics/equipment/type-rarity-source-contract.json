@@ -1,0 +1,59 @@
+{
+  "status": "Source-reviewed representative observation plan; runtime pending.",
+  "required_named_fields": [
+    {
+      "symbol": "APIItemDefinition.ItemType",
+      "source_id": "sym_93460294cb905d9eb43b01b7",
+      "claim": "Installed item category used by source policy; representative native equipment/tooltips distinguish armor and weapon content. No controllable native ItemType scalar is invented."
+    },
+    {
+      "symbol": "APIItemDefinition.ItemSubType",
+      "source_id": "sym_42b1e5611afaa52c0c8bcb2e",
+      "claim": "Installed subtype classification associated with native weapon archetype labels; representative Auto Rifle and Scout Rifle definitions can qualify the field meaning. Raw numeric values do not become individual extra trial obligations."
+    },
+    {
+      "symbol": "APIItemDefinition.TierType",
+      "source_id": "sym_0d2e80c78167b8e404379cba",
+      "claim": "Definition rarity category, distinct from mutable TalentState.QualityLevel. Observe exact native rarity text/color for representative installed definitions."
+    }
+  ],
+  "named_constants": [
+    {
+      "symbol": "ItemTypeArmor",
+      "source_id": "sym_1237a838e0d1d28e5569dbf0"
+    },
+    {
+      "symbol": "ItemTypeWeapon",
+      "source_id": "sym_c27eb15b08ae781b178fff35"
+    },
+    {
+      "symbol": "TierExotic",
+      "source_id": "sym_3259afc88b22e9960412db73"
+    }
+  ],
+  "producer_consumer": "Pinned API catalog joins the active compact kind table and exact full manifest. Native runtime items carry the compact definition identity; native tooltips resolve installed labels. Server ItemType/TierType policies are separate consumers from the native display association.",
+  "fixtures": "Use existing Khvostov, Marshal, Scoutmail and Chatterwhite. Prepare a valid carried common Scout Rifle for a same-tier archetype contrast and one valid carried Exotic for a direct rarity-label association. Grants are disclosed prerequisites, not earned items. Hold character, current equipment and talents fixed during tooltip comparisons.",
+  "negative_and_restoration": "Return to the original native tooltip/menu between contrasting definitions; exact definition identities and inventory snapshots bind each observation. No subtype, rarity or damageType wire mutation. Native slot/equipment behavior is tested separately if claimed.",
+  "scope_boundary": "The native damageType field is absent from the reviewed production model. External damageType=0 remains a placeholder. Unknown raw catalog values stay inventoried outside extra per-number live requirements.",
+  "limits": [
+    "These are observational definition/label associations, not independent mutable-field causality.",
+    "Do not infer equip restrictions, exotic uniqueness, firing behavior, damage scaling or every rarity from a tooltip.",
+    "Keep named source/model obligations separate from raw catalog numeric coverage and all-content testing."
+  ],
+  "dated_addenda": [
+    {
+      "date": "2026-10-27 UTC",
+      "finding": "The observed native tooltip labels are definition associations, not reads of the API TypeName or ItemSubType fields. TypeName also has authoritative reward/cost classification consumers that remain separately scoped.",
+      "source_consumers": [
+        "v2/internal/db/quest_rewards.go:198",
+        "v2/internal/db/quest_rewards.go:309",
+        "v2/internal/db/quest_purchases.go:82",
+        "v2/internal/db/quest_purchases.go:157",
+        "v2/internal/db/quest_vendor_actions.go:206",
+        "v2/internal/db/account_weekly_awards.go:107",
+        "v2/internal/investment/item_dismantle.go:147"
+      ],
+      "limits": "No tooltip observation proves currency-versus-item cost/reward dispatch, salvage policy or external API/browser delivery."
+    }
+  ]
+}

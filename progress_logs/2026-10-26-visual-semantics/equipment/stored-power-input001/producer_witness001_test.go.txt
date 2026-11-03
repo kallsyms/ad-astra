@@ -1,0 +1,112 @@
+package bap
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+func TestStoredPowerNativeAttackInput001(t *testing.T) {
+	output := os.Getenv("STORED_POWER001_OUTPUT")
+	if output == "" {
+		t.Fatal("exclusive output directory required")
+	}
+	definition, ok := investment.APIItemByRawKind(0x8e17)
+	if !ok || definition.Hash != 727840013 {
+		t.Fatal("exact Marshal-A definition required", definition)
+	}
+	var records []map[string]any
+	for _, power := range []int{5, 100} {
+		t.Run(fmt.Sprintf("power%d", power), func(t *testing.T) {
+			ctx := t.Context()
+			root, err := db.Open(ctx, filepath.Join(output, fmt.Sprintf("power%d.sqlite", power)), "tower-solo-gold")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer root.Close()
+			account, character, err := root.SelectedAccount(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			store, err := root.WithAccount(ctx, account.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			creation := investment.ItemCreationParameters{ItemLevel: 1, RequiredLevel: 1, QualityLevel: 0}
+			input := db.GrantItemInput{OwnerAccountID: account.ID, CharacterID: character.ID,
+				RuntimeKeyHex: "6001000000f00001", PublicHash: int64(definition.Hash),
+				RawBAPKind: int(definition.RawKind), Name: definition.Name, Bucket: "primary",
+				Container: "backpack", StackCount: 1, PowerLevel: power, NativeCreation: &creation}
+			granted, err := store.GrantItem(ctx, input)
+			if err != nil || granted.PowerLevel != power {
+				t.Fatal("typed input did not persist exact independent stored power", granted, err)
+			}
+			if err := store.APIMutate(ctx, db.APIMutation{Action: "EquipItem", CharacterID: character.ID,
+				ItemKey: granted.RuntimeKeyHex, ExpectedRawBAPKind: definition.RawKind}); err != nil {
+				t.Fatal(err)
+			}
+			items, err := store.ItemsForCharacter(ctx, character.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var stored db.Item
+			for _, item := range items {
+				if item.RuntimeKeyHex == input.RuntimeKeyHex {
+					stored = item
+				}
+			}
+			if stored.PowerLevel != power || stored.Container != "equipped" {
+				t.Fatal("actual equip lost the exact stored item", stored)
+			}
+			saved, err := store.ItemTalents(ctx, stored.ID)
+			if err != nil || saved.ItemLevel != 1 || saved.RequiredLevel != 1 || saved.QualityLevel != 0 {
+				t.Fatal("independent authored native creation was not retained", saved, err)
+			}
+			states, err := loadRuntimeItemStates(ctx, store, character.ID, items)
+			if err != nil || !reflect.DeepEqual(states[0x6001000000f00001].Talents, saved) {
+				t.Fatal("stored power replaced saved same-kind talent state", states, err)
+			}
+			payload, _, err := BuildQuestProgressionResources(ctx, store, character.ID, 47, true)
+			if err != nil {
+				t.Fatal(err)
+			}
+			list, err := ParseResourceListPayload(payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var children []map[string]any
+			for _, parent := range list.Parents {
+				for _, child := range parent.Children {
+					children = append(children, map[string]any{"parent_type": parent.Type,
+						"parent_key": fmt.Sprintf("%016x", parent.Key), "sequence": parent.Sequence,
+						"token": fmt.Sprintf("%08x", child.Token), "key": fmt.Sprintf("%016x", child.Key),
+						"body_hex": hex.EncodeToString(child.Body)})
+				}
+			}
+			afterCharacter, err := store.Character(ctx, character.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			records = append(records, map[string]any{"case": fmt.Sprintf("power%d", power),
+				"typed_grant_input": input, "stored_item": stored, "saved_talents": saved,
+				"creation_recipe": creation, "before_character": character, "after_character": afterCharacter,
+				"saved_talents_override_fallback": true, "whole_payload_hex": hex.EncodeToString(payload),
+				"children": children, "fresh_independent_DB": true, "new_UI_or_earned_claim": false})
+		})
+	}
+	file, err := os.Create(filepath.Join(output, "producer-records001.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	if err := json.NewEncoder(file).Encode(records); err != nil {
+		t.Fatal(err)
+	}
+}

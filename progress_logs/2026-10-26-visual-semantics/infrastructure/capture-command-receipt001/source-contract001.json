@@ -1,0 +1,306 @@
+{
+  "id": "capture-applied-command-revision-name001",
+  "status": "completed-naming-correction-pending-root-source-adjudication",
+  "source_id": "sym_889592acc597c85aaed18419",
+  "frozen_symbol": "ObjectCaptureSense.OwnerResetRevision",
+  "current_symbol": "ObjectCaptureSense.AppliedCommandRevision",
+  "case_id": "actors::go.bap.ObjectCaptureSense.OwnerResetRevision",
+  "owner_pointer": "actors/inventory.json#/fields/137",
+  "legacy_JSON_key": "OwnerResetRevision",
+  "legacy_log_key": "ownerResetRevision",
+  "proposed_classification": "source-binding",
+  "dynamic_status": null,
+  "qualified_meaning": "Echo of the accepted Unknown0C command watermark. The installed capture receiver compares that separate signed32 authority word against receiver+34; only a greater value dispatches its interface callback with argument\u22122 and stores the new watermark. The response producer echoes receiver+34 into8080244d+8. This is distinct from HoldReset/reset-revision handling at receiver+31/+38 and response+1/+4. The callback backend/effect is not newly qualified; ownership reset or capture progress reset does not follow from this word.",
+  "name_correction": "OwnerResetRevision asserted a reset outcome not established by the available receiver/dispatch proof. AppliedCommandRevision names only the accepted command revision and its echo. The source comment explicitly qualifies the unknown callback effect. No wire, scalar, Boolean, revision acceptance, decoder, validation or log-key change.",
+  "native_schema_layouts": {
+    "808029fe": [
+      {
+        "offset": "0",
+        "type": 5,
+        "width": 32,
+        "bias": 2147483648,
+        "has_presence": false
+      },
+      {
+        "offset": "4",
+        "type": 5,
+        "width": 32,
+        "bias": 2147483648,
+        "has_presence": false
+      },
+      {
+        "offset": "8",
+        "type": 2,
+        "width": 0,
+        "bias": 0,
+        "has_presence": false
+      },
+      {
+        "offset": "c",
+        "type": 5,
+        "width": 32,
+        "bias": 2147483648,
+        "has_presence": false
+      },
+      {
+        "offset": "10",
+        "type": 1,
+        "width": 0,
+        "bias": 0,
+        "has_presence": false
+      }
+    ],
+    "8080244d": [
+      {
+        "offset": "0",
+        "type": 3,
+        "width": 6,
+        "bias": 3,
+        "has_presence": false
+      },
+      {
+        "offset": "1",
+        "type": 2,
+        "width": 0,
+        "bias": 0,
+        "has_presence": false
+      },
+      {
+        "offset": "4",
+        "type": 5,
+        "width": 32,
+        "bias": 2147483648,
+        "has_presence": false
+      },
+      {
+        "offset": "8",
+        "type": 5,
+        "width": 32,
+        "bias": 2147483648,
+        "has_presence": false
+      },
+      {
+        "offset": "c",
+        "type": 11,
+        "width": 1065353216,
+        "bias": 0,
+        "has_presence": true
+      }
+    ]
+  },
+  "raw_spans": [
+    {
+      "label": "authority third word into callback input",
+      "start": "00398024",
+      "end_exclusive": "00398044",
+      "raw_hex": "807e00209061007080fe002490e1007488de002898c10078809e002c9081007c",
+      "sha256": "e4621f17c5128110da2e80bfe4551133709d7d21aa73493c5439b5a5185c2bf5"
+    },
+    {
+      "label": "independent strictly newer command gate",
+      "start": "00398090",
+      "end_exclusive": "003980a0",
+      "raw_hex": "807f00347c041800408100dc98a1009c",
+      "sha256": "7e9277b9468ada76766a70b0be23aa6e4fc8648b96ffddb789825fc8a75fa5d6"
+    },
+    {
+      "label": "generic interface dispatch and accepted watermark store",
+      "start": "00398138",
+      "end_exclusive": "00398174",
+      "raw_hex": "3061008878a7002080e70008908100907ce7403890c100947c8728107ca430143880fffe90a1008c80bf007490a100984bef9d498061007c907f0034",
+      "sha256": "18385f8350259995b191261bbb87d4936909dbf5b2b8b2ac3b7de255425d5994"
+    },
+    {
+      "label": "generic dispatch thunk without concrete backend binding",
+      "start": "00291eb0",
+      "end_exclusive": "00291f10",
+      "raw_hex": "f821ff917c0802a6f801008080a300008063000480c500107ca5301478a5002080c5003880a5003c54c707fe7c63281460c50000786300202c0700004182001880c300007ca6281478a5002030a5ffff80a5000080a500007ca903a64e9e0421",
+      "sha256": "7861bf87cf613a9423ef09e1cbd8453be4884fd8a799c934dd68d898ac5829e8"
+    },
+    {
+      "label": "separate reset and command watermark echo",
+      "start": "00398248",
+      "end_exclusive": "00398268",
+      "raw_hex": "889d003180bd0038307d002898810071889d002080dd003490a1007490c10078",
+      "sha256": "b79eb6bcc7241bbedad3864dcd7a726131b03f38ddff94cdc3d31e83aaf9dda9"
+    }
+  ],
+  "source_elf_sha256_from_existing_qualification": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "prior_native_contract": {
+    "path": "captures/ps3/analysis/20261015-warsat-progress/native-contract.json",
+    "bytes": 33804,
+    "sha256": "d38da26f8d0d71666a37d230cf49716637189e6389a452294b44238f0166729f"
+  },
+  "accepted_actual_receipts": {
+    "proof": {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/capture-feedback-wrapper001/native-decode001.json",
+      "bytes": 7821,
+      "sha256": "0e0881bd819f27045e5531ce67b59b4dd0ee449a70138a76407cd9c3122c1868"
+    },
+    "exact_rows": [
+      {
+        "group": "historical164",
+        "frame": 499,
+        "response_owner_team": -2,
+        "response_reset_revision": 2,
+        "response_legacy_owner_reset_revision": 0,
+        "authority_unknown0c": 0
+      },
+      {
+        "group": "historical164",
+        "frame": 502,
+        "response_owner_team": -2,
+        "response_reset_revision": 3,
+        "response_legacy_owner_reset_revision": 0,
+        "authority_unknown0c": 0
+      },
+      {
+        "group": "historical164",
+        "frame": 564,
+        "response_owner_team": -2,
+        "response_reset_revision": 3,
+        "response_legacy_owner_reset_revision": 0,
+        "authority_unknown0c": 0
+      },
+      {
+        "group": "owner249",
+        "frame": 1090,
+        "response_owner_team": -2,
+        "response_reset_revision": 3,
+        "response_legacy_owner_reset_revision": 0,
+        "authority_unknown0c": 0
+      },
+      {
+        "group": "owner249",
+        "frame": 1214,
+        "response_owner_team": 0,
+        "response_reset_revision": 3,
+        "response_legacy_owner_reset_revision": 0,
+        "authority_unknown0c": 0
+      }
+    ],
+    "limit": "All five accepted164/249 publications hold the separate authority word and echo0 while other reset/owner fields change. They are not an isolated command application/reset treatment."
+  },
+  "independent_nonzero_hardware_fixture": {
+    "pin": {
+      "path": "captures/ps3/analysis/peer-parity-20260929/dynamic-value-244d.json",
+      "bytes": 1219,
+      "sha256": "baa49cc094e86f7fbd6629078e81869a7d7d3ab478b2a0bbb1ca4cef5e6a482f"
+    },
+    "source": "captures/ps3/traffic/20260730-222358/decrypted/decrypted_bap.jsonl",
+    "frame": 54007,
+    "context": 15,
+    "dynamic_value_start_bit": 1053,
+    "fresh_native_fields": [
+      {
+        "offset": "0",
+        "present": true,
+        "value": 1
+      },
+      {
+        "offset": "1",
+        "present": true,
+        "value": 1
+      },
+      {
+        "offset": "4",
+        "present": true,
+        "value": 2147483649
+      },
+      {
+        "offset": "8",
+        "present": true,
+        "value": 2147483649
+      },
+      {
+        "offset": "c",
+        "present": true,
+        "value": 0
+      }
+    ],
+    "legacy_named_word_value": 1,
+    "limit": "A native nonzero receipt, not a paired authority/receipt application contrast or independent callback outcome. The earlier constructed-only characterization was corrected after inspecting this exact existing test/fixture."
+  },
+  "current_source_pins": [
+    {
+      "path": "v2/internal/bap/object_capture_sense.go",
+      "bytes": 3713,
+      "sha256": "3b790549cb05f4060a50737e720aaa9559603f4f8673ae8c5c71fc3102e5a0ee"
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_capture.go",
+      "bytes": 4959,
+      "sha256": "e05081f0a682a6855a2cd5bde8729da1493047d4c1143a035e665f7a25fb26cd"
+    },
+    {
+      "path": "v2/internal/bap/public_events_capture_test.go",
+      "bytes": 15454,
+      "sha256": "00b36ebe7b7c7b6b06b67c0a095365f171f90292d665c62568afa0ddf643f376"
+    }
+  ],
+  "compatibility_proof": {
+    "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/capture-command-receipt001/mechanical-compatibility001.json",
+    "bytes": 1304,
+    "sha256": "8a0c1c47e89c5c6cb77bb022dbc5ed29b8372e64e065e50d86eaed0224035e8e"
+  },
+  "patch": {
+    "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/capture-command-receipt001/naming001.patch",
+    "bytes": 3716,
+    "sha256": "57101e624bce4a7fb13324727d5b77055dc18f00ec7a38bf9142122ba03001b5"
+  },
+  "remote_validation": {
+    "source_bridge": {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/capture-command-receipt001/current-source-delta002.json",
+      "bytes": 1843,
+      "sha256": "f57e92d9ca3dde3b94286e10c84eb798ca4d04be8ce6cf6ed40708041fac2e07"
+    },
+    "overlay": {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/capture-command-receipt001/overlay002.json",
+      "bytes": 697,
+      "sha256": "7964540a3675143ecd62b866f46a3564000f56a9833ef3f2fa3e38e8f5357c2e"
+    },
+    "test_log": {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/capture-command-receipt001/test-output001.jsonl",
+      "bytes": 14522,
+      "sha256": "6724ea5e8aa46ed7648432978c672e6fe2f5c47d5c6ce90d3882d5f2986e74e2"
+    },
+    "host": "epyc2",
+    "base": "/home/nickgregory/d1-env-cinematic-revision048-migration",
+    "scratch": "/tmp/d1-capture-command-receipt001",
+    "production_inputs": 2546,
+    "effective_overlay_files": 4,
+    "overlay_scope": "Three owned naming/test files plus equipment approved two-line db/store.go comment. Other2542 inputs matched the sealed ENV migration-final production manifest. Four effective remote input hashes were verified before execution.",
+    "command": "GOMAXPROCS=2 go test -json -p 2 -count=1 -overlay=/tmp/d1-capture-command-receipt001/overlay002.json ./v2/internal/bap -run ^(TestObjectCaptureSenseUsesIndependentHardwareFields|TestObjectCaptureSenseAppliedCommandRevisionLegacyJSON|TestWarsatCaptureRejectsStaleAndUnqualifiedFeedback)$",
+    "passed_top_level": 3,
+    "passed_including_subtests": 11,
+    "package_elapsed_seconds": 2.08,
+    "passed_tests": [
+      "TestObjectCaptureSenseUsesIndependentHardwareFields",
+      "TestObjectCaptureSenseAppliedCommandRevisionLegacyJSON",
+      "TestWarsatCaptureRejectsStaleAndUnqualifiedFeedback/old_generation",
+      "TestWarsatCaptureRejectsStaleAndUnqualifiedFeedback/old_reset_revision",
+      "TestWarsatCaptureRejectsStaleAndUnqualifiedFeedback/different_owner_reset",
+      "TestWarsatCaptureRejectsStaleAndUnqualifiedFeedback/held_reset",
+      "TestWarsatCaptureRejectsStaleAndUnqualifiedFeedback/missing_object",
+      "TestWarsatCaptureRejectsStaleAndUnqualifiedFeedback/other_occurrence",
+      "TestWarsatCaptureRejectsStaleAndUnqualifiedFeedback/duplicate_sequence",
+      "TestWarsatCaptureRejectsStaleAndUnqualifiedFeedback/no_selected_team",
+      "TestWarsatCaptureRejectsStaleAndUnqualifiedFeedback"
+    ],
+    "Go_slot_released": true
+  },
+  "limits": [
+    "No new runtime, GPU/controller operation, field treatment, visual pass, owner-team/ResetRevision equivalence or\u22122 callback semantic claim.",
+    "The exact concrete callback backend is unresolved. A generic interface dispatch cannot establish the result, success or physical/UI effect of that callback.",
+    "Signed strictly-greater watermark behavior is source-qualified; no wrap/replay/allvalues policy or arithmetic-domain expansion is claimed.",
+    "Frozen owner case/sourceID stay associated with the neutral current symbol; no new case/AST universe denominator. Native visual status remains not_run.",
+    "Legacy JSON and log spellings remain solely for compatibility and are not preserved as current semantic claims. Historical artifacts/source pins remain unchanged.",
+    "Focused tests only; no new full-Go/CI pass is claimed."
+  ],
+  "owner_integration_proposal": {
+    "update_current_symbol_and_source_contract_only": true,
+    "preserve_frozen_case_source_ID_and_native_visual_status": true,
+    "preserve_old_claim_in_prior_assessment": true
+  }
+}

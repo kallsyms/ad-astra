@@ -1,0 +1,134 @@
+{
+  "id": "P10-objective-count-authored-review006",
+  "date": "2026-10-29",
+  "status": "source_qualified_targeted_candidate_only",
+  "field": "presentation::PlayerObjectiveState.ObjectiveCount",
+  "source_id": "sym_087d009e7fe49471c96da1e0",
+  "supersedes_unresolved_boundary_without_rewriting": [
+    "P10-objective-count-source-review003.json",
+    "P10-objective-count-authored-binding-review004.json"
+  ],
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "native_class": {
+    "literal": "cui::c_thud_objective_display_widget",
+    "literal_address": "01341314",
+    "descriptor": "018e77f0",
+    "UID": "a4f986c0ca06ebb8",
+    "factory_OPD": "01870880",
+    "factory": "00fd5a00",
+    "constructor": "00814b88",
+    "scope": "01c638a0",
+    "own_scope_depth": 3,
+    "property16_descriptor": "018b00a8",
+    "property_UID": "93d7d8134e000359",
+    "getter": "00fd6c64\u219200311280 signed widget+184",
+    "classification": "Actual display widget, not an objective provider shorthand."
+  },
+  "root_context": {
+    "root_factory": "0082b964\u219200759520\u219200759250",
+    "root_descriptor": "018e62b0",
+    "root_UID": "0000000093cf0d52",
+    "root_class": "c_cui_screen_widget",
+    "root_scope": "01c60630",
+    "supplied_slot0": "context+18 stored0082ba04, initialized slot0 at0082ba2c",
+    "scope_rule": "00755204 packed(scope_depth<<9)+property ordinal; own ObjectiveCount0610. Root060b belongs screen property11, not Objective16."
+  },
+  "authored_rooted_graph": {
+    "root": "ui_pve8085a000/hud key268ab804",
+    "wrapper": "80aa2033/ref8080241d",
+    "path": [
+      "80aa2040",
+      "80aa9999",
+      "80aaa3ac"
+    ],
+    "method": "Only typed80802cbc child references from manifest-qualified80802dd5 programs, strict shared inspector. Stop on first actual Objective UID.",
+    "bound": {
+      "maximum_programs": 200,
+      "maximum_bytes": 5242880,
+      "actual_programs": 6,
+      "actual_program_bytes": 140812
+    },
+    "target": {
+      "tag": "80aaa3ac",
+      "bytes": 80740,
+      "sha256": "6b9ad61701f16a29e9c1fc4b584c14b8244b3bca67f9af82abac1f55c7c55f5d",
+      "children": 6,
+      "local_widgets": 240,
+      "prefixes": 11,
+      "bindings": 189,
+      "objective_local_widget": 4,
+      "objective_local_component": 93,
+      "main_child_start": 171,
+      "instance_mode": 1
+    }
+  },
+  "concrete_binding": {
+    "source_component": 93,
+    "source_path": [
+      "0610"
+    ],
+    "destinations": [
+      {
+        "component": 101,
+        "path": "0606",
+        "native_class": "c_one_off_animation_container_widget",
+        "setter": "0101e428 stores signed+9c;00865938 update can restart named animation"
+      },
+      {
+        "component": 106,
+        "path": "0200",
+        "predicate": "signed Count>=1",
+        "value_path": "0602"
+      },
+      {
+        "component": 107,
+        "path": "0200",
+        "predicate": "signed Count>=2",
+        "value_path": "0602"
+      },
+      {
+        "component": 108,
+        "path": "0200",
+        "predicate": "signed Count>=3",
+        "value_path": "0602"
+      },
+      {
+        "component": 110,
+        "path": "0200",
+        "native_class": "c_row_selector_component",
+        "setter": "00874d24 signed selected index+54"
+      }
+    ],
+    "bitmap_class": "c_bitmap_widget UID000000007d1bd221",
+    "bitmap_value_setter": "01022d7c integer\u2192float/value channel9 through00767f1c/00767e0c; dirty render",
+    "predicate_proof": "identity/cui-binding-variant-source003.json",
+    "predicate_proof_sha256": "60a899890bb7d440462cfa565343c1708398ed6ef0e276c3052f4e13d45579eb",
+    "predicate_payloads": "raw10640/10648/10650 contain04000000 and signed threshold1/2/3; exact0087edfc branch proves source>=threshold",
+    "limits": "Bitmap atlas/art and base Boolean setter name not joined. Do not call these numeric digits or universally name visibility. Direct Count also reaches row selection/animation; visible effect still requires live evidence."
+  },
+  "eligibility": {
+    "mode1": "008154d8 reads selected HUD+14d8, requires category1 or5, owner selector0..6 and flag80",
+    "category_vs_phase": "Category is native HUD byte+27 projected to record+2c/provider+11c. It is not F32 wire Phase. Moon config80d5e2b8 authored category1 qualifies.",
+    "latch": "00814edc full replacement/qualifying phase transition copies provider+e4\u2192widget+184. Stable sameID/Phase3/row skips+184; identical1\u21923 refresh per leg is proposed, actual readback still mandatory.",
+    "row": "Moon only authored row0; no row overflow or artificial revision."
+  },
+  "oracle_and_control": "Private paired Count1\u21923\u21921 with identical Phase1\u21923 rearm; actual one-element A before B, source/provider/widget+184 brackets and three-element B/reversal. All F32 timer/ProgressSource/row/mask/siblings held. No numeric caption assumption.",
+  "current_unclosed_gate": "No qualified live owned CUI root/widget locator retained. Static descriptor/factory context shape alone cannot prove a live widget address. Existing F32 runtime reader is insufficient. B remains forbidden until actual+184 and positive A are qualified.",
+  "source_capsule": {
+    "root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P10-objective-count-source006-sealed",
+    "manifest": "manifest006.json",
+    "manifest_sha256": "57694ea71570593470dc8fed0fd4763866c042cf9d3a80f28b15c66f94dac612",
+    "files": 65,
+    "bytes": 1047867,
+    "files_mode": "0444",
+    "directories_mode": "0555",
+    "note": "Fresh independent regular copies, prior evidence left intact."
+  },
+  "failures_preserved": [
+    "First006 extraction used a dynamically extended tool view and returned80aa2760 missing despite correct package/block. Original result/stdout retained.006r2 uses separate immutable package view created before tool use; no tag/schema guard relaxation.",
+    "Property-loader disassembly stopped at embedded data in first prefix; later4-byte-per-word output retains raw unknowns and supplies exact used instructions.",
+    "Initial source print of18f8310 was unrelated; no claim used it. Actual UIDf6215a33 descriptor018e8310 is explicitly distinct."
+  ],
+  "no_runtime_or_name_promotion": true
+}

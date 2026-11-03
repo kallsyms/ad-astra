@@ -1,0 +1,151 @@
+package accountservice
+
+import (
+	"context"
+	"encoding/json"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/destinyapi"
+	"github.com/kallsyms/ad-astra/v2/internal/identity"
+	"golang.org/x/crypto/bcrypt"
+)
+
+// This opt-in derivative of the existing inventory browser fixture uses three
+// disclosed, typed grants. It does not connect to RPCN, Bungie or a game client.
+func TestItemLocationBrowserFixture(t *testing.T) {
+	dir := os.Getenv("D1_ITEM_LOCATION_DIR")
+	if dir == "" {
+		t.Skip("explicit output directory required")
+	}
+	ctx := context.Background()
+	auth, err := Open(filepath.Join(t.TempDir(), "auth.sqlite"), []byte(strings.Repeat("k", 32)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer auth.SQL.Close()
+	game, err := db.Open(ctx, filepath.Join(t.TempDir(), "game.sqlite"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer game.Close()
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	origin := "http://" + listener.Addr().String()
+	consumer := Consumer{ID: "sandbox", Name: "Disposable location fixture", Secret: strings.Repeat("s", 32), RedirectURI: "http://127.0.0.1:8080/callback"}
+	api := httptest.NewServer(&destinyapi.Server{Store: game, Auth: identity.Client{URL: origin, ID: consumer.ID, Secret: consumer.Secret}})
+	defer api.Close()
+	consumer.APIURL = api.URL
+	service, err := New(auth, Config{Origin: origin, Consumers: []Consumer{consumer}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	password := "disposable location fixture password"
+	passwordHash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.MinCost)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := auth.exec(ctx, `INSERT INTO aa_users(id,username,password_hash,created_at) VALUES(?,?,?,?)`, "location-browser", "location-browser", string(passwordHash), time.Now().Unix()); err != nil {
+		t.Fatal(err)
+	}
+	if err := auth.link(ctx, "location-browser", "rpcn", "disposable-location-issuer", "location-account", "Location Fixture", ""); err != nil {
+		t.Fatal(err)
+	}
+	account, err := game.ResolveRPCNAccount(ctx, "disposable-location-issuer", "location-account", "Location Fixture")
+	if err != nil {
+		t.Fatal(err)
+	}
+	scoped, err := game.WithAccount(ctx, account.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	created, err := scoped.CreateCharacter(ctx, db.CreateCharacterInput{Class: "titan", Race: "human"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cases []map[string]any
+	for index, fixture := range []struct {
+		container string
+		location  int
+		cell      string
+	}{
+		{"backpack", 1, "Titan Materials"},
+		{"vault", 2, "Vault Materials"},
+		{"postmaster", 4, "Titan Postmaster"},
+	} {
+		item, err := scoped.GrantItem(ctx, db.GrantItemInput{
+			CharacterID: created.Character.ID,
+			PublicHash:  1898539128, RawBAPKind: 34372, Name: "Weapon Parts",
+			Bucket: "material", Container: fixture.container, StackCount: index + 2,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		cases = append(cases, map[string]any{
+			"itemInstanceId": publicTestID(item.RuntimeKeyHex), "runtimeKey": item.RuntimeKeyHex,
+			"container": fixture.container, "location": fixture.location,
+			"cell": fixture.cell, "stackSize": index + 2,
+		})
+	}
+	before, err := locationFixtureItems(ctx, scoped)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "items-before.json"), before, 0600); err != nil {
+		t.Fatal(err)
+	}
+	server := &http.Server{Handler: service, ReadHeaderTimeout: 5 * time.Second}
+	go server.Serve(listener)
+	defer server.Close()
+	ready, err := json.Marshal(map[string]any{
+		"origin": origin, "username": "location-browser", "password": password,
+		"membershipId": publicTestID(account.ParentKeyHex),
+		"characterId":  publicTestID(created.Character.RuntimeKeyHex), "cases": cases,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "ready.json"), ready, 0600); err != nil {
+		t.Fatal(err)
+	}
+	ticker := time.NewTicker(100 * time.Millisecond)
+	defer ticker.Stop()
+	deadline := time.After(4 * time.Minute)
+	for {
+		select {
+		case <-ticker.C:
+			if _, err := os.Stat(filepath.Join(dir, "done")); err == nil {
+				after, err := locationFixtureItems(ctx, scoped)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if string(before) != string(after) {
+					t.Fatal("frontend reads changed stored items")
+				}
+				if err := os.WriteFile(filepath.Join(dir, "items-after.json"), after, 0600); err != nil {
+					t.Fatal(err)
+				}
+				return
+			}
+		case <-deadline:
+			t.Fatal("bounded location browser fixture timed out")
+		}
+	}
+}
+
+func locationFixtureItems(ctx context.Context, store *db.Store) ([]byte, error) {
+	items, err := store.ListItems(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return json.MarshalIndent(items, "", "  ")
+}

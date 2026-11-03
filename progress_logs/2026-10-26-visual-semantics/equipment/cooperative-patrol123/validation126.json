@@ -1,0 +1,86 @@
+{
+  "affinity": "30,31",
+  "GOMAXPROCS": 2,
+  "GOTOOLCHAIN": "go1.26.3",
+  "GOTMPDIR": "/dev/shm/d1-cooperative-patrol126/tmp",
+  "GOCACHE": "/dev/shm/d1-cooperative-patrol126/go-cache",
+  "source_sha256": "6abf36d5923fba5109fc0adca7f63abd51074807889ae47d43f6c92d6b01f553",
+  "results": [
+    {
+      "label": "focused126",
+      "command": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "./v2/internal/db",
+        "-run",
+        "^(TestMissionGroup|TestMissionPeer|TestPublicEvent|TestWarsat|TestAuxiliaryScenes|TestDestinationStartup|TestRelicWarsat|TestGameParticipant)",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 118.89493560791016
+    },
+    {
+      "label": "postgres126",
+      "command": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/db",
+        "-run",
+        "^(TestPublicEventCheckpoint|TestGameParticipant|TestRelicWarsat)",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 7.894249200820923
+    },
+    {
+      "label": "race126",
+      "command": [
+        "go",
+        "test",
+        "-race",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "./v2/internal/db",
+        "-run",
+        "^(TestMissionGroup|TestPublicEventCheckpoint|TestWarsatNativeTerminalUsesExistingOnceOnlyRewardLane|TestRelicWarsat|TestGameParticipant)",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 224.55074763298035
+    },
+    {
+      "label": "static126",
+      "command": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./..."
+      ],
+      "exit_code": 0,
+      "seconds": 123.61512160301208
+    },
+    {
+      "label": "build126",
+      "command": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/mnt/srv/tmp/d1-visual-semantics-20261026/equipment/cooperative-patrol126/bin/server126",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit_code": 0,
+      "seconds": 44.04814338684082
+    }
+  ]
+}

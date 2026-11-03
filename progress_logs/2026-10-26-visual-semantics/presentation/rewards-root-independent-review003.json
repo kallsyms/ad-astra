@@ -1,0 +1,3916 @@
+{
+  "review": {
+    "review_id": "root-presentation-rewards003",
+    "reviewer": "root",
+    "lane": "presentation",
+    "case_ids": [
+      "presentation::ActivityScoreboardPlayer.Rewards"
+    ],
+    "covered_source_ids": [
+      "sym_d96a2df7c2b708580815f739"
+    ],
+    "status": "verified-causal",
+    "acceptance_scope": "In this solo Results ActivityRewards page, the F15 Rewards vector selects displayed already-owned item art: exact2item snapshots\u2192presentempty\u2192same2 removes/restores glove and rifle icons. Symmetric Playing\u2192Results/page navigation; empty screenshot retains faint cube placeholders and dim footer.",
+    "evidence": [
+      "presentation/rewards-root-independent-review003.json",
+      "presentation/P04-rewards-envelope-plan001.json"
+    ],
+    "independent_review": [
+      "Verified original1226909byte trace SHA51691ff7f0bb845f2ef2ca3d08a3c131c700b7377eb77791ff6c5a3826b7300c; decoded311 complete original F15/F16 records against pristine native schemas.",
+      "Measured F15 frames1119/1930/1981 on conn1 are4300/1662/4300bits; exactly Rewards2\u21920\u2192same2 and ordinaryClock.Ticks2440\u21925405\u21925565 change. All other scoreboard fields/presence/worldID4386729773980025762 remain equal.",
+      "Reward schema808019a8 contains exact existing keys6316d81551565b54/kind32975 and671dea8394b0abbe/kind34791, quantity1 each; A restored entries identical.",
+      "Measured F16 Playing1931/1982 bodies identical; Results1945/1995 bodies identical. This is a refreshed-page experiment, not a claimed hot-update.",
+      "Viewed/hash-verified original A2-settled/B2-Results/A3-settled PNGs: same40/300 player row and zero statistics; glove/rifle art present/absent/present. B2 held zero during capture14.254\u201315.958s after write,6s after page selection, with actual faint placeholders/dimfooter preserved.",
+      "Independently compared14 original before/after DB tables remotely using bidirectional SQL EXCEPT; all item/talent/reference/equipment/award/quest/progression/character/currency/history rows equal. No grant or earned mission completion fabricated.",
+      "Reviewed cleanup receipt: explicit empty and originalPlaying written, owned server/emulator stopped, normal endpoint/launchers/DB restored."
+    ],
+    "not_claimed": [
+      "No fully blank or placeholder-free empty UI; no later stable B2 screenshot or explanation of placeholder animation.",
+      "ClearRewards is encoder/publication policy, not an independently verified native Boolean.",
+      "No new loot grant, earned mission completion, reward policy, quantity variation, item-kind variation or multiplayer reward-slot behavior.",
+      "Historical fixture reconciled old quest data on initial login; measured window begins after stabilization, not before ordinary reconciliation."
+    ]
+  },
+  "closure": {
+    "status": "closed_pending_independent_wire_and_visual_review",
+    "time_unix": 1793123413.7695472,
+    "canonical_case_id": "presentation::ActivityScoreboardPlayer.Rewards",
+    "source_ids": [
+      "sym_d96a2df7c2b708580815f739"
+    ],
+    "clear_policy_alias_source_id": "sym_0ea6f98b0fef838bebc733ee",
+    "server_binary_sha256": "125a7850d9f784f1d51c857be6950e83d2ef0aac3795a4ab4ec621e4c7982928",
+    "owned_status": {
+      "ipc_socket": "/tmp/rpcs3.sock",
+      "pine_error": "RPCS3 is not running.",
+      "processes": [],
+      "tracked_pid": null
+    },
+    "owned_server_stopped": true,
+    "normal_server_endpoint_restored_stopped": true,
+    "normal_launchers": {
+      "start-server.sh": "496297335058d60f7eee4d64cdd4669266094338c46dced3b405669525b5a862",
+      "start-game.sh": "46e97dde37f9b7e100a8f9cd63f68b4152ce71ada3ef6cbe210433b3b2621f07"
+    },
+    "normal_db_selection": "/run/server/server.sqlite",
+    "normal_db_sha256": "38717f057856762f898e5312a60306da68ad1efcf3994d20adb7debe4c0db488",
+    "profile": "No explicit profile/network/credential changes; original row4 profile retained, with normal cache/log updates.",
+    "explicit_cleanup": "Recorded cleanup-empty and cleanup-playing both written before owned stop.",
+    "settled_images": {
+      "P04-REWARDS-003-B2-Results.png": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-rewards-003/settled-originals/P04-REWARDS-003-B2-Results.png",
+        "bytes": 606807,
+        "sha256": "4b93ab9d58ff1fd4ab239280e1a27696048306a561d2a0b11f5f0ec95665eaa4"
+      },
+      "P04-REWARDS-003-A2-settled-001.png": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-rewards-003/settled-originals/P04-REWARDS-003-A2-settled-001.png",
+        "bytes": 618927,
+        "sha256": "e1232887701408aa6a32834899c5e4fbc52000c27de3e58afc225e8c447114f9"
+      },
+      "P04-REWARDS-003-A3-settled-001.png": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-rewards-003/settled-originals/P04-REWARDS-003-A3-settled-001.png",
+        "bytes": 619331,
+        "sha256": "922cfa3d6f538986d6fa6a5a74195f6e5b81c368028dd882d2419f84c0baaa3b"
+      }
+    },
+    "files": {
+      "server.sqlite": {
+        "bytes": 3964928,
+        "sha256": "19d0f33e1b471aff77353b902f720ef40af36609624669e4ce6270409c2e7db7"
+      },
+      "RPCS3.log": {
+        "bytes": 33520558,
+        "sha256": "48ef0ad37e6b68a0490940b209503b3f4a4ec02ae8baf8390cf1ec7c7c97dcda"
+      },
+      "receipts.jsonl": {
+        "bytes": 169499,
+        "sha256": "ffd2c088aef47234742faf3ecf4a7df999b1a94ca371616c2657381a877abc6e"
+      },
+      "ledger-full-measurement-audit003.json": {
+        "bytes": 2357,
+        "sha256": "4f647fe3840ee6ae570e55d109b481c6fdcf86991b799e36ae55cd5560c54100"
+      },
+      "host-batch.jsonl": {
+        "bytes": 10276,
+        "sha256": "9946943e1e6181e599050b1f883ed3b45439af6dc1b64ef97ece5db56096c2f4"
+      },
+      "decrypted_bap.jsonl": {
+        "bytes": 1226909,
+        "sha256": "51691ff7f0bb845f2ef2ca3d08a3c131c700b7377eb77791ff6c5a3826b7300c"
+      },
+      "native-admission.json": {
+        "bytes": 2102,
+        "sha256": "83184fb52f4cb68b88a4488899b8c5c8938f6415fec7c4d361405cc9ddc78c20"
+      }
+    },
+    "transition_originals": "Original client/P04-REWARDS-003-{B,A2}-Results.png and A3-Results.png remain preserved, not used to hide transition artifacts.",
+    "limit": "B2 preserves faint overlapping cube placeholders and dim footer; no later stable B2 frame or loading-state claim. No earned completion/grant; ClearRewards is source-only vector-publication policy."
+  },
+  "ledger_audit": {
+    "before": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/P04-fixture-003/ledger-before-B.sqlite",
+    "after": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/P04-fixture-003/ledger-after-A3.sqlite",
+    "after_sha256": "49048028e16bbff58ee4df02a60c4e63658b56a2993242625aadcd5b5712b9c6",
+    "tables": {
+      "items": {
+        "before": 42,
+        "after": 42,
+        "removed_or_modified": 0,
+        "added_or_modified": 0
+      },
+      "item_talent_state": {
+        "before": 24,
+        "after": 24,
+        "removed_or_modified": 0,
+        "added_or_modified": 0
+      },
+      "selected_item_references": {
+        "before": 42,
+        "after": 42,
+        "removed_or_modified": 0,
+        "added_or_modified": 0
+      },
+      "character_equipment": {
+        "before": 16,
+        "after": 16,
+        "removed_or_modified": 0,
+        "added_or_modified": 0
+      },
+      "activity_awards": {
+        "before": 18,
+        "after": 18,
+        "removed_or_modified": 0,
+        "added_or_modified": 0
+      },
+      "weekly_award_claims": {
+        "before": 2,
+        "after": 2,
+        "removed_or_modified": 0,
+        "added_or_modified": 0
+      },
+      "quest_progress": {
+        "before": 3,
+        "after": 3,
+        "removed_or_modified": 0,
+        "added_or_modified": 0
+      },
+      "quest_progress_events": {
+        "before": 0,
+        "after": 0,
+        "removed_or_modified": 0,
+        "added_or_modified": 0
+      },
+      "quest_reward_claims": {
+        "before": 2,
+        "after": 2,
+        "removed_or_modified": 0,
+        "added_or_modified": 0
+      },
+      "reward_progressions": {
+        "before": 2,
+        "after": 2,
+        "removed_or_modified": 0,
+        "added_or_modified": 0
+      },
+      "reward_progression_layouts": {
+        "before": 1,
+        "after": 1,
+        "removed_or_modified": 0,
+        "added_or_modified": 0
+      },
+      "characters": {
+        "before": 1,
+        "after": 1,
+        "removed_or_modified": 0,
+        "added_or_modified": 0
+      },
+      "account_currencies": {
+        "before": 1,
+        "after": 1,
+        "removed_or_modified": 0,
+        "added_or_modified": 0
+      },
+      "account_history": {
+        "before": 1,
+        "after": 1,
+        "removed_or_modified": 0,
+        "added_or_modified": 0
+      }
+    },
+    "all_checked_tables_exactly_unchanged": true,
+    "scope": "Full first pair plus settled B2/A3 repeat, before explicit fixture cleanup."
+  },
+  "root_independent_sql_check": "Bidirectional EXCEPT on each14tables of ledger-before-B.sqlite and ledger-after-A3.sqlite;0differences. Read-only URI, no DB copies/modification.",
+  "measured_native_records": [
+    {
+      "conn": 1,
+      "frame": 1119,
+      "time": 1793122744.631033,
+      "family": 15,
+      "key": "4786c0e0",
+      "index": 0,
+      "bits": 4300,
+      "reset": 0,
+      "native": [
+        [
+          1,
+          [
+            [
+              [
+                2305843009514856136,
+                0,
+                [
+                  23,
+                  [
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ]
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    [
+                      {
+                        "selector_present": true,
+                        "handle": "808019a8",
+                        "fields": [
+                          {
+                            "offset": "0",
+                            "present": true,
+                            "value": [
+                              {
+                                "offset": "0",
+                                "present": true,
+                                "value": 7140131845313026900
+                              },
+                              {
+                                "offset": "8",
+                                "present": true,
+                                "value": [
+                                  {
+                                    "offset": "0",
+                                    "present": true,
+                                    "value": 0
+                                  },
+                                  {
+                                    "offset": "8",
+                                    "present": true,
+                                    "value": 1
+                                  }
+                                ]
+                              },
+                              {
+                                "offset": "18",
+                                "present": true,
+                                "value": [
+                                  {
+                                    "offset": "0",
+                                    "present": true,
+                                    "value": 2147483648
+                                  },
+                                  {
+                                    "offset": "4",
+                                    "present": true,
+                                    "value": 2147483648
+                                  },
+                                  {
+                                    "offset": "8",
+                                    "present": true,
+                                    "value": 32768
+                                  }
+                                ]
+                              },
+                              {
+                                "offset": "24",
+                                "present": true,
+                                "value": 32975
+                              },
+                              {
+                                "offset": "28",
+                                "present": true,
+                                "value": [
+                                  {
+                                    "offset": "0",
+                                    "present": true,
+                                    "value": [
+                                      {
+                                        "offset": "0",
+                                        "present": true,
+                                        "value": 2147483648
+                                      },
+                                      {
+                                        "offset": "4",
+                                        "present": true,
+                                        "value": 2147483648
+                                      },
+                                      {
+                                        "offset": "8",
+                                        "present": true,
+                                        "value": 2147483648
+                                      },
+                                      {
+                                        "offset": "c",
+                                        "present": true,
+                                        "value": 32767
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "offset": "10",
+                                    "present": true,
+                                    "value": [
+                                      [
+                                        {
+                                          "offset": "3",
+                                          "present": true,
+                                          "value": [
+                                            {
+                                              "offset": "0",
+                                              "present": true,
+                                              "value": [
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ]
+                                              ]
+                                            },
+                                            {
+                                              "offset": "2",
+                                              "present": true,
+                                              "value": 127
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "3",
+                                          "present": true,
+                                          "value": [
+                                            {
+                                              "offset": "0",
+                                              "present": true,
+                                              "value": [
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ]
+                                              ]
+                                            },
+                                            {
+                                              "offset": "2",
+                                              "present": true,
+                                              "value": 127
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "3",
+                                          "present": true,
+                                          "value": [
+                                            {
+                                              "offset": "0",
+                                              "present": true,
+                                              "value": [
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ]
+                                              ]
+                                            },
+                                            {
+                                              "offset": "2",
+                                              "present": true,
+                                              "value": 127
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "3",
+                                          "present": true,
+                                          "value": [
+                                            {
+                                              "offset": "0",
+                                              "present": true,
+                                              "value": [
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ]
+                                              ]
+                                            },
+                                            {
+                                              "offset": "2",
+                                              "present": true,
+                                              "value": 127
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "3",
+                                          "present": true,
+                                          "value": [
+                                            {
+                                              "offset": "0",
+                                              "present": true,
+                                              "value": [
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ]
+                                              ]
+                                            },
+                                            {
+                                              "offset": "2",
+                                              "present": true,
+                                              "value": 127
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    ]
+                                  },
+                                  {
+                                    "offset": "20",
+                                    "present": true,
+                                    "value": 32793
+                                  },
+                                  {
+                                    "offset": "22",
+                                    "present": true,
+                                    "value": [
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 1
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ]
+                                    ]
+                                  },
+                                  {
+                                    "offset": "46",
+                                    "present": true,
+                                    "value": [
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ]
+                                    ]
+                                  },
+                                  {
+                                    "offset": "4e",
+                                    "present": true,
+                                    "value": 0
+                                  }
+                                ]
+                              },
+                              {
+                                "offset": "78",
+                                "present": true,
+                                "value": [
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ]
+                                ]
+                              },
+                              {
+                                "offset": "88",
+                                "present": true,
+                                "value": [
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ]
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "offset": "a8",
+                            "present": true,
+                            "value": 2147483649
+                          },
+                          {
+                            "offset": "ac",
+                            "present": true,
+                            "value": 32975
+                          }
+                        ]
+                      }
+                    ],
+                    [
+                      {
+                        "selector_present": true,
+                        "handle": "808019a8",
+                        "fields": [
+                          {
+                            "offset": "0",
+                            "present": true,
+                            "value": [
+                              {
+                                "offset": "0",
+                                "present": true,
+                                "value": 7430352811087408062
+                              },
+                              {
+                                "offset": "8",
+                                "present": true,
+                                "value": [
+                                  {
+                                    "offset": "0",
+                                    "present": true,
+                                    "value": 0
+                                  },
+                                  {
+                                    "offset": "8",
+                                    "present": true,
+                                    "value": 1
+                                  }
+                                ]
+                              },
+                              {
+                                "offset": "18",
+                                "present": true,
+                                "value": [
+                                  {
+                                    "offset": "0",
+                                    "present": true,
+                                    "value": 2147483648
+                                  },
+                                  {
+                                    "offset": "4",
+                                    "present": true,
+                                    "value": 2147483648
+                                  },
+                                  {
+                                    "offset": "8",
+                                    "present": true,
+                                    "value": 32768
+                                  }
+                                ]
+                              },
+                              {
+                                "offset": "24",
+                                "present": true,
+                                "value": 34791
+                              },
+                              {
+                                "offset": "28",
+                                "present": true,
+                                "value": [
+                                  {
+                                    "offset": "0",
+                                    "present": true,
+                                    "value": [
+                                      {
+                                        "offset": "0",
+                                        "present": true,
+                                        "value": 2147483648
+                                      },
+                                      {
+                                        "offset": "4",
+                                        "present": true,
+                                        "value": 2147483648
+                                      },
+                                      {
+                                        "offset": "8",
+                                        "present": true,
+                                        "value": 2147483648
+                                      },
+                                      {
+                                        "offset": "c",
+                                        "present": true,
+                                        "value": 32767
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "offset": "10",
+                                    "present": true,
+                                    "value": [
+                                      [
+                                        {
+                                          "offset": "3",
+                                          "present": true,
+                                          "value": [
+                                            {
+                                              "offset": "0",
+                                              "present": true,
+                                              "value": [
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ]
+                                              ]
+                                            },
+                                            {
+                                              "offset": "2",
+                                              "present": true,
+                                              "value": 127
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "3",
+                                          "present": true,
+                                          "value": [
+                                            {
+                                              "offset": "0",
+                                              "present": true,
+                                              "value": [
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ]
+                                              ]
+                                            },
+                                            {
+                                              "offset": "2",
+                                              "present": true,
+                                              "value": 127
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "3",
+                                          "present": true,
+                                          "value": [
+                                            {
+                                              "offset": "0",
+                                              "present": true,
+                                              "value": [
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ]
+                                              ]
+                                            },
+                                            {
+                                              "offset": "2",
+                                              "present": true,
+                                              "value": 127
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "3",
+                                          "present": true,
+                                          "value": [
+                                            {
+                                              "offset": "0",
+                                              "present": true,
+                                              "value": [
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ]
+                                              ]
+                                            },
+                                            {
+                                              "offset": "2",
+                                              "present": true,
+                                              "value": 127
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "3",
+                                          "present": true,
+                                          "value": [
+                                            {
+                                              "offset": "0",
+                                              "present": true,
+                                              "value": [
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ]
+                                              ]
+                                            },
+                                            {
+                                              "offset": "2",
+                                              "present": true,
+                                              "value": 127
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    ]
+                                  },
+                                  {
+                                    "offset": "20",
+                                    "present": true,
+                                    "value": 33055
+                                  },
+                                  {
+                                    "offset": "22",
+                                    "present": true,
+                                    "value": [
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 1
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ]
+                                    ]
+                                  },
+                                  {
+                                    "offset": "46",
+                                    "present": true,
+                                    "value": [
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ]
+                                    ]
+                                  },
+                                  {
+                                    "offset": "4e",
+                                    "present": true,
+                                    "value": 0
+                                  }
+                                ]
+                              },
+                              {
+                                "offset": "78",
+                                "present": true,
+                                "value": [
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ]
+                                ]
+                              },
+                              {
+                                "offset": "88",
+                                "present": true,
+                                "value": [
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ]
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "offset": "a8",
+                            "present": true,
+                            "value": 2147483649
+                          },
+                          {
+                            "offset": "ac",
+                            "present": true,
+                            "value": 34791
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          1,
+          [
+            [
+              [
+                3,
+                [
+                  0,
+                  []
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          20,
+          [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ]
+        ],
+        [
+          0,
+          []
+        ],
+        2166136261,
+        [
+          2147486088,
+          4386729773980025762
+        ]
+      ],
+      "epoch": 0
+    },
+    {
+      "conn": 1,
+      "frame": 1930,
+      "time": 1793123041.1341138,
+      "family": 15,
+      "key": "4786c0e0",
+      "index": 0,
+      "bits": 1662,
+      "reset": 0,
+      "native": [
+        [
+          1,
+          [
+            [
+              [
+                2305843009514856136,
+                0,
+                [
+                  23,
+                  [
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ]
+                  ]
+                ],
+                [
+                  0,
+                  []
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          1,
+          [
+            [
+              [
+                3,
+                [
+                  0,
+                  []
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          20,
+          [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ]
+        ],
+        [
+          0,
+          []
+        ],
+        2166136261,
+        [
+          2147489053,
+          4386729773980025762
+        ]
+      ],
+      "epoch": 0
+    },
+    {
+      "conn": 1,
+      "frame": 1981,
+      "time": 1793123057.127101,
+      "family": 15,
+      "key": "4786c0e0",
+      "index": 0,
+      "bits": 4300,
+      "reset": 0,
+      "native": [
+        [
+          1,
+          [
+            [
+              [
+                2305843009514856136,
+                0,
+                [
+                  23,
+                  [
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ],
+                    [
+                      0
+                    ]
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    [
+                      {
+                        "selector_present": true,
+                        "handle": "808019a8",
+                        "fields": [
+                          {
+                            "offset": "0",
+                            "present": true,
+                            "value": [
+                              {
+                                "offset": "0",
+                                "present": true,
+                                "value": 7140131845313026900
+                              },
+                              {
+                                "offset": "8",
+                                "present": true,
+                                "value": [
+                                  {
+                                    "offset": "0",
+                                    "present": true,
+                                    "value": 0
+                                  },
+                                  {
+                                    "offset": "8",
+                                    "present": true,
+                                    "value": 1
+                                  }
+                                ]
+                              },
+                              {
+                                "offset": "18",
+                                "present": true,
+                                "value": [
+                                  {
+                                    "offset": "0",
+                                    "present": true,
+                                    "value": 2147483648
+                                  },
+                                  {
+                                    "offset": "4",
+                                    "present": true,
+                                    "value": 2147483648
+                                  },
+                                  {
+                                    "offset": "8",
+                                    "present": true,
+                                    "value": 32768
+                                  }
+                                ]
+                              },
+                              {
+                                "offset": "24",
+                                "present": true,
+                                "value": 32975
+                              },
+                              {
+                                "offset": "28",
+                                "present": true,
+                                "value": [
+                                  {
+                                    "offset": "0",
+                                    "present": true,
+                                    "value": [
+                                      {
+                                        "offset": "0",
+                                        "present": true,
+                                        "value": 2147483648
+                                      },
+                                      {
+                                        "offset": "4",
+                                        "present": true,
+                                        "value": 2147483648
+                                      },
+                                      {
+                                        "offset": "8",
+                                        "present": true,
+                                        "value": 2147483648
+                                      },
+                                      {
+                                        "offset": "c",
+                                        "present": true,
+                                        "value": 32767
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "offset": "10",
+                                    "present": true,
+                                    "value": [
+                                      [
+                                        {
+                                          "offset": "3",
+                                          "present": true,
+                                          "value": [
+                                            {
+                                              "offset": "0",
+                                              "present": true,
+                                              "value": [
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ]
+                                              ]
+                                            },
+                                            {
+                                              "offset": "2",
+                                              "present": true,
+                                              "value": 127
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "3",
+                                          "present": true,
+                                          "value": [
+                                            {
+                                              "offset": "0",
+                                              "present": true,
+                                              "value": [
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ]
+                                              ]
+                                            },
+                                            {
+                                              "offset": "2",
+                                              "present": true,
+                                              "value": 127
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "3",
+                                          "present": true,
+                                          "value": [
+                                            {
+                                              "offset": "0",
+                                              "present": true,
+                                              "value": [
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ]
+                                              ]
+                                            },
+                                            {
+                                              "offset": "2",
+                                              "present": true,
+                                              "value": 127
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "3",
+                                          "present": true,
+                                          "value": [
+                                            {
+                                              "offset": "0",
+                                              "present": true,
+                                              "value": [
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ]
+                                              ]
+                                            },
+                                            {
+                                              "offset": "2",
+                                              "present": true,
+                                              "value": 127
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "3",
+                                          "present": true,
+                                          "value": [
+                                            {
+                                              "offset": "0",
+                                              "present": true,
+                                              "value": [
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ]
+                                              ]
+                                            },
+                                            {
+                                              "offset": "2",
+                                              "present": true,
+                                              "value": 127
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    ]
+                                  },
+                                  {
+                                    "offset": "20",
+                                    "present": true,
+                                    "value": 32793
+                                  },
+                                  {
+                                    "offset": "22",
+                                    "present": true,
+                                    "value": [
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 1
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ]
+                                    ]
+                                  },
+                                  {
+                                    "offset": "46",
+                                    "present": true,
+                                    "value": [
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ]
+                                    ]
+                                  },
+                                  {
+                                    "offset": "4e",
+                                    "present": true,
+                                    "value": 0
+                                  }
+                                ]
+                              },
+                              {
+                                "offset": "78",
+                                "present": true,
+                                "value": [
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ]
+                                ]
+                              },
+                              {
+                                "offset": "88",
+                                "present": true,
+                                "value": [
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ]
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "offset": "a8",
+                            "present": true,
+                            "value": 2147483649
+                          },
+                          {
+                            "offset": "ac",
+                            "present": true,
+                            "value": 32975
+                          }
+                        ]
+                      }
+                    ],
+                    [
+                      {
+                        "selector_present": true,
+                        "handle": "808019a8",
+                        "fields": [
+                          {
+                            "offset": "0",
+                            "present": true,
+                            "value": [
+                              {
+                                "offset": "0",
+                                "present": true,
+                                "value": 7430352811087408062
+                              },
+                              {
+                                "offset": "8",
+                                "present": true,
+                                "value": [
+                                  {
+                                    "offset": "0",
+                                    "present": true,
+                                    "value": 0
+                                  },
+                                  {
+                                    "offset": "8",
+                                    "present": true,
+                                    "value": 1
+                                  }
+                                ]
+                              },
+                              {
+                                "offset": "18",
+                                "present": true,
+                                "value": [
+                                  {
+                                    "offset": "0",
+                                    "present": true,
+                                    "value": 2147483648
+                                  },
+                                  {
+                                    "offset": "4",
+                                    "present": true,
+                                    "value": 2147483648
+                                  },
+                                  {
+                                    "offset": "8",
+                                    "present": true,
+                                    "value": 32768
+                                  }
+                                ]
+                              },
+                              {
+                                "offset": "24",
+                                "present": true,
+                                "value": 34791
+                              },
+                              {
+                                "offset": "28",
+                                "present": true,
+                                "value": [
+                                  {
+                                    "offset": "0",
+                                    "present": true,
+                                    "value": [
+                                      {
+                                        "offset": "0",
+                                        "present": true,
+                                        "value": 2147483648
+                                      },
+                                      {
+                                        "offset": "4",
+                                        "present": true,
+                                        "value": 2147483648
+                                      },
+                                      {
+                                        "offset": "8",
+                                        "present": true,
+                                        "value": 2147483648
+                                      },
+                                      {
+                                        "offset": "c",
+                                        "present": true,
+                                        "value": 32767
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "offset": "10",
+                                    "present": true,
+                                    "value": [
+                                      [
+                                        {
+                                          "offset": "3",
+                                          "present": true,
+                                          "value": [
+                                            {
+                                              "offset": "0",
+                                              "present": true,
+                                              "value": [
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ]
+                                              ]
+                                            },
+                                            {
+                                              "offset": "2",
+                                              "present": true,
+                                              "value": 127
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "3",
+                                          "present": true,
+                                          "value": [
+                                            {
+                                              "offset": "0",
+                                              "present": true,
+                                              "value": [
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ]
+                                              ]
+                                            },
+                                            {
+                                              "offset": "2",
+                                              "present": true,
+                                              "value": 127
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "3",
+                                          "present": true,
+                                          "value": [
+                                            {
+                                              "offset": "0",
+                                              "present": true,
+                                              "value": [
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ]
+                                              ]
+                                            },
+                                            {
+                                              "offset": "2",
+                                              "present": true,
+                                              "value": 127
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "3",
+                                          "present": true,
+                                          "value": [
+                                            {
+                                              "offset": "0",
+                                              "present": true,
+                                              "value": [
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ]
+                                              ]
+                                            },
+                                            {
+                                              "offset": "2",
+                                              "present": true,
+                                              "value": 127
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "3",
+                                          "present": true,
+                                          "value": [
+                                            {
+                                              "offset": "0",
+                                              "present": true,
+                                              "value": [
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "offset": "1",
+                                                    "present": true,
+                                                    "value": 127
+                                                  }
+                                                ]
+                                              ]
+                                            },
+                                            {
+                                              "offset": "2",
+                                              "present": true,
+                                              "value": 127
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    ]
+                                  },
+                                  {
+                                    "offset": "20",
+                                    "present": true,
+                                    "value": 33055
+                                  },
+                                  {
+                                    "offset": "22",
+                                    "present": true,
+                                    "value": [
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 1
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ]
+                                    ]
+                                  },
+                                  {
+                                    "offset": "46",
+                                    "present": true,
+                                    "value": [
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ],
+                                      [
+                                        {
+                                          "offset": "1",
+                                          "present": true,
+                                          "value": 0
+                                        }
+                                      ]
+                                    ]
+                                  },
+                                  {
+                                    "offset": "4e",
+                                    "present": true,
+                                    "value": 0
+                                  }
+                                ]
+                              },
+                              {
+                                "offset": "78",
+                                "present": true,
+                                "value": [
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "2",
+                                      "present": true,
+                                      "value": 32767
+                                    }
+                                  ]
+                                ]
+                              },
+                              {
+                                "offset": "88",
+                                "present": true,
+                                "value": [
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "offset": "4",
+                                      "present": true,
+                                      "value": 2147483648
+                                    }
+                                  ]
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "offset": "a8",
+                            "present": true,
+                            "value": 2147483649
+                          },
+                          {
+                            "offset": "ac",
+                            "present": true,
+                            "value": 34791
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          1,
+          [
+            [
+              [
+                3,
+                [
+                  0,
+                  []
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          20,
+          [
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ]
+        ],
+        [
+          0,
+          []
+        ],
+        2166136261,
+        [
+          2147489213,
+          4386729773980025762
+        ]
+      ],
+      "epoch": 0
+    }
+  ],
+  "symmetrical_phase_records": [
+    {
+      "conn": 1,
+      "frame": 1931,
+      "time": 1793123041.3735108,
+      "family": 16,
+      "key": "4786c0e0",
+      "index": 3,
+      "bits": 407,
+      "reset": 1,
+      "native": [
+        4,
+        0,
+        1,
+        2147483648,
+        144423487,
+        2147483655,
+        [
+          1,
+          [
+            [
+              [
+                1713395519,
+                {
+                  "selector_present": true,
+                  "handle": "80800004",
+                  "fields": [
+                    {
+                      "offset": "0",
+                      "present": true,
+                      "value": 1
+                    }
+                  ]
+                }
+              ]
+            ]
+          ]
+        ],
+        2147483648,
+        0,
+        2166136261,
+        0,
+        0,
+        2147483647,
+        [
+          2166136261,
+          0,
+          32767
+        ],
+        2166136261,
+        [
+          0,
+          []
+        ]
+      ],
+      "epoch": 0
+    },
+    {
+      "conn": 1,
+      "frame": 1945,
+      "time": 1793123044.62345,
+      "family": 16,
+      "key": "4786c0e0",
+      "index": 3,
+      "bits": 407,
+      "reset": 1,
+      "native": [
+        8,
+        1,
+        0,
+        2147483651,
+        2166136261,
+        2147483647,
+        [
+          1,
+          [
+            [
+              [
+                1713395519,
+                {
+                  "selector_present": true,
+                  "handle": "80800004",
+                  "fields": [
+                    {
+                      "offset": "0",
+                      "present": true,
+                      "value": 1
+                    }
+                  ]
+                }
+              ]
+            ]
+          ]
+        ],
+        2147483648,
+        0,
+        2166136261,
+        0,
+        0,
+        2147483647,
+        [
+          2166136261,
+          0,
+          32767
+        ],
+        2166136261,
+        [
+          0,
+          []
+        ]
+      ],
+      "epoch": 0
+    },
+    {
+      "conn": 1,
+      "frame": 1982,
+      "time": 1793123057.372948,
+      "family": 16,
+      "key": "4786c0e0",
+      "index": 3,
+      "bits": 407,
+      "reset": 1,
+      "native": [
+        4,
+        0,
+        1,
+        2147483648,
+        144423487,
+        2147483655,
+        [
+          1,
+          [
+            [
+              [
+                1713395519,
+                {
+                  "selector_present": true,
+                  "handle": "80800004",
+                  "fields": [
+                    {
+                      "offset": "0",
+                      "present": true,
+                      "value": 1
+                    }
+                  ]
+                }
+              ]
+            ]
+          ]
+        ],
+        2147483648,
+        0,
+        2166136261,
+        0,
+        0,
+        2147483647,
+        [
+          2166136261,
+          0,
+          32767
+        ],
+        2166136261,
+        [
+          0,
+          []
+        ]
+      ],
+      "epoch": 0
+    },
+    {
+      "conn": 1,
+      "frame": 1995,
+      "time": 1793123060.873318,
+      "family": 16,
+      "key": "4786c0e0",
+      "index": 3,
+      "bits": 407,
+      "reset": 1,
+      "native": [
+        8,
+        1,
+        0,
+        2147483651,
+        2166136261,
+        2147483647,
+        [
+          1,
+          [
+            [
+              [
+                1713395519,
+                {
+                  "selector_present": true,
+                  "handle": "80800004",
+                  "fields": [
+                    {
+                      "offset": "0",
+                      "present": true,
+                      "value": 1
+                    }
+                  ]
+                }
+              ]
+            ]
+          ]
+        ],
+        2147483648,
+        0,
+        2166136261,
+        0,
+        0,
+        2147483647,
+        [
+          2166136261,
+          0,
+          32767
+        ],
+        2166136261,
+        [
+          0,
+          []
+        ]
+      ],
+      "epoch": 0
+    }
+  ],
+  "original_remote_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-rewards-003"
+}

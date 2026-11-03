@@ -1,0 +1,441 @@
+diff --git a/v2/internal/bap/mission_group.go b/v2/internal/bap/mission_group.go
+index 30460215..a719e958 100644
+--- a/v2/internal/bap/mission_group.go
++++ b/v2/internal/bap/mission_group.go
+@@ -73,6 +73,8 @@ type missionGroup struct {
+ 	publishingMembership bool
+ 	worlds               map[string]*publicWorldState
+ 	checkpointAttempt    *missionCheckpointAttempt // Accessed under events, never the membership publisher.
++	publicEvents         *patrolPublicEvents       // One checkpoint/CAS stream under events, across account facades.
++	publicEventStore     *publicEventPersistence   // Original scoped owner; does not follow network leader migration.
+ }
+ 
+ type missionReplicationRoom struct {
+@@ -112,6 +114,9 @@ func (a *activityInstance) initializeMissionGroup(main *Session) {
+ 		rooms:    make(map[string]*missionReplicationRoom),
+ 	}
+ 	a.group = g
++	if main != nil && main.server != nil && main.server.Store != nil {
++		g.publicEventStore = &publicEventPersistence{owner: a.owner, instance: a.id, selection: a.selection, store: main.server.Store}
++	}
+ 	a.mu.bind(&g.events)
+ }
+ 
+diff --git a/v2/internal/bap/mission_group_admission.go b/v2/internal/bap/mission_group_admission.go
+index 5b157d7b..ec38d53d 100644
+--- a/v2/internal/bap/mission_group_admission.go
++++ b/v2/internal/bap/mission_group_admission.go
+@@ -10,8 +10,11 @@ import (
+ 
+ func (a *activityInstance) playerLimit() int {
+ 	definition, ok := a.activityDefinition()
+-	if ok && definition.StoryProtocol && a.selection.ActivityType == directorActivityTypeStory {
+-		return 3
++	if ok && definition.StoryProtocol {
++		switch a.selection.ActivityType {
++		case directorActivityTypeStory, directorActivityTypePatrol:
++			return 3
++		}
+ 	}
+ 	return 1
+ }
+diff --git a/v2/internal/bap/mission_group_test.go b/v2/internal/bap/mission_group_test.go
+index 1fc5f837..d8d9e86a 100644
+--- a/v2/internal/bap/mission_group_test.go
++++ b/v2/internal/bap/mission_group_test.go
+@@ -58,6 +58,11 @@ func missionNativeLaunchRequests(t *testing.T) (SelectedAccountJoin, SelectedAcc
+ }
+ 
+ func newMissionGroupPair(t *testing.T, additionalNames ...string) (*Session, *Session, SelectedAccountJoin, SelectedAccountRequest) {
++	t.Helper()
++	return newMissionGroupPairForSelection(t, darkWithinActivity, additionalNames...)
++}
++
++func newMissionGroupPairForSelection(t *testing.T, selection DirectorSelection, additionalNames ...string) (*Session, *Session, SelectedAccountJoin, SelectedAccountRequest) {
+ 	t.Helper()
+ 	ctx := t.Context()
+ 	root, err := db.Open(ctx, filepath.Join(t.TempDir(), "mission-pair.sqlite"), "none")
+@@ -83,8 +88,10 @@ func newMissionGroupPair(t *testing.T, additionalNames ...string) (*Session, *Se
+ 		main := &Session{id: name, role: "main", authenticatedAccountID: account.ID,
+ 			server: &Server{Store: store, Registry: registry, RequireAuthentication: true}}
+ 		registry.register(main)
+-		_, _ = main.resourceActivity.selectActivity(darkWithinActivity)
+-		if err := main.selectMissionInstance(ctx, true, uint32(index+1), darkWithinActivity); err != nil {
++		if _, err := main.resourceActivity.selectActivity(selection); err != nil {
++			t.Fatal(err)
++		}
++		if err := main.selectMissionInstance(ctx, true, uint32(index+1), selection); err != nil {
+ 			t.Fatal(err)
+ 		}
+ 		mains = append(mains, main)
+diff --git a/v2/internal/bap/public_events.go b/v2/internal/bap/public_events.go
+index 6c4084fa..4f3e821d 100644
+--- a/v2/internal/bap/public_events.go
++++ b/v2/internal/bap/public_events.go
+@@ -8,6 +8,7 @@ import (
+ 	"log/slog"
+ 	"math"
+ 	"strconv"
++	"strings"
+ 	"sync"
+ 	"time"
+ 
+@@ -202,15 +203,58 @@ type patrolPublicEvents struct {
+ 	dirty    bool
+ }
+ 
++// The original activity's scoped store remains the checkpoint authority when
++// a guest adopts its instance ID or the native replication leader changes.
++// Per-character reward requests retain their separate ownership checks.
++type publicEventPersistence struct {
++	owner     string
++	instance  string
++	selection DirectorSelection
++	store     *db.Store
++}
++
++// Caller holds the activity/group event serializer. A reservation alone is
++// insufficient: this exact facade must have its own admitted primary and main.
++func (a *activityInstance) publicEventCheckpointOwner(s *Session) (*publicEventPersistence, error) {
++	if s == nil {
++		return nil, fmt.Errorf("public events lack owned persistence")
++	}
++	if a.group == nil {
++		if s == nil || s.server == nil || s.server.Store == nil {
++			return nil, fmt.Errorf("public events lack owned persistence")
++		}
++		return &publicEventPersistence{owner: a.owner, instance: a.id, selection: a.selection, store: s.server.Store}, nil
++	}
++	g := a.group
++	main := s.associatedMain()
++	current := main != nil && main.missionInstance() == a
++	g.mu.Lock()
++	defer g.mu.Unlock()
++	persistence := g.publicEventStore
++	if a.retired || !g.admitted[a] || !current || main.closed.Load() || g.mains[a] != main ||
++		persistence == nil || persistence.store == nil || persistence.instance != a.id || persistence.selection != a.selection {
++		return nil, fmt.Errorf("public event checkpoint lacks exact admitted group owner")
++	}
++	return persistence, nil
++}
++
+ func (a *activityInstance) loadPublicEvents(ctx context.Context, s *Session) error {
++	persistence, err := a.publicEventCheckpointOwner(s)
++	if err != nil {
++		return err
++	}
++	if a.group != nil && a.group.publicEvents != nil {
++		a.publicEvents = a.group.publicEvents
++		return nil
++	}
+ 	if a.publicEvents != nil {
+ 		return nil
+ 	}
+-	ownerAccount, ownerCharacter, ownerKnown := a.ownerIdentity()
+-	if !ownerKnown || s.server == nil || s.server.Store == nil {
++	ownerAccount, ownerCharacter, ownerKnown := strings.Cut(persistence.owner, "/")
++	if !ownerKnown || ownerAccount == "" || ownerCharacter == "" {
+ 		return fmt.Errorf("public events lack owned persistence")
+ 	}
+-	saved, err := s.server.Store.LoadPublicEventCheckpoint(ctx, ownerAccount, ownerCharacter, a.id)
++	saved, err := persistence.store.LoadPublicEventCheckpoint(ctx, ownerAccount, ownerCharacter, persistence.instance)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -224,20 +268,27 @@ func (a *activityInstance) loadPublicEvents(ctx context.Context, s *Session) err
+ 		}
+ 	}
+ 	a.publicEvents = state
++	if a.group != nil {
++		a.group.publicEvents = state
++	}
+ 	return nil
+ }
+ func (a *activityInstance) persistPublicEvents(ctx context.Context, s *Session) error {
++	persistence, err := a.publicEventCheckpointOwner(s)
++	if err != nil {
++		return err
++	}
+ 	state := a.publicEvents
+ 	if state == nil || !state.dirty {
+ 		return nil
+ 	}
+-	ownerAccount, ownerCharacter, _ := a.ownerIdentity()
++	ownerAccount, ownerCharacter, _ := strings.Cut(persistence.owner, "/")
+ 	data, err := json.Marshal(state.Events)
+ 	if err != nil {
+ 		return err
+ 	}
+-	if err := s.server.Store.SavePublicEventCheckpoint(ctx, db.PublicEventCheckpointRequest{
+-		AccountID: ownerAccount, CharacterID: ownerCharacter, InstanceID: a.id, PreviousRevision: state.Revision, State: data,
++	if err := persistence.store.SavePublicEventCheckpoint(ctx, db.PublicEventCheckpointRequest{
++		AccountID: ownerAccount, CharacterID: ownerCharacter, InstanceID: persistence.instance, PreviousRevision: state.Revision, State: data,
+ 	}); err != nil {
+ 		return err
+ 	}
+diff --git a/v2/internal/bap/mission_group_patrol_test.go b/v2/internal/bap/mission_group_patrol_test.go
+new file mode 100644
+index 00000000..61510960
+--- /dev/null
++++ b/v2/internal/bap/mission_group_patrol_test.go
+@@ -0,0 +1,260 @@
++package bap
++
++import (
++	"encoding/hex"
++	"reflect"
++	"testing"
++
++	"github.com/kallsyms/ad-astra/v2/internal/db"
++)
++
++func TestMissionGroupPatrolNativeReservationThroughOwnPlayerStartup(t *testing.T) {
++	// Whole Director selection from the refused paired Moon launch047,
++	// C2a record9423/context893. It must traverse the registered Patrol policy,
++	// rather than a Story alias used solely to get past peer reservation.
++	raw, err := hex.DecodeString("08cebbc3cc0410d7e5ee830d")
++	if err != nil {
++		t.Fatal(err)
++	}
++	selection, err := ParseDirectorSelection(raw)
++	if err != nil || selection != moonPatrolActivity {
++		t.Fatal("actual Moon Patrol selector changed", selection, err)
++	}
++	leader, follower, _, _ := newMissionGroupPairForSelection(t, selection)
++	bindMissionPairLocally(t, leader, follower)
++	for _, main := range []*Session{leader, follower} {
++		main.outbound = make(chan outboundBatch, 32)
++		startTriggerAdmissionWriter(t, main)
++		account, character, err := main.accountProjectionState(t.Context())
++		if err != nil {
++			t.Fatal(err)
++		}
++		if _, err := main.server.Store.UpsertActivitySession(t.Context(), db.ActivitySessionInput{
++			ID: main.id, AccountID: account.ID, CharacterID: character.ID, Kind: "main",
++		}); err != nil {
++			t.Fatal(err)
++		}
++	}
++	requests := nativeBareMissionRequests(t)
++	parseJoin := func(name string) SelectedAccountJoin {
++		t.Helper()
++		join, err := ParseSelectedAccountJoin(requests[name].Body)
++		if err != nil {
++			t.Fatal(err)
++		}
++		return join
++	}
++	host := admitLocalMissionService(t, leader, "patrol-host-primary", missionGroupJoinIdentity(t, leader, parseJoin("native_leader_primary_join"), 1))
++	join := missionGroupJoinIdentity(t, follower, parseJoin("native_guest_bare_primary_join"), 2)
++	join.ServiceToken = host.selectedCore.Join.ServiceToken
++	reservation := missionGroupReservation(t, host, requests["native_leader_reserves_guest"], 1, join.Identity)
++	if err := host.handleGeneratedStory(t.Context(), reservation); err != nil {
++		t.Fatal("actual Patrol peer reservation refused", err)
++	}
++	view := follower.missionInstance()
++	if view.group.admitted[view] || len(view.missionParticipants()) != 1 {
++		t.Fatal("reservation fabricated the guest's own admission")
++	}
++	guest := bareMissionTransport(t, follower, "patrol-guest-bare-primary")
++	request := bareMissionJoinRequest(t, join)
++	if err := guest.observeResourceJoin(t.Context(), request.Marshal()); err != nil {
++		t.Fatal(err)
++	}
++	runTriggerAdmissionRequest(t, guest, request)
++	auxiliaryTemplate := parseJoin("native_guest_auxiliary_join")
++	hostWorld := admitLocalMissionService(t, leader, "patrol-host-world", missionGroupJoinIdentity(t, leader, auxiliaryTemplate, 1))
++	guestWorld := admitLocalMissionService(t, follower, "patrol-guest-world", missionGroupJoinIdentity(t, follower, auxiliaryTemplate, 2))
++	if view != guest.selectedCore.MissionProjection || view == leader.missionInstance() ||
++		view.id != leader.missionInstance().id || view.sockets[0] != guest ||
++		guest.selectedCore.MissionGroupSlot != 1 || host.selectedCore.MissionGroupSlot != 0 ||
++		guest.selectedCore.primaryPlayerSensorKey() == host.selectedCore.primaryPlayerSensorKey() {
++		t.Fatal("Patrol admission lost the separate authenticated player projection")
++	}
++	lease := follower.activityServiceLeases[guest.id]
++	if lease.Role != SelectedAccountPrimaryStream || lease.Token != host.currentServiceToken() ||
++		guestWorld.selectedCore.Role != SelectedAccountCurrentWorldStream ||
++		guestWorld.selectedCore.MissionGroupSlot != 1 || guestWorld.selectedCore.MissionRoomKey == "primary" {
++		t.Fatal("auxiliary admission displaced the guest's primary lease")
++	}
++	for _, stream := range []*Session{host, guest, hostWorld, guestWorld} {
++		runTriggerAdmissionRequest(t, stream, NewSelectedAccountRequest(stream.currentServiceToken(), SASendClientHeartbeat, []byte{0}, 0))
++		missionSequenceCurrent(t, stream, 8)
++		if !stream.selectedCore.Published || !stream.selectedCore.ClientSceneInitialized {
++			t.Fatal("whole admission/current publication did not initialize the Patrol scene", stream.id)
++		}
++	}
++	if hostWorld.selectedCore.PublicWorld == nil || guestWorld.selectedCore.PublicWorld != hostWorld.selectedCore.PublicWorld {
++		t.Fatal("paired Patrol auxiliary streams did not join one normal public world")
++	}
++	for _, pair := range [][2]*Session{{host, hostWorld}, {guest, guestWorld}} {
++		primary, world := pair[0], pair[1]
++		if world.selectedCore.Join.Identity.CharacterKey != primary.selectedCore.Join.Identity.CharacterKey {
++			t.Fatal("auxiliary stream acquired another player's identity")
++		}
++		core := primary.selectedCore
++		key := core.primaryPlayerSensorKey()
++		joinRequest := SelectedAccountRequest{ServiceToken: primary.currentServiceToken()}
++		runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, joinRequest, key, 1, 1, true, false))
++		if !core.Story.Ready || core.Story.Started {
++			t.Fatal("own Ready-only observation did not produce the player-only acknowledgement", primary.id)
++		}
++		runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, joinRequest, key, 1, 2, true, true))
++		if !core.Story.Started || core.currentMissionPlayer(key).Unknown44 != 1 {
++			t.Fatal("own Started observation did not commit the whole player acknowledgement", primary.id)
++		}
++		if primary == host && (guest.selectedCore.Story.Ready || guest.selectedCore.Story.Started) {
++			t.Fatal("host feedback advanced the guest's own startup")
++		}
++	}
++	if host.closed.Load() || guest.closed.Load() || hostWorld.closed.Load() || guestWorld.closed.Load() {
++		t.Fatal("normal paired Patrol startup closed an admitted transport")
++	}
++	testPatrolGroupCheckpointOwnership(t, leader, follower, host, guest, hostWorld)
++}
++
++func testPatrolGroupCheckpointOwnership(t *testing.T, leader, follower, host, guest, hostWorld *Session) {
++	t.Helper()
++	hostView, guestView := leader.missionInstance(), follower.missionInstance()
++	if hostView.publicEvents == nil || guestView.publicEvents != hostView.publicEvents {
++		t.Fatal("guest startup created a second public-event checkpoint revision")
++	}
++	state := hostView.publicEvents
++	initialRevision := state.Revision
++	// A deliberately active CPU fixture makes a reset observable. These are not
++	// native gameplay observations or authority supplied to a runtime client.
++	event := &patrolPublicEvent{Phase: publicEventDefend, Occurrence: 7, Wave: 2,
++		owner: hostWorld.selectedCore, monitorOwner: hostWorld.selectedCore, lastMonitorSequence: 19,
++		queuedMonitor: &publicEventMonitorObservation{core: hostWorld.selectedCore, occurrence: 7},
++		publication:   &publicEventPublication{source: hostWorld, core: hostWorld.selectedCore}}
++	state.Events[8], state.dirty = event, true
++	if err := hostView.persistPublicEvents(t.Context(), host); err != nil {
++		t.Fatal(err)
++	}
++	before := *event
++	if err := guestView.loadPublicEvents(t.Context(), guest); err != nil {
++		t.Fatal(err)
++	}
++	runTriggerAdmissionRequest(t, guest, NewSelectedAccountRequest(guest.currentServiceToken(), SASendClientHeartbeat, []byte{0}, 0))
++	if state != guestView.publicEvents || state.Events[8] != event || !reflect.DeepEqual(before, *event) {
++		t.Fatal("guest bootstrap reset another manager's live event/queued publication")
++	}
++	// The original scoped store outlives the original main's connection, while
++	// membership leadership may migrate to the still-admitted guest.
++	leader.closed.Store(true)
++	guestView.group.mu.Lock()
++	guestView.group.host = guestView
++	guestView.group.mu.Unlock()
++	state.dirty = true
++	if err := guestView.persistPublicEvents(t.Context(), guest); err != nil {
++		t.Fatal("leader migration lost the immutable checkpoint owner", err)
++	}
++	account, character, _ := hostView.ownerIdentity()
++	saved, err := leader.server.Store.LoadPublicEventCheckpoint(t.Context(), account, character, hostView.id)
++	if err != nil || saved.Revision != state.Revision || state.Revision != initialRevision+2 {
++		t.Fatal("guest save forked the shared CAS stream", saved.Revision, state.Revision, err)
++	}
++	for _, negative := range []string{"unadmitted", "foreign-main", "stale-main", "foreign-selection", "foreign-instance", "foreign-owner"} {
++		t.Run(negative, func(t *testing.T) {
++			group := guestView.group
++			if negative == "stale-main" {
++				follower.mu.Lock()
++				follower.activity = nil
++				follower.mu.Unlock()
++				defer func() {
++					follower.mu.Lock()
++					follower.activity = guestView
++					follower.mu.Unlock()
++				}()
++			}
++			group.mu.Lock()
++			originalSelection, originalID := guestView.selection, guestView.id
++			originalMain, originalOwner := group.mains[guestView], group.publicEventStore.owner
++			switch negative {
++			case "unadmitted":
++				group.admitted[guestView] = false
++			case "foreign-main":
++				group.mains[guestView] = leader
++			case "foreign-selection":
++				guestView.selection = cosmodromePatrolActivity
++			case "foreign-instance":
++				guestView.id += "-foreign"
++			case "foreign-owner":
++				group.publicEventStore.owner = guestView.owner
++			}
++			group.mu.Unlock()
++			defer func() {
++				group.mu.Lock()
++				guestView.selection, guestView.id = originalSelection, originalID
++				group.mains[guestView], group.publicEventStore.owner = originalMain, originalOwner
++				group.admitted[guestView] = true
++				group.mu.Unlock()
++			}()
++			state.dirty = true
++			if err := guestView.persistPublicEvents(t.Context(), guest); err == nil {
++				t.Fatal("unqualified facade changed the canonical owner checkpoint")
++			}
++			if state.Revision != saved.Revision {
++				t.Fatal("refused checkpoint advanced shared revision")
++			}
++		})
++	}
++	var rewards int
++	if err := leader.server.Store.DB().QueryRowContext(t.Context(), "SELECT count(*) FROM quest_fact_receipts").Scan(&rewards); err != nil || rewards != 0 {
++		t.Fatal("startup or checkpoint reconciliation created a reward receipt", rewards, err)
++	}
++}
++
++func TestMissionGroupPatrolRejectsUnqualifiedBareGuest(t *testing.T) {
++	for _, negative := range []string{"unbound-stream", "foreign-account", "foreign-character", "unreserved"} {
++		t.Run(negative, func(t *testing.T) {
++			leader, follower, template, reservation := newMissionGroupPairForSelection(t, moonPatrolActivity)
++			bindMissionPairLocally(t, leader, follower)
++			host := admitLocalMissionService(t, leader, "patrol-host", missionGroupJoinIdentity(t, leader, template, 1))
++			join := missionGroupJoinIdentity(t, follower, template, 2)
++			join.ServiceToken = host.selectedCore.Join.ServiceToken
++			if negative != "unreserved" {
++				if err := host.handleGeneratedStory(t.Context(), missionGroupReservation(t, host, reservation, 1, join.Identity)); err != nil {
++					t.Fatal(err)
++				}
++			}
++			stream := bareMissionTransport(t, follower, "patrol-rejected-guest")
++			switch negative {
++			case "unbound-stream":
++				delete(stream.server.LocalAccountBindings, connectionHost(stream.remote))
++			case "foreign-account":
++				stream.server.LocalAccountBindings[connectionHost(stream.remote)] = leader.registryAccountID()
++			case "foreign-character":
++				join.Identity.CharacterKey++
++			}
++			if err := stream.observeResourceJoin(t.Context(), bareMissionJoinRequest(t, join).Marshal()); err == nil {
++				t.Fatal("Patrol capability bypassed the guest identity/reservation guard")
++			}
++			if stream.resourceServiceOwned || stream.selectedCore != nil || follower.missionInstance().sockets[0] != nil {
++				t.Fatal("rejected Patrol join acquired a primary stream")
++			}
++		})
++	}
++}
++
++func TestMissionGroupPlayerLimitRequiresSupportedCooperativeProtocol(t *testing.T) {
++	for _, selection := range []DirectorSelection{darkWithinActivity, cosmodromePatrolActivity, moonPatrolActivity, venusPatrolActivity, marsPatrolActivity} {
++		definition := activityDefinitions[selection]
++		activity := activityInstance{selection: selection, policy: &definition}
++		if activity.playerLimit() != 3 {
++			t.Fatal("registered cooperative Story/Patrol lost its three-player limit", selection)
++		}
++	}
++	for _, activityType := range []uint32{directorActivityTypeSocial, directorActivityTypeStrike, directorActivityTypeStrikePlaylist, directorActivityTypeNightfall, directorActivityTypeMoonRaid, directorActivityTypeCinematic, 0xffffffff} {
++		definition := activityDefinitions[moonPatrolActivity]
++		activity := activityInstance{selection: DirectorSelection{moonPatrolActivity.ActivityHash, activityType}, policy: &definition}
++		if activity.playerLimit() != 1 {
++			t.Fatal("unimplemented cooperative activity category gained admission", activityType)
++		}
++	}
++	definition := activityDefinitions[moonPatrolActivity]
++	definition.StoryProtocol = false
++	activity := activityInstance{selection: moonPatrolActivity, policy: &definition}
++	if activity.playerLimit() != 1 {
++		t.Fatal("Patrol category alone bypassed the protocol capability")
++	}
++}

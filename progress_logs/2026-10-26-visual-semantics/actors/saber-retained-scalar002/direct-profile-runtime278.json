@@ -1,0 +1,1049 @@
+{
+  "id": "saber-direct-profile-runtime278",
+  "date": "2026-11-01",
+  "status": "qualified direct owned CE baseline and unchanged zero control; B comparison not run",
+  "runtime_root": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006",
+  "binary_sha256": "8bd2c693d26e5fefc3a7062ea7160e877206e31739bb5b8cdfd76c845f444a59",
+  "source_digest": "33944d94521a13cbd899768667d26f7920b9e6d8e347ff34358f0f377214b76a",
+  "source_proposal": "direct-selected-profile-source203.json",
+  "package": "selected-profile-package204.json",
+  "independent_review": "identity/direct-CE-selected-profile-review077.json",
+  "actual": {
+    "capture": {
+      "binary_sha256": "8bd2c693d26e5fefc3a7062ea7160e877206e31739bb5b8cdfd76c845f444a59",
+      "case_id": "ACTORS-SABER-SCALAR-selected006-capture",
+      "finished_unix_milli": 1793556298074,
+      "request": {
+        "case_id": "ACTORS-SABER-SCALAR-selected006-capture",
+        "action": "capture",
+        "scope": "activity",
+        "domain": "saber_scalar",
+        "expected_session_id": "activity-954f8e4f-f0a0-446f-a1ee-47976f11a772",
+        "catalog": "fallen-saber",
+        "registry": 3558931497,
+        "family": 2,
+        "sensor_name": "test_squad_anchor__ultra",
+        "baseline_id": "ACTORS-SABER-SCALAR-selected006-original",
+        "field": "",
+        "value": null,
+        "setup_state": null,
+        "parameters": null,
+        "deadline_unix_milli": 1793556304050
+      },
+      "request_sha256": "d296923c3e7eb871005249527accd2636efa8b5c5fd201ce41c2795a093cf2bc",
+      "result": {
+        "activity": "fallen-saber-0b40efc8c898751c08ce89e5607373f3",
+        "baseline": {
+          "Generation": 1,
+          "Unknown04": 0,
+          "Unknown05": 0,
+          "Enabled": true,
+          "Route": {
+            "Unknown00": 1,
+            "Unknown04": 0,
+            "Unknown05": 0,
+            "Unknown08": null,
+            "Reference": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            },
+            "Operation": -1,
+            "Arguments": [
+              {
+                "Name": 3985068258,
+                "Values": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          "Commands": null,
+          "Passengers": null
+        },
+        "catalog": "fallen-saber",
+        "character_key": "2000000021f35ec8",
+        "current": {
+          "Ordinal": 40,
+          "Hash": 2166136261,
+          "Index": 40,
+          "Kind": 0,
+          "Mode": 0
+        },
+        "epoch": 0,
+        "generation": 1,
+        "occurrence": 1,
+        "response_context": 167,
+        "selection": {
+          "ActivityHash": 34327100,
+          "ActivityType": 4110605575
+        },
+        "sensor_clock": {
+          "Sequence": 4140,
+          "At": "2026-11-01T17:58:02.841491344Z",
+          "Frame": 0
+        },
+        "sensor_sequence": 4140,
+        "session_id": "activity-954f8e4f-f0a0-446f-a1ee-47976f11a772",
+        "tick_interval_milliseconds": 100
+      },
+      "source_digest": "33944d94521a13cbd899768667d26f7920b9e6d8e347ff34358f0f377214b76a",
+      "started_unix_milli": 1793556298073,
+      "status": "observed"
+    },
+    "control": {
+      "binary_sha256": "8bd2c693d26e5fefc3a7062ea7160e877206e31739bb5b8cdfd76c845f444a59",
+      "case_id": "ACTORS-SABER-SCALAR-selected006-control",
+      "finished_unix_milli": 1793556298324,
+      "request": {
+        "case_id": "ACTORS-SABER-SCALAR-selected006-control",
+        "action": "publish",
+        "scope": "activity",
+        "domain": "saber_scalar",
+        "expected_session_id": "activity-954f8e4f-f0a0-446f-a1ee-47976f11a772",
+        "catalog": "fallen-saber",
+        "registry": 3558931497,
+        "family": 2,
+        "sensor_name": "test_squad_anchor__ultra",
+        "baseline_id": "ACTORS-SABER-SCALAR-selected006-original",
+        "field": "/Route/Arguments",
+        "value": [
+          {
+            "Name": 3985068258,
+            "Values": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "setup_state": null,
+        "parameters": null,
+        "deadline_unix_milli": 1793556304078
+      },
+      "request_sha256": "6ce4c34b195439ebd3f647660dcebe06f1c218139df1d27068ae3d9de9366964",
+      "result": {
+        "activity": "fallen-saber-0b40efc8c898751c08ce89e5607373f3",
+        "before": {
+          "Generation": 1,
+          "Unknown04": 0,
+          "Unknown05": 0,
+          "Enabled": true,
+          "Route": {
+            "Unknown00": 1,
+            "Unknown04": 0,
+            "Unknown05": 0,
+            "Unknown08": null,
+            "Reference": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            },
+            "Operation": -1,
+            "Arguments": [
+              {
+                "Name": 3985068258,
+                "Values": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          "Commands": null,
+          "Passengers": null
+        },
+        "captured_baseline": {
+          "Generation": 1,
+          "Unknown04": 0,
+          "Unknown05": 0,
+          "Enabled": true,
+          "Route": {
+            "Unknown00": 1,
+            "Unknown04": 0,
+            "Unknown05": 0,
+            "Unknown08": null,
+            "Reference": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            },
+            "Operation": -1,
+            "Arguments": [
+              {
+                "Name": 3985068258,
+                "Values": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          "Commands": null,
+          "Passengers": null
+        },
+        "catalog": "fallen-saber",
+        "character_key": "2000000021f35ec8",
+        "committed": {
+          "Generation": 1,
+          "Unknown04": 0,
+          "Unknown05": 0,
+          "Enabled": true,
+          "Route": {
+            "Unknown00": 1,
+            "Unknown04": 0,
+            "Unknown05": 0,
+            "Unknown08": null,
+            "Reference": {
+              "Registry": 2166136261,
+              "Family": -1,
+              "Index": -1
+            },
+            "Operation": -1,
+            "Arguments": [
+              {
+                "Name": 3985068258,
+                "Values": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          "Commands": null,
+          "Passengers": null
+        },
+        "committed_record_bits": 339,
+        "committed_record_evidence": "re-encoded retained authority; original S05 trace is independent required evidence",
+        "committed_record_hex": "60000000534000000080020472771403fff800000001ed8750e20000000000000000000000000000000000",
+        "current": {
+          "Ordinal": 40,
+          "Hash": 2166136261,
+          "Index": 40,
+          "Kind": 0,
+          "Mode": 0
+        },
+        "epoch": 0,
+        "generation": 1,
+        "occurrence": 1,
+        "requested": [
+          {
+            "Name": 3985068258,
+            "Values": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "response_context": 167,
+        "response_context_after": 168,
+        "selection": {
+          "ActivityHash": 34327100,
+          "ActivityType": 4110605575
+        },
+        "sensor_clock": {
+          "Sequence": 4140,
+          "At": "2026-11-01T17:58:02.841491344Z",
+          "Frame": 0
+        },
+        "sensor_sequence": 4140,
+        "sensor_sequence_after": 4155,
+        "session_id": "activity-954f8e4f-f0a0-446f-a1ee-47976f11a772",
+        "tick_interval_milliseconds": 100,
+        "write_deadline_unix_milli": 1793556303322
+      },
+      "source_digest": "33944d94521a13cbd899768667d26f7920b9e6d8e347ff34358f0f377214b76a",
+      "started_unix_milli": 1793556298322,
+      "status": "written"
+    },
+    "whole_S05": {
+      "connection": 1,
+      "frame_order": 1106,
+      "frame_ts": 1793556298.3242989,
+      "envelope_bytes": 88,
+      "envelope_sha256": "d12650be0188ddd08b2c5f2e75f841fec61cd50fddcf038597587ea0c9207ceb",
+      "envelope_hex": "0179ed605e6455f71a0000000500000047000000081dba841f8520e00e0000004d12680000001000408e4ee2807fff000000003db0ea1c4000000000000000000000000000000003e52443ea420000000000a50600003b4c",
+      "body_bytes": 71,
+      "body_sha256": "6803869390861268960a10a53260ffc08de953c21a0ce6fe9c919521bbc3eb96",
+      "body_hex": "000000081dba841f8520e00e0000004d12680000001000408e4ee2807fff000000003db0ea1c4000000000000000000000000000000003e52443ea420000000000a50600003b4c",
+      "record_count": 2,
+      "records": [
+        {
+          "key": "d420fc29",
+          "variant": 2,
+          "index": 56,
+          "bits": 308,
+          "payload_sha256": "66aa2150f0e27b4987e5934118d0171d5eba6d0d48cf31e38f41954fe539abdd"
+        },
+        {
+          "key": "f29221f5",
+          "variant": 15,
+          "index": 0,
+          "bits": 41,
+          "payload_sha256": "085f3a0aae058eaf355c1d9d21eb031a6ef1cc63a49199c9323f36049cda62d1"
+        }
+      ]
+    },
+    "exact_F2_record": {
+      "key": "d420fc29",
+      "variant": 2,
+      "index": 56,
+      "bits": 308,
+      "sha256": "c5a5c683394b364ea7f1d0b5cb456064cbe6d5fdf95269c0f1faa29254e9aa5c",
+      "payload_hex": "49a0000000400102393b8a01fffc00000000f6c3a8710000000000000000000000000000000000",
+      "payload_sha256": "66aa2150f0e27b4987e5934118d0171d5eba6d0d48cf31e38f41954fe539abdd"
+    },
+    "native_decoded": {
+      "marker": 1,
+      "vector_words": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "native_authority": [
+        {
+          "offset": "0",
+          "present": false,
+          "value": null
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": 1
+        },
+        {
+          "offset": "5",
+          "present": true,
+          "value": 1
+        },
+        {
+          "offset": "6",
+          "present": true,
+          "value": 1
+        },
+        {
+          "offset": "8",
+          "present": false,
+          "value": null
+        },
+        {
+          "offset": "2c",
+          "present": true,
+          "value": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "5",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "8",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": []
+                }
+              ]
+            },
+            {
+              "offset": "24",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 2166136261
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": 0
+                },
+                {
+                  "offset": "6",
+                  "present": true,
+                  "value": 32767
+                }
+              ]
+            },
+            {
+              "offset": "2c",
+              "present": true,
+              "value": 0
+            },
+            {
+              "offset": "30",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 1
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": [
+                    [
+                      {
+                        "offset": "14",
+                        "present": true,
+                        "value": [
+                          {
+                            "offset": "0",
+                            "present": true,
+                            "value": 3985068258
+                          },
+                          {
+                            "offset": "4",
+                            "present": true,
+                            "value": [
+                              [
+                                {
+                                  "offset": "4",
+                                  "present": true,
+                                  "value": 0
+                                }
+                              ],
+                              [
+                                {
+                                  "offset": "4",
+                                  "present": true,
+                                  "value": 0
+                                }
+                              ],
+                              [
+                                {
+                                  "offset": "4",
+                                  "present": true,
+                                  "value": 0
+                                }
+                              ],
+                              [
+                                {
+                                  "offset": "4",
+                                  "present": true,
+                                  "value": 0
+                                }
+                              ]
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "offset": "b0",
+          "present": false,
+          "value": null
+        },
+        {
+          "offset": "8c0",
+          "present": false,
+          "value": null
+        }
+      ]
+    }
+  },
+  "native_summary": {
+    "accepted_samples": 45,
+    "discarded_rows": 0,
+    "first": {
+      "read_start_unix": 1793556298.0056143,
+      "read_end_unix": 1793556298.0056636,
+      "actor_identity": [
+        1140556325,
+        385534153,
+        2160861374,
+        502628352,
+        1
+      ],
+      "value": 0.0,
+      "incoming": {
+        "read_start_unix": 1793556298.0111644,
+        "read_end_unix": 1793556298.025616,
+        "logical": {
+          "definition_handle": 2160861185,
+          "definition_offset": 2660,
+          "reference_key": 3558931497,
+          "mask_index": 5,
+          "provider_key_index": 5,
+          "provider_handle": 16564224,
+          "authority_size": 2312,
+          "authority_relative": 79232,
+          "authority_registry_index": 345
+        },
+        "addresses": {
+          "registry": 869677312,
+          "definition": 1915010484,
+          "provider": 1612965760,
+          "authority": 1612481792,
+          "resource": 1618840752,
+          "sensor": 1621768600,
+          "authority_registry": 1612402560,
+          "authority_registry_location": 26397264
+        },
+        "value": {
+          "generation": 1,
+          "enum04": 0,
+          "enum05": 0,
+          "enabled": 1,
+          "route_update_marker": 1,
+          "applied_route_marker": 1,
+          "count": 1,
+          "name": 3985068258,
+          "vector_words": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "mask_index": 5,
+          "mask_bit": 32,
+          "mask844_word": 4194303,
+          "mask850_word": 4194271,
+          "mask844_set": true,
+          "mask850_set": false,
+          "dispatch_gate": true
+        },
+        "final_mask_words": [
+          4194303,
+          4194271
+        ]
+      },
+      "profile": {
+        "read_start_unix": 1793556298.0344887,
+        "read_end_unix": 1793556298.0363476,
+        "observation_start_unix": 1793556298.0256305,
+        "observation_end_unix": 1793556298.0425901,
+        "first_value_end_unix": 1793556298.034954,
+        "logical": {
+          "actor_identity": [
+            1140556325,
+            385534153,
+            2160861374,
+            502628352,
+            1
+          ],
+          "component_handle": 1861929205,
+          "child_counter": 3292196317,
+          "parent_root": 385534153,
+          "parent_counter": 1857757997
+        },
+        "selected_kind": 2,
+        "selected_pair": [
+          2160861390,
+          2344
+        ],
+        "selected_profile_hash": 4091370402,
+        "component": {
+          "token": 1861929205,
+          "address": 1614944448,
+          "counter": 3292196317,
+          "prefix": [
+            2160861390,
+            1412,
+            2155881163,
+            0,
+            4294180864,
+            1861929205,
+            4294967295,
+            1140556325
+          ],
+          "slot": 1614052216,
+          "slot_words": [
+            3221226804,
+            3292196317,
+            4294075064,
+            385534153,
+            1492830454,
+            2155880863
+          ]
+        },
+        "parent": {
+          "token": 385534153,
+          "address": 1614902096,
+          "counter": 1857757997,
+          "prefix": [
+            0,
+            2160861374,
+            12,
+            2155874566,
+            707152,
+            2144207360,
+            0,
+            0
+          ],
+          "slot": 1614051160,
+          "slot_words": [
+            3221277736,
+            1857757997,
+            4294116360,
+            1140556325,
+            1241172170,
+            452643072
+          ]
+        },
+        "root_chain": [
+          385534153,
+          452643072
+        ],
+        "pool_header": [
+          1614194832,
+          0,
+          1613997184,
+          24,
+          8192,
+          2659,
+          4,
+          24,
+          4294967295,
+          4294967295,
+          0,
+          3221225496,
+          982,
+          4294967295,
+          4294967295,
+          23293805
+        ],
+        "bytes_read": 356
+      },
+      "native_clock": {
+        "address": 1610636544,
+        "rate": 30,
+        "step_word": 1023969417,
+        "ticks": 9855,
+        "tick_read_start_unix": 1793556298.042724,
+        "tick_read_end_unix": 1793556298.042776
+      },
+      "controller": {
+        "owner": 1140556325,
+        "unit_handle": 385534153,
+        "definition": 2160861374,
+        "actor_handle": 502628352,
+        "generation": 1,
+        "retired": 0,
+        "initial_pending": false,
+        "update_pending": false,
+        "resource_handle": 687481014,
+        "sensor_handle": 385097899,
+        "resource_address": 1618840752,
+        "sensor_address": 1621768600,
+        "resource_prefix": [
+          2160861185,
+          2660,
+          2155874564
+        ],
+        "body_word": 1065353216
+      }
+    },
+    "last": {
+      "read_start_unix": 1793556303.6720865,
+      "read_end_unix": 1793556303.6721368,
+      "actor_identity": [
+        1140556325,
+        385534153,
+        2160861374,
+        502628352,
+        1
+      ],
+      "value": 0.0,
+      "incoming": {
+        "read_start_unix": 1793556303.677361,
+        "read_end_unix": 1793556303.6902297,
+        "logical": {
+          "definition_handle": 2160861185,
+          "definition_offset": 2660,
+          "reference_key": 3558931497,
+          "mask_index": 5,
+          "provider_key_index": 5,
+          "provider_handle": 16564224,
+          "authority_size": 2312,
+          "authority_relative": 79232,
+          "authority_registry_index": 345
+        },
+        "addresses": {
+          "registry": 869677312,
+          "definition": 1915010484,
+          "provider": 1612965760,
+          "authority": 1612481792,
+          "resource": 1618840752,
+          "sensor": 1621768600,
+          "authority_registry": 1612402560,
+          "authority_registry_location": 26397264
+        },
+        "value": {
+          "generation": 1,
+          "enum04": 0,
+          "enum05": 0,
+          "enabled": 1,
+          "route_update_marker": 1,
+          "applied_route_marker": 1,
+          "count": 1,
+          "name": 3985068258,
+          "vector_words": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "mask_index": 5,
+          "mask_bit": 32,
+          "mask844_word": 4194303,
+          "mask850_word": 4194271,
+          "mask844_set": true,
+          "mask850_set": false,
+          "dispatch_gate": true
+        },
+        "final_mask_words": [
+          4194303,
+          4194271
+        ]
+      },
+      "profile": {
+        "read_start_unix": 1793556303.700109,
+        "read_end_unix": 1793556303.702598,
+        "observation_start_unix": 1793556303.69024,
+        "observation_end_unix": 1793556303.70974,
+        "first_value_end_unix": 1793556303.7006874,
+        "logical": {
+          "actor_identity": [
+            1140556325,
+            385534153,
+            2160861374,
+            502628352,
+            1
+          ],
+          "component_handle": 1861929205,
+          "child_counter": 3292196317,
+          "parent_root": 385534153,
+          "parent_counter": 1857757997
+        },
+        "selected_kind": 2,
+        "selected_pair": [
+          2160861390,
+          2344
+        ],
+        "selected_profile_hash": 4091370402,
+        "component": {
+          "token": 1861929205,
+          "address": 1614944448,
+          "counter": 3292196317,
+          "prefix": [
+            2160861390,
+            1412,
+            2155881163,
+            0,
+            4294180864,
+            1861929205,
+            4294967295,
+            1140556325
+          ],
+          "slot": 1614052216,
+          "slot_words": [
+            3221226804,
+            3292196317,
+            4294075064,
+            385534153,
+            1492830454,
+            2155880863
+          ]
+        },
+        "parent": {
+          "token": 385534153,
+          "address": 1614902096,
+          "counter": 1857757997,
+          "prefix": [
+            0,
+            2160861374,
+            12,
+            2155874566,
+            707152,
+            2144207360,
+            0,
+            0
+          ],
+          "slot": 1614051160,
+          "slot_words": [
+            3221277736,
+            1857757997,
+            4294116360,
+            1140556325,
+            1241172170,
+            452643072
+          ]
+        },
+        "root_chain": [
+          385534153,
+          452643072,
+          469420515
+        ],
+        "pool_header": [
+          1614194832,
+          0,
+          1613997184,
+          24,
+          8192,
+          2659,
+          4,
+          24,
+          4294967295,
+          4294967295,
+          0,
+          3221225496,
+          982,
+          4294967295,
+          4294967295,
+          23293805
+        ],
+        "bytes_read": 424
+      },
+      "native_clock": {
+        "address": 1610636544,
+        "rate": 30,
+        "step_word": 1023969417,
+        "ticks": 9996,
+        "tick_read_start_unix": 1793556303.7098634,
+        "tick_read_end_unix": 1793556303.709914
+      },
+      "controller": {
+        "owner": 1140556325,
+        "unit_handle": 385534153,
+        "definition": 2160861374,
+        "actor_handle": 502628352,
+        "generation": 1,
+        "retired": 0,
+        "initial_pending": false,
+        "update_pending": false,
+        "resource_handle": 687481014,
+        "sensor_handle": 385097899,
+        "resource_address": 1618840752,
+        "sensor_address": 1621768600,
+        "resource_prefix": [
+          2160861185,
+          2660,
+          2155874564
+        ],
+        "body_word": 1065353216
+      }
+    },
+    "span_seconds": 5.66652250289917,
+    "native_tick_delta": 141,
+    "scalar_values": [
+      0
+    ],
+    "incoming_applied_pairs": [
+      [
+        1,
+        1
+      ]
+    ],
+    "selected_pairs": [
+      [
+        2160861390,
+        2344
+      ]
+    ],
+    "selected_profile_hashes": [
+      4091370402
+    ],
+    "all_body_words": [
+      1065353216
+    ]
+  },
+  "visible_baseline": "Original260/261/264 and continuous275 video show full namedS.A.B.E.R.-2 at the measured lower arena floor, ordinary red-beam attacks toward the owned player and incoming-damage tint. Player ammo72 unchanged; player attacks OFF. No phase contrast occurred.",
+  "refusal": {
+    "view": "First attempt refused pre-output/capture because actual original261 age82.718588s exceeded60s; fresh264 receipt then used.",
+    "sampler": "After45 accepted same-owner samples, existing current_target raised exact target moved during observation within its physical bracket; private sampler did not classify RuntimeError and exited. Actualcapture/control0 retained; no retry and no B/restore request.",
+    "scope": "Original bounded300s refresher ended before a tested correction was available. Per root expiry instruction, no rearm or blind continuation; originalplayerlimits restored, native/containers closed."
+  },
+  "field_actions": {
+    "capture_observed": 1,
+    "control_zero_whole_written": 1,
+    "treatment_one": 0,
+    "restoration_requests": 0,
+    "successful_requests_repeated": 0,
+    "uncertain_writes": 0
+  },
+  "closure": {
+    "id": "saber-selected006-closed276",
+    "time_unix": 1793556811.9001162,
+    "containers": [
+      {
+        "name": "/d1-visual-semantics-saber-selected006-client",
+        "id": "937fd969eb3f7f7bcf9dcb4093f9ed15cb58e5fe0729deebba966bb2ed8a2f0b",
+        "state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 137,
+          "Error": "",
+          "StartedAt": "2026-11-01T17:49:51.709480896Z",
+          "FinishedAt": "2026-11-01T18:13:31.74548008Z"
+        }
+      },
+      {
+        "name": "/d1-visual-semantics-saber-selected006-server",
+        "id": "16b47a01dfd0e47d107c3e65a32abe14f97d79da1ab4744e599e25a216aa4d40",
+        "state": {
+          "Status": "exited",
+          "Running": false,
+          "Paused": false,
+          "Restarting": false,
+          "OOMKilled": false,
+          "Dead": false,
+          "Pid": 0,
+          "ExitCode": 0,
+          "Error": "",
+          "StartedAt": "2026-11-01T17:49:51.56819082Z",
+          "FinishedAt": "2026-11-01T18:12:52.021457055Z"
+        }
+      }
+    ],
+    "native": {
+      "ipc_socket": "/tmp/rpcs3.sock",
+      "pine_error": "RPCS3 is not running.",
+      "processes": [],
+      "tracked_pid": null
+    },
+    "actual_field_actions": "Capture observed and duplicate-zero control whole-written marker1 only; no B1 or restoration request; no successful request repeated.",
+    "player_assist": "Own248 max100x, bounded300s refresh249 finished; exact original requested65/65/85/85 restored271 successfully before native stop273. No rearm.",
+    "recorder": "standard helper275 finished/exported to ignored local staging; exact metadata archived separately",
+    "audio": "CellAudio dump remainedFalse, video-only; no audio companion",
+    "result": "direct owned CE default profile qualified, 45 guarded samples; planned12s A was interrupted by unclassified current_target physical-bracket error. No phase contrast/visual/enumgrade."
+  },
+  "original_pins": [
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006/evidence/client001/profile-prepare253.json",
+      "bytes": 8852,
+      "sha256": "6363e55a455ec47cfb2c83c68fa863c560ded2c7aaf982d414d619127fa99034"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006/evidence/client001/profile-binding253.json",
+      "bytes": 1495,
+      "sha256": "70b33832a3a45ef0d92fd0f504a8f48d3c5ac81c1a60f4ad6d977cbede88eb4c"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006/evidence/profile-selected006/result.json",
+      "bytes": 15404,
+      "sha256": "ad9478ff4f6a45943b38f10faf73988c7c4c587e2f93144d13f94a7e475a1bdd"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006/evidence/profile-selected006/samples.jsonl",
+      "bytes": 284586,
+      "sha256": "68d3e3073efb77d576fcdb5f90a5a2c290d54c9ec6056c8dc560bdf626a9ff73"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006/evidence/profile-selected006/sampler.stderr",
+      "bytes": 933,
+      "sha256": "6bb7540ea6124dd3c701257592a05be9a87675a49e3d06f65f3c4ececb7b3dce"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006/probe/receipts-saber002.jsonl",
+      "bytes": 6501,
+      "sha256": "f1e77e95b348c09513cf73e8075889e85ed301a543c2b8adfb720c331fd8e772"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006/evidence/client001/vitality-scale248.json",
+      "bytes": 1556,
+      "sha256": "2ab2df6e38f25331aa4a937b8401409a2ed8cb3e74bc6d7e1fb488c4073eca1a"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006/evidence/client001/vitality-restored271.json",
+      "bytes": 1640,
+      "sha256": "c6d4d08767dd622ea090fa9e88d7d09863fcd9aa97d480cc8018ce6e99e84afe"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006/evidence/client001/refresh-closed270.json",
+      "bytes": 316,
+      "sha256": "8ff5db55e179ecd65da3696ec6c945b2a304cd499d0ce69694eab1bb843b4f30"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006/evidence/runtime-closed276.json",
+      "bytes": 1983,
+      "sha256": "75c8c60fc72ea277b357214806dfc519503e47379aa87ed0cb59dec82f8871dc"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006/evidence/setup001/identity228.json",
+      "bytes": 1648,
+      "sha256": "e5b6c15fa7c026f6e8c47fae50e3c3063bab0f2f3ad7932361f201834b109723"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006/evidence/setup001/precomparison-refusal265.json",
+      "bytes": 564,
+      "sha256": "09f2a1c33687a9c38a62d8ff0c8e47fa6d9803e36092a318a6a80cbaeea0794c"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006/local-tools/native_selected_profile201.py",
+      "bytes": 16181,
+      "sha256": "4e66b2ec0664fd87f3a9a582fc8925303c44e384079a74e26cf0dfea5f3ef96b"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006/local-tools/call_selected_profile202.py",
+      "bytes": 12216,
+      "sha256": "a4781d74842e74a1216adc9e7e76aa7f271837995f891d96055fafef787ded9e"
+    }
+  ],
+  "image_pins": [
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006/evidence/client001/boss-view260.png",
+      "bytes": 846872,
+      "sha256": "f00a7fabda5bdc29f85a366b0c5afa180c9a1f94615227c5a6b73162fef2f384"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006/evidence/client001/boss-view261.png",
+      "bytes": 821108,
+      "sha256": "3ec301203c3a6eff2d787cce4fb03fc594e6aaa802d7c43439151fc76015d9e1"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/saber-selected006/evidence/client001/comparison264.png",
+      "bytes": 837921,
+      "sha256": "687ac62553eef289af614250ed3c8ef905db85111611bb0237a8312412b53b45"
+    }
+  ],
+  "limits": [
+    "No12s qualified A hold: native baseline span is reported exactly.",
+    "No B1,phase_2 selection,visible difference,reversible effect,enum or actor-field promotion.",
+    "Direct child+parent full-generation/source/owner binding succeeded; this corrects the prior005 input-role limitation without adopting an enginecUnit or requestedhash.",
+    "Game audio absent; video-only. Own100xplayermax and boundedrefresher disclosed and originals restored.",
+    "Closed-session continuation269 read-only chain check passes but was not executed. Exact transient successor277 is separate from executed204 source."
+  ]
+}

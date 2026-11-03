@@ -1,0 +1,145 @@
+{
+  "id": "actor-route-native-update-marker-production086",
+  "date": "2026-11-01",
+  "status": "frozen source under focused remote validation; no deployment/GPU",
+  "problem": "Shared actor normalizer always retained route marker even when named arguments changed; native257c88 equality gate therefore skipped25697c despite actual incoming1 and true applicability.",
+  "source_proof": "route-marker-source084.json",
+  "live_proof": "successor-live083.json",
+  "behavior": [
+    "Normalize flags/list/named arguments in shared actor command application, independent of mission/name.",
+    "First configured payload obtains nonzero marker; explicit first nonzero marker retained. Changed consumed payload advances31-bit nonzero marker with max->1 wrap, unchanged/omitted retain.",
+    "Reference/ParameterIndex remain separately supplied and do not invalidate native flag/list/argument setter; no navigation semantics added.",
+    "Generation, command execution revision/cursor, passengers, prepared/retained publication and frozen retry ownership unchanged.",
+    "Restart with omitted Route republishes a configured legacy marker0 route initialized to1; ordinary omitted route remains sparse."
+  ],
+  "tests": [
+    "Actual shared normalizer -> record -> independent native80800868 parse for initialization/restart/wrap/duplicate/omission.",
+    "Actual queued projectStoryCommands named-argument update -> deliberate partial writer failure -> frozen byte-identical retry -> duplicate -> reverse argument.",
+    "Existing named phase test now checks marker5/6/6 while preserving other route fields/generation; source contains old explicit4 baseline.",
+    "Legacy configured marker0 + omitted-route Restart passes through actual shared normalizer and serializes marker1.",
+    "Configured-to-empty route still advances marker although resulting configured predicate is false; no automatic scalar clearing claim."
+  ],
+  "preimages": [
+    {
+      "path": "v2/internal/bap/guardian_command_state.go",
+      "bytes": 14354,
+      "sha256": "ebad9713f5ed84ba7100760d6034d13be003fbaa6178f2dd29301e89180fb657"
+    },
+    {
+      "path": "v2/internal/bap/actor_named_arguments_test.go",
+      "bytes": 3909,
+      "sha256": "ae4ad34ff29e4c1fe419195e7cc9f91c1ce6b991d1c6343ebf45c2579c20dd3c"
+    },
+    {
+      "path": "v2/internal/bap/actor_route_revision.go",
+      "bytes": 0,
+      "sha256": null
+    },
+    {
+      "path": "v2/internal/bap/actor_route_revision_test.go",
+      "bytes": 0,
+      "sha256": null
+    }
+  ],
+  "postimages": [
+    {
+      "path": "v2/internal/bap/guardian_command_state.go",
+      "bytes": 14679,
+      "sha256": "354b6a461404e0e6238c99a14c16f16d453ef5d0fe62edf24a344969e1d18712"
+    },
+    {
+      "path": "v2/internal/bap/actor_named_arguments_test.go",
+      "bytes": 4033,
+      "sha256": "998afd2ac47cd50d5e588e84e1581dedfb0d54b1ce63e22d9f035aceec140dcf"
+    },
+    {
+      "path": "v2/internal/bap/actor_route_revision.go",
+      "bytes": 1484,
+      "sha256": "9879967d72ae3bb3991e257c818c4d9fc4cfcf768f98f897af8f3fce902a5425"
+    },
+    {
+      "path": "v2/internal/bap/actor_route_revision_test.go",
+      "bytes": 6919,
+      "sha256": "c3f738c4823c0c294d0d163d7b90e674179d87160afa7a77005da7b785d1b226"
+    }
+  ],
+  "patch": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/route-marker-production086.patch",
+    "bytes": 10489,
+    "sha256": "08eaa0d2851aeab2fe5bcfbce78dfdf87c849ab829fa67db13690a442e38c251"
+  },
+  "limits": [
+    "No field rename/owner inventory promotion; Unknown00/legacy JSON remains.",
+    "No new scalar trial until production fix source/tests reviewed.",
+    "Final native cached marker/setter execution remains unobserved in prior negative run."
+  ],
+  "supersedes": "085 only for omitted-route legacy-zero restart repair and configured-to-empty regression; preimages unchanged",
+  "remote_validation": {
+    "root": "/tmp/d1-actor-route-marker086",
+    "base": "/tmp/d1-tower-native-fallback130/plain005",
+    "effective_current_module_files": 2561,
+    "all_input_bytes_verified": true,
+    "current_deltas": [
+      {
+        "path": "v2/internal/bap/activity_scoreboard.go",
+        "bytes": 7582,
+        "sha256": "4843dd8eeca484bf234b5fffe77fbb325303101ffadb5d3e29673ada00756a8b"
+      },
+      {
+        "path": "v2/internal/bap/actor_named_arguments_test.go",
+        "bytes": 4033,
+        "sha256": "998afd2ac47cd50d5e588e84e1581dedfb0d54b1ce63e22d9f035aceec140dcf"
+      },
+      {
+        "path": "v2/internal/bap/actor_route_revision.go",
+        "bytes": 1484,
+        "sha256": "9879967d72ae3bb3991e257c818c4d9fc4cfcf768f98f897af8f3fce902a5425"
+      },
+      {
+        "path": "v2/internal/bap/actor_route_revision_test.go",
+        "bytes": 6919,
+        "sha256": "c3f738c4823c0c294d0d163d7b90e674179d87160afa7a77005da7b785d1b226"
+      },
+      {
+        "path": "v2/internal/bap/guardian_command_state.go",
+        "bytes": 14679,
+        "sha256": "354b6a461404e0e6238c99a14c16f16d453ef5d0fe62edf24a344969e1d18712"
+      },
+      {
+        "path": "v2/internal/bap/mission_control_sensors.go",
+        "bytes": 10115,
+        "sha256": "8ef12b2d6def49893f001f4ab0e353185ca77870fcb5131341d37c24e9595d79"
+      },
+      {
+        "path": "v2/internal/bap/object_sense_state.go",
+        "bytes": 3731,
+        "sha256": "14b9336b6551682caaf0d2e18f054e8a5082111cd862f4cf36e3b0af4e2ea1cd"
+      },
+      {
+        "path": "v2/internal/bap/public_peer_details_test.go",
+        "bytes": 29366,
+        "sha256": "66b2479abf66fb25d72b0e65895e48179fa2d36ed2cd343d26b834024ad446ed"
+      },
+      {
+        "path": "v2/internal/bap/sensor_object_initialization.go",
+        "bytes": 10887,
+        "sha256": "99be5969f92369ea751e095f730fe70305b2ea3b8eb3063d242bb8e5ca1335df"
+      },
+      {
+        "path": "v2/internal/bap/tower_instance.go",
+        "bytes": 16221,
+        "sha256": "66e22cb3625036809222ed781d4877b132e11c47f479273c015c2056c7ac6871"
+      },
+      {
+        "path": "v2/internal/bap/tower_public_discovery_test.go",
+        "bytes": 4579,
+        "sha256": "6cb1ed006c74596c997324ba2f671cec28f99469d585bebf85472ccf63c73d4e"
+      },
+      {
+        "path": "v2/internal/bap/world_capacity_test.go",
+        "bytes": 8446,
+        "sha256": "cf8f8b6ff51ac579361aa92f2436c1d68733d12d03fb503028ffa968813daf3e"
+      }
+    ]
+  }
+}

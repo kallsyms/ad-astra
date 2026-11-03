@@ -1,0 +1,113 @@
+--- once057.py (executed009)
++++ once057.py (background010)
+@@ -18,7 +18,7 @@
+ NAS = Path('/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/performance-fixture057')
+ SOURCE = '8d68e6e2562cba267e2c867a72700d73880e1f9321923fd58056bffbb7b5d388'
+ BINARY = 'f969b1376f77f2544b4d6b40e3f44595b2b0686b62f886e8dfcbd8d55b89f8fe'
+-READER = 'ec33ffde0ef7c271ef013ee857539d26db45741394f48902d3584e9a97a5e6e2'
++READER = 'aacc9e4ea5069332b853678dc31509a890edacc4416d78b31a07844af968475b'
+ PREFIX = 'ENV-PERFORMANCE057-'
+ ACTOR, F40 = '8a595800:2:21', '8a595800:40:91'
+ EMPTY = 0x811c9dc5
+@@ -115,9 +115,15 @@
+     # must stay exact. The reviewed reader brackets full F2/F40/child identities.
+     keys = ('pid', 'start_ticks', 'guardian', 'current', 'owner', 'actor_handle',
+             'actor_address', 'native_actor_generation', 'F40', 'raw_command_words',
+-            'child_component', 'child_handle', 'child_status')
++            'child_component', 'child_handle')
+     require(all(before['result'][key] == after['result'][key] for key in keys),
+             'native idle identity/command drift')
++    # Other authored tasks may enter or leave activity while task18 stays idle.
++    # Keep active_entries in the original records as background diagnostics.
++    target_keys = ('task_ordinal', 'task_hash', 'definition_row_header',
++                   'selected_active', 'status_hashes', 'would_match_concrete_child')
++    require(all(before['result']['child_status'][key] == after['result']['child_status'][key]
++                for key in target_keys), 'native target18 task/status drift')
+ 
+ 
+ def same_physics(before, after):
+--- once_preflight057.py (executed009)
++++ once_preflight057.py (background010)
+@@ -53,6 +53,20 @@
+     original = baseline()
+     caller.idle(*original)
+     checks.append(dict(name='paired complete idle baseline', result='pass', publish_requests=0))
++    for before_active, after_active in [([], [0]), ([0], [])]:
++        before, after = copy.deepcopy(original[1]), copy.deepcopy(original[1])
++        before['result']['child_status']['active_entries'] = before_active
++        after['result']['child_status']['active_entries'] = after_active
++        caller.same_native(before, after)
++        checks.append(dict(name=f'background transition {before_active} to {after_active}',
++                           result='pass', publish_requests=0))
++    for key, value in [('selected_active', True), ('status_hashes', ['9a5f60c9']),
++                       ('task_hash', 'b7db0863'), ('task_ordinal', 0),
++                       ('definition_row_header', [0x816e2479, 0x4f0, 0x80802315]),
++                       ('would_match_concrete_child', True)]:
++        changed = copy.deepcopy(original[1])
++        changed['result']['child_status'][key] = value
++        refused('fresh target drift ' + key, lambda: caller.same_native(original[1], changed))
+     for name, index, mutate in [
+         ('server actor generation', 0, lambda d: d['result']['states'][caller.ACTOR].update(Generation=3)),
+         ('native F40 generation', 1, lambda d: d['result']['raw_command_words'].__setitem__(2, '00000008')),
+--- read_performance057.py (executed009)
++++ read_performance057.py (background010)
+@@ -49,6 +49,13 @@
+             status["definition_row_header"] == TASK18_HEADER and not status["selected_active"] and
+             18 not in status["active_entries"] and not status["status_hashes"] and
+             not status["would_match_concrete_child"])
++
++
++def same_target_status(before, after):
++    # Background activity is recorded, but the requested task is the predicate.
++    keys = ("task_ordinal", "task_hash", "definition_row_header", "selected_active",
++            "status_hashes", "would_match_concrete_child")
++    return all(before[key] == after[key] for key in keys)
+ 
+ 
+ def allocation_fence(client, expected, resolve):
+@@ -189,7 +196,7 @@
+                         ai_acknowledged_generation=client.read("read32", actor_address + 0x978),
+                         child_component=child, child_handle=f"{child_handle:08x}", child_status=status)
+         if (raw != words(client, resource + 0x108, 12) or current_target(client, owner, 0x80FE78DC) != target or
+-                status != child_status(client, child, 0x9A5F60C9)):
++                not same_target_status(status, child_status(client, child, 0x9A5F60C9))):
+             raise RuntimeError("actor/F40 observation crossed a change")
+         if (registry_rows() != first_registry or
+                 allocation_fence(client, expected_allocation, lambda handle: resolve_component(client, handle)) != first_allocation):
+--- reader_preflight057.py (executed009)
++++ reader_preflight057.py (background010)
+@@ -1,6 +1,7 @@
+ """Exercise the exact child-status reader and reject unsupported memory layouts."""
+ 
+ import ast
++import copy
+ import importlib.util
+ from pathlib import Path
+ 
+@@ -43,6 +44,17 @@
+     memory.bytes[component + relative + 0x5C] = 1
+     idle = reader.child_status(memory, component, 0x9A5F60C9)
+     assert idle["active_entries"] == [0] and reader.target_idle(idle)
++    without_background = copy.deepcopy(idle)
++    without_background["active_entries"] = []
++    assert reader.same_target_status(idle, without_background)
++    assert reader.same_target_status(without_background, idle)
++    for key, value in [("selected_active", True), ("status_hashes", ["9a5f60c9"]),
++                       ("task_hash", "b7db0863"), ("task_ordinal", 0),
++                       ("definition_row_header", [0x816e2479, 0x4F0, 0x80802315]),
++                       ("would_match_concrete_child", True)]:
++        changed = copy.deepcopy(idle)
++        changed[key] = value
++        assert not reader.same_target_status(idle, changed)
+     memory.bytes[task + 0x5C] = 1
+     assert not reader.target_idle(reader.child_status(memory, component, 0x9A5F60C9))
+     memory.bytes[task + 0x5C] = 0
+@@ -111,7 +123,7 @@
+     assert not any(isinstance(node.func, ast.Attribute) and node.func.attr in ("write", "write_memory", "call_guest") and
+                    isinstance(node.func.value, ast.Name) and node.func.value.id == "client" for node in calls)
+     assert "write32" not in PATH.read_text() and "write8" not in PATH.read_text()
+-    print("PASS: membership/layout controls, seven mid-read allocation mutations, and read-only client surface")
++    print("PASS: target membership/layout, both background transitions, six target drift negatives, seven mid-read allocation mutations, and read-only client surface")
+ 
+ 
+ if __name__ == "__main__":

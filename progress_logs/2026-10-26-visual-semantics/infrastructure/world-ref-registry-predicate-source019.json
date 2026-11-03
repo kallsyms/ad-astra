@@ -1,0 +1,44 @@
+{
+  "id": "world-ref-registry-predicate-source019",
+  "created_utc": "2026-10-31T17:33:46.551499+00:00",
+  "scope": "Finite read-only pristine-ELF predicate qualification; no live process read or control by infrastructure. Actual registry/world adoption remains owner guarded.",
+  "elf": {
+    "local_ignored_path": ".d1/ps3-capture/EBOOT.1.24.ca.elf",
+    "previously_qualified_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "hash_basis": "Previously qualified common pristine ELF source; this receipt extracts and checks only the exact24-byte function, without rehashing trial media."
+  },
+  "predicate": {
+    "ea": "00272c1c",
+    "end_exclusive": "00272c34",
+    "raw_hex": "a0630128546306b47c6300345463dffe686300014e800020",
+    "instructions": [
+      "lhz r3,0x128(r3)",
+      "rlwinm r3,r3,0,26,26",
+      "cntlzw r3,r3",
+      "rlwinm r3,r3,27,31,31",
+      "xori r3,r3,1",
+      "blr"
+    ],
+    "result": "1 iff (BEu16[O+0x128]&0x20)!=0; otherwise0",
+    "argument": "O=u32[E+4], then V=u32[O], OPD=u32[V+0xc], EA=u32[OPD]. World registry calls this with O as r3.",
+    "limits": "No meaning assigned to this flag beyond the literal native predicate; no other load, call or state mutation in the function."
+  },
+  "owner_candidate": {
+    "receipt": "EPYC2 environment/world-clock019/evidence/world-clock019/native019/world-discovery021.json",
+    "reported_registry_index": 0,
+    "reported_E": "6023e780",
+    "reported_O": "33ba9300",
+    "reported_V": "013e7168",
+    "reported_OPD": "018508f0",
+    "reported_EA": "00272c1c",
+    "qualification": "Addresses reported by environment owner; not re-read from the live process by infrastructure."
+  },
+  "owner_read_plan": "Require and recheck this predicate bit together with active registry bit, exact E+638 WorldID, pointer/vtable chain and guarded same native lifetime before resolving/adopting world. Use the prior qualified G2 handle/pool resolver; do not treat E as world or sample arbitrary heap pointers.",
+  "supporting_functions": [
+    "001d7a2c registry match",
+    "00108960 G2 handle construction",
+    "001da908 nonzero WorldRef validity",
+    "001da238 world+0x10 metadata"
+  ],
+  "runtime_control": false
+}

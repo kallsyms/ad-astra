@@ -1,0 +1,81 @@
+{
+  "id": "normal1752-integration",
+  "source": "normal1752 frozen snapshot with normalized test fixtures restored",
+  "scope": [
+    "./internal/...",
+    "./v2/...",
+    "./tools/..."
+  ],
+  "checks": [
+    {
+      "name": "tests",
+      "argv": [
+        "taskset",
+        "-c",
+        "30,31",
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "-json",
+        "./internal/...",
+        "./v2/...",
+        "./tools/..."
+      ],
+      "exit": 0,
+      "start": 1793670692.7763858,
+      "finish": 1793670694.6978636,
+      "sha256": "6d4c1f7a33de3ca76c2b18b9dbd0aa5f9d3a1f9c65da99a59e5a7210e63badf2"
+    },
+    {
+      "name": "staticcheck",
+      "argv": [
+        "taskset",
+        "-c",
+        "30,31",
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "run",
+        "-p",
+        "2",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./internal/...",
+        "./v2/...",
+        "./tools/..."
+      ],
+      "exit": 0,
+      "start": 1793670694.722709,
+      "finish": 1793670761.438842,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "package_outcomes": {
+    "pass": 33,
+    "skip": 10
+  },
+  "test_outcomes": {
+    "pass": 11616,
+    "skip": 2
+  },
+  "metadata_files": [
+    {
+      "path": "v2/internal/missiondoors/testdata/story-doors.json",
+      "sha256": "ad0eca8b5882d651d5fe4130ac0db9095e35c05b305c639803401ce1b4732da3"
+    },
+    {
+      "path": "v2/internal/missiondoors/testdata/strike-doors.json",
+      "sha256": "a179c483c4bd55cef5655046f80b32d1b1434039749b4060b7780a52fbcff32f"
+    },
+    {
+      "path": "v2/internal/missiondoors/testdata/current-source-review.json",
+      "sha256": "9b58a606ac74ee55ca30b5d1f370f4ad675449d4032ea890a83345c10ab86771"
+    }
+  ],
+  "evidence_archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/root-integration1752/validation-evidence.tar",
+  "evidence_archive_bytes": 67604480,
+  "evidence_archive_sha256": "8fd31d1870c607f3b485f0f81a7a6a6f3c9ee500b317425a0039dd024727caa6",
+  "limits": [
+    "Original ./... attempt included old archived capture source packages; excluded explicitly in final real-package validation.",
+    "First followup lacked chained updated current-source-review fingerprint in contracts; corrected metadata only.",
+    "No PostgreSQL, UI, whole-current-worktree or GitHub CI acceptance claim; no runtime evidence follows from tests."
+  ]
+}

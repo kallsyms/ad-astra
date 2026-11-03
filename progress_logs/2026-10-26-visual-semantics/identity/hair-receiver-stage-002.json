@@ -1,0 +1,32 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "current_reader": "hair_receiver_readonly.py",
+  "remote_source": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/re-hair-final-004/hair_receiver_readonly_v003.py",
+  "source_sha256": "ef9e8adfa00ed7cfdc43e9838f799d1e313d5540084fc496495e9906b19dcd99",
+  "supersedes": [
+    "hair_receiver_readonly.py remotev001",
+    "hair_receiver_readonly_v002.py"
+  ],
+  "prior_execution": "All prior source versions were offline only; v002 hold sent before any actor post-batch read.",
+  "source_correction": {
+    "native": "001fbc20 retains original slot inr29;001fbc34 resolves compactedroot inr5;001fbc84 reads next fromr29+14.",
+    "reader": "Definition/flags from compactedroot; next and indirection from originalslot. Both root header and slot indirection/next rechecked before advancing.",
+    "independent_fixture": "slot60001000/root60000f00/indirection100; slot_nextffffffff but root_word1412345678; completed exactly one skipped object without treating rootword as a next handle."
+  },
+  "offline_check": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/re-hair-final-004/receiver-offline-check-v003-021.json",
+  "offline_check_sha256": "753e702876443ec0e86dead30f579d002e3314ab39c0b941458562ef4a8674b0",
+  "checks": [
+    "AST parse/import/help passed.",
+    "Export decoder AST identical to34 original-resource comparisons.",
+    "Independent compacted-slot chain fixture passed.",
+    "Exclusive-existing-output refusal checked in preceding unchanged main guard."
+  ],
+  "runtime_contract": "One root-authorized ordinary post-actor-batch window only if current source/process/owner qualify;3-second hardtimer,64KiB metadata/16objects, no inputs, writes, calls, scan, retries or extra boot. Actor owns execution/window; no delay to its trial/closure.",
+  "interpretive_limits": [
+    "No native observation yet.",
+    "A default method table containing five zero direct OPDs supplies no concrete callback. This does not decode all method flags or establish global unsupportedness.",
+    "Exact metadata precedence808008fe/80801a80/ordinal2 is separate from selected80801a7b slot48.",
+    "A fast resource-pool refusal retains conditional source leads only, not stable receiver/instance/material or HairColor meaning."
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "id": "P39-audio-prefix-canary1020",
+  "started_unix": 1793599080.8045652,
+  "native_GPU_game_profile": false,
+  "events": [
+    {
+      "argv": [
+        "ldd",
+        "/work/audio-root1018/usr/bin/pulseaudio"
+      ],
+      "returncode": 0,
+      "stdout": "\tlinux-vdso.so.1 (0x00007ffcdd37e000)\n\tlibpulsecore-15.99.so => /work/audio-root1018/usr/lib/x86_64-linux-gnu/pulseaudio/libpulsecore-15.99.so (0x000079e4387d1000)\n\tlibpulsecommon-15.99.so => /usr/lib/x86_64-linux-gnu/pulseaudio/libpulsecommon-15.99.so (0x000079e43874c000)\n\tlibpulse.so.0 => /lib/x86_64-linux-gnu/libpulse.so.0 (0x000079e4386ea000)\n\tlibltdl.so.7 => /lib/x86_64-linux-gnu/libltdl.so.7 (0x000079e4386df000)\n\tlibcap.so.2 => /lib/x86_64-linux-gnu/libcap.so.2 (0x000079e4386d2000)\n\tlibdbus-1.so.3 => /lib/x86_64-linux-gnu/libdbus-1.so.3 (0x000079e438684000)\n\tlibsystemd.so.0 => /lib/x86_64-linux-gnu/libsystemd.so.0 (0x000079e4385bd000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000079e438394000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000079e4382ad000)\n\tlibsndfile.so.1 => /lib/x86_64-linux-gnu/libsndfile.so.1 (0x000079e43822e000)\n\tlibtdb.so.1 => /work/audio-root1018/usr/lib/x86_64-linux-gnu/libtdb.so.1 (0x000079e438214000)\n\tliborc-0.4.so.0 => /work/audio-root1018/usr/lib/x86_64-linux-gnu/liborc-0.4.so.0 (0x000079e43818f000)\n\tlibsoxr.so.0 => /work/audio-root1018/usr/lib/x86_64-linux-gnu/libsoxr.so.0 (0x000079e438128000)\n\tlibspeexdsp.so.1 => /work/audio-root1018/usr/lib/x86_64-linux-gnu/libspeexdsp.so.1 (0x000079e438113000)\n\tlibX11-xcb.so.1 => /lib/x86_64-linux-gnu/libX11-xcb.so.1 (0x000079e43810e000)\n\tlibX11.so.6 => /lib/x86_64-linux-gnu/libX11.so.6 (0x000079e437fce000)\n\tlibxcb.so.1 => /lib/x86_64-linux-gnu/libxcb.so.1 (0x000079e437fa2000)\n\tlibwrap.so.0 => /work/audio-root1018/usr/lib/x86_64-linux-gnu/libwrap.so.0 (0x000079e437f96000)\n\tlibapparmor.so.1 => /lib/x86_64-linux-gnu/libapparmor.so.1 (0x000079e437f81000)\n\tlibasyncns.so.0 => /lib/x86_64-linux-gnu/libasyncns.so.0 (0x000079e437f79000)\n\tliblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x000079e437f4e000)\n\tlibzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x000079e437e7d000)\n\tliblz4.so.1 => /lib/x86_64-linux-gnu/liblz4.so.1 (0x000079e437e5d000)\n\tlibgcrypt.so.20 => /lib/x86_64-linux-gnu/libgcrypt.so.20 (0x000079e437d1f000)\n\t/lib64/ld-linux-x86-64.so.2 (0x000079e4388a8000)\n\tlibFLAC.so.8 => /lib/x86_64-linux-gnu/libFLAC.so.8 (0x000079e437ce3000)\n\tlibvorbis.so.0 => /lib/x86_64-linux-gnu/libvorbis.so.0 (0x000079e437cb6000)\n\tlibvorbisenc.so.2 => /lib/x86_64-linux-gnu/libvorbisenc.so.2 (0x000079e437c0b000)\n\tlibopus.so.0 => /lib/x86_64-linux-gnu/libopus.so.0 (0x000079e437bab000)\n\tlibogg.so.0 => /lib/x86_64-linux-gnu/libogg.so.0 (0x000079e437ba0000)\n\tlibgomp.so.1 => /lib/x86_64-linux-gnu/libgomp.so.1 (0x000079e437b41000)\n\tlibXau.so.6 => /lib/x86_64-linux-gnu/libXau.so.6 (0x000079e437b3b000)\n\tlibXdmcp.so.6 => /lib/x86_64-linux-gnu/libXdmcp.so.6 (0x000079e437b33000)\n\tlibnsl.so.2 => /lib/x86_64-linux-gnu/libnsl.so.2 (0x000079e437b17000)\n\tlibgpg-error.so.0 => /lib/x86_64-linux-gnu/libgpg-error.so.0 (0x000079e437af1000)\n\tlibbsd.so.0 => /lib/x86_64-linux-gnu/libbsd.so.0 (0x000079e437ad9000)\n\tlibtirpc.so.3 => /lib/x86_64-linux-gnu/libtirpc.so.3 (0x000079e437aab000)\n\tlibmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x000079e437a9e000)\n\tlibgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x000079e437a48000)\n\tlibkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x000079e43797d000)\n\tlibk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x000079e43794e000)\n\tlibcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x000079e437948000)\n\tlibkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x000079e43793a000)\n\tlibkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x000079e437933000)\n\tlibresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x000079e43791d000)\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ldd",
+        "/work/audio-root1018/usr/lib/pulse-15.99.1+dfsg1/modules/module-native-protocol-unix.so"
+      ],
+      "returncode": 0,
+      "stdout": "\tlinux-vdso.so.1 (0x00007ffc3fe55000)\n\tlibprotocol-native.so => /work/audio-root1018/usr/lib/pulse-15.99.1+dfsg1/modules/libprotocol-native.so (0x00007b1559f22000)\n\tlibpulse.so.0 => /lib/x86_64-linux-gnu/libpulse.so.0 (0x00007b1559ec0000)\n\tlibpulsecommon-15.99.so => /usr/lib/x86_64-linux-gnu/pulseaudio/libpulsecommon-15.99.so (0x00007b1559e3b000)\n\tlibpulsecore-15.99.so => /work/audio-root1018/usr/lib/x86_64-linux-gnu/pulseaudio/libpulsecore-15.99.so (0x00007b1559d7f000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007b1559b54000)\n\tlibdbus-1.so.3 => /lib/x86_64-linux-gnu/libdbus-1.so.3 (0x00007b1559b06000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007b1559a1f000)\n\tlibsndfile.so.1 => /lib/x86_64-linux-gnu/libsndfile.so.1 (0x00007b15599a0000)\n\tlibX11-xcb.so.1 => /lib/x86_64-linux-gnu/libX11-xcb.so.1 (0x00007b155999b000)\n\tlibX11.so.6 => /lib/x86_64-linux-gnu/libX11.so.6 (0x00007b155985b000)\n\tlibxcb.so.1 => /lib/x86_64-linux-gnu/libxcb.so.1 (0x00007b155982f000)\n\tlibsystemd.so.0 => /lib/x86_64-linux-gnu/libsystemd.so.0 (0x00007b1559768000)\n\tlibasyncns.so.0 => /lib/x86_64-linux-gnu/libasyncns.so.0 (0x00007b1559760000)\n\tlibapparmor.so.1 => /lib/x86_64-linux-gnu/libapparmor.so.1 (0x00007b155974b000)\n\tlibltdl.so.7 => /lib/x86_64-linux-gnu/libltdl.so.7 (0x00007b1559740000)\n\tlibtdb.so.1 => /work/audio-root1018/usr/lib/x86_64-linux-gnu/libtdb.so.1 (0x00007b1559728000)\n\tliborc-0.4.so.0 => /work/audio-root1018/usr/lib/x86_64-linux-gnu/liborc-0.4.so.0 (0x00007b15596a1000)\n\tlibsoxr.so.0 => /work/audio-root1018/usr/lib/x86_64-linux-gnu/libsoxr.so.0 (0x00007b155963a000)\n\tlibspeexdsp.so.1 => /work/audio-root1018/usr/lib/x86_64-linux-gnu/libspeexdsp.so.1 (0x00007b1559625000)\n\tlibwrap.so.0 => /work/audio-root1018/usr/lib/x86_64-linux-gnu/libwrap.so.0 (0x00007b1559619000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007b1559f53000)\n\tlibFLAC.so.8 => /lib/x86_64-linux-gnu/libFLAC.so.8 (0x00007b15595dd000)\n\tlibvorbis.so.0 => /lib/x86_64-linux-gnu/libvorbis.so.0 (0x00007b15595ae000)\n\tlibvorbisenc.so.2 => /lib/x86_64-linux-gnu/libvorbisenc.so.2 (0x00007b1559503000)\n\tlibopus.so.0 => /lib/x86_64-linux-gnu/libopus.so.0 (0x00007b15594a5000)\n\tlibogg.so.0 => /lib/x86_64-linux-gnu/libogg.so.0 (0x00007b155949a000)\n\tlibXau.so.6 => /lib/x86_64-linux-gnu/libXau.so.6 (0x00007b1559494000)\n\tlibXdmcp.so.6 => /lib/x86_64-linux-gnu/libXdmcp.so.6 (0x00007b155948c000)\n\tliblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x00007b155945f000)\n\tlibzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x00007b1559390000)\n\tliblz4.so.1 => /lib/x86_64-linux-gnu/liblz4.so.1 (0x00007b1559370000)\n\tlibcap.so.2 => /lib/x86_64-linux-gnu/libcap.so.2 (0x00007b1559365000)\n\tlibgcrypt.so.20 => /lib/x86_64-linux-gnu/libgcrypt.so.20 (0x00007b1559227000)\n\tlibgomp.so.1 => /lib/x86_64-linux-gnu/libgomp.so.1 (0x00007b15591c6000)\n\tlibnsl.so.2 => /lib/x86_64-linux-gnu/libnsl.so.2 (0x00007b15591ac000)\n\tlibbsd.so.0 => /lib/x86_64-linux-gnu/libbsd.so.0 (0x00007b1559194000)\n\tlibgpg-error.so.0 => /lib/x86_64-linux-gnu/libgpg-error.so.0 (0x00007b155916e000)\n\tlibtirpc.so.3 => /lib/x86_64-linux-gnu/libtirpc.so.3 (0x00007b1559140000)\n\tlibmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x00007b1559133000)\n\tlibgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x00007b15590dd000)\n\tlibkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x00007b1559012000)\n\tlibk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x00007b1558fe3000)\n\tlibcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x00007b1558fdd000)\n\tlibkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x00007b1558fcf000)\n\tlibkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x00007b1558fc8000)\n\tlibresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x00007b1558fb2000)\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "ldd",
+        "/work/audio-root1018/usr/lib/pulse-15.99.1+dfsg1/modules/module-null-sink.so"
+      ],
+      "returncode": 0,
+      "stdout": "\tlinux-vdso.so.1 (0x00007ffc77b35000)\n\tlibpulse.so.0 => /lib/x86_64-linux-gnu/libpulse.so.0 (0x00007720564f3000)\n\tlibpulsecommon-15.99.so => /usr/lib/x86_64-linux-gnu/pulseaudio/libpulsecommon-15.99.so (0x000077205646e000)\n\tlibpulsecore-15.99.so => /work/audio-root1018/usr/lib/x86_64-linux-gnu/pulseaudio/libpulsecore-15.99.so (0x00007720563b2000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000772056189000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007720560a0000)\n\tlibdbus-1.so.3 => /lib/x86_64-linux-gnu/libdbus-1.so.3 (0x0000772056052000)\n\tlibsndfile.so.1 => /lib/x86_64-linux-gnu/libsndfile.so.1 (0x0000772055fd3000)\n\tlibX11-xcb.so.1 => /lib/x86_64-linux-gnu/libX11-xcb.so.1 (0x0000772055fce000)\n\tlibX11.so.6 => /lib/x86_64-linux-gnu/libX11.so.6 (0x0000772055e8e000)\n\tlibxcb.so.1 => /lib/x86_64-linux-gnu/libxcb.so.1 (0x0000772055e64000)\n\tlibsystemd.so.0 => /lib/x86_64-linux-gnu/libsystemd.so.0 (0x0000772055d9b000)\n\tlibasyncns.so.0 => /lib/x86_64-linux-gnu/libasyncns.so.0 (0x0000772055d93000)\n\tlibapparmor.so.1 => /lib/x86_64-linux-gnu/libapparmor.so.1 (0x0000772055d7e000)\n\tlibltdl.so.7 => /lib/x86_64-linux-gnu/libltdl.so.7 (0x0000772055d73000)\n\tlibtdb.so.1 => /work/audio-root1018/usr/lib/x86_64-linux-gnu/libtdb.so.1 (0x0000772055d5b000)\n\tliborc-0.4.so.0 => /work/audio-root1018/usr/lib/x86_64-linux-gnu/liborc-0.4.so.0 (0x0000772055cd6000)\n\tlibsoxr.so.0 => /work/audio-root1018/usr/lib/x86_64-linux-gnu/libsoxr.so.0 (0x0000772055c6d000)\n\tlibspeexdsp.so.1 => /work/audio-root1018/usr/lib/x86_64-linux-gnu/libspeexdsp.so.1 (0x0000772055c58000)\n\tlibwrap.so.0 => /work/audio-root1018/usr/lib/x86_64-linux-gnu/libwrap.so.0 (0x0000772055c4c000)\n\t/lib64/ld-linux-x86-64.so.2 (0x000077205655f000)\n\tlibFLAC.so.8 => /lib/x86_64-linux-gnu/libFLAC.so.8 (0x0000772055c10000)\n\tlibvorbis.so.0 => /lib/x86_64-linux-gnu/libvorbis.so.0 (0x0000772055be3000)\n\tlibvorbisenc.so.2 => /lib/x86_64-linux-gnu/libvorbisenc.so.2 (0x0000772055b36000)\n\tlibopus.so.0 => /lib/x86_64-linux-gnu/libopus.so.0 (0x0000772055ad8000)\n\tlibogg.so.0 => /lib/x86_64-linux-gnu/libogg.so.0 (0x0000772055acd000)\n\tlibXau.so.6 => /lib/x86_64-linux-gnu/libXau.so.6 (0x0000772055ac7000)\n\tlibXdmcp.so.6 => /lib/x86_64-linux-gnu/libXdmcp.so.6 (0x0000772055abf000)\n\tliblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x0000772055a94000)\n\tlibzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x00007720559c3000)\n\tliblz4.so.1 => /lib/x86_64-linux-gnu/liblz4.so.1 (0x00007720559a3000)\n\tlibcap.so.2 => /lib/x86_64-linux-gnu/libcap.so.2 (0x0000772055998000)\n\tlibgcrypt.so.20 => /lib/x86_64-linux-gnu/libgcrypt.so.20 (0x000077205585a000)\n\tlibgomp.so.1 => /lib/x86_64-linux-gnu/libgomp.so.1 (0x00007720557fb000)\n\tlibnsl.so.2 => /lib/x86_64-linux-gnu/libnsl.so.2 (0x00007720557df000)\n\tlibbsd.so.0 => /lib/x86_64-linux-gnu/libbsd.so.0 (0x00007720557c7000)\n\tlibgpg-error.so.0 => /lib/x86_64-linux-gnu/libgpg-error.so.0 (0x00007720557a1000)\n\tlibtirpc.so.3 => /lib/x86_64-linux-gnu/libtirpc.so.3 (0x0000772055773000)\n\tlibmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x0000772055766000)\n\tlibgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x0000772055710000)\n\tlibkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x0000772055645000)\n\tlibk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x0000772055616000)\n\tlibcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x0000772055610000)\n\tlibkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x0000772055602000)\n\tlibkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x00007720555fb000)\n\tlibresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x00007720555e5000)\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/work/audio-root1018/usr/bin/pactl",
+        "info"
+      ],
+      "returncode": 0,
+      "stdout": "Server String: unix:/work/runtime1020/native\nLibrary Protocol Version: 35\nServer Protocol Version: 35\nIs Local: yes\nClient Index: 0\nTile Size: 65472\nUser Name: root\nHost Name: 67b67171632e\nServer Name: pulseaudio\nServer Version: 15.99.1\nDefault Sample Specification: s16le 2ch 44100Hz\nDefault Channel Map: front-left,front-right\nDefault Sink: d1_source225\nDefault Source: d1_source225.monitor\nCookie: ab68:edc3\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/work/audio-root1018/usr/bin/pactl",
+        "list",
+        "sinks"
+      ],
+      "returncode": 0,
+      "stdout": "Sink #0\n\tState: IDLE\n\tName: d1_source225\n\tDescription: Null Output\n\tDriver: module-null-sink.c\n\tSample Specification: s16le 2ch 48000Hz\n\tChannel Map: front-left,front-right\n\tOwner Module: 1\n\tMute: no\n\tVolume: front-left: 65536 / 100% / 0.00 dB,   front-right: 65536 / 100% / 0.00 dB\n\t        balance 0.00\n\tBase Volume: 65536 / 100% / 0.00 dB\n\tMonitor Source: d1_source225.monitor\n\tLatency: 1947589 usec, configured 2000000 usec\n\tFlags: DECIBEL_VOLUME LATENCY SET_FORMATS \n\tProperties:\n\t\tdevice.description = \"Null Output\"\n\t\tdevice.class = \"abstract\"\n\t\tdevice.icon_name = \"audio-card\"\n\tFormats:\n\t\tpcm\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/work/audio-root1018/usr/bin/paplay",
+        "--device=d1_source225",
+        "/work/tone1020.wav"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "packages_prepared_by": "P39-audio-prefix1018 download/extract; no package/rootfs install",
+  "daemon_argv": [
+    "/work/audio-root1018/usr/bin/pulseaudio",
+    "-n",
+    "--daemonize=no",
+    "--exit-idle-time=-1",
+    "--dl-search-path=/work/audio-root1018/usr/lib/pulse-15.99.1+dfsg1/modules",
+    "--load=module-native-protocol-unix socket=/work/runtime1020/native auth-anonymous=1",
+    "--load=module-null-sink sink_name=d1_source225 rate=48000 channels=2"
+  ],
+  "status": "PASS_transport_only",
+  "rate": 48000,
+  "channels": 2,
+  "format": "s16le",
+  "synthetic_Hz": 440,
+  "observed_Hz": 440.0004214563424,
+  "channel_max_difference": 0,
+  "sample_frames": 216982,
+  "prefix_bytes": 25812053,
+  "module_path": "/work/audio-root1018/usr/lib/pulse-15.99.1+dfsg1/modules",
+  "library_dirs": [
+    "/work/audio-root1018/usr/lib/x86_64-linux-gnu",
+    "/work/audio-root1018/usr/lib/x86_64-linux-gnu/pulseaudio",
+    "/work/audio-root1018/usr/lib/pulse-15.99.1+dfsg1/modules"
+  ],
+  "scope": "Synthetic known tone proves isolated daemon/monitor/capture compatibility only. No game Cubeb stream, event firing, Source field or audible spatial result is inferred.",
+  "daemon_exit": 0,
+  "finished_unix": 1793599087.3729222
+}

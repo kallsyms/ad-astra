@@ -1,0 +1,111 @@
+{
+  "created_utc": "2026-10-27T19:01:29.518318+00:00",
+  "status": "factual namespace correction; sample and exact fd guard unchanged",
+  "authority": "tools/package_native_types.py verifies all 14621 GUID-sorted native index entries against the pinned pristine ELF. Exact per-type index and descriptor addresses retained below.",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "types": {
+    "808017fd": [
+      {
+        "schema": "808017fd",
+        "guid": "30d274d2",
+        "parent": "808017dc",
+        "size": 2312,
+        "flags": "08000000",
+        "name_token": "00000000",
+        "index_address": "010ad638",
+        "descriptor_address": "01161efc"
+      },
+      {
+        "schema": "808017dc",
+        "guid": "e3058218",
+        "parent": "80801795",
+        "size": 8,
+        "flags": "08000000",
+        "name_token": "00000000",
+        "index_address": "010c1708",
+        "descriptor_address": "01188160"
+      },
+      {
+        "schema": "80801795",
+        "guid": "63bc9d6a",
+        "parent": null,
+        "size": 8,
+        "flags": "08000000",
+        "name_token": "00000000",
+        "index_address": "010b31c8",
+        "descriptor_address": "0116ccf0"
+      }
+    ],
+    "808023c2": [
+      {
+        "schema": "808023c2",
+        "guid": "19298a0a",
+        "parent": "8080065b",
+        "size": 24,
+        "flags": "04000080",
+        "name_token": "00000000",
+        "index_address": "010aad00",
+        "descriptor_address": "01199438"
+      },
+      {
+        "schema": "8080065b",
+        "guid": "363afc37",
+        "parent": "80800379",
+        "size": 24,
+        "flags": "04000000",
+        "name_token": "00000000",
+        "index_address": "010adff0",
+        "descriptor_address": "01108518"
+      },
+      {
+        "schema": "80800379",
+        "guid": "4f0c569c",
+        "parent": null,
+        "size": 20,
+        "flags": "04000000",
+        "name_token": "00000000",
+        "index_address": "010b0c58",
+        "descriptor_address": "011121d0"
+      }
+    ],
+    "80802887": [
+      {
+        "schema": "80802887",
+        "guid": "fafb2ebe",
+        "parent": "8080065b",
+        "size": 24,
+        "flags": "040004d5",
+        "name_token": "00000000",
+        "index_address": "010c4078",
+        "descriptor_address": "010f2fa0"
+      },
+      {
+        "schema": "8080065b",
+        "guid": "363afc37",
+        "parent": "80800379",
+        "size": 24,
+        "flags": "04000000",
+        "name_token": "00000000",
+        "index_address": "010adff0",
+        "descriptor_address": "01108518"
+      },
+      {
+        "schema": "80800379",
+        "guid": "4f0c569c",
+        "parent": null,
+        "size": 20,
+        "flags": "04000000",
+        "name_token": "00000000",
+        "index_address": "010b0c58",
+        "descriptor_address": "011121d0"
+      }
+    ]
+  },
+  "corrections": [
+    "Native GUID/token 30d274d2 is actual type 808017fd, with parent/base 808017dc. The descriptor +0xc word is its parent, not a separate registered resource class. Actual live descriptor reports 808017fd; no guard widening was needed.",
+    "GUID19298a0a identifies actual native accessor type 808023c2, parent 8080065b and size24. The nearby descriptor parent word 8080065b is not the accessor actual type.",
+    "GUIDfafb2ebe identifies another accessor type80802887, likewise parent8080065b and size24. This does not itself name either accessor result or prove a final damage consumer."
+  ],
+  "supersedes": "The initial descriptor-namespace-receipt.json and chronological README called the 808017dc parent word a registered class. Their original bytes remain preserved on NAS; this addendum corrects that label only.",
+  "effect": "All received wire bodies, live metadata, exact fd/0x908 guard, original sample, restoration and source-only result scope remain unchanged."
+}

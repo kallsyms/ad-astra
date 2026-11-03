@@ -100,12 +100,22 @@ func (s *Session) leaveSelectedAccount(ctx context.Context, core *selectedAccoun
 	if err := s.settleDepartedStoryWorldEffects(ctx, core, generation); err != nil {
 		return err
 	}
+	s.mu.Lock()
+	var entityClaims *departedEntityAuthorityClaims
+	if s.selectedCore == core && s.resourceJoinGeneration == generation {
+		entityClaims = s.towerBubble.snapshotDepartedEntityClaims()
+	}
+	s.mu.Unlock()
+	if err := s.leaveSharedTowerAfterPublication(core, generation); err != nil {
+		return err
+	}
 	if !s.retireSelectedAccountAfterLeave(core, generation) {
 		return fmt.Errorf("leave retirement lost its selected-account owner")
 	}
 	s.mu.Lock()
 	if receipt := s.selectedDeparture; receipt != nil && receipt.core == core && receipt.generation == generation && s.selectedCore == nil {
 		receipt.owner = main
+		receipt.entityClaims = entityClaims
 	}
 	s.mu.Unlock()
 	return nil

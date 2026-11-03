@@ -1,0 +1,51 @@
+{
+  "updated_utc": "2026-10-28T00:00:01.073956+00:00",
+  "accepted_reviews": [
+    {
+      "path": "infrastructure/root-retained-target-review005.json",
+      "sha256": "c6a527350e38c53b61c71aa4241562006a05286cb163c06d25f0b73165a93551",
+      "accepted_case_rows": 51,
+      "zero_additional_named_native_fields_case_rows": 33
+    },
+    {
+      "path": "infrastructure/root-retained-target-environment003.json",
+      "sha256": "70fcb5953344648a722b3ad64f39b27cd886f06c644ff2a77ea8e6337ebb90ee",
+      "accepted_case_rows": 37,
+      "zero_additional_named_native_fields_case_rows": 5
+    }
+  ],
+  "input_current_sha256": "187c0cc1b3a4b65e2cafe1bdd944da0c6f08b3dc023ac1b011aea722420aa42d",
+  "outputs": [
+    {
+      "path": "infrastructure/pending-canonical-reconciliation-current.json",
+      "sha256": "9131c8e1e8d7656fab22fc6b16ac40e5f99a7a3c519098606120432a6eadd55e"
+    },
+    {
+      "path": "infrastructure/README.md",
+      "sha256": "3f7c19cc43df3a7f7ea0e860c314ed586a8175dd1d13f02caa6a6568d8f47391"
+    }
+  ],
+  "validation": {
+    "original_candidate_not_run_rows": 572,
+    "root_reviewed_case_role_rows": 389,
+    "accepted_nonindependent_accounting_rows": 154,
+    "retained_or_unresolved_case_rows_after_accounting": 418,
+    "remaining_rows_for_retained_target_role_review": 183,
+    "remaining_rows_by_owner": {
+      "actors": 5,
+      "equipment": 125,
+      "identity": 9,
+      "presentation": 44
+    },
+    "infrastructure_unreviewed_rows_outside_environment_assignment": 135,
+    "canonical_status_changes": 0,
+    "visual_results_added": 0,
+    "global_unique_unwitnessed_field_or_enum_denominator": null,
+    "active_environment_equipment_case_assignment": 48
+  },
+  "limits": [
+    "Root receipts005/ENV003 lack review_id fields; null is retained explicitly and receipt paths are the authority.",
+    "The slot addendum reuses eleven already accepted exact enum IDs and original scope; no new native visual result.",
+    "Content hashes and nontransmitted policy routing are not extra native field words; all underlying children remain."
+  ]
+}

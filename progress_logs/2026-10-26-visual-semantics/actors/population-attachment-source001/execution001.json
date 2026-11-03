@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "/usr/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-population-attachment-witness001/overlay001.json",
+    "./v2/internal/bap",
+    "-run",
+    "^TestVisualPopulationAttachmentWitness001$",
+    "-count=1",
+    "-timeout=90s",
+    "-v"
+  ],
+  "cwd": "/tmp/d1-general-vault-take001/combined-private-source004",
+  "env": {
+    "GOMAXPROCS": "2",
+    "VISUAL_POPULATION_ATTACHMENT_OUTPUT": "/tmp/d1-population-attachment-witness001/actual-records001.jsonl"
+  },
+  "started_unix": 1793477137.018469,
+  "helper_sha256": "ff64bd223dc760a2c8b4fa6b29bf44624e00aaee7864708d052867a18eff6fa9",
+  "exit_code": 1,
+  "finished_unix": 1793477140.10814,
+  "stdout_sha256": "dafe807c72627f4e047af191d51f577cfd7771405eaa035665073c7f926052df",
+  "record_count": 0,
+  "labels": [],
+  "failure_lines": [
+    "/tmp/d1-population-attachment-witness001/overlay-files/v2/internal/bap/visual_population_attachment_witness001_test.go:51:53: state.AIObjective.Variant undefined (type *SensorReference has no field or method Variant)",
+    "/tmp/d1-population-attachment-witness001/overlay-files/v2/internal/bap/visual_population_attachment_witness001_test.go:57:63: state.AIObjective.Key undefined (type *SensorReference has no field or method Key)"
+  ]
+}

@@ -1,0 +1,1099 @@
+{
+  "review_id": "actors-mission-common-source-001",
+  "input": "progress_logs/2026-10-26-visual-semantics/presentation/mission-common-source-review-001.json",
+  "input_sha256": "15248784936a7b622b7ef9037a9652df33b79cbcf7a5654a55fb547ae8e1f12f",
+  "source_file": "v2/internal/game/scripts/mission_common.js",
+  "source_sha256": "c7673b325c2a608a5f1e8c60aff9d7cd2a955fdab96453c38267f62c2212840d",
+  "reviewed_lines": "Whole 271-line mission_common.js plus squad population and checkpoint producers.",
+  "source_cases": [
+    {
+      "id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "canonical_scenarios": [
+        "solo_wipe_policy"
+      ],
+      "meaning": "Qualified death, retry and cancellation select an owned scene reconstruction. Scene/index identify content; phase and epoch bind the current occurrence; explicit checkpoint permission overrides legacy solo/team fallback. Derived interruption and pending target caches are bookkeeping for that policy.",
+      "source_consumers": [
+        "v2/internal/bap/mission_player_lifecycle.go:281",
+        "v2/internal/bap/mission_checkpoint_target.go",
+        "v2/internal/game/scripts/mission_common.js:53"
+      ],
+      "native_requirement": "Underlying admitted player death/respawn and checkpoint reconstruction need their existing lifecycle scenario. No extra trial is inferred for each cached wrapper or content locator.",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "actors::source.mission_common.squad_quota_observation",
+      "classification": "source_policy_alias",
+      "canonical_scenarios": [
+        "squad_population",
+        "squad_generation"
+      ],
+      "meaning": "Native generation and per-template consumed quota are paired with published authority generation and requested quota. A clear requires exhausted positive demand in the same acknowledged generation. It does not count kills or instantaneous visible actors.",
+      "source_consumers": [
+        "v2/internal/bap/squad_population.go:6",
+        "v2/internal/game/scripts/mission_common.js:207"
+      ],
+      "native_requirement": "Keep current F1 quota/lifecycle results scoped; consumed-by-template exhaustion and earning gates remain separate from those accepted cases.",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "actors::source.mission_common.squad_population_observation",
+      "classification": "source_policy_alias",
+      "canonical_scenarios": [
+        "squad_population"
+      ],
+      "meaning": "Legacy sparse state and native reference-filtered member-count observations feed caller-selected presence and depletion predicates. devilsSquadStateData copies sparse native field 3 into event.memberCount; the quota adapter exposes the same scalar as referenceMatchedMemberCount. The native predicate is documented by SquadSenseState.ReferenceMatchedMemberCount and 0021c20c. It is not the total rendered population. The legacy use of raw state 4 and state 2 as clear witnesses remains an unresolved policy assumption because native field 7 is aggregated AlertState.",
+      "source_consumers": [
+        "v2/internal/game/scripts/mission_common.js:240",
+        "v2/internal/bap/devils_lair_squad_data.go:3",
+        "v2/internal/bap/squad_population.go:33",
+        "v2/internal/bap/squad_sense.go:17"
+      ],
+      "native_requirement": "A source-qualified state/count consumer and visible actor context are needed before any visual acceptance. The exact field-3 producer is shared by the legacy alias and current reference-filtered name; neither is accepted from the quota category-0 trial.",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "actors::source.mission_common.squad_observation_caches",
+      "classification": "supporting_lifecycle_bookkeeping",
+      "canonical_scenarios": [
+        "squad_population",
+        "solo_wipe_policy"
+      ],
+      "meaning": "Sequence comparisons reject stale observations. Active/cleared/saved-clear flags retain or reopen an earned policy witness across interruption. Dynamic earnedField keys are caller-owned script state, not additional native fields.",
+      "source_consumers": [
+        "v2/internal/game/scripts/mission_common.js:183"
+      ],
+      "native_requirement": "Wrappers refer to the underlying current-generation squad and checkpoint policies; they do not introduce independent visual controls.",
+      "live_status": "excluded_as_standalone_visual_parameter"
+    }
+  ],
+  "groups": [
+    {
+      "id": "jsc_075c00b194979b6ada446ea5",
+      "binding": "event.checkpointWipe",
+      "name": null,
+      "occurrence_lines": [
+        54,
+        63,
+        111
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_39229b00f47b73b7edfe74d3",
+      "binding": "event.checkpointWipe",
+      "name": "checkpointWipe",
+      "occurrence_lines": [
+        54,
+        63,
+        111
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_c86003f48b80d462f5d07207",
+      "binding": "event.checkpointTarget",
+      "name": "checkpointTarget",
+      "occurrence_lines": [
+        54,
+        55
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_1cd7f97217344e469583e22c",
+      "binding": "target.scene",
+      "name": "scene",
+      "occurrence_lines": [
+        56,
+        71,
+        77
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_f48529e4a63d9cc6f2c35072",
+      "binding": "target.index",
+      "name": "index",
+      "occurrence_lines": [
+        57,
+        78
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_855fe8f2c77fca944ee3b25d",
+      "binding": "target.index",
+      "name": null,
+      "occurrence_lines": [
+        57
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_cfddf54f69847417090d48af",
+      "binding": "target.epoch",
+      "name": "epoch",
+      "occurrence_lines": [
+        58,
+        59,
+        70,
+        78
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_f68ccbbf9e78a3da46c022d1",
+      "binding": "target.epoch",
+      "name": null,
+      "occurrence_lines": [
+        58
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_ff43107746f1c931577d032b",
+      "binding": "target.phase",
+      "name": "phase",
+      "occurrence_lines": [
+        59,
+        71,
+        77
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_1b84e09a1e656e23c35acf6a",
+      "binding": "state.phase",
+      "name": "phase",
+      "occurrence_lines": [
+        59,
+        71
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_76ae3d2277cc2af3077a7d78",
+      "binding": "state.sceneEpoch",
+      "name": "sceneEpoch",
+      "occurrence_lines": [
+        59,
+        70,
+        86,
+        103
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_5a3c47316d24cd88c1ddb633",
+      "binding": "this.checkpointEventTarget",
+      "name": "checkpointEventTarget",
+      "occurrence_lines": [
+        65,
+        75
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_0e665a693859c0a05d8f28db",
+      "binding": "incoming.scene",
+      "name": "scene",
+      "occurrence_lines": [
+        66
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_6f6285ac61a732ca598468a2",
+      "binding": "state.checkpointTarget",
+      "name": "checkpointTarget",
+      "occurrence_lines": [
+        68,
+        77,
+        84,
+        90,
+        91,
+        95,
+        96,
+        102,
+        104
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_4c57b63a3ee18dceeab748ea",
+      "binding": "state.scene",
+      "name": "scene",
+      "occurrence_lines": [
+        69,
+        90
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_5224f6fa7103d83201ea701b",
+      "binding": "state.checkpointRequired",
+      "name": null,
+      "occurrence_lines": [
+        71,
+        99
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_cbacc76cadf452db603b0094",
+      "binding": "state.checkpointRequired",
+      "name": "checkpointRequired",
+      "occurrence_lines": [
+        71,
+        99
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_a099a8d0b90f42adf81270d5",
+      "binding": "state.checkpointTarget.scene",
+      "name": "scene",
+      "occurrence_lines": [
+        77
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_a8ed2265732dedce14dea1dc",
+      "binding": "state.checkpointTarget.phase",
+      "name": "phase",
+      "occurrence_lines": [
+        77
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_5e48ea21e1cc0fc0f5730d2c",
+      "binding": "state.checkpointTarget.index",
+      "name": "index",
+      "occurrence_lines": [
+        78
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_258e18a528e34d530696714e",
+      "binding": "state.checkpointTarget.epoch",
+      "name": "epoch",
+      "occurrence_lines": [
+        78
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_d93c0ef2fb9bc8985be978c1",
+      "binding": "state.interrupted",
+      "name": null,
+      "occurrence_lines": [
+        80,
+        99
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_cc1593d27551e92833dbbd19",
+      "binding": "state.interrupted",
+      "name": "interrupted",
+      "occurrence_lines": [
+        80,
+        85,
+        99
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_62462cba95dd534faec1645d",
+      "binding": "event.scene",
+      "name": "scene",
+      "occurrence_lines": [
+        85,
+        103
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_a9bfe3d875d33ae945fd018b",
+      "binding": "this.checkpointScene",
+      "name": "checkpointScene",
+      "occurrence_lines": [
+        85,
+        103
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_cea7ed617062a0e6c55d6f34",
+      "binding": "event.epoch",
+      "name": "epoch",
+      "occurrence_lines": [
+        86,
+        103
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_697ee36e41270cd8d6012ba6",
+      "binding": "state.checkpointTarget.scene",
+      "name": "scene",
+      "occurrence_lines": [
+        90
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_152a0c191652bb4e95d051c6",
+      "binding": "event.checkpointCancelled",
+      "name": null,
+      "occurrence_lines": [
+        102
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_e2c7cd0223e935e18341d34f",
+      "binding": "event.checkpointCancelled",
+      "name": "checkpointCancelled",
+      "occurrence_lines": [
+        102
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_e85306f692e31b8068d9e095",
+      "binding": "event.solo",
+      "name": null,
+      "occurrence_lines": [
+        114
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_019941ede4d14b14f861a411",
+      "binding": "event.solo",
+      "name": "solo",
+      "occurrence_lines": [
+        114
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_a9522425e5fe56a49e225283",
+      "binding": "event.teamWipe",
+      "name": null,
+      "occurrence_lines": [
+        114
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_bc365cbaef022b4bfdc45463",
+      "binding": "event.teamWipe",
+      "name": "teamWipe",
+      "occurrence_lines": [
+        114
+      ],
+      "source_case_id": "actors::source.mission_common.checkpoint_scope",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_620459fbf8e0a8c58ddaa13b",
+      "binding": "previous.sequence",
+      "name": "sequence",
+      "occurrence_lines": [
+        184
+      ],
+      "source_case_id": "actors::source.mission_common.squad_observation_caches",
+      "classification": "supporting_lifecycle_bookkeeping",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "excluded_as_standalone_visual_parameter"
+    },
+    {
+      "id": "jsc_bd3d29bd32447742dfebd0fb",
+      "binding": "this.newerSequence",
+      "name": "newerSequence",
+      "occurrence_lines": [
+        187,
+        215
+      ],
+      "source_case_id": "actors::source.mission_common.squad_observation_caches",
+      "classification": "supporting_lifecycle_bookkeeping",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "excluded_as_standalone_visual_parameter"
+    },
+    {
+      "id": "jsc_9a6073258eede0256f9af5c3",
+      "binding": "event.sequence",
+      "name": "sequence",
+      "occurrence_lines": [
+        187,
+        188,
+        210,
+        215,
+        216
+      ],
+      "source_case_id": "actors::source.mission_common.squad_observation_caches",
+      "classification": "supporting_lifecycle_bookkeeping",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "excluded_as_standalone_visual_parameter"
+    },
+    {
+      "id": "jsc_0c947332d5fc4a5851c75344",
+      "binding": "squad.sequence",
+      "name": "sequence",
+      "occurrence_lines": [
+        188,
+        216
+      ],
+      "source_case_id": "actors::source.mission_common.squad_observation_caches",
+      "classification": "supporting_lifecycle_bookkeeping",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "excluded_as_standalone_visual_parameter"
+    },
+    {
+      "id": "jsc_ca159dea9e1b50cf0e270d9e",
+      "binding": "squad.state",
+      "name": "state",
+      "occurrence_lines": [
+        189,
+        194,
+        200
+      ],
+      "source_case_id": "actors::source.mission_common.squad_observation_caches",
+      "classification": "supporting_lifecycle_bookkeeping",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "excluded_as_standalone_visual_parameter"
+    },
+    {
+      "id": "jsc_1af839cc1dadb61a0e361de3",
+      "binding": "event.state",
+      "name": "state",
+      "occurrence_lines": [
+        189,
+        233,
+        237,
+        243,
+        253,
+        257,
+        268
+      ],
+      "source_case_id": "actors::source.mission_common.squad_population_observation",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_efccbbad68422bf6180f18db",
+      "binding": "squad.{dynamic}",
+      "name": "{dynamic}",
+      "occurrence_lines": [
+        193,
+        199,
+        235
+      ],
+      "source_case_id": "actors::source.mission_common.squad_observation_caches",
+      "classification": "supporting_lifecycle_bookkeeping",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "excluded_as_standalone_visual_parameter"
+    },
+    {
+      "id": "jsc_2fb47765983b9ddf7f02027e",
+      "binding": "squad.active",
+      "name": "active",
+      "occurrence_lines": [
+        193,
+        195,
+        199,
+        200,
+        234,
+        237,
+        245,
+        254,
+        259,
+        260,
+        268
+      ],
+      "source_case_id": "actors::source.mission_common.squad_observation_caches",
+      "classification": "supporting_lifecycle_bookkeeping",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "excluded_as_standalone_visual_parameter"
+    },
+    {
+      "id": "jsc_26d9978e27dcea7a1c2cfed3",
+      "binding": "squad.cleared",
+      "name": "cleared",
+      "occurrence_lines": [
+        193,
+        194,
+        196,
+        200,
+        237,
+        244,
+        268
+      ],
+      "source_case_id": "actors::source.mission_common.squad_observation_caches",
+      "classification": "supporting_lifecycle_bookkeeping",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "excluded_as_standalone_visual_parameter"
+    },
+    {
+      "id": "jsc_9debff5442108c6a09565b3f",
+      "binding": "squad.state",
+      "name": null,
+      "occurrence_lines": [
+        194
+      ],
+      "source_case_id": "actors::source.mission_common.squad_observation_caches",
+      "classification": "supporting_lifecycle_bookkeeping",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "excluded_as_standalone_visual_parameter"
+    },
+    {
+      "id": "jsc_4787af1a93e1678bc7145360",
+      "binding": "squad.active",
+      "name": null,
+      "occurrence_lines": [
+        195,
+        234,
+        245,
+        254,
+        260
+      ],
+      "source_case_id": "actors::source.mission_common.squad_observation_caches",
+      "classification": "supporting_lifecycle_bookkeeping",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "excluded_as_standalone_visual_parameter"
+    },
+    {
+      "id": "jsc_32febb01b4e17aa961c813a6",
+      "binding": "squad.cleared",
+      "name": null,
+      "occurrence_lines": [
+        196
+      ],
+      "source_case_id": "actors::source.mission_common.squad_observation_caches",
+      "classification": "supporting_lifecycle_bookkeeping",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "excluded_as_standalone_visual_parameter"
+    },
+    {
+      "id": "jsc_0487569fd8e955808ab042a8",
+      "binding": "squad.state",
+      "name": null,
+      "occurrence_lines": [
+        200
+      ],
+      "source_case_id": "actors::source.mission_common.squad_observation_caches",
+      "classification": "supporting_lifecycle_bookkeeping",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "excluded_as_standalone_visual_parameter"
+    },
+    {
+      "id": "jsc_f8a0671d8500df93e20e87eb",
+      "binding": "event.sequence",
+      "name": null,
+      "occurrence_lines": [
+        210
+      ],
+      "source_case_id": "actors::source.mission_common.squad_observation_caches",
+      "classification": "supporting_lifecycle_bookkeeping",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "excluded_as_standalone_visual_parameter"
+    },
+    {
+      "id": "jsc_0cb47516a506b4bf5399f203",
+      "binding": "event.authorityGeneration",
+      "name": "authorityGeneration",
+      "occurrence_lines": [
+        211,
+        217,
+        218,
+        224,
+        225,
+        229
+      ],
+      "source_case_id": "actors::source.mission_common.squad_quota_observation",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_f86321419999e7a9e8206795",
+      "binding": "event.quota",
+      "name": "quota",
+      "occurrence_lines": [
+        211,
+        212,
+        227,
+        228
+      ],
+      "source_case_id": "actors::source.mission_common.squad_quota_observation",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_f995bfb85616b055a430dc56",
+      "binding": "event.generation",
+      "name": "generation",
+      "occurrence_lines": [
+        213,
+        223
+      ],
+      "source_case_id": "actors::source.mission_common.squad_quota_observation",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_6ad4385e2f1869c219527244",
+      "binding": "event.consumedByTemplate",
+      "name": "consumedByTemplate",
+      "occurrence_lines": [
+        214,
+        226
+      ],
+      "source_case_id": "actors::source.mission_common.squad_quota_observation",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_cc420edc43a00b95f9ac1f90",
+      "binding": "squad.authorityGeneration",
+      "name": "authorityGeneration",
+      "occurrence_lines": [
+        217,
+        218
+      ],
+      "source_case_id": "actors::source.mission_common.squad_quota_observation",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_74a14f6348afc833224a28ee",
+      "binding": "squad.generation",
+      "name": "generation",
+      "occurrence_lines": [
+        219,
+        223,
+        224
+      ],
+      "source_case_id": "actors::source.mission_common.squad_quota_observation",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_49079f4714d8881f20d7afef",
+      "binding": "squad.consumedByTemplate",
+      "name": "consumedByTemplate",
+      "occurrence_lines": [
+        220,
+        226,
+        227,
+        228
+      ],
+      "source_case_id": "actors::source.mission_common.squad_quota_observation",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_cb6e72e58b80e9a41fcb5a48",
+      "binding": "squad.completedGeneration",
+      "name": "completedGeneration",
+      "occurrence_lines": [
+        221,
+        225,
+        229
+      ],
+      "source_case_id": "actors::source.mission_common.squad_quota_observation",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_5e51b24c311f8ceea0663449",
+      "binding": "squad.consumedByTemplate.{dynamic}",
+      "name": "{dynamic}",
+      "occurrence_lines": [
+        228
+      ],
+      "source_case_id": "actors::source.mission_common.squad_quota_observation",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_d618e59b2c53952982206471",
+      "binding": "event.state",
+      "name": null,
+      "occurrence_lines": [
+        233,
+        237,
+        243,
+        253,
+        257,
+        268
+      ],
+      "source_case_id": "actors::source.mission_common.squad_population_observation",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_3dc4d4f613a66d1e11b261ee",
+      "binding": "squad.{dynamic}",
+      "name": null,
+      "occurrence_lines": [
+        235
+      ],
+      "source_case_id": "actors::source.mission_common.squad_observation_caches",
+      "classification": "supporting_lifecycle_bookkeeping",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "excluded_as_standalone_visual_parameter"
+    },
+    {
+      "id": "jsc_d879f902c32b31d6f5994957",
+      "binding": "policy.reopenOnPresence",
+      "name": "reopenOnPresence",
+      "occurrence_lines": [
+        244
+      ],
+      "source_case_id": "actors::source.mission_common.squad_population_observation",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_ae06b141252ed2165fde49a2",
+      "binding": "squad.savedClear",
+      "name": "savedClear",
+      "occurrence_lines": [
+        244,
+        246,
+        255,
+        261
+      ],
+      "source_case_id": "actors::source.mission_common.squad_population_observation",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_ee9896354c8ce06b1a80edbd",
+      "binding": "squad.savedClear",
+      "name": null,
+      "occurrence_lines": [
+        246,
+        255,
+        261
+      ],
+      "source_case_id": "actors::source.mission_common.squad_population_observation",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_a1fc125b095069a62ffedd3a",
+      "binding": "squad.memberCount",
+      "name": "memberCount",
+      "occurrence_lines": [
+        247,
+        252,
+        258,
+        264,
+        267,
+        269
+      ],
+      "source_case_id": "actors::source.mission_common.squad_population_observation",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_6f926d95ba14b74e4337213b",
+      "binding": "squad.populationWitness",
+      "name": "populationWitness",
+      "occurrence_lines": [
+        248,
+        256,
+        259,
+        263,
+        269
+      ],
+      "source_case_id": "actors::source.mission_common.squad_population_observation",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_83eb4b4474cad64759c21ade",
+      "binding": "policy.trackEveryCount",
+      "name": "trackEveryCount",
+      "occurrence_lines": [
+        252,
+        258,
+        263,
+        267
+      ],
+      "source_case_id": "actors::source.mission_common.squad_population_observation",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_db9baa2dbb6e0189241a0e43",
+      "binding": "event.memberCount",
+      "name": "memberCount",
+      "occurrence_lines": [
+        252,
+        258,
+        263,
+        264
+      ],
+      "source_case_id": "actors::source.mission_common.squad_population_observation",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_c2664c742ead3437956ec308",
+      "binding": "squad.populationWitness",
+      "name": null,
+      "occurrence_lines": [
+        256,
+        259
+      ],
+      "source_case_id": "actors::source.mission_common.squad_population_observation",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_dc8e25fe5cc6f9b3ca2e1e59",
+      "binding": "policy.positiveState3",
+      "name": "positiveState3",
+      "occurrence_lines": [
+        257
+      ],
+      "source_case_id": "actors::source.mission_common.squad_population_observation",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    },
+    {
+      "id": "jsc_460d4e1fd9cd147e9f831e4d",
+      "binding": "squad.memberCount",
+      "name": null,
+      "occurrence_lines": [
+        267,
+        269
+      ],
+      "source_case_id": "actors::source.mission_common.squad_population_observation",
+      "classification": "source_policy_alias",
+      "standalone_native_case_added": false,
+      "source_claim_status": "whole_file_and_producer_reviewed",
+      "live_status": "not_promoted"
+    }
+  ],
+  "limits": [
+    "No F32 Phase/HUD alias.",
+    "No new native or enum acceptance.",
+    "Checkpoint target scene/index values remain content locators.",
+    "Current F1 quota/lifecycle cases do not prove legacy filtered memberCount or consumed quota earning."
+  ],
+  "unresolved_native_policy_questions": [
+    {
+      "id": "actors::source.legacy_alert_state_clear_policy",
+      "question": "Current SquadSenseState documents native field 7 as aggregated AlertState, but legacy observeSimpleClear/observePopulationClear use raw state transitions 4 to 2 as presence and clear witnesses. Which current callers retain independently captured policy evidence, and which still assume a population lifecycle meaning?",
+      "status": "bounded_live_caller_trace_pending_after_F2_fixture_qualification",
+      "source_refs": [
+        "v2/internal/bap/squad_sense.go:19",
+        "v2/internal/bap/devils_lair_squad_data.go:6",
+        "v2/internal/game/scripts/mission_common.js:232",
+        "v2/internal/game/scripts/mission_common.js:240"
+      ],
+      "limit": "Source alias review does not validate these clear predicates or establish that a route is broken. No mission policy change."
+    }
+  ],
+  "legacy_alert_clear_audit": {
+    "path": "legacy-alert-clear-audit.json",
+    "case_id": "actors::source.legacy_alert_state_clear_policy",
+    "common_helper_calls": 6,
+    "additional_direct_equivalents": 2,
+    "status": "unresolved_no_runtime_promotion"
+  }
+}

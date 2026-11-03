@@ -1,0 +1,32 @@
+{
+  "status": "root286_one_new_owner_and_root169_one_missed_owner_repair_integrated",
+  "owner_inventory": "environment/inventory.json",
+  "changes": [
+    {
+      "pointer": "/production_fields/159",
+      "case_id": "environment::ENV.FIELD.ActivityClockReference.WorldID",
+      "source_id": "sym_3b0131589f406fd84c484d14",
+      "root_review_id": "root-world-reference-visible029",
+      "root_review_line": 286,
+      "status": "verified-observational",
+      "new_coverage": true
+    },
+    {
+      "pointer": "/production_fields/158",
+      "case_id": "environment::ENV.FIELD.ActivityClockReference.Ticks",
+      "source_id": "sym_f0ab674d964f5c969dbc98c0",
+      "root_review_id": "root-presentation-summary-clock001",
+      "root_review_line": 169,
+      "status": "verified-observational",
+      "new_coverage": false,
+      "repair_only": true
+    }
+  ],
+  "before_sha256": "e8745d78a854cedc0cd8a90d6df4ea95d0564f393383831f6f2e28ec34fb5e6c",
+  "after_sha256": "a8f7151d2ec8e9d48e17f009ff0f3be211ad35f2427fceccaaa201e33eb669d7",
+  "all_other_rows_and_sections_held": true,
+  "original_review_scope_limits_and_evidence_retained": true,
+  "ledger_edited": false,
+  "master_refresh_run": false,
+  "commit_or_push": false
+}

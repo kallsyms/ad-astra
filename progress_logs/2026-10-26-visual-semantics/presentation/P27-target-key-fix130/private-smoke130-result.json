@@ -1,0 +1,25 @@
+{
+  "label": "private-smoke130",
+  "argv": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "-timeout",
+    "30m",
+    "./v2/internal/bap",
+    "-run",
+    "TestP27Resource6SubjectLiteralAndOrdinaryNamesHeld",
+    "-count=1",
+    "-json"
+  ],
+  "cwd": "/tmp/d1-presentation-resource-details032/production073",
+  "env": {
+    "GOMAXPROCS": "2",
+    "GOFLAGS": "-p=2 -overlay=/tmp/d1-presentation-resource-details032/target-key130/private-overlay130.json"
+  },
+  "start_unix": 1793528838.6241097,
+  "end_unix": 1793528882.582292,
+  "exit_code": 0,
+  "log_sha256": "2667b1c460b96826e502c45089667ae5ac57bb1608bc412a948fcce57fc69fa1"
+}

@@ -1,0 +1,37 @@
+{
+  "id": "passenger-reference-integration423",
+  "authorization": "Root accepted422 narrow naming/source clarification; actor owner confirmed no writer and exact161/164 lease coordinated.",
+  "files": {
+    "progress_logs/2026-10-26-visual-semantics/actors/inventory.json": {
+      "before_sha256": "c21ed2c2e48fc2b8769ab6f696604ae65b3afcbe3ac3ac21f479e3730668f015",
+      "after_sha256": "5f3a9cd6c8f4069bac806b01c50c464a3ef63859a0a87312f42a2b836b9264f1",
+      "scope": "Only fields161/164 claimed_meaning plus prior-claim/source-role clarification metadata; all N/status/history/classification/IDs and every other row/section deep-held."
+    },
+    "v2/internal/bap/passenger_sensor_state.go": {
+      "before_sha256": "a4dfb932796f299f115155a1939b3854e8b2458b8c085f4b8643f3edd0abda6f",
+      "after_sha256": "617a6a51bac079ebc49be9c81316a6e860d1e7ab8bf5ba82465233673ee1d7b7",
+      "scope": "Comments only beside the two generic Actor members; Unknown00 and all executable/wire/API tokens held.",
+      "normalized_code_sha256": "7f4ad37cdb6a7fdbe8216a4c35c397204284abbe37e224e97c3bd7bcf08c4c6b"
+    }
+  },
+  "accepted_source": {
+    "path": "identity/passenger-reference-role422-proposal.json",
+    "sha256": "342a4a379bcedf13f9d7647961b860e828fe46b171464d49aff47881eace55f4"
+  },
+  "comment_patch": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/passenger-reference-comment423.diff",
+    "sha256": "994e7d489de688d7cdd38a17a9f710505159611b1acb8ff950dc81bf0f95a9d6"
+  },
+  "validation": [
+    "Exact two-row deep comparison; every prior key except current claimed_meaning retained verbatim in those rows.",
+    "All non-comment, non-whitespace Go bytes identical; gofmt applied; focused git diff --check clean.",
+    "No code behavior changed, so no Go tests/build or runtime required."
+  ],
+  "preserved": [
+    "Generic Actor spelling and Unknown00",
+    "Current N/statuses/source classifications/IDs/history",
+    "F2 cohort/Generation17, Guardian joint125 and all sibling scopes",
+    "No root ledger/master/census edit or grade promotion"
+  ],
+  "lease": "Released after receipt."
+}

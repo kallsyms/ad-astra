@@ -1,0 +1,697 @@
+{
+  "mapping_id": "environment-director-type-evidence-001",
+  "created_utc": "2026-10-27T17:11:55.424800+00:00",
+  "owner": "environment",
+  "canonical_owner": "presentation",
+  "purpose": "Existing original visual/native evidence for every one of the nine named Director ActivityType values; no new runtime.",
+  "review_status": "proposed; root review required before status integration",
+  "source_review_context": {
+    "root_scope_ledger_after_acceptance": 1765,
+    "accepted_37_source_proposals": {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/source-association-001-proposals.jsonl",
+      "bytes": 63347,
+      "sha256": "e808d203a49e9411e6d4ab8a54208fe1ea2feebb7afd840c762503f790992a1e"
+    },
+    "root_correction": "DirectorSelection.ActivityType and all nine named constants remain lane. Original source-association classification remains descriptive support, not exclusion or enum verification."
+  },
+  "counts": {
+    "named_values": 9,
+    "current_audit_original_associations": 5,
+    "historical_original_associations": 2,
+    "unwitnessed_in_reviewed_set": 2,
+    "fresh_runs": 0,
+    "new_canonical_cases": 0
+  },
+  "source_contracts": [
+    {
+      "path": "v2/internal/bap/director_selection.go",
+      "bytes": 4469,
+      "sha256": "75f7d9796d02e896577995b4b7dadd1c4efde93cf4fbb3c3b608ae1e066e378b",
+      "role": "ActivityHash field1/ActivityType field2; both nonzero uint32 varints; nine named category constants; parser accepts other nonzero uint32 categories."
+    },
+    {
+      "path": "v2/internal/bap/packets.go",
+      "bytes": 31517,
+      "sha256": "8862ba85bce35b2413137216187e34e1e237f9424841b9d8ef5ab03cedb2f2a5",
+      "role": "C2A outer subtype field2=4 and bytes field11 are the native Director selection; token field3 is separate."
+    },
+    {
+      "path": "tools/analyze_bap_activity_launches.py",
+      "bytes": 9159,
+      "sha256": "7009293390a4ee21ea20c9daa37ee76457fd1dee9a53e073c6a4e714758405bd",
+      "role": "Existing parse_proto_fields decoder consumes every outer/inner byte, rejecting truncated or unsupported protobuf fields."
+    }
+  ],
+  "reader": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/director-type-evidence-reader-001.py",
+    "sha256": "b07e6d5204cd3da962ac36fa4bd0611b76a3e6d9194299b6cb77cbef82cca7c7",
+    "frozen_import": "/tmp/d1-visual-semantics-20261026/source/tools/analyze_bap_activity_launches.py",
+    "frozen_import_sha256": "7009293390a4ee21ea20c9daa37ee76457fd1dee9a53e073c6a4e714758405bd",
+    "scope": "Read-only offline C2A subtype4. Full protobuf consumption and exact fields1/2; successful same-connection/context C2B status00c8 retained as supporting response evidence, not visible proof."
+  },
+  "cases": [
+    {
+      "canonical_case_id": "presentation::DirectorSelection.ActivityType=1686739444",
+      "field_case_id": "presentation::DirectorSelection.ActivityType",
+      "source_ids": [
+        "sym_973c311e00fb0224865c70a0",
+        "sym_7ff2802b92be047360ba495a"
+      ],
+      "name": "Story",
+      "value": 1686739444,
+      "value_hex": "648999f4",
+      "source_classification": "lane",
+      "canonical_status_change": "none; pending root review of this evidence mapping",
+      "evidence_status": "proposed-scoped-observational-association",
+      "decoded_evidence": {
+        "path": "progress_logs/2026-10-26-visual-semantics/environment/director-type-evidence-001/story.json",
+        "bytes": 1092,
+        "sha256": "a227c42a99520d15189175dbcd0afa601c48dcfe8164d02de117a09e495005e5"
+      },
+      "original_trace": {
+        "host": "epyc2",
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/server/closed/decrypted_bap.jsonl",
+        "bytes": 1082634,
+        "sha256": "0a60126eff6ba5070b1a9ab5b3f15cbd21d3d137918c555eb93a9b9ff7c80727"
+      },
+      "native_selection": {
+        "frame": 184,
+        "connection": 0,
+        "context": 87,
+        "frame_ts": 1793099092.6281407,
+        "outer_payload_bytes": 29,
+        "outer_payload_sha256": "b852a8ab8a0c812376ce1c84a928152bd6e084e2107dbf58b5bbb8181cd96bc9",
+        "subtype": 4,
+        "selection_raw_hex": "08c395f3cf0b10f4b3a6a406",
+        "ActivityHash": 3120351939,
+        "ActivityHash_hex": "b9fccac3",
+        "ActivityType": 1686739444,
+        "ActivityType_hex": "648999f4",
+        "matching_response": {
+          "frame": 187,
+          "frame_ts": 1793099092.640842,
+          "status_prefix_hex": "00c8",
+          "payload_sha256": "a15631bc276217bc6d9c3fb73d59c3ed01f04a210dcd5a1c6af02b70ce4fe9e6"
+        }
+      },
+      "original_visuals": [
+        {
+          "host": "epyc2",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/restoration-hover-001.png",
+          "bytes": 1147867,
+          "sha256": "ac1180d9726f9154f03712e0d169b8da7e41dca7aebbf3e786d4a926f4b07a0a",
+          "observed_content": "RESTORATION; Level 2 Story; Normal; Resume/Restart card."
+        },
+        {
+          "host": "epyc2",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-sequence-001/client/arrival-001.png",
+          "bytes": 1106381,
+          "sha256": "f2e095ce6bde3ec27a5cc44d6692c05b806737e60a0549eb0d9ca1e56702fdb1",
+          "observed_content": "Same-run ordinary Restoration arrival; supports admission, not category-only causality."
+        }
+      ],
+      "provenance": {
+        "basis": "current-audit",
+        "server_binary_sha256": "b742a082ef237b651ba70f407040b03b0f84c484802cdeecd93bdbda932567ac",
+        "source_context": "Frozen c3fa baseline plus approved private cinematic-v5 probe; Director category unchanged.",
+        "fixture": "Owned disposable research character; disclosed unearned Restoration access slots42/527; no completion/reward claim.",
+        "context_receipts": [
+          "progress_logs/2026-10-26-visual-semantics/environment/p08-root-review-bundle.json"
+        ],
+        "limit": "Observed ordinary card and admission. Source/Args/sequence controls from the later block do not establish category-only behavior."
+      },
+      "claim": "This native category value was selected together with the recorded activity hash, acknowledged on the same connection/context, and followed the same-run visible activity/film path. ActivityHash is a covariate; no category-only causality is claimed."
+    },
+    {
+      "canonical_case_id": "presentation::DirectorSelection.ActivityType=1589650888",
+      "field_case_id": "presentation::DirectorSelection.ActivityType",
+      "source_ids": [
+        "sym_89c392bd56645c6348e3f6bb",
+        "sym_7ff2802b92be047360ba495a"
+      ],
+      "name": "Social",
+      "value": 1589650888,
+      "value_hex": "5ec025c8",
+      "source_classification": "lane",
+      "canonical_status_change": "none; pending root review of this evidence mapping",
+      "evidence_status": "proposed-scoped-observational-association",
+      "decoded_evidence": {
+        "path": "progress_logs/2026-10-26-visual-semantics/environment/director-type-evidence-001/social.json",
+        "bytes": 1104,
+        "sha256": "913903e4ba67bdc294df3b2e137d13cb5330582cc93c41c314354acabaca9368"
+      },
+      "original_trace": {
+        "host": "epyc2",
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-cold-001/A1/server/traces-run-001/decrypted_bap.jsonl",
+        "bytes": 350239,
+        "sha256": "d61d438186ae871a6d52e63e6b0fb41dfc11dc3ffef4eeaba2fcc86437278d8f"
+      },
+      "native_selection": {
+        "frame": 142,
+        "connection": 0,
+        "context": 67,
+        "frame_ts": 1793117047.038707,
+        "outer_payload_bytes": 28,
+        "outer_payload_sha256": "46d9d1e92e8b534b2d3aa19d9cf5fbb358c03344bd068fbbde94869bb7acfc7c",
+        "subtype": 4,
+        "selection_raw_hex": "08fbf5a0f90d10c8cb80f605",
+        "ActivityHash": 3743955707,
+        "ActivityHash_hex": "df283afb",
+        "ActivityType": 1589650888,
+        "ActivityType_hex": "5ec025c8",
+        "matching_response": {
+          "frame": 145,
+          "frame_ts": 1793117047.0426836,
+          "status_prefix_hex": "00c8",
+          "payload_sha256": "9e56cf357e32d0c04561f9e7624f45bc250e05e6224b99ac5494745fa3dbb34f"
+        }
+      },
+      "original_visuals": [
+        {
+          "host": "epyc2",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-cold-001/A1/client/tower-launch-hover-001.png",
+          "bytes": 879956,
+          "sha256": "07798e09f0b44b080cac030f814bdbda62fc34380d03ea94abb407f690974421",
+          "observed_content": "Tower/The Last City, Earth preview and Launch; tutorial partially occludes title."
+        },
+        {
+          "host": "epyc2",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/worldtime-cold-001/A1/client/qualified/view-10s.png",
+          "bytes": 1005057,
+          "sha256": "059adde02bc4d286203496503f940152ed04616b901f49b384420ea94edabf14",
+          "observed_content": "Same-run Tower Plaza and fixed-view native clock qualification; no literal Social caption claim."
+        }
+      ],
+      "provenance": {
+        "basis": "current-audit",
+        "server_binary_sha256": "58488626242a7ccd4debac3e05bd78cd46460321f103ed99ad96df775431385c",
+        "source_context": "Frozen c3fa baseline plus approved private cold-clock hook; A1 typed WorldServerTime set before initial publication; category unchanged.",
+        "fixture": "Owned stopped Tower baseline clone; no account/character/seed guest-memory edits.",
+        "context_receipts": [
+          "progress_logs/2026-10-26-visual-semantics/environment/worldtime-cold-root-review-bundle-001.json",
+          "progress_logs/2026-10-26-visual-semantics/environment/worldtime-cold-root-independent-review001.json"
+        ],
+        "limit": "Native Tower association only. Does not establish fireteam, matchmaking, activityPlayerEvent branch or literal Social text."
+      },
+      "claim": "This native category value was selected together with the recorded activity hash, acknowledged on the same connection/context, and followed the same-run visible activity/film path. ActivityHash is a covariate; no category-only causality is claimed."
+    },
+    {
+      "canonical_case_id": "presentation::DirectorSelection.ActivityType=4110605575",
+      "field_case_id": "presentation::DirectorSelection.ActivityType",
+      "source_ids": [
+        "sym_8289ec0fb678139832187f88",
+        "sym_7ff2802b92be047360ba495a"
+      ],
+      "name": "Strike",
+      "value": 4110605575,
+      "value_hex": "f502dd07",
+      "source_classification": "lane",
+      "canonical_status_change": "none; pending root review of this evidence mapping",
+      "evidence_status": "proposed-scoped-observational-association",
+      "decoded_evidence": {
+        "path": "progress_logs/2026-10-26-visual-semantics/environment/director-type-evidence-001/strike.json",
+        "bytes": 1092,
+        "sha256": "6080452f17645b15392661f60e8569d28dbcfb57e84b7d7827cc148e4b9f44e5"
+      },
+      "original_trace": {
+        "host": "epyc2",
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/server/traces-run-001/decrypted_bap.jsonl",
+        "bytes": 650940,
+        "sha256": "f320c1c440d4515ef09b30c32ca59c2f8b4f676dcc4e744f1bcdacf70361046e"
+      },
+      "native_selection": {
+        "frame": 130,
+        "connection": 0,
+        "context": 59,
+        "frame_ts": 1793104937.1533096,
+        "outer_payload_bytes": 27,
+        "outer_payload_sha256": "b9866c7c0e2096f89d6fb95c75473638225f6795fce063d592229c3c794f9082",
+        "subtype": 4,
+        "selection_raw_hex": "08bc94af101087ba8ba80f",
+        "ActivityHash": 34327100,
+        "ActivityHash_hex": "020bca3c",
+        "ActivityType": 4110605575,
+        "ActivityType_hex": "f502dd07",
+        "matching_response": {
+          "frame": 133,
+          "frame_ts": 1793104937.166984,
+          "status_prefix_hex": "00c8",
+          "payload_sha256": "a3d55d5c06a3acedb676251ca966791ff484afb5bdec0ad41bf3108e2ba0fa4e"
+        }
+      },
+      "original_visuals": [
+        {
+          "host": "epyc2",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/client/saber-launch-card-001.png",
+          "bytes": 876600,
+          "sha256": "128d44cf222478d236f15340dfc03f6915a79f4493fa40041b862cbbad8aae12",
+          "observed_content": "FALLEN S.A.B.E.R.; Level 36 Normal; ordinary direct node, title partially tutorial-occluded."
+        },
+        {
+          "host": "epyc2",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/p08-music-002/client/saber-world-gate-001.png",
+          "bytes": 689856,
+          "sha256": "b10b5a4a1e06eacbd2d5ec6c548dba2e01f0505050fec920b6e4016471aa48e3",
+          "observed_content": "Same-run safe initial SABER Shore, before combat; not Nightfall or playlist proof."
+        }
+      ],
+      "provenance": {
+        "basis": "current-audit",
+        "server_binary_sha256": "b742a082ef237b651ba70f407040b03b0f84c484802cdeecd93bdbda932567ac",
+        "source_context": "Frozen c3fa baseline plus approved private cinematic-v5 probe; Director category unchanged.",
+        "fixture": "Disclosed unearned offers222/223/248 and owned incomplete quest access for normal Level36 SABER; prior unrelated rows retained.",
+        "context_receipts": [
+          "progress_logs/2026-10-26-visual-semantics/environment/p08-f11-root-review-bundle-002.json"
+        ],
+        "limit": "Direct SABER only; no Nightfall/playlist, completion, matchmaking or modifier claim."
+      },
+      "claim": "This native category value was selected together with the recorded activity hash, acknowledged on the same connection/context, and followed the same-run visible activity/film path. ActivityHash is a covariate; no category-only causality is claimed."
+    },
+    {
+      "canonical_case_id": "presentation::DirectorSelection.ActivityType=2889152536",
+      "field_case_id": "presentation::DirectorSelection.ActivityType",
+      "source_ids": [
+        "sym_e4018355d74059e9b84404a6",
+        "sym_7ff2802b92be047360ba495a"
+      ],
+      "name": "StrikePlaylist",
+      "value": 2889152536,
+      "value_hex": "ac34f818",
+      "source_classification": "lane",
+      "canonical_status_change": "none; pending root review of this evidence mapping",
+      "evidence_status": "gap-not-run",
+      "visible_native_association": null,
+      "gap": "No original readable preview/admission/film witness paired with this exact native C2A value found in the bounded reviewed set. Catalog identities and source policy are supporting evidence only.",
+      "supporting_source": [
+        "notes/strike-reconstruction.md:46",
+        "captures/rpcs3/analysis/20261009-nightfall-review/focused-review.json",
+        "progress_logs/2026-10-09-heroic-strike-weekly-implementation.md"
+      ],
+      "next_boundary": "Qualify an ordinary valid unlocked native node and its preview/selection before any launch; no arbitrary type-only substitution, mission replay or policy bypass."
+    },
+    {
+      "canonical_case_id": "presentation::DirectorSelection.ActivityType=575572995",
+      "field_case_id": "presentation::DirectorSelection.ActivityType",
+      "source_ids": [
+        "sym_59af3bf9ce26a60f1a6eb68f",
+        "sym_7ff2802b92be047360ba495a"
+      ],
+      "name": "Nightfall",
+      "value": 575572995,
+      "value_hex": "224e8c03",
+      "source_classification": "lane",
+      "canonical_status_change": "none; pending root review of this evidence mapping",
+      "evidence_status": "gap-not-run",
+      "visible_native_association": null,
+      "gap": "No original readable preview/admission/film witness paired with this exact native C2A value found in the bounded reviewed set. Catalog identities and source policy are supporting evidence only.",
+      "supporting_source": [
+        "notes/strike-reconstruction.md:46",
+        "captures/rpcs3/analysis/20261009-nightfall-review/focused-review.json",
+        "progress_logs/2026-10-09-heroic-strike-weekly-implementation.md"
+      ],
+      "next_boundary": "Qualify an ordinary valid unlocked native node and its preview/selection before any launch; no arbitrary type-only substitution, mission replay or policy bypass."
+    },
+    {
+      "canonical_case_id": "presentation::DirectorSelection.ActivityType=1299744814",
+      "field_case_id": "presentation::DirectorSelection.ActivityType",
+      "source_ids": [
+        "sym_2fe1dc1be65b59f61569f203",
+        "sym_7ff2802b92be047360ba495a"
+      ],
+      "name": "Cinematic",
+      "value": 1299744814,
+      "value_hex": "4d78882e",
+      "source_classification": "lane",
+      "canonical_status_change": "none; pending root review of this evidence mapping",
+      "evidence_status": "proposed-scoped-observational-association",
+      "decoded_evidence": {
+        "path": "progress_logs/2026-10-26-visual-semantics/environment/director-type-evidence-001/cinematic.json",
+        "bytes": 1756,
+        "sha256": "7b60b1d1531c213da6fd3704a2faad6cf020d110c2560d3a8cbd60c1b1e1c027"
+      },
+      "original_trace": {
+        "host": "a3950x",
+        "path": "/home/nickgregory/d1-generated-acceptance-20260926/native-city-f-20261002/trial.jsonl",
+        "bytes": 594890,
+        "sha256": "21347e366a9bcd4ef254b501d89aacfd6a014be4a93c5223e71342f5cffbaf1d"
+      },
+      "native_selection": {
+        "frame": 177,
+        "connection": 0,
+        "context": 83,
+        "frame_ts": 1790990860.9001677,
+        "outer_payload_bytes": 28,
+        "outer_payload_sha256": "4b009dcb1900a20a4abb955fe64840d88a65cfea9e44f372efda7b828b853d8c",
+        "subtype": 4,
+        "selection_raw_hex": "08d992bcf50610ae90e2eb04",
+        "ActivityHash": 1856964953,
+        "ActivityHash_hex": "6eaf0959",
+        "ActivityType": 1299744814,
+        "ActivityType_hex": "4d78882e",
+        "matching_response": {
+          "frame": 180,
+          "frame_ts": 1790990860.9058952,
+          "status_prefix_hex": "00c8",
+          "payload_sha256": "a65714892e92e20222e3c84369934bbffd18e3c99026408ff690b3098d524d67"
+        }
+      },
+      "original_visuals": [
+        {
+          "path": "captures/rpcs3/analysis/20261002-native-city-f/movie-0.png",
+          "bytes": 245660,
+          "sha256": "f9a5df7f980c20cb1556d93b8834b7090c3d19a45ea4979ee5b2e068aaf66dd0",
+          "observed_content": "Letterboxed movie image with blurred landscape/sky; no readable City title."
+        },
+        {
+          "path": "captures/rpcs3/analysis/20261002-native-city-f/movie-1.png",
+          "bytes": 497895,
+          "sha256": "3db3e4a2c5aa9f46d4cbb8388e5f20aa118d6d389ef23bd964df1b632233aeb7",
+          "observed_content": "Second letterboxed movie image; same-run native movie lifecycle supports film presentation."
+        }
+      ],
+      "provenance": {
+        "basis": "historical-2026-10-02",
+        "source_manifest_sha256": "2532b690fd4a70e67c7fea57e8c9c3a61a1598c1646450554bf44f2104ccbd32",
+        "server_binary_sha256": "2eebb5e392fe81f529d02dd7717f0fbd215958346c44e4a5e7ba6b809d15a8f6",
+        "source_context": "Older native CityF build. Guardian-to-City diagnostic substitution was compiled but structurally never activated: actual first selector was already City; no Guardian selector matched.",
+        "fixture": "Historical legitimate post-Guardian research DB, only RPCN binding changed; not an uninterrupted Guardian chain.",
+        "context_receipts": [
+          "captures/rpcs3/analysis/20261002-native-city-f/proof.json",
+          "captures/rpcs3/analysis/20261002-native-city-f/director-selections.json"
+        ],
+        "native_lifecycle": {
+          "movie0_started": 279,
+          "movie0_retired": 322,
+          "movie1_started": 379,
+          "movie1_retired": 438,
+          "automatic_tower_selection": 461
+        },
+        "limit": "Historical film/admission association, not current-c3fa serving proof. Menu said A Guardian Rises; actual wire establishes City. Movie PNGs do not identify City by readable title."
+      },
+      "claim": "This native category value was selected together with the recorded activity hash, acknowledged on the same connection/context, and followed the same-run visible activity/film path. ActivityHash is a covariate; no category-only causality is claimed."
+    },
+    {
+      "canonical_case_id": "presentation::DirectorSelection.ActivityType=2201105581",
+      "field_case_id": "presentation::DirectorSelection.ActivityType",
+      "source_ids": [
+        "sym_9e057cf1b195c8c3f3df8645",
+        "sym_7ff2802b92be047360ba495a"
+      ],
+      "name": "HangarCinematic",
+      "value": 2201105581,
+      "value_hex": "833234ad",
+      "source_classification": "lane",
+      "canonical_status_change": "none; pending root review of this evidence mapping",
+      "evidence_status": "proposed-scoped-observational-association",
+      "decoded_evidence": {
+        "path": "progress_logs/2026-10-26-visual-semantics/environment/director-type-evidence-001/hangar.json",
+        "bytes": 1802,
+        "sha256": "9a8a11f88c366cd612685fc4f200a8fd510ab90f44475b7a0cb0c74e32aba437"
+      },
+      "original_trace": {
+        "host": "epyc2",
+        "path": "/home/nickgregory/d1-dreadnaught-20261009/server/cayde-stash238-completed-status-exit-trial8-20261011/exit-window-full-ignored.jsonl",
+        "bytes": 667626,
+        "sha256": "87ed2e2c1c3426cb7338e408650b41959d999f2dca5919747fdd8a9c83b60e71"
+      },
+      "native_selection": {
+        "frame": 387,
+        "connection": 0,
+        "context": 118,
+        "frame_ts": 1791754371.1398602,
+        "outer_payload_bytes": 28,
+        "outer_payload_sha256": "65e8333bad9c9bb317ed3c5979334a3b0d6bdf0733fe0f6dea0c45ee0e8cf5a4",
+        "subtype": 4,
+        "selection_raw_hex": "08cb89aa7810ade9c89908",
+        "ActivityHash": 252347595,
+        "ActivityHash_hex": "0f0a84cb",
+        "ActivityType": 2201105581,
+        "ActivityType_hex": "833234ad",
+        "matching_response": {
+          "frame": 391,
+          "frame_ts": 1791754371.1484835,
+          "status_prefix_hex": "00c8",
+          "payload_sha256": "90ff385dfdc180eedd09dac6955075a63f58c9e55f6dab2ded70afd96495ab59"
+        }
+      },
+      "original_visuals": [
+        {
+          "path": "captures/ps3/analysis/20261011-cayde-stash-completed-status-exit-continuation/native-automatic-hangar-and-orbit/hangar-current1.png",
+          "bytes": 583792,
+          "sha256": "e80ca82f18c73f0520d80a44adf9aa012fa1d9317ddd12b17cdc7ee2ecc25334",
+          "observed_content": "Letterboxed Cayde-6 and Amanda in Hangar; visible film. Raster artifacts remain in original."
+        }
+      ],
+      "provenance": {
+        "basis": "historical-2026-10-11",
+        "source_manifest_sha256": "56dd67e4f65c752c2f91b3d6f7a65cb44440c88650b06a13ba4796b96d9ab367",
+        "server_binary_sha256": "1ed005f8de603ed5a1decd1d715ae9881cd97ee408690ac67358572d0c643bec",
+        "source_context": "Older private completed-Cayde status/Results exit overlay; native automatic node226 after ordinary Continue, not a directly forced type-only request.",
+        "fixture": "Reused independently accepted earned Cayde completion; no completion, quest, history or reward replay. Earlier assisted travel/restarts/deaths remain disclosed.",
+        "context_receipts": [
+          "captures/ps3/analysis/20261011-cayde-stash-completed-status-exit-continuation/native-automatic-hangar-and-orbit/receipt.json",
+          "captures/ps3/analysis/20261011-cayde-stash-completed-status-exit-continuation/native-automatic-hangar-and-orbit/independent-review.json",
+          "captures/ps3/analysis/20261011-cayde-stash-completed-status-exit-continuation/native-automatic-hangar-and-orbit/hangar-current1.json"
+        ],
+        "native_lifecycle": {
+          "automatic_selection": 387,
+          "current17": [
+            473,
+            510
+          ],
+          "fresh_started": 521,
+          "movie_playing": 529,
+          "movie_started": 530,
+          "movie_retired": 658,
+          "terminal_lifetime": 660,
+          "orbit_current_null": 664
+        },
+        "limit": "Historical automatic film association, not current-c3fa direct-entry support. hangar-progress2.png is already Orbit; the earlier normal-composition receipt was source/build only and is not used as live proof."
+      },
+      "claim": "This native category value was selected together with the recorded activity hash, acknowledged on the same connection/context, and followed the same-run visible activity/film path. ActivityHash is a covariate; no category-only causality is claimed."
+    },
+    {
+      "canonical_case_id": "presentation::DirectorSelection.ActivityType=3497767639",
+      "field_case_id": "presentation::DirectorSelection.ActivityType",
+      "source_ids": [
+        "sym_c5ed0db0097991724200c650",
+        "sym_7ff2802b92be047360ba495a"
+      ],
+      "name": "Patrol",
+      "value": 3497767639,
+      "value_hex": "d07bb2d7",
+      "source_classification": "lane",
+      "canonical_status_change": "none; pending root review of this evidence mapping",
+      "evidence_status": "proposed-scoped-observational-association",
+      "decoded_evidence": {
+        "path": "progress_logs/2026-10-26-visual-semantics/environment/director-type-evidence-001/patrol.json",
+        "bytes": 1085,
+        "sha256": "d0cc5066a883c9d53e1e74b448492ba82f59e9fde15defbb3182b3db67d81482"
+      },
+      "original_trace": {
+        "host": "epyc2",
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-mask-018/decrypted_bap.jsonl",
+        "bytes": 431236,
+        "sha256": "07403516daac0b5baea15898ccc17c6f87474118d519d948f564e64fe2c23e40"
+      },
+      "native_selection": {
+        "frame": 190,
+        "connection": 0,
+        "context": 89,
+        "frame_ts": 1793101592.5602262,
+        "outer_payload_bytes": 29,
+        "outer_payload_sha256": "9444360ddb0ae9d31c850d08eda7adff2c5f5ca3e56f906343de325f22216f52",
+        "subtype": 4,
+        "selection_raw_hex": "08cebbc3cc0410d7e5ee830d",
+        "ActivityHash": 1234230734,
+        "ActivityHash_hex": "4990ddce",
+        "ActivityType": 3497767639,
+        "ActivityType_hex": "d07bb2d7",
+        "matching_response": {
+          "frame": 193,
+          "frame_ts": 1793101592.5663702,
+          "status_prefix_hex": "00c8",
+          "payload_sha256": "d2b2e58e03fd3dbfe6b9369526bc42e38961bdef7c38e05f402d6b7c348d33e5"
+        }
+      },
+      "original_visuals": [
+        {
+          "host": "epyc2",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-mask-018/client-originals/P07-mask018-moon-card-001.png",
+          "bytes": 879525,
+          "sha256": "0617ff0cc3a1058cea49ff3afcfa11fcbae1891adfc08b411695860b5c162c85",
+          "observed_content": "PATROL THE MOON; Level 8 Easy; title partially tutorial-occluded."
+        },
+        {
+          "host": "epyc2",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-mask-018/client-originals/P07-mask018-A-control.png",
+          "bytes": 677431,
+          "sha256": "b5406006d6bff8df27bd5af5601522346817e3a772e1bdfc72fe3c3e973ea5eb",
+          "observed_content": "Same-run Moon world/Warsat HUD; source of accepted F32 mask case, not a category-only contrast."
+        }
+      ],
+      "provenance": {
+        "basis": "current-audit",
+        "server_binary_sha256": "b37284ea183fca02851b20886f73c5068cbbfedb1f1dbbd8c18b775d49d68dbf",
+        "source_context": "Presentation P07v2 isolated c3fa overlay, later F32 mask control; native selection untouched.",
+        "fixture": "Disclosed historical single-tenant research character, normal public event publisher; no event completion/reward claim.",
+        "context_receipts": [
+          "progress_logs/2026-10-26-visual-semantics/presentation/P07-mask018-result.json"
+        ],
+        "limit": "Moon Patrol only. Root143 previously accepted F32 mask scope, not this category association."
+      },
+      "claim": "This native category value was selected together with the recorded activity hash, acknowledged on the same connection/context, and followed the same-run visible activity/film path. ActivityHash is a covariate; no category-only causality is claimed."
+    },
+    {
+      "canonical_case_id": "presentation::DirectorSelection.ActivityType=837773392",
+      "field_case_id": "presentation::DirectorSelection.ActivityType",
+      "source_ids": [
+        "sym_f4f2e2d5a57cf7e3115ded1f",
+        "sym_7ff2802b92be047360ba495a"
+      ],
+      "name": "MoonRaid",
+      "value": 837773392,
+      "value_hex": "31ef6850",
+      "source_classification": "lane",
+      "canonical_status_change": "none; pending root review of this evidence mapping",
+      "evidence_status": "proposed-scoped-observational-association",
+      "decoded_evidence": {
+        "path": "progress_logs/2026-10-26-visual-semantics/environment/director-type-evidence-001/raid.json",
+        "bytes": 1098,
+        "sha256": "f63a8f9c5e9f4093f35e5dda14d64d2b4d02f19cb1341832d0a68c16dde2b4b0"
+      },
+      "original_trace": {
+        "host": "epyc2",
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-a1/server/closed-evidence/decrypted_bap.jsonl",
+        "bytes": 421935,
+        "sha256": "ce0c5a6f25f9d9ee11307cc9e45d1e18f8a8f0ce92f4559cc8cbe3a9dda7b7a7"
+      },
+      "native_selection": {
+        "frame": 216,
+        "connection": 0,
+        "context": 103,
+        "frame_ts": 1793090730.951729,
+        "outer_payload_bytes": 28,
+        "outer_payload_sha256": "02f865ce5fd69b337ec48e4650098d2fa16b220727c34f5401ec6850bc919a2e",
+        "subtype": 4,
+        "selection_raw_hex": "08bc87f3eb0610d0d0bd8f03",
+        "ActivityHash": 1836893116,
+        "ActivityHash_hex": "6d7cc3bc",
+        "ActivityType": 837773392,
+        "ActivityType_hex": "31ef6850",
+        "matching_response": {
+          "frame": 219,
+          "frame_ts": 1793090730.9612353,
+          "status_prefix_hex": "00c8",
+          "payload_sha256": "f3b23d32f60d512e5505ed43d1cb239ccc64f94e12227fd613bda858ffa722bf"
+        }
+      },
+      "original_visuals": [
+        {
+          "host": "epyc2",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-a1/client/crota-card-gate.png",
+          "bytes": 892832,
+          "sha256": "76aab216c31896e8a55c289a1a4d3fc53a002703217f46919667649e4531b57b",
+          "observed_content": "CROTA\u2019S END; Level 30 Easy; normal node, title partially tutorial-occluded."
+        },
+        {
+          "host": "epyc2",
+          "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-a1/client/landing-02.png",
+          "bytes": 536365,
+          "sha256": "4002b8a638282329e48cdd8038a0c2f5acaa2b9b53f23fdab1c69805e37c8fe2",
+          "observed_content": "Same-run no-input normal Council checkpoint landing, root129 group-hash scene."
+        }
+      ],
+      "provenance": {
+        "basis": "current-audit",
+        "source_context": "Spawn-group A1 retained baseline server; see immutable root129 source/build receipt. No group-hash B variant in this A1 witness.",
+        "fixture": "Disclosed unearned normal Crota checkpoint4/index15/Level40 fixture with valid retained gear; no full raid/earned progress claim.",
+        "context_receipts": [
+          "progress_logs/2026-10-26-visual-semantics/environment/spawn-group-root-review-bundle.json"
+        ],
+        "limit": "Crota normal Council only. Common activityPlayerEvent entry switch does not accept this category; that route boundary does not invalidate the category name."
+      },
+      "claim": "This native category value was selected together with the recorded activity hash, acknowledged on the same connection/context, and followed the same-run visible activity/film path. ActivityHash is a covariate; no category-only causality is claimed."
+    }
+  ],
+  "excluded_false_leads": [
+    {
+      "description": "Actor SABER menu detour was suggested as possible Nightfall. Actual closed trace contains only direct Strike category4110605575/hash34327100 at frame504, acknowledged507; no Nightfall/playlist selector.",
+      "decoded_evidence": {
+        "path": "progress_logs/2026-10-26-visual-semantics/environment/director-type-evidence-001/actor-menu.json",
+        "bytes": 1090,
+        "sha256": "04fe76f89357405be657141e76a89aefb8171416ffabbf3428ca42a04dbc61bb"
+      }
+    },
+    {
+      "description": "Nightfall focused review explicitly has native_variant_acceptance=false. A source/catalog row or source test is not an original visible variant witness.",
+      "artifact": {
+        "path": "captures/rpcs3/analysis/20261009-nightfall-review/focused-review.json",
+        "bytes": 2237,
+        "sha256": "cf3092ed2322ea0564b021ef711ed28a9c7b1414e04ad6898a22da0339662700"
+      }
+    },
+    {
+      "description": "The current Guardian first movie is inside Story, so its F16/CinematicSensor phases cannot be reused as ActivityType=Cinematic proof."
+    }
+  ],
+  "reviewed_set": {
+    "closed_traces": 8,
+    "scope": "The eight independently decoded trace files listed in artifacts plus targeted historical receipts and source notes. This is not a claim that all repository or NAS captures lack the two missing values."
+  },
+  "common_limits": [
+    "These are observed category/activity-hash associations. No single-variable ActivityType swap, generic UI label effect, matchmaking, challenge modifiers, completion or reward policy is established.",
+    "Five witnesses are from the current audit on isolated c3fa-derived servers; City and Hangar are explicitly older source/binary revisions.",
+    "Named categories are not a closed numeric enum: the source parser accepts other nonzero uint32 values.",
+    "HangarCinematic and MoonRaid being unsupported in a common activityPlayerEvent entry switch is a route-specific boundary, not proof that their native names are invalid.",
+    "All existing canonical case IDs and source IDs are preserved. No canonical dynamic status or original artifact was changed."
+  ],
+  "artifacts": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/director-type-evidence-001/story.json",
+      "bytes": 1092,
+      "sha256": "a227c42a99520d15189175dbcd0afa601c48dcfe8164d02de117a09e495005e5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/director-type-evidence-001/social.json",
+      "bytes": 1104,
+      "sha256": "913903e4ba67bdc294df3b2e137d13cb5330582cc93c41c314354acabaca9368"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/director-type-evidence-001/strike.json",
+      "bytes": 1092,
+      "sha256": "6080452f17645b15392661f60e8569d28dbcfb57e84b7d7827cc148e4b9f44e5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/director-type-evidence-001/patrol.json",
+      "bytes": 1085,
+      "sha256": "d0cc5066a883c9d53e1e74b448492ba82f59e9fde15defbb3182b3db67d81482"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/director-type-evidence-001/raid.json",
+      "bytes": 1098,
+      "sha256": "f63a8f9c5e9f4093f35e5dda14d64d2b4d02f19cb1341832d0a68c16dde2b4b0"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/director-type-evidence-001/cinematic.json",
+      "bytes": 1756,
+      "sha256": "7b60b1d1531c213da6fd3704a2faad6cf020d110c2560d3a8cbd60c1b1e1c027"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/director-type-evidence-001/hangar.json",
+      "bytes": 1802,
+      "sha256": "9a8a11f88c366cd612685fc4f200a8fd510ab90f44475b7a0cb0c74e32aba437"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/director-type-evidence-001/actor-menu.json",
+      "bytes": 1090,
+      "sha256": "04fe76f89357405be657141e76a89aefb8171416ffabbf3428ca42a04dbc61bb"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/director-type-evidence-reader-001.py",
+      "bytes": 3032,
+      "sha256": "b07e6d5204cd3da962ac36fa4bd0611b76a3e6d9194299b6cb77cbef82cca7c7"
+    }
+  ],
+  "cleanup": "No fresh runtime, field write, fixture mutation or build. Owned row3 remains stopped."
+}

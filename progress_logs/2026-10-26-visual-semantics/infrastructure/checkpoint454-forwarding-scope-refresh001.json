@@ -1,0 +1,57 @@
+{
+  "id": "checkpoint454-forwarding-scope-refresh001",
+  "created_utc": "2026-11-02T18:34:00.984090+00:00",
+  "root_reviews": [
+    451,
+    452,
+    453,
+    454
+  ],
+  "source_scopes": [
+    "tagged-storage100",
+    "equipment-policy033",
+    "activity-times101"
+  ],
+  "changes": [
+    {
+      "case_id": "actors::go.bap.SquadMemberSelection.CandidateSet",
+      "before": "not-run",
+      "after": "inconclusive"
+    },
+    {
+      "case_id": "actors::go.bap.SquadInitialState.ObjectiveAttachment",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "actors::go.bap.PassengerSensorState.Actor",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "actors::go.bap.PassengerSensorSense.Actor",
+      "before": "not-run",
+      "after": "verified-observational"
+    }
+  ],
+  "counts": {
+    "verified-observational": 465,
+    "verified-causal": 275,
+    "not-run": 2476,
+    "inconclusive": 19,
+    "eligible_pending_rows": 89
+  },
+  "refresh_checks": {
+    "case_ids_held": 3235,
+    "frozen_declarations": 8599,
+    "master_input_hashes": 61,
+    "historical_overlays": 20,
+    "loader_tests": 3,
+    "diff_check": "PASS"
+  },
+  "limits": [
+    "Passenger/initializer results retain bounded observational roles; Candidate visual is inconclusive.",
+    "Inspect492 source fix and unknown time names add no visual grade.",
+    "Source-only scoping preserves all N/historical outcomes; meaningful recipient gaps remain."
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "actors::source.capture_prompt_defense_orchestration003",
+  "runner_sha256": "fa3d77fe14fc6573788df496d53afb518e95660cca76dd17d0762135675bc1d3",
+  "batch_sha256": "4af5b3da03e20758b42966a8f513afa66a8db65fa529d0912fa3fe0d4725b3e6",
+  "route_sha256": "0d043f27ae37762442ebff6a4d7caf4adb495fa0e37a1c57e20ed0a6a6e333da",
+  "cases": [
+    {
+      "fault": null,
+      "status": "completed",
+      "commands": 12,
+      "simulated_seconds": 60.59999990463257
+    },
+    {
+      "fault": "font_D_as_B",
+      "status": "completed",
+      "commands": 12,
+      "simulated_seconds": 60.59999990463257
+    },
+    {
+      "fault": "missing_prompt",
+      "status": "refused",
+      "commands": 10,
+      "simulated_seconds": 43.5
+    },
+    {
+      "fault": "route",
+      "status": "refused",
+      "commands": 7,
+      "simulated_seconds": 43.5
+    }
+  ],
+  "limit": "Synthetic orchestration only; source-bound prompt originals and actual delayed defense remain native prerequisites."
+}

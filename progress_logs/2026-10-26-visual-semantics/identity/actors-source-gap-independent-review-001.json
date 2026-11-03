@@ -1,0 +1,517 @@
+{
+  "date": "2026-10-27",
+  "reviewer": "visual_semantics_identity",
+  "status": "independent-source-review-complete; pending-root-integration",
+  "input": {
+    "source_rows": "../actors/source-gap-reconciliation-001.jsonl",
+    "sha256": "3dd9df03146a311cab692a829bc45aebf1c41c4caeeb010d59a929e68e13c616",
+    "definitions": "../actors/source-gap-case-definitions-001.json",
+    "definitions_sha256": "b8d66ecd177f948ce232f03a013ba26db11a12e0023b7d05305223bd4f2d0278",
+    "current_gap_input": "../inventory/case-definition-gaps/actors.json",
+    "gap_sha256": "6d89cd18fdfbeece58bbed10daf394ac967da390e2ae0c5c288c74f125665ea9"
+  },
+  "recommendation": {
+    "accept_source_classifications": 131,
+    "source_class_counts": {
+      "nonvisual": 95,
+      "lane": 36
+    },
+    "pending_definitions_retained": 11,
+    "wording_refinements": 2,
+    "new_native_or_visual_acceptances": 0,
+    "summary": "Accept all131 source classifications and retain all11 pending definitions with the two precise source-context refinements below. This closes source association only."
+  },
+  "exact_checks": {
+    "source_rows": 131,
+    "unique_ids": 131,
+    "frozen_ast_ids_found": 131,
+    "symbol_location_mismatches": [],
+    "current_gap_missing_ids": [],
+    "current_gap_extra_ids": [],
+    "reserved_infrastructure_ids": 37,
+    "reserved_overlap": [],
+    "reviewed_files": 29,
+    "additional_consumer_files": 9,
+    "current_hash_mismatches": [],
+    "frozen_current_hash_mismatches": [],
+    "frozen_root": "epyc2:/tmp/d1-visual-semantics-20261026/helmet-check-source",
+    "frozen_baseline_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659"
+  },
+  "source_sha256": {
+    "v2/internal/bap/authored_strike.go": "504c160b8849f8b6c311ea39b9338880cfb33599dc5bc0fc33610a68201c1896",
+    "v2/internal/bap/last_array_fixed_actors.go": "e065d66a91760bef2c41784b5ce01e73d7cee789ee5a4e301347a5195d76f08d",
+    "v2/internal/bap/public_world_state.go": "dc3dcc5a3d2ea808dc2c5f9c1f1ec381447e2e9321e7b55cf5230612890dbf4a",
+    "v2/internal/bap/public_monitor_ambush.go": "dc9a77d9a887e400216d4744846072d3fef2ad2eb2db701e5f6f925fdf996bd8",
+    "v2/internal/bap/collectible_catalog.go": "3afc496129e6188f3eda4cc50849cf7a90ed5942c1dd934c7a7ce866284aa475",
+    "v2/internal/bap/collectible_state.go": "f3e9b91d1031111d7f96de753646687133f7dcc7a6e6642b49fb2e5be247961e",
+    "v2/internal/bap/collectible_awards.go": "605a224a31b705a5f0c90616ff35219ba9e43c3a8a165f6c649aef0089fcd5b9",
+    "v2/internal/bap/collectible_incident.go": "c1d1c779e7122121914d1feb6e3ada7980f212ba571bdcb5e074502af0160c68",
+    "v2/internal/bap/sensor_incident.go": "d422a69178862be27b1f48a9071b42edc2ebbf0fb71cb395b5e1c86f8df06b00",
+    "v2/internal/bap/story_projection.go": "f1534d4333f185bdc6330819c2b7c242f29f56c279901185d823d1bd4cc68488",
+    "v2/internal/bap/object_capture_sense.go": "f8f33cca119739150ba6647c50b80c47146a04ee9e0d07f6023496498d6933b5",
+    "v2/internal/bap/ruling_house_presentation.go": "ed45bcec5859afaf147754731fcaa6189596772a544ba947c14f6de073676eae",
+    "v2/internal/bap/nexus_population.go": "48224ed41445f4c753d795ff26e73594e794bede764ec4447dc889f1a03f2a96",
+    "v2/internal/bap/will_of_crota_population.go": "c76e24182c9a90639b49f3ffbd3d9e3b56b7ea4cc921df2121ed8f7c1f052c99",
+    "v2/internal/bap/devils_lair_sepiks_initialization.go": "293817f7ea76e692a98bbdae8059db988fcfba74b4217650b3c8fa1140b07b62",
+    "v2/internal/game/first_firewall_definition.go": "bbab1c209ee686c694763a592f66ade7c1892c666656aa8c7e1ebb5528a8eff1",
+    "v2/internal/bap/blighted_chalice_miasma.go": "47bf5d7d2579718b67f35ac83922e43c9b6bd38e8039c901127f7efb8627322e",
+    "v2/internal/bap/regicide_population.go": "4940b93e0d0806c05fbdc109149878e2e25db58930b7fc461645d993ec72f4bf",
+    "v2/internal/bap/crotas_end_hall.go": "439b886d61a46b080d504a86c0088d45e3be153aee476922b60d17dd72978336",
+    "v2/internal/bap/fallen_saber.go": "12e36d422d43dda88e7f568d8ea514315b7bc81e94df40f5e9150d7f36f4247c",
+    "v2/internal/bap/blighted_chalice_population.go": "2593ebfd55eebf8219417cd67a81a618d6266625b84179f8bb1c22742a76e6b3",
+    "v2/internal/bap/echo_chamber_population.go": "c44efa24b1eec40c8af21819c779ff247201df9d9e7c351173c91a20497a098e",
+    "v2/internal/bap/patrol_missions.go": "32028ac014c379474e72f468193f69febdaff9f62668a7fd604eb764266ff54c",
+    "v2/internal/bap/patrol_catalog.go": "c6c3cb0ed8efc0156871be31e47b65350af4f10479ca2afb6f7a0cb1d520c11a",
+    "v2/internal/bap/mission_control_sensors.go": "d78eaf7e11e8f7e82ec34a49a8934314e3d5f281597efc8cdf2c6167d2bda5fd",
+    "v2/internal/bap/patrol_scan.go": "c67cb0f190bd1535ed26ec13d4124946b5521fe450bfef14918247fd9345c1ae",
+    "v2/internal/bap/crotas_end_oversoul.go": "e0f4d5e1e5275d0d0a785fa0e6bf1cd7670dc9779757661d9f566d99eb67eff3",
+    "v2/internal/game/devils_lair_definition.go": "293b91ed222c2bca3fba3e3c1d45ada27aa7f348cbc6bce4016885f624cb450f",
+    "v2/internal/game/dread_patrol_definition.go": "8812c36193279df63b3151c1f552951feb3ed78bc30132141afa623c306c0972"
+  },
+  "additional_consumer_sha256": {
+    "v2/internal/bap/guardian_command_state.go": "7fcadb1eb97b6a61251dd45c7c05da4cd6c540486afdc5d58c62aa8512709fd6",
+    "v2/internal/bap/echo_chamber_environment.go": "106f326482990430454c789efe9c349da25c460ea27f3e902a5642eeb026c2b2",
+    "v2/internal/bap/crotas_end.go": "eeb62d0a8bb06b079dc9c40d475321a8fab7807ed27566dfafc10a2c32e6b136",
+    "v2/internal/bap/guardian_effect_commands.go": "4a73c75d66a3fcdbb86a0342352d67390f8e36a70a74158b8c9ce4df08744f3e",
+    "v2/internal/bap/dread_patrol.go": "4f40590b7b3f45eaa02481ace4e7f0e723557c4cbd43c49fe34010e2e99672bb",
+    "v2/internal/game/scripts/dread_patrol.js": "575e9f3b18ac1312a931a22f693f0b79653ef7081a57334836738e027c0e8da7",
+    "v2/internal/bap/activity_definitions.go": "eb183384517376d63d693170c11a593b167caed8c4e94f12730d5279d537284f",
+    "v2/internal/bap/devils_lair_projection.go": "c98a61a92d485b1a66cecd4b8436604f9d7524f8080466eb9f6f172cb13ef928",
+    "v2/internal/bap/story_decode.go": "7d9006c93275655d40d12986524f02cff38288b3f97c153aaea2f5fbcc326c3a"
+  },
+  "current_changed_source_context": {
+    "relative_to_HEAD": [
+      "v2/internal/bap/authored_strike.go"
+    ],
+    "diff_sha256": "36ffea173b81bfff1d066fba66b37c8e123ea1824ecf4824558b9b202ecd9aa4",
+    "detail": "Pre-existing ObjectSourceIdentity field plus family4/primary-role validation guard. This functional difference was already in the c3fa frozen baseline and is not a change from this review. Other reviewed files/context comparisons have no new worktree changes.",
+    "preserved": true
+  },
+  "groups": [
+    {
+      "group": "authored adapter and scenes",
+      "source_ids": [
+        "sym_ccccfb3eaca562097ceecaa9",
+        "sym_6bbf288f4d7219aee9c42e15",
+        "sym_1403a7d4e55438dc626f6e78",
+        "sym_bb4e655885ccc1d2a94dc493",
+        "sym_d84f43c653514a67ca24b2ad",
+        "sym_f7cc40e26fb70a4f9706d89f",
+        "sym_2ece8a843808a5566ffb718b",
+        "sym_4f055eb0be8bdef7a398c17f",
+        "sym_ccb91a0ba5d13b1243ec26a5",
+        "sym_f7b0baea11a62a5dcc2ced23",
+        "sym_852d316b1f187c0ef817aaea",
+        "sym_5e89876e8a1923972bf2dc22",
+        "sym_1d6c7f809d9efa25f9eb980d",
+        "sym_0169df9317d72eb89db1486b",
+        "sym_af4dbb2483eddbd0016f5579"
+      ],
+      "finding": "Accept adapter/callback/content containers and the exact ResultsPhaseIndex→F16.PhaseIndex projection. Scene.Index resolves the declared package scene and current-world role; it is not by itself another emitted load/placement scalar. CompletionRewards/effects/carry/cohort children retain separate obligations.",
+      "consumer_refs": [
+        "authored_strike.go:authoredStrikeSpec.resolve/adapter/resultCommands/initializeScene"
+      ]
+    },
+    {
+      "group": "fixed actors and squad routing",
+      "source_ids": [
+        "sym_09b1e2709eb8ae7390953c97",
+        "sym_bd4836cd2ac6396b4454cf57",
+        "sym_bd4efeb17a7885a072c26e73",
+        "sym_bf21e783b5e1a1db90fb3656",
+        "sym_c621a34b16e7959f14de911b",
+        "sym_ed1f520946a8ad7feb2ba2ab",
+        "sym_4c3e6acf2fed449e8f0c38ba",
+        "sym_b2a385e4c63c6437a263766a",
+        "sym_92380de6ff474045030a4a0c",
+        "sym_7a7a70eb9df667c5ff36b239",
+        "sym_3c0877d3b0bb90f4ca956242",
+        "sym_5684fa258cd7d198b06e9647",
+        "sym_cc526cbea5c0bf9a7d71156a",
+        "sym_85efe9c9b72c11c1eac8f76e",
+        "sym_d4c90e5116686ebd71ba38d6",
+        "sym_099ee1c47b1bdf5ae4382283",
+        "sym_a9c8060c09e2e171e33ca8b3",
+        "sym_f443308175f0d921d37b9f4b",
+        "sym_3d085f4a05fe7f28ec0ba7cd",
+        "sym_deb29bd33ec439de49000d3b"
+      ],
+      "finding": "Accept explicit content identities/grouping and typed forwards. Each selector row links only Unknown68; each attachment row links only ObjectiveAttachment. Sepiks counts are explicit reconstructed demand, not recovered retail allocation; First Firewall cohorts group ambiguous wire identities and do not create an extra spawn/kill selector.",
+      "consumer_refs": [
+        "last_array_fixed_actors.go:lastArrayFixedActorCommands",
+        "nexus_population.go:nexusPopulationForSnapshot/nexusRetireRuinsSupport",
+        "will_of_crota_population.go:willHillsideThrallCommands",
+        "devils_lair_projection.go:guard Counts→missionSquadCommands",
+        "first_firewall_definition.go:FirstFirewallWaveCohorts"
+      ]
+    },
+    {
+      "group": "retained public world and population",
+      "source_ids": [
+        "sym_7a69fe40db7683ffa5fd6a9c",
+        "sym_16ab094cad7f00e28d7f478c",
+        "sym_574268180e0d4ca28a6115da",
+        "sym_56cda79381c4ed6bc704ab0f",
+        "sym_fb5824adbcb03c05ef6541e5",
+        "sym_58ce241594932efc51ea7938",
+        "sym_884144e3ff2d261cb30a8eb4",
+        "sym_d554537ab56c5c08d1819ca4",
+        "sym_3cefebb07b9f6caa8260ca74",
+        "sym_84726ea55f0939097cc696ae",
+        "sym_aaa87d3eac72db6c867ae6e9",
+        "sym_6f496aa1bb59e66e68fa8a12",
+        "sym_eec315c793ffc16141acbb35",
+        "sym_5a75d82b514acb5595a037f6",
+        "sym_e5920ef49f698fa48e7ae09b",
+        "sym_b06b9de11af4100f8818dc48",
+        "sym_427096511b63d825cb01d023",
+        "sym_3ec4ec8e1963944391e97c21",
+        "sym_c1d4998a5c166a083dbccfe5",
+        "sym_d5b82480638131e5bf663b59",
+        "sym_f7fb53c7f3a979f8c1f447e4",
+        "sym_ef743af689f651b0443fe56f"
+      ],
+      "finding": "Accept lifetime/owner/cache bookkeeping with the field3 wording refinement below. World.Seed is an input to a derived per-sensor/generation FNV-1a seed and server budget ordering; it is not a byte-for-byte SpawnSeed alias. Ambush Consumed is spent quota, including failed/retired allocation, not kills. Child squad/object/monitor authority controls remain independent.",
+      "consumer_refs": [
+        "public_world_state.go:newPublicScene/observePublicPopulation",
+        "public_monitor_ambush.go:observePublicMonitorAmbush/publicMonitorAmbushReserved",
+        "guardian_command_state.go:missionSpawnSeed"
+      ]
+    },
+    {
+      "group": "collectible catalog, claim and respawn",
+      "source_ids": [
+        "sym_e03add58f3d5941f3020152d",
+        "sym_34c2ae770f90fdd7ffff01c5",
+        "sym_64be35d1fb05d2d94bc4b9a5",
+        "sym_181f9941ce533c38c7bd8e5d",
+        "sym_e5ec486540eff2d606b5171f",
+        "sym_5fff4900113882bf1eee15e4",
+        "sym_6c481421753c2e7d2db51ac6",
+        "sym_27ff5072e5db6a0a13e28af0",
+        "sym_edb3f801825a8f8b69370d00",
+        "sym_804e84516bc70d5e3ed43f7e",
+        "sym_16b95ba7b73e5718eeb70bf3",
+        "sym_03af22f83c3af0e5b592782c",
+        "sym_80832bea1a35e9bcf13102dd",
+        "sym_4b6b07409f23cc4a5d92d4c9",
+        "sym_17b7327df87e41277bc49f5e",
+        "sym_40772fa4f034c8b07632d47d",
+        "sym_9eee6ca9e3f2740b4f66f9df",
+        "sym_6d7bc75e341074a0e17c74a7",
+        "sym_0ef43a5fbc47756e38f6389b",
+        "sym_ec95359245438f1a23bc914f",
+        "sym_4c18bfc544171128bcbf94fa",
+        "sym_ffbacfce16ef4d62ea7cefbd",
+        "sym_32bcad82c145116d6e6dc1da",
+        "sym_905a20bf1cc7d47282a361a2",
+        "sym_dacfc95319747cff140c8366",
+        "sym_64ba438f2d48112d0903cb29",
+        "sym_dc20a523e56167e2907aa71c",
+        "sym_7a37ce3c41de30befd202c23",
+        "sym_06db689d13e08627930730d9",
+        "sym_320dd9f8576665b0e9442428",
+        "sym_78076469eba83b738d5615d2",
+        "sym_bebca0af90de148c601145df",
+        "sym_bed2bc299a8f4f29174853e3",
+        "sym_1c466a64752c70bfaf600e11",
+        "sym_1ccc8e6196f385c3a85e1bff",
+        "sym_b924d4e50949dc8e302a3be2",
+        "sym_528f5f699cb3392f0afc5cce",
+        "sym_e5e4a38496ad207eac2cdf53",
+        "sym_899fa72c8048dfeb3adb2a0d",
+        "sym_afa46ebff7dabcf6c14b334f",
+        "sym_e802437ec20b78ab63847180"
+      ],
+      "finding": "Accept content identities, retained claims/state and exact interaction fields, with the static/dynamic claim refinement below. Position uses finite object-identity squared tolerance<=4, not player movement permission or spawn coordinates. The distinct240-second policy remains not-run; current claim/respawn caches are not additional native knobs.",
+      "consumer_refs": [
+        "collectible_catalog.go:collectibleInScene/collectibleCatalogs",
+        "collectible_awards.go:collectiblePositionMatches/handleCollectibleIncident/matchCollectibleClaim",
+        "collectible_state.go:advancePublicCollectiblesLocked/observePublicCollectible",
+        "collectible_incident.go:decodeCollectibleContext/ownedBy"
+      ]
+    },
+    {
+      "group": "incident and player authority wrappers",
+      "source_ids": [
+        "sym_ed89fd3a9e8f5129ddfb7aa3",
+        "sym_8284a3fdbb2902cc82f5e323",
+        "sym_70ebb68efc11f95a0745d2ea",
+        "sym_1effe27cf8cd5148fd9ffdae",
+        "sym_5d52c05a08e3121613cce46d"
+      ],
+      "finding": "Accept typed incident/context and embedded missionPlayerState wrappers only. They preserve actual header/player/controller identity decoders and PlayerSensorRecord serialization; no new level/team/adjustment or trigger-enable field is introduced. Child claims and distinct ownership paths remain scoped.",
+      "consumer_refs": [
+        "sensor_incident.go:readSensorIncidentContext/DecodeTriggerIncident",
+        "story_projection.go:missionPlayerState.record/currentMissionPlayer"
+      ]
+    },
+    {
+      "group": "capture fraction derived estimates",
+      "source_ids": [
+        "sym_4efe8a3fa7aa2398094b9447",
+        "sym_8d183884d99a2fa22645c7fc",
+        "sym_e01dca23c3cd7f624bfbb0ae"
+      ],
+      "finding": "Accept Estimate/LowerBound/UpperBound as three derived views of the existing four-bit FractionCode. Endpoints0/15 and14 interior bins are explicit; these views are not separately tunable time/completion inputs.",
+      "consumer_refs": [
+        "object_capture_sense.go:decodeObjectCaptureFraction"
+      ]
+    },
+    {
+      "group": "authored AV trigger addressing",
+      "source_ids": [
+        "sym_66a883c1967cfe2e643d269c",
+        "sym_d68f8a6bfd79a842fdec2e65",
+        "sym_a26b6773946472a2ce0d95b4",
+        "sym_dd02fb42ee457a65553b4b24"
+      ],
+      "finding": "Accept content/stage identities feeding existing F29.Enabled controls. Map/registry/name select a declared trigger; none is independently an audio-channel scalar or proof of population/completion policy.",
+      "consumer_refs": [
+        "ruling_house_presentation.go:rulingHouseAVTriggerCommands/rulingHouseAVTriggerEnabled"
+      ]
+    },
+    {
+      "group": "object enable projections",
+      "source_ids": [
+        "sym_06b14b250f9f8023e1b6de1e",
+        "sym_505fc41a04c56cdfdb361589"
+      ],
+      "finding": "Accept exact Boolean forwarding into ObjectInitialState.Enabled, including sourceAlive and !finished predicates. Native F4 geometry/collision/generation effects need their own qualified context; no effect is inferred from the wrapper.",
+      "consumer_refs": [
+        "blighted_chalice_miasma.go:blightedChalicePassageCommands/blightedChaliceFloorCommands",
+        "regicide_population.go:ObjectInitialState.Enabled"
+      ]
+    },
+    {
+      "group": "asset-bound device endpoints",
+      "source_ids": [
+        "sym_c5ed4d61c7e5859d9c8d0cef",
+        "sym_ab8b5185040542e85614dd77",
+        "sym_9df869af8ab17b561e684ccc",
+        "sym_499ee14bc090a70b2b5741aa"
+      ],
+      "finding": "Accept exact F4 channel2 shield targets and separate F22/channel0 SABER hatch target forwarding. Hall/Council hidden0/visible1 are asset-bound endpoints; raidDevice also holds channel0=1. SABER0 witness and F22 motion do not qualify global polarity or F4 triplets.",
+      "consumer_refs": [
+        "crotas_end_hall.go:raidDevice/raidShieldHidden/raidShieldVisible",
+        "fallen_saber.go:saberShoreHatchRetractedTarget DeviceTargets"
+      ]
+    },
+    {
+      "group": "Malok argument addressing",
+      "source_ids": [
+        "sym_91c5774e52d976cdd7721d74"
+      ],
+      "finding": "Accept boss_phase hash as content addressing into ActorArguments. Separate malokAttackPhase enum/argument-value obligations remain untouched.",
+      "consumer_refs": [
+        "blighted_chalice_population.go:malokBossPhaseName"
+      ]
+    },
+    {
+      "group": "Echo quantization domain",
+      "source_ids": [
+        "sym_de802dad05bcff3c4e803bf2",
+        "sym_1e6b3a6fda3757439a027c64"
+      ],
+      "finding": "Accept511.75 seconds and2046 interior steps as fixed11-bit codec domain constants. The authored boss window is a separate policy input; the derived ActorQuantizedValue.Code's actual duration consumer is not promoted.",
+      "consumer_refs": [
+        "echo_chamber_population.go:echoChamberBossRemover"
+      ]
+    },
+    {
+      "group": "Patrol objective counter and scan timing",
+      "source_ids": [
+        "sym_52656d36869b6af33ad5d7ec",
+        "sym_60df19accb7796913b6e9f0b",
+        "sym_d249090bed6874fe90ba3783",
+        "sym_2f1d5a5ce89c3c07b05b75c5",
+        "sym_c97cd9275ac26c76c0012d73"
+      ],
+      "finding": "Accept Progress→F32.Completed and scan.Target→F32.ProgressSource forwarding. Combat required10 and scan duration10 seconds are distinct pending quantities; ScanStartedAt is a retained comparison origin after interaction, not a native timer scalar. Scan objectives require1, separate from combat goal10.",
+      "consumer_refs": [
+        "patrol_catalog.go:patrolMissionDefinition.required",
+        "patrol_missions.go:creditKill/progress publication",
+        "patrol_scan.go:startCommands/advanceScan/patrolScanInteraction"
+      ]
+    },
+    {
+      "group": "unresolved native trigger-group source",
+      "source_ids": [
+        "sym_f3bec61f02c3c0106b3f70ad"
+      ],
+      "finding": "Accept the explicit pending Source case, retaining SensorReference encoding and current F58 bindings only. Neither names nor the unrelated F29 Enabled/incident paths prove F58 routing, kill-volume behavior or Source's visible consequence.",
+      "consumer_refs": [
+        "mission_control_sensors.go:TriggerGroupState.record",
+        "echo_chamber_environment.go:F58 source bindings",
+        "crotas_end.go:F58 kill-volume binding",
+        "guardian_effect_commands.go:F58 source bindings"
+      ]
+    },
+    {
+      "group": "distinct countdown and race policy quantities",
+      "source_ids": [
+        "sym_60ee68d060e90ccfa707a97c",
+        "sym_43bcb29983a4cae6d9dde9dd",
+        "sym_f1ed91152989e3eb273f5792",
+        "sym_3a7c13afb4558034fae1bda7",
+        "sym_a966c6d9f92a21a6322991d9",
+        "sym_156c2db797136c6ee2f02fc9"
+      ],
+      "finding": "Accept separate not-run policy definitions: Oversoul10 seconds→100 simulation ticks; Lair4 seconds→checkpoint countdown; race target100, normal+30, gold+25 and decay2.25/second remain distinct. Dread JS updates floating charge from event milliseconds; actual F32.Completed truncates via int32(charge), Required uses the target. No retail policy or admission correctness follows.",
+      "consumer_refs": [
+        "crotas_end_oversoul.go:crotasEndOversoulCommands",
+        "activity_definitions.go:Lair checkpoint Countdown",
+        "dread_patrol_definition.go:DreadPatrolDefinition policy prelude",
+        "scripts/dread_patrol.js:decayRace/strike.trigger",
+        "dread_patrol.go:F32.Completed/Required"
+      ]
+    }
+  ],
+  "wording_refinements": [
+    {
+      "source_ids": [
+        "sym_eec315c793ffc16141acbb35",
+        "sym_5a75d82b514acb5595a037f6",
+        "sym_e5920ef49f698fa48e7ae09b"
+      ],
+      "symbols": [
+        "publicSquadState.AmbientGeneration",
+        "publicSquadState.ObservedPopulation",
+        "publicSquadState.Cleared"
+      ],
+      "classification_unchanged": "nonvisual",
+      "source": [
+        "v2/internal/bap/public_world_state.go:481-520",
+        "v2/internal/bap/story_decode.go:75"
+      ],
+      "exact_branch": "NativeFields is map[int]uint64. After current owner/controller/authority-generation validation and an explicit presence check, count>0 sets ObservedPopulation and returns. Thus the remaining branch is exactly an explicitly present zero; after the prior positive latch it zeroes DesiredMemberCounts and sets Cleared.",
+      "limit": "The original zero wording is valid in this unsigned decoded domain. This clarification documents omission versus explicit zero and the prior-positive latch; it does not prove that native field3 means all enemies dead. No negative reports, negative-input trial or production fix is implied."
+    },
+    {
+      "case_id": "actors::source.policy.collectible_claim_context",
+      "source_ids": [
+        "sym_6d7bc75e341074a0e17c74a7",
+        "sym_1ccc8e6196f385c3a85e1bff",
+        "sym_b924d4e50949dc8e302a3be2",
+        "sym_528f5f699cb3392f0afc5cce"
+      ],
+      "dynamic_status_unchanged": "not-run",
+      "source": "v2/internal/bap/collectible_awards.go:44-104,173-200",
+      "suggested_claim": "An owned current native interaction must match target/map and finite object position against either a static authored discovery placement or one dynamic native-selected current candidate. Both use squared position tolerance<=4. Static Discoveries use target/scope/position; dynamic public controllers additionally require Observed, current enabled/unclaimed authority/candidate and retained generation/claim-cache guards.",
+      "limit": "Do not describe native candidate/generation latches as universal to static discoveries, or a reported generation as a field of CollectibleIncident. This does not qualify rewards, movement distance or native object selection."
+    }
+  ],
+  "pending_definition_review": [
+    {
+      "case_id": "actors::source.policy.collectible_respawn",
+      "source_ids": [
+        "sym_e802437ec20b78ab63847180"
+      ],
+      "status": "retain-not-run",
+      "scope": "Source-qualified named quantity; no policy/gameplay/retail correctness or underlying-child promotion."
+    },
+    {
+      "case_id": "actors::source.policy.patrol_combat_goal",
+      "source_ids": [
+        "sym_2f1d5a5ce89c3c07b05b75c5"
+      ],
+      "status": "retain-not-run",
+      "scope": "Source-qualified named quantity; no policy/gameplay/retail correctness or underlying-child promotion."
+    },
+    {
+      "case_id": "actors::source.policy.patrol_scan_duration",
+      "source_ids": [
+        "sym_c97cd9275ac26c76c0012d73"
+      ],
+      "status": "retain-not-run",
+      "scope": "Source-qualified named quantity; no policy/gameplay/retail correctness or underlying-child promotion."
+    },
+    {
+      "case_id": "actors::source.policy.oversoul_duration",
+      "source_ids": [
+        "sym_60ee68d060e90ccfa707a97c"
+      ],
+      "status": "retain-not-run",
+      "scope": "Source-qualified named quantity; no policy/gameplay/retail correctness or underlying-child promotion."
+    },
+    {
+      "case_id": "actors::source.policy.solo_wipe_countdown",
+      "source_ids": [
+        "sym_43bcb29983a4cae6d9dde9dd"
+      ],
+      "status": "retain-not-run",
+      "scope": "Source-qualified named quantity; no policy/gameplay/retail correctness or underlying-child promotion."
+    },
+    {
+      "case_id": "actors::source.policy.dread_race_target",
+      "source_ids": [
+        "sym_f1ed91152989e3eb273f5792"
+      ],
+      "status": "retain-not-run",
+      "scope": "Source-qualified named quantity; no policy/gameplay/retail correctness or underlying-child promotion."
+    },
+    {
+      "case_id": "actors::source.policy.dread_race_normal_charge",
+      "source_ids": [
+        "sym_3a7c13afb4558034fae1bda7"
+      ],
+      "status": "retain-not-run",
+      "scope": "Source-qualified named quantity; no policy/gameplay/retail correctness or underlying-child promotion."
+    },
+    {
+      "case_id": "actors::source.policy.dread_race_gold_charge",
+      "source_ids": [
+        "sym_a966c6d9f92a21a6322991d9"
+      ],
+      "status": "retain-not-run",
+      "scope": "Source-qualified named quantity; no policy/gameplay/retail correctness or underlying-child promotion."
+    },
+    {
+      "case_id": "actors::source.policy.dread_race_decay",
+      "source_ids": [
+        "sym_156c2db797136c6ee2f02fc9"
+      ],
+      "status": "retain-not-run",
+      "scope": "Source-qualified named quantity; no policy/gameplay/retail correctness or underlying-child promotion."
+    },
+    {
+      "case_id": "actors::source.policy.collectible_claim_context",
+      "source_ids": [
+        "sym_6d7bc75e341074a0e17c74a7",
+        "sym_1ccc8e6196f385c3a85e1bff",
+        "sym_b924d4e50949dc8e302a3be2",
+        "sym_528f5f699cb3392f0afc5cce"
+      ],
+      "status": "retain-not-run",
+      "scope": "Keep static/dynamic branches distinct as refined above."
+    },
+    {
+      "case_id": "actors::native.trigger_group.source",
+      "source_ids": [
+        "sym_f3bec61f02c3c0106b3f70ad"
+      ],
+      "status": "retain-not-run",
+      "scope": "Native source/visible consumer remains unresolved; current encoder/F58 bindings only."
+    }
+  ],
+  "preservation_guards": [
+    "Nonvisual cache/content/callback classification means no independent serialized parameter; it does not assert absence of all indirect gameplay consequences.",
+    "Typed F1/F2/F3/F4/F15/F16/F22/F28/F29/F32/F58 children retain exact prior source/consumer obligations.",
+    "Selector and ObjectiveAttachment source IDs/cases remain distinct, including six Nexus/Will literal fields; no hash-slot/row conflation.",
+    "ObjectCapture derived estimates and Echo quantization constants are not independent authored durations or completion witnesses.",
+    "All11 definitions remain not-run. Their consumer_qualified_case_definition label is a source-contract label, not a qualified visible native consumer; TriggerGroup.Source remains unresolved.",
+    "No individually named content selector is promoted to a universal enum, no per-asset trial is implied, and no existing native result is reused outside its scoped consumer."
+  ],
+  "coordination": {
+    "actors_agreed_to_both_refinements": true,
+    "owner_planned_separate_amendment": true,
+    "original_proposals_and_definitions_untouched": true,
+    "root_ledgers_untouched": true,
+    "root_unsigned_domain_correction": "Root identified map[int]uint64; reviewer independently confirmed story_decode.go:75 and corrected the initially suggested non-positive wording before integration."
+  },
+  "limits": [
+    "Independent source review only; no emulator, runtime, Ghidra, new source edit or business-policy test expansion.",
+    "131 current actor IDs are complete and disjoint from the37 accepted infrastructure routing IDs; no source obligation silently dropped.",
+    "The review groups source IDs by real consumer and intentionally omits a duplicate investigator narrative."
+  ]
+}

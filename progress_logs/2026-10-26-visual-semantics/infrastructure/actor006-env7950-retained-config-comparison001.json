@@ -1,0 +1,109 @@
+{
+  "id": "infrastructure.actor006_env7950_retained_config_comparison001",
+  "date": "2026-10-29",
+  "scope": "Read-only known retained main configurations, clock samples, launch/resource receipts and selected audio log lines; no benchmark or runtime change.",
+  "conclusion": "No concrete CPU/clock/FPS/decoder/thread limiter identified. Audio backend differs and actor startup records a Cubeb error; this is a disclosed configuration difference, not an established cause of the clock-rate difference.",
+  "contexts": {
+    "actors": {
+      "host": "a3950x",
+      "map": "Moon",
+      "root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/probe/ownerteam-clock-preflight006",
+      "runtime_settings_sha256": "c7fca32d86d7ef60aae917f6705262b485fc85ac893a690c21135889524c26d3",
+      "config": "/home/nickgregory/d1-visual-semantics-20261026/actors/client/rpcs3/config.yml",
+      "config_sha256": "fbc499cacbd77d85a5b726c2020a06f5a614226cd1e53a9f8ac1959a0c91284d",
+      "clock_A": {
+        "source": "clock-A-no-helper-no-recorder.json",
+        "ticks": 269,
+        "hz": 30,
+        "wall_seconds": 15.00371458567679,
+        "native_per_wall": 0.5976297813093995,
+        "samples": 3,
+        "read_seconds_approximately": [
+          5.142e-05,
+          5.832e-05,
+          6.168e-05
+        ]
+      },
+      "clock_B": {
+        "source": "clock-B-cached-helper-recorder.json",
+        "ticks": 279,
+        "hz": 30,
+        "wall_seconds": 15.003984378650784,
+        "native_per_wall": 0.6198353560826816
+      },
+      "instrumentation": "A has no continuous helper/recorder; B adds cached helper and short recording. Both keep ordinary server traces and the compact three clock reads."
+    },
+    "environment": {
+      "host": "a7950x",
+      "map": "Devils Lair",
+      "root": "/home/nickgregory/d1-visual-semantics-20261026/environment/world-reset001",
+      "config_sha256": "0895395f3986b178e045faf9852e2c5a03e4631cb172131578bc273a24a889c5",
+      "retained_config_receipt": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/world-reset001/runtime001/derived/retained-performance-config001.json",
+      "retained_config_receipt_sha256": "c8bcb3fd96ba8a300e50d3a3ecbad3c348ece9653c86a67b9254b95144e1db41",
+      "clock_interval": "native-reset.jsonl first240samples time1793283322.030639\u21921793283346.4141252,727ticks at30Hz, approximately0.99384 native/wall.",
+      "instrumentation": "10Hz small read-only PINE watcher plus1280x720/10fps ffmpeg using2threads; no vitality helper or RSP attach."
+    }
+  },
+  "matched_main_settings": {
+    "Core/PPU Decoder": "Recompiler (LLVM)",
+    "Core/SPU Decoder": "Recompiler (LLVM)",
+    "Core/Clocks scale": 100,
+    "Core/PPU Threads": 2,
+    "Core/Preferred SPU Threads": 0,
+    "Core/Max SPURS Threads": 6,
+    "Core/Max LLVM Compile Threads": 4,
+    "Core/SPU Block Size": "Safe",
+    "Core/SPU Cache": true,
+    "Core/Thread Scheduler Mode": "Operating System",
+    "Core/Sleep Timers Accuracy": "As Host",
+    "Video/Renderer": "Vulkan",
+    "Video/Resolution": "1280x720",
+    "Video/Resolution Scale": 100,
+    "Video/Frame limit": "Auto",
+    "Video/Second Frame Limit": 0,
+    "Video/Vblank Rate": 60,
+    "Video/VSync Mode": "Disabled",
+    "Video/Driver Wake-Up Delay": 0,
+    "Video/Shader Mode": "Async Recompiler (multi-threaded)",
+    "Video/Read Color Buffers": true,
+    "Video/Write Color Buffers": true,
+    "Video/Multithreaded RSX": false
+  },
+  "differences": {
+    "Audio": {
+      "actors": "Cubeb,buffering=true,desired34ms,time-stretch=false",
+      "environment": "Null",
+      "actor_actual_log": "/home/nickgregory/d1-visual-semantics-20261026/actors/client/rpcs3/RPCS3.log",
+      "selected_actual_log_lines": [
+        "Cubeb: cubeb_register_device_collection_changed() failed: -4",
+        "Cubeb: Using backend alsa",
+        "cellAudio: cellAudio initializing. Backend: Cubeb"
+      ],
+      "interpretation": "Possible test-configuration difference to normalize/disclose in the already-assigned next trial. No proof of audio backpressure, a pacing cause or a fix."
+    },
+    "client_memory_limits": {
+      "actors_RAM_bytes": 10737418240,
+      "actors_memory_plus_swap_bytes": 21474836480,
+      "environment_RAM_and_memory_swap_limits": 0,
+      "interpretation": "No active RSS/swap samples retained; no evidence these limits were hit. Memory cap is not identified as a bottleneck."
+    }
+  },
+  "resource_facts": {
+    "both_clients_NanoCpus": 0,
+    "both_clients_CpuPeriod": 0,
+    "both_clients_CpuQuota": 0,
+    "both_clients_CpuShares": 0,
+    "both_clients_CpusetCpus": "",
+    "both_clients_SharedMemory_bytes": 2147483648,
+    "both_clients_OOMKilled": false,
+    "environment_inspect": "Read-only inspect of already-stopped exact environment reset234 client/server, matching original create argv.",
+    "active_host_CPU_RSS_swap_FPS_samples_retained": false
+  },
+  "limits": [
+    "Different maps, hosts, runtime intervals and instrumentation; no cross-map or hardware causal inference.",
+    "No audio-latency, GPU-reset, OOM, host pressure or thread-stall diagnosis from absent metrics.",
+    "Main retained config settings compared; no exhaustive per-game/source setting census or hardware benchmark.",
+    "Root authorized actors to choose and disclose ENV AudioNull on the focused OwnerTeam trial; infrastructure made no setting/profile/host/cache/game/controller changes."
+  ],
+  "coordination": "Exact audio/config/resource differences and indexed audio error sent directly to actors; equipment provided latest7950 thin recipe. No further benchmark proposed."
+}

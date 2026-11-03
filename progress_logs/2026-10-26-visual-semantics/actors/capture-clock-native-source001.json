@@ -1,0 +1,33 @@
+{
+  "id": "actors::source.capture_clock_reader001",
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "ranges": [
+    {
+      "start": "002ba598",
+      "end_exclusive": "002ba5dc",
+      "sha256": "2705bf6f21ccc60dbfbd83208f569d472a43504599b6022a5e170f936c0e39ee",
+      "bytes_hex": "f821ffc13c6001ab80636710806300047c6307b4f861fff0c841fff0fc40169cfc401018ec2100b2fc20081cd8210030e86100305463003e7c6307b4382100404e800020",
+      "purpose": "seconds multiplied by signed conversion factor from read32(01ab6710)+4"
+    },
+    {
+      "start": "00285618",
+      "end_exclusive": "00285668",
+      "sha256": "b58386d745569cb183efd20299ffc1848814e18ddb96ff9402ec868d926923e4",
+      "bytes_hex": "7c86fe7038a000007cc4301054c60ffe2c06000041820008608500003cc0000b60a4000060c589207c0428004081000860a40000788526e47884176438c000057c85201498c30004908300004e800020",
+      "purpose": "initialize remaining20fixedunits/tick and selector5"
+    },
+    {
+      "start": "002856e8",
+      "end_exclusive": "0028570c",
+      "sha256": "6979efff0c4d48ac6f2c59629e66aba09de3c732a7bd79945505a07bb0749438",
+      "bytes_hex": "3c80666680630000608466677c6418967c631e7054640ffe7c6320147c6307b44e800020",
+      "purpose": "remaining whole ticks from signed fixedunits/20"
+    }
+  ],
+  "mode": "read-only raw byte comparison/disassembly, no Ghidra change or runtime",
+  "conversion": "002ba598 loads read32(01ab6710), then signed32 +4 multiplier; no other server/gameplay clock domains reused.",
+  "effective_duration": "Read and pin actual ordinary deployment held remaining before Ghost; require current conversion factor30 and configured5400ticks. Optional duration override is not claimed absent.",
+  "limit": "Source/reader prerequisite only; no current native sample or field result.",
+  "ambient_python_diagnostic": "Both ambient interpreters lacked capstone; reused pre-existing qualified re-disasm-venv without installing packages."
+}

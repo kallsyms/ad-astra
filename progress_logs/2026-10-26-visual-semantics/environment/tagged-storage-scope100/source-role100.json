@@ -1,0 +1,178 @@
+{
+  "status": "Source-qualified generic storage representation only; all native N statuses held",
+  "ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "schemas": [
+    {
+      "handle": "80800d17",
+      "root_VA": "011cfbf8",
+      "root_file_offset": "011bfbf8",
+      "layout": "static-inline@0x011cfbf8",
+      "array_capacity": null,
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 9,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 41,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 4,
+          "bit_or_hash": 4,
+          "tag": 0
+        }
+      ]
+    },
+    {
+      "handle": "80800007",
+      "root_VA": "01136bec",
+      "root_file_offset": "01126bec",
+      "layout": "static-inline@0x01136bec",
+      "array_capacity": null,
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 5,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 2147483648,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        }
+      ]
+    },
+    {
+      "handle": "8080443f",
+      "root_VA": "011dc688",
+      "root_file_offset": "011cc688",
+      "layout": "static-inline@0x011dc688",
+      "array_capacity": null,
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 3,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 1,
+          "bit_width": 2,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        }
+      ]
+    },
+    {
+      "handle": "80804616",
+      "root_VA": "011cf438",
+      "root_file_offset": "011bf438",
+      "layout": "static-inline@0x011cf438",
+      "array_capacity": null,
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 3,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 1,
+          "bit_width": 2,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        }
+      ]
+    },
+    {
+      "handle": "80804376",
+      "root_VA": "011cf7f4",
+      "root_file_offset": "011bf7f4",
+      "layout": "static-inline@0x011cf7f4",
+      "array_capacity": null,
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155888895,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        }
+      ]
+    },
+    {
+      "handle": "808040ff",
+      "root_VA": "0115fd78",
+      "root_file_offset": "0114fd78",
+      "layout": "static-inline@0x0115fd78",
+      "array_capacity": 16,
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 3,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 128,
+          "bit_width": 8,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 1,
+          "bit_or_hash": 1,
+          "tag": 0
+        }
+      ]
+    }
+  ],
+  "exact_Go_field_roles": {
+    "Integer": "Schema80800007 selects one signed32 payload. The field does not identify its content key or recipient.",
+    "Enum": "Schemas8080443f/80804616 select one signed-byte code encoded2bits with bias1; range-1..2. Per-key/per-type meanings remain separate.",
+    "Bytes": "Schema80804376 selects a fixed16 signed-byte vector, not16 independently named controls. No objective-slot meaning follows from the member name."
+  },
+  "actor_type_consumer_obligations_unchanged": [
+    {
+      "id": "enum.ActivityTier",
+      "schema": "8080443f",
+      "representation_owner_id": "ENV.FIELD.ActivityVariableValue.Enum",
+      "native_visible_consumer_status": "Downstream Tier branches found; visible scalar meanings and AI-aggression downstream consumer unresolved. All values not-run.",
+      "per_value_visual_requirement": "Raw unnamed numeric domain only; two type-consumer RE obligations, no mandatory per-number visual sweep (root scope clarification)."
+    },
+    {
+      "id": "enum.AIAggression",
+      "schema": "80804616",
+      "representation_owner_id": "ENV.FIELD.ActivityVariableValue.Enum",
+      "native_visible_consumer_status": "Downstream Tier branches found; visible scalar meanings and AI-aggression downstream consumer unresolved. All values not-run.",
+      "per_value_visual_requirement": "Raw unnamed numeric domain only; two type-consumer RE obligations, no mandatory per-number visual sweep (root scope clarification)."
+    }
+  ],
+  "provenance": "Root native VAs and ELF file offsets are recorded separately;006 historical coordinate correction is not rewritten.",
+  "limits": [
+    "No S01 native sample, UI/scalar decision or byte/enum/integer value grade is produced by this verification.",
+    "Keyed effects can be meaningful and remain unresolved: source052/099 Integer keys; Tier/AIAggression type consumers; the two Bytes objective-key/slot consumers.",
+    "The generic field names describe storage. This is not a claim that their values are unused, server-only, harmless or unable to affect gameplay."
+  ]
+}

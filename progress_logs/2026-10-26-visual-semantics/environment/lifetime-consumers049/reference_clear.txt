@@ -1,0 +1,30 @@
+0039bab8: 7c0802a6 mflr r0
+0039babc: 489fcf69 bl 0xd98a24
+0039bac0: f821ff81 stdu r1, -0x80(r1)
+0039bac4: f8010090 std r0, 0x90(r1)
+0039bac8: 3fe001ad lis r31, 0x1ad
+0039bacc: 83ffc0a0 lwz r31, -0x3f60(r31)
+0039bad0: 57e307be clrlwi r3, r31, 0x1e
+0039bad4: 2c030000 cmpwi r3, 0
+0039bad8: 41820018 beq 0x39baf0
+0039badc: 63e30000 ori r3, r31, 0
+0039bae0: 38800000 li r4, 0
+0039bae4: 38a00018 li r5, 0x18
+0039bae8: 4860b985 bl 0x9a746c
+0039baec: 48000020 b 0x39bb0c
+0039baf0: 38a00006 li r5, 6
+0039baf4: 38800000 li r4, 0
+0039baf8: 63e30000 ori r3, r31, 0
+0039bafc: 7ca903a6 mtctr r5
+0039bb00: 90830000 stw r4, 0(r3)
+0039bb04: 30630004 addic r3, r3, 4
+0039bb08: 4200fff8 bdnz 0x39bb00
+0039bb0c: 3c60811c lis r3, -0x7ee4
+0039bb10: 3880ffff li r4, -1
+0039bb14: 60659dc5 ori r5, r3, 0x9dc5
+0039bb18: 307f000c addic r3, r31, 0xc
+0039bb1c: 909f0004 stw r4, 4(r31)
+0039bb20: 90bf0008 stw r5, 8(r31)
+0039bb24: 4bdba471 bl 0x155f94
+0039bb28: 38210080 addi r1, r1, 0x80
+0039bb2c: 489fcf5c b 0xd98a88

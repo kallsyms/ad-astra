@@ -1,0 +1,211 @@
+package bap
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/internal/bapwire"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func TestRuntimeUnlockStatus021RetainedProjection(t *testing.T) {
+	ctx := context.Background()
+	source, err := os.ReadFile(os.Getenv("D1_STATUS021_SOURCE_DB"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := sha256.Sum256(source); hex.EncodeToString(got[:]) != "09a258e96c104cf700ef1feb3e94dee4055a72cbc68f31c9f2695e8320689ec3" {
+		t.Fatal("retained Crota snapshot hash changed")
+	}
+	path := filepath.Join(t.TempDir(), "fixture.sqlite")
+	if err := os.WriteFile(path, source, 0600); err != nil {
+		t.Fatal(err)
+	}
+	root, err := db.Open(ctx, path, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if root != nil {
+			root.Close()
+		}
+	}()
+	store, err := root.WithAccount(ctx, "generated-destination")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const characterID = "generated-destination:titan-light8"
+	state, err := loadCharacterInvestmentState(ctx, store, characterID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if state.Character.RuntimeKeyHex != "2000000011f35ec8" || state.Character.Level != 40 || state.Character.Light != 300 {
+		t.Fatal("retained character identity or cached level/Light changed")
+	}
+	if state.History[296] != 3 {
+		t.Fatal("qualified Crota discovery296 is absent")
+	}
+	for _, slot := range []int{106, 107, 477, 478, 479, 480, 481, 482} {
+		if state.History[slot] != 1 {
+			t.Fatalf("Crota completion/checkpoint slot%d changed: %d", slot, state.History[slot])
+		}
+	}
+	inventory, err := BuildCharacterInvestmentResources(ctx, store, characterID, 9, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := ParseResourceListPayload(inventory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var selected []byte
+	for _, parent := range list.Parents {
+		for _, child := range parent.Children {
+			if child.Token == BAP7BTokenSelectedActivity {
+				if selected != nil {
+					t.Fatal("duplicate selected-character projection")
+				}
+				selected = child.Body
+			}
+		}
+	}
+	if selected == nil {
+		t.Fatal("ordinary full inventory omitted selected character")
+	}
+	spans, err := selectedFieldSpans(selected)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if spans[15].Present {
+		t.Fatal("source0 selected+6a10 override owner is present")
+	}
+	world, err := BuildWorldCharacterResource(ctx, store, characterID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	account, err := store.Account(ctx, "generated-destination")
+	if err != nil {
+		t.Fatal(err)
+	}
+	accountKey, err := parseHexUint64(account.ParentKeyHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Unix(1793556000, 0).UTC()
+	type leg struct {
+		Phase      string                        `json:"phase"`
+		Summary    bapwire.GeneratedSummaryState `json:"summary"`
+		SummaryHex string                        `json:"summary_hex"`
+		ProfileHex string                        `json:"profile_hex"`
+	}
+	var legs []leg
+	for _, phase := range []string{"A", "B", "A2"} {
+		t.Run(phase, func(t *testing.T) {
+			var originalKey DirectorSelection
+			var original activityDefinition
+			found := false
+			for key, definition := range activityDefinitions {
+				if definition.Availability != nil && definition.Availability.Flag == 0xe9 {
+					if found {
+						t.Fatal("duplicate registered availability0xe9")
+					}
+					found, originalKey, original = true, key, definition
+				}
+			}
+			if !found {
+				t.Fatal("registered Crota normal availability is absent")
+			}
+			defer func() { activityDefinitions[originalKey] = original }()
+			if err := configureCrotaAvailability021(phase); err != nil {
+				t.Fatal(err)
+			}
+			want := int8(2)
+			if phase == "B" {
+				want = 1
+			}
+			summary := generatedSummaryState(now)
+			matches := 0
+			for _, flag := range summary.UnlockFlags {
+				if flag.ID == 0xe9 {
+					matches++
+					if flag.Status != want {
+						t.Fatalf("wrong availability0xe9 status: %d", flag.Status)
+					}
+				}
+			}
+			if matches != 1 {
+				t.Fatal("availability0xe9 is missing or duplicated")
+			}
+			body, err := (bapwire.GeneratedSummaryResponse{Status: StatusOK, State: summary}).Marshal()
+			if err != nil {
+				t.Fatal(err)
+			}
+			profile, err := (bapwire.GeneratedProfileResponse{
+				Status: StatusOK, Sequence: 1, AccountKey: accountKey,
+				Unknown10: 0x98895613, Unknown14: 0x9f5b1e4d, State: summary,
+			}).Marshal()
+			if err != nil {
+				t.Fatal(err)
+			}
+			legs = append(legs, leg{phase, summary, hex.EncodeToString(body), hex.EncodeToString(profile)})
+		})
+	}
+	if len(legs) != 3 {
+		t.Fatal("incomplete phase export")
+	}
+	normalized := make([]bapwire.GeneratedSummaryState, len(legs))
+	for i, leg := range legs {
+		normalized[i] = leg.Summary
+		normalized[i].UnlockFlags = append([]bapwire.RuntimeUnlockFlag(nil), leg.Summary.UnlockFlags...)
+		for j := range normalized[i].UnlockFlags {
+			if normalized[i].UnlockFlags[j].ID == 0xe9 {
+				normalized[i].UnlockFlags[j].Status = 2
+			}
+		}
+	}
+	if !reflect.DeepEqual(normalized[0], normalized[1]) || !reflect.DeepEqual(normalized[0], normalized[2]) {
+		t.Fatal("a companion summary value changed")
+	}
+	output := struct {
+		InventoryHex string                 `json:"inventory_hex"`
+		SelectedHex  string                 `json:"selected_hex"`
+		WorldHex     string                 `json:"world_hex"`
+		Progressions []CharacterProgression `json:"progressions"`
+		Legs         []leg                  `json:"legs"`
+	}{hex.EncodeToString(inventory), hex.EncodeToString(selected), hex.EncodeToString(world.Body), state.Progressions, legs}
+	data, err := json.MarshalIndent(output, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	destination := filepath.Join(os.Getenv("D1_STATUS021_OUTPUT"), "projection021.json")
+	f, err := os.OpenFile(destination, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.Write(append(data, '\n')); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestRuntimeUnlockStatus021RejectsUnknownPhase(t *testing.T) {
+	now := time.Unix(1793556000, 0).UTC()
+	before := generatedSummaryState(now)
+	for _, phase := range []string{"", "C", "a", "B2"} {
+		if err := configureCrotaAvailability021(phase); err == nil {
+			t.Fatalf("unsupported phase %q was accepted", phase)
+		}
+		if !reflect.DeepEqual(before, generatedSummaryState(now)) {
+			t.Fatalf("unsupported phase %q changed an availability", phase)
+		}
+	}
+}

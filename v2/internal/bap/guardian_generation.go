@@ -21,8 +21,9 @@ type guardianMissionState struct {
 }
 
 type observedCinematicState struct {
-	state    missionSensorState
-	revision uint64
+	state     missionSensorState
+	revision  uint64
+	lifecycle cinematicLifecycle
 	// Retained only after a typed activation was bound into a frozen batch.
 	// A partial failed write can still cause a valid client Ended incident.
 	activationKnown bool
@@ -38,15 +39,15 @@ func (core *selectedAccountCore) guardianObservedState(key StorySensorKey) missi
 
 func (core *selectedAccountCore) observeGuardianState(key StorySensorKey, state missionSensorState) {
 	previous := core.Guardian.observed[key]
-	if movie, ok := core.MissionAuthority[key].(CinematicSensorState); ok && (movie.Phase == CinematicPlaying || movie.Phase == CinematicStopping) && !previous.activationKnown {
+	if movie, ok := core.MissionAuthority[key].(CinematicSensorState); ok && movie.Unknown08 && !previous.activationKnown {
 		previous.activationKnown, previous.activation = true, movie.Unknown00
 	}
 	if core.Guardian.observed == nil {
 		core.Guardian.observed = make(map[StorySensorKey]observedCinematicState)
 	}
 	core.Guardian.nextObservation++
-	next := observedCinematicState{state: state, revision: core.Guardian.nextObservation}
-	if movie, ok := state.(CinematicSensorState); ok && movie.Phase == CinematicStopping {
+	next := observedCinematicState{state: state, revision: core.Guardian.nextObservation, lifecycle: core.cinematicLifecycle[key]}
+	if _, ok := state.(CinematicSensorState); ok && next.lifecycle == cinematicStopping {
 		next.activationKnown, next.activation = previous.activationKnown, previous.activation
 	}
 	core.Guardian.observed[key] = next
@@ -59,14 +60,17 @@ func (core *selectedAccountCore) acknowledgeGuardianObservations(revisions map[S
 	for key, revision := range revisions {
 		if core.Guardian.observed[key].revision == revision {
 			if key == core.Guardian.MovieKeys[0] && core.Guardian.Movie == 1 {
-				movie, retired := core.Guardian.observed[key].state.(CinematicSensorState)
+				_, retired := core.Guardian.observed[key].state.(CinematicSensorState)
 				nextKey := core.Guardian.MovieKeys[1]
 				next, idle := core.guardianObservedState(nextKey).(CinematicSensorState)
-				if retired && movie.Phase == CinematicRetired && idle && next.Phase == CinematicIdle {
+				if retired && core.Guardian.observed[key].lifecycle == cinematicRetired && idle && core.cinematicLifecycle[nextKey] == cinematicIdle {
 					// The next authored intro movie becomes eligible only after
 					// this exact retirement write. The owned drain binds its
 					// timestamp and encodes a separate subsequent publication.
-					next.Phase, next.Unknown08 = CinematicPlaying, true
+					if err := startCinematic(&next, core.cinematicLifecycle[nextKey], nil); err != nil {
+						continue
+					}
+					core.setCinematicLifecycle(nextKey, cinematicPlaying)
 					core.observeGuardianState(nextKey, next)
 					if demand := core.pendingMissionSnapshot(); demand != nil {
 						demand.guardian = true
@@ -74,7 +78,7 @@ func (core *selectedAccountCore) acknowledgeGuardianObservations(revisions map[S
 				}
 			}
 			if key == core.Guardian.MovieKeys[2] && core.Guardian.completionPending {
-				if movie, ok := core.Guardian.observed[key].state.(CinematicSensorState); ok && movie.Phase == CinematicRetired {
+				if _, ok := core.Guardian.observed[key].state.(CinematicSensorState); ok && core.Guardian.observed[key].lifecycle == cinematicRetired {
 					core.Guardian.completionPublished = true
 				}
 			}
@@ -92,7 +96,7 @@ func newGuardianMissionState(core *selectedAccountCore) (*guardianMissionState, 
 			return nil, err
 		}
 		state.MovieKeys[i] = key
-		core.MissionAuthority[key] = CinematicSensorState{Phase: CinematicIdle, Source: nullSensorReference(), Team: -1}
+		core.MissionAuthority[key] = CinematicSensorState{Revision: cinematicInitialRevision, Source: nullSensorReference(), Team: -1}
 	}
 	life := initialActivityLifetimeState(ActivityLifetimeInitial)
 	life.PhaseIndex = 0
@@ -136,9 +140,10 @@ func (core *selectedAccountCore) advanceGuardianIntro(clock uint32) (bool, error
 	}
 	if player.PlayerState.Core.Started() && life.Phase == ActivityLifetimeReady && core.Load.GoalPhase == 0 && !core.Publication.loadPending() {
 		movie := core.guardianObservedState(state.MovieKeys[0]).(CinematicSensorState)
-		if err := startCinematic(&movie, &clock); err != nil {
+		if err := startCinematic(&movie, core.cinematicLifecycle[state.MovieKeys[0]], &clock); err != nil {
 			return false, err
 		}
+		core.setCinematicLifecycle(state.MovieKeys[0], cinematicPlaying)
 		core.observeGuardianState(state.MovieKeys[0], movie)
 		life.Phase = ActivityLifetimeCinematic
 		changed = true
@@ -162,11 +167,12 @@ func (core *selectedAccountCore) observeGuardianCinematic(event uint16, in Cinem
 	if serial, ok := state.LastIncident[key]; ok {
 		previous = &serial
 	}
-	feedback, changed, accepted := applyCinematicIncident(&movie, cinematicFeedback{state.Started[key], previous}, core.Join.Identity.CharacterKey, key, true, event, in)
+	feedback, changed, accepted := applyCinematicIncident(&movie, cinematicFeedback{Lifecycle: core.cinematicLifecycle[key], Started: state.Started[key], LastSerial: previous}, core.Join.Identity.CharacterKey, key, true, event, in)
 	if !accepted {
 		return false, nil
 	}
 	state.Started[key] = feedback.Started
+	core.setCinematicLifecycle(key, feedback.Lifecycle)
 	if event == IncidentCinematicRetired {
 		state.Movie++
 		switch state.Movie {
@@ -175,7 +181,7 @@ func (core *selectedAccountCore) observeGuardianCinematic(event uint16, in Cinem
 			core.Load.GoalPhase = 2
 			core.Load.Goal = WorldLoadReference{Unknown00: 2, Index: 112, Hash: 0xeaec2335}
 			core.Membership.Load = core.Load.Marshal()
-			core.Globals.InsertionPoint = 112
+			core.Globals.ReferenceIndex = 112
 			life := core.guardianLifetime()
 			life.PhaseIndex = 1
 			life.PhaseHash = authoredPhaseHash("cosmo_m0_phase00_highway")

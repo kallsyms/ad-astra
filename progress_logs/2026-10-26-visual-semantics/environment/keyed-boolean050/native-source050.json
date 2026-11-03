@@ -1,0 +1,145 @@
+{
+  "status": "bounded installed-key Boolean consumer proof; no runtime",
+  "key": "7005ebae",
+  "fnv1_preimage": "join_in_progress_dead",
+  "preimage_is_not_retail_literal_proof": true,
+  "elf": {
+    "original_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "boot_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json"
+  },
+  "asset": {
+    "tag": "80b1a06d",
+    "reference": "80802951",
+    "bytes": 138834,
+    "sha256": "f34c3749d4ff9622e9c2aaedd0e49663c2f1bc3f4199369aa513d215e4e8b3ec",
+    "archive": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/personal-respawn-source-007/raw-002/80b1a06d_ref-80802951_type-10_subtype-00.bin",
+    "exact_typed_occurrences": [
+      {
+        "key_offset": 20704,
+        "raw_typed_assignment": "808007cb7005ebae01000000"
+      },
+      {
+        "key_offset": 22004,
+        "raw_typed_assignment": "808007cb7005ebae01000000"
+      },
+      {
+        "key_offset": 43924,
+        "raw_typed_assignment": "808007cb7005ebae01000000"
+      },
+      {
+        "key_offset": 48920,
+        "raw_typed_assignment": "808007cb7005ebae01000000"
+      }
+    ]
+  },
+  "wire_boolean": {
+    "schema": "80800004",
+    "root": "0112c48c",
+    "fields": [
+      {
+        "index": 0,
+        "type_id": 2,
+        "has_presence": false,
+        "nested_handle": 4294967295,
+        "aux0": 0,
+        "bit_width": 0,
+        "aux1": 0,
+        "aux2": 0,
+        "object_offset": 0,
+        "bit_or_hash": 0,
+        "tag": 0
+      }
+    ]
+  },
+  "spans": [
+    {
+      "role": "exact_key_initializer",
+      "start": "0028ee90",
+      "stop_exclusive": "0028eed4",
+      "bytes": 68,
+      "raw_hex": "608392d23c807005614600923d2001ab906794943d0001ab6083ebae90c594983c8062da3d4066209069949c3ca001ab60838b8a3c808db46146573f3d2001ab906894a0",
+      "sha256": "eaaa363bf4138df8f4965a0b9814fc46a8cc3365383fe5c47776f85877ba57cc",
+      "boot_equal": true,
+      "disassembly": "exact_key_initializer.txt",
+      "disassembly_sha256": "9cbb4b4faa5830d5ed4081a6e01d079532f2fdee180cf916ad3ab3f061bd11d7"
+    },
+    {
+      "role": "typed_boolean_conversion",
+      "start": "00213abc",
+      "stop_exclusive": "00213b10",
+      "bytes": 84,
+      "raw_hex": "4086000c3860ffff4800000c78a300208063fffc3cc0018e80c6f23c80c600007c6618102c0300004082002c4186000860a700003c60018f78e5002080630b708063000090640004886500049864000848000348",
+      "sha256": "3e89faa3503dc630e70d0fce50df32f4b803182bd69153a537b857c27d2ceeeb",
+      "boot_equal": true,
+      "disassembly": "typed_boolean_conversion.txt",
+      "disassembly_sha256": "910aea96b9fddce6f92af56ba4492f32ceb17615752b9f40dd9f2ae6bdcaaf3d"
+    },
+    {
+      "role": "effective_key_lookup",
+      "start": "00213e58",
+      "stop_exclusive": "00213e9c",
+      "bytes": 68,
+      "raw_hex": "7c0802a648b84bc9f821ff81f8010090607f00004bf42301808300008084001c808400007c8903a64e9e042180bf00003081007090a10070480725753821008048b84bf0",
+      "sha256": "4d021ca4d3416000716d6ef4247f935665fac9912d51351726817034119084ca",
+      "boot_equal": true,
+      "disassembly": "effective_key_lookup.txt",
+      "disassembly_sha256": "9eda8860d80fcf91788a2ef2c94574c5daba2b12cee9d2063df2b694f36142be"
+    },
+    {
+      "role": "effective_map_interface",
+      "start": "0057c174",
+      "stop_exclusive": "0057c184",
+      "bytes": 16,
+      "raw_hex": "3c6001ad3063c25c806300044e800020",
+      "sha256": "4da143bd8ed0ecfe2bc5e46f1a7934ed3f3abc69d8ac67476144b6d3addbb0fa",
+      "boot_equal": true,
+      "disassembly": "effective_map_interface.txt",
+      "disassembly_sha256": "a1e76ffdaa3b804887b9804a5a3d9c8342d13b5f7e6462a6f4624e754f83850e"
+    },
+    {
+      "role": "last_matching_map_entry",
+      "start": "00286404",
+      "stop_exclusive": "00286470",
+      "bytes": 108,
+      "raw_hex": "608900003900000038a0ffff60660000610400008129000080e300002c07000040810024814600047c0a480040820008610500003108000130c600187c0838004180ffe42c05ffff4182001c78a41f247ca420147c8428147c6320143083000478840020608300004e800020",
+      "sha256": "4b98d3c031aa8b7c966ce5e813b9b458780654508e9b385245670b535395c682",
+      "boot_equal": true,
+      "disassembly": "last_matching_map_entry.txt",
+      "disassembly_sha256": "990fd29bd0c898272564baca95deacc9e170175e8eaa4c7b1bea6d3ebe360288"
+    },
+    {
+      "role": "selected_boolean_decision",
+      "start": "003ab80c",
+      "stop_exclusive": "003ab8e0",
+      "bytes": 212,
+      "raw_hex": "306101444885c6e12c030000418202e8806101442c030003408201203c8001ab306101548084949c908101544be686213b0000002c030000418200283c80018f3b00000080840b7080a30004808400007c8428102c040000408200088b0300083c8001ab30610150808494a0908101504be685dd2c0300004182002c3c80018f80840b7080a30004808400007c8428102c04000040820010886300082c030000408200182c1800004182002c4bfe5cbd2c030000418200203880000088ba001463e30000508507fe98ba00144837074948000224",
+      "sha256": "cded49331efb511bfa36cbb207d331d646c0de8085ceb87f109931cf493e6f98",
+      "boot_equal": true,
+      "disassembly": "selected_boolean_decision.txt",
+      "disassembly_sha256": "73e6916343c6b942b084013787bd7ea4c0bfbec9c2596d13b0a94390313bdd01"
+    },
+    {
+      "role": "lifetime_phase_getter",
+      "start": "00c07ef0",
+      "stop_exclusive": "00c07fbc",
+      "bytes": 204,
+      "raw_hex": "7c0802a648190b2df821ff71f80100a0607f0000386000103bc0000030a10070388000004b54dda12c0300004182009480a10070808100742c05ffff418200843cc001897ca36e7054a504fe546774be80c66d5060e703ff7ce318385463303280c600007c6618147863002080c300307ca531d680c30010806300347ca6281478a6002080c600087cc318387c6328107c832014306401082c0300004182002478830020888301087c840774306400012c0300004182000c3bc00001909f000063c300003821009048190acc",
+      "sha256": "d9f66bb5d9e3c0556f9da4bf53d549d9742454fbe3c385325849d81470fa31a4",
+      "boot_equal": true,
+      "disassembly": "lifetime_phase_getter.txt",
+      "disassembly_sha256": "2ebffc08c10920b328dd0b0446491ae019edd0dfe1785bd108f7a2339053bd99"
+    },
+    {
+      "role": "personal_counter_initializer",
+      "start": "0071c020",
+      "stop_exclusive": "0071c1b0",
+      "bytes": 400,
+      "raw_hex": "7c0802a64867c9f9f821ff71f80100a03c8001b35463043e1c63293080849450808400047fe418147bff00204bc7933d4bb9e549607d00004bc794914bb9e53d607e0000807f00044be6421d2c030000418200b8a0c3000254c5b6fe54c405be54c380002f05001f2c8400002c050000408200444086001090610070c0210070480000845486056a2c0600004082001878840fa430a5ffff5486056a2c0600004182fff038c0000030a5000150c4056a480000382c840000409a00304086001464637f8090610070c02100704800003864637fc054c407fe7c63237890610070c02100704800002030a5007078846ca478a5ba247c632b787c63237890610070c0210070480000103c60006a3863f770c02300003c60006a93bf00303863f770c043000463c30000fc011000418000084bb9e449606400003ca001ab306100743bc0ffff909f002c808594c8908100744baf7ce92c0300004182002c3c80018f80840b9480a30004808400007c8428102c04000040820010c02300084bb9e3fd607e000093df0034382100904867c8c0",
+      "sha256": "d8ae2660ab15428161b9a47da17ae7b26d244c39c5407bce108db4acc4f3fef6",
+      "boot_equal": true,
+      "disassembly": "personal_counter_initializer.txt",
+      "disassembly_sha256": "4cfc4a034bd54fafa29b5bfbda39a5b5f0ee5666c6254437b1e478f550faa90e"
+    }
+  ]
+}

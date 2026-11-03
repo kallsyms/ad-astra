@@ -1,0 +1,76 @@
+{
+  "id": "cinematic-independent-review-close055",
+  "status": "confirmed defect corrected; independent closing source review complete",
+  "utc": "2026-11-01T06:07:29.409171+00:00",
+  "original_reproduction": {
+    "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/cinematic-independent-review001/partial-replacement-reproduction001.json",
+    "bytes": 6001,
+    "sha256": "0d5a8776d7cde68a1ef6c0cb9e437ba3028946200f69eaedad601f5ce693dd55"
+  },
+  "original_regression": {
+    "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/cinematic-independent-review001/partial_activation_replacement001_test.go.txt",
+    "bytes": 2525,
+    "sha256": "39104996e4df1359a6c8466a0f4a2c2546feac9413092152491ba4895ac51f89"
+  },
+  "confirmed_problem": "Normal replacement after a partially written activation resampled the same logical command from22 to26, leaving exact ownership on the previous core and preventing playback progression.",
+  "reviewed_correction": [
+    "The first prepared activation sample is retained per logical command across transport rebase; later stop/feedback publications reuse that sample.",
+    "The complete prepared activation authority is stored separately from the desired feedback state, including after a failed partial write.",
+    "Ownership transfer still requires the original activation whole-write receipt, fresh primary-stream readmission and Started, matching selection/catalog/character, and full typed authority equality.",
+    "The no-feedback replacement promotes the retained activation only after its whole-write receipt; feedback serial and once-only retirement accounting are retained.",
+    "The permanent regression exercises normal activation preparation, failed real writer, normal replacement/readmission, actual decoded replacement records and Ready-only refusal for all four feedback variants."
+  ],
+  "permanent_cases": [
+    "no-feedback",
+    "Started",
+    "Ended",
+    "Retired"
+  ],
+  "baseline_result": "All four fail on unchanged production; all four pass with the correction.",
+  "validated_source": [
+    {
+      "path": "v2/internal/bap/mission_world_publication.go",
+      "sha256": "b1c1a4f000d05b7a4be7cbc583fa0cd0570b4ff7337617883106ed3db4cd7250"
+    },
+    {
+      "path": "v2/internal/bap/guardian_startup_publication.go",
+      "sha256": "88b0bdad9ef44c2fac3288ae75fec0c6638083e61ba62ffd337b42c046252fbe"
+    },
+    {
+      "path": "v2/internal/bap/mission_cinematic.go",
+      "sha256": "fce7a33d69216469d1ac318b0f61af144425f91dbefcb66213f2998b06198b10"
+    },
+    {
+      "path": "v2/internal/bap/cinematic_partial_replacement_test.go",
+      "sha256": "c9ff9e6268e58d89a36a96be11925270102813b6e199b4181ce7abeb1c6a70f4"
+    }
+  ],
+  "validation": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/cinematic-reconnect055/validation055.json",
+    "bytes": 14497,
+    "sha256": "0e4a87e42bedb49d5bcb8a9ca829dd382d66037b6c99b8e0d0390c74e71392bc"
+  },
+  "final_source_manifest": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/cinematic-reconnect055/effective-source007.json",
+    "bytes": 461879,
+    "sha256": "b055de462896993998c98960288ff9dbf07d215e8db65700be7da8ecbf425818"
+  },
+  "validation_scope": {
+    "complete_006_plus_fix_tests_and_subtests": 9285,
+    "final_007_focused_tests_and_subtests": 76,
+    "final_staticcheck": "v0.8.1 BAP+bapwire PASS",
+    "final_server_build": "PASS"
+  },
+  "root_review": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/cinematic-reconnect055/root-production-review055.json",
+    "bytes": 1550,
+    "sha256": "3e579c75a3c973f39d84c3800400da559ae7b280d57ce315e9bc6cf33ca6c866"
+  },
+  "limits": [
+    "No new test execution or source edits were performed for this closing review; the reproduced baseline failure and independent final validation are retained separately.",
+    "Full suite applies to006 plus cinematic fix; final007 cleanup is validated by the focused76 tests plus pinned staticcheck/build, not an invented repeated whole-suite run.",
+    "No additional confirmed issue found in the bounded retry, partial publication, lifecycle map copy/commit, same-key command, feedback and locking review. This is not a proof that all concurrency interleavings are covered.",
+    "A delayed prior-command event carrying a fresh serial remains an explicit correlation limit, separate from this activation-rebase correction.",
+    "No emulator gameplay, full-repository CI, PostgreSQL or inventory browser validation is claimed."
+  ]
+}

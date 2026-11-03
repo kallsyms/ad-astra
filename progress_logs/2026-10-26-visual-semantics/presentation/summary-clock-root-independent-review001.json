@@ -1,0 +1,33 @@
+{
+  "review_id": "root-presentation-summary-clock001",
+  "reviewer": "root",
+  "lane": "presentation",
+  "case_ids": [
+    "presentation::ActivityScoreboard.ClockReference",
+    "presentation::ActivityClockReference.Ticks"
+  ],
+  "covered_source_ids": [
+    "sym_5682a84e2ad170ee904c2490",
+    "sym_f0ab674d964f5c969dbc98c0"
+  ],
+  "status": "verified-observational",
+  "acceptance_scope": "In the disclosed nonterminal Results fixture, Summary TIME15:16/18:05/18:56 matches the latest F15 clock-only updates9169/10852/11369 ticks in the retained100ms world. Exact source reaches the Summary elapsed-time model; final authored property-to-label binding remains unresolved.",
+  "evidence": [
+    "presentation/P11-scoreboard-time-source-review001.json",
+    "presentation/P11-clock-evidence001.json",
+    "presentation/summary-clock-root-independent-review001.json"
+  ],
+  "independent_review": [
+    "Reused root168 original trace and three hash-verified screenshots; independently viewed their TIME labels.",
+    "Independently decoded all seven original S02 intervals using native80800d68:100ms. Decoded C03 frame180 using80800e98, world60977e9ba685bbb5 matches retained F15 WorldID.",
+    "Read independently decoded F15 clock-only frames2755/3189/3325:9169/10852/11369 ticks convert and truncate to the visible times. Full statistic frames are stale clock anchors and were not used.",
+    "Retained B acquisition ambiguity: clock-only3194 arrives during capture and represents18:08, while actual pixels show18:05. No exact pixel-arrival latency inferred.",
+    "Reviewed source path into Summary model+40e4 and receiver integer+f8, excluding the unproven c_view_widget property-owner equivalence."
+  ],
+  "not_claimed": [
+    "No isolated tick, WorldID, interval or property-token causality.",
+    "No normal terminal completion freeze or earned mission duration: this private Results fixture continued ordinary elapsed-clock updates.",
+    "No Playing extrapolation, pause/start policy, S01 renderer time-of-day or countdown claim.",
+    "No universal visual meaning for every use of the shared clock structure."
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "changed_rows": [
+    17
+  ],
+  "review_id": "root-passenger-generation061",
+  "proposal_sha256": "5cac47ff189865664c199030deddfeb139f437d959878fb3c2d30ee291472688",
+  "before_inventory_sha256": "5f3a9cd6c8f4069bac806b01c50c464a3ef63859a0a87312f42a2b836b9264f1",
+  "after_inventory_sha256": "e310981e33981552d0cdd343d66c3e604255d97b44694976cfb89eb2310a1861",
+  "checks": {
+    "all_siblings_top_sections_deep_equal": true,
+    "full_prior_row_and_runtimeN_held": true,
+    "frozen_identity_wire_units_metadata_held": true,
+    "no_jointO_alias_or_allocation_grade": true
+  },
+  "comment_only": {
+    "path": "v2/internal/bap/actor_sensor_state.go",
+    "before_sha256": "62f63a015ee89044f986db609d162c80171d25ce139d0b952cfafeda570c9c95",
+    "after_sha256": "2052c0666a4fad04f092ff8942bf51d1502545572e18fc537c609fb5bc280fb9",
+    "diff": "comment061.diff",
+    "diff_sha256": "08dbed6f38cca0e436372cce1ced7c170cd3f22721fe838ac904dce41a1ee32f",
+    "no_executable_or_wire_change": true
+  },
+  "validation": "exact comment diff plus metadata deep equality and diffcheck; no unchanged-code test suite"
+}

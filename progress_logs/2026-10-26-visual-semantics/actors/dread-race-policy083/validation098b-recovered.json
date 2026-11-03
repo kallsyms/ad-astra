@@ -1,0 +1,114 @@
+{
+  "source": "/tmp/d1-dread-policy085/source098b",
+  "source_manifest_sha256": "fa63d1a327cf184bbf004b66130390ee63edb5c0db4d9efdecd7f0be2b849926",
+  "steps": [
+    {
+      "name": "focused",
+      "argv": [
+        "taskset",
+        "-c",
+        "28,29",
+        "go",
+        "test",
+        "-p",
+        "2",
+        "-count=1",
+        "-v",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestDreadTarget098PublishedRequiredMatchesCompletionThreshold|TestDreadPolicy089ActualReadyPublishesColdLifetimeOnce|TestDreadPolicy085CurrentAdmissionRequiresFreshReadyStartedAndBeacon|TestDreadPolicy085WrongCurrentOrPrematureStartedRefuses)$"
+      ],
+      "started": 1793663190.6471746,
+      "finished": 1793663241.626747,
+      "returncode": 0
+    },
+    {
+      "name": "race",
+      "argv": [
+        "taskset",
+        "-c",
+        "28,29",
+        "go",
+        "test",
+        "-race",
+        "-p",
+        "2",
+        "-count=1",
+        "./v2/internal/bap",
+        "-run",
+        "^TestDreadTarget098PublishedRequiredMatchesCompletionThreshold$"
+      ],
+      "started": 1793663241.6272247,
+      "finished": 1793663328.6409981,
+      "returncode": 0
+    },
+    {
+      "name": "staticcheck-recovered",
+      "argv": [
+        "taskset",
+        "-c",
+        "28,29",
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "started": 1793663492.6794894,
+      "finished": 1793664074.9214516,
+      "returncode": 0
+    },
+    {
+      "name": "build-recovered",
+      "argv": [
+        "taskset",
+        "-c",
+        "28,29",
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/dread-race-policy083/target098b/bin/server098b",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "started": 1793664074.9220912,
+      "finished": 1793664428.4284987,
+      "returncode": 0
+    }
+  ],
+  "initial098_and098a_compile_refusals_preserved": true,
+  "preserved_failed_staticcheck": {
+    "name": "staticcheck",
+    "argv": [
+      "taskset",
+      "-c",
+      "28,29",
+      "go",
+      "run",
+      "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+      "./v2/internal/bap"
+    ],
+    "started": 1793663328.6414762,
+    "finished": 1793663384.1048305,
+    "returncode": 1
+  },
+  "recovery": {
+    "GOTMPDIR": "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/dread-race-policy083/target098b/tmp",
+    "GOCACHE": "/dev/shm/d1-dread-target098b/go-cache",
+    "binary_output": "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/dread-race-policy083/target098b/bin/server098b",
+    "same_source": true
+  },
+  "binary_sha256": "5d18de1e418f12ad45718ecf885780d501f1c20f5d3bb90fea652b5fad49d242",
+  "logs": {
+    "focused098b.stdout": "8fbfebe615632da189f1ce22bd29dbd1c1e5dad614115bf9292efff042a5dd6c",
+    "focused098b.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "race098b.stdout": "de2870ad81fb3a6be3f1a32f11cba0e3a1fb16bbeb6bff2833f59f91f0031d7c",
+    "race098b.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "staticcheck098b.stdout": "2a95d9b459cc6b83ac98f4700fcf8e49230bba0cdeb43de2435fb44ce62f6496",
+    "staticcheck098b.stderr": "243cf7488e7b879e4ec09a4f804976ccaa4864bac49cf12d8551169a1b69dfc6",
+    "staticcheck-recovered098b.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "staticcheck-recovered098b.stderr": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60",
+    "build-recovered098b.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build-recovered098b.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "id": "collectible-position-retained004",
+  "created_utc": "2026-10-31T21:34:04.644611+00:00",
+  "status": "proposed_distinct_observational_position_role_for_root_review",
+  "canonical_proposed": "actors::go.bap.CollectibleIncident.Position",
+  "source_id": "sym_b924d4e50949dc8e302a3be2",
+  "parent_case": "actors::source.policy.collectible_claim_context",
+  "missing_case_repair": "Exact existing frozen Position declaration needs a child; parent broader policy and Map/credit operands remain not-run. No new source/experiment.",
+  "retained_input": {
+    "path": "actors/collectible-target-retained003/proposal003.json",
+    "sha256": "6ab61a5c1236ac3b75f1347003a9c781fe9a71a097e0eb422e12ffdfbe8f87c5",
+    "reuse": "Same whole report bytes, original images, source/layout/catalog pins and successful existing current Go hardware-placement test; no new bulk copy or repeated image hashing."
+  },
+  "scope": "The reported Position is the object-derived position vector associated with the observed Spinmetal harvest. Each of three retained reports exactly matches its authored candidate placement. This is a scoped association, not an isolated position treatment.",
+  "exact_vectors": [
+    {
+      "report": "live3646",
+      "frame": 3646,
+      "connection": 3,
+      "Position": [
+        -353.5126953125,
+        -573.127685546875,
+        10.744962692260742
+      ],
+      "wire_span_bits": "460:556",
+      "candidate": 6,
+      "controller": "bdf9e3c6:4:3"
+    },
+    {
+      "report": "clean1952",
+      "frame": 1952,
+      "connection": 3,
+      "Position": [
+        -396.21832275390625,
+        -597.8320922851562,
+        9.281135559082031
+      ],
+      "wire_span_bits": "460:556",
+      "candidate": 3,
+      "controller": "bdf9e3c6:4:3"
+    },
+    {
+      "report": "hardware6696",
+      "frame": 6696,
+      "connection": 4,
+      "Position": [
+        -277.4079284667969,
+        -684.7291259765625,
+        7.787230014801025
+      ],
+      "wire_span_bits": "460:556",
+      "candidate": 17,
+      "controller": "bdf9e3c6:4:6"
+    }
+  ],
+  "source_binding": {
+    "Go": "decodeCollectibleContext reads the3float32 components immediately after Target, bits460:556. Native80800cb6 field+60 is the vector; tail Map+70 remains separate.",
+    "native_producer_chain": [
+      "00579410 loads the component owner/entity handle at receiver+1c;0057941c calls00284eec.",
+      "00284eec masks the entity slot index, obtains table/stride from01a1d9e0 and loads the vector at entity+B0. Its mask preserves the three vector components and supplies W1.",
+      "00579428/34 stores that result into a separate position argument buffer and passes its address as r4 to005b0a48; the target pointer is independently r5.",
+      "005b0a48 preserves r4 inr31.005b0adc/aeC copies the supplied vector to stack+d0, exactly payload+60 relative to payload base stack+70; class-bound publisher receives that payload."
+    ],
+    "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "raw_spans": [
+      {
+        "start": "00579410",
+        "stop_exclusive": "00579448",
+        "raw_hex": "807f001c8085004c7c9e07b44bd0bad13860008038c000a0308100a030a100b47c4309ce7c4609ce63c3000080df002890c100b448037605",
+        "sha256": "5b8a5bf77e90fc959ebea1c51c39d07d2ed407f0cef17ef920a569ce338cd74c"
+      },
+      {
+        "start": "00284eec",
+        "stop_exclusive": "00284f30",
+        "raw_hex": "3c8001a21041038c546304fe3084d9e01040134a80a4000c7c6329d6808400083ca0010a7c6418143880770078630020306300b07c6428ce7c8018ce104220ea4e800020",
+        "sha256": "e5a78fe0809936effe940f93ea30d64f4387195611b19ddf9a05faee32f393b7"
+      },
+      {
+        "start": "005b0a48",
+        "stop_exclusive": "005b0a70",
+        "raw_hex": "7c0802a6487e7fc5f821fea1f801017033a100f0607c0000609f000063a3000060be000038800001",
+        "sha256": "df4f2b98368dd6305d286a4461ba07d994ed830cdf64ca06e68c09d83ff437d8"
+      },
+      {
+        "start": "005b0ad8",
+        "stop_exclusive": "005b0af0",
+        "raw_hex": "386000d07c40f8ce809e000033e10114908100c87c4309ce",
+        "sha256": "531b7d61313fa3fbb353dfdcbec6506da523ac3d2c48ff39a00c4b2a176c30dc"
+      }
+    ],
+    "vector_selection_mask": {
+      "start": "010a7700",
+      "stop_exclusive": "010a7710",
+      "raw_hex": "ffffffffffffffffffffffff00000000",
+      "sha256": "d0737abfd3abdacfeb15d559e28c2f0b3662a7aa03ac5b7a58afc422110db75a"
+    },
+    "qualification_limit": "This finite static producer path establishes an object/entity-derived vector argument, not a dynamically sampled Spinmetal callback or a universal transform convention."
+  },
+  "independent_authored_match": "Current authored catalog supplies candidate6/controller3, candidate3/controller3 and candidate17/controller6 at precisely the three reported vectors. The prior actual hardware-placement test uses the current production decoder and independently compares the hardware vector to candidate17.",
+  "visual_endpoint": "Reuse293 originals: the literal Collect Spinmetal Leaves node is present before actual interaction and absent afterward in the observed area. No image-to-report latency or pixel-coordinate projection is inferred.",
+  "not_claimed": [
+    "Historical live receipt also reports a player root about2m away, but this addendum does NOT treat that as an independently qualified same-coordinate-basis comparison. It is not needed for acceptance.",
+    "The retained interactable reader uses entity+90, whereas this recovered producer getter reads entity+B0. No universal equality between those storage fields, world/player origin or dynamic transform behavior is asserted.",
+    "No actor25-bit reference semantics, map ordinal acceptance, inventory/quest/reward credit, position causality or all-node/material coverage.",
+    "No new gameplay, native calls, memory writes, control actions, decoder change or Go run. Existing bounded74-byte form and prior probe/runtime limitations remain."
+  ],
+  "new_visual_experiments": 0,
+  "no_inventory_or_ledger_changes": true
+}

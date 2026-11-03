@@ -1,0 +1,49 @@
+{
+  "id": "identity.clan-links-owner-link001",
+  "created_utc": "2026-10-29T06:44:30.040158+00:00",
+  "assignment": "Root explicitly authorized these two presentation owner rows and runtime links; presentation confirmed no concurrent edits.",
+  "canonical_ids": [
+    "presentation::AccountCharacterLinks.ClanName",
+    "presentation::AccountCharacterLinks.ClanTag"
+  ],
+  "source_ids": [
+    "sym_b51e7d18bd375d7b5ebc9366",
+    "sym_b21d9701b5371b6b564a717d"
+  ],
+  "reviews": {
+    "name": {
+      "path": "identity/clan-name-root-independent-review001.json",
+      "sha256": "6c9225f30a06a37377444293d70996c7ca89088c0f8f5843c37b627bf26cb833"
+    },
+    "tag": {
+      "path": "identity/clan-tag-root-independent-review001.json",
+      "sha256": "c743b82989a0201c5b7b2af65d6640d4b3423bfcd8b885f44d790b757f98d651"
+    }
+  },
+  "result": {
+    "path": "identity/clan-links-runtime001-result.json",
+    "sha256": "b1d9fa236334b5eac4e63470ca56778f1cef1169dea7db9e50351854974ec2df"
+  },
+  "owner_files": {
+    "presentation/inventory.json": {
+      "before_sha256": "5e831046a323c3e89d03a415e6c095bcf6702375a757107f4ee022aa718e696a",
+      "after_sha256": "27478d36b0badb0a10fb586c50778b3cb3534c9616611fab612d9627323592d7",
+      "changed_rows": [
+        "AccountCharacterLinks.ClanName",
+        "AccountCharacterLinks.ClanTag"
+      ],
+      "other_rows_and_metadata_unchanged": true
+    },
+    "presentation/runtime-semantic-cases.json": {
+      "before_sha256": "f772ab73da7c4c2e39116ca292ebac544c0610c946da6e58e4e889f0cf465935",
+      "after_sha256": "974a67219382b032f6ab67a444b4e706728de81ff9427e533e41b37d0b3c1b11",
+      "appended_cases": [
+        "P06-clan-name-001",
+        "P06-clan-tag-001"
+      ],
+      "prior_cases_unchanged": true
+    }
+  },
+  "master_or_root_ledger_edits": false,
+  "scope": "Only shared-field own Orbit header ClanName causal; Tag stays inconclusive/needs-more-evidence; no remote or per-parent aliases."
+}

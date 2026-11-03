@@ -1,0 +1,23 @@
+{
+  "status": "local string parameter/error naming correction; transport policy/native values/wire held",
+  "source": "v2/internal/bap/exclusion_zone_transport.go",
+  "before_sha256": "1567d2713cc657acf173da5e7b673be657071f1102ba86392b0180d052bf468f",
+  "after_sha256": "ed727e1d08a1564aeecee8b7aad18e78b36253b5ac923af060dde7b4ff54acd8",
+  "exact_three_replacements": [
+    [
+      "func exclusionZoneTransportCommands(id, parameterIndex string, passengers []SensorReference)",
+      "func exclusionZoneTransportCommands(id, action string, passengers []SensorReference)"
+    ],
+    [
+      "\tswitch parameterIndex {",
+      "\tswitch action {"
+    ],
+    [
+      "unknown Exclusion Zone transport parameterIndex %q\", parameterIndex",
+      "unknown Exclusion Zone transport action %q\", action"
+    ]
+  ],
+  "scope": "start/approach/attach/depart/advance/restore/stop are action strings; the inner typed native integer variable remains ParameterIndex",
+  "validation": "Exact inverse substitutions recover the preimage byte-for-byte; gofmt and git diff --check PASS. No Go job for this local-name/error-label correction; no066 validation inherited for new source bytes.",
+  "runtime": "closed frozen066 source/binary unchanged; no Go build or native used for this local name correction"
+}

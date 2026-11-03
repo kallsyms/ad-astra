@@ -1,0 +1,946 @@
+{
+  "format_version": 1,
+  "scope": "Independent source review of all 48 predecessor checkpoint diagnostics at the snapshot immediately before injected death; no final-suffix phase is substituted.",
+  "source_probe": "progress_logs/2026-10-23-solvability-regression/replay/predecessor/checkpoint-producer-qualification.json",
+  "source_probe_sha256": "88baed65aead026cfc5d8d454446e296927a81a06cba4f0633ff927c008722f4",
+  "raw_probe_sha256": "b64bfed03de1f4fda1287633fb5f1a16babff35729db1f82fc9969abf4057acb",
+  "counts": {
+    "diagnostics": 48,
+    "allowed_under_fixture_current": 44,
+    "rejected": 4,
+    "native_current_and_restriction_publication_unknown": 48
+  },
+  "current_fixture_limit": "restrictionSceneFixture resolves the shared scene label through actual adapter/checkpoint tables. It assumes that receiver Current; it does not observe or overwrite actual serving Current and does not establish F34 publication. effectiveRespawnRestriction additionally requires owned primary Current, readiness/Playing, no held publication, and published RespawnRestricted authority.",
+  "excluded_tokens": {
+    "544": "ordinary Dread Patrol death unrestricted",
+    "545": "ordinary Dread Patrol death unrestricted",
+    "192": "Dreadnaught Cores ordinary death unrestricted",
+    "331": "wrong raid retry callback"
+  },
+  "domain_continuation_limit": "The 47 accepted strike reset continuations are domain behavior under injected inputs. Three unrestricted injections cannot count as viable ordinary recovery or playability failures. Crota does not accept that strike callback. All 44 policy-eligible cases still assume actual receiver admission and published restriction.",
+  "source_receipts": [
+    {
+      "path": "v2/internal/bap/coming_war.go",
+      "sha256_at_review": "d1454b8010ad624447afad06d6cfb1ee95b92d017f6551c91fee259149660e8e"
+    },
+    {
+      "path": "v2/internal/bap/crotas_end.go",
+      "sha256_at_review": "eeb62d0a8bb06b079dc9c40d475321a8fab7807ed27566dfafc10a2c32e6b136"
+    },
+    {
+      "path": "v2/internal/bap/dread_patrol.go",
+      "sha256_at_review": "4f40590b7b3f45eaa02481ace4e7f0e723557c4cbd43c49fe34010e2e99672bb"
+    },
+    {
+      "path": "v2/internal/bap/earth_moon_darkness.go",
+      "sha256_at_review": "24d5e4cb7080bab921797298670e05956661823cdbe21956f23ae25ff4bcf20b"
+    },
+    {
+      "path": "v2/internal/bap/first_firewall.go",
+      "sha256_at_review": "89a568b953a0115ff9419c22fd56fd9128a7df200ae627f83f459463cf521892"
+    },
+    {
+      "path": "v2/internal/bap/mission_checkpoint_hooks.go",
+      "sha256_at_review": "cc74d02ec4886e556dc8144c71578f97ac57bf0cc509670be660e86b2a607454"
+    },
+    {
+      "path": "v2/internal/bap/mission_respawn_restriction.go",
+      "sha256_at_review": "19d1f3579fbcb67cc83bf597520c2fde9e2d9b844394587873d93a9b8cd48cf6"
+    },
+    {
+      "path": "v2/internal/bap/mission_respawn_restriction_participant_test.go",
+      "sha256_at_review": "3459f6a215ffa9378271a3307931d083be7f22f854dec760cb36312f7e3ec3e7"
+    },
+    {
+      "path": "v2/internal/bap/promethean_code.go",
+      "sha256_at_review": "b6acbe5f58fb7455fca0099db29409bdbf27aebca7b8b59ce07837162cf93bed"
+    },
+    {
+      "path": "v2/internal/bap/regicide.go",
+      "sha256_at_review": "2063151435a261278054cf2bea90d8fea2ad53785c90341f789e82a454f6d2dd"
+    },
+    {
+      "path": "v2/internal/bap/shadow_call.go",
+      "sha256_at_review": "e931df555a3a56645ffb4374f68adcd33ae97ee4c7fedecbfd3b12662f93fa5f"
+    },
+    {
+      "path": "v2/internal/bap/strike_respawn_restriction.go",
+      "sha256_at_review": "c6277d89ffb3dd15c6b7c24a268a2a8fb1c8d55ab37d40b2bc20089b09c10818"
+    },
+    {
+      "path": "v2/internal/bap/the_dreadnaught.go",
+      "sha256_at_review": "935508e138b384b439e99afc5486a318153fd84c6ac0f9e30570b9cb94206bb6"
+    },
+    {
+      "path": "v2/internal/bap/venus_mars_story_respawn.go",
+      "sha256_at_review": "e23055ac7ab34a456bb5654a95f1adf4f81c93a9a95a312798e9b5afe89d9645"
+    }
+  ],
+  "cases": [
+    {
+      "kind": "blighted-chalice",
+      "token": 235,
+      "predeath_scene": "pits",
+      "predeath_phase": "husk-deposit",
+      "fixture_current_index": 112,
+      "alias_count": 3,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "blightedChaliceRespawnRestrictionPolicy",
+      "source_fact": "Pits112 permits husk-deposit.",
+      "relevant_predeath_state": {
+        "completed": false
+      },
+      "predeath_state_sha256": "57fcc96c8b086cd01122028fcef5390ffaae3d1517d02889f581517700eb3192"
+    },
+    {
+      "kind": "blighted-chalice",
+      "token": 251,
+      "predeath_scene": "pits",
+      "predeath_phase": "husk-deposit",
+      "fixture_current_index": 112,
+      "alias_count": 3,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "blightedChaliceRespawnRestrictionPolicy",
+      "source_fact": "Pits112 permits husk-deposit.",
+      "relevant_predeath_state": {
+        "completed": false
+      },
+      "predeath_state_sha256": "d20ec2f5afcf42d5972fcdf23ac306a01b9f9294c96fcb2fcf8ed33c53461a59"
+    },
+    {
+      "kind": "cerberus-vae-iii-taken",
+      "token": 260,
+      "predeath_scene": "trenchworks",
+      "predeath_phase": "arena-wave-2",
+      "fixture_current_index": 80,
+      "alias_count": 3,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "cerberusRespawnRestrictionPolicy(true)",
+      "source_fact": "Trenchworks80 permits arena-wave-2 in the Taken factory.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "ready": true
+      },
+      "predeath_state_sha256": "bd87bfec2bf65f287be0fa0203afa4bac825c331c7a40a47ce12438bbce1ee43"
+    },
+    {
+      "kind": "cerberus-vae-iii",
+      "token": 262,
+      "predeath_scene": "trenchworks",
+      "predeath_phase": "guards",
+      "fixture_current_index": 80,
+      "alias_count": 3,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "cerberusRespawnRestrictionPolicy(false)",
+      "source_fact": "Trenchworks80 permits guards in the normal factory.",
+      "relevant_predeath_state": {
+        "completed": false
+      },
+      "predeath_state_sha256": "2f7bc33dc97aecfb6328805236f5b2a0b840ae147a545e995a24ff930320d56b"
+    },
+    {
+      "kind": "coming-war",
+      "token": 91,
+      "predeath_scene": "base",
+      "predeath_phase": "survive",
+      "fixture_current_index": 8,
+      "alias_count": 1,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/coming_war.go",
+      "policy_function": "comingWarRespawnRestriction",
+      "source_fact": "Base8 survive requires investigated=true; predeath state satisfies it.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "investigated": true
+      },
+      "predeath_state_sha256": "37baf27082df05ceb128940b9baa1691abc9dd70ca29d985373be489fb9855ce"
+    },
+    {
+      "kind": "crotas-end",
+      "token": 331,
+      "predeath_scene": "bridge",
+      "predeath_phase": "bridge",
+      "fixture_current_index": 32,
+      "alias_count": 1,
+      "policy_classification": "rejected",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/crotas_end.go",
+      "policy_function": "crotasEnd checkpoint declaration",
+      "source_fact": "Unmanaged restriction does not establish native authority. The diagnostic injected strike.checkpoint.retry, while the declared retry callback is raid.checkpoint.retry.",
+      "relevant_predeath_state": {},
+      "predeath_state_sha256": "cdec187aa16f44eabd35fea083a7945de14727c0073f47a093626d48f966d8fe"
+    },
+    {
+      "kind": "devils-lair",
+      "token": 495,
+      "predeath_scene": "refinery",
+      "predeath_phase": "refinery_wave_3",
+      "fixture_current_index": 152,
+      "alias_count": 3,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "devilsLairRespawnRestrictionPolicy",
+      "source_fact": "Refinery152 permits refinery_wave_3.",
+      "relevant_predeath_state": {
+        "ready": true
+      },
+      "predeath_state_sha256": "7104c57a06a49e7729d8375040d2dc1e3b5442bd92d9a1bba0d5b07e8412ea23"
+    },
+    {
+      "kind": "dread-patrol",
+      "token": 544,
+      "predeath_scene": "trench",
+      "predeath_phase": "hunt",
+      "fixture_current_index": 128,
+      "alias_count": 1,
+      "policy_classification": "rejected",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/dread_patrol.go",
+      "policy_function": "unrestrictedRespawnPolicy",
+      "source_fact": "Every ordinary interval is explicitly unrestricted; Hunt/Trench128 is no exception. This does not classify separate race/scout failure producers.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "ready": true
+      },
+      "predeath_state_sha256": "3c569be39c75dc06c25531855387788673f2bdce851b9a6ebaeb74832f14151f"
+    },
+    {
+      "kind": "dread-patrol",
+      "token": 545,
+      "predeath_scene": "trench",
+      "predeath_phase": "hunt",
+      "fixture_current_index": 128,
+      "alias_count": 1,
+      "policy_classification": "rejected",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/dread_patrol.go",
+      "policy_function": "unrestrictedRespawnPolicy",
+      "source_fact": "Every ordinary interval is explicitly unrestricted; Hunt/Trench128 is no exception. This does not classify separate race/scout failure producers.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "ready": true
+      },
+      "predeath_state_sha256": "da8d00b11f0606fbf0fc41a0c503c4194b400ffab7b2e6944f97b96e36dc25b8"
+    },
+    {
+      "kind": "dust-palace-taken",
+      "token": 566,
+      "predeath_scene": "overwatch",
+      "predeath_phase": "clear-approach",
+      "fixture_current_index": 136,
+      "alias_count": 3,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "dustPalaceRespawnRestrictionPolicy",
+      "source_fact": "Overwatch136 permits clear-approach.",
+      "relevant_predeath_state": {
+        "completed": false
+      },
+      "predeath_state_sha256": "31b1318227f816e381be5ed9e95c00721bc6534f32c9bc0d6f10dda5251137a9"
+    },
+    {
+      "kind": "dust-palace-taken",
+      "token": 567,
+      "predeath_scene": "overwatch",
+      "predeath_phase": "clear-approach",
+      "fixture_current_index": 136,
+      "alias_count": 3,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "dustPalaceRespawnRestrictionPolicy",
+      "source_fact": "Overwatch136 permits clear-approach.",
+      "relevant_predeath_state": {
+        "completed": false
+      },
+      "predeath_state_sha256": "6791e116a990c1bf4c764190c6c4866215f036062c7f3cff56590ac68952f12a"
+    },
+    {
+      "kind": "dust-palace",
+      "token": 569,
+      "predeath_scene": "overwatch",
+      "predeath_phase": "clear-approach",
+      "fixture_current_index": 136,
+      "alias_count": 2,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "dustPalaceRespawnRestrictionPolicy",
+      "source_fact": "Overwatch136 permits clear-approach or defend-gate.",
+      "relevant_predeath_state": {
+        "completed": false
+      },
+      "predeath_state_sha256": "f1c8bacb983ef00c799c4c6d541f3deba88d92a59501f7557955597cb11915bf"
+    },
+    {
+      "kind": "dust-palace",
+      "token": 821,
+      "predeath_scene": "overwatch",
+      "predeath_phase": "defend-gate",
+      "fixture_current_index": 136,
+      "alias_count": 1,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "dustPalaceRespawnRestrictionPolicy",
+      "source_fact": "Overwatch136 permits clear-approach or defend-gate.",
+      "relevant_predeath_state": {
+        "completed": false
+      },
+      "predeath_state_sha256": "a2390da130e644190ca226d2f86974bdc8378ebf8cfcb93d92e5d5302e7ac636"
+    },
+    {
+      "kind": "echo-chamber",
+      "token": 611,
+      "predeath_scene": "tracker",
+      "predeath_phase": "arena",
+      "fixture_current_index": 200,
+      "alias_count": 4,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "echoChamberRespawnRestrictionPolicy",
+      "source_fact": "Tracker200 permits arena.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "ready": true,
+        "guardsCleared": true
+      },
+      "predeath_state_sha256": "d73237fff8939e90838d5c24dd2e8d8f8016e94a5ba22f535103fa5c0ac5b0d6"
+    },
+    {
+      "kind": "exclusion-zone",
+      "token": 651,
+      "predeath_scene": "bunker",
+      "predeath_phase": "assault",
+      "fixture_current_index": 144,
+      "alias_count": 1,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/venus_mars_story_respawn.go",
+      "policy_function": "exclusionZoneRespawnRestriction",
+      "source_fact": "Bunker144 permits assault.",
+      "relevant_predeath_state": {
+        "completed": false
+      },
+      "predeath_state_sha256": "f8e38ded1ff5d466495d38422363974d25c9f98691640d65e0388a367941f27e"
+    },
+    {
+      "kind": "fallen-saber",
+      "token": 715,
+      "predeath_scene": "bunker",
+      "predeath_phase": "bunker_defense",
+      "fixture_current_index": 128,
+      "alias_count": 5,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "fallenSaberRespawnRestrictionPolicy",
+      "source_fact": "Bunker128 permits bunker_defense.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "bunkerCleared": {
+          "sq_mind_a_fallen": true,
+          "sq_mind_a_fodder": true
+        }
+      },
+      "predeath_state_sha256": "6b915955a9ed1b5d7e9ba8fbfd6bda47d6697fffdfc154b87bebe2a0bde58995"
+    },
+    {
+      "kind": "fallen-saber",
+      "token": 716,
+      "predeath_scene": "bunker",
+      "predeath_phase": "bunker_defense",
+      "fixture_current_index": 128,
+      "alias_count": 1,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "fallenSaberRespawnRestrictionPolicy",
+      "source_fact": "Bunker128 permits bunker_defense.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "bunkerCleared": {
+          "sq_mind_a_fallen": true,
+          "sq_mind_a_fodder": true
+        }
+      },
+      "predeath_state_sha256": "ff0c566be221eaf6baa3b824bbd2dc66c0405422439fd58e03b6404df506482d"
+    },
+    {
+      "kind": "first-firewall",
+      "token": 719,
+      "predeath_scene": "vault",
+      "predeath_phase": "waves",
+      "fixture_current_index": 136,
+      "alias_count": 1,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/first_firewall.go",
+      "policy_function": "firstFirewallRespawnRestriction",
+      "source_fact": "Vault136 permits waves.",
+      "relevant_predeath_state": {
+        "completed": false
+      },
+      "predeath_state_sha256": "92cd2b9d56fad42011e7f00f3d68349d9d034697d2bd934609bdab3ac8f14969"
+    },
+    {
+      "kind": "fist-of-crota",
+      "token": 726,
+      "predeath_scene": "grotto",
+      "predeath_phase": "boss",
+      "fixture_current_index": 120,
+      "alias_count": 1,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/earth_moon_darkness.go",
+      "policy_function": "earthMoonRespawnRestriction",
+      "source_fact": "Grotto120 permits boss for fist-of-crota.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "ready": true
+      },
+      "predeath_state_sha256": "28836ec5480a1a256af2f28fc8dee356b564eadcf42f6cdd38fa83763caf4712"
+    },
+    {
+      "kind": "last-array",
+      "token": 776,
+      "predeath_scene": "array",
+      "predeath_phase": "defense",
+      "fixture_current_index": 72,
+      "alias_count": 1,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/earth_moon_darkness.go",
+      "policy_function": "earthMoonRespawnRestriction",
+      "source_fact": "Array72 permits defense for last-array.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "ready": true
+      },
+      "predeath_state_sha256": "20a04fa7dc2bdef6c1ea4e1cdbf96e14f6dc4c35b78b9191769e7df634787d46"
+    },
+    {
+      "kind": "nexus",
+      "token": 833,
+      "predeath_scene": "ruins",
+      "predeath_phase": "guards",
+      "fixture_current_index": 216,
+      "alias_count": 3,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "nexusRespawnRestrictionPolicy",
+      "source_fact": "Ruins216 permits guards.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "ready": true
+      },
+      "predeath_state_sha256": "fc8e2f2042d9c44980a38633665808f799d8b7f5719ba0e848ea6c7d258431bf"
+    },
+    {
+      "kind": "nexus",
+      "token": 831,
+      "predeath_scene": "ruins",
+      "predeath_phase": "guards",
+      "fixture_current_index": 216,
+      "alias_count": 3,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "nexusRespawnRestrictionPolicy",
+      "source_fact": "Ruins216 permits guards.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "ready": true
+      },
+      "predeath_state_sha256": "a8bd4fc396ae970d922a967acd465636b2b8a4d259d2938db775b5b924b32519"
+    },
+    {
+      "kind": "promethean-code",
+      "token": 167,
+      "predeath_scene": "mine",
+      "predeath_phase": "hall",
+      "fixture_current_index": 128,
+      "alias_count": 1,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/promethean_code.go",
+      "policy_function": "prometheanCodeRespawnRestriction",
+      "source_fact": "Mine128 hall requires bunkerCleared=true; predeath state satisfies it.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "bunkerCleared": true
+      },
+      "predeath_state_sha256": "124369673c7079d7dec6a1ad076eaadbd798f1f834f995e41f3e4ee367d83359"
+    },
+    {
+      "kind": "promethean-code",
+      "token": 168,
+      "predeath_scene": "mine",
+      "predeath_phase": "hall",
+      "fixture_current_index": 128,
+      "alias_count": 1,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/promethean_code.go",
+      "policy_function": "prometheanCodeRespawnRestriction",
+      "source_fact": "Mine128 hall requires bunkerCleared=true; predeath state satisfies it.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "bunkerCleared": true
+      },
+      "predeath_state_sha256": "124369673c7079d7dec6a1ad076eaadbd798f1f834f995e41f3e4ee367d83359"
+    },
+    {
+      "kind": "regicide",
+      "token": 854,
+      "predeath_scene": "asylum",
+      "predeath_phase": "henchmen",
+      "fixture_current_index": 136,
+      "alias_count": 1,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/regicide.go",
+      "policy_function": "regicideRespawnRestriction",
+      "source_fact": "Asylum136 henchmen requires ready, wallPortalEntered and asylumCleared true; predeath state satisfies all three.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "ready": true,
+        "wallPortalEntered": true,
+        "asylumCleared": true
+      },
+      "predeath_state_sha256": "554a1b58ecd995379614a1a2b4b1ac673eeac999993e9a5765da3a59d058c845"
+    },
+    {
+      "kind": "regicide",
+      "token": 853,
+      "predeath_scene": "asylum",
+      "predeath_phase": "henchmen",
+      "fixture_current_index": 136,
+      "alias_count": 1,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/regicide.go",
+      "policy_function": "regicideRespawnRestriction",
+      "source_fact": "Asylum136 henchmen requires ready, wallPortalEntered and asylumCleared true; predeath state satisfies all three.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "ready": true,
+        "wallPortalEntered": true,
+        "asylumCleared": true
+      },
+      "predeath_state_sha256": "d8b76cdb16895a7028ecc35fad81d3e7386909e2ee515872ab2d38655db26adb"
+    },
+    {
+      "kind": "scourge-of-winter",
+      "token": 958,
+      "predeath_scene": "cinders",
+      "predeath_phase": "storm-ketch",
+      "fixture_current_index": 48,
+      "alias_count": 1,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/venus_mars_story_respawn.go",
+      "policy_function": "scourgeRespawnRestriction",
+      "source_fact": "Cinders48 storm-ketch requires guardsCleared=true; predeath state satisfies it.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "guardsCleared": true
+      },
+      "predeath_state_sha256": "04aa1f13d72e5939960e317cad4b4f69998e0bf7b143702b979f84ccc00ecf58"
+    },
+    {
+      "kind": "shadow-call",
+      "token": 964,
+      "predeath_scene": "spire",
+      "predeath_phase": "wizards",
+      "fixture_current_index": 8,
+      "alias_count": 1,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/shadow_call.go",
+      "policy_function": "shadowCallRespawnRestriction",
+      "source_fact": "Spire8 wizards requires an exact positive safe-integer deadline; predeath deadline is 241000.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "deadline": 241000
+      },
+      "predeath_state_sha256": "f7bf88c40856ae1a94109918d797583d3fc23331f497b8280dc3603212c34c7d"
+    },
+    {
+      "kind": "shadow-call",
+      "token": 961,
+      "predeath_scene": "spire",
+      "predeath_phase": "wizards",
+      "fixture_current_index": 8,
+      "alias_count": 1,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/shadow_call.go",
+      "policy_function": "shadowCallRespawnRestriction",
+      "source_fact": "Spire8 wizards requires an exact positive safe-integer deadline; predeath deadline is 241000.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "deadline": 241000
+      },
+      "predeath_state_sha256": "c6ec05e2f383da0b60e2bc24a3c5d1f6fa7c66992d2e1f2fbf79b06aa2276542"
+    },
+    {
+      "kind": "shadow-thief",
+      "token": 970,
+      "predeath_scene": "ketch",
+      "predeath_phase": "eye",
+      "fixture_current_index": 56,
+      "alias_count": 5,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "shadowThiefRespawnRestrictionPolicy",
+      "source_fact": "Ketch56 permits eye.",
+      "relevant_predeath_state": {
+        "completed": false
+      },
+      "predeath_state_sha256": "031a8701c57bd0217d1f757052163f1accc13791ca00b2d3eaaddc2f87d99245"
+    },
+    {
+      "kind": "shield-brothers",
+      "token": 979,
+      "predeath_scene": "narthex",
+      "predeath_phase": "melee",
+      "fixture_current_index": 80,
+      "alias_count": 4,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "shieldBrothersRespawnRestrictionPolicy",
+      "source_fact": "Narthex80 permits scan, melee and both intermissions.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "ready": true
+      },
+      "predeath_state_sha256": "1093fe533b94449d6adbc5a121a9668005205d9075f8d705976690f9f6163f70"
+    },
+    {
+      "kind": "shield-brothers",
+      "token": 980,
+      "predeath_scene": "narthex",
+      "predeath_phase": "scan",
+      "fixture_current_index": 80,
+      "alias_count": 4,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "shieldBrothersRespawnRestrictionPolicy",
+      "source_fact": "Narthex80 permits scan, melee and both intermissions.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "ready": true
+      },
+      "predeath_state_sha256": "6616836d639d99b7dfdc6ea87460455c56ad8cae79de9b03b46e320dcc1dd70a"
+    },
+    {
+      "kind": "shield-brothers",
+      "token": 562,
+      "predeath_scene": "narthex",
+      "predeath_phase": "intermission_1",
+      "fixture_current_index": 80,
+      "alias_count": 1,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "shieldBrothersRespawnRestrictionPolicy",
+      "source_fact": "Narthex80 permits scan, melee and both intermissions.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "ready": true
+      },
+      "predeath_state_sha256": "2f557026045b780994e35754775fac179b8538c4b307bc846ad81d0b85872a4c"
+    },
+    {
+      "kind": "shield-brothers",
+      "token": 823,
+      "predeath_scene": "narthex",
+      "predeath_phase": "intermission_2",
+      "fixture_current_index": 80,
+      "alias_count": 1,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "shieldBrothersRespawnRestrictionPolicy",
+      "source_fact": "Narthex80 permits scan, melee and both intermissions.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "ready": true
+      },
+      "predeath_state_sha256": "2f24ab3e538be07b40ff9460bc60ff102d1179f2bb108aa7f83cfbfcafea5ab3"
+    },
+    {
+      "kind": "siege-warmind",
+      "token": 1012,
+      "predeath_scene": "vault",
+      "predeath_phase": "wave-2",
+      "fixture_current_index": 136,
+      "alias_count": 1,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/earth_moon_darkness.go",
+      "policy_function": "earthMoonRespawnRestriction",
+      "source_fact": "Vault136 permits wave-2 for siege-warmind.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "ready": true
+      },
+      "predeath_state_sha256": "15efb495c18d73791de3630e26cb0a583930ba29b22f7bf7e45fe16bddff8823"
+    },
+    {
+      "kind": "summoning-pits",
+      "token": 1091,
+      "predeath_scene": "gatehouse",
+      "predeath_phase": "gate-defense",
+      "fixture_current_index": 96,
+      "alias_count": 3,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "summoningPitsRespawnRestrictionPolicy",
+      "source_fact": "Gatehouse96 permits gate-defense.",
+      "relevant_predeath_state": {
+        "completed": false
+      },
+      "predeath_state_sha256": "d8f6f3d276e09ead2c1ae1a9fb07b1f48b6c519bdc6e83e01687b3c463fe9ad1"
+    },
+    {
+      "kind": "sunless-cell",
+      "token": 1097,
+      "predeath_scene": "asylum",
+      "predeath_phase": "defense",
+      "fixture_current_index": 136,
+      "alias_count": 5,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "sunlessCellRespawnRestrictionPolicy",
+      "source_fact": "Asylum136 permits defense.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "ready": true
+      },
+      "predeath_state_sha256": "5a98d17e8c58c060969f177cf8860bec83e338a7a9e36cdfa76b512711d754f9"
+    },
+    {
+      "kind": "sunless-cell",
+      "token": 560,
+      "predeath_scene": "asylum",
+      "predeath_phase": "defense",
+      "fixture_current_index": 136,
+      "alias_count": 5,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "sunlessCellRespawnRestrictionPolicy",
+      "source_fact": "Asylum136 permits defense.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "ready": true
+      },
+      "predeath_state_sha256": "b64999c6ea54f5b5fb9927e0103811e6bc63fe44180e1275fb86de7e5a5f253f"
+    },
+    {
+      "kind": "sunless-cell",
+      "token": 555,
+      "predeath_scene": "asylum",
+      "predeath_phase": "defense",
+      "fixture_current_index": 136,
+      "alias_count": 1,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "sunlessCellRespawnRestrictionPolicy",
+      "source_fact": "Asylum136 permits defense.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "ready": true
+      },
+      "predeath_state_sha256": "8e28808da570d8b31e3e48a992ff8041a2db2be2f658336c6dee7ae4e4a9043d"
+    },
+    {
+      "kind": "sunless-cell",
+      "token": 554,
+      "predeath_scene": "asylum",
+      "predeath_phase": "defense",
+      "fixture_current_index": 136,
+      "alias_count": 1,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "sunlessCellRespawnRestrictionPolicy",
+      "source_fact": "Asylum136 permits defense.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "ready": true
+      },
+      "predeath_state_sha256": "8e28808da570d8b31e3e48a992ff8041a2db2be2f658336c6dee7ae4e4a9043d"
+    },
+    {
+      "kind": "the-dreadnaught",
+      "token": 192,
+      "predeath_scene": "cores",
+      "predeath_phase": "cores",
+      "fixture_current_index": 72,
+      "alias_count": 1,
+      "policy_classification": "rejected",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/the_dreadnaught.go",
+      "policy_function": "theDreadnaughtRespawnRestriction",
+      "source_fact": "Cores72 is unrestricted. Only Hull8/tank with beaconPlaced=true, all three coreDead flags and tankDead!=true restricts; the injected predeath state is cores with only two earned cores and no beacon.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "beaconPlaced": false,
+        "tankDead": false,
+        "coreDead": {
+          "breech": true,
+          "passage": true
+        }
+      },
+      "predeath_state_sha256": "71d406c019e904213b1fa225f406adefb78ca8ba5c8c412e14ea80d34b8c96c0"
+    },
+    {
+      "kind": "undying-mind-taken",
+      "token": 1136,
+      "predeath_scene": "upper",
+      "predeath_phase": "upper-residents",
+      "fixture_current_index": 200,
+      "alias_count": 1,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "undyingMindRespawnRestrictionPolicy(true)",
+      "source_fact": "Upper200 permits upper-residents/upper-necro while upperCleared is false.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "upperCleared": false
+      },
+      "predeath_state_sha256": "661daa4cf9d82f5071d89f254ad033d7cc13ee71a2744e0b2bcbc21f82909452"
+    },
+    {
+      "kind": "undying-mind-taken",
+      "token": 824,
+      "predeath_scene": "upper",
+      "predeath_phase": "upper-necro",
+      "fixture_current_index": 200,
+      "alias_count": 3,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "undyingMindRespawnRestrictionPolicy(true)",
+      "source_fact": "Upper200 permits upper-residents/upper-necro while upperCleared is false.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "upperCleared": false
+      },
+      "predeath_state_sha256": "0bb5b7dd70dd6e8bdada440d020d8b57b63fef5edb07dcd910cbd230be3859ee"
+    },
+    {
+      "kind": "undying-mind",
+      "token": 1133,
+      "predeath_scene": "lower",
+      "predeath_phase": "lower-wave-3",
+      "fixture_current_index": 104,
+      "alias_count": 3,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "undyingMindRespawnRestrictionPolicy(false)",
+      "source_fact": "Lower104 permits lower-wave-3 while upperCleared is false.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "upperCleared": false
+      },
+      "predeath_state_sha256": "bc6d16feb6123f1c8feaa12f6b8ef96b9abdf638d9e9a67a08a7f6c29896648c"
+    },
+    {
+      "kind": "will-of-crota",
+      "token": 1320,
+      "predeath_scene": "terrestrial",
+      "predeath_phase": "indoor",
+      "fixture_current_index": 72,
+      "alias_count": 5,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "willOfCrotaRespawnRestrictionPolicy",
+      "source_fact": "Terrestrial72 permits indoor.",
+      "relevant_predeath_state": {
+        "completed": false
+      },
+      "predeath_state_sha256": "370b6f73c695c82bbbe19fdb057ae81b6087fec99c855a02f522418e111fa2a3"
+    },
+    {
+      "kind": "winters-run-taken",
+      "token": 1330,
+      "predeath_scene": "dock",
+      "predeath_phase": "defense",
+      "fixture_current_index": 48,
+      "alias_count": 3,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "wintersRunRespawnRestrictionPolicy(true)",
+      "source_fact": "Dock48 permits defense.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "ready": true
+      },
+      "predeath_state_sha256": "413420f7faba51334499765b5c316f1dacfbca72cffdd7a0731ed24a44fb4d77"
+    },
+    {
+      "kind": "winters-run",
+      "token": 1331,
+      "predeath_scene": "dock",
+      "predeath_phase": "defense",
+      "fixture_current_index": 48,
+      "alias_count": 3,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/strike_respawn_restriction.go",
+      "policy_function": "wintersRunRespawnRestrictionPolicy(false)",
+      "source_fact": "Dock48 permits defense.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "ready": true
+      },
+      "predeath_state_sha256": "ae0b74d9e2d62db238c4002912e22ca8ca4363b3628bc36536eef38180a76059"
+    },
+    {
+      "kind": "wolves-gambit",
+      "token": 1339,
+      "predeath_scene": "vault",
+      "predeath_phase": "oracles",
+      "fixture_current_index": 128,
+      "alias_count": 1,
+      "policy_classification": "allowed_under_fixture_current",
+      "actual_current_and_published_restriction": "unknown_from_VM_collection",
+      "policy_source": "v2/internal/bap/venus_mars_story_respawn.go",
+      "policy_function": "wolvesGambitRespawnRestriction",
+      "source_fact": "Vault128 oracles requires vaultReached=true; predeath state satisfies it.",
+      "relevant_predeath_state": {
+        "completed": false,
+        "ready": true,
+        "vaultReached": true
+      },
+      "predeath_state_sha256": "55110386956658b7503207e7aa0253d6c2e4707c366a3e691707156e7e366083"
+    }
+  ]
+}

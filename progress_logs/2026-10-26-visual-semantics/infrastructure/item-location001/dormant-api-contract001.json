@@ -1,0 +1,158 @@
+{
+  "id": "item-location-dormant-current-api-contract001",
+  "status": "proposed-source-only-adjudication",
+  "scope": "Current in-repository public inventory API and actual inventory web consumer only; no semantic assertion about a future/external vendor-sale API or independent native vendor domain.",
+  "mappings": [
+    {
+      "source_id": "sym_4aaa403eef08d04ac19232fb",
+      "name": "ItemLocationUnknown",
+      "value": 0,
+      "case_id": "equipment::eqenum_0e87efc8b3b116147fa8",
+      "owner_pointers": [
+        "equipment/inventory.json#/declarations/1056",
+        "equipment/inventory.json#/supplement/21"
+      ],
+      "proposed_classification": "supporting-external-or-provenance",
+      "source_contract_status": "qualified_current_route_dormancy",
+      "dynamic_status": null,
+      "native_visual_status": "unchanged not-run",
+      "qualified_contract": "Standard named API-domain member retained, with no current local itemView emission or value-specific displayed recipient. This does not establish the external/native semantic meaning from a different namespace.",
+      "source_contract_role": "dormant-current-api-enum"
+    },
+    {
+      "source_id": "sym_c37fdfa608e8668470f6efec",
+      "name": "ItemLocationVendor",
+      "value": 3,
+      "case_id": "equipment::eqenum_3e885499f1d087d9cb75",
+      "owner_pointers": [
+        "equipment/inventory.json#/declarations/1059",
+        "equipment/inventory.json#/supplement/24"
+      ],
+      "proposed_classification": "supporting-external-or-provenance",
+      "source_contract_status": "qualified_current_route_dormancy",
+      "dynamic_status": null,
+      "native_visual_status": "unchanged not-run",
+      "qualified_contract": "Standard named API-domain member retained, with no current local itemView emission or value-specific displayed recipient. This does not establish the external/native semantic meaning from a different namespace.",
+      "source_contract_role": "dormant-current-api-enum"
+    }
+  ],
+  "use_audit": [
+    {
+      "route": "named Go constants",
+      "evidence": [
+        {
+          "file": "v2/internal/investment/character.go",
+          "line": 138,
+          "text": "ItemLocationUnknown    = 0"
+        },
+        {
+          "file": "v2/internal/investment/character.go",
+          "line": 141,
+          "text": "ItemLocationVendor     = 3"
+        }
+      ],
+      "finding": "Only declarations reference Unknown/Vendor by name in current non-test internal and v2/internal Go code. This is only the start of the audit, not the sole dormancy argument."
+    },
+    {
+      "route": "all current public item response producers",
+      "source": "v2/internal/destinyapi/projection.go:118-198; server.go:200-258; projection.go:236-281",
+      "finding": "All four response-producing call sites of itemView are Account/Items, Character/Inventory/item, Character inventory summary and grouped character/vault inventories. itemView initializes location1; exact vault branch sets2; exact postmaster/lost_items branch sets4. Every other stored container remains1. Thus this producer range is exactly a subset of{1,2,4}, including arbitrary stored container strings, without relying on named-constant references alone."
+    },
+    {
+      "route": "original imported JSON",
+      "source": "v2/internal/identity/client.go:153-207; db/import.go:225-262,320-328; db/api.go:280-283; destinyapi/projection.go:178-198",
+      "finding": "identity.Item has no typed Location field; UnmarshalJSON preserves the original bytes in Raw. Actual import chooses stored container from shared-vault batch, LostItems bucket and equipped eligibility, not raw JSON location; it stores Raw into api_imported_items.source_json. APIItemSource retrieves that row. itemView parses it, then explicitly overwrites source[location] with the current derived view location before returning. Raw0/3 therefore cannot bypass the current producer mapping. This is a static exact path review, not an executed external import claim."
+    },
+    {
+      "route": "final mutable-state overlay",
+      "source": "v2/internal/destinyapi/item_state.go:23-100",
+      "finding": "Both normal and original-JSON itemView branches pass through storedItemView. Its eligibility/talent/stats/dyes overlays never assign location, so they cannot restore0/3 after normalization."
+    },
+    {
+      "route": "account summary and vendor offers",
+      "source": "v2/internal/destinyapi/server.go:125-298; projection.go:200-234",
+      "finding": "The full current public GET dispatcher has account, item, character inventory/activities/progression and vault routes, with no Vendor/Vendors sale-offer route; unmatched endpoints return404. Account summary emits inventory.items[] and vendorReceipts[] empty, not copied provider item/vendor arrays. Therefore there is no alternate public sale-offer item response that emits location3."
+    },
+    {
+      "route": "existing sandbox vendor inspection",
+      "source": "v2/internal/debugapi/quest_vendors.go:11-28; db/quest_vendor_actions.go:44-57",
+      "finding": "Sandbox quests/vendor_actions returns QuestVendorActionEligibility records (policy/quest/step/rawkind/vendor/event/action/sale/eligibility/reason), with no item location field. It is a native-index eligibility inspection, not a public Vendor3 item response. Native vendor dialogs and purchases are not inherited as proof of this API enum."
+    },
+    {
+      "route": "actual frontend request surface",
+      "source": "v2/internal/accountservice/inventory.go:112-126; web/inventory-api.mjs:7-29",
+      "finding": "The real web proxy whitelist permits memberships, account, character Inventory/Summary and Vault endpoints, not vendor-sale endpoints. loadInventory requests exactly those inventory/vault sources. No vendor-offer request is made."
+    },
+    {
+      "route": "actual frontend selection",
+      "source": "v2/internal/accountservice/web/inventory-api.mjs:29; inventory-model.mjs:18-21; inventory.js:107-145",
+      "finding": "location2 selects vault,4 selects postmaster, all other values fall back to isEquipped?equipped:backpack. There is no dedicated0/3 row, vendor column, vendor-purchase surface or Unknown-labelled widget. If a different external backend supplied0/3, that fallback would consume it as ordinary carried/equipped data; this audit does not claim that fallback implements Vendor/Unknown semantics."
+    },
+    {
+      "route": "homonymous protocols and future callers",
+      "finding": "missioninventory.Location is a structured script operand and native BAP vendor/item membership uses separate layouts. Those are not public ItemLocation0/3. No universal absence, future unusedness or cross-protocol enum equivalence is claimed."
+    }
+  ],
+  "source_pins": {
+    "v2/internal/investment/character.go": {
+      "bytes": 2901,
+      "sha256": "0da1860e93ccb8ead2055f71d921f6676467c8b27242ca52638f74a33aff4444"
+    },
+    "v2/internal/identity/client.go": {
+      "bytes": 7546,
+      "sha256": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860"
+    },
+    "v2/internal/db/import.go": {
+      "bytes": 15285,
+      "sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab"
+    },
+    "v2/internal/db/api.go": {
+      "bytes": 10632,
+      "sha256": "10e7cebdd07d4b7b62b3676f8cf9da204f815851ac72b0c14e063ccdcac8d172"
+    },
+    "v2/internal/destinyapi/server.go": {
+      "bytes": 13131,
+      "sha256": "076a905dc02694d4acf35901537effb1a8bb970a8c7d3a8bf453e3a0acce3d82"
+    },
+    "v2/internal/destinyapi/projection.go": {
+      "bytes": 11818,
+      "sha256": "92692f182fecbfee7609896a90e4d7d518bfdfdec12833b947e288a7bb1d6ebf"
+    },
+    "v2/internal/destinyapi/item_state.go": {
+      "bytes": 3375,
+      "sha256": "d20f32818ad3b88e1e1bc3ef3ae55a4085a3c95fec16dd34006ca8fd847674b4"
+    },
+    "v2/internal/accountservice/inventory.go": {
+      "bytes": 5982,
+      "sha256": "e8be7e74510b28db741a0e7da897a5e833e061d946c08894482a597b5a649bdf"
+    },
+    "v2/internal/accountservice/web/inventory-api.mjs": {
+      "bytes": 4763,
+      "sha256": "549391ab69472a9a2a05c312b046604aae910113de089fef7e3b20cab5be3da3"
+    },
+    "v2/internal/accountservice/web/inventory-model.mjs": {
+      "bytes": 2530,
+      "sha256": "ffad96272e0dd521a70eeaf61aa759e7be3126e23482a920aeb9d1ec785a14f2"
+    },
+    "v2/internal/accountservice/web/inventory.js": {
+      "bytes": 15438,
+      "sha256": "e81c07523afab69d33dee7b69075bfb624611af0383d6ea7580b2291a59988e8"
+    },
+    "v2/internal/debugapi/quest_vendors.go": {
+      "bytes": 988,
+      "sha256": "7792a5133a7acb0f7188f2e643277c505e641880c649d5df32930f6676488d82"
+    },
+    "v2/internal/db/quest_vendor_actions.go": {
+      "bytes": 24678,
+      "sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+    }
+  },
+  "nearby_actual_positive": "root312 / infrastructure/item-location001/proposal001.json and browser-result003.json exercise only the emitted1/2/4 values through the real API/web route; they do not turn0/3 into visual passes.",
+  "proposed_disposition": "Classify these two current-route members as source-qualified dormant API support. Keep numeric values, names, original IDs and visual not-run history; stop scheduling hypothetical native/widget trials for the current API role. Reopen only if an actual new producer/consumer introduces the corresponding external/native contract.",
+  "limits": [
+    "No new visual acceptance, experiments, source IDs, enum values, production changes or master rebuild.",
+    "Static use audit only; no claim that provider import or vendor behavior was dynamically exercised here.",
+    "The literal standard labels are retained, not independently verified against a D1 external vendor-sale recipient.",
+    "Current-route dormancy is not a claim that vendors, unknown states or native vendor item membership do not exist."
+  ]
+}

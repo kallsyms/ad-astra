@@ -1,0 +1,224 @@
+{
+  "id": "P23-offline-checks003",
+  "scope": "Offline prerequisites only; no live field or visible result",
+  "current_production_snapshot": "epyc2:/tmp/d1-presentation-object-timer-parent001/source-input001.json",
+  "production_manifest_sha256": "a2d0efd2b039d22ec8bae24f6e1c00796607c960860155b83d2dbaa0b8d46d8a",
+  "production_files_verified": 2543,
+  "source_files": {
+    "P23-retained-helper015.go.txt": "5f65e4f1c28dd7540cc03defbc1e162b46a4f05329aa0cebaef8b0e2864a5eb3",
+    "P23-fake-memory001.py": "787ab6831976dbea762fdcc41864ddce7680fff687557495fb28391a8cdeef1f",
+    "P23-retained-probe015.go.txt": "57430345423c2c047a646982f54463a8ebfab31b08ecea029d58f86bae3ce6a7",
+    "P23-recorder001.py": "c8045f805d90cb320377c44b502857295d827dc917e4ece2b57ec8dea5135108",
+    "P23-cli-preflight001.py": "28dc11f650aa16357f52bd6c88edc0f333091bb7e7b523bf479a708a70c1af4b",
+    "P23-parent-block001.py": "7126f0c0e1f0605cdd6a75c20cc3ed234a8594f33940247b2b3d848d41f3981a",
+    "P23-entry001.py": "a0f1e0cf1f6781e0a413dbc3a7be31fddfcf44c47722cce8c8caa0855096f248",
+    "P23-retained-test006.go.txt": "d2cf19807a46101f2e638fc9284a38ce947676b61412e73ef822c7e74ba2bf2a",
+    "P23-coalesced-cli-model001.py": "1dd2632cfe0063bcfb403af5a43325b3171ee38861cc6c892e7ae061e2b87a12",
+    "P23-block-cli-model001.py": "c43dede42d237ea5b3f7cf49848831b30c2a8233b216174675f29c355442f23b",
+    "P23-parent-helper001.go.txt": "6c336b1c44382a06ed775677d5e1f4cd367c031e5739e02fc9f9a9dce644775a",
+    "P23-coalesced-timer001.py": "5bb4fff217a61293a6f0f0c7a3fb6471f9b8c15da2bcac0860e7c4114a428ce2",
+    "P23-timer-reader-base001.py": "baf3230a942a3ce23febca865bc71e506f46ec65f8f09897dc8b9b05a84841d6",
+    "P23-parent-test001.go.txt": "4c247fd95c59052e8860b42adba9e38040a7b9d86afb690383feb28eaaf9573e",
+    "P23-stage-runtime001.py": "6050f840a69c83cc920cc7eb25febb866aeb3ad581b9eb66fffb35e8b0468cbb",
+    "P23-retained-idle-test015.go.txt": "7f19f7681f245dd1283605fe24b4fc5d731ae651f8d069c7d287abc9dc612df3",
+    "P23-native-writer-proof001.py": "af686e45d0b3a364da22907880019ca943495a9350677130f4a5dddf037a7d87",
+    "P23-runtime001.py": "bfa14de315ffaad63933ef4dda52d0b154ef7f8988d7fe0d2cc50629c99b5b23",
+    "P23-parent-probe001.go.txt": "b5fb88914550a936db565e08958e606b9d442247c07788309a39330da850c5ac",
+    "P23-identity-preflight001.py": "fee3263ebdafbbc4b35342bcbd57588649e5dafd4e5d4adb4c2e660669506576",
+    "P23-shared-request-mount002.py": "4d44ed06b05f9a3a4281cd1cbaf6b92d2318c4f95748ce5406ab57617bc1d4ad",
+    "P23-coalesced-timer-test001.py": "715a14ac9a3753ae2c86329769425351dfc87f650863ebbcb3ceeddcb486b8e4"
+  },
+  "private_tests": {
+    "production_manifest_sha256": "a2d0efd2b039d22ec8bae24f6e1c00796607c960860155b83d2dbaa0b8d46d8a",
+    "production_files_verified": 2543,
+    "private_hook": "NewRegistry starts retained private watcher only",
+    "source_files": {
+      "server.go": "d5ca78b94e04cef983c69083ec15df635e97e85bdf40cd83dc322e8e85b69db2",
+      "visual_semantics_object_timer_parent001.go": "6c336b1c44382a06ed775677d5e1f4cd367c031e5739e02fc9f9a9dce644775a",
+      "visual_semantics_probe_fixture.go": "b5fb88914550a936db565e08958e606b9d442247c07788309a39330da850c5ac",
+      "visual_semantics_object_timer_parent001_test.go": "4c247fd95c59052e8860b42adba9e38040a7b9d86afb690383feb28eaaf9573e"
+    },
+    "command": [
+      "go",
+      "test",
+      "-p",
+      "2",
+      "-json",
+      "-count=1",
+      "-run",
+      "^TestEnvironmentObjectTimer",
+      "./v2/internal/bap"
+    ],
+    "start_unix": 1793503970.9308472,
+    "exit_code": 0,
+    "finish_unix": 1793504034.950496
+  },
+  "private_build": {
+    "command": [
+      "go",
+      "build",
+      "-p",
+      "2",
+      "-o",
+      "/tmp/d1-presentation-object-timer-parent001/output/d1-v2-server-timer-parent001",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "start_unix": 1793504091.8882139,
+    "finish_unix": 1793504108.1126673,
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": "",
+    "binary_sha256": "9794aae6b3294f04c8dce10b5f3584fba29b303bb3d84ee0fff309c4ddba9e57"
+  },
+  "native_writer_proof_path": "presentation/P23-native-writer-proof001.json",
+  "native_writer_proof_sha256": "72145481c9c847f4337de5a0db1c7135185b64ccccd4197352b26489e41e34bc",
+  "target_image": "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+  "fresh_process_models": {
+    "cli-target-image002/receipt.json": {
+      "status": "pass",
+      "scope": "CPU-only fresh-process mocked CLI; no live timing or field proof",
+      "python": "3.10.12 (main, Mar  3 2026, 11:56:32) [GCC 11.4.0]",
+      "source_sha256": {
+        "P23-timer-reader-base001.py": "baf3230a942a3ce23febca865bc71e506f46ec65f8f09897dc8b9b05a84841d6",
+        "P23-coalesced-timer001.py": "5bb4fff217a61293a6f0f0c7a3fb6471f9b8c15da2bcac0860e7c4114a428ce2",
+        "P23-fake-memory001.py": "787ab6831976dbea762fdcc41864ddce7680fff687557495fb28391a8cdeef1f",
+        "P23-coalesced-cli-model001.py": "1dd2632cfe0063bcfb403af5a43325b3171ee38861cc6c892e7ae061e2b87a12",
+        "P23-cli-preflight001.py": "28dc11f650aa16357f52bd6c88edc0f333091bb7e7b523bf479a708a70c1af4b"
+      },
+      "runs": [
+        {
+          "model": "A",
+          "mode": "prepare",
+          "returncode": 0,
+          "expected_success": true,
+          "stdout": "{\"qualified\": true, \"commands\": 178, \"positive_A\": 3}",
+          "error_tail": "",
+          "output_sha256": "f54dfbc10b058f59aa0c051bb0e9430596c8bdc5a7aaa28b2bb893ad8ad05add",
+          "records": 1
+        },
+        {
+          "model": "A",
+          "mode": "sample",
+          "returncode": 0,
+          "expected_success": true,
+          "stdout": "{\"qualified\": true, \"label\": \"A-unexpired\"}",
+          "error_tail": "",
+          "output_sha256": "2e585adddfc51a073abec657a08d324ad686a86dee224b728061fe27c68e0167",
+          "records": 1
+        },
+        {
+          "model": "B",
+          "mode": "sample",
+          "returncode": 0,
+          "expected_success": true,
+          "stdout": "{\"qualified\": true, \"label\": \"B-completed\"}",
+          "error_tail": "",
+          "output_sha256": "ff1f40ccff15e145e3cd7eb324f2a50fe0adfafb888e70296d5bf1f4fdf1675d",
+          "records": 1
+        },
+        {
+          "model": "wrong-owner",
+          "mode": "sample",
+          "returncode": 1,
+          "expected_success": false,
+          "stdout": "",
+          "error_tail": "st recent call last):\n  File \"/run/local-tools/P23-coalesced-cli-model001.py\", line 48, in <module>\n    runpy.run_path(sys.argv[0], run_name=\"__main__\")\n  File \"/usr/lib/python3.10/runpy.py\", line 289, in run_path\n    return _run_module_code(code, init_globals, run_name,\n  File \"/usr/lib/python3.10/runpy.py\", line 96, in _run_module_code\n    _run_code(code, mod_globals, init_globals,\n  File \"/usr/lib/python3.10/runpy.py\", line 86, in _run_code\n    exec(code, run_globals)\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 208, in <module>\n    main()\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 185, in main\n    result = sample(base, client, binding, plan, deps)\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 110, in sample\n    result = base.capture(snapshot, binding, \"u\", **deps)\n  File \"/run/local-tools/P23-timer-reader-base001.py\", line 190, in capture\n    return retained_call(_capture, client, binding, stage, **deps)\n  File \"/run/local-tools/P23-timer-reader-base001.py\", line 44, in retained_call\n    raise kind(str(error), raw, type(error).__name__) from error\nretained_timer_guard_base.ObservationRefused: timer source/header/full handle/owner differs\n"
+        },
+        {
+          "model": "retired",
+          "mode": "sample",
+          "returncode": 1,
+          "expected_success": false,
+          "stdout": "",
+          "error_tail": " (most recent call last):\n  File \"/run/local-tools/P23-coalesced-cli-model001.py\", line 48, in <module>\n    runpy.run_path(sys.argv[0], run_name=\"__main__\")\n  File \"/usr/lib/python3.10/runpy.py\", line 289, in run_path\n    return _run_module_code(code, init_globals, run_name,\n  File \"/usr/lib/python3.10/runpy.py\", line 96, in _run_module_code\n    _run_code(code, mod_globals, init_globals,\n  File \"/usr/lib/python3.10/runpy.py\", line 86, in _run_code\n    exec(code, run_globals)\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 208, in <module>\n    main()\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 185, in main\n    result = sample(base, client, binding, plan, deps)\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 110, in sample\n    result = base.capture(snapshot, binding, \"u\", **deps)\n  File \"/run/local-tools/P23-timer-reader-base001.py\", line 190, in capture\n    return retained_call(_capture, client, binding, stage, **deps)\n  File \"/run/local-tools/P23-timer-reader-base001.py\", line 44, in retained_call\n    raise kind(str(error), raw, type(error).__name__) from error\nretained_timer_guard_base.ObservationRefused: attack entity generation/liveness changed\n"
+        },
+        {
+          "model": "new-pointer",
+          "mode": "sample",
+          "returncode": 1,
+          "expected_success": false,
+          "stdout": "",
+          "error_tail": "t):\n  File \"/run/local-tools/P23-coalesced-cli-model001.py\", line 48, in <module>\n    runpy.run_path(sys.argv[0], run_name=\"__main__\")\n  File \"/usr/lib/python3.10/runpy.py\", line 289, in run_path\n    return _run_module_code(code, init_globals, run_name,\n  File \"/usr/lib/python3.10/runpy.py\", line 96, in _run_module_code\n    _run_code(code, mod_globals, init_globals,\n  File \"/usr/lib/python3.10/runpy.py\", line 86, in _run_code\n    exec(code, run_globals)\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 208, in <module>\n    main()\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 185, in main\n    result = sample(base, client, binding, plan, deps)\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 110, in sample\n    result = base.capture(snapshot, binding, \"u\", **deps)\n  File \"/run/local-tools/P23-timer-reader-base001.py\", line 190, in capture\n    return retained_call(_capture, client, binding, stage, **deps)\n  File \"/run/local-tools/P23-timer-reader-base001.py\", line 44, in retained_call\n    raise kind(str(error), raw, type(error).__name__) from error\nretained_timer_guard_base.ObservationRefused: prequalified read sequence changed; refuse new address or shape\n"
+        },
+        {
+          "model": "A",
+          "mode": "watch",
+          "returncode": 0,
+          "expected_success": true,
+          "stdout": "",
+          "error_tail": "",
+          "output_sha256": "fd1d8ee708cf95eb3ed5b19398216d71178551f2605cb278931a601fabe1430b",
+          "records": 6
+        },
+        {
+          "model": "B",
+          "mode": "watch",
+          "returncode": 0,
+          "expected_success": true,
+          "stdout": "",
+          "error_tail": "",
+          "output_sha256": "c897e4d2ad6c4e4c683d0c64f74cbe58a959baf40ae4f02f0144165cb0598964",
+          "records": 6
+        },
+        {
+          "model": "retired",
+          "mode": "watch",
+          "returncode": 1,
+          "expected_success": false,
+          "stdout": "",
+          "error_tail": "ack (most recent call last):\n  File \"/run/local-tools/P23-coalesced-cli-model001.py\", line 48, in <module>\n    runpy.run_path(sys.argv[0], run_name=\"__main__\")\n  File \"/usr/lib/python3.10/runpy.py\", line 289, in run_path\n    return _run_module_code(code, init_globals, run_name,\n  File \"/usr/lib/python3.10/runpy.py\", line 96, in _run_module_code\n    _run_code(code, mod_globals, init_globals,\n  File \"/usr/lib/python3.10/runpy.py\", line 86, in _run_code\n    exec(code, run_globals)\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 208, in <module>\n    main()\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 193, in main\n    row = sample(base, client, binding, plan, deps)\n  File \"/run/local-tools/P23-coalesced-timer001.py\", line 110, in sample\n    result = base.capture(snapshot, binding, \"u\", **deps)\n  File \"/run/local-tools/P23-timer-reader-base001.py\", line 190, in capture\n    return retained_call(_capture, client, binding, stage, **deps)\n  File \"/run/local-tools/P23-timer-reader-base001.py\", line 44, in retained_call\n    raise kind(str(error), raw, type(error).__name__) from error\nretained_timer_guard_base.ObservationRefused: attack entity generation/liveness changed\n",
+          "output_sha256": "a6fc731e2cd3d91af6bba767cc9f962314e1beb88a42b68fae9b8fd262ce6eb2",
+          "records": 1
+        }
+      ],
+      "live_memory_writes": 0,
+      "live_controller_inputs": 0
+    },
+    "block-positive001/model-receipt.json": {
+      "status": "pass",
+      "mode": "positive",
+      "actions": [
+        "inspect",
+        "capture_original",
+        "setup_u",
+        "b",
+        "cleanup"
+      ],
+      "error": null,
+      "scope": "Fresh actual block main with explicitly fake memory/publication/screenshots; no live or visible proof",
+      "memory_writes_to_real_guest": 0,
+      "controller_inputs_to_real_guest": 0
+    },
+    "block-pre-B-refusal001/model-receipt.json": {
+      "status": "pass",
+      "mode": "pre-B-refusal",
+      "actions": [
+        "inspect",
+        "capture_original",
+        "setup_u",
+        "cleanup"
+      ],
+      "error": "Modeled read-only sampler preflight refusal",
+      "scope": "Fresh actual block main with explicitly fake memory/publication/screenshots; no live or visible proof",
+      "memory_writes_to_real_guest": 0,
+      "controller_inputs_to_real_guest": 0
+    },
+    "block-uncertain-B001/model-receipt.json": {
+      "status": "pass",
+      "mode": "uncertain-B",
+      "actions": [
+        "inspect",
+        "capture_original",
+        "setup_u",
+        "b"
+      ],
+      "error": "request refused or write uncertain; no further publication",
+      "scope": "Fresh actual block main with explicitly fake memory/publication/screenshots; no live or visible proof",
+      "memory_writes_to_real_guest": 0,
+      "controller_inputs_to_real_guest": 0
+    }
+  },
+  "central_private_profile_row5_match": true,
+  "zero_AppleDouble_source_snapshot": true,
+  "live_application_and_visible_endpoint_still_required": true
+}

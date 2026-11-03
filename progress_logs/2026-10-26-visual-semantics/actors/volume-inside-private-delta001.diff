@@ -1,0 +1,542 @@
+--- build14/v2/internal/bap/visual_semantics_probe_fixture.go
++++ inside/v2/internal/bap/visual_semantics_probe_fixture.go
+@@ -399,6 +399,9 @@
+ 		session.mu.Unlock()
+ 		return nil, fmt.Errorf("mutation/capture requires exact session ID and baseline ID")
+ 	}
++	if request.Domain == visualVolumeInsideDomain {
++		return fixture.applyVolumeInsideLocked(request, activity, session, core, contextRecord)
++	}
+ 	if request.Domain == "player_filter_reference" || request.Domain == "player_filter_reference_operation" || request.Domain == "hash_filter_token" {
+ 		return fixture.applyPlayerReferenceLocked(request, activity, session, core, contextRecord)
+ 	}
+--- build14/v2/internal/bap/visual_semantics_volume_inside_fixture.go
++++ inside/v2/internal/bap/visual_semantics_volume_inside_fixture.go
+@@ -0,0 +1,226 @@
++package bap
++
++// Private disposable Crota landing-volume experiment. Production never loads
++// this file. Only the fixed second predicate's Inside Boolean can change.
++import (
++	"bytes"
++	"context"
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"reflect"
++	"time"
++)
++
++var visualVolumeInsideKey = StorySensorKey{Key: 0xf72adf7f, Variant: 33, Index: 94}
++var visualVolumeHolderKey = StorySensorKey{Key: 0xf72adf7f, Variant: 24, Index: 54}
++var visualVolumeReference = SensorReference{Registry: 0x446cbbee, Family: 58, Index: 7}
++
++const visualVolumeInsideDomain = "volume_filter_inside"
++const visualVolumeInsideName = "of_cleared"
++
++type visualVolumeInsideSnapshot struct {
++	Retained  PlayerSensorState `json:"retained"`
++	Effective PlayerSensorState `json:"effective"`
++	Holder    json.RawMessage   `json:"holder"`
++	Lifetime  json.RawMessage   `json:"lifetime"`
++	Filter    json.RawMessage   `json:"filter"`
++	Inside    bool              `json:"inside"`
++}
++
++func visualVolumeInsideState(inside bool) ObjectFilterState {
++	return ObjectFilterState{Predicates: []ObjectFilterPredicate{
++		PlayerFilterPredicate{Operation: ObjectFilterInclude},
++		VolumeFilterPredicate{Operation: ObjectFilterExclude, Inside: inside, Volume: visualVolumeReference},
++	}}
++}
++
++func visualVolumeInsideCurrent(core *selectedAccountCore, key StorySensorKey) (visualVolumeInsideSnapshot, error) {
++	var snapshot visualVolumeInsideSnapshot
++	playerKey := StorySensorKey{Key: crotasEndCommonRegistry, Variant: 12, Index: 4}
++	if core.Catalog != "crotas-end" || core.Role != SelectedAccountPrimaryStream || key != visualVolumeInsideKey ||
++		core.primaryPlayerSensorKey() != playerKey || core.Join.Identity.CharacterKey == 0 {
++		return snapshot, fmt.Errorf("Inside requires the exact owned Crota primary and authored F33")
++	}
++	player, ok := core.MissionAuthority[playerKey].(missionPlayerState)
++	if !ok || player.CharacterKey != core.Join.Identity.CharacterKey {
++		return snapshot, fmt.Errorf("Inside lost the owned player authority")
++	}
++	snapshot.Retained, snapshot.Effective = player.PlayerSensorState, core.currentMissionPlayer(playerKey)
++	if snapshot.Effective.CharacterKey != player.CharacterKey {
++		return snapshot, fmt.Errorf("Inside effective player identity changed")
++	}
++	lifetime, ok := core.MissionAuthority[StorySensorKey{Key: crotasEndCommonRegistry, Variant: 16, Index: 3}].(ActivityLifetimeState)
++	if !ok || lifetime.Phase != ActivityLifetimePlaying || lifetime.PhaseIndex != 1 || lifetime.MapBubble != 0 ||
++		lifetime.PhaseHash != authoredNameHash("raid1_abyss_maze_phase") {
++		return snapshot, fmt.Errorf("Inside requires the playing Abyss lifetime")
++	}
++	holder, ok := core.MissionAuthority[visualVolumeHolderKey].(HolderSensorState)
++	if !ok || holder.Filter != (SensorReference{Registry: visualVolumeInsideKey.Key, Family: 33, Index: 94}) || holder.Targets != nil {
++		return snapshot, fmt.Errorf("Inside lost the held holder/filter binding")
++	}
++	filter, ok := core.MissionAuthority[key].(ObjectFilterState)
++	if !ok || len(filter.Predicates) != 2 {
++		return snapshot, fmt.Errorf("Inside requires the exact two-predicate vector")
++	}
++	players, ok := filter.Predicates[0].(PlayerFilterPredicate)
++	if !ok || players.Operation != ObjectFilterInclude {
++		return snapshot, fmt.Errorf("Inside changed the first Player predicate")
++	}
++	volume, ok := filter.Predicates[1].(VolumeFilterPredicate)
++	if !ok || volume.Operation != ObjectFilterExclude || volume.Volume != visualVolumeReference {
++		return snapshot, fmt.Errorf("Inside changed the held volume reference or operation")
++	}
++	snapshot.Inside = volume.Inside
++	var err error
++	for _, item := range []struct {
++		target *json.RawMessage
++		value  any
++	}{
++		{&snapshot.Holder, holder}, {&snapshot.Lifetime, lifetime}, {&snapshot.Filter, filter},
++	} {
++		*item.target, err = json.Marshal(item.value)
++		if err != nil {
++			return snapshot, err
++		}
++	}
++	return snapshot, nil
++}
++
++func visualVolumeInsideCommand(request visualSemanticsProbeRequest, baseline visualProbeBaseline, current visualVolumeInsideSnapshot) (storySensorCommand, error) {
++	if request.Domain != visualVolumeInsideDomain || baseline.Domain != request.Domain || baseline.Key != visualVolumeInsideKey {
++		return storySensorCommand{}, fmt.Errorf("Inside requires its exact captured domain")
++	}
++	var captured visualVolumeInsideSnapshot
++	if err := visualProbeDecode(baseline.State, &captured); err != nil {
++		return storySensorCommand{}, err
++	}
++	if captured.Inside || !bytes.Equal(current.Holder, captured.Holder) || !bytes.Equal(current.Lifetime, captured.Lifetime) ||
++		!reflect.DeepEqual(current.Retained, captured.Retained) || !reflect.DeepEqual(current.Effective, captured.Effective) ||
++		len(request.SetupState) != 0 || len(request.Parameters) != 0 {
++		return storySensorCommand{}, fmt.Errorf("Inside drifted from the original holder, lifetime or complete player")
++	}
++	inside := false
++	switch request.Action {
++	case "publish":
++		var value *bool
++		if request.Field != "/Inside" || visualProbeDecode(request.Value, &value) != nil || value == nil {
++			return storySensorCommand{}, fmt.Errorf("Inside publish accepts only its Boolean")
++		}
++		inside = *value
++	case "restore":
++		if request.Field != "" || len(request.Value) != 0 {
++			return storySensorCommand{}, fmt.Errorf("Inside restores only the captured original")
++		}
++	default:
++		return storySensorCommand{}, fmt.Errorf("Inside supports publish and full authored restore")
++	}
++	state := visualVolumeInsideState(inside)
++	before := current
++	before.Retained, before.Effective = captured.Retained, captured.Effective
++	before.Holder = append(json.RawMessage(nil), current.Holder...)
++	before.Lifetime = append(json.RawMessage(nil), current.Lifetime...)
++	before.Filter = append(json.RawMessage(nil), current.Filter...)
++	after := before
++	after.Inside = inside
++	var err error
++	after.Filter, err = json.Marshal(state)
++	if err != nil {
++		return storySensorCommand{}, err
++	}
++	return storySensorCommand{Role: 1, Registry: baseline.Key.Key, Name: visualVolumeInsideName, Family: 33,
++		State: state, PublicationGuard: &visualVolumeInsideGuard{Baseline: baseline, Before: before, After: after, Deadline: request.DeadlineUnixMilli}}, nil
++}
++
++type visualVolumeInsideGuard struct {
++	Baseline      visualProbeBaseline
++	Before, After visualVolumeInsideSnapshot
++	Deadline      int64
++	BeforeChecked bool
++}
++
++func (guard *visualVolumeInsideGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
++	if err := (visualProbePublicationGuard{Baseline: guard.Baseline}).validateStoryPublication(session, core); err != nil {
++		return err
++	}
++	if time.Now().UnixMilli() >= guard.Deadline {
++		return fmt.Errorf("Inside publication expired")
++	}
++	current, err := visualVolumeInsideCurrent(core, guard.Baseline.Key)
++	if err != nil {
++		return err
++	}
++	expected := guard.Before
++	if guard.BeforeChecked {
++		expected = guard.After
++	}
++	if !reflect.DeepEqual(current, expected) {
++		return fmt.Errorf("Inside queued publication drifted from the exact transition")
++	}
++	guard.BeforeChecked = true
++	return nil
++}
++
++// The caller holds Session.mu and activity.mu. Every return releases Session.mu.
++func (fixture *visualProbeFixture) applyVolumeInsideLocked(request visualSemanticsProbeRequest, activity *activityInstance, session *Session, core *selectedAccountCore, metadata map[string]any) (any, error) {
++	wire := session.restorationWire()
++	command := storySensorCommand{Role: 1, Registry: request.Registry, Name: request.SensorName, Family: request.Family}
++	key, err := command.sensorKey(core.Catalog)
++	if err != nil || activity.kind != "crotas-end" || request.Scope != "activity" || request.Domain != visualVolumeInsideDomain ||
++		request.Catalog != "crotas-end" || request.Registry != visualVolumeInsideKey.Key || request.Family != 33 ||
++		request.SensorName != visualVolumeInsideName || key != visualVolumeInsideKey || request.ExpectedSessionID != session.id ||
++		wire.current == nil || wire.current.Index != 0 {
++		session.mu.Unlock()
++		return nil, fmt.Errorf("Inside requires the exact normal Crota Current0 F33")
++	}
++	current, err := visualVolumeInsideCurrent(core, key)
++	if err != nil {
++		session.mu.Unlock()
++		return nil, err
++	}
++	if request.Action == "capture" {
++		_, exists := fixture.Baselines[request.BaselineID]
++		if exists || current.Inside || request.Field != "" || len(request.Value) != 0 || len(request.SetupState) != 0 || len(request.Parameters) != 0 {
++			session.mu.Unlock()
++			return nil, fmt.Errorf("Inside capture needs the authored false state and an unused baseline")
++		}
++		state, err := json.Marshal(current)
++		if err != nil {
++			session.mu.Unlock()
++			return nil, err
++		}
++		fixture.Baselines[request.BaselineID] = visualProbeBaseline{Session: session, Core: core, Activity: activity,
++			Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence, Epoch: wire.sensorEpoch,
++			Current: *wire.current, Key: key, Domain: request.Domain, State: state}
++		metadata["baseline"] = current
++		session.mu.Unlock()
++		return metadata, nil
++	}
++	baseline, exists := fixture.Baselines[request.BaselineID]
++	if !exists || baseline.Key != key || baseline.Domain != request.Domain || baseline.Activity != activity ||
++		(visualProbePublicationGuard{Baseline: baseline}).validateStoryPublication(session, core) != nil {
++		session.mu.Unlock()
++		return nil, fmt.Errorf("Inside baseline no longer owns the admission")
++	}
++	command, err = visualVolumeInsideCommand(request, baseline, current)
++	session.mu.Unlock()
++	if err != nil {
++		return nil, err
++	}
++	metadata["before"], metadata["captured_original"], metadata["requested_filter"] = current, baseline.State, command.State
++	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "request_sha256": fixture.RequestSHA, "request": request, "result": metadata})
++	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++	defer cancel()
++	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, []storySensorCommand{command}); err != nil {
++		return metadata, err
++	}
++	session.mu.Lock()
++	defer session.mu.Unlock()
++	metadata["committed"] = core.MissionAuthority[key]
++	metadata["sensor_sequence_after"], metadata["response_context_after"] = wire.sensorSequence, wire.responseContext
++	if record, err := core.MissionAuthority[key].record(true); err == nil {
++		metadata["retained_record_bits"], metadata["retained_record_hex"] = record.Bits, hex.EncodeToString(record.Data)
++		metadata["record_limit"] = "Re-encoded retained state only; original outgoing S05 and native/UI readbacks remain required."
++	}
++	return metadata, nil
++}
+--- build14/v2/internal/bap/visual_semantics_volume_inside_fixture_test.go
++++ inside/v2/internal/bap/visual_semantics_volume_inside_fixture_test.go
+@@ -0,0 +1,298 @@
++package bap
++
++import (
++	"context"
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"reflect"
++	"testing"
++	"time"
++)
++
++func visualVolumeInsideTestInput(t *testing.T) (visualSemanticsProbeRequest, visualProbeBaseline, visualVolumeInsideSnapshot) {
++	t.Helper()
++	player := initialPlayerSensorState(0x200000000ef35ec8)
++	player.Level, player.Team = 53.5, 2
++	player.ObjectTokens = []uint32{7, 9}
++	player.Adjustments = []PlayerAdjustment{{Unknown00: 7, Unknown04: 9}}
++	playerKey := StorySensorKey{Key: crotasEndCommonRegistry, Variant: 12, Index: 4}
++	lifetime := crotasEndPhaseLifetime(1)
++	core := &selectedAccountCore{Catalog: "crotas-end", Role: SelectedAccountPrimaryStream,
++		Story: &storyMissionState{Kind: "crotas-end"}, Published: true, ClientSceneInitialized: true,
++		PlayerCharacterKey: player.CharacterKey,
++		Admission:          &ActivityAdmissionLayout{Registry: crotasEndCommonRegistry, FirstPlayer: 4, PlayerSlots: 16, Lifetime: 3, Timer: 2, Scoreboard: 0, ExperienceIndex: -1, LifetimePhase: ActivityLifetimePlaying},
++		MissionAuthority: map[StorySensorKey]missionSensorState{
++			playerKey: missionPlayerState{player}, visualVolumeInsideKey: visualVolumeInsideState(false),
++			visualVolumeHolderKey: HolderSensorState{Filter: SensorReference{Registry: visualVolumeInsideKey.Key, Family: 33, Index: 94}},
++			{Key: crotasEndCommonRegistry, Variant: 16, Index: 3}: lifetime,
++		}}
++	core.Join.Identity.CharacterKey = player.CharacterKey
++	core.PhaseScenes.occurrence = 2
++	activity := &activityInstance{kind: "crotas-end"}
++	session := &Session{id: "owned-inside-session", activity: activity, selectedCore: core, selectedCoreOwned: true,
++		resourceJoinGeneration: 7, restorationSocket: 1, outbound: make(chan outboundBatch, 2),
++		conn: &storyPartialWriteConn{}, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
++	current := bubbleReference{Ordinal: 0, Index: 0, Hash: 0xfb3eada3}
++	session.towerBubble.current = &current
++	activity.sockets[0] = session
++	snapshot, err := visualVolumeInsideCurrent(core, visualVolumeInsideKey)
++	if err != nil {
++		t.Fatal(err)
++	}
++	blob, err := json.Marshal(snapshot)
++	if err != nil {
++		t.Fatal(err)
++	}
++	baseline := visualProbeBaseline{Session: session, Core: core, Activity: activity, Generation: 7, Occurrence: 2,
++		Current: current, Key: visualVolumeInsideKey, Domain: visualVolumeInsideDomain, State: blob}
++	request := visualSemanticsProbeRequest{Action: "publish", Scope: "activity", Domain: visualVolumeInsideDomain,
++		Catalog: "crotas-end", Registry: visualVolumeInsideKey.Key, Family: 33, SensorName: visualVolumeInsideName,
++		ExpectedSessionID: session.id, Field: "/Inside", Value: json.RawMessage("false"), DeadlineUnixMilli: time.Now().Add(time.Minute).UnixMilli()}
++	return request, baseline, snapshot
++}
++
++func TestVisualVolumeInsideActualWriterAndAPIJSON(t *testing.T) {
++	request, baseline, original := visualVolumeInsideTestInput(t)
++	request.BaselineID = "inside-authored"
++	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{request.BaselineID: baseline}}
++	for index, leg := range []struct{ action, value, expected string }{
++		{"publish", "false", "cb010011e4e020011ba22365df73b80070"},
++		{"publish", "true", "cb010011e4e020011baa2365df73b80070"},
++		{"publish", "false", "cb010011e4e020011ba22365df73b80070"},
++		{"restore", "", "cb010011e4e020011ba22365df73b80070"},
++	} {
++		request.CaseID = fmt.Sprintf("inside-api-%d", index)
++		request.Action, request.Field, request.Value = leg.action, "", nil
++		if leg.action == "publish" {
++			request.Field, request.Value = "/Inside", json.RawMessage(leg.value)
++		}
++		wire := baseline.Session.restorationWire()
++		metadata := map[string]any{"session_id": baseline.Session.id, "catalog": baseline.Core.Catalog,
++			"activity": baseline.Activity.id, "generation": baseline.Session.resourceJoinGeneration,
++			"occurrence": baseline.Core.PhaseScenes.occurrence, "epoch": wire.sensorEpoch, "current": *wire.current,
++			"character_key": fmt.Sprintf("%016x", baseline.Core.Join.Identity.CharacterKey)}
++		type outcome struct {
++			result any
++			err    error
++		}
++		done := make(chan outcome, 1)
++		baseline.Activity.mu.Lock()
++		baseline.Session.mu.Lock()
++		go func() {
++			result, err := fixture.applyVolumeInsideLocked(request, baseline.Activity, baseline.Session, baseline.Core, metadata)
++			done <- outcome{result, err}
++		}()
++		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
++		batch := nextStoryBatch(t, ctx, baseline.Session)
++		rows := feedbackBatchRows(t, batch)
++		if len(rows) != 1 || rows[0].RowKind != SASensorAuthUpdate {
++			t.Fatal("Inside did not emit one complete S05")
++		}
++		parsed, err := parseSensorInitializationRecords(rows[0].Body)
++		if err != nil {
++			t.Fatal(err)
++		}
++		targets := 0
++		for _, row := range parsed.Records {
++			if row.Key == baseline.Key {
++				targets++
++				if row.Bits != 132 || hex.EncodeToString(row.Data) != leg.expected {
++					t.Fatalf("actual native vector mismatch: %+v", row)
++				}
++			} else if row.Key.Variant != 15 {
++				t.Fatalf("uncontrolled record %+v", row.Key)
++			}
++		}
++		if targets != 1 {
++			t.Fatal("missing or duplicate selected F33")
++		}
++		if err := finishStoryBatch(baseline.Session, batch); err != nil {
++			t.Fatal(err)
++		}
++		result := <-done
++		cancel()
++		baseline.Activity.mu.Unlock()
++		if result.err != nil || !baseline.Activity.storyApplied["visual-probe/"+request.CaseID] {
++			t.Fatal("no whole-write acknowledgement", result.err)
++		}
++		current, err := visualVolumeInsideCurrent(baseline.Core, baseline.Key)
++		if err != nil || !reflect.DeepEqual(current.Retained, original.Retained) || !reflect.DeepEqual(current.Effective, original.Effective) ||
++			!reflect.DeepEqual(current.Holder, original.Holder) || !reflect.DeepEqual(current.Lifetime, original.Lifetime) {
++			t.Fatal("Inside changed held siblings", err)
++		}
++		blob, err := json.Marshal(map[string]any{"case_id": request.CaseID, "status": "written", "result": result.result, "body_hex": hex.EncodeToString(rows[0].Body)})
++		if err != nil {
++			t.Fatal(err)
++		}
++		t.Logf("VOLUME_INSIDE_ACTUAL_JSON %s", blob)
++	}
++	if !reflect.DeepEqual(baseline.Core.MissionAuthority[baseline.Key], visualVolumeInsideState(false)) {
++		t.Fatal("Inside original did not restore exactly")
++	}
++}
++
++func TestVisualVolumeInsideRejectsRequests(t *testing.T) {
++	for _, value := range []string{"0", "1", "2", "null", "{}", "[0]", "true false", `"inside"`} {
++		r, b, c := visualVolumeInsideTestInput(t)
++		r.Value = json.RawMessage(value)
++		if _, err := visualVolumeInsideCommand(r, b, c); err == nil {
++			t.Fatal("non-Boolean accepted", value)
++		}
++	}
++	for _, edit := range []func(*visualSemanticsProbeRequest, *visualProbeBaseline, *visualVolumeInsideSnapshot){
++		func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline, _ *visualVolumeInsideSnapshot) {
++			r.Field = "/Volume"
++		},
++		func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline, _ *visualVolumeInsideSnapshot) {
++			r.Action = "setup"
++		},
++		func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline, _ *visualVolumeInsideSnapshot) {
++			r.SetupState = json.RawMessage("{}")
++		},
++		func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline, _ *visualVolumeInsideSnapshot) {
++			r.Parameters = json.RawMessage("{}")
++		},
++		func(_ *visualSemanticsProbeRequest, b *visualProbeBaseline, _ *visualVolumeInsideSnapshot) {
++			b.Domain = "hash_filter_token"
++		},
++		func(_ *visualSemanticsProbeRequest, _ *visualProbeBaseline, c *visualVolumeInsideSnapshot) {
++			c.Effective.Team++
++		},
++		func(_ *visualSemanticsProbeRequest, _ *visualProbeBaseline, c *visualVolumeInsideSnapshot) {
++			c.Holder = json.RawMessage("{}")
++		},
++		func(_ *visualSemanticsProbeRequest, _ *visualProbeBaseline, c *visualVolumeInsideSnapshot) {
++			c.Lifetime = json.RawMessage("{}")
++		},
++	} {
++		r, b, c := visualVolumeInsideTestInput(t)
++		edit(&r, &b, &c)
++		if _, err := visualVolumeInsideCommand(r, b, c); err == nil {
++			t.Fatal("uncontrolled Inside request accepted")
++		}
++	}
++}
++
++func TestVisualVolumeInsideCurrentGuards(t *testing.T) {
++	for _, state := range []ObjectFilterState{
++		{Predicates: []ObjectFilterPredicate{PlayerFilterPredicate{Operation: ObjectFilterExclude}, VolumeFilterPredicate{Operation: ObjectFilterExclude, Volume: visualVolumeReference}}},
++		{Predicates: []ObjectFilterPredicate{PlayerFilterPredicate{Operation: ObjectFilterInclude}, VolumeFilterPredicate{Operation: ObjectFilterInclude, Volume: visualVolumeReference}}},
++		{Predicates: []ObjectFilterPredicate{PlayerFilterPredicate{Operation: ObjectFilterInclude}, VolumeFilterPredicate{Operation: ObjectFilterExclude, Volume: SensorReference{Registry: 0x446cbbee, Family: 58, Index: 8}}}},
++		{Predicates: []ObjectFilterPredicate{PlayerFilterPredicate{Operation: ObjectFilterInclude}, nil}},
++	} {
++		_, b, _ := visualVolumeInsideTestInput(t)
++		b.Core.MissionAuthority[b.Key] = state
++		if _, err := visualVolumeInsideCurrent(b.Core, b.Key); err == nil {
++			t.Fatal("changed predicate/operation/reference accepted")
++		}
++	}
++	for _, edit := range []func(*selectedAccountCore){
++		func(c *selectedAccountCore) { c.Catalog = "devils-lair" },
++		func(c *selectedAccountCore) { c.Admission.FirstPlayer = 5 },
++		func(c *selectedAccountCore) { c.Join.Identity.CharacterKey++ },
++		func(c *selectedAccountCore) {
++			c.MissionAuthority[visualVolumeHolderKey] = HolderSensorState{Filter: nullSensorReference()}
++		},
++		func(c *selectedAccountCore) {
++			c.MissionAuthority[visualVolumeHolderKey] = HolderSensorState{Filter: SensorReference{Registry: visualVolumeInsideKey.Key, Family: 33, Index: 94}, Targets: AllPlayerHolderTargets{}}
++		},
++		func(c *selectedAccountCore) {
++			life := crotasEndPhaseLifetime(4)
++			c.MissionAuthority[StorySensorKey{Key: crotasEndCommonRegistry, Variant: 16, Index: 3}] = life
++		},
++	} {
++		_, b, _ := visualVolumeInsideTestInput(t)
++		edit(b.Core)
++		if _, err := visualVolumeInsideCurrent(b.Core, b.Key); err == nil {
++			t.Fatal("changed current ownership/holder/lifetime accepted")
++		}
++	}
++}
++
++func TestVisualVolumeInsideQueuedGuard(t *testing.T) {
++	r, b, c := visualVolumeInsideTestInput(t)
++	r.Value = json.RawMessage("true")
++	command, err := visualVolumeInsideCommand(r, b, c)
++	if err != nil {
++		t.Fatal(err)
++	}
++	guard := command.PublicationGuard.(*visualVolumeInsideGuard)
++	if err := guard.validateStoryPublication(b.Session, b.Core); err != nil || !guard.BeforeChecked {
++		t.Fatal("before-check missing", err)
++	}
++	b.Core.MissionAuthority[b.Key] = command.State
++	if err := guard.validateStoryPublication(b.Session, b.Core); err != nil {
++		t.Fatal("exact staged state refused", err)
++	}
++	key := b.Core.primaryPlayerSensorKey()
++	player := b.Core.MissionAuthority[key].(missionPlayerState)
++	player.ObjectTokens[0] ^= 1
++	if err := guard.validateStoryPublication(b.Session, b.Core); err == nil {
++		t.Fatal("queued in-place player drift accepted")
++	}
++	player.ObjectTokens[0] ^= 1
++	b.Core.MissionAuthority[b.Key] = visualVolumeInsideState(false)
++	if err := guard.validateStoryPublication(b.Session, b.Core); err == nil {
++		t.Fatal("unexpected queued rollback accepted")
++	}
++	b.Core.MissionAuthority[b.Key] = command.State
++	guard.Deadline = time.Now().UnixMilli() - 1
++	if err := guard.validateStoryPublication(b.Session, b.Core); err == nil {
++		t.Fatal("expired queued write accepted")
++	}
++}
++
++func TestVisualVolumeInsidePartialWriteUncertain(t *testing.T) {
++	r, b, _ := visualVolumeInsideTestInput(t)
++	r.Value = json.RawMessage("true")
++	r.CaseID, r.BaselineID = "partial-inside", "inside-authored"
++	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{r.BaselineID: b}}
++	type outcome struct {
++		result any
++		err    error
++	}
++	done := make(chan outcome, 1)
++	b.Activity.mu.Lock()
++	defer b.Activity.mu.Unlock()
++	b.Session.mu.Lock()
++	go func() {
++		result, err := fixture.applyVolumeInsideLocked(r, b.Activity, b.Session, b.Core, map[string]any{})
++		done <- outcome{result, err}
++	}()
++	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
++	defer cancel()
++	batch := nextStoryBatch(t, ctx, b.Session)
++	connection := b.Session.conn.(*storyPartialWriteConn)
++	connection.fail = true
++	if err := finishStoryBatch(b.Session, batch); err == nil {
++		t.Fatal("partial write reported success")
++	}
++	result := <-done
++	if result.err == nil || result.result == nil || b.Activity.storyApplied["visual-probe/"+r.CaseID] {
++		t.Fatal("partial write lost uncertainty", result.err)
++	}
++	if !reflect.DeepEqual(b.Core.MissionAuthority[b.Key], visualVolumeInsideState(true)) {
++		t.Fatal("ordinary core staging not exercised")
++	}
++	t.Log("VOLUME_INSIDE_PARTIAL_WRITE staged=true success=false uncertain=true; no blind retry")
++}
++
++func TestVisualVolumeInsideEntryRefusesWrongCurrent(t *testing.T) {
++	for _, edit := range []func(*visualSemanticsProbeRequest, *visualProbeBaseline){
++		func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline) { r.ExpectedSessionID = "other" },
++		func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline) { r.Catalog = "devils-lair" },
++		func(r *visualSemanticsProbeRequest, _ *visualProbeBaseline) { r.Family = 24 },
++		func(_ *visualSemanticsProbeRequest, b *visualProbeBaseline) { b.Session.towerBubble.current = nil },
++		func(_ *visualSemanticsProbeRequest, b *visualProbeBaseline) { b.Session.towerBubble.current.Index = 32 },
++		func(_ *visualSemanticsProbeRequest, b *visualProbeBaseline) { b.Activity.kind = "crotas-end-hard" },
++	} {
++		r, b, _ := visualVolumeInsideTestInput(t)
++		edit(&r, &b)
++		fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{}}
++		b.Session.mu.Lock()
++		if _, err := fixture.applyVolumeInsideLocked(r, b.Activity, b.Session, b.Core, map[string]any{}); err == nil {
++			t.Fatal("invalid entry/current accepted")
++		}
++	}
++}

@@ -1,0 +1,43 @@
+{
+  "id": "identity.capture-filter-guard-check-link005",
+  "created_utc": "2026-10-29T08:48:14.849141+00:00",
+  "source_review": "identity/capture-filter-guard-independent-review004.json",
+  "source_review_sha256": "3687ed5e71aa34bde67e3da530aa446da70bef2a90510dde5fab2d3569d766b0",
+  "focused_receipt_path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/source/capture-filter-sensed001/focused-guard-checks004.json",
+  "focused_receipt_sha256": "0efae0f6c8d66a5dfb8e381e71867e348759ab623ad8e2209976dc7f3946b806",
+  "focused_receipt": {
+    "exit_code": 0,
+    "seconds": 42.631109728477895,
+    "command": [
+      "go",
+      "test",
+      "-p",
+      "2",
+      "./v2/internal/bap",
+      "-run",
+      "^TestVisualCaptureFilter(SensedCombatOutputsDoNotChangeEligibilityGuard|QueuedHeldChangesRefuse|ActualWriterOnlyReferenceAndExactRestore)$",
+      "-count=1",
+      "-v"
+    ],
+    "source": "/tmp/d1-visual-semantics-20261026/actors-capture-filter-sensed-source",
+    "Go_files": 2044,
+    "source_unchanged": true,
+    "source_manifest_sha256": "3469e5040760618a1e50e55600d5483b17cb38e065670fea49f9b524957891b8",
+    "log_sha256": "fc4aec9463b1d7415691904af37b18799393a5ac9461ad9eeccad4144a5a5e60",
+    "four_actual_writer_bodies_equal_previous_pristine_proof": true,
+    "actual_results": 5,
+    "helper_sha256": "d6249e7aa19773f6d19fb1c3d7f91905ba43cc15a6dd69376b26d861f0593b9a",
+    "build_run": false,
+    "runtime_started": false
+  },
+  "original_log": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/source/capture-filter-sensed001/focused-guard-checks004.log",
+  "original_log_sha256": "fc4aec9463b1d7415691904af37b18799393a5ac9461ad9eeccad4144a5a5e60",
+  "original_log_bytes": 36815,
+  "actual_pass_lines": [
+    "--- PASS: TestVisualCaptureFilterActualWriterOnlyReferenceAndExactRestore (1.34s)",
+    "--- PASS: TestVisualCaptureFilterSensedCombatOutputsDoNotChangeEligibilityGuard (0.22s)",
+    "--- PASS: TestVisualCaptureFilterQueuedHeldChangesRefuse (1.32s)"
+  ],
+  "four_main_writer_records_identical_to_prior_independent_pristine_proof": true,
+  "scope": "Additive original check linkage only, original review unchanged; no codec re-audit, Go rerun, build or runtime by reviewer."
+}

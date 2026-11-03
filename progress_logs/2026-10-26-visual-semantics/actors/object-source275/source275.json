@@ -1,0 +1,220 @@
+{
+  "id": "object-source275-native-transform",
+  "status": "source-qualified-only; no Source70 runtime result",
+  "field": "go.bap.ObjectInitialState.Source",
+  "source_id": "sym_c64ff6ba2c544bffd2f36dbc",
+  "canonical_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "spans": [
+    {
+      "start": "00214478",
+      "end_exclusive": "002145d0",
+      "role": "Creation descriptor from authored placement; Source authority+8 validated,211190 fills descriptor+10, then13f068 creates.",
+      "PT_LOAD": 0,
+      "file_offset": 2114680,
+      "p_offset": 0,
+      "p_vaddr": 65536,
+      "sha256": "bb5b81c2fe1e5e97df302dfb9ef6423d15b01e4ea3e6d2150915252dcb42e231",
+      "raw_hex": "7c0802a648b84591f821ef11f8011100609b00003c800189607c000060bd000080fb000080846d507ce86e7054e704fe550974be612903ff808400007d284038550830327c844014811b0004788400203b40ffff2c06ffff812400307ce749d681240010808400347ce9381478e30020806300087c6320387c6338107fe340147bff00204182039038e000003860ffff78c43e2430c1009090e1008c90e1007c2c0600009061008090e10078807f00487c7f18147c63201430830058788400204182000c30e100887ce7301038a0080090e1008838c000003900ffff3061007890a1008490c1008c90c1007c9101008090c100784bfe3d252c03000041820318306100784bfe3e75333d0008607e0000632300004bf419d52c03000041820010309e0010632300004bffcbf1807e00002c03ffff418202e03c60ffff63c400006065ffff3061007078be002038c0ffff63c500004bf2aa9d"
+    },
+    {
+      "start": "002111e8",
+      "end_exclusive": "002113d8",
+      "role": "Exact family4 dispatch and bound-entity transform copy; family44 branch retained separately.",
+      "PT_LOAD": 0,
+      "file_offset": 2101736,
+      "p_offset": 0,
+      "p_vaddr": 65536,
+      "sha256": "1f7b8463670f9c832ceafe300e2eebad5d662a762aadc1f3bb2388cb6b7d9598",
+      "raw_hex": "88a3000439000020392000307ca507747f60240e7f8620ce3bc000007fc720ce2c8500332c05003a7fe820ce4c4233821360da8c33bf00107fa920ce4182040c2c050032418204042c05002c418200303f8001a22c05000c339cd9e04182020c2c050004418201142c050002418201842c050001418202904800057863c600002c0500294182002c2c05002a418200242c05002d4182001c2c05002c418200142c0500394182000c2c05003a4082000838c000012c0600004182001430a100c4388000014bf449a54800001030a100c4388000004bf449952c830000408600143860ffff906100c493c100c8906100cc418605003c600189808100c47c856e70548404fe54a674be80636d5060c603ff7cc528388063000054a530327c63281480a100c87863002038e000103bc0000180c300307c8431d680c30010806300347c8620147886002080c600087cc318387c632010388000207c6328147863002030a300107c4028ce7c40f9ce7c4418ce7c47f9ce4800047c38c0ffff30a100a83880000190c100a84bfff6b1836100a82c1bffff4182045c636300004bf2b6e5386000703c8001c138a0821038c00010576704fe7c4309ce7c60e8ce7c8520ce386000a01043112a3bc000017c46f9ce809c000c7c8721d680bc00087c852014788400207c4320ce7c40f9ce48000404"
+    },
+    {
+      "start": "0013ca68",
+      "end_exclusive": "0013cb50",
+      "role": "Entity position helper including parent transform fallback; vector return is used by211384.",
+      "PT_LOAD": 0,
+      "file_offset": 1231464,
+      "p_offset": 0,
+      "p_vaddr": 65536,
+      "sha256": "87555cecab0ef5778370a3a98f7b7617dbc5c6e8662849a0311038aac7b8d183",
+      "raw_hex": "7c0802a648c5bfb9f821ff51f80100c0380100907fe001ce607f000013e1038c2c1fffff4182009863e400003061008048077289808100802c04ffff418200403c6001a2548404fe30631cb080a3000c7c8429d680a30008806300247c8520147885002080a500087ca318387c632010786300204807d669480000583c6001a21040fb4a57e404fe3063d9e080a3000c7c8429d6806300083ca0010a7c6320143880770078630020306300407c6428ce7c8018ce104220ea480000181040fb4a3c60010a388077007c6418ce10421c44380000907fe100ce382100b048c5bf447c0802a648c5bed9"
+    }
+  ],
+  "exact_branch": [
+    "214580 obtains Source at authority+8;21458c checks155f60;214598 passes spawnDescriptor+10;2145a0 calls211190 before13f068. Getter success return is not checked by this caller: no unsupported-reference negative trial.",
+    "211248 compares family4;21124c branches211360.211370 calls210a20(Source,capacity1,out);only a non-null resolved entity continues.",
+    "211384 calls13ca68(boundEntity).2113ac preserves destination vector w using source-selected mask and stores vector at output+10.2113cc copies entity slot+A0 to output+0. These fill the placement descriptor rotation/position vectors; family44 direct view+10/+20 is a separate branch."
+  ],
+  "installed_recipient": [
+    {
+      "sensor": "cbf226c5:4:0",
+      "name": "o_start_encounter_glyph",
+      "catalog_join": {
+        "object": "8108e171",
+        "scopes": [
+          {
+            "state_hash": "fbb63424",
+            "map_bubble": 4,
+            "state_index": 0
+          }
+        ],
+        "phase_hash": "811c9dc5",
+        "name": "o_start_encounter_glyph",
+        "placed_tag": "8108e236",
+        "key": "cbf226c5",
+        "variant": 4,
+        "index": 0,
+        "config_tag": "8108e410",
+        "descriptor_offset": 820,
+        "component_class": "8080092e",
+        "map_bubble": 4,
+        "sense_schema": "80800387",
+        "auth_schema": "808007d9",
+        "object_token": "811c9dc5",
+        "family_name": "object",
+        "placements": [
+          {
+            "offset": 960,
+            "template": "8108e39b",
+            "template_offset": 12,
+            "rotation": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              -695.875732421875,
+              784.1276245117188,
+              -1134.6756591796875
+            ],
+            "arguments": []
+          }
+        ],
+        "sensor_reference_candidates": [
+          {
+            "offset": 856,
+            "target": "cbf226c5:4:0"
+          }
+        ]
+      },
+      "config": {
+        "path": ".d1/encounter-research-20261007/tags/8108e410_ref-80800861_type-10_subtype-00.bin",
+        "bytes": 1224,
+        "sha256": "aeabcee19159ee5393243467b27ae82ed7afc756546bdecf4ef529df45bd9bf1"
+      },
+      "managed_definition_byte68": 1,
+      "placement": {
+        "offset": 960,
+        "template": "8108e39b",
+        "template_offset": 12,
+        "rotation": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "position": [
+          -695.875732421875,
+          784.1276245117188,
+          -1134.6756591796875
+        ],
+        "arguments": []
+      },
+      "template": {
+        "path": ".d1/encounter-research-20261007/tags/8108e39b_ref-80800734_type-10_subtype-00.bin",
+        "bytes": 1540,
+        "sha256": "65722d188209b9440c2aa616a4a24c0ed81d70a5bad6060d4c5cac8643766eee"
+      }
+    },
+    {
+      "sensor": "cbf226c5:4:1",
+      "name": "o_health_chalice",
+      "catalog_join": {
+        "object": "8108e171",
+        "scopes": [
+          {
+            "state_hash": "fbb63424",
+            "map_bubble": 4,
+            "state_index": 0
+          }
+        ],
+        "phase_hash": "811c9dc5",
+        "name": "o_health_chalice",
+        "placed_tag": "8108e237",
+        "key": "cbf226c5",
+        "variant": 4,
+        "index": 1,
+        "config_tag": "8108e411",
+        "descriptor_offset": 820,
+        "component_class": "8080092e",
+        "map_bubble": 4,
+        "sense_schema": "80800387",
+        "auth_schema": "808007d9",
+        "object_token": "811c9dc5",
+        "family_name": "object",
+        "placements": [
+          {
+            "offset": 960,
+            "template": "8108e412",
+            "template_offset": 12,
+            "rotation": [
+              0.0,
+              0.0,
+              -0.7071067690849304,
+              0.7071067690849304
+            ],
+            "position": [
+              -628.3717041015625,
+              783.9786987304688,
+              -1138.522705078125
+            ],
+            "arguments": []
+          }
+        ],
+        "sensor_reference_candidates": [
+          {
+            "offset": 856,
+            "target": "cbf226c5:4:1"
+          }
+        ]
+      },
+      "config": {
+        "path": ".d1/encounter-research-20261007/tags/8108e411_ref-80800861_type-10_subtype-00.bin",
+        "bytes": 1217,
+        "sha256": "df2a19399395ddc897372f24359692a2020e5b803a61b701504e046d75eb6e21"
+      },
+      "managed_definition_byte68": 1,
+      "placement": {
+        "offset": 960,
+        "template": "8108e412",
+        "template_offset": 12,
+        "rotation": [
+          0.0,
+          0.0,
+          -0.7071067690849304,
+          0.7071067690849304
+        ],
+        "position": [
+          -628.3717041015625,
+          783.9786987304688,
+          -1138.522705078125
+        ],
+        "arguments": []
+      },
+      "template": {
+        "path": ".d1/encounter-research-20261007/tags/8108e412_ref-80800734_type-10_subtype-00.bin",
+        "bytes": 7780,
+        "sha256": "04c43602c72417d02f56ef67df51a3f2242c160a38dbe4fd6fd8e92671c4b8c3"
+      }
+    }
+  ],
+  "concrete_visible_contrast": "Same chalice8108e412 freshly created with SourceNULL versus live glyphF4:0 transform. Known authored centers differ about67.6m; actual owned bound glyph transform, not source position alone, must qualify before publication.",
+  "limits": [
+    "No existing nonnull Source observation or grade. Source70 staysN until actual recipient/model/wholewire joins.",
+    "Source changes creation transform, not player transform and not proof of engine attachment/continuous following.",
+    "Both A and B must use the same deliberate new-generation+Enabledtrue creation procedure; fresh fullboundentity required separately.",
+    "Frame both known neighborhoods before any measured mutation. Authored positions are not safe player landing points; reuse actual Crota measured floor/camera route.",
+    "Ghidra211190 output truncates on unsupported SIMD; exact raw PPC branches, explicit PT_LOAD translation and existing typed placement parser are authoritative. Incorrect earlier transform268 end range and corrected truncated decompile remain historical nonproof.",
+    "No F44/generic-family/Generation/Enabled or chalice gameplay/pickup/health effect grade."
+  ]
+}

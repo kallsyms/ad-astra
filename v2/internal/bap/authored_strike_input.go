@@ -139,7 +139,7 @@ func (a *activityInstance) authoredStrikeInput(ctx context.Context, session *Ses
 		if _, received := data["atUnixMilli"]; !received {
 			data["atUnixMilli"] = time.Now().UnixMilli()
 		}
-		id := fmt.Sprintf("strike/%v/%v/%d/%d/%s/%s", state["sceneEpoch"], state["observationEpoch"], join, scene.Index, kind, identity)
+		id := authoredStrikeObservationEventID(state["sceneEpoch"], state["observationEpoch"], join, scene.Index, kind, identity)
 		if data["ordinaryTerminal"] == true {
 			// This producer occurrence must not acquire a fresh eligibility
 			// decision after observation restart, scene reentry or publication
@@ -179,6 +179,11 @@ func (a *activityInstance) authoredStrikeInput(ctx context.Context, session *Ses
 					continue
 				}
 			}
+			if binding.ObjectSourceIdentity {
+				if _, committed := objectSenses[committedObjectSenseKey{record.Sensor, record.Sequence, recordIndex}]; !committed {
+					continue
+				}
+			}
 			kind, data, accepted := authoredStrikeSenseData(record, authority[record.Sensor])
 			if !accepted {
 				continue
@@ -208,7 +213,18 @@ func (a *activityInstance) authoredStrikeInput(ctx context.Context, session *Ses
 				}
 			}
 			data["name"] = binding.ID
-			if err := event(kind, fmt.Sprintf("%s/%v/%d", binding.ID, data["authorityGeneration"], record.Sequence), data); err != nil {
+			if binding.ObjectSourceIdentity && role == 1 && kind == "object" {
+				// A fireteam shares the outbox but not receiver readiness or
+				// allocation authority. Join generations alone are per-main
+				// counters, so retain the authenticated producer character too.
+				data["producerCharacter"] = fmt.Sprintf("%016x", character)
+				data["resourceJoin"] = fmt.Sprintf("%016x", join)
+			}
+			identity := fmt.Sprintf("%s/%v/%d", binding.ID, data["authorityGeneration"], record.Sequence)
+			if binding.ObjectSourceIdentity {
+				identity = authoredStrikeObjectSourceEventIdentity(binding.ID, data["authorityGeneration"], record.Sequence, character)
+			}
+			if err := event(kind, identity, data); err != nil {
 				return err
 			}
 			if role == 1 && kind == "actor" {
@@ -387,6 +403,17 @@ func (a *activityInstance) authoredStrikeInput(ctx context.Context, session *Ses
 		}
 	}
 	return a.drain(ctx)
+}
+
+// Receiver observations and commands emitted by them share this stable source
+// identity. Recovery projectors must bind to that original producer occurrence,
+// rather than adopting whichever request happens to be in the latest snapshot.
+func authoredStrikeObservationEventID(epoch, observation any, join uint64, index int32, kind, identity string) string {
+	return fmt.Sprintf("strike/%v/%v/%d/%d/%s/%s", epoch, observation, join, index, kind, identity)
+}
+
+func authoredStrikeObjectSourceEventIdentity(name string, generation any, sequence uint32, character uint64) string {
+	return fmt.Sprintf("%s/%v/%d/%016x", name, generation, sequence, character)
 }
 
 // A reporting socket is not an authority owner. This opt-in path accepts only

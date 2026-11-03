@@ -1,0 +1,254 @@
+package bap
+
+// Private diagnostic source copy only. The ordinary typed World builder
+// remains responsible for every field; this is not a public mutation API.
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"reflect"
+	"sync"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+const (
+	visualWeaponPatternCase         = "eq-world-weapon-pattern-001"
+	visualWeaponPatternCharacter    = "200000000ef35ec8"
+	visualWeaponPatternItem         = "60000019d4484597"
+	visualWeaponPatternOrdinarySHA  = "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9"
+	visualWeaponPatternAlternateSHA = "6ed46dfd6b38c001d3941a7dfb56180be6b04c4b912d62b920354ff7a0424b78"
+)
+
+type visualWeaponPatternRequest struct {
+	CaseID            string `json:"case_id"`
+	Leg               string `json:"leg"`
+	Pattern           int    `json:"pattern"`
+	DeadlineUnixMilli int64  `json:"deadline_unix_milli"`
+}
+
+type visualWeaponPatternProbe struct {
+	requestPath string
+	journalRoot string
+	once        sync.Once
+	request     visualWeaponPatternRequest
+	requestHash string
+	inactive    bool
+	loadErr     error
+	mu          sync.Mutex
+	recorded    map[[32]byte]bool
+}
+
+type visualWeaponPatternControl struct {
+	pattern int
+}
+
+var visualWeaponPatternTrial = &visualWeaponPatternProbe{
+	requestPath: "/run/server/visual-probe/equipment-world-weapon-pattern.json",
+	journalRoot: "/run/evidence/cases/eq-world-weapon-pattern-001",
+}
+
+func visualWeaponPatternSHA(raw []byte) string {
+	digest := sha256.Sum256(raw)
+	return hex.EncodeToString(digest[:])
+}
+
+func parseVisualWeaponPatternRequest(raw []byte, now time.Time) (visualWeaponPatternRequest, error) {
+	var request visualWeaponPatternRequest
+	if len(raw) > 4096 {
+		return request, fmt.Errorf("weapon-pattern request exceeds bound")
+	}
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&request); err != nil {
+		return request, err
+	}
+	if err := decoder.Decode(new(any)); err != io.EOF {
+		return request, fmt.Errorf("weapon-pattern request has trailing data")
+	}
+	want, ok := map[string]int{"A": 5, "B": 8, "A2": 5}[request.Leg]
+	if request.CaseID != visualWeaponPatternCase || !ok || request.Pattern != want {
+		return request, fmt.Errorf("exact weapon-pattern case/leg/value required")
+	}
+	remaining := request.DeadlineUnixMilli - now.UnixMilli()
+	if remaining <= 0 || remaining > int64((30*time.Minute)/time.Millisecond) {
+		return request, fmt.Errorf("weapon-pattern deadline outside bound")
+	}
+	return request, nil
+}
+
+func visualWeaponPatternExpectedTalent() investment.TalentState {
+	return investment.TalentState{
+		ItemLevel: 2, RequiredLevel: 2, QualityLevel: 5,
+		Grid: 279, Progression: -1, Nodes: [36]byte{1},
+		Abilities: [5][3]int8{
+			{-1, -1, -1}, {-1, -1, -1}, {-1, -1, -1},
+			{-1, -1, -1}, {-1, -1, -1},
+		},
+	}
+}
+
+func (probe *visualWeaponPatternProbe) prepare(s WorldCharacterState) (*visualWeaponPatternControl, error) {
+	c := s.Investment.Character
+	if c.RuntimeKeyHex != visualWeaponPatternCharacter {
+		return nil, nil
+	}
+	probe.once.Do(func() {
+		raw, err := os.ReadFile(probe.requestPath)
+		if os.IsNotExist(err) {
+			probe.inactive = true
+			return
+		}
+		if err != nil {
+			probe.loadErr = err
+			return
+		}
+		probe.request, probe.loadErr = parseVisualWeaponPatternRequest(raw, time.Now())
+		probe.requestHash = visualWeaponPatternSHA(raw)
+	})
+	if probe.inactive {
+		return nil, nil
+	}
+	if probe.loadErr != nil {
+		return nil, fmt.Errorf("weapon-pattern request refused: %w", probe.loadErr)
+	}
+	raw, err := os.ReadFile(probe.requestPath)
+	if err != nil || visualWeaponPatternSHA(raw) != probe.requestHash {
+		return nil, fmt.Errorf("immutable weapon-pattern request changed")
+	}
+	if time.Now().UnixMilli() >= probe.request.DeadlineUnixMilli {
+		return nil, fmt.Errorf("weapon-pattern request expired")
+	}
+	if c.ID != "titan-light8" || c.AccountID != "local-account" || c.Class != "titan" ||
+		c.Level != 20 || c.Light != 1 {
+		return nil, fmt.Errorf("exact owned weapon-pattern character required")
+	}
+	primaries := 0
+	for _, item := range s.Investment.Items {
+		if item.Bucket != "primary" || item.Container != "equipped" {
+			continue
+		}
+		primaries++
+		if item.RuntimeKeyHex != visualWeaponPatternItem || item.OwnerAccountID != c.AccountID ||
+			item.CharacterID != c.ID || item.RawBAPKind != 0x8e17 || item.PublicHash != 727840013 ||
+			item.PowerLevel != 2 || item.StackCount != 1 {
+			return nil, fmt.Errorf("exact owned equipped Marshal required")
+		}
+	}
+	matchedTalents := 0
+	for _, talent := range s.Talents {
+		if talent.RuntimeKeyHex == visualWeaponPatternItem {
+			if talent.State != visualWeaponPatternExpectedTalent() {
+				return nil, fmt.Errorf("complete held Marshal talent state differs")
+			}
+			matchedTalents++
+		}
+	}
+	if primaries != 1 || matchedTalents != 1 {
+		return nil, fmt.Errorf("sole Primary and talent membership required")
+	}
+	return &visualWeaponPatternControl{pattern: probe.request.Pattern}, nil
+}
+
+func (control *visualWeaponPatternControl) record(ordinary equipmentRecord) (equipmentRecord, error) {
+	if control == nil {
+		return ordinary, nil
+	}
+	if ordinary.key != 0x60000019d4484597 || ordinary.kind != 0x8e17 ||
+		ordinary.pattern != 5 || ordinary.arrangement != 2339 ||
+		!reflect.DeepEqual(ordinary.dyes, []db.ItemDye{{Channel: 5, Color: 6010}, {Channel: 6, Color: 6011}}) {
+		return equipmentRecord{}, fmt.Errorf("exact ordinary Primary equipment record required")
+	}
+	if control.pattern != 5 && control.pattern != 8 {
+		return equipmentRecord{}, fmt.Errorf("only the fixed native patterns are allowed")
+	}
+	ordinary.pattern = control.pattern
+	return ordinary, nil
+}
+
+func (probe *visualWeaponPatternProbe) world(s WorldCharacterState) ([]byte, error) {
+	control, err := probe.prepare(s)
+	if err != nil {
+		return nil, err
+	}
+	ordinary, err := s.marshalWithWeaponPatternControl(nil)
+	if err != nil || control == nil {
+		return ordinary, err
+	}
+	// This full native body guard holds every other World input, including all
+	// three weapon-stat vectors, equipment/art/palettes and ability/perk fields.
+	if visualWeaponPatternSHA(ordinary) != visualWeaponPatternOrdinarySHA {
+		return nil, fmt.Errorf("complete ordinary World differs from the pinned fixture")
+	}
+	body, err := s.marshalWithWeaponPatternControl(control)
+	if err != nil {
+		return nil, err
+	}
+	want := visualWeaponPatternOrdinarySHA
+	if probe.request.Leg == "B" {
+		want = visualWeaponPatternAlternateSHA
+	}
+	if visualWeaponPatternSHA(body) != want {
+		return nil, fmt.Errorf("typed World differs from the independent native oracle")
+	}
+	if err := probe.recordBuilderOutput(body); err != nil {
+		return nil, err
+	}
+	return body, nil
+}
+
+func (probe *visualWeaponPatternProbe) recordBuilderOutput(body []byte) error {
+	probe.mu.Lock()
+	defer probe.mu.Unlock()
+	digest := sha256.Sum256(body)
+	if probe.recorded[digest] {
+		return nil
+	}
+	// Local construction only. Ordinary original server traffic and guarded
+	// native observations must independently qualify publication/application.
+	record := map[string]any{
+		"status": "builder_output_only", "case_id": visualWeaponPatternCase,
+		"leg": probe.request.Leg, "request_sha256": probe.requestHash,
+		"character_key": visualWeaponPatternCharacter, "item_key": visualWeaponPatternItem,
+		"baseline_pattern": 5, "projected_pattern": probe.request.Pattern,
+		"ordinary_world_sha256": visualWeaponPatternOrdinarySHA,
+		"world_body_sha256":     hex.EncodeToString(digest[:]), "world_body_bytes": len(body),
+		"item_database_commit": false, "delivery_claimed": false,
+	}
+	raw, err := json.Marshal(record)
+	if err != nil {
+		return err
+	}
+	path := filepath.Join(probe.journalRoot, probe.request.Leg, "builder.jsonl")
+	file, err := os.OpenFile(path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
+	if err != nil {
+		return fmt.Errorf("weapon-pattern builder journal: %w", err)
+	}
+	written, writeErr := file.Write(append(raw, '\n'))
+	if writeErr == nil && written != len(raw)+1 {
+		writeErr = io.ErrShortWrite
+	}
+	if writeErr == nil {
+		writeErr = file.Sync()
+	}
+	closeErr := file.Close()
+	if writeErr != nil {
+		return writeErr
+	}
+	if closeErr != nil {
+		return closeErr
+	}
+	if probe.recorded == nil {
+		probe.recorded = map[[32]byte]bool{}
+	}
+	probe.recorded[digest] = true
+	return nil
+}

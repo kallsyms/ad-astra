@@ -10,7 +10,7 @@ func guardianGlobalBubble(body []byte, ref bubbleReference) []byte {
 	if err != nil {
 		return body
 	}
-	state.InsertionPoint, state.SpawnHash = ref.Index, ref.Hash
+	state.ReferenceIndex, state.ReferenceHash = ref.Index, ref.Hash
 	out, err := state.Marshal()
 	if err != nil {
 		return body

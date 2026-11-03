@@ -1,0 +1,145 @@
+{
+  "id": "actor-command-containers077",
+  "status": "source-only proposal; owner/statuses unchanged",
+  "fields": [
+    {
+      "row": 5,
+      "case_id": "actors::go.bap.ActorSensorState.Commands",
+      "source_id": "sym_593c7c98c37731c33c3f608a",
+      "proposed_classification": "supporting-command-container",
+      "nativeN_held": true,
+      "original_owner_row": {
+        "id": "go.bap.ActorSensorState.Commands",
+        "source": {
+          "path": "v2/internal/bap/actor_sensor_state.go",
+          "line": 16
+        },
+        "type": "ActorSensorState",
+        "field": "Commands",
+        "go_type": "*ActorCommandChanges",
+        "group": "f2.actor_control",
+        "schema": "80800868",
+        "native_visual_status": "not_run_current_task",
+        "source_claim_status": "reviewed_production_name",
+        "claimed_meaning": "Retained independently revised executable command vector.",
+        "scenario": "actor_commands",
+        "effect_kind": "behavioral",
+        "units": null,
+        "lifetime": null,
+        "consumer": "native 00256e30/00287cb4/00288048",
+        "ast_id": "sym_593c7c98c37731c33c3f608a"
+      },
+      "source_role": "Optional80800512 actor-command child at authority+B0: contains its own Revision, StartingCursor and ordered active Entries. A nil child is omitted; ordinary retained projection preserves the prior command child. It is not another allocation-generation or route-update field."
+    },
+    {
+      "row": 20,
+      "case_id": "actors::go.bap.ActorCommandChanges.Entries",
+      "source_id": "sym_a95630bf8cc4955cb790019a",
+      "proposed_classification": "supporting-command-container",
+      "nativeN_held": true,
+      "original_owner_row": {
+        "id": "go.bap.ActorCommandChanges.Entries",
+        "source": {
+          "path": "v2/internal/bap/actor_sensor_state.go",
+          "line": 47
+        },
+        "type": "ActorCommandChanges",
+        "field": "Entries",
+        "go_type": "[]*ActorCommand",
+        "group": "f2.actor_control",
+        "schema": "80800512",
+        "native_visual_status": "not_run_current_task",
+        "source_claim_status": "reviewed_production_name",
+        "claimed_meaning": "Capacity32 optional command slots: omission retains prior slot; explicit empty replaces; shrinking preserves inactive slots.",
+        "scenario": "actor_commands",
+        "effect_kind": "indirect_lifecycle",
+        "units": "<=32 optional entries",
+        "lifetime": "retained actor command storage",
+        "consumer": "native 00e30738; notes/package-sensor-state.md",
+        "ast_id": "sym_a95630bf8cc4955cb790019a"
+      },
+      "source_role": "Counted capacity32 vector of optional native type38 key/value command slots. The six-bit active count is separate from32 backing slots; a present slot uses ActorCommand.write, while nil emits an absent slot. Existing native loader/advance bounds consume the supplied starting position and active count in order."
+    }
+  ],
+  "source_excerpts": [
+    {
+      "path": "v2/internal/bap/actor_sensor_state.go",
+      "bytes": 10771,
+      "sha256": "8e05d6232343a35aad4a9c52eb40fc46806cce9802b5c0978dddbad21ff792a8",
+      "first_line": 22,
+      "last_line": 25,
+      "text": "\tEnabled    bool\n\tRoute      *ActorRouteState\n\tCommands   *ActorCommandChanges\n\tPassengers *ActorPassengerState",
+      "text_sha256": "eb7066a5b6b89d643ad1236a25131e3287daa315958375e7e424aeebbcfc7bc2"
+    },
+    {
+      "path": "v2/internal/bap/actor_sensor_state.go",
+      "bytes": 10771,
+      "sha256": "8e05d6232343a35aad4a9c52eb40fc46806cce9802b5c0978dddbad21ff792a8",
+      "first_line": 54,
+      "last_line": 69,
+      "text": "// ActorCommandChanges is80800512. Nil entries encode absent vector elements,\n// distinct from an empty command selected by type38. Native256e30 loads the\n// six-bit native+04 starting cursor only when the revision changes; an equal\n// revision refresh does not restart command execution.\ntype ActorCommandChanges struct {\n\tRevision uint32\n\t// StartingCursor is an initial sequence position. Native initializes a\n\t// command only below the active Entries count; at/past-end has no current\n\t// command. The six-bit values 32..63 do not add command slots.\n\tStartingCursor uint8\n\tEntries        []*ActorCommand\n\t// Native storage has 32 slots even when Entries exposes a shorter active\n\t// vector. Omission after a later grow preserves those inactive slots too.\n\t// They are retained by the server, not serialized past the active count.\n\tinactiveEntries []*ActorCommand\n}",
+      "text_sha256": "2765a998ecbebd5d19132af26896c0b5d823cebde7f28ba32e01c49ff0d0152e"
+    },
+    {
+      "path": "v2/internal/bap/actor_sensor_state.go",
+      "bytes": 10771,
+      "sha256": "8e05d6232343a35aad4a9c52eb40fc46806cce9802b5c0978dddbad21ff792a8",
+      "first_line": 274,
+      "last_line": 291,
+      "text": "\tw.WriteBit(s.Commands != nil)\n\tif c := s.Commands; c != nil {\n\t\tif c.Revision > 0x7fffffff || c.StartingCursor > 63 || len(c.Entries) > 32 {\n\t\t\treturn fmt.Errorf(\"actor command changes outside bounds\")\n\t\t}\n\t\tw.WriteUint(uint64(c.Revision), 31)\n\t\tw.WriteUint(uint64(c.StartingCursor), 6)\n\t\tw.WriteUint(uint64(len(c.Entries)), 6)\n\t\tfor _, entry := range c.Entries {\n\t\t\tw.WriteBit(entry != nil)\n\t\t\tif entry != nil {\n\t\t\t\tif err := entry.write(w); err != nil {\n\t\t\t\t\treturn err\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\tw.WriteBit(s.Passengers != nil)",
+      "text_sha256": "9d08b398d1b9d3844b2a4fb5d7d869d4a5fbf34a9e1e06b191c0b54720ce70c7"
+    },
+    {
+      "path": "v2/internal/bap/guardian_command_state.go",
+      "bytes": 14679,
+      "sha256": "354b6a461404e0e6238c99a14c16f16d453ef5d0fe62edf24a344969e1d18712",
+      "first_line": 271,
+      "last_line": 279,
+      "text": "\t\tif next.Commands != nil {\n\t\t\tcommands := *next.Commands\n\t\t\tcommands.Revision = 1\n\t\t\tif old.Commands != nil {\n\t\t\t\tcommands.Revision = old.Commands.Revision + 1\n\t\t\t}\n\t\t\tnext.Commands = &commands\n\t\t}\n\t\tif next.Passengers != nil {",
+      "text_sha256": "45111fc54d3ffc12e1ff3c7d4b44c841942f07364a6a0ccf78141efaf6341640"
+    },
+    {
+      "path": "v2/internal/bap/guardian_command_state.go",
+      "bytes": 14679,
+      "sha256": "354b6a461404e0e6238c99a14c16f16d453ef5d0fe62edf24a344969e1d18712",
+      "first_line": 296,
+      "last_line": 310,
+      "text": "\t\tif next.Commands == nil {\n\t\t\tnext.Commands = old.Commands\n\t\t} else if old.Commands != nil {\n\t\t\tcommands := retainActorCommandEntries(*old.Commands, *next.Commands)\n\t\t\t// A reset client has no inactive tail. When count grows, publish\n\t\t\t// newly active retained slots explicitly; ordinary active-slot\n\t\t\t// omissions still remain sparse on the wire.\n\t\t\tdelta := publication.(ActorSensorState)\n\t\t\tchanges := *delta.Commands\n\t\t\tchanges.Entries = publishActivatedEntries(old.Commands.Entries, changes.Entries, commands.Entries)\n\t\t\tdelta.Commands = &changes\n\t\t\tpublication = delta\n\t\t\tnext.Commands = &commands\n\t\t}\n\t\tif next.Passengers == nil {",
+      "text_sha256": "1014194ffd659a4c47ef2bf2be9c60312ee9da360b81b7c1ec0b3d648ed7e1c1"
+    },
+    {
+      "path": "v2/internal/bap/guardian_command_state.go",
+      "bytes": 14679,
+      "sha256": "354b6a461404e0e6238c99a14c16f16d453ef5d0fe62edf24a344969e1d18712",
+      "first_line": 335,
+      "last_line": 372,
+      "text": "// Native schema traversal (00e30738) skips absent slots without clearing their\n// storage, including the inactive tail of a counted array. A new revision only\n// changes how the consumer starts executing that retained vector. Explicit\n// type38 commands, including ActorEmptyCommand, replace a slot instead.\nfunc retainActorCommandEntries(old, next ActorCommandChanges) ActorCommandChanges {\n\tnext.Entries, next.inactiveEntries = retainOptionalEntries(old.Entries, old.inactiveEntries, next.Entries, 32)\n\treturn next\n}\n\n// Count is independent of native backing storage: absence preserves a slot,\n// while a present value (including an explicit empty selection) replaces it.\n// Invalid counts are left to the typed record validator without indexing them.\nfunc retainOptionalEntries[T any](old, inactive, next []*T, capacity int) ([]*T, []*T) {\n\tif len(next) > capacity || len(old) > capacity {\n\t\treturn next, nil\n\t}\n\tentries := make([]*T, capacity)\n\tcopy(entries, old)\n\tcopy(entries[len(old):], inactive)\n\tfor index, entry := range next {\n\t\tif entry != nil {\n\t\t\tentries[index] = entry\n\t\t}\n\t}\n\tcount := len(next)\n\treturn entries[:count:count], entries[count:capacity:capacity]\n}\n\n// A client reset reconstructs active slots only. Republish retained slots when\n// growth activates them so continuous and reset clients converge, while still\n// omitting unchanged slots within the previous active count.\nfunc publishActivatedEntries[T any](old, delta, retained []*T) []*T {\n\tresult := slices.Clone(delta)\n\tfor index := len(old); index < len(result); index++ {\n\t\tresult[index] = retained[index]\n\t}\n\treturn result\n}",
+      "text_sha256": "0ca0e18e39df4d9c305e3947b71e0e07866626139c4a89e9bd534f4eaa5bd090"
+    }
+  ],
+  "native_evidence": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/command-containers077/native077.json",
+    "bytes": 10612,
+    "sha256": "69627342a521e65a70c6e1b4f50de2d442fb36f0cd6767793483e5a66322c082"
+  },
+  "current_retention_policy": "Current server code retains omitted active and inactive slots separately, treats present empty commands as replacements, and republishes newly reactivated retained slots after growth so reset/continuous snapshots converge. Inspection of that implementation is not a new live test of all native shrink/grow/omission cases.",
+  "meaningful_program_boundary": "This is an ordered executable command program, not semantically inert padding. Different command keys/values, revision/cursor changes, ordering, completion, sparse retention and lifecycle can change behavior. Source container classification neither closes those leaves nor excuses an identified independent sensitive program-policy claim.",
+  "retained_recipient_context": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/actual-proof091.json",
+      "bytes": 7803,
+      "sha256": "dcf6f3c5ebeed244aa6cc3cfa88878179354ffca012d54a50fdf8d83d61d9d73"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/starting-cursor-actual-review096.json",
+      "bytes": 5746,
+      "sha256": "453f012194c352e27e9f0cd1e37fa5bc23443dac2f61ce53ae23118f4beb4f71"
+    }
+  ],
+  "no_grade_transfer": "Actual091/root-actor-starting-cursor091-19 qualifies only cursor0 versus count1 on one Toggle receiver; its explicit Commands-parent/Entries/Revision/class exclusions remain intact. No O/C, full program equivalence, every command-class semantics, cancellation/undo/stop, native shrink/grow result or visible AI/route claim transfers here.",
+  "native_storage_limit": "The counted/present-slot descriptor and active iterator are source-qualified. This batch re-verifies existing native ranges; it does not newly trace every generic decoder write/store branch or independently execute optional-slot preservation in the native client. That exact live storage consequence remains bounded by prior evidence and separate if a sensitive claim is proposed.",
+  "requested_integration": "Exact5/20 source-role/classification metadata only if accepted; preserve all nativeN, original claims, full prior rows/history/IDs/siblings. No new case, runtime, source edit or trial count.",
+  "new_runtime": false,
+  "new_Go_job": false,
+  "new_behavior_tests": false
+}

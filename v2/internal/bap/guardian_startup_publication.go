@@ -19,7 +19,7 @@ func (core *selectedAccountCore) retainCinematicDemand(demand *missionSnapshotDe
 		demand.guardianLoad = demand.guardianLoad || loadChanged
 	} else if id == "destination-state" {
 		demand.destination = true
-		demand.destinationLoad = demand.destinationLoad || core.Startup.Cinematic.Phase == CinematicRetired
+		demand.destinationLoad = demand.destinationLoad || core.Startup.CinematicKey != nil && core.cinematicLifecycle[*core.Startup.CinematicKey] == cinematicRetired
 	} else {
 		demand.city = true
 		demand.cityLoad = demand.cityLoad || loadChanged
@@ -224,9 +224,9 @@ func prepareCinematicStatePublication(core *selectedAccountCore, wire towerBubbl
 		if !ok {
 			return nil, fmt.Errorf("cinematic observation has wrong authority type")
 		}
-		command := missionCinematicPublication{index: len(stages.current) - 1, state: movie}
+		command := missionCinematicPublication{index: len(stages.current) - 1, state: movie, intent: observed.lifecycle.commandIntent()}
 		if observed.activationKnown {
-			command.pendingActivation = resourcePointer(observed.activation)
+			command.activation = resourcePointer(observed.activation)
 		}
 		stages.cinematics = append(stages.cinematics, command)
 		publication.states[key] = observed.state
@@ -265,7 +265,7 @@ func (core *selectedAccountCore) bindGuardianPublicationObservations(publication
 	for key, revision := range publication.observations {
 		if observed, exists := core.Guardian.observed[key]; exists && observed.revision == revision {
 			observed.state = publication.states[key]
-			if movie, ok := observed.state.(CinematicSensorState); ok && (movie.Phase == CinematicPlaying || movie.Phase == CinematicStopping) {
+			if movie, ok := observed.state.(CinematicSensorState); ok && (observed.lifecycle == cinematicPlaying || observed.lifecycle == cinematicStopping) {
 				observed.activationKnown, observed.activation = true, movie.Unknown00
 			}
 			core.Guardian.observed[key] = observed

@@ -1,0 +1,113 @@
+package bap
+
+import (
+	"bufio"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// Reuse the original closed Source042 native C06/C07/C03 binding. No native
+// packet is invented here. The guard negatives are offline typed inputs only.
+func TestEnvironmentResolvedIndex044ActualRequestAndLease(t *testing.T) {
+	root := os.Getenv("D1_INDEX044_ROOT")
+	if root == "" {
+		t.Fatal("exact closed runtime root required")
+	}
+	var binding struct {
+		Connection   int `json:"connection"`
+		ServiceFrame int `json:"service_frame"`
+		JoinFrame    int `json:"join_frame"`
+	}
+	blob, err := os.ReadFile(filepath.Join(root, "evidence/setup/primary042.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(blob, &binding); err != nil {
+		t.Fatal(err)
+	}
+	trace, err := os.Open(filepath.Join(root, "evidence/server/traces-run-001/decrypted_bap.jsonl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer trace.Close()
+	scanner := bufio.NewScanner(trace)
+	scanner.Buffer(make([]byte, 1<<16), 1<<20)
+	var body []byte
+	var frame int
+	for scanner.Scan() {
+		var row struct {
+			Kind       string `json:"kind"`
+			Direction  string `json:"direction"`
+			ID         int    `json:"id"`
+			Connection int    `json:"conn_index"`
+			Order      int    `json:"frame_order"`
+			Payload    string `json:"payload_hex"`
+		}
+		if err := json.Unmarshal(scanner.Bytes(), &row); err != nil {
+			t.Fatal(err)
+		}
+		if row.Kind == "bap_frame" && row.Direction == "client_to_server" && row.ID == 6 && row.Connection == binding.Connection && row.Order < binding.ServiceFrame {
+			body, err = hex.DecodeString(row.Payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			frame = row.Order
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		t.Fatal(err)
+	}
+	request, err := ParseServiceSelectRequest(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := request.HostRequest.Descriptor
+	if d.ResolvedIndex != 272 || d.Unknown01 != 0 || d.CheckpointOrdinal < -1 || d.IdentifierHash != EmptyDefinitionHash || d.Identifier != [40]byte{} {
+		t.Fatalf("original node descriptor differs: index=%d control=%d ordinal=%d hash=%08x", d.ResolvedIndex, d.Unknown01, d.CheckpointOrdinal, d.IdentifierHash)
+	}
+	for _, match := range []bool{false, true} {
+		t.Run(fmt.Sprintf("matches_%t", match), func(t *testing.T) {
+			main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
+			if _, err := main.resourceActivity.selectActivity(theDreadnaughtSelection); err != nil {
+				t.Fatal(err)
+			}
+			s := &Session{id: "index044-primary", role: "activity", server: main.server, authenticatedAccountID: main.authenticatedAccountID}
+			main.server.Registry.register(s)
+			candidate := request
+			if !match {
+				candidate.HostRequest.Descriptor.ResolvedIndex++
+			}
+			err := s.issueActivityServiceLease(&candidate)
+			if match {
+				if err != nil {
+					t.Fatal(err)
+				}
+				lease, ok := main.activityServiceLeases[s.id]
+				if !ok || lease.RequestedActivity == nil || *lease.RequestedActivity != d || s.resourceJoinGeneration != main.resourceActivity.Generation || s.resourceJoinRole != SelectedAccountPrimaryStream {
+					t.Fatal("matched typed descriptor was not retained as this primary lease")
+				}
+			} else if err == nil || len(main.activityServiceLeases) != 0 || main.resourceActivity.RequestedActivity != nil || s.resourceServiceOwned {
+				t.Fatal("mismatched node ID reached lease state")
+			}
+		})
+	}
+	if output := os.Getenv("D1_INDEX044_OUTPUT"); output != "" {
+		digest := sha256.Sum256(body)
+		result := map[string]any{"status": "pass", "original_C06_frame": frame, "original_primary_connection": binding.Connection, "actual_success_C07_frame": binding.ServiceFrame, "actual_owned_C03_frame": binding.JoinFrame,
+			"C06_sha256": hex.EncodeToString(digest[:]), "C06_bytes": len(body), "variant": request.Variant, "descriptor": d,
+			"unknown_host_tail_bits_retained_opaque": request.UnknownHostBits, "real_parser_and_lease_guard": true, "match_272_retained": true, "mismatch_273_refused_before_lease": true,
+			"limits": []string{"C06 input node-ID admission role; no S01 Descriptor/Active alias or isolated visible counterfactual.", "Source042 cold-Hull diagnostic limits remain; no earned checkpoint, difficulty or full host-tail interpretation."}}
+		b, err := json.MarshalIndent(result, "", "  ")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(output, append(b, '\n'), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

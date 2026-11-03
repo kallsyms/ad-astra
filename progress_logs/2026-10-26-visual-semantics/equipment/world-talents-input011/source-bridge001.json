@@ -1,0 +1,103 @@
+{
+  "status": "exact_initial_snapshot_source_input_association",
+  "source_id": "sym_cf472c3a125a65d703d4f4f6",
+  "owner_pointer": "equipment/inventory.json#/declarations/141",
+  "source_route": "Initial selected-character lifecycle BuildCharacterSessionResources -> BuildWorldCharacterResource queries owned ItemTalentsForCharacter -> WorldCharacterState{Talents:talents}.Marshal -> projectStoredWorldMetadata -> equipped-key filter -> ActiveAbilityPatterns -> schema808017fd.root3.field4.",
+  "exact_boundary_correction": "Ordinary0322 mutation deltas invoke projectStoredWorldMetadata with freshly queried talents directly and bypass WorldCharacterState.Talents. This field association uses initial fullWorld frame50 in each actual lifetime, not the0322 deltas.",
+  "current_source_pins": [
+    {
+      "path": "v2/internal/bap/resource_state.go",
+      "bytes": 14588,
+      "sha256": "47883c016abd953948d8b5c0d4779e67b6d8e3d3f3f257d0b6f34f7add95c2ee"
+    },
+    {
+      "path": "v2/internal/bap/stored_metadata.go",
+      "bytes": 5493,
+      "sha256": "4c8e6a4cc78f82ef0452ede52db6384d174d7264ba465fb3d8ed89068a0c0dd1"
+    },
+    {
+      "path": "v2/internal/bap/resource_lifecycle.go",
+      "bytes": 4438,
+      "sha256": "d394014588dcc152e9e6fd33f6483a92780f8f4fad31cf00999b9aadc2046ca5"
+    },
+    {
+      "path": "v2/internal/db/import_talents.go",
+      "bytes": 5415,
+      "sha256": "eb735ba7f7707026789f8c2a34f3c3c414a3ebed1cdbcdc7e8685577df858733"
+    },
+    {
+      "path": "v2/internal/investment/talents.go",
+      "bytes": 6522,
+      "sha256": "8d1f9b534a4cd086eeaadcc5f0c3d320acc18e3afd14019d1a170e5a555f8253"
+    },
+    {
+      "path": "v2/internal/investment/talent_grids.json",
+      "bytes": 2725652,
+      "sha256": "53a732ad581f33fd7c4c379705150b86baf971a130fb8a5ece2130600f9c7ac5"
+    }
+  ],
+  "whole_file_current_served_equal": [
+    "v2/internal/bap/stored_metadata.go",
+    "v2/internal/bap/resource_lifecycle.go",
+    "v2/internal/db/import_talents.go",
+    "v2/internal/investment/talent_grids.json"
+  ],
+  "relevant_sections_current_served_equal": [
+    {
+      "path": "v2/internal/bap/resource_state.go",
+      "section": "WorldCharacterState type/Marshal/BuildWorldCharacterResource through EOF",
+      "bytes": 1635,
+      "sha256": "df61e2b8699cb7c6d6384d0d2ae1fb112594a4aaf590e15f8e9f2ce76ebb6971",
+      "exact_current_served_equal": true,
+      "source": "type WorldCharacterState struct {\n\tInvestment CharacterInvestmentState\n\tTalents    []db.ItemTalentState\n}\n\nfunc (s WorldCharacterState) Marshal() ([]byte, error) {\n\tbody, err := buildGameplayEquipmentBody(s.Investment.Items, s.Investment.Character.Class)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tvalues := make([][3]int32, len(s.Investment.Progressions))\n\tfor i, p := range s.Investment.Progressions {\n\t\tvalues[i] = p.Values\n\t}\n\tbody, err = projectStoredWorldMetadata(body, s.Investment.Character, values, s.Investment.Items, s.Talents, true)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tspans, err := schemaFieldSpans(body, SchemaWorldCharacter)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tkey, err := parseHexUint64(s.Investment.Character.RuntimeKeyHex)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tvar w SchemaBitWriter\n\twriteCharacterIdentity(&w, key, s.Investment.Character, s.Investment.Appearance)\n\tfor _, span := range spans[3:] {\n\t\tcopySchemaBits(&w, body, span.Start, span.End)\n\t}\n\treturn w.Bytes(), nil\n}\n\nfunc BuildWorldCharacterResource(ctx context.Context, store *db.Store, cid string) (ResourceChild, error) {\n\tvar child ResourceChild\n\tstate, err := loadCharacterInvestmentState(ctx, store, cid)\n\tif err != nil {\n\t\treturn child, err\n\t}\n\ttalents, err := store.ItemTalentsForCharacter(ctx, cid)\n\tif err != nil {\n\t\treturn child, err\n\t}\n\tbody, err := (WorldCharacterState{Investment: state, Talents: talents}).Marshal()\n\tif err != nil {\n\t\treturn child, err\n\t}\n\tkey, err := parseHexUint64(state.Character.RuntimeKeyHex)\n\tif err != nil {\n\t\treturn child, err\n\t}\n\treturn ResourceChild{Token: BAP7BTokenCharacterState, Key: key, Body: body}, nil\n}\n"
+    },
+    {
+      "path": "v2/internal/investment/talents.go",
+      "function": "ActiveAbilityPatterns",
+      "bytes": 1323,
+      "sha256": "47fc855cf348a768c5818f995c03515adf763f0f55bafe76acc9b92d31c1ef2b",
+      "exact_current_served_equal": true,
+      "source": "func ActiveAbilityPatterns(state TalentState) [5]int8 {\n\tout := [5]int8{-1, -1, -1, -1, -1}\n\tvar grid TalentGrid\n\tfor _, g := range talentGrids {\n\t\tif g.Index == state.Grid {\n\t\t\tgrid = g\n\t\t\tbreak\n\t\t}\n\t}\n\tfor slot, selected := range state.Abilities {\n\t\tnodeIndex, stepIndex, abilityIndex := int(selected[0]), int(selected[1]), int(selected[2])\n\t\tif nodeIndex < 0 || nodeIndex >= len(grid.Nodes) || stepIndex < 0 || abilityIndex < 0 {\n\t\t\tcontinue\n\t\t}\n\t\tnode := grid.Nodes[nodeIndex]\n\t\tif int(state.Nodes[nodeIndex]) <= stepIndex {\n\t\t\tcontinue\n\t\t}\n\t\tfor _, step := range node.Steps {\n\t\t\tif step.Step != stepIndex || step.PropertyCount <= 0 {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tproperty := step.PropertyCount - 1\n\t\t\tif node.Variable >= 0 && node.Variable < len(state.Rolls) {\n\t\t\t\tproperty = int(state.Rolls[node.Variable]) % step.PropertyCount\n\t\t\t}\n\t\t\tif step.Property != property || abilityIndex >= len(step.AbilityPatterns) {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tfor _, a := range step.Abilities {\n\t\t\t\tif a == [2]int{slot, abilityIndex} {\n\t\t\t\t\tout[slot] = step.AbilityPatterns[abilityIndex]\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\treturn out\n}\n\n// ActivePassivePerks resolves the same stored native node/step/random-property\n// selections as active abilities. The definition's 80804628 list contains\n// compact sandbox perk indices, not public perk hashes or earned counters.\n"
+    },
+    {
+      "path": "v2/internal/investment/talents.go",
+      "function": "ActivePassivePerks",
+      "bytes": 681,
+      "sha256": "c804d3768fa9d60f9438301564d58f23ea10c3d27c4233f2b10dba7de02f5063",
+      "exact_current_served_equal": true,
+      "source": "func ActivePassivePerks(state TalentState) []int16 {\n\tvar out []int16\n\tfor _, grid := range talentGrids {\n\t\tif grid.Index != state.Grid {\n\t\t\tcontinue\n\t\t}\n\t\tfor n, node := range grid.Nodes {\n\t\t\tacquired := int(state.Nodes[n]) - 1\n\t\t\tif acquired < 0 {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tfor _, step := range node.Steps {\n\t\t\t\tif step.Step != acquired || step.PropertyCount <= 0 {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tproperty := step.PropertyCount - 1\n\t\t\t\tif node.Variable >= 0 && node.Variable < len(state.Rolls) {\n\t\t\t\t\tproperty = int(state.Rolls[node.Variable]) % step.PropertyCount\n\t\t\t\t}\n\t\t\t\tif step.Property == property {\n\t\t\t\t\tout = append(out, step.PassivePerks...)\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tbreak\n\t}\n\treturn out\n}\n"
+    }
+  ],
+  "served_source_pins": [
+    {
+      "path": "v2/internal/bap/resource_state.go",
+      "bytes": 14032,
+      "sha256": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319"
+    },
+    {
+      "path": "v2/internal/investment/talents.go",
+      "bytes": 6176,
+      "sha256": "9ed93ce1448cfaf6f12a533a69a5970bbae07f241d0f210ef6b67721e94966d6"
+    }
+  ],
+  "served_source_preserved": [
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/equipment/world-talents-input011/served239/v2/internal/bap/resource_state.go",
+      "sha256": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/equipment/world-talents-input011/served239/v2/internal/investment/talents.go",
+      "sha256": "9ed93ce1448cfaf6f12a533a69a5970bbae07f241d0f210ef6b67721e94966d6"
+    }
+  ],
+  "lifecycle": "Initial A and reached-B snapshots are the same original account/character/subclass keys. Actual239 node selection reached B; fresh reverse lifetime starts from preserved B. Full original141/142 update review is independent context, not field141 execution evidence.",
+  "initial_native": "Both original frame50 bodies1616B consume12927bits+1zero; full identity is present. A shows pattern32 and passive208; reached-B shows23 without208. Other four patterns held[-1,7,9,13].",
+  "held_creation": "Existing stored talent state has itemLevel/requiredLevel/qualityLevel0/0/0 in both historical inputs; no creation recipe reapplied or equivalence to newer fresh recipes claimed.",
+  "limits": [
+    "Observational input association to this initial World equipped-Striker route only; no isolated Talents list manipulation or solely caused grenade behavior.",
+    "Node/ability/passive208 cochanges and two distinct native lifetimes retain original239 limits.",
+    "No direct0322 field141 claim, new throw, all talents/grids/slots/perks/weaponstat or carrier-child promotion.",
+    "No current full-server or wholehistorical/current body equivalence; the relevant source sections and unchanged dependencies are exact.",
+    "Actual initial packets are emitted network records; no additional native cache readback is claimed."
+  ]
+}

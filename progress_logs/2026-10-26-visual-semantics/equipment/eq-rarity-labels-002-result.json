@@ -1,0 +1,175 @@
+{
+  "experiment_id": "eq-rarity-labels-002",
+  "result": "qualified_observational_associations",
+  "semantic_cases": [
+    {
+      "id": "equipment.definition.rarity.uncommon_association",
+      "source_ids": [
+        "sym_0a71fd40fdeea7067bcf6a48"
+      ],
+      "result": "qualified_observational_association",
+      "claim": "The installed Shingen-C definition has TierType 3; original native tooltip 378 explicitly labels it Uncommon and uses green presentation. Exact original references and runtime bodies identify the owned instance. All three measured rarity examples are Auto Rifles with base 1, required 0 and quality 0.",
+      "limit": "Installed definition/name association only. The Go constant is used by a separate dismantle policy; tooltip evidence does not prove salvage yields, predicate behavior, API delivery, arbitrary field mutation or all definitions in the tier.",
+      "experiment_id": "eq-rarity-labels-002",
+      "evidence": "eq-rarity-labels-002-result.json"
+    },
+    {
+      "id": "equipment.definition.rarity.rare_association",
+      "source_ids": [
+        "sym_bbdb665c4c5525b0a7bb70d5"
+      ],
+      "result": "qualified_observational_association",
+      "claim": "The installed Problem 78F definition has TierType 4; original native tooltip 379 explicitly labels it Rare and uses blue presentation. Exact original references and runtime bodies identify the owned instance. All three measured rarity examples are Auto Rifles with base 1, required 0 and quality 0.",
+      "limit": "Installed definition/name association only. The Go constant is used by a separate dismantle policy; tooltip evidence does not prove salvage yields, predicate behavior, API delivery, arbitrary field mutation or all definitions in the tier.",
+      "experiment_id": "eq-rarity-labels-002",
+      "evidence": "eq-rarity-labels-002-result.json"
+    },
+    {
+      "id": "equipment.definition.rarity.legendary_association",
+      "source_ids": [
+        "sym_e36d12e108d53a68ae923b25"
+      ],
+      "result": "qualified_observational_association",
+      "claim": "The installed Unwilling Soul-09 definition has TierType 5; original native tooltip 380 explicitly labels it Legendary and uses purple presentation. Exact original references and runtime bodies identify the owned instance. All three measured rarity examples are Auto Rifles with base 1, required 0 and quality 0.",
+      "limit": "Installed definition/name association only. The Go constant is used by a separate dismantle policy; tooltip evidence does not prove salvage yields, predicate behavior, API delivery, arbitrary field mutation or all definitions in the tier.",
+      "experiment_id": "eq-rarity-labels-002",
+      "evidence": "eq-rarity-labels-002-result.json"
+    }
+  ],
+  "source_ids": [
+    "sym_0a71fd40fdeea7067bcf6a48",
+    "sym_bbdb665c4c5525b0a7bb70d5",
+    "sym_e36d12e108d53a68ae923b25"
+  ],
+  "context": {
+    "character": "titan-light8",
+    "level": 20,
+    "light": 1,
+    "client_pid": 174639,
+    "main_session": "main-fb3a2a5a-9c7b-4943-8eaf-44e64cf2c754",
+    "connection_index": 3,
+    "effective_audio": "Null, actual new backend log verified; this is a disclosed headless prerequisite, not a stall-cause or audio-semantics claim.",
+    "held": "Same Marshal, Scoutmail, Default Shader, Officer Crest, Arcadia, settled quest/history, currencies and talents during observations.",
+    "examples": [
+      {
+        "name": "Shingen-C",
+        "key": "60000019d457b337",
+        "raw_kind": 35047,
+        "public_hash": 2826588310,
+        "tier": 3,
+        "type": 3,
+        "subtype": 6,
+        "class": 3,
+        "base": 1,
+        "required": 0,
+        "quality": 0
+      },
+      {
+        "name": "Problem 78F",
+        "key": "60000019d457b338",
+        "raw_kind": 34929,
+        "public_hash": 1858643877,
+        "tier": 4,
+        "type": 3,
+        "subtype": 6,
+        "class": 3,
+        "base": 1,
+        "required": 0,
+        "quality": 0
+      },
+      {
+        "name": "Unwilling Soul-09",
+        "key": "60000019d457b339",
+        "raw_kind": 34861,
+        "public_hash": 1265320643,
+        "tier": 5,
+        "type": 3,
+        "subtype": 6,
+        "class": 3,
+        "base": 1,
+        "required": 0,
+        "quality": 0
+      }
+    ]
+  },
+  "source_consumers": [
+    "v2/internal/investment/item_dismantle.go:17",
+    "v2/internal/investment/item_dismantle.go:18",
+    "v2/internal/investment/item_dismantle.go:19",
+    "v2/internal/investment/item_dismantle.go:112",
+    "v2/internal/investment/api_items.go:21"
+  ],
+  "source_boundary": "The constants name values in a preservation salvage policy. The current cases qualify the exact installed rarity naming association through native text and presentation. The policy effect is separate. APIItemDefinition.TierType metadata is not asserted as the native tooltip text producer.",
+  "native_publication": {
+    "frame_order": 3933,
+    "selected_reference_schema": "80801714 /3/1/[slot]/0",
+    "runtime_schema": "80801732",
+    "reference_slots": {
+      "Marshal": 94,
+      "Shingen": 97,
+      "Problem": 98,
+      "Unwilling": 99
+    },
+    "description": "Original frame 3933 contains exact compact-kind/key references and full runtime bodies for all four examples including the held common control."
+  },
+  "negative_and_return": "Original 376 shows the common Marshal Auto Rifle control. Originals 378, 379 and 380 show the three named rarity labels. Original 381 returns to Shingen and again displays Uncommon in green. No equip, upgrade, lock or dismantle occurs. Intermediate original 377 remains on Marshal and is not falsely labeled as Shingen evidence.",
+  "database_control": {
+    "A_equals_A2": true,
+    "state_sha256": "7e99625d1ec52688033eea262a95daa2f4f896617705d9e977556192b384b5c8",
+    "scope": "All snapshot_inventory.py investment tables. Raw profile and quests are outside this helper; no corresponding mutation was requested during the measured block."
+  },
+  "assistance": [
+    "Three successful private FixtureGrant operations prepare carried weapons before A, at creation level 1. Each receipt separately records DB commit and whole inventory publication. Items were not earned.",
+    "Before these grants, a fresh post-restart investment snapshot exactly equals the prior type-label A/A2 state a2d639c2... .",
+    "One-field Null audio configuration and native restart provenance are recorded in eq-type-labels-post-block-stall-001.json. Binary, Vulkan and LLVM settings are unchanged."
+  ],
+  "restoration": "Only tooltip navigation occurred during measurement, so A and A2 are identical. The three carried grants remain until final restoration of the consistent disposable DB snapshot.",
+  "public_manifest": {
+    "sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+    "read_only_rows": [
+      {
+        "itemHash": 2826588310,
+        "itemName": "Shingen-C",
+        "tierType": 3,
+        "tierTypeName": "Uncommon",
+        "itemType": 3,
+        "itemSubType": 6,
+        "classType": 3,
+        "itemTypeName": "Auto Rifle"
+      },
+      {
+        "itemHash": 1858643877,
+        "itemName": "Problem 78F",
+        "tierType": 4,
+        "tierTypeName": "Rare",
+        "itemType": 3,
+        "itemSubType": 6,
+        "classType": 3,
+        "itemTypeName": "Auto Rifle"
+      },
+      {
+        "itemHash": 1265320643,
+        "itemName": "Unwilling Soul-09",
+        "tierType": 5,
+        "tierTypeName": "Legendary",
+        "itemType": 3,
+        "itemSubType": 6,
+        "classType": 3,
+        "itemTypeName": "Auto Rifle"
+      }
+    ]
+  },
+  "evidence": {
+    "case_dir": "cases/eq-rarity-labels-002",
+    "collector": "collect_rarity_case.py, with collect_type_case.py and the shared independent native schema reader",
+    "native_evidence": "rarity-evidence.json",
+    "NAS": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/rarity-labels-002",
+    "frozen_trace_bytes": 3692908,
+    "frozen_trace_sha256": "44e73158b66d71c3022b8422e13b668d983ac9232cb5708f4b7265ab67b2f614"
+  },
+  "limits": [
+    "Named external rarityNames labels remain their own browser/model consumer. No native Unknown or Basic meaning is invented.",
+    "This does not independently prove the shared TierType scalar, QualityLevel behavior, exotic uniqueness or exact salvage policy.",
+    "No raw catalog numeric value creates an additional named enum obligation."
+  ]
+}

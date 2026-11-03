@@ -1,0 +1,70 @@
+{
+  "cases": [
+    {
+      "case": "success",
+      "outcome": "passed",
+      "publication_sequence": [
+        "N-true",
+        "B-false",
+        "C-restored"
+      ]
+    },
+    {
+      "case": "wrong-current",
+      "outcome": "passed",
+      "publication_sequence": []
+    },
+    {
+      "case": "unrelated-before-B",
+      "outcome": "passed",
+      "publication_sequence": [
+        "N-true"
+      ]
+    },
+    {
+      "case": "uncertain-B",
+      "outcome": "passed",
+      "publication_sequence": [
+        "N-true",
+        "B-false"
+      ]
+    },
+    {
+      "case": "B-image-failure",
+      "outcome": "passed",
+      "publication_sequence": [
+        "N-true",
+        "B-false",
+        "cleanup"
+      ]
+    },
+    {
+      "case": "owner-after-B",
+      "outcome": "passed",
+      "publication_sequence": [
+        "N-true",
+        "B-false"
+      ]
+    },
+    {
+      "case": "bad-commit",
+      "outcome": "passed",
+      "publication_sequence": [
+        "N-true",
+        "B-false"
+      ]
+    },
+    {
+      "case": "restore-uncertain",
+      "outcome": "passed",
+      "publication_sequence": [
+        "N-true",
+        "B-false",
+        "C-restored"
+      ]
+    }
+  ],
+  "capture_receipt_sha256": "ec7636e0115743899585ea3449dd04e70f98c2902f46ed4a85c2891f60e58193",
+  "writer_receipt_sha256": "4baf35290d6a5debf5b1c444cf8443b14f155340e686b502fd586505f2da3aa0",
+  "limit": "Real generic receipt shapes, with only offline admission/state adapted to the patrol fixture. No wire, native application or visual proof."
+}

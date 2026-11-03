@@ -1,0 +1,41 @@
+{
+  "created_utc": "2026-10-28T19:56:31.018118+00:00",
+  "source_baseline": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "delta_manifest": {
+    "source_baseline": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "files": {
+      "v2/internal/bap/server.go": "82a3a1308ef307d2309c20b110d40b3529c8711de83315ef014912479e8b486c",
+      "v2/internal/bap/visual_semantics_probe_fixture.go": "c58ecb6f8bf590c36b419f825b626d6ae26cb8fec732bbbef00a1faf1b6b7404",
+      "v2/internal/bap/visual_semantics_raw_kind_context.go": "3dceadbc226b5d73bd74c7c27b2642f9cb9ea1a15a5bdfbeb2ce5f60d0d9b641",
+      "v2/internal/bap/visual_semantics_raw_kind_fixture.go": "63297d8769f454cf34907c40fa0947fa59127fe3f8196b7218de9aba11a10b4f",
+      "v2/internal/bap/visual_semantics_raw_kind_fixture_test.go": "ca72e0674dda9fa77c3adaa3a2ea80baa2cbc92e06c03ce7f2234ebb06e47975"
+    },
+    "delta_sha256": "29a9789195df932a714d1a61493f7ed0d5fc4a492a174a913828ec6133bd06cd",
+    "unrelated_baseline_files_held": true,
+    "only_private_handler_domain": "equipment_item_raw_kind",
+    "no_build_or_runtime_yet": true,
+    "initial_compile_refusal": "Wrong Go field spelling MaxStackSize (JSON name) versus actual APIItemDefinition.MaxStack; corrected before any test execution/build/runtime. focused-tests.jsonl retained."
+  },
+  "focused_tests": 3,
+  "focused_test_log": "focused-tests002.jsonl",
+  "test_log_sha256": "437fde7b584d1148af0e9ffa5db924456c20498d72c2f37695652110e510ade1",
+  "native_delta": [
+    {
+      "path": "/3",
+      "before": 36366,
+      "after": 36375
+    }
+  ],
+  "native_hashes": {
+    "A": "4c48a2e11bbf90560bfe5b6c24ae33eabd309b3cf5f1eff1853da2aae4abcc3a",
+    "B": "4026cc415ca6e541efc292c7aa52a8f287a42223d0ba20f17ad324e0c8df0214",
+    "A2": "4c48a2e11bbf90560bfe5b6c24ae33eabd309b3cf5f1eff1853da2aae4abcc3a"
+  },
+  "binary": "/home/nickgregory/d1-visual-semantics-20261026/equipment/bin/d1-v2-server-raw-kind001",
+  "binary_sha256": "d263b01014f03c81cf7505a2150d9507bd3c219673b251a4482de5019e8d19fc",
+  "actual_compiler": "go1.26.3",
+  "resource_limits": "GOMAXPROCS2, explicit-p2, native cache/temp; slot released after this single build.",
+  "initial_refusal": "First compile used MaxStackSize JSON spelling instead of actual GoMaxStack. No tests executed/binary/runtime before correction. Failed log and overlay001 preserved.",
+  "no_runtime_started": true,
+  "scope": "Only child.RawKind8e0e/8e17/8e0e, referenceKind held8e0e. Inconsistent diagnostic copies, no interchangeability/malformedness inference. No equip/use/grant or companion sweep."
+}

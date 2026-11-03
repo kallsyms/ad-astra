@@ -1,0 +1,111 @@
+{
+  "id": "identity.capture-filter-wrapper-source-independent-review009",
+  "created_utc": "2026-10-29T10:51:47.435790+00:00",
+  "decision": "source_derived_wrapper_guard_and_bounded_read_layout_clear",
+  "artifacts": [
+    {
+      "path": "actors/capture-filter-context-source-audit009.json",
+      "sha256": "43cc23c1b9b3f45545d39bd10abe18a0ef6270287cc2ee6600e62fe70596ab55"
+    },
+    {
+      "path": "actors/capture-filter-source-header-join008.json",
+      "sha256": "ef75ec26c919d488ea90edf6812b69f62e6950d3a190ce4fc211b96e2622f3e1"
+    },
+    {
+      "path": "actors/capture-filter-source-header009.diff",
+      "sha256": "ca8ed4e3ee50ecbdc05990754ac4fec0f029c8f7707e195d8558ce16d4ecc2bd"
+    },
+    {
+      "path": "actors/capture-filter002-early-context-original.jsonl",
+      "sha256": "6081997915981fdd0b8e1d37ad5c064a93ed5d8b2883f2fea1011993edc670a7"
+    },
+    {
+      "path": "actors/capture-filter002-early-context-decoded.json",
+      "sha256": "cec5d7974d8ce6f2f884fa93b05d63e9df8aa707f32f8511c1253abfbae24c73"
+    },
+    {
+      "path": "actors/capture-filter-context-preflight-header009.json",
+      "sha256": "77aaaa2418990ad641a7ff39740288ad588160b79b65dc22c17bc0efed0ec0a0"
+    },
+    {
+      "path": "actors/capture-filter-reader-preflight-header009.json",
+      "sha256": "35d3b0d7970c50b295f95d2f246552f8d6f427cb9877b0bc4a0fe2aeceafde38"
+    },
+    {
+      "path": "actors/capture-filter-host-preflight-header009.json",
+      "sha256": "44fa98ae88bba74623d679cbb8507cad0c7bac20fd93a93be4ef7a5d8288a163"
+    },
+    {
+      "path": "actors/capture-filter-early-journal-execution010.json",
+      "sha256": "2f7e5e4f85556a69f296f0c03e3d3485a957014701c128a16551cfd37674ef66"
+    },
+    {
+      "path": "actors/moon_capture_filter_context.py",
+      "sha256": "d3c0aae4c5ea37cea940160ee370d0f5e14366ca58b7fd31da64b2ba6542b0fa"
+    },
+    {
+      "path": "actors/read_moon_capture_filter.py",
+      "sha256": "171f3c49ba2899899384745b3bf83890714eb0cacec1d31f7397aa01c132e205"
+    }
+  ],
+  "preserved_mistake": "Earlier review accepted80802750 from the synthetic offline fixture as a native resource-class guard. That identification was unsupported. This append-only review corrects the metadata layer; old cases/refusals and prior reviews remain unchanged.",
+  "installed_join": [
+    {
+      "index": 222,
+      "tag": "80d5e328",
+      "bytes": 942,
+      "sha256": "86607db42394a523947e0476551020c2c10d4235767f0bf38f965b3be611b783",
+      "header_offset": 64,
+      "header": [
+        "80d5e328",
+        "000002e4",
+        "8080069e"
+      ]
+    },
+    {
+      "index": 226,
+      "tag": "80d5e32a",
+      "bytes": 942,
+      "sha256": "e50344e55ee5f9ec8973b24a08785d8d78cf7538b83db86ef05dd6bfd9ce51c0",
+      "header_offset": 64,
+      "header": [
+        "80d5e32a",
+        "000002e4",
+        "8080069e"
+      ]
+    }
+  ],
+  "independent_source_work": [
+    "Both complete existing blobs were rehashed against current catalog provenance.source_hashes and independently parsed with package_sensor_catalog.descriptors: exact A/B keys, runtime component identifier8080071c, global-1, no sense/auth80800750.",
+    "Header words are config tag / definition offset / definition-schema identifier8080069e. The offset is not an allocation extent; neither that identifier nor8080071c is asserted to be a live C++ vtable/class proof. No concrete constructor PC is newly claimed.",
+    "Original002 journal SHA6081997915981fdd0b8e1d37ad5c064a93ed5d8b2883f2fea1011993edc670a7 was decoded independently with JSONDecoder, consuming literal backslash-n only between complete JSON values. Its two objects exactly match the compact decoded artifact.",
+    "Actual002 A has pair[6afa2195,0,8080071c], exact source triple80d5e328/2e4/8080069e, resolved+104 controller matching25211add/33/222, no sense/auth80800750, pending0/0 and associationffffffff. No B header or predicate cache was captured in that refusal.",
+    "Retained0039729c source resolves Filter through002106c0 and the signed fullpair resolver; adds the pair adjustment into r30;003973e4 passes that wrapper THIS unchanged to002161c4. Retained002161c4 forwards same r3 to002160ac, which reads its count+110 and48-byte predicate slots+120. Thus cache offsets are bound to actual resolved wrapper, not inferred from synthetic header data.",
+    "Resource+104 link is independently retained0027a1f8\u21920020f368. Old frozen179 actual A-include/after-filter receipt c4eecb8fa7465d48a7b376fb81838eeeda741e1ad710ac57960c4378d589eea7 has raw header[80cb9295,2e4,8080069e] and real controlled caches. Prior179 reader did not assert80802750; its accepted Operation witness is not downgraded.",
+    "New context/pair guard checks the complete installed per-tag triples. Tests load independently hashed blob bytes rather than guard constants, use captured002A facts with separately authoredB data, and reject old80802750. Other source/current/fullhandle/map/owner/coherence gates remain.",
+    "Independent24 context/29 reader/3 actual-receipt host checks pass. Early journal command now uses chr(10) and supplied actual-command execution checks both eligible/refusal branches with2real JSONL records. This changes diagnostic persistence only, no field/binary behavior."
+  ],
+  "source_citations": [
+    {
+      "path": "identity/filter-operation-qualified-native-windows001.json",
+      "sha256": "93048bc0a85c642eb9c1d84476dc06909c4bb963c53b3a93d4fc76540479c063",
+      "window": "activator_membership002160ac..0021621c"
+    },
+    {
+      "path": "actors/capture-filter-source001/native-filter-windows001.json",
+      "window": "0039729c,size364",
+      "window_sha256": "52fcec58293cf2f247526648aa4a906849c181280c92abe7b65b277b1ff813e0"
+    },
+    {
+      "path": "actors/catalog-association-native-query001.log",
+      "sha256": "586ea2c1a392a0aa898d62fcef402f7ae02e02b40d8e865490bf29f363bd5bf0",
+      "query": "0020f368"
+    }
+  ],
+  "live_limits": [
+    "Corrected source/layout readiness only. Fresh actual B header/link/cache plus complete fixed A/B predicates, unique candidate and native F4 application remain live gates before treatment.",
+    "Both failed lifetimes remain setup-only/zero field writes. No visual or native effect inferred from refusal or tests.",
+    "No third boot is authorized by reviewer; root coordinates existing retry.",
+    "No new package extraction, Ghidra/RE query, server build, native call/write/control or field-status edit by reviewer."
+  ]
+}

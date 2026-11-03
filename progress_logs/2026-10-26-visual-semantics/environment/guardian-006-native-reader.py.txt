@@ -1,0 +1,70 @@
+from pathlib import Path
+import hashlib,json,sys
+sys.path.insert(0,'/tmp/d1-visual-semantics-20261026/source/tools')
+from analyze_story_sensors import frames,sensor_records
+from verify_bubble_roundtrip import Bits
+from decode_bap_schema_bits import ElfImageClient
+from offline_schema_record import NativeSchemaReader
+from audit_guardian_dispatch import differences
+root=Path('/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/guardian-006')
+trace=root/'server/closed-evidence/decrypted_bap.jsonl'
+elf=Path('/home/nickgregory/d1-strikes-20261008/game/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf')
+sha=hashlib.sha256(elf.read_bytes()).hexdigest()
+assert sha=='81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c'
+native=NativeSchemaReader(ElfImageClient(elf,0x10000))
+out={'trace':str(trace),'trace_sha256':hashlib.sha256(trace.read_bytes()).hexdigest(),'elf_sha256':sha,'records':[],'cinematic_incidents':[],'framing_errors':[],'case_joins':[]}
+allframes=[]
+for conn,row in frames(trace):
+ allframes.append(row);payload=bytes.fromhex(row.get('payload_hex',''))
+ if row['id'] not in (8,9) or len(payload)<17:continue
+ kind=int.from_bytes(payload[9:13],'big');n=int.from_bytes(payload[13:17],'big')
+ client=row['id']==8;offset=21 if client else 17
+ assert len(payload)==offset+n
+ meta={'connection':conn,'frame':row['frame_order'],'time':row['frame_ts'],'context':row['context']}
+ if not client and kind==5:
+  stream=sensor_records(payload[offset:],True)
+  for rec in stream['records']:
+   if (rec['key'],rec['variant'],rec['index'])!=('992bb471',6,1):continue
+   bits=Bits(bytes.fromhex(rec['payload_hex']));reset=bool(bits.u(1));present=bool(bits.u(1))
+   value=native.read(bits,0x8080254d) if present else None
+   assert bits.pos==rec['bits']
+   out['records'].append(dict(meta,epoch=stream['epoch'],sequence=stream['sequence'],record_count=len(stream['records']),
+       reset=reset,authority_present=present,schema='8080254d',bits=rec['bits'],record_hex=rec['payload_hex'],authority=value,
+       phase=value[1]['value'],activation=int(value[0]['value'])^0x80000000,
+       payload_sha256=hashlib.sha256(payload).hexdigest()))
+ if client and kind==0x12:
+  bits=Bits(payload[offset:]);n=bits.u(5);assert n<=25
+  events=[bits.u(12) for _ in range(n)];arguments=[]
+  if bits.u(1):
+   n=bits.u(5);assert n<=25;arguments=[bits.u(32) for _ in range(n)]
+  n=bits.u(9);assert n<=500
+  body=bytes(bits.u(8) for _ in range(n));tail=len(payload[offset:])*8-bits.pos
+  assert 0<=tail<=7 and bits.u(tail)==0
+  if len(events)==1 and events[0] in (2120,1393,734):
+   bits=Bits(body);value=native.read(bits,0x80800792);tail=len(body)*8-bits.pos
+   assert 0<=tail<=7 and bits.u(tail)==0
+   header,player,sensor=value[0]['value'],value[1]['value'],value[2]['value']
+   subject=header[1]['value']
+   out['cinematic_incidents'].append(dict(meta,event=events[0],schema='80800792',consumed_bits=422,
+     serial=header[0]['value'],subject_kind=subject[0]['value']-1,subject_character='%016x'%subject[1]['value'],
+     player_character='%016x'%player[0]['value'],key='%08x'%sensor[0]['value'],
+     family=sensor[1]['value']-1,index=sensor[2]['value']-32768,authority=value))
+for case in ['CINE006-03-setup-normalization','CINE006-05-playing-control','CINE006-06-stopping']:
+ r=json.loads((root/'server'/(case+'.receipt.json')).read_text())
+ lo=r['started_unix_milli']/1000-.001;hi=r['finished_unix_milli']/1000+.005
+ candidates=[x for x in out['records'] if lo<=x['time']<=hi]
+ assert len(candidates)==1,(case,len(candidates))
+ out['case_joins'].append({'case_id':case,'actual_record':candidates[0],'writer_status':r['status'],'started_unix_milli':r['started_unix_milli'],'finished_unix_milli':r['finished_unix_milli']})
+a=out['case_joins'][1]['actual_record'];b=out['case_joins'][2]['actual_record']
+out['actual_native_differences']=differences(a['authority'],b['authority'])
+assert out['actual_native_differences']==[{'path':'$[1].value','reference':2,'generated':3}]
+assert a['bits']==b['bits']==233 and a['reset']==b['reset']==True and a['activation']==b['activation']==96
+ab=bytes.fromhex(a['record_hex']);bb=bytes.fromhex(b['record_hex'])
+changed=[i for i in range(233) if ((ab[i//8]>>(7-i%8))&1)!=((bb[i//8]>>(7-i%8))&1)]
+assert changed==[65];out['actual_changed_record_bits']=changed
+after=[r for r in allframes if r['direction']=='client_to_server' and r['frame_ts']>b['time']]
+out['after_phase3']={'client_frames':len(after),'last_client_frame_time':max(r['frame_ts'] for r in after),
+ 'native_ended_or_retired':[x for x in out['cinematic_incidents'] if x['time']>b['time'] and x['event'] in (1393,734)]}
+out['limits']=['Packet emission and native schema decode, not a PINE read of retained F6 phase.','C12 envelope parsed with strict declared counts/padding; typed422-bit incident payload decoded from native ELF schema.','Authored camera animation continues; playable-camera helper refused and was not bypassed.','Setup normalization is separate; measured A/B changes only Phase at native offset4.','No immediate-stop/retirement meaning, replay or lifetime-causality promotion.']
+(root/'server/closed-evidence/native-phase-proof.json').open('x').write(json.dumps(out,indent=2)+'\n')
+print(json.dumps({'record_count':len(out['records']),'events':[{k:x[k] for k in ['frame','time','event','subject_character','key','family','index']} for x in out['cinematic_incidents']],'case_joins':[{k:x['actual_record'][k] for k in ['frame','time','phase','activation','bits','epoch','sequence','reset']} for x in out['case_joins']],'native_diff':out['actual_native_differences'],'changed_bits':changed,'after':out['after_phase3']},indent=2))

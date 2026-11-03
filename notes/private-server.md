@@ -10,8 +10,8 @@ in targeted trials. Native shield depletion/recovery and cumulative Sword damage
 are accepted. With explicitly authorized1% body preconditioning, an ordinary
 Sword kill now verifies terminal completion, Finale inventory rewards, weekly
 credit, checkpoint clearing, results and return to orbit. This does not claim
-a full-health raid clear. The historical Results kill-count mismatch has a
-later stat-publication change awaiting visual acceptance; empty encounter-reward tiles
+a full-health raid clear. The historical Results kill-count mismatch has a layout-aware projection fix,
+validated with disclosed test counters on both native Results tabs; empty encounter-reward tiles
 are not yet established as a retail mismatch. See the
 [HUD audit](hud-presentation-audit.md). Durable checkpoint policy and ordinary Resume5 are accepted;
 fresh/Restart UI, full-party admission/rewards and group wipes remain separate. See
@@ -239,6 +239,15 @@ Run from the repository root with the current v2 entry point. Local unsigned
 profiles require the explicit insecure-local-auth option; authenticated setups
 use the RPCN public key or identity-service configuration instead.
 
+For isolated or remote validation, materialize the verified source snapshot,
+including every added Go file, before staticcheck or server builds. `go test`
+can compile virtual files through an overlay while staticcheck's package loader
+still tries to open their physical paths. Preserve the base; record the effective
+tree's path/size/SHA256 manifest and external fixture links. Run checks from that
+physical tree without the source-overlay override, retaining the agreed resource
+limits. Correct this packaging failure once rather than retrying the same broken
+overlay discovery; see the [verified materialization example](../progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/production-correction008.json).
+
 ```sh
 go run ./v2/cmd/d1-v2-server serve -insecure-local-auth
 ```
@@ -432,10 +441,15 @@ Current v2 debug HTTP endpoints:
   nor consumes an ID. Main BAP's native 0x0385 flow remains unsupported until
   request semantics and reward policy are implemented; it does not replay a
   June response. Plans use live sequence allocation and no captured body hash.
-- `POST /debug/last_destination`: persistent state knob for
-  `progression_json.last_destination` / `orbit_background`. For `moon`, v2 now
-  consumes that state during the next selected-character inventory projection
-  and sends the coherent Moon-unlocked selected-inventory `0x7b` snapshot from
+- `POST /Sandbox/last_destination` stores `progression_json.last_destination`,
+  `orbit_background` and a compatible legacy mode. In the current generated
+  server these values feed only a fallback admission metrics label; they do not
+  change the orbit background, selected activity, inventory or unlocks. See
+  `progress_logs/2026-10-26-visual-semantics/environment/projection-claim-review.md`
+  for the complete symbol, JSON, DB and reflection consumer review.
+
+  Historical capture-replay behavior (retired): the Moon mode sent a coherent
+  Moon-unlocked selected-inventory `0x7b` snapshot from
   `captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl` frame
   `153`. The 2026-06-20 scalar-only relog stayed on the Earth backdrop, but the
   later Moon-projection relog sent payload len `28184` and rendered the Moon

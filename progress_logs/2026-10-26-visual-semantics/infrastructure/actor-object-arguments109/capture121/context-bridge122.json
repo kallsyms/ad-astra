@@ -1,0 +1,199 @@
+{
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "case_id": "actors::go.bap.ObjectCaptureArgument.Revision",
+  "exact_findings": [
+    "Context virtual+1c resolves through service01897c80 to57c174, which loads the map pointer at global01acc260. It does not dereference01acc25c and then add4.",
+    "57c188 explicitly calls3ad704 with the exact global01acc25c service object. Rebuild clears the count in service+4 and inserts installed defaults followed by cold S01 entries; later precedence layers remain as qualified in083.",
+    "The Capture keyb3c1251b lookup therefore reaches that same effective map; an arbitrary S01/F16 namespace analogy is no longer needed.",
+    "The mode1 branch requires its exact initialized type from018f0b84 before reading the32-bit value. Another32-bit initializer uses018f0b8c, so Integer/Enum substitution is not established."
+  ],
+  "optional_probe": {
+    "budget": "two cells and each firstword, double read;2s; no avatar/input/pause/poll",
+    "cells": [
+      "018f0b84",
+      "018f0b8c"
+    ],
+    "controls": "7CPU controls, including independent canonical instruction equality; no target-image/live result yet",
+    "path": "read_type122.py"
+  },
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "pins": [
+    {
+      "path": "infrastructure/boolean-player-interaction036/s01-map-bridge083.json",
+      "sha256": "d375ccbd7a49469396d953b19e988ae0df38832482feded5fe83fe001f611c55"
+    },
+    {
+      "path": "environment/global-options-bridge060/native-proof060.json",
+      "sha256": "b6a8dd69d7ccdd9987fb6f4dd82b1f1592d3242bb88b42eed056a4fec5ca07b9"
+    },
+    {
+      "path": "infrastructure/actor-object-arguments109/capture-consumer110.json",
+      "sha256": "1a90d3c636f7e9fd4660bce7ebd344f2beb173b3098240e71ccc54e846c7d07b"
+    },
+    {
+      "path": "infrastructure/actor-object-arguments109/capture121/source121.json",
+      "sha256": "ec9ec10464a7b5b45c34ce883186dc11726bd015d7dd5b39fd7a5927acf56ee1"
+    },
+    {
+      "path": "infrastructure/actor-object-arguments109/capture121/read_type122.py",
+      "sha256": "d61df77d779d9b5ffcfa66700f84ac85741b0b37c39dd36c352ce8fbc8e2a9c5"
+    },
+    {
+      "path": "infrastructure/actor-object-arguments109/capture121/test_type122.py",
+      "sha256": "50349bdbe2e3cdc52a06e308b9b6a024c54d2dbb550d425a97e16f1155935f2e"
+    }
+  ],
+  "remaining": [
+    "Resolve initialized018f0b84 and018f0b8c typeobject first words through one bounded owner read or exact registration proof.",
+    "Only then consider a typed legal diagnostic keyb3c1251b=valuebeae5e70, with actual effective last-match and all higher layers qualified. No value is emitted by this proof.",
+    "A loaded mode1 capture and actual corrected bitmap widget still require qualification; no isolated pixels or Revision naming acceptance."
+  ],
+  "source_id": "sym_e39c86878cbbfcd856414883",
+  "spans": [
+    {
+      "end_exclusive": "00156178",
+      "file_offset": 1335632,
+      "pt_load_flags": 4194309,
+      "raw_hex": "3c80018990647c804e8000203c6001893880000090837c804e8000203c60018980637c804e800020",
+      "role": "install/reset/get current context-service subinterface",
+      "sha256": "cb20a3df91d6b8c5c653ba55aae6d0a3f05f90cd696ac4916078a230734e1bf3",
+      "start": "00156150"
+    },
+    {
+      "end_exclusive": "0057c1b0",
+      "file_offset": 5685620,
+      "pt_load_flags": 4194309,
+      "raw_hex": "3c6001ad3063c25c806300044e8000204e800020f821ff917c0802a6f80100803c6001ad3063c25c4be31569e80100807c0803a6382100704e800020",
+      "role": "same global map getter and direct rebuild call",
+      "sha256": "d3f8f81bd58dde828d7cf28ec920c405cd9be187305f2700d2cd77804adc39ad",
+      "start": "0057c174"
+    },
+    {
+      "end_exclusive": "003ad440",
+      "file_offset": 3789848,
+      "pt_load_flags": 4194309,
+      "raw_hex": "3c6001ad3063c25c4e8000207c0802a6489eb5e9f821ff41f80100d0607d0000307d000c4bda8d15",
+      "role": "main service address and subinterface registration",
+      "sha256": "814188bd45cc128567f064c13dbaf73c031352c2a061a61c9e5f88b7dc31dab5",
+      "start": "003ad418"
+    },
+    {
+      "end_exclusive": "003ad5a4",
+      "file_offset": 3790008,
+      "pt_load_flags": 4194309,
+      "raw_hex": "307d000480a556b83084eff03b80ffff78c700202c0500004182000880e500003ca001853900000731656bb8392000003940002138a01774f961007038c000044bd6893d835d00043b600000637f0000937a000033da000457c307be2c0300004182001863c300003880000038a00018485f9f454800001c3860000663c400007c6903a693640000308400044200fff83c80811c939a0008307a000c60849dc5546507be2c050000909a0004418200143880000038a00010485f9efd48000018386000047c6903a6937e000833de00044200fff833ff0001335a00182c1f00fa4180ff743ca001c6939d0010",
+      "role": "allocate the context row storage and initialize count/250 rows",
+      "sha256": "8f42f22defe6a902235a58f51232ad65bb1001e97e86733e53b82ee9619cbe18",
+      "start": "003ad4b8"
+    },
+    {
+      "end_exclusive": "003adc04",
+      "file_offset": 3791792,
+      "pt_load_flags": 4194309,
+      "raw_hex": "4836c789607d0000a3fd18207fff073463e30000480bd6812c03000041820018809d181c30610074908100744bfe72154800001ca09d182280bd182463e300007c8407347ca507b44bfe730d63c300004bfffb05",
+      "role": "live options getter then rebuild through same service this",
+      "sha256": "64a2cd970bd3ba5089601ca1c860e824654568d67ba21ff0031782ee2580a6a5",
+      "start": "003adbb0"
+    },
+    {
+      "end_exclusive": "003ade40",
+      "file_offset": 3792368,
+      "pt_load_flags": 4194309,
+      "raw_hex": "386000013ca001ad7c63003438c000005463dffe3ce001ad686300013c8001ad3d00013f90c5c2583d2001ad3108924830a4c25c9067c2503d40013f30eaca489069c2549104c25c90c5000490e5000c",
+      "role": "construct primary and secondary vtables with signed address halves",
+      "sha256": "a4ee15b4e1d63cbef195b483193af9da0c7383870472ed5ff14849f04c230d2d",
+      "start": "003addf0"
+    },
+    {
+      "end_exclusive": "013e926c",
+      "file_offset": 20812360,
+      "pt_load_flags": 4194309,
+      "raw_hex": "01856b6801856b7001856b7801856b8001856b8801856b9001856b9801856ba001856ba8",
+      "role": "main service callback OPDs",
+      "sha256": "24ad80464a44d53f10fd5d914ea37893694fcfb6db2f1a2bdc611590bddf7252",
+      "start": "013e9248"
+    },
+    {
+      "end_exclusive": "01856b80",
+      "file_offset": 25455464,
+      "pt_load_flags": 6291462,
+      "raw_hex": "003ad42401891798003ad62401891798003adb7401891798",
+      "role": "main init/update callbacks",
+      "sha256": "3a0ffa602561871499ff363b408dbd799cdd6161c34062b1126e69d587bc8bf4",
+      "start": "01856b68"
+    },
+    {
+      "end_exclusive": "013eca78",
+      "file_offset": 20826696,
+      "pt_load_flags": 4194309,
+      "raw_hex": "0185d5200185d5280185d5300185d5380185d5400185d5480185d5500185d5580185d5600185d5680185d5700185d578",
+      "role": "context-service virtual getter/rebuild OPDs",
+      "sha256": "7caebaa2fd8a0269c0ac63e66a4a7f9706e8ef4734a6d9608a3bf030f72d1455",
+      "start": "013eca48"
+    },
+    {
+      "end_exclusive": "0185d578",
+      "file_offset": 25482584,
+      "pt_load_flags": 6291462,
+      "raw_hex": "0057c174018917980057c17401891798003ad3f0018917980057c18801891798",
+      "role": "context getter/direct rebuild OPDs",
+      "sha256": "7430e6877f6acca6d7d3e96acd26b7f231137d8e5bf609735aafca2947c5d2df",
+      "start": "0185d558"
+    },
+    {
+      "end_exclusive": "003ad748",
+      "file_offset": 3790596,
+      "pt_load_flags": 4194309,
+      "raw_hex": "7c0802a63181fff8489eb3b1489eb419f821fef1f8010120607e00004836cc19607f00004bfe791983de00043b800000607d000063c40000307d00b4939e00004bed8ca1",
+      "role": "effective map is service+4, count cleared then installed defaults",
+      "sha256": "852cf5a9b7f857bac54961d9d316163d5bbb868fba12cf898bf3b3fe1befeaa1",
+      "start": "003ad704"
+    },
+    {
+      "end_exclusive": "003ad868",
+      "file_offset": 3790912,
+      "pt_load_flags": 4194309,
+      "raw_hex": "807f125c7c1d18004080001c3099126063c300004bed8b713339001833bd00014bffffe0306100ac",
+      "role": "cold S01 live options count/24-byte entries inserted into same map",
+      "sha256": "2227af6f218410ff757ec0d64872999d4e6ef6e7725dc991919831556c042208",
+      "start": "003ad840"
+    },
+    {
+      "end_exclusive": "00213e9c",
+      "file_offset": 2113112,
+      "pt_load_flags": 4194309,
+      "raw_hex": "7c0802a648b84bc9f821ff81f8010090607f00004bf42301808300008084001c808400007c8903a64e9e042180bf00003081007090a10070480725753821008048b84bf0",
+      "role": "current service virtual+1c then keyed last-match lookup",
+      "sha256": "4d021ca4d3416000716d6ef4247f935665fac9912d51351726817034119084ca",
+      "start": "00213e58"
+    },
+    {
+      "end_exclusive": "00394b08",
+      "file_offset": 3689132,
+      "pt_load_flags": 4194309,
+      "raw_hex": "2c1b0000418201e43c8001ad306100703fa0811c63bd9dc58084be1c908100704be7f38d2c030000418200243c80018f80840b8480a30004808400007c8428102c0400004082000883a300083c6001ad8063be207c1d180040820060",
+      "role": "Capture exact context key/type/value comparison",
+      "sha256": "ec85f24d8405cb3499d62c36ad58ad3f3b00b7bdb0ec5d5559d8fe52d393e860",
+      "start": "00394aac"
+    },
+    {
+      "end_exclusive": "00213a60",
+      "file_offset": 2112032,
+      "pt_load_flags": 4194309,
+      "raw_hex": "3d00018e8108f240810800007ca828102c0500004082002c418600087ce330143c60018f78e5002080630b8c80630000906400048065000490640008480003f8",
+      "role": "different32-bit initializer uses type cell018f0b8c",
+      "sha256": "ba2551d1ef7328ab70c6b3d6a4d5a921ef961952a102d678361ffcc5ee6ac63d",
+      "start": "00213a20"
+    },
+    {
+      "end_exclusive": "00213b64",
+      "file_offset": 2112292,
+      "pt_load_flags": 4194309,
+      "raw_hex": "3cc0018e80c6f24880c600007c6618102c0300004082002c4186000860a700003c60018f78e5002080630b8480630000906400048065000490640008480002f4",
+      "role": "required32-bit initializer uses type cell018f0b84",
+      "sha256": "02ffda9fe9480dd468d1ea05502f4f2ac50270c0f1b7435aec326ba8599df832",
+      "start": "00213b24"
+    }
+  ],
+  "status": "source-only conditional context-origin bridge; no mode1/runtime/field grade"
+}

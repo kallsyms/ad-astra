@@ -1,0 +1,59 @@
+{
+  "date": "2026-10-28",
+  "status": "source review complete; two narrow corrections required before publication tests/build",
+  "scope": "Private current-source203 diagnostic fixture and terminal joint Phase/Unknown08 publication; offline only.",
+  "reviewed_files": [
+    {"file": "../environment/cinematic203-stop-plan006.json", "sha256": "37e9dc0092d4417abe3446da99086ac811805d7787368439b42ce6b1a4f2c7fc"},
+    {"file": "../environment/cinematic203-stop-publisher006.go.txt", "sha256": "e9037e9aa8b31dba1ae0c2c996c85c3b3ef8ce2895a6b1f3b9be4a7d3c402416"},
+    {"file": "../environment/cinematic203-diagnostic-entry006.go.txt", "sha256": "df0de71539aab40c13efc51818114a6bb0df03c83b0c32546d739882475c3fc7"},
+    {"file": "../environment/cinematic203-probe-hook006.patch", "sha256": "cefc60ecd5562019ca5318307016a6138308e8156686ed0852fd5ce2cda304b9"},
+    {"file": "../environment/cinematic203-director-hook006.patch", "sha256": "32ecffc7b343bf5fd5615f7aaeecf537eb6e980ed858aa4c0dbd5710e613a90d"}
+  ],
+  "context": {
+    "file": "cinematic203-plan006-source-context001.json",
+    "source_root": "epyc2:/tmp/d1-visual-semantics-20261026/environment-source",
+    "qualification": "Eleven exact reader/projector/writer/admission context files rehashed. The complete3499-file v5 manifest is infrastructure's existing qualification, not independently repeated here.",
+    "native_mapping": "Reuse cinematic-interface-independent-review001.json; no repetition of its37-file native proof."
+  },
+  "findings": [
+    {
+      "id": "entry-claim-reuse-after-departure",
+      "severity": "material for one-shot diagnostic scope",
+      "location": "environmentHeroReturnDirectorEntry cached-claim branch; frozen activity.go:68-109",
+      "behavior": "An existing claim returns203 and its first launchContext before rechecking deadline, closed/admission state or activity identity. An ordinary departure can clear session.activity while preserving this claim. A later Tower selection with the same marker then remaps again; selectMissionInstance deduplicates only if the old activity is nonnil and its selection/context match, otherwise it can create another mission.",
+      "correction": "Bind the successful first construction to its exact activity pointer and internal launch identity. Permit retries only for that same still-live activity/current selection and bounded session/request scope; reject departed, retired or replaced activities. A claim alone must not grant another admission.",
+      "focused_regressions": [
+        "Same-live selection retry retains the first internal launch context and actual C2B request context.",
+        "Successful first construction followed by ordinary departure and another Tower selection with the unchanged marker cannot create/reenter203.",
+        "Expired, closed, changed-selection/activity and failed/uncommitted first-construction claims refuse."
+      ]
+    },
+    {
+      "id": "uncertain-publication-retains-permission",
+      "severity": "material for no-further-publication contract",
+      "location": "applyEnvironmentHeroReturnStop projector-error branch; frozen story_delivery.go:150-175,192-237,274-333",
+      "behavior": "Setting HeroReturnStage=Blocked prevents subsequent private actions but leaves the already-retained plan's guard valid. Ordinary admitted traffic resumes storyPending. The existing Before/After, owner and deadline checks do not revoke that publication after the private handler reports an error. Thus a retained plan can still attempt resume/enqueue; a prequeue or timeout error can leave a live writer able to publish later.",
+      "precision": "The real writer exits on its own write error (server.go:732-739). This review does not claim that a fatal transport failure produces a second wire write from that exited writer. The concern includes retained enqueue attempts and prequeue/timeout cases where the writer remains alive.",
+      "correction": "Use a race-safe per-publication permit/cancellation scope in the actual queued guard, revoked on every projector error before releasing activity.mu. Preserve uncertain authority/bytes; do not restore or retry it. Do not read mutable fixture stage unsynchronized from the writer.",
+      "focused_regressions": [
+        "An error after plan retention followed by ordinary resume cannot enqueue a new attempt.",
+        "Timeout before actual writer validation revokes the queued scope; late completion cannot acquire fresh receipt authority through that revoked scope.",
+        "A real fatal writer error, a live-writer prequeue error, and an already-in-flight uncertain completion are classified separately; no false assertion that already-exposed bytes were rolled back."
+      ]
+    }
+  ],
+  "otherwise_supported": [
+    "The full DirectorSelection is remapped before ordinary definition lookup, mission construction, resource publication and Director status. C2B still uses the incoming request context. This is synthetic fixture entry only; no Director/category or earned campaign result follows.",
+    "The exact local-account/4000000007bad13f, titan-light8/200000000ef35ec8, authenticated main session and234.20 identity checks are appropriate. The disposable master, auth-binding preflight and migration/row diff remain setup gates; old9053/9663 are provenance only.",
+    "The typed publisher limits setup to participant normalization, capture to a genuinely Started and ordinarily written Playing state, control to the identical full state, and stop to joint Phase2->3/Unknown08true->false. Both participant slices are cloned independently in guard expectations.",
+    "The existing binder retains Playing/Stopping activation. The actual projector checks idle Before, commits prepared After and sets MissionPublishing, then the queued writer checks After under Session.mu. The new guard takes no activity or fixture lock, so it does not invert the projector's activity/session locking.",
+    "Generation, core/session/owner/token, Current/goal/epoch, lifetime and timer checks retain their separate purposes. Timer is a value-only state here. The current typed guard and serialization still require the proposed actual asynchronous writer/native-output tests; this review did not execute them.",
+    "There is deliberately no private Playing restart or post-stop restore. Normal feedback remains active and separately recorded. A successful visible transition would support the disclosed joint scene-specific change, not independent field naming, a literalPhase3 opcode, global cinematic behavior, elapsed drain or earned completion."
+  ],
+  "coordination": {
+    "environment_response": "ENV accepted both findings and will preserve006, stage007 with exact activity-pointer binding and per-publication atomic permit revocation, plus focused regressions.",
+    "root_notified": true,
+    "identity_edits": "Review/evidence sidecars only; no ENV source, production, owner inventory or root ledger edits.",
+    "runtime_build_tests_by_reviewer": "None. No GPU/Go/RE lease acquired."
+  }
+}

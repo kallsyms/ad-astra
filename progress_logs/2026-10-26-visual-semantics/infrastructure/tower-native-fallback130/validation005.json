@@ -1,0 +1,76 @@
+{
+  "results": [
+    {
+      "phase": "focused005",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestSharedTower(SimultaneousNativeHosts|PublicGuestMust|DirectReservationDoes|GuestPreserves|AdmittedGuest)",
+        "-count=1",
+        "-json"
+      ],
+      "rc": 0,
+      "started_unix": 1793533727.3855925,
+      "finished_unix": 1793533775.8895082,
+      "log_sha256": "330e6234d4f3812d6d2b46024c0795db647a9d130021d5d40e8a34d5faa52fde",
+      "top_pass": 5,
+      "including_subtests": 5,
+      "failed": []
+    },
+    {
+      "phase": "staticcheck005",
+      "command": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./..."
+      ],
+      "rc": 0,
+      "started_unix": 1793533775.8904517,
+      "finished_unix": 1793533885.8279614,
+      "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+    },
+    {
+      "phase": "build005",
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-tower-native-fallback130/server005",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "rc": 0,
+      "started_unix": 1793533885.8286204,
+      "finished_unix": 1793533901.7883844,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "preceding_semantic_checks": {
+    "focused004": {
+      "top": 29,
+      "including_subtests": 60
+    },
+    "race004": {
+      "top": 10,
+      "including_subtests": 22
+    },
+    "source_delta": {
+      "path": "v2/internal/bap/tower_shared_state.go",
+      "before_sha256": "1254bc23e2bbd5e6946f46bc1b630ca769b074ce42102babb33cc1f87f66357f",
+      "after_sha256": "d8c16b29b5e6de45c6e66c08efc8f3070e6d0b22b5cb72d4f226cd6449471d2c",
+      "exact_reverse": "Two error strings lowercased for ST1005; reversal byte-identical to focused29/60 and race10/22 tested004 source."
+    }
+  },
+  "binary": {
+    "path": "/tmp/d1-tower-native-fallback130/server005",
+    "bytes": 162694001,
+    "sha256": "5123464230530cf45df5913f562f3d190eb784e0502f1c8eb4da2137fd79a34c"
+  },
+  "normal_only": true,
+  "source_root": "/tmp/d1-tower-native-fallback130/plain005",
+  "source_files": 2558,
+  "source_manifest_sha256": "feef6494cea58a80c7f741363d1358d212068287bc2580e01bf1886a1b1907cb",
+  "post_validation_all_source_pins": "PASS"
+}

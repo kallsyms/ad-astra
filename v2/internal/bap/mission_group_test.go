@@ -59,6 +59,11 @@ func missionNativeLaunchRequests(t *testing.T) (SelectedAccountJoin, SelectedAcc
 
 func newMissionGroupPair(t *testing.T, additionalNames ...string) (*Session, *Session, SelectedAccountJoin, SelectedAccountRequest) {
 	t.Helper()
+	return newMissionGroupPairForSelection(t, darkWithinActivity, additionalNames...)
+}
+
+func newMissionGroupPairForSelection(t *testing.T, selection DirectorSelection, additionalNames ...string) (*Session, *Session, SelectedAccountJoin, SelectedAccountRequest) {
+	t.Helper()
 	ctx := t.Context()
 	root, err := db.Open(ctx, filepath.Join(t.TempDir(), "mission-pair.sqlite"), "none")
 	if err != nil {
@@ -83,8 +88,10 @@ func newMissionGroupPair(t *testing.T, additionalNames ...string) (*Session, *Se
 		main := &Session{id: name, role: "main", authenticatedAccountID: account.ID,
 			server: &Server{Store: store, Registry: registry, RequireAuthentication: true}}
 		registry.register(main)
-		_, _ = main.resourceActivity.selectActivity(darkWithinActivity)
-		if err := main.selectMissionInstance(ctx, true, uint32(index+1), darkWithinActivity); err != nil {
+		if _, err := main.resourceActivity.selectActivity(selection); err != nil {
+			t.Fatal(err)
+		}
+		if err := main.selectMissionInstance(ctx, true, uint32(index+1), selection); err != nil {
 			t.Fatal(err)
 		}
 		mains = append(mains, main)

@@ -1,0 +1,129 @@
+{
+  "id": "capture-revision057-source-proposal001",
+  "date": "2026-11-01",
+  "status": "source-only consumer prerequisite; no dynamic result",
+  "case_id": "actors::go.bap.ObjectCaptureArgument.Revision",
+  "source_id": "sym_e39c86878cbbfcd856414883",
+  "owner_pointer": "actors/inventory.json#/fields/91",
+  "proposed_classification": "lane (held)",
+  "native_visual_status": "not_run_current_task (held)",
+  "pending_visual_obligation": true,
+  "proposed_source_contract_status": "qualified_native_capture_progress_model_revision",
+  "name_assessment": "Keep generic Revision and existing JSON/wire. Qualify the copied publication identity and model-change notifier; not a reset gate, completion count or client feedback echo.",
+  "proposed_claimed_meaning": "Published capture revision copied without a newer-value comparison into receiver+0x3c and, on the qualified source branch, into a separate native capture progress row model. A changed copied integer notifies that row-model property; the actual visible consequence remains unqualified.",
+  "source_contract": [
+    "808029fe field 00 ->00397fa4 cached receiver+3c without a newer comparison for this field.",
+    "00396738 -> separate 20-byte progress snapshot+0, conditional on authored definition+120 zero.",
+    "00394080/003943e0 -> bounded 8 aggregate rows: fraction+0, Revision+4, relation/presentation bytes+8..+a.",
+    "00394a80 mode 1 -> global01adbdf4+4e68 mode 1/count/20-byte rows.",
+    "003931ec ->007852b4 ->00784cd0 mode 1 ->007847f8.",
+    "007847f8 reads count-relative row+8 (count4+Revision offset4), copies it to UI row-model+8, and notifies changed bit 2 on inequality."
+  ],
+  "suggested_comment_change": {
+    "old": "// is copied to receiver +0x3c; ResetRevision gates the HoldReset latch separately.",
+    "new": [
+      "// is copied without a newer-value test to receiver +0x3c and to the separate",
+      "// capture progress model (00396738/007847f8), not to 8080244d feedback.",
+      "// ResetRevision gates the HoldReset latch separately."
+    ]
+  },
+  "current_producer_limit": "Patrol supplies Occurrence as Revision and 2*Occurrence(+1) as ResetRevision. qualifiedObjectCapture cannot match generic Revision against 8080244d; callers separately qualify their current authority Revision/Filter. Authored-strike capture export also reports authority Revision, not a sensed Revision echo.",
+  "retained_context": [
+    {
+      "sensor_sequence": 323,
+      "record_sha256": "c7c05898779b56dc49559d2201ce09386e7ac45a75e11bbad21049ba76502f4f",
+      "record_bits": 401,
+      "capture": {
+        "revision": 1,
+        "reset_revision": 2,
+        "hold_reset": true,
+        "unknown_0c": 0,
+        "filter": {
+          "key": "25211add",
+          "family": 33,
+          "index": 222
+        }
+      }
+    },
+    {
+      "sensor_sequence": 831,
+      "record_sha256": "4b1f828c9b3a29bb3b098747197631ad27e03102b15e024b1d0e34f3b1ccf3ac",
+      "record_bits": 401,
+      "capture": {
+        "revision": 1,
+        "reset_revision": 3,
+        "hold_reset": false,
+        "unknown_0c": 0,
+        "filter": {
+          "key": "25211add",
+          "family": 33,
+          "index": 222
+        }
+      }
+    },
+    {
+      "sensor_sequence": 3229,
+      "record_sha256": "dd44a14e405f62aa7b21860b86b934a7ef903e071e7192825e938c820b539757",
+      "record_bits": 401,
+      "capture": {
+        "revision": 1,
+        "reset_revision": 2,
+        "hold_reset": true,
+        "unknown_0c": 0,
+        "filter": {
+          "key": "25211add",
+          "family": 33,
+          "index": 222
+        }
+      }
+    }
+  ],
+  "limits": [
+    "Lane classification, native not-run status, visual eligibility and the pending visible consequence remain held. No Revision O/C promotion or inheritance from ResetRevision/HoldReset/OwnerTeam.",
+    "The exact model+8 copy and changed-bit 2 notification do not establish authored widget meaning, visible text/glyph, animation restart, gameplay reset, completion or target selection.",
+    "No signed newer/stale/rollover policy for generic Revision is established: selected authority assignment is unconditional. ResetRevision and AppliedCommandRevision comparators remain distinct.",
+    "This bounded path is conditional on authored definition+120 zero and global selected mode 1. No claim every capture or retained Moon Warsat uses this exact UI path.",
+    "Current server qualifies authority Revision plus distinct feedback revisions; no generic Revision echo can be derived from 8080244d. No production behavior bug/change proposed.",
+    "Historical wrong echo wording was already corrected. No historical files/source IDs/result ledger/owner inventory/runtime/wire changed."
+  ],
+  "proof_pins": [
+    {
+      "file": "actors/capture-revision057/source-proof001.json",
+      "sha256": "a2b5dd207a95efc42a0cb156eb2f7651af5a95eae8df64bd13e27c6960a96492"
+    }
+  ],
+  "current_source_pins": [
+    {
+      "file": "v2/internal/bap/sensor_object_initialization.go",
+      "sha256": "d1baeb1c2b90bd08ef8cd53a3273af83c685dc72f0833120d5d3c2566a7f636b"
+    },
+    {
+      "file": "v2/internal/bap/object_capture_sense.go",
+      "sha256": "3b790549cb05f4060a50737e720aaa9559603f4f8673ae8c5c71fc3102e5a0ee"
+    },
+    {
+      "file": "v2/internal/bap/public_events.go",
+      "sha256": "fb7ce39ace98718278877032fa2d1739fce7af4b266df9974fa92712d8207e0f"
+    },
+    {
+      "file": "v2/internal/bap/authored_strike_capture.go",
+      "sha256": "e05081f0a682a6855a2cd5bde8729da1493047d4c1143a035e665f7a25fb26cd"
+    }
+  ],
+  "retained_evidence_pins": [
+    {
+      "file": "actors/warsat-capture-historical-native-join.json",
+      "sha256": "9d4dd86aa1a95709edecb48317f235ebe52f3c5c0c0241c7ee06adfe69b2f852"
+    },
+    {
+      "file": "actors/warsat-capture-revision-comment-result.json",
+      "sha256": "1d1ff3a8cea50d389ac88c0308529eab6ba49125037b685a716d87a13a6768c1"
+    },
+    {
+      "file": "actors/capture-reset013-root-independent-review.json",
+      "sha256": "5899e48df6f376caf3bfa4de65266aafdd1e473ad21cd17dad6a271ab4d3a4e4"
+    }
+  ],
+  "new_visual_experiments": 0,
+  "new_source_ids": 0
+}

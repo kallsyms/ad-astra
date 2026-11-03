@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "/usr/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-parallel",
+    "1",
+    "-count=1",
+    "-timeout=60s",
+    "-run",
+    "^TestActorType38StructuralContract001$",
+    "-overlay",
+    "/tmp/d1-actor-type38-contract001/overlay001.json",
+    "./v2/internal/bap"
+  ],
+  "cwd": "/home/nickgregory/d1-visual-semantics-20261026/presentation/build-f39-selector010/source",
+  "environment_overrides": {
+    "GOMAXPROCS": "2",
+    "D1_ACTOR_TYPE38_CONTRACT001": "/tmp/d1-actor-type38-contract001/actual-records001.jsonl"
+  },
+  "started_unix": 1793472093.1491868,
+  "finished_unix": 1793472137.2025914,
+  "exit_code": 0,
+  "helper_sha256": "3d06abe5022283e74663e3353e7a60c0a21b5f53406df91b283d2ea3e202cbc5",
+  "production_files_modified": false,
+  "runtime_access": false
+}

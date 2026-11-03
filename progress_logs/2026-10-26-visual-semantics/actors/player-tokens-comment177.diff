@@ -1,0 +1,22 @@
+--- before/player_sensor_state.go
++++ after/player_sensor_state.go
+@@ -30,11 +30,14 @@
+ 	Unknown38, Unknown39, Unknown3A bool
+ 	CharacterKey                    uint64 // 80800646.+00, containing native+3c
+ 	Unknown44                       uint8
+-	Team                            int8     // native+45, bias3
+-	ObjectTokens                    []uint32 // native+48, capacity8
+-	Unknown6C                       bool
+-	Unknown6E                       uint16
+-	Unknown70                       int32
++	Team                            int8 // native+45, bias3
++	// ObjectTokens is a counted identifier list. Native Hash predicates test
++	// membership; in the qualified Lair console this gates Deploy Ghost.
++	// Other token uses remain context-specific. See notes/mission-player-interaction-state.md.
++	ObjectTokens []uint32 // native+48, capacity8
++	Unknown6C    bool
++	Unknown6E    uint16
++	Unknown70    int32
+ }
+ 
+ // PlayerSensorRecord includes the independent sensed-buffer reset and sequence.

@@ -1,0 +1,331 @@
+package bap
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func malokPhaseAdmitted(t *testing.T) *Session {
+	t.Helper()
+	// Load the installed catalog before starting timed admission writers.
+	// Race-instrumented first-use loading is setup, not a transport deadline.
+	if _, err := destinationPackageScene("blighted-chalice", 72); err != nil {
+		t.Fatal(err)
+	}
+	// This closed, hash-pinned DB has the actual account/character keys used by
+	// the private guard. The test does not rewrite a core after admission.
+	path := os.Getenv("MALOK_PHASE_FIXTURE_DB")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal("closed source fixture required", err)
+	}
+	sum := sha256.Sum256(data)
+	if hex.EncodeToString(sum[:]) != "d87aaaa28a47f3ebda2b60d6d00ef089643f119f69d530f300168e0b63aaa93b" {
+		t.Fatal("source fixture hash changed")
+	}
+	copyPath := filepath.Join(t.TempDir(), "private.sqlite")
+	if err := os.WriteFile(copyPath, data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	root, err := db.Open(t.Context(), copyPath, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = root.Close() })
+	store, err := root.WithAccount(t.Context(), "pair-leader")
+	if err != nil {
+		t.Fatal(err)
+	}
+	account, err := store.CurrentAccount(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewRegistry()
+	server := &Server{Registry: registry, Store: store,
+		LocalAccountBindings: map[string]string{"172.30.233.20": "pair-leader"}}
+	main := &Session{id: "malok-phase-main", role: "main", server: server,
+		remote: "172.30.233.20:10000", metricsAccountID: account.ID, outbound: make(chan outboundBatch, 8)}
+	registry.register(main)
+	startTriggerAdmissionWriter(t, main)
+	if _, err := main.resourceActivity.selectActivity(malokPhaseSelection); err != nil {
+		t.Fatal(err)
+	}
+	if err := main.selectMissionInstance(t.Context(), true, 1, malokPhaseSelection); err != nil {
+		t.Fatal(err)
+	}
+	primary := &Session{id: "malok-phase-primary", role: "activity", server: server,
+		remote: "172.30.233.20:10001", metricsAccountID: account.ID, outbound: make(chan outboundBatch, 8)}
+	registry.register(primary)
+	startTriggerAdmissionWriter(t, primary)
+	if err := primary.issueActivityServiceLease(nil); err != nil {
+		t.Fatal(err)
+	}
+	token := primary.currentServiceToken()
+	join := SelectedAccountJoin{ServiceToken: binary.BigEndian.Uint64(token[:]),
+		Identity: SelectedAccountJoinIdentity{AccountKey: 0x400000001abad13f, CharacterKey: 0x2000000021f35ec8,
+			HardwareID: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}, ConnectionIdentity: 285}}
+	body, err := join.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := NewSelectedAccountRequest(token, SAJoinRequest, body, 0)
+	if err := primary.observeResourceJoin(t.Context(), request.Marshal()); err != nil {
+		t.Fatal(err)
+	}
+	runTriggerAdmissionRequest(t, primary, request)
+	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(token, SASendClientHeartbeat, []byte{0}, 0))
+	var writer SchemaBitWriter
+	writer.WriteBit(true)
+	writeWorldDelta(&writer, worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{
+		Ordinal: 72, Index: 72, Hash: EmptyDefinitionHash, Kind: 1}}})
+	runTriggerAdmissionRequest(t, primary, NewSelectedAccountRequest(token, SAClientAuthoritativeDataUpdate, writer.Bytes(), 0))
+	core := primary.selectedCore
+	key := core.primaryPlayerSensorKey()
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, request, key, 9, 1, true, false))
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, request, key, 9, 2, true, true))
+	if !core.Story.Started || core.Join.Identity != join.Identity || core.PlayerCharacterKey != join.Identity.CharacterKey || len(core.PlayerSenseOwners) != 0 {
+		t.Fatal("normal primary admission changed identity or fabricated an ambient owner map")
+	}
+	if _, err := malokPhaseScope(primary, core); err != nil {
+		actor, actorOK := core.MissionAuthority[malokPhaseActor].(ActorSensorState)
+		_, squadOK := core.MissionAuthority[malokPhaseSquad].(SquadSensorState)
+		life, lifeOK := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+		t.Fatalf("scope refused: %v; registryBound=%t joinMatch=%t coreOwned=%t ready=%t role=%d/%d insertion=%d/%d loadPhase=%d actor=%t enabled=%t generation=%v route=%t commandsNil=%t passengersNil=%t squad=%t lifetime=%t/%t",
+			err, primary.registryAccountID() == "pair-leader", primary.resourceJoin.Identity == core.Join.Identity,
+			primary.selectedCoreOwned, malokPhasePlayerReady(primary, core), core.Role, primary.resourceJoinRole,
+			core.Globals.InsertionPoint, core.Definition.InitialInsertion, core.Load.GoalPhase,
+			actorOK, actor.Enabled, actor.Generation, actor.Route != nil, actor.Commands == nil,
+			actor.Passengers == nil, squadOK, lifeOK, malokPhaseLifetimeMatches(life))
+	}
+	return primary
+}
+
+func malokPhaseTestRequest(action string, step int) visualSemanticsProbeRequest {
+	request := visualSemanticsProbeRequest{CaseID: fmt.Sprintf("ACTORS-MALOK-PHASE-%s-%d", action, step),
+		Action: action, Scope: "activity", Domain: "malok_phase", Catalog: "blighted-chalice",
+		ExpectedSessionID: "malok-phase-primary", Registry: blightedChaliceShrine, Family: 2,
+		SensorName: "sq_kingpin_boss__knight", BaselineID: "same-owned-boss",
+		DeadlineUnixMilli: time.Now().Add(time.Minute).UnixMilli()}
+	if action == "publish" {
+		request.Field = "/Route/Arguments"
+		request.Value = json.RawMessage(fmt.Sprintf(`[{"Name":3985068258,"Values":[%d,0,0,0]}]`, step))
+	}
+	return request
+}
+
+func malokPhaseCaptured(t *testing.T) (*visualProbeFixture, *Session) {
+	t.Helper()
+	primary := malokPhaseAdmitted(t)
+	fixture := &visualProbeFixture{Registry: primary.server.Registry, Baselines: map[string]visualProbeBaseline{}}
+	_, err := fixture.apply(malokPhaseTestRequest("capture", 0))
+	if err != nil {
+		t.Fatal("actual private capture refused normal admitted primary", err)
+	}
+	return fixture, primary
+}
+
+func TestMalokPhaseActualQueuedControlTreatmentAndRestoration(t *testing.T) {
+	fixture, primary := malokPhaseCaptured(t)
+	before := primary.selectedCore.MissionAuthority[malokPhaseActor].(ActorSensorState)
+	if before.Route == nil || before.Route.Unknown00 != 1 {
+		t.Fatal("ordinary zero constructor did not initialize its nonzero route marker", before.Route)
+	}
+	squad := primary.selectedCore.MissionAuthority[malokPhaseSquad]
+	for index, action := range []string{"publish", "publish", "restore"} {
+		request := malokPhaseTestRequest(action, index)
+		_, err := fixture.apply(request)
+		if err != nil {
+			t.Fatal("actual producer/queue/writer lifecycle refused", index, err)
+		}
+		if !primary.activity.storyApplied["visual-probe/"+request.CaseID] || len(primary.activity.storyPending) != 0 {
+			t.Fatal("whole-write receipt missing")
+		}
+		actor := primary.selectedCore.MissionAuthority[malokPhaseActor].(ActorSensorState)
+		want := float32(0)
+		if index == 1 {
+			want = 1
+		}
+		if actor.Route.Unknown00 != []uint32{1, 2, 3}[index] {
+			t.Fatal("actual writer lost normalized route marker progression", actor.Route.Unknown00)
+		}
+		if actor.Route.Arguments[0].Values != [4]float32{want} || !reflect.DeepEqual(squad, primary.selectedCore.MissionAuthority[malokPhaseSquad]) {
+			t.Fatal("argument or held F1 differs from exact request")
+		}
+		heldBefore, _ := malokPhaseHeldState(before)
+		heldAfter, _ := malokPhaseHeldState(actor)
+		if string(heldBefore) != string(heldAfter) {
+			t.Fatal("actor allocation, route siblings, command or passengers changed")
+		}
+	}
+	if fixture.Baselines["same-owned-boss"].ScalarStep != 3 {
+		t.Fatal("fixed three-leg budget did not complete")
+	}
+	_, err := fixture.apply(malokPhaseTestRequest("publish", 0))
+	if err == nil {
+		t.Fatal("completed baseline allowed another phase publication")
+	}
+}
+
+func TestMalokPhaseRejectsChangedOwnerGenerationRetirementAndHeldSquad(t *testing.T) {
+	changes := map[string]func(*Session){
+		"owner":                func(s *Session) { s.resourceJoin.Identity.CharacterKey++ },
+		"primary-owner":        func(s *Session) { s.selectedCore.PlayerCharacterKey++ },
+		"admission-generation": func(s *Session) { s.resourceJoinGeneration++ },
+		"retired":              func(s *Session) { s.selectedCore.PeerWithdrawn = true },
+		"epoch":                func(s *Session) { s.restorationWire().sensorEpoch++ },
+		"actor-generation": func(s *Session) {
+			actor := s.selectedCore.MissionAuthority[malokPhaseActor].(ActorSensorState)
+			generation := *actor.Generation + 1
+			actor.Generation = &generation
+			s.selectedCore.MissionAuthority[malokPhaseActor] = actor
+		},
+		"held-squad": func(s *Session) {
+			squad := s.selectedCore.MissionAuthority[malokPhaseSquad].(SquadSensorState)
+			squad.DesiredMemberCounts = resourcePointer([]int16{1})
+			s.selectedCore.MissionAuthority[malokPhaseSquad] = squad
+		},
+	}
+	for name, change := range changes {
+		t.Run(name, func(t *testing.T) {
+			fixture, primary := malokPhaseCaptured(t)
+			baseline := fixture.Baselines["same-owned-boss"]
+			guard, err := newMalokPhaseGuard(baseline, baseline.State, []ActorRouteArgument{{Name: malokBossPhaseName}}, time.Now().Add(time.Minute))
+			if err != nil {
+				t.Fatal(err)
+			}
+			change(primary)
+			if err := guard.validateStoryPublication(primary, primary.selectedCore); err == nil {
+				t.Fatal("changed owner/lifetime/sibling authorized the queued command")
+			}
+		})
+	}
+}
+
+func TestMalokPhaseAmbiguousWritePermanentlyBlocksFurtherLegs(t *testing.T) {
+	fixture, primary := malokPhaseCaptured(t)
+	primary.conn.(*storyPartialWriteConn).fail = true
+	_, err := fixture.apply(malokPhaseTestRequest("publish", 0))
+	if err == nil || !fixture.Baselines["same-owned-boss"].ScalarBlocked || len(primary.activity.storyPending) == 0 {
+		t.Fatal("failed transport lost its uncertainty or pending command", err)
+	}
+	primary.conn.(*storyPartialWriteConn).fail = false
+	request := malokPhaseTestRequest("publish", 0)
+	request.CaseID += "-new-case"
+	_, err = fixture.apply(request)
+	if err == nil {
+		t.Fatal("another case ID retried an ambiguous write")
+	}
+}
+
+func TestMalokPhaseActualRequestRejectsForeignSessionAndCounterfactuals(t *testing.T) {
+	primary := malokPhaseAdmitted(t)
+	fixture := &visualProbeFixture{Registry: primary.server.Registry, Baselines: map[string]visualProbeBaseline{}}
+	request := malokPhaseTestRequest("capture", 0)
+	request.ExpectedSessionID = "another-primary"
+	if _, err := fixture.apply(request); err == nil || len(fixture.Baselines) != 0 {
+		t.Fatal("a foreign session request captured an owned baseline")
+	}
+	for _, change := range []func(*visualSemanticsProbeRequest){
+		func(r *visualSemanticsProbeRequest) { r.Action = "setup" },
+		func(r *visualSemanticsProbeRequest) { r.Registry++ },
+		func(r *visualSemanticsProbeRequest) { r.Field = "/Commands" },
+		func(r *visualSemanticsProbeRequest) {
+			r.Value = json.RawMessage(`[{"Name":3985068258,"Values":[2,0,0,0]}]`)
+		},
+		func(r *visualSemanticsProbeRequest) {
+			r.Value = json.RawMessage(`[{"Name":3985068258,"Values":[1,0,1,0]}]`)
+		},
+	} {
+		request := malokPhaseTestRequest("publish", 1)
+		change(&request)
+		if _, err := fixture.apply(request); err == nil || len(fixture.Baselines) != 0 {
+			t.Fatal("a counterfactual request was accepted")
+		}
+	}
+}
+
+func TestMalokPhaseExpiredFrozenBatchCannotEncryptWriteOrRetry(t *testing.T) {
+	fixture, primary := malokPhaseCaptured(t)
+	request := malokPhaseTestRequest("publish", 0)
+	request.DeadlineUnixMilli = time.Now().Add(200 * time.Millisecond).UnixMilli()
+	conn := primary.conn.(*storyPartialWriteConn)
+	conn.fail = true
+	if _, err := fixture.apply(request); err == nil {
+		t.Fatal("partial transport unexpectedly supplied a whole-write receipt")
+	}
+	id := "visual-probe/" + request.CaseID
+	plan := primary.activity.storyPending[id]
+	if plan == nil || len(plan.batches) != 1 || plan.batches[0].receipt.written.Load() {
+		t.Fatal("actual producer did not retain its exact unwritten frozen batch")
+	}
+	guard, ok := plan.batches[0].receipt.guards[0].(malokPhaseGuard)
+	if !ok || guard.Deadline.UnixMilli() != request.DeadlineUnixMilli {
+		t.Fatal("queued receipt lost the request's earlier deadline")
+	}
+	if delay := time.Until(guard.Deadline); delay > 0 {
+		time.Sleep(delay)
+	}
+	conn.fail = false
+	writes := conn.writes
+	nonce := append([]byte(nil), primary.crypto.txNonce...)
+	// Use the real writer on the exact producer-created frozen bytes/receipt.
+	// The expiry must be checked before encryption or any further TCP write.
+	if err := primary.writeMessages(selectedAccountResponseBatch(plan.batches[0].rows)); !errors.Is(err, errStoryPublicationScope) {
+		t.Fatal("actual writer admitted expired frozen bytes", err)
+	}
+	primary.activity.mu.Lock()
+	err := primary.activity.deliverStoryPlan(t.Context(), id, plan)
+	primary.activity.mu.Unlock()
+	if !errors.Is(err, errStoryPublicationScope) {
+		t.Fatal("normal frozen delivery did not preserve the expired request scope", err)
+	}
+	if conn.writes != writes || !bytes.Equal(nonce, primary.crypto.txNonce) ||
+		plan.batches[0].receipt.written.Load() || primary.activity.storyApplied[id] ||
+		!fixture.Baselines[request.BaselineID].ScalarBlocked {
+		t.Fatal("expired batch encrypted, wrote, acquired a receipt or released uncertainty")
+	}
+	request.CaseID += "-new-case"
+	request.DeadlineUnixMilli = time.Now().Add(time.Minute).UnixMilli()
+	if _, err := fixture.apply(request); err == nil || conn.writes != writes {
+		t.Fatal("a fresh case/deadline retried the ambiguous prior publication")
+	}
+}
+
+func TestMalokPhaseGuardRequiresUnexpiredExplicitDeadline(t *testing.T) {
+	fixture, _ := malokPhaseCaptured(t)
+	baseline := fixture.Baselines["same-owned-boss"]
+	arguments := []ActorRouteArgument{{Name: malokBossPhaseName}}
+	for _, deadline := range []time.Time{{}, time.Now().Add(-time.Second)} {
+		if _, err := newMalokPhaseGuard(baseline, baseline.State, arguments, deadline); err == nil {
+			t.Fatal("absent or expired deadline authorized the queued command")
+		}
+	}
+}
+
+func TestMalokPhaseRejectsUnreceiptedMarkerPredecessor(t *testing.T) {
+	fixture, primary := malokPhaseCaptured(t)
+	baseline := fixture.Baselines["same-owned-boss"]
+	actor := primary.selectedCore.MissionAuthority[malokPhaseActor].(ActorSensorState)
+	route := *actor.Route
+	route.Unknown00++
+	actor.Route = &route
+	before, err := json.Marshal(actor)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := newMalokPhaseGuard(baseline, before, []ActorRouteArgument{{Name: malokBossPhaseName}}, time.Now().Add(time.Minute)); err == nil {
+		t.Fatal("unreceipted marker change acquired next private command")
+	}
+}

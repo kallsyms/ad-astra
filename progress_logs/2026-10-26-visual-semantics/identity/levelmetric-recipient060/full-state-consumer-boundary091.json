@@ -1,0 +1,208 @@
+{
+  "id": "F12-direct-full-state-consumer-boundary091",
+  "created_unix": 1793565360.37889,
+  "case_id": "identity::identity.sensor.level",
+  "source_id": "sym_42106f13fb8a958a6c0fedf0",
+  "status": "New concrete full-state use paths qualified; LevelMetric-specific consumer remains unresolved. No grade/classification change.",
+  "proof": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/full-state-caller-spans091.json",
+    "bytes": 10915,
+    "sha256": "3e4ed3a3d3e8891ae1572b0537bdde064176cfb068cd3dcc55a9634f569bb3b7"
+  },
+  "constructor_binding": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/incident-receiver-source089.json",
+    "bytes": 5388,
+    "sha256": "6f7fffb1c7776305d60372721fec13c6ec4b70d0fdc5c8aea89a7a3d9d7343f9"
+  },
+  "direct_getter_calls": {
+    "calls": [
+      {
+        "address": "0015833c",
+        "file_offset": "0014833c",
+        "target": "00158234",
+        "word": "4bfffef9",
+        "link": true
+      },
+      {
+        "address": "00270c68",
+        "file_offset": "00260c68",
+        "target": "00158234",
+        "word": "4bee75cd",
+        "link": true
+      },
+      {
+        "address": "00270d28",
+        "file_offset": "00260d28",
+        "target": "00158234",
+        "word": "4bee750d",
+        "link": true
+      },
+      {
+        "address": "0037d53c",
+        "file_offset": "0036d53c",
+        "target": "00270b18",
+        "word": "4bef35dd",
+        "link": true
+      },
+      {
+        "address": "003917b4",
+        "file_offset": "003817b4",
+        "target": "00158234",
+        "word": "4bdc6a81",
+        "link": true
+      },
+      {
+        "address": "003a3a38",
+        "file_offset": "00393a38",
+        "target": "00158234",
+        "word": "4bdb47fd",
+        "link": true
+      },
+      {
+        "address": "00463724",
+        "file_offset": "00453724",
+        "target": "00270b18",
+        "word": "4be0d3f5",
+        "link": true
+      },
+      {
+        "address": "00463adc",
+        "file_offset": "00453adc",
+        "target": "00270b18",
+        "word": "4be0d03d",
+        "link": true
+      },
+      {
+        "address": "005ae1a8",
+        "file_offset": "0059e1a8",
+        "target": "00270b18",
+        "word": "4bcc2971",
+        "link": true
+      },
+      {
+        "address": "005ae408",
+        "file_offset": "0059e408",
+        "target": "00270b18",
+        "word": "4bcc2711",
+        "link": true
+      },
+      {
+        "address": "005ae458",
+        "file_offset": "0059e458",
+        "target": "00270b18",
+        "word": "4bcc26c1",
+        "link": true
+      },
+      {
+        "address": "005ae490",
+        "file_offset": "0059e490",
+        "target": "00270b18",
+        "word": "4bcc2689",
+        "link": true
+      },
+      {
+        "address": "005ae498",
+        "file_offset": "0059e498",
+        "target": "00270c28",
+        "word": "4bcc2791",
+        "link": true
+      },
+      {
+        "address": "005ae4c8",
+        "file_offset": "0059e4c8",
+        "target": "00270b18",
+        "word": "4bcc2651",
+        "link": true
+      },
+      {
+        "address": "00c329b4",
+        "file_offset": "00c229b4",
+        "target": "00270b18",
+        "word": "4b63e165",
+        "link": true
+      },
+      {
+        "address": "00c85aec",
+        "file_offset": "00c75aec",
+        "target": "00270b18",
+        "word": "4b5eb02d",
+        "link": true
+      },
+      {
+        "address": "00e5b34c",
+        "file_offset": "00e4b34c",
+        "target": "00158234",
+        "word": "4b2fcee9",
+        "link": true
+      }
+    ],
+    "aligned_literals": [
+      {
+        "target": "00270c28",
+        "VA": "01850808",
+        "file_offset": "01840808"
+      }
+    ]
+  },
+  "datum_wrapper_calls": {
+    "calls": [
+      {
+        "address": "0036046c",
+        "file_offset": "0035046c",
+        "target": "00158304",
+        "word": "4bdf7e99",
+        "link": true
+      },
+      {
+        "address": "003a4270",
+        "file_offset": "00394270",
+        "target": "00158304",
+        "word": "4bdb4095",
+        "link": true
+      },
+      {
+        "address": "003a428c",
+        "file_offset": "0039428c",
+        "target": "00158304",
+        "word": "4bdb4079",
+        "link": true
+      },
+      {
+        "address": "003a897c",
+        "file_offset": "0039897c",
+        "target": "00158304",
+        "word": "4bdaf989",
+        "link": true
+      },
+      {
+        "address": "005ae294",
+        "file_offset": "0059e294",
+        "target": "00270cd0",
+        "word": "4bcc2a3d",
+        "link": true
+      },
+      {
+        "address": "005ae39c",
+        "file_offset": "0059e39c",
+        "target": "00270cd0",
+        "word": "4bcc2935",
+        "link": true
+      }
+    ],
+    "aligned_literals": []
+  },
+  "findings": [
+    "Exact directed raw PPC scan identifies six direct calls of selected-full-state helper00158234.00158304 is a datum-handle wrapper returning that same pointer and has four direct calls. This is a positive finite caller inventory for these exact symbols, not all possible field access or global-unusedness proof.",
+    "The retained direct consumers read ContentOrdinal+0 and Core bytes+8/+9/+a/+b/+c, or return/cache the full pointer.003a3a38 reads+a into Results builder+116.003a4270/428c and003a897c test+9/+a.00e5b34c retains the pointer and copies+b/+c into its row. None of those exact retained field operations reads LevelMetric+34. No name or grade is assigned to those Core flags here.",
+    "New exact typed-context join:00463710 installs013e70e0,00270b18 binds the player key, and00463760 passes this context as argument4 to00464e14.00465014 invokes that context slot8, which is01850808/00270c28\u219200158234. It copies only full-state+b/+c to output+30/+31. This is an actual qualified full-state consumer, but not a LevelMetric consumer.",
+    "Separately00463adc constructs the same typed context then passes it to0026bea0.0026c020 calls slot8 and copies+a/+b/+c into output+20/+21/+22. It does not copy the whole full-state object or scalar+34. Do not infer generic serialization of LevelMetric from this context-copy route.",
+    "Cached-context00270cd0 stores a selected full-state pointer at context+8. Its two direct callers005ae294/005ae39c proceed through0026a544\u21920026a00c, the already-reviewed five-kind predicate evaluator. This does not supersede the old predicate-specific exclusion or invent a new metric leaf.",
+    "009 generic incident serializer still lacks its own exact player-context argument/type join. The newly qualified typed copies are different concrete paths, not an alias for009."
+  ],
+  "remaining": "Receiver089 can be read once at an ordinary primary boundary under LLVM without tracing. A true scalar+34 reader or exact metadata-driven scalar access remains needed before a causal field contrast. The old public API probe005ae46c is narrower than all full-state use; a zero there would remain bounded absence only.",
+  "limits": [
+    "No global-unusedness claim, supported-field relabel, wrapper/alias promotion, code change, runtime/control/trace attempt or grade.",
+    "Selected state may be received authority or local sensed buffer; both remain explicitly guarded. World/XP-bar/Team/Core-flag observations do not fill this scalar recipient gap.",
+    "No new boot or unsupported LLVM PC seam. Root-approved optional receiver read must not delay P12."
+  ]
+}

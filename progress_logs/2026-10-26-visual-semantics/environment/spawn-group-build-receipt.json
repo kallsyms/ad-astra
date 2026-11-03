@@ -1,0 +1,173 @@
+{
+  "source": "/tmp/d1-visual-semantics-20261026/environment-spawn-source",
+  "baseline_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "baseline_manifest_sha256": "a6c52112a6d1f97cce767adb287ec0b5f8e60fb0ca2d3f8be9867149290f3985",
+  "archive_sha256": "71bf5c665205439c8e6a76f5f939e146a218753a1150ad28ec2ddf7d28d885c5",
+  "baseline_files_exactly_verified": 3489,
+  "helper_source": "v2/cmd/environment-crota-spawn-fixture/main.go",
+  "helper_sha256": "9e2814f4758c168def348b1eef831fbf5b2cfb6193a64a64ccfa409c7279f074",
+  "patch_sha256": "cecd7f90cf88a15ee38926eaa27fa9068146000ee13b93580f3e8be3c05de85a",
+  "serving_file": "v2/internal/bap/crotas_end.go",
+  "A_source_sha256": "eeb62d0a8bb06b079dc9c40d475321a8fab7807ed27566dfafc10a2c32e6b136",
+  "B_source_sha256": "2191304c74e71e2cf53475d632961e443080eb962f48cb50ea2c72100ab2b713",
+  "go": "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+  "gomaxprocs": 2,
+  "parallelism": 2,
+  "no_launch_or_helper_execution": true,
+  "steps": [
+    {
+      "name": "A-full-shared-slice",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-json",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^TestCrotasSharedSliceRetainsEncounterSpawnAcrossRetry$",
+        "-count=1"
+      ],
+      "exit": 0,
+      "seconds": 47.819,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-build-001/A-full-shared-slice.log",
+      "log_sha256": "dbcc2c8bfe7cf62aa3fba32582d72eb88ce84bc38c7c02eeffe87b5e14d5010c",
+      "passed_tests": [
+        "TestCrotasSharedSliceRetainsEncounterSpawnAcrossRetry",
+        "TestCrotasSharedSliceRetainsEncounterSpawnAcrossRetry/council",
+        "TestCrotasSharedSliceRetainsEncounterSpawnAcrossRetry/finale",
+        "TestCrotasSharedSliceRetainsEncounterSpawnAcrossRetry/hall"
+      ],
+      "failed_tests": []
+    },
+    {
+      "name": "apply-reviewed-serving-patch",
+      "command": [
+        "patch",
+        "-p1",
+        "--batch",
+        "--forward",
+        "-i",
+        "/tmp/d1-visual-semantics-20261026/spawn-group-variant.patch"
+      ],
+      "exit": 0,
+      "seconds": 0.108,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-build-001/apply-reviewed-serving-patch.log",
+      "log_sha256": "6875ceaffba60c447e74a117f2ff6db2248233c28c9e1ad18cd7b4c66d7bf000"
+    },
+    {
+      "name": "B-checkpoint-admission",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-json",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestEarnedDirectorCheckpointControlsInitialAdmission|TestCrotasCheckpointUsesRaidRosterAndFreshAuthority|TestCrotasSoloRecoveryRequiresAdmittedMembership|TestCrotasReconnectAcceptsFreshObservationsWithoutResettingProgress|TestCheckpointWithoutNamedSpawnPreservesDefault)$",
+        "-count=1"
+      ],
+      "exit": 0,
+      "seconds": 45.766,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-build-001/B-checkpoint-admission.log",
+      "log_sha256": "4d5e83d1278979e27da4b70edf8205dcaef4d97bd956a7813b4512bf4ad25e8a",
+      "passed_tests": [
+        "TestCheckpointWithoutNamedSpawnPreservesDefault",
+        "TestCrotasCheckpointUsesRaidRosterAndFreshAuthority",
+        "TestCrotasReconnectAcceptsFreshObservationsWithoutResettingProgress",
+        "TestCrotasSoloRecoveryRequiresAdmittedMembership",
+        "TestCrotasSoloRecoveryRequiresAdmittedMembership/connected_peer",
+        "TestCrotasSoloRecoveryRequiresAdmittedMembership/foreign_identity",
+        "TestCrotasSoloRecoveryRequiresAdmittedMembership/not_admitted",
+        "TestCrotasSoloRecoveryRequiresAdmittedMembership/old_launch",
+        "TestCrotasSoloRecoveryRequiresAdmittedMembership/pending_reservation",
+        "TestCrotasSoloRecoveryRequiresAdmittedMembership/reported_peer",
+        "TestCrotasSoloRecoveryRequiresAdmittedMembership/solo_without_strike_search",
+        "TestCrotasSoloRecoveryRequiresAdmittedMembership/unknown_membership",
+        "TestEarnedDirectorCheckpointControlsInitialAdmission",
+        "TestEarnedDirectorCheckpointControlsInitialAdmission/-1",
+        "TestEarnedDirectorCheckpointControlsInitialAdmission/0",
+        "TestEarnedDirectorCheckpointControlsInitialAdmission/1",
+        "TestEarnedDirectorCheckpointControlsInitialAdmission/2",
+        "TestEarnedDirectorCheckpointControlsInitialAdmission/3",
+        "TestEarnedDirectorCheckpointControlsInitialAdmission/4",
+        "TestEarnedDirectorCheckpointControlsInitialAdmission/5"
+      ],
+      "failed_tests": []
+    },
+    {
+      "name": "B-unchanged-hall-finale",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-json",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^TestCrotasSharedSliceRetainsEncounterSpawnAcrossRetry$/(hall|finale)$",
+        "-count=1"
+      ],
+      "exit": 0,
+      "seconds": 4.413,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-build-001/B-unchanged-hall-finale.log",
+      "log_sha256": "971bc78c99fe1a205727b85d78f98616cd7326fb65a3ea41f2b7417d66ffa26f",
+      "passed_tests": [
+        "TestCrotasSharedSliceRetainsEncounterSpawnAcrossRetry",
+        "TestCrotasSharedSliceRetainsEncounterSpawnAcrossRetry/finale",
+        "TestCrotasSharedSliceRetainsEncounterSpawnAcrossRetry/hall"
+      ],
+      "failed_tests": []
+    },
+    {
+      "name": "build-server-B",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/home/nickgregory/d1-visual-semantics-20261026/environment/bin/d1-v2-server-environment-spawn-hall",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit": 0,
+      "seconds": 15.912,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-build-001/build-server-B.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "build-offline-helper",
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/home/nickgregory/d1-visual-semantics-20261026/environment/bin/environment-crota-spawn-fixture",
+        "./v2/cmd/environment-crota-spawn-fixture"
+      ],
+      "exit": 0,
+      "seconds": 1.597,
+      "log": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-build-001/build-offline-helper.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "status": "passed",
+  "source_manifest": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/spawn-group-build-001/source-manifest.json",
+  "source_manifest_sha256": "5211f716fbb76d45c84e408abf43cfae6466f81a9ec399e31fd28d8b981ed7d4",
+  "serving_delta_files": [
+    "v2/internal/bap/crotas_end.go"
+  ],
+  "additional_nonserving_source_files": [
+    "v2/cmd/environment-crota-spawn-fixture/main.go"
+  ],
+  "intentional_test_limit": "Production Council expected hash differs intentionally in B; its assertion was not edited. A passed the full original test; B only ran unchanged hall/finale subcases.",
+  "source_unchanged_during_build": true,
+  "binary": "/home/nickgregory/d1-visual-semantics-20261026/environment/bin/d1-v2-server-environment-spawn-hall",
+  "binary_sha256": "b354281636ea186f3b8a4fc9d4bdd1047cf46e12276dc9f5de8ec8e57e79c0bb",
+  "binary_bytes": 162468908,
+  "helper_binary": "/home/nickgregory/d1-visual-semantics-20261026/environment/bin/environment-crota-spawn-fixture",
+  "helper_binary_sha256": "53f592ce7bea655a1350824924783a5c15c4414b91c737f15efbf87083fe0c96",
+  "helper_binary_bytes": 45201835
+}

@@ -1,0 +1,73 @@
+{
+  "id": "actor116-preservation113",
+  "host": "epyc2",
+  "real_NAS": "192.168.1.8:/mnt/Tank/srv on /mnt/srv nfs",
+  "archives": [
+    {
+      "archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/f4-immediate001/closed113/selected-runtime113.tar.gz",
+      "bytes": 13309337,
+      "sha256": "1fbf0a5553b380d204e8496a1be9fd1a2215d71fa13f10f6d4654cd8fced08fd",
+      "members": 114,
+      "all_members_reread_verified": true,
+      "mount": "192.168.1.8:/mnt/Tank/srv on /mnt/srv nfs",
+      "excluded": "DB/profile/config/credentials/full trace/full native logs/game or emulator binaries"
+    },
+    {
+      "archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/f4-immediate001/closed113/private-source009.tar.gz",
+      "bytes": 20302313,
+      "sha256": "8a5c396fb70e478f50f6e8275ede1a29e4c4107661db643a099e4d70df868f5c",
+      "source_files": 2575,
+      "manifest_sha256": "1021656b64523eea040a8b2ae6f8e2f8b0a55b6a8375723c6a051c3e9fbe4015",
+      "source_digest": "6d747a7222ddd2a295e722434e80fbe62419d0c4cbe3f9bff563be3f8c4b0049",
+      "all_members_NAS_reread_verified": true,
+      "excludes": "External fixture symlink roots, prepared/runtime DB, credentials, media, game/emulator binaries and serving binary.",
+      "mount": "192.168.1.8:/mnt/Tank/srv on /mnt/srv nfs"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/f4-immediate-caller-review204.json",
+      "bytes": 7209,
+      "sha256": "274427541e081442617330e682dbfc7708cac16f8680075860a3eab844c53654"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/actual-proof112.json",
+      "bytes": 14065,
+      "sha256": "586034e0d27c8e5f55dad86705c50e7738f467ba23095f6078c0bcf92999d741"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/actual112/runtime-NAS-reread113.json",
+      "bytes": 436,
+      "sha256": "2268dc8c23f92f9269697680c8408dc9126e5c4b04dc7df37ef62f4e5ffa72d6"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/actual112/source-NAS-reread113.json",
+      "bytes": 652,
+      "sha256": "28898d27b2d5f800a0b7aa99cf3edf444b6f817d0af0d1a693ed6829b19483bd"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/source009/visual_device_immediate_fixture.go.txt",
+      "bytes": 5792,
+      "sha256": "87c74b5a476c1be43549afa16f37854fc3b585c9843599b44d6ebcc396d48b2e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/source009/visual_device_immediate_publisher.go.txt",
+      "bytes": 9714,
+      "sha256": "9788c3062236f59e37fab94412228dc9e42de9b1e20884170fd5c826025409f1"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/source009/visual_device_immediate_test.go.txt",
+      "bytes": 14420,
+      "sha256": "26853b5c5daa36c3fe100ec53d4853f02f079a2ed97c717be1f9f7948e86bf54"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/source009/visual_semantics_probe_fixture.go.txt",
+      "bytes": 16962,
+      "sha256": "e8e857b20aa82977cede0f0eab580f3aeba9b2172d66e404a37adada3f234c5a"
+    }
+  ],
+  "original_runtime_data_untouched": true,
+  "DB_profile_credentials_whole_trace_game_binaries_excluded": true,
+  "source_external_fixture_links_excluded": true,
+  "acceptance": "root422 exact116 only; archives add preservation, no new observation/grade/claim"
+}

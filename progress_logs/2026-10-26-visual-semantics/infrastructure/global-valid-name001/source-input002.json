@@ -1,0 +1,37 @@
+{
+  "id": "global-unknown60-effective-input002",
+  "base_remote": "/tmp/d1-tower-public-host-policy014/plain014",
+  "base_manifest_remote": "/tmp/d1-tower-public-host-policy014/effective-source014.json",
+  "base_manifest_sha256": "3074828ce2711e083b4ddd6e0e2cf404e4a3b1e3daac3a1443d1a17b4cb25263",
+  "selected": [
+    {
+      "path": "v2/internal/bap/global_activity_state.go",
+      "bytes": 8868,
+      "sha256": "9f3d42d9b7e551d0a61771d1ef07e6671754016cd596ef48b5ae705168969c24",
+      "before_sha256": "d714adeab5fbfa0770f8aed451d45dbf70b5b29e03bd6e5ce91ce5dd89412edb",
+      "mechanical_reverse_exact": true
+    },
+    {
+      "path": "v2/internal/bap/activity_global_definition.go",
+      "bytes": 5775,
+      "sha256": "df583828d5cf0363243ad0ecd6fed9d3cd922a2cd398870ab1465c8e6d886891",
+      "before_sha256": "c0aee94a205ce90013492cee0785ece936c60eb97c8ee633232b6d8c4482db21",
+      "mechanical_reverse_exact": true
+    },
+    {
+      "path": "v2/internal/bap/global_activity_unknown60_test.go",
+      "bytes": 2217,
+      "sha256": "50991ec01985c4929111f8571e79f57ee23179a641999403efc7bdd82cae671a",
+      "before_sha256": null
+    },
+    {
+      "path": "v2/internal/bap/testdata/global-activity-unknown60-native.json",
+      "bytes": 992,
+      "sha256": "e2248b97e2af4f3f46b8a9479d6690eac72f13cba0151fe970360f544401c240",
+      "before_sha256": null
+    }
+  ],
+  "patch_sha256": "3cb19dedde62d6ee939bc606674cf08c05dbd2f9032ad4fe91706e942a3902e9",
+  "scope": "Two existing Go files mechanically renamed, one new compatibility test and one exact original native fixture. Actor087/current unrelated deltas are excluded from this isolated baseline.",
+  "delta_from001": "Fixture provenance now explicitly identifies original GENERATED-server Council003 S01 and no retail/hardware/Boolean-semantics claim; two test diagnostics use retained/encoded wording. Go behavior unchanged."
+}

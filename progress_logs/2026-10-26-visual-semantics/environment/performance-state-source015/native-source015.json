@@ -1,0 +1,111 @@
+{
+  "status": "finite State producer followup; metadata-slot candidate rejected by exact supplier join; no new runtime/acceptance",
+  "original_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "AI_component": {
+    "tag": "80fe78e4",
+    "sha256": "1ab7b4b13aac6e8915c16bca23dee780e7e253a8919d7699b7e76a8462c08e90",
+    "second_reference_offset": 2248,
+    "definition_row": 3148,
+    "requested_interface": "808013c5",
+    "GUID": "003fb130"
+  },
+  "actual_supplier": {
+    "guid": "003fb130",
+    "hash_bucket": 110,
+    "export_index": 0,
+    "offset": 11520,
+    "unknown_00": 0,
+    "runtime_offset": 0,
+    "unknown_08": 0,
+    "native_class_reference": "8080276f",
+    "component_resource": "816e246c",
+    "definition_view_offset": 1168,
+    "interface_metadata": "809de8ad"
+  },
+  "metadata": {
+    "path": "extraction015.json",
+    "sha256": "56992a816e9dee2e3aefe30fe0d817dbdd4199e9269aca7857612bd15e499fbb",
+    "row_offset": 160,
+    "class_schema": "8080276f",
+    "native_ordinal": 14,
+    "method_table": "01372900",
+    "OPD": "01856c68",
+    "code": "003b13d8"
+  },
+  "rejected_shortcut": "0095d5c0 reads member pair98/9c, but its two direct callers obtain AI context+80 -> component+868 ->808013c5/809de8ad, not the task-child808023e6/809de51f. Same metadata byte offset is insufficient to identify a status producer.",
+  "direct_callers": [
+    "00230d0c",
+    "0023b55c"
+  ],
+  "concrete_status_contract": "Existing056: exact task-child00cac0d0 tests selected active entry and supplied hash-list membership;00cac158 copies count and four hashes. The producer reaching that child method is still unqualified.",
+  "hash_phase": "9a5f60c9 readable phase and producer remain unqualified; absence from inspected exact resources is not an unsupported-state finding.",
+  "runtime014": "Task18 active with empty list/false predicate/ack0 in samples before target flags/owner guard refusal; visible escape accepted only for Task/wholeCommand by root370/371.",
+  "spans": [
+    {
+      "role": "second_interface_copy",
+      "start": "0021b748",
+      "stop_exclusive": "0021b780",
+      "bytes": 56,
+      "raw_hex": "4800449d80830000909e008080830004909e008480830008909e00888083000c909e008c80830010909e00908083001463a30000909e0094",
+      "sha256": "d6d9d59199626665df1e891b1c3cf8e042255bb801fb8d535f34a68d91915601",
+      "boot_equal": true
+    },
+    {
+      "role": "second_interface_getter",
+      "start": "0021fbe4",
+      "stop_exclusive": "0021fbec",
+      "bytes": 8,
+      "raw_hex": "306308684e800020",
+      "sha256": "3ca43992d11ee54436f7b254eadffb39847a4c6eba9cc8697276aefb8fd8bb8b",
+      "boot_equal": true
+    },
+    {
+      "role": "second_context_getter",
+      "start": "0021bd14",
+      "stop_exclusive": "0021bd48",
+      "bytes": 52,
+      "raw_hex": "80a4008080c4008490a3000080a4008890c3000480c4008c90a3000880a4009090c3000c8084009490a30010908300144e800020",
+      "sha256": "62a88c7ba1473d9c7e38d2e5634f665eeec0a8ef42544fc8f925158a25bac1f3",
+      "boot_equal": true
+    },
+    {
+      "role": "metadata98_dispatch",
+      "start": "0095d5c0",
+      "stop_exclusive": "0095d62c",
+      "bytes": 108,
+      "raw_hex": "f821ff917c0802a6f80100808103000080630004812800107d08481479090020810900988129009c550a07fe7c6348142c0a00007863002041820018812300007d094014790800203108ffff81080000810800007d0903a64e9e0421e80100807c0803a6382100704e800020",
+      "sha256": "fed86f60a1bd3b63174d22c7f8e04bd690ed3fdc30e5f869da82631f90239536",
+      "boot_equal": true
+    },
+    {
+      "role": "actual_provider_method",
+      "start": "003b13d8",
+      "stop_exclusive": "003b1500",
+      "bytes": 296,
+      "raw_hex": "7c0802a6489e7635f821ff61f80100b03d000189806302cc60ff00007c696e70546304fe552a74be81086d5060de0000614a03ff7d4948388108000055293032609c00007d08481460bd00007908002080e800307c6339d680e80010808800347c6718147866002080a600087ca420387c64181078630020306308104bc7a70d3b600000607a00003880ffff63a30000937c0000909c00044bda9c4d887a03f17c6307743063ffff2c03000040820070337a0280636300004be6f909c0230000d03d0000c0230004d03d0004c0230008d03d00088083000c63630000909d000c4be518a1907e0000636300004be6f8f580830000909c000080830004307a02d0909c00044be70fc53063fffc3b6000017c6300345463dffe987f000063630000382100a0489e7564",
+      "sha256": "c6eb5564c96468cc23ef828cd0932f7518b9398edd6a9088a4f5b1f75a7d787c",
+      "boot_equal": true
+    },
+    {
+      "role": "caller1",
+      "start": "00230be8",
+      "stop_exclusive": "00230d18",
+      "bytes": 304,
+      "raw_hex": "7c0802a648b67e29f821ff31f80100e03d0001a260de00003108e160546304fe60ff0000609d000060bc000080c8000c3f6001897cc331d680e80008306100887c873014788400204bfeb0e580610090388000007c656e70546304fe54a674be9881008460c403ff80db6d507c8428385484303280a600007c85201480a10094788400207ca86e70550974be80e40030612903ff7c6339d680e40010808400347c6718147867002080e700087ce4203854a704fe7c6418107d2440389061007054833032808600007c64181480810098786300208101009c80c300307cc731d680e30010812300347ce7301463c6000078ea002030610070814a000890a100787d4948389081007c7ca93810910100807ce5201463a400006385000090e1007463e700004872c8b5382100d048b67d50",
+      "sha256": "81c32591efe14d4b109ef7b1a9d0d1f7a5f5668bacd8a07e8aba8884270b20a0",
+      "boot_equal": true
+    },
+    {
+      "role": "caller2",
+      "start": "0023b400",
+      "stop_exclusive": "0023b560",
+      "bytes": 352,
+      "raw_hex": "7c0802a648b5d615f821fec1f8010150380101007fc001ce300000107fe001ce3ca001a2d02100f0546304fe30a5e1601040038c380000f0609f000080c5000c7c6331d680a500087fe100ce7fa5181413e0fa8c7bbd002033dd26f0807d26f82c0300004182022c3b80000038a0ffff306100d463a40000938100a490a100a84bfe0895806100dc3c8001899b8100d07c656e70546304fe54a674be80846d5060c603ff7cc5283880c4000054a530327ca6281480c100e078a500207cc86e70550974be80e50030612903ff7c6339d680e5001080a500347c6718147867002080e700087ce528387d2740387c65181054e53032906100bc8064000054c404fe7c63281480a100e47863002080e100e8810300307c8441d681030010812300347d082014308100a4790a0020306100bc814a000890c100c47d49483890a100c87cc9401090e100cc7ce6281430a100ac30c100a090e100c030e100ec48722065",
+      "sha256": "1d733050f3291e8cd717eec1147c777ee37fc2e57eec61c1b3a762d97314dfa6",
+      "boot_equal": true
+    }
+  ],
+  "no_production_or_State_inventory_changes": true,
+  "no_GPU_or_new_field_action": true
+}

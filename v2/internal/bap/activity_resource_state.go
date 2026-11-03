@@ -38,14 +38,15 @@ func (s *Session) selectedAccountStreamRole() SelectedAccountStreamRole {
 
 // activityResourceState tracks a selected activity, not a history of requests.
 // Selection retires the preceding admission. Preparation attaches live service
-// credentials. Readiness belongs to participation; the activity edge is published
-// by the completed mission, not by readiness (May28 and June16 captures).
+// credentials. The participation final byte is separate; the activity edge is
+// published by the completed mission (May 28 and June 16 captures).
 type activityResourceState struct {
 	// RequestedActivity is the primary lease's client intent for this generation.
 	// Retaining it does not itself authorize or load a saved checkpoint.
 	RequestedActivity        *ActivityDescriptor
 	Selection                DirectorSelection
 	Generation               uint64
+	CharacterDeselected      bool // Change-character tombstone; permits only receipted departure cleanup.
 	Activity                 bapwire.ActivitySelection
 	Prepared                 bool
 	AdmissionToken           uint64
@@ -78,6 +79,7 @@ func (s *activityResourceState) selectActivity(selection DirectorSelection) (boo
 		return false, nil
 	}
 	s.Selection, s.Activity = selection, activity
+	s.CharacterDeselected = false
 	s.RequestedActivity = nil
 	s.Generation++
 	s.Prepared = false
@@ -119,13 +121,16 @@ func (s *Session) currentResourceActivity() (bapwire.ActivitySelection, uint64) 
 	return s.resourceActivity.Activity, s.resourceActivity.Generation
 }
 
+// resourceClockDelta publishes our source policy into unresolved wire fields:
+// +08 gets server elapsed at 8 Hz, +0c gets character-selection elapsed at 4 Hz,
+// and +10 gets uint32 Unix seconds widened to uint64. Native units are unqualified.
 func (s *Session) resourceClockDelta(now time.Time) bapwire.SelectedActivityDelta {
 	ticks := sessionResourceClocks{Unix: uint32(now.Unix())}
 	if s.server != nil && s.server.Registry != nil {
 		ticks = s.server.Registry.sessionResourceClocks(now, s.registryAccountID())
 	}
 	return bapwire.SelectedActivityDelta{
-		Times:    &bapwire.ActivityTimes{GlobalTicks: resourcePointer(int32(ticks.GlobalTicks)), SelectedTicks: resourcePointer(int32(ticks.SelectedTicks)), UnixTime: resourcePointer(uint64(ticks.Unix))},
+		Times:    &bapwire.ActivityTimes{Unknown08: resourcePointer(int32(ticks.GlobalTicks)), Unknown0C: resourcePointer(int32(ticks.SelectedTicks)), Unknown10: resourcePointer(uint64(ticks.Unix))},
 		WallTime: resourcePointer(uint64(ticks.Unix)),
 	}
 }
@@ -217,7 +222,7 @@ func (s *Session) publishResourceSelection(ctx context.Context, selection Direct
 	}
 	s.mu.Lock()
 	s.resourceActivity = proposed
-	s.participationRoster.Ready = nil
+	s.participationRoster.Unknown3D9 = nil
 	s.mu.Unlock()
 	if s.server != nil {
 		s.server.Registry.retirePeerPublication(s.registryAccountID())
@@ -333,7 +338,7 @@ func (s *Session) observeResourceJoin(ctx context.Context, payload []byte) error
 	main.mu.Lock()
 	newAdmission := role == SelectedAccountPrimaryStream && main.resourceActivity.admit(generation, join.ServiceToken, join.Identity.ConnectionIdentity)
 	if newAdmission {
-		main.participationRoster.Ready = nil
+		main.participationRoster.Unknown3D9 = nil
 	}
 	main.mu.Unlock()
 	if newAdmission {

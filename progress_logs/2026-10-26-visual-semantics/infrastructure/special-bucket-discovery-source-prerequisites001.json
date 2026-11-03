@@ -1,0 +1,58 @@
+{
+  "id": "special-bucket-discovery-source-prerequisites001",
+  "status": "Source-only exact prerequisite and typed writer; runtime controls remain equipment-owned.",
+  "ui_row": {
+    "table": "80a5f21e/80803480",
+    "source_sha256_from_existing_pin": "590d60d54322d9f72c85c2b01f7a11ef074a745401549bd52fc16ad35b928985",
+    "index": 10,
+    "offset": "00000228",
+    "raw_hex": "92f16ad90035000052eef1b60035000000f59e2900000000ffffffff000000010000057809ca0000003500005d4eabab07000000",
+    "bucket_hash": 2465295065,
+    "equipment_slot": 7,
+    "runtime_flag": 2506,
+    "runtime_flag_hex": "09ca",
+    "title_hash": "52eef1b6",
+    "description_hash": "00f59e29",
+    "locked_message_hash": "5d4eabab"
+  },
+  "independent_original_text": {
+    "container": "80a5843c",
+    "english": "80a5e3bc",
+    "container_sha256": "e2f591912488d5113f61cfbe7b03eebc3224cd1553cc42952c1f7033b98bca1d",
+    "english_sha256": "f18020a0e39b4ece3e6059303b4ec6148bdd87dc222adae433bc941e986c7934",
+    "decoded": {
+      "52eef1b6": "Special Weapons",
+      "00f59e29": "Shotguns, fusion rifles, and sniper rifles.",
+      "5d4eabab": "You have not yet found a Special Weapon."
+    }
+  },
+  "discovery_namespace": {
+    "source_slot": 616,
+    "public_hash": "abd23e19",
+    "native_runtime_id": 2506,
+    "source": "InventoryDiscoveryFlag(BucketHashes[\"special\"]) /DefinitionByRuntimeID /unlock_flags_generated.go entry616"
+  },
+  "existing_typed_writer": {
+    "public_method": "db.Store.UpdateCharacterUnlockFlag(ctx,cid,616,&investment.LegacyHistoryTrue)",
+    "compatibility_value": 7,
+    "native_effective_value": 3,
+    "native_value_name": "investment.HistoryTrue",
+    "decoder": "investment.StoredCharacterHistory composes native_history with explicit legacy overrides using value>>1; override wins.",
+    "restore": "Use returned previous override (nil means delete) through the same method; retain exact owned progression snapshot and compare restoration."
+  },
+  "publication": {
+    "existing_builder": "bap.BuildQuestInventoryUpdate(ctx,store,cid,sequence,nil,false)",
+    "purpose": "Normal current inventory/progression/history publication without login/activity initialization; nativeValuesUpdated=false and no retired keys.",
+    "important_boundary": "BuildAPIInventoryUpdate alone strips history; persisting the flag and sending only that ordinary API inventory delta cannot deliver the discovery change. Source-qualified next character projection/relog also applies it, but equipment owns route choice."
+  },
+  "ordinary_earned_discovery_writers": [
+    "repairImportedHistoryTx for its genuine imported/unrepaired profile branch",
+    "DeliverActivityAward ->completeNativeHistoryTx for committed delivered inventory"
+  ],
+  "limits": [
+    "Known UI text says not yet found a Special Weapon; no level requirement is inferred.",
+    "Direct diagnostic Grant is not assumed to perform discovery.",
+    "Exact Special616 only, no flag/mask sweep or global profile edit.",
+    "No native runtime probe, screenshot or prerequisite write by infrastructure."
+  ]
+}

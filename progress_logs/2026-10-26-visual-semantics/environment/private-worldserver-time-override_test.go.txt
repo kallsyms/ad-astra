@@ -1,0 +1,116 @@
+// Private isolated trial tests only; fixture is an independent hardware S01.
+package bap
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"testing"
+)
+
+func environmentTrialFixtureInput(t *testing.T) (SelectedAccountResponse, environmentTrialWorldTimeFixture) {
+	t.Helper()
+	data, err := os.ReadFile("/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/private-world-time/bit-controls.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var capture struct {
+		BodyHex string `json:"body_hex"`
+	}
+	if err := json.Unmarshal(data, &capture); err != nil {
+		t.Fatal(err)
+	}
+	body, err := hex.DecodeString(capture.BodyHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	response := NewSelectedAccountResponse([8]byte{1, 2, 3, 4, 5, 6, 7, 8}, SAGlobalActivityState, body)
+	digest := sha256.Sum256(response.ServiceToken[:])
+	target := uint64(1780985934 + 60)
+	fixture := environmentTrialWorldTimeFixture{
+		Case:                     "hardware-plus60",
+		ServiceTokenSHA256:       hex.EncodeToString(digest[:]),
+		ExpectedActivityIndex:    1,
+		ExpectedInsertionPoint:   24,
+		ExpectedResourceChecksum: 0xdf967705,
+		ExpectedCachedWorldTime:  1780985934,
+		WorldServerTime:          &target,
+	}
+	return response, fixture
+}
+
+func environmentTrialFixtureBytes(t *testing.T, fixture environmentTrialWorldTimeFixture) []byte {
+	t.Helper()
+	data, err := json.Marshal(fixture)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
+}
+
+func TestEnvironmentTrialWorldTimeSingleFieldControl(t *testing.T) {
+	response, fixture := environmentTrialFixtureInput(t)
+	original := append([]byte(nil), response.Body...)
+	changed := environmentTrialApplyWorldTimeFixture(response, environmentTrialFixtureBytes(t, fixture))
+	if !bytes.Equal(response.Body, original) {
+		t.Fatal("source cache changed")
+	}
+	if len(changed.Body) != len(original) {
+		t.Fatal("S01 extent changed")
+	}
+	changes := 0
+	for index := range original {
+		for shift := range 8 {
+			if (original[index]^changed.Body[index])&(1<<(7-shift)) == 0 {
+				continue
+			}
+			bit := index*8 + shift
+			if bit < 1583 || bit >= 1583+64 {
+				t.Fatalf("changed unrelated hardware fixture bit%d", bit)
+			}
+			changes++
+		}
+	}
+	if changes == 0 {
+		t.Fatal("no wire timestamp change")
+	}
+	value := uint64(0)
+	for bit := 1583; bit < 1583+64; bit++ {
+		value = value<<1 | uint64((changed.Body[bit/8]>>(7-bit%8))&1)
+	}
+	if value != 1780985994 {
+		t.Fatalf("independent timestamp decode=%d", value)
+	}
+}
+
+func TestEnvironmentTrialWorldTimeRejectsSceneDrift(t *testing.T) {
+	response, fixture := environmentTrialFixtureInput(t)
+	fixture.ExpectedInsertionPoint = 16
+	defer func() {
+		if recover() == nil {
+			t.Fatal("scene drift accepted")
+		}
+	}()
+	environmentTrialApplyWorldTimeFixture(response, environmentTrialFixtureBytes(t, fixture))
+}
+
+func TestEnvironmentTrialWorldTimeDoesNotTouchAnotherStream(t *testing.T) {
+	response, fixture := environmentTrialFixtureInput(t)
+	response.ServiceToken[0]++
+	changed := environmentTrialApplyWorldTimeFixture(response, environmentTrialFixtureBytes(t, fixture))
+	if !bytes.Equal(changed.Body, response.Body) {
+		t.Fatal("another service stream changed")
+	}
+}
+
+func TestEnvironmentTrialWorldTimeRejectsUnknownFixtureField(t *testing.T) {
+	response, _ := environmentTrialFixtureInput(t)
+	defer func() {
+		if recover() == nil {
+			t.Fatal("unknown control accepted")
+		}
+	}()
+	environmentTrialApplyWorldTimeFixture(response, []byte(`{"case":"bad","sunlight":1}`))
+}

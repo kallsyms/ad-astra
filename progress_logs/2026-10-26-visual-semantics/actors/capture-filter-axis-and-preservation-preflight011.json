@@ -1,0 +1,57 @@
+{
+  "status": "passed",
+  "actual003_joined_argv": [
+    "pad",
+    "stick",
+    "left",
+    "--x=-1.5985793267557904e-05",
+    "--y=-0.6499999998034266",
+    "--duration",
+    "0.18"
+  ],
+  "parsed_x_hex": "-0x1.0c327593afeddp-16",
+  "parsed_y_hex": "-0x1.4ccccccb1c87dp-1",
+  "computed_mac_x_hex": "-0x1.0c327593b0b48p-16",
+  "cross_platform_limit": "Initial bit-identical recomputation expectation failed: Mac libm changes tiny computed x by1.077e-17 versus originalLinux. Formula is unchanged; actual recorded argv transformed to joined tokens parses bit-identically. Same-runtime proof supplied independently by ENV.",
+  "neutral": [
+    128,
+    128,
+    128,
+    128
+  ],
+  "numeric_parser_cases": 12,
+  "ordering": "Original five cases separately pass unchanged",
+  "preservation": [
+    {
+      "case": "healthy",
+      "preserved": true,
+      "commands": 2
+    },
+    {
+      "case": "owner_changed",
+      "preserved": false,
+      "commands": 2
+    },
+    {
+      "case": "source_refused",
+      "preserved": false,
+      "commands": 2
+    },
+    {
+      "case": "request_uncertain",
+      "preserved": false,
+      "commands": 0
+    },
+    {
+      "case": "field_started",
+      "preserved": false,
+      "commands": 0
+    },
+    {
+      "case": "not_parser_error",
+      "preserved": false,
+      "commands": 0
+    }
+  ],
+  "limits": "Actual local parser; owner/source transports stubbed. Independent same-image Python3.10 runtime parser proof required and supplied by ENV."
+}

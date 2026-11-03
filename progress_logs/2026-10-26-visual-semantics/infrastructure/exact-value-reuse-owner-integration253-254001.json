@@ -1,0 +1,253 @@
+{
+  "id": "infrastructure.exact-value-reuse-owner-integration253-254001",
+  "created_utc": "2026-10-31T04:16:56.275911+00:00",
+  "scope": "Only four existing synthetic presentation enum/value rows; explicit exact endpoint reuse, no new trials/source IDs/cases. Presentation worker confirmed inventory free; all other rows/sections held.",
+  "accepted_root_ledger": {
+    "path": "inventory/root-result-reviews.jsonl",
+    "rows": 254,
+    "sha256": "eb117840aba68d9be0b92a274ad2a952aaca5408cc85849a6578b63dc8e1191b",
+    "review_ids": [
+      "root-exact-value-reuse-252-001",
+      "root-exact-value-reuse-251-001"
+    ],
+    "reuses_root_reviews": [
+      252,
+      251
+    ]
+  },
+  "source_mapping_receipt": {
+    "path": "infrastructure/exact-value-witness-reuse-review-after252001.json",
+    "sha256": "bbad810e4779bd71d34ef64d9728be379d5260ca79e655a27b55bd8f71bb56c1"
+  },
+  "inventory": {
+    "path": "presentation/inventory.json",
+    "before_sha256": "709dca7e603af46d09cd8a24c0a8317bb6562ff243374be9254ee5212dc38745",
+    "after_sha256": "d6d9c04c0e87ee00019cd5e2afb35d31d2c31b12bc5991109f87d4377c7e9a7a",
+    "only_changed_rows": [
+      53,
+      54,
+      157,
+      158
+    ]
+  },
+  "changes": [
+    {
+      "case_id": "presentation::JoinPolicy.Privacy=0",
+      "row": 53,
+      "root_review": 253,
+      "reuses_root_review": 252,
+      "source_id": "sym_27a7e6f6b709999c3d3905df",
+      "status": "verified-causal",
+      "prior": {
+        "id": "JoinPolicy.Privacy=0",
+        "field": "JoinPolicy.Privacy",
+        "value": 0,
+        "width_bits": 3,
+        "claimed_meaning": "unknown; codec admits value",
+        "kind": "encoded_domain",
+        "dynamic_result": "not_run",
+        "acceptance": "own A/B/A against qualified baseline; screenshot and decoded wire required"
+      },
+      "current": {
+        "id": "JoinPolicy.Privacy=0",
+        "field": "JoinPolicy.Privacy",
+        "value": 0,
+        "width_bits": 3,
+        "claimed_meaning": "Public-enabled value in retained selected-host Game-details context",
+        "kind": "encoded_domain",
+        "dynamic_result": "verified-causal",
+        "acceptance": "Explicit exact-field/value endpoint reuse accepted by root253 from root252; no additional experiment. Apply only the recorded recipient/context and inherited limits.",
+        "acceptance_before_explicit_reuse": "own A/B/A against qualified baseline; screenshot and decoded wire required",
+        "meaning_status": "root_reviewed_scoped_value_reuse",
+        "observed_meaning": "In the same selected nonfriend host open Game-details context, value0 (wire001) follows native Public selection and removes the Friends Only refusal/enables Join.",
+        "disposition": "candidate_with_scoped_visual_evidence",
+        "root_review": 253,
+        "root_review_id": "root-exact-value-reuse-252-001",
+        "root_review_receipt": "inventory/root-result-reviews.jsonl",
+        "reuses_root_review": 252,
+        "inherited_field_ast_id": "sym_27a7e6f6b709999c3d3905df",
+        "parent_field_case_id": "presentation::JoinPolicy.Privacy",
+        "scope": "In the same selected nonfriend host open Game-details context, value0 (wire001) follows native Public selection and removes the Friends Only refusal/enables Join.",
+        "limits": [
+          "Same recipient/menu and one-way1\u21920 only; no A2, all-context Public guarantee or friend-bypass validation.",
+          "Complete host and compact records hold capacities5/5,flags0, identity/roster and public companions. One field, two wire bits23/24.",
+          "No native friendship/denial/object sample, final authored getter or exact enabled-image clock.",
+          "No value2/3 or-1/4/5/6, capacity/flags, Policy/forwarding/cache alias or separate enum declaration promotion."
+        ],
+        "new_experiments": 0,
+        "evidence": [
+          "inventory/root-result-reviews.jsonl",
+          "infrastructure/exact-value-witness-reuse-review-after252001.json",
+          "equipment/privacy-root-review001.json"
+        ]
+      }
+    },
+    {
+      "case_id": "presentation::JoinPolicy.Privacy=1",
+      "row": 54,
+      "root_review": 253,
+      "reuses_root_review": 252,
+      "source_id": "sym_27a7e6f6b709999c3d3905df",
+      "status": "verified-causal",
+      "prior": {
+        "id": "JoinPolicy.Privacy=1",
+        "field": "JoinPolicy.Privacy",
+        "value": 1,
+        "width_bits": 3,
+        "claimed_meaning": "unknown; codec admits value",
+        "kind": "encoded_domain",
+        "dynamic_result": "not_run",
+        "acceptance": "own A/B/A against qualified baseline; screenshot and decoded wire required"
+      },
+      "current": {
+        "id": "JoinPolicy.Privacy=1",
+        "field": "JoinPolicy.Privacy",
+        "value": 1,
+        "width_bits": 3,
+        "claimed_meaning": "Friends Only-denied value in retained selected-host Game-details context",
+        "kind": "encoded_domain",
+        "dynamic_result": "verified-causal",
+        "acceptance": "Explicit exact-field/value endpoint reuse accepted by root253 from root252; no additional experiment. Apply only the recorded recipient/context and inherited limits.",
+        "acceptance_before_explicit_reuse": "own A/B/A against qualified baseline; screenshot and decoded wire required",
+        "meaning_status": "root_reviewed_scoped_value_reuse",
+        "observed_meaning": "In that same selected nonfriend host/menu, value1 (wire010) is the Friends Only baseline with refusal and disabled Join; its removal by sole1\u21920 policy change establishes its participation in the same bounded causal contrast.",
+        "disposition": "candidate_with_scoped_visual_evidence",
+        "root_review": 253,
+        "root_review_id": "root-exact-value-reuse-252-001",
+        "root_review_receipt": "inventory/root-result-reviews.jsonl",
+        "reuses_root_review": 252,
+        "inherited_field_ast_id": "sym_27a7e6f6b709999c3d3905df",
+        "parent_field_case_id": "presentation::JoinPolicy.Privacy",
+        "scope": "In that same selected nonfriend host/menu, value1 (wire010) is the Friends Only baseline with refusal and disabled Join; its removal by sole1\u21920 policy change establishes its participation in the same bounded causal contrast.",
+        "limits": [
+          "Same recipient/menu and one-way1\u21920 only; no A2, all-context Public guarantee or friend-bypass validation.",
+          "Complete host and compact records hold capacities5/5,flags0, identity/roster and public companions. One field, two wire bits23/24.",
+          "No native friendship/denial/object sample, final authored getter or exact enabled-image clock.",
+          "No value2/3 or-1/4/5/6, capacity/flags, Policy/forwarding/cache alias or separate enum declaration promotion."
+        ],
+        "new_experiments": 0,
+        "evidence": [
+          "inventory/root-result-reviews.jsonl",
+          "infrastructure/exact-value-witness-reuse-review-after252001.json",
+          "equipment/privacy-root-review001.json"
+        ]
+      }
+    },
+    {
+      "case_id": "presentation::ObjectTimerArgument.Enabled=False",
+      "row": 157,
+      "root_review": 254,
+      "reuses_root_review": 251,
+      "source_id": "sym_7e146f1814e670d2b9e43837",
+      "status": "verified-observational",
+      "prior": {
+        "id": "ObjectTimerArgument.Enabled=False",
+        "field": "ObjectTimerArgument.Enabled",
+        "value": false,
+        "width_bits": 1,
+        "claimed_meaning": "false",
+        "kind": "boolean_alternatives",
+        "dynamic_result": "not_run",
+        "acceptance": "own A/B/A against qualified baseline; screenshot and decoded wire required"
+      },
+      "current": {
+        "id": "ObjectTimerArgument.Enabled=False",
+        "field": "ObjectTimerArgument.Enabled",
+        "value": false,
+        "width_bits": 1,
+        "claimed_meaning": "false",
+        "kind": "boolean_alternatives",
+        "dynamic_result": "verified-observational",
+        "acceptance": "Explicit exact-field/value endpoint reuse accepted by root254 from root251; no additional experiment. Apply only the recorded recipient/context and inherited limits.",
+        "acceptance_before_explicit_reuse": "own A/B/A against qualified baseline; screenshot and decoded wire required",
+        "meaning_status": "root_reviewed_scoped_value_reuse",
+        "observed_meaning": "A is delivered/acknowledged innerfalse under the completed paused core, and3 qualified native samples show Enabled0/fraction0 over1.833 simulation seconds with a readable room before the true/onset phase. This is the false endpoint of the same scoped observational pair, not universal prevention or cancellation.",
+        "disposition": "candidate_with_scoped_observational_evidence",
+        "root_review": 254,
+        "root_review_id": "root-exact-value-reuse-251-001",
+        "root_review_receipt": "inventory/root-result-reviews.jsonl",
+        "reuses_root_review": 251,
+        "inherited_field_ast_id": "sym_7e146f1814e670d2b9e43837",
+        "parent_field_case_id": "presentation::ObjectTimerArgument.Enabled",
+        "scope": "A is delivered/acknowledged innerfalse under the completed paused core, and3 qualified native samples show Enabled0/fraction0 over1.833 simulation seconds with a readable room before the true/onset phase. This is the false endpoint of the same scoped observational pair, not universal prevention or cancellation.",
+        "limits": [
+          "Prepared Crota Finale f8b8a075:F4:3/dark_lens.o_lens_attack/definition8108e38a only. Same completed core and held generation1/outer Enabled1/source/placement/siblings.",
+          "Partial observational expiry/onset; no causal/reversible completion, B native fraction1, A2, six-second decay, readable restoration or Timer semantic cleanup.",
+          "No universal Boolean enable/disable/cancellation semantics, generic Timer units, isolated kind20 attribution, exact live retirement branch or unassisted/earned completion.",
+          "Guarded travel/100x vitality assistance and prior negative setup history stay disclosed; no new source/alias/coreTimer/other holder promotion."
+        ],
+        "new_experiments": 0,
+        "evidence": [
+          "inventory/root-result-reviews.jsonl",
+          "infrastructure/exact-value-witness-reuse-review-after252001.json",
+          "environment/object-timer-enabled-root-review015.json"
+        ]
+      }
+    },
+    {
+      "case_id": "presentation::ObjectTimerArgument.Enabled=True",
+      "row": 158,
+      "root_review": 254,
+      "reuses_root_review": 251,
+      "source_id": "sym_7e146f1814e670d2b9e43837",
+      "status": "verified-observational",
+      "prior": {
+        "id": "ObjectTimerArgument.Enabled=True",
+        "field": "ObjectTimerArgument.Enabled",
+        "value": true,
+        "width_bits": 1,
+        "claimed_meaning": "true",
+        "kind": "boolean_alternatives",
+        "dynamic_result": "not_run",
+        "acceptance": "own A/B/A against qualified baseline; screenshot and decoded wire required"
+      },
+      "current": {
+        "id": "ObjectTimerArgument.Enabled=True",
+        "field": "ObjectTimerArgument.Enabled",
+        "value": true,
+        "width_bits": 1,
+        "claimed_meaning": "true",
+        "kind": "boolean_alternatives",
+        "dynamic_result": "verified-observational",
+        "acceptance": "Explicit exact-field/value endpoint reuse accepted by root254 from root251; no additional experiment. Apply only the recorded recipient/context and inherited limits.",
+        "acceptance_before_explicit_reuse": "own A/B/A against qualified baseline; screenshot and decoded wire required",
+        "meaning_status": "root_reviewed_scoped_value_reuse",
+        "observed_meaning": "B is actual committed/acknowledged innertrue under the same completed paused core; the whole F4 pair differs only at bit125 and visible whiteout/pink-red onset follows. The source retires before the first B Timer read, so no native Enabled1/fraction1 sample is inferred. U separately has native Enabled1 under an unexpired paused core and no expiry; the core context matters.",
+        "disposition": "candidate_with_scoped_observational_evidence",
+        "root_review": 254,
+        "root_review_id": "root-exact-value-reuse-251-001",
+        "root_review_receipt": "inventory/root-result-reviews.jsonl",
+        "reuses_root_review": 251,
+        "inherited_field_ast_id": "sym_7e146f1814e670d2b9e43837",
+        "parent_field_case_id": "presentation::ObjectTimerArgument.Enabled",
+        "scope": "B is actual committed/acknowledged innertrue under the same completed paused core; the whole F4 pair differs only at bit125 and visible whiteout/pink-red onset follows. The source retires before the first B Timer read, so no native Enabled1/fraction1 sample is inferred. U separately has native Enabled1 under an unexpired paused core and no expiry; the core context matters.",
+        "limits": [
+          "Prepared Crota Finale f8b8a075:F4:3/dark_lens.o_lens_attack/definition8108e38a only. Same completed core and held generation1/outer Enabled1/source/placement/siblings.",
+          "Partial observational expiry/onset; no causal/reversible completion, B native fraction1, A2, six-second decay, readable restoration or Timer semantic cleanup.",
+          "No universal Boolean enable/disable/cancellation semantics, generic Timer units, isolated kind20 attribution, exact live retirement branch or unassisted/earned completion.",
+          "Guarded travel/100x vitality assistance and prior negative setup history stay disclosed; no new source/alias/coreTimer/other holder promotion."
+        ],
+        "new_experiments": 0,
+        "evidence": [
+          "inventory/root-result-reviews.jsonl",
+          "infrastructure/exact-value-witness-reuse-review-after252001.json",
+          "environment/object-timer-enabled-root-review015.json"
+        ]
+      }
+    }
+  ],
+  "limits": [
+    "Privacy0/1 are qualified observed values in the same selected nonfriend host/menu, not a global named Go enum or all-context Public guarantee. Two wire bits change in one field; no A2/friend-bypass/native social/denial/object or exact image clock claim.",
+    "Timer Boolean rows reuse only root251 partial observational pair: no B native Enabled1/fraction1, A2, six-second decay, readable restoration or Timer semantic cleanup. No universal Boolean/cancellation/core Timer/alias promotion.",
+    "No ObjectiveCount=1 row exists or is created; root250 already retains Category1/value1 observational scope. Other Privacy values and all other synthetic rows remain held."
+  ],
+  "validation": {
+    "exact_four_row_and_other_sections_equality": true,
+    "id_field_value_width_kind_held": true,
+    "same_exact_field_source_ids": true,
+    "root_ledger254_pinned": true,
+    "checkpoint252_and_all_prior_hashes_unchanged": true,
+    "no_source_census_or_runtime_changes": true
+  },
+  "master_regeneration_run": false
+}

@@ -1,26 +1,57 @@
 # Tower Time-of-Day Static RE
 
-Current conclusion: the active `tower-solo-gold` replay freezes a backend
-worldserver-time snapshot in selected-account `global_activity_state`.
-Generated schema `0x80800b8f` proves the field is a u64 Unix-seconds value,
-native state `+0x520`. In the 13-entry Tower wire form it begins at bit
-`0x62f` and decodes to `0x6a27b04e`. The formerly identified aligned u32 at
-body `+0xca`, `0xd44f609c`, is that value viewed one bit late: it is the
-timestamp shifted left plus the first bit of the next field. Across three
-fresh June 8 Tower instances the value was sampled about 1.5--2 seconds before
-the first response, then remained fixed in that activity state. Related-build
-Bungie types call the analogous value `worldserver_time/seconds_since_1970`,
-not creation time. This remains the strongest concrete explanation for the
-replay repeatedly producing the same dusk-like state.
+Current conclusion: the generated server publishes a u64 Unix-second backend
+snapshot as `GlobalActivityState.WorldServerTime`. A native reader adds elapsed
+simulation seconds to estimate absolute server time. A registered setup path can
+normalize that estimate and initialize a separate native clock literally named
+`time of day`, with an authored phase offset and configurable period. Its fallback
+period is 3,600 seconds; read-only ordinary Tower samples establish an active
+7,200-second period and unpaused progression against native game time.
+
+A bounded cold Tower comparison used timestamps `1793114254`, `1793116054`,
+then `1793114254` on identical stopped DB clones. The original S01 bodies differed
+only in the timestamp's 64-bit span. Phase minus native game-seconds/7,200 shifted
+by `0.25001145`, then returned within about 0.54 game-seconds of the first value.
+Original fixed-angle views showed warm daylight, a blue/starred sky with lit stair
+lamps, then warm daylight again. The native seed differed in all three lifetimes,
+so the predeclared held-seed causal comparison failed; the final restoration was
+explicitly observational. These are source-consistent clock and lighting
+observations, not independent proof of the final solar/material consumer or seed
+independence. See the [sealed cold observations and limits](../progress_logs/2026-10-26-visual-semantics/environment/worldtime-cold-observation-result-001.json)
+and [original-artifact manifest](../progress_logs/2026-10-26-visual-semantics/environment/worldtime-cold-root-review-bundle-001.json).
+[Root review 154](../progress_logs/2026-10-26-visual-semantics/environment/worldtime-cold-root-independent-review001.json)
+accepted this observational scope and retained the seed/renderer limits.
+
+Eleven earlier controlled hot updates within one existing Tower lifetime changed
+the actual native retained u64 to each exact transmitted value while camera,
+root, instance seed and controller clock offsets stayed fixed. They did not
+establish a daylight effect or a conversion into the separate activity clock.
+That nighttime view lacked a visible sun and had intermittent raster artifacts,
+so fine sky/shadow sensitivity was limited. Hot retained-state updates and cold
+clock initialization are distinct scopes. See
+[the bounded hot-update review](../progress_logs/2026-10-26-visual-semantics/environment/clock-native-review.md).
+
+The older `tower-solo-gold` replay analysis below concerns a fixed captured
+snapshot, not today's generated serving path. Generated schema `0x80800b8f`
+and capture timing establish the u64 field at decoded native `+0x520`. In that
+302-byte, 13-entry wire form it begins at bit `0x62f` and decodes to
+`0x6a27b04e`. The formerly identified aligned u32 at body `+0xca`,
+`0xd44f609c`, views that timestamp one bit late. Across three fresh June 8
+instances the value was sampled about 1.5–2 seconds before the first response,
+then remained fixed within that captured state. Related-build Bungie names
+corroborate its Unix-time representation; they do not prove sunlight behavior.
 
 The worldserver-time value is not itself the already identified 32-bit
 world-controller random seed. Static analysis proves that the client also has
 a shared instance seed and a host-synchronized activity-relative clock. The
-unresolved edge is
-whether the global-state time is used directly as the initial world-day phase,
-used as entropy for the activity seed, or participates alongside both values.
-It is nevertheless an exact server-controlled input which the current replay
-holds constant.
+recovered setup is a concrete conditional consumer for the named native
+time-of-day phase clock. The cold Tower observations support that phase association. The exact owning
+authored definition, setup gates and connection from phase to solar rendering,
+seed entropy or another lighting input remain unresolved.
+The historical replay held this exact server-controlled input constant. The
+current generated server samples it when constructing the activity state and
+retains that snapshot. The cold observations do not independently identify the
+final lighting consumer.
 
 The client and captures prove three related mechanisms:
 
@@ -49,12 +80,29 @@ architectural possibility rather than only a content-side guess.
 
 - A 302-byte Tower `global_activity_state` body contains a schema u64 backend
   worldserver-time value at bits `0x62f..0x66e`; its unit is Unix seconds.
-- The active replay value is `0x6a27b04e`, and all 11 copies in the gold
+- The historical replay value is `0x6a27b04e`, and all 11 copies in the gold
   selected-account stream are identical.
 - Fresh Tower captures advance the true field at one second per elapsed
   second, then keep it frozen for the lifetime of that captured activity
   state.
+- Native `001d9038` reads this snapshot and adds whole seconds derived from
+  simulation ticks and the millisecond tick interval. Its immediate caller at
+  `002fc8f0` computes a normalized repeating phase for a positive supplied period.
+  Its interface wrapper `0012eff0` is called by registered setup `00694b38` to initialize
+  the separately named native time-of-day clock. The actual Tower definition and
+  visible binding remain unresolved. See
+  [the exact reader, constants and bounded caller proof](../progress_logs/2026-10-26-visual-semantics/environment/native-server-time-reader/consumer-proof.md).
+- A bounded indirect-dispatch check finds this phase helper's descriptor at
+  `01854058` and its pointer at `013e7e50`, index 88 in a contiguous array of
+  169 descriptors beginning `013e7cf0`. This is the known activity-client interface
+  vtable: slot `+0x160` is reached through `0012eff0`. The earlier read-only project's
+  missing references did not establish that the table had no caller. See the
+  historical [registration review](../progress_logs/2026-10-26-visual-semantics/environment/native-server-time-reader/phase-registration-review.md)
+  and the [subsequent exact consumer join](../progress_logs/2026-10-26-visual-semantics/environment/worldtime-native-consumer-review-002.md).
 - The client has an activity-relative clock, distinct from system wall time.
+- Its reader and signed controller offset use milliseconds: the native
+  system-time helper divides imported microseconds by 1,000 before extending
+  the low 32-bit counter. This establishes units, not a lighting consumer.
 - A newly created activity initializes that clock to zero.
 - Joining clients synchronize their activity-time offset with the activity
   host using a four-timestamp request/reply exchange.
@@ -72,34 +120,34 @@ architectural possibility rather than only a content-side guess.
 - All 1,365 tracked `world_globals_state` bodies are the same five bytes,
   `a164000000`, across 26 capture files.
 
-### Strong inference
+### Unverified initialization hypothesis
 
-The initial Tower sky/lighting variant is chosen deterministically from the
-activity definition and instance-scoped inputs now known to include the
-backend worldserver time and shared seed, possibly with an initial named phase
-and the shared activity clock advancing that result after creation:
+The initial Tower sky/lighting variant may depend on some subset of the activity
+definition, initial phase, backend timestamp, shared seed and activity clock.
+The following is a hypothesis, not a recovered consumer relationship:
 
 ```text
 sky state = f(activity definition, initial phase, worldserver time,
               instance random seed, activity time)
 ```
 
-That model explains both observations: different Tower instances can begin at
-different apparent times, while all players in one instance see the same
-state. It also fits the explicit `host deterministic random` domain in the
-client. The fixed global-state time can directly select the initial phase or
-seed the downstream random choice. For a launch without an explicit seed, the
-static code still shows that the world loader can originate its 32-bit seed
-locally; the exact relationship between these two inputs remains open.
+This model is consistent with different instances beginning at different
+apparent times and one instance sharing a state among its players. The client
+also has a `host deterministic random` domain. None of those observations
+establishes that the backend timestamp participates in daylight selection.
+Static code shows that a launch without an explicit seed can originate a seed
+locally; the relationship between that seed and the backend timestamp remains
+open.
 
 ### Still unresolved
 
 - Whether ordinary retail Tower launches normally arrive with the
   explicit-seed flag set. Both branches exist, and the stored captures do not
   record the command or visible sky needed to distinguish them.
-- Whether native `global_activity_state +0x520` is consumed as an absolute
-  world-day time, converted into the world-controller seed, or combined with
-  a separately selected initial phase.
+- Which content or visible consumer, if any, binds the recovered repeating-phase
+  helper, and what period it supplies. The absolute server-time reader is
+  established, including a conditional initialization path to a native clock
+  named `time of day`; actual Tower applicability and daylight remain unresolved.
 - The content/renderer function that maps the seed and activity time to a
   Tower sky preset or solar phase.
 - Whether Tower advances continuously through a cycle or mostly selects a
@@ -129,6 +177,23 @@ struct WorldControllerActivityClockState32 {
 ```text
 local monotonic time + world_controller.activity_time_offset
 ```
+
+The reader's units are milliseconds. The exact 1.24 instruction chain is
+`00902b54 -> 00106618 -> 000bd3e0 -> 010a3f74`; the boot loader identifies
+the last address as `sys_time_get_system_time`. `000bd3e0` multiplies by the
+signed division constant `0x20c49ba5e353f7cf` at `012cbed8` and shifts by seven,
+dividing positive system microseconds by 1,000 before returning the low 32
+bits. `00106618` subtracts the epoch at `019ebf2c` and extends wraps using
+thread-local state. Thus controller `+9020` is a signed millisecond offset.
+The public accessor `00896f60` loads the six-controller container through
+`018bf56c`, resolves its world identifier, and requires `+9018` before reading
+this clock. These are read-only observation anchors, not permission to write
+an unqualified controller or invoke guest functions.
+
+The instruction extracts, actual boot import witness, positive-domain division
+checks and exact ELF/patch provenance are preserved in
+`progress_logs/2026-10-26-visual-semantics/environment/native-clock-static/`.
+No gameplay/sky comparison was performed for this units finding.
 
 `InitializeWorldControllerSessionState` at `0x008f9b24` and
 `ResetAndConfigureWorldControllerSessionState` at `0x008fa404` both set:
@@ -171,9 +236,11 @@ a signed offset from the four timestamps, and call
 the local synchronization time at controller `+0x9008`.
 
 The timestamp role names above are the standard interpretation supported by
-the request/reply behavior. The exact units and the transport-layer stamping
-points remain to be named. The important proven behavior is that the derived
-value replaces the offset used by `GetWorldControllerActivityTime`.
+the request/reply behavior. The derived controller offset and clock reader use
+milliseconds; the four transport-layer stamping points remain unqualified.
+Do not infer their exact producer/lifetime solely from the dimensional match.
+The important proven behavior is that the derived value replaces the offset
+used by `GetWorldControllerActivityTime`.
 
 `GetActivityTimeForWorldIdentifierBody` at `0x00896f60` is the gameplay-facing
 accessor. It searches the six active world-controller slots, checks the
@@ -351,14 +418,14 @@ the meaningful native field. See `notes/global-activity-state.md` for the full
 wire/native layout.
 
 This is not proof that the renderer reads Unix time directly. It is proof that
-the main activity service supplies a stable per-instance time/entropy input
+the main activity service supplies a stable per-instance timestamp
 and that blind replay fixes it. Related-build startup schemas also show a
 separate server-returned `initial_phase_name`. Captures have no noon/dusk labels, so they
 cannot retrospectively distinguish direct phase use from seed derivation.
 Peer gameplay streams are also encrypted in the useful host/join captures,
 limiting direct recovery of the `time-synchronize` exchange.
 
-### Safe differential experiment
+### Historical differential proposal and its limits
 
 Rewrite only the 64 schema bits beginning at Tower body bit `0x62f`, preserving
 the preceding bool and the following optional-list count:
@@ -369,18 +436,21 @@ the preceding bool and the following optional-list count:
 
 Do not patch aligned u32 `+0xca`; it straddles the timestamp and the next
 field. Every repeated kind-`0x01` copy must be changed coherently, not only the
-first response. If the sky changes, this confirms the worldserver-time-to-lighting path.
-If it does not, the next controlled value is
-`WorldControllerActivityRecord80.random_seed`; worldserver time may feed only
-instance bookkeeping while the peer-published seed selects the lighting
-variant.
+first response. This was a proposed experiment, not a recovered lighting
+consumer. The later eleven hot controls qualified exact retained delivery but
+did not establish a daylight effect. They leave fresh initialization open, and
+the newly recovered repeating-phase helper has an unknown period, so six- or
+twelve-hour changes could alias that period. A useful next contrast needs a
+qualified visible binding and sensitivity; an unchanged sky alone cannot assign
+the role to the separate random seed.
 
 ## Negative Findings
 
-- The ELF's literal `time of day` at `0x013245a0` is adjacent to a renderer
-  opcode jump table. It is not referenced by the dispatcher and is not a
-  0x200-byte world-time type descriptor. The previously misleading Ghidra
-  handler names were corrected to `HandleRendererCommandOpcode14..24`.
+- The ELF's literal `time of day` at `0x013245a0` is directly used by constructor
+  `006962e0` to allocate 16 bytes of phase/period/game-time/pause state. Its
+  adjacency to an opcode table is not evidence against that use. It is not a
+  0x200-byte wire-time type descriptor. A separate queued parameter named by
+  FNV1(`time_of_day`) is not established as a solar renderer sink.
 - The other direct clock imports examined are monotonic/system-time wrappers
   used broadly for startup, timeout, and logging work. No path was found that
   feeds PS3 wall-clock time directly into Tower lighting.
@@ -391,25 +461,24 @@ variant.
   time can be advanced through a server-message component, but it does not
   identify the production Tower sky packet.
 
-## Decisive Runtime Checks
+## Remaining Runtime Questions
 
-The combined capture/static result suggests narrow experiments rather than
-more blind packet replacement:
+The cold comparison now supplies a source-consistent phase shift and broad
+lighting restoration, with a failed held-seed control. No further offset trials
+are planned. The older six/twelve-hour proposals would alias the observed
+7,200-second clock period and are not useful controls for this Tower context.
+Remaining consumer questions are:
 
-1. Shift the u64 at Tower wire bits `0x62f..0x66e` by six or twelve hours in
-   every repeated gold response and record the initial Tower sky.
-2. Hold `WorldControllerActivityRecord80.random_seed` constant across several
-   new solo Tower instances. If the initial sky repeats, the seeded-selection
-   part of the model is confirmed.
-3. Change only the seed and record the initial sky. This can reveal whether the
-   mapping is a small preset index or a continuous phase.
-4. Join a second client after a controlled delay. If its sky matches the
-   progressed host rather than the host's original load frame, the
-   activity-clock contribution is confirmed.
-5. Break at `0x0033392c` inside the world-change executor and log command
-   `+0x68c`, command `+0x688`, and options `+0x04`. Breakpoints at `0x00333938`
-   (explicit copy) and `0x0033394c` (local RNG call) then identify the branch
-   actually taken without changing behavior.
+1. Resolve the active authored definition and setup predicates/offset for the
+   registered clock initializer; the observed `80ca0afa` context word remains an
+   opaque selector rather than an assigned tag or pointer.
+2. Trace a direct phase consumer to the owning solar/light/material state.
+   The queued `time_of_day` parameter alone is not a qualified renderer sink.
+3. Separate any independent native-seed influence from timestamp/phase effects.
+   The three cold lifetimes retained their naturally different seeds; none was
+   forced or retried to obtain a match.
+4. A future peer observation could examine host progression versus initial
+   selection, but would still need exact clock, lifetime and rendering ownership.
 
 Useful static/runtime anchors are:
 

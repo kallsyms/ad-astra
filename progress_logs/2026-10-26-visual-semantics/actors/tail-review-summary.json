@@ -1,0 +1,916 @@
+{
+  "assigned_ids": 1670,
+  "assigned_classified": 1670,
+  "incoming_transfer_ids": 10,
+  "dispositions": {
+    "structural_type_or_source_policy": 121,
+    "authored_content_binding_or_reconstruction_policy": 340,
+    "canonical_actor_semantic_alias": 50,
+    "server_receipt_lifecycle_or_local_binding": 226,
+    "transferred_presentation": 87,
+    "content_identity_or_implementation_bound": 229,
+    "nonvisual_transport_trace_codec_or_metrics": 74,
+    "physical_collectible_alias_or_source_identity": 30,
+    "excluded_unresolved_numeric_name": 19,
+    "named_quantity_policy_requires_trial": 13,
+    "typed_controller_observation_container": 6,
+    "contextual_device_target_alias": 3,
+    "transferred_environment": 186,
+    "transferred_equipment": 201,
+    "physical_pickup_result_enum": 2,
+    "physical_loot_request_or_allocation_alias": 14,
+    "cross_linked_actual_combat_and_presentation": 5,
+    "public_population_source_or_receipt": 40,
+    "already_inventoried": 2,
+    "nonvisual_account_api_envelope_or_guard": 22,
+    "accepted_incoming_physical_alias": 10
+  },
+  "sources": [
+    {
+      "path": "v2/internal/bap/a_kell_rising_population.go",
+      "sha256": "a4e901f5e19bdea7a4535a0fd0bf21fdd331fcc47532638a6895929a773495e9",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/a_kell_rising_walker_terminal.go",
+      "sha256": "7524765c9e3eda2c51a74f9cc16edd2601aafa9d41d2d86ee50a0290459fd138",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/a_key_awaits.go",
+      "sha256": "dd72c74b2e78a465e06a0bc95b4f64445488fdf92834dc6d564cb41830cd6364",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/a_strangers_call.go",
+      "sha256": "65e30a03949c56d3f11bc72f70f572f9cd3e5aa2df25b3c5ddd13a74c4b2d9da",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/auth.go",
+      "sha256": "3823ebb867325e9119be046428e7c7b81362f5161496b9eb26cb0561fd602a13",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_capture.go",
+      "sha256": "79edfcf3ab24d6bd356af775e6515e9461e716e6aa5e0a305aa99beb1f5bbca2",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_carry_recovery.go",
+      "sha256": "702ac168269c7cccfdf3fa18aafb077b3167151d4468c96329615162d59b1c05",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_initial.go",
+      "sha256": "18829563fcfbf5f6e7af16171cd1c812022488502d573a68fe13be56f03f7a08",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_input.go",
+      "sha256": "e2451880ccb73d0b3f02c0150b015651a484102cba7af6c88b6564ac3985cf6e",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/awoken.go",
+      "sha256": "7fea60e87fdadedbc22d64202014ba192440ec9cfd7cf7588829650d7ac08323",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/black_garden_population.go",
+      "sha256": "6960a917a6a00083ba0d07eaaa8179294f95716ce30aee861ef18d29a19a3076",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/blighted_chalice.go",
+      "sha256": "654fc0d90a0c2b27075d1e13aa5ec9c38496bcc04c01cb338bae29af8d69c172",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/blighted_chalice_effects.go",
+      "sha256": "1b58d228ea384219970891ef0e5957262178af349d201317f1cc8f92bf4ff8f6",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/blighted_chalice_miasma.go",
+      "sha256": "47bf5d7d2579718b67f35ac83922e43c9b6bd38e8039c901127f7efb8627322e",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/cayde_stash.go",
+      "sha256": "4e660136f199eb4102cd2eb0ab54ac4efe9ddbe7d9463ef5fd6f3a170192bc18",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/cayde_stash_elevator.go",
+      "sha256": "62af09ae0f46b3a946403a22005c81a5ff1633ca9ce903cb15b4c23eab6438d2",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/cerberus_vae_iii_population.go",
+      "sha256": "91086544a4868b7834d4f929582ac71b126b4abd41ffae6c1b7227cfb2ac781a",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/cerberus_vae_iii_taken.go",
+      "sha256": "f36c47097fa057b0e1da2ee3edbac0feb27e60db13415fce2a693b1dc7c7a90c",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/chamber_night_population.go",
+      "sha256": "5b1fcdb3d0a2255985ca7907a655a08f9195d0fa9a894be48935da6538fec9c6",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/collectible_catalog.go",
+      "sha256": "3afc496129e6188f3eda4cc50849cf7a90ed5942c1dd934c7a7ce866284aa475",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/collectible_incident.go",
+      "sha256": "c1d1c779e7122121914d1feb6e3ada7980f212ba571bdcb5e074502af0160c68",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/collectible_state.go",
+      "sha256": "f3e9b91d1031111d7f96de753646687133f7dcc7a6e6642b49fb2e5be247961e",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/coming_war.go",
+      "sha256": "d1454b8010ad624447afad06d6cfb1ee95b92d017f6551c91fee259149660e8e",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/controller_sense.go",
+      "sha256": "67c108fe329ba13debb8ab8cb2f9c29450e0304be4e0ccd5157bba0647f85f1e",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/crotas_end.go",
+      "sha256": "eeb62d0a8bb06b079dc9c40d475321a8fab7807ed27566dfafc10a2c32e6b136",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/crotas_end_abyss.go",
+      "sha256": "e01c94ffdbf7321db5d3d65e116a65bbf25a224d0e21d45fc4a97ac2ca72ac98",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/crotas_end_bridge.go",
+      "sha256": "c72e311b074aa21c4a8cf524de823ea77eb8ae59a274ff108d7f00618684a149",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/crotas_end_chests.go",
+      "sha256": "625d5b507f07c48b849da377ee32fe1b6014689862fd8cdb34a75e74c135c9b3",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/crotas_end_council.go",
+      "sha256": "553275b6711c35e243eebc200a991a3840aafa7047de4440db7f7887baf3b88b",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/crotas_end_finale.go",
+      "sha256": "c705b909471e21cada4ebab530f59133ee58a0b4c4b2cd4f76ce6fe259d8186e",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/crotas_end_hall.go",
+      "sha256": "439b886d61a46b080d504a86c0088d45e3be153aee476922b60d17dd72978336",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/crotas_end_oversoul.go",
+      "sha256": "e0f4d5e1e5275d0d0a785fa0e6bf1cd7670dc9779757661d9f566d99eb67eff3",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/crotas_end_population.go",
+      "sha256": "5482f3b733cc6d961acd5a6ef3536af4bfb0d7c3255b5c567b172d13d3aeaa3e",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/crotas_end_totems.go",
+      "sha256": "6daf6d9d810cbcdc4ee665770850e5ed3bbdcb8260e6b69ccab005fc0edd0839",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/dark_beyond_population.go",
+      "sha256": "4a0b855be4ad5e2cb1a323eb406affcfdf692b34820b01c337530b9c94a29315",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/dark_within_ghost.go",
+      "sha256": "cd43abcd68f8870b0ef9486c6be2dda612c3f740cb64738371dc250c7a61a0cc",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/destination_sensors.go",
+      "sha256": "02c93a89f637010bd3abaa6ba93f78676715f2f3f6d29d627164148fb03cc2c0",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_hangar_door.go",
+      "sha256": "a81b2d32dd0e35043d8a7661199f56f23ed5ffef9acfe262b6eacc37fff359ac",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_sepiks_initialization.go",
+      "sha256": "293817f7ea76e692a98bbdae8059db988fcfba74b4217650b3c8fa1140b07b62",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/dread_patrol_population.go",
+      "sha256": "8e937a294d1411731cc56374542ac6761cfccdca040b3644c03ccaa851d47f15",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/dread_patrol_scout.go",
+      "sha256": "fec61f2399bdefd2f8381daa548fde5e130abe81842cb107eb95b1bdc588da5f",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/dust_palace_population.go",
+      "sha256": "5f586f47dcdc0ea6d39974f2626132fb47e2b85d818d310e04af0f329d478cab",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/dust_palace_taken.go",
+      "sha256": "6ff795097dc3a4dac87262058ee72682e517706d0cc051858286befb278cacff",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/echo_chamber.go",
+      "sha256": "92eca0e9c723095b4169cd5067cc0dfb969099ab72d863ccfe0d0120f9b83939",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/echo_chamber_population.go",
+      "sha256": "c44efa24b1eec40c8af21819c779ff247201df9d9e7c351173c91a20497a098e",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/entity_authority.go",
+      "sha256": "487c800da2ecd311432268fec121e0757343d997e1a6944177181a28bb50fe83",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/entity_slots.go",
+      "sha256": "fee750f0285b8dd43df3422ee152eb91ed10c010a2459dd5069d1db696f50b71",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/equipment_record.go",
+      "sha256": "e0d92f5f031e3d01b0a671e54c5b505bfb2c8b0f918194cea5fd8d123c8cea3e",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/exclusion_zone_transport.go",
+      "sha256": "dd4bbe702d993a76bbb201a578dc0373a62e7534fdacba8bb016fee4de68f24e",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/eye_gate_lord_population.go",
+      "sha256": "5d8ed4c4840b7dab7de59fc4f8a751042947a58ea30da38d8538f0fb8b07c549",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/fallen_saber.go",
+      "sha256": "12e36d422d43dda88e7f568d8ea514315b7bc81e94df40f5e9150d7f36f4247c",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/fallen_saber_population.go",
+      "sha256": "5c2239ad7c17f420418ebc560644fc9a9976a09f5160e99364680f08697b346b",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/first_firewall.go",
+      "sha256": "89a568b953a0115ff9419c22fd56fd9128a7df200ae627f83f459463cf521892",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/fist_of_crota.go",
+      "sha256": "3b64c3ed905d0951552e6f0dadad7910f2f6d65f63dc190ad060dfae1b673de3",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/fist_of_crota_population.go",
+      "sha256": "8898aed40d601fc3d975b3523f445511ec8e41c88748b5dfa7c1ed0377909b0c",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/frame.go",
+      "sha256": "45c5d2e4c2ad5f094a9a31c625c9bf27368d94d3b7930fdbed4e967374dc2a73",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/gardens_spire_population.go",
+      "sha256": "57dfe920f2e5f94bd02f0562c6bfc5292e03f27f58243f4c5f821fa68788871a",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/guardian_dropships.go",
+      "sha256": "3b74ab3de91c9e7ef3caa926c2681ba6c9a5f366687053be18edc4b817c00d2d",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/guardian_final.go",
+      "sha256": "82d50566164123f4ccd68e9b6f25e39102250fc3e23757abe67838865b6ab2a3",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/guardian_generation.go",
+      "sha256": "6b5737121becdea7ad198313388c8fddacfb4bb4752d172b5464d5f4a9e53a09",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/guardian_object.go",
+      "sha256": "46ea6cd3574ce8fd9e9a580b902aca38e927c58a4912704fda349ab81b270f65",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/guardian_projection.go",
+      "sha256": "40bbf2e8d2e93754fe28b21925f7ebd2ce2031a70c796ef58c3d2b40af083257",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/hangar_stakes.go",
+      "sha256": "af960e2fe1f95b89f4f5d94677618eaf303680be1c379142e3b275b52c8d69b3",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/hero_return.go",
+      "sha256": "0d9095b40937b5ec6f1735cb6d3e55e12166f116e31027c307e61b3ffb33f72e",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/import_account.go",
+      "sha256": "dbde591b94c83f14f71f0483f96c2028a1731005915a12ef0b64f1f23c01eac8",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/installed_strikes.go",
+      "sha256": "94407fbf5ac2ac7dbff643f41b9470dbdd42b8d46d819da5002d195cf3932556",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/ishtar_collective.go",
+      "sha256": "a345cb4ed0c3df69c3052df2089f4fbc369e5957fd2069eb9770751ad116435b",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/last_array.go",
+      "sha256": "f571ec6463e6d17f47c7cd0782efeb96b1b059dfa151af872fc5cb508df147f2",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/last_array_monitors.go",
+      "sha256": "a7a3b635eabd3fc560a35efac449ba1281719af93b11b9b4f98c724bdef9a5e9",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/last_array_recovery_population.go",
+      "sha256": "263a9e8b45028cb23f56b33f26e1092750de23debac68a77037b966206a6809b",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/last_rites.go",
+      "sha256": "c70fe45fe598716b8d408b5ce71d4aa276258ee16d67f27804d9010dae84778a",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/legacy_earth_restore.go",
+      "sha256": "20c41ca04309ca63dd920c152ee5c0c8d9ab1b346e36119788359a7d6045bcc0",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/loot_pickup.go",
+      "sha256": "43af69a87c08632a29488b920c71bbe4de3c6536883f916c5f31fe0ce581b6c6",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/loot_pickup_incident.go",
+      "sha256": "f35078456432439b7b07a99592051c95fa6792ede8798da2da826c6d658d6d17",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/lost_to_light.go",
+      "sha256": "350dc8cbda360d2fd9fbc95794b5744dd768df710460cb4ed2bca08d8a56d07b",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/main_story_registration.go",
+      "sha256": "ed26d83e35f80e59e082574f31237ab2354000bd2c61bfa8ad810df0f3d96c7b",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/matchmaking.go",
+      "sha256": "7266c84033a0a8f44bee8611c875f513ff66327be4819aad31357dd055b18a7d",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/metrics.go",
+      "sha256": "7310048c49b95251b2759f69edb9d2adf73308072c276e8568c2f77893a77492",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/mission_adapter.go",
+      "sha256": "ecde89d7fcc6656501078ab549e0950b33bbd82ad9278eacec351bb471a7eeb2",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/mission_command_application.go",
+      "sha256": "6b116a71258ce65508ace3685db645578dae2d9968876df303481e487b4b8ee9",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/mission_completion.go",
+      "sha256": "a4f36d88122ee187b06a1bcddf6299ee174e7436173f2b970b1c10fe04b3addb",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/mission_deadline.go",
+      "sha256": "bc5b29f9bc64ee19b2a934de80c17b8329608257f4c66a56b8717399a67201c7",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/mission_death_input.go",
+      "sha256": "80eb8881b06be7fb94e8ccd9969c43819a75d8f2a679e6d95759a14a57ecb0bb",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/mission_group.go",
+      "sha256": "7f6aab91f58ef3580f67eb67f37793a6eedea0af8f15bf269f9121254119f352",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/mission_group_epoch_wire.go",
+      "sha256": "c399b72f24d61793d80ff13b428ed82723db096fc4ae1eb906445befaf890222",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/mission_load.go",
+      "sha256": "048f95ce12977db5a00c46ad8881356d7582122c29265d6894a0dae14f6e1cfb",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/mission_player_lifecycle.go",
+      "sha256": "612d8e8a10df015dcbfb8b4492debbc7581aa3fe9bad702aee402297004297d0",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/mission_population_catalog.go",
+      "sha256": "87e0569b67bab1fdee33ea8dc60f2535c7ae5c718b82ff3b0593d0d02bf43f5b",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/mission_progression_baseline.go",
+      "sha256": "f3070c73736c266fd84ae8dda31e570de1818f33ca7e89343f1649c3dd69dc6f",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/mission_publication_stages.go",
+      "sha256": "7ee476e57f0377a096ec481eccc2ebe3ecd8fb70487198d0aa60951a15bc00ef",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/mission_sensor_state.go",
+      "sha256": "b37ea10c3c26003cc22c5681a93176657f5725a2da1975db67b5231efa7617d8",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/mission_shotgun.go",
+      "sha256": "66ffbcc25e345273aeb281b2a6bd8ffe910423b1c989d4f2fd7c6be9f613aa4c",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/mission_snapshot_publication.go",
+      "sha256": "9868bf2066ebd976d01313e4511379a16feb73e1690a2f4cb1773041fe1e2935",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/mission_stats.go",
+      "sha256": "7489b089010ad14f8735c771f473526d89b40cdaca843ccb2eea2b454f13604a",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/nexus.go",
+      "sha256": "668c3e7e783670207e872e416fe5254cf82e5dbfaa2a0ffbff0c8be07140435a",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/nexus_approach.go",
+      "sha256": "fa2bd41c13ea261870e493f1ba4f3f8d9fe0fc46b96197b0a361edecf8fe47df",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/nexus_population.go",
+      "sha256": "48224ed41445f4c753d795ff26e73594e794bede764ec4447dc889f1a03f2a96",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/patrol_catalog.go",
+      "sha256": "c6c3cb0ed8efc0156871be31e47b65350af4f10479ca2afb6f7a0cb1d520c11a",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/patrol_initialization.go",
+      "sha256": "72252befcee156394fe108183658bb13eab67f83bfa5abacd298601cf886c1da",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/patrol_missions.go",
+      "sha256": "32028ac014c379474e72f468193f69febdaff9f62668a7fd604eb764266ff54c",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/patrol_scan.go",
+      "sha256": "c67cb0f190bd1535ed26ec13d4124946b5521fe450bfef14918247fd9345c1ae",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/peer_publication.go",
+      "sha256": "29edac1bd7ddd1b583d2ad739a2eb88f36218edf7514c7cf2d18ecac012a8e23",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/projector.go",
+      "sha256": "78dd451eb5681032c84caedb0e9e58123a53392e2ac1cad95e41c0ac28993dc3",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/promethean_code.go",
+      "sha256": "b6acbe5f58fb7455fca0099db29409bdbf27aebca7b8b59ce07837162cf93bed",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/promethean_code_population.go",
+      "sha256": "9caee66977568290be174013c11713ae234b37c579e58c1da3935816b410ce84",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/protocol_values.go",
+      "sha256": "e61f0d53a920a3a05abd574851d4090dd2cc88841434cb16b65ba3a3d32957a2",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/public_ambient_policy.go",
+      "sha256": "301291136bc518778dad6b66fd792479c06cfbfa105bbce745e4598bd6aff26b",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/public_mission_authority.go",
+      "sha256": "9fca87aa73489a6e2d790bba36bdef0191e4681f4dd526f843f566a80d864910",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/public_monitor_ambush.go",
+      "sha256": "dc9a77d9a887e400216d4744846072d3fef2ad2eb2db701e5f6f925fdf996bd8",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/queens_ransom_population.go",
+      "sha256": "48522e111df6331c9a096e6feca0709e355a25e356444c651cb0617ebb94bcfb",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/queens_ransom_timed_blocks.go",
+      "sha256": "875867560b898e5e6b6a0178fd204ccfd475818d2ea9c847af61fcec70bcce4c",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/quest_persistence.go",
+      "sha256": "74fd763717f695569de3f08ef7aef199cafa78e63c9defa0c39754a5782979e1",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/quest_progression.go",
+      "sha256": "e37c819f803b011bd87ec2d882d7c00a3bb24013ff9900198819c9d73a551fe0",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/quest_update.go",
+      "sha256": "b25a73bcdc3a7785400aa56e34aa861b8efa38a76566e52c763fe582ab4e2639",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/regicide.go",
+      "sha256": "2063151435a261278054cf2bea90d8fea2ad53785c90341f789e82a454f6d2dd",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/regicide_population.go",
+      "sha256": "4940b93e0d0806c05fbdc109149878e2e25db58930b7fc461645d993ec72f4bf",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/resource.go",
+      "sha256": "a70021ff7fed26b1bfe301f6673df36eed3da0aa0b21fac1c5fc0374a3c53b0d",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/resource_lifecycle.go",
+      "sha256": "d394014588dcc152e9e6fd33f6483a92780f8f4fad31cf00999b9aadc2046ca5",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/restoration_initialization.go",
+      "sha256": "fc03c62252f499c0a3826608756448664116c9f141a53fbc0ab4f3effb34d5ea",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/restoration_mission.go",
+      "sha256": "3748e02f7e668850d12ad941fbb978e407cac4926d22f8a190f52ba05862fd8b",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/rising_tide_population.go",
+      "sha256": "09a890b534e311b85103871447d9c2ee16039929de5b48e91922eb0347a5bbb7",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/ruling_house_population.go",
+      "sha256": "ac82faf3162618b15c4ab2a98c374b4192a8c7b51302a0a68fa2d2ddbc5351dd",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/schema_bits.go",
+      "sha256": "941440348e056ad51de8bc68da6c2714f806ea657274e0e7aaeccc9de9c1e53d",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/scourge_of_winter_population.go",
+      "sha256": "87a8fd91b1db7e694c5cce21326192f88cc397b670dfc9ac3eaf58dd39d65f67",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/selected_reference.go",
+      "sha256": "0dcf94709064c813685d77bfee9b47a0395dd5654ce94fbb820aa89b4f31c501",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/selected_schema.go",
+      "sha256": "4f6e2b4ddd6e600747fe63f5e4559bf58db614832d2be6ef350c99f87507a610",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/sense_status.go",
+      "sha256": "036b6333ea25948f44ba81f080febb84a31a9e8a0d95dca651bef573ae8ec0b3",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/sensor_idle_publication.go",
+      "sha256": "729f9638f352123c53f4547a46ead1273733ec0d57f5a5a4d2fd3e6efb70002e",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/sensor_initialization_records.go",
+      "sha256": "a00eb147dc220bcc22d4ce0d90ed5fb281818dabaccf82486f54aa3d9bbab981",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/sensor_publication_snapshot.go",
+      "sha256": "fa6c7bad9239ca4062589719b315c5214db64514195c281701ea8b534ee0ac0d",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/service_select_request.go",
+      "sha256": "fabb6d7011040f55529835f02209f7d22092f15ddfdc01529ff217a85fee05bf",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/shadow_thief.go",
+      "sha256": "7b60382fcb43ed75d8cbdd801e2d506d4db05ea7a2e453ac89e0caa68c388331",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/shadow_thief_doors.go",
+      "sha256": "f1139efaa8205624d0527eb3befb65637ca6a7b2a2f4e355455bcb64776cfcaa",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/shadow_thief_population.go",
+      "sha256": "f7a58cd9e006c2631b38c7b9363161cc24284bd21113cfd372809fb849a371c8",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/shield_brothers.go",
+      "sha256": "f3b736b21df509be1c9e579db0135d0a972f9f816b613f8a8900324f37656361",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/shrine_oryx_core_observation.go",
+      "sha256": "5a094cd481fe30762e879694268c910a2beaf1d4545e57cb7fbd4b57b9bfb1c7",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/shrine_oryx_core_terminal.go",
+      "sha256": "5fff292b0ea9f488b21bb1261b9b2d5f68e3f3d72fe5f85e698c7ec06084b9a4",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/shrine_oryx_population.go",
+      "sha256": "55c7dc106f785f1b0b5e1ca0009a55a862f34ade2a31efc4626443bc49824662",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/siege_of_the_warmind.go",
+      "sha256": "adebd360c09dec687e840a7d2a9d629fb363d6d192bc3ef54093beff15dc8382",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/silent_fang_population.go",
+      "sha256": "1095bd732837c2a26617b90ad752ce5fe58e5c3b16e34cd6a1997fe09531d457",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/speaker.go",
+      "sha256": "24f596b28af4affa41957aaa6d5c556f98758b0476fdfbb583e41e18888f90e4",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/story_generation.go",
+      "sha256": "2decb8258bc311424cefb428c64b3aeb948fecb0b6e3bc686f5cf88b206925b8",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/story_global_initialization.go",
+      "sha256": "45de0d0f7bb4a42a8bb3f4c93724d81d9de881283b4ad5d524d27a7073da1e1d",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/summoning_pits.go",
+      "sha256": "5fd95c66969f3c650f642747e50355a2bc0f1d066fb1bd97bcef097daebd0414",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/summoning_pits_population.go",
+      "sha256": "252680ce0b48a779ff46c6d476a3bdd81a69bd98bf8d459bc2b4cdaf52a55bc0",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/sunless_cell.go",
+      "sha256": "927f0bf7b5f908ec2cf09b2db6430bc73a42f95eb94527ef537835e962112019",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/sword_crota_population.go",
+      "sha256": "474b2c8f30525ba1673b548b9393cdd3bad5b90b8d272301ba82b496cabb66f0",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/talent_upgrade.go",
+      "sha256": "243bbb1efa97d7e2789ee11eafdae6c38cf632aece726e40e8ee76a8709fb06d",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/the_archive_population.go",
+      "sha256": "10071a9d8d72c4febe6c93510ca102b246643e029a1407523836be1b211e28b9",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/the_dreadnaught.go",
+      "sha256": "5c1a783b322c854860e32c37ea90163fc64f6cfb46aa2922e768f55c3909bfd3",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/the_dreadnaught_av.go",
+      "sha256": "76c7f40e11c0b23d7a3130e192353481691cfc821e5b362d4c9bc7e5fe0db792",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/the_dreadnaught_core_terminal.go",
+      "sha256": "708d50becfbb46fd4e46d32ba1b002c2829f7f0759acdcc0831c45a71cafe7fd",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/the_dreadnaught_traversal.go",
+      "sha256": "098127f20a5dfda35866889365ef8a1d0a28aa97b7c760b3a2b5ff2d45f9812a",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/the_wakening.go",
+      "sha256": "cc35b3b63763695a7d285cce3b4195218c7c0116ce94b72a6a7f91f005438bde",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/the_wakening_av.go",
+      "sha256": "0c4b82c7270e2786578bbcbdffcf2a6da86ed38694d0030eebb498cdc84207ca",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/the_wakening_population.go",
+      "sha256": "7efdc2809b3892e65bbfed687cbb616ebc2e582d7dd2e8e2061840ab57907d03",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/tower_admission_wait.go",
+      "sha256": "fde07ca948c7301c144b63bcc8f8c5f9c6daad04a881d6b0f264e23b869b5546",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/tower_entity_epoch.go",
+      "sha256": "d42d836c109095513c408e8f8e370351208c9387dcafc93472f87a939f4f8fcd",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/tower_players.go",
+      "sha256": "2ae1fcc034be73b04bd1d64cd4607676e7e41806e9ab2d60bf8d71e58b77c5d6",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/tower_recovery.go",
+      "sha256": "e9b3f22af05aae0cd7e8c99d141a20bcdbc05c93939332708923cabf16218a99",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/tower_sensor_ownership.go",
+      "sha256": "4bd13c8467e884a072aee28851aca1e2feb80e4b0cf7db5e4bd97049727efa6f",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/tower_shared_state.go",
+      "sha256": "7704e5ab90d21a640d6c0411e391e353b91e2e305ac8d83b0545a3c691270da7",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/trace.go",
+      "sha256": "1348992d93b20effb9e59f14ddcf1ddf4f2c2f0f039746a5aeaf02812fb8aa5a",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/undying_mind.go",
+      "sha256": "0b435d94320da3d9004ad5d3582b349c57ffcf193e8b5b8f4265e12f18af2647",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/undying_mind_population.go",
+      "sha256": "4807989855cab6e6bf05f55ab7f00850c31872dd58d2cafc2fd4d98c97babcfb",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/warmind_amplifier_projection.go",
+      "sha256": "f29bb9826e5af208331924dba6287bb1658667230214a3160494acdb4c1108a9",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/warmind_bindings.go",
+      "sha256": "9e0ac40f435ca2717c61c219b47c251236f802d120e9683fd02da7ede5239ee5",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/warmind_initialization.go",
+      "sha256": "51460197e81096a097b9b0c36634ea4ba602f26d5c880a28bb893109f69e8bba",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/will_of_crota.go",
+      "sha256": "4f2eb25403f0eef0ea5629863cfde40d4b9e54cf1c507f6aa6377a1a0141d34d",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/will_of_crota_population.go",
+      "sha256": "c76e24182c9a90639b49f3ffbd3d9e3b56b7ea4cc921df2121ed8f7c1f052c99",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/winters_run.go",
+      "sha256": "7a768f5df634aeba24629880eb30cd3135e7533fa0c642240a73a49fdaa1888d",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/winters_run_taken.go",
+      "sha256": "47261c2554c94613a69e4884e834a39f03a9cfba6053c1ba0e2269b9a0017434",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/wolves_gambit.go",
+      "sha256": "e27aca24487024426d546bf6474bbed252f3d98866a79b79c1aafd24e9e921cf",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/wolves_gambit_population.go",
+      "sha256": "a0f8f018eb651fb9212e85e168a21c8d6cc3ba0d8a33e628bed1248b5bf64d95",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/bap/wolves_gambit_preload.go",
+      "sha256": "7c4544918799f3ff3408ae5b27feba22d12835c204baf2b86455cad1e8f5ac36",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/debugapi/requests.go",
+      "sha256": "ae2a442fb60bb1da96d82a806db7447997a89af96b755ffde3369248086ff760",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    },
+    {
+      "path": "v2/internal/debugapi/server.go",
+      "sha256": "39c274957e962b865ffb8f7fbd67aed04b54c280891b526ba906008d9de70dea",
+      "review_basis": "Pinned AST declaration, source comments and the actual consumer/publication role; per-content rows do not establish native behavior."
+    }
+  ],
+  "native_acceptance": "none"
+}

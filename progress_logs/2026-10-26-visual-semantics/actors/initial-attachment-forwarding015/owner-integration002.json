@@ -1,0 +1,49 @@
+{
+  "status": "exact78_root453_forwarding_O_integrated",
+  "owner_before_sha256": "35f6b2e2d1ec9b64b736bd93cca83929f9301325239d9db8f7faed6e01b455b2",
+  "owner_after_sha256": "66bdf59aefc775b6f6635ba6ae13b79e7f5eb5ad43dfc4fbda952d07e12cdc17",
+  "field_index": 78,
+  "id": "go.bap.SquadInitialState.ObjectiveAttachment",
+  "source_id": "sym_302edd7ba0ca2b0ae90f4b27",
+  "review_id": "root-initial-objective-attachment015",
+  "prior_row": {
+    "id": "go.bap.SquadInitialState.ObjectiveAttachment",
+    "source": {
+      "path": "v2/internal/bap/sensor_initialization.go",
+      "line": 58
+    },
+    "type": "SquadInitialState",
+    "field": "ObjectiveAttachment",
+    "go_type": "*int32",
+    "group": "initialization",
+    "schema": null,
+    "native_visual_status": "not_run_current_task",
+    "source_claim_status": "reviewed_production_name",
+    "ast_id": "sym_302edd7ba0ca2b0ae90f4b27",
+    "classification": "supporting_typed_container",
+    "claimed_meaning": null,
+    "source_contract_status": "qualified",
+    "source_contract": {
+      "review_id": "root-population-attachment-contract001",
+      "evidence": "actors/population-attachment-source001/proposal001.json",
+      "scope": "Current constructor forwards optional ObjectiveAttachment to native8080071e+6c. The three retained actual constructor records qualify present-zero encoding only.",
+      "basis": "Actual current-source constructor execution, independent complete native descriptor decoding and current source hash comparison.",
+      "remaining_obligations": [
+        "Primary SquadSensorState.ObjectiveAttachment policy-row behavior and sensitive visible effect remain not_run_current_task.",
+        "No -1 detach behavior, omitted-field behavior, other values or runtime consequence is accepted."
+      ],
+      "prior_semantic_claim": {
+        "claimed_meaning": "Selects an authored AI-objective policy-row attachment; -1 detaches. It is independent of selector/hash slot.",
+        "scenario": "squad_routing",
+        "effect_kind": "behavioral",
+        "units": "biased5 signed ordinal",
+        "lifetime": "retained sparse authority",
+        "consumer": "native 0020b7a4; public_world_state.go"
+      }
+    }
+  },
+  "all387_siblings_ids_top_sections_counts_enums_held": true,
+  "62_I_74_O_161_164_O_held": true,
+  "new_visual_experiments": 0,
+  "cold_native_or_causal_transfer": false
+}

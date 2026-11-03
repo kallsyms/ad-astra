@@ -1,0 +1,161 @@
+{
+  "experiment_id": "eq-ghost-selection-002",
+  "result": "qualified_native_selection_and_joint_installed_visual_association",
+  "semantic_cases": [
+    {
+      "id": "equipment.native.ghost.equipped_key",
+      "source_ids": [
+        "sym_67d90697646fa775d59b6407",
+        "sym_41ea5fcad9374958d6da491a",
+        "sym_2babb6e7cd76cc453aba458e",
+        "eqenum_a3eb43057f797fae69d3",
+        "eqenum_650e930533582854b721"
+      ],
+      "result": "qualified_causal_joint_selection",
+      "claim": "Actual native Equip selects the owned Crimson Shell in Ghost slot 11, then actual native Equip restores Generalist Shell. Refreshed Character icons and tooltips identify the selected shell. Native request/success, selected/world keys and DB membership bind both actions.",
+      "limit": "Qualified Ghost selection in this owned menu context. Open drawer icons briefly disappear after publication and are reopened before observations. No Ghost deployment, scanning, interaction-context creation, perk behavior or all-Ghost claim.",
+      "experiment_id": "eq-ghost-selection-002",
+      "evidence": "eq-ghost-selection-002-result.json"
+    },
+    {
+      "id": "equipment.definition.ghost.installed_visual_association",
+      "source_ids": [
+        "sym_d5e36cea6038c1c93e440a7a",
+        "sym_2f0f1ad7f0e6eb54f83af848",
+        "sym_a223b0c3a4319fb756b6b917"
+      ],
+      "result": "qualified_joint_observational_association",
+      "claim": "The independently joined installed Crimson definition supplies pattern 137, overriding public visual metadata 149. Original world Ghost records carry pattern 0/137/0 and locked palette indices 2493/8853/2493. Named native menu views show the white Generalist shell, red Crimson shell and restored white Generalist shell.",
+      "limit": "Joint installed-definition and visible presentation association. Kind, installed pattern and palette co-vary; geometry appears shared. This does not independently prove either scalar, that menu views consume the mutable world record, the native pattern accessor or interaction-context creation. Public WeaponPattern 149 is bypassed and is not promoted as native 137.",
+      "experiment_id": "eq-ghost-selection-002",
+      "evidence": "eq-ghost-selection-002-result.json"
+    }
+  ],
+  "source_ids": [
+    "eqenum_650e930533582854b721",
+    "eqenum_a3eb43057f797fae69d3",
+    "sym_2babb6e7cd76cc453aba458e",
+    "sym_2f0f1ad7f0e6eb54f83af848",
+    "sym_41ea5fcad9374958d6da491a",
+    "sym_67d90697646fa775d59b6407",
+    "sym_a223b0c3a4319fb756b6b917",
+    "sym_d5e36cea6038c1c93e440a7a"
+  ],
+  "context": {
+    "character": "titan-light8",
+    "level": 20,
+    "light": 1,
+    "client_pid": 178433,
+    "main_session": "main-251dc361-c453-4252-9971-8234f2fb0b8e",
+    "connection_index": 4,
+    "effective_audio": "Quoted string Null with actual Backend: Null verified in this new log. Same custom binary SHA fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a, Vulkan and LLVM PPU/SPU.",
+    "equipped_slot": 11,
+    "bucket_hash": 4023194814,
+    "A": {
+      "name": "Generalist Shell",
+      "key": "60000019d42416ab",
+      "raw_kind": 33630,
+      "public_hash": 2751204699,
+      "public_pattern": 0,
+      "installed_pattern": 0,
+      "arrangement": -1,
+      "locked_dye_hash": 1177926279,
+      "palette_index": 2493
+    },
+    "B": {
+      "name": "Crimson Shell",
+      "key": "60000019d457b33c",
+      "raw_kind": 37319,
+      "public_hash": 523184150,
+      "public_pattern": 149,
+      "installed_pattern": 137,
+      "arrangement": -1,
+      "locked_dye_hash": 2610800871,
+      "palette_index": 8853
+    },
+    "held_state": "Same rank and settled profile/quest context, Marshal and armor/talents, Default Shader, Officer Crest, Arcadia, S-10 and balances. Both native Ghost tooltips show Defense 5."
+  },
+  "source_contract": "ghost-source-contract.json",
+  "native_actions": [
+    {
+      "phase": "B",
+      "request_frame": 4953,
+      "context": 57,
+      "payload_hex": "019360000019d457b33c00",
+      "world_frame": 4954,
+      "selected_frame": 4955,
+      "success_frame": 4956
+    },
+    {
+      "phase": "A2",
+      "request_frame": 4991,
+      "context": 75,
+      "payload_hex": "019360000019d42416ab00",
+      "world_frame": 4992,
+      "selected_frame": 4993,
+      "success_frame": 4994
+    }
+  ],
+  "native_restoration": {
+    "selected_baseline_frame": 4877,
+    "selected_path": "80801714 /5/11/0",
+    "selected_full_equipped_table_A_equals_A2": true,
+    "world_path": "808017fd /3/6/11/0",
+    "world_equipment_changes": [
+      "Owned key Generalist/Crimson",
+      "Compact kind 33630/37319",
+      "Biased installed pattern 32768/32905",
+      "Biased palette 35261/41621 on held channel 15"
+    ],
+    "world_full_equipment_table_A_equals_A2": true,
+    "world_full_body_A_equals_A2": false,
+    "scope": "The complete equipment tables restore. Initial full world and later delta bodies differ outside the equipment table; full world-body equality is not asserted."
+  },
+  "wire_contract": "The Ghost pattern uses signed 16-bit storage with a 0x8000 bias: logical 0/137/0 encodes as 32768/32905/32768. Arrangement -1 remains encoded as 32767. Logical dye channel 15 stays encoded as 143; palette indices 2493/8853/2493 encode as 35261/41621/35261. Five unused dye pairs stay -1/-1. Public visual pattern 149 is not sent as the native Crimson pattern.",
+  "installed_namespace_evidence": {
+    "contract": "captures/ps3/analysis/20261010-installed-ghost-pattern/contract.json",
+    "production_resolver": "v2/internal/investment/installed_ghost_patterns.go:13",
+    "publication_producer": "v2/internal/bap/equipment_record.go:27",
+    "qualification": "The exact compact kind/public hash guard matches Crimson. The retained installed equipping field is 137, while public API visual metadata remains 149. The original native publication agrees with 137.",
+    "boundary": "The source explicitly leaves the direct native accessor and native interaction-context creation as additional boundaries. This menu case does not qualify them or every pattern below the installed count of 142."
+  },
+  "database_control": {
+    "A_to_B": "Ghost equipment key and two item containers change, with ordinary update timestamps; other snapshot investment state is held.",
+    "A_to_A2": "Only three ordinary update timestamps differ. The original Ghost key and item containers return.",
+    "exact_profile_held": true,
+    "profile_sha256": "2fae7f81a48d0c8b71fc7ad30e93789eb35323a026fcae7a3b5d0fdb58b82e9a",
+    "fresh_A_equals_preflight_A": true,
+    "fresh_A_state_sha256": "0850832a4a941a486ead4c69597b7b76e6a34065d7822112eb36ddddb3f51d64"
+  },
+  "observations": {
+    "A": "Original464 names equipped Generalist. Its actual Triangle action is Preview; original465 shows the named white shell.",
+    "B_action": "Original467 qualifies carried Crimson and Equip. Native Cross468 selects it; the immediate drawer loses icons until reopening.",
+    "B_visible": "Original470 shows the red equipped icon; original471 names equipped Crimson. Its actual Triangle action is Upgrade, and original472 shows the named red model and grid. No node purchase occurs.",
+    "reversion": "Original474 qualifies carried Generalist and Equip before actual native Cross475.",
+    "A2_visible": "After ordinary Circle/Start refresh, original478 names equipped Generalist and original479 shows the white model again.",
+    "rendering_limit": "Some native model surfaces show existing rendering artifacts. The white/red/white presentation contrast is clear, but no colorimetric accuracy or different-mesh claim is made."
+  },
+  "preparation_and_recovery": [
+    "One unearned carried Crimson grant precedes the original preflight A. It is disclosed preparation, not earned acquisition.",
+    "The first preflight lifetime stalled before any native Ghost Equip and is preserved in eq-ghost-selection-001-preflight-result.json. Focus and helper checks plus exact repeated pixels qualify the failure without assigning a cause.",
+    "Only the owned client restarted. The fresh native roster, same-Titan selection, Orbit and Character menu then progressed with the exact same prepared investment state. This measured case has a distinct Session and connection index.",
+    "The new case uses bounded standard YAML flows with 0.25-second button pulses. No helper semantics or production code changed. The prior stall is not attributed to audio, the grant or pulse duration."
+  ],
+  "restoration": "Generalist is restored by actual native Equip and its visible model returns. The carried Crimson fixture remains until final consistent disposable DB snapshot restoration. No profile or quest operation occurs in this measured block.",
+  "evidence": {
+    "case_dir": "cases/eq-ghost-selection-002",
+    "collector": "collect_ghost_case.py",
+    "native_evidence": "ghost-evidence.json",
+    "selected_review": "selected-equipment-review.json",
+    "profile_review": "profile-held-after-A2.json",
+    "NAS": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/ghost-selection-002",
+    "frozen_trace_bytes": 4839458,
+    "frozen_trace_sha256": "065f630d88d2fb5af53b5eff247fa04bd7b2c9185f003ac1affb98852950d8e7"
+  },
+  "limits": [
+    "No GhostLink sensor, in-world deployment/scanning, navigation, dialogue or interaction-context proof.",
+    "No independent pattern, palette, dye-priority, tier, Defense or talent-node scalar causality.",
+    "The menu may resolve installed definition visuals independently of the world record; their agreement is observational.",
+    "Public pattern149 and installed137 are separate namespaces. The public metadata field is not asserted as a native scalar for this override branch."
+  ]
+}

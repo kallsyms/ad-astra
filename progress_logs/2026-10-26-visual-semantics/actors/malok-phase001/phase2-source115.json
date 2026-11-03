@@ -1,0 +1,2365 @@
+{
+  "scope": "Bounded adjacent authored phase2/phase1 branch records; action-range schedule labels remain conditional.",
+  "resource_sha256": "04c80a1040a2ba132652cb4cec204a9b8202cfffa20df3ef0aa5908ae0e6b565",
+  "rows": [
+    {
+      "node": 5379,
+      "node_offset": 385368,
+      "node_raw": "0a2f150415080000",
+      "state": 2607,
+      "child": 5380,
+      "sibling": 5384,
+      "unknown": 0,
+      "state_record": {
+        "index": 2607,
+        "offset": 236668,
+        "raw": "000000000000000000000d6c03b8010000000100",
+        "flags": 1,
+        "actions": [],
+        "initial": {
+          "index": 3436,
+          "operation": 0,
+          "operator": "identity",
+          "unresolved": false,
+          "children": [
+            {
+              "reference_index": 9881,
+              "unknown": 0,
+              "condition": {
+                "index": 2036,
+                "offset": 180192,
+                "opcode": "3e",
+                "arg_start": 4788,
+                "unknown": 0,
+                "predicate": "value_input_comparison",
+                "arity": 3,
+                "native_consumer": "002346bc case3e / 00239e7c",
+                "operands": [
+                  {
+                    "word": "00000005",
+                    "type": 9
+                  },
+                  {
+                    "word": "00000004",
+                    "type": 4
+                  },
+                  {
+                    "word": "40000000",
+                    "type": 2
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "transitions": [
+          {
+            "index": 3437,
+            "operation": 1,
+            "operator": "not",
+            "unresolved": false,
+            "children": [
+              {
+                "reference_index": 9881,
+                "unknown": 0,
+                "condition": {
+                  "index": 2036,
+                  "offset": 180192,
+                  "opcode": "3e",
+                  "arg_start": 4788,
+                  "unknown": 0,
+                  "predicate": "value_input_comparison",
+                  "arity": 3,
+                  "native_consumer": "002346bc case3e / 00239e7c",
+                  "operands": [
+                    {
+                      "word": "00000005",
+                      "type": 9
+                    },
+                    {
+                      "word": "00000004",
+                      "type": 4
+                    },
+                    {
+                      "word": "40000000",
+                      "type": 2
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "actions": []
+    },
+    {
+      "node": 5380,
+      "node_offset": 385376,
+      "node_raw": "0b4b1505ffff0000",
+      "state": 2891,
+      "child": 5381,
+      "sibling": 65535,
+      "unknown": 0,
+      "state_record": {
+        "index": 2891,
+        "offset": 242348,
+        "raw": "00000000000000002aaf00270000000401000100",
+        "flags": 1,
+        "actions": [
+          {
+            "index": 10927,
+            "bucket": "sustained",
+            "opcode": "3c",
+            "unknown": 0,
+            "parameter": 0
+          },
+          {
+            "index": 10928,
+            "bucket": "sustained",
+            "opcode": "22",
+            "unknown": 0,
+            "parameter": 1
+          },
+          {
+            "index": 10929,
+            "bucket": "sustained",
+            "opcode": "39",
+            "unknown": 0,
+            "parameter": 2
+          },
+          {
+            "index": 10930,
+            "bucket": "sustained",
+            "opcode": "30",
+            "unknown": 0,
+            "parameter": 2
+          },
+          {
+            "index": 10931,
+            "bucket": "entry",
+            "opcode": "04",
+            "unknown": 0,
+            "parameter": 0
+          }
+        ],
+        "initial": {
+          "index": 39,
+          "operation": 0,
+          "operator": "identity",
+          "unresolved": false,
+          "children": [
+            {
+              "reference_index": 59,
+              "unknown": 0,
+              "condition": {
+                "index": 40,
+                "offset": 172208,
+                "opcode": "00",
+                "arg_start": 0,
+                "unknown": 0,
+                "predicate": "true",
+                "arity": 0,
+                "native_consumer": "002346bc case00",
+                "operands": []
+              }
+            }
+          ]
+        },
+        "transitions": []
+      },
+      "actions": [
+        {
+          "index": 10927,
+          "bucket": "sustained",
+          "opcode": "3c",
+          "unknown": 0,
+          "parameter": 0,
+          "payload": {
+            "opcode": "3c",
+            "index": 0,
+            "pointer_offset": 570128,
+            "payload_offset": 570136,
+            "schema": "808014d4",
+            "payload_prefix": "924e78c480800184"
+          }
+        },
+        {
+          "index": 10928,
+          "bucket": "sustained",
+          "opcode": "22",
+          "unknown": 0,
+          "parameter": 1,
+          "payload": {
+            "opcode": "22",
+            "index": 1,
+            "pointer_offset": 567620,
+            "payload_offset": 567636,
+            "schema": "80801315",
+            "payload_prefix": "ff00000000000000"
+          }
+        },
+        {
+          "index": 10929,
+          "bucket": "sustained",
+          "opcode": "39",
+          "unknown": 0,
+          "parameter": 2,
+          "payload": {
+            "opcode": "39",
+            "index": 2,
+            "pointer_offset": 570040,
+            "payload_offset": 570064,
+            "schema": "80801597",
+            "payload_prefix": "13d833a400000000"
+          }
+        },
+        {
+          "index": 10930,
+          "bucket": "sustained",
+          "opcode": "30",
+          "unknown": 0,
+          "parameter": 2,
+          "payload": {
+            "opcode": "30",
+            "index": 2,
+            "pointer_offset": 569064,
+            "payload_offset": 569120,
+            "schema": "808013d8",
+            "payload_prefix": "00000005808013d8"
+          }
+        },
+        {
+          "index": 10931,
+          "bucket": "entry",
+          "opcode": "04",
+          "unknown": 0,
+          "parameter": 0,
+          "payload": {
+            "opcode": "04",
+            "index": 0,
+            "pointer_offset": 524016,
+            "payload_offset": 524024,
+            "schema": "80801471",
+            "payload_prefix": "0000000080800184"
+          }
+        }
+      ]
+    },
+    {
+      "node": 5381,
+      "node_offset": 385384,
+      "node_raw": "0b4cffff15060004",
+      "state": 2892,
+      "child": 65535,
+      "sibling": 5382,
+      "unknown": 4,
+      "state_record": {
+        "index": 2892,
+        "offset": 242368,
+        "raw": "00000000000000002ab40ea30436020102000000",
+        "flags": 0,
+        "actions": [
+          {
+            "index": 10932,
+            "bucket": "sustained",
+            "opcode": "55",
+            "unknown": 0,
+            "parameter": 3
+          },
+          {
+            "index": 10933,
+            "bucket": "entry",
+            "opcode": "04",
+            "unknown": 0,
+            "parameter": 0
+          },
+          {
+            "index": 10934,
+            "bucket": "entry",
+            "opcode": "08",
+            "unknown": 0,
+            "parameter": 9
+          }
+        ],
+        "initial": {
+          "index": 3747,
+          "operation": 2,
+          "operator": "and",
+          "unresolved": false,
+          "children": [
+            {
+              "reference_index": 9883,
+              "unknown": 0,
+              "condition": {
+                "index": 3438,
+                "operation": 1,
+                "operator": "not",
+                "unresolved": false,
+                "children": [
+                  {
+                    "reference_index": 9882,
+                    "unknown": 0,
+                    "condition": {
+                      "index": 2037,
+                      "offset": 180196,
+                      "opcode": "11",
+                      "arg_start": 332,
+                      "unknown": 0,
+                      "arity": null,
+                      "unresolved": true,
+                      "storage_preview": [
+                        {
+                          "word": "0000000f",
+                          "type": 8
+                        },
+                        {
+                          "word": "00000000",
+                          "type": 12
+                        },
+                        {
+                          "word": "00000000",
+                          "type": 4
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "reference_index": 9884,
+              "unknown": 0,
+              "condition": {
+                "index": 2038,
+                "offset": 180200,
+                "opcode": "0f",
+                "arg_start": 4791,
+                "unknown": 0,
+                "predicate": "active_elapsed_comparison",
+                "arity": 3,
+                "native_consumer": "002346bc case0f / 0023d050 / 002373d8",
+                "operands": [
+                  {
+                    "word": "0000000e",
+                    "type": 8
+                  },
+                  {
+                    "word": "00000000",
+                    "type": 4
+                  },
+                  {
+                    "word": "3f800000",
+                    "type": 2
+                  }
+                ]
+              }
+            },
+            {
+              "reference_index": 9885,
+              "unknown": 0,
+              "condition": {
+                "index": 260,
+                "operation": 1,
+                "operator": "not",
+                "unresolved": false,
+                "children": [
+                  {
+                    "reference_index": 598,
+                    "unknown": 0,
+                    "condition": {
+                      "index": 295,
+                      "offset": 173228,
+                      "opcode": "35",
+                      "arg_start": 0,
+                      "unknown": 0,
+                      "arity": null,
+                      "unresolved": true,
+                      "storage_preview": [
+                        {
+                          "word": "00000000",
+                          "type": 7
+                        },
+                        {
+                          "word": "00000001",
+                          "type": 7
+                        },
+                        {
+                          "word": "00000002",
+                          "type": 7
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "transitions": [
+          {
+            "index": 3748,
+            "operation": 1,
+            "operator": "not",
+            "unresolved": false,
+            "children": [
+              {
+                "reference_index": 10850,
+                "unknown": 0,
+                "condition": {
+                  "index": 2164,
+                  "offset": 180704,
+                  "opcode": "63",
+                  "arg_start": 5103,
+                  "unknown": 0,
+                  "arity": null,
+                  "unresolved": true,
+                  "storage_preview": [
+                    {
+                      "word": "000000d1",
+                      "type": 7
+                    },
+                    {
+                      "word": "00000010",
+                      "type": 8
+                    },
+                    {
+                      "word": "00000002",
+                      "type": 4
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "index": 3542,
+            "operation": 2,
+            "operator": "and",
+            "unresolved": false,
+            "children": [
+              {
+                "reference_index": 10191,
+                "unknown": 0,
+                "condition": {
+                  "index": 2076,
+                  "offset": 180352,
+                  "opcode": "0b",
+                  "arg_start": 4873,
+                  "unknown": 0,
+                  "predicate": "random_deadline_reached",
+                  "arity": 3,
+                  "native_consumer": "002346bc case0b / 00232ec8",
+                  "operands": [
+                    {
+                      "word": "3f000000",
+                      "type": 2
+                    },
+                    {
+                      "word": "3f000000",
+                      "type": 2
+                    },
+                    {
+                      "word": "00000003",
+                      "type": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "actions": [
+        {
+          "index": 10932,
+          "bucket": "sustained",
+          "opcode": "55",
+          "unknown": 0,
+          "parameter": 3,
+          "payload": {
+            "opcode": "55",
+            "index": 3,
+            "pointer_offset": 576796,
+            "payload_offset": 576852,
+            "schema": "808015e8",
+            "payload_prefix": "6dee66ae808015e8"
+          }
+        },
+        {
+          "index": 10933,
+          "bucket": "entry",
+          "opcode": "04",
+          "unknown": 0,
+          "parameter": 0,
+          "payload": {
+            "opcode": "04",
+            "index": 0,
+            "pointer_offset": 524016,
+            "payload_offset": 524024,
+            "schema": "80801471",
+            "payload_prefix": "0000000080800184"
+          }
+        },
+        {
+          "index": 10934,
+          "bucket": "entry",
+          "opcode": "08",
+          "unknown": 0,
+          "parameter": 9,
+          "payload": {
+            "opcode": "08",
+            "index": 9,
+            "pointer_offset": 524404,
+            "payload_offset": 524576,
+            "schema": "808014aa",
+            "payload_prefix": "ffffffff0ccd4632"
+          }
+        }
+      ]
+    },
+    {
+      "node": 5382,
+      "node_offset": 385392,
+      "node_raw": "0b4dffff15070000",
+      "state": 2893,
+      "child": 65535,
+      "sibling": 5383,
+      "unknown": 0,
+      "state_record": {
+        "index": 2893,
+        "offset": 242388,
+        "raw": "00000000000000002ab70ea60438010101000000",
+        "flags": 0,
+        "actions": [
+          {
+            "index": 10935,
+            "bucket": "sustained",
+            "opcode": "4d",
+            "unknown": 0,
+            "parameter": 31
+          },
+          {
+            "index": 10936,
+            "bucket": "entry",
+            "opcode": "04",
+            "unknown": 0,
+            "parameter": 0
+          }
+        ],
+        "initial": {
+          "index": 3750,
+          "operation": 2,
+          "operator": "and",
+          "unresolved": false,
+          "children": [
+            {
+              "reference_index": 10852,
+              "unknown": 0,
+              "condition": {
+                "index": 2165,
+                "offset": 180708,
+                "opcode": "10",
+                "arg_start": 5104,
+                "unknown": 0,
+                "predicate": "inactive_elapsed_comparison",
+                "arity": 3,
+                "native_consumer": "002346bc case10 / 0023d148 / 00237480",
+                "operands": [
+                  {
+                    "word": "00000010",
+                    "type": 8
+                  },
+                  {
+                    "word": "00000002",
+                    "type": 4
+                  },
+                  {
+                    "word": "40a00000",
+                    "type": 2
+                  }
+                ]
+              }
+            },
+            {
+              "reference_index": 10853,
+              "unknown": 0,
+              "condition": {
+                "index": 2166,
+                "offset": 180712,
+                "opcode": "3e",
+                "arg_start": 5107,
+                "unknown": 0,
+                "predicate": "value_input_comparison",
+                "arity": 3,
+                "native_consumer": "002346bc case3e / 00239e7c",
+                "operands": [
+                  {
+                    "word": "00000006",
+                    "type": 9
+                  },
+                  {
+                    "word": "00000004",
+                    "type": 4
+                  },
+                  {
+                    "word": "3f800000",
+                    "type": 2
+                  }
+                ]
+              }
+            },
+            {
+              "reference_index": 10854,
+              "unknown": 0,
+              "condition": {
+                "index": 3749,
+                "operation": 1,
+                "operator": "not",
+                "unresolved": false,
+                "children": [
+                  {
+                    "reference_index": 10851,
+                    "unknown": 0,
+                    "condition": {
+                      "index": 2167,
+                      "offset": 180716,
+                      "opcode": "7f",
+                      "arg_start": 5110,
+                      "unknown": 0,
+                      "arity": null,
+                      "unresolved": true,
+                      "storage_preview": [
+                        {
+                          "word": "000000d2",
+                          "type": 7
+                        },
+                        {
+                          "word": "000000d3",
+                          "type": 7
+                        },
+                        {
+                          "word": "41000000",
+                          "type": 2
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "transitions": [
+          {
+            "index": 3752,
+            "operation": 2,
+            "operator": "and",
+            "unresolved": false,
+            "children": [
+              {
+                "reference_index": 10856,
+                "unknown": 0,
+                "condition": {
+                  "index": 733,
+                  "offset": 174980,
+                  "opcode": "0c",
+                  "arg_start": 41,
+                  "unknown": 0,
+                  "arity": null,
+                  "unresolved": true,
+                  "storage_preview": [
+                    {
+                      "word": "00000004",
+                      "type": 1
+                    },
+                    {
+                      "word": "00000000",
+                      "type": 1
+                    },
+                    {
+                      "word": "00000003",
+                      "type": 4
+                    }
+                  ]
+                }
+              },
+              {
+                "reference_index": 10857,
+                "unknown": 0,
+                "condition": {
+                  "index": 3751,
+                  "operation": 1,
+                  "operator": "not",
+                  "unresolved": false,
+                  "children": [
+                    {
+                      "reference_index": 10855,
+                      "unknown": 0,
+                      "condition": {
+                        "index": 2168,
+                        "offset": 180720,
+                        "opcode": "63",
+                        "arg_start": 5111,
+                        "unknown": 0,
+                        "arity": null,
+                        "unresolved": true,
+                        "storage_preview": [
+                          {
+                            "word": "000000d3",
+                            "type": 7
+                          },
+                          {
+                            "word": "41000000",
+                            "type": 2
+                          },
+                          {
+                            "word": "41200000",
+                            "type": 2
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "actions": [
+        {
+          "index": 10935,
+          "bucket": "sustained",
+          "opcode": "4d",
+          "unknown": 0,
+          "parameter": 31,
+          "payload": {
+            "opcode": "4d",
+            "index": 31,
+            "pointer_offset": 570956,
+            "payload_offset": 571400,
+            "schema": "808012db",
+            "payload_prefix": "ffffffffdfa83ca9"
+          }
+        },
+        {
+          "index": 10936,
+          "bucket": "entry",
+          "opcode": "04",
+          "unknown": 0,
+          "parameter": 0,
+          "payload": {
+            "opcode": "04",
+            "index": 0,
+            "pointer_offset": 524016,
+            "payload_offset": 524024,
+            "schema": "80801471",
+            "payload_prefix": "0000000080800184"
+          }
+        }
+      ]
+    },
+    {
+      "node": 5383,
+      "node_offset": 385400,
+      "node_raw": "0b4effffffff0000",
+      "state": 2894,
+      "child": 65535,
+      "sibling": 65535,
+      "unknown": 0,
+      "state_record": {
+        "index": 2894,
+        "offset": 242408,
+        "raw": "00000000000000002ab90ea90439010001000000",
+        "flags": 0,
+        "actions": [
+          {
+            "index": 10937,
+            "bucket": "entry",
+            "opcode": "03",
+            "unknown": 0,
+            "parameter": 56
+          }
+        ],
+        "initial": {
+          "index": 3753,
+          "operation": 2,
+          "operator": "and",
+          "unresolved": false,
+          "children": [
+            {
+              "reference_index": 10858,
+              "unknown": 0,
+              "condition": {
+                "index": 2169,
+                "offset": 180724,
+                "opcode": "0b",
+                "arg_start": 5112,
+                "unknown": 0,
+                "predicate": "random_deadline_reached",
+                "arity": 3,
+                "native_consumer": "002346bc case0b / 00232ec8",
+                "operands": [
+                  {
+                    "word": "41000000",
+                    "type": 2
+                  },
+                  {
+                    "word": "41200000",
+                    "type": 2
+                  },
+                  {
+                    "word": "00000005",
+                    "type": 1
+                  }
+                ]
+              }
+            },
+            {
+              "reference_index": 10859,
+              "unknown": 0,
+              "condition": {
+                "index": 82,
+                "offset": 172376,
+                "opcode": "20",
+                "arg_start": 148,
+                "unknown": 0,
+                "arity": null,
+                "unresolved": true,
+                "storage_preview": [
+                  {
+                    "word": "00000000",
+                    "type": 1
+                  },
+                  {
+                    "word": "00000000",
+                    "type": 1
+                  },
+                  {
+                    "word": "00000004",
+                    "type": 4
+                  }
+                ]
+              }
+            },
+            {
+              "reference_index": 10860,
+              "unknown": 0,
+              "condition": {
+                "index": 75,
+                "operation": 1,
+                "operator": "not",
+                "unresolved": false,
+                "children": [
+                  {
+                    "reference_index": 135,
+                    "unknown": 0,
+                    "condition": {
+                      "index": 84,
+                      "offset": 172384,
+                      "opcode": "34",
+                      "arg_start": 0,
+                      "unknown": 0,
+                      "arity": null,
+                      "unresolved": true,
+                      "storage_preview": [
+                        {
+                          "word": "00000000",
+                          "type": 7
+                        },
+                        {
+                          "word": "00000001",
+                          "type": 7
+                        },
+                        {
+                          "word": "00000002",
+                          "type": 7
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "reference_index": 10861,
+              "unknown": 0,
+              "condition": {
+                "index": 233,
+                "operation": 1,
+                "operator": "not",
+                "unresolved": false,
+                "children": [
+                  {
+                    "reference_index": 535,
+                    "unknown": 0,
+                    "condition": {
+                      "index": 264,
+                      "offset": 173104,
+                      "opcode": "0d",
+                      "arg_start": 561,
+                      "unknown": 0,
+                      "predicate": "node_active",
+                      "arity": 1,
+                      "native_consumer": "002346bc case0d",
+                      "operands": [
+                        {
+                          "word": "00000020",
+                          "type": 8
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "reference_index": 10862,
+              "unknown": 0,
+              "condition": {
+                "index": 2170,
+                "offset": 180728,
+                "opcode": "66",
+                "arg_start": 5115,
+                "unknown": 0,
+                "arity": null,
+                "unresolved": true,
+                "storage_preview": [
+                  {
+                    "word": "00000013",
+                    "type": 7
+                  },
+                  {
+                    "word": "000000d4",
+                    "type": 7
+                  },
+                  {
+                    "word": "00000004",
+                    "type": 1
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "transitions": [
+          {
+            "index": 3754,
+            "operation": 3,
+            "operator": "or",
+            "unresolved": false,
+            "children": [
+              {
+                "reference_index": 10863,
+                "unknown": 0,
+                "condition": {
+                  "index": 2171,
+                  "offset": 180732,
+                  "opcode": "0b",
+                  "arg_start": 5118,
+                  "unknown": 0,
+                  "predicate": "random_deadline_reached",
+                  "arity": 3,
+                  "native_consumer": "002346bc case0b / 00232ec8",
+                  "operands": [
+                    {
+                      "word": "40000000",
+                      "type": 2
+                    },
+                    {
+                      "word": "40000000",
+                      "type": 2
+                    },
+                    {
+                      "word": "00000006",
+                      "type": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "reference_index": 10864,
+                "unknown": 0,
+                "condition": {
+                  "index": 118,
+                  "offset": 172520,
+                  "opcode": "68",
+                  "arg_start": 0,
+                  "unknown": 0,
+                  "arity": null,
+                  "unresolved": true,
+                  "storage_preview": [
+                    {
+                      "word": "00000000",
+                      "type": 7
+                    },
+                    {
+                      "word": "00000001",
+                      "type": 7
+                    },
+                    {
+                      "word": "00000002",
+                      "type": 7
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "actions": [
+        {
+          "index": 10937,
+          "bucket": "entry",
+          "opcode": "03",
+          "unknown": 0,
+          "parameter": 56,
+          "payload": {
+            "opcode": "03",
+            "index": 56,
+            "pointer_offset": 522608,
+            "payload_offset": 523604,
+            "schema": "808014bc",
+            "payload_prefix": "18c23237157dc5a3"
+          }
+        }
+      ]
+    },
+    {
+      "node": 5384,
+      "node_offset": 385408,
+      "node_raw": "0a361509150e0000",
+      "state": 2614,
+      "child": 5385,
+      "sibling": 5390,
+      "unknown": 0,
+      "state_record": {
+        "index": 2614,
+        "offset": 236808,
+        "raw": "000000000000000000000d7903be010000000100",
+        "flags": 1,
+        "actions": [],
+        "initial": {
+          "index": 3449,
+          "operation": 0,
+          "operator": "identity",
+          "unresolved": false,
+          "children": [
+            {
+              "reference_index": 9902,
+              "unknown": 0,
+              "condition": {
+                "index": 2047,
+                "offset": 180236,
+                "opcode": "3e",
+                "arg_start": 4806,
+                "unknown": 0,
+                "predicate": "value_input_comparison",
+                "arity": 3,
+                "native_consumer": "002346bc case3e / 00239e7c",
+                "operands": [
+                  {
+                    "word": "00000005",
+                    "type": 9
+                  },
+                  {
+                    "word": "00000004",
+                    "type": 4
+                  },
+                  {
+                    "word": "3f800000",
+                    "type": 2
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "transitions": [
+          {
+            "index": 3450,
+            "operation": 1,
+            "operator": "not",
+            "unresolved": false,
+            "children": [
+              {
+                "reference_index": 9902,
+                "unknown": 0,
+                "condition": {
+                  "index": 2047,
+                  "offset": 180236,
+                  "opcode": "3e",
+                  "arg_start": 4806,
+                  "unknown": 0,
+                  "predicate": "value_input_comparison",
+                  "arity": 3,
+                  "native_consumer": "002346bc case3e / 00239e7c",
+                  "operands": [
+                    {
+                      "word": "00000005",
+                      "type": 9
+                    },
+                    {
+                      "word": "00000004",
+                      "type": 4
+                    },
+                    {
+                      "word": "3f800000",
+                      "type": 2
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "actions": []
+    },
+    {
+      "node": 5385,
+      "node_offset": 385416,
+      "node_raw": "0b4f150affff0000",
+      "state": 2895,
+      "child": 5386,
+      "sibling": 65535,
+      "unknown": 0,
+      "state_record": {
+        "index": 2895,
+        "offset": 242428,
+        "raw": "00000000000000002aba00270000000301000100",
+        "flags": 1,
+        "actions": [
+          {
+            "index": 10938,
+            "bucket": "sustained",
+            "opcode": "3c",
+            "unknown": 0,
+            "parameter": 0
+          },
+          {
+            "index": 10939,
+            "bucket": "sustained",
+            "opcode": "22",
+            "unknown": 0,
+            "parameter": 1
+          },
+          {
+            "index": 10940,
+            "bucket": "sustained",
+            "opcode": "39",
+            "unknown": 0,
+            "parameter": 2
+          },
+          {
+            "index": 10941,
+            "bucket": "entry",
+            "opcode": "04",
+            "unknown": 0,
+            "parameter": 0
+          }
+        ],
+        "initial": {
+          "index": 39,
+          "operation": 0,
+          "operator": "identity",
+          "unresolved": false,
+          "children": [
+            {
+              "reference_index": 59,
+              "unknown": 0,
+              "condition": {
+                "index": 40,
+                "offset": 172208,
+                "opcode": "00",
+                "arg_start": 0,
+                "unknown": 0,
+                "predicate": "true",
+                "arity": 0,
+                "native_consumer": "002346bc case00",
+                "operands": []
+              }
+            }
+          ]
+        },
+        "transitions": []
+      },
+      "actions": [
+        {
+          "index": 10938,
+          "bucket": "sustained",
+          "opcode": "3c",
+          "unknown": 0,
+          "parameter": 0,
+          "payload": {
+            "opcode": "3c",
+            "index": 0,
+            "pointer_offset": 570128,
+            "payload_offset": 570136,
+            "schema": "808014d4",
+            "payload_prefix": "924e78c480800184"
+          }
+        },
+        {
+          "index": 10939,
+          "bucket": "sustained",
+          "opcode": "22",
+          "unknown": 0,
+          "parameter": 1,
+          "payload": {
+            "opcode": "22",
+            "index": 1,
+            "pointer_offset": 567620,
+            "payload_offset": 567636,
+            "schema": "80801315",
+            "payload_prefix": "ff00000000000000"
+          }
+        },
+        {
+          "index": 10940,
+          "bucket": "sustained",
+          "opcode": "39",
+          "unknown": 0,
+          "parameter": 2,
+          "payload": {
+            "opcode": "39",
+            "index": 2,
+            "pointer_offset": 570040,
+            "payload_offset": 570064,
+            "schema": "80801597",
+            "payload_prefix": "13d833a400000000"
+          }
+        },
+        {
+          "index": 10941,
+          "bucket": "entry",
+          "opcode": "04",
+          "unknown": 0,
+          "parameter": 0,
+          "payload": {
+            "opcode": "04",
+            "index": 0,
+            "pointer_offset": 524016,
+            "payload_offset": 524024,
+            "schema": "80801471",
+            "payload_prefix": "0000000080800184"
+          }
+        }
+      ]
+    },
+    {
+      "node": 5386,
+      "node_offset": 385424,
+      "node_raw": "0b50ffff150b0004",
+      "state": 2896,
+      "child": 65535,
+      "sibling": 5387,
+      "unknown": 4,
+      "state_record": {
+        "index": 2896,
+        "offset": 242448,
+        "raw": "00000000000000002abe0eac043a020102000000",
+        "flags": 0,
+        "actions": [
+          {
+            "index": 10942,
+            "bucket": "sustained",
+            "opcode": "55",
+            "unknown": 0,
+            "parameter": 3
+          },
+          {
+            "index": 10943,
+            "bucket": "entry",
+            "opcode": "04",
+            "unknown": 0,
+            "parameter": 0
+          },
+          {
+            "index": 10944,
+            "bucket": "entry",
+            "opcode": "08",
+            "unknown": 0,
+            "parameter": 10
+          }
+        ],
+        "initial": {
+          "index": 3756,
+          "operation": 2,
+          "operator": "and",
+          "unresolved": false,
+          "children": [
+            {
+              "reference_index": 10866,
+              "unknown": 0,
+              "condition": {
+                "index": 3755,
+                "operation": 1,
+                "operator": "not",
+                "unresolved": false,
+                "children": [
+                  {
+                    "reference_index": 10865,
+                    "unknown": 0,
+                    "condition": {
+                      "index": 2172,
+                      "offset": 180736,
+                      "opcode": "11",
+                      "arg_start": 909,
+                      "unknown": 0,
+                      "arity": null,
+                      "unresolved": true,
+                      "storage_preview": [
+                        {
+                          "word": "00000014",
+                          "type": 8
+                        },
+                        {
+                          "word": "00000000",
+                          "type": 1
+                        },
+                        {
+                          "word": "00000002",
+                          "type": 4
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "reference_index": 10867,
+              "unknown": 0,
+              "condition": {
+                "index": 2173,
+                "offset": 180740,
+                "opcode": "0f",
+                "arg_start": 5121,
+                "unknown": 0,
+                "predicate": "active_elapsed_comparison",
+                "arity": 3,
+                "native_consumer": "002346bc case0f / 0023d050 / 002373d8",
+                "operands": [
+                  {
+                    "word": "00000013",
+                    "type": 8
+                  },
+                  {
+                    "word": "00000000",
+                    "type": 4
+                  },
+                  {
+                    "word": "3f800000",
+                    "type": 2
+                  }
+                ]
+              }
+            },
+            {
+              "reference_index": 10868,
+              "unknown": 0,
+              "condition": {
+                "index": 260,
+                "operation": 1,
+                "operator": "not",
+                "unresolved": false,
+                "children": [
+                  {
+                    "reference_index": 598,
+                    "unknown": 0,
+                    "condition": {
+                      "index": 295,
+                      "offset": 173228,
+                      "opcode": "35",
+                      "arg_start": 0,
+                      "unknown": 0,
+                      "arity": null,
+                      "unresolved": true,
+                      "storage_preview": [
+                        {
+                          "word": "00000000",
+                          "type": 7
+                        },
+                        {
+                          "word": "00000001",
+                          "type": 7
+                        },
+                        {
+                          "word": "00000002",
+                          "type": 7
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "transitions": [
+          {
+            "index": 3757,
+            "operation": 1,
+            "operator": "not",
+            "unresolved": false,
+            "children": [
+              {
+                "reference_index": 10869,
+                "unknown": 0,
+                "condition": {
+                  "index": 2174,
+                  "offset": 180744,
+                  "opcode": "63",
+                  "arg_start": 5124,
+                  "unknown": 0,
+                  "arity": null,
+                  "unresolved": true,
+                  "storage_preview": [
+                    {
+                      "word": "000000d5",
+                      "type": 7
+                    },
+                    {
+                      "word": "3f000000",
+                      "type": 2
+                    },
+                    {
+                      "word": "3f000000",
+                      "type": 2
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "index": 3758,
+            "operation": 2,
+            "operator": "and",
+            "unresolved": false,
+            "children": [
+              {
+                "reference_index": 10870,
+                "unknown": 0,
+                "condition": {
+                  "index": 2175,
+                  "offset": 180748,
+                  "opcode": "0b",
+                  "arg_start": 5125,
+                  "unknown": 0,
+                  "predicate": "random_deadline_reached",
+                  "arity": 3,
+                  "native_consumer": "002346bc case0b / 00232ec8",
+                  "operands": [
+                    {
+                      "word": "3f000000",
+                      "type": 2
+                    },
+                    {
+                      "word": "3f000000",
+                      "type": 2
+                    },
+                    {
+                      "word": "00000007",
+                      "type": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "actions": [
+        {
+          "index": 10942,
+          "bucket": "sustained",
+          "opcode": "55",
+          "unknown": 0,
+          "parameter": 3,
+          "payload": {
+            "opcode": "55",
+            "index": 3,
+            "pointer_offset": 576796,
+            "payload_offset": 576852,
+            "schema": "808015e8",
+            "payload_prefix": "6dee66ae808015e8"
+          }
+        },
+        {
+          "index": 10943,
+          "bucket": "entry",
+          "opcode": "04",
+          "unknown": 0,
+          "parameter": 0,
+          "payload": {
+            "opcode": "04",
+            "index": 0,
+            "pointer_offset": 524016,
+            "payload_offset": 524024,
+            "schema": "80801471",
+            "payload_prefix": "0000000080800184"
+          }
+        },
+        {
+          "index": 10944,
+          "bucket": "entry",
+          "opcode": "08",
+          "unknown": 0,
+          "parameter": 10,
+          "payload": {
+            "opcode": "08",
+            "index": 10,
+            "pointer_offset": 524408,
+            "payload_offset": 524592,
+            "schema": "808014aa",
+            "payload_prefix": "fffffffffe73c0a9"
+          }
+        }
+      ]
+    },
+    {
+      "node": 5387,
+      "node_offset": 385432,
+      "node_raw": "0b51ffff150c0000",
+      "state": 2897,
+      "child": 65535,
+      "sibling": 5388,
+      "unknown": 0,
+      "state_record": {
+        "index": 2897,
+        "offset": 242468,
+        "raw": "00000000000000002ab70eaf043c010101000000",
+        "flags": 0,
+        "actions": [
+          {
+            "index": 10935,
+            "bucket": "sustained",
+            "opcode": "4d",
+            "unknown": 0,
+            "parameter": 31
+          },
+          {
+            "index": 10936,
+            "bucket": "entry",
+            "opcode": "04",
+            "unknown": 0,
+            "parameter": 0
+          }
+        ],
+        "initial": {
+          "index": 3759,
+          "operation": 2,
+          "operator": "and",
+          "unresolved": false,
+          "children": [
+            {
+              "reference_index": 10871,
+              "unknown": 0,
+              "condition": {
+                "index": 2176,
+                "offset": 180752,
+                "opcode": "10",
+                "arg_start": 5128,
+                "unknown": 0,
+                "predicate": "inactive_elapsed_comparison",
+                "arity": 3,
+                "native_consumer": "002346bc case10 / 0023d148 / 00237480",
+                "operands": [
+                  {
+                    "word": "00000015",
+                    "type": 8
+                  },
+                  {
+                    "word": "00000002",
+                    "type": 4
+                  },
+                  {
+                    "word": "40a00000",
+                    "type": 2
+                  }
+                ]
+              }
+            },
+            {
+              "reference_index": 10872,
+              "unknown": 0,
+              "condition": {
+                "index": 2166,
+                "offset": 180712,
+                "opcode": "3e",
+                "arg_start": 5107,
+                "unknown": 0,
+                "predicate": "value_input_comparison",
+                "arity": 3,
+                "native_consumer": "002346bc case3e / 00239e7c",
+                "operands": [
+                  {
+                    "word": "00000006",
+                    "type": 9
+                  },
+                  {
+                    "word": "00000004",
+                    "type": 4
+                  },
+                  {
+                    "word": "3f800000",
+                    "type": 2
+                  }
+                ]
+              }
+            },
+            {
+              "reference_index": 10873,
+              "unknown": 0,
+              "condition": {
+                "index": 3749,
+                "operation": 1,
+                "operator": "not",
+                "unresolved": false,
+                "children": [
+                  {
+                    "reference_index": 10851,
+                    "unknown": 0,
+                    "condition": {
+                      "index": 2167,
+                      "offset": 180716,
+                      "opcode": "7f",
+                      "arg_start": 5110,
+                      "unknown": 0,
+                      "arity": null,
+                      "unresolved": true,
+                      "storage_preview": [
+                        {
+                          "word": "000000d2",
+                          "type": 7
+                        },
+                        {
+                          "word": "000000d3",
+                          "type": 7
+                        },
+                        {
+                          "word": "41000000",
+                          "type": 2
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "transitions": [
+          {
+            "index": 3760,
+            "operation": 2,
+            "operator": "and",
+            "unresolved": false,
+            "children": [
+              {
+                "reference_index": 10874,
+                "unknown": 0,
+                "condition": {
+                  "index": 1056,
+                  "offset": 176272,
+                  "opcode": "0c",
+                  "arg_start": 85,
+                  "unknown": 0,
+                  "arity": null,
+                  "unresolved": true,
+                  "storage_preview": [
+                    {
+                      "word": "00000008",
+                      "type": 1
+                    },
+                    {
+                      "word": "00000035",
+                      "type": 8
+                    },
+                    {
+                      "word": "0000004e",
+                      "type": 8
+                    }
+                  ]
+                }
+              },
+              {
+                "reference_index": 10875,
+                "unknown": 0,
+                "condition": {
+                  "index": 3751,
+                  "operation": 1,
+                  "operator": "not",
+                  "unresolved": false,
+                  "children": [
+                    {
+                      "reference_index": 10855,
+                      "unknown": 0,
+                      "condition": {
+                        "index": 2168,
+                        "offset": 180720,
+                        "opcode": "63",
+                        "arg_start": 5111,
+                        "unknown": 0,
+                        "arity": null,
+                        "unresolved": true,
+                        "storage_preview": [
+                          {
+                            "word": "000000d3",
+                            "type": 7
+                          },
+                          {
+                            "word": "41000000",
+                            "type": 2
+                          },
+                          {
+                            "word": "41200000",
+                            "type": 2
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "actions": [
+        {
+          "index": 10935,
+          "bucket": "sustained",
+          "opcode": "4d",
+          "unknown": 0,
+          "parameter": 31,
+          "payload": {
+            "opcode": "4d",
+            "index": 31,
+            "pointer_offset": 570956,
+            "payload_offset": 571400,
+            "schema": "808012db",
+            "payload_prefix": "ffffffffdfa83ca9"
+          }
+        },
+        {
+          "index": 10936,
+          "bucket": "entry",
+          "opcode": "04",
+          "unknown": 0,
+          "parameter": 0,
+          "payload": {
+            "opcode": "04",
+            "index": 0,
+            "pointer_offset": 524016,
+            "payload_offset": 524024,
+            "schema": "80801471",
+            "payload_prefix": "0000000080800184"
+          }
+        }
+      ]
+    },
+    {
+      "node": 5388,
+      "node_offset": 385440,
+      "node_raw": "0b52150dffff0000",
+      "state": 2898,
+      "child": 5389,
+      "sibling": 65535,
+      "unknown": 0,
+      "state_record": {
+        "index": 2898,
+        "offset": 242488,
+        "raw": "00000000000000002ac10eb2043d010701020100",
+        "flags": 1,
+        "actions": [
+          {
+            "index": 10945,
+            "bucket": "sustained",
+            "opcode": "23",
+            "unknown": 0,
+            "parameter": 0
+          },
+          {
+            "index": 10946,
+            "bucket": "sustained",
+            "opcode": "22",
+            "unknown": 0,
+            "parameter": 0
+          },
+          {
+            "index": 10947,
+            "bucket": "sustained",
+            "opcode": "37",
+            "unknown": 0,
+            "parameter": 8
+          },
+          {
+            "index": 10948,
+            "bucket": "sustained",
+            "opcode": "51",
+            "unknown": 0,
+            "parameter": 3
+          },
+          {
+            "index": 10949,
+            "bucket": "sustained",
+            "opcode": "4d",
+            "unknown": 0,
+            "parameter": 14
+          },
+          {
+            "index": 10950,
+            "bucket": "sustained",
+            "opcode": "1c",
+            "unknown": 0,
+            "parameter": 0
+          },
+          {
+            "index": 10951,
+            "bucket": "sustained",
+            "opcode": "32",
+            "unknown": 0,
+            "parameter": 0
+          },
+          {
+            "index": 10952,
+            "bucket": "entry",
+            "opcode": "04",
+            "unknown": 0,
+            "parameter": 0
+          },
+          {
+            "index": 10953,
+            "bucket": "exit",
+            "opcode": "04",
+            "unknown": 0,
+            "parameter": 0
+          },
+          {
+            "index": 10954,
+            "bucket": "exit",
+            "opcode": "18",
+            "unknown": 0,
+            "parameter": 206
+          }
+        ],
+        "initial": {
+          "index": 3762,
+          "operation": 2,
+          "operator": "and",
+          "unresolved": false,
+          "children": [
+            {
+              "reference_index": 10878,
+              "unknown": 0,
+              "condition": {
+                "index": 18,
+                "operation": 1,
+                "operator": "not",
+                "unresolved": false,
+                "children": [
+                  {
+                    "reference_index": 21,
+                    "unknown": 0,
+                    "condition": {
+                      "index": 14,
+                      "offset": 172104,
+                      "opcode": "0d",
+                      "arg_start": 21,
+                      "unknown": 0,
+                      "predicate": "node_active",
+                      "arity": 1,
+                      "native_consumer": "002346bc case0d",
+                      "operands": [
+                        {
+                          "word": "00000004",
+                          "type": 8
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "reference_index": 10879,
+              "unknown": 0,
+              "condition": {
+                "index": 3761,
+                "operation": 3,
+                "operator": "or",
+                "unresolved": false,
+                "children": [
+                  {
+                    "reference_index": 10876,
+                    "unknown": 0,
+                    "condition": {
+                      "index": 793,
+                      "offset": 175220,
+                      "opcode": "06",
+                      "arg_start": 1739,
+                      "unknown": 0,
+                      "predicate": "named_input_admitted",
+                      "arity": 1,
+                      "native_consumer": "002378a0 / 002331dc",
+                      "operands": [
+                        {
+                          "word": "00000059",
+                          "type": 7
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "reference_index": 10877,
+                    "unknown": 0,
+                    "condition": {
+                      "index": 54,
+                      "offset": 172264,
+                      "opcode": "05",
+                      "arg_start": 15,
+                      "unknown": 0,
+                      "predicate": "clock_deadline_reached",
+                      "arity": 1,
+                      "native_consumer": "002346bc case05",
+                      "operands": [
+                        {
+                          "word": "00000001",
+                          "type": 1
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "reference_index": 10880,
+              "unknown": 0,
+              "condition": {
+                "index": 988,
+                "operation": 1,
+                "operator": "not",
+                "unresolved": false,
+                "children": [
+                  {
+                    "reference_index": 2496,
+                    "unknown": 0,
+                    "condition": {
+                      "index": 792,
+                      "offset": 175216,
+                      "opcode": "7b",
+                      "arg_start": 9,
+                      "unknown": 0,
+                      "arity": null,
+                      "unresolved": true,
+                      "storage_preview": [
+                        {
+                          "word": "00000000",
+                          "type": 1
+                        },
+                        {
+                          "word": "00000009",
+                          "type": 1
+                        },
+                        {
+                          "word": "00000003",
+                          "type": 7
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "reference_index": 10881,
+              "unknown": 0,
+              "condition": {
+                "index": 1389,
+                "offset": 177604,
+                "opcode": "10",
+                "arg_start": 3127,
+                "unknown": 0,
+                "predicate": "inactive_elapsed_comparison",
+                "arity": 3,
+                "native_consumer": "002346bc case10 / 0023d148 / 00237480",
+                "operands": [
+                  {
+                    "word": "ffffffff",
+                    "type": 8
+                  },
+                  {
+                    "word": "00000002",
+                    "type": 4
+                  },
+                  {
+                    "word": "40800000",
+                    "type": 2
+                  }
+                ]
+              }
+            },
+            {
+              "reference_index": 10882,
+              "unknown": 0,
+              "condition": {
+                "index": 85,
+                "offset": 172388,
+                "opcode": "1d",
+                "arg_start": 152,
+                "unknown": 0,
+                "arity": null,
+                "unresolved": true,
+                "storage_preview": [
+                  {
+                    "word": "00000000",
+                    "type": 1
+                  },
+                  {
+                    "word": "00000003",
+                    "type": 4
+                  },
+                  {
+                    "word": "00000005",
+                    "type": 1
+                  }
+                ]
+              }
+            },
+            {
+              "reference_index": 10883,
+              "unknown": 0,
+              "condition": {
+                "index": 86,
+                "offset": 172392,
+                "opcode": "1f",
+                "arg_start": 155,
+                "unknown": 0,
+                "arity": null,
+                "unresolved": true,
+                "storage_preview": [
+                  {
+                    "word": "00000000",
+                    "type": 1
+                  },
+                  {
+                    "word": "00000001",
+                    "type": 4
+                  },
+                  {
+                    "word": "00000002",
+                    "type": 1
+                  }
+                ]
+              }
+            },
+            {
+              "reference_index": 10884,
+              "unknown": 0,
+              "condition": {
+                "index": 89,
+                "offset": 172404,
+                "opcode": "58",
+                "arg_start": 164,
+                "unknown": 0,
+                "arity": null,
+                "unresolved": true,
+                "storage_preview": [
+                  {
+                    "word": "00000000",
+                    "type": 1
+                  },
+                  {
+                    "word": "00000006",
+                    "type": 1
+                  },
+                  {
+                    "word": "00000001",
+                    "type": 4
+                  }
+                ]
+              }
+            },
+            {
+              "reference_index": 10885,
+              "unknown": 0,
+              "condition": {
+                "index": 616,
+                "offset": 174512,
+                "opcode": "25",
+                "arg_start": 94,
+                "unknown": 0,
+                "arity": null,
+                "unresolved": true,
+                "storage_preview": [
+                  {
+                    "word": "00000000",
+                    "type": 1
+                  },
+                  {
+                    "word": "00000002",
+                    "type": 4
+                  },
+                  {
+                    "word": "41200000",
+                    "type": 2
+                  }
+                ]
+              }
+            },
+            {
+              "reference_index": 10886,
+              "unknown": 0,
+              "condition": {
+                "index": 1390,
+                "offset": 177608,
+                "opcode": "25",
+                "arg_start": 3130,
+                "unknown": 0,
+                "arity": null,
+                "unresolved": true,
+                "storage_preview": [
+                  {
+                    "word": "00000000",
+                    "type": 1
+                  },
+                  {
+                    "word": "00000000",
+                    "type": 4
+                  },
+                  {
+                    "word": "42480000",
+                    "type": 2
+                  }
+                ]
+              }
+            },
+            {
+              "reference_index": 10887,
+              "unknown": 0,
+              "condition": {
+                "index": 90,
+                "offset": 172408,
+                "opcode": "20",
+                "arg_start": 168,
+                "unknown": 0,
+                "arity": null,
+                "unresolved": true,
+                "storage_preview": [
+                  {
+                    "word": "00000000",
+                    "type": 1
+                  },
+                  {
+                    "word": "00000002",
+                    "type": 1
+                  },
+                  {
+                    "word": "00000004",
+                    "type": 4
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "transitions": [
+          {
+            "index": 3763,
+            "operation": 0,
+            "operator": "identity",
+            "unresolved": false,
+            "children": [
+              {
+                "reference_index": 10888,
+                "unknown": 0,
+                "condition": {
+                  "index": 2177,
+                  "offset": 180756,
+                  "opcode": "0f",
+                  "arg_start": 5131,
+                  "unknown": 0,
+                  "predicate": "active_elapsed_comparison",
+                  "arity": 3,
+                  "native_consumer": "002346bc case0f / 0023d050 / 002373d8",
+                  "operands": [
+                    {
+                      "word": "00000016",
+                      "type": 8
+                    },
+                    {
+                      "word": "00000002",
+                      "type": 4
+                    },
+                    {
+                      "word": "40200000",
+                      "type": 2
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "actions": [
+        {
+          "index": 10945,
+          "bucket": "sustained",
+          "opcode": "23",
+          "unknown": 0,
+          "parameter": 0,
+          "payload": {
+            "opcode": "23",
+            "index": 0,
+            "pointer_offset": 567664,
+            "payload_offset": 567672,
+            "schema": "808013fe",
+            "payload_prefix": "0000000080800184"
+          }
+        },
+        {
+          "index": 10946,
+          "bucket": "sustained",
+          "opcode": "22",
+          "unknown": 0,
+          "parameter": 0,
+          "payload": {
+            "opcode": "22",
+            "index": 0,
+            "pointer_offset": 567616,
+            "payload_offset": 567628,
+            "schema": "80801315",
+            "payload_prefix": "0000000080801315"
+          }
+        },
+        {
+          "index": 10947,
+          "bucket": "sustained",
+          "opcode": "37",
+          "unknown": 0,
+          "parameter": 8,
+          "payload": {
+            "opcode": "37",
+            "index": 8,
+            "pointer_offset": 569776,
+            "payload_offset": 569856,
+            "schema": "8080141e",
+            "payload_prefix": "0000000f8080141e"
+          }
+        },
+        {
+          "index": 10948,
+          "bucket": "sustained",
+          "opcode": "51",
+          "unknown": 0,
+          "parameter": 3,
+          "payload": {
+            "opcode": "51",
+            "index": 3,
+            "pointer_offset": 576476,
+            "payload_offset": 576576,
+            "schema": "80801425",
+            "payload_prefix": "eb9afc503f800000"
+          }
+        },
+        {
+          "index": 10949,
+          "bucket": "sustained",
+          "opcode": "4d",
+          "unknown": 0,
+          "parameter": 14,
+          "payload": {
+            "opcode": "4d",
+            "index": 14,
+            "pointer_offset": 570888,
+            "payload_offset": 571196,
+            "schema": "808012db",
+            "payload_prefix": "ffffffffeb9afc50"
+          }
+        },
+        {
+          "index": 10950,
+          "bucket": "sustained",
+          "opcode": "1c",
+          "unknown": 0,
+          "parameter": 0,
+          "payload": {
+            "opcode": "1c",
+            "index": 0,
+            "pointer_offset": 566656,
+            "payload_offset": 566692,
+            "schema": "808014c6",
+            "payload_prefix": "0b000000808014c6"
+          }
+        },
+        {
+          "index": 10951,
+          "bucket": "sustained",
+          "opcode": "32",
+          "unknown": 0,
+          "parameter": 0,
+          "payload": {
+            "opcode": "32",
+            "index": 0,
+            "pointer_offset": 569472,
+            "payload_offset": 569480,
+            "schema": "808015f0",
+            "payload_prefix": "0000000080800184"
+          }
+        },
+        {
+          "index": 10952,
+          "bucket": "entry",
+          "opcode": "04",
+          "unknown": 0,
+          "parameter": 0,
+          "payload": {
+            "opcode": "04",
+            "index": 0,
+            "pointer_offset": 524016,
+            "payload_offset": 524024,
+            "schema": "80801471",
+            "payload_prefix": "0000000080800184"
+          }
+        },
+        {
+          "index": 10953,
+          "bucket": "exit",
+          "opcode": "04",
+          "unknown": 0,
+          "parameter": 0,
+          "payload": {
+            "opcode": "04",
+            "index": 0,
+            "pointer_offset": 524016,
+            "payload_offset": 524024,
+            "schema": "80801471",
+            "payload_prefix": "0000000080800184"
+          }
+        },
+        {
+          "index": 10954,
+          "bucket": "exit",
+          "opcode": "18",
+          "unknown": 0,
+          "parameter": 206,
+          "payload": {
+            "opcode": "18",
+            "index": 206,
+            "pointer_offset": 556984,
+            "payload_offset": 562016,
+            "schema": "8080142f",
+            "payload_prefix": "006e000000000001"
+          }
+        }
+      ]
+    }
+  ]
+}

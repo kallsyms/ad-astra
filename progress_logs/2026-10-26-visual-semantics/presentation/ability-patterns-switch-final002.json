@@ -1,0 +1,85 @@
+{
+  "scope": "Focused ordinary subclass switching source and offline checks; no serving build, runtime lease or named-field promotion",
+  "source_manifest": "ability-patterns-switch-source-manifest002.json",
+  "source_manifest_sha256": "89f4c0953289d57bd2c465406895a524850a78e56c7f59cea0660d4fcb6999a6",
+  "paths": 3513,
+  "remote_source": "epyc2:/tmp/d1-visual-semantics-20261026/presentation-ordinary-talent-switch-source001",
+  "patch": "ability-patterns-switch-final002.patch",
+  "patch_sha256": "a97da137eb3677edae211b069b1a4632e26a9d83a8f50278f967729150f3cfd6",
+  "files": [
+    {
+      "path": "tools/package_talent_upgrade_policies.py",
+      "bytes": 5989,
+      "sha256": "019ca74ad6053d217d8f689cba871f39f6701f7eb0d853dcf787a648fd3c3d82"
+    },
+    {
+      "path": "v2/internal/investment/talent_upgrades.go",
+      "bytes": 6397,
+      "sha256": "1773e0da6c002322ab81e20fe3e9f5bdc89b0de45519b2f88948b2fa8564fcc0"
+    },
+    {
+      "path": "v2/internal/investment/talent_node_upgrades.json",
+      "bytes": 85866,
+      "sha256": "8461f0f2cb6e6de8f83dce52abf45cd3e4ec358beae04fb1464d1ecfd4aa6572"
+    },
+    {
+      "path": "v2/internal/db/talent_upgrades.go",
+      "bytes": 13482,
+      "sha256": "93de91e42f92d7d60e73b6c59866d6da023103b81793a53f62995242ef5f86c1"
+    },
+    {
+      "path": "v2/internal/investment/talent_switches_test.go",
+      "bytes": 3743,
+      "sha256": "b07497802911784a1227c974d72f05a39c4c45d566ff4fb8512d04a6d050aee4"
+    },
+    {
+      "path": "v2/internal/db/talent_switches_test.go",
+      "bytes": 7340,
+      "sha256": "799f4f2c270c45ebf1f958412d365914033be3211379212b58a2da8acc6d66b3"
+    },
+    {
+      "path": "v2/internal/db/testdata/subclass_switch_retail.json",
+      "bytes": 3415,
+      "sha256": "4d5311430e6f3142b1bac3aaa1ab49cc0952fc578e728f32d63e9d4e1ff4d179"
+    },
+    {
+      "path": "v2/internal/bap/talent_switch_test.go",
+      "bytes": 6685,
+      "sha256": "cd4e0cb8ec5cf6923811ec90da188a40ea9df8f269c14ebfda17dcf95874f907"
+    },
+    {
+      "path": "tools/README.md",
+      "bytes": 463214,
+      "sha256": "794d486db6ce22c9b8dcbe371f2bc805016ca6c4570e60bc3beb07049a39766a"
+    }
+  ],
+  "domain": {
+    "ordinary_purchase_policies_unchanged": 30,
+    "switch_policies": 144,
+    "grids": 6,
+    "eligibility": "Pinned free deterministic single-step native nodes only; exact own-set membership distinct from activation prerequisite set, owned account/character/subclass/grid/progression, targetXP/prerequisites and one unambiguous active qualified same-set member. None-active/ambiguous/random/sequential/cost/conditions/unresolved source refuse.",
+    "mutation": "Existing transaction and receipt path; clear old/set target Nodes, update only concrete nonnegative-pattern selected triples. Pattern\u22121 modifier records do not steal active slots. XP/Rolls/unrelated nodes/items stay held. Existing ordinary handler publishes current item+World and normal0322 completion; replay uses current projection, not old snapshot.",
+    "purchase_limit": "0321 behavior and existing30purchase authorization domain unchanged; switchmetadata does not authorize new purchases.",
+    "gameplay_limit": "General legal switch state/publisher behavior is implemented; no new live UI, gameplay effect, balance or full-field causality claim."
+  },
+  "metadata_proof": "ability-patterns-switch-metadata001.json",
+  "independent_behavior_fixture": "v2/internal/db/testdata/subclass_switch_retail.json",
+  "review": "identity independent review pending",
+  "commands": {
+    "focused": "go1.26.3/GOMAXPROCS2 go test -p2 -json ./v2/internal/investment ./v2/internal/db ./v2/internal/bap -run Test(TalentSwitch|SubclassSwitch|OrdinarySubclassSwitch|CapturedSubclassSwitch) -count1",
+    "regression": "go1.26.3/GOMAXPROCS2 go test -p2 -json ./v2/internal/investment ./v2/internal/db ./v2/internal/bap -run Talent|Relic|SuperPath|WorldBuildUsesOwnedTalents -count1",
+    "final_targeted": "go1.26.3/GOMAXPROCS2 go test -p2 -json ./v2/internal/db ./v2/internal/bap -run Test(WorldBuildUsesOwnedTalentsAndClearsPreviousAbilities|SubclassSwitchRefusesUnqualifiedOrAmbiguousState)$ -count1"
+  },
+  "outcomes": {
+    "focused003": "PASS all3packages/18testpass events",
+    "regression001": "67pass events; sole priorfailure namedguardian-ack-2missing fromsource-only archive. Exact3,115,158B repository fixture copied,sha cd54a5a73301b093e118411e7e5879d569a4ccbed24613222af64742d09910ac; no test weakening.",
+    "fixture_refusals004": "PASS bothpackages/14events: failed World build regression and final3added ownership/prerequisite refusal cases included.",
+    "initial_failures": "Focused001 unused test import/variable plus modifier\u22121selection mistake; focused002 complete-only decoder correctly refused sparse captured item. Preserved original logs, corrected test uses complete schema scan+padding for sparse vector.",
+    "local_attempt": "Go1.26.4 quickattempt failed disk allocation before package compilation; no local pass claimed. Pinned checks are remote1.26.3."
+  },
+  "logs_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/ability-patterns-switch001",
+  "unrelated_readme_edits_preserved": true,
+  "new_serving_binary": false,
+  "new_runtime": false,
+  "created": 1793274949.918137
+}

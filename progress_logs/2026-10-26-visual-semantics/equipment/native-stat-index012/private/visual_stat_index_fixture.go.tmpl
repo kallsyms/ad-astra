@@ -1,0 +1,270 @@
+package bap
+
+// This file belongs only to the disposable Index trial source copy. It is
+// neither a production flag nor an item/stat mutation API.
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"slices"
+	"sync"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+const visualStatIndexCase = "eq-native-stat-index-012"
+const visualStatIndexCharacter = "200000000ef35ec8"
+const visualStatIndexItem = "60000019d4484597"
+
+type visualStatIndexRequest struct {
+	CaseID            string `json:"case_id"`
+	Leg               string `json:"leg"`
+	RawIndex          int32  `json:"raw_index"`
+	DeadlineUnixMilli int64  `json:"deadline_unix_milli"`
+}
+
+type visualStatIndexProbe struct {
+	requestPath string
+	journalDir  string
+	once        sync.Once
+	request     visualStatIndexRequest
+	requestHash string
+	loadErr     error
+	mu          sync.Mutex
+	recorded    map[[32]byte]bool
+}
+
+var visualStatIndexTrial = &visualStatIndexProbe{
+	requestPath: "/run/server/visual-probe/equipment-stat-index-phase.json",
+	journalDir:  "/run/evidence/cases/eq-native-stat-index-012",
+}
+
+func parseVisualStatIndexRequest(raw []byte, now time.Time) (visualStatIndexRequest, error) {
+	var request visualStatIndexRequest
+	if len(raw) > 4096 {
+		return request, fmt.Errorf("Index trial request exceeds bound")
+	}
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&request); err != nil {
+		return request, err
+	}
+	if err := decoder.Decode(new(any)); err != io.EOF {
+		return request, fmt.Errorf("Index trial request has trailing data")
+	}
+	if request.CaseID != visualStatIndexCase {
+		return request, fmt.Errorf("Index trial case mismatch")
+	}
+	want, ok := map[string]int32{"A": 11, "B": -1, "A2": 11}[request.Leg]
+	if !ok || request.RawIndex != want {
+		return request, fmt.Errorf("Index trial leg/value mismatch")
+	}
+	remaining := request.DeadlineUnixMilli - now.UnixMilli()
+	if remaining <= 0 || remaining > int64((2*time.Hour)/time.Millisecond) {
+		return request, fmt.Errorf("Index trial deadline is expired or outside bound")
+	}
+	return request, nil
+}
+
+func visualStatIndexExpectedTalent() investment.TalentState {
+	return investment.TalentState{
+		ItemLevel: 2, RequiredLevel: 2, QualityLevel: 5,
+		Grid: 279, Progression: -1, Nodes: [36]byte{1},
+		Abilities: [5][3]int8{
+			{-1, -1, -1}, {-1, -1, -1}, {-1, -1, -1},
+			{-1, -1, -1}, {-1, -1, -1},
+		},
+	}
+}
+
+func visualStatIndexExpectedStats() []investment.NativeStat {
+	return []investment.NativeStat{
+		{Index: 11, Value: 2}, {Index: 12, Value: 20},
+		{Index: 13, Value: 80}, {Index: 14, Value: 32},
+		{Index: 18, Value: 34}, {Index: 20, Value: 33},
+		{Index: 21, Value: 29}, {Index: 22, Value: 26},
+		{Index: 23, Value: 33}, {Index: 26, Value: 37},
+		{Index: 27, Value: 63}, {Index: 28, Value: 15},
+	}
+}
+
+func visualStatIndexExpectedWeaponStats() map[int][]investment.NativeStat {
+	// All three tables are independently decoded from original World frame52.
+	// Native Tower materialization of only Primary does not remove its siblings.
+	return map[int][]investment.NativeStat{
+		13: visualStatIndexExpectedStats(),
+		14: {
+			{Index: 11, Value: 1}, {Index: 12, Value: 100},
+			{Index: 13, Value: 0}, {Index: 14, Value: 19},
+			{Index: 18, Value: 26}, {Index: 20, Value: 20},
+			{Index: 21, Value: 21}, {Index: 22, Value: 57},
+			{Index: 23, Value: 50}, {Index: 26, Value: 50},
+			{Index: 27, Value: 50}, {Index: 28, Value: 40},
+		},
+		15: {
+			{Index: 11, Value: 1}, {Index: 12, Value: 90},
+			{Index: 13, Value: 10}, {Index: 14, Value: 28},
+			{Index: 18, Value: 27}, {Index: 20, Value: 10},
+			{Index: 21, Value: 14}, {Index: 22, Value: 39},
+			{Index: 23, Value: 39}, {Index: 26, Value: 41},
+			{Index: 27, Value: 69}, {Index: 28, Value: 15},
+		},
+	}
+}
+
+type visualStatIndexPrepared struct {
+	probe         *visualStatIndexProbe
+	request       visualStatIndexRequest
+	requestHash   string
+	talentHash    string
+	before, after []investment.NativeStat
+}
+
+func (probe *visualStatIndexProbe) prepare(c db.Character, items []db.Item, talents []db.ItemTalentState,
+	stats map[int][]investment.NativeStat) (*visualStatIndexPrepared, error) {
+	if c.RuntimeKeyHex != visualStatIndexCharacter {
+		return nil, nil
+	}
+	probe.once.Do(func() {
+		raw, err := os.ReadFile(probe.requestPath)
+		if err != nil {
+			probe.loadErr = err
+			return
+		}
+		probe.request, probe.loadErr = parseVisualStatIndexRequest(raw, time.Now())
+		digest := sha256.Sum256(raw)
+		probe.requestHash = hex.EncodeToString(digest[:])
+	})
+	if probe.loadErr != nil {
+		return nil, fmt.Errorf("Index trial request refused: %w", probe.loadErr)
+	}
+	if time.Now().UnixMilli() >= probe.request.DeadlineUnixMilli {
+		return nil, fmt.Errorf("Index trial expired before World construction")
+	}
+	if c.ID != "titan-light8" || c.AccountID != "local-account" || c.Class != "titan" || c.Level != 20 || c.Light != 1 {
+		return nil, fmt.Errorf("Index trial character tuple differs")
+	}
+	primaries, matchedItems := 0, 0
+	for _, item := range items {
+		if item.Bucket == "primary" && item.Container == "equipped" {
+			primaries++
+			if item.RuntimeKeyHex != visualStatIndexItem || item.OwnerAccountID != c.AccountID ||
+				item.CharacterID != c.ID || item.RawBAPKind != 0x8e17 || item.PublicHash != 727840013 ||
+				item.PowerLevel != 2 || item.StackCount != 1 {
+				return nil, fmt.Errorf("Index trial equipped Primary tuple differs")
+			}
+			matchedItems++
+		}
+	}
+	if primaries != 1 || matchedItems != 1 {
+		return nil, fmt.Errorf("Index trial requires the sole exact Primary")
+	}
+	wantTalent := visualStatIndexExpectedTalent()
+	matchedTalents := 0
+	for _, talent := range talents {
+		if talent.RuntimeKeyHex == visualStatIndexItem {
+			if talent.State != wantTalent {
+				return nil, fmt.Errorf("Index trial complete talent state differs")
+			}
+			matchedTalents++
+		}
+	}
+	wantStats := visualStatIndexExpectedWeaponStats()
+	if matchedTalents != 1 || len(stats) != len(wantStats) {
+		return nil, fmt.Errorf("Index trial talent membership or weapon table count differs")
+	}
+	for field, expected := range wantStats {
+		if !slices.Equal(stats[field], expected) {
+			return nil, fmt.Errorf("Index trial full weapon vector %d differs", field)
+		}
+	}
+	before := slices.Clone(stats[13])
+	after := slices.Clone(before)
+	// The exact source vector above contains one Attack index. The
+	// diagnostic Value100 is held across all three fixture lifetimes.
+	attackEntries := 0
+	for _, stat := range before {
+		if stat.Index == 11 {
+			attackEntries++
+		}
+	}
+	if attackEntries != 1 {
+		return nil, fmt.Errorf("Index trial requires unique Attack index11")
+	}
+	after[0].Index = int8(probe.request.RawIndex) // Whitelisted before conversion.
+	after[0].Value = 100
+	stats[13] = after
+	rawTalent, err := json.Marshal(wantTalent)
+	if err != nil {
+		return nil, err
+	}
+	digest := sha256.Sum256(rawTalent)
+	return &visualStatIndexPrepared{probe: probe, request: probe.request, requestHash: probe.requestHash,
+		talentHash: hex.EncodeToString(digest[:]), before: before, after: after}, nil
+}
+
+func (prepared *visualStatIndexPrepared) recordBuilderOutput(body []byte) error {
+	if prepared == nil {
+		return nil
+	}
+	probe := prepared.probe
+	probe.mu.Lock()
+	defer probe.mu.Unlock()
+	digest := sha256.Sum256(body)
+	if probe.recorded[digest] {
+		return nil
+	}
+	// This receipt proves only successful local construction. Ordinary server
+	// write traces and independent received/native reads must prove delivery.
+	record := struct {
+		Status       string                  `json:"status"`
+		CaseID       string                  `json:"case_id"`
+		Leg          string                  `json:"leg"`
+		RequestHash  string                  `json:"request_sha256"`
+		CharacterKey string                  `json:"character_key"`
+		ItemKey      string                  `json:"item_key"`
+		TalentHash   string                  `json:"talent_sha256"`
+		Before       []investment.NativeStat `json:"baseline_primary_stats"`
+		After        []investment.NativeStat `json:"projected_primary_stats"`
+		BodyHash     string                  `json:"world_body_sha256"`
+		BodyBytes    int                     `json:"world_body_bytes"`
+	}{"builder_output_only", visualStatIndexCase, prepared.request.Leg, prepared.requestHash,
+		visualStatIndexCharacter, visualStatIndexItem, prepared.talentHash, prepared.before,
+		prepared.after, hex.EncodeToString(digest[:]), len(body)}
+	raw, err := json.Marshal(record)
+	if err != nil {
+		return err
+	}
+	path := filepath.Join(probe.journalDir, "builder-"+prepared.request.Leg+".jsonl")
+	file, err := os.OpenFile(path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
+	if err != nil {
+		return err
+	}
+	written, writeErr := file.Write(append(raw, '\n'))
+	if writeErr == nil && written != len(raw)+1 {
+		writeErr = io.ErrShortWrite
+	}
+	if writeErr == nil {
+		writeErr = file.Sync()
+	}
+	closeErr := file.Close()
+	if writeErr != nil {
+		return writeErr
+	}
+	if closeErr != nil {
+		return closeErr
+	}
+	if probe.recorded == nil {
+		probe.recorded = make(map[[32]byte]bool)
+	}
+	probe.recorded[digest] = true
+	return nil
+}

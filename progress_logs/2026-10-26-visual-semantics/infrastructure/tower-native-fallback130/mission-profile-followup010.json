@@ -1,0 +1,84 @@
+{
+  "id": "mission-profile-sibling-followup010",
+  "time_unix": 1793534510.719341,
+  "status": "read-only source/history boundary; no sibling production change",
+  "source": {
+    "path": "v2/internal/bap/mission_group_admission.go",
+    "sha256": "41fd82039cdc2a1919e7f00fc1deac7b9a1aa7cccd9c32a80c39acbf5b036b3f"
+  },
+  "actual_retained_forms": [
+    {
+      "fixture": "captures/rpcs3/analysis/20261016-fireteam-launch-order/native-request-order.json",
+      "fixture_sha256": "b61e458b01caf098f36436eff33bfd65dd7ae0d7ce0f047ab5d00ed86ea5fea6",
+      "request": "leader_primary_join",
+      "frame": 2200,
+      "profile_Unknown00": 3,
+      "UnknownAC_observation_only": 2,
+      "profile_equals_self": true,
+      "profile_equals_declared_leader": true,
+      "complete_body": true
+    },
+    {
+      "fixture": "captures/rpcs3/analysis/20261016-fireteam-launch-order/candidate9-bare-guest-request-order.json",
+      "fixture_sha256": "15980c8a4dce3c5d08ead68355ba32d83160c4c3bb657c4895a68f38c18075c2",
+      "request": "native_leader_primary_join",
+      "frame": 2342,
+      "profile_Unknown00": 3,
+      "UnknownAC_observation_only": 2,
+      "profile_equals_self": true,
+      "profile_equals_declared_leader": true,
+      "complete_body": true
+    },
+    {
+      "fixture": "captures/rpcs3/analysis/20261016-fireteam-launch-order/candidate9-bare-guest-request-order.json",
+      "fixture_sha256": "15980c8a4dce3c5d08ead68355ba32d83160c4c3bb657c4895a68f38c18075c2",
+      "request": "native_guest_bare_primary_join",
+      "frame": 2375,
+      "profile_Unknown00": 0,
+      "UnknownAC_observation_only": 2,
+      "profile_equals_self": false,
+      "profile_equals_declared_leader": true,
+      "complete_body": true
+    },
+    {
+      "fixture": "captures/rpcs3/analysis/20261016-fireteam-launch-order/candidate9-bare-guest-request-order.json",
+      "fixture_sha256": "15980c8a4dce3c5d08ead68355ba32d83160c4c3bb657c4895a68f38c18075c2",
+      "request": "native_guest_auxiliary_join",
+      "frame": 2591,
+      "profile_Unknown00": 1,
+      "UnknownAC_observation_only": 2,
+      "profile_equals_self": true,
+      "profile_equals_declared_leader": false,
+      "complete_body": true
+    },
+    {
+      "fixture": "captures/rpcs3/analysis/20261016-fireteam-launch-order/candidate10-bare-auxiliary-request-order.json",
+      "fixture_sha256": "3a5d9d5f17413e15d3827f8c239fa5fa00e20fcf5ec1658ceb882c65eaf8a0dd",
+      "request": "native_host_auxiliary_join",
+      "frame": 1451,
+      "profile_Unknown00": 3,
+      "UnknownAC_observation_only": 2,
+      "profile_equals_self": true,
+      "profile_equals_declared_leader": true,
+      "complete_body": true
+    },
+    {
+      "fixture": "captures/rpcs3/analysis/20261016-fireteam-launch-order/candidate10-bare-auxiliary-request-order.json",
+      "fixture_sha256": "3a5d9d5f17413e15d3827f8c239fa5fa00e20fcf5ec1658ceb882c65eaf8a0dd",
+      "request": "native_guest_bare_auxiliary_join",
+      "frame": 1555,
+      "profile_Unknown00": 0,
+      "UnknownAC_observation_only": 2,
+      "profile_equals_self": false,
+      "profile_equals_declared_leader": true,
+      "complete_body": true
+    }
+  ],
+  "history": "Candidate9/10 are native request-shape/ordering fixtures with synthetic credentials; their small scalars and equality relations are preserved, but those attempts failed separate admission gates. Later candidate11/13 histories establish normal paired campaign launch/visibility and shared combat; their full private reply trace is not contained in these request fixtures.",
+  "current_condition": "After exact fireteam slot/identity and manager lease/reservation checks, any new admission into a room with a live different host selects newConnectedSelectedAccountGroup; resumed form uses connectedWorldAuthorityProfile. No incoming profile/mesh-owner predicate is checked. Primary uses shared key primary; auxiliary uses its exact reserved/implicit manager.",
+  "rewritten_values": "Profile.Unknown00 becomes2, Unknown90 becomes0, HardwareID becomes room Owner. The native C03 Join/Profile is retained separately and echoed in S04.",
+  "distinction": "Campaign guest primary0/host and auxiliary0/host or1/self are recorded manager-stage forms. A blanket Tower2/host requirement would reject established campaign paths and is not proposed.",
+  "uncovered_condition": "If a nonhost shared-manager admission carries explicit3/self (with own identity different from room Owner), current code can also rewrite it after manager/identity authorization. Positive candidate13 evidence for that exact input is not present in the retained request fixtures. This is a source-permitted risk, not a proven new runtime failure.",
+  "next_finite_edge": "Compare complete positive candidate13 primary/auxiliary C03 to actual S0b profile transitions per exact manager role. If explicit3/self is not an intentional manager transition, add a role-aware pre-mutation refusal while preserving recorded0/1 forms; do not split mission runtimes or copy the Tower guard blindly.",
+  "running005_changed": false
+}

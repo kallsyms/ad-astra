@@ -1,0 +1,82 @@
+package game_test
+
+import (
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+// This disposable offline witness owns only the script policy/outbox boundary.
+// Its typed events are synthetic and cannot establish native kills or pixels.
+func TestPrivateAwardXP1407PolicyOnly(t *testing.T) {
+	const original = "storyCombat: {strictPrecision:false, initialPrimary:false, awardXP:true}"
+	const disabled = "storyCombat: {strictPrecision:false, initialPrimary:false, awardXP:false}"
+	const owner = "policy-fixture/character"
+	var states []map[string]any
+	for _, enabled := range []bool{true, false} {
+		definition, ok := game.BuiltinDefinition("dark-within")
+		if !ok || strings.Count(definition.Source, original) != 1 {
+			t.Fatal("exact common story policy changed")
+		}
+		if !enabled {
+			definition.Source = strings.Replace(definition.Source, original, disabled, 1)
+			if strings.Replace(definition.Source, disabled, original, 1) != game.DarkWithinScript {
+				t.Fatal("private inverse is not the original script")
+			}
+		}
+		runtime, err := game.OpenDefinition(t.Context(), "policy-fixture", owner, definition, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, event := range []game.Event{
+			{ID: "created", Type: "activity.created"},
+			{ID: "ready", Type: "activity.ready"},
+		} {
+			if err := runtime.Dispatch(t.Context(), event); err != nil {
+				t.Fatal(err)
+			}
+		}
+		baseline := len(runtime.Snapshot().Pending)
+		positive := game.Event{ID: "owned-positive", Type: "combat.report", Data: map[string]any{
+			"participant": owner, "kind": "kill", "primary": true, "precision": false, "xp": 15,
+		}}
+		for _, event := range []game.Event{
+			positive, positive, // Duplicate identity must not award/count again.
+			{ID: "zero-xp", Type: "combat.report", Data: map[string]any{
+				"participant": owner, "kind": "kill", "primary": true, "precision": false, "xp": 0}},
+			{ID: "death", Type: "combat.report", Data: map[string]any{
+				"participant": owner, "kind": "death", "xp": 0}},
+		} {
+			if err := runtime.Dispatch(t.Context(), event); err != nil {
+				t.Fatal(err)
+			}
+		}
+		snapshot := runtime.Snapshot()
+		stats, awards, amount := 0, 0, int32(0)
+		for _, command := range snapshot.Pending[baseline:] {
+			switch command.Type {
+			case "activity.stats":
+				stats++
+			case "activity.xp":
+				awards++
+				amount += command.Amount
+				if command.Objective != "combat" || command.Participant != owner || command.ID != "owned-positive/1" {
+					t.Fatal("personal positive XP lost its exact command identity", command)
+				}
+			default:
+				t.Fatal("policy event introduced an unrelated command", command)
+			}
+		}
+		if stats != 3 || (enabled && (awards != 1 || amount != 15)) || (!enabled && (awards != 0 || amount != 0)) {
+			t.Fatal("policy/duplicate/zero/death command boundary changed", enabled, stats, awards, amount)
+		}
+		states = append(states, snapshot.State)
+	}
+	for _, key := range []string{"stats", "participantStats", "phase"} {
+		if !reflect.DeepEqual(states[0][key], states[1][key]) {
+			t.Fatal("policy changed independent gameplay state", key)
+		}
+	}
+}

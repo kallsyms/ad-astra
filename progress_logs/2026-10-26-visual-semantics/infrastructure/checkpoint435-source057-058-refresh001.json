@@ -1,0 +1,51 @@
+{
+  "root_review": 435,
+  "source_only": [
+    "performance-state057",
+    "clock-anchor058"
+  ],
+  "metadata_only": [
+    "identity FeatureColor413"
+  ],
+  "cases": 3235,
+  "source_declarations": 8599,
+  "stable_case_ids": true,
+  "status_changes": [
+    {
+      "case_id": "presentation::rpcs3_vitals.snapshot.maximum_health",
+      "before": "not-run",
+      "after": "verified-observational"
+    }
+  ],
+  "classification_changes": [
+    {
+      "case_id": "environment::ENV.FIELD.PerformanceCommand.State",
+      "before": "lane",
+      "after": "supporting-task-status-predicate"
+    },
+    {
+      "case_id": "environment::ENV.FIELD.SelectedAccountJoinResult.ClockAnchorTicks",
+      "before": "lane",
+      "after": "supporting-world-clock-synchronization"
+    },
+    {
+      "case_id": "environment::ENV.FIELD.SelectedAccountHostState.ClockAnchorTicks",
+      "before": "source-binding",
+      "after": "supporting-clock-anchor-producer"
+    }
+  ],
+  "counts": {
+    "verified-observational": 445,
+    "verified-causal": 271,
+    "not-run": 2501,
+    "inconclusive": 18
+  },
+  "input_hashes_verified": 61,
+  "overlays_preserved": 20,
+  "eligible_pending_rows": 126,
+  "limits": [
+    "Only health471 becomes observational; exact diagnostic/native-recovery scope retained.",
+    "Source057/058 classifications retain N/history and confer no visible effect grade.",
+    "FeatureColor413 records installed disabled controls, not visual verification;414 corrects incomplete412 caller wording."
+  ]
+}

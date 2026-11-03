@@ -1,0 +1,170 @@
+package db
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+func TestBountyRank004ActualPolicy(t *testing.T) {
+	ctx := t.Context()
+	root := os.Getenv("D1_BOUNTY_RANK_ROOT")
+	if root == "" {
+		t.Fatal("explicit isolated output root required")
+	}
+	store, account, cid, _ := freshQuestCharacterStore(t)
+	policy, ok := investment.QuestAcquisitionByID("native-vendor-7-1-quest-3251537717")
+	if !ok || policy.QuestHash != 3251537717 || policy.StartKind != 38700 || len(policy.VendorBindings) != 1 {
+		t.Fatal("actual Bounty Hunter policy changed", policy)
+	}
+	binding := policy.VendorBindings[0]
+	if binding.VendorIndex != 7 || binding.EventIndex != 1 || binding.ActionIndex != 0 || binding.SaleIndex != -1 {
+		t.Fatal("actual declared native binding changed", binding)
+	}
+	// Disclosed offline preparation: known source25=0 scalar baseline and cached
+	// Level40. The constructor's history, gear and initial quest remain unchanged.
+	rankDefinition, rankKnown := investment.ProgressionByHash(investment.ProgressionCharacterLevel)
+	if !rankKnown {
+		t.Fatal("actual character progression definition missing")
+	}
+	// Initialize the normal persisted layout as well as its counter. The older
+	// evaluator-only helper does not create this required publication boundary.
+	if err := store.InitializeRewardProgression(ctx, cid, RewardProgression{
+		EntryCount: len(investment.ProgressionDefinitions()), Slot: rankDefinition.Slot,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	values := make([]int32, investment.NativeValueEntryCount)
+	if _, err := store.UpdateCharacterProgression(ctx, cid, map[string]any{investment.NativeValuesProgressionKey: values}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.db.ExecContext(ctx, `UPDATE characters SET level=40 WHERE id=? AND account_id=?`, cid, account); err != nil {
+		t.Fatal(err)
+	}
+	before, err := store.Character(ctx, cid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	history, err := investment.StoredCharacterHistory(before.ProgressionJSON)
+	if err != nil || history[18] == 3 || history[1530] == 3 {
+		t.Fatal("real not-completed prerequisites not held", err)
+	}
+	profileHash := sha256.Sum256([]byte(before.ProgressionJSON))
+	var phases []map[string]any
+	var initial []QuestVendorActionEligibility
+	for index, rank := range []int{4, 5, 4} {
+		phase := []string{"A", "B", "A2"}[index]
+		setQuestCharacterRank(t, store, cid, rank)
+		character, err := store.Character(ctx, cid)
+		if err != nil || !reflect.DeepEqual(character, before) {
+			t.Fatal("cached character/profile changed with XP", err)
+		}
+		actions, err := store.ListQuestVendorActions(ctx, account, cid, 7)
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := 0
+		var target QuestVendorActionEligibility
+		for _, action := range actions {
+			if action.PolicyID == policy.ID && action.Kind == "acquire" {
+				target = action
+				found++
+			}
+		}
+		if found != 1 || target.Eligible != (rank == 5) {
+			t.Fatalf("rank%d actual availability: %+v", rank, actions)
+		}
+		if index == 0 {
+			initial = actions
+		} else if phase == "A2" && !reflect.DeepEqual(initial, actions) {
+			t.Fatal("whole vendor action list failed restoration")
+		}
+		tx, err := store.db.BeginTx(ctx, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		locked, err := questCharacterTx(ctx, tx, account, cid, false)
+		if err != nil {
+			tx.Rollback()
+			t.Fatal(err)
+		}
+		computed, known, err := questProgressionRankTx(ctx, tx, cid, locked, investment.ProgressionCharacterLevel)
+		tx.Rollback()
+		if err != nil || !known || computed != rank {
+			t.Fatal("computed rank mismatch", computed, known, err)
+		}
+		destination, err := Open(ctx, filepath.Join(root, phase+".sqlite"), "none")
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, copyErr := store.CopyTo(ctx, destination)
+		closeErr := destination.Close()
+		if copyErr != nil || closeErr != nil {
+			t.Fatal(copyErr, closeErr)
+		}
+		progressions, err := store.ListRewardProgressions(ctx, cid)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(progressions) != 1 || progressions[0].Slot != rankDefinition.Slot ||
+			progressions[0].EntryCount != len(investment.ProgressionDefinitions()) {
+			t.Fatal("ordinary publication did not receive the exact initialized counter", progressions)
+		}
+		publishedRank, _, _ := rankDefinition.Rank(int64(progressions[0].Values[0]))
+		if publishedRank != rank {
+			t.Fatal("published input rank differs from the actual policy rank", publishedRank, rank)
+		}
+		phases = append(phases, map[string]any{"phase": phase, "computed_rank": computed,
+			"cached_level": character.Level, "target": target, "all_vendor_actions": actions,
+			"profile_sha256": hex.EncodeToString(profileHash[:]), "progressions": progressions})
+	}
+	// A separate B clone exercises the normal acquisition transaction without
+	// poisoning the A2 availability restoration with the acquired-quest state.
+	positive, err := Open(ctx, filepath.Join(root, "B.sqlite"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	acquired, err := Open(ctx, filepath.Join(root, "acquired.sqlite"), "none")
+	if err != nil {
+		positive.Close()
+		t.Fatal(err)
+	}
+	_, err = positive.CopyTo(ctx, acquired)
+	positive.Close()
+	if err != nil {
+		acquired.Close()
+		t.Fatal(err)
+	}
+	request := QuestVendorActionRequest{AccountID: account, CharacterID: cid,
+		RequestID: "isolated-bounty-rank004", Vendor: 7, Event: 1, Action: 0, Sale: -1}
+	result, applied, err := acquired.ApplyQuestVendorActionRequest(ctx, request)
+	if err != nil || !applied || len(result.Acquisitions) != 1 || result.Acquisitions[0].RawKind != 38700 {
+		acquired.Close()
+		t.Fatal("actual declared acquisition failed", result, applied, err)
+	}
+	retry, appliedAgain, err := acquired.ApplyQuestVendorActionRequest(ctx, request)
+	if err != nil || appliedAgain || !reflect.DeepEqual(retry, result) {
+		acquired.Close()
+		t.Fatal("exact acquisition retry changed result", retry, appliedAgain, err)
+	}
+	if err := acquired.Close(); err != nil {
+		t.Fatal(err)
+	}
+	output := map[string]any{"account": account, "character": cid, "policy": policy,
+		"phases": phases, "acquisition_request": request, "acquisition_result": result,
+		"source25": values[25], "history18": history[18], "history1530": history[1530],
+		"scope": "Offline disclosed actual policy fixture; not native offer UI or earned XP/level."}
+	blob, err := json.MarshalIndent(output, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "producer004.json"), append(blob, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

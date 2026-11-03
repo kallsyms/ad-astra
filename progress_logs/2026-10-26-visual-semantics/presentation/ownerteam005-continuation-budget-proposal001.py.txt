@@ -1,0 +1,167 @@
+"""Actor-executed continuation; this module has no RPCS3/Docker/control client.
+
+Call only after the Filter block/controller has ended and its exact restoration,
+fresh F12/team/source, video and original-deadline gates pass. Actors supplies all
+callbacks and remains the sole controller/helper owner.
+"""
+import json
+from pathlib import Path
+import threading
+import time
+
+
+# Proposed collection budget for the exact terminal-observer003 schedule and
+# run_moon_ownerteam_ordinary005 screenshot callback. Each callback has three
+# sequential subprocess calls, each with timeout=10. This changes no game limit.
+TERMINAL_CAPTURE_OFFSETS_SECONDS = (0, .5, 2, 5, 8, 10)
+TERMINAL_CALLBACK_SUBPROCESS_COUNT = 3
+SUBPROCESS_TIMEOUT_SECONDS = 10
+TERMINAL_OBSERVATION_GRACE_SECONDS = 1
+
+
+def observer_deadline_milli(original_deadline_milli, terminal_seen):
+    if not terminal_seen:
+        return original_deadline_milli + 12000
+    callback_seconds = TERMINAL_CALLBACK_SUBPROCESS_COUNT * SUBPROCESS_TIMEOUT_SECONDS
+    completion_seconds = 0
+    for offset in TERMINAL_CAPTURE_OFFSETS_SECONDS:
+        completion_seconds = max(completion_seconds, offset) + callback_seconds
+    return original_deadline_milli + int(1000 * (
+        TERMINAL_OBSERVATION_GRACE_SECONDS + completion_seconds))
+
+
+def continue_ownerteam(observer, *, db_path, instance, occurrence, expected_reset,
+                       actual_team, original_deadline_milli, expected_identity,
+                       output_dir, guard, screenshot, bounded_action,
+                       start_helper, stop_helper, now=time.time,
+                       monotonic=time.monotonic):
+    """Use the unchanged observer module and actor-owned callbacks.
+
+    guard()->{'identity': stable post-restore projection, 'raw': native sample}.
+    expected_identity is the PREVIOUSLY qualified process/start/UUID/character/
+    guardian/source+generation/Current8/map1 projection, not newly adopted here.
+    Volatile combat outputs/counters must not enter that identity projection.
+    guard must raise on native failure and retain available raw context.
+
+    bounded_action(index) performs only the approved <=.4s ordinary look/fire
+    burst, neutralizing in its own finally. No movement or field/sensor writes.
+    start_helper()->exact owned handle; stop_helper(handle) stops that helper.
+    A failed partial start must clean itself up. Existing qualified assistance
+    may be returned without scaling again. Never adopt a respawn/replacement.
+    screenshot(label) captures untouched originals with time/process brackets,
+    has no input, and has three sequential <=10s subprocess timeouts.
+    Actors keeps continuous video; filesystem/termination overhead is separate.
+    """
+    root = Path(output_dir)
+    root.mkdir(exist_ok=False)
+    expected = json.loads(json.dumps(expected_identity))
+    lock = threading.Lock()
+    cancel, ready, terminal, done = (threading.Event() for _ in range(4))
+    box, helper, helper_started, worker, failure = {}, None, False, None, None
+
+    def error_info(error):
+        result = {'type': type(error).__name__, 'message': str(error), 'repr': repr(error)}
+        for name in ('sample', 'context', 'evidence'):
+            if hasattr(error, name):
+                result[name] = getattr(error, name)
+        return result
+
+    def emit(kind, **values):
+        with lock, (root / 'continuation-journal.jsonl').open('a') as output:
+            output.write(json.dumps({'time': now(), 'kind': kind, **values}, default=repr) + '\n')
+
+    def checked_guard():
+        sample = guard()
+        emit('native-guard', sample=sample)
+        if not isinstance(sample, dict) or sample.get('identity') != expected:
+            raise RuntimeError('post-restore native identity changed; no replacement adopted')
+        return sample
+
+    def checked_now():
+        if cancel.is_set():
+            raise RuntimeError('terminal observer cancelled after owner continuation failure')
+        return now()
+
+    def checked_sleep(seconds):
+        if cancel.wait(max(0, seconds)):
+            raise RuntimeError('terminal observer cancelled after owner continuation failure')
+
+    def capture(label):
+        checked_now()
+        if label.startswith('ownerteam-terminal-'):
+            terminal.set()  # No more inputs/native receiver reads after terminal.
+        receipt = screenshot(label)
+        emit('original-capture', label=label, receipt=receipt)
+        if label == 'ownerteam-preterminal-original':
+            ready.set()
+        return receipt
+
+    def read_terminal():
+        try:
+            box['result'] = observer.observe_terminal(
+                db_path, instance, occurrence, expected_reset, actual_team,
+                root / 'terminal', capture, now=checked_now, sleep=checked_sleep)
+        except BaseException as error:
+            box['error'] = error
+            emit('observer-error', error=error_info(error))
+        finally:
+            done.set()
+
+    try:
+        checked_guard()
+        baseline = observer.read_event(db_path, instance, occurrence)
+        if baseline['deadline'] != original_deadline_milli or original_deadline_milli <= now() * 1000:
+            raise RuntimeError('original ordinary deadline changed or elapsed')
+        if baseline.get('phase') != 'defend':
+            raise RuntimeError('ordinary defense is not active after Filter restoration')
+        helper = start_helper()
+        helper_started = True
+        emit('owned-helper-started', handle=helper)
+        worker = threading.Thread(target=read_terminal, name='ownerteam-readonly-observer', daemon=True)
+        worker.start()
+        began, last_action, index = monotonic(), None, 0
+        while not done.wait(.1):
+            collection_deadline = observer_deadline_milli(
+                original_deadline_milli, terminal.is_set())
+            if now() * 1000 > collection_deadline:
+                raise RuntimeError('bounded ordinary terminal interval expired')
+            if not ready.is_set():
+                if monotonic() - began > 15:
+                    raise RuntimeError('preterminal original capture did not complete')
+                continue
+            if terminal.is_set():
+                continue
+            if last_action is None or monotonic() - last_action >= 6:
+                checked_guard()
+                if terminal.is_set():
+                    continue
+                bounded_action(index)
+                emit('actor-owned-bounded-input', index=index)
+                index += 1
+                last_action = monotonic()
+        if 'error' in box:
+            raise box['error']
+    except BaseException as error:
+        failure = error
+        emit('continuation-failure', error=error_info(error))
+    finally:
+        cancel.set()
+        if helper_started:
+            try:
+                stop_helper(helper)
+                emit('owned-helper-stopped', handle=helper)
+            except BaseException as error:
+                emit('helper-stop-failure', error=error_info(error))
+                if failure is None:
+                    failure = error
+        if worker is not None:
+            worker.join(timeout=15)
+            if worker.is_alive():
+                emit('observer-join-failure')
+                if failure is None:
+                    failure = RuntimeError('read-only observer did not stop; caller must close owned runtime')
+        emit('continuation-closed', failed=failure is not None, terminal_seen=terminal.is_set(),
+             result=box.get('result'), scope='No semantic acceptance inferred; original full wire/video review required.')
+    if failure is not None:
+        raise failure
+    return box['result']

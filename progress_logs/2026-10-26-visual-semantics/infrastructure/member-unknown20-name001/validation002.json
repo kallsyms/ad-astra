@@ -1,0 +1,46 @@
+{
+  "source_manifest_sha256": "85f281959902f6de3cf318618c77f992f4775b1f6e76614dd4a15c0c91a2db63",
+  "source_files_verified": 2566,
+  "source_stage": "/tmp/d1-member-unknown20-name001/plain001",
+  "compiler": "go1.26.3 linux/amd64",
+  "GOMAXPROCS": 2,
+  "GOFLAGS": "-p=2",
+  "focused": {
+    "exit_code": 0,
+    "top_level_pass": 15,
+    "including_subtests_pass": 17,
+    "tests": [
+      "TestBubbleMemberUnknown20LegacyJSONAndNativeBits",
+      "TestBubbleMemberUnknown20CapturedMembershipJSONRoundTrip",
+      "TestTowerBubbleMembershipCapture",
+      "TestTowerBubbleMemberReconciliationCapture",
+      "TestCheckpointMembershipAvailabilityCapturedStateThree",
+      "TestCheckpointMembershipAvailabilityDirectStateFour",
+      "TestCheckpointMembershipAvailabilityTracksOnlyReceivedStatus",
+      "TestCheckpointMembershipAvailabilityCoalescedResetStatus",
+      "TestCheckpointMembershipAvailabilityFrozenWriteRetry",
+      "TestMissionGroupFollowerDepartureKeepsLeaderAndReleasesOnlyItsSlot",
+      "TestSharedTowerHostAndGuestCrossingRetainOtherPlayers/guest",
+      "TestSharedTowerHostAndGuestCrossingRetainOtherPlayers/host",
+      "TestSharedTowerHostAndGuestCrossingRetainOtherPlayers",
+      "TestSharedTowerMapAuthorityFollowsResidentWithoutDuplicateSimulation",
+      "TestTowerPeerDepartureKeepsHost",
+      "TestTowerHostMigrationPreservesSurvivorSlotAndPublishesNewOwner",
+      "TestTowerMembershipRetailRoundTrip"
+    ],
+    "log": "/tmp/d1-member-unknown20-name001/focused002.jsonl",
+    "sha256": "d493a7040aacb2c7bb439e5ebe3fc3c27ad1cd4e30f640c4ba529d11c0422d82"
+  },
+  "staticcheck": {
+    "version": "v0.8.1",
+    "packages": "./...",
+    "exit_code": 0,
+    "log": "/tmp/d1-member-unknown20-name001/staticcheck002.log",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "initial_staging_refusal": {
+    "log": "/tmp/d1-member-unknown20-name001/focused001.jsonl",
+    "reason": "SSH default Go1.24.13 with GOTOOLCHAIN=local; corrected to explicit existing go1.26.3 without source change"
+  },
+  "full_suite": "running separately; no full-suite pass claimed here"
+}

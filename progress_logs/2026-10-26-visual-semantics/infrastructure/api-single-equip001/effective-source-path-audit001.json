@@ -1,0 +1,74 @@
+{
+  "id": "api-single-and-arrangement-effective-source-audit001",
+  "created_utc": "2026-11-01T03:06:33.474075+00:00",
+  "status": "passed independent effective overlay mapping",
+  "rows": [
+    {
+      "overlay": "/tmp/d1-api-single-equip001/overlay.json",
+      "path": "v2/internal/bap/activity_scoreboard.go",
+      "effective": "/tmp/d1-api-single-equip001/current/v2/internal/bap/activity_scoreboard.go",
+      "bytes": 7233,
+      "sha256": "85913fd214fcc70a973507db34f380a5051501e8391cc52db598c5d6c2318266",
+      "matches_executed_manifest": true,
+      "contains_DefinitionKey": true,
+      "contains_legacy_Unknown00_tag": true
+    },
+    {
+      "overlay": "/tmp/d1-api-single-equip001/overlay.json",
+      "path": "v2/internal/bap/activity_scoreboard_entry_test.go",
+      "effective": "/tmp/d1-api-single-equip001/current/v2/internal/bap/activity_scoreboard_entry_test.go",
+      "bytes": 2065,
+      "sha256": "85214c222faa4be255c6d46273a88e7dcb52b2ffff94540d5c431652c7d8b291",
+      "matches_executed_manifest": true,
+      "contains_DefinitionKey": true,
+      "contains_legacy_Unknown00_tag": null
+    },
+    {
+      "overlay": "/tmp/d1-api-single-equip001/overlay.json",
+      "path": "v2/internal/bap/testdata/activity-scoreboard-entry-native.json",
+      "effective": "/tmp/d1-api-single-equip001/current/v2/internal/bap/testdata/activity-scoreboard-entry-native.json",
+      "bytes": 827,
+      "sha256": "c6c8c246b4719f130cdf8a5fd215142abaaf4e23ef272417a8d18e2e91b6f151",
+      "matches_executed_manifest": true,
+      "contains_DefinitionKey": null,
+      "contains_legacy_Unknown00_tag": null
+    },
+    {
+      "overlay": "/tmp/d1-arrangement-producer001/overlay001.json",
+      "path": "v2/internal/bap/activity_scoreboard.go",
+      "effective": "/tmp/d1-api-single-equip001/current/v2/internal/bap/activity_scoreboard.go",
+      "bytes": 7233,
+      "sha256": "85913fd214fcc70a973507db34f380a5051501e8391cc52db598c5d6c2318266",
+      "matches_executed_manifest": true,
+      "contains_DefinitionKey": true,
+      "contains_legacy_Unknown00_tag": true
+    },
+    {
+      "overlay": "/tmp/d1-arrangement-producer001/overlay001.json",
+      "path": "v2/internal/bap/activity_scoreboard_entry_test.go",
+      "effective": "/tmp/d1-api-single-equip001/current/v2/internal/bap/activity_scoreboard_entry_test.go",
+      "bytes": 2065,
+      "sha256": "85214c222faa4be255c6d46273a88e7dcb52b2ffff94540d5c431652c7d8b291",
+      "matches_executed_manifest": true,
+      "contains_DefinitionKey": true,
+      "contains_legacy_Unknown00_tag": null
+    },
+    {
+      "overlay": "/tmp/d1-arrangement-producer001/overlay001.json",
+      "path": "v2/internal/bap/testdata/activity-scoreboard-entry-native.json",
+      "effective": "/tmp/d1-api-single-equip001/current/v2/internal/bap/testdata/activity-scoreboard-entry-native.json",
+      "bytes": 827,
+      "sha256": "c6c8c246b4719f130cdf8a5fd215142abaaf4e23ef272417a8d18e2e91b6f151",
+      "matches_executed_manifest": true,
+      "contains_DefinitionKey": null,
+      "contains_legacy_Unknown00_tag": null
+    }
+  ],
+  "limits": [
+    "This records the exact effective Entry DefinitionKey files from the already-executed333singleEquip and337arrangement inputs, not the stale base paths.",
+    "Single333 compiled the production BAP dependency;337 compiled current BAP test source with its selected producer helper. Neither executed the separate focused rename test methods.",
+    "Presentation production003 did not validate its DefinitionKey spelling because its own overlay selected older files. Its explicit correction is separate; these snapshots do not inherit that naming-test pass.",
+    "Later ConfigurationKey rename005 changes five source paths after this snapshot. No claim that these sealed earlier proofs validate that later spelling/current full tree.",
+    "No sealed proposal, original source manifest, runtime proof, ledger, master or owner status is rewritten."
+  ]
+}

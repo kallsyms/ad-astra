@@ -193,13 +193,19 @@ serialized `WorldControllerActivityRecord80` carries the activity descriptor,
 activity nonce, instance ID, and 32-bit random seed, and the host-capable mode
 family is the producer of goal-member updates.
 
-This supports an instance model in which Tower lighting is derived from
-server-owned world time, a possible initial phase, the shared seed, and shared
-activity time, not independently randomized per client. The world-change executor copies a command-supplied seed
+These are possible inputs to a shared Tower-lighting model; their renderer
+relationships have not been recovered. A native reader does estimate absolute
+server seconds from the global timestamp plus simulation progress, and its
+immediate caller can form a repeating phase with an unresolved period and
+content binding. That finding does not identify a daylight consumer. The
+world-change executor copies a command-supplied seed
 when an explicit flag is set, or generates four seed bytes locally from system
 time and the PPU thread ID when the flag is clear. The exact edges from the
 backend time and loader option into the published activity member remain
-unrecovered. The active gold replay freezes the time snapshot at `0x6a27b04e`.
+unrecovered. The historical gold replay holds the time snapshot at `0x6a27b04e`;
+the current generated server constructs its own retained snapshot. Eleven later
+hot timestamp controls qualified native retained delivery, with daylight and
+fresh-initialization semantics unresolved.
 Aligned body bytes `+0xca..+0xcd` read `0xd44f609c` only because they view the
 misaligned u64 shifted left one bit and include the first bit of the following
 field. Across

@@ -1,0 +1,305 @@
+{
+  "date": "2026-10-27",
+  "reviewer": "visual_semantics_identity",
+  "status": "independent-source-review-complete; pending-root-integration",
+  "input": {
+    "path": "../inventory/case-definition-gaps/progression-baseline-source-proposals.jsonl",
+    "sha256": "5b1bb8b99983d3f9b2d124a62386ec01ac8eaf2c84dbd73dbe26931553ba1e6e",
+    "summary": "../infrastructure/progression-baseline-source-review-summary.json",
+    "summary_sha256": "009cc0515517ed62849b77d0971ea3238ccf0c4c7ca87cb9b3e88c15ba0bf887"
+  },
+  "recommendation": {
+    "accept_source_classifications": 33,
+    "wording_refinements": 2,
+    "new_visual_claims": 0,
+    "source_or_ledger_edits": 0,
+    "summary": "Accept all 33 classifications with the two per-reader provenance refinements below. Source forwarding/exclusion is not dynamic acceptance or policy correctness."
+  },
+  "exact_checks": {
+    "rows": 33,
+    "unique_ids": 33,
+    "frozen_ast_found": 33,
+    "source_id_symbol_location_mismatches": [],
+    "linked_canonical_ast_targets_checked": 12,
+    "source_files": 21,
+    "current_hash_mismatches": [],
+    "independent_frozen_hash_mismatches": [],
+    "head": "321cf163fb99358d50f82d9c91bd3ecb969d6843",
+    "frozen_root": "epyc2:/tmp/d1-visual-semantics-20261026/helmet-check-source",
+    "frozen_baseline_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "reviewed_worktree_source_changes": []
+  },
+  "source_sha256": {
+    "v2/internal/bap/account_history.go": "ac0120d51fa6a2c9043bb4edaba331dd43a1d4e2a3b5ad33e5704030e8e16671",
+    "v2/internal/bap/account_offers.go": "1e0595a58a938b651121a710b5f66180df647879aa60f24349c51e45c6c871cb",
+    "v2/internal/bap/character_history.go": "921f6b0c4c02a69bce230a3da14e5fd0621ab86fc8562656c57708a16e512c12",
+    "v2/internal/bap/character_progressions.go": "58b0c664f48ee3e432a148f0cc81d2fe7cb5e8b7ad4955a57a5433135bbdc7a8",
+    "v2/internal/bap/resource_state.go": "b8e7dac12e1f7b93b991fd1e639af2bf3529a099b77ff2589d3bf805934c5319",
+    "v2/internal/db/bounties.go": "172de6e327a368301d99d5912b36fa32e8fc3a21f0e6d50f7c34fb5087ad309f",
+    "v2/internal/db/demo_baseline.go": "dd54667210155905e9f3e2977439f592f67c9abbc6240c1f9198fb52068f126b",
+    "v2/internal/db/import_history.go": "f061606d95d6be3077b9238e174d6ae6c4d97a4d9a201dd1fffb3923ddcc673a",
+    "v2/internal/db/import_progressions.go": "8fab78b0a157a12a926d9bec72ba3b8de610b3a89d175d648d35946940291316",
+    "v2/internal/db/progression_baseline.go": "74b63fbd956424f54ee7234d32e1b9b0cbd4f211764350953cba9e55f2112de1",
+    "v2/internal/db/quest_eligibility.go": "3e7a3301434c1a541678d641cf0f4f0e81fbb939837c2283bc075f9d4fbb92a5",
+    "v2/internal/db/store.go": "0d9131df78088d1c4ba3f6bbe83713f2677a827704cd40b8c242adf42fa7521f",
+    "v2/internal/identity/client.go": "86e15801e42fae5906372ac667fb70adfb30c2fc836e5a45b3a4cce938b17860",
+    "v2/internal/investment/account_history.go": "fa41b4eec1d41538cabe9e81a09ef67bcecd222f9856b1e346e1124c361d1716",
+    "v2/internal/investment/account_offers.go": "2b4959dd45800f506081d547939a0a18e244d51f87ae0cb8ba86c6c0c0f8a541",
+    "v2/internal/investment/character_history.go": "9fff2bc1ee31093f730beb0da9e56ea3702045a2af23d112d76f8093dd5b257a",
+    "v2/internal/investment/demo_inventory.go": "62c974801b4d0a7a97aee2f260a9a7b7e7ed24157a3e2cd24529ca6e504e1f76",
+    "v2/internal/investment/native_values.go": "4aee56e503784dc01f63fa8754744f6c82ad1c4d030617e4e2d4648d8fb08308",
+    "v2/internal/investment/progressions.go": "847ccbcd3f78f3388e7df41bbe704563e0eb04baffb8f9468071c847cbc5d52e",
+    "v2/internal/investment/quest_progression_flags.go": "dc168ee63966a5d288e7282e143e8491deff8f4782387de91363da59867afdb7",
+    "v2/internal/investment/quest_progression_policy.go": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f"
+  },
+  "additional_reviewed_source_sha256": {
+    "v2/internal/db/demo_inventory.go": "307f91041afad278db43cfa3b1d036b32f6970ffc51acfa62c27c1901a508ce8",
+    "v2/internal/bap/demo_inventory_export.go": "9bcfee35882e7192c89611d7c79a395f6942a504d540e01c2f6059fb62591fc1",
+    "internal/bapwire/generated_profile.go": "7a979b4faea770a7b4823aa69802d2f48380900bf4f6fc4ac8ac8925a453e3b0"
+  },
+  "additional_source_comparison": {
+    "files": 3,
+    "current_frozen_mismatches": [],
+    "worktree_source_changes": []
+  },
+  "groups": [
+    {
+      "group": "initial-native-progressions",
+      "source_ids": [
+        "sym_0eb85c7591f15522dfcca27b"
+      ],
+      "finding": "Accept container forwarding: copies initial_progressions into a 127-slot vector; reward rows overwrite exact slots; selected writer encodes each triple as signed32 values. The triple's separate named counter/window meanings and count/slot/runtime definition remain independent.",
+      "evidence": [
+        "v2/internal/bap/character_progressions.go:14",
+        "v2/internal/bap/resource_state.go:96,271"
+      ]
+    },
+    {
+      "group": "external-progression-view",
+      "source_ids": [
+        "sym_0d10f499010a753d142050e5"
+      ],
+      "finding": "Accept external-domain for this occurrence only: read-only ProgressionView overlays stored initial values/current reward counters onto HTTP/API metadata. Authoritative importer/native loader are separate retained paths.",
+      "evidence": [
+        "v2/internal/db/import_progressions.go:145"
+      ]
+    },
+    {
+      "group": "missing-reward-baseline",
+      "source_ids": [
+        "sym_5ee666af65584d9d9818d4be",
+        "sym_5b3415ee7e32160017f8e91b"
+      ],
+      "finding": "Accept supporting Initial and nonvisual CreatedBy, with exact fallback wording below. Initialization copies all three counters, while provenance controls a missing imported level-XP error; no visible provenance label.",
+      "evidence": [
+        "v2/internal/db/progression_baseline.go:17"
+      ]
+    },
+    {
+      "group": "quest-rank-baseline",
+      "source_ids": [
+        "sym_c79d89cd6ffe09f35ef1414e",
+        "sym_e4b5bb91cc624699b4c04bc1"
+      ],
+      "finding": "Accept supporting Initial and nonvisual CreatedBy, with exact fallback wording below. Eligibility reads element0, then applies the existing progression definition Rank; it does not consume the triple as three ranks.",
+      "evidence": [
+        "v2/internal/db/quest_eligibility.go:244"
+      ]
+    },
+    {
+      "group": "native-values",
+      "source_ids": [
+        "sym_8dba14cc2c44986314074779",
+        "sym_8a85c6e958ada71fa7a16364",
+        "sym_d366a8d44ca252a522b71b3b",
+        "sym_2516b76142e5100e522c6017"
+      ],
+      "finding": "Accept array/1024-cardinality forwarding and JSON-key exclusion. Present null remains nil/unknown; explicit demo initialization fills only an absent key. The selected field12 writer applies XOR80000000 per signed32 entry; individual mapped source slots retain their own claims.",
+      "evidence": [
+        "v2/internal/investment/native_values.go:12",
+        "v2/internal/db/demo_baseline.go:14",
+        "v2/internal/bap/resource_state.go:125,287"
+      ]
+    },
+    {
+      "group": "character-history",
+      "source_ids": [
+        "sym_509993726caf0ca975dd3b8a"
+      ],
+      "finding": "Accept native_history container. StoredCharacterHistory copies into the 2048-entry array, overlays explicit legacy values via >>1, and loadCharacterHistory later overlays retained claims. This is distinct from account history/offers; legacy encoding is not silently treated as native values.",
+      "evidence": [
+        "v2/internal/investment/character_history.go:46",
+        "v2/internal/bap/character_history.go:13",
+        "v2/internal/bap/resource_state.go:113"
+      ]
+    },
+    {
+      "group": "account-history",
+      "source_ids": [
+        "sym_5154159df19316225bd88b7a",
+        "sym_bcfdcd95cd58fe6721a39f92"
+      ],
+      "finding": "Accept fixed2560 cardinality and hex-byte demo decoder forwarding. Values0..3, including2, survive the row-absence-only seed and distinct account field10 writer; these are not Boolean-normalized character flags.",
+      "evidence": [
+        "v2/internal/investment/account_history.go:13",
+        "v2/internal/db/demo_baseline.go:36",
+        "v2/internal/bap/account_history.go:12"
+      ]
+    },
+    {
+      "group": "account-offers",
+      "source_ids": [
+        "sym_9bc79aa2d086def1fa64dc24",
+        "sym_d60bfb1c8d99b4be1945dc89"
+      ],
+      "finding": "Accept fixed256 cardinality and demo decoder forwarding into the separate account offer field14.1. Values0..3 are retained; cached offer state is not itself platform entitlement authorization.",
+      "evidence": [
+        "v2/internal/investment/account_offers.go:12",
+        "v2/internal/db/demo_baseline.go:36",
+        "v2/internal/bap/account_offers.go:9"
+      ]
+    },
+    {
+      "group": "demo-seed",
+      "source_ids": [
+        "sym_ff2117d6696c66aecd8860d7",
+        "sym_69fc66046faad4f01f2b6b2d"
+      ],
+      "finding": "Accept unused catalog UnlockFlags exclusion and Items typed-container association. Both actual initial seed and bounded legacy-demo materializer were inspected; the former installs an empty override map and the latter preserves existing flags, neither applies seed.UnlockFlags. Items forwards only the fields each writer actually reads.",
+      "evidence": [
+        "v2/internal/investment/demo_inventory.go:12,52",
+        "v2/internal/db/store.go:329,333,364",
+        "v2/internal/db/demo_inventory.go:54,62,126"
+      ]
+    },
+    {
+      "group": "public-progression-content-ids",
+      "source_ids": [
+        "sym_032046fe29336b9d2789543a",
+        "sym_8ce50adb6d197b53b967845d",
+        "sym_f3a425e2bda6423e45b50c9a"
+      ],
+      "finding": "Accept three separately retained public progression hash content IDs. ProgressionByHash resolves catalog slots; these constants are neither additional XP scalars nor an enum domain.",
+      "evidence": [
+        "v2/internal/investment/progressions.go:9,42,59"
+      ]
+    },
+    {
+      "group": "provider-progression-ingestion",
+      "source_ids": [
+        "sym_ac4fd50051d54954d75d5471",
+        "sym_34f41227d43fd08b0881c976",
+        "sym_a742e1fce1588149442123ad"
+      ],
+      "finding": "Accept collections forwarding to typed provider Progression plus explicit Current pointer-presence check. A non-null level record is appended; known hashes write Current/Daily/Weekly unchanged into value0/1/2; unknown hashes retain raw provenance only. Character-level XP must be explicit and agree with the snapshot's clamped rank.",
+      "evidence": [
+        "v2/internal/db/import_progressions.go:12",
+        "v2/internal/identity/client.go:188"
+      ]
+    },
+    {
+      "group": "imported-activity-facts",
+      "source_ids": [
+        "sym_21c296185e550c45193d1980",
+        "sym_4a810117875f1178263dc7cd"
+      ],
+      "finding": "Accept raw-input container and public activity content ID. These rows are not external-only: repairImportedHistoryTx reads isCompleted/canLead, resolves supported source slots and writes completion history. Availability alone is not completion; the explicit child predicates and mapping remain separate obligations.",
+      "evidence": [
+        "v2/internal/db/import_progressions.go:82",
+        "v2/internal/db/import_history.go:61"
+      ]
+    },
+    {
+      "group": "imported-parent-quest-facts",
+      "source_ids": [
+        "sym_579ac72ec27504dba85fd0fc",
+        "sym_3c289e0b1bde4ecd254bfaa7",
+        "sym_f78b9054c827a6326d0668f0"
+      ],
+      "finding": "Accept raw quest container, public parent hash and completed-predicate source association. Only completed records are stored; questCompletedTx later re-reads completed for parent eligibility. This does not synthesize generic native history or establish quest rewards/native completion.",
+      "evidence": [
+        "v2/internal/db/import_progressions.go:110",
+        "v2/internal/db/quest_eligibility.go:18"
+      ]
+    },
+    {
+      "group": "dormant-computed-flag-query",
+      "source_ids": [
+        "sym_9a004797b5e8589d433a652f",
+        "sym_1693ef24b90ef41a00663052",
+        "sym_d31ed4a3fe64712607c1fdec",
+        "sym_8a3f17abf99873f8216d4a1b",
+        "sym_700177642d23897363af241b"
+      ],
+      "finding": "Accept current nonvisual/dormant-query exclusion for all five exact declarations. Global initialization validates/builds the map; unknown progression hashes are skipped, MinRank is checked, and the accessor clones requirements. Complete production identifier search found no accessor caller. This does not exclude active QuestEligibility.Progressions or confer live meaning on these dormant Hash/MinRank occurrences.",
+      "evidence": [
+        "v2/internal/investment/quest_progression_flags.go:11,45"
+      ]
+    }
+  ],
+  "wording_refinements": [
+    {
+      "source_id": "sym_5b3415ee7e32160017f8e91b",
+      "symbol": "initializeMissingRewardProgressionTx.p.CreatedBy",
+      "classification_unchanged": "nonvisual",
+      "exact_branch": "When the missing slot is character-level XP and created_by==bungie-import and the initial array lacks the slot, return an error. Otherwise a missing initial slot uses the zero triple. This initializer does not require the native-creation marker to permit zero.",
+      "source": "v2/internal/db/progression_baseline.go:40"
+    },
+    {
+      "source_id": "sym_e4b5bb91cc624699b4c04bc1",
+      "symbol": "questProgressionRankTx.profile.CreatedBy",
+      "classification_unchanged": "nonvisual",
+      "exact_branch": "When the earned row is absent, use initial[slot][0] if present. If absent, accept implicit zero only for created_by==bap-0x01f5; other provenance returns unknown. Negative totals fail; known totals use definition.Rank.",
+      "source": "v2/internal/db/quest_eligibility.go:251"
+    }
+  ],
+  "exclusion_receipts": {
+    "demo_unlock_flags": {
+      "source_id": "sym_ff2117d6696c66aecd8860d7",
+      "production_search": "rg -n 'seed\\\\.UnlockFlags' --glob '*.go' --glob '!**/*_test.go' v2 internal tools",
+      "hits": [
+        "v2/internal/investment/demo_inventory.go:54 (defensive clone only)"
+      ],
+      "actual_writers": [
+        "store.go:368 assigns an empty explicit unlock map while History/Progressions are copied",
+        "db/demo_inventory.go:126-131 reads existing CharacterUnlockFlags and retains them; it never consumes seed.UnlockFlags"
+      ],
+      "separate_offline_write": "bap/demo_inventory_export.go:107 fills out.UnlockFlags when decoding an explicitly supplied offline snapshot; no native materialization implication.",
+      "separate_wire_name": "internal/bapwire/generated_profile.go UnlockFlags belongs to another type/encoding and is not excluded by this catalog-member decision."
+    },
+    "computed_progression_flags": {
+      "source_ids": [
+        "sym_9a004797b5e8589d433a652f",
+        "sym_1693ef24b90ef41a00663052",
+        "sym_d31ed4a3fe64712607c1fdec",
+        "sym_8a3f17abf99873f8216d4a1b",
+        "sym_700177642d23897363af241b"
+      ],
+      "production_search": "rg -n 'QuestComputedFlagProgressions|questProgressionFlags' --glob '*.go' --glob '!**/*_test.go' v2 internal tools",
+      "hits_file": "v2/internal/investment/quest_progression_flags.go",
+      "accessor_declarations": 1,
+      "accessor_callers": 0,
+      "limit": "Loader initialization still runs and validates metadata; only the absence of a live computed-query consumer is established."
+    }
+  },
+  "child_obligation_guard": [
+    "Keep all three progression counters, slot/runtime mapping and native definition-index controls separate; array/container forwarding proves no accumulation-window policy.",
+    "Native values, character history, account history and account offers preserve distinct widths, validity/value encodings and source domains.",
+    "DemoInventoryItem key/kind/bucket/equipped/slot/count/order/talents/objectives remain separate. In particular, the inspected seed writers do not apply i.Objectives; the Items container association does not certify that child.",
+    "Imported activity isCompleted/canLead predicates and their hash-to-history mapping remain live source obligations despite retaining whole raw records.",
+    "Imported quest completed/hash facts retain eligibility-only scope; native history, item state, rewards and earned completion are not inferred.",
+    "Dormant query Hash/RuntimeID/MinRank metadata must not be merged into active QuestEligibility.Progressions solely because types/names match.",
+    "CreatedBy is a non-rendered provenance selector with conditional consequences; its exclusion is not a claim that it can never affect availability."
+  ],
+  "coordination": {
+    "infrastructure_owner_concurred": true,
+    "clarification": "No source changes since the frozen check; owner agreed the two CreatedBy fallback branches should be stated separately.",
+    "input_proposals_untouched": true,
+    "root_ledgers_untouched": true
+  },
+  "limits": [
+    "Source review only; no emulator, new experiment, source change, business-policy test expansion or visual acceptance.",
+    "Content-ID decisions preserve the five exact declarations without requiring individual asset trials.",
+    "All 33 exact input source IDs are retained once in groups. Input bytes and frozen AST/source bindings are pinned by hashes."
+  ]
+}

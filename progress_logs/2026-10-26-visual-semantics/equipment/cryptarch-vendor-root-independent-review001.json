@@ -1,0 +1,46 @@
+{
+  "review_id": "root-equipment-cryptarch-vendor001",
+  "reviewer": "root",
+  "lane": "equipment",
+  "case_ids": [
+    "equipment::sym_99c8a30153dfd74bd55e9bd9"
+  ],
+  "covered_source_ids": [
+    "sym_99c8a30153dfd74bd55e9bd9"
+  ],
+  "status": "verified-observational",
+  "acceptance_scope": "VendorPurchaseRequest.Vendor17 associates with the visibly identified Master Rahool/Cryptarch interaction and its ordinary Sale113 Decode transaction. Same retained trial as194; no independent Vendor mutation.",
+  "evidence": [
+    "equipment/cryptarch-vendor-root-independent-review001.json",
+    "equipment/cryptarch-sale-root-independent-review001.json",
+    "equipment/eq-cryptarch-sale-001-result.json"
+  ],
+  "independent_review": [
+    "Root194 already rehashed all107 original artifacts and independently joined full request/native item/selected bodies and DB transaction. This review reuses that evidence; no new runtime.",
+    "Additionally viewed and checked exact original019-Rahool-interact.png: Master Rahool/Cryptarch name, Approach prompt and NPC. Original021 same Cryptarch Decode panel and original026 output tooltip were viewed in194.",
+    "Original request625 payload0385918071... encodes byte0x91 minus128 as Vendor17, sale113; the same persisted receipt records vendor17/sale113. The exact parser field is v2/internal/bap/vendor_purchase.go VendorPurchaseRequest.Vendor, forwarded from byte2."
+  ],
+  "not_claimed": [
+    "One observed named NPC/vendor17 transaction; no all vendor values, independent selector causality, NPC entityGUID-to-vendor-table mapping or alternative destination/vendor behavior.",
+    "Sale113 remains independently scoped under194. Catalog addresses/CostKind and RewardProxyKind remain supporting/unqualified as previously recorded.",
+    "Same disclosed prepared engram and ordinary server; no earned drop, probability, reward-toast or complete action-video claim.",
+    "Review count increases for a separately named field, not for another experiment or a coverage percentage."
+  ],
+  "evidence_reuse": {
+    "root_review": "equipment/cryptarch-sale-root-independent-review001.json",
+    "root_review_sha256": "68eb34e4cef21ab00946de3cdc46e247174c408aa5fb44cff913f23056953b18",
+    "manifest_sha256": "7c26aa6d4f065da5fb807add9e4000204ce3348a22b9105775bae22c1ae34391",
+    "additional_original": {
+      "path": "client/019-Rahool-interact.png",
+      "bytes": 888234,
+      "sha256": "ad29c7e00a696e0363fd69299108c0bac7c5f0e3a249e13a1c85759b0bad4192"
+    }
+  },
+  "source": {
+    "path": "v2/internal/bap/vendor_purchase.go",
+    "field": "VendorPurchaseRequest.Vendor",
+    "decode": "int(p[2])-128",
+    "observed_encoded_byte": 145,
+    "observed_vendor": 17
+  }
+}

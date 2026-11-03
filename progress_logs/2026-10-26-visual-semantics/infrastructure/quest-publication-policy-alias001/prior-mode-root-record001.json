@@ -1,0 +1,89 @@
+{
+  "record": {
+    "source_id": "sym_14ccffaee2b227a557629848",
+    "symbol": "QuestProgressMutation.Mode",
+    "frozen_ast_location": {
+      "file": "v2/internal/db/quest_progress.go",
+      "line": 47,
+      "column": 2,
+      "end_line": 47
+    },
+    "current_declaring_file_sha256": "371a18a5289914e852d19f73ec21414e3459e88f4dc79cfc562db7df265c29af",
+    "existing_case_ids": [
+      "equipment::sym_14ccffaee2b227a557629848"
+    ],
+    "disposition": "source-only-internal-mutation-operation",
+    "exact_role": "Mode is an internal trusted-input operation with two accepted string values. set replaces the addressed counter with the explicit supplied value; increment adds it to the current addressed counter. Both are bounded by the authored objective target before persistence. It is not a native enum transmitted in the item resource.",
+    "source_group": "progress-mode",
+    "evidence_ref": "identity/source-association-005-evidence.json#progress-mode",
+    "proposed_target_case_ids": [
+      "equipment::sym_f50d584a6748359ac256c341",
+      "equipment::sym_44ce067cae0a854e53585300",
+      "equipment::sym_26da0141fb4d8a47a9041dbd"
+    ],
+    "status": "proposed-source-only; native/owner status unchanged",
+    "scope_limit": "Keep the two internal operation meanings distinct; shared output counter naming does not prove all policy awards or replay behavior.",
+    "proposal_id": "identity-source-assoc005-sym_14ccffaee2b227a557629848",
+    "location": {
+      "file": "v2/internal/db/quest_progress.go",
+      "line": 47,
+      "column": 2,
+      "end_line": 47
+    },
+    "proposed_classification": "source-binding",
+    "reason": "Mode is an internal trusted-input operation with two accepted string values. set replaces the addressed counter with the explicit supplied value; increment adds it to the current addressed counter. Both are bounded by the authored objective target before persistence. It is not a native enum transmitted in the item resource.",
+    "semantic_case_ids": [
+      "equipment::sym_f50d584a6748359ac256c341",
+      "equipment::sym_44ce067cae0a854e53585300",
+      "equipment::sym_26da0141fb4d8a47a9041dbd"
+    ],
+    "source_evidence": [
+      {
+        "file": "v2/internal/db/quest_progress.go",
+        "line": 41,
+        "end_line": 49,
+        "fact": "Trusted mutation shape and documented operations.",
+        "reviewed_current_sha256": "371a18a5289914e852d19f73ec21414e3459e88f4dc79cfc562db7df265c29af"
+      },
+      {
+        "file": "v2/internal/db/quest_progress.go",
+        "line": 150,
+        "end_line": 161,
+        "fact": "Reject all other operation strings; objective-change validation.",
+        "reviewed_current_sha256": "371a18a5289914e852d19f73ec21414e3459e88f4dc79cfc562db7df265c29af"
+      },
+      {
+        "file": "v2/internal/db/quest_progress.go",
+        "line": 240,
+        "end_line": 264,
+        "fact": "Require a complete set baseline; replace or add each matched objective and bound to target.",
+        "reviewed_current_sha256": "371a18a5289914e852d19f73ec21414e3459e88f4dc79cfc562db7df265c29af"
+      },
+      {
+        "file": "v2/internal/db/quest_facts.go",
+        "line": 235,
+        "end_line": 245,
+        "fact": "Actual fact producer chooses set or increment.",
+        "reviewed_current_sha256": "b77c915b45b46d2b4dd712912084755ab58b507f0c1a33f00dc4b8f512d6cd23"
+      },
+      {
+        "file": "v2/internal/db/quest_loot.go",
+        "line": 305,
+        "end_line": 310,
+        "fact": "Actual pickup producer explicitly uses increment.",
+        "reviewed_current_sha256": "a74a223b08aff69e7c3e527dcd2f0a39868d7e5ff5772f2ae2c64a3d66f28297"
+      }
+    ],
+    "limits": [
+      "Keep the two internal operation meanings distinct; shared output counter naming does not prove all policy awards or replay behavior."
+    ],
+    "review_owner": "identity",
+    "contract_ref": "identity/source-association-005-evidence.json#progress-mode",
+    "review_status": "accepted-source-only",
+    "reviewer": "root",
+    "evidence_kind": "source-review-only",
+    "dynamic_status": null,
+    "acceptance": "Root verified31 source hashes and actual0388/0385 codecs/vendor routing, quest progress operation/counter binding, publication result/tombstone behavior and native-source registry. Action/purchase widths differ; timestamp is not proven elapsed time; instance/local/content/scalar identities remain distinct. Root6 accepted counters do not promote root5/scalar/history/loot children. No new visual or policy pass."
+  },
+  "record_line_sha256": "6bb5b1323bf5f43359fb2d661f6a6b761a15824727d1d77388f95c3474c5ee84"
+}

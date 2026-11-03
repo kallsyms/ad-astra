@@ -1,0 +1,157 @@
+INFO  GhidraDecompileRanges.java> program=EBOOT.1.24.elf sha256=c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> Temporary analysis normalization; discard project changes. (GhidraScript)  
+INFO  GhidraDecompileRanges.java> normalize 001410c0 old=48c57945 target=00d98a04 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> FUNCTION 001410bc END 00141344 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> 
+void inspect_001410bc(undefined8 param_1)
+
+{
+  longlong lVar1;
+  uint uVar2;
+  uint uVar3;
+  uint uVar4;
+  ulonglong *puVar5;
+  uint uVar6;
+  int *piVar7;
+  ulonglong uVar8;
+  int iVar9;
+  int iVar10;
+  longlong lVar11;
+  ulonglong uVar12;
+  longlong lVar13;
+  int iVar14;
+  ulonglong in_LR;
+  
+  uVar8 = ZEXT48(&stack0x00000000);
+  lVar1 = uVar8 - 0x220;
+  puVar5 = (ulonglong *)lVar1;
+  *puVar5 = uVar8;
+  puVar5[0x46] = in_LR;
+  uVar6 = (uint)param_1 & 0x1fff;
+  iVar14 = DAT_01a1d9e8 + uVar6 * DAT_01a1d9ec;
+  if ((*(uint *)(iVar14 + 4) >> 2 & 1) == 0) {
+    while ((*(uint *)(iVar14 + 4) >> 4 & 1) != 0) {
+      *(uint *)(iVar14 + 4) = *(uint *)(iVar14 + 4) & 0xffffffef;
+      FUN_001fc758(uVar8 - 0x1ac,*(undefined4 *)(DAT_01a1d9e8 + uVar6 * DAT_01a1d9ec + 0x3c),2);
+      iVar9 = *(int *)((int)puVar5 + 0x74);
+      lVar13 = 0;
+      if (iVar9 != -1) {
+        lVar13 = 0;
+        lVar11 = lVar1;
+        do {
+          *(int *)((int)lVar11 + 0xcc) = iVar9;
+          FUN_001fc7e0(uVar8 - 0x1ac);
+          iVar9 = *(int *)((int)puVar5 + 0x74);
+          lVar11 = lVar11 + 4;
+          lVar13 = lVar13 + 1;
+        } while (iVar9 != -1);
+      }
+      lVar13 = lVar13 + -1;
+      if (-1 < (int)lVar13) {
+        uVar12 = lVar13 * 4 + lVar1 & 0xffffffff;
+        do {
+          uVar2 = *(uint *)((int)uVar12 + 0xcc);
+          iVar9 = DAT_01a1d9e8 + uVar6 * DAT_01a1d9ec;
+          FUN_001f9ff8(uVar8 - 0x1b0,*(undefined4 *)(iVar9 + 0x3c),uVar2);
+          FUN_00148af4(iVar9);
+          FUN_001fc758(uVar8 - 0x198,uVar2,0);
+          iVar9 = *(int *)((int)puVar5 + 0x94);
+          while (iVar9 != -1) {
+            FUN_001f8c48(iVar9);
+            FUN_001fc5a8(uVar8 - 0x198);
+            iVar9 = *(int *)((int)puVar5 + 0x94);
+          }
+          *(undefined4 *)(DAT_01a21cb8 + (*(uint *)(puVar5 + 0xe) & 0x1fff) * DAT_01a21cbc + 0x14) =
+               *(undefined4 *)(DAT_01a21cb8 + (uVar2 & 0x1fff) * DAT_01a21cbc + 0x14);
+          FUN_001f9980(uVar2);
+          iVar9 = FUN_00206904(param_1,uVar8 - 0x184);
+          if (iVar9 != 0) {
+            *(undefined1 *)(puVar5 + 0x19) = 0;
+            piVar7 = DAT_01896d50;
+            uVar2 = (int)*(uint *)((int)puVar5 + 0xa4) >> 0xd;
+            iVar10 = *DAT_01896d50 + ((uVar2 >> 0x12 | 0x3ff) & uVar2) * 0x40;
+            iVar9 = *(int *)(iVar10 + 0x10) +
+                    (*(uint *)((int)puVar5 + 0xa4) & 0x1fff) * *(int *)(iVar10 + 0x30);
+            uVar2 = *(uint *)(puVar5 + 0x15);
+            *(uint *)((int)puVar5 + 0xb4) =
+                 iVar9 - (*(uint *)(iVar9 + 8) & *(uint *)(iVar10 + 0x34));
+            iVar9 = *piVar7 + (((uint)((int)uVar2 >> 0xd) >> 0x12 | 0x3ff) & (int)uVar2 >> 0xd) *
+                              0x40;
+            uVar3 = *(uint *)(iVar9 + 0x34);
+            iVar9 = *(int *)(iVar9 + 0x10) + (uVar2 & 0x1fff) * *(int *)(iVar9 + 0x30);
+            uVar4 = *(uint *)(iVar9 + 8);
+            *(uint *)((int)puVar5 + 0xbc) = uVar2;
+            *(int *)(puVar5 + 0x18) = *(int *)((int)puVar5 + 0xac);
+            *(undefined4 *)((int)puVar5 + 0xc4) = *(undefined4 *)(puVar5 + 0x16);
+            *(uint *)(puVar5 + 0x17) = (iVar9 - (uVar4 & uVar3)) + *(int *)((int)puVar5 + 0xac);
+            FUN_00290c40(uVar8 - 0x16c);
+          }
+          lVar13 = lVar13 + -1;
+          uVar12 = uVar12 - 4;
+        } while (-1 < (int)lVar13);
+      }
+    }
+  }
+  else {
+    FUN_00140fd0(param_1);
+  }
+  return;
+}
+
+ (GhidraScript)  
+INFO  GhidraDecompileRanges.java> normalize 0014153c old=48c574d9 target=00d98a14 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> FUNCTION 00141538 END 001416f4 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> 
+void inspect_00141538(undefined8 param_1,uint param_2)
+
+{
+  uint uVar1;
+  uint *puVar2;
+  int iVar3;
+  int iVar4;
+  int iVar5;
+  int iVar6;
+  int iVar7;
+  int *piVar8;
+  uint uStack_40;
+  undefined4 uStack_3c;
+  undefined4 uStack_38;
+  
+  iVar4 = DAT_01a1d9d4;
+  iVar3 = DAT_01a21cb8 + (param_2 & 0x1fff) * DAT_01a21cbc;
+  iVar7 = DAT_01a1d9e8 + ((uint)param_1 & 0x1fff) * DAT_01a1d9ec;
+  puVar2 = (uint *)(iVar3 - (*(uint *)(iVar3 + 8) & DAT_01a21cd4));
+  if (((*puVar2 & 2) == 0) && ((*(uint *)(iVar7 + 4) >> 2 & 1) == 0)) {
+    func_0x001e69b0();
+    *(uint *)(iVar7 + 4) = *(uint *)(iVar7 + 4) | 0x10;
+    *puVar2 = *puVar2 | 2;
+    FUN_00147574(&uStack_40,iVar7);
+    uVar1 = DAT_01a1da08 << 0xd;
+    FUN_001459c8(uStack_40);
+    iVar3 = ((int)(uVar1 | uStack_40 & 0x1fff) >> 5) * 4;
+    iVar5 = 0;
+    iVar6 = iVar4 + iVar3;
+    uVar1 = 1 << (uStack_40 & 0x1f);
+    iVar7 = iVar4;
+    do {
+      if ((*(uint *)(iVar7 + *(int *)(iVar7 + 0x3f8) * 0xcc + 0x3fc + iVar3) & uVar1) != 0) {
+        *(uint *)(iVar6 + 0xc24) = *(uint *)(iVar6 + 0xc24) | uVar1;
+      }
+      iVar5 = iVar5 + 1;
+      iVar6 = iVar6 + 0xbc;
+      iVar7 = iVar7 + 0x1a4;
+    } while (iVar5 < 5);
+    piVar8 = (int *)(&UNK_0001c094 + iVar4);
+    if (*piVar8 != 0x40) {
+      FUN_00bee098(&uStack_3c,param_1);
+      iVar4 = iVar4 + *piVar8 * 8;
+      *piVar8 = *piVar8 + 1;
+      *(undefined4 *)(&UNK_0001c098 + iVar4) = uStack_3c;
+      *(undefined4 *)(&UNK_0001c09c + iVar4) = uStack_38;
+    }
+  }
+  return;
+}
+
+ (GhidraScript)  
+INFO  REPORT: Discarding changes to the following read-only file: /EBOOT.1.24.elf (HeadlessAnalyzer)  

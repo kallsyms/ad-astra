@@ -725,11 +725,6 @@ func ParseActivityStateIPv4(payload []byte) (ActivityStateIPv4, error) {
 	return bapwire.ParseActivityStateIPv4(payload)
 }
 
-const (
-	ActivityStateModeDirect = bapwire.ActivityStateModeIPv4
-	ActivityStateModeRelay  = bapwire.ActivityStateMode16Value
-)
-
 type ApplicationWrapper struct {
 	Variant    uint8
 	AppID      uint32
@@ -756,7 +751,7 @@ type DirectorActivitySubtype uint64
 const (
 	DirectorActivitySubtypePeerReservation   DirectorActivitySubtype = 1
 	DirectorActivitySubtypePeerSetup         DirectorActivitySubtype = 2
-	DirectorActivitySubtypeLaunchGate        DirectorActivitySubtype = 3
+	DirectorActivitySubtypePeerSetupRelease  DirectorActivitySubtype = 3
 	DirectorActivitySubtypeDirectorSelection DirectorActivitySubtype = 4
 )
 
@@ -766,12 +761,14 @@ type DirectorActivityRequest struct {
 	SelectionRaw           []byte
 	PeerSetupHandle        uint64
 	PeerSetupHandlePresent bool
-	PeerSetupIdentityState []byte
-	PeerSetupPhase         uint64
-	PeerSetupPhasePresent  bool
-	PeerRecord             []byte
-	PeerName               string
-	Fields                 []wire.Field
+	// Retain these nested raw operands without asserting identity or phase
+	// semantics. Legacy JSON keys remain stable for diagnostic consumers.
+	PeerSetupUnknownField4        []byte `json:"PeerSetupIdentityState"`
+	PeerSetupUnknownField5        uint64 `json:"PeerSetupPhase"`
+	PeerSetupUnknownField5Present bool   `json:"PeerSetupPhasePresent"`
+	PeerRecord                    []byte
+	PeerName                      string
+	Fields                        []wire.Field
 }
 
 func ParseDirectorActivityRequest(payload []byte) (DirectorActivityRequest, error) {
@@ -802,7 +799,7 @@ func ParseDirectorActivityRequest(payload []byte) (DirectorActivityRequest, erro
 	}
 	if out.Subtype == DirectorActivitySubtypePeerSetup {
 		out.PeerSetupHandle, out.PeerSetupHandlePresent = directorActivityPeerSetupHandle(fields)
-		out.PeerSetupIdentityState, out.PeerSetupPhase, out.PeerSetupPhasePresent = directorActivityPeerSetupState(fields)
+		out.PeerSetupUnknownField4, out.PeerSetupUnknownField5, out.PeerSetupUnknownField5Present = directorActivityPeerSetupState(fields)
 		out.PeerRecord, out.PeerName = directorActivityPeerIdentity(fields)
 	}
 	return out, nil
@@ -833,19 +830,19 @@ func directorActivityPeerSetupState(fields []wire.Field) ([]byte, uint64, bool) 
 				if err != nil {
 					continue
 				}
-				var identity []byte
-				var phase uint64
-				var phasePresent bool
+				var field4Raw []byte
+				var field5 uint64
+				var field5Present bool
 				for _, stateField := range state {
 					switch {
 					case stateField.Number == 4 && stateField.Type == wire.TypeBytes:
-						identity = append([]byte(nil), stateField.Bytes...)
+						field4Raw = append([]byte(nil), stateField.Bytes...)
 					case stateField.Number == 5 && stateField.Type == wire.TypeVarint:
-						phase = stateField.Value
-						phasePresent = true
+						field5 = stateField.Value
+						field5Present = true
 					}
 				}
-				return identity, phase, phasePresent
+				return field4Raw, field5, field5Present
 			}
 		}
 	}
@@ -937,9 +934,11 @@ func BuildDirectorActivityStatus(req DirectorActivityRequest, body []byte) []byt
 	return (DirectorActivityStatus{Subtype: req.Subtype, Token: req.Token, Body: body}).Marshal()
 }
 
-type DirectorLaunchGate struct{ Handle *uint64 }
+// DirectorPeerSetupStatus is the shared field5 status: subtype2 returns a
+// peer-setup handle, while subtype3 acknowledges its release without one.
+type DirectorPeerSetupStatus struct{ Handle *uint64 }
 
-func (g DirectorLaunchGate) Marshal() []byte {
+func (g DirectorPeerSetupStatus) Marshal() []byte {
 	nested := wire.NewEncoder()
 	if g.Handle != nil {
 		nested.Varint(1, *g.Handle)
@@ -953,12 +952,12 @@ func BuildNoPeerDirectorStatus(req DirectorActivityRequest) []byte {
 	return buildDirectorReservationStatus(req, bapwire.DirectorReservation{UnknownField2: 400})
 }
 
-func BuildLaunchGateDirectorStatus(req DirectorActivityRequest) []byte {
-	return BuildDirectorActivityStatus(req, (DirectorLaunchGate{}).Marshal())
+func BuildPeerSetupReleaseDirectorStatus(req DirectorActivityRequest) []byte {
+	return BuildDirectorActivityStatus(req, (DirectorPeerSetupStatus{}).Marshal())
 }
 
 func BuildHandleDirectorStatus(req DirectorActivityRequest, handle uint64) []byte {
-	return BuildDirectorActivityStatus(req, (DirectorLaunchGate{Handle: &handle}).Marshal())
+	return BuildDirectorActivityStatus(req, (DirectorPeerSetupStatus{Handle: &handle}).Marshal())
 }
 
 func DirectorActivityStatusSubtype(payload []byte) (DirectorActivitySubtype, bool) {

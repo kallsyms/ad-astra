@@ -1,0 +1,111 @@
+{
+  "id": "identity-player-level-metric-name035",
+  "date": "2026-10-31",
+  "status": "Narrow source naming proposal; no PlayerSensor rename, wire/value/JSON change or new visual acceptance yet",
+  "source_id": "sym_42106f13fb8a958a6c0fedf0",
+  "canonical_case": "identity::identity.sensor.level",
+  "proposed_go_name": "PlayerSensorState.LevelMetric",
+  "preserve_json_key": "Level",
+  "recommended_declaration": "LevelMetric float32 `json:\"Level\"`",
+  "name_origin": {
+    "current_name": "Level was introduced as a reconstructed field name in ca8a49e7; no retained native retail symbol/debug string supplies that name.",
+    "wire_identity": "808022a5/80802c30.child1 /80802619.field1 at native full-state+34, float32.",
+    "confidence": "Exact schema/type, producer copy and selected source metric are qualified. Integer character-level semantics and received-authority effect are not."
+  },
+  "evidence": [
+    {
+      "kind": "exact native producer copy",
+      "reference": "remaining-oracle-source-followup-001.json",
+      "chain": "World80801855.field2/+8\u21920046cb74\u2192materialized cache+c\u2192002e284c player+151c\u21920058203c/40 sensed state+34. The source performs direct copies on this qualified route."
+    },
+    {
+      "kind": "original native packet contrasts",
+      "reference": "player-sensor-level-native-source.json",
+      "pairs": [
+        {
+          "displayed_integer": 40,
+          "Light": 335,
+          "world_field2": 53.5,
+          "sensed_float": 53.5
+        },
+        {
+          "displayed_integer": 40,
+          "Light": 1,
+          "world_field2": 40.0,
+          "sensed_float": 40.0
+        }
+      ],
+      "limit": "Different equipment/Light contexts, not an isolated F12 treatment; no sensed\u2192authoritative-cache feedback or combat formula proven."
+    },
+    {
+      "kind": "independent arithmetic check of retained hardware tuples",
+      "reference": "v2/testdata/research/ps3/analysis/20261015-sleeper/character-effective-rank.json",
+      "formula": "max(fractional character level, floor(Light)/5 through integerLight200, otherwise20+floor(Light)/10)",
+      "selected_tuple_count": 12,
+      "exact_float32_matches": 12,
+      "differs_from_integer_count": 11,
+      "differs_from_fractional_level_count": 8,
+      "limit": "Source header reports50 historical distinct tuples, but this file retains12 explicit samples; this check independently verifies only those12. The formula is reconstructed from hardware, not a recovered native arithmetic function or debug-string name."
+    },
+    {
+      "kind": "separate accepted source-field endpoint",
+      "reference": "effective-rank-case-receipt.json",
+      "observation": "World field2 sole40\u219250\u219240 changes FirstFirewall difficulty Impossible\u2192Hard\u2192Impossible while integer40/fractional40/Light300 held.",
+      "limit": "This motivates an effective level/rank description for the upstream metric, but is not a final F12 recipient witness."
+    }
+  ],
+  "term_decision": "EffectiveRank is an established local descriptive reconstruction for the upstream world scalar, supported by tuple composition and difficulty comparison. No native symbol/debug string or final F12 consumer independently establishes Rank terminology. LevelMetric is the conservative source name: a level-related scalar that can include Light and differ from displayed/fractional level. It does not assert a specific authoritative combat or display effect.",
+  "implementation_scope_if_approved": [
+    "Rename only PlayerSensorState field and its statically typed readers/writers, forwarding assignments and tests; add explicit json:\"Level\" to preserve historical exported JSON.",
+    "Retain exact IEEE754 wire placement, historical fixture/capture JSON, initializer values/formulas and all native authority-selection/lifecycle behavior.",
+    "Do not repair the current guardian_final.go integer+fraction initializer in this naming-only change; native effective-metric initialization is a separate behavior question.",
+    "Run focused original-packet codec/publication tests and one JSON compatibility check against the historical Level key; preserve existing source ID/case provenance and unresolved recipient limits."
+  ],
+  "personality_comment_clarification": {
+    "file": "internal/bapwire/appearance.go",
+    "changed": true,
+    "comment": "Personality retains the public customization key; its native visual role is unverified.",
+    "origin": "The typed codec introduced by00c651b1 retains the public-compatible customization map key personality, currently imported/read and re-exported in db/import_appearance.go and appearance_view.go. This is public spelling provenance, not a native pose/animation symbol.",
+    "validation": "gofmt and focused diff check pass; comment only, no wire/value/key change."
+  },
+  "finite_followup_exclusions": {
+    "Personality": "Known0046e780 materializer refs still only0046f590. Actual creator draw args to0092a3c4 come from palette cache/identity and omit configuration+4; no grounded alternate setter or final row+cc reader recovered.",
+    "Level_getter": "Known00158234 refs00270c68/0015833c; wrapper00158304 refs003a897c/0036046c remain byte9/byte8 companions. No final+34 reader found by this bounded followup.",
+    "raw_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/personality-getter035"
+  },
+  "limits": [
+    "No new field semantic acceptance, native runtime, packet or memory mutation.",
+    "Changing the source name does not resolve the final received-authority recipient gap or count it as visually verified.",
+    "No all-actor level formula, boundary rounding, DPS/difficulty multiplier or authority-init fix is claimed."
+  ],
+  "selected_source_hashes": [
+    {
+      "file": "v2/internal/bap/player_sensor_state.go",
+      "sha256": "f90442a238c8a7d088474008fd6d05b09cc4ac34f1174726cce53591832b5045"
+    },
+    {
+      "file": "v2/internal/bap/guardian_final.go",
+      "sha256": "82d50566164123f4ccd68e9b6f25e39102250fc3e23757abe67838865b6ab2a3"
+    },
+    {
+      "file": "v2/internal/bap/character_effective_rank.go",
+      "sha256": "e64f9d6a8c3f8539ef773250ec384b0f925490fc372ed371f73f06eef42dcafb"
+    },
+    {
+      "file": "v2/testdata/research/ps3/analysis/20261015-sleeper/character-effective-rank.json",
+      "sha256": "864a3683f0007f807e3a2040c8f0c0fcd6112fe936a897d1ce002b47732db4bd"
+    },
+    {
+      "file": "internal/bapwire/appearance.go",
+      "sha256": "71d376c85d87aa7c15bea6c4c72ece743cbb83cc0ebc2672b7b86e8d43b3f72c"
+    },
+    {
+      "file": "v2/internal/db/import_appearance.go",
+      "sha256": "45023330566c651f6b0b87f708de5672359016ee83c45c67371661ec4397a119"
+    },
+    {
+      "file": "v2/internal/db/appearance_view.go",
+      "sha256": "291f76a1a4787e4b32e7e86e0300ad8d006ed2bc7d31d27a7884a7d5451e921d"
+    }
+  ]
+}

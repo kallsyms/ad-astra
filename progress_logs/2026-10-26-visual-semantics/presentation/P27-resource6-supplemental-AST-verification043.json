@@ -1,0 +1,83 @@
+{
+  "id": "P27-resource6-supplemental-AST-verification043",
+  "status": "four supplemental field IDs independently reproduced by actual Go AST collector; no census or visual grade changes",
+  "supplement041_sha256": "fe3f79e040949006bafb2d8c3c31905c0676497c54c799aa7b7a8ac6e70b12a4",
+  "actual_collector_output_sha256": "7050cc8aa98dcc143f2f90662f7c3ec5e5c36611576ec670a83b7aed687ce415",
+  "actual_command": "GOMAXPROCS=2 go run -p2 source-symbol-inventory041.go --root production034 --files source-symbol-files041.json --output-dir supplement-ast041",
+  "input_file": "internal/bapwire/resource_details.go",
+  "input_sha256": "28429e745c245356221a70b0b0e16b1f4aab14740b67e9bd9912d9243b539c9f",
+  "fields": [
+    {
+      "id": "sym_ab8e3413c7297505f5b11794",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "internal/bapwire/resource_details.go",
+        "line": 8,
+        "column": 2,
+        "end_line": 8
+      },
+      "package": "bapwire",
+      "owner": "ResourceDetailsLink",
+      "name": "Unknown00",
+      "type": "*uint64",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_f150d0a581cf7b68b5e8730b",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "internal/bapwire/resource_details.go",
+        "line": 9,
+        "column": 2,
+        "end_line": 9
+      },
+      "package": "bapwire",
+      "owner": "ResourceDetailsLink",
+      "name": "TargetKey",
+      "type": "uint64",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_dd6427354b2ef295cec8f649",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "internal/bapwire/resource_details.go",
+        "line": 22,
+        "column": 2,
+        "end_line": 22
+      },
+      "package": "bapwire",
+      "owner": "ResourcePlayerDetails",
+      "name": "Unknown00",
+      "type": "*uint64",
+      "test": false,
+      "status": "unreviewed"
+    },
+    {
+      "id": "sym_6d2128f6d436a4b0b89584e1",
+      "language": "go",
+      "kind": "struct_field",
+      "location": {
+        "file": "internal/bapwire/resource_details.go",
+        "line": 23,
+        "column": 2,
+        "end_line": 23
+      },
+      "package": "bapwire",
+      "owner": "ResourcePlayerDetails",
+      "name": "Roster",
+      "type": "*ParticipationRoster",
+      "test": false,
+      "status": "unreviewed"
+    }
+  ],
+  "limits": [
+    "The collector parsed one file for source IDs only; isolated-file typecheck diagnostics are not a package validation claim. Actual package compilation/tests are separate040/042.",
+    "TargetKey/Roster source roles only, Unknown00 neutral; no new visual grade or frozen8599/338 denominator mutation."
+  ]
+}

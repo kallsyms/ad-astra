@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Read one exact warm Crota controller and its separate Body/Shield pools."""
+import argparse
+import contextlib
+import io
+import json
+import math
+from pathlib import Path
+import runpy
+import struct
+import sys
+import time
+
+sys.path.insert(0, '/run/tools')
+from rpcs3_assist_probe import player_snapshot, process_identity
+from rpcs3_enemy_vitality import damage_contract, EnemyProbe
+from rpcs3_transition_state import verify_peer
+from rpcs3_sensor_catalog import catalog
+from rpcs3ctl import PineClient
+
+UUID = 'PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a'
+HEADER = [0x8108E2D9, 0xA64, 0x80800904]
+SENSOR = [0xCBF226C5, 0x0200000A, 0x808005D9, 0x80800868]
+SOURCE = Path('/run/evidence/source-tags/crota-shield001')
+
+
+def words(client, address, count):
+    return client.read_many([('read32', address + 4 * i) for i in range(count)])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--pid', type=int, required=True)
+    parser.add_argument('--start-ticks', type=int, required=True)
+    parser.add_argument('--guardian', type=lambda x: int(x, 0), required=True)
+    parser.add_argument('--seconds', type=float, default=0)
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    if args.output.exists() or not 0 <= args.seconds <= 90:
+        raise RuntimeError('new output and bounded read-only window required')
+    identity = (args.pid, args.start_ticks)
+    client = PineClient(28012)
+
+    def context():
+        verify_peer(28012, args.pid)
+        if (process_identity() != identity or client.status()['status'] != 'running'
+                or client.query_string('uuid') != UUID or client.query_string('id') != 'NPUB31202'
+                or client.query_string('game-version') != '01.24'):
+            raise RuntimeError('owned executable/process lifetime changed')
+        outer = client.read('read32', 0x01ABC8AC)
+        if client.read('read32', outer + 0x90) != 32:
+            raise RuntimeError('actual shared Moon Current32 required')
+        player, owner = player_snapshot(client, args.guardian)
+        return dict(pid=args.pid, start_ticks=args.start_ticks, guardian=owner, current=32, player=player)
+
+    context()
+    native = args.output.with_suffix('.binding.json')
+    saved = sys.argv
+    try:
+        sys.argv = ['fixed_actor_snapshot.py', '--registry', 'cbf226c5', '--index', '10', '--output', str(native)]
+        with contextlib.redirect_stdout(io.StringIO()):
+            binding = runpy.run_path('/run/evidence/tools/fixed_actor_snapshot.py', run_name='__main__')['result']
+    finally:
+        sys.argv = saved
+    sensor = binding['sensor']
+    if (binding['resource_header_words'] != HEADER or sensor['activity'] != 4
+            or sensor['initial_pending'] or sensor['update_pending'] or not binding['bound']
+            or binding.get('entity_owner') in (None, 'ffffffff') or binding['raw_controller_byte_14c']):
+        raise RuntimeError('exact warm living Crota controller required')
+    resource, sensor_address = sensor['resource_address'], sensor['sensor_address']
+    # The registry's controller-resource handle is distinct from the sensor
+    # handle at controller +0x104. Keep both and recheck the same registry row.
+    sensor_handle = client.read('read32', resource + 0x104)
+    full_actor = int(binding['bound_actor_handle'], 16)
+    owner = int(binding['entity_owner'], 16)
+    generation = client.read('read32', resource + 0x108)
+    if generation <= 0:
+        raise RuntimeError('positive native controller generation required')
+    contract = damage_contract(SOURCE / '8108e476_ref-80800734_type-10_subtype-00.bin',
+                               SOURCE / '8108e4b8_ref-80800861_type-10_subtype-00.bin')
+    if (contract['pools'] != 5 or contract['body'] != 0
+            or [(s['kind'], s['pool']) for s in contract['sections'][:2]] != [(0, 0), (1, 1)]):
+        raise RuntimeError('source Body/Shield pool mapping changed')
+    probe = EnemyProbe(client, 28012, args.pid, owner, contract)
+
+    def controller():
+        rows = [entry for entry in catalog(client)['sensors']
+                if entry['key'] == 'cbf226c5' and entry['variant'] == 2 and entry['index'] == 10]
+        keys = ('resource_handle', 'resource_address', 'sensor_address', 'sense_schema', 'auth_schema', 'activity')
+        if len(rows) != 1 or any(rows[0][key] != sensor[key] for key in keys):
+            raise RuntimeError('controller registry resource or sensor reference changed')
+        if (words(client, resource, 3) != HEADER or words(client, sensor_address, 4) != SENSOR
+                or client.read('read32', resource + 0x104) != sensor_handle
+                or client.read('read32', sensor_address + 0x3C) != 4
+                or client.read('read32', resource + 0x174) != full_actor
+                or client.read('read32', resource + 0x108) != generation
+                or client.read('read8', resource + 0x14C) != 0):
+            raise RuntimeError('Crota controller/allocation/generation changed; stop attribution')
+        actors, stride = words(client, 0x01A1E168, 2)
+        address = actors + (full_actor & 8191) * stride
+        if (stride != 0x28E0 or address != binding['actor_address']
+                or words(client, address + 0x2C, 2) != [full_actor, owner]):
+            raise RuntimeError('full actor allocation/entity association changed')
+        # EnemyProbe independently resolves the exact full damage component
+        # handle and repeats current_target entity/template/owner guards.
+        raw = words(client, resource + 0x144, 2)
+        return dict(generation=generation, full_actor_handle=f'{full_actor:08x}', entity_owner=f'{owner:08x}',
+                    resource_handle=sensor['resource_handle'], sensor_handle=sensor_handle, resource_header=HEADER,
+                    sensor_identity=SENSOR, resource_address=resource, sensor_address=sensor_address,
+                    raw_body_shield_words=raw,
+                    body_shield=[struct.unpack('>f', struct.pack('>I', x))[0] for x in raw], retired=0)
+
+    deadline = time.monotonic() + args.seconds
+    with args.output.open('x') as output:
+        while True:
+            before = context()
+            state = controller()
+            pools = probe.read()
+            if pools['fractions'][0] <= 0 or pools['fractions'][5] <= 0:
+                raise RuntimeError('Crota Body depleted; stop the Shield observation')
+            after = controller()
+            for key in state.keys() - {'raw_body_shield_words', 'body_shield'}:
+                if after[key] != state[key]:
+                    raise RuntimeError('controller identity changed during pool read')
+            if any(not math.isfinite(x) or not 0 <= x <= 1 for x in state['body_shield'] + after['body_shield']):
+                raise RuntimeError('invalid derived vitality fraction')
+            after_context = context()
+            row = dict(time=time.time(), context_before=before, context_after=after_context,
+                       controller=state, controller_after=after, pools=pools,
+                       mapping=dict(body_indices=[0, 5], shield_indices=[1, 6]), native_writes=False)
+            output.write(json.dumps(row) + '\n')
+            output.flush()
+            if time.monotonic() >= deadline:
+                break
+            time.sleep(.25)
+
+
+if __name__ == '__main__':
+    main()

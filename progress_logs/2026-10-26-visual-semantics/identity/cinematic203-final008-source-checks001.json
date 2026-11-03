@@ -1,0 +1,59 @@
+{
+  "status": "independent read-only final source/test receipt verification",
+  "source_root": "/tmp/d1-visual-semantics-20261026/environment-cinematic203-source",
+  "artifact_root": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-build008-inputs",
+  "manifest_sha256": "93ebc486af7421e613215bddd5f42290e7f0e0a564e96f48dd5c73d0e68dfa82",
+  "checks_sha256": "9e51961a574131d4610cc5f834324e8c1843ef83109220b28e2a5c815a477420",
+  "individually_rehashed_files": [
+    {
+      "path": "v2/internal/bap/environment_hero_return_stop.go",
+      "bytes": 15094,
+      "sha256": "42abed482c0f7fd58151f68227c46f3ef7984eb24fe88a73610b055c59610eaf"
+    },
+    {
+      "path": "v2/internal/bap/environment_hero_return_entry.go",
+      "bytes": 7725,
+      "sha256": "2c59440060fd6c746cdda8cc4a4e3d36d29985883dff1be97a7fa446093007e0"
+    },
+    {
+      "path": "v2/internal/bap/environment_hero_return_stop_test.go",
+      "bytes": 15416,
+      "sha256": "caf4509949679d87b0e0f443a373270ba6b94e69985b87c377fef40f71e4e0c2"
+    }
+  ],
+  "outcomes": [
+    {
+      "name": "focused009",
+      "exit_code": 0,
+      "jsonl_sha256": "c86220b7e6ebd3971a0c3b0e6a52094f9ade03189a4afbca8a1488905306f3bb",
+      "pass_events": 27,
+      "top_level_tests": [
+        "TestEnvironmentHeroReturnEntryRetryDoesNotReenterAfterDeparture",
+        "TestEnvironmentHeroReturnEntryRejectsUnboundExpiredAndClosedClaims",
+        "TestEnvironmentHeroReturnEntryLeavesUnrelatedSelectionsOrdinary",
+        "TestEnvironmentHeroReturnActualWriterTerminalPairOnly",
+        "TestEnvironmentHeroReturnQueuedWriterRejectsDrift",
+        "TestEnvironmentHeroReturnPartialWriteBlocksFurtherActions",
+        "TestEnvironmentHeroReturnTimeoutRevokesQueuedAndUnqueuedPlans",
+        "TestEnvironmentHeroReturnRejectsOtherCasesAndRestore",
+        "TestEnvironmentHeroReturnFinalWriterRefusesRegistryContention"
+      ]
+    },
+    {
+      "name": "unchanged-hero-return009",
+      "exit_code": 0,
+      "jsonl_sha256": "7c9fc9a5188e87f28006aedca44b0b43cc7b801c824c74c28e5ccf7202d04752",
+      "pass_events": 6,
+      "top_level_tests": [
+        "TestHeroReturnDeclaredSourceCoverage",
+        "TestHeroReturnInstalledCinematicSource",
+        "TestHeroReturnClientRequestedResource",
+        "TestHeroReturnColdStatesAndTerminalShape",
+        "TestHeroReturnNormalAdmissionAndOwnedRetirement",
+        "TestHeroReturnFailedRetirementWriteRetainsWholeReceipt"
+      ]
+    }
+  ],
+  "reviewer_test_execution": false,
+  "reviewer_build_or_runtime": false
+}

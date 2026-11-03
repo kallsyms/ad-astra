@@ -1,0 +1,12 @@
+--- read_taniks_ui042.py
++++ read_taniks_ui043.py
+@@ -263,7 +263,8 @@
+     source_guard(read, source040, source041)
+     diagnostic["stage"] = "selected_player"
+     player = read.player(binding["player"])
+-    require(player["avatar"] == binding["player_owner"], "selected player body owner differs")
++    from player_body043 import owned_body
++    owned_body(read, player, binding["player_owner"])
+     inputs = pointer(read.u(0x01B294F0), 0xD4)
+     ordinals = [index for index in range(2)
+                 if read.u(inputs + 0xCC + 4 * index) == player["datum"]]

@@ -1,0 +1,54 @@
+{
+  "id": "preview-output-word-source008",
+  "date": "2026-11-01",
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "canonical_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "source_scope": "Only the known preview update output and immediate source/queue helpers; no runtime or global scan.",
+  "facts": [
+    "00794b1c initializes stack+88 to the same r24 sentinel used for other source outputs;00794b88 passes stack+78 as output of0046f4bc.",
+    "0046f4bc forwards that output as argument7 of0046e780 at0046f590. Thus0046e780 output+10 is the preview stack+88 word.",
+    "0046e780 calls002a3f04, matches a table row signed16+44 to the source signed16 selector, then copies a related lookup value+30 to output+10 at0046e880. The table semantic namespace is not established here.",
+    "Only after0092a3c4 accepts the assembled request does00794ecc load the already-existing stack+88 and00794ed0 store it through the destination address obtained from provider payload+44.",
+    "0092a3c4 serializes its input using literal0xe20 and allocates/enqueues through001f6ec8 with literal3b. This callee does not return a new identifier into the caller stack+88."
+  ],
+  "reader_compatibility": "Sealed named006 records raw payload+44 under output_identifier_word44. That field is the raw destination-address value; the pointed word is not read. No field of this name establishes a resource/entity handle.",
+  "remaining_edge": "Actual preview renderer instance/interface and per-part palette cache remain unbound. Neither payload+44 nor this copied lookup word may be followed as a guessed entity pointer/handle.",
+  "runtime_changes": [],
+  "raw_spans": [
+    {
+      "name": "preview_source_output_and_queue",
+      "address": "00794b10",
+      "bytes": 124,
+      "raw_hex": "30c104909301007c62e400009301008830c600043860001060c500007c6903a69305000030a500044200fff83084000130c600442c0400054180ffdc38600020308105e47c6903a693040000308400044200fff83081066838600014308400107c6903a693040000308400304200fff863e30000308100784bcda935",
+      "sha256": "d5faa59e8404a32080f03dbf581097f6e1a37aa10923b439c0268b60a00d2033"
+    },
+    {
+      "name": "copy_existing_word_to_payload_sink",
+      "address": "00794ea0",
+      "bytes": 60,
+      "raw_hex": "9b8111f430611038988111f598a111f698c111f793c111f84819550d2c030000418200142c1900004182000c80610088907900003821129048603b74",
+      "sha256": "acfca24b4c22a56446f00b56cfb74584279492bc29b7a1571361409abfc6e67f"
+    },
+    {
+      "name": "appearance_source_output_helper",
+      "address": "0046f4bc",
+      "bytes": 220,
+      "raw_hex": "7c0802a648929529f821fed1f801014060740000609300003be000014be33459607e00003061007c63c400004be3428d626300004bfff00588b400023061008498b30000889400017ca507749893000188d4000063c4000098d300024be344698061008480a100882c030000418200442c0500004182003c63c30000a08500047c8407344be3719d607d00004bd9918580dd00006064000030a1007090c10070306100744bd9917980a100744800000838a0ffff60a60000810100806283000063c500003094000490d3000c62670000610600004bfff1f14bd5c28d",
+      "sha256": "2ce58231153c01b509555276485317492a4b8bcfbeae85223825ace1c95fd749"
+    },
+    {
+      "name": "lookup_word_assignment",
+      "address": "0046e7a0",
+      "bytes": 248,
+      "raw_hex": "60a30000809e001c60d8000060dd0000909c0004889e0020989c0008a09e00007c8407344be37cb12c0300004182057833e300084bd5d04d6064000088ba00003061007088da00017ca507747cc6077480e4000080e701bc80e700007ce903a64e9e04218b6100704be341297f6407744be356f53b4000002c0300004182007c634a0000a17e000061490000818300307d6b07346125000060a800007c08600040800058808300347c8320147c84481478840020a08400447c8407347c8458102c040000408200208083002038a000017c8320147c8450147884002080840030909c00102c0500003129001c314a0004310800014182ffa8",
+      "sha256": "166f6580e098b1087108b5e47b26a4c81ecae8970e99e9b7c08c71e922225868"
+    },
+    {
+      "name": "queue_request",
+      "address": "0092a3c4",
+      "bytes": 200,
+      "raw_hex": "7c0802a64846e655f821fc61f80103b03880000133a102d8607f000063a30000908102e438a002643bc0000030810070482c3fb563a3000038800001482c404563a3000063e4000038a00e2038c00000482c449963a3000038800000482c41cd806102f08081030030a1038093c103807c632014306300077c641e703860003b7fe401947fff07b463e400004b8cca79808103802c04000041820024608300007be50020308100708063000848073f11806103804b8ccb113bc0000163c30000382103a04846e5e4",
+      "sha256": "e1cad76002910f8ea3cc590078ec6345864f4b665c4d04754c84910885cbdf8f"
+    }
+  ]
+}

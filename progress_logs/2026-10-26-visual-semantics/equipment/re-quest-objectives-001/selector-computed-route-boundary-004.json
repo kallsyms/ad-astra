@@ -1,0 +1,71 @@
+{
+  "reviewed_utc": "2026-10-28T06:46:12.784259+00:00",
+  "status": "source-only follow-up closes the exact computed-value candidate; transmitted root5 visible consumer remains unresolved",
+  "canonical_case_id": "equipment::sym_50c78ad58f59ea5207e005e3",
+  "source_ids": [
+    "sym_50c78ad58f59ea5207e005e3"
+  ],
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "wire_binding": {
+    "token": "0eb6ac38",
+    "descriptor": "0115b2c0",
+    "embedded_codec": "0115b300 / 80801732",
+    "root5": "native item +0x78, eight signed16 values, schema80805a08",
+    "root6": "native item +0x88, eight signed32 values, schema80804ea5",
+    "limit": "Codec storage binding does not establish a post-decode UI or transaction consumer."
+  },
+  "closed_candidate_chain": [
+    {
+      "pc": "00c5a728",
+      "finding": "Passes full runtime item +0x28 into 00c5a1d0. Pristine schema 80801732 field4 at +0x28 is nested talent state80801846, size 0x50; its Grid field is at nested+0x20. Runtime root5 starts immediately after that talent record, at full item+0x78."
+    },
+    {
+      "pc": "00c5a1e0 / 00c5a3dc..00c5a428",
+      "finding": "Retains its talent-state argument in r29, builds an iterator through 00c5222c, obtains an installed selector/expression row through 00c5227c, and passes row signed16 selector plus expression at row+4 into 00c5d5c8. This is not an eight-short transmitted root5 iteration."
+    },
+    {
+      "pc": "00c5222c / 00c52928 / 00c5227c",
+      "finding": "Iterator reads talent Grid at argument +0x20 . 00c52928 resolves it through manager virtual +0x258 . 00c5227c obtains a node row through 00c528e8 and then resolves installed property/roll/expression records, with runtime Rolls at talent+0x46. No item+0x78 selector vector is supplied."
+    },
+    {
+      "pc": "00c5d5c8..00c5d620",
+      "finding": "Allocates a temporary context, zeroes exactly 0x4000 bytes through0109e38c, evaluates the supplied expression using 00c5cbcc, and merges one resulting value under the separate signed16 argument via 00c5a0f4."
+    },
+    {
+      "pc": "00c5cbcc..00c5cfa0",
+      "finding": "This is the existing postfix expression evaluator documented in notes/unlock-expression-contexts.md. It reads count/relative opcode-operand rows, a separate flag table, a separate scalar table at context +0x2000 and literal constants. This raw row layout is not the transmitted fixed eight-short vector."
+    },
+    {
+      "pc": "00c5a050 / 00c5a428",
+      "finding": "An exact aligned executable-section branch scan finds two direct callers of 00c5d5c8. The first chooses definition-row expression+0x30 or+0x38 using a local stack bitmap; the second is the talent-grid iterator above. These are direct-call findings only, not global indirect-call coverage."
+    }
+  ],
+  "current_go_source_contract": {
+    "source_manifest": "current-source004.json",
+    "review": "All production named ObjectiveSelectors occurrences in v2/ and internal/ are initialization to-1, copied installed objective selectors, codec read/write or their declaration. No production business branch reads these named values. Generic struct/JSON forwarding remains possible; this is a named-source search, not a whole-program dataflow absence proof."
+  },
+  "qualified_visible_consumer": {
+    "reader": "00c5a448 ->00c40420 ->00c5c1bc ->00c44018",
+    "meaning": "The quest journal/completion route resolves objective-definition references and then installed+0x28 value selectors. Matching position i reads received item+0x88+4*i, root6. It does not use transmitted item+0x78 for that lookup.",
+    "accepted_witness": "Root136 / equipment.native.quest.objective_counters_historical",
+    "unchanged_scope": "Root6 count display only; no new result or current-producer qualification."
+  },
+  "precise_remaining_boundary": {
+    "decoded_storage": "Received keyed80801732 item record bytes+0x78 through+0x87",
+    "missing_edge": "A non-codec native reader of those received sixteen bytes feeding a visible widget, transaction operand or rebuilt derived cache has not been identified. The previously concrete computed-value helper path is now excluded by exact caller/type/argument binding.",
+    "what_would_change_readiness": "A concrete caller/accessor must read that exact field from the received keyed item and forward it to an independently identifiable UI or transaction. Another root6 counter change, installed-definition selector swap or generic expression test would not distinguish this field.",
+    "no_negative_proof": "No global unused-field, ignored-wire-field, lifetime overwrite or universal lack-of-effect claim. Indirect consumers and alias-computed accesses outside these exact routes remain unqualified."
+  },
+  "next_action": "No root5 publication, emulator trial, build or naming change. Retain source/codec association and explicit unresolved native consumer; do not replay insensitive quest UI controls.",
+  "shared_tool_limits": "One readOnly/noanalysis/max2CPU Ghidra query exited. Save-helper-truncated entry decompiles are not used as source proof. Exact raw windows match pristine and owned boot ELF bytes. Descriptor+0x2c was not assigned a callback meaning.",
+  "runtime_state": "Both owned containers remained stopped throughout; no PINE/input/write/build.",
+  "archive": {
+    "host": "a3950x",
+    "root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/source/quest-root5-followup004",
+    "manifest_sha256": "e269008822376a8373bdb204db6fcbc9c9a25cc56895289655094e351c78b8b4",
+    "files": 31,
+    "bytes": 72477,
+    "all_hashes_verified": true
+  }
+}

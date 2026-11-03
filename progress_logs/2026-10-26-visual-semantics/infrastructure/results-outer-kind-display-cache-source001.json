@@ -1,0 +1,345 @@
+{
+  "id": "results-outer-kind-display-cache-source001",
+  "source_id": "sym_3a3f61e27aba836c92f52945",
+  "status": "actual_results_display_cache_copy_qualified_final_kind_getter_unresolved",
+  "pristine_elf_sha256_existing_pin": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "retained_runtime": "equipment/re-results-quantity-001/native-original-quantity-review001.json",
+  "schema_chain": "808008d0 root0 ->8080410c counted Players at+10 ->80804377 stride420 ->808006e0 player Rewards at+110 ->808040d7 counted rewards at+10 ->808042fd type34 stridec0 ->dynamic payload808019a8 State+0/Quantity+a8/Kind+ac. Header is0x10 bytes; this yields source payload authority+140+player*420+reward*c0.",
+  "exact_copy": {
+    "builder": "003a3b04, called003a53e0",
+    "authority_player_count_and_stride": "Selected player row address r24 plus playerIndex*420; reward count at+120",
+    "local_display_row": "r21=localModel+playerIndex*3f0; r31=r21+8",
+    "copy": "003a40a8..b4 passes r3=r31+128, r4=authoritySelectedPlayerBase+140, r5=b0 to0099e380; increments sourcec0/destinationb0 for each reward.",
+    "consequence": "The complete row payload, including both Quantity and distinct trailing Kind, reaches local display row+130; Kind lands at local display row+1dc. It is not replaced with embedded State.RawKind in this copy.",
+    "limit": "This source path is not an observed invocation/native memory sample. It does not identify the final icon/name/type getter or prove its use of outerKind."
+  },
+  "excluded_shortcuts": [
+    "The known C0efc8/C0f130 scalar stat getters target player/team statistics, not this reward Kind.",
+    "A nearby CUI progression_reward_item_container update uses its own component+ac from a different small input; matching offset is not this reward-row source binding.",
+    "Quantity183 retained native proof holds outerKind and State equal; no isolated Kind visual causality or automatic alias reuse."
+  ],
+  "next_exact_edge": "Resolve the typed Results per-player reward-row container/property reading payload at local row+130, then distinguish its +ac from embeddedState.RawKind before a visible-name/type reuse claim.",
+  "native_schema_descriptors": [
+    {
+      "handle": "808008d0",
+      "root": "011fe8b8",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155888908,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155889190,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 16912,
+          "bit_or_hash": 16912,
+          "tag": 1073
+        },
+        {
+          "index": 2,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155889204,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 17364,
+          "bit_or_hash": 17364,
+          "tag": 1186
+        },
+        {
+          "index": 3,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155889365,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 17464,
+          "bit_or_hash": 17464,
+          "tag": 1211
+        },
+        {
+          "index": 4,
+          "type_id": 9,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 17500,
+          "bit_or_hash": 17500,
+          "tag": 1218
+        },
+        {
+          "index": 5,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155873627,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 17504,
+          "bit_or_hash": 17504,
+          "tag": 1219
+        }
+      ]
+    },
+    {
+      "handle": "8080410c",
+      "root": "0115e048",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 5,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 5,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155889527,
+          "aux0": 16777216,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 16,
+          "bit_or_hash": 16,
+          "tag": 0
+        }
+      ]
+    },
+    {
+      "handle": "80804377",
+      "root": "011856a8",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155874016,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 1056,
+          "bit_or_hash": 1056,
+          "tag": 67
+        }
+      ]
+    },
+    {
+      "handle": "808006e0",
+      "root": "01203c9c",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 35,
+          "has_presence": true,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 2,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 8,
+          "bit_or_hash": 8,
+          "tag": 0
+        },
+        {
+          "index": 2,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155890461,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 12,
+          "bit_or_hash": 12,
+          "tag": 1
+        },
+        {
+          "index": 3,
+          "type_id": 1,
+          "has_presence": true,
+          "nested_handle": 2155888855,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 272,
+          "bit_or_hash": 272,
+          "tag": 66
+        }
+      ]
+    },
+    {
+      "handle": "808040d7",
+      "root": "01183634",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 5,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 3,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155889405,
+          "aux0": 16777216,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 16,
+          "bit_or_hash": 16,
+          "tag": 0
+        }
+      ]
+    },
+    {
+      "handle": "808042fd",
+      "root": "01187da8",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 34,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 192,
+          "bit_or_hash": 192,
+          "tag": 0
+        }
+      ]
+    },
+    {
+      "handle": "808019a8",
+      "root": "01176814",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155878194,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 5,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 2147483648,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 168,
+          "bit_or_hash": 160,
+          "tag": 0
+        },
+        {
+          "index": 2,
+          "type_id": 4,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 32768,
+          "bit_width": 16,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 172,
+          "bit_or_hash": 164,
+          "tag": 0
+        }
+      ]
+    }
+  ],
+  "raw_source_spans": [
+    {
+      "role": "Results update invokes per-player UI builder",
+      "address": "003a53c8",
+      "bytes": 32,
+      "raw_hex": "63e300004be6a8356065000062a3000063c4000062e600004bffe72538c00000",
+      "sha256": "249c8c6d23bb0652056410d41fce126e02db80e87ca50246860df8dff7815b29"
+    },
+    {
+      "role": "Per-player builder establishes authority and local row bases",
+      "address": "003a3b04",
+      "bytes": 84,
+      "raw_hex": "7c0802a63181fff8489f4fa9489f5019f821ff11f80101006079000060d600007b2326e46098000020c300007863366460b700007ea61814306100707eb6a81433f500087bff002033df005063c400004bd926a1",
+      "sha256": "4a994c2ec7958299ea0ad9493b430282e858bccb85d38785debf86a512dbce89"
+    },
+    {
+      "role": "Reward row count and full payload copy",
+      "address": "003a4088",
+      "bytes": 76,
+      "raw_hex": "7f18c81463fe00007b1800203be00000807801202c030000907501284081002c307e01283098014038a000b0485fa2cd8075012833ff0001331800c033de00b07c1f18004180ffdc382100f0",
+      "sha256": "9ed9bbd40fcb908f6bc4952017ba93a68454fa19995b92fba0a9601a59673d86"
+    },
+    {
+      "role": "Independent player/team lookup source",
+      "address": "003a3e94",
+      "bytes": 80,
+      "raw_hex": "80f8445c3900000090e10074815d0018610900002c0a000040810038807d001c7c7d18147c634814786300208063002c7c0338004082000c611b00004800001431080001312900207c0850004180ffd0",
+      "sha256": "76443fd10bafca84d02ff8be787959aa1487d6b915e00b23d791d4e80c6e52f5"
+    }
+  ],
+  "no_runtime_or_owner_status_change": true
+}

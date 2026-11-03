@@ -1,0 +1,44 @@
+{
+  "id": "P15-Anomaly-availability-build012",
+  "base_build": "P15-anomaly-build011.json",
+  "base_source_archive": {
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/build-anomaly-results007/source-anomaly007.tar.gz",
+    "bytes": 20956719,
+    "sha256": "d8cf80944a130c5c54ae39a71addb91c05689479056dc82939406bc6773ab69c"
+  },
+  "all_other_source_files_identical": true,
+  "changes_from007": [
+    {
+      "path": "v2/internal/bap/visual_semantics_anomaly_fixture.go",
+      "base_sha256": "e93752cb01b1da5f4c83dc30307cc0aa9303bedf754c40812a7320d9f78acdc8",
+      "sha256": "996b96391724b55f3eea0861a8998e3b1a01855b145a6ea5b170cac2d5241e07",
+      "bytes": 3378
+    },
+    {
+      "path": "v2/internal/bap/visual_semantics_anomaly_fixture_test.go",
+      "base_sha256": "e27f6ab50f25bb9ef28d9833faed0b91d3cc34cd1daf102e51fd37ff68357804",
+      "sha256": "b05d407485ac4edda221c4e09538f95ff5bf9c4f9635a5c12f7b191dac1812e8",
+      "bytes": 6580
+    }
+  ],
+  "delta_sha256": "4d0f5649a7d77854e4ec4f5bdfe4249ab72f0f8c4d2c3d0fe7194d31da73b8af",
+  "offline_check": {
+    "started_unix": 1793485480.7548416,
+    "finished_unix": 1793485529.2349303,
+    "returncode": 0,
+    "stdout": "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t2.323s\n",
+    "stderr": ""
+  },
+  "build": {
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "",
+    "binary": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/build-anomaly-results008/d1-v2-server-anomaly008",
+      "bytes": 162749166,
+      "sha256": "6349f5257c87ab343a331750bf659c2ff18316ec7742ca99e925ba4aa310241f"
+    }
+  },
+  "source_review": "infrastructure/anomaly-runtime-flag434-source001.json",
+  "limits": "Private service-policy input434 via existing R2 projection, not a persistent slot, production PvP support or proof of complete parent-gate sufficiency."
+}

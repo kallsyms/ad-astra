@@ -1,0 +1,249 @@
+{
+  "id": "native-item-flags-post-frozen-name-association002",
+  "created_utc": "2026-10-31T22:12:00.541866+00:00",
+  "status": "explicit_post_frozen_bindings_for_root_review_not_automatic_visual_acceptance",
+  "scope": "Only the newly named0196 production fields/constants in the finalized equipment change; no broad current-tree rescan.",
+  "frozen_census": {
+    "declarations": 8599,
+    "sha256": "9041df9a970e3becd5bde53e123da7f6211a45697222d1c3563efc0a376c8c1d",
+    "unchanged": true
+  },
+  "fixed_source_register": {
+    "declarations": 338,
+    "unchanged": true
+  },
+  "new_named_field_or_enum_occurrences": 8,
+  "new_supporting_container_or_helper_occurrences": 5,
+  "bindings": [
+    {
+      "symbol": "bap.GeneratedTokenItemStateFlags",
+      "path": "v2/internal/bap/generated.go",
+      "line": 17,
+      "kind": "enum_constant",
+      "frozen_source_id": null,
+      "absent_from_frozen8599": true,
+      "meaning": "Native generated request token0196 selects the item-state flags request handler.",
+      "binding_evidence": "Four actual runtime008 request prefixes0:16=0196; current parser/dispatcher plus captured-literal and actual handleGenerated tests.",
+      "classification_proposed": "supporting_dispatch_discriminant",
+      "native_visual_status": "not_individually_adjudicated",
+      "limits": "No independent widget or all generated-token behavior; source association only."
+    },
+    {
+      "symbol": "bap.ItemStateFlagsRequest.HasKey",
+      "path": "v2/internal/bap/generated.go",
+      "line": 50,
+      "kind": "struct_field",
+      "frozen_source_id": null,
+      "absent_from_frozen8599": true,
+      "meaning": "Presence bit for the item runtime key.",
+      "binding_evidence": "16:17=true in all4 actual requests; missing-key refusal tested.",
+      "classification_proposed": "supporting_schema_presence",
+      "native_visual_status": "not_individually_adjudicated",
+      "limits": "False is a refused request, not an independently observed UI state."
+    },
+    {
+      "symbol": "bap.ItemStateFlagsRequest.ItemKey",
+      "path": "v2/internal/bap/generated.go",
+      "line": 51,
+      "kind": "struct_field",
+      "frozen_source_id": null,
+      "absent_from_frozen8599": true,
+      "meaning": "Runtime key of the selected item whose state is changed.",
+      "binding_evidence": "17:81; Lock key60000019d4484597/slot94, Track key60000019d45798ec/slot278, matched full publication/native originals.",
+      "classification_proposed": "protocol_target_identity",
+      "native_visual_status": "not_individually_adjudicated",
+      "limits": "Exact2 owned items only; no global ownership or arbitrary item behavior."
+    },
+    {
+      "symbol": "bap.ItemStateFlagsRequest.RawKind",
+      "path": "v2/internal/bap/generated.go",
+      "line": 52,
+      "kind": "struct_field",
+      "frozen_source_id": null,
+      "absent_from_frozen8599": true,
+      "meaning": "Raw16-bit BAP item kind accompanying the runtime key.",
+      "binding_evidence": "81:97; actual36375/38747 match the same native membership rows; wrong-kind refusal tested.",
+      "classification_proposed": "protocol_identity_companion",
+      "native_visual_status": "not_individually_adjudicated",
+      "limits": "Not the public definition hash or a new kind enum/value domain."
+    },
+    {
+      "symbol": "bap.ItemStateFlagsRequest.Flags",
+      "path": "v2/internal/bap/generated.go",
+      "line": 53,
+      "kind": "struct_field",
+      "frozen_source_id": null,
+      "absent_from_frozen8599": true,
+      "meaning": "Desired low-byte native reference state flags, carried as biased signed32.",
+      "binding_evidence": "97:129; actual1 Lock,2 Track,0 restorations; only selected reference field changes; native reopened/reselected UI and all320 reference checks.",
+      "classification_proposed": "native_state_flags_role",
+      "native_visual_status": "not_individually_adjudicated",
+      "limits": "Only Lock bit0/Track bit1 are named and exercised. Unknown bits are held/refused, not new named obligations."
+    },
+    {
+      "symbol": "bap.CharacterInvestmentState.TrackedItems",
+      "path": "v2/internal/bap/resource_state.go",
+      "line": 20,
+      "kind": "struct_field",
+      "frozen_source_id": null,
+      "absent_from_frozen8599": true,
+      "meaning": "Presence-aware per-runtime-key explicit tracking preferences used by reference-state projection.",
+      "binding_evidence": "Store.ItemTrackedStates\u2192snapshot\u2192storedReferenceEntries\u2192Meta2 bit1; root307 actual Track/Untrack/reselection, plus absent/false/true and unrelated-flags tests.",
+      "classification_proposed": "internal_producer_forwarding",
+      "native_visual_status": "not_individually_adjudicated",
+      "limits": "Absent map entry preserves imported reference fallback; false is explicit clear. No separate native cache domain or other item category."
+    },
+    {
+      "symbol": "db.APIMutation.ExpectedRawBAPKind",
+      "path": "v2/internal/db/api.go",
+      "line": 18,
+      "kind": "struct_field",
+      "frozen_source_id": null,
+      "absent_from_frozen8599": true,
+      "meaning": "Optional expected raw-kind guard, checked transactionally before mutation.",
+      "binding_evidence": "Handler carries request.RawKind; TestAPIItemFlagsExpectedKindRejectsBeforeMutation proves wrong-kind refusal leaves item and explicit preferences unchanged.",
+      "classification_proposed": "supporting_transaction_identity_guard",
+      "native_visual_status": "not_individually_adjudicated",
+      "limits": "Zero disables this guard. No independent UI meaning or new native wire leaf."
+    },
+    {
+      "symbol": "bap.inventoryReferenceTracked",
+      "path": "v2/internal/bap/item_state_flags.go",
+      "line": 15,
+      "kind": "enum_alias_constant",
+      "frozen_source_id": null,
+      "absent_from_frozen8599": true,
+      "meaning": "Private int32 alias of shared investment.ItemStateTracked=2.",
+      "binding_evidence": "Current004 value-identical reuse plus16/50 checks; native bit1/UI endpoint is the same accepted root307 exact value.",
+      "classification_proposed": "exact_implementation_alias",
+      "native_visual_status": "not_individually_adjudicated",
+      "limits": "No new encoded value/domain, experiment or source acceptance; original frozen shared constant stays its own sourceID."
+    }
+  ],
+  "supporting_declarations": [
+    {
+      "symbol": "bap.ItemStateFlagsRequest",
+      "path": "v2/internal/bap/generated.go",
+      "line": 49,
+      "role": "Typed request container for the four leaves above; no additional widget."
+    },
+    {
+      "symbol": "bap.ParseItemStateFlagsRequest",
+      "path": "v2/internal/bap/generated.go",
+      "line": 84,
+      "role": "Strict request parser; exact17B,129used bits+7zero padding."
+    },
+    {
+      "symbol": "bap.trackedReferenceFlags",
+      "path": "v2/internal/bap/item_state_flags.go",
+      "line": 17,
+      "role": "Changes only bit1 while preserving other flags."
+    },
+    {
+      "symbol": "bap.Session.handleItemStateFlags",
+      "path": "v2/internal/bap/item_state_flags.go",
+      "line": 25,
+      "role": "Owned main-session native request\u2192transaction\u2192whole inventory publication\u2192completion."
+    },
+    {
+      "symbol": "db.Store.ItemTrackedStates",
+      "path": "v2/internal/db/api.go",
+      "line": 260,
+      "role": "Returns explicit quest preferences only; absence remains distinct from false."
+    }
+  ],
+  "existing_shared_sources": [
+    {
+      "source_id": "sym_c1b51279a15a071bd5bb0e3d",
+      "symbol": "investment.ItemStateTracked",
+      "value": 2,
+      "root_review": 307
+    },
+    {
+      "source_id": "sym_d579d559e6ff7fcc06b4daf9",
+      "symbol": "investment.ItemStateLocked",
+      "value": 1,
+      "scope": "Existing locked endpoint remains separate from307 tracked acceptance."
+    },
+    {
+      "source_id": "sym_46eb2edc08da08b592b3e0cc",
+      "symbol": "bap.inventoryReferenceLocked",
+      "value": 1,
+      "change": "Existing frozen alias now reuses shared constant; no new declaration."
+    }
+  ],
+  "source_pins": [
+    {
+      "path": "v2/internal/bap/generated.go",
+      "sha256": "0fc3762ea564d1ae1a22827fdfddd9733fd465719c7f9a5cd1eb36653c127472",
+      "deployed003_sha256": "0fc3762ea564d1ae1a22827fdfddd9733fd465719c7f9a5cd1eb36653c127472",
+      "difference": "same as deployed003"
+    },
+    {
+      "path": "v2/internal/bap/item_state_flags.go",
+      "sha256": "4702717bbfd486ad9dc2e1f590db88094dcd47ef14231173e7ceaddf7375fd2c",
+      "deployed003_sha256": "964a7a99e497226322470cbd0ec2c3ad1458faeef04556391f871f4a7d1048a6",
+      "difference": "value-identical shared-constant reuse004"
+    },
+    {
+      "path": "v2/internal/bap/resource_state.go",
+      "sha256": "7a8f34728ed5b1262424a9d361bd96d7c5c1486ede2599c19f9a15f9fce6008c",
+      "deployed003_sha256": "7a8f34728ed5b1262424a9d361bd96d7c5c1486ede2599c19f9a15f9fce6008c",
+      "difference": "same as deployed003"
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "sha256": "14068dbd33f5b224ddce27ac930be39a4f63ae32524b463d9b13d0522e5a19a3",
+      "deployed003_sha256": "14068dbd33f5b224ddce27ac930be39a4f63ae32524b463d9b13d0522e5a19a3",
+      "difference": "same as deployed003"
+    },
+    {
+      "path": "v2/internal/db/api.go",
+      "sha256": "10e7cebdd07d4b7b62b3676f8cf9da204f815851ac72b0c14e063ccdcac8d172",
+      "deployed003_sha256": "10e7cebdd07d4b7b62b3676f8cf9da204f815851ac72b0c14e063ccdcac8d172",
+      "difference": "same as deployed003"
+    },
+    {
+      "path": "v2/internal/bap/import_account.go",
+      "sha256": "2465ec90ab44fca04d9ee8e21f08c7556864ff4b714a40e4a90f5ac93b955ee9",
+      "deployed003_sha256": "dbde591b94c83f14f71f0483f96c2028a1731005915a12ef0b64f1f23c01eac8",
+      "difference": "value-identical shared-constant reuse004"
+    }
+  ],
+  "runtime_provenance": {
+    "result": {
+      "path": "equipment/track001/result008.json",
+      "sha256": "d78124ae63130d2bcb516c4dc2070463ec26302ff5d5e24d2cc601a4196825d0"
+    },
+    "native_proof": {
+      "path": "equipment/track001/native-proof008.json",
+      "sha256": "dfa51681b3237bb9ff10bd1d564bb2842d334316c3526d27ff593951038d0e02"
+    },
+    "deployed_manifest": {
+      "path": "equipment/track001/current-production-manifest003.json",
+      "sha256": "f7a3b917174cdb586fe8e41369bea510361d7c5e2f254587f5f1a57989a09cfd"
+    },
+    "deployed_binary_sha256": "729ab0466b4e2a3cb426c0e65de1dea7f2ad41ed3f4cd2ab2471b05264b300dc",
+    "current_refactor": {
+      "path": "equipment/track001/current-source-after004.json",
+      "sha256": "98f465cbd9486ba7e9b5d9850544b82966d537355ad84d0dfc97b9b3c8b4bcb7"
+    },
+    "focused_current_tests": {
+      "path": "equipment/track001/focused004.json",
+      "sha256": "8bea9c13757d293c9a9e2e7b3f9152e13ea095720e1d66a3cf6bd5207545a62f",
+      "passed_top_level": 16,
+      "passed_with_subtests": 50
+    },
+    "native_context": "One owned Titan: actual Lock/Track/Untrack/Unlock, ordinary reopen/reselection, complete native reference rows and restoration. Runtime008 uses separately pinned003;004 is tested shared-constant reuse, not a new native experiment."
+  },
+  "scope_recommendation": "Use the existing typed-support/source-forwarder classifications for presence/guards/container/dispatch. New protocol key/kind/flags and projection names can explicitly reuse the exact actual008 endpoint only after root review; do not add a fresh GPU trial merely for the newly named occurrence.",
+  "limits": [
+    "No new frozen AST IDs, master cases, ledger entries, universe denominator, gameplay experiments or automatic source acceptances.",
+    "No arbitrary flags/all items/API HTTP endpoint/general cache or unknown-bit meaning. Existing result008 and307 limits remain.",
+    "Function-local knownFlags is a derived implementation mask, not a new named protocol enum value. Test-only fixture fields/local parameters are outside this named model/protocol addition list.",
+    "Canonical static ELF c096 uses progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json; runtime signedmanifest provenance remains separate. Existing sealed native-source001 label is not rewritten.",
+    "No inventory/master changes or Go/media/runtime work by this association list."
+  ],
+  "new_gameplay_experiments": 0,
+  "new_source_acceptances": 0
+}

@@ -43,7 +43,7 @@ func testGuardianOwnedDeathCleanup(t *testing.T, fixtureName string) {
 		t.Fatal(err)
 	}
 	s.towerBubble.current = &bubbleReference{Index: 104, Ordinal: 104, Hash: EmptyDefinitionHash, Kind: 1}
-	s.selectedCore.Globals.InsertionPoint = 104
+	s.selectedCore.Globals.ReferenceIndex = 104
 	prepareMissionResourcesForTest(t, main, s, "guardian-intro")
 	s.restorationSent = map[string]bool{"guardian-gameplay-current": true}
 	publishInitialMissionLevelForTest(t, main, account, character)

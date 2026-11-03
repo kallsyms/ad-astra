@@ -1,0 +1,788 @@
+--- a/v2/internal/bap/guardian_scene_commands.go
++++ b/v2/internal/bap/guardian_scene_commands.go
+@@ -406,11 +406,11 @@
+ 					Unknown05: 0,
+ 					Enabled:   true,
+ 					Route: &ActorRouteState{Unknown04: 0,
+-						Unknown05: 16,
+-						Unknown08: []uint32{},
+-						Reference: nullSensorReference(),
+-						Operation: -1,
+-						Arguments: []ActorRouteArgument{}}},
++						Unknown05:      16,
++						Unknown08:      []uint32{},
++						Reference:      nullSensorReference(),
++						ParameterIndex: -1,
++						Arguments:      []ActorRouteArgument{}}},
+ 				Restart: true},
+ 			{Registry: 0xfc0e45a3,
+ 				Name:   "sq_fallen_nest1__crawler1",
+@@ -419,11 +419,11 @@
+ 					Unknown05: 0,
+ 					Enabled:   true,
+ 					Route: &ActorRouteState{Unknown04: 0,
+-						Unknown05: 16,
+-						Unknown08: []uint32{},
+-						Reference: nullSensorReference(),
+-						Operation: -1,
+-						Arguments: []ActorRouteArgument{}}},
++						Unknown05:      16,
++						Unknown08:      []uint32{},
++						Reference:      nullSensorReference(),
++						ParameterIndex: -1,
++						Arguments:      []ActorRouteArgument{}}},
+ 				Restart: true},
+ 			{Registry: 0xfc0e45a3,
+ 				Name:   "sq_fallen_nest1__crawler2",
+@@ -432,11 +432,11 @@
+ 					Unknown05: 0,
+ 					Enabled:   true,
+ 					Route: &ActorRouteState{Unknown04: 0,
+-						Unknown05: 16,
+-						Unknown08: []uint32{},
+-						Reference: nullSensorReference(),
+-						Operation: -1,
+-						Arguments: []ActorRouteArgument{}}},
++						Unknown05:      16,
++						Unknown08:      []uint32{},
++						Reference:      nullSensorReference(),
++						ParameterIndex: -1,
++						Arguments:      []ActorRouteArgument{}}},
+ 				Restart: true},
+ 			{Registry: 0xfc0e45a3,
+ 				Name:   "sq_fallen_nest1__crawler3",
+@@ -445,11 +445,11 @@
+ 					Unknown05: 0,
+ 					Enabled:   true,
+ 					Route: &ActorRouteState{Unknown04: 0,
+-						Unknown05: 16,
+-						Unknown08: []uint32{},
+-						Reference: nullSensorReference(),
+-						Operation: -1,
+-						Arguments: []ActorRouteArgument{}}},
++						Unknown05:      16,
++						Unknown08:      []uint32{},
++						Reference:      nullSensorReference(),
++						ParameterIndex: -1,
++						Arguments:      []ActorRouteArgument{}}},
+ 				Restart: true},
+ 			{Registry: 0xfc0e45a3,
+ 				Name:   "sq_fallen_nest1__crawler4",
+@@ -458,11 +458,11 @@
+ 					Unknown05: 0,
+ 					Enabled:   true,
+ 					Route: &ActorRouteState{Unknown04: 0,
+-						Unknown05: 16,
+-						Unknown08: []uint32{},
+-						Reference: nullSensorReference(),
+-						Operation: -1,
+-						Arguments: []ActorRouteArgument{}}},
++						Unknown05:      16,
++						Unknown08:      []uint32{},
++						Reference:      nullSensorReference(),
++						ParameterIndex: -1,
++						Arguments:      []ActorRouteArgument{}}},
+ 				Restart: true},
+ 			{Registry: 0xfc0e45a3,
+ 				Name:   "sq_fallen_nest1__crawler5",
+@@ -471,11 +471,11 @@
+ 					Unknown05: 0,
+ 					Enabled:   true,
+ 					Route: &ActorRouteState{Unknown04: 0,
+-						Unknown05: 16,
+-						Unknown08: []uint32{},
+-						Reference: nullSensorReference(),
+-						Operation: -1,
+-						Arguments: []ActorRouteArgument{}}},
++						Unknown05:      16,
++						Unknown08:      []uint32{},
++						Reference:      nullSensorReference(),
++						ParameterIndex: -1,
++						Arguments:      []ActorRouteArgument{}}},
+ 				Restart: true},
+ 			{Registry: 0xfc0e45a3,
+ 				Name:   "sq_fallen_nest1__swinger1",
+@@ -484,11 +484,11 @@
+ 					Unknown05: 0,
+ 					Enabled:   true,
+ 					Route: &ActorRouteState{Unknown04: 0,
+-						Unknown05: 16,
+-						Unknown08: []uint32{},
+-						Reference: nullSensorReference(),
+-						Operation: -1,
+-						Arguments: []ActorRouteArgument{}}},
++						Unknown05:      16,
++						Unknown08:      []uint32{},
++						Reference:      nullSensorReference(),
++						ParameterIndex: -1,
++						Arguments:      []ActorRouteArgument{}}},
+ 				Restart: true},
+ 			{Registry: 0xfc0e45a3,
+ 				Name:   "sq_fallen_nest1__runner1",
+@@ -497,11 +497,11 @@
+ 					Unknown05: 0,
+ 					Enabled:   true,
+ 					Route: &ActorRouteState{Unknown04: 0,
+-						Unknown05: 16,
+-						Unknown08: []uint32{},
+-						Reference: nullSensorReference(),
+-						Operation: -1,
+-						Arguments: []ActorRouteArgument{}}},
++						Unknown05:      16,
++						Unknown08:      []uint32{},
++						Reference:      nullSensorReference(),
++						ParameterIndex: -1,
++						Arguments:      []ActorRouteArgument{}}},
+ 				Restart: true},
+ 			{Registry: 0xfc0e45a3,
+ 				Name:   "sq_fallen_nest2__crawler6",
+@@ -510,11 +510,11 @@
+ 					Unknown05: 0,
+ 					Enabled:   true,
+ 					Route: &ActorRouteState{Unknown04: 0,
+-						Unknown05: 16,
+-						Unknown08: []uint32{},
+-						Reference: nullSensorReference(),
+-						Operation: -1,
+-						Arguments: []ActorRouteArgument{}}},
++						Unknown05:      16,
++						Unknown08:      []uint32{},
++						Reference:      nullSensorReference(),
++						ParameterIndex: -1,
++						Arguments:      []ActorRouteArgument{}}},
+ 				Restart: true},
+ 			{Registry: 0xfc0e45a3,
+ 				Name:   "sq_fallen_nest2__crawler7",
+@@ -523,11 +523,11 @@
+ 					Unknown05: 0,
+ 					Enabled:   true,
+ 					Route: &ActorRouteState{Unknown04: 0,
+-						Unknown05: 16,
+-						Unknown08: []uint32{},
+-						Reference: nullSensorReference(),
+-						Operation: -1,
+-						Arguments: []ActorRouteArgument{}}},
++						Unknown05:      16,
++						Unknown08:      []uint32{},
++						Reference:      nullSensorReference(),
++						ParameterIndex: -1,
++						Arguments:      []ActorRouteArgument{}}},
+ 				Restart: true},
+ 			{Registry: 0xfc0e45a3,
+ 				Name:   "sq_fallen_nest2__runner3",
+@@ -536,11 +536,11 @@
+ 					Unknown05: 0,
+ 					Enabled:   true,
+ 					Route: &ActorRouteState{Unknown04: 0,
+-						Unknown05: 16,
+-						Unknown08: []uint32{},
+-						Reference: nullSensorReference(),
+-						Operation: -1,
+-						Arguments: []ActorRouteArgument{}}},
++						Unknown05:      16,
++						Unknown08:      []uint32{},
++						Reference:      nullSensorReference(),
++						ParameterIndex: -1,
++						Arguments:      []ActorRouteArgument{}}},
+ 				Restart: true},
+ 			{Registry: 0xfc0e45a3,
+ 				Name:   "sq_fallen_nest2__runner4",
+@@ -549,11 +549,11 @@
+ 					Unknown05: 0,
+ 					Enabled:   true,
+ 					Route: &ActorRouteState{Unknown04: 0,
+-						Unknown05: 16,
+-						Unknown08: []uint32{},
+-						Reference: nullSensorReference(),
+-						Operation: -1,
+-						Arguments: []ActorRouteArgument{}}},
++						Unknown05:      16,
++						Unknown08:      []uint32{},
++						Reference:      nullSensorReference(),
++						ParameterIndex: -1,
++						Arguments:      []ActorRouteArgument{}}},
+ 				Restart: true},
+ 			{Registry: 0xfc0e45a3,
+ 				Name:   "sq_fallen_nest2__shank1",
+@@ -562,11 +562,11 @@
+ 					Unknown05: 0,
+ 					Enabled:   true,
+ 					Route: &ActorRouteState{Unknown04: 0,
+-						Unknown05: 16,
+-						Unknown08: []uint32{},
+-						Reference: nullSensorReference(),
+-						Operation: -1,
+-						Arguments: []ActorRouteArgument{}}},
++						Unknown05:      16,
++						Unknown08:      []uint32{},
++						Reference:      nullSensorReference(),
++						ParameterIndex: -1,
++						Arguments:      []ActorRouteArgument{}}},
+ 				Restart: true},
+ 			{Registry: 0xfc0e45a3,
+ 				Name:   "sq_fallen_nest2__shank2",
+@@ -575,11 +575,11 @@
+ 					Unknown05: 0,
+ 					Enabled:   true,
+ 					Route: &ActorRouteState{Unknown04: 0,
+-						Unknown05: 16,
+-						Unknown08: []uint32{},
+-						Reference: nullSensorReference(),
+-						Operation: -1,
+-						Arguments: []ActorRouteArgument{}}},
++						Unknown05:      16,
++						Unknown08:      []uint32{},
++						Reference:      nullSensorReference(),
++						ParameterIndex: -1,
++						Arguments:      []ActorRouteArgument{}}},
+ 				Restart: true},
+ 			{Registry: 0xfc0e45a3,
+ 				Name:   "dropper1",
+--- a/v2/internal/bap/actor_named_arguments.go
++++ b/v2/internal/bap/actor_named_arguments.go
+@@ -16,7 +16,7 @@
+ 	if key.Variant != 2 || !ok || !old.Enabled || old.Generation == nil {
+ 		return ActorSensorState{}, fmt.Errorf("named arguments require an allocated actor authority")
+ 	}
+-	route := ActorRouteState{Reference: nullSensorReference(), Operation: -1}
++	route := ActorRouteState{Reference: nullSensorReference(), ParameterIndex: -1}
+ 	if old.Route != nil {
+ 		route = *old.Route
+ 	}
+--- a/v2/internal/bap/actor_named_arguments_test.go
++++ b/v2/internal/bap/actor_named_arguments_test.go
+@@ -12,7 +12,7 @@
+ 	const otherName uint32 = 0x11223344
+ 	initial := ActorSensorState{Enabled: true, Unknown04: 1, Unknown05: 2,
+ 		Route: &ActorRouteState{Unknown00: 4, Unknown04: 3, Unknown05: 7,
+-			Unknown08: []uint32{0x55667788}, Reference: SensorReference{key.Key, 3, 32}, Operation: 9,
++			Unknown08: []uint32{0x55667788}, Reference: SensorReference{key.Key, 3, 32}, ParameterIndex: 9,
+ 			Arguments: []ActorRouteArgument{{Name: otherName, Values: [4]float32{5, 6, 7, 8}}}},
+ 		Commands: &ActorCommandChanges{StartingCursor: 1, Entries: []*ActorCommand{
+ 			{Key: ActorEmptyCommand{}, Value: ActorEmptyValue{Schema: 0x808007b3}},
+@@ -42,7 +42,7 @@
+ 			!reflect.DeepEqual(after.Commands, before.Commands) || !reflect.DeepEqual(after.Passengers, before.Passengers) {
+ 			t.Fatal("phase update changed the live actor lifetime")
+ 		}
+-		if after.Route.Reference != before.Route.Reference || after.Route.Operation != before.Route.Operation ||
++		if after.Route.Reference != before.Route.Reference || after.Route.ParameterIndex != before.Route.ParameterIndex ||
+ 			after.Route.Unknown00 != before.Route.Unknown00 || after.Route.Unknown04 != before.Route.Unknown04 ||
+ 			after.Route.Unknown05 != before.Route.Unknown05 || !reflect.DeepEqual(after.Route.Unknown08, before.Route.Unknown08) {
+ 			t.Fatal("phase update changed unrelated routing/configuration")
+--- a/v2/internal/bap/story_effect_commands.go
++++ b/v2/internal/bap/story_effect_commands.go
+@@ -1261,12 +1261,12 @@
+ 					Unknown05: 0,
+ 					Enabled:   true,
+ 					Route: &ActorRouteState{Unknown00: 0,
+-						Unknown04: 3,
+-						Unknown05: 3,
+-						Unknown08: []uint32{},
+-						Reference: nullSensorReference(),
+-						Operation: -1,
+-						Arguments: []ActorRouteArgument{}}},
++						Unknown04:      3,
++						Unknown05:      3,
++						Unknown08:      []uint32{},
++						Reference:      nullSensorReference(),
++						ParameterIndex: -1,
++						Arguments:      []ActorRouteArgument{}}},
+ 				Restart: true},
+ 			{Role: 1,
+ 				Registry: 0x41d61614,
+@@ -1284,12 +1284,12 @@
+ 					Unknown05: 0,
+ 					Enabled:   true,
+ 					Route: &ActorRouteState{Unknown00: 0,
+-						Unknown04: 3,
+-						Unknown05: 3,
+-						Unknown08: []uint32{},
+-						Reference: nullSensorReference(),
+-						Operation: -1,
+-						Arguments: []ActorRouteArgument{}}},
++						Unknown04:      3,
++						Unknown05:      3,
++						Unknown08:      []uint32{},
++						Reference:      nullSensorReference(),
++						ParameterIndex: -1,
++						Arguments:      []ActorRouteArgument{}}},
+ 				Restart: true},
+ 			{Role: 1,
+ 				Registry: 0xff4a0c1a,
+@@ -1327,12 +1327,12 @@
+ 					Unknown05: 0,
+ 					Enabled:   true,
+ 					Route: &ActorRouteState{Unknown00: 0,
+-						Unknown04: 3,
+-						Unknown05: 3,
+-						Unknown08: []uint32{},
+-						Reference: nullSensorReference(),
+-						Operation: -1,
+-						Arguments: []ActorRouteArgument{}}},
++						Unknown04:      3,
++						Unknown05:      3,
++						Unknown08:      []uint32{},
++						Reference:      nullSensorReference(),
++						ParameterIndex: -1,
++						Arguments:      []ActorRouteArgument{}}},
+ 				Restart: true},
+ 			{Role: 1,
+ 				Registry: 0x41d61614,
+@@ -1350,12 +1350,12 @@
+ 					Unknown05: 0,
+ 					Enabled:   true,
+ 					Route: &ActorRouteState{Unknown00: 0,
+-						Unknown04: 3,
+-						Unknown05: 3,
+-						Unknown08: []uint32{},
+-						Reference: nullSensorReference(),
+-						Operation: -1,
+-						Arguments: []ActorRouteArgument{}}},
++						Unknown04:      3,
++						Unknown05:      3,
++						Unknown08:      []uint32{},
++						Reference:      nullSensorReference(),
++						ParameterIndex: -1,
++						Arguments:      []ActorRouteArgument{}}},
+ 				Restart: true},
+ 		}, nil
+ 	case "encounter.activate/dark_lunar_47":
+--- a/v2/internal/bap/fallen_saber_population.go
++++ b/v2/internal/bap/fallen_saber_population.go
+@@ -108,7 +108,7 @@
+ 	if create {
+ 		definition.FixedActors = []missionFixedActorDefinition{{Name: "test_squad_anchor__ultra", SquadIndex: 55,
+ 			MemberNameHash: 0x357db49d, State: ActorSensorState{Enabled: true, Route: &ActorRouteState{
+-				Reference: nullSensorReference(), Operation: -1,
++				Reference: nullSensorReference(), ParameterIndex: -1,
+ 				Arguments: []ActorRouteArgument{{Name: saberBossPhaseName}},
+ 			}}}}
+ 	}
+--- a/v2/internal/bap/blighted_chalice_population.go
++++ b/v2/internal/bap/blighted_chalice_population.go
+@@ -135,7 +135,7 @@
+ 		FixedActors: []missionFixedActorDefinition{{
+ 			Name: actor, SquadIndex: sensor.Index, MemberNameHash: 0xa9226ab6,
+ 			State: ActorSensorState{Enabled: true, Route: &ActorRouteState{
+-				Reference: nullSensorReference(), Operation: -1,
++				Reference: nullSensorReference(), ParameterIndex: -1,
+ 				Arguments: []ActorRouteArgument{{Name: malokBossPhaseName}},
+ 			}},
+ 		}},
+--- a/v2/internal/bap/crotas_end_council_test.go
++++ b/v2/internal/bap/crotas_end_council_test.go
+@@ -12,7 +12,7 @@
+ 	core := selectedAccountCore{}
+ 	key := StorySensorKey{crotasEndCouncilRegistry, 2, 37}
+ 	generation := uint32(1)
+-	route := &ActorRouteState{Unknown00: 3, Reference: SensorReference{crotasEndCouncilRegistry, 16, 0}, Operation: 0}
++	route := &ActorRouteState{Unknown00: 3, Reference: SensorReference{crotasEndCouncilRegistry, 16, 0}, ParameterIndex: 0}
+ 	initial := ActorSensorState{Enabled: true, Generation: &generation, Route: route}
+ 	if _, _, err := core.applyMissionSensorCommand(key, initial, true, 1); err != nil {
+ 		t.Fatal(err)
+--- a/v2/internal/bap/actor_sensor_state.go
++++ b/v2/internal/bap/actor_sensor_state.go
+@@ -30,7 +30,10 @@
+ 	Unknown04, Unknown05 uint8
+ 	Unknown08            []uint32
+ 	Reference            SensorReference
+-	Operation            int64 // native+2c, uint32 with a wire bias of one
++	// ParameterIndex selects a float from the referenced parameter table for
++	// native transform evaluation. -1 leaves no pending parameter; authored
++	// bounds and visible route behavior remain unqualified. Native route+2c.
++	ParameterIndex int64 `json:"Operation"`
+ 	// Native0025697c writes these names to expression inputs and scalar
+ 	// variables. They are retained configuration, not AI performance arguments.
+ 	Arguments []ActorRouteArgument
+@@ -240,7 +243,7 @@
+ 	w.WriteBit(false) // optional native+08 transform is not changed by these commands
+ 	w.WriteBit(s.Route != nil)
+ 	if r := s.Route; r != nil {
+-		if r.Unknown00 > 0x7fffffff || r.Unknown04 > 31 || r.Unknown05 > 31 || len(r.Unknown08) > 6 || len(r.Arguments) > 4 || r.Operation < -1 || r.Operation > 0xfffffffe {
++		if r.Unknown00 > 0x7fffffff || r.Unknown04 > 31 || r.Unknown05 > 31 || len(r.Unknown08) > 6 || len(r.Arguments) > 4 || r.ParameterIndex < -1 || r.ParameterIndex > 0xfffffffe {
+ 			return fmt.Errorf("actor route outside bounds")
+ 		}
+ 		w.WriteUint(uint64(r.Unknown00), 31)
+@@ -253,7 +256,7 @@
+ 		if err := r.Reference.write(w); err != nil {
+ 			return err
+ 		}
+-		w.WriteUint(uint64(r.Operation+1), 32)
++		w.WriteUint(uint64(r.ParameterIndex+1), 32)
+ 		w.WriteUint(uint64(len(r.Arguments)), 3)
+ 		for _, a := range r.Arguments {
+ 			w.WriteUint(uint64(a.Name), 32)
+--- a/v2/internal/bap/guardian_effect_commands.go
++++ b/v2/internal/bap/guardian_effect_commands.go
+@@ -621,11 +621,11 @@
+ 					Unknown05: 0,
+ 					Enabled:   true,
+ 					Route: &ActorRouteState{Unknown04: 0,
+-						Unknown05: 16,
+-						Unknown08: []uint32{},
+-						Reference: nullSensorReference(),
+-						Operation: -1,
+-						Arguments: []ActorRouteArgument{}},
++						Unknown05:      16,
++						Unknown08:      []uint32{},
++						Reference:      nullSensorReference(),
++						ParameterIndex: -1,
++						Arguments:      []ActorRouteArgument{}},
+ 					Commands: &ActorCommandChanges{Revision: 0,
+ 						StartingCursor: 1,
+ 						Entries:        []*ActorCommand{nil}}}},
+@@ -1460,8 +1460,8 @@
+ 						Reference: SensorReference{Registry: 0x9243dffb,
+ 							Family: 56,
+ 							Index:  76},
+-						Operation: 0,
+-						Arguments: []ActorRouteArgument{}}}},
++						ParameterIndex: 0,
++						Arguments:      []ActorRouteArgument{}}}},
+ 		}, nil
+ 	case "divide-enemies":
+ 		return []storySensorCommand{
+@@ -1553,8 +1553,8 @@
+ 						Reference: SensorReference{Registry: 0x9243dffb,
+ 							Family: 56,
+ 							Index:  80},
+-						Operation: 0,
+-						Arguments: []ActorRouteArgument{}}}},
++						ParameterIndex: 0,
++						Arguments:      []ActorRouteArgument{}}}},
+ 			{Registry: 0x9243dffb,
+ 				Name:   "sq_fallen_dropship_2__pilot",
+ 				Family: 2,
+@@ -1567,8 +1567,8 @@
+ 						Reference: SensorReference{Registry: 0x9243dffb,
+ 							Family: 56,
+ 							Index:  78},
+-						Operation: 0,
+-						Arguments: []ActorRouteArgument{}}}},
++						ParameterIndex: 0,
++						Arguments:      []ActorRouteArgument{}}}},
+ 			{Registry: 0x9243dffb,
+ 				Name:   "sq_fallen_dropship_4__pilot",
+ 				Family: 2,
+@@ -1617,8 +1617,8 @@
+ 						Reference: SensorReference{Registry: 0x9243dffb,
+ 							Family: 56,
+ 							Index:  82},
+-						Operation: 0,
+-						Arguments: []ActorRouteArgument{}}}},
++						ParameterIndex: 0,
++						Arguments:      []ActorRouteArgument{}}}},
+ 		}, nil
+ 	case "divide-first-drop":
+ 		return []storySensorCommand{
+@@ -1648,7 +1648,7 @@
+ 						Reference: SensorReference{Registry: 0x9243dffb,
+ 							Family: 56,
+ 							Index:  76},
+-						Operation: 1,
++						ParameterIndex: 1,
+ 						Arguments: []ActorRouteArgument{{Name: 0x80296344,
+ 							Values: [4]float32{1.0,
+ 								1.0,
+@@ -1726,7 +1726,7 @@
+ 						Reference: SensorReference{Registry: 0x9243dffb,
+ 							Family: 56,
+ 							Index:  76},
+-						Operation: 1,
++						ParameterIndex: 1,
+ 						Arguments: []ActorRouteArgument{{Name: 0x80296344,
+ 							Values: [4]float32{0.0,
+ 								0.0,
+@@ -1744,7 +1744,7 @@
+ 						Reference: SensorReference{Registry: 0x9243dffb,
+ 							Family: 56,
+ 							Index:  77},
+-						Operation: 0,
++						ParameterIndex: 0,
+ 						Arguments: []ActorRouteArgument{{Name: 0x80296344,
+ 							Values: [4]float32{0.0,
+ 								0.0,
+@@ -1765,7 +1765,7 @@
+ 						Reference: SensorReference{Registry: 0x9243dffb,
+ 							Family: 56,
+ 							Index:  82},
+-						Operation: 1,
++						ParameterIndex: 1,
+ 						Arguments: []ActorRouteArgument{{Name: 0x80296344,
+ 							Values: [4]float32{1.0,
+ 								1.0,
+@@ -1851,8 +1851,8 @@
+ 						Reference: SensorReference{Registry: 0x9243dffb,
+ 							Family: 56,
+ 							Index:  78},
+-						Operation: 1,
+-						Arguments: []ActorRouteArgument{}}}},
++						ParameterIndex: 1,
++						Arguments:      []ActorRouteArgument{}}}},
+ 			{Registry: 0x9243dffb,
+ 				Name:   "sq_fallen_dropship_4__pilot",
+ 				Family: 2,
+@@ -1865,7 +1865,7 @@
+ 						Reference: SensorReference{Registry: 0x9243dffb,
+ 							Family: 56,
+ 							Index:  82},
+-						Operation: 1,
++						ParameterIndex: 1,
+ 						Arguments: []ActorRouteArgument{{Name: 0x80296344,
+ 							Values: [4]float32{0.0,
+ 								0.0,
+@@ -1883,7 +1883,7 @@
+ 						Reference: SensorReference{Registry: 0x9243dffb,
+ 							Family: 56,
+ 							Index:  83},
+-						Operation: 0,
++						ParameterIndex: 0,
+ 						Arguments: []ActorRouteArgument{{Name: 0x80296344,
+ 							Values: [4]float32{0.0,
+ 								0.0,
+--- a/v2/internal/bap/exclusion_zone_transport.go
++++ b/v2/internal/bap/exclusion_zone_transport.go
+@@ -40,14 +40,14 @@
+ 	return &ActorCommand{Key: key, Value: ActorEmptyValue{Schema: 0x808007b3}}
+ }
+ 
+-func exclusionZoneTransportCommands(id, operation string, passengers []SensorReference) ([]storySensorCommand, error) {
++func exclusionZoneTransportCommands(id, parameterIndex string, passengers []SensorReference) ([]storySensorCommand, error) {
+ 	transport, found := exclusionZoneTransportFor(id)
+ 	if !found {
+ 		return nil, fmt.Errorf("unknown Exclusion Zone transport %q", id)
+ 	}
+ 	actor := ActorSensorState{Enabled: true}
+ 	command := primarySensorCommand(transport.Registry, transport.Pilot, 2, actor)
+-	switch operation {
++	switch parameterIndex {
+ 	case "start":
+ 		entries := []*ActorCommand{
+ 			exclusionZoneShipCommand(ActorReferenceCommand{Schema: 0x80800547,
+@@ -69,7 +69,7 @@
+ 		entries = append(entries, exclusionZoneShipCommand(ActorArgumentCommand{
+ 			Name: exclusionZoneShipInput, Values: [4]float32{1, 1, 1, 1}}))
+ 		actor.Commands = &ActorCommandChanges{Entries: entries}
+-		actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Arrival}, Operation: 0}
++		actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Arrival}, ParameterIndex: 0}
+ 		command.State, command.Restart = actor, true
+ 		// The fixed pilot is the sole member. Zero dynamic demand does not
+ 		// duplicate it, and its parent intentionally has no AI objective.
+@@ -79,13 +79,13 @@
+ 		parent.Restart = true
+ 		return []storySensorCommand{parent, command}, nil
+ 	case "approach":
+-		actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Arrival}, Operation: 1}
++		actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Arrival}, ParameterIndex: 1}
+ 	case "attach":
+-		operation := int64(0)
++		parameterIndex := int64(0)
+ 		if id == "boss" {
+-			operation = 2
+-		}
+-		actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Arrival}, Operation: operation,
++			parameterIndex = 2
++		}
++		actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Arrival}, ParameterIndex: parameterIndex,
+ 			Arguments: []ActorRouteArgument{{Name: exclusionZoneShipInput, Values: [4]float32{1, 1, 1, 1}}}}
+ 		actor.Passengers = &ActorPassengerState{Squads: slices.Clone(passengers)}
+ 	case "depart":
+@@ -99,10 +99,10 @@
+ 				Unknown08: EmptyDefinitionHash, Reference: nullSensorReference(), Unknown14: -1}),
+ 		}}
+ 		actor.Passengers = &ActorPassengerState{Squads: []SensorReference{}}
+-		actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Departure}, Operation: 0,
++		actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Departure}, ParameterIndex: 0,
+ 			Arguments: []ActorRouteArgument{{Name: exclusionZoneShipInput}}}
+ 	case "advance":
+-		actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Departure}, Operation: 1,
++		actor.Route = &ActorRouteState{Reference: SensorReference{transport.Registry, 56, transport.Departure}, ParameterIndex: 1,
+ 			Arguments: []ActorRouteArgument{{Name: exclusionZoneShipInput}}}
+ 	case "restore":
+ 		// Supported primary replacement copies full retained actor authority.
+@@ -117,7 +117,7 @@
+ 		parent.Restart = true
+ 		return []storySensorCommand{parent, command}, nil
+ 	default:
+-		return nil, fmt.Errorf("unknown Exclusion Zone transport operation %q", operation)
++		return nil, fmt.Errorf("unknown Exclusion Zone transport parameterIndex %q", parameterIndex)
+ 	}
+ 	command.State = actor
+ 	return []storySensorCommand{command}, nil
+--- a/v2/internal/bap/devils_lair_effect_commands.go
++++ b/v2/internal/bap/devils_lair_effect_commands.go
+@@ -2990,8 +2990,8 @@
+ 							Family:   56,
+ 							Index:    74,
+ 						},
+-						Operation: 1,
+-						Arguments: []ActorRouteArgument{},
++						ParameterIndex: 1,
++						Arguments:      []ActorRouteArgument{},
+ 					},
+ 				},
+ 			},
+@@ -3012,8 +3012,8 @@
+ 							Family:   56,
+ 							Index:    74,
+ 						},
+-						Operation: 2,
+-						Arguments: []ActorRouteArgument{},
++						ParameterIndex: 2,
++						Arguments:      []ActorRouteArgument{},
+ 					},
+ 				},
+ 			},
+@@ -3133,8 +3133,8 @@
+ 							Family:   56,
+ 							Index:    75,
+ 						},
+-						Operation: 1,
+-						Arguments: []ActorRouteArgument{},
++						ParameterIndex: 1,
++						Arguments:      []ActorRouteArgument{},
+ 					},
+ 				},
+ 			},
+--- /dev/null
++++ b/v2/internal/bap/actor_route_parameter_test.go
+@@ -0,0 +1,61 @@
++package bap
++
++import (
++	"encoding/hex"
++	"encoding/json"
++	"os"
++	"strconv"
++	"testing"
++)
++
++func TestActorRouteParameterIndexPreservesNativeFixtureAndLegacyJSON(t *testing.T) {
++	data, err := os.ReadFile("testdata/actor-route-parameter-native.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	var fixture struct {
++		Records []struct {
++			Frame          int
++			Bits           int
++			PayloadHex     string
++			ParameterIndex int64
++			State          ActorSensorState
++		}
++	}
++	if err := json.Unmarshal(data, &fixture); err != nil {
++		t.Fatal(err)
++	}
++	if len(fixture.Records) != 2 {
++		t.Fatal("missing original retail route records")
++	}
++	for _, original := range fixture.Records {
++		t.Run(strconv.Itoa(original.Frame), func(t *testing.T) {
++			route := original.State.Route
++			if route == nil || route.ParameterIndex != original.ParameterIndex {
++				t.Fatal("legacy Operation JSON did not populate the parameter index", route)
++			}
++			record, err := original.State.record(false)
++			if err != nil {
++				t.Fatal(err)
++			}
++			if record.Bits != original.Bits || hex.EncodeToString(record.Data) != original.PayloadHex {
++				t.Fatal("route naming migration changed the original native body", record)
++			}
++			encoded, err := json.Marshal(route)
++			if err != nil {
++				t.Fatal(err)
++			}
++			var fields map[string]json.RawMessage
++			if err := json.Unmarshal(encoded, &fields); err != nil {
++				t.Fatal(err)
++			}
++			if string(fields["Operation"]) != strconv.FormatInt(original.ParameterIndex, 10) || fields["ParameterIndex"] != nil {
++				t.Fatal("route naming migration changed the persisted JSON key", string(encoded))
++			}
++		})
++	}
++	var disabled ActorRouteState
++	if err := json.Unmarshal([]byte(`{"Operation":-1}`), &disabled); err != nil || disabled.ParameterIndex != -1 {
++		t.Fatal("legacy disabled parameter index changed", disabled, err)
++	}
++}
+--- /dev/null
++++ b/v2/internal/bap/testdata/actor-route-parameter-native.json
+@@ -0,0 +1,75 @@
++{
++  "Source": "captures/ps3/analysis/guardian-intro/divide-dropship-auth.json",
++  "SourceSHA256": "fd875d767d50626739128cc6ebf4ec43c9a49f5b2b534a7341e1612511ae42de",
++  "Scope": "Two unchanged actual retail Guardian F2 bodies. Legacy JSON Operation key retained. Naming/byte compatibility only, no route behavior or index-domain acceptance.",
++  "Records": [
++    {
++      "Frame": 2337,
++      "Bits": 308,
++      "PayloadHex": "49a000000006312487bff6e6013000000008c014b1a21fc000001fc000001fc000001fc0000000",
++      "ParameterIndex": 1,
++      "State": {
++        "Unknown04": 0,
++        "Unknown05": 0,
++        "Enabled": true,
++        "Route": {
++          "Unknown00": 0,
++          "Unknown04": 3,
++          "Unknown05": 3,
++          "Unknown08": [],
++          "Reference": {
++            "Registry": 2453921787,
++            "Family": 56,
++            "Index": 76
++          },
++          "Operation": 1,
++          "Arguments": [
++            {
++              "Name": 2150196036,
++              "Values": [
++                1.0,
++                1.0,
++                1.0,
++                1.0
++              ]
++            }
++          ]
++        }
++      }
++    },
++    {
++      "Frame": 2380,
++      "Bits": 308,
++      "PayloadHex": "49a000000006312487bff6e6013400000004c014b1a20000000000000000000000000000000000",
++      "ParameterIndex": 0,
++      "State": {
++        "Unknown04": 0,
++        "Unknown05": 0,
++        "Enabled": true,
++        "Route": {
++          "Unknown00": 0,
++          "Unknown04": 3,
++          "Unknown05": 3,
++          "Unknown08": [],
++          "Reference": {
++            "Registry": 2453921787,
++            "Family": 56,
++            "Index": 77
++          },
++          "Operation": 0,
++          "Arguments": [
++            {
++              "Name": 2150196036,
++              "Values": [
++                0.0,
++                0.0,
++                0.0,
++                0.0
++              ]
++            }
++          ]
++        }
++      }
++    }
++  ]
++}

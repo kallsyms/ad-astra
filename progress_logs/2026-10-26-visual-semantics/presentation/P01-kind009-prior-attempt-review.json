@@ -1,0 +1,107 @@
+{
+  "status": "completed_source_only",
+  "checked_receipt_files": [
+    {
+      "path": "P01-marker-receipts-005.jsonl",
+      "sha256": "5ed003908e3d2187eed7694cf7216a99c352cf1f4c1b603889279bf0e03a0007"
+    },
+    {
+      "path": "P01-phase-receipts.jsonl",
+      "sha256": "b6d934a24d4c170825ade088a5fa19f56c0e983cf60291154f45795494519c38"
+    },
+    {
+      "path": "P01-position009-receipts.jsonl",
+      "sha256": "9a756df3985e413af0d8b6f9781994d94ace73fdbc99e2b1c750dba3db2a436f"
+    },
+    {
+      "path": "P02-active-receipts-002.jsonl",
+      "sha256": "5319e86ef97488dc5d0811381270f59283b0d7b9cd16c1585e14351ee68990ff"
+    },
+    {
+      "path": "P02-clamp010-receipts.jsonl",
+      "sha256": "7b91b6817c101eecb32036766e3439a58c5b086b5f1ef8efd01dc73838634caf"
+    },
+    {
+      "path": "P02-frozen-receipts.jsonl",
+      "sha256": "03b5e17ddb63449c976feac839e1f42633bec3c46bc13ae699f9222ede87b67d"
+    },
+    {
+      "path": "P02-rate007-receipts.jsonl",
+      "sha256": "a428002622eb9c247f8427cb65ccda266403e0df287f158113ce65f6905dd1db"
+    },
+    {
+      "path": "P02-timer-receipts.jsonl",
+      "sha256": "e0473c8b9f509331d63c3638331def22fd2ca8fc9afc441a29023edbfcc35e79"
+    },
+    {
+      "path": "P07-announcement010-receipts.jsonl",
+      "sha256": "4d4d36843d97a5454af5a0580d6169275b48164617e8dfc9090091e310d860f9"
+    },
+    {
+      "path": "qualification-attempts-receipts-002.jsonl",
+      "sha256": "768e7ed3e328a3773b55fb686a5309228b9a1ef3b73fce79c04e658e8a139267"
+    }
+  ],
+  "matching_requests": [
+    {
+      "path": "P01-position009-receipts.jsonl",
+      "line": 3,
+      "case_id": "P01-short-position-009-qualification",
+      "status": "planned",
+      "action": "setup",
+      "field": "",
+      "value": null,
+      "first_waypoint": {
+        "Kind": 3,
+        "Unknown01": 0,
+        "Source": {
+          "Registry": 2166136261,
+          "Family": -1,
+          "Index": -1
+        },
+        "MapBubble": 7,
+        "Position": [
+          -83.91325,
+          -651.8061,
+          8.775662
+        ],
+        "Target": {
+          "Registry": 2166136261,
+          "Family": -1,
+          "Index": -1
+        }
+      }
+    },
+    {
+      "path": "P01-position009-receipts.jsonl",
+      "line": 4,
+      "case_id": "P01-short-position-009-qualification",
+      "status": "written",
+      "action": "setup",
+      "field": "",
+      "value": null,
+      "first_waypoint": {
+        "Kind": 3,
+        "Unknown01": 0,
+        "Source": {
+          "Registry": 2166136261,
+          "Family": -1,
+          "Index": -1
+        },
+        "MapBubble": 7,
+        "Position": [
+          -83.91325,
+          -651.8061,
+          8.775662
+        ],
+        "Target": {
+          "Registry": 2166136261,
+          "Family": -1,
+          "Index": -1
+        }
+      }
+    }
+  ],
+  "finding": "The retained explicit Kind3 request was a Position009 setup that simultaneously nulled Target and ShowTimer. No positive nonnull-target Kind3 A/B/A is present in the scanned original request receipts. This is a bounded retained-receipt result, not proof of global absence.",
+  "proposed_difference": "Kind009 retains the qualified original F44 Target44:42;9\u21923\u2192captured9 only changes Kind. Exact UI style dispatch15/5/15 is newly source-qualified."
+}

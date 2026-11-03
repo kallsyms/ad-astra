@@ -1,0 +1,44 @@
+--- stop-publisher008
++++ stop-publisher019
+@@ -17,16 +17,20 @@
+ 
+ const environmentHeroReturnPrefix = "ENV-CINE203-006-"
+ const environmentHeroReturnBaseline = "ENV-CINE203-006"
+-const environmentHeroReturnCharacter uint64 = 0x200000000ef35ec8
++const environmentHeroReturnAccount = "generated-destination"
++const environmentHeroReturnOwner = "generated-destination/generated-destination:titan-light8"
++const environmentHeroReturnCharacter uint64 = 0x2000000011f35ec8
+ const environmentHeroReturnSensor = "cine_123a_end_phase.cine_123a_end._cinematic"
+ 
+ // This case reuses the explicitly isolated local-auth visual-trial setup.
+ // Platform authentication is not under test. The entry path additionally
+-// verifies the sole persisted account and selected character, without changing
++// verifies the exact inherited account and selected character, without changing
+ // production authentication behavior or accepting an unknown identity mode.
+ func environmentHeroReturnLocalServer(session *Session) bool {
+ 	return session != nil && session.server != nil && !session.server.RequireAuthentication &&
+-		session.authenticatedAccountID == "" && len(session.server.LocalAccountBindings) == 0 &&
++		session.authenticatedAccountID == "" && len(session.server.LocalAccountBindings) == 1 &&
++		session.server.LocalAccountBindings["172.30.234.20"] == environmentHeroReturnAccount &&
++		session.registryAccountID() == environmentHeroReturnAccount &&
+ 		connectionHost(session.remote) == "172.30.234.20"
+ }
+ 
+@@ -72,7 +76,7 @@
+ 		!session.selectedCoreOwned || !core.Published || !core.ClientSceneInitialized || core.PeerWithdrawn ||
+ 		core.Role != SelectedAccountPrimaryStream || session.resourceJoinRole != SelectedAccountPrimaryStream ||
+ 		session.resourceJoinGeneration == 0 || core.Catalog != heroReturnCatalog || core.Selection != heroReturnSelection ||
+-		core.Join.Identity.AccountKey != 0x4000000007bad13f || core.Join.Identity.CharacterKey != environmentHeroReturnCharacter || session.resourceJoin == nil ||
++		core.Join.Identity.AccountKey != 0x400000000abad13f || core.Join.Identity.CharacterKey != environmentHeroReturnCharacter || session.resourceJoin == nil ||
+ 		session.resourceJoin.Identity != core.Join.Identity || session.resourceJoin.ServiceToken != core.Join.ServiceToken ||
+ 		binary.BigEndian.Uint64(session.serviceToken[:]) != core.Join.ServiceToken {
+ 		return fmt.Errorf("Hero's Return requires its pinned isolated-local primary owner/join")
+@@ -111,7 +115,7 @@
+ 	key := StorySensorKey{heroReturnMovie, 6, 0}
+ 	if activity.retired || activity.sockets[0] != session || session.activity != activity ||
+ 		activity.kind != heroReturnCatalog || activity.selection != heroReturnSelection ||
+-		activity.owner != "local-account/titan-light8" ||
++		activity.owner != environmentHeroReturnOwner ||
+ 		state == nil || state.core != core || state.owner != environmentHeroReturnCharacter || state.key != key ||
+ 		!state.playing || state.completed || state.returned || !state.feedback.Started ||
+ 		state.feedback.LastSerial == nil || state.delivered == nil || *state.feedback.LastSerial != *state.delivered ||

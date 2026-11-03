@@ -1,0 +1,138 @@
+{
+  "status": "source-qualified conditional completed-scan restart plan; no new runtime",
+  "authority_case": "actors::go.bap.GhostLinkState.RestartRevision",
+  "source_id": "sym_d81757ca28280a3d47d5aafb",
+  "observational_feedback": [
+    {
+      "id": "actors::go.bap.GhostLinkSense.Scanning",
+      "source_id": "sym_8e6a68a395ea2fa89b384435"
+    },
+    {
+      "id": "actors::go.bap.GhostLinkSense.NormalizedProgress",
+      "source_id": "sym_1527a73929ba49a3b56b9275"
+    },
+    {
+      "id": "actors::go.bap.GhostLinkSense.RestartRevision",
+      "source_id": "sym_cc0d8867d865f3724bd5b83a"
+    }
+  ],
+  "source_inputs": [
+    {
+      "path": "captures/ps3/analysis/20261009-saber-shore-scan/ghost-link-native-contract.json",
+      "sha256": "bd9b2ecca9113a95721bf6a7efca6eac49a7f72fcd3582cfa1b9b5f0a15c702b"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261010-installed-ghost-pattern-build/native-shore-scan-c06-corrected.json",
+      "sha256": "59f23b0ad0f91dc6bb5fa9020872d8236153110b53c60158d05c85aa9af8d3c9"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261010-saber-earned-hatch-motion-build/native-scan-motion-endpoint.json",
+      "sha256": "04dede612db4fe6bfc7414a90539f74f7cd2ae20ed2265ba77771bb0ea347f10"
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261010-saber-earned-hatch-motion-build/native-outcome-validation.json",
+      "sha256": "b115a630b67137cca7b69941a4e243646d9e34935bb1e92bdaf486734a5b4d03"
+    },
+    {
+      "path": "v2/internal/bap/ghost_link_sensor_state.go",
+      "sha256": "129b4090fdff7584744ba8c95590e939476637e919285f0fdaf30d0a1bf2ab66"
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_input.go",
+      "sha256": "e2451880ccb73d0b3f02c0150b015651a484102cba7af6c88b6564ac3985cf6e"
+    },
+    {
+      "path": "v2/internal/game/scripts/fallen_saber.js",
+      "sha256": "9a7a885339111e0f242311eee70b89b05821969179a170a2b8fb878487b89450"
+    },
+    {
+      "path": "v2/internal/investment/installed_ghost_patterns.go",
+      "sha256": "98ca394b3d3e167643b3d31fc6f11602e1d879c2172c2753c86aaaf2af99eed3"
+    },
+    {
+      "path": "v2/internal/bap/equipment_record.go",
+      "sha256": "e0d92f5f031e3d01b0a671e54c5b505bfb2c8b0f918194cea5fd8d123c8cea3e"
+    }
+  ],
+  "exact_binding": {
+    "catalog": "fallen-saber",
+    "current": 120,
+    "map_slice_set": 15,
+    "F63": "cb4a0b0c:63:9",
+    "name": "goto_hiveshore_phase_reliquary.gl_hive_door_r",
+    "config": "80cc24f5",
+    "resource_header": [
+      "80cc24f5",
+      "000001a8",
+      "808031f0"
+    ],
+    "entity": "80ce416a",
+    "physical_component": "809a4805",
+    "physical_header": [
+      "809a4805",
+      "00000204",
+      "80803139"
+    ],
+    "F22_sibling": "3e36929d:22:84",
+    "authority_schema": "808030cc",
+    "sense_schema": "8080315e"
+  },
+  "native_source": [
+    "00c840c4..00c840d0 compares signed authority revision to physical+188; equal/lower bypass reset. Strictly newer stores revision, clears physical+190 progress and applies Enabled.",
+    "00c84124 reads scanning+18d, divides physical+190 by duration+184 and copies accepted revision+188.",
+    "00c83b98 initialization reads default duration from the embedded generic-interaction definition+14 and permits an initial-source+14 nonnegative override. Existing exact bound physical receipt reports 3.0 at+184; fresh read and source identity must qualify which configured state is active.",
+    "00c83d40 advances progress while scanning and completion00c83c30 clears scanning and disables the native interaction. No tool will write these physical/sensed fields."
+  ],
+  "historical_sensitivity": {
+    "genuine_square": "native-scan-motion-endpoint.json records ordinary Square 3 s followed by 31 exact C06 bodies, scanning true and fraction 0.011111..1.011111, then scanning false at revision 1.",
+    "different_life": "Corrected installed-Ghost history independently reports real completion at revision 2. These are sensitivity provenance, not a new isolated revision contrast.",
+    "prior_failure": "Earlier Crimson public pattern 149 exceeded installed count 142 and left player interaction template absent. Current producer translates installed Crimson 137; candidate source fixtures equip Generalist 0. A readable prompt alone remains insufficient: actual physical progress is mandatory.",
+    "root147_limit": "Enabled/glyph contrast never pressed Square, held progress 0 / revision 0 and did not establish actual scan, text Scan or restart."
+  },
+  "minimal_fixture": {
+    "base": "a3950x:/home/nickgregory/d1-visual-semantics-20261026/actors/server/saber-access001.sqlite",
+    "base_sha256": "bb05533366fba805a36bbafce78fd1c70d28e57dbfa5a5d54a5120919eb2bc0f",
+    "source_wal": "Present but zero bytes in stopped source check; no contents will be ignored or deleted. Fresh no-writer/hash/table audit required before exact disposable copy.",
+    "same_character": "200000000ef35ec8",
+    "Ghost": {
+      "key": "60000019d457b332",
+      "raw_kind": 33630,
+      "public_hash": 2751204699,
+      "name": "Generalist Shell",
+      "installed_pattern": 0
+    },
+    "power_limit": "Existing 40/335 opaque diagnostic loadout retained; no stat/earning meaning.",
+    "mission_phase_disclosure": "Use ordinary initial Lair-independent SABER admission and known shore floor. Diagnostic F63 arming is explicitly outside ordinary shore_scan if mission remains reach_warsat/warsat_await_ghost. Existing script naturally ignores shore_ghost progress outside shore_scan; no phase/earned flags or policy code are changed. Record actual phase/earned flags and stop if ordinary transitions change held context. No earned Warsat or mission-Scan credit is claimed."
+  },
+  "controlled_sequence": [
+    "Ordinary SABER285/Level36 admission, qualified native input and existing shore route; Current120/source/owner/physical binding and authored duration must qualify. Preserve original F22 state, no endpoint manipulation needed.",
+    "Capture initial F63 authority and siblings. Disclosed typed setup {RestartRevision:1,Enabled:true}; require native R1/zero progress and actual readable Scan prompt.",
+    "One ordinary Square 3 s; continuous original video/read-only samples/C06 must show actual scanning, increasing progress and completion on the same owner. If that gate fails, stop setup with no revision-effect claim.",
+    "After normal interaction/camera settling, record fresh completed baseline and freeze measured pose/siblings. Capture new diagnostic baseline R1 / Enabled true; no invisible suppression of ordinary policy withdrawal.",
+    "Same-revision R1 control: completed progress/disabled physical interaction and absent Scan should remain.",
+    "Sole RestartRevision R2, Enabled true held: require acknowledged R2, physical progress reset0, interaction rearmed and readable Scan returned at held view. No lower/wrap contrast.",
+    "A real second Square scan verifies sensitivity and observational Scanning/progress/revision feedback. This is separate from the no-input equal/newer field block.",
+    "Capture final R2 authority then set only Enabled false for cleanup. Preserve monotonic revision 2 and actual completed progress; do not claim byte-identical revision 0 / native rewind. Stop owned runtime and restore launchers/F22 siblings."
+  ],
+  "existing_writer": {
+    "binary": "private-build-receipt-013.json",
+    "domain": "ghost_link",
+    "measured_field": "/RestartRevision",
+    "setup": "Existing generic typed setup_state only, no new binary or flag.",
+    "baseline_rule": "Generic publish derives from its captured baseline and rejects other-field drift. Capture a fresh R1 / Enabled true baseline after positive ordinary Scan before measuring equal/newer revisions; capture final R2 before cleanup Enabled false.",
+    "wire": "Same ordinary full-authority/reset framing on all legs; no sensed data injection.",
+    "guard_plan": "Fresh session/core/activity/Current/epoch at queued writer, strict native owner/source/binding/sibling guards. Expected application races may be unready; identity changes remain hard refusals, no generic exception suppression or blind resend."
+  },
+  "before_runtime_checks": [
+    "Whole-record native fixtures R1true/R2true/R2false, existing typed publisher field/sibling checks and exact actual request/result shapes.",
+    "Reuse the source-bound scanner/hatch reader with declared active/completed revision phases, finite duration/progress and coherent compact state reads. Do not require stable ticks across long identity checks or fixed pre-interaction pose through Ghost animation.",
+    "Continuous host success, delayed application, actual refusal/uncertainty and immediate monotonic cleanup rehearsal; no new generic framework."
+  ],
+  "coordination": "Presentation owns Position/noentity; environment owns normal death/respawn delay. Pointers exchanged; neither treatment is part of this trial.",
+  "runtime_ready": false,
+  "limits": [
+    "RestartRevision causal rearm/reset is separate from sensed tuple observational association. Static catalogs and the old glyph do not qualify those fields.",
+    "No mission earning, completion, F22 motion/passage, Ghost skin/deployment identity, multiplayer or global comparator acceptance.",
+    "Fresh actual scan remains the positive gate. If scanner/context is absent or normal policy changes siblings, stop attribution and preserve the precise blocker."
+  ]
+}

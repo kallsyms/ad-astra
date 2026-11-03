@@ -1,0 +1,46 @@
+{
+  "id": "P22-ConfigurationKey-naming003",
+  "root_review": 338,
+  "root_review_id": "root-results-configuration-key022",
+  "historical_id": "ActivityScoreboard.DefinitionHash",
+  "historical_source_id": "sym_784be42def95581a30263980",
+  "current_name": "ActivityScoreboard.ConfigurationKey",
+  "legacy_JSON_key": "DefinitionHash",
+  "type_and_domain_held": "*uint32; optional raw32. No default/value/range change",
+  "native_role": "Authority+445c keyed configuration selector within selected scoreboard definition, distinct from nativeasset+4470",
+  "exact_production_callers": [
+    {
+      "path": "v2/internal/bap/activity_scoreboard.go",
+      "before_sha256": "85913fd214fcc70a973507db34f380a5051501e8391cc52db598c5d6c2318266",
+      "after_sha256": "a51ec5d1cec4c631ef8018e8c55cabd9df0b7c46365f283dea9dbe9adc17241d",
+      "renaming_reversed_and_gofmt_equals_preimage": true
+    },
+    {
+      "path": "v2/internal/bap/activity_admission.go",
+      "before_sha256": "62a8cb93704b96436ad2309698ef92d91d8f571093eb9ca9460d7c5949e078b5",
+      "after_sha256": "79fcef25f808cad475e02527d3adea06b8051adf2562195877e0baf44b76b0c3",
+      "renaming_reversed_and_gofmt_equals_preimage": true
+    },
+    {
+      "path": "v2/internal/bap/devils_lair_generation_test.go",
+      "before_sha256": "c957a279e2a1ef5c93efd280f4c77e997c2abbefc5739a298956a59e0177858a",
+      "after_sha256": "ae3fee1450fba9e753b1d70196371ea2387fdd7b2e62f5e1a760b900d42530b9",
+      "renaming_reversed_and_gofmt_equals_preimage": true
+    }
+  ],
+  "new_compatibility_test": {
+    "path": "v2/internal/bap/activity_scoreboard_configuration_key_test.go",
+    "sha256": "bdacdb0c525d12850edffad2d69b381ee020634dbed6891c0200192b4657707c",
+    "behavior": "Legacy DefinitionHash JSON decode/encode, null preservation, no ConfigurationKey JSON output; literal independent40bit native records at0/811c9dc5/ffffffff and roundtrip; no new visual-value claim"
+  },
+  "all_other_DefinitionHash_types_held": [
+    "PlayerCore.DefinitionHash",
+    "NewUserExperienceEntry.DefinitionHash",
+    "offline encounter/snapshot DefinitionHash",
+    "EmptyDefinitionHash constant and all unrelated uses"
+  ],
+  "frozen_runtime_source": "P17 and older source/binary/packet/field IDs stay immutable with historical spellings; no census or source-ID regeneration",
+  "production_test_receipt": "presentation/P22-ConfigurationKey-production-tests004.json",
+  "evidence": "presentation/P22-DefinitionHash-default-config-observation001.json",
+  "source_behavior_changes": 0
+}

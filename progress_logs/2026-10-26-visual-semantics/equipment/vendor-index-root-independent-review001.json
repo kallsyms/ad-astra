@@ -1,0 +1,29 @@
+{
+  "review_id": "root-equipment-vendor-index-reuse001",
+  "reviewer": "root",
+  "lane": "equipment",
+  "case_ids": [
+    "equipment::sym_eecffd12ecbdeb03616be359"
+  ],
+  "covered_source_ids": [
+    "sym_eecffd12ecbdeb03616be359"
+  ],
+  "status": "verified-observational",
+  "acceptance_scope": "Exact QuestVendorBinding.VendorIndex9 matches the observed signed vendor operand in the existing Zavala0388 transaction and visible Talk to Zavala dialog. One local binding association, no independent mutation.",
+  "evidence": [
+    "equipment/vendor-index-root-independent-review001.json",
+    "infrastructure/zavala-vendor-index-existing-source-join001.json",
+    "equipment/zavala-event-root-independent-review001.json",
+    "equipment/zavala-event-root-readback-addendum001.json"
+  ],
+  "independent_review": [
+    "Root viewed original017 Zavala portrait/Talk to Zavala/Accept Titan Gear and rehashed original image/full trace. Same experiment as204, not new runtime.",
+    "Root independently decoded sole original12B0388 frame1852: byte2 signed bias128 gives Vendor9; full tuple9/28/0/113 and trailingzero. Frame1854/context317 is correlated success.",
+    "Root rehashed four serving-source/policy files, checked exact transitions36/vendorBindings0 matches vendorIndex9 and reviewed ParseQuestVendorRequest\u2192ApplyQuestVendorActionRequest forwarding\u2192matchingQuestVendorBinding comparison. No transform or namespace substitution in this exact operand path.",
+    "Existing root204 transaction/reward readback is supporting history. Original latePony and cleanup-fix runtime limits are not erased by this additional field association."
+  ],
+  "not_claimed": [
+    "No independent VendorIndex causality, all-vendor mapping, public vendor hash, choice/eligibility/sale/action semantics or broad tuple/alias promotion.",
+    "No new ordinary action/runtime/build or experiment count. EventIndex remains the separately scoped root204 result."
+  ]
+}

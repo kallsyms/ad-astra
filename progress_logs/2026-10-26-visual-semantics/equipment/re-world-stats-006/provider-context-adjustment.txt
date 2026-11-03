@@ -1,0 +1,68 @@
+0044df80 7c0802a6 mflr     r0
+0044df84 4894aa9d bl       0xd98a20
+0044df88 f821ff41 stdu     r1, -0xc0(r1)
+0044df8c f80100d0 std      r0, 0xd0(r1)
+0044df90 80a3003c lwz      r5, 0x3c(r3)
+0044df94 609f0000 ori      r31, r4, 0
+0044df98 30850001 addic    r4, r5, 1
+0044df9c 2c040000 cmpwi    r4, 0
+0044dfa0 418200e8 beq      0x44e088
+0044dfa4 60660000 ori      r6, r3, 0
+0044dfa8 38600000 li       r3, 0
+0044dfac 3c800189 lis      r4, 0x189
+0044dfb0 98610084 stb      r3, 0x84(r1)
+0044dfb4 80660038 lwz      r3, 0x38(r6)
+0044dfb8 80846d50 lwz      r4, 0x6d50(r4)
+0044dfbc 7c676e70 srawi    r7, r3, 0xd
+0044dfc0 546304fe clrlwi   r3, r3, 0x13
+0044dfc4 54e874be srwi     r8, r7, 0x12
+0044dfc8 610803ff ori      r8, r8, 0x3ff
+0044dfcc 81240000 lwz      r9, 0(r4)
+0044dfd0 7d073838 and      r7, r8, r7
+0044dfd4 54e73032 slwi     r7, r7, 6
+0044dfd8 7ce93814 addc     r7, r9, r7
+0044dfdc 7ca96e70 srawi    r9, r5, 0xd
+0044dfe0 78e70020 clrldi   r7, r7, 0x20
+0044dfe4 552a74be srwi     r10, r9, 0x12
+0044dfe8 614a03ff ori      r10, r10, 0x3ff
+0044dfec 81070030 lwz      r8, 0x30(r7)
+0044dff0 7c6341d6 mullw    r3, r3, r8
+0044dff4 81070010 lwz      r8, 0x10(r7)
+0044dff8 80e70034 lwz      r7, 0x34(r7)
+0044dffc 7c681814 addc     r3, r8, r3
+0044e000 78680020 clrldi   r8, r3, 0x20
+0044e004 33c10088 addic    r30, r1, 0x88
+0044e008 81080008 lwz      r8, 8(r8)
+0044e00c 7d073838 and      r7, r8, r7
+0044e010 54a804fe clrlwi   r8, r5, 0x13
+0044e014 7c671810 subfc    r3, r7, r3
+0044e018 7d474838 and      r7, r10, r9
+0044e01c 90610070 stw      r3, 0x70(r1)
+0044e020 54e33032 slwi     r3, r7, 6
+0044e024 80840000 lwz      r4, 0(r4)
+0044e028 7c641814 addc     r3, r4, r3
+0044e02c 80860040 lwz      r4, 0x40(r6)
+0044e030 78630020 clrldi   r3, r3, 0x20
+0044e034 80e30030 lwz      r7, 0x30(r3)
+0044e038 7ce839d6 mullw    r7, r8, r7
+0044e03c 81030010 lwz      r8, 0x10(r3)
+0044e040 7ce83814 addc     r7, r8, r7
+0044e044 81030034 lwz      r8, 0x34(r3)
+0044e048 78e90020 clrldi   r9, r7, 0x20
+0044e04c 30610070 addic    r3, r1, 0x70
+0044e050 81290008 lwz      r9, 8(r9)
+0044e054 90a10078 stw      r5, 0x78(r1)
+0044e058 7d284038 and      r8, r9, r8
+0044e05c 9081007c stw      r4, 0x7c(r1)
+0044e060 7ca83810 subfc    r5, r8, r7
+0044e064 7ca52014 addc     r5, r5, r4
+0044e068 63c40000 ori      r4, r30, 0
+0044e06c 90a10074 stw      r5, 0x74(r1)
+0044e070 80a60044 lwz      r5, 0x44(r6)
+0044e074 90a10080 stw      r5, 0x80(r1)
+0044e078 4be4377d bl       0x2917f4
+0044e07c 63e30000 ori      r3, r31, 0
+0044e080 63c40000 ori      r4, r30, 0
+0044e084 4bffefa9 bl       0x44d02c
+0044e088 382100c0 addi     r1, r1, 0xc0
+0044e08c 4894a9f8 b        0xd98a84

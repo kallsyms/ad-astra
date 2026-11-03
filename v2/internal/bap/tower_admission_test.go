@@ -72,7 +72,7 @@ func TestScoreboardPlayerProjectionPreservesOwnedStatistics(t *testing.T) {
 	*(*oldPlayers[1].Statistics)[0] = 99
 	totals := zeroScoreboardStatistics(20)
 	*(*totals)[0] = 106
-	record, err := (ActivityScoreboard{Players: &oldPlayers, Totals: totals}).marshal(true)
+	record, err := (ActivityScoreboard{Players: &oldPlayers, Unknown43D4: totals}).marshal(true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,7 +85,7 @@ func TestScoreboardPlayerProjectionPreservesOwnedStatistics(t *testing.T) {
 		t.Fatal(err)
 	}
 	players := *out.Players
-	if len(players) != 2 || *players[0].CharacterKey != newcomer || *(*players[0].Statistics)[0] != 0 || *players[1].CharacterKey != owner || *(*players[1].Statistics)[0] != 7 || out.Totals == nil || *(*out.Totals)[0] != 106 {
+	if len(players) != 2 || *players[0].CharacterKey != newcomer || *(*players[0].Statistics)[0] != 0 || *players[1].CharacterKey != owner || *(*players[1].Statistics)[0] != 7 || out.Unknown43D4 == nil || *(*out.Unknown43D4)[0] != 106 {
 		t.Fatal("player projection leaked another player's stats or lost current state")
 	}
 }

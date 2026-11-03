@@ -1,0 +1,29 @@
+{
+  "id": "crota-sparse-terminal-tail.production-fix001",
+  "problem": "A successful ordinary primary C0e leave was followed by a sparse inert C15; the old full-clear-only classifier rejected it and closed the already-departed transport.",
+  "behavior": "After a completed owned leave, cleared Current plus required Flags0 accepts optional Requested only if clear, and optional State/OtherFlags only if0. No fields are applied. Existing token/owner/generation/receipt and live-admission gates are unchanged.",
+  "native_evidence": "native-decode001.json: exact captured14B C15;106 bits+6 zero padding bits independently consumed using pristine80800c56 descriptors.",
+  "tests": {
+    "execution": "execution003.json",
+    "top_level": 33,
+    "including_subtests": 220,
+    "status": "pass",
+    "scope": "Focused departure/Tower checks; not fullCI. Initial001/002 runs retain missing runtime-fixture failures; all new semantic tests passed in002 and complete fixture closure passes003."
+  },
+  "review": {
+    "reviewer": "root coordinating agent",
+    "decision": "Approved fix002 after invariant/source/native packet and33/220 focused result review. No visual acceptance or native-idle-cause claim."
+  },
+  "patch": "fix002.patch",
+  "files_sha256": {
+    "v2/internal/bap/selected_account_departure_ack.go": "6462a913f50bfdd17cc1d604ede025e8924591c00ffc9baa8c97efaca933800b",
+    "v2/internal/bap/selected_account_departure_sparse_primary_test.go": "7b17aa2df897726887280efda17f33f0e5e80e11f8eaaaded0f80f7449779b7f",
+    "v2/internal/bap/testdata/crota-primary-sparse-departure-tail.json": "b5c27bc85aef6b87e418658f479302466bbd42c51cb6029eeb804c2222fc83f3"
+  },
+  "limits": [
+    "Native C0e precedes the cleanup rejection; this fix does not prevent ordinary idle departure.",
+    "The captured run had no private Toggle request and no ordinary firing.",
+    "No live watchdog clock/threshold sample exists; idle cause remains inference from documented semantics and input chronology.",
+    "No commit, push or source-name/visual-ledger promotion."
+  ]
+}

@@ -1,0 +1,228 @@
+{
+  "id": "object-placement-roles-retained005",
+  "created_utc": "2026-10-31T22:01:05.937562+00:00",
+  "status": "proposed_two_exact_observational_placement_roles_for_root_review",
+  "members": [
+    {
+      "canonical": "actors::go.bap.ObjectSenseState.SelectedPlacement",
+      "source_id": "sym_beb37ae7efd302e1a02ca30a",
+      "owner_pointer": "actors/inventory.json#/fields/127",
+      "status_proposed": "verified-observational",
+      "scope": "The sensed selected-placement index0 identifies the installed authored candidate0 that produced this visible console. It stays0 across the qualified reconstruction while the bound entity changes; no isolated selection treatment."
+    },
+    {
+      "canonical": "actors::go.bap.ObjectSenseState.UsedPlacements",
+      "source_id": "sym_9a7cc922cab0738aed32f1c7",
+      "owner_pointer": "actors/inventory.json#/fields/128",
+      "status_proposed": "verified-observational",
+      "scope": "The two sensed words mark used placement choices. In the observed candidate0 context word0-bit0 is1 and word1 is0; native successful creation sets exactly that bit for the selected index, including the current choice. No other bit or retention policy is qualified."
+    }
+  ],
+  "retained_positive": {
+    "root_review": 301,
+    "path": "actors/interaction-target-retained002/object-sensed-generation-role004.json",
+    "sha256": "86e1325bb3b6eb274a129d61578072a050b650715da12d8eaecc4cc01af3674b",
+    "reuse": "Same3 complete native C06 bodies/81decoded records, guarded resource reads, Ghost/shutter endpoint and counterexample limits. No repeated full artifact/media hashing or runtime."
+  },
+  "selected_record_leaves": [
+    {
+      "frame": 5625,
+      "connection": 4,
+      "record_payload_sha256": "3703cc58fc310856ed713b074f6de6e5d467afe7fdc5fa36c10dcc0168dd7696",
+      "record_bits": 518,
+      "Generation_context": 1,
+      "HasLiveEntity_context": true,
+      "SelectedPlacement_bits": "33:65",
+      "SelectedPlacement": 0,
+      "UsedPlacements_bits": "65:129",
+      "UsedPlacements": [
+        1,
+        0
+      ]
+    },
+    {
+      "frame": 8397,
+      "connection": 4,
+      "record_payload_sha256": "d4c0f5b67f0e7e8619eb49d36a4ce4d0c73e2e3d6a4c5481ce48605f56562941",
+      "record_bits": 518,
+      "Generation_context": 2,
+      "HasLiveEntity_context": true,
+      "SelectedPlacement_bits": "33:65",
+      "SelectedPlacement": 0,
+      "UsedPlacements_bits": "65:129",
+      "UsedPlacements": [
+        1,
+        0
+      ]
+    },
+    {
+      "frame": 8836,
+      "connection": 4,
+      "record_payload_sha256": "3157cf202ea9de9c59ccdbcc71b2fb8328070060ea140fc22feaeadbf4bd78ec",
+      "record_bits": 518,
+      "Generation_context": 2,
+      "HasLiveEntity_context": true,
+      "SelectedPlacement_bits": "33:65",
+      "SelectedPlacement": 0,
+      "UsedPlacements_bits": "65:129",
+      "UsedPlacements": [
+        1,
+        0
+      ]
+    }
+  ],
+  "independent_authored_candidate0": {
+    "ignored_existing_extraction": ".d1/story-generation-tags/80cb893d_ref-80800861_type-10_subtype-00.bin",
+    "bytes": 1272,
+    "sha256": "87c37ec8feff3d222ec76ac78cc7bcff4c5070f55a69ad8ecb3d6e51c445c4cb",
+    "retained_spans": [
+      {
+        "file_start": "0x40",
+        "file_stop_exclusive": "0x4c",
+        "role": "embedded_runtime_resource_view",
+        "raw_hex": "80cb893d00000334808007dd",
+        "sha256": "58292688b7bf9b38c7987ed3ef16cbf7f94884bc27e9a5d5fd3ef9f67c3bc4e1"
+      },
+      {
+        "file_start": "0x374",
+        "file_stop_exclusive": "0x384",
+        "role": "placement_count_and_relative_pointer",
+        "raw_hex": "0000015c000000010000003400000000",
+        "sha256": "868a49697bf93eac44274ebc9b783748d67ff1606beb53a950ec4f2cc4e7b56a"
+      },
+      {
+        "file_start": "0x3ac",
+        "file_stop_exclusive": "0x3c0",
+        "role": "authored_array_header_with_80800406_marker",
+        "raw_hex": "8080018400000001808004060000000000000000",
+        "sha256": "4a15ed4381a69414aed5b40566d613f14437708e1717798b3369a50a21b3c7a6"
+      },
+      {
+        "file_start": "0x3c0",
+        "file_stop_exclusive": "0x440",
+        "role": "only_authored_candidate0",
+        "raw_hex": "80ccb6280000000c808009060000000000000000000000003f353f663f34ca6ec40b5bb3c414643d4223be363f800000ffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff00000000ffffffff000000003f800000ffffffff811c9dc580030000000000002818fce8107dc3400000001000000000",
+        "sha256": "aa39390db665730cadd9453c4a638f8b5d9de11bc3ac8875aa2855a527c8cf3e"
+      }
+    ],
+    "embedded_view_file_offset": "0x40",
+    "root_offset": "0x334",
+    "embedded_runtime_view": [
+      "80cb893d",
+      "00000334",
+      "808007dd"
+    ],
+    "placement_count_at_root44": 1,
+    "relative_offset_at_root48": "0x34",
+    "candidate0_file_offset": "0x3c0",
+    "candidate_stride": 128,
+    "native_indexing_formula": "root + u32(root+48) +58 +128*selectedIndex",
+    "candidate0_quaternion": [
+      0.0,
+      0.0,
+      0.7079986333847046,
+      0.7062138319015503
+    ],
+    "candidate0_XYZ": [
+      -557.4328002929688,
+      -593.5662231445312,
+      40.935752868652344
+    ],
+    "guarded_host_matches": [
+      {
+        "phase": "before-death",
+        "entity_handle": "76fb8317",
+        "definition": "80cb893d",
+        "SelectedPlacement": 0,
+        "UsedPlacements": [
+          1,
+          0
+        ],
+        "XYZ_and_quaternion_equal_authored0": true
+      },
+      {
+        "phase": "after-extra0",
+        "entity_handle": "07fb81c6",
+        "definition": "80cb893d",
+        "SelectedPlacement": 0,
+        "UsedPlacements": [
+          1,
+          0
+        ],
+        "XYZ_and_quaternion_equal_authored0": true
+      }
+    ],
+    "qualification_limit": "Existing extracted asset header/definition and exact authored transform match the independently guarded runtime console in both lifetimes. Only these raw spans are used; the full package extraction chain and every authored field are not newly adjudicated. Guest transform differs slightly and is not asserted byte-equal."
+  },
+  "source_binding": {
+    "current_Go_file": "v2/internal/bap/object_sense_state.go",
+    "current_Go_sha256": "dd756f5878a3713976559ed808c3fe43bca3567cce8d0f894032087ccbfcd0f5",
+    "assignment": "ObjectState assigns SelectedPlacement=r.Counter and UsedPlacements=r.Words for family4. Native80800387+8 is biased32; nested808040e0 at+c emits exactly two unbiased32 words in wire order.",
+    "selected_native_field": {
+      "index": 2,
+      "type_id": 5,
+      "has_presence": false,
+      "nested_handle": 4294967295,
+      "aux0": 2147483648,
+      "bit_width": 32,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 8,
+      "bit_or_hash": 8,
+      "tag": 0
+    },
+    "used_native_field": {
+      "index": 3,
+      "type_id": 1,
+      "has_presence": false,
+      "nested_handle": 2155888864,
+      "aux0": 0,
+      "bit_width": 0,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 12,
+      "bit_or_hash": 12,
+      "tag": 0
+    },
+    "used_word_schema": "808040e0",
+    "used_word_count": 2,
+    "used_word_stride": 4,
+    "native_chain": [
+      "00214924 checks authored placement count at definition+44; a live object can reuse controller+1f8. No random-choice policy is proposed.",
+      "00215be0 preserves chosen index inr28 and passes it asr6 to00214478.00214508/24..30 multiplies by128 and resolves definition-relative+48/+58 to the authored row.",
+      "After successful creation,00215c0c stores chosen index at+1f8;00215c08/14/18 selects word(index>>5), bit(index&31), then00215c34/38 ORs1<<bit into+1fc+4*word."
+    ],
+    "native_raw_spans": [
+      {
+        "start": "00214924",
+        "stop_exclusive": "00214948",
+        "raw_hex": "80bf00442c050000408102d8887a01f42c0300004182001083da01f87fde07b4480002c0",
+        "sha256": "bcac7edb576bacd0edbda87699d47e554e3885f82eccf7926120273181830474"
+      },
+      {
+        "start": "002144cc",
+        "stop_exclusive": "00214534",
+        "raw_hex": "2c06ffff812400307ce749d681240010808400347ce9381478e30020806300087c6320387c6338107fe340147bff00204182039038e000003860ffff78c43e2430c1009090e1008c90e1007c2c0600009061008090e10078807f00487c7f18147c63201430830058",
+        "sha256": "659b3278f86fb02d9dae9348c38ed0ce54cd8b4361eff9a75738fdec9fd08cd5"
+      },
+      {
+        "start": "00215be0",
+        "stop_exclusive": "00215c40",
+        "raw_hex": "607c000033dd011063a40000638600003061007063c500004bffe88183e100702c1fffff4182006c7f832e70939d01f83880000178631764578506fe7c7d18147c852830786600203061007463e4000080e601fc7ce52b7890a601fc489d845d",
+        "sha256": "5dcf2a84d8431b32b5dd7907d3d994eaa9827b026dec4045d0f4db49f295d828"
+      }
+    ],
+    "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json"
+  },
+  "visible_endpoint": "Exact F4 console41d61614:4:46, definition80cb893d and old/new entities use the same authored candidate0 pose. Existing291/299 prompt, real Ghost/Square, activation and raised-shutter/passage originals establish a usable recreated object; these operands are associated, not causally isolated.",
+  "not_claimed": [
+    "No list-presence semantics, all-placement completeness, alternative index, pseudo-random/ordered choice policy, exhaustion/wrap, cross-generation bit retention or permanent history meaning.",
+    "Same0/[1,0] across reset does not prove those values caused reconstruction or the candidate19 failure.301 source/liveness/asymmetry limits remain.",
+    "No unique entity/node identity, HasLiveEntity, authority_generation, dynamic Revision, transform-field name or new content-ID acceptance.",
+    "UsedPlacements includes the selected successful current choice; it is not a death/kill/interaction count. Source comment records prior choices can be clarified to include current successful selection without changing name or encoding.",
+    "No new runtime, Go execution, controller, native call/write, production edit, inventory/ledger edit or master refresh."
+  ],
+  "new_visual_experiments": 0,
+  "no_inventory_or_ledger_changes": true
+}

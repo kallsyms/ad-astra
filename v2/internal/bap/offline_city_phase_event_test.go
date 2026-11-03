@@ -235,7 +235,7 @@ func restoreCityPhaseAuditPrior(t *testing.T, s *Session, path string, prior sta
 		}
 	}
 	core.Load, err = ParseMembershipLoadState(core.Membership.Load)
-	activeMovie := core.City.Phase < len(core.City.Movies) && core.City.Movies[core.City.Phase].Phase != CinematicIdle
+	activeMovie := core.City.Phase < len(core.City.Movies) && core.City.Movies[core.City.Phase].Revision != cinematicInitialRevision
 	if err != nil || activeMovie && !core.City.Started[core.City.Phase] || input > 3546 && !core.ActivityEvents.initialized {
 		t.Fatal("incomplete prior lifecycle", err)
 	}

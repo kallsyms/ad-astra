@@ -1,0 +1,286 @@
+{
+  "date": "2026-10-27",
+  "evidence_kind": "read-only re-decode of existing original-byte fixture tags; no runtime",
+  "records": [
+    {
+      "fixture": "tools/tests/fixtures/chalice-status-patterns.json",
+      "fixture_sha256": "db8732c7d20d9a80f7fa472388d70ccb898477335e98a7d8e5cdbb16fb6c4b62",
+      "tag": "80d57782",
+      "tag_sha256": "9a83e92a29b6748181f1abf8cf074ff4a7cae13f49a1afeb0e08c1b504e09778",
+      "tag_bytes": 300,
+      "class_id": "80800861",
+      "decoded": {
+        "status_patterns": {
+          "activation": {
+            "name": "",
+            "pattern": "80d577c7"
+          },
+          "periodic": [
+            {
+              "offset": 256,
+              "interval_seconds": 0.5,
+              "name": "",
+              "pattern": "80d577c7"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "tools/tests/fixtures/chalice-status-patterns.json",
+      "fixture_sha256": "db8732c7d20d9a80f7fa472388d70ccb898477335e98a7d8e5cdbb16fb6c4b62",
+      "tag": "80d55455",
+      "tag_sha256": "830b0d7d876a3e8fe8d96f403b5864bc6e17ad9b269f960fdebfd1b50d622fe5",
+      "tag_bytes": 268,
+      "class_id": "80800861",
+      "decoded": {
+        "status_patterns": {
+          "activation": {
+            "name": "",
+            "pattern": "80d55598"
+          },
+          "periodic": []
+        }
+      }
+    },
+    {
+      "fixture": "tools/tests/fixtures/chalice-status-patterns.json",
+      "fixture_sha256": "db8732c7d20d9a80f7fa472388d70ccb898477335e98a7d8e5cdbb16fb6c4b62",
+      "tag": "816e3cd0",
+      "tag_sha256": "1828bc0c96ec6c0a6b7d2cdabecca81ddd9dead1784658466978ba745b907cd5",
+      "tag_bytes": 300,
+      "class_id": "80800861",
+      "decoded": {
+        "status_patterns": {
+          "activation": {
+            "name": "",
+            "pattern": "ffffffff"
+          },
+          "periodic": [
+            {
+              "offset": 256,
+              "interval_seconds": 1,
+              "name": "",
+              "pattern": "816e3cdb"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "tools/tests/fixtures/chalice-regeneration.json",
+      "fixture_sha256": "4432fe51ddb5d7654dfe51d932c71734256888ea204430aed606790c8ffb88c7",
+      "tag": "80d554ce",
+      "tag_sha256": "b2c9dd40a6462ef3864e982f8e27cf82a4abd187641868192bab96f3f21f6d8a",
+      "tag_bytes": 324,
+      "class_id": "80800861",
+      "decoded": {
+        "impulse": {
+          "base_damage": [
+            1,
+            1
+          ],
+          "category": 0,
+          "properties": [],
+          "behaviors": [
+            {
+              "offset": 312,
+              "schema": "80802976",
+              "unresolved": false,
+              "kind": "vitality_restoration",
+              "mode": 0,
+              "body_requires_full_shields": false,
+              "shield_requires_full_body": false,
+              "carry_unused_body_to_shield": false,
+              "result_flag_4": true,
+              "result_flag_8": true,
+              "unknown_03": 0,
+              "body_amount": 1,
+              "shield_amount": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "tools/tests/fixtures/encounter-patterns.json",
+      "fixture_sha256": "07c46100a706ea2d581a4a7460d886c40e73b16821121b440f35c93ad36cf182",
+      "tag": "8108e520",
+      "tag_sha256": "145f5c1e091770f8115823f6d454539805c2c9e4eb5ec99483a2cda6c3a38685",
+      "tag_bytes": 376,
+      "class_id": "80800861",
+      "decoded": {
+        "impulse": {
+          "base_damage": [
+            750,
+            750
+          ],
+          "category": 0,
+          "properties": [
+            12,
+            195
+          ],
+          "behaviors": [
+            {
+              "offset": 312,
+              "schema": "80802976",
+              "unresolved": false,
+              "kind": "vitality_restoration",
+              "mode": 1,
+              "body_requires_full_shields": true,
+              "shield_requires_full_body": false,
+              "carry_unused_body_to_shield": false,
+              "result_flag_4": false,
+              "result_flag_8": true,
+              "unknown_03": 0,
+              "body_amount": 0,
+              "shield_amount": 750
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "tools/tests/fixtures/encounter-patterns.json",
+      "fixture_sha256": "07c46100a706ea2d581a4a7460d886c40e73b16821121b440f35c93ad36cf182",
+      "tag": "8108e4b8",
+      "tag_sha256": "3cca703cba72d6e919006ab9acf9e543b4bdaa3bd2769ebd679b2fd222e0253e",
+      "tag_bytes": 9630,
+      "class_id": "80800861",
+      "decoded": {
+        "damage": {
+          "base_vitality": 15000,
+          "section_count": 5,
+          "shield_sections": [
+            {
+              "processing_priority": 0,
+              "section_index": 1
+            }
+          ],
+          "section_kinds": [
+            0,
+            1,
+            4,
+            4,
+            4
+          ],
+          "default_scales": [
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          "crossing_modes": [
+            0,
+            1,
+            2
+          ],
+          "section_reductions": []
+        }
+      }
+    },
+    {
+      "fixture": "tools/tests/fixtures/encounter-patterns.json",
+      "fixture_sha256": "07c46100a706ea2d581a4a7460d886c40e73b16821121b440f35c93ad36cf182",
+      "tag": "80ccb8f9",
+      "tag_sha256": "0a5896eff78a5b60cadd24c79bf653cfb2f1773befd229bf078dbacdad30bcef",
+      "tag_bytes": 32428,
+      "class_id": "80800861",
+      "decoded": {
+        "damage": {
+          "base_vitality": 12000,
+          "section_count": 24,
+          "shield_sections": [],
+          "section_kinds": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            3,
+            3,
+            1,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            3,
+            3
+          ],
+          "default_scales": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "crossing_modes": [
+            0,
+            1,
+            2
+          ],
+          "section_reductions": [
+            [
+              "6dfe676d",
+              17
+            ],
+            [
+              "6dfe676d",
+              17
+            ],
+            [
+              "6dfe676d",
+              17
+            ],
+            [
+              "6dfe676d",
+              17
+            ],
+            [
+              "6dfe676d",
+              17
+            ],
+            [
+              "6dfe676d",
+              17
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "limits": [
+    "Original fixture bytes were passed to the existing decoder without mutation; no new package extraction/catalog expansion.",
+    "Static decoded associations do not establish current visible gameplay meanings or final vitality scaling."
+  ]
+}

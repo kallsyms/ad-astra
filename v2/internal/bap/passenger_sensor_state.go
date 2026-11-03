@@ -8,7 +8,9 @@ import "fmt"
 // passenger cohort. Its consumer meaning remains unresolved.
 type PassengerSensorState struct {
 	Unknown00 uint32
-	Actor     SensorReference
+	// In the installed F2 path, Actor selects the passenger; the component
+	// definition supplies its carrier separately.
+	Actor SensorReference
 	// Immutable fresh sensed state belongs to this mission controller's
 	// lifetime, not to a replacement socket. Validated host feedback retires it.
 	initialSense *PassengerSensorSense
@@ -18,7 +20,8 @@ type PassengerSensorState struct {
 // fields use the same scalar/reference layout, not the same ownership as auth.
 type PassengerSensorSense struct {
 	Unknown00 uint32
-	Actor     SensorReference
+	// Actor exports the cached passenger reference, not the authored carrier.
+	Actor SensorReference
 }
 
 func freshPassengerSense() *PassengerSensorSense {

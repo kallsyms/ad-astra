@@ -1,0 +1,73 @@
+{
+  "date": "2026-10-26",
+  "trial": "presentation/trial-001",
+  "host": "epyc2",
+  "credential_row": 4,
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "fixture_revision": 1,
+  "fixture_sha256": "3bc731d6aa63050d683fa4aca89d57adf01a6c425b7e075d56c3466c5ac3f3e4",
+  "server_binary_sha256": "43ada15ab20faace0ed4135e7e335a2c9fc36ef0b22e87553ca749f84199d07b",
+  "custom_rpcs3_sha256": "1f2f79e7c0af5f837973f7a8ca39742b4baa04624766ce08983377adebc80c25",
+  "boot_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "profile": "isolated presentation/client/rpcs3",
+  "evidence_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001",
+  "renderer": "Vulkan",
+  "ppu": "Recompiler (LLVM)",
+  "spu": "Recompiler (LLVM)",
+  "pine": {
+    "id": "NPUB31202",
+    "game_version": "01.24",
+    "state": "running at title"
+  },
+  "inputs": [
+    {
+      "action": "Qt experimental-build Yes",
+      "bounded": true
+    },
+    {
+      "action": "pad Cross",
+      "duration_seconds": 0.12,
+      "result": "native title changed to Buffalo dialog"
+    }
+  ],
+  "rpcn": {
+    "tcp_connected": true,
+    "handshake_succeeded": true,
+    "server_protocol": 34,
+    "client_expected_protocol": 32,
+    "error": "Server returned protocol version: 34, expected: 32"
+  },
+  "server_traffic": "No SignOn/BAP admitted before blocker",
+  "field_probe_requests": 0,
+  "visual_field_passes": 0,
+  "assists": [],
+  "memory_writes": [],
+  "teardown": {
+    "rpcs3": "stopped,pad cleared;status has no processes",
+    "server": "owned server container stopped",
+    "profile_cache_and_probe": "preserved"
+  },
+  "screenshots": [
+    {
+      "file": "client/preflight.png",
+      "sha256": "b153a691659e2fc53719880c881295934307347e1cd93a05252d9fddee08c141",
+      "shows": "experimental custom-build warning"
+    },
+    {
+      "file": "client/preflight-running.png",
+      "sha256": "598671c5b1e328d165ee4406c68861ed6bf5d57efb5e48d43e5186ec92dc168a",
+      "shows": "Taken King title"
+    },
+    {
+      "file": "client/after-title-cross.png",
+      "sha256": "59b49323387ab1c57a6f3c0f5b5e17213ba61b45bf46266d7e3d1d87c85186fe",
+      "shows": "PSN/Buffalo attention dialog"
+    }
+  ],
+  "limits": [
+    "Title rendering/PINE/input response is preflight only,not mission or named-field visual acceptance.",
+    "All untested fields/enums remain not_run.",
+    "No unchanged login retries;wait for qualified custom RPCN compatibility repair.",
+    "Only narrow protocol-version evidence is promoted;no broad runtime/private credential/license logs are retained here."
+  ]
+}

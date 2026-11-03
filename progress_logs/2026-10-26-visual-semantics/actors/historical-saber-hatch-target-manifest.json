@@ -1,0 +1,106 @@
+{
+  "status": "root_accepted_historical_content_specific_target_endpoints",
+  "evidence_type": "historical_native_reuse",
+  "current_task_native_replay": false,
+  "whole_domain_complete": false,
+  "proposed_case_id": "actors::runtime.f22.saber_hatch_target_endpoints_historical",
+  "source_ids": [
+    "sym_f1a9b22bf1b37440388220c8"
+  ],
+  "semantic_ids": [
+    "go.bap.DeviceControllerChannel.Target"
+  ],
+  "binding": {
+    "catalog": "fallen-saber",
+    "current": 120,
+    "key": "3e36929d",
+    "family": 22,
+    "index": 84,
+    "name": "device_hive_shore_door",
+    "physical_component": "809a4093",
+    "entity": "80ce416a",
+    "clip": "809a40a6",
+    "channel": 0
+  },
+  "identity": "historical-saber-source-consumer-identity.json",
+  "original_wire": "historical-saber-original-s05.json",
+  "images": [
+    {
+      "path": "captures/rpcs3/analysis/20261026-visual-semantics-actors/historical-saber-hatch-endpoint1-original.png",
+      "sha256": "34a3211a1b72ee396df18f4249dd4d508c2ae4ce7a3197466ff6ede0db0417e8",
+      "bytes": 837074
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261010-saber-endpoint0-differential-build/native-endpoint0-front.jpg",
+      "sha256": "0638916249d67ae2f9984838c2fc0d6fc84d84cea5d82713a9d804796cb464a5",
+      "bytes": 187166
+    },
+    {
+      "path": "captures/rpcs3/analysis/20261010-saber-endpoint0-differential-build/native-endpoint0-beyond-leaf.jpg",
+      "sha256": "4ead2936e48b19aa444af9ef3f64929c9ed8f6635d153c610b8e7ace391f310d",
+      "bytes": 88250
+    }
+  ],
+  "endpoint0": {
+    "original_frames": [
+      270,
+      317,
+      320,
+      4483
+    ],
+    "target": 0,
+    "revision": 1,
+    "immediate": false,
+    "physical_current": 0,
+    "clip_cursor": 0,
+    "lower_leaf_world_z": -6.994016858231394,
+    "actual_passage": {
+      "from": [
+        51.5299186706543,
+        107.99402618408203,
+        -9.555344581604004
+      ],
+      "past_leaf": [
+        52.53927993774414,
+        98.17829895019531,
+        -9.475423812866211
+      ],
+      "beyond_leaf": [
+        54.715816497802734,
+        87.81956481933594,
+        -9.201948165893555
+      ],
+      "lift": false,
+      "hop_during_passage": false,
+      "controls": "Bounded left-stick ordinary walking; known front arrival used the already independently qualified guarded shortcut."
+    },
+    "native_proof": "captures/rpcs3/analysis/20261010-saber-endpoint0-differential-build/native-endpoint0-proof.json",
+    "native_proof_sha256": "56a7740a1c0ab6554e91663205103b3b142fe1f9f6997b088102d8613a9aa7f1",
+    "physics_proof": "captures/rpcs3/analysis/20261010-saber-endpoint0-differential-build/native-hatch-endpoint0-pose-body1.json"
+  },
+  "endpoint1": {
+    "original_frame": 3083,
+    "target": 1,
+    "revision": 1,
+    "immediate": false,
+    "physical_current": 1,
+    "clip_cursor": 1,
+    "lower_leaf_world_z": -9.446642,
+    "visual": "Solid divided panel blocks the centered opening",
+    "native_proof": "captures/ps3/analysis/20261010-saber-hatch-motion-review/centered-endpoint-comparison.json"
+  },
+  "controls": [
+    "Same named device/physical component/named clip and unchanged native consumer/encoder; fresh exact-earned source120 admissions.",
+    "Channel0 revision1 and Immediatefalse in both endpoint records; other logical channels0/revision0/Immediatefalse.",
+    "No native cursor, bone, collision or completion writes; normal walking crosses the target0 hatch."
+  ],
+  "limits": [
+    "Historical comparison across controlled fresh lifetimes, not a new same-session A/B/A.",
+    "Endpoint0 is retracted/passable and endpoint1 lowered/blocked only for this hatch and named clip. No global open/closed Target mapping.",
+    "Intermediate target values, stale/equal revision rejection, Immediate=true and interpolation duration are not dynamically accepted by this case.",
+    "Known old rendering artifacts are visible; actual body transforms and ordinary passage independently qualify the physical difference.",
+    "Only target semantics are proposed; Revision/Immediate and whole channel domain remain pending."
+  ],
+  "source_comment": "Target chooses a normalized authored motion endpoint for this exact bound hatch. Endpoint direction is content-specific.",
+  "root_review": "Root independently viewed/hashed all3 originals, joined6 original S05 payloads to remote closed traces, decoded channel triples and checked unchanged encoder; accepted only historical content-specific endpoints."
+}

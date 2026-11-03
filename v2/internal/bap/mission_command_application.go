@@ -21,6 +21,7 @@ type missionCommandPreparation struct {
 func (core *selectedAccountCore) prepareMissionCommands() *missionCommandPreparation {
 	prepared := &missionCommandPreparation{core: *core, changed: map[StorySensorKey]missionSensorState{}}
 	prepared.core.MissionAuthority = maps.Clone(core.MissionAuthority)
+	prepared.core.cinematicLifecycle = maps.Clone(core.cinematicLifecycle)
 	prepared.core.checkpointObjectGenerations = maps.Clone(core.checkpointObjectGenerations)
 	prepared.core.Senses = maps.Clone(core.Senses)
 	prepared.core.passengerSquadWritten = maps.Clone(core.passengerSquadWritten)
@@ -39,8 +40,8 @@ func (core *selectedAccountCore) prepareMissionCommands() *missionCommandPrepara
 	return prepared
 }
 
-func (p *missionCommandPreparation) apply(key StorySensorKey, command missionSensorState, restart bool, clock uint32) (missionSensorApplication, error) {
-	_, result, err := p.core.applyMissionSensorCommand(key, command, restart, clock)
+func (p *missionCommandPreparation) apply(key StorySensorKey, command missionSensorState, restart bool, clock uint32, cinematic ...cinematicCommandIntent) (missionSensorApplication, error) {
+	_, result, err := p.core.applyMissionSensorCommand(key, command, restart, clock, cinematic...)
 	if err != nil {
 		return missionSensorApplication{}, err
 	}
@@ -60,6 +61,11 @@ func (p *missionCommandPreparation) commit(core *selectedAccountCore) {
 
 func (p *missionCommandPreparation) commitWithDeferredWorld(core *selectedAccountCore, deferred map[StorySensorKey]bool) {
 	core.retainMissionSensorStatesWithDeferredWorld(p.changed, deferred)
+	for key := range p.changed {
+		if phase, exists := p.core.cinematicLifecycle[key]; exists {
+			core.setCinematicLifecycle(key, phase)
+		}
+	}
 	core.MissionClock = p.core.MissionClock
 }
 

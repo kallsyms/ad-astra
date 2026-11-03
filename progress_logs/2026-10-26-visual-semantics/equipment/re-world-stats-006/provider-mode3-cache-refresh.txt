@@ -1,0 +1,62 @@
+0044f93c 7c0802a6 mflr     r0
+0044f940 489490e1 bl       0xd98a20
+0044f944 f821ff81 stdu     r1, -0x80(r1)
+0044f948 f8010090 std      r0, 0x90(r1)
+0044f94c 607f0000 ori      r31, r3, 0
+0044f950 887f007c lbz      r3, 0x7c(r31)
+0044f954 7c630774 extsb    r3, r3
+0044f958 3063ffff addic    r3, r3, -1
+0044f95c 2c030000 cmpwi    r3, 0
+0044f960 418200cc beq      0x44fa2c
+0044f964 30bf004c addic    r5, r31, 0x4c
+0044f968 63e30000 ori      r3, r31, 0
+0044f96c 63e40000 ori      r4, r31, 0
+0044f970 4bfffcd9 bl       0x44f648
+0044f974 80bf0004 lwz      r5, 4(r31)
+0044f978 2c030000 cmpwi    r3, 0
+0044f97c 809f0000 lwz      r4, 0(r31)
+0044f980 41820010 beq      0x44f990
+0044f984 38600003 li       r3, 3
+0044f988 987f007c stb      r3, 0x7c(r31)
+0044f98c 4800000c b        0x44f998
+0044f990 38600000 li       r3, 0
+0044f994 987f007c stb      r3, 0x7c(r31)
+0044f998 60a60000 ori      r6, r5, 0
+0044f99c 3ca00189 lis      r5, 0x189
+0044f9a0 7c836e70 srawi    r3, r4, 0xd
+0044f9a4 548404fe clrlwi   r4, r4, 0x13
+0044f9a8 546774be srwi     r7, r3, 0x12
+0044f9ac 80a56d50 lwz      r5, 0x6d50(r5)
+0044f9b0 60e703ff ori      r7, r7, 0x3ff
+0044f9b4 7ce31838 and      r3, r7, r3
+0044f9b8 54633032 slwi     r3, r3, 6
+0044f9bc 80a50000 lwz      r5, 0(r5)
+0044f9c0 7c651814 addc     r3, r5, r3
+0044f9c4 78630020 clrldi   r3, r3, 0x20
+0044f9c8 80a30030 lwz      r5, 0x30(r3)
+0044f9cc 7c8429d6 mullw    r4, r4, r5
+0044f9d0 80a30010 lwz      r5, 0x10(r3)
+0044f9d4 80e30034 lwz      r7, 0x34(r3)
+0044f9d8 7c852014 addc     r4, r5, r4
+0044f9dc 63e30000 ori      r3, r31, 0
+0044f9e0 78880020 clrldi   r8, r4, 0x20
+0044f9e4 38a00001 li       r5, 1
+0044f9e8 81080008 lwz      r8, 8(r8)
+0044f9ec 7d073838 and      r7, r8, r7
+0044f9f0 7c872010 subfc    r4, r7, r4
+0044f9f4 7fc43014 addc     r30, r4, r6
+0044f9f8 309e00b0 addic    r4, r30, 0xb0
+0044f9fc 78840020 clrldi   r4, r4, 0x20
+0044fa00 4bdab871 bl       0x1fb270
+0044fa04 309e00c4 addic    r4, r30, 0xc4
+0044fa08 63e30000 ori      r3, r31, 0
+0044fa0c 78840020 clrldi   r4, r4, 0x20
+0044fa10 38a00001 li       r5, 1
+0044fa14 4bdab85d bl       0x1fb270
+0044fa18 807f001c lwz      r3, 0x1c(r31)
+0044fa1c 2c03ffff cmpwi    r3, -1
+0044fa20 4182000c beq      0x44fa2c
+0044fa24 807f0014 lwz      r3, 0x14(r31)
+0044fa28 4bd97905 bl       0x1e732c
+0044fa2c 38210080 addi     r1, r1, 0x80
+0044fa30 48949054 b        0xd98a84

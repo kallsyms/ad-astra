@@ -1,0 +1,3 @@
+# November 1 indexing correction
+
+Checkpoint373 recorded a mechanically successful build, but review of its case changes found that new root372/373 records lacked the explicit `evidence` list expected by the existing merger. Their `evidence_pins` were present and verified, yet the index correctly refused to promote them. Root374/375 append the same reviewed evidence in the supported shape and explicitly supersede only those two records. Their exact source roles also move from older source-binding-only classification to lane. No new experiment, source declaration, alias promotion or expanded visual claim is added. Checkpoint373 remains historical; the corrected successor is375.

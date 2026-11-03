@@ -1,0 +1,96 @@
+--- closed013/run_moon_capture_batch007.py
++++ moon_capture_public_batch.py
+@@ -107,10 +107,7 @@
+             raise RuntimeError("owned Moon scene changed")
+         unready = None
+         try:
+-            result = reader.read_capture(self.client, self.entry, self.held["component_handle"],
+-                                         int(self.held["target"]["entity_handle"], 16),
+-                                         self.held["target"]["sensed_generation"],
+-                                         self.held["native"]["configured_fixed"])
++            result = self.read_native()
+         except reader.CaptureObservationUnready as error:
+             unready, result = error, error.sample
+         except BaseException as error:
+@@ -153,6 +150,12 @@
+         self.last_native = result
+         return result
+ 
++    def read_native(self):
++        return reader.read_capture(self.client, self.entry, self.held["component_handle"],
++                                   int(self.held["target"]["entity_handle"], 16),
++                                   self.held["target"]["sensed_generation"],
++                                   self.held["native"]["configured_fixed"])
++
+     def request(self, phase, action, allowed, field=None, value=None):
+         self.phase = phase
+         before = copy.deepcopy(self.authority)
+@@ -168,6 +171,21 @@
+                        deadline_unix_milli=int((time.time() + 4) * 1000))
+         if field:
+             request.update(field=field, value=value)
++        result = self.send_request(request, allowed)
++        if action == "capture":
++            self.authority = result["before"]
++            if self.authority["arguments"][1]["capture"]["HoldReset"]:
++                raise RuntimeError("baseline is not ordinary released defense")
++        else:
++            desired = copy.deepcopy(before)
++            desired["arguments"][1]["capture"][field.removeprefix("/")] = value
++            if result["before"] != before or result["prepared"] != desired or result["committed"] != desired:
++                raise RuntimeError("typed writer changed another authority field")
++            self.authority = desired
++            self.publication_in_flight = False
++        return result
++
++    def send_request(self, request, allowed):
+         archive = self.root / "probe/requests" / (request["case_id"] + ".json")
+         archive.parent.mkdir(exist_ok=True)
+         with archive.open("x") as out:
+@@ -181,7 +199,7 @@
+             out.flush()
+             os.fsync(out.fileno())
+         self.last_request = copy.deepcopy(request)
+-        self.publication_in_flight = action == "publish"
++        self.publication_in_flight = request["action"] in ("publish", "setup")
+         temporary.replace(self.root / "probe/request.json")
+         receipt = None
+         while time.time() * 1000 < request["deadline_unix_milli"] + 1000:
+@@ -213,17 +231,6 @@
+             self.context = identity
+         if identity != self.context or identity["current"]["Index"] != 8:
+             raise RuntimeError("actual admission/occurrence/scene changed")
+-        if action == "capture":
+-            self.authority = result["before"]
+-            if self.authority["arguments"][1]["capture"]["HoldReset"]:
+-                raise RuntimeError("baseline is not ordinary released defense")
+-        else:
+-            desired = copy.deepcopy(before)
+-            desired["arguments"][1]["capture"][field.removeprefix("/")] = value
+-            if result["before"] != before or result["prepared"] != desired or result["committed"] != desired:
+-                raise RuntimeError("typed writer changed another authority field")
+-            self.authority = desired
+-            self.publication_in_flight = False
+         return result
+ 
+     def await_applied(self, phase, target, prior):
+@@ -310,7 +317,7 @@
+         self.await_applied("release-application", (revision + 2, False), {(revision + 1, True)})
+         self.window("release-progress", (revision + 2, False), 3, True)
+ 
+-    def run(self):
++    def qualify_post_ghost(self):
+         # Ordinary Ghost deployment can turn the view. Establish the measured
+         # pose after that setup, retaining the original travel pose separately.
+         self.phase = "post-Ghost-setup"
+@@ -370,6 +377,10 @@
+             limit="Ordinary interaction setup; strict pose guards remain unchanged for every measured sample."
+         ), indent=2) + "\n")
+         r = self.qualification["defense_reset_revision"]
++        return r
++
++    def run(self):
++        r = self.qualify_post_ghost()
+         first = self.observe({(r, False)})
+         if not 0 < first["native"]["elapsed_seconds"] <= 3:
+             raise RuntimeError("baseline is not bounded early positive defense")

@@ -1,0 +1,61 @@
+--- P09-count-batch001.py
++++ P09-count-batch002.py
+@@ -10,7 +10,8 @@
+ 
+ ROOT=Path('/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-objective-count001')
+ PROBE=ROOT/'server/visual-probe-objective-count'
+-EVIDENCE=ROOT/'evidence'
++EVIDENCE=ROOT/'evidence/count-run002'
++VIRTUAL_EVIDENCE='/run/evidence/count-run002'
+ CLIENT='d1-visual-semantics-objective-count001-client'
+ EXEC=['docker','exec','-e','DISPLAY=:99','-e','XDG_CONFIG_HOME=/run/client',
+       '-e','RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log','-e','PYTHONPATH=/run/tools',CLIENT]
+@@ -41,6 +42,8 @@
+ def request(case,action,count=None):
+  remaining=parameters['event_deadline']-int(time.time()*1000)
+  assert remaining>3000,'real event deadline leaves no whole-write/cleanup margin'
++ if action=='capture':
++  assert remaining>=30000,'actual capture admission requires unchanged30s margin'
+  data=dict(case_id=case,action=action,scope='activity',domain='public_objective_count',
+   expected_session_id=context['session_id'],catalog='moon_world',registry=0x25211add,family=32,
+   sensor_name='pf_event_countdown_dropship[0].pf_preset.po_event_countdown',baseline_id='Count-1-3-1',
+@@ -81,8 +84,8 @@
+  path=EVIDENCE/'client'/name;assert not path.exists()
+  cmd=EXEC+['python3','/run/server/visual-probe-objective-count/P09-count-read-native002.py',
+   '--pid',str(pid),'--character',parameters['character_key_hex'],'--hardware-sha256',parameters['hardware_sha256'],
+-  '--group',str(parameters['group']),'--output','/run/evidence/client/'+name]
+- if state['cached']:cmd+=['--entry','/run/evidence/client/'+state['cached']]
++  '--group',str(parameters['group']),'--output',VIRTUAL_EVIDENCE+'/client/'+name]
++ if state['cached']:cmd+=['--entry',VIRTUAL_EVIDENCE+'/client/'+state['cached']]
+  command(cmd)
+  row=json.loads(path.read_text());f32=row['native_f32']
+  assert f32['phase']==phase and f32['objective_count_signed']==count and f32['show_timer']==1
+@@ -93,7 +96,7 @@
+ 
+ def shot(label):
+  path=EVIDENCE/'client'/(label+'.png');assert not path.exists()
+- started=time.time();command(CONTROL+['screenshot','/run/evidence/client/'+path.name,'--full-screen'])
++ started=time.time();command(CONTROL+['screenshot',VIRTUAL_EVIDENCE+'/client/'+path.name,'--full-screen'])
+  event('image',path=str(path),sha256=hashlib.sha256(path.read_bytes()).hexdigest(),capture_start=started,capture_end=time.time())
+ 
+ def leg(label,count,restoring=False):
+@@ -117,10 +120,18 @@
+  native(label+'-settled',3,count);shot(label+'-settled')
+ 
+ if args.stage=='A':
+- recorder=json.loads((EVIDENCE/'recording-count002.json').read_text())
++ recorder=json.loads((EVIDENCE/'recording.json').read_text())
+  assert recorder['status']=='recording' and recorder['container']==CLIENT, 'continuous original recorder required before A'
+  assert not statefile.exists(),'fresh single capture only'
+  native('original',3,0)
++ admission=json.loads(command(['python3',str(ROOT/'tools/P09-count-state001.py')]))
++ actual_event=admission['event']
++ assert admission['instance_id']==parameters['activity_id']
++ assert actual_event['occurrence']==parameters['occurrence'] and actual_event['deadline']==parameters['event_deadline']
++ assert actual_event['phase']=='deploy' and actual_event['wave']==-1 and actual_event['percent']==0 and actual_event['progress_millis']==0
++ assert not actual_event['participated'] and not actual_event['rewarded'] and actual_event['completed_at']==0
++ assert actual_event['deadline']-admission['time']*1000>=30000,'fresh actual event has insufficient capture margin'
++ event('actual_pre_capture_admission',state=admission)
+  request('count-capture','capture')
+  state['count']=0;save_state()
+  leg('A',1)

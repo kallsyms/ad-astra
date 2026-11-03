@@ -1,0 +1,43 @@
+package bap
+
+import (
+	"errors"
+	"reflect"
+	"strings"
+	"testing"
+)
+
+func TestEnvironmentObjectTimerInspectPendingExplainsExistingRefusal(t *testing.T) {
+	fixture, _, session := environmentObjectTimerTestContext(t)
+	session.server.RequireAuthentication = true
+	before := environmentObjectTimerClone(session.selectedCore.MissionAuthority[environmentObjectTimerKey].(ObjectInitialState))
+	request := environmentObjectTimerTestRequest("inspect", session)
+	request.ExpectedSessionID = ""
+	_, err := fixture.apply(request)
+	if !errors.Is(err, errVisualProbePending) {
+		t.Fatalf("expected unchanged pending classification: %v", err)
+	}
+	for _, expected := range []string{"activity_sessions=1", "timer-primary:", "require_authentication:true", "sampled_readiness="} {
+		if !strings.Contains(err.Error(), expected) {
+			t.Errorf("pending reason lacks %q: %v", expected, err)
+		}
+	}
+	after := session.selectedCore.MissionAuthority[environmentObjectTimerKey]
+	if !reflect.DeepEqual(before, after) || fixture.ObjectTimerTrial != nil || len(session.outbound) != 0 {
+		t.Fatal("read-only diagnostic changed authority, captured a baseline or queued output")
+	}
+}
+
+func TestEnvironmentObjectTimerInspectPendingExplainsAbsentActivity(t *testing.T) {
+	fixture, _, session := environmentObjectTimerTestContext(t)
+	fixture.Registry = NewRegistry()
+	request := environmentObjectTimerTestRequest("inspect", session)
+	request.ExpectedSessionID = ""
+	_, err := fixture.apply(request)
+	if !errors.Is(err, errVisualProbePending) || !strings.Contains(err.Error(), "activity_sessions=0") {
+		t.Fatalf("empty activity inspection lost its pending reason: %v", err)
+	}
+	if fixture.ObjectTimerTrial != nil || len(session.outbound) != 0 {
+		t.Fatal("empty inspection captured a baseline or queued output")
+	}
+}

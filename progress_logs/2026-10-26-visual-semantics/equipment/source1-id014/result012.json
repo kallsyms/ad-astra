@@ -1,0 +1,220 @@
+{
+  "status": "actual_ID433_737_433_fixed0_dialogue_restoration_complete_pending_root_review",
+  "proposed_grade": "C",
+  "case_id": "equipment::equipment.generated.summary.scalar_id",
+  "canonical_owner": "equipment/generated-response-dispatch-case-definitions.json#/cases/0",
+  "source_id": "sym_0ade2b7606861834fa73b7b0",
+  "source_declaration": "equipment/inventory.json#/declarations/10; source association only, no duplicate AST runtime case",
+  "symbol": "bapwire.RuntimeUnlockValue.ID (int16)",
+  "supported_meaning": "At heldValue0, the ID selects which runtime scalar receives the Source1 input. ID433/737/433 changes Xander dialogue Complete a bounty / Talk to Xander / Complete a bounty with the trusted selected inputs held.",
+  "control": {
+    "method": "Private typed generated summary/profile projection, no DB or guest scalar mutation",
+    "fixed_Value": 0,
+    "ID_sequence": [
+      433,
+      737,
+      433
+    ],
+    "normal_pair_retained": [
+      37,
+      2
+    ],
+    "summary_time_held": 1793567000,
+    "stored_source25_held": 200,
+    "stored_source65_held": 0,
+    "native_history1530_held": 1,
+    "owned_972d_key": "60000021f000b008",
+    "level_light": [
+      40,
+      269
+    ],
+    "account_key": "400000001abad13f",
+    "character_key": "2000000021f35ec8"
+  },
+  "actual_observations": [
+    {
+      "phase": "A",
+      "ID": 433,
+      "Value": 0,
+      "dialogue": "Complete a bounty given out from Xander99-40 at the Tower.",
+      "native_lifetime": {
+        "process": [
+          846,
+          175048723
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "owner": 1039892489
+      }
+    },
+    {
+      "phase": "B",
+      "ID": 737,
+      "Value": 0,
+      "dialogue": "Talk to Xander99-40",
+      "native_lifetime": {
+        "process": [
+          827,
+          175106732
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "owner": 1895530505
+      }
+    },
+    {
+      "phase": "A2",
+      "ID": 433,
+      "Value": 0,
+      "dialogue": "Complete a bounty given out from Xander99-40 at the Tower.",
+      "native_lifetime": {
+        "process": [
+          825,
+          175176946
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "owner": 251363328
+      }
+    }
+  ],
+  "recipient": {
+    "name": "Xander99-40 / Bounty Tracker",
+    "vendor": 7,
+    "event": 0,
+    "tag": "80a633ba",
+    "predicate": "scalar433==200 AND scalar435==0 AND NOTflag5931",
+    "activity": "Tower08fbf5a0f90d10c8cb80f605 / Current24",
+    "native_route": "Source1 counted ID/value vector at summary+108/+10c/+110\u219200c5b914 writes temporary8*ID scalar pair\u2192common compaction\u2192opcode10 runtime scalar lookup\u2192installed Xander event0",
+    "source_proof_refs": [
+      {
+        "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-scalar013/source-prerequisites001.json",
+        "sha256": "32f966a091b7ab77a05c6da671c6977498bece5bfd98579bbaa6bb57078d1d71"
+      },
+      {
+        "path": "progress_logs/2026-10-26-visual-semantics/equipment/native-values-input008/source-proof001.json",
+        "sha256": "2c9c816372403523d52ae920deb382fccfacf007839976e5bdb34d28714ee7af"
+      }
+    ]
+  },
+  "fallback_qualification": "Retained normal007 actual replies decode only37/2, no433 Source1 entry; accepted384 source25=200 publication and actual Talk dialog provide a fallback endpoint. Installed80a5f24b independently maps source25\u2192433 andsource65\u2192737. Current B737/0 again shows Talk with433 absent fromSource1, stored25=200/65=0. No untraced default12\u2192Source7 forwarding asserted.",
+  "whole_output": {
+    "actual_generated_replies": 6,
+    "fully_decoded_selected_account_children": 129,
+    "sole_generated_leaf_difference": "Second Source1 entry ID; each A/B69-byte01f7 and49-byte00cd body differs by4bits",
+    "A_equals_A2": true,
+    "complete_selected_publication_bytes_held": 19810,
+    "complete_account_publication_bytes_held": 9599,
+    "selected_character_child_bytes_held": 12901,
+    "selected_root15_absent": true,
+    "all1024_final_stored_values_equal_baseline": true,
+    "actual_0192_and_0388_requests": 0,
+    "all3_actual_self_lookup_selection_own_pages_passed": true
+  },
+  "wire_route": "C0a token01f7/profile or00cd/summary\u2192S0b status00c8+same token; six original token/context joins in request-bridge013. Native80801825/80801827\u2192shared80801941\u219280801a3c.ID signed16 bias0x8000. Value signed32 remains0.",
+  "fixture": "Allthree independently closed SQLite-backup clones1833e58a48ffd534ddac0558c66f9ad147d63b3a998c0e2de945d2880d4f7d54, logically equal and profile/account/runtime keys checked. Prior disclosed already-awaiting-Xander synthetic fixture retained, not earned progress in this test. Original013 roots untouched.",
+  "runtime": {
+    "host": "a7950x",
+    "namespace": 254,
+    "RPCN_row": 4,
+    "root": "/home/nickgregory/d1-visual-semantics-20261026/equipment/source1-id014",
+    "server_binary_sha256": "a1030c1b6b8474317ad6df7e735966d5c81420fa6f1b36f21f55a00b5e70b76b",
+    "physical_source": "epyc2:/tmp/d1-source1-id014/source",
+    "manifest": "epyc2:/tmp/d1-source1-id014/effective-source002.json",
+    "manifest_sha256": "b132c5a0b3b0cb61edcff8d277b687dc14faf4d0f7ddc046f9f825fd8d83a499",
+    "input_files": 2571,
+    "only_two_private_files_differ_from013": true,
+    "rpcs3_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "ELF_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "tools": "tools/rpcs3ctl.py, frozen719-file bundle",
+    "renderer": "Vulkan/RTX3060Ti; PPU/SPU LLVM",
+    "travel": "ordinary title/roster/Orbit/Tower then fresh guarded known Xander pose; Square only",
+    "cache": "Serial equipment-owned Amanda012 compiled-cache/client+xdg;234 caches untouched",
+    "assistance": "Owned guarded travel only; no health, quest, scalar or completion memory writes",
+    "cleanup": "All3 natives standard-stopped, all6 exact containersPID0/noOOM, namespace254empty, pad/globalLeftReturn released, no helpers/recorder/Go job, privateprojection inactive"
+  },
+  "current_source_pins": [
+    {
+      "path": "internal/bapwire/generated_profile.go",
+      "sha256": "7a979b4faea770a7b4823aa69802d2f48380900bf4f6fc4ac8ac8925a453e3b0"
+    },
+    {
+      "path": "v2/internal/bap/generated_responses.go",
+      "sha256": "a0c1912f68d0eef36c88e2d407f2f182c5187199b12ce2f5a147e09418b158f6"
+    },
+    {
+      "path": "v2/internal/bap/resource_state.go",
+      "sha256": "47883c016abd953948d8b5c0d4779e67b6d8e3d3f3f257d0b6f34f7add95c2ee"
+    }
+  ],
+  "proof_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-id014/source-prerequisites001.json",
+      "sha256": "73756d49f411155228fe27cb2c81b5c48bc4d0bc557d13a8b66387c435fc1ac5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-id014/retained-normal007-replies001.json",
+      "sha256": "9700bb484dbbef56f52ba05fb8b8741757598d4defa073c47a9034f33c0b02ba"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-id014/readiness003.json",
+      "sha256": "51fe212be922ee6291df7b42a7792dfc56c55f0a005268bc5f41b7a7af666ad5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-id014/native-oracle002.json",
+      "sha256": "42fd23e9abbd6e13f7ff53d4f9a47310573ef81a85786ea4c243c878fba7de61"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-id014/source1_id014.go.txt",
+      "sha256": "2e6d75fd5906de9edef713466745d052a2060d0e12eb45d9f5517bad5c428c39"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-id014/source1_id014_test.go.txt",
+      "sha256": "d25106c58c55758edecf222bcacb14ede662f5a94d5c6d91a441f1f957d6b89f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-id014/staging004.json",
+      "sha256": "0239d7b975a482bbb54c6333af5577c5751b201e223cddd161eaaef2ddd29cf5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-id014/actual-A-records008.json",
+      "sha256": "650ac78bd631dcf1ee07656938797b9c6d90795cbf5835fb51a9869b484d4890"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-id014/actual-B-records008.json",
+      "sha256": "982f604dfc4ec055216ccec22a8480041f4f3c30e16ab44491ea0311cf37eb1f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-id014/actual-A2-records008.json",
+      "sha256": "525d40b77b050b9dc4470e80cc3e6a41c5af4466804580097df2879d097caeaf"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-id014/decode_actual009.py",
+      "sha256": "96c0750fe5d21cd718f25238bdc1754ac7f63e5bda62a163108dd5b2f91b4bc5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-id014/wire-native-proof009.json",
+      "sha256": "920166f69300b1dadcbb01006b39290ddee135dfba597b84ea96a921ef4e0d01"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-id014/closure010.json",
+      "sha256": "9035b35311812a8bca6fd217a56f4d947492b42f2ca40de2de9dcd158d996b2d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-id014/originals011.json",
+      "sha256": "4eec60e9717a531fbb9adb35c7e7b5f150b50f1c8f5a899514394ab06835112a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/source1-id014/request-bridge013.json",
+      "sha256": "0864103efca3db600c5a45037389df19b6e8f2a098953b4e7a6458e045a0728d"
+    }
+  ],
+  "limits": [
+    "Three matched fresh native lifetimes, not in-place ABA. Process/owner and lighting/model state differ; all are disclosed.",
+    "Only ID433/737 at heldValue0 and exact Xander dialogue; no allIDs/domain/invalidID behavior, scalar737-specific UI or normal37 meaning.",
+    "Stored source slots25/65 and runtime scalarIDs433/737 are distinct namespaces joined only by the pinned installed mapping. No scalar/flag/history namespace equivalence.",
+    "Source0 explicit overrides absent on wire; no direct complete native cache read. No guessed default12\u2192Source7 forwarding chain.",
+    "Profile and summary are both supplied; no separate attribution to each wrapper.",
+    "No earned combat/progression, quest acquisition/claim/turn-in/completion/reward or authority claim. Owned972d and1024 stored values held.",
+    "Tutorial overlay obscures buttons. No button/marker/model/lighting/rendering grade.",
+    "Do not promote declaration10 into a second runtime case; update existing explicit cases/0 and source-associate the declaration."
+  ]
+}

@@ -1,0 +1,11 @@
+--- a/v2/internal/bap/visual_semantics_equipment_item_fixture.go
++++ b/v2/internal/bap/visual_semantics_equipment_item_fixture.go
+@@ -50,7 +50,7 @@
+ 	var definition investment.APIItemDefinition
+ 	if session.role != "main" || session.server == nil || session.server.Store == nil ||
+ 		request.Scope != "main" || request.ExpectedSessionID != session.id ||
+-		(request.Domain != "equipment_item" && request.Domain != "equipment_operation") ||
++		(request.Domain != "equipment_item" && request.Domain != "equipment_operation" && request.Domain != visualMaterialDomain) ||
+ 		request.Catalog != "" || request.Registry != 0 || request.Family != 0 || request.SensorName != "" || len(request.SetupState) != 0 {
+ 		return nil, character, item, definition, parameters, fmt.Errorf("exact typed owned main context required")
+ 	}

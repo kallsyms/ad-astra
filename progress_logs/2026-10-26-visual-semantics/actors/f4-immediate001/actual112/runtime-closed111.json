@@ -1,0 +1,189 @@
+{
+  "closed_unix": 1793583028.4297137,
+  "containers": [
+    {
+      "name": "/d1-actor-f4-immediate012-client",
+      "id": "024fb636a52ab350c3b0dc52d4d24e4838d9a9925be4c45466cd179185ef4f9f",
+      "status": "exited",
+      "pid": 0,
+      "oom": false,
+      "exit_code": 137
+    },
+    {
+      "name": "/d1-actor-f4-immediate012-server",
+      "id": "1b6d08179af1b730851c6e8edd1d0ba55bdf60afb5be21c64c95b795654fe1ad",
+      "status": "exited",
+      "pid": 0,
+      "oom": false,
+      "exit_code": 0
+    }
+  ],
+  "owned_native_status": {
+    "argv": [
+      "docker",
+      "exec",
+      "-e",
+      "DISPLAY=:99",
+      "-e",
+      "NVIDIA_DRIVER_CAPABILITIES=all",
+      "-e",
+      "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "-e",
+      "PYTHONPATH=/run/tools:/run/local-tools",
+      "-e",
+      "QT_QPA_PLATFORM_PLUGIN_PATH=/usr/plugins/platforms",
+      "-e",
+      "RPCS3_BIN=/run/bin/rpcn34/rpcs3",
+      "-e",
+      "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+      "-e",
+      "XDG_CONFIG_HOME=/run/client",
+      "-e",
+      "XDG_RUNTIME_DIR=/tmp/runtime-root",
+      "d1-actor-f4-immediate012-client",
+      "python3",
+      "/run/tools/rpcs3ctl.py",
+      "status"
+    ],
+    "started_unix": 1793582972.6229403,
+    "finished_unix": 1793582972.8182101,
+    "returncode": 0,
+    "stdout": "{\n  \"ipc_socket\": \"/tmp/runtime-root/rpcs3.sock\",\n  \"pine_error\": \"RPCS3 is not running.\",\n  \"processes\": [],\n  \"tracked_pid\": null\n}\n",
+    "stderr": ""
+  },
+  "camera_restore": {
+    "before": {
+      "address": 1613423696,
+      "position": [
+        -251.6842041015625,
+        -504.6973571777344,
+        310.05059814453125
+      ],
+      "head_position": [
+        -251.6842041015625,
+        -504.6973571777344,
+        311.7005920410156
+      ],
+      "quaternion": [
+        -0.0,
+        -0.0,
+        -0.9995636343955994,
+        0.02953798696398735
+      ],
+      "camera": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 4,
+        "position": [
+          -251.6842041015625,
+          -504.6973571777344,
+          311.7005920410156
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": [
+          -0.9982506632804871,
+          -0.05912278965115547,
+          0.0
+        ],
+        "up": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "angles_address": 812184968,
+      "angles": [
+        3.2007501125335693,
+        0.0
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+    },
+    "requested": null,
+    "requested_angles": [
+      6.195919513702393,
+      0.0
+    ],
+    "writes": [
+      [
+        "write32",
+        812184968,
+        1086735609
+      ],
+      [
+        "write32",
+        812184972,
+        0
+      ]
+    ],
+    "status": "applied",
+    "write_call_returned": true,
+    "time": 1793582971.0369892,
+    "verification_lifetime": {
+      "process": [
+        5325,
+        175737748
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+      "owner": 1694203905
+    },
+    "after": {
+      "address": 1613423696,
+      "position": [
+        -251.6842041015625,
+        -504.6973571777344,
+        310.05059814453125
+      ],
+      "head_position": [
+        -251.6842041015625,
+        -504.6973571777344,
+        311.7005920410156
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        -0.5023238062858582,
+        0.8646795749664307
+      ],
+      "camera": {
+        "address": 812553232,
+        "director": 812551024,
+        "player_index": 0,
+        "camera_mode": 4,
+        "position": [
+          -251.6842041015625,
+          -504.6973571777344,
+          311.7005920410156
+        ],
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": [
+          0.9961947798728943,
+          -0.0871552973985672,
+          0.0
+        ],
+        "up": [
+          0.0,
+          0.0,
+          0.9999999403953552
+        ]
+      },
+      "angles_address": 812184968,
+      "angles": [
+        6.195919513702393,
+        0.0
+      ],
+      "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+    }
+  },
+  "vitality_or_position_assists": "none",
+  "recorder_sampler": "both blocks report closed",
+  "original_earned_tables_untouched_before_normal_runtime": true
+}

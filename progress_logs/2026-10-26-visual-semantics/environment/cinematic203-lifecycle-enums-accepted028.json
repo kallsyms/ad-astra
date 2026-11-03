@@ -1,0 +1,40 @@
+{
+  "status": "verified-observational",
+  "root_ledger_row": 230,
+  "root_review_id": "root-environment-cinematic-lifecycle-enums028",
+  "root_review": "cinematic-lifecycle-enums-root-independent-review028.json",
+  "root_review_sha256": "8e242dc40b6322d4e1c93e5ed59d991913be143b80e160c3024ed3a79ada1173",
+  "case_ids": [
+    "environment::ENV.ENUM.CinematicPhase.CinematicStopping",
+    "environment::ENV.ENUM.CinematicPhase.CinematicPlaying",
+    "environment::ENV.ENUM.CinematicPhase.CinematicRetired"
+  ],
+  "covered_source_ids": [
+    "sym_206a4c8ed8ec727b8fdd9182",
+    "sym_d2aae37f50ab7400a5501498",
+    "sym_c7c9b0c43c482107a823db6b"
+  ],
+  "acceptance_scope": "Same-run HeroReturn203 associations: Playing2 accompanies visible playback; Stopping3 is read back in the joint terminal input; ordinary Retired4 follows provider clearing and precedes Orbit. These are named-value lifecycle associations, not three independent interventions or autonomous commands.",
+  "result": "cinematic203-result028.json",
+  "result_sha256": "86ade159c59cf11332f964f805d00cf1246415f4153c2e3e60826ffb3f3977e3",
+  "manifest": "cinematic203-manifest028.json",
+  "manifest_sha256": "c60c7049f42048c2279a8c2de71927e44ee43730d6516a5b84d26189b4ba113c",
+  "runtime_associations": [
+    "environment::runtime.CinematicPhase.heroes_return203_lifecycle_associations"
+  ],
+  "joint_companion_not_promoted": {
+    "source_id": "sym_26cf74f1230175a765f73203",
+    "field": "CinematicSensorState.Unknown08",
+    "values": [
+      true,
+      false
+    ]
+  },
+  "limits": [
+    "No independent sufficiency/necessity of Phase alone or Unknown08 alone. Unknown08 remains unresolved and is not renamed or assigned a standalone verified status.",
+    "No autonomous opcode3 stop command, universal cinematic behavior, method9 invocation, pending/drain duration, audio, frame-exact latency, child-finish timing or graphic-quality conclusion.",
+    "No new acceptance for Idle, Source, Team, Unknown09, activation units, participant-vector meaning or any held sibling/alias.",
+    "No A2 movie replay, earned completion/reward or whole-message equality claim."
+  ],
+  "owner_integration": "Exact named canonical rows and actual028 runtime contexts only. Prior ten runtime records are preserved; Unknown08 remains excluded standalone. No new ledger row or sibling/alias promotion."
+}

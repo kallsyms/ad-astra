@@ -1,0 +1,180 @@
+"""Private read-only PINE observer for the qualified US 1.24 trial.
+
+Run inside the owned client with /run/tools available. No writes or inputs.
+The selected-account route is reconstructed from 00335124/001d585c/00273e04.
+Member8's descriptor embeds current decoded values at+D8: typed virtual getter
+01049AEC copies its seed at descriptor+120 to record+48. Descriptor base alone
+is not the activity record. The queued value at+170 is retained separately.
+"""
+
+import argparse
+import json
+from pathlib import Path
+import sys
+import time
+
+sys.path.insert(0, "/run/tools")
+
+from rpcs3_assist_probe import process_identity
+from rpcs3_memory import pose_snapshot
+from rpcs3ctl import PineClient
+
+
+UUID = "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+OPCODES = {
+    0x00335154: 0x8084C79C,
+    0x003351D8: 0x80630550,
+    0x001D5860: 0x546304FE,
+    0x001D5868: 0x80A4000C,
+    0x001D5870: 0x80840008,
+    0x00273E24: 0x80630DF4,
+    0x001D9010: 0x80630008,
+    0x00905D74: 0x807F0000,
+    0x00905DA8: 0x281C0006,
+    0x01049B64: 0x80630120,
+    0x01049B68: 0x90650048,
+    0x01049BFC: 0x90850120,
+}
+
+
+def pointer(value):
+    if not 0x10000 <= value < 0x70000000 or value % 4:
+        raise RuntimeError("pointer outside the qualified guest range")
+    return value
+
+
+def signed(value, bits):
+    return value - (1 << bits) if value & (1 << (bits - 1)) else value
+
+
+def observe():
+    client = PineClient(28012)
+    process = list(process_identity())
+    if (
+        client.status()["status"] != "running"
+        or client.query_string("uuid") != UUID
+        or client.query_string("id") != "NPUB31202"
+        or client.query_string("game-version") != "01.24"
+    ):
+        raise RuntimeError("qualified game identity is absent")
+    if client.read_many([("read32", a) for a in OPCODES]) != list(OPCODES.values()):
+        raise RuntimeError("native consumer opcode guard changed")
+
+    addresses = (0x01ABC8A4, 0x01ABC79C, 0x01A20B78, 0x01A20B7C, 0x018BF56C)
+    roots = client.read_many([("read32", a) for a in addresses])
+    manager, mapping, table, stride, container = roots
+    for value in (manager, mapping, table, container):
+        pointer(value)
+    if not 0x100 <= stride < 0x20000 or stride % 4:
+        raise RuntimeError("selected-account table stride changed")
+    indexes = client.read_many([("read32", mapping + i * 4) for i in range(4)])
+
+    receivers = []
+    receiver_handles = []
+    for role, index in enumerate(indexes):
+        if index == 0xFFFFFFFF:
+            continue
+        if index >= 32:
+            raise RuntimeError("activity slot index outside the observed capacity")
+        handle_address = manager + index * 0x170 + 0x550
+        handle = client.read("read32", handle_address)
+        if handle == 0xFFFFFFFF:
+            continue
+        selected = pointer(table + (handle & 0x1FFF) * stride)
+        ready = client.read("read16", selected + 0x128)
+        wrapper = client.read("read32", selected + 0xDF4)
+        if not wrapper:
+            continue
+        core = pointer(client.read("read32", pointer(wrapper) + 8))
+        valid = client.read("read8", core + 0x50A8)
+        if valid not in (0, 1):
+            raise RuntimeError("invalid retained S01 validity byte")
+        receiver_handles.append((handle_address, handle))
+        receivers.append({
+            "role": role,
+            "slot_index": index,
+            "selected_handle": handle,
+            "selected_account": selected,
+            "global_ready": bool(ready & 0x40),
+            "wrapper": wrapper,
+            "core": core,
+            "global_valid": valid,
+            "worldserver_time_raw_u64": client.read("read64", core + 0x55D0) if valid else None,
+            "active_activity_index": signed(client.read("read16", core + 0x56D8), 16) if valid else None,
+        })
+
+    controllers = []
+    slots = client.read_many([("read32", container + i * 4) for i in range(6)])
+    for slot, controller in enumerate(slots):
+        if not controller:
+            continue
+        pointer(controller)
+        mode, valid, offset, identifier = client.read_many([
+            ("read32", controller + 0x8468),
+            ("read8", controller + 0x9018),
+            ("read64", controller + 0x9020),
+            ("read32", controller + 0x9028),
+        ])
+        if mode > 10 or valid not in (0, 1):
+            raise RuntimeError("invalid world-controller mode or clock flag")
+        row = {
+            "slot": slot,
+            "pointer": controller,
+            "mode": mode,
+            "native_identifier": signed(identifier, 32),
+            "clock_offset_valid": valid,
+            "clock_offset_raw_u64": offset,
+            "clock_offset_signed_ms": signed(offset, 64),
+        }
+        if mode in (6, 7, 8, 9):
+            descriptor = pointer(client.read("read32", controller + 0x6708 + 0x1CF0 + 8 * 4))
+            vtable = pointer(client.read("read32", descriptor))
+            getter_opd = pointer(client.read("read32", vtable + 0x24))
+            if client.read("read32", getter_opd) != 0x01049AEC:
+                raise RuntimeError("activity member8 uses a different typed getter")
+            row.update({
+                "member8_descriptor": descriptor,
+                "member8_valid": bool(client.read("read8", descriptor + 0xD0) & 1),
+                "activity_index": signed(client.read("read16", descriptor + 0xDA), 16),
+                "activity_nonce": client.read("read64", descriptor + 0x110),
+                "instance_id": client.read("read64", descriptor + 0x118),
+                "current_random_seed_u32": client.read("read32", descriptor + 0x120),
+                "queued_random_seed_u32": client.read("read32", descriptor + 0x170),
+            })
+        controllers.append(row)
+
+    ready = client.read("read8", 0x01A1D670)
+    if ready not in (0, 1):
+        raise RuntimeError("invalid cached native-clock flag")
+    current = client.read("read64", 0x01A1D678) if ready else None
+    pose = pose_snapshot(client)
+    if client.read_many([("read32", a) for a in addresses]) != roots:
+        raise RuntimeError("native roots changed during observation")
+    if client.read_many([("read32", a) for a, _ in receiver_handles]) != [h for _, h in receiver_handles]:
+        raise RuntimeError("selected-account handle changed during observation")
+    if list(process_identity()) != process or client.query_string("uuid") != UUID:
+        raise RuntimeError("game process changed during observation")
+    return {
+        "wall_timestamp_for_evidence_order_only": time.time(),
+        "process": process,
+        "uuid": UUID,
+        "receivers": receivers,
+        "controllers": controllers,
+        "cached_clock_ready": ready,
+        "current_native_clock_ms": current,
+        "current_clock_source": "cached_native" if ready else "fallback_thread_local_unobserved",
+        "pose": pose,
+        "writes": 0,
+        "inputs_sent": 0,
+    }
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    arguments = parser.parse_args()
+    result = observe()
+    with arguments.output.open("x") as output:
+        json.dump(result, output, indent=2)
+        output.write("\n")
+    print(json.dumps(result))

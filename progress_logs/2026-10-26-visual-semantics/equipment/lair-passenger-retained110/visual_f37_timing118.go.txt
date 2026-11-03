@@ -1,0 +1,289 @@
+package bap
+
+// One literal owned request releases an existing whole authored outbox command.
+// It is a disclosed test timing control, not a new mission event or F37 value.
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+type f37TimingScope struct {
+	session         *Session
+	core            *selectedAccountCore
+	generation      uint64
+	join            SelectedAccountJoin
+	until           time.Time
+	writerDeadlines map[string]time.Time // Activity lock; each command binds once.
+}
+
+type f37WriterGuard struct {
+	scope    f37TimingScope
+	deadline time.Time // Immutable across queueing, recovery and frozen retries.
+}
+
+func f37ReadyLocked(s *Session, core *selectedAccountCore) error {
+	if !f37OwnedPeer(s) || s.authenticatedAccountID != "local-account" || s.closed.Load() ||
+		s.selectedCore != core || !s.selectedCoreOwned || s.resourceJoin == nil ||
+		s.resourceJoinRole != SelectedAccountPrimaryStream || s.resourceJoinGeneration == 0 ||
+		s.activity == nil || s.activity.id != f37Instance || s.activity.owner != f37Owner ||
+		core == nil || core.PeerWithdrawn || !core.ClientSceneInitialized ||
+		core.Role != SelectedAccountPrimaryStream || core.Selection != devilsLairActivity ||
+		core.Join.Identity.AccountKey != 0x4000000007BAD13F || core.Join.Identity.CharacterKey != 0x200000000EF35EC8 ||
+		s.resourceJoin.Identity != core.Join.Identity || s.resourceJoin.ServiceToken != core.Join.ServiceToken ||
+		!core.Published || core.Story == nil || !core.Story.Started ||
+		core.Publication.loadPending() || core.Load.GoalPhase != 0 {
+		return fmt.Errorf("F37 admitted primary owner/readiness differs")
+	}
+	wire := s.restorationWire()
+	if wire.current == nil || wire.current.Index != 16 || wire.current.Hash != devilsSceneIdentities["blast"].hash ||
+		wire.pendingScene != nil || wire.handoff && !wire.purgeReceived {
+		return fmt.Errorf("F37 settled owned Blast16 required")
+	}
+	clock, world := core.publicationGameplayClock()
+	if !clock.started || clock.stopped || world == 0 || clock.worldID != world {
+		return fmt.Errorf("F37 active publication world required")
+	}
+	return nil
+}
+
+func (g f37WriterGuard) validateStoryPublication(s *Session, core *selectedAccountCore) error {
+	if s == nil || core == nil || g.scope.session == nil || g.scope.core == nil {
+		return fmt.Errorf("F37 publication admission absent")
+	}
+	if time.Now().After(g.deadline) || time.Now().After(g.scope.until) {
+		return context.DeadlineExceeded
+	}
+	if s != g.scope.session || core != g.scope.core || s.resourceJoinGeneration != g.scope.generation ||
+		core.Join.Identity != g.scope.join.Identity || core.Join.ServiceToken != g.scope.join.ServiceToken {
+		return fmt.Errorf("F37 immutable publication admission differs")
+	}
+	if err := f37ReadyLocked(s, core); err != nil {
+		return err
+	}
+	ctx, cancel := context.WithDeadline(context.Background(), g.deadline)
+	defer cancel()
+	store, err := s.server.Store.WithAccount(ctx, "local-account")
+	if err != nil {
+		return err
+	}
+	account, err := store.CurrentAccount(ctx)
+	if err != nil {
+		return err
+	}
+	if account.ID != "local-account" || account.SelectedCharacterID != "titan-light8" {
+		return fmt.Errorf("F37 current selected DB character differs")
+	}
+	if !time.Now().Before(g.deadline) {
+		return context.DeadlineExceeded
+	}
+	return nil
+}
+
+var errF37ViewHeld = fmt.Errorf("%w: F37 original Walker command held for owned view", errStoryStreamPending)
+
+// Permit ordinary native player/input handling while this test command waits.
+// The outbox entry is not delivered or removed, and other errors retain their meaning.
+func f37DeferredDrainResult(a *activityInstance, err error) error {
+	if !errors.Is(err, errF37ViewHeld) || !f37Enabled() || a == nil || a.id != f37Instance || a.game == nil || a.f37Timing != nil {
+		return err
+	}
+	snapshot := a.game.Snapshot()
+	if snapshot.State["phase"] != "walker" || snapshot.State["scene"] != "blast" || snapshot.State["sceneEpoch"] != float64(2) || len(snapshot.Pending) != 1 {
+		return err
+	}
+	command := snapshot.Pending[0]
+	if command.ID != "strike/arrival/blast/2/0" || command.Type != "encounter.activate" || command.Objective != "devils_lair_walker" {
+		return err
+	}
+	return nil
+}
+
+func f37GateCommand(a *activityInstance, command game.Command) error {
+	if !f37Enabled() || a.id != f37Instance {
+		return nil
+	}
+	switch command.Type {
+	case "activity.complete", "activity.results", "activity.xp", "strike.quest.credit":
+		return fmt.Errorf("F37 observation cannot award or complete gameplay")
+	}
+	if command.Type == "encounter.activate" && command.Objective == "devils_lair_walker" && a.f37Timing == nil {
+		return errF37ViewHeld
+	}
+	return nil
+}
+
+func f37GuardCommands(ctx context.Context, a *activityInstance, id string, commands []storySensorCommand) ([]storySensorCommand, error) {
+	if !f37Enabled() || a.id != f37Instance || a.f37Timing == nil {
+		return commands, nil
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	if value, ok := ctx.Deadline(); ok && value.Before(deadline) {
+		deadline = value
+	}
+	if a.f37Timing.until.Before(deadline) {
+		deadline = a.f37Timing.until
+	}
+	if old, exists := a.f37Timing.writerDeadlines[id]; exists {
+		deadline = old
+	} else {
+		if len(a.f37Timing.writerDeadlines) >= 32 {
+			return nil, fmt.Errorf("F37 finite command count exceeded")
+		}
+		a.f37Timing.writerDeadlines[id] = deadline
+	}
+	guard := f37WriterGuard{scope: *a.f37Timing, deadline: deadline}
+	out := append([]storySensorCommand(nil), commands...)
+	for index := range out {
+		out[index].PublicationGuard = guard
+	}
+	return out, nil
+}
+
+type f37BeginRequest struct {
+	CaseID         string `json:"case_id"`
+	SessionID      string `json:"expected_session_id"`
+	DeadlineMillis int64  `json:"deadline_unix_milli"`
+}
+
+// Caller holds the activity lock; no game mutex is held here.
+func f37Begin(ctx context.Context, a *activityInstance, s *Session, request f37BeginRequest) error {
+	if a == nil || a.game == nil || s == nil || a.id != f37Instance || a.f37Timing != nil || request.CaseID != "F37-WALKER-ENTRY111" || request.SessionID != s.id {
+		return fmt.Errorf("F37 exact one-shot request/admission required")
+	}
+	now := time.Now()
+	until := time.UnixMilli(request.DeadlineMillis)
+	if !until.After(now) || until.After(now.Add(90*time.Second)) {
+		return fmt.Errorf("F37 bounded observation deadline required")
+	}
+	state := a.game.Snapshot()
+	if state.State["phase"] != "walker" || state.State["sceneEpoch"] != float64(2) ||
+		len(state.Pending) == 0 || state.Pending[0].Type != "encounter.activate" || state.Pending[0].Objective != "devils_lair_walker" {
+		return fmt.Errorf("F37 real local Blast admission and held original command required")
+	}
+	s.mu.Lock()
+	if s.activity != a {
+		s.mu.Unlock()
+		return fmt.Errorf("F37 activity admission changed")
+	}
+	if err := f37ReadyLocked(s, s.selectedCore); err != nil {
+		s.mu.Unlock()
+		return err
+	}
+	a.f37Timing = &f37TimingScope{session: s, core: s.selectedCore, generation: s.resourceJoinGeneration,
+		join: *s.resourceJoin, until: until, writerDeadlines: make(map[string]time.Time)}
+	s.mu.Unlock()
+	return a.drain(ctx)
+}
+
+func (s *Server) watchF37Timing(ctx context.Context) {
+	if !f37Enabled() || s.Role != "main" || s.Registry == nil {
+		return
+	}
+	const root = "/run/f37"
+	if err := os.MkdirAll(root, 0700); err != nil {
+		return
+	}
+	ticker := time.NewTicker(200 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+		}
+		s.Registry.mu.RLock()
+		var candidates []*Session
+		for _, target := range s.Registry.sessions {
+			if target.role == "activity" && target.authenticatedAccountID == "local-account" {
+				candidates = append(candidates, target)
+			}
+		}
+		s.Registry.mu.RUnlock()
+		var target *Session
+		for _, candidate := range candidates {
+			candidate.mu.Lock()
+			core := candidate.selectedCore
+			err := f37ReadyLocked(candidate, core)
+			candidate.mu.Unlock()
+			if err == nil {
+				if target != nil {
+					target = nil
+					break
+				}
+				target = candidate
+			}
+		}
+		if target == nil {
+			continue
+		}
+		target.mu.Lock()
+		activity := target.activity
+		target.mu.Unlock()
+		if activity == nil {
+			continue
+		}
+		activity.mu.Lock()
+		state := activity.game.Snapshot()
+		held := activity.f37Timing == nil && state.State["phase"] == "walker" &&
+			state.State["sceneEpoch"] == float64(2) && len(state.Pending) > 0 &&
+			state.Pending[0].Type == "encounter.activate" && state.Pending[0].Objective == "devils_lair_walker"
+		activity.mu.Unlock()
+		if !held {
+			continue
+		}
+		status, _ := json.Marshal(map[string]any{"ready": true, "session_id": target.id, "instance_id": f37Instance, "character": "200000000ef35ec8"})
+		_ = os.WriteFile(filepath.Join(root, "status.tmp"), status, 0600)
+		_ = os.Rename(filepath.Join(root, "status.tmp"), filepath.Join(root, "status.json"))
+		raw, err := os.ReadFile(filepath.Join(root, "begin.json"))
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil || len(raw) > 2048 {
+			return
+		}
+		var request f37BeginRequest
+		decoder := json.NewDecoder(bytes.NewReader(raw))
+		decoder.DisallowUnknownFields()
+		err = decoder.Decode(&request)
+		if err == nil {
+			var trailing any
+			if next := decoder.Decode(&trailing); next != io.EOF {
+				err = fmt.Errorf("F37 one complete request object required")
+			}
+		}
+		if err == nil {
+			deadline := time.Now().Add(5 * time.Second)
+			if requested := time.UnixMilli(request.DeadlineMillis); requested.Before(deadline) {
+				deadline = requested
+			}
+			attempt, cancel := context.WithDeadline(ctx, deadline)
+			target.mu.Lock()
+			a := target.activity
+			target.mu.Unlock()
+			if a == nil {
+				err = fmt.Errorf("F37 activity disappeared")
+			} else {
+				a.mu.Lock()
+				err = f37Begin(attempt, a, target, request)
+				a.mu.Unlock()
+			}
+			cancel()
+		}
+		result := map[string]any{"case_id": request.CaseID, "session_id": target.id, "success": err == nil, "whole_existing_authored_command": true}
+		if err != nil {
+			result["error"] = err.Error()
+		}
+		body, _ := json.MarshalIndent(result, "", "  ")
+		_ = os.WriteFile(filepath.Join(root, "begin-result.json"), append(body, '\n'), 0600)
+		return // One request only; no implicit rearm/renewal after refusal.
+	}
+}

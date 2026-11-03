@@ -1,0 +1,66 @@
+{
+  "id": "saber-scalar-private-input003-deadline",
+  "base_stage": "/tmp/d1-presentation-resource-details032/production073",
+  "base_manifest_sha256": "c85e3770fc7cb1ffaa615560a868b69843b910ee82a1a5d7c5330c4fd79abedd",
+  "source_digest": "22dee142f27bc8e1b919d5cc115fdf143ed9781be8d8560cd08e7e5f77647286",
+  "digest_preimage_files": [
+    {
+      "path": "server.go",
+      "sha256": "3b1ba4bdbe1c9d87f20937ec8b14354adc3fad43142f404ad24c3ef411afca01"
+    },
+    {
+      "path": "visual_saber_scalar_fixture.go",
+      "sha256": "e802c6fbc48e0f677466930923b9c8a368e102814156332f8459bcf9885aea8b"
+    },
+    {
+      "path": "visual_saber_scalar_fixture_test.go",
+      "sha256": "a2b5b9f11ea1d50aab28337abaebfeee722f7a1cd57422b8eaf3ec2d70bb6431"
+    },
+    {
+      "path": "visual_saber_scalar_publisher.go",
+      "sha256": "0f9a3c0838f542550a8de2d462f1967582965ecf509f8e528a243b6496c4be49"
+    },
+    {
+      "path": "visual_semantics_probe_fixture.go",
+      "sha256": "62f3b6fddd9dc80afbaefd19261b83275fa7643acfbaa1d01be30bd186edbadd"
+    }
+  ],
+  "files": [
+    {
+      "path": "server.go",
+      "stage_path": "/tmp/d1-saber-scalar002/input002/server.go",
+      "bytes": 76029,
+      "sha256": "3b1ba4bdbe1c9d87f20937ec8b14354adc3fad43142f404ad24c3ef411afca01"
+    },
+    {
+      "path": "visual_saber_scalar_fixture.go",
+      "stage_path": "/tmp/d1-saber-scalar002/input003/visual_saber_scalar_fixture.go",
+      "bytes": 5180,
+      "sha256": "e802c6fbc48e0f677466930923b9c8a368e102814156332f8459bcf9885aea8b"
+    },
+    {
+      "path": "visual_saber_scalar_fixture_test.go",
+      "stage_path": "/tmp/d1-saber-scalar002/input003/visual_saber_scalar_fixture_test.go",
+      "bytes": 13519,
+      "sha256": "a2b5b9f11ea1d50aab28337abaebfeee722f7a1cd57422b8eaf3ec2d70bb6431"
+    },
+    {
+      "path": "visual_saber_scalar_publisher.go",
+      "stage_path": "/tmp/d1-saber-scalar002/input003/visual_saber_scalar_publisher.go",
+      "bytes": 8859,
+      "sha256": "0f9a3c0838f542550a8de2d462f1967582965ecf509f8e528a243b6496c4be49"
+    },
+    {
+      "path": "visual_semantics_probe_fixture.go",
+      "stage_path": "/tmp/d1-saber-scalar002/input003/visual_semantics_probe_fixture.go",
+      "bytes": 18626,
+      "sha256": "d4f29a265cf90b20586b1d1fa71ce34b3e203e763c4702607347efbf495de2e8"
+    }
+  ],
+  "frozen_source_db": {
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/crota-toggle001/server/frozen-name-aligned007.sqlite",
+    "sha256": "d87aaaa28a47f3ebda2b60d6d00ef089643f119f69d530f300168e0b63aaa93b"
+  },
+  "change": "Private immutable effective deadline=min(request deadline,existing5s budget) retained in existing guard/receipt across projector/queued writer/frozen recovery; same context deadline; actual expired frozen-batch regression.",
+  "no_production_or_runtime_change": true
+}

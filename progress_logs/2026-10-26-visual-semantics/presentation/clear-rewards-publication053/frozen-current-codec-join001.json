@@ -1,0 +1,9 @@
+{
+  "path": "/tmp/d1-visual-semantics-20261026/presentation-rewards-v3-source/v2/internal/bap/activity_scoreboard.go",
+  "file_sha256": "29e6c5e138dbc3694757608337639ef60159e9a11d21611bb9b6f031610c14f8",
+  "reward_encoder_block": "\t\t\tw.WriteBit(p.ClearRewards || p.Rewards != nil)\n\t\t\tif p.Rewards != nil {\n\t\t\t\tif err := writeMissionRewardItems(&w, *p.Rewards); err != nil {\n\t\t\t\t\treturn initialSensorRecord{}, err\n\t\t\t\t}\n\t\t\t} else if p.ClearRewards {\n\t\t\t\tw.WriteUint(0, 3)\n\t\t\t}",
+  "block_sha256": "8176414af1f81239827116037916af8524e2f586ad8559a4833eab72c11ff333",
+  "current_file": "v2/internal/bap/activity_scoreboard.go",
+  "current_file_sha256": "97ed68b8480b72fe70cf8c396c94db11943a4382b0a20bc87ce87c5397af41f8",
+  "exact_reward_encoder_block_equal": true
+}

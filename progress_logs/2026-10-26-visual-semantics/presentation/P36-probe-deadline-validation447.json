@@ -1,0 +1,113 @@
+{
+  "id": "P36-probe-deadline-validation447",
+  "created_unix": 1793562468.8342454,
+  "status": "PASS exact private template focused/staticcheck only",
+  "source_root": "/tmp/d1-probe-deadline438/plain440",
+  "base_manifest": {
+    "path": "/tmp/d1-director-peer-setup-neutral333/effective-source339.json",
+    "bytes": 464144,
+    "sha256": "788c5128051dd30b12132300765d9a8229e38132694a4cd5caf73f0dd18f3dac"
+  },
+  "all_base_files_rechecked": 2566,
+  "base_mismatches": [],
+  "selected": [
+    {
+      "path": "/tmp/d1-probe-deadline438/plain440/v2/internal/bap/server.go",
+      "bytes": 76024,
+      "sha256": "6fbe563010c2b1346084b5918ce250b8c23486759b7c433e27817571caa82e08"
+    },
+    {
+      "path": "/tmp/d1-probe-deadline438/plain440/v2/internal/bap/visual_semantics_probe_fixture.go",
+      "bytes": 18289,
+      "sha256": "01104653336b8d2076628444b392c351f406e9a86a62c1a47ba30f0e8ad6f707"
+    },
+    {
+      "path": "/tmp/d1-probe-deadline438/plain440/v2/internal/bap/visual_semantics_probe_fixture_test.go",
+      "bytes": 8627,
+      "sha256": "7cbb9fe655886a1a95cf4ec4b08191b8c1d9ecad4cc657d1b2da37f849d3d5f9"
+    }
+  ],
+  "template_inputs": [
+    {
+      "path": "/tmp/d1-probe-deadline438/input/visual_semantics_probe.go.tmpl",
+      "bytes": 18232,
+      "sha256": "9e6e974d4b77eab3c77af795127fbdf94934ff8b055e9bd33f693dac359042fe"
+    },
+    {
+      "path": "/tmp/d1-probe-deadline438/input/visual_semantics_probe_test.go.tmpl",
+      "bytes": 8615,
+      "sha256": "90cb6282d0e61dc8a662c5919308cc04a255605d8fb2b62c5f52a7d503da97bf"
+    },
+    {
+      "path": "/tmp/d1-probe-deadline438/input/visual_semantics_probe.py",
+      "bytes": 3676,
+      "sha256": "3b12221171d75ac63d1bb74cf204d47ac34e23e9440be85e316922426beb5a71"
+    },
+    {
+      "path": "/tmp/d1-probe-deadline438/input/P36-probe-deadline446.diff",
+      "bytes": 8561,
+      "sha256": "7acde747ffa836c1f988e5f43d921d2a222457fcb7df4be3fab1ad7e83ab06bc"
+    },
+    {
+      "path": "/tmp/d1-probe-deadline438/input/P36-probe-deadline-source446.json",
+      "bytes": 2056,
+      "sha256": "136e5910348016cd6d05128d6c837430a7ec77a717de75080a97659ae97ef657"
+    }
+  ],
+  "focused": {
+    "argv": [
+      "go",
+      "test",
+      "-json",
+      "-timeout=3m",
+      "./v2/internal/bap",
+      "-run",
+      "^TestVisualProbe"
+    ],
+    "cwd": "/tmp/d1-probe-deadline438/plain440",
+    "env": {
+      "GOMAXPROCS": "2",
+      "GOFLAGS": "-p=2"
+    },
+    "exit": 0,
+    "top_pass": 7,
+    "all_test_pass": 13,
+    "log": {
+      "path": "/tmp/d1-probe-deadline438/focused442.jsonl",
+      "bytes": 12421,
+      "sha256": "4a06b0c95d85fe79d41d0789a5028f9848e5079fe57e231af0a9e3d28afb2c36"
+    }
+  },
+  "staticcheck": {
+    "argv": [
+      "/home/nickgregory/.cache/go-build/75/754ae9c0a4a235b017a64858b0294b30854c885ff23f739c7a1a57f619c90a6c-d/staticcheck",
+      "./v2/internal/bap"
+    ],
+    "version": "0.8.1",
+    "cwd": "/tmp/d1-probe-deadline438/plain440",
+    "env": {
+      "GOMAXPROCS": "2",
+      "GOFLAGS": "-p=2"
+    },
+    "exit": 0,
+    "log": {
+      "path": "/tmp/d1-probe-deadline438/staticcheck442.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "retained_failures": [
+    {
+      "path": "/tmp/d1-probe-deadline438/focused440.jsonl",
+      "bytes": 12673,
+      "sha256": "e6c3644c0d2fc6ee9abe0b8caf55078590467492e2ee0418f6c86643b9fa9149"
+    },
+    {
+      "path": "/tmp/d1-probe-deadline438/focused441.jsonl",
+      "bytes": 1810,
+      "sha256": "3362f6bd2da4a846c1e1027554b3a54005958f4c227ece740048bd2ee65f0fc7"
+    }
+  ],
+  "test_amendment": "First short-deadline fixture expired during cold content/catalogue preparation before queue (441 diagnostic exposed1.32s early guard refusal;440 merely waited for absentqueue).442 first delivers one ordinary positive control through same realprojector, then arms the1s absolute request deadline and delays its actually queued frame. This test-only correction retains implementation bytes and makes queued/frozen-refusal behavior explicit.",
+  "input_provenance": "installed440 fixturetest pin is historical initialtest; selected above is finalexecuted442. RuntimeF5private366 remains separate. No server build or new native."
+}

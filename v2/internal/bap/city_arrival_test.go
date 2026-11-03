@@ -29,7 +29,9 @@ func TestCityCinematicOwnershipAndOrdering(t *testing.T) {
 	if changed, _ := state.incident(core, IncidentCinematicRetired, event); changed {
 		t.Fatal("retired before command")
 	}
-	state.Movies[0].Phase = CinematicPlaying
+	state.Movies[0].Revision = cinematicStartRevision
+	state.Movies[0].Unknown08 = true
+	core.setCinematicLifecycle(state.Keys[0], cinematicPlaying)
 	if changed, _ := state.incident(core, IncidentCinematicRetired, event); changed {
 		t.Fatal("retired before started observation")
 	}
@@ -83,7 +85,7 @@ func TestCityFlyInWaitsForCurrentLoadAndAcknowledgement(t *testing.T) {
 	}
 	core.Load.GoalPhase = 0
 	state.advance(core, false)
-	if state.Movies[1].Phase != CinematicIdle {
+	if state.Movies[1].Revision != cinematicInitialRevision {
 		t.Fatal("started before client acknowledgement")
 	}
 	core.Publication.pending.load = &selectedAccountLoadTransition{after: core.Load}
@@ -95,13 +97,13 @@ func TestCityFlyInWaitsForCurrentLoadAndAcknowledgement(t *testing.T) {
 		t.Fatal("did not start ready scene", err)
 	}
 	state.advance(core, true)
-	if state.Movies[1].Phase != CinematicPlaying {
+	if state.Movies[1].Revision != cinematicStartRevision {
 		t.Fatal("repeated acknowledgement changed pending movie")
 	}
 	if _, err := core.destinationSensorSnapshot(26, false); err != nil {
 		t.Fatal(err)
 	}
-	if state.Movies[1].Phase != CinematicPlaying {
+	if state.Movies[1].Revision != cinematicStartRevision {
 		t.Fatal("refresh lost pending cinematic")
 	}
 	event := cityEventForTest(core, 1, 17)

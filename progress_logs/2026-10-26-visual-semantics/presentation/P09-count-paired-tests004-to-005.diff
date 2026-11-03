@@ -1,0 +1,13 @@
+--- P09-count-paired-tests004.go.txt
++++ P09-count-paired-tests005.go.txt
+@@ -341,8 +341,8 @@
+ 	}
+ 	original, _ := json.Marshal(s.selectedCore.MissionAuthority[visualCountKey])
+ 	request.Action, request.Field, request.Value = "arm", "/ObjectiveCount", json.RawMessage("1")
+-	replacement := &activityInstance{id: a.id, kind: a.kind}
+-	if _, err := visualCountApply(t, fixture, replacement, s, request); err == nil {
++	replacement := &activityInstance{id: a.id, kind: a.kind, publicEvents: a.publicEvents}
++	if _, err := visualCountApply(t, fixture, replacement, s, request); err == nil || err.Error() != "Count action follows a different activity lifetime" {
+ 		t.Fatal("same core/wire and same string ID must not authorize a different activity pointer")
+ 	}
+ 	visualCountSnapshotEquals(t, s, original)

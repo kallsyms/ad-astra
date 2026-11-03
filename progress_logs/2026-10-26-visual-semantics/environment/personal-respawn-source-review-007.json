@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "status": "source-qualified default/override ordering; no new runtime result",
+  "time": 1793202907.394328,
+  "canonical_target": "environment::ENV.FIELD.ActivityVariableValue.Real",
+  "source_id": "sym_9ece03a97abc0b07cc9294d0",
+  "key": "1f8692de",
+  "runtime_schema": "8080000f",
+  "source_elf": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf",
+    "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8"
+  },
+  "exact_edges": [
+    {
+      "from": "00213e58 / interface virtual+1c",
+      "to": "singleton01897c80 -> module01acc25c+0c / vtable013eca48+1c / OPD0185d558 ->0057c174",
+      "meaning": "returns effective map read32(01acc260), then key lookup00286404"
+    },
+    {
+      "from": "003ad704",
+      "to": "00395040 selected configuration; config+b4 initializers, then config+1c normal float and+20 other float",
+      "meaning": "003ad7f0 reads constant1f8692de;003ad804 stores config+1c float and003ad80c merges typed Real"
+    },
+    {
+      "from": "003ad840..003ad860",
+      "to": "simulation state+125c count /+1260 stride18 entries",
+      "meaning": "later typed map merge; offsets match S01 mirror base+11f8 (count+64, entry+68). Full C2A/S01 source values and descriptor offsets corroborate this boundary."
+    },
+    {
+      "from": "00286404 /002863c4 /002863e4",
+      "to": "typed map count, stride18, key+0/schema+4/payload+8",
+      "meaning": "lookup returns last matching key; typed merge replaces existing key or appends. Source initializer converter002139dc remains separate."
+    },
+    {
+      "from": "00395388",
+      "to": "normal1f8692de before conditional Darkness11fec628 and co-op overrides",
+      "meaning": "fallback0 if lookup misses; no floor/clamp within this exact exported body. Other contexts stay excluded."
+    },
+    {
+      "from": "0071c258..0071c348",
+      "to": "00395388 ->002ba598 seconds-to-ticks ->player+30",
+      "meaning": "death initialization;003ab9c0 subsequently decrements. No already-dead retiming claim."
+    }
+  ],
+  "installed_selected_default": {
+    "node_asset": {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-lair-access-001/80a60d9f_ref-80801915_type-10_subtype-00.bin",
+      "sha256": "9081ce0817fb51efaa5f6c8bcf2fa96bd2864e6768c704f043dc765c0c10ed48"
+    },
+    "node_index": 163,
+    "node_offset": "a448",
+    "node_plus_5c_category": "648999f4",
+    "special_branch": "0046b244: node+10 child offset15670 first wordffffffff; special configuration route not selected by this installed node",
+    "startup_asset": "80b1a06d",
+    "startup_asset_sha256": "f34c3749d4ff9622e9c2aaedd0e49663c2f1bc3f4199369aa513d215e4e8b3ec",
+    "rows": 53,
+    "stride": "c0",
+    "unique_matching_row": 1,
+    "config_offset": "e0",
+    "config_plus_1c_hex": "40a00000",
+    "seconds": 5.0
+  },
+  "limits": [
+    "Baseline006 did not sample live category override words01acbe74/78 or selected handle/offset01acbe7c/80; installed default and observed5 are source-consistent, not a captured live selected-pointer equality.",
+    "The exact S01-update caller of interface+28 rebuild is not yet traced. A future keyed contrast must independently require effective-map readback after each typed publication and before death.",
+    "Later F16/definition modifier merges remain possible; hold scene/lifetime siblings and require exact effective map except this key. No global clamp-absence claim.",
+    "No cached positive-handle resolver is applied to signed asset hash80b1a06d. No property widget identity or exact UI rounding claim is inferred."
+  ],
+  "next_plan": "personal-respawn-key-plan-008.json",
+  "runtime_mutations": 0,
+  "artifacts": [
+    {
+      "path": "personal-respawn-source-007/native-source/counter-decrement.txt",
+      "bytes": 1520,
+      "sha256": "7a15105b7eee3671e3e726cab78122c2d4ff7d5ec3b8b3fafcee5aa4d1c4f30d"
+    },
+    {
+      "path": "personal-respawn-source-007/native-source/death-counter-initializer.txt",
+      "bytes": 5222,
+      "sha256": "194acfd9f4e398d4c36ff413b69d0236354d256b4255a50e7e5130753069cf9b"
+    },
+    {
+      "path": "personal-respawn-source-007/native-source/delay-key-selection.txt",
+      "bytes": 3286,
+      "sha256": "211e277a02d44671f773388f6db8a22b421d382bd64e3527d2dd58c9663581b0"
+    },
+    {
+      "path": "personal-respawn-source-007/native-source/effective-map-key-lookup.txt",
+      "bytes": 721,
+      "sha256": "790218651fa271de215a944cfa65a7f8927404809008e5bffed2dfe14b1d4d8d"
+    },
+    {
+      "path": "personal-respawn-source-007/native-source/effective-map-merge-lookup.txt",
+      "bytes": 1605,
+      "sha256": "0439c44371c230c49dbd85a3d7b8e182e183343241f3d4e5203ed1ad6689f7a3"
+    },
+    {
+      "path": "personal-respawn-source-007/native-source/effective-map-rebuild.txt",
+      "bytes": 10810,
+      "sha256": "ff167eaf4d792f79853b892bdab92483f892633e6983cbdee6ae33cd3529d782"
+    },
+    {
+      "path": "personal-respawn-source-007/native-source/interface-install-caller.txt",
+      "bytes": 433,
+      "sha256": "dbff06fb805a3b888bd91fd8e8e24f504c9a659b5db63c83f48963e9c1136f54"
+    },
+    {
+      "path": "personal-respawn-source-007/native-source/interface-install-get.txt",
+      "bytes": 449,
+      "sha256": "b8dc45018d0df5d8f53210db99e8027a28d06f4c03cfd20bb5381f588e88d374"
+    },
+    {
+      "path": "personal-respawn-source-007/native-source/interface-map-get-rebuild.txt",
+      "bytes": 635,
+      "sha256": "20dfd3b586fa708d0bf04d805db2400a5382c32bafb5d6e2849ccd74a9723438"
+    },
+    {
+      "path": "personal-respawn-source-007/native-source/interface-table.json",
+      "bytes": 4247,
+      "sha256": "77a16c00ebf0317568219bbb6a06be3ca00d634e0de64eec45b1d37e228bf1f1"
+    },
+    {
+      "path": "personal-respawn-source-007/native-source/manifest.json",
+      "bytes": 5192,
+      "sha256": "33ff7215d5f5551e793c2a120ac8a13714d84e4bad9b00582fe20900c2bc9d65"
+    },
+    {
+      "path": "personal-respawn-source-007/native-source/module-constructor.txt",
+      "bytes": 1100,
+      "sha256": "a5a56f9792d4367d478a983d2ca23b8ff3da72823bacfd87d2266e23824ad1fe"
+    },
+    {
+      "path": "personal-respawn-source-007/native-source/node-special-configuration-test.txt",
+      "bytes": 2357,
+      "sha256": "c53fbd7b769bb5c8addb4747b26424f267362a9d563a3af523197e564c06ed96"
+    },
+    {
+      "path": "personal-respawn-source-007/native-source/selected-configuration.txt",
+      "bytes": 10472,
+      "sha256": "2f7a493b99a4274b3feed968b7809b4fa63d23e23ba28d171ffeb55a76b9fe8c"
+    },
+    {
+      "path": "personal-respawn-source-007/native-source/selected-raw-words.json",
+      "bytes": 1253,
+      "sha256": "69c0dece1b4e9baad38e4095393cdd27ede2200e82287b1b776d6668331139b5"
+    },
+    {
+      "path": "personal-respawn-source-007/native-source/selection-before-rebuild.txt",
+      "bytes": 1197,
+      "sha256": "c32c9ce965db1bb59ce5f27c8efb23e13d8c8eee9b8bf954ae1a9c6c6e7257be"
+    },
+    {
+      "path": "personal-respawn-source-007/native-source/simulation-state-getter.txt",
+      "bytes": 251,
+      "sha256": "718972224e45297b61f7ee1326c60aed69dfda44d322016514a0e6f460d9c75d"
+    },
+    {
+      "path": "personal-respawn-source-007/package-receipt.json",
+      "bytes": 3303,
+      "sha256": "fd015e43a7b9c44df62ab046ece8d21373ffa76dedeb43d77994cc9253520dd3"
+    },
+    {
+      "path": "personal-respawn-source-007/selected-restoration-default.json",
+      "bytes": 8230,
+      "sha256": "4b69ffd8a533fa23d76b626600d7a2da0ea80735bc5bcbbb33282628a65edb96"
+    }
+  ]
+}

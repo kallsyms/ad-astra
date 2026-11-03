@@ -1,0 +1,35 @@
+--- visual_semantics_probe_fixture.go.build8
++++ visual_semantics_probe_fixture.go.build9
+@@ -444,6 +444,9 @@
+ 	if request.Action == "restart_actor" {
+ 		return fixture.applyActorRestartLocked(request, activity, session, core, baseline, currentJSON, contextRecord)
+ 	}
++	if request.Action == "set_restriction" || request.Action == "clear_restriction" {
++		return fixture.applyRestrictionLocked(request, activity, session, core, baseline, currentJSON, contextRecord)
++	}
+ 	session.mu.Unlock()
+ 	var desired []byte
+ 	switch request.Action {
+--- mission_respawn_restriction.go.build8
++++ mission_respawn_restriction.go.build9
+@@ -333,8 +333,9 @@
+ 	admitted := core != nil && core.Role == SelectedAccountPrimaryStream && core.Published && core.ClientSceneInitialized &&
+ 		wire.current != nil && wire.current.Index >= 0 && core.managedRespawnRestriction()
+ 	desired := admitted && a.respawnRestrictionDesired(state, core, wire)
++	desired, visualChoice := visualProbeRestrictionDecision(a, core, wire, desired)
+ 	if pending := a.respawnRestriction; pending != nil &&
+-		(!admitted || pending.scope.restricted != desired || pending.scope.validateStoryPublication(s, core) != nil) {
++		(!admitted || pending.scope.restricted != desired || pending.scope.validateStoryPublication(s, core) != nil || visualProbeRestrictionPendingStale(pending, s, core)) {
+ 		pending.batch.receipt.retired.Store(true)
+ 		if pending.owner.snapshot != nil && !pending.owner.snapshot.receipt.written.Load() {
+ 			pending.owner.snapshot.receipt.retired.Store(true)
+@@ -448,6 +449,9 @@
+ 		occurrence: core.PhaseScenes.occurrence, epoch: wire.sensorEpoch, current: *wire.current, restricted: desired}
+ 	receipt := &missionPublicationReceipt{core: core, generation: scope.generation, clock: clock,
+ 		commitStates: committed, guards: []storyPublicationGuard{scope}}
++	if guard := visualProbeRestrictionWriteGuard(visualChoice); guard != nil {
++		receipt.guards = append(receipt.guards, guard)
++	}
+ 	row.missionPublication = receipt
+ 	owner := &storyDeliveryOwner{target: s, core: core, generation: scope.generation, guards: []storyPublicationGuard{scope}}
+ 	a.respawnRestriction = &missionRespawnRestrictionPublication{scope: scope, owner: owner,

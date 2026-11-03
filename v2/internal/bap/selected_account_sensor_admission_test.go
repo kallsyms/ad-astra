@@ -83,7 +83,7 @@ func TestSelectedAccountAdmissionInitializesOnlyOwnedGlobalSensors(t *testing.T)
 				if selection.ActivityType == directorActivityTypeCinematic {
 					playerCount, totalCount = 0, 0
 				}
-				if (*board.Players)[0].Statistics == nil || len(*(*board.Players)[0].Statistics) != playerCount || board.Totals == nil || len(*board.Totals) != totalCount {
+				if (*board.Players)[0].Statistics == nil || len(*(*board.Players)[0].Statistics) != playerCount || board.Unknown43D4 == nil || len(*board.Unknown43D4) != totalCount {
 					t.Fatal("initial scoreboard does not follow authored statistic layout")
 				}
 			} else if len(initial.Records) != 0 {
@@ -136,7 +136,7 @@ func TestSelectedAccountSensorAdmissionRetainsResumedScoreboard(t *testing.T) {
 	}
 	board := initialActivityScoreboard([20]uint64{901}, true)
 	*(*(*board.Players)[0].Statistics)[0] = 17
-	*(*board.Totals)[0] = 17
+	*(*board.Unknown43D4)[0] = 17
 	rewards := []missionRewardItem{{State: RuntimeItemState{Key: 42, RawKind: 123}, Quantity: 2, Kind: 123}}
 	(*board.Players)[0].Rewards = &rewards
 	(*board.Players)[0].ClearRewards = false

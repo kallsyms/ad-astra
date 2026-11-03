@@ -1,0 +1,253 @@
+"""Bounded read-only203 receiver qualification; no guest calls or writes."""
+
+import argparse
+import json
+from pathlib import Path
+import sys
+import time
+
+sys.path.insert(0, "/run/tools")
+from rpcs3_assist_probe import process_identity
+from rpcs3_sensor_catalog import catalog
+from rpcs3ctl import PineClient
+
+
+UUID = "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+FILM_MANAGER = 0x01ACD25C
+CURRENT_MANAGER = 0x01A1DC80
+POOL = 0x01896D50
+CODE = {
+    0x00580AC8: 0x887F0110,
+    0x0042C530: 0x80C30028,
+    0x0042DEF8: 0x80A30028,
+    0x0042AE5C: 0x809F0028,
+    0x00204764: 0x80C30018,
+    0x002596D8: 0x30630020,
+}
+PAIRS = {0x48: 0x01857C20, 0x98: 0x01857C58, 0x1B8: 0x01857CE0}
+
+
+def pointer(value, size=4):
+    if value % 4 or not 0x10000 <= value < 0x70000000 - size:
+        raise RuntimeError(f"unqualified pointer/range {value:08x}+{size:x}")
+    return value
+
+
+def bucket(handle):
+    # Exact srawi/srwi/ori/and sequence used by the selected native readers.
+    # Signed asset references use the extended bucket namespace; they are not
+    # treated as missing or sent through a cached-handle-only mask.
+    signed = handle if handle < 0x80000000 else handle - 0x100000000
+    shifted = signed >> 13
+    mask = ((shifted & 0xFFFFFFFF) >> 18) | 0x3FF
+    return shifted & mask
+
+
+class Resources:
+    def __init__(self, client):
+        self.client = client
+        self.root = pointer(client.read("read32", POOL))
+        self.tables = pointer(client.read("read32", self.root))
+        self.links = []
+
+    def resolve(self, handle):
+        if handle == 0xFFFFFFFF:
+            raise RuntimeError("selected native reference is null")
+        index = bucket(handle)
+        if not 0 <= index <= 0x3FFF:
+            raise RuntimeError("native reference bucket outside qualified bounds")
+        table = pointer(self.tables + index * 64, 64)
+        data, stride, mask = self.client.read_many([
+            ("read32", table + 0x10), ("read32", table + 0x30), ("read32", table + 0x34),
+        ])
+        if not 0 < stride <= 1 << 20:
+            raise RuntimeError("selected native resource has invalid stride")
+        slot = pointer(data + (handle & 0x1FFF) * stride, 12)
+        indirect = self.client.read("read32", slot + 8)
+        resolved = pointer((slot - (indirect & mask)) & 0xFFFFFFFF)
+        self.links.append({"handle": handle, "table": table, "data": data, "stride": stride,
+                           "mask": mask, "slot": slot, "indirect": indirect, "resolved": resolved})
+        return resolved
+
+    def verify(self):
+        if self.client.read_many([("read32", POOL), ("read32", self.root)]) != [self.root, self.tables]:
+            raise RuntimeError("resource roots changed during qualification")
+        for link in self.links:
+            actual = self.client.read_many([
+                ("read32", link["table"] + 0x10), ("read32", link["table"] + 0x30),
+                ("read32", link["table"] + 0x34), ("read32", link["slot"] + 8),
+            ])
+            if actual != [link[key] for key in ("data", "stride", "mask", "indirect")]:
+                raise RuntimeError("selected native resource indirection changed")
+
+
+def check_process(client, expected):
+    if list(process_identity()) != list(expected) or client.query_string("uuid") != UUID or client.status()["status"] != "running":
+        raise RuntimeError("owned process/image lifetime changed")
+    if client.read_many([("read32", address) for address in CODE]) != list(CODE.values()):
+        raise RuntimeError("selected203 instruction words differ from pristine source")
+
+
+def qualify(client, expected_process, activation, evidence=None):
+    evidence = {} if evidence is None else evidence
+    started = time.time()
+    evidence["started"] = started
+    evidence["expected_process"] = list(expected_process)
+    check_process(client, expected_process)
+    current = pointer(client.read("read32", CURRENT_MANAGER), 0x1110)
+    if client.read("read32", current + 0x110C) != 17:
+        raise RuntimeError("native current is not full slice17")
+    loaded = catalog(client)
+    evidence["loaded_catalog"] = loaded
+    matches = [entry for entry in loaded["sensors"] if
+               (entry["key"], entry["variant"], entry["index"]) == ("5c6751f4", 6, 0)]
+    if len(matches) != 1 or matches[0]["auth_schema"] != "8080254d" or matches[0]["initial_pending"]:
+        raise RuntimeError("exact initialized203 F6 resource is not unique")
+    entry = matches[0]
+    evidence["sensor"] = entry
+    f6 = pointer(entry["resource_address"], 0x1E0)
+    resources = Resources(client)
+    evidence["resource_links"] = resources.links
+    resource_base = resources.resolve(entry["resource_handle"])
+    if not 0 <= f6 - resource_base < 1 << 20:
+        raise RuntimeError("F6 catalog resource offset is outside qualified bounds")
+    sensor_handle = client.read("read32", f6 + 0x104)
+    sensor = pointer(resources.resolve(sensor_handle), 0x44)
+    sensor_words = client.read_many([("read32", sensor + offset) for offset in (0, 4, 12)])
+    if sensor != entry["sensor_address"] or sensor_words != [0x5C6751F4, 6 << 24, 0x8080254D] or client.read("read8", sensor + 0x15):
+        raise RuntimeError("F6 catalog/resource/sensor binding changed")
+    definition_handle, definition_offset = client.read_many([("read32", f6), ("read32", f6 + 4)])
+    if definition_offset != 0x220:
+        raise RuntimeError("F6 definition offset differs from the placed source")
+    definition = pointer(resources.resolve(definition_handle) + definition_offset, 0x48)
+    evidence["F6_definition"] = definition
+    if client.read("read32", definition + 0x44) != 0x99E41606:
+        raise RuntimeError("F6 does not name the selected authored film")
+    manager = pointer(client.read("read32", FILM_MANAGER), 0x1354 + 32 * 32)
+    count = client.read("read32", manager + 0x1350)
+    evidence["film_manager"] = manager
+    evidence["film_count"] = count
+    provider_class, table, methods = client.read_many([
+        ("read32", 0x018C0090), ("read32", 0x018C0094), ("read32", 0x018C0098),
+    ])
+    evidence["provider_registry"] = [provider_class, table, methods]
+    if not 0 < count <= 32 or not provider_class or table != 0x01366890 or methods != 38:
+        raise RuntimeError("film manager/provider registry is not initialized as qualified")
+    candidates = []
+    evidence["bounded_entries"] = []
+    for index in range(count):
+        address = manager + 0x1354 + index * 32
+        values = client.read_many([("read32", address + offset) for offset in range(8, 32, 4)])
+        observed = {"entry": address, "raw_words": values}
+        evidence["bounded_entries"].append(observed)
+        component, view_offset, metadata_handle, datum, runtime_offset, native_class = values
+        if view_offset != 25440 or runtime_offset != 0 or native_class != provider_class:
+            continue
+        metadata = resources.resolve(metadata_handle)
+        size, relative = client.read_many([("read32", metadata + 0xC), ("read32", metadata + 0x10)])
+        observed["metadata"] = metadata
+        observed["metadata_count_relative"] = [size, relative]
+        if size != 29 or relative != 0x10:
+            continue
+        pairs = {offset: client.read_many([("read32", metadata + relative + offset), ("read32", metadata + relative + offset + 4)])
+                 for offset in PAIRS}
+        observed["pairs"] = pairs
+        if pairs != {offset: [opd, 0] for offset, opd in PAIRS.items()}:
+            continue
+        receiver = pointer(resources.resolve(datum), 208)
+        source_handle, source_offset = client.read_many([("read32", receiver), ("read32", receiver + 4)])
+        observed["receiver"] = receiver
+        observed["receiver_definition_ref"] = [source_handle, source_offset]
+        source = resources.resolve(source_handle)
+        if source_offset != 25364 or source != resources.resolve(component):
+            continue
+        provider_definition = pointer(source + source_offset, 0x40)
+        if client.read("read32", provider_definition + 0x30) != 0x99E41606:
+            continue
+        candidates.append({"entry": address, "entry_words": values, "metadata": metadata,
+                           "receiver": receiver, "definition": provider_definition, "pairs": pairs,
+                           "receiver_definition_ref": [source_handle, source_offset]})
+    if len(candidates) != 1:
+        raise RuntimeError(f"bounded film-manager entries yield {len(candidates)} exact receivers")
+    selected = candidates[0]
+    receiver, provider_definition = selected["receiver"], selected["definition"]
+    raw = client.read_many([
+        ("read32", f6 + 0x108), ("read32", f6 + 0x10C), ("read8", f6 + 0x110), ("read8", f6 + 0x111),
+        ("read8", f6 + 0x1DC), ("read32", receiver + 0x28), ("read8", receiver + 0x21),
+        ("read8", receiver + 0x22), ("read8", receiver + 0x20), ("read8", provider_definition + 0x34),
+    ])
+    evidence["selected"] = selected
+    evidence["raw_F6_and_provider_words"] = raw
+    if raw[:5] != [activation, 2, 1, 0, 1]:
+        raise RuntimeError("F6/native local playback is not the expected active Playing owner")
+    active, status, pending, mode, flag = raw[5:]
+    signed_status = status if status < 128 else status - 256
+    busy = active != 0xFFFFFFFF or signed_status in (0, 1) or pending != 0
+    if not busy or flag != 0:
+        raise RuntimeError("authored provider lacks an active/pending sensitive baseline")
+    roots = client.read_many([("read32", CURRENT_MANAGER), ("read32", current + 0x110C), ("read32", FILM_MANAGER), ("read32", manager + 0x1350)])
+    if roots != [current, 17, manager, count]:
+        raise RuntimeError("current/film-manager roots changed during qualification")
+    # A stable pool alone does not establish that the selected manager row or
+    # F6 activation still names this playback. Re-read the exact identity words.
+    identity_requests = [("read32", selected["entry"] + offset) for offset in range(8, 32, 4)]
+    identity_requests += [("read32", f6), ("read32", f6 + 4)]
+    identity_requests += [("read32", receiver), ("read32", receiver + 4)]
+    identity_requests += [("read32", selected["metadata"] + 0xC), ("read32", selected["metadata"] + 0x10)]
+    for offset in PAIRS:
+        identity_requests += [("read32", selected["metadata"] + 0x10 + offset),
+                              ("read32", selected["metadata"] + 0x10 + offset + 4)]
+    identity_expected = selected["entry_words"] + [definition_handle, definition_offset]
+    identity_expected += selected["receiver_definition_ref"] + [29, 0x10]
+    for opd in PAIRS.values():
+        identity_expected += [opd, 0]
+    identity_actual = client.read_many(identity_requests)
+    playback_requests = [("read32", f6 + 0x108), ("read32", f6 + 0x10C),
+                         ("read8", f6 + 0x110), ("read8", f6 + 0x111), ("read8", f6 + 0x1DC)]
+    playback_actual = client.read_many(playback_requests)
+    evidence["final_identity_words"] = identity_actual
+    evidence["final_F6_playback_words"] = playback_actual
+    if identity_actual != identity_expected or playback_actual != raw[:5]:
+        raise RuntimeError("selected manager/receiver/metadata or F6 playback identity changed")
+    resources.verify()
+    if client.read("read32", f6 + 0x104) != sensor_handle or client.read_many([("read32", sensor + offset) for offset in (0, 4, 12)]) != sensor_words:
+        raise RuntimeError("exact F6 sensor binding changed after the bounded read")
+    check_process(client, expected_process)
+    return {"status": "qualified-readonly", "started": started, "finished": time.time(),
+            "process": list(expected_process), "uuid": UUID, "current_manager": current, "full_slice": 17,
+            "sensor": entry, "F6_definition": definition, "film_manager": manager, "film_count": count,
+            "selected": selected, "raw_F6_and_provider_words": raw,
+            "predicate_busy": busy, "predicted_branch": "configured-transition" if mode == 0 else "direct-request",
+            "resource_roots": {"root": resources.root, "tables": resources.tables}, "resource_links": resources.links,
+            "limits": ["Source-predicted branch from bounded reads,not execution tracing.",
+                       "PINE batches are not atomic; whole source/owner/Started and original visual gates remain separate.",
+                       "No guest call/write/controller action; no stop/drain/audio or visual effect inferred."]}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pid", type=int, required=True)
+    parser.add_argument("--start", type=int, required=True)
+    parser.add_argument("--activation", type=int, required=True)
+    parser.add_argument("--ipc-port", type=int, default=28012)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if args.output.exists() or not 0 <= args.activation <= 0x7FFFFFFF:
+        raise RuntimeError("fresh output and exact signed activation required")
+    evidence = {}
+    try:
+        result = qualify(PineClient(args.ipc_port), (args.pid, args.start), args.activation, evidence)
+    except Exception as error:
+        result = {"status": "refused-readonly", "error_type": type(error).__name__, "error": str(error),
+                  "finished": time.time(), "bounded_context": evidence}
+        with args.output.open("x") as stream:
+            json.dump(result, stream, indent=2)
+            stream.write("\n")
+        raise SystemExit(2) from error
+    with args.output.open("x") as stream:
+        json.dump(result, stream, indent=2)
+        stream.write("\n")
+
+
+if __name__ == "__main__":
+    main()

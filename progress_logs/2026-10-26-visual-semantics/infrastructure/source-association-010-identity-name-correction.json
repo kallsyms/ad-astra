@@ -1,0 +1,92 @@
+{
+  "correction_id": "infra-source-assoc010-identity-name-reader-correction",
+  "created_utc": "2026-10-27T17:44:35.417827+00:00",
+  "source_id": "sym_2e1f9ade885092b03a42eb8c",
+  "symbol": "Identity.Name",
+  "location": {
+    "file": "v2/internal/worldhost/identity.go",
+    "line": 19,
+    "column": 2,
+    "end_line": 19
+  },
+  "original_proposal": {
+    "path": "inventory/source-association-proposals-010.jsonl",
+    "proposal_id": "infra-source-assoc010-sym_2e1f9ade885092b03a42eb8c",
+    "sha256": "88b4792f36a705cfa1a62beff45af98ffa808fad526d72df7112322cf3d81b44",
+    "classification": "supporting-unused-generated-label",
+    "reason": "NewIdentity generates an ad-astra-prefixed label from its fresh security-ID prefix. Production identifier reads do not consume this field; actual advertisement/UDP identity uses Record and Directory keys. This generated headless label is not the authenticated account, reservation name or ParticipationMember.DisplayName."
+  },
+  "proposed_classification": "lane",
+  "semantic_case_ids": [
+    "presentation::Identity.Name",
+    "environment::ENV.FIELD.SelectedAccountHostState.Name",
+    "environment::ENV.FIELD.SelectedAccountJoinResult.HostTag"
+  ],
+  "reason": "Identity.Name has a concrete production reader. selectedAccountHostState reads s.server.WorldHost.Name (Server.WorldHost is *worldhost.Identity), preserving the generated label when available. HostState.JoinResult copies that string into the128-byte HostTag; JoinResult.Marshal serializes each byte with xor0x80. Ordinary selected-account core and shared-Tower join paths invoke this exact chain. Retain the named native host-tag transport consumer as pending; do not classify it write-only or infer a visible account/member-name widget.",
+  "missed_edge": "The prior identifier search matched host.Name/Identity.Name and missed the qualified WorldHost.Name selector. That no-reader statement was incorrect.",
+  "producer_consumer_chain": [
+    "worldhost.NewIdentity\u2192Identity.Name generated label",
+    "app server sets BAP Server.WorldHost to *worldhost.Identity",
+    "Session.selectedAccountHostState reads Server.WorldHost.Name into SelectedAccountHostState.Name",
+    "SelectedAccountHostState.JoinResult copies Name bytes into SelectedAccountJoinResult.HostTag",
+    "SelectedAccountJoinResult.Marshal emits128 biased byte units after the join/status prefix",
+    "Selected-account core and shared-Tower join paths call selectedAccountHostState(...).JoinResult(join) before sending native join response"
+  ],
+  "source_evidence": [
+    "v2/internal/worldhost/identity.go:16-38",
+    "v2/internal/bap/server.go:52",
+    "v2/internal/app/server.go:193-210,260-269,289-296",
+    "v2/internal/bap/selected_account_host_state.go:12-42",
+    "v2/internal/bap/selected_account_join_result.go:7-45",
+    "v2/internal/bap/selected_account_core.go:290-306,330-342",
+    "v2/internal/bap/tower_shared_state.go:590-603,664-679"
+  ],
+  "files": [
+    {
+      "file": "v2/internal/worldhost/identity.go",
+      "sha256": "18a390c1a7b75144f608082874042bf67a6675ee4aeb9c4510ce52a4d67ffe0f"
+    },
+    {
+      "file": "v2/internal/bap/server.go",
+      "sha256": "7aa973d0252cd8d161338e15022bc6d60f9ca3e9339322f16c09e3c33b67f0b8"
+    },
+    {
+      "file": "v2/internal/app/server.go",
+      "sha256": "1594b0a3734a65754871fe46ef7fab497c4f65df9ca0c258a694e41883f6248b"
+    },
+    {
+      "file": "v2/internal/bap/selected_account_host_state.go",
+      "sha256": "d64226cbb06306ab994b71fc16dbb45706a5e8f4141e681141edc009b92aaa54"
+    },
+    {
+      "file": "v2/internal/bap/selected_account_join_result.go",
+      "sha256": "047d6a864debac2bd18b3b729aee2eec3c89c39f1ae98e9652c1203e5656cba4"
+    },
+    {
+      "file": "v2/internal/bap/selected_account_core.go",
+      "sha256": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b"
+    },
+    {
+      "file": "v2/internal/bap/tower_shared_state.go",
+      "sha256": "7704e5ab90d21a640d6c0411e391e353b91e2e305ac8d83b0545a3c691270da7"
+    }
+  ],
+  "limits": [
+    "Correction of source-role exclusion only. No new canonical field/case, runtime, visual acceptance or trial count.",
+    "Native host-tag visible reader/behavior remains unresolved. Do not borrow ParticipationMember.DisplayName or DirectorPeer.Name evidence.",
+    "Original proposal and prior rationale are preserved verbatim; root owns ledger amendment.",
+    "The separate PeerAdmission.PeerName cache no-reader conclusion is not changed by this chain; it is a different field with explicit write-only production references."
+  ],
+  "review_status": "root-applied-source-correction",
+  "dynamic_status_change": false,
+  "root_ledger_amendment": {
+    "path": "inventory/root-scope-adjudications.jsonl",
+    "source_id": "sym_2e1f9ade885092b03a42eb8c",
+    "classification": "lane",
+    "semantic_case_ids": [
+      "presentation::Identity.Name"
+    ],
+    "count_changed": false,
+    "prior_assessment_preserved_as": "superseded_source_assessment"
+  }
+}

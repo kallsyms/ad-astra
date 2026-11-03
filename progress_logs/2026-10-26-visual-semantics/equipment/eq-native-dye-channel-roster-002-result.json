@@ -1,0 +1,180 @@
+{
+  "experiment_id": "eq-native-dye-channel-roster-002",
+  "canonical_case_id": "equipment.native.item.dye_channel.roster",
+  "source_ids": [
+    "sym_641f471225a8d6e8d370a0e0"
+  ],
+  "field": "db.ItemDye.Channel",
+  "status": "inconclusive_scoped_no_clear_visual_difference",
+  "root_review_status": "Independently reviewed scoped inconclusive; visual Channel routing remains unverified.",
+  "claim": "The actual native roster-card Channel permutation was published and exactly restored, but the clean Scoutmail preview retained the white upper chest plate in A, B and A2. This trial does not visibly verify Channel routing.",
+  "setup": {
+    "route": "Fresh native 00ce roster response for the sole owned Titan; no Log In or selected-player request.",
+    "character_key": "200000000ef35ec8",
+    "character": "Exo Male Titan, level 20 / Light 1",
+    "item_key": "60000019d457a789",
+    "raw_kind": 32979,
+    "public_hash": 248874959,
+    "arrangement": 197,
+    "shader": "Default Shader, raw kind 0x8d70, held",
+    "prepared_baseline": "The typed native roster builder prepares the exact accepted white card from root review 139: first Color 3805 replaces ordinary default 567. Ordinary cloth Color 568 and third Color 569 remain unchanged. This preparation is held before A; it is not a measured Channel change and does not modify the DB.",
+    "measured_vectors": {
+      "A": [
+        [
+          0,
+          3805
+        ],
+        [
+          1,
+          568
+        ],
+        [
+          2,
+          569
+        ]
+      ],
+      "B": [
+        [
+          1,
+          3805
+        ],
+        [
+          0,
+          568
+        ],
+        [
+          2,
+          569
+        ]
+      ],
+      "A2": [
+        [
+          0,
+          3805
+        ],
+        [
+          1,
+          568
+        ],
+        [
+          2,
+          569
+        ]
+      ]
+    },
+    "fixed_tail": [
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1
+      ]
+    ],
+    "isolation": "Each phase uses a fresh server/client and a separate byte-identical disposable DB clone. The same private binary, native game/renderer, profile and quoted Null audio configuration are held. No DB item/talent/progression/balance mutation or purchase occurs during the block.",
+    "private_binary_sha256": "5b062c28907c521f90f8c4ec6b7c95aa0199782d6d3da061a113c4263b2e48a1",
+    "custom_rpcs3_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "native_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "controls": "Standard rpcs3ctl title Cross, Not Now and the same bounded roster hover; Experimental Build Warning accepted with one qualified mouse click per fresh client. No keyboard press, memory assist, EBOOT patch change or emulator modification.",
+    "display_recovery": "Phase B preserved the owned stale X99 lock/socket after qualifying no Xvfb or RPCS3, then started only its owned Xvfb. A/A2 needed no display recovery.",
+    "input_error": "An initial phase-B menu_action invocation used a positional Cross argument and exited through argparse before input. The corrected --button cross invocation was the sole actual title action."
+  },
+  "observations": {
+    "A": {
+      "image": "client/914-channel2-A-Titan-hover/002-wait.png",
+      "image_sha256": "b27be64988d9ee1a1a5f8b3ac5d33870387399e04c311c5c4d57c8801c34086e",
+      "observation": "Clean armed Titan preview with a white upper chest plate. No clear palette-region change relative to the other measured phases; natural breathing/pose differs.",
+      "actual_frame_order": 11,
+      "context": 5,
+      "body_sha256": "55eee2a71b428392a5a1aad3b0183e0a20e3ea77fe1f60b829cde05a8c6effaf",
+      "trace_sha256": "68db06c61378142dd3ef70af07e1bc771132ce3d0b01e7327a68c663a4b87bc3",
+      "trace_bytes": 53720
+    },
+    "B": {
+      "image": "client/917-channel2-B-Titan-hover/002-wait.png",
+      "image_sha256": "193805962aa4cd34c3e64d9fb6900bf87631b389390c3afc61666ab52044892e",
+      "observation": "Clean armed Titan preview with a white upper chest plate. No clear palette-region change relative to the other measured phases; natural breathing/pose differs.",
+      "actual_frame_order": 11,
+      "context": 5,
+      "body_sha256": "bff44c4fccdba800e20ea640c9e5b6e88b56858775cc562337736d5cffc9b41c",
+      "trace_sha256": "fe76b2d55eca89c5f145e246a29d8840e691d8cd71a023e4e8714f25675759fc",
+      "trace_bytes": 29944
+    },
+    "A2": {
+      "image": "client/920-channel2-A2-Titan-hover/002-wait.png",
+      "image_sha256": "e3f181b5721c8d54980ca0af229dde593b2a0a98fc6de3ec81d98199328639a2",
+      "observation": "Clean armed Titan preview with a white upper chest plate. No clear palette-region change relative to the other measured phases; natural breathing/pose differs.",
+      "actual_frame_order": 11,
+      "context": 5,
+      "body_sha256": "55eee2a71b428392a5a1aad3b0183e0a20e3ea77fe1f60b829cde05a8c6effaf",
+      "trace_sha256": "5cff0084782aa807b13760e82ffd1bf2a94314cbf19912894eb170ccd6d45ee4",
+      "trace_bytes": 28440
+    }
+  },
+  "native_contract": {
+    "method": "Independent NativeSchemaReader from the exact game ELF decodes complete original 80801954 cards, not only the fixture's own receipt.",
+    "measured_changes": [
+      {
+        "path": "/4/value/6/value/3/0/value/5/value/0/0/value/0/value",
+        "before": 128,
+        "after": 129
+      },
+      {
+        "path": "/4/value/6/value/3/0/value/5/value/1/0/value/0/value",
+        "before": 129,
+        "after": 128
+      }
+    ],
+    "sole_changed_body_bits": [
+      1677,
+      1703
+    ],
+    "full_950_byte_A2_equals_A": true,
+    "all_other_roster_children_held": true,
+    "all_colors_pair_order_cardinality_keys_kind_arrangement_shader_appearance_and_other_gear_held": true,
+    "later_publications": "All three complete original streams have the same sole ordinary 0x7b publication at frame 14: account child b5df2907, 9558 bytes, SHA 7f022d4822325059bd2ddc2e9b68fbf4e169a8fd6d54405bb721dbd042702425. No later selected/world/runtime equipment publication is present in these streams.",
+    "acknowledgement": "Each phase has one planned and one successful whole-response writer receipt, joined to the original 00ce context and body hash. A successful write is distinct from the screenshot observation.",
+    "database": "All non-lifecycle table hashes equal the common pretrial source in all three closed DBs. Only activity_sessions, login_sessions, login_session_keys and resource_sequences change.",
+    "source_boundary": "The source-qualified cache reader searches signed Channel ordinals and resolves each paired Color independently. Final renderer/cache admission and material-region sensitivity remain unresolved; no global body-region names are assigned."
+  },
+  "result_limits": [
+    "The known Color-sensitive white baseline qualified, but Channel 0/1 sensitivity did not produce a clear visible difference. Do not classify Channel as unused, disproved, correctly named by visual evidence, or equivalent to Color.",
+    "DB ItemDye.Channel was not mutated. This is the typed native roster child route; the normal DB resolver sorts Channel map keys and can alter resolved Color leaves, a distinct joint projection.",
+    "No all-channel, all-palette, skin-region, menu, peer, gameplay, shader, MaterialVariant, import or API-delivery claim.",
+    "Fresh clients share the owned persistent profile/cache. No guest palette-cache readback or final renderer object binding is claimed.",
+    "Audio is a disclosed headless prerequisite only: quoted string Null and actual Backend: Null in each native log. No audible semantics or stall-cause inference."
+  ],
+  "source_evidence": [
+    "re-item-dye-channel-001/source-review.json",
+    "re-item-dye-channel-001/native-source-manifest.json",
+    "re-item-dye-channel-001/native-record-schemas.json",
+    "re-item-dye-channel-001/revised-white-baseline-plan-002.json",
+    "re-item-dye-channel-001/stage-receipt-002.json",
+    "re-item-dye-channel-001/build-receipt-002.json"
+  ],
+  "independent_evidence": "re-item-dye-channel-001/native-channel-002-evidence.json",
+  "full_native_evidence_sha256": "effad43b67934a972952979549aca4c3b9f25fcb91f2721d99b98fa7140e445d",
+  "planned_immutable_archive": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-008/native-dye-channel-roster-002",
+  "restoration": "Both owned containers are stopped. Original global DB, Cubeb config, both launchers and expired request hashes match the pretrial baseline exactly. Dedicated request and journal were removed after sealing.",
+  "restored_hashes": {
+    "server/server.sqlite": "7080bb5617cf4c69f7b0d225585fc02cfa285912e4e21a089061a1e5aba7febe",
+    "client/rpcs3/config.yml": "d78e67d488a75198211511011599833fafbc5a125ecb423e77ad509767d99834",
+    "start-server.sh": "eeaf8c70f85eea445fd5378019ea1768951aef676ec06bb41e3a073fa49e1872",
+    "start-game.sh": "7e1a83657d5c63bd6cb016abd467f821687d915cbc75e55e75b6fc07eed73b1e",
+    "server/visual-probe/equipment-lock-request.json": "1b14da11220fd29c0cef3c777259d71ef2b08ce39661bd07f614d2070d4ff57c"
+  },
+  "follow_up": "No further runtime or palette sweep is scheduled. Preserve the exact native cache/renderer boundary and source-qualified Channel contract pending a grounded distinct sensitive consumer.",
+  "no_commit_push": true,
+  "immutable_archive": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-008/native-dye-channel-roster-002",
+  "archive_verification": "re-item-dye-channel-001/archive-verification-002.json",
+  "archive_manifest_sha256": "1c54d29b16a8887486b29d09a6f1a306fb722ee8c1ed992b57983794bb35137a",
+  "archive_original_png_count": 30,
+  "archive_file_count": 110,
+  "root_review": 153,
+  "root_review_evidence": "dye-channel-root-review002.json"
+}

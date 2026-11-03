@@ -1,0 +1,33 @@
+{
+  "status": "not-run",
+  "reason": "Private fixture rejected second serialization before framing/encryption/io.Copy; no +60 native semantic outcome.",
+  "expected_cached_time": 1793063958,
+  "attempted_time": 1793064018,
+  "attempted_prepared_body_sha256": "3ec4efc79f52214a1302e096c49463a9ff92c0864bda4ce642e20eb35e9a0157",
+  "actual_sent_s01_rows": [
+    {
+      "frame_ts": 1793063960.206211,
+      "context": 6,
+      "timestamp_bit_start": 1055,
+      "worldserver_time_raw_u64": 1793063958,
+      "body_sha256": "6cbad70c5e74535b26054285684010ded8692f2b95decf9b2b38608b7923c21f"
+    },
+    {
+      "frame_ts": 1793063985.3681264,
+      "context": 40,
+      "timestamp_bit_start": 1055,
+      "worldserver_time_raw_u64": 1793063958,
+      "body_sha256": "6cbad70c5e74535b26054285684010ded8692f2b95decf9b2b38608b7923c21f"
+    },
+    {
+      "frame_ts": 1793064217.288151,
+      "context": 124,
+      "timestamp_bit_start": 1055,
+      "worldserver_time_raw_u64": 1793063958,
+      "body_sha256": "6cbad70c5e74535b26054285684010ded8692f2b95decf9b2b38608b7923c21f"
+    }
+  ],
+  "attempted_time_present_in_sent_rows": false,
+  "trace_sha256": "2f3e433403690c032057ce6f661a30cb91e99e71eebe980590599c886fc2dd4f",
+  "scope": "Owned isolated variant only; production model/serving behavior unchanged."
+}

@@ -1,0 +1,362 @@
+{
+  "status": "bounded_render_A_B_A_completed_no_visible_improvement",
+  "host": "a3950x",
+  "fixture": "Unearned armed Exo masculine Titan level2 Light8; original server unchanged",
+  "server_sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+  "boot_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "runtime_sequence": [
+    {
+      "condition": "A",
+      "pid": 1739,
+      "sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+      "path": "/run/bin/rpcs3-rpcn34",
+      "connection": 0
+    },
+    {
+      "condition": "B",
+      "pid": 30533,
+      "sha256": "4e0abb24abb95d644afa0ef74d07824fc183213d35fe5028eacb6ea6535bfc59",
+      "path": "/run/bin/render-format/rpcs3",
+      "connection": 1
+    },
+    {
+      "condition": "A_restored",
+      "pid": 32838,
+      "sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+      "path": "/run/bin/rpcn34/rpcs3",
+      "connection": 2
+    }
+  ],
+  "treatment": "Only existing rsx-describe-copied-depth-format.diff; infrastructure build-receipt establishes source isolation",
+  "held_parameters": {
+    "characters": [
+      {
+        "id": "titan-light8",
+        "runtime_key_hex": "200000000ef35ec8",
+        "class": "titan",
+        "race": "exo",
+        "gender": "masculine",
+        "level": 2,
+        "light": 8,
+        "power": 8,
+        "appearance_json": "{\"schema_8080181a_hex\":\"823c828082882b884587d988587fff7fff7fff7fff7fff8810811c9dc540\",\"source\":\"titan-light8\"}"
+      }
+    ],
+    "selection": [
+      {
+        "id": "local-account",
+        "selected_character_id": "titan-light8"
+      }
+    ],
+    "helmet": [
+      {
+        "account_id": "local-account",
+        "helmet_mode": 1
+      }
+    ],
+    "equipped": [
+      {
+        "runtime_key_hex": "60000019d42416a9",
+        "character_id": "titan-light8",
+        "raw_bap_kind": 33478,
+        "name": "Striker",
+        "bucket": "subclass",
+        "power_level": 0
+      },
+      {
+        "runtime_key_hex": "60000019d42416a4",
+        "character_id": "titan-light8",
+        "raw_bap_kind": 32972,
+        "name": "Lightmail",
+        "bucket": "helmet",
+        "power_level": 1
+      },
+      {
+        "runtime_key_hex": "60000019d42416a5",
+        "character_id": "titan-light8",
+        "raw_bap_kind": 32966,
+        "name": "Lightmail",
+        "bucket": "gauntlets",
+        "power_level": 1
+      },
+      {
+        "runtime_key_hex": "60000019d457a789",
+        "character_id": "titan-light8",
+        "raw_bap_kind": 32979,
+        "name": "Scoutmail",
+        "bucket": "chest",
+        "power_level": 3
+      },
+      {
+        "runtime_key_hex": "60000019d42416a7",
+        "character_id": "titan-light8",
+        "raw_bap_kind": 32974,
+        "name": "Lightmail",
+        "bucket": "legs",
+        "power_level": 1
+      },
+      {
+        "runtime_key_hex": "60000019d42416a8",
+        "character_id": "titan-light8",
+        "raw_bap_kind": 32970,
+        "name": "Mark of the Risen",
+        "bucket": "class_item",
+        "power_level": 1
+      },
+      {
+        "runtime_key_hex": "60000019d4484597",
+        "character_id": "titan-light8",
+        "raw_bap_kind": 36375,
+        "name": "Marshal-A",
+        "bucket": "primary",
+        "power_level": 2
+      },
+      {
+        "runtime_key_hex": "60000019d4579597",
+        "character_id": "titan-light8",
+        "raw_bap_kind": 36285,
+        "name": "Arcadia Class Jumpship",
+        "bucket": "ship",
+        "power_level": 0
+      },
+      {
+        "runtime_key_hex": "60000019d42416ab",
+        "character_id": "titan-light8",
+        "raw_bap_kind": 33630,
+        "name": "Generalist Shell",
+        "bucket": "ghost",
+        "power_level": 1
+      },
+      {
+        "runtime_key_hex": "60000019d42416ad",
+        "character_id": "titan-light8",
+        "raw_bap_kind": 33594,
+        "name": "Officer Crest",
+        "bucket": "emblem",
+        "power_level": 0
+      },
+      {
+        "runtime_key_hex": "60000019d42416ae",
+        "character_id": "titan-light8",
+        "raw_bap_kind": 36208,
+        "name": "Default Shader",
+        "bucket": "shader",
+        "power_level": 0
+      },
+      {
+        "runtime_key_hex": "60000019d457b32e",
+        "character_id": "titan-light8",
+        "raw_bap_kind": 38330,
+        "name": "I Don't Know",
+        "bucket": "emote",
+        "power_level": 0
+      },
+      {
+        "runtime_key_hex": "60000019d424127f",
+        "character_id": "titan-light8",
+        "raw_bap_kind": 38133,
+        "name": "Happy Horn",
+        "bucket": "horn",
+        "power_level": 0
+      }
+    ],
+    "config_sha256": "222cfbaa155fcfe752bdb0927ac5630203259147452edf34c00976ef899ece3e"
+  },
+  "B_prelogin_and_restored_DB_config_equal": true,
+  "native_resource_joins": {
+    "0": [
+      {
+        "frame": 692,
+        "parent_type": 3,
+        "token": "7d473c17",
+        "key": "200000000ef35ec8",
+        "embedded_key": "200000000ef35ec8",
+        "race_gender_class": [
+          2,
+          0,
+          0
+        ],
+        "appearance_hex": "823c828082882b884587d988587fff7fff7fff7fff7fff8810811c9dc540",
+        "body_sha256": "9c0cbf71ca7199d17b663a3de524c48a4a719777e881368b407073b76ef404d8",
+        "build_first_four": [
+          2,
+          2.0,
+          2.0,
+          8.0
+        ]
+      },
+      {
+        "frame": 1312,
+        "parent_type": 4,
+        "token": "eb4b8439",
+        "key": "200000000ef35ec8",
+        "embedded_key": "200000000ef35ec8",
+        "race_gender_class": [
+          2,
+          0,
+          0
+        ],
+        "appearance_hex": "823c828082882b884587d988587fff7fff7fff7fff7fff8810811c9dc540",
+        "body_sha256": "27d71d7bb8905deb5dcf89307f4c9e2285076e8dbf0d156ec55f805ffd527e8e"
+      },
+      {
+        "frame": 1330,
+        "parent_type": 0,
+        "token": "30d274d2",
+        "key": "200000000ef35ec8",
+        "embedded_key": "200000000ef35ec8",
+        "race_gender_class": [
+          2,
+          0,
+          0
+        ],
+        "appearance_hex": "823c828082882b884587d988587fff7fff7fff7fff7fff8810811c9dc540",
+        "body_sha256": "14bbc9b58fffb7031b0bcd4b8e7a110ca9aa378011862b1dab98d361f953db05"
+      }
+    ],
+    "1": [
+      {
+        "frame": 1385,
+        "parent_type": 3,
+        "token": "7d473c17",
+        "key": "200000000ef35ec8",
+        "embedded_key": "200000000ef35ec8",
+        "race_gender_class": [
+          2,
+          0,
+          0
+        ],
+        "appearance_hex": "823c828082882b884587d988587fff7fff7fff7fff7fff8810811c9dc540",
+        "body_sha256": "9c0cbf71ca7199d17b663a3de524c48a4a719777e881368b407073b76ef404d8",
+        "build_first_four": [
+          2,
+          2.0,
+          2.0,
+          8.0
+        ]
+      },
+      {
+        "frame": 1408,
+        "parent_type": 4,
+        "token": "eb4b8439",
+        "key": "200000000ef35ec8",
+        "embedded_key": "200000000ef35ec8",
+        "race_gender_class": [
+          2,
+          0,
+          0
+        ],
+        "appearance_hex": "823c828082882b884587d988587fff7fff7fff7fff7fff8810811c9dc540",
+        "body_sha256": "27d71d7bb8905deb5dcf89307f4c9e2285076e8dbf0d156ec55f805ffd527e8e"
+      },
+      {
+        "frame": 1424,
+        "parent_type": 0,
+        "token": "30d274d2",
+        "key": "200000000ef35ec8",
+        "embedded_key": "200000000ef35ec8",
+        "race_gender_class": [
+          2,
+          0,
+          0
+        ],
+        "appearance_hex": "823c828082882b884587d988587fff7fff7fff7fff7fff8810811c9dc540",
+        "body_sha256": "14bbc9b58fffb7031b0bcd4b8e7a110ca9aa378011862b1dab98d361f953db05"
+      }
+    ],
+    "2": [
+      {
+        "frame": 1469,
+        "parent_type": 3,
+        "token": "7d473c17",
+        "key": "200000000ef35ec8",
+        "embedded_key": "200000000ef35ec8",
+        "race_gender_class": [
+          2,
+          0,
+          0
+        ],
+        "appearance_hex": "823c828082882b884587d988587fff7fff7fff7fff7fff8810811c9dc540",
+        "body_sha256": "9c0cbf71ca7199d17b663a3de524c48a4a719777e881368b407073b76ef404d8",
+        "build_first_four": [
+          2,
+          2.0,
+          2.0,
+          8.0
+        ]
+      },
+      {
+        "frame": 1504,
+        "parent_type": 4,
+        "token": "eb4b8439",
+        "key": "200000000ef35ec8",
+        "embedded_key": "200000000ef35ec8",
+        "race_gender_class": [
+          2,
+          0,
+          0
+        ],
+        "appearance_hex": "823c828082882b884587d988587fff7fff7fff7fff7fff8810811c9dc540",
+        "body_sha256": "27d71d7bb8905deb5dcf89307f4c9e2285076e8dbf0d156ec55f805ffd527e8e"
+      },
+      {
+        "frame": 1522,
+        "parent_type": 0,
+        "token": "30d274d2",
+        "key": "200000000ef35ec8",
+        "embedded_key": "200000000ef35ec8",
+        "race_gender_class": [
+          2,
+          0,
+          0
+        ],
+        "appearance_hex": "823c828082882b884587d988587fff7fff7fff7fff7fff8810811c9dc540",
+        "body_sha256": "14bbc9b58fffb7031b0bcd4b8e7a110ca9aa378011862b1dab98d361f953db05"
+      }
+    ]
+  },
+  "images": {
+    "render-A-roster.png": {
+      "sha256": "c9fdd95b92baffe953742972c3414beaf88f2284616357c45cc781470b130b2a",
+      "mtime_utc": "2026-10-27T00:59:59.905193+00:00"
+    },
+    "render-A-preview.png": {
+      "sha256": "717a28e1a8fbb4a1b790b197ee8f7c7f9e1d5bda87da9eca3c6ce57d78fc03ec",
+      "mtime_utc": "2026-10-27T01:01:28.778382+00:00"
+    },
+    "render-B-roster.png": {
+      "sha256": "3642aab4660017cfcabe922d85ef10e923239fca14c583b7193797c7b520f0a9",
+      "mtime_utc": "2026-10-27T01:05:05.794818+00:00"
+    },
+    "render-B-preview.png": {
+      "sha256": "2174fa763239cec0f1a56d7b00e7d2014eca459b6258bdc46917cfd8ef7494de",
+      "mtime_utc": "2026-10-27T01:06:00.506923+00:00"
+    },
+    "render-Aprime-roster.png": {
+      "sha256": "2ead5c09162f893ed0e36ed8b5aa1644bbcc471e67ea802b958adb1380635938",
+      "mtime_utc": "2026-10-27T01:09:49.372353+00:00"
+    },
+    "render-Aprime-preview.png": {
+      "sha256": "cec8b6e35823f13165edd7a1109a0720dfc0928b09ad02ff8311a1ba56962874",
+      "mtime_utc": "2026-10-27T01:10:58.465480+00:00"
+    }
+  },
+  "observed": [
+    "All three Character previews show bright head overexposure, magenta weapon muzzle and multicolor armor material artifacts",
+    "Roster face geometry and Titan/Exo Male/2/Light8 labels remain readable",
+    "B does not provide a qualified sensitive palette observer; no field no-effect conclusion follows"
+  ],
+  "runtime_qualification": [
+    "Actual executable SHA read from /proc/PID/exe",
+    "B and restoredA logs confirm LLVM PPU/SPU, Vulkan, disk shader cache disabled and real RPCN login",
+    "Bounded title/roster Cross/stick and Start changed native UI and original BAP continued"
+  ],
+  "limits": [
+    "Idle avatar/ship animation and screenshot timing differ; no exact pixel-equality claim",
+    "Same 1280x720 view and centered cursor; Character tutorial overlay retained",
+    "InitialA was the long-lived qualified process; B and restoredA are fresh processes",
+    "No shader markers or workaround added",
+    "No variant rollout; original fe2 runtime remains active"
+  ],
+  "build_receipt": "infrastructure/render-format/build-receipt.json"
+}

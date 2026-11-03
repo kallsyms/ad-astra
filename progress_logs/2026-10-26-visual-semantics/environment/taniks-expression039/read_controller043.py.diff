@@ -1,0 +1,12 @@
+--- read_controller042.py
++++ read_controller043.py
+@@ -69,7 +69,8 @@
+     for address, word in CODE_WORDS.items():
+         require(read.u(address) == word, "native command iterator source changed")
+     player = read.player(binding["player"])
+-    require(player["avatar"] == binding["player_owner"], "selected player owner changed")
++    from player_body043 import owned_body
++    owned_body(read, player, binding["player_owner"])
+     world = pointer(read.u(0x01A1DC80), 0x1110)
+     require(binding["current_index"] == 64 and read.u(world + 0x110C) == 64,
+             "first-Warrens Current64 required")

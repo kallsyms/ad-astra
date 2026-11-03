@@ -1,0 +1,68 @@
+{
+  "status": "root258_259_exact_eight_owner_bindings_integrated",
+  "reuse_reviews": [
+    {
+      "line": 258,
+      "review_id": "root-exact-binding-reuse018-verified-causal",
+      "cases": 5
+    },
+    {
+      "line": 259,
+      "review_id": "root-exact-binding-reuse018-verified-observational",
+      "cases": 3
+    }
+  ],
+  "proposal": "environment/deferred-eight-reuse-proposal018.json",
+  "changed_files": [
+    {
+      "path": "environment/inventory.json",
+      "selected_cases": 2,
+      "before_sha256": "f30503e88700cec970f149cf44b35d4b6897d59431aa75c7190135a982c636f0",
+      "after_sha256": "2e61210c3dfec515a5c18b17bfa4e56a0953a93cfb28639d16e7bdf9cad31913"
+    },
+    {
+      "path": "presentation/inventory.json",
+      "selected_cases": 2,
+      "before_sha256": "d6d9c04c0e87ee00019cd5e2afb35d31d2c31b12bc5991109f87d4377c7e9a7a",
+      "after_sha256": "78f9939fab9631269fd5cb9c06b963eec973f2c6d6f87d24c3bc44ce9fee3941"
+    },
+    {
+      "path": "equipment/inventory.json",
+      "selected_cases": 4,
+      "before_sha256": "e3cdbf526ebc2a20fd8b05d788f37955deca18ac5eb43cb49054d1fcc180296e",
+      "after_sha256": "55904f2d2b8b2eccc31422991a119a090c06aa4e8ce9bf7486fa6593db062578"
+    }
+  ],
+  "selected_rows": [
+    "environment/production_fields/116 SpawnPointName",
+    "environment/declared_enum_values/7 LifetimeCinematic4",
+    "presentation/enum_values/173 ActivatedFalse",
+    "presentation/enum_values/174 ActivatedTrue",
+    "equipment/supplement/159 NativeHistoryFalse1",
+    "equipment/supplement/161 NativeHistoryTrue3",
+    "equipment/supplement/165 LegacyHistoryFalse3",
+    "equipment/supplement/169 LegacyHistoryTrue7"
+  ],
+  "integration": "Updated only these existing statuses and added scoped meaning, preserved/extended limits, evidence and a separate reuse_review with original review references and exact accepted strength. All other rows and sections remain exact.",
+  "boundaries": "Group selector is not coordinates; F16Cinematic4 is not F6Retired4; Activated endpoints belong to the qualified rising edge; legacy3 projects native1 while native3 is true. Original week-rebase, participant/history context, level20, Special reconnect and failed-history limits remain.",
+  "broader_history_cases": {
+    "equipment.history.native_values": "unverified_as_a_general_enum_domain",
+    "equipment.history.legacy_encoding": "unverified_storage_alias_to_native_consumer"
+  },
+  "coordination": "Presentation and equipment owners explicitly released their respective inventory files before edits; active F39/PublicSlots private work untouched.",
+  "checks": {
+    "json_parse": true,
+    "exact_eight_row_partition": true,
+    "all_unselected_rows_sections_held": true,
+    "original_names_types_values_source_bindings_limits_preserved": true,
+    "actual_merge_helper_status_ids_and_source_references_pass": true,
+    "broader_history_open": true,
+    "whitespace_and_diff_checks": true
+  },
+  "new_source_ids_cases_experiments_runtime_actions": 0,
+  "ledger_edits": 0,
+  "standalone_master_refresh": false,
+  "media_hashing": false,
+  "commit_or_push": false,
+  "handoff": "Ready for later infrastructure batched refresh including258/259; no standalone builder invoked."
+}

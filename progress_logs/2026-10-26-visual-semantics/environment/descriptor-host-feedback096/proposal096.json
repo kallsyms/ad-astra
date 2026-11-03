@@ -1,0 +1,165 @@
+{
+  "date": "2026-11-02",
+  "targets": [
+    {
+      "owner_row": 23,
+      "case_id": "environment::ENV.FIELD.ActivityDescriptor.Identifier",
+      "source_id": "sym_04fbf0f25586c03921ccb318",
+      "proposed_encoding": "required40 signed bytes, +128 wire bias; the complete empty40B field is observed explicitly"
+    },
+    {
+      "owner_row": 24,
+      "case_id": "environment::ENV.FIELD.ActivityDescriptor.IdentifierHash",
+      "source_id": "sym_7b1a1a87eeb85690051779f7",
+      "proposed_encoding": "required uint32 associated descriptor word;811c9dc5 observed, hash algorithm/nonempty resolution unqualified"
+    }
+  ],
+  "declaring_type": "ActivityDescriptor",
+  "source": "v2/internal/bap/global_activity_state.go",
+  "recommendation": {
+    "runtime_status": "verified-observational",
+    "grade": "O",
+    "scope": "Exact client-reported empty descriptor identity metadata in native C06 host requests, decoded into these same Go declarations and retained as launch intent. No received S01 control or nonempty-value semantics."
+  },
+  "actual_native": {
+    "records": [
+      {
+        "context": "original hardware Venus",
+        "source_line": 2048,
+        "frame": 13806,
+        "index": 184,
+        "checkpoint": 0
+      },
+      {
+        "context": "closed ordinary Crota selection017",
+        "frame": 902,
+        "index": 15,
+        "checkpoint": 4
+      }
+    ],
+    "complete_target": "Both379-bit required8080198e descriptors fully decoded from pristine canonical metadata inside original fixed4111-byte C06s. All40 identifier entries and required32-bit hash are explicit: empty40B/811c9dc5. No default from an omitted subtree.",
+    "wrapper_limit": "Variant/capacity/length boundaries are validated. Native808009c5 fields after the descriptor remain bounded and uninterpreted; no complete-host-schema semantic decode is claimed.",
+    "hardware_fixture": "The actual hardware request first53 host bytes are byte-equal to the existing physical-PS3 test prefix; original closed017 full payload SHA matches the independently retained selected proof."
+  },
+  "native_source": "27382c saves descriptor argumentr5/r26; copies40bytes+5..2c and hash+30 into request808009c5 descriptor at+0c, then submits internal kind8.48e7f0 special-caseskind8\u219248e5bc, which serializes the bounded host request into fixedC06. This is metadata transport, not a nonempty resolver or hash computation.",
+  "exact_Go_declaration": "ParseServiceSelectRequest calls readActivityDescriptor, which constructs the exact ActivityDescriptor type containing the target Identifier/IdentifierHash declarations. This is one shared declaring type, not transfer from a different same-name/same-offset field. The native C06 direction/context is kept explicit.",
+  "current_consumer": "issueActivityServiceLease records that complete descriptor as RequestedActivity on the primary selection generation and rejects conflicting full-descriptor retries/replacements. This includes both fields through Go comparable-struct identity; no claim that nonempty values are valid or independently select a scene.",
+  "existing_execution": "Actual full071 TestServiceSelectDecodesDirectorIntent, TestServiceSelectHardwareCheckpoint, and TestServiceLeaseRetainsOnlyPrimaryLaunchIntent ran\u2192passed. Six relevant current files/fixture byte-match071b; global_activity_state.go reconstructs071b exactly after reversing only the known three-line AIAggression comment. Relevant code unchanged; no new Go job or full-current-suite claim.",
+  "proposed_current_claim": "The exact descriptor Identifier40 and associated IdentifierHash32 are client-reported connection/lease identity metadata. Complete native C06 requests in two retained contexts explicitly carry empty40B and811c9dc5, and the current shared Go fields retain these values as launch intent. Nonempty resolver behavior and the hash algorithm remain unresolved.",
+  "limits": [
+    "Only native-reported connection/lease descriptor roles are observed. No isolated received S01 effect, nonempty identifier/hash input legality, hash algorithm, retail label or general constructor-default correctness.",
+    "No activity/scene/spawn/position, checkpoint-ordinal effect, pixel causality or arbitrary selector sweep from these fields.",
+    "The required descriptor is complete; unknown host-schema tail is bounded/uninterpreted, never treated as absent/defaulted target data.",
+    "No C03 profile/identity alias and no promotion of GlobalActivityState.ActivityIdentifier, ActivityGlobalDefinition, container fields or sibling descriptor selectors.",
+    "No new emulator/native/Go/controller/DB/profile/cache/source changes or visual experiment. Historical broad authored selection/spawn claims must remain archived as limits."
+  ],
+  "owner_inventory_changed": false,
+  "new_visual_experiments": 0,
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/descriptor-host-feedback096/decode096.py",
+      "sha256": "db7699ec74ffec40cd566ed4e005483466af33ee87eb9c6afb6e1faca53bb4fe",
+      "bytes": 7256
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/descriptor-host-feedback096/native-host096.json",
+      "sha256": "fb4cdd82b58637bfa173f607395d3d776d52ec8af23ff30ca29b5f19929878eb",
+      "bytes": 3112
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/descriptor-host-feedback096/source096.py",
+      "sha256": "df52525de3baf34744ce86054f322d41a636a78d009496e205087ec53b0cfa83",
+      "bytes": 4235
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/descriptor-host-feedback096/native-source096.json",
+      "sha256": "180df98a3f6a6e82ade8eb5a0010ef60db9714696bbe26fd49bbd2861dbd8db4",
+      "bytes": 20528
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/descriptor-host-feedback096/reuse_codec096.py",
+      "sha256": "1c16e5df6b9462950e5bd2c932a208c782c5f268e98857eaf5ef5c79b3b437e0",
+      "bytes": 4247
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/descriptor-host-feedback096/codec-validation-reuse096.json",
+      "sha256": "1920aaeb90570651c853427d714e8755483f41b09d7f226eb4909a341d2d8492",
+      "bytes": 4413
+    },
+    {
+      "path": "v2/internal/bap/global_activity_state.go",
+      "sha256": "be699d45901c81691e41abbf035b4ab77530abd65772a137524436015d545646",
+      "bytes": 9427
+    },
+    {
+      "path": "v2/internal/bap/service_select_request.go",
+      "sha256": "fabb6d7011040f55529835f02209f7d22092f15ddfdc01529ff217a85fee05bf",
+      "bytes": 2250
+    },
+    {
+      "path": "v2/internal/bap/service_select_request_test.go",
+      "sha256": "bb68107d5c65f36458095fba65cede779dcb08c3824ebc7bf818a3bb02b157f9",
+      "bytes": 5142
+    },
+    {
+      "path": "v2/internal/bap/activity_service_lease.go",
+      "sha256": "66624919c252a963262ac2f2c8a5cdf3119dd7f39bf41e83d0c567bb5d115159",
+      "bytes": 7359
+    },
+    {
+      "path": "v2/internal/bap/schema_bits.go",
+      "sha256": "941440348e056ad51de8bc68da6c2714f806ea657274e0e7aaeccc9de9c1e53d",
+      "bytes": 334
+    },
+    {
+      "path": "v2/internal/bap/bubble.go",
+      "sha256": "82824bbc2ca65e84de590dea568463bd2bbf1e66a2ed2da5249ca95fc5979081",
+      "bytes": 17861
+    },
+    {
+      "path": "v2/internal/bap/testdata/service_select_host_prefix.json",
+      "sha256": "21b996c28b4ceade3e7da35b5519a93be50d7075cbbd300727324dd70cca898f",
+      "bytes": 705
+    },
+    {
+      "path": "tools/offline_schema_record.py",
+      "sha256": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb",
+      "bytes": 3678
+    },
+    {
+      "path": "tools/resolve_bap7b_descriptors.py",
+      "sha256": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5",
+      "bytes": 34771
+    },
+    {
+      "path": "tools/verify_bubble_roundtrip.py",
+      "sha256": "c046abe6400ed70354035ea16a1515924fe68e270a7693d1b01c98bbcfcf13c1",
+      "bytes": 18053
+    },
+    {
+      "path": "tools/elf_ppc_refs.py",
+      "sha256": "e9d757b9211f58b0e89d05ca862d38d362db6f55fb51eb1110c854433fa488b0",
+      "bytes": 6535
+    },
+    {
+      "path": "captures/ps3/traffic/20260728-122404/decrypted/decrypted_bap.jsonl",
+      "sha256": "0c2043242759c2a7b76ed61ed23ee0013dbfc7dcc67283743051068f61ec8f12",
+      "bytes": 8205833
+    },
+    {
+      "path": "captures/ps3/analysis/20261007-encounter-workflow/director-checkpoint-contract.json",
+      "sha256": "71f65775338aee604fe20e264a924ef5e0adb7b1d32c92bd6e24975b567af134",
+      "bytes": 11282
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/consumer-priority016/actual017/service-select-selected017.json",
+      "sha256": "5d90c25330dd85f7a212e8577ef60e94e69246fb636bba44a22354e181a0d8e4",
+      "bytes": 578
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/boolean-player-interaction036/full-execution071.json",
+      "sha256": "2ef9d5b4adf9bbf15f032bebcbc945830f6ea146f5071fa9657c62d5c8dacaa2",
+      "bytes": 2291
+    }
+  ]
+}

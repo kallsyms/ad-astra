@@ -1,0 +1,472 @@
+{
+  "id": "infrastructure.nvidia-host-reuse-after014",
+  "status": "Read-only resources inspected; root authorized owner setup, owners hold controls and exact preflight",
+  "preferred_presentation_host": "a7950x",
+  "presentation": {
+    "staging_root": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015",
+    "image": "d1-rpcs3-runtime-validation:20260811",
+    "cached_image_id": "sha256:31551adaf068c1fc45797ad85a9f79e3343d13aea7401546c7d5458ba7008be7",
+    "gpu": "NVIDIA RTX3060Ti8GiB; observed76MiBused/0% at snapshot, later equipment readback has priority until explicit handback",
+    "disk_free_bytes_observed": 25366892544,
+    "fe2_source": "/home/nickgregory/d1-visual-semantics-20261026/equipment/bin/rpcn34/rpcs3",
+    "binary_source": "epyc2:/home/nickgregory/d1-visual-semantics-20261026/presentation/bin/d1-v2-server-waypointposition-010",
+    "binary_sha256": "b1909b775cccfffa6d36aa193001a905b2072e94f1caafb08e54051046a8d49c",
+    "binary_bytes": 162595111,
+    "tools_source": "/home/nickgregory/d1-visual-semantics-20261026/shared/tools",
+    "network": {
+      "subnet": "172.30.235.0/24",
+      "server": "172.30.235.10",
+      "client": "172.30.235.20",
+      "overlap_at_probe": []
+    },
+    "ro_game": "/home/nickgregory/d1c/rpcs3-config/dev_hdd0/game/NPUB31202",
+    "ro_dev_flash": "/home/nickgregory/d1c/rpcs3-config/dev_flash",
+    "ro_exdata": "/home/nickgregory/d1c/rpcs3-config/dev_hdd0/home/00000001/exdata",
+    "same_virtual_paths": "Mount fresh owner root as /run, thin private profile /run/client/rpcs3; existing game/dev_flash/exdata RO over corresponding subpaths. Exact existing fe2 can be a separate RO bind, tools /run/tools. Existing equipment root/profile/container remains untouched.",
+    "GPU_start_gate": "Explicit equipment postcommit inventory-readback GPU handback; do not infer permission from a stopped-container snapshot."
+  },
+  "environment": {
+    "host": "a3950x",
+    "staging_root_suggestion": "/home/nickgregory/d1-visual-semantics-20261026/environment/nvidia-cold013",
+    "image": "d1-tower-runtime:20260913",
+    "cached_image_id": "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+    "gpu": "RTX2060SUPER8GiB; earlier shared actor load632MiB/34%, actor now explicitly closed/released before ENV start",
+    "disk_free_bytes_observed": 40646643712,
+    "fe2_source": "/home/nickgregory/d1-visual-semantics-20261026/actors/bin/rpcn34/rpcs3",
+    "tools_source": "/tmp/d1-visual-semantics-20261026/source/tools",
+    "server_binary_sha256": "93799776e8460d8c1be3e3ff466139fa17a44004557c1fcfe60088314bb3a310",
+    "ro_game": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202",
+    "ro_dev_flash": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_flash",
+    "ro_exdata": "/home/nickgregory/d1-presentation-pass-20261017/venus-mars-native/client/upper/dev_hdd0/home/00000001/exdata",
+    "network": {
+      "subnet": "172.30.234.0/24",
+      "server": "172.30.234.10",
+      "client": "172.30.234.20",
+      "overlap_at_probe": []
+    },
+    "GPU_start_gate": "Actor explicit GPU/native closure sent directly and acknowledged by ENV; owner still qualifies its new isolated row3 profile/process before title."
+  },
+  "shared": {
+    "fe2_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "fe2_bytes": 94172992,
+    "standard_rpcs3ctl_sha256": "0ef804451985ddab58be4d691ea3b61445161706192a96f77de1a514a5816d1e",
+    "device_recipe": "Existing cached clients use GPU DeviceRequests Count-1/Capabilities gpu (--gpus all), private IPC, 2GiB shm, label=disable; no new device/reset/package/driver work.",
+    "display": "Existing7950client DISPLAY=:99; preserve each case's thin launcher/display/Pulse/XDG/socket/stdout/trace paths and actual process environment. Keep normal LLVM+LLVM, Audio settings and approved harness; qualify NVIDIA adapter/ICD instead of stale RADV.",
+    "copy_scope": "Only exact private server binary, thin own row4/row3 profile, DB and small approved controls/launcher/tools if needed; no game, bulk caches or source tree copy. Handle credentials privately; never print.",
+    "preflight": "Exactfe2/boot81d/profile/RPCNidentity/process/start/native tuple, server binary/DB/source hashes, namespace/IP routing, display/pad/input-neutral and current GPU ownership. No existing profile overwrite; no serving build by infrastructure.",
+    "inference_limit": "Whole host/GPU/driver/container environment changes together; success is a platform discriminator, not proof that a GPU caused prior failure."
+  },
+  "resources": {
+    "a7950x": {
+      "utc_ns": "1793209550969327469",
+      "cpus": 32,
+      "load": [
+        0.4169921875,
+        0.9189453125,
+        3.20263671875
+      ],
+      "disk": {
+        "/tmp": {
+          "free": 25366892544,
+          "total": 982062088192
+        },
+        "/home/nickgregory": {
+          "free": 25366892544,
+          "total": 982062088192
+        },
+        "/mnt/nas": {
+          "free": 25366892544,
+          "total": 982062088192
+        }
+      },
+      "GPU": {
+        "exit": 0,
+        "out": "0, NVIDIA GeForce RTX 3060 Ti, 580.178.04, 8192, 76, 0, Default\n",
+        "err": ""
+      },
+      "running_native": [],
+      "go_processes": {
+        "exit": 1,
+        "out": "",
+        "err": ""
+      },
+      "client_containers": [
+        {
+          "name": "d1-visual-semantics-equipment-20261026-client",
+          "state": {
+            "Running": false,
+            "Status": "exited",
+            "OOMKilled": false,
+            "Pid": 0
+          },
+          "limits": {
+            "Memory": 15032385536,
+            "ShmSize": 2147483648,
+            "Runtime": "runc",
+            "NanoCpus": 0,
+            "CpusetCpus": ""
+          },
+          "mounts": [
+            {
+              "source": "/home/nickgregory/d1c/rpcs3-config/dev_hdd0/home/00000001/exdata",
+              "destination": "/run/client/rpcs3/dev_hdd0/home/00000001/exdata",
+              "RW": false
+            },
+            {
+              "source": "/home/nickgregory/d1c/rpcs3-config/dev_hdd0/game/NPUB31202",
+              "destination": "/run/client/rpcs3/dev_hdd0/game/NPUB31202",
+              "RW": false
+            }
+          ]
+        }
+      ],
+      "235_network_overlap": [],
+      "qualified_fe2_candidates": [
+        {
+          "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/bin/rpcn34/rpcs3",
+          "bytes": 94172992,
+          "sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a"
+        }
+      ],
+      "known_base_and_NAS_pointers": [
+        {
+          "path": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower",
+          "exists": false,
+          "directory": false
+        },
+        {
+          "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/P01-position-source010/build-receipt010.json",
+          "exists": false,
+          "directory": false
+        }
+      ]
+    },
+    "a3950x": {
+      "utc_ns": "1793209551152995972",
+      "cpus": 32,
+      "load": [
+        8.20166015625,
+        7.53759765625,
+        5.47119140625
+      ],
+      "disk": {
+        "/tmp": {
+          "free": 40646643712,
+          "total": 980666998784
+        },
+        "/home/nickgregory": {
+          "free": 40646643712,
+          "total": 980666998784
+        },
+        "/mnt/nas": {
+          "free": 40646643712,
+          "total": 980666998784
+        }
+      },
+      "GPU": {
+        "exit": 0,
+        "out": "0, NVIDIA GeForce RTX 2060 SUPER, 535.288.01, 8192, 632, 34, Default\n",
+        "err": ""
+      },
+      "running_native": [
+        "3297853 SLsl  706  9.2   88    1072 rpcs3"
+      ],
+      "go_processes": {
+        "exit": 1,
+        "out": "",
+        "err": ""
+      },
+      "client_containers": [
+        {
+          "name": "d1-visual-semantics-actors-20261026-client",
+          "state": {
+            "Running": true,
+            "Status": "running",
+            "OOMKilled": false,
+            "Pid": 3297675
+          },
+          "limits": {
+            "Memory": 10737418240,
+            "ShmSize": 2147483648,
+            "Runtime": "runc",
+            "NanoCpus": 0,
+            "CpusetCpus": ""
+          },
+          "mounts": [
+            {
+              "source": "/home/nickgregory/d1-presentation-pass-20261017/venus-mars-native/client/upper/dev_hdd0/home/00000001/exdata",
+              "destination": "/run/client/rpcs3/dev_hdd0/home/00000001/exdata",
+              "RW": false
+            },
+            {
+              "source": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202",
+              "destination": "/run/client/rpcs3/dev_hdd0/game/NPUB31202",
+              "RW": false
+            }
+          ]
+        },
+        {
+          "name": "d1-visual-semantics-identity-20261026-client",
+          "state": {
+            "Running": false,
+            "Status": "exited",
+            "OOMKilled": false,
+            "Pid": 0
+          },
+          "limits": {
+            "Memory": 10737418240,
+            "ShmSize": 2147483648,
+            "Runtime": "runc",
+            "NanoCpus": 0,
+            "CpusetCpus": ""
+          },
+          "mounts": [
+            {
+              "source": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202",
+              "destination": "/run/client/rpcs3/dev_hdd0/game/NPUB31202",
+              "RW": false
+            },
+            {
+              "source": "/home/nickgregory/d1-presentation-pass-20261017/venus-mars-native/client/upper/dev_hdd0/home/00000001/exdata",
+              "destination": "/run/client/rpcs3/dev_hdd0/home/00000001/exdata",
+              "RW": false
+            }
+          ]
+        }
+      ],
+      "235_network_overlap": [],
+      "qualified_fe2_candidates": [
+        {
+          "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/bin/rpcn34/rpcs3",
+          "bytes": 94172992,
+          "sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a"
+        }
+      ],
+      "known_base_and_NAS_pointers": [
+        {
+          "path": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower",
+          "exists": true,
+          "directory": true
+        },
+        {
+          "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/P01-position-source010/build-receipt010.json",
+          "exists": true,
+          "directory": false
+        }
+      ]
+    }
+  },
+  "recipe_metadata": {
+    "a7950x": {
+      "containers": [
+        {
+          "name": "d1-visual-semantics-equipment-20261026-client",
+          "image_reference": "d1-rpcs3-runtime-validation:20260811",
+          "cached_image_id": "sha256:31551adaf068c1fc45797ad85a9f79e3343d13aea7401546c7d5458ba7008be7",
+          "state": "exited",
+          "device_requests": [
+            {
+              "Driver": "",
+              "Count": -1,
+              "DeviceIDs": null,
+              "Capabilities": [
+                [
+                  "gpu"
+                ]
+              ],
+              "Options": {}
+            }
+          ],
+          "devices": [],
+          "group_add": null,
+          "ipc_mode": "private",
+          "security_opt": [
+            "label=disable"
+          ],
+          "cap_add": null,
+          "mounts": [
+            {
+              "source": "/home/nickgregory/d1c/rpcs3-config/dev_hdd0/home/00000001/exdata",
+              "destination": "/run/client/rpcs3/dev_hdd0/home/00000001/exdata",
+              "RW": false
+            },
+            {
+              "source": "/home/nickgregory/d1-visual-semantics-20261026/equipment/client/rpcs3",
+              "destination": "/run/client/rpcs3",
+              "RW": true
+            },
+            {
+              "source": "/home/nickgregory/d1c/rpcs3-config/dev_hdd0/game/NPUB31202",
+              "destination": "/run/client/rpcs3/dev_hdd0/game/NPUB31202",
+              "RW": false
+            },
+            {
+              "source": "/home/nickgregory/d1-visual-semantics-20261026/shared/tools",
+              "destination": "/run/tools",
+              "RW": false
+            },
+            {
+              "source": "/home/nickgregory/d1c/rpcs3-config/dev_flash",
+              "destination": "/run/client/rpcs3/dev_flash",
+              "RW": false
+            }
+          ]
+        }
+      ],
+      "network_overlap": {
+        "172.30.234.0/24": [],
+        "172.30.235.0/24": []
+      }
+    },
+    "a3950x": {
+      "containers": [
+        {
+          "name": "d1-visual-semantics-identity-20261026-client",
+          "image_reference": "d1-tower-runtime:20260913",
+          "cached_image_id": "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+          "state": "exited",
+          "device_requests": [
+            {
+              "Driver": "",
+              "Count": -1,
+              "DeviceIDs": null,
+              "Capabilities": [
+                [
+                  "gpu"
+                ]
+              ],
+              "Options": {}
+            }
+          ],
+          "devices": [],
+          "group_add": null,
+          "ipc_mode": "private",
+          "security_opt": [
+            "label=disable"
+          ],
+          "cap_add": null,
+          "mounts": [
+            {
+              "source": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_flash",
+              "destination": "/run/client/rpcs3/dev_flash",
+              "RW": false
+            },
+            {
+              "source": "/tmp/d1-visual-semantics-20261026/source/tools",
+              "destination": "/run/tools",
+              "RW": false
+            },
+            {
+              "source": "/home/nickgregory/d1-visual-semantics-20261026/identity/client/rpcs3",
+              "destination": "/run/client/rpcs3",
+              "RW": true
+            },
+            {
+              "source": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202",
+              "destination": "/run/client/rpcs3/dev_hdd0/game/NPUB31202",
+              "RW": false
+            },
+            {
+              "source": "/home/nickgregory/d1-presentation-pass-20261017/venus-mars-native/client/upper/dev_hdd0/home/00000001/exdata",
+              "destination": "/run/client/rpcs3/dev_hdd0/home/00000001/exdata",
+              "RW": false
+            }
+          ]
+        },
+        {
+          "name": "d1-visual-semantics-actors-20261026-client",
+          "image_reference": "d1-tower-runtime:20260913",
+          "cached_image_id": "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+          "state": "exited",
+          "device_requests": [
+            {
+              "Driver": "",
+              "Count": -1,
+              "DeviceIDs": null,
+              "Capabilities": [
+                [
+                  "gpu"
+                ]
+              ],
+              "Options": {}
+            }
+          ],
+          "devices": [],
+          "group_add": null,
+          "ipc_mode": "private",
+          "security_opt": [
+            "label=disable"
+          ],
+          "cap_add": null,
+          "mounts": [
+            {
+              "source": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_flash",
+              "destination": "/run/client/rpcs3/dev_flash",
+              "RW": false
+            },
+            {
+              "source": "/home/nickgregory/d1-presentation-pass-20261017/venus-mars-native/client/upper/dev_hdd0/home/00000001/exdata",
+              "destination": "/run/client/rpcs3/dev_hdd0/home/00000001/exdata",
+              "RW": false
+            },
+            {
+              "source": "/tmp/d1-visual-semantics-20261026/source/tools",
+              "destination": "/run/tools",
+              "RW": false
+            },
+            {
+              "source": "/home/nickgregory/d1-shared-runtime/current-ps3-1.24/config-lower/dev_hdd0/game/NPUB31202",
+              "destination": "/run/client/rpcs3/dev_hdd0/game/NPUB31202",
+              "RW": false
+            },
+            {
+              "source": "/home/nickgregory/d1-visual-semantics-20261026/actors/client/rpcs3",
+              "destination": "/run/client/rpcs3",
+              "RW": true
+            }
+          ]
+        }
+      ],
+      "network_overlap": {
+        "172.30.234.0/24": [],
+        "172.30.235.0/24": []
+      }
+    }
+  },
+  "readonly_tools": {
+    "a7950x": {
+      "tool_files": [
+        {
+          "path": "/home/nickgregory/d1-visual-semantics-20261026/shared/tools/rpcs3ctl.py",
+          "bytes": 110712,
+          "sha256": "0ef804451985ddab58be4d691ea3b61445161706192a96f77de1a514a5816d1e"
+        }
+      ],
+      "equipment_client_recipe_metadata": {
+        "safe_environment": {
+          "DISPLAY": ":99"
+        },
+        "run_root_mounts": [
+          {
+            "source": "/home/nickgregory/d1-visual-semantics-20261026/equipment",
+            "destination": "/run",
+            "RW": true
+          }
+        ],
+        "script_path_only": []
+      }
+    },
+    "a3950x": {
+      "tool_files": [
+        {
+          "path": "/tmp/d1-visual-semantics-20261026/source/tools/rpcs3ctl.py",
+          "bytes": 110712,
+          "sha256": "0ef804451985ddab58be4d691ea3b61445161706192a96f77de1a514a5816d1e"
+        }
+      ],
+      "equipment_client_recipe_metadata": {}
+    }
+  },
+  "setup_by_infrastructure": false,
+  "runtime_controls_by_infrastructure": false
+}

@@ -1,0 +1,24 @@
+--- P09-count-scope-runtime-used001.py
++++ P09-count-scope002.py
+@@ -3,6 +3,7 @@
+ import argparse
+ import hashlib
+ import json
++import os
+ from pathlib import Path
+ import re
+ import subprocess
+@@ -64,7 +65,12 @@
+ assert event['site']=='moon_world/1/25211add/pf_event_countdown_dropship[0]'
+ assert event['phase']=='deploy' and event['wave']==-1 and event['percent']==0 and event['progress_millis']==0 and not event['participated'] and not event['rewarded']
+ member=a.input/'membership.json';assert not member.exists()
+-subprocess.run(['python3',str(Path(__file__).with_name('P07-decode-membership.py')),'--trace',str(trace),'--elf',str(elf),'--conn-index',str(conn),'--character','2000000021f35ec8','--output',str(member)],check=True,capture_output=True)
++child_command=[sys.executable,str(Path(__file__).with_name('P07-decode-membership.py')),'--trace',str(trace),'--elf',str(elf),'--conn-index',str(conn),'--character','2000000021f35ec8','--output',str(member)]
++child_env=dict(os.environ,PYTHONPATH='/tmp/d1-visual-semantics-20261026/source/tools'+os.pathsep+os.environ.get('PYTHONPATH',''))
++child=subprocess.run(child_command,env=child_env,capture_output=True,text=True)
++(a.input/'membership-subprocess.json').write_text(json.dumps(dict(command=child_command,interpreter=sys.executable,pythonpath=child_env['PYTHONPATH'],exit=child.returncode,stdout=child.stdout,stderr=child.stderr),indent=2)+'\n')
++child.check_returncode()
++
+ identity=json.loads(member.read_text());assert objective['mask']==identity['group_mask']
+ parameters=dict(activity_id=instances[0],occurrence=event['occurrence'],generation=1,epoch=objective['epoch'],event_deadline=event['deadline'],group=identity['group'],current_hash_hex=f"{current['reference']['hash']:08x}",character_key_hex=identity['character_key_hex'],hardware_sha256=identity['hardware_sha256'])
+ result=dict(session_id=next(iter(sessions)),parameters=parameters,connection=conn,objective=objective,current=current,event=event,

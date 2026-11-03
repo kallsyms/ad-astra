@@ -1,0 +1,412 @@
+{
+  "id": "infrastructure.cinematic028.lifecycle_existing_evidence_proposal001",
+  "created_utc": "2026-10-29T07:16:33.163246+00:00",
+  "scope": "Bounded reuse proposal for four exact named lifecycle rows only; no runtime, media rehash, source sweep, status/ledger/master changes or new semantics.",
+  "originals": {
+    "archive_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-runtime028",
+    "trace": "server/traces-run-001/decrypted_bap.jsonl",
+    "trace_bytes": 418102,
+    "trace_sha256": "7f0f19f829c060de36babed9e91603eae134f6863f8a6370a0c887d122f18de9",
+    "manifest": "setup/sealed-manifest028.json",
+    "manifest_sha256": "c60c7049f42048c2279a8c2de71927e44ee43730d6516a5b84d26189b4ba113c",
+    "previous_root_review": "environment/cinematic-joint-stop-root-independent-review028.json",
+    "previous_root_review_sha256": "1b558f8a91bce982d1c159537bd680511f08f9fd2611d363494f9f7339d69c3a",
+    "full_video": "client/normal-original.mkv",
+    "video_already_root_hashed": true
+  },
+  "decode": {
+    "remote": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/cinematic028-lifecycle-reuse001/native-decode002.json",
+    "sha256": "913eb85ddbec5f8da9a114e30efaf978a07dd5d0243f108d554788e3e6f3fdc0",
+    "reader": "infrastructure/cinematic028-lifecycle-reader002.py.txt",
+    "reader_sha256": "a9540042a3b185e2e84c80024a9dfb7cae23112dd90d1eb89a8d30594f1f36a3",
+    "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "all30_S05_envelopes_complete": true,
+    "all13_F16_complete_with_zero_padding": true,
+    "all13_C15_complete_with_zero_padding": true,
+    "C15_schema": "Outer presence then80800c56, including complete+200/+208 children; no prefix-only assumption.",
+    "initial_C15_parse_refinement": "native-decode001.json retains the initial missing-outer-presence errors. The documented leading presence bit was restored;002 fully parses all13 bodies. No original/source/runtime changed."
+  },
+  "full_F16_timeline": [
+    {
+      "frame": 170,
+      "time": 1793244616.3384182,
+      "phase": 0,
+      "record_bits": 341,
+      "padding_zero_bits": 3
+    },
+    {
+      "frame": 210,
+      "time": 1793244630.0494251,
+      "phase": 0,
+      "record_bits": 341,
+      "padding_zero_bits": 3
+    },
+    {
+      "frame": 214,
+      "time": 1793244630.0829535,
+      "phase": 0,
+      "record_bits": 341,
+      "padding_zero_bits": 3
+    },
+    {
+      "frame": 218,
+      "time": 1793244630.0848756,
+      "phase": 0,
+      "record_bits": 341,
+      "padding_zero_bits": 3
+    },
+    {
+      "frame": 230,
+      "time": 1793244630.951895,
+      "phase": 0,
+      "record_bits": 341,
+      "padding_zero_bits": 3
+    },
+    {
+      "frame": 233,
+      "time": 1793244630.9533145,
+      "phase": 0,
+      "record_bits": 341,
+      "padding_zero_bits": 3
+    },
+    {
+      "frame": 239,
+      "time": 1793244631.1411293,
+      "phase": 1,
+      "record_bits": 341,
+      "padding_zero_bits": 3
+    },
+    {
+      "frame": 242,
+      "time": 1793244631.6857374,
+      "phase": 3,
+      "record_bits": 341,
+      "padding_zero_bits": 3
+    },
+    {
+      "frame": 252,
+      "time": 1793244632.082885,
+      "phase": 3,
+      "record_bits": 341,
+      "padding_zero_bits": 3
+    },
+    {
+      "frame": 260,
+      "time": 1793244632.5336466,
+      "phase": 3,
+      "record_bits": 341,
+      "padding_zero_bits": 3
+    },
+    {
+      "frame": 264,
+      "time": 1793244632.5357084,
+      "phase": 3,
+      "record_bits": 341,
+      "padding_zero_bits": 3
+    },
+    {
+      "frame": 281,
+      "time": 1793244633.4194114,
+      "phase": 4,
+      "record_bits": 341,
+      "padding_zero_bits": 3
+    },
+    {
+      "frame": 297,
+      "time": 1793244640.3110783,
+      "phase": 8,
+      "record_bits": 341,
+      "padding_zero_bits": 3
+    }
+  ],
+  "complete_C15_transition_timeline": [
+    {
+      "frame": 191,
+      "time": 1793244623.898391,
+      "complete_C15_bits": 90,
+      "padding_zero_bits": 6,
+      "phase": 1,
+      "reference": {
+        "control": 1,
+        "index": 17,
+        "hash": "811c9dc5"
+      },
+      "start_tick": 0,
+      "current": null
+    },
+    {
+      "frame": 215,
+      "time": 1793244630.0830843,
+      "complete_C15_bits": 186,
+      "padding_zero_bits": 6,
+      "phase": 2,
+      "reference": {
+        "control": 1,
+        "index": 17,
+        "hash": "811c9dc5"
+      },
+      "start_tick": 0,
+      "current": {
+        "ordinal": 17,
+        "hash": "811c9dc5",
+        "index": 17
+      }
+    },
+    {
+      "frame": 221,
+      "time": 1793244630.1151009,
+      "complete_C15_bits": 183,
+      "padding_zero_bits": 1,
+      "phase": 3,
+      "reference": {
+        "control": 1,
+        "index": 17,
+        "hash": "811c9dc5"
+      },
+      "start_tick": 0,
+      "current": {
+        "ordinal": -1,
+        "hash": "811c9dc5",
+        "index": -1
+      }
+    },
+    {
+      "frame": 231,
+      "time": 1793244630.951995,
+      "complete_C15_bits": 258,
+      "padding_zero_bits": 6,
+      "phase": 0,
+      "reference": {
+        "control": 1,
+        "index": 17,
+        "hash": "811c9dc5"
+      },
+      "start_tick": 0,
+      "current": {
+        "ordinal": 17,
+        "hash": "811c9dc5",
+        "index": 17
+      }
+    },
+    {
+      "frame": 246,
+      "time": 1793244632.0513732,
+      "complete_C15_bits": 90,
+      "padding_zero_bits": 6,
+      "phase": 1,
+      "reference": {
+        "control": 1,
+        "index": 17,
+        "hash": "811c9dc5"
+      },
+      "start_tick": 235,
+      "current": null
+    },
+    {
+      "frame": 253,
+      "time": 1793244632.0830388,
+      "complete_C15_bits": 266,
+      "padding_zero_bits": 6,
+      "phase": 3,
+      "reference": {
+        "control": 1,
+        "index": 17,
+        "hash": "811c9dc5"
+      },
+      "start_tick": 235,
+      "current": {
+        "ordinal": -1,
+        "hash": "811c9dc5",
+        "index": -1
+      }
+    },
+    {
+      "frame": 275,
+      "time": 1793244632.917644,
+      "complete_C15_bits": 90,
+      "padding_zero_bits": 6,
+      "phase": 0,
+      "reference": {
+        "control": 1,
+        "index": 17,
+        "hash": "811c9dc5"
+      },
+      "start_tick": 235,
+      "current": null
+    }
+  ],
+  "candidate_dispositions": [
+    {
+      "canonical": "environment::ENV.ENUM.ActivityLifetimePhase.singleFilmPostgame",
+      "source_id": "sym_3cd649da6e0a52b0954a8d33",
+      "proposal": "scoped ordinary observational reuse for root review",
+      "actual_record": {
+        "frame": 297,
+        "time": 1793244640.3110783,
+        "phase": 8,
+        "record_bits": 341,
+        "padding_zero_bits": 3
+      },
+      "source_contract": [
+        "v2/internal/bap/single_film_cinematic.go:13",
+        "v2/internal/bap/single_film_cinematic.go:85",
+        "v2/internal/bap/single_film_cinematic.go:111"
+      ],
+      "source_join": "Named phase8 is emitted by the single-film postgame effect only after retired-film/postgame state. Full frame297 has Phase8,Unknown010,PhaseIndex1,PhaseHash811c9dc5,MapBubble-1. These companions explain the exact source branch; they are not promoted.",
+      "same_event_visible_endpoint": "Joint stop frame291 at1793244639.760 precedes frame297/4640.311; original video framePTS4640.500 shows black/loading, followed by root-viewed B-stop-fifteen.png Orbit capture4656.659\u20134657.764.",
+      "limits": [
+        "Source/native packet and visible terminal-return association only; no isolated phase8 intervention or F16 cache-application read.",
+        "No Results7, reward/earned completion, universal postgame, timing units or sibling fields.",
+        "No fixed-address F6/native samples after owner change are used."
+      ]
+    },
+    {
+      "canonical": "environment::ENV.FIELD.WorldSliceTransitionState.Phase",
+      "source_id": "sym_4182e80d8e7745c97077b21c",
+      "proposal": "scoped ordinary startup-transition observation for root review",
+      "actual_records": [
+        {
+          "frame": 191,
+          "time": 1793244623.898391,
+          "complete_C15_bits": 90,
+          "padding_zero_bits": 6,
+          "phase": 1,
+          "reference": {
+            "control": 1,
+            "index": 17,
+            "hash": "811c9dc5"
+          },
+          "start_tick": 0,
+          "current": null
+        },
+        {
+          "frame": 215,
+          "time": 1793244630.0830843,
+          "complete_C15_bits": 186,
+          "padding_zero_bits": 6,
+          "phase": 2,
+          "reference": {
+            "control": 1,
+            "index": 17,
+            "hash": "811c9dc5"
+          },
+          "start_tick": 0,
+          "current": {
+            "ordinal": 17,
+            "hash": "811c9dc5",
+            "index": 17
+          }
+        },
+        {
+          "frame": 221,
+          "time": 1793244630.1151009,
+          "complete_C15_bits": 183,
+          "padding_zero_bits": 1,
+          "phase": 3,
+          "reference": {
+            "control": 1,
+            "index": 17,
+            "hash": "811c9dc5"
+          },
+          "start_tick": 0,
+          "current": {
+            "ordinal": -1,
+            "hash": "811c9dc5",
+            "index": -1
+          }
+        },
+        {
+          "frame": 231,
+          "time": 1793244630.951995,
+          "complete_C15_bits": 258,
+          "padding_zero_bits": 6,
+          "phase": 0,
+          "reference": {
+            "control": 1,
+            "index": 17,
+            "hash": "811c9dc5"
+          },
+          "start_tick": 0,
+          "current": {
+            "ordinal": 17,
+            "hash": "811c9dc5",
+            "index": 17
+          }
+        }
+      ],
+      "source_contract": [
+        "v2/internal/bap/world_load_state.go:42",
+        "notes/combat-checkpoint-protocol.md:145"
+      ],
+      "source_join": "Complete C15 +208/80800d9e reports1\u21922\u21923\u21920 for reference17/hash811c9dc5, with actual Current17 in frames215/231. The later separate1\u21923\u21920 cycle is retained without inventing a phase2 report.",
+      "same_event_visible_endpoint": "Source-qualified scene17 admission is followed by full F16Cinematic4 at281/4633.419 and the root-viewed original A-identical-control.png showing actual HeroReturn sky/subtitle at4638.775\u20134639.425. Loading frames are black; no avatar construction or precise visual phase boundary is demonstrated.",
+      "limits": [
+        "Native client transition-state feedback association with successful movie-scene load, not a causal transition input or generic travel/reset proof.",
+        "Current/Requested can temporarily be null; complete sparse records are retained, not flattened into a monotonic current-index story.",
+        "No StartTick/control-byte/reference sibling meaning promotion and no fixed-address source-owner extension."
+      ]
+    },
+    {
+      "canonical": "environment::ENV.ENUM.ActivityLifetimePhase.ActivityLifetimeReady",
+      "source_id": "sym_97f5b35b850e52acdd2ab7be",
+      "proposal": "keep visible meaning unqualified; exact wire delivery gap is now closed",
+      "actual_record": {
+        "frame": 239,
+        "time": 1793244631.1411293,
+        "phase": 1,
+        "record_bits": 341,
+        "padding_zero_bits": 3
+      },
+      "finding": "Ready1 is full frame239 at4631.141 before Playing3 frame242 at4631.686. Derived original-video framePTS4631.400 within that interval is black with cursor; no distinct Ready UI/control outcome is visible. Do not promote from source label and temporal ordering alone.",
+      "next_gate": "A source-grounded distinct normal readiness/control observation; no synthetic phase1 or extra boot merely to fill an enum."
+    },
+    {
+      "canonical": "environment::ENV.FIELD.WorldResetState.Phase",
+      "source_id": "sym_5262748384d26aa80b95d471",
+      "proposal": "no new observation in028",
+      "finding": "80800c56+200 reset child is absent in all13 complete C15 records. Ordinary transition feedback is not reset evidence.",
+      "next_gate": "Reuse an actual legal reset/reentry original with complete reset child and visible world/avatar behavior; no new runtime assigned here."
+    }
+  ],
+  "derived_video_frames": [
+    {
+      "name": "ready-interval",
+      "requested_offset": 22.25,
+      "output": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/cinematic028-lifecycle-reuse001/ready-interval.png",
+      "bytes": 2868,
+      "sha256": "ff9290784ebc1b23707fb783edaccc4a45821eb7a042cad400f679a2b495cc27",
+      "showinfo": [
+        "[Parsed_showinfo_0 @ 0x59c8494dbc40] n:   0 pts:1793244631400 pts_time:1.79324e+09 duration:     16 duration_time:0.016   fmt:gbrp cl:left sar:0/1 s:1280x720 i:P iskey:0 type:P checksum:CE147788 plane_checksum:[98E027D8 98E027D8 98E027D8] mean:[0 0 0] stdev:[1.7 1.7 1.7]"
+      ]
+    },
+    {
+      "name": "film-after-load",
+      "requested_offset": 24.5,
+      "output": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/cinematic028-lifecycle-reuse001/film-after-load.png",
+      "bytes": 5267,
+      "sha256": "fa0e139ea9381e507ce5e065653693c4beb5b806282ead0a439728668b7c4320",
+      "showinfo": [
+        "[Parsed_showinfo_0 @ 0x64f0ddf76c40] n:   0 pts:1793244633650 pts_time:1.79324e+09 duration:     16 duration_time:0.016   fmt:gbrp cl:left sar:0/1 s:1280x720 i:P iskey:0 type:P checksum:3FF8B304 plane_checksum:[7CB73BAC 7CB73BAC 7CB73BAC] mean:[0 0 0] stdev:[1.7 1.7 1.7]"
+      ]
+    },
+    {
+      "name": "postgame-after-frame297",
+      "requested_offset": 31.35,
+      "output": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/cinematic028-lifecycle-reuse001/postgame-after-frame297.png",
+      "bytes": 3268,
+      "sha256": "80e2e58bdcbf28c532f4bb823ac098ae956e4af6831877ceb1a21188862e25bf",
+      "showinfo": [
+        "[Parsed_showinfo_0 @ 0x60abf3264c00] n:   0 pts:1793244640500 pts_time:1.79324e+09 duration:     16 duration_time:0.016   fmt:gbrp cl:left sar:0/1 s:1280x720 i:P iskey:0 type:P checksum:A1449DE0 plane_checksum:[814734A0 814734A0 814734A0] mean:[0 0 0] stdev:[1.7 1.7 1.7]"
+      ]
+    }
+  ],
+  "frame_extraction_receipt": {
+    "remote": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/cinematic028-lifecycle-reuse001/video-frame-extractions001.json",
+    "sha256": "43be899711dbb78a028b66ac02461cefaec2144d727bc87ea256a0f11fdd16b5",
+    "method": "Read only small exact frames from already-root-verified original MKV using copyts/showinfo. PTS precision1ms and capture cadence do not prove exact display latency."
+  },
+  "native_owner_limit": "No additional native memory reads. The prior root-qualified F6 before/pre-stop interval is respected; postretirement fixed addresses are not reused as a continuing owner.",
+  "canonical_status_changes": false,
+  "root_ledger_changes": false,
+  "master_refresh": false
+}

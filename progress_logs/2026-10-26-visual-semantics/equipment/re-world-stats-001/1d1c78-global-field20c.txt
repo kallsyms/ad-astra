@@ -1,0 +1,46 @@
+section= va=0x10230 range=0x1d1c78:0x1d1d2c
+0x001d1c78: f821ff91  stdu r1, -0x70(r1)
+0x001d1c7c: 7c0802a6  mflr r0
+0x001d1c80: f8010080  std r0, 0x80(r1)
+0x001d1c84: 80830000  lwz r4, 0(r3)
+0x001d1c88: 80840004  lwz r4, 4(r4)
+0x001d1c8c: 80840000  lwz r4, 0(r4)
+0x001d1c90: 7c8903a6  mtctr r4
+0x001d1c94: 4e9e0421  bdnzctrl
+0x001d1c98: 3ca001a2  lis r5, 0x1a2
+0x001d1c9c: 30a5081c  addic r5, r5, 0x81c
+0x001d1ca0: 808500f0  lwz r4, 0xf0(r5)
+0x001d1ca4: 2c040000  cmpwi r4, 0
+0x001d1ca8: 40820060  bne 0x1d1d08
+0x001d1cac: 3c800189  lis r4, 0x189
+0x001d1cb0: 8063020c  lwz r3, 0x20c(r3)
+0x001d1cb4: 7c666e70  srawi r6, r3, 0xd
+0x001d1cb8: 546304fe  clrlwi r3, r3, 0x13
+0x001d1cbc: 54c774be  srwi r7, r6, 0x12
+0x001d1cc0: 80846d50  lwz r4, 0x6d50(r4)
+0x001d1cc4: 60e703ff  ori r7, r7, 0x3ff
+0x001d1cc8: 7ce63038  and r6, r7, r6
+0x001d1ccc: 80840000  lwz r4, 0(r4)
+0x001d1cd0: 54c63032  slwi r6, r6, 6
+0x001d1cd4: 7c843014  addc r4, r4, r6
+0x001d1cd8: 78840020  clrldi r4, r4, 0x20
+0x001d1cdc: 80c40030  lwz r6, 0x30(r4)
+0x001d1ce0: 7c6331d6  mullw r3, r3, r6
+0x001d1ce4: 80c40010  lwz r6, 0x10(r4)
+0x001d1ce8: 80840034  lwz r4, 0x34(r4)
+0x001d1cec: 7c661814  addc r3, r6, r3
+0x001d1cf0: 78660020  clrldi r6, r3, 0x20
+0x001d1cf4: 80c60008  lwz r6, 8(r6)
+0x001d1cf8: 7cc42038  and r4, r6, r4
+0x001d1cfc: 7c841810  subfc r4, r4, r3
+0x001d1d00: 78840020  clrldi r4, r4, 0x20
+0x001d1d04: 908500f0  stw r4, 0xf0(r5)
+0x001d1d08: 38600000  li r3, 0
+0x001d1d0c: 2c040000  cmpwi r4, 0
+0x001d1d10: 41820008  beq 0x1d1d18
+0x001d1d14: 30640004  addic r3, r4, 4
+0x001d1d18: e8010080  ld r0, 0x80(r1)
+0x001d1d1c: 7c0803a6  mtlr r0
+0x001d1d20: 38210070  addi r1, r1, 0x70
+0x001d1d24: 4e800020  blr
+0x001d1d28: f821ff91  stdu r1, -0x70(r1)

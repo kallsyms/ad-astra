@@ -86,6 +86,35 @@ type deliveredEntityAuthorityClaim struct {
 	acknowledgement *EntityAuthorityPurge // Received ordinary purge; valid later C0e follows its successful S18 write.
 }
 
+// A departed stream can receive a purge after its leave has retired the wire.
+// Preserve values from this source's committed claims, not queued publications
+// or pointers into the mutable release state. This receipt grants no authority.
+type departedEntityAuthorityClaims struct {
+	sourceMapSlot uint8
+	claims        []EntityAuthorityClaim
+}
+
+// Caller holds Session.mu. prepareEntityAuthority writes into a detached copy;
+// deliveredClaims reaches this wire only after its whole publication succeeds.
+func (b *towerBubbleState) snapshotDepartedEntityClaims() *departedEntityAuthorityClaims {
+	if b.current == nil {
+		return nil
+	}
+	slot, valid := sensorSlotForBubble(b.current.Index)
+	if !valid || !b.sensorReleased[slot] {
+		return nil
+	}
+	release := b.entityReleases[uint8(slot)]
+	if release == nil || !release.withdrawn || len(release.deliveredClaims) == 0 {
+		return nil
+	}
+	snapshot := &departedEntityAuthorityClaims{sourceMapSlot: uint8(slot)}
+	for _, delivery := range release.deliveredClaims {
+		snapshot.claims = append(snapshot.claims, delivery.claim)
+	}
+	return snapshot
+}
+
 type entityAuthorityRelease struct {
 	membershipWithdrawn bool
 	entered             bool

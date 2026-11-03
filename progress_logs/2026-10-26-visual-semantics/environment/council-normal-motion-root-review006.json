@@ -1,0 +1,165 @@
+{
+  "reviewer": "root",
+  "status": "normal-transition readiness reviewed; ImmediateRevision remains not-run",
+  "canonical_case": "actors::go.bap.ObjectArgumentFields.Channel2ImmediateRevision",
+  "new_ledger_result": false,
+  "reason": "Normal Target/Revision endpoints already have scoped roots137/150 witnesses. This run did not mutate ImmediateRevision and did not resolve a sufficient visual timing oracle.",
+  "bundle_sha256": "44c72c21a813b22f08f10c88ee1ddfe19f4c581297bb439123772a2633ab2210",
+  "full_manifest_sha256": "3835117850bc2bef9ac37a071002ce63050469f6015f78887490872496873872",
+  "verification_scope": "All30 requested bundle references independently hash-checked (153235326bytes), including complete original140MB video, full trace and2934 native samples. Not all260 full-manifest files independently downloaded.",
+  "independent_native_review": {
+    "exact_records": 6,
+    "record_frames": [
+      214,
+      255,
+      259,
+      286,
+      335,
+      362
+    ],
+    "measured_deltas": [
+      [
+        [
+          "/3/value/1/value/0/0/value/fields/6/value",
+          2147483649,
+          2147483650
+        ],
+        [
+          "/3/value/1/value/0/0/value/fields/8/value",
+          1065353216,
+          0
+        ]
+      ],
+      [
+        [
+          "/3/value/1/value/0/0/value/fields/6/value",
+          2147483650,
+          2147483651
+        ],
+        [
+          "/3/value/1/value/0/0/value/fields/8/value",
+          0,
+          1065353216
+        ]
+      ]
+    ],
+    "samples": 2934,
+    "intermediates": 36,
+    "current_values": [
+      0.0,
+      0.333333283662796,
+      0.3333333432674408,
+      0.6666666269302368,
+      0.6666666865348816,
+      1.0
+    ],
+    "held_keys": [
+      "clock_pointer",
+      "seconds_per_tick",
+      "header0",
+      "header1",
+      "header2",
+      "handle",
+      "owner",
+      "current32",
+      "immediate",
+      "pending_delay",
+      "held0_0",
+      "held0_1",
+      "held0_2",
+      "held0_3",
+      "held1_0",
+      "held1_1",
+      "held1_2",
+      "held1_3",
+      "owner_after",
+      "handle_after"
+    ],
+    "threshold_transitions": [
+      {
+        "before": 1,
+        "after": 0,
+        "outer_bounds": [
+          1793173787.4521084,
+          1793173787.4574494
+        ],
+        "inner_bounds": [
+          1793173787.4523823,
+          1793173787.457175
+        ],
+        "ticks": [
+          697,
+          697
+        ]
+      },
+      {
+        "before": 0,
+        "after": 1,
+        "outer_bounds": [
+          1793173791.7337284,
+          1793173791.7390666
+        ],
+        "inner_bounds": [
+          1793173791.734029,
+          1793173791.738807
+        ],
+        "ticks": [
+          786,
+          786
+        ]
+      }
+    ]
+  },
+  "independent_video_frame_verification": [
+    {
+      "name": "hide-present",
+      "frame_index": 202,
+      "pts": 1793173787.65,
+      "rgb_sha256": "dfe801be2611237b54dc48e6e5bcc0880107084ff68a3def542cea202412a7ec"
+    },
+    {
+      "name": "hide-absent",
+      "frame_index": 300,
+      "pts": 1793173789.283,
+      "rgb_sha256": "2d3806e9954061297ac16f008555844ae043118683ba857f2cc0ddcae388dd56"
+    },
+    {
+      "name": "restore-absent",
+      "frame_index": 463,
+      "pts": 1793173792.0,
+      "rgb_sha256": "298058ce7a620df596e298072c12cca69feb40c7db68510f8bf344391c996156"
+    },
+    {
+      "name": "restore-present",
+      "frame_index": 482,
+      "pts": 1793173792.317,
+      "rgb_sha256": "ac1506557af16f27344a524a661a738dd2f821b647b1a9d357d51a680cc2a478"
+    }
+  ],
+  "root_visual_findings": [
+    "Viewed all four untouched full-frame witnesses and independently decoded/pixel-matched each against its exact original video PTS.",
+    "Pane edge is present in hide-present and absent in hide-absent; absence/restoration are likewise visible in the restore pair.",
+    "The visible positive pane persists beyond the native threshold0 bound. Restore absence likewise follows the native threshold1 bound.",
+    "These four frames bound endpoints conservatively; they do not classify every intervening frame or remove the recorded bright-renderer obstruction."
+  ],
+  "visible_bounds": {
+    "hide": [
+      1793173787.65,
+      1793173789.283
+    ],
+    "restore": [
+      1793173792.0,
+      1793173792.317
+    ],
+    "interpretation": "Conservative inspected original-frame endpoint intervals, not inferred hidden event times. The hide interval includes bright renderer obstruction; upper-edge restoration follows native threshold/current restoration. Intervening frames remain preserved and are not all classified absent.",
+    "sensitivity": "Displayed transition timing is not independently resolved to100ms. No Immediate trial is justified solely by native interpolation."
+  },
+  "limits": [
+    "0.1 is native simulation duration, not established wall/display latency.",
+    "Absent motion wrapper does not block native current/threshold updates. No moving-mesh or collision semantics proved.",
+    "No Immediate comparison was run; do not promote that field from successful normal interpolation.",
+    "No global timing formula, renderer correctness, earned mission progress or completion claim."
+  ],
+  "next": "Keep this exact source/native timing evidence. Need a visually resolvable transition (or another independently qualified recipient) before Immediate timing contrast. No further identical boot warranted.",
+  "closure": "Reviewed original completed write receipts and closure metadata; owned runtime/server stopped and baseline selection restored."
+}

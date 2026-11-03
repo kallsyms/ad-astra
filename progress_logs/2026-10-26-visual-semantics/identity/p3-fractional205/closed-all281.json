@@ -1,0 +1,190 @@
+{
+  "status": "all_owned_lifetimes_closed",
+  "time_unix": 1793585660.4715173,
+  "containers": [
+    {
+      "phase": "A",
+      "role": "server",
+      "id": "82fcd4347e75fa41f84c5aa31e39029fe00c260d6eac11a0efc7453b6eaeacde",
+      "status": "exited",
+      "pid": 0,
+      "exit_code": 0,
+      "OOMKilled": false
+    },
+    {
+      "phase": "A",
+      "role": "client",
+      "id": "060ebf6a79d5c8cad511f7cfd678aa960fd8953f6a26ac2fcb7f8981fc6d7e30",
+      "status": "exited",
+      "pid": 0,
+      "exit_code": 137,
+      "OOMKilled": false
+    },
+    {
+      "phase": "B",
+      "role": "server",
+      "id": "13d01a60dab6147621cbc9254211a9dfd8efe972518a3bc89444bf0371d6867a",
+      "status": "exited",
+      "pid": 0,
+      "exit_code": 0,
+      "OOMKilled": false
+    },
+    {
+      "phase": "B",
+      "role": "client",
+      "id": "79422e914a7031b7595314591c6278b6f308946c8f080d0233b389910a97db95",
+      "status": "exited",
+      "pid": 0,
+      "exit_code": 137,
+      "OOMKilled": false
+    },
+    {
+      "phase": "A2",
+      "role": "server",
+      "id": "ad701ea522f7d7954867a7e4a2a254ff2cbd26396fc050d3904e83e05ea99acf",
+      "status": "exited",
+      "pid": 0,
+      "exit_code": 0,
+      "OOMKilled": false
+    },
+    {
+      "phase": "A2",
+      "role": "client",
+      "id": "3b238c4b5add99d9530da125f8c3a4eef983e4d05df560643e2b8c7a0434db86",
+      "status": "exited",
+      "pid": 0,
+      "exit_code": 137,
+      "OOMKilled": false
+    }
+  ],
+  "database_comparison": [
+    {
+      "phase": "A",
+      "integrity": "ok",
+      "foreign_keys": [],
+      "sha256": "8ae458e3a1df7a7b3f7719e9e1e9151e29b0547c90096d096f729c302b6f26d3",
+      "tables_checked": 59,
+      "differences_from_immutable_earned_seed": [
+        {
+          "table": "accounts",
+          "seed_rows": 1,
+          "final_rows": 1,
+          "changed_columns": [
+            "display_name"
+          ]
+        },
+        {
+          "table": "activity_sessions",
+          "seed_rows": 25,
+          "final_rows": 26,
+          "changed_columns": null
+        },
+        {
+          "table": "login_session_keys",
+          "seed_rows": 2,
+          "final_rows": 7,
+          "changed_columns": null
+        },
+        {
+          "table": "login_sessions",
+          "seed_rows": 2,
+          "final_rows": 7,
+          "changed_columns": null
+        },
+        {
+          "table": "resource_sequences",
+          "seed_rows": 58,
+          "final_rows": 59,
+          "changed_columns": null
+        }
+      ]
+    },
+    {
+      "phase": "B",
+      "integrity": "ok",
+      "foreign_keys": [],
+      "sha256": "745ff9a8e1199f66a930db5ddd4b78c725fa05011410889cb32bb84aee0f059f",
+      "tables_checked": 59,
+      "differences_from_immutable_earned_seed": [
+        {
+          "table": "accounts",
+          "seed_rows": 1,
+          "final_rows": 1,
+          "changed_columns": [
+            "display_name"
+          ]
+        },
+        {
+          "table": "activity_sessions",
+          "seed_rows": 25,
+          "final_rows": 26,
+          "changed_columns": null
+        },
+        {
+          "table": "login_session_keys",
+          "seed_rows": 2,
+          "final_rows": 4,
+          "changed_columns": null
+        },
+        {
+          "table": "login_sessions",
+          "seed_rows": 2,
+          "final_rows": 4,
+          "changed_columns": null
+        },
+        {
+          "table": "resource_sequences",
+          "seed_rows": 58,
+          "final_rows": 59,
+          "changed_columns": null
+        }
+      ]
+    },
+    {
+      "phase": "A2",
+      "integrity": "ok",
+      "foreign_keys": [],
+      "sha256": "9185c8a45b684276ec1499d0efcd5726acd67528bb49cafd57881907b123152e",
+      "tables_checked": 59,
+      "differences_from_immutable_earned_seed": [
+        {
+          "table": "accounts",
+          "seed_rows": 1,
+          "final_rows": 1,
+          "changed_columns": [
+            "display_name"
+          ]
+        },
+        {
+          "table": "activity_sessions",
+          "seed_rows": 25,
+          "final_rows": 26,
+          "changed_columns": null
+        },
+        {
+          "table": "login_session_keys",
+          "seed_rows": 2,
+          "final_rows": 4,
+          "changed_columns": null
+        },
+        {
+          "table": "login_sessions",
+          "seed_rows": 2,
+          "final_rows": 4,
+          "changed_columns": null
+        },
+        {
+          "table": "resource_sequences",
+          "seed_rows": 58,
+          "final_rows": 59,
+          "changed_columns": null
+        }
+      ]
+    }
+  ],
+  "free_bytes": 245952512,
+  "limits": [
+    "DisplayName was aligned privately before all three phases; no credential values exported.",
+    "Closure212 records standard native stop/status and package/font equality for each phase."
+  ]
+}

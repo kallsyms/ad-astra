@@ -1,0 +1,112 @@
+--- run_patrol_available003.py
++++ run_patrol_available004.py
+@@ -4,21 +4,20 @@
+ import copy
+ import hashlib
+ import json
+-import io
+ from pathlib import Path
+-import re
+ import subprocess
+ import sys
+ import time
+ 
+ ROOT = Path("/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001")
+-OUT = ROOT / "probe/patrol-available003"
++OUT = ROOT / "probe/patrol-available004"
+ HOST = Path("/home/nickgregory/d1-visual-semantics-20261026/actors")
+ CLIENT = "d1-visual-semantics-actors-20261026-client"
+ SERVER = "d1-visual-semantics-actors-20261026-server"
+ BINARY = "937112b0c5f59f23b5abe56d7dd27ccbe14504ab428b592f33da2d237c5c557f"
+ IDENTITY_KEYS = ("session_id", "catalog", "activity", "generation", "occurrence", "epoch", "current", "character_key")
+ DOCKER = ["docker", "exec", "-e", "DISPLAY=:99", "-e", "XDG_CONFIG_HOME=/run/client",
++          "-e", "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+           "-e", "PYTHONPATH=/run/evidence/tools:/run/tools", CLIENT]
+ CONTROL = DOCKER + ["python3", "/run/tools/rpcs3ctl.py"]
+ PLAYER_READ = """import json
+@@ -123,8 +122,8 @@
+                   sensor_name="patrol_terminal_1._terminal")
+ 
+     def request(phase, action, value):
+-        item = dict(common, case_id="PAV003-" + phase + "-" + action, action=action,
+-                    baseline_id="PAV003-A" if action != "capture" else "PAV003-" + phase)
++        item = dict(common, case_id="PAV004-" + phase + "-" + action, action=action,
++                    baseline_id="PAV004-A" if action != "capture" else "PAV004-" + phase)
+         if action == "publish":
+             item.update(field="/arguments/1/patrol/Available", value=value)
+         path = case / (item["case_id"] + ".json")
+@@ -183,12 +182,10 @@
+                         str(OUT / "recording001.json"), "--host", "a3950x", "--container", CLIENT], check=True)
+         # The earlier route image is setup provenance. Establish the measured
+         # view only after recording starts; keep every short readiness sample.
+-        from PIL import Image
+         admission = json.loads((OUT / "admission.json").read_text())
+         target_key = "639c0b08:4:1"
+-        deadline = time.monotonic() + 5
+         setup_index = 0
+-        while time.monotonic() < deadline:
++        while True:
+             def read_setup(label):
+                 observed = subprocess.run(DOCKER + ["python3", "-c", PLAYER_READ], capture_output=True, text=True, timeout=10)
+                 sample = dict(time=time.time(), label=label, code=observed.returncode,
+@@ -205,13 +202,6 @@
+             subprocess.run(CONTROL + ["screenshot", "/run/evidence/" + str(path.relative_to(ROOT)), "--full-screen"],
+                            check=True, stdout=subprocess.DEVNULL, timeout=8)
+             after = read_setup(f"{setup_index}-after")
+-            crop = Image.open(path).crop((560, 520, 800, 575)).resize((960, 220))
+-            encoded = io.BytesIO()
+-            crop.save(encoded, format="PNG")
+-            crop_path = case / f"fresh-positive-{setup_index:02d}-OCR-derived.png"
+-            crop_path.write_bytes(encoded.getvalue())
+-            text = subprocess.run(["tesseract", "stdin", "stdout", "--psm", "6"], input=encoded.getvalue(),
+-                                  capture_output=True, check=True, timeout=4).stdout.decode(errors="replace")
+             source_after = request(f"setup-{setup_index}-after", "inspect", None)
+             final = read_setup(f"{setup_index}-final")
+             for source in (source_before, source_after):
+@@ -221,19 +211,28 @@
+             first_stable = setup_stable(before, after, qualification["native"])
+             final_stable = setup_stable(after, final, qualification["native"])
+             stable = first_stable and final_stable
+-            ready = stable and bool(re.search(r"\bGet\s+Mission\b", text, re.IGNORECASE))
+             with (case / "setup-readiness.jsonl").open("a") as out:
+                 out.write(json.dumps(dict(time=time.time(), index=setup_index, before=before, after=after, final=final,
+-                                          stable=stable, text=text, ready=ready, image=str(path.relative_to(ROOT)))) + "\n")
+-            if ready:
+-                expected_player = final
+-                (case / "measured-baseline.json").write_text(json.dumps(dict(native=final, source=source_after,
+-                                                                           positive_image=str(path.relative_to(ROOT))), indent=2) + "\n")
+-                break
++                                          stable=stable, image=str(path.relative_to(ROOT)))) + "\n")
++            print(json.dumps(dict(stage="visual-review", image=str(path), sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
++                                  stable=stable, instruction="Supervisor directly views this original. Enter positive or retry after ordinary setup recovery; no semantic publication yet.")), flush=True)
++            answer = input().strip()
++            with (case / "visual-review.jsonl").open("a") as out:
++                out.write(json.dumps(dict(time=time.time(), index=setup_index, answer=answer,
++                                          image=str(path.relative_to(ROOT)))) + "\n")
++            if stable and answer == "positive":
++                current_source = request(f"setup-{setup_index}-reviewed", "inspect", None)
++                current = read_setup(f"{setup_index}-reviewed")
++                if (any(current_source[key] != admission[key] for key in IDENTITY_KEYS)
++                        or current_source["states"][target_key] != admission["states"][target_key]):
++                    raise RuntimeError("reviewed source/current/terminal changed")
++                if setup_stable(final, current, qualification["native"]):
++                    expected_player = current
++                    (case / "measured-baseline.json").write_text(json.dumps(dict(native=current, source=current_source,
++                        positive_image=str(path.relative_to(ROOT)), visual_review="Direct readable Get Mission confirmation"), indent=2) + "\n")
++                    break
+             setup_index += 1
+             time.sleep(.15)
+-        else:
+-            raise RuntimeError("fresh post-recording positive view did not settle within setup interval")
+         status.update(execute(args.session, request, guard, measure, time.sleep, cleanup_record), status="completed")
+         (case / "completed.json").write_text(json.dumps(status, indent=2) + "\n")
+     except BaseException as error:
+@@ -244,7 +243,7 @@
+         codes = []
+         for command in (CONTROL + ["stop"], ["docker", "stop", SERVER],
+                         [sys.executable, str(ROOT / "tools/record_local_docker.py"), "finish", "--metadata",
+-                         str(OUT / "recording001.json"), "--output", str(ROOT / "client/patrol-available003-original.mp4")],
++                         str(OUT / "recording001.json"), "--output", str(ROOT / "client/patrol-available004-original.mp4")],
+                         ["docker", "stop", CLIENT]):
+             result = subprocess.run(command, capture_output=True, text=True)
+             codes.append(dict(command=command, code=result.returncode, stdout=result.stdout, stderr=result.stderr))

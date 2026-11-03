@@ -1,0 +1,156 @@
+package destinyapi
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/bap"
+	"github.com/kallsyms/ad-astra/v2/internal/identity"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+// Reuse the actual export/import/inventory producers. The only disclosed
+// positive preparation is item progression Current=5000, with Daily/Weekly0.
+func TestTalentGridHashImportWitness001(t *testing.T) {
+	var records []map[string]any
+	for _, name := range []string{"matching_hashes", "different_installed_grid", "wrong_progression_hash"} {
+		t.Run(name, func(t *testing.T) {
+			ctx := t.Context()
+			server, sourceCharacter, _ := apiSetup(t)
+			store, err := server.Store.WithAccount(ctx, sourceCharacter.AccountID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			account, err := store.Account(ctx, sourceCharacter.AccountID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			path := "/D1/Platform/Destiny/2/Account/" + id(account.ParentKeyHex) + "/Character/" + id(sourceCharacter.RuntimeKeyHex) + "/Inventory/Summary/"
+			response := call(server, "GET", path, "", "")
+			if response.Code != 200 {
+				t.Fatal(response.Code, response.Body.String())
+			}
+			var envelope struct {
+				Response struct {
+					Data struct {
+						Items []json.RawMessage `json:"items"`
+					} `json:"data"`
+				} `json:"Response"`
+			}
+			if err := json.Unmarshal(response.Body.Bytes(), &envelope); err != nil {
+				t.Fatal(err)
+			}
+			var original json.RawMessage
+			var item identity.Item
+			for _, raw := range envelope.Response.Data.Items {
+				var candidate identity.Item
+				if err := json.Unmarshal(raw, &candidate); err != nil {
+					t.Fatal(err)
+				}
+				if candidate.Hash == 2455559914 {
+					original, item = raw, candidate
+				}
+			}
+			definition, known := investment.APIItemByHash(item.Hash)
+			grid, gridKnown := investment.TalentGridByHash(item.TalentGridHash)
+			if len(original) == 0 || !known || !gridKnown || definition.RawKind != 33478 ||
+				grid.Hash != 4027063972 || definition.TalentGridHash != grid.Hash ||
+				grid.Index != 132 || grid.Progression != 109 || grid.ProgressionHash != 1235322459 || item.Progression == nil {
+				t.Fatal("exact actual Striker export/installed grid changed", grid)
+			}
+			item.Progression = &identity.Progression{Hash: grid.ProgressionHash, Current: 5000}
+			wantWarning := ""
+			switch name {
+			case "different_installed_grid":
+				otherDefinition, known := investment.APIItemByRawKind(36366)
+				otherGrid, gridKnown := investment.TalentGridByHash(otherDefinition.TalentGridHash)
+				if !known || !gridKnown || otherGrid.Hash == grid.Hash {
+					t.Fatal("independently installed alternate grid missing")
+				}
+				item.TalentGridHash = otherGrid.Hash
+				wantWarning = "talent grid is unavailable or differs from the PS3 definition"
+			case "wrong_progression_hash":
+				item.Progression.Hash ^= 1
+				wantWarning = "invalid item progression"
+			}
+			prepared, err := json.Marshal(item)
+			if err != nil {
+				t.Fatal(err)
+			}
+			snapshot := identity.Snapshot{
+				MembershipType: 2, MembershipID: "disposable-talent-hash-source",
+				Character: identity.Character{Base: identity.CharacterBase{
+					MembershipID: "disposable-talent-hash-source", CharacterID: name, ClassType: 0,
+				}, Level: 1},
+				Progression: json.RawMessage(`{"levelProgression":{"progressionHash":1716568313,"currentProgress":0}}`),
+				Inventory: identity.Inventory{Buckets: map[string][]identity.Bucket{
+					"Equippable": {{Hash: definition.BucketHash, Items: []identity.Item{item}}},
+				}},
+			}
+			imported, err := store.ImportBungieCharacter(ctx, snapshot)
+			if err != nil || imported.AlreadyImported {
+				t.Fatal("actual import did not execute", imported, err)
+			}
+			items, err := store.ItemsForCharacter(ctx, imported.CharacterID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			record := map[string]any{
+				"case": name, "actual_source_API_item": original, "prepared_import_item": json.RawMessage(prepared),
+				"grid_identity": map[string]any{"Hash": grid.Hash, "Index": grid.Index,
+					"Progression": grid.Progression, "ProgressionHash": grid.ProgressionHash},
+				"import_result": imported, "stored_items": items,
+			}
+			if wantWarning != "" {
+				if len(items) != 0 || imported.ImportedItems != 0 || !strings.Contains(strings.Join(imported.Warnings, "\n"), wantWarning) {
+					t.Fatal("wrong hash did not specifically skip the item", imported, items)
+				}
+				record["expected_skip_warning"] = wantWarning
+				records = append(records, record)
+				return
+			}
+			if len(items) != 1 || imported.ImportedItems != 1 || items[0].RawBAPKind != 33478 {
+				t.Fatal("matching hashes did not import exactly one Striker", imported, items)
+			}
+			state, err := store.ItemTalents(ctx, items[0].ID)
+			if err != nil || state.Grid != 132 || state.Progression != 109 || state.XP != [3]int32{5000, 0, 0} {
+				t.Fatal("nonzero item progression was not preserved", state, err)
+			}
+			payload, err := bap.BuildAPIInventoryUpdate(ctx, store, imported.CharacterID, 913)
+			if err != nil {
+				t.Fatal(err)
+			}
+			list, err := bap.ParseResourceListPayload(payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var children []map[string]any
+			for _, parent := range list.Parents {
+				for _, child := range parent.Children {
+					children = append(children, map[string]any{
+						"parent_type": parent.Type, "parent_key": fmt.Sprintf("%016x", parent.Key),
+						"sequence": parent.Sequence, "token": fmt.Sprintf("%08x", child.Token),
+						"key": fmt.Sprintf("%016x", child.Key), "body_hex": hex.EncodeToString(child.Body),
+					})
+				}
+			}
+			record["stored_item"], record["stored_talents"] = items[0], state
+			record["children"], record["whole_resource_list_hex"] = children, hex.EncodeToString(payload)
+			records = append(records, record)
+		})
+	}
+	if t.Failed() {
+		return
+	}
+	raw, err := json.MarshalIndent(map[string]any{"records": records}, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(os.Getenv("D1_TALENT_HASH_OUTPUT"), append(raw, '\n'), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}

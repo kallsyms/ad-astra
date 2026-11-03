@@ -1,0 +1,45 @@
+{
+  "start": 1793412309.878428,
+  "end": 1793412310.4475121,
+  "argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--name",
+    "d1-visual-semantics-environment-timer-runtime011-offline",
+    "--cpus",
+    "1",
+    "--network",
+    "none",
+    "--mount",
+    "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/environment/object-timer-runtime011-offline,dst=/run/probe,readonly",
+    "--mount",
+    "type=bind,src=/tmp/d1-visual-semantics-20261026/source/tools,dst=/run/tools,readonly",
+    "--mount",
+    "type=bind,src=/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/object-timer006,dst=/run/evidence/object-timer006",
+    "--mount",
+    "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/environment/nvidia-cold013/client/rpcs3/RPCS3.log,dst=/run/client/rpcs3/RPCS3.log,readonly",
+    "--entrypoint",
+    "python3",
+    "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+    "/run/probe/object-timer-runtime011-test.py",
+    "-v"
+  ],
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": "test_actual_memory_actor_parser_reaches_prewrite_guard_with_configured_log (__main__.RuntimeCallerTests) ... ok\ntest_actual_physics_discovery_opens_configured_log_before_native_boundary (__main__.RuntimeCallerTests) ... ok\ntest_children_and_docker_commands_share_the_same_environment (__main__.RuntimeCallerTests) ... ok\ntest_entry_records_classified_refusal_before_any_controller_command (__main__.RuntimeCallerTests) ... ok\ntest_missing_directory_is_classified_and_foreign_canary_is_preserved (__main__.RuntimeCallerTests) ... ok\ntest_only_exact_zero_action_setup_result_can_request_preservation (__main__.RuntimeCallerTests) ... ok\ntest_output_canaries_check_every_real_directory_as_effective_user (__main__.RuntimeCallerTests) ... ok\ntest_preservation_rechecks_native_lifetime_and_running_metadata (__main__.RuntimeCallerTests) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.246s\n\nOK\n",
+  "files": {
+    "object-timer-host-run011.py": "167185d23234527bda277b4427c8ed9fbd43b12fef7b878daf1495c8dbf45d65",
+    "object-timer-runtime011.py": "4cf6b109421fe06e32838672911277edd73b8992f6ebe717af0349cf2360bfac",
+    "object-timer-runtime011-test.py": "c9f01a9103c27c3fb9bf6306d9d0cdbff43174a4fd4c3d86a00f41afca2657aa",
+    "object-timer-entry011.py": "ee4cf6cdde2717e72894ddcd998a91fa75cb718b0f2c1e3a4d8f58f02110c25f",
+    "object-timer-runtime-environment011.json": "49bdf0871d7cca5e40147d6c1af36158f1d4f8506aa30461874ac3adc81429db"
+  },
+  "tools": {
+    "rpcs3ctl.py": "0ef804451985ddab58be4d691ea3b61445161706192a96f77de1a514a5816d1e",
+    "rpcs3_memory.py": "c2cb193f0688a49ec8a44d1f0d3eff271504aadc71b38ae37de464fca4fec849",
+    "rpcs3_assist_probe.py": "1e271d4ba1dc762c337cee7c0aeb208f01b8383c48f4f2cc34dd58e553fec0a8",
+    "rpcs3_transition_state.py": "b7ec564fdffc6f42771fd9e4f9a01c7cdf8dfb8457820c55888149ea698701e5"
+  },
+  "scope": "Offline actual-image caller/path/output checks; process/guest boundary fixtures, no native launch, GPU, field request or native-write qualification"
+}

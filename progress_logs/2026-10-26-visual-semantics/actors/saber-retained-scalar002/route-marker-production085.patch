@@ -1,0 +1,237 @@
+--- v2/internal/bap/guardian_command_state.go
++++ v2/internal/bap/guardian_command_state.go
+@@ -256,9 +256,9 @@
+ 			next.Generation = &generation
+ 		}
+ 		if next.Route != nil {
+-			route := *next.Route
+-			if old.Route != nil {
+-				route.Unknown00 = old.Route.Unknown00
++			route, err := normalizeActorRoute(old.Route, *next.Route)
++			if err != nil {
++				return key, missionSensorApplication{}, err
+ 			}
+ 			next.Route = &route
+ 		}
+--- v2/internal/bap/actor_named_arguments_test.go
++++ v2/internal/bap/actor_named_arguments_test.go
+@@ -43,9 +43,12 @@
+ 			t.Fatal("phase update changed the live actor lifetime")
+ 		}
+ 		if after.Route.Reference != before.Route.Reference || after.Route.ParameterIndex != before.Route.ParameterIndex ||
+-			after.Route.Unknown00 != before.Route.Unknown00 || after.Route.Unknown04 != before.Route.Unknown04 ||
++			after.Route.Unknown04 != before.Route.Unknown04 ||
+ 			after.Route.Unknown05 != before.Route.Unknown05 || !reflect.DeepEqual(after.Route.Unknown08, before.Route.Unknown08) {
+ 			t.Fatal("phase update changed unrelated routing/configuration")
++		}
++		if after.Route.Unknown00 != []uint32{5, 6, 6}[step] {
++			t.Fatal("changed arguments did not invalidate native inputs, or duplicate rearmed them", after.Route.Unknown00)
+ 		}
+ 		if len(after.Route.Arguments) != 2 || after.Route.Arguments[0] != before.Route.Arguments[0] ||
+ 			after.Route.Arguments[1].Values[0] != phase {
+--- /dev/null
++++ v2/internal/bap/actor_route_revision.go
+@@ -0,0 +1,37 @@
++package bap
++
++import (
++	"fmt"
++	"math"
++	"slices"
++)
++
++// normalizeActorRoute preserves the native update marker on an unchanged
++// configuration. Native00257c88 compares authority+2c with controller+a00
++// before0025697c copies the flags/list and applies named arguments. Actor
++// generation changes reset that cache to zero, so configured inputs need a
++// nonzero marker even on their first allocation. Reference/ParameterIndex
++// have separate consumers and do not invalidate these inputs.
++func normalizeActorRoute(old *ActorRouteState, next ActorRouteState) (ActorRouteState, error) {
++	if next.Unknown00 > math.MaxInt32 || old != nil && old.Unknown00 > math.MaxInt32 {
++		return ActorRouteState{}, fmt.Errorf("actor route update marker outside bounds")
++	}
++	if old != nil {
++		next.Unknown00 = old.Unknown00
++		if next.Unknown04 != old.Unknown04 || next.Unknown05 != old.Unknown05 ||
++			!slices.Equal(next.Unknown08, old.Unknown08) || !slices.Equal(next.Arguments, old.Arguments) {
++			// The consumer tests inequality, not ordering. Keep zero reserved
++			// for the reset cache, including when a change also restarts actors.
++			next.Unknown00++
++			if next.Unknown00 > math.MaxInt32 {
++				next.Unknown00 = 1
++			}
++		}
++	}
++	configured := next.Unknown04 != 0 || next.Unknown05 != 0 ||
++		len(next.Unknown08) != 0 || len(next.Arguments) != 0
++	if next.Unknown00 == 0 && configured {
++		next.Unknown00 = 1
++	}
++	return next, nil
++}
+--- /dev/null
++++ v2/internal/bap/actor_route_revision_test.go
+@@ -0,0 +1,163 @@
++package bap
++
++import (
++	"errors"
++	"io"
++	"math"
++	"reflect"
++	"testing"
++)
++
++// The full independent80800868 reader validates the record before this
++// descriptor-derived prefix read: authority+2c/80800836+0 is31 bits.
++func actorRouteMarkerFromRecord(t *testing.T, record initialSensorRecord) uint32 {
++	t.Helper()
++	if _, err := readDevilsLairActorAuthority(record); err != nil {
++		t.Fatal(err)
++	}
++	r := newBubbleReader(record.Data)
++	r.bit() // reset
++	if !r.bit() {
++		t.Fatal("missing actor authority")
++	}
++	if r.bit() {
++		r.u(31)
++	}
++	r.u(6) // enum04, enum05, enabled
++	if r.bit() || !r.bit() {
++		t.Fatal("unexpected transform or omitted route")
++	}
++	marker := uint32(r.u(31))
++	if r.err != nil {
++		t.Fatal(r.err)
++	}
++	return marker
++}
++
++func TestActorRouteMarkerInitializationChangesAndIndependentInputs(t *testing.T) {
++	configured := func(marker uint32, value float32) *ActorRouteState {
++		return &ActorRouteState{Unknown00: marker, Reference: nullSensorReference(), ParameterIndex: -1,
++			Arguments: []ActorRouteArgument{{Name: 0xed8750e2, Values: [4]float32{value}}}}
++	}
++	for _, test := range []struct {
++		name    string
++		old     *ActorRouteState
++		next    *ActorRouteState
++		restart bool
++		want    uint32
++	}{
++		{"first configured allocation", nil, configured(0, 1), true, 1},
++		{"explicit initial marker", nil, configured(7, 1), true, 7},
++		{"empty default route", nil, &ActorRouteState{Reference: nullSensorReference(), ParameterIndex: -1}, true, 0},
++		{"changed value", configured(7, 0), configured(0, 1), false, 8},
++		{"duplicate value", configured(7, 1), configured(0, 1), false, 7},
++		{"legacy zero marker restart", configured(0, 1), configured(0, 1), true, 1},
++		{"wrap with restart", configured(math.MaxInt32, 0), configured(0, 1), true, 1},
++		{"maximum marker duplicate", configured(math.MaxInt32, 1), configured(0, 1), false, math.MaxInt32},
++		{"omitted route", configured(7, 1), nil, false, 7},
++	} {
++		t.Run(test.name, func(t *testing.T) {
++			key := StorySensorKey{0xd420fc29, 2, 56}
++			core := selectedAccountCore{}
++			if test.old != nil {
++				core.MissionAuthority = map[StorySensorKey]missionSensorState{key: ActorSensorState{
++					Enabled: true, Generation: resourcePointer(uint32(7)), Route: test.old}}
++			}
++			_, application, err := core.applyMissionSensorCommand(key, ActorSensorState{Enabled: true, Route: test.next}, test.restart, 1)
++			if err != nil {
++				t.Fatal(err)
++			}
++			retained := application.Retained.(ActorSensorState)
++			if retained.Route.Unknown00 != test.want {
++				t.Fatal("native marker did not distinguish applied configuration", retained.Route.Unknown00, test.want)
++			}
++			publication := application.Publication.(ActorSensorState)
++			if test.next == nil {
++				if publication.Route != nil {
++					t.Fatal("omitted route was republished")
++				}
++				return
++			}
++			record, err := publication.record(false)
++			if err != nil || actorRouteMarkerFromRecord(t, initialSensorRecord{Data: record.Data, Bits: record.Bits}) != test.want {
++				t.Fatal("normalized marker did not reach native wire", err)
++			}
++			if test.old != nil && !test.restart && *retained.Generation != 7 {
++				t.Fatal("route invalidation changed actor generation")
++			}
++		})
++	}
++	for _, field := range []string{"flags04", "flags05", "list", "reference", "parameter"} {
++		t.Run(field, func(t *testing.T) {
++			old, next := configured(7, 1), configured(0, 1)
++			want := uint32(8)
++			switch field {
++			case "flags04":
++				next.Unknown04 = 1
++			case "flags05":
++				next.Unknown05 = 1
++			case "list":
++				next.Unknown08 = []uint32{9}
++			case "reference":
++				next.Reference = SensorReference{0xd420fc29, 56, 5}
++				want = 7
++			case "parameter":
++				next.ParameterIndex = 1
++				want = 7
++			}
++			got, err := normalizeActorRoute(old, *next)
++			if err != nil || got.Unknown00 != want || got.Reference != next.Reference || got.ParameterIndex != next.ParameterIndex {
++				t.Fatal("configuration invalidation crossed independent route inputs", got, err)
++			}
++		})
++	}
++	for _, pair := range [][2]*ActorRouteState{{configured(math.MaxInt32+1, 0), configured(0, 1)}, {configured(1, 0), configured(math.MaxInt32+1, 1)}} {
++		if _, err := normalizeActorRoute(pair[0], *pair[1]); err == nil {
++			t.Fatal("invalid marker was hidden by normalization")
++		}
++	}
++}
++
++func TestActorNamedArgumentsQueuedMarkerRetryAndDuplicate(t *testing.T) {
++	activity, session, connection, written := resumeAllocationFixture(t)
++	activity.kind, session.selectedCore.Catalog = "fallen-saber", "fallen-saber"
++	key := StorySensorKey{0xd420fc29, 2, 56}
++	initial := ActorSensorState{Enabled: true, Generation: resourcePointer(uint32(7)),
++		Route: &ActorRouteState{Reference: nullSensorReference(), ParameterIndex: -1,
++			Arguments: []ActorRouteArgument{{Name: 0xed8750e2}}}}
++	session.selectedCore.MissionAuthority = map[StorySensorKey]missionSensorState{key: initial}
++	command := storySensorCommand{Role: 1, Registry: key.Key, Family: key.Variant, Name: "test_squad_anchor__ultra",
++		ActorArguments: []ActorRouteArgument{{Name: 0xed8750e2, Values: [4]float32{1}}}}
++	connection.fail = true
++	if err := activity.projectStoryCommands(t.Context(), "argument-one", []storySensorCommand{command}); !errors.Is(err, io.ErrClosedPipe) {
++		t.Fatal(err)
++	}
++	failed := <-written
++	if got := actorRouteMarkerFromRecord(t, resumeAllocationRecord(t, failed, key)); got != 1 {
++		t.Fatal("changed named argument did not invalidate native cache0", got)
++	}
++	connection.fail = false
++	if err := activity.projectStoryCommands(t.Context(), "argument-one", []storySensorCommand{command}); err != nil {
++		t.Fatal(err)
++	}
++	if retry := <-written; !reflect.DeepEqual(failed, retry) {
++		t.Fatal("frozen retry rebuilt route marker or wire bytes")
++	}
++	if err := activity.projectStoryCommands(t.Context(), "duplicate-one", []storySensorCommand{command}); err != nil {
++		t.Fatal(err)
++	}
++	if got := actorRouteMarkerFromRecord(t, resumeAllocationRecord(t, <-written, key)); got != 1 {
++		t.Fatal("duplicate named input rearmed its native setter", got)
++	}
++	command.ActorArguments[0].Values[0] = 0
++	if err := activity.projectStoryCommands(t.Context(), "argument-zero", []storySensorCommand{command}); err != nil {
++		t.Fatal(err)
++	}
++	if got := actorRouteMarkerFromRecord(t, resumeAllocationRecord(t, <-written, key)); got != 2 {
++		t.Fatal("restored named input retained the previous native marker", got)
++	}
++	final := session.selectedCore.MissionAuthority[key].(ActorSensorState)
++	if *final.Generation != 7 || final.Commands != nil || final.Passengers != nil || initial.Route.Unknown00 != 0 || initial.Route.Arguments[0].Values[0] != 0 {
++		t.Fatal("argument update changed allocation or mutated the original authority", final)
++	}
++}

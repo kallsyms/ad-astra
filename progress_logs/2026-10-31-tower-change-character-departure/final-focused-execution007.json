@@ -1,0 +1,38 @@
+{
+  "source": "/tmp/d1-general-vault-take001/combined-private-source004",
+  "overlay": "/tmp/d1-pony-regression007/final-overlay007.json",
+  "overlay_sha256": "fbc768361874b93d7f7538096b0d3676189d28f66bfdc4e9d6d347ca5faab90f",
+  "split_test_sha256": "2b400faefa7d3dc8a3de9b1b4b2309f0341d449d5381ad731a542584fbdf41b9",
+  "started_unix": 1793476255.2571409,
+  "build": {
+    "argv": [
+      "/usr/bin/go",
+      "test",
+      "-p",
+      "2",
+      "-c",
+      "-overlay",
+      "/tmp/d1-pony-regression007/final-overlay007.json",
+      "-o",
+      "/tmp/d1-pony-regression007/bap-tests-final007",
+      "./v2/internal/bap"
+    ],
+    "exit_code": 0
+  },
+  "test": {
+    "argv": [
+      "/tmp/d1-pony-regression007/bap-tests-final007",
+      "-test.parallel=1",
+      "-test.count=1",
+      "-test.timeout=90s",
+      "-test.v",
+      "-test.run=TestSharedTower(ChangeCharacter|CharacterDeparture|FailedLeave|GroupOrbit)|TestChangeCharacter|TestDeparted|TestLeave|TestOrdinaryStoryWorld|TestOrdinaryPublicManager|TestNativeGeneralVault"
+    ],
+    "cwd": "/tmp/d1-general-vault-take001/terminal-withdrawal-validation006/runtime/v2/internal/bap",
+    "exit_code": 0,
+    "top_level_passed": 50,
+    "all_passed_including_subtests": 255,
+    "failures": []
+  },
+  "finished_unix": 1793476313.4109337
+}

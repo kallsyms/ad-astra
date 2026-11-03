@@ -1,0 +1,132 @@
+{
+  "id": "identity.clan-links-validation001",
+  "created_utc": "2026-10-29T01:19:09.965175+00:00",
+  "status": "offline-checks-native-decoding-and-build-passed; live-qualification-assigned-separately",
+  "canonical_cases": [
+    "presentation::AccountCharacterLinks.ClanName",
+    "presentation::AccountCharacterLinks.ClanTag"
+  ],
+  "source_ids": [
+    "sym_b51e7d18bd375d7b5ebc9366",
+    "sym_b21d9701b5371b6b564a717d"
+  ],
+  "plan": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/clan-links-plan001.json",
+    "sha256": "7c6119e7805bda317a71faddae8cd288a5a11472a405fef00e30b0a70284e08f"
+  },
+  "sealed_source": {
+    "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/trial-001/source/clan-links001",
+    "manifest_path": "progress_logs/2026-10-26-visual-semantics/identity/clan-links-source001/sealed-manifest.json",
+    "manifest_sha256": "7256c8ee9804704fca7dc5935ac4486dd6ec8da976ff80e203105e05a1ae111e",
+    "files": 18,
+    "bytes": 162593944
+  },
+  "source_delta": [
+    {
+      "path": "v2/internal/bap/resource_lifecycle.go",
+      "baseline_sha256": "d394014588dcc152e9e6fd33f6483a92780f8f4fad31cf00999b9aadc2046ca5",
+      "private_sha256": "8579217b453acbb33b5b58331ac62b9b11a2c734443560b3a5b1f94baec01180",
+      "diff": "--- baseline/resource_lifecycle.go\n+++ clan/resource_lifecycle.go\n@@ -61,6 +61,10 @@\n \tprogress := make([][3]int32, len(state.Progressions))\n \tfor i, p := range state.Progressions {\n \t\tprogress[i] = p.Values\n+\t}\n+\tlinks, err = privateIdentityClanLinks(account, state.Character, progress, state.Items, links)\n+\tif err != nil {\n+\t\treturn list, err\n \t}\n \tdisplay := storedCharacterDisplay(state.Character, progress, state.Items)\n \tcompact := bapwire.CompactCharacterActivity{\n"
+    },
+    {
+      "path": "v2/internal/bap/visual_identity_clan.go",
+      "baseline_sha256": null,
+      "private_sha256": "e48115c33f7a50ddc3de42e65002b6349256cf0ba7c291ecf4c1687f1d8a092a",
+      "diff": "--- baseline/visual_identity_clan.go\n+++ clan/visual_identity_clan.go\n@@ -0,0 +1,102 @@\n+package bap\n+\n+// Private semantic fixture. This file is installed only by an exclusive Go\n+// overlay; the ordinary producer and the persistent account have no clan edit.\n+import (\n+\t\"bytes\"\n+\t\"crypto/sha256\"\n+\t\"encoding/hex\"\n+\t\"encoding/json\"\n+\t\"fmt\"\n+\t\"io\"\n+\t\"os\"\n+\t\"sort\"\n+\n+\t\"github.com/kallsyms/ad-astra/internal/bapwire\"\n+\t\"github.com/kallsyms/ad-astra/v2/internal/db\"\n+)\n+\n+var privateIdentityClanPath = \"/run/experiment/account-clan.json\"\n+\n+type privateIdentityClanRequest struct {\n+\tBaselineID   string `json:\"baseline_id\"`\n+\tAccountID    string `json:\"account_id\"`\n+\tCharacterKey string `json:\"character_key\"`\n+\tStateSHA256  string `json:\"state_sha256\"`\n+\tMode         string `json:\"mode\"`\n+}\n+\n+func privateIdentityClanStateHash(c db.Character, progress [][3]int32, items []db.Item) (string, error) {\n+\tc.CreatedAt, c.UpdatedAt = \"\", \"\"\n+\towned := append([]db.Item(nil), items...)\n+\tfor index := range owned {\n+\t\towned[index].CreatedAt, owned[index].UpdatedAt = \"\", \"\"\n+\t}\n+\tsort.Slice(owned, func(i, j int) bool { return owned[i].RuntimeKeyHex < owned[j].RuntimeKeyHex })\n+\tdata, err := json.Marshal(struct {\n+\t\tCharacter    db.Character\n+\t\tProgressions [][3]int32\n+\t\tItems        []db.Item\n+\t}{c, progress, owned})\n+\tif err != nil {\n+\t\treturn \"\", err\n+\t}\n+\treturn fmt.Sprintf(\"%x\", sha256.Sum256(data)), nil\n+}\n+\n+func privateIdentityClanLinks(account db.Account, c db.Character, progress [][3]int32, items []db.Item, links bapwire.AccountCharacterLinks) (bapwire.AccountCharacterLinks, error) {\n+\tdata, err := os.ReadFile(privateIdentityClanPath)\n+\tif os.IsNotExist(err) {\n+\t\treturn links, nil\n+\t}\n+\tif err != nil {\n+\t\treturn links, fmt.Errorf(\"private clan fixture read: %w\", err)\n+\t}\n+\tvar request privateIdentityClanRequest\n+\tdecoder := json.NewDecoder(bytes.NewReader(data))\n+\tdecoder.DisallowUnknownFields()\n+\tif err := decoder.Decode(&request); err != nil {\n+\t\treturn links, fmt.Errorf(\"private clan fixture decode: %w\", err)\n+\t}\n+\tif err := decoder.Decode(new(any)); err != io.EOF {\n+\t\treturn links, fmt.Errorf(\"private clan fixture trailing data\")\n+\t}\n+\tdigest, err := hex.DecodeString(request.StateSHA256)\n+\tif request.BaselineID == \"\" || err != nil || len(digest) != sha256.Size ||\n+\t\trequest.AccountID != \"local-account\" || request.CharacterKey != \"200000000ef35ec8\" ||\n+\t\t(request.Mode != \"empty\" && request.Mode != \"clan_name\" && request.Mode != \"clan_tag\") {\n+\t\treturn links, fmt.Errorf(\"private clan fixture request guard\")\n+\t}\n+\tif account.ID != request.AccountID || account.ParentKeyHex != \"4000000007bad13f\" ||\n+\t\taccount.SelectedCharacterID != \"titan-light8\" || c.ID != account.SelectedCharacterID ||\n+\t\tc.AccountID != account.ID || c.RuntimeKeyHex != request.CharacterKey || c.Class != \"titan\" ||\n+\t\tc.Race != \"exo\" || c.Gender != \"masculine\" || c.Level != 20 || c.Light != 335 ||\n+\t\tlen(progress) <= 5 || progress[5][0] != 148000 {\n+\t\treturn links, fmt.Errorf(\"private clan fixture exact character/account guard\")\n+\t}\n+\tif links.AccountKey == nil || *links.AccountKey != 0x4000000007bad13f ||\n+\t\tlinks.SelectedCharacter == nil || *links.SelectedCharacter != 0x200000000ef35ec8 ||\n+\t\tlinks.ClanName == nil || *links.ClanName != [27]uint16{} ||\n+\t\tlinks.ClanTag == nil || *links.ClanTag != [5]uint16{} {\n+\t\treturn links, fmt.Errorf(\"private clan fixture requires complete original empty links\")\n+\t}\n+\tstateHash, err := privateIdentityClanStateHash(c, progress, items)\n+\tif err != nil || stateHash != request.StateSHA256 {\n+\t\treturn links, fmt.Errorf(\"private clan fixture held-state guard\")\n+\t}\n+\t// Each phase populates one known printable field. Use new arrays so both\n+\t// parents share this one local value without changing caller-owned storage.\n+\tname, tag := [27]uint16{}, [5]uint16{}\n+\tif request.Mode == \"clan_name\" {\n+\t\tfor index, value := range \"VISUAL AUDIT\" {\n+\t\t\tname[index] = uint16(value)\n+\t\t}\n+\t}\n+\tif request.Mode == \"clan_tag\" {\n+\t\tfor index, value := range \"QZ7\" {\n+\t\t\ttag[index] = uint16(value)\n+\t\t}\n+\t}\n+\tlinks.ClanName, links.ClanTag = &name, &tag\n+\treturn links, nil\n+}\n"
+    },
+    {
+      "path": "v2/internal/bap/visual_identity_clan_test.go",
+      "baseline_sha256": null,
+      "private_sha256": "7b48819732d4aad2300cc3ea8b6cd3713e29524c03d54d184e20ce9d52b5cc19",
+      "diff": "--- baseline/visual_identity_clan_test.go\n+++ clan/visual_identity_clan_test.go\n@@ -0,0 +1,175 @@\n+package bap\n+\n+import (\n+\t\"bytes\"\n+\t\"encoding/hex\"\n+\t\"encoding/json\"\n+\t\"os\"\n+\t\"path/filepath\"\n+\t\"reflect\"\n+\t\"testing\"\n+\n+\t\"github.com/kallsyms/ad-astra/internal/bapwire\"\n+\t\"github.com/kallsyms/ad-astra/v2/internal/db\"\n+)\n+\n+func visualClanFixture(t *testing.T) (db.Account, db.Character, [][3]int32, []db.Item, bapwire.AccountCharacterLinks) {\n+\tt.Helper()\n+\ta := db.Account{ID: \"local-account\", ParentKeyHex: \"4000000007bad13f\", SelectedCharacterID: \"titan-light8\"}\n+\tc := db.Character{ID: \"titan-light8\", AccountID: a.ID, RuntimeKeyHex: \"200000000ef35ec8\", Class: \"titan\", Race: \"exo\", Gender: \"masculine\", Level: 20, Light: 335}\n+\tp := make([][3]int32, 6)\n+\tp[5][0] = 148000\n+\titems := []db.Item{{ID: \"held\", CharacterID: c.ID, OwnerAccountID: a.ID, RuntimeKeyHex: \"60000019d42416ad\"}}\n+\tlinks := bapwire.AccountCharacterLinks{AccountKey: resourcePointer(uint64(0x4000000007bad13f)), SelectedCharacter: resourcePointer(uint64(0x200000000ef35ec8)), ClanName: new([27]uint16), ClanTag: new([5]uint16)}\n+\told := privateIdentityClanPath\n+\tprivateIdentityClanPath = filepath.Join(t.TempDir(), \"account-clan.json\")\n+\tt.Cleanup(func() { privateIdentityClanPath = old })\n+\treturn a, c, p, items, links\n+}\n+\n+func visualClanWrite(t *testing.T, c db.Character, p [][3]int32, items []db.Item, mode string) privateIdentityClanRequest {\n+\tt.Helper()\n+\tdigest, err := privateIdentityClanStateHash(c, p, items)\n+\tif err != nil {\n+\t\tt.Fatal(err)\n+\t}\n+\tr := privateIdentityClanRequest{\"clan-offline-001\", c.AccountID, c.RuntimeKeyHex, digest, mode}\n+\tdata, err := json.Marshal(r)\n+\tif err != nil || os.WriteFile(privateIdentityClanPath, data, 0600) != nil {\n+\t\tt.Fatal(\"request write failed\", err)\n+\t}\n+\treturn r\n+}\n+\n+func TestVisualClanModesAndRefusals(t *testing.T) {\n+\ta, c, p, items, original := visualClanFixture(t)\n+\tinput, _ := json.Marshal([]any{c, p, items, original})\n+\tfor _, mode := range []string{\"empty\", \"clan_name\", \"clan_tag\", \"empty\"} {\n+\t\tvisualClanWrite(t, c, p, items, mode)\n+\t\tgot, err := privateIdentityClanLinks(a, c, p, items, original)\n+\t\tif err != nil || *got.AccountKey != *original.AccountKey || *got.SelectedCharacter != *original.SelectedCharacter {\n+\t\t\tt.Fatal(\"valid mode or held keys failed\", mode, err)\n+\t\t}\n+\t\tif (mode == \"clan_name\") != (got.ClanName[0] == 'V') || (mode == \"clan_tag\") != (got.ClanTag[0] == 'Q') || got.ClanName[26] != 0 || got.ClanTag[4] != 0 {\n+\t\t\tt.Fatal(\"one-field value or terminator changed\", mode)\n+\t\t}\n+\t}\n+\tafter, _ := json.Marshal([]any{c, p, items, original})\n+\tif !bytes.Equal(input, after) {\n+\t\tt.Fatal(\"caller inputs changed\")\n+\t}\n+\tfor _, field := range []string{\"baseline\", \"digest\", \"mode\", \"account\", \"key\", \"unknown\", \"trailing\", \"held\"} {\n+\t\tt.Run(field, func(t *testing.T) {\n+\t\t\tr := visualClanWrite(t, c, p, items, \"clan_name\")\n+\t\t\tswitch field {\n+\t\t\tcase \"baseline\":\n+\t\t\t\tr.BaselineID = \"\"\n+\t\t\tcase \"digest\":\n+\t\t\t\tr.StateSHA256 = \"x\"\n+\t\t\tcase \"mode\":\n+\t\t\t\tr.Mode = \"both\"\n+\t\t\tcase \"account\":\n+\t\t\t\tr.AccountID = \"foreign\"\n+\t\t\tcase \"key\":\n+\t\t\t\tr.CharacterKey = \"200000010ef35ec8\"\n+\t\t\t}\n+\t\t\tdata, _ := json.Marshal(r)\n+\t\t\tif field == \"unknown\" {\n+\t\t\t\tdata = append(data[:len(data)-1], []byte(\",\\\"extra\\\":true}\")...)\n+\t\t\t}\n+\t\t\tif field == \"trailing\" {\n+\t\t\t\tdata = append(data, []byte(\" {}\")...)\n+\t\t\t}\n+\t\t\tif err := os.WriteFile(privateIdentityClanPath, data, 0600); err != nil {\n+\t\t\t\tt.Fatal(err)\n+\t\t\t}\n+\t\t\tchanged := c\n+\t\t\tif field == \"held\" {\n+\t\t\t\tchanged.Power++\n+\t\t\t}\n+\t\t\tif _, err := privateIdentityClanLinks(a, changed, p, items, original); err == nil {\n+\t\t\t\tt.Fatal(\"invalid request accepted\")\n+\t\t\t}\n+\t\t})\n+\t}\n+\tif err := os.Remove(privateIdentityClanPath); err != nil {\n+\t\tt.Fatal(err)\n+\t}\n+\tgot, err := privateIdentityClanLinks(a, c, p, items, original)\n+\tif err != nil || !reflect.DeepEqual(got, original) {\n+\t\tt.Fatal(\"disabled fixture failed ordinary restore\", err)\n+\t}\n+}\n+\n+func TestVisualClanActualBuilder(t *testing.T) {\n+\tstore, err := db.Open(t.Context(), os.Getenv(\"VISUAL_CLAN_DB\"), \"none\")\n+\tif err != nil {\n+\t\tt.Fatal(err)\n+\t}\n+\tdefer store.Close()\n+\tvisualClanFixture(t)\n+\tstate, err := loadCharacterInvestmentState(t.Context(), store, \"titan-light8\")\n+\tif err != nil {\n+\t\tt.Fatal(err)\n+\t}\n+\tprogress := make([][3]int32, len(state.Progressions))\n+\tfor index, value := range state.Progressions {\n+\t\tprogress[index] = value.Values\n+\t}\n+\tsession := CharacterSessionState{ActivityIndex: -1}\n+\tbaseline, err := BuildCharacterSessionResources(t.Context(), store, state.Character.ID, session)\n+\tif err != nil || len(baseline.Parents) != 2 {\n+\t\tt.Fatal(\"ordinary actual builder failed\", err)\n+\t}\n+\ttype output struct {\n+\t\tMode         string                     `json:\"mode\"`\n+\t\tParent       uint32                     `json:\"parent\"`\n+\t\tLinkHex      string                     `json:\"link_hex\"`\n+\t\tCompanionHex string                     `json:\"companion_hex\"`\n+\t\tPayloadHex   string                     `json:\"payload_hex\"`\n+\t\tRequest      privateIdentityClanRequest `json:\"request\"`\n+\t}\n+\tvar outputs []output\n+\tfor _, mode := range []string{\"empty\", \"clan_name\", \"empty\", \"clan_tag\", \"empty\"} {\n+\t\tr := visualClanWrite(t, state.Character, progress, state.Items, mode)\n+\t\tlist, err := BuildCharacterSessionResources(t.Context(), store, state.Character.ID, session)\n+\t\tif err != nil {\n+\t\t\tt.Fatal(err)\n+\t\t}\n+\t\tif len(list.Parents) != len(baseline.Parents) {\n+\t\t\tt.Fatal(\"parent count changed\")\n+\t\t}\n+\t\tfor index, parent := range list.Parents {\n+\t\t\tbefore := baseline.Parents[index]\n+\t\t\tif len(parent.Children) != 2 || parent.Key != before.Key || parent.Type != before.Type || !reflect.DeepEqual(parent.Children[1], before.Children[1]) {\n+\t\t\t\tt.Fatal(\"keys or actual companion changed\")\n+\t\t\t}\n+\t\t\tif parent.Children[0].Token != before.Children[0].Token || parent.Children[0].Key != before.Children[0].Key {\n+\t\t\t\tt.Fatal(\"link identity changed\")\n+\t\t\t}\n+\t\t\tif mode == \"empty\" && !bytes.Equal(parent.Children[0].Body, before.Children[0].Body) {\n+\t\t\t\tt.Fatal(\"link baseline did not restore\")\n+\t\t\t}\n+\t\t\tpayload, err := (ResourceList{Parents: []ResourceParent{parent}}).MarshalPayload()\n+\t\t\tif err != nil {\n+\t\t\t\tt.Fatal(err)\n+\t\t\t}\n+\t\t\toutputs = append(outputs, output{mode, parent.Type, hex.EncodeToString(parent.Children[0].Body), hex.EncodeToString(parent.Children[1].Body), hex.EncodeToString(payload), r})\n+\t\t}\n+\t\tif !bytes.Equal(list.Parents[0].Children[0].Body, list.Parents[1].Children[0].Body) {\n+\t\t\tt.Fatal(\"world/compact shared links differ\")\n+\t\t}\n+\t}\n+\tif err := os.Remove(privateIdentityClanPath); err != nil {\n+\t\tt.Fatal(err)\n+\t}\n+\tcleanup, err := BuildCharacterSessionResources(t.Context(), store, state.Character.ID, session)\n+\tif err != nil || !reflect.DeepEqual(cleanup, baseline) {\n+\t\tt.Fatal(\"ordinary full-list cleanup failed\", err)\n+\t}\n+\tdata, err := json.MarshalIndent(outputs, \"\", \"  \")\n+\tif err != nil || os.WriteFile(os.Getenv(\"VISUAL_CLAN_OUTPUT\"), data, 0600) != nil {\n+\t\tt.Fatal(\"actual writer output failed\", err)\n+\t}\n+\tt.Log(\"VISUAL_CLAN_ACTUAL_BUILDER modes=empty,name,empty,tag,empty; world+compact links only; full companions and cleanup exact\")\n+}\n"
+    }
+  ],
+  "focused_checks": {
+    "command": [
+      "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+      "test",
+      "-p",
+      "2",
+      "-overlay=/tmp/d1-visual-semantics-20261026/identity-clan-links-overlay001/overlay.json",
+      "./v2/internal/bap",
+      "-run",
+      "^TestVisualClan",
+      "-count=1",
+      "-timeout=120s",
+      "-json"
+    ],
+    "exit_code": 0,
+    "seconds": 44.51645337603986,
+    "GOMAXPROCS": 2,
+    "Go": "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+    "log_sha256": "4a9fa7e09d6dd06e3cdb8040c8da0fad80c5bd6ad17874e42b1453d67b5d2076"
+  },
+  "native_result": {
+    "records": 10,
+    "bits_per_link": 644,
+    "bytes_per_link": 81,
+    "schemas": [
+      "808018b7",
+      "80801921"
+    ],
+    "modes": [
+      "empty",
+      "clan_name",
+      "empty",
+      "clan_tag",
+      "empty"
+    ],
+    "strings": [
+      "VISUAL AUDIT",
+      "QZ7"
+    ],
+    "held": "Account/selectedcharacter/key/token identities, other clan array and complete actual compact/world companion bodies; empty complete payload restorations exact.",
+    "limit": "Actual typed DB builder and complete ResourceList MarshalPayload outputs; no encrypted sender/whole-write acknowledgement, native cache or UI application claimed by offline outputs."
+  },
+  "fixture": {
+    "source_sha256": "e63e8f21a3e5baee7105a9b1bd6a24a1550707147ae5281ce611e91c8e3c91a9",
+    "exclusive_copy_only": true,
+    "all59tables_and_schema_unchanged": true,
+    "FK_issues": 0,
+    "original_unchanged": true,
+    "disclosure": "Inherited20/335/XP148000/account1212 synthetic setup, not earned progression/real clan membership."
+  },
+  "base": {
+    "manifest_sha256": "a6c52112a6d1f97cce767adb287ec0b5f8e60fb0ca2d3f8be9867149290f3985",
+    "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+    "checked_paths": 3489,
+    "changed": [],
+    "extra_Go": []
+  },
+  "build": {
+    "command": [
+      "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+      "build",
+      "-p",
+      "2",
+      "-overlay=/tmp/d1-visual-semantics-20261026/identity-clan-links-overlay001/overlay.json",
+      "-o",
+      "/tmp/d1-visual-semantics-20261026/identity-clan-links-overlay001/d1-v2-server-clan-links001",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit_code": 0,
+    "seconds": 15.692941518500447,
+    "source_unchanged": true,
+    "source_files": {
+      "v2/internal/bap/resource_lifecycle.go": "8579217b453acbb33b5b58331ac62b9b11a2c734443560b3a5b1f94baec01180",
+      "v2/internal/bap/visual_identity_clan.go": "e48115c33f7a50ddc3de42e65002b6349256cf0ba7c291ecf4c1687f1d8a092a",
+      "v2/internal/bap/visual_identity_clan_test.go": "7b48819732d4aad2300cc3ea8b6cd3713e29524c03d54d184e20ce9d52b5cc19"
+    },
+    "output": "/tmp/d1-visual-semantics-20261026/identity-clan-links-overlay001/d1-v2-server-clan-links001",
+    "binary_sha256": "d47f1d2e45122f5205db38cf547d7e96fe04831322a8ea6a344e98737ea926e9",
+    "binary_bytes": 162479458
+  },
+  "independent_review": {
+    "path": "progress_logs/2026-10-26-visual-semantics/equipment/clan-links-independent-review001.json",
+    "sha256": "8fb2b29bbc952e52930d36d41f32981fc14d46b07e6c756893fe533067a0b9b2",
+    "decision": "clear, no material finding"
+  },
+  "runtime_boundary": "Root subsequently assigned new solo7950 namespace/profile with ownRPCNrow1 after review. No remote pair or profile235/row4 lease. First actual matching text is a qualification gate; blankline alone inconclusive. Outgoing link body alone is not cache proof.",
+  "public_production_changes": false,
+  "owner_or_status_edits": false
+}

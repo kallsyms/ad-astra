@@ -1,0 +1,144 @@
+{
+  "id": "cold-tower-created-package-A010",
+  "phase": "A",
+  "containers": [
+    {
+      "role": "server",
+      "cid": "1ba0602ce28495e95101d0817ecc06efee6908671f55fd70b82b54e9de8bdd83",
+      "created": "2026-11-01T15:52:57.232327141Z",
+      "image": "sha256:31551adaf068c1fc45797ad85a9f79e3343d13aea7401546c7d5458ba7008be7",
+      "name": "/d1-environment-tower-state009-A-server",
+      "initial_state": {
+        "Status": "created",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "0001-01-01T00:00:00Z",
+        "FinishedAt": "0001-01-01T00:00:00Z"
+      },
+      "mounts": [
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/environment-tower-state009/A",
+          "target": "/run",
+          "rw": true
+        },
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/environment-tower-state009/bin/server008",
+          "target": "/run/bin/server008",
+          "rw": false
+        },
+        {
+          "source": "/home/nickgregory/d1-strikes-20261008/certs",
+          "target": "/run/certs",
+          "rw": false
+        }
+      ],
+      "tmpfs": {},
+      "phase_env": [
+        "D1_COLD_TOWER_PHASE=A"
+      ],
+      "network": "d1-identity-contact030-254"
+    },
+    {
+      "role": "client",
+      "cid": "33e028fcdbc6ca79d0c19d231aa0a1a1bbc80f80c2521cf9856463b938119789",
+      "created": "2026-11-01T15:52:57.271551118Z",
+      "image": "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+      "name": "/d1-environment-tower-state009-A-client",
+      "initial_state": {
+        "Status": "created",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "0001-01-01T00:00:00Z",
+        "FinishedAt": "0001-01-01T00:00:00Z"
+      },
+      "mounts": [
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/environment-tower-state009/A",
+          "target": "/run",
+          "rw": true
+        },
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/environment-tower-state009/tools",
+          "target": "/run/tools",
+          "rw": false
+        },
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/rpcs3",
+          "target": "/run/bin/rpcn34/rpcs3",
+          "rw": false
+        },
+        {
+          "source": "/home/nickgregory/d1c/rpcs3-config/dev_hdd0/game/NPUB31202",
+          "target": "/run/game-source",
+          "rw": false
+        },
+        {
+          "source": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/game-view015/NPUB31202",
+          "target": "/run/client/rpcs3/dev_hdd0/game/NPUB31202",
+          "rw": false
+        },
+        {
+          "source": "/home/nickgregory/d1c/rpcs3-config/dev_flash",
+          "target": "/run/client/rpcs3/dev_flash",
+          "rw": false
+        },
+        {
+          "source": "/home/nickgregory/d1c/rpcs3-config/dev_hdd0/home/00000001/exdata",
+          "target": "/run/client/rpcs3/dev_hdd0/home/00000001/exdata",
+          "rw": false
+        }
+      ],
+      "tmpfs": {
+        "/root/.cache/rpcs3": "rw,exec,size=2g",
+        "/run/client/rpcs3/cache": "rw,exec,size=2g"
+      },
+      "phase_env": [],
+      "network": "d1-identity-contact030-254"
+    }
+  ],
+  "script_pins": [
+    {
+      "path": "A/start-server.sh",
+      "bytes": 728,
+      "sha256": "1bae4c749800e4a1b10c74a2daca6acc3d5c8c7da880cdc6e74c04671e92ea45"
+    },
+    {
+      "path": "A/prepare-client.sh",
+      "bytes": 1496,
+      "sha256": "5f87c775a8cb5867cc9bd3e0d09ad99b939e5432a182548040d52b1ab01d7967"
+    },
+    {
+      "path": "A/configure_addresses.py",
+      "bytes": 578,
+      "sha256": "ab467a83e3e97a30dcccb812d266987187d74e46356dd44319f480360aa83561"
+    },
+    {
+      "path": "A/nvidia_icd.json",
+      "bytes": 140,
+      "sha256": "7bdb6f27d35b66fc848df6f94b8773bba30ea3a7f06f114100d14154a235a34b"
+    },
+    {
+      "path": "scripts/create-cold-A010.py.txt",
+      "bytes": 6964,
+      "sha256": "09a326c356a0c5747ed2ceacddb98b3654e76a2c89fa9f30475cea0679f91a6a"
+    }
+  ],
+  "runtime_started": false,
+  "source_phase": "A",
+  "row": 4,
+  "account_key": "4000000107bad13f",
+  "selected_character_key": "200000010ef35ec8",
+  "binary_sha256": "7a1819aed6db8d084015973cb57a61d0b45a424cf86dc53c4a071a39ebd5c9b5"
+}

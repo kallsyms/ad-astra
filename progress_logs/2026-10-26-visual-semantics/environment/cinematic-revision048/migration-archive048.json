@@ -1,0 +1,57 @@
+{
+  "status": "exact source, final logs and unlaunched binary archived and reread verified",
+  "mount": {
+    "filesystems": [
+      {
+        "target": "/mnt/srv",
+        "source": "192.168.1.8:/mnt/Tank/srv",
+        "fstype": "nfs",
+        "options": "rw,relatime,vers=3,rsize=1048576,wsize=1048576,namlen=255,hard,fatal_neterrors=none,proto=tcp,timeo=600,retrans=2,sec=sys,mountaddr=192.168.1.8,mountvers=3,mountport=60033,mountproto=udp,local_lock=none,addr=192.168.1.8"
+      }
+    ]
+  },
+  "files": [
+    {
+      "source": "/tmp/cinematic048-complete-bap.jsonl",
+      "archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-revision048/migration-validation048/cinematic048-complete-bap.jsonl",
+      "bytes": 14043514,
+      "sha256": "3b1d3d28920155700aa8cd727bf8a6051fd0e3626a5d3bf61ff946852b9ecff7"
+    },
+    {
+      "source": "/tmp/cinematic048-staticcheck-final.log",
+      "archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-revision048/migration-validation048/cinematic048-staticcheck-final.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "/tmp/cinematic048-build-final.log",
+      "archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-revision048/migration-validation048/cinematic048-build-final.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "/tmp/cinematic048-warmind-current.log",
+      "archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-revision048/migration-validation048/cinematic048-warmind-current.log",
+      "bytes": 884,
+      "sha256": "521de1e310e4935db3f31716fd3942f6e132c9ef770bce16fa7de4431dfdd7e9"
+    },
+    {
+      "source": "/tmp/cinematic048-warmind-baseline.log",
+      "archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-revision048/migration-validation048/cinematic048-warmind-baseline.log",
+      "bytes": 884,
+      "sha256": "2a3397057a97be880aa5ff9bbb3581bf3dc1c7d4699bb76c73626645179c7a27"
+    },
+    {
+      "source": "/tmp/d1-env-cinematic-revision048-server",
+      "archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-revision048/migration-validation048/d1-env-cinematic-revision048-server",
+      "bytes": 162617728,
+      "sha256": "41524b863088a433ae377e3d5f1da38e9acb2ec667863f352f4baf5443f0cee7"
+    },
+    {
+      "archive": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic-revision048/migration-validation048/exact-source048.tar.gz",
+      "bytes": 23340661,
+      "sha256": "d87e11d0e55010d3ab1194357159bb468033a03db0a6862c35b06d23b877ef47",
+      "verified_members": 2546
+    }
+  ]
+}

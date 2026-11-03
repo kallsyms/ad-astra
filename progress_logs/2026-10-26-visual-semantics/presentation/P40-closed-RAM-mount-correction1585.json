@@ -1,0 +1,23 @@
+{
+  "id": "P40-closed-RAM-mount-correction1585",
+  "unix": 1793640596.7739987,
+  "corrects_only_capacity_fields_in": [
+    "P40-closed-RAM-reclaim1572",
+    "P40-closed-XP-profile-reclaim1584"
+  ],
+  "finding": "Cleanup counters sampled /run, but owned files reside on the distinct /run/user/1000 tmpfs mount. Those before/after counters do not measure the affected filesystem.",
+  "affected_mount": "/run/user/1000",
+  "post_sample": {
+    "total_bytes": 6731554816,
+    "free_bytes": 4116381696
+  },
+  "unrelated_run_post_sample": {
+    "total_bytes": 6731558912,
+    "free_bytes": 6728024064
+  },
+  "pre_cleanup_affected_mount_sample": null,
+  "net_physical_RAM_or_filesystem_delta_claimed": false,
+  "held_facts": "Both exact file-unlink operations and archive/source-hash/no-running-mount-FD-maps checks stand. File counts/logical bytes are verified; no other owner or active runtime was touched.",
+  "restore": "Same original-path members in verified runtime-closed1570.tar.gz; private exact maps in reclaim1572.json and profile-reclaim1584.private.json.",
+  "prior_receipts_preserved_unchanged": true
+}

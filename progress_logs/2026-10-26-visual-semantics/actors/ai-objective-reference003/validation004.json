@@ -1,0 +1,96 @@
+{
+  "id": "squad-ai-objective-reference-validation004",
+  "results": [
+    {
+      "name": "focused004",
+      "command": [
+        "go",
+        "test",
+        "-p=2",
+        "./v2/internal/bap",
+        "-run",
+        "^TestSquadObjectiveReference",
+        "-count=1",
+        "-json",
+        "-timeout",
+        "5m"
+      ],
+      "start_unix": 1793593922.9880044,
+      "end_unix": 1793593975.6799107,
+      "returncode": 0,
+      "input_manifest_sha256": "10657a9b8d55cb84bca4379c665a3bfac6cceb6c8d4e4d5691810ed5db8c232e",
+      "log_sha256": "7690d61a2bc225bf5250eb339f75ad1b0a4e2329209a3fdb4a4a58f6a59ea35f",
+      "top_level_passes": 5,
+      "passes_including_subtests": 24,
+      "failures": [],
+      "race_warning": false
+    },
+    {
+      "name": "race004",
+      "command": [
+        "go",
+        "test",
+        "-p=2",
+        "-race",
+        "./v2/internal/bap",
+        "-run",
+        "^TestSquadObjectiveReference",
+        "-count=1",
+        "-json",
+        "-timeout",
+        "5m"
+      ],
+      "start_unix": 1793593975.6815097,
+      "end_unix": 1793594078.918078,
+      "returncode": 0,
+      "input_manifest_sha256": "10657a9b8d55cb84bca4379c665a3bfac6cceb6c8d4e4d5691810ed5db8c232e",
+      "log_sha256": "ced2dc1eb1047fc99bc95b8443693eb30f343f6750f8f8ccd03924a89519b0c7",
+      "top_level_passes": 5,
+      "passes_including_subtests": 24,
+      "failures": [],
+      "race_warning": false
+    },
+    {
+      "name": "staticcheck004",
+      "command": [
+        "go",
+        "run",
+        "-p=2",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./..."
+      ],
+      "start_unix": 1793594078.9195588,
+      "end_unix": 1793594172.3955863,
+      "returncode": 0,
+      "input_manifest_sha256": "10657a9b8d55cb84bca4379c665a3bfac6cceb6c8d4e4d5691810ed5db8c232e",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "build004",
+      "command": [
+        "go",
+        "build",
+        "-p=2",
+        "-o",
+        "/tmp/d1-squad-ai-objective-reference003/d1-v2-server-objective-reference004",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "start_unix": 1793594172.3961372,
+      "end_unix": 1793594174.7717364,
+      "returncode": 0,
+      "input_manifest_sha256": "10657a9b8d55cb84bca4379c665a3bfac6cceb6c8d4e4d5691810ed5db8c232e",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "all_requested_completed": true,
+  "postcheck_inputs_unchanged": true,
+  "input_manifest_sha256": "10657a9b8d55cb84bca4379c665a3bfac6cceb6c8d4e4d5691810ed5db8c232e",
+  "source_digest": "c2f29493ed337c82d7f89e8c566764ed0fbe41f1ad138a10d7afb3434df40220",
+  "go_version": "go version go1.26.3 linux/amd64",
+  "GOMAXPROCS": 2,
+  "binary": {
+    "path": "/tmp/d1-squad-ai-objective-reference003/d1-v2-server-objective-reference004",
+    "bytes": 162790402,
+    "sha256": "c1c6ebbfde6d603118820cfdd4748d0dbfc00988274ba8c01ac21a7c7e0bd753"
+  }
+}

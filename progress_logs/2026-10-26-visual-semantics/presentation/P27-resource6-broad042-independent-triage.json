@@ -1,0 +1,54 @@
+{
+  "id": "P27-resource6-broad042-independent-triage",
+  "source_log": "epyc2:/tmp/d1-presentation-resource-details032/broad042.jsonl",
+  "log_sha256": "94df0fe9c69da8fa18b977b29bf85c221fb9211e38103c10087f1e18f02978ca",
+  "log_bytes": 10315798,
+  "status": "stopped obsolete-source run; incomplete BAP, not a broad pass",
+  "observed": {
+    "wire_package": "pass",
+    "BAP_top_level_passes": 1798,
+    "BAP_failed_events_including_subtests": 22,
+    "BAP_top_level_failures": 14
+  },
+  "classification": "All observed failures stop at first access to one of the six missing progress_logs fixtures below. No observed failing production assertion was reached in those failures. No blanket baseline-pass or regression-free claim.",
+  "fixtures": [
+    {
+      "path": "progress_logs/mission-completion-20260917-evidence/retail-combat.json",
+      "bytes": 57738,
+      "sha256": "8bfed9b4e785074a5c4ef8ddee64e3c20e30ef68802d6a0a26d64f3cfc953400"
+    },
+    {
+      "path": "progress_logs/mission-player-state-20260917-evidence/devils-lair-checkpoint.json",
+      "bytes": 2915,
+      "sha256": "3f6a6478f7a7eabf33f54a9e7093baf728cc77de00ada2094f5d0bb588641c62"
+    },
+    {
+      "path": "progress_logs/devils-lair-20260918-evidence/late-controller-placements.json",
+      "bytes": 8396,
+      "sha256": "26ff32b59e8cd93d643e961d042ba7c107a7bda17e9d2a3212422d0d916692c5"
+    },
+    {
+      "path": "progress_logs/devils-lair-20260918-evidence/controller-phase-index.json",
+      "bytes": 17655,
+      "sha256": "5160c7d61249b3835b68f924f87fa51e7defbb9ce93f3faf5cae7e80a3ae63f1"
+    },
+    {
+      "path": "progress_logs/devils-lair-20260918-evidence/refinery-j-misadventure.json",
+      "bytes": 1118,
+      "sha256": "1beeead362257d9b154e96313f3d005a54dd41b8235d4d059548c49170cef4f3"
+    },
+    {
+      "path": "progress_logs/devils-lair-20260918-evidence/lair-w-initial-pending.json",
+      "bytes": 14417,
+      "sha256": "5969ef88b493b5daba0bda3349f4aed72d3f115fd4c6dc5ba5dfc4a5dcec4dca"
+    }
+  ],
+  "generic_error_resolution": {
+    "test": "TestDevilsLairSepiksInitialCoversWLoadedResources",
+    "line": "v2/internal/bap/devils_lair_sepiks_globals_test.go:84",
+    "reason": "resolveRepoRelativePath returns os.ErrNotExist for progress_logs/devils-lair-20260918-evidence/lair-w-initial-pending.json"
+  },
+  "required_followup": "Owner stages these exact immutable fixtures or a matching qualified tree, keeps existing testdata/captures dependencies, and runs the final stable source. Later assertions in the blocked test bodies and all uncompleted tests remain untested by042.",
+  "no_baseline_execution_needed_for_this_classification": true,
+  "changes": "Read-only log/source triage. No Go job, production edit, fixture mutation, controller or runtime action."
+}

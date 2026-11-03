@@ -1,0 +1,48 @@
+{
+  "status": "passed",
+  "checks": [
+    "positive-map2",
+    "positive-map1",
+    "refused-wrong-mode",
+    "refused-wrong-source",
+    "refused-wrong-target",
+    "refused-wrong-current",
+    "refused-wrong-parent-source",
+    "refused-manager-overflow",
+    "refused-candidate-overflow",
+    "refused-ui-overflow",
+    "refused-target-header",
+    "refused-sensor-link",
+    "refused-unsupported-map",
+    "refused-unselected-positive"
+  ],
+  "limits": "Byte-layout fixtures only; live ownership and originals remain mandatory.",
+  "files": {
+    "P01-read-waypoint-mode3-005.py": {
+      "bytes": 11861,
+      "sha256": "3c650300c290fdaee02906f8291761df043c002adf529392c52c06c438ba39d7"
+    },
+    "P01-mode3-reader-offline005.py": {
+      "bytes": 5401,
+      "sha256": "b272bdf3a9dff411530094afa390b00140a2cff9cb288ae3a5d3f8b5f8abef71"
+    },
+    "P01-decode-map-mode3-writer005.py": {
+      "bytes": 4644,
+      "sha256": "5405b5a28e864fdc3ece1417d831112e39c3d1bcb26f9ceba50ec58cce0a5785"
+    },
+    "private-public-map-fixture.go.txt": {
+      "bytes": 14298,
+      "sha256": "fcf61e065d60a235e9e4f38e687b72f4bb78228a28dff5360328e782e13b8bb9"
+    },
+    "private-public-map-fixture-test.go.txt": {
+      "bytes": 11582,
+      "sha256": "a7e2515bd2737a2da0e2fc9587fe248a92394dcbb4fdc96c8877ac766a26b299"
+    },
+    "private-entry005.diff": {
+      "bytes": 1278,
+      "sha256": "7a1ae476804ae762f17dea1bc284e2abac17294e6aae99d4849e7683178b1e0d"
+    }
+  },
+  "remote_source_checks": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P01-map-mode3-source005/source-checks005.json",
+  "root_review_gate": "Private serving build/runtime not started; exact helper/actual-output review required. Full automatic host-flow rehearsal still required before runtime."
+}

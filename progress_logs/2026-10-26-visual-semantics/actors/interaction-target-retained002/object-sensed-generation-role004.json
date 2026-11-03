@@ -1,0 +1,692 @@
+{
+  "id": "object-sensed-generation-retained004",
+  "created_utc": "2026-10-31T21:54:11.559370+00:00",
+  "status": "proposed_exact_observational_generation_acknowledgment_role_for_root_review",
+  "canonical": "actors::go.bap.ObjectSenseState.Generation",
+  "source_id": "sym_afe3ddc9743b8058a5d0f67e",
+  "owner_pointer": "actors/inventory.json#/fields/125",
+  "scope": "For the exact networked console41d61614:4:46, Generation is the sensed acknowledgment of the current authority lifetime. The actual cold acknowledgment1 becomes2 after the accepted paired checkpoint reconstruction; both native replicas bind different entities. Host generation2 then accompanies a real postretry Ghost interaction and usable raised shutter. This is observational role qualification, not an isolated generation treatment.",
+  "source_binding": {
+    "current_Go": {
+      "path": "v2/internal/bap/object_sense_state.go",
+      "sha256": "dd756f5878a3713976559ed808c3fe43bca3567cce8d0f894032087ccbfcd0f5",
+      "bytes": 3610
+    },
+    "assignment": "ObjectState() assigns Generation directly from StorySenseRecord.State for variant4; DecodeStorySense reads that first biased32 sensed leaf. No source alias or entity-handle equivalence is assumed.",
+    "current_parser": {
+      "path": "v2/internal/bap/story_decode.go",
+      "sha256": "7d9006c93275655d40d12986524f02cff38288b3f97c153aaea2f5fbcc326c3a",
+      "bytes": 11298
+    },
+    "native_schema": "80800387",
+    "native_generation_field": {
+      "index": 0,
+      "type_id": 5,
+      "has_presence": false,
+      "nested_handle": 4294967295,
+      "aux0": 2147483648,
+      "bit_width": 32,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 0,
+      "bit_or_hash": 0,
+      "tag": 0
+    },
+    "native_publisher": "0021546c returns a typed view whose payload pointer is controller+1f0 (002158f4..fc), making its first field the sensed acknowledgment. This matches prior guarded raw resource reads and the descriptor+0 biased32 field.",
+    "native_tick_consumer": "00215bbc..d4 requires signed sensedGeneration+1f0 < authorityGeneration+110 and Enabled+114 before creation. After successful00214478, it stores the new bound entity at+2e0/+2e4 and copies authority+110 into sensed+1f0 at00215c58..5c. Equal values do not enter this tick creation path. Native retirement/sensed-reconstruction paths remain as previously qualified.",
+    "raw_spans": [
+      {
+        "start": "002158ec",
+        "stop_exclusive": "00215900",
+        "raw_hex": "7c842810907a00007c84d810306401f0907a0004",
+        "sha256": "a19d35995399513e2a9e4aa9212ae018697239a260fdd11b027281c720f42b8a"
+      },
+      {
+        "start": "00215bbc",
+        "stop_exclusive": "00215bd8",
+        "raw_hex": "807d01f0809d01107c032000408000a8887d01142c0300004182009c",
+        "sha256": "614af9c9eaa1f62b4a56d28c255daf4d651b221978d94f5ea538e821d1e7d46a"
+      },
+      {
+        "start": "00215bf8",
+        "stop_exclusive": "00215c70",
+        "raw_hex": "4bffe88183e100702c1fffff4182006c7f832e70939d01f83880000178631764578506fe7c7d18147c852830786600203061007463e4000080e601fc7ce52b7890a601fc489d845d806100742c1fffff80810078907d02e0909d02e44182000c807d0110907d01f030bd01f063a3000063c400004bffe5e9",
+        "sha256": "58921d0031f625f250746fe7eb4296a547c60d87ef20805d2c6c6425bd069894"
+      }
+    ],
+    "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json"
+  },
+  "actual_native_prefix_decode": {
+    "source": "a7950x:/home/nickgregory/d1-darkness-party-20261017/private/candidate21-restored-ghost/prefix.jsonl",
+    "existing_prefix_sha256": "b3fa088d393e2efc8389e09a1a84e35a475395a45816cb3e3a3ab1ef33b850b2",
+    "new_minimization": "Read only the3 exact C06 schema bodies; no account/peer envelope, new gameplay or bulk trace copied.",
+    "complete_bodies": [
+      {
+        "frame": 5625,
+        "connection": 4,
+        "time": 1792279807.6721656,
+        "C06_body_hex": "00283ac2c280a001e0258c000000000000000683ac2c280e002202100000001a0eb0b0a02800987f92c6000000000000000341d6161407001501080000000d0758585014005c04b18000000000000000d075858501c00640420000000341d6161405001b012c6000000000000000341d6161407001d01080000000d0758585014007c3fc9630000000000000001a0eb0b0a03801080840000000683ac2c280a0046025bc000000040000000400000004000000040000000400000004000000000000000683ac2c280e004a02100000001a0eb0b0a03801380840000000683ac2c280e005202100000001a0eb0b0a03801580840000000683ac2c280e005a02100000001a0eb0b0a03801780840000000683ac2c280e006202100000001a0eb0b0a0280198096700000001000000010000000000000001a0eb0b0a03801a80840000000683ac2c280e006e02100000001a0eb0b0a03801c80840000000683ac2c280a00ae0258c000000000000000683ac2c280e00b202100000001a0eb0b0a058000c0000000e000000000000000400000001c040153a40000000400000001fc0000040000000400000000000000040000000400000000000000000000000d075858501400ec3fc9630000000000000001a0eb0b0a02801e87f92c6000000000000000341d6161405003f0ff258c000000000000000683ac2c280a00821fe4b380000000800000008000000000000000d0758585014010c3fc9630000000000000001a0eb0b0a02802287f92c6000000000000000341d616140500470ff258c000000000000000683ac2c280a00921fe4b2800000008000000000000000d0758585014012c3fc965000000010000000000000001a0eb0b0a02802687f92ca00000002000000000000000341d6161405004f0ff258c000000000000000683ac2c280a00a21fe4b18000000000000000d0758585014014c3fc9630000000000000001a0eb0b0a02802a87f92c6000000000000000341d616140b005d80000001c000000000000000800000005808020214000000060200a9d20000000200000000fe00000200000002000000000000000200000002000000000000000000000004"
+      },
+      {
+        "frame": 8397,
+        "connection": 4,
+        "time": 1792280158.2931402,
+        "C06_body_hex": "00a83ac2c280a001e0258c000000000000000683ac2c280e002202100000001a0eb0b0a028009809630000000000000001a0eb0b0a03800a80840000000683ac2c280a002e1fe4b18000000000000000d075858501c00640420000000341d6161405001b012c6000000000000000341d6161407001d01080000000d0758585014007c04b18000000000000000d075858501c00840420000000341d616140500230ff25bc000000040000000400000004000000040000000400000004000000000000000683ac2c280e004a02100000001a0eb0b0a03801380840000000683ac2c280e005202100000001a0eb0b0a03801580840000000683ac2c280e005a02100000001a0eb0b0a03801780840000000683ac2c280e006202100000001a0eb0b0a0280198096700000001000000010000000000000001a0eb0b0a03801a80840000000683ac2c280e006e02100000001a0eb0b0a03801c80840000000683ac2c280a00ae0258c000000000000000683ac2c280e00b202100000001a0eb0b0a058000c00000016000000000000000400000001c040153a40000000400000001fc0000040000000400000000000000040000000400000000000000000000000d075858501400ec3fc9630000000000000001a0eb0b0a02801e87f92c6000000000000000341d6161405003f0ff258c000000000000000683ac2c280a00821fe4b380000000800000008000000000000000d0758585014010c3fc9630000000000000001a0eb0b0a02802287f92c6000000000000000341d616140500470ff258c000000000000000683ac2c280a00921fe4b2800000008000000000000000d0758585014012c3fc965000000010000000000000001a0eb0b0a02802687f92ca00000002000000000000000341d6161405004f0ff258c000000000000000683ac2c280a00a21fe4b18000000000000000d0758585014014c3fc9630000000000000001a0eb0b0a02802a87f92c6000000000000000341d616140b005d80000002c000000000000000800000005808020214000000060200a9d20000000200000000fe00000200000002000000000000000200000002000000000000000000000004"
+      },
+      {
+        "frame": 8836,
+        "connection": 4,
+        "time": 1792280286.3977077,
+        "C06_body_hex": "00a83ac2c281600bb00000005800000000000000100000000b0100404380000000c040153a40000000400000001fc000004000000040000000000000004000000040000000000000000000000100"
+      }
+    ],
+    "full_record_native_decode": [
+      {
+        "frame": 5625,
+        "connection": 4,
+        "time": 1792279807.6721656,
+        "C06_body_bytes": 800,
+        "C06_body_sha256": "d848af8aa85e862d9305f8b48a631b8133a3c4e31ba33d1fbd8c20760082f891",
+        "prefix": 0,
+        "load_epoch": 0,
+        "complete_C06_records": 40,
+        "C06_zero_padding_bits": 1,
+        "selected_record": {
+          "record_ordinal_1based": 40,
+          "sensor": "41d61614:4:46",
+          "native_schema": "80800387",
+          "schema_start_bit_in_C06": 5848,
+          "schema_end_bit_exclusive": 6366,
+          "record_bits": 518,
+          "record_payload_hex_zero_padded": "80000001c000000000000000800000005808020214000000060200a9d20000000200000000fe000002000000020000000000000002000000020000000000000000",
+          "record_payload_sha256": "3703cc58fc310856ed713b074f6de6e5d467afe7fdc5fa36c10dcc0168dd7696",
+          "Generation": 1,
+          "raw_Generation_u32": "80000001",
+          "sequence": 1,
+          "native_fields": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2147483649
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "8",
+              "present": true,
+              "value": 2147483648
+            },
+            {
+              "offset": "c",
+              "present": true,
+              "value": [
+                [
+                  {
+                    "offset": "4",
+                    "present": true,
+                    "value": 1
+                  }
+                ],
+                [
+                  {
+                    "offset": "4",
+                    "present": true,
+                    "value": 0
+                  }
+                ]
+              ]
+            },
+            {
+              "offset": "20",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 2
+                },
+                {
+                  "offset": "10",
+                  "present": true,
+                  "value": [
+                    [
+                      {
+                        "offset": "40",
+                        "present": true,
+                        "value": {
+                          "selector_present": true,
+                          "handle": "80802021",
+                          "fields": [
+                            {
+                              "offset": "0",
+                              "present": true,
+                              "value": 0
+                            },
+                            {
+                              "offset": "4",
+                              "present": true,
+                              "value": 2147483648
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "40",
+                        "present": true,
+                        "value": {
+                          "selector_present": true,
+                          "handle": "80802a74",
+                          "fields": [
+                            {
+                              "offset": "0",
+                              "present": true,
+                              "value": 2147483648
+                            },
+                            {
+                              "offset": "4",
+                              "present": true,
+                              "value": 2147483648
+                            },
+                            {
+                              "offset": "8",
+                              "present": true,
+                              "value": 1065353216
+                            },
+                            {
+                              "offset": "c",
+                              "present": true,
+                              "value": 2147483648
+                            },
+                            {
+                              "offset": "10",
+                              "present": true,
+                              "value": 2147483648
+                            },
+                            {
+                              "offset": "14",
+                              "present": true,
+                              "value": 0
+                            },
+                            {
+                              "offset": "18",
+                              "present": true,
+                              "value": 2147483648
+                            },
+                            {
+                              "offset": "1c",
+                              "present": true,
+                              "value": 2147483648
+                            },
+                            {
+                              "offset": "20",
+                              "present": true,
+                              "value": 0
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "frame": 8397,
+        "connection": 4,
+        "time": 1792280158.2931402,
+        "C06_body_bytes": 800,
+        "C06_body_sha256": "2bb7fd92e07d13ea6081dce45a83b216356550f2e31af783d77430c1a6f5bd7c",
+        "prefix": 2,
+        "load_epoch": 1,
+        "complete_C06_records": 40,
+        "C06_zero_padding_bits": 1,
+        "selected_record": {
+          "record_ordinal_1based": 40,
+          "sensor": "41d61614:4:46",
+          "native_schema": "80800387",
+          "schema_start_bit_in_C06": 5848,
+          "schema_end_bit_exclusive": 6366,
+          "record_bits": 518,
+          "record_payload_hex_zero_padded": "80000002c000000000000000800000005808020214000000060200a9d20000000200000000fe000002000000020000000000000002000000020000000000000000",
+          "record_payload_sha256": "d4c0f5b67f0e7e8619eb49d36a4ce4d0c73e2e3d6a4c5481ce48605f56562941",
+          "Generation": 2,
+          "raw_Generation_u32": "80000002",
+          "sequence": 1,
+          "native_fields": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2147483650
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "8",
+              "present": true,
+              "value": 2147483648
+            },
+            {
+              "offset": "c",
+              "present": true,
+              "value": [
+                [
+                  {
+                    "offset": "4",
+                    "present": true,
+                    "value": 1
+                  }
+                ],
+                [
+                  {
+                    "offset": "4",
+                    "present": true,
+                    "value": 0
+                  }
+                ]
+              ]
+            },
+            {
+              "offset": "20",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 2
+                },
+                {
+                  "offset": "10",
+                  "present": true,
+                  "value": [
+                    [
+                      {
+                        "offset": "40",
+                        "present": true,
+                        "value": {
+                          "selector_present": true,
+                          "handle": "80802021",
+                          "fields": [
+                            {
+                              "offset": "0",
+                              "present": true,
+                              "value": 0
+                            },
+                            {
+                              "offset": "4",
+                              "present": true,
+                              "value": 2147483648
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "40",
+                        "present": true,
+                        "value": {
+                          "selector_present": true,
+                          "handle": "80802a74",
+                          "fields": [
+                            {
+                              "offset": "0",
+                              "present": true,
+                              "value": 2147483648
+                            },
+                            {
+                              "offset": "4",
+                              "present": true,
+                              "value": 2147483648
+                            },
+                            {
+                              "offset": "8",
+                              "present": true,
+                              "value": 1065353216
+                            },
+                            {
+                              "offset": "c",
+                              "present": true,
+                              "value": 2147483648
+                            },
+                            {
+                              "offset": "10",
+                              "present": true,
+                              "value": 2147483648
+                            },
+                            {
+                              "offset": "14",
+                              "present": true,
+                              "value": 0
+                            },
+                            {
+                              "offset": "18",
+                              "present": true,
+                              "value": 2147483648
+                            },
+                            {
+                              "offset": "1c",
+                              "present": true,
+                              "value": 2147483648
+                            },
+                            {
+                              "offset": "20",
+                              "present": true,
+                              "value": 0
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "frame": 8836,
+        "connection": 4,
+        "time": 1792280286.3977077,
+        "C06_body_bytes": 78,
+        "C06_body_sha256": "8d1d618d7dc251aead3de514b5b931c519cc73c02174197151ba9f5e34c102d1",
+        "prefix": 2,
+        "load_epoch": 1,
+        "complete_C06_records": 1,
+        "C06_zero_padding_bits": 6,
+        "selected_record": {
+          "record_ordinal_1based": 1,
+          "sensor": "41d61614:4:46",
+          "native_schema": "80800387",
+          "schema_start_bit_in_C06": 67,
+          "schema_end_bit_exclusive": 585,
+          "record_bits": 518,
+          "record_payload_hex_zero_padded": "80000002c00000000000000080000000580802021c000000060200a9d20000000200000000fe000002000000020000000000000002000000020000000000000000",
+          "record_payload_sha256": "3157cf202ea9de9c59ccdbcc71b2fb8328070060ea140fc22feaeadbf4bd78ec",
+          "Generation": 2,
+          "raw_Generation_u32": "80000002",
+          "sequence": 2,
+          "native_fields": [
+            {
+              "offset": "0",
+              "present": true,
+              "value": 2147483650
+            },
+            {
+              "offset": "4",
+              "present": true,
+              "value": 1
+            },
+            {
+              "offset": "8",
+              "present": true,
+              "value": 2147483648
+            },
+            {
+              "offset": "c",
+              "present": true,
+              "value": [
+                [
+                  {
+                    "offset": "4",
+                    "present": true,
+                    "value": 1
+                  }
+                ],
+                [
+                  {
+                    "offset": "4",
+                    "present": true,
+                    "value": 0
+                  }
+                ]
+              ]
+            },
+            {
+              "offset": "20",
+              "present": true,
+              "value": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 2
+                },
+                {
+                  "offset": "10",
+                  "present": true,
+                  "value": [
+                    [
+                      {
+                        "offset": "40",
+                        "present": true,
+                        "value": {
+                          "selector_present": true,
+                          "handle": "80802021",
+                          "fields": [
+                            {
+                              "offset": "0",
+                              "present": true,
+                              "value": 1
+                            },
+                            {
+                              "offset": "4",
+                              "present": true,
+                              "value": 2147483648
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "offset": "40",
+                        "present": true,
+                        "value": {
+                          "selector_present": true,
+                          "handle": "80802a74",
+                          "fields": [
+                            {
+                              "offset": "0",
+                              "present": true,
+                              "value": 2147483648
+                            },
+                            {
+                              "offset": "4",
+                              "present": true,
+                              "value": 2147483648
+                            },
+                            {
+                              "offset": "8",
+                              "present": true,
+                              "value": 1065353216
+                            },
+                            {
+                              "offset": "c",
+                              "present": true,
+                              "value": 2147483648
+                            },
+                            {
+                              "offset": "10",
+                              "present": true,
+                              "value": 2147483648
+                            },
+                            {
+                              "offset": "14",
+                              "present": true,
+                              "value": 0
+                            },
+                            {
+                              "offset": "18",
+                              "present": true,
+                              "value": 2147483648
+                            },
+                            {
+                              "offset": "1c",
+                              "present": true,
+                              "value": 2147483648
+                            },
+                            {
+                              "offset": "20",
+                              "present": true,
+                              "value": 0
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "counts": {
+      "complete_C06": 3,
+      "all_records_decoded": 81,
+      "selected_F4_records": 3
+    },
+    "native_reader": {
+      "path": "tools/offline_schema_record.py",
+      "sha256": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb",
+      "bytes": 3678
+    },
+    "native_descriptor_reader": {
+      "path": "tools/resolve_bap7b_descriptors.py",
+      "sha256": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5",
+      "bytes": 34771
+    },
+    "method": "Resolve each complete C06 record by the installed dark-within catalog sense_schema, retain the exact selected record bit range, then read its first32 bits through native80800387. All3 complete C06 bodies end with legal zero padding; observed generations1/2/2 are separate from sequence1/1/2 and load epoch0/1/1."
+  },
+  "guarded_applied_native_reads": {
+    "source": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair21-first-reset-object-review/object-probes.json",
+      "sha256": "b5425269e70424e09321083baa0595bce7df93adb7e53d0543f571200860dfcf",
+      "bytes": 18470
+    },
+    "selected": [
+      {
+        "stage": "before-death",
+        "side": "host",
+        "native_capture_time": 1792280107.292621,
+        "pid": 75,
+        "full_F4": "41d61614:4:46",
+        "resource_address": "607d65a0",
+        "resource_handle": "74fa2170",
+        "authority_generation": 1,
+        "sensed_generation": 1,
+        "sensed_live": true,
+        "bound_entity_present": true,
+        "entity_handle": "76fb8317",
+        "memory_writes": 0,
+        "inputs_sent": 0
+      },
+      {
+        "stage": "before-death",
+        "side": "guest",
+        "native_capture_time": 1792280107.2995958,
+        "pid": 34,
+        "full_F4": "41d61614:4:46",
+        "resource_address": "607d65a0",
+        "resource_handle": "74fa2170",
+        "authority_generation": 1,
+        "sensed_generation": 0,
+        "sensed_live": false,
+        "bound_entity_present": true,
+        "entity_handle": "58fb8302",
+        "memory_writes": 0,
+        "inputs_sent": 0
+      },
+      {
+        "stage": "after-extra0",
+        "side": "host",
+        "native_capture_time": 1792280162.0355096,
+        "pid": 75,
+        "full_F4": "41d61614:4:46",
+        "resource_address": "607d6480",
+        "resource_handle": "66fa200c",
+        "authority_generation": 2,
+        "sensed_generation": 2,
+        "sensed_live": true,
+        "bound_entity_present": true,
+        "entity_handle": "07fb81c6",
+        "memory_writes": 0,
+        "inputs_sent": 0
+      },
+      {
+        "stage": "after-extra0",
+        "side": "guest",
+        "native_capture_time": 1792280162.027265,
+        "pid": 34,
+        "full_F4": "41d61614:4:46",
+        "resource_address": "607d6480",
+        "resource_handle": "66fa200c",
+        "authority_generation": 2,
+        "sensed_generation": 2,
+        "sensed_live": false,
+        "bound_entity_present": true,
+        "entity_handle": "11fb81b5",
+        "memory_writes": 0,
+        "inputs_sent": 0
+      }
+    ],
+    "important_asymmetry": "Guest sensed-live isfalse before and after although a bound entity exists both times. This proof does not conflate the live flag with entity presence or accept HasLiveEntity."
+  },
+  "retained_actual_Go_decode": {
+    "source": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair21-first-reset-object-review/object-senses.json",
+      "sha256": "1f9dc4e7ce4111eca1768a05e924b2d15b4d6e0699dcc8b0da98dcfe85c23c71",
+      "bytes": 6851
+    },
+    "receipt": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair21-first-reset-object-review/receipt.json",
+      "sha256": "06239f01b649918daa4b38e6806cad4ccc710e2598b32359b523aaed54933d1c",
+      "bytes": 7677
+    },
+    "execution_scope": "Original maintained d1-sensor-inspect decoded all1474 batches with zero errors, including selected frames5625/8397/8836/8844. This is the existing historical Go execution; no fresh current-Go execution is claimed."
+  },
+  "visible_endpoint": {
+    "source": {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/interaction-target-retained002/proposal002.json",
+      "sha256": "03ebfc5b28f224a460e8bc4fa99539daecfd003acc772df11a40639898c21a57",
+      "bytes": 8802
+    },
+    "root_review": 291,
+    "context": "Same postretry actual Ghost prompt/Square, event8835, F4 activation8836/8844 and raised-shutter/passage originals. Host resource2 generation already observed immediately after both actual Extra0 reports, before this interaction.",
+    "media_reused": "No new media copying or repeated hashing."
+  },
+  "prior_counterexample": {
+    "contract": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/object-lifetime-generation/generation-contract.json",
+      "sha256": "6980c9b8ef42caaa0e89aefe697ba81a1b867deda1a8ac83ab2c723772dbbeb3",
+      "bytes": 5639
+    },
+    "native_contract": {
+      "path": "progress_logs/2026-10-17-darkness-implementation/ttk-special-story/pair19-ghost-native/receipt.json",
+      "sha256": "a3ac920f079b8546d774f9397b7e035e69e56b5f3bdee9417787b85ec2491412",
+      "bytes": 8635
+    },
+    "preserved_limit": "Candidate19 first shared wipe remains accepted and its later centered Ghost failure remains. No predeparture applied entity/generation read exists there; candidate21 does not prove Generation was its sole cause. Solo equal-generation reconstruction differs in an unmeasured prerequisite and is not erased."
+  },
+  "not_claimed": [
+    "Generation is scoped to this full F4 key and its authority/replica lifetime; not a globally unique object ID, actor reference, network sequence, load epoch, respawn count or universal recreation guarantee.",
+    "Checkpoint retry changes other scene/lifetime state. No isolated generation causality, candidate19 sole-cause conclusion, arbitrary rollback/restart semantics or every activity consumer is established.",
+    "No new SelectedPlacement/UsedPlacements/HasLiveEntity or dynamic interaction Revision claim. Existing side-current eligibility mask and sensed reconstruction paths remain distinct.",
+    "No new runtime, GPU probe, controller action, memory write/call, production edit, Go run, inventory integration or result-ledger entry."
+  ],
+  "new_visual_experiments": 0,
+  "no_inventory_or_ledger_changes": true
+}

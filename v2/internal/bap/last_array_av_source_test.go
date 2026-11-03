@@ -232,7 +232,7 @@ func TestLastArrayAVOriginalStartupLifetimeRetainsInsertionUncertainty(t *testin
 			if state.PhaseIndex != 0 || state.PhaseHash != authoredNameHash("cosmo_m4_phase00_array") {
 				t.Fatal("original startup became another mission checkpoint phase", state)
 			}
-			t.Logf("LAST_ARRAY_ORIGINAL_STARTUP frame=%d phase=%d map=%d spawnSlice=%d spawn=%08x", output.FrameOrder, state.Phase, state.MapBubble, state.SpawnOverrideSlice, state.SpawnPointName)
+			t.Logf("LAST_ARRAY_ORIGINAL_STARTUP frame=%d phase=%d map=%d spawnSlice=%d spawn=%08x", output.FrameOrder, state.Phase, state.MapBubble, state.SpawnOverrideSlice, state.SpawnGroupName)
 			checked++
 		}
 	}

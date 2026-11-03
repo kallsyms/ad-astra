@@ -1,0 +1,64 @@
+package bap
+
+// Private cold-start policy contrast only. The normal production definition and
+// all native serializers remain unchanged; no request accepts arbitrary source.
+import (
+	"fmt"
+	"os"
+	"strings"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+var dreadPolicy086Selected = func() string {
+	name := os.Getenv("D1_DREAD_POLICY086_LEG")
+	if name == "" {
+		name = "baseline"
+	}
+	switch name {
+	case "baseline", "normal60", "decay0", "target20":
+		return name
+	default:
+		panic("unsupported private Dread policy leg")
+	}
+}()
+
+func dreadPolicy086DefinitionFor(name string) (game.Definition, error) {
+	definition := game.DreadPatrolDefinition()
+	var before, after string
+	switch name {
+	case "baseline":
+		return definition, nil
+	case "normal60":
+		before, after = "normalCharge:30", "normalCharge:60"
+	case "decay0":
+		before, after = "decayPerSecond:2.25", "decayPerSecond:0"
+	case "target20":
+		before = fmt.Sprintf("raceTarget:%d", game.DreadPatrolRaceTarget)
+		after = fmt.Sprintf("raceTarget:%d", dreadPolicy098RaceTargetFor(name))
+	default:
+		return game.Definition{}, fmt.Errorf("unsupported private Dread policy leg %q", name)
+	}
+	if strings.Count(definition.Source, before) != 1 {
+		return game.Definition{}, fmt.Errorf("private policy's exact current literal changed")
+	}
+	definition.Source = strings.Replace(definition.Source, before, after, 1)
+	return definition, nil
+}
+
+func dreadPolicy086Definition() game.Definition {
+	definition, err := dreadPolicy086DefinitionFor(dreadPolicy086Selected)
+	if err != nil {
+		panic(err)
+	}
+	return definition
+}
+
+// The private cold target leg shares one value between reducer and objective.
+// Production defaults and all other private legs retain the normal target100.
+func dreadPolicy098RaceTargetFor(name string) int {
+	if name == "target20" {
+		return 20
+	}
+	return game.DreadPatrolRaceTarget
+}

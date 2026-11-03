@@ -1,0 +1,13 @@
+--- a/v2/internal/bap/player_objective_state.go
++++ b/v2/internal/bap/player_objective_state.go
+@@ -7,8 +7,8 @@
+ 
+ // PlayerObjectiveState encodes owned presentation and progress fields of 80802a1b.
+ // Other optional fields are absent, preserving the authored/native state. Phase
+-// 1 and 2 are observed activation modes; 3 presents the supplied waypoint list.
+-// Their broader gameplay distinction is not established, so retain numbers.
++// values 1 and 2 remain raw numbers; 3 presents the supplied waypoint list.
++// The distinct native meanings of 1 and 2 are unqualified; retain numbers.
+ type PlayerObjectiveState struct {
+ 	Phase     int8
+ 	OmitPhase bool

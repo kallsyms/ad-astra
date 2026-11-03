@@ -1,0 +1,59 @@
+{
+  "purpose": "Source-only order/next-counter distinction; no native UI sorting comparator is claimed.",
+  "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "file_offset_rule": "native address minus 0x10000",
+  "windows": [
+    {
+      "path": "c3c044-equipped-key-and-order-swap.txt",
+      "start": "00c3c044",
+      "end_exclusive": "00c3c134",
+      "bytes": 240,
+      "instruction_bytes_sha256": "88fe4139530c8e46a46d8bfb14d9cbf558aef57168c5ed7969cab7fc54895cf1"
+    },
+    {
+      "path": "c3fe44-key-matched-order-swap.txt",
+      "start": "00c3fe44",
+      "end_exclusive": "00c4000c",
+      "bytes": 456,
+      "instruction_bytes_sha256": "ff1dd8580f0dc75ee7e0cc643bf6abe7a5ba132f0272b0882f275bad3e7e12d4"
+    },
+    {
+      "path": "109ccac-counter-and-stack-touch.txt",
+      "start": "0109ccac",
+      "end_exclusive": "0109cdb0",
+      "bytes": 260,
+      "instruction_bytes_sha256": "1378f00cabd6b82bc118b7e725fde979c5b5e80eaf4316c9d41eb8c5b98623d5"
+    },
+    {
+      "path": "109ce60-new-order-and-overflow.txt",
+      "start": "0109ce60",
+      "end_exclusive": "0109cf50",
+      "bytes": 240,
+      "instruction_bytes_sha256": "87a4abb1af2a802e59aac6c09aa706b6fab2ff5ff529478d02e7992b1e1bf044"
+    },
+    {
+      "path": "c3e9b0-selected-context-base.txt",
+      "start": "00c3e9b0",
+      "end_exclusive": "00c3e9f0",
+      "bytes": 64,
+      "instruction_bytes_sha256": "e78843ef4e594ebc437c0ae6e5d6e2bb4168f4e3b6205b127448ea652728cc93"
+    },
+    {
+      "path": "c3eb88-header-base.txt",
+      "start": "00c3eb88",
+      "end_exclusive": "00c3ebac",
+      "bytes": 36,
+      "instruction_bytes_sha256": "65de76f933e2420403c8fb5b06fd9b644feeb96a3e01a5913ea4ceb9de736cd7"
+    },
+    {
+      "path": "c3ed28-inventory-add-call.txt",
+      "start": "00c3ed28",
+      "end_exclusive": "00c3ed48",
+      "bytes": 32,
+      "instruction_bytes_sha256": "432d4634cdf56f05282967cf52f62d6c77e10cb9e0f79261de27507f444df78f"
+    }
+  ],
+  "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "all7_pristine_instruction_windows_match_boot": true,
+  "verified_instruction_bytes": 1328
+}

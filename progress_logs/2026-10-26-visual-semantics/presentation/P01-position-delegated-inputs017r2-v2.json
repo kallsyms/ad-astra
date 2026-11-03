@@ -1,0 +1,196 @@
+{
+  "status": "stable017_delegated_command_inputs_verified_at_actual_host_and_client_mounts",
+  "time_unix": 1793216701.4508262,
+  "commands": [
+    {
+      "role": "host",
+      "command": [
+        "python3",
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/server/visual-probe-position-017/P01-position-prepare017.py"
+      ],
+      "inputs": [
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/server/visual-probe-position-017/P01-position-prepare017.py"
+      ],
+      "verified": [
+        {
+          "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/server/visual-probe-position-017/P01-position-prepare017.py",
+          "readable": true,
+          "sha256": "470f57f6359787eee228c97748559b9819cf4ce9ce023342c0aa3c980f0ffc97"
+        }
+      ]
+    },
+    {
+      "role": "host",
+      "command": [
+        "python3",
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/server/visual-probe-position-017/P09-local-route.py",
+        "replay",
+        "/home/nickgregory/d1-visual-semantics-20261026/shared/tools/input_examples/routes/moon_patrol_warsat_approach.json"
+      ],
+      "inputs": [
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/server/visual-probe-position-017/P09-local-route.py",
+        "/home/nickgregory/d1-visual-semantics-20261026/shared/tools/rpcs3_mission_route.py",
+        "/home/nickgregory/d1-visual-semantics-20261026/shared/tools/input_examples/routes/moon_patrol_warsat_approach.json"
+      ],
+      "verified": [
+        {
+          "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/server/visual-probe-position-017/P09-local-route.py",
+          "readable": true,
+          "sha256": "de4d0aac3137dcf8f5076c38900996a5b52d001327a0bd1e838898f75676d1e4"
+        },
+        {
+          "path": "/home/nickgregory/d1-visual-semantics-20261026/shared/tools/rpcs3_mission_route.py",
+          "readable": true,
+          "sha256": "7f68aa3b4c3d99e7e79bc25a9f82b61f9e1eb302fee771d0aa8e860751d9b789"
+        },
+        {
+          "path": "/home/nickgregory/d1-visual-semantics-20261026/shared/tools/input_examples/routes/moon_patrol_warsat_approach.json",
+          "readable": true,
+          "sha256": "48c1128db0e28db7cd298d285437992759bd64a5df136e4e9cf6f1bb3b276328"
+        }
+      ]
+    },
+    {
+      "role": "host",
+      "command": [
+        "python3",
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/server/visual-probe-position-017/P01-position-scope017.py"
+      ],
+      "inputs": [
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/server/visual-probe-position-017/P01-position-scope017.py",
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/server/visual-probe-position-017/P07-decode-membership.py",
+        "/home/nickgregory/d1c/rpcs3-config/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.ca.elf"
+      ],
+      "verified": [
+        {
+          "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/server/visual-probe-position-017/P01-position-scope017.py",
+          "readable": true,
+          "sha256": "6bd5fc981ac7760cae5aed5641705cf4b375bfd36ccd50e00213a178f92ff414"
+        },
+        {
+          "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/server/visual-probe-position-017/P07-decode-membership.py",
+          "readable": true,
+          "sha256": "6e7b993753eeab343898f57c5d21d71ecb4aaa6fe6a48bb04e84b573bd226f09"
+        },
+        {
+          "path": "/home/nickgregory/d1c/rpcs3-config/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.ca.elf",
+          "readable": true,
+          "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8"
+        }
+      ]
+    },
+    {
+      "role": "host",
+      "command": [
+        "python3",
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/server/visual-probe-position-017/P01-position-batch017.py"
+      ],
+      "inputs": [
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/server/visual-probe-position-017/P01-position-batch017.py",
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/server/visual-probe-rewards-003/P04-rewards-batch003.py"
+      ],
+      "verified": [
+        {
+          "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/server/visual-probe-position-017/P01-position-batch017.py",
+          "readable": true,
+          "sha256": "5681c86f50b808389029be1a3273f763ae44087d66d4ea4439bff38fe698a95f"
+        },
+        {
+          "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/server/visual-probe-rewards-003/P04-rewards-batch003.py",
+          "readable": true,
+          "sha256": "977dc5d1edce74d8115b68a9754ddd3583c72566880a0530075251caf7c17758"
+        }
+      ]
+    },
+    {
+      "role": "client",
+      "command": [
+        "python3",
+        "/run/server/visual-probe-position-017/P09-rpcs3ctl.py"
+      ],
+      "inputs": [
+        "/run/server/visual-probe-position-017/P09-rpcs3ctl.py",
+        "/run/tools/rpcs3ctl.py",
+        "/run/tools/rpcs3_memory.py"
+      ],
+      "verified": [
+        {
+          "path": "/run/server/visual-probe-position-017/P09-rpcs3ctl.py",
+          "readable": true,
+          "sha256": "551ae2780893e6dfc323a72b9eaf34dcf522c19f2429f8fe143746a4fff8305d"
+        },
+        {
+          "path": "/run/tools/rpcs3ctl.py",
+          "readable": true,
+          "sha256": "0ef804451985ddab58be4d691ea3b61445161706192a96f77de1a514a5816d1e"
+        },
+        {
+          "path": "/run/tools/rpcs3_memory.py",
+          "readable": true,
+          "sha256": "c2cb193f0688a49ec8a44d1f0d3eff271504aadc71b38ae37de464fca4fec849"
+        }
+      ]
+    },
+    {
+      "role": "client",
+      "command": [
+        "python3",
+        "/run/tools/rpcs3_vitality_assist.py",
+        "--refresh-seconds",
+        "90",
+        "--output",
+        "/run/evidence/client/P01-position-017r2-vitality.jsonl"
+      ],
+      "inputs": [
+        "/run/tools/rpcs3_vitality_assist.py"
+      ],
+      "verified": [
+        {
+          "path": "/run/tools/rpcs3_vitality_assist.py",
+          "readable": true,
+          "sha256": "650189d258a0565a01bb53117e55b79f6e77482f286134de04fa3b076984011a"
+        }
+      ]
+    },
+    {
+      "role": "client",
+      "command": [
+        "python3",
+        "/tmp/P01-position-017-reader.py",
+        "--admission",
+        "/tmp/P01-position-017-admission.json",
+        "--definition-helper",
+        "/tmp/P01-position-017-definition.py"
+      ],
+      "inputs": [
+        "/tmp/P01-position-017-reader.py",
+        "/tmp/P01-position-017-definition.py"
+      ],
+      "verified": [
+        {
+          "path": "/tmp/P01-position-017-reader.py",
+          "readable": true,
+          "sha256": "b88f598d333d80ba9ebf6f403c4aa73bdd743494878887d8c917aff9a30ee81e"
+        },
+        {
+          "path": "/tmp/P01-position-017-definition.py",
+          "readable": true,
+          "sha256": "45f5aa49af4b8e733c0c49f301bb9fd2ecc93951b94ba98badf8ec09be0f59ab"
+        }
+      ]
+    }
+  ],
+  "actual_reader_help_exit": 0,
+  "actual_route_validate": {
+    "valid": true,
+    "hops": 1
+  },
+  "actual_scope_import_exit": 0,
+  "generated_input": {
+    "path": "/tmp/P01-position-017-admission.json",
+    "producer": "scope017 native-admission.json then existing docker cp before batch; file is not assumed or reconstructed"
+  },
+  "server_db": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/server/server-position-017r2.sqlite",
+  "trace": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015/evidence/server/traces-waypoint-position-017r2/decrypted_bap.jsonl",
+  "limits": "No mocks, envelope replay, native reads/writes or emulator boot."
+}

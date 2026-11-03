@@ -1,0 +1,241 @@
+--- a/internal/bapwire/resource_lifecycle.go
++++ b/internal/bapwire/resource_lifecycle.go
+@@ -236,7 +236,10 @@
+ 	Members                *[20]ParticipationMember
+ 	Unknown3C0, Unknown3C8 *uint64
+ 	Unknown3D0, Unknown3D4 *int32
+-	Unknown3D8, Ready      *int8
++	Unknown3D8             *int8
++	// Native+3d9 is an optional signed byte; its producing predicate and
++	// meaning remain unknown. Preserve the historical JSON name only.
++	Unknown3D9 *int8 `json:"Ready"`
+ }
+ 
+ func (s ParticipationRoster) WriteTo(w *bitstream.SchemaBitWriter) error {
+@@ -262,7 +265,7 @@
+ 	optionalResourceScalar(w, s.Unknown3D0, 32, 0x80000000)
+ 	optionalResourceScalar(w, s.Unknown3D4, 32, 0x80000000)
+ 	optionalResourceScalar(w, s.Unknown3D8, 8, 0x80)
+-	optionalResourceScalar(w, s.Ready, 8, 0x80)
++	optionalResourceScalar(w, s.Unknown3D9, 8, 0x80)
+ 	return nil
+ }
+ 
+--- a/v2/internal/bap/participation_state.go
++++ b/v2/internal/bap/participation_state.go
+@@ -69,7 +69,7 @@
+ 	out.Unknown3D0 = readParticipationScalar(r, out.Unknown3D0, 32, 0x80000000)
+ 	out.Unknown3D4 = readParticipationScalar(r, out.Unknown3D4, 32, 0x80000000)
+ 	out.Unknown3D8 = readParticipationScalar(r, out.Unknown3D8, 8, 0x80)
+-	out.Ready = readParticipationScalar(r, out.Ready, 8, 0x80)
++	out.Unknown3D9 = readParticipationScalar(r, out.Unknown3D9, 8, 0x80)
+ 	if r.err != nil {
+ 		return previous, r.err
+ 	}
+--- a/v2/internal/bap/activity_resource_state.go
++++ b/v2/internal/bap/activity_resource_state.go
+@@ -219,7 +219,7 @@
+ 	}
+ 	s.mu.Lock()
+ 	s.resourceActivity = proposed
+-	s.participationRoster.Ready = nil
++	s.participationRoster.Unknown3D9 = nil
+ 	s.mu.Unlock()
+ 	if s.server != nil {
+ 		s.server.Registry.retirePeerPublication(s.registryAccountID())
+@@ -335,7 +335,7 @@
+ 	main.mu.Lock()
+ 	newAdmission := role == SelectedAccountPrimaryStream && main.resourceActivity.admit(generation, join.ServiceToken, join.Identity.ConnectionIdentity)
+ 	if newAdmission {
+-		main.participationRoster.Ready = nil
++		main.participationRoster.Unknown3D9 = nil
+ 	}
+ 	main.mu.Unlock()
+ 	if newAdmission {
+--- a/v2/internal/bap/activity_participation.go
++++ b/v2/internal/bap/activity_participation.go
+@@ -26,12 +26,13 @@
+ 	w.WriteBit(false) // no previous network session
+ }
+ 
+-// ActivityParticipationReport describes public admission and roster readiness.
+-// SessionMemberSlots and BlockingFlags are not loading phases. Ready is root.1.1.6.
++// ActivityParticipationReport is a diagnostic projection of participation.
++// Unknown3D9 is only the supported0/1 subset of native root.1.1.6; its bool
++// representation does not establish a native Boolean or readiness meaning.
+ type ActivityParticipationReport struct {
+ 	SessionMemberSlots int8 `json:"FriendSlots"`
+ 	BlockingFlags      uint8
+-	Ready              bool
++	Unknown3D9         bool `json:"Ready"`
+ }
+ 
+ func participationField(body []byte, path ...int) (uint64, error) {
+@@ -78,6 +79,6 @@
+ 	if ready != 128 && ready != 129 {
+ 		return out, fmt.Errorf("invalid participation ready value %d", ready)
+ 	}
+-	out.SessionMemberSlots, out.BlockingFlags, out.Ready = int8(phase^128), uint8(state), ready == 129
++	out.SessionMemberSlots, out.BlockingFlags, out.Unknown3D9 = int8(phase^128), uint8(state), ready == 129
+ 	return out, nil
+ }
+--- a/v2/internal/bap/activity_participation_test.go
++++ b/v2/internal/bap/activity_participation_test.go
+@@ -76,7 +76,7 @@
+ func TestParticipationRejectsTruncation(t *testing.T) {
+ 	body := syntheticParticipation(5, 4, true)
+ 	report, err := DecodeActivityParticipation(body)
+-	if err != nil || report.SessionMemberSlots != 5 || report.BlockingFlags != 4 || !report.Ready {
++	if err != nil || report.SessionMemberSlots != 5 || report.BlockingFlags != 4 || !report.Unknown3D9 {
+ 		t.Fatalf("report=%+v err=%v", report, err)
+ 	}
+ 	if _, err := DecodeActivityParticipation(body[:len(body)-1]); err == nil {
+--- a/v2/internal/bap/activity_completion_publication_test.go
++++ b/v2/internal/bap/activity_completion_publication_test.go
+@@ -67,7 +67,7 @@
+ 	main.resourceActivity.prepare(primary.resourceJoinGeneration, core.Join.ServiceToken)
+ }
+ 
+-func TestParticipationReadinessDoesNotPublishActivityCompletion(t *testing.T) {
++func TestParticipationFinalByteDoesNotPublishActivityCompletion(t *testing.T) {
+ 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+ 	defer cancel()
+ 	main := newPeerPublicationSession(t, NewRegistry(), nil, "completion-boundary")
+@@ -84,7 +84,7 @@
+ 	main.crypto = newSessionCryptoFromPlaintext(sessionPlaintext())
+ 	main.conn = &storyPartialWriteConn{}
+ 	ready := int8(1)
+-	body, err := (bapwire.SelectedActivityDelta{Roster: &bapwire.ParticipationRoster{Ready: &ready}}).Marshal()
++	body, err := (bapwire.SelectedActivityDelta{Roster: &bapwire.ParticipationRoster{Unknown3D9: &ready}}).Marshal()
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -128,7 +128,7 @@
+ 						if err != nil {
+ 							t.Fatal(err)
+ 						}
+-						sawReady = sawReady || roster.Ready != nil && *roster.Ready == 1
++						sawReady = sawReady || roster.Unknown3D9 != nil && *roster.Unknown3D9 == 1
+ 					}
+ 				}
+ 			}
+@@ -137,7 +137,7 @@
+ 			t.Fatal(err)
+ 		}
+ 	}
+-	if !sawReady || main.participationRoster.Ready == nil || *main.participationRoster.Ready != 1 || main.resourceActivity.Activity.Activated {
++	if !sawReady || main.participationRoster.Unknown3D9 == nil || *main.participationRoster.Unknown3D9 != 1 || main.resourceActivity.Activity.Activated {
+ 		t.Fatal("readiness was lost or converted into completion")
+ 	}
+ }
+--- a/v2/internal/bap/resource_lifecycle_test.go
++++ b/v2/internal/bap/resource_lifecycle_test.go
+@@ -43,7 +43,7 @@
+ 		if err := json.Unmarshal([]byte(`{"FriendSlots":5,"BlockingFlags":1,"Ready":true}`), &report); err != nil {
+ 			t.Fatal(err)
+ 		}
+-		if report != (ActivityParticipationReport{SessionMemberSlots: 5, BlockingFlags: 1, Ready: true}) {
++		if report != (ActivityParticipationReport{SessionMemberSlots: 5, BlockingFlags: 1, Unknown3D9: true}) {
+ 			t.Fatalf("historical participation JSON lost a value: %+v", report)
+ 		}
+ 		checkKey(t, report, "5")
+@@ -298,11 +298,11 @@
+ 	if len(first.messages) != 3 || !main.resourceActivity.Prepared {
+ 		t.Fatal("missing compact/selection/service pages")
+ 	}
+-	main.participationRoster.Ready = resourcePointer(int8(1))
++	main.participationRoster.Unknown3D9 = resourcePointer(int8(1))
+ 	if err := activity.observeResourceJoin(ctx, request); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	if main.participationRoster.Ready == nil {
++	if main.participationRoster.Unknown3D9 == nil {
+ 		t.Fatal("duplicate join retired readiness")
+ 	}
+ 	if err := activity.publishActivityPreparation(ctx); err != nil || len(main.outbound) != 0 {
+@@ -313,7 +313,7 @@
+ 	if err := activity.observeResourceJoin(ctx, request); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	if main.participationRoster.Ready != nil {
++	if main.participationRoster.Unknown3D9 != nil {
+ 		t.Fatal("old connection readiness survived")
+ 	}
+ 	if err := main.publishResourcePreparation(ctx, old, main.resourceActivity.Generation, false); err != nil || len(main.outbound) != 0 {
+@@ -353,7 +353,7 @@
+ 	if err := primary.observeResourceJoin(ctx, ownedJoinRequestForTest(t, store, 123, 456)); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	main.participationRoster.Ready = resourcePointer(int8(1))
++	main.participationRoster.Unknown3D9 = resourcePointer(int8(1))
+ 	for i, connection := range []uint64{0, 999} {
+ 		auxiliary := &Session{id: fmt.Sprintf("auxiliary-%d", i), role: "activity", server: server, resourceJoinRole: SelectedAccountCurrentWorldStream}
+ 		server.Registry.register(auxiliary)
+@@ -366,7 +366,7 @@
+ 		if err := auxiliary.publishActivityPreparation(ctx); err != nil {
+ 			t.Fatal(err)
+ 		}
+-		if main.resourceActivity.AdmissionToken != 123 || main.resourceActivity.AdmissionConnection != 456 || main.participationRoster.Ready == nil || len(main.outbound) != 0 {
++		if main.resourceActivity.AdmissionToken != 123 || main.resourceActivity.AdmissionConnection != 456 || main.participationRoster.Unknown3D9 == nil || len(main.outbound) != 0 {
+ 			t.Fatal("auxiliary join retired the primary binding or readiness")
+ 		}
+ 	}
+--- /dev/null
++++ b/internal/bapwire/participation_roster_byte_test.go
+@@ -0,0 +1,56 @@
++package bapwire
++
++import (
++	"encoding/hex"
++	"encoding/json"
++	"strconv"
++	"testing"
++
++	"github.com/kallsyms/ad-astra/internal/bitstream"
++)
++
++func TestParticipationUnknown3D9PreservesSignedWireAndLegacyJSON(t *testing.T) {
++	// Native80801927 has six absent predecessors, then one presence bit and
++	// an eight-bit code biased by0x80. These literal bodies were independently
++	// decoded against the native descriptor, including the final zero pad bit.
++	for _, fixture := range []struct {
++		value int8
++		body  string
++	}{
++		{-128, "0200"},
++		{-1, "02fe"},
++		{0, "0300"},
++		{1, "0302"},
++		{127, "03fe"},
++	} {
++		t.Run(strconv.Itoa(int(fixture.value)), func(t *testing.T) {
++			var roster ParticipationRoster
++			legacy := []byte(`{"Ready":` + strconv.Itoa(int(fixture.value)) + `}`)
++			if err := json.Unmarshal(legacy, &roster); err != nil || roster.Unknown3D9 == nil || *roster.Unknown3D9 != fixture.value {
++				t.Fatal("legacy signed-byte JSON changed", roster, err)
++			}
++			var writer bitstream.SchemaBitWriter
++			if err := roster.WriteTo(&writer); err != nil {
++				t.Fatal(err)
++			}
++			if got := hex.EncodeToString(writer.Bytes()); got != fixture.body {
++				t.Fatal("native signed-byte body changed", got, fixture.body)
++			}
++			encoded, err := json.Marshal(roster)
++			if err != nil {
++				t.Fatal(err)
++			}
++			var keys map[string]json.RawMessage
++			if err := json.Unmarshal(encoded, &keys); err != nil {
++				t.Fatal(err)
++			}
++			if string(keys["Ready"]) != strconv.Itoa(int(fixture.value)) || keys["Unknown3D9"] != nil {
++				t.Fatal("persisted participation JSON key changed", string(encoded))
++			}
++		})
++	}
++	var writer bitstream.SchemaBitWriter
++	if err := (ParticipationRoster{}).WriteTo(&writer); err != nil || hex.EncodeToString(writer.Bytes()) != "00" {
++		t.Fatal("absent final byte became present", writer.Bytes(), err)
++	}
++}

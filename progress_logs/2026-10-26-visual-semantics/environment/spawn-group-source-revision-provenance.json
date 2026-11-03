@@ -1,0 +1,1770 @@
+{
+  "method": "Same Go AST collector and stable-ID algorithm as frozen census. Exact file/kind/owner/name/type/expression/value/embedded/alias/tag matching after only reviewed SpawnPointName-to-SpawnGroupName normalization and explicit preserved legacy JSON tags. Struct containers with changed comment/tag text additionally require exact ordered normalized member identities/types. Ambiguous/unmatched declarations remain separate.",
+  "source": "environment/spawn-group-rename.patch",
+  "patch_sha256": "a6d610d3b40e63640eefe544cb1616fc475867ae2f91130de20057d1ca7eedfc",
+  "frozen_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "current_ast": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/spawn-group-naming-check-001/current-ast/go-symbols.jsonl",
+  "current_ast_sha256": "e62f579461f0bfe29289b0bca2ddeb3c18c133b6975b0f1ffae3740346d4bf5b",
+  "check_receipt": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/spawn-group-naming-check-001/receipt.json",
+  "check_receipt_sha256": "24853e574e3a5c8714020bd1c0fc90078acc8890c78893ee4c1b9051556ecbce",
+  "source_files": [
+    {
+      "path": "v2/internal/bap/offline_mission_inventory.go",
+      "before_sha256": "b92d4776626ba52e34912f3ff7d65de7c68feea00efcce44e8da0b196f62ab99",
+      "after_sha256_before_gofmt": "9ee05df9eb6fa10b7425638b61bb188874b8fc1faa1b751f332692c14224c186",
+      "after_sha256": "9ee05df9eb6fa10b7425638b61bb188874b8fc1faa1b751f332692c14224c186",
+      "current_after_sha256": "9ee05df9eb6fa10b7425638b61bb188874b8fc1faa1b751f332692c14224c186"
+    },
+    {
+      "path": "v2/internal/bap/activity_checkpoint_persistence_test.go",
+      "before_sha256": "d1f0fd7d0fd1f61854b89493adfc54433c06d4bf41ef9154dc14d1a9f8df64c8",
+      "after_sha256_before_gofmt": "b812e2faea66d48152b63d2f65b2a85a4a5ddf536d7b44b01b3ecf3921798a03",
+      "after_sha256": "b812e2faea66d48152b63d2f65b2a85a4a5ddf536d7b44b01b3ecf3921798a03",
+      "current_after_sha256": "b812e2faea66d48152b63d2f65b2a85a4a5ddf536d7b44b01b3ecf3921798a03"
+    },
+    {
+      "path": "v2/internal/bap/coming_war.go",
+      "before_sha256": "d1454b8010ad624447afad06d6cfb1ee95b92d017f6551c91fee259149660e8e",
+      "after_sha256_before_gofmt": "3bc7e7dc4fef52c38c375224933175d48df661d715ccd147c3d8758eb98a6c62",
+      "after_sha256": "3bc7e7dc4fef52c38c375224933175d48df661d715ccd147c3d8758eb98a6c62",
+      "current_after_sha256": "3bc7e7dc4fef52c38c375224933175d48df661d715ccd147c3d8758eb98a6c62"
+    },
+    {
+      "path": "v2/internal/bap/rising_tide_test.go",
+      "before_sha256": "7d62a61afb56387ae82ea98cc7c15dc01e38c39dc3238748c289141716099e6e",
+      "after_sha256_before_gofmt": "fa0d675552ba472212fb02f82e3a1a29aaebdcb4e60d62ae4eeaa87b750cdffc",
+      "after_sha256": "fa0d675552ba472212fb02f82e3a1a29aaebdcb4e60d62ae4eeaa87b750cdffc",
+      "current_after_sha256": "fa0d675552ba472212fb02f82e3a1a29aaebdcb4e60d62ae4eeaa87b750cdffc"
+    },
+    {
+      "path": "v2/internal/bap/buried_city_test.go",
+      "before_sha256": "1da696c08f1051d85e772dfe7f0e7dac0b7855cb24a8bab49f162691136105b7",
+      "after_sha256_before_gofmt": "2daf152628757f910880b1c940cbaf9a642329d74311bdf0e2d311f29710dfb9",
+      "after_sha256": "2daf152628757f910880b1c940cbaf9a642329d74311bdf0e2d311f29710dfb9",
+      "current_after_sha256": "2daf152628757f910880b1c940cbaf9a642329d74311bdf0e2d311f29710dfb9"
+    },
+    {
+      "path": "v2/internal/bap/gardens_spire_test.go",
+      "before_sha256": "67025bf6b7408bf09d23913578e6c56dc48ff6900ae58a79ef6451a337217edb",
+      "after_sha256_before_gofmt": "b01481306cdce45921455e4882b91ac93e1c5ed938d760c0fe22d9620eb5dffb",
+      "after_sha256": "b01481306cdce45921455e4882b91ac93e1c5ed938d760c0fe22d9620eb5dffb",
+      "current_after_sha256": "b01481306cdce45921455e4882b91ac93e1c5ed938d760c0fe22d9620eb5dffb"
+    },
+    {
+      "path": "v2/internal/bap/shadow_call.go",
+      "before_sha256": "e931df555a3a56645ffb4374f68adcd33ae97ee4c7fedecbfd3b12662f93fa5f",
+      "after_sha256_before_gofmt": "742e0a6f268e79ef60761f90666b8282052ca3d616d69508481d32254c30bf37",
+      "after_sha256": "742e0a6f268e79ef60761f90666b8282052ca3d616d69508481d32254c30bf37",
+      "current_after_sha256": "742e0a6f268e79ef60761f90666b8282052ca3d616d69508481d32254c30bf37"
+    },
+    {
+      "path": "v2/internal/bap/coming_war_av_test.go",
+      "before_sha256": "b0b91b684a755575a9e9265197f7fce224fb719c0dbdf29cf736cb2ca9098459",
+      "after_sha256_before_gofmt": "f40b21bfc5774fb245d011b17c9d57721ec3dbdd79eb8f5da79c59c006e87eec",
+      "after_sha256": "f40b21bfc5774fb245d011b17c9d57721ec3dbdd79eb8f5da79c59c006e87eec",
+      "current_after_sha256": "f40b21bfc5774fb245d011b17c9d57721ec3dbdd79eb8f5da79c59c006e87eec"
+    },
+    {
+      "path": "v2/internal/bap/cayde_stash_spawn_test.go",
+      "before_sha256": "f65fe4fcfb395534d8ec67537d70488e2bcad9d60246055b53855fcbcfca30f4",
+      "after_sha256_before_gofmt": "591867d6fbbb1d4e37936cea3c3a1f8a337590388645791821972ab8cb834c3f",
+      "after_sha256": "591867d6fbbb1d4e37936cea3c3a1f8a337590388645791821972ab8cb834c3f",
+      "current_after_sha256": "591867d6fbbb1d4e37936cea3c3a1f8a337590388645791821972ab8cb834c3f"
+    },
+    {
+      "path": "v2/internal/bap/black_garden_test.go",
+      "before_sha256": "3df4ae88818738e9dacd756f0ec5af663e2f0e3b41bd557faff5cfa0862f98d8",
+      "after_sha256_before_gofmt": "7fcd24102cf8e3a1d5753cb3a6cf269951630f1b9a7d0c589c1d4e0ee5c14f94",
+      "after_sha256": "7fcd24102cf8e3a1d5753cb3a6cf269951630f1b9a7d0c589c1d4e0ee5c14f94",
+      "current_after_sha256": "7fcd24102cf8e3a1d5753cb3a6cf269951630f1b9a7d0c589c1d4e0ee5c14f94"
+    },
+    {
+      "path": "v2/internal/bap/the_archive_spawn_test.go",
+      "before_sha256": "800537b44eeeae6b99cbdae54fc8868b46ac1545a8b13758c94573b4d30d08c0",
+      "after_sha256_before_gofmt": "734ada11df5b63bcac057bdf015c6ab52c6c645bc7126e3aa6462569899fa1c9",
+      "after_sha256": "734ada11df5b63bcac057bdf015c6ab52c6c645bc7126e3aa6462569899fa1c9",
+      "current_after_sha256": "734ada11df5b63bcac057bdf015c6ab52c6c645bc7126e3aa6462569899fa1c9"
+    },
+    {
+      "path": "v2/internal/bap/last_array_av_source_test.go",
+      "before_sha256": "92695b42c44bdd5ce692d1b70e48d36224e9b3eea40b33758961b8b8ea34d881",
+      "after_sha256_before_gofmt": "a49a235204a356e649d4622344c56e186b376a0c69b1648cdd5dbd7699b2c033",
+      "after_sha256": "a49a235204a356e649d4622344c56e186b376a0c69b1648cdd5dbd7699b2c033",
+      "current_after_sha256": "a49a235204a356e649d4622344c56e186b376a0c69b1648cdd5dbd7699b2c033"
+    },
+    {
+      "path": "v2/internal/bap/venus_mars_story_respawn_test.go",
+      "before_sha256": "4f7e07c6cac688f64dbc9a2ecf75a8af2d921bd35c19a0173d5846ffe2c5653f",
+      "after_sha256_before_gofmt": "26a38fe4a7c5117261740e81d55a5578ed5d4cae7ed0467cc7da6b1988f94f6c",
+      "after_sha256": "26a38fe4a7c5117261740e81d55a5578ed5d4cae7ed0467cc7da6b1988f94f6c",
+      "current_after_sha256": "26a38fe4a7c5117261740e81d55a5578ed5d4cae7ed0467cc7da6b1988f94f6c"
+    },
+    {
+      "path": "v2/internal/bap/eye_gate_lord_test.go",
+      "before_sha256": "05155daa9eeb7b76afa9f6fa87e7ae95d69be8ca496ccb3347510597aab9a93f",
+      "after_sha256_before_gofmt": "bae4954109a6331ab7e177c123a615a04b69b6fdcea17b29e3336b31b8051f0e",
+      "after_sha256": "bae4954109a6331ab7e177c123a615a04b69b6fdcea17b29e3336b31b8051f0e",
+      "current_after_sha256": "bae4954109a6331ab7e177c123a615a04b69b6fdcea17b29e3336b31b8051f0e"
+    },
+    {
+      "path": "v2/internal/bap/sunless_cell_checkpoint_test.go",
+      "before_sha256": "c140731bf27269bc681d6671946a56a5df82fed8fda07055e330bfb74077ea5d",
+      "after_sha256_before_gofmt": "c1b4160ec4130b67bacbc97fa884472579de0d331ffd081fdca98e3710913336",
+      "after_sha256": "c1b4160ec4130b67bacbc97fa884472579de0d331ffd081fdca98e3710913336",
+      "current_after_sha256": "c1b4160ec4130b67bacbc97fa884472579de0d331ffd081fdca98e3710913336"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_spawn_test.go",
+      "before_sha256": "a98df97e482f6f0652ac7f0b9cfdef2b14f4d43ee96ee3374409d3a8c2120544",
+      "after_sha256_before_gofmt": "134246044ed570e40a31b4b3ff4f326bda1cdfd9d119e03083c71df672a6d71d",
+      "after_sha256": "134246044ed570e40a31b4b3ff4f326bda1cdfd9d119e03083c71df672a6d71d",
+      "current_after_sha256": "134246044ed570e40a31b4b3ff4f326bda1cdfd9d119e03083c71df672a6d71d"
+    },
+    {
+      "path": "v2/internal/bap/eye_gate_lord.go",
+      "before_sha256": "572fadd947b2e103d520f6872878441eb7d5d58eba3b86fa81ef4db52d491828",
+      "after_sha256_before_gofmt": "a0ecd00021fbc26d6da263def1399e7b1ca5be81b2caa33f216dd3aa9ffabff1",
+      "after_sha256": "a0ecd00021fbc26d6da263def1399e7b1ca5be81b2caa33f216dd3aa9ffabff1",
+      "current_after_sha256": "a0ecd00021fbc26d6da263def1399e7b1ca5be81b2caa33f216dd3aa9ffabff1"
+    },
+    {
+      "path": "v2/internal/bap/crotas_end.go",
+      "before_sha256": "eeb62d0a8bb06b079dc9c40d475321a8fab7807ed27566dfafc10a2c32e6b136",
+      "after_sha256_before_gofmt": "9e6d4e0b3eaf8fdb00e469c65093594bfb8831a559ae6a9cce1ee99b9ac1f8e1",
+      "after_sha256": "9e6d4e0b3eaf8fdb00e469c65093594bfb8831a559ae6a9cce1ee99b9ac1f8e1",
+      "current_after_sha256": "9e6d4e0b3eaf8fdb00e469c65093594bfb8831a559ae6a9cce1ee99b9ac1f8e1"
+    },
+    {
+      "path": "v2/internal/bap/cayde_stash_checkpoint_test.go",
+      "before_sha256": "afc71cb84a0ed76bd1fb3137307173339c7184876c7f57bae5f6812caba79c71",
+      "after_sha256_before_gofmt": "a3ae4302193f3f27fdabe0c5f065207b551f1ee793ad39ca006a3b1aa80d7409",
+      "after_sha256": "a3ae4302193f3f27fdabe0c5f065207b551f1ee793ad39ca006a3b1aa80d7409",
+      "current_after_sha256": "a3ae4302193f3f27fdabe0c5f065207b551f1ee793ad39ca006a3b1aa80d7409"
+    },
+    {
+      "path": "v2/internal/bap/cayde_stash.go",
+      "before_sha256": "4e660136f199eb4102cd2eb0ab54ac4efe9ddbe7d9463ef5fd6f3a170192bc18",
+      "after_sha256_before_gofmt": "e3babae3f1a3f6fee1b5683577161b7d818afd444d835eb50c32a7c06d9b8dfe",
+      "after_sha256": "e3babae3f1a3f6fee1b5683577161b7d818afd444d835eb50c32a7c06d9b8dfe",
+      "current_after_sha256": "e3babae3f1a3f6fee1b5683577161b7d818afd444d835eb50c32a7c06d9b8dfe"
+    },
+    {
+      "path": "v2/internal/bap/the_archive.go",
+      "before_sha256": "b5b8a15994edec37e2954127360817313005e1f439894db782f31ab86c6892e8",
+      "after_sha256_before_gofmt": "0b0beb6e07c8c9b6346f5d784df2147f67053a667067cf727cf256f213b85bbf",
+      "after_sha256": "0b0beb6e07c8c9b6346f5d784df2147f67053a667067cf727cf256f213b85bbf",
+      "current_after_sha256": "0b0beb6e07c8c9b6346f5d784df2147f67053a667067cf727cf256f213b85bbf"
+    },
+    {
+      "path": "v2/internal/bap/chamber_night_initial_scene_lifetime_test.go",
+      "before_sha256": "6c8d6909af05b27d53f01b04f32e97edc2658bc3ec525aadba29592d1be0025b",
+      "after_sha256_before_gofmt": "17e58623031d4c03a33738d6e898dd782b4f668221e6a5312d84f0f571857b80",
+      "after_sha256": "17e58623031d4c03a33738d6e898dd782b4f668221e6a5312d84f0f571857b80",
+      "current_after_sha256": "17e58623031d4c03a33738d6e898dd782b4f668221e6a5312d84f0f571857b80"
+    },
+    {
+      "path": "v2/internal/bap/cayde_stash_elevator_test.go",
+      "before_sha256": "53abee93cf190073e6104e6a6a488d9ee66e8c55b3504c3e8a67cbef0364cf35",
+      "after_sha256_before_gofmt": "391dda7b6ae1335b2f2f6a83b2d0114d7f9fc044dcc992dfdf0046413ff0212b",
+      "after_sha256": "391dda7b6ae1335b2f2f6a83b2d0114d7f9fc044dcc992dfdf0046413ff0212b",
+      "current_after_sha256": "391dda7b6ae1335b2f2f6a83b2d0114d7f9fc044dcc992dfdf0046413ff0212b"
+    },
+    {
+      "path": "v2/internal/bap/activity_admission_state.go",
+      "before_sha256": "d5d56988347617a5e9d4997f97391543a4de1d5b7e475bab1f9a017a09bbdb58",
+      "after_sha256_before_gofmt": "4fa01f84be210208501b211caae476b0dde3c7759132e78ca756ab0e60b6ef31",
+      "after_sha256": "d73844a75367711f8cedf89588c1ada7ab3c0a982d11a7ddbf9eafe018e66384",
+      "current_after_sha256": "d73844a75367711f8cedf89588c1ada7ab3c0a982d11a7ddbf9eafe018e66384"
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "before_sha256": "4a73c75d66a3fcdbb86a0342352d67390f8e36a70a74158b8c9ce4df08744f3e",
+      "after_sha256_before_gofmt": "324b43f21bf8751a334567e5aef2a594fb6f0b87dd49ad33a6342be6e6ee79aa",
+      "after_sha256": "324b43f21bf8751a334567e5aef2a594fb6f0b87dd49ad33a6342be6e6ee79aa",
+      "current_after_sha256": "324b43f21bf8751a334567e5aef2a594fb6f0b87dd49ad33a6342be6e6ee79aa"
+    },
+    {
+      "path": "v2/internal/bap/fist_of_crota.go",
+      "before_sha256": "3b64c3ed905d0951552e6f0dadad7910f2f6d65f63dc190ad060dfae1b673de3",
+      "after_sha256_before_gofmt": "e76794c8415a48eb68432b371a0cadb1b17c0cdfca4bfbd3152354578b4e17f4",
+      "after_sha256": "e76794c8415a48eb68432b371a0cadb1b17c0cdfca4bfbd3152354578b4e17f4",
+      "current_after_sha256": "e76794c8415a48eb68432b371a0cadb1b17c0cdfca4bfbd3152354578b4e17f4"
+    },
+    {
+      "path": "v2/internal/bap/undying_mind.go",
+      "before_sha256": "0b435d94320da3d9004ad5d3582b349c57ffcf193e8b5b8f4265e12f18af2647",
+      "after_sha256_before_gofmt": "79ebcd4d5f45e873ce386ccfc6cd92816a8fa92d4f6324bae5d4be5b66c3c059",
+      "after_sha256": "79ebcd4d5f45e873ce386ccfc6cd92816a8fa92d4f6324bae5d4be5b66c3c059",
+      "current_after_sha256": "79ebcd4d5f45e873ce386ccfc6cd92816a8fa92d4f6324bae5d4be5b66c3c059"
+    },
+    {
+      "path": "v2/internal/bap/wolves_gambit_test.go",
+      "before_sha256": "c4378c909e284e760f4f40f6ecdfaaa90f091c421a23b3a3abb947c0c0b07de6",
+      "after_sha256_before_gofmt": "99ca464a862490f7af39c6e0655fcc0dbcaed4ca8d71153f8e99433733a086bd",
+      "after_sha256": "99ca464a862490f7af39c6e0655fcc0dbcaed4ca8d71153f8e99433733a086bd",
+      "current_after_sha256": "99ca464a862490f7af39c6e0655fcc0dbcaed4ca8d71153f8e99433733a086bd"
+    },
+    {
+      "path": "v2/internal/bap/checkpoint_definition.go",
+      "before_sha256": "a2b4b4aaad47f2f129a2ee73c5b7e150ca3b329445e56928b1d82955eb0c550c",
+      "after_sha256_before_gofmt": "e104d3cd9eeb1652acf208b5032110b201a4625efeee15bc952b18562aa8e434",
+      "after_sha256": "e104d3cd9eeb1652acf208b5032110b201a4625efeee15bc952b18562aa8e434",
+      "current_after_sha256": "e104d3cd9eeb1652acf208b5032110b201a4625efeee15bc952b18562aa8e434"
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "before_sha256": "7d36f48bbe79c70bb4e27abd0552ce848b22f32245197d152fa0bdf99e0a7648",
+      "after_sha256_before_gofmt": "014f663a6a2d3e6f1f0965d4bf148a318551d75416b3f442b94c1a7a6a1c71b2",
+      "after_sha256": "014f663a6a2d3e6f1f0965d4bf148a318551d75416b3f442b94c1a7a6a1c71b2",
+      "current_after_sha256": "014f663a6a2d3e6f1f0965d4bf148a318551d75416b3f442b94c1a7a6a1c71b2"
+    },
+    {
+      "path": "v2/internal/bap/silent_fang_test.go",
+      "before_sha256": "4d39748025db202bac00c3ab60690eb4402650a37bcfdbacddc7726cfeea50dc",
+      "after_sha256_before_gofmt": "fc5301071e6acc21a4d0dc92bf43cd6158a2896d4c929c6dd50c31eb7879199c",
+      "after_sha256": "fc5301071e6acc21a4d0dc92bf43cd6158a2896d4c929c6dd50c31eb7879199c",
+      "current_after_sha256": "fc5301071e6acc21a4d0dc92bf43cd6158a2896d4c929c6dd50c31eb7879199c"
+    },
+    {
+      "path": "v2/internal/bap/cayde_stash_checkpoint_objective_test.go",
+      "before_sha256": "366dd6d3c43897960592d7f4aaa1820f54070ed11a0d37b543ad3c7a64081a47",
+      "after_sha256_before_gofmt": "622f40bb4376008ea8eef1fa6f0c66132acac20cc654298258792177377409e3",
+      "after_sha256": "622f40bb4376008ea8eef1fa6f0c66132acac20cc654298258792177377409e3",
+      "current_after_sha256": "622f40bb4376008ea8eef1fa6f0c66132acac20cc654298258792177377409e3"
+    },
+    {
+      "path": "v2/internal/bap/silent_fang.go",
+      "before_sha256": "efc3b5ee1949ce284cdde8e253a5914eb9606e251334fee28ee7eb2a54b6ed7a",
+      "after_sha256_before_gofmt": "ea56c3f79ba4b79a636e617dcee55024f43221ebeb9c4e36ede0659a9cb60705",
+      "after_sha256": "ea56c3f79ba4b79a636e617dcee55024f43221ebeb9c4e36ede0659a9cb60705",
+      "current_after_sha256": "ea56c3f79ba4b79a636e617dcee55024f43221ebeb9c4e36ede0659a9cb60705"
+    },
+    {
+      "path": "v2/internal/bap/story_initial_scene_lifetime_test.go",
+      "before_sha256": "5b9cce64be62454ca1de523309f61dc73f12cafdc444e0b65a1772b732c2dd0c",
+      "after_sha256_before_gofmt": "d3400b543c843f2015e2fb4dd260f773dc3ddc3112f91777aff422509c21b8dd",
+      "after_sha256": "d3400b543c843f2015e2fb4dd260f773dc3ddc3112f91777aff422509c21b8dd",
+      "current_after_sha256": "d3400b543c843f2015e2fb4dd260f773dc3ddc3112f91777aff422509c21b8dd"
+    },
+    {
+      "path": "notes/crotas-end.md",
+      "before_sha256": "0c2cf6004004edecc294c34cc795b47aa27dbb71bbc497f46898045a0476b86f",
+      "after_sha256_before_gofmt": "f51aef4801e64cdcb2bec7eb762d48deb7eab469be8e49b87e221d38fe06f3e2",
+      "current_after_sha256": "d122dce25030e235323834233f3d4c0bc0bf3342298dee0d09af8f68ea81c92d"
+    }
+  ],
+  "source_id_mapping": [
+    {
+      "old_id": "sym_cf96fb357f21ac7902104bec",
+      "new_id": "sym_72fe62e46a496acedea26e5d",
+      "old_name": "ActivityTimerState",
+      "new_name": "ActivityTimerState",
+      "kind": "type_definition",
+      "owner": "",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 113,
+        "column": 6,
+        "end_line": 123
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 119,
+        "column": 6,
+        "end_line": 129
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_cce1cfb9c4e49e47e20e0d15",
+      "new_id": "sym_a0d1f93838ad6239a9afceb5",
+      "old_name": "Running",
+      "new_name": "Running",
+      "kind": "struct_field",
+      "owner": "ActivityTimerState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 114,
+        "column": 2,
+        "end_line": 114
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 120,
+        "column": 2,
+        "end_line": 120
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_30738c33624a49100a95e725",
+      "new_id": "sym_6909609e2e3868cd51dc68e3",
+      "old_name": "MinElapsedTicks",
+      "new_name": "MinElapsedTicks",
+      "kind": "struct_field",
+      "owner": "ActivityTimerState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 115,
+        "column": 2,
+        "end_line": 115
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 121,
+        "column": 2,
+        "end_line": 121
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_62934eb4b377fe6c75a85b57",
+      "new_id": "sym_6a3737337d8ef3a62e0042df",
+      "old_name": "MaxElapsedTicks",
+      "new_name": "MaxElapsedTicks",
+      "kind": "struct_field",
+      "owner": "ActivityTimerState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 116,
+        "column": 2,
+        "end_line": 116
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 122,
+        "column": 2,
+        "end_line": 122
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_b32fcd61fcc776046980ab55",
+      "new_id": "sym_f56c82021950dd34457f1da2",
+      "old_name": "ElapsedTicks",
+      "new_name": "ElapsedTicks",
+      "kind": "struct_field",
+      "owner": "ActivityTimerState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 117,
+        "column": 2,
+        "end_line": 117
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 123,
+        "column": 2,
+        "end_line": 123
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_e11e78a02a19ceea99ffd9c8",
+      "new_id": "sym_b9b9203aa33cea7a6e43a2f5",
+      "old_name": "RemainingTicks",
+      "new_name": "RemainingTicks",
+      "kind": "struct_field",
+      "owner": "ActivityTimerState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 118,
+        "column": 2,
+        "end_line": 118
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 124,
+        "column": 2,
+        "end_line": 124
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_f8902f43ee9498e047ac8a75",
+      "new_id": "sym_81fc2612e00d926c3e9a6126",
+      "old_name": "SampleTick",
+      "new_name": "SampleTick",
+      "kind": "struct_field",
+      "owner": "ActivityTimerState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 119,
+        "column": 2,
+        "end_line": 119
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 125,
+        "column": 2,
+        "end_line": 125
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_0819fb5b37121ef7f09e8cc9",
+      "new_id": "sym_cc19354c542d2ad3c866e643",
+      "old_name": "Rate",
+      "new_name": "Rate",
+      "kind": "struct_field",
+      "owner": "ActivityTimerState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 120,
+        "column": 2,
+        "end_line": 120
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 126,
+        "column": 2,
+        "end_line": 126
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_6b18d2a20ae20c937af36cf3",
+      "new_id": "sym_30e3d0952d623c6d14a890bc",
+      "old_name": "Unknown1C",
+      "new_name": "Unknown1C",
+      "kind": "struct_field",
+      "owner": "ActivityTimerState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 121,
+        "column": 2,
+        "end_line": 121
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 127,
+        "column": 2,
+        "end_line": 127
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_eddb17ec5f64f387e74b3ec1",
+      "new_id": "sym_45148c72f43a6a4c7d517eac",
+      "old_name": "Unknown20",
+      "new_name": "Unknown20",
+      "kind": "struct_field",
+      "owner": "ActivityTimerState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 122,
+        "column": 2,
+        "end_line": 122
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 128,
+        "column": 2,
+        "end_line": 128
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_27357174d11cf2a1c4e0c103",
+      "new_id": "sym_bc9bcd5f816a1d1f044c6507",
+      "old_name": "ActivityLifetimePhase",
+      "new_name": "ActivityLifetimePhase",
+      "kind": "type_definition",
+      "owner": "",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 167,
+        "column": 6,
+        "end_line": 167
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 173,
+        "column": 6,
+        "end_line": 173
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_23b528402140971e51c542af",
+      "new_id": "sym_d62c5ffd91b134d0c0479573",
+      "old_name": "ActivityLifetimeInitial",
+      "new_name": "ActivityLifetimeInitial",
+      "kind": "constant",
+      "owner": "",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 170,
+        "column": 2,
+        "end_line": 170
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 176,
+        "column": 2,
+        "end_line": 176
+      },
+      "value": "0",
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_97f5b35b850e52acdd2ab7be",
+      "new_id": "sym_0b4f554c8ce6f677231ec9a1",
+      "old_name": "ActivityLifetimeReady",
+      "new_name": "ActivityLifetimeReady",
+      "kind": "constant",
+      "owner": "",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 171,
+        "column": 2,
+        "end_line": 171
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 177,
+        "column": 2,
+        "end_line": 177
+      },
+      "value": "1",
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_18bff6be61ffc3acd9cabd0b",
+      "new_id": "sym_f72beecd91981c3913bfec1d",
+      "old_name": "ActivityLifetimePlaying",
+      "new_name": "ActivityLifetimePlaying",
+      "kind": "constant",
+      "owner": "",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 172,
+        "column": 2,
+        "end_line": 172
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 178,
+        "column": 2,
+        "end_line": 178
+      },
+      "value": "3",
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_ac5b4e61de14efcce614f3d3",
+      "new_id": "sym_a30efb9d02f543fb6b60b74c",
+      "old_name": "ActivityLifetimeCinematic",
+      "new_name": "ActivityLifetimeCinematic",
+      "kind": "constant",
+      "owner": "",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 173,
+        "column": 2,
+        "end_line": 173
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 179,
+        "column": 2,
+        "end_line": 179
+      },
+      "value": "4",
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_cf8e34062f764095a6255edc",
+      "new_id": "sym_455ebace91da6dadaad3d135",
+      "old_name": "ActivityLifetimeCountdown",
+      "new_name": "ActivityLifetimeCountdown",
+      "kind": "constant",
+      "owner": "",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 174,
+        "column": 2,
+        "end_line": 174
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 180,
+        "column": 2,
+        "end_line": 180
+      },
+      "value": "6",
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_d44767fdf0e26c78fda64e0d",
+      "new_id": "sym_36393cb5729a5fea75cb5e2b",
+      "old_name": "ActivityLifetimeResults",
+      "new_name": "ActivityLifetimeResults",
+      "kind": "constant",
+      "owner": "",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 175,
+        "column": 2,
+        "end_line": 175
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 181,
+        "column": 2,
+        "end_line": 181
+      },
+      "value": "7",
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_c7388f333b58704784383e3e",
+      "new_id": "sym_67e80ec07b66926d75ad6c35",
+      "old_name": "ActivityLifetimeState",
+      "new_name": "ActivityLifetimeState",
+      "kind": "type_definition",
+      "owner": "",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 181,
+        "column": 6,
+        "end_line": 200
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 187,
+        "column": 6,
+        "end_line": 208
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_9f22cca9e5b904af826f73cd",
+      "new_id": "sym_066f5d5da3773e333b6eaac7",
+      "old_name": "Phase",
+      "new_name": "Phase",
+      "kind": "struct_field",
+      "owner": "ActivityLifetimeState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 182,
+        "column": 2,
+        "end_line": 182
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 188,
+        "column": 2,
+        "end_line": 188
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_827d436f3bae727a2dacfc8c",
+      "new_id": "sym_9d08c1876da5d0c19cb4587b",
+      "old_name": "Unknown01",
+      "new_name": "Unknown01",
+      "kind": "struct_field",
+      "owner": "ActivityLifetimeState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 183,
+        "column": 2,
+        "end_line": 183
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 189,
+        "column": 2,
+        "end_line": 189
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_855c176c5fc18875944bba7a",
+      "new_id": "sym_041d735f87997516f86972f8",
+      "old_name": "Unknown02",
+      "new_name": "Unknown02",
+      "kind": "struct_field",
+      "owner": "ActivityLifetimeState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 184,
+        "column": 2,
+        "end_line": 184
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 190,
+        "column": 2,
+        "end_line": 190
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_e4e375dda2f7963e625dbf65",
+      "new_id": "sym_f7caa5112ccdc47df76fb7d1",
+      "old_name": "PhaseIndex",
+      "new_name": "PhaseIndex",
+      "kind": "struct_field",
+      "owner": "ActivityLifetimeState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 185,
+        "column": 2,
+        "end_line": 185
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 191,
+        "column": 2,
+        "end_line": 191
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_5a750d33d5acfdb07d265819",
+      "new_id": "sym_277d2a7a006172e93cbf0a45",
+      "old_name": "PhaseHash",
+      "new_name": "PhaseHash",
+      "kind": "struct_field",
+      "owner": "ActivityLifetimeState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 186,
+        "column": 2,
+        "end_line": 186
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 192,
+        "column": 2,
+        "end_line": 192
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_4ab90e2da6aa1d8a5218cb9e",
+      "new_id": "sym_27f84932420858bca90440b8",
+      "old_name": "MapBubble",
+      "new_name": "MapBubble",
+      "kind": "struct_field",
+      "owner": "ActivityLifetimeState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 187,
+        "column": 2,
+        "end_line": 187
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 193,
+        "column": 2,
+        "end_line": 193
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_bbd9b7a6d211d42d931d7788",
+      "new_id": "sym_3b1c4df31bb2cf42b4354e3b",
+      "old_name": "Parameters",
+      "new_name": "Parameters",
+      "kind": "struct_field",
+      "owner": "ActivityLifetimeState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 188,
+        "column": 2,
+        "end_line": 188
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 194,
+        "column": 2,
+        "end_line": 194
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_bb8c9449e4283a947dc7dbbc",
+      "new_id": "sym_7a7568fd35b01a7e25713ca9",
+      "old_name": "Unknown4C4",
+      "new_name": "Unknown4C4",
+      "kind": "struct_field",
+      "owner": "ActivityLifetimeState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 189,
+        "column": 2,
+        "end_line": 189
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 195,
+        "column": 2,
+        "end_line": 195
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_3f61b0d3b373e06869d07ac6",
+      "new_id": "sym_5a9028f62f06ce336286ea37",
+      "old_name": "SpawnOverrideSlice",
+      "new_name": "SpawnOverrideSlice",
+      "kind": "struct_field",
+      "owner": "ActivityLifetimeState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 192,
+        "column": 2,
+        "end_line": 192
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 200,
+        "column": 2,
+        "end_line": 200
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_1a1a2fbc002a4d14e881091a",
+      "new_id": "sym_2924e122c9038955c2391398",
+      "old_name": "SpawnPointName",
+      "new_name": "SpawnGroupName",
+      "kind": "struct_field",
+      "owner": "ActivityLifetimeState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 193,
+        "column": 2,
+        "end_line": 193
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 201,
+        "column": 2,
+        "end_line": 201
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_29857bac62afa0996f74e2f6",
+      "new_id": "sym_d76cc6fceda14da008bad6e7",
+      "old_name": "Unknown4D0",
+      "new_name": "Unknown4D0",
+      "kind": "struct_field",
+      "owner": "ActivityLifetimeState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 194,
+        "column": 2,
+        "end_line": 194
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 202,
+        "column": 2,
+        "end_line": 202
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_04a91b58948ee8ab1991f603",
+      "new_id": "sym_f6c135f0fab9db0dadd1f157",
+      "old_name": "Unknown4D4",
+      "new_name": "Unknown4D4",
+      "kind": "struct_field",
+      "owner": "ActivityLifetimeState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 195,
+        "column": 2,
+        "end_line": 195
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 203,
+        "column": 2,
+        "end_line": 203
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_fccb7edef0611c275e1e845e",
+      "new_id": "sym_fdd2af23501773d806b731ee",
+      "old_name": "Unknown4D8",
+      "new_name": "Unknown4D8",
+      "kind": "struct_field",
+      "owner": "ActivityLifetimeState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 196,
+        "column": 2,
+        "end_line": 196
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 204,
+        "column": 2,
+        "end_line": 204
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_626731a8b515b9f97106f3e4",
+      "new_id": "sym_4954546ef497d029a3b3a7ad",
+      "old_name": "Source",
+      "new_name": "Source",
+      "kind": "struct_field",
+      "owner": "ActivityLifetimeState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 197,
+        "column": 2,
+        "end_line": 197
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 205,
+        "column": 2,
+        "end_line": 205
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_15656ceae7b286d7ceca24c9",
+      "new_id": "sym_00209a12e2b1b40a33529c49",
+      "old_name": "Unknown4E4",
+      "new_name": "Unknown4E4",
+      "kind": "struct_field",
+      "owner": "ActivityLifetimeState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 198,
+        "column": 2,
+        "end_line": 198
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 206,
+        "column": 2,
+        "end_line": 206
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_24a38164b1301154e0d78d8c",
+      "new_id": "sym_84a7a053385c5b0919424d91",
+      "old_name": "Unknown4E8",
+      "new_name": "Unknown4E8",
+      "kind": "struct_field",
+      "owner": "ActivityLifetimeState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 199,
+        "column": 2,
+        "end_line": 199
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 207,
+        "column": 2,
+        "end_line": 207
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_bd2f1bd660fe2f3d84782745",
+      "new_id": "sym_77391686e038e85890d264e1",
+      "old_name": "ActivityLifetimeParameter",
+      "new_name": "ActivityLifetimeParameter",
+      "kind": "type_definition",
+      "owner": "",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 213,
+        "column": 6,
+        "end_line": 216
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 221,
+        "column": 6,
+        "end_line": 224
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_2d6da6fc967b23da2ab98555",
+      "new_id": "sym_c76d6393674d1278285bad22",
+      "old_name": "Key",
+      "new_name": "Key",
+      "kind": "struct_field",
+      "owner": "ActivityLifetimeParameter",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 214,
+        "column": 2,
+        "end_line": 214
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 222,
+        "column": 2,
+        "end_line": 222
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_1332c41d877aced6f3b42997",
+      "new_id": "sym_c0db140c45492ef3ca57b7cb",
+      "old_name": "Value",
+      "new_name": "Value",
+      "kind": "struct_field",
+      "owner": "ActivityLifetimeParameter",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 215,
+        "column": 2,
+        "end_line": 215
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 223,
+        "column": 2,
+        "end_line": 223
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_cb195c1194f09303907d0be3",
+      "new_id": "sym_d2032a1047fcac2538c7c0f7",
+      "old_name": "SensorParameter",
+      "new_name": "SensorParameter",
+      "kind": "type_definition",
+      "owner": "",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 220,
+        "column": 6,
+        "end_line": 222
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 228,
+        "column": 6,
+        "end_line": 230
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_660278b657ca2abdd20c9099",
+      "new_id": "sym_5d27d7154c9dfe91f2db17d5",
+      "old_name": "Boolean",
+      "new_name": "Boolean",
+      "kind": "struct_field",
+      "owner": "SensorParameter",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 221,
+        "column": 2,
+        "end_line": 221
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 229,
+        "column": 2,
+        "end_line": 229
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_c9039fbf961abc4b66fd6fb9",
+      "new_id": "sym_aafe370aa1bde188cd758466",
+      "old_name": "NewUserExperienceState",
+      "new_name": "NewUserExperienceState",
+      "kind": "type_definition",
+      "owner": "",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 265,
+        "column": 6,
+        "end_line": 271
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 273,
+        "column": 6,
+        "end_line": 279
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_256eb4fbb0205aa95061dcdf",
+      "new_id": "sym_ca2346d9133be65736a5fe97",
+      "old_name": "Entries",
+      "new_name": "Entries",
+      "kind": "struct_field",
+      "owner": "NewUserExperienceState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 266,
+        "column": 2,
+        "end_line": 266
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 274,
+        "column": 2,
+        "end_line": 274
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_2e90b16c318860c34b7c8877",
+      "new_id": "sym_661f695326b03178e02fcc6f",
+      "old_name": "Unknown284",
+      "new_name": "Unknown284",
+      "kind": "struct_field",
+      "owner": "NewUserExperienceState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 267,
+        "column": 2,
+        "end_line": 267
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 275,
+        "column": 2,
+        "end_line": 275
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_b2f84159fa3140aa1e9330fd",
+      "new_id": "sym_c0839f4f5fbbac4bab8ea9f9",
+      "old_name": "inactiveEntries",
+      "new_name": "inactiveEntries",
+      "kind": "struct_field",
+      "owner": "NewUserExperienceState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 269,
+        "column": 2,
+        "end_line": 269
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 277,
+        "column": 2,
+        "end_line": 277
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_2bb7100d46cbb8ce16803f0b",
+      "new_id": "sym_3d6ca2d3d4b374d9842f18c4",
+      "old_name": "inactiveUnknown284",
+      "new_name": "inactiveUnknown284",
+      "kind": "struct_field",
+      "owner": "NewUserExperienceState",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 270,
+        "column": 2,
+        "end_line": 270
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 278,
+        "column": 2,
+        "end_line": 278
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_32af8ea3913fcc8f3b242a5e",
+      "new_id": "sym_4de47045a8cf5b5adbcd3865",
+      "old_name": "NewUserExperienceEntry",
+      "new_name": "NewUserExperienceEntry",
+      "kind": "type_definition",
+      "owner": "",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 272,
+        "column": 6,
+        "end_line": 278
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 280,
+        "column": 6,
+        "end_line": 286
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_174f56b586fbd017fe28d3ec",
+      "new_id": "sym_a45eda50eda45144aae9e515",
+      "old_name": "Unknown00",
+      "new_name": "Unknown00",
+      "kind": "struct_field",
+      "owner": "NewUserExperienceEntry",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 273,
+        "column": 2,
+        "end_line": 273
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 281,
+        "column": 2,
+        "end_line": 281
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_579ff81a9da07fef8dc4df34",
+      "new_id": "sym_11ec5b868d5ed6d6947eeedc",
+      "old_name": "Unknown01",
+      "new_name": "Unknown01",
+      "kind": "struct_field",
+      "owner": "NewUserExperienceEntry",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 273,
+        "column": 2,
+        "end_line": 273
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 281,
+        "column": 2,
+        "end_line": 281
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_be9900c691bbf3998920c460",
+      "new_id": "sym_b9a030633874a9e11243b13a",
+      "old_name": "DefinitionHash",
+      "new_name": "DefinitionHash",
+      "kind": "struct_field",
+      "owner": "NewUserExperienceEntry",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 274,
+        "column": 2,
+        "end_line": 274
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 282,
+        "column": 2,
+        "end_line": 282
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_bcd497f89e9fe822040cb7bc",
+      "new_id": "sym_ae31882866e2c19ec96fe06c",
+      "old_name": "Unknown08",
+      "new_name": "Unknown08",
+      "kind": "struct_field",
+      "owner": "NewUserExperienceEntry",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 275,
+        "column": 2,
+        "end_line": 275
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 283,
+        "column": 2,
+        "end_line": 283
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_d486a25c2c73bea061300a3b",
+      "new_id": "sym_3a427b08d0a6f0112fa9e2b6",
+      "old_name": "Unknown0C",
+      "new_name": "Unknown0C",
+      "kind": "struct_field",
+      "owner": "NewUserExperienceEntry",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 275,
+        "column": 2,
+        "end_line": 275
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 283,
+        "column": 2,
+        "end_line": 283
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_845a81d93b8a88f9b3b29df6",
+      "new_id": "sym_0861202ee1fa374149f9cb52",
+      "old_name": "Unknown10",
+      "new_name": "Unknown10",
+      "kind": "struct_field",
+      "owner": "NewUserExperienceEntry",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 276,
+        "column": 2,
+        "end_line": 276
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 284,
+        "column": 2,
+        "end_line": 284
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_f8a75e8c9c81ef7520278238",
+      "new_id": "sym_95e1efe36722341d925e2ef9",
+      "old_name": "Unknown11",
+      "new_name": "Unknown11",
+      "kind": "struct_field",
+      "owner": "NewUserExperienceEntry",
+      "old_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 277,
+        "column": 2,
+        "end_line": 277
+      },
+      "new_location": {
+        "file": "v2/internal/bap/activity_admission_state.go",
+        "line": 285,
+        "column": 2,
+        "end_line": 285
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_319041163ae50b7172618fed",
+      "new_id": "sym_34ef67f1f561090b9606ece2",
+      "old_name": "SpawnPointName",
+      "new_name": "SpawnGroupName",
+      "kind": "struct_field",
+      "owner": "checkpointScenePolicy",
+      "old_location": {
+        "file": "v2/internal/bap/checkpoint_definition.go",
+        "line": 74,
+        "column": 2,
+        "end_line": 74
+      },
+      "new_location": {
+        "file": "v2/internal/bap/checkpoint_definition.go",
+        "line": 74,
+        "column": 2,
+        "end_line": 74
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    },
+    {
+      "old_id": "sym_7dcc6738ae4ba9549363608b",
+      "new_id": "sym_2fa4f66881b8ac7c0e2d6ec7",
+      "old_name": "SpawnPointName",
+      "new_name": "SpawnGroupName",
+      "kind": "struct_field",
+      "owner": "crotasEndPhaseDefinition",
+      "old_location": {
+        "file": "v2/internal/bap/crotas_end.go",
+        "line": 17,
+        "column": 2,
+        "end_line": 17
+      },
+      "new_location": {
+        "file": "v2/internal/bap/crotas_end.go",
+        "line": 17,
+        "column": 2,
+        "end_line": 17
+      },
+      "value": null,
+      "change": "Reviewed SpawnGroupName spelling or comment/format location shift; declaration identity/type/value retained and default JSON key preserved."
+    }
+  ],
+  "unchanged_ids": [
+    "sym_84e3cbe8f5185fe21bd29cec",
+    "sym_33026bd0f188a7eb8833eca9",
+    "sym_dba0d1e9acd7f8c0c0249d5f",
+    "sym_cf4af244a5465fb3893169c9",
+    "sym_3bac78ad9576a0de2dee13aa",
+    "sym_a3dda761bcbd669775261e1d",
+    "sym_d2aae37f50ab7400a5501498",
+    "sym_206a4c8ed8ec727b8fdd9182",
+    "sym_c7c9b0c43c482107a823db6b",
+    "sym_14fcfa989a56aeb7f849bbbd",
+    "sym_d948757fb9df7e36c986a73a",
+    "sym_af98ef02db303ee152b98662",
+    "sym_26cf74f1230175a765f73203",
+    "sym_accdf1521d5e9798fbfe6dcc",
+    "sym_329a79ba833ad715389e22a7",
+    "sym_43fe0e17b9785c772e38f6ef",
+    "sym_b3af391efc1ea5f19e278dac",
+    "sym_ed15d924ba1139557c2400ab",
+    "sym_cab38f76af9ecc1332e14324",
+    "sym_4bbac2ed9d85fedac5b43690",
+    "sym_41920df77f710677c6e8650a",
+    "sym_e451cffbe5f81d68b96fb9f2",
+    "sym_92f02a02177e1926933c8aa0",
+    "sym_b4b95a4ca20ab338875f68b1",
+    "sym_e86cd673ec1be1efe9837c28",
+    "sym_79a40792eae0221d61f814a3",
+    "sym_e66c94be8788c1da8a0eb1e1",
+    "sym_0cd2426fd7b2a064ad64c1d7",
+    "sym_55a855cfadff17410c54ee9a",
+    "sym_93eda9341f963b1de693f67f",
+    "sym_664bde4d3a88d924ce63b360",
+    "sym_bc07e0caef2c558403d2a504",
+    "sym_e6fd3923f5d1030192705263",
+    "sym_3b12dee47424543a338ef535",
+    "sym_e2ab7d9e912209be568c521c",
+    "sym_a599e83b0fb7e36d57953512",
+    "sym_bb57e265f4df357f235fbbd6",
+    "sym_ef27db2381a75c19400e5cff",
+    "sym_edd62f00b1af7ea9fb991d1e",
+    "sym_45caeaf0a2078c5e14138fc0",
+    "sym_17469ceb6095255896391a0d",
+    "sym_8b8e94552f5e87b29ede14e8",
+    "sym_99728440a891a0850b0eb5bb",
+    "sym_6c0acc22b9b4b52ee713cdab",
+    "sym_e954165e858d8d2bc682adc2",
+    "sym_2740b33ba222318b0c7cc8b0",
+    "sym_4062b1ea7799b897bf8a01c3",
+    "sym_73c40359d7c9b7851c50bf22",
+    "sym_828a07ef573f288310437f2a",
+    "sym_e09f27315a59ce53dff385b4",
+    "sym_a7009248f95005221d93218f",
+    "sym_0ffdd7a255eefca014fb36e0",
+    "sym_50258e24ce2bc6de8e333504",
+    "sym_4e71fc8fa5116ccbeca57a2a",
+    "sym_7cc96f7c1194db3de20abe86",
+    "sym_db33f4973b9ab47e494a0ad1",
+    "sym_64e951b45997b73cd765b24e",
+    "sym_69cc48ebc279a8617752fede",
+    "sym_066482e18b627d6d154fc857",
+    "sym_dfbf31a03626bcd39b6336cd",
+    "sym_29ad1a5e26a09636182e8c17",
+    "sym_2e35107aefa7096c56bbb805",
+    "sym_526cd297ba60caff7bdac7fc",
+    "sym_e8a5dca24e22bd8058c22655",
+    "sym_5f4a0ec238282631529150a3",
+    "sym_f71237e8f72a254362fe0613",
+    "sym_7d82ed6993905a3561dec453",
+    "sym_c6ffdce3377a4140ef5be6a2",
+    "sym_b85fc992f44d9ae544b5ccc9",
+    "sym_6bffafb6e8b9452595f1333f",
+    "sym_51bd0441889ca1065cbb8e51",
+    "sym_838c946a4c7e0bc87296a1f2",
+    "sym_9b7cc10f4420f4046faec592",
+    "sym_07262a4f3851481e49727ce0",
+    "sym_b28dd0a9de29176a5453f3ae",
+    "sym_d952a2978065d5bcae43ea0c",
+    "sym_c578635fd2ed2b17e8b31ff7",
+    "sym_e5def6d14b70cfb8a9378a71",
+    "sym_b0960517090247133bc3c9ca",
+    "sym_31fead378598a9b13ba76184",
+    "sym_93d7916465959cdbd0e7c2fe",
+    "sym_f18aede094a0494e444b5b23",
+    "sym_6c7987c6eeea74cc8b7921d0",
+    "sym_c554c1381df7ab6aa4513226",
+    "sym_33dc6c8296a70c7093917314",
+    "sym_22e0f04a18015baa40984a29",
+    "sym_bc50e103a729ddfba245c533",
+    "sym_df44aafd427c16a8aec16b64",
+    "sym_3c4197395858da08df502ea3",
+    "sym_04f1fc27da534707914a986e",
+    "sym_777b4dc9bc8e049068749afb",
+    "sym_46314e964a5caec5570cf6d1",
+    "sym_f9870154d2020b34ae3336e7",
+    "sym_796c0edec86476d6ef662ac7",
+    "sym_54a83309b0fdf998c6208d3d",
+    "sym_6a4c269c9c92af41efb5efcc",
+    "sym_5633b298608a02862ffc76a5",
+    "sym_b36d3be42099c6b6f94596cc",
+    "sym_5193b7b84b0f489cc4f944b0",
+    "sym_78547af8c84d10b54179c754",
+    "sym_d90e0b00eb3e899ac868a323",
+    "sym_ecef5a3d460ec6537f52a60c",
+    "sym_cc44c0304ac9eee43c9aa918",
+    "sym_6f3ce2de9dbe9ec4d69f5475",
+    "sym_bc5bc7e2b82c6dbd506c3c12",
+    "sym_aa11872e45b82595382f812f",
+    "sym_5c75573c872e7c9c7d1a8942",
+    "sym_d1c32d8f0e2c2119ebf15f43",
+    "sym_ac79826592154f51cb3f843f",
+    "sym_6a425dbd45044856b3f16580",
+    "sym_05dc532bafc047c02abb22ca",
+    "sym_7ab32cc9c24103838246bb62",
+    "sym_9719182e6f5e5edb1f3ed3f0",
+    "sym_57023afe6f323f7561885e2e",
+    "sym_7136393594e8b974bbfe06a1",
+    "sym_f1f5b87a547b276684875373",
+    "sym_de8359f983c29a1da62abdd2",
+    "sym_e59a63e4cd656355e124f09a",
+    "sym_84273f91e26b93cddf5fafae",
+    "sym_3f7a85c5c0d5305c0561a376",
+    "sym_b39e6f0fe8ff6726b3c562a5",
+    "sym_ce36b205aae1dc6bf870a5d7",
+    "sym_a929447249c45f9ba00a7872",
+    "sym_f67a590dd0c07b6cec38724a",
+    "sym_be7756b5dbe7178db0160461",
+    "sym_41d944ce69dfe7ba689c5386",
+    "sym_0a64fee3e29a741c1d0cc387",
+    "sym_747f134540a85a313e3ae4d4",
+    "sym_b09fc5deb50c1b89d6a1b58a",
+    "sym_d9425177c2000eded09b002c",
+    "sym_cd01b71b0f0a296a8b81d2a0",
+    "sym_e644604353f3904772a98930",
+    "sym_b444857185bdf37fe971d929",
+    "sym_d5adbd5e86651a862bfa4b54",
+    "sym_089611370ace36417c36bf00",
+    "sym_092c63bf82529c6a49aa9a1b",
+    "sym_a29005e679980d81dfea6e08",
+    "sym_ad20a6e1b53785496d0acb87",
+    "sym_312b9f015a9882d707cf095c",
+    "sym_1dcf3a53883649d42fcb6c8d",
+    "sym_0321c89b040865718f551fc8",
+    "sym_ba6a30e0ab5e6b4c3e9e6f28",
+    "sym_11239026e0588a6b945459e8",
+    "sym_c2bb337493c437463bc4f0e2",
+    "sym_e8356c8bce1839da422c6974",
+    "sym_7cdb73297633dd4fada0913a",
+    "sym_905fa879bb68be2da1f2cc8c",
+    "sym_819ce298b368152274c298e4",
+    "sym_f1c730cbb8d57b18df946866",
+    "sym_6a01b606295fd468c2ec7330",
+    "sym_08138aa4860ead402169ad76",
+    "sym_82fbc532cb434052d0b6de3b",
+    "sym_c893bfb3613d027cac89a801",
+    "sym_934788f24572e7454ea6b4c5",
+    "sym_e803bde4ba4a7c96000920b5",
+    "sym_75837255cc8d626e33ccfd66",
+    "sym_2699cba4fb4eabba78443420",
+    "sym_8af444ffd50916cd942a373c",
+    "sym_8f371858a977c781b3aba9c9",
+    "sym_921a08c7474d3fa32bf60da9",
+    "sym_5d91c99b843e0dbf74b84829",
+    "sym_272e7dcee572c81979cb94cb",
+    "sym_ddf3b51e18edd7d8de34cebf",
+    "sym_2c4e65d1ba74d52c47a28eb2",
+    "sym_1adabf372fdd7daa848826ae",
+    "sym_84b81d85e7ea5ca6c81795cb",
+    "sym_195e7d1061d12cae5c2ef8db",
+    "sym_73585a85223ff1c661d5df4f",
+    "sym_a77da3064f02135681f2526e",
+    "sym_2a33019235d6c9757e7d8552",
+    "sym_2b6f29abf0bccf10449b2425",
+    "sym_eb1fc021cf2802f9501c382f",
+    "sym_da603f443ebbdbf5ab5c50d6",
+    "sym_c79a80cc723ef4c0758f0620",
+    "sym_a29752faa8b24598a5194686",
+    "sym_94cd2be912cd7f7990b3aa4c",
+    "sym_3a730cf89ecafe2d16e92be2",
+    "sym_9266d2c63149dace1272b8c6",
+    "sym_f555f0de8535615ded240da9",
+    "sym_9a9933a21f6e06f274003fe7",
+    "sym_bd08c4fcca12dc775690ac5e",
+    "sym_469bed2d7ee649accb5b498f",
+    "sym_983ca8ebb94a8e1a5b891c1c",
+    "sym_61a154c177f2a6fb72722f01",
+    "sym_c7d25b09051a7c215ce2a25a",
+    "sym_d616d0d22774747af7dbd8c4",
+    "sym_ce76e00d1dac3120016c76df",
+    "sym_3656ca22f171d3bdd06ea177",
+    "sym_a5d033c7b551853b22582c65",
+    "sym_158a4767808aa5edca72b997",
+    "sym_0b002f90db70dd4f0c17c64b",
+    "sym_aec54f643df795413a27a364",
+    "sym_53cc50defd8338edfa78866d",
+    "sym_218f2c9dd6be134c07870ebd",
+    "sym_fd354dcaf9f1f5cf7da4321e",
+    "sym_85b44d261500cc02df468b0b",
+    "sym_4b3e550419ace279fcdd2074",
+    "sym_4877665683c5d1b0a54338bb",
+    "sym_21e735d625cd6f953cb22dda",
+    "sym_10462448b46ff8e0e400f79c",
+    "sym_0fb472e8881a410dc741619b",
+    "sym_48b6626b84bf9f3c19248615",
+    "sym_7626dcbe534ccb240c9c1821",
+    "sym_6286954492ec65b7e325a841",
+    "sym_26d7996839cde183b069da90",
+    "sym_59951dc1ecb14eb1d515c992",
+    "sym_7233f2ed54bda35988854dfe",
+    "sym_26399920ed576ec3b27b9f6a",
+    "sym_36f66b40d9fa9c360af08ab7",
+    "sym_9c95d13a872eba5a4050eb40",
+    "sym_b122dfdbb465cc298de64b52",
+    "sym_ae36e292ad3f4df7b70493cf",
+    "sym_475cf111fcfba35a6237c924",
+    "sym_522f896c4b771cf09bfed023",
+    "sym_826c89bbce02c0183d60ea1b",
+    "sym_28dade2631d50060f7a8b7a4",
+    "sym_e7e67303dcd0a051a3875886",
+    "sym_27d82206d13cd160cd28d994",
+    "sym_861e32876a322013af9d19b6",
+    "sym_81282247ce2368d54c3b11ca",
+    "sym_e8584605ee5ed4ca7804a929",
+    "sym_1c44ad6e41f8dcb00e9d4bdb",
+    "sym_3b7330bd68da62bcbbed021b",
+    "sym_7a530fe3bbd3ec00531903bf",
+    "sym_0cd8710ab60e0befc4312cf2",
+    "sym_cea0c5b3ed0f269f409ca19d",
+    "sym_c90828c28555c7ffc5469a00",
+    "sym_8d7cfdd8304a6a8ca95d7d3e",
+    "sym_d4f2c3af5e78e2353d2bb866",
+    "sym_f55ee0abe6ec4b32d9a58102",
+    "sym_a63e46625d520fbbd78859d1",
+    "sym_c9f4339903ce2f74c0d2f7e6",
+    "sym_fc1b47f67bd5e89c8fc41514",
+    "sym_ec54348090e6c8ebf19fc3e2",
+    "sym_156b67e1bce461f0733275f0",
+    "sym_6b7247ecc4c9ee04da37fb60",
+    "sym_0e1c7a5b63d9ad2becd68f5e",
+    "sym_4a89d37446ef7db23b179432",
+    "sym_5df01cf0ee89004b6d7312cd",
+    "sym_0a0d355414724d5cc14ed2cf",
+    "sym_aa94ba609d3f3097c7c72f18",
+    "sym_f57122713db2b85bab71f3ac",
+    "sym_ae4001cd89ba18d084824815",
+    "sym_4a8a6e71167bc3c21fcf4403",
+    "sym_d1f2df6de075368d295619e6",
+    "sym_5a1d8a48ec0d315dabc86f17",
+    "sym_371021168c67eb42450c5b68",
+    "sym_9641d59b63b79953e4543904",
+    "sym_30dda2b42ab7da3668d25d85",
+    "sym_d8916e40aea780fca9f1d470",
+    "sym_c0dd4085013cde35ab618899",
+    "sym_30fbca5234aad73088bd7d5f",
+    "sym_aa090699df76680c64be770f",
+    "sym_193b29865cc832e2633a5a5f",
+    "sym_7ff74e03b0313b139762d0b9",
+    "sym_de8c96c4c4fe0d36a2853053",
+    "sym_d0eb42385f1f90633b723683",
+    "sym_c27b8e26a39319c91c5bf8af",
+    "sym_cc705b67169eb451afbc37cd",
+    "sym_2b7fa136536e32ce239a5e10",
+    "sym_b6dcc14db8763ae043d474ec",
+    "sym_2db50923e62923e37a75a5f0",
+    "sym_99369f8162a1b6eb19f6285a",
+    "sym_68aade6826677234abeafec0",
+    "sym_96d544d23520c81a3ed7062f",
+    "sym_52d3f035459e1764cbf04664",
+    "sym_f30e9b8ffbca89ef76389e8e",
+    "sym_8adcb36d56e4a411be2abaaa",
+    "sym_9127809e694341edaccd5a44",
+    "sym_d0a9c42ca6b6df759f1f2b46",
+    "sym_06364052851ad44a273de0ad",
+    "sym_c92e3ccec263eceee733fc38",
+    "sym_18b999e1c0bf0addf2f343ae",
+    "sym_367aa36e4b355baf95db9091",
+    "sym_2bf3546dce8762391696ef49",
+    "sym_a15f5478ffa60eb375966309",
+    "sym_ad06a9fa9e85c97624647b91",
+    "sym_bd93b7c0a3553bd35890d913",
+    "sym_80c9875682cb0602a0e6040e",
+    "sym_b8386fb21dc52f7b99597d41",
+    "sym_39e8a908b73b04d416541d68",
+    "sym_ca3b8daaa87023a2eee92b4c",
+    "sym_fa1d8bd1ca7d466de0fd1500",
+    "sym_a642ae00fe23e2219ef6b295",
+    "sym_2688a540f6acff4d1ee5ac26",
+    "sym_4086b4d0bc4ec78e3bc3cc4e",
+    "sym_5c9e4ec52120292ac07a914b",
+    "sym_74002f713225f0cfe39e756f",
+    "sym_cc11fb8933e8c48e5f1133c8",
+    "sym_4193792d880c761b6c02f039",
+    "sym_294ff71874022244c91c9282",
+    "sym_383fdfdf3e4eb1c805d1aa96",
+    "sym_08ef0040f897b45ea2822eb3",
+    "sym_da3f8e96eb7e3a3a23312c51",
+    "sym_0ebb15b8c247b8e18cf38887",
+    "sym_e254bb5d4a20700704ac517f",
+    "sym_688a9ee9f4edc61e0994fb6f",
+    "sym_6a804cbec59b1b7a89bd0d93",
+    "sym_059f0c0fad4ef6c4f82fe089",
+    "sym_c4dcbc5ccd82ed305a34f159"
+  ],
+  "unmatched_old_ids": [],
+  "member_qualified_container_associations": [
+    {
+      "old_id": "sym_c7388f333b58704784383e3e",
+      "new_id": "sym_67e80ec07b66926d75ad6c35",
+      "ordered_members_compared": 16,
+      "reason": "Exact ordered member identities/types after reviewed rename and preserved JSON-key normalization; struct text also contains reviewed comments/tags."
+    },
+    {
+      "old_id": "sym_69cc48ebc279a8617752fede",
+      "new_id": "sym_69cc48ebc279a8617752fede",
+      "ordered_members_compared": 4,
+      "reason": "Exact ordered member identities/types after reviewed rename and preserved JSON-key normalization; struct text also contains reviewed comments/tags."
+    },
+    {
+      "old_id": "sym_33dc6c8296a70c7093917314",
+      "new_id": "sym_33dc6c8296a70c7093917314",
+      "ordered_members_compared": 5,
+      "reason": "Exact ordered member identities/types after reviewed rename and preserved JSON-key normalization; struct text also contains reviewed comments/tags."
+    }
+  ],
+  "policy": "Source revision provenance only. Frozen census, historical case IDs, accepted native scope and all child obligations stay unchanged."
+}

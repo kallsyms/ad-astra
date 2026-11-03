@@ -1,0 +1,325 @@
+{
+  "status": "source-only synchronization-role proposal; no new runtime/visual grade",
+  "classifications": [
+    {
+      "row": 210,
+      "case_id": "ENV.FIELD.SelectedAccountJoinResult.ClockAnchorTicks",
+      "source_id": "sym_741d9055712edeced77ce63b",
+      "classification": "supporting-world-clock-synchronization"
+    },
+    {
+      "row": 222,
+      "case_id": "ENV.FIELD.SelectedAccountHostState.ClockAnchorTicks",
+      "source_id": "sym_34aa64fd574f1a146928673b",
+      "classification": "supporting-clock-anchor-producer",
+      "role": "Exact server-model input copied unchanged into the210 leaf; no independent native parameter or inherited native grade."
+    }
+  ],
+  "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "native_spans": [
+    {
+      "role": "successful_S04_identity_result_and_copy",
+      "first": "00270e68",
+      "end_exclusive": "00270eb8",
+      "bytes": 80,
+      "sha256": "772edc1333b8afc5c8166e2ca896baab980a7489e43045f28c876d4f973069ad",
+      "raw_hex": "a0be012854a407382c040000418202f8807f0000809e0b387c0320004182000c38600001480002e0887f01007c6307742c030000408202c4e8df0008307e0c4063e40000f8de0c3838a001a64872d4cd"
+    },
+    {
+      "role": "S04_notification_keeps_original_pointer",
+      "first": "00271148",
+      "end_exclusive": "0027115c",
+      "bytes": 20,
+      "sha256": "db7df81616ad1a7b58e4fd54aedaff271b08d92f1116230e80c455a4bffe8a24",
+      "raw_hex": "e8a1007863a300006384000063e600004bebe2d1"
+    },
+    {
+      "role": "notification_provider_dispatch",
+      "first": "0012f428",
+      "end_exclusive": "0012f474",
+      "bytes": 76,
+      "sha256": "3ecb5bd6c46258c82a6599cbdaa79dad06ac9c72a4b4c7bf97a1d16159d5f904",
+      "raw_hex": "f821ff917c0802a6f80100803d00018960c7000060a60000608500006064000081087c446103000081080000810801b4810800007d0903a64e9e0421e80100807c0803a6382100704e800020"
+    },
+    {
+      "role": "provider_installation",
+      "first": "002fb2d0",
+      "end_exclusive": "002fb2e8",
+      "bytes": 24,
+      "sha256": "2c6623cde65b8b1c995a9904ffefeb3583afc4ef62a03cd62d4eee952cef1fa2",
+      "raw_hex": "f821ff817c0802a6f80100903c6001ac30639d7c4be34905"
+    },
+    {
+      "role": "provider_global_store",
+      "first": "0012fbe8",
+      "end_exclusive": "0012fbf4",
+      "bytes": 12,
+      "sha256": "e2d9a3207d21ce45e9e257b5462dfab2f9508831a273f9ded3d78bc89a54e9d2",
+      "raw_hex": "3c80018990647c444e800020"
+    },
+    {
+      "role": "provider_vtable_initialization",
+      "first": "002fda08",
+      "end_exclusive": "002fda34",
+      "bytes": 44,
+      "sha256": "b41cbf51de0c861f3a5e9b17c7cb7774ea8b6d52729a8ef768c9973055137c55",
+      "raw_hex": "3d2001ac38a00003986800043c60013e996800059888000630637cf098c8000798e8000898a8000990699d7c"
+    },
+    {
+      "role": "anchor_forwarder",
+      "first": "002fce2c",
+      "end_exclusive": "002fce5c",
+      "bytes": 48,
+      "sha256": "afad4026098a6a6b5dd8fbfc908456b98ea51236d34cd900d1649d37adab895f",
+      "raw_hex": "f821ff917c0802a6f80100806083000060a4000060c5000060e600004862f401e80100807c0803a6382100704e800020"
+    },
+    {
+      "role": "nonnull_S04_190_to_event1a",
+      "first": "0092c248",
+      "end_exclusive": "0092c2cc",
+      "bytes": 132,
+      "sha256": "9f2f935f31c235d52c559ecbd3ab9eb96ec5893232f0ebfd2e30cc5d9c40bc3f",
+      "raw_hex": "f821ff717c0802a6f80100a030e100702c86000054e707be2c0700004182001438e00000f8e10070f8e10080480000203920000638e00000602800007d2903a690e80070310800044200fff89861007098810071f8a1007841860014806601908886019490610080988100843c80018f30a100703860001a80842c54808400004b95147d"
+    },
+    {
+      "role": "event1a_registration",
+      "first": "00927674",
+      "end_exclusive": "00927684",
+      "bytes": 16,
+      "sha256": "f36cee5a70e5abe9ae2e7469fa26246cd24a6b0d9d4b4e706db8adde9342a701",
+      "raw_hex": "3c8001bb3860001a3084d8c84b955f65"
+    },
+    {
+      "role": "event_registry_assignment",
+      "first": "0027d5e4",
+      "end_exclusive": "0027d600",
+      "bytes": 28,
+      "sha256": "5e02da970270595ec2e9270d27b2830fc1319078a86fecb0bccae2df5bfbf916",
+      "raw_hex": "3ca001aa7863176480a547e07c65181478630020908300004e800020"
+    },
+    {
+      "role": "event1a_vtable_initialization",
+      "first": "0092cc68",
+      "end_exclusive": "0092cc9c",
+      "bytes": 52,
+      "sha256": "cc4a0cf22a093a22a24cbc78bfc2bd7e65f2125a8ddef4e34b5f190a2f81a43b",
+      "raw_hex": "3c8001403cc001409068d8bc3064bfb890e5d8c43c8001bb30c6bff83ca001409069d8c03c6001bb3d00014030a5c01890c4d8c8"
+    },
+    {
+      "role": "event1a_consumer",
+      "first": "0092c7a8",
+      "end_exclusive": "0092c800",
+      "bytes": 88,
+      "sha256": "80470d07be9fc70067709df9856e73aa7b0c0af5d4e2bbef2281ff561c2842c5",
+      "raw_hex": "7c0802a64846c279f821ff81f8010090609f0000887f0000889f00017c6307747c8407744ba09c892c0300004182002438a0000188df001498a30b7598c30b74e89f000880bf00107ca507b44b8acf81382100804846c28c"
+    },
+    {
+      "role": "world_clock_forwarder",
+      "first": "001d9774",
+      "end_exclusive": "001d97a4",
+      "bytes": 48,
+      "sha256": "109ffc310fb858f8785cc45e81c034d01f4534100a1e64c47afe6ae0006a7f95",
+      "raw_hex": "f821ff917c0802a6f801008080c30008f883063860c3000060a4000048000bc9e80100807c0803a6382100704e800020"
+    },
+    {
+      "role": "anchor_installation",
+      "first": "001da358",
+      "end_exclusive": "001da3b4",
+      "bytes": 92,
+      "sha256": "1fcaf0449f42f286245bac86a878d6a4ddfc0ce0e01bd75ae77f04d8a2f1eb28",
+      "raw_hex": "7c0802a648bbe6c5f821ff81f80100903ca001a2607f00003065d67088a5d670909f0038e86300082c050000408200084bf2c2913bc0fffff87f00484bf559592c0300004182000c4bf558ed607e000093df00503821008048bbe6d4"
+    },
+    {
+      "role": "S05_sequence_reanchors_same_clock",
+      "first": "001d9648",
+      "end_exclusive": "001d968c",
+      "bytes": 68,
+      "sha256": "638e54f1da22bc2523bb284957c6c9150450d440ef96879df62c8ed25ed90158",
+      "raw_hex": "63e300003880002048a15a8588be00107c6407b42c0500004182002c57a3063e88be00117c0328004082001c807e000848000ce1307e001863e4000048005fc14800000c"
+    },
+    {
+      "role": "absolute_tick_reader_and_monotonic_cache",
+      "first": "001da410",
+      "end_exclusive": "001da53c",
+      "bytes": 300,
+      "sha256": "706c4feba20e1f65d250d949c7d5d63d334ac80f9551ae62e53056797f9ff5d1",
+      "raw_hex": "7c0802a63181fff048bbe6c148bbe709f821ff61f80100b0607e00003c60001e3863a400c05e0014809e0038fc201090c3e30000c3c30004ebfe00482c3fffff418200843c6001a23083d6708863d6702c030000e86400084082000c4bf2c1adc05e00147c7f1810fc2010901c6303e83be00000f86100183c60001e3863a400c0630008c8810018fc011800fc80269c4cc01382fc602018ec6307f241860020ec231024487bca1dfc20081cd8210070c03e0014ebe1007057ff003e809e00387c84f8147c8307b4ec4107f2f8610018c07e0040c8810018fc80269c3c60001e3863a400fc802018ec84f02aec84f028ec4400b2ec821828fc4418aed05e0040c063000cec230824ec2100b2fc20081ed82100188061001c7c6307b4382100a03181fff048bbe64148bbe69c"
+    },
+    {
+      "role": "frame_based_seconds_reader_and_monotonic_cache",
+      "first": "001da548",
+      "end_exclusive": "001da658",
+      "bytes": 272,
+      "sha256": "ae603e086c1f229a6deead0d58225d6e9de7ea0ec34841eeba07f014e8a43aae",
+      "raw_hex": "7c0802a63181fff848bbe58948bbe5d5f821ff61f80100b03c80001e607f00003864a53c809f0038c03f0014c3e30000807f00502c03ffff418200884bf55709809f00507c6418107c7e07b44bf53da11c9e03e87c6307b4f88100183c80001ec03f0014c841001838a4a53cf8610018fc40169c38800000c0650004fc011800c8610018fc601e9cfc4010184cc01382fc601818ec42182441860020ec220824487bc8e9fc20081cd8210070c03f0014e88100705484003e807f00387c8320147c8307b4f86100183c60001ec05f003c3863a53cc0630008c8810018ec2100f2fc80269cfc602018ec63f82aec63f828ec230072ec611028fc23106ed03f003c382100a03181fff848bbe52548bbe584"
+    },
+    {
+      "role": "first_clock_elapsed_arithmetic_recipient",
+      "first": "0039f9c8",
+      "end_exclusive": "0039fa10",
+      "bytes": 72,
+      "sha256": "31cebbd83043d34c7fce332627ccbcd09f56602bd516f95d5b3d53fc9b013435",
+      "raw_hex": "33750108c3fd000063630000839503b83ba00000ff60f890488777b92c0300004182004c62a300004be6fbf94be3ab55ffe0089063630000488778913c60003ac055047cefff0828"
+    }
+  ],
+  "native_data": [
+    {
+      "first": "013e7ea4",
+      "bytes": 4,
+      "raw_hex": "01854110",
+      "sha256": "38055b0a877721ba7df2ec0527eabe3cc03b6aad27d70d3a9b174b8af623aaf7"
+    },
+    {
+      "first": "01854110",
+      "bytes": 8,
+      "raw_hex": "002fce2c01891798",
+      "sha256": "edec26445ed005c769f8f453d5b06d2e679b146bf3e2692d7d7ec92dcc8914f9"
+    },
+    {
+      "first": "013fbff8",
+      "bytes": 12,
+      "raw_hex": "0187a6e00187a7d80187a6e8",
+      "sha256": "9d7a430e2a9973cd273162a893cb7de632a9058c7aa3ac48bc7b178aaa62dcbb"
+    },
+    {
+      "first": "0187a6e8",
+      "bytes": 8,
+      "raw_hex": "0092c7a801891798",
+      "sha256": "c58fa456ba24e1642c22fe486d076e98d7fd6335462f8901d7ac6e3b40843c6f"
+    },
+    {
+      "first": "001da400",
+      "bytes": 16,
+      "raw_hex": "3a83126f3f80000000000000447a0000",
+      "sha256": "b1fc8f73b43aa35e41dbf9ffe2c4ec1dd59b316bb5da225c6f11b147dadbf903"
+    },
+    {
+      "first": "001da658",
+      "bytes": 16,
+      "raw_hex": "3f800000000000003a83126f447a0000",
+      "sha256": "bb3a5d513b3e8c2db7513787c6a98268f6f204d2f78c8c3aa109e3c5ba05cdde"
+    }
+  ],
+  "verified_direct_calls": {
+    "00271158": "0012f428",
+    "002fb2e4": "0012fbe8",
+    "002fce48": "0092c248",
+    "00927680": "0027d5e4",
+    "0092c7f4": "001d9774",
+    "001d9790": "001da358",
+    "001d9678": "001da358",
+    "0039f9f4": "001da548"
+  },
+  "schema": {
+    "handle": "80800a58",
+    "root": "0116f014",
+    "native_size": 424,
+    "anchor_field": {
+      "index": 6,
+      "type_id": 5,
+      "has_presence": false,
+      "nested_handle": 4294967295,
+      "aux0": 2147483648,
+      "bit_width": 32,
+      "aux1": 0,
+      "aux2": 0,
+      "object_offset": 400,
+      "bit_or_hash": 396,
+      "tag": 0
+    }
+  },
+  "go_source": [
+    {
+      "path": "v2/internal/bap/selected_account_join_result.go",
+      "file_sha256": "047d6a864debac2bd18b3b729aee2eec3c89c39f1ae98e9652c1203e5656cba4",
+      "first_line": 5,
+      "text": "// SelectedAccountJoinResult is80800a58 (native424 bytes). It contains a full\n// 80800e98 join object followed immediately by a three-bit biased result; the\n// historical234-byte echo/u32 status split crossed native field boundaries.\n// Native00270e4c correlates Join.CorrelationID and installs this snapshot.\ntype SelectedAccountJoinResult struct {\n\tJoin                   SelectedAccountJoin\n\tResult                 int8      // native+100, biased by1; zero is successful\n\tHostTag                [128]byte // native+101, biased UTF-8 units\n\tUnknown184             uint32\n\tUnknown188             int32\n\tUnknown18C             uint32\n\tClockAnchorTicks       int32 // native+190, world simulation-clock anchor; see001da358/001da410\n\tReplicationEpoch       uint8 // native+194\n\tUnknown196, Unknown198 uint16\n\tUnknown19C, Unknown1A0 uint32\n\tUnknown1A4             uint16\n}\n",
+      "text_sha256": "b8de0609a06744539ca5665529d33f8b4bf8a850d2248698af5ecb34a7ec97e7"
+    },
+    {
+      "path": "v2/internal/bap/selected_account_host_state.go",
+      "file_sha256": "d64226cbb06306ab994b71fc16dbb45706a5e8f4141e681141edc009b92aaa54",
+      "first_line": 27,
+      "text": "func (h SelectedAccountHostState) JoinResult(join SelectedAccountJoin) (SelectedAccountJoinResult, error) {\n\tif len(h.Name) > 128 {\n\t\treturn SelectedAccountJoinResult{}, fmt.Errorf(\"selected-account host name exceeds native capacity\")\n\t}\n\tout := SelectedAccountJoinResult{Join: join, ReplicationEpoch: h.ReplicationEpoch, Unknown184: h.Unknown184, Unknown188: h.Unknown188, Unknown18C: h.Unknown18C, ClockAnchorTicks: h.ClockAnchorTicks, Unknown196: h.Unknown196, Unknown198: h.Unknown198, Unknown19C: h.Unknown19C, Unknown1A0: h.Unknown1A0, Unknown1A4: h.Unknown1A4}\n\tcopy(out.HostTag[:], h.Name)\n\treturn out, nil\n}",
+      "text_sha256": "ca961d484fb94f113b48b2c57e07808c94e716aa01ee206051496725c4ac5c7c"
+    },
+    {
+      "path": "v2/internal/bap/selected_account_host_state.go",
+      "file_sha256": "d64226cbb06306ab994b71fc16dbb45706a5e8f4141e681141edc009b92aaa54",
+      "first_line": 36,
+      "text": "func (s *Session) selectedAccountHostState(epoch byte, clock uint32) SelectedAccountHostState {\n\tname := \"ad-astra\"\n\tif s.server != nil && s.server.WorldHost != nil {\n\t\tname = s.server.WorldHost.Name\n\t}\n\treturn SelectedAccountHostState{Name: name, ReplicationEpoch: epoch, ClockAnchorTicks: int32(clock), Unknown196: 2000, Unknown198: 2000, Unknown19C: 0x972fc43d}\n}",
+      "text_sha256": "c45a09b0b12cc22e721fedb991382984d6badb5c1e59792cedf7730354ae1223"
+    }
+  ],
+  "source_flow": [
+    "00270e4c requires pending/correlation match and result0 before snapshot install; original S04 pointer stays in r31 and is passed asr6 to0012f428 at00271158.",
+    "0012f428 shifts original snapshot tor7 and dispatches current provider vtable+1b4. The normal provider is installed at01897c44 by002fb2dc/e4\u21920012fbe8, object01ab9d7c has vtable013e7cf0, whose+1b4 OPD01854110 resolves002fce2c.",
+    "002fce2c shifts snapshot tor6 for0092c248. With nonnull snapshot,0092c2a4 loads its+190 signed32 anchor and stores eventbody+10; adjacent+194 epoch is separate. It queues kind1a. Null snapshot leaves its zero-initialized anchor/epoch; no disabled-clock interpretation is inferred.",
+    "00927678..680 registers kind1a with object01bad8c8;0092cc80/98 installs vtable013fbff8. Its callback+8 OPD0187a6e8 resolves0092c7a8, which resolves the selected world and forwards event+10 through001d9774 to001da358.",
+    "001da358 stores anchor at clock+38, captures a local monotonic sample at+48 and an optional frame sample at+50. It does not write interval+14.",
+    "The ordinary valid-epoch S05 path independently reads its32-bit sequence at001d9650 and invokes the SAME001da358 at001d9678 before sensor records. S04 therefore seeds the shared synchronized clock; its anchor is not an independent sustained clock override against later S05.",
+    "001da410 converts elapsed local clock using interval+14, adds anchor+38, retains a nondecreasing seconds cache+40 and returns tick-like count.001da548 instead uses captured frame/step source where available, adds the same anchor, converts with interval and retains nondecreasing seconds+3c.",
+    "0039f9f4 consumes001da548 and subtracts a separate reference at0039fa0c. This establishes concrete elapsed-time arithmetic, not a newly identified visible widget or lighting recipient."
+  ],
+  "current_meaning": "S04 signed tick anchor for the selected world synchronization clock. Current ClockAnchorTicks name is supported. It is distinct from TickIntervalMilliseconds pace, selected-resource ActivityTimes, Unix/world timestamps and authored timer start/duration values.",
+  "native_cache_limit": "001da358 does not clear existing+3c/+40 nondecreasing caches on this path. A backward anchor need not immediately reduce returned time; restoring only the anchor is not a proven restoration of every downstream clock/cache effect.",
+  "current_comments": "Join-result comment already names the world simulation-clock anchor and cites001da358/001da410; no production rename/code change proposed.",
+  "experiment_disposition": "Replace the generic independent cadence/lighting contrast with the source-qualified synchronization role. Any future timing-effect trial needs its actual admission/epoch/receiver and subsequent S05/interval/reference/cache context; do not run an artificial S04-only full-scene override or inherit accepted WorldServerTime effects.",
+  "runtime_status": "Both original not-run/N held. No native clock values/active process or field contrast sampled here; no observed/causal grade or global no-effect claim.",
+  "original_rows": {
+    "210": {
+      "id": "ENV.FIELD.SelectedAccountJoinResult.ClockAnchorTicks",
+      "source": "v2/internal/bap/selected_account_join_result.go",
+      "line": 16,
+      "type": "SelectedAccountJoinResult",
+      "field": "ClockAnchorTicks",
+      "go_type": "int32",
+      "group": "ENV-G02",
+      "disposition": "visual-candidate",
+      "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+      "encoding_units_null": "biased s32 scene simulation ticks, native+190",
+      "claim": "Simulation/publication cadence and elapsed-time conversion; no daylight claim.",
+      "experiment": "ENV-G02",
+      "runtime_status": "not-run",
+      "consumer_evidence": [
+        "notes/bap-schema-bitstream.md:1030",
+        "nativeS02 event18 ->001d9750/001da7e0 installs world+14 interval",
+        "nativeS04 event1a ->001d9774/001da358 installs anchor",
+        "native00c17200 scoreboard Ticks resolves WorldID interval",
+        "v2/internal/bap/bubble_sensors.go:89"
+      ],
+      "ast_id": "sym_741d9055712edeced77ce63b"
+    },
+    "222": {
+      "id": "ENV.FIELD.SelectedAccountHostState.ClockAnchorTicks",
+      "source": "v2/internal/bap/selected_account_host_state.go",
+      "line": 21,
+      "type": "SelectedAccountHostState",
+      "field": "ClockAnchorTicks",
+      "go_type": "int32",
+      "group": "ENV-G02",
+      "disposition": "visual-candidate",
+      "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+      "encoding_units_null": "No independent wire encoding; causal construction/retention field, see referenced serializer for derived published values.",
+      "claim": "Simulation/publication cadence and elapsed-time conversion; no daylight claim.",
+      "experiment": "ENV-G02",
+      "runtime_status": "not-run",
+      "consumer_evidence": [
+        "notes/bap-schema-bitstream.md:1030",
+        "nativeS02 event18 ->001d9750/001da7e0 installs world+14 interval",
+        "nativeS04 event1a ->001d9774/001da358 installs anchor",
+        "native00c17200 scoreboard Ticks resolves WorldID interval",
+        "v2/internal/bap/bubble_sensors.go:89"
+      ],
+      "ast_id": "sym_34aa64fd574f1a146928673b"
+    }
+  },
+  "limits": [
+    "Exact normal provider/source registration and bounded getters; no assertion every provider/clock mode behaves identically.",
+    "S05 replacement is under its active/epoch conditions, not every arbitrary packet or disconnected client.",
+    "No world/solar clock, daylight, animation rate, timer UI or simulation cadence causal claim.",
+    "Signed overflow/wrap, every interval/value, backwards synchronization and startup timing effects remain unmeasured.",
+    "No field/schema alias status transfer;222 is only an exact Go producer bridge, and selectedTimes150\u2013152 remain unrelated/unqualified.",
+    "No production source changes, new tests/Go job/native run/field request or new experiment/case rows."
+  ]
+}

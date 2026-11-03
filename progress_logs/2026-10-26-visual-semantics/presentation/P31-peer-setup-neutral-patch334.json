@@ -1,0 +1,38 @@
+{
+  "id": "P31-peer-setup-neutral-patch334",
+  "created_unix": 1793550564.512497,
+  "files": [
+    {
+      "path": "v2/internal/bap/packets.go",
+      "before": {
+        "bytes": 31565,
+        "sha256": "44b5082f7fc04094c9013f7d5e496ab7cca2d8c6932024e39d3ac14da946026b"
+      },
+      "after": {
+        "bytes": 31866,
+        "sha256": "209b9d13109551e4957a6dc65ca3ac63a8479407db8f434874526a6cf2689afc"
+      }
+    },
+    {
+      "path": "v2/internal/bap/packets_test.go",
+      "before": {
+        "bytes": 11086,
+        "sha256": "e8b5601518d5f840fc711e0a4c3057b6992bd0feb36c5b0903ff21bb14f2fbac"
+      },
+      "after": {
+        "bytes": 14108,
+        "sha256": "f20df4ed63207ed6972a87c4a2ebb94433c2ea89fd066754d6bf276b5a1d1567"
+      }
+    }
+  ],
+  "patch": {
+    "path": "progress_logs/2026-10-26-visual-semantics/presentation/P31-peer-setup-neutral-patch334.diff",
+    "bytes": 7844,
+    "sha256": "f5f1e20d8470f5464d3c5c713e4fe25deb2c83ac74c3f2257311054e9e70968a"
+  },
+  "scope": "three neutral names/legacy JSON tags +local parser/test wording and two focused compatibility tests; no wire/value/domain/handling change",
+  "validation": "pending exact production-stage focused/staticcheck",
+  "source_proposal": "P31-peer-setup-neutral-names333.json",
+  "before_custody": "/tmp/P31-peer-setup-neutral333-before",
+  "no_commit_push": true
+}

@@ -1,0 +1,104 @@
+"""Bind the selected native player, then use existing nonstopping RSP traces."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import sys
+import time
+
+UUID = 'PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a'
+CHARACTER = 0x200000000ef35ec8
+ROOTS = (0x01a1d714, 0x01a1d728, 0x01a1d72c, 0x01b29450, 0x01b294f0)
+PCS = (0x003a9c00, 0x003a9c34, 0x003a9c4c, 0x003a9c54)
+
+
+def pointer(value, extent):
+    if value % 4 or not 0x10000 <= value <= 0x70000000 - extent:
+        raise RuntimeError('native pointer outside supported read range')
+    return value
+
+
+def player_binding(client):
+    from rpcs3_assist_probe import process_identity
+    process = process_identity()
+    if client.query_string('uuid') != UUID or client.query_string('id') != 'NPUB31202':
+        raise RuntimeError('exact Destiny executable required')
+    roots = client.read_many([('read32', address) for address in ROOTS])
+    mapping, players, stride, data_header, local_mapping = roots
+    pointer(mapping, 88)
+    pointer(players, 16 * 0x1b0)
+    pointer(data_header, 8)
+    pointer(local_mapping, 0xe8)
+    if stride != 0x1b0:
+        raise RuntimeError('native player stride changed')
+    characters = client.read_many([('read64', players + i * stride + 0x18) for i in range(16)])
+    matches = [i for i, value in enumerate(characters) if value == CHARACTER]
+    if len(matches) != 1:
+        raise RuntimeError('selected character must join one native player row')
+    index = matches[0]
+    row = players + index * stride
+    identity = client.read_many([('read64', row + 8), ('read64', row + 0x18), ('read32', row + 0x4c)])
+    datum = identity[2]
+    if datum == 0xffffffff or (datum & 0xffff) >= 16:
+        raise RuntimeError('unsupported native player datum')
+    reverse = client.read('read32', local_mapping + 0xcc)
+    membership = client.read('read8', local_mapping + 0xd4 + (datum & 0xffff))
+    if reverse != datum or membership != 1:
+        raise RuntimeError('full datum does not join local index zero')
+    data = pointer(client.read('read32', data_header + 4), 16 * 0x2930)
+    fallback_address = data + (datum & 0xffff) * 0x2930 + 0x5d0
+    if (process_identity() != process or roots != client.read_many([('read32', a) for a in ROOTS])
+            or identity != client.read_many([('read64', row + 8), ('read64', row + 0x18), ('read32', row + 0x4c)])
+            or client.read('read32', data_header + 4) != data
+            or client.read('read32', local_mapping + 0xcc) != datum
+            or client.read('read8', local_mapping + 0xd4 + (datum & 0xffff)) != 1):
+        raise RuntimeError('player/data lifetime changed during binding')
+    return dict(process=list(process), uuid=UUID, character=f'{CHARACTER:016x}',
+                hardware_sha256=hashlib.sha256(identity[0].to_bytes(8, 'big')).hexdigest(),
+                roots=roots, player_index=index, player_row=row, player_datum=datum,
+                data_base=data, fallback_address=fallback_address)
+
+
+def trace_arguments(binding):
+    mapping, players, stride, data_header, local_mapping = binding['roots']
+    absolute = [(a, 4) for a in ROOTS]
+    absolute.extend([(data_header, 8), (binding['player_row'], 0x50),
+                     (binding['fallback_address'], 4),
+                     (local_mapping + 0xcc, 8),
+                     (mapping + 8 + binding['player_index'] * 4, 4)])
+    args = ['spawn-selection017', '--trace-only', '--trace-no-default-memory',
+            '--trace-dump-on-sigusr1', '--wait-timeout', '240', '--timeout-ok',
+            '--resume-target-on-exit']
+    for pc in PCS:
+        args.extend(['--trace-memory-rule', f'{pc:#x}:r1:0x1c8:0x18'])
+        for address, size in absolute:
+            args.extend(['--trace-memory-abs', f'{pc:#x}:{address:#x}:{size:#x}'])
+    args.extend(['--trace-memory-rule', '0x3a9c4c:r3:0x580:4'])
+    return args
+
+
+def main():
+    from rpcs3ctl import PineClient
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('mode', choices=('bind', 'trace'))
+    parser.add_argument('--binding', required=True, type=Path)
+    args = parser.parse_args()
+    current = player_binding(PineClient(28012))
+    if args.mode == 'bind':
+        with args.binding.open('x') as stream:
+            json.dump(dict(current, bound_unix=time.time()), stream, indent=2)
+            stream.write('\n')
+        print(json.dumps({'mode': 'bound-read-only', 'process': current['process'],
+                          'native_player_index': current['player_index'], 'no_gameplay_write': True}))
+        return
+    binding = json.loads(args.binding.read_text())
+    if any(current[k] != binding[k] for k in current):
+        raise RuntimeError('prearmed binding changed before trace start')
+    sys.path.insert(0, str(Path(__file__).parent))
+    import rpcs3_rsp_probe as rsp
+    rsp.PROBES['spawn-selection017'] = [rsp.Breakpoint(pc, f'spawn selection {pc:08x}', lambda *unused: None) for pc in PCS]
+    raise SystemExit(rsp.main(trace_arguments(binding)))
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,212 @@
+package bap
+
+// Private Council Actor-reference experiment only. The exact typed include0
+// predicate is held; only its Actor reference can change. No production hook.
+import (
+	"bytes"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"reflect"
+)
+
+const actor118Domain = "council_actor118"
+
+var actor118Key = StorySensorKey{Key: 0x51d22aa9, Variant: 33, Index: 61}
+var actor118HolderKey = StorySensorKey{Key: 0x51d22aa9, Variant: 24, Index: 57}
+var actor118Reference = SensorReference{Registry: 0x51d22aa9, Family: 2, Index: 37}
+var actor118ActorKey = StorySensorKey{Key: 0x51d22aa9, Variant: 2, Index: 37}
+var actor118Null = SensorReference{Registry: EmptyDefinitionHash, Family: -1, Index: -1}
+
+type actor118Snapshot struct {
+	Retained  PlayerSensorState `json:"retained"`
+	Effective PlayerSensorState `json:"effective"`
+	Holder    json.RawMessage   `json:"holder"`
+	Lifetime  json.RawMessage   `json:"lifetime"`
+	Filter    json.RawMessage   `json:"filter"`
+	Actor     json.RawMessage   `json:"actor"`
+}
+
+func actor118State(reference SensorReference) ObjectFilterState {
+	return ObjectFilterState{Predicates: []ObjectFilterPredicate{
+		ActorFilterPredicate{Unknown00: 0, Actor: reference},
+	}}
+}
+
+func actor118Original() ObjectFilterState {
+	return actor118State(actor118Reference)
+}
+
+func actor118Allowed(state ObjectFilterState) bool {
+	return reflect.DeepEqual(state, actor118Original()) ||
+		reflect.DeepEqual(state, actor118State(actor118Null))
+}
+
+func actor118Current(core *selectedAccountCore, key StorySensorKey) (actor118Snapshot, ObjectFilterState, error) {
+	var snapshot actor118Snapshot
+	var filter ObjectFilterState
+	playerKey := StorySensorKey{Key: crotasEndCommonRegistry, Variant: 12, Index: 4}
+	if core.Catalog != "crotas-end" || core.Role != SelectedAccountPrimaryStream || key != actor118Key ||
+		core.primaryPlayerSensorKey() != playerKey || core.Join.Identity.CharacterKey == 0 {
+		return snapshot, filter, fmt.Errorf("actor118 requires the exact Crota primary and F33")
+	}
+	player, ok := core.MissionAuthority[playerKey].(missionPlayerState)
+	if !ok || player.CharacterKey != core.Join.Identity.CharacterKey {
+		return snapshot, filter, fmt.Errorf("actor118 lost the owned player authority")
+	}
+	snapshot.Retained, snapshot.Effective = player.PlayerSensorState, core.currentMissionPlayer(playerKey)
+	if snapshot.Effective.CharacterKey != player.CharacterKey {
+		return snapshot, filter, fmt.Errorf("actor118 effective player identity changed")
+	}
+	lifetime, ok := core.MissionAuthority[StorySensorKey{Key: crotasEndCommonRegistry, Variant: 16, Index: 3}].(ActivityLifetimeState)
+	if !ok || lifetime.Phase != ActivityLifetimePlaying || lifetime.PhaseIndex != 4 || lifetime.MapBubble != 4 ||
+		lifetime.PhaseHash != authoredNameHash("raid1_lens_council_phase") {
+		return snapshot, filter, fmt.Errorf("actor118 requires the playing Council lifetime")
+	}
+	holder, ok := core.MissionAuthority[actor118HolderKey].(HolderSensorState)
+	if !ok || holder.Filter != (SensorReference{Registry: actor118Key.Key, Family: 33, Index: 61}) || holder.Targets != nil || holder.Unknown00 || holder.Unknown04 != 0 {
+		return snapshot, filter, fmt.Errorf("actor118 holder/filter binding changed")
+	}
+	actor, ok := core.MissionAuthority[actor118ActorKey].(ActorSensorState)
+	if !ok || !actor.Enabled || actor.Unknown05 != 0 {
+		return snapshot, filter, fmt.Errorf("actor118 requires the normally enabled Council actor authority")
+	}
+	filter, ok = core.MissionAuthority[key].(ObjectFilterState)
+	if !ok || !actor118Allowed(filter) {
+		return snapshot, filter, fmt.Errorf("actor118 is outside the two exact typed Actor references")
+	}
+	for _, item := range []struct {
+		target *json.RawMessage
+		value  any
+	}{{&snapshot.Holder, holder}, {&snapshot.Lifetime, lifetime}, {&snapshot.Filter, filter}, {&snapshot.Actor, actor}} {
+		var err error
+		*item.target, err = json.Marshal(item.value)
+		if err != nil {
+			return snapshot, filter, err
+		}
+	}
+	return snapshot, filter, nil
+}
+
+func actor118Desired(request visualSemanticsProbeRequest, current ObjectFilterState) (ObjectFilterState, error) {
+	if !actor118Allowed(current) || len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+		return ObjectFilterState{}, fmt.Errorf("actor118 refuses arbitrary setup, parameters or source predicates")
+	}
+	if request.Action == "restore" && request.Field == "" && len(request.Value) == 0 {
+		return actor118Original(), nil
+	}
+	if request.Action != "publish" || request.Field != "/Predicates/0/Actor" {
+		return ObjectFilterState{}, fmt.Errorf("actor118 only permits its exact Actor reference leaf")
+	}
+	var reference *SensorReference
+	if err := visualProbeDecode(request.Value, &reference); err != nil || reference == nil ||
+		(*reference != actor118Reference && *reference != actor118Null) {
+		return ObjectFilterState{}, fmt.Errorf("actor118 refuses every other reference")
+	}
+	return actor118State(*reference), nil
+}
+
+type actor118Guard struct {
+	Baseline      visualProbeBaseline
+	Before, After actor118Snapshot
+	Deadline      int64
+	BeforeChecked bool
+}
+
+func (guard *actor118Guard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if err := (visualProbePublicationGuard{Baseline: guard.Baseline, DeadlineUnixMilli: guard.Deadline}).validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	current, _, err := actor118Current(core, guard.Baseline.Key)
+	if err != nil {
+		return err
+	}
+	expected := guard.Before
+	if guard.BeforeChecked {
+		expected = guard.After
+	}
+	if !reflect.DeepEqual(current, expected) {
+		return fmt.Errorf("actor118 queued publication no longer owns the exact transition")
+	}
+	guard.BeforeChecked = true
+	return nil
+}
+
+// The caller holds activity.mu and Session.mu; every return releases Session.mu.
+func (fixture *visualProbeFixture) applyActor118Locked(request visualSemanticsProbeRequest, activity *activityInstance, session *Session, core *selectedAccountCore, metadata map[string]any) (any, error) {
+	wire := session.restorationWire()
+	if request.Scope != "activity" || request.Domain != actor118Domain || request.Catalog != "crotas-end" ||
+		request.Registry != actor118Key.Key || request.Family != 33 || request.SensorName != "of_invulnerable" ||
+		request.ExpectedSessionID != session.id || wire.current == nil || wire.current.Index != 32 || activity.kind != "crotas-end" {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("actor118 requires the exact owned Crota Current32 F33")
+	}
+	current, filter, err := actor118Current(core, actor118Key)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	if request.Action == "capture" {
+		_, exists := fixture.Baselines[request.BaselineID]
+		if exists || !reflect.DeepEqual(filter, actor118Original()) || request.Field != "" ||
+			len(request.Value) != 0 || len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("actor118 capture requires the authored original and unused baseline")
+		}
+		state, err := json.Marshal(current)
+		if err != nil {
+			session.mu.Unlock()
+			return nil, err
+		}
+		fixture.Baselines[request.BaselineID] = visualProbeBaseline{Session: session, Core: core, Activity: activity,
+			Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence, Epoch: wire.sensorEpoch,
+			Current: *wire.current, Key: actor118Key, Domain: request.Domain, State: state}
+		metadata["baseline"] = current
+		session.mu.Unlock()
+		return metadata, nil
+	}
+	baseline, exists := fixture.Baselines[request.BaselineID]
+	if !exists || baseline.Key != actor118Key || baseline.Domain != request.Domain || baseline.Activity != activity ||
+		(visualProbePublicationGuard{Baseline: baseline, DeadlineUnixMilli: request.DeadlineUnixMilli}).validateStoryPublication(session, core) != nil {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("actor118 captured admission changed")
+	}
+	var captured actor118Snapshot
+	if err := visualProbeDecode(baseline.State, &captured); err != nil ||
+		!bytes.Equal(current.Holder, captured.Holder) || !bytes.Equal(current.Lifetime, captured.Lifetime) ||
+		!bytes.Equal(current.Actor, captured.Actor) ||
+		!reflect.DeepEqual(current.Retained, captured.Retained) || !reflect.DeepEqual(current.Effective, captured.Effective) {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("actor118 complete held player, actor, holder or lifetime changed")
+	}
+	desired, err := actor118Desired(request, filter)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	after := current
+	after.Filter, err = json.Marshal(desired)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	command := storySensorCommand{Role: 1, Registry: actor118Key.Key, Name: "of_invulnerable", Family: 33, State: desired,
+		PublicationGuard: &actor118Guard{Baseline: baseline, Before: current, After: after, Deadline: request.DeadlineUnixMilli}}
+	session.mu.Unlock()
+	metadata["before"], metadata["captured_original"], metadata["requested_filter"] = current, baseline.State, desired
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "request_sha256": fixture.RequestSHA, "request": request, "result": metadata})
+	ctx, cancel := visualProbeRequestContext(request)
+	defer cancel()
+	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, []storySensorCommand{command}); err != nil {
+		return metadata, err
+	}
+	session.mu.Lock()
+	defer session.mu.Unlock()
+	metadata["committed"] = core.MissionAuthority[actor118Key]
+	metadata["sensor_sequence_after"], metadata["response_context_after"] = wire.sensorSequence, wire.responseContext
+	if record, err := core.MissionAuthority[actor118Key].record(false); err == nil {
+		metadata["retained_record_bits"], metadata["retained_record_hex"] = record.Bits, hex.EncodeToString(record.Data)
+		metadata["record_limit"] = "Re-encoded authority only; original whole S05/native/UI evidence is independently required."
+	}
+	return metadata, nil
+}

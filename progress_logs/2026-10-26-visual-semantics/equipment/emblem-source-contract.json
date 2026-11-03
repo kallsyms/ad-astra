@@ -1,0 +1,62 @@
+{
+  "case_id": "equipment.native.emblem.selection",
+  "status": "source_reviewed_runtime_pending",
+  "source_ids": {
+    "equipped_slot12": "eqenum_22d1d033242500237066",
+    "bucket4274335291": "eqenum_2fdb7eba56054955a4d2",
+    "CharacterDisplay.Emblem": "sym_fc491410443586760dc8d85c",
+    "ParticipationMember.Emblem": "sym_d552d99726490fb11eb0a819"
+  },
+  "held_context": "Same Titan, level20/Light1/Power1, talents, armor, Default Shader, discovery legacy7 and settled quest; one disclosed carried emblem grant before measured baseline.",
+  "definition_sequence": [
+    {
+      "name": "Officer Crest",
+      "public_hash": 1723894001,
+      "raw_kind": 33594,
+      "logical_Emblem": 826,
+      "tier": 2,
+      "classType": 3
+    },
+    {
+      "name": "Rune of the Disciple",
+      "public_hash": 776529032,
+      "raw_kind": 33597,
+      "logical_Emblem": 829,
+      "tier": 2,
+      "classType": 3
+    }
+  ],
+  "source_contracts": [
+    {
+      "symbol": "CharacterDisplay.Emblem",
+      "producer": "v2/internal/bap/resource_lifecycle.go:13 storedCharacterDisplay reads equipped emblem raw kind, converts int16(uint16(raw)^0x8000).",
+      "wire": "internal/bapwire/resource_lifecycle.go:97 optional signed16 biased by0x8000, so these encoded values equal raw kinds33594/33597. Absence and sentinel-1 differ.",
+      "consumers": "World schema808017fd root4.2; broad selected80801714 root17.2.2; compact CharacterLevelDisplay.Display. Ordinary equip publishes world display and slot12 together, while sparse selected equip update omits root17.",
+      "experiment": "Actual native Equip of carried Rune, then Officer reversion; independently decode each route actually published and observe header/banner/equipped icon. Joint selection causal and display-field association must be distinguished; no isolated display-field mutation."
+    },
+    {
+      "symbol": "ParticipationMember.Emblem",
+      "producer": "v2/internal/bap/participation_state.go:111 ownedParticipationRoster derives self from storedCharacterDisplay.",
+      "wire": "internal/bapwire/resource_lifecycle.go:243 member808016d7 field1, optional signed16 biased0x8000, within 20-member80801927 roster.",
+      "experiment": "Requires actual participation roster publication and its own native fireteam/roster surface. Ordinary equip alone does not qualify this distinct route. Retain pending if not published/observed."
+    }
+  ],
+  "negative_and_restoration": "Return actual Officer Crest via ordinary native Equip; hold the granted Rune carried. Compare native slot12/header values and exact DB containers/equipment, excluding publisher timestamps. Final full disposable DB snapshot restoration removes unearned grants consistently.",
+  "catalog_sha256": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96",
+  "limits": [
+    "No all-emblem content claim.",
+    "Equipment slot, CharacterDisplay and ParticipationMember are distinct consumer routes; no alias-wide promotion.",
+    "Definition/raw kind/public hash/names are separately bound; this does not independently mutate API metadata or raw native display scalar."
+  ],
+  "current_run_addendum": {
+    "evidence": "eq-emblem-001-result.json",
+    "cases": [
+      "equipment.native.emblem.equipped_key",
+      "equipment.native.emblem.character_display_association",
+      "equipment.native.emblem.participation_member_association"
+    ],
+    "world": "Native frames 2752, 2793 and 2847 change only slot 12 key/kind and world display Emblem; the full body restores.",
+    "participation": "Native frames 2178, 2802 and 2854 change only the self-member Emblem in the participation body; the full body restores. Association is separate from independent scalar causality.",
+    "pending": "Broad selected and compact display routes, peers and other members."
+  }
+}

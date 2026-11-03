@@ -1,0 +1,35 @@
+{
+  "status": "reader-only final allocation fence correction; offline model PASS",
+  "prior_review_inputs_sha256": "54d46447ce72f5e82380154326a9480e2125e8d94f7de48a1946bc893c567a76",
+  "prior_reader_pin": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-fixture057/read_performance057.py",
+    "bytes": 9772,
+    "sha256": "70e8220758ad2f0c4d155a66e136e3519475c941be36da2859f7894453b7bf5b"
+  },
+  "files": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-fixture057/read_performance057.py",
+      "bytes": 11902,
+      "sha256": "8839c7f0ffc020aa360fd3f921c8502885f4d159c17e09d263bc1314f84e8280"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-fixture057/reader_preflight057.py",
+      "bytes": 4891,
+      "sha256": "d92319a9b5dfda9e7d163557279198db5aa0451fa8859b361735767e17a7c582"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-fixture057/reader-source057.py",
+      "bytes": 4461,
+      "sha256": "3c64c0e118d0e20e7d4da19ed53bd39fd2be08612cd66ba81bd79a91c699d255"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/performance-fixture057/reader-source057.json",
+      "bytes": 3372,
+      "sha256": "442d72b48c85d42fc815e7588c94987cff8724d46ad85c96614d3b1bfd0940ad"
+    }
+  ],
+  "correction": "Re-read full F2 resource/allocation/generation/retirement, actor identity, child handle/header/owner and full F2/F40 registry identities after command/status reads. Preserve their first/final equality.",
+  "controls": "Six field mutations and one child-allocation replacement between first/final reads all refuse while F40 command and status values remain unchanged.",
+  "Go_source_snapshot_unchanged": true,
+  "runtime_started": false
+}

@@ -1,0 +1,247 @@
+{
+  "experiment_id": "eq-weapon-dismantle-001",
+  "semantic_cases": [
+    {
+      "id": "equipment.native.lock.dismantle_visibility",
+      "source_ids": [
+        "sym_fab3f2d89409858b23e7243a"
+      ],
+      "result": "qualified_native_UI_action_availability",
+      "claim": "For the same carried Cydonia-AR3, Locked=true shows a padlock and Unlock action while suppressing Dismantle. A bounded native Square hold leaves the complete DB unchanged and emits no use request. After Locked=false is published and Character is reopened, Dismantle appears and a real Square hold succeeds.",
+      "limit": "This qualifies native menu availability and UI input suppression. No direct invalid request was sent to prove server-side lock enforcement. The open tooltip did not refresh until the menu was reopened.",
+      "experiment_id": "eq-weapon-dismantle-001",
+      "evidence": "eq-weapon-dismantle-001-result.json"
+    },
+    {
+      "id": "equipment.native.item.use_dismantle_identity",
+      "source_ids": [
+        "sym_1b85ed2ca909ebea6693bc5b",
+        "sym_baa3a9da0626b1bdef72d422"
+      ],
+      "result": "qualified_native_action_identity",
+      "claim": "An ordinary native 0192 use action identifies the exact owned Cydonia-AR3 key. The server retires that same runtime item, publishes its tombstone and empty reference, and persists a dismantle receipt awarding one Weapon Part. The weapon disappears and a Weapon Parts toast appears.",
+      "limit": "One supported reconstructed salvage policy and exact item context. This is not a retail yield proof, an independent count-field sweep, every 0192 branch, or generic request identity behavior.",
+      "experiment_id": "eq-weapon-dismantle-001",
+      "evidence": "eq-weapon-dismantle-001-result.json"
+    }
+  ],
+  "result": "qualified_native_dismantle_and_UI_lock_control_with_later_stall",
+  "item": {
+    "key": "60000019d457b330",
+    "raw_kind": 35046,
+    "public_hash": 2826588311,
+    "name": "Cydonia-AR3",
+    "creation_level": 1,
+    "required_level": 0,
+    "quality": 0,
+    "tier": 3,
+    "grid": 329,
+    "progression": 201
+  },
+  "assists": [
+    "A fresh disposable weapon was granted through existing Store.GrantItem; it was not earned.",
+    "Private SetLockState prepared the lock/unlock controls. The actual dismantle used standard native Square input.",
+    "Effective Cubeb audio remained fixed."
+  ],
+  "negative_control": {
+    "snapshot_before": "cases/eq-weapon-dismantle-001/A-locked.json",
+    "snapshot_after": "cases/eq-weapon-dismantle-001/A-locked-after-Square.json",
+    "complete_state_unchanged": true,
+    "input": "client/127-Cydonia-locked-Square-control/input-flow.json",
+    "duration_seconds": 1.2,
+    "native_use_request": "none in the measured locked interval",
+    "input_qualification": "Same standard YAML input path; material Square previously emitted 0192 and the later unlocked Square emits 0192. No claim that a wire request reached a server lock guard."
+  },
+  "native_unlock_finding": {
+    "request_frame": 1174,
+    "context": 314,
+    "payload_hex": "0196b000000cea2bd99844734000000000",
+    "response_frame": 1175,
+    "response_hex": "00c8019618000005f0",
+    "complete_state_unchanged": true,
+    "status": "unsupported no-op success; no 0196 handler exists in current handleGenerated"
+  },
+  "native_dismantle": {
+    "request_frame": 1226,
+    "context": 339,
+    "payload_hex": "0192b000000cea2bd99844734000000080",
+    "publication_frame": 1227,
+    "response_frame": 1228,
+    "response_hex": "00c801921800000000",
+    "decoded": {
+      "has_key": true,
+      "item_key": "60000019d457b330",
+      "raw_kind": 35046,
+      "count": 1
+    }
+  },
+  "publication_summary": [
+    {
+      "frame_order": 1227,
+      "context": 340,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 68,
+      "flags": 0,
+      "token": "0eb6ac38",
+      "key": "60000019d457b330",
+      "body_bytes": 0,
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "frame_order": 1227,
+      "context": 340,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 68,
+      "flags": 0,
+      "token": "eb4b8439",
+      "key": "200000000ef35ec8",
+      "body_bytes": 7247,
+      "body_sha256": "25918a4f76266bb60feb4815a117a9bc66916186f92d2902bfa43b400f82a86f",
+      "bits_consumed": 57972
+    },
+    {
+      "frame_order": 1227,
+      "context": 340,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 68,
+      "flags": 0,
+      "token": "eb4b8439",
+      "key": "200000000ef35ec8",
+      "body_bytes": 163,
+      "body_sha256": "9c7ebb7a56b9e4790b82e4ed7a582b3219a07f28410e84d658d5966d2e805a4a",
+      "bits_consumed": 1298
+    },
+    {
+      "frame_order": 1227,
+      "context": 340,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 68,
+      "flags": 0,
+      "token": "eb4b8439",
+      "key": "200000000ef35ec8",
+      "body_bytes": 771,
+      "body_sha256": "10df8525d2c311bcea307a5db40514273122a4bfe20b9c2f49356f6f87ffdf6f",
+      "bits_consumed": 6162
+    }
+  ],
+  "native_receipt": [
+    {
+      "character_id": "titan-light8",
+      "event_id": "dismantle-item/60000019d457b330",
+      "request_json": "{\"account_id\":\"local-account\",\"character_id\":\"titan-light8\",\"request_id\":\"\",\"item_key\":\"60000019d457b330\",\"raw_kind\":35046,\"count\":1}",
+      "receipt_json": "{\"result\":{\"inventory\":{\"character_id\":\"titan-light8\",\"outcome\":\"dismantled\",\"retired_keys\":[\"60000019d457b330\"]},\"policy_version\":\"d1-weapon-minimum-salvage-v1\",\"materials\":[{\"item_hash\":1898539128,\"quantity\":1}]}}"
+    }
+  ],
+  "database_review": {
+    "locked_Square_complete_state_unchanged": true,
+    "native_R3_complete_state_unchanged": true,
+    "changed_tables_after_dismantle": [
+      "items",
+      "item_talent_state",
+      "selected_item_references",
+      "character_inventory_state"
+    ],
+    "remaining_target": [],
+    "parts_count_before_after": [
+      2,
+      3
+    ],
+    "material_refs_before_after": [
+      {
+        "character_id": "titan-light8",
+        "runtime_key_hex": "60000019d457b32f",
+        "raw_bap_kind": 34372,
+        "slot": 0,
+        "selected_count": 0,
+        "meta0": 2,
+        "meta1": 33,
+        "meta2": 0,
+        "source": "stored-inventory",
+        "created_at": "2026-10-27T02:49:47.686694477Z",
+        "updated_at": "2026-10-27T02:49:47.686694477Z"
+      },
+      {
+        "character_id": "titan-light8",
+        "runtime_key_hex": "60000019d457b32f",
+        "raw_bap_kind": 34372,
+        "slot": 0,
+        "selected_count": 0,
+        "meta0": 3,
+        "meta1": 35,
+        "meta2": 0,
+        "source": "stored-inventory",
+        "created_at": "2026-10-27T02:53:21.293454115Z",
+        "updated_at": "2026-10-27T02:53:21.293454115Z"
+      }
+    ],
+    "currencies_unchanged": true,
+    "screenshots": [
+      {
+        "path": "client/126-Cydonia-locked-hover/002-wait.png",
+        "sha256": "90efa49f96ffc54fd2e35c38d9de258d6eb04320500e96513e22642e40561637"
+      },
+      {
+        "path": "client/127-Cydonia-locked-Square-control/002-wait.png",
+        "sha256": "c10f973f77304b366bca17d1751939f79fed99ac4c218a83f35ed1e4cddcfdf0"
+      },
+      {
+        "path": "client/128-Cydonia-native-unlock/002-wait.png",
+        "sha256": "a1554b9064dae1ae584aa373e44f6140d14767ea4f25c12f40acad97bd45d42d"
+      },
+      {
+        "path": "client/134-Cydonia-unlocked-rehover/002-wait.png",
+        "sha256": "ac5b52b5c5161b869ec2f269100bf57ad8cba2fc97f490a44495060b98896b85"
+      },
+      {
+        "path": "client/135-Cydonia-native-dismantle/002-wait.png",
+        "sha256": "b2901fd701d534ec814487a2f54ce7fdf3bc1cb3827d7d849082963d98481cd1"
+      },
+      {
+        "path": "client/136-post-dismantle-inventory/002-wait.png",
+        "sha256": "47fcee1e0232461ec7b2ca20831d795ce339e7ad6bb9dde46b4344ae0694a9d9"
+      },
+      {
+        "path": "client/137-post-dismantle-cursor-control/002-wait.png",
+        "sha256": "47fcee1e0232461ec7b2ca20831d795ce339e7ad6bb9dde46b4344ae0694a9d9"
+      },
+      {
+        "path": "client/138-post-dismantle-close-control/002-wait.png",
+        "sha256": "47fcee1e0232461ec7b2ca20831d795ce339e7ad6bb9dde46b4344ae0694a9d9"
+      }
+    ]
+  },
+  "frozen_trace": {
+    "path": "cases/eq-weapon-dismantle-001/frozen-bap.jsonl",
+    "bytes": 1496393,
+    "sha256": "c19c7692c6f06810d586c65284ef5f1f664d716657ac7f615f7dffdcd0ce85aa"
+  },
+  "limits": [
+    "This qualifies native menu availability and UI input suppression. No direct invalid request was sent to prove server-side lock enforcement. The open tooltip did not refresh until the menu was reopened.",
+    "One supported reconstructed salvage policy and exact item context. This is not a retail yield proof, an independent count-field sweep, every 0192 branch, or generic request identity behavior.",
+    "The saved stack and selected reference increase from 2 to 3. The new native selected reference carries 3; a separate native inventory tile showing 3 was blocked by the subsequent UI stall.",
+    "After removal and toast rendering, R1, cursor movement and Circle produce identical original PNG and RGB hashes across screenshots 136/137/138. Owned client 66446 was stopped after bounded checks; PINE and rendering alone were not treated as liveness.",
+    "The weapon is intentionally consumed in this disposable DB. Original seed weapons remain; no resurrection of the redeemed runtime key and no acquisition reversion claim.",
+    "PackageKey/UseRewardPackageRequest names are narrower than their actual shared native 0192 use contract. Root approved a naming-only correction after this evidence freeze."
+  ],
+  "source_evidence": [
+    "v2/internal/bap/generated.go:34",
+    "v2/internal/bap/generated.go:56",
+    "v2/internal/bap/bounties.go:13",
+    "v2/internal/bap/item_dismantles.go:11",
+    "v2/internal/db/item_dismantles.go:124",
+    "v2/internal/investment/item_dismantle.go:103"
+  ],
+  "private_binary_sha256": "f40c003a0daf440e32fcbfad958cab11d549bf76e6755e0f4b7ddf81a8fc0333",
+  "nas_snapshot": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-003/",
+  "later_persistence_witness": {
+    "date": "2026-10-26",
+    "path": "client/157-history-reselect-inventory-tab/002-wait.png",
+    "sha256": "dc33588cc684e06d8abef2b866f312c7191feb1afee39d5083114b8769815adf",
+    "claim": "A later fresh client lifetime renders the same retained Weapon Parts stack with count3 on the native inventory tile. No subsequent count mutation occurred. The intervening Chatterwhite prerequisite grant changes a separate item.",
+    "limit": "This is a later persistence witness, not evidence that the stalled prior lifetime resumed. New guarded trace provenance belongs to trial-004-guarded-preflight.json."
+  }
+}

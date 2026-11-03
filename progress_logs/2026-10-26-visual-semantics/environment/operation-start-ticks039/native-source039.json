@@ -1,0 +1,461 @@
+{
+  "status": "pass",
+  "spans": [
+    {
+      "start": "0012fc8c",
+      "stop": "0012fcac",
+      "role": "sample wrapper calls002b9de8",
+      "bytes": 32,
+      "sha256": "a8baa3aa382960fb6d2fb67b756fff1c5195d146985aaf1b56a95584e5418b2d",
+      "raw_hex": "f821ff917c0802a6f80100804818a151e80100807c0803a6382100704e800020",
+      "instructions": [
+        {
+          "address": "0012fc8c",
+          "raw_hex": "f821ff91",
+          "mnemonic": "stdu",
+          "operands": "r1, -0x70(r1)"
+        },
+        {
+          "address": "0012fc90",
+          "raw_hex": "7c0802a6",
+          "mnemonic": "mflr",
+          "operands": "r0"
+        },
+        {
+          "address": "0012fc94",
+          "raw_hex": "f8010080",
+          "mnemonic": "std",
+          "operands": "r0, 0x80(r1)"
+        },
+        {
+          "address": "0012fc98",
+          "raw_hex": "4818a151",
+          "mnemonic": "bl",
+          "operands": "0x2b9de8"
+        },
+        {
+          "address": "0012fc9c",
+          "raw_hex": "e8010080",
+          "mnemonic": "ld",
+          "operands": "r0, 0x80(r1)"
+        },
+        {
+          "address": "0012fca0",
+          "raw_hex": "7c0803a6",
+          "mnemonic": "mtlr",
+          "operands": "r0"
+        },
+        {
+          "address": "0012fca4",
+          "raw_hex": "38210070",
+          "mnemonic": "addi",
+          "operands": "r1, r1, 0x70"
+        },
+        {
+          "address": "0012fca8",
+          "raw_hex": "4e800020",
+          "mnemonic": "blr",
+          "operands": ""
+        }
+      ]
+    },
+    {
+      "start": "002b9de8",
+      "stop": "002b9dfc",
+      "role": "signed counter at(*01ab6710)+c",
+      "bytes": 20,
+      "sha256": "58ace06f47fda2df7c5f8c6ef9deb797ac4a7098f23f4597da509568222ee000",
+      "raw_hex": "3c6001ab806367108063000c7c6307b44e800020",
+      "instructions": [
+        {
+          "address": "002b9de8",
+          "raw_hex": "3c6001ab",
+          "mnemonic": "lis",
+          "operands": "r3, 0x1ab"
+        },
+        {
+          "address": "002b9dec",
+          "raw_hex": "80636710",
+          "mnemonic": "lwz",
+          "operands": "r3, 0x6710(r3)"
+        },
+        {
+          "address": "002b9df0",
+          "raw_hex": "8063000c",
+          "mnemonic": "lwz",
+          "operands": "r3, 0xc(r3)"
+        },
+        {
+          "address": "002b9df4",
+          "raw_hex": "7c6307b4",
+          "mnemonic": "extsw",
+          "operands": "r3, r3"
+        },
+        {
+          "address": "002b9df8",
+          "raw_hex": "4e800020",
+          "mnemonic": "blr",
+          "operands": ""
+        }
+      ]
+    },
+    {
+      "start": "00391188",
+      "stop": "003911a0",
+      "role": "reset phase1 entry stores own sampled tick atlocal+4",
+      "bytes": 24,
+      "sha256": "11edf3362aadf77194803e666a3f003382192e7e04e804e1e349aed1dd76cf00",
+      "raw_hex": "38600001889d0000987e0000989e00014bd9eaf5907e0004",
+      "instructions": [
+        {
+          "address": "00391188",
+          "raw_hex": "38600001",
+          "mnemonic": "li",
+          "operands": "r3, 1"
+        },
+        {
+          "address": "0039118c",
+          "raw_hex": "889d0000",
+          "mnemonic": "lbz",
+          "operands": "r4, 0(r29)"
+        },
+        {
+          "address": "00391190",
+          "raw_hex": "987e0000",
+          "mnemonic": "stb",
+          "operands": "r3, 0(r30)"
+        },
+        {
+          "address": "00391194",
+          "raw_hex": "989e0001",
+          "mnemonic": "stb",
+          "operands": "r4, 1(r30)"
+        },
+        {
+          "address": "00391198",
+          "raw_hex": "4bd9eaf5",
+          "mnemonic": "bl",
+          "operands": "0x12fc8c"
+        },
+        {
+          "address": "0039119c",
+          "raw_hex": "907e0004",
+          "mnemonic": "stw",
+          "operands": "r3, 4(r30)"
+        }
+      ]
+    },
+    {
+      "start": "0039137c",
+      "stop": "003913ac",
+      "role": "reset phase3 deadline addslocal+4 and compares same counter",
+      "bytes": 48,
+      "sha256": "caccd2a268dd64e6219b19c68baa8f43d06a2a033fcf2b254938b7b27c5ec171",
+      "raw_hex": "63830000fc20f8904be49035607d0000fc20f0904bd9e93d809e00047c6418147fa3e8144bd9e8ed7c03e800418000c8",
+      "instructions": [
+        {
+          "address": "0039137c",
+          "raw_hex": "63830000",
+          "mnemonic": "ori",
+          "operands": "r3, r28, 0"
+        },
+        {
+          "address": "00391380",
+          "raw_hex": "fc20f890",
+          "mnemonic": "fmr",
+          "operands": "f1, f31"
+        },
+        {
+          "address": "00391384",
+          "raw_hex": "4be49035",
+          "mnemonic": "bl",
+          "operands": "0x1da3b8"
+        },
+        {
+          "address": "00391388",
+          "raw_hex": "607d0000",
+          "mnemonic": "ori",
+          "operands": "r29, r3, 0"
+        },
+        {
+          "address": "0039138c",
+          "raw_hex": "fc20f090",
+          "mnemonic": "fmr",
+          "operands": "f1, f30"
+        },
+        {
+          "address": "00391390",
+          "raw_hex": "4bd9e93d",
+          "mnemonic": "bl",
+          "operands": "0x12fccc"
+        },
+        {
+          "address": "00391394",
+          "raw_hex": "809e0004",
+          "mnemonic": "lwz",
+          "operands": "r4, 4(r30)"
+        },
+        {
+          "address": "00391398",
+          "raw_hex": "7c641814",
+          "mnemonic": "addc",
+          "operands": "r3, r4, r3"
+        },
+        {
+          "address": "0039139c",
+          "raw_hex": "7fa3e814",
+          "mnemonic": "addc",
+          "operands": "r29, r3, r29"
+        },
+        {
+          "address": "003913a0",
+          "raw_hex": "4bd9e8ed",
+          "mnemonic": "bl",
+          "operands": "0x12fc8c"
+        },
+        {
+          "address": "003913a4",
+          "raw_hex": "7c03e800",
+          "mnemonic": "cmpw",
+          "operands": "r3, r29"
+        },
+        {
+          "address": "003913a8",
+          "raw_hex": "418000c8",
+          "mnemonic": "blt",
+          "operands": "0x391470"
+        }
+      ]
+    },
+    {
+      "start": "003adfe0",
+      "stop": "003ae010",
+      "role": "transition copies tuple and stores independently sampled tick atlocal+10",
+      "bytes": 48,
+      "sha256": "f904c88deb22ac4c1b2aa7a1f70f7be049d0284dcb4a2a6ad258ea84b6b6fdbc",
+      "raw_hex": "88640004987e000480640008907e00088064000c907e000c4bd81c95889e0000907e0010306400017c6407743084fffc",
+      "instructions": [
+        {
+          "address": "003adfe0",
+          "raw_hex": "88640004",
+          "mnemonic": "lbz",
+          "operands": "r3, 4(r4)"
+        },
+        {
+          "address": "003adfe4",
+          "raw_hex": "987e0004",
+          "mnemonic": "stb",
+          "operands": "r3, 4(r30)"
+        },
+        {
+          "address": "003adfe8",
+          "raw_hex": "80640008",
+          "mnemonic": "lwz",
+          "operands": "r3, 8(r4)"
+        },
+        {
+          "address": "003adfec",
+          "raw_hex": "907e0008",
+          "mnemonic": "stw",
+          "operands": "r3, 8(r30)"
+        },
+        {
+          "address": "003adff0",
+          "raw_hex": "8064000c",
+          "mnemonic": "lwz",
+          "operands": "r3, 0xc(r4)"
+        },
+        {
+          "address": "003adff4",
+          "raw_hex": "907e000c",
+          "mnemonic": "stw",
+          "operands": "r3, 0xc(r30)"
+        },
+        {
+          "address": "003adff8",
+          "raw_hex": "4bd81c95",
+          "mnemonic": "bl",
+          "operands": "0x12fc8c"
+        },
+        {
+          "address": "003adffc",
+          "raw_hex": "889e0000",
+          "mnemonic": "lbz",
+          "operands": "r4, 0(r30)"
+        },
+        {
+          "address": "003ae000",
+          "raw_hex": "907e0010",
+          "mnemonic": "stw",
+          "operands": "r3, 0x10(r30)"
+        },
+        {
+          "address": "003ae004",
+          "raw_hex": "30640001",
+          "mnemonic": "addic",
+          "operands": "r3, r4, 1"
+        },
+        {
+          "address": "003ae008",
+          "raw_hex": "7c640774",
+          "mnemonic": "extsb",
+          "operands": "r4, r3"
+        },
+        {
+          "address": "003ae00c",
+          "raw_hex": "3084fffc",
+          "mnemonic": "addic",
+          "operands": "r4, r4, -4"
+        }
+      ]
+    },
+    {
+      "start": "001da274",
+      "stop": "001da2c4",
+      "role": "active reset timeout subtracts reset clock origin",
+      "bytes": 80,
+      "sha256": "9e23391f69187155f9f2af3291a1322e8828d8a380d379170f316d5f498e0d47",
+      "raw_hex": "887f00187c6307742c030000418200444bf55a093c80001e80bf001c3884a2487fe51810c02400004bf55a317c1f1800408100203c60010a38800001306376c0480006bd2c030000418200083bc00001",
+      "instructions": [
+        {
+          "address": "001da274",
+          "raw_hex": "887f0018",
+          "mnemonic": "lbz",
+          "operands": "r3, 0x18(r31)"
+        },
+        {
+          "address": "001da278",
+          "raw_hex": "7c630774",
+          "mnemonic": "extsb",
+          "operands": "r3, r3"
+        },
+        {
+          "address": "001da27c",
+          "raw_hex": "2c030000",
+          "mnemonic": "cmpwi",
+          "operands": "r3, 0"
+        },
+        {
+          "address": "001da280",
+          "raw_hex": "41820044",
+          "mnemonic": "beq",
+          "operands": "0x1da2c4"
+        },
+        {
+          "address": "001da284",
+          "raw_hex": "4bf55a09",
+          "mnemonic": "bl",
+          "operands": "0x12fc8c"
+        },
+        {
+          "address": "001da288",
+          "raw_hex": "3c80001e",
+          "mnemonic": "lis",
+          "operands": "r4, 0x1e"
+        },
+        {
+          "address": "001da28c",
+          "raw_hex": "80bf001c",
+          "mnemonic": "lwz",
+          "operands": "r5, 0x1c(r31)"
+        },
+        {
+          "address": "001da290",
+          "raw_hex": "3884a248",
+          "mnemonic": "addi",
+          "operands": "r4, r4, -0x5db8"
+        },
+        {
+          "address": "001da294",
+          "raw_hex": "7fe51810",
+          "mnemonic": "subfc",
+          "operands": "r31, r5, r3"
+        },
+        {
+          "address": "001da298",
+          "raw_hex": "c0240000",
+          "mnemonic": "lfs",
+          "operands": "f1, 0(r4)"
+        },
+        {
+          "address": "001da29c",
+          "raw_hex": "4bf55a31",
+          "mnemonic": "bl",
+          "operands": "0x12fccc"
+        },
+        {
+          "address": "001da2a0",
+          "raw_hex": "7c1f1800",
+          "mnemonic": "cmpw",
+          "operands": "r31, r3"
+        },
+        {
+          "address": "001da2a4",
+          "raw_hex": "40810020",
+          "mnemonic": "ble",
+          "operands": "0x1da2c4"
+        },
+        {
+          "address": "001da2a8",
+          "raw_hex": "3c60010a",
+          "mnemonic": "lis",
+          "operands": "r3, 0x10a"
+        },
+        {
+          "address": "001da2ac",
+          "raw_hex": "38800001",
+          "mnemonic": "li",
+          "operands": "r4, 1"
+        },
+        {
+          "address": "001da2b0",
+          "raw_hex": "306376c0",
+          "mnemonic": "addic",
+          "operands": "r3, r3, 0x76c0"
+        },
+        {
+          "address": "001da2b4",
+          "raw_hex": "480006bd",
+          "mnemonic": "bl",
+          "operands": "0x1da970"
+        },
+        {
+          "address": "001da2b8",
+          "raw_hex": "2c030000",
+          "mnemonic": "cmpwi",
+          "operands": "r3, 0"
+        },
+        {
+          "address": "001da2bc",
+          "raw_hex": "41820008",
+          "mnemonic": "beq",
+          "operands": "0x1da2c4"
+        },
+        {
+          "address": "001da2c0",
+          "raw_hex": "3bc00001",
+          "mnemonic": "li",
+          "operands": "r30, 1"
+        }
+      ]
+    }
+  ],
+  "StartTick_fields": {
+    "80800c21": {
+      "offset": "4",
+      "type": 5,
+      "bits": 32,
+      "presence": false
+    },
+    "80800d9e": {
+      "offset": "10",
+      "type": 5,
+      "bits": 32,
+      "presence": false
+    }
+  },
+  "limits": [
+    "Read-only known source ranges, no runtime/native call or new whole-ELF hash.",
+    "Counter origin and use only: no milliseconds, fixed frequency or S05 clock equality."
+  ]
+}

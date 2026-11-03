@@ -1,0 +1,180 @@
+{
+  "id": "interaction-position-retained006",
+  "created_utc": "2026-10-31T22:04:34.574187+00:00",
+  "status": "proposed_exact_observational_computed_interaction_point_for_root_review",
+  "canonical": "actors::go.bap.InteractionIncident.Position",
+  "source_id": "sym_035f78a9c8b6f4efacc571fd",
+  "owner_pointer": "actors/inventory.json#/fields/226",
+  "scope": "Position reports the interaction component's computed use point in the qualified real Dark Within console interaction. Native target-bearing80802f35 copies that helper output into payload+50; actual report8835 carries the three float components at bits335:431 and is joined to the authored token and visible Ghost/shutter endpoint. No isolated vector treatment or universal coordinate convention.",
+  "retained_positive": {
+    "root_reviews": [
+      291,
+      299,
+      301
+    ],
+    "path": "actors/interaction-target-retained002/proposal002.json",
+    "sha256": "03ebfc5b28f224a460e8bc4fa99539daecfd003acc772df11a40639898c21a57",
+    "reuse": "Same complete463-bit report, exact authored token, original Ghost prompt/passage images, and guarded console context. No new media or runtime."
+  },
+  "actual_report": {
+    "frame": 8835,
+    "connection": 4,
+    "time": 1792280286.393893,
+    "payload_sha256": "122aa224c4799b6e396db2e5c767b0fc74356b2b8a2854a7dca5bce2f949b8f5",
+    "native_schema": "80802f35",
+    "Position_bits": "335:431",
+    "Position": [
+      -557.4328002929688,
+      -593.5662231445312,
+      41.1357536315918
+    ],
+    "selected_token": "3ea60d3d"
+  },
+  "source_binding": {
+    "current_Go_file": "v2/internal/bap/interaction_incident.go",
+    "current_Go_sha256": "b7af0e0b0196b89c4ff97940da9457bc5d3276c1419d1e5079384f4fb54c6a21",
+    "Go_assignment": "DecodeInteractionIncident reads three float32 components after Target, rejecting nonfinite values. The independently decoded native field is80802f35+50.",
+    "activation_caller": "The already qualified interaction component808028db activation00c82424 calls005756c8. The latter preserves the interaction receiver inr29; the separate player snapshot fills payload+18.",
+    "point_dataflow": "0057578c..98 passes receiver r29 to005740fc with output matrix at stack+70.005757b4 loads its position at stack+80; mask010a7700 preservesXYZ and setsW1.005757c0 stores that vector at stack+e0, exactly payload+50 relative to payload base stack+90.005757f4 publishes through0026b398.",
+    "class_schema_bridge": {
+      "publisher_global": "018f1784",
+      "class_object": "01bccd88",
+      "registry_entry": "01380248",
+      "GUID": "8b6f4a93",
+      "native_type": {
+        "schema": "80802f35",
+        "guid": "8b6f4a93",
+        "parent": "8080056f",
+        "size": 112,
+        "flags": "10000000",
+        "name_token": "00000000",
+        "index_address": "010b7af8",
+        "descriptor_address": "01175b48"
+      },
+      "method": "Exact class pointer/GUID pair in the known class registry, joined to the existing GUID-sorted native type index; no class-name or byte-layout-only guess."
+    },
+    "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "raw_spans": [
+      {
+        "start": "00c82518",
+        "stop_exclusive": "00c82528",
+        "role": "actual_activation_call_to_report_dispatch",
+        "raw_hex": "80a1008463e300003081007c4b8f31a5",
+        "sha256": "10ed81ae750a6c5df42db38bd40469130b324a78cfd54a5f68204bdce1db0ac4"
+      },
+      {
+        "start": "005756d8",
+        "stop_exclusive": "005756e4",
+        "role": "retain_receiver_and_arguments",
+        "raw_hex": "609e000060bf0000607d0000",
+        "sha256": "a656b6c7d9544d96a25e261bbccdd2b7d4a736596980a17ccc246cffe87b6f43"
+      },
+      {
+        "start": "00575704",
+        "stop_exclusive": "00575730",
+        "role": "target_bearing_class_branch",
+        "raw_hex": "3c60018f80a101843cc0013e30c670e080631784806300007c6328102c030000408200d82c1fffff418201f8",
+        "sha256": "9c5d6ccca58ed2be80f46caa2ba8dc7abd234181b02633ab10b012a79d74cf62"
+      },
+      {
+        "start": "00575750",
+        "stop_exclusive": "00575778",
+        "role": "header_and_separate_player_snapshot",
+        "raw_hex": "3361009063640000906100d0906100f0807f1784806300004bcf5e7d63830000308100a84bcf672d",
+        "sha256": "72cdbd8392fd879071dc5f213b51a5f9cd0e7fe9170bff6c0f8f79dd03c96c75"
+      },
+      {
+        "start": "00575778",
+        "stop_exclusive": "005757c4",
+        "role": "target_and_computed_use_point_to_payload50",
+        "raw_hex": "33810188809d001c638300004bc9d32580a101883081007063a3000090a100d04bffe9651041038c386000803c80010a38a0770038c000e01040134a7c6308ce7c8520ce1042192a7c4609ce",
+        "sha256": "e01bf277e96b8815503f9421e11ec3faaff98e267eddb8cb776f93b483e50493"
+      },
+      {
+        "start": "005757dc",
+        "stop_exclusive": "005757f8",
+        "role": "typed_publisher",
+        "raw_hex": "80df178463650000908100f0809e00009081019c808600004bcf5ba5",
+        "sha256": "9688fb997c42ad32f20fa31a97ec2aa4c6cb90ba268ba1642e300267deaff255"
+      },
+      {
+        "start": "018f1784",
+        "stop_exclusive": "018f1788",
+        "role": "exact_global_class_pointer",
+        "raw_hex": "01bccd88",
+        "sha256": "824266fd626f643eb64b0ebb84ecb31ee95507c2a0a681b868e161316b45d0ec"
+      },
+      {
+        "start": "01380248",
+        "stop_exclusive": "01380250",
+        "role": "class_pointer_GUID_pair",
+        "raw_hex": "01bccd888b6f4a93",
+        "sha256": "cdf2ee95c3534dfd0eb905c090c65802dca67756ce0ee0fd24f01f6d7258c2f2"
+      },
+      {
+        "start": "010b7af8",
+        "stop_exclusive": "010b7b00",
+        "role": "type_index_entry",
+        "raw_hex": "000be05000010f35",
+        "sha256": "bb6aa573b095948061232e25b3e37c5491e62ceff769707a8c95765574645e23"
+      },
+      {
+        "start": "01175b48",
+        "stop_exclusive": "01175b60",
+        "role": "type_descriptor_prefix",
+        "raw_hex": "0000011c8b6f4a93000000008080056f0000007010000000",
+        "sha256": "4b08b8ac89957d0835c69bdf0b8986f7c5e136c6457e35e527ddf53135ba1838"
+      }
+    ]
+  },
+  "point_helper_qualification": {
+    "existing_contract": "captures/ps3/analysis/20261009-dust-console-interaction/console1-geometry-contract.json",
+    "sha256": "5fd4a155b12ec129bb3e2d2ec9bdb918c040b9be8730414fe937afd410ee263a",
+    "same_component_definition": "80aad784",
+    "helper": "005740fc computes an interaction point: typed provider first, optional named transform second, then an entity transform fallback with0.2Z. The payload constructor consumes its result independently of which branch supplied it.",
+    "qualified_object_context": {
+      "source": "progress_logs/2026-10-17-darkness-implementation/earth-moon-story/pair21-first-reset-object-review/object-probes.json",
+      "sha256": "b5425269e70424e09321083baa0595bce7df93adb7e53d0543f571200860dfcf",
+      "host_roots": [
+        {
+          "phase": "before-death",
+          "entity_handle": "76fb8317",
+          "reported_object_position": [
+            -557.4328002929688,
+            -593.5662231445312,
+            40.935752868652344
+          ]
+        },
+        {
+          "phase": "after-extra0",
+          "entity_handle": "07fb81c6",
+          "reported_object_position": [
+            -557.4328002929688,
+            -593.5662231445312,
+            40.935752868652344
+          ]
+        }
+      ]
+    },
+    "numerical_consistency_only": {
+      "float32_root_plus_0_2_prediction": [
+        -557.4328002929688,
+        -593.5662231445312,
+        41.1357536315918
+      ],
+      "equals_report_vector": true,
+      "limit": "This consistency is not an executed-branch sample. The historical target reader reports the entity position from its own qualified reader; this proof does not equate entity+90 and+B0 universally or assert which point-provider branch ran."
+    }
+  },
+  "visible_endpoint": "The exact authored console target3ea60d3d, actual Ghost/Square report8835, F4 activation8836/8844 and raised-shutter/passage originals are already independently qualified. This adds the specific computed point operand to that context, not a new mission result.",
+  "suggested_comment_only": "Position reports the interaction component's computed use point.",
+  "not_claimed": [
+    "No player-root position, entity origin/pivot equivalence, universal world-coordinate space, ray/aim point, range tolerance or causal position sensitivity.",
+    "The actual helper provider/named-transform/fallback branch is not sampled. Matching root+0.2 is supporting consistency, not proof of fallback execution.",
+    "No Unknown60/map/hash name, all interaction contexts, unique token/node identity, generic ownership relaxation, credit or success-sufficiency claim.",
+    "No new runtime, controller action, live read/call/write, Go execution, source edit, inventory/ledger integration or master refresh."
+  ],
+  "new_visual_experiments": 0,
+  "no_inventory_or_ledger_changes": true
+}

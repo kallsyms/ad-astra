@@ -1,0 +1,25 @@
+{
+  "id": "objective-attachment-hash-domain-correction002",
+  "result": "result001.json remains unchanged; use wire-native002.json for corrected hash labels.",
+  "reason": "Legacy analyze_story_sensors.sensor_records.sha256 hashes the right-aligned220-bit integer in28bytes. Its payload_hex is MSB-aligned with4low zero padding bits. The original proof carried that hash without stating its domain.",
+  "corrected_proof": "wire-native002.json",
+  "corrected_proof_sha256": "ef31d5f6dd4f8e19471bc5903284b30f1a85b3d8e00a33376c37f296b34a681c",
+  "decoder": "decode_attachment002.py",
+  "decoder_sha256": "6ca5118cc8c2d82e32d9ca725ac8ed3a5e3533ff1f789256987b562dd8f447c4",
+  "originals_preserved": [
+    "wire-native001.json",
+    "decode_attachment001.py",
+    "result001.json",
+    "original private trace/receipts/native samples/movie/PNGs"
+  ],
+  "verified": [
+    "Both hash representations independently match their explicitly labeled byte strings.",
+    "Actual payloads, bit lengths, complete native decodes, sole-field comparison and bitdiff209/211 are byte-for-byte unchanged.",
+    "No runtime, field retry, guard change, ledger or owner inventory edit."
+  ],
+  "payload_hashes": {
+    "B-detached": "d7c1a049ef4d0f96fbfee25849e4eaa85550c3a763707374967b05d46075eb31",
+    "A2-row4": "48a8ec4e28eae3363f63f035f0a477dc5c769df4b1d49d596cac837c13e8dfc8"
+  },
+  "classification_unchanged": "inconclusive visible behavior; qualified native structural unlink/relink and restoration"
+}

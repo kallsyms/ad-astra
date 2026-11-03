@@ -198,7 +198,7 @@ func TestBuriedCityEveryColdConstructorPublishesDeclaredMapAndNoFutureMechanic(t
 				lifetimes++
 				life, err := readActivityLifetimeRecord(record.initialSensorRecord)
 				if err != nil || life.Phase != ActivityLifetimeInitial || life.MapBubble != scene.MapBubble || life.PhaseIndex != 0 ||
-					life.SpawnOverrideSlice != -1 || life.SpawnPointName != EmptyDefinitionHash {
+					life.SpawnOverrideSlice != -1 || life.SpawnGroupName != EmptyDefinitionHash {
 					t.Fatal("cold constructor borrowed the future objective map or gameplay lifetime", life, err)
 				}
 			}

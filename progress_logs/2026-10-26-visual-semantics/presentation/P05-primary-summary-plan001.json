@@ -1,0 +1,94 @@
+{
+  "plan_id": "P05-primary-summary-001",
+  "status": "source_and_original_image_plan_pending_root_review",
+  "canonical_case_id": "presentation::ActivityScoreboardPlayer.Statistics[10]",
+  "source_ids": [
+    "sym_581c5d267d4927128c20c418"
+  ],
+  "source_producer_ids": [
+    "sym_71e7ae629626c5470cc17369"
+  ],
+  "claim_under_test": "On the labelled Mission Summary page, player Statistics[10] supplies Primary Weapon Kills count.",
+  "new_visible_oracle": {
+    "path": "progress_logs/restoration-20260917-evidence/live-q-summary.png",
+    "bytes": 595291,
+    "sha256": "fae89461d1275d8d6b550d0f64e9de60ad65c26d6f8d331c8a3bf8e4646a28eb",
+    "observed": "MISSION SUMMARY, PRIMARY WEAPON KILLS1 and REVIVES0 below Kills13/Precision5/Deaths0.",
+    "limit": "Historical pre-fix source association only, not current causal proof.",
+    "prior_insensitive_case": "P03-STATS-012-slot10-reentry013-003",
+    "prior_page": "ACTIVITY REWARDS; no Primary Weapon Kills label. Original baseline SHA0faf63af09827944b0f9ba50dfca5292f8c2d676e00bb798cb80f2dee71a6bc6.",
+    "page_control": "P04 ordinary R1 from Activity Rewards reaches Mission Summary; L1 returns to Rewards. Actual heading/label gate before measurement."
+  },
+  "source_evidence": [
+    {
+      "file": "v2/internal/bap/mission_stats.go",
+      "function": "missionStatisticValues",
+      "meaning": "slot10=float32(Primary); slot11=Primary/Kills if Kills!=0. This remains producer evidence, not a displayed ratio claim."
+    },
+    {
+      "file": "v2/internal/bap/activity_scoreboard.go",
+      "meaning": "schema808008d0 player sparse float vector, actual field at player Statistics index10."
+    },
+    {
+      "private_file": "visual_semantics_results_fixture.go",
+      "lines": "148-200",
+      "meaning": "Existing adapter allows exact owned row/one named statistic, same-world monotonic clock-only covariate; P03-STATS-012-slot request prefix is required."
+    }
+  ],
+  "reused_private_runtime": {
+    "binary": "/home/nickgregory/d1-visual-semantics-20261026/presentation/bin/d1-v2-server-rewards003",
+    "sha256": "125a7850d9f784f1d51c857be6950e83d2ef0aac3795a4ab4ec621e4c7982928",
+    "build_required": false,
+    "source_change_required": false,
+    "fixture": "/home/nickgregory/d1-visual-semantics-20261026/presentation/server/rewards-stabilized-002.sqlite",
+    "fixture_sha256": "5950a336ad0b952764c0c2dce0e19f1954e40a6a865b8b37783fc61be1a4e480",
+    "fresh_clone": "server/server-primary-001.sqlite",
+    "fresh_probe": "server/visual-probe-primary-001",
+    "container_probe_mount": "/run/server/visual-probe-rewards-003",
+    "mount_reason": "Existing compiled request/receipt path is retained; the host directory, requests, receipt/intents and trace are fresh and do not overwrite Rewards003.",
+    "compiled_setup_case": "P04-REWARDS-003-results-setup",
+    "setup_case_limit": "The existing exact constant initializes canonical F17 before F16 Results. Reused only inside new host namespace and exact fresh runtime tuple; result will record this compatibility ID separately from experiment identity.",
+    "stat_request_prefix": "P03-STATS-012-slot10-P05-PRIMARY-001-",
+    "lifetime_request_prefix": "P05-PRIMARY-001-",
+    "trace": "traces-primary-001, atomic mkdir/refuse if existing",
+    "server_name": "d1-visual-semantics-presentation-20261026-primary001-server"
+  },
+  "qualification": [
+    "Hash original frozen fixture and binary; SQLite backup into fresh destination; no original mutation. Same warm owned row4 client and custom runtime.",
+    "Use already qualified ordinary Restoration Resume route. Read actual fresh C03/C15/full selected-ref item projection and owner/account/character. Require actual Current56/epoch0 and dynamically captured occurrence/generation, not historical40.",
+    "One bounded ordinary walk on qualified starting floor, actual displacement/owner guards, then canonical F17/F16 HUD-only setup through unchanged projector.",
+    "Before measurement only, prepare the existing root124 HUD vector: 0=8,4=.25,10=6,11=.75,18=2,20=1,22=1, other23slots zero. Construct from captured typed current state, preserving identity/rewards/totals/teams/definition and live clock. No earned combat/kill claim.",
+    "Apply ordinary Playing to Results and bounded page controls. Original current Mission Summary must visibly show PRIMARY WEAPON KILLS and value6 before B. If absent/insensitive, stop and retain fixture limitation rather than another blind page cycle."
+  ],
+  "short_batch": [
+    {
+      "phase": "A",
+      "action": "Capture exact owned scoreboard baseline with stat10=6; original settled labelled Mission Summary PNG plus timestamps."
+    },
+    {
+      "phase": "B",
+      "action": "Publish only /Players/0/Statistics/10=3 through existing typed adapter. Same captured Playing to Results and ordinary page selection; capture labelled count and original PNG."
+    },
+    {
+      "phase": "A2",
+      "action": "Restore captured stat10=6 through same typed path; same Playing to Results/page sequence and settlement; capture original PNG."
+    }
+  ],
+  "held_controls": [
+    "All statistics except10, supplied rewards optional/vector, totals/teams/definition/character identity, captured owner/member/current/occurrence/generation and canonical F17.",
+    "F16 transition bodies must match phasewise across compared A/B/A; ordinary same-world ClockReference.Ticks may advance and is decoded from each actual original S05.",
+    "Use same page sequence and at least6s after last page pulse where needed; no hot-update claim or synthetic progression."
+  ],
+  "offline_preflight": [
+    "Use thin private adapter over existing host request/screenshot/reentry helpers; execute full setup/capture/publish/restore/cleanup branches with stubbed I/O against frozen003 native/context fixtures before boot.",
+    "Check exclusive output paths, exact account/character strings, correct compiled compatibility case, request scopes/domain/field, receipt failure propagation and stop on uncertain write.",
+    "No server source/build, no generic sampler framework, no scalar memory writes."
+  ],
+  "acceptance": "Fresh labelled Primary Weapon Kills6\u21923\u21926 with actual full native F15 sole slot10 change plus clock, matching F16 phase controls, exact restored vector and original image hashes.",
+  "cleanup": "Restore pre-measurement scoreboard/lifetime through original typed route, stop only owned RPCS3/server, freeze original trace/PNGs/receipts/DB; restore baseline endpoint, launchers and normal DB selection. Inventory/award/quest rows remain unchanged during measurement.",
+  "limits": [
+    "No stat11 causal/ratio/bar claim without its own distinct visible readout. No slot20/Revives inference or new test from label alone.",
+    "No ObjectiveCount, rewards regrant, mission completion, earned combat or multiplayer claim.",
+    "If label/page cannot qualify, retain not-run/inconclusive rather than repeat generic Results."
+  ]
+}

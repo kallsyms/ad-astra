@@ -1,0 +1,26 @@
+--- moon_capture_public_batch.py.before-read-race009.txt
++++ moon_capture_public_batch.py
+@@ -344,14 +344,21 @@
+                 native = reader.read_capture(self.client, self.entry, self.held["component_handle"],
+                     int(self.held["target"]["entity_handle"], 16), self.held["target"]["sensed_generation"],
+                     self.held["native"]["configured_fixed"])
+-            except reader.CaptureObservationUnready as error:
++            except (reader.CaptureObservationUnready, reader.CaptureReadRace) as error:
++                if isinstance(error, reader.CaptureReadRace):
++                    with (self.output / "native-read-races.jsonl").open("a") as stream:
++                        stream.write(json.dumps(dict(time=time.time(), phase=self.phase, sample=error.sample)) + "\n")
+                 after_player, after_guardian = reader.player_snapshot(self.client, pre_ghost["guardian"])
+                 if (reader.process_identity() != tuple(pre_ghost["process"]) or after_guardian != guardian or
+                         after_player["address"] != player["address"] or self.client.read("read32", director + 0x90) != 8):
+                     raise RuntimeError("ordinary Ghost setup changed owner/scene during an unready sample")
+                 error.sample.update(process=pre_ghost["process"], guardian=guardian,
+                                     player=player, player_after=after_player)
+-                self.retain_unready(error.sample, {(r - 1, True), (r, False)})
++                if isinstance(error, reader.CaptureReadRace):
++                    with (self.output / "native-read-race-requalification.jsonl").open("a") as stream:
++                        stream.write(json.dumps(dict(time=time.time(), phase=self.phase, sample=error.sample)) + "\n")
++                else:
++                    self.retain_unready(error.sample, {(r - 1, True), (r, False)})
+                 time.sleep(0.05)
+                 continue
+             applied = (native["native"]["reset_revision"], bool(native["native"]["hold_reset"]))

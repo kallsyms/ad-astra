@@ -1,0 +1,193 @@
+{
+  "id": "missiondoors-fingerprint-semantic-review005",
+  "baseline_git_commit": "321cf163fb99358d50f82d9c91bd3ecb969d6843",
+  "complete_contract_activities": 53,
+  "referenced_unique_source_paths": 276,
+  "stale_paths": 17,
+  "mechanical_paths": 11,
+  "functional_paths": 4,
+  "notes_paths": 2,
+  "changes": [
+    {
+      "path": "v2/internal/bap/devils_lair_effect_commands.go",
+      "expected_sha256": "ab92d377a420e2d1e438c2fa6d70117d12a831a3e57acaed9889110c87c33132",
+      "current_sha256": "14658b678a138d7a0f68baca85c2039d7bf7c8c6c45d0a01a8e05294fc75385c",
+      "expected_matches_git_HEAD": true,
+      "partition": "mechanical-approved-name-migration",
+      "proof": "Reversing only ParameterIndex/SpawnGroupName and gofmt exactly recovers the contract-pinned source bytes."
+    },
+    {
+      "path": "v2/internal/bap/story_command_state.go",
+      "expected_sha256": "5a5fe92ea8cd485240434d49c6d0912a5b9d3dc5b309cef3d47c03d105653cf2",
+      "current_sha256": "3c0f0db14a58eb89b2205482f3199b36d04eacfa5fce1418313c1793c0c90fec",
+      "expected_matches_git_HEAD": true,
+      "partition": "bounded-functional-change",
+      "review": {
+        "change": "Adds explicit F6 cinematic intent and rejects mixing it with F1/F2 allocation resume or non-F6 sensor keys.",
+        "affected_contracts": "Referenced generically by all53 activity source lists; no direct gate sources reference this file.",
+        "feasibility_assessment": "Gate device/interaction commands retain zero cinematic intent, so their existing branches are unchanged. Intent policy is a real functional extension, already reviewed under cinematic048/055; it must not be described as a mere identifier rename.",
+        "prior_review": "environment/cinematic-reconnect055/root-production-review055.json"
+      }
+    },
+    {
+      "path": "notes/strike-reconstruction.md",
+      "expected_sha256": "cfe2b41a50cb4fc6816895be894b362539a6e1db2a6248af6ef904fadc94a0c6",
+      "current_sha256": "ffc42333bf19774d8efd555c9517c8ca8d9cedd671475d80c4e06650f166ec04",
+      "expected_matches_git_HEAD": true,
+      "partition": "reviewed-current-notes-extension",
+      "review": {
+        "change": "Adds exact Legacy/Nightfall native parent-selection refusals, with no matchmaking/world/completion acceptance.",
+        "feasibility_assessment": "No door geometry/controller/event condition is changed or upgraded; the added evidence narrows playlist launch claims."
+      }
+    },
+    {
+      "path": "notes/earth-strikes.md",
+      "expected_sha256": "9a1e41f65c70f5fa961cd4a0822e7f5a973c49a58f4717e6702a25d9c2e0e2a9",
+      "current_sha256": "2d4cdefebaf0b7dc38bbe6da5f23ead56209a638fb0ff66bc20973864783b618",
+      "expected_matches_git_HEAD": true,
+      "partition": "reviewed-current-notes-extension",
+      "review": {
+        "change": "Corrects the ordinary SABER route revision gate and adds narrowly scoped scalar/Ghost-link observations with explicit missing visible-phase/hatch conclusions.",
+        "feasibility_assessment": "Do not inherit new hatch travel or boss schedule from scalar0/1/0 or completed scanner. Existing source-route/gate claims and limitations remain held.",
+        "prior_review": "actors/saber-retained-scalar002/route-marker-validation093.json"
+      }
+    },
+    {
+      "path": "v2/internal/bap/undying_mind.go",
+      "expected_sha256": "0b435d94320da3d9004ad5d3582b349c57ffcf193e8b5b8f4265e12f18af2647",
+      "current_sha256": "79ebcd4d5f45e873ce386ccfc6cd92816a8fa92d4f6324bae5d4be5b66c3c059",
+      "expected_matches_git_HEAD": true,
+      "partition": "mechanical-approved-name-migration",
+      "proof": "Reversing only ParameterIndex/SpawnGroupName and gofmt exactly recovers the contract-pinned source bytes."
+    },
+    {
+      "path": "v2/internal/bap/cayde_stash.go",
+      "expected_sha256": "4e660136f199eb4102cd2eb0ab54ac4efe9ddbe7d9463ef5fd6f3a170192bc18",
+      "current_sha256": "e3babae3f1a3f6fee1b5683577161b7d818afd444d835eb50c32a7c06d9b8dfe",
+      "expected_matches_git_HEAD": true,
+      "partition": "mechanical-approved-name-migration",
+      "proof": "Reversing only ParameterIndex/SpawnGroupName and gofmt exactly recovers the contract-pinned source bytes."
+    },
+    {
+      "path": "v2/internal/bap/coming_war.go",
+      "expected_sha256": "d1454b8010ad624447afad06d6cfb1ee95b92d017f6551c91fee259149660e8e",
+      "current_sha256": "3bc7e7dc4fef52c38c375224933175d48df661d715ccd147c3d8758eb98a6c62",
+      "expected_matches_git_HEAD": true,
+      "partition": "mechanical-approved-name-migration",
+      "proof": "Reversing only ParameterIndex/SpawnGroupName and gofmt exactly recovers the contract-pinned source bytes."
+    },
+    {
+      "path": "v2/internal/bap/story_effect_commands.go",
+      "expected_sha256": "7d36f48bbe79c70bb4e27abd0552ce848b22f32245197d152fa0bdf99e0a7648",
+      "current_sha256": "7459c54c3892f200d8acc1ecbdfd09efc9a20f7a58f66cec0f7f3b5244aa4896",
+      "expected_matches_git_HEAD": true,
+      "partition": "mechanical-approved-name-migration",
+      "proof": "Reversing only ParameterIndex/SpawnGroupName and gofmt exactly recovers the contract-pinned source bytes."
+    },
+    {
+      "path": "v2/internal/bap/eye_gate_lord.go",
+      "expected_sha256": "572fadd947b2e103d520f6872878441eb7d5d58eba3b86fa81ef4db52d491828",
+      "current_sha256": "a0ecd00021fbc26d6da263def1399e7b1ca5be81b2caa33f216dd3aa9ffabff1",
+      "expected_matches_git_HEAD": true,
+      "partition": "mechanical-approved-name-migration",
+      "proof": "Reversing only ParameterIndex/SpawnGroupName and gofmt exactly recovers the contract-pinned source bytes."
+    },
+    {
+      "path": "v2/internal/bap/fist_of_crota.go",
+      "expected_sha256": "3b64c3ed905d0951552e6f0dadad7910f2f6d65f63dc190ad060dfae1b673de3",
+      "current_sha256": "e76794c8415a48eb68432b371a0cadb1b17c0cdfca4bfbd3152354578b4e17f4",
+      "expected_matches_git_HEAD": true,
+      "partition": "mechanical-approved-name-migration",
+      "proof": "Reversing only ParameterIndex/SpawnGroupName and gofmt exactly recovers the contract-pinned source bytes."
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "expected_sha256": "4a73c75d66a3fcdbb86a0342352d67390f8e36a70a74158b8c9ce4df08744f3e",
+      "current_sha256": "8588e158e956b12e8468cabf8052d4dcdf7b5b1885350a409a16541ca069c42b",
+      "expected_matches_git_HEAD": true,
+      "partition": "bounded-functional-change",
+      "review": {
+        "change": "Four F6 commands add explicit start/start/stop/clear intent and migrate the control word to Revision; other edits are the approved ParameterIndex/SpawnGroupName names.",
+        "affected_contracts": "guardian-intro, breach-control-candidate fc0e45a3:4:0.",
+        "feasibility_assessment": "The contract is unresolved, with commands=[] and far_side_events=[]; it asserts no known physical opening or feasible far-side route. Removing only the four F6 intent fields and reversing the accepted cinematic/name aliases recovers the pinned file exactly, so the referenced F4 Breach control block is held. No new F6 end-state, physical gate, or whole-mission pass is inferred.",
+        "prior_review": "environment/cinematic-reconnect055/root-production-review055.json"
+      }
+    },
+    {
+      "path": "v2/internal/bap/guardian_scene_commands.go",
+      "expected_sha256": "7a14e15c6928909ad5b7297c09133d450dbeb04fc81d7ac8029914a95f415514",
+      "current_sha256": "f3152a50b0c4fe91cf0cce6f84102d2df6098fac3e4a0a4989ddedb16ba263de",
+      "expected_matches_git_HEAD": true,
+      "partition": "mechanical-approved-name-migration",
+      "proof": "Reversing only ParameterIndex/SpawnGroupName and gofmt exactly recovers the contract-pinned source bytes."
+    },
+    {
+      "path": "v2/internal/bap/guardian.go",
+      "expected_sha256": "eca27cab64d1c1c88a018fc5a009f2b0a2b34b5217c8af1df0cfc17ffa9c6bdb",
+      "current_sha256": "cfe4907db26f1e4600c821c7b537ab204180eb9f5305b3d5b56bd2433a9d12d3",
+      "expected_matches_git_HEAD": true,
+      "partition": "bounded-functional-change",
+      "review": {
+        "change": "Explicit retail first-weapon NativeCreation1/1/0, with Attack5 separately retained.",
+        "affected_contracts": "guardian-intro activity-level source list, not the Breach controller source block.",
+        "feasibility_assessment": "This is a real item-authority change, not byte equivalence. The only Guardian gate remains explicitly unresolved without commands/far-side events. It creates no contract claim that the changed weapon proves combat or door feasibility."
+      }
+    },
+    {
+      "path": "v2/internal/bap/guardian_final.go",
+      "expected_sha256": "82d50566164123f4ccd68e9b6f25e39102250fc3e23757abe67838865b6ab2a3",
+      "current_sha256": "85d1f5e24c135b413b7d68647c4077c75d7b7702744d0155a0c1271b3077d809",
+      "expected_matches_git_HEAD": true,
+      "partition": "bounded-functional-change",
+      "review": {
+        "change": "Ship-player initialization now writes characterEffectiveRank(fractionalLevel,Light) to LevelMetric.",
+        "affected_contracts": "guardian-intro activity-level source list, not the Breach controller source block.",
+        "feasibility_assessment": "This is a real F12 scalar producer correction. No existing positive gate/collision/route assertion depends on that metric; Guardian gate remains unresolved. Separate naming/producer acceptance and actual BAP broad tests are evidence for this source lineage, not new physical travel proof.",
+        "prior_review": "identity/levelmetric-recipient060/root-producer-review008.json"
+      }
+    },
+    {
+      "path": "v2/internal/bap/the_archive.go",
+      "expected_sha256": "b5b8a15994edec37e2954127360817313005e1f439894db782f31ab86c6892e8",
+      "current_sha256": "0b0beb6e07c8c9b6346f5d784df2147f67053a667067cf727cf256f213b85bbf",
+      "expected_matches_git_HEAD": true,
+      "partition": "mechanical-approved-name-migration",
+      "proof": "Reversing only ParameterIndex/SpawnGroupName and gofmt exactly recovers the contract-pinned source bytes."
+    },
+    {
+      "path": "v2/internal/bap/silent_fang.go",
+      "expected_sha256": "efc3b5ee1949ce284cdde8e253a5914eb9606e251334fee28ee7eb2a54b6ed7a",
+      "current_sha256": "ea56c3f79ba4b79a636e617dcee55024f43221ebeb9c4e36ede0659a9cb60705",
+      "expected_matches_git_HEAD": true,
+      "partition": "mechanical-approved-name-migration",
+      "proof": "Reversing only ParameterIndex/SpawnGroupName and gofmt exactly recovers the contract-pinned source bytes."
+    },
+    {
+      "path": "v2/internal/bap/shadow_call.go",
+      "expected_sha256": "e931df555a3a56645ffb4374f68adcd33ae97ee4c7fedecbfd3b12662f93fa5f",
+      "current_sha256": "742e0a6f268e79ef60761f90666b8282052ca3d616d69508481d32254c30bf37",
+      "expected_matches_git_HEAD": true,
+      "partition": "mechanical-approved-name-migration",
+      "proof": "Reversing only ParameterIndex/SpawnGroupName and gofmt exactly recovers the contract-pinned source bytes."
+    }
+  ],
+  "candidate_contracts": [
+    {
+      "path": "v2/internal/missiondoors/testdata/strike-doors.json",
+      "before_sha256": "948c1a0cb1670bf96c86eeb9dc9da899d8bb9d088727edcf1e0b03a9726ce9d8",
+      "candidate_sha256": "d222dbfc036291d7ea6e56d0a2f82601a140f7d07cc54f234fe4daaa98338ebb",
+      "digest_occurrences_changed": 54,
+      "all_non_digest_contract_bytes_held": true
+    },
+    {
+      "path": "v2/internal/missiondoors/testdata/story-doors.json",
+      "before_sha256": "92f26e36422aec74503ccf1f520b65b421298e9c57ef2a2170db614f56f8833e",
+      "candidate_sha256": "59de81801515a79dd095fc93441f23a95a902584be1037d6f6ebb490368d00d3",
+      "digest_occurrences_changed": 56,
+      "all_non_digest_contract_bytes_held": true
+    }
+  ],
+  "source_or_contract_edits_applied": false,
+  "recommendation": "Root review the four functional-source/note scope assessments before applying the exact17-path source-digest candidate. Every gate/control/event/condition/status/limit is held; this is current reviewed provenance, not new physical feasibility or gameplay acceptance. No blind broad rehash.",
+  "validation": "The exact combined2566 source passed all BAP tests in443.791s. Full ./... plus targeted dependency retry still reports this single contract-fingerprint test failure. After accepted metadata refresh, rerun missiondoors only; do not repeat unchanged passing packages."
+}

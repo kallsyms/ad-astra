@@ -1,0 +1,21 @@
+{
+  "time": 1793412970.6167915,
+  "command": [
+    "docker",
+    "exec",
+    "-e",
+    "DISPLAY=:99",
+    "-e",
+    "XDG_CONFIG_HOME=/run/client",
+    "-e",
+    "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+    "-e",
+    "PYTHONPATH=/run/evidence/count-run007/source:/run/tools",
+    "-e",
+    "QT_QPA_PLATFORM_PLUGIN_PATH=/usr/plugins/platforms",
+    "d1-visual-semantics-objective-count001-client"
+  ],
+  "stdout": "{\"status\": \"all output roots create+append and imports ready\", \"roots\": [\"/run/evidence/count-run007\", \"/run/evidence/count-run007/client\", \"/run/evidence/count-run007/native\", \"/run/evidence/count-run007/preflight\", \"/run/server/visual-probe-objective-count\", \"/run/evidence/client\"]}\n",
+  "stderr": "",
+  "exit": 0
+}

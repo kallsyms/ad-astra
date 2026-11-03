@@ -1,0 +1,205 @@
+{
+  "review_id": "root-actors-player-reference-operation001",
+  "reviewer": "root",
+  "lane": "actors",
+  "case_ids": [
+    "actors::go.bap.PlayerSensorReferenceFilterPredicate.Operation"
+  ],
+  "covered_source_ids": [
+    "sym_46b097a76c15b518c070faf4"
+  ],
+  "status": "verified-causal",
+  "acceptance_scope": "At the qualified Lair console, fixed owned Player reference with Include0\u2192Exclude1\u2192Include0 makes Deploy Ghost present\u2192absent\u2192present. This is the single-reference predicate Operation field; prior all-player predicate and Player-reference tests remain separate.",
+  "evidence": [
+    "actors/player-reference-operation-root-independent-review001.json",
+    "actors/player-reference-operation-result001.json",
+    "actors/player-reference-operation-plan001.json"
+  ],
+  "independent_review": [
+    "Root viewed all three full original PNGs. Deploy Ghost disappears only in Exclude and returns in Include; particles and animated Level Up artwork are excluded.",
+    "Root independently decoded all eleven original F33 records with pristine schema80800750 and checked exact consumed bits/padding. Setup1096/control1147/Exclude1154/Include1162 contain163bits, original cleanup1169 has73bits. Only bits106/107 change; owned reference and Hash remain unchanged. Control/restoration are byte-identical, and cleanup equals the original authored filter.",
+    "Root scanned all eleven target F4/F12 publications; none occurs during the measured interval. The published field is supported by actual recipient application, not merely server intent.",
+    "Root independently compared23 native observation sets and their paired before/after samples: same PID46/start473085105, guardian49fb82d4, character200000000ef35ec8, Current152, pose, console/filter binding and player token cache. Operation cache0/1/0 with owned4786c0e0:12:5 held; non-Operation words and both Include/authored cache restorations match.",
+    "Root checked phase-specific written receipts, source provenance hashes and private build13 receipt. Original Hash-then-owned-Include scaffold is disclosed setup, followed by authored cleanup.",
+    "Root rehashed all215 sealed bundle artifacts remotely and the selected local originals/state/receipt files. All four automatic teardown steps succeeded; owned containers and helpers stopped, baseline restored."
+  ],
+  "not_claimed": [
+    "No multiplayer recipient behavior, all predicate Operations, wildcard/complement meaning, interaction completion or subsequent mission progression.",
+    "No new acceptance of the shared Include/Exclude enum across other predicate classes; exact field/recipient only.",
+    "No test input pressed Square at the console. The prompt is the qualified visible output.",
+    "Neither Level Up artwork nor combat particles are controlled by this result."
+  ],
+  "archive": {
+    "host": "a3950x",
+    "root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/bundles/f33-player-reference-operation001-final001",
+    "manifest_sha256": "899d9dfbbf4837262c86e2bcdca3c1d89a8d28e4db9d63d47a5c41dbcb740d44",
+    "artifact_ledger_sha256": "8efbf532927bda1486bdc9890c79ad82832ddc39f5cf6a55750cd6e020adb0c5",
+    "verified_files": 215,
+    "verified_bytes": 34682678,
+    "local_verified_artifacts": 34
+  },
+  "root_native_review": {
+    "native_observations": 23,
+    "all_identity_pose_console_tokens_held": true,
+    "native_Operation": [
+      0,
+      1,
+      0
+    ],
+    "reference_held": [
+      1200013536,
+      12,
+      5
+    ],
+    "native_cache_restoration": true,
+    "all_F33_record_count": 11,
+    "held_F4_F12_record_count": 11,
+    "measured_frames": [
+      1096,
+      1147,
+      1154,
+      1162,
+      1169
+    ],
+    "record_bits": [
+      163,
+      163,
+      163,
+      163,
+      73
+    ],
+    "reset": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "changed_bits": [
+      106,
+      107
+    ],
+    "native_A": [
+      [
+        2,
+        [
+          [
+            {
+              "selector_present": true,
+              "handle": "80800952",
+              "fields": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 1
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": 474286653
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "selector_present": true,
+              "handle": "808005f2",
+              "fields": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 1
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": [
+                    {
+                      "offset": "0",
+                      "present": true,
+                      "value": 1200013536
+                    },
+                    {
+                      "offset": "4",
+                      "present": true,
+                      "value": 13
+                    },
+                    {
+                      "offset": "6",
+                      "present": true,
+                      "value": 32773
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        ]
+      ]
+    ],
+    "native_B": [
+      [
+        2,
+        [
+          [
+            {
+              "selector_present": true,
+              "handle": "80800952",
+              "fields": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 1
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": 474286653
+                }
+              ]
+            }
+          ],
+          [
+            {
+              "selector_present": true,
+              "handle": "808005f2",
+              "fields": [
+                {
+                  "offset": "0",
+                  "present": true,
+                  "value": 2
+                },
+                {
+                  "offset": "4",
+                  "present": true,
+                  "value": [
+                    {
+                      "offset": "0",
+                      "present": true,
+                      "value": 1200013536
+                    },
+                    {
+                      "offset": "4",
+                      "present": true,
+                      "value": 13
+                    },
+                    {
+                      "offset": "6",
+                      "present": true,
+                      "value": 32773
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        ]
+      ]
+    ],
+    "same_value_control_and_restoration_exact": true,
+    "authored_cleanup_exact": true,
+    "no_F4_F12_publication_during_measurement": true
+  },
+  "private_binary_sha256": "034ea798a1eca206ac0755d90418115bcf809eb705004574d3db90b8ae5166d0"
+}

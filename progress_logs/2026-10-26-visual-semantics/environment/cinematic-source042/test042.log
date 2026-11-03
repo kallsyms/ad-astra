@@ -1,0 +1,29 @@
+=== RUN   TestEnvironmentSource042ActualQueuedSequence
+--- PASS: TestEnvironmentSource042ActualQueuedSequence (1.50s)
+=== RUN   TestEnvironmentSource042FinalWriterGuards
+=== RUN   TestEnvironmentSource042FinalWriterGuards/owner
+=== RUN   TestEnvironmentSource042FinalWriterGuards/generation
+=== RUN   TestEnvironmentSource042FinalWriterGuards/current
+=== RUN   TestEnvironmentSource042FinalWriterGuards/goal
+=== RUN   TestEnvironmentSource042FinalWriterGuards/lifetime
+=== RUN   TestEnvironmentSource042FinalWriterGuards/movie
+=== RUN   TestEnvironmentSource042FinalWriterGuards/filter
+=== RUN   TestEnvironmentSource042FinalWriterGuards/deadline
+--- PASS: TestEnvironmentSource042FinalWriterGuards (1.39s)
+    --- PASS: TestEnvironmentSource042FinalWriterGuards/owner (0.21s)
+    --- PASS: TestEnvironmentSource042FinalWriterGuards/generation (0.23s)
+    --- PASS: TestEnvironmentSource042FinalWriterGuards/current (0.22s)
+    --- PASS: TestEnvironmentSource042FinalWriterGuards/goal (0.14s)
+    --- PASS: TestEnvironmentSource042FinalWriterGuards/lifetime (0.17s)
+    --- PASS: TestEnvironmentSource042FinalWriterGuards/movie (0.14s)
+    --- PASS: TestEnvironmentSource042FinalWriterGuards/filter (0.14s)
+    --- PASS: TestEnvironmentSource042FinalWriterGuards/deadline (0.14s)
+=== RUN   TestEnvironmentSource042PartialWriteBlocks
+--- PASS: TestEnvironmentSource042PartialWriteBlocks (0.14s)
+=== RUN   TestEnvironmentSource042ColdHullConstructor
+2026/11/01 01:00:43 INFO mission instance created instance_id=the-dreadnaught-d1840aa8a1fc02b6e310cb1ece353433 owner=rpcn-3cb84fae7d2392a05be8840557bbcb3b/character-200000000ef38648
+    environment_source042_test.go:314: destination observation before publication
+--- FAIL: TestEnvironmentSource042ColdHullConstructor (0.24s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	3.735s
+FAIL

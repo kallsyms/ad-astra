@@ -1,0 +1,84 @@
+"""Close only owned203 setup run; preserve all original evidence."""
+from pathlib import Path
+import hashlib
+import json
+import shutil
+import sqlite3
+import subprocess
+import time
+
+BASE = Path('/home/nickgregory/d1-visual-semantics-20261026/environment/nvidia-cold013')
+ROOT = Path('/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-runtime027')
+sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+preparation = json.loads((ROOT / 'setup/preparation.json').read_text())
+journal = Path(preparation['journal'])
+prefix = journal.read_bytes()[:preparation['journal_prefix_bytes']]
+assert hashlib.sha256(prefix).hexdigest() == preparation['journal_prefix_sha256']
+suffix = journal.read_bytes()[preparation['journal_prefix_bytes']:]
+assert not (ROOT / 'server/probe-receipts-suffix.jsonl').exists()
+(ROOT / 'server/probe-receipts-suffix.jsonl').write_bytes(suffix)
+for line in suffix.splitlines():
+    assert json.loads(line)['case_id'].startswith('ENV-CINE203-006-')
+frozen = journal.with_name('probe-receipts.frozen-before013.jsonl')
+assert sha(frozen) == preparation['journal_historical_backup_sha256']
+journal.chmod(preparation['journal_original_mode'])
+for name in ('environment-cinematic203-entry.json', 'environment-probe-request.json', 'environment-cinematic203-bindings.json'):
+    path = BASE / 'server' / name
+    if path.exists():
+        saved = ROOT / 'setup' / ('disabled-' + name)
+        assert not saved.exists()
+        shutil.copyfile(path, saved)
+        assert sha(path) == sha(saved)
+        path.unlink()
+for name in ('start-game.sh', 'start-server.sh'):
+    path = BASE / name
+    saved = ROOT / 'setup' / ('disabled-' + name)
+    assert not saved.exists()
+    shutil.copyfile(path, saved)
+    assert sha(path) == sha(saved)
+    path.unlink()
+shutil.copyfile(ROOT / 'setup/original-config.yml', BASE / 'client/rpcs3/config.yml')
+assert sha(BASE / 'client/rpcs3/config.yml') == preparation['original_config_sha256']
+assert sha(Path(preparation['source_master'])) == preparation['source_master_sha256']
+assert sha(BASE / 'server/source-master.sqlite') == preparation['old_Level2_master_unchanged_sha256']
+assert sha(Path('/home/nickgregory/d1-black-garden201-static-20261013-mars/native-earned-worshipper1/completed-weasel.sqlite')) == 'd1774151f7fa207378e056d8b988b9e3f0b56d06d5330e31a17719a1a3db4225'
+source = sqlite3.connect(BASE / 'server/cinematic203-runtime027.sqlite')
+closed = BASE / 'server/cinematic203-runtime027.closed.sqlite'
+assert not closed.exists()
+with sqlite3.connect(closed) as destination:
+    source.backup(destination)
+source.close()
+original = sqlite3.connect(f'file:{preparation["source_master"]}?mode=ro&immutable=1', uri=True)
+copy = sqlite3.connect(f'file:{closed}?mode=ro&immutable=1', uri=True)
+assert copy.execute('pragma integrity_check').fetchone()[0] == 'ok'
+assert not copy.execute('pragma foreign_key_check').fetchall()
+changes = []
+for (table,) in original.execute("select name from sqlite_master where type='table' order by name"):
+    quoted = '"' + table.replace('"', '""') + '"'
+    before = sorted(repr(tuple(row)) for row in original.execute('select * from ' + quoted))
+    after = sorted(repr(tuple(row)) for row in copy.execute('select * from ' + quoted))
+    if before != after:
+        changes.append({'table': table, 'before_rows': len(before), 'after_rows': len(after),
+                        'before_sha256': hashlib.sha256(repr(before).encode()).hexdigest(),
+                        'after_sha256': hashlib.sha256(repr(after).encode()).hexdigest()})
+copy.close()
+original.close()
+states = {}
+for name in ('d1-visual-semantics-environment-cold013-client', 'd1-visual-semantics-environment-cold013-server'):
+    state = json.loads(subprocess.check_output(['docker', 'inspect', name, '--format', '{{json .State}}'], text=True))
+    assert not state['Running'] and state['Pid'] == 0
+    states[name] = {'running': False, 'pid': 0, 'exit_code': state['ExitCode']}
+result = {
+    'status': 'closed owned203 lifetime; classify only from original block/trace/video' , 'time': time.time(),
+    'containers': states, 'journal_prefix_unchanged': True, 'journal_suffix_bytes': len(suffix),
+    'journal_permission_correction': 'Original restricted object retained immutably as frozen-before013; new operational inode began with exact frozen prefix. Actual serverUID append-open passed before native boot. No serverUID/source change.',
+    'source_DB_unchanged': True, 'config_restored': True,
+    'RPCN_sha256': sha(BASE / 'client/rpcs3/rpcn.yml'), 'disabled_private_entry_and_launchers': True,
+    'closed_DB': str(closed), 'closed_DB_sha256': sha(closed), 'DB_changed_tables': changes,
+    'integrity': 'ok', 'foreign_key_violations': 0,
+    'block_result': json.loads((ROOT / 'setup/block-result.json').read_text()),
+    'original_evidence': 'Full trace, raw receiver samples, original screenshots/video; no effect inferred here.',
+}
+with (ROOT / 'setup/closure.json').open('x') as output:
+    json.dump(result, output, indent=2)
+print(json.dumps(result))

@@ -1,0 +1,715 @@
+{
+  "scope": "Independent actual observerconn1 S7B byte equality to whole-write receipts; full resource framing, complete compact fields and padding; native lineage/differences. No controller or media hash.",
+  "fields": {
+    "blockingflags": {
+      "entries": [
+        {
+          "phase": "A",
+          "frame_order": 1252,
+          "conn_index": 1,
+          "context": 136,
+          "frame_time": 1793426842.831137,
+          "parent_sequence": 10,
+          "write_whole_completed_receipt": {
+            "at_unix_milli": 1793426842797,
+            "binary_sha256": "dffce503d6f414192c3794486d1cb3f405648d7a82bb6cb49884df274c3ed3ef",
+            "case_id": "blockingflags002-A",
+            "context": 136,
+            "payload_sha256": "3a7b69f914c5297a8b5df82f98bb4b9c19c5b0b636cf1deb07b8751699ac1cdf",
+            "session": "main-817d4871-8a90-4679-ad28-855b6569ad22",
+            "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+            "status": "whole_write_completed"
+          },
+          "decoded_original_full_compact": {
+            "character": 2305843009464524488,
+            "activity": 1,
+            "class": 0,
+            "display": {
+              "level": 2,
+              "light": 8,
+              "display": {
+                "fraction_bits": 1058028529,
+                "grimoire": 120,
+                "emblem": 826
+              }
+            },
+            "join": {
+              "policy": {
+                "PublicSlots": 5,
+                "FriendSlots": 5,
+                "Privacy": 0,
+                "BlockingFlags": 0
+              },
+              "Unknown04": 361050115,
+              "Unknown08": 1
+            },
+            "consumed_bits": 310,
+            "zero_padding_bits": 2
+          },
+          "decoded_final_delta": {
+            "character": null,
+            "activity": null,
+            "class": null,
+            "join": {
+              "policy": {
+                "PublicSlots": 5,
+                "FriendSlots": 5,
+                "Privacy": 0,
+                "BlockingFlags": 0
+              },
+              "Unknown04": 361050115,
+              "Unknown08": 1
+            },
+            "consumed_bits": 72,
+            "zero_padding_bits": 0
+          },
+          "native_policy_bytes": [
+            5,
+            5,
+            0,
+            0
+          ],
+          "native_started": 1793426843.046256,
+          "native_finished": 1793426843.1778176,
+          "original_native_read": {
+            "status": "observed",
+            "native": {
+              "manager": 1611415872,
+              "descriptor": 1611716008,
+              "descriptor_words": [
+                76904,
+                231,
+                48,
+                2155878416
+              ],
+              "descriptor_opaque_word": 2155878416,
+              "rows": 1611509320,
+              "stride": 48,
+              "count": 231,
+              "target_index": 1,
+              "observer_indices": [
+                0
+              ],
+              "row": 1611509368,
+              "target_key": "200000000ef35ec8",
+              "observer_key": "200000010ef35ec8",
+              "keys_sha256": "ca28fda89097fc1b7c15bb6fe94a95b1dee1aa203b1c7824db67208717efaa8c",
+              "row_hex": "200000000ef35ec80001000000000002000000083f103bf100000078033a000005050000158530030100000000000000",
+              "activity_raw": 1,
+              "class_raw": 0,
+              "level_raw": 2,
+              "light_raw": 8
+            },
+            "guest_read_bytes": 8200,
+            "limits": "Read-only received-cache candidate, not a tooltip or gameplay effect witness",
+            "started": 1793426843.046256,
+            "finished": 1793426843.1778176,
+            "pid": 43,
+            "start_ticks": 495911750,
+            "source_fixture_sha256": "b09177307189399419090e248a8a6fa2f97f675ec17bd81cde6e9227f066f587"
+          },
+          "actual_whole_P2_payload_hex": "00000001000000024000000007bad13f0000000a01000000033e3ace744000000007bad13f00000051a000000003dd689fc800000003bcd7b23000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001800080008000800080000e274e8af200000000ef35ec800000027900000000779af646000701c00000016000000233f103bf1c000003c60ceb858520cac29801e04e274e8af200000000ef35ec8000000090e1614832b0a600781"
+        },
+        {
+          "phase": "B",
+          "frame_order": 1289,
+          "conn_index": 1,
+          "context": 140,
+          "frame_time": 1793426857.1133482,
+          "parent_sequence": 11,
+          "write_whole_completed_receipt": {
+            "at_unix_milli": 1793426857065,
+            "binary_sha256": "dffce503d6f414192c3794486d1cb3f405648d7a82bb6cb49884df274c3ed3ef",
+            "case_id": "blockingflags002-B",
+            "context": 140,
+            "payload_sha256": "941df3dd9232ed56da1f45d8c6d398ae5e37ff3f5b3461bb97179c49c53f4245",
+            "session": "main-817d4871-8a90-4679-ad28-855b6569ad22",
+            "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+            "status": "whole_write_completed"
+          },
+          "decoded_original_full_compact": {
+            "character": 2305843009464524488,
+            "activity": 1,
+            "class": 0,
+            "display": {
+              "level": 2,
+              "light": 8,
+              "display": {
+                "fraction_bits": 1058028529,
+                "grimoire": 120,
+                "emblem": 826
+              }
+            },
+            "join": {
+              "policy": {
+                "PublicSlots": 5,
+                "FriendSlots": 5,
+                "Privacy": 0,
+                "BlockingFlags": 0
+              },
+              "Unknown04": 361050115,
+              "Unknown08": 1
+            },
+            "consumed_bits": 310,
+            "zero_padding_bits": 2
+          },
+          "decoded_final_delta": {
+            "character": null,
+            "activity": null,
+            "class": null,
+            "join": {
+              "policy": {
+                "PublicSlots": 5,
+                "FriendSlots": 5,
+                "Privacy": 0,
+                "BlockingFlags": 1
+              },
+              "Unknown04": 361050115,
+              "Unknown08": 1
+            },
+            "consumed_bits": 72,
+            "zero_padding_bits": 0
+          },
+          "native_policy_bytes": [
+            5,
+            5,
+            0,
+            1
+          ],
+          "native_started": 1793426857.2790592,
+          "native_finished": 1793426857.4093294,
+          "original_native_read": {
+            "status": "observed",
+            "native": {
+              "manager": 1611415872,
+              "descriptor": 1611716008,
+              "descriptor_words": [
+                76904,
+                231,
+                48,
+                2155878416
+              ],
+              "descriptor_opaque_word": 2155878416,
+              "rows": 1611509320,
+              "stride": 48,
+              "count": 231,
+              "target_index": 1,
+              "observer_indices": [
+                0
+              ],
+              "row": 1611509368,
+              "target_key": "200000000ef35ec8",
+              "observer_key": "200000010ef35ec8",
+              "keys_sha256": "ca28fda89097fc1b7c15bb6fe94a95b1dee1aa203b1c7824db67208717efaa8c",
+              "row_hex": "200000000ef35ec80001000000000002000000083f103bf100000078033a000005050001158530030100000000000000",
+              "activity_raw": 1,
+              "class_raw": 0,
+              "level_raw": 2,
+              "light_raw": 8
+            },
+            "guest_read_bytes": 8200,
+            "limits": "Read-only received-cache candidate, not a tooltip or gameplay effect witness",
+            "started": 1793426857.2790592,
+            "finished": 1793426857.4093294,
+            "pid": 43,
+            "start_ticks": 495911750,
+            "source_fixture_sha256": "b09177307189399419090e248a8a6fa2f97f675ec17bd81cde6e9227f066f587"
+          },
+          "actual_whole_P2_payload_hex": "00000001000000024000000007bad13f0000000b01000000033e3ace744000000007bad13f00000051a000000003dd689fc800000003bcd7b23000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001800080008000800080000e274e8af200000000ef35ec800000027900000000779af646000701c00000016000000233f103bf1c000003c60ceb858520cac29801e04e274e8af200000000ef35ec8000000090e1614872b0a600781"
+        },
+        {
+          "phase": "A2",
+          "frame_order": 1440,
+          "conn_index": 1,
+          "context": 154,
+          "frame_time": 1793426913.8106985,
+          "parent_sequence": 12,
+          "write_whole_completed_receipt": {
+            "at_unix_milli": 1793426913781,
+            "binary_sha256": "dffce503d6f414192c3794486d1cb3f405648d7a82bb6cb49884df274c3ed3ef",
+            "case_id": "blockingflags002-A2",
+            "context": 154,
+            "payload_sha256": "357326b4cd7ba2fc914f5215e8acf32e88dc71fd66f887019f2f94a4c4e59809",
+            "session": "main-817d4871-8a90-4679-ad28-855b6569ad22",
+            "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+            "status": "whole_write_completed"
+          },
+          "decoded_original_full_compact": {
+            "character": 2305843009464524488,
+            "activity": 1,
+            "class": 0,
+            "display": {
+              "level": 2,
+              "light": 8,
+              "display": {
+                "fraction_bits": 1058028529,
+                "grimoire": 120,
+                "emblem": 826
+              }
+            },
+            "join": {
+              "policy": {
+                "PublicSlots": 5,
+                "FriendSlots": 5,
+                "Privacy": 0,
+                "BlockingFlags": 0
+              },
+              "Unknown04": 361050115,
+              "Unknown08": 1
+            },
+            "consumed_bits": 310,
+            "zero_padding_bits": 2
+          },
+          "decoded_final_delta": {
+            "character": null,
+            "activity": null,
+            "class": null,
+            "join": {
+              "policy": {
+                "PublicSlots": 5,
+                "FriendSlots": 5,
+                "Privacy": 0,
+                "BlockingFlags": 0
+              },
+              "Unknown04": 361050115,
+              "Unknown08": 1
+            },
+            "consumed_bits": 72,
+            "zero_padding_bits": 0
+          },
+          "native_policy_bytes": [
+            5,
+            5,
+            0,
+            0
+          ],
+          "native_started": 1793426913.952275,
+          "native_finished": 1793426914.0915854,
+          "original_native_read": {
+            "status": "observed",
+            "native": {
+              "manager": 1611415872,
+              "descriptor": 1611716008,
+              "descriptor_words": [
+                76904,
+                231,
+                48,
+                2155878416
+              ],
+              "descriptor_opaque_word": 2155878416,
+              "rows": 1611509320,
+              "stride": 48,
+              "count": 231,
+              "target_index": 1,
+              "observer_indices": [
+                0
+              ],
+              "row": 1611509368,
+              "target_key": "200000000ef35ec8",
+              "observer_key": "200000010ef35ec8",
+              "keys_sha256": "ca28fda89097fc1b7c15bb6fe94a95b1dee1aa203b1c7824db67208717efaa8c",
+              "row_hex": "200000000ef35ec80001000000000002000000083f103bf100000078033a000005050000158530030100000000000000",
+              "activity_raw": 1,
+              "class_raw": 0,
+              "level_raw": 2,
+              "light_raw": 8
+            },
+            "guest_read_bytes": 8200,
+            "limits": "Read-only received-cache candidate, not a tooltip or gameplay effect witness",
+            "started": 1793426913.952275,
+            "finished": 1793426914.0915854,
+            "pid": 43,
+            "start_ticks": 495911750,
+            "source_fixture_sha256": "b09177307189399419090e248a8a6fa2f97f675ec17bd81cde6e9227f066f587"
+          },
+          "actual_whole_P2_payload_hex": "00000001000000024000000007bad13f0000000c01000000033e3ace744000000007bad13f00000051a000000003dd689fc800000003bcd7b23000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001800080008000800080000e274e8af200000000ef35ec800000027900000000779af646000701c00000016000000233f103bf1c000003c60ceb858520cac29801e04e274e8af200000000ef35ec8000000090e1614832b0a600781"
+        }
+      ],
+      "held_first_two_children_byte_exact": true,
+      "A2_all_children_equal_A": true,
+      "native_row_bytes": 48,
+      "native_changed_offsets": [
+        35
+      ],
+      "native_A2_byte_exact": true,
+      "native_lineage_held_keys": [
+        "manager",
+        "descriptor",
+        "descriptor_words",
+        "rows",
+        "stride",
+        "count",
+        "target_index",
+        "observer_indices",
+        "row",
+        "target_key",
+        "observer_key",
+        "keys_sha256",
+        "activity_raw",
+        "class_raw",
+        "level_raw",
+        "light_raw"
+      ],
+      "last_child_changed_bits": [
+        29
+      ]
+    },
+    "friendslots": {
+      "entries": [
+        {
+          "phase": "A",
+          "frame_order": 1520,
+          "conn_index": 1,
+          "context": 162,
+          "frame_time": 1793426943.0480883,
+          "parent_sequence": 13,
+          "write_whole_completed_receipt": {
+            "at_unix_milli": 1793426942979,
+            "binary_sha256": "dffce503d6f414192c3794486d1cb3f405648d7a82bb6cb49884df274c3ed3ef",
+            "case_id": "friendslots002-A",
+            "context": 162,
+            "payload_sha256": "a3d0fcd0beaa287313b301f4134e5162c21a87d30ea677e49e1c73d8effe0767",
+            "session": "main-817d4871-8a90-4679-ad28-855b6569ad22",
+            "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+            "status": "whole_write_completed"
+          },
+          "decoded_original_full_compact": {
+            "character": 2305843009464524488,
+            "activity": 1,
+            "class": 0,
+            "display": {
+              "level": 2,
+              "light": 8,
+              "display": {
+                "fraction_bits": 1058028529,
+                "grimoire": 120,
+                "emblem": 826
+              }
+            },
+            "join": {
+              "policy": {
+                "PublicSlots": 5,
+                "FriendSlots": 5,
+                "Privacy": 0,
+                "BlockingFlags": 0
+              },
+              "Unknown04": 361050115,
+              "Unknown08": 1
+            },
+            "consumed_bits": 310,
+            "zero_padding_bits": 2
+          },
+          "decoded_final_delta": {
+            "character": null,
+            "activity": null,
+            "class": null,
+            "join": {
+              "policy": {
+                "PublicSlots": 5,
+                "FriendSlots": 5,
+                "Privacy": 0,
+                "BlockingFlags": 0
+              },
+              "Unknown04": 361050115,
+              "Unknown08": 1
+            },
+            "consumed_bits": 72,
+            "zero_padding_bits": 0
+          },
+          "native_policy_bytes": [
+            5,
+            5,
+            0,
+            0
+          ],
+          "native_started": 1793426943.3553302,
+          "native_finished": 1793426943.4853914,
+          "original_native_read": {
+            "status": "observed",
+            "native": {
+              "manager": 1611415872,
+              "descriptor": 1611716008,
+              "descriptor_words": [
+                76904,
+                231,
+                48,
+                2155878416
+              ],
+              "descriptor_opaque_word": 2155878416,
+              "rows": 1611509320,
+              "stride": 48,
+              "count": 231,
+              "target_index": 1,
+              "observer_indices": [
+                0
+              ],
+              "row": 1611509368,
+              "target_key": "200000000ef35ec8",
+              "observer_key": "200000010ef35ec8",
+              "keys_sha256": "ca28fda89097fc1b7c15bb6fe94a95b1dee1aa203b1c7824db67208717efaa8c",
+              "row_hex": "200000000ef35ec80001000000000002000000083f103bf100000078033a000005050000158530030100000000000000",
+              "activity_raw": 1,
+              "class_raw": 0,
+              "level_raw": 2,
+              "light_raw": 8
+            },
+            "guest_read_bytes": 8200,
+            "limits": "Read-only received-cache candidate, not a tooltip or gameplay effect witness",
+            "started": 1793426943.3553302,
+            "finished": 1793426943.4853914,
+            "pid": 43,
+            "start_ticks": 495911750,
+            "source_fixture_sha256": "b09177307189399419090e248a8a6fa2f97f675ec17bd81cde6e9227f066f587"
+          },
+          "actual_whole_P2_payload_hex": "00000001000000024000000007bad13f0000000d01000000033e3ace744000000007bad13f00000051a000000003dd689fc800000003bcd7b23000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001800080008000800080000e274e8af200000000ef35ec800000027900000000779af646000701c00000016000000233f103bf1c000003c60ceb858520cac29801e04e274e8af200000000ef35ec8000000090e1614832b0a600781"
+        },
+        {
+          "phase": "B",
+          "frame_order": 1551,
+          "conn_index": 1,
+          "context": 164,
+          "frame_time": 1793426955.230446,
+          "parent_sequence": 14,
+          "write_whole_completed_receipt": {
+            "at_unix_milli": 1793426955190,
+            "binary_sha256": "dffce503d6f414192c3794486d1cb3f405648d7a82bb6cb49884df274c3ed3ef",
+            "case_id": "friendslots002-B",
+            "context": 164,
+            "payload_sha256": "462094706fc63798efd00e8c3b3612fde356d7664c8863cd0de0a14334151579",
+            "session": "main-817d4871-8a90-4679-ad28-855b6569ad22",
+            "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+            "status": "whole_write_completed"
+          },
+          "decoded_original_full_compact": {
+            "character": 2305843009464524488,
+            "activity": 1,
+            "class": 0,
+            "display": {
+              "level": 2,
+              "light": 8,
+              "display": {
+                "fraction_bits": 1058028529,
+                "grimoire": 120,
+                "emblem": 826
+              }
+            },
+            "join": {
+              "policy": {
+                "PublicSlots": 5,
+                "FriendSlots": 5,
+                "Privacy": 0,
+                "BlockingFlags": 0
+              },
+              "Unknown04": 361050115,
+              "Unknown08": 1
+            },
+            "consumed_bits": 310,
+            "zero_padding_bits": 2
+          },
+          "decoded_final_delta": {
+            "character": null,
+            "activity": null,
+            "class": null,
+            "join": {
+              "policy": {
+                "PublicSlots": 5,
+                "FriendSlots": 0,
+                "Privacy": 0,
+                "BlockingFlags": 0
+              },
+              "Unknown04": 361050115,
+              "Unknown08": 1
+            },
+            "consumed_bits": 72,
+            "zero_padding_bits": 0
+          },
+          "native_policy_bytes": [
+            5,
+            0,
+            0,
+            0
+          ],
+          "native_started": 1793426955.3724592,
+          "native_finished": 1793426955.5071757,
+          "original_native_read": {
+            "status": "observed",
+            "native": {
+              "manager": 1611415872,
+              "descriptor": 1611716008,
+              "descriptor_words": [
+                76904,
+                231,
+                48,
+                2155878416
+              ],
+              "descriptor_opaque_word": 2155878416,
+              "rows": 1611509320,
+              "stride": 48,
+              "count": 231,
+              "target_index": 1,
+              "observer_indices": [
+                0
+              ],
+              "row": 1611509368,
+              "target_key": "200000000ef35ec8",
+              "observer_key": "200000010ef35ec8",
+              "keys_sha256": "ca28fda89097fc1b7c15bb6fe94a95b1dee1aa203b1c7824db67208717efaa8c",
+              "row_hex": "200000000ef35ec80001000000000002000000083f103bf100000078033a000005000000158530030100000000000000",
+              "activity_raw": 1,
+              "class_raw": 0,
+              "level_raw": 2,
+              "light_raw": 8
+            },
+            "guest_read_bytes": 8200,
+            "limits": "Read-only received-cache candidate, not a tooltip or gameplay effect witness",
+            "started": 1793426955.3724592,
+            "finished": 1793426955.5071757,
+            "pid": 43,
+            "start_ticks": 495911750,
+            "source_fixture_sha256": "b09177307189399419090e248a8a6fa2f97f675ec17bd81cde6e9227f066f587"
+          },
+          "actual_whole_P2_payload_hex": "00000001000000024000000007bad13f0000000e01000000033e3ace744000000007bad13f00000051a000000003dd689fc800000003bcd7b23000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001800080008000800080000e274e8af200000000ef35ec800000027900000000779af646000701c00000016000000233f103bf1c000003c60ceb858520cac29801e04e274e8af200000000ef35ec8000000090e1600832b0a600781"
+        },
+        {
+          "phase": "A2",
+          "frame_order": 1683,
+          "conn_index": 1,
+          "context": 178,
+          "frame_time": 1793427003.5470686,
+          "parent_sequence": 15,
+          "write_whole_completed_receipt": {
+            "at_unix_milli": 1793427003491,
+            "binary_sha256": "dffce503d6f414192c3794486d1cb3f405648d7a82bb6cb49884df274c3ed3ef",
+            "case_id": "friendslots002-A2",
+            "context": 178,
+            "payload_sha256": "af4efcea126b5decea2844338639db64e051dc84ce66a7fa0e9921443cfd7696",
+            "session": "main-817d4871-8a90-4679-ad28-855b6569ad22",
+            "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+            "status": "whole_write_completed"
+          },
+          "decoded_original_full_compact": {
+            "character": 2305843009464524488,
+            "activity": 1,
+            "class": 0,
+            "display": {
+              "level": 2,
+              "light": 8,
+              "display": {
+                "fraction_bits": 1058028529,
+                "grimoire": 120,
+                "emblem": 826
+              }
+            },
+            "join": {
+              "policy": {
+                "PublicSlots": 5,
+                "FriendSlots": 5,
+                "Privacy": 0,
+                "BlockingFlags": 0
+              },
+              "Unknown04": 361050115,
+              "Unknown08": 1
+            },
+            "consumed_bits": 310,
+            "zero_padding_bits": 2
+          },
+          "decoded_final_delta": {
+            "character": null,
+            "activity": null,
+            "class": null,
+            "join": {
+              "policy": {
+                "PublicSlots": 5,
+                "FriendSlots": 5,
+                "Privacy": 0,
+                "BlockingFlags": 0
+              },
+              "Unknown04": 361050115,
+              "Unknown08": 1
+            },
+            "consumed_bits": 72,
+            "zero_padding_bits": 0
+          },
+          "native_policy_bytes": [
+            5,
+            5,
+            0,
+            0
+          ],
+          "native_started": 1793427003.7856956,
+          "native_finished": 1793427003.9221919,
+          "original_native_read": {
+            "status": "observed",
+            "native": {
+              "manager": 1611415872,
+              "descriptor": 1611716008,
+              "descriptor_words": [
+                76904,
+                231,
+                48,
+                2155878416
+              ],
+              "descriptor_opaque_word": 2155878416,
+              "rows": 1611509320,
+              "stride": 48,
+              "count": 231,
+              "target_index": 1,
+              "observer_indices": [
+                0
+              ],
+              "row": 1611509368,
+              "target_key": "200000000ef35ec8",
+              "observer_key": "200000010ef35ec8",
+              "keys_sha256": "ca28fda89097fc1b7c15bb6fe94a95b1dee1aa203b1c7824db67208717efaa8c",
+              "row_hex": "200000000ef35ec80001000000000002000000083f103bf100000078033a000005050000158530030100000000000000",
+              "activity_raw": 1,
+              "class_raw": 0,
+              "level_raw": 2,
+              "light_raw": 8
+            },
+            "guest_read_bytes": 8200,
+            "limits": "Read-only received-cache candidate, not a tooltip or gameplay effect witness",
+            "started": 1793427003.7856956,
+            "finished": 1793427003.9221919,
+            "pid": 43,
+            "start_ticks": 495911750,
+            "source_fixture_sha256": "b09177307189399419090e248a8a6fa2f97f675ec17bd81cde6e9227f066f587"
+          },
+          "actual_whole_P2_payload_hex": "00000001000000024000000007bad13f0000000f01000000033e3ace744000000007bad13f00000051a000000003dd689fc800000003bcd7b23000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001800080008000800080000e274e8af200000000ef35ec800000027900000000779af646000701c00000016000000233f103bf1c000003c60ceb858520cac29801e04e274e8af200000000ef35ec8000000090e1614832b0a600781"
+        }
+      ],
+      "held_first_two_children_byte_exact": true,
+      "A2_all_children_equal_A": true,
+      "native_row_bytes": 48,
+      "native_changed_offsets": [
+        33
+      ],
+      "native_A2_byte_exact": true,
+      "native_lineage_held_keys": [
+        "manager",
+        "descriptor",
+        "descriptor_words",
+        "rows",
+        "stride",
+        "count",
+        "target_index",
+        "observer_indices",
+        "row",
+        "target_key",
+        "observer_key",
+        "keys_sha256",
+        "activity_raw",
+        "class_raw",
+        "level_raw",
+        "light_raw"
+      ],
+      "last_child_changed_bits": [
+        19,
+        21
+      ]
+    }
+  },
+  "all_eight_native_lineage_held": true,
+  "static_native_source_fixture": "identity/remote-light006/received-cache-probe-source-fixture018.json",
+  "reader_derivative": "equipment/publicslots001/received-cache-derivative003.json"
+}

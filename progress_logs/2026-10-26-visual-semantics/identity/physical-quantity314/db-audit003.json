@@ -1,0 +1,173 @@
+{
+  "id": "physical-quantity314-closed-db-audit003",
+  "offline_only": true,
+  "databases": {
+    "donor": {
+      "path": "/tmp/d1-physical-quantity314/input/native4-earned-four.sqlite",
+      "bytes": 48336896,
+      "sha256": "5ced4bb7b19a06a1fe44bf5e71906d9c45b09dacea136572f0ef440554fe3f46",
+      "integrity": "ok",
+      "foreign_key_errors": 0
+    },
+    "ready": {
+      "path": "/tmp/d1-physical-quantity314/output001/ready-runtime.sqlite",
+      "bytes": 48336896,
+      "sha256": "c2d7283a59a72cb5cdb748e2d8233992d0663a7ffcb99a26c449802bd7f46706",
+      "integrity": "ok",
+      "foreign_key_errors": 0
+    },
+    "oracle": {
+      "path": "/tmp/d1-physical-quantity314/output001/oracle.sqlite",
+      "bytes": 48336896,
+      "sha256": "0804c8b34759ed019428e45f49d3c760555a4775e43db713575ded8e66407e55",
+      "integrity": "ok",
+      "foreign_key_errors": 0
+    }
+  },
+  "donor_to_ready": {
+    "changed_tables": [
+      {
+        "table": "character_equipment",
+        "before": 10,
+        "after": 55,
+        "removed": 0,
+        "added": 45
+      },
+      {
+        "table": "quest_fact_receipts",
+        "before": 2,
+        "after": 4,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "table": "schema_migrations",
+        "before": 19,
+        "after": 22,
+        "removed": 0,
+        "added": 3
+      }
+    ],
+    "added_tables": {
+      "game_participants": 0
+    }
+  },
+  "ready_to_oracle": {
+    "changed_tables": [
+      {
+        "table": "game_event_receipts",
+        "before": 37617,
+        "after": 37618,
+        "removed": 0,
+        "added": 1
+      },
+      {
+        "table": "game_events",
+        "before": 43627,
+        "after": 43628,
+        "removed": 0,
+        "added": 1
+      },
+      {
+        "table": "game_instances",
+        "before": 15,
+        "after": 16,
+        "removed": 0,
+        "added": 1
+      },
+      {
+        "table": "quest_fact_receipts",
+        "before": 4,
+        "after": 6,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "table": "quest_loot_allocations",
+        "before": 2,
+        "after": 3,
+        "removed": 0,
+        "added": 1
+      },
+      {
+        "table": "quest_loot_counters",
+        "before": 1,
+        "after": 1,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "table": "quest_loot_pickups",
+        "before": 1,
+        "after": 2,
+        "removed": 0,
+        "added": 1
+      },
+      {
+        "table": "quest_progress",
+        "before": 2,
+        "after": 2,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "table": "quest_progress_events",
+        "before": 3,
+        "after": 4,
+        "removed": 0,
+        "added": 1
+      }
+    ],
+    "added_tables": {}
+  },
+  "initial_quest": {
+    "key": "6f53ca7150de903c",
+    "character_id": "generated-destination:titan-light8",
+    "values": [
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "revision": 2,
+    "definition_sha256": "e9e92aac4cb9f0b01dc97f4cf59936d07b81f1fc7f35cd76a0c51b8b3f2f33d9"
+  },
+  "oracle_final_quest": {
+    "key": "6f53ca7150de903c",
+    "character_id": "generated-destination:titan-light8",
+    "values": [
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "revision": 3,
+    "definition_sha256": "e9e92aac4cb9f0b01dc97f4cf59936d07b81f1fc7f35cd76a0c51b8b3f2f33d9"
+  },
+  "fresh_binding": {
+    "quantity": 1,
+    "quest_key": "6f53ca7150de903c",
+    "policy_id": "scattered-pack-shiplinks-vandal",
+    "policy_version": "ps3-1.24-quest-progression-v1",
+    "sha256": "cbada22bf55ee2757b6589d4a8f5f516b75a620f3f480054228965b090480a11",
+    "pickup_receipt_present": true
+  },
+  "migration_disclosure": [
+    "20: new empty game_participants table.",
+    "21:45 slot rows index already equipped, unambiguous existing items; no inventory grant or move.",
+    "22:two occurrence aliases copy historical native-combat requests and decisions exactly; old rows retained."
+  ],
+  "invariants": [
+    "All original account/character/item/reference rows and earned quest4/revision2 held in runtime-ready DB.",
+    "Old allocation/pickup rows retained. New allocation3 exists only in disposable offline oracle; ready fixture counter remains pre-death.",
+    "No auth/provider/IP rewrite, fixture grant, counter edit, gameplay replay or native run occurred."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "status": "Minimal revised source staged; no test/build/runtime yet.",
+  "parent_source": "/home/nickgregory/d1-visual-semantics-20261026/equipment/channel-roster-source",
+  "parent_overlay_sha256": "4b64a6a15ff9a322194a1023d3c544a5834fe1894a7c14e44eb15059029f398a",
+  "private_source": "/home/nickgregory/d1-visual-semantics-20261026/equipment/channel-roster-white-source",
+  "incremental_changed_files": [
+    {
+      "file": "v2/internal/bap/testdata/visual_roster_channel_oracle.json",
+      "before_sha256": "6d2faf293c73146d924ce87564d2bc1d36239b7a93d62270205a1eb470d75877",
+      "after_sha256": "80eb4bb808bd7b1b21105c28753ba852b4f6bbc310d9e330f950faa0e9eb8fc4"
+    },
+    {
+      "file": "v2/internal/bap/visual_semantics_roster_channel_fixture.go",
+      "before_sha256": "e78f3359fb74d96a453701decf00d2ae259d44b2475a41c6e2b5d2c2c4055f23",
+      "after_sha256": "4749b11493f0c98e4b9989845f8583d434b55d434e4c0782052f44385b88f29e"
+    },
+    {
+      "file": "v2/internal/bap/visual_semantics_roster_channel_fixture_test.go",
+      "before_sha256": "982a27a4c327be9ecf937cb5870879d063a616d365fd3f375fcc573c053ba314",
+      "after_sha256": "f17ac77bc511aef05e799961d002d1f06ebaf8d2aaf1829f0ce89988b72f454b"
+    }
+  ],
+  "incremental_patch_sha256": "93fa8583bc6169796e602fd01300f8259be7df75917fa8ed21ff3e2d45f5902a",
+  "old_source_and_binary_preserved": true,
+  "setup_change": "Keep exact accepted white A; remove the 568 to 567 preparation. Only Channel0/1 swap during measurement; no role-effect prediction."
+}

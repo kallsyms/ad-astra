@@ -1,0 +1,119 @@
+{
+  "id": "actors::source.activity_variable_downstream_001",
+  "status": "bounded native consumers found; visible semantics unresolved; no runtime mutation",
+  "lease": "epyc2 read-only destiny/EBOOT.1.24.elf, flock query.lock, noanalysis, max-cpu 2; existing functions/refs only",
+  "analysis_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "runtime_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "representation_owner": "ENV.FIELD.ActivityVariableValue.Enum",
+  "source_ids": [
+    "sym_da055a855468b73d1282b1b1",
+    "sym_c20eb5858357d41b77636c10",
+    "sym_4dbb1ae6b35ebce9849ca8e8"
+  ],
+  "inputs": {
+    "captures/ps3/analysis/20261008-strike-inventory/activity-tier-consumer.json": "8cd8c222ef728dd101887d0b36a40a9b0530c74da35fda53e6e20f0db6117a5e",
+    "captures/ps3/analysis/20261008-strike-inventory/activity-variable-initializers.json": "51f7efb9158f1a4591e3edfd84aa2ed6e3ab80a0178989b3cfdfef10b7e85bec"
+  },
+  "tier": {
+    "key": "f3bc4081",
+    "global": "01c17970",
+    "getter": "00c16fb8",
+    "instruction_finding": "The getter defaults output to 0, looks up the key, and copies a signed byte for schema 8080443f without the integer branch\u2019s range check. The integer 80800007 branch accepts 0..2. Thus the enum value -1 is not proven to fall back to 0.",
+    "direct_call_sites": [
+      "0045b964",
+      "0045be6c"
+    ],
+    "first_existing_function": "0045b948",
+    "second_entry_from_instructions": "0045be50",
+    "downstream_finding": "Both direct callers run their curve-based adjustment only when Tier == 0 and a separate Boolean lookup succeeds/true. The first updates a player/resource scalar at +2678 via 0072a758 and another resolved object\u2019s scalar at +1c; both involve relative values read through +151c and tuning curves. The second also updates the resolved +1c scalar.",
+    "additional_boolean_key_global": "01addb18",
+    "resolved_object_path": "A value at player/resource +614 is tested/resolved through 009a7540 and 002a9830. No weapon, health, damage or ability meaning is assigned from the offset alone.",
+    "limits": [
+      "The current Ghidra project mis-models several ABI save helpers as non-returning, so the getter and some helper decompilations stop early. Independent LLVM instruction output preserves the actual getter and second caller; no analysis setting/function metadata was changed.",
+      "No independent visible name/unit/consumer is established for +2678 or resolved +1c. Equipment had no source-qualified identification of these offsets.",
+      "This is not a visual difficulty or aggression label and does not justify a Tier enum sweep."
+    ],
+    "loaded_record_class_join": {
+      "status": "bounded structural source correspondence, independently reviewed by identity/root",
+      "source": "progress_logs/2026-10-26-visual-semantics/identity/player-tier-cache-base-source-join.json",
+      "pool_manager": "01b29450",
+      "selected_sensed_builder": "00582010..0058202c: manager+4 storage plus handle.low16*0x2930; 0058203c reads selected record+151c",
+      "tier_iterated_records": "0045b9dc..0045b9e8 and0045bec4..0045bed4 initialize0011262c with the same manager;00724990 uses00112640 manager+4 storage/manager+8 stride and returns record base+index*stride",
+      "tier_cache_reads": [
+        "0045ba14",
+        "0045ba74",
+        "0045bf58"
+      ],
+      "meaning_limit": "Same loaded-record pool/class and +151c cache, whose sensed value corresponded to world effective rank in the held identity fixtures. The sensed builder selects one handle while Tier iterates records; no claim every iterated record is the owned player. No +2678/+1c meaning, complete damage formula or visual Tier causality is inferred.",
+      "source_sha256": "3b4baa002edd4e92e8f9c03870cd5c245cff9e5d2f9831b9abe0e9533200cd80"
+    }
+  },
+  "ai_aggression": {
+    "key": "65de5ea5",
+    "preimage": "ai_aggression_tier",
+    "global": "01c17974",
+    "initializer": "00c17050 writes the key; 002139dc converts package80804726 to runtime80804616.",
+    "bounded_findings": [
+      "Ghidra references to 01c17974 contain only the initializer WRITE at 00c17080.",
+      "A raw aligned-word scan found no lwz with displacement 7974 and only the known initializer lis of 65de. These scans are supporting, not complete call-graph proofs."
+    ],
+    "limits": [
+      "Indirect TOC/addressing, generic hash lookups, package expression/graph consumers and missing analysis references remain possible. No absence-of-gameplay-effect claim is made.",
+      "No passive/aggressive names, per-value meanings or owned-world contrast were invented."
+    ]
+  },
+  "safe_next_contrast": "None for these enums yet: identify the additional Boolean and actual scalar consumer first. The existing Refinery fixture may be reused only after a visible effect and safe one-variable control are grounded.",
+  "nas_artifacts": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/re/activity-enums001",
+  "artifacts": {
+    "refs-secondary-boolean-003.log": {
+      "bytes": 4627,
+      "sha256": "1dfeefa6f9cc043d7a3a1181744b1281923a1016560b765cdb488ce3752a5506"
+    },
+    "activity-getters-instructions-001.txt": {
+      "bytes": 113,
+      "sha256": "f38941fc835b6f211c6e5344fb45c99fca454f9de6db3f5ac9ba7774ed2d3105"
+    },
+    "decompile-tier-callers-001.log": {
+      "bytes": 8592,
+      "sha256": "78e361354d103a451c66ead99f3f5834e1d3d5ad6c2c47f45639c4de43a13c59"
+    },
+    "tier-second-callsite-instructions-001.txt": {
+      "bytes": 6088,
+      "sha256": "d9601029140bd3f116e850724c04a8b8c0f3ab8e29758201cd7fc4f4936f4ebe"
+    },
+    "decompile-context-003.log": {
+      "bytes": 5388,
+      "sha256": "cceeee8263f617ad2d7ba1592c7aeda63c2854c2ff5737b13147b81032a828b3"
+    },
+    "refs-tier-001.log": {
+      "bytes": 4945,
+      "sha256": "d872014d375237fe10218b5bc34e1c1a97597dd3ec04641911ae6686b6b143bb"
+    },
+    "activity-getters-instructions-002.txt": {
+      "bytes": 6364,
+      "sha256": "9f9e9622684c58b5692cc77bf51a36e3ae78b98b0d5dd104d1f2b2e6fca3eaf0"
+    },
+    "decompile-tier-inputs-001.log": {
+      "bytes": 5841,
+      "sha256": "1aad678450ca30de2461faddc8f712e225f4e3fdf1de49197a33898e5a91503c"
+    },
+    "refs-downstream-002.log": {
+      "bytes": 5149,
+      "sha256": "ef6f6ae04b57c6ccc713f87ffe4f26fec2550e0ea2490131566a0715e482aceb"
+    }
+  },
+  "new_native_trials": 0,
+  "type_consumer_obligations": 2,
+  "raw_domain_case_ids": [
+    "actors::enum.ActivityTier.-1",
+    "actors::enum.ActivityTier.0",
+    "actors::enum.ActivityTier.1",
+    "actors::enum.ActivityTier.2",
+    "actors::enum.AIAggression.-1",
+    "actors::enum.AIAggression.0",
+    "actors::enum.AIAggression.1",
+    "actors::enum.AIAggression.2"
+  ],
+  "per_value_visual_requirement": "None inferred: values are unnamed Enum integers, not named Go value constants. All eight raw domain candidates stay inventoried; no automatic visual sweep."
+}

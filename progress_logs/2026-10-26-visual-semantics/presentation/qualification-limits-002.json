@@ -1,0 +1,34 @@
+{
+  "status": "inconclusive",
+  "cases": [
+    {
+      "case_id": "P01-count-qualification-002",
+      "fields": [
+        "PlayerObjectiveState.Completed",
+        "PlayerObjectiveState.Required"
+      ],
+      "requested": "Completed2/Required5 with explicit ShowTimerfalse/paused Timer",
+      "observed": "Opening Restoration objective heading/description remains, no count widget; not an eligible count precondition.",
+      "next_fixture": "Actor-owned Devils Lair Refinery F32 3c3ec728:32:9, phase02.po_repel_fallen01 visibly0of3; owner retains control."
+    },
+    {
+      "case_id": "P03-respawnrestricted-Btrue-002",
+      "field": "HardWipeState.RespawnRestricted",
+      "requested": true,
+      "committed": false,
+      "actual_wire": "P03-unrestricted-policy-wire-002.json; native808004a4 offset0 raw0 in actualframes5448 and5595; no transmittedtrue in request window.",
+      "reason": "Managed unrestricted mission policy normalizes the field before write. No renderer/null-effect claim."
+    },
+    {
+      "case_id": "P02-rate-2-A-003",
+      "field": "ActivityTimerState.Rate",
+      "status": "rejected_after_pending",
+      "reason": "Activity retired to nativeOrbit for inactivity; expectedoldSession absent until deadline; no planned orwritten receipt forA. Rate2 series has no accepted A/B/A."
+    }
+  ],
+  "evidence": [
+    "presentation/qualification-attempts-receipts-002.jsonl",
+    "presentation/P03-unrestricted-policy-wire-002.json"
+  ],
+  "liveness_correction": "block-checkpoint.md plus required measured movement checkpoint gate in private request/rate runners; R1 alone insufficient."
+}

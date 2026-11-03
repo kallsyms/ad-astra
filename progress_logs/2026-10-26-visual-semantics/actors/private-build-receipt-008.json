@@ -1,0 +1,22 @@
+{
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "baseline_files_checked": 3489,
+  "baseline_changed": [
+    "v2/internal/bap/server.go"
+  ],
+  "baseline_missing": [],
+  "private_files_sha256": {
+    "v2/internal/bap/visual_semantics_encounter_fixture_test.go": "bfacde1fa52bbf5f25fb93edb27f165a5d5727ebb21dbbabb3d366f82c474c16",
+    "v2/internal/bap/visual_semantics_probe_fixture.go": "be4007c50e082dba9e601e874baec96dac4876d0910af55adf0a1955118519d6",
+    "v2/internal/bap/visual_semantics_actor_cold_fixture_test.go": "cef85495afb80650596cccbf5c5cac93bee73da2173afef38aaf12384c772f0a",
+    "v2/internal/bap/visual_semantics_encounter_fixture.go": "c457921af758fc6492d4438241243df578b36045b5a5b3b740a1d7d7d5f6b7ff",
+    "v2/internal/bap/visual_semantics_actor_cold_fixture.go": "d296f6d638958d17a5bca81fa972fd2b512a62e5e660f79aee417c580e87f3be",
+    "v2/internal/bap/visual_semantics_actor_restart_fixture_test.go": "80c9116b7c30e6f759ba807ed52b4882b47284f07b24aed548058f9c17d936fa",
+    "v2/internal/bap/visual_semantics_actor_restart_fixture.go": "be12de530f70f936a1dec726e9452568d5db635fc8ade1ff6b7bd667070bfac9"
+  },
+  "binary_sha256": "503f862fd7da3ac066a1bcf5acdd4693996753c25bec7782ea494eda28e9bc9d",
+  "focused_tests": "go test -p2 ./v2/internal/bap -run TestVisual(ActorRestart|Encounter) -count=1",
+  "focused_tests_passed": true,
+  "test_seconds": 1.241,
+  "constraints": "GOTOOLCHAIN=go1.26.3 GOMAXPROCS=2 -p2; no serving source/binary installed"
+}

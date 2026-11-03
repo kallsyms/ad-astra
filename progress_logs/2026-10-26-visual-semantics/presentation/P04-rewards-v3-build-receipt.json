@@ -1,0 +1,38 @@
+{
+  "source": "/tmp/d1-visual-semantics-20261026/presentation-rewards-v3-source",
+  "source_receipt_sha256": "4617b1ff83870b18e2f40032c70f21cef16d34f82c66f716a8d1daff454d0e46",
+  "GOMAXPROCS": "2",
+  "steps": [
+    {
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "TestVisual(Rewards|Results|Probe)|TestMissionRewardEncodingMatchesHardware|TestMissionCompletionPublishesCommittedRewardIdentities|TestMissionResultsCountdown",
+        "-count=1"
+      ],
+      "start_unix": 1793121768.6314807,
+      "end_unix": 1793121775.0414405,
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/home/nickgregory/d1-visual-semantics-20261026/presentation/bin/d1-v2-server-rewards003",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "start_unix": 1793121775.0415072,
+      "end_unix": 1793121791.3025093,
+      "exit_code": 0
+    }
+  ],
+  "status": "passed",
+  "binary_sha256": "125a7850d9f784f1d51c857be6950e83d2ef0aac3795a4ab4ec621e4c7982928"
+}

@@ -26,29 +26,16 @@ steps:
 
   - wait: 2.0
 
-  - stick:
-      stick: left
-      x: 0.85
-      y: -0.45
-      duration: 1.2
-
-  - stick:
-      stick: left
-      x: 0.00
-      y: 0.45
-      duration: 0.35
-
-  - wait: 0.25
-
-  - press:
-      button: cross
-      duration: 0.30
-
-  - wait: 0.25
-
-  - press:
-      button: cross
-      duration: 0.30
+  # Settled 1280x720 first-character card. Keep the initial center cursor in the
+  # search area while excluding the bright avatar; Cross follows two samples.
+  - click:
+      x: 850
+      y: 330
+      roi: "560,240,640,220"
+      tolerance: 25
+      samples: 2
+      max_steps: 12
+      click_duration: 0.12
 
   - wait_image:
       images:

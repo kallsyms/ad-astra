@@ -1,0 +1,113 @@
+{
+  "id": "checkpoint-refresh-369",
+  "created_utc": "2026-11-01T11:32:08.204900+00:00",
+  "prior_checkpoint": "infrastructure/checkpoint-refresh-363.json",
+  "root_result_reviews": 369,
+  "production_go_declarations": 8599,
+  "explicit_domain_cases": 3235,
+  "master_statuses": {
+    "verified-observational": 369,
+    "verified-causal": 251,
+    "not-run": 2593,
+    "inconclusive": 22
+  },
+  "source_inputs_stable_across_four_builders": 61,
+  "new_manifest_inputs_verified": 61,
+  "case_status_changes": [
+    {
+      "case_id": "actors::go.bap.PlayerSensorState.Team",
+      "before": "not-run",
+      "after": "verified-causal"
+    },
+    {
+      "case_id": "presentation::ParticipationMember.DisplayName",
+      "before": "inconclusive",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "presentation::PlayerSensorState.Team",
+      "before": "inconclusive",
+      "after": "verified-causal"
+    },
+    {
+      "case_id": "presentation::missionStats.Kills",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "presentation::missionStats.Precision",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "presentation::missionStats.Deaths",
+      "before": "not-run",
+      "after": "verified-observational"
+    }
+  ],
+  "all_prior_positive_cases_retained": true,
+  "new_or_removed_case_rows": 0,
+  "validation": "Four unchanged builders executed once each; stable input hashes verified before/after and against emitted manifest. No code tests rerun for data-only refresh. Prior checkpoint363 builder/parser tests remain unchanged-code evidence.",
+  "output_hashes": [
+    {
+      "path": "inventory/master-input-manifest.json",
+      "sha256": "5089792b1b9f09da050a81e41382f81a080767e84e09962c53ee9c07ee9fcd06",
+      "bytes": 10023
+    },
+    {
+      "path": "inventory/master-summary.json",
+      "sha256": "8010e5b9834857ce3ab49df89afceaec6ce7b6767140e3954e6078512a11f9c3",
+      "bytes": 32783
+    },
+    {
+      "path": "inventory/master-declarations.jsonl",
+      "sha256": "5528b15eea2fe76e3f4051368200ed41462724872ec5836663d1850cb2088141",
+      "bytes": 14732613
+    },
+    {
+      "path": "inventory/master-cases.jsonl",
+      "sha256": "b80e1e7b1d891d8479b37d6e7a3cc8d2b68b98a040ac20e211dceae53212384f",
+      "bytes": 8488967
+    },
+    {
+      "path": "inventory/remaining-trial-families.json",
+      "sha256": "344d4ee3ca5afe42a3ad15d2c594c7bafb3534daee1b8603161d8a1971d1850f",
+      "bytes": 420151
+    },
+    {
+      "path": "inventory/remaining-trial-summary.json",
+      "sha256": "012c69ca4669f9bb70554af9a5cff5993aa4e823e536149ad67200eff41516d1",
+      "bytes": 2985
+    },
+    {
+      "path": "inventory/next-consumer-queue.json",
+      "sha256": "d884e002510d26de77c06fac65bd447db5528cdfb073da84d428f7159f2debaf",
+      "bytes": 347168
+    },
+    {
+      "path": "inventory/remaining-native-consumers.json",
+      "sha256": "0d77f65de981451b490ea189b192175cae23ae60c61abfd9ffa9dd0ce03b1974",
+      "bytes": 595995
+    },
+    {
+      "path": "inventory/remaining-native-consumers.md",
+      "sha256": "34922c33410cc5d34bc577dc3659cfe9ec99730b6aef509a3f21d1b41032a8de",
+      "bytes": 5439
+    }
+  ],
+  "immutable_inputs": [
+    {
+      "path": "infrastructure/root-result-reviews-prefix-369.jsonl",
+      "sha256": "d07c54cef7c6a64e1fdbce552bef76819f884cb2337b1bc7154b0fbc4f3ca6ca"
+    },
+    {
+      "path": "infrastructure/master-input-manifest-369.json",
+      "sha256": "5089792b1b9f09da050a81e41382f81a080767e84e09962c53ee9c07ee9fcd06"
+    },
+    {
+      "path": "infrastructure/master-summary-369.json",
+      "sha256": "8010e5b9834857ce3ab49df89afceaec6ce7b6767140e3954e6078512a11f9c3"
+    }
+  ],
+  "scope": "These are scoped field witnesses, not completion of all8599 declarations. Source-only revision/filter findings remain unverified visually."
+}

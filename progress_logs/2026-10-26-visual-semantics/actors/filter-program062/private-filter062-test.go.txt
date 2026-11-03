@@ -1,0 +1,224 @@
+package bap
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"reflect"
+	"testing"
+	"time"
+)
+
+func filter062TestInput(t *testing.T) (visualSemanticsProbeRequest, visualProbeBaseline, filter062Snapshot) {
+	t.Helper()
+	player := initialPlayerSensorState(0x200000000ef35ec8)
+	player.LevelMetric, player.Team = 53.5, 2
+	player.ObjectTokens = []uint32{7, 9}
+	player.Adjustments = []PlayerAdjustment{{Unknown00: 7, Unknown04: 9}}
+	playerKey := StorySensorKey{Key: crotasEndCommonRegistry, Variant: 12, Index: 4}
+	lifetime := crotasEndPhaseLifetime(1)
+	core := &selectedAccountCore{Catalog: "crotas-end", Role: SelectedAccountPrimaryStream,
+		Story: &storyMissionState{Kind: "crotas-end"}, Published: true, ClientSceneInitialized: true,
+		PlayerCharacterKey: player.CharacterKey,
+		Admission:          &ActivityAdmissionLayout{Registry: crotasEndCommonRegistry, FirstPlayer: 4, PlayerSlots: 16, Lifetime: 3, Timer: 2, Scoreboard: 0, ExperienceIndex: -1, LifetimePhase: ActivityLifetimePlaying},
+		MissionAuthority: map[StorySensorKey]missionSensorState{
+			playerKey: missionPlayerState{player}, filter062Key: filter062Original(),
+			filter062HolderKey: HolderSensorState{Filter: SensorReference{Registry: filter062Key.Key, Family: 33, Index: 94}},
+			{Key: crotasEndCommonRegistry, Variant: 16, Index: 3}: lifetime,
+		}}
+	core.Join.Identity.CharacterKey = player.CharacterKey
+	core.PhaseScenes.occurrence = 2
+	activity := &activityInstance{kind: "crotas-end"}
+	session := &Session{id: "owned-inside-session", activity: activity, selectedCore: core, selectedCoreOwned: true,
+		resourceJoinGeneration: 7, restorationSocket: 1, outbound: make(chan outboundBatch, 2),
+		conn: &storyPartialWriteConn{}, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	current := bubbleReference{Ordinal: 0, Index: 0, Hash: 0xfb3eada3}
+	session.towerBubble.current = &current
+	activity.sockets[0] = session
+	snapshot, _, err := filter062Current(core, filter062Key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	blob, err := json.Marshal(snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseline := visualProbeBaseline{Session: session, Core: core, Activity: activity, Generation: 7, Occurrence: 2,
+		Current: current, Key: filter062Key, Domain: filter062Domain, State: blob}
+	request := visualSemanticsProbeRequest{CaseID: "filter062-test", BaselineID: "original", Action: "setup", Scope: "activity", Domain: filter062Domain,
+		Catalog: "crotas-end", Registry: filter062Key.Key, Family: 33, SensorName: "of_cleared",
+		ExpectedSessionID: session.id, Field: "/Predicates/1/Inside", Value: json.RawMessage("true"), DeadlineUnixMilli: time.Now().Add(3 * time.Second).UnixMilli()}
+	return request, baseline, snapshot
+}
+
+func TestFilter062DesiredRejectsOtherPredicatesAndSiblingChanges(t *testing.T) {
+	r, _, _ := filter062TestInput(t)
+	if got, err := filter062Desired(r, filter062Original()); err != nil || !reflect.DeepEqual(got, filter062Ready()) {
+		t.Fatal("disclosed Inside setup refused", err)
+	}
+	r.Action, r.Field = "publish", "/Predicates"
+	for _, value := range []string{
+		`[{"Operation":0},{"Operation":1,"Inside":true,"Volume":{"Registry":1147976686,"Family":58,"Index":7}}]`,
+		`[{"Operation":1,"Inside":true,"Volume":{"Registry":1147976686,"Family":58,"Index":7}},{"Operation":0}]`,
+	} {
+		r.Value = json.RawMessage(value)
+		if _, err := filter062Desired(r, filter062Ready()); err != nil {
+			t.Fatal("same exact leaves in a supported order refused", err)
+		}
+	}
+	for _, value := range []string{
+		`[{"Operation":0},{"Unknown00":0,"Hash":1}]`,
+		`[{"Operation":0},{"Operation":1,"Inside":false,"Volume":{"Registry":1147976686,"Family":58,"Index":7}}]`,
+		`[{"Operation":0},{"Operation":1,"Inside":true,"Volume":{"Registry":1147976686,"Family":58,"Index":8}}]`,
+		`[{"Operation":0},{"Operation":0}]`, `null`,
+	} {
+		r.Value = json.RawMessage(value)
+		if _, err := filter062Desired(r, filter062Ready()); err == nil {
+			t.Fatalf("unsupported predicate or changed held leaf accepted: %s", value)
+		}
+	}
+}
+
+type filter062Outcome struct {
+	result any
+	err    error
+}
+
+func filter062Start(t *testing.T, request visualSemanticsProbeRequest, baseline visualProbeBaseline) <-chan filter062Outcome {
+	t.Helper()
+	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{request.BaselineID: baseline}}
+	done := make(chan filter062Outcome, 1)
+	baseline.Activity.mu.Lock()
+	baseline.Session.mu.Lock()
+	go func() {
+		result, err := fixture.applyFilter062Locked(request, baseline.Activity, baseline.Session, baseline.Core, map[string]any{})
+		baseline.Activity.mu.Unlock()
+		done <- filter062Outcome{result, err}
+	}()
+	return done
+}
+
+func TestFilter062ActualWholeWriterSequence(t *testing.T) {
+	r, b, original := filter062TestInput(t)
+	// Warm the ordinary catalogue/projector before starting the finite requests.
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	warm := make(chan error, 1)
+	go func() {
+		warm <- b.Activity.projectStoryCommands(ctx, "filter062-warm", []storySensorCommand{
+			{Role: 1, Registry: filter062Key.Key, Name: "of_cleared", Family: 33, State: filter062Original()},
+		})
+	}()
+	if err := finishStoryBatch(b.Session, nextStoryBatch(t, ctx, b.Session)); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-warm; err != nil {
+		t.Fatal(err)
+	}
+	for index, step := range []struct {
+		action, field, value string
+	}{
+		{"setup", "/Predicates/1/Inside", "true"},
+		{"publish", "/Predicates", `[{"Operation":0},{"Operation":1,"Inside":true,"Volume":{"Registry":1147976686,"Family":58,"Index":7}}]`},
+		{"publish", "/Predicates", `[{"Operation":1,"Inside":true,"Volume":{"Registry":1147976686,"Family":58,"Index":7}},{"Operation":0}]`},
+		{"publish", "/Predicates", `[{"Operation":0},{"Operation":1,"Inside":true,"Volume":{"Registry":1147976686,"Family":58,"Index":7}}]`},
+		{"publish", "/Predicates/1/Operation", "0"},
+		{"publish", "/Predicates/1/Operation", "1"},
+		{"publish", "/Predicates/1/Volume", `{"Registry":2166136261,"Family":-1,"Index":-1}`},
+		{"publish", "/Predicates/1/Volume", `{"Registry":1147976686,"Family":58,"Index":7}`},
+		{"restore", "", ""},
+	} {
+		r.CaseID = fmt.Sprintf("filter062-writer-%d", index)
+		r.Action, r.Field, r.Value = step.action, step.field, json.RawMessage(step.value)
+		r.DeadlineUnixMilli = time.Now().Add(3 * time.Second).UnixMilli()
+		done := filter062Start(t, r, b)
+		batch := nextStoryBatch(t, ctx, b.Session)
+		rows := feedbackBatchRows(t, batch)
+		if len(rows) != 1 || rows[0].RowKind != SASensorAuthUpdate {
+			t.Fatal("not one complete S05")
+		}
+		parsed, err := parseSensorInitializationRecords(rows[0].Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		targets := 0
+		for _, record := range parsed.Records {
+			if record.Key == filter062Key {
+				targets++
+				if record.Bits != 132 {
+					t.Fatal("unexpected full F33 extent", record.Bits)
+				}
+			} else if record.Key.Variant != 15 {
+				t.Fatal("uncontrolled companion", record.Key)
+			}
+		}
+		if targets != 1 {
+			t.Fatal("missing or duplicate target")
+		}
+		if err := finishStoryBatch(b.Session, batch); err != nil {
+			t.Fatal(err)
+		}
+		got := <-done
+		if got.err != nil || !b.Activity.storyApplied["visual-probe/"+r.CaseID] {
+			t.Fatal("whole writer did not acknowledge", got.err)
+		}
+		current, _, err := filter062Current(b.Core, b.Key)
+		if err != nil || !reflect.DeepEqual(current.Retained, original.Retained) ||
+			!reflect.DeepEqual(current.Effective, original.Effective) ||
+			!reflect.DeepEqual(current.Holder, original.Holder) || !reflect.DeepEqual(current.Lifetime, original.Lifetime) {
+			t.Fatal("held complete authority changed", err)
+		}
+		t.Logf("FILTER062_WRITER step=%d action=%s field=%s body_hex=%s", index, r.Action, r.Field, hex.EncodeToString(rows[0].Body))
+	}
+	if !reflect.DeepEqual(b.Core.MissionAuthority[b.Key], filter062Original()) {
+		t.Fatal("authored filter not restored")
+	}
+}
+
+func TestFilter062ExpiredQueueCannotWriteOrRetry(t *testing.T) {
+	r, b, _ := filter062TestInput(t)
+	r.DeadlineUnixMilli = time.Now().Add(time.Second).UnixMilli()
+	done := filter062Start(t, r, b)
+	outer, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	var batch outboundBatch
+	select {
+	case batch = <-b.Session.outbound:
+	case outcome := <-done:
+		t.Fatal("did not reach delayed queue", outcome.err)
+	case <-outer.Done():
+		t.Fatal("did not queue")
+	}
+	timer := time.NewTimer(time.Until(time.UnixMilli(r.DeadlineUnixMilli)) + time.Millisecond)
+	defer timer.Stop()
+	<-timer.C
+	connection := b.Session.conn.(*storyPartialWriteConn)
+	if err := finishStoryBatch(b.Session, batch); !errors.Is(err, errStoryPublicationScope) {
+		t.Fatal("expired queued frame passed", err)
+	}
+	if outcome := <-done; outcome.err == nil || outcome.result == nil || connection.writes != 0 {
+		t.Fatal("expiry lost uncertainty or reached transport", outcome.err)
+	}
+	if err := b.Activity.projectStoryCommands(outer, "visual-probe/"+r.CaseID, nil); !errors.Is(err, errStoryPublicationScope) {
+		t.Fatal("expired frozen work revived", err)
+	}
+}
+
+func TestFilter062GuardRefusesOwnershipAndSiblingDrift(t *testing.T) {
+	for _, mutate := range []func(*visualProbeBaseline){
+		func(b *visualProbeBaseline) { b.Session.resourceJoinGeneration++ },
+		func(b *visualProbeBaseline) { b.Session.towerBubble.sensorEpoch++ },
+		func(b *visualProbeBaseline) { b.Session.towerBubble.current.Index = 8 },
+		func(b *visualProbeBaseline) { b.Core.MissionAuthority[filter062HolderKey] = HolderSensorState{} },
+		func(b *visualProbeBaseline) { b.Core.MissionAuthority[b.Key] = ObjectFilterState{} },
+	} {
+		r, b, before := filter062TestInput(t)
+		guard := &filter062Guard{Baseline: b, Before: before, After: before, Deadline: r.DeadlineUnixMilli}
+		mutate(&b)
+		if err := guard.validateStoryPublication(b.Session, b.Core); err == nil {
+			t.Fatal("ownership or held sibling drift passed")
+		}
+	}
+}

@@ -1,0 +1,69 @@
+{
+  "elf": {
+    "path": ".d1/ps3-capture/EBOOT.1.24.ca.elf",
+    "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json"
+  },
+  "source": "progress_logs/2026-09-26-guardian-city-generation.md#re-and-shared-codecs",
+  "current_source_files": {
+    "v2/internal/bap/actor_sensor_state.go": "8a532d57a4512ce27102b13f0d314586784f797588f74c022de099cbeb08b23b",
+    "v2/internal/bap/activity_admission_state.go": "bdae6ce7160e80d834399c81fe48987158ba88bf78b4676e94c1be83c3306858",
+    "tools/offline_actor_record.py": "bceb0c29f8efaac2b444706802db8c44244056dfec57103fd42b7d8d9eca04e1",
+    "tools/offline_schema_record.py": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb",
+    "tools/resolve_bap7b_descriptors.py": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5"
+  },
+  "native_spans": [
+    {
+      "role": "type38 decoder",
+      "address": "00e45744",
+      "bytes": 240,
+      "raw_hex": "7c0802a64825ca49f821ff51f80100c03ca0018f60df0000607e000063e4000038e000008105903c30a1008060a60000806800004b395a313c60018f30a1008163e4000038e0000060a600008063902c806300004b395a118881008088a1008163c300007c8407747ca507744b444af53061007863c400004b44477563c3000083a100784b394a71607c000063c300004b394a656066000063a3000063e400006385000038e000004b3959bd3061007c63c400004b4446cd63c3000083a1007c4b42a0a5607c000063c300004b42a0996066000063a3000063e400006385000038e000004b395981382100b04825c9b0",
+      "sha256": "caf137a1a75d9138a616862f27173687cf6fa65c7a62166748172ba08ecc4edc"
+    },
+    {
+      "role": "key schema registry getter",
+      "address": "00289f30",
+      "bytes": 220,
+      "raw_hex": "608700003c8001aa3cc001aa30a648b8890448b088e700002c080000408200ac3d00018f3d20018f3d40018f3d60018f810890488129904c81080000910648b880c900003d00018f3d20018f90c5000480ca90503d40018f80c6000090c5000880cb905480c6000090c5000c80c890583d00018f80c6000090c5001080c990443d20018f80c6000090c5001480ca905c3d40018f80c6000090c5001880c890403900000180c6000090c5001c80c9906080c6000090c5002080ca906480c6000090c50024990448b07ce40774788417647c85202e908300004e800020",
+      "sha256": "1a2789aa8b9f7d30e435e166d46d6bf7c2471068fcf779e05415605742a00701"
+    },
+    {
+      "role": "value schema registry getter",
+      "address": "00289ec4",
+      "bytes": 108,
+      "raw_hex": "608700003c8001aa3cc001aa30a648a08904489888e700042c0800004082003c3d00018f3d20018f3d40018f39600001810890308129903481080000910648a080c9000090c5000480ca903880c6000090c50008996448987ce40774788417647c85202e908300004e800020",
+      "sha256": "16701f4a4243ea7325059e17d8dadd5aa8a393572a000c4a01487d4eeea3bf2c"
+    },
+    {
+      "role": "selector storage",
+      "address": "0028a2a4",
+      "bytes": 48,
+      "raw_hex": "38c000009883000038e00000f8c30010f8c30018f8c30020f8c30028f8c30030f8c3003898a3000490e300084e800020",
+      "sha256": "cf4f84c4343020cbd71f6a9abfad4a887dd5873aab4ac5a330035daf56d791b3"
+    }
+  ],
+  "decoder_order": "00e45744 decodes both selector bytes first, stores them through 0028a2a4 at native command offsets 0 and 4, then resolves and decodes the selected key body through 00289f30 and the value body through 00289ec4.",
+  "registry_getter_shape": {
+    "key_cache": "01aa48b8; index from signed byte command+0",
+    "value_cache": "01aa48a0; index from signed byte command+4",
+    "key_global_pointer_slots": [
+      "018e9048",
+      "018e904c",
+      "018e9050",
+      "018e9054",
+      "018e9058",
+      "018e9044",
+      "018e905c",
+      "018e9040",
+      "018e9060",
+      "018e9064"
+    ],
+    "value_global_pointer_slots": [
+      "018e9030",
+      "018e9034",
+      "018e9038"
+    ]
+  },
+  "provenance_limit": "The exact index-to-handle mapping is reused from the retained native registry recovery, not inferred from Go payload values. The getter globals point into initialized native BSS; this offline run did not newly sample those runtime cache objects. Each selected body descriptor, including Pair capacity2 and vector capacity4, was independently resolved and decoded from the pristine ELF.",
+  "scope": "Structural format/forwarding only; gameplay command intent and target resolution are separate."
+}

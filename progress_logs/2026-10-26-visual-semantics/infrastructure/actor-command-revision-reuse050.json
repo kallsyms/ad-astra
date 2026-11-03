@@ -1,0 +1,236 @@
+{
+  "case_id": "actors::go.bap.ActorCommandChanges.Revision",
+  "owner_row": 18,
+  "source_id": "sym_78b9086c81baebd0623c085e",
+  "proposed_status": "verified-observational",
+  "proposed_scope": "In one owned Crota fixed-actor generation1/current32, actual committed F2 command revisions3/4/5/6 are received and consumed as the bound runtime appliedRevision at+118 while the corresponding one-Toggle programs skip/apply/restore the native named input. Canonical native equality comparison identifies this field as the program-update discriminator.",
+  "source_gate": {
+    "VA": "002571d0..002571ec",
+    "words": [
+      "807f00b0",
+      "809a0118",
+      "7c032000",
+      "41820080",
+      "807f00b4",
+      "907a0114",
+      "807f00b0",
+      "907a0118"
+    ],
+    "role": "Compare incoming authority+B0 with runtime+118; equality skips the reload branch. A changed value copies cursor+B4 to+114 and revision+B0 to+118 before native loader00287cb4."
+  },
+  "checks": [
+    {
+      "label": "off",
+      "frame": 1367,
+      "frame_ts": 1793566934.9834507,
+      "whole_packet_sha256": "8e673b27c9352ffcf161160800cde6c3e15529a2130f6c03cfeb24daffd56e94",
+      "sequence": 5390,
+      "decoded_complete97bit_authority": {
+        "authority_reset": false,
+        "authority_present": true,
+        "authority": {
+          "unknown_04": 0,
+          "unknown_05": 0,
+          "enabled": true,
+          "commands": {
+            "revision": 3,
+            "starting_cursor": 0,
+            "entries": [
+              {
+                "key_schema": "8080079f",
+                "value_schema": "808007b3",
+                "fields": {
+                  "unknown_00": 386070397,
+                  "unknown_04": false
+                },
+                "value_code": null
+              }
+            ]
+          }
+        },
+        "sensed_present": false
+      },
+      "native_applied_revision": 3,
+      "actual_named_input": false,
+      "actual_row41": false,
+      "native_read_start": 1793566935.1718438,
+      "native_read_end": 1793566935.1838198
+    },
+    {
+      "label": "skip",
+      "frame": 1368,
+      "frame_ts": 1793566935.2325523,
+      "whole_packet_sha256": "375fe8e1f440489b18d915370cf314f2613dc9e7fe55cc517d1a244c6e538cf0",
+      "sequence": 5393,
+      "decoded_complete97bit_authority": {
+        "authority_reset": false,
+        "authority_present": true,
+        "authority": {
+          "unknown_04": 0,
+          "unknown_05": 0,
+          "enabled": true,
+          "commands": {
+            "revision": 4,
+            "starting_cursor": 1,
+            "entries": [
+              {
+                "key_schema": "8080079f",
+                "value_schema": "808007b3",
+                "fields": {
+                  "unknown_00": 386070397,
+                  "unknown_04": true
+                },
+                "value_code": null
+              }
+            ]
+          }
+        },
+        "sensed_present": false
+      },
+      "native_applied_revision": 4,
+      "actual_named_input": false,
+      "actual_row41": false,
+      "native_read_start": 1793566935.4293041,
+      "native_read_end": 1793566935.441767
+    },
+    {
+      "label": "execute",
+      "frame": 1370,
+      "frame_ts": 1793566935.4836001,
+      "whole_packet_sha256": "b8f27050958af5fed36293efdbd3952c6be5a588394cf1929258868f8d0b139f",
+      "sequence": 5395,
+      "decoded_complete97bit_authority": {
+        "authority_reset": false,
+        "authority_present": true,
+        "authority": {
+          "unknown_04": 0,
+          "unknown_05": 0,
+          "enabled": true,
+          "commands": {
+            "revision": 5,
+            "starting_cursor": 0,
+            "entries": [
+              {
+                "key_schema": "8080079f",
+                "value_schema": "808007b3",
+                "fields": {
+                  "unknown_00": 386070397,
+                  "unknown_04": true
+                },
+                "value_code": null
+              }
+            ]
+          }
+        },
+        "sensed_present": false
+      },
+      "native_applied_revision": 5,
+      "actual_named_input": true,
+      "actual_row41": true,
+      "native_read_start": 1793566935.7166164,
+      "native_read_end": 1793566935.731214
+    },
+    {
+      "label": "restore",
+      "frame": 1374,
+      "frame_ts": 1793566935.9826362,
+      "whole_packet_sha256": "65e23bd39875b6404033ef393f6a5a2af29c73b1f0faf68cfc4f504233122ef8",
+      "sequence": 5400,
+      "decoded_complete97bit_authority": {
+        "authority_reset": false,
+        "authority_present": true,
+        "authority": {
+          "unknown_04": 0,
+          "unknown_05": 0,
+          "enabled": true,
+          "commands": {
+            "revision": 6,
+            "starting_cursor": 0,
+            "entries": [
+              {
+                "key_schema": "8080079f",
+                "value_schema": "808007b3",
+                "fields": {
+                  "unknown_00": 386070397,
+                  "unknown_04": true
+                },
+                "value_code": null
+              }
+            ]
+          }
+        },
+        "sensed_present": false
+      },
+      "native_applied_revision": 6,
+      "actual_named_input": true,
+      "actual_row41": true,
+      "native_read_start": 1793566936.1822288,
+      "native_read_end": 1793566936.1961536
+    }
+  ],
+  "canonical_source_spans_rechecked": 10,
+  "original_trace_reread_sha256": "f10d1e090c23d5cb397385ce40ac1a8ed9c0e7dc053a2807938bd3bb71aa8636",
+  "original_NAS_archive_reread_sha256": "706b9a4086b5a1f7005b226b86d24d258ca25f40f19fe2fe755f0ddad08ad938",
+  "sparse_generation_limit": "Original97-bit F2 delta omits generation; held generation1 is independently measured in the same native identity/allocation at all four endpoints, not supplied by a decoder default.",
+  "limits": [
+    "Observational native update-discriminator/consumed revision role; no independent sole-Revision causal/pixel claim.",
+    "Toggle state and supplied cursor cochange in earlier legs. No equal-revision changed-program control or general numeric order/wrap/replay semantics was tested.",
+    "Existing+114 progress correction078 retained; it is acknowledged end progress, not an immutable loaded starting cursor.",
+    "Existing owned-player100x assistance/restoration and quiet fixture remain disclosed in091; no raid progress/reward inheritance.",
+    "StartingCursor19 acceptance remains separate; Entries20, parent Commands, Enabled and other source IDs receive no new grade."
+  ],
+  "new_visual_experiments": 0,
+  "no_new_runtime_Go_source_inventory_ledger_or_aggregate_changes": true,
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/actual083/result.json",
+      "sha256": "55aabffa7c15f1ff99b86c417d07c192ce9dc4a188cffb9682c596daeb84dd9d",
+      "bytes": 42326
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/actual-proof091.json",
+      "sha256": "dcf6f3c5ebeed244aa6cc3cfa88878179354ffca012d54a50fdf8d83d61d9d73",
+      "bytes": 7803
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/source-plan003.json",
+      "sha256": "455b36ac4411053cf2b31a4b2083d9cc99489129dc5368478e3da5bff2ea6ffa",
+      "bytes": 11077
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/progress-correction078.json",
+      "sha256": "92582ebf3cee5710845cc5be9bb57c1cc1220e1adda9a700ee1449cb507d0300",
+      "bytes": 4919
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/starting-cursor001/archive090.json",
+      "sha256": "265245e7a4cfe1b7dd33388edd92fdfa5f1c23d98313e88b04f56134fa3f51da",
+      "bytes": 18818
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/starting-cursor-actual-review096.json",
+      "sha256": "453f012194c352e27e9f0cd1e37fa5bc23443dac2f61ce53ae23118f4beb4f71",
+      "bytes": 5746
+    },
+    {
+      "path": "tools/offline_actor_record.py",
+      "sha256": "bceb0c29f8efaac2b444706802db8c44244056dfec57103fd42b7d8d9eca04e1",
+      "bytes": 5979
+    },
+    {
+      "path": "tools/analyze_story_sensors.py",
+      "sha256": "61fd886edc3ba0b2d5abf249fda65b3b8a42287488fbb6872b4803985c2e01c7",
+      "bytes": 6680
+    },
+    {
+      "path": "v2/internal/bap/actor_sensor_state.go",
+      "sha256": "62f63a015ee89044f986db609d162c80171d25ce139d0b952cfafeda570c9c95",
+      "bytes": 10562
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/verify_actor_revision050.py",
+      "sha256": "96c3e839dbd0f479be5215bf5b6395d71de427f0360698a5a45763647a0194d9",
+      "bytes": 9003
+    }
+  ]
+}

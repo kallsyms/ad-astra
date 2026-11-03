@@ -1,0 +1,189 @@
+{
+  "checkpoint": 226,
+  "created_utc": "2026-10-29T01:48:32.266096+00:00",
+  "checkpoint_receipt": "infrastructure/checkpoint-refresh-226.json",
+  "priorities": "infrastructure/next-consumer-priorities-226.json",
+  "priorities_sha256": "978c0671447a55ba7a8a9ffb113200c9425b982d539bb42c7228d2ceda5f8610",
+  "human_summary": "infrastructure/next-consumer-priorities-226.md",
+  "counts": {
+    "root_review_outcomes": {
+      "verified-causal": 134,
+      "verified-observational": 66,
+      "inconclusive": 26
+    },
+    "explicit_cases": 3149,
+    "pending_eligible_case_rows": 580,
+    "planning_groups_not_trial_count": 354,
+    "scope": "Review totals and work registers only, not a global field completion percentage."
+  },
+  "exact_new_accepted": [
+    {
+      "root_review": 221,
+      "review_id": "root-actors-holder-filter001",
+      "source_id": "sym_4a1b39820240c564d3d27221",
+      "canonical_case_id": "actors::go.bap.HolderSensorState.Filter",
+      "status": "verified-causal",
+      "accepted_scope": "With empty explicit Targets and a held player filter selecting the owned guardian, the holder Filter reference produces Shielded; canonical null removes it, and the original reference restores it. Distinct holder recipient-selection control.",
+      "review_path": "actors/holder-filter-root-independent-review001.json",
+      "review_sha256": "c24263abfcc39cb82dda990628a847c05406b0b6a8c6cb3737f00f0230a63bcb",
+      "remaining_readers_values": [
+        "Nonempty Targets, other holder effects and arbitrary filter namespaces.",
+        "Shielded label only; damage immunity, strength, completion and rewards not qualified."
+      ]
+    },
+    {
+      "root_review": 222,
+      "review_id": "root-environment-lifetime-mapbubble001",
+      "source_id": "sym_4ab90e2da6aa1d8a5218cb9e",
+      "canonical_case_id": "environment::ENV.FIELD.ActivityLifetimeState.MapBubble",
+      "status": "verified-causal",
+      "accepted_scope": "In the living Refinery scene Current152/map19 with F34 restriction held true, lifetime MapBubble19\u219221\u219219 makes the restriction skull present\u2192absent\u2192present. The field selects the map to which this lifetime restriction applies in this concrete consumer.",
+      "review_path": "environment/lifetime-mapbubble-root-independent-review001.json",
+      "review_sha256": "a35724089486a5c5cc7c5d3a206479948a63841f5c9fc0671be8548848149567",
+      "remaining_readers_values": [
+        "Other lifetime map recipients/values, hot respawn, death/wipe policy and map21 traversal.",
+        "Actual wire sequences differ from prewriter receipt clocks; lighting/banner/DeployGhost changes remain unattributed."
+      ]
+    },
+    {
+      "root_review": 223,
+      "review_id": "root-actors-monitor-matched-count-reuse001",
+      "source_id": "sym_4384a78fa9b479c743210aac",
+      "canonical_case_id": "actors::go.bap.PlayerMonitorSense.MatchedCount",
+      "status": "verified-observational",
+      "accepted_scope": "Historical solo Warsat ring crossings report MatchedCount0/1/0/1 alongside independently visible GuardiansLinked0/1/0/1 and transmitting presentation. Association of the sensed matched-player count, not a HUD setter or proof this report drives that widget.",
+      "review_path": "actors/monitor-matched-count-root-independent-review001.json",
+      "review_sha256": "261f0216e4eb6afd3b4e12df6da53d418382812e12d3c2e99eba688797791748",
+      "remaining_readers_values": [
+        "AnyMatched/AllMatched, empty-filter and multiplayer distinctions.",
+        "No causal F28-to-HUD binding; negative Linked0 with MatchedCount1 remains."
+      ]
+    },
+    {
+      "root_review": 224,
+      "review_id": "root-environment-checkpoint-ordinal-reuse001",
+      "source_id": "sym_efc30e8c83fa40cb2cc3599d",
+      "canonical_case_id": "environment::ENV.FIELD.ActivityDescriptor.CheckpointOrdinal",
+      "status": "verified-observational",
+      "accepted_scope": "One disclosed offline Crota Resume4 save requests and retains checkpoint ordinal4; the returned descriptor and authored Council landing agree. Observational checkpoint/start-point association, not an isolated causal change or earned checkpoint pass.",
+      "review_path": "environment/checkpoint-ordinal-root-independent-review001.json",
+      "review_sha256": "cec2ba662d651323306d627d4641a91d4ffade71f329674106e6428df5f4f131",
+      "remaining_readers_values": [
+        "Other ordinals/missions, fresh/Restart behavior and independent descriptor scalar control.",
+        "Offline legal save disclosed; no earned checkpoint, adjacent descriptor or spawn-field promotion."
+      ]
+    },
+    {
+      "root_review": 225,
+      "review_id": "root-actors-holder-targets001",
+      "source_id": "sym_10c1fb22f4b4325ceedd90cb",
+      "canonical_case_id": "actors::go.bap.HolderSensorState.Targets",
+      "status": "verified-causal",
+      "accepted_scope": "With Holder.Filter held at canonical null, publishing the typed player target collection shows Shielded; removing that collection clears the label; restoring it restores the label. Sole Targets-union intervention, one owned player in the disclosed Crota checkpoint1 fixture.",
+      "review_path": "actors/holder-targets-root-independent-review001.json",
+      "review_sha256": "930077e00c31153af597a18d6104d2f1034fd01eb7695da7af80e8b6a3dd0dfc",
+      "remaining_readers_values": [
+        "Other target unions/holders/effects and independent AllPlayers membership semantics.",
+        "Shielded only; no damage-immunity, Filter/enum/count or parent promotion."
+      ]
+    },
+    {
+      "root_review": 226,
+      "review_id": "root-actors-effect-identifier001",
+      "source_id": "sym_cd32d024f5b951208bbf3374",
+      "canonical_case_id": "actors::go.bap.PlayerEffectFilterPredicate.Identifier",
+      "status": "verified-causal",
+      "accepted_scope": "With the original player/volume predicate prefix and a fixed appended Exclude predicate held, Identifier0\u2192e40065e2\u21920 changes the owned player Shielded label present\u2192absent\u2192present. Complete eligible component reads show e40065e2 present and0 absent throughout. One matching identifier selection effect, not an effect-activation or immunity setter.",
+      "review_path": "actors/effect-identifier-root-independent-review001.json",
+      "review_sha256": "8ccd99b42b4d196103426139929dbef525ff91c79a4238cee1b718b5032a2a93",
+      "remaining_readers_values": [
+        "Operation and other predicate domains, effect activation, damage immunity and every effect identifier.",
+        "Identifier matching only;17\u219216\u219217 eligible-chain change permitted, old74692c52 association retained; disappearing0d3c3fb0/source80aabb23 is separate."
+      ]
+    }
+  ],
+  "pending_work": [
+    {
+      "source_id": "sym_206a4c8ed8ec727b8fdd9182",
+      "symbol": "CinematicStopping",
+      "owner": "environment",
+      "state": "Existing203 earned019/HTTP021 qualification; native result pending."
+    },
+    {
+      "source_id": "sym_b51e7d18bd375d7b5ebc9366",
+      "symbol": "AccountCharacterLinks.ClanName",
+      "owner": "identity",
+      "state": "7950 solo source/writer/build ready; actual matching text pending."
+    },
+    {
+      "source_id": "sym_b21d9701b5371b6b564a717d",
+      "symbol": "AccountCharacterLinks.ClanTag",
+      "owner": "identity",
+      "state": "Same source builder, separate string/ordinary reselect; no pair assigned."
+    },
+    {
+      "source_id": "sym_f8ef09182b8231b9710aafbd",
+      "symbol": "LootSensorState.Enabled",
+      "owner": "presentation",
+      "state": "Private checks/native decode/HTTP/bootstrap/build4ae2b3ed passed; epcy235 runtime preparation only, positive source drop/pickup pending."
+    },
+    {
+      "source_id": "sym_f722c4cd8d543881bbb1a171",
+      "symbol": "PlayerEffectFilterPredicate.Operation",
+      "owner": "actors",
+      "state": "Separate build18 source/check candidate; only after presentation released sequential Go slot and equipment review. No result."
+    }
+  ],
+  "execution_snapshot": {
+    "basis": "Explicit latest owner/parent handoffs, not infrastructure runtime polling.",
+    "infrastructure": "Root222 MapBubble accepted, soleENVfield/source integrated; own7950/233 native/server/display stopped, GPU explicitly returned.206NAS originals sealed+hashverified. No Go/RE/runtime reservation.",
+    "actors": "225Targets/226Identifier accepted and integrated, stopped/restored; GPU handed to ENV. Effect Operation18 source/check/build candidate has next sequential Go slot after presentation explicit release; equipment review required.",
+    "environment": "203018/020 setup-only failures remain separate; earned019 build and tenant-projection/actualHTTP021 passed. Corrected022 native admission remains pending outcome, owner3950A after actors handback.",
+    "equipment": "Targets executor evidence closed; root225 exact actor owner links integrated. No new equipment runtime or Go reservation; Values actual-widget binding remains source-only.",
+    "presentation": "LastArray F35 Enabled focused/native proof/regression/projection/actualHTTP checks and build4ae2b3ed passed;2CPU slot released. Preparing owned epyc235/row4, no native result.",
+    "identity": "7950 solo ClanName/Tag uses row1 only after source/writer/build review; no row4 reuse or pair assigned. Actual visible strings pending."
+  },
+  "source_only_ownerteam": {
+    "path": "infrastructure/capture-ownerteam-existing-source-join001.json",
+    "sha256": "c890ad206cf499ed9e7f2f76046bce3b614a007897622fbef066054dd0196e8b",
+    "status": "source/native/full-packet association only; no timed visual completion bracket, no visual promotion."
+  },
+  "readiness_audit": {
+    "path": "infrastructure/readiness-281-audit-current.json",
+    "sha256": "346bd65cf79962822f3e49e6a2a5427bc891629e92b45983c57b82ca42623b15",
+    "remaining_truly_unplanned_in_former120": 0,
+    "source_scope_counts": {
+      "source_defined_native_control": 78,
+      "named_source_declaration": 201,
+      "unknown_offset_placeholder": 2
+    },
+    "scope_limit": "Source planning support/shared/content roles are reviewed-path descriptions, not global exclusions or visual passes."
+  },
+  "protected_dispositions": [
+    {
+      "review": 192,
+      "decision": "needs-more-evidence",
+      "canonical": "identity::identity.light",
+      "positive_root": 82,
+      "preserved_status": "verified-causal",
+      "remaining": "Remote correct-target tooltip unchanged under sole delivered Light42; cache/application unread. Prior ownP3 proof is not downgraded."
+    },
+    {
+      "review": 210,
+      "decision": "needs-more-evidence",
+      "canonical": "equipment::equipment.native.emblem.character_display_association",
+      "positive_root": 71,
+      "preserved_status": "verified-observational",
+      "remaining": "World display native/header association retained; no independent visible emblem scalar promotion."
+    }
+  ],
+  "immutable_prior_checkpoints": {
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-213.json": "51425bbe559c46c0f983c2e5933e03a49340f402207a048ee1e9413291996841",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-220.json": "9c03ad3d344679449e3b03b9408262d0219c8dc343df8c42550733651372d58b",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-213.jsonl": "fbf41eac64e59016e9857fa645d93548a000009153e5109508a821070465df4e",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-220.jsonl": "80be1d883bac0de5437c899d4d9c76f6428472a1fa1086561317bd71709f3c4d"
+  },
+  "Go_coordination": "Presentation LastArray slot explicitly released; actors build18 checks/build may take the sequential2CPU slot after exact equipment review. Infrastructure used local Python only.",
+  "runtime_controls_by_infrastructure": false,
+  "no_commit_or_push": true
+}

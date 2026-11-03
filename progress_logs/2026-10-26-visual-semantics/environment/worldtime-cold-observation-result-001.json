@@ -1,0 +1,103 @@
+{
+  "canonical_case_id": "environment::ENV.FIELD.GlobalActivityState.WorldServerTime",
+  "source_ids": [
+    "sym_84a28a5c78c27d1ccbdb05b4"
+  ],
+  "runtime_case_ids": {
+    "phase": "environment::runtime.WorldServerTime.cold_tower_phase.001",
+    "render": "environment::runtime.WorldServerTime.cold_tower_lighting_observation.001",
+    "failed_control": "environment::runtime.WorldServerTime.cold_tower_held_seed.001"
+  },
+  "root_review_status": "pending",
+  "classification": "source-consistent observational cold timestamp/phase and daylight correspondence; held-seed causal design failed",
+  "targets": {
+    "A1": 1793114254,
+    "B": 1793116054,
+    "A2": 1793114254
+  },
+  "period_seconds": 7200,
+  "paused": 0,
+  "opaque_context_selector": "80ca0afa; not assigned a tag/definition",
+  "native_timestamp_records": {
+    "A1": [
+      {
+        "frame": 175,
+        "timestamp": 1793114254,
+        "bits": 1888,
+        "body_sha256": "f8e0d909fe939d9e74954b60e61bc602f012133400234102d59af5166d205586"
+      },
+      {
+        "frame": 273,
+        "timestamp": 1793114254,
+        "bits": 1888,
+        "body_sha256": "f8e0d909fe939d9e74954b60e61bc602f012133400234102d59af5166d205586"
+      }
+    ],
+    "B": [
+      {
+        "frame": 119,
+        "timestamp": 1793116054,
+        "bits": 1888,
+        "body_sha256": "3860d06a08a47685e726f826f4d2912e2efc2a18ee1d3b5429bf6efe9b0b011a"
+      },
+      {
+        "frame": 216,
+        "timestamp": 1793116054,
+        "bits": 1888,
+        "body_sha256": "3860d06a08a47685e726f826f4d2912e2efc2a18ee1d3b5429bf6efe9b0b011a"
+      }
+    ],
+    "A2": [
+      {
+        "frame": 119,
+        "timestamp": 1793114254,
+        "bits": 1888,
+        "body_sha256": "f8e0d909fe939d9e74954b60e61bc602f012133400234102d59af5166d205586"
+      },
+      {
+        "frame": 211,
+        "timestamp": 1793114254,
+        "bits": 1888,
+        "body_sha256": "f8e0d909fe939d9e74954b60e61bc602f012133400234102d59af5166d205586"
+      }
+    ]
+  },
+  "normalized_phase_phase_minus_game_seconds_over_7200": {
+    "A1": [
+      0.647590483294593,
+      0.6475924372673034,
+      0.6475944283273485
+    ],
+    "B": [
+      0.8976058782471551
+    ],
+    "A2": [
+      0.6475158953666686,
+      0.6475178090731303,
+      0.6475197826491462
+    ]
+  },
+  "B_minus_A1_final": 0.2500114499198066,
+  "A2_minus_A1_final": -7.464567820225643e-05,
+  "A2_restore_residual_game_seconds": -0.5374488830562463,
+  "native_current_seeds": {
+    "A1": 3072576437,
+    "B": 994213552,
+    "A2": 981140430
+  },
+  "view_angles_equal": true,
+  "quaternions_equal": true,
+  "max_camera_position_distance_m": 1.3571579721688734e-05,
+  "observation": "Warm daylight/gold surfaces in A1; blue/starred sky, cooler surfaces and lit stair lamps in B; warm daylight/gold surfaces return in A2.",
+  "limits": [
+    "Three distinct native seeds, activity nonces/instance IDs and process/player owners. The predeclared held-seed causal daylight claim was abandoned.",
+    "A2 was separately root-approved as one observational restoration, with no seed matching, forcing, retry or additional offsets.",
+    "A1/A2 contain three untouched0/5/10-second views. B has one settled teardown view/native phase after the seed gate failed, not a completed held-seed time series.",
+    "Raw phase/view samples occur at different native game times; normalized phase accounts for native progression but constructor anchoring differs by about0.54 game-seconds on restoration.",
+    "No direct solar/material consumer, universal day/night period, independent seed effect, hot-update retiming or another activity is proved.",
+    "No guest memory writes; only the reviewed typed startup WorldServerTime scalar changed. Actual S01 bodies differ solely in its64-bit span.",
+    "Initial .25-stick preparation failed before pose journaling; retained failure receipt and initial read-only series remain separate from the successful .6-stick qualification."
+  ],
+  "source_and_runtime": "Frozen c3fa source plus reviewed3-file private overlay; binary58488626242a7ccd4debac3e05bd78cd46460321f103ed99ad96df775431385c; customRPCN34 fe2b034f\u2026a12a; exact existing US1.24 ELF/LLVM/Vulkan profile.",
+  "cleanup": "All owned RPCS3/server stopped; profile bytes, masterDB and original launchers unchanged/restored; private startup and old probe/time files absent."
+}

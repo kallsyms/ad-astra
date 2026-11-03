@@ -1,0 +1,9 @@
+# 2026-11-01 Qualified held-index baseline A
+
+The fixed-source ordinary Crota entrance now supplies the complete native prerequisite. One real owned self-rocket death leaves native F16 PhaseIndex0, the same entrance hash/Current16, typed `6fe14f01=true`, no avatar (`ffffffff`), false `0071aba4`, and no pending spawn request. All four source/identity/whole-map samples at4/10/16/20 seconds pass. The original10-second frame shows Guardian Down with the ordinary Respawn prompt; no automatic respawn occurs in this window.
+
+One ordinary Square after the measured window produces the real `player.respawned` journal receipt. The original32-second frame shows the playable first-person body again. Its fresh owned body read passes for the same character and Current16. Death1/kills0, entrance sceneEpoch1/observationEpoch0 and the activity connection remain stable. The023 checkpoint error and replacement connection do not recur, providing native validation for the separately tested024 hook fix.
+
+This is baseline A, with no PhaseIndex publication or causal grade. The later legal0→1 treatment must hold the entrance hash/map/spawn tuple, disclose its synthetic inconsistency, and join the actual whole-write, native index/request and original visible body outcome. It must not claim Abyss progression or numeric phase-array selection.
+
+[result025.json](result025.json) pins the compact safe native/journal/ammo/clip/closure proof and two original frames under `actual025`. Full hardware-bearing native receipts, session traces, DB and45-second recording remain private on NAS. One guarded ammo fill supported the ordinary rocket; there was no teleport, vitality/super, direct death, pose, sensor or mission-state write. Native50 was standard-stopped after real recovery and a fresh owned read; both exact containers are exited/PID0/OOMfalse. The252/row1 runtime is closed while the typed publisher is prepared offline.

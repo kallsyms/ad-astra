@@ -1,0 +1,40 @@
+{
+  "source": "/tmp/d1-visual-semantics-20261026/presentation-wipe-timer-source002",
+  "source_hashes": {
+    "v2/internal/bap/activity.go": "e450e249767027ee1ae0c81faad8bcb57e3f1b32494bfccf2c9c357293d5a097",
+    "v2/internal/bap/visual_semantics_probe_fixture.go": "fca0346eaed8755ff4c7ba255f15de4c85d050cbdb31bbb52833b059933cfe9f",
+    "v2/internal/bap/visual_semantics_wipe_timer_fixture.go": "53b151d34be45d99cbe02c1dc14b593b8b90def3bd16066e9349553c35b33892",
+    "v2/internal/bap/visual_semantics_wipe_timer_fixture_test.go": "fc80f0c7630f7e2f796fb9ad6b882476218c7c557a88c6b6317c2e999497a07d"
+  },
+  "GOMAXPROCS": 2,
+  "steps": [
+    {
+      "command": [
+        "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestVisual(Probe|Results|Rewards)|TestDevilsCheckpointNativeCountdownAndRelease|TestCheckpointSessionNativeFlowAndDeliveryRetry)",
+        "-count=1"
+      ],
+      "start_unix": 1793184687.069708,
+      "end_unix": 1793184691.5348868,
+      "exit_code": 1,
+      "outputs": {
+        "regression-build001-0.stdout.txt": {
+          "bytes": 1959,
+          "sha256": "8b2200e8df3f8b8ec2a4f7e510f68607311502e79ed9ec7b4cbaf822716ff702"
+        },
+        "regression-build001-0.stderr.txt": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    }
+  ],
+  "status": "failed",
+  "runtime_started": false,
+  "source_postcheck_unchanged": true
+}

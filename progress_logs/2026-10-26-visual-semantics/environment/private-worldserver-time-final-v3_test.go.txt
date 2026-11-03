@@ -1,0 +1,240 @@
+package bap
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"net"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func environmentTrialFixtureInput(t *testing.T) (SelectedAccountResponse, environmentTrialWorldTimeFixture) {
+	t.Helper()
+	data, err := os.ReadFile("/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/private-world-time/bit-controls.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var capture struct {
+		BodyHex string `json:"body_hex"`
+	}
+	if err := json.Unmarshal(data, &capture); err != nil {
+		t.Fatal(err)
+	}
+	body, err := hex.DecodeString(capture.BodyHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	response := NewSelectedAccountResponse([8]byte{1, 2, 3, 4, 5, 6, 7, 8}, SAGlobalActivityState, body)
+	token, baseline := sha256.Sum256(response.ServiceToken[:]), sha256.Sum256(body)
+	target := uint64(1780985994)
+	return response, environmentTrialWorldTimeFixture{
+		Case: "hardware-plus60", ServiceTokenSHA256: hex.EncodeToString(token[:]),
+		ExpectedActivityIndex: 1, ExpectedInsertionPoint: 24, ExpectedResourceChecksum: 0xdf967705,
+		ExpectedCachedWorldTime: 1780985934, ExpectedCachedBodySHA256: hex.EncodeToString(baseline[:]),
+		WorldServerTime: &target,
+	}
+}
+
+func environmentTrialFixtureBytes(t *testing.T, fixture environmentTrialWorldTimeFixture) []byte {
+	t.Helper()
+	data, err := json.Marshal(fixture)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
+}
+
+func environmentTrialAssertClockOnly(t *testing.T, original, changed []byte, expected uint64) {
+	t.Helper()
+	if len(original) != len(changed) {
+		t.Fatal("S01 extent changed")
+	}
+	different := false
+	for index := range original {
+		for shift := range 8 {
+			if (original[index]^changed[index])&(1<<(7-shift)) == 0 {
+				continue
+			}
+			bit := index*8 + shift
+			if bit < 1583 || bit >= 1647 {
+				t.Fatalf("changed unrelated golden fixture bit%d", bit)
+			}
+			different = true
+		}
+	}
+	if !different {
+		t.Fatal("timestamp did not change")
+	}
+	var actual uint64
+	for bit := 1583; bit < 1647; bit++ {
+		actual = actual<<1 | uint64((changed[bit/8]>>(7-bit%8))&1)
+	}
+	if actual != expected {
+		t.Fatalf("independent timestamp decode=%d want%d", actual, expected)
+	}
+}
+
+func TestEnvironmentTrialWorldTimeSingleFieldControl(t *testing.T) {
+	response, fixture := environmentTrialFixtureInput(t)
+	original := append([]byte(nil), response.Body...)
+	changed, err := environmentTrialApplyWorldTimeFixture(response, environmentTrialFixtureBytes(t, fixture))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(response.Body, original) {
+		t.Fatal("source cache changed")
+	}
+	environmentTrialAssertClockOnly(t, original, changed.Body, 1780985994)
+}
+
+func TestEnvironmentTrialWorldTimeRepeatedSerializationIsIdempotent(t *testing.T) {
+	response, fixture := environmentTrialFixtureInput(t)
+	data := environmentTrialFixtureBytes(t, fixture)
+	first, err := environmentTrialApplyWorldTimeFixture(response, data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := ParseSelectedAccountResponse(first.Marshal())
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := environmentTrialApplyWorldTimeFixture(parsed, data)
+	if err != nil || !bytes.Equal(first.Body, second.Body) {
+		t.Fatal("reparsed controlled value changed", err)
+	}
+	if !bytes.Equal(second.Marshal(), first.Marshal()) {
+		t.Fatal("ordinary model serialization changed controlled envelope")
+	}
+}
+
+func TestEnvironmentTrialWorldTimeRejectsSceneDrift(t *testing.T) {
+	response, fixture := environmentTrialFixtureInput(t)
+	fixture.ExpectedInsertionPoint = 16
+	if _, err := environmentTrialApplyWorldTimeFixture(response, environmentTrialFixtureBytes(t, fixture)); err == nil {
+		t.Fatal("scene drift accepted")
+	}
+}
+
+func TestEnvironmentTrialWorldTimeRejectsNonClockDrift(t *testing.T) {
+	response, fixture := environmentTrialFixtureInput(t)
+	state, err := ParseGlobalActivityState(response.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state.SpawnHash ^= 1
+	response.Body, err = state.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := environmentTrialApplyWorldTimeFixture(response, environmentTrialFixtureBytes(t, fixture)); err == nil {
+		t.Fatal("non-clock body change accepted")
+	}
+}
+
+func TestEnvironmentTrialWorldTimeRejectsUnexpectedTimestamp(t *testing.T) {
+	response, fixture := environmentTrialFixtureInput(t)
+	state, err := ParseGlobalActivityState(response.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state.WorldServerTime++
+	response.Body, err = state.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := environmentTrialApplyWorldTimeFixture(response, environmentTrialFixtureBytes(t, fixture)); err == nil {
+		t.Fatal("uncontrolled input time accepted")
+	}
+}
+
+func TestEnvironmentTrialWorldTimeDoesNotTouchAnotherStream(t *testing.T) {
+	response, fixture := environmentTrialFixtureInput(t)
+	response.ServiceToken[0]++
+	changed, err := environmentTrialApplyWorldTimeFixture(response, environmentTrialFixtureBytes(t, fixture))
+	if err != nil || !bytes.Equal(changed.Body, response.Body) {
+		t.Fatal("another stream changed", err)
+	}
+}
+
+func TestEnvironmentTrialWorldTimeRejectsUnknownFixtureField(t *testing.T) {
+	response, _ := environmentTrialFixtureInput(t)
+	if _, err := environmentTrialApplyWorldTimeFixture(response, []byte(`{"case":"bad","sunlight":1}`)); err == nil {
+		t.Fatal("unknown fixture field accepted")
+	}
+}
+
+type environmentTrialWriteConn struct {
+	net.Conn
+	bytes.Buffer
+}
+
+func (connection *environmentTrialWriteConn) Write(data []byte) (int, error) {
+	return connection.Buffer.Write(data)
+}
+func (connection *environmentTrialWriteConn) Read(data []byte) (int, error) {
+	return connection.Buffer.Read(data)
+}
+func (*environmentTrialWriteConn) SetWriteDeadline(time.Time) error { return nil }
+
+// Exercise the actual batch encoder, selected-row parse/re-Marshal, receipt
+// validation, final interception and successful transport writer.
+func TestEnvironmentTrialWorldTimeRealSelectedBatchWriter(t *testing.T) {
+	for _, stale := range []bool{false, true} {
+		name := "same-admission"
+		if stale {
+			name = "changed-current"
+		}
+		t.Run(name, func(t *testing.T) {
+			response, fixture := environmentTrialFixtureInput(t)
+			original := append([]byte(nil), response.Body...)
+			path := filepath.Join(t.TempDir(), "timestamp.json")
+			if err := os.WriteFile(path, environmentTrialFixtureBytes(t, fixture), 0600); err != nil {
+				t.Fatal(err)
+			}
+			oldPath := environmentTrialWorldTimeFixturePath
+			environmentTrialWorldTimeFixturePath = path
+			t.Cleanup(func() { environmentTrialWorldTimeFixturePath = oldPath })
+			core := &selectedAccountCore{Published: true, ClientSceneInitialized: true}
+			core.Globals.WorldServerTime = fixture.ExpectedCachedWorldTime
+			connection := &environmentTrialWriteConn{}
+			session := &Session{selectedCore: core, selectedCoreOwned: true, resourceJoinGeneration: 4, conn: connection,
+				serviceToken: response.ServiceToken, cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+			session.towerBubble.current = &bubbleReference{Index: 24, Ordinal: 24}
+			session.towerBubble.global = append([]byte(nil), original...)
+			baseline := visualProbeBaseline{Session: session, Core: core, Generation: 4, Current: *session.towerBubble.current}
+			response.missionPublication = &missionPublicationReceipt{core: core, generation: 4,
+				guards: []storyPublicationGuard{visualProbePublicationGuard{Baseline: baseline}}}
+			messages := selectedAccountResponseBatch([]SelectedAccountResponse{response})
+			before, err := ParseSelectedAccountResponse(messages[0].payload)
+			if err != nil || !bytes.Equal(before.Body, original) {
+				t.Fatal("batch/model stage intercepted before final writer", err)
+			}
+			if stale {
+				session.towerBubble.current.Index = 16
+			}
+			err = session.writeMessages(messages)
+			if stale {
+				if !errors.Is(err, errStoryPublicationScope) || connection.Len() != 0 {
+					t.Fatal("stale writer reached transport", err)
+				}
+				return
+			}
+			if err != nil || connection.Len() == 0 || !response.missionPublication.written.Load() {
+				t.Fatal("actual writer did not finish", err)
+			}
+			after, err := ParseSelectedAccountResponse(messages[0].payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			environmentTrialAssertClockOnly(t, original, after.Body, 1780985994)
+			if !bytes.Equal(session.towerBubble.global, original) || core.Globals.WorldServerTime != fixture.ExpectedCachedWorldTime {
+				t.Fatal("wire-only interception changed retained server baseline")
+			}
+		})
+	}
+}

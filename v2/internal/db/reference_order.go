@@ -39,6 +39,8 @@ WHERE character_inventory_state.next_item_order < ? RETURNING next_item_order`, 
 	return next - 1, err
 }
 
+// NextItemOrder reads the counter keyed by cid. The Store's account scope only
+// authorizes that character; counters are not shared across its account.
 func (s *Store) NextItemOrder(ctx context.Context, cid string) (int, error) {
 	var next int
 	err := s.db.QueryRowContext(ctx, `SELECT coalesce(s.next_item_order,0) FROM characters c

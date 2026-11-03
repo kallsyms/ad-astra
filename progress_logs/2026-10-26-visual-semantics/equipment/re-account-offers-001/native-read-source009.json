@@ -1,0 +1,42 @@
+{
+  "source_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "source_patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "runtime_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+  "prior_static": "progress_logs/account-offers-20260917-evidence/static.json",
+  "active_recipient": "active-recipient008.json",
+  "root": 28009040,
+  "account_pointer_offset": 8,
+  "decoded_offers_offset": 20352,
+  "count": 256,
+  "spans": [
+    {
+      "name": "context_setter",
+      "start": 12799644,
+      "hex": "9083000490a3000890c3000c90e3001491030010912300184e800020",
+      "sha256": "177260c75ac047d15b447438ad22194e638da3e91225d51ea6994b3a8ff16c8a"
+    },
+    {
+      "name": "offer_merge",
+      "start": 12955932,
+      "hex": "418600744b5707018083000080840140808400007c8903a64e9e04212c0300004182085480c30000634400002c0600004081084480a30004335a000188f94f807ca32814333900017ca520143084000878a500207c1a3000a0a500187ca507347cbf281478a5002098e500004180ffc848000804419a08009b4b0000480007f8419e004ca09d29a26363000063e500007c8407344bfffaa1a09d29a2",
+      "sha256": "85def019b4cd1f2ac1615a491a0b1971e53f33ea10a1d1093d0bb2caa369d613"
+    },
+    {
+      "name": "boolean_check",
+      "start": 12959340,
+      "hex": "7c0802a64813cbb5f821ff81f8010090609f00004bfd87fd7fe40734606500003860000028042000408000247c85201478840020888400047c8407743084fffe2c0400004082000838600001382100804813cbcc",
+      "sha256": "120ccf649134dd1e8c9f3715ced2530577e3921dd27d79377dba4fb9794c2392"
+    },
+    {
+      "name": "promotion_queue_getter",
+      "start": 7682376,
+      "hex": "3c8001b4386000003084a41088a400c02c0500004182000c30640007546300384e800020",
+      "sha256": "e0b3f84089688656e4b724d236cd5eafd55501553244171a3b863e40dab63adb"
+    }
+  ],
+  "limits": [
+    "Read-only finite context/account/status source; no calls or writes.",
+    "Queue fields diagnostic until an actual queued descriptor is observed.",
+    "All PINE ownership/code/root/array guards checked twice; no global scan."
+  ]
+}

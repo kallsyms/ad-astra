@@ -1,0 +1,66 @@
+{
+  "exact_rows": [
+    4,
+    31
+  ],
+  "root_reviews": [
+    "root-environment-batch006-4",
+    "root-environment-batch006-31"
+  ],
+  "inventory": "environment/inventory.json",
+  "before_sha256": "dce4dd72f70861be23ff077be45849f933fa4de28acdcdae08ed3823b004a314",
+  "after_sha256": "f739f127a6eb4414976425eea5a5651c3a07bddf49fa12237cb1f40a29de8893",
+  "prior_rows": {
+    "4": {
+      "id": "ENV.FIELD.GlobalActivityState.BubbleCount",
+      "source": "v2/internal/bap/global_activity_state.go",
+      "line": 118,
+      "type": "GlobalActivityState",
+      "field": "BubbleCount",
+      "go_type": "int32",
+      "group": "ENV-G03",
+      "disposition": "visual-candidate",
+      "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+      "encoding_units_null": "required biased s32; validated 0..64",
+      "claim": "Authored activity/bubble selection and initial insertion/spawn; content-dependent world or objective behavior.",
+      "experiment": "ENV-G03",
+      "runtime_status": "not-run",
+      "consumer_evidence": [
+        "notes/global-activity-state.md:104",
+        "native001d8470 validates count, accepts selector-1/0, rejects positive selectors",
+        "native00c3d6fc checkpoint ordinal resolution",
+        "v2/internal/bap/activity_global_definition.go:42"
+      ],
+      "ast_id": "sym_bd18c2ff59bb18fbadf974d7"
+    },
+    "31": {
+      "id": "ENV.FIELD.ActivityVariableValue.Enum",
+      "source": "v2/internal/bap/global_activity_state.go",
+      "line": 15,
+      "type": "ActivityVariableValue",
+      "field": "Enum",
+      "go_type": "int8",
+      "group": "ENV-G03",
+      "disposition": "visual-candidate",
+      "reason": "Semantic name or surrounding consumer can affect world/lifecycle/visual state; runtime verification still required.",
+      "encoding_units_null": "selected schema8080443f/80804616: u2,+1 bias, -1..2",
+      "claim": "Authored activity/bubble selection and initial insertion/spawn; content-dependent world or objective behavior.",
+      "experiment": "ENV-G03",
+      "runtime_status": "not-run",
+      "consumer_evidence": [
+        "notes/global-activity-state.md:104",
+        "native001d8470 validates count, accepts selector-1/0, rejects positive selectors",
+        "native00c3d6fc checkpoint ordinal resolution",
+        "v2/internal/bap/activity_global_definition.go:42"
+      ],
+      "shared_owner": "actors owns separate Tier/AIAggression native per-value behavior; this row owns encoding",
+      "ast_id": "sym_da055a855468b73d1282b1b1"
+    }
+  },
+  "all_siblings_and_sections_deep_equal": true,
+  "all_frozen_ids_counts_and_runtime_statuses_held": true,
+  "approved_classification_change": "row4 only -> supporting-resource-validation",
+  "new_trials_or_visual_grades": 0,
+  "runtime_wrappers_changed": false,
+  "ownership_released": true
+}

@@ -1,0 +1,9 @@
+# PhaseIndex026 paired result — review proposal
+
+A025 held index0 after one ordinary selfrocket: actual typedkeytrue/no-avatar/predicatefalse persisted through20s, with GuardianDown/Respawn until ordinarySquare. B026 uses the exact preparedDB and repaired mission source with the reviewed dormant private typed file probe. After realdeath, one legal index0→1 request was written; all other F16 authority fields were held. This is deliberately synthetic entrance validation, not Abyss progression.
+
+Original S05 frame256 at1793572595.283964 decodes to the requested full341bit authority. Only native signed32offset4 differs from lastbefore (biased raw80000000→80000001). Actual resetheader remains true as in prior fullrecords; the receipt's re-encoding uses resetfalse and is not called original framing. Wholewriter receipt spans1793572595.282–.284.
+
+Before publication the exact logical player has no avatar, typed6fe14f01=true and0071aba4=false. Firstpost completes at1793572595.876205: index1/newavatar6efac72a, retained in all five postsamples. The new owned body/camera4 passes the independent reader. Original clipPTS3 shows GuardianDown; PTS8 shows the revive materialization/banner; the later original shows firstpersonGjall. NoSquare or other postdeathcontroller input occurred. The server stays on the same admission/sceneEpoch1/observationEpoch0 with death1/kills0 and noframeerror. No player.respawned mission event exists: the observed effect is native body recreation, not ordinary manualrespawn telemetry.
+
+Transient action52/kind3 is source-qualified but was not sampled. No numericphase-array, progression/rewards, unconditionalrespawn or otherF16field grade is proposed. The45s original clip is privateNAS; safe selected originals/native joins/writer receipt are pinned in result026.json. Both ownedcontainers/native are closed and252/row1 is released.

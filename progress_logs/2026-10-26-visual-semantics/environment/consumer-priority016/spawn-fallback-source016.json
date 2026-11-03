@@ -1,0 +1,132 @@
+{
+  "status": "CPU-only-source-followup-no-runtime-or-inventory-promotion",
+  "case_id": "environment::ENV.FIELD.ActivityLifetimeState.SpawnOverrideSlice",
+  "source_id": "sym_3f61b0d3b373e06869d07ac6",
+  "original_elf": {
+    "path": ".d1/ps3-capture/EBOOT.1.24.elf",
+    "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8"
+  },
+  "prior_qualified_boot_source": "spawn-slice-native-receipt.json",
+  "source_boundary": "Eight bounded original-byte spans match the exact signed-manifest boot ELF. This is static source evidence; no live memory sampling or fallback value is claimed.",
+  "spans": [
+    {
+      "role": "player_row_datum_to_fallback_argument",
+      "start": "003a9ab8",
+      "stop_exclusive": "003a9af8",
+      "bytes": 64,
+      "raw_hex": "8073000c7c9019d680b30008306101cc7c852014789e002063c400004bd8b6453c60811c83de004c3ba0000060639dc5838101c87fde07b42c1cffff906101d0",
+      "sha256": "f093fdb229b4d1228b5e8a8e5277f82bea95bb297ebc1d74f57ef828340d8490",
+      "boot_equal": true
+    },
+    {
+      "role": "player_data_accessor",
+      "start": "0071d75c",
+      "stop_exclusive": "0071d780",
+      "bytes": 36,
+      "raw_hex": "3c8001b35463043e1c63293080849450808400047c64181478630020306300504e800020",
+      "sha256": "efd8236ab5760b2c2d60eb0e0281d5e57c4bb1bab55bc9ffb5ff191a899ab9d1",
+      "boot_equal": true
+    },
+    {
+      "role": "F16_override_eligibility",
+      "start": "00c08540",
+      "stop_exclusive": "00c08590",
+      "bytes": 80,
+      "raw_hex": "80a305d090be0000806305d47c841810907f00002c0400004182002c807e00002c03ffff418200203ba000014800001863c300004b4be2753c60811c60639dc5907f000063a30000382100a0481904e0",
+      "sha256": "0e1c697e70bb266cd81aebdbf019bdf6265f593c49480e3bb6131a8b95663dac",
+      "boot_equal": true
+    },
+    {
+      "role": "select_override_or_player_fallback_and_named_group",
+      "start": "003a9bf8",
+      "stop_exclusive": "003a9c90",
+      "bytes": 152,
+      "raw_hex": "306101d4308101d04885e89d607f00002c1f0000418200304bda195160640000306101dc4bda40c980a101dc306101d8308101d490a101d84bd35e692c0300004082000c2c1f00004082001463c3000048373b1580630580906101d03c60811c83c101d03880000060639dc57c63f0102c0300004182010433e1020c83a101cc63e300004886c72d63e30000308101e093c101e04886ce79",
+      "sha256": "173c21d7b893b7a2e97bc3aeacfe7e50da98d53674506afd858c81b4fdb5c31d",
+      "boot_equal": true
+    },
+    {
+      "role": "named_group_fitness_and_safety",
+      "start": "003a9d04",
+      "stop_exclusive": "003a9d80",
+      "bytes": 124,
+      "raw_hex": "c02700144be6cd19ffc00890fc1ff0004cc113824186003c63030000308100d04bffef2d2c030000418200283061020c4886cebd388000107c4018ce62fe0000ffe0f0907c5109ce7c4418ce7c5209ce3061020c4886cbe54bffff4863dd00002c1d0000408200a062e400002c040000408200643fc0018a3be00000",
+      "sha256": "6157a35d08d704097369b6ab9b31bdaa638c5e15b5430676440892b73aeb9a2e",
+      "boot_equal": true
+    },
+    {
+      "role": "per_player_group_setter",
+      "start": "003a8740",
+      "stop_exclusive": "003a8770",
+      "bytes": 48,
+      "raw_hex": "7c0802a6489f02e1f821ff81f8010090609f00008063004c7c6307b448375001809f00009083058038210080489f031c",
+      "sha256": "b9ff6581cec64103feaaefcd24da14b7ee24a1f885f750d18cd82281042ed1ce",
+      "boot_equal": true
+    },
+    {
+      "role": "local_player_group_clear",
+      "start": "003abcf0",
+      "stop_exclusive": "003abd44",
+      "bytes": 84,
+      "raw_hex": "3c6001a257a404fe3063d72080a3000c7c8429d6806300087c6320147863002083a3004c7fbd07b463a3000048371a41607e000063a300004837d5c53c60811c889e05b960639dc52c040000907e058041820070",
+      "sha256": "d9a0f7066b4ad98f2d04b9c95938af2a6dc263379b53463c2edd66a28b5108b5",
+      "boot_equal": true
+    },
+    {
+      "role": "clear_direct_caller",
+      "start": "003961d8",
+      "stop_exclusive": "003961e8",
+      "bytes": 16,
+      "raw_hex": "809f0000306100709081007048015ae5",
+      "sha256": "4b8da9be7f64b57a2c1fc7568bb8cf0c989090146697f87568108c95b9ccdc11",
+      "boot_equal": true
+    }
+  ],
+  "exact_fallback": {
+    "identity_input": "003a9ad0 calls00135118 with the native player row;003a9adc loads that row+4c as the full player datum into r30. Existing P07 mapping joins a unique row to owned actor/full owner and selected character.",
+    "accessor": "0071d75c uses datum&ffff, multiplies by2930, reads table=read32(01b29450), data=read32(table+4), and returns data+(datum&ffff)*2930+50 modulo32.",
+    "fallback_word": "At003a9c44 r3=r30 datum;003a9c48 calls0071d75c;003a9c4c reads returned_pointer+580, equivalently data+(datum&ffff)*2930+5d0. It stores that group at stack+1d0.",
+    "eligibility": "00c0849c returns true only for explicit slice!=-1 and group!=811c9dc5.003a9c10..38 compares its full-slice output against Current through0014dce4/000dfa98. Absent or unequal override goes to per-player fallback; equal retains F16 group.",
+    "visible_consumer": "003a9c58 loads selected group; nonempty routes only its hash through00c16b04.003a9d08 fitness and003a9d24 safety precede point copy. A nonempty group with no accepted candidate suppresses generic fallback.",
+    "mutable_lifetime": "003a8764 writes this per-player+580 through script adapter002fbe70.003abd3c clears it to811c9dc5, reached via003961e4 from00333790. No assertion that every spawn clears it, or that a post-landing value equals the selection-time value.",
+    "guard_limit": "Accessor masks16bits and performs no full datum-generation check in this bounded span. A reader must join full datum to owned native player row and bracket owner/identity/root pointers; never assume camera index0 equals datum slot0."
+  },
+  "next_action": {
+    "kind": "read-only-prearmed-fallback-qualification-in-next-owned-GPU-lease",
+    "scene": "Ordinary Crota normal activity15/checkpoint4, Council phase4/map4/Current32, using accepted authored Council group73253222 and explicit slice32; no field contrast yet.",
+    "minimal_trace_sites": [
+      {
+        "pc": "003a9c00",
+        "meaning": "Before F16 helper: full native player datum r30; derive fallback address from exact accessor and read it. Capture owned player row/character/full owner and Current/F16 source identity."
+      },
+      {
+        "pc": "003a9c4c",
+        "meaning": "Only on fallback branch: r3 must equal derived player-data pointer; capture fallback+580 before native load."
+      },
+      {
+        "pc": "003a9c54",
+        "meaning": "Both paths join: stack[r1+1d0] is effective group. Record explicit F16 slice/group and Current branch inputs; preserve complete bounded trace ordering."
+      }
+    ],
+    "retention": "Use standard custom RPCS3 bounded native trace, prearmed before normal player selection; exact originals and no teleport/input/guest-state writes before landing. Record genuine owned landing and source/fixture/assistance disclosures. No unknown-group mutation.",
+    "stop_conditions": [
+      "No exact owned player/datum join or wrapped trace: qualify nothing.",
+      "Fallback equals explicit group or unbound group: no sensitive slice contrast.",
+      "Fallback empty: do not predict a particular landing; first establish the ordinary no-override safe consumer.",
+      "Known distinct fallback group must have registered authored candidates and ordinary safe landing evidence before a slice-only admission contrast."
+    ],
+    "conditional_sensitive_contrast": "If selection-time fallback is the already grounded Council group73253222 and Hall0c76999d remains safely registered, hold Hall group constant and compare slice32 / -1 /32 in separate cold admissions. Predicted effect: Hall / Council / Hall landing. Change only the F16 slice bits, preserve exact wire/native/full-owner joins and genuine original images. This is conditional on actual fallback evidence, not a claim it is currently Council."
+  },
+  "no_repeat_of_accepted_group_trial": true,
+  "new_experiments": 0,
+  "new_cases": 0,
+  "new_inventory_grade": false,
+  "boot_source": {
+    "host": "epyc2",
+    "path": "/home/nickgregory/d1-strikes-20261008/game/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.signon8443.signedmanifest.elf",
+    "sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "mode": "read-only ELF file bytes; no runtime access",
+    "all_eight_spans_equal": true,
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json"
+  }
+}

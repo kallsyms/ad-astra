@@ -38,7 +38,10 @@ type SensorIncidentContext struct {
 
 // CinematicIncident is80800792 (native80 bytes,422 wire bits). Unknown48 is
 // deliberately not an operation ID: started/ended/retired reports differ even
-// for the same cinematic activation. Unknown4C is a native float.
+// for the same cinematic activation. Emitter00580640 obtains it through
+// 0020fb58 and the separate sampled supplier001da668, not the F6 revision or
+// activation word. It does not authorize a command generation. Unknown4C is a
+// native float.
 type CinematicIncident struct {
 	SensorIncidentContext
 	Unknown48 int32

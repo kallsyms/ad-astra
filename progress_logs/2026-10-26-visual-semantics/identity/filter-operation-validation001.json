@@ -1,0 +1,107 @@
+{
+  "date": "2026-10-27",
+  "status": "Offline private adapter, actual-output decode, reader preflight and private build passed; native trial awaits coordinator review",
+  "canonical_cases": [
+    "actors::go.bap.PlayerFilterPredicate.Operation",
+    "actors::enum.ObjectFilterOperation.0",
+    "actors::enum.ObjectFilterOperation.1"
+  ],
+  "source_contract": "filter-operation-source-contract-plan001.json",
+  "source_delta": {
+    "local_diff": "filter-operation-private-delta001.diff",
+    "base_manifest_sha256": "d1d35c577bfb280f23a9ae1d60471016534519b542bd5be01084232310a23e6e",
+    "current_manifest_sha256": "2401f205ead4359976e7e2d17a6140d45417d62d9fab7875f5bfd563561f095a",
+    "base_files": 3498,
+    "current_files": 3500,
+    "modified": [
+      "v2/internal/bap/visual_semantics_probe_fixture.go"
+    ],
+    "added": [
+      "v2/internal/bap/visual_semantics_filter_operation_fixture.go",
+      "v2/internal/bap/visual_semantics_filter_operation_fixture_test.go"
+    ],
+    "all_source_files_unchanged_after_build": true,
+    "production_repository_source_changes": 0
+  },
+  "checks": {
+    "focused_tests": 4,
+    "test_log_sha256": "c1b027a1554954987651d00e3e2e479677e65c722ed12c597087cf80913ef26f",
+    "queued_scope_failure": "Actual queued writer refused changed admission generation and wrote no bytes; state already committed, non-nil error result retained. No retry. Outer inherited receipt class is publication_error_state_may_be_uncertain; this test exercises the underlying result, not filesystem receipt delivery.",
+    "actual_outgoing_native_decode": {
+      "records": 5,
+      "operations": [
+        0,
+        0,
+        1,
+        0,
+        null
+      ],
+      "sole_measured_bits": [
+        106,
+        107
+      ],
+      "scaffold_restore_exact": true,
+      "original_restore_bits": 73,
+      "full_Reset_framing": true,
+      "actual_s05_source": "Complete ordinary projectStoryCommands output, not copied retained bytes",
+      "native_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8"
+    },
+    "format_clean": true
+  },
+  "reader": {
+    "source": "filter-operation-readonly.py",
+    "sha256": "1419bd1494c587a8732749d9248e9b61aa99c49df37453dc1dad401591ee5864",
+    "native_binding_proof": "filter-operation-player-manager-source001.json",
+    "host_cases": 26,
+    "actual_runtime_image_container_cases": 27,
+    "container_uid_gid": [
+      1000,
+      1000
+    ],
+    "actual_owned_control_path_uid_gid": [
+      0,
+      0
+    ],
+    "actual_imports": [
+      "/run/tools",
+      "read_lair_player_tokens"
+    ],
+    "actual_owned_control_paths": [
+      "/run/evidence/probe",
+      "/run/evidence/filter-operation001"
+    ],
+    "actual_path_result": "Exclusive create, append, read, fsync and remove passed in same runtime image. Preexisting output, readonly parent, symlink parent and outside-root paths refused before native reads. Real dependency path refused missing tracked RPCS3 process.",
+    "limits": "Offline fixtures/imports/filesystem only; no live F33/cache/candidate or prompt result. No memory writes, native calls, controller input, GPU/profile mount, network or game boot."
+  },
+  "private_binary": {
+    "toolchain": "go1.26.3 linux/amd64",
+    "flags": "GOMAXPROCS=2; go build -p 2",
+    "sha256": "92bcab5a12b902a5fc1704f9a1025590b1a6515518c8bf015ffef6e61cf677bf",
+    "staged_path": "a3950x:/home/nickgregory/d1-visual-semantics-20261026/identity/bin/filter-operation001/d1-v2-server",
+    "serving_binary_replaced": false
+  },
+  "fixture": {
+    "path": "a3950x:/home/nickgregory/d1-visual-semantics-20261026/identity/server/filter-operation001/server.sqlite",
+    "sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab",
+    "same_schema_every_row_all_tables": 59,
+    "integrity": "ok",
+    "foreign_keys": [],
+    "original_preserved": "Actor original main file/zero-byte WAL/32768-byte SHM unchanged; no rollback journal or process open FD. Both lanes stopped during copy. Not a no-sidecar claim.",
+    "fixture_limit": "Legacy Level40/Light335 readiness only; no retail stat/earned/progression evidence. No account/profile/credential mutation."
+  },
+  "launcher": {
+    "staged_unactivated": "a3950x:/home/nickgregory/d1-visual-semantics-20261026/identity/start-server-filter-operation001.sh",
+    "sha256": "616adcb1212770573050a56d0eb6b5c549c8c95c550e67041938e9714e4b339a",
+    "original_sha256": "bd48d99d8efa4bfba869d58b7eba163913a2d229068d3e305c932f2defd6198f",
+    "new_trace_mkdir_fails_if_existing": true,
+    "seed": "none",
+    "actual_syntax_check": true,
+    "activated": false
+  },
+  "manifest": "filter-operation-validation-manifest001.json",
+  "manifest_sha256": "3b385032051e671f0e2e1fc615a7e7012f2cca679c9651ae7763cc93ca707cef",
+  "remote_artifact_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/",
+  "proposed_native_gate": "Ordinary own a3950xA/row1 Lair admission and same qualified route; original Hash-only native F33/F4/F12/candidate/selector readbacks plus readable Deploy Ghost first. Then disclosed Hash0+Player0 setup must preserve positive prompt and exact solo owner before any measured sole Operation0/1/0. Full captured original restoration is separate from scaffold A2. No interaction/scan/completion. Stop if new reader refuses, sensitive prompt unavailable, field/pose/ownership drift, or publication uncertain; inspect exact wire/state before any recovery.",
+  "runtime_actions": 0,
+  "build_slot_released": true
+}

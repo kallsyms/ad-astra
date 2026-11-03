@@ -1,0 +1,49 @@
+{
+  "source_slot": 609,
+  "runtime_id": 2499,
+  "runtime_hex": "09c3",
+  "public_hash": "8fafe089",
+  "bucket_hash": 2973005342,
+  "source_ids": [
+    "sym_a0b7f70b0d463c73e78c315a",
+    "sym_5aed28f82ae50f1d439c07be",
+    "sym_8d674c30cd68066c686ea8be",
+    "sym_a35c91519ff78237e67a0261"
+  ],
+  "source_files": {
+    "v2/internal/investment/inventory_unlocks.json": "d5732ec3d7271667a8bd5327eb789e64f92cdf37c8547c2f3c4c754d8da733c5",
+    "v2/internal/investment/unlock_flags_generated.go": "8e2639ddd213b6c8ed7d5d903463fe46235dad20f8a24eef4ff6d60a0359178c"
+  },
+  "reader": "InventoryDiscoveryFlag unmarshals BucketHash and RuntimeFlag, then DefinitionByRuntimeID maps to SourceSlot. JSON equipmentSlot and lockedMessageHash metadata are ignored by this Go reader.",
+  "normal_producers": [
+    "v2/internal/db/activity_awards.go:513 reward delivery",
+    "v2/internal/db/import_history.go:52 imported character repair only"
+  ],
+  "fixture_producer": "shader_history_fixture.py sets only legacy override source609 after exact progression JSON compare-and-set; actual ordinary character reselection must publish the full history.",
+  "native_values": {
+    "initial": 1,
+    "legacy7": 3,
+    "legacy3": 1
+  },
+  "current_status": "B7 committed and actual same-character native selection published source609=3 in full selected frame631. Baseline frame72 has1. Visual gate contrast still pending.",
+  "intrinsic_item_prerequisite": {
+    "native_tooltip": "Requires Level20",
+    "saved_required_level": 0,
+    "character_level": 2,
+    "native_equip_action": "absent",
+    "evidence": "client/174-Chatterwhite-carried-hover/002-wait.png",
+    "interpretation": "Discovery and item equip eligibility are separate. Saved RequiredLevel0 does not override this intrinsic native definition/category policy. No server behavior fix is included."
+  },
+  "potential_api_native_policy_gap": {
+    "source": "v2/internal/db/equip_eligibility.go:45",
+    "saved_required_level": 0,
+    "native_intrinsic_requirement": 20,
+    "native_context": "Chatterwhite at character level2 has no Equip action; at prepared20 it is available",
+    "source_limit": "Current individual API eligibility reads only saved Talent.RequiredLevel before ownership/class checks. No invalid API equip was performed, and no behavior fix is included."
+  },
+  "current_run_addendum": {
+    "case_id": "equipment.native.discovery.shader_history",
+    "evidence": "eq-shader-discovery-level20-002-result.json",
+    "qualified_context": "Fixed level20 native3/1/3 sole bit65962; original full body restored. Initial level2 grant/history pair is supporting and confounded."
+  }
+}

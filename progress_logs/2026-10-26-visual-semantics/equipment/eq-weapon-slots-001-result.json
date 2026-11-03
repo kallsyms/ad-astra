@@ -1,0 +1,901 @@
+{
+  "experiment_id": "eq-weapon-slots-001",
+  "result": "qualified_native_special_and_heavy_menu_selection",
+  "semantic_cases": [
+    {
+      "id": "equipment.native.special.equipped_key",
+      "source_ids": [
+        "sym_67d90697646fa775d59b6407",
+        "sym_41ea5fcad9374958d6da491a",
+        "sym_2babb6e7cd76cc453aba458e",
+        "eqenum_5f4c4fb94540edb301c4",
+        "eqenum_fc8b40545dfa32ef120b"
+      ],
+      "result": "qualified_causal_joint_selection",
+      "claim": "Actual native Equip selects the alternate owned special weapon in slot 7, then actual native Equip restores the baseline item. Distinct refreshed equipped icons and tooltips agree with exact native request/success contexts, selected/world equipment keys and DB membership.",
+      "limit": "Owned menu selection and installed bucket/slot association. Discovery/grants and one initial native equip are disclosed before A. No raw BucketHash mutation, public API delivery, world weapon switch/firing, independent attack/stat, pattern/model scalar or discovery-earning claim. Projected per-slot statistics also co-vary and restore.",
+      "experiment_id": "eq-weapon-slots-001",
+      "evidence": "eq-weapon-slots-001-result.json"
+    },
+    {
+      "id": "equipment.native.heavy.equipped_key",
+      "source_ids": [
+        "sym_67d90697646fa775d59b6407",
+        "sym_41ea5fcad9374958d6da491a",
+        "sym_2babb6e7cd76cc453aba458e",
+        "eqenum_aad14494768e0dcb61a7",
+        "eqenum_72d93e9d14f77c923c5a"
+      ],
+      "result": "qualified_causal_joint_selection",
+      "claim": "Actual native Equip selects the alternate owned heavy weapon in slot 8, then actual native Equip restores the baseline item. Distinct refreshed equipped icons and tooltips agree with exact native request/success contexts, selected/world equipment keys and DB membership.",
+      "limit": "Owned menu selection and installed bucket/slot association. Discovery/grants and one initial native equip are disclosed before A. No raw BucketHash mutation, public API delivery, world weapon switch/firing, independent attack/stat, pattern/model scalar or discovery-earning claim. Projected per-slot statistics also co-vary and restore.",
+      "experiment_id": "eq-weapon-slots-001",
+      "evidence": "eq-weapon-slots-001-result.json"
+    }
+  ],
+  "source_ids": [
+    "eqenum_5f4c4fb94540edb301c4",
+    "eqenum_72d93e9d14f77c923c5a",
+    "eqenum_aad14494768e0dcb61a7",
+    "eqenum_fc8b40545dfa32ef120b",
+    "sym_2babb6e7cd76cc453aba458e",
+    "sym_41ea5fcad9374958d6da491a",
+    "sym_67d90697646fa775d59b6407"
+  ],
+  "source_contract": "weapon-slots-source-contract.json",
+  "context": {
+    "character": "titan-light8",
+    "class": "Titan",
+    "level": 20,
+    "light": 1,
+    "client_pid": 182966,
+    "main_session": "main-b051cdb4-6ecf-4ac7-9972-38b4c7cd2d90",
+    "connection_index": 5,
+    "effective_audio": "Verified Null, held. Same custom binary, Vulkan and LLVM PPU/SPU.",
+    "held_profile_sha256": "a7ba75d397698008845b286ff017f827844fc258394c18647e5da0e091ac90fd",
+    "held_state": "Other equipment, appearance/helmet mode, rank/progressions, balances, quests, talents and prepared discovery state within each pair. Heavy is still empty during the Special pair; Calcutta is held equipped during the Heavy pair."
+  },
+  "preparation": {
+    "grants": "Four Store.GrantItem carried starter items at creation level 1, raw kinds 34786/34791/34787/34789, exact private commit/publication receipts. No rewards or earning claim.",
+    "discovery": "Special source 616 maps public flag abd23e19/runtime 2506; Heavy source 614 maps public flag 6c866175/runtime 2504. Underlying native values stay 1; isolated legacy overrides 7 project native 3 after actual same-character reselection. Pinned catalogs and whole JSON compare-and-set guard every fixture write.",
+    "profile_semantic_changes": [
+      {
+        "path": "/unlock_flags/614",
+        "before": null,
+        "after": 7
+      },
+      {
+        "path": "/unlock_flags/616",
+        "before": null,
+        "after": 7
+      }
+    ],
+    "initial_equips": "Actual native Calcutta-LR1 Equip from carried establishes Special A before its pair; after its restored pair, actual native Sargon-A Equip from carried establishes Heavy A before its pair.",
+    "retained_state": "Calcutta and Sargon remain equipped after their A/B/A pairs. Preacher and Baron remain carried. Both prepared discovery overrides remain true for later controlled scenarios. Final whole-DB restore remains required."
+  },
+  "pairs": [
+    {
+      "name": "special",
+      "slot": 7,
+      "A_key": "60000019d457b343",
+      "B_key": "60000019d457b342",
+      "snapshots": [
+        "eq-weapon-slots-001/special-A.json",
+        "eq-weapon-slots-001/special-B.json",
+        "eq-weapon-slots-001/special-A2.json"
+      ],
+      "database_A_to_B": [
+        {
+          "path": "/character_equipment/14/item_id",
+          "before": "60000019d457b343",
+          "after": "60000019d457b342"
+        },
+        {
+          "path": "/character_equipment/14/updated_at",
+          "before": "2026-10-27T07:47:20.288460159Z",
+          "after": "2026-10-27T07:47:57.156772252Z"
+        },
+        {
+          "path": "/items/37/container",
+          "before": "backpack",
+          "after": "equipped"
+        },
+        {
+          "path": "/items/37/updated_at",
+          "before": "2026-10-27T07:43:56.519189104Z",
+          "after": "2026-10-27T07:47:57.156772252Z"
+        },
+        {
+          "path": "/items/38/container",
+          "before": "equipped",
+          "after": "backpack"
+        },
+        {
+          "path": "/items/38/updated_at",
+          "before": "2026-10-27T07:47:20.288460159Z",
+          "after": "2026-10-27T07:47:57.156772252Z"
+        }
+      ],
+      "database_A_to_A2": [
+        {
+          "path": "/character_equipment/14/updated_at",
+          "before": "2026-10-27T07:47:20.288460159Z",
+          "after": "2026-10-27T07:48:30.45530694Z"
+        },
+        {
+          "path": "/items/37/updated_at",
+          "before": "2026-10-27T07:43:56.519189104Z",
+          "after": "2026-10-27T07:48:30.45530694Z"
+        },
+        {
+          "path": "/items/38/updated_at",
+          "before": "2026-10-27T07:47:20.288460159Z",
+          "after": "2026-10-27T07:48:30.45530694Z"
+        }
+      ],
+      "world_equipment_A_to_B": [
+        {
+          "path": "/7/0/0",
+          "before": 6917529138577781571,
+          "after": 6917529138577781570
+        },
+        {
+          "path": "/7/0/1",
+          "before": 34791,
+          "after": 34786
+        },
+        {
+          "path": "/7/0/2",
+          "before": 32781,
+          "after": 32778
+        },
+        {
+          "path": "/7/0/3",
+          "before": 35118,
+          "after": 35117
+        },
+        {
+          "path": "/7/0/5/0/0/1",
+          "before": 38800,
+          "after": 38798
+        },
+        {
+          "path": "/7/0/5/1/0/1",
+          "before": 38801,
+          "after": 38799
+        }
+      ],
+      "world_equipment_A_equals_A2": true,
+      "world_full_body_A_equals_A2": true,
+      "selected_equipment_A_to_B": [
+        {
+          "path": "/7/0",
+          "before": 6917529138577781571,
+          "after": 6917529138577781570
+        }
+      ],
+      "selected_equipment_A_equals_A2": true,
+      "selected_full_body_A_equals_A2": true,
+      "baseline_frames": {
+        "selected": 6884,
+        "world": 6883
+      },
+      "baseline_body_hashes": {
+        "selected": "f6dd60c78e9cb34a8e1f0945ac15fbf9d5e1508b83927dd3e7ebe841a28e453d",
+        "world": "587cb5b4792d3733b1e28b866f47019e51d3a3d480f8d47566546f85fcc7e84a"
+      },
+      "actions": [
+        {
+          "request_frame": 6900,
+          "context": 181,
+          "payload_hex": "019360000019d457b34200",
+          "success_frame": 6903,
+          "publications": [
+            {
+              "frame_order": 6901,
+              "token": "30d274d2",
+              "parent_type": 0,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 12,
+              "flags": 0,
+              "body_bytes": 1576,
+              "body_sha256": "f15585d0f00a6bf1dcd4db9084c4a832b41b594fa391b335c3313e9f5eda8a0c"
+            },
+            {
+              "frame_order": 6902,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 75,
+              "flags": 0,
+              "body_bytes": 7247,
+              "body_sha256": "5152f934d08a3dbcbdcd1eb40543e8717f967bb7b5b745d23d8b7790260dbfe2"
+            },
+            {
+              "frame_order": 6902,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 75,
+              "flags": 0,
+              "body_bytes": 163,
+              "body_sha256": "fe8e362f0660797045efddd395fd0daacfcde185a5d3c83e0cb73c8f3c570a25"
+            },
+            {
+              "frame_order": 6902,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 75,
+              "flags": 0,
+              "body_bytes": 771,
+              "body_sha256": "9548fb127f7aaa30e0c5204a0828cecaf6a1bfb69bee92ff3e8ef510becdf2de"
+            },
+            {
+              "frame_order": 6902,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 75,
+              "flags": 0,
+              "body_bytes": 4099,
+              "body_sha256": "889e4330bcf9598200277aa8efb33daadb5a987b4e40a043a771f7f29af01484"
+            }
+          ]
+        },
+        {
+          "request_frame": 6916,
+          "context": 188,
+          "payload_hex": "019360000019d457b34300",
+          "success_frame": 6919,
+          "publications": [
+            {
+              "frame_order": 6917,
+              "token": "30d274d2",
+              "parent_type": 0,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 13,
+              "flags": 0,
+              "body_bytes": 1576,
+              "body_sha256": "587cb5b4792d3733b1e28b866f47019e51d3a3d480f8d47566546f85fcc7e84a"
+            },
+            {
+              "frame_order": 6918,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 76,
+              "flags": 0,
+              "body_bytes": 7247,
+              "body_sha256": "5152f934d08a3dbcbdcd1eb40543e8717f967bb7b5b745d23d8b7790260dbfe2"
+            },
+            {
+              "frame_order": 6918,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 76,
+              "flags": 0,
+              "body_bytes": 163,
+              "body_sha256": "f6dd60c78e9cb34a8e1f0945ac15fbf9d5e1508b83927dd3e7ebe841a28e453d"
+            },
+            {
+              "frame_order": 6918,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 76,
+              "flags": 0,
+              "body_bytes": 771,
+              "body_sha256": "9548fb127f7aaa30e0c5204a0828cecaf6a1bfb69bee92ff3e8ef510becdf2de"
+            },
+            {
+              "frame_order": 6918,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 76,
+              "flags": 0,
+              "body_bytes": 4099,
+              "body_sha256": "889e4330bcf9598200277aa8efb33daadb5a987b4e40a043a771f7f29af01484"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "heavy",
+      "slot": 8,
+      "A_key": "60000019d457b344",
+      "B_key": "60000019d457b345",
+      "snapshots": [
+        "eq-weapon-slots-001/heavy-A.json",
+        "eq-weapon-slots-001/heavy-B.json",
+        "eq-weapon-slots-001/heavy-A2.json"
+      ],
+      "database_A_to_B": [
+        {
+          "path": "/character_equipment/15/item_id",
+          "before": "60000019d457b344",
+          "after": "60000019d457b345"
+        },
+        {
+          "path": "/character_equipment/15/updated_at",
+          "before": "2026-10-27T07:48:58.588472125Z",
+          "after": "2026-10-27T07:49:32.754250696Z"
+        },
+        {
+          "path": "/items/39/container",
+          "before": "equipped",
+          "after": "backpack"
+        },
+        {
+          "path": "/items/39/updated_at",
+          "before": "2026-10-27T07:48:58.588472125Z",
+          "after": "2026-10-27T07:49:32.754250696Z"
+        },
+        {
+          "path": "/items/40/container",
+          "before": "backpack",
+          "after": "equipped"
+        },
+        {
+          "path": "/items/40/updated_at",
+          "before": "2026-10-27T07:43:58.019553481Z",
+          "after": "2026-10-27T07:49:32.754250696Z"
+        }
+      ],
+      "database_A_to_A2": [
+        {
+          "path": "/character_equipment/15/updated_at",
+          "before": "2026-10-27T07:48:58.588472125Z",
+          "after": "2026-10-27T07:50:02.738300454Z"
+        },
+        {
+          "path": "/items/39/updated_at",
+          "before": "2026-10-27T07:48:58.588472125Z",
+          "after": "2026-10-27T07:50:02.738300454Z"
+        },
+        {
+          "path": "/items/40/updated_at",
+          "before": "2026-10-27T07:43:58.019553481Z",
+          "after": "2026-10-27T07:50:02.738300454Z"
+        }
+      ],
+      "world_equipment_A_to_B": [
+        {
+          "path": "/8/0/0",
+          "before": 6917529138577781572,
+          "after": 6917529138577781573
+        },
+        {
+          "path": "/8/0/1",
+          "before": 34787,
+          "after": 34789
+        },
+        {
+          "path": "/8/0/2",
+          "before": 32782,
+          "after": 32783
+        },
+        {
+          "path": "/8/0/3",
+          "before": 35111,
+          "after": 35114
+        },
+        {
+          "path": "/8/0/5/0/0/1",
+          "before": 38786,
+          "after": 38792
+        },
+        {
+          "path": "/8/0/5/1/0/1",
+          "before": 38787,
+          "after": 38793
+        }
+      ],
+      "world_equipment_A_equals_A2": true,
+      "world_full_body_A_equals_A2": true,
+      "selected_equipment_A_to_B": [
+        {
+          "path": "/8/0",
+          "before": 6917529138577781572,
+          "after": 6917529138577781573
+        }
+      ],
+      "selected_equipment_A_equals_A2": true,
+      "selected_full_body_A_equals_A2": true,
+      "baseline_frames": {
+        "selected": 6932,
+        "world": 6931
+      },
+      "baseline_body_hashes": {
+        "selected": "c4bc7dd6badb78803a8685813f72de3383b0fffc7caf80651c2eeb9572697b21",
+        "world": "6f28afb135a98872d2d7808b50731840ffe9e90ebcda5b49e3a1475b63b1192e"
+      },
+      "actions": [
+        {
+          "request_frame": 6946,
+          "context": 201,
+          "payload_hex": "019360000019d457b34500",
+          "success_frame": 6949,
+          "publications": [
+            {
+              "frame_order": 6947,
+              "token": "30d274d2",
+              "parent_type": 0,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 15,
+              "flags": 0,
+              "body_bytes": 1576,
+              "body_sha256": "a685cde020ed8edf1bfe40656ed4cef235109e0f0b859d8a6e753f23a2dd787c"
+            },
+            {
+              "frame_order": 6948,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 78,
+              "flags": 0,
+              "body_bytes": 7247,
+              "body_sha256": "5152f934d08a3dbcbdcd1eb40543e8717f967bb7b5b745d23d8b7790260dbfe2"
+            },
+            {
+              "frame_order": 6948,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 78,
+              "flags": 0,
+              "body_bytes": 163,
+              "body_sha256": "b62affe07adcfc596f59954dd06f1aec64f38f093f7225269be33cf0e9c2c975"
+            },
+            {
+              "frame_order": 6948,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 78,
+              "flags": 0,
+              "body_bytes": 771,
+              "body_sha256": "9548fb127f7aaa30e0c5204a0828cecaf6a1bfb69bee92ff3e8ef510becdf2de"
+            },
+            {
+              "frame_order": 6948,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 78,
+              "flags": 0,
+              "body_bytes": 4099,
+              "body_sha256": "889e4330bcf9598200277aa8efb33daadb5a987b4e40a043a771f7f29af01484"
+            }
+          ]
+        },
+        {
+          "request_frame": 6962,
+          "context": 208,
+          "payload_hex": "019360000019d457b34400",
+          "success_frame": 6965,
+          "publications": [
+            {
+              "frame_order": 6963,
+              "token": "30d274d2",
+              "parent_type": 0,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 16,
+              "flags": 0,
+              "body_bytes": 1576,
+              "body_sha256": "6f28afb135a98872d2d7808b50731840ffe9e90ebcda5b49e3a1475b63b1192e"
+            },
+            {
+              "frame_order": 6964,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 79,
+              "flags": 0,
+              "body_bytes": 7247,
+              "body_sha256": "5152f934d08a3dbcbdcd1eb40543e8717f967bb7b5b745d23d8b7790260dbfe2"
+            },
+            {
+              "frame_order": 6964,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 79,
+              "flags": 0,
+              "body_bytes": 163,
+              "body_sha256": "c4bc7dd6badb78803a8685813f72de3383b0fffc7caf80651c2eeb9572697b21"
+            },
+            {
+              "frame_order": 6964,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 79,
+              "flags": 0,
+              "body_bytes": 771,
+              "body_sha256": "9548fb127f7aaa30e0c5204a0828cecaf6a1bfb69bee92ff3e8ef510becdf2de"
+            },
+            {
+              "frame_order": 6964,
+              "token": "eb4b8439",
+              "parent_type": 4,
+              "parent_key": "4000000007bad13f",
+              "key": "200000000ef35ec8",
+              "sequence": 79,
+              "flags": 0,
+              "body_bytes": 4099,
+              "body_sha256": "889e4330bcf9598200277aa8efb33daadb5a987b4e40a043a771f7f29af01484"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "wire_contract": "Special slot 7 and Heavy slot 8 each change only key, raw kind, signed-16 pattern index, signed-16 arrangement index and two palette indices in the normal world equipment record. Indices use 0x8000 bias. Selected equipment changes only the corresponding key. All other equipment entries return exactly. Pattern/model and dye components co-vary and receive no independent causal claim. The full world body additionally changes projected Special statistics at /3/14 and Heavy statistics at /3/15; these are disclosed normal selection covariates and restore exactly. No stat-effect claim follows.",
+  "native_evidence": {
+    "path": "cases/eq-weapon-slots-001/weapon-slots-evidence.json",
+    "frozen_trace": {
+      "path": "/run/evidence/cases/eq-weapon-slots-001/frozen-bap.jsonl",
+      "bytes": 7570742,
+      "sha256": "efb540b0ce257ff39fcbde1ed78778742ebde4dc429dbae8a6e58147196c0ef4"
+    },
+    "schema_sha256": "ae40cb9034cbc7bcf0681d298704136a0e824e86af3de5064cb553dfae0f4fd0",
+    "catalog_sha256": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96"
+  },
+  "screenshots": [
+    {
+      "path": "client/598-weapons-prerequisite-orbit/002-wait.png",
+      "sha256": "d6616b1b31865012ceb5fae59e56367cfde9a2d0e27980b4d75f96031cc551a1"
+    },
+    {
+      "path": "client/599-weapons-prerequisite-Character/002-wait.png",
+      "sha256": "748b3b44a7760641140a5b8bc3e4472f5312a77f652b9214e9216d030385610e"
+    },
+    {
+      "path": "client/600-weapons-prerequisite-Inventory/002-wait.png",
+      "sha256": "6eedc84ef316abef8ffe601f44530d604db18eb2132bef26642087b50d705af7"
+    },
+    {
+      "path": "client/601-weapons-prerequisite-Settings/002-wait.png",
+      "sha256": "92d499f8462c0a1a797ce4868486b28910758eb965e8e68ecb625b4fb1ecdbd2"
+    },
+    {
+      "path": "client/602-weapons-prerequisite-change-hover/002-wait.png",
+      "sha256": "04c2c218b3263ea2f0fc1a4284e9d1b41b584e41488d8f2c56cb244f9d18fde6"
+    },
+    {
+      "path": "client/603-weapons-change-character-correct/002-wait.png",
+      "sha256": "4de422168699f306c176142670159ff58023aba6d3c7a00d954d7cc59701b830"
+    },
+    {
+      "path": "client/604-weapons-change-character-open/002-wait.png",
+      "sha256": "f75b51c055c01aa5066c867b5243cb72b566862d1e9266ea9ce69ee8da7f4177"
+    },
+    {
+      "path": "client/605-weapons-change-character-confirm/002-wait.png",
+      "sha256": "4c0e2d9ff31a3fae1db5bc8de34ae4a1b4de2af5496a772f9aeae0561b00e5e6"
+    },
+    {
+      "path": "client/606-weapons-prerequisite-Titan-hover/002-wait.png",
+      "sha256": "0b2359f2ab15a17916f609838bb6e406b386f19aaa3d66d532fa6e9b58554f69"
+    },
+    {
+      "path": "client/607-weapons-prerequisite-Titan-login/002-wait.png",
+      "sha256": "4843050f89a0ba92fa982b1458834909972a60c2a9a48fdd6c1b9ba6a9f2b33d"
+    },
+    {
+      "path": "client/608-weapons-prerequisite-Venus-dismiss/002-wait.png",
+      "sha256": "e10deb8d57f23bd5868e810a99d8650399d96cd1d812a4f64d709fa3470b9e31"
+    },
+    {
+      "path": "client/609-weapons-prerequisite-Mars-dismiss/002-wait.png",
+      "sha256": "552e0c100b499f86bf8539624a905d44230fa93aa74c09edb7370e2e178c7956"
+    },
+    {
+      "path": "client/610-weapons-prerequisite-Character/002-wait.png",
+      "sha256": "e2032bcb2e0567b2e223ecc9e94f4c072e81dd2b4bda3ff867028592af2aa593"
+    },
+    {
+      "path": "client/611-special-empty-drawer-hover/002-wait.png",
+      "sha256": "891c9b00dcebc641112296af2288198fd5677aec476c310446d08402a0996b1e"
+    },
+    {
+      "path": "client/612-special-Calcutta-initial-native-equip/002-wait.png",
+      "sha256": "abb91a6c4e014621c1cd76fe3bce95edf41e73b8a89921c351a2eb4d156d9a08"
+    },
+    {
+      "path": "client/613-special-A-orbit/002-wait.png",
+      "sha256": "d8ad09b6c9ff6c31f83c5e3728a7de390d9ca88032112ff8778c861f5f469042"
+    },
+    {
+      "path": "client/614-special-A-Character/002-wait.png",
+      "sha256": "0d786925feecba5fb518de667cafa79eb5b40bde5b0b66a8d75f177fe977a60f"
+    },
+    {
+      "path": "client/615-special-Calcutta-equipped-hover/002-wait.png",
+      "sha256": "3b51c3c2b8440016b79d4caa47f112b4150c189d011d3e7f34dd44ba753e3916"
+    },
+    {
+      "path": "client/616-special-Preacher-carried-hover/002-wait.png",
+      "sha256": "049a4e010de2d061ee6e9d5d223507a3e39ea9a1ec06cd77853f104bb64158ed"
+    },
+    {
+      "path": "client/617-special-Preacher-native-equip/002-wait.png",
+      "sha256": "01de6156cedd35ae79203f938d88eb9f5022913d8a3da788bc099d22d8f6ea0b"
+    },
+    {
+      "path": "client/618-special-B-orbit/002-wait.png",
+      "sha256": "f4e761b48310328a12916f2b2f15ab20d3f96fa31dad7a160532a7101a34080c"
+    },
+    {
+      "path": "client/619-special-B-Character/002-wait.png",
+      "sha256": "5432bf2764e53b5ba603690e99d260ec4907fc6f980faaa620cfdd744474ee0a"
+    },
+    {
+      "path": "client/620-special-Preacher-equipped-hover/002-wait.png",
+      "sha256": "38896dc971fd02433a0d95893c43a90a2b60916580e876a1fa5bd662a0c1dce0"
+    },
+    {
+      "path": "client/621-special-Calcutta-carried-hover/002-wait.png",
+      "sha256": "6f768692134ff8086e80d069cef07885ba906ab96ec22a11907b1e1268a4826f"
+    },
+    {
+      "path": "client/622-special-Calcutta-native-reversion/002-wait.png",
+      "sha256": "20297ac1b64267daebbf88c9f322ece65588c4fc2ebbf8f3650fd10ea067abe8"
+    },
+    {
+      "path": "client/623-weapons-heavy-orbit/002-wait.png",
+      "sha256": "b79e3178fe0b46b572eca7e72f95487a7d8be5fb4f4bb4c64a54c2b94aea9b46"
+    },
+    {
+      "path": "client/624-weapons-heavy-Character/002-wait.png",
+      "sha256": "3fca956ffe68ce8f2c989973d113579b7b73491f63409e7d8ecc974eb28a9ce1"
+    },
+    {
+      "path": "client/625-heavy-empty-drawer-hover/002-wait.png",
+      "sha256": "cff040bacfdc4f29eaa9d84933d1c17297883ee21e4b0d166b012ddd5a9af70d"
+    },
+    {
+      "path": "client/626-heavy-Sargon-initial-native-equip/002-wait.png",
+      "sha256": "1c50490fcbab7b2d74693063be2d7df17fa2737336d089b203d0cdbb24827db2"
+    },
+    {
+      "path": "client/627-heavy-A-orbit/002-wait.png",
+      "sha256": "5ab17a9528e0185a25d7015493454003ed04c8d90eef233f1fa84d918e4c8b32"
+    },
+    {
+      "path": "client/628-heavy-A-Character/002-wait.png",
+      "sha256": "3e2101491200d836ad1e2ba0a72add3a56757826898eaaa4872478589d086033"
+    },
+    {
+      "path": "client/629-heavy-Sargon-equipped-hover/002-wait.png",
+      "sha256": "335c054675ff8ffbdb240cc72e42de86c7ea48b1681c4f6c0a96edaee03f86b8"
+    },
+    {
+      "path": "client/630-heavy-Baron-carried-hover/002-wait.png",
+      "sha256": "87a722414e43b3bc65f872c6c030c42731fa1756de9c6c0db751440dd1834b35"
+    },
+    {
+      "path": "client/631-heavy-Baron-native-equip/002-wait.png",
+      "sha256": "d3ddfbb82fd7fbad5bb26df44714c239698de4bed7fc77a825b8fcb451a49d45"
+    },
+    {
+      "path": "client/632-heavy-B-orbit/002-wait.png",
+      "sha256": "3d1b2b8a550b59b7325b17c93608a3ad791fc012612245a175c3ddbf92265a8c"
+    },
+    {
+      "path": "client/633-heavy-B-Character/002-wait.png",
+      "sha256": "33f899f83535df776651f1189f4cc2143fe02406b1a9dd916f694804ea1af139"
+    },
+    {
+      "path": "client/634-heavy-Baron-equipped-hover/002-wait.png",
+      "sha256": "6d04b33e05301ac65742f315382dadfff489dcab2d6dbe5631f09848bfb41583"
+    },
+    {
+      "path": "client/635-heavy-Sargon-carried-hover/002-wait.png",
+      "sha256": "c8c33c29d6c5e1f5c05d9c49a8ded3711502f2ffd0d0ccc5c37cd59f6eb03997"
+    },
+    {
+      "path": "client/636-heavy-Sargon-native-reversion/002-wait.png",
+      "sha256": "0bc81add46fc789c73ca64dd6f5ed20327360ad81cfcc7bc6d82d795f8e952d3"
+    },
+    {
+      "path": "client/637-weapons-restored-orbit/002-wait.png",
+      "sha256": "2100351635b39e099ff5ef3f9d07e5666cb63ca0bd4f0954df4559ce27234aa5"
+    },
+    {
+      "path": "client/638-weapons-restored-Character/002-wait.png",
+      "sha256": "2133f6538f91efea44856f24e3735aff3f12631cfd4d6b918853539e5b715d5b"
+    },
+    {
+      "path": "client/639-heavy-Sargon-restored-hover/002-wait.png",
+      "sha256": "b5c36619aade947011743f8913339ebd45f123352143b29d186d4ddbf9832761"
+    },
+    {
+      "path": "client/640-special-Calcutta-restored-hover/002-wait.png",
+      "sha256": "eed99afb90b58598bffaf5664cf5d69a8b1746b0394669e7efd19368a0f62985"
+    }
+  ],
+  "key_originals": {
+    "special_A": "client/615-special-Calcutta-equipped-hover/002-wait.png",
+    "special_B_carried": "client/616-special-Preacher-carried-hover/002-wait.png",
+    "special_B_equipped": "client/620-special-Preacher-equipped-hover/002-wait.png",
+    "special_A2_carried": "client/621-special-Calcutta-carried-hover/002-wait.png",
+    "special_A2_equipped": "client/640-special-Calcutta-restored-hover/002-wait.png",
+    "heavy_A": "client/629-heavy-Sargon-equipped-hover/002-wait.png",
+    "heavy_B_carried": "client/630-heavy-Baron-carried-hover/002-wait.png",
+    "heavy_B_equipped": "client/634-heavy-Baron-equipped-hover/002-wait.png",
+    "heavy_A2_carried": "client/635-heavy-Sargon-carried-hover/002-wait.png",
+    "heavy_A2_equipped": "client/639-heavy-Sargon-restored-hover/002-wait.png"
+  },
+  "input_qualification": [
+    "Every measured carried tooltip visibly names the expected weapon, category and Equip action before Cross. Refreshed equipped tooltips independently follow the native actions.",
+    "Settings navigation 602 initially highlights Log Out of Destiny. A bounded correction 603 highlights Change Character before Cross, and the native confirmation is visually checked before confirming.",
+    "Source preparation is published by ordinary same-Titan reselection. Repeated Venus/Mars notices are dismissed before the measured baseline; no destination-unlock semantic claim.",
+    "Special restored tooltip 640 is deliberately captured after the Heavy block. Its delayed timing is disclosed; the original Special A2 request/publication and DB snapshot precede Heavy initial equip."
+  ],
+  "limits": [
+    "Both pairs restore the full world resource body and selected equipped-key fragment exactly. Normal envelope context/sequence differs.",
+    "Each pair DB A-to-A2 has exactly three UpdatedAt differences, with no retained semantic difference relative to its own prepared baseline.",
+    "These baselines deliberately differ from the original empty-slot fixture. Initial grants/discovery and first equips remain prepared state; only the measured A/B/A inputs return.",
+    "No native discovery A/B/A has yet been performed for source 614 or 616, and preparation alone is not visual causality.",
+    "No new server build, production flag, naming correction or gameplay behavior change."
+  ],
+  "dated_addenda": [
+    {
+      "dated_utc": "2026-10-27T07:58:35.338439+00:00",
+      "context": "Independent root review of original full world bodies identified projected per-slot statistics as an additional normal item-selection covariate.",
+      "correction": "The existing equipment-only contract is scoped correctly, but the full world body also changes Special statistics at root 3 field 14 and Heavy statistics at root 3 field 15. Their exact encoded changes are retained below and restore with native item reversion. No individual stat or gameplay effect is promoted.",
+      "projected_stat_changes": {
+        "special": [
+          {
+            "path": "/3/14/1/0/1",
+            "before": 2147483748,
+            "after": 2147483708
+          },
+          {
+            "path": "/3/14/2/0/1",
+            "before": 2147483648,
+            "after": 2147483688
+          },
+          {
+            "path": "/3/14/3/0/1",
+            "before": 2147483667,
+            "after": 2147483673
+          },
+          {
+            "path": "/3/14/4/0/1",
+            "before": 2147483674,
+            "after": 2147483678
+          },
+          {
+            "path": "/3/14/5/0/1",
+            "before": 2147483668,
+            "after": 2147483648
+          },
+          {
+            "path": "/3/14/6/0/1",
+            "before": 2147483669,
+            "after": 2147483685
+          },
+          {
+            "path": "/3/14/7/0/1",
+            "before": 2147483705,
+            "after": 2147483689
+          },
+          {
+            "path": "/3/14/8/0/1",
+            "before": 2147483698,
+            "after": 2147483689
+          },
+          {
+            "path": "/3/14/9/0/1",
+            "before": 2147483698,
+            "after": 2147483692
+          },
+          {
+            "path": "/3/14/10/0/1",
+            "before": 2147483698,
+            "after": 2147483704
+          },
+          {
+            "path": "/3/14/11/0/1",
+            "before": 2147483688,
+            "after": 2147483660
+          }
+        ],
+        "heavy": [
+          {
+            "path": "/3/15/1/0/1",
+            "before": 2147483738,
+            "after": 2147483748
+          },
+          {
+            "path": "/3/15/2/0/0",
+            "before": 141,
+            "after": 144
+          },
+          {
+            "path": "/3/15/2/0/1",
+            "before": 2147483658,
+            "after": 2147483672
+          },
+          {
+            "path": "/3/15/3/0/0",
+            "before": 142,
+            "after": 145
+          },
+          {
+            "path": "/3/15/3/0/1",
+            "before": 2147483676,
+            "after": 2147483648
+          },
+          {
+            "path": "/3/15/4/0/1",
+            "before": 2147483675,
+            "after": 2147483669
+          },
+          {
+            "path": "/3/15/5/0/1",
+            "before": 2147483658,
+            "after": 2147483748
+          },
+          {
+            "path": "/3/15/6/0/1",
+            "before": 2147483662,
+            "after": 2147483708
+          },
+          {
+            "path": "/3/15/7/0/1",
+            "before": 2147483687,
+            "after": 2147483707
+          },
+          {
+            "path": "/3/15/8/0/1",
+            "before": 2147483687,
+            "after": 2147483700
+          },
+          {
+            "path": "/3/15/9/0/1",
+            "before": 2147483689,
+            "after": 2147483694
+          },
+          {
+            "path": "/3/15/10/0/1",
+            "before": 2147483717,
+            "after": 2147483695
+          },
+          {
+            "path": "/3/15/11/0/1",
+            "before": 2147483663,
+            "after": 2147483668
+          }
+        ]
+      },
+      "existing_originals_unchanged": true,
+      "scope": "Two existing equipped-key selection cases only; no new experiment or field acceptance."
+    }
+  ]
+}

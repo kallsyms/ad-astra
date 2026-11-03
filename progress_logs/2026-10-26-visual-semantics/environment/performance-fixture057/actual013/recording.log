@@ -1,0 +1,29 @@
+ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+  built with gcc 13 (Ubuntu 13.2.0-23ubuntu3)
+  configuration: --prefix=/usr --extra-version=3ubuntu5 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcaca --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --disable-libmfx --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libjack --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-pocketsphinx --enable-librsvg --enable-libjxl --enable-shared
+  libavutil      58. 29.100 / 58. 29.100
+  libavcodec     60. 31.102 / 60. 31.102
+  libavformat    60. 16.100 / 60. 16.100
+  libavdevice    60.  3.100 / 60.  3.100
+  libavfilter     9. 12.100 /  9. 12.100
+  libswscale      7.  5.100 /  7.  5.100
+  libswresample   4. 12.100 /  4. 12.100
+  libpostproc    57.  3.100 / 57.  3.100
+[x11grab @ 0x6315d5db5c40] Stream #0: not enough frames to estimate rate; consider increasing probesize
+Input #0, x11grab, from ':99.0':
+  Duration: N/A, start: 1793530072.414917, bitrate: 884736 kb/s
+  Stream #0:0: Video: rawvideo (BGR[0] / 0x524742), bgr0, 1280x720, 884736 kb/s, 30 fps, 1000k tbr, 1000k tbn
+Stream mapping:
+  Stream #0:0 -> #0:0 (rawvideo (native) -> h264 (libx264rgb))
+[libx264rgb @ 0x6315d5dc0280] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264rgb @ 0x6315d5dc0280] profile High 4:4:4 Predictive, level 3.1, 4:4:4, 8-bit
+[libx264rgb @ 0x6315d5dc0280] 264 - core 164 r3108 31e19f9 - H.264/MPEG-4 AVC codec - Copyleft 2003-2023 - http://www.videolan.org/x264.html - options: cabac=0 ref=1 deblock=0:0:0 analyse=0:0 me=dia subme=0 psy=0 mixed_ref=0 me_range=16 chroma_me=1 trellis=0 8x8dct=0 cqm=0 deadzone=21,11 fast_pskip=0 chroma_qp_offset=0 threads=2 lookahead_threads=1 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=0 weightp=0 keyint=250 keyint_min=25 scenecut=0 intra_refresh=0 rc=cqp mbtree=0 qp=0
+Output #0, matroska, to 'pipe:1':
+  Metadata:
+    encoder         : Lavf60.16.100
+  Stream #0:0: Video: h264 (H264 / 0x34363248), bgr0(progressive), 1280x720, q=2-31, 30 fps, 1k tbn
+    Metadata:
+      encoder         : Lavc60.31.102 libx264rgb
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+frame=    0 fps=0.0 q=0.0 size=       0kB time=N/A bitrate=N/A speed=N/A    frame=   15 fps=0.0 q=0.0 size=    4652kB time=00:00:00.50 bitrate=76210.2kbits/s speed=0.949x    frame=   30 fps= 29 q=0.0 size=    8570kB time=00:00:01.00 bitrate=70204.9kbits/s speed=0.974x    frame=   46 fps= 29 q=0.0 size=   13885kB time=00:00:01.53 bitrate=74179.7kbits/s speed=0.983x    frame=   62 fps= 30 q=0.0 size=   19022kB time=00:00:02.06 bitrate=75401.2kbits/s speed=0.987x    frame=   77 fps= 30 q=0.0 size=   24363kB time=00:00:02.56 bitrate=77760.2kbits/s speed=0.99x    frame=   92 fps= 30 q=0.0 size=   29022kB time=00:00:03.06 bitrate=77525.3kbits/s speed=0.991x    frame=  107 fps= 30 q=0.0 size=   34000kB time=00:00:03.56 bitrate=78091.1kbits/s speed=0.993x    frame=  123 fps= 30 q=0.0 size=   39618kB time=00:00:04.10 bitrate=79158.0kbits/s speed=0.994x    frame=  139 fps= 30 q=0.0 size=   45259kB time=00:00:04.63 bitrate=80021.0kbits/s speed=0.994x    frame=  154 fps= 30 q=0.0 size=   45643kB time=00:00:05.13 bitrate=72838.5kbits/s speed=0.995x    frame=  169 fps= 30 q=0.0 size=   45675kB time=00:00:05.63 bitrate=66421.2kbits/s speed=0.995x    frame=  185 fps= 30 q=0.0 size=   45744kB time=00:00:06.16 bitrate=60768.3kbits/s speed=0.996x    frame=  200 fps= 30 q=0.0 size=   45813kB time=00:00:06.66 bitrate=56295.5kbits/s speed=0.996x    frame=  216 fps= 30 q=0.0 size=   45882kB time=00:00:07.20 bitrate=52204.0kbits/s speed=0.996x    frame=  232 fps= 30 q=0.0 size=   45951kB time=00:00:07.73 bitrate=48676.8kbits/s speed=0.997x    frame=  247 fps= 30 q=0.0 size=   46020kB time=00:00:08.23 bitrate=45789.4kbits/s speed=0.997x    frame=  263 fps= 30 q=0.0 size=   46090kB time=00:00:08.76 bitrate=43068.9kbits/s speed=0.997x    frame=  279 fps= 30 q=0.0 size=   46159kB time=00:00:09.30 bitrate=40659.8kbits/s speed=0.997x    frame=  295 fps= 30 q=0.0 size=   46228kB time=00:00:09.83 bitrate=38512.0kbits/s speed=0.997x    

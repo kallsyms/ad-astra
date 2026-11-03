@@ -1,0 +1,66 @@
+{
+  "changes": [
+    {
+      "case_id": "actors::go.bap.PlayerCore.Unknown08",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "actors::source.policy.collectible_respawn",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "actors::source.policy.patrol_combat_goal",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "actors::source.policy.collectible_claim_context",
+      "before": "not-run",
+      "after": "verified-observational"
+    },
+    {
+      "case_id": "presentation::MissionCommon.presentation.ownership=activity",
+      "before": "not-run",
+      "after": "verified-causal"
+    },
+    {
+      "case_id": "presentation::P-POLICY-presentation-source-ownership",
+      "before": "not-run",
+      "after": "verified-causal"
+    }
+  ],
+  "counts": {
+    "verified-observational": 492,
+    "verified-causal": 279,
+    "not-run": 2444,
+    "inconclusive": 20,
+    "eligible_pending_rows": 23
+  },
+  "id": "checkpoint488-ownership-retained-refresh001",
+  "created_utc": "2026-11-03T01:45:34.963749+00:00",
+  "root_reviews": [
+    482,
+    483,
+    484,
+    485,
+    486,
+    487,
+    488
+  ],
+  "refresh_checks": {
+    "case_ids_held": 3235,
+    "frozen_declarations": 8599,
+    "master_input_hashes": 62,
+    "historical_overlays": 20,
+    "merger_tests": 56,
+    "loader_tests": 3,
+    "diff_check": "PASS"
+  },
+  "limits": [
+    "Stats11 retains prior inconclusive result; current registered widget context is scoped unavailable, not a visual pass.",
+    "Retained gameplay associations do not establish historical binary equivalence to current tree.",
+    "Ownership contrast is the qualified two-cold-run cue/context only."
+  ]
+}

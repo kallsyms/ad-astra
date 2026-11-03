@@ -1,0 +1,144 @@
+--- dump_contact_trace027.py
++++ dump_contact_trace028.py
+@@ -15,13 +15,13 @@
+ 
+ from dump_contact_trace025 import TOOL_SHA256, RUNTIME_SHA256, UUID, listener_inode
+ 
+-CONTROL_PC = 0x000F7CF8
++CONTROL_PC = 0x005B3350
+ PCS = {CONTROL_PC, 0x0088ADA4, 0x00F5A700}
+-ENV_PCS = "000f7cf8,0088ada4,00f5a700"
+-CONTROL_START = 0x000F7CE8
+-# Matching pristine/boot instructions from the documented recurring control PC.
+-CONTROL_WORDS = [0x38800000, 0x4BFF93AD, 0x88630012, 0x546307FE, 0x2C030000,
+-                 0x4182000C, 0x3BE00000, 0x4800000C, 0x30610070, 0x4BFEF41D]
++ENV_PCS = "005b3350,0088ada4,00f5a700"
++CONTROL_START = 0x005B3350
++# Current registered generated-response callback; event gate precedes transport.
++CONTROL_WORDS = [0x7C0802A6, 0x487E56CD, 0xF821FF71, 0xF80100A0, 0x60FF0000,
++                 0x30610070, 0x60BE0000, 0xA09F0000, 0x7C840734, 0x4BEBDBB5]
+ 
+ 
+ def arm_successes(log):
+@@ -163,7 +163,7 @@
+             tool_args += ["--trace-dump-filter-pc", "0x0088ada4", "--trace-dump-filter-pc",
+                           "0x00f5a700", "--trace-dump-limit", "16"]
+         receipt["tool_args"] = tool_args
+-        spec = importlib.util.spec_from_file_location("contact_trace_existing027", tool_path)
++        spec = importlib.util.spec_from_file_location("contact_trace_existing028", tool_path)
+         tool = importlib.util.module_from_spec(spec)
+         sys.modules[spec.name] = tool
+         spec.loader.exec_module(tool)
+--- read_contact_provider027.py
++++ read_contact_provider028.py
+@@ -15,7 +15,7 @@
+ UUID = "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+ PROVIDER_PC = 0x0088ADA4
+ GETTER_PC = 0x00F5A700
+-CONTROL_PC = 0x000F7CF8
++CONTROL_PC = 0x005B3350
+ ACCOUNT = 0x4000000007BAD13F
+ CHARACTER = 0x200000000EF35EC8
+ MAX_BYTES = 8192
+@@ -217,11 +217,11 @@
+                     or readiness.get("runtime_sha256") != RUNTIME_SHA256
+                     or readiness.get("mode") != "observer PPU Interpreter (static); SPU Recompiler (LLVM)"
+                     or (readiness.get("pid"), readiness.get("start_ticks")) != (args.pid, args.start_ticks)
+-                    or readiness.get("actual_arm_success") != ["000f7cf8", "0088ada4", "00f5a700"]
+-                    or readiness.get("counts", {}).get("000f7cf8", 0) <= 0):
++                    or readiness.get("actual_arm_success") != ["005b3350", "0088ada4", "00f5a700"]
++                    or readiness.get("counts", {}).get("005b3350", 0) <= 0):
+                 raise RuntimeError("same-owner positive/continuous readiness proof required")
+             window = trace_window(args.before_trace, args.after_trace)
+-            if any(value["control_count"] < readiness["counts"]["000f7cf8"] for value in window.values()):
++            if any(value["control_count"] < readiness["counts"]["005b3350"] for value in window.values()):
+                 raise RuntimeError("positive control reset after readiness")
+             from rpcs3_assist_probe import process_identity
+             from rpcs3_transition_state import verify_peer
+--- test_trace_transport027.py
++++ test_trace_transport028.py
+@@ -9,7 +9,7 @@
+ import sys
+ import unittest
+ 
+-import dump_contact_trace027 as probe
++import dump_contact_trace028 as probe
+ 
+ 
+ class FakeRemote:
+@@ -23,7 +23,7 @@
+     def send(self, packet, **kwargs):
+         self.packets.append(packet)
+         if packet == "Qd1TraceCounts" or packet.startswith("Qd1TraceDump"):
+-            return "counts;000f7cf8=27;0088ada4=1;00f5a700=1"
++            return "counts;005b3350=27;0088ada4=1;00f5a700=1"
+         if packet in ("qSupported", "?", "Hg0", "Hc0", "D"):
+             return "OK"
+         raise AssertionError(f"unexpected packet:{packet}")
+@@ -39,13 +39,13 @@
+         path = root / "rpcs3_rsp_probe.py"
+         if hashlib.sha256(path.read_bytes()).hexdigest() != probe.TOOL_SHA256:
+             raise RuntimeError("pinned tool mismatch")
+-        spec = importlib.util.spec_from_file_location("trace_helper_test027", path)
++        spec = importlib.util.spec_from_file_location("trace_helper_test028", path)
+         cls.tool = importlib.util.module_from_spec(spec)
+         sys.modules[spec.name] = cls.tool
+         spec.loader.exec_module(cls.tool)
+ 
+     def test_control_instructions_match_independent_pristine_boot_fixture(self):
+-        source = json.loads(Path(__file__).with_name("positive-control-source027.json").read_bytes())
++        source = json.loads(Path(__file__).with_name("positive-control-source028.json").read_bytes())
+         expected = bytes.fromhex(source["windows"][0]["hex"])
+         self.assertEqual(expected, bytes.fromhex(source["windows"][1]["hex"]))
+         self.assertEqual(b"".join(value.to_bytes(4, "big") for value in probe.CONTROL_WORDS), expected)
+@@ -56,14 +56,14 @@
+         self.assertEqual(probe.arm_successes(requested), set())
+         actual = "\n".join(f"D1 prearmed tracepoint 0x{pc:08x}." for pc in probe.PCS)
+         self.assertEqual(probe.arm_successes(actual), probe.PCS)
+-        for reply in ("counts", "counts;000f7cf8=0;0088ada4=0;00f5a700=0",
+-                      "counts;000f7cf8=27;0088ada4=1", "counts;000f7cf8=27;0088ada4=1;00f5a700=1;00001234=1"):
++        for reply in ("counts", "counts;005b3350=0;0088ada4=0;00f5a700=0",
++                      "counts;005b3350=27;0088ada4=1", "counts;005b3350=27;0088ada4=1;00f5a700=1;00001234=1"):
+             with self.subTest(reply=reply), self.assertRaises(RuntimeError):
+                 probe.qualified_counts(f"Qd1TraceCounts -> {reply}\n")
+ 
+     def test_same_owner_detach_continuity(self):
+         prior = dict(status="captured", pid=10, start_ticks=20, runtime_sha256=probe.RUNTIME_SHA256,
+-                     counts={"000f7cf8": 27, "0088ada4": 1, "00f5a700": 1})
++                     counts={"005b3350": 27, "0088ada4": 1, "00f5a700": 1})
+         counts = {probe.CONTROL_PC: 28, 0x88ADA4: 2, 0xF5A700: 2}
+         probe.require_continuity(prior, counts, 10, 20)
+         with self.assertRaisesRegex(RuntimeError, "owner/result"):
+--- test_contact_provider027.py
++++ test_contact_provider028.py
+@@ -6,7 +6,7 @@
+ import tempfile
+ import unittest
+ 
+-import read_contact_provider027 as probe
++import read_contact_provider028 as probe
+ 
+ TOOLS = Path("/run/tools") if Path("/run/tools").exists() else Path(__file__).resolve().parents[4] / "tools"
+ sys.path.insert(0, str(TOOLS))
+@@ -127,7 +127,7 @@
+ 
+     def test_trace_window_needs_supported_fresh_exact_pcs(self):
+         def log(count, extra=""):
+-            counts = f"counts;000f7cf8=100;0088ada4={count};00f5a700={count}" + extra
++            counts = f"counts;005b3350=100;0088ada4={count};00f5a700={count}" + extra
+             return (f"Qd1TraceDump:0088ada4:10 -> {counts}|hit,0088ada4,1,0,0,r24=30000118,r27=32000000,r28=31000000\n"
+                     f"Qd1TraceDump:00f5a700:10 -> {counts}|hit,00f5a700,1,0,0,r3=30000120\n")
+         with tempfile.TemporaryDirectory() as directory:
+@@ -138,10 +138,10 @@
+             after.write_text(log(1))
+             with self.assertRaisesRegex(ValueError, "no new"):
+                 probe.trace_window(before, after)
+-            after.write_text(log(2).replace("000f7cf8=100", "000f7cf8=0"))
++            after.write_text(log(2).replace("005b3350=100", "005b3350=0"))
+             with self.assertRaisesRegex(ValueError, "positive execution"):
+                 probe.trace_window(before, after)
+-            after.write_text(log(2).replace("000f7cf8=100", "000f7cf8=99"))
++            after.write_text(log(2).replace("005b3350=100", "005b3350=99"))
+             with self.assertRaisesRegex(ValueError, "control reset"):
+                 probe.trace_window(before, after)
+             after.write_text(log(2, ";00012344=1"))

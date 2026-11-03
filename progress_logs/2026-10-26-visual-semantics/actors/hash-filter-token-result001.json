@@ -1,0 +1,204 @@
+{
+  "status": "root203_scoped_causal_accepted",
+  "canonical_case": "actors::go.bap.HashFilterPredicate.Hash",
+  "source_id": "sym_564dd18d95e3c665e411a3bf",
+  "runtime_case": "actors::runtime.f33.hash_token_console_prompt",
+  "proposed_strength": "scoped causal",
+  "claim": "With the full owned token list [1c450a3d] held, the authored Hash control retains Deploy Ghost; changing only Hash to absent scalar 0 removes the prompt, and exact original restoration restores it.",
+  "context": {
+    "session_id": "activity-ade80327-553f-4a7c-9ab1-a0160f121c74",
+    "catalog": "devils-lair",
+    "activity": "devils-lair-f75ec69881bf7e50cfaf622bef09ff11",
+    "generation": 1,
+    "occurrence": 2,
+    "epoch": 0,
+    "current": {
+      "Ordinal": 152,
+      "Hash": 998176502,
+      "Index": 152,
+      "Kind": 0,
+      "Mode": 0
+    },
+    "character_key": "200000000ef35ec8"
+  },
+  "recipient": {
+    "console": "4c63792c:4:66",
+    "filter": "4c63792c:33:67",
+    "config": "80cb9304",
+    "entity": "80ccb628",
+    "predicate": "80800952",
+    "operation": 0,
+    "require_external": 1
+  },
+  "held": "One original Hash predicate; complete F4/F12, owner/source/provider tokens, Current152 and measured pose held. No Square input.",
+  "images": [
+    {
+      "label": "A-authored-control",
+      "path": "probe/hash-filter001/case001/A-authored-control/original.png",
+      "sha256": "16bf2e65259fc094a4bb2886abcde49cd79117447427647e0f922e0156db0ab4",
+      "brackets": "probe/hash-filter001/case001/A-authored-control/brackets.json"
+    },
+    {
+      "label": "B-zero-hash",
+      "path": "probe/hash-filter001/case001/B-zero-hash/original.png",
+      "sha256": "bc349edc6c96cd8d4e6d6e9b8fa0e8bf6df5fd861769fd64a4c3a97b6ba0b94b",
+      "brackets": "probe/hash-filter001/case001/B-zero-hash/brackets.json"
+    },
+    {
+      "label": "C-authored-restored",
+      "path": "probe/hash-filter001/case001/C-authored-restored/original.png",
+      "sha256": "a0e31d82d0d460b3202439fd78f0ee67d20ae93fcaaea31011d2665cb7d22bb7",
+      "brackets": "probe/hash-filter001/case001/C-authored-restored/brackets.json"
+    }
+  ],
+  "wire": {
+    "trace": "server/traces-hash-filter001/decrypted_bap.jsonl",
+    "sha256": "0152da50908b0f1bff2cea35aa86f29f2e189d24eb929e40ffbb1c40697ce152",
+    "decode": "probe/hash-filter001/native-original-s05-decode.json",
+    "schema": "80800750",
+    "predicate_schema": "80800952",
+    "target_record_counts": {
+      "12": 9,
+      "33": 9,
+      "4": 1
+    },
+    "measured_joins": [
+      {
+        "label": "A-authored-control",
+        "case_id": "HASH001-A-authored-control",
+        "receipt_sha256": "469f0f6a4b6d7e228f56889c6efdb82ac49432149b3212ae4f392216372009bf",
+        "frame": 1391,
+        "sequence": 4642,
+        "hash": 474286653,
+        "bits": 73
+      },
+      {
+        "label": "B-zero-hash",
+        "case_id": "HASH001-B-zero-hash",
+        "receipt_sha256": "0b636190cee0ba814e358268e9fd95a5760a1623922ca85a41713ae0453f5d98",
+        "frame": 1398,
+        "sequence": 4697,
+        "hash": 0,
+        "bits": 73
+      },
+      {
+        "label": "C-authored-restored",
+        "case_id": "HASH001-C-authored-restored",
+        "receipt_sha256": "381d268788ab33eff7e3c17ed280455d1714cce486acc0a5789df73c384cec24",
+        "frame": 1405,
+        "sequence": 4749,
+        "hash": 474286653,
+        "bits": 73
+      },
+      {
+        "label": "cleanup-authored-original",
+        "case_id": "HASH001-cleanup-authored-original",
+        "receipt_sha256": "38ead071a89721115cf958b58a65df77fc745c959e4ca2cc41b1a4437d4932c7",
+        "frame": 1412,
+        "sequence": 4804,
+        "hash": 474286653,
+        "bits": 73
+      }
+    ],
+    "changed_bits": [
+      44,
+      45,
+      46,
+      50,
+      54,
+      56,
+      61,
+      63,
+      67,
+      68,
+      69,
+      70,
+      72
+    ],
+    "record_bits": 73,
+    "reset": true,
+    "sense_schema": null,
+    "measured_F4_F12_publications": 0,
+    "clock_companions": "probe/hash-filter001/native-f15-companions.json"
+  },
+  "native": {
+    "summary": "probe/hash-filter001/native-summary.json",
+    "sets": 22,
+    "all_full_pose_brackets_identical": true,
+    "zero_absent": true
+  },
+  "receipts": [
+    {
+      "path": "probe/hash-filter001/case001/capture-original-receipt.json",
+      "sha256": "22aa781654acb486ff7a57791a70309fbda06a3e85ff402b76249672550909de",
+      "case_id": "HASH001-capture-original",
+      "status": "observed"
+    },
+    {
+      "path": "probe/hash-filter001/case001/A-authored-control-receipt.json",
+      "sha256": "469f0f6a4b6d7e228f56889c6efdb82ac49432149b3212ae4f392216372009bf",
+      "case_id": "HASH001-A-authored-control",
+      "status": "written"
+    },
+    {
+      "path": "probe/hash-filter001/case001/B-zero-hash-receipt.json",
+      "sha256": "0b636190cee0ba814e358268e9fd95a5760a1623922ca85a41713ae0453f5d98",
+      "case_id": "HASH001-B-zero-hash",
+      "status": "written"
+    },
+    {
+      "path": "probe/hash-filter001/case001/C-authored-restored-receipt.json",
+      "sha256": "381d268788ab33eff7e3c17ed280455d1714cce486acc0a5789df73c384cec24",
+      "case_id": "HASH001-C-authored-restored",
+      "status": "written"
+    },
+    {
+      "path": "probe/hash-filter001/case001/cleanup-authored-original-receipt.json",
+      "sha256": "38ead071a89721115cf958b58a65df77fc745c959e4ca2cc41b1a4437d4932c7",
+      "case_id": "HASH001-cleanup-authored-original",
+      "status": "written"
+    }
+  ],
+  "cleanup": {
+    "path": "probe/hash-filter001/case001/authority-cleanup.json",
+    "full_authored_restoration": true,
+    "native_acknowledged": true,
+    "closure": "probe/hash-filter001/automatic-closure.json",
+    "teardown_codes": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "source_DB_sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab"
+  },
+  "video": "client/hash-filter001-original.mp4",
+  "fixture": {
+    "source_DB_sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab",
+    "initial_copy_sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab",
+    "seed": "none",
+    "binary": "89d31013c15e7bebd7df8c7e9be532a277477d83031bb40f8d483858592ad90a",
+    "disclosure": "Exact immutable380c disposable copy with existing opaque40/335 diagnostic loadout and access. Guarded travel is disclosed setup; no item normalization, new gun, enemy/health writes, assists or mission earning."
+  },
+  "setup_limits": [
+    "Initial menu timing script missed Set Destination; ordinary same-session correction used. A cursor detector tracked ship texture and was stopped; no field request from those setup actions.",
+    "The standard character flow completed its input but failed a Linux screenshot without --full-screen; actual Orbit and subsequent full-screen launch were independently observed.",
+    "First route invocation used a nonexistent input trace path and refused before any pose write; corrected actual new trace passed the known route in the same life."
+  ],
+  "limits": [
+    "This is one exact Hash membership/prompt effect, not wildcard, generic token meaning, operation/enum, multiplayer permission, acceptance or completion.",
+    "Hash 0 is an ordinary scalar absent from the exact native provider list; no universal null/empty meaning is assigned.",
+    "Bright rendering artifacts in A/B, normal background in C and changing tutorial icon are excluded from field causality.",
+    "Same reset=true whole-authority framing is held; it is not claimed absent. Full original cleanup is separate."
+  ],
+  "accepted_strength": "qualified_partial_causal",
+  "root_review": 203,
+  "review_receipt": "hash-filter-root-independent-review001.json",
+  "sealed_original": {
+    "path": "probe/hash-filter001/result.json",
+    "sha256": "78fd86e9539a629bed212b81ef029954ba3bf5ff8db5a0598160ee13ba9a4d4a",
+    "host_evidence_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001",
+    "local_copy_role": "Derived review-status sidecar; original remote result and205-file ledger remain unchanged."
+  },
+  "independent_review_scope": "Root203 independently checked all19 relevant complete records, seven F15 clock updates including standalone clocks,22 native observation sets,205 NAS and105 local hashes, and three original images. The producer-side F15 derivative contains the four co-publication clocks only."
+}

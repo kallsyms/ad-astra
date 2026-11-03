@@ -1,0 +1,94 @@
+{
+  "status": "closed setup/admission failure; zero experimental requests",
+  "time": 1793227813.214256,
+  "containers": {
+    "d1-visual-semantics-environment-cold013-client": {
+      "running": false,
+      "pid": 0,
+      "exit_code": 143
+    },
+    "d1-visual-semantics-environment-cold013-server": {
+      "running": false,
+      "pid": 0,
+      "exit_code": 0
+    }
+  },
+  "journal_prefix_unchanged": true,
+  "journal_suffix_bytes": 0,
+  "journal_permission_failure": "Actual server append-open refused; diagnostic entry silently lacked journal row. O_APPEND open tested without writing bytes. Qualify actual server permission before retry.",
+  "source_DB_unchanged": true,
+  "config_restored": true,
+  "RPCN_sha256": "d3e560a28084162c6829aee6c129c1a783ca201dbe5ba3e39dcbcb1d29900f51",
+  "disabled_private_entry_and_launchers": true,
+  "closed_DB": "/home/nickgregory/d1-visual-semantics-20261026/environment/nvidia-cold013/server/cinematic203-runtime010.closed.sqlite",
+  "closed_DB_sha256": "7ddede52f4a266fdf91d70c3e9394badcce433de548fea34f72b0b3718fcef54",
+  "DB_changed_tables": [
+    {
+      "table": "account_preferences",
+      "before_rows": 1,
+      "after_rows": 1,
+      "before_sha256": "a1c4423b922c24bbed796cbcbe6af77dff1c9229f002819a1886e165db24e02f",
+      "after_sha256": "c88a391c1ee5c833f9ee22d3bf075bb2e670d3cc51dac4f2c13f50e26dc404d9"
+    },
+    {
+      "table": "accounts",
+      "before_rows": 1,
+      "after_rows": 1,
+      "before_sha256": "87745f30e31b37adba501538cededde1a59eac0b286650380f9213f748b97952",
+      "after_sha256": "9dec49350c96efd72e9afcd98996a79db0dbee9efeca3daf284a15b53e8a759f"
+    },
+    {
+      "table": "activity_sessions",
+      "before_rows": 11,
+      "after_rows": 12,
+      "before_sha256": "2136a848b78bdc2a4c7555b4a5d776f60ce2ce4c8f4dc8e766ee88e31d5d8092",
+      "after_sha256": "fddd8329c7fae9293ba4eae74632d83e1f777c383c1159144e18b8e040a9e2f6"
+    },
+    {
+      "table": "game_event_receipts",
+      "before_rows": 5,
+      "after_rows": 6,
+      "before_sha256": "487a7b0bb8fea8923bbe655519f8afe9c8984570e58c47df32d20f05cd520317",
+      "after_sha256": "b4dd37fa9942d59397e97a787eba7d7886461bd57e10b3244134f2fe7a59a7f2"
+    },
+    {
+      "table": "game_events",
+      "before_rows": 6,
+      "after_rows": 7,
+      "before_sha256": "f816c14b94786d473140ffd8627af4bd691a42abe9bc66728407d8c829cf3e10",
+      "after_sha256": "a45df819054508f135e75762375109dd7efa1d1be9d6d2ee1ce90ce9f752e9be"
+    },
+    {
+      "table": "game_instances",
+      "before_rows": 1,
+      "after_rows": 2,
+      "before_sha256": "223a572c21f60e7a79201c188dd2278ab61c5dd0a02a0bc8aaa7bde04b5875a9",
+      "after_sha256": "3d2089bdfb71a2b9e0b2957cb854aecb49cc2125796ec5e7490b076811851294"
+    },
+    {
+      "table": "login_session_keys",
+      "before_rows": 2,
+      "after_rows": 2,
+      "before_sha256": "0c79cb3b44131609353b649a3b919ef79bd68f29a914de9c8582c83eadcf0419",
+      "after_sha256": "84f2f2e2d03322a26b9f5b02664175570cb9f0ce4b0d079aa1a20c23cc1b0e20"
+    },
+    {
+      "table": "login_sessions",
+      "before_rows": 2,
+      "after_rows": 2,
+      "before_sha256": "fe1e5e72e9db5c25ee58113b994a2a5c79e1aca6577a013a66c4929213e4ab5c",
+      "after_sha256": "b40b7453e31318806734b8d10741f1b867a032478260ffdd19bb73dbd50eefa9"
+    },
+    {
+      "table": "resource_sequences",
+      "before_rows": 15,
+      "after_rows": 18,
+      "before_sha256": "a434db07cda0d5761ead3af3bd3f08018de0e9773895537dea2d774a0af44921",
+      "after_sha256": "d7a3558abe44bb903cf7fc810f38fe97c27469f5247e0a52371c20474ac91537"
+    }
+  ],
+  "integrity": "ok",
+  "foreign_key_violations": 0,
+  "native_gate": "No activity connection/S01/Started; bounded receiver not reached; no field result",
+  "admission": "Native Tower request, server remap203 instance; repeated peerreservation nopeer400, no LaunchGate"
+}

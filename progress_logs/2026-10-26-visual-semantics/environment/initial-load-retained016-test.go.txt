@@ -1,0 +1,121 @@
+package bap
+
+// Offline overlay: reuse complete production codecs on two closed traces.
+// No server, emulator, publication, fixture, or production-source mutation.
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"testing"
+)
+
+func environmentInitialLoadBoundedRead(t *testing.T, path string) []byte {
+	t.Helper()
+	f, err := os.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	blob, err := io.ReadAll(io.LimitReader(f, (4<<20)+1))
+	if err != nil || len(blob) > 4<<20 {
+		t.Fatalf("bounded trace read: %s bytes=%d error=%v", path, len(blob), err)
+	}
+	return blob
+}
+
+func TestEnvironmentInitialLoadRetained016(t *testing.T) {
+	const base = "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/"
+	type actualLoad struct {
+		Frame      int                     `json:"frame_order"`
+		Time       float64                 `json:"frame_time"`
+		Context    uint32                  `json:"context"`
+		Revision   uint32                  `json:"membership_revision"`
+		Load       MembershipLoadState     `json:"load"`
+		Raw        string                  `json:"load_raw_hex"`
+		Current    map[int]bubbleReference `json:"current_references"`
+		BodySHA256 string                  `json:"membership_body_sha256"`
+	}
+	var results []map[string]any
+	for _, fixture := range []struct {
+		name, path string
+		phase      int8
+		goal       int32
+	}{
+		{"cinematic203", base + "cinematic203-runtime028/server/traces-run-001/connection-001.bap.jsonl", 2, 17},
+		{"ordinary_crota15", base + "object-timer006/server/traces-run-004/connection-001.bap.jsonl", 0, -1},
+	} {
+		trace := environmentInitialLoadBoundedRead(t, fixture.path)
+		var rows []actualLoad
+		for _, line := range bytes.Split(trace, []byte{'\n'}) {
+			if len(line) == 0 {
+				continue
+			}
+			var frame struct {
+				Kind, Direction string
+				ID              int
+				Time            float64 `json:"frame_ts"`
+				Order           int     `json:"frame_order"`
+				Context         uint32
+				Payload         string `json:"payload_hex"`
+			}
+			if err := json.Unmarshal(line, &frame); err != nil {
+				t.Fatal(err)
+			}
+			if frame.Kind != "bap_frame" || frame.Direction != "server_to_client" || frame.ID != 9 {
+				continue
+			}
+			payload, err := hex.DecodeString(frame.Payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			response, err := ParseSelectedAccountResponse(payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if response.RowKind != SAReplicateMembership {
+				continue
+			}
+			membership, ok := decodeTowerMembership(response.Body)
+			if !ok {
+				t.Fatalf("complete membership/padding refusal in %s frame%d", fixture.name, frame.Order)
+			}
+			if membership.Members == nil {
+				continue // Omission does not clear or supply a zero Load state.
+			}
+			load, err := ParseMembershipLoadState(membership.Load)
+			if err != nil {
+				t.Fatal(err)
+			}
+			currents := make(map[int]bubbleReference)
+			for slot, group := range membership.Slots {
+				if group.Authority != nil && group.Authority.Current != nil {
+					currents[slot] = group.Authority.Current.bubbleReference
+				}
+			}
+			rows = append(rows, actualLoad{frame.Order, frame.Time, frame.Context, membership.Revision,
+				load, hex.EncodeToString(membership.Load), currents, fmt.Sprintf("%x", sha256.Sum256(response.Body))})
+		}
+		if len(rows) == 0 {
+			t.Fatal("no full membership Load", fixture.name)
+		}
+		first := rows[0].Load
+		if first.GoalPhase != fixture.phase || first.Goal.Index != fixture.goal {
+			t.Fatalf("initial Load contradicts selected source branch: fixture=%s actual=%+v", fixture.name, first)
+		}
+		results = append(results, map[string]any{"fixture": fixture.name, "trace": fixture.path,
+			"trace_bytes": len(trace), "trace_sha256": fmt.Sprintf("%x", sha256.Sum256(trace)),
+			"full_load_rows": rows, "first_full_load_matches_initial_policy": true})
+	}
+	encoded, err := json.MarshalIndent(map[string]any{"scope": "Complete existing Go selected-response/membership/load codecs on closed retained traces. No inferred omitted fields, new runtime, or isolated policy intervention.", "fixtures": results}, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(base+"initial-load-retained016/decoded-loads016.json", append(encoded, '\n'), 0644); err != nil {
+		t.Fatal(err)
+	}
+	t.Log("Both retained first full Load states match their explicit initial-load policies.")
+}

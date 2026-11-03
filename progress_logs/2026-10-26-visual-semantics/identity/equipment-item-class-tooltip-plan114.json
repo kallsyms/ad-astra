@@ -1,0 +1,115 @@
+{
+  "id": "equipment-item-class-tooltip-plan114",
+  "status": "source-qualified candidate plan only; no fixture staged/runtime lease or boot requested yet",
+  "cases": [
+    {
+      "case_id": "equipment::eqenum_61c508a4862d6f46b042",
+      "name": "Titan",
+      "value": 0
+    },
+    {
+      "case_id": "equipment::eqenum_4d96345c3b45a4743be7",
+      "name": "Hunter",
+      "value": 1
+    },
+    {
+      "case_id": "equipment::eqenum_fc118de589daf76f21e2",
+      "name": "Warlock",
+      "value": 2
+    },
+    {
+      "case_id": "equipment::eqenum_95ab141d7d97b8ceb400",
+      "name": "Any",
+      "value": 3
+    }
+  ],
+  "intended_scope": "Named item class/restriction presentation only on one valid Titan. A readable required-class label or class-specific eligibility cue can support an observational name-role association without three playthroughs or every rejected/accepted transaction. No identity-Class/CompactClass inference.",
+  "existing_sensitive_surface": {
+    "prior": "root110 exact Titan class-label association in native Character armor tooltips; root104-108 native Armor drawer/item identity routing",
+    "files": [
+      "equipment/eq-armor-routing-002-result.json",
+      "equipment/armor-source-contract.json"
+    ],
+    "qualification": "Prior Lightmail/Scoutmail/TitanMark native tooltips on one Titan show class-related labels/descriptions and normal item context. That demonstrates this tooltip surface can expose item class meaning; it does not yet prove foreign-class labels will be shown."
+  },
+  "current_candidates": [
+    {
+      "itemHash": 2001487260,
+      "itemName": "Lightmail",
+      "rawBAPKind": 32971,
+      "classType": 0,
+      "bucketTypeHash": 3448274439,
+      "itemTypeName": "Helmet",
+      "tierType": 2,
+      "talentGridHash": 0
+    },
+    {
+      "itemHash": 3793369594,
+      "itemName": "Prototype 0.9c",
+      "rawBAPKind": 32783,
+      "classType": 1,
+      "bucketTypeHash": 3448274439,
+      "itemTypeName": "Helmet",
+      "tierType": 2,
+      "talentGridHash": 0
+    },
+    {
+      "itemHash": 4045656577,
+      "itemName": "Born Spark",
+      "rawBAPKind": 33159,
+      "classType": 2,
+      "bucketTypeHash": 3448274439,
+      "itemTypeName": "Helmet",
+      "tierType": 2,
+      "talentGridHash": 0
+    },
+    {
+      "itemHash": 2751204699,
+      "itemName": "Generalist Shell",
+      "rawBAPKind": 33630,
+      "classType": 3,
+      "bucketTypeHash": 4023194814,
+      "itemTypeName": "Ghost Shell",
+      "tierType": 2,
+      "talentGridHash": 521135891
+    }
+  ],
+  "why_these_candidates": "Three named low-tier installed helmet definitions use the same public helmet bucket and each has visualDefinition data, equippable=true and no talent grid on these selected base variants. The unrestricted GeneralistShell has an already qualified native tooltip route at root98 and avoids seasonal/festival-mask prerequisites. Different-bucket control is disclosed.",
+  "source_route": [
+    "investment.Class is0Titan/1Hunter/2Warlock/3Any. ParseClass accepts only0..2 as playable; itemEquipEligibility compares resolved item ClassType with parsed character class, special-casing Any3. This is distinct from serializing a character class3.",
+    "APIItemDefinition retains exact itemHash/rawBAPKind/classType; ordinary typed grant/publication uses its stored identities, not a patched class or UI label. Client tooltips derive from the installed item definition. A future result must record exact native item identity/counter/selection before attributing a displayed class cue.",
+    "Existing accepted root110 and root98 supply source/visible context references only. No new Hunter/Warlock/Any or class-gate grade is inherited."
+  ],
+  "bounded_fixture": "After a released account/profile/cache lease is assigned, clone one qualified Titan/disposable DB at a sufficient valid level. Add only missing carried base helmet instances through the existing typed grant helper, retaining account/character/equipment/progression/history and normal creation recipe. Keep all new items unequipped. Retain unique keys and capacity checks; do not change character class, installed definitions, prerequisite flags or equip rejection policy.",
+  "single_native_window": [
+    "Normal admission and one ordinary Character helmet drawer. Hover the owned Titan/Hunter/Warlock helmet individually, preserving original tooltip images and exact item identities/native publication. No equip attempts are needed to establish a displayed class label.",
+    "Use the existing owned GeneralistShell tooltip as the unrestricted control at its normal Ghost drawer. Preserve any displayed requirement/allowed-action indicator and source ClassType3.",
+    "If the native drawer hides nonmatching-class items or shows only generic item names without a class-specific cue, retain that bounded result and stop; no guessed labels, forced actions, new contexts or three-character replay loop.",
+    "Restore the baseline selection/navigation; standard-close owned native/server and remove only private fixture additions. No extra boot solely for a missed optional boundary; source1 owner remains separate."
+  ],
+  "acceptance_limits": [
+    "O name/visible item-class cue only, with exact item\u2192public ClassType\u2192display association. No isolated ClassType mutation, all class-policy branches, exhaustive equip matrix or character identity grade.",
+    "For Any3, one class control does not prove every playable-class transaction. If there is no discriminating unrestricted presentation/eligibility cue, preserve its source special-case and leave the visible claim pending.",
+    "No claims from absence of a label alone, no workaround for native filtering, and no new runtime or production helper framework.",
+    "Class69\u201372 remain unchanged/pending until actual evidence and root review."
+  ],
+  "current_source_pins": [
+    {
+      "path": "v2/internal/investment/character.go",
+      "sha256": "0da1860e93ccb8ead2055f71d921f6676467c8b27242ca52638f74a33aff4444"
+    },
+    {
+      "path": "v2/internal/investment/api_items.go",
+      "sha256": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1"
+    },
+    {
+      "path": "v2/internal/investment/api_items.json",
+      "sha256": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96"
+    },
+    {
+      "path": "v2/internal/db/equip_eligibility.go",
+      "sha256": "4d5baf039e25a29ca4d5b7efd2a6b574d16afcbcb5e3437584c29e4aba10744f"
+    }
+  ],
+  "operations": "Read-only catalog/source plan. No owner file or root ledger/master changes, Go/build/runtime controls, account/profile/cache reservation or permissions request."
+}

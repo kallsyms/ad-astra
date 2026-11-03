@@ -1,0 +1,86 @@
+{
+  "id": "capture-feedback-wrapper-owner-integration322001",
+  "created_utc": "2026-11-01T01:16:25.270179+00:00",
+  "root_review": 322,
+  "review_id": "root-capture-feedback-wrapper001",
+  "source_only_review": "root-capture-feedback-reset-receipt001",
+  "proposal_sha256": "50865459455b37dd6595ca91f8f71395305c51ec2262192cb7df546d95acfcf5",
+  "changes": [
+    {
+      "lane": "actors",
+      "pointer": "actors/inventory.json#/fields/372",
+      "source_id": "sym_6e2239202be55977aeda5270",
+      "scope": "The controller retains the unchanged four-bit native capture fraction report under FractionCode. Actual retained codes1/2 parse into exactly the stored0..15 code, whose bins contain the native clock observations associated with readable Warsat3/8/13. Current parser/controller execution joins this exact stored-source role to the original164 endpoint only.",
+      "result": "verified-observational"
+    },
+    {
+      "lane": "actors",
+      "pointer": "actors/inventory.json#/fields/373",
+      "source_id": "sym_873c40d313bd3a2f11514814",
+      "scope": "The controller retains the sensed capture OwnerTeam unchanged. Exact actual009 frames1090/1214 report-2 then0, matching the same owned F12Team0 completion-ownership observation accepted249. The current decoder/controller stores the same transition under matched generation1/reset3/filter222 and actual selected-team context.",
+      "result": "verified-observational"
+    },
+    {
+      "lane": "actors",
+      "pointer": "actors/inventory.json#/fields/374",
+      "source_id": "sym_634db08cefca92a1d0d6341b",
+      "scope": "Current controller stores the received ResetRevision exactly after qualification against the current published capture request. Actual complete packets carry2 while held and3 after release; original F4 authority records independently decode matching2/3. Wrong published reset, object generation, absent selected team and uncommitted report each refuse storage. This is a retained response/acknowledgement receipt, with no independent widget or new visual status.",
+      "result": "source-only"
+    },
+    {
+      "lane": "presentation",
+      "pointer": "presentation/inventory.json#/fields/297",
+      "source_id": "sym_6e2239202be55977aeda5270",
+      "scope": "The controller retains the unchanged four-bit native capture fraction report under FractionCode. Actual retained codes1/2 parse into exactly the stored0..15 code, whose bins contain the native clock observations associated with readable Warsat3/8/13. Current parser/controller execution joins this exact stored-source role to the original164 endpoint only.",
+      "result": "verified-observational"
+    },
+    {
+      "lane": "presentation",
+      "pointer": "presentation/inventory.json#/fields/298",
+      "source_id": "sym_873c40d313bd3a2f11514814",
+      "scope": "The controller retains the sensed capture OwnerTeam unchanged. Exact actual009 frames1090/1214 report-2 then0, matching the same owned F12Team0 completion-ownership observation accepted249. The current decoder/controller stores the same transition under matched generation1/reset3/filter222 and actual selected-team context.",
+      "result": "verified-observational"
+    },
+    {
+      "lane": "presentation",
+      "pointer": "presentation/inventory.json#/fields/299",
+      "source_id": "sym_634db08cefca92a1d0d6341b",
+      "scope": "Current controller stores the received ResetRevision exactly after qualification against the current published capture request. Actual complete packets carry2 while held and3 after release; original F4 authority records independently decode matching2/3. Wrong published reset, object generation, absent selected team and uncommitted report each refuse storage. This is a retained response/acknowledgement receipt, with no independent widget or new visual status.",
+      "result": "source-only"
+    }
+  ],
+  "files": {
+    "actors": {
+      "path": "actors/inventory.json",
+      "before_sha256": "1e85368b9b86eebc418f4402c84414dbf5e48ac9de4924ff7e3cc5bd4ab4838c",
+      "after_sha256": "de3661186d4144d63f6943f913f033977ffaa2c413ecc46de38a6b349879b498",
+      "exact_changed_indices": [
+        372,
+        373,
+        374
+      ],
+      "all_other_rows_and_sections_deep_equal": true
+    },
+    "presentation": {
+      "path": "presentation/inventory.json",
+      "before_sha256": "dcb87600c251920a9adeca90b71fef26b244d888902bea174705de0ea1930bdf",
+      "after_sha256": "2b02461a74ab195daef998f6d09e3df5f79715a195c33a352f169e20eb290536",
+      "exact_changed_indices": [
+        297,
+        298,
+        299
+      ],
+      "all_other_rows_and_sections_deep_equal": true
+    }
+  },
+  "checks": {
+    "exact_six_existing_owner_rows_only": true,
+    "four_observational_existing_cases_two_primary_sourceIDs": true,
+    "two_reset_wrapper_rows_source_only_visual_status_held": true,
+    "underlying_native_ObjectCaptureSense_request_rows_untouched": true,
+    "no_inventory_universe_master_ledger_runtime_or_production_edit": true
+  },
+  "pending_master_refresh": [
+    322
+  ]
+}

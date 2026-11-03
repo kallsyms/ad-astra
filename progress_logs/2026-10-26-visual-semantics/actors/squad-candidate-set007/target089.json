@@ -1,0 +1,38 @@
+{
+  "image": "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+  "argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "-e",
+    "PYTHONPATH=/run/tools:/work/actors/squad-candidate-set007:/retained/actors/squad-candidate-set007:/retained/actors/ai-objective-reference003",
+    "-e",
+    "CANDIDATE_NATIVE_ELF=/native.elf",
+    "--mount",
+    "type=bind,src=/tmp/d1-candidate-view089,dst=/work,readonly",
+    "--mount",
+    "type=bind,src=/run/user/1000/d1-crota-candidate007-254/observers,dst=/retained,readonly",
+    "--mount",
+    "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/environment-tower-state009/tools,dst=/run/tools,readonly",
+    "--mount",
+    "type=bind,src=/home/nickgregory/d1c/rpcs3-config/dev_hdd0/game/NPUB31202/USRDIR/EBOOT.1.24.ca.elf,dst=/native.elf,readonly",
+    "--entrypoint",
+    "python3",
+    "sha256:95d8b5fcc04a0d74f57ef2c4487a76ac3f14bf2de4e91720e7c9107e4c83f19a",
+    "/work/actors/squad-candidate-set007/target_runner089.py"
+  ],
+  "started": 1793643347.7000527,
+  "finished": 1793643348.4073808,
+  "exit_code": 0,
+  "no_GPU_or_profile_mounts": true,
+  "network": "none",
+  "scripts": {
+    "whole-writer001.json": "516dac9aea834e42e98dd30c87a001519679abe86fbcdbf2474e4a5954329c0d",
+    "call_candidate089.py": "7939ec240fd3241b1f107493ea21388a4ec6e63551ce837f003595aed85339d7",
+    "check_candidate089.py": "407b1435a14fdf3336a7d39850cc339b266149438f4af4770075ce7e0b3a391d",
+    "target_runner089.py": "6a1f3359c405b06d41e04c286200fc8f997483d2abb4475f2c0887dd13879385"
+  },
+  "log_sha256": "098036d21302e6991e995db6f085c3e44bef028bd74b9a2a5523693700151951"
+}

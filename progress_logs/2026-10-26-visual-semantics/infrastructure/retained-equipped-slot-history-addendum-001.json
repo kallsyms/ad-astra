@@ -1,0 +1,1291 @@
+{
+  "created_utc": "2026-10-27T23:56:51.365168+00:00",
+  "purpose": "Correct the limited local25-case lookup used by batch005. Exact native slot witnesses are also present in later standalone accepted result files and root coverage.",
+  "basis_proposal": {
+    "path": "infrastructure/retained-target-proposals-005.jsonl",
+    "sha256": "523972d16d61040449079936a404a97a97436d3e9d99564e7ff971dac7525765"
+  },
+  "counts": {
+    "additional_exact_equipped_slot_result_associations": 11,
+    "existing_four_slot_associations": 4,
+    "total_named_equipped_slots_with_selection_history": 15,
+    "remaining_subclass_slot_without_this_witness": 1,
+    "new_visual_results": 0,
+    "canonical_status_changes": 0
+  },
+  "rows": [
+    {
+      "case_id": "equipment::eqenum_9b77f6d56c45c5b61f06",
+      "slot_name": "vehicle",
+      "native_array_position": 10,
+      "existing_case_id": "equipment::equipment.native.vehicle.equipped_key",
+      "review_reference": "inventory/root-result-reviews.jsonl:91",
+      "review_id": "root-equipment-vehicle-001-selection",
+      "accepted_status_in_existing_context": "verified-causal",
+      "exact_enum_id_explicit_in_root_covered_source_ids": true,
+      "source_array_mapping": {
+        "path": "v2/internal/bap/roster_equipment.go",
+        "sha256": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506",
+        "expression": "\"subclass\": 0, \"helmet\": 1, \"gauntlets\": 2, \"chest\": 3,\n\t\"legs\": 4, \"class_item\": 5, \"primary\": 6, \"special\": 7, \"heavy\": 8,\n\t\"ship\": 9, \"vehicle\": 10, \"ghost\": 11, \"emblem\": 12, \"shader\": 13,\n\t\"emote\": 14, \"horn\": 15,"
+      },
+      "accepted_scope": "Actual native Equip selects the owned S-20 Nomad in vehicle slot 10, then an actual native Equip restores the owned Sparrow S-10. Refreshed equipment icons/tooltips and named native Preview show the selected vehicle and its restored presentation. Exact request/success, selected/world publications and DB membership bind both actions.",
+      "source_scope_limit": "Joint vehicle selection in this prepared discovery context. Open drawer icons briefly disappear until reopening; that transient is preserved. No riding, speed behavior, boost, horn, flight or all-vehicle claim.",
+      "native_independent_review": [
+        "Verified all10originalPNG hashes and4192084-byte frozen trace SHA2568f3b0dd31fc9a3e414fdcdd0d52725f1231efbc84f6581251addccea21f0da77.",
+        "Viewed named Preview400/408/417 and equipped tooltips407/416: S-10white/S-20blue-gray/S-10white, native Speed140/132 labels. Geometry appears shared.",
+        "Independently decoded actual0193 requests4241/context177 and4285/context198 plusmatching successes4244/4288.",
+        "Independently decoded native world4185/4242/4286 andselected4167/4243/4287. Only slot10key changes in selected equipment; world equipment changes slot10key,kind,pattern41/45 andpalette5991/5993. Both equipment tables restore exactly.",
+        "Read pinned installed definitions: pattern41/45, held arrangement-1, held vehicle channel hash and differing locked dye hashes agree with the source contract."
+      ],
+      "result_scope_limit": "Joint vehicle selection in this prepared discovery context. Open drawer icons briefly disappear until reopening; that transient is preserved. No riding, speed behavior, boost, horn, flight or all-vehicle claim.",
+      "original_native_record_joins": {
+        "context": {
+          "character": "titan-light8",
+          "level": 20,
+          "light": 1,
+          "client_pid": 174639,
+          "main_session": "main-fb3a2a5a-9c7b-4943-8eaf-44e64cf2c754",
+          "connection_index": 3,
+          "effective_audio": "Verified Null; unchanged custom binary, Vulkan and LLVM PPU/SPU.",
+          "equipped_slot": 10,
+          "bucket_hash": 2025709351,
+          "A": {
+            "name": "Sparrow S-10",
+            "key": "60000019d457b33a",
+            "raw_kind": 36297,
+            "public_hash": 1614459137,
+            "pattern": 41,
+            "arrangement": -1,
+            "locked_dye_hash": 124877293,
+            "dye_channel_hash": 2025709351,
+            "palette_index": 5991
+          },
+          "B": {
+            "name": "S-20 Nomad",
+            "key": "60000019d457b33b",
+            "raw_kind": 36300,
+            "public_hash": 1808632558,
+            "pattern": 45,
+            "arrangement": -1,
+            "locked_dye_hash": 2427502240,
+            "dye_channel_hash": 2025709351,
+            "palette_index": 5993
+          },
+          "held_state": "Same character rank and settled quest state, Marshal and armor/talents, Default Shader, Officer Crest, Arcadia, balances and source613 discovery prerequisite."
+        },
+        "native_actions": [
+          {
+            "phase": "B",
+            "request_frame": 4241,
+            "context": 177,
+            "payload_hex": "019360000019d457b33b00",
+            "world_frame": 4242,
+            "selected_frame": 4243,
+            "success_frame": 4244
+          },
+          {
+            "phase": "A2",
+            "request_frame": 4285,
+            "context": 198,
+            "payload_hex": "019360000019d457b33a00",
+            "world_frame": 4286,
+            "selected_frame": 4287,
+            "success_frame": 4288
+          }
+        ],
+        "native_restoration": {
+          "selected_baseline_frame": 4167,
+          "selected_path": "80801714 /5/10/0",
+          "selected_full_equipped_table_A_equals_A2": true,
+          "world_path": "808017fd /3/6/10/0",
+          "world_equipment_changes": [
+            "key b33a/b33b",
+            "compact kind 36297/36300",
+            "biased pattern 32809/32813",
+            "biased color 38759/38761 on held channel14"
+          ],
+          "world_full_equipment_table_A_equals_A2": true,
+          "world_full_body_A_equals_A2": false,
+          "scope": "Only the complete equipment table is claimed restored. The initial full world publication and later delta bodies differ outside that table; no full world-body equality is asserted."
+        }
+      },
+      "result_receipt": {
+        "path": "equipment/eq-vehicle-selection-001-result.json",
+        "sha256": "d8de954f5a38cd8ba183f89647be8bba0370da292903fb6dbae3f7d9bd472a6a"
+      },
+      "source_contract": {
+        "path": "equipment/vehicle-source-contract.json",
+        "sha256": "c49e589e21356a62280618a9befcb2b7052fd93fd685dcc8616ee458c74d4b10"
+      },
+      "proposed_accounting": "Attach this already accepted exact-slot selection history to the enum occurrence; no new field, result, alias or runtime.",
+      "visible_scope": "Owned Character-menu selection/icon/tooltip with the actual selected and World array publications bound; only separately qualified named Preview/asset associations apply.",
+      "not_claimed": [
+        "Roster preview route or live World reader sensitivity solely because the same mutable vector was sent",
+        "Independent key/kind/pattern/arrangement/dye/stat scalar causality or all content",
+        "Newly earned items, public API route, arbitrary gear, riding/firing/horn sound or in-world emote"
+      ],
+      "canonical_status_change": false,
+      "source_classification_change": false
+    },
+    {
+      "case_id": "equipment::eqenum_a3eb43057f797fae69d3",
+      "slot_name": "ghost",
+      "native_array_position": 11,
+      "existing_case_id": "equipment::equipment.native.ghost.equipped_key",
+      "review_reference": "inventory/root-result-reviews.jsonl:98",
+      "review_id": "root-equipment-ghost-002-selection",
+      "accepted_status_in_existing_context": "verified-causal",
+      "exact_enum_id_explicit_in_root_covered_source_ids": true,
+      "source_array_mapping": {
+        "path": "v2/internal/bap/roster_equipment.go",
+        "sha256": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506",
+        "expression": "\"subclass\": 0, \"helmet\": 1, \"gauntlets\": 2, \"chest\": 3,\n\t\"legs\": 4, \"class_item\": 5, \"primary\": 6, \"special\": 7, \"heavy\": 8,\n\t\"ship\": 9, \"vehicle\": 10, \"ghost\": 11, \"emblem\": 12, \"shader\": 13,\n\t\"emote\": 14, \"horn\": 15,"
+      },
+      "accepted_scope": "Actual native Equip selects the owned Crimson Shell in Ghost slot 11, then actual native Equip restores Generalist Shell. Refreshed Character icons and tooltips identify the selected shell. Native request/success, selected/world keys and DB membership bind both actions.",
+      "source_scope_limit": "Qualified Ghost selection in this owned menu context. Open drawer icons briefly disappear after publication and are reopened before observations. No Ghost deployment, scanning, interaction-context creation, perk behavior or all-Ghost claim.",
+      "native_independent_review": [
+        "Verified11originalPNG and4839458-byte frozen trace SHA065f630d88d2fb5af53b5eff247fa04bd7b2c9185f003ac1affb98852950d8e7.",
+        "Viewed Generalist Preview465/479, Crimson Upgrade472 and equipped tooltips471/478: white/red/white shell, correct selected menu identity. Geometry appears shared; view actions differ.",
+        "Independently nativeELF decoded selected4877/4955/4993: sole slot11keychange; world4893/4954/4992 equipment changes only slot11key,kind,pattern0/137,palette2493/8853. Both completeequipmenttables restore.",
+        "Read actual0193 requests4953/context57 and4991/context75 with originalcorrespondingresults4956/4994.",
+        "Read identity-guarded installedGhostpattern implementation and verified durable installedcontract hash; public149 is bypassed, not equivalent to installed137."
+      ],
+      "result_scope_limit": "Qualified Ghost selection in this owned menu context. Open drawer icons briefly disappear after publication and are reopened before observations. No Ghost deployment, scanning, interaction-context creation, perk behavior or all-Ghost claim.",
+      "original_native_record_joins": {
+        "context": {
+          "character": "titan-light8",
+          "level": 20,
+          "light": 1,
+          "client_pid": 178433,
+          "main_session": "main-251dc361-c453-4252-9971-8234f2fb0b8e",
+          "connection_index": 4,
+          "effective_audio": "Quoted string Null with actual Backend: Null verified in this new log. Same custom binary SHA fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a, Vulkan and LLVM PPU/SPU.",
+          "equipped_slot": 11,
+          "bucket_hash": 4023194814,
+          "A": {
+            "name": "Generalist Shell",
+            "key": "60000019d42416ab",
+            "raw_kind": 33630,
+            "public_hash": 2751204699,
+            "public_pattern": 0,
+            "installed_pattern": 0,
+            "arrangement": -1,
+            "locked_dye_hash": 1177926279,
+            "palette_index": 2493
+          },
+          "B": {
+            "name": "Crimson Shell",
+            "key": "60000019d457b33c",
+            "raw_kind": 37319,
+            "public_hash": 523184150,
+            "public_pattern": 149,
+            "installed_pattern": 137,
+            "arrangement": -1,
+            "locked_dye_hash": 2610800871,
+            "palette_index": 8853
+          },
+          "held_state": "Same rank and settled profile/quest context, Marshal and armor/talents, Default Shader, Officer Crest, Arcadia, S-10 and balances. Both native Ghost tooltips show Defense 5."
+        },
+        "native_actions": [
+          {
+            "phase": "B",
+            "request_frame": 4953,
+            "context": 57,
+            "payload_hex": "019360000019d457b33c00",
+            "world_frame": 4954,
+            "selected_frame": 4955,
+            "success_frame": 4956
+          },
+          {
+            "phase": "A2",
+            "request_frame": 4991,
+            "context": 75,
+            "payload_hex": "019360000019d42416ab00",
+            "world_frame": 4992,
+            "selected_frame": 4993,
+            "success_frame": 4994
+          }
+        ],
+        "native_restoration": {
+          "selected_baseline_frame": 4877,
+          "selected_path": "80801714 /5/11/0",
+          "selected_full_equipped_table_A_equals_A2": true,
+          "world_path": "808017fd /3/6/11/0",
+          "world_equipment_changes": [
+            "Owned key Generalist/Crimson",
+            "Compact kind 33630/37319",
+            "Biased installed pattern 32768/32905",
+            "Biased palette 35261/41621 on held channel 15"
+          ],
+          "world_full_equipment_table_A_equals_A2": true,
+          "world_full_body_A_equals_A2": false,
+          "scope": "The complete equipment tables restore. Initial full world and later delta bodies differ outside the equipment table; full world-body equality is not asserted."
+        }
+      },
+      "result_receipt": {
+        "path": "equipment/eq-ghost-selection-002-result.json",
+        "sha256": "9578b76e87097bd36a95c52cbb44b8053b80b8dcf991718a8f6b33e0d13a5724"
+      },
+      "source_contract": {
+        "path": "equipment/ghost-source-contract.json",
+        "sha256": "a6e89d51de84a6b58493c3f1d17d23d807d5834804b7405ac3e4e98ce9bca236"
+      },
+      "proposed_accounting": "Attach this already accepted exact-slot selection history to the enum occurrence; no new field, result, alias or runtime.",
+      "visible_scope": "Owned Character-menu selection/icon/tooltip with the actual selected and World array publications bound; only separately qualified named Preview/asset associations apply.",
+      "not_claimed": [
+        "Roster preview route or live World reader sensitivity solely because the same mutable vector was sent",
+        "Independent key/kind/pattern/arrangement/dye/stat scalar causality or all content",
+        "Newly earned items, public API route, arbitrary gear, riding/firing/horn sound or in-world emote"
+      ],
+      "canonical_status_change": false,
+      "source_classification_change": false
+    },
+    {
+      "case_id": "equipment::eqenum_301a5f3ef62bb1f0fb04",
+      "slot_name": "emote",
+      "native_array_position": 14,
+      "existing_case_id": "equipment::equipment.native.emote.equipped_key",
+      "review_reference": "inventory/root-result-reviews.jsonl:101",
+      "review_id": "root-equipment-emote-001-selection",
+      "accepted_status_in_existing_context": "verified-causal",
+      "exact_enum_id_explicit_in_root_covered_source_ids": true,
+      "source_array_mapping": {
+        "path": "v2/internal/bap/roster_equipment.go",
+        "sha256": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506",
+        "expression": "\"subclass\": 0, \"helmet\": 1, \"gauntlets\": 2, \"chest\": 3,\n\t\"legs\": 4, \"class_item\": 5, \"primary\": 6, \"special\": 7, \"heavy\": 8,\n\t\"ship\": 9, \"vehicle\": 10, \"ghost\": 11, \"emblem\": 12, \"shader\": 13,\n\t\"emote\": 14, \"horn\": 15,"
+      },
+      "accepted_scope": "Actual native Equip selects the owned Point emote in slot 14, then actual native Equip restores the owned I Don't Know emote. Refreshed equipped icons and tooltips agree with the exact native request/success, selected/world keys and DB membership.",
+      "source_scope_limit": "Qualified owned emote selection in this menu context. No in-world D-pad gesture, interaction, all-emote catalog or public API delivery claim.",
+      "native_independent_review": [
+        "Verified 22 original PNG hashes and frozen trace SHA0229c0fa2406bfec535fe86cd21c8667fb47821798cdddb92deb49a00ad930b7.",
+        "Viewed original matched preview frames489/498/507 step2: shrug, pointing pose, restored shrug; Point step4 returns to idle. Viewed equipped tooltips496/505.",
+        "Independently decoded native ELF world4992/5408/5502: only slot14 key, kind and arrangement change; complete world body restores. Selected4993/5409/5503 changes only slot14 key and equipment table restores.",
+        "Original requests5407/context282 and5501/context328 have matching native success5410/5504. DB reversion differs only in three timestamps.",
+        "Read actual public definition entries, ArrangementForClass and equipment record writer: explicit classHash0 indices3793/2706; pattern-1 held. Scalar fallback is bypassed."
+      ],
+      "result_scope_limit": "Qualified owned emote selection in this menu context. No in-world D-pad gesture, interaction, all-emote catalog or public API delivery claim.",
+      "original_native_record_joins": {
+        "context": {
+          "character": "titan-light8",
+          "level": 20,
+          "light": 1,
+          "client_pid": 178433,
+          "main_session": "main-251dc361-c453-4252-9971-8234f2fb0b8e",
+          "connection_index": 4,
+          "effective_audio": "Verified Null; same custom binary, Vulkan and LLVM PPU/SPU. Audio is not evidence for this gesture case.",
+          "equipped_slot": 14,
+          "bucket_hash": 3054419239,
+          "A": {
+            "name": "I Don't Know",
+            "key": "60000019d457b32e",
+            "raw_kind": 38330,
+            "public_hash": 1849251730,
+            "arrangement": 3793
+          },
+          "B": {
+            "name": "Point",
+            "key": "60000019d42416af",
+            "raw_kind": 37238,
+            "public_hash": 2878029263,
+            "arrangement": 2706
+          },
+          "common_definition_context": "Both definitions have tier 4, ClassAny 3, talent grid 521135891, one classHash 0 arrangement entry, WeaponPattern -1 and no real dyes. Other definition metadata can differ and is not asserted independently controlled.",
+          "held_state": "Same Titan appearance, armor, shader, weapon/talents, Generalist Ghost, S-10, Officer Crest, Arcadia, rank/progressions, balances and settled profile/quest context."
+        },
+        "native_actions": [
+          {
+            "phase": "B",
+            "request_frame": 5407,
+            "context": 282,
+            "payload_hex": "019360000019d42416af00",
+            "world_frame": 5408,
+            "selected_frame": 5409,
+            "success_frame": 5410
+          },
+          {
+            "phase": "A2",
+            "request_frame": 5501,
+            "context": 328,
+            "payload_hex": "019360000019d457b32e00",
+            "world_frame": 5502,
+            "selected_frame": 5503,
+            "success_frame": 5504
+          }
+        ],
+        "native_restoration": {
+          "selected_baseline_frame": 4993,
+          "selected_path": "80801714 /5/14/0",
+          "selected_full_equipped_table_A_equals_A2": true,
+          "world_baseline_frame": 4992,
+          "world_path": "808017fd /3/6/14/0",
+          "sole_world_body_changes": [
+            "Emote key",
+            "Compact kind 38330/37238",
+            "Biased arrangement 36561/35474"
+          ],
+          "world_full_body_A_equals_A2": true,
+          "world_A_A2_body_sha256": "4b86d30e231cd27c6e8708ef05ddc6a8cafbfb8390e96fdf36a976cb5019e8c9",
+          "scope": "The A world baseline is the preceding ordinary Ghost-restoration delta body with the same fixed emote A. This exact resource body and its entire equipment table return; the containing envelopes have their normal changing sequence/context."
+        }
+      },
+      "result_receipt": {
+        "path": "equipment/eq-emote-selection-001-result.json",
+        "sha256": "5737f3be0a429686ff04db0486e984dbd834362ab77712b318e5df1e18c6813b"
+      },
+      "source_contract": {
+        "path": "equipment/emote-source-contract.json",
+        "sha256": "72f020f3e44dcc5e66273585f711f80601cec57b63eb073b6bd48e85b74fb660"
+      },
+      "proposed_accounting": "Attach this already accepted exact-slot selection history to the enum occurrence; no new field, result, alias or runtime.",
+      "visible_scope": "Owned Character-menu selection/icon/tooltip with the actual selected and World array publications bound; only separately qualified named Preview/asset associations apply.",
+      "not_claimed": [
+        "Roster preview route or live World reader sensitivity solely because the same mutable vector was sent",
+        "Independent key/kind/pattern/arrangement/dye/stat scalar causality or all content",
+        "Newly earned items, public API route, arbitrary gear, riding/firing/horn sound or in-world emote"
+      ],
+      "canonical_status_change": false,
+      "source_classification_change": false
+    },
+    {
+      "case_id": "equipment::eqenum_a340e8e041bf2abe9ca0",
+      "slot_name": "chest",
+      "native_array_position": 3,
+      "existing_case_id": "equipment::equipment.native.armor.chest.equipped_key",
+      "review_reference": "inventory/root-result-reviews.jsonl:104",
+      "review_id": "root-equipment-armor002-native-armor-chest-equipped_key",
+      "accepted_status_in_existing_context": "verified-causal",
+      "exact_enum_id_explicit_in_root_covered_source_ids": true,
+      "source_array_mapping": {
+        "path": "v2/internal/bap/roster_equipment.go",
+        "sha256": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506",
+        "expression": "\"subclass\": 0, \"helmet\": 1, \"gauntlets\": 2, \"chest\": 3,\n\t\"legs\": 4, \"class_item\": 5, \"primary\": 6, \"special\": 7, \"heavy\": 8,\n\t\"ship\": 9, \"vehicle\": 10, \"ghost\": 11, \"emblem\": 12, \"shader\": 13,\n\t\"emote\": 14, \"horn\": 15,"
+      },
+      "accepted_scope": "Actual native Equip selects the alternate owned Chest Armor in slot 3, then actual native Equip restores the original. The native drawer and equipped tooltip/icon agree with request/success contexts, selected/world equipment keys and consistent DB snapshots.",
+      "source_scope_limit": "Owned menu selection and bucket/slot association in this Titan context. No independent raw BucketHash mutation, public API delivery, other class eligibility or roster/peer route claim.",
+      "native_independent_review": [
+        "Verified57 original PNG hashes and frozen6449845-byte trace SHA fbc0fd96bff6b9ab31bd3534dc1fda04fafb0e3e3e8a38a52d91353857baf44e.",
+        "Independently nativeELF decoded all five control/treatment/reversion pairs: selected change is the exact named slot key; world changes only that slot key, kind, arrangement and three palette indices. Each complete world body and selected equipment table restores.",
+        "Checked all10 actual native equip request contexts and corresponding success contexts; each DB reversion differs only in three update timestamps.",
+        "Viewed13 original screenshots spanning five named equipped tooltips, chest/gauntlet/leg changes, unobscured Mark543/549 and restored566. Mark changes belt/side cloth. Held helmet preference keeps bare head; helmet geometry excluded.",
+        "Verified exact current catalog hash and all10 complete source definitions; allClassType0, and explicit classHash0 arrangements188 through207 as individually declared. Common arrangement/dye producer previously source reviewed."
+      ],
+      "result_scope_limit": "Owned menu selection and bucket/slot association in this Titan context. No independent raw BucketHash mutation, public API delivery, other class eligibility or roster/peer route claim.",
+      "original_native_record_joins": {
+        "slot": 3,
+        "A_key": "60000019d457a789",
+        "B_key": "60000019d42416a6",
+        "baseline_frames": {
+          "selected": 5503,
+          "world": 5502
+        },
+        "baseline_body_hashes": null,
+        "world_equipment_A_to_B": [
+          {
+            "path": "/3/0/0",
+            "before": 6917529138577778569,
+            "after": 6917529138574399142
+          },
+          {
+            "path": "/3/0/1",
+            "before": 32979,
+            "after": 32968
+          },
+          {
+            "path": "/3/0/3",
+            "before": 32965,
+            "after": 32957
+          },
+          {
+            "path": "/3/0/5/0/0/1",
+            "before": 33335,
+            "after": 33311
+          },
+          {
+            "path": "/3/0/5/1/0/1",
+            "before": 33336,
+            "after": 33312
+          },
+          {
+            "path": "/3/0/5/2/0/1",
+            "before": 33337,
+            "after": 33313
+          }
+        ],
+        "selected_equipment_A_to_B": [
+          {
+            "path": "/3/0",
+            "before": 6917529138577778569,
+            "after": 6917529138574399142
+          }
+        ],
+        "world_equipment_A_equals_A2": true,
+        "selected_equipment_A_equals_A2": true,
+        "world_full_body_A_equals_A2": true,
+        "selected_full_body_A_equals_A2": true
+      },
+      "result_receipt": {
+        "path": "equipment/eq-armor-routing-002-result.json",
+        "sha256": "22bb550e6436b8bf26325667cdddd38b70d005efbbaae5b4c4e0b149887fdf26"
+      },
+      "source_contract": {
+        "path": "equipment/armor-source-contract.json",
+        "sha256": "e149ced5d230f14b2170a20e5ce9268c7101a4e004cff5e02401beb9b8e8c5b6"
+      },
+      "proposed_accounting": "Attach this already accepted exact-slot selection history to the enum occurrence; no new field, result, alias or runtime.",
+      "visible_scope": "Owned Character-menu selection/icon/tooltip with the actual selected and World array publications bound; only separately qualified named Preview/asset associations apply.",
+      "not_claimed": [
+        "Roster preview route or live World reader sensitivity solely because the same mutable vector was sent",
+        "Independent key/kind/pattern/arrangement/dye/stat scalar causality or all content",
+        "Newly earned items, public API route, arbitrary gear, riding/firing/horn sound or in-world emote"
+      ],
+      "canonical_status_change": false,
+      "source_classification_change": false
+    },
+    {
+      "case_id": "equipment::eqenum_94a6b5b5a3f6921a0af1",
+      "slot_name": "gauntlets",
+      "native_array_position": 2,
+      "existing_case_id": "equipment::equipment.native.armor.gauntlets.equipped_key",
+      "review_reference": "inventory/root-result-reviews.jsonl:105",
+      "review_id": "root-equipment-armor002-native-armor-gauntlets-equipped_key",
+      "accepted_status_in_existing_context": "verified-causal",
+      "exact_enum_id_explicit_in_root_covered_source_ids": true,
+      "source_array_mapping": {
+        "path": "v2/internal/bap/roster_equipment.go",
+        "sha256": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506",
+        "expression": "\"subclass\": 0, \"helmet\": 1, \"gauntlets\": 2, \"chest\": 3,\n\t\"legs\": 4, \"class_item\": 5, \"primary\": 6, \"special\": 7, \"heavy\": 8,\n\t\"ship\": 9, \"vehicle\": 10, \"ghost\": 11, \"emblem\": 12, \"shader\": 13,\n\t\"emote\": 14, \"horn\": 15,"
+      },
+      "accepted_scope": "Actual native Equip selects the alternate owned Gauntlets in slot 2, then actual native Equip restores the original. The native drawer and equipped tooltip/icon agree with request/success contexts, selected/world equipment keys and consistent DB snapshots.",
+      "source_scope_limit": "Owned menu selection and bucket/slot association in this Titan context. No independent raw BucketHash mutation, public API delivery, other class eligibility or roster/peer route claim.",
+      "native_independent_review": [
+        "Verified57 original PNG hashes and frozen6449845-byte trace SHA fbc0fd96bff6b9ab31bd3534dc1fda04fafb0e3e3e8a38a52d91353857baf44e.",
+        "Independently nativeELF decoded all five control/treatment/reversion pairs: selected change is the exact named slot key; world changes only that slot key, kind, arrangement and three palette indices. Each complete world body and selected equipment table restores.",
+        "Checked all10 actual native equip request contexts and corresponding success contexts; each DB reversion differs only in three update timestamps.",
+        "Viewed13 original screenshots spanning five named equipped tooltips, chest/gauntlet/leg changes, unobscured Mark543/549 and restored566. Mark changes belt/side cloth. Held helmet preference keeps bare head; helmet geometry excluded.",
+        "Verified exact current catalog hash and all10 complete source definitions; allClassType0, and explicit classHash0 arrangements188 through207 as individually declared. Common arrangement/dye producer previously source reviewed."
+      ],
+      "result_scope_limit": "Owned menu selection and bucket/slot association in this Titan context. No independent raw BucketHash mutation, public API delivery, other class eligibility or roster/peer route claim.",
+      "original_native_record_joins": {
+        "slot": 2,
+        "A_key": "60000019d42416a5",
+        "B_key": "60000019d457b33e",
+        "baseline_frames": {
+          "selected": 6280,
+          "world": 6279
+        },
+        "baseline_body_hashes": null,
+        "world_equipment_A_to_B": [
+          {
+            "path": "/2/0/0",
+            "before": 6917529138574399141,
+            "after": 6917529138577781566
+          },
+          {
+            "path": "/2/0/1",
+            "before": 32966,
+            "after": 32975
+          },
+          {
+            "path": "/2/0/3",
+            "before": 32956,
+            "after": 32961
+          },
+          {
+            "path": "/2/0/5/0/0/1",
+            "before": 33308,
+            "after": 33323
+          },
+          {
+            "path": "/2/0/5/1/0/1",
+            "before": 33309,
+            "after": 33324
+          },
+          {
+            "path": "/2/0/5/2/0/1",
+            "before": 33310,
+            "after": 33325
+          }
+        ],
+        "selected_equipment_A_to_B": [
+          {
+            "path": "/2/0",
+            "before": 6917529138574399141,
+            "after": 6917529138577781566
+          }
+        ],
+        "world_equipment_A_equals_A2": true,
+        "selected_equipment_A_equals_A2": true,
+        "world_full_body_A_equals_A2": true,
+        "selected_full_body_A_equals_A2": true
+      },
+      "result_receipt": {
+        "path": "equipment/eq-armor-routing-002-result.json",
+        "sha256": "22bb550e6436b8bf26325667cdddd38b70d005efbbaae5b4c4e0b149887fdf26"
+      },
+      "source_contract": {
+        "path": "equipment/armor-source-contract.json",
+        "sha256": "e149ced5d230f14b2170a20e5ce9268c7101a4e004cff5e02401beb9b8e8c5b6"
+      },
+      "proposed_accounting": "Attach this already accepted exact-slot selection history to the enum occurrence; no new field, result, alias or runtime.",
+      "visible_scope": "Owned Character-menu selection/icon/tooltip with the actual selected and World array publications bound; only separately qualified named Preview/asset associations apply.",
+      "not_claimed": [
+        "Roster preview route or live World reader sensitivity solely because the same mutable vector was sent",
+        "Independent key/kind/pattern/arrangement/dye/stat scalar causality or all content",
+        "Newly earned items, public API route, arbitrary gear, riding/firing/horn sound or in-world emote"
+      ],
+      "canonical_status_change": false,
+      "source_classification_change": false
+    },
+    {
+      "case_id": "equipment::eqenum_ae9b9a705c7da284b489",
+      "slot_name": "legs",
+      "native_array_position": 4,
+      "existing_case_id": "equipment::equipment.native.armor.legs.equipped_key",
+      "review_reference": "inventory/root-result-reviews.jsonl:106",
+      "review_id": "root-equipment-armor002-native-armor-legs-equipped_key",
+      "accepted_status_in_existing_context": "verified-causal",
+      "exact_enum_id_explicit_in_root_covered_source_ids": true,
+      "source_array_mapping": {
+        "path": "v2/internal/bap/roster_equipment.go",
+        "sha256": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506",
+        "expression": "\"subclass\": 0, \"helmet\": 1, \"gauntlets\": 2, \"chest\": 3,\n\t\"legs\": 4, \"class_item\": 5, \"primary\": 6, \"special\": 7, \"heavy\": 8,\n\t\"ship\": 9, \"vehicle\": 10, \"ghost\": 11, \"emblem\": 12, \"shader\": 13,\n\t\"emote\": 14, \"horn\": 15,"
+      },
+      "accepted_scope": "Actual native Equip selects the alternate owned Leg Armor in slot 4, then actual native Equip restores the original. The native drawer and equipped tooltip/icon agree with request/success contexts, selected/world equipment keys and consistent DB snapshots.",
+      "source_scope_limit": "Owned menu selection and bucket/slot association in this Titan context. No independent raw BucketHash mutation, public API delivery, other class eligibility or roster/peer route claim.",
+      "native_independent_review": [
+        "Verified57 original PNG hashes and frozen6449845-byte trace SHA fbc0fd96bff6b9ab31bd3534dc1fda04fafb0e3e3e8a38a52d91353857baf44e.",
+        "Independently nativeELF decoded all five control/treatment/reversion pairs: selected change is the exact named slot key; world changes only that slot key, kind, arrangement and three palette indices. Each complete world body and selected equipment table restores.",
+        "Checked all10 actual native equip request contexts and corresponding success contexts; each DB reversion differs only in three update timestamps.",
+        "Viewed13 original screenshots spanning five named equipped tooltips, chest/gauntlet/leg changes, unobscured Mark543/549 and restored566. Mark changes belt/side cloth. Held helmet preference keeps bare head; helmet geometry excluded.",
+        "Verified exact current catalog hash and all10 complete source definitions; allClassType0, and explicit classHash0 arrangements188 through207 as individually declared. Common arrangement/dye producer previously source reviewed."
+      ],
+      "result_scope_limit": "Owned menu selection and bucket/slot association in this Titan context. No independent raw BucketHash mutation, public API delivery, other class eligibility or roster/peer route claim.",
+      "original_native_record_joins": {
+        "slot": 4,
+        "A_key": "60000019d42416a7",
+        "B_key": "60000019d457b33f",
+        "baseline_frames": {
+          "selected": 6317,
+          "world": 6316
+        },
+        "baseline_body_hashes": null,
+        "world_equipment_A_to_B": [
+          {
+            "path": "/4/0/0",
+            "before": 6917529138574399143,
+            "after": 6917529138577781567
+          },
+          {
+            "path": "/4/0/1",
+            "before": 32974,
+            "after": 32989
+          },
+          {
+            "path": "/4/0/3",
+            "before": 32960,
+            "after": 32975
+          },
+          {
+            "path": "/4/0/5/0/0/1",
+            "before": 33320,
+            "after": 33365
+          },
+          {
+            "path": "/4/0/5/1/0/1",
+            "before": 33321,
+            "after": 33366
+          },
+          {
+            "path": "/4/0/5/2/0/1",
+            "before": 33322,
+            "after": 33367
+          }
+        ],
+        "selected_equipment_A_to_B": [
+          {
+            "path": "/4/0",
+            "before": 6917529138574399143,
+            "after": 6917529138577781567
+          }
+        ],
+        "world_equipment_A_equals_A2": true,
+        "selected_equipment_A_equals_A2": true,
+        "world_full_body_A_equals_A2": true,
+        "selected_full_body_A_equals_A2": true
+      },
+      "result_receipt": {
+        "path": "equipment/eq-armor-routing-002-result.json",
+        "sha256": "22bb550e6436b8bf26325667cdddd38b70d005efbbaae5b4c4e0b149887fdf26"
+      },
+      "source_contract": {
+        "path": "equipment/armor-source-contract.json",
+        "sha256": "e149ced5d230f14b2170a20e5ce9268c7101a4e004cff5e02401beb9b8e8c5b6"
+      },
+      "proposed_accounting": "Attach this already accepted exact-slot selection history to the enum occurrence; no new field, result, alias or runtime.",
+      "visible_scope": "Owned Character-menu selection/icon/tooltip with the actual selected and World array publications bound; only separately qualified named Preview/asset associations apply.",
+      "not_claimed": [
+        "Roster preview route or live World reader sensitivity solely because the same mutable vector was sent",
+        "Independent key/kind/pattern/arrangement/dye/stat scalar causality or all content",
+        "Newly earned items, public API route, arbitrary gear, riding/firing/horn sound or in-world emote"
+      ],
+      "canonical_status_change": false,
+      "source_classification_change": false
+    },
+    {
+      "case_id": "equipment::eqenum_a902370a3f4311ee57ab",
+      "slot_name": "class_item",
+      "native_array_position": 5,
+      "existing_case_id": "equipment::equipment.native.armor.class_item.equipped_key",
+      "review_reference": "inventory/root-result-reviews.jsonl:107",
+      "review_id": "root-equipment-armor002-native-armor-class_item-equipped_key",
+      "accepted_status_in_existing_context": "verified-causal",
+      "exact_enum_id_explicit_in_root_covered_source_ids": true,
+      "source_array_mapping": {
+        "path": "v2/internal/bap/roster_equipment.go",
+        "sha256": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506",
+        "expression": "\"subclass\": 0, \"helmet\": 1, \"gauntlets\": 2, \"chest\": 3,\n\t\"legs\": 4, \"class_item\": 5, \"primary\": 6, \"special\": 7, \"heavy\": 8,\n\t\"ship\": 9, \"vehicle\": 10, \"ghost\": 11, \"emblem\": 12, \"shader\": 13,\n\t\"emote\": 14, \"horn\": 15,"
+      },
+      "accepted_scope": "Actual native Equip selects the alternate owned Titan Mark in slot 5, then actual native Equip restores the original. The native drawer and equipped tooltip/icon agree with request/success contexts, selected/world equipment keys and consistent DB snapshots.",
+      "source_scope_limit": "Owned menu selection and bucket/slot association in this Titan context. No independent raw BucketHash mutation, public API delivery, other class eligibility or roster/peer route claim.",
+      "native_independent_review": [
+        "Verified57 original PNG hashes and frozen6449845-byte trace SHA fbc0fd96bff6b9ab31bd3534dc1fda04fafb0e3e3e8a38a52d91353857baf44e.",
+        "Independently nativeELF decoded all five control/treatment/reversion pairs: selected change is the exact named slot key; world changes only that slot key, kind, arrangement and three palette indices. Each complete world body and selected equipment table restores.",
+        "Checked all10 actual native equip request contexts and corresponding success contexts; each DB reversion differs only in three update timestamps.",
+        "Viewed13 original screenshots spanning five named equipped tooltips, chest/gauntlet/leg changes, unobscured Mark543/549 and restored566. Mark changes belt/side cloth. Held helmet preference keeps bare head; helmet geometry excluded.",
+        "Verified exact current catalog hash and all10 complete source definitions; allClassType0, and explicit classHash0 arrangements188 through207 as individually declared. Common arrangement/dye producer previously source reviewed."
+      ],
+      "result_scope_limit": "Owned menu selection and bucket/slot association in this Titan context. No independent raw BucketHash mutation, public API delivery, other class eligibility or roster/peer route claim.",
+      "original_native_record_joins": {
+        "slot": 5,
+        "A_key": "60000019d42416a8",
+        "B_key": "60000019d457b340",
+        "baseline_frames": {
+          "selected": 6353,
+          "world": 6352
+        },
+        "baseline_body_hashes": null,
+        "world_equipment_A_to_B": [
+          {
+            "path": "/5/0/0",
+            "before": 6917529138574399144,
+            "after": 6917529138577781568
+          },
+          {
+            "path": "/5/0/1",
+            "before": 32970,
+            "after": 32982
+          },
+          {
+            "path": "/5/0/3",
+            "before": 32958,
+            "after": 32968
+          },
+          {
+            "path": "/5/0/5/0/0/1",
+            "before": 33314,
+            "after": 33344
+          },
+          {
+            "path": "/5/0/5/1/0/1",
+            "before": 33315,
+            "after": 33345
+          },
+          {
+            "path": "/5/0/5/2/0/1",
+            "before": 33316,
+            "after": 33346
+          }
+        ],
+        "selected_equipment_A_to_B": [
+          {
+            "path": "/5/0",
+            "before": 6917529138574399144,
+            "after": 6917529138577781568
+          }
+        ],
+        "world_equipment_A_equals_A2": true,
+        "selected_equipment_A_equals_A2": true,
+        "world_full_body_A_equals_A2": true,
+        "selected_full_body_A_equals_A2": true
+      },
+      "result_receipt": {
+        "path": "equipment/eq-armor-routing-002-result.json",
+        "sha256": "22bb550e6436b8bf26325667cdddd38b70d005efbbaae5b4c4e0b149887fdf26"
+      },
+      "source_contract": {
+        "path": "equipment/armor-source-contract.json",
+        "sha256": "e149ced5d230f14b2170a20e5ce9268c7101a4e004cff5e02401beb9b8e8c5b6"
+      },
+      "proposed_accounting": "Attach this already accepted exact-slot selection history to the enum occurrence; no new field, result, alias or runtime.",
+      "visible_scope": "Owned Character-menu selection/icon/tooltip with the actual selected and World array publications bound; only separately qualified named Preview/asset associations apply.",
+      "not_claimed": [
+        "Roster preview route or live World reader sensitivity solely because the same mutable vector was sent",
+        "Independent key/kind/pattern/arrangement/dye/stat scalar causality or all content",
+        "Newly earned items, public API route, arbitrary gear, riding/firing/horn sound or in-world emote"
+      ],
+      "canonical_status_change": false,
+      "source_classification_change": false
+    },
+    {
+      "case_id": "equipment::eqenum_78e55b4ac89bea2d68ab",
+      "slot_name": "helmet",
+      "native_array_position": 1,
+      "existing_case_id": "equipment::equipment.native.armor.helmet.equipped_key",
+      "review_reference": "inventory/root-result-reviews.jsonl:108",
+      "review_id": "root-equipment-armor002-native-armor-helmet-equipped_key",
+      "accepted_status_in_existing_context": "verified-causal",
+      "exact_enum_id_explicit_in_root_covered_source_ids": true,
+      "source_array_mapping": {
+        "path": "v2/internal/bap/roster_equipment.go",
+        "sha256": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506",
+        "expression": "\"subclass\": 0, \"helmet\": 1, \"gauntlets\": 2, \"chest\": 3,\n\t\"legs\": 4, \"class_item\": 5, \"primary\": 6, \"special\": 7, \"heavy\": 8,\n\t\"ship\": 9, \"vehicle\": 10, \"ghost\": 11, \"emblem\": 12, \"shader\": 13,\n\t\"emote\": 14, \"horn\": 15,"
+      },
+      "accepted_scope": "Actual native Equip selects the alternate owned Helmet in slot 1, then actual native Equip restores the original. The native drawer and equipped tooltip/icon agree with request/success contexts, selected/world equipment keys and consistent DB snapshots.",
+      "source_scope_limit": "Owned menu selection and bucket/slot association in this Titan context. No independent raw BucketHash mutation, public API delivery, other class eligibility or roster/peer route claim. The held helmet mode hides the helmet on the avatar; no visible head-model claim.",
+      "native_independent_review": [
+        "Verified57 original PNG hashes and frozen6449845-byte trace SHA fbc0fd96bff6b9ab31bd3534dc1fda04fafb0e3e3e8a38a52d91353857baf44e.",
+        "Independently nativeELF decoded all five control/treatment/reversion pairs: selected change is the exact named slot key; world changes only that slot key, kind, arrangement and three palette indices. Each complete world body and selected equipment table restores.",
+        "Checked all10 actual native equip request contexts and corresponding success contexts; each DB reversion differs only in three update timestamps.",
+        "Viewed13 original screenshots spanning five named equipped tooltips, chest/gauntlet/leg changes, unobscured Mark543/549 and restored566. Mark changes belt/side cloth. Held helmet preference keeps bare head; helmet geometry excluded.",
+        "Verified exact current catalog hash and all10 complete source definitions; allClassType0, and explicit classHash0 arrangements188 through207 as individually declared. Common arrangement/dye producer previously source reviewed."
+      ],
+      "result_scope_limit": "Owned menu selection and bucket/slot association in this Titan context. No independent raw BucketHash mutation, public API delivery, other class eligibility or roster/peer route claim. The held helmet mode hides the helmet on the avatar; no visible head-model claim.",
+      "original_native_record_joins": {
+        "slot": 1,
+        "A_key": "60000019d42416a4",
+        "B_key": "60000019d457b33d",
+        "baseline_frames": {
+          "selected": 6391,
+          "world": 6390
+        },
+        "baseline_body_hashes": null,
+        "world_equipment_A_to_B": [
+          {
+            "path": "/1/0/0",
+            "before": 6917529138574399140,
+            "after": 6917529138577781565
+          },
+          {
+            "path": "/1/0/1",
+            "before": 32972,
+            "after": 32985
+          },
+          {
+            "path": "/1/0/3",
+            "before": 32959,
+            "after": 32971
+          },
+          {
+            "path": "/1/0/5/0/0/1",
+            "before": 33317,
+            "after": 33353
+          },
+          {
+            "path": "/1/0/5/1/0/1",
+            "before": 33318,
+            "after": 33354
+          },
+          {
+            "path": "/1/0/5/2/0/1",
+            "before": 33319,
+            "after": 33355
+          }
+        ],
+        "selected_equipment_A_to_B": [
+          {
+            "path": "/1/0",
+            "before": 6917529138574399140,
+            "after": 6917529138577781565
+          }
+        ],
+        "world_equipment_A_equals_A2": true,
+        "selected_equipment_A_equals_A2": true,
+        "world_full_body_A_equals_A2": true,
+        "selected_full_body_A_equals_A2": true
+      },
+      "result_receipt": {
+        "path": "equipment/eq-armor-routing-002-result.json",
+        "sha256": "22bb550e6436b8bf26325667cdddd38b70d005efbbaae5b4c4e0b149887fdf26"
+      },
+      "source_contract": {
+        "path": "equipment/armor-source-contract.json",
+        "sha256": "e149ced5d230f14b2170a20e5ce9268c7101a4e004cff5e02401beb9b8e8c5b6"
+      },
+      "proposed_accounting": "Attach this already accepted exact-slot selection history to the enum occurrence; no new field, result, alias or runtime.",
+      "visible_scope": "Owned Character-menu selection/icon/tooltip with the actual selected and World array publications bound; only separately qualified named Preview/asset associations apply.",
+      "not_claimed": [
+        "Roster preview route or live World reader sensitivity solely because the same mutable vector was sent",
+        "Independent key/kind/pattern/arrangement/dye/stat scalar causality or all content",
+        "Newly earned items, public API route, arbitrary gear, riding/firing/horn sound or in-world emote"
+      ],
+      "canonical_status_change": false,
+      "source_classification_change": false
+    },
+    {
+      "case_id": "equipment::eqenum_6cc12171b93a5c77fb37",
+      "slot_name": "horn",
+      "native_array_position": 15,
+      "existing_case_id": "equipment::equipment.native.horn.equipped_key",
+      "review_reference": "inventory/root-result-reviews.jsonl:115",
+      "review_id": "root-equipment-horn001-selection",
+      "accepted_status_in_existing_context": "verified-causal",
+      "exact_enum_id_explicit_in_root_covered_source_ids": true,
+      "source_array_mapping": {
+        "path": "v2/internal/bap/roster_equipment.go",
+        "sha256": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506",
+        "expression": "\"subclass\": 0, \"helmet\": 1, \"gauntlets\": 2, \"chest\": 3,\n\t\"legs\": 4, \"class_item\": 5, \"primary\": 6, \"special\": 7, \"heavy\": 8,\n\t\"ship\": 9, \"vehicle\": 10, \"ghost\": 11, \"emblem\": 12, \"shader\": 13,\n\t\"emote\": 14, \"horn\": 15,"
+      },
+      "accepted_scope": "Actual native Equip selects the owned Basic Horn in slot 15, then actual native Equip restores Happy Horn. Refreshed Sparrow Horn icons and tooltips agree with exact native requests/success, selected/world equipment keys and DB membership.",
+      "source_scope_limit": "Owned menu selection and installed bucket/slot association only. Audio is Null; no sound, in-world Sparrow/horn use, independent raw kind/BucketHash mutation, public API delivery or arbitrary horn catalog claim.",
+      "native_independent_review": [
+        "Verified48originalPNG hashes and frozen6779150-byte trace hash from the case receipt.",
+        "Independently nativeELF decoded world6575/6608/6636: only slot15 key/kind changes; complete body restores. Selected6576/6609/6637 changes only slot15 key and complete fragment restores.",
+        "Read original native requests6607/context46 and6635/context59 with matching successes6610/6638; DB restoration differs only in three timestamps.",
+        "Viewed original585/591/597: equipped Happy Horn, Basic Horn and restored Happy Horn in Sparrow Horn drawer. Native pattern/arrangement-1 and unused dyes held."
+      ],
+      "result_scope_limit": "Owned menu selection and installed bucket/slot association only. Audio is Null; no sound, in-world Sparrow/horn use, independent raw kind/BucketHash mutation, public API delivery or arbitrary horn catalog claim.",
+      "original_native_record_joins": {
+        "context": {
+          "character": "titan-light8",
+          "class": "Titan",
+          "level": 20,
+          "light": 1,
+          "client_pid": 182966,
+          "main_session": "main-b051cdb4-6ecf-4ac7-9972-38b4c7cd2d90",
+          "connection_index": 5,
+          "effective_audio": "Quoted Null held; actual Backend: Null verified after unchanged-client restart. Vulkan and LLVM PPU/SPU held. No audio claim.",
+          "prepared_fixture": "One disclosed carried Basic Horn grant at creation level 1 precedes A. Happy Horn remains initially equipped. Four armor grants and other settled preparation remain unchanged.",
+          "held_profile_sha256": "2fae7f81a48d0c8b71fc7ad30e93789eb35323a026fcae7a3b5d0fdb58b82e9a"
+        },
+        "native_actions": [
+          {
+            "request_frame": 6607,
+            "context": 46,
+            "payload_hex": "019360000019d457b34100",
+            "success_frame": 6610,
+            "publications": [
+              {
+                "frame_order": 6608,
+                "token": "30d274d2",
+                "parent_type": 0,
+                "parent_key": "4000000007bad13f",
+                "key": "200000000ef35ec8",
+                "sequence": 3,
+                "flags": 0,
+                "body_bytes": 1576,
+                "body_sha256": "33a74afa11d39d0dad58c129e91fbe5a50a73c516f3e66206705be8313929dbb"
+              },
+              {
+                "frame_order": 6609,
+                "token": "eb4b8439",
+                "parent_type": 4,
+                "parent_key": "4000000007bad13f",
+                "key": "200000000ef35ec8",
+                "sequence": 63,
+                "flags": 0,
+                "body_bytes": 7247,
+                "body_sha256": "8816cc4d020da3c492d3170a537d56dd52b72c4afb9b86eaf59f85fb484b9a18"
+              },
+              {
+                "frame_order": 6609,
+                "token": "eb4b8439",
+                "parent_type": 4,
+                "parent_key": "4000000007bad13f",
+                "key": "200000000ef35ec8",
+                "sequence": 63,
+                "flags": 0,
+                "body_bytes": 163,
+                "body_sha256": "6557e167ea0c0600795dd5eee1605c120002efa5219c7a392e63305bb43a3c5a"
+              },
+              {
+                "frame_order": 6609,
+                "token": "eb4b8439",
+                "parent_type": 4,
+                "parent_key": "4000000007bad13f",
+                "key": "200000000ef35ec8",
+                "sequence": 63,
+                "flags": 0,
+                "body_bytes": 771,
+                "body_sha256": "1e29dffe785afd0fa55c401962631aaf5407b9fb0bb6e397dfc87b4d860dce9a"
+              },
+              {
+                "frame_order": 6609,
+                "token": "eb4b8439",
+                "parent_type": 4,
+                "parent_key": "4000000007bad13f",
+                "key": "200000000ef35ec8",
+                "sequence": 63,
+                "flags": 0,
+                "body_bytes": 4099,
+                "body_sha256": "889e4330bcf9598200277aa8efb33daadb5a987b4e40a043a771f7f29af01484"
+              }
+            ]
+          },
+          {
+            "request_frame": 6635,
+            "context": 59,
+            "payload_hex": "019360000019d424127f00",
+            "success_frame": 6638,
+            "publications": [
+              {
+                "frame_order": 6636,
+                "token": "30d274d2",
+                "parent_type": 0,
+                "parent_key": "4000000007bad13f",
+                "key": "200000000ef35ec8",
+                "sequence": 4,
+                "flags": 0,
+                "body_bytes": 1576,
+                "body_sha256": "4b86d30e231cd27c6e8708ef05ddc6a8cafbfb8390e96fdf36a976cb5019e8c9"
+              },
+              {
+                "frame_order": 6637,
+                "token": "eb4b8439",
+                "parent_type": 4,
+                "parent_key": "4000000007bad13f",
+                "key": "200000000ef35ec8",
+                "sequence": 64,
+                "flags": 0,
+                "body_bytes": 7247,
+                "body_sha256": "8816cc4d020da3c492d3170a537d56dd52b72c4afb9b86eaf59f85fb484b9a18"
+              },
+              {
+                "frame_order": 6637,
+                "token": "eb4b8439",
+                "parent_type": 4,
+                "parent_key": "4000000007bad13f",
+                "key": "200000000ef35ec8",
+                "sequence": 64,
+                "flags": 0,
+                "body_bytes": 163,
+                "body_sha256": "dce92faa2cd10eb6b36790a18d18ff4a60e8ded41f13bf986bf6b58206eda3b8"
+              },
+              {
+                "frame_order": 6637,
+                "token": "eb4b8439",
+                "parent_type": 4,
+                "parent_key": "4000000007bad13f",
+                "key": "200000000ef35ec8",
+                "sequence": 64,
+                "flags": 0,
+                "body_bytes": 771,
+                "body_sha256": "1e29dffe785afd0fa55c401962631aaf5407b9fb0bb6e397dfc87b4d860dce9a"
+              },
+              {
+                "frame_order": 6637,
+                "token": "eb4b8439",
+                "parent_type": 4,
+                "parent_key": "4000000007bad13f",
+                "key": "200000000ef35ec8",
+                "sequence": 64,
+                "flags": 0,
+                "body_bytes": 4099,
+                "body_sha256": "889e4330bcf9598200277aa8efb33daadb5a987b4e40a043a771f7f29af01484"
+              }
+            ]
+          }
+        ],
+        "native_restoration": {
+          "baseline_frames": {
+            "selected": 6576,
+            "world": 6575
+          },
+          "world_equipment_A_to_B": [
+            {
+              "path": "/15/0/0",
+              "before": 6917529138574398079,
+              "after": 6917529138577781569
+            },
+            {
+              "path": "/15/0/1",
+              "before": 38133,
+              "after": 38130
+            }
+          ],
+          "world_equipment_A_equals_A2": true,
+          "world_full_body_A_equals_A2": true,
+          "selected_equipment_A_to_B": [
+            {
+              "path": "/15/0",
+              "before": 6917529138574398079,
+              "after": 6917529138577781569
+            }
+          ],
+          "selected_equipment_A_equals_A2": true,
+          "selected_full_body_A_equals_A2": true,
+          "world_original_A_and_A2_sha256": "4b86d30e231cd27c6e8708ef05ddc6a8cafbfb8390e96fdf36a976cb5019e8c9",
+          "selected_original_equipment_fragment_A_and_A2_sha256": "dce92faa2cd10eb6b36790a18d18ff4a60e8ded41f13bf986bf6b58206eda3b8",
+          "scope": "Complete resource bodies restore exactly; normal enclosing context/sequence differ. Selected slot 15 changes only its key, and world slot 15 changes only key and raw kind. Pattern/arrangement -1 and all unused dyes remain held."
+        }
+      },
+      "result_receipt": {
+        "path": "equipment/eq-horn-selection-001-result.json",
+        "sha256": "c57b5247b47efa2d40a060f188264d68b3cef545441951d9a7624f6514090598"
+      },
+      "source_contract": {
+        "path": "equipment/horn-source-contract.json",
+        "sha256": "f2656864a19b6ee1aa275aafae2681ae38dc0ed6fd34b985819965321db9fd2e"
+      },
+      "proposed_accounting": "Attach this already accepted exact-slot selection history to the enum occurrence; no new field, result, alias or runtime.",
+      "visible_scope": "Owned Character-menu selection/icon/tooltip with the actual selected and World array publications bound; only separately qualified named Preview/asset associations apply.",
+      "not_claimed": [
+        "Roster preview route or live World reader sensitivity solely because the same mutable vector was sent",
+        "Independent key/kind/pattern/arrangement/dye/stat scalar causality or all content",
+        "Newly earned items, public API route, arbitrary gear, riding/firing/horn sound or in-world emote"
+      ],
+      "canonical_status_change": false,
+      "source_classification_change": false
+    },
+    {
+      "case_id": "equipment::eqenum_5f4c4fb94540edb301c4",
+      "slot_name": "special",
+      "native_array_position": 7,
+      "existing_case_id": "equipment::equipment.native.special.equipped_key",
+      "review_reference": "inventory/root-result-reviews.jsonl:116",
+      "review_id": "root-equipment-weapon-slots001-special",
+      "accepted_status_in_existing_context": "verified-causal",
+      "exact_enum_id_explicit_in_root_covered_source_ids": true,
+      "source_array_mapping": {
+        "path": "v2/internal/bap/roster_equipment.go",
+        "sha256": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506",
+        "expression": "\"subclass\": 0, \"helmet\": 1, \"gauntlets\": 2, \"chest\": 3,\n\t\"legs\": 4, \"class_item\": 5, \"primary\": 6, \"special\": 7, \"heavy\": 8,\n\t\"ship\": 9, \"vehicle\": 10, \"ghost\": 11, \"emblem\": 12, \"shader\": 13,\n\t\"emote\": 14, \"horn\": 15,"
+      },
+      "accepted_scope": "Actual native Equip selects the alternate owned special weapon in slot 7, then actual native Equip restores the baseline item. Distinct refreshed equipped icons and tooltips agree with exact native request/success contexts, selected/world equipment keys and DB membership.",
+      "source_scope_limit": "Owned menu selection and installed bucket/slot association. Discovery/grants and one initial native equip are disclosed before A. No raw BucketHash mutation, public API delivery, world weapon switch/firing, independent attack/stat, pattern/model scalar or discovery-earning claim.",
+      "native_independent_review": [
+        "Verified frozen7570742-byte trace SHA efb540b0ce257ff39fcbde1ed78778742ebde4dc429dbae8a6e58147196c0ef4 and all43 original PNG hashes.",
+        "Independently decoded original native world/selected baseline, B and restored A publications; complete world bodies and selected equipment fragments restore exactly. Actual0193 requests and00c8 success replies match owned item keys.",
+        "Viewed original615/620/640 Calcutta/Preacher/Calcutta and629/634/639 Sargon/Baron/Sargon equipped tooltips and icons."
+      ],
+      "result_scope_limit": "Owned menu selection and installed bucket/slot association. Discovery/grants and one initial native equip are disclosed before A. No raw BucketHash mutation, public API delivery, world weapon switch/firing, independent attack/stat, pattern/model scalar or discovery-earning claim. Projected per-slot statistics also co-vary and restore.",
+      "original_native_record_joins": {
+        "slot": 7,
+        "A_key": "60000019d457b343",
+        "B_key": "60000019d457b342",
+        "baseline_frames": {
+          "selected": 6884,
+          "world": 6883
+        },
+        "baseline_body_hashes": {
+          "selected": "f6dd60c78e9cb34a8e1f0945ac15fbf9d5e1508b83927dd3e7ebe841a28e453d",
+          "world": "587cb5b4792d3733b1e28b866f47019e51d3a3d480f8d47566546f85fcc7e84a"
+        },
+        "world_equipment_A_to_B": [
+          {
+            "path": "/7/0/0",
+            "before": 6917529138577781571,
+            "after": 6917529138577781570
+          },
+          {
+            "path": "/7/0/1",
+            "before": 34791,
+            "after": 34786
+          },
+          {
+            "path": "/7/0/2",
+            "before": 32781,
+            "after": 32778
+          },
+          {
+            "path": "/7/0/3",
+            "before": 35118,
+            "after": 35117
+          },
+          {
+            "path": "/7/0/5/0/0/1",
+            "before": 38800,
+            "after": 38798
+          },
+          {
+            "path": "/7/0/5/1/0/1",
+            "before": 38801,
+            "after": 38799
+          }
+        ],
+        "selected_equipment_A_to_B": [
+          {
+            "path": "/7/0",
+            "before": 6917529138577781571,
+            "after": 6917529138577781570
+          }
+        ],
+        "world_equipment_A_equals_A2": true,
+        "selected_equipment_A_equals_A2": true,
+        "world_full_body_A_equals_A2": true,
+        "selected_full_body_A_equals_A2": true
+      },
+      "result_receipt": {
+        "path": "equipment/eq-weapon-slots-001-result.json",
+        "sha256": "afedc4e673cf466d23da36bbf54f955fbe58c0e94608e6a88bac09edea2b9520"
+      },
+      "source_contract": {
+        "path": "equipment/weapon-slots-source-contract.json",
+        "sha256": "85714904b41c37266f6b5f99533e70db992ce78366897b72ba95277ecca0f0d8"
+      },
+      "proposed_accounting": "Attach this already accepted exact-slot selection history to the enum occurrence; no new field, result, alias or runtime.",
+      "visible_scope": "Owned Character-menu selection/icon/tooltip with the actual selected and World array publications bound; only separately qualified named Preview/asset associations apply.",
+      "not_claimed": [
+        "Roster preview route or live World reader sensitivity solely because the same mutable vector was sent",
+        "Independent key/kind/pattern/arrangement/dye/stat scalar causality or all content",
+        "Newly earned items, public API route, arbitrary gear, riding/firing/horn sound or in-world emote"
+      ],
+      "canonical_status_change": false,
+      "source_classification_change": false
+    },
+    {
+      "case_id": "equipment::eqenum_aad14494768e0dcb61a7",
+      "slot_name": "heavy",
+      "native_array_position": 8,
+      "existing_case_id": "equipment::equipment.native.heavy.equipped_key",
+      "review_reference": "inventory/root-result-reviews.jsonl:117",
+      "review_id": "root-equipment-weapon-slots001-heavy",
+      "accepted_status_in_existing_context": "verified-causal",
+      "exact_enum_id_explicit_in_root_covered_source_ids": true,
+      "source_array_mapping": {
+        "path": "v2/internal/bap/roster_equipment.go",
+        "sha256": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506",
+        "expression": "\"subclass\": 0, \"helmet\": 1, \"gauntlets\": 2, \"chest\": 3,\n\t\"legs\": 4, \"class_item\": 5, \"primary\": 6, \"special\": 7, \"heavy\": 8,\n\t\"ship\": 9, \"vehicle\": 10, \"ghost\": 11, \"emblem\": 12, \"shader\": 13,\n\t\"emote\": 14, \"horn\": 15,"
+      },
+      "accepted_scope": "Actual native Equip selects the alternate owned heavy weapon in slot 8, then actual native Equip restores the baseline item. Distinct refreshed equipped icons and tooltips agree with exact native request/success contexts, selected/world equipment keys and DB membership.",
+      "source_scope_limit": "Owned menu selection and installed bucket/slot association. Discovery/grants and one initial native equip are disclosed before A. No raw BucketHash mutation, public API delivery, world weapon switch/firing, independent attack/stat, pattern/model scalar or discovery-earning claim.",
+      "native_independent_review": [
+        "Verified frozen7570742-byte trace SHA efb540b0ce257ff39fcbde1ed78778742ebde4dc429dbae8a6e58147196c0ef4 and all43 original PNG hashes.",
+        "Independently decoded original native world/selected baseline, B and restored A publications; complete world bodies and selected equipment fragments restore exactly. Actual0193 requests and00c8 success replies match owned item keys.",
+        "Viewed original615/620/640 Calcutta/Preacher/Calcutta and629/634/639 Sargon/Baron/Sargon equipped tooltips and icons."
+      ],
+      "result_scope_limit": "Owned menu selection and installed bucket/slot association. Discovery/grants and one initial native equip are disclosed before A. No raw BucketHash mutation, public API delivery, world weapon switch/firing, independent attack/stat, pattern/model scalar or discovery-earning claim. Projected per-slot statistics also co-vary and restore.",
+      "original_native_record_joins": {
+        "slot": 8,
+        "A_key": "60000019d457b344",
+        "B_key": "60000019d457b345",
+        "baseline_frames": {
+          "selected": 6932,
+          "world": 6931
+        },
+        "baseline_body_hashes": {
+          "selected": "c4bc7dd6badb78803a8685813f72de3383b0fffc7caf80651c2eeb9572697b21",
+          "world": "6f28afb135a98872d2d7808b50731840ffe9e90ebcda5b49e3a1475b63b1192e"
+        },
+        "world_equipment_A_to_B": [
+          {
+            "path": "/8/0/0",
+            "before": 6917529138577781572,
+            "after": 6917529138577781573
+          },
+          {
+            "path": "/8/0/1",
+            "before": 34787,
+            "after": 34789
+          },
+          {
+            "path": "/8/0/2",
+            "before": 32782,
+            "after": 32783
+          },
+          {
+            "path": "/8/0/3",
+            "before": 35111,
+            "after": 35114
+          },
+          {
+            "path": "/8/0/5/0/0/1",
+            "before": 38786,
+            "after": 38792
+          },
+          {
+            "path": "/8/0/5/1/0/1",
+            "before": 38787,
+            "after": 38793
+          }
+        ],
+        "selected_equipment_A_to_B": [
+          {
+            "path": "/8/0",
+            "before": 6917529138577781572,
+            "after": 6917529138577781573
+          }
+        ],
+        "world_equipment_A_equals_A2": true,
+        "selected_equipment_A_equals_A2": true,
+        "world_full_body_A_equals_A2": true,
+        "selected_full_body_A_equals_A2": true
+      },
+      "result_receipt": {
+        "path": "equipment/eq-weapon-slots-001-result.json",
+        "sha256": "afedc4e673cf466d23da36bbf54f955fbe58c0e94608e6a88bac09edea2b9520"
+      },
+      "source_contract": {
+        "path": "equipment/weapon-slots-source-contract.json",
+        "sha256": "85714904b41c37266f6b5f99533e70db992ce78366897b72ba95277ecca0f0d8"
+      },
+      "proposed_accounting": "Attach this already accepted exact-slot selection history to the enum occurrence; no new field, result, alias or runtime.",
+      "visible_scope": "Owned Character-menu selection/icon/tooltip with the actual selected and World array publications bound; only separately qualified named Preview/asset associations apply.",
+      "not_claimed": [
+        "Roster preview route or live World reader sensitivity solely because the same mutable vector was sent",
+        "Independent key/kind/pattern/arrangement/dye/stat scalar causality or all content",
+        "Newly earned items, public API route, arbitrary gear, riding/firing/horn sound or in-world emote"
+      ],
+      "canonical_status_change": false,
+      "source_classification_change": false
+    }
+  ],
+  "remaining": [
+    {
+      "case_id": "equipment::eqenum_f2cd9898570c7ae18679",
+      "slot_name": "subclass",
+      "value": 0,
+      "limit": "Existing Lift/talent observations hold the equipped subclass; they are not an equipped-slot selection contrast or a new slot0 witness."
+    }
+  ],
+  "source_receipts": [
+    {
+      "path": "equipment/armor-source-contract.json",
+      "sha256": "e149ced5d230f14b2170a20e5ce9268c7101a4e004cff5e02401beb9b8e8c5b6"
+    },
+    {
+      "path": "equipment/emote-source-contract.json",
+      "sha256": "72f020f3e44dcc5e66273585f711f80601cec57b63eb073b6bd48e85b74fb660"
+    },
+    {
+      "path": "equipment/eq-armor-routing-002-result.json",
+      "sha256": "22bb550e6436b8bf26325667cdddd38b70d005efbbaae5b4c4e0b149887fdf26"
+    },
+    {
+      "path": "equipment/eq-emote-selection-001-result.json",
+      "sha256": "5737f3be0a429686ff04db0486e984dbd834362ab77712b318e5df1e18c6813b"
+    },
+    {
+      "path": "equipment/eq-ghost-selection-002-result.json",
+      "sha256": "9578b76e87097bd36a95c52cbb44b8053b80b8dcf991718a8f6b33e0d13a5724"
+    },
+    {
+      "path": "equipment/eq-horn-selection-001-result.json",
+      "sha256": "c57b5247b47efa2d40a060f188264d68b3cef545441951d9a7624f6514090598"
+    },
+    {
+      "path": "equipment/eq-vehicle-selection-001-result.json",
+      "sha256": "d8de954f5a38cd8ba183f89647be8bba0370da292903fb6dbae3f7d9bd472a6a"
+    },
+    {
+      "path": "equipment/eq-weapon-slots-001-result.json",
+      "sha256": "afedc4e673cf466d23da36bbf54f955fbe58c0e94608e6a88bac09edea2b9520"
+    },
+    {
+      "path": "equipment/ghost-source-contract.json",
+      "sha256": "a6e89d51de84a6b58493c3f1d17d23d807d5834804b7405ac3e4e98ce9bca236"
+    },
+    {
+      "path": "equipment/horn-source-contract.json",
+      "sha256": "f2656864a19b6ee1aa275aafae2681ae38dc0ed6fd34b985819965321db9fd2e"
+    },
+    {
+      "path": "equipment/vehicle-source-contract.json",
+      "sha256": "c49e589e21356a62280618a9befcb2b7052fd93fd685dcc8616ee458c74d4b10"
+    },
+    {
+      "path": "equipment/weapon-slots-source-contract.json",
+      "sha256": "85714904b41c37266f6b5f99533e70db992ce78366897b72ba95277ecca0f0d8"
+    }
+  ],
+  "review_policy": "Root review required for the accounting attachment; all native statuses remain unchanged and no causal status is generalized from a joint equip."
+}

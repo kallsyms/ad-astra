@@ -1,0 +1,102 @@
+{
+  "review_id": "tower-departure-unlocalized-test-followup007",
+  "date": "2026-10-31",
+  "status": "final_focused_pass_with_original_unlocalized_failure_retained",
+  "scope": "Test diagnostics only after the approved terminal Tower C15 fix; no production guard or eligibility change.",
+  "original_failure": {
+    "test": "TestDepartedAuxiliaryFullyClearedNativeEnvelopeIsSilent",
+    "path": "v2/internal/bap/selected_account_departure_cleared_test.go",
+    "line": 118,
+    "message": "old terminal tail affected replacement role/lease",
+    "duration_seconds": 0.15,
+    "assertion_leaves": [
+      "fresh admission core identity",
+      "fresh service lease identity",
+      "fresh outbound queue empty",
+      "mission snapshot unchanged"
+    ],
+    "specific_failing_leaf": "unknown; original assertion combined all four",
+    "disposition": "Retained as an unresolved nondeterministic test followup. Later passes do not explain or revoke the failure."
+  },
+  "bounded_reproduction": {
+    "same_binary_isolated_repeats": 10,
+    "diagnostic_isolated_repeats": 200,
+    "diagnostic_full_sequence_repeats": 3,
+    "fresh_process_original_order_prefix_repeats": 20,
+    "timing_controls": {
+      "wait_ms": 650,
+      "with_old_terminal_tail": 3,
+      "without_old_terminal_tail": 3
+    },
+    "all_passed": true,
+    "interpretation": "No recurrence or exact cause recovered; autonomous queue publication remains a hypothesis, not a finding."
+  },
+  "source_checks": {
+    "fixture_isolation": "Each trial creates its own Registry, SQLite store and game instance.",
+    "retired_stream": "After the whole leave, the old stream has no selected core or attached activity.",
+    "checkpoint": "The fixture cancels its checkpoint and clears auxiliaryReloads before the stale tail. The deferred resumer has no retained checkpoint request to resume.",
+    "shared_global_cause": "Not identified."
+  },
+  "change": {
+    "path": "v2/internal/bap/selected_account_departure_cleared_test.go",
+    "before_sha256": "5a9af0ad26841a8eea516a8fb3fe3cdd3af3505569dfb6f5f1962877b810ec0b",
+    "after_sha256": "2b400faefa7d3dc8a3de9b1b4b2309f0341d449d5381ad731a542584fbdf41b9",
+    "patch": "progress_logs/2026-10-31-tower-change-character-departure/assertion-diagnostics007.patch",
+    "patch_sha256": "741300ea9d2106778e7abab86e6d3676d90b5f7219640aeae9964c6e7d753972",
+    "behavior": "Four independent failure messages preserve the same four invariants. No production change was justified."
+  },
+  "final_test": {
+    "argv": [
+      "/tmp/d1-pony-regression007/bap-tests-final007",
+      "-test.parallel=1",
+      "-test.count=1",
+      "-test.timeout=90s",
+      "-test.v",
+      "-test.run=TestSharedTower(ChangeCharacter|CharacterDeparture|FailedLeave|GroupOrbit)|TestChangeCharacter|TestDeparted|TestLeave|TestOrdinaryStoryWorld|TestOrdinaryPublicManager|TestNativeGeneralVault"
+    ],
+    "cwd": "/tmp/d1-general-vault-take001/terminal-withdrawal-validation006/runtime/v2/internal/bap",
+    "exit_code": 0,
+    "top_level_passed": 50,
+    "all_passed_including_subtests": 255,
+    "failures": []
+  },
+  "runtime_handoff": "Root authorized a disposable dynamic build after this focused pass. Equipment may batch its separately approved GeneralVault Special007 change with the unchanged C15/Store production inputs and rerun the extended focused checks.",
+  "not_claimed": [
+    "Nondeterminism resolved",
+    "Original failure explained",
+    "Full CI passed",
+    "New runtime terminal-tail observation passed"
+  ],
+  "evidence": [
+    {
+      "path": "progress_logs/2026-10-31-tower-change-character-departure/original-combined-execution006.json",
+      "sha256": "47ac070daf61abf54ed6a222744cc79c83949b16d248ccff8eb9d170b82445c3",
+      "epyc2_path": "/tmp/d1-general-vault-take001/followup006/combined-execution006.json"
+    },
+    {
+      "path": "progress_logs/2026-10-31-tower-change-character-departure/diagnostic-full-sequence007.json",
+      "sha256": "49842b33fe97f097d73d1bf91bd575be667b1e9c30d9601c454047783ea5b5cc",
+      "epyc2_path": "/tmp/d1-pony-regression007/diagnostic-execution007.json"
+    },
+    {
+      "path": "progress_logs/2026-10-31-tower-change-character-departure/diagnostic-isolated-repeat007.json",
+      "sha256": "c50f3f334b243972bc4fa1ce62d283b32c6d3dcd7f69a1199f3e3d8abf385824",
+      "epyc2_path": "/tmp/d1-pony-regression007/target-repeat200007.json"
+    },
+    {
+      "path": "progress_logs/2026-10-31-tower-change-character-departure/diagnostic-timing-controls007.json",
+      "sha256": "da3d2b9a23d38a574e2507750f45d235198e64da17bc575bb25d86f7fda97e77",
+      "epyc2_path": "/tmp/d1-pony-regression007/timing-execution007.json"
+    },
+    {
+      "path": "progress_logs/2026-10-31-tower-change-character-departure/diagnostic-original-prefix007.json",
+      "sha256": "4e28423c9d619513c206741dbe9b2afec86a5fc1fc2e595f2bc750253ce67efd",
+      "epyc2_path": "/tmp/d1-pony-regression007/fresh-prefix-execution007.json"
+    },
+    {
+      "path": "progress_logs/2026-10-31-tower-change-character-departure/final-focused-execution007.json",
+      "sha256": "b2a306ca66a485f9f165205659ecd2cdb13a20e67dc97b01dbb7aac88fa0d122",
+      "epyc2_path": "/tmp/d1-pony-regression007/final-execution007.json"
+    }
+  ]
+}

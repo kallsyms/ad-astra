@@ -1,0 +1,38 @@
+{
+  "source": "/tmp/d1-general-vault-take001/combined-private-source004",
+  "build": {
+    "argv": [
+      "/usr/bin/go",
+      "test",
+      "-p",
+      "2",
+      "-c",
+      "-overlay",
+      "/tmp/d1-general-vault-take001/terminal-withdrawal-validation006/overlay003.json",
+      "-o",
+      "/tmp/d1-general-vault-take001/terminal-withdrawal-validation006/bap-tests006",
+      "./v2/internal/bap"
+    ],
+    "cwd": "/tmp/d1-general-vault-take001/combined-private-source004",
+    "exit_code": 0
+  },
+  "started_unix": 1793474269.8870406,
+  "GOMAXPROCS": "2",
+  "runtime_access": false,
+  "test": {
+    "argv": [
+      "/tmp/d1-general-vault-take001/terminal-withdrawal-validation006/bap-tests006",
+      "-test.parallel=1",
+      "-test.count=1",
+      "-test.timeout=90s",
+      "-test.v",
+      "-test.run=TestSharedTower(ChangeCharacter|CharacterDeparture|FailedLeave|GroupOrbit)|TestChangeCharacter|TestDeparted|TestLeave|TestOrdinaryStoryWorld|TestOrdinaryPublicManager|TestNativeGeneralVaultTake"
+    ],
+    "cwd": "/tmp/d1-general-vault-take001/terminal-withdrawal-validation006/runtime/v2/internal/bap",
+    "exit_code": 0,
+    "top_level_passed": 49,
+    "all_passed_including_subtests": 248,
+    "failed": []
+  },
+  "finished_unix": 1793474328.7981462
+}

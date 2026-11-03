@@ -1,0 +1,35 @@
+{
+  "date": "2026-10-27",
+  "status": "reconciled_no_native_result_change",
+  "frozen_base": "epyc2:/tmp/d1-visual-semantics-20261026/environment-source/",
+  "diff_file": "launch-source-frozen-current-diffs.patch",
+  "diff_sha256": "6c2480009c9a1f82e18a3fe200902944ff997aca377cf60da1685d577823a713",
+  "files": [
+    {
+      "file": "v2/internal/bap/activity_admission_state.go",
+      "frozen_sha256": "fc24b4b4614290523173e2d45afd3041bcbc5e87aa66337b0739be869f742956",
+      "current_sha256": "d5d56988347617a5e9d4997f97391543a4de1d5b7e475bab1f9a017a09bbdb58",
+      "classification": "comment-only current timer clarification",
+      "scope": "The native F16 state declaration/serializer/parser are byte-identical; no serving behavior differs.",
+      "non_comment_text_identical": true,
+      "f16_source_identical": true,
+      "common_non_comment_sha256": "aa8a791b373cabea7428d1d959b9f76b4bcc4802f5d9aaf04c4bd5f50b6ba142"
+    },
+    {
+      "file": "tools/verify_bubble_roundtrip.py",
+      "frozen_sha256": "adaec90f208c5272ff8f168c1a194677f3f3ceaf7ed08b416d640e2f08f46043",
+      "current_sha256": "c046abe6400ed70354035ea16a1515924fe68e270a7693d1b01c98bbcfcf13c1",
+      "classification": "current window-context verifier repair",
+      "scope": "Changes are confined to session/admission/window analysis and entity-exchange verification. The offline launch reader imports only Bits and authority; both definitions are byte-identical. It does not call analyze/read_activity_sessions/verify_entity_exchange.",
+      "imported_helper_sha256": {
+        "Bits": "b1425a4fad951bc9125ad3dfbd9f82eb7bfdfebdb9a35edc96b6a94a58af4c5d",
+        "authority": "593d5c88ce6c925caa7bab07997317cbb57bb2c7e26ed6c42b8f79bb7282a2de"
+      },
+      "imported_helper_source_identical": true
+    }
+  ],
+  "limits": [
+    "The launch-source-joins reader ran against frozen helpers and original trace/ELF hashes.",
+    "Current comment and standalone verifier improvements are preserved; no source, runtime, result or original evidence was changed for reconciliation."
+  ]
+}

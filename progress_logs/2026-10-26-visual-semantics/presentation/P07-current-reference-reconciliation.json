@@ -1,0 +1,22 @@
+{
+  "attempt": "016",
+  "status": "private_guard_assumption_corrected_no_visual_promotion",
+  "semantic_case_ids": ["presentation::PlayerObjectiveState.PlayerMask"],
+  "source_ast_ids": ["sym_7fab2177d95c58e2da6b4cac"],
+  "source_trace": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-mask-016/decrypted_bap.jsonl",
+  "trace_bytes": 619559,
+  "trace_sha256": "46334ac78997a0ed246c1c311ca257158242d3e79e17d4b7e00f8daf8f3f63bc",
+  "original_current": {"connection": 2, "frame": 282, "kind": "C15", "ordinal": 8, "index": 8, "hash_hex": "811c9dc5", "reference_kind": 1, "mode": 0},
+  "independent_authored_scene": {"catalog": "moon_world", "map_bubble": 1, "state_hash": "337a19a3", "objective": "25211add:32:0", "config": "80d5e2b8", "definition_schema": "80802993", "definition_offset": 1124},
+  "failed_assumption": "The v1 private capture predicate required Current.Hash to equal the authored scene StateHash. The native Current retains EmptyDefinitionHash while indexed. These are distinct namespaces.",
+  "root_review": "Root independently downloaded/hash-verified the original trace and decoded frame282, confirming the exact namespace correction and absence of a scene mismatch.",
+  "timing": {"source_deadline_unix_milli": 1793098082515, "capture_refusal_unix_milli": 1793098027933, "remaining_millis": 54582},
+  "qualified_before_refusal": ["Actual reserved GROUP0 / native player hardware and character join", "Native player pool0, independent native+4c value ec700000 with low6=0", "Ordinary walk displacement3.261752683m", "Native F32 Phase3/ShowTimer1/group mask1/player-pool mask1/local eligibility1", "Fresh full-frame DEFEND THE WARSAT caption and countdown surface"],
+  "requests": {"read_only_capture": 1, "experimental_mask_publications": 0},
+  "v2_correction": "Require expected current_hash_hex from the actual C15 and retain the captured complete Current reference at the writer. Independently require site.StateHash337a19a3. All admission, service, owner, epoch, membership, event and deadline guards remain.",
+  "regression": "Actual empty Current hash is accepted with the authored StateHash; a changed expected Current or authored StateHash rejects. Existing post-enqueue changed-Current rejection remains.",
+  "v2_diff_sha256": "1de2eb7e7df7577aec758667d136d11b98e7cc3ac43c913e8304583ea17aa1d5",
+  "v2_build_receipt": "P07-v2-build-receipt.json",
+  "build_tree_note": "The3498 unchanged-parent-file count includes nine tools/__pycache__/*.pyc files created by the read-only offline decoders. They are Python bytecode outside Go production/embed inputs. The immutable baseline source files and unchanged publisher remain exact; only the two reviewed helper/test files differ from v1.",
+  "limits": "This qualifies the fixture/readers and corrects an experiment guard. It establishes no causal PlayerMask UI result and no earned mission, capture, completion or reward result."
+}

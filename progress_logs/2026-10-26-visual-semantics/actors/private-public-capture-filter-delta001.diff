@@ -1,0 +1,351 @@
+--- private-public-capture-fixture.go.txt
++++ private-public-capture-filter-helper001.go.txt
+@@ -8,12 +8,17 @@
+ 	"context"
+ 	"encoding/json"
+ 	"fmt"
++	"sync/atomic"
+ 	"time"
+ )
+ 
+ const visualPublicCaptureSite = "moon_world/1/25211add/pf_event_countdown_dropship[0]"
+ 
+ var visualPublicCaptureKey = StorySensorKey{0x25211add, 4, 41}
++
++const visualCaptureFilterDomain = "public_capture_filter"
++
++var visualCaptureFilterAlternative = StorySensorKey{0x25211add, 33, 226}
+ 
+ type visualPublicCaptureParameters struct {
+ 	Occurrence            uint32 `json:"occurrence"`
+@@ -38,12 +43,18 @@
+ 	Filter        json.RawMessage
+ 	Original      json.RawMessage
+ 	Last          json.RawMessage
++	Domain        string
++	Alternative   json.RawMessage
++	Players       json.RawMessage
++	Retired       atomic.Bool
+ }
+ 
+ type visualPublicCaptureGuard struct {
+-	Baseline *visualPublicCaptureBaseline
+-	Expected json.RawMessage
+-	Deadline int64
++	Baseline    *visualPublicCaptureBaseline
++	Expected    json.RawMessage
++	Deadline    int64
++	Alternative json.RawMessage
++	Permit      *atomic.Bool
+ }
+ 
+ // Session.mu is held at both preparation and the existing writer boundary.
+@@ -52,6 +63,10 @@
+ func (guard visualPublicCaptureGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+ 	b := guard.Baseline
+ 	now := time.Now().UnixMilli()
++	if b != nil && b.Domain == visualCaptureFilterDomain &&
++		(b.Retired.Load() || guard.Permit == nil || !guard.Permit.Load()) {
++		return errStoryPublicationScope
++	}
+ 	if b == nil || session == nil || core == nil || b.Activity == nil || b.World == nil || b.Event == nil ||
+ 		session != b.Session || core != b.Core || session.selectedCore != core ||
+ 		session.closed.Load() || session.resourceJoinGeneration != b.Generation || core.PeerWithdrawn ||
+@@ -95,10 +110,50 @@
+ 		!valid || !object.HasLiveEntity || object.Generation != b.Object {
+ 		return errStoryPublicationScope
+ 	}
++	if b.Domain == visualCaptureFilterDomain {
++		alternative, err := json.Marshal(core.MissionAuthority[visualCaptureFilterAlternative])
++		players, playerErr := visualCaptureFilterPlayers(core)
++		if err != nil || playerErr != nil || !bytes.Equal(alternative, guard.Alternative) || !bytes.Equal(players, b.Players) {
++			return errStoryPublicationScope
++		}
++	}
+ 	return nil
+ }
+ 
++// Marshal detached player snapshots. A live slice must never also back the
++// expected queued value; the byte snapshot remains independent of later edits.
++func visualCaptureFilterPlayers(core *selectedAccountCore) (json.RawMessage, error) {
++	players := map[string]any{}
++	owned := false
++	for key, state := range core.MissionAuthority {
++		if key.Variant != 12 {
++			continue
++		}
++		name := fmt.Sprintf("%08x:%d:%d", key.Key, key.Variant, key.Index)
++		players[name] = state
++		if player, ok := state.(missionPlayerState); ok && player.CharacterKey == core.PlayerCharacterKey {
++			owned = true
++			players[name+":effective"] = core.currentMissionPlayer(key)
++		}
++	}
++	if !owned || core.PlayerCharacterKey == 0 {
++		return nil, fmt.Errorf("capture Filter lacks the owned full F12 authority")
++	}
++	return json.Marshal(players)
++}
++
++func visualCaptureFilterExcludedPlayers() ObjectFilterState {
++	return ObjectFilterState{Predicates: []ObjectFilterPredicate{
++		PlayerFilterPredicate{Operation: ObjectFilterInclude},
++		PlayerFilterPredicate{Operation: ObjectFilterExclude},
++	}}
++}
++
+ func visualPublicCaptureArgument(state *ObjectInitialState) (*ObjectCaptureArgument, error) {
++	return visualPublicCaptureArgumentForFilter(state, false)
++}
++
++func visualPublicCaptureArgumentForFilter(state *ObjectInitialState, alternative bool) (*ObjectCaptureArgument, error) {
+ 	var result *ObjectCaptureArgument
+ 	for i := range state.Arguments {
+ 		if candidate := state.Arguments[i].Capture; candidate != nil {
+@@ -110,7 +165,7 @@
+ 	}
+ 	filter := StorySensorKey{0x25211add, 33, 222}
+ 	if !state.Enabled || state.Generation <= 0 || result == nil || result.Filter == nil ||
+-		*result.Filter != filter || result.Unknown0C != 0 {
++		(*result.Filter != filter && (!alternative || *result.Filter != visualCaptureFilterAlternative)) || result.Unknown0C != 0 {
+ 		return nil, fmt.Errorf("capture authority differs from the qualified Moon source")
+ 	}
+ 	if len(state.Arguments) != 2 || state.Arguments[0].Filter == nil {
+@@ -128,6 +183,9 @@
+ }
+ 
+ func (fixture *visualProbeFixture) applyPublicCapture(request visualSemanticsProbeRequest) (any, error) {
++	if request.Domain != "public_capture" && request.Domain != visualCaptureFilterDomain {
++		return nil, fmt.Errorf("unsupported public capture domain")
++	}
+ 	if len(request.SetupState) != 0 || request.Action == "capture" && (request.Field != "" || len(request.Value) != 0) {
+ 		return nil, fmt.Errorf("public capture refuses unused setup or capture-patch fields")
+ 	}
+@@ -168,6 +226,20 @@
+ 			unlock()
+ 		}
+ 	}()
++	filterTrial := request.Domain == visualCaptureFilterDomain
++	if request.Domain != "public_capture" && !filterTrial {
++		return nil, fmt.Errorf("unsupported public capture domain")
++	}
++	var permit *atomic.Bool
++	completed := false
++	defer func() {
++		if permit != nil && !completed {
++			permit.Store(false)
++			if baseline := fixture.PublicCaptures[request.BaselineID]; baseline != nil {
++				baseline.Retired.Store(true)
++			}
++		}
++	}()
+ 	if len(request.SetupState) != 0 || request.Action == "capture" && (request.Field != "" || len(request.Value) != 0) {
+ 		return nil, fmt.Errorf("public capture refuses unused setup or capture-patch fields")
+ 	}
+@@ -194,7 +266,7 @@
+ 	if err := visualProbeDecode(before, &state); err != nil {
+ 		return nil, err
+ 	}
+-	argument, err := visualPublicCaptureArgument(&state)
++	argument, err := visualPublicCaptureArgumentForFilter(&state, filterTrial)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -206,6 +278,12 @@
+ 		fixture.PublicCaptures = map[string]*visualPublicCaptureBaseline{}
+ 	}
+ 	baseline := fixture.PublicCaptures[request.BaselineID]
++	if request.Action != "capture" && baseline == nil {
++		return nil, fmt.Errorf("capture action requires an existing owned baseline")
++	}
++	if baseline != nil && (baseline.Domain != request.Domain || baseline.Retired.Load()) {
++		return nil, fmt.Errorf("capture baseline domain changed or permit was retired")
++	}
+ 	if request.Action == "capture" {
+ 		if baseline != nil {
+ 			return nil, fmt.Errorf("capture baseline already exists")
+@@ -223,7 +301,20 @@
+ 		baseline = &visualPublicCaptureBaseline{Session: source, Core: core, Activity: activity, World: core.PublicWorld,
+ 			Event: event, Generation: source.resourceJoinGeneration, Epoch: source.restorationWire().sensorEpoch,
+ 			Current: current, Occurrence: event.Occurrence, Object: state.Generation, EventDeadline: event.Deadline,
+-			CapturedAt: time.Now().UnixMilli(), Filter: filter, Original: before, Last: before}
++			CapturedAt: time.Now().UnixMilli(), Filter: filter, Original: before, Last: before, Domain: request.Domain}
++		if filterTrial {
++			if *argument.Filter != (StorySensorKey{0x25211add, 33, 222}) || argument.HoldReset {
++				return nil, fmt.Errorf("capture Filter baseline requires original false/A defense")
++			}
++			if _, exists := core.MissionAuthority[visualCaptureFilterAlternative]; exists {
++				return nil, fmt.Errorf("alternative Filter must retain its original no-authority state")
++			}
++			baseline.Alternative = json.RawMessage("null")
++			baseline.Players, err = visualCaptureFilterPlayers(core)
++			if err != nil {
++				return nil, err
++			}
++		}
+ 		object, _ := core.Senses[visualPublicCaptureKey].ObjectState()
+ 		sense, _, qualified := qualifiedObjectCapture(object, state)
+ 		if !qualified || sense.HoldReset || sense.FractionCode == nil || *sense.FractionCode == 0 || *sense.FractionCode > 2 {
+@@ -231,6 +322,26 @@
+ 		}
+ 	}
+ 	guard := visualPublicCaptureGuard{Baseline: baseline, Expected: before, Deadline: request.DeadlineUnixMilli}
++	if filterTrial {
++		permit = &atomic.Bool{}
++		permit.Store(true)
++		guard.Permit, guard.Alternative = permit, baseline.Alternative
++		actual, _ := visualPublicCaptureArgumentForFilter(&state, true)
++		if actual == nil {
++			return nil, fmt.Errorf("capture Filter lost its sole capture argument")
++		}
++		key := StorySensorKey{0x25211add, 33, 222}
++		actual.Filter = &key
++		held, marshalErr := json.Marshal(state)
++		if marshalErr != nil || !bytes.Equal(held, baseline.Original) {
++			return nil, fmt.Errorf("capture Filter changed an unrelated F4 field")
++		}
++		// Restore the independently decoded current reference after comparison.
++		if err := visualProbeDecode(before, &state); err != nil {
++			return nil, err
++		}
++		argument, _ = visualPublicCaptureArgumentForFilter(&state, true)
++	}
+ 	if err := guard.validateStoryPublication(source, core); err != nil {
+ 		return nil, err
+ 	}
+@@ -243,66 +354,89 @@
+ 		"original": baseline.Original, "native_latch_is_observed_separately": true}
+ 	if request.Action == "capture" {
+ 		fixture.PublicCaptures[request.BaselineID] = baseline
++		completed = true
+ 		return result, nil
+ 	}
+-	if request.Action != "publish" {
++	target := visualPublicCaptureKey
++	var requestedState missionSensorState = state
++	if filterTrial && request.Action == "setup" {
++		if request.Field != "" || len(request.Value) != 0 || !bytes.Equal(baseline.Alternative, []byte("null")) ||
++			*argument.Filter != (StorySensorKey{0x25211add, 33, 222}) {
++			return nil, fmt.Errorf("capture Filter setup only initializes fixed unused B at original A")
++		}
++		target, requestedState = visualCaptureFilterAlternative, visualCaptureFilterExcludedPlayers()
++	} else if request.Action != "publish" {
+ 		return nil, fmt.Errorf("only capture or one-field publish is supported; revision restore is never downward")
+-	}
+-	switch request.Field {
+-	case "/HoldReset":
+-		if !bytes.Equal(request.Value, []byte("true")) && !bytes.Equal(request.Value, []byte("false")) {
+-			return nil, fmt.Errorf("HoldReset requires an explicit Boolean")
+-		}
+-		if err := visualProbeDecode(request.Value, &argument.HoldReset); err != nil {
+-			return nil, err
+-		}
+-	case "/ResetRevision":
+-		var revision int32
+-		if err := visualProbeDecode(request.Value, &revision); err != nil {
+-			return nil, err
+-		}
+-		if revision <= argument.ResetRevision || revision <= 0 {
+-			return nil, fmt.Errorf("revision treatment requires a strictly newer positive value")
+-		}
+-		argument.ResetRevision = revision
+-	default:
+-		return nil, fmt.Errorf("public capture may change only HoldReset or ResetRevision")
++	} else if filterTrial {
++		var reference *StorySensorKey
++		if request.Field != "/Filter" || visualProbeDecode(request.Value, &reference) != nil || reference == nil ||
++			(*reference != (StorySensorKey{0x25211add, 33, 222}) && *reference != visualCaptureFilterAlternative) ||
++			bytes.Equal(baseline.Alternative, []byte("null")) {
++			return nil, fmt.Errorf("capture Filter accepts only exact A/B after fixed B setup")
++		}
++		argument.Filter = reference
++		requestedState = state
++	} else {
++		switch request.Field {
++		case "/HoldReset":
++			if !bytes.Equal(request.Value, []byte("true")) && !bytes.Equal(request.Value, []byte("false")) {
++				return nil, fmt.Errorf("HoldReset requires an explicit Boolean")
++			}
++			if err := visualProbeDecode(request.Value, &argument.HoldReset); err != nil {
++				return nil, err
++			}
++		case "/ResetRevision":
++			var revision int32
++			if err := visualProbeDecode(request.Value, &revision); err != nil {
++				return nil, err
++			}
++			if revision <= argument.ResetRevision || revision <= 0 {
++				return nil, fmt.Errorf("revision treatment requires a strictly newer positive value")
++			}
++			argument.ResetRevision = revision
++		default:
++			return nil, fmt.Errorf("public capture may change only HoldReset or ResetRevision")
++		}
+ 	}
+ 	source.towerBubble.advanceSensorClock(time.Now())
+ 	preparation := core.prepareMissionCommands()
+-	if _, err := preparation.apply(visualPublicCaptureKey, state, false, source.towerBubble.sensorSequence); err != nil {
+-		return nil, err
+-	}
+-	prepared := preparation.changed[visualPublicCaptureKey]
++	if _, err := preparation.apply(target, requestedState, false, source.towerBubble.sensorSequence); err != nil {
++		return nil, err
++	}
++	prepared := preparation.changed[target]
+ 	after, err := json.Marshal(prepared)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	requested, _ := json.Marshal(state)
++	requested, _ := json.Marshal(requestedState)
+ 	if !bytes.Equal(after, requested) {
+ 		return nil, fmt.Errorf("ordinary preparation changed an uncontrolled object field")
+ 	}
+-	worldReceipt, err := source.preparePublicMissionAuthority(core, map[StorySensorKey]missionSensorState{visualPublicCaptureKey: prepared})
++	worldReceipt, err := source.preparePublicMissionAuthority(core, map[StorySensorKey]missionSensorState{target: prepared})
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	// Preparation is private; the source mirror follows the ordinary projector's
+ 	// deferred-world rule. A failed/partial write is uncertain and never retried
+ 	// as a fresh publication or silently rolled back through an expired owner.
+-	preparation.commitWithDeferredWorld(core, map[StorySensorKey]bool{visualPublicCaptureKey: true})
+-	rows, err := source.destinationFeedbackRowsLocked(source.serviceToken, map[StorySensorKey]int32{visualPublicCaptureKey: 8}, false)
++	preparation.commitWithDeferredWorld(core, map[StorySensorKey]bool{target: true})
++	rows, err := source.destinationFeedbackRowsLocked(source.serviceToken, map[StorySensorKey]int32{target: 8}, false)
+ 	if err != nil {
+ 		return result, err
+ 	}
+ 	if len(rows) != 1 {
+ 		return result, fmt.Errorf("capture publication did not produce one ordinary S05 row")
+ 	}
+-	guard.Expected = after
++	if target == visualPublicCaptureKey {
++		guard.Expected = after
++	} else {
++		guard.Alternative = after
++	}
+ 	clock, _ := core.publicationGameplayClock()
+ 	receipt := &missionPublicationReceipt{core: core, generation: source.resourceJoinGeneration,
+ 		clock: clock, worldAuthority: worldReceipt, guards: []storyPublicationGuard{guard}}
+ 	rows[0].missionPublication = receipt
+-	result["requested"], result["prepared"], result["rows"] = state, json.RawMessage(after), rows
++	result["requested"], result["prepared"], result["rows"], result["target"] = requestedState, json.RawMessage(after), rows, target
+ 	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "result": result})
+ 	unlock()
+ 	locked = false
+@@ -320,7 +454,12 @@
+ 	if err := guard.validateStoryPublication(source, core); err != nil {
+ 		return result, err
+ 	}
+-	baseline.Last = after
+-	result["committed"] = core.MissionAuthority[visualPublicCaptureKey]
++	if target == visualPublicCaptureKey {
++		baseline.Last = after
++	} else {
++		baseline.Alternative = after
++	}
++	completed = true
++	result["committed"] = core.MissionAuthority[target]
+ 	return result, nil
+ }

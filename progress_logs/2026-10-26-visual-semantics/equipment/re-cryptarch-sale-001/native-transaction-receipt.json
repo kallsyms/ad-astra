@@ -1,0 +1,117 @@
+{
+  "trace_sha256": "261559334062ab7613ce65307bad33bdaffee81ff349f5d3c478ee0d4bbbc6d7",
+  "trace_bytes": 413656,
+  "request": {
+    "kind": "bap_frame",
+    "direction": "client_to_server",
+    "frame_kind": 1,
+    "id": 10,
+    "context": 93,
+    "payload_hex": "0385918071800000003561636900",
+    "frame_ts": 1791149784.9863994,
+    "frame_order": 464,
+    "conn_index": 0,
+    "frame_offset": 464
+  },
+  "completion": {
+    "kind": "bap_frame",
+    "direction": "server_to_client",
+    "frame_kind": 1,
+    "id": 11,
+    "context": 93,
+    "payload_hex": "00c803851800000000",
+    "frame_ts": 1791149785.0000293,
+    "frame_order": 466,
+    "conn_index": 0,
+    "frame_offset": 466
+  },
+  "native_originals": [
+    {
+      "frame_order": 19,
+      "context": 11,
+      "parent": 4,
+      "parent_key": "400000000abad13f",
+      "sequence": 56,
+      "flags": 0,
+      "token": "eb4b8439",
+      "key": "2000000011f35ec8",
+      "bytes": 12901,
+      "sha256": "d5d6bf81f63b15beecaf1d5d7ba64c9fdb06d11b3dcf03081ae23e396f9c36ac",
+      "schema": "80801743",
+      "native_bits": 103202,
+      "consumed_key_paths": [
+        "/0/value/3/value/1/value/74/0/value/1/value"
+      ],
+      "granted_key_paths": []
+    },
+    {
+      "frame_order": 19,
+      "context": 11,
+      "parent": 4,
+      "parent_key": "400000000abad13f",
+      "sequence": 56,
+      "flags": 0,
+      "token": "0eb6ac38",
+      "key": "60000019d757b330",
+      "bytes": 155,
+      "sha256": "83219661afe6bd20d653a907fa89ace034b0d73ba920920135d4639d886c0845",
+      "schema": "80801732",
+      "native_bits": 1238,
+      "consumed_key_paths": [
+        "/0/value"
+      ],
+      "granted_key_paths": []
+    },
+    {
+      "frame_order": 465,
+      "context": 94,
+      "parent": 4,
+      "parent_key": "400000000abad13f",
+      "sequence": 67,
+      "flags": 0,
+      "token": "eb4b8439",
+      "key": "2000000011f35ec8",
+      "bytes": 12868,
+      "sha256": "52e030a31a656dc86ac35f65f4c13a8167cd3805721c793c3fd9eab0f9e64bea",
+      "schema": "80801743",
+      "native_bits": 102938,
+      "consumed_key_paths": [],
+      "granted_key_paths": [
+        "/0/value/3/value/1/value/74/0/value/1/value"
+      ]
+    },
+    {
+      "frame_order": 465,
+      "context": 94,
+      "parent": 4,
+      "parent_key": "400000000abad13f",
+      "sequence": 67,
+      "flags": 0,
+      "token": "0eb6ac38",
+      "key": "60000019d757b331",
+      "bytes": 155,
+      "sha256": "0d44e8c78c08ea3a78b0650243ab1b963552ffe45fad92ee71f292a180a589af",
+      "schema": "80801732",
+      "native_bits": 1238,
+      "consumed_key_paths": [],
+      "granted_key_paths": [
+        "/0/value"
+      ]
+    }
+  ],
+  "consumed_tombstone": [
+    {
+      "frame_order": 465,
+      "context": 94,
+      "parent": 4,
+      "parent_key": "400000000abad13f",
+      "sequence": 67,
+      "flags": 0,
+      "token": "0eb6ac38",
+      "key": "60000019d757b330",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "limit": "Original packet/native identity evidence only. Original visual frames and historical DB/provenance are separately qualified; no current-runtime or isolated selector causality is inferred."
+}

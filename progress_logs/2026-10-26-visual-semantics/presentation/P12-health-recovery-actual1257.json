@@ -1,0 +1,1226 @@
+{
+  "id": "P12-health-recovery-actual1257",
+  "status": "quiet_A_cache_prerequisite_refused_B_unattempted",
+  "host": "a7950x",
+  "root": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-recovery1216",
+  "native": {
+    "pid": 45,
+    "start_ticks": 178852149,
+    "owner": 1308327937,
+    "character": "2000000021f35ec8"
+  },
+  "phases": [
+    {
+      "file": "inspect1218.json",
+      "phase": "inspect",
+      "status": "qualified_original",
+      "write_attempted": false,
+      "started_unix": 1793613047.6631064,
+      "finished_unix": 1793613047.7178304,
+      "lifetime": {
+        "pid": 45,
+        "start_ticks": 178852149,
+        "owner": 1308327937,
+        "character": 2305843009783291592
+      },
+      "cache_samples": [
+        {
+          "time_unix": 1793613047.6934927,
+          "words": [
+            1118437376,
+            1118437376,
+            1115815936,
+            1115815936
+          ],
+          "values": [
+            85.0,
+            85.0,
+            65.0,
+            65.0
+          ]
+        }
+      ],
+      "before": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "resource_handle": 1325056081,
+        "component": 1615031152
+      },
+      "endpoint_after": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "resource_handle": 1325056081,
+        "component": 1615031152
+      },
+      "expected": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "file": "notifier-A-prepare.json",
+      "phase": "health-A-prepare",
+      "status": "prepared_source_pending_notification",
+      "write_attempted": true,
+      "started_unix": 1793613048.223849,
+      "write_started_unix": 1793613048.2950222,
+      "write_finished_unix": 1793613048.328182,
+      "finished_unix": 1793613048.3530447,
+      "lifetime": {
+        "pid": 45,
+        "start_ticks": 178852149,
+        "owner": 1308327937,
+        "character": 2305843009783291592
+      },
+      "preparation_recovery_observation": {
+        "requested_health_fraction": 0.75,
+        "measured_health_fraction": 0.75,
+        "measured_recovery_fraction": 0.75,
+        "seconds_since_write_return": 0.024801127146929502,
+        "maximum_seconds": 0.25,
+        "maximum_fraction_increase": 0.05,
+        "scope": "Fresh sampled recovery within conservative gates; no continuous bound or unchanged requested fraction."
+      },
+      "observed_tuple_raw": {
+        "started_unix": 1793613048.2734144,
+        "finished_unix": 1793613048.273456,
+        "addresses": [
+          1615031184,
+          1615031188,
+          1615031304,
+          1615031308,
+          1615032352,
+          1615032356,
+          1615032436,
+          1615032476,
+          28011312,
+          28011316,
+          28011324,
+          28011328,
+          1615032436,
+          1615032476,
+          1615032352,
+          1615032356,
+          1615031184,
+          1615031188,
+          1615031304,
+          1615031308
+        ],
+        "words": [
+          1115815936,
+          1115815936,
+          1118437376,
+          1118437376,
+          1065353216,
+          1065353216,
+          1065353216,
+          1065353216,
+          1118437376,
+          1118437376,
+          1115815936,
+          1115815936,
+          1065353216,
+          1065353216,
+          1065353216,
+          1065353216,
+          1115815936,
+          1115815936,
+          1118437376,
+          1118437376
+        ],
+        "atomic": false
+      },
+      "before": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "resource_handle": 1325056081,
+        "component": 1615031152
+      },
+      "after": {
+        "limits": [
+          65.0,
+          65.0,
+          8500.0,
+          8500.0
+        ],
+        "scalars": [
+          0.0,
+          0.75,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          0.0,
+          0.75,
+          1.0,
+          1.0
+        ],
+        "resource_handle": 1325056081,
+        "component": 1615031152
+      },
+      "expected": {
+        "limits": [
+          65.0,
+          65.0,
+          8500.0,
+          8500.0
+        ],
+        "scalars": [
+          0.0,
+          0.75,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          0.0,
+          0.75,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "file": "notifier-A-observe.json",
+      "phase": "health-A-observe",
+      "status": "observed_coherent_endpoint",
+      "write_attempted": false,
+      "started_unix": 1793613051.3959181,
+      "finished_unix": 1793613054.785309,
+      "lifetime": {
+        "pid": 45,
+        "start_ticks": 178852149,
+        "owner": 1308327937,
+        "character": 2305843009783291592
+      },
+      "normal_notification_flags": {
+        "hud": 1615092848,
+        "words": [
+          16777217,
+          16777217
+        ],
+        "byte303": 1,
+        "byte307": 1,
+        "time_unix": 1793613054.785283
+      },
+      "observed_tuple_raw": {
+        "started_unix": 1793613054.761083,
+        "finished_unix": 1793613054.7611291,
+        "addresses": [
+          1615031184,
+          1615031188,
+          1615031304,
+          1615031308,
+          1615032352,
+          1615032356,
+          1615032436,
+          1615032476,
+          28011312,
+          28011316,
+          28011324,
+          28011328,
+          1615032436,
+          1615032476,
+          1615032352,
+          1615032356,
+          1615031184,
+          1615031188,
+          1615031304,
+          1615031308
+        ],
+        "words": [
+          1115815936,
+          1115815936,
+          1174720512,
+          1174720512,
+          0,
+          1061580857,
+          0,
+          1061580857,
+          1171121713,
+          1174720512,
+          0,
+          1115815936,
+          0,
+          1061580857,
+          0,
+          1061580857,
+          1115815936,
+          1115815936,
+          1174720512,
+          1174720512
+        ],
+        "atomic": false
+      },
+      "observed_sample": {
+        "started_unix": 1793613054.761083,
+        "finished_unix": 1793613054.7611291,
+        "addresses": [
+          1615031184,
+          1615031188,
+          1615031304,
+          1615031308,
+          1615032352,
+          1615032356,
+          1615032436,
+          1615032476,
+          28011312,
+          28011316,
+          28011324,
+          28011328,
+          1615032436,
+          1615032476,
+          1615032352,
+          1615032356,
+          1615031184,
+          1615031188,
+          1615031304,
+          1615031308
+        ],
+        "words": [
+          1115815936,
+          1115815936,
+          1174720512,
+          1174720512,
+          0,
+          1061580857,
+          0,
+          1061580857,
+          1171121713,
+          1174720512,
+          0,
+          1115815936,
+          0,
+          1061580857,
+          0,
+          1061580857,
+          1115815936,
+          1115815936,
+          1174720512,
+          1174720512
+        ],
+        "source_fractions_before": [
+          0.0,
+          0.7751498818397522
+        ],
+        "source_fractions_after": [
+          0.0,
+          0.7751498818397522
+        ],
+        "recovery_fractions_before": [
+          0.0,
+          0.7751498818397522
+        ],
+        "recovery_fractions_after": [
+          0.0,
+          0.7751498818397522
+        ],
+        "fraction_copies_coherent": true,
+        "cache_values": [
+          6588.77392578125,
+          8500.0,
+          0.0,
+          65.0
+        ],
+        "normalized_cache": [
+          0.7751498736213235,
+          0.0
+        ],
+        "coherent_source_cache_bracket": true,
+        "atomic": false,
+        "final_fraction_copies_coherent": true
+      },
+      "before": {
+        "limits": [
+          65.0,
+          65.0,
+          8500.0,
+          8500.0
+        ],
+        "scalars": [
+          0.0,
+          0.7855665683746338,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          0.0,
+          0.7855665683746338,
+          1.0,
+          1.0
+        ],
+        "resource_handle": 1325056081,
+        "component": 1615031152
+      },
+      "endpoint_after": {
+        "limits": [
+          65.0,
+          65.0,
+          8500.0,
+          8500.0
+        ],
+        "scalars": [
+          0.0,
+          0.7855665683746338,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          0.0,
+          0.7855665683746338,
+          1.0,
+          1.0
+        ],
+        "resource_handle": 1325056081,
+        "component": 1615031152
+      },
+      "expected": {
+        "limits": [
+          65.0,
+          65.0,
+          8500.0,
+          8500.0
+        ],
+        "scalars": [
+          0.0,
+          0.75,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          0.0,
+          0.75,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "file": "quiet-original-restore.json",
+      "phase": "restore",
+      "status": "applied_coherent_endpoint",
+      "write_attempted": true,
+      "started_unix": 1793613056.0797427,
+      "write_started_unix": 1793613056.1116621,
+      "write_finished_unix": 1793613056.1131387,
+      "finished_unix": 1793613056.1966805,
+      "lifetime": {
+        "pid": 45,
+        "start_ticks": 178852149,
+        "owner": 1308327937,
+        "character": 2305843009783291592
+      },
+      "cache_samples": [
+        {
+          "time_unix": 1793613056.1331966,
+          "words": [
+            1174720512,
+            1174720512,
+            0,
+            1115815936
+          ],
+          "values": [
+            8500.0,
+            8500.0,
+            0.0,
+            65.0
+          ]
+        },
+        {
+          "time_unix": 1793613056.173448,
+          "words": [
+            1118437376,
+            1118437376,
+            1115815936,
+            1115815936
+          ],
+          "values": [
+            85.0,
+            85.0,
+            65.0,
+            65.0
+          ]
+        }
+      ],
+      "before": {
+        "limits": [
+          65.0,
+          65.0,
+          8500.0,
+          8500.0
+        ],
+        "scalars": [
+          0.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          0.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "resource_handle": 1325056081,
+        "component": 1615031152
+      },
+      "after": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "resource_handle": 1325056081,
+        "component": 1615031152
+      },
+      "endpoint_after": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "resource_handle": 1325056081,
+        "component": 1615031152
+      },
+      "expected": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "file": "quiet-original.json",
+      "phase": "inspect",
+      "status": "qualified_original",
+      "write_attempted": false,
+      "started_unix": 1793613056.2523048,
+      "finished_unix": 1793613056.3027139,
+      "lifetime": {
+        "pid": 45,
+        "start_ticks": 178852149,
+        "owner": 1308327937,
+        "character": 2305843009783291592
+      },
+      "cache_samples": [
+        {
+          "time_unix": 1793613056.2829177,
+          "words": [
+            1118437376,
+            1118437376,
+            1115815936,
+            1115815936
+          ],
+          "values": [
+            85.0,
+            85.0,
+            65.0,
+            65.0
+          ]
+        }
+      ],
+      "before": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "resource_handle": 1325056081,
+        "component": 1615031152
+      },
+      "endpoint_after": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "resource_handle": 1325056081,
+        "component": 1615031152
+      },
+      "expected": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "file": "health-A-prepare.json",
+      "phase": "health-A-prepare",
+      "status": "prepared_source_pending_notification",
+      "write_attempted": true,
+      "started_unix": 1793613056.3573303,
+      "write_started_unix": 1793613056.4292214,
+      "write_finished_unix": 1793613056.4318845,
+      "finished_unix": 1793613056.4534116,
+      "lifetime": {
+        "pid": 45,
+        "start_ticks": 178852149,
+        "owner": 1308327937,
+        "character": 2305843009783291592
+      },
+      "preparation_recovery_observation": {
+        "requested_health_fraction": 0.75,
+        "measured_health_fraction": 0.7604166865348816,
+        "measured_recovery_fraction": 0.7604166865348816,
+        "seconds_since_write_return": 0.021467522019520402,
+        "maximum_seconds": 0.25,
+        "maximum_fraction_increase": 0.05,
+        "scope": "Fresh sampled recovery within conservative gates; no continuous bound or unchanged requested fraction."
+      },
+      "observed_tuple_raw": {
+        "started_unix": 1793613056.4074764,
+        "finished_unix": 1793613056.4075239,
+        "addresses": [
+          1615031184,
+          1615031188,
+          1615031304,
+          1615031308,
+          1615032352,
+          1615032356,
+          1615032436,
+          1615032476,
+          28011312,
+          28011316,
+          28011324,
+          28011328,
+          1615032436,
+          1615032476,
+          1615032352,
+          1615032356,
+          1615031184,
+          1615031188,
+          1615031304,
+          1615031308
+        ],
+        "words": [
+          1115815936,
+          1115815936,
+          1118437376,
+          1118437376,
+          1065353216,
+          1065353216,
+          1065353216,
+          1065353216,
+          1118437376,
+          1118437376,
+          1115815936,
+          1115815936,
+          1065353216,
+          1065353216,
+          1065353216,
+          1065353216,
+          1115815936,
+          1115815936,
+          1118437376,
+          1118437376
+        ],
+        "atomic": false
+      },
+      "before": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "resource_handle": 1325056081,
+        "component": 1615031152
+      },
+      "after": {
+        "limits": [
+          65.0,
+          65.0,
+          8500.0,
+          8500.0
+        ],
+        "scalars": [
+          0.0,
+          0.7604166865348816,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          0.0,
+          0.7604166865348816,
+          1.0,
+          1.0
+        ],
+        "resource_handle": 1325056081,
+        "component": 1615031152
+      },
+      "expected": {
+        "limits": [
+          65.0,
+          65.0,
+          8500.0,
+          8500.0
+        ],
+        "scalars": [
+          0.0,
+          0.75,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          0.0,
+          0.75,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "file": "health-A-observe.json",
+      "phase": "health-A-observe",
+      "status": "refused_or_incomplete",
+      "write_attempted": false,
+      "started_unix": 1793613056.5091536,
+      "finished_unix": 1793613057.0917919,
+      "error": "ValueError: ordinary notification did not produce a coherent A cache; no field action",
+      "lifetime": {
+        "pid": 45,
+        "start_ticks": 178852149,
+        "owner": 1308327937,
+        "character": 2305843009783291592
+      },
+      "observed_tuple_raw": {
+        "started_unix": 1793613057.0705678,
+        "finished_unix": 1793613057.0706084,
+        "addresses": [
+          1615031184,
+          1615031188,
+          1615031304,
+          1615031308,
+          1615032352,
+          1615032356,
+          1615032436,
+          1615032476,
+          28011312,
+          28011316,
+          28011324,
+          28011328,
+          1615032436,
+          1615032476,
+          1615032352,
+          1615032356,
+          1615031184,
+          1615031188,
+          1615031304,
+          1615031308
+        ],
+        "words": [
+          1115815936,
+          1115815936,
+          1174720512,
+          1174720512,
+          0,
+          1064479409,
+          0,
+          1064479409,
+          1118437376,
+          1118437376,
+          1115815936,
+          1115815936,
+          0,
+          1064479409,
+          0,
+          1064479409,
+          1115815936,
+          1115815936,
+          1174720512,
+          1174720512
+        ],
+        "atomic": false
+      },
+      "before": {
+        "limits": [
+          65.0,
+          65.0,
+          8500.0,
+          8500.0
+        ],
+        "scalars": [
+          0.0,
+          0.7812500596046448,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          0.0,
+          0.7812500596046448,
+          1.0,
+          1.0
+        ],
+        "resource_handle": 1325056081,
+        "component": 1615031152
+      },
+      "endpoint_after": {
+        "limits": [
+          65.0,
+          65.0,
+          8500.0,
+          8500.0
+        ],
+        "scalars": [
+          0.0,
+          0.9583337306976318,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          0.0,
+          0.9583337306976318,
+          1.0,
+          1.0
+        ],
+        "resource_handle": 1325056081,
+        "component": 1615031152
+      }
+    },
+    {
+      "file": "original-restore.json",
+      "phase": "restore",
+      "status": "applied_coherent_endpoint",
+      "write_attempted": true,
+      "started_unix": 1793613057.1465094,
+      "write_started_unix": 1793613057.178879,
+      "write_finished_unix": 1793613057.1815567,
+      "finished_unix": 1793613057.2283945,
+      "lifetime": {
+        "pid": 45,
+        "start_ticks": 178852149,
+        "owner": 1308327937,
+        "character": 2305843009783291592
+      },
+      "cache_samples": [
+        {
+          "time_unix": 1793613057.2036467,
+          "words": [
+            1118437376,
+            1118437376,
+            1115815936,
+            1115815936
+          ],
+          "values": [
+            85.0,
+            85.0,
+            65.0,
+            65.0
+          ]
+        }
+      ],
+      "before": {
+        "limits": [
+          65.0,
+          65.0,
+          8500.0,
+          8500.0
+        ],
+        "scalars": [
+          0.0,
+          0.979167103767395,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          0.0,
+          0.979167103767395,
+          1.0,
+          1.0
+        ],
+        "resource_handle": 1325056081,
+        "component": 1615031152
+      },
+      "after": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "resource_handle": 1325056081,
+        "component": 1615031152
+      },
+      "endpoint_after": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "resource_handle": 1325056081,
+        "component": 1615031152
+      },
+      "expected": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "file": "restored1252.json",
+      "phase": "inspect",
+      "status": "qualified_original",
+      "write_attempted": false,
+      "started_unix": 1793613124.2286866,
+      "finished_unix": 1793613124.2799537,
+      "lifetime": {
+        "pid": 45,
+        "start_ticks": 178852149,
+        "owner": 1308327937,
+        "character": 2305843009783291592
+      },
+      "cache_samples": [
+        {
+          "time_unix": 1793613124.2600105,
+          "words": [
+            1118437376,
+            1118437376,
+            1115815936,
+            1115815936
+          ],
+          "values": [
+            85.0,
+            85.0,
+            65.0,
+            65.0
+          ]
+        }
+      ],
+      "before": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "resource_handle": 1325056081,
+        "component": 1615031152
+      },
+      "endpoint_after": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "resource_handle": 1325056081,
+        "component": 1615031152
+      },
+      "expected": {
+        "limits": [
+          65.0,
+          65.0,
+          85.0,
+          85.0
+        ],
+        "scalars": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "recovery_fractions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    }
+  ],
+  "pins": [
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-recovery1216/evidence/client/dual-launch1218.json",
+      "bytes": 27456,
+      "sha256": "8c782ff7979d0abc14299ddb5dad80772051ef78b8f2aee0a6b01880bd184bb6"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-recovery1216/evidence/client/block1218/quiet-block1160.json",
+      "bytes": 20074,
+      "sha256": "a83fb10ea7e4f3f51b9911d1facbd4ef5505dd14b2fb2ac1a2e960d92682b265"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-recovery1216/evidence/client/inspect1218.json",
+      "bytes": 17851,
+      "sha256": "9cd5987f28c998557d158934ec68021649414d10cc5fd0a891fe5dc424c60aa1"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-recovery1216/evidence/client/block1218/notifier-A-prepare.json",
+      "bytes": 37735,
+      "sha256": "ec58ca823343a41d6e3a628f5c11b45260c793f8b250525ad0c852a6db2d1433"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-recovery1216/evidence/client/block1218/notifier-A-observe.json",
+      "bytes": 31352,
+      "sha256": "af036c698e8622fe2dff997a9a996864e2ecd1a7cd58e8163628b5461ab0b51d"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-recovery1216/evidence/client/block1218/quiet-original-restore.json",
+      "bytes": 26819,
+      "sha256": "05faec41cce835b84b84d6a1db3874f782945039c42a087393d5b6f4b2f8762d"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-recovery1216/evidence/client/block1218/quiet-original.json",
+      "bytes": 17851,
+      "sha256": "a9c8c82ce677e11588c851561be4bf9b22c960caf6b24fef84087109fbaccc84"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-recovery1216/evidence/client/block1218/health-A-prepare.json",
+      "bytes": 37823,
+      "sha256": "4f712331cb798c90f27d721031ba7526fed69915ad253f42fbea3f02df56999c"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-recovery1216/evidence/client/block1218/health-A-observe.json",
+      "bytes": 26737,
+      "sha256": "f530c68751bc427cfb2b217d3848817d8a4dc96955b147cb84d152a30dc37e20"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-recovery1216/evidence/client/block1218/original-restore.json",
+      "bytes": 26746,
+      "sha256": "fa1adaa08158607cf02c0d5e3c111f049e6bbfb8cb854a1a863d9b448c0a5c6f"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-recovery1216/evidence/client/restored1252.json",
+      "bytes": 17851,
+      "sha256": "726b2c541ba7ddcc6b6d7363e2150dfdab66b176eb942730fd3331d10a5dc3b9"
+    },
+    {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/presentation/health-recovery1216/evidence/closure1256.json",
+      "bytes": 2106,
+      "sha256": "d743a9b028c47f1f588cb6e7e2e5ac39740317b14d002292ae586f78d153ed2c"
+    },
+    {
+      "path": "/run/user/1000/d1-health-recovery1216-234/media/continuous1218.mkv",
+      "bytes": 4753974,
+      "sha256": "b5c52c1265950c4407265aaa9ecf53e67ec074c28f60ee9f1f97d1dc3f81f277"
+    }
+  ],
+  "limits": [
+    "Normal damage notifier first qualified source+cache6588.77392578125/8500, shield0/65, notification bytes303/307 both1.",
+    "Quiet restoration cache changed8500/8500 to85/85,65/65 and fresh inspect qualified originals.",
+    "Quiet reprepare accepted equal copies.7604166865 within.02147s; next A-observe source fractions.78125 to.95833 while cache stayed original85/85,65/65.",
+    "No B, no qualified quiet A/B visual intervals, no maximum_health result.",
+    "Source and HUD-cache publication are distinct; post-quiet notification flags were not sampled, so no exact dirty-state cause inferred.",
+    "Latest A journal restored originals, fresh1252 qualified and closure1256 standardstopped allownedprocesses."
+  ]
+}

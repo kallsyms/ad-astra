@@ -1,0 +1,174 @@
+{
+  "source_id": "sym_3876702d5c71fc64b9a2ebe1",
+  "canonical": "equipment::sym_3876702d5c71fc64b9a2ebe1",
+  "runtime_case": "equipment.native.results.outer_quantity",
+  "schema": "808008d0",
+  "reward_row_schema": "808019a8",
+  "quantity_native_offset": "0xa8",
+  "quantity_encoding": "signed bias0x80000000 in32bits; field declared uint32 with positive legal bounds",
+  "all_F15_records_decoded": 101,
+  "measured_full_F15": [
+    {
+      "frame": 467,
+      "connection": 1,
+      "time": 1793168060.9619958,
+      "reset": 0,
+      "present": 1,
+      "bytes": 373,
+      "bits": 2981,
+      "sha256": "84fe536deda32cdeec6ada8f6604041daaa1990e030c0c2379d429e78ee48e4b",
+      "quantity": 2,
+      "kind": 34372
+    },
+    {
+      "frame": 862,
+      "connection": 1,
+      "time": 1793168217.2116191,
+      "reset": 0,
+      "present": 1,
+      "bytes": 373,
+      "bits": 2981,
+      "sha256": "a9aab3d05667eba89bcb42b3bdf5f86f5082cc48e3a6ac6f0e622cbfad5c0811",
+      "quantity": 3,
+      "kind": 34372
+    },
+    {
+      "frame": 922,
+      "connection": 1,
+      "time": 1793168237.9615095,
+      "reset": 0,
+      "present": 1,
+      "bytes": 373,
+      "bits": 2981,
+      "sha256": "c4a2b4b72cdd07d29303ae8100666bcf3068d937d94553a0e349690ae70574b5",
+      "quantity": 2,
+      "kind": 34372
+    }
+  ],
+  "full_A_B_diff": [
+    {
+      "path": "/0/value/1/value/0/0/value/3/value/1/value/0/0/value/fields/1/value",
+      "before": 2147483650,
+      "after": 2147483651
+    },
+    {
+      "path": "/5/value/0/value",
+      "before": 2147483774,
+      "after": 2147485337
+    }
+  ],
+  "full_A_A2_diff": [
+    {
+      "path": "/5/value/0/value",
+      "before": 2147483774,
+      "after": 2147485544
+    }
+  ],
+  "reward_row_A_B_diff": [
+    {
+      "path": "/fields/1/value",
+      "before": 2147483650,
+      "after": 2147483651
+    }
+  ],
+  "complete_reward_row_A2_equals_A": true,
+  "embedded_RuntimeItemState_equals_original_admitted155B": true,
+  "item_body_admissions": [
+    {
+      "frame": 30,
+      "connection": 0,
+      "parent_type": 4,
+      "sha256": "9b0463be927a3c25b6ad8078eaa39d7bb099cb33bc234db8694128e7f2a53bab"
+    }
+  ],
+  "held_inventory_tables": {
+    "items": {
+      "rows": 41,
+      "equal": true,
+      "sha256": "866ffe88f4ab431e37872a6696df1963a0dbd9a895cd182d704c348f5c84e30c"
+    },
+    "item_talent_state": {
+      "rows": 41,
+      "equal": true,
+      "sha256": "16572917938b895ffd39d8f880138a2d49632f7e57356a9a746ff59da545c702"
+    },
+    "character_equipment": {
+      "rows": 16,
+      "equal": true,
+      "sha256": "31230b49e0aca57f70311367d555d50a06f49604e408672b0fd70f8f4158ec67"
+    },
+    "selected_item_references": {
+      "rows": 41,
+      "equal": true,
+      "sha256": "0f436436242f8719d3c916929e09df77fde27ac0e18a973fc4f3d1bbcb9e9969"
+    },
+    "item_visual_state": {
+      "rows": 0,
+      "equal": true,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "api_item_state": {
+      "rows": 0,
+      "equal": true,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "account_currencies": {
+      "rows": 1,
+      "equal": true,
+      "sha256": "f133a70a37d9199edd371de0914ac1ffe26fb63db3ae6a53b9ee24adf5cb17f6"
+    },
+    "character_inventory_state": {
+      "rows": 1,
+      "equal": true,
+      "sha256": "bfe9cab15f387e6c6e2fcb9bd194b54b30d0d693d32dd739d0b4d17682719615"
+    }
+  },
+  "other_DB_table_changes": [
+    {
+      "table": "accounts",
+      "before_rows": 1,
+      "after_rows": 1
+    },
+    {
+      "table": "activity_sessions",
+      "before_rows": 18,
+      "after_rows": 21
+    },
+    {
+      "table": "game_event_receipts",
+      "before_rows": 0,
+      "after_rows": 5
+    },
+    {
+      "table": "game_events",
+      "before_rows": 0,
+      "after_rows": 6
+    },
+    {
+      "table": "game_instances",
+      "before_rows": 0,
+      "after_rows": 1
+    },
+    {
+      "table": "login_session_keys",
+      "before_rows": 16,
+      "after_rows": 2
+    },
+    {
+      "table": "login_sessions",
+      "before_rows": 16,
+      "after_rows": 2
+    },
+    {
+      "table": "resource_sequences",
+      "before_rows": 43,
+      "after_rows": 46
+    }
+  ],
+  "trace": {
+    "path": "traces/decrypted_bap.jsonl",
+    "bytes": 661039,
+    "sha256": "b95bcfb2e8bd18ea6aec895f349ff0686b197b5ed07ae1e1bbdc0699846a5e80"
+  },
+  "limit": "Scoped causal display-count result for one legal owned material. No earned reward, delivered amount, StackCount mutation, arbitrary item category or all Quantity bounds proof. Full F15 clock leaf changes are disclosed separately; complete embedded State/Kind/row order remain fixed."
+}

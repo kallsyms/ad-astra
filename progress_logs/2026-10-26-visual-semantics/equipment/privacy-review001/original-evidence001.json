@@ -1,0 +1,131 @@
+{
+  "id": "equipment.privacy.original-evidence001",
+  "selected_originals": [
+    {
+      "path": "captures/rpcs3/20260916-friends-fireteams/nearby/privacy-before.png",
+      "bytes": 211243,
+      "sha256": "2271c028c2f58deb0a8a2299b7de10e03777b14bc66172179ba5a7a0f9b7bc71",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "role": "Selected host details: red Friends Only reason; Join Fireteam dim."
+    },
+    {
+      "path": "captures/rpcs3/20260916-friends-fireteams/nearby/02-join-fireteam.png",
+      "bytes": 206771,
+      "sha256": "facbe068a05b2d68fbd4b064b1a41dc629a0ec1ad82afef0d678e16acfe7608f",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "role": "Same selected host details: refusal line absent; Join Fireteam white."
+    },
+    {
+      "path": "captures/rpcs3/20260916-friends-fireteams/nearby/01-guest-game-list.png",
+      "bytes": 339498,
+      "sha256": "b967f4e5b88d8f224fdacef2de4683f7dad755a258fb38c688086d6db1a16030",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "role": "Guest has one Fireteam member and empty Friends; host selected in Game."
+    },
+    {
+      "path": "captures/rpcs3/20260916-friends-fireteams/nearby/03-host-fireteam.png",
+      "bytes": 325282,
+      "sha256": "557a365c6dfff0feef9ca7a76f5cf1be72e5f1c67141ebb6687efac2ab198813",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "role": "Later host roster has two Fireteam members."
+    },
+    {
+      "path": "captures/rpcs3/20260916-friends-fireteams/nearby/04-guest-fireteam.png",
+      "bytes": 317843,
+      "sha256": "dc64e2b97ecf0c3dd54fcaf1b5f5f58dbbdb60cfb66275a405dd06873d851fe1",
+      "dimensions": [
+        1280,
+        720
+      ],
+      "role": "Later guest roster has two Fireteam members."
+    }
+  ],
+  "supporting_inputs": [
+    {
+      "path": "captures/rpcs3/20260916-friends-fireteams/nearby/README.md",
+      "bytes": 2313,
+      "sha256": "7d7a2dd0cf9bbcfbef55682aec398aed793193a52411d74a931384054742c6c9"
+    },
+    {
+      "path": "captures/rpcs3/20260916-friends-fireteams/nearby/controller.jsonl",
+      "bytes": 6254,
+      "sha256": "809d6cb20988529aaef2e0b1ea0d721221f112121dcdcc206625be42d6f63376"
+    },
+    {
+      "path": "captures/rpcs3/20260916-friends-fireteams/nearby/trace-summary.json",
+      "bytes": 2286,
+      "sha256": "786600cc865b314aa898c8979153cf8d9e6da08ea13f6462ecd77fcbcd137070"
+    },
+    {
+      "path": "captures/rpcs3/20260916-friends-fireteams/nearby/cleanup-summary.json",
+      "bytes": 2423,
+      "sha256": "0bede4d0d926d7331e61fd635f445c46abf093a97bf45f515d2096662f138309"
+    }
+  ],
+  "timing": {
+    "clock": "Original Unix wall times from controller journal and decrypted frame_ts. No new monotonic calibration or latency claim.",
+    "blocked_shot": {
+      "journal_label": "finalpass-join-blocked",
+      "time": 1789586299.288076,
+      "association": "Original README associates this phase with privacy-before.png; no hash-to-journal receipt exists."
+    },
+    "host_action": {
+      "client": "1",
+      "Cross_time": 1789586317.7320719,
+      "host_C02be_time": 1789586320.3405516,
+      "guest_compact_delta_time": 1789586320.342862,
+      "host_public_shot_time": 1789586320.6074638
+    },
+    "enabled_details": {
+      "path": "captures/rpcs3/20260916-friends-fireteams/nearby/02-join-fireteam.png",
+      "capture_time": null,
+      "limit": "No explicit screenshot action for this file was found in the controller journal. Same-open-menu association uses the original README and matching host/menu. Do not assign the host-public shot time to this image or claim millisecond UI response."
+    },
+    "guest_Join_Cross": 1789586335.647498,
+    "confirmation_shot": 1789586339.528574,
+    "guest_Proceed_Cross": 1789586340.6972952
+  },
+  "identity": {
+    "host_main_connection": 0,
+    "host_activity_connection": 2,
+    "host_account_key": "4000000007bad13f",
+    "host_character_key": "200000000ef35ec8",
+    "host_visible_name": "RPCS3_7KCJ0UIUcU",
+    "guest_main_connection": 1,
+    "guest_initial_activity_connection": 3,
+    "guest_joined_activity_connection": 4,
+    "guest_account_key": "4000000009bad13f",
+    "guest_character_key": "2000000010f35ec8",
+    "guest_visible_name": "D1TowerGuest",
+    "join_target_lookup": "Guest connection001 line200 resource7 response at1789586336.3037522 uses the same host account. The native78B peer credential body is excluded.",
+    "activity": "Both independently loaded Tower/Plaza before the action. Original trace-summary and world pictures provide that context. Compact activity short1 is held; no semantic name is inferred from that number. The details In Orbit label is not activity proof."
+  },
+  "friendship": {
+    "operator_record": "Original nearby README and September16 run log say RPCN friendship was removed before this test.",
+    "visible_support": "Empty guest Friends column, Send Friend Request on selected host, Friends Only denial before change.",
+    "native_flag_captured": false,
+    "limit": "No native social flags or RPCN graph readback in the minimized BAP inputs. Roster flags11 describe membership, not friendship."
+  },
+  "historical_join_result": {
+    "source": "captures/rpcs3/20260916-friends-fireteams/nearby/trace-summary.json",
+    "lookup_time": 1789586336.3018932,
+    "host_release_old_reservation": 1789586343.1873686,
+    "new_guest_admission": 1789586346.5003762,
+    "fresh_guest_Plaza": 1789586355.065697,
+    "fresh_activity_seconds": 225.54,
+    "limit": "Later admission, two-member rosters and movement corroborate usable Join. Party size changes after Join, so these are not held before/after privacy cofactors."
+  },
+  "scope": "Existing evidence reused read-only; no new runtime or production change."
+}

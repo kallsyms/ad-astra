@@ -49,9 +49,23 @@ func (s *Store) grantMissionWeaponOnceAttempt(ctx context.Context, item GrantIte
 		}
 	}
 	if receipts[item.RuntimeKeyHex] {
-		return false, nil
+		if err := discoverOwnedInventoryItemTx(ctx, tx, item.OwnerAccountID, item.CharacterID, item.RuntimeKeyHex); err != nil {
+			return false, err
+		}
+		return false, tx.Commit()
 	}
 	record := func() error {
+		// The grant may have completed bucket discovery inside this transaction.
+		// Merge only the receipt into that current profile, not the old snapshot.
+		if err := tx.QueryRowContext(ctx, `SELECT progression_json FROM characters WHERE id=?`, item.CharacterID).Scan(&raw); err != nil {
+			return err
+		}
+		if err := json.Unmarshal([]byte(raw), &profile); err != nil {
+			return err
+		}
+		if profile == nil {
+			profile = make(map[string]json.RawMessage)
+		}
 		receipts[item.RuntimeKeyHex] = true
 		profile["mission_item_grants"], _ = json.Marshal(receipts)
 		data, err := json.Marshal(profile)
@@ -72,6 +86,9 @@ func (s *Store) grantMissionWeaponOnceAttempt(ctx context.Context, item GrantIte
 		}
 		if owner != item.OwnerAccountID || character != item.CharacterID {
 			return false, fmt.Errorf("mission item belongs to another character")
+		}
+		if err := discoverOwnedInventoryItemTx(ctx, tx, item.OwnerAccountID, item.CharacterID, item.RuntimeKeyHex); err != nil {
+			return false, err
 		}
 		if err := record(); err != nil {
 			return false, err

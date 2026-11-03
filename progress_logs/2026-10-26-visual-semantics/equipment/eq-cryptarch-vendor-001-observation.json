@@ -1,0 +1,68 @@
+{
+  "observation_id": "eq-cryptarch-vendor-001",
+  "experiment_id": "eq-cryptarch-sale-001",
+  "case_id": "equipment.native.vendor.rahool_identity",
+  "canonical_case_id": "equipment::sym_99c8a30153dfd74bd55e9bd9",
+  "source_ids": [
+    "sym_99c8a30153dfd74bd55e9bd9"
+  ],
+  "symbol": "bap.VendorPurchaseRequest.Vendor",
+  "result": "qualified_observational_consumer_scoped",
+  "claim": "The approached NPC visibly identified as Master Rahool/Cryptarch opens the observed Decode panel. Its subsequent ordinary purchase request 625 encodes Vendor 17, and the matching successful transaction receipt retains that value.",
+  "limit": "One observational Master Rahool interaction and native Vendor 17 request association. No independent selector mutation, other vendor values, spawned NPC GUID to table-row mapping, catalog field, cost, RewardProxyKind or loot-policy result. This reuses the same ordinary trial and adds no runtime or build.",
+  "identity_evidence": {
+    "visible_identity": {
+      "original": {
+        "path": "client/019-Rahool-interact.png",
+        "bytes": 888234,
+        "sha256": "ad29c7e00a696e0363fd69299108c0bac7c5f0e3a249e13a1c85759b0bad4192"
+      },
+      "observation": "The original clearly prints Master Rahool and Cryptarch beside the approached NPC, with the Square Approach affordance."
+    },
+    "continuity": [
+      "The known guarded route passed Rahool OCR and current owner/physics/UUID checks.",
+      "Two ordinary movement pulses lead to client 019. Square for 4 seconds opens the same blue-faced robed NPC in the Decode Engram panel, client 020.",
+      "The same panel exposes the owned Leg Armor Engram cost 1/1 and X Decode in client 021.",
+      "The next and only actual purchase Cross produces original request 625. No other NPC approach or vendor switch occurs.",
+      "The request succeeds and the ordinary panel/item result is independently accepted in Root194."
+    ],
+    "packet_identity": {
+      "frame_order": 625,
+      "context": 148,
+      "payload_hex": "0385918071800000003570fbdf00",
+      "wire_field": "byte offset 2, encoded 0x91; signed i8 bias 128 gives 17",
+      "completion_frame": 627,
+      "committed_vendor": 17,
+      "committed_sale": 113
+    },
+    "reader_forwarding": "ParseVendorPurchaseRequest line 26 decodes p[2]-128. handleVendorPurchase forwards request.Vendor to the owned transaction; the committed receipt retains 17 and the matching RPC context.",
+    "missing_join_for_this_scope": null,
+    "unqualified_but_not_required_for_this_scope": "A direct spawned NPC entity-GUID to native vendor-table row binding is not sealed here. It is unnecessary for this visual identity/action/request association and is not claimed.",
+    "non_circularity": "The visual identity and actual native request supply the association independently of the extractor hardcoded VENDORS list. The configured row is corroborating source context, not the independent identity oracle."
+  },
+  "source_location": "v2/internal/bap/vendor_purchase.go:17",
+  "source_sha256": "7c09895dfff09d804bc1ebabcec5eb102fed0a2ed7237055016633c800df6245",
+  "source_and_cost_boundaries": {
+    "Sale": "Root194 remains the exact observational Sale 113 case. This proposal adds no selector mutation and does not rewrite its original held-Vendor limit.",
+    "CostKind": "Still separate. The visible/consumed kind association can be reviewed on its own scope, but no status is changed here.",
+    "RewardProxyKind": "Unused production provenance. No visual consumer or alias is added."
+  },
+  "supplementary_owner_proposal": "re-cryptarch-sale-001/vendor-and-visible-member-review002.json",
+  "same_trial_result": "eq-cryptarch-sale-001-result.json",
+  "root_review": 195,
+  "root_review_status": "verified-observational",
+  "root_review_evidence": "cryptarch-vendor-root-independent-review001.json",
+  "archive": {
+    "host": "a3950x",
+    "root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-022/cryptarch-sale001",
+    "manifest_sha256": "7c26aa6d4f065da5fb807add9e4000204ce3348a22b9105775bae22c1ae34391",
+    "verified_files": 107,
+    "verified_bytes": 57087416,
+    "read_only_originals": true,
+    "verification": "re-cryptarch-sale-001/archive-verification001.json"
+  },
+  "reuse_only": true,
+  "runtime_or_build_actions": 0,
+  "runtime_stopped": true,
+  "recorded_utc": "2026-10-28T14:05:24.621330+00:00"
+}

@@ -1,0 +1,22 @@
+--- baseline/v2/internal/bap/stored_metadata.go
++++ private/v2/internal/bap/stored_metadata.go
+@@ -122,6 +122,10 @@
+ 			weaponStats[field] = investment.BaseWeaponStats(uint16(item.RawBAPKind), item.PowerLevel)
+ 		}
+ 	}
++	preparedVisualAttack, err := visualAttackTrial.prepare(c, items, talents, weaponStats)
++	if err != nil {
++		return nil, err
++	}
+ 	var stats SchemaBitWriter
+ 	for range 3 {
+ 		stats.WriteBit(false)
+@@ -189,5 +193,8 @@
+ 			return nil, err
+ 		}
+ 	}
++	if err := preparedVisualAttack.recordBuilderOutput(body); err != nil {
++		return nil, fmt.Errorf("Attack trial builder journal: %w", err)
++	}
+ 	return body, nil
+ }

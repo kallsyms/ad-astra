@@ -151,7 +151,7 @@ func TestSpeakerNormalReadyStartedResultAndRetirement(t *testing.T) {
 	advanceLaterMovieRequest(t, s, NewSelectedAccountRequest(join.ServiceToken, SAActivityClientKeepaliveRequest, nil, 0))
 	claims, err := main.server.Store.ListQuestRewardClaims(t.Context(), character.ID)
 	if err != nil || len(claims) != 1 || claims[0].RuntimeKeyHex != key || claims[0].CompletedProgress.Definition.RawKind != 0x98c0 ||
-		!state.playing || state.movie.Phase != CinematicPlaying || !s.selectedCore.ActivityEvents.written["native-activity-result/speaker"] {
+		!state.playing || state.movie.Revision != cinematicStartRevision || !s.selectedCore.ActivityEvents.written["native-activity-result/speaker"] {
 		t.Fatal("actual admitted result did not advance Speaker before playback", claims, state, err)
 	}
 	advanceLaterMovieRequest(t, s, cinematicRequest(t, join, IncidentCinematicRetired, 10, state.owner+1, state.key))

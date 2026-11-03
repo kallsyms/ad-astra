@@ -1,0 +1,26 @@
+from pathlib import Path
+import struct,json,sys
+sys.path.insert(0,"/tmp/d1-visual-semantics-20261026/source/tools")
+from elf_ppc_refs import parse_sections,SHF_ALLOC,SHF_EXECINSTR
+b=Path("/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf").read_bytes()
+s=parse_sections(b)
+def read(a,n):
+ t=next(x for x in s if x.addr<=a and a+n<=x.addr+x.size)
+ return b[t.offset+a-t.addr:t.offset+a-t.addr+n]
+rows=[]
+for a in range(0x012e9670,0x012e9720,4):
+ v=struct.unpack(">I",read(a,4))[0]
+ rows.append(dict(address=f"{a:08x}",word=f"{v:08x}",opd_bytes=read(v,8).hex() if 0x01800000<=v<0x01900000 else None))
+phoff=struct.unpack_from(">Q",b,32)[0];phsize,phnum=struct.unpack_from(">HH",b,54)
+segments=[]
+for i in range(phnum):
+ ptype,flags,offset,va,pa,filesz,memsz,align=struct.unpack_from(">IIQQQQQQ",b,phoff+i*phsize)
+ if va<=0x01ab39e0<va+memsz:
+  segments.append(dict(type=ptype,flags=flags,offset=offset,virtual_address=va,file_size=filesz,memory_size=memsz,target_file_backed=0x01ab39e0<va+filesz))
+type_slot=dict(address="018df374",word=read(0x018df374,4).hex(),target_segments=segments)
+hits=[]
+t=next(x for x in s if x.addr<=0x710000<0x734000<=x.addr+x.size)
+for a in range(0x710000,0x734000,4):
+ w=struct.unpack(">I",read(a,4))[0]
+ if w&0xffff==0x2624 and w>>26 in (32,36):hits.append(dict(address=f"{a:08x}",word=f"{w:08x}",opcode=w>>26,base_register=(w>>16)&31))
+print(json.dumps(dict(method_rows=rows,type_slot=type_slot,exact_field_reference_range=["00710000","00734000"],exact_field_offset="2624",exact_field_load_store_hits=hits),indent=2))

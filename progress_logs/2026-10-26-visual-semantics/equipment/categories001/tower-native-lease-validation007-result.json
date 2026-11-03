@@ -1,0 +1,108 @@
+{
+  "id": "tower-native-lease-departure-validation007",
+  "date": "2026-10-31",
+  "status": "root_reviewed_bounded_pass",
+  "runtime": "a3950x native252/RPCNrow1",
+  "native_pid": 61,
+  "subject_container": "d1-equipment-publicslots004-subject",
+  "server_container": "d1-equipment-general-pony007-server",
+  "source_build": "server-build007.json",
+  "focused_validation": {
+    "receipt": "combined-focused009.json",
+    "passed_top_level": 77,
+    "passed_including_subtests": 314,
+    "full_ci_claimed": false
+  },
+  "admission": {
+    "activity_connection": 1,
+    "service_select_frame": 132,
+    "service_response_frame": 133,
+    "C03_frame": 134,
+    "token_comparison": "Both outer/inner C03 tokens match newly issued S07 token; token bytes are not exported.",
+    "independent_proof": "progress_logs/2026-10-31-tower-change-character-departure/actual-leased-Tower-cleanup007.json",
+    "independent_proof_sha256": "7edca0e679f8627be271f4b66e36b007c6d2f200c30b70c0cea5553b1a41f292"
+  },
+  "departure": {
+    "main_deselection": 579,
+    "tower_leave": 589,
+    "whole_written_claims": [
+      592,
+      594
+    ],
+    "C0e": 596,
+    "C1a": [
+      599,
+      600
+    ],
+    "matching_claims": {
+      "599": 592,
+      "600": 594
+    },
+    "activity_C15_emitted": false,
+    "bounded_window_warnings_or_errors": false,
+    "normal_activity_close_utc": "2026-10-31T20:40:56.297Z"
+  },
+  "reselection": {
+    "same_character_key": "200000000ef35ec8",
+    "main_connection": 0,
+    "C01f8_frame": 627,
+    "self_lookup_frames": [
+      637,
+      638
+    ],
+    "full_own_pages": [
+      647,
+      648
+    ],
+    "identity_receipt": "identity-reselection007.json",
+    "native_orbit_original": "136-server007-reselection-orbit.png",
+    "native_final_endpoint": "138-server007-reselection-tower-state.png"
+  },
+  "discovery_fixture_cleanup": {
+    "typed_previous_nil_override_restored": true,
+    "native_source616_effective": 1,
+    "native_proof": "special-discovery616-native-restored007.json",
+    "native_proof_sha256": "c0290c7ef2b3c2e176d67dba43efe41bfecb01f27beabcc8a8a7945d28add614"
+  },
+  "originals": [
+    {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime004/subject/client/132-server007-tower-settled.png",
+      "bytes": 884274,
+      "sha256": "608ad89d3cfb8f5d8aceffd975c4557f23d871dd0cf06a8631d14a66f8d1b739"
+    },
+    {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime004/subject/client/133-server007-change-character-hover.png",
+      "bytes": 412916,
+      "sha256": "5989af5db786113f966edf2d8a01f8887f475bc34b6853dc99392524312fd571"
+    },
+    {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime004/subject/client/134-server007-change-character-confirm.png",
+      "bytes": 235929,
+      "sha256": "ed28f7835e13520e6d2cbd3dfced47d5ccb3fff58bd3defbabae16f716264830"
+    },
+    {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime004/subject/client/135-server007-change-character-result.png",
+      "bytes": 1099784,
+      "sha256": "1d22c2faafaa4b7e1eef9ca991993b2aa3b5c8a8ee6b171e090673be615ba1a9"
+    },
+    {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime004/subject/client/136-server007-reselection-orbit.png",
+      "bytes": 819661,
+      "sha256": "62e1b435e0a7d9022dfb7a53cfa0e3d1a7aabf7153949f36f1f1fc7c06bd9f54"
+    },
+    {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/publicslots001/runtime004/subject/client/138-server007-reselection-tower-state.png",
+      "bytes": 957163,
+      "sha256": "0e36657ff293edbe0eff223339747d8643cafb430d4c0207615843226930b626"
+    }
+  ],
+  "scope": "Actual native Tower service selection/admission, ordinary Change Character with matching late C1a cleanup, same-character reselection and settled Tower return.",
+  "limits": [
+    "No dynamic C15 coverage: no C15 was emitted.",
+    "The earlier single unlocalized auxiliary test failure remains retained as a follow-up; passing later batches do not claim to explain it.",
+    "Expected weasel from deliberate owned server replacement precedes this fresh login and is separate.",
+    "General/Special roundtrips were already validated in006 and were not repeated for the enum-only rename.",
+    "No frozen audit case or ledger/master update."
+  ],
+  "healthy_owned_client_preserved_for_next_qualified_equipment_trial": true
+}

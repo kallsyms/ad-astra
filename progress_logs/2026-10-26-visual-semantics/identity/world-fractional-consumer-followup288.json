@@ -1,0 +1,326 @@
+{
+  "id": "world-fractional-consumer-finite-followup288",
+  "case_id": "identity::identity.display.fractional_level",
+  "source_ids": [],
+  "owner_row": 39,
+  "verdict": "Finite source step completed. Exact structural comparison use established, but no level-unit arithmetic, HUD/XP/damage interpretation or qualified visible recipient for World field1. Existing N/World-pending/name/source052 contract held.",
+  "proved_start": "Existing World808017fd.root3/80801855.field1 \u2192 assembled+40c \u2192 player01b29450 pool record+c4c. Native copy00e912e4 loads assembled+40c and00e912ec stores the same float at destination+40c, separate from effective+410.",
+  "new_exact_step": {
+    "caller": "007227dc resolves the established player pool record using DAT_01b29450, low16 player handle and0x2930 stride. Unless explicit force is set,00722824/28 pass player+840 and new assembled state to0046e0dc.",
+    "comparison": "0046e0dc supplies length0xcd0 to009a7540 and returns whether any compared byte differs. Native009a7540 compares aligned8/4-byte words or individual bytes and returns0 only when equal. Assembled+40c is inside this range.",
+    "effect_of_difference": "Nonzero comparison reaches00722850..58 to copy assembled state through00e91158; later007228e8 calls00720198 and successful materialization reaches00326184. A change to fractional bits can therefore participate in this structural update gate.",
+    "limit": "The comparison treats raw object bytes, including all other members/padding, rather than interpreting the value as character level, XP, a requirement or damage. It is not a separate visible semantic witness."
+  },
+  "finite_candidates_checked": {
+    "known_player_API_range": [
+      "0071a000",
+      "00725000"
+    ],
+    "exact_scalar_or_build_pointer_candidates": "No direct+c48/+c4c/assembled+40c use found in this bounded known-player API instruction range. This is not a whole-client absence result.",
+    "five_assembled_840_sites": [
+      {
+        "PC": "00720270",
+        "role": "existing materializer input"
+      },
+      {
+        "PC": "00721018",
+        "role": "initialization call0046e4f4"
+      },
+      {
+        "PC": "00722824",
+        "role": "newly made explicit structural comparison gate0046e0dc"
+      },
+      {
+        "PC": "00722850",
+        "role": "established assembled copy00e91158"
+      },
+      {
+        "PC": "00722968",
+        "role": "initialization/reset call0046e4f4"
+      }
+    ],
+    "numeric_materializer_boundary": "Known0071ff34 passes assembled+408 to0046cb74; its two calls00c389e8 load child+8 and write output+0/+4/+8. These values feed materialized+0c/+10/+14, not fractional child+4. No full-function/global absence claim is made."
+  },
+  "irreducible_remaining_evidence_gap": {
+    "last_exact_value_location": "Player record+c4c contains the copied World fractional field; its bits also participate in full-assembled change detection.",
+    "missing_join": "A source-qualified reader of that exact player scalar, or a proved further derived copy, which interprets its numerical value and reaches a named visible/gameplay recipient. No existing scalar accessor/caller with that receiver and field is established by the inspected sites.",
+    "why_existing_candidates_do_not_close_it": [
+      "00cd3754 receiver+c4c belongs to separate component808022df, initializes to1.0, and remains rejected by008; matching offsets are insufficient.",
+      "Adjacent effective+8 materialization, F12 sensed feedback and FirstFirewall difficulty are separate exact fields; they cannot supply this +4 reader.",
+      "Existing root96 XP bar uses80801923.field0 and held this build float; P3 isolated205 card result is a scoped negative and retains World obligation.",
+      "Another raw value read, generic equality notification or unbound float trial would add storage/forwarding evidence without resolving numerical meaning or recipient sensitivity."
+    ],
+    "next_useful_evidence": "A concrete typed accessor/field-use call site joined to player+c4c and an installed sensitive recipient; do not boot solely to repeat a raw storage read. No additional runtime request made."
+  },
+  "ghidra": {
+    "project": ".d1/ghidra-v124-headless/destiny_v124.gpr",
+    "version": "12.0.4",
+    "policy": "readOnly/noanalysis/maxCPU2; two bounded existing-function/reference queries; no function creation/import/save. Lease released; both processes exited0.",
+    "project_executable_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+    "canonical_relation_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+    "source_provenance_limit": "All new native contract claims above were independently checked against canonical ELF PT_LOAD raw instruction spans below; generated project decompilation is supporting context. Missing indexed functions/empty references at known live code are explicitly not absence evidence.",
+    "queries": [
+      {
+        "log": ".d1/fractional-consumer288/query1.log",
+        "log_sha256": "1c2e3385cc87cc7e66e6f4c847a5497e774d9324b13b0290003b1a76234a54ea",
+        "results": [
+          {
+            "mode": "decompile",
+            "program": "EBOOT.elf",
+            "executable_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+            "language": "PowerPC:BE:64:A2ALT-32addr",
+            "function_count": 49611,
+            "policy": "read-only query; no program mutation APIs"
+          },
+          {
+            "requested": "007227dc",
+            "resolved": "007227dc",
+            "function": "FUN_007227dc",
+            "entry": "007227dc",
+            "status": "complete",
+            "decompilation_sha256": "b798e774d142acf5165c9eaa3cbde533a5f281a3e8f2024a8bfb2af74a5133b0"
+          },
+          {
+            "requested": "00720198",
+            "resolved": "00720198",
+            "status": "no_existing_function"
+          },
+          {
+            "requested": "00e91158",
+            "resolved": "00e91158",
+            "function": "FUN_00e91158",
+            "entry": "00e91158",
+            "status": "complete",
+            "decompilation_sha256": "81b3d45fde93228aa0dee22641b39959bdb4df80a4c697ff5e4c5588c799bb88"
+          },
+          {
+            "mode": "refs",
+            "program": "EBOOT.elf",
+            "executable_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+            "language": "PowerPC:BE:64:A2ALT-32addr",
+            "function_count": 49611,
+            "policy": "read-only query; no program mutation APIs"
+          },
+          {
+            "requested": "007227dc",
+            "references": [],
+            "truncated": false
+          },
+          {
+            "requested": "00720198",
+            "references": [],
+            "truncated": false
+          },
+          {
+            "requested": "00e91158",
+            "references": [
+              {
+                "from": "00e91b6c",
+                "type": "UNCONDITIONAL_CALL",
+                "function": "FUN_00e9152c"
+              }
+            ],
+            "truncated": false
+          }
+        ]
+      },
+      {
+        "log": ".d1/fractional-consumer288/query2.log",
+        "log_sha256": "2f8eedf1950b61ecd5a9c2ab16083e053d3df95a6b9c455e8741e8aa387e191b",
+        "results": [
+          {
+            "mode": "decompile",
+            "program": "EBOOT.elf",
+            "executable_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+            "language": "PowerPC:BE:64:A2ALT-32addr",
+            "function_count": 49611,
+            "policy": "read-only query; no program mutation APIs"
+          },
+          {
+            "requested": "0046e0dc",
+            "resolved": "0046e0dc",
+            "status": "no_existing_function"
+          },
+          {
+            "requested": "009a7540",
+            "resolved": "009a7540",
+            "function": "FUN_009a7540",
+            "entry": "009a7540",
+            "status": "complete",
+            "decompilation_sha256": "d41520f73e6cf1c8f03b128c69c7a4694910d6be0cff79a26f21e8d24f4c6fe3"
+          },
+          {
+            "requested": "0071f86c",
+            "resolved": "0071f86c",
+            "function": "FUN_0071f86c",
+            "entry": "0071f86c",
+            "status": "complete",
+            "decompilation_sha256": "795d5fa62b18a7c887142296b34938cdbdd93d81ce504f15863181c0a4758f52",
+            "relevant_existing_route_line": "FUN_0046cb74(pcVar17 + 0x408,param_3 + 0xc);"
+          },
+          {
+            "mode": "refs",
+            "program": "EBOOT.elf",
+            "executable_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+            "language": "PowerPC:BE:64:A2ALT-32addr",
+            "function_count": 49611,
+            "policy": "read-only query; no program mutation APIs"
+          },
+          {
+            "requested": "0046e0dc",
+            "references": [],
+            "truncated": false
+          },
+          {
+            "requested": "0046cb74",
+            "references": [
+              {
+                "from": "0071ff34",
+                "type": "UNCONDITIONAL_CALL",
+                "function": "FUN_0071f86c"
+              }
+            ],
+            "truncated": false
+          },
+          {
+            "requested": "00c389e8",
+            "references": [
+              {
+                "from": "0046f3b8",
+                "type": "UNCONDITIONAL_CALL"
+              },
+              {
+                "from": "0046cbb0",
+                "type": "UNCONDITIONAL_CALL"
+              },
+              {
+                "from": "0046cbc4",
+                "type": "UNCONDITIONAL_CALL"
+              },
+              {
+                "from": "004a88cc",
+                "type": "UNCONDITIONAL_CALL"
+              },
+              {
+                "from": "00803630",
+                "type": "UNCONDITIONAL_CALL",
+                "function": "FUN_008032f0"
+              }
+            ],
+            "truncated": false
+          }
+        ]
+      }
+    ]
+  },
+  "native_source": {
+    "canonical_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "spans": [
+      {
+        "start": "007227dc",
+        "end_exclusive": "0072285c",
+        "file_offset": "007127dc",
+        "PT_LOAD_executable": true,
+        "role": "Exact player-pool receiver, comparison and gated assembled copy",
+        "sha256": "4298be75b6ae8900cd1af890a3d66347a02c2257eea30965c44e8a54182a6f40",
+        "raw_hex": "7c0802a648676231f821eec1f8011150607d00003c6001b357be043e1fde293080639450609c00003b40000054a4063e635f0000806300042c0400007f63f0147b7b002040820018307b0840638400004bd4b8b12c030000418200083b400001807b06102c1a000064630200907b0610418200d0307b0840638400004876e901"
+      },
+      {
+        "start": "007228d8",
+        "end_exclusive": "00722900",
+        "file_offset": "007128d8",
+        "PT_LOAD_executable": true,
+        "role": "Conditional ordinary materializer/cache commit call",
+        "sha256": "188739a449b1806fa90b30549ce270d2ae5400e645bb6856e60f66e689e31289",
+        "raw_hex": "4180ffd863a3000030810070936110fc4bffd8b12c0300004182002c63a30000308100704bc03889"
+      },
+      {
+        "start": "0046e0dc",
+        "end_exclusive": "0046e10c",
+        "file_offset": "0045e0dc",
+        "PT_LOAD_executable": true,
+        "role": "Complete0xcd0-byte difference predicate",
+        "sha256": "286cf280b8e82e875de1a58d002b7a78d94729690dfd4a3797105f67dd2d84fc",
+        "raw_hex": "f821ff917c0802a6f801008038a00cd0485394557c6300345463dffe68630001e80100807c0803a6382100704e800020"
+      },
+      {
+        "start": "009a7540",
+        "end_exclusive": "009a7698",
+        "file_offset": "00997540",
+        "PT_LOAD_executable": true,
+        "role": "Complete native byte/word comparison equality behavior",
+        "sha256": "dac66d9b4e33733863ed96a0866db0e5f5d21194e83af5dd9253dca6528d043f",
+        "raw_hex": "2b850007409d00b07c6923785520077e2f800000409e00ace8030000e944000038a5fff87fa05000409e0110386300083884000878a9e8e22b8500077d2903a6409d0024e8030000e944000038a5fff87fa050003863000838840008409e00dc4200ffe42f850000419e00446000000078a9002089030000880400007f8800007d2903a6419e001c480000a06000000089030000880400007f880000409e008c38630001388400014200ffe8386000004e8000202f850000409effb84bfffff0552007be2f800000409effa8800300008144000038a5fffc7f805000409e006c386300043884000478a9f0a22b8500037d2903a6409d0024800300008144000038a5fffc7f8050003863000438840004409e00384200ffe42f850000409eff544bffff8c600000007f880040419c0014386000014e8000207fa05040409cfff43860ffff4e8000207f805040419cfff4386000014e800020"
+      },
+      {
+        "start": "00e912e4",
+        "end_exclusive": "00e912fc",
+        "file_offset": "00e812e4",
+        "PT_LOAD_executable": true,
+        "role": "Exact fractional/effective assembled float copies",
+        "sha256": "41a4eb8f24d4012ffb3970a4f870ebe3e1748224593e89ee8f14d00c1d22fbb7",
+        "raw_hex": "c024040c81040408d023040cc024041091030408d0230410"
+      },
+      {
+        "start": "0071ff2c",
+        "end_exclusive": "0071ff38",
+        "file_offset": "0070ff2c",
+        "PT_LOAD_executable": true,
+        "role": "Existing assembled loadout+408 materializer call",
+        "sha256": "092111bef93045a72d4849e98e0d37cfd56380c98e641682252f04c628367350",
+        "raw_hex": "307a04083098000c4bd4cc41"
+      },
+      {
+        "start": "0046cb74",
+        "end_exclusive": "0046cbe0",
+        "file_offset": "0045cb74",
+        "PT_LOAD_executable": true,
+        "role": "Exact scalar materializer calls and stores",
+        "sha256": "dbcd2021a7f60b51ac2ad7feb7db89c179b37d0175ec7aad0375d5afe30275ed",
+        "raw_hex": "7c0802a64892bea9f821fe71f80101a0609e0000607f000030810078487cbfc938a000003061007063e4000090be000090be000490be000890be000c487cbe39c021007030610074d03e000063e40000487cbe25c0210074c05e0000d03e0008d05e0004382101904892bea8"
+      },
+      {
+        "start": "00c389e8",
+        "end_exclusive": "00c389f4",
+        "file_offset": "00c289e8",
+        "PT_LOAD_executable": true,
+        "role": "Complete adjacent+8 getter, not+4",
+        "sha256": "409c1afbcab86a8799ea719cab9c05040ee1a2b91be94a9d7c8b5dd81b82829b",
+        "raw_hex": "c0240008d02300004e800020"
+      }
+    ]
+  },
+  "evidence_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/fractional-level-composition052.json",
+      "sha256": "bf22e8200b0fd4da4eed5f6d55480e6c9b92dd8f38f84e0523dcb9e1f270810f",
+      "bytes": 9369
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/fractional-recipient059/receiver-correction008.json",
+      "sha256": "42ad190d816c723d096613e4fd69541218f8c691ebfc13c8bc2274eee2db0c95",
+      "bytes": 6937
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/p3-fractional205/result284.json",
+      "sha256": "0ba24469f537db3df31d63a96456157fc0c72f1a0ad41e51a7279751e5d1e2b6",
+      "bytes": 16884
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/re-world-stats-002/copy-chain-source-review.json",
+      "sha256": "6576a241da0897b253b9b1a79220327679b783047142dbac60b23e3172359026",
+      "bytes": 10434
+    },
+    {
+      "path": "tools/GhidraReadOnlyQuery.java",
+      "sha256": "db908090072bc9f25b9b8e426f1debb998b39298f452dd519084c9dce86169a4",
+      "bytes": 5569
+    }
+  ],
+  "preserved_limits": [
+    "No owner inventory/ledger/grade/source-classification/name change, new case or denominator.",
+    "FeatureColor0/1 installed disabled-recipient limits and Personality unknown-domain/pose-reader gap remain explicit; none passed.",
+    "No runtime/GPU/Go/debugger/guest writes or project mutation; no new floating treatment.",
+    "Stop this finite source pass here and continue independent actor caller review instead of broad consumer census."
+  ]
+}

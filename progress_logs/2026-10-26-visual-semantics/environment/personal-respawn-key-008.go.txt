@@ -1,0 +1,247 @@
+package bap
+
+// Private normal-respawn trial only; never installed in production sources.
+// Resend one typed S01 value before a new ordinary death. The original server
+// caches remain unchanged. Native map application/restoration is a separate
+// mandatory readback, not something a transport receipt can establish.
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"time"
+)
+
+const environmentPersonalRespawnID = "ENV-NORMAL-RESPAWN008"
+const environmentPersonalRespawnKey uint32 = 0x1f8692de
+
+type environmentPersonalRespawnBaseline struct {
+	Scope       visualProbeBaseline
+	Identity    SelectedAccountJoinIdentity
+	Service     uint64
+	Token       [8]byte
+	CoreGlobals []byte
+	Wipe        HardWipeState
+	HasWipe     bool
+	Step        int
+	Uncertain   bool
+}
+
+type environmentPersonalRespawnGuard struct {
+	Baseline *environmentPersonalRespawnBaseline
+	Deadline int64
+}
+
+func environmentPersonalRespawnScope(session *Session, activity *activityInstance) error {
+	if session == nil || activity == nil || activity.retired || activity.kind != "restoration" ||
+		activity.sockets[0] != session || session.activity != activity || !session.selectedCoreOwned ||
+		!environmentGlobalReady(session, session.selectedCore) {
+		return errVisualProbePending
+	}
+	core, wire := session.selectedCore, session.restorationWire()
+	if core.Catalog != "restoration" || core.Selection != restorationActivity ||
+		core.Join.Identity.CharacterKey != 0x200000000ef35ec8 || core.Join.Identity.AccountKey == 0 ||
+		wire.current.Index != 56 || core.Globals.ActiveActivityIndex != 163 ||
+		core.Globals.Descriptor.ResolvedIndex != 163 || core.Globals.Descriptor.CheckpointOrdinal != -1 {
+		return fmt.Errorf("personal respawn requires the owned opening Restoration admission")
+	}
+	if raw, exists := core.MissionAuthority[StorySensorKey{storyCommonRegistry, 34, 1}]; exists {
+		wipe, ok := raw.(HardWipeState)
+		if !ok || wipe.RespawnRestricted {
+			return fmt.Errorf("retained common restriction is not the ordinary unrestricted state")
+		}
+	}
+	// Native F34 may originate in initialization rather than MissionAuthority.
+	// Its actual initialized false value must also pass the separate native reader.
+	return nil
+}
+
+func (guard environmentPersonalRespawnGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	baseline := guard.Baseline
+	if baseline == nil || baseline.Uncertain || guard.Deadline <= time.Now().UnixMilli() {
+		return errStoryPublicationScope
+	}
+	if err := (visualProbePublicationGuard{Baseline: baseline.Scope}).validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	if err := environmentPersonalRespawnScope(session, baseline.Scope.Activity); err != nil {
+		return err
+	}
+	if core.Join.Identity != baseline.Identity || core.Join.ServiceToken != baseline.Service ||
+		session.serviceToken != baseline.Token || !bytes.Equal(session.restorationWire().global, baseline.Scope.State) {
+		return errStoryPublicationScope
+	}
+	globals, err := core.Globals.Marshal()
+	if err != nil || !bytes.Equal(globals, baseline.CoreGlobals) {
+		return errStoryPublicationScope
+	}
+	raw, exists := core.MissionAuthority[StorySensorKey{storyCommonRegistry, 34, 1}]
+	if exists != baseline.HasWipe {
+		return errStoryPublicationScope
+	}
+	if exists {
+		wipe, ok := raw.(HardWipeState)
+		if !ok || wipe != baseline.Wipe {
+			return errStoryPublicationScope
+		}
+	}
+	return nil
+}
+
+func environmentPersonalRespawnBody(original []byte, seconds *float32) ([]byte, error) {
+	state, err := ParseGlobalActivityState(original)
+	if err != nil {
+		return nil, err
+	}
+	roundtrip, err := state.Marshal()
+	if err != nil || !bytes.Equal(roundtrip, original) {
+		return nil, fmt.Errorf("original S01 is not an exact typed roundtrip")
+	}
+	for _, variable := range state.Variables {
+		if variable.Key == environmentPersonalRespawnKey {
+			return nil, fmt.Errorf("original S01 already contains the normal key")
+		}
+	}
+	if seconds == nil {
+		return append([]byte(nil), original...), nil
+	}
+	if *seconds != 3 && *seconds != 7 {
+		return nil, fmt.Errorf("private normal-key trial allows only three or seven seconds")
+	}
+	state.Variables = append(state.Variables, ActivityVariable{Key: environmentPersonalRespawnKey,
+		Value: &ActivityVariableValue{Schema: activityVariableReal, Real: *seconds}})
+	return state.Marshal()
+}
+
+// The fixed step order is also the private predecessor guard. It advances only
+// after the actual writer's whole-write receipt. No arbitrary key/value route,
+// automatic retry or already-dead counter update exists here.
+func environmentPersonalRespawnStep(request visualSemanticsProbeRequest, step int) (*float32, error) {
+	var suffix, action string
+	var seconds *float32
+	switch step {
+	case 0:
+		suffix, action, seconds = "setup3", "setup", resourcePointer(float32(3))
+	case 1:
+		suffix, action, seconds = "A1-control3", "publish", resourcePointer(float32(3))
+	case 2:
+		suffix, action, seconds = "B7", "publish", resourcePointer(float32(7))
+	case 3:
+		suffix, action, seconds = "A2-3", "publish", resourcePointer(float32(3))
+	case 4:
+		suffix, action = "cleanup-original", "restore"
+	default:
+		return nil, fmt.Errorf("private normal-key batch is already complete")
+	}
+	if request.CaseID != environmentPersonalRespawnID+"-"+suffix || request.Action != action ||
+		request.Field != "/Variables/1f8692de/Real" {
+		return nil, fmt.Errorf("normal-key case/action/field does not match the exact predecessor step")
+	}
+	if seconds == nil {
+		if len(request.Value) != 0 {
+			return nil, fmt.Errorf("original cleanup must not provide a value")
+		}
+		return nil, nil
+	}
+	var value float32
+	if err := visualProbeDecode(request.Value, &value); err != nil || value != *seconds {
+		return nil, fmt.Errorf("normal-key value does not match the exact step")
+	}
+	return seconds, nil
+}
+
+func (fixture *visualProbeFixture) applyEnvironmentPersonalRespawn(request visualSemanticsProbeRequest, activity *activityInstance, session *Session) (any, error) {
+	session.mu.Lock()
+	defer session.mu.Unlock()
+	if request.Scope != "activity" || request.Domain != "personal_respawn" || request.Catalog != "restoration" ||
+		request.ExpectedSessionID != session.id || request.BaselineID != environmentPersonalRespawnID ||
+		request.DeadlineUnixMilli <= time.Now().UnixMilli() || len(request.Parameters) != 0 ||
+		len(request.SetupState) != 0 || request.Registry != 0 || request.Family != 0 || request.SensorName != "" {
+		return nil, fmt.Errorf("private normal-key request lacks exact scope or contains another control")
+	}
+	if err := environmentPersonalRespawnScope(session, activity); err != nil {
+		return nil, err
+	}
+	core, wire := session.selectedCore, session.restorationWire()
+	if request.Action == "capture" {
+		if request.CaseID != environmentPersonalRespawnID+"-capture" || request.Field != "" || len(request.Value) != 0 {
+			return nil, fmt.Errorf("exact normal-key capture case required")
+		}
+		if fixture.PersonalRespawnBaselines == nil {
+			fixture.PersonalRespawnBaselines = make(map[string]*environmentPersonalRespawnBaseline)
+		}
+		if fixture.PersonalRespawnBaselines[request.BaselineID] != nil {
+			return nil, fmt.Errorf("normal-key baseline already captured")
+		}
+		original, err := environmentPersonalRespawnBody(wire.global, nil)
+		if err != nil {
+			return nil, err
+		}
+		globals, err := core.Globals.Marshal()
+		if err != nil {
+			return nil, err
+		}
+		wipe, hasWipe := core.MissionAuthority[StorySensorKey{storyCommonRegistry, 34, 1}].(HardWipeState)
+		baseline := &environmentPersonalRespawnBaseline{
+			Scope: visualProbeBaseline{Session: session, Core: core, Activity: activity, Domain: request.Domain,
+				Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence,
+				Epoch: wire.sensorEpoch, Current: *wire.current, State: original},
+			Identity: core.Join.Identity, Service: core.Join.ServiceToken, Token: session.serviceToken,
+			CoreGlobals: globals, Wipe: wipe, HasWipe: hasWipe,
+		}
+		fixture.PersonalRespawnBaselines[request.BaselineID] = baseline
+		return map[string]any{"captured": true, "original_s01_sha256": environmentPersonalRespawnDigest(original),
+			"cached_s01_mutated": false, "core_globals_mutated": false}, nil
+	}
+	baseline := fixture.PersonalRespawnBaselines[request.BaselineID]
+	guard := environmentPersonalRespawnGuard{Baseline: baseline, Deadline: request.DeadlineUnixMilli}
+	if err := guard.validateStoryPublication(session, core); err != nil {
+		return nil, err
+	}
+	seconds, err := environmentPersonalRespawnStep(request, baseline.Step)
+	if err != nil {
+		return nil, err
+	}
+	body, err := environmentPersonalRespawnBody(baseline.Scope.State, seconds)
+	if err != nil {
+		return nil, err
+	}
+	receipt := &missionPublicationReceipt{core: core, generation: baseline.Scope.Generation,
+		guards: []storyPublicationGuard{guard}}
+	row := wire.generatedResponse(session.serviceToken, SAGlobalActivityState, body)
+	row.missionPublication = receipt
+	result := map[string]any{"response_context": row.Context, "seconds": seconds, "step": baseline.Step,
+		"body_sha256": environmentPersonalRespawnDigest(body), "body_hex": hex.EncodeToString(body),
+		"cached_s01_mutated": false, "core_globals_mutated": false,
+		"native_application": "requires separate effective-map readback before death"}
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "result": result})
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	session.mu.Unlock()
+	// The existing queue's normal observe-before-write option would replace
+	// wire.global before guard validation. This body-only trial deliberately
+	// keeps both original server caches intact through its explicit false mode.
+	err = session.enqueueSelectedAccountResponsesAndWait(ctx, []SelectedAccountResponse{row}, false)
+	session.mu.Lock()
+	if err != nil || !receipt.written.Load() {
+		baseline.Uncertain = true
+		if err == nil {
+			err = fmt.Errorf("whole-write receipt did not commit")
+		}
+		return result, err
+	}
+	if err := guard.validateStoryPublication(session, core); err != nil {
+		baseline.Uncertain = true
+		return result, err
+	}
+	baseline.Step++
+	result["whole_write_committed"] = true
+	return result, nil
+}
+
+func environmentPersonalRespawnDigest(body []byte) string {
+	digest := sha256.Sum256(body)
+	return hex.EncodeToString(digest[:])
+}

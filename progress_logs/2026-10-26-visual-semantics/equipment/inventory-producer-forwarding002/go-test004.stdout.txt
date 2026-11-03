@@ -1,0 +1,32 @@
+=== RUN   TestInventoryForwardingBatch002
+=== RUN   TestInventoryForwardingBatch002/demo_constructor_and_item_received
+2026/10/31 19:24:01 INFO debug item_received persisted character_id=titan-light8 runtime_key=600000000000b211 raw_bap_kind=0x8644 bucket=material container=backpack dispatch_constructed_inventory=false packet_id=0x7b child_tokens=0xeb4b8439,0x0eb6ac38
+2026/10/31 19:24:01 INFO debug item_received persisted character_id=titan-light8 runtime_key=600000000000b211 raw_bap_kind=0x8644 bucket=material container=backpack dispatch_constructed_inventory=false packet_id=0x7b child_tokens=0xeb4b8439,0x0eb6ac38
+=== RUN   TestInventoryForwardingBatch002/quest_definition_aliases_and_successor
+2026/10/31 19:24:01 INFO debug quests persisted action=add character_id=titan-light8 old_runtime_key=60000019d457a51a runtime_key=600000000000b221 raw_bap_kind=0x975b dispatch=false packet_id=0x7b
+2026/10/31 19:24:01 INFO debug quests persisted action=next_step character_id=titan-light8 old_runtime_key=600000000000b221 runtime_key="" raw_bap_kind=0x0000 dispatch=false packet_id=0x7b
+2026/10/31 19:24:01 INFO debug quests persisted action=add character_id=titan-light8 old_runtime_key=60000019d457a51a runtime_key=600000000000b221 raw_bap_kind=0x975b dispatch=false packet_id=0x7b
+2026/10/31 19:24:01 INFO debug quests persisted action=add character_id=titan-light8 old_runtime_key=60000019d457a51a runtime_key=600000000000b221 raw_bap_kind=0x975b dispatch=false packet_id=0x7b
+2026/10/31 19:24:01 INFO debug quests persisted action=add character_id=titan-light8 old_runtime_key=60000019d457a51a runtime_key=600000000000b221 raw_bap_kind=0x975b dispatch=false packet_id=0x7b
+2026/10/31 19:24:02 INFO debug quests persisted action=add character_id=titan-light8 old_runtime_key=60000019d457a51a runtime_key=600000000000b221 raw_bap_kind=0x975b dispatch=false packet_id=0x7b
+2026/10/31 19:24:02 INFO debug quests persisted action=add character_id=titan-light8 old_runtime_key=60000019d457a51a runtime_key=600000000000b221 raw_bap_kind=0x975b dispatch=false packet_id=0x7b
+2026/10/31 19:24:02 INFO debug quests persisted action=add character_id=titan-light8 old_runtime_key="" runtime_key=600000000000b223 raw_bap_kind=0x98b9 dispatch=false packet_id=0x7b
+2026/10/31 19:24:02 INFO debug quests persisted action=next_step character_id=titan-light8 old_runtime_key=600000000000b223 runtime_key=600000000000b224 raw_bap_kind=0x98ba dispatch=false packet_id=0x7b
+=== RUN   TestInventoryForwardingBatch002/equip_move_remove_and_committed_identity
+2026/10/31 19:24:02 INFO debug item_received persisted character_id=titan-light8 runtime_key=600000000000b231 raw_bap_kind=0x8e17 bucket=primary container=backpack dispatch_constructed_inventory=false packet_id=0x7b child_tokens=0xeb4b8439,0x0eb6ac38
+=== RUN   TestInventoryForwardingBatch002/provider_primary_stat_and_talent_lookup
+--- PASS: TestInventoryForwardingBatch002 (0.73s)
+    --- PASS: TestInventoryForwardingBatch002/demo_constructor_and_item_received (0.07s)
+    --- PASS: TestInventoryForwardingBatch002/quest_definition_aliases_and_successor (0.40s)
+    --- PASS: TestInventoryForwardingBatch002/equip_move_remove_and_committed_identity (0.15s)
+    --- PASS: TestInventoryForwardingBatch002/provider_primary_stat_and_talent_lookup (0.10s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/debugapi	1.081s
+=== RUN   TestInventoryForwardingBatch002
+--- PASS: TestInventoryForwardingBatch002 (0.09s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/destinyapi	0.441s
+=== RUN   TestInventoryForwardingBatch002
+--- PASS: TestInventoryForwardingBatch002 (0.14s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	0.512s

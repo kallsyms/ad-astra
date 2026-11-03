@@ -1,0 +1,310 @@
+{
+  "status": "bounded_currently_used_source_capsule_address_audit",
+  "mapper": "tools/analyze_selected_account_state_rows.py ElfLookup.offset_for_va",
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "capsules": [
+    {
+      "path": "equipment/re-item-dye-channel-001/material-consumer004/source-windows004.json",
+      "sha256": "c8183a8737ff6e21614ed5801f7ad34ba9e5374c090ab0751135fa2521b4e2cd",
+      "spans": 9,
+      "mismatches": []
+    },
+    {
+      "path": "equipment/re-item-dye-channel-001/material-consumer004/preview-root-source005.json",
+      "sha256": "2b2e267692e84989b9839d50438133faeeced83a92eaf88074c34cbe4cf4bfa5",
+      "spans": 24,
+      "mismatches": []
+    },
+    {
+      "path": "equipment/re-item-dye-channel-001/material-consumer004/preview-named-source006.json",
+      "sha256": "f1e32fe9142945ff1979c87b1baa531c1c74ff3012f1ae88446700d5db7ec8b5",
+      "spans": 26,
+      "mismatches": []
+    },
+    {
+      "path": "equipment/re-item-dye-channel-001/material-consumer004/material-instance-owner-source018.json",
+      "sha256": "7606ccf6991c5dc0b15fa79ad58db5a4caae93cda89ea55d28023a217786d0f0",
+      "spans": 26,
+      "mismatches": []
+    },
+    {
+      "path": "equipment/re-item-dye-channel-001/material-consumer004/generic-object-pool-guard-source021.json",
+      "sha256": "f55bde64208b5d159c88638cdf7f72f453b8e3128a362b6be1b09118f8082cea",
+      "spans": 11,
+      "mismatches": []
+    },
+    {
+      "path": "equipment/re-item-dye-channel-001/material-consumer004/root-child-source-fixture021.json",
+      "sha256": "154bc1080bd94b323890e7c7f1957a1ebf1675926aa6c4da3b09a73cbfdcade6",
+      "spans": 0,
+      "mismatches": []
+    },
+    {
+      "path": "equipment/re-item-dye-channel-001/material-consumer004/cache-reference-receiver-source022.json",
+      "sha256": "cd10d5de21069c5c480518ad7507ba3dd1938215f72cb6c38557c9086e478df6",
+      "spans": 19,
+      "mismatches": []
+    },
+    {
+      "path": "equipment/re-account-offers-001/native-read-source009.json",
+      "sha256": "27672b8b1afd09ccafabdf546cbcaba5538b3e9be9c2a67837aa7a5f06420a9c",
+      "spans": 4,
+      "mismatches": []
+    },
+    {
+      "path": "equipment/re-account-offers-001/source-recipient005.json",
+      "sha256": "40c0703a67753699961058fbe363a0c4f9fdf353cfed23d034f723a4f2a768c5",
+      "spans": 18,
+      "mismatches": []
+    },
+    {
+      "path": "equipment/re-account-offers-001/active-recipient008.json",
+      "sha256": "6875ce0a3e941a37098118942f89299de17979dc26523105cbe413450e633fb1",
+      "spans": 14,
+      "mismatches": []
+    },
+    {
+      "path": "equipment/re-reference-order-001/next-item-order-source-contract002.json",
+      "sha256": "0210ac239374abc69e6844eead01bd07fe0087dbf0a6602758070aaddf069a28",
+      "spans": 5,
+      "mismatches": []
+    },
+    {
+      "path": "equipment/track001/native-source001.json",
+      "sha256": "f96e8a0731798aac9297e47557afb0d65c03352ee1018d2dc7455751367d4770",
+      "spans": 8,
+      "mismatches": []
+    },
+    {
+      "path": "infrastructure/native-stat-index-empty001.json",
+      "sha256": "7864ad78d569c522765addc5950b69a8becec0a96a8b694102c9ae1b5f77752c",
+      "spans": 3,
+      "mismatches": []
+    },
+    {
+      "path": "equipment/bounty-rank004/native-source006.json",
+      "sha256": "c6dfbeb644b0ea8ebb16437f2341e1c2da40129e662c2061568a639d2022d25b",
+      "spans": 12,
+      "mismatches": [
+        {
+          "pointer": "/spans/0",
+          "name": "source_dispatch8",
+          "virtual_address": "00c5b6c8",
+          "file_offset": 12891848,
+          "bytes": 320,
+          "matches": false
+        },
+        {
+          "pointer": "/spans/1",
+          "name": "rank_floor",
+          "virtual_address": "00c46818",
+          "file_offset": 12806168,
+          "bytes": 232,
+          "matches": false
+        },
+        {
+          "pointer": "/spans/2",
+          "name": "compute_selected_rank",
+          "virtual_address": "00c47094",
+          "file_offset": 12808340,
+          "bytes": 216,
+          "matches": false
+        },
+        {
+          "pointer": "/spans/3",
+          "name": "curve_rank",
+          "virtual_address": "00c450ac",
+          "file_offset": 12800172,
+          "bytes": 296,
+          "matches": false
+        },
+        {
+          "pointer": "/spans/4",
+          "name": "rank_definition_lookup",
+          "virtual_address": "001ccf84",
+          "file_offset": 1822596,
+          "bytes": 80,
+          "matches": false
+        },
+        {
+          "pointer": "/spans/5",
+          "name": "rank_table_lookup",
+          "virtual_address": "001d10f8",
+          "file_offset": 1839352,
+          "bytes": 152,
+          "matches": false
+        },
+        {
+          "pointer": "/spans/6",
+          "name": "selected_iterator",
+          "virtual_address": "00c44c80",
+          "file_offset": 12799104,
+          "bytes": 264,
+          "matches": false
+        },
+        {
+          "pointer": "/spans/7",
+          "name": "source8_dispatch_word",
+          "virtual_address": "013c2ee0",
+          "file_offset": 20655840,
+          "bytes": 4,
+          "matches": false
+        },
+        {
+          "pointer": "/spans/8",
+          "name": "service_slot228",
+          "virtual_address": "013e66a0",
+          "file_offset": 20801184,
+          "bytes": 4,
+          "matches": false
+        },
+        {
+          "pointer": "/spans/9",
+          "name": "slot228_opd",
+          "virtual_address": "0184ed28",
+          "file_offset": 25423144,
+          "bytes": 8,
+          "matches": false
+        },
+        {
+          "pointer": "/spans/10",
+          "name": "service_slotd4",
+          "virtual_address": "013e654c",
+          "file_offset": 20800844,
+          "bytes": 4,
+          "matches": false
+        },
+        {
+          "pointer": "/spans/11",
+          "name": "slotd4_opd",
+          "virtual_address": "0184efb8",
+          "file_offset": 25423800,
+          "bytes": 8,
+          "matches": false
+        }
+      ]
+    },
+    {
+      "path": "equipment/bounty-rank004/runtime-provenance006.json",
+      "sha256": "475a4b4b4a83cf26cce3542dab6f8e4d641aeb1b7c67283b7e15dcb6ac472235",
+      "spans": 12,
+      "mismatches": [
+        {
+          "name": "source_dispatch8",
+          "virtual_address": "00c5b6c8",
+          "file_offset": 12891848,
+          "bytes": 320,
+          "claimed_sha256": "9b06cfe79def829b19a131cc6ebb85441239cb41951d329e086c4cec2cbcf88c",
+          "mapped_sha256": "433fc31a12d9823f7eec0b40aedb9401eef6ca382eb60ac1d674d3ebb1332236"
+        },
+        {
+          "name": "rank_floor",
+          "virtual_address": "00c46818",
+          "file_offset": 12806168,
+          "bytes": 232,
+          "claimed_sha256": "25b24be1cdf987793c87df7d7b83b5d43b2d27c6763b6d1decf757d21d221d7c",
+          "mapped_sha256": "714f10e18c08f3ead70b2c407d8601f965360e291a752092099326d0e15dc363"
+        },
+        {
+          "name": "compute_selected_rank",
+          "virtual_address": "00c47094",
+          "file_offset": 12808340,
+          "bytes": 216,
+          "claimed_sha256": "4eccf101ecbc9d81624f89a08e61058032d13db5d52220c4e93b10e3ece58952",
+          "mapped_sha256": "92e10bc3f6644998528d8d370869ab1228850bc190da9bad07090407107f2b64"
+        },
+        {
+          "name": "curve_rank",
+          "virtual_address": "00c450ac",
+          "file_offset": 12800172,
+          "bytes": 296,
+          "claimed_sha256": "f5a03fc21e04d3d286b87b3a8e3edb40ef180d38056ab1080444832305a8e515",
+          "mapped_sha256": "21b582c14f4dd272e326b8c04c950f8fbb9ce93427a73ce288e12542fc68f5f8"
+        },
+        {
+          "name": "rank_definition_lookup",
+          "virtual_address": "001ccf84",
+          "file_offset": 1822596,
+          "bytes": 80,
+          "claimed_sha256": "c08ebc6bb26ed888c6303f53a87a4b63198a4edea01c3e0cb41e1c0011e9c7a6",
+          "mapped_sha256": "7103110a6e892bcabfabbe30f0f8b79e79fb5e315eab1acaa98221463b86885c"
+        },
+        {
+          "name": "rank_table_lookup",
+          "virtual_address": "001d10f8",
+          "file_offset": 1839352,
+          "bytes": 152,
+          "claimed_sha256": "cf5d77777cde8d1232ec0e083c860ea0cb317117258346978c7fdb096e932ab2",
+          "mapped_sha256": "252e9e77c972f028960240dbf5e17282c9fdec595bd1d38fab3c103dd190f88c"
+        },
+        {
+          "name": "selected_iterator",
+          "virtual_address": "00c44c80",
+          "file_offset": 12799104,
+          "bytes": 264,
+          "claimed_sha256": "f54616e9a4fcb4ffa876d47d1a0175661014994ee721f72ea9311f104b17e0f1",
+          "mapped_sha256": "34fd016a6182ec140f04c9f488ee2950ff05648846569d3a75d0c266665f494e"
+        },
+        {
+          "name": "source8_dispatch_word",
+          "virtual_address": "013c2ee0",
+          "file_offset": 20655840,
+          "bytes": 4,
+          "claimed_sha256": "811877f51ebc405d1c99597db18fee9a8744051d1bcf58046b757f3d924e0751",
+          "mapped_sha256": "e87cfe1dc15c16e820e812d6166a7a79ba71ced7f806dc79aaddc00fc9b2d50b"
+        },
+        {
+          "name": "service_slot228",
+          "virtual_address": "013e66a0",
+          "file_offset": 20801184,
+          "bytes": 4,
+          "claimed_sha256": "2ee165f3d24e3472f709e94dfa71fefbe98ad0d8b5c60829877e781fa1251c76",
+          "mapped_sha256": "2ca87c287490701fc89d35ab8256765da8662f81b93c64a29f39e5378e8822e8"
+        },
+        {
+          "name": "slot228_opd",
+          "virtual_address": "0184ed28",
+          "file_offset": 25423144,
+          "bytes": 8,
+          "claimed_sha256": "23ef0fd11e7db97d58af7d29ee2129d1206d7878bc35085a2d89f6a26ffd7b3d",
+          "mapped_sha256": "6da7a14ee321f0d84d67d6d414ed2ac60662d76d32cd5ce76eaeec662ebfbc16"
+        },
+        {
+          "name": "service_slotd4",
+          "virtual_address": "013e654c",
+          "file_offset": 20800844,
+          "bytes": 4,
+          "claimed_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+          "mapped_sha256": "c6878e643a74f8eb057316918388c898b36c787076d1fa341b79c112b03ef140"
+        },
+        {
+          "name": "slotd4_opd",
+          "virtual_address": "0184efb8",
+          "file_offset": 25423800,
+          "bytes": 8,
+          "claimed_sha256": "52ab9be1ea867cacdc2f42a9dfe6d416ec157d3a9258768ef1d3fd68db02fde8",
+          "mapped_sha256": "04392d8593ae5a0b60f3d4c44f8d6280c65ca09ae0e01d1c57b65a786e473a4c"
+        }
+      ]
+    }
+  ],
+  "affected_raw_span_files": [
+    "equipment/bounty-rank004/native-source006.json",
+    "equipment/bounty-rank004/runtime-provenance006.json (same wrong raw-slice bridge)"
+  ],
+  "dependent_references": [
+    "equipment/bounty-rank004/result006.json native_chain",
+    "equipment/bounty-rank004/proposal006.json DefinitionIndex source association",
+    "equipment/bounty-rank004/evidence-manifest006.json source pins"
+  ],
+  "correction": "native-source-correction008.json supersedes only those raw span/source-address claims; visual/wire/fixture/cleanup evidence unchanged.",
+  "unaffected_scope": "Previously used Dye, Offers, NextItemOrder, Track and Index source capsules mapped spans compare independently below. No universal audit of every historical note is claimed.",
+  "generator_finding": "The faulty generator was a new Bounty006 ad-hoc raw el[start:stop] slice, repeated for its runtime bridge. Prior inspected generators explicitly subtract10000, use ElfImageClient(delta10000), mapped disassembly, or PT_LOAD.",
+  "codec_note": "Bounty delta0 schema metadata decode is rechecked with10000 across all172 actual bodies in008; every decoded field and consumed bit matches.",
+  "summary": {
+    "prior_mapped_spans_pass": 167,
+    "prior_capsules_with_no_raw_va_span": "root-child-source-fixture021.json is a structural fixture; no mapped-span verdict is claimed for its contents.",
+    "new_bounty_wrong_spans": 24,
+    "affected_source_files": 2
+  }
+}

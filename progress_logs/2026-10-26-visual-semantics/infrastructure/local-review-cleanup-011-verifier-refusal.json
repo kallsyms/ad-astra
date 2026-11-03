@@ -1,0 +1,13 @@
+{
+  "created_utc": "2026-10-27T20:31:00.811165+00:00",
+  "phase": "After completed transfer, before archive verification and before local deletion",
+  "initial_helper_sha256": "0820737923308bc76861affa787b53b856e083fd53d272370b679b360588e073",
+  "failure": {
+    "type": "SyntaxError",
+    "message": "unterminated string literal (detected at line 11)",
+    "line": 11,
+    "text": "(root/'verification.json').write_text(json.dumps(result,indent=2)+'"
+  },
+  "all12_local_roots_retained": true,
+  "next_step": "Correct generated verifier string, resume existing transferred copy with exact manifest/file/hash comparison, then normal unchanged-local/protected-path guards."
+}

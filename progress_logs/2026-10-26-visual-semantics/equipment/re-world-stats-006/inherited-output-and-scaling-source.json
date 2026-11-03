@@ -1,0 +1,95 @@
+{
+  "created_utc": "2026-10-27T21:04:35.714673+00:00",
+  "status": "source_only; no new native effect or callback-execution claim",
+  "previous_live_association": "../eq-world-stat-provider-source-002-result.json",
+  "inherited_path": [
+    {
+      "at": "0044f93c",
+      "meaning": "When mode is not 1, pass child provider as r3 and r4 and its output+4c as r5 to44f648. On success store mode3."
+    },
+    {
+      "at": "0044f648",
+      "meaning": "Resolve an upstream entity/provider according to classification/attachment or player selector; preserve child provider and destination. Call44d7e4 with those arguments."
+    },
+    {
+      "at": "0044d7e4",
+      "meaning": "Resolve that upstream provider and call44e090(upstream provider, child provider, output). No provider falls back to44ce10 defaults."
+    },
+    {
+      "at": "0044e090",
+      "meaning": "Copy upstream output into destination, apply upstream modifier list, then child context modifier and child base method list. At44e26c..290, call974318 with child owner asr4, child provider asr5 and destination asr6. The live selected list contains Marshal method100."
+    }
+  ],
+  "downstream": [
+    {
+      "source": "../re-world-stats-003/305944-rating-metadata-callback.txt",
+      "meaning": "Exact method100/00305944 writes the positive materialized rating (source+318) to description+1c and applies the held weapon adjustment. It is selected by the observed base list; actual live invocation is not instrumented."
+    },
+    {
+      "source": "impulse-description-builder.txt",
+      "meaning": "0043e220 copies description+18/+1c to impulse+24/+28. Sibling builder0043e41c has the same mapping, not yet fully sealed in this pass."
+    },
+    {
+      "source": "captures/ps3/analysis/20261008-strike-inventory/damage-interface-bindings.json",
+      "sha256": "a6592192ee9b9c9514f751996fb5de3e01e4db0ac52c164850002c72c8365ea5",
+      "meaning": "Exact static interface8080206f/GUIDe52389ae/global018f1628 and concrete8080236c method15/00436398; retained live binding is independent historical support, not this trial execution."
+    },
+    {
+      "source": "concrete-target-impulse-handler.txt",
+      "meaning": "00436398 receives impulse, builds damage context and copies impulse description+0c through44cab0; invokes444a00 for target processing."
+    },
+    {
+      "source": "target-relative-description-inputs.txt",
+      "meaning": "444a00 calls442210, which passes incoming description, target owner, target provider description and current modifier context to45d128. Full444a00 is not sealed or treated as a complete formula."
+    },
+    {
+      "source": "paired-description-scaling.txt",
+      "meaning": "45d128 supplies both four-float description tuples to45c2a0 in mode0, then interpolates their installed scale factors via45cb90. Incoming1/target2 is a distinct conditional path; no arbitrary type meaning is inferred from numbers alone."
+    },
+    {
+      "source": "rating-selection-and-relative-bounds.txt",
+      "meaning": "In mode0, select positive incoming+1c, else positive+18, else+10. For target use positive+14, else+10. Runtime scalar overrides and relative-type bounds can constrain the pair. This is the concrete rating consumer."
+    }
+  ],
+  "installed_resource": {
+    "native_type": "808024f4",
+    "guid": "f7a1cc7a",
+    "static_fixed_size": 504,
+    "global_type_pointer": "018f19e0",
+    "runtime_handle_global": "01addb38",
+    "initialization": "45c180 obtains resource through manager2086cc/208d10 by exact type. No investment outer/inner-root offset is substituted.",
+    "candidate_tag": "80b1a005",
+    "candidate_scope": "The only ref808024f4 entry among the20 manifest-registered packages whose names contain globals. Actual current resource handle and any overrides were not sampled.",
+    "payload_sha256": "ea0da971f3e3759690a34e1d804005f888be63887fa8cd5a8c8eae0202db797a",
+    "payload_bytes": 3920,
+    "bounds_and_arrays": "installed-scaling-source.json",
+    "receipt": "scaling-resource-extraction-receipt.json"
+  },
+  "supported_pair": {
+    "raw_Attack": [
+      5,
+      100,
+      5
+    ],
+    "inverse_curve_internal": [
+      1,
+      20,
+      1
+    ],
+    "reason": "Both inputs are explicit installed inverse-curve points. For incoming classification1 and target2, the raw+94 section caps incoming to target+10. Thus100/200 may collapse to the same cap;5/100 remains distinct for positive target ratings in the modeled ordinary range, subject to current runtime overrides.",
+    "not_a_formula": "Installed incoming scale examples are a sensitivity argument only. They are not displayed hit points or a complete damage ratio."
+  },
+  "limits": [
+    "The sample establishes configuration/cache equality, not execution during a shot.",
+    "The original active slot is stowed. No in-world damage or tooltip consumer has been dynamically qualified for stat11.",
+    "The exact ordinary Marshal hit path into an impulse builder is not yet independently selected from every possible caller; it must be qualified in the controlled shot context.",
+    "The static scaling resource candidate must be joined to the current initialized handle and selected type/override context before the proposed contrast.",
+    "All three bounded Ghidra requests returned no_existing_function; this is cached-analysis absence only. Raw instruction words remain authoritative."
+  ],
+  "instruction_manifests": [
+    "instruction-manifest.json",
+    "damage-consumer-instruction-manifest.json",
+    "type-and-resource-data-manifest.json"
+  ],
+  "next_gate": "Review the exact conditional5/100/5 source plan. No new runtime, build, stat perturbation or attack is authorized by this source receipt alone."
+}

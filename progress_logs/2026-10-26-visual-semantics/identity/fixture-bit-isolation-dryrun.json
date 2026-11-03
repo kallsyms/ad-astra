@@ -1,0 +1,174 @@
+{
+  "status": "offline_fixture_bit_isolation_only",
+  "input": "armedExoTitan seed appearance from own remote baseline-fixture.json",
+  "input_sha256": "83ccba3ccea20993afbc83b0d37251c4be8377bba54564f6cbe2e04d27ca1693",
+  "cases": [
+    {
+      "id": "identity.appearance.Face",
+      "control": 572,
+      "codec_stress_treatment": 573,
+      "changed_schema_bits": [
+        15
+      ],
+      "all_other_leaves_and_padding_preserved": true,
+      "native_validity": "not_qualified; do not use as visible treatment without UI-generated compatible selector"
+    },
+    {
+      "id": "identity.appearance.HairIndex",
+      "control": 2,
+      "codec_stress_treatment": 3,
+      "changed_schema_bits": [
+        23
+      ],
+      "all_other_leaves_and_padding_preserved": true,
+      "native_validity": "not_qualified; do not use as visible treatment without UI-generated compatible selector"
+    },
+    {
+      "id": "identity.appearance.FeatureIndex",
+      "control": 0,
+      "codec_stress_treatment": 1,
+      "changed_schema_bits": [
+        31
+      ],
+      "all_other_leaves_and_padding_preserved": true,
+      "native_validity": "not_qualified; do not use as visible treatment without UI-generated compatible selector"
+    },
+    {
+      "id": "identity.appearance.DecalIndex",
+      "control": 2,
+      "codec_stress_treatment": 3,
+      "changed_schema_bits": [
+        39
+      ],
+      "all_other_leaves_and_padding_preserved": true,
+      "native_validity": "not_qualified; do not use as visible treatment without UI-generated compatible selector"
+    },
+    {
+      "id": "identity.appearance.SkinColor",
+      "control": 2091,
+      "codec_stress_treatment": 2090,
+      "changed_schema_bits": [
+        55
+      ],
+      "all_other_leaves_and_padding_preserved": true,
+      "native_validity": "not_qualified; do not use as visible treatment without UI-generated compatible selector"
+    },
+    {
+      "id": "identity.appearance.LipColor",
+      "control": 2117,
+      "codec_stress_treatment": 2116,
+      "changed_schema_bits": [
+        71
+      ],
+      "all_other_leaves_and_padding_preserved": true,
+      "native_validity": "not_qualified; do not use as visible treatment without UI-generated compatible selector"
+    },
+    {
+      "id": "identity.appearance.EyeColor",
+      "control": 2009,
+      "codec_stress_treatment": 2008,
+      "changed_schema_bits": [
+        87
+      ],
+      "all_other_leaves_and_padding_preserved": true,
+      "native_validity": "not_qualified; do not use as visible treatment without UI-generated compatible selector"
+    },
+    {
+      "id": "identity.appearance.HairColor[0]",
+      "control": 2136,
+      "codec_stress_treatment": 2137,
+      "changed_schema_bits": [
+        103
+      ],
+      "all_other_leaves_and_padding_preserved": true,
+      "native_validity": "not_qualified; do not use as visible treatment without UI-generated compatible selector"
+    },
+    {
+      "id": "identity.appearance.HairColor[1]",
+      "control": -1,
+      "codec_stress_treatment": -2,
+      "changed_schema_bits": [
+        119
+      ],
+      "all_other_leaves_and_padding_preserved": true,
+      "native_validity": "not_qualified; do not use as visible treatment without UI-generated compatible selector"
+    },
+    {
+      "id": "identity.appearance.HairColor[2]",
+      "control": -1,
+      "codec_stress_treatment": -2,
+      "changed_schema_bits": [
+        135
+      ],
+      "all_other_leaves_and_padding_preserved": true,
+      "native_validity": "not_qualified; do not use as visible treatment without UI-generated compatible selector"
+    },
+    {
+      "id": "identity.appearance.FeatureColor[0]",
+      "control": -1,
+      "codec_stress_treatment": -2,
+      "changed_schema_bits": [
+        151
+      ],
+      "all_other_leaves_and_padding_preserved": true,
+      "native_validity": "not_qualified; do not use as visible treatment without UI-generated compatible selector"
+    },
+    {
+      "id": "identity.appearance.FeatureColor[1]",
+      "control": -1,
+      "codec_stress_treatment": -2,
+      "changed_schema_bits": [
+        167
+      ],
+      "all_other_leaves_and_padding_preserved": true,
+      "native_validity": "not_qualified; do not use as visible treatment without UI-generated compatible selector"
+    },
+    {
+      "id": "identity.appearance.FeatureColor[2]",
+      "control": -1,
+      "codec_stress_treatment": -2,
+      "changed_schema_bits": [
+        183
+      ],
+      "all_other_leaves_and_padding_preserved": true,
+      "native_validity": "not_qualified; do not use as visible treatment without UI-generated compatible selector"
+    },
+    {
+      "id": "identity.appearance.DecalColor",
+      "control": 2064,
+      "codec_stress_treatment": 2065,
+      "changed_schema_bits": [
+        199
+      ],
+      "all_other_leaves_and_padding_preserved": true,
+      "native_validity": "not_qualified; do not use as visible treatment without UI-generated compatible selector"
+    },
+    {
+      "id": "identity.appearance.Personality",
+      "control": 2166136261,
+      "codec_stress_treatment": 2166136260,
+      "changed_schema_bits": [
+        231
+      ],
+      "all_other_leaves_and_padding_preserved": true,
+      "native_validity": "not_qualified; do not use as visible treatment without UI-generated compatible selector"
+    },
+    {
+      "id": "identity.appearance.HelmetMode",
+      "control": 1,
+      "codec_stress_treatment": 0,
+      "changed_schema_bits": [
+        233
+      ],
+      "all_other_leaves_and_padding_preserved": true,
+      "native_validity": "not_qualified; do not use as visible treatment without UI-generated compatible selector"
+    }
+  ],
+  "passes": 16,
+  "native_trials": 0,
+  "limits": [
+    "Not a server test,client observation,or proof of field names",
+    "Actual A/B values must be qualified for race/gender/style and restored control",
+    "No DB or gameplay memory writes performed"
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "status": "PASS",
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--cpus",
+    "1",
+    "--memory",
+    "512m",
+    "--entrypoint",
+    "python3",
+    "-v",
+    "/home/nickgregory/d1-visual-semantics-20261026/actors/ownerteam-reader009:/work:ro",
+    "-v",
+    "/home/nickgregory/d1-visual-semantics-20261026/actors/moon-ownerteam007/runtime/evidence/tools:/baseline:ro",
+    "-v",
+    "/home/nickgregory/d1-visual-semantics-20261026/shared/tools:/run/tools:ro",
+    "-e",
+    "PYTHONPATH=/work:/baseline:/run/tools",
+    "sha256:31551adaf068c1fc45797ad85a9f79e3343d13aea7401546c7d5458ba7008be7"
+  ],
+  "focused": {
+    "status": "PASS",
+    "cases": [
+      {
+        "case": "actual008-old-header-and-garbage-discarded-then-fresh-root",
+        "outcome": "race"
+      },
+      {
+        "case": "new-owner-still-hard",
+        "outcome": "rejected"
+      },
+      {
+        "case": "new-type-still-hard",
+        "outcome": "rejected"
+      },
+      {
+        "case": "new-full-handle-still-hard",
+        "outcome": "rejected"
+      },
+      {
+        "case": "target-generation-still-hard",
+        "outcome": "rejected"
+      },
+      {
+        "case": "source-duration-still-hard",
+        "outcome": "rejected"
+      },
+      {
+        "case": "controller-generation-still-hard",
+        "outcome": "rejected"
+      },
+      {
+        "case": "one-race-then-only-fresh-result",
+        "outcome": "ready",
+        "native_calls": 2,
+        "discarded": 1
+      },
+      {
+        "case": "two-races-then-only-fresh-result",
+        "outcome": "ready",
+        "native_calls": 3,
+        "discarded": 2
+      },
+      {
+        "case": "permanent-race-bounded-three-no-result",
+        "outcome": "rejected",
+        "native_calls": 3,
+        "discarded": 3
+      },
+      {
+        "case": "source-drift-during-race-hard-no-resample",
+        "outcome": "rejected",
+        "native_calls": 1,
+        "discarded": 1
+      },
+      {
+        "case": "hard-type-owner-refusal-never-retried",
+        "outcome": "rejected",
+        "native_calls": 1,
+        "discarded": 0
+      },
+      {
+        "case": "owner-revalidator-throws-raw-discard-retained",
+        "outcome": "rejected",
+        "native_calls": 1,
+        "discarded": 1
+      },
+      {
+        "case": "source-revalidator-throws-raw-discard-retained",
+        "outcome": "rejected",
+        "native_calls": 1,
+        "discarded": 1
+      },
+      {
+        "case": "terminal-coherent179s-no-early-time-gate",
+        "outcome": "ready",
+        "fresh_guard_attempts": 1
+      },
+      {
+        "case": "terminal-one-race-restarts-full-owner-and-target-guard",
+        "outcome": "ready",
+        "fresh_guard_attempts": 2
+      },
+      {
+        "case": "terminal-three-races-hard-stop",
+        "outcome": "rejected",
+        "fresh_guard_attempts": 3
+      },
+      {
+        "case": "terminal-source-drift-after-race-hard-no-third-try",
+        "outcome": "rejected",
+        "fresh_guard_attempts": 2
+      },
+      {
+        "case": "terminal-owner-and-capturing-team-remain-dynamic",
+        "outcome": "ready",
+        "fresh_guard_attempts": 1
+      }
+    ],
+    "actual008_limits": null,
+    "limits": "Actual008 old header/words are replayed; missing original address and fresh end header remain unknown. Synthetic fresh destination is only a focused reader fixture. No runtime, write retry or semantic claim."
+  },
+  "actual_main_imports": {
+    "python": "3.10.12 (main, Mar  3 2026, 11:56:32) [GCC 11.4.0]",
+    "actual_guest_imports": true
+  },
+  "no_gpu": true,
+  "no_network": true,
+  "no_native": true
+}

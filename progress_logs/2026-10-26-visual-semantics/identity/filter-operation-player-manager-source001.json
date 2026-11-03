@@ -1,0 +1,47 @@
+{
+  "scope": "Distinct native Player-predicate iterator versus direct ownerlookup, not neighboringglobal alias",
+  "windows": [
+    {
+      "label": "iterator_init",
+      "start": "000ce634",
+      "end_exclusive": "000ce708",
+      "hex": "38e000009083000490a300082c05000060eb0000608a000090e3000c90e30000408100b060a8000054e7f87e61060000616900002c07000090e3000c40820074312b001f552900347c0940009123000040800080612b0000794a00207d672e7054e7103a7ce707b47cea382e90e3000c2c0700004082003c60a60000312b00207c0940009123000040800048612b0000608a00007d672e7054e7103a7ce707b47ce7502e90e3000c2c0700004182ffd054e807fe2c080000408200183169000160c800007c0b4000916300004180ff5c4e800020",
+      "sha256": "3d834fe908a865476586939b14c96b0467cde6be7b36ee9b7031261a994750a3",
+      "boot_identical": true
+    },
+    {
+      "label": "capacity_getter",
+      "start": "00d99630",
+      "end_exclusive": "00d9963c",
+      "hex": "806300107c6307b44e800020",
+      "sha256": "cce8daebbbb600910e785f7b854175fbc9147a67e8a245fd8356d6b6e602ac1e",
+      "boot_identical": true
+    },
+    {
+      "label": "player_iterator_alive",
+      "start": "001f7098",
+      "end_exclusive": "001f7230",
+      "hex": "7c0802a648ba197df821ffb1f801006083e30000388000018103000863e500006106000060ab00007c1f300040800168812300146167000054ea043e816900107d4a59d6816900007d4b5014794a0020814a0054314a00012c0a00004082013860cc0000610a000030a700016146000060a700007c07600090a30000408000d4615f0000610a00008183000c6146000060a70000558cf87e60cb00002c0c00009183000c4082007c30a5001f54a5003460a700007c07f80090a300004080009460bf000083c300047fe62e7054c6103a7cc607b47d9e302e9183000c2c0c000040820040610b00006166000030bf002060a700007c07500090a300004080005460bf00007fec2e70558c103a7d8c07b47d9e602e9183000c2c0c00004182ffd0558a07fe616600002c0a00004082002430a70001616a000060a70000615f000090a300007c07f8004180ff406106000060eb000060cc000060ca0000617f00007c0b60004080fec483c9000860ff000057fdecfa57fc06fe83de00087c9ce0307fdee82e7fdee0382c1e00004182fedc4bfffe9838600000",
+      "sha256": "ee85639f10d00fc9a0e2e98b545ff84931ed42cb44a93b236b5c23e1abf4d84c",
+      "boot_identical": true
+    },
+    {
+      "label": "player_iterator_row",
+      "start": "001f74f4",
+      "end_exclusive": "001f7518",
+      "hex": "80830014806300005463043e80a400107c6329d6808400007c641814786300204e800020",
+      "sha256": "6ac5ec814676bd24c8004d37fd383d580f99b406f04601e159d23e64b9fe3e41",
+      "boot_identical": true
+    }
+  ],
+  "instruction_join": [
+    "002868f0 passes address01a1d720 to capacity_getter00d99630; it reads address+10, i.e. capacity at01a1d730.",
+    "002868fc..00286908 obtains bitmap pointer by two loads from managerDesc=[01a1d720], bitmapDesc=[managerDesc+8], bitdata=[bitmapDesc+8].",
+    "000ce634 receives bitmap/count; scansLSB-first, bounded by explicit count.",
+    "00286920/24 stores manageraddress01a1d720 atiterator+10 and managerDesc=[01a1d720] atiterator+14.",
+    "001f74f4 loads descriptor=iterator+14, then rowBase=[descriptor+0],rowStride=[descriptor+10],rowIndex=iterator.word0&ffff; returnsrowBase+index*rowStride.",
+    "001f7098 tests same computedrow+54 !=ffffffff and skipsnonunits before callback;00286944 forwards thatrow+54 to orderedset."
+  ],
+  "reader_rule": "Keep ownerlookup01a1d714\u219220handles plus cachedpool01a1d728/stride01a1d72c. Independently read iterator descriptor pool/stride/bitmap/capacity and require rowBase/stride/index/CharacterKey/unit agree with ownermapping, capacity20 andownedbitactive. Refuse any mismatch; no native call.",
+  "source_limit": "No proof from equaloffsets or neighboringglobals alone. Fresh pointer/bitmap equality is mandatory; historicaltokenresult does not supply missingiteratorreadbacks."
+}

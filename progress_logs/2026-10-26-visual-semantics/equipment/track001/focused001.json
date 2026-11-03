@@ -1,0 +1,32 @@
+{
+  "started": 1793482539.3200097,
+  "source": "/tmp/d1-general-vault-take001/combined-private-source004",
+  "overlay": "/tmp/d1-item-state-flags001/overlay001.json",
+  "build_args": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "-c",
+    "-overlay",
+    "/tmp/d1-item-state-flags001/overlay001.json",
+    "-o",
+    "/tmp/d1-item-state-flags001/bap-tests001",
+    "./v2/internal/bap"
+  ],
+  "build_exit": 0,
+  "finished": 1793482600.561004,
+  "test_args": [
+    "/tmp/d1-item-state-flags001/bap-tests001",
+    "-test.parallel=1",
+    "-test.count=1",
+    "-test.timeout=90s",
+    "-test.v",
+    "-test.run=TestParseNativeItemStateFlags|TestNativeItemStateFlags|TestTrackedProjection|TestAPIInventoryProjectsLock"
+  ],
+  "test_started": 1793482599.1789598,
+  "test_exit": 0,
+  "passed_top": 6,
+  "passed_with_subtests": 20,
+  "failures": []
+}

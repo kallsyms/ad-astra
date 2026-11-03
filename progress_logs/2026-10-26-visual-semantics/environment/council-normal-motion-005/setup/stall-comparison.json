@@ -1,0 +1,845 @@
+{
+  "time": 1793172297.4822004,
+  "status": "sealed-readiness-diagnosis-only",
+  "canonical_case": "actors::go.bap.ObjectArgumentFields.Channel2ImmediateRevision",
+  "field_result": "not-run; no experimental publication",
+  "runtime_stopped": true,
+  "profile_hashes_equal_across_002_003_004": true,
+  "final_profile_unchanged": true,
+  "profile_hashes": {
+    "client/rpcs3/games.yml": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "client/rpcs3/rpcn.yml": "d3e560a28084162c6829aee6c129c1a783ca201dbe5ba3e39dcbcb1d29900f51",
+    "client/rpcs3/config.yml": "a2619d4a7d1ef095c972aed2da553934beb7e3c4aa962a13d90b790f52325dcc",
+    "client/rpcs3/gem.yml": "e3ae2f123a8179b8b41825ed78ebf02aed881ce6d6f45b88e3f733a445bb37a6",
+    "client/rpcs3/ipc.yml": "57de55dd11761ffb941713168e8a0a8cf2eddccd79b588c72ef03691bd7865fb",
+    "client/rpcs3/players_history.yml": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "client/rpcs3/gem_mouse.yml": "f4f330f0a3cd39701c691bbf17e9450be2e9508947495f73f1eef4cf3873fa0f",
+    "client/rpcs3/gem_real.yml": "1966aeb9d8bd5c541cb3953f9a632a2b02890e8e18c8420ec4313a667590ea90",
+    "client/rpcs3/recording.yml": "57b19830e42b374697e617ae19cfb79c654b5d6065e7f1881bb5bf7a2a8e585f"
+  },
+  "source_fixture_and_59_table_schema_row_equivalence": true,
+  "server_binary_difference": {
+    "successful002": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+    "stalled003_and004_005": "b742a082ef237b651ba70f407040b03b0f84c484802cdeecd93bdbda932567ac",
+    "scope": "baseline vs previously qualified private cinematic-v5; no control requests were issued and journal is unchanged. This is a covariate, not proof of server causation."
+  },
+  "thread_comparison": [
+    {
+      "trial": "003",
+      "evidence": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/council-normal-motion-003/client/ui-stall-check.json",
+        "bytes": 31815,
+        "sha256": "6a7e285bb4513f16cbb9fdd4449b7891541aa3e64448ed9bccbcce41295ea7cf"
+      },
+      "elapsed_wall_seconds": 1.008779764175415,
+      "host_clk_tck": 100,
+      "rows": [
+        {
+          "tid": 183291,
+          "comm": "rsx::thread",
+          "state": "R",
+          "wchan": "0",
+          "cpu_jiffies_delta": 101
+        },
+        {
+          "tid": 183297,
+          "comm": "PPU[0x1000000]",
+          "state": "S",
+          "wchan": "futex_wait_multiple",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 183452,
+          "comm": "PPU[0x1000002]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 183456,
+          "comm": "PPU[0x1000003]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 183457,
+          "comm": "PPU[0x1000004]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 183458,
+          "comm": "PPU[0x1000005]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 183459,
+          "comm": "PPU[0x1000006]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 183460,
+          "comm": "PPU[0x1000007]",
+          "state": "S",
+          "wchan": "futex_wait_multiple",
+          "cpu_jiffies_delta": 6
+        },
+        {
+          "tid": 183461,
+          "comm": "PPU[0x1000008]",
+          "state": "S",
+          "wchan": "futex_wait_multiple",
+          "cpu_jiffies_delta": 23
+        },
+        {
+          "tid": 183462,
+          "comm": "PPU[0x1000009]",
+          "state": "S",
+          "wchan": "futex_wait_multiple",
+          "cpu_jiffies_delta": 6
+        },
+        {
+          "tid": 183463,
+          "comm": "PPU[0x100000a]",
+          "state": "S",
+          "wchan": "futex_wait_multiple",
+          "cpu_jiffies_delta": 5
+        },
+        {
+          "tid": 183467,
+          "comm": "SPU[0x0000100]",
+          "state": "R",
+          "wchan": "0",
+          "cpu_jiffies_delta": 101
+        },
+        {
+          "tid": 183468,
+          "comm": "SPU[0x1000100]",
+          "state": "R",
+          "wchan": "0",
+          "cpu_jiffies_delta": 101
+        },
+        {
+          "tid": 183469,
+          "comm": "SPU[0x2000100]",
+          "state": "R",
+          "wchan": "0",
+          "cpu_jiffies_delta": 101
+        },
+        {
+          "tid": 183470,
+          "comm": "SPU[0x3000100]",
+          "state": "R",
+          "wchan": "0",
+          "cpu_jiffies_delta": 101
+        },
+        {
+          "tid": 183471,
+          "comm": "SPU[0x4000100]",
+          "state": "R",
+          "wchan": "0",
+          "cpu_jiffies_delta": 101
+        },
+        {
+          "tid": 183472,
+          "comm": "SPU[0x5000100]",
+          "state": "R",
+          "wchan": "0",
+          "cpu_jiffies_delta": 102
+        },
+        {
+          "tid": 183473,
+          "comm": "PPU[0x100000b]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 183474,
+          "comm": "PPU[0x100000c]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 183475,
+          "comm": "PPU[0x100000d]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 183476,
+          "comm": "PPU[0x100000e]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 183478,
+          "comm": "PPU[0x1000010]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 183503,
+          "comm": "PPU[0x1000014]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 2
+        },
+        {
+          "tid": 183504,
+          "comm": "PPU[0x1000015]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 183505,
+          "comm": "PPU[0x1000016]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 183506,
+          "comm": "PPU[0x1000017]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 183507,
+          "comm": "PPU[0x1000018]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 186086,
+          "comm": "PPU[0x1000024]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 186087,
+          "comm": "PPU[0x1000025]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        }
+      ],
+      "interpretation": "RSX and all six runtime SPU threads continue to consume CPU; main PPU waits and several PPU workers also run. No host scheduling starvation conclusion from thread state alone."
+    },
+    {
+      "trial": "005",
+      "evidence": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/council-normal-motion-005/client/post-recorder-liveness.json",
+        "bytes": 53390,
+        "sha256": "91a437e70e0eb35751d346da761b7e03d68a9b036408bed4d03da38a1d0235af"
+      },
+      "elapsed_wall_seconds": 1.0134351253509521,
+      "host_clk_tck": 100,
+      "rows": [
+        {
+          "tid": 190469,
+          "comm": "rsx::thread",
+          "state": "R",
+          "wchan": "0",
+          "cpu_jiffies_delta": 101
+        },
+        {
+          "tid": 190475,
+          "comm": "PPU[0x1000000]",
+          "state": "S",
+          "wchan": "futex_wait_multiple",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 190627,
+          "comm": "PPU[0x1000002]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 190634,
+          "comm": "PPU[0x1000003]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 190635,
+          "comm": "PPU[0x1000004]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 190636,
+          "comm": "PPU[0x1000005]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 190637,
+          "comm": "PPU[0x1000006]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 190638,
+          "comm": "PPU[0x1000007]",
+          "state": "S",
+          "wchan": "futex_wait_multiple",
+          "cpu_jiffies_delta": 8
+        },
+        {
+          "tid": 190639,
+          "comm": "PPU[0x1000008]",
+          "state": "R",
+          "wchan": "0",
+          "cpu_jiffies_delta": 24
+        },
+        {
+          "tid": 190640,
+          "comm": "PPU[0x1000009]",
+          "state": "S",
+          "wchan": "futex_wait_multiple",
+          "cpu_jiffies_delta": 6
+        },
+        {
+          "tid": 190641,
+          "comm": "PPU[0x100000a]",
+          "state": "S",
+          "wchan": "futex_wait_multiple",
+          "cpu_jiffies_delta": 7
+        },
+        {
+          "tid": 190642,
+          "comm": "SPU[0x0000100]",
+          "state": "R",
+          "wchan": "0",
+          "cpu_jiffies_delta": 102
+        },
+        {
+          "tid": 190643,
+          "comm": "SPU[0x1000100]",
+          "state": "R",
+          "wchan": "0",
+          "cpu_jiffies_delta": 101
+        },
+        {
+          "tid": 190644,
+          "comm": "SPU[0x2000100]",
+          "state": "R",
+          "wchan": "0",
+          "cpu_jiffies_delta": 102
+        },
+        {
+          "tid": 190645,
+          "comm": "SPU[0x3000100]",
+          "state": "R",
+          "wchan": "0",
+          "cpu_jiffies_delta": 101
+        },
+        {
+          "tid": 190646,
+          "comm": "SPU[0x4000100]",
+          "state": "R",
+          "wchan": "0",
+          "cpu_jiffies_delta": 102
+        },
+        {
+          "tid": 190647,
+          "comm": "SPU[0x5000100]",
+          "state": "R",
+          "wchan": "0",
+          "cpu_jiffies_delta": 102
+        },
+        {
+          "tid": 190648,
+          "comm": "PPU[0x100000b]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 190649,
+          "comm": "PPU[0x100000c]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 190650,
+          "comm": "PPU[0x100000d]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 190651,
+          "comm": "PPU[0x100000e]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 190653,
+          "comm": "PPU[0x1000010]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 190672,
+          "comm": "PPU[0x1000014]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 6
+        },
+        {
+          "tid": 190673,
+          "comm": "PPU[0x1000015]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 190674,
+          "comm": "PPU[0x1000016]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 190675,
+          "comm": "PPU[0x1000017]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 190676,
+          "comm": "PPU[0x1000018]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 198434,
+          "comm": "PPU[0x100002c]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        },
+        {
+          "tid": 198435,
+          "comm": "PPU[0x100002d]",
+          "state": "S",
+          "wchan": "futex_do_wait",
+          "cpu_jiffies_delta": 0
+        }
+      ],
+      "interpretation": "RSX and all six runtime SPU threads continue to consume CPU; main PPU waits and several PPU workers also run. No host scheduling starvation conclusion from thread state alone."
+    }
+  ],
+  "build_renderer_audio_comparison": [
+    {
+      "trial": "council-immediate-readiness-002",
+      "original_log": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/council-immediate-readiness-002/client/RPCS3.closed.log",
+        "bytes": 18018502,
+        "sha256": "2a46da2107fe53e9b8afa90d4031c3fdcdeab0aa13f28fca4d94719563987992"
+      },
+      "stdout": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/council-immediate-readiness-002/client/client-stdout.log",
+        "bytes": 187940,
+        "sha256": "d5c54b692816409ed14d8f11ab10f891d0504b8c1954f548733671f2bc9cc775"
+      },
+      "build_renderer_decoder_lines": [
+        "\ufeffRPCS3 v0.0.42-1-8c36f4a6-typeless-final6-recovery Alpha | wakening-typeless-final6-recovery",
+        "\u00b7A 0:00:00.127247 {Vulkan Device Enumeration Thread} RSX: Found Vulkan-compatible GPU: 'AMD Radeon Graphics (RADV GFX1201)' running on driver 25.2.8",
+        "\u00b7! 0:00:00.131841 CFG: Setting the default renderer to Vulkan. Default GPU: 'AMD Radeon Graphics (RADV GFX1201)'",
+        "  PPU Decoder: Recompiler (LLVM)",
+        "  SPU Decoder: Recompiler (LLVM)",
+        "  Renderer: Vulkan"
+      ],
+      "gpu_fatal_matches": [],
+      "pthread_key_create_errors": 4431,
+      "failed_audio_device_messages": 1815,
+      "limit": "Audio/pthread diagnostics are also present in successful002 and are not a discriminating cause."
+    },
+    {
+      "trial": "council-normal-motion-003",
+      "original_log": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/council-normal-motion-003/client/RPCS3.closed.log",
+        "bytes": 15044307,
+        "sha256": "3565275edd9530d18e1d0ac8f85e8e704d53298995cee24aef90515716aa624f"
+      },
+      "stdout": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/council-normal-motion-003/client/client-stdout.log",
+        "bytes": 238970,
+        "sha256": "87216bdafe9583f8153f9e633b716a29345291530974c2e0021596d115e1726a"
+      },
+      "build_renderer_decoder_lines": [
+        "\ufeffRPCS3 v0.0.42-1-8c36f4a6-typeless-final6-recovery Alpha | wakening-typeless-final6-recovery",
+        "\u00b7A 0:00:00.123209 {Vulkan Device Enumeration Thread} RSX: Found Vulkan-compatible GPU: 'AMD Radeon Graphics (RADV GFX1201)' running on driver 25.2.8",
+        "\u00b7! 0:00:00.128668 CFG: Setting the default renderer to Vulkan. Default GPU: 'AMD Radeon Graphics (RADV GFX1201)'",
+        "  PPU Decoder: Recompiler (LLVM)",
+        "  SPU Decoder: Recompiler (LLVM)",
+        "  Renderer: Vulkan"
+      ],
+      "gpu_fatal_matches": [],
+      "pthread_key_create_errors": 5646,
+      "failed_audio_device_messages": 2220,
+      "limit": "Audio/pthread diagnostics are also present in successful002 and are not a discriminating cause."
+    },
+    {
+      "trial": "council-normal-motion-004",
+      "original_log": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/council-normal-motion-004/client/RPCS3.closed.log",
+        "bytes": 27350396,
+        "sha256": "b8cf76a0868a55a2e70af410e0aca8b24b2bd7a04d1526455405efdacea93433"
+      },
+      "stdout": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/council-normal-motion-004/client/client-stdout.log",
+        "bytes": 859646,
+        "sha256": "e61ab978959804e71b23608e6ab3c18970aece608eaf6bb23288fb837adfb61e"
+      },
+      "build_renderer_decoder_lines": [
+        "\ufeffRPCS3 v0.0.42-1-8c36f4a6-typeless-final6-recovery Alpha | wakening-typeless-final6-recovery",
+        "\u00b7A 0:00:00.132951 {Vulkan Device Enumeration Thread} RSX: Found Vulkan-compatible GPU: 'AMD Radeon Graphics (RADV GFX1201)' running on driver 25.2.8",
+        "\u00b7! 0:00:00.189920 CFG: Setting the default renderer to Vulkan. Default GPU: 'AMD Radeon Graphics (RADV GFX1201)'",
+        "  PPU Decoder: Recompiler (LLVM)",
+        "  SPU Decoder: Recompiler (LLVM)",
+        "  Renderer: Vulkan"
+      ],
+      "gpu_fatal_matches": [],
+      "pthread_key_create_errors": 20424,
+      "failed_audio_device_messages": 7146,
+      "limit": "Audio/pthread diagnostics are also present in successful002 and are not a discriminating cause."
+    }
+  ],
+  "host_kernel": {
+    "raw_filtered_receipt": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/council-normal-motion-005/client/host-kernel-check.json",
+      "bytes": 18044,
+      "sha256": "5427f14d36e9ef7ab29c269f8a2fc7b4cd0178b9af1be2305104464d40f1d32a"
+    },
+    "windows": [
+      {
+        "label": "normal003",
+        "start": "2026-10-28 06:20:00 UTC",
+        "end": "2026-10-28 06:40:00 UTC",
+        "returncode": 0,
+        "stderr": "",
+        "kernel_line_count": 18,
+        "gpu_reset_timeout_fault_or_oom_events": [],
+        "excluded_audit_file_access_count": 0,
+        "excluded_audit_reason": "AMDGPU occurs only as a DKMS build-file pathname in audit records; these are not GPU fault/reset/OOM reports."
+      },
+      {
+        "label": "normal005",
+        "start": "2026-10-28 06:50:00 UTC",
+        "end": "2026-10-28 07:20:00 UTC",
+        "returncode": 0,
+        "stderr": "",
+        "kernel_line_count": 67,
+        "gpu_reset_timeout_fault_or_oom_events": [],
+        "excluded_audit_file_access_count": 54,
+        "excluded_audit_reason": "AMDGPU occurs only as a DKMS build-file pathname in audit records; these are not GPU fault/reset/OOM reports."
+      }
+    ],
+    "conclusion": "No matching GPU reset/timeout/fault or OOM report in these bounded kernel windows. Does not exclude all host/driver causes."
+  },
+  "cgroup_snapshot": {
+    "cgroup-memory-events.txt": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+    "cgroup-memory-current.txt": "4290453504\n",
+    "cgroup-memory-max.txt": "25769803776\n",
+    "cgroup-memory-pressure.txt": "some avg10=0.00 avg60=0.00 avg300=0.00 total=133345\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=117258\n",
+    "cgroup-cpu-pressure.txt": "some avg10=0.00 avg60=0.00 avg300=0.09 total=63211069\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=29049862\n",
+    "cgroup-cpu-stat.txt": "usage_usec 209986951945\nuser_usec 189725153782\nsystem_usec 20261798162\nnice_usec 274000\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n"
+  },
+  "cgroup_interpretation": "No cgroup OOM/limit/throttling events; instantaneous pressure averages zero. Snapshot does not establish historical host-wide resource availability.",
+  "sampler005": {
+    "samples": 397,
+    "begin_unix": 1793171206.9291286,
+    "end_unix": 1793171208.9326487,
+    "elapsed_monotonic": 2.003511691465974,
+    "max_start_gap_seconds": 0.005070801824331284,
+    "ticks": [
+      10023
+    ],
+    "flip_timebases": [
+      109714485150
+    ],
+    "completed_labels": [
+      2406416647
+    ],
+    "failed_gate": "unnamed assertion requiring last tick > first tick; exact prior gap predicate passes",
+    "failure_file": {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/council-normal-motion-005/native/sampler-failure.json",
+      "bytes": 48,
+      "sha256": "3abd16d532beaf1a306256f4e9f362eb955b1259c176b12a00b89fed2d83fd9f"
+    }
+  },
+  "traffic": [
+    {
+      "trial": "council-normal-motion-003",
+      "original_trace": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/council-normal-motion-003/server/traces-run-001/decrypted_bap.jsonl",
+        "bytes": 118845,
+        "sha256": "3ea238728cd970de0fc728b6bad3a4158fb88ec821a23f142c105e14c95305fc"
+      },
+      "selected_account_request_kinds": {},
+      "last_client": {
+        "time": 1793168832.1784267,
+        "frame_order": 140,
+        "connection": 0,
+        "outer_id": 250,
+        "context": 66
+      },
+      "last_server": {
+        "time": 1793168832.1786509,
+        "frame_order": 141,
+        "connection": 0,
+        "outer_id": 251,
+        "context": 66
+      },
+      "peer_leave_count": 0,
+      "connectivity_failure_count": 0,
+      "bounded_server_stdout": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/council-normal-motion-003/server/server-stdout-closed.log",
+        "bytes": 4782,
+        "sha256": "2fadf6598fe8bef618aadfd3fd3dcff198e3641194554900c2178bdbab94ea06"
+      }
+    },
+    {
+      "trial": "council-normal-motion-004",
+      "original_trace": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/council-normal-motion-004/server/traces-run-001/decrypted_bap.jsonl",
+        "bytes": 702882,
+        "sha256": "d9ab45efa6e2328186cf4fb272b15baa55b66062fedc18894c3866f7ac6e1be7"
+      },
+      "selected_account_request_kinds": {
+        "0x3": {
+          "count": 1,
+          "first": {
+            "time": 1793170270.971927,
+            "frame_order": 252,
+            "connection": 1,
+            "outer_id": 8,
+            "context": 3
+          },
+          "last": {
+            "time": 1793170270.971927,
+            "frame_order": 252,
+            "connection": 1,
+            "outer_id": 8,
+            "context": 3
+          }
+        },
+        "0x6": {
+          "count": 60,
+          "first": {
+            "time": 1793170286.2684784,
+            "frame_order": 310,
+            "connection": 1,
+            "outer_id": 8,
+            "context": 24
+          },
+          "last": {
+            "time": 1793170523.1075096,
+            "frame_order": 676,
+            "connection": 1,
+            "outer_id": 8,
+            "context": 199
+          }
+        },
+        "0xf": {
+          "count": 211,
+          "first": {
+            "time": 1793170274.7885427,
+            "frame_order": 272,
+            "connection": 1,
+            "outer_id": 8,
+            "context": 9
+          },
+          "last": {
+            "time": 1793170742.0059156,
+            "frame_order": 954,
+            "connection": 1,
+            "outer_id": 8,
+            "context": 312
+          }
+        },
+        "0x11": {
+          "count": 2,
+          "first": {
+            "time": 1793170272.4104438,
+            "frame_order": 257,
+            "connection": 1,
+            "outer_id": 8,
+            "context": 4
+          },
+          "last": {
+            "time": 1793170286.0737278,
+            "frame_order": 301,
+            "connection": 1,
+            "outer_id": 8,
+            "context": 21
+          }
+        },
+        "0x12": {
+          "count": 1,
+          "first": {
+            "time": 1793170293.661032,
+            "frame_order": 334,
+            "connection": 1,
+            "outer_id": 8,
+            "context": 31
+          },
+          "last": {
+            "time": 1793170293.661032,
+            "frame_order": 334,
+            "connection": 1,
+            "outer_id": 8,
+            "context": 31
+          }
+        },
+        "0x13": {
+          "count": 1,
+          "first": {
+            "time": 1793170280.4879766,
+            "frame_order": 285,
+            "connection": 1,
+            "outer_id": 8,
+            "context": 14
+          },
+          "last": {
+            "time": 1793170280.4879766,
+            "frame_order": 285,
+            "connection": 1,
+            "outer_id": 8,
+            "context": 14
+          }
+        },
+        "0x15": {
+          "count": 5,
+          "first": {
+            "time": 1793170272.4394002,
+            "frame_order": 266,
+            "connection": 1,
+            "outer_id": 8,
+            "context": 6
+          },
+          "last": {
+            "time": 1793170286.0781152,
+            "frame_order": 303,
+            "connection": 1,
+            "outer_id": 8,
+            "context": 22
+          }
+        },
+        "0x24": {
+          "count": 4,
+          "first": {
+            "time": 1793170280.486672,
+            "frame_order": 284,
+            "connection": 1,
+            "outer_id": 8,
+            "context": 13
+          },
+          "last": {
+            "time": 1793170286.2674198,
+            "frame_order": 309,
+            "connection": 1,
+            "outer_id": 8,
+            "context": 23
+          }
+        },
+        "0x25": {
+          "count": 18,
+          "first": {
+            "time": 1793170272.4121792,
+            "frame_order": 258,
+            "connection": 1,
+            "outer_id": 8,
+            "context": 5
+          },
+          "last": {
+            "time": 1793170729.5084517,
+            "frame_order": 940,
+            "connection": 1,
+            "outer_id": 8,
+            "context": 306
+          }
+        },
+        "0x2f": {
+          "count": 7,
+          "first": {
+            "time": 1793170330.1726377,
+            "frame_order": 429,
+            "connection": 1,
+            "outer_id": 8,
+            "context": 96
+          },
+          "last": {
+            "time": 1793170690.1736808,
+            "frame_order": 891,
+            "connection": 1,
+            "outer_id": 8,
+            "context": 286
+          }
+        }
+      },
+      "last_client": {
+        "time": 1793170742.69494,
+        "frame_order": 955,
+        "connection": 0,
+        "outer_id": 250,
+        "context": 214
+      },
+      "last_server": {
+        "time": 1793171946.7459724,
+        "frame_order": 1358,
+        "connection": 1,
+        "outer_id": 9,
+        "context": 589
+      },
+      "peer_leave_count": 0,
+      "connectivity_failure_count": 0,
+      "bounded_server_stdout": {
+        "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/council-normal-motion-004/server/server-stdout-closed.log",
+        "bytes": 6473,
+        "sha256": "ad572ae92b14c9d80a27641e580826cb3205ce848be2443f84597c2f422a5e69"
+      }
+    }
+  ],
+  "input_timeline": {
+    "last_verified_pose_relocation_unix": 1793170516.6936135,
+    "meaning": "guarded diagnostic pose/camera write, not purposeful gameplay proof",
+    "last_c06_unix": 1793170523.1075096,
+    "maintenance_start": 1793171036.3489301,
+    "maintenance_end": 1793171037.9323456,
+    "maintenance_limit": "ordinary R1 and short stick inputs returned success but resulting motion/shot was not observed; do not treat ACK as liveness",
+    "time_since_last_c06_to_frozen_sample": 683.8216190338135
+  },
+  "lifecycle_interpretation": "No native peer-leave/connectivity-failure request or new world-authority request after initial admission; final S05 publications continue. Server session closures occur at explicit emulator stop. Long unobserved setup intervals leave native idle/loading lifecycle as an unresolved alternative; no demonstrated idle exit or host fault.",
+  "smallest_supported_failure": "Native game/flip progress ceased while emulator IPC and several emulation threads remained active; no semantic request reached the publisher. Exact native/render wait edge remains unresolved.",
+  "next_action": "remain stopped; no further epyc2 retry or Immediate leg; parent may separately choose a qualified alternate host after reviewing evidence"
+}

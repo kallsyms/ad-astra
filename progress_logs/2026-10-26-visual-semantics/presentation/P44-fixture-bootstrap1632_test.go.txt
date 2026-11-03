@@ -1,0 +1,105 @@
+package bap
+
+import (
+	"encoding/binary"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+// Real roster/C01f8 input and serialized projections on a separate copied DB.
+// The frozen serving fixture is not opened for mutation by this witness.
+func TestScopeFixtureBootstrap1632(t *testing.T) {
+	input := os.Getenv("D1_P44_FIXTURE")
+	if input == "" {
+		t.Fatal("explicit immutable fixture input required")
+	}
+	working := filepath.Join(t.TempDir(), "bootstrap.sqlite")
+	backup := "import sqlite3,sys\ns=sqlite3.connect('file:'+sys.argv[1]+'?mode=ro',uri=True)\nd=sqlite3.connect(sys.argv[2])\ns.backup(d)\nd.close();s.close()\n"
+	if raw, err := exec.CommandContext(t.Context(), "python3", "-c", backup, input, working).CombinedOutput(); err != nil {
+		t.Fatal(err, string(raw))
+	}
+	root, err := db.Open(t.Context(), working, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	store, err := root.WithAccount(t.Context(), "pair-leader")
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewRegistry()
+	session := &Session{id: "scope-bootstrap1632", role: "main", authenticatedAccountID: "pair-leader",
+		server: &Server{Store: store, Registry: registry}, outbound: make(chan outboundBatch, 64)}
+	registry.register(session)
+	_, character, err := session.accountProjectionState(t.Context())
+	if err != nil || character.RuntimeKeyHex != "2000000021f35ec8" || character.Level != 40 {
+		t.Fatal("selected fixture differs", err)
+	}
+	expected, err := store.ItemsForCharacter(t.Context(), character.ID)
+	if err != nil || len(expected) == 0 {
+		t.Fatal("fixture lacks original inventory", err)
+	}
+	if _, err := store.UpsertActivitySession(t.Context(), db.ActivitySessionInput{
+		ID: session.id, AccountID: "pair-leader", CharacterID: character.ID, Kind: "main",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	for _, token := range []uint16{GeneratedTokenCharacterRoster, GeneratedTokenSelectCharacter} {
+		payload := binary.BigEndian.AppendUint16(nil, token)
+		context := uint32(70)
+		if token == GeneratedTokenSelectCharacter {
+			payload = binary.BigEndian.AppendUint64(payload, 0x2000000021f35ec8)
+			payload = append(payload, 0)
+			context = 71
+		}
+		if err := session.handleGenerated(t.Context(), Plaintext{ID: MsgGeneratedRequest, Context: context, Payload: payload}); err != nil {
+			t.Fatalf("real handler%04x refused: %v", token, err)
+		}
+	}
+	items := make(map[uint64]bool)
+	selected, completion := 0, 0
+	for len(session.outbound) > 0 {
+		for _, message := range (<-session.outbound).messages {
+			if message.msgID == MsgGeneratedResponse && message.context == 71 {
+				completion++
+			}
+			if message.msgID != MsgResourceList {
+				continue
+			}
+			list, err := ParseResourceListPayload(message.payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, parent := range list.Parents {
+				for _, child := range parent.Children {
+					switch child.Token {
+					case BAP7BTokenRuntimeItem:
+						decoded, err := DecodeRuntimeItemState(child.Body)
+						if err != nil || decoded.Key != child.Key || items[child.Key] {
+							t.Fatal("invalid or duplicate original item", err)
+						}
+						items[child.Key] = true
+					case BAP7BTokenSelectedActivity:
+						fields, err := selectedFieldSpans(child.Body)
+						if err != nil || child.Key != 0x2000000021f35ec8 || !fields[7].Present {
+							t.Fatal("selected bootstrap participation missing", err)
+						}
+						selected++
+					}
+				}
+			}
+		}
+	}
+	if selected != 1 || completion != 1 || len(items) != len(expected) {
+		t.Fatal("incomplete actual bootstrap", selected, completion, len(items), len(expected))
+	}
+	world, err := BuildWorldCharacterResource(t.Context(), store, character.ID)
+	if err != nil || world.Key != 0x2000000021f35ec8 || world.Token != BAP7BTokenCharacterState || len(world.Body) == 0 {
+		t.Fatal("normal followup World producer refused", err)
+	}
+	t.Logf("real roster/C01f8: selected=%d completion=%d original_items=%d; followup World valid", selected, completion, len(items))
+}

@@ -1,0 +1,164 @@
+package debugapi
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/bap"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+// This offline overlay exercises the actual Sandbox operation and ordinary
+// inventory projection. Native body assertions are made by a separate decoder.
+func TestItemReceivedForwardingWitness001(t *testing.T) {
+	const runtimeKey = "600000000000a711"
+	const sequence = 37
+	plans := []struct {
+		name    string
+		request map[string]any
+		kind    int
+		count   int
+	}{
+		{"compact_stack2", map[string]any{"compact_item_kind": 34372, "stack_count": 2}, 34372, 2},
+		{"raw_stack2", map[string]any{"raw_bap_kind": 34372, "stack_count": 2}, 34372, 2},
+		{"both_quantity2", map[string]any{"compact_item_kind": 34372, "raw_bap_kind": 34372, "quantity": 2}, 34372, 2},
+		{"stack_precedes_quantity", map[string]any{"raw_bap_kind": 34372, "quantity": 2, "stack_count": 3}, 34372, 3},
+	}
+	var records []map[string]any
+	var aliasPayload []byte
+	for _, plan := range plans {
+		t.Run(plan.name, func(t *testing.T) {
+			ctx := context.Background()
+			store, err := db.Open(ctx, filepath.Join(t.TempDir(), "synthetic.sqlite"), "tower-solo-gold")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer store.Close()
+			server := sandboxServer(t, store, nil)
+			plan.request["runtime_key_hex"] = runtimeKey
+			plan.request["name"] = "metadata-A"
+			plan.request["bucket"] = "material"
+			plan.request["container"] = "backpack"
+			plan.request["selected_slot"] = 0
+			requestBytes, err := json.Marshal(plan.request)
+			if err != nil {
+				t.Fatal(err)
+			}
+			rec := httptest.NewRecorder()
+			serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/item_received", bytes.NewReader(requestBytes)))
+			if rec.Code != http.StatusAccepted {
+				t.Fatalf("request refused: %d %s", rec.Code, rec.Body.String())
+			}
+			item, err := store.ItemByRuntimeKey(ctx, runtimeKey)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if item.RawBAPKind != plan.kind || item.StackCount != plan.count || item.Name != "metadata-A" {
+				t.Fatalf("unexpected stored leaf values: kind=%d count=%d name=%q", item.RawBAPKind, item.StackCount, item.Name)
+			}
+			payload, err := bap.BuildAPIInventoryUpdate(ctx, server.Store, "titan-light8", sequence)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if plan.count == 2 {
+				if aliasPayload == nil {
+					aliasPayload = append([]byte(nil), payload...)
+				} else if !bytes.Equal(aliasPayload, payload) {
+					t.Fatal("raw, compact and count aliases produced different ordinary inventory bytes")
+				}
+			}
+			list, err := bap.ParseResourceListPayload(payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var native []map[string]any
+			for _, parent := range list.Parents {
+				for _, child := range parent.Children {
+					if child.Token != 0xeb4b8439 && !(child.Token == 0x0eb6ac38 && child.Key == 0x600000000000a711) {
+						continue
+					}
+					native = append(native, map[string]any{
+						"parent_type": parent.Type, "parent_key": fmt.Sprintf("%016x", parent.Key),
+						"sequence": parent.Sequence, "token": fmt.Sprintf("%08x", child.Token),
+						"key": fmt.Sprintf("%016x", child.Key), "body_hex": hex.EncodeToString(child.Body),
+					})
+				}
+			}
+			if len(native) != 3 {
+				t.Fatalf("got %d selected/equipment/target item native children, expected 3", len(native))
+			}
+			// Change only persisted Name. The exact same ordinary native producer
+			// must remain byte-identical; this is not a claim about every HTTP use.
+			if _, err := store.DB().ExecContext(ctx, "UPDATE items SET name=? WHERE runtime_key_hex=?", "metadata-B", runtimeKey); err != nil {
+				t.Fatal(err)
+			}
+			renamed, err := bap.BuildAPIInventoryUpdate(ctx, server.Store, "titan-light8", sequence)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !bytes.Equal(payload, renamed) {
+				t.Fatal("persisted name-only change altered native inventory output")
+			}
+			updated, err := store.ItemByRuntimeKey(ctx, runtimeKey)
+			if err != nil || updated.Name != "metadata-B" {
+				t.Fatalf("name-only persisted update failed: %v", err)
+			}
+			records = append(records, map[string]any{
+				"case": plan.name, "request": plan.request, "http_status": rec.Code,
+				"stored_kind": item.RawBAPKind, "stored_count": item.StackCount,
+				"stored_name_before": item.Name, "stored_name_after": updated.Name,
+				"payload_sha256":           fmt.Sprintf("%x", sha256.Sum256(payload)),
+				"name_only_payload_sha256": fmt.Sprintf("%x", sha256.Sum256(renamed)),
+				"native_children":          native,
+			})
+		})
+	}
+	// Conflicting aliases and Name without a kind must fail before mutation.
+	for _, body := range []string{
+		`{"raw_bap_kind":34372,"compact_item_kind":34373,"name":"conflict"}`,
+		`{"name":"WEAPON PARTS","bucket":"materials"}`,
+	} {
+		store, err := db.Open(context.Background(), filepath.Join(t.TempDir(), "refusal.sqlite"), "tower-solo-gold")
+		if err != nil {
+			t.Fatal(err)
+		}
+		server := sandboxServer(t, store, nil)
+		var before, after int
+		if err := store.DB().QueryRow("SELECT count(*) FROM items").Scan(&before); err != nil {
+			t.Fatal(err)
+		}
+		rec := httptest.NewRecorder()
+		serveSandbox(server, rec, httptest.NewRequest(http.MethodPost, "/Sandbox/item_received", bytes.NewBufferString(body)))
+		if err := store.DB().QueryRow("SELECT count(*) FROM items").Scan(&after); err != nil {
+			t.Fatal(err)
+		}
+		if rec.Code != http.StatusBadRequest || before != after {
+			t.Fatalf("expected pre-mutation refusal: status=%d counts=%d/%d", rec.Code, before, after)
+		}
+		store.Close()
+	}
+	output := os.Getenv("ITEM_RECEIVED_WITNESS_OUTPUT")
+	if output == "" {
+		t.Fatal("ITEM_RECEIVED_WITNESS_OUTPUT is required")
+	}
+	file, err := os.Create(output)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	encoder := json.NewEncoder(file)
+	for _, record := range records {
+		if err := encoder.Encode(record); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

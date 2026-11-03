@@ -1,0 +1,48 @@
+{
+  "status": "tooling_failure_before_field_block",
+  "closed_unix": 1793468901.0327587,
+  "cause": "inactivity watchdog returned the prepared Results fixture to Orbit while caller authoring continued",
+  "native_pid_stopped": 1881,
+  "native_status_after": {
+    "processes": [],
+    "tracked_pid": null
+  },
+  "containers": [
+    {
+      "container": "d1-env-world-clock019-fresh-client",
+      "status": "exited",
+      "pid": 0
+    },
+    {
+      "container": "d1-env-world-clock019-server",
+      "status": "exited",
+      "pid": 0
+    }
+  ],
+  "s02_field_actions": 0,
+  "world_interval_requests": [
+    {
+      "case_id": "ENV-WORLD-CLOCK019-fileproof-invalid-scope",
+      "action": "inspect"
+    },
+    {
+      "case_id": "ENV-WORLD-CLOCK019-fileproof-pending-no-native",
+      "action": "inspect"
+    },
+    {
+      "case_id": "ENV-WORLD-CLOCK019-inspect",
+      "action": "inspect"
+    }
+  ],
+  "f16_setup_disclosed": true,
+  "f16_semantic_restoration": "not performed: admission retired in watchdog; no ownership bypass",
+  "native_interval_before_watchdog": 100,
+  "field_result": "not run; no field or enum evidence",
+  "recorder_or_assists_live": false,
+  "gpu_handed_to": "identity row2, explicit PID0 confirmation sent",
+  "watchdog_image": {
+    "path": "/home/nickgregory/d1-visual-semantics-20261026/environment/world-clock019/evidence/world-clock019/originals/summary-ready022.png",
+    "sha256": "835e9ba1f1530d918160d562fc58bc3b71e33c2882b7061a952c7bb90acbdbf8"
+  },
+  "next": "offline sequential entry and UI-page gate; immediate bounded block after ordinary input; no live authoring"
+}

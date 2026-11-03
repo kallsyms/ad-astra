@@ -51,7 +51,7 @@ func TestAwokenAVFrozenSecondFilmHandoffActualWriter(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				secondLoad = globals.InsertionPoint == awokenSecondSlice
+				secondLoad = globals.ReferenceIndex == awokenSecondSlice
 			}
 			if secondLoad {
 				failed = batch
@@ -127,7 +127,7 @@ func TestAwokenAVFrozenSecondFilmHandoffActualWriter(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				if movie.Phase == CinematicPlaying {
+				if movie.Revision == cinematicStartRevision {
 					playing++
 				}
 			}

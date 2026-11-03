@@ -14,18 +14,28 @@ const AppearanceBytes = (AppearanceBits + 7) / 8
 // Appearance holds native PS3 selector values. -1 is the unset selector used
 // for channels absent from Bungie's public customization export.
 type Appearance struct {
-	Face         int16
-	HairIndex    int8
+	Face int16
+	// HairIndex selects hair or an Exo head attachment.
+	HairIndex int8
+	// FeatureIndex 0 selects category-17 eyebrow geometry for Human/Masculine
+	// Face 584. The installed creator has no legal alternate; this is not a
+	// universal part or alternate-index claim.
 	FeatureIndex int8
 	DecalIndex   int8
 	SkinColor    int16
 	LipColor     int16
 	EyeColor     int16
-	HairColor    [3]int16
+	// HairColor[0] colors hair or Exo head attachments; other channels remain unverified.
+	HairColor [3]int16
+	// FeatureColor[0] maps public featureColor. Channel 2 changes eyebrow color
+	// in the native roster for Human Face=584/FeatureIndex=0; the visual roles
+	// of channels 0/1 remain unverified.
 	FeatureColor [3]int16
 	DecalColor   int16
-	Personality  uint32
-	HelmetMode   uint8
+	// Personality preserves the public API's opaque value at native +0x1c.
+	// Default preview projections omit it; no pose or animation meaning is established.
+	Personality uint32
+	HelmetMode  uint8
 }
 
 func DecodeAppearance(body []byte) (Appearance, error) {

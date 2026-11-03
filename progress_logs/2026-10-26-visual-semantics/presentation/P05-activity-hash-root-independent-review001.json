@@ -1,0 +1,33 @@
+{
+  "review_id": "root-presentation-activity-hash-reuse001",
+  "reviewer": "root",
+  "lane": "presentation",
+  "case_ids": [
+    "presentation::DirectorSelection.ActivityHash"
+  ],
+  "covered_source_ids": [
+    "sym_84b229fd30ac06e6f624e479"
+  ],
+  "status": "verified-observational",
+  "acceptance_scope": "Actual visible Patrol the Moon selection corresponds to C2A subtype4 field1 ActivityHash4990ddce, matching successful response and the exact installed activity-node hash. Observational field/selection association only.",
+  "evidence": [
+    "presentation/P05-activity-hash-root-independent-review001.json",
+    "presentation/P05-activity-hash-reuse-proposal001.json",
+    "presentation/P05-activity-hash-actual-selection001.json",
+    "presentation/P05-activity-hash-installed-row001.json",
+    "presentation/P05-activity-hash-installed-package001.json",
+    "presentation/P01-position-root-independent-review017r3.json"
+  ],
+  "independent_review": [
+    "Root viewed original launch-hover PNG and verified hash865af1c64bcbb5fffa7f38d757d4ef6ee321acc085d37c20e3ae0435343e318a: Patrol the Moon, Level8/Easy, green Launch. Lower title partially obscured by LevelUp overlay but readable.",
+    "Root independently parsed original trace frame112 C2A outer subtype4 and full inner varints: field1=4990ddce, field2=d07bb2d7. Frame115 C2B matches connection/context and00c8 success. Exact full trace previously reviewed under209.",
+    "Root independently rehashed175708B extracted80a60d9f/80801915 table and read index offset358=4990ddce/relative65b0; relative target690c starts with same hash. Installed node shortID93 remains a table-local namespace.",
+    "Root independently rehashed actual7950 installed ps3_investment_globals_0130_4.pkg:cb3b976c82da050f840e00a39fe1715d35a1b266ea0cc51796f103e142c81843, matching extraction-source provenance. No fresh native loaded-table pointer claimed.",
+    "Existing source ParseDirectorSelection names nonzero uint32 field1 ActivityHash. Actual recorded LaunchCross precedes this selection; owned Moon scene/Current8 provides supporting admission context, not identity by itself. No new runtime/build."
+  ],
+  "not_claimed": [
+    "No isolated causal hash perturbation, exhaustive hash universe, broad destination/difficulty/category mapping, or completion/reward claim.",
+    "ActivityType is a companion tuple field; this review does not independently promote it or any content ID beyond the separately recorded example.",
+    "Node shortID, S01ContentID and global ActivityIndex are distinct namespaces. No loaded-resource revision/renderer proof by matching extracted bytes alone."
+  ]
+}

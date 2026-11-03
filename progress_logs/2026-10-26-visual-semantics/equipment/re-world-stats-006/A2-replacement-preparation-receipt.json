@@ -1,0 +1,30 @@
+{
+  "replaces_zero_shot_refusal": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-world-attack-native-001/lair-baseline-005/phase-A2/calibration/observations.json",
+  "source_db_sha256": "a1d4f6f8c46a679a55ced1456831ebcfd252e8885290f94a1316102263f6efcf",
+  "server_sha256": "7f1af68c88572dc2d6af06cd462c9af645aa1f980eeaf530dacf737264c40b08",
+  "accepted_A_qualification_source": "/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/cases/eq-world-attack-native-001/lair-baseline-005/phase-A/calibration-qualified.json",
+  "only_orchestration_changes": {
+    "prepare_attack_lair_trial_005.py": {
+      "before_sha256": "15b6aeabf786e6501239713a9e006547ccb2587818504ec83d759941b5980cbb",
+      "after_sha256": "a838dfcfb6c8c6293df8d0a12b3111a9dc83aa34881ec3cb11c64cde5efd0f0f"
+    },
+    "run_attack_A2_005_visible.py": {
+      "before_sha256": "771503071b76c2193818dbdd0d3e4563144790082ccbac108d3fb0a77e9b6d3d",
+      "after_sha256": "b1274d67b50cc848d6e36d4f20dc2b4c3121ec492b3f4d6d797448818684a31a"
+    },
+    "qualify_attack_A2_005_running_server.py": {
+      "before_sha256": "5cc07d53a51337a9e06b53e1fff5738c81b576cd364cd95bd07e26ed80c3e304",
+      "after_sha256": "b1b9f17e356aad34c962a89c7b4ea7e41133610481adbb1fff9e64f826b9567c"
+    },
+    "preflight_attack_A2_005_display.py": {
+      "before_sha256": "9345769c8dffce3a26774d6146575759a7387dd18c00cf66c4659df489458e4a",
+      "after_sha256": "c8d8338934fe21beabe142b5d90d5f098fb6fc7e65502f561919136ba7fae14b"
+    }
+  },
+  "measured_server_or_target_change": false,
+  "motion_recovery_limit": "At most two fresh same-owner/full-health reads only after motion refusal and absent camera journal/output. No uncertain write retry.",
+  "unused_clones": [
+    "A",
+    "B"
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "status": "Bounded source/readiness proposal only; no build/runtime.",
+  "source_ids": [
+    "sym_d5e36cea6038c1c93e440a7a"
+  ],
+  "canonical": "equipment::sym_d5e36cea6038c1c93e440a7a",
+  "exact_member": "equipmentRecord.pattern, native8080183c field2, optional signed16 biased32768.",
+  "sources": {
+    "v2/internal/bap/equipment_record.go": "e0d92f5f031e3d01b0a671e54c5b505bfb2c8b0f918194cea5fd8d123c8cea3e",
+    "v2/internal/bap/equipment_projection.go": "96f7f8b0d5409d727e844e5754eae9340a0946f192b2d3b4aaf15b8b47deb988",
+    "v2/internal/investment/api_items.go": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1",
+    "v2/internal/investment/api_items.json": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96"
+  },
+  "definitions": [
+    {
+      "itemHash": 727840013,
+      "itemName": "Marshal-A",
+      "icon": "/common/destiny_content/icons/9b5ca49239521b6e00467394bf6b8be9.jpg",
+      "itemTypeName": "Auto Rifle",
+      "bucketTypeHash": 1498876634,
+      "classType": 3,
+      "equippable": true,
+      "nonTransferrable": false,
+      "maxStackSize": 1,
+      "tierType": 2,
+      "itemType": 3,
+      "itemSubType": 6,
+      "talentGridHash": 4247453613,
+      "objectiveHashes": [],
+      "questlineItemHash": 0,
+      "visualDefinition": {
+        "weaponSandboxPatternIndex": 5,
+        "gearArtArrangementIndex": 2339,
+        "arrangements": [
+          {
+            "classHash": 0,
+            "gearArtArrangementIndex": 2339
+          }
+        ],
+        "defaultDyes": [],
+        "lockedDyes": [
+          {
+            "channelHash": 1667433279,
+            "dyeHash": 1225657515
+          },
+          {
+            "channelHash": 1667433278,
+            "dyeHash": 1989251396
+          }
+        ],
+        "customDyes": []
+      },
+      "rawBAPKind": 36375
+    },
+    {
+      "itemHash": 261727865,
+      "itemName": "The Stranger's Rifle",
+      "icon": "/common/destiny_content/icons/adc2d9379a622967f365d210a4f2eac6.jpg",
+      "itemTypeName": "Pulse Rifle",
+      "bucketTypeHash": 1498876634,
+      "classType": 3,
+      "equippable": true,
+      "nonTransferrable": false,
+      "maxStackSize": 1,
+      "tierType": 5,
+      "itemType": 3,
+      "itemSubType": 13,
+      "talentGridHash": 1393344713,
+      "objectiveHashes": [],
+      "questlineItemHash": 0,
+      "visualDefinition": {
+        "weaponSandboxPatternIndex": 8,
+        "gearArtArrangementIndex": 1472,
+        "arrangements": [
+          {
+            "classHash": 0,
+            "gearArtArrangementIndex": 1472
+          }
+        ],
+        "defaultDyes": [],
+        "lockedDyes": [
+          {
+            "channelHash": 1667433279,
+            "dyeHash": 4071759165
+          },
+          {
+            "channelHash": 1667433278,
+            "dyeHash": 4225083030
+          }
+        ],
+        "customDyes": []
+      },
+      "rawBAPKind": 35082
+    }
+  ],
+  "already_qualified_native_route": {
+    "receipt": "../re-world-stats-004/configured-method-binding-plan.json",
+    "chain": [
+      "0071e2f0 reads received equipment pattern at record+0x0a and calls002a66dc.",
+      "002a65f8 selects actual outer definition root raw+0x190 child80a5f22d;002a66d4 returns its raw+4.",
+      "002a66dc bounds the signed index against count142 and selects24byte row at G+relative+0x14+index*24."
+    ],
+    "limit": "This establishes exact received field\u2192configured weapon source, not the complete downstream trigger/burst or magazine calculation."
+  },
+  "retained_table": {
+    "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-configured-pattern5-001/80a5f22d_ref-8080339a_type-10_subtype-00.bin",
+    "sha256": "745ec52054dab85b64eecb610639fc49766fd4c31a8bb231b4bd6224688adca8",
+    "count": 142,
+    "stride": 24,
+    "G_raw_offset": 4,
+    "relative": 8,
+    "row5": {
+      "raw_offset": 152,
+      "hex": "1ee2124f5da587c9ccc737c4811c9dc50000000700000cd4"
+    },
+    "row8": {
+      "raw_offset": 224,
+      "hex": "86335663b4b5f7c14e74bb98811c9dc5000000070000116c"
+    }
+  },
+  "asset_table": {
+    "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/re-hair-material-001/palette-resource-extract-032/80a7d644_ref-80800341_type-10_subtype-00.bin",
+    "sha256": "3250c78d32e692ae40ec49e04aec69df36e784a75691f6d440e25369bd3e40a8",
+    "count": 9526,
+    "stride": 8,
+    "first_element_raw_offset": 32,
+    "row5_word0_join": {
+      "hash": "1ee2124f",
+      "row": 1134,
+      "output_tag": "80a6a014"
+    },
+    "row8_word0_join": {
+      "hash": "86335663",
+      "row": 5020,
+      "output_tag": "80a6a00c"
+    },
+    "limit": "Only exact retained table rows read. Pattern8 output tag metadata/children were not extracted or interpreted. No type/trigger method is inferred from its numeric tag."
+  },
+  "distinct_from_closed_cases": [
+    "Root198 is equipmentRecord.arrangement field3 in the roster. Pattern field2 remains held there.",
+    "Root185 is World80801855.field4 slot0 grenade pattern, a separate unsignedbyte namespace/table.",
+    "Root181 changes Primary stat11 Value; all weapon patterns are held5.",
+    "Prior weapon/vehicle/Ghost selections co-vary key/kind/pattern/art/palettes. None isolates equipmentRecord.pattern.",
+    "Crimson/Generalist Ghost pattern0/137 is not proposed: prior visible models appear shared and the color contrast co-varied the palette."
+  ],
+  "hypothesis": "Marshal-A is catalog-labelled Auto Rifle; The Stranger's Rifle is Pulse Rifle. A single short ordinary R1 pulse could distinguish their configured firing behavior or HUD weapon configuration when only received Primary pattern5/8 changes. A three-round B burst is a hypothesis to observe, not a source-qualified final consumer claim.",
+  "known_positive_support": "Root181 original clips and same-owner ammo brackets show active Marshal5, loaded22\u219221 after one ordinary pulse. This supports the existing input/owned-weapon/HUD tools, not a guaranteed new A result or equality of the previous rawAttack fixture.",
+  "remaining_gate": "A fresh legal pattern-only private typed World output must preserve the entire item and all other World fields. Actual positive A must show the owned active primary and ordinary single-round consumption. If B is overwritten, unresponsive or visibly unchanged, stop one scoped application/inconclusive result rather than scan more patterns.",
+  "namespace_refusals": "An initial read used the separate hair/entity lookup table80a7d645 and found no expected pattern5 join; it was discarded. The retained pattern5 receipt pins actual Assets+8 table80a7d644, whose known row1134 was rechecked before the exact row8 lookup. No absent-asset conclusion or runtime action follows."
+}

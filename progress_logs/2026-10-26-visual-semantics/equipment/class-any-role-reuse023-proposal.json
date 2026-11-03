@@ -1,0 +1,178 @@
+{
+  "id": "class-any-role-reuse023",
+  "status": "exact_equipment_manual_wrapper_reuse_of_accepted_item_eligibility_role_for_root_review",
+  "case_id": "equipment::eqenum_95ab141d7d97b8ceb400",
+  "owner": "equipment/inventory.json#/supplement/72",
+  "recommended": "verified-observational",
+  "scope": "The installed Khvostov definition marked ClassAny (3) permits an actual native equip in Titan, Hunter and Warlock contexts. Each accepted request is joined to the equipped primary key in native world/selected state.",
+  "exact_role_bridge": "Equipment manual Any3 itemEligibility is exactly investment.ClassAny3, whose accepted source sym_7e5ad6beca18f39331acb754 and identity69 case explicitly concern installed item eligibility. It is not reuse of playable character Class or CompactClass. Same current catalog item481987224/8e0e retains ClassType3 and the current equip gate expressly special-cases that sentinel before comparing the valid playable0..2 class.",
+  "current_source_pins": [
+    {
+      "path": "v2/internal/investment/character.go",
+      "sha256": "0da1860e93ccb8ead2055f71d921f6676467c8b27242ca52638f74a33aff4444"
+    },
+    {
+      "path": "v2/internal/investment/api_items.go",
+      "sha256": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1"
+    },
+    {
+      "path": "v2/internal/investment/api_items.json",
+      "sha256": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96"
+    },
+    {
+      "path": "v2/internal/db/equip_eligibility.go",
+      "sha256": "4d5baf039e25a29ca4d5b7efd2a6b574d16afcbcb5e3437584c29e4aba10744f"
+    }
+  ],
+  "old_definition_equals_complete_current_item_entry": true,
+  "original_root_review": {
+    "line": 69,
+    "review_id": "root-identity-class-any-native-equip",
+    "raw_line_sha256": "20f207a5ffc2923d2eaec0001f57855b0c0ab6bd5dd3e48e72edfd9b159d2c51",
+    "case_ids": [
+      "identity::identity.enum.ClassAny"
+    ],
+    "covered_source_ids": [
+      "sym_7e5ad6beca18f39331acb754"
+    ],
+    "scope": "The installed Khvostov definition marked ClassAny (3) permits an actual native equip in Titan, Hunter and Warlock contexts. Each accepted request is joined to the equipped primary key in native world/selected state.",
+    "source_coverage_limit": "One installed unrestricted-class item across all three playable class contexts. This is a definition eligibility sentinel, not a playable character class or an independently varied wire field.",
+    "independent_review": [
+      "Reviewed both new original carried/equipped tooltip pairs and verified all 14 original artifact hashes.",
+      "Independently decoded actual0193 requests2220/2497 and matching world/selected slot6 publications2221/2222 and2498/2499 from original native frames.",
+      "Titan witness reuses the previously root-reviewed native primary equip case, rather than repeating the same consumer."
+    ],
+    "limits": [
+      "Prepared items and discovery prerequisites are not earned progression.",
+      "ClassAny was not emitted as a character class or varied independently from an item definition.",
+      "Hunter preview rendering artifacts do not establish armor or palette semantics."
+    ]
+  },
+  "contexts": [
+    {
+      "class": "titan",
+      "case": "equipment.equip.primary.001",
+      "item_key": "60000019d4579372",
+      "request0193_frame": 597,
+      "world_frame": 598,
+      "selected_frame": 599,
+      "success_frame": 600,
+      "restoring_request_frame": 709
+    },
+    {
+      "class": "hunter",
+      "character_id": "character-200000000ef38648",
+      "item_key": "600100000000001b",
+      "level": 1,
+      "Light": 0,
+      "request0193_frame": 2220,
+      "world_frame": 2221,
+      "selected_frame": 2222,
+      "original_receipt_status_pending_text_superseded_by_review69": true
+    },
+    {
+      "class": "warlock",
+      "character_id": "character-200000000ef38748",
+      "item_key": "600100000000001c",
+      "level": 1,
+      "Light": 0,
+      "request0193_frame": 2497,
+      "world_frame": 2498,
+      "selected_frame": 2499,
+      "original_receipt_status_pending_text_superseded_by_review69": true
+    }
+  ],
+  "proof_pins": [
+    {
+      "path": "identity/class-any-cross-class-index.json",
+      "sha256": "f4fcd8f0cf8dafc3b628bf096978cdbd1f771af27646c157d297e0f3d1e62502"
+    },
+    {
+      "path": "identity/class-any-khv-definition.json",
+      "sha256": "d9d6e3dd32ac9e47eab73682450ba2801f42000ed1c99dab273819788c362f93"
+    },
+    {
+      "path": "identity/classany-hunter/receipt.json",
+      "sha256": "9573b45044f19451208bd50134379cccf8cf56658275495793d97549765716b4"
+    },
+    {
+      "path": "identity/classany-warlock/receipt.json",
+      "sha256": "6b68e0b0be355f1dab77a283eb653f706fb16eb9d318b4fe8033d5c32c8bcd4e"
+    },
+    {
+      "path": "identity/classany-hunter/manifest.json",
+      "sha256": "833092b12a20082f2f77c8a910a98ecb472b0ffb85f82380faa173d60ef85c04"
+    },
+    {
+      "path": "identity/classany-warlock/manifest.json",
+      "sha256": "538772cab6ce28dd2ba7c98dcf6591233e5a45b5d7cf6dad25e3a583f0862d50"
+    },
+    {
+      "path": "equipment/eq-equip-primary-001-result.json",
+      "sha256": "3f74262e7b0df887fabf8b845cdbeb03ca43f03c2aa9ba302e8fa171f22f0cfa"
+    }
+  ],
+  "freshly_rehashed_original_tooltip_images": [
+    {
+      "path": "identity/classany-hunter/classany-hunter-equipped-tooltip.png",
+      "sha256": "fa4597d831bee3d0cf475788b50b310d414fa066e9b2b32f076e9d0f7e1f6b02"
+    },
+    {
+      "path": "identity/classany-hunter/classany-hunter-primary-hover-2.png",
+      "sha256": "8e8407deb4f272a29e6a3c6c0a80a6230b44012fc667e93f44701f3a79d1b655"
+    },
+    {
+      "path": "identity/classany-warlock/classany-warlock-carried-tooltip.png",
+      "sha256": "f27ac569ac170721d196467a6ba7e00711274af1f06046659641b322233b1b85"
+    },
+    {
+      "path": "identity/classany-warlock/classany-warlock-equipped-tooltip.png",
+      "sha256": "35a2778dd3786893a8cb803b12ebff45d1c863b7f3d9d0c9514801fd9efc3fbe"
+    }
+  ],
+  "prior_reviewed_native_originals_not_redownloaded": [
+    {
+      "path": "identity/classany-hunter/native-descriptor-decodes.txt",
+      "sha256": "f17fa7535a4f3d06d09bc99c5a0ba13c3db6542e41a62c41da732e82e1d7b30d",
+      "verification_reused": "root69 independently verified original native frames/body/descriptor outputs; no new complete decode claimed"
+    },
+    {
+      "path": "identity/classany-hunter/original-native-frames.jsonl",
+      "sha256": "2e3cb3077b9c6b260c11c80da72d4d3d93e95dc70089fe817e0393a0ad9535f9",
+      "verification_reused": "root69 independently verified original native frames/body/descriptor outputs; no new complete decode claimed"
+    },
+    {
+      "path": "identity/classany-hunter/original-resource-bodies.json",
+      "sha256": "b37388946798bcec105e173d6bda463258784c6ed2c8dce914de6c7a93accaf8",
+      "verification_reused": "root69 independently verified original native frames/body/descriptor outputs; no new complete decode claimed"
+    },
+    {
+      "path": "identity/classany-warlock/native-descriptor-decodes.txt",
+      "sha256": "f1c15534ef5bdaeb84822192d3d968942d33c2fac76e4a1d6c29549a384a3f62",
+      "verification_reused": "root69 independently verified original native frames/body/descriptor outputs; no new complete decode claimed"
+    },
+    {
+      "path": "identity/classany-warlock/original-native-frames.jsonl",
+      "sha256": "6f44de3e04f353eb996fb9ac2aa5029da35cc997ee46a859d78a183a5f3dcead",
+      "verification_reused": "root69 independently verified original native frames/body/descriptor outputs; no new complete decode claimed"
+    },
+    {
+      "path": "identity/classany-warlock/original-resource-bodies.json",
+      "sha256": "5d66e04ee710bf955842a0a25ba98b4a0fd89ac8a6677f57740e84580dbde7c9",
+      "verification_reused": "root69 independently verified original native frames/body/descriptor outputs; no new complete decode claimed"
+    }
+  ],
+  "fresh_verification_limit": "All locally present six manifest members (fourPNG+two receipts) match exact old manifests. Six raw native frame/body/descriptor members are absent locally; their original hashes/full decode are reused explicitly from accepted root69. No fresh full native decode claimed.",
+  "stale_history": "Old index/receipt pending coordinator review text predates accepted root69. Preserve those originals; this addendum supplies current exact role/case linkage, not a new experiment.",
+  "limits": [
+    "Only exact manual72 O name/item eligibility role. Original ClassAny source/identity case retains its already accepted grade; no newAST grade/sourceID alias or case.",
+    "Same installed Khvostov definition/publicClassType3 across three genuine playable class contexts. Different character/item keys, classes/races/appearances and prepared fixtures are explicit; no single-variable bool/class mutation or in-place ABA claim.",
+    "Prepared unearned carried primary items, discovery615=3 and disclosed intro fixture bypass are retained; no earned progression or all-item/all-policy proof.",
+    "ClassAny is never a playableClass3, a transmitted mutable item-class field or an independent wire scalar.",
+    "Class015 GeneralistShell one-Titan result remains insufficient by itself and is not the evidence for this reuse; no Generalist-allclass extrapolation.",
+    "Native raw item root3 literal8e0e is kind36366; old diagnostic signed-decoded3598 annotation is not substituted for the exact raw kind.",
+    "Known model/artifact limits remain; no palette/material/geometry grade.",
+    "No new native run/test/build/source edit. No re-grant/equip/boot necessary for already accepted endpoint."
+  ],
+  "owner_edits_pending_root_review": true
+}

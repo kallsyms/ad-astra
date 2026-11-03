@@ -1,0 +1,281 @@
+package bap
+
+// Private Abyss experiment only. The two known predicate kinds are decoded
+// explicitly; no generic interface decoder or production registration is added.
+import (
+	"bytes"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"reflect"
+)
+
+const filter062Domain = "abyss_filter062"
+
+var filter062Key = StorySensorKey{Key: 0xf72adf7f, Variant: 33, Index: 94}
+var filter062HolderKey = StorySensorKey{Key: 0xf72adf7f, Variant: 24, Index: 54}
+var filter062Volume = SensorReference{Registry: 0x446cbbee, Family: 58, Index: 7}
+var filter062Null = SensorReference{Registry: EmptyDefinitionHash, Family: -1, Index: -1}
+
+type filter062Snapshot struct {
+	Retained  PlayerSensorState `json:"retained"`
+	Effective PlayerSensorState `json:"effective"`
+	Holder    json.RawMessage   `json:"holder"`
+	Lifetime  json.RawMessage   `json:"lifetime"`
+	Filter    json.RawMessage   `json:"filter"`
+}
+
+func filter062State(inside, reverse bool, operation ObjectFilterOperation, reference SensorReference) ObjectFilterState {
+	player := PlayerFilterPredicate{Operation: ObjectFilterInclude}
+	volume := VolumeFilterPredicate{Operation: operation, Inside: inside, Volume: reference}
+	if reverse {
+		return ObjectFilterState{Predicates: []ObjectFilterPredicate{volume, player}}
+	}
+	return ObjectFilterState{Predicates: []ObjectFilterPredicate{player, volume}}
+}
+
+func filter062Original() ObjectFilterState {
+	return filter062State(false, false, ObjectFilterExclude, filter062Volume)
+}
+
+func filter062Ready() ObjectFilterState {
+	return filter062State(true, false, ObjectFilterExclude, filter062Volume)
+}
+
+func filter062Allowed(state ObjectFilterState) bool {
+	for _, allowed := range []ObjectFilterState{
+		filter062Original(), filter062Ready(),
+		filter062State(true, true, ObjectFilterExclude, filter062Volume),
+		filter062State(true, false, ObjectFilterInclude, filter062Volume),
+		filter062State(true, false, ObjectFilterExclude, filter062Null),
+	} {
+		if reflect.DeepEqual(state, allowed) {
+			return true
+		}
+	}
+	return false
+}
+
+func filter062Current(core *selectedAccountCore, key StorySensorKey) (filter062Snapshot, ObjectFilterState, error) {
+	var snapshot filter062Snapshot
+	var filter ObjectFilterState
+	playerKey := StorySensorKey{Key: crotasEndCommonRegistry, Variant: 12, Index: 4}
+	if core.Catalog != "crotas-end" || core.Role != SelectedAccountPrimaryStream || key != filter062Key ||
+		core.primaryPlayerSensorKey() != playerKey || core.Join.Identity.CharacterKey == 0 {
+		return snapshot, filter, fmt.Errorf("filter062 requires the exact Crota primary and F33")
+	}
+	player, ok := core.MissionAuthority[playerKey].(missionPlayerState)
+	if !ok || player.CharacterKey != core.Join.Identity.CharacterKey {
+		return snapshot, filter, fmt.Errorf("filter062 lost the owned player authority")
+	}
+	snapshot.Retained, snapshot.Effective = player.PlayerSensorState, core.currentMissionPlayer(playerKey)
+	if snapshot.Effective.CharacterKey != player.CharacterKey {
+		return snapshot, filter, fmt.Errorf("filter062 effective player identity changed")
+	}
+	lifetime, ok := core.MissionAuthority[StorySensorKey{Key: crotasEndCommonRegistry, Variant: 16, Index: 3}].(ActivityLifetimeState)
+	if !ok || lifetime.Phase != ActivityLifetimePlaying || lifetime.PhaseIndex != 1 || lifetime.MapBubble != 0 ||
+		lifetime.PhaseHash != authoredNameHash("raid1_abyss_maze_phase") {
+		return snapshot, filter, fmt.Errorf("filter062 requires the playing Abyss lifetime")
+	}
+	holder, ok := core.MissionAuthority[filter062HolderKey].(HolderSensorState)
+	if !ok || holder.Filter != (SensorReference{Registry: filter062Key.Key, Family: 33, Index: 94}) || holder.Targets != nil {
+		return snapshot, filter, fmt.Errorf("filter062 holder/filter binding changed")
+	}
+	filter, ok = core.MissionAuthority[key].(ObjectFilterState)
+	if !ok || !filter062Allowed(filter) {
+		return snapshot, filter, fmt.Errorf("filter062 is outside the five exact typed states")
+	}
+	for _, item := range []struct {
+		target *json.RawMessage
+		value  any
+	}{{&snapshot.Holder, holder}, {&snapshot.Lifetime, lifetime}, {&snapshot.Filter, filter}} {
+		var err error
+		*item.target, err = json.Marshal(item.value)
+		if err != nil {
+			return snapshot, filter, err
+		}
+	}
+	return snapshot, filter, nil
+}
+
+func filter062Order(value json.RawMessage) (ObjectFilterState, error) {
+	var entries []json.RawMessage
+	if err := visualProbeDecode(value, &entries); err != nil || len(entries) != 2 {
+		return ObjectFilterState{}, fmt.Errorf("filter062 order requires exactly two typed entries")
+	}
+	var state ObjectFilterState
+	for _, entry := range entries {
+		var keys map[string]json.RawMessage
+		if err := visualProbeDecode(entry, &keys); err != nil {
+			return state, err
+		}
+		if len(keys) == 1 && keys["Operation"] != nil {
+			var player PlayerFilterPredicate
+			if err := visualProbeDecode(entry, &player); err != nil {
+				return state, err
+			}
+			state.Predicates = append(state.Predicates, player)
+		} else if len(keys) == 3 && keys["Operation"] != nil && keys["Inside"] != nil && keys["Volume"] != nil {
+			var volume VolumeFilterPredicate
+			if err := visualProbeDecode(entry, &volume); err != nil {
+				return state, err
+			}
+			state.Predicates = append(state.Predicates, volume)
+		} else {
+			return state, fmt.Errorf("filter062 refuses other predicate kinds")
+		}
+	}
+	if !reflect.DeepEqual(state, filter062Ready()) &&
+		!reflect.DeepEqual(state, filter062State(true, true, ObjectFilterExclude, filter062Volume)) {
+		return state, fmt.Errorf("filter062 order changed a held leaf")
+	}
+	return state, nil
+}
+
+func filter062Desired(request visualSemanticsProbeRequest, current ObjectFilterState) (ObjectFilterState, error) {
+	if len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+		return ObjectFilterState{}, fmt.Errorf("filter062 refuses arbitrary setup or parameters")
+	}
+	if request.Action == "restore" && request.Field == "" && len(request.Value) == 0 {
+		return filter062Original(), nil
+	}
+	if request.Action == "setup" && request.Field == "/Predicates/1/Inside" &&
+		bytes.Equal(request.Value, []byte("true")) && reflect.DeepEqual(current, filter062Original()) {
+		return filter062Ready(), nil
+	}
+	if request.Action != "publish" {
+		return ObjectFilterState{}, fmt.Errorf("filter062 requires its explicit setup, publish or restore")
+	}
+	switch request.Field {
+	case "/Predicates":
+		if !reflect.DeepEqual(current, filter062Ready()) &&
+			!reflect.DeepEqual(current, filter062State(true, true, ObjectFilterExclude, filter062Volume)) {
+			return ObjectFilterState{}, fmt.Errorf("filter062 order baseline changed")
+		}
+		return filter062Order(request.Value)
+	case "/Predicates/1/Operation":
+		var operation *ObjectFilterOperation
+		if visualProbeDecode(request.Value, &operation) != nil || operation == nil ||
+			(*operation != ObjectFilterInclude && *operation != ObjectFilterExclude) ||
+			(!reflect.DeepEqual(current, filter062Ready()) &&
+				!reflect.DeepEqual(current, filter062State(true, false, ObjectFilterInclude, filter062Volume))) {
+			return ObjectFilterState{}, fmt.Errorf("filter062 Operation changed another field")
+		}
+		return filter062State(true, false, *operation, filter062Volume), nil
+	case "/Predicates/1/Volume":
+		var reference *SensorReference
+		if visualProbeDecode(request.Value, &reference) != nil || reference == nil ||
+			(*reference != filter062Volume && *reference != filter062Null) ||
+			(!reflect.DeepEqual(current, filter062Ready()) &&
+				!reflect.DeepEqual(current, filter062State(true, false, ObjectFilterExclude, filter062Null))) {
+			return ObjectFilterState{}, fmt.Errorf("filter062 Volume changed another field")
+		}
+		return filter062State(true, false, ObjectFilterExclude, *reference), nil
+	}
+	return ObjectFilterState{}, fmt.Errorf("filter062 field is outside the three exact comparisons")
+}
+
+type filter062Guard struct {
+	Baseline      visualProbeBaseline
+	Before, After filter062Snapshot
+	Deadline      int64
+	BeforeChecked bool
+}
+
+func (guard *filter062Guard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if err := (visualProbePublicationGuard{Baseline: guard.Baseline, DeadlineUnixMilli: guard.Deadline}).validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	current, _, err := filter062Current(core, guard.Baseline.Key)
+	if err != nil {
+		return err
+	}
+	expected := guard.Before
+	if guard.BeforeChecked {
+		expected = guard.After
+	}
+	if !reflect.DeepEqual(current, expected) {
+		return fmt.Errorf("filter062 queued publication no longer owns the exact transition")
+	}
+	guard.BeforeChecked = true
+	return nil
+}
+
+// The caller holds activity.mu and Session.mu; every return releases Session.mu.
+func (fixture *visualProbeFixture) applyFilter062Locked(request visualSemanticsProbeRequest, activity *activityInstance, session *Session, core *selectedAccountCore, metadata map[string]any) (any, error) {
+	wire := session.restorationWire()
+	if request.Scope != "activity" || request.Domain != filter062Domain || request.Catalog != "crotas-end" ||
+		request.Registry != filter062Key.Key || request.Family != 33 || request.SensorName != "of_cleared" ||
+		request.ExpectedSessionID != session.id || wire.current == nil || wire.current.Index != 0 || activity.kind != "crotas-end" {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("filter062 requires the exact owned Crota Current0 F33")
+	}
+	current, filter, err := filter062Current(core, filter062Key)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	if request.Action == "capture" {
+		_, exists := fixture.Baselines[request.BaselineID]
+		if exists || !reflect.DeepEqual(filter, filter062Original()) || request.Field != "" ||
+			len(request.Value) != 0 || len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+			session.mu.Unlock()
+			return nil, fmt.Errorf("filter062 capture requires the authored original and unused baseline")
+		}
+		state, err := json.Marshal(current)
+		if err != nil {
+			session.mu.Unlock()
+			return nil, err
+		}
+		fixture.Baselines[request.BaselineID] = visualProbeBaseline{Session: session, Core: core, Activity: activity,
+			Generation: session.resourceJoinGeneration, Occurrence: core.PhaseScenes.occurrence, Epoch: wire.sensorEpoch,
+			Current: *wire.current, Key: filter062Key, Domain: request.Domain, State: state}
+		metadata["baseline"] = current
+		session.mu.Unlock()
+		return metadata, nil
+	}
+	baseline, exists := fixture.Baselines[request.BaselineID]
+	if !exists || baseline.Key != filter062Key || baseline.Domain != request.Domain || baseline.Activity != activity ||
+		(visualProbePublicationGuard{Baseline: baseline, DeadlineUnixMilli: request.DeadlineUnixMilli}).validateStoryPublication(session, core) != nil {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("filter062 captured admission changed")
+	}
+	var captured filter062Snapshot
+	if err := visualProbeDecode(baseline.State, &captured); err != nil ||
+		!bytes.Equal(current.Holder, captured.Holder) || !bytes.Equal(current.Lifetime, captured.Lifetime) ||
+		!reflect.DeepEqual(current.Retained, captured.Retained) || !reflect.DeepEqual(current.Effective, captured.Effective) {
+		session.mu.Unlock()
+		return nil, fmt.Errorf("filter062 complete held player, holder or lifetime changed")
+	}
+	desired, err := filter062Desired(request, filter)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	after := current
+	after.Filter, err = json.Marshal(desired)
+	if err != nil {
+		session.mu.Unlock()
+		return nil, err
+	}
+	command := storySensorCommand{Role: 1, Registry: filter062Key.Key, Name: "of_cleared", Family: 33, State: desired,
+		PublicationGuard: &filter062Guard{Baseline: baseline, Before: current, After: after, Deadline: request.DeadlineUnixMilli}}
+	session.mu.Unlock()
+	metadata["before"], metadata["captured_original"], metadata["requested_filter"] = current, baseline.State, desired
+	metadata["qualification_only"] = request.Action == "setup"
+	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned", "request_sha256": fixture.RequestSHA, "request": request, "result": metadata})
+	ctx, cancel := visualProbeRequestContext(request)
+	defer cancel()
+	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, []storySensorCommand{command}); err != nil {
+		return metadata, err
+	}
+	session.mu.Lock()
+	defer session.mu.Unlock()
+	metadata["committed"] = core.MissionAuthority[filter062Key]
+	metadata["sensor_sequence_after"], metadata["response_context_after"] = wire.sensorSequence, wire.responseContext
+	if record, err := core.MissionAuthority[filter062Key].record(false); err == nil {
+		metadata["retained_record_bits"], metadata["retained_record_hex"] = record.Bits, hex.EncodeToString(record.Data)
+		metadata["record_limit"] = "Re-encoded authority only; original whole S05/native/UI evidence is independently required."
+	}
+	return metadata, nil
+}

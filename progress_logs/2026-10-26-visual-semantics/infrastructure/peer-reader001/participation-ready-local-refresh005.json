@@ -1,0 +1,47 @@
+{
+  "id": "participation-ready-local-refresh005",
+  "status": "partial-source-only; semantic Ready producer remains unresolved",
+  "source_id": "sym_d82bf9ea499862065f9ce6f1",
+  "owner_pointer": "presentation/inventory.json#/fields/168",
+  "prior_correction": "infrastructure/peer-reader001/participation-ready-precision-correction004.json",
+  "source_elf_sha256_from_existing_qualification": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "raw_spans": [
+    {
+      "label": "same-object update before report",
+      "start": "002aac1c",
+      "end_exclusive": "002aac38",
+      "raw_hex": "63a30000481bf3d563a300004bfff6f163a30000481bf2412c030000",
+      "sha256": "cfa7dfb9fdfbea6f58687d03700e501e89691e633d16e5397ab096f26decc2ca"
+    },
+    {
+      "label": "selected handle to local snapshot refresh",
+      "start": "002aa5c0",
+      "end_exclusive": "002aa600",
+      "raw_hex": "e86100782c2300004182002430610078480047f12c0300004182001463630000e88100784bfff9514800001063630000388000004bfff94138600000987b0e44",
+      "sha256": "7ed59e4644dc874baf8be55184e887b91d5e22e64877eccc8c1a4d2b04526c35"
+    },
+    {
+      "label": "refresh only on changed handle",
+      "start": "002a9f44",
+      "end_exclusive": "002a9f70",
+      "raw_hex": "607d0000609e00002cbe0000e87d04507c3e1800418203b8fbdd0450418601d4307d045048004eb5607f0000",
+      "sha256": "f124a80b0614db0914d7170bf9278dff117d6d6de77a0ea66681ec5bab64aaa0"
+    },
+    {
+      "label": "exact selected-byte initialization",
+      "start": "002aa090",
+      "end_exclusive": "002aa0a0",
+      "raw_hex": "889f2dc8989d0860887f2dc9987d0861",
+      "sha256": "c97080b03ae28f12a1370f509d6474793534f1be6b142bef1da2f35343806885"
+    }
+  ],
+  "qualified_edges": [
+    "002aac28 calls002aa318 with the same r29 object whose local snapshot+458 is later compared and sent as C02be by002aac7c..b8.",
+    "002aa318 retains that object in r27. Its002aa5dc/e4 branch passes the selected-handle candidate to002a9f34, or passes zero in the alternate branch.",
+    "002a9f34 stores a changed nonzero handle at local object+450 and copies selected source+29c0 into local snapshot+458. If the handle equals the cached handle, it branches directly to002aa310 without this initialization copy.",
+    "002aa098/9c is the exact selected+2dc9 to local+861 byte copy within that changed-handle initialization. This establishes initialization/copy provenance, not an event predicate that independently sets the reported byte."
+  ],
+  "remaining_gap": "The original value-producing event/condition for the local report byte remains missing. No semantic Ready, loading, dirty-bit, toggle, widget or independent Boolean-domain conclusion follows from these snapshot copies. Numeric-offset gate candidates in003 remain unqualified as corrected by004.",
+  "owner_status_names_and_ledgers_unchanged": true,
+  "new_execution_or_runtime": false
+}

@@ -1,0 +1,53 @@
+{
+  "id": "f12-incident-api-consumer097",
+  "case_id": "identity::identity.sensor.level",
+  "source_id": "sym_42106f13fb8a958a6c0fedf0",
+  "scope": "One exact indirect getter use and its typed context downstream consumers. This closes static use of the exported full-state API, not LevelMetric scalar use or visible effect.",
+  "chain": [
+    "004699e0..fc resolves the089 incident-child allocation handle and registers it through001ca620 at contextindex1.001ca620 stores the supplied handle in context handle array01a20720; do not substitute the wrapper/container pointer.",
+    "001ca6f4 selects an incident service context via current thread selector/0026b38c, uses overridepointer array01a20734 when present, otherwise resolves the registered handle through00115db8 and dereferences its pointer cell. Index1 registration supplies an exact source route to the089 childinterface013ecee8. Other runtime contexts remain separately qualified.",
+    "Constructor00270d5c copies the exact supplied8B key tocontext+4, calls incident service slots2c/30/34, and stores the returned pointers atcontext+c/+10/+14.",
+    "At00270dd4..df0, service slot30 invokes the already-qualified013ecee8+30\u2192OPD0185df78\u2192005ae46c full-state getter and stores its result atcontext+10. This is a real static indirect call absent from the direct005ae46c call census.",
+    "The constructor is installed under explicit context vtable013e7110 at each of its five directed callers. Its slot8\u2192OPD01850848\u219200270e1c returnscontext+10, exactly the selected full F12 state. Slot0 returnskey+4,slot4 returns+c,slotc returns+14.",
+    "Four event-building callers00cb7c50/00cb7e18/00cb8124/00cb820c pass this typed context directly to0026bea0. Its full-state slot8 read0026c020 extracts only+a/+b/+c at0026c030..44 into event metadata+20/+21/+22. It does not copy or read scalar+34 on this exact path.",
+    "The fifth caller005afa4c passes the same typed context to previously bounded five-kind predicate evaluator0026a00c. This does not create a new scalar consumer or a reason to repeat that whole evaluator source audit."
+  ],
+  "direct_constructor_calls": [
+    "005afa4c",
+    "00cb7c50",
+    "00cb7e18",
+    "00cb8124",
+    "00cb820c"
+  ],
+  "context_distinctions": [
+    "The incident service index used by001ca6f4 is not automatically the ActivityClientWorldState caller-context scalar Q of095. No equality of numeric indices is inferred.",
+    "005ae46c builds the key-to-player context independently; its exact selected F12 buffer still follows093 P/Q conditions. The existence of a service caller does not establish that received authority LevelMetric is selected.",
+    "009 generic incident serializer remains unjoined to this typed context: these four paths copy finite Core metadata, not whole F12 state. No full-state/serializer alias is promoted."
+  ],
+  "result": "Exported full-state getter use is source-qualified through one exact typed service route. Its recovered downstream operations still omit the LevelMetric scalar. Do not run another observation merely to prove this source-bound pointer call or reinterpret zero hits as unusedness.",
+  "next_productive_prerequisite": "Use the existing089 natural owner read when available to bind actual selected storage. Further CPU work must identify a different scalar+34 semantic operation or an exact typed generic-serializer caller. Do not repeat the now-closed wrapper registration or Core extraction family; no peer-only claim or solo field trial follows.",
+  "proof": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/incident-api-spans097.json",
+    "sha256": "9ea8c6d614923c4a19974c74fb27c8c210dd0e357f0d945e28b89c1163a93ad8"
+  },
+  "prior_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/incident-receiver-source089.json",
+      "sha256": "6f7fffb1c7776305d60372721fec13c6ec4b70d0fdc5c8aea89a7a3d9d7343f9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/full-state-consumer-boundary091.json",
+      "sha256": "21c3166bd097f7193f311637525b51aa96fbea99eae1fb2459a641e23d645a8e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/activity-context-registration095.json",
+      "sha256": "0d07fd8580f339fcfef94ea74fbc7d3979678a269b31dcddb26a420656c50f30"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/context-serialization-source009.json",
+      "sha256": "02561a6d24df679ef8950d01086fa5e6eccfb5077305aaa66dbdb1a1af86169f"
+    }
+  ],
+  "preserved": "Current producer correction007/008, pending final consumer/grade, whole-state/child copy and separate Team/World scopes unchanged.",
+  "operations": "CPU-only local canonical ELF reads. No new boot, trace attach, GPU/Go/project lease or owner/root metadata edits."
+}

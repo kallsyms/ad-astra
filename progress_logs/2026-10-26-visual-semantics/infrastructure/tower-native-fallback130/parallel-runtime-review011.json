@@ -1,0 +1,85 @@
+{
+  "id": "normal005-parallel-fallback-runtime011",
+  "time_unix": 1793535138.703849,
+  "binary_sha256": "5123464230530cf45df5913f562f3d190eb784e0502f1c8eb4da2137fd79a34c",
+  "source_manifest_sha256": "feef6494cea58a80c7f741363d1358d212068287bc2580e01bf1886a1b1907cb",
+  "remote_root": "/home/nickgregory/d1-visual-semantics-20261026/presentation/name160-resource6-047",
+  "private_wire_prefix": {
+    "path": "evidence/server/infra-normal005-prefix011.private.jsonl",
+    "bytes": 714494,
+    "sha256": "896870723d67090bf8ee2c6cacc5ba766e6d35c6656cd28e42d74f4996ad468e"
+  },
+  "result": "Two near-simultaneous native self-host profiles now retain separate successful one-player Tower rooms.",
+  "actual": [
+    {
+      "connection": 2,
+      "client": "172.30.251.20:50190",
+      "C03_frame": 298,
+      "S04_frame": 299,
+      "profile": 3,
+      "profile_hardware_matches_own": true,
+      "profile_echo_exact": true,
+      "service_tokens_match": true,
+      "result": 0,
+      "Current": 24,
+      "slots": {
+        "0": "4000000007bad13f"
+      },
+      "masks": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "connection": 3,
+      "client": "172.30.251.21:42240",
+      "C03_frame": 303,
+      "S04_frame": 304,
+      "profile": 3,
+      "profile_hardware_matches_own": true,
+      "profile_echo_exact": true,
+      "service_tokens_match": true,
+      "result": 0,
+      "Current": 24,
+      "slots": {
+        "0": "4000000107bad13f"
+      },
+      "masks": [
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "C03_delta_seconds": 0.01985788345336914,
+  "fallback_split_log": [
+    "time=2026-11-01T12:01:17.191Z level=INFO msg=\"native Tower host fallback retained\" session=activity-e2b5e689-3cb6-431b-86a4-6d4286af123e main=main-34b515aa-45d6-4c4e-96fc-b208f0ac53de"
+  ],
+  "scope": [
+    "C03/S04 and S0b decoded completely with zero padding; retained S0b sparse fields merged.",
+    "C15 Current tuple only; remaining C15 tail is not claimed decoded.",
+    "Separate one-player rooms are expected for these native 3/self inputs; no simultaneous shared-mesh success.",
+    "Sequential valid-guest post-build verification remains pending.",
+    "Presentation exclusively owns all controls; this reader sent no client/server inputs.",
+    "No inventory, coverage, source denominator or master change."
+  ],
+  "reproducer_history": "Initial saved reproducer shallowly replaced a sparse nested profile; corrected recursive profile merge exactly reproduces the original independently retained result. Initial script/result retained; no profile or room conclusion changed.",
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/phase1-runtime011.json",
+      "bytes": 8730,
+      "sha256": "73f150418605afb2dff6df1909667f3c6ea55f2bbb9c6a4196e3bf40ec8b63b5"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/phase1-reproduced012.json",
+      "bytes": 10135,
+      "sha256": "8c030dc69878d85eab608363c017df208b1af7b4ac209468ce9effb046b94bfd"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/tower-native-fallback130/decode-runtime011.py",
+      "bytes": 7577,
+      "sha256": "45e59e78a7b1f69db4a3f46e944410cf7573325a9b9806e745ddd05781fbce07"
+    }
+  ]
+}

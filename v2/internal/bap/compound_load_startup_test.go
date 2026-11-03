@@ -70,8 +70,8 @@ func TestCompoundLoadRetainsNewerMovieIncident(t *testing.T) {
 			published := core.MissionAuthority[first].(CinematicSensorState)
 			frozen := core.guardianObservedState(first).(CinematicSensorState)
 			s.mu.Unlock()
-			if published.Phase != CinematicIdle || frozen.Phase != CinematicPlaying {
-				t.Fatal("preparation replaced published authority", published.Phase, frozen.Phase)
+			if published.Revision != cinematicInitialRevision || frozen.Revision != cinematicStartRevision {
+				t.Fatal("preparation replaced published authority", published.Revision, frozen.Revision)
 			}
 			// A partial transport prefix can legitimately produce these one-shot
 			// client observations before the whole compound write completes.
@@ -109,7 +109,7 @@ func TestCompoundLoadRetainsNewerMovieIncident(t *testing.T) {
 					t.Fatal("newer incident did not drain", ctx.Err())
 				}
 			}
-			var firstPhases, secondPhases []CinematicPhase
+			var firstPhases, secondPhases []CinematicRevision
 			for i, batch := range batches {
 				for _, row := range feedbackBatchRows(t, batch) {
 					if row.RowKind != SASensorAuthUpdate {
@@ -125,12 +125,12 @@ func TestCompoundLoadRetainsNewerMovieIncident(t *testing.T) {
 							t.Fatal(err)
 						}
 						if record.Key == first {
-							firstPhases = append(firstPhases, movie.Phase)
+							firstPhases = append(firstPhases, movie.Revision)
 							if i == 0 && movie.Unknown00 != frozen.Unknown00 {
 								t.Fatal("prepared activation changed")
 							}
 						} else {
-							secondPhases = append(secondPhases, movie.Phase)
+							secondPhases = append(secondPhases, movie.Revision)
 							if i < 2 {
 								t.Fatal("successor overtook retirement receipt")
 							}
@@ -138,7 +138,7 @@ func TestCompoundLoadRetainsNewerMovieIncident(t *testing.T) {
 					}
 				}
 			}
-			if len(firstPhases) != 2 || firstPhases[0] != CinematicPlaying || firstPhases[1] != CinematicRetired || len(secondPhases) != 1 || secondPhases[0] != CinematicPlaying {
+			if len(firstPhases) != 2 || firstPhases[0] != cinematicStartRevision || firstPhases[1] != cinematicClearRevision || len(secondPhases) != 1 || secondPhases[0] != cinematicStartRevision {
 				t.Fatal("incorrect movie chronology", firstPhases, secondPhases)
 			}
 			if len(written) != 0 || core.MissionPublishing || core.Publication.loadPending() {
@@ -165,7 +165,7 @@ func TestCompoundLoadFailureFreezesWholeBurst(t *testing.T) {
 	pending := core.MissionPublishing && !core.Publication.prepared.startup.written.Load()
 	published := core.MissionAuthority[first].(CinematicSensorState)
 	s.mu.Unlock()
-	if !pending || published.Phase != CinematicIdle || len(written) != 0 {
+	if !pending || published.Revision != cinematicInitialRevision || len(written) != 0 {
 		t.Fatal("partial failed write committed startup")
 	}
 	conn.fail = false
@@ -270,7 +270,7 @@ func TestCompoundLoadMovieLineageSurvivesReplacement(t *testing.T) {
 			if err := finishStoryBatch(old, compound); !errors.Is(err, io.ErrClosedPipe) {
 				t.Fatal(err)
 			}
-			if core.MissionAuthority[first].(CinematicSensorState).Phase != CinematicIdle {
+			if core.MissionAuthority[first].(CinematicSensorState).Revision != cinematicInitialRevision {
 				t.Fatal("partial prefix advanced published baseline")
 			}
 			for i, incident := range []uint16{IncidentCinematicStarted, event} {
@@ -284,11 +284,11 @@ func TestCompoundLoadMovieLineageSurvivesReplacement(t *testing.T) {
 			old.mu.Unlock()
 			replacement, nextReq := admitGeneratedMissionForTest(t, main, "replacement", guardianActivity)
 			core = replacement.selectedCore
-			want := CinematicStopping
+			want := cinematicStopRevision
 			if event == IncidentCinematicRetired {
-				want = CinematicRetired
+				want = cinematicClearRevision
 			}
-			if core.MissionAuthority[first].(CinematicSensorState).Phase != CinematicIdle || core.guardianObservedState(first).(CinematicSensorState).Phase != want || core.Load.GoalPhase != 3 {
+			if core.MissionAuthority[first].(CinematicSensorState).Revision != cinematicInitialRevision || core.guardianObservedState(first).(CinematicSensorState).Revision != want || core.Load.GoalPhase != 3 {
 				t.Fatal("replacement lost published baseline or unreceived intent")
 			}
 			baseline, err := replacement.publishSelectedAccountCore(nextReq)
@@ -317,7 +317,7 @@ func TestCompoundLoadMovieLineageSurvivesReplacement(t *testing.T) {
 						continue
 					}
 					movie, err := readCinematicSensorRecord(record.initialSensorRecord)
-					if err != nil || movie.Phase != want {
+					if err != nil || movie.Revision != want {
 						t.Fatal("replacement cinematic intent", movie, err)
 					}
 					if event == IncidentCinematicEnded && movie.Unknown00 != activation {

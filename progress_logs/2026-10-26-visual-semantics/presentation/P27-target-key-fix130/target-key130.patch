@@ -1,0 +1,213 @@
+--- a/v2/internal/bap/public_peer_details.go
++++ b/v2/internal/bap/public_peer_details.go
+@@ -29,16 +29,19 @@
+ 	requester, subject                     *Session
+ 	requesterAccount, subjectAccount       string
+ 	requesterCharacter, subjectCharacter   string
++	subjectCharacterKey                    uint64
+ 	requesterGeneration, subjectGeneration uint64
+ 	room                                   *towerInstance
+ 	requesterMember, subjectMember         peerDetailsMember
+ }
+ 
+ type peerDetailsSubscription struct {
+-	account uint64
+-	scope   peerDetailsScope
+-	active  atomic.Bool
+-	last    []byte // minimized source roster, protected by peerDetailsSendMu
++	account              uint64
++	characterKey         uint64
++	previousCharacterKey uint64
++	scope                peerDetailsScope
++	active               atomic.Bool
++	last                 []byte // minimized source roster, protected by peerDetailsSendMu
+ }
+ 
+ // Inactive entries retain their sequence history. The cap includes withdrawals
+@@ -122,6 +125,14 @@
+ 	if !ok || sk != key || requester.server.Registry != subject.server.Registry {
+ 		return scope, false
+ 	}
++	character, err := subject.server.Store.Character(ctx, sc)
++	if err != nil || character.AccountID != sa {
++		return scope, false
++	}
++	characterKey, err := parseHexUint64(character.RuntimeKeyHex)
++	if err != nil || characterKey == 0 {
++		return scope, false
++	}
+ 	r := requester.server.Registry
+ 	r.mu.RLock()
+ 	registered := r.sessions[requester.id] == requester && r.sessions[subject.id] == subject
+@@ -136,7 +147,8 @@
+ 		return scope, false
+ 	}
+ 	scope = peerDetailsScope{requester: requester, subject: subject, requesterAccount: ra, subjectAccount: sa,
+-		requesterCharacter: rc, subjectCharacter: sc, requesterGeneration: rg, subjectGeneration: sg}
++		requesterCharacter: rc, subjectCharacter: sc, subjectCharacterKey: characterKey,
++		requesterGeneration: rg, subjectGeneration: sg}
+ 	if requester == subject {
+ 		return scope, true
+ 	}
+@@ -280,24 +292,28 @@
+ 	account := sub.account
+ 	target := uint64(0)
+ 	receipt := &peerDetailsPublication{subscription: sub, withdrawal: roster == nil}
+-	children := []ResourceChild{{Token: BAP7BTokenPlayerDetails, Key: account}}
++	children := []ResourceChild{{Token: BAP7BTokenPlayerDetails, Key: sub.characterKey}}
+ 	if roster != nil {
+-		target = account
++		target = sub.characterKey
+ 		var err error
+ 		receipt.source, err = detailsRosterBytes(*roster)
+ 		if err != nil {
+ 			return false, err
+ 		}
+-		body, err := (bapwire.ResourcePlayerDetails{Unknown00: &account, Roster: roster}).Marshal()
++		body, err := (bapwire.ResourcePlayerDetails{Unknown00: &target, Roster: roster}).Marshal()
+ 		if err != nil {
+ 			return false, err
+ 		}
+ 		children[0].Body = body
++		if sub.previousCharacterKey != 0 && sub.previousCharacterKey != target {
++			children = append([]ResourceChild{{Token: BAP7BTokenPlayerDetails, Key: sub.previousCharacterKey}}, children...)
++		}
+ 	}
+ 	link := (bapwire.ResourceDetailsLink{Unknown00: &account, TargetKey: target}).Marshal()
+ 	children = append([]ResourceChild{{Token: BAP7BTokenDetailsLink, Key: account, Body: link}}, children...)
+-	// Account-scoped row keys are server policy, as for resource7; no retail
+-	// identity/default/key-domain claim is made for the neutral Unknown00 word.
++	// The parent/link remain account-keyed. Native 007a69d4 reuses TargetKey to
++	// look up compact resource2/slot1, whose row key is the selected character.
++	// Details use that same key; the leading Unknown00 values remain policy.
+ 	list := ResourceList{Parents: []ResourceParent{{Type: ResourceParentDetails, Key: account, Flags: 1, Children: children}}}
+ 	messages, err := s.ownedResourceMessages(ctx, list)
+ 	if err != nil {
+@@ -343,9 +359,14 @@
+ 		previous.active.Store(false)
+ 	}
+ 	sub := &peerDetailsSubscription{account: request.ParentKey}
++	if previous != nil {
++		sub.characterKey = previous.characterKey
++		sub.previousCharacterKey = previous.characterKey
++	}
+ 	if subject := s.detailsSubject(ctx, request.ParentKey); subject != nil {
+ 		if scope, ok := capturePeerDetailsScope(ctx, s, subject, request.ParentKey); ok {
+ 			sub.scope = scope
++			sub.characterKey = scope.subjectCharacterKey
+ 			sub.active.Store(true)
+ 		}
+ 	}
+--- a/v2/internal/bap/public_peer_details_test.go
++++ b/v2/internal/bap/public_peer_details_test.go
+@@ -104,7 +104,7 @@
+ 
+ func detailsName(t *testing.T, parent ResourceParent) string {
+ 	t.Helper()
+-	if len(parent.Children) != 2 || parent.Children[0].Token != BAP7BTokenDetailsLink || parent.Children[1].Token != BAP7BTokenPlayerDetails {
++	if len(parent.Children) < 2 || len(parent.Children) > 3 || parent.Children[0].Token != BAP7BTokenDetailsLink || parent.Children[len(parent.Children)-1].Token != BAP7BTokenPlayerDetails {
+ 		t.Fatal("unexpected details children", parent.Children)
+ 	}
+ 	link, err := schemaFieldSpans(parent.Children[0].Body, 0x808018dc)
+@@ -112,18 +112,22 @@
+ 		t.Fatal("link schema", link, err)
+ 	}
+ 	if link[1].Value == 0 {
+-		if len(parent.Children[1].Body) != 0 {
++		if len(parent.Children[len(parent.Children)-1].Body) != 0 {
+ 			t.Fatal("withdrawal carried a roster")
+ 		}
+ 		return ""
+ 	}
+-	if link[1].Value != parent.Key || parent.Children[1].Key != parent.Key {
+-		t.Fatal("server account-scoped details policy changed")
+-	}
+-	body := parent.Children[1].Body
++	details := parent.Children[len(parent.Children)-1]
++	if link[1].Value != details.Key || details.Key == parent.Key {
++		t.Fatal("details target must match the distinct compact character row")
++	}
++	body := details.Body
+ 	fields, err := schemaFieldSpans(body, 0x8080188a)
+ 	if err != nil || len(fields) != 2 || !fields[1].Present {
+ 		t.Fatal("details schema", fields, err)
++	}
++	if !fields[0].Present || fields[0].Value != details.Key {
++		t.Fatal("details leading key does not match its character row")
+ 	}
+ 	r := newBubbleReader(body)
+ 	r.Position = fields[1].Start + 1
+@@ -198,6 +202,46 @@
+ 	}
+ 	if len(trial.requester.publicResources) != 0 {
+ 		t.Fatal("remote details contaminated own public resource cache")
++	}
++}
++
++func TestPeerDetailsTargetMatchesCompactCharacterLookup(t *testing.T) {
++	trial := newPeerDetailsTrial(t)
++	done := startDetailsSubscription(trial)
++	parent := finishDetailsBatch(t, trial, nextDetailsBatch(t, trial))
++	if err := <-done; err != nil || detailsName(t, parent) != "details-subject" {
++		t.Fatal("details publication", err)
++	}
++	_, character, err := trial.subject.accountProjectionState(trial.ctx)
++	if err != nil {
++		t.Fatal(err)
++	}
++	resources, err := BuildCharacterSessionResources(trial.ctx, trial.subject.server.Store, character.ID, CharacterSessionState{ActivityIndex: 1})
++	if err != nil {
++		t.Fatal(err)
++	}
++	link, err := schemaFieldSpans(parent.Children[0].Body, 0x808018dc)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var compact *ResourceChild
++	for _, candidate := range resources.Parents {
++		if candidate.Type != ResourceParentCompactActivity || candidate.Key != parent.Key {
++			continue
++		}
++		for _, child := range candidate.Children {
++			if child.Token == BAP7BTokenCompactActivity {
++				copy := child
++				compact = &copy
++			}
++		}
++	}
++	if compact == nil || compact.Key == parent.Key || link[1].Value != compact.Key || parent.Children[1].Key != compact.Key {
++		t.Fatal("resource6 target does not resolve the ordinary resource2 compact character row")
++	}
++	fields, err := schemaFieldSpans(compact.Body, 0x80801810)
++	if err != nil || !fields[0].Present || fields[0].Value != compact.Key || !fields[1].Present || fields[1].Value != 0x8001 {
++		t.Fatal("independent compact key/activity fields", fields, err)
+ 	}
+ }
+ 
+@@ -330,12 +374,25 @@
+ 	if err := <-done; err != nil {
+ 		t.Fatal(err)
+ 	}
+-	if detailsName(t, finishDetailsBatch(t, trial, nextDetailsBatch(t, trial))) != "" {
++	withdrawal := finishDetailsBatch(t, trial, nextDetailsBatch(t, trial))
++	oldKey, err := parseHexUint64(before.RuntimeKeyHex)
++	if err != nil || withdrawal.Children[1].Key != oldKey || detailsName(t, withdrawal) != "" {
+ 		t.Fatal("selection did not withdraw old details")
+ 	}
+ 	// Remaining ordinary inventory/status output belongs to the subject's queue.
+ 	if err := <-selected; err != nil {
+ 		t.Fatal(err)
++	}
++	replaced := startDetailsSubscription(trial)
++	replacement := finishDetailsBatch(t, trial, nextDetailsBatch(t, trial))
++	if err := <-replaced; err != nil {
++		t.Fatal(err)
++	}
++	if len(replacement.Children) != 3 || replacement.Children[1].Key != oldKey || len(replacement.Children[1].Body) != 0 || replacement.Children[2].Key != key {
++		t.Fatal("new character details did not retire the old child key")
++	}
++	if detailsName(t, replacement) == "" {
++		t.Fatal("new character details unavailable")
+ 	}
+ }
+ 

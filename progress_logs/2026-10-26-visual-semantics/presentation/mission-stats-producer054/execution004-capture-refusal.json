@@ -1,0 +1,22 @@
+{
+  "base": "/tmp/d1-presentation-resource-details032/production073",
+  "argv": [
+    "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-mission-stats054/overlay004.json",
+    "./v2/internal/bap",
+    "-run",
+    "^TestMissionStatsSource054$",
+    "-count=1",
+    "-v"
+  ],
+  "started": 1793522416.576503,
+  "finished": 1793522462.3868873,
+  "returncode": 1,
+  "overlay_sha256": "97eb1772aaa5ee0fcbbd958fb5279c20be25d0736287cb6520713b67ab196847",
+  "stdout": "=== RUN   TestMissionStatsSource054\n2026/11/01 08:41:00 INFO mission instance created instance_id=warmind-78b74c9410c66624ca5de33ee075be6a owner=rpcn-1ab12a2ce41c2f4c4ffc9f6c0b8c0b9f/character-200000000ef38648\n    mission_stats_source054_test.go:197: whole-write retry must drain without adding a death cipher: message authentication failed\n--- FAIL: TestMissionStatsSource054 (1.39s)\nFAIL\nFAIL\tgithub.com/kallsyms/ad-astra/v2/internal/bap\t1.786s\nFAIL\n",
+  "scope": "Exact sealed production073; only isolated witness test added. No production source overlay or serving claim."
+}

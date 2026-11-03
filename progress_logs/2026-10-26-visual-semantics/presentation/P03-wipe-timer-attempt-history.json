@@ -1,0 +1,47 @@
+{
+  "canonical_case_id": "presentation::HardWipeState.Timer",
+  "source_ids": [
+    "sym_3c5bd3feb694f804fc54e04c"
+  ],
+  "serving_binary_sha256": "b36536a717efcbf1c30bacc4b65877854352e1e40ae739f35a2476a0079d6233",
+  "source_manifest": "P03-wipe-timer-build007.json",
+  "fixture_source_sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab",
+  "preparation": "Disclosed exact-owner copied 30s reset policy; initial F34 Running=true, Rate=0, Remaining=20; cached total4 held. Real enemy death, approach fraction refresh only, no completion/reward claim.",
+  "version": 1,
+  "recorded_utc": "2026-10-28T12:47:42.135050+00:00",
+  "attempts": [
+    {
+      "id": "P03-wipe-timer-runtime001",
+      "result": "zero_treatment",
+      "closure": "P03-wipe-timer-runtime001-closure.json",
+      "detail": "First native/cache2s qualified. Capture was18.095s after actual initial packet and correctly refused capture-age50ticks. No publish. Ordinary30.004s reset observed. Same-life recovery watcher saw no countdown;0m walk, unchanged Start UI and stopped gameplay traffic.",
+      "timing": "P03-wipe-timer-first-capture-timing001.json"
+    },
+    {
+      "id": "P03-wipe-timer-runtime002",
+      "result": "native_cache_partial_no_B_image",
+      "closure": "P03-wipe-timer-runtime002-closure.json",
+      "detail": "Timely captured native20\u219210\u2192explicit20; cache2\u21921. Held-camera check caught normal5\u21921 death transition before B original. Known-written B restored once. Actual A/restored originals0:02. No visual causal/ABA claim. Initial early0m walk was later qualified by actual Character UI response and2.012m settled native movement."
+    },
+    {
+      "id": "P03-wipe-timer-runtime003",
+      "result": "verified_causal_scoped_forward",
+      "closure": "P03-wipe-timer-runtime003-closure.json",
+      "manifest": "P03-wipe-timer-manifest003.json",
+      "evidence": "P03-wipe-timer-result003.json",
+      "detail": "Stricter existing wait requires observed death camera1 before capture, all owner/schema/timer/capture-age/writer guards unchanged. Three offline readiness paths passed. Captureage14ticks. Native/cache20/2\u219210/1\u219220/2 and A0:02\u2192B0:01 originals. A2 original black/unreadable, cause unqualified. No visual restoration/fullABA. Final run; no further runtime.",
+      "root_review": 191,
+      "review_evidence": "P03-wipe-timer-root-independent-review003.json"
+    }
+  ],
+  "method_findings": [
+    "Actor construction can precede usable input: qualify actual gameplay response and settled movement rather than inferring stall from a short first-frame walk.",
+    "Prearm before Ghost/enemy exposure; final route OCR is an evidence-quality gate. A directly readable Secure the Refinery original qualified setup without replaying the interaction.",
+    "Death camera5\u21921 is ordinary; wait for the observed stable mode1 before capture while preserving the \u22645s capture margin.",
+    "Private baseline ID is immutable and pins epoch/checkpoint serial. Same-server recapture after reset is intentionally unavailable; no baseline deletion/guard bypass was used.",
+    "Re-encoded committed receipt payloads require independent raw S05 joins. The final two written records match original contexts137/138 byte-exactly.",
+    "Retain the black A2 original and make no cause, immediate visual restoration or fullABA claim."
+  ],
+  "runtime": "All owned games/servers/helpers stopped. Original profile configuration, launchers, baseline DB/binary and normal235 endpoint restored; shared236 untouched; row4/RPCN4 returned explicitly to identity.",
+  "root_acceptance_scope": "Root 191: In the prepared solo Lair Guardian Down / Waiting to Revive holder, changing only RemainingTicks from 20 to 10 changes the visible timer from 0:02 to 0:01. Native authority/cache restore to 20/2; the A2 original is black, so visual restoration and full A/B/A are not established."
+}

@@ -1,0 +1,134 @@
+{
+  "case_id": "environment::ENV.FIELD.ActivityGlobalDefinition.GameplayClockInitiallyPaused",
+  "source_id": "sym_af90cb1aba720305ea98a7c8",
+  "status": "source_boundary_qualified_pending_root_scope_review",
+  "new_native_runtime": false,
+  "new_visual_experiments": 0,
+  "proposal": "GameplayClockInitiallyPaused selects whether a fresh primary gameplay clock origin is committed at its first scene write or deferred until its first committed Playing publication. It is a constructor/startup policy; true initially leaves the clock unstarted rather than setting gameplayClockState.paused=true.",
+  "source_paths": [
+    "activity_global_definition.go115-121 ordinary category defaults",
+    "selected_account_sensor_admission.go: admissionScoreboard seeds zero/own-world reference for fresh deferred clocks",
+    "selected_account_core.go410-445 startClock predicate and whole-scene missionPublicationReceipt",
+    "activity_startup_publication.go: prepareStartupLifetimeWithRoster derives startsGameplay only for first Playing when policy true",
+    "mission_publication_stages.go: responseWithWorldState creates the candidate at final reserved sequence",
+    "story_delivery.go/server.go: validate exact core/generation/world and commit only after complete transport write"
+  ],
+  "fixture": {
+    "kind": "Private offline definition input, no client or real Director entry",
+    "template": "Unmodified Restoration activity definition copied under one synthetic Patrol-category selection0xf0320001. The category is held across both cases and prevents the normal Story policy override from forcing true.",
+    "changed_member": "Global.GameplayClockInitiallyPaused false versus true only",
+    "synthetic_world": 700,
+    "synthetic_character": 901,
+    "resumed": false,
+    "primary": true,
+    "deterministic_clock": "Real restoreSensorClock with fixed future2099 At suppresses automatic wall-time advancement; explicit logical floors100 for scene,1000 for Playing,1300 for sample.",
+    "clock_origin_not_wall_time": true,
+    "production_flags_added": false,
+    "production_source_mutated": false
+  },
+  "execution": {
+    "implementation": "Real admitSelectedAccountCore, publishSelectedAccountCore, prepareStartupLifetimeStage, responseWithGameplayClock, gameplayStatusResponse and writeMessages; no copied writer/clock implementation.",
+    "production_stage": "/tmp/d1-general-vault-take001/combined-source003 with existing current production16-entry overlay plus this one _test.go",
+    "current_source_hashes": {
+      "v2/internal/bap/activity_global_definition.go": "f44bb7f49422aee6e8aca7d2eca567dcad6b473d68110a1b790bdb8796af2a99",
+      "v2/internal/bap/activity_definitions.go": "eb183384517376d63d693170c11a593b167caed8c4e94f12730d5279d537284f",
+      "v2/internal/bap/selected_account_core.go": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b",
+      "v2/internal/bap/activity_startup_publication.go": "e1a6f5bc41df467dee2330277a0cd9ee031a3d7ad46d33b25b4400d510706d52",
+      "v2/internal/bap/selected_account_sensor_admission.go": "8c57399e2e5f2ad843fb4274c28f19955992754ba671fc9a80c9a995ef00a5f9",
+      "v2/internal/bap/activity_gameplay_clock.go": "4b0166692367408d3787e9564316c0705a1e45f41fdddc30c0737faa20810f6e",
+      "v2/internal/bap/mission_publication_stages.go": "7ee476e57f0377a096ec481eccc2ebe3ecd8fb70487198d0aa60951a15bc00ef",
+      "v2/internal/bap/mission_world_publication.go": "f296839377efa9cebfc06982fdf60127d54902137e5efbd9611dcbf5096d97c8",
+      "v2/internal/bap/story_delivery.go": "28c132188e2137101774e3a187079c87e94be13e6ff24e0c492b05b0cb15bed2",
+      "v2/internal/bap/activity_scoreboard.go": "3d8124230f4f11381ad47ed9e98143227d20f791554ee6bb30477b43b2b4b60c",
+      "v2/internal/bap/server.go": "8fca17f8360658f92c77286e516a1e81ad9d318386e1a5b8c2b9cd157269ed57"
+    },
+    "source_match": "All11 listed effective production source hashes match current workspace exactly, including normal server writer without the older private WorldTime finalizer.",
+    "command": "GOMAXPROCS=2 go test -p2 -overlay own-overlay ./v2/internal/bap -run exact4methods -count1 -v -timeout90s",
+    "passed_methods": [
+      "TestVisualGameplayInitiallyPaused032",
+      "TestGameplayClockPublicationRequiresSuccessfulOwnedWrite",
+      "TestGameplayClockManagerPauseResumeOrdersReceipts",
+      "TestSelectedAccountSensorAdmissionRetainsResumedScoreboard"
+    ],
+    "tested_duration_seconds": 1.773,
+    "initial_fixture_failure": "Earlier isolated pass looked up F16 directly in MissionAuthority before typed baseline retention. It refused offline; corrected to real storyBaselineAuthorities. No native run or field result used that failure."
+  },
+  "result": {
+    "false": {
+      "scene_origin": 102,
+      "first_Playing_origin": 102,
+      "final_sequence": 1301,
+      "final_F15_ticks": 1199
+    },
+    "true": {
+      "scene_unstarted": true,
+      "Playing_prepared_unstarted": true,
+      "failed_Playing_unstarted": true,
+      "successful_Playing_origin": 1001,
+      "final_sequence": 1301,
+      "final_F15_ticks": 300
+    },
+    "half_write_failures_do_not_commit": true,
+    "successful_writes_commit_same_synthetic_world": true,
+    "scene_F15_full_records_identical_across_policy": true,
+    "final_F15_only_clock_sparse41bits": true,
+    "resumed_board_and_same_world_reset_pause_resume_origin_guards": "Passed unchanged existing focused controls; true initial policy does not license resetting a retained cumulative world clock."
+  },
+  "native_decode": {
+    "source": "gameplay-initial-pause032/native-decode032.json",
+    "records": 6,
+    "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "method": "Independently parse complete17-byte selected response, full typed S05 header/ordered records/tail, then native ELF808008d0 descriptors. All6 F15 records consume exact1565/1662/41 bits with zero padding; sparse WorldID omission retains700.",
+    "distinction": "admission_prepared is actual constructor serialization only; scene_committed and sample_committed are post-writer payloads after successful complete transport writes. Native descriptors are offline, not new live guest observations."
+  },
+  "prior_visible_consumer_join": {
+    "reviews": [
+      169,
+      278,
+      286
+    ],
+    "refs": [
+      "presentation/P11-scoreboard-time-source-review001.json",
+      "presentation/P11-clock-evidence001.json",
+      "environment/world-clock-interval-result026.json",
+      "environment/world-reference-partial-result029.json"
+    ],
+    "established": "Qualified Summary Results TIME conversion uses the referenced eligible native world interval and current F15 ticks.",
+    "inference": "At held100ms, these decoded samples would map to floor1199/10=119 seconds(1:59) and floor300/10=30 seconds(0:30) in that qualified Results consumer.",
+    "new_images_or_readouts_claimed": false
+  },
+  "limits": [
+    "No new original image or GPU contrast; source-policy execution is joined to prior qualified TIME consumer evidence.",
+    "The fixture supplies a typed first Playing transition from the real admitted roster baseline; it does not execute live Ready/Started feedback or the complete outer activity scheduler. Transport is the existing partial-write test connection through real writeMessages, not a live BAP peer.",
+    "Synthetic counterfactual definition held across both Boolean cases; not a legal retail Director variant or ordinary Restoration false-policy claim.",
+    "Fresh primary, non-resumed case only. Duplicate joins, guest streams, world replacement and other policies are separate, with resumed/reset controls retained.",
+    "Initial pause means no committed gameplay origin yet. This is distinct from the later gameplayClockState.paused segment flag and does not pause native scene simulation.",
+    "No wall-time/delay precision, Playing extrapolation, earned mission duration/completion, S01 daylight, countdown or broad clock-name promotion.",
+    "HasGameplayStatistics, other ActivityGlobalDefinition members and internal clock fields are not promoted."
+  ],
+  "artifacts": {
+    "go-test032.log": {
+      "bytes": 834,
+      "sha256": "eed8534a5d76d494aaf91ff3ba5c0eac5a04a3b2d6c01b012e65f7fec42bf5e0"
+    },
+    "witness032_test.go.txt": {
+      "bytes": 8907,
+      "sha256": "722d2b7a2a3b3acdd0c65f28c3d3101ec8c309e6ccaf17e8cabe959381000558"
+    },
+    "constructor-publication032.json": {
+      "bytes": 18409,
+      "sha256": "56e879b1d5f3b6844c9361df52a0dcf1fb4fb9c84c078d34209cf7cfa0866e0d"
+    },
+    "decode032.py": {
+      "bytes": 5242,
+      "sha256": "94bde5800ec3d06514cb76c3a48151f550eaf0055b44874e3c0d44997fe728e7"
+    },
+    "native-decode032.json": {
+      "bytes": 71221,
+      "sha256": "72b40269d6ffc7adc9b7d5448adfaf1b3fcfed8c194354f53ffa99f951759997"
+    }
+  },
+  "NAS_evidence": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/gameplay-initial-pause032",
+  "owner_ledger_master_changes": false,
+  "Go_slot_released": true
+}

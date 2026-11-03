@@ -1,0 +1,168 @@
+--- a/v2/internal/bap/silent_fang_av_test.go
++++ b/v2/internal/bap/silent_fang_av_test.go
+@@ -4,6 +4,7 @@
+ 	"encoding/json"
+ 	"fmt"
+ 	"os"
++	"strings"
+ 	"testing"
+ 	"testing/synctest"
+ 	"time"
+@@ -61,6 +62,8 @@
+ func (trial *silentFangAVTrial) drain() {
+ 	trial.t.Helper()
+ 	activity := trial.serving.activity
++	activity.mu.Lock()
++	defer activity.mu.Unlock()
+ 	trial.commands = append(trial.commands, activity.game.Snapshot().Pending...)
+ 	if err := activity.drain(trial.serving.ctx); err != nil {
+ 		trial.t.Fatal("production activity delivery/projector/actual selected writer", err)
+@@ -93,13 +96,13 @@
+ 	a := trial.serving.activity
+ 	a.mu.Lock()
+ 	err := a.input(trial.serving.ctx, session, request)
+-	a.mu.Unlock()
+-	if err != nil {
+-		trial.t.Fatal("whole native input admission/drain", err)
+-	}
+ 	// Keep the final countdown wake-up deterministic. Its registered event
+ 	// is dispatched explicitly by the same before/after route below.
+ 	a.cancelMissionDeadline()
++	a.mu.Unlock()
++	if err != nil {
++		trial.t.Fatal("whole native input admission/drain", err)
++	}
+ }
+ 
+ func (trial *silentFangAVTrial) trigger(name string) {
+@@ -158,6 +161,16 @@
+ }
+ 
+ func TestSilentFangAVExportWithoutPresentationAssertions(t *testing.T) {
++	for _, internalDrain := range []bool{false, true} {
++		name := "helper-observed"
++		if internalDrain {
++			name = "production-drain-before-helper"
++		}
++		t.Run(name, func(t *testing.T) { silentFangAVExport(t, internalDrain) })
++	}
++}
++
++func silentFangAVExport(t *testing.T, internalDrain bool) {
+ 	synctest.Test(t, func(t *testing.T) {
+ 		trial := newSilentFangAVTrial(t)
+ 		trial.scene("breach", 24)
+@@ -192,21 +205,34 @@
+ 			t.Fatal("native duplicate reports changed once-only completion receipt", awards, err)
+ 		}
+ 		time.Sleep(30 * time.Second)
+-		trial.send("mission.countdown.elapsed", nil)
++		if internalDrain {
++			// The production deadline/input path can drain before the helper
++			// samples Pending. Exercise that ordering without a timing race.
++			activity := trial.serving.activity
++			activity.mu.Lock()
++			err := activity.game.Dispatch(trial.serving.ctx, game.Event{
++				ID: "fang-av/internal-results", Type: "mission.countdown.elapsed",
++			})
++			if err == nil {
++				err = activity.drain(trial.serving.ctx)
++			}
++			activity.cancelMissionDeadline()
++			activity.mu.Unlock()
++			if err != nil {
++				t.Fatal("production Results drain before helper", err)
++			}
++			trial.drain()
++		} else {
++			trial.send("mission.countdown.elapsed", nil)
++		}
+ 		counts := map[string]int{}
+ 		for _, c := range trial.commands {
+ 			counts[c.Type]++
+ 		}
+-		// Input's internal drain writes presentation before this helper can
+-		// record its transaction envelope; persisted progression is asserted.
+-		if trial.serving.activity.game.Snapshot().State["phase"] != "postgame" || counts["activity.results"] != 1 {
+-			t.Fatal("actual registered route did not reach one Results", counts)
+-		}
+-		core := trial.serving.sessions[1].selectedCore
+-		life, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+-		if !ok || life.Phase != ActivityLifetimeResults || len(trial.serving.activity.game.Snapshot().Pending) != 0 {
+-			t.Fatal("Results did not reach drained primary lifetime authority", life)
+-		}
++		if internalDrain && counts["activity.results"] != 0 {
++			t.Fatal("internal drain did not demonstrate the helper's incomplete observation", counts)
++		}
++		life := assertSilentFangResultsDelivered(t, trial)
+ 		wire, err := life.record(true)
+ 		if err != nil {
+ 			t.Fatal(err)
+@@ -216,7 +242,7 @@
+ 			t.Fatal("serialized Results lifetime", decoded, err)
+ 		}
+ 		directory := os.Getenv("D1_FANG_AV_EXPORT_DIR")
+-		if directory == "" {
++		if directory == "" || internalDrain {
+ 			return
+ 		}
+ 		if err := os.MkdirAll(directory, 0755); err != nil {
+@@ -239,3 +265,58 @@
+ 		}
+ 	})
+ }
++
++// A pending-snapshot observer can miss an already delivered command. Correlate
++// the whole-write receipt with the runtime's durable delivered event instead.
++func assertSilentFangResultsDelivered(t *testing.T, trial *silentFangAVTrial) ActivityLifetimeState {
++	t.Helper()
++	activity := trial.serving.activity
++	activity.mu.Lock()
++	snapshot := activity.game.Snapshot()
++	var resultIDs []string
++	for id, written := range activity.storyApplied {
++		if written && strings.HasPrefix(id, "results.present/") {
++			resultIDs = append(resultIDs, id)
++		}
++	}
++	primary := trial.serving.sessions[1]
++	primary.mu.Lock()
++	life, found := primary.selectedCore.MissionAuthority[primary.selectedCore.lifetimeSensorKey()].(ActivityLifetimeState)
++	primary.mu.Unlock()
++	activity.mu.Unlock()
++	if snapshot.State["phase"] != "postgame" || len(snapshot.Pending) != 0 ||
++		len(resultIDs) != 1 || !found || life.Phase != ActivityLifetimeResults {
++		t.Fatal("Results phase, pending commands, whole-write receipt or lifetime mismatch", snapshot.State["phase"], len(snapshot.Pending), resultIDs, found, life)
++	}
++	parts := strings.SplitN(resultIDs[0], "/", 3)
++	if len(parts) != 3 {
++		t.Fatal("malformed whole-write Results identity", resultIDs[0])
++	}
++	commandID := parts[2]
++	rows, err := trial.serving.main.server.Store.DB().QueryContext(t.Context(), "SELECT event_json FROM game_events WHERE instance_id=?", activity.id)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer rows.Close()
++	delivered := 0
++	for rows.Next() {
++		var raw string
++		var event game.Event
++		if err := rows.Scan(&raw); err != nil {
++			t.Fatal(err)
++		}
++		if err := json.Unmarshal([]byte(raw), &event); err != nil {
++			t.Fatal(err)
++		}
++		if event.Type == "command.delivered" && event.ID == commandID {
++			delivered++
++		}
++	}
++	if err := rows.Err(); err != nil {
++		t.Fatal(err)
++	}
++	if delivered != 1 {
++		t.Fatal("whole-written Results command lacks exactly one durable delivered event", commandID, delivered)
++	}
++	return life
++}

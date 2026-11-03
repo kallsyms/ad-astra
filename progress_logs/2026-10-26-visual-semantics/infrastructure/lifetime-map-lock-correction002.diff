@@ -1,0 +1,178 @@
+--- lifetime-map-private001.go.txt
++++ lifetime-map-private002.go.txt
+@@ -29,6 +29,7 @@
+ 	MissionSHA string
+ 	Deadline   int64
+ 	Pending    atomic.Pointer[visualLifetimeMapOperation]
++	Valid      atomic.Bool
+ }
+ 
+ type visualLifetimeMapOperation struct {
+@@ -37,6 +38,7 @@
+ 	After    []byte
+ 	Deadline int64
+ 	Batch    *storyDeliveryBatch
++	Permit   atomic.Bool
+ }
+ 
+ var visualLifetimeMapActive atomic.Pointer[visualLifetimeMapScope]
+@@ -50,19 +52,23 @@
+ 	if activity == nil || activity.game == nil {
+ 		return "", fmt.Errorf("Lair game snapshot is absent")
+ 	}
+-	value, err := json.Marshal(activity.game.Snapshot().State)
++	return visualLifetimeMapStateSHA(activity.game.Snapshot().State)
++}
++
++func visualLifetimeMapStateSHA(state map[string]any) (string, error) {
++	value, err := json.Marshal(state)
+ 	if err != nil {
+ 		return "", err
+ 	}
+ 	return visualLifetimeMapSHA(value), nil
+ }
+ 
+-// Caller holds the session lock; game.Snapshot supplies its own snapshot lock.
+-// This ownership check permits the
+-// two explicit map values only, while every other captured field stays exact.
++// Caller holds the session lock. This check never acquires Instance.mu.
++// The two explicit map values are permitted while every other captured field
++// stays exact; semantic state was checked under outer activity serialization.
+ // It is not the operation's writer-state check.
+ func (scope *visualLifetimeMapScope) ownsSource(session *Session, core *selectedAccountCore) bool {
+-	if scope == nil || scope.Baseline.Session != session || scope.Baseline.Core != core ||
++	if scope == nil || !scope.Valid.Load() || scope.Baseline.Session != session || scope.Baseline.Core != core ||
+ 		session == nil || core == nil || !session.selectedCoreOwned ||
+ 		(visualProbePublicationGuard{Baseline: scope.Baseline}).validateStoryPublication(session, core) != nil ||
+ 		!respawnRestrictionPlayerReady(core, session.restorationWire()) {
+@@ -70,10 +76,6 @@
+ 	}
+ 	activity := scope.Baseline.Activity
+ 	if activity == nil || core.Role != SelectedAccountPrimaryStream {
+-		return false
+-	}
+-	missionSHA, err := visualLifetimeMapMissionSHA(activity)
+-	if err != nil || missionSHA != scope.MissionSHA {
+ 		return false
+ 	}
+ 	life, ok := core.MissionAuthority[scope.Baseline.Key].(ActivityLifetimeState)
+@@ -109,13 +111,27 @@
+ // Before through actual transport validation; only the whole-write receipt
+ // commits After. Do not accept either state indiscriminately at the writer.
+ func (operation *visualLifetimeMapOperation) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+-	if operation == nil || operation.Scope.Pending.Load() != operation ||
++	if operation == nil || operation.Scope == nil || !operation.Permit.Load() || operation.Scope.Pending.Load() != operation ||
+ 		time.Now().UnixMilli() >= operation.Deadline ||
+ 		(visualLifetimeMapOwnershipGuard{Scope: operation.Scope}).validateStoryPublication(session, core) != nil {
+ 		return errStoryPublicationScope
+ 	}
+ 	current, err := json.Marshal(core.MissionAuthority[operation.Scope.Baseline.Key])
+ 	if err != nil || !bytes.Equal(current, operation.Before) {
++		return errStoryPublicationScope
++	}
++	return nil
++}
++
++// Follow-up snapshots validate ownership after the successful After commit,
++// but share the same permit. They must not reuse the primary Before-only test.
++type visualLifetimeMapSnapshotGuard struct{ Operation *visualLifetimeMapOperation }
++
++func (guard visualLifetimeMapSnapshotGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
++	operation := guard.Operation
++	if operation == nil || operation.Scope == nil || !operation.Permit.Load() || operation.Scope.Pending.Load() != operation ||
++		time.Now().UnixMilli() >= operation.Deadline ||
++		(visualLifetimeMapOwnershipGuard{Scope: operation.Scope}).validateStoryPublication(session, core) != nil {
+ 		return errStoryPublicationScope
+ 	}
+ 	return nil
+@@ -125,12 +141,19 @@
+ // Keep the captured true F34 while testing its separate map-applicability
+ // input. Any owner, phase, state, expiry or held-field mismatch restores normal
+ // decision-making; this does not make a failed/expired trial evidence.
+-func visualLifetimeMapRestrictionDecision(activity *activityInstance, core *selectedAccountCore, normal bool) bool {
++func visualLifetimeMapRestrictionDecision(activity *activityInstance, core *selectedAccountCore, state map[string]any, normal bool) bool {
+ 	scope := visualLifetimeMapActive.Load()
+ 	if scope == nil || scope.Baseline.Activity != activity ||
+ 		(visualLifetimeMapOwnershipGuard{Scope: scope}).validateStoryPublication(scope.Baseline.Session, core) != nil {
+ 		return normal
+ 	}
++	// The caller already supplied this immutable mission state. Do not acquire
++	// Instance.mu from the session-locked reconcile or writer paths.
++	missionSHA, err := visualLifetimeMapStateSHA(state)
++	if err != nil || missionSHA != scope.MissionSHA {
++		scope.Valid.Store(false)
++		return normal
++	}
+ 	return true
+ }
+ 
+@@ -138,9 +161,17 @@
+ // release the session lock; the caller retains its activity lock.
+ func (fixture *visualProbeFixture) applyLifetimeMapLocked(request visualSemanticsProbeRequest,
+ 	activity *activityInstance, session *Session, core *selectedAccountCore, result map[string]any) (any, error) {
++	// Outer apply retains activity.mu throughout this operation. Snapshot may
++	// block on Instance.mu; release Session.mu first to preserve drain lock order.
++	session.mu.Unlock()
++	missionSHA, missionErr := visualLifetimeMapMissionSHA(activity)
++	session.mu.Lock()
+ 	fail := func(err error) (any, error) {
+ 		session.mu.Unlock()
+ 		return result, err
++	}
++	if missionErr != nil {
++		return fail(missionErr)
+ 	}
+ 	key := StorySensorKey{Key: 0x4786c0e0, Variant: 16, Index: 3}
+ 	wipeKey := StorySensorKey{Key: 0x4786c0e0, Variant: 34, Index: 1}
+@@ -148,6 +179,7 @@
+ 	now := time.Now().UnixMilli()
+ 	if request.Domain != "lifetime_map" || request.Scope != "activity" ||
+ 		request.Catalog != "devils-lair" || request.Registry != key.Key || request.Family != 16 ||
++		session.selectedCore != core || session.activity != activity || activity.sockets[0] != session || activity.retired ||
+ 		request.SensorName != "lifetime" || request.ExpectedSessionID != session.id ||
+ 		request.BaselineID == "" || request.Field != "" || len(request.Value) != 0 ||
+ 		len(request.SetupState) != 0 || request.DeadlineUnixMilli <= now ||
+@@ -183,14 +215,14 @@
+ 	}
+ 
+ 	scope := visualLifetimeMapActive.Load()
++	if scope != nil && scope.Baseline.Activity == activity && scope.Baseline.Session == session && missionSHA != scope.MissionSHA {
++		scope.Valid.Store(false)
++		return fail(fmt.Errorf("captured semantic mission state changed"))
++	}
+ 	if request.Action == "capture_map" {
+ 		if scope != nil || life.MapBubble != 19 || *parameters.DesiredMap != 19 ||
+ 			parameters.HoldMilliseconds < 1000 || parameters.HoldMilliseconds > 60000 {
+ 			return fail(fmt.Errorf("fresh bounded matched-map baseline required"))
+-		}
+-		missionSHA, err := visualLifetimeMapMissionSHA(activity)
+-		if err != nil {
+-			return fail(err)
+ 		}
+ 		scope = &visualLifetimeMapScope{
+ 			Baseline: visualProbeBaseline{Session: session, Core: core, Activity: activity,
+@@ -200,6 +232,7 @@
+ 			BaselineID: request.BaselineID, Lifetime: bytes.Clone(lifeJSON), Wipe: bytes.Clone(wipeJSON),
+ 			MissionSHA: missionSHA, Deadline: now + parameters.HoldMilliseconds,
+ 		}
++		scope.Valid.Store(true)
+ 		if !scope.ownsSource(session, core) || !visualLifetimeMapActive.CompareAndSwap(nil, scope) {
+ 			return fail(fmt.Errorf("baseline ownership changed"))
+ 		}
+@@ -263,10 +296,15 @@
+ 	row.missionPublication = receipt
+ 	operation.Batch = &storyDeliveryBatch{rows: []SelectedAccountResponse{row}, receipt: receipt}
+ 	owner := &storyDeliveryOwner{target: session, core: core, generation: scope.Baseline.Generation,
+-		guards: []storyPublicationGuard{ownership}}
++		guards: []storyPublicationGuard{ownership, visualLifetimeMapSnapshotGuard{Operation: operation}}}
++	operation.Permit.Store(true)
+ 	if !scope.Pending.CompareAndSwap(nil, operation) {
+ 		return fail(fmt.Errorf("map publication is already pending"))
+ 	}
++	// Revoke before outer apply releases activity.mu on success, timeout or
++	// error. Late queued writes/commits/snapshots then refuse. A first write
++	// already inside the transport cannot be recalled and remains uncertain.
++	defer operation.Permit.Store(false)
+ 	core.MissionPublishing = true
+ 	*wire = prepared
+ 	result["before"], result["requested"], result["held_wipe"] =

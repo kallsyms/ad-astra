@@ -235,7 +235,7 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 				command.Restart = true
 			}
 			p.commands.core.MissionClock++
-			result, applyErr := p.commands.apply(key, command.State, command.Restart, p.commands.core.MissionClock)
+			result, applyErr := p.commands.apply(key, command.State, command.Restart, p.commands.core.MissionClock, command.Cinematic)
 			state, err = result.Publication, applyErr
 			if err != nil {
 				return err
@@ -295,7 +295,7 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 			})
 		}
 		if cinematic, ok := state.(CinematicSensorState); ok {
-			publication.builder.cinematics = append(publication.builder.cinematics, missionCinematicPublication{index: len(publication.builder.current) - 1, state: cinematic})
+			publication.builder.cinematics = append(publication.builder.cinematics, missionCinematicPublication{index: len(publication.builder.current) - 1, state: cinematic, intent: command.Cinematic})
 		}
 		publication.after = maps.Clone(p.commands.changed)
 	}
@@ -451,7 +451,7 @@ func (core *selectedAccountCore) currentMissionPlayer(key StorySensorKey) Player
 	}
 	if sensed, ok := core.Senses[key]; ok && sensed.PlayerState != nil {
 		live := sensed.PlayerState
-		player.Core, player.Adjustments, player.Level = live.Core, live.Adjustments, live.Level
+		player.Core, player.Adjustments, player.LevelMetric = live.Core, live.Adjustments, live.LevelMetric
 		player.Unknown38, player.Unknown39, player.Unknown3A = live.Unknown38, live.Unknown39, live.Unknown3A
 	}
 	return player

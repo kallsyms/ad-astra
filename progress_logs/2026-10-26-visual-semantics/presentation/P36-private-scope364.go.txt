@@ -1,0 +1,75 @@
+package bap
+
+import (
+	"encoding/json"
+	"errors"
+	"testing"
+	"time"
+)
+
+func f5ScopeRequest() visualSemanticsProbeRequest {
+	return visualSemanticsProbeRequest{CaseID: "f5-scope", Action: "publish", Scope: "activity", Domain: "sequence",
+		Catalog: "dark-within", Registry: 0x8bd80dbe, Family: 5, SensorName: "seq_m_cue1", ExpectedSessionID: "owned",
+		BaselineID: "original", Field: "/Arguments/0", Value: json.RawMessage("1"), DeadlineUnixMilli: time.Now().Add(time.Minute).UnixMilli()}
+}
+
+func TestVisualF5ActualEntrypointScope(t *testing.T) {
+	changes := map[string]func(*visualSemanticsProbeRequest){
+		"main": func(r *visualSemanticsProbeRequest) { r.Scope = "main" },
+		"domain": func(r *visualSemanticsProbeRequest) { r.Domain = "music" },
+		"catalog": func(r *visualSemanticsProbeRequest) { r.Catalog = "restoration" },
+		"registry": func(r *visualSemanticsProbeRequest) { r.Registry++ },
+		"family": func(r *visualSemanticsProbeRequest) { r.Family = 11 },
+		"controller": func(r *visualSemanticsProbeRequest) { r.SensorName = "seq_m_intro" },
+		"setup": func(r *visualSemanticsProbeRequest) { r.Action = "setup" },
+		"whole-vector": func(r *visualSemanticsProbeRequest) { r.Field = "/Arguments"; r.Value = json.RawMessage("[1]") },
+		"marker": func(r *visualSemanticsProbeRequest) { r.Field = "/Marker" },
+		"other-mask": func(r *visualSemanticsProbeRequest) { r.Value = json.RawMessage("4") },
+		"auxiliary": func(r *visualSemanticsProbeRequest) { r.Parameters = json.RawMessage("{}") },
+		"restore-mutation": func(r *visualSemanticsProbeRequest) { r.Action = "restore" },
+	}
+	for name, change := range changes {
+		t.Run(name, func(t *testing.T) {
+			request := f5ScopeRequest()
+			change(&request)
+			// Nil registry proves refusal occurs before session selection/publication.
+			if _, err := (&visualProbeFixture{}).apply(request); err == nil || errors.Is(err, errVisualProbePending) {
+				t.Fatalf("out-of-scope request reached ordinary publication: %v", err)
+			}
+		})
+	}
+	for _, mask := range []string{"1", "2"} {
+		request := f5ScopeRequest()
+		request.Value = json.RawMessage(mask)
+		fixture := &visualProbeFixture{Registry: &Registry{sessions: map[string]*Session{}}}
+		if _, err := fixture.apply(request); !errors.Is(err, errVisualProbePending) {
+			t.Fatalf("qualified request bypassed/refused normal admission guard: %v", err)
+		}
+	}
+}
+
+func TestVisualF5OriginalAndContrastAuthority(t *testing.T) {
+	original := SequenceSensorState{Marker: 0, StartTick: 1234, Arguments: []uint32{3}, Source: nullSensorReference()}
+	if err := visualF5Authority(original, true); err != nil {
+		t.Fatal(err)
+	}
+	for _, mask := range []uint32{1, 2} {
+		blob, err := json.Marshal(original)
+		if err != nil { t.Fatal(err) }
+		value, err := json.Marshal(mask)
+		if err != nil { t.Fatal(err) }
+		patched, err := visualProbePatch(blob, "/Arguments/0", value)
+		if err != nil { t.Fatal(err) }
+		typed, err := visualProbeTypedState("sequence", patched)
+		if err != nil { t.Fatal(err) }
+		state := typed.(SequenceSensorState)
+		if state.Marker != original.Marker || state.StartTick != original.StartTick || state.Source != original.Source || len(state.Arguments) != 1 || state.Arguments[0] != mask {
+			t.Fatal("ordinary typed patch changed an uncontrolled companion")
+		}
+		if err := visualF5Authority(state, false); err != nil { t.Fatal(err) }
+		if err := visualF5Authority(state, true); err == nil { t.Fatal("contrast accepted as original mask3") }
+		if _, err := state.record(false); err != nil { t.Fatal(err) }
+	}
+	original.Arguments[0] = 7
+	if err := visualF5Authority(original, false); err == nil { t.Fatal("earned controller advance was accepted for overwrite") }
+}

@@ -1,0 +1,45 @@
+{
+  "status": "source_qualified_canonical_null_empty_match",
+  "scope": "Native808005f2 PlayerSensorReferenceFilterPredicate.Player only; not all-player enumeration or a new Operation claim.",
+  "native_chain": [
+    "00286a28 passes predicate+14 reference to002106c0; failure exits at00286ad8 without applying any set operation.",
+    "002106c0 forwards normal references through00155c50; on failure it records invalid(-1,0,-1).",
+    "00155c50 selects the current service-cache context and calls00e23548.",
+    "00e23548 initializes invalid output, calls00155f60 before table access, and returns false immediately when validation fails.",
+    "00155f60 checks signed Index at+6: -1 branches directly to false return. Family -1 also returns false.",
+    "00155f94 is the native constructor for the same canonical null: registry811c9dc5, family-1, index-1."
+  ],
+  "conclusion": "The exact canonical null is a native valid no-match input for this recipient: no entity reaches the ordered set operation. This is stronger than assuming every common null encoding is accepted.",
+  "held_operation": "Exclude1; a successfully resolved owned-player reference removes that one entity from the prior Hash-seeded set. Null leaves the prior set untouched.",
+  "private_codec_limit": "The current production writer deliberately accepts allocated family12 only. Any diagnostic null allowance must be limited to the exact canonical tuple in a separate private source copy; production guards stay unchanged.",
+  "inputs": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/player-reference-windows001.json",
+      "sha256": "0f16bfd32ec0ab242fdb76639c1aa5163294620bf0c50d8a20c4f5073663f6ca"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/player-reference-windows002.json",
+      "sha256": "738fb071b30affbc3f496acc9e6e4f5bb89228ea793720ea57d75c0a9bc4aa40"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/player-reference-windows003.json",
+      "sha256": "6a47ef9c17b8def4e92b866ffecebb896918e86068ee441723be251311bd933d"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/player-reference-windows004.json",
+      "sha256": "2afd636bbe775941c125df0bac2c806e6f93f3ee2c41751f48c3e26433f35a21"
+    },
+    {
+      "path": "captures/ps3/analysis/20261008-strike-inventory/player-sensor-filter-contract.json",
+      "sha256": "20688ad874cff378150df15a91f079704a339b312e04725d3d0f65cb1781608c"
+    },
+    {
+      "path": "v2/internal/bap/activity_admission_state.go",
+      "sha256": "050b599a0ea9e3b4e694468c2130819a28273dcd4958098aac65aeabe19ada08"
+    },
+    {
+      "path": "v2/internal/bap/mission_control_sensors.go",
+      "sha256": "6af8dbe876afd9efdd1884f328ce7df2582dfedc5b0ebf6d9c3ef89234b0586c"
+    }
+  ]
+}

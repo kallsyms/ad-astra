@@ -1,0 +1,642 @@
+{
+  "owner": "identity",
+  "scope": "Disjoint native pattern comparison/conditions/timers/targets/context/partition plus expression actor-context export claims; source/reader review only.",
+  "source": {
+    "path": "actors/native-export-inventory.json",
+    "sha256": "b52edb2d2d6388b617da984403a42f9b2ebbae1c229a61edd329b2ef8b9715f3"
+  },
+  "field_source_ids": [
+    "pyexport_7e0163baeb1b917f4bdf3876",
+    "pyexport_5f4c91072c43e53354cda436",
+    "pyexport_88ea68a035b75cc8f070d100",
+    "pyexport_d4253601aef74481d4e0179b",
+    "pyexport_13abd2dddcdc5e7c4d82f2ee",
+    "pyexport_edbca00e83a052701c03198b",
+    "pyexport_cff9c67d37308059993ec0c8",
+    "pyexport_94da23c0edee5a7e0085457f",
+    "pyexport_d27b514d6567e3b903c77d83",
+    "pyexport_2573c3b6c92016a74e33c8ee",
+    "pyexport_d83813c573c04610b8bb72f9",
+    "pyexport_b1daf3a3049c33d69b3171a9",
+    "pyexport_6e1e72b2e86fb07efa813460",
+    "pyexport_a68d9af47334ffe5d5d31848",
+    "pyexport_3e55c99577bcad25096b192c",
+    "pyexport_04a3227b7c3798d41061fa1b",
+    "pyexport_dac269016c1aaa0f57828020",
+    "pyexport_609750aed2b22aa0b02c6b22",
+    "pyexport_63be3d04b9d4449772194327",
+    "pyexport_9311940293aac3768853696f",
+    "pyexport_66605a91d02a157b5c735006",
+    "pyexport_fea0133bd738b271e24a9883",
+    "pyexport_be6442a9d9f47670ec658ae7",
+    "pyexport_3aa3e0920db54ccc38cf2194",
+    "pyexport_9b7f05fa20df8f9b9633ab12",
+    "pyexport_a553512a6d906a527d25543d",
+    "pyexport_561a5c21f25b6c0b4579e0ca",
+    "pyexport_4700cd7c696a2ae533c40b25",
+    "pyexport_89e8147bf18a8e8313e05ff7",
+    "pyexport_f1186621562f167eda6def34"
+  ],
+  "enum_source_ids": [
+    "nativeenum.pattern_comparison.0",
+    "nativeenum.pattern_comparison.1",
+    "nativeenum.pattern_comparison.2",
+    "nativeenum.pattern_comparison.3",
+    "nativeenum.pattern_comparison.4",
+    "nativeenum.pattern_comparison.5",
+    "nativeenum.pattern_conditional_operator.0",
+    "nativeenum.pattern_conditional_operator.1",
+    "nativeenum.pattern_context_source.0",
+    "nativeenum.pattern_context_source.1",
+    "nativeenum.pattern_context_source.2",
+    "nativeenum.expression_actor_context.0",
+    "nativeenum.expression_actor_context.1",
+    "nativeenum.expression_actor_context.2"
+  ],
+  "records": [
+    {
+      "id": "pyexport_7e0163baeb1b917f4bdf3876",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 389
+      },
+      "function": "parse_pattern.actions",
+      "key": "invert",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_condition",
+      "units": "Boolean inversion; operator0all/1any",
+      "claimed_meaning": "Conditional action predicates preserve inversion and all/any composition; separate child action branches execute for true/false.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_5f4c91072c43e53354cda436",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 411
+      },
+      "function": "parse_pattern.actions",
+      "key": "comparison_code",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_comparison",
+      "units": "code0..5; lane0; absolute tolerance",
+      "claimed_meaning": "Native expression comparison selects six comparisons on float4 lane0; approximate equality/inequality tolerance is0.0010000000474974513.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_88ea68a035b75cc8f070d100",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 418
+      },
+      "function": "parse_pattern.actions",
+      "key": "comparison",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_comparison",
+      "units": "code0..5; lane0; absolute tolerance",
+      "claimed_meaning": "Native expression comparison selects six comparisons on float4 lane0; approximate equality/inequality tolerance is0.0010000000474974513.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_d4253601aef74481d4e0179b",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 418
+      },
+      "function": "parse_pattern.actions",
+      "key": "compared_lane",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_comparison",
+      "units": "code0..5; lane0; absolute tolerance",
+      "claimed_meaning": "Native expression comparison selects six comparisons on float4 lane0; approximate equality/inequality tolerance is0.0010000000474974513.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_13abd2dddcdc5e7c4d82f2ee",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 420
+      },
+      "function": "parse_pattern.actions",
+      "key": "absolute_tolerance",
+      "export_mechanism": "subscript_assignment",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_comparison",
+      "units": "code0..5; lane0; absolute tolerance",
+      "claimed_meaning": "Native expression comparison selects six comparisons on float4 lane0; approximate equality/inequality tolerance is0.0010000000474974513.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_edbca00e83a052701c03198b",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 424
+      },
+      "function": "parse_pattern.actions",
+      "key": "operator",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_condition",
+      "units": "Boolean inversion; operator0all/1any",
+      "claimed_meaning": "Conditional action predicates preserve inversion and all/any composition; separate child action branches execute for true/false.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_cff9c67d37308059993ec0c8",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 425
+      },
+      "function": "parse_pattern.actions",
+      "key": "predicates",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_condition",
+      "units": "Boolean inversion; operator0all/1any",
+      "claimed_meaning": "Conditional action predicates preserve inversion and all/any composition; separate child action branches execute for true/false.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_94da23c0edee5a7e0085457f",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 425
+      },
+      "function": "parse_pattern.actions",
+      "key": "on_true",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_condition",
+      "units": "Boolean inversion; operator0all/1any",
+      "claimed_meaning": "Conditional action predicates preserve inversion and all/any composition; separate child action branches execute for true/false.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_d27b514d6567e3b903c77d83",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 426
+      },
+      "function": "parse_pattern.actions",
+      "key": "on_false",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_condition",
+      "units": "Boolean inversion; operator0all/1any",
+      "claimed_meaning": "Conditional action predicates preserve inversion and all/any composition; separate child action branches execute for true/false.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_2573c3b6c92016a74e33c8ee",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 431
+      },
+      "function": "parse_pattern.actions",
+      "key": "include_players",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_targets",
+      "units": "Boolean collection switches",
+      "claimed_meaning": "Entity selection includes explicit player collection and a distinct unresolved iterator category1; category1 is not named all players.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_d83813c573c04610b8bb72f9",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 432
+      },
+      "function": "parse_pattern.actions",
+      "key": "include_iterator_1",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_targets",
+      "units": "Boolean collection switches",
+      "claimed_meaning": "Entity selection includes explicit player collection and a distinct unresolved iterator category1; category1 is not named all players.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_b1daf3a3049c33d69b3171a9",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 447
+      },
+      "function": "parse_pattern.actions",
+      "key": "target_source",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_context",
+      "units": "source code0..2; Boolean empty behavior",
+      "claimed_meaning": "Rebind-context action sources input targets or context actor08/0c; an empty selected context still invokes child once.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_6e1e72b2e86fb07efa813460",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 448
+      },
+      "function": "parse_pattern.actions",
+      "key": "context_source",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_context",
+      "units": "source code0..2; Boolean empty behavior",
+      "claimed_meaning": "Rebind-context action sources input targets or context actor08/0c; an empty selected context still invokes child once.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_a68d9af47334ffe5d5d31848",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 449
+      },
+      "function": "parse_pattern.actions",
+      "key": "empty_context_runs_once",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_context",
+      "units": "source code0..2; Boolean empty behavior",
+      "claimed_meaning": "Rebind-context action sources input targets or context actor08/0c; an empty selected context still invokes child once.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_3e55c99577bcad25096b192c",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 453
+      },
+      "function": "parse_pattern.actions",
+      "key": "aggregate_targets",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_targets",
+      "units": "Boolean switches; native category; source float radius/offset",
+      "claimed_meaning": "Spatial target query configuration; query category still needs iterator type-registry proof and radius/center require owning context transform.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_04a3227b7c3798d41061fa1b",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 454
+      },
+      "function": "parse_pattern.actions",
+      "key": "run_with_empty_targets",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_targets",
+      "units": "Boolean switches; native category; source float radius/offset",
+      "claimed_meaning": "Spatial target query configuration; query category still needs iterator type-registry proof and radius/center require owning context transform.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_dac269016c1aaa0f57828020",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 455
+      },
+      "function": "parse_pattern.actions",
+      "key": "query_category",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_targets",
+      "units": "Boolean switches; native category; source float radius/offset",
+      "claimed_meaning": "Spatial target query configuration; query category still needs iterator type-registry proof and radius/center require owning context transform.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_609750aed2b22aa0b02c6b22",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 460
+      },
+      "function": "parse_pattern.actions",
+      "key": "radius",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_targets",
+      "units": "Boolean switches; native category; source float radius/offset",
+      "claimed_meaning": "Spatial target query configuration; query category still needs iterator type-registry proof and radius/center require owning context transform.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_63be3d04b9d4449772194327",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 461
+      },
+      "function": "parse_pattern.actions",
+      "key": "center_offset",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_targets",
+      "units": "Boolean switches; native category; source float radius/offset",
+      "claimed_meaning": "Spatial target query configuration; query category still needs iterator type-registry proof and radius/center require owning context transform.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_9311940293aac3768853696f",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 467
+      },
+      "function": "parse_pattern.actions",
+      "key": "fraction",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_partition",
+      "units": "float fraction and unsigned counts",
+      "claimed_meaning": "Partition-target-quota fraction and min/max bounds; ranking remains explicitly unresolved.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_66605a91d02a157b5c735006",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 468
+      },
+      "function": "parse_pattern.actions",
+      "key": "minimum",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_partition",
+      "units": "float fraction and unsigned counts",
+      "claimed_meaning": "Partition-target-quota fraction and min/max bounds; ranking remains explicitly unresolved.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_fea0133bd738b271e24a9883",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 469
+      },
+      "function": "parse_pattern.actions",
+      "key": "maximum",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_partition",
+      "units": "float fraction and unsigned counts",
+      "claimed_meaning": "Partition-target-quota fraction and min/max bounds; ranking remains explicitly unresolved.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_be6442a9d9f47670ec658ae7",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 476
+      },
+      "function": "parse_pattern.actions",
+      "key": "set_duration",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_timer",
+      "units": "Boolean update switches; byte rate; contextual duration expression",
+      "claimed_meaning": "Native timer command enables independent duration/rate updates. Rate byte meaning requires timer consumer proof.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_3aa3e0920db54ccc38cf2194",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 477
+      },
+      "function": "parse_pattern.actions",
+      "key": "set_rate",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_timer",
+      "units": "Boolean update switches; byte rate; contextual duration expression",
+      "claimed_meaning": "Native timer command enables independent duration/rate updates. Rate byte meaning requires timer consumer proof.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_9b7f05fa20df8f9b9633ab12",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 477
+      },
+      "function": "parse_pattern.actions",
+      "key": "rate",
+      "export_mechanism": "update_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_timer",
+      "units": "Boolean update switches; byte rate; contextual duration expression",
+      "claimed_meaning": "Native timer command enables independent duration/rate updates. Rate byte meaning requires timer consumer proof.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_a553512a6d906a527d25543d",
+      "source": {
+        "path": "tools/package_encounter_graph.py",
+        "line": 479
+      },
+      "function": "parse_pattern.actions",
+      "key": "duration_expression",
+      "export_mechanism": "subscript_assignment",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_timer",
+      "units": "Boolean update switches; byte rate; contextual duration expression",
+      "claimed_meaning": "Native timer command enables independent duration/rate updates. Rate byte meaning requires timer consumer proof.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_561a5c21f25b6c0b4579e0ca",
+      "source": {
+        "path": "tools/package_expression_vm.py",
+        "line": 138
+      },
+      "function": "component",
+      "key": "writable_slot",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "actor_named_arguments",
+      "units": "signed local writable slot; scoped name tables",
+      "claimed_meaning": "Writable expression index is separate from getter names; a valid getter name alone does not grant write access.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_4700cd7c696a2ae533c40b25",
+      "source": {
+        "path": "tools/package_expression_vm.py",
+        "line": 160
+      },
+      "function": "component",
+      "key": "writable_names",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "actor_named_arguments",
+      "units": "signed local writable slot; scoped name tables",
+      "claimed_meaning": "Writable expression index is separate from getter names; a valid getter name alone does not grant write access.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_89e8147bf18a8e8313e05ff7",
+      "source": {
+        "path": "tools/package_expression_vm.py",
+        "line": 161
+      },
+      "function": "component",
+      "key": "native_input_names",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "actor_named_arguments",
+      "units": "signed local writable slot; scoped name tables",
+      "claimed_meaning": "Writable expression index is separate from getter names; a valid getter name alone does not grant write access.",
+      "classification": "native_named_claim_requires_causal_trial"
+    },
+    {
+      "id": "pyexport_f1186621562f167eda6def34",
+      "source": {
+        "path": "tools/package_expression_vm.py",
+        "line": 173
+      },
+      "function": "contextual_expression",
+      "key": "actor_context",
+      "export_mechanism": "dict_keyword",
+      "native_visual_status": "not_run_current_task",
+      "scenario": "native_pattern_context",
+      "units": "context0current target,1actor08,2actor0c",
+      "claimed_meaning": "Native00c0be88 selects current target or context actor08/0c for named float4 inputs; absent actor context leaves zero.",
+      "classification": "native_named_claim_requires_causal_trial"
+    }
+  ],
+  "enum_groups": [
+    {
+      "id": "nativeenum.pattern_comparison",
+      "source": "tools/package_encounter_graph.py:424",
+      "scenario": "native_pattern_comparison",
+      "values": [
+        {
+          "value": 0,
+          "label": "approximately_equal",
+          "native_visual_status": "not_run_current_task",
+          "case_id": "nativeenum.pattern_comparison.0",
+          "result": "unverified"
+        },
+        {
+          "value": 1,
+          "label": "not_approximately_equal",
+          "native_visual_status": "not_run_current_task",
+          "case_id": "nativeenum.pattern_comparison.1",
+          "result": "unverified"
+        },
+        {
+          "value": 2,
+          "label": "less_or_equal",
+          "native_visual_status": "not_run_current_task",
+          "case_id": "nativeenum.pattern_comparison.2",
+          "result": "unverified"
+        },
+        {
+          "value": 3,
+          "label": "greater_or_equal",
+          "native_visual_status": "not_run_current_task",
+          "case_id": "nativeenum.pattern_comparison.3",
+          "result": "unverified"
+        },
+        {
+          "value": 4,
+          "label": "less",
+          "native_visual_status": "not_run_current_task",
+          "case_id": "nativeenum.pattern_comparison.4",
+          "result": "unverified"
+        },
+        {
+          "value": 5,
+          "label": "greater",
+          "native_visual_status": "not_run_current_task",
+          "case_id": "nativeenum.pattern_comparison.5",
+          "result": "unverified"
+        }
+      ]
+    },
+    {
+      "id": "nativeenum.pattern_conditional_operator",
+      "source": "tools/package_encounter_graph.py:435",
+      "scenario": "native_pattern_condition",
+      "values": [
+        {
+          "value": 0,
+          "label": "all",
+          "native_visual_status": "not_run_current_task",
+          "case_id": "nativeenum.pattern_conditional_operator.0",
+          "result": "unverified"
+        },
+        {
+          "value": 1,
+          "label": "any",
+          "native_visual_status": "not_run_current_task",
+          "case_id": "nativeenum.pattern_conditional_operator.1",
+          "result": "unverified"
+        }
+      ]
+    },
+    {
+      "id": "nativeenum.pattern_context_source",
+      "source": "tools/package_encounter_graph.py:456",
+      "scenario": "native_pattern_context",
+      "values": [
+        {
+          "value": 0,
+          "label": "context_actor_08",
+          "native_visual_status": "not_run_current_task",
+          "case_id": "nativeenum.pattern_context_source.0",
+          "result": "unverified"
+        },
+        {
+          "value": 1,
+          "label": "input_targets",
+          "native_visual_status": "not_run_current_task",
+          "case_id": "nativeenum.pattern_context_source.1",
+          "result": "unverified"
+        },
+        {
+          "value": 2,
+          "label": "context_actor_0c",
+          "native_visual_status": "not_run_current_task",
+          "case_id": "nativeenum.pattern_context_source.2",
+          "result": "unverified"
+        }
+      ]
+    },
+    {
+      "id": "nativeenum.expression_actor_context",
+      "source": "tools/package_expression_vm.py:172",
+      "scenario": "native_pattern_context",
+      "values": [
+        {
+          "value": 0,
+          "label": "current_target",
+          "native_visual_status": "not_run_current_task",
+          "case_id": "nativeenum.expression_actor_context.0",
+          "result": "unverified"
+        },
+        {
+          "value": 1,
+          "label": "context_actor_08",
+          "native_visual_status": "not_run_current_task",
+          "case_id": "nativeenum.expression_actor_context.1",
+          "result": "unverified"
+        },
+        {
+          "value": 2,
+          "label": "context_actor_0c",
+          "native_visual_status": "not_run_current_task",
+          "case_id": "nativeenum.expression_actor_context.2",
+          "result": "unverified"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "No runtime or production edits.",
+    "Keep offset-context labels unknown unless actual actor/entity role is recovered; no blind numeric sweep.",
+    "Real named native meanings are retained without a server writer; computed/export bookkeeping and exact derived aliases stay separate.",
+    "Do not overlap the first36 field/eight-value assignment or invent Go IDs."
+  ]
+}

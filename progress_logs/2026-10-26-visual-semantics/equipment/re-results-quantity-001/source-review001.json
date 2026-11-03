@@ -1,0 +1,56 @@
+{
+  "created_utc": "2026-10-28T05:07:43.045371+00:00",
+  "status": "source_qualified_row_and_legal_owned_context; no_quantity_widget_or_runtime_yet",
+  "canonical_case_id": "equipment::sym_3876702d5c71fc64b9a2ebe1",
+  "source_id": "sym_3876702d5c71fc64b9a2ebe1",
+  "field": "bap.missionRewardItem.Quantity",
+  "go_type": "uint32",
+  "production_source": "v2/internal/bap/mission_rewards.go",
+  "source_contract": "Ordinary Results row selects schema 808019a8, embeds complete RuntimeItemState, then writes Quantity XOR 0x80000000 in 32 bits and held Kind in 16 bits. Production validation allows positive quantities through 0x7fffffff.",
+  "native_schema": {
+    "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "row_handle": "808019a8",
+    "descriptor_root": "01176814",
+    "State_native_offset": "0",
+    "Quantity_native_offset": "a8",
+    "Quantity_presence": "mandatory",
+    "Quantity_bits": 32,
+    "Quantity_bias": "80000000",
+    "Kind_native_offset": "ac",
+    "scoreboard_handle": "808008d0",
+    "scoreboard_descriptor_root": "011fe8b8"
+  },
+  "prior_visual_surface": {
+    "root_review": 160,
+    "evidence": "../../presentation/P04-rewards003-result.json",
+    "limit": "Two owned nonstackable glove/rifle snapshots at quantity 1 prove refreshed Results art selection by the envelope. They provide no quantity badge or getter witness."
+  },
+  "legal_owned_context": {
+    "source_db": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/server/variant2-run002-final-closed-20261027/server.sqlite",
+    "source_db_sha256": "bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39",
+    "owner": "local-account/titan-light8",
+    "character_key": "200000000ef35ec8",
+    "item_key": "60000019d457b32f",
+    "public_hash": 1898539128,
+    "raw_kind": 34372,
+    "name": "Weapon Parts",
+    "bucket": "material",
+    "container": "backpack",
+    "owned_stack_count": 3,
+    "selected_slot": 0,
+    "selected_meta0": 3,
+    "selected_ItemOrder": 35,
+    "runtime_item_original_frame": 64,
+    "runtime_item_original_source": "eq-world-attack-native-001/lair-baseline-005/phase-A/traces/decrypted_bap.jsonl",
+    "runtime_item_token": "0eb6ac38",
+    "runtime_item_bytes": 155,
+    "runtime_item_sha256": "9b0463be927a3c25b6ad8078eaa39d7bb099cb33bc234db8694128e7f2a53bab"
+  },
+  "approved_qualification": {
+    "root_instruction": "Prepare only an outer Quantity 2 HUD tile using the existing typed Results publisher and the same legal owned material. If a readable 2 count appears, run only outer Quantity 2/3/2. Otherwise stop with unqualified/inconclusive setup.",
+    "prepared_inputs": "One material row replaces the prior two-item envelope before the measured baseline. No item grant, inventory count mutation, earned reward or completion claim.",
+    "measured_inputs": "Only this row outer Quantity changes; full inner State, Kind, vector length/order, character, world and all inventory state remain held. Ordinary same-world clock ticks and symmetric F16 refresh are disclosed covariates."
+  },
+  "reader_boundary": "No actual CUI Quantity getter or readable quantity widget recovered yet. Exact cached Ghidra refs for both descriptor roots are empty, with no truncation; this is a cache boundary, not consumer absence. Another exact row occurrence at 0119343c is an embedded field in schema 80802fc9 at root011933c4; no Results UI consumer identity is assigned.",
+  "runtime_state": "Both owned containers stopped; no Quantity source build, preparation or runtime has run."
+}

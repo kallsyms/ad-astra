@@ -1,0 +1,705 @@
+{
+  "date": "2026-10-27",
+  "owner": "identity",
+  "status": "source_only_association; final material sensitivity unresolved",
+  "case_ids": [
+    "identity.appearance.HairColor[1]",
+    "identity.appearance.HairColor[2]"
+  ],
+  "canonical_source_id": "sym_bb25ac508ef8024caa4f3c2b",
+  "context": {
+    "Race": "Human",
+    "Gender": "masculine",
+    "Face": 584,
+    "HairIndex": 1,
+    "authored_creator_triples": [
+      [
+        2412,
+        2413,
+        2414
+      ],
+      [
+        2415,
+        2416,
+        2417
+      ]
+    ],
+    "source_receipt": "featurecolor2-native-tuple-plan-001.json",
+    "prior_checkpoint": "hair-material-source-checkpoint-001.json"
+  },
+  "scope": "Bounded source/package follow-up only. Identity client/server remain stopped; no new controller action, memory write, shader override, or visual acceptance.",
+  "native_provenance": {
+    "pristine_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "all_8_pristine_boot_windows_identical": true,
+    "windows": [
+      {
+        "label": "live_appearance_builder",
+        "start": "0046ed4c",
+        "stop_exclusive": "0046ee70",
+        "bytes": 292,
+        "sha256": "37c449ce7441997cf6a262636e95c5d219101e9dbd325ccf8c19bd36e1950b30",
+        "hex": "7c0802a648929c91f821fec1f80101503d40000038600000613400006115000083c101bc60fa000083e101b460db0000f87e0000f87e0008e8640000f87e0000e8650000f87e00084be33b9d607d00003061007863a400004be349d14bd5ff918083000080840080808400007c8903a64e9e0421333e0010607c0000632300004bfff72988bb00023061008098be001088db00017ca5077463a4000098de001188db000098de00124be34b8d8061008080a100842c030000418200442c0500004182003c63a30000a08500047c8407344be378c1607800004bd998a980d800006064000030a1007090c10070306100744bd9989d80a100744800000838a0ffff60a600008101007c636300006344000063a5000090de001c63270000610600004bfff915"
+      },
+      {
+        "label": "caller_to_assembled_appearance",
+        "start": "00794b80",
+        "stop_exclusive": "00794c08",
+        "bytes": 136,
+        "sha256": "3d0f4b7f7cccfcc941b5b49de2d815f91727d310c58854114ec51066d492d56f",
+        "hex": "63e30000308100784bcda9354ba36c958083000080840034808400007c8903a64e9e04213ac0000d8881007a607f000030a10e9c7ec903a69305000030a500204200fff87c84077430a111fc63e300004bf8ac418881007930a111fd7c84077463e300004bf8abed8881007863e3000030a111fe7c8407744bf8ab7930810e98306100784bf8a869"
+      },
+      {
+        "label": "part_palette_cache_builder",
+        "start": "0071efe8",
+        "stop_exclusive": "0071f438",
+        "bytes": 1104,
+        "sha256": "a81e9cf9d09c80819536737ff59865c0d03a39dea62117eec51f6579e948ef26",
+        "hex": "7c0802a648679a15f821ff11f80101006097000060db000060bf0000607e00004bb8392960640000306100984bb85c7180e1009c390000006116000088e70000807e0000907b00002c03ffff408200143108000133de00042c0800084180ffe42c1f00004182005863e300006368000062df000031230004314800083880001080a3000033ff000190a800047c404c0e30630008310800087c644c4e3129000810421c842c1f00011040134a1040128c7c40518e314a00084180ffc47cff07744bb83889607a00003b20ffff307f0001633e00002c0300004182009462c5000062f8000060bd0000633e00002c1d00064080007c887800007c6307747c03f8004082005c63430000a09800027c8407344bb874b1607c0000633e000038a000012c1c0000418200384bae95bd80dc0000606400003061009490c1009030a100904bae95b180e1009438a000012c07ffff4182000c60fe000038a000012c0500003318000433bd00014182ff848061009c93db000c8bc300017fde07744bb837cd309e0001607d0000633f00002c0400004182009462c5000062f8000060bc0000633f00002c1c00064080007c887800007c6307747c03f0004082005c63a30000a09800027c8407344bb873f9607a0000633f000038a000012c1a0000418200384bae950580da0000606400003061008c90c1008830a100884bae94f980e1008c38a000012c07ffff4182000c60ff000038a000012c05000033180004339c00014182ff848061009c93fb00108be300027fff07744bb83715309f0001607d0000633e00002c0400004182009462c5000062f8000060bc0000633e00002c1c00064080007c887800007c6307747c03f8004082005c63a30000a09800027c8407344bb87341607a0000633e000038a000012c1a0000418200384bae944d80da0000606400003061008490c1008030a100804bae944180e1008438a000012c07ffff4182000c60fe000038a000012c05000033180004339c00014182ff848061009c93db00148bc300047fde07744bb8365d309e0001607d0000633f00002c0400004182009462c5000062f8000060bc0000633f00002c1c00064080007c887800007c6307747c03f0004082005c63a30000a09800027c8407344bb87289607a0000633f000038a000012c1a0000418200384bae939580da0000606400003061007c90c1007830a100784bae938980e1007c38a000012c07ffff4182000c60ff000038a000012c05000033180004339c00014182ff848061009c93fb001c8bc300037fde07744bb835a5309e0001607f0000633d00002c0400004182008c62c50000633d00002c1600064080007c887700007c6307747c03f0004082005c63e30000a09700027c8407344bb871d9607c0000633d000038a000012c1c0000418200384bae92e580dc0000606400003061007490c1007030a100704bae92d98081007438a000012c04ffff4182000c609d000038a000012c05000032f7000432d600014182ff8493bb0018382100f04867961c"
+      },
+      {
+        "label": "assembled_appearance_apply",
+        "start": "0071f550",
+        "stop_exclusive": "0071f628",
+        "bytes": 216,
+        "sha256": "cd0e254ff7b68be27dc774034d059cbbe1a1e9c9225448c026e0bb8c79bbb064",
+        "hex": "33a100744bb833dd6064000063a300004bb85725339e0054337f012083a1007463840000307e001438a0000030df00a04bfffa6963840000307e003438a00000636600004bfffa55339e00ac337f014063840000307e006c38a0000030df00c04bfffa3963840000307e008c38a00000636600004bfffa25339e0104337f016063840000307e00c438a0000030df00e04bfffa0963840000307e00e438a00000636600004bfff9f5339e015c307e011c337f018038a0000030df0100638400004bfff9d9307e013c6384000038a00000636600004bfff9c5"
+      },
+      {
+        "label": "palette_apply_config",
+        "start": "002a4c84",
+        "stop_exclusive": "002a4dac",
+        "bytes": 296,
+        "sha256": "d4a4949104c2b07eb71109944e9c2e695dfd46c5bb11df6226459b088f1adfdb",
+        "hex": "7c0802a648af3d99f821ff81f8010090609e0000607f00004bf2a09d3cc0018980a300003c8001ab80c66d5080e4515080a500b02c0700004082005c809e0000810600007c876e70548404fe54e974be612903ff7d27383854e730327ce8381478e700203d2001ab810700307c8441d68107001080e700347c88201478880020810800087d0738387ce7201078e7002090e951503c8001ab3084515083c400682c1e00004082005480e700d880c600007ce86e7054e704fe550974be612903ff7d284038550830327cc6401478c60020810600307ce741d68106001080c600347fc838147bc7002080e700087ce630387fc6f01093c40068808500007c8903a64e9e042160640000386000002c1e000041820008307e0004909f0000907f00043821008048af3cdc"
+      },
+      {
+        "label": "palette_index_and_table",
+        "start": "002a64c4",
+        "stop_exclusive": "002a65f8",
+        "bytes": 308,
+        "sha256": "c3a5f386cdc29c73528f80413fe3f91ff8029ecbebf0c81ad597a2be2070d5ba",
+        "hex": "3c8001ab3ca0018980c4515080a56d502c060000408200588063000080e500007c666e70546304fe54c874be610803ff7d06303854c630327cc7301478c6002080e600307c6339d680e6001080c600347c6718147867002080e700087ce630387cc6181078c6002090c4515030645150808300b42c040000408200588086017880a500007c866e70548404fe54c774be60e703ff7ce6303854c630327ca5301478a5002080c500307c8431d680c5001080a500347c8620147886002080c600087cc528387c85201078840020908300b4386000002c04000041820008306400044e8000207c0802a648af2479f821ff81f8010090609f00004bffff09606500007fe407343860000080c500007c0430404080001c78831764808500047c8520147c64181430630014786300203821008048af2494"
+      },
+      {
+        "label": "actual_assets_registration",
+        "start": "002a17f8",
+        "stop_exclusive": "002a1898",
+        "bytes": 160,
+        "sha256": "6813d2b0e7eb3daff352dabf2bfc01c192e7d92a2a247cca3be909a4c2a2759c",
+        "hex": "7c0802a648af7229f821ff81f80100903c80018a38a0ffff2c03ffff8084996090a40000418200743cc001897c656e7090640000546304fe54a774be80866d5060e703ff7ce5283854a53032808400007c8428147884002080a400307c6329d680a40010808400347c6518147865002080a500087ca420387c641810787f00204bf66e55809f000838a0000038c0000038e000004bf678853821008048af71f4"
+      },
+      {
+        "label": "palette_hash_lookup_prefix",
+        "start": "002086cc",
+        "stop_exclusive": "00208830",
+        "bytes": 356,
+        "sha256": "cada98ab587f8fd0c80d5ea1925101bef41e24282cf35ecae4c53e8e977295cc",
+        "hex": "3c6001a2306361884e8000207c0802a648b9030df821ff01f801011060b200003cc0811c607300003be0ffff3b80000080b2000060c39dc563fe0000639100007c63281063dd0000623b00002c030000418201cc8344000463fe0000335affff639b00007b4326e47b45176463dd00007c6328142c1a00007e0320147a1000204180019c3c60018980900008623700007c856e70548404fe54a674be80636d5060c603ff7cc528388063000054a530327c6328147863002080a300307c8429d680a30010806300347c852014831200007885002080a500087ca318387f2320107b390020809900082c040000418200107c79201432e3000832f7001062f6000082b9000463e400002c150000418200547ea30e709301007078641f24306100707e9620147a9400206284000048c1dd3d2c030000408200147c77a0107c641e707c8401944800001c2c0300004081000c32d4000832b5ffff7eb50e704bffffa82c04ffff"
+      }
+    ]
+  },
+  "opportunistic_owned_actor_sample": {
+    "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/fixture/b9-restriction-hud001/investment-wrapper-two-read-source.json",
+    "sha256": "9fae4ba3c315851705d8fa578b7726f497af885a1506dbdeff94b8e9b37c5def",
+    "receipt": {
+      "time": 1793101065.413837,
+      "reads": [
+        {
+          "address": "01899960",
+          "value": "33d9bf80"
+        },
+        {
+          "address": "33d9bf80",
+          "value": "80a6a000"
+        }
+      ],
+      "read_count": 2,
+      "memory_writes": 0,
+      "inputs_sent": 0,
+      "process": 215689,
+      "game_identity_receipt": "/run/evidence/fixture/b9-restriction-hud001/runtime-preflight.json",
+      "game_identity_receipt_sha256": "79be42fe6e65668a77f411e624f16c3012252f13d1e14f3c29eda27b41d9327e",
+      "scope": "Root-authorized investment interface wrapper/root source sample after owned-world input qualification; no model-hash or visual semantic promotion."
+    }
+  },
+  "actual_assets_bridge": {
+    "root_tag": "80a6a000",
+    "root_entry_reference": "810621ae",
+    "root_raw08": "80a7d644",
+    "root_raw10": "80a7d645",
+    "distinct_from_investment_definitions": "80a58000/80a58001; no universal offset adjustment or root alias",
+    "native_root_getter": "002a17cc returns global01899960 wrapper; actual two-read sample binds wrapper[0].",
+    "part_lookup": "002b6520 resolves root+10 child; unsigned sorted8-byte rows; source/proof retained in prior checkpoint.",
+    "registration": "002a17f8 loads root raw+8 and calls00209110 with manager002086cc. It is the registered resource-hash table, separate from root+10 part lookup.",
+    "part_bindings": {
+      "table_count": 7435,
+      "table_sha256": "f1c52a95181817a849ccc2278736432e70cceceb17b1b1938dba325322f289af",
+      "rows": [
+        {
+          "input_hash": "d0af3ebf",
+          "row_index": 6069,
+          "row_offset": 48584,
+          "result_tag": "80a6e76d",
+          "raw_hex": "d0af3ebf80a6e76d"
+        },
+        {
+          "input_hash": "e1daf0f1",
+          "row_index": 6591,
+          "row_offset": 52760,
+          "result_tag": "80a736f1",
+          "raw_hex": "e1daf0f180a736f1"
+        }
+      ],
+      "block_verification": {
+        "tags": 2,
+        "blocks": 2,
+        "issues": []
+      }
+    },
+    "entities": [
+      {
+        "hash": "d0af3ebf",
+        "wrapper": "80a6e76d",
+        "wrapper_raw08": "809f9519",
+        "entity_schema": "80800734",
+        "component": "809f951a",
+        "definition_offset": 768,
+        "definition_schema": "80801a9c",
+        "runtime_schema": "80801a80",
+        "model_ref_offset": 1012,
+        "model": "809f951b",
+        "model_schema": "80801ab5"
+      },
+      {
+        "hash": "e1daf0f1",
+        "wrapper": "80a736f1",
+        "wrapper_raw08": "80a05694",
+        "entity_schema": "80800734",
+        "component": "80a05695",
+        "definition_offset": 768,
+        "definition_schema": "80801a9c",
+        "runtime_schema": "80801a80",
+        "model_ref_offset": 1012,
+        "model": "80a05696",
+        "model_schema": "80801ab5"
+      }
+    ]
+  },
+  "native_palette_consumer": {
+    "producer": "0046e780 accepts appearance+0c/+0e/+10 when corresponding guard bytes are enabled and appends selector records to assembled output+ac. Prior raw proof is appearance-material-consumer-followup-002.json.",
+    "distinct_callers": "Raw0046ee6c calls0046e780 for another assembled representation. Raw00794b88 calls0046f4bc, then00794c04 calls0071f46c on the assembled result.",
+    "hair_forwarding": "0071f598..0071f5c4 passes handle lists at assembled+6c and+8c, both with selector-record pointer+ac, to0071efe8. Final outputs are separate cache records at output+c0/+140.",
+    "cache_builder": "0071efe8 selects the first present entity handle and searches up to6 selector records for each mapped signed ordinal from the palette-apply config.002a65a8 resolves each selected native index to a hash;002086d8 resolves that hash to an asset handle. Outputs at cache+c/+10/+14/+18/+1c are separate words. This is a concrete lower consumer, not final visible-material proof.",
+    "config": {
+      "definition_wrapper_raw_d8": "80a5e1c9",
+      "schema": "80803466",
+      "bytes": 32,
+      "payload_first6": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "native_getter": "002a4c84"
+    },
+    "palette_index_table": {
+      "definition_wrapper_raw178": "80a5f22c",
+      "schema": "80803420",
+      "rows": 8905,
+      "stride": 4,
+      "data_start": 32,
+      "native_getters": "002a64c4/002a65a8"
+    },
+    "resource_lookup": {
+      "file": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/re-hair-material-001/palette-resource-extract-032/80a7d644_ref-80800341_type-10_subtype-00.bin",
+      "bytes": 76240,
+      "sha256": "3250c78d32e692ae40ec49e04aec69df36e784a75691f6d440e25369bd3e40a8",
+      "prefix_hex": "000129d000002536000000088080018400002536808005d70000000000000000",
+      "rows": 9526,
+      "data_start": 32,
+      "exact_palette_bindings": [
+        {
+          "selector": 2412,
+          "hash": "45253e49",
+          "offset": 9680,
+          "result": {
+            "row": 2483,
+            "offset": 19896,
+            "tag": "80a6fa2e",
+            "row_hex": "45253e4980a6fa2e"
+          }
+        },
+        {
+          "selector": 2413,
+          "hash": "f44c48b8",
+          "offset": 9684,
+          "result": {
+            "row": 9085,
+            "offset": 72712,
+            "tag": "80a7361c",
+            "row_hex": "f44c48b880a7361c"
+          }
+        },
+        {
+          "selector": 2414,
+          "hash": "c558add7",
+          "offset": 9688,
+          "result": {
+            "row": 7358,
+            "offset": 58896,
+            "tag": "80a72ecd",
+            "row_hex": "c558add780a72ecd"
+          }
+        },
+        {
+          "selector": 2415,
+          "hash": "12a5758c",
+          "offset": 9692,
+          "result": {
+            "row": 706,
+            "offset": 5680,
+            "tag": "80a6e7d7",
+            "row_hex": "12a5758c80a6e7d7"
+          }
+        },
+        {
+          "selector": 2416,
+          "hash": "23837ef9",
+          "offset": 9696,
+          "result": {
+            "row": 1305,
+            "offset": 10472,
+            "tag": "80a6eff8",
+            "row_hex": "23837ef980a6eff8"
+          }
+        },
+        {
+          "selector": 2417,
+          "hash": "6bb9412e",
+          "offset": 9700,
+          "result": {
+            "row": 3975,
+            "offset": 31832,
+            "tag": "80a6f812",
+            "row_hex": "6bb9412e80a6f812"
+          }
+        }
+      ],
+      "block_verification": {
+        "tags": 1,
+        "blocks": 1,
+        "issues": []
+      }
+    },
+    "authored_pairs": [
+      {
+        "channel": 0,
+        "A": 2412,
+        "B": 2415,
+        "wrapperA": "80a6fa2e",
+        "wrapperB": "80a6e7d7",
+        "paletteA": "80a6fa2f",
+        "paletteB": "80a6e7d8",
+        "authored_role": "hair_*_armor"
+      },
+      {
+        "channel": 1,
+        "A": 2413,
+        "B": 2416,
+        "wrapperA": "80a7361c",
+        "wrapperB": "80a6eff8",
+        "paletteA": "80a7361d",
+        "paletteB": "80a6eff9",
+        "authored_role": "hair_*_cloth"
+      },
+      {
+        "channel": 2,
+        "A": 2414,
+        "B": 2417,
+        "wrapperA": "80a72ecd",
+        "wrapperB": "80a6f812",
+        "paletteA": "80a72ece",
+        "paletteB": "80a6f813",
+        "authored_role": "scalp_*_decal"
+      }
+    ],
+    "authored_names": [
+      {
+        "tag": "80a6e7d8",
+        "bytes": 274,
+        "sha256": "4239add5983dd50e348e3f00b4b3f386401aa70a542a6f9aaed40b7e5f30811a",
+        "authored_name": "content\\sandbox\\shared\\gear_dyes\\heads\\hair\\hair_r1_c2_armor.gear_dye.tft",
+        "raw08": "00000000"
+      },
+      {
+        "tag": "80a6eff9",
+        "bytes": 274,
+        "sha256": "d70898c433812f4c9c3aac6d0eb46356ead49272bc5f787f8f84800f7cd914eb",
+        "authored_name": "content\\sandbox\\shared\\gear_dyes\\heads\\hair\\hair_r1_c2_cloth.gear_dye.tft",
+        "raw08": "01000000"
+      },
+      {
+        "tag": "80a6f813",
+        "bytes": 275,
+        "sha256": "75b56e7673105d912fe2d532924732d168ee56458acb6e3f55d1ba37f0417694",
+        "authored_name": "content\\sandbox\\shared\\gear_dyes\\heads\\hair\\scalp_r1_c2_decal.gear_dye.tft",
+        "raw08": "03000000"
+      },
+      {
+        "tag": "80a6fa2f",
+        "bytes": 274,
+        "sha256": "5a4694a98ac23a6e866f81cbb2d1d1f21baa2cb56a138c285ef9a1db0ff22445",
+        "authored_name": "content\\sandbox\\shared\\gear_dyes\\heads\\hair\\hair_r1_c1_armor.gear_dye.tft",
+        "raw08": "00000000"
+      },
+      {
+        "tag": "80a72ece",
+        "bytes": 275,
+        "sha256": "1fe3f5614bd53e846d2d74983d4c846f09b6f9e58fc67cae9ec45310a0a97686",
+        "authored_name": "content\\sandbox\\shared\\gear_dyes\\heads\\hair\\scalp_r1_c1_decal.gear_dye.tft",
+        "raw08": "03000000"
+      },
+      {
+        "tag": "80a7361d",
+        "bytes": 274,
+        "sha256": "605f832d3c9ff1a50494668a1888495e07354be080d709e1393a34f7f061f362",
+        "authored_name": "content\\sandbox\\shared\\gear_dyes\\heads\\hair\\hair_r1_c1_cloth.gear_dye.tft",
+        "raw08": "01000000"
+      }
+    ],
+    "meaning_limit": "The authored armor/cloth/decal words describe these exact installed palette assets. They do not prove a globally rendered region, equipment Channel equivalence, final shader binding, or a safe global rename. raw08 is preserved without assigning a separate native field meaning."
+  },
+  "model_material_followup": {
+    "schema80801aef_native_size": 36,
+    "native_type_descriptor": "0111b9c8",
+    "schema_guid": "663af0bf",
+    "model_mesh_row_schema": "80801bbf",
+    "model_mesh_row_stride": 144,
+    "first_3_meshes_materials": [
+      "80a07a2a",
+      "80a07a2b",
+      "80a07aea"
+    ],
+    "material_schema": "80801b4c",
+    "each_material_bytes": 396,
+    "raw14_common": "821fa11b",
+    "raw18_common": "80a07aef",
+    "limit": "Material-resource references and opaque byte programs are retained; shader binding of HairColor1/2 is not decoded. No numeric bytecode opcode meaning or material visible region assigned.",
+    "rejected_exploratory_decode": "hair-material-metadata-028/model-parts.json used32-byte rows. Native schema index independently proves36. Correct separate receipt hair-material-extract-029/correct-model-parts.json supersedes it; invalid scalar metadata lookups were missing-only and no such payload was extracted or relied upon."
+  },
+  "package_provenance": {
+    "registered_manifest": "internal/manifest/content/ps3-51273.json",
+    "manifest_sha256": "f320b666edab90c257c37461c1fca974907532866a7663e089fcb65dd6c4da42",
+    "view": "a3950x:/tmp/d1-visual-semantics-20261026/identity-hair-assets-packages-001",
+    "exact_registered_package_symlinks": 55,
+    "added_packages": "Disjoint0135/013e/0137/0139 revisions; source headers checked for packageID/headerID/version24; existing symlink targets preserved.",
+    "all_29_source_tag_extractions_block_verified": true,
+    "source_file_count": 29,
+    "total_raw_bytes": 186074,
+    "source_files": [
+      {
+        "relative": "actual-assets-root-extract-010/80a6a000_ref-810621ae_type-80_subtype-00.bin",
+        "bytes": 20,
+        "sha256": "1083f6331402275fd03f93819fbd284950689ecaba47ff53de0c19628a4429e2",
+        "tag": "80a6a000",
+        "reference": "810621ae"
+      },
+      {
+        "relative": "actual-assets-lookup-extract-011/80a7d645_ref-80803aaa_type-10_subtype-00.bin",
+        "bytes": 59512,
+        "sha256": "f1c52a95181817a849ccc2278736432e70cceceb17b1b1938dba325322f289af",
+        "tag": "80a7d645",
+        "reference": "80803aaa"
+      },
+      {
+        "relative": "hair-definitions-extract-012/80a6e76d_ref-8106270e_type-80_subtype-00.bin",
+        "bytes": 12,
+        "sha256": "ca04f51af4c4a460b4ca1ec52dee49ab37cf02641817745f95af7a8f0b52694b",
+        "tag": "80a6e76d",
+        "reference": "8106270e"
+      },
+      {
+        "relative": "hair-definitions-extract-012/80a736f1_ref-81061a33_type-80_subtype-00.bin",
+        "bytes": 12,
+        "sha256": "be2ca501d5aea0e14c5f100f4d53829d19df20f8a93f9ba475a0e071a050854c",
+        "tag": "80a736f1",
+        "reference": "81061a33"
+      },
+      {
+        "relative": "hair-gear-children-extract-013/809f9519_ref-80800734_type-10_subtype-00.bin",
+        "bytes": 1636,
+        "sha256": "8ccf52f9d21e97cf6cf3979d538bfe1c18db9294dc71d95a56c66ff46be1f163",
+        "tag": "809f9519",
+        "reference": "80800734"
+      },
+      {
+        "relative": "hair-gear-children-extract-013/80a05694_ref-80800734_type-10_subtype-00.bin",
+        "bytes": 1636,
+        "sha256": "6b6a5de01508b6ee7836d9ad0be2dfc2d004b43e13761a3cabb9713290e4697b",
+        "tag": "80a05694",
+        "reference": "80800734"
+      },
+      {
+        "relative": "hair-components-extract-014/809f951a_ref-80800861_type-10_subtype-00.bin",
+        "bytes": 1508,
+        "sha256": "59c571c9adee780ea7b130bbc6cbd1c95dc78c86833753023433fe24ac94d914",
+        "tag": "809f951a",
+        "reference": "80800861"
+      },
+      {
+        "relative": "hair-components-extract-014/80a05695_ref-80800861_type-10_subtype-00.bin",
+        "bytes": 1508,
+        "sha256": "d90119d9f0826d756277a6931ff84bbad989a85c9d47f76d6365ac72bf5de651",
+        "tag": "80a05695",
+        "reference": "80800861"
+      },
+      {
+        "relative": "hair-components-extract-014/80a07ae4_ref-80800861_type-10_subtype-00.bin",
+        "bytes": 2508,
+        "sha256": "a6a53c9833d3f457649fafc78dcb93cb6a1dbe753505c285ea7867a491a7c9b0",
+        "tag": "80a07ae4",
+        "reference": "80800861"
+      },
+      {
+        "relative": "hair-model-extract-019/809f951b_ref-80801ab5_type-10_subtype-00.bin",
+        "bytes": 1236,
+        "sha256": "76db6a816c2ccb84c1dad03ab962a8b10044d57c87c90c5ea2bac180c346b47f",
+        "tag": "809f951b",
+        "reference": "80801ab5"
+      },
+      {
+        "relative": "hair-model-extract-019/80a05696_ref-80801ab5_type-10_subtype-00.bin",
+        "bytes": 1656,
+        "sha256": "e735d020b948cf9ef57b94ad9b8a86e5c9f093d574dda26827dc881d7cb4b7c7",
+        "tag": "80a05696",
+        "reference": "80801ab5"
+      },
+      {
+        "relative": "palette-mapping-extract-027/80a5e1c9_ref-80803466_type-10_subtype-00.bin",
+        "bytes": 32,
+        "sha256": "004b7dbe02b4669dd5230e4c4aab67b14e70574fdc1feae7970a0df3fe8c075a",
+        "tag": "80a5e1c9",
+        "reference": "80803466"
+      },
+      {
+        "relative": "palette-mapping-extract-027/80a5f22c_ref-80803420_type-10_subtype-00.bin",
+        "bytes": 35652,
+        "sha256": "0506222c9633c67966eaa6bf3bea7cb968b33427130868355e59f000a3e5d518",
+        "tag": "80a5f22c",
+        "reference": "80803420"
+      },
+      {
+        "relative": "hair-material-extract-029/80a07a2a_ref-80801b4c_type-10_subtype-00.bin",
+        "bytes": 396,
+        "sha256": "c743d7ce0a06cd6d26998e81cb3df346c354e19044ab4243534320ab6f664e1f",
+        "tag": "80a07a2a",
+        "reference": "80801b4c"
+      },
+      {
+        "relative": "hair-material-extract-029/80a07a2b_ref-80801b4c_type-10_subtype-00.bin",
+        "bytes": 396,
+        "sha256": "830ed5abe822d41d161353c0260364a8b2b4163acb69916fdfd897ff31ff8888",
+        "tag": "80a07a2b",
+        "reference": "80801b4c"
+      },
+      {
+        "relative": "hair-material-extract-029/80a07aea_ref-80801b4c_type-10_subtype-00.bin",
+        "bytes": 396,
+        "sha256": "da56fafc23ea32437123a290690af4d4d35044d00eea75864e81da0840eb5f10",
+        "tag": "80a07aea",
+        "reference": "80801b4c"
+      },
+      {
+        "relative": "palette-resource-extract-032/80a7d644_ref-80800341_type-10_subtype-00.bin",
+        "bytes": 76240,
+        "sha256": "3250c78d32e692ae40ec49e04aec69df36e784a75691f6d440e25369bd3e40a8",
+        "tag": "80a7d644",
+        "reference": "80800341"
+      },
+      {
+        "relative": "hair-palettes-extract-034/80a6e7d7_ref-8106273a_type-80_subtype-00.bin",
+        "bytes": 12,
+        "sha256": "215f69347659c5f1d4b2fcc147f255008d9f0c315b5c733890c52be4b3a2f63f",
+        "tag": "80a6e7d7",
+        "reference": "8106273a"
+      },
+      {
+        "relative": "hair-palettes-extract-034/80a6eff8_ref-810629db_type-80_subtype-00.bin",
+        "bytes": 12,
+        "sha256": "3a1ef352ac3870281cd13e77892781652fd12d8082254d88c6a18010c7556001",
+        "tag": "80a6eff8",
+        "reference": "810629db"
+      },
+      {
+        "relative": "hair-palettes-extract-034/80a6f812_ref-81062c9d_type-80_subtype-00.bin",
+        "bytes": 12,
+        "sha256": "c49e91a4860db51ab68391e6f402da5fdaae5983e6cbfd4e4c7316389f2231dd",
+        "tag": "80a6f812",
+        "reference": "81062c9d"
+      },
+      {
+        "relative": "hair-palettes-extract-034/80a6fa2e_ref-810602a2_type-80_subtype-00.bin",
+        "bytes": 12,
+        "sha256": "5f7da710215b6deb10d4fabf83f4126de4fee8d84a6524b31fcd85b19e630885",
+        "tag": "80a6fa2e",
+        "reference": "810602a2"
+      },
+      {
+        "relative": "hair-palettes-extract-034/80a72ecd_ref-810613e5_type-80_subtype-00.bin",
+        "bytes": 12,
+        "sha256": "1b72480888cdfc13a9bb222806722d91282d67fc0ca78ebfa5ff30684c9f169f",
+        "tag": "80a72ecd",
+        "reference": "810613e5"
+      },
+      {
+        "relative": "hair-palettes-extract-034/80a7361c_ref-8106199d_type-80_subtype-00.bin",
+        "bytes": 12,
+        "sha256": "9b98fe95d43c23fc6c6802194ababefccad27e49b506ac91c092b09212a305e6",
+        "tag": "80a7361c",
+        "reference": "8106199d"
+      },
+      {
+        "relative": "hair-palette-data-extract-035/80a6e7d8_ref-80801af4_type-10_subtype-00.bin",
+        "bytes": 274,
+        "sha256": "4239add5983dd50e348e3f00b4b3f386401aa70a542a6f9aaed40b7e5f30811a",
+        "tag": "80a6e7d8",
+        "reference": "80801af4"
+      },
+      {
+        "relative": "hair-palette-data-extract-035/80a6eff9_ref-80801af4_type-10_subtype-00.bin",
+        "bytes": 274,
+        "sha256": "d70898c433812f4c9c3aac6d0eb46356ead49272bc5f787f8f84800f7cd914eb",
+        "tag": "80a6eff9",
+        "reference": "80801af4"
+      },
+      {
+        "relative": "hair-palette-data-extract-035/80a6f813_ref-80801af4_type-10_subtype-00.bin",
+        "bytes": 275,
+        "sha256": "75b56e7673105d912fe2d532924732d168ee56458acb6e3f55d1ba37f0417694",
+        "tag": "80a6f813",
+        "reference": "80801af4"
+      },
+      {
+        "relative": "hair-palette-data-extract-035/80a6fa2f_ref-80801af4_type-10_subtype-00.bin",
+        "bytes": 274,
+        "sha256": "5a4694a98ac23a6e866f81cbb2d1d1f21baa2cb56a138c285ef9a1db0ff22445",
+        "tag": "80a6fa2f",
+        "reference": "80801af4"
+      },
+      {
+        "relative": "hair-palette-data-extract-035/80a72ece_ref-80801af4_type-10_subtype-00.bin",
+        "bytes": 275,
+        "sha256": "1fe3f5614bd53e846d2d74983d4c846f09b6f9e58fc67cae9ec45310a0a97686",
+        "tag": "80a72ece",
+        "reference": "80801af4"
+      },
+      {
+        "relative": "hair-palette-data-extract-035/80a7361d_ref-80801af4_type-10_subtype-00.bin",
+        "bytes": 274,
+        "sha256": "605f832d3c9ff1a50494668a1888495e07354be080d709e1393a34f7f061f362",
+        "tag": "80a7361d",
+        "reference": "80801af4"
+      }
+    ],
+    "supporting_artifacts": [
+      {
+        "relative": "hair-definitions-extract-012/view-disjoint-append.json",
+        "sha256": "aaf0fa734ceaa36901f0976209dd859b4c023bea2c0b431b55999ecf1cc2f480",
+        "bytes": 3845
+      },
+      {
+        "relative": "hair-model-extract-019/model-provenance.json",
+        "sha256": "a00416932f77b23c5bee0b7510d408599b808fc49b951756ac519e9243b731ff",
+        "bytes": 4950
+      },
+      {
+        "relative": "hair-material-extract-029/correct-model-parts.json",
+        "sha256": "eefa6399eb2fc9dd215c8dc185c4ba70773155c2b6c063c38582c754367c9fd3",
+        "bytes": 14485
+      },
+      {
+        "relative": "hair-material-extract-029/material-provenance.json",
+        "sha256": "6f1d08ce14053d5e21efc6a737ed0a2c226f5c04b57bca77d0f22ce76a758acf",
+        "bytes": 3367
+      },
+      {
+        "relative": "palette-mapping-extract-027/palette-mapping-provenance.json",
+        "sha256": "429c0c6915b1162a9fe1e82c326720d31042ea52ed398198ab61f869410ccafd",
+        "bytes": 1256
+      },
+      {
+        "relative": "hair-palette-data-extract-035/palette-data-provenance.json",
+        "sha256": "6d1498df1e10d6b4110cdbde150147a6a9dfc90fbc0fe14a9a8db720f7c4dcc6",
+        "bytes": 5020
+      },
+      {
+        "relative": "material-output-consumer-015.txt",
+        "sha256": "501fd9418367c242d6f8ff88a443de492c9b774cf8086af214041279d9c3b334",
+        "bytes": 18180
+      },
+      {
+        "relative": "material-output-and-type-refs-016.txt",
+        "sha256": "e7537121cddbaf34c721fba6428aa9ca7a9e035ebf370da566d6c9967849a896",
+        "bytes": 5598
+      },
+      {
+        "relative": "material-live-consumer-callers-018.txt",
+        "sha256": "3140fbe674e8cc07eb03d630c4e3c4c66d3d0616370813d59fb4dadc8cfedd7d",
+        "bytes": 5462
+      },
+      {
+        "relative": "part-palette-apply-wordwise-024.txt",
+        "sha256": "4ef7009304cf615dbe3c3e35895328be760982f55ff0912d2ec42ce644530b68",
+        "bytes": 10217
+      },
+      {
+        "relative": "palette-apply-config-raw-025.txt",
+        "sha256": "b2577d910c178dbe4cdb0bcaa86239bf9126b41c6884811592757324b8d8dbc8",
+        "bytes": 2866
+      },
+      {
+        "relative": "palette-index-getter-raw-025.txt",
+        "sha256": "8f4ecf10939f99c85a4bc5c3f56c4cd49489d1294de2362f3ce6925a718174cf",
+        "bytes": 2831
+      },
+      {
+        "relative": "palette-table-root-raw-026.txt",
+        "sha256": "21c40c6e2ae12b1ee458a0a2499608b0b39d9ce446b70e1a8ec1dd3ec49eaf9c",
+        "bytes": 2222
+      },
+      {
+        "relative": "palette-hash-resource-raw-030.txt",
+        "sha256": "016f7c2faaed2f3d1b3f3654bc8d092a57708160047b4825eb7b7624f52344d0",
+        "bytes": 3400
+      },
+      {
+        "relative": "actual-assets-registration-raw-033.txt",
+        "sha256": "3e8eecb07a4d9bf19112125c08f8936d56c42666587f2831dbe86e7a01207684",
+        "bytes": 1703
+      },
+      {
+        "relative": "hair-authored-palette-names-036.json",
+        "sha256": "f64ad12186c6187bb3b9541f716fd866ef1afedcf939cac4b0db6a6109ac7877",
+        "bytes": 3495
+      },
+      {
+        "relative": "native-boot-windows-037.json",
+        "sha256": "bb64664cea1220dfca272a40d836229ff45995e9eb129374d6d53ee681363de3",
+        "bytes": 7532
+      }
+    ],
+    "raw_evidence_root": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/re-hair-material-001",
+    "evidence_manifest": "hair-source-evidence-manifest-038.json"
+  },
+  "conclusion": {
+    "accepted_visual_status_change": false,
+    "prior_no_effect": "Human hairstyle1 sole-leaf A/B/A comparisons remain scoped inconclusive; accepted HairColor0 does not promote1/2.",
+    "exact_remaining_gap": "Bind the assembled palette cache slot to the actual hair/scalp material/shader input or choose an authored part with that proven binding. Current exact small model materials80801b4c and common raw+18 reference80a07aef are bounded next native targets.",
+    "live_contrast_proposed": false,
+    "next_step": "Read-only material byte-program/dynamic palette binding trace only. Do not rerun palette values, alter shader programs or guess hairstyle/region until a sensitive native consumer is grounded."
+  }
+}

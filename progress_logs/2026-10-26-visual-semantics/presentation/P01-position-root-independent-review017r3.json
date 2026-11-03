@@ -1,0 +1,185 @@
+{
+  "review_id": "root-presentation-waypoint-position017r3",
+  "reviewer": "root",
+  "lane": "presentation",
+  "case_ids": [
+    "presentation::ObjectiveWaypoint.Position"
+  ],
+  "covered_source_ids": [
+    "sym_f0d9dcf0ed04c2f6762af959"
+  ],
+  "status": "verified-causal",
+  "acceptance_scope": "With target entity absent and a selected positive fallback waypoint, sole ObjectiveWaypoint.Position.X +4 then restoration moves the Warsat shield marker left then back. Scoped X-coordinate fallback presentation; Y/Z semantics and live-target precedence remain separate.",
+  "evidence": [
+    "presentation/P01-position-root-independent-review017r3.json",
+    "presentation/P01-position-manifest017r3.json",
+    "presentation/P01-position-brackets017r3.json",
+    "presentation/P01-position-closure017r3.json"
+  ],
+  "independent_review": [
+    "Root viewed all three original PNGs: shield near center in A, left in B, near center in A2. Ghost, banner fade, countdown and outline animations differ and are not whole-screen equality evidence.",
+    "Root independently decoded all15 exact25211add F32:0/F4:41 records through pristine80802a1b/808007d9/80800387 with complete consumption. Measured F32 frames374/380/382 have3160bits and sole /8/0/0/4 96bit Position delta: X\u2212297.29290771484375\u2192\u2212293.29290771484375; Y\u2212359.6213073730469/Z\u22120.5 held. A2 whole payload equals A.",
+    "Root independently checked original raw/qualified snapshot pairs, hashes, stable process/owner/character, current8/map2, absent target entity and unique selected UI join. Candidate XYZ matches source; selected/UI XY tracks X+4 and restoration, selected/UI Z stays observed+0. Z derivation remains unverified.",
+    "Body position/quaternion, commanded angles, camera position/velocity and identity held; within each pair snapshots agree. Camera forward/up animate across legs (about1.02degrees at B,0.19degrees at A2). No exact-camera or pixel-metric claim; large horizontal marker displacement and native coordinate reversal support scoped effect.",
+    "Root checked complete original trace and screenshot time brackets: A finishes before B publication; B finishes before A2 publication; A2 finishes before cleanup. Setup retiresF4 with freshgeneration and changesMap1\u21922 before measured A; separate cleanup restores original objective exactly and demandsF4 with next generation.",
+    "Root rehashed55 originals totaling17500529bytes and reviewed closure: native/server/assist stopped, request disabled and private profile hash held. No more Position runtime needed."
+  ],
+  "not_claimed": [
+    "No all-axis/unit/global-coordinate proof, target-present precedence, selected/UI Z derivation, new MapBubble semantics or all-kind behavior claim.",
+    "Map2 and F4 lifecycle setup are compound diagnostic preparation, not treatment evidence. Restoration never rewinds object generation.",
+    "Earlier rejected setup attempts and path/permission failures remain historical; none become negative field results.",
+    "No gameplay completion/reward, mission policy change or production fallback-Z workaround."
+  ],
+  "archive": {
+    "host": "a7950x",
+    "root": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-position015",
+    "manifest_sha256": "456378c1f2345d7d95c2ab617d1d0f81e898c8f43dd26d38daf5e4648dc77219",
+    "verified_files": 55,
+    "verified_bytes": 17500529
+  },
+  "root_wire_review": {
+    "trace_sha256": "acef6bb6ce8d39fb578d374b28b151b928d98714a79ddc2c0667346d85596476",
+    "decoded_records": [
+      {
+        "frame": 219,
+        "time": 1793219205.982907,
+        "conn": 2,
+        "family": 32,
+        "bits": 2,
+        "reset": 1
+      },
+      {
+        "frame": 232,
+        "time": 1793219206.3500655,
+        "conn": 2,
+        "family": 32,
+        "bits": 2,
+        "reset": 0
+      },
+      {
+        "frame": 235,
+        "time": 1793219206.353073,
+        "conn": 2,
+        "family": 4,
+        "bits": 3,
+        "reset": 1
+      },
+      {
+        "frame": 235,
+        "time": 1793219206.353073,
+        "conn": 2,
+        "family": 32,
+        "bits": 2,
+        "reset": 1
+      },
+      {
+        "frame": 238,
+        "time": 1793219206.3552914,
+        "conn": 2,
+        "family": 4,
+        "bits": 401,
+        "reset": 0
+      },
+      {
+        "frame": 238,
+        "time": 1793219206.3552914,
+        "conn": 2,
+        "family": 32,
+        "bits": 3160,
+        "reset": 0
+      },
+      {
+        "frame": 366,
+        "time": 1793219237.6773164,
+        "conn": 2,
+        "family": 4,
+        "bits": 401,
+        "reset": 0
+      },
+      {
+        "frame": 366,
+        "time": 1793219237.6773164,
+        "conn": 2,
+        "family": 32,
+        "bits": 3160,
+        "reset": 0
+      },
+      {
+        "frame": 371,
+        "time": 1793219238.099657,
+        "conn": 2,
+        "family": 32,
+        "bits": 3160,
+        "reset": 0
+      },
+      {
+        "frame": 374,
+        "time": 1793219239.4125447,
+        "conn": 2,
+        "family": 4,
+        "bits": 401,
+        "reset": 0
+      },
+      {
+        "frame": 374,
+        "time": 1793219239.4125447,
+        "conn": 2,
+        "family": 32,
+        "bits": 3160,
+        "reset": 0
+      },
+      {
+        "frame": 380,
+        "time": 1793219242.4120853,
+        "conn": 2,
+        "family": 32,
+        "bits": 3160,
+        "reset": 0
+      },
+      {
+        "frame": 382,
+        "time": 1793219243.6619525,
+        "conn": 2,
+        "family": 32,
+        "bits": 3160,
+        "reset": 0
+      },
+      {
+        "frame": 391,
+        "time": 1793219244.9119773,
+        "conn": 2,
+        "family": 4,
+        "bits": 401,
+        "reset": 0
+      },
+      {
+        "frame": 391,
+        "time": 1793219244.9119773,
+        "conn": 2,
+        "family": 32,
+        "bits": 3160,
+        "reset": 0
+      }
+    ],
+    "sole_delta": [
+      [
+        "/8/0/0/4",
+        60529279465326523338211721216,
+        60526861613687294079862308864
+      ]
+    ],
+    "positions": [
+      [
+        -297.29290771484375,
+        -359.6213073730469,
+        -0.5
+      ],
+      [
+        -293.29290771484375,
+        -359.6213073730469,
+        -0.5
+      ]
+    ],
+    "A2_payload_equals_A": true
+  }
+}

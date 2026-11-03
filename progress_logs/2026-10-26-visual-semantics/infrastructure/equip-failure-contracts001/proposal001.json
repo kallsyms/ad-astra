@@ -1,0 +1,463 @@
+{
+  "id": "equip-failure-contracts001-proposal",
+  "created_utc": "2026-11-01T01:49:24.496859+00:00",
+  "status": "proposed four exact API/web enum roles observational;16/32 source-only contracts; root review pending",
+  "mappings": [
+    {
+      "symbol": "EquipUnequippable",
+      "value": 1,
+      "source_id": "sym_3d3e5e711bb4afe0caffa0d0",
+      "case_ids": [
+        "equipment::eqenum_9e1f60f50d4008a1c7ba"
+      ],
+      "owner_pointers": [
+        "equipment/inventory.json#/declarations/239",
+        "equipment/inventory.json#/supplement/0"
+      ],
+      "verified_scope": "Current public API marks the non-equippable Weapon Parts definition with reason1/canEquipfalse; the actual owned-character web dialog has disabled Equip. Exact reuse of317 item1898539128/read-only surface and unchanged producer/frontend pins.",
+      "limits": [
+        "One actual unequippable definition; no native equip-error/code equivalence or global item-category rejection."
+      ],
+      "proposed_status": "verified-observational",
+      "evidence_basis": "retained317 exact source-to-existing web recipient reuse"
+    },
+    {
+      "symbol": "EquipUniqueRestricted",
+      "value": 2,
+      "source_id": "sym_a82ca33088c362088f7baee8",
+      "case_ids": [
+        "equipment::eqenum_55825045946b9acdc38d"
+      ],
+      "owner_pointers": [
+        "equipment/inventory.json#/declarations/240",
+        "equipment/inventory.json#/supplement/1"
+      ],
+      "verified_scope": "Current final-loadout policy reports reason2/canEquipfalse for backpack Plan C while Hard Light is the equipped exotic primary. The real same-character web dialog disables Equip; a normal Her Revenge primary replacement has reason0 and enabled Equip. Source predicate is the final equipped exotic-weapon set restriction, not every unique-set policy.",
+      "limits": [
+        "One exotic weapon final-loadout context; no exotic armor/class-item/all-unique-set or arbitrary multi-item-swap coverage."
+      ],
+      "proposed_status": "verified-observational",
+      "evidence_basis": "new actual API/real browser fixture"
+    },
+    {
+      "symbol": "EquipFailedUnlock",
+      "value": 4,
+      "source_id": "sym_26cc319d0127a39c7de9bac9",
+      "case_ids": [
+        "equipment::eqenum_35817e04730d6772034b"
+      ],
+      "owner_pointers": [
+        "equipment/inventory.json#/declarations/241",
+        "equipment/inventory.json#/supplement/2"
+      ],
+      "verified_scope": "Current class eligibility reports reason4/canEquipfalse for Gunslinger Hunter subclass on the disclosed Titan. Its actual owned-character web dialog disables Equip. Exact317 reuse plus unchanged class-gate/JSON/frontend route; no story/quest unlock-state intervention is claimed.",
+      "limits": [
+        "Current class gating only; no quest/story unlock policy effect or native refusal enum equivalence."
+      ],
+      "proposed_status": "verified-observational",
+      "evidence_basis": "retained317 exact source-to-existing web recipient reuse"
+    },
+    {
+      "symbol": "EquipFailedLevel",
+      "value": 8,
+      "source_id": "sym_f3559d0cc57d283ba2b2f10f",
+      "case_ids": [
+        "equipment::eqenum_bf6bd8a099278533f64e"
+      ],
+      "owner_pointers": [
+        "equipment/inventory.json#/declarations/242",
+        "equipment/inventory.json#/supplement/3"
+      ],
+      "verified_scope": "Actual typed preparation gives Zhurong Type0 RequiredLevel2 while the Titan is Level1. Current API reports reason8/canEquipfalse and the real same-character web dialog disables Equip; the reason0 control remains enabled. Only this character-level prerequisite is qualified.",
+      "limits": [
+        "One disclosed Level1/Required2 API context; no native requirement curve, quality/stat relation or all level boundaries."
+      ],
+      "proposed_status": "verified-observational",
+      "evidence_basis": "new actual API/real browser fixture"
+    },
+    {
+      "symbol": "EquipNotOnCharacter",
+      "value": 16,
+      "source_id": "sym_5af1e279e581bdf8154d7a0d",
+      "case_ids": [
+        "equipment::eqenum_980147b335e43587a858"
+      ],
+      "owner_pointers": [
+        "equipment/inventory.json#/declarations/243",
+        "equipment/inventory.json#/supplement/4"
+      ],
+      "verified_scope": "The current D1-compatible API reports16 for a vault/non-owned-on-this-character item and refuses direct EquipItem. The real web model deliberately permits a separate combined transfer-and-equip action using definition.equippable; the observed reason16 button is enabled for that offered composite operation. Qualified ownership/transfer policy contract only, not a universal disabled button or native failure widget.",
+      "limits": [
+        "No combined transfer/equip was executed in the browser. API direct refusal and offered composite button have different source paths.",
+        "Do not transfer current D2 Wrapped16 semantics into this D1 producer, or borrow native bucket/location/membership evidence."
+      ],
+      "proposed_classification": "server-policy-enum",
+      "dynamic_status": null,
+      "source_contract_status": "qualified_current_API_ownership_transfer_gate"
+    },
+    {
+      "symbol": "EquipNotLoaded",
+      "value": 32,
+      "source_id": "sym_f6f1e32247f1d989ea00afc1",
+      "case_ids": [
+        "equipment::eqenum_1e7fbe4063e5f3ce0938"
+      ],
+      "owner_pointers": [
+        "equipment/inventory.json#/declarations/244",
+        "equipment/inventory.json#/supplement/5"
+      ],
+      "verified_scope": "storedItemView emits32/canEquipfalse only when ItemEquipEligibility returns a query/decoding error. The current code does not read a native asset-loaded flag here. Qualified API error/fallback source contract; the external NotLoaded label is retained without a current loading-state or native error-presentation assertion.",
+      "limits": [
+        "No actual normal loading transition, renderer resource state, native error or visible reason-label witness.",
+        "Do not infer every eligibility failure is not-loaded;32 is the current generic lookup-error compatibility fallback."
+      ],
+      "proposed_classification": "supporting-source-policy-or-receipt",
+      "dynamic_status": null,
+      "source_contract_status": "qualified_current_API_lookup_error_fallback"
+    }
+  ],
+  "retained317_reuse": {
+    "result": {
+      "path": "infrastructure/api-definition001/browser-result002.json",
+      "bytes": 28293,
+      "sha256": "49a5d301518b15af4a19d750ff5b3e59d5da480b1b4cecbb7f319faadb309d5e"
+    },
+    "accepted_review": 317,
+    "cases": [
+      {
+        "bucket": "material",
+        "case": "Weapon Parts",
+        "definition": {
+          "itemHash": 1898539128,
+          "itemName": "Weapon Parts",
+          "icon": "/common/destiny_content/icons/f2572a4949fb16df87ba9760f713dac3.jpg",
+          "itemTypeName": "Material",
+          "bucketTypeHash": 3865314626,
+          "classType": 3,
+          "equippable": false,
+          "nonTransferrable": false,
+          "maxStackSize": 999999,
+          "tierType": 2,
+          "itemType": 0,
+          "itemSubType": 0,
+          "talentGridHash": 0,
+          "objectiveHashes": [],
+          "questlineItemHash": 0,
+          "rawBAPKind": 34372
+        },
+        "itemInstanceId": "6917810502617792526",
+        "runtimeKey": "600100000000000e",
+        "api_item": {
+          "bindStatus": 0,
+          "bucketHash": 3865314626,
+          "canEquip": false,
+          "cannotEquipReason": 1,
+          "damageType": 0,
+          "dyes": [],
+          "equipRequiredLevel": 0,
+          "isEquipped": false,
+          "isLocked": false,
+          "itemHash": 1898539128,
+          "itemInstanceId": "6917810502617792526",
+          "itemLevel": 0,
+          "location": 1,
+          "locked": false,
+          "nodes": [],
+          "objectives": [],
+          "primaryStat": null,
+          "progression": null,
+          "qualityLevel": 0,
+          "stackSize": 1,
+          "state": 0,
+          "stats": [],
+          "talentGridHash": 0,
+          "transferStatus": 0,
+          "useCustomDyes": false
+        },
+        "rarity_label": "Common",
+        "dialog_text": "Weapon Parts\n\nCommon \u00b7 Material",
+        "equip_enabled_on_own_character": false,
+        "own_character_screenshot": null,
+        "own_character_screenshot_sha256": null,
+        "move_to_vault_enabled": true,
+        "screenshot": "definition-2-1898539128.png",
+        "screenshot_sha256": "ffbe777a8aa893a1dabc988b2f0bef9891ba962861c84d9713098bd5b8f49a8f"
+      },
+      {
+        "bucket": "subclass",
+        "case": "Gunslinger",
+        "definition": {
+          "itemHash": 1716862031,
+          "itemName": "Gunslinger",
+          "icon": "/common/destiny_content/icons/e560f1db0bb25c5cc94e6bd6d511bef3.jpg",
+          "itemTypeName": "Hunter Subclass",
+          "bucketTypeHash": 3284755031,
+          "classType": 1,
+          "equippable": true,
+          "nonTransferrable": true,
+          "maxStackSize": 1,
+          "tierType": 2,
+          "itemType": 0,
+          "itemSubType": 0,
+          "talentGridHash": 4105408709,
+          "objectiveHashes": [],
+          "questlineItemHash": 0,
+          "rawBAPKind": 33477,
+          "visualDefinition": {
+            "defaultDyes": [],
+            "lockedDyes": [],
+            "customDyes": [],
+            "weaponSandboxPatternIndex": -1,
+            "gearArtArrangementIndex": -1,
+            "arrangements": []
+          }
+        },
+        "itemInstanceId": "6917810502617792531",
+        "runtimeKey": "6001000000000013",
+        "api_item": {
+          "bindStatus": 0,
+          "bucketHash": 3284755031,
+          "canEquip": false,
+          "cannotEquipReason": 4,
+          "damageType": 0,
+          "dyes": [],
+          "equipRequiredLevel": 0,
+          "isEquipped": false,
+          "isLocked": false,
+          "itemHash": 1716862031,
+          "itemInstanceId": "6917810502617792531",
+          "itemLevel": 0,
+          "location": 1,
+          "locked": false,
+          "nodes": [
+            {
+              "isActivated": false,
+              "nodeHash": 0,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 1,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 2,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 3,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 4,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 5,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 6,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 7,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 8,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 9,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": true,
+              "nodeHash": 10,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 11,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 12,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": true,
+              "nodeHash": 13,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 14,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 15,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 16,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 17,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 18,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 19,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 20,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 21,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 22,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 23,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": true,
+              "nodeHash": 24,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 25,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 26,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 27,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 28,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 29,
+              "stepIndex": 0
+            }
+          ],
+          "objectives": [],
+          "primaryStat": null,
+          "progression": {
+            "currentProgress": 0,
+            "dailyProgress": 0,
+            "progressionHash": 633635316,
+            "weeklyProgress": 0
+          },
+          "qualityLevel": 0,
+          "stackSize": 1,
+          "state": 0,
+          "stats": [],
+          "talentGridHash": 4105408709,
+          "transferStatus": 0,
+          "useCustomDyes": false
+        },
+        "rarity_label": "Common",
+        "dialog_text": "Gunslinger\n\nCommon \u00b7 Hunter Subclass\n\nThis item cannot be transferred.",
+        "equip_enabled_on_own_character": false,
+        "own_character_screenshot": null,
+        "own_character_screenshot_sha256": null,
+        "move_to_vault_enabled": false,
+        "screenshot": "definition-2-1716862031.png",
+        "screenshot_sha256": "4b513543b819fe5e41b5aadcd5b8cd5188b28d2a6dab566577214d2a3c96e6bf"
+      }
+    ],
+    "same_current_source_binding": "The exact eligibility producer, stored item view, three actual frontend JS assets match both the317 executed source stage and current2540-input stage. Source pins explicitly assert equality.",
+    "new_visual_experiment": false,
+    "capture_limit": "The317 caller verified the own-character disabled DOM state before changing destination. Its negative-case PNGs were then captured with Vault selected; do not label those PNGs as an own-character negative frame. This reuse retains the accepted317 actual DOM/source result and its original capture limits."
+  },
+  "new_actual_browser_witness": {
+    "result": {
+      "path": "infrastructure/equip-failure-contracts001/browser-result001.json",
+      "bytes": 22811,
+      "sha256": "915eb3a7d5f6bfbce8816af7f2a4289d76dfa06052115f34ffa65a4577f6e150"
+    },
+    "fresh_visual_cases": [
+      2,
+      8
+    ],
+    "sensitive_control": 0,
+    "source_only_counterpoint": 16,
+    "real_API_and_real_frontend": true,
+    "no_response_injection": true,
+    "browser": "153.0.8010.12",
+    "same_character_equip_reason2and8_disabled": true,
+    "reason0_enabled": true,
+    "vault16_combined_action_button_enabled": true,
+    "all_four_originals_rehashed_and_individually_viewed": true,
+    "stored_item_rows_unchanged_after_preparation": true,
+    "fixture_closed_exit": 0,
+    "HTTP_scope": "Own ephemeral accountservice/auth/API on loopback with fake accounts and fixed typed grants; external icon requests blocked, normal fallback retained. No RPCS3/RPCN/game or real account.",
+    "source_pins": {
+      "path": "infrastructure/equip-failure-contracts001/source-pins001.json",
+      "bytes": 2983,
+      "sha256": "776f6fedc67b9c87f65cd94c2d2f5e061fb96e90ff6b143c1370e01c905f03f9"
+    }
+  },
+  "official_schema_boundary": {
+    "primary_source": "https://bungie-net.github.io/multi/schema_Destiny-EquipFailureReason.html",
+    "bounded_use": "Official API labels corroborate state/class gating and distinguish the historical NotOnCharacter name from current Wrapped16. This does not establish this game client/native refusal domain.",
+    "checked_utc": "2026-11-01T01:49:24.497101+00:00",
+    "no_numeric_domain_transfer": true
+  },
+  "source_route": {
+    "predicates": "db.itemEquipEligibility and exoticEquipEligibility produce individual/final-loadout reason flags; ItemEquipEligibility joins the current item/character.",
+    "API": "destinyapi.storedItemView emits canEquip and cannotEquipReason, overwriting source provider values; eligibility error alone selects32.",
+    "web": "inventory-api.mjs spreads actual API flags; inventory-model.canDrop uses canEquip only for same-character equip. Cross-character/vault combined action uses definition.equippable then actual mutation policy. inventory.js disables Equip according to canDrop and actual destination.",
+    "labels": "The browser does not print numeric-reason labels; these are exact producer/predicate-to-control roles, not six bespoke error messages."
+  },
+  "limits": [
+    "Four fixed external API reason roles only; no native BAP refusal codes, widget, item asset loading or all-mask/class/set/domain coverage.",
+    "Hard Light equipped and all tested items are disclosed typed fixture preparation, not earned or retail loadout eligibility claims. RequiredLevel2 is an explicit source fixture value; no production admission/equip behavior changed.",
+    "The browser only reads dialogs; direct ineligible API calls occur in fixture preparation and were checked to leave stored items unchanged. No browser Move/Equip mutation or combined transfer action executed.",
+    "16 and32 retain source-only status; no automatic visual promotion to declaration aliases, native fields, ItemLocation/bucket roles or other values.",
+    "Existing frozen constants and six enum wrappers only; no new source/value/case universe or commit/push."
+  ],
+  "naming_recommendation": "Preserve standard API flag spellings/values and D1 current ownership convention. Document32 at its use as an eligibility-lookup fallback; do not describe it as a native asset-loaded bit. Broader reason-label semantics remain bounded as above.",
+  "archive": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/equip-failure-contracts001"
+}

@@ -1,0 +1,121 @@
+{
+  "records": [
+    {
+      "label": "pad_clear",
+      "command": [
+        "docker",
+        "exec",
+        "-e",
+        "DISPLAY=:99",
+        "-e",
+        "QT_QPA_PLATFORM_PLUGIN_PATH=/usr/plugins/platforms",
+        "-e",
+        "RPCS3_BIN=/run/rpcs3",
+        "-e",
+        "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+        "-e",
+        "XDG_CONFIG_HOME=/run/client",
+        "-e",
+        "XDG_RUNTIME_DIR=/tmp/runtime-root",
+        "d1-object-source375-client",
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "pad",
+        "clear",
+        "--all"
+      ],
+      "started_unix": 1793678157.0995736,
+      "finished_unix": 1793678157.2765243,
+      "returncode": 0,
+      "stdout": "ok\n",
+      "stderr": ""
+    },
+    {
+      "label": "standard_stop",
+      "command": [
+        "docker",
+        "exec",
+        "-e",
+        "DISPLAY=:99",
+        "-e",
+        "QT_QPA_PLATFORM_PLUGIN_PATH=/usr/plugins/platforms",
+        "-e",
+        "RPCS3_BIN=/run/rpcs3",
+        "-e",
+        "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+        "-e",
+        "XDG_CONFIG_HOME=/run/client",
+        "-e",
+        "XDG_RUNTIME_DIR=/tmp/runtime-root",
+        "d1-object-source375-client",
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "stop"
+      ],
+      "started_unix": 1793678157.2765281,
+      "finished_unix": 1793678157.543353,
+      "returncode": 0,
+      "stdout": "stopped RPCS3 pids=[97]\n",
+      "stderr": ""
+    },
+    {
+      "label": "standard_status",
+      "command": [
+        "docker",
+        "exec",
+        "-e",
+        "DISPLAY=:99",
+        "-e",
+        "QT_QPA_PLATFORM_PLUGIN_PATH=/usr/plugins/platforms",
+        "-e",
+        "RPCS3_BIN=/run/rpcs3",
+        "-e",
+        "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+        "-e",
+        "XDG_CONFIG_HOME=/run/client",
+        "-e",
+        "XDG_RUNTIME_DIR=/tmp/runtime-root",
+        "d1-object-source375-client",
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "status"
+      ],
+      "started_unix": 1793678157.5433564,
+      "finished_unix": 1793678157.7065494,
+      "returncode": 0,
+      "stdout": "{\n  \"ipc_socket\": \"/tmp/runtime-root/rpcs3.sock\",\n  \"pine_error\": \"RPCS3 is not running.\",\n  \"processes\": [],\n  \"tracked_pid\": null\n}\n",
+      "stderr": ""
+    },
+    {
+      "label": "client_stop",
+      "command": [
+        "docker",
+        "stop",
+        "-t",
+        "1",
+        "d1-object-source375-client"
+      ],
+      "started_unix": 1793678157.7065523,
+      "finished_unix": 1793678158.8566859,
+      "returncode": 0,
+      "stdout": "d1-object-source375-client\n",
+      "stderr": ""
+    },
+    {
+      "label": "server_stop",
+      "command": [
+        "docker",
+        "stop",
+        "-t",
+        "1",
+        "d1-object-source375-server"
+      ],
+      "started_unix": 1793678158.856689,
+      "finished_unix": 1793678159.010074,
+      "returncode": 0,
+      "stdout": "d1-object-source375-server\n",
+      "stderr": ""
+    }
+  ],
+  "finished_unix": 1793678159.0101018
+}

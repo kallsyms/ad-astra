@@ -1,0 +1,50 @@
+
+.d1/ps3-capture/EBOOT.1.24.ca.elf:	file format elf64-powerpc
+
+Disassembly of section :
+
+0000000000010230 <>:
+  1df7c0: 62 db 00 00  	ori 27, 22, 0
+  1df7c4: 83 be 00 0c  	lwz 29, 12(30)
+  1df7c8: 63 7a 00 00  	ori 26, 27, 0
+  1df7cc: 83 9e 00 08  	lwz 28, 8(30)
+  1df7d0: 2c 1d ff ff  	cmpwi	29, -1
+  1df7d4: 41 82 00 9c  	bt	2, 0x1df870 <+0x1cf640>
+  1df7d8: 62 e3 00 00  	ori 3, 23, 0
+  1df7dc: 48 a0 fa 09  	bl 0xbef1e4 <+0xbdefb4>
+  1df7e0: 60 73 00 00  	ori 19, 3, 0
+  1df7e4: 30 61 00 74  	addic 3, 1, 116
+  1df7e8: 63 a4 00 00  	ori 4, 29, 0
+  1df7ec: 4b f4 b8 81  	bl 0x12b06c <+0x11ae3c>
+  1df7f0: 80 a1 00 74  	lwz 5, 116(1)
+  1df7f4: 63 c3 00 00  	ori 3, 30, 0
+  1df7f8: 7c a4 07 b4  	extsw 4, 5
+  1df7fc: 90 a1 00 70  	stw 5, 112(1)
+  1df800: 4b ff ed 21  	bl 0x1de520 <+0x1ce2f0>
+  1df804: 60 79 00 00  	ori 25, 3, 0
+  1df808: 2c 13 00 00  	cmpwi	19, 0
+  1df80c: 41 82 00 14  	bt	2, 0x1df820 <+0x1cf5f0>
+  1df810: 63 a3 00 00  	ori 3, 29, 0
+  1df814: 63 24 00 00  	ori 4, 25, 0
+  1df818: 4b ff c4 a5  	bl 0x1dbcbc <+0x1cba8c>
+  1df81c: 48 00 00 18  	b 0x1df834 <+0x1cf604>
+  1df820: 88 7e 00 15  	lbz 3, 21(30)
+  1df824: 2c 03 00 00  	cmpwi	3, 0
+  1df828: 41 82 00 0c  	bt	2, 0x1df834 <+0x1cf604>
+  1df82c: 33 21 30 48  	addic 25, 1, 12360
+  1df830: 62 bb 00 00  	ori 27, 21, 0
+  1df834: 62 e3 00 00  	ori 3, 23, 0
+  1df838: 4b e3 33 79  	bl 0x12bb0 <+0x2980>
+  1df83c: 62 e3 00 00  	ori 3, 23, 0
+  1df840: 30 a1 00 70  	addic 5, 1, 112
+  1df844: 63 24 00 00  	ori 4, 25, 0
+  1df848: 63 a6 00 00  	ori 6, 29, 0
+  1df84c: 38 e0 00 01  	li 7, 1
+  1df850: 4b ff ba fd  	bl 0x1db34c <+0x1cb11c>
+  1df854: 2c 03 00 00  	cmpwi	3, 0
+  1df858: 41 82 00 10  	bt	2, 0x1df868 <+0x1cf638>
+  1df85c: 62 e3 00 00  	ori 3, 23, 0
+  1df860: 4b e3 33 51  	bl 0x12bb0 <+0x2980>
+  1df864: 48 00 00 0c  	b 0x1df870 <+0x1cf640>
+  1df868: 62 bf 00 00  	ori 31, 21, 0
+  1df86c: 63 fb 00 00  	ori 27, 31, 0

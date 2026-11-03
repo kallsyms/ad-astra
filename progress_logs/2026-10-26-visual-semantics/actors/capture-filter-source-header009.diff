@@ -1,0 +1,146 @@
+--- moon_capture_filter_context-before-source-header008.py.txt
++++ moon_capture_filter_context.py
+@@ -6,6 +6,12 @@
+ REGISTRY = 0x25211ADD
+ INDICES = (222, 226)
+ EXPECTED_MAP = 1
++# Installed descriptor triples, independently pinned in source-header-join008.
++# Words are config tag / definition offset / definition schema, not C++ class.
++SOURCE_HEADERS = {
++    222: (0x80D5E328, 0x2E4, 0x8080069E),
++    226: (0x80D5E32A, 0x2E4, 0x8080069E),
++}
+ 
+ 
+ def map_applies(raw, current_map=EXPECTED_MAP):
+@@ -125,7 +131,7 @@
+                       pending=flags, map_slice=map_slice)
+         result["bindings"][str(index)] = sample
+         if (pair != original["pair"] or header != original["resource_header"] or
+-                header[2] != 0x80802750 or sensor_handle != original["sensor_handle"] or
++                header != list(SOURCE_HEADERS[index]) or sensor_handle != original["sensor_handle"] or
+                 sensor_header != original["sensor_header"] or
+                 sensor_header != [REGISTRY, (33 << 24) | index, 0xFFFFFFFF, 0x80800750] or
+                 map_slice != original["map_slice"] or not map_applies(map_slice) or any(flag not in (0, 1) for flag in flags)):
+--- read_moon_capture_filter-before-source-header008.py.txt
++++ read_moon_capture_filter.py
+@@ -6,7 +6,7 @@
+ import sys
+ import time
+ 
+-from moon_capture_filter_context import map_applies
++from moon_capture_filter_context import map_applies, SOURCE_HEADERS
+ 
+ sys.path.insert(0, "/run/tools")
+ from rpcs3_assist_probe import player_snapshot, process_identity, resolve_component
+@@ -228,8 +228,8 @@
+         linked = resource_resolver(client, link)
+         if linked["address"] != sensor:
+             raise CaptureObservationRejected("F33 pair resource does not resolve its controller", dict(entry=entry, linked=linked))
+-        if header[2] != 0x80802750 or sensor_header != [0x25211ADD, (33 << 24) | index, 0xFFFFFFFF, 0x80800750]:
+-            raise CaptureObservationRejected("F33 pair native class/key/schema differs", dict(entry=entry, header=header, sensor_header=sensor_header))
++        if header != list(SOURCE_HEADERS[index]) or sensor_header != [0x25211ADD, (33 << 24) | index, 0xFFFFFFFF, 0x80800750]:
++            raise CaptureObservationRejected("F33 pair source descriptor/key/schema differs", dict(entry=entry, header=header, sensor_header=sensor_header))
+         before = client.read_many([("read8", sensor + 0x15), ("read8", sensor + 0x42)])
+         cache = words(client, resource + 0x110, 28)
+         after = client.read_many([("read8", sensor + 0x15), ("read8", sensor + 0x42)])
+--- preflight_moon_filter_context001-before-source-header008.py.txt
++++ preflight_moon_filter_context001.py
+@@ -7,6 +7,18 @@
+ 
+ import moon_capture_filter_context as context
+ from preflight_moon_capture_reader import Memory
++
++
++def source_headers():
++    # Independent full installed blobs, never values taken from the guard.
++    receipt = json.loads((Path(__file__).parent / 'capture-filter-source-header-join008.json').read_text())
++    import struct
++    headers = {}
++    for row in receipt['bindings']:
++        raw = Path(row['path']).read_bytes()
++        assert hashlib.sha256(raw).hexdigest() == row['sha256']
++        headers[row['index']] = list(struct.unpack_from('>III', raw, 0x40))
++    return headers
+ 
+ 
+ def fixture():
+@@ -18,12 +30,13 @@
+                                  (span_address + 4, 0, 4), (span_address + 8, context.REGISTRY, 4)):
+         memory.put(address, value, size)
+     entries, allocations = [], {}
++    headers = source_headers()
+     for index, handle, resource, sensor_handle, sensor in (
+             (222, 0x40000011, 0x62100000, 0x50000011, 0x63100000),
+             (226, 0x40000022, 0x62200000, 0x50000022, 0x63200000)):
+         pair = registry + 0x510 + 28 * index
+         memory.put(pair, handle)
+-        for offset, value in ((0, 0x80D5E000 + index), (4, 0x200), (8, 0x80802750), (0x104, sensor_handle)):
++        for offset, value in ((0, headers[index][0]), (4, headers[index][1]), (8, headers[index][2]), (0x104, sensor_handle)):
+             memory.put(resource + offset, value)
+         for offset, value in enumerate((context.REGISTRY, (33 << 24) | index, 0xFFFFFFFF, 0x80800750)):
+             memory.put(sensor + 4 * offset, value)
+@@ -95,6 +108,28 @@
+                     retained=records))
+             else:
+                 raise AssertionError('bad source association accepted')
++    # Actual002 A header/map/candidate reference facts are regression input.
++    # B uses its separately hashed installed descriptor, not an invented class.
++    actual = json.loads((Path(__file__).parent / 'capture-filter002-early-context-decoded.json').read_text())
++    sample = actual['records'][-1]['sample']['bindings']['222']
++    m, e, a, resolve_actual = fixture()
++    for row in e:
++        row['activity'] = 0xFFFFFFFF
++        m.put(row['sensor_address'] + 0x3C, 0xFFFFFFFF)
++    for offset, value in enumerate(sample['header']):
++        m.put(e[0]['resource_address'] + 4 * offset, value)
++    qualified = context.qualify(m, e, resolve_actual)
++    assert qualified['bindings']['222']['resource_header'] == sample['header']
++    cases.append(dict(case='actual002-A-header-and-global-map', qualified=True,
++        actual_header=sample['header'], limit='Synthetic transport addresses; source facts taken from actual002A and independently hashed B descriptor.'))
++    m.put(e[0]['resource_address'] + 8, 0x80802750)
++    try:
++        context.observe(m, qualified, resolve_actual)
++    except context.FilterContextRejected as error:
++        assert error.sample['bindings']['222']['header'][2] == 0x80802750
++        cases.append(dict(case='old-synthetic-definition-schema-refuses', qualified=False))
++    else:
++        raise AssertionError('old ungrounded schema accepted')
+     # Coherent relocation preserves full source and controller handles.
+     for handle, allocation in allocations.items():
+         old, new = allocation["address"], allocation["address"] + 0x10000
+@@ -111,7 +146,7 @@
+         "source-full-handle": lambda m, b, a: m.put(b["bindings"]["226"]["pair_address"], 0x40000023),
+         "source-adjustment": lambda m, b, a: m.put(b["bindings"]["226"]["pair_address"] + 4, 4),
+         "controller-full-handle": lambda m, b, a: m.put(0x62200104, 0x50000023),
+-        "resource-class": lambda m, b, a: m.put(0x62200008, 0x80802751),
++        "resource-class": lambda m, b, a: m.put(0x62200008, 0x8080069F),
+         "sensor-schema": lambda m, b, a: m.put(0x6320000C, 0x80800751),
+         "map-slice": lambda m, b, a: m.put(0x6320003C, 2),
+     }.items():
+--- preflight_moon_capture_filter_reader001-before-source-header008.py.txt
++++ preflight_moon_capture_filter_reader001.py
+@@ -6,6 +6,7 @@
+ from pathlib import Path
+ 
+ import preflight_moon_capture_reader as existing
++from preflight_moon_filter_context001 import source_headers
+ 
+ 
+ HERE = Path(__file__).resolve().parent
+@@ -104,13 +105,14 @@
+     def pair():
+         memory = existing.Memory()
+         entries, pointers = [], {}
++        headers = source_headers()
+         for index, count, resource, sensor, link in ((222, 1, 0x62100000, 0x63100000, 0x50000011),
+                                                       (226, 2, 0x62200000, 0x63200000, 0x50000022)):
+             entries.append(dict(key="25211add", variant=33, index=index, activity=1,
+                                 auth_schema="80800750", sense_schema=None,
+                                 resource_address=resource, sensor_address=sensor,
+                                 initial_pending=False, update_pending=False))
+-            for offset, value in ((0, 0x80D5E000 + index), (4, 0x200), (8, 0x80802750), (0x104, link),
++            for offset, value in ((0, headers[index][0]), (4, headers[index][1]), (8, headers[index][2]), (0x104, link),
+                                   (0x110, count), (0x120, 0x808008F2)):
+                 memory.put(resource + offset, value)
+             if count == 2:

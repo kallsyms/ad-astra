@@ -1,0 +1,20 @@
+{
+  "command": [
+    "/tmp/d1-visual-semantics-20261026/re-disasm-venv/bin/python",
+    "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/source/effect-filter-operation001/decode_effect_operation_writer001.py",
+    "--root",
+    "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/source/effect-filter-operation001",
+    "--tools",
+    "/mnt/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/source/effect-filter-operation001/decoder-tools",
+    "--elf",
+    "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf"
+  ],
+  "exit_code": 0,
+  "stdout": "{\"records\": 5, \"measured_bits\": 199, \"original_bits\": 132, \"changed_bits\": [165, 166], \"restored\": true}\n",
+  "stderr": "",
+  "tool_overrides": {
+    "verify_bubble_roundtrip.py": "c046abe6400ed70354035ea16a1515924fe68e270a7693d1b01c98bbcfcf13c1"
+  },
+  "other_tool_root": "/tmp/d1-visual-semantics-20261026/source/tools",
+  "other_tools_match_reviewed_local": true
+}

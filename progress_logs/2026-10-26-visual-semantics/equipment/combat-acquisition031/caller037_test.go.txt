@@ -1,0 +1,243 @@
+package bap
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"reflect"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/internal/worldwire"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+	"github.com/kallsyms/ad-astra/v2/internal/worldhost"
+)
+
+// Private CPU oracle only. Native admission/readiness and transport ACKs are
+// explicit harness inputs; the captured retail kill is not a new earned kill.
+func TestCombatAcquisition031PatrolKillThroughCurrentCaller(t *testing.T) {
+	input, output := os.Getenv("D1_COMBAT_ACQUISITION031_PATROL_INPUT"), os.Getenv("D1_COMBAT_ACQUISITION031_PATROL_OUTPUT")
+	if input == "" || output == "" {
+		t.Fatal("isolated immutable donor and output directory required")
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	backup := func(source, destination string) {
+		t.Helper()
+		code := "import sqlite3,sys\ns=sqlite3.connect('file:'+sys.argv[1]+'?mode=ro',uri=True)\nd=sqlite3.connect(sys.argv[2])\ntry:s.backup(d)\nfinally:d.close();s.close()\n"
+		if raw, err := exec.CommandContext(ctx, "python3", "-c", code, source, destination).CombinedOutput(); err != nil {
+			t.Fatal(err, string(raw))
+		}
+	}
+	working := filepath.Join(output, "working037.sqlite")
+	backup(input, working)
+	root, err := db.Open(ctx, working, "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	store, err := root.WithAccount(ctx, "local-account")
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewRegistry()
+	main := &Session{id: "combat031-main", role: "main", authenticatedAccountID: "local-account", lifetime: ctx,
+		server: &Server{Store: store, Registry: registry, RequireAuthentication: true,
+			WorldHosts: worldhost.NewDirectory(worldwire.SockAddr{IP: [4]byte{127, 0, 0, 1}, PortLE: 3074})}}
+	registry.register(main)
+	account, character, err := main.accountProjectionState(ctx)
+	if err != nil || character.ID != "titan-light8" || character.RuntimeKeyHex != "200000000ef35ec8" || character.Level != 20 || character.Light != 1 {
+		t.Fatal("original235 selected character mismatch", character, err)
+	}
+	initialRewards, err := store.ListRewardProgressions(ctx, character.ID)
+	if err != nil || len(initialRewards) != 2 {
+		t.Fatal("typed level20 donor lacks its two XP baselines", initialRewards, err)
+	}
+	level, known := investment.ProgressionByHash(investment.ProgressionCharacterLevel)
+	if !known || len(level.Steps) <= character.Level {
+		t.Fatal("missing actual character-level definition")
+	}
+	var xp int64
+	for _, amount := range level.Steps[:character.Level] {
+		xp += amount
+	}
+	if rank, _, _ := level.Rank(xp); rank != character.Level {
+		t.Fatal("typed initial XP does not preserve level20", rank)
+	}
+	for _, progression := range initialRewards {
+		if progression.EntryCount != 37 || progression.Values != [3]int32{int32(xp), 0, 0} {
+			t.Fatal("typed level20 XP baseline changed", progression)
+		}
+	}
+	tracer, err := NewFrameTracer(filepath.Join(output, "writer037.jsonl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tracer.Close()
+	main.server.Tracer = tracer
+	var writers sync.WaitGroup
+	startWriter := func(session *Session, label string) {
+		if _, err := store.UpsertActivitySession(ctx, db.ActivitySessionInput{ID: session.id, AccountID: account.ID, CharacterID: character.ID, Kind: session.role}); err != nil {
+			t.Fatal(err)
+		}
+		session.lifetime, session.outbound = ctx, make(chan outboundBatch, 16)
+		session.conn, session.cryptoReady = &storyPartialWriteConn{}, true
+		session.crypto = newSessionCryptoFromPlaintext(sessionPlaintext())
+		session.connIndex = tracer.RecordConnection(label, "explicit-harness-whole-writer")
+		writers.Add(1)
+		go func() {
+			defer writers.Done()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case batch := <-session.outbound:
+					err := session.writeMessages(batch.messages)
+					if batch.done != nil {
+						batch.done <- err
+					}
+				}
+			}
+		}()
+	}
+	startWriter(main, "combat031-owned-main")
+	defer func() { cancel(); writers.Wait() }()
+	current, _, err := main.reconcileCurrentQuestState(ctx, account.ID, character.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := main.publishCurrentQuestMutation(ctx, account.ID, character.ID, current); err != nil {
+		t.Fatal(err)
+	}
+	snapshot := func() map[string]any {
+		t.Helper()
+		c, err := store.Character(ctx, character.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		items, err := store.ItemsForCharacter(ctx, character.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		progress, err := store.ListQuestProgress(ctx, character.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		acquisitions, err := store.ListQuestAcquisitions(ctx, character.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		claims, err := store.ListQuestRewardClaims(ctx, character.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rewards, err := store.ListRewardProgressions(ctx, character.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return map[string]any{"character": c, "items": items, "progress": progress, "acquisitions": acquisitions, "claims": claims, "reward_progressions": rewards}
+	}
+	prepared := snapshot()
+	backup(working, filepath.Join(output, "runtime-ready037.sqlite"))
+	_, _ = main.resourceActivity.selectActivity(cosmodromePatrolActivity)
+	if err := main.selectMissionInstance(ctx, true, 31, cosmodromePatrolActivity); err != nil {
+		t.Fatal(err)
+	}
+	a := main.activity
+	primary, join := admitGeneratedMissionForTest(t, main, "combat031-primary", cosmodromePatrolActivity)
+	if err := primary.attachGeneratedMission("cosmodrome-patrol"); err != nil {
+		t.Fatal(err)
+	}
+	startWriter(primary, "combat031-owned-primary")
+	// Explicit CPU service-preparation fixture; the generic helper's name
+	// table covers scripted missions only. Preserve the admitted Patrol join.
+	main.resourceActivity.admit(primary.resourceJoinGeneration,
+		primary.selectedCore.Join.ServiceToken, primary.selectedCore.Join.Identity.ConnectionIdentity)
+	main.resourceActivity.prepare(primary.resourceJoinGeneration, primary.selectedCore.Join.ServiceToken)
+	core := primary.selectedCore
+	core.Published, core.ClientSceneInitialized = true, true
+	core.Story.Ready, core.Story.Started = true, true
+	core.Load.GoalPhase = 0
+	primary.towerBubble.current = &bubbleReference{Index: 56, Ordinal: 56}
+	primary.towerBubble.active = true
+	player := initialPlayerSensorState(0x200000000ef35ec8)
+	player.Core = PlayerCore{ContentOrdinal: 7, Unknown08: true, Unknown09: true}
+	key := core.primaryPlayerSensorKey()
+	core.Senses = map[StorySensorKey]StorySenseRecord{key: {Sensor: key, Sequence: 1, PlayerState: &player}}
+	publishInitialMissionLevelForTest(t, main, account, character)
+	// Restore the actual writer after the existing level-cache helper's local
+	// connection. Its side effect is the same successful-write level observer.
+	main.conn = &storyPartialWriteConn{}
+	if a.game != nil {
+		t.Fatal("Patrol unexpectedly has a scripted game controller")
+	}
+	before := snapshot()
+	initial, err := BuildCharacterInvestmentResources(ctx, store, character.ID, 3101, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := main.enqueueBatchAndWait(ctx, []outboundMessage{outboundEncryptedMessage(MsgResourceList, main.nextAppSeq(ctx), initial)}); err != nil {
+		t.Fatal(err)
+	}
+	incident := capturedHiveAcquisitionKill(t)
+	body, err := incident.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := NewSelectedAccountRequest(join.ServiceToken, SAIncident, body, 0)
+	evidence := a.questCombatEvidence(primary, request, incident)
+	if evidence == nil {
+		t.Fatal("captured kill did not pass the current owned-scene evidence guards")
+	}
+	if err := a.unscriptedQuestKillInput(ctx, primary, request); err != nil {
+		t.Fatal(err)
+	}
+	after := snapshot()
+	acquisitions := after["acquisitions"].([]db.QuestAcquisitionReceipt)
+	var acquiredKey string
+	for _, receipt := range acquisitions {
+		if receipt.PolicyID == "cosmodrome-hive-personal-kill" {
+			acquiredKey = receipt.RuntimeKeyHex
+		}
+	}
+	if acquiredKey == "" {
+		t.Fatal("actual caller did not acquire AgainstTheHive", acquisitions)
+	}
+	var progress db.QuestProgress
+	for _, candidate := range after["progress"].([]db.QuestProgress) {
+		if candidate.RuntimeKeyHex == acquiredKey {
+			progress = candidate
+		}
+	}
+	if progress.Definition.RawKind != 39104 || progress.Values != [8]int32{} {
+		t.Fatal("initial acquisition fabricated progress", progress)
+	}
+	if err := a.unscriptedQuestKillInput(ctx, primary, request); err != nil {
+		t.Fatal(err)
+	}
+	retry := snapshot()
+	if !reflect.DeepEqual(after, retry) {
+		t.Fatal("identical native occurrence duplicated persisted credit or XP")
+	}
+	backup(working, filepath.Join(output, "after037.sqlite"))
+	if err := tracer.Close(); err != nil {
+		t.Fatal(err)
+	}
+	result := map[string]any{"id": "combat-acquisition031-caller037", "prepared": prepared, "before": before, "after": after,
+		"initial_publication_hex": hex.EncodeToString(initial), "captured_incident_hex": hex.EncodeToString(body),
+		"source_evidence": evidence, "acquired_key": acquiredKey, "activity_instance": a.id,
+		"unscripted_patrol": a.game == nil, "initial_XP": xp, "retry_state_equal": true,
+		"limits": []string{"Explicit CPU admission/readiness and whole-writer ACK fixture; no native/gameplay/earned-kill observation.", "Immutable235 earned items/claims retained; input has disclosed typed level20 XP and source43-only synthetic Patrol access. Not earned access or XP.", "Normal startup quest reconciliation occurs before runtime-ready backup; actual combat companions remain independently decoded.", "Fixed AgainstHive CombatBindings on the ordinary unscripted Patrol primary-service path; no filter mutation, current-native/auxiliary-service observation, full mission, objective completion or UI claim."}}
+	encoded, err := json.MarshalIndent(result, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(output, "producer037.json"), append(encoded, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

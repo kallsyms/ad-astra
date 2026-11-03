@@ -1,0 +1,122 @@
+{
+  "status": "actual_all_action_envelopes_and_full_host_workflow_passed_pending_root_review",
+  "source_manifest010": {
+    "bytes": 555541,
+    "sha256": "b554dbce8e292cbed23f787430b5330cd19c21734dc439af998a7b243585b820"
+  },
+  "all3495_original_and_copy_files_match": true,
+  "extra_test_only_file": {
+    "bytes": 8166,
+    "sha256": "666069d1a2808bf01dde88e924fe192134cad1cfc4bc29650972ea82fe6af511"
+  },
+  "serving_binary_sha256": "b1909b775cccfffa6d36aa193001a905b2072e94f1caafb08e54051046a8d49c",
+  "serving_rebuild": false,
+  "verbatim_live_completion_block_equal_after_indentation_normalization": true,
+  "receipt_encoder": "Unchanged visualProbeFixture.receipt -> json.NewEncoder(file).Encode. Resultmap returned unchanged by actual projector/queued writer.",
+  "offline_isolation": "network-none separate Docker container; no emulator/profile/server mounts;Go1.26.3/GOMAXPROCS2/-p2/CGO0testonly",
+  "scenarios": 11,
+  "actual_completed_envelopes": 45,
+  "all_six_actions_covered": [
+    "capture",
+    "prepare_position",
+    "capture_positive",
+    "publish",
+    "restore_positive",
+    "restore_original"
+  ],
+  "failure_cases": [
+    "nativeA/B prerequisite refusal",
+    "capture_positive server refusal",
+    "queuedB scope failure",
+    "prep/B/A2/cleanup partialwrite",
+    "strictA/B onebit expected-code refusal"
+  ],
+  "raw_envelopes_unchanged_by_host": true,
+  "host_response_DTO_reconstruction": false,
+  "request_safety_fields_match_actual_Go_requests": true,
+  "native_and_clock_only_stubbed": true,
+  "parser_refusal_cases": 8,
+  "files": {
+    "actual-receipt-caller012.go.txt": {
+      "bytes": 8166,
+      "sha256": "666069d1a2808bf01dde88e924fe192134cad1cfc4bc29650972ea82fe6af511"
+    },
+    "verbatim-live-completion-block012.txt": {
+      "bytes": 557,
+      "sha256": "5c0feb2ce2f25a6d7cd1fd2799ad7159e049a6af9ad4f7c231e511873b8d265a"
+    },
+    "actual-go-receipts012-run3.log": {
+      "bytes": 30677,
+      "sha256": "a0315dfd4fbf227fda7fe4856273f76f9a7350b3822a71c336039876b83613a8"
+    },
+    "offline-command012-run3.json": {
+      "bytes": 2234,
+      "sha256": "1239f936ef2b265731f75e88e574c0a458ac61af5b52aee3802f9f3397192db1"
+    },
+    "P01-position-batch012.py": {
+      "bytes": 11483,
+      "sha256": "8e300196dd3641c6706ca7626adcff5521293ec11deecb592cebd43153960091"
+    },
+    "bounded-parser-only012.patch": {
+      "bytes": 2676,
+      "sha256": "214674c77bf69642a4b7eac47167b779e96480e28ce56a68194e697b33f037cd"
+    },
+    "P01-consume-actual-envelopes012.py": {
+      "bytes": 9412,
+      "sha256": "4becf54d58adb3ddf7f981202e70fac0856f8c3d5700e7686d0ba361882c309f"
+    },
+    "full-host-actual-envelopes012.json": {
+      "bytes": 77145,
+      "sha256": "f2ea6897647334a2c35df9eef231a61c80451791dc3500af22a0a2c4e0df68b1"
+    },
+    "raw/raw-envelopes-manifest012.json": {
+      "bytes": 7445,
+      "sha256": "2d2aedc7fac263e5454aea29a59686240b438f2e79c22513e02fa1e8e06ec24f"
+    },
+    "raw/raw-success.jsonl": {
+      "bytes": 109355,
+      "sha256": "06e64f93c1432d73a4f6d18efad1b25fef4f84e3881affcbb4016f8534c63fc0"
+    },
+    "raw/raw-reader_A_refused.jsonl": {
+      "bytes": 53816,
+      "sha256": "3691b2d48b2b727b095a7a73051fd67695d1f772d764413084f84dd607098dc5"
+    },
+    "raw/raw-positive_refused.jsonl": {
+      "bytes": 54883,
+      "sha256": "b203badc4a6f0fdc755bc54eb47455357511494e1b17a27b027dcebbb13f204a"
+    },
+    "raw/raw-B_reader_refused.jsonl": {
+      "bytes": 86052,
+      "sha256": "aae3a7c5864db58381c8641374333be122fca039a4bfc0c1e26a800d3223af0e"
+    },
+    "raw/raw-B_verify_bit.jsonl": {
+      "bytes": 86012,
+      "sha256": "870b76736b676468b91de5e7e85ec95f9b9c74a254a779b0354293f739b25539"
+    },
+    "raw/raw-A_verify_bit.jsonl": {
+      "bytes": 6424,
+      "sha256": "0cbd17e1f7ac2650ceca96e91328b67b0b1e991fe8310f289db3f7863837d529"
+    },
+    "raw/raw-prep_partial.jsonl": {
+      "bytes": 26817,
+      "sha256": "19c58f0ca27d73e2e1910a7948ae271254196b2536d90be1395e3e2a52d9c679"
+    },
+    "raw/raw-B_queued.jsonl": {
+      "bytes": 59015,
+      "sha256": "f1f7202e5fd9d25d95b331d45fd1e9debebd42a8ce46cccd56d4feef8beb5c02"
+    },
+    "raw/raw-B_partial.jsonl": {
+      "bytes": 59019,
+      "sha256": "967ec79b21bc44542fa523abbeb0ddde8d702c67cc6d484e8608e1826d0a27c5"
+    },
+    "raw/raw-A2_partial.jsonl": {
+      "bytes": 82514,
+      "sha256": "43d29c4d2597433fc8d0fde0cb9a9c6f3f739cdcf7c8a6a121443f85ebec82a9"
+    },
+    "raw/raw-cleanup_partial.jsonl": {
+      "bytes": 106292,
+      "sha256": "dd1e049fc1c08b6c06d4682c8e26b636348e8d7e744d590ad4885f6bf0b8fe0b"
+    }
+  },
+  "limits": "No positive fallback/noentity/Position runtime claim.011originalsource/native cleanup proof stays separate. No restart until rootreviews rawenvelopes and parserdelta."
+}

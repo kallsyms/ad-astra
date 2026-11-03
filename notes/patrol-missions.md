@@ -20,8 +20,14 @@ Terminal authority contains dynamic arguments 80802140 (filter), 80802ba1
 (Patrol interaction state), and 8080279a (object fields). Native 80802ba1 has a
 boolean, sensor reference, biased 5-bit enum, hash, signed 32-bit value and two
 floats.
-The boolean changes with offer availability. Other members retain native-offset
-unknown names until their consumers are understood. The signed 32-bit value varies
+The boolean changes with offer availability. A scoped isolated contrast at an
+unused Steppes terminal verifies that Available hides and restores its nearby
+marker and distance label. **Get Mission** stays visible throughout; acceptance
+was not exercised. The same-value control, complete original-wire restoration
+and fixed player/source brackets are recorded in
+[the Available result](../progress_logs/2026-10-26-visual-semantics/actors/patrol-available-result004.json).
+This does not establish interaction-enable semantics or used-terminal rearming.
+Other members retain native-offset unknown names until their consumers are understood. The signed 32-bit value varies
 between offered terminals; its retail category mapping is unresolved.
 
 Event 2805 uses native 80802f35: incident header, player identity, authored

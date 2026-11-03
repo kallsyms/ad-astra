@@ -1,0 +1,236 @@
+package bap
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+// This caller never reconstructs a result DTO. It serializes the exact map
+// returned by the real projector/queued writer using the live completion block
+// and the unchanged fixture.receipt -> json.Encoder file path.
+func positionActualReceiptStep(t *testing.T, fixture *visualProbeFixture, activity *activityInstance,
+	source *Session, request visualSemanticsProbeRequest, fault string) error {
+	t.Helper()
+	blob, err := json.Marshal(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(blob)
+	digest := hex.EncodeToString(sum[:])
+	fixture.RequestSHA = digest
+	started := time.Now()
+	var result any
+	if request.Action == "capture" || request.Action == "capture_positive" {
+		result, err = visualMapApply(t, fixture, activity, source, request)
+	} else {
+		type receiptOutcome struct {
+			result any
+			err    error
+		}
+		done := make(chan receiptOutcome, 1)
+		go func() {
+			result, err := visualMapApply(t, fixture, activity, source, request)
+			done <- receiptOutcome{result, err}
+		}()
+		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+		defer cancel()
+		batch := nextStoryBatch(t, ctx, source)
+		for _, row := range feedbackBatchRows(t, batch) {
+			t.Logf("RECEIPT_ACTUAL_S05 case=%s body_hex=%x", request.CaseID, row.Body)
+		}
+		source.mu.Lock()
+		if fault == "queued_scope" {
+			source.selectedCore.PeerWithdrawn = true
+		}
+		if fault == "partial_write" {
+			source.conn.(*storyPartialWriteConn).fail = true
+		}
+		source.mu.Unlock()
+		finishErr := finishStoryBatch(source, batch)
+		if fault == "" && finishErr != nil {
+			t.Fatal(finishErr)
+		}
+		if fault != "" && finishErr == nil {
+			t.Fatal("injected failure was written", fault)
+		}
+		outcome := <-done
+		result, err = outcome.result, outcome.err
+	}
+	positionEncodeVerbatimCompletion(fixture, request, started, digest, result, err)
+	return err
+}
+
+func positionEncodeVerbatimCompletion(fixture *visualProbeFixture, request visualSemanticsProbeRequest,
+	started time.Time, digest string, result any, err error) {
+	receipt := map[string]any{"case_id": request.CaseID, "request": request, "request_sha256": digest,
+		"started_unix_milli": started.UnixMilli(), "finished_unix_milli": time.Now().UnixMilli(), "result": result, "status": "written"}
+	if request.Action == "inspect" || request.Action == "capture" {
+		receipt["status"] = "observed"
+	}
+	if err != nil {
+		receipt["status"], receipt["error"] = "rejected", err.Error()
+		if result != nil {
+			receipt["status"] = "publication_error_state_may_be_uncertain"
+		}
+	}
+	fixture.receipt(receipt)
+}
+
+func TestVisualPublicPositionEveryActualReceiptEnvelope(t *testing.T) {
+	if os.Getenv("POSITION_RECEIPT_OFFLINE_012") != "1" {
+		t.Skip("isolated offline receipt mount required")
+	}
+	directory := filepath.Dir(visualProbeReceiptPath)
+	if _, err := os.Stat(visualProbeRequestPath); !os.IsNotExist(err) {
+		t.Fatal("no request watcher input may exist", err)
+	}
+	executable, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	binary, err := os.ReadFile(executable)
+	if err != nil {
+		t.Fatal(err)
+	}
+	binaryDigest := sha256.Sum256(binary)
+	binarySHA := hex.EncodeToString(binaryDigest[:])
+	scenarios := []string{"success", "reader_A_refused", "positive_refused", "B_reader_refused",
+		"B_verify_bit", "A_verify_bit", "prep_partial", "B_queued", "B_partial", "A2_partial", "cleanup_partial"}
+	var metadata []map[string]any
+	for _, scenario := range scenarios {
+		t.Run(scenario, func(t *testing.T) {
+			_ = os.Remove(visualProbeReceiptPath)
+			fixture, activity, source, request := visualPublicMapTrial(t)
+			fixture.BinarySHA = binarySHA
+			prefix := "P01-RAW012-" + scenario
+			request.BaselineID = prefix + "-original"
+			initialObject := source.selectedCore.MissionAuthority[visualPublicMapObject].(ObjectInitialState)
+			character := fmt.Sprintf("%016x", source.selectedCore.PlayerCharacterKey)
+			event := activity.publicEvents.Events[8]
+			if source.selectedCore.localObjectivePlayerMask() != 1 {
+				t.Fatal("fixture is not exact group0")
+			}
+			call := func(action, suffix, fault string) error {
+				request = visualPositionRequest(t, source, request, action)
+				request.CaseID = prefix + "-" + suffix
+				request.DeadlineUnixMilli = time.Now().Add(7500 * time.Millisecond).UnixMilli()
+				if action == "publish" {
+					request.Value = json.RawMessage("-293.29290771484375")
+				}
+				return positionActualReceiptStep(t, fixture, activity, source, request, fault)
+			}
+			if err := call("capture", "capture-original", ""); err != nil {
+				t.Fatal(err)
+			}
+			if scenario != "A_verify_bit" {
+				fault := ""
+				if scenario == "prep_partial" {
+					fault = "partial_write"
+				}
+				err := call("prepare_position", "fixture-map2-retire-F4", fault)
+				if scenario == "prep_partial" {
+					if err == nil {
+						t.Fatal("partial preparation accepted")
+					}
+				} else {
+					if err != nil {
+						t.Fatal(err)
+					}
+					if scenario != "reader_A_refused" {
+						if scenario != "positive_refused" {
+							record := source.selectedCore.Senses[visualPublicMapObject]
+							record.State, record.Enabled = initialObject.Generation+1, false
+							source.selectedCore.Senses[visualPublicMapObject] = record
+						}
+						err := call("capture_positive", "capture-positive-fallback", "")
+						if scenario == "positive_refused" {
+							if err == nil {
+								t.Fatal("live generation passed absent-stage capture")
+							}
+						} else {
+							if err != nil {
+								t.Fatal(err)
+							}
+							fault = ""
+							if scenario == "B_queued" {
+								fault = "queued_scope"
+							}
+							if scenario == "B_partial" {
+								fault = "partial_write"
+							}
+							err := call("publish", "B-X-plus4", fault)
+							if scenario == "B_queued" || scenario == "B_partial" {
+								if err == nil {
+									t.Fatal("failed B was accepted")
+								}
+							} else {
+								if err != nil {
+									t.Fatal(err)
+								}
+								if scenario != "B_reader_refused" && scenario != "B_verify_bit" {
+									fault = ""
+									if scenario == "A2_partial" {
+										fault = "partial_write"
+									}
+									err := call("restore_positive", "A2-captured-Position", fault)
+									if scenario == "A2_partial" {
+										if err == nil {
+											t.Fatal("partial A2 accepted")
+										}
+									} else if err != nil {
+										t.Fatal(err)
+									}
+								}
+							}
+						}
+					}
+					if scenario != "B_queued" && scenario != "B_partial" && scenario != "A2_partial" {
+						fault = ""
+						if scenario == "cleanup_partial" {
+							fault = "partial_write"
+						}
+						err := call("restore_original", "cleanup-original-map1-F4-demand", fault)
+						if scenario == "cleanup_partial" {
+							if err == nil {
+								t.Fatal("partial cleanup accepted")
+							}
+						} else if err != nil {
+							t.Fatal(err)
+						}
+					}
+				}
+			}
+			data, err := os.ReadFile(visualProbeReceiptPath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			filename := "raw-" + scenario + ".jsonl"
+			if err := os.WriteFile(filepath.Join(directory, filename), data, 0644); err != nil {
+				t.Fatal(err)
+			}
+			digest := sha256.Sum256(data)
+			metadata = append(metadata, map[string]any{"scenario": scenario, "prefix": prefix,
+				"file": filename, "sha256": hex.EncodeToString(digest[:]), "bytes": len(data),
+				"context": map[string]any{"binary_sha256": binarySHA, "expect": map[string]any{
+					"session_id": source.id, "character_key_hex": character, "group": 0,
+					"current_hash_hex": "811c9dc5", "epoch": source.restorationWire().sensorEpoch,
+					"deadline": event.Deadline, "occurrence": event.Occurrence,
+					"object_generation": initialObject.Generation}}})
+		})
+	}
+	data, err := json.MarshalIndent(map[string]any{"source": "actual queued writer + verbatim completion + fixture.receipt/json.Encoder",
+		"test_binary_sha256": binarySHA, "scenarios": metadata, "native_application": false}, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(directory, "raw-envelopes-manifest012.json"), append(data, '\n'), 0644); err != nil {
+		t.Fatal(err)
+	}
+}

@@ -1,0 +1,213 @@
+--- pinned/v2/internal/bap/story_command_state.go
++++ normalized-current/v2/internal/bap/story_command_state.go
+@@ -15,12 +15,13 @@
+ // storySensorCommand names an authored controller. Role identifies its current
+ // mission service binding; it is not a connection arrival ordinal.
+ type storySensorCommand struct {
+-	Role     int
+-	Registry uint32
+-	Name     string
+-	Family   int
+-	State    missionSensorState
+-	Restart  bool
++	Role      int
++	Registry  uint32
++	Name      string
++	Family    int
++	State     missionSensorState
++	Restart   bool
++	Cinematic cinematicCommandIntent // Explicit F6 start/stop/clear policy; zero preserves raw wire values.
+ 	// ResumeAllocation retains an existing owned F1/F2 allocation, or creates
+ 	// a generation when absent (or a new enabled actor after disable). Explicit
+ 	// resets use Restart instead.
+@@ -38,7 +39,7 @@
+ func (command storySensorCommand) resumeAllocationRestart(published missionSensorState) (bool, error) {
+ 	if command.Role != 1 || command.Restart || command.RetainWorld || command.PlayerTokens != nil ||
+ 		command.ActorArguments != nil || command.DeviceTargets != nil || command.SampleObjectTimer ||
+-		command.ObjectTimerDeadlineUnixMilli != 0 || command.ObjectiveTimerDeadlineUnixMilli != 0 {
++		command.ObjectTimerDeadlineUnixMilli != 0 || command.ObjectiveTimerDeadlineUnixMilli != 0 || command.Cinematic != cinematicUnchanged {
+ 		return false, fmt.Errorf("allocation resume requires exclusive primary F1/F2 state")
+ 	}
+ 	switch next := command.State.(type) {
+@@ -95,6 +96,9 @@
+ }
+ 
+ func (command storySensorCommand) sensorKey(catalog string) (StorySensorKey, error) {
++	if command.Cinematic != cinematicUnchanged && command.Family != 6 {
++		return StorySensorKey{}, fmt.Errorf("cinematic intent requires family6")
++	}
+ 	scenes, err := loadPackageScenes()
+ 	if err != nil {
+ 		return StorySensorKey{}, err
+--- pinned/notes/strike-reconstruction.md
++++ current/notes/strike-reconstruction.md
+@@ -97,6 +97,20 @@
+ policies statically and with behavior tests. A passing ordinary launch does not
+ constitute a native validation of the other modes.
+ 
++The October 27 field audit independently observed ordinary selectable
++**Vanguard Legacy** and **Vanguard Nightfall** cards and their original client
++Director selections. The Legacy parent is hash `a80c8b92` / category `ac34f818`;
++the Nightfall parent is hash `6841edf8` / category `224e8c03`. Both green Launch
++actions reached `Session.handleDirector`, whose concrete mission-profile guard
++rejected them before matchmaking or child/world admission; the native client
++then showed Weasel, with no matching-context C2B. Registered child aliases do
++not establish working native parent selection/resolution. These are scoped
++category/card observations, not successful playlist or Nightfall launches,
++modifier behavior, completion or reward validation. Original packet/image
++hashes and the independent reviews are in
++[the Playlist receipt](../progress_logs/2026-10-26-visual-semantics/environment/director-playlist-root-independent-review002.json)
++and [the Nightfall receipt](../progress_logs/2026-10-26-visual-semantics/environment/director-nightfall-root-independent-review003.json).
++
+ The Activity-node identifier is the relative string at node+`2c`. The word at
+ node+`5c` is `b9d966e7` in every direct Strike node, matching the previously
+ Lair-specific player-event field48. The same descriptor location holds the
+--- pinned/notes/earth-strikes.md
++++ current/notes/earth-strikes.md
+@@ -423,10 +423,25 @@
+ is different: native `0025697c` applies each name/vector to the expression setter
+ `001fe454` and then scalar setter `001fe500`. The latter enumerates `808003ce`,
+ resolves the scalar name, and reaches `808006f7`'s indexed setter `00c6d628`.
+-`00256e30` applies this configuration on an authority update without a separate
+-route revision gate. The shared `storySensorCommand.ActorArguments` operation
+-merges these names into existing actor authority, preserving allocation,
+-unrelated routing, command execution and passengers.
++The ordinary `00257aac` callback compares authority `+0x2c` with controller
++`+0xa00` before calling `0025697c`; generation reset clears the cached marker
++to zero. The shared actor normalizer initializes configured routes to a nonzero
++`ActorRouteState.Unknown00`, advances it when flags/list/named arguments change,
++and retains it for duplicate refreshes and frozen retries. It also republishes
++a retained configured legacy-zero route on restart. The legacy JSON name stays
++unchanged. `storySensorCommand.ActorArguments` preserves allocation, independent
++route references/indexes, command execution and passengers.
++
++A synthetic single-boss Current40 trial observed incoming/consumed markers
++`1 → 2 → 3` and the same owned scalar `0 → 1 → 0`, with changed/restored values
++read 0.143/0.186 seconds after their complete S05 writes. Player-only assistance
++was disclosed and restored. The approximately 250 ms treatment validates scalar
++application, not a visible phase response or mission progression. Full wire,
++pristine native decode, read brackets and closure are in
++[the scalar proof](../progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/scalar-live096.json).
++The older compact component contract's unguarded-update description is
++superseded by
++[the ordinary-callback source proof](../progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/route-marker-source084.json).
+ Phase1/2 events request the two authored damage-section responses, while
+ body-vitality below one third independently controls other effects. These
+ relationships and the writable authority path do not establish the phase schedule.
+@@ -508,6 +523,26 @@
+ found revision0/Enabledfalse and zero sensed progress, independently confirming
+ the missing arming. The exact receiver, header, UUID and field-order proof is
+ `captures/ps3/analysis/20261009-saber-shore-scan/ghost-link-native-contract.json`.
++A separate controlled SABER trial held scan revision 0, zero progress, the
++player view and the closed hatch fixed. Enabled false → true → false changed
++the native interaction flag and the upper-right Ghost glyph. The text Scan
++prompt was not observed, and the exact HUD glyph consumer remains unresolved;
++this result does not establish scan execution or restart behavior. See the
++[scoped Enabled result](../progress_logs/2026-10-26-visual-semantics/actors/f63-ghost-glyph-result.md).
++A separate [completed-scan trial](../progress_logs/2026-10-26-visual-semantics/actors/ghost-link-restart-result003.json)
++held this right scanner Enabled after a real scan. Equal revision 1 retained
++completed progress and no Scan prompt; changing only RestartRevision to 2 reset
++progress and restored Scan, and a second ordinary scan completed. Root reviews
++[201](../progress_logs/2026-10-26-visual-semantics/actors/ghost-link-restart-root-independent-review003.json)
++and [202](../progress_logs/2026-10-26-visual-semantics/actors/ghost-link-feedback-root-independent-review003.json)
++separate that controlled effect from observed Scanning, normalized progress and
++accepted-revision feedback. Both scans ended at physical progress 3.0333318710
++over the configured 3.0 seconds, matching fraction 1.0111106634. This disclosed
++fixture armed the scanner while retaining `warsat_await_ghost`; it earned no
++mission progress. The result covers positive revisions 1 and 2 on this binding,
++not lower/wrapping revisions, mid-scan cancellation, a percentage HUD, hatch
++motion or a writable sensed-state setter. Cleanup disabled at monotonic revision
++2 without rewinding completed progress.
+ The correction adds the authored shore_scan phase after the earned
+ Warsat, arms only the right link and removes the unsupported automatic motion
+ target at Warsat completion. Actual corrected Scan is now verified. The later
+--- pinned/v2/internal/bap/guardian_effect_commands.go
++++ normalized-current/v2/internal/bap/guardian_effect_commands.go
+@@ -1387,9 +1387,10 @@
+ 		return []storySensorCommand{
+ 			{Registry: 0x9243dffb, Name: "o_signal_flare", Family: 4, State: ObjectInitialState{Enabled: true, Source: nil, Arguments: []ObjectInitialArgument{}}},
+ 			{Registry: 0x9243dffb,
+-				Name:   "ci_ketch_arrival_cinematic",
+-				Family: 6,
+-				State: CinematicSensorState{Phase: CinematicPhase(2),
++				Name:      "ci_ketch_arrival_cinematic",
++				Family:    6,
++				Cinematic: cinematicStart,
++				State: CinematicSensorState{Revision: CinematicRevision(2),
+ 					Unknown08: true,
+ 					Unknown09: false,
+ 					Source:    nullSensorReference(),
+@@ -2133,9 +2134,10 @@
+ 					Unknown4E4:         EmptyDefinitionHash,
+ 					Unknown4E8:         []uint32{}}},
+ 			{Registry: 0x992bb471,
+-				Name:   "cosmo_m0_phase04_outro.pf_105_cto._cinematic",
+-				Family: 6,
+-				State: CinematicSensorState{Phase: CinematicPhase(2),
++				Name:      "cosmo_m0_phase04_outro.pf_105_cto._cinematic",
++				Family:    6,
++				Cinematic: cinematicStart,
++				State: CinematicSensorState{Revision: CinematicRevision(2),
+ 					Unknown08: true,
+ 					Unknown09: false,
+ 					Source:    nullSensorReference(),
+@@ -2160,9 +2162,10 @@
+ 	case "ship-cinematic-ended":
+ 		return []storySensorCommand{
+ 			{Registry: 0x992bb471,
+-				Name:   "cosmo_m0_phase04_outro.pf_105_cto._cinematic",
+-				Family: 6,
+-				State: CinematicSensorState{Phase: CinematicPhase(3),
++				Name:      "cosmo_m0_phase04_outro.pf_105_cto._cinematic",
++				Family:    6,
++				Cinematic: cinematicStop,
++				State: CinematicSensorState{Revision: CinematicRevision(3),
+ 					Unknown08: false,
+ 					Unknown09: false,
+ 					Source:    nullSensorReference(),
+@@ -2174,9 +2177,10 @@
+ 	case "ship-cinematic-retired":
+ 		return []storySensorCommand{
+ 			{Registry: 0x992bb471,
+-				Name:   "cosmo_m0_phase04_outro.pf_105_cto._cinematic",
+-				Family: 6,
+-				State: CinematicSensorState{Phase: CinematicPhase(4),
++				Name:      "cosmo_m0_phase04_outro.pf_105_cto._cinematic",
++				Family:    6,
++				Cinematic: cinematicClear,
++				State: CinematicSensorState{Revision: CinematicRevision(4),
+ 					Unknown08: false,
+ 					Unknown09: false,
+ 					Source:    nullSensorReference(),
+--- pinned/v2/internal/bap/guardian.go
++++ normalized-current/v2/internal/bap/guardian.go
+@@ -11,6 +11,7 @@
+ 	"time"
+ 
+ 	"github.com/kallsyms/ad-astra/v2/internal/db"
++	"github.com/kallsyms/ad-astra/v2/internal/investment"
+ )
+ 
+ func (s *Session) guardianIntro(ctx context.Context) bool {
+@@ -160,6 +161,9 @@
+ 	granted, err := s.server.Store.GrantMissionWeaponOnce(ctx, db.GrantItemInput{
+ 		OwnerAccountID: account.ID, CharacterID: character.ID, RuntimeKeyHex: key,
+ 		PublicHash: 0x1cba8a98, RawBAPKind: 0x8e0e, Name: "KHVOSTOV 7G-02", Bucket: "primary", PowerLevel: 5, StackCount: 1,
++		// Retail first acquisition: 20260528-235922 BAP frame1202. The complete
++		// native item is creation1/required1/quality0; its Attack5 is separate.
++		NativeCreation: &investment.ItemCreationParameters{ItemLevel: 1, RequiredLevel: 1, QualityLevel: 0},
+ 	})
+ 	if err != nil {
+ 		return err
+--- pinned/v2/internal/bap/guardian_final.go
++++ normalized-current/v2/internal/bap/guardian_final.go
+@@ -115,7 +115,8 @@
+ 	state := initialPlayerSensorState(core.Join.Identity.CharacterKey)
+ 	state.Core = observed.PlayerState.Core
+ 	state.Core.ContentOrdinal = *s.guardianShipContentOrdinal
+-	state.Level = float32(character.Level) + storedLevelFraction(values)
++	fractionalLevel := float32(character.Level) + storedLevelFraction(values)
++	state.LevelMetric = characterEffectiveRank(fractionalLevel, character.Light)
+ 	state.Unknown44 = 1
+ 	record, err := (PlayerSensorRecord{Authority: &state}).marshal()
+ 	if err != nil {

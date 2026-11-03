@@ -1,0 +1,86 @@
+{
+  "baseline": "321cf163",
+  "activity": "dark-beyond",
+  "behavior_reversals_proposed": 0,
+  "code_changes": [],
+  "decisions": [
+    {
+      "id": "court-find-ghost",
+      "prior_behavior_claim": "First AV pass retained immediate Wizard HUD after Hive clear. Second pass adds Find Ghost, then switches only HUD at owned foyer49; Court actors remain allocated.",
+      "prior_report": "progress_logs/2026-10-23-mission-second-pass/dark-beyond/README.md#source-and-corrected-behavior",
+      "current_observation_evidence": "Literal raw80d5636e+448 is7029bd3d/3a000041 (F58:65), versus80d5636d+448→3a000045 (F58:69). Fresh volume reparse retains earlier foyer versus farther Ghost room. Re-viewed A596-602 Find Ghost then616 Wizard; B1574-1578 Find Ghost then1606 Wizard.",
+      "proposed_behavior": "Retain current Find Ghost→owned foyer49→Wizard. Preserve existing Court allocation and legacy missing-field checkpoints.",
+      "classification": "corroborated",
+      "confidence": "High for separate HUD stages; medium for the best-effort native foyer callback.",
+      "missing_discriminator": "Original retail HUD authority/trigger ordering proving exact callback, rather than source geometry and recorded travel context.",
+      "validation": "Raw five-source/contact integrity reread; existing second-pass actual ingress/writer and farther-room/legacy controls inherited through unchanged combined baseline.",
+      "behavior_path": ["first AV: immediate Wizard", "second: Find Ghost then foyer Wizard", "third: retain second"],
+      "oscillation": "No flip-back or proposed reversal. The earlier omission correction is retained."
+    },
+    {
+      "id": "accelerator-postscan",
+      "prior_behavior_claim": "First AV moved eight residents from eager allocation to actual Ghost scan; second retained the reconstructed postscan anchor and finite two-wave counts.",
+      "prior_report": "progress_logs/2026-10-22-story-av-pass/dark-beyond/README.md#populations-and-earned-order",
+      "current_observation_evidence": "Original535 disabled/gen0 actor/zero-parent fact remains covered by the immutable input fixture/test. Re-viewed A deploy160→combat178 and co-opB deploy810→combat826; no exact later enable callback or ordinary solo count recovered.",
+      "proposed_behavior": "Retain postscan resident activation, no pre-scan kill gate, defense vectors[3,1] then[3,1,1,1] as explicitly reconstructed policy.",
+      "classification": "corroborated",
+      "confidence": "High for cold constructor; medium for postscan context; low for exact retail allocation/counts.",
+      "missing_discriminator": "Later qualified ordinary retail F1/F2 allocations joined to source groups, beyond original input580.",
+      "validation": "Original535 constructor regression and prior early-spawn control inherited; both existing scan contexts reread. No new gameplay or count oracle.",
+      "behavior_path": ["before AV: eager residents", "first AV: cold until actual scan", "second: retain", "third: retain"],
+      "oscillation": "No new reversal. Stable counts remain uncertain, not certified retail counts."
+    },
+    {
+      "id": "startup-music-film-owner",
+      "prior_behavior_claim": "Captured startup Accelerator arguments[1] outrank shared landing stem; earned later music/travel speech and Guardian film-owned dialogue stay separate.",
+      "prior_report": "progress_logs/2026-10-22-story-av-pass/dark-beyond/README.md#presentation-policy-and-limits",
+      "current_observation_evidence": "Current cold adapter preserves intro plus Accelerator[1], followed by captured delayed landing line. Registered script scan requests2 and actual film retirement requestsTemple8; Guardian scan owns the F6 request, without duplicateF5:28. Existing fixed capture/audio oracles remain unchanged.",
+      "proposed_behavior": "Retain startup and later earned commands, native release/age semantics, and sole film dialogue owner.",
+      "classification": "corroborated",
+      "confidence": "High for current ownership and captured startup; later exact activation predicates remain reconstructed.",
+      "missing_discriminator": "Native later music predicate/State producer and source-to-server clock registration; visual subtitles alone cannot replace startup activation.",
+      "validation": "Current code and original output fixture reread; unchanged startup/film/music regressions inherit baseline validation. No new fingerprint or aggregate score claimed.",
+      "behavior_path": ["first AV: preserve captured startup, add earned later context", "second: retain", "third: retain"],
+      "oscillation": "No proposed behavior reversal."
+    },
+    {
+      "id": "court-terminal-ending",
+      "prior_behavior_claim": "Current qualified Vurok plus Court quota clearance requests ending64 before final Ghost; second pass found no contrary ending witness.",
+      "prior_report": "progress_logs/2026-10-23-mission-second-pass/dark-beyond/README.md#questions-and-findings",
+      "current_observation_evidence": "Re-viewed A boss health636-642, FindGhost646; B boss1636-1638/effects1640, FindGhost1644. Neither provides a positive identifiable living support survivor at completion. Supported39243685 landmarks647.5117-649.2532 are after A's sampled boss fight; extrapolated reference-zero is not onset.",
+      "proposed_behavior": "Retain current qualified terminal/quota clear and earned64; no boss-only completion or earlier ending event.",
+      "classification": "corroborated",
+      "confidence": "Medium compatibility with retained ending; low for exact retail callback or necessity of every support quota.",
+      "missing_discriminator": "Independent surviving actor/allocation witness or original retail ending controller output ordering.",
+      "validation": "Native custom-server terminal/newer retired-zero evidence and premature-ending control remain prior qualified proof, not retail ground truth; unchanged tests inherited.",
+      "behavior_path": ["first AV: current Wizard+Court ending64", "second: retain", "third: retain"],
+      "oscillation": "No reversal supported; absence of a contradiction does not prove complete parity."
+    },
+    {
+      "id": "temple-music-branch-gap",
+      "prior_behavior_claim": "Temple fight media is compatible with8/16/32;8 is the lowest compatible reconstruction, not uniquely recovered eligibility.",
+      "prior_report": "progress_logs/2026-10-22-story-av-pass/dark-beyond/README.md#presentation-policy-and-limits",
+      "current_observation_evidence": "The same bank/parameter joins and reread film/fight contexts add no branch discriminator. Repeated reviewer agreement is not new independent evidence.",
+      "proposed_behavior": "Retain8 and its explicit uncertainty; do not select16/32 from preference or fit a timer.",
+      "classification": "unresolved",
+      "confidence": "High that available evidence does not uniquely select a new branch.",
+      "missing_discriminator": "Qualified original native music mask/State at film return or another independently discriminating source predicate.",
+      "validation": "Pinned existing music export and unchanged baseline checks; no new acoustic result.",
+      "behavior_path": ["first AV: bounded8 with16/32 unresolved", "second: retain uncertainty", "third: retain uncertainty"],
+      "oscillation": "Zero changes; stable uncertainty is not correctness."
+    },
+    {
+      "id": "local-announcement-producer-gap",
+      "prior_behavior_claim": "AcceleratorF5:40/41/42 alias one sequence/event/media; supplementalB916-920 cannot select common/drop1/drop2 producer.",
+      "prior_report": "progress_logs/2026-10-23-mission-second-pass/dark-beyond/README.md#questions-and-findings",
+      "current_observation_evidence": "Re-viewed co-opB912-922 shows exterior Dregs and teammates, without an identifiable new source-group allocation/state event. The same media identity remains insufficient for producer selection.",
+      "proposed_behavior": "Keep the additional repeated announcement unimplemented and the concrete competing producers explicit.",
+      "classification": "unresolved",
+      "confidence": "High that this window alone cannot distinguish aliases; no claim of absent retail audio.",
+      "missing_discriminator": "Original controller activation or group-state event joined to one alias, with ordinary variant/owner qualification.",
+      "validation": "Same retained source aliases/audio context and contact reread; no guide-name→sensor or all-groups activation shortcut.",
+      "behavior_path": ["first AV: unresolved aliases", "second: unresolved aliases", "third: unresolved aliases"],
+      "oscillation": "Zero production changes, not a solved gap."
+    }
+  ]
+}

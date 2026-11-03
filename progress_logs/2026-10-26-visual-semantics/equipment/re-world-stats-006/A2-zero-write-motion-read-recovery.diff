@@ -1,0 +1,39 @@
+--- prior-qualified-helper
++++ bounded-zero-write-read-recovery
+@@ -140,10 +140,32 @@
+         if any(ammo_before[field] != reference_ammo[field]
+                for field in ("loaded", "reserve", "magazine_capacity", "total_capacity_stat")):
+             raise RuntimeError("A2 ammunition context differs from the qualified A")
+-        run(EXEC + ["python3", NATIVE + "/source/aim_attack_shank28.py", "--pid", str(args.pid),
+-                    "--guardian", str(args.guardian), "--target", str(target),
+-                    "--baseline", guest + "/target-before.json", "--output", guest + "/aim.json"],
+-            "aim-only")
++        # A motion refusal before any camera journal is a read-only refusal.
++        # Preserve it and permit at most two fresh same-owner/full-health reads.
++        aim_baseline = guest + "/target-before.json"
++        for attempt in range(3):
++            label = "aim-only" if attempt == 0 else f"aim-only-read-retry-{attempt}"
++            try:
++                run(EXEC + ["python3", NATIVE + "/source/aim_attack_shank28.py",
++                            "--pid", str(args.pid), "--guardian", str(args.guardian),
++                            "--target", str(target), "--baseline", aim_baseline,
++                            "--output", guest + "/aim.json"], label)
++                break
++            except RuntimeError:
++                log = (output / (label + ".log")).read_text()
++                if (attempt == 2 or "target moved during observation" not in log
++                        or (output / "aim.json").exists()
++                        or (output / "aim.camera.jsonl").exists()
++                        or time.time() - result["prepared_at"] > 24):
++                    raise
++                refresh = f"target-motion-refresh-{attempt + 1}"
++                run(selected_command + ["--require-full-body", "--expected-owner", str(target),
++                    "--output", guest + "/" + refresh + ".json"], refresh)
++                refreshed = json.loads((output / (refresh + ".json")).read_text())
++                if (refreshed["targets"]["28"]["received_generation"] != 1
++                        or refreshed["selected_provider"]["effective_target_rating"] != 8):
++                    raise RuntimeError("fresh read has a different target context")
++                aim_baseline = guest + "/" + refresh + ".json"
+         run(EXEC + ["python3", CONTROL, "screenshot", "--full-screen",
+                     guest + "/pre-shot-view.png"], "pre-shot-view")
+         view = output / "pre-shot-view.png"

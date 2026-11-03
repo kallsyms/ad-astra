@@ -1,0 +1,96 @@
+{
+  "id": "P21-Results-reward-State-retained-observation001",
+  "status": "pending_root_review",
+  "case_id": "presentation::missionRewardItem.State",
+  "source_id": "sym_e6906120742fc8fe994f4672",
+  "owner_index": 63,
+  "proposed_grade": "observational",
+  "scope": "The direct State member is the complete embedded item-instance snapshot carried for the observed owned Weapon Parts Results tile. The actual1238-bit80801732 payload equals that same item\u2019s admitted155B P4 body, remains held across outerQuantity2/3/2, and is separately exported by the exact native Results item resolver. No isolated State treatment or child-property interpretation.",
+  "primary_producer": {
+    "declaration": "missionRewardItem.State RuntimeItemState in v2/internal/bap/mission_rewards.go",
+    "wire_boundary": "writeMissionRewardItems selects808019a8 and calls item.State.write(w), followed by the separate outerQuantity32 and Kind16; readMissionRewardItems uses readRuntimeItemState(r) before reading those outer fields.",
+    "source_sha256": "54910ba20235d9ae660d8e808527c5cd25e36632784a662953d9fa57f40ee567",
+    "native_schema": "808019a8 descriptor01176814 field0 embeds80801732 with native extent0xa8; outerQuantity+a8 and outerKind+ac are separate. Exact chain retained in infrastructure/results-outer-kind-display-cache-source001.json."
+  },
+  "exact_native_State_getter": {
+    "authority_to_display": "Qualified003a3b04 source copies the full0xb0 reward payload from authority+140+player*420+reward*c0 to localModel+player*3f0+130; embeddedState is its first0xa8 bytes.",
+    "selected_Results_reference": "008215a4 selects source-type4 and obtains exact003931dc Results model; matches requestedCharacterKey against each localRow+58, requires rewardIndex within the actual localRow+128 count, and computes selectedPayload=localRow+rewardIndex*b0+130 at00821618.",
+    "distinct_outputs": "The source4 branch exports outerKind at selectedBase+1dc and Quantity+1d8 to its r19 output. At00821734 it independently tests nonnull r18;0082173c..18d0 copies all native fields of the embedded State at selectedPayload+0..a7 into that State output.",
+    "copy_detail": "Key64 atpayload+0\u2192output+0; nested identification fields+8/+18; rawKind+24; remaining fixed/state arrays through+88..a7 copied to the same offsets. This is the complete80801732 snapshot, not the32B defaults copy or a coincident Kind field.",
+    "defaults_correction": "00821714\u2019s32B copy is the preceding globally prepared item defaults buffer(r30), not embedded State. No historical Kind receipt claimed otherwise.",
+    "execution_limit": "This is static receiver/selected-reference data flow; no retained register trace or live assertion that r18 was nonnull is invented. The actual visible snapshot association is provided by the independently decoded packets and selected original."
+  },
+  "raw_native_source": [
+    {
+      "path": "presentation/P21-reward-State-Template-native-windows001.json",
+      "sha256": "bd5c6b7f64267da76ef1ec7a628b0da5254af47609f9caa25975800912ac84fa"
+    },
+    {
+      "path": "presentation/P21-reward-State-native-windows002.json",
+      "sha256": "981160e9404924bb3a3ea7ac22870c8ed186c17ed6df7c697650c821f3cec74e"
+    }
+  ],
+  "prior_full_payload_bridge": {
+    "path": "infrastructure/results-outer-kind-display-cache-source001.json",
+    "sha256": "c49ff72ca721567dadfc5783f7465bf76a116a1f42fd075b90def1b45831a250"
+  },
+  "complete_packet_State_proof": {
+    "path": "presentation/P21-retained-State-proof001.json",
+    "sha256": "ba78bee2d4d72a5c8385378a415f3338471f49e01af87301bc6d2a85f158d6c1",
+    "actual_admission": [
+      {
+        "connection": 0,
+        "frame": 30,
+        "time_unix": 1793167733.1007876,
+        "parent_type": 4,
+        "parent_key": "4000000007bad13f",
+        "child_key": "60000019d457b32f",
+        "body_bytes": 155,
+        "payload_sha256": "9b0463be927a3c25b6ad8078eaa39d7bb099cb33bc234db8694128e7f2a53bab"
+      }
+    ],
+    "selected_F15_frames": [
+      467,
+      862,
+      922
+    ],
+    "full_F15_bits": 2981,
+    "each_State_bits": 1238,
+    "State_padded_bytes": 155,
+    "State_sha256": "9b0463be927a3c25b6ad8078eaa39d7bb099cb33bc234db8694128e7f2a53bab",
+    "all_selected_State_equals_actual_admitted_body": true,
+    "outerQuantity": [
+      2,
+      3,
+      2
+    ],
+    "outerKind_raw_held": 34372,
+    "CharacterKey": "200000000ef35ec8",
+    "item_key": "60000019d457b32f"
+  },
+  "retained_visible_witness": {
+    "original": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-018/results-quantity001/originals/A-quantity2.png",
+    "sha256": "2063bbf31aa74c5e8cc362da10aef3f7c4700a76379e9b098f5383ff1430c070",
+    "owner_re_viewed_original": true,
+    "actual": "Owned Weapon Parts icon/tile with outerQuantity2 on the selected Results row; complete State held, not a State-caused pixel contrast.",
+    "accepted_anchor_review": 183,
+    "root_independent_review": "equipment/results-quantity-root-independent-review001.json",
+    "archive_manifest_sha256": "17a27c626945bd43b14386efb1be0b534b1b8d01e83655ddb1b544b470ff9377"
+  },
+  "limits": [
+    "Observational embedded-snapshot carrier association only; no isolated State or individual RuntimeItemState property causality.",
+    "No equivalence between State.RawKind and outerKind. Production validation holds them equal, but native fields/readers remain distinct.",
+    "No sampled invocation/register trace for the optional State output; no further item-details/hover rendering, snapshot freshness or all-item claim.",
+    "Synthetic Results quantity contrast changes only the outerQuantity display; owned inventory/talents/equipment/actual stack remain held. No reward earning, delivery, ownership transfer or persistent quantity change.",
+    "No entry.Team/Totals, other item-state field, or equipment canonical-source promotion."
+  ],
+  "content_IDs_separate": {
+    "schema": "80801732",
+    "reward_schema": "808019a8",
+    "outerKind_raw": "8644",
+    "native_signed_item_index": "0644",
+    "item_definition_identification": "Weapon Parts existing183 scope"
+  },
+  "new_runtime_or_code_change": false,
+  "inventory_edited": false
+}

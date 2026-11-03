@@ -1,0 +1,76 @@
+{
+  "id": "actor-generation-exact-canonical-reuse361",
+  "date": "2026-11-01",
+  "classification": "proposal-exact-same-AST-canonical-case-reuse",
+  "field_index": 0,
+  "field_id": "go.bap.ActorSensorState.Generation",
+  "ast_id": "sym_f2c8925580cc843c4055a0a5",
+  "canonical_case_id": "actors::runtime.f2.generation_ordinary_restart_replacement",
+  "declaration_case_id": "actors::go.bap.ActorSensorState.Generation",
+  "original_review": {
+    "review_id": "root-actors-generation-ordinary-restart001",
+    "reviewer": "root",
+    "lane": "actors",
+    "case_ids": [
+      "actors::runtime.f2.generation_ordinary_restart_replacement"
+    ],
+    "status": "verified-causal",
+    "covered_source_ids": [
+      "sym_f2c8925580cc843c4055a0a5"
+    ],
+    "supporting_source_ids": [
+      "sym_d459b7fd25bff583152082ae"
+    ],
+    "acceptance_scope": "In the qualified fixed-Shank fixture, ordinary Restart changes source28 Generation1\u21922 with Enabled heldtrue. Native controller binds a different full actor/entity identity; original same-view images show old Shank, empty view while new allocation approaches, then rendered replacement.",
+    "source_coverage_limit": "One fixed-actor native consumer and generation transition; no all-generation/all-controller claim, death semantics, carrier cohort, squad quota, or earned mission completion. ActorInitialState.Generation remains a source alias.",
+    "evidence": [
+      "actors/f2-generation-restart-manifest.json",
+      "actors/f2-generation-restart-artifact-hashes.json",
+      "actors/f2-generation-restart-closure.json"
+    ],
+    "independent_review": [
+      "Verified sealed trace48d105bee59994d40f9ef4b21e6cf2dca8499014358b7ce3672ab91caf3e7b40 and artifactledger e4337d3a8a482ec93fd833c004c5f711dbd844267a542246c062a062404761b6; verified12originalPNG hashes and3coupled sample files. Viewed originals A00/B00/C00.",
+      "Decoded original S05frame1560/sequence5342: source4c63792c:2:28,45bits, resetfalse, Generation2/Enabledtrue, enumsheld, no sense/route/commands/passengers. F15co-publication remains a disclosed normal covariate.",
+      "Decoded original C06frame1446 source28 field0=1 and frame1562 secondrecord source28 field0=2 using native808005d9, with original preceding F1record parsed independently.",
+      "Compared source authority snapshots: sole source28Generation1\u21922 difference. Checked all24native before/after screenshot brackets: samePID187559/Guardian586907649/Current152; handle3af58007\u219212f58006; seven peers29/30/31/33/34/35/36 remain unbound generation1."
+    ],
+    "not_claimed": [
+      "Player vitality limits were assisted100x during this diagnostic fixture, restored65/85 afterward; no earned combat/completion claim.",
+      "No backward generation write was used for restoration; owned runtime stopped and original database/launcher restored.",
+      "Lighting/capture artifacts are preserved and do not acquire a Generation meaning."
+    ]
+  },
+  "evidence": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f2-generation-restart.md",
+      "bytes": 2306,
+      "sha256": "f8087f376c6fa72fc212e3d0bd78f330bf0f011945dbc459e49b60ceac0f3038"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f2-generation-restart-manifest.json",
+      "bytes": 9811,
+      "sha256": "0a33a4da9288f8396e76eb3b32c10e403ccc1b09f82a9ebe6d1c60bbb61496b8"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f2-generation-restart-artifact-hashes.json",
+      "bytes": 72882,
+      "sha256": "e4337d3a8a482ec93fd833c004c5f711dbd844267a542246c062a062404761b6"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f2-generation-restart-closure.json",
+      "bytes": 681,
+      "sha256": "18c3f022828581a0655795e8862eee4ac26f42046867c0c6434db0cdf9d96db7"
+    }
+  ],
+  "source_ids_exact_match": true,
+  "proposed_grade": "verified-causal",
+  "new_experiment": false,
+  "new_source_coverage": false,
+  "limits_held": [
+    "Player vitality limits were assisted100x during this diagnostic fixture, restored65/85 afterward; no earned combat/completion claim.",
+    "No backward generation write was used for restoration; owned runtime stopped and original database/launcher restored.",
+    "Lighting/capture artifacts are preserved and do not acquire a Generation meaning.",
+    "One fixed-actor native consumer and generation transition; no all-generation/all-controller claim, death semantics, carrier cohort, squad quota, or earned mission completion. ActorInitialState.Generation remains a source alias."
+  ],
+  "scope": "Exact accepted fixed-Shank Generation1\u21922 ordinary Restart case reused for the identical declared field0; no ActorInitialState.Generation, Restart wrapper, Passenger/Squad or other alias promotion."
+}

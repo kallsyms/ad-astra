@@ -1,0 +1,211 @@
+{
+  "id": "eq-item-dye-channel-routing-003",
+  "stage": "source-qualified normal-resolver plan; runtime authorized by root only after explicit ENV7950/RPCN1 release and resource preflight",
+  "canonical_case_id": "equipment::sym_641f471225a8d6e8d370a0e0",
+  "source_ids": [
+    "sym_641f471225a8d6e8d370a0e0"
+  ],
+  "controlled_field": "db.ItemDye.Channel",
+  "claim": "A single stored instance override channel selects which resolved native palette destination receives held Color3805. Test causal DB-field routing with normal composition; no isolated emitted Channel-byte claim.",
+  "source_db": {
+    "path": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/equipment/evidence/server/variant2-run002-final-closed-20261027/server.sqlite",
+    "sha256": "bb93b3d62e277b987bdd565d5c9cd06e447ece7d7ba4ffe578ca3379e927be39",
+    "bytes": 589824,
+    "fresh_read_only_integrity": "ok",
+    "source_WAL_bytes": 0,
+    "target_visual_rows": 0
+  },
+  "fixture": {
+    "character": "local-account/titan-light8 /200000000ef35ec8, Titan20/Light1",
+    "chest_key": "60000019d457a789",
+    "raw_kind": 32979,
+    "public_hash": 248874959,
+    "arrangement": 197,
+    "shader": "Default Shader36208/key60000019d42416ae held",
+    "prebaseline_disclosure": "One override row (0,3805) is installed before measuredA; use source-derived native palette and existing held equipment. This is unearned diagnostic appearance setup, no grant/equip/shader action. Shared account display_name may be adapted once to RPCN1 before all three clones and held; record exact delta.",
+    "phases": [
+      {
+        "phase": "A",
+        "saved_override": [
+          {
+            "channel": 0,
+            "color": 3805
+          }
+        ],
+        "expected_resolved_pairs": [
+          [
+            0,
+            3805
+          ],
+          [
+            1,
+            568
+          ],
+          [
+            2,
+            569
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1
+          ]
+        ]
+      },
+      {
+        "phase": "B",
+        "saved_override": [
+          {
+            "channel": 1,
+            "color": 3805
+          }
+        ],
+        "expected_resolved_pairs": [
+          [
+            0,
+            567
+          ],
+          [
+            1,
+            3805
+          ],
+          [
+            2,
+            569
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1
+          ]
+        ]
+      },
+      {
+        "phase": "A2",
+        "saved_override": [
+          {
+            "channel": 0,
+            "color": 3805
+          }
+        ],
+        "expected_resolved_pairs": [
+          [
+            0,
+            3805
+          ],
+          [
+            1,
+            568
+          ],
+          [
+            2,
+            569
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            -1,
+            -1
+          ]
+        ]
+      }
+    ],
+    "isolation": "Three prelogin DB clones; B differs from A only in saved override Channel0\u21921, Color3805 and all other fields held. A2 copies exactA bytes before ordinary admission. Compare all schemas/tables; keep ordinary login/session counters separate.",
+    "native_expected_delta": "Normal resolver keeps native Channel bytes0/1/2 and six-pair order held; first Color3805\u2192567 and second Color568\u21923805 cochange. A2 entire target card should restore. No duplicate active Channels."
+  },
+  "native_eligibility": {
+    "review": "source-review.json",
+    "review_sha256": "6359f6b82f24484b95587fb50d3ab19405608c559c1f9edf60cacabf89ee223e",
+    "proofs": {
+      "channel_match": "The 0071efe8 reader compares each signed Channel byte with a configured signed ordinal, searching at most six records. The second getter result resolves exact palette config 80a5e1c9, schema 80803466, at raw +4. Its first six bytes are [0,1,2,3,4,5]. This cache builder uses config entries 0,1,2,4,3; it does not read entry 5.",
+      "palette_lookup": "For a matching Channel, the paired Color is independently range-checked by 002a65a8 against the actual 8905-entry native palette table 80a5f22c, selected by outer root +0x178. Its resource hash resolves through registered Assets table 80a7d644 and is stored as a palette handle. Channel is not passed to either lookup. This exact reader contains no comparison between Channel and a palette role.",
+      "cache_slots": "Configured ordinal 0 routes to output +0xc; ordinal 1 to +0x10; ordinal 2 to +0x14; ordinal 4 to +0x1c; ordinal 3 to +0x18. These are distinct cache destinations. Final body-region names are not inferred solely from the offsets."
+    },
+    "config": {
+      "tag": "80a5e1c9",
+      "schema": "80803466",
+      "bytes": 32,
+      "sha256": "004b7dbe02b4669dd5230e4c4aab67b14e70574fdc1feae7970a0df3fe8c075a",
+      "raw_hex": "0000002000010203040506090a0b0c0d0f0e0601000205030415000040400000",
+      "payload_offset": 4,
+      "payload_first_six": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "source": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/identity/re-hair-material-001/palette-mapping-extract-027/80a5e1c9_ref-80803466_type-10_subtype-00.bin"
+    },
+    "palette3805": {
+      "native_index": 3805,
+      "palette_offset": 15252,
+      "resource_hash": "b9394816",
+      "assets_row": 6917,
+      "assets_offset": 55368,
+      "assets_row_hex": "b939481680a731ee",
+      "wrapper": "80a731ee",
+      "wrapper_hex": "0000000c0000000080a731ef",
+      "explicit_raw08_child": "80a731ef"
+    },
+    "typed_child": {
+      "tag": "80a731ef",
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-dye-palettes-001/children/80a731ef_ref-80801af4_type-10_subtype-00.bin",
+      "bytes": 293,
+      "sha256": "f997d7cf9a9949874c20f08b95896bc1445f0f1cc1480387e3cb1c8da067073e",
+      "raw08_hex": "00000000",
+      "ascii_strings": [
+        "]content\\sandbox\\shared\\gear_dyes\\release\\shader_items\\prestige\\prestige_0_armor.gear_dye.tft"
+      ],
+      "authored_name_offset": 200,
+      "authored_name": "content\\sandbox\\shared\\gear_dyes\\release\\shader_items\\prestige\\prestige_0_armor.gear_dye.tft"
+    },
+    "domain": "Channel0/1 are actual configured ordinals; palette3805 is independently accepted by the shared8905-entry native lookup and same80801af4 resource type. Channel is not passed to the lookup, and this reader does not compare palette role with channel. This is lookup-domain-valid diagnostic placement, not a retail-authored0/1 interchangeable palette claim.",
+    "remaining_role_boundary": "Palette raw+8 differs for authored armor/cloth records, but its final consumer remains unassigned. Do not invent a global material-region restriction from it; final B rendering is an empirical gate.",
+    "no_new_RE_asset_scan_or_value_sweep": true
+  },
+  "positive_A": {
+    "evidence": "../eq-item-dye-roster-001-result.json/root139",
+    "known_scene": "Same fresh00ce roster Scoutmail upper chest becomes white at channel0/Color3805, defaults dark atColor567. A output matches the prior positive B palette list.",
+    "required": "Fresh original A shows the known readable white upper plate, correct native owned card/key/kind/arrangement and all six pairs, actual responsive Titan hover/LogIn cue. Stop without B if blank/corrupt/occluded/unbound."
+  },
+  "minimal_runtime": {
+    "GPU_identity": "a7950x/RPCN1 after ENV explicit stopped handback; not reserved or started by this plan",
+    "approach": "Reuse owned stopped passive238 display/dependency container and known fe2/81d/normalbc983 RO mount recipe. New independent XDG profile, DB and evidence subtree under the owned mountedruntime002/dye-channel003; source profile files stay untouched. Three fresh tracked native lifetimes and sequential phase-specific normal server containers.",
+    "serving_binary": "bc983239e6d90cc9cfc3d801cd852562bce58576eacbcf1674e2c0abb62f2076, no private publisher/probe",
+    "game_cache": "Reuse existing qualified RO game/flash/exdata and exclusive owned caches; no full game/cache/source-tree copy.",
+    "resource_gate": "At least3GiB available before native launch; actual role append/fsync, PIL/yaml, Xvfb PID/socket ownership, exact custom binary/ELF, current network/profile/self-name and no stale native/controller checks must pass.",
+    "UI": "TitleCross, visibleNotNow, real roster response, bounded actualTitan hover as root139; do not log intoOrbit or repeat Character-menu trials.",
+    "observations": "One settled same-view original per phase plus original full00ce response/pristine target-card decode. Capture immediate/loading views separately. B must show a readable reversible material/region effect, not corrupt/absent geometry, and actual owner/pairs must match. No guarantee that final cloth region will respond.",
+    "uncertainty": "Unknown write/start status stops dependent work; do not duplicate control or bypass failed ownership/liveness guards."
+  },
+  "closure": "Stop owned native/server/controller perphase, preserve original profiles/sourceDB and exactA2/fullcard/DB evidence; return GPU/RPCN1 explicitly. Bulk originals stay remote/NAS, compact receipts only locally.",
+  "scope_limits": [
+    "Only DBItemDye.Channel routing in this same fresh-roster Scoutmail context.",
+    "Normal native Color coeffects are disclosed; no independent wireChannel-byte cause.",
+    "No allmaterials/palettes/channels, peer/world/menu, API/import/hash mapping or precedence matrix.",
+    "No new earning/equip/grant/gameplay and no production source/behavior changes.",
+    "If B is visually insensitive after qualifiedA and valid fresh-card read, preserve one scoped inconclusive result and stop."
+  ]
+}

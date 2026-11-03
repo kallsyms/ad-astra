@@ -1,0 +1,157 @@
+{
+  "id": "player-core-field-producer578",
+  "status": "new exact sensed producer contracts; source-only proposal, no statuses/grades changed",
+  "scope": "PlayerCore.DefinitionHash/native+4 and Unknown08/native+8. Q==0 own-player sensed path only; no received-authority consumer or borrowed Team visual effect.",
+  "canonical_elf": {
+    "path": ".d1/ps3-capture/EBOOT.1.24.ca.elf",
+    "bytes": 26181096,
+    "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8"
+  },
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "read_first": [
+    "equipment/actor-field-contract-review043.json",
+    "identity/levelmetric-recipient060/full-state-consumer-boundary091.json",
+    "identity/levelmetric-recipient060/selection-context-source093.json"
+  ],
+  "new_edges": [
+    {
+      "field": "PlayerCore.DefinitionHash / Core+4",
+      "producer": "00582138..582274 inside00581f90 own/Q==0 path",
+      "typed_source": "005819e0..581a68 sets resource+13c/140 to the same full resource plus180. The existing full-state identity child80800646 is at full-state+3c/received180; signedbyte9 is native Team (full-state+45).",
+      "operation": "005821a4 reads that child+9 signed;00c0fe50 chooses category13 definition with matching signed ID+108. Resolve returned handle/offset, follow its first full resource pair, then read that object+48 and store to resource+1bc (sensedCore+4). If lookup is absent it skips the store, not an invented arbitrary hash selection.",
+      "reuse_boundary": "C0fe50 and resource+48 Team-presentation mapping were already qualified in results-team-id-source-followup001; NEW is this exact F12 source\u2192sensedCore+4 writer, not rediscovery of the Team lookup.",
+      "naming_proposal": "Keep public DefinitionHash spelling/legacy JSON for now; narrow comment to its source-qualified Team-definition presentation-key producer, with actual incoming Core+4 consumer still unqualified. Do not call it a generic authored actor/character-definition reference or copy the Team UI grade."
+    },
+    {
+      "field": "PlayerCore.Unknown08 / Ready accessor",
+      "producer": "005820c0..582110, writes resource+1c0 (sensedCore+8)",
+      "operation": "Refresh ContentOrdinal at+1b8. If existing+1c0 is already nonzero, retain it. Otherwise set it only when0<=ordinal<128 and00723f0c returns0. The following+1c1/Core+9 latch separately requires+1c0 plus00350910 nonzero.",
+      "terminal_prerequisite": "00723f0c enumerates loaded-player2930-stride rows, skipping row+610 mask0x2. It returns1 if a non-absent+2684 handle passes002d1d38, or any of three+268c handles passes002d1dc4. Those predicates query separate providers01ab69a0/a4 and return false for states6/7, true for other returned states. Actual async job/state labels are not qualified here.",
+      "naming_boundary": "This supports a source-qualified content/global-prerequisite latch, not universal alive, body-present or instant readiness semantics. Constanttrue through death in045 is consistent with retention but is not a new contrast/grade."
+    }
+  ],
+  "remaining": [
+    "DefinitionHash: native receipt/selected-buffer\u2192Core+4 semantic reader or exact nonempty original observation joined to this producer; no visual-grade transfer from Team.Presentation.",
+    "Unknown08: identify the concrete provider/handle state represented by723f0c and an ordinary first0\u21921 lifecycle with owned Current/epoch; no arbitrary false/true toggle.",
+    "LevelMetric: distinct received+34 actual scalar reader still pending; producer/sensed root408 retained.",
+    "fractional level: exact World+4\u2192player+c4c derivative/recipient still pending; source036/432 exclusions held.",
+    "Loot.Source: legal nonnull referenced filter/member-list context remains pending; source043 explicit null route is not a trial candidate."
+  ],
+  "native_spans": [
+    {
+      "role": "same-resource identity child pair13c/140 is initialized to received180",
+      "start": "005819e0",
+      "end_exclusive": "00581a6c",
+      "file_offset": 5708256,
+      "bytes": 140,
+      "raw_hex": "7c0802a64881703df821ff61f80100b0607f00003061007063e400004bc8da6d80a100703fc001897ca36e70546474be80de6d50608403ff7c83183854633032808600007c64181454a404fe7863002080c300307c8431d680c3001080e300347c862014306100747886002080c6000890bf013c7cc638387cc6201063e400007cc6f81030a6018090bf0140",
+      "sha256": "45fd7f192d49abbdcccc03d88dccb7030867b8a482bfb6d2a2b1720ebf7392dc"
+    },
+    {
+      "role": "sensed full state eligibility/Q and own loaded-player binding",
+      "start": "00581fa0",
+      "end_exclusive": "00582044",
+      "file_offset": 5709728,
+      "bytes": 164,
+      "raw_hex": "607d0000609c0000306100d063a400004bbd6b65806100d02c03ffff41820700306100d463a400004bbd6b4d3c6001a2808100d43063d720548404fe80a3000c7c8429d6806300087fe320147bff0020887f0040546307fe2c030000418206c063a300004bc8dabd2c030000408203e83c6001b3809f004c5485043e1ca529308063945080c300047c8307b47fc62814809d01b47bde0020909d0228c03e151cd03d01ec",
+      "sha256": "8de6fc24dfe34b09e8c342f0d8c3361d1b5965c56bbc9774ca8490181137d296"
+    },
+    {
+      "role": "Core+8 conditional monotone latch and distinct Core+9 latch",
+      "start": "005820c0",
+      "end_exclusive": "00582138",
+      "file_offset": 5710016,
+      "bytes": 120,
+      "raw_hex": "4bbc94a16064000063c300004bbcbc2988dd01c080a100e02c06000090bd01b84082003438c000002c0500004180002438c000002c05008040800018481a1e1138c000002c030000408200086366000098dd01c02c06000041820020887d01c12c030000408200144bdce7e92c030000418200089b7d01c1",
+      "sha256": "7e45a56eec41c13f2f83bd91777c82c2642ef9736b7c763f81aa8bb95928d0aa"
+    },
+    {
+      "role": "Core+4 source: resolve identity pair, Team signedbyte9, category13 and resource48",
+      "start": "00582138",
+      "end_exclusive": "00582278",
+      "file_offset": 5710136,
+      "bytes": 320,
+      "raw_hex": "80dd013c38a000002c06ffff418200603c8001897cc36e70546574be80846d5060a503ff7ca3183854c504fe54633032808400007c641814809d01407863002080c300307ca531d680c30010806300347ca6281478a6002080c600087cc318387c6328107ca3201478a5002088850009306100f07c8407744868dca180a100f02c05ffff418200bc3c8001897ca36e7054a504fe546674be80846d5060c603ff7cc31838546330328084000080c100f47c6418147863002080e300307ca539d680e30010806300347ca7281478a7002080e700087ce318387c6328107c6330147863002080a30000806300047ca66e7054a504fe54c774be60e703ff7ce6303854c630327c8430147884002080c400307ca531d680c40010808400347ca6281478a6002080c600087cc420387c8428107c6418147863002080630048907d01bc",
+      "sha256": "8ba09a7ae16aefcfcce38b0bfd1a0935bda02dbb01d730eb759c33f29a968438"
+    },
+    {
+      "role": "category13 TeamID getter full body and sentinel return",
+      "start": "00c0fe50",
+      "end_exclusive": "00c10050",
+      "file_offset": 12582480,
+      "bytes": 512,
+      "raw_hex": "7c0802a648188bc1f821ff41f80100d03bc00000609b0000607c00003880000093c1007c3be0ffff3061008c4b5458e53fa00191a0c1008c63c5000033bd71002c06000041820024809d00087c8621d63c600191806371007c7d18147c6320147863002080a3003090a1007c9bc100883061008e388000004b545899a0c1008e63c500002c06000041820024809d00083c6001917c8621d6806371007c7d18147c6320147863002080a300303c600001b3c100803880000d60636d463ba000019081008490a1007c7c651a2e63c500007c6307342c0300004081000863a500002c05000098a10088418201083061007c30a100703880000048213889a0e100802c0300008101007c81210084418200843c60018980c100707cc46e70548574be80636d5060a503ff7ca42038806300005484303280a100747c63201454c404fe78630020814300307c8451d681430010806300347c8a2014788a0020814a00087d4318387c6320107c63281478630020886301087c6307747c7b18102c0300004082001060df000060be0000480000643067000163c700007c6507342c050000b0610080418000402c09ffff418200205523103a3c8000017c68181460846d12786300207d03222e48000008810805087d03073463c700007c0518004080000863a700002c07000098e100884082ff0093fc000093dc0004382100c048188a18",
+      "sha256": "84a521de0ac79450352a9620b12eb8a0ba1f83520e4ef26336166def23d6c992"
+    },
+    {
+      "role": "Ready prerequisite enumerates active loaded-player rows; returns early for two nonterminal predicates",
+      "start": "00723f0c",
+      "end_exclusive": "00723fe0",
+      "file_offset": 7421708,
+      "bytes": 212,
+      "raw_hex": "7c0802a648674b09f821ff61f80100b03c8001b333e1007463e30000808494504b9ee7013bc0000063e300004b9ee7092c030000906100704182009080630610546307bc2c0300004182001063e300004b9ee6e54bffffdc3c6001b3808100785484043e1c84293080639450806300047fa320147bbd0020807d26842c03ffff418200104bbadda92c0300004082003863dc0000807d268c308300012c040000418200104bbade152c03000040820018339c000133bd00042c1c00034180ffd84bffff683bc0000163c30000382100a048674a8c",
+      "sha256": "e99c00b44aa921c53a8bc6a206691daf12237ab24f36411c80f06005e53482c2"
+    },
+    {
+      "role": "first predicate exact state6/7 comparison",
+      "start": "002d1d38",
+      "end_exclusive": "002d1dc4",
+      "file_offset": 2891064,
+      "bytes": 140,
+      "raw_hex": "7c0802a648ac6ce5f821ff71f80100a03c8001ab607f0000308469a03bc00000306100744be443b5808100742c0400004182005030610070908100704be44045806300002c03000041820038306100704be440318063000063e40000481f4bd963c4000083c300002c1e0006418200102c1e00074182000838800001609e000063c300003821009048ac6cc4",
+      "sha256": "6157c7a9406357d62924ef76e2a9d9e35be48483ba3333e691275646e7ed68f6"
+    },
+    {
+      "role": "second predicate exact state6/7 comparison",
+      "start": "002d1dc4",
+      "end_exclusive": "002d1e50",
+      "file_offset": 2891204,
+      "bytes": 140,
+      "raw_hex": "7c0802a648ac6c59f821ff71f80100a03c8001ab607f0000308469a43bc00000306100744be44329808100742c0400004182005030610070908100704be43fb9806300002c03000041820038306100704be43fa58063000063e40000481f4b4d63c4000083c300002c1e0006418200102c1e00074182000838800001609e000063c300003821009048ac6c38",
+      "sha256": "2a07925ad664537d821fd8cfc090ecbe01bc9e221606d7baae65714dd54f771b"
+    }
+  ],
+  "evidence_pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/actor-field-contract-review043.json",
+      "bytes": 12771,
+      "sha256": "0315e55c847b489ff06130891a4eb76186f25dbaadcc7ab6cd0f1a8ac74bd2ea"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/selection-context-source093.json",
+      "bytes": 5686,
+      "sha256": "0fadb6205a54e6a81cee22c49266c64600268b48a5e1150eb3bc76656773e930"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/identity/levelmetric-recipient060/full-state-consumer-boundary091.json",
+      "bytes": 7456,
+      "sha256": "21c3166bd097f7193f311637525b51aa96fbea99eae1fb2459a641e23d645a8e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/results-team-id-source-followup001.json",
+      "bytes": 7669,
+      "sha256": "3665002349c9a0899740cf5f641eaf2575f8b8519e199ba657c932df616eaa94"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/results-team-category13-locator001.json",
+      "bytes": 4213,
+      "sha256": "804aad1276db2110256e9c937a946e0f99682474ff592a55aa9cce452dc927bd"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/player-core-lifecycle045/proposal045-Ready-amendment002.json",
+      "bytes": 5215,
+      "sha256": "d82acc7214486127671a65f761c855bdf607230f3ec2970f0e3964b450efb6c6"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/fractional-accessor-boundary036.json",
+      "bytes": 7849,
+      "sha256": "dd93e3d507f5b4c23091eb7f8587766444d96caea040c6248593fa06d4c033d2"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/actor-loot-source-native043.json",
+      "bytes": 5753,
+      "sha256": "c919d38658357394d6a2f22e4d48aa7ffeed1105f3049b1e3500507e1e04eab8"
+    }
+  ],
+  "operations": "CPU-only canonical ELF reads and finite prior-source rg; no Ghidra/runtime/Go/owner edit. No new native visual case or status reclassification."
+}

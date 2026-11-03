@@ -1,0 +1,283 @@
+package accountservice
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+	"github.com/kallsyms/ad-astra/v2/internal/destinyapi"
+	"github.com/kallsyms/ad-astra/v2/internal/identity"
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+	"golang.org/x/crypto/bcrypt"
+)
+
+// A disposable account and fixed test-only triggers exercise the real API.
+// Production has no bulk-equip browser button; ordinary moves use its real UI.
+func TestAPIMutationRecipientFixture001(t *testing.T) {
+	dir := os.Getenv("D1_MUTATION_RECIPIENT_DIR")
+	if dir == "" {
+		t.Skip("explicit output directory required")
+	}
+	ctx := context.Background()
+	auth, err := Open(filepath.Join(t.TempDir(), "auth.sqlite"), []byte(strings.Repeat("k", 32)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer auth.SQL.Close()
+	game, err := db.Open(ctx, filepath.Join(t.TempDir(), "game.sqlite"), "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer game.Close()
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	origin := "http://" + listener.Addr().String()
+	consumer := Consumer{ID: "sandbox", Name: "Disposable mutation fixture", Secret: strings.Repeat("s", 32), RedirectURI: "http://127.0.0.1:8080/callback"}
+	var mu sync.Mutex
+	var requests []map[string]any
+	apiHandler := &destinyapi.Server{Store: game, Auth: identity.Client{URL: origin, ID: consumer.ID, Secret: consumer.Secret}}
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			apiHandler.ServeHTTP(w, r)
+			return
+		}
+		raw, readErr := io.ReadAll(r.Body)
+		if readErr != nil {
+			http.Error(w, readErr.Error(), 500)
+			return
+		}
+		r.Body = io.NopCloser(bytes.NewReader(raw))
+		recorder := httptest.NewRecorder()
+		apiHandler.ServeHTTP(recorder, r)
+		mu.Lock()
+		requests = append(requests, map[string]any{"path": r.URL.Path, "request": json.RawMessage(raw), "status": recorder.Code, "response": json.RawMessage(recorder.Body.Bytes())})
+		mu.Unlock()
+		for name, values := range recorder.Header() {
+			w.Header()[name] = values
+		}
+		w.WriteHeader(recorder.Code)
+		w.Write(recorder.Body.Bytes())
+	}))
+	defer api.Close()
+	consumer.APIURL = api.URL
+	service, err := New(auth, Config{Origin: origin, Consumers: []Consumer{consumer}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	password := "disposable mutation fixture password"
+	passwordHash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.MinCost)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := auth.exec(ctx, `INSERT INTO aa_users(id,username,password_hash,created_at) VALUES(?,?,?,?)`, "mutation-browser", "mutation-browser", string(passwordHash), time.Now().Unix()); err != nil {
+		t.Fatal(err)
+	}
+	if err := auth.link(ctx, "mutation-browser", "rpcn", "disposable-mutation-issuer", "mutation-account", "Mutation Fixture", ""); err != nil {
+		t.Fatal(err)
+	}
+	account, err := game.ResolveRPCNAccount(ctx, "disposable-mutation-issuer", "mutation-account", "Mutation Fixture")
+	if err != nil {
+		t.Fatal(err)
+	}
+	scoped, err := game.WithAccount(ctx, account.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	titan, err := scoped.CreateCharacter(ctx, db.CreateCharacterInput{Class: "titan", Race: "human"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	warlock, err := scoped.CreateCharacter(ctx, db.CreateCharacterInput{Class: "warlock", Race: "human"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	grant := func(def investment.APIItemDefinition) db.Item {
+		t.Helper()
+		item, err := scoped.GrantItem(ctx, db.GrantItemInput{CharacterID: titan.Character.ID, PublicHash: int64(def.Hash), RawBAPKind: int(def.RawKind), Name: def.Name, Bucket: investment.BucketName(def.BucketHash), Container: "backpack", StackCount: 1, NativeCreation: &investment.ItemCreationParameters{ItemLevel: 1}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return item
+	}
+	definition := func(hash uint32) investment.APIItemDefinition {
+		t.Helper()
+		def, ok := investment.APIItemByHash(hash)
+		if !ok {
+			t.Fatalf("missing installed definition %d", hash)
+		}
+		return def
+	}
+	preacherDef, ok := investment.APIItemByRawKind(34786)
+	if !ok {
+		t.Fatal("missing installed Preacher34786")
+	}
+	hardLight, preacher := grant(definition(119482464)), grant(preacherDef)
+	herRevenge, planC := grant(definition(34013768)), grant(definition(346443851))
+	for _, item := range []db.Item{hardLight, preacher} {
+		if err := scoped.APIMutate(ctx, db.APIMutation{Action: "EquipItem", CharacterID: titan.Character.ID, ItemKey: item.RuntimeKeyHex}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	items := func() []db.Item {
+		rows, err := scoped.ListItems(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return rows
+	}
+	baseline := items()
+	write := func(name string, value any) {
+		raw, err := json.MarshalIndent(value, "", "  ")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), append(raw, '\n'), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("items-before.json", baseline)
+	var controls []map[string]any
+	step := 0
+	fixed := service.Sessions.LoadAndSave(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || r.Header.Get("Origin") != origin || service.uid(r) != "mutation-browser" {
+			http.Error(w, "fixed fixture requires own session and origin", 403)
+			return
+		}
+		paths := []string{"/fixture/wrong-hash", "/fixture/invalid-pair", "/fixture/equip-pair", "/fixture/restore-pair"}
+		if step >= len(paths) || r.URL.Path != paths[step] {
+			http.Error(w, "fixed fixture sequence mismatch", 409)
+			return
+		}
+		before := items()
+		payload := map[string]any{"membershipType": 2, "characterId": publicTestID(titan.Character.RuntimeKeyHex)}
+		action, expected := "EquipItems", 200
+		switch step {
+		case 0:
+			action, expected = "TransferItem", 400
+			payload["itemId"], payload["itemReferenceHash"] = publicTestID(herRevenge.RuntimeKeyHex), uint32(herRevenge.PublicHash)^1
+			payload["stackSize"], payload["transferToVault"] = 1, true
+		case 1:
+			expected = 400
+			payload["itemIds"] = []string{publicTestID(herRevenge.RuntimeKeyHex), publicTestID(hardLight.RuntimeKeyHex)}
+		case 2:
+			payload["itemIds"] = []string{publicTestID(planC.RuntimeKeyHex), publicTestID(herRevenge.RuntimeKeyHex)}
+		case 3:
+			payload["itemIds"] = []string{publicTestID(hardLight.RuntimeKeyHex), publicTestID(preacher.RuntimeKeyHex)}
+		}
+		token, err := service.inventoryToken(r.Context(), service.uid(r), consumer)
+		if err != nil {
+			http.Error(w, "fixture token unavailable", 500)
+			return
+		}
+		raw, err := json.Marshal(payload)
+		if err != nil {
+			http.Error(w, err.Error(), 500)
+			return
+		}
+		request, err := http.NewRequestWithContext(r.Context(), http.MethodPost, api.URL+"/D1/Platform/Destiny/"+action+"/", bytes.NewReader(raw))
+		if err != nil {
+			http.Error(w, err.Error(), 500)
+			return
+		}
+		request.Header.Set("Authorization", "Bearer "+token)
+		request.Header.Set("Content-Type", "application/json")
+		response, err := service.HTTP.Do(request)
+		if err != nil {
+			http.Error(w, err.Error(), 500)
+			return
+		}
+		defer response.Body.Close()
+		body, err := io.ReadAll(response.Body)
+		if err != nil {
+			http.Error(w, err.Error(), 500)
+			return
+		}
+		after := items()
+		if response.StatusCode != expected {
+			http.Error(w, fmt.Sprintf("upstream status %d, expected %d: %s", response.StatusCode, expected, body), 500)
+			return
+		}
+		if expected == 400 && !reflect.DeepEqual(before, after) {
+			http.Error(w, "refused request changed item rows", 500)
+			return
+		}
+		if step == 0 && !bytes.Contains(body, []byte("item hash mismatch")) {
+			http.Error(w, "wrong mismatch reason", 500)
+			return
+		}
+		if step == 1 && !bytes.Contains(body, []byte("multiple items for one equipment slot")) {
+			http.Error(w, "wrong pair refusal", 500)
+			return
+		}
+		controls = append(controls, map[string]any{"control": paths[step], "request": payload, "status": response.StatusCode, "response": json.RawMessage(body), "before": before, "after": after, "refusal_unchanged": expected == 400 && reflect.DeepEqual(before, after)})
+		write("control-results.json", controls)
+		step++
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"passed":true}`))
+	}))
+	server := &http.Server{ReadHeaderTimeout: 5 * time.Second, Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/fixture/") {
+			fixed.ServeHTTP(w, r)
+			return
+		}
+		service.ServeHTTP(w, r)
+	})}
+	go server.Serve(listener)
+	defer server.Close()
+	write("ready.json", map[string]any{
+		"origin": origin, "username": "mutation-browser", "password": password,
+		"titan":   map[string]string{"id": titan.Character.ID, "runtimeKey": titan.Character.RuntimeKeyHex, "publicId": publicTestID(titan.Character.RuntimeKeyHex)},
+		"warlock": map[string]string{"id": warlock.Character.ID, "runtimeKey": warlock.Character.RuntimeKeyHex, "publicId": publicTestID(warlock.Character.RuntimeKeyHex)},
+		"items":   map[string]db.Item{"hardLight": hardLight, "preacher": preacher, "herRevenge": herRevenge, "planC": planC},
+	})
+	deadline := time.NewTimer(4 * time.Minute)
+	defer deadline.Stop()
+	ticker := time.NewTicker(100 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ticker.C:
+			if _, err := os.Stat(filepath.Join(dir, "done")); err != nil {
+				continue
+			}
+			if step != 4 {
+				t.Fatalf("only %d fixed controls completed", step)
+			}
+			after := items()
+			// Updates legitimately change timestamps. Restore the complete item
+			// identity/owner/character/container payload, excluding only UpdatedAt.
+			normalizedBefore, normalizedAfter := append([]db.Item(nil), baseline...), append([]db.Item(nil), after...)
+			for i := range normalizedBefore {
+				normalizedBefore[i].UpdatedAt = ""
+			}
+			for i := range normalizedAfter {
+				normalizedAfter[i].UpdatedAt = ""
+			}
+			if !reflect.DeepEqual(normalizedBefore, normalizedAfter) {
+				t.Fatal("final item payload was not restored")
+			}
+			write("items-after.json", after)
+			mu.Lock()
+			write("api-requests.json", requests)
+			mu.Unlock()
+			return
+		case <-deadline.C:
+			t.Fatal("bounded mutation fixture timed out")
+		}
+	}
+}

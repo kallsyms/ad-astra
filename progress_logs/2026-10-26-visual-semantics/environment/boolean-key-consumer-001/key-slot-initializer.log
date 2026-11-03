@@ -1,0 +1,47 @@
+openjdk version "21.0.12.1" 2026-08-18
+OpenJDK Runtime Environment (build 21.0.12.1+1-1-24.04.4-Ubuntu)
+OpenJDK 64-Bit Server VM (build 21.0.12.1+1-1-24.04.4-Ubuntu, mixed mode)
+INFO  Using log config file: jar:file:/tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /home/nickgregory/.config/ghidra/ghidra_12.0.4_PUBLIC/application.log (LoggingInitialization)  
+INFO  Loading user preferences: /home/nickgregory/.config/ghidra/ghidra_12.0.4_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (1057 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+INFO  Trust manager disabled, cacerts have not been set (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (2392 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 59 extension points (18 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /tmp/d1-visual-semantics-20261026/re/scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/PDB/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/PyGhidra/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Processors/Atmel/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Processors/JVM/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/VersionTracking/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/BSim/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/Decompiler/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/FunctionID/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/SwiftDemangler/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/BytePatterns/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Processors/DATA/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/Jython/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/Base/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Debug/Debugger/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Processors/PIC/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Processors/8051/ghidra_scripts
+    /tmp/d1-visual-semantics-20261026/re/ghidra_12.0.4_PUBLIC/Ghidra/Features/FileFormats/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /tmp/d1-visual-semantics-20261026/re/project/destiny (HeadlessAnalyzer)  
+INFO  Opening project: /tmp/d1-visual-semantics-20261026/re/project/destiny (HeadlessProject)  
+INFO  REPORT: Processing read-only project file: /EBOOT.1.24.elf (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: GhidraReadOnlyQuery.java 'decompile' '0028edf0'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /tmp/d1-visual-semantics-20261026/re/scripts/GhidraReadOnlyQuery.java (HeadlessAnalyzer)  
+INFO  GhidraReadOnlyQuery.java> D1_READONLY {"mode":"decompile","program":"EBOOT.1.24.elf","executable_sha256":"c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8","language":"PowerPC:BE:64:A2ALT-32addr","function_count":49030,"policy":"read-only query; no program mutation APIs"} (GhidraScript)  
+INFO  GhidraReadOnlyQuery.java> D1_READONLY {"requested":"0028edf0","resolved":"0028edf0","function":".opd.FUN_0028edf0","entry":"0028edf0","status":"complete","decompilation":"\nvoid _opd_FUN_0028edf0(void)\n\n{\n  DAT_01aa9470 \u003d 0x9cb6c092;\n  DAT_01aa9474 \u003d 0x942770c1;\n  DAT_01aa9478 \u003d 0xdbdff5b1;\n  DAT_01aa947c \u003d 0x1f8692de;\n  DAT_01aa9480 \u003d 0x11fec628;\n  DAT_01aa9484 \u003d 0x5142597a;\n  DAT_01aa9488 \u003d 0x7c28580c;\n  DAT_01aa948c \u003d 0x6a0c99d7;\n  DAT_01aa9490 \u003d 0xd0fb01b3;\n  DAT_01aa9494 \u003d 0x7ea192d2;\n  DAT_01aa9498 \u003d 0x5f490092;\n  DAT_01aa949c \u003d 0x7005ebae;\n  DAT_01aa94a0 \u003d 0x62da8b8a;\n  DAT_01aa94a4 \u003d 0x6620573f;\n  DAT_01aa94a8 \u003d 0x8db42ec6;\n  DAT_01aa94ac \u003d 0x7fa522b2;\n  DAT_01aa94b0 \u003d 0xaca04ac1;\n  DAT_01aa94b4 \u003d 0xa8f8e198;\n  DAT_01aa94b8 \u003d 0x8b6cf1a5;\n  DAT_01aa94bc \u003d 0x8cad54c6;\n  DAT_01aa94c0 \u003d 0xd2c94ab2;\n  DAT_01aa94c4 \u003d 0x46e1e45d;\n  DAT_01aa94c8 \u003d 0x7e403755;\n  DAT_01aa94cc \u003d 0xfe3b4571;\n  DAT_01aa94d0 \u003d 0x113dc095;\n  DAT_01aa94d4 \u003d 0xaf3a3a51;\n  DAT_01aa94d8 \u003d 0xf3bc4081;\n  DAT_01aa94dc \u003d 0xbe4db480;\n  DAT_01aa94e0 \u003d 0x9e305603;\n  DAT_01aa94e4 \u003d 0x1965982f;\n  DAT_01aa94e8 \u003d \u0026DAT_0150f05d;\n  DAT_01aa94ec \u003d 0x45925336;\n  DAT_01aa94f0 \u003d 0x6fe14f01;\n  DAT_01aa94f4 \u003d 0x91d94faa;\n  DAT_01aa94f8 \u003d 0xf50d3fbe;\n  DAT_01aa94fc \u003d 0x22eeb21a;\n  DAT_01aa9500 \u003d 0x9dffc883;\n  DAT_01aa9504 \u003d 0xc484d5ce;\n  DAT_01aa9508 \u003d 0xcda24a64;\n  DAT_01aa950c \u003d 0x3f3a6091;\n  DAT_01aa9510 \u003d 0xdb7a20ac;\n  DAT_01aa9514 \u003d 0x576ab971;\n  DAT_01aa9518 \u003d 0xefe064b1;\n  DAT_01aa951c \u003d 0xf51735eb;\n  DAT_01aa9520 \u003d 0xc45a49ec;\n  DAT_01aa9524 \u003d 0x8589150a;\n  DAT_01aa9528 \u003d 0xce8e7db;\n  DAT_01aa952c \u003d 0x776fee10;\n  DAT_01aa9530 \u003d 0x214a9131;\n  DAT_01aa9534 \u003d 0xfd9c710b;\n  DAT_01aa9538 \u003d 0xc8929308;\n  DAT_01aa953c \u003d 0xc6d416a7;\n  DAT_01aa9540 \u003d 0x6440966;\n  DAT_01aa9544 \u003d 0x613f102f;\n  DAT_01aa9548 \u003d 0xf36e9879;\n  DAT_01aa954c \u003d 0xe3937461;\n  DAT_01aa9550 \u003d \u0026DAT_011f8988;\n  DAT_01aa9554 \u003d 0x3306ed61;\n  DAT_01aa9558 \u003d 0x76da49a5;\n  DAT_01aa955c \u003d 0xc8a10ee;\n  DAT_01aa9560 \u003d 0xe99ee4e9;\n  DAT_01aa9564 \u003d 0xe0f3e461;\n  DAT_01aa9568 \u003d 0xf7a30f81;\n  DAT_01aa956c \u003d 0x8a6054ef;\n  DAT_01aa9570 \u003d 0xc253f963;\n  DAT_01aa9574 \u003d 0xaed52444;\n  DAT_01aa9578 \u003d 0x516c8c6d;\n  DAT_01aa957c \u003d 0x5001a5a1;\n  DAT_01aa9580 \u003d 0x71493a64;\n  DAT_01aa9584 \u003d 0x48e16077;\n  return;\n}\n\n"} (GhidraScript)  

@@ -1,0 +1,58 @@
+{
+  "root_review": 434,
+  "source_only": [
+    "player-reset055",
+    "performance-initializer056"
+  ],
+  "cases": 3235,
+  "source_declarations": 8599,
+  "stable_case_ids": true,
+  "status_changes": [
+    {
+      "case_id": "actors::native.loot_allocation.quantity",
+      "before": "not-run",
+      "after": "verified-observational"
+    }
+  ],
+  "classification_changes": [
+    {
+      "case_id": "environment::ENV.FIELD.PerformanceInitialState.Task",
+      "before": "alias-typed-state",
+      "after": "supporting-initializer-command-input"
+    },
+    {
+      "case_id": "environment::ENV.FIELD.PerformanceInitialState.State",
+      "before": "alias-typed-state",
+      "after": "supporting-initializer-command-input"
+    },
+    {
+      "case_id": "environment::ENV.FIELD.PerformanceInitialState.Generation",
+      "before": "alias-typed-state",
+      "after": "supporting-initializer-command-input"
+    },
+    {
+      "case_id": "environment::ENV.FIELD.PlayerSensorRecord.Reset",
+      "before": "lane",
+      "after": "supporting-buffer-initialization"
+    },
+    {
+      "case_id": "environment::ENV.FIELD.PlayerSensorObservation.Reset",
+      "before": "lane",
+      "after": "supporting-buffer-initialization"
+    }
+  ],
+  "counts": {
+    "verified-observational": 444,
+    "verified-causal": 271,
+    "not-run": 2502,
+    "inconclusive": 18
+  },
+  "input_hashes_verified": 61,
+  "overlays_preserved": 20,
+  "eligible_pending_rows": 129,
+  "limits": [
+    "Quantity O is replicated persisted credit, not native object multiplicity/arithmetic.",
+    "Five exact source-only classifications preserve N/history; no visual grade transferred.",
+    "Initial74 source association metadata preserves pending cold-initialization obligation."
+  ]
+}

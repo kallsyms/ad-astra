@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "/usr/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-generated-routes-witness001/overlay001.json",
+    "./v2/internal/bap",
+    "-run",
+    "^(TestVisualGeneratedRoutesWitness001|TestGeneratedRepliesWithoutCaptureWorkingDirectory)$",
+    "-count=1",
+    "-timeout=90s",
+    "-v"
+  ],
+  "cwd": "/tmp/d1-general-vault-take001/combined-private-source004",
+  "env": {
+    "GOMAXPROCS": "2",
+    "VISUAL_GENERATED_ROUTES_OUTPUT": "/tmp/d1-generated-routes-witness001/actual-output001.json"
+  },
+  "started_unix": 1793476632.928388,
+  "helper_sha256": "73209a8b7beff69e3d665ded243f19e67dbe1eb3808800d6cfcdab11c97b74a8",
+  "exit_code": 0,
+  "finished_unix": 1793476677.7115183,
+  "passing_tests": [
+    "--- PASS: TestGeneratedRepliesWithoutCaptureWorkingDirectory (0.02s)",
+    "--- PASS: TestVisualGeneratedRoutesWitness001 (0.02s)"
+  ],
+  "failures": [],
+  "stdout_sha256": "dc7399a97f948822ebd3eb7683405858d547882cae70e5a3fb674861b2d988a4",
+  "actual_output_sha256": "4713ddadbe904bd77c5a0dbd60f32c1390b78e15d16c88c60a99a0967da03c5c"
+}

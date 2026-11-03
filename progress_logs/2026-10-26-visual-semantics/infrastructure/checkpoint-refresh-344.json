@@ -1,0 +1,759 @@
+{
+  "id": "infrastructure.checkpoint_refresh344",
+  "created_utc": "2026-11-01T04:57:26.448844+00:00",
+  "root_result_reviews": 344,
+  "effective_root_result_reviews": 343,
+  "superseded_review_ids": [
+    "root-account-display-name-web034"
+  ],
+  "root_result_statuses": {
+    "verified-causal": 156,
+    "verified-observational": 156,
+    "inconclusive": 32
+  },
+  "effective_result_statuses": {
+    "verified-causal": 156,
+    "verified-observational": 155,
+    "inconclusive": 32
+  },
+  "prior_checkpoint": {
+    "path": "infrastructure/checkpoint-refresh-342.json",
+    "bytes": 54328,
+    "sha256": "b10facb5d391b509ebe4cf7636301cbf3195a946ad3412140a755c365b0ad5c2"
+  },
+  "production_go_declarations": 8599,
+  "frozen_go_declarations_sha256": "9041df9a970e3becd5bde53e123da7f6211a45697222d1c3563efc0a376c8c1d",
+  "explicit_domain_cases": 3235,
+  "master_statuses": {
+    "verified-observational": 352,
+    "inconclusive": 27,
+    "verified-causal": 241,
+    "not-run": 2615
+  },
+  "pending_eligible_case_rows": 311,
+  "planning_family_groups": 209,
+  "scoped_source_id_coverage": {
+    "scope": "Only the existing explicit named-consumer work register:49organization groups plus two overlooked existing item/reference leaf cases RawKind and SelectedReferenceEntry.Kind. Not the whole8599-declaration inventory and not an all-consumer completion claim.",
+    "denominator_unit": "Unique exact source IDs; Go AST IDs and native export occurrence IDs are separate namespaces.",
+    "unique_source_ids": 338,
+    "Go_AST_source_ids": 260,
+    "native_export_source_ids": 78,
+    "at_least_one_positive_primary_witness": 119,
+    "at_least_one_causal_witness": 50,
+    "observational_only_positive_witness": 69,
+    "without_positive_primary_witness_in_register": 219,
+    "positive_IDs_still_with_pending_member_cases": 13,
+    "approved_active_candidate_source_ids": 0,
+    "accepted_after_snapshot_source_ids": [],
+    "named_enum_definition_members_separate_from_source_ids": [
+      "nativeenum.damage_crossing_mode.0",
+      "nativeenum.damage_crossing_mode.1",
+      "nativeenum.damage_crossing_mode.2",
+      "nativeenum.damage_crossing_mode.3",
+      "nativeenum.expression_actor_context.0",
+      "nativeenum.expression_actor_context.1",
+      "nativeenum.expression_actor_context.2",
+      "nativeenum.pattern_comparison.0",
+      "nativeenum.pattern_comparison.1",
+      "nativeenum.pattern_comparison.2",
+      "nativeenum.pattern_comparison.3",
+      "nativeenum.pattern_comparison.4",
+      "nativeenum.pattern_comparison.5",
+      "nativeenum.pattern_conditional_operator.0",
+      "nativeenum.pattern_conditional_operator.1",
+      "nativeenum.pattern_context_source.0",
+      "nativeenum.pattern_context_source.1",
+      "nativeenum.pattern_context_source.2",
+      "nativeenum.restoration_mode.0",
+      "nativeenum.restoration_mode.1",
+      "nativeenum.restoration_mode.2",
+      "nativeenum.restoration_mode.3"
+    ],
+    "not_a_percentage_or_trial_count": true,
+    "limits": [
+      "A source ID may own several array leaves/readers, so one positive witness does not close it.",
+      "Source-role/forwarding association alone never enters positive coverage. Legacy exact positive canonical links are explicitly labelled in each row.",
+      "The22nativeenum definition-member IDs are tracked separately, not miscounted as source AST/export IDs.",
+      "Outside-register source declarations remain accountable in the full census and role maps; this scoped denominator is not advertised as global coverage."
+    ],
+    "without_positive_and_without_current_execution_assignment": 219,
+    "unplanned_label_correction": "The mutable readiness281 source-role planning audit now gives every former120 unplanned row an exact review/assignment. That is not zero visual gaps. Native exports and unknown placeholders remain separate.",
+    "assigned_source_unit_limit": "Same338 register,119 scoped primary IDs (50C/69O); frozen8599 strict primaryIDs413. New exact recipients may refine an already-positive source ID; these are not whole-audit denominators.",
+    "new_positive_source_IDs_since226": [
+      "sym_206a4c8ed8ec727b8fdd9182",
+      "sym_b51e7d18bd375d7b5ebc9366",
+      "sym_f722c4cd8d543881bbb1a171"
+    ],
+    "new_context_not_new_ID": [
+      "Phase, Playing2 and Retired4 already had root55 observational witnesses;229/230 add scope/status without another source ID."
+    ],
+    "new_positive_source_IDs_since231": [
+      "sym_3cd649da6e0a52b0954a8d33",
+      "sym_4182e80d8e7745c97077b21c",
+      "sym_e695778ba6258f3c5a6d5b63",
+      "sym_f8ef09182b8231b9710aafbd"
+    ],
+    "new_positive_source_IDs_since235": [
+      "sym_80dd0e47380e43a52204159c",
+      "sym_bd1d195cdab6e045491135d5",
+      "sym_f81599b7e3633d02a17623e9"
+    ],
+    "new_positive_source_IDs_since238": [
+      "sym_98940946e6db1dd4fd133d1e",
+      "sym_e11ea2f075df22ac89fcf273"
+    ],
+    "new_positive_source_IDs_since240": [
+      "sym_22b8a5d4bb3a0b02f49e31d2",
+      "sym_b1399e5a905b7bf45ec82dfc"
+    ],
+    "accepted_source_IDs_outside_scoped338": [
+      "sym_003c9dc4990f17eed626f8e7",
+      "sym_0221c5c9848aceaefc5f4890",
+      "sym_0345a38d98ffa6e90f4eaf61",
+      "sym_035f78a9c8b6f4efacc571fd",
+      "sym_0394e8afe682e0f2ae9af3c6",
+      "sym_067702a8d5c22e9f64abd598",
+      "sym_09dc2370e139eae6b65a37cf",
+      "sym_0a9cb66ef169f7654ad63843",
+      "sym_0b8ad9b8590f2c450bfca577",
+      "sym_0ef03beae1a1e6c93da7ed54",
+      "sym_0f290f6ba291ffe0a53f3224",
+      "sym_14be3e96662295764f696f00",
+      "sym_1504ad9cf680748852d3acb0",
+      "sym_1678c88b16f34178bbe4e71a",
+      "sym_16cce2a18bcb5bda2054db8c",
+      "sym_174f56b586fbd017fe28d3ec",
+      "sym_1ccc8e6196f385c3a85e1bff",
+      "sym_1eec72cece290ef0e87d7246",
+      "sym_2402865ff953a3bab7ea58e5",
+      "sym_2443c0138f22cd5ee6e9c4a5",
+      "sym_26cc319d0127a39c7de9bac9",
+      "sym_27c91bea99a9027e971e458b",
+      "sym_2a25462d7a3ddf575ef157fd",
+      "sym_2b533ea0cccdb016bd5d04cb",
+      "sym_2ca6eb008fab782c851b5f7b",
+      "sym_2cf0eeb86559eebb8d022747",
+      "sym_3aa1d8a27ac7e8e535de235f",
+      "sym_3ae45d139ee8247929e3f5f5",
+      "sym_3b0131589f406fd84c484d14",
+      "sym_3bddfa3330418bfa8850f3ed",
+      "sym_3d3e5e711bb4afe0caffa0d0",
+      "sym_41eb08245a88c65a4ec2a815",
+      "sym_429711c688a4062f3da4784e",
+      "sym_49eaa14c431e09cffc9dd7d2",
+      "sym_4a88753d044f280df65c26bb",
+      "sym_4b7aa7d1893b73bc3bc140bb",
+      "sym_4e3ea2b652d14ccb92e27785",
+      "sym_4fe7fae016905b2251b6409c",
+      "sym_528f5f699cb3392f0afc5cce",
+      "sym_5297fd73bc3a5edd7bdbf1d1",
+      "sym_565f2a12ff6154ba4a8840e6",
+      "sym_59512c22bbdc830d1c547b71",
+      "sym_5fc1af24ab718e31f3f62fb8",
+      "sym_6268a0f515badc152dd2ba63",
+      "sym_62d341ece966c96f399694aa",
+      "sym_64084f4fac0fad070af7f333",
+      "sym_65b7b8086ea9a72a4980462a",
+      "sym_65cf645a2b2363e7b75619a2",
+      "sym_68e2ae0a76e2e4893de1db42",
+      "sym_6a3413283a960f7a180714d5",
+      "sym_6c6bd1eca9a7b45a2226b092",
+      "sym_6d95d5645d2c56d9ebdd0d17",
+      "sym_6e2239202be55977aeda5270",
+      "sym_6fe7123ba6e7f078b0d60591",
+      "sym_71acf3b41148304a25f83d4b",
+      "sym_72474ef9366a6156efe396fb",
+      "sym_72995cda7d33ed587647838c",
+      "sym_7542c6788fb0f7372e48d820",
+      "sym_75ea3ab8dc714e2eb1712aa2",
+      "sym_7746dde0845294b9491e0a96",
+      "sym_778233e846e9355f1443e0b4",
+      "sym_7accafae1339a809b799b824",
+      "sym_7ba8e246b496bc193098e1fe",
+      "sym_7d9ab826db6a80c07deb8fbd",
+      "sym_8527136c0c6028f72f3c152b",
+      "sym_8639c18a21956a5e720af325",
+      "sym_86d887dc6087373ccfa2bebf",
+      "sym_873c40d313bd3a2f11514814",
+      "sym_895a64d7b5baab567eaa93e5",
+      "sym_89b51302daaa05d13156bb43",
+      "sym_8d75fa9bdca0c1748747d9f6",
+      "sym_93d82767b613b8a14d2c489f",
+      "sym_9490707428cf85ba320bcbac",
+      "sym_95896e638f78360a4eb331e4",
+      "sym_964af0bc87f77caf9cd6775e",
+      "sym_a11f21d4ab28d6e2667d1ec0",
+      "sym_a1eebf44e56dd71aed024155",
+      "sym_a32dc40db9619e4770e79dd3",
+      "sym_a36871cd7a4bf34ddc2cc410",
+      "sym_a474601cf28a55f2a6e47cac",
+      "sym_a4e3523b354ec2b34ded5dd5",
+      "sym_a7020565ea12c517b5d1a2c0",
+      "sym_a82ca33088c362088f7baee8",
+      "sym_aa8ded9a4241be4d9fd84756",
+      "sym_ac76e72924d8ad410c3fbff1",
+      "sym_ad148d9243c8fa0cf2f6a03e",
+      "sym_ae8886698b51907c45962691",
+      "sym_af0736d8386f65fcbef09cc7",
+      "sym_af90cb1aba720305ea98a7c8",
+      "sym_affe99eb5909067408bde0f0",
+      "sym_b0068a00aedead08ac22bd0e",
+      "sym_b37e690a43714728076fbeb7",
+      "sym_b417109234d0ffeefaa85d2d",
+      "sym_b617e25e3878f11d7996cfc4",
+      "sym_b6a70200e620373eed72fcc2",
+      "sym_b855fdc573d9a9cf94b8887b",
+      "sym_b924d4e50949dc8e302a3be2",
+      "sym_bcf61b6cff0da88a3eaf13a3",
+      "sym_bcfefd9cc43ffdd71d00fc2f",
+      "sym_bfb42baccf406b7773d511b9",
+      "sym_c02f7cc040b24d78d367ccb1",
+      "sym_c1b51279a15a071bd5bb0e3d",
+      "sym_c6102ef7c7b1ed01271803e8",
+      "sym_c663924a490c4b20fe3b55d2",
+      "sym_c7f73158b42d2154a28ba80e",
+      "sym_c945339e40f3eaab28359b07",
+      "sym_ca795f39d814430b69ec065d",
+      "sym_cd0f163e3fd2283656e0854d",
+      "sym_ceae9098b7df6a11d03afeb1",
+      "sym_cecfd5aa659a30a1335a677c",
+      "sym_d1b6cbd46eb4fa634cd4b3de",
+      "sym_d579d559e6ff7fcc06b4daf9",
+      "sym_d5b17d9f0380906288b4d3bd",
+      "sym_dbe4336a4e5faea155d845b2",
+      "sym_dca683bacee3e6de8ce4fb44",
+      "sym_dd23f3249d1a6955a862ce4a",
+      "sym_e169074db744d352e73ae174",
+      "sym_e1b1c8bec1650476820c5388",
+      "sym_e609bdff8831e291316592ed",
+      "sym_e6906120742fc8fe994f4672",
+      "sym_e7ac00743bc4c2b948fc7a71",
+      "sym_e854fa2db6bd36c38b58c23a",
+      "sym_f15fe6d8a937a0305606011d",
+      "sym_f2c45efdd8f1cd9a7d9cd63f",
+      "sym_f3559d0cc57d283ba2b2f10f",
+      "sym_f40b753a6552f00cd36fc2b4",
+      "sym_f443308175f0d921d37b9f4b",
+      "sym_f56742c2d45c4adfaa2f2412",
+      "sym_f7a5f10bf380818bc94b7fbe",
+      "sym_f851d506df7f9d2b920f5035",
+      "sym_f8f8246ee52067ae190699e0",
+      "sym_fc61281288eecbc7acd77db3",
+      "sym_fdbf315890c5dea3d8d1b915"
+    ],
+    "existing_positive_IDs_with_new_context": [],
+    "new_positive_source_IDs_since244": [
+      "sym_5262748384d26aa80b95d471",
+      "sym_73bc8c40f42a07270f2dc248"
+    ],
+    "new_positive_source_IDs_since248": [
+      "sym_74fc79ecb0b2aecfe29f3b9e"
+    ],
+    "new_positive_source_IDs_since249": [
+      "sym_087d009e7fe49471c96da1e0"
+    ],
+    "new_positive_source_IDs_since250": [
+      "sym_7e146f1814e670d2b9e43837"
+    ],
+    "new_positive_source_IDs_since251": [
+      "sym_27a7e6f6b709999c3d3905df"
+    ],
+    "new_positive_source_IDs_since252": [],
+    "existing_positive_IDs_with_explicit_value_reuse": [
+      "sym_27a7e6f6b709999c3d3905df",
+      "sym_7e146f1814e670d2b9e43837"
+    ],
+    "approved_active_candidate_source_id_list": [],
+    "new_positive_source_IDs_since254": [
+      "sym_84b11e57e4580d018955b257",
+      "sym_aeb82c427533878f5bda1bc4",
+      "sym_e2f35827d80786cd424fced3"
+    ],
+    "new_positive_source_IDs_outside_scoped338": [
+      "sym_778233e846e9355f1443e0b4"
+    ],
+    "outside_register_list_scope": "Explicitly tracked current-series outside-register acceptances, not a complete global count across8599. Earlier SpawnPoint/history declarations also have scoped positives; no global percentage is inferred.",
+    "new_positive_source_IDs_since257": [
+      "sym_84b11e57e4580d018955b257",
+      "sym_aeb82c427533878f5bda1bc4",
+      "sym_e2f35827d80786cd424fced3"
+    ],
+    "new_positive_source_IDs_since263": [
+      "sym_256eb4fbb0205aa95061dcdf",
+      "sym_8e45cc98f7ea2c169be7c575",
+      "sym_be9900c691bbf3998920c460"
+    ],
+    "new_positive_source_IDs_since270": [
+      "sym_0615742dd253a86644e2e7fa",
+      "sym_16762204c3b54b24c6237d78",
+      "sym_475a7925abd5d75c810542e8",
+      "sym_7736ba6645a9c05afc8a82b4",
+      "sym_cfc0715df0e05f49427e882c",
+      "sym_d71609494ff7ec6a765c6bdc",
+      "sym_fc5f5cb3a2c4bf23ea2089e1"
+    ],
+    "new_positive_source_IDs_since280": [
+      "sym_1c71141d29d8d1ae1344de49",
+      "sym_3a3f61e27aba836c92f52945"
+    ],
+    "new_positive_source_IDs_since286": [
+      "sym_1d9b439dfcc0671bfb27ee5a"
+    ],
+    "new_positive_source_IDs_since297": [
+      "sym_2a0d75f7178418640a10954b",
+      "sym_2a18bf79da43d5a6bfe045bb",
+      "sym_3e7017d3f6ed16d410699aa3",
+      "sym_72f3cbb2ae1eae58cb9c071c",
+      "sym_9a7cc922cab0738aed32f1c7",
+      "sym_afe3ddc9743b8058a5d0f67e",
+      "sym_beb37ae7efd302e1a02ca30a"
+    ],
+    "new_positive_source_IDs_since310": [
+      "sym_43fe0e17b9785c772e38f6ef",
+      "sym_8af17f6b06498497cd593614"
+    ],
+    "new_positive_source_IDs_since316": [
+      "sym_03a64d67ec2506374c9cfbca",
+      "sym_6695e94aca69d7615042aa79"
+    ],
+    "new_positive_source_IDs_since321": [
+      "sym_329a79ba833ad715389e22a7"
+    ],
+    "new_positive_source_IDs_since324": [
+      "sym_6e66c02a85797f62d839bf9f"
+    ],
+    "new_positive_source_IDs_since328": [
+      "sym_233571513f549bf4b51d28e3"
+    ],
+    "new_positive_source_IDs_since331": [],
+    "new_positive_source_IDs_since337": [
+      "sym_784be42def95581a30263980"
+    ],
+    "new_positive_source_IDs_since342": [
+      "sym_cea0879dec09aac3a548d71d"
+    ]
+  },
+  "source_wide_primary_Go_IDs": 413,
+  "new_reviewed_results": [
+    {
+      "root_review": 343,
+      "review_id": "root-report-bound-entity001",
+      "status": "verified-observational",
+      "case_ids": [
+        "actors::go.bap.ObjectInitialArgument.ReportBoundEntity"
+      ],
+      "covered_source_ids": [
+        "sym_778233e846e9355f1443e0b4"
+      ],
+      "effective": true,
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-344.jsonl#line343"
+    },
+    {
+      "root_review": 344,
+      "review_id": "root-object-timer-parent-retained015",
+      "status": "verified-observational",
+      "case_ids": [
+        "presentation::ObjectTimerArgument.Timer"
+      ],
+      "covered_source_ids": [
+        "sym_cea0879dec09aac3a548d71d"
+      ],
+      "effective": true,
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-344.jsonl#line344"
+    }
+  ],
+  "immutable_previous": {
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-213.json": "51425bbe559c46c0f983c2e5933e03a49340f402207a048ee1e9413291996841",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-220.json": "9c03ad3d344679449e3b03b9408262d0219c8dc343df8c42550733651372d58b",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-226.json": "69626ef6d09ea1e12670bed1851ce1d791d56e14c73539b0cb279d370078be46",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-213.jsonl": "fbf41eac64e59016e9857fa645d93548a000009153e5109508a821070465df4e",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-220.jsonl": "80be1d883bac0de5437c899d4d9c76f6428472a1fa1086561317bd71709f3c4d",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-226.jsonl": "576c9a16348ca8c7ae5fc3b6aa74c93985543f075c55b95848b35e646bb27322",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint226-final-validation001.json": "db1a4dc7074a659b2830f05ffe3408b09def3c5f4499d90406a167d0eb344d99",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-231.json": "c62390b3361f769a75c2bb62c190e3c1e8dddced91ae78d53cd53fe8424e914d",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint231-final-validation001.json": "d5b7e94e6261f02668f7857f3a5291168eebe62078e49527f669eb5dfccad1cc",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-231.jsonl": "5347f4d638e196f4398b31a112c48d9e84dc26467155e3c9cb95c5563ee524cb",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-235.json": "a026b9f7ecd87978e690c091d4cca9cc8e7c69df1728346b855fc5674bfbed1d",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint235-final-validation001.json": "21516b36b4407356f4c2ca05e7c55eb42886cb2f425a801d54bd416be0c25001",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-235.jsonl": "836d552e3fa4834135412daad96c39b8dd98507d7d8ec5f5ecdb7e6eaf0152b4",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-238.json": "d9dc18e0bb56bf1e09726b8ac38a33427cc76743bbfeb8ac39cb0e9421f442c8",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint238-final-validation001.json": "37814f1fbf19700c491adcc71ab89e38a0a95df437c1336a55e77972f2aee1e2",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-238.jsonl": "f52383e506668353458d761772205f5b81f94942f8581f2ff9ca79f728d78ae9",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/post-frozen-source-declarations-238.json": "91dcb76b6b3f9066b88a2c355fd8c2a4b4e7f15fd9c5c2b9c44f9f1b8321394b",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-240.json": "6f653a1edf3305374a05720e88f867ed6dae1a7755af83b13f0465f2214ac337",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint240-final-validation001.json": "5ccda99aadd30e8128da0f25f808b34052662d31e9842f9016231a27fc3909c8",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-240.jsonl": "6d8c798729d6a9f2f49ce97957751eb05c1f5b7c0ec2523a180fdfa3ddfc8577",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-244.json": "e8d7b48db4a1bf3104f072cb2020a6646bf576e7123a2af4ed4590a74cc1a270",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint244-final-validation001.json": "9d85bdad67e254f5359b72d13209306f6c3617e6b5fd8f63447e7f822ee05ab7",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-244.jsonl": "12e1b1e9fad12b516a654f52d32df1bf9d769082839196b6c0c2b52380fd7227",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-248.json": "e0497798ab2c76ba70ec3cf68294af3fd1a6b3ccfd7c51a9c872287a1cf916f5",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint248-final-validation001.json": "c01b2bf85be6d5bc02902df30da1b102f5107e3f7b7f48c5882645f68a648753",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-248.jsonl": "a28b1532807723955d4588fd835bd84bb32e76eabe2877b012f85728076491de",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-249.jsonl": "827d921ffd2d070dd9db019e2624d8aac61c77d0e51a3e5dfebc49f9cf3718c3",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-input-manifest-249.json": "e1c5f44adf8fbfa9e18d827f2cb48f25e4de7f4acc03d4bf399fcc3bfe97578a",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-summary-249.json": "c74223c720c8cb5903cdea6b6c09a859b06f0179f5e40ca8acfb68e8013571e7",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-249.json": "7508962a3d2d8e3484026b7dbbe8aed6541800c05b7c60f46c32abac15e32106",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint249-final-validation001.json": "1e532e3019c2230cae3df6086df2161e7d07e149e412c8b3a5c58bdb1db68ee2",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/resume-handoff-249.json": "ca01acd4bf1f39f30f0862ed7ad0f52a2a1a728922c28c6c80384f1484106a81",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-250.jsonl": "687550275d3e01be8b0467f59aa5f7e4fa195f0bec5dcecddbcf3e82f9e5e81f",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-input-manifest-250.json": "bf98ca61af29c2398fc78df092a719876503384a47b84281aa5eed777c5f968b",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-summary-250.json": "b8ed6c52bfa623b97b6fca39153f78663d6560d57d831b207f4fdb201aee4ce3",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-250.json": "9a9ecb3d4baba672d4f574fe2ac70124dc281a6b16b59d2a2bb9bd8b771f16f0",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint250-final-validation001.json": "bed4cbf38dfa600f239b8ca6b5e7fe2a42154d8bf34dee73905c371d21fc5c20",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/resume-handoff-250.json": "6df5d05fdc2d9f7714634ac355cc007fb48ce1434dada10a4c165e166872bfbd",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-250.json": "1a4e93452df0dc93ead22e128a381e61a9d380512ec8e07c651f3f06882b33ac",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-251.jsonl": "3a7f4667efeb504edaa08e33c19df48c2f9e8dede8601eddd2f74e34ad939f7d",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-input-manifest-251.json": "3667044ea99ea0fe2a45ebd54b34f70cedf08211c4505c5218417b0fd84bdaeb",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-summary-251.json": "e27c7062f01e1b06eef9f14d7bc65f754b3e33edf3d8222f288301be69adf5c0",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-251.json": "a391cb31d91e2399ffdc9656e08f22862341ec907a6668dfd0530d0dede0d1a0",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint251-final-validation001.json": "ba619f6dcf68bcd7d8c41b5e22bc0a33ffcd4041c0456cf1c2a43aab54465617",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/resume-handoff-251.json": "fc53a4c2f9ddc7b51adbe7447676941e1c716833957c93081492c6a014aca87f",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-251.json": "cbebee5bbbcb0d08f5cadf2d0c11667b39a2d86eeb134ca40fc7c4d4f2540231",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-distinct-visible-checks-after251001.json": "ca9899882ccae343f6bdc74a6a05b059261b4ece842c523d84247a18597c2af1",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-252.jsonl": "719b5ecdaae4b4ed160edfc47e5c4ff014d4d750e9372e6ddf9668fa1e2e9e9c",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-input-manifest-252.json": "87a59137584ee2cf86ea6e7b271ddb947625620d2ffaaecc56019603bc91dd29",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-summary-252.json": "6c49abff65c47247480948ca540783bc468eac0566eda708b02f1b4470c2442f",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-252.json": "6fb0c5239d566321d26e3ec3f3bf4388dec3120486cb856c4bc40ab77141828a",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint252-final-validation001.json": "1a3887bf16415fc17c8b639f0ae6606828ec24a3627e7770eecffd5c3ccae616",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/resume-handoff-252.json": "62c1dc4918d6b9719c778e70d4465717b301a3ee5d327eabfe6e8a734b725a6c",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-252.json": "83027f4247baab97c115afe05b412beb86e3ba719ece34ddf55cd794a484251a",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-distinct-visible-checks-after252001.json": "e764e49f3a16bb29666290ee043cb37fa30d285cbf4a6c6105e36485b6f8df73",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-254.jsonl": "eb117840aba68d9be0b92a274ad2a952aaca5408cc85849a6578b63dc8e1191b",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-input-manifest-254.json": "36daf5449d9447bda470b763d59513ea838d1e33e4820d8e32fe7615e5bf90a0",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-summary-254.json": "4abe0bbafa03c77da296695deb389763af578e446fcc37caae607ed80f744cc4",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-254.json": "070a0551f2fff95bb226ae392e754d62fb433098dcba9b6c205cabb5fe76ab06",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint254-final-validation001.json": "b45b71b932ee97875c454cbe9b7d2552af417cc3b1134162d3a5b8247bc0fd0e",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/resume-handoff-254.json": "6440995e308859a0dcb895811df79160d48371fbef5ec11c219f4ba463dad45a",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-254.json": "b9eed5c7cab589e40f9a77a2ac661b1b544cb24611700b7cfa97b443ab9ec49d",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-distinct-visible-checks-after254001.json": "658f1e903148c503661cc9c884c5c37c704c53196afdc7a6a3b963d804cda0dc",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-257.jsonl": "36f9170bc00d7063e9e14988d1dfb714f1583dd68d661c8ae3b0dd577f5aeb0b",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-input-manifest-257.json": "529d26133984628aee4f647f50c8a40f4be07fa63a268ed82fa72dff16958693",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-summary-257.json": "ba414f0fc8d1c0ff0b257ff89080438fd702771e400e8766ea8eee99f16492c6",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-257.json": "87cbb19d2a31ad9756f1e685274adcb421ce0b69c0f551ec5abbfa9784c4d722",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint257-final-validation001.json": "a2b8b44a7d0d65cc0b0f80d6bd9464469fb5967610ccd37d7d156cb513b36935",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/resume-handoff-257.json": "321ede0751763464c7da3b535bcddc0713e13da8ed32cf266dff994b4add0a8c",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-257.json": "2d1c9187188e45c2589508493ddf4eea6134f864b93f6f4122c1f76516d2b013",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-257.md": "ade946728aeb56791b3fe922590cea00abaf7f2b1dac110f77b8a8afab2bbff5",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-distinct-visible-checks-after257001.json": "cfa01a5754824fa4356768574dc6102971e0e81bef8f3f065a7b161e8fedaf55",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/deferred-exact-bindings-feasibility-after257001.json": "6284aedb0f23170fabc64e71b97f2a3bb37b1dccf6634e076fa93ad543052201",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/readiness-281-audit-before-checkpoint257.json": "af3ebd6599aec52fb51f3a24801c1a2f8cd5cdc9761baca5a047cae985631c88",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-263.json": "16b3d6573e924da8144d9fba041b2608ac6b3f8b0d6f7749e67b4878216510d0",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint263-final-validation001.json": "ca2d3aa526b6251bbc57a83f211220fa26c004f1ff395440c483b3fb867e5fed",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-263.jsonl": "98c1c0af4db4c8d7222d0b9bf25ce916b729412ec731a28e012fc47f58609929",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-input-manifest-263.json": "f4459e12e0901211379950a03bda2ddef5d5f9deb2670ff398891c9ff389217e",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-summary-263.json": "64d21ba1d90c88227fc3431815029126ce803266a39fa3759c493a2cd883127b",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/resume-handoff-263.json": "8cd36d4b5c09bbad6f625ba98d3798d9f874ac1dcd76039acb9417163d60f8e3",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-270.json": "2ced6289b97a7acaa292fbbd7dac17354b81083c33e7a83ad333428f69804e9e",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint270-final-validation001.json": "f71b1a119b7e6bdea06f7c16eae3257a243a3aa6c36125ee9e801e016942c91f",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-270.jsonl": "fefff3bbe4fdf852b4a39e4d8750cc707c189d44e223ea160a2743d70b9c2e5a",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-input-manifest-270.json": "2442e46bff5be93a49bfd90e4736ff75293f130c043454e7440c3a774b89dc00",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-summary-270.json": "399138eded1d50bd9043146195043950b7b02b9f6658e2c99f576deeb6fb3226",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-270.json": "58a32f6c65764bd9eca87feaae9398d38af9b936952f5125cc141bc0366fe2b2",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-270.md": "9171264431c60cf34847593ac5d818f4673d368ca06c61ab74920256825b8fde",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/resume-handoff-270.json": "700175552dbb78503aba1da9b31b7191e6d580e008a7c284182e122290420a4c",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-280.json": "aad2dbf0ade82523437f6968090bb9f4f6b756c59fda4fdaf6a5fd45b091a8c2",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint280-final-validation001.json": "abfa5f3885fe3b71ec56c537b1f295dcd505eb0b88b83e704fec9118ff922ed1",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/resume-handoff-280.json": "ea96a017d3c8b7d9e0be35bdd7b9a6a5faf93f3d05283066f4e32c7b805b86b9",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-280.json": "c75646f84909ee970a0fd701028bf1190f5b668de04a1d64a2dca50715445408",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-280.md": "fb59bf87db1e542799a9a08e26b89538e16736cea5f204a4e6019fd88a8214c8",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-280.jsonl": "9ec5c06cc660df01e0c129ffb6ec769680c0f5b2c344d0e33dc590505158cda0",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-input-manifest-280.json": "9bbf0bb5e2d59ed3610a437e61a3184afe26aee86e1b40e42054ad7e2ada5c33",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-summary-280.json": "0053789e724fbc4535364af7cfe073d0f0c614a67597998e01ae6d863ed6cf33",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-286.json": "472653f1ae819355d5a1e3db1e314cf817972b88fd13759b7c6e833e94607810",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint286-final-validation001.json": "33146ffbd3bfe1374ef9e2a20d5fccf38a2548b5980f56446398e4c601f64743",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/resume-handoff-286.json": "877dd595bdf92eeaf714f3762a8afd6501af283ec6343d1f54af06f8e50d7cd8",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-286.json": "484e06108e2114f468f819dd7e1094c7e207ce18e75f116445b169a1f4df8b4e",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-286.md": "430480f8995bf82d4966fc1b5adf287f6cd1cffb3e81a5cee6ced462c9cf03e5",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-286.jsonl": "28cb342ecf0713a93fa4e188df202b26322e04297abc3797414438ee330ba140",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-input-manifest-286.json": "a19deb9701b0ccbdba18d0d8ded85a5b7d9cc3a97c803afc1573529aaf02d82d",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-summary-286.json": "210171db671875e1b78a2a1bb1ad426ef2202137676f1c3c073b27e785b0a8ee",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-297.json": "9c6d734b3f1a807400b0125130c599d7729306f988adcf77ea9475209a1f1724",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint297-final-validation001.json": "65ffa4db070584e8d1c30408c0aa6f994f26547df96479f1031bfa40c715ec3e",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/resume-handoff-297.json": "4d551e6a566c786271ad83732d746598fc709c27cbfc47f8fd47b00900d982f9",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-297.json": "5547b2469565d252dee47464b2b96b23b170f0f5ddbf3fc5a184b9a17cb5431e",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-297.md": "3b97f1b27b7d546c6ece2269c0bf744f431c71801977d10dada902e49d27031a",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-297.jsonl": "9db50ac1f0db3f5205e222ba431e6ebee17ffd5056680cd6f9797097386b2692",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-input-manifest-297.json": "061b6c6a39843e1e9b4a714f7ab38d9610fdb44ce0909d15f5181f7a584c9b06",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-summary-297.json": "d7450f521d02cb4bb2a4cc32818e823ede80f85b6dcb6c0f196a3ace85fce30a",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-310.json": "c504fb67d14229c6a44569191cd896c74a0b26beff7de4f4ec03add7872565ec",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint310-final-validation001.json": "4f538d57c29ed712736638c5b489a3eb28a2a86959a12c37b3c27d14bdfdf683",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/resume-handoff-310.json": "85d52fa33f504d2c065608fe87b6f465f8350f8b22d9cbc279f61830a898651e",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-310.json": "2408732d576b491ac9fe04065095870436d5a4f108af95172c1c6239a3446176",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-310.md": "aea03680126d1d9d510fef76f681a05901c884b1e718996dedcff654b4e6f6cc",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-310.jsonl": "1fe0060d2446f6114480572aa52338fcd50b0a6c76e24fd4f40d8d7d211cce9f",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-input-manifest-310.json": "fd52aa36312990b57f4e6356c8cb7b130f5810df094bf0f113cbd13d2c5d8aef",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-summary-310.json": "b4e05f7e13d4afa6af769eb3ccfad5bfce3eb0e69b404adf39da5190b78ab41e",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-316.json": "b9cae1348ed00a845e7a50741793133673e2364b8fbebd2d29f4e79965cb4c2f",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint316-final-validation001.json": "9ff908a1cca097c8e01925357e4efe837e883925c9f558b4b68f4210153dfefd",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/resume-handoff-316.json": "de8d56937cf3845ebe9c35863ee4555e99bcec10169bc5046278074f12ba6aca",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-316.json": "f637afa2866a46c4746026c58cc670ed9e9645c7c52e913e8cc03ebb9505863d",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-316.md": "bf5716878168b0cc26e8d54af0d19051f21d5e23eac46fcd7ea2ab51c5d9bcaa",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-316.jsonl": "34929c7f355ee72dc8e22ed7cdcde223422df8a411b44ea2d5c31e3b952d86d0",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-input-manifest-316.json": "370be5c28c9e9db48183e3ec232c96fd28c360c4f09389da1a2e759838f647ea",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-summary-316.json": "73fc2bd5c98096e455ebe329f6024cb6f52d7283c3e5bbc25ee6bba947c9ff4f",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-321.json": "3cc27b270b705b9dc6575085cbd50969479d165d79e6bb6c3495d32fdf59ead9",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint321-final-validation001.json": "53de8b0d78ea9096a7f32b4631377258a37012deb6b25837016523c1d855e22f",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/resume-handoff-321.json": "2b1fc2e16ff5b041a9d4c3d7c43da737535f6896576529ccfd5d2e0f0d3936f0",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-321.json": "efdc1fb9a5f26d22497369a4da6517535006f1477990588e8235aa6106583ff2",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-321.md": "4a31c241874b8b4cd7c295cb55fb56f21a3bfbc67448a3e505d37529acf13456",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-321.jsonl": "523cb30f806b7701b87d00d31f6ade86d42114ef6efc54750d0241ce34c5d86b",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-input-manifest-321.json": "6f21456d12d601935dd04412605a94037629a212d48bbc8e34d0a37f412f9105",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-summary-321.json": "b57b84cb56ce068775f5ea889ce25efb55b95bf5cc4b9c73d66c8ebd4b80ef51",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-324.json": "84cfd5c573bee3c0d1308bbaab67fa8b329d28c665aa4fec19637847fdff9e2c",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint324-final-validation001.json": "b472e05f11bed46cd997afaeb7e01acdae15fb85c8eeb71441164517c773d884",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/resume-handoff-324.json": "3cccc71815a2e65363f0bda12d201270d526325fbc53d5d0db72706333a15518",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-324.json": "0e04bd55a78bc14f309951047c9ffc0484d88b23f33c3136845aa60b388792e9",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-324.md": "84150b1f31a4bf833e5f79584c06bd9018a5388018312a60ba7fb9adf4b37127",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-324.jsonl": "04b9f9c06d16aa40af4d10bc76114e92b0a18ed78116667aa3d09b0d00eb1cc7",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-input-manifest-324.json": "29ab11118f14b272377e016fa8524a6296b68ab5cb2a3dacd81564bd893ab8c7",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-summary-324.json": "66cdee172de7d0a75b614c16ada0692ca4fb3f24da59835aa58ff6ff901026c3",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-328.json": "4c4f7e5edd513c3ae5e85eed7c49142e13df39484130feef521dd5c4eb9d7bbf",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint328-final-validation001.json": "7523bada225b5109c4a0bfb857334d96491d2fed3c952e38aef2e3154c9262ce",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/resume-handoff-328.json": "1a2f0147f74038bb05dc0e043c42dca99722cdb6a977801c38d5829a07482372",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-328.json": "00e985779e78979f853a9fbdd705727b58a97b3d7be7eedbb6b10ffb3c04eccf",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-328.md": "74150213cfaa5ac22c22e5e087168aa45f767e24f0f6aa726af3c8cc71ebffd8",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-328.jsonl": "dbbd48a3106df0edcd279d463df01e84c357d982778e0c18d9c823f48ac4b428",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-input-manifest-328.json": "f32728dc0e5dff7bc04ee8675d071c104c1b2c7db2afd38513a8f5464a168ddc",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-summary-328.json": "688136f2efc9bbab21d41d76cc93a3c33b3363f58433fdc31bf23c400face53d",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-331.json": "f0666b5d2f49ea1661a8cef83e42864521b023f0353812e2acf1206fb881edc3",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint331-final-validation001.json": "e04269ab88d84e05e88f228536a657aa679b5874bbb8b63d7be14c9b159058df",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/resume-handoff-331.json": "af033254ab33244ef920260ead78ae23e77bccf5d8de76f390c0edc8f15bc5e0",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-331.json": "f3043a6420bf3158b3ab170c2d31babd1a1de7bc316437f0d9889791c97ba30b",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-331.md": "e07ac94476ecf7e60676774ad1ceb48f9a4c4f91f7a144d6455cd66e176bfe95",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-331.jsonl": "f241afa8bf9aca21086c3a6a74569cfb07c9c12bf8745a6b1a8906bd906556f6",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-input-manifest-331.json": "a3fabf975f9e17ffa3b0fabb36737d3ab111566c3ca2c4cb1cba0a4b60283feb",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-summary-331.json": "09e77dfd5bbd20883d21b5d9033dc05a373ca920299fc1f14dfde3f35767821c",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-337.json": "7ab6f5aeb6fb3d36480606790980d57005b97132e3a99f776a89fca2e2e15cbf",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint337-final-validation001.json": "24433d1831fc3524f3f57c03f4361d6b17bc85fc9ab045624a752b3d5bf210dd",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/resume-handoff-337.json": "194cc74e5ebef50680ac9aecceb91253b84d9dcbd58c3311cb8b8a05e770f8cc",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-337.json": "862c4fba5f006f3c62c70cc7a01f255a7d153eb4e45acda2b6c7591d4ffeff5a",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-337.md": "3427552bac5a588e696f43c0de3d604db184448f6cbbab28e34efdaa752bc1a5",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-337.jsonl": "9dfb5bb4d2271a5baa52aa3501208e29572d75bd6dc340ab037726d420732580",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-input-manifest-337.json": "53e005ca9a99b860144117221b5e9b90f361b7f816e876da25e029708fc04858",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-summary-337.json": "822a1c37933a04a213759c88acab32f6b9afd316424cc2f410ebb0b941eec1bd",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint-refresh-342.json": "b10facb5d391b509ebe4cf7636301cbf3195a946ad3412140a755c365b0ad5c2",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/checkpoint342-final-validation001.json": "5d0e1a3b79ddc2a85081e02db0757e4d7b2c1d6a953fb9c9c18cd329708780e0",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/resume-handoff-342.json": "2a843e48af9bf8bb86e7d7cda069ab96fcc9dbda358ab115c1217be78c7f8195",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-342.json": "53f98b7e1d6544d8ea92d5deb6ebdfed8e1faccabd525a08f43fac15a9dfc92a",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/next-consumer-priorities-342.md": "c318bbe83bf6bbe0af4a6cea40d3a457555597849017819971473dd578b95e26",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/root-result-reviews-prefix-342.jsonl": "7beb42792447fda66d1b6eb76a165ca39212693c1bc112008e1dc41ab67c0aa2",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-input-manifest-342.json": "eb73a12c3dc39b80aa750f8e2608be1e5a2ce9bd7a69825b200018ac48c77a59",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/master-summary-342.json": "691d1f0e0180ce17d288908b723292ffd4d21b3a88230c4999c11f3c289048b3"
+  },
+  "immutable_inputs": [
+    {
+      "path": "infrastructure/root-result-reviews-prefix-344.jsonl",
+      "bytes": 767185,
+      "sha256": "575d74b0b7aed988ad4a45355a0c45384d8306a5de459d4be44494c188a32b6a"
+    },
+    {
+      "path": "infrastructure/master-input-manifest-344.json",
+      "bytes": 10022,
+      "sha256": "b2c2a795ab5adbac99e9a3a5a7f781569c36c37de76feea6b857bfa30a981b48"
+    },
+    {
+      "path": "infrastructure/master-summary-344.json",
+      "bytes": 32623,
+      "sha256": "1c344aa3bf105df2d6effb9de9fcf2de82d5792467290ec14d8838be48a0c0ad"
+    }
+  ],
+  "source_owner_integration_inputs": {
+    "actors/inventory.json": "f06c8ab24f3544d29d42bfff33a379a0b471948b338fff53392ee3dc011695e6",
+    "equipment/inventory.json": "4058a4aac778a7881db54d5beecf2363df29b3cb049137a304aed97d4930501a",
+    "environment/inventory.json": "2de05cd0b1bedd2a3eea46ada59d8782d1889efa8a0970aa94526a7578d72797",
+    "identity/inventory.json": "5c3815f596e2513a34d88087a9f336b4fedc995bf976a08ec2ca95d7d29d2008",
+    "presentation/inventory.json": "eea339d80ef6474dce5749eab09c13b0536a3a06f60e932e536d0fb314d0c46a",
+    "actors/runtime-semantic-cases.json": "ae433a7b1634185e10370f5cf2839bf1248b5a1c2c1bd6bef53e2c33a58969e4",
+    "inventory/root-result-reviews.jsonl": "575d74b0b7aed988ad4a45355a0c45384d8306a5de459d4be44494c188a32b6a",
+    "inventory/root-scope-adjudications.jsonl": "4853b329a394e8ca6bf0e656964bbfae42874816cf3369bb820d948bf1eff7ce"
+  },
+  "output_hashes": [
+    {
+      "path": "inventory/master-input-manifest.json",
+      "bytes": 10022,
+      "sha256": "b2c2a795ab5adbac99e9a3a5a7f781569c36c37de76feea6b857bfa30a981b48"
+    },
+    {
+      "path": "inventory/master-summary.json",
+      "bytes": 32623,
+      "sha256": "1c344aa3bf105df2d6effb9de9fcf2de82d5792467290ec14d8838be48a0c0ad"
+    },
+    {
+      "path": "inventory/master-declarations.jsonl",
+      "bytes": 14684479,
+      "sha256": "433ac65feacca7d651e0dbc265be557b91970c4d52401ae21aa79bfea10ffb02"
+    },
+    {
+      "path": "inventory/master-cases.jsonl",
+      "bytes": 8402248,
+      "sha256": "1d77945bbdb379d70e7e453350b5dd57b57bf24aef8eac14b4d0f8ccab634f0d"
+    },
+    {
+      "path": "inventory/remaining-trial-families.json",
+      "bytes": 473120,
+      "sha256": "cb727edffb7c9b9f035d7b2840a536634a68aeeb671622bab57711145a00beee"
+    },
+    {
+      "path": "inventory/remaining-trial-summary.json",
+      "bytes": 2986,
+      "sha256": "26473707252899ec70a6e78981757f8b9190e145aee376b51761bcfdedc26e51"
+    },
+    {
+      "path": "inventory/next-consumer-queue.json",
+      "bytes": 338673,
+      "sha256": "b316e9b0346de6f00e0e9c08558aa997fea5c7f3a49e5b90cd5b95808b0f5ff0"
+    },
+    {
+      "path": "inventory/remaining-native-consumers.json",
+      "bytes": 574301,
+      "sha256": "951a4fa6012000870958df9abe9357e54c098a9f5a71caccdc7541a054000a41"
+    },
+    {
+      "path": "inventory/remaining-native-consumers.md",
+      "bytes": 5789,
+      "sha256": "4f0654f7982e6ab83ffba83a53c793fe1eaf3107de52dcaa8c33a96193f55099"
+    },
+    {
+      "path": "infrastructure/next-consumer-priorities-344.json",
+      "bytes": 479418,
+      "sha256": "46f3583b8118918ed7d15ad69fe96749845426f9b395956718b52db2b94f35f4"
+    },
+    {
+      "path": "infrastructure/next-consumer-priorities-344.md",
+      "bytes": 1366,
+      "sha256": "5f757e7cb7c1c4b2e12fca9c4a8f714fa38b776de405b985cc1a9d3d61bb17da"
+    },
+    {
+      "path": "infrastructure/readiness-281-audit-current.json",
+      "bytes": 537374,
+      "sha256": "42859cc6c1928d612233c80cd9ef34d543db0b9232e5c4403b5b45755ee680b0"
+    },
+    {
+      "path": "infrastructure/readiness-281-audit-current.md",
+      "bytes": 236,
+      "sha256": "5914e94724b878308717da265436656c0e1a914c99f4aa6032a394c047849c40"
+    }
+  ],
+  "handoff": {
+    "path": "infrastructure/resume-handoff-344.json",
+    "bytes": 4320,
+    "sha256": "599ad202fc8b69e27b1f3563290f96f44641e8b6e695f9607c3fe81bc90031af"
+  },
+  "scope_limits": [
+    "Fixed8599 Go declarations,338 execution-register IDs,3235 owner cases and pending planning cases are separate units, not completion percentages.",
+    "119/338 register positives (50C/69O),219 without;413 explicitly covered primary Go IDs across8599. This batch adds2 primary Go IDs,1 outside the register.",
+    "343 qualifies the true8080063a request role in the exact retained SABER166 context. No request=false/sole-flag causal contrast or carrying/attachment/deposit effect is claimed.",
+    "344 qualifies the exact ObjectTimerArgument.Timer carrier/prerequisite to the registered receiver for F4 f8b8a075:4:3 dark_lens.o_lens_attack in retained015. No isolated parent/countdown causal claim or F17 timer inheritance.",
+    "Four source-only Go roles: local host-name forwarding, native item-dye channel material index, neutral AppliedCommandRevision watermark/echo, and exact NextItemOrder source role refinement. Their native visual statuses are held; the material-channel prior inconclusive scopes remain retained.",
+    "Five existing synthetic set/increment and empty/current/owned policy labels are reconciled source-only. No native enum/widget, new source ID or independent visual experiment.",
+    "AppliedCommandRevision replaces the over-specific current OwnerResetRevision name while preserving that legacyJSON and ownerResetRevision log spelling. Callback backend/effect remains unresolved; no owner-team/progress/reset equivalence or wire/control-flow change.",
+    "ValueSelectors neutral naming keeps legacy objectiveSelectors JSON and frozen source ID. Item objective provider/received-vector semantics remain unresolved; no objective-definition-ID inference.",
+    "ENV049 adds exact PhaseIndex change-notification, PhaseHash getter/snapshot and Source pending-transition/local-player-membership paths. All three remain named-visible obligations, with no new status or denominator.",
+    "Director candidate and17UTF16 participation name routes retain their pending/inconclusive visible meanings. Host Identity.Name is pure forwarding support; Ready still lacks its semantic producer. The invalid same-offset gate attribution remains withdrawn by004.",
+    "AppliedHitTags has no qualifying incident in the three exact retained Index012 shot windows; this is not a global non-use conclusion or new inconclusive field trial. Marshal is independently Auto Rifle, so no shotgun-tag borrowing.",
+    "Prior causal recipients,282 observational source strengths,229 cinematic scope and Hair1/Hair2 final-display inconclusive limits remain.311 stays superseded;314Account and316OnlineID remain exact independent source scopes.",
+    "Three missionStats repairs remain source-to-native-leaf mappings with dynamicnot_run and earned-producer gaps; stat20 inconclusive is retained.",
+    "Post-frozen0196 remains separate. No census expansion, media rehash, new runtime probe, whole-Go discovery or full-Go CI claim."
+  ],
+  "runtime_state_policy": "Exact343 ReportBoundEntity request role reuses accepted166 pickup/parent feedback;344 Timer parent is a carrier/prerequisite observation, not an isolated countdown treatment. Five synthetic internal policy labels and four exact Go source contracts/naming corrections add no visual result. ENV049 improves three F16 consumer/source paths while their named-visible obligations remain active. ENV cinematic migration validation and the focused neutral command-revision rename are source work, distinct from the frozen048 measured binary. Identity ClanTag and caller-owned Toggle work remain with their current owners; no pending live result is included. Infrastructure holds no runtime or Go job. Mutable root handoffs remain the runtime/lease authority; this checkpoint does not allocate or stop clients.",
+  "canonical_protections": [
+    {
+      "review": 192,
+      "decision": "needs-more-evidence",
+      "canonical": "identity::identity.light",
+      "positive_root": 82,
+      "preserved_status": "verified-causal",
+      "remaining": "Remote correct-target tooltip unchanged under sole delivered Light42; cache/application unread. Prior ownP3 proof is not downgraded."
+    },
+    {
+      "review": 210,
+      "decision": "needs-more-evidence",
+      "canonical": "equipment::equipment.native.emblem.character_display_association",
+      "positive_root": 71,
+      "preserved_status": "verified-observational",
+      "remaining": "World display native/header association retained; no independent visible emblem scalar promotion."
+    }
+  ],
+  "whole_audit_partition": {
+    "semantic_families": "infrastructure/remaining-named-semantic-families-after277001.md",
+    "full_source_partition": "infrastructure/whole-source-role-classification-after268001.json",
+    "source_wide_scoped_positive_Go_IDs": 413,
+    "frozen_go_universe": 8599,
+    "source_only_Go_contracts_in_this_batch": 4,
+    "active_origin_followups_index": "infrastructure/whole-task-coverage-after263003.json",
+    "required_categories_remaining": 0,
+    "limit": "Operational role partition, not blanket verified/excluded statuses. Exact name gaps remain distinct from broader behavior extras."
+  },
+  "current_parser_pin": {
+    "path": "tools/analyze_story_sensors.py",
+    "sha256": "61fd886edc3ba0b2d5abf249fda65b3b8a42287488fbb6872b4803985c2e01c7",
+    "change_receipt": "progress_logs/2026-10-26-visual-semantics/actors/objective-attachment001/helper-hash-fix003.json",
+    "receipt_sha256": "b1fcb80f34abdfdf64df899fe45ab26e448961b8f726cfcb3cddabf86a5862a8",
+    "historical_proofs_rehashed": false
+  },
+  "post_frozen_0196_association": {
+    "path": "infrastructure/native-item-flags-post-frozen-root-adjudication002.json",
+    "bytes": 8034,
+    "sha256": "943d932ff1416679e89a42aca10bfdad244485fa331951b42d851e3cd8c8a406"
+  },
+  "validation": {
+    "four_builders": "passed once each",
+    "focused_merger_tests": 40,
+    "focused_parser_tests": 25,
+    "source_inputs_verified": 61,
+    "owner_readers_verified": 5,
+    "prior_immutable_hashes_checked": 176,
+    "new_case_rows": 0,
+    "removed_case_rows": 0,
+    "existing_case_status_changes": [
+      [
+        "actors::go.bap.ObjectInitialArgument.ReportBoundEntity",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "presentation::ObjectTimerArgument.Timer",
+        "not-run",
+        "verified-observational"
+      ]
+    ],
+    "existing_case_rows_changed": 17,
+    "changed_existing_case_ids": [
+      "actors::go.bap.ObjectCaptureSense.OwnerResetRevision",
+      "actors::go.bap.ObjectInitialArgument.ReportBoundEntity",
+      "environment::ENV.FIELD.ActivityLifetimeState.PhaseHash",
+      "environment::ENV.FIELD.ActivityLifetimeState.PhaseIndex",
+      "environment::ENV.FIELD.ActivityLifetimeState.Source",
+      "equipment::eqenum_342606dfe3e38768d9fb",
+      "equipment::eqenum_60229aac28a0f82474ba",
+      "equipment::eqenum_9d033cbd2f2da1b5a32f",
+      "equipment::eqenum_a36954c21ccafba741e3",
+      "equipment::eqenum_f0dafdabd075bea50780",
+      "equipment::equipment.native.item.dye_channel.db_routing_roster",
+      "equipment::equipment.native.item.dye_channel.roster",
+      "equipment::sym_3ec6b26e7cffdd22e0ce76ac",
+      "equipment::sym_50c78ad58f59ea5207e005e3",
+      "equipment::sym_641f471225a8d6e8d370a0e0",
+      "presentation::Identity.Name",
+      "presentation::ObjectTimerArgument.Timer"
+    ],
+    "root311_absent_all_active_source_scopes": true,
+    "root314_Account_only": true,
+    "root316_OnlineID_only": true,
+    "Session_native_visual_pending_source_support_only": true,
+    "same338_sourceIDs_and281_role_rows": true,
+    "frozen8599_held": true,
+    "prior_unrelated_positive_scopes_and282_source_strength_held": true,
+    "broader_collectible_parent_unchanged": true,
+    "no_media_rehash_or_runtime_probe": true,
+    "prior229_cinematic_scope_preserved": true,
+    "Hair1_Hair2_final_display_inconclusive_owner_scopes_preserved": true,
+    "source_contract_and_missionStats_dynamic_statuses_held": true,
+    "AppliedCommandRevision_frozen_ID_and_legacyJSON_held": true,
+    "Dye_material_final_display_inconclusive_scopes_held": true,
+    "ENV049_three_named_visible_gaps_held": true,
+    "AppliedHitTags_unchanged_no_new_incident_claim": true,
+    "current_remaining_reader_overlay_review_numbers_corrected": true,
+    "full_Go_CI": "Not claimed; historical capture evidence Go packages remain separate."
+  }
+}

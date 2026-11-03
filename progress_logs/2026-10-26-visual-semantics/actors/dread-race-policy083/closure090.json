@@ -1,0 +1,69 @@
+{
+  "unix": 1793657464.7644353,
+  "scope": "Native126 standard-stopped after ordinary safe Orbit; server090 closed. Owned display container intentionally held for next cold leg.",
+  "commands": [
+    {
+      "unix": 1793657464.2716544,
+      "argv": [
+        "pad",
+        "clear",
+        "--all"
+      ],
+      "returncode": 0,
+      "stdout": "ok\n",
+      "stderr": ""
+    },
+    {
+      "unix": 1793657464.4783697,
+      "argv": [
+        "stop"
+      ],
+      "returncode": 0,
+      "stdout": "stopped RPCS3 pids=[126]\n",
+      "stderr": ""
+    },
+    {
+      "unix": 1793657464.589652,
+      "argv": [
+        "status"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"ipc_socket\": \"/tmp/runtime-root/rpcs3.sock\",\n  \"pine_error\": \"RPCS3 is not running.\",\n  \"processes\": [],\n  \"tracked_pid\": null\n}\n",
+      "stderr": ""
+    }
+  ],
+  "containers": [
+    {
+      "Id": "48824e8b17880dfaddca5a50b6ba3f94130a97fb1ad3878a56070a025e7f382c",
+      "State": {
+        "Status": "running",
+        "Running": true,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 1342556,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-11-02T21:55:06.421418029Z",
+        "FinishedAt": "2026-11-02T21:40:25.279171058Z"
+      }
+    },
+    {
+      "Id": "307df662ce509cadae5ac115055cbce70103e8487321b7f745ee3581e387291e",
+      "State": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-11-02T21:55:06.289626076Z",
+        "FinishedAt": "2026-11-02T22:11:04.620608733Z"
+      }
+    }
+  ]
+}

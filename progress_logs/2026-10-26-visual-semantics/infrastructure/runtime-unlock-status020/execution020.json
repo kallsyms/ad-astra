@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "env",
+    "GOTOOLCHAIN=go1.26.3",
+    "GOMAXPROCS=2",
+    "D1_STATUS020_SOURCE_DB=/tmp/d1-runtime-unlock-status020/input/fixture-source-q.sqlite",
+    "D1_STATUS020_OUTPUT=/tmp/d1-runtime-unlock-status020/output",
+    "go",
+    "test",
+    "-p=2",
+    "-overlay=/tmp/d1-runtime-unlock-status020/overlay020.json",
+    "-count=1",
+    "-json",
+    "-run=^TestRuntimeUnlockStatus020RetainedProjection$",
+    "./v2/internal/bap"
+  ],
+  "cwd": "/tmp/d1-director-peer-setup-neutral333/plain339",
+  "started_unix": 1793557720.0656066,
+  "finished_unix": 1793557765.057559,
+  "exit_code": 0,
+  "log_sha256": "42141d9e75950b7557d66afc09219e0731bcbf42f6a376f2469b19083a2377a8",
+  "input_sha256": "f82562cf05e695f40eeea784ce6a7ea22d1d99c6ee58f5fc8876d95283838753"
+}

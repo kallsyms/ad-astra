@@ -1,0 +1,156 @@
+{
+  "id": "actor116-prepared-package016",
+  "source_manifest": "offline009/inputs009.json",
+  "source_manifest_sha256": "1021656b64523eea040a8b2ae6f8e2f8b0a55b6a8375723c6a051c3e9fbe4015",
+  "go_results": [
+    {
+      "id": "staticcheck009",
+      "argv": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./..."
+      ],
+      "cwd": "/tmp/d1-actor-f4-immediate001/plain009",
+      "start_unix": 1793580656.3087358,
+      "end_unix": 1793580784.6594496,
+      "exit_code": 0,
+      "source_manifest_sha256": "1021656b64523eea040a8b2ae6f8e2f8b0a55b6a8375723c6a051c3e9fbe4015",
+      "source_digest": "6d747a7222ddd2a295e722434e80fbe62419d0c4cbe3f9bff563be3f8c4b0049",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "affinity": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "race009",
+      "argv": [
+        "go",
+        "test",
+        "-json",
+        "-race",
+        "./v2/internal/bap",
+        "-run",
+        "^TestDeviceImmediate",
+        "-count=1"
+      ],
+      "cwd": "/tmp/d1-actor-f4-immediate001/plain009",
+      "start_unix": 1793580518.6618688,
+      "end_unix": 1793580656.1357584,
+      "exit_code": 0,
+      "source_manifest_sha256": "1021656b64523eea040a8b2ae6f8e2f8b0a55b6a8375723c6a051c3e9fbe4015",
+      "source_digest": "6d747a7222ddd2a295e722434e80fbe62419d0c4cbe3f9bff563be3f8c4b0049",
+      "log_sha256": "c8dfd9586709057f8d96562cfb83b89ae726930e44ce1fe513dd0079b0d30fdc",
+      "affinity": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "focused009",
+      "argv": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestDeviceImmediate",
+        "-count=1"
+      ],
+      "cwd": "/tmp/d1-actor-f4-immediate001/plain009",
+      "start_unix": 1793580438.8884728,
+      "end_unix": 1793580518.4900568,
+      "exit_code": 0,
+      "source_manifest_sha256": "1021656b64523eea040a8b2ae6f8e2f8b0a55b6a8375723c6a051c3e9fbe4015",
+      "source_digest": "6d747a7222ddd2a295e722434e80fbe62419d0c4cbe3f9bff563be3f8c4b0049",
+      "log_sha256": "26a18b89bbaacbe067876c127ddb5b4630ac69098ada2943a75b9d7d1b706f74",
+      "affinity": [
+        4,
+        5
+      ]
+    },
+    {
+      "id": "build009",
+      "argv": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-actor-f4-immediate001/d1-v2-server-f4-immediate009",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "cwd": "/tmp/d1-actor-f4-immediate001/plain009",
+      "start_unix": 1793580784.8324342,
+      "end_unix": 1793580787.0539815,
+      "exit_code": 0,
+      "source_manifest_sha256": "1021656b64523eea040a8b2ae6f8e2f8b0a55b6a8375723c6a051c3e9fbe4015",
+      "source_digest": "6d747a7222ddd2a295e722434e80fbe62419d0c4cbe3f9bff563be3f8c4b0049",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "affinity": [
+        4,
+        5
+      ],
+      "binary_sha256": "1814d4f044844de0ac90d3403b26bffe38f9e88bb347504683309c320843456f"
+    }
+  ],
+  "helpers": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/bounded_recording009.py",
+      "bytes": 3819,
+      "sha256": "046b861aca98190e3df441c39d6b2274d8420e3bdbfabb543cc7e8c78406c13a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/call_door009.py",
+      "bytes": 16006,
+      "sha256": "7bcc42264d05b15b47ef24ff07e5dcaed58ae89a7a93082193b440246283600f"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/call_support009.py",
+      "bytes": 5170,
+      "sha256": "dc50478af2cc864a5b8bc8be7d025ee95f973d7f10984a264bfcc73258f14697"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/decode_record009.py",
+      "bytes": 2912,
+      "sha256": "47fa8060d4cb3d30b53ed4531f404720b8c4b8f36ed00f03bf06c046ab556bf3"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/guest013.py",
+      "bytes": 1561,
+      "sha256": "a3c0dd26713b0916edd70a769d55a7e22f9ae32725a7bfc46335c5ffe424dc02"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/prepare-db004.py",
+      "bytes": 4613,
+      "sha256": "9e95bfd50991c370556a3e58ace8d45d3ca529bbd6e3366d89f65e20a6b0f3f2"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/read_door008.py",
+      "bytes": 17277,
+      "sha256": "9e9516ec9410efaf8193f39d53af4e8284ba0fda424ff0aee52cb100bc372db6"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/stage_runtime012.py",
+      "bytes": 8387,
+      "sha256": "0e5394058c107ee908b7f80cd69123578b8776e3ecac2b8eb70c91ba08f8d731"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/test_bounded_recording009.py",
+      "bytes": 2258,
+      "sha256": "a4503aab762e334a73ea0475417d857c96b7aeae5efe1ad0c3fdbea2439bf39b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/test_call_door009.py",
+      "bytes": 9925,
+      "sha256": "03a556e7f426689933833e3035235a8ab877b0c6d6197fa3315ce64e3b4a2baf"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/f4-immediate001/test_read_door008.py",
+      "bytes": 7159,
+      "sha256": "4b7b1ba21f22bd732033a94adc83a869fb65358f7b7e8ab1c9af893a30fb90d7"
+    }
+  ],
+  "reader_caller_independent": "Independent source/caller review011 clear in team message; final receipt locator pending.",
+  "actual_image": "21 controls014 PASS, including2 actual ffmpeg lifetime/firstframe controls; customfe2b, LLVM/LLVM/Vulkan and output fsync015 PASS. Originals remote under actors/f4-immediate001/evidence/client.",
+  "runtime_scope": "Owned7950x234/row3, isolated client/server, unchanged47 earned tables, no field request yet. Exact normal/intermediate +visually reviewed motion prerequisite before Immediate. Build009 only removes unused generic patcher after008 tests/race; no production changes."
+}

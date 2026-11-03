@@ -1,0 +1,98 @@
+package bap
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"testing"
+)
+
+// The first Ready body is the complete actual native frame417. Only its outer
+// service token is rebound to this test's normally leased transport. The later
+// Started report is an explicit generated continuation, not an observation from
+// the failed native admission.
+func TestDreadPolicy089ActualReadyPublishesColdLifetimeOnce(t *testing.T) {
+	data, err := os.ReadFile(os.Getenv("D1_DREAD_ACTUAL_ADMISSION"))
+	if err != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != "a6cd71d8f7f51fed4682e6052cd1b0da393520510d2a474afae02a73b787c657" {
+		t.Fatal("actual admission fixture changed", err)
+	}
+	var fixture struct {
+		Requests []struct {
+			Frame int                 `json:"frame_order"`
+			Kind  SelectedAccountKind `json:"kind"`
+			Word0 uint32              `json:"word0"`
+			Body  string              `json:"body_hex"`
+		} `json:"requests"`
+	}
+	if err := json.Unmarshal(data, &fixture); err != nil || len(fixture.Requests) != 4 {
+		t.Fatal("invalid actual admission fixture", err)
+	}
+	main := restoredDreadPatrolMain(t)
+	activity := selectRestoredDreadPatrol(t, main)
+	primary, join := freshRestoredDreadPatrolPrimary(t, main)
+	core := primary.selectedCore
+	runCheckpointExpiryRequest(t, primary, NewSelectedAccountRequest(join.ServiceToken, SASendClientHeartbeat, []byte{0}, 0))
+	var ready SelectedAccountRequest
+	for _, item := range fixture.Requests {
+		body, err := hex.DecodeString(item.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		request := NewSelectedAccountRequest(join.ServiceToken, item.Kind, body, item.Word0)
+		if item.Frame != 417 {
+			runCheckpointExpiryRequest(t, primary, request)
+			continue
+		}
+		ready = request
+	}
+	if ready.Kind != SAKind06 || core.Story.Ready || core.Story.Started || !core.Story.PlayerReadmission {
+		t.Fatal("actual Current sequence did not retain cold player admission")
+	}
+	before := activity.game.Snapshot()
+	readyRows := runCheckpointExpiryRequest(t, primary, ready)
+	countReady := func(rows []SelectedAccountResponse) int {
+		count := 0
+		for _, row := range rows {
+			if row.RowKind != SASensorAuthUpdate {
+				continue
+			}
+			parsed, err := parseSensorInitializationRecords(row.Body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, record := range parsed.Records {
+				if record.Key != core.lifetimeSensorKey() {
+					continue
+				}
+				life, err := readActivityLifetimeRecord(record.initialSensorRecord)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if life.Phase == ActivityLifetimeReady {
+					count++
+				}
+			}
+		}
+		return count
+	}
+	if got := countReady(readyRows); got != 1 {
+		t.Fatalf("actual Ready must whole-write one cold F16 Ready, got %d; playerAck=%v started=%v retainedLife=%+v", got, core.Story.Ready, core.Story.Started, core.MissionAuthority[core.lifetimeSensorKey()])
+	}
+	if !core.Story.Ready || core.Story.Started || activity.game.Snapshot().Revision != before.Revision {
+		t.Fatal("native Ready advanced the earned reducer before actual Started")
+	}
+	if got := countReady(runCheckpointExpiryRequest(t, primary, ready)); got != 0 {
+		t.Fatal("duplicate actual Ready republished the cold lifetime", got)
+	}
+	// Exercise the existing normal source serializer and handler ordering after
+	// the actual Ready publication, while keeping the native-observation limit.
+	started := startupPlayerSensorRequest(t, join, core.primaryPlayerSensorKey(), 19, 2, true, true)
+	runCheckpointExpiryRequest(t, primary, started)
+	after := activity.game.Snapshot().State
+	if !core.Story.Started || after["scene"] != "mausoleum" || after["phase"] != "plant1" ||
+		after["needsRestore"] != false || after["raceArmed"] != false || after["raceCharge"] != float64(0) {
+		t.Fatal("generated Started continuation failed ordinary earned restoration", after)
+	}
+}

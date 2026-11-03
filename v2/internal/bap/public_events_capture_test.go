@@ -44,13 +44,38 @@ func TestObjectCaptureSenseUsesIndependentHardwareFields(t *testing.T) {
 		if !present {
 			continue
 		}
-		if found || sense.OwnerTeam != -2 || !sense.HoldReset || sense.ResetRevision != 1 || sense.OwnerResetRevision != 1 || sense.FractionCode == nil || *sense.FractionCode != 0 {
+		if found || sense.OwnerTeam != -2 || !sense.HoldReset || sense.ResetRevision != 1 || sense.AppliedCommandRevision != 1 || sense.FractionCode == nil || *sense.FractionCode != 0 {
 			t.Fatal("typed capture response changed independent native fields", sense)
 		}
 		found = true
 	}
 	if !found {
 		t.Fatal("hardware capture response absent")
+	}
+}
+
+func TestObjectCaptureSenseAppliedCommandRevisionLegacyJSON(t *testing.T) {
+	const legacy = `{"OwnerTeam":-2,"HoldReset":true,"ResetRevision":7,"OwnerResetRevision":13}`
+	var sense ObjectCaptureSense
+	if err := json.Unmarshal([]byte(legacy), &sense); err != nil {
+		t.Fatal(err)
+	}
+	if sense.ResetRevision != 7 || sense.AppliedCommandRevision != 13 {
+		t.Fatalf("legacy fields changed or were conflated: %+v", sense)
+	}
+	encoded, err := json.Marshal(sense)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(encoded, &fields); err != nil {
+		t.Fatal(err)
+	}
+	if string(fields["OwnerResetRevision"]) != "13" || string(fields["ResetRevision"]) != "7" {
+		t.Fatalf("legacy JSON keys changed: %s", encoded)
+	}
+	if _, present := fields["AppliedCommandRevision"]; present {
+		t.Fatalf("current Go name leaked into legacy JSON: %s", encoded)
 	}
 }
 

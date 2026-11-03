@@ -1,0 +1,237 @@
+{
+  "id": "actors.crota_shield_fixture_preparation001",
+  "created_utc": "2026-10-31T17:31:52.671345+00:00",
+  "status": "offline_fixture_prepared_not_serving",
+  "setup_is_synthetic": true,
+  "earned_progression_or_raid_completion": false,
+  "source_copy": {
+    "source": "/home/nickgregory/d1-visual-semantics-20261026/presentation/nvidia-f39-gating004/server/fixture-B007.sqlite",
+    "source_sha256": "32e342eab1775c29c47b85cd96694d9c3acf9a191bfd09741300000a22d96b79",
+    "copy": "/home/nickgregory/d1-visual-semantics-20261026/actors/shield-prep001/source-count-B007.sqlite",
+    "copy_sha256": "4b0d60b39a72729e12aada31a8bc142db349e82944f31b88c4d5d839d23191bd",
+    "size": 847872,
+    "integrity": "ok",
+    "characters_columns": [
+      "id",
+      "account_id",
+      "runtime_key_hex",
+      "class",
+      "race",
+      "gender",
+      "level",
+      "light",
+      "power",
+      "appearance_json",
+      "progression_json",
+      "created_at",
+      "updated_at"
+    ],
+    "items_columns": [
+      "id",
+      "owner_account_id",
+      "character_id",
+      "runtime_key_hex",
+      "public_hash",
+      "raw_bap_kind",
+      "name",
+      "bucket",
+      "container",
+      "power_level",
+      "stack_count",
+      "locked",
+      "created_at",
+      "updated_at"
+    ],
+    "accounts": [
+      {
+        "id": "pair-leader",
+        "selected_character_id": "pair-leader:generated-destination:titan-light8"
+      }
+    ],
+    "characters": [
+      {
+        "id": "pair-leader:generated-destination:titan-light8",
+        "account_id": "pair-leader",
+        "runtime_key_hex": "2000000021f35ec8",
+        "level": 40,
+        "light": 300,
+        "power": 300
+      }
+    ],
+    "tables": [
+      "account_announcements",
+      "account_currencies",
+      "account_history",
+      "account_offers",
+      "account_preferences",
+      "account_weekly_award_counts",
+      "accounts",
+      "activity_awards",
+      "activity_checkpoints",
+      "activity_pending_rewards",
+      "activity_pending_stack_awards",
+      "activity_sessions",
+      "api_authorizations",
+      "api_imported_items",
+      "api_item_state",
+      "bounty_claims",
+      "bungie_account_imports",
+      "bungie_imports",
+      "bungie_item_receipts",
+      "character_equipment",
+      "character_inventory_state",
+      "characters",
+      "containers",
+      "debug_events",
+      "game_event_receipts",
+      "game_events",
+      "game_instances",
+      "game_participants",
+      "imported_activity_access",
+      "imported_progressions",
+      "imported_quest_history",
+      "item_plugs",
+      "item_talent_state",
+      "item_talent_upgrades",
+      "item_visual_state",
+      "items",
+      "login_session_keys",
+      "login_sessions",
+      "native_activity_results",
+      "quest_acquisitions",
+      "quest_fact_receipts",
+      "quest_loot_allocations",
+      "quest_loot_counters",
+      "quest_loot_pickups",
+      "quest_progress",
+      "quest_progress_events",
+      "quest_purchase_requests",
+      "quest_reward_claims",
+      "quest_vendor_requests",
+      "resource_sequences",
+      "reward_progression_layouts",
+      "reward_progressions",
+      "rpcn_identities",
+      "runtime_key_high_water",
+      "schema_migrations",
+      "selected_item_references",
+      "sqlite_sequence",
+      "vendor_purchases",
+      "weekly_award_claims"
+    ]
+  },
+  "prepared_fixture": {
+    "local_ignored_path": ".d1/actors-shield-prep001/checkpoint5-fixture001.sqlite",
+    "sha256": "ce5f75f65a929c4bd3c0e45dc99602d802a8d60d354ca7e44525083ba64bd631",
+    "bytes": 847872
+  },
+  "helper": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/crota-shield-fixture-prep001.go.txt",
+    "sha256": "96e811428351e596f35f8693664bbf91519b2a4b6ade253c3e744af1fc21ffda",
+    "argv": [
+      "go",
+      "run",
+      "-p",
+      "2",
+      "-overlay",
+      ".d1/actors-shield-prep001/overlay001.json",
+      "./v2/cmd/d1-fixture-catalog",
+      "-db",
+      ".d1/actors-shield-prep001/checkpoint5-fixture001.sqlite",
+      "-journal",
+      ".d1/actors-shield-prep001/checkpoint-journal001.jsonl"
+    ],
+    "cwd": "/Users/nickgregory/dev/d1",
+    "exit_code": 0,
+    "overlay_replaces_only": "v2/cmd/d1-fixture-catalog/main.go",
+    "normal_apis": [
+      "db.Open(seed=none)",
+      "CommitGameState disclosed setup instance",
+      "ApplyActivityAward CheckpointAdmit(-1)",
+      "ApplyActivityAward CheckpointAdvance(5)"
+    ],
+    "inventory_mutations": 0,
+    "access_mutations": 0
+  },
+  "audit": {
+    "table_count": 59,
+    "all_schemas_unchanged": true,
+    "changed_tables": [
+      "activity_awards",
+      "activity_checkpoints",
+      "characters",
+      "game_events",
+      "game_instances"
+    ],
+    "native_history_delta": {
+      "482": [
+        1,
+        3
+      ]
+    },
+    "unlock_flags_delta": {
+      "482": [
+        3,
+        7
+      ]
+    },
+    "added_rows": {
+      "activity_awards": 2,
+      "activity_checkpoints": 1,
+      "game_events": 1,
+      "game_instances": 1
+    },
+    "accounts_names_keys_preferences_unchanged": true,
+    "items39_talents_equipment_plugs_visuals_selected_references_unchanged": true,
+    "all_unlisted_rows_unchanged": true,
+    "discovery296": 3,
+    "offer222": 3,
+    "checkpoint": [
+      {
+        "character_id": "pair-leader:generated-destination:titan-light8",
+        "activity": "crotas-end",
+        "period_start": 1793091600,
+        "ordinal": 5,
+        "instance_id": "actors-crota-shield-checkpoint5-disclosed001",
+        "launch_started_at": 1793467682382226000
+      }
+    ],
+    "integrity": "ok",
+    "foreign_key_issues": 0
+  },
+  "weapon_context": {
+    "source": "preserved existing closed Count B007 loadout; no grant or re-equip",
+    "character_key": "2000000021f35ec8",
+    "character_level": 40,
+    "character_light": 300,
+    "heavy": {
+      "key": "60000019e757b33c",
+      "raw_kind": "93e0",
+      "public_hash": 57660787,
+      "name": "Thunderlord",
+      "stored_item_level": 290,
+      "required_level": 0,
+      "quality_level": 0,
+      "grid_index": 950,
+      "progression_index": 214,
+      "active_nodes": {
+        "8": 1
+      }
+    },
+    "primary": {
+      "key": "60000019e757b330",
+      "raw_kind": "936d",
+      "public_hash": 3275294462,
+      "name": "Arminius-D",
+      "stored_item_level": 300
+    },
+    "actual_tooltip_ammo_damage": "pending fresh runtime qualification; stored ItemLevel is not an Attack claim"
+  },
+  "runtime_started": false,
+  "production_files_changed": false,
+  "not_claimed": [
+    "earned checkpoint, awards or raid completion",
+    "weapon Attack, available ammunition or sufficient Crota damage",
+    "new source-field acceptance or all shield domains"
+  ]
+}

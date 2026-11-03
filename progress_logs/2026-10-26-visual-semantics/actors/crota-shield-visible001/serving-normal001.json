@@ -1,0 +1,10 @@
+{
+  "time": 1793468907.4382722,
+  "normal_binary_sha256": "f1d4f4833279bccc6af05da194557caa18a57339545675623a5dd46754e39dc0",
+  "binary_bytes": 162592385,
+  "fixture_sha256": "ce5f75f65a929c4bd3c0e45dc99602d802a8d60d354ca7e44525083ba64bd631",
+  "server_only_reconnect": true,
+  "client_restarted": false,
+  "previous_script": "previous-start-server-C010.sh",
+  "current_script": "#!/bin/bash\nset -euo pipefail\nexport TMPDIR=/tmp SQLITE_TMPDIR=/tmp\ncd /run/server\npython3 /run/configure_addresses.py 172.30.235.11 172.30.235.12\nexec /run/bin/d1-v2-server-normal001 serve -insecure-local-auth -db /run/server/fixture-crota001.sqlite -http 0.0.0.0:8080 -https 0.0.0.0:8443 -cert /run/certs/signon-wildcard.crt -key /run/certs/signon-wildcard.key -bap-main 172.30.235.10:10000 -bap-activity 172.30.235.10:30001 -stun 172.30.235.11:3478,172.30.235.11:3074 -stun-alternate-ip 172.30.235.12 -world-udp 172.30.235.10:3074 -content-base-url http://172.30.235.10:8080/retail/v1 -trace-dir /run/evidence/crota001/server/traces001 -seed none -local-account-bindings /run/server/account-bindings004.json -metrics \"\" -changelog-git-dir \"\"\n"
+}

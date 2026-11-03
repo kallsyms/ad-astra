@@ -1,0 +1,104 @@
+{
+  "status": "CLEAR bounded read-only reader correction; no serving build/runtime/deployment authorization or live mapping qualification",
+  "reviewer": "visual_semantics_presentation",
+  "inputs": [
+    {
+      "path": "environment/cinematic203-receiver011.py.txt",
+      "sha256": "fd0e5f297093207a34824b4f7b42980fe20d08efb3cb4f50c43715f23d5c9e09",
+      "role": "prior independently reviewed reader"
+    },
+    {
+      "path": "environment/cinematic203-receiver013.py.txt",
+      "sha256": "9f9e8c2c5a7aab2a05fca9e46499654516162ca71f03224b71630f9590570a28",
+      "bytes": 15951
+    },
+    {
+      "path": "environment/cinematic203-receiver014-test.py.txt",
+      "sha256": "fb41bf2e84148d6b1152365c846806679dab1cbd147674631e97095b3d1ca7b8",
+      "bytes": 9105
+    },
+    {
+      "path": "tools/rpcs3_ammo_pickups.py",
+      "sha256": "4155eeb00af10ca51a4d85ddcc47a8edea122d0efce08c72f383b496dc0db3bb",
+      "role": "reused numeric guest-pointer domain only"
+    }
+  ],
+  "reviewed_delta": {
+    "domain": "Replaces unsupported<70000000 assumption with existing aligned>=10000/value+span<=BFFFFE00 numeric domain, after int/nonnegative-size checks. This does not prove an address is mapped, live, owned or type-correct.",
+    "resolver": "Original exact signed-reference bucket formula, bounded<=3fff table domain and slot/indirection formula retained. Descriptor/slot/resolved raw stages are recorded before their corresponding guards. Complete span is checked before asset-header I/O.",
+    "assets": "Every selected F6/provider/metadata root now requires exact source file size and source-pinned class; F6/provider also require exact self tag. Header offsets are independently within the declared source extent. Resource indirections and exact headers are reread before successful qualification.",
+    "coherence": "No change to process/expectedUUID/instruction/current17/exactF6catalog+sensor/OPD/view25440/definition25364/filmHash/activation/Phase/Unknown08/09/local flag/final selected row+reference+metadata guards.",
+    "scope": "Configured/direct branch remains source-predicted from bounded raw state, never callback invocation/stop/drain/audio/visual execution proof."
+  },
+  "independent_source_checks": [
+    {
+      "asset": "80c3e01b",
+      "source": "captures/ps3/analysis/20261014-heroes-return203-source/source-contract.json raw_spans",
+      "contract_sha256": "61b1a132963f8fec534ddbe41ff2b6c4173aafd02183324831a0cab404a3ba9a",
+      "blob_sha256": "e62e0d8d663089c9f9d6d62e527564b0743a835f4fb5ddbcd0aeabceb5228bbb",
+      "method": "Rehashed entire749B retained raw span independently; read words0=749,+220=80c3e01b,+228=80802286,+264=99e41606."
+    },
+    {
+      "asset": "80c3e02e",
+      "source": "epyc2 NAS existing film-receiver-extract-002/tags/80c3e02e_ref-80800861_type-10_subtype-00.bin",
+      "blob_sha256": "206f282a6a640dc603e659149d58a87bd99c086adf4d8521361e6b73115712c0",
+      "method": "Rehashed39932B original; self+25364=80c3e02e,class+25372=80802b63,film+25364+30=99e41606. +34 word00010100 has leading read8=0, matching the reader byte flag. Interface view25440 remains distinct."
+    },
+    {
+      "asset": "80aa9a07",
+      "source": "epyc2 NAS existing film-receiver-extract-002/tags/80aa9a07_ref-8080058a_type-10_subtype-00.bin",
+      "blob_sha256": "3746faaab904526000ab8b5c72df117e44e453b2d95387c61048592c1aa0b782",
+      "method": "Rehashed512B original; +8=80800957,+c=29,+10=10. Loader row0=base+10+20 and29x16 rows exactly fit512B. Existing selected-interface-pairs source retained for relocated OPDs."
+    }
+  ],
+  "tests": {
+    "provided_command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tools python3 environment/cinematic203-receiver014-test.py.txt environment/cinematic203-receiver013.py.txt (paths resolved under progress_logs/2026-10-26-visual-semantics)",
+    "provided_independent_result": "PASS7 methods in0.007s; no real PINE client instantiated",
+    "coverage": "High-address positive;6wrongsize/type/selfref subcases;5pointer boundary/unaligned cases;2preheader span/offset refusals; configured/direct source predicate; signed bucket; existing owner/current/OPD/activation/metadata/sensor refusals and5late identity mutations; changed resource link.",
+    "extra_script": "ENV203-reader013-independent-001/extra_checks.py",
+    "extra_script_sha256": "7e5394da9a5b0afd2185f626798a6e4a6b426c0befbf48bf5aa27708afffc49d",
+    "extra_stdout": "ENV203-reader013-independent-001/extra_checks.stdout",
+    "extra_stdout_sha256": "5d3322fbc4cdd47d58b495e7898f879a219d9e97f8f43a0c86a4dfa6662c9979",
+    "extra_result": {
+      "status": "PASS independent7 delta checks",
+      "checks": [
+        {
+          "case": "F6 size",
+          "result": "refused at final asset verification"
+        },
+        {
+          "case": "F6 self",
+          "result": "refused at final asset verification"
+        },
+        {
+          "case": "F6 class",
+          "result": "refused at final asset verification"
+        },
+        {
+          "case": "provider self",
+          "result": "refused at final asset verification"
+        },
+        {
+          "case": "provider class",
+          "result": "refused at final asset verification"
+        },
+        {
+          "case": "metadata class",
+          "result": "refused at final asset verification"
+        },
+        {
+          "case": "partial resolver refusal",
+          "result": "raw descriptor retained before predicate"
+        }
+      ],
+      "reader_sha256": "9f9e8c2c5a7aab2a05fca9e46499654516162ca71f03224b71630f9590570a28",
+      "test_sha256": "fb41bf2e84148d6b1152365c846806679dab1cbd147674631e97095b3d1ca7b8"
+    }
+  },
+  "limits": [
+    "Pure fake-memory success is tooling/source qualification only; future live high addresses still require exact actual readbacks and all host/source/owner/Started/visual gates.",
+    "Final verification is on successful acceptance. A refused partial transcript is diagnostic context, not a completed final ownership/source bracket; no claim that a Python finally recheck runs on every refusal.",
+    "PINE batches are not atomic. Provider active/status/pending/mode raw words are a sampled source-predicate observation, not an execution or whole-interval stability claim.",
+    "No ENV file edits, native process/guest memory reads/writes/calls, controller inputs, new asset extraction, Ghidra query, serving build, field/status promotion or runtime host reservation by reviewer."
+  ]
+}

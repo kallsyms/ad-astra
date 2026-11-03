@@ -1,0 +1,98 @@
+{
+  "canonical_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "method": "ELF64BE PT_LOAD VA-to-file-offset mapping; each full span contained in one file-backed segment",
+  "spans": [
+    {
+      "address": "002a3774",
+      "bytes": 296,
+      "file_offset": 2701172,
+      "sha256": "1901e8749a2ab06146d9320460c5774fa4054f98810cff984b987d8619748781",
+      "hex": "7c0802a648af52a9f821ff81f8010090609e0000607f00004bf2b5ad3cc0018980a300003c8001ab80c66d5080e4515080a500342c0700004082005c809e0000810600007c876e70548404fe54e974be612903ff7d27383854e730327ce8381478e700203d2001ab810700307c8441d68107001080e700347c88201478880020810800087d0738387ce7201078e7002090e951503c8001ab3084515083c4001c2c1e00004082005480e7004080c600007ce86e7054e704fe550974be612903ff7d284038550830327cc6401478c60020810600307ce741d68106001080c600347fc838147bc7002080e700087ce630387fc6f01093c4001c808500007c8903a64e9e042160640000386000002c1e000041820008307e0004909f0000907f00043821008048af51ec"
+    },
+    {
+      "address": "0046f4bc",
+      "bytes": 220,
+      "file_offset": 4584636,
+      "sha256": "2ce58231153c01b509555276485317492a4b8bcfbeae85223825ace1c95fd749",
+      "hex": "7c0802a648929529f821fed1f801014060740000609300003be000014be33459607e00003061007c63c400004be3428d626300004bfff00588b400023061008498b30000889400017ca507749893000188d4000063c4000098d300024be344698061008480a100882c030000418200442c0500004182003c63c30000a08500047c8407344be3719d607d00004bd9918580dd00006064000030a1007090c10070306100744bd9917980a100744800000838a0ffff60a60000810100806283000063c500003094000490d3000c62670000610600004bfff1f14bd5c28d"
+    },
+    {
+      "address": "004a8ae0",
+      "bytes": 128,
+      "file_offset": 4819680,
+      "sha256": "cbeefd3aff2a5ead9ddfb1e37a38854c24d209a56ee7db9cddbbc7a53ac2ba20",
+      "hex": "418200286085000063c30000308104c8a0c50004b0c104c880a5000890a104cc4bdfe1016078000030610488632400004bdfac658061048c2c1f00003083001441820018fc9ef8002c1b00004182000c2f1d000040860010632300004bdfe0c54800002c2c980000419a0008408600143083001c632300004bdfe0a948000010"
+    },
+    {
+      "address": "007e3760",
+      "bytes": 136,
+      "file_offset": 8206176,
+      "sha256": "989846469d589695ec58c066e5de2b289a0dadf71c0d278d696e6ca27e843fbd",
+      "hex": "63a30000388000104bf877ad3b4000004babf3152c030000418200d0386000044bac4901607b00003321007c4babf1a560640000632300004babffdd2c1b0000418200a88321007c2c1900004182009c806100802c03000041820090a33900de7f3907342c19ffff41820080809b00006363000080840008808400007c8903a64e9e042163240000"
+    },
+    {
+      "address": "00787330",
+      "bytes": 136,
+      "file_offset": 7828272,
+      "sha256": "c7d3e98f67a9860685c5e9623aa958e613621bfd1e7539eb2324bb2cff322a6b",
+      "hex": "e87026b82c2300004182002463c300004b91eee16065000063c3000030d026b8388000004bcf7079607f000033c102304bb1b5d16064000063c300004bb1c40983c102302c1f000080a10234418201c42c1e0000418201bc2c050000418201b4807026c880bf00307c0328004182002490b026c8484bf51166b52000809026c87c6418107c630034"
+    },
+    {
+      "address": "0046ebf0",
+      "bytes": 112,
+      "file_offset": 4582384,
+      "sha256": "8726b924cd7e4968a828e9c987fa51a00f91468e8fe759119253135c30b072eb",
+      "hex": "a11900128898000e7d0707347c8407742c87ffff2c04ffff4c4233824182004063490000792417647d5b2014794a0020888a00f07c8407742c04ffff40820010992a00f0b10a00f248000014312900017d2907742c0900064180ffcc30c6000133390002331800012c0600034180ff94",
+      "verification": "28 words equal retained canonical source006 export; no new project-memory sampling claim"
+    }
+  ],
+  "id": "featurecolor-native-context-spans412",
+  "read_only_refs": [
+    {
+      "mode": "refs",
+      "program": "EBOOT.elf",
+      "executable_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+      "language": "PowerPC:BE:64:A2ALT-32addr",
+      "function_count": 49611,
+      "policy": "read-only query; no program mutation APIs"
+    },
+    {
+      "requested": "002a3774",
+      "references": [
+        {
+          "from": "004a8b10",
+          "type": "UNCONDITIONAL_CALL"
+        },
+        {
+          "from": "0046f4e8",
+          "type": "UNCONDITIONAL_CALL",
+          "function": "FUN_0046f4bc"
+        },
+        {
+          "from": "007e3798",
+          "type": "UNCONDITIONAL_CALL"
+        },
+        {
+          "from": "0078736c",
+          "type": "UNCONDITIONAL_CALL"
+        }
+      ],
+      "truncated": false
+    },
+    {
+      "requested": "0046e780",
+      "references": [
+        {
+          "from": "0046f590",
+          "type": "UNCONDITIONAL_CALL",
+          "function": "FUN_0046f4bc"
+        }
+      ],
+      "truncated": false
+    }
+  ],
+  "project_words_independently_equal_canonical": 229,
+  "project_program_sha256": "e7f100b38bbaf6c23f71b390fdb103d31b427187c38dcfbd47e09c94c4a44206",
+  "canonical_relation_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "query_policy": "Existing Ghidra12.0.4 project, readOnly/noanalysis; no function creation/program save. Three other accessor callsites have no existing containing function; only bounded raw callsite instructions are used."
+}

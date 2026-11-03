@@ -1,0 +1,109 @@
+{
+  "id": "infrastructure.resume_handoff337",
+  "created_utc": "2026-11-01T02:56:20.785893+00:00",
+  "accepted_checkpoint": 337,
+  "root_review_statuses": {
+    "verified-causal": 154,
+    "verified-observational": 151,
+    "inconclusive": 32
+  },
+  "effective_review_statuses": {
+    "verified-causal": 154,
+    "verified-observational": 150,
+    "inconclusive": 32
+  },
+  "priorities": "infrastructure/next-consumer-priorities-337.json",
+  "runtime_and_lease_authority": "../resume-handoff-current.json",
+  "new_reviewed_results": [
+    {
+      "root_review": 332,
+      "review_id": "root-results-character-key019",
+      "status": "verified-observational",
+      "case_ids": [
+        "presentation::ActivityScoreboardPlayer.CharacterKey"
+      ],
+      "covered_source_ids": [
+        "sym_3bddfa3330418bfa8850f3ed"
+      ],
+      "effective": true,
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-337.jsonl#line332"
+    },
+    {
+      "root_review": 333,
+      "review_id": "root-api-single-equip001",
+      "status": "verified-observational",
+      "case_ids": [
+        "equipment::eqenum_6775191100e3ebb82711"
+      ],
+      "covered_source_ids": [],
+      "effective": true,
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-337.jsonl#line333"
+    },
+    {
+      "root_review": 334,
+      "review_id": "root-announcement-template020",
+      "status": "verified-observational",
+      "case_ids": [
+        "presentation::AnnouncementStatus.Template"
+      ],
+      "covered_source_ids": [
+        "sym_f56742c2d45c4adfaa2f2412"
+      ],
+      "effective": true,
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-337.jsonl#line334"
+    },
+    {
+      "root_review": 335,
+      "review_id": "root-haircolor1-render-stage045",
+      "status": "verified-observational",
+      "case_ids": [
+        "identity::identity.appearance.HairColor[1]"
+      ],
+      "covered_source_ids": [
+        "sym_bb25ac508ef8024caa4f3c2b"
+      ],
+      "effective": true,
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-337.jsonl#line335"
+    },
+    {
+      "root_review": 336,
+      "review_id": "root-results-reward-state021",
+      "status": "verified-observational",
+      "case_ids": [
+        "presentation::missionRewardItem.State"
+      ],
+      "covered_source_ids": [
+        "sym_e6906120742fc8fe994f4672"
+      ],
+      "effective": true,
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-337.jsonl#line336"
+    },
+    {
+      "root_review": 337,
+      "review_id": "root-arrangement-producer001",
+      "status": "verified-observational",
+      "case_ids": [
+        "equipment::sym_5532dba3d31f795521876a39",
+        "equipment::sym_dbe4336a4e5faea155d845b2"
+      ],
+      "covered_source_ids": [
+        "sym_5532dba3d31f795521876a39",
+        "sym_dbe4336a4e5faea155d845b2"
+      ],
+      "effective": true,
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-337.jsonl#line337"
+    }
+  ],
+  "limits": [
+    "Scoped names only; broader behaviors and inconclusive contexts remain separate.",
+    "117/338 register positives and408/8599 strict primary Go IDs are separate units, not completion percentages. This batch refines some already-positive source IDs without adding register IDs.",
+    "Review311 stays superseded history;314Account and316OnlineID separate, Session source support does not acquire a native visual pass.",
+    "332 CharacterKey is exact same-row identity association;334 Template is one observed selector;336 reward.State is a held embedded snapshot with optional-r18 path unsampled. No State pixel causality, all keys/templates or child/Kind inheritance.",
+    "333 single EquipItem is the actual ordinary web button and authenticated API, with item payload restored except UpdatedAt; native delivery remains separate.",
+    "335 HairColor1 qualifies the bounded render-stage contribution; the prior ordinary final-display inconclusive result remains actionable, without Hair0/Hair2 alias or universal final-pixel claims.",
+    "337 Arrangements/ClassHash0 reuse original79/102 joint ship/emote endpoints and12complete offline writer decodes. Scalar fallback and ItemSubType metadata remain source-only; no nonzero classes, ChannelHash recolor or198causality transfer.",
+    "Two synthetic inventory/lost_items wrappers have source-only current storage/API alias contracts, visual statuses held and no invented AST IDs. Generic input capability and distinct native/policy paths remain separate.",
+    "Existing failures, source namespaces, quantization/refresh/restoration limits and broader collectible parent stay held. ENV048 live work is pending, with no assumed cinematic Phase/Revision acceptance.",
+    "Post-frozen0196/source naming provenance stays separate; no source/case census expansion, media rehash, full-Go discovery or full-Go CI claim."
+  ]
+}

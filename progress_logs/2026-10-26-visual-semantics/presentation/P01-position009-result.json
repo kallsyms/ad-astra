@@ -1,0 +1,339 @@
+{
+  "case_id": "P01-short-position-009",
+  "status": "inconclusive_no_qualified_coordinate_marker",
+  "semantic_ids": [
+    "ObjectiveWaypoint.Position",
+    "ObjectiveWaypoint.MapBubble"
+  ],
+  "ast_ids": [
+    "sym_f0d9dcf0ed04c2f6762af959",
+    "sym_ef05b08b4df872d7f652aa51"
+  ],
+  "session": "activity-1c9982e6-8b9b-468d-a244-8d5c6d61bb15",
+  "current": {
+    "Ordinal": 56,
+    "Hash": 782826392,
+    "Index": 56,
+    "Kind": 1,
+    "Mode": 0
+  },
+  "epoch": 0,
+  "qualification": "original opening F32 changed waypoint0 Kind9\u21923 and Target1200a031:44:42\u2192null; ShowTimer=false fixed; this was eligibility setup, not a one-field semantic test",
+  "visible_result": "No world marker was visible in qualification or X/Y/Z/MapBubble contrasts; original Kind9/Target restoration returned the white diamond. No coordinate or bubble effect is inferred.",
+  "contrasts": {
+    "X": "+50",
+    "Y": "+50",
+    "Z": "+25",
+    "MapBubble": "7\u21928"
+  },
+  "actual_native": {
+    "file": "presentation/P01-position009-actual-native-deltas.json",
+    "sha256": "a5f53c8eea9f93ef3538ecbc3e4db98b30d23501bbe4261bc62e63a096ff3d9e",
+    "qualified_restores_byte_identical": true,
+    "decoded": [
+      {
+        "case_id": "P01-short-position-009-qualification",
+        "frame": 437,
+        "position_ieee754_big_endian": [
+          -83.91325378417969,
+          -651.8060913085938,
+          8.775662422180176
+        ],
+        "native_differences": [],
+        "retained_encode_matches_actual": true
+      },
+      {
+        "case_id": "P01-short-position-009-BX",
+        "frame": 448,
+        "position_ieee754_big_endian": [
+          -33.91324996948242,
+          -651.8060913085938,
+          8.775662422180176
+        ],
+        "native_differences": [
+          {
+            "path": "$[8].value[0][0].value[4].value",
+            "before": 60242981717689209367955269917,
+            "after": 60049343828624006548690856221
+          }
+        ],
+        "retained_encode_matches_actual": true
+      },
+      {
+        "case_id": "P01-short-position-009-AafterX",
+        "frame": 463,
+        "position_ieee754_big_endian": [
+          -83.91325378417969,
+          -651.8060913085938,
+          8.775662422180176
+        ],
+        "native_differences": [],
+        "retained_encode_matches_actual": true
+      },
+      {
+        "case_id": "P01-short-position-009-BY",
+        "frame": 472,
+        "position_ieee754_big_endian": [
+          -83.91325378417969,
+          -601.8060913085938,
+          8.775662422180176
+        ],
+        "native_differences": [
+          {
+            "path": "$[8].value[0][0].value[4].value",
+            "before": 60242981717689209367955269917,
+            "after": 60242981717685690930746386717
+          }
+        ],
+        "retained_encode_matches_actual": true
+      },
+      {
+        "case_id": "P01-short-position-009-AafterY",
+        "frame": 483,
+        "position_ieee754_big_endian": [
+          -83.91325378417969,
+          -651.8060913085938,
+          8.775662422180176
+        ],
+        "native_differences": [],
+        "retained_encode_matches_actual": true
+      },
+      {
+        "case_id": "P01-short-position-009-BZ",
+        "frame": 490,
+        "position_ieee754_big_endian": [
+          -83.91325378417969,
+          -651.8060913085938,
+          33.77566146850586
+        ],
+        "native_differences": [
+          {
+            "path": "$[8].value[0][0].value[4].value",
+            "before": 60242981717689209367955269917,
+            "after": 60242981717689209367971699271
+          }
+        ],
+        "retained_encode_matches_actual": true
+      },
+      {
+        "case_id": "P01-short-position-009-AafterZ",
+        "frame": 501,
+        "position_ieee754_big_endian": [
+          -83.91325378417969,
+          -651.8060913085938,
+          8.775662422180176
+        ],
+        "native_differences": [],
+        "retained_encode_matches_actual": true
+      },
+      {
+        "case_id": "P01-short-position-009-BMapBubble",
+        "frame": 511,
+        "position_ieee754_big_endian": [
+          -83.91325378417969,
+          -651.8060913085938,
+          8.775662422180176
+        ],
+        "native_differences": [
+          {
+            "path": "$[8].value[0][0].value[3].value",
+            "before": 2147483655,
+            "after": 2147483656
+          }
+        ],
+        "retained_encode_matches_actual": true
+      },
+      {
+        "case_id": "P01-short-position-009-AafterMapBubble",
+        "frame": 518,
+        "position_ieee754_big_endian": [
+          -83.91325378417969,
+          -651.8060913085938,
+          8.775662422180176
+        ],
+        "native_differences": [],
+        "retained_encode_matches_actual": true
+      },
+      {
+        "case_id": "P01-short-position-009-original-restore",
+        "frame": 528,
+        "position_ieee754_big_endian": [
+          -83.91325378417969,
+          -651.8060913085938,
+          8.775662422180176
+        ],
+        "native_differences": [
+          {
+            "path": "$[4].present",
+            "before": true,
+            "after": false
+          },
+          {
+            "path": "$[4].value",
+            "before": 0,
+            "after": null
+          },
+          {
+            "path": "$[8].value[0][0].value[0].value",
+            "before": 4,
+            "after": 10
+          },
+          {
+            "path": "$[8].value[0][0].value[5].value[0].value",
+            "before": 2166136261,
+            "after": 302030897
+          },
+          {
+            "path": "$[8].value[0][0].value[5].value[1].value",
+            "before": 0,
+            "after": 45
+          },
+          {
+            "path": "$[8].value[0][0].value[5].value[2].value",
+            "before": 32767,
+            "after": 32810
+          }
+        ],
+        "retained_encode_matches_actual": false
+      }
+    ],
+    "original_restore_receipt_limit": "Final actual command omits optional ShowTimer; reconstructed retained state includes preserved false. Its reconstructed committed_record differs from actual command, as expected for preserve semantics; original S05 is used, no whole-state restoration claim."
+  },
+  "movement": {
+    "walk_metres": 1.145547404544078,
+    "jump_height_metres": 1.3838958740234375,
+    "owner_uuid_stable": true
+  },
+  "original_media_host": "epyc2",
+  "original_media_root": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client",
+  "captures": [
+    {
+      "kind": "capture",
+      "time_unix": 1793071599.7892685,
+      "case_id": "P01-short-position-009-movement",
+      "stage": "settled",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P01-short-position-009-movement.settled.png",
+      "sha256": "2f8c39384626c4c1f3a8b4c4e3bd36cb9e501a899e059d82181495e6fd6acdd1",
+      "capture_started_unix": 1793071598.4408402,
+      "file_completion_unix": 1793071599.7017062,
+      "visual_status": "pending_offline_review"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793071604.1745756,
+      "case_id": "P01-short-position-009",
+      "stage": "qualification-A",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P01-short-position-009.qualification-A.png",
+      "sha256": "fe2a3604d19596e3f583e9b13bf6364192ddc196bbf203987834dd29ee3f9cff",
+      "capture_started_unix": 1793071602.8432858,
+      "file_completion_unix": 1793071604.089678,
+      "visual_status": "pending_offline_review"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793071607.8375359,
+      "case_id": "P01-short-position-009-BX",
+      "stage": "changed",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P01-short-position-009-BX.changed.png",
+      "sha256": "875d9c4e5bcbe63fce2c4d93ba1c933bab8f8517a28caeb488891c0f1aa3dcd5",
+      "capture_started_unix": 1793071606.476189,
+      "file_completion_unix": 1793071607.7376547,
+      "visual_status": "pending_offline_review"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793071611.376201,
+      "case_id": "P01-short-position-009-AafterX",
+      "stage": "restored",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P01-short-position-009-AafterX.restored.png",
+      "sha256": "349de42416448cd72a685f39429eb565c45e8966ee9b4f8a4c79dfa310e1235a",
+      "capture_started_unix": 1793071610.0241773,
+      "file_completion_unix": 1793071611.269632,
+      "visual_status": "pending_offline_review"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793071614.9953144,
+      "case_id": "P01-short-position-009-BY",
+      "stage": "changed",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P01-short-position-009-BY.changed.png",
+      "sha256": "2d4d6e65aa3ef1287bd474f7fadbb7a20895f906b8971d5782d639cfbf826322",
+      "capture_started_unix": 1793071613.5312622,
+      "file_completion_unix": 1793071614.8656092,
+      "visual_status": "pending_offline_review"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793071618.5887337,
+      "case_id": "P01-short-position-009-AafterY",
+      "stage": "restored",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P01-short-position-009-AafterY.restored.png",
+      "sha256": "49ba8eba7509f1561df8bf527a809dbef3dd2f80f94e53552fe5f4d6b3617767",
+      "capture_started_unix": 1793071617.2837796,
+      "file_completion_unix": 1793071618.5135858,
+      "visual_status": "pending_offline_review"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793071622.170515,
+      "case_id": "P01-short-position-009-BZ",
+      "stage": "changed",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P01-short-position-009-BZ.changed.png",
+      "sha256": "76364f541e3c69c8b82ef191272e80935f0c7aa3a6a37b040d5cab58941b4087",
+      "capture_started_unix": 1793071620.7596223,
+      "file_completion_unix": 1793071622.077563,
+      "visual_status": "pending_offline_review"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793071625.6362727,
+      "case_id": "P01-short-position-009-AafterZ",
+      "stage": "restored",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P01-short-position-009-AafterZ.restored.png",
+      "sha256": "4948f5296df555551f32c93b0495b2960550c33bd293a2a8b0c5ac5eefe0d3d2",
+      "capture_started_unix": 1793071624.33273,
+      "file_completion_unix": 1793071625.5535407,
+      "visual_status": "pending_offline_review"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793071629.1687489,
+      "case_id": "P01-short-position-009-BMapBubble",
+      "stage": "changed",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P01-short-position-009-BMapBubble.changed.png",
+      "sha256": "d620e9a922f87716108ef3febfa520a6aaab3fd3167b952714b4f91ecc984e98",
+      "capture_started_unix": 1793071627.8063557,
+      "file_completion_unix": 1793071629.0855181,
+      "visual_status": "pending_offline_review"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793071632.614105,
+      "case_id": "P01-short-position-009-AafterMapBubble",
+      "stage": "restored",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P01-short-position-009-AafterMapBubble.restored.png",
+      "sha256": "b5b4babba1f9cc53eff8d6ff881170d7ae8a8289062665edaf34df61e340e4de",
+      "capture_started_unix": 1793071631.3312721,
+      "file_completion_unix": 1793071632.5294962,
+      "visual_status": "pending_offline_review"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793071636.0623577,
+      "case_id": "P01-short-position-009",
+      "stage": "original-restored",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P01-short-position-009.original-restored.png",
+      "sha256": "01598efc8fcf0e5de40d02548d1c2a9a738f712a7c302b99c9c6e5991edf281f",
+      "capture_started_unix": 1793071634.765459,
+      "file_completion_unix": 1793071635.973474,
+      "visual_status": "pending_offline_review"
+    }
+  ],
+  "provenance": [
+    "presentation/P01-position009-batch.jsonl",
+    "presentation/P01-position009-receipts.jsonl",
+    "presentation/next-short-batch.py.tmpl"
+  ],
+  "teardown": "owned client/server stopped by finally; no other lane touched",
+  "next": "no repeated unnamed-kind enumeration; authored coordinate-area consumer must be source-qualified before another coordinate trial"
+}

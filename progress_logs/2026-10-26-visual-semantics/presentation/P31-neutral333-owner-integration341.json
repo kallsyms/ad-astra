@@ -1,0 +1,36 @@
+{
+  "id": "P31-neutral333-owner-integration341",
+  "created_unix": 1793551626.342487,
+  "inventory_path": "presentation/inventory.json",
+  "before_sha256": "b18501ea419123dc9f15c4edede5529960ae4276fc865af5ab29508fa344925f",
+  "after_sha256": "c6fb68fa129cd2f12b5910609fdf6846bc35da215861c6d1df59e7a0ce950bf7",
+  "only_fields_changed": [
+    100,
+    101,
+    102
+  ],
+  "only_enum_values_changed": [
+    171,
+    172
+  ],
+  "review_ids": [
+    "root-director-neutral333-100",
+    "root-director-neutral333-101",
+    "root-director-neutral333-102"
+  ],
+  "scope": "Accepted neutral current names and legacy JSON compatibility; fields100/101 unknown raw semantics,102 supporting-wire-presence. Frozen IDs/sourceIDs, dynamic not_run and complete prior row assessments retained. Manual171/172 current-name metadata only.",
+  "evidence": [
+    "presentation/P31-peer-setup-neutral-names333.json",
+    "presentation/P31-peer-setup-neutral-patch339.json",
+    "presentation/P31-peer-setup-neutral-validation340.json",
+    "identity/director-carriers-neutral-review069.json"
+  ],
+  "deep_checks": {
+    "all_other_rows_and_sections_equal": true,
+    "selected_dynamic_status_unchanged": true,
+    "selected_frozen_ids_and_ast_ids_unchanged": true,
+    "prior_rows_preserved_in_full": true
+  },
+  "new_experiments": 0,
+  "native_or_visual_grade_added": false
+}

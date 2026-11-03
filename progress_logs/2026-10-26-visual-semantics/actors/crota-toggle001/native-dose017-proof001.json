@@ -1,0 +1,68 @@
+{
+  "status": "predeclared_native_dose_comparison",
+  "approval": "root approved150s/33heavy rounds/120primary ticks with native elapsed and pacing within10%, ammo within1round; no game-clock change",
+  "successful008": {
+    "ticks": 488,
+    "wall_seconds": 20.916582345962524,
+    "average_hz": 23.330770391,
+    "heavy_start": 49,
+    "heavy_after": 16,
+    "heavy_rounds": 33,
+    "heavy_wall_seconds": 7,
+    "primary_wall_seconds": 4,
+    "primary_final_ammo": "not retained; no claim",
+    "clock_precision": "older row brackets; not precise tick read times"
+  },
+  "performance005k": {
+    "ticks": 38,
+    "first_read": [
+      1793503051.2412224,
+      1793503051.2412927
+    ],
+    "second_read": [
+      1793503053.1861038,
+      1793503053.1861713
+    ],
+    "lower_hz": 19.537788253488387,
+    "upper_hz": 19.53917266724604,
+    "classification": "old20Hz heuristic refusal, zero field actions; no Toggle result"
+  },
+  "load": {
+    "non_zombie_rpcs3": 1,
+    "zombie_rpcs3": 22,
+    "rpcs3_rss_kib": 4739384,
+    "rpcs3_cpu_percent": 805,
+    "gpu_busy_percent": 100,
+    "vram_used_bytes": 32330612736,
+    "vram_total_bytes": 34208743424,
+    "cause": "unproven; no additional active RPCS3/recorder/reader at inspection"
+  },
+  "control": {
+    "heavy_rounds": 33,
+    "heavy_wall_cap": 12,
+    "primary_ticks": 120,
+    "primary_wall_cap": 8,
+    "primary_scope": "disclosed conservative four native seconds, not inferred008 dose",
+    "whole_wall_cap": 150,
+    "native_elapsed_relative_tolerance": 0.1,
+    "pacing_relative_tolerance": 0.1,
+    "ammo_tolerance_rounds": 1,
+    "required_before_B": "freshA bothShield0 with bothBody1; same guarded clock/source/owner/floor and actual weapon bindings",
+    "cleanup": "single guarded restore on known failure after acknowledgedfalse; no retries for uncertain publication/source loss"
+  },
+  "actual_image_tests": {
+    "path": "native-dose017-actual-image-tests.json",
+    "count": 30,
+    "result": "PASS"
+  },
+  "source_files": {
+    "run_toggle017.py": "9ae40a3c7d0cf286b1daec57982fb348592ec00ff31f45394ad0c20ced2b8216",
+    "compare_when_ready004.py": "9fde0bc8e3d6c4348fd2813e29e8cdd9442f5545e627c230307fb150fc50087b",
+    "read_crota_toggle004.py": "d17215ed356d411c0ace827538097f85a598c0b5d66ce284a032fc540b4ef1ab",
+    "clock_window002.py": "8c65b55dc954311fc37e5a88563e1bc38f3937d6df5904265aee1e66112d42ee",
+    "dose_contract001.py": "70b19f206ff0b6042cc230fb81cefde918a0ba1552beec6a65cf762f343b374f",
+    "fire_sequence005.py": "9a67be360f21f5a9dede31988d13e9ac6a4b5c71d766cde98891421661bc4f13",
+    "aim_fire009.py": "1f1cc028aa40e0fc2d3a46d7f39deb22a68d5408e443c09cfb5579769499a6dd"
+  },
+  "live_result": "pending; no field treatment at declaration"
+}

@@ -1,0 +1,33 @@
+{
+  "started": 1793483027.2805877,
+  "source": "/tmp/d1-general-vault-take001/combined-private-source004",
+  "args": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-item-state-flags001/final003/overlay003.json",
+    "-parallel=1",
+    "-count=1",
+    "-timeout=120s",
+    "-v",
+    "-run",
+    "Test(APIItemFlags|APIItemTracked|APITransferAtomicity|ParseNativeItemStateFlags|NativeItemStateFlags|TrackedProjection|APIInventory|NativeGeneralVault|NativeSpecialVault)",
+    "./v2/internal/db",
+    "./v2/internal/bap"
+  ],
+  "overlay_sha256": "170cd8f43f8c8bccc0dca1744a637fd31a65822b5f418a2a33712d29b77870ae",
+  "inputs": {
+    "production_inputs": 2527,
+    "overlay_inputs": 25,
+    "mismatched": [],
+    "privateHTTPdelta": "equipment/categories001/private-http-adapter004.json",
+    "production_manifest_sha256": "f7a3b917174cdb586fe8e41369bea510361d7c5e2f254587f5f1a57989a09cfd"
+  },
+  "exit_code": 0,
+  "finished": 1793483075.6583452,
+  "passed_top": 16,
+  "passed_with_subtests": 50,
+  "failures": []
+}

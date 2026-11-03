@@ -1,0 +1,74 @@
+{
+  "results": [
+    {
+      "name": "focused007",
+      "command": [
+        "go",
+        "test",
+        "-p=2",
+        "./v2/internal/bap",
+        "-run",
+        "^TestSquadPlacement",
+        "-count=1",
+        "-json",
+        "-timeout",
+        "5m"
+      ],
+      "start_unix": 1793611727.1331177,
+      "end_unix": 1793611780.5662181,
+      "exit": 0,
+      "log_sha256": "08468f3b87d776d9159d8310fd5a459823cfadda2f2f9d825462b2b24d480511"
+    },
+    {
+      "name": "race007",
+      "command": [
+        "go",
+        "test",
+        "-p=2",
+        "-race",
+        "./v2/internal/bap",
+        "-run",
+        "^TestSquadPlacement",
+        "-count=1",
+        "-json",
+        "-timeout",
+        "5m"
+      ],
+      "start_unix": 1793611780.5681374,
+      "end_unix": 1793611880.1916413,
+      "exit": 0,
+      "log_sha256": "bae24aef5227a395cc4edb38315c8b777eb88b14256c8bceb62e9f8a21f0a30c"
+    },
+    {
+      "name": "staticcheck007",
+      "command": [
+        "go",
+        "run",
+        "-p=2",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./..."
+      ],
+      "start_unix": 1793611880.192819,
+      "end_unix": 1793611993.4206505,
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "build007",
+      "command": [
+        "go",
+        "build",
+        "-p=2",
+        "-o",
+        "/tmp/d1-squad-placement-seed004/server007",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "start_unix": 1793611993.421418,
+      "end_unix": 1793611995.6739395,
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_digest": "93a45b6284c819aabe1b540bbd3c5d9ec33635aa1bd9cf89b320dbb7ce4c3853",
+  "input_sha256": "ff84e6442768288603769208e26a4721608f29fe0573422b22faadf065c1ab89"
+}

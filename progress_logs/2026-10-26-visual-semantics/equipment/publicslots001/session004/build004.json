@@ -1,0 +1,56 @@
+{
+  "source": "/home/nickgregory/d1-visual-semantics-20261026/equipment/publicslots001/source-session004",
+  "checks": [
+    {
+      "name": "fixed-scope",
+      "command": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "^TestRemotePublicSlots",
+        "-count=1"
+      ],
+      "returncode": 0,
+      "seconds": 51.99287438392639,
+      "log_sha256": "dd837bb3291840661b7a5bd336ca0d48cffc5679fe9670669d311c8fe6c24a45"
+    },
+    {
+      "name": "existing-peer-tower",
+      "command": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "./v2/internal/bap",
+        "-run",
+        "Test(PublicPeer|PublicJoin|Fireteam|SharedTower)",
+        "-count=1"
+      ],
+      "returncode": 0,
+      "seconds": 5.763348817825317,
+      "log_sha256": "6f488240c9c316d4b9616fe2a728f0710e12c5854de8ca438d54e1557ba1b3db"
+    },
+    {
+      "name": "build",
+      "command": [
+        "go",
+        "build",
+        "-p",
+        "2",
+        "-o",
+        "/home/nickgregory/d1-visual-semantics-20261026/equipment/publicslots001/server/bin/d1-v2-server-session004",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "returncode": 0,
+      "seconds": 16.93439817428589,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "no_runtime_started": true,
+  "appledouble_files": 0,
+  "frozen_base_source": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "binary_sha256": "3ef6a00128ceb3b63cd9848d832bcc8dcc87575f744c1bc234cfdd310d470f8c"
+}

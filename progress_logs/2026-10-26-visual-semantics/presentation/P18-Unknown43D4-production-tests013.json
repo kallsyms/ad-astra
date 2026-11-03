@@ -1,0 +1,205 @@
+{
+  "id": "P18-Unknown43D4-production-tests013",
+  "status": "passed",
+  "command": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-presentation-unknown43d4-rename001/overlay013.json",
+    "-count=1",
+    "-run",
+    "^(TestActivityScoreboard|TestScoreboard|TestSelectedAccount(AdmissionInitializesOnlyOwnedGlobalSensors|SensorAdmissionRetainsResumedScoreboard)|TestSharedTower|TestWorldPlayerRefreshPreservesOmittedScoreboardValues|TestTowerPlayerDeltaPreservesControllerState|TestTowerAdmissionUsesOwnedPlayersWithoutCaptureFiles)",
+    "-json",
+    "./v2/internal/bap"
+  ],
+  "cwd": "/home/nickgregory/d1-env-cinematic-revision048-migration",
+  "GOMAXPROCS": 2,
+  "package_parallelism": 2,
+  "started": 1793510999.3932087,
+  "finished": 1793511047.324602,
+  "exit_code": 0,
+  "overlay_sha256": "abc31bf976ed0c0773b06f7571ecd73d6a186a77aec4bf1cd15e43ef1c76bb52",
+  "effective_inputs": [
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/activity_admission.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/activity_admission.go",
+      "sha256": "73e57d6c7651c677ac8782e655952b123c1dfac34e41c5f7e927da5fab1c14cc"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/activity_scoreboard.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/activity_scoreboard.go",
+      "sha256": "97ed68b8480b72fe70cf8c396c94db11943a4382b0a20bc87ce87c5397af41f8"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/activity_scoreboard_unknown43d4_test.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/activity_scoreboard_unknown43d4_test.go",
+      "sha256": "781b5acc2dbfb0497c85c7ff228fcb8eb4de4c79c4f8f8fb1877c650bcbec82f"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/actor_named_arguments.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/actor_named_arguments.go",
+      "sha256": "5e8db3682ef610a6b8c20e099e2c99bc5e4d17c399cadf29721f108427ca2c09"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/actor_named_arguments_test.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/actor_named_arguments_test.go",
+      "sha256": "ae4ad34ff29e4c1fe419195e7cc9f91c1ce6b991d1c6343ebf45c2579c20dd3c"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/actor_route_parameter_test.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/actor_route_parameter_test.go",
+      "sha256": "dc6d4a1256787beb3babafb125c651c20b44def7beeedba56b397ee1c3d3457d"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/actor_sensor_state.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/actor_sensor_state.go",
+      "sha256": "4cd7501f3c7b9ed325e07faf02366a82d8e89eb2e070678cbe551c0d8ccde483"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/authored_strike_capture.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/authored_strike_capture.go",
+      "sha256": "e05081f0a682a6855a2cd5bde8729da1493047d4c1143a035e665f7a25fb26cd"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/blighted_chalice_population.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/blighted_chalice_population.go",
+      "sha256": "899fe81d0042b7ea4290ab2e8b073faecfbe9f80d38bb45b4f006064221d56af"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/crotas_end_council_test.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/crotas_end_council_test.go",
+      "sha256": "68c1ad36df42249bc3bc4c9bc3aa362c28a85ac475bd80123d8ac89319e33310"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/devils_lair_effect_commands.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/devils_lair_effect_commands.go",
+      "sha256": "14658b678a138d7a0f68baca85c2039d7bf7c8c6c45d0a01a8e05294fc75385c"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/devils_lair_generation_test.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/devils_lair_generation_test.go",
+      "sha256": "1e19fb75836a671f591c3555401b8bbf45eb9018bd89f78ff2bc5a0ea02d185d"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/exclusion_zone_transport.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/exclusion_zone_transport.go",
+      "sha256": "1567d2713cc657acf173da5e7b673be657071f1102ba86392b0180d052bf468f"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/fallen_saber_population.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/fallen_saber_population.go",
+      "sha256": "9f52b47cfe3977f45f1a50428dc86e1653eb86af4e648fb12e2072dcd7a36146"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/guardian_effect_commands.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/guardian_effect_commands.go",
+      "sha256": "8588e158e956b12e8468cabf8052d4dcdf7b5b1885350a409a16541ca069c42b"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/guardian_scene_commands.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/guardian_scene_commands.go",
+      "sha256": "f3152a50b0c4fe91cf0cce6f84102d2df6098fac3e4a0a4989ddedb16ba263de"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/loot_pickup.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/loot_pickup.go",
+      "sha256": "7485295ba12a004dea053570955f7cd0191923491325581c227ed4a50c0e4674"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/object_capture_sense.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/object_capture_sense.go",
+      "sha256": "3b790549cb05f4060a50737e720aaa9559603f4f8673ae8c5c71fc3102e5a0ee"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/public_events_capture_test.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/public_events_capture_test.go",
+      "sha256": "00b36ebe7b7c7b6b06b67c0a095365f171f90292d665c62568afa0ddf643f376"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/resource_state.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/resource_state.go",
+      "sha256": "88f946d96f828b04144fb4fa88f23c64c523045f52ce00dfce186c2335ac1c91"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/selected_account_sensor_admission_test.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/selected_account_sensor_admission_test.go",
+      "sha256": "cc0d0210b7afaf1c42dd478211adc357f4e9fc967bd5ddc8e3d0d040e947bf11"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/story_effect_commands.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/story_effect_commands.go",
+      "sha256": "7459c54c3892f200d8acc1ecbdfd09efc9a20f7a58f66cec0f7f3b5244aa4896"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/testdata/actor-route-parameter-native.json",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/testdata/actor-route-parameter-native.json",
+      "sha256": "be6e463eca91e33cd3dbcdd13b3bcbb3abad7e625794517b4c35d090cf0617be"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/tower_admission_test.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/tower_admission_test.go",
+      "sha256": "0a785c67eae40c9e0dc56e611b9e9e593896537990f3c2834f5e78a71946b271"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/tower_players_test.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/tower_players_test.go",
+      "sha256": "942d042c7e3039aac34c657fbe8232d5662b92781b496ebb8d9c09c44142274c"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/bap/tower_shared_lifecycle_test.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/bap/tower_shared_lifecycle_test.go",
+      "sha256": "93b6bdacb6dc482fd8ed36127a421ea04b93a74e90c7c30e5ebff537ec8f6f6c"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/db/reference_order.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/db/reference_order.go",
+      "sha256": "3bd7a8bc6e4d751d0d68dc1658fbcb65f4003e706765ad4fc91e8a6cdbe448ca"
+    },
+    {
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/v2/internal/db/store.go",
+      "selected": "/tmp/d1-presentation-unknown43d4-rename001/current/v2/internal/db/store.go",
+      "sha256": "f37baad4618ac1d4fa3baa04b1496522e7256c05c9abdd5539e4d6b8ed57b490"
+    }
+  ],
+  "test_methods": [
+    "TestActivityScoreboardConfigurationKeyLegacyJSON",
+    "TestActivityScoreboardEntryNativeKeyBits",
+    "TestActivityScoreboardEntryDefinitionKeyLegacyJSON",
+    "TestActivityScoreboardUnknown43D4LegacyJSON",
+    "TestWorldPlayerRefreshPreservesOmittedScoreboardValues",
+    "TestSharedTowerRefreshUsesCurrentMembersAndSenses",
+    "TestSelectedAccountAdmissionInitializesOnlyOwnedGlobalSensors",
+    "TestSelectedAccountSensorAdmissionRetainsResumedScoreboard",
+    "TestTowerAdmissionUsesOwnedPlayersWithoutCaptureFiles",
+    "TestScoreboardPlayerProjectionPreservesOwnedStatistics",
+    "TestScoreboardTeamVectorsKeepAllEntries",
+    "TestSharedTowerGuestFirstC03SeparatesPublicDirectorAndFireteamAdmission",
+    "TestSharedTowerGuestAdmissionWaitCancelsAndRetires",
+    "TestSharedTowerPublicReservationRequiresHostWriteReceipt",
+    "TestSharedTowerChangeCharacterDrainsThenConsumesOwnedPurge",
+    "TestSharedTowerCharacterDepartureRejectsUnmatchedOrStalePurge",
+    "TestSharedTowerCharacterDepartureEndsAtActualCharacterSelection",
+    "TestSharedTowerCharacterDepartureAcceptsCapturedEmptyWithdrawal",
+    "TestSharedTowerCharacterDepartureRejectsChangedWithdrawalOwnerOrReferences",
+    "TestSharedTowerFailedLeaveRetainsRoomWithoutCompletedReceipt",
+    "TestSharedTowerHostAndGuestCrossingRetainOtherPlayers",
+    "TestSharedTowerCrossingWaitsForMatchingSourcePurge",
+    "TestSharedTowerFailedSceneWriteDoesNotCompleteInitialization",
+    "TestSharedTowerMapAuthorityFollowsResidentWithoutDuplicateSimulation",
+    "TestSharedTowerEntityEpochsAcrossInterleavedClaimsAndPurges",
+    "TestSharedTowerGroupOrbitPreservesEveryInvestmentStream",
+    "TestSharedTowerUnexpectedHostLossStillClosesUnreadyGeneration",
+    "TestSharedTowerInformationalRequestsRemainWithAdmittedOwner",
+    "TestSharedTowerPlayerBatchIsAtomicAndSupportsVariableRecords",
+    "TestTowerPlayerDeltaPreservesControllerState",
+    "TestSharedTowerGuestCommitInitializesOnlyItsFreshScene",
+    "TestSharedTowerJoinPublishesRoomStateAndDuplicateRetainsLifetime",
+    "TestSharedTowerOwnsTypedHostAdmissionBeyondSessionReplacement"
+  ],
+  "failed": [],
+  "stdout_sha256": "97222f2cecee89fef40356757c22e509b1f42721ad997c93432da8f06b3490be",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "limit": "Exact effective current production inputs; no private fixture initializer or runtime. Focused rename/admission/retention tests only."
+}

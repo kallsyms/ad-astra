@@ -1,0 +1,30 @@
+=== RUN   TestObjectSource275ActualSelectCharacterAndOwnBootstrapStable
+--- PASS: TestObjectSource275ActualSelectCharacterAndOwnBootstrapStable (0.30s)
+=== RUN   TestObjectSource275ActualAdmissionFreshLegsAndRestore
+2026/11/02 23:37:19 INFO mission instance created instance_id=crotas-end-ff6e336dc6e67f37943fd6d00d6791f7 owner=pair-leader/pair-leader:generated-destination:titan-light8
+--- PASS: TestObjectSource275ActualAdmissionFreshLegsAndRestore (1.76s)
+=== RUN   TestObjectSource275NormalRestartIsRequired
+2026/11/02 23:37:19 INFO mission instance created instance_id=crotas-end-4894b73248967733393893652414b3fd owner=pair-leader/pair-leader:generated-destination:titan-light8
+--- PASS: TestObjectSource275NormalRestartIsRequired (0.36s)
+=== RUN   TestObjectSource275RefusalsDoNotPublish
+=== RUN   TestObjectSource275RefusalsDoNotPublish/out-of-order
+2026/11/02 23:37:19 INFO mission instance created instance_id=crotas-end-12c4dadd740ba9e7c73930d48e17bc74 owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestObjectSource275RefusalsDoNotPublish/uncertain
+2026/11/02 23:37:19 INFO mission instance created instance_id=crotas-end-325f16539eb6d188bfd73e0519ec9c95 owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestObjectSource275RefusalsDoNotPublish/expired
+2026/11/02 23:37:20 INFO mission instance created instance_id=crotas-end-07827f11b9af7b417dccc8c42aad95e9 owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestObjectSource275RefusalsDoNotPublish/changed-glyph
+2026/11/02 23:37:20 INFO mission instance created instance_id=crotas-end-0694748ef82fed13f84d4e343896c92c owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestObjectSource275RefusalsDoNotPublish/foreign-host
+2026/11/02 23:37:20 INFO mission instance created instance_id=crotas-end-8018bce249ad77c2eafdfe6a4b483295 owner=pair-leader/pair-leader:generated-destination:titan-light8
+=== RUN   TestObjectSource275RefusalsDoNotPublish/different-source
+2026/11/02 23:37:20 INFO mission instance created instance_id=crotas-end-4f32c5f3ba8ea6ccd1ef13261c49107f owner=pair-leader/pair-leader:generated-destination:titan-light8
+--- PASS: TestObjectSource275RefusalsDoNotPublish (1.56s)
+    --- PASS: TestObjectSource275RefusalsDoNotPublish/out-of-order (0.25s)
+    --- PASS: TestObjectSource275RefusalsDoNotPublish/uncertain (0.25s)
+    --- PASS: TestObjectSource275RefusalsDoNotPublish/expired (0.25s)
+    --- PASS: TestObjectSource275RefusalsDoNotPublish/changed-glyph (0.25s)
+    --- PASS: TestObjectSource275RefusalsDoNotPublish/foreign-host (0.31s)
+    --- PASS: TestObjectSource275RefusalsDoNotPublish/different-source (0.25s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	4.422s

@@ -1,0 +1,59 @@
+{
+  "id": "combat-activity-role027-earned001",
+  "DB_path": "a3950x:/home/nickgregory/d1-scattered-pack-native1-20261014-native/metadata/native4-earned-four-shiplinks.sqlite",
+  "bytes": 48336896,
+  "sha256": "5ced4bb7b19a06a1fe44bf5e71906d9c45b09dacea136572f0ef440554fe3f46",
+  "read_only_immutable": true,
+  "integrity_FK_pass": true,
+  "hash_reread_after_read_equal": true,
+  "game_instance": {
+    "id": "venus-patrol-fb4004e4669d4ca4a10de966088bd23f",
+    "revision": 1,
+    "state_json": "{\"instance_id\":\"venus-patrol-fb4004e4669d4ca4a10de966088bd23f\",\"activity\":\"venus-patrol\",\"activity_hash\":2045385030,\"owner\":\"generated-destination/generated-destination:titan-light8\",\"script_hash\":\"\",\"revision\":1,\"state\":{\"phase\":\"active\"},\"seen\":{\"created\":true},\"pending\":null}",
+    "updated_at": "2026-10-15T06:03:47.487Z"
+  },
+  "allocation2": {
+    "character_id": "generated-destination:titan-light8",
+    "allocation_id": 2,
+    "instance_id": "venus-patrol-fb4004e4669d4ca4a10de966088bd23f",
+    "lifetime_id": "d29f598a987a5a12ef992ac66622501daae8a1dc3452617a06677b80e7d81238/df37e89673c64a6f/20",
+    "slot": 0,
+    "binding_json": "{\"allocation\":{\"slot\":0,\"raw_kind\":35893,\"quantity\":4,\"category\":5,\"source_serial\":1751315903,\"source_character\":2305843009514856136,\"allocation_id\":2},\"policy_id\":\"scattered-pack-shiplinks-vandal\",\"policy_version\":\"ps3-1.24-quest-progression-v1\",\"quest_key\":\"6f53ca7150de903c\",\"definition\":{\"raw_kind\":39118,\"public_hash\":661390093,\"name\":\"Scattered Pack\",\"objectives\":[{\"hash\":2309900462,\"target\":100,\"selector\":899}]},\"definition_version\":\"ps3-1.24-quest-progression-v1\",\"objective_hash\":2309900462,\"source_event_id\":\"combat/ambient/0000000000000001/fe0e329059035b84efb588dc955bc8ac280fff001e91ab44a4488adbc46f59bf/kill/6862f5bf\",\"source_payload_sha256\":\"b6815c563849a39f800f0b6f981365102ec41826f71fab957c8f9e5e2f90c9c1\"}",
+    "pickup_json": "{\"character_id\":\"generated-destination:titan-light8\",\"outcome\":\"loot-picked-up\",\"loot_updated\":true}"
+  },
+  "fact": {
+    "character_id": "generated-destination:titan-light8",
+    "event_id": "native-combat/abaa27584361249e81205f5f663facc4d5d13649b24fc3537da205082b1c8b35",
+    "request_json": "{\"account_id\":\"generated-destination\",\"character_id\":\"generated-destination:titan-light8\",\"instance_id\":\"venus-patrol-fb4004e4669d4ca4a10de966088bd23f\",\"destination\":\"venus\",\"event_id\":\"combat/ambient/0000000000000001/fe0e329059035b84efb588dc955bc8ac280fff001e91ab44a4488adbc46f59bf/kill/6862f5bf\",\"combatant_hash\":4038597108,\"payload_sha256\":\"b6815c563849a39f800f0b6f981365102ec41826f71fab957c8f9e5e2f90c9c1\",\"source_serial\":1751315903,\"source_character\":2305843009514856136,\"lifetime_id\":\"d29f598a987a5a12ef992ac66622501daae8a1dc3452617a06677b80e7d81238/df37e89673c64a6f/20\"}",
+    "receipt_json": "{\"character_id\":\"generated-destination:titan-light8\",\"outcome\":\"acquired\",\"loot_updated\":true}"
+  },
+  "pickup": {
+    "account_id": "generated-destination",
+    "request_id": "main-1d3693f1-b9cd-48e8-90dd-dfb53b72840a/168",
+    "character_id": "generated-destination:titan-light8",
+    "request_json": "{\"account_id\":\"generated-destination\",\"character_id\":\"generated-destination:titan-light8\",\"request_id\":\"main-1d3693f1-b9cd-48e8-90dd-dfb53b72840a/168\",\"instance_id\":\"venus-patrol-fb4004e4669d4ca4a10de966088bd23f\",\"lifetime_id\":\"d29f598a987a5a12ef992ac66622501daae8a1dc3452617a06677b80e7d81238/df37e89673c64a6f/20\",\"category\":5,\"source_serial\":1751315903,\"source_character\":2305843009514856136,\"allocation_id\":2}",
+    "receipt_json": "{\"character_id\":\"generated-destination:titan-light8\",\"outcome\":\"loot-picked-up\",\"loot_updated\":true}"
+  },
+  "quest": {
+    "runtime_key_hex": "6f53ca7150de903c",
+    "character_id": "generated-destination:titan-light8",
+    "definition_json": "{\"raw_kind\":39118,\"public_hash\":661390093,\"name\":\"Scattered Pack\",\"objectives\":[{\"hash\":2309900462,\"target\":100,\"selector\":899}]}",
+    "values_json": "[4,0,0,0,0,0,0,0]",
+    "revision": 2,
+    "updated_at": "2026-10-15T06:11:39.979906769Z",
+    "policy_version": "ps3-1.24-quest-progression-v1"
+  },
+  "joined": {
+    "instance": "venus-patrol-fb4004e4669d4ca4a10de966088bd23f",
+    "lifetime": "d29f598a987a5a12ef992ac66622501daae8a1dc3452617a06677b80e7d81238/df37e89673c64a6f/20",
+    "source_serial": "6862f5bf",
+    "source_character": "2000000011f35ec8",
+    "actual_stored_activity": "venus-patrol",
+    "actual_stored_activity_hash": 2045385030
+  },
+  "limits": [
+    "Historical earned native4 only; no current gameplay replay or selector intervention.",
+    "Activity tuple is read from exact stored row, not inferred from instance prefix.",
+    "Lifetime is joined from original fact/allocation/pickup, not invented as an instance-row field."
+  ]
+}

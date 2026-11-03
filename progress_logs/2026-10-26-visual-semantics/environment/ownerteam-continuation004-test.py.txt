@@ -1,0 +1,95 @@
+"""Offline callback ordering/failure checks; no live client or actor files."""
+import importlib.machinery
+import importlib.util
+from pathlib import Path
+from types import SimpleNamespace
+import tempfile
+import threading
+import time
+import unittest
+
+p = Path(__file__).with_name('ownerteam-continuation004.py.txt')
+loader = importlib.machinery.SourceFileLoader('continuation', str(p))
+spec = importlib.util.spec_from_loader(loader.name, loader)
+module = importlib.util.module_from_spec(spec)
+loader.exec_module(module)
+
+
+class Continuation(unittest.TestCase):
+    def run_case(self, *, drift=False, bad_deadline=False, stop_error=False):
+        actions, calls, action_done = [], [], threading.Event()
+        deadline = int(time.time() * 1000) + 60000
+        identity = {'owned': 'previously-qualified-lifetime'}
+        guards = 0
+
+        def guard():
+            nonlocal guards
+            guards += 1
+            calls.append('guard')
+            return {'identity': {'owned': 'replacement'} if drift and guards > 1 else identity,
+                    'raw': {'changing_counter': guards}}
+
+        def read_event(*args):
+            return {'phase': 'defend', 'deadline': deadline + (1 if bad_deadline else 0)}
+
+        def observe(*args, **kwargs):
+            capture = args[6]
+            capture('ownerteam-preterminal-original')
+            while not action_done.is_set():
+                kwargs['now']()
+                kwargs['sleep'](.01)
+            capture('ownerteam-terminal-00-original')
+            return {'status': 'originals pending review'}
+
+        def action(index):
+            calls.append('action')
+            actions.append(index)
+            action_done.set()
+
+        def start():
+            calls.append('start')
+            return {'owned-helper': 1}
+
+        def stop(handle):
+            calls.append('stop')
+            if stop_error:
+                raise RuntimeError()  # Empty-message failures must still fail.
+
+        self.calls, self.actions = calls, actions
+        with tempfile.TemporaryDirectory() as temp:
+            return module.continue_ownerteam(
+                SimpleNamespace(read_event=read_event, observe_terminal=observe),
+                db_path='unused-offline', instance='known', occurrence=1,
+                expected_reset=3, actual_team=0, original_deadline_milli=deadline,
+                expected_identity=identity, output_dir=Path(temp) / 'new',
+                guard=guard, screenshot=lambda label: {'original': label},
+                bounded_action=action, start_helper=start, stop_helper=stop)
+
+    def test_success_one_actor_input_loop_and_exact_helper_cleanup(self):
+        result = self.run_case()
+        self.assertEqual(result['status'], 'originals pending review')
+        self.assertEqual(self.actions, [0])
+        self.assertEqual(self.calls.count('start'), 1)
+        self.assertEqual(self.calls.count('stop'), 1)
+        self.assertEqual(self.calls[-1], 'stop')
+
+    def test_identity_drift_aborts_without_adopting_respawn(self):
+        with self.assertRaisesRegex(RuntimeError, 'identity changed'):
+            self.run_case(drift=True)
+        self.assertEqual(self.actions, [])
+        self.assertEqual(self.calls[-1], 'stop')
+
+    def test_changed_deadline_stops_before_helper_or_input(self):
+        with self.assertRaisesRegex(RuntimeError, 'deadline changed'):
+            self.run_case(bad_deadline=True)
+        self.assertNotIn('start', self.calls)
+        self.assertEqual(self.actions, [])
+
+    def test_empty_message_helper_error_is_not_success(self):
+        with self.assertRaises(RuntimeError):
+            self.run_case(stop_error=True)
+        self.assertEqual(self.calls.count('stop'), 1)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

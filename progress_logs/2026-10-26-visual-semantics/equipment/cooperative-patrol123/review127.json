@@ -1,0 +1,165 @@
+{
+  "id": "normal-cooperative-patrol127",
+  "status": "offline validated; not yet deployed; paired Moon/Monitor remains pending",
+  "actual_refusal": {
+    "host": "a3950x",
+    "proof": "/home/nickgregory/d1-visual-semantics-20261026/equipment/paired-monitor-inspect047/setup/actual-selection123.json",
+    "sha256": "9b0f59fd9efbcf029e24c961e73419a9501d388487ab925e41eafdf8a15407cf",
+    "activity_hash": 1234230734,
+    "activity_type": 3497767639,
+    "record": 9423,
+    "context": 893,
+    "normal566_error": "activity does not support cooperative mission admission"
+  },
+  "behavior": [
+    "Registered StoryProtocol Story and Patrol share the existing three-player admission path; unsupported categories retain their prior limit.",
+    "Authenticated participant facades share one event state/checkpoint CAS stream and the original persistence owner/Store; network leadership changes do not rebind private ownership.",
+    "New or inactive-to-active admitted participants atomically advance a durable public-Patrol participation epoch; duplicate active admissions, reservations and heartbeats do not.",
+    "Epoch-only canonical refresh preserves native runtime caches. Occurrences latch unattributed group participation before terminal decisions and retain it across migration/reload.",
+    "Grouped/unattributed Warsat component reward decisions settle with explicit unattributed-group-participation disposition and zero grants. A later genuinely solo owned occurrence resets that decision and uses the unchanged normal grant helper."
+  ],
+  "explicit_limit": "Aggregate AnyMatched/AllMatched/count and Ghost/capture state do not identify a participating member. This does not implement or qualify complete cooperative component-reward attribution/fan-out.",
+  "production_files": [
+    "v2/internal/bap/mission_group_admission.go",
+    "v2/internal/bap/mission_group.go",
+    "v2/internal/bap/public_events.go",
+    "v2/internal/db/game_participants.go",
+    "v2/internal/db/public_event_checkpoints.go"
+  ],
+  "test_files": [
+    "v2/internal/bap/mission_group_test.go",
+    "v2/internal/db/public_event_checkpoints_test.go",
+    "v2/internal/bap/mission_group_patrol_test.go"
+  ],
+  "local_files": {
+    "v2/internal/bap/mission_group_admission.go": {
+      "bytes": 11714,
+      "sha256": "2898a712f0f2d6682963968a3f0e31b5d19323daedceec1612b486e46ec6a895"
+    },
+    "v2/internal/bap/mission_group.go": {
+      "bytes": 17818,
+      "sha256": "b2ec5443f9bb8558e097e53b8505c3868ec082cb19c96872d46beca28d2ef223"
+    },
+    "v2/internal/bap/public_events.go": {
+      "bytes": 41166,
+      "sha256": "ef36fc3f577fdf74176dc5e4b3135002ec0bae982bf6c108f98286b42d12aeb5"
+    },
+    "v2/internal/db/game_participants.go": {
+      "bytes": 6939,
+      "sha256": "436749f28acae3aeda1b05455e9efb7e220d739923b45e9119697df1e7b08f19"
+    },
+    "v2/internal/db/public_event_checkpoints.go": {
+      "bytes": 7480,
+      "sha256": "1bac81426c8563fe88908606171e6bc5525c75119d7814542116c36b08f58779"
+    },
+    "v2/internal/bap/mission_group_test.go": {
+      "bytes": 18290,
+      "sha256": "c983c14a6b071290b681e532da9b75d39ff2b46fb4da694b20a4c1427071502d"
+    },
+    "v2/internal/db/public_event_checkpoints_test.go": {
+      "bytes": 6119,
+      "sha256": "e483cea2e4d006429a30148acc03e1349ecd0ab83139388bcaa757cf47d16da1"
+    },
+    "v2/internal/bap/mission_group_patrol_test.go": {
+      "bytes": 25242,
+      "sha256": "ccce3c33d66bfa0d873ee754afd271bdf4a07308492dbdb129fc7191ae334da8"
+    }
+  },
+  "source": {
+    "base": "pure normal566",
+    "base_manifest_sha256": "e42087403e637daeb56d9a8308fe21064df183f20f84b2171dbf1ba22e55663d",
+    "manifest_sha256": "83230d7fa85011e251ebb4c710b90ae1dcd285e55e1bff39e3f0fd4963ff428b",
+    "inputs": 2584,
+    "deltas": 8,
+    "changed_from126": [
+      "v2/internal/db/public_event_checkpoints.go",
+      "v2/internal/db/public_event_checkpoints_test.go"
+    ],
+    "private_serving_hooks": false
+  },
+  "validation": {
+    "full126": "6d60d2be9f0e49c5177352cd7050718081c7625209814849eb725a3bbecfc84a",
+    "final127": "0c1f2b4ec0db4a3812e04f0b0ab20c77d11f3725d9617afd990236bd7994f686",
+    "counts": {
+      "focused126": {
+        "top": 84,
+        "including_subtests": 284
+      },
+      "postgres126": {
+        "top": 7,
+        "including_subtests": 7
+      },
+      "race126": {
+        "top": 51,
+        "including_subtests": 109
+      },
+      "focused127": {
+        "top": 11,
+        "including_subtests": 14
+      },
+      "postgres127": {
+        "top": 11,
+        "including_subtests": 14
+      },
+      "race127": {
+        "top": 11,
+        "including_subtests": 14
+      }
+    },
+    "go": "1.26.3",
+    "staticcheck": "0.8.1 ./...",
+    "normal_build": "CGO_ENABLED=0",
+    "git_diff_check": "pass",
+    "note": "All BAP hashes are unchanged from full126 focused/race; final127 changes only the non-Patrol metadata preparse branch and its DB compatibility test."
+  },
+  "preserved_failures": "Expected-old guard refusal, initial missing investment-writer harness, downstream checkpoint ownership mismatch, terminal fixture refusals, named-literal compile refusal and no-space link refusal remain in the NAS evidence history; none is a native semantic result.",
+  "artifact_archive": {
+    "proof_directory": "/mnt/srv/tmp/d1-visual-semantics-20261026/equipment/cooperative-patrol126/proof127",
+    "proof_manifest_sha256": "8b0115a4a28c0565909496b7dc991f6668933858c9c19a59c97684234283e9ec",
+    "proof_members": 66,
+    "proof_bytes": 3562143,
+    "binary": "/mnt/srv/tmp/d1-visual-semantics-20261026/equipment/cooperative-patrol126/bin/server127",
+    "binary_bytes": 162680884,
+    "binary_sha256": "5eb4ac8f80b82e279d2d2a187e3dda209e0864a7ca88f1bbbfbbc78be4689ca0",
+    "source_manifest_sha256": "83230d7fa85011e251ebb4c710b90ae1dcd285e55e1bff39e3f0fd4963ff428b",
+    "validation126_sha256": "6d60d2be9f0e49c5177352cd7050718081c7625209814849eb725a3bbecfc84a",
+    "validation127_sha256": "0c1f2b4ec0db4a3812e04f0b0ab20c77d11f3725d9617afd990236bd7994f686",
+    "counts": {
+      "focused126": {
+        "top": 84,
+        "including_subtests": 284
+      },
+      "postgres126": {
+        "top": 7,
+        "including_subtests": 7
+      },
+      "race126": {
+        "top": 51,
+        "including_subtests": 109
+      },
+      "focused127": {
+        "top": 11,
+        "including_subtests": 14
+      },
+      "postgres127": {
+        "top": 11,
+        "including_subtests": 14
+      },
+      "race127": {
+        "top": 11,
+        "including_subtests": 14
+      }
+    },
+    "mount": "/mnt/srv 192.168.1.8:/mnt/Tank/srv nfs"
+  },
+  "patch": {
+    "path": "progress_logs/2026-10-26-visual-semantics/equipment/cooperative-patrol123/cooperative-patrol127.patch",
+    "sha256": "4203d1dc5e9f3847c6f1dce81dc4ac5ea5f97aea847cd3181ef97cff1adb8dea"
+  },
+  "resources": {
+    "go_slot_released": true,
+    "postgres": "owned PG17.11 stopped exit0/PID0/OOMfalse and removed; closure postgres-closed127.json",
+    "cache_handoff": "/dev/shm/d1-cooperative-patrol126/go-cache explicitly handed read/write to identity; retained",
+    "runtime": "normal566 still serving the owned Orbit pair; no fixed-build/native Moon claim; new holder2484914/start519736495 verified before retiring old holder"
+  }
+}

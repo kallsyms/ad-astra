@@ -1,0 +1,40 @@
+{
+  "created_utc": "2026-10-28T18:36:08.122116+00:00",
+  "status": "Focused checks and independent full native output decode passed; one isolated private binary built. No runtime started.",
+  "source_baseline": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "baseline_copy": "baseline-copy001.json",
+  "immutable_archive_stream": "source-copy-stream001.json",
+  "private_delta": "private-overlay002.diff",
+  "private_delta_sha256": "225a8387fd518ebe188a1865a2c82547943f2892868f413fde9cefef825ea9cb",
+  "files": {
+    "v2/internal/bap/server.go": "82a3a1308ef307d2309c20b110d40b3529c8711de83315ef014912479e8b486c",
+    "v2/internal/bap/visual_semantics_probe_fixture.go": "c58ecb6f8bf590c36b419f825b626d6ae26cb8fec732bbbef00a1faf1b6b7404",
+    "v2/internal/bap/visual_semantics_progression_context.go": "ff49f97f14afaa60832352217d90b36823d84a8e47b9f03e4645d2d962c4785f",
+    "v2/internal/bap/visual_semantics_progression_fixture.go": "ffb6c963416b6b3aff5cdfd9f8f5000a1fa418168bb3db8897d6f59d55ff0fcc",
+    "v2/internal/bap/visual_semantics_progression_fixture_test.go": "8b43372a7f77e448f23ef1ae9963d03a3b27bc18d91c8e89888e60d78d6b558f"
+  },
+  "focused_tests": 2,
+  "test_seconds": 0.096,
+  "test_log_sha256": "d3557867e4b66432b4f944bd88331bd140a785c636b6cb9b0e7cbec6ada1a8af",
+  "native_output": "independent-native-output-receipt001.json",
+  "native_delta": [
+    {
+      "path": "/4/0/3",
+      "before": 33000,
+      "after": 32982
+    }
+  ],
+  "full_A2_exact_A": true,
+  "binary_sha256": "021bf447c02d927d66cd1b858e602c612109026e8be479686d4280476048e71f",
+  "binary": "a7950x equipment/bin/d1-v2-server-talent-progression001",
+  "go": "go1.22.2",
+  "resource_limits": "GOMAXPROCS=2 and explicit -p 2, native caches/temp; slot released after build.",
+  "initial_diagnostics": [
+    "First manually transcribed fixture literal was152bytes instead of the source155bytes; replaced it from the exact previously qualified original and added its independent SHA guard. Failed log retained as focused-tests.jsonl.",
+    "The initial broad RuntimeItemStateCaptureRoundTrip selection had no named external resource fixture in the clean source-only archive. Codec source was unchanged; focused private tests use the exact independent155byte fixture instead. No general capture-suite pass claimed.",
+    "One independent decoder invocation preceded test completion and found no output yet; it wrote no result. The completed test artifacts were then decoded successfully before build.",
+    "Fixture prep first refused parent-directory permissions before any destination or mutation; only the exact new case parent was assigned to the lane user, then preparation succeeded."
+  ],
+  "scope": "Only the received item progression selector214/232 is mutable. XP10000, node3, full item/talents/owner/source hashes and typed acknowledged publisher remain guarded. Diagnostic non-retail curve pairing disclosed; no gameplay result before original UI A/B/A2.",
+  "GPU": "Presentation owns7950; equipment runtime not started. No further approval needed once explicit GPU release and orchestration/UI gates pass."
+}

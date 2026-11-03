@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "taskset",
+    "-c",
+    "28,29",
+    "go",
+    "test",
+    "-p",
+    "2",
+    "-count=1",
+    "-v",
+    "-run",
+    "^TestPatrolReference303",
+    "./v2/internal/bap"
+  ],
+  "exit": 1,
+  "seconds": 271.6128125190735,
+  "log_sha256": "8e2e384b8649f8df73daa51afd11580f8af96ed68b6bf168b378df2fabbe503c"
+}

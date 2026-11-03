@@ -1,0 +1,630 @@
+{
+  "case_id": "equipment.equip.primary.001",
+  "result": "verified_qualified_native_primary_equip_and_reversion",
+  "evidence_kind": "ordinary_native_equip_causal_for_equipped_key_and_carried_membership;definition_UI_observational_for_names/type/requirements/Attack",
+  "baseline_source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "server_binary_sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+  "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+  "character": "titan-light8",
+  "main_session": "main-a2f22393-fd8d-40c4-bfc3-0bf05076c7ec",
+  "assists": [
+    "Requested unquotedRendererNull parsed YAMLnull;effective backendCubeb remained fixed across A/B;no disabled-audio/audible/recovery-cause claim"
+  ],
+  "precondition": "ordinary warmup equip+reverse settled stale seed Light8 to computedLight1",
+  "comparison": {
+    "A": "Marshal-A equipped;Khvostov carried",
+    "B": "Khvostov equipped;Marshal-A carried",
+    "A2": "Marshal-A equipped;Khvostov carried",
+    "light": [
+      1,
+      1,
+      1
+    ],
+    "full_investment_restored_ignoring_updated_at": true
+  },
+  "definition_observations": [
+    {
+      "raw_kind": "8e0e",
+      "public_hash": 481987224,
+      "runtime_key": "60000019d4579372",
+      "native_name": "KHVOSTOV 7G-02",
+      "native_type": "Auto Rifle",
+      "native_required_level": 1,
+      "native_attack": 5,
+      "stored_power_level": 1
+    },
+    {
+      "raw_kind": "8e17",
+      "public_hash": 727840013,
+      "runtime_key": "60000019d4484597",
+      "native_name": "MARSHAL-A",
+      "native_type": "Auto Rifle",
+      "native_required_level": 2,
+      "native_attack": 12,
+      "stored_power_level": 2
+    }
+  ],
+  "actions": [
+    {
+      "requested_key": "60000019d4579372",
+      "request": {
+        "kind": "bap_frame",
+        "direction": "client_to_server",
+        "frame_kind": 1,
+        "id": 10,
+        "context": 64,
+        "payload_hex": "019360000019d457937200",
+        "frame_ts": 1793062672.4619877,
+        "frame_order": 597,
+        "conn_index": 1,
+        "frame_offset": 597
+      },
+      "publications": [
+        {
+          "frame_order": 598,
+          "context": 65,
+          "parent_type": 0,
+          "parent_key": "4000000007bad13f",
+          "sequence": 3,
+          "flags": 0,
+          "token": "30d274d2",
+          "key": "200000000ef35ec8",
+          "body_sha256": "1a04e1666bf91ef71e107e90f669bf9c49c70593ad8cad8ff91ef545f4471eba",
+          "bits_consumed": 12602,
+          "body_bits": 12608,
+          "primary_record_slot6": {
+            "0": {
+              "0": 6917529138577773426,
+              "1": 36366,
+              "2": 32787,
+              "3": 35132,
+              "4": {
+                "0": 2166136261,
+                "1": 2147483648
+              },
+              "5": [
+                {
+                  "0": {
+                    "0": 133,
+                    "1": 38804
+                  }
+                },
+                {
+                  "0": {
+                    "0": 134,
+                    "1": 38805
+                  }
+                },
+                {
+                  "0": {
+                    "0": 127,
+                    "1": 32767
+                  }
+                },
+                {
+                  "0": {
+                    "0": 127,
+                    "1": 32767
+                  }
+                },
+                {
+                  "0": {
+                    "0": 127,
+                    "1": 32767
+                  }
+                },
+                {
+                  "0": {
+                    "0": 127,
+                    "1": 32767
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "frame_order": 599,
+          "context": 66,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 63,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "e74aa56a0d12418839e81a16c1ffe06e341fc1f026d691b43b02eb7873923184",
+          "bits_consumed": 57972,
+          "body_bits": 57976,
+          "primary_slot6": null
+        },
+        {
+          "frame_order": 599,
+          "context": 66,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 63,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "264f34c8a3bcd8eed0312739e20fa31fab7fbcfd6fef879293366b5c4a2925cd",
+          "bits_consumed": 1298,
+          "body_bits": 1304,
+          "primary_slot6": "60000019d4579372"
+        }
+      ],
+      "completion": {
+        "kind": "bap_frame",
+        "direction": "server_to_client",
+        "frame_kind": 1,
+        "id": 11,
+        "context": 64,
+        "payload_hex": "00c8019318000003f0",
+        "frame_ts": 1793062672.499572,
+        "frame_order": 600,
+        "conn_index": 1,
+        "frame_offset": 600
+      }
+    },
+    {
+      "requested_key": "60000019d4484597",
+      "request": {
+        "kind": "bap_frame",
+        "direction": "client_to_server",
+        "frame_kind": 1,
+        "id": 10,
+        "context": 119,
+        "payload_hex": "019360000019d448459700",
+        "frame_ts": 1793062935.2106807,
+        "frame_order": 709,
+        "conn_index": 1,
+        "frame_offset": 709
+      },
+      "publications": [
+        {
+          "frame_order": 710,
+          "context": 120,
+          "parent_type": 0,
+          "parent_key": "4000000007bad13f",
+          "sequence": 4,
+          "flags": 0,
+          "token": "30d274d2",
+          "key": "200000000ef35ec8",
+          "body_sha256": "32f11e287c01d156e7fd8a1c0322fb7f25eecd15065296db192fdf93b886eeb4",
+          "bits_consumed": 12602,
+          "body_bits": 12608,
+          "primary_record_slot6": {
+            "0": {
+              "0": 6917529138576770455,
+              "1": 36375,
+              "2": 32773,
+              "3": 35107,
+              "4": {
+                "0": 2166136261,
+                "1": 2147483648
+              },
+              "5": [
+                {
+                  "0": {
+                    "0": 133,
+                    "1": 38778
+                  }
+                },
+                {
+                  "0": {
+                    "0": 134,
+                    "1": 38779
+                  }
+                },
+                {
+                  "0": {
+                    "0": 127,
+                    "1": 32767
+                  }
+                },
+                {
+                  "0": {
+                    "0": 127,
+                    "1": 32767
+                  }
+                },
+                {
+                  "0": {
+                    "0": 127,
+                    "1": 32767
+                  }
+                },
+                {
+                  "0": {
+                    "0": 127,
+                    "1": 32767
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "frame_order": 711,
+          "context": 121,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 64,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "e74aa56a0d12418839e81a16c1ffe06e341fc1f026d691b43b02eb7873923184",
+          "bits_consumed": 57972,
+          "body_bits": 57976,
+          "primary_slot6": null
+        },
+        {
+          "frame_order": 711,
+          "context": 121,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 64,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "9c7ebb7a56b9e4790b82e4ed7a582b3219a07f28410e84d658d5966d2e805a4a",
+          "bits_consumed": 1298,
+          "body_bits": 1304,
+          "primary_slot6": "60000019d4484597"
+        }
+      ],
+      "completion": {
+        "kind": "bap_frame",
+        "direction": "server_to_client",
+        "frame_kind": 1,
+        "id": 11,
+        "context": 119,
+        "payload_hex": "00c801931800000460",
+        "frame_ts": 1793062935.2474344,
+        "frame_order": 712,
+        "conn_index": 1,
+        "frame_offset": 712
+      }
+    },
+    {
+      "requested_key": "60000019d4579372",
+      "request": {
+        "kind": "bap_frame",
+        "direction": "client_to_server",
+        "frame_kind": 1,
+        "id": 10,
+        "context": 136,
+        "payload_hex": "019360000019d457937200",
+        "frame_ts": 1793063016.8129902,
+        "frame_order": 745,
+        "conn_index": 1,
+        "frame_offset": 745
+      },
+      "publications": [
+        {
+          "frame_order": 746,
+          "context": 137,
+          "parent_type": 0,
+          "parent_key": "4000000007bad13f",
+          "sequence": 5,
+          "flags": 0,
+          "token": "30d274d2",
+          "key": "200000000ef35ec8",
+          "body_sha256": "1a04e1666bf91ef71e107e90f669bf9c49c70593ad8cad8ff91ef545f4471eba",
+          "bits_consumed": 12602,
+          "body_bits": 12608,
+          "primary_record_slot6": {
+            "0": {
+              "0": 6917529138577773426,
+              "1": 36366,
+              "2": 32787,
+              "3": 35132,
+              "4": {
+                "0": 2166136261,
+                "1": 2147483648
+              },
+              "5": [
+                {
+                  "0": {
+                    "0": 133,
+                    "1": 38804
+                  }
+                },
+                {
+                  "0": {
+                    "0": 134,
+                    "1": 38805
+                  }
+                },
+                {
+                  "0": {
+                    "0": 127,
+                    "1": 32767
+                  }
+                },
+                {
+                  "0": {
+                    "0": 127,
+                    "1": 32767
+                  }
+                },
+                {
+                  "0": {
+                    "0": 127,
+                    "1": 32767
+                  }
+                },
+                {
+                  "0": {
+                    "0": 127,
+                    "1": 32767
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "frame_order": 747,
+          "context": 138,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 65,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "e74aa56a0d12418839e81a16c1ffe06e341fc1f026d691b43b02eb7873923184",
+          "bits_consumed": 57972,
+          "body_bits": 57976,
+          "primary_slot6": null
+        },
+        {
+          "frame_order": 747,
+          "context": 138,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 65,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "264f34c8a3bcd8eed0312739e20fa31fab7fbcfd6fef879293366b5c4a2925cd",
+          "bits_consumed": 1298,
+          "body_bits": 1304,
+          "primary_slot6": "60000019d4579372"
+        }
+      ],
+      "completion": {
+        "kind": "bap_frame",
+        "direction": "server_to_client",
+        "frame_kind": 1,
+        "id": 11,
+        "context": 136,
+        "payload_hex": "00c801931800000490",
+        "frame_ts": 1793063016.848971,
+        "frame_order": 748,
+        "conn_index": 1,
+        "frame_offset": 748
+      }
+    },
+    {
+      "requested_key": "60000019d4484597",
+      "request": {
+        "kind": "bap_frame",
+        "direction": "client_to_server",
+        "frame_kind": 1,
+        "id": 10,
+        "context": 145,
+        "payload_hex": "019360000019d448459700",
+        "frame_ts": 1793063057.5286057,
+        "frame_order": 765,
+        "conn_index": 1,
+        "frame_offset": 765
+      },
+      "publications": [
+        {
+          "frame_order": 766,
+          "context": 146,
+          "parent_type": 0,
+          "parent_key": "4000000007bad13f",
+          "sequence": 6,
+          "flags": 0,
+          "token": "30d274d2",
+          "key": "200000000ef35ec8",
+          "body_sha256": "32f11e287c01d156e7fd8a1c0322fb7f25eecd15065296db192fdf93b886eeb4",
+          "bits_consumed": 12602,
+          "body_bits": 12608,
+          "primary_record_slot6": {
+            "0": {
+              "0": 6917529138576770455,
+              "1": 36375,
+              "2": 32773,
+              "3": 35107,
+              "4": {
+                "0": 2166136261,
+                "1": 2147483648
+              },
+              "5": [
+                {
+                  "0": {
+                    "0": 133,
+                    "1": 38778
+                  }
+                },
+                {
+                  "0": {
+                    "0": 134,
+                    "1": 38779
+                  }
+                },
+                {
+                  "0": {
+                    "0": 127,
+                    "1": 32767
+                  }
+                },
+                {
+                  "0": {
+                    "0": 127,
+                    "1": 32767
+                  }
+                },
+                {
+                  "0": {
+                    "0": 127,
+                    "1": 32767
+                  }
+                },
+                {
+                  "0": {
+                    "0": 127,
+                    "1": 32767
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "frame_order": 767,
+          "context": 147,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 66,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "e74aa56a0d12418839e81a16c1ffe06e341fc1f026d691b43b02eb7873923184",
+          "bits_consumed": 57972,
+          "body_bits": 57976,
+          "primary_slot6": null
+        },
+        {
+          "frame_order": 767,
+          "context": 147,
+          "parent_type": 4,
+          "parent_key": "4000000007bad13f",
+          "sequence": 66,
+          "flags": 0,
+          "token": "eb4b8439",
+          "key": "200000000ef35ec8",
+          "body_sha256": "9c7ebb7a56b9e4790b82e4ed7a582b3219a07f28410e84d658d5966d2e805a4a",
+          "bits_consumed": 1298,
+          "body_bits": 1304,
+          "primary_slot6": "60000019d4484597"
+        }
+      ],
+      "completion": {
+        "kind": "bap_frame",
+        "direction": "server_to_client",
+        "frame_kind": 1,
+        "id": 11,
+        "context": 145,
+        "payload_hex": "00c8019318000004b0",
+        "frame_ts": 1793063057.5686662,
+        "frame_order": 768,
+        "conn_index": 1,
+        "frame_offset": 768
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "client/32-primary-hover.png",
+      "sha256": "29256b3a9ebe9db4128ca675421c0e083109d1de663951d0b6e0dd950d8f2fb8"
+    },
+    {
+      "path": "client/34-Marshal-hover.png",
+      "sha256": "6815d6662fef262e785b1ed1d9c2702e3bd155be7b00761ac5af5b03a992f641"
+    },
+    {
+      "path": "client/39-character-after-settle.png",
+      "sha256": "5696df97c85a9176b80871d1ee0b2ee9ba47ddce4e1665aeb3ae1fb9e0cd6907"
+    },
+    {
+      "path": "client/40-stable-A-Khvostov-carried.png",
+      "sha256": "b10138b9abab4238c0ea282be55dca1a30130387af43ae316ef8c0020dafe73f"
+    },
+    {
+      "path": "client/41-stable-B-equipped.png",
+      "sha256": "8a85c258bfcc336220a058b57ab080464d47124aaae94b3587bde09a5c9c901a"
+    },
+    {
+      "path": "client/42-stable-B-Marshal-carried.png",
+      "sha256": "b0a5f1459cec81a4c7041306ae49cf8d28b1edde4805da6ade630c51b226147e"
+    },
+    {
+      "path": "client/44-stable-A2-settled.png",
+      "sha256": "43b8b54f4bddebdde9f7537a16cec914af9951e7b1f85837b5e0f69c77fcd149"
+    }
+  ],
+  "limits": [
+    "Whole-item equip changes definition/visual/stat inputs together;does not prove individual pattern/arrangement/dye/stat semantics",
+    "Preview has severe bloom/geometry artifacts;model/material appearance unqualified",
+    "Hover tooltip can retain previous item until menu close/reopen;settled screenshots qualify result",
+    "Only primary slot and equipped/backpack enum values qualified here;all other slots/locations remain pending",
+    "No Fire/Ammo/Combat/required-level-rejection/talent/rarity/class semantics qualified",
+    "DB PowerLevel1/2 is not native Attack5/12;no equality claim"
+  ],
+  "semantic_cases": [
+    {
+      "id": "equipment.native.primary.equipped_key",
+      "result": "qualified_causal",
+      "source_ids": [
+        "sym_67d90697646fa775d59b6407",
+        "sym_41ea5fcad9374958d6da491a",
+        "sym_2babb6e7cd76cc453aba458e",
+        "eqenum_817f1f2a30a3dd4bb870"
+      ],
+      "claim": "Ordinary native equip request selects exact owned item key in primary slot6; selected/world publications and equipped icon revert A/B/A",
+      "limit": "Qualified primary context only; does not prove other slots or model/pattern/material semantics",
+      "experiment_id": "equipment.equip.primary.001",
+      "evidence": "eq-equip-primary-001-result.json"
+    },
+    {
+      "id": "equipment.native.primary.carried_membership",
+      "result": "qualified_partial_causal",
+      "source_ids": [
+        "sym_1673153b27357a3e276d4a5e",
+        "eqenum_681e12a35ee3f59907e2",
+        "eqenum_bc2c5b1c38c0d978cc79"
+      ],
+      "claim": "Same owned primary instances exchange backpack/equipped membership on native equip and return",
+      "limit": "Only backpack/equipped values; inventory/vault/postmaster/lost_items remain pending",
+      "experiment_id": "equipment.equip.primary.001",
+      "evidence": "eq-equip-primary-001-result.json"
+    },
+    {
+      "id": "equipment.definition.primary.tooltip_name_type",
+      "result": "qualified_observational_association",
+      "source_ids": [
+        "sym_03bc12519f49badfe70428c1",
+        "sym_ab82cfb7721cde703e47aa14",
+        "sym_7dd436d99e6e0cea9304d442",
+        "sym_0d49b94730cec4d1118bb2ee"
+      ],
+      "claim": "Two exact compact/public definition identities map to native Khvostov/Marshal-A names and AutoRifle labels",
+      "limit": "Catalog generated from active PS3 kind-table/public manifest join; API names are metadata,not the native text producer. Definition association,not individual field mutation",
+      "experiment_id": "equipment.equip.primary.001",
+      "evidence": "eq-equip-primary-001-result.json"
+    }
+  ],
+  "source_ids": [
+    "eqenum_681e12a35ee3f59907e2",
+    "eqenum_817f1f2a30a3dd4bb870",
+    "eqenum_bc2c5b1c38c0d978cc79",
+    "sym_03bc12519f49badfe70428c1",
+    "sym_0d49b94730cec4d1118bb2ee",
+    "sym_1673153b27357a3e276d4a5e",
+    "sym_2babb6e7cd76cc453aba458e",
+    "sym_41ea5fcad9374958d6da491a",
+    "sym_67d90697646fa775d59b6407",
+    "sym_7dd436d99e6e0cea9304d442",
+    "sym_ab82cfb7721cde703e47aa14"
+  ],
+  "native_receipt_before_source_links_sha256": "9b185c57b000929255945ecbe8cc92d968a1c809b0beaf9012a69fe2f1b8d3be",
+  "historical_assistance_labels_before_dated_correction": [
+    "Audio.Renderer=Null diagnostic after prior roster stall;fixed during comparison;no audio claim"
+  ],
+  "provenance_addenda": [
+    "audio-provenance-correction-2026-10-26.json"
+  ]
+}

@@ -1,0 +1,76 @@
+section= va=0x10230 range=0x1da668:0x1da794
+0x001da668: 7c0802a6  mflr r0
+0x001da66c: 3181fff8  addic r12, r1, -8
+0x001da670: 48bbe469  bl 0xd98ad8
+0x001da674: 48bbe4b5  bl 0xd98b28
+0x001da678: f821ff61  stdu r1, -0xa0(r1)
+0x001da67c: f80100b0  std r0, 0xb0(r1)
+0x001da680: 3c80001e  lis r4, 0x1e
+0x001da684: 607f0000  ori r31, r3, 0
+0x001da688: 3864a658  addi r3, r4, -0x59a8
+0x001da68c: 809f0038  lwz r4, 0x38(r31)
+0x001da690: c03f0014  lfs f1, 0x14(r31)
+0x001da694: c3e30000  lfs f31, 0(r3)
+0x001da698: 807f0050  lwz r3, 0x50(r31)
+0x001da69c: 2c03ffff  cmpwi r3, -1
+0x001da6a0: 41820088  beq 0x1da728
+0x001da6a4: 4bf555e9  bl 0x12fc8c
+0x001da6a8: 809f0050  lwz r4, 0x50(r31)
+0x001da6ac: 7c641810  subfc r3, r4, r3
+0x001da6b0: 7c7e07b4  extsw r30, r3
+0x001da6b4: 4bf53c81  bl 0x12e334
+0x001da6b8: 1c9e03e8  mulli r4, r30, 0x3e8
+0x001da6bc: 7c6307b4  extsw r3, r3
+0x001da6c0: f8810018  std r4, 0x18(r1)
+0x001da6c4: 3c80001e  lis r4, 0x1e
+0x001da6c8: c03f0014  lfs f1, 0x14(r31)
+0x001da6cc: c8410018  lfd f2, 0x18(r1)
+0x001da6d0: 38a4a658  addi r5, r4, -0x59a8
+0x001da6d4: f8610018  std r3, 0x18(r1)
+0x001da6d8: fc40169c  fcfid f2, f2
+0x001da6dc: 38800000  li r4, 0
+0x001da6e0: c0650004  lfs f3, 4(r5)
+0x001da6e4: fc011800  fcmpu cr0, f1, f3
+0x001da6e8: c8610018  lfd f3, 0x18(r1)
+0x001da6ec: fc601e9c  fcfid f3, f3
+0x001da6f0: fc401018  frsp f2, f2
+0x001da6f4: 4cc01382  cror cr1eq, cr0lt, cr0eq
+0x001da6f8: fc601818  frsp f3, f3
+0x001da6fc: ec421824  fdivs f2, f2, f3
+0x001da700: 41860020  beq cr1, 0x1da720
+0x001da704: ec220824  fdivs f1, f2, f1
+0x001da708: 487bc7c9  bl 0x996ed0
+0x001da70c: fc20081c  fctiw f1, f1
+0x001da710: d8210070  stfd f1, 0x70(r1)
+0x001da714: c03f0014  lfs f1, 0x14(r31)
+0x001da718: e8810070  ld r4, 0x70(r1)
+0x001da71c: 5484003e  slwi r4, r4, 0
+0x001da720: 807f0038  lwz r3, 0x38(r31)
+0x001da724: 7c832014  addc r4, r3, r4
+0x001da728: 7c8307b4  extsw r3, r4
+0x001da72c: f8610018  std r3, 0x18(r1)
+0x001da730: 3c60001e  lis r3, 0x1e
+0x001da734: c05f003c  lfs f2, 0x3c(r31)
+0x001da738: 3863a658  addi r3, r3, -0x59a8
+0x001da73c: c0630008  lfs f3, 8(r3)
+0x001da740: c8810018  lfd f4, 0x18(r1)
+0x001da744: fc80269c  fcfid f4, f4
+0x001da748: ec6100f2  fmuls f3, f1, f3
+0x001da74c: fc802018  frsp f4, f4
+0x001da750: ec84f82a  fadds f4, f4, f31
+0x001da754: ec84f828  fsubs f4, f4, f31
+0x001da758: ec6400f2  fmuls f3, f4, f3
+0x001da75c: ec831028  fsubs f4, f3, f2
+0x001da760: fc4410ee  fsel f2, f4, f3, f2
+0x001da764: d05f003c  stfs f2, 0x3c(r31)
+0x001da768: c063000c  lfs f3, 0xc(r3)
+0x001da76c: ec230824  fdivs f1, f3, f1
+0x001da770: ec220072  fmuls f1, f2, f1
+0x001da774: fc20081e  fctiwz f1, f1
+0x001da778: d8210018  stfd f1, 0x18(r1)
+0x001da77c: 8061001c  lwz r3, 0x1c(r1)
+0x001da780: 7c6307b4  extsw r3, r3
+0x001da784: 382100a0  addi r1, r1, 0xa0
+0x001da788: 3181fff8  addic r12, r1, -8
+0x001da78c: 48bbe3e9  bl 0xd98b74
+0x001da790: 48bbe448  b 0xd98bd8

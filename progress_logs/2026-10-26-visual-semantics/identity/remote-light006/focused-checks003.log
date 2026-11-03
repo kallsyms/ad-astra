@@ -1,0 +1,41 @@
+=== RUN   TestRemoteCompactLightEncryptedRoundTrip
+2026/10/28 09:53:23 WARN v2 bap app sequence persistence failed session_id=main-presentation-shared err="sql: no rows in result set"
+    identity_remote_compact_light_test.go:298: REMOTE_COMPACT_LIGHT_OUTPUT stage=A value=8 payload_hex=00000001000000024000000007bad13f0000000001000000033e3ace744000000007bad13f00000051a000000003dd689fc800000003bcd7b23000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001800080008000800080000e274e8af200000000ef35ec800000022900000000779af646030701c00000016000000233f103bf1c000003c60ceb9292200e274e8af200000000ef35ec8000000040e4a4880 full_body_hex=900000000779af646030701c00000016000000233f103bf1c000003c60ceb9292200
+2026/10/28 09:53:23 WARN v2 bap app sequence persistence failed session_id=main-presentation-shared err="sql: no rows in result set"
+    identity_remote_compact_light_test.go:298: REMOTE_COMPACT_LIGHT_OUTPUT stage=B value=42 payload_hex=00000001000000024000000007bad13f0000000101000000033e3ace744000000007bad13f00000051a000000003dd689fc800000003bcd7b23000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001800080008000800080000e274e8af200000000ef35ec800000022900000000779af646030701c00000016000000ab3f103bf1c000003c60ceb9292200e274e8af200000000ef35ec8000000040e4a4880 full_body_hex=900000000779af646030701c00000016000000ab3f103bf1c000003c60ceb9292200
+2026/10/28 09:53:23 WARN v2 bap app sequence persistence failed session_id=main-presentation-shared err="sql: no rows in result set"
+    identity_remote_compact_light_test.go:298: REMOTE_COMPACT_LIGHT_OUTPUT stage=A2 value=8 payload_hex=00000001000000024000000007bad13f0000000201000000033e3ace744000000007bad13f00000051a000000003dd689fc800000003bcd7b23000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001800080008000800080000e274e8af200000000ef35ec800000022900000000779af646030701c00000016000000233f103bf1c000003c60ceb9292200e274e8af200000000ef35ec8000000040e4a4880 full_body_hex=900000000779af646030701c00000016000000233f103bf1c000003c60ceb9292200
+2026/10/28 09:53:23 WARN v2 bap app sequence persistence failed session_id=main-presentation-shared err="sql: no rows in result set"
+    identity_remote_compact_light_test.go:298: REMOTE_COMPACT_LIGHT_OUTPUT stage=original-cleanup value=8 payload_hex=00000001000000024000000007bad13f0000000301000000033e3ace744000000007bad13f00000051a000000003dd689fc800000003bcd7b23000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001000100010001800080008000800080000e274e8af200000000ef35ec800000022900000000779af646030701c00000016000000233f103bf1c000003c60ceb9292200e274e8af200000000ef35ec8000000040e4a4880 full_body_hex=900000000779af646030701c00000016000000233f103bf1c000003c60ceb9292200
+--- PASS: TestRemoteCompactLightEncryptedRoundTrip (0.06s)
+=== RUN   TestRemoteCompactLightQueuedAndFinalRefusals
+=== RUN   TestRemoteCompactLightQueuedAndFinalRefusals/closed-subject
+2026/10/28 09:53:23 WARN v2 bap app sequence persistence failed session_id=main-presentation-shared err="sql: no rows in result set"
+=== RUN   TestRemoteCompactLightQueuedAndFinalRefusals/subscription
+2026/10/28 09:53:23 WARN v2 bap app sequence persistence failed session_id=main-presentation-shared err="sql: no rows in result set"
+=== RUN   TestRemoteCompactLightQueuedAndFinalRefusals/source
+2026/10/28 09:53:23 WARN v2 bap app sequence persistence failed session_id=main-presentation-shared err="sql: no rows in result set"
+=== RUN   TestRemoteCompactLightQueuedAndFinalRefusals/predecessor
+2026/10/28 09:53:23 WARN v2 bap app sequence persistence failed session_id=main-presentation-shared err="sql: no rows in result set"
+=== RUN   TestRemoteCompactLightQueuedAndFinalRefusals/payload
+2026/10/28 09:53:23 WARN v2 bap app sequence persistence failed session_id=main-presentation-shared err="sql: no rows in result set"
+=== RUN   TestRemoteCompactLightQueuedAndFinalRefusals/context
+2026/10/28 09:53:23 WARN v2 bap app sequence persistence failed session_id=main-presentation-shared err="sql: no rows in result set"
+=== RUN   TestRemoteCompactLightQueuedAndFinalRefusals/final-deadline-boundary
+2026/10/28 09:53:24 WARN v2 bap app sequence persistence failed session_id=main-presentation-shared err="sql: no rows in result set"
+--- PASS: TestRemoteCompactLightQueuedAndFinalRefusals (0.25s)
+    --- PASS: TestRemoteCompactLightQueuedAndFinalRefusals/closed-subject (0.04s)
+    --- PASS: TestRemoteCompactLightQueuedAndFinalRefusals/subscription (0.04s)
+    --- PASS: TestRemoteCompactLightQueuedAndFinalRefusals/source (0.04s)
+    --- PASS: TestRemoteCompactLightQueuedAndFinalRefusals/predecessor (0.03s)
+    --- PASS: TestRemoteCompactLightQueuedAndFinalRefusals/payload (0.03s)
+    --- PASS: TestRemoteCompactLightQueuedAndFinalRefusals/context (0.03s)
+    --- PASS: TestRemoteCompactLightQueuedAndFinalRefusals/final-deadline-boundary (0.04s)
+=== RUN   TestRemoteCompactLightPlannedReceiptRequired
+2026/10/28 09:53:24 WARN v2 bap app sequence persistence failed session_id=main-presentation-shared err="sql: no rows in result set"
+--- PASS: TestRemoteCompactLightPlannedReceiptRequired (0.03s)
+=== RUN   TestRemoteCompactLightRequestAndScopeRefusals
+REMOTE_COMPACT_LIGHT_REFUSALS all_zero_write=true
+--- PASS: TestRemoteCompactLightRequestAndScopeRefusals (0.03s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	0.744s

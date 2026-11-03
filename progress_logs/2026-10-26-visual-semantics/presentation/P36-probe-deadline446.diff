@@ -1,0 +1,168 @@
+--- a/tools/visual_semantics_probe.go.tmpl
++++ b/tools/visual_semantics_probe.go.tmpl
+@@ -69,11 +69,15 @@
+ 
+ // Recheck the captured admission at the actual writer boundary. The activity
+ // lock alone does not establish that a queued row still belongs to Current.
+-type visualProbePublicationGuard struct{ Baseline visualProbeBaseline }
++type visualProbePublicationGuard struct {
++	Baseline          visualProbeBaseline
++	DeadlineUnixMilli int64
++}
+ 
+ func (guard visualProbePublicationGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+ 	baseline := guard.Baseline
+-	if session == nil || core == nil || session != baseline.Session || core != baseline.Core || session.selectedCore != core ||
++	if time.Now().UnixMilli() >= guard.DeadlineUnixMilli || session == nil || core == nil ||
++		session != baseline.Session || core != baseline.Core || session.selectedCore != core ||
+ 		session.activity != baseline.Activity || session.resourceJoinGeneration != baseline.Generation ||
+ 		session.closed.Load() || core.PeerWithdrawn || !core.Published || !core.ClientSceneInitialized ||
+ 		core.PhaseScenes.occurrence != baseline.Occurrence {
+@@ -303,6 +307,14 @@
+ 	return clock.started && !clock.stopped && world != 0 && clock.worldID == world
+ }
+ 
++func visualProbeRequestContext(request visualSemanticsProbeRequest) (context.Context, context.CancelFunc) {
++	deadline := time.Now().Add(5 * time.Second)
++	if requested := time.UnixMilli(request.DeadlineUnixMilli); requested.Before(deadline) {
++		deadline = requested
++	}
++	return context.WithDeadline(context.Background(), deadline)
++}
++
+ func (fixture *visualProbeFixture) apply(request visualSemanticsProbeRequest) (any, error) {
+ 	if request.CaseID == "" || len(request.CaseID) > 128 || request.DeadlineUnixMilli <= time.Now().UnixMilli() {
+ 		return nil, fmt.Errorf("case ID and unexpired explicit request deadline required")
+@@ -314,7 +326,7 @@
+ 		}
+ 		for _, session := range fixture.Registry.sessionsForRole("main") {
+ 			if session.id == request.ExpectedSessionID && !session.closed.Load() {
+-				ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++				ctx, cancel := visualProbeRequestContext(request)
+ 				defer cancel()
+ 				return handler(ctx, session, request)
+ 			}
+@@ -440,14 +452,14 @@
+ 	if _, err := command.State.record(false); err != nil {
+ 		return nil, fmt.Errorf("typed codec rejected request: %w", err)
+ 	}
+-	command.PublicationGuard = visualProbePublicationGuard{Baseline: baseline}
++	command.PublicationGuard = visualProbePublicationGuard{Baseline: baseline, DeadlineUnixMilli: request.DeadlineUnixMilli}
+ 	contextRecord["before"] = json.RawMessage(currentJSON)
+ 	contextRecord["captured_baseline"] = baseline.State
+ 	contextRecord["requested"] = json.RawMessage(desired)
+ 	fixture.receipt(map[string]any{"case_id": request.CaseID, "status": "planned",
+ 		"request_sha256": fixture.RequestSHA, "planned_unix_milli": time.Now().UnixMilli(), "request": request,
+ 		"result": contextRecord})
+-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++	ctx, cancel := visualProbeRequestContext(request)
+ 	defer cancel()
+ 	if err := activity.projectStoryCommands(ctx, "visual-probe/"+request.CaseID, []storySensorCommand{command}); err != nil {
+ 		return contextRecord, err
+--- a/tools/visual_semantics_probe_test.go.tmpl
++++ b/tools/visual_semantics_probe_test.go.tmpl
+@@ -2,6 +2,7 @@
+ 
+ import (
+ 	"bytes"
++	"context"
+ 	"encoding/json"
+ 	"errors"
+ 	"testing"
+@@ -95,7 +96,7 @@
+ 			session := &Session{activity: activity, selectedCore: core, selectedCoreOwned: true}
+ 			session.towerBubble.current = &bubbleReference{Ordinal: 8, Index: 8}
+ 			guard := visualProbePublicationGuard{Baseline: visualProbeBaseline{Session: session, Core: core, Activity: activity,
+-				Current: *session.towerBubble.current}}
++				Current: *session.towerBubble.current}, DeadlineUnixMilli: time.Now().Add(time.Minute).UnixMilli()}
+ 			if err := guard.validateStoryPublication(session, core); err != nil {
+ 				t.Fatal("unchanged captured writer scope rejected", err)
+ 			}
+@@ -106,3 +107,73 @@
+ 		})
+ 	}
+ }
++
++func TestVisualProbeQueuedExpiryAlsoRefusesFrozenRetry(t *testing.T) {
++	activity := &activityInstance{kind: "devils-lair"}
++	core := &selectedAccountCore{Catalog: "devils-lair", Published: true, ClientSceneInitialized: true}
++	connection := &storyPartialWriteConn{}
++	session := &Session{selectedCore: core, selectedCoreOwned: true, activity: activity, restorationSocket: 1,
++		outbound: make(chan outboundBatch, 1), conn: connection, cryptoReady: true,
++		crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
++	session.towerBubble.current = &bubbleReference{Ordinal: 8, Index: 8}
++	activity.sockets[0] = session
++	commands, err := devilsLairEffectCommands("objective.activate/devils_lair_reach_refinery")
++	if err != nil {
++		t.Fatal(err)
++	}
++	command := commands[0]
++	baseline := visualProbeBaseline{Session: session, Core: core, Activity: activity, Current: *session.towerBubble.current}
++	outer, stop := context.WithTimeout(t.Context(), 5*time.Second)
++	defer stop()
++	done := make(chan error, 1)
++	// Deliver a normal control first, including cold catalogue preparation.
++	command.State = PlayerObjectiveState{Phase: 2}
++	command.PublicationGuard = visualProbePublicationGuard{Baseline: baseline, DeadlineUnixMilli: time.Now().Add(time.Minute).UnixMilli()}
++	go func() { done <- activity.projectStoryCommands(outer, "visual-live", []storySensorCommand{command}) }()
++	if err := finishStoryBatch(session, nextStoryBatch(t, outer, session)); err != nil {
++		t.Fatal(err)
++	}
++	if err := <-done; err != nil {
++		t.Fatal("ordinary before-deadline control failed", err)
++	}
++	writes := connection.writes
++	command.State = PlayerObjectiveState{Phase: 3}
++	deadline := time.Now().Add(time.Second).UnixMilli()
++	command.PublicationGuard = visualProbePublicationGuard{Baseline: baseline, DeadlineUnixMilli: deadline}
++	ctx, cancel := visualProbeRequestContext(visualSemanticsProbeRequest{DeadlineUnixMilli: deadline})
++	defer cancel()
++	if actual, ok := ctx.Deadline(); !ok || actual.UnixMilli() != deadline {
++		t.Fatal("request context did not retain its earlier absolute deadline")
++	}
++	go func() { done <- activity.projectStoryCommands(ctx, "visual-expired", []storySensorCommand{command}) }()
++	var queued outboundBatch
++	select {
++	case queued = <-session.outbound:
++	case err := <-done:
++		t.Fatalf("control failed before the ordinary queued writer: %v", err)
++	case <-outer.Done():
++		t.Fatal("control did not reach the ordinary queued writer")
++	}
++	receipt := queued.messages[0].missionPublication
++	if receipt == nil {
++		t.Fatal("control did not reach the ordinary queued writer")
++	}
++	nonce := append([]byte(nil), session.crypto.txNonce...)
++	<-ctx.Done()
++	if err := finishStoryBatch(session, queued); !errors.Is(err, errStoryPublicationScope) {
++		t.Fatalf("expired queued frame passed its writer guard: %v", err)
++	}
++	if err := <-done; err == nil {
++		t.Fatal("expired request was acknowledged as a completed publication")
++	}
++	if connection.writes != writes || receipt.written.Load() || !bytes.Equal(nonce, session.crypto.txNonce) {
++		t.Fatal("queued expiry reached transport, crypto or the whole-write receipt")
++	}
++	// A fresh caller context must not revive the expired guard on frozen bytes.
++	if err := activity.projectStoryCommands(outer, "visual-expired", []storySensorCommand{command}); !errors.Is(err, errStoryPublicationScope) {
++		t.Fatalf("frozen retry lost its original request deadline: %v", err)
++	}
++	if len(session.outbound) != 0 || connection.writes != writes || receipt.written.Load() || !bytes.Equal(nonce, session.crypto.txNonce) {
++		t.Fatal("expired frozen retry enqueued or acknowledged output")
++	}
++}
+--- a/tools/README.md
++++ b/tools/README.md
+@@ -8392,6 +8392,11 @@
+ complete typed display fixture, but is labelled qualification-only. Capture a
+ new baseline after setup before running individual comparisons.
+ 
++The request deadline also bounds the five-second publication context and stays
++on the queued receipt's admission guard. An expired queued write or frozen retry
++cannot encrypt, write or acknowledge the frame. Expiry cannot recall bytes from
++a transport write that has already begun; retain that partial-write uncertainty.
++
+ Supported typed activity domains are `objective`, `timer`, `sequence`, `music`,
+ `hard_wipe`, `scoreboard`, `new_user`, `lifetime`, `performance`, and `object`.
+ JSON pointers use the models' actual serialized names, including retained legacy

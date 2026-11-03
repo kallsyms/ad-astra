@@ -1,0 +1,96 @@
+--- progress_logs/2026-10-26-visual-semantics/presentation/P12-health-block990.py
++++ progress_logs/2026-10-26-visual-semantics/presentation/P12-health-dual-block1012.py
+@@ -16,12 +16,27 @@
+ from rpcs3ctl import PineClient
+ from rpcs3_assist_probe import process_identity, player_snapshot
+ 
+-HELPER_SHA = "dc526699eeebb8423db837f00ba096adff27fcdb1049f645f0af106f5220d7ac"
+-FRAME_SHA = "5223da9f9636e4dc6295da2a01aa82f4fefc0c23b0a983582bc6861dee4201c6"
++HELPER_SHA = "5138886c1cd9bdf8760ec8b36af7bc72795a5542f9b8d464ddad920d0b309fd7"
++FRAME_SHA = "71cf18be2c03ab5cb5a31b197648c95ff0fc2043f9c3248aa4101b8e4add1b97"
+ CHARACTER = 0x2000000021F35EC8
+ FLOOR = [12.0358581543, -234.2887878418, -43.6593208313]
+ ENTRY = [47.199275970459, -185.191009521484, -32.300903320313]
+ CTL = ["python3", "/run/tools/rpcs3ctl.py"]
++
++
++def latest_write_receipt(candidates, errors):
++    """The newest attempted phase owns any mixed values left by its batch."""
++    latest = None
++    for candidate in candidates:
++        if not candidate.exists():
++            continue
++        try:
++            phase = json.loads(candidate.read_text())
++            if phase.get("write_attempted") or phase.get("journal_created"):
++                latest = candidate
++        except Exception as error:
++            errors.append(str(error))
++    return latest
+ 
+ 
+ def main():
+@@ -36,15 +51,15 @@
+     assert original["lifetime"]["character"] == CHARACTER
+     identity = tuple(original["lifetime"][key] for key in ("pid", "start_ticks"))
+     owner = original["lifetime"]["owner"]
+-    for name, expected in [("P12-health-scaled930.py", HELPER_SHA),
+-                           ("P12-health-scaled-frame931.py", FRAME_SHA),
++    for name, expected in [("P12-health-dual1006.py", HELPER_SHA),
++                           ("P12-health-dual-frame1007.py", FRAME_SHA),
+                            ("P12-health-aim940.py", "20ef36be6a7c5a4472e783c7f9b3b44d83f7bd12463c7be1d1c5b15b03ee540f")]:
+         assert hashlib.sha256((Path("/run/private") / name).read_bytes()).hexdigest() == expected
+     args.output_dir.mkdir(exist_ok=False)
+     root = args.output_dir
+-    result = {"id": "P12-health-block990", "started_unix": time.time(),
++    result = {"id": "P12-health-dual-block1012", "started_unix": time.time(),
+               "lifetime": original["lifetime"], "stages": []}
+-    writer = ["python3", "/run/private/P12-health-scaled930.py", "--reader",
++    writer = ["python3", "/run/private/P12-health-dual1006.py", "--reader",
+               "/run/private/P12-direct-wrapper-read192.py", "--pid", str(identity[0]),
+               "--start-ticks", str(identity[1]), "--owner", str(owner),
+               "--character", f"{CHARACTER:016x}"]
+@@ -78,7 +93,7 @@
+                            *map(str, actor["position"]), "--position", *map(str, position),
+                            "--output", str(root / (label + ".json"))]))
+ 
+-    spec = importlib.util.spec_from_file_location("health930", "/run/private/P12-health-scaled930.py")
++    spec = importlib.util.spec_from_file_location("health930", "/run/private/P12-health-dual1006.py")
+     helper = importlib.util.module_from_spec(spec)
+     spec.loader.exec_module(helper)
+     reader = helper.load_reader(Path("/run/private/P12-direct-wrapper-read192.py"))
+@@ -159,15 +174,16 @@
+             except Exception as error:
+                 result["return_error"] = f"{type(error).__name__}: {error}"
+         # Even a partially applied dose keeps its original journal; no blind retry.
+-        if prepare_path.exists():
+-            preparation = json.loads(prepare_path.read_text())
+-            if preparation.get("write_attempted") or preparation.get("journal_created"):
+-                try:
+-                    restored = run(writer + ["--phase", "restore", "--receipt", str(prepare_path),
+-                                             "--output", str(root / "original-restore.json")])
+-                    result["restore_returncode"] = restored.returncode
+-                except Exception as error:
+-                    result["restore_error"] = f"{type(error).__name__}: {error}"
++        restore_receipt = latest_write_receipt(
++            (prepare_path, a_path, b_path), result.setdefault("restore_receipt_errors", []))
++        if restore_receipt is not None:
++            result["restore_receipt"] = str(restore_receipt)
++            try:
++                restored = run(writer + ["--phase", "restore", "--receipt", str(restore_receipt),
++                                         "--output", str(root / "original-restore.json")])
++                result["restore_returncode"] = restored.returncode
++            except Exception as error:
++                result["restore_error"] = f"{type(error).__name__}: {error}"
+         try:
+             run(CTL + ["pad", "clear", "--all"])
+         except Exception as error:
+@@ -185,7 +201,7 @@
+         if recorder_log:
+             recorder_log.close()
+         result["finished_unix"] = time.time()
+-        (root / "block990.json").write_text(json.dumps(result, indent=2) + "\n")
++        (root / "block1012.json").write_text(json.dumps(result, indent=2) + "\n")
+     print(json.dumps({key: value for key, value in result.items() if key != "stages"}))
+     return 0 if result.get("B_native_window_recorded") and result.get("restore_returncode") == 0 else 2
+ 

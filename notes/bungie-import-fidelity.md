@@ -121,6 +121,17 @@ the two additional channels currently use -1. The import reports this limit.
 There is no demonstrated reconstruction of those additional channels from the
 single API hash yet; this is not a claim of pixel-identical appearance.
 
+The native Exo creator's **Head Feature** and **Head Feature Color** controls
+also use `HairIndex` and `HairColor[0]`: a selected spiked attachment and copper
+color emitted 6 and 2145 in the original create request. `FeatureIndex` remained 0
+and all three `FeatureColor` selectors remained unset. `FeatureIndex` retains its
+public customization name and unverified visual role. A separate controlled
+Human Face=584/FeatureIndex=0 roster case establishes eyebrow-region color for
+`FeatureColor[2]` (2385/2386/2385); channels 0/1 remain visually unqualified.
+The broad `FeatureColor` name is retained. See
+`progress_logs/2026-10-26-visual-semantics/identity/featurecolor2-roster/receipt.json`.
+See `progress_logs/2026-10-26-visual-semantics/identity/native-creator-exo-spikes/receipt.json`.
+
 ## Quests and bounties
 
 Current quest steps and bounties are inventory items. The importer joins each

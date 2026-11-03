@@ -1,0 +1,308 @@
+package bap
+
+// Private Results quantity experiment. The sole item state comes from the
+// existing owned Weapon Parts stack. No grant or award method runs.
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"strings"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+const visualRewardsCharacter = "titan-light8"
+const visualRewardsAccount = "local-account"
+const visualRewardsCharacterKey uint64 = 0x200000000ef35ec8
+const visualRewardsAccountKey uint64 = 0x4000000007bad13f
+
+const (
+	visualRewardsBaselineQuantity  uint32 = 2
+	visualRewardsTreatmentQuantity uint32 = 3
+	visualRewardsOwnedStackCount          = 3
+)
+
+var visualRewardsItems = []struct {
+	Key  uint64
+	Kind uint16
+	Slot int
+	SHA  string
+}{
+	{0x60000019d457b32f, 34372, 0, "9b0463be927a3c25b6ad8078eaa39d7bb099cb33bc234db8694128e7f2a53bab"},
+}
+
+func validateVisualRewardsRequest(request visualSemanticsProbeRequest) error {
+	if !strings.HasPrefix(request.CaseID, "EQ-RESULTS-QUANTITY-001-") || request.Domain != "rewards" ||
+		request.Catalog != "restoration" || request.Registry != storyCommonRegistry ||
+		request.Family != 15 || request.SensorName != "scoreboard" || request.Field != "/Players/0/Rewards/0/Quantity" ||
+		len(request.Value) != 0 || len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+		return fmt.Errorf("Rewards trial requires its exact typed request with no supplied item payload")
+	}
+	switch request.Action {
+	case "capture", "setup", "publish", "restore", "clear":
+		return nil
+	default:
+		return fmt.Errorf("unsupported Results quantity action")
+	}
+}
+
+// Ingress still calls visualProbeReady, which refuses any existing publisher.
+// The ordinary projector sets MissionPublishing and stages requested authority
+// before its delivery and writer guards run. Preserve every other readiness
+// condition here; the guard below checks the exact expected phase of authority.
+func visualRewardsPublicationReady(session *Session, core *selectedAccountCore) bool {
+	if session.closed.Load() || core == nil || core.Role != SelectedAccountPrimaryStream || !core.Published ||
+		!core.ClientSceneInitialized || core.PeerWithdrawn {
+		return false
+	}
+	wire := session.restorationWire()
+	if wire.current == nil || wire.current.Index < 0 || wire.current.Ordinal < 0 || wire.pendingScene != nil || wire.handoff && !wire.purgeReceived {
+		return false
+	}
+	player := core.Senses[core.primaryPlayerSensorKey()]
+	if player.Sequence == 0 || player.LoadEpoch != wire.sensorEpoch || player.PlayerState == nil ||
+		player.PlayerState.Core.ContentOrdinal != wire.current.Index>>3 || !player.PlayerState.Core.Ready() || !player.PlayerState.Core.Started() {
+		return false
+	}
+	clock, world := core.publicationGameplayClock()
+	return clock.started && !clock.stopped && world != 0 && clock.worldID == world
+}
+
+// Caller holds the session lock, including at the real queued writer boundary.
+func validateVisualRewardsScope(session *Session, core *selectedAccountCore, baseline visualProbeBaseline) error {
+	if baseline.Key != (StorySensorKey{storyCommonRegistry, 15, 0}) || baseline.Current.Index != 56 || baseline.Epoch != 0 ||
+		core == nil || core.Catalog != "restoration" || core.MissionGroupSlot != 0 ||
+		core.Join.Identity.AccountKey != visualRewardsAccountKey || core.Join.Identity.CharacterKey != visualRewardsCharacterKey ||
+		baseline.Activity == nil || baseline.Activity.owner != visualRewardsAccount+"/"+visualRewardsCharacter ||
+		!visualRewardsPublicationReady(session, core) {
+		return fmt.Errorf("Rewards trial requires its exact solo Restoration owner/current")
+	}
+	// Four sockets are this account's replication roles. Solo admission is
+	// defined by the primary's committed membership and exact native identity,
+	// using the same source as admittedCheckpointSolo, under Session.mu.
+	membership := core.Membership
+	bit := uint32(1) << core.MissionGroupSlot
+	if membership.Counters[0] == nil || *membership.Counters[0] != bit ||
+		membership.Counters[1] == nil || *membership.Counters[1] != bit ||
+		membership.Counters[2] != nil && *membership.Counters[2]&^bit != 0 {
+		return fmt.Errorf("Rewards trial requires exactly its admitted/reserved primary member")
+	}
+	member := membership.Slots[core.MissionGroupSlot]
+	identity, err := ParseSelectedAccountJoinIdentity(member.Identity)
+	if err != nil || identity != core.Join.Identity ||
+		member.DisconnectReason != nil && *member.DisconnectReason != towerDisconnectNone {
+		return fmt.Errorf("Rewards membership no longer owns the exact admitted character identity")
+	}
+	lifetime, lifeOK := core.MissionAuthority[StorySensorKey{storyCommonRegistry, 16, 3}].(ActivityLifetimeState)
+	timer, timerOK := core.MissionAuthority[StorySensorKey{storyCommonRegistry, 17, 2}].(missionTimerState)
+	if !lifeOK || !reflect.DeepEqual(lifetime, visualResultsLifetimeFixture()) || !timerOK {
+		return fmt.Errorf("Rewards trial requires its canonical Results lifetime/countdown")
+	}
+	_, err = terminalMissionCountdown(timer.ActivityTimerState)
+	return err
+}
+
+func visualRewardsControl(board ActivityScoreboard, includeRewards bool) ActivityScoreboard {
+	board.gameplayClock = gameplayClockState{}
+	if board.ClockReference != nil {
+		clock := *board.ClockReference
+		clock.Ticks = 0
+		board.ClockReference = &clock
+	}
+	if board.Players != nil {
+		players := append([]ActivityScoreboardPlayer(nil), (*board.Players)...)
+		if !includeRewards {
+			for i := range players {
+				players[i].Rewards = nil
+				players[i].ClearRewards = false
+			}
+		}
+		board.Players = &players
+	}
+	return board
+}
+
+func visualRewardsControlled(captured, current ActivityScoreboard, includeRewards bool) error {
+	for _, board := range []ActivityScoreboard{captured, current} {
+		if board.Players == nil || len(*board.Players) != 1 || (*board.Players)[0].CharacterKey == nil ||
+			*(*board.Players)[0].CharacterKey != visualRewardsCharacterKey || board.ClockReference == nil ||
+			board.ClockReference.WorldID == nil || *board.ClockReference.WorldID == 0 {
+			return fmt.Errorf("Rewards trial requires one exact owned scoreboard row and world clock")
+		}
+	}
+	if *captured.ClockReference.WorldID != *current.ClockReference.WorldID || current.ClockReference.Ticks < captured.ClockReference.Ticks ||
+		!reflect.DeepEqual(visualRewardsControl(captured, includeRewards), visualRewardsControl(current, includeRewards)) {
+		return fmt.Errorf("Rewards trial changed a controlled field or rewound/replaced its world clock")
+	}
+	return nil
+}
+
+func visualRewardsTransition(action string, captured, current ActivityScoreboard, owned []missionRewardItem) (ActivityScoreboard, error) {
+	if err := visualRewardsControlled(captured, current, false); err != nil {
+		return ActivityScoreboard{}, err
+	}
+	if len(owned) != 1 || owned[0].Quantity != visualRewardsBaselineQuantity ||
+		owned[0].Kind != visualRewardsItems[0].Kind || owned[0].State.Key != visualRewardsItems[0].Key ||
+		owned[0].State.RawKind != owned[0].Kind {
+		return ActivityScoreboard{}, fmt.Errorf("quantity trial lacks its exact owned baseline material")
+	}
+	before, now := (*captured.Players)[0].Rewards, (*current.Players)[0].Rewards
+	baseline := append([]missionRewardItem(nil), owned...)
+	treatment := append([]missionRewardItem(nil), owned...)
+	treatment[0].Quantity = visualRewardsTreatmentQuantity
+	var desired []missionRewardItem
+	switch action {
+	case "setup":
+		if before != nil && len(*before) != 0 || now != nil && len(*now) != 0 {
+			return ActivityScoreboard{}, fmt.Errorf("quantity setup requires an empty fresh board")
+		}
+		desired = baseline
+	case "publish":
+		if before == nil || now == nil || !reflect.DeepEqual(*before, baseline) || !reflect.DeepEqual(*now, baseline) {
+			return ActivityScoreboard{}, fmt.Errorf("quantity treatment requires the exact baseline row")
+		}
+		desired = treatment
+	case "restore":
+		if before == nil || now == nil || !reflect.DeepEqual(*before, baseline) || !reflect.DeepEqual(*now, treatment) {
+			return ActivityScoreboard{}, fmt.Errorf("quantity restoration requires the exact treatment row")
+		}
+		desired = baseline
+	case "clear":
+		// Explicit post-measurement cleanup, separate from the 2/3/2 control.
+		if before == nil || now == nil || !reflect.DeepEqual(*before, baseline) || !reflect.DeepEqual(*now, baseline) {
+			return ActivityScoreboard{}, fmt.Errorf("quantity cleanup requires the restored baseline row")
+		}
+		desired = []missionRewardItem{}
+	default:
+		return ActivityScoreboard{}, fmt.Errorf("unsupported quantity transition")
+	}
+	players := append([]ActivityScoreboardPlayer(nil), (*current.Players)...)
+	players[0].Rewards, players[0].ClearRewards = &desired, false
+	current.Players = &players
+	return current, nil
+}
+
+func loadVisualRewards(ctx context.Context, store *db.Store) ([]missionRewardItem, []map[string]any, error) {
+	account, character, err := store.SelectedAccount(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	if account.ID != visualRewardsAccount || account.ParentKeyHex != "4000000007bad13f" ||
+		character.ID != visualRewardsCharacter || character.RuntimeKeyHex != "200000000ef35ec8" {
+		return nil, nil, fmt.Errorf("Rewards store owner differs from the extracted tenant")
+	}
+	pending, err := store.PendingActivityAwards(ctx, character.ID)
+	if err != nil || len(pending) != 0 {
+		return nil, nil, fmt.Errorf("Rewards fixture must have no pending delivery: %v", err)
+	}
+	payload, err := ProjectCharacterInventory(ctx, store, character.ID, 1)
+	if err != nil {
+		return nil, nil, err
+	}
+	list, err := ParseResourceListPayload(payload)
+	if err != nil {
+		return nil, nil, err
+	}
+	var rewards []missionRewardItem
+	var evidence []map[string]any
+	for _, expected := range visualRewardsItems {
+		item, err := store.ItemByRuntimeKey(ctx, fmt.Sprintf("%016x", expected.Key))
+		if err != nil || item.OwnerAccountID != visualRewardsAccount || item.CharacterID != visualRewardsCharacter ||
+			item.RawBAPKind != int(expected.Kind) || item.PublicHash != 1898539128 || item.Bucket != "material" ||
+			item.Container != "backpack" || item.StackCount != visualRewardsOwnedStackCount || item.PowerLevel != 0 || item.Locked {
+			return nil, nil, fmt.Errorf("exact owned Weapon Parts stack differs: %v", err)
+		}
+		var bodies [][]byte
+		for _, parent := range list.Parents {
+			for _, child := range parent.Children {
+				if child.Token == runtimeItemChildToken && child.Key == expected.Key {
+					bodies = append(bodies, child.Body)
+				}
+			}
+		}
+		if len(bodies) != 1 {
+			return nil, nil, fmt.Errorf("owned projected reward missing or duplicated")
+		}
+		digest := sha256.Sum256(bodies[0])
+		if hex.EncodeToString(digest[:]) != expected.SHA {
+			return nil, nil, fmt.Errorf("owned material snapshot changed from qualified current-store projection")
+		}
+		state, err := DecodeRuntimeItemState(bodies[0])
+		if err != nil {
+			return nil, nil, err
+		}
+		selected, err := store.SelectedItemReference(ctx, character.ID, fmt.Sprintf("%016x", expected.Key))
+		if err != nil || selected.Slot != expected.Slot || selected.Meta0 == nil || *selected.Meta0 != visualRewardsOwnedStackCount || selected.RawBAPKind != int(expected.Kind) || state.Key != expected.Key || state.RawKind != expected.Kind {
+			return nil, nil, fmt.Errorf("owned selected reward membership changed: %v", err)
+		}
+		rewards = append(rewards, missionRewardItem{State: state, Quantity: visualRewardsBaselineQuantity, Kind: expected.Kind})
+		evidence = append(evidence, map[string]any{"key_hex": fmt.Sprintf("%016x", expected.Key), "kind": expected.Kind,
+			"quantity": visualRewardsBaselineQuantity, "owned_stack_count": item.StackCount, "selected_slot": expected.Slot, "state_sha256": expected.SHA})
+	}
+	return rewards, evidence, nil
+}
+
+type visualRewardsPublicationGuard struct {
+	Baseline visualProbeBaseline
+	Before   ActivityScoreboard
+	After    ActivityScoreboard
+}
+
+func (guard visualRewardsPublicationGuard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if err := (visualProbePublicationGuard{Baseline: guard.Baseline}).validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	if err := validateVisualRewardsScope(session, core, guard.Baseline); err != nil {
+		return err
+	}
+	current, ok := core.MissionAuthority[guard.Baseline.Key].(ActivityScoreboard)
+	if !ok {
+		return fmt.Errorf("Rewards writer lost its typed scoreboard")
+	}
+	// Before preparation, only the captured authority is valid. Once this
+	// projector owns delivery, it has already staged the requested authority.
+	// A publishing flag with unrelated/prior authority does not pass.
+	expected := guard.Before
+	if core.MissionPublishing {
+		expected = guard.After
+	}
+	return visualRewardsControlled(expected, current, true)
+}
+
+func visualRewardsDesired(request visualSemanticsProbeRequest, baseline visualProbeBaseline, currentJSON []byte, result map[string]any) ([]byte, storyPublicationGuard, error) {
+	if err := validateVisualRewardsRequest(request); err != nil {
+		return nil, nil, err
+	}
+	var captured, current ActivityScoreboard
+	if err := visualProbeDecode(baseline.State, &captured); err != nil {
+		return nil, nil, err
+	}
+	if err := visualProbeDecode(currentJSON, &current); err != nil {
+		return nil, nil, err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if baseline.Session == nil || baseline.Session.server == nil || baseline.Session.server.Store == nil {
+		return nil, nil, fmt.Errorf("Rewards fixture lacks its owned store")
+	}
+	owned, items, err := loadVisualRewards(ctx, baseline.Session.server.Store)
+	if err != nil {
+		return nil, nil, err
+	}
+	desired, err := visualRewardsTransition(request.Action, captured, current, owned)
+	if err != nil {
+		return nil, nil, err
+	}
+	result["owned_reward_snapshots"] = items
+	result["rewards_clock_covariate"] = map[string]any{"captured": captured.ClockReference, "current": current.ClockReference,
+		"world_id_hex": fmt.Sprintf("%016x", *current.ClockReference.WorldID), "allowance": "monotonic Ticks in the same world only"}
+	result["qualification_only"] = request.Action == "setup"
+	result["reward_policy"] = "HUD vector only; no award, delivery, inventory, quest, progression or completion mutation"
+	blob, err := json.Marshal(desired)
+	return blob, visualRewardsPublicationGuard{Baseline: baseline, Before: current, After: desired}, err
+}

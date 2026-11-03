@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "/usr/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-parallel",
+    "1",
+    "-count=1",
+    "-run",
+    "^TestActorForwardingWitness002$",
+    "-overlay",
+    "/tmp/d1-actor-forwarding-witness001/overlay002.json",
+    "./v2/internal/bap"
+  ],
+  "cwd": "/home/nickgregory/d1-visual-semantics-20261026/presentation/build-f39-selector010/source",
+  "environment_overrides": {
+    "GOMAXPROCS": "2",
+    "D1_ACTOR_FORWARDING_WITNESS002": "/tmp/d1-actor-forwarding-witness001/actual-constructor-builder-records002.jsonl"
+  },
+  "go_version": "go version go1.24.13 linux/amd64",
+  "started_unix": 1793469583.4833808,
+  "finished_unix": 1793469629.2348518,
+  "exit_code": 1,
+  "helper_sha256": "d054c5e5665443e9b0666f37cc88f7d3917376d3d2a66d33e2a42b8226e4b3c7",
+  "output_records": 5,
+  "runtime_access": false,
+  "production_files_modified": false,
+  "predecessor": "001 auth-only definition witness retained;002 uses actual registered definition with sensed omission"
+}

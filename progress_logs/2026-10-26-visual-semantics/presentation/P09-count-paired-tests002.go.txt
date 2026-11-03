@@ -1,0 +1,319 @@
+package bap
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"reflect"
+	"testing"
+	"time"
+)
+
+func visualCountTrial(t *testing.T) (*visualProbeFixture, *activityInstance, *Session, visualSemanticsProbeRequest) {
+	t.Helper()
+	main, s, site := admittedWarsatProgressSession(t)
+	core := s.selectedCore
+	now := time.Now()
+	event := &patrolPublicEvent{SiteID: site.id(), Occurrence: 1, Phase: publicEventDeploy,
+		Deadline: now.Add(warsatDeployWindow).UnixMilli(), Wave: -1, owner: core,
+		ringPresent: true, ringPlayers: 1, published: core, publishedPhase: publicEventDeploy,
+		publishedWave: -1, retainedPhase: publicEventDeploy, retainedWave: -1, lastTick: now}
+	main.activity.publicEvents = &patrolPublicEvents{Events: map[int32]*patrolPublicEvent{8: event}}
+	for _, command := range site.commands(event, core, 100, now, true, true) {
+		core.retainMissionSensorState(command.controller.key(), command.state)
+	}
+	_, monitor := nativeWarsatRingReport(t)
+	core.Senses[site.Monitor.key()] = monitor
+	s.outbound = make(chan outboundBatch, 8)
+	s.conn = &storyPartialWriteConn{}
+	s.cryptoReady, s.crypto = true, newSessionCryptoFromPlaintext(sessionPlaintext())
+	group, _ := core.localMembershipGroup()
+	reference, _ := core.auxiliarySceneReference(nil)
+	request := visualSemanticsProbeRequest{CaseID: "capture", Action: "capture", Scope: "activity", Domain: visualCountDomain,
+		ExpectedSessionID: s.id, Catalog: "moon_world", Registry: visualCountKey.Key, Family: 32,
+		SensorName: site.Objective.Name, BaselineID: "count-one-three-one", DeadlineUnixMilli: now.Add(30 * time.Second).UnixMilli()}
+	digest := sha256.Sum256(core.Join.Identity.HardwareID[:])
+	hardware := hex.EncodeToString(digest[:])
+	request.Parameters, _ = json.Marshal(visualCountParameters{ActivityID: main.activity.id, Occurrence: 1,
+		Generation: s.resourceJoinGeneration, Epoch: s.restorationWire().sensorEpoch, EventDeadline: event.Deadline,
+		Group: group, CurrentHash: fmt.Sprintf("%08x", reference.Hash), Character: fmt.Sprintf("%016x", core.Join.Identity.CharacterKey),
+		HardwareSHA256: hardware})
+	return &visualProbeFixture{}, main.activity, s, request
+}
+
+func visualCountApply(t *testing.T, fixture *visualProbeFixture, activity *activityInstance, source *Session, request visualSemanticsProbeRequest) (any, error) {
+	t.Helper()
+	activity.mu.Lock()
+	defer activity.mu.Unlock()
+	source.mu.Lock()
+	return fixture.applyObjectiveCountLocked(request, activity, source, source.mu.Unlock)
+}
+
+func visualCountSnapshotEquals(t *testing.T, s *Session, expected json.RawMessage) {
+	t.Helper()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	coreBefore, _ := json.Marshal(s.selectedCore.MissionAuthority[visualCountKey])
+	worldBefore, _ := json.Marshal(s.selectedCore.PublicWorld.Scenes[8].Authority[visualCountKey])
+	if !bytes.Equal(coreBefore, expected) || !bytes.Equal(worldBefore, expected) {
+		t.Fatal("pending/refused authority entered shared replacement maps")
+	}
+	rows, err := s.destinationCoreSensorSnapshotLocked(s.serviceToken)
+	if err != nil || len(rows) == 0 {
+		t.Fatal("actual ordinary full snapshot failed", err)
+	}
+	state := s.selectedCore.MissionAuthority[visualCountKey].(PlayerObjectiveState)
+	encoded, err := state.record(false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, row := range rows {
+		parsed, err := parseSensorInitializationRecords(row.Body)
+		if err != nil {
+			t.Fatal("ordinary full snapshot did not fully parse", err)
+		}
+		for _, record := range parsed.Records {
+			if record.Key != visualCountKey {
+				continue
+			}
+			found = true
+			if record.Bits != encoded.Bits || !bytes.Equal(record.Data, encoded.Data) {
+				t.Fatal("ordinary full snapshot exposed an unwritten private Count")
+			}
+		}
+	}
+	if !found {
+		t.Fatal("ordinary full snapshot omitted exact registered F32")
+	}
+}
+
+func visualCountWrite(t *testing.T, fixture *visualProbeFixture, a *activityInstance, s *Session, request visualSemanticsProbeRequest) any {
+	t.Helper()
+	before, _ := json.Marshal(s.selectedCore.MissionAuthority[visualCountKey])
+	type outcome struct {
+		result any
+		err    error
+	}
+	done := make(chan outcome, 1)
+	go func() { result, err := visualCountApply(t, fixture, a, s, request); done <- outcome{result, err} }()
+	ctx, cancel := context.WithTimeout(t.Context(), 6*time.Second)
+	defer cancel()
+	batch := nextStoryBatch(t, ctx, s)
+	visualCountSnapshotEquals(t, s, before)
+	rows := feedbackBatchRows(t, batch)
+	if len(rows) != 1 {
+		t.Fatal("Count must emit one ordinary S05")
+	}
+	parsed, err := parseSensorInitializationRecords(rows[0].Body)
+	if err != nil || len(parsed.Records) != 1 || parsed.Records[0].Key != visualCountKey {
+		t.Fatal("Count body does not completely reparse to sole F32", err)
+	}
+	record := parsed.Records[0]
+	t.Logf("COUNT_WIRE leg=%s body_hex=%x record_bits=%d record_hex=%x", request.CaseID, rows[0].Body, record.Bits, record.Data)
+	if err := finishStoryBatch(s, batch); err != nil {
+		t.Fatal(err)
+	}
+	got := <-done
+	if got.err != nil {
+		t.Fatal(got.err)
+	}
+	if !batch.messages[0].missionPublication.written.Load() {
+		t.Fatal("missing whole-write receipt")
+	}
+	envelope := map[string]any{"case_id": request.CaseID, "status": "completed", "result": got.result}
+	fixture.receipt(envelope) // the same mutation and JSON encoding envelope as live
+	encoded, err := json.Marshal(envelope)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("COUNT_ENVELOPE %s", encoded)
+	return got.result
+}
+
+func TestVisualCountPairedActualWriterAndExactCleanup(t *testing.T) {
+	fixture, a, s, request := visualCountTrial(t)
+	if _, err := visualCountApply(t, fixture, a, s, request); err != nil {
+		t.Fatal(err)
+	}
+	original, _ := json.Marshal(s.selectedCore.MissionAuthority[visualCountKey])
+	other := map[StorySensorKey]missionSensorState{}
+	for key, state := range s.selectedCore.MissionAuthority {
+		if key != visualCountKey {
+			other[key] = state
+		}
+	}
+	for index, step := range []struct {
+		action, field, value string
+		phase                int8
+		count                int32
+	}{
+		{"arm", "/ObjectiveCount", "1", 1, 1}, {"settle", "", "", 3, 1},
+		{"arm", "/ObjectiveCount", "3", 1, 3}, {"settle", "", "", 3, 3},
+		{"arm", "/ObjectiveCount", "1", 1, 1}, {"settle", "", "", 3, 1},
+		{"restore_arm", "", "", 1, 0}, {"restore_settle", "", "", 3, 0},
+	} {
+		request.CaseID = fmt.Sprintf("paired-%d", index)
+		request.Action, request.Field, request.Value = step.action, step.field, json.RawMessage(step.value)
+		visualCountWrite(t, fixture, a, s, request)
+		current := s.selectedCore.MissionAuthority[visualCountKey].(PlayerObjectiveState)
+		if current.Phase != step.phase || current.ObjectiveCount == nil || *current.ObjectiveCount != step.count {
+			t.Fatal("wrong paired Phase/Count")
+		}
+		var expected PlayerObjectiveState
+		if json.Unmarshal(original, &expected) != nil {
+			t.Fatal("original decode")
+		}
+		expected.Phase, expected.ObjectiveCount = step.phase, resourcePointer(step.count)
+		if !reflect.DeepEqual(current, expected) {
+			t.Fatal("uncontrolled F32 sibling changed")
+		}
+		if !reflect.DeepEqual(s.selectedCore.PublicWorld.Scenes[8].Authority[visualCountKey], current) {
+			t.Fatal("world/core commit differs")
+		}
+		for key, state := range other {
+			if !reflect.DeepEqual(s.selectedCore.MissionAuthority[key], state) {
+				t.Fatal("different authority changed", key)
+			}
+		}
+	}
+	final, _ := json.Marshal(s.selectedCore.MissionAuthority[visualCountKey])
+	if !bytes.Equal(final, original) || !fixture.ObjectiveCounts[request.BaselineID].Retired.Load() {
+		t.Fatal("cleanup is not exact and terminal")
+	}
+}
+
+func TestVisualCountQueuedDriftRefusesAndRetires(t *testing.T) {
+	for _, change := range []string{"owner", "epoch", "generation", "deadline", "wave", "pending", "contact", "source", "timer", "waypoint-in-place", "world"} {
+		t.Run(change, func(t *testing.T) {
+			fixture, a, s, request := visualCountTrial(t)
+			if _, err := visualCountApply(t, fixture, a, s, request); err != nil {
+				t.Fatal(err)
+			}
+			request.Action, request.Field, request.Value = "arm", "/ObjectiveCount", json.RawMessage("1")
+			done := make(chan error, 1)
+			go func() { _, err := visualCountApply(t, fixture, a, s, request); done <- err }()
+			ctx, cancel := context.WithTimeout(t.Context(), 6*time.Second)
+			defer cancel()
+			batch := nextStoryBatch(t, ctx, s)
+			s.mu.Lock()
+			core := s.selectedCore
+			switch change {
+			case "owner":
+				core.PeerWithdrawn = true
+			case "epoch":
+				s.restorationWire().sensorEpoch++
+			case "generation":
+				s.resourceJoinGeneration++
+			case "deadline":
+				a.publicEvents.Events[8].Deadline++
+			case "wave":
+				a.publicEvents.Events[8].Wave = 0
+			case "pending":
+				a.publicEvents.Events[8].Pending = true
+			case "contact":
+				a.publicEvents.Events[8].ringPresent = false
+			case "source":
+				state := core.MissionAuthority[visualCountKey].(PlayerObjectiveState)
+				state.ProgressSource.Registry++
+				core.MissionAuthority[visualCountKey] = state
+			case "timer":
+				state := core.MissionAuthority[visualCountKey].(PlayerObjectiveState)
+				state.Timer.RemainingTicks++
+			case "waypoint-in-place":
+				state := core.MissionAuthority[visualCountKey].(PlayerObjectiveState)
+				state.Waypoints[0].Kind++
+			case "world":
+				core.PublicWorld.Scenes[8].Authority[visualCountKey] = PlayerObjectiveState{Phase: 2}
+			}
+			s.mu.Unlock()
+			if err := finishStoryBatch(s, batch); !errors.Is(err, errStoryStreamPending) {
+				t.Fatal("queued drift wrote", err)
+			}
+			if err := <-done; err == nil {
+				t.Fatal("queued drift accepted")
+			}
+			if batch.messages[0].missionPublication.written.Load() || !fixture.ObjectiveCounts[request.BaselineID].Retired.Load() {
+				t.Fatal("failed receipt not retired")
+			}
+		})
+	}
+}
+
+func TestVisualCountPartialAndTimeoutNeverReplayOrLeak(t *testing.T) {
+	for _, failure := range []string{"partial", "queued-timeout", "unqueued-timeout"} {
+		t.Run(failure, func(t *testing.T) {
+			fixture, a, s, request := visualCountTrial(t)
+			if _, err := visualCountApply(t, fixture, a, s, request); err != nil {
+				t.Fatal(err)
+			}
+			original, _ := json.Marshal(s.selectedCore.MissionAuthority[visualCountKey])
+			request.Action, request.Field, request.Value = "arm", "/ObjectiveCount", json.RawMessage("1")
+			if failure == "unqueued-timeout" {
+				s.outbound = make(chan outboundBatch)
+			}
+			done := make(chan error, 1)
+			go func() { _, err := visualCountApply(t, fixture, a, s, request); done <- err }()
+			if failure == "unqueued-timeout" {
+				if err := <-done; !errors.Is(err, context.DeadlineExceeded) {
+					t.Fatal("missing enqueue timeout", err)
+				}
+			} else {
+				ctx, cancel := context.WithTimeout(t.Context(), 6*time.Second)
+				defer cancel()
+				batch := nextStoryBatch(t, ctx, s)
+				visualCountSnapshotEquals(t, s, original)
+				if failure == "partial" {
+					s.conn.(*storyPartialWriteConn).fail = true
+					if err := finishStoryBatch(s, batch); !errors.Is(err, io.ErrClosedPipe) {
+						t.Fatal("expected partial write", err)
+					}
+					if err := <-done; err == nil {
+						t.Fatal("partial write accepted")
+					}
+				} else {
+					if err := <-done; !errors.Is(err, context.DeadlineExceeded) {
+						t.Fatal("missing receipt timeout", err)
+					}
+					if err := finishStoryBatch(s, batch); !errors.Is(err, errStoryStreamPending) {
+						t.Fatal("late timed-out write was not blocked", err)
+					}
+				}
+			}
+			visualCountSnapshotEquals(t, s, original)
+			if !fixture.ObjectiveCounts[request.BaselineID].Retired.Load() {
+				t.Fatal("failure permit remains reusable")
+			}
+			if _, err := visualCountApply(t, fixture, a, s, request); err == nil || len(s.outbound) != 0 {
+				t.Fatal("failed publication replayed")
+			}
+		})
+	}
+}
+
+func TestVisualCountRefusesHotValuesAndUnpairedSequence(t *testing.T) {
+	for _, step := range []struct{ action, field, value string }{
+		{"publish", "/ObjectiveCount", "1"}, {"arm", "/ObjectiveCount", "3"},
+		{"arm", "/ObjectiveCount", "null"}, {"arm", "/Phase", "1"},
+		{"settle", "", ""}, {"restore_settle", "", ""},
+	} {
+		fixture, a, s, request := visualCountTrial(t)
+		if _, err := visualCountApply(t, fixture, a, s, request); err != nil {
+			t.Fatal(err)
+		}
+		original, _ := json.Marshal(s.selectedCore.MissionAuthority[visualCountKey])
+		request.Action, request.Field, request.Value = step.action, step.field, json.RawMessage(step.value)
+		if _, err := visualCountApply(t, fixture, a, s, request); err == nil {
+			t.Fatal("unqualified request accepted", step)
+		}
+		visualCountSnapshotEquals(t, s, original)
+		if len(s.outbound) != 0 {
+			t.Fatal("refusal queued a row")
+		}
+	}
+}

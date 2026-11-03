@@ -1,0 +1,146 @@
+{
+  "id": "P17-entry-team-source001",
+  "status": "source_qualified_private_sensitive_fixture_preparation_no_dynamic_promotion",
+  "field": {
+    "index": 60,
+    "canonical": "presentation::ActivityScoreboardEntry.Team",
+    "historical_id": "ActivityScoreboardEntry.Team",
+    "ast_id": "sym_233571513f549bf4b51d28e3"
+  },
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "source_flow": [
+    "00c0e994 resolves actual type15 resource and returns authority+110.",
+    "003a5490 requires nonnull authority, valid actual scoreboard definition+4470 and dirty+4474; limits output to two matching authored entries.",
+    "Entry Unknown00 at+443c matches authored entry key. Nonzero Unknown08 at+4440 first resolves named character and selects self/team/other.",
+    "With Unknown08=0, signed Team at+4448: -1 selects neutral, equal actual selected Team selects friendly, unequal selects other. Outputs text key +0c and perspective+10.",
+    "00392c8c calls builder;00392f98 supplies HUD global model [01acbdf4]+ae4;0039319c is exact getter.",
+    "00786130 fetches that same model;007852e0 compares count and each row fields+4/+8/+c/+10 with cache at CUI object+2b38 and returns changed bit0x200000."
+  ],
+  "native_spans": [
+    {
+      "role": "F15 apply copies full authority and sets dirty byte",
+      "address": "00c0f510",
+      "bytes": 88,
+      "raw_hex": "7c0802a648189511f821ff81f80100903ca0018e80c40000607f0000808400043061007080a5eed890c1007090810074808500004b4033c960640000307f011038a044704bd8ee2d38600001987f45844b52072d907f4588",
+      "sha256": "a4c3f630096f11a99ec8305e2094023e17e248ab0459c4f4516c9aa5f9b527d4"
+    },
+    {
+      "role": "Complete typed entry-to-perspective/text model builder",
+      "address": "003a5490",
+      "bytes": 752,
+      "raw_hex": "7c0802a6489f3569f821ff11f801010060790000488694f1607f00002c1f0000418202c883df44702c1effff418202bc887f44742c030000418202b03c8001897fc36e70546574be80846d5060a503ff7ca3183857c504fe54633032808400007c641814786400203061007880c400307ca531d680c40010808400347ca6281478a6002080c600087cc420387fc428107bde00204bd916453b0000009319000083a100782c1dffff418202403ee001a257a404fe32f7d7203061007c80b7000c7c8429d680b700087fa520147bbd00204be71d553061008063a400004bd8fae1631c000063f50000807f44387c1c1800408001f83c60811c8095443c60639dc57c6320102c030000418201d46306000060c50000807e0038631b00007c05180040800048837e003c7f7ed8147c7b3014786300208063004c7c0418004082002078a31f247c8318147c6320147c7b18143363004c7b7b00204800001030c6001830a500014bffffb02c1b000041820170835900002c1a00024182016457432036309a00017ed9181438c000007ad600209099000080bb000433554440306100706344000090b6000438a00008f8c1007048601f0180a1007c2c030000418200c063440000306100844bd90b9d834100842c1affff41820108574304fe8097000c7c6321d68097000880a100787c8418147c65d010788400202c0300004082002038600001907600108061007c809b000c907600089096000c480000c4306100884bd8f99d3061008c8341008863a400004bd8f98d8061008c7c63d0102c0300004082002038600002907600108061007c809b0010907600089096000c4800008038600003907600108061007c809b0014907600089096000c48000064889544487c840774306400012c03000041820040806100807c0418004082001c3860000290760010807b001090b600089076000c4800002c3860000390760010807b001490b600089076000c4800001493160010807b000890b600089076000c32b50010339c00014bfffe04382100f0489f32d0",
+      "sha256": "a1da972c1b961719ff675c65bea45fd08010b125e5f6828f2c53f4bfea848ef8"
+    },
+    {
+      "role": "Type15 authority getter joins resource +110",
+      "address": "00c0e994",
+      "bytes": 164,
+      "raw_hex": "7c0802a64818a08df821ff71f80100a03860000f3be0000030a10070388000004b5473012c0300004182007080a10070808100742c05ffff418200603cc001897ca36e7054a504fe546774be80c66d5060e703ff7ce318385463303280c600007c6618147863002080c300307ca531d680c30010806300347ca6281478a6002080c600087cc318387c6328107c63201433e301107bff002063e30000382100904818a054",
+      "sha256": "9d99e3e852c2ea6531dcb7e5a0447ecf0ea499e9bacc9f6d71888e117519f251"
+    },
+    {
+      "role": "Global HUD model receives entry builder output at AE4",
+      "address": "00392f8c",
+      "bytes": 16,
+      "raw_hex": "809fbdf43860000030840ae44bfff999",
+      "sha256": "c8c5776b27bb370d3575c6244e0d3f34de6f5824afae34876ed228ed4f156d50"
+    },
+    {
+      "role": "Exact HUD model getter",
+      "address": "0039319c",
+      "bytes": 16,
+      "raw_hex": "3c6001ad8063bdf430630ae44e800020",
+      "sha256": "833171eb4c9f2ada3dfe830293ceeba6c523fff71ec252e93ada5219d883b2dd"
+    },
+    {
+      "role": "CUI cache comparison includes all entry fields and perspective; notification mask",
+      "address": "00785380",
+      "bytes": 136,
+      "raw_hex": "8105000064670020812400002c8800007c0848004182000c60e30000480000684085006481250008814400087d2a48102c090000408200348125000c8144000c7c0950004082002481250004814400047c0950004082001481250010814400107c0950004182000c60e300004800001830c6000130a50010308400107c0640004180ffa44e800020",
+      "sha256": "bd92bb8c6f6248d6d4fb131d90e8ab4b2bf7023558fe36af2bbd731da1395d5f"
+    },
+    {
+      "role": "CUI updater fetches exact model and compares cached entries",
+      "address": "0078612c",
+      "bytes": 80,
+      "raw_hex": "626300004bc0d06d3c800078c0307944607f000038845d10c0440000fc0110004082000cc03f0058d030794433d02b386203000063c4000063e500004bfff179809f00283ce07f80c03f00287f5a1b78",
+      "sha256": "4d92d3cd55645af4bb380963accdce820db65e6251daa75e3dc4aa57ffd01f2a"
+    }
+  ],
+  "authored_fixture": {
+    "config": {
+      "path": "/tmp/d1-visual-semantics-20261026/environment-respawn-defaults-007/raw-002/80b1a06d_ref-80802951_type-10_subtype-00.bin",
+      "sha256": "f34c3749d4ff9622e9c2aaedd0e49663c2f1bc3f4199369aa513d215e4e8b3ec",
+      "row_index": 15,
+      "row_offset": 2912,
+      "row_hex": "5acde7cf80aac4842608854bda6b5b0416000000400000000000000040e000000000000000020e1080aa3db30202040000020e4480aa3d910000000000000000ffffffff00020bf480aae2490002093c80aae24100020c2580aa3d8c00000000ffffffff0000000800007f480000000400007f800000000100007f98000000010000000000000001000000000000001100007fb00000000b00007fd800000001000000000000000100000000000000040000809000000096000080d880aaf843"
+    },
+    "node": {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-lair-access-001/80a60d9f_ref-80801915_type-10_subtype-00.bin",
+      "sha256": "9081ce0817fb51efaa5f6c8bcf2fa96bd2864e6768c704f043dc765c0c10ed48",
+      "index": 96,
+      "index_row_hex": "b8e944bf000068d4",
+      "node_offset": 27720,
+      "header_hex": "b8e944bf000000030000006000011a7c0000f18c0000ff6c00000000000000000001d2200001f24c00000000000000000000000000000002000000500000000100000068ffffffff000000000000000300000000000000000fb30b005acde7cf",
+      "variants_offset": 100048,
+      "variants_header_hex": "811c9dc50000001b00000b5801000000811c9dc50000001b00000ef801000000"
+    },
+    "variant0": {
+      "variant": 0,
+      "offset": 102984,
+      "raw_hex": "0080000000000000000000005acde7cf0000000000000000ffffffff3f800000",
+      "category": "5acde7cf"
+    }
+  },
+  "authored_entry": {
+    "asset_tag": "80aa3d91",
+    "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/presentation/P05-summary-recipient-source003/definitions/80aa3d91_ref-8080099c_type-10_subtype-00.bin",
+    "bytes": 12804,
+    "sha256": "a740b8af3c921238b678148c86abf95de5d5093dde35a32be30023b1ef07e7a9",
+    "entry_count": 1,
+    "entry_offset": 1600,
+    "row_hex": "1333f0551d2fd708811c9dc5811c9dc59f7635d3f03ab45a",
+    "key": "1333f055",
+    "content_hash": "1d2fd708",
+    "self_text_hash": "811c9dc5",
+    "neutral_text_hash": "811c9dc5",
+    "friendly_text_hash": "9f7635d3",
+    "other_text_hash": "f03ab45a"
+  },
+  "localized_text": {
+    "bank_tag": "80aac484",
+    "english_tag": "80aad9bb",
+    "container_sha256": "3515f61ec568bd9a17c6f62257e74bf5c2f3ea99fc1c6d1450ef7627107e0e5b",
+    "english_sha256": "749970ebe43457afd5b779042aa5ffbd4e9df4a1df98f1ede7d064c2aecad580",
+    "decoder": "tools/client_error_catalog.py::decode_bank",
+    "strings": {
+      "9f7635d3": "Salvage Bonus!",
+      "f03ab45a": "Enemy has Salvage Bonus!"
+    },
+    "durable_bank_provenance": "presentation/P15-selected-configuration-source001.json::text"
+  },
+  "planned_contrast": {
+    "cold_context": "existing private Restoration entry163 instantiates authored Anomaly128, mode96/variant0; synthetic fixture, no normal Salvage admission claim",
+    "held": {
+      "entry_key": "1333f055",
+      "Unknown08": 0,
+      "actual_local_F12_Team": 16
+    },
+    "Team": [
+      16,
+      17,
+      16
+    ],
+    "native_before_treatment": "Require actual config128/96/0, asset80aa3d91, valid player metadata+actual local16, same owner/clock/publication guards; exact entry bytes/native cache/model and original frames retained.",
+    "cleanup": "Restore original current Entries vector semantically with normal clock progression retained; no stale lifetime or inactive-tail rollback."
+  },
+  "limits": [
+    "No dynamic or visible acceptance yet; all source-only.",
+    "Team panel semantics accepted320 are distinct from Entry.Team perspective selector.",
+    "Current Clash asset80aa3d8b has authored entry count0; repeated mutation there would be insensitive.",
+    "Actual selected mode/definition and dirty/model timing must qualify before treatment.",
+    "No full Salvage gameplay, earned bonus, match completion, rewards or production PvP support claim.",
+    "No Totals consumer closure follows; field47 remains separately unresolved."
+  ]
+}

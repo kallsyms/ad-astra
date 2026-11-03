@@ -1,0 +1,188 @@
+package bap
+
+import (
+	"bytes"
+	"encoding/json"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/investment"
+)
+
+func decodeOffer248BodyForTest(t *testing.T, body []byte) []uint8 {
+	t.Helper()
+	spans, err := schemaFieldSpans(body, SchemaAccountInvestment)
+	if err != nil || len(spans) != 26 || !spans[14].Present {
+		t.Fatal("native account schema refused sole offer field", err)
+	}
+	for index, span := range spans {
+		if index != 14 && span.Present {
+			t.Fatalf("unrelated account field%d present", index)
+		}
+	}
+	r := newBubbleReader(body)
+	r.Position = spans[14].Start + 1
+	if r.bit() {
+		t.Fatal("unqualified offer timestamp present")
+	}
+	values := make([]uint8, 256)
+	for index := range values {
+		if !r.bit() {
+			t.Fatalf("missing offer%d", index)
+		}
+		values[index] = uint8(r.u(2))
+	}
+	if r.err != nil || r.Position != spans[14].End {
+		t.Fatal("offer array framing differs", r.err)
+	}
+	return values
+}
+
+func TestOffer248WholeAccountRecordAndRestoration(t *testing.T) {
+	source := investment.DemoAccountOffers(false)
+	source[248] = 3 // Disclosed TTK prerequisite, as in the accepted rank fixture.
+	unchanged := bytes.Clone(source)
+	var bodies [][]byte
+	for phase := 0; phase < 3; phase++ {
+		_, next, err := offer248Values(phase)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, err := offer248Body(source, next)
+		if err != nil {
+			t.Fatal(err)
+		}
+		list := ResourceList{Parents: []ResourceParent{{Type: ResourceParentInvestment,
+			Key: 0x400000001abad13f, Sequence: uint32(42 + phase),
+			Children: []ResourceChild{{Token: BAP7BTokenAccountContainer,
+				Key: 0x400000001abad13f, Body: body}}}}}
+		payload, err := list.MarshalPayload()
+		if err != nil {
+			t.Fatal(err)
+		}
+		decoded, err := ParseResourceListPayload(payload)
+		if err != nil || len(decoded.Parents) != 1 || len(decoded.Parents[0].Children) != 1 {
+			t.Fatal("whole resource parent/child differs", err)
+		}
+		parent := decoded.Parents[0]
+		child := parent.Children[0]
+		if parent.Type != ResourceParentInvestment || parent.Key != list.Parents[0].Key ||
+			child.Key != parent.Key || child.Token != BAP7BTokenAccountContainer {
+			t.Fatal("whole record recipient differs")
+		}
+		values := decodeOffer248BodyForTest(t, child.Body)
+		for index, value := range values {
+			want := source[index]
+			if index == 248 {
+				want = next
+			}
+			if value != want {
+				t.Fatalf("phase%d offer%d got%d want%d", phase, index, value, want)
+			}
+		}
+		bodies = append(bodies, body)
+	}
+	if !bytes.Equal(source, unchanged) || !bytes.Equal(bodies[0], bodies[2]) {
+		t.Fatal("source mutated or A2 did not restore the complete body")
+	}
+	var differences []int
+	for bit := 0; bit < len(bodies[0])*8; bit++ {
+		if (bodies[0][bit/8]^bodies[1][bit/8])&(0x80>>uint(bit%8)) != 0 {
+			differences = append(differences, bit)
+		}
+	}
+	// Independent native framing:14 prior presence bits, root14 presence,
+	// timestamp absence,248 complete3-bit entries, then presence+two data bits.
+	if len(differences) != 1 || differences[0] != 762 {
+		t.Fatalf("expected only source248 low value bit762, got%v", differences)
+	}
+}
+
+func TestOffer248RefusesWrongCompanionsAndOutOfDomainValues(t *testing.T) {
+	source := investment.DemoAccountOffers(false)
+	source[248] = 3
+	for _, index := range []int{1, 221, 231, 248} {
+		changed := bytes.Clone(source)
+		changed[index] ^= 1
+		if _, err := offer248Body(changed, 2); err == nil {
+			t.Fatalf("changed companion/source%d accepted", index)
+		}
+	}
+	for _, value := range []uint8{0, 1, 4, 255} {
+		if _, err := offer248Body(source, value); err == nil {
+			t.Fatalf("value%d accepted", value)
+		}
+	}
+	if _, err := offer248Body(source[:255], 2); err == nil {
+		t.Fatal("incomplete source accepted")
+	}
+	changed := bytes.Clone(source)
+	changed[42] = 4
+	if _, err := offer248Body(changed, 2); err == nil {
+		t.Fatal("out-of-domain unrelated source value accepted")
+	}
+}
+
+func TestOffer248RequestRefusesUnscopedAndGenericControls(t *testing.T) {
+	valid := offer248Request{CaseID: "offers248-A", ExpectedSessionID: "main-owned",
+		ExpectedProfile: strings.Repeat("a", 64), ExpectedSource: strings.Repeat("b", 64),
+		ExpectedBody: strings.Repeat("c", 64), Deadline: time.Now().Add(time.Minute).UnixMilli()}
+	data, err := json.Marshal(valid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := decodeOffer248Request(data); err != nil {
+		t.Fatal(err)
+	}
+	var object map[string]any
+	if err := json.Unmarshal(data, &object); err != nil {
+		t.Fatal(err)
+	}
+	object["field"] = "/Offers/42"
+	generic, err := json.Marshal(object)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, invalid := range [][]byte{generic, append(bytes.Clone(data), data...), []byte(`{}`)} {
+		if _, err := decodeOffer248Request(invalid); err == nil {
+			t.Fatal("generic/incomplete/concatenated control accepted")
+		}
+	}
+	for _, mutate := range []func(*offer248Request){
+		func(r *offer248Request) { r.Phase = 3 },
+		func(r *offer248Request) { r.ExpectedSessionID = "" },
+		func(r *offer248Request) { r.ExpectedSource = "1234" },
+		func(r *offer248Request) { r.Deadline = 1 },
+	} {
+		invalid := valid
+		mutate(&invalid)
+		encoded, err := json.Marshal(invalid)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := decodeOffer248Request(encoded); err == nil {
+			t.Fatal("invalid scope/deadline/predecessor accepted")
+		}
+	}
+}
+
+func TestOffer248PhaseAndSessionRefusalsDoNotAllocatePublication(t *testing.T) {
+	fixture := offer248Fixture{registry: &Registry{sessions: map[string]*Session{}}}
+	request := offer248Request{Phase: 0, ExpectedSessionID: "missing-main", Deadline: time.Now().Add(time.Minute).UnixMilli()}
+	if result, err := fixture.apply(request); err == nil || result != nil {
+		t.Fatal("missing main session accepted")
+	}
+	request.Phase = 1
+	if result, err := fixture.apply(request); err == nil || result != nil {
+		t.Fatal("B before A accepted")
+	}
+	if fixture.phase != 0 || fixture.session != nil || fixture.blocked {
+		t.Fatal("refused request mutated publication state")
+	}
+	fixture.blocked = true
+	request.Phase = 0
+	if result, err := fixture.apply(request); err == nil || result != nil {
+		t.Fatal("uncertain prior write was retried")
+	}
+}

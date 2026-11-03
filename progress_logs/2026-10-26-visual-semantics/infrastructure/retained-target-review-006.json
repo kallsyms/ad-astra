@@ -1,0 +1,387 @@
+{
+  "created_utc": "2026-10-28T00:07:55.455969+00:00",
+  "proposal_file": "infrastructure/retained-target-proposals-006.jsonl",
+  "proposal_sha256": "f4708c37946831e1994a6e87b095d5156cfd8befbf1eda8d0e235f930ae64a5f",
+  "counts": {
+    "exact_case_ids": 44,
+    "decision_groups": 12,
+    "native_alias_target_rows": 3,
+    "empty_alias_target_rows": 41
+  },
+  "decision_groups": {
+    "native_item_key_forwarding": {
+      "role": "exact_owned_runtime_item_key_input_or_normalization",
+      "trace": [
+        "Frozen UseRewardPackageRequest.PackageKey is the renamed UseItemRequest.ItemKey; native0192 parses an unsigned64 runtime key. Dismantle dispatch formats that same key and DB lookup matches the same owned item before retirement.",
+        "APIMutation.ItemKey is normalized from the API decimal itemInstanceId to16-digit hex without changing its64-bit value; owned DB lookup and ordinary current-state publication reuse that identity."
+      ],
+      "refs": [
+        "v2/internal/bap/generated.go",
+        "v2/internal/bap/item_dismantles.go",
+        "v2/internal/db/item_dismantles.go",
+        "v2/internal/destinyapi/server.go",
+        "v2/internal/db/api.go"
+      ],
+      "limits": [
+        "Exact frozen/current0192 naming provenance and root32 dismantle identity apply. No package-only meaning or arbitrary use-method success.",
+        "API route authentication/delivery and source-policy branches are not native key scalar trials; their native primitives keep separate scopes."
+      ]
+    },
+    "current_publication_routing": {
+      "role": "trusted_source_routing_or_retirement_identity",
+      "trace": [
+        "InventoryMutation.CharacterID is a local DB selector/ownership guard; account/character records are resolved before native runtime parent/child keys are emitted. It is not a bitwise native character-ID alias.",
+        "OldRuntimeKeyHex must no longer exist in current owned items before a zero-length runtime-item update is emitted. This routes retirement of the existing item resource; it adds no separate native old-key field."
+      ],
+      "refs": [
+        "v2/internal/bap/inventory_mutation.go"
+      ],
+      "limits": [
+        "Keep native keyed membership, typed tombstone/lifecycle and selected-character fields. Do not promote retirement or delivery from a receipt or string equality alone."
+      ]
+    },
+    "api_action_state_dispatch": {
+      "role": "server_API_mutation_router_with_distinct_children",
+      "trace": [
+        "APIMutation.Action selects the exact transactional source branch, then api_inventory_sync projects ordinary current DB state. No action string is encoded in BAP.",
+        "APIMutation.State writes DB Locked for SetLockState or API tracked state for SetQuestTrackedState. It is not one native State Boolean across both contexts; only the Locked path reaches reference Meta2 bit0."
+      ],
+      "refs": [
+        "v2/internal/db/api.go",
+        "v2/internal/destinyapi/server.go",
+        "v2/internal/destinyapi/projection.go",
+        "v2/internal/bap/api_inventory.go"
+      ],
+      "limits": [
+        "Retain actual locked/native Meta2 and API tracked roles. No API/policy correctness, other flags or native quest-tracking icon is certified."
+      ]
+    },
+    "catalog_inputs": {
+      "role": "active_catalog_selector_validation_or_policy_input_not_extra_wire_word",
+      "trace": [
+        "ResolveAPIItem gives a stored public Hash precedence over raw-kind fallback. Hash remains an actual public content selector; compact RawKind is the independently encoded native definition identity.",
+        "ClassType/Equippable/NonTransferable/TierType/ItemType gate source equip, transfer, exotic, reward and dismantle policies; MaxStack validates/caps actual stack operations. None of these catalog members is copied as a new field into native equipmentRecord.",
+        "ObjectiveHashes and QuestlineHash are public objective/quest identity metadata used for source/import/chain validation. Native objective selectors/values, installed quest/item definitions and actual runtime membership remain independent.",
+        "Existing native tooltip type/tier/name associations are installed-definition observations, not evidence that editing these Go metadata scalars relabels the client."
+      ],
+      "refs": [
+        "v2/internal/investment/api_items.go",
+        "v2/internal/db/import.go",
+        "v2/internal/db/equip_eligibility.go",
+        "v2/internal/db/api.go",
+        "v2/internal/db/quest_rewards.go",
+        "v2/internal/investment/quest_progression_policy.go",
+        "v2/internal/bap/equipment_record.go"
+      ],
+      "limits": [
+        "No unread/not-served exclusion. Actual class/stack/exotic/quest policy readers stay explicit.",
+        "No publicHash-to-nativeRawKind numerical alias, raw scalar UI pass, erased objective/root5 control, or per-content-ID field trial."
+      ]
+    },
+    "quest_prerequisite": {
+      "role": "nontransmitted_server_prerequisite_expression",
+      "trace": [
+        "questEligibilityTx applies server UTC lower bound, character MinLevel, scoped history predicates and tri-state AllOf/AnyOf/Not. UnresolvedRuntimeFlags and absent baselines remain unknown; negation cannot manufacture true authority.",
+        "No predicate-expression container, Unix time lower bound, recursion operator or unresolved runtime-ID list is serialized as a native UI Boolean. These gate typed transactions whose concrete native output fields remain separate."
+      ],
+      "refs": [
+        "v2/internal/investment/quest_progression_policy.go",
+        "v2/internal/db/quest_eligibility.go",
+        "v2/internal/db/quest_rewards.go"
+      ],
+      "limits": [
+        "Native character/account arrays, exact flag/scalar scopes, key/value selectors and actual UI availability/feedback remain their own obligations.",
+        "Server UTC eligibility is not S01WorldServerTime, a native clock scalar, or a new native timer widget. Source review is not retail timing/quest-completeness proof."
+      ]
+    },
+    "quest_acquisition_policy": {
+      "role": "server_acquisition_condition_or_eligibility_gate",
+      "trace": [
+        "ConditionTriggered selects source condition reconciliation; Eligibility is evaluated by the same scoped tri-state predicate before a declared acquisition may materialize.",
+        "The policy data is not written as native acquisition Boolean fields; actual quest/item membership, values/flags and reward outputs use their ordinary typed encoders."
+      ],
+      "refs": [
+        "v2/internal/investment/quest_progression_policy.go",
+        "v2/internal/db/quest_acquisition.go",
+        "v2/internal/db/quest_facts.go"
+      ],
+      "limits": [
+        "Retain actual trusted native request/fact source, unresolved predicates and acquisition output fields. No every-policy replay or earned completion claim."
+      ]
+    },
+    "quest_fact_binding": {
+      "role": "source_qualified_activity_victim_or_event_binding",
+      "trace": [
+        "QuestActivityBinding and QuestCombatBinding match actual persisted activity kind/hash, destination and source-qualified victim hashes before any source transaction.",
+        "QuestObjectiveEventBinding selects a real quest objective and the matching fact/category/activity context; current level/equipped conditions and native result delivery use distinct verified source paths before set/increment of the same counter representation.",
+        "These catalog/context members are not additional transmitted activity/victim/event words. They must not alias the native activity identity, actor type or objective counter merely because a value/name is reused."
+      ],
+      "refs": [
+        "v2/internal/investment/quest_progression_policy.go",
+        "v2/internal/investment/quest_objective_events.go",
+        "v2/internal/db/quest_facts.go",
+        "v2/internal/db/quest_combat_facts.go",
+        "v2/internal/db/quest_loot.go",
+        "v2/internal/db/quest_native_results.go"
+      ],
+      "limits": [
+        "Concrete native incident/result bindings and actor/item/quest counters remain. Root136 only covers its exact historical root6 vector, not current producer/root5/full event/kill/reward policy.",
+        "Destination alone is not authority to credit a victim or manufacture event evidence."
+      ]
+    },
+    "retained_receipts": {
+      "role": "durable_receipt_identity_snapshot_or_publication_signal",
+      "trace": [
+        "QuestRewardClaim RuntimeKeyHex/StepHash/ChoiceHash preserve exact retry/completion identity. SuccessorKey and NativeValuesUpdated are derived transaction results consumed to build current-state publication requests.",
+        "QuestAcquisitionReceipt.PolicyID preserves policy/version/source identity. These receipts do not carry authoritative inventory snapshots into native writers.",
+        "Current quest publication reloads committed membership, item/talent bodies and optional native scalar vectors; NativeValuesUpdated is source presence/refresh policy, not a native scalar Boolean."
+      ],
+      "refs": [
+        "v2/internal/db/quest_rewards.go",
+        "v2/internal/db/quest_acquisition.go",
+        "v2/internal/db/quest_vendor_actions.go",
+        "v2/internal/bap/quest_inventory.go"
+      ],
+      "limits": [
+        "No receipt field is aliased to a UI primitive solely by copied value. Actual choice input/vendor eligibility, allocator/new key, native counter/history and reward/item outputs remain.",
+        "Commit, exact retry equality, source publication selection and client-visible delivery are distinct."
+      ]
+    },
+    "vendor_policy_metadata": {
+      "role": "vendor_source_package_provenance_or_nested_eligibility",
+      "trace": [
+        "QuestVendorBinding.PackageTag pins the authored package resource/source proof; it is not a native vendor/event/action/sale index or a gameplay control.",
+        "Eligibility invokes the same source predicate for the exact tuple. Native vendor/event/action/sale and ChoiceHash input selectors remain separately pending; this group does not merge them."
+      ],
+      "refs": [
+        "v2/internal/investment/reward_policies.go",
+        "v2/internal/investment/quest_progression_policy.go",
+        "v2/internal/db/quest_vendor_actions.go"
+      ],
+      "limits": [
+        "Keep exact0388 versus0385 and tuple/choice widths/domains. No successful vendor menu/transaction/reward visual pass or native predicate Boolean is inferred."
+      ]
+    },
+    "quest_chain_label": {
+      "role": "authored_quest_chain_label_and_validation_context",
+      "trace": [
+        "QuestChainStep.Name is authored source metadata for the installed chain/step. Native item title resolves from compact installed definition; chain materialization uses declared identity/owned state rather than writing this Name as native text."
+      ],
+      "refs": [
+        "v2/internal/investment/reward_policies.go",
+        "v2/internal/db/quest_rewards.go"
+      ],
+      "limits": [
+        "Preserve actual source validation/provenance and installed step/content selectors; no Name-only client trial or native text alias."
+      ]
+    },
+    "container_discriminator": {
+      "role": "stored_container_routes_membership_equipment_outputs",
+      "trace": [
+        "DB Item.Container routes equipped versus carried references and vault versus shared references through explicit production readers. The string itself is not serialized as a native location enum.",
+        "Root4 is the exact existing Primary backpack/equipped association; other container/context roles retain the distinctions from accepted batch004."
+      ],
+      "refs": [
+        "v2/internal/db/api.go",
+        "v2/internal/db/import_references.go",
+        "v2/internal/bap/import_account.go",
+        "v2/internal/bap/roster_equipment.go"
+      ],
+      "limits": [
+        "No all-container, publicAPI, membership/capacity/slot/order or native location-enum promotion."
+      ]
+    },
+    "mixed_origin_stored_power": {
+      "role": "stored_source_input_forks_to_distinct_native_value_contexts",
+      "trace": [
+        "Imported PrimaryStat and level-derived grants populate the same DB PowerLevel column with different provenance.",
+        "Stored vault item projection uses it as a fallback ItemLevel only before a saved TalentState overrides creation/required/quality; World weapon projection independently substitutes it into raw stat11.",
+        "There is no third native DBPower wire field. Keep both native routes and their units/readers separate; this source-accounting relation is not a whole-column alias to either leaf."
+      ],
+      "refs": [
+        "v2/internal/db/import.go",
+        "v2/internal/bap/import_account.go",
+        "v2/internal/bap/stored_metadata.go",
+        "v2/internal/investment/weapon_stats.go"
+      ],
+      "limits": [
+        "No DBPower/damage rename, universal conversion, UI value or Attack effect. Root current A005 calibration is not a visual ledger result and B/A2 remain owner controlled.",
+        "Saved-talent/fallback and rawWorld/owned cache/actual damage precedence remain distinct, explicit obligations."
+      ]
+    }
+  },
+  "source_files": [
+    {
+      "path": "v2/internal/bap/api_inventory.go",
+      "sha256": "be10f93a6b2fd43a8d64235378006d7cbb2e3a6ac0804ab5751d809e3d0781c3"
+    },
+    {
+      "path": "v2/internal/bap/equipment_record.go",
+      "sha256": "e0d92f5f031e3d01b0a671e54c5b505bfb2c8b0f918194cea5fd8d123c8cea3e"
+    },
+    {
+      "path": "v2/internal/bap/generated.go",
+      "sha256": "f38ab0571d1cb99013085bdb0798b73d9f6d6a1de0b85dc0f5596aff826b63ad"
+    },
+    {
+      "path": "v2/internal/bap/import_account.go",
+      "sha256": "dbde591b94c83f14f71f0483f96c2028a1731005915a12ef0b64f1f23c01eac8"
+    },
+    {
+      "path": "v2/internal/bap/inventory_mutation.go",
+      "sha256": "ce74cb820375a32dda0a028aa200ae1feeb114cae896e54850d2eb0ae99fa74e"
+    },
+    {
+      "path": "v2/internal/bap/item_dismantles.go",
+      "sha256": "82a3ecdad0a64119f0e7599fefa9b22fe00dde663a306d87b9b98227d028f323"
+    },
+    {
+      "path": "v2/internal/bap/quest_inventory.go",
+      "sha256": "a461b9b7a8c63a422897e9b34dbf47fa5bab0baf4f0d3f4d1785adc78d847dc3"
+    },
+    {
+      "path": "v2/internal/bap/roster_equipment.go",
+      "sha256": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506"
+    },
+    {
+      "path": "v2/internal/bap/stored_metadata.go",
+      "sha256": "4c8e6a4cc78f82ef0452ede52db6384d174d7264ba465fb3d8ed89068a0c0dd1"
+    },
+    {
+      "path": "v2/internal/db/api.go",
+      "sha256": "c318c5d4a252a542e38376502d02e9f7500b21028886be7657ad1d442f87f131"
+    },
+    {
+      "path": "v2/internal/db/equip_eligibility.go",
+      "sha256": "4d5baf039e25a29ca4d5b7efd2a6b574d16afcbcb5e3437584c29e4aba10744f"
+    },
+    {
+      "path": "v2/internal/db/import.go",
+      "sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab"
+    },
+    {
+      "path": "v2/internal/db/import_references.go",
+      "sha256": "ee8882d5d87463f03c3ce34beaf7537ac1ea908f59df40e1bce744b53b2223a4"
+    },
+    {
+      "path": "v2/internal/db/item_dismantles.go",
+      "sha256": "aa06cb7ea9e5cd78008df3cd2d2fbabb68ba0e3ee94176e14eee4e7a07c9bab2"
+    },
+    {
+      "path": "v2/internal/db/quest_acquisition.go",
+      "sha256": "404dba8f0dc8032897620aa5989b7d290b80321e8c275b510e92844146f795a9"
+    },
+    {
+      "path": "v2/internal/db/quest_combat_facts.go",
+      "sha256": "3dad0f997395e2df5e292ffd5594ffd4c922881c08c102ac96889cbe4675959f"
+    },
+    {
+      "path": "v2/internal/db/quest_eligibility.go",
+      "sha256": "3e7a3301434c1a541678d641cf0f4f0e81fbb939837c2283bc075f9d4fbb92a5"
+    },
+    {
+      "path": "v2/internal/db/quest_facts.go",
+      "sha256": "b77c915b45b46d2b4dd712912084755ab58b507f0c1a33f00dc4b8f512d6cd23"
+    },
+    {
+      "path": "v2/internal/db/quest_loot.go",
+      "sha256": "a74a223b08aff69e7c3e527dcd2f0a39868d7e5ff5772f2ae2c64a3d66f28297"
+    },
+    {
+      "path": "v2/internal/db/quest_native_results.go",
+      "sha256": "057dfb08ff395699fbbdc355ba25996c8c99c656cc5974840d57040a5ddc1bac"
+    },
+    {
+      "path": "v2/internal/db/quest_rewards.go",
+      "sha256": "aaed1f1e5212a44920a94364c5703d83af2cb19e2202bbab61b430a6afc4018d"
+    },
+    {
+      "path": "v2/internal/db/quest_vendor_actions.go",
+      "sha256": "6c41420807a2f485cd4eac807f4d7fe02fefc97e02fabedcb2d049054298da50"
+    },
+    {
+      "path": "v2/internal/db/store.go",
+      "sha256": "ce8b07c15430f1b8fc3df39aed3866f5320a25784c5af16be139617ed2136daa"
+    },
+    {
+      "path": "v2/internal/destinyapi/projection.go",
+      "sha256": "92692f182fecbfee7609896a90e4d7d518bfdfdec12833b947e288a7bb1d6ebf"
+    },
+    {
+      "path": "v2/internal/destinyapi/server.go",
+      "sha256": "076a905dc02694d4acf35901537effb1a8bb970a8c7d3a8bf453e3a0acce3d82"
+    },
+    {
+      "path": "v2/internal/investment/api_items.go",
+      "sha256": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1"
+    },
+    {
+      "path": "v2/internal/investment/quest_objective_events.go",
+      "sha256": "63a582c7512d66b50db64fe22dfdd29ab94b78709b5009c0097d13f1093803b5"
+    },
+    {
+      "path": "v2/internal/investment/quest_progression_policy.go",
+      "sha256": "42be8084790b9649c6b5fb7d93dd0579c2775e4516c80083e4e1e139eb37424f"
+    },
+    {
+      "path": "v2/internal/investment/reward_policies.go",
+      "sha256": "d3d7f04d9198aac4c4019e231c4bb7969021daae47f922205515fad7ebb50d49"
+    },
+    {
+      "path": "v2/internal/investment/weapon_stats.go",
+      "sha256": "372bf9a0e1696806cdc7c5523390d05de324274635775cb6b8b43c248c7e4fcb"
+    }
+  ],
+  "case_ids": [
+    "equipment::sym_1b85ed2ca909ebea6693bc5b",
+    "equipment::sym_0b8ad9b8590f2c450bfca577",
+    "equipment::sym_8639c18a21956a5e720af325",
+    "equipment::sym_e7ac00743bc4c2b948fc7a71",
+    "equipment::sym_f2c45efdd8f1cd9a7d9cd63f",
+    "equipment::sym_41ddb754978659d90a404eae",
+    "equipment::sym_baa3a9da0626b1bdef72d422",
+    "equipment::sym_c5705a8fe7aec1e75bbcbd68",
+    "equipment::sym_5b6720813bdcb60a8117b5b1",
+    "equipment::sym_dc7846123ab9b7f7d41fdf16",
+    "equipment::sym_1b544dd9c77b9ab84ddf54e3",
+    "equipment::sym_89eefbfe39d2fcaaef535cd1",
+    "equipment::sym_a6269f1cab6039344b9f339f",
+    "equipment::sym_1673153b27357a3e276d4a5e",
+    "equipment::sym_740f0587d487b8f58b0bee47",
+    "equipment::sym_03bc12519f49badfe70428c1",
+    "equipment::sym_26260a865f5aed9bc0ca78d4",
+    "equipment::sym_a32dc40db9619e4770e79dd3",
+    "equipment::sym_7746dde0845294b9491e0a96",
+    "equipment::sym_6485f234e466c6dfae5d6531",
+    "equipment::sym_0d2e80c78167b8e404379cba",
+    "equipment::sym_93460294cb905d9eb43b01b7",
+    "equipment::sym_afe8e3872596202ad7bd34bb",
+    "equipment::sym_c96417ca49297181cce3f0a7",
+    "equipment::sym_440272c19d9482b65ae24383",
+    "equipment::sym_ecf215135ad0372135d24326",
+    "equipment::sym_f88216802ec873dae032cab3",
+    "equipment::sym_8db1600efd0e201bdd9dc415",
+    "equipment::sym_1758559d75bb8f6a902209ab",
+    "equipment::sym_2fe79769ff28dc951068bc33",
+    "equipment::sym_720ec651a2e5b93288698a79",
+    "equipment::sym_85d612336ad3878b911eede2",
+    "equipment::sym_6740657c8140d58b101cfedd",
+    "equipment::sym_837d92f77caee52aafc31679",
+    "equipment::sym_cadc6302ddf3b9c400d1f15f",
+    "equipment::sym_c3c1df02d6fb1e439dcf0f63",
+    "equipment::sym_0f5f6a529fafcb57d2b4c0a8",
+    "equipment::sym_817492281b557c4c5adc523d",
+    "equipment::sym_40e0232a0d359c4a6595beab",
+    "equipment::sym_1e730aabbb307d164879b1b1",
+    "equipment::sym_4ce0e0be330fcb77b0954625",
+    "equipment::sym_7d65c34753a7e45d2652378f",
+    "equipment::sym_99e951ad2eda79edddfd256a",
+    "equipment::sym_1912813deff8f61ddaf547d4"
+  ],
+  "limits": [
+    "Actual source roles/children persist; zero additional native wire-field accounting does not erase source semantics, claim no readers, or add visual acceptance.",
+    "Only exact item-key forwards have alias targets. Other data is source policy/context/receipt/catalog/routing, not another serialized primitive.",
+    "PowerLevel explicitly forks to native fallback ItemLevel and raw stat11; no whole-source scalar alias, damage claim or renaming.",
+    "Native tuple/choice/node/SwitchOnly/scalar/history/capacity/counter/Emblem and source-policy outputs outside this batch remain distinct."
+  ]
+}

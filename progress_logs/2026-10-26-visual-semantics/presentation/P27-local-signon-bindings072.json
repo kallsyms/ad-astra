@@ -1,0 +1,35 @@
+{
+  "id": "P27-local-signon-bindings072",
+  "files": [
+    {
+      "path": "v2/internal/app/server.go",
+      "before_sha256": "1594b0a3734a65754871fe46ef7fab497c4f65df9ca0c258a694e41883f6248b",
+      "after_sha256": "7fcd8040db54fc1134fa40b68b69ea1be7e62148549d8b88463c15980458318f"
+    },
+    {
+      "path": "v2/internal/http/server.go",
+      "before_sha256": "6c38e046b92d51ec68381a67e85778b434d5c97dda5b51007e9320b354b9fa1f",
+      "after_sha256": "f85435dd6af0daa86880161ac70986208dc070446b44968e7eec297d5cedac5f"
+    },
+    {
+      "path": "v2/internal/http/server_test.go",
+      "before_sha256": "375ffd1f275f7a58cdc0967e3803f06acd62b7c3bf3c0c339355c42561003973",
+      "after_sha256": "f1224bd6e62f3c6c665d9a66bfaa2b90546d2b6f6b1c2f3d6865e8d35a200827"
+    },
+    {
+      "path": "v2/internal/bap/local_signon_test.go",
+      "before_sha256": "951ae837f1f50e45a01a35ea068996f5e6d55a334036e5db6af2f2b47db84f49",
+      "after_sha256": "db04cd1191e68c868d5cef73464ead30f68438ad66522698329fa8a17986d89a"
+    },
+    {
+      "path": "v2/internal/app/local_signon_bindings_test.go",
+      "before_sha256": null,
+      "after_sha256": "6a768ca9d0e3efcf6bcdb9710958ab2a33099be24a9fce3da46486fba451f736"
+    }
+  ],
+  "patch_sha256": "fd4a861d25bc6ca2aa0305ba8a4b671fa98ae72061752831ae1bb1e969c7ac66",
+  "scope": "Pass same already-validated startup IP binding map into local HTTP issuer; actual parsed socket IP only; scoped DB view; nil-map sole-account fallback; unknown/malformed/forwarded peers fail closed.",
+  "root_authorized": true,
+  "not_changed": "RPCN verifier, BAP authority, resource6 projection/guards and all wire codec defaults.",
+  "observed_trigger": "Paired current-source local SignOn503 local session unavailable due ambiguous unscoped two-account store."
+}

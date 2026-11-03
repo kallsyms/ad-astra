@@ -1,0 +1,46 @@
+--- a/notes/devils-lair-runtime.md
++++ b/notes/devils-lair-runtime.md
+@@ -287,21 +287,29 @@
+ They do not replay the complete Refinery admission handshake or later combat.
+ 
+ The complete original July 27 primary epoch-0 timeline has 11 fresh F5 starts,
+-two retained-argument updates and three stops. Current production omits fresh
+-`s01_xx45`, `s01_xx70` and spatial `m02_alarm` starts, `cue1` parameter changes
+-to masks 2 and 4, and the explicit `s01_xx40` stop. The two music updates retain
+-the first activation tick; mask 4 is the captured third choice, not mask 3.
+-The alarm start and stop both preserve source `3c3ec728:44:55`.
+-
+-Current console and final-cleanup command groups also collapse distinct retail
++two retained-argument updates and three stops. Current production selects
++`cue1` masks 2 and 4 after the complete accepted current-generation mesh
++retirement cohorts, retaining the first activation tick. Mask 4 is the captured
++third choice, not mask 3. Matching final cage retirements earn the spatial
++`m02_alarm` stop before the music stop; committed Blast admission supplies
++cleanup if optional feedback is missing. The alarm stop preserves source
++`3c3ec728:44:55`. Fresh `s01_xx45`, `s01_xx70` and `m02_alarm` starts,
++the separately timed `s01_xx50` start, and the explicit `s01_xx40` stop remain
++unresolved omissions or publication boundaries.
++
++Current console and final-cleanup command groups still collapse distinct retail
+ publications. Native clocks separate the barrier music/dialogue starts by 30
+-ticks and the final dialogue/alarm stop/music stop by 20 then 30 ticks. Matching
+-object retirement generations are present before several later cue changes,
+-but substantial additional delay remains unexplained. Family-4 State is an
+-object generation and HasLiveEntity false alone is not a retirement or motion
+-completion proof: the original cage reports no entity before the server asks
+-for its next disabled generation. No timer or partial acknowledgement policy
+-is inferred from these gaps.
++ticks and the final dialogue/alarm stop/music stop by 20 then 30 ticks. These
++additional delays and the separate laser feedback remain unexplained.
++Family-4 State is an object generation and HasLiveEntity false alone is not a
++retirement or motion-completion proof: the original cage reports no entity
++before the server asks for its next disabled generation. The accepted
++[second-pass collector correction](../progress_logs/2026-10-22-strike-second-pass/devils-lair/README.md)
++retains exact whole-written object proof during unrelated pending output.
++Its minimally spaced input control also rejects using the immediate mesh ACK
++to start `s01_xx70`: that would overlap the preceding finite speech. No fitted
++delay, partial-cohort acknowledgement, speech FIFO or alarm-start producer is
++inferred from these gaps.
+ 
+ The October 17 `s01_x120` Lair-arrival and `s01_x130` terminal additions remain
+ installed-source-supported reconstruction. The original captures do not

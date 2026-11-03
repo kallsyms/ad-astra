@@ -1,0 +1,28 @@
+{
+  "id": "ai-aggression-provenance-comment429",
+  "authorization": "Root requested retaining the provisional ai_aggression_tier preimage provenance and explicitly authorized the narrow source comment; no rename unless contradictory actual role.",
+  "source": {
+    "path": "v2/internal/bap/global_activity_state.go",
+    "bytes": 9427,
+    "sha256": "be699d45901c81691e41abbf035b4ab77530abd65772a137524436015d545646"
+  },
+  "before_sha256": "37e91217ec96de0ff406a65d4e704729839a6365a16f6cadc987c90c38b6569a",
+  "exact_inverse_diff": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/ai-aggression-name-comment428.diff",
+    "bytes": 663,
+    "sha256": "cbe556c4b0c4cc6b1d812d80ea662cc938c96320e24da2d2b9aaa9c69933f6b6"
+  },
+  "source_review": {
+    "path": "progress_logs/2026-10-26-visual-semantics/identity/activity-enum-terminal428.json",
+    "bytes": 12366,
+    "sha256": "3c544d636daf046682e29ceb7eecaff757aaa2f5e8211e6db07568752ae5a923"
+  },
+  "scope": "Only three comment lines inserted. AIAggression is explicitly provisional hash-preimage-derived naming, with native decision reader and individual numeric meanings unqualified.",
+  "preserved": [
+    "All Go identifiers/constants/values and executable bytes outside those comment lines.",
+    "All wire/JSON representations and legacy source IDs.",
+    "All actor/environment owner entries, statuses/classifications/history and eight unnamed raw numeric labels.",
+    "No new case, trial, renderer/damage/AI behavior claim or master/ledger edit."
+  ],
+  "verification": "Exact three-line removal restores original source bytes; gofmt diff empty and git diff --check pass. No relevant missiondoors fingerprint for this file/beforehash. No Go test/build/native run is required or claimed for this comment-only edit."
+}

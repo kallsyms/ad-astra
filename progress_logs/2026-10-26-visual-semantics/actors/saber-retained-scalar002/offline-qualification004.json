@@ -1,0 +1,110 @@
+{
+  "id": "saber-scalar-offline-qualification004",
+  "created_utc": "2026-11-01T09:30:24.474742+00:00",
+  "status": "private fixed fixture, actual queue/guard tests, race, caller controls and binary build passed; waiting ENV233 handback",
+  "plan": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/qualification-plan001.json",
+    "bytes": 9989,
+    "sha256": "9fffe0356eda09462c5c26b88bad97addab90c4a660d8de441fddeb95b998019"
+  },
+  "source_proof": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/source-proof001.json",
+    "bytes": 10824,
+    "sha256": "7de4e723436be0cc8d4e549085ecf5bb1dfd931f8a68a272c31d30601eb6c7d7"
+  },
+  "inputs": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/inputs002.json",
+    "bytes": 2234,
+    "sha256": "77edbcef407659aeb5f6cc8f018f1c31cfc3142f4c022a85c92c56824e2625bb"
+  },
+  "source_digest": "f6ff47f40b3591467e54fe9ad054e1c8b25de8649bfee875f2290ddf46ff973b",
+  "source_base": "immutable production073 /2556 exact manifest files plus5 private Go overlay inputs; no production changes",
+  "go_checks": [
+    {
+      "label": "focused",
+      "execution": "remote-execution002.json",
+      "log": "remote-focused002.jsonl",
+      "top_level_passes": [
+        "TestActorNamedPhasePreservesLiveAuthority",
+        "TestActorNamedArgumentsRejectInvalidOrUnownedWrites",
+        "TestFallenSaberPopulationBindingsAndBossPhasePreserveAllocation",
+        "TestSaberScalarActualQueuedControlTreatmentAndRestoration",
+        "TestSaberScalarRejectsChangedOwnerGenerationRetirementAndHeldSquad",
+        "TestSaberScalarAmbiguousWritePermanentlyBlocksFurtherLegs",
+        "TestSaberScalarActualRequestRejectsForeignSessionAndCounterfactuals"
+      ],
+      "subtest_passes": [
+        "TestSaberScalarRejectsChangedOwnerGenerationRetirementAndHeldSquad/owner",
+        "TestSaberScalarRejectsChangedOwnerGenerationRetirementAndHeldSquad/primary-owner",
+        "TestSaberScalarRejectsChangedOwnerGenerationRetirementAndHeldSquad/admission-generation",
+        "TestSaberScalarRejectsChangedOwnerGenerationRetirementAndHeldSquad/retired",
+        "TestSaberScalarRejectsChangedOwnerGenerationRetirementAndHeldSquad/epoch",
+        "TestSaberScalarRejectsChangedOwnerGenerationRetirementAndHeldSquad/actor-generation",
+        "TestSaberScalarRejectsChangedOwnerGenerationRetirementAndHeldSquad/held-squad"
+      ],
+      "package_pass": true,
+      "race_warnings": false
+    },
+    {
+      "label": "race",
+      "execution": "remote-race003-execution.json",
+      "log": "remote-race003.log",
+      "top_level_passes": [
+        "TestActorNamedPhasePreservesLiveAuthority",
+        "TestActorNamedArgumentsRejectInvalidOrUnownedWrites",
+        "TestFallenSaberPopulationBindingsAndBossPhasePreserveAllocation",
+        "TestSaberScalarActualQueuedControlTreatmentAndRestoration",
+        "TestSaberScalarRejectsChangedOwnerGenerationRetirementAndHeldSquad",
+        "TestSaberScalarAmbiguousWritePermanentlyBlocksFurtherLegs",
+        "TestSaberScalarActualRequestRejectsForeignSessionAndCounterfactuals"
+      ],
+      "subtest_passes": [
+        "TestSaberScalarRejectsChangedOwnerGenerationRetirementAndHeldSquad/owner",
+        "TestSaberScalarRejectsChangedOwnerGenerationRetirementAndHeldSquad/primary-owner",
+        "TestSaberScalarRejectsChangedOwnerGenerationRetirementAndHeldSquad/admission-generation",
+        "TestSaberScalarRejectsChangedOwnerGenerationRetirementAndHeldSquad/retired",
+        "TestSaberScalarRejectsChangedOwnerGenerationRetirementAndHeldSquad/epoch",
+        "TestSaberScalarRejectsChangedOwnerGenerationRetirementAndHeldSquad/actor-generation",
+        "TestSaberScalarRejectsChangedOwnerGenerationRetirementAndHeldSquad/held-squad"
+      ],
+      "package_pass": true,
+      "race_warnings": false
+    }
+  ],
+  "executions": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/remote-execution002.json",
+      "bytes": 878,
+      "sha256": "96ef55a2d5491c57a972f150b37a60c68c95e3bc3051c00b28ca1cdfab4de22a"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/remote-race003-execution.json",
+      "bytes": 890,
+      "sha256": "972d0fd1f3e22ff53bb006cd1920663a333c62a11e98f31db2f01b74209e519e"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/remote-build003-execution.json",
+      "bytes": 909,
+      "sha256": "ed4794965d6bad1e37b5a356676ff506de08c5b346baccc169e5616d2b31094f"
+    }
+  ],
+  "python_controls": {
+    "path": "progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002/offline-preflight004.json",
+    "bytes": 2117,
+    "sha256": "85eac9793a9973c8cb9c95b81d1ef49e6931fb852bf63f77ad92ba17a22ebd70"
+  },
+  "python_control_count": 21,
+  "synthetic_setup": "Normal node285 service/C03 admission to authored Current40/Map5 with only the existing fixed SABER boss constructor, fixed F1/F2 siblings and route-argument zero/one/captured-zero. Mission outcomes/reward/XP/stat/quest credit disabled. No earned progress or visible phase claim.",
+  "bootstrap_history": "Original test-only admission setup omitted activity metrics binding. Executed002 derives actual scoped DB account before registry registration and normal C03, matching production; no guard widening. Original001 remains separate.",
+  "runtime_ready_prerequisites": [
+    "ENV explicit stopped/PID0 release of233/row2; no GPU or profile ownership assumed here.",
+    "Hash-verified disposable40/300 DB clone and existing39069 active-zero eligibility helper; own-name/IP binding.",
+    "Actual-image client/helper writable-output and ABI canaries; normal identity/own pages/scene/physics/fixed recipient read-only qualification before any request.",
+    "Fast sampler running before capture/control/treatment; require original whole-S05 join plus coherent same-owner immediate word brackets; no retry after uncertainty."
+  ],
+  "no_acceptance": [
+    "No RPCS3 boot, live scalar write, native receiver application, rendered effect, earned gameplay completion or owner/ledger status change.",
+    "Synthetic Python process/memory adapters prove harness behavior only; real endpoint remains for the one bounded runtime.",
+    "Only focused private/server tests ran; no full repository CI claim."
+  ]
+}

@@ -1,0 +1,188 @@
+// Appended to the unchanged canonical private-probe tests.
+
+func taniksTestContext(t *testing.T) (*visualProbeFixture, *activityInstance, *Session, *storyPartialWriteConn) {
+	t.Helper()
+	// A reader-ready ordinary admission has already loaded the authored catalog.
+	// Keep cold offline decoding outside the deliberately short request TTL.
+	if _, err := loadPackageScenes(); err != nil {
+		t.Fatal(err)
+	}
+	activity := &activityInstance{kind: "shadow-thief"}
+	core := &selectedAccountCore{Catalog: "shadow-thief", Selection: installedStrikeActivities[305].Selection,
+		Role: SelectedAccountPrimaryStream, Published: true, ClientSceneInitialized: true,
+		PlayerCharacterKey: 0x2000000011f35ec8, Story: &storyMissionState{Started: true},
+		MissionAuthority: map[StorySensorKey]missionSensorState{}, Senses: map[StorySensorKey]StorySenseRecord{}}
+	core.Join.Identity.AccountKey, core.Join.Identity.CharacterKey = 0x400000000abad13f, core.PlayerCharacterKey
+	core.MissionAuthority[taniksArgumentActor] = ActorSensorState{Enabled: true, Generation: resourcePointer(uint32(7))}
+	core.MissionAuthority[StorySensorKey{taniksArgumentActor.Key, 1, 8}] = SquadSensorState{Generation: resourcePointer(uint32(3))}
+	core.MissionAuthority[core.lifetimeSensorKey()] = shadowThiefLifetime(1)
+	key := core.primaryPlayerSensorKey()
+	core.Senses[key] = StorySenseRecord{Sensor: key, Sequence: 1,
+		PlayerState: &PlayerSensorState{Core: PlayerCore{ContentOrdinal: 8, Unknown08: true, Unknown09: true}}}
+	connection := &storyPartialWriteConn{}
+	session := &Session{id: "taniks-own", selectedCore: core, selectedCoreOwned: true, activity: activity,
+		resourceJoinRole: SelectedAccountPrimaryStream, resourceJoinGeneration: 1, resourceJoin: &core.Join,
+		restorationSocket: 1, outbound: make(chan outboundBatch, 1), conn: connection, cryptoReady: true,
+		crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	session.towerBubble.current = &bubbleReference{Ordinal: 64, Index: 64}
+	activity.sockets[0] = session
+	fixture := &visualProbeFixture{Registry: &Registry{sessions: map[string]*Session{}}, Baselines: map[string]visualProbeBaseline{}}
+	return fixture, activity, session, connection
+}
+
+func taniksTestRequest(action string) visualSemanticsProbeRequest {
+	request := visualSemanticsProbeRequest{CaseID: "TANIKS-UI042-" + action, Action: action, Scope: "activity",
+		Domain: "taniks_argument", Catalog: "shadow-thief", Registry: taniksArgumentActor.Key, Family: 2,
+		SensorName: "sq_boss__boss", ExpectedSessionID: "taniks-own", BaselineID: "A",
+		DeadlineUnixMilli: time.Now().Add(2500 * time.Millisecond).UnixMilli()}
+	if action == "capture" {
+		request.Parameters = json.RawMessage(`{"original_bits":[0,2147483648,1065353216,1048576000],"native_proof_sha256":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}`)
+	}
+	if action == "publish" {
+		request.Field, request.Value = "/Commands/Entries/0/Key/Values", json.RawMessage(`[1056964608,2147483648,1065353216,1048576000]`)
+	}
+	return request
+}
+
+func taniksTestCapture(t *testing.T, fixture *visualProbeFixture, activity *activityInstance, session *Session) {
+	t.Helper()
+	session.mu.Lock()
+	if _, err := fixture.applyTaniksArgumentLocked(taniksTestRequest("capture"), activity, session); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestTaniksTypedCommandWholeWriterAndRestoration(t *testing.T) {
+	fixture, activity, session, connection := taniksTestContext(t)
+	taniksTestCapture(t, fixture, activity, session)
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	for _, action := range []string{"publish", "restore"} {
+		done := make(chan error, 1)
+		go func() {
+			session.mu.Lock()
+			_, err := fixture.applyTaniksArgumentLocked(taniksTestRequest(action), activity, session)
+			done <- err
+		}()
+		var batch outboundBatch
+		select {
+		case batch = <-session.outbound:
+		case err := <-done:
+			t.Fatal("projector stopped before queued writer", err)
+		case <-ctx.Done():
+			t.Fatal("whole writer queue timed out", ctx.Err())
+		}
+		receipt := batch.messages[0].missionPublication
+		if receipt == nil || receipt.written.Load() {
+			t.Fatal("command did not await an actual whole-write receipt")
+		}
+		if err := finishStoryBatch(session, batch); err != nil {
+			t.Fatal(err)
+		}
+		if err := <-done; err != nil || !receipt.written.Load() {
+			t.Fatal("whole writer did not acknowledge the typed command", err)
+		}
+	}
+	actor := session.selectedCore.MissionAuthority[taniksArgumentActor].(ActorSensorState)
+	if *actor.Generation != 7 || actor.Route != nil || actor.Passengers != nil || actor.Commands.Revision != 2 ||
+		actor.Commands.StartingCursor != 0 || len(actor.Commands.Entries) != 1 || connection.writes == 0 {
+		t.Fatal("an unrelated actor field changed or no actual write occurred")
+	}
+	argument, ok := actor.Commands.Entries[0].Key.(ActorArgumentCommand)
+	if !ok || argument.Name != taniksArgumentName || argument.Values != [4]float32{0, 0, 1, 0.25} || 1/argument.Values[1] > 0 ||
+		actor.Commands.Entries[0].Value != (ActorEmptyValue{Schema: 0x808007b3}) {
+		t.Fatal("real typed union or original vector was not restored")
+	}
+	if fixture.TaniksBaselines["A"].Step != 2 || fixture.TaniksBaselines["A"].Blocked {
+		t.Fatal("successful ordered sequence not committed")
+	}
+	session.mu.Lock()
+	if _, err := fixture.applyTaniksArgumentLocked(taniksTestRequest("publish"), activity, session); err == nil {
+		t.Fatal("completed sequence allowed another command")
+	}
+}
+
+func TestTaniksRejectsUnrelatedVectorsAndMalformedCapturedWords(t *testing.T) {
+	for _, value := range []string{`[1056964608,0,1065353216,1048576000]`, `[0,2147483648,1065353216,1048576000]`} {
+		fixture, activity, session, _ := taniksTestContext(t)
+		taniksTestCapture(t, fixture, activity, session)
+		request := taniksTestRequest("publish")
+		request.Value = json.RawMessage(value)
+		session.mu.Lock()
+		if _, err := fixture.applyTaniksArgumentLocked(request, activity, session); err == nil {
+			t.Fatal("wrong x or altered sibling word accepted")
+		}
+		if len(session.outbound) != 0 {
+			t.Fatal("refused vector reached the writer")
+		}
+	}
+	for _, value := range []string{`[]`, `[0,0,0]`, `[0,0,0,0,0]`, `[2139095040,0,0,0]`} {
+		request := taniksTestRequest("publish")
+		request.Value = json.RawMessage(value)
+		if err := taniksArgumentRequest(request); err == nil {
+			t.Fatal("wrong count or nonfinite vector accepted", value)
+		}
+	}
+}
+
+func TestTaniksLateQueuedExpiryBlocksTransportAndRetry(t *testing.T) {
+	fixture, activity, session, connection := taniksTestContext(t)
+	taniksTestCapture(t, fixture, activity, session)
+	request := taniksTestRequest("publish")
+	request.DeadlineUnixMilli = time.Now().Add(200 * time.Millisecond).UnixMilli()
+	done := make(chan error, 1)
+	go func() {
+		session.mu.Lock()
+		_, err := fixture.applyTaniksArgumentLocked(request, activity, session)
+		done <- err
+	}()
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	batch := nextStoryBatch(t, ctx, session)
+	receipt := batch.messages[0].missionPublication
+	nonce := append([]byte(nil), session.crypto.txNonce...)
+	<-time.After(time.Until(time.UnixMilli(request.DeadlineUnixMilli)) + 5*time.Millisecond)
+	if err := finishStoryBatch(session, batch); !errors.Is(err, errStoryPublicationScope) {
+		t.Fatal("expired queued command was not refused", err)
+	}
+	if err := <-done; err == nil || !fixture.TaniksBaselines["A"].Blocked {
+		t.Fatal("uncertain/expired command enabled another publication")
+	}
+	if receipt.written.Load() || connection.writes != 0 || !bytes.Equal(nonce, session.crypto.txNonce) {
+		t.Fatal("expired queued command reached transport, crypto or receipt")
+	}
+	request.DeadlineUnixMilli = time.Now().Add(2 * time.Second).UnixMilli()
+	session.mu.Lock()
+	if _, err := fixture.applyTaniksArgumentLocked(request, activity, session); err == nil || len(session.outbound) != 0 {
+		t.Fatal("fresh deadline revived an uncertain capture")
+	}
+}
+
+func TestTaniksNativeActorAndMissionScopeChangeRefusesBeforeWrite(t *testing.T) {
+	changes := map[string]func(*Session){
+		"actor generation": func(session *Session) {
+			actor := session.selectedCore.MissionAuthority[taniksArgumentActor].(ActorSensorState)
+			actor.Generation = resourcePointer(uint32(8))
+			session.selectedCore.MissionAuthority[taniksArgumentActor] = actor
+		},
+		"mission phase": func(session *Session) {
+			session.selectedCore.MissionAuthority[session.selectedCore.lifetimeSensorKey()] = shadowThiefLifetime(2)
+		},
+		"selected character": func(session *Session) { session.selectedCore.PlayerCharacterKey++ },
+		"current": func(session *Session) { session.towerBubble.current.Index = 56 },
+	}
+	for name, change := range changes {
+		t.Run(name, func(t *testing.T) {
+			fixture, activity, session, connection := taniksTestContext(t)
+			taniksTestCapture(t, fixture, activity, session)
+			change(session)
+			session.mu.Lock()
+			if _, err := fixture.applyTaniksArgumentLocked(taniksTestRequest("publish"), activity, session); err == nil {
+				t.Fatal("changed captured lifetime accepted")
+			}
+			if len(session.outbound) != 0 || connection.writes != 0 {
+				t.Fatal("changed lifetime reached transport")
+			}
+		})
+	}
+}

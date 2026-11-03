@@ -1,0 +1,146 @@
+{
+  "id": "Boolean7ea192d2-finite-direct-consumer036",
+  "case_id": "environment::ENV.FIELD.ActivityVariableValue.Boolean",
+  "source_id": "sym_9b772710b4ce021e5c93e886",
+  "key": "7ea192d2",
+  "key_label": null,
+  "canonical_ELF_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "source_spans": [
+    {
+      "start": "0028ee60",
+      "end_exclusive": "0028eea4",
+      "role": "exact7ea192d2 initializer writes getter keyslot01aa9494",
+      "raw_hex": "6083580c3c80d0fb610899d73d2001ab906694883ce001ab608301b39105948c3c807ea13d405f49906994903ca001ab608392d23c807005614600923d2001ab90679494",
+      "sha256": "51d7c91048c63e98683ffc67dc9715372efd24a6cd77924e2ec89acb9103415a"
+    },
+    {
+      "start": "00395260",
+      "end_exclusive": "003952bc",
+      "role": "exact typed getter: defaulttrue; successful Boolean payload overrides",
+      "raw_hex": "7c0802a648a037c1f821ff81f80100903c8001ab306100703be0000180849494908100704be7ebd52c030000418200243c80018f80840b7080a30004808400007c8428102c040000408200088be3000863e300003821008048a037d0",
+      "sha256": "58fb1d6bdf6d1f2c4ceba6336e9249ede3c9ac75ee286f0af1950ccbc4a4b7d4"
+    },
+    {
+      "start": "00c8fec0",
+      "end_exclusive": "00c8fed0",
+      "role": "constructor reads userdata+2c through counter conversion",
+      "raw_hex": "8063002c7c6307b44b62a62d907e01d4",
+      "sha256": "c21a4e569219107e8a20c5f63363f9b8399e884d8386a58086e6e0032bef3489"
+    },
+    {
+      "start": "00c8fff0",
+      "end_exclusive": "00c90008",
+      "role": "sole direct getter caller stores result at component+1e0",
+      "raw_hex": "4b8e7c254b70526d987e01e063630000382100b048108a5c",
+      "sha256": "abbb8dc0e04244bff37e542c064077bf9ae27d8fd44fd27d707991b3e537e3d6"
+    },
+    {
+      "start": "00c90744",
+      "end_exclusive": "00c9078c",
+      "role": "interaction path refuses if Booleanfalse, referenceempty, blockbyte1d8 nonzero or delay1d4 nonzero",
+      "raw_hex": "887901e02c0300004182028838c0000030610080335901c638a0000863440000f8c100804bd16dd92c03000041820264887901d82c03000040820258807901d42c0300004082024c",
+      "sha256": "3430c92ff2cd065ca90a9520a73bbb8d66d3243f3a25c1fa3b371b2cc1633447"
+    },
+    {
+      "start": "00c907f8",
+      "end_exclusive": "00c90814",
+      "role": "separate relationship predicate must return1",
+      "raw_hex": "8061008c808100907c6307b47c8407b44b50a6352c03000140820060",
+      "sha256": "af75271d24a2555c4e90f3e7c83b6ec97040d57a608588fab8c553e300e2659a"
+    },
+    {
+      "start": "00c90e40",
+      "end_exclusive": "00c90e60",
+      "role": "second interaction branch combines Boolean with delay zero",
+      "raw_hex": "887b01e063b900002c03000041820014807b01d42c030000408200083b200001",
+      "sha256": "cbda4ad4bbe65bc6f230f60d51a12155f6eb45557d7e14aa34e3e557518734cc"
+    },
+    {
+      "start": "00c91298",
+      "end_exclusive": "00c912f0",
+      "role": "vector-output helper selects0/1 float from Boolean, changing first vector lane",
+      "raw_hex": "f821ffc13ca000067c4020ce606600003865e61088a601e0c02300002c05000041820008c0230004386000303ca0010ad021003038c077607c630c0e3860000010601a8c7c8628ce1042192a7c4021ce382100404e800020",
+      "sha256": "db83eb6aeb69c670936a5d42f2f36d4725ff632c93bef26a484543f94373f2b8"
+    },
+    {
+      "start": "0005e610",
+      "end_exclusive": "0005e618",
+      "role": "0/1 float constants",
+      "raw_hex": "000000003f800000",
+      "sha256": "35a329e9a766e1a60f366cf4599a0ecc21be601e310be696c25bb91f31cb475b"
+    },
+    {
+      "start": "010a7760",
+      "end_exclusive": "010a7770",
+      "role": "first-vector-lane selection mask",
+      "raw_hex": "ffffffff000000000000000000000000",
+      "sha256": "231f5cecc61699ca90f5e9acdbc4c47552f66daeb7ef55327cb7574cda9f29e5"
+    },
+    {
+      "start": "00c8fde0",
+      "end_exclusive": "00c8fe3c",
+      "role": "constructor resolves initializer through exact provider018ded10",
+      "raw_hex": "3ce0018e54c630327c6330147863002080c300307c8431d680c30010810300347c86201480c50000306100787889002080a5000480e7ed108129000890c100787d26403890a1007c7c86201080a700007f84e01460a400004b382ad5",
+      "sha256": "4b632bd3fbb22042dc6104d72818be4845b56d7ecc3ad6e011eb86a687822259"
+    },
+    {
+      "start": "018ded10",
+      "end_exclusive": "018ded14",
+      "role": "initializer type-object provider pointer",
+      "raw_hex": "01aaa420",
+      "sha256": "392e86db4d873ca168b99ec1cad49d77d3f728dc4c35cc3fe448b685a5921620"
+    },
+    {
+      "start": "012eb4c0",
+      "end_exclusive": "012eb4c8",
+      "role": "type-object/GUID pair",
+      "raw_hex": "01aaa4202f8459eb",
+      "sha256": "d72f04a36beeb61ee70e35ae68e2e5a6064ffe90e1805bcd664891b7bad4f0e9"
+    },
+    {
+      "start": "01105d48",
+      "end_exclusive": "01105d60",
+      "role": "selected80800406 initializer descriptor",
+      "raw_hex": "000000382f8459eb00000000ffffffff0000008010000000",
+      "sha256": "d5ed065fb46331fdf05484bf8c68f0ce02b451a17bc3e425ebb2e1f5243109af"
+    }
+  ],
+  "existing_typed_map_source": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/keyed-boolean050/consumer-review050.json",
+    "sha256": "1ebf9f4e90fb4f79fc0e7eb9a25e41e4bc61d3d257c6928e48317ebf2734c102"
+  },
+  "existing_actual_baseline": {
+    "path": "progress_logs/2026-10-26-visual-semantics/environment/phase-index021/actual-alive-eligibility021.json",
+    "sha256": "72d2627a2271f32474006351cbc2322889230bcdba4dc0e8907e71571495c5b4",
+    "process": [
+      213,
+      509990839
+    ],
+    "context": "Already closed ordinary Cayde Current8, whole50-entry map bracketed by owner021. This is a new CPU interpretation of retained words, not a new read.",
+    "selected_rows": [
+      {
+        "index": 6,
+        "schema": "80800004",
+        "payload_words": [
+          16777216,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "new_live_read": false
+  },
+  "concrete_role": "This typed Boolean is cached at an entity-component+1e0. False suppresses a nonempty player-reference/relationship/counter-gated interaction path; another path combines it with a zero counter. A separate vector-output method maps it to a first-lane0/1float.",
+  "do_not_infer": [
+    "No retail keylabel, respawn/ revive name or visible prompt/color label is assigned.",
+    "The relationship predicate return1 is left numeric here.",
+    "The vector helper changes the first lane, not an assumed alpha/W lane.",
+    "No live component binding or actual visible interaction effect is observed.",
+    "The false getter is9cb6c092 in a different caller and is not inherited into this role."
+  ],
+  "smallest_remaining_prerequisite": "Bind the component/interaction interface and its first-lane output to a concrete visible or actionable player interaction, then identify a legitimate owned context. Initializer lookup uses018ded10\u219201aaa420/GUID2f8459eb\u2192schema80800406, but the runtime component/interface remains unqualified.",
+  "conditional_contrast": "If that interaction binding/context closes, use an ordinary complete initial Boolean input and require actual effective-map and fresh component+1e0 values before any sensitive action. The constructor-only caching means a hot-map edit alone cannot be assumed to apply. No fixture/reader/write trial is staged by036.",
+  "classification_runtime_grades_unchanged": true,
+  "no_native_flags_Go_GPU_or_controller_actions": true
+}

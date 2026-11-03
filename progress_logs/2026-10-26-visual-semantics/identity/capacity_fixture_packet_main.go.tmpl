@@ -1,0 +1,59 @@
+package main
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+
+	"github.com/kallsyms/ad-astra/v2/internal/bap"
+	"github.com/kallsyms/ad-astra/v2/internal/db"
+)
+
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
+	const path = "/home/nickgregory/d1-visual-semantics-20261026/identity/server/capacity-two-character-001.sqlite"
+	ctx := context.Background()
+	store, err := db.Open(ctx, path, "none")
+	if err != nil {
+		return err
+	}
+	defer store.Close()
+	view, err := store.WithAccount(ctx, "local-account")
+	if err != nil {
+		return err
+	}
+	account, err := view.CurrentAccount(ctx)
+	if err != nil {
+		return err
+	}
+	characters, err := view.ListCharacters(ctx)
+	if err != nil {
+		return err
+	}
+	items, err := view.ListItems(ctx)
+	if err != nil {
+		return err
+	}
+	accountPayload, err := bap.BuildAccountInvestmentResources(ctx, view, account, 0, 1)
+	if err != nil {
+		return err
+	}
+	rosterPayload, err := bap.BuildCharacterRoster(account, characters, 1, items...)
+	if err != nil {
+		return err
+	}
+	return json.NewEncoder(os.Stdout).Encode(map[string]any{
+		"account_resource_payload_hex": hex.EncodeToString(accountPayload),
+		"roster_payload_hex": hex.EncodeToString(rosterPayload),
+		"selected_key": 0,
+		"member_count": len(characters),
+	})
+}

@@ -1,0 +1,317 @@
+--- P07-after-mechanical-domain-rename/P09-mechanical-parent.go.txt
++++ P09/progress_source_probe.go.tmpl
+@@ -19,46 +19,49 @@
+ const visualProgressSourceSite = "moon_world/1/25211add/pf_event_countdown_dropship[0]"
+ 
+ type visualProgressSourceExpected struct {
+-	SessionID        string `json:"session_id"`
+-	ActivityID       string `json:"activity_id"`
+-	Generation       uint64 `json:"generation"`
+-	Epoch            byte   `json:"epoch"`
+-	Occurrence       uint32 `json:"occurrence"`
+-	Deadline         int64  `json:"deadline"`
+-	Group            int    `json:"group"`
+-	CharacterKey     string `json:"character_key_hex"`
+-	CurrentHash      string `json:"current_hash_hex"`
+-	HardwareSHA256   string `json:"hardware_sha256"`
+-	PreviousMask     int32  `json:"previous_mask"`
+-	ExpiresUnixMilli int64  `json:"expires_unix_milli"`
++	SessionID        string           `json:"session_id"`
++	ActivityID       string           `json:"activity_id"`
++	Generation       uint64           `json:"generation"`
++	Epoch            byte             `json:"epoch"`
++	Occurrence       uint32           `json:"occurrence"`
++	Deadline         int64            `json:"deadline"`
++	Group            int              `json:"group"`
++	CharacterKey     string           `json:"character_key_hex"`
++	CurrentHash      string           `json:"current_hash_hex"`
++	HardwareSHA256   string           `json:"hardware_sha256"`
++	PreviousSource   *SensorReference `json:"previous_source"`
++	MonitorSequence  uint32           `json:"monitor_sequence"`
++	ExpiresUnixMilli int64            `json:"expires_unix_milli"`
+ }
+ 
+ type visualProgressSourceRequest struct {
+-	CaseID string                  `json:"case_id"`
+-	Action string                  `json:"action"`
+-	Expect visualProgressSourceExpected `json:"expect"`
+-	Mask   ObjectivePlayerMask     `json:"mask"`
++	CaseID         string                       `json:"case_id"`
++	Action         string                       `json:"action"`
++	Expect         visualProgressSourceExpected `json:"expect"`
++	ProgressSource *SensorReference             `json:"progress_source"`
+ }
+ 
+ // The publisher holds activity.mu while waiting for the normal writer.
+ // Writer validation must never acquire activity.mu or read mutable event state.
+ type visualProgressSourceGuard struct {
+-	session      *Session
+-	core         *selectedAccountCore
+-	world        *publicWorldState
+-	scene        *publicSceneState
+-	identity     SelectedAccountJoinIdentity
+-	current      bubbleReference
+-	epoch        byte
+-	generation   uint64
+-	serviceToken uint64
+-	occurrence   uint32
+-	group        int
+-	connected    uint32
+-	reserved     uint32
+-	baseMask     ObjectivePlayerMask
+-	deadline     int64
+-	state        *PlayerObjectiveState
++	session         *Session
++	core            *selectedAccountCore
++	world           *publicWorldState
++	scene           *publicSceneState
++	identity        SelectedAccountJoinIdentity
++	current         bubbleReference
++	epoch           byte
++	generation      uint64
++	serviceToken    uint64
++	occurrence      uint32
++	group           int
++	connected       uint32
++	reserved        uint32
++	baseMask        ObjectivePlayerMask
++	baseSource      SensorReference
++	monitorSequence uint32
++	deadline        int64
++	state           *PlayerObjectiveState
+ }
+ 
+ func (guard visualProgressSourceGuard) validateStoryPublication(s *Session, core *selectedAccountCore) error {
+@@ -79,6 +82,11 @@
+ 		core.localObjectivePlayerMask() != guard.baseMask {
+ 		return fmt.Errorf("private progress-source Current or reserved GROUP join changed")
+ 	}
++	monitor, ok := core.Senses[StorySensorKey{0x25211add, 28, 221}]
++	sense, valid := playerMonitorSense(monitor)
++	if !ok || !valid || monitor.Sequence < guard.monitorSequence || !sense.AnyMatched || sense.MatchedCount != 1 || sense.Unknown08 != int32(guard.occurrence) {
++		return fmt.Errorf("private progress-source participant observation changed")
++	}
+ 	guard.world.mu.Lock()
+ 	owned := guard.scene != nil && guard.world.Owners[guard.current.Index].matches(s, core) &&
+ 		guard.world.Scenes[guard.current.Index] == guard.scene
+@@ -94,18 +102,20 @@
+ 
+ func visualProgressSourceKey() StorySensorKey { return StorySensorKey{0x25211add, 32, 0} }
+ 
++func visualProgressSourceReference() SensorReference { return SensorReference{0x25211add, 4, 41} }
++
+ type visualProgressSourceProbe struct {
+-	directory   string
+-	lastID      string
+-	guard       *visualProgressSourceGuard
+-	mask        ObjectivePlayerMask
+-	request     *visualProgressSourceRequest
+-	requestSHA  string
+-	expires     int64
+-	serial      uint32
+-	blocked     bool
+-	retired     bool
+-	publication *missionPublicationReceipt
++	directory      string
++	lastID         string
++	guard          *visualProgressSourceGuard
++	progressSource SensorReference
++	request        *visualProgressSourceRequest
++	requestSHA     string
++	expires        int64
++	serial         uint32
++	blocked        bool
++	retired        bool
++	publication    *missionPublicationReceipt
+ }
+ 
+ type visualProgressSourceAttempt struct {
+@@ -160,6 +170,8 @@
+ 	reference, committed := core.auxiliarySceneReference(nil)
+ 	group, admitted := core.localMembershipGroup()
+ 	mask := core.localObjectivePlayerMask()
++	monitor, observed := core.Senses[site.Monitor.key()]
++	sense, validMonitor := playerMonitorSense(monitor)
+ 	hardware := sha256.Sum256(core.Join.Identity.HardwareID[:])
+ 	if a.id != expect.ActivityID || s.id != expect.SessionID ||
+ 		s.resourceJoinGeneration != expect.Generation || s.towerBubble.sensorEpoch != expect.Epoch ||
+@@ -171,21 +183,24 @@
+ 		index != 8 || !committed || reference == nil || reference.Index != 8 || fmt.Sprintf("%08x", reference.Hash) != expect.CurrentHash ||
+ 		!admitted || group < 0 || group >= objectivePlayerGroupLimit || mask != ObjectivePlayerMask(uint32(1)<<group) ||
+ 		site.id() != visualProgressSourceSite || site.StateHash != "337a19a3" || site.Objective.key() != visualProgressSourceKey() ||
+-		event.SiteID != visualProgressSourceSite || event.Phase != publicEventDeploy || event.Wave != -1 ||
+-		event.Percent != 0 || event.ProgressMillis != 0 || event.Participated || event.Rewarded ||
++		event.SiteID != visualProgressSourceSite || event.Phase != publicEventDefend || event.Wave != 0 ||
++		event.Percent < 0 || event.Percent >= 100 || event.ProgressMillis < 0 || !event.Participated || event.Rewarded ||
++		!event.ringPresent || event.ringPlayers != 1 || !observed || !validMonitor ||
++		monitor.Sequence == 0 || monitor.Sequence != expect.MonitorSequence || !sense.AnyMatched || sense.MatchedCount != 1 || sense.Unknown08 != int32(event.Occurrence) ||
+ 		event.CompletedAt != 0 || event.owner != core || event.publication != nil ||
+-		event.published != core || event.publishedPhase != publicEventDeploy ||
+-		event.publishedWave != -1 || event.retainedPhase != publicEventDeploy || event.retainedWave != -1 ||
+-		event.Deadline-now.UnixMilli() < 15000 || core.PublicWorld == nil {
+-		return nil, fmt.Errorf("private progress-source capture is outside the exact stable Moon deploy fixture")
+-	}
+-	if expect.PreviousMask != int32(mask) {
+-		return nil, fmt.Errorf("private progress-source capture expected a different baseline mask")
++		event.published != core || event.publishedPhase != publicEventDefend ||
++		event.publishedWave != 0 || event.retainedPhase != publicEventDefend || event.retainedWave != 0 ||
++		event.Deadline-now.UnixMilli() < 90000 || core.PublicWorld == nil {
++		return nil, fmt.Errorf("private progress-source capture is outside the exact stable Moon defend fixture")
++	}
++	if expect.PreviousSource == nil || *expect.PreviousSource != visualProgressSourceReference() {
++		return nil, fmt.Errorf("private progress-source capture expected a different baseline source")
+ 	}
+ 	guard := &visualProgressSourceGuard{session: s, core: core, world: core.PublicWorld,
+ 		identity: core.Join.Identity, current: reference.bubbleReference, epoch: expect.Epoch,
+ 		generation: expect.Generation, serviceToken: core.Join.ServiceToken, occurrence: event.Occurrence, group: group, connected: *core.Membership.Counters[0],
+-		reserved: *core.Membership.Counters[1], baseMask: mask, deadline: event.Deadline}
++		reserved: *core.Membership.Counters[1], baseMask: mask, baseSource: visualProgressSourceReference(),
++		monitorSequence: monitor.Sequence, deadline: event.Deadline}
+ 	guard.world.mu.Lock()
+ 	guard.scene = guard.world.Scenes[index]
+ 	guard.world.mu.Unlock()
+@@ -194,8 +209,9 @@
+ 	}
+ 	state, ok := core.MissionAuthority[visualProgressSourceKey()].(PlayerObjectiveState)
+ 	if !ok || state.Phase != 3 || state.PlayerMask == nil || *state.PlayerMask != mask ||
+-		state.ShowTimer == nil || !*state.ShowTimer || state.Timer == nil || !state.Timer.Running {
+-		return nil, fmt.Errorf("private progress-source capture lacks the native deploy timer baseline")
++		state.ShowTimer == nil || !*state.ShowTimer || state.Timer == nil || !state.Timer.Running ||
++		state.ProgressSource == nil || *state.ProgressSource != guard.baseSource || state.ObjectiveCount == nil || *state.ObjectiveCount != 0 {
++		return nil, fmt.Errorf("private progress-source capture lacks the native eligible defend source baseline")
+ 	}
+ 	return guard, nil
+ }
+@@ -262,21 +278,25 @@
+ 			}
+ 			var requestErr error
+ 			if request.Action == "capture" && probe.guard == nil {
+-				probe.guard, requestErr = newVisualProgressSourceGuard(a, s, core, index, event, site, now, request.Expect)
++				if request.ProgressSource == nil || *request.ProgressSource != visualProgressSourceReference() {
++					requestErr = fmt.Errorf("private progress-source capture requires the present concrete reference")
++				} else {
++					probe.guard, requestErr = newVisualProgressSourceGuard(a, s, core, index, event, site, now, request.Expect)
++				}
+ 				if requestErr == nil {
+-					probe.mask, probe.expires = probe.guard.baseMask, request.Expect.ExpiresUnixMilli
++					probe.progressSource, probe.expires = probe.guard.baseSource, request.Expect.ExpiresUnixMilli
+ 				}
+ 			} else if probe.guard == nil || request.Action != "publish" && request.Action != "restore" {
+ 				requestErr = fmt.Errorf("private progress-source action requires a single captured baseline")
+ 			} else {
+ 				requestErr = probe.validateRequest(a, s, core, event, site, now, request)
+ 				if requestErr == nil {
+-					probe.mask, probe.request, probe.expires, force = request.Mask, &request, request.Expect.ExpiresUnixMilli, true
++					probe.progressSource, probe.request, probe.expires, force = *request.ProgressSource, &request, request.Expect.ExpiresUnixMilli, true
+ 				}
+ 			}
+ 			if requestErr != nil || request.Action == "capture" {
+ 				result := map[string]any{"case_id": request.CaseID, "request_sha256": probe.requestSHA,
+-					"status": "captured", "time_unix_milli": now.UnixMilli(), "mask": probe.mask,
++					"status": "captured", "time_unix_milli": now.UnixMilli(), "progress_source": probe.progressSource,
+ 					"retained_state": core.MissionAuthority[visualProgressSourceKey()]}
+ 				if requestErr != nil {
+ 					result["status"], result["error"] = "refused", requestErr.Error()
+@@ -305,9 +325,10 @@
+ 	if now.UnixMilli() >= probe.expires || now.UnixMilli() >= guard.deadline || index != 8 ||
+ 		site.id() != visualProgressSourceSite || event.SiteID != visualProgressSourceSite || event.owner != core ||
+ 		event.Occurrence != guard.occurrence || event.Deadline != guard.deadline ||
+-		event.Phase != publicEventDeploy || event.Wave != -1 || event.Percent != 0 ||
+-		event.ProgressMillis != 0 || event.Participated || event.Rewarded || event.CompletedAt != 0 {
+-		return fmt.Errorf("private progress-source deploy phase/deadline/occurrence/scope ended")
++		event.Phase != publicEventDefend || event.Wave != 0 || event.Percent < 0 || event.Percent >= 100 ||
++		event.ProgressMillis < 0 || !event.Participated || event.Rewarded || event.CompletedAt != 0 ||
++		!event.ringPresent || event.ringPlayers != 1 {
++		return fmt.Errorf("private progress-source defend phase/deadline/occurrence/scope ended")
+ 	}
+ 	return guard.validateStoryPublication(s, core)
+ }
+@@ -331,7 +352,7 @@
+ 	}
+ 	return writeVisualProgressSourceFile(filepath.Join(probe.directory, probe.lastID+"-scope-retired.json"),
+ 		map[string]any{"case_id": probe.lastID, "status": "scope_retired_not_explicit_A_restore",
+-			"time_unix_milli": now.UnixMilli(), "cause": cause.Error(), "last_probe_mask": probe.mask,
++			"time_unix_milli": now.UnixMilli(), "cause": cause.Error(), "last_probe_source": probe.progressSource,
+ 			"ordinary_phase": event.Phase, "ordinary_deadline": event.Deadline})
+ }
+ 
+@@ -344,21 +365,25 @@
+ 		expect.Occurrence != guard.occurrence || event.Occurrence != guard.occurrence ||
+ 		expect.Deadline != guard.deadline || event.Deadline != guard.deadline ||
+ 		expect.Group != guard.group || expect.CharacterKey != fmt.Sprintf("%016x", guard.identity.CharacterKey) ||
+-		expect.HardwareSHA256 != hex.EncodeToString(hardware[:]) || expect.PreviousMask != int32(probe.mask) ||
++		expect.HardwareSHA256 != hex.EncodeToString(hardware[:]) || expect.PreviousSource == nil || *expect.PreviousSource != probe.progressSource ||
++		expect.MonitorSequence != guard.monitorSequence ||
+ 		expect.ExpiresUnixMilli <= now.UnixMilli() || expect.ExpiresUnixMilli > now.Add(30*time.Second).UnixMilli() ||
+ 		expect.ExpiresUnixMilli > guard.deadline || site.id() != visualProgressSourceSite ||
+-		event.Phase != publicEventDeploy || event.Wave != -1 || event.Percent != 0 || event.ProgressMillis != 0 ||
+-		event.Participated || event.Rewarded || event.CompletedAt != 0 || event.owner != core ||
+-		event.publication != nil || event.published != core || event.publishedPhase != publicEventDeploy ||
+-		event.publishedWave != -1 || event.retainedPhase != publicEventDeploy || event.retainedWave != -1 ||
+-		request.Mask != 0 && request.Mask != guard.baseMask || request.Action == "restore" && request.Mask != guard.baseMask {
+-		return fmt.Errorf("private progress-source request does not match captured deploy context or allowed masks")
++		event.Phase != publicEventDefend || event.Wave != 0 || event.Percent < 0 || event.Percent >= 100 || event.ProgressMillis < 0 ||
++		!event.Participated || event.Rewarded || event.CompletedAt != 0 || event.owner != core ||
++		!event.ringPresent || event.ringPlayers != 1 ||
++		event.publication != nil || event.published != core || event.publishedPhase != publicEventDefend ||
++		event.publishedWave != 0 || event.retainedPhase != publicEventDefend || event.retainedWave != 0 ||
++		request.ProgressSource == nil || *request.ProgressSource != nullSensorReference() && *request.ProgressSource != guard.baseSource ||
++		request.Action == "restore" && *request.ProgressSource != guard.baseSource {
++		return fmt.Errorf("private progress-source request does not match captured defend context or allowed present source references")
+ 	}
+ 	if err := guard.validateStoryPublication(s, core); err != nil {
+ 		return err
+ 	}
+ 	state, ok := core.MissionAuthority[visualProgressSourceKey()].(PlayerObjectiveState)
+-	if !ok || state.PlayerMask == nil || *state.PlayerMask != probe.mask {
++	if !ok || state.PlayerMask == nil || *state.PlayerMask != guard.baseMask ||
++		state.ProgressSource == nil || *state.ProgressSource != probe.progressSource {
+ 		return fmt.Errorf("private progress-source previous typed value changed")
+ 	}
+ 	return nil
+@@ -370,11 +395,12 @@
+ 		return nil, fmt.Errorf("private progress-source publication would include non-F32 commands")
+ 	}
+ 	normal, ok := commands[0].state.(PlayerObjectiveState)
+-	if !ok || normal.Phase != 3 || normal.PlayerMask == nil || *normal.PlayerMask != probe.guard.baseMask {
++	if !ok || normal.Phase != 3 || normal.PlayerMask == nil || *normal.PlayerMask != probe.guard.baseMask ||
++		normal.ProgressSource == nil || *normal.ProgressSource != probe.guard.baseSource || normal.ObjectiveCount == nil || *normal.ObjectiveCount != 0 {
+ 		return nil, fmt.Errorf("private progress-source publication lost the normal eligible objective")
+ 	}
+ 	changed := normal
+-	changed.PlayerMask = resourcePointer(probe.mask)
++	changed.ProgressSource = resourcePointer(probe.progressSource)
+ 	id := ""
+ 	if probe.request != nil {
+ 		id = probe.request.CaseID
+@@ -391,7 +417,8 @@
+ 	intent := map[string]any{"case_id": id, "request_sha256": probe.requestSHA, "status": "planned",
+ 		"time_unix_milli": time.Now().UnixMilli(), "before": core.MissionAuthority[visualProgressSourceKey()],
+ 		"normal_generated": normal, "after": changed, "group": guard.group,
+-		"connected": guard.connected, "reserved": guard.reserved, "deadline": guard.deadline}
++		"connected": guard.connected, "reserved": guard.reserved, "deadline": guard.deadline,
++		"source_deadline": probe.guard.deadline, "monitor_sequence": probe.guard.monitorSequence}
+ 	if err := writeVisualProgressSourceFile(filepath.Join(probe.directory, id+"-publication-planned.json"), intent); err != nil {
+ 		probe.blocked = true
+ 		return nil, err
+--- P07-publisher-after-mechanical-domain-rename
++++ P09-publisher
+@@ -164,7 +164,7 @@
+ 	retainedPhase       publicEventPhase
+ 	retainedWave        int
+ 	publication         *publicEventPublication
+-	progressProbe           *visualProgressSourceProbe // Private isolated field experiment; never checkpointed.
++	progressProbe       *visualProgressSourceProbe // Private isolated field experiment; never checkpointed.
+ }
+ 
+ type publicEventCaptureProgress struct {
+@@ -815,9 +815,6 @@
+ 	if event.Phase == publicEventDeploy || event.Phase == publicEventDefend {
+ 		players = core.localObjectivePlayerMask()
+ 	}
+-	if progressProbe != nil {
+-		players = progressProbe.mask
+-	}
+ 	if !forceSource && !event.Pending && event.published == core && event.publishedPlayers == players {
+ 		unlock()
+ 		return nil

@@ -1,0 +1,21 @@
+{
+  "original_attempt": "eq-material-requirement-variant-001",
+  "original_guarded_window": {
+    "id": "2097162",
+    "pid": 180,
+    "name": "Experimental Build Warning"
+  },
+  "exact_original_command": [
+    "xdotool",
+    "key",
+    "--window",
+    "2097162",
+    "Left",
+    "Return"
+  ],
+  "original_stderr_transcribed_from_tool_output": "X Error of failed request:  BadWindow (invalid Window parameter)\n  Major opcode of failed request:  25 (X_SendEvent)\n  Resource id in failed request:  0x20000a\n  Serial number of failed request:  41\n  Current serial number in output stream:  41",
+  "interpretation": "The warning window closed before the trailing event completed. Failed Return release is a material alternative cause; actual held Qt/guest state was not recorded. No duration-only recovery claim.",
+  "recovery_setup": "Fresh Xvfb and RPCS3 process; visible Yes button clicked with mouse, without keyboard events. The observer also requires an empty physical X11 key map immediately before its one native pulse.",
+  "observer_old_sha256": "ac45f86766b8f255f25e1821e4e3f6d365cf2ef7bc555d96da6fb3bda380a035",
+  "observer_new_sha256": "6c72dbc5da09076179a836e0641d7ba5ea21a208717b29fa1ea2b1086335f8a4"
+}

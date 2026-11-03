@@ -1,0 +1,123 @@
+{
+  "id": "P23-closure005",
+  "time_unix": 1793508136.3383408,
+  "native_operations": [
+    {
+      "command": [
+        "docker",
+        "exec",
+        "-e",
+        "DISPLAY=:99",
+        "-e",
+        "XDG_CONFIG_HOME=/run/client",
+        "-e",
+        "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+        "-e",
+        "QT_QPA_PLATFORM_PLUGIN_PATH=/usr/plugins/platforms",
+        "-e",
+        "PYTHONPATH=/run/tools:/run/local-tools",
+        "d1-presentation-timer-parent001-client",
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "pad",
+        "clear",
+        "--all"
+      ],
+      "start": 1793508125.3575485,
+      "finish": 1793508125.5426328,
+      "returncode": 0,
+      "stdout": "ok\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "exec",
+        "-e",
+        "DISPLAY=:99",
+        "-e",
+        "XDG_CONFIG_HOME=/run/client",
+        "-e",
+        "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+        "-e",
+        "QT_QPA_PLATFORM_PLUGIN_PATH=/usr/plugins/platforms",
+        "-e",
+        "PYTHONPATH=/run/tools:/run/local-tools",
+        "d1-presentation-timer-parent001-client",
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "stop"
+      ],
+      "start": 1793508125.542636,
+      "finish": 1793508125.8252814,
+      "returncode": 0,
+      "stdout": "stopped RPCS3 pids=[980]\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "docker",
+        "exec",
+        "-e",
+        "DISPLAY=:99",
+        "-e",
+        "XDG_CONFIG_HOME=/run/client",
+        "-e",
+        "RPCS3_RUNTIME_LOG=/run/client/rpcs3/RPCS3.log",
+        "-e",
+        "QT_QPA_PLATFORM_PLUGIN_PATH=/usr/plugins/platforms",
+        "-e",
+        "PYTHONPATH=/run/tools:/run/local-tools",
+        "d1-presentation-timer-parent001-client",
+        "python3",
+        "/run/tools/rpcs3ctl.py",
+        "status"
+      ],
+      "start": 1793508125.8252835,
+      "finish": 1793508126.0062077,
+      "returncode": 0,
+      "stdout": "{\n  \"ipc_socket\": \"/tmp/rpcs3.sock\",\n  \"pine_error\": \"RPCS3 is not running.\",\n  \"processes\": [],\n  \"tracked_pid\": null\n}\n",
+      "stderr": ""
+    }
+  ],
+  "containers": [
+    {
+      "name": "d1-presentation-timer-parent005-server",
+      "id": "0965d89ca4e43ab3cdc25b31676462f4e2210a8fbc5b872dbaf2a66968f7b205",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 0,
+        "Error": "",
+        "StartedAt": "2026-11-01T04:16:24.120425196Z",
+        "FinishedAt": "2026-11-01T04:42:06.038084378Z"
+      }
+    },
+    {
+      "name": "d1-presentation-timer-parent001-client",
+      "id": "e0e02f9584f824b1d99c4ca1cd59061932f0cdf8f730daf964f72eda188715f4",
+      "state": {
+        "Status": "exited",
+        "Running": false,
+        "Paused": false,
+        "Restarting": false,
+        "OOMKilled": false,
+        "Dead": false,
+        "Pid": 0,
+        "ExitCode": 137,
+        "Error": "",
+        "StartedAt": "2026-11-01T03:42:31.991599084Z",
+        "FinishedAt": "2026-11-01T04:42:16.19498919Z"
+      }
+    }
+  ],
+  "no_Timer_requests": true,
+  "no_active_recorders_assists_controllers": true,
+  "field_counterfactual_pending": true,
+  "root344_scope": "Separate retained015 observational carrier; current005 not a pass"
+}

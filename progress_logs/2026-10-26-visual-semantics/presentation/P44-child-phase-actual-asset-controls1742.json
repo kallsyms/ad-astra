@@ -1,0 +1,234 @@
+{
+  "id": "P44-child-phase-actual-asset-controls1742",
+  "scope": "Core read only; actual Read/resource resolution and child-pool full generation are exercised. No CLI/native/capture/main-caller execution.",
+  "passed": 14,
+  "cases": [
+    {
+      "case": "retained_kind5_selectedDuration9_302_is_not_an_age_guard",
+      "passed": true,
+      "error": null,
+      "result": {
+        "child_pair": [
+          4660,
+          2856747015
+        ],
+        "state": 2,
+        "attempted": 1,
+        "execution_observed": false,
+        "child": {
+          "handle": 2856747015,
+          "slot": 889192616,
+          "counter": 5,
+          "fields": {
+            "8": 889192448,
+            "12": 24,
+            "16": 8192,
+            "24": 4,
+            "28": 24,
+            "32": 4294967295,
+            "36": 4294967295,
+            "48": 1073746484
+          },
+          "address": 822083584
+        },
+        "event": 855638016,
+        "event_phase_raw": 1,
+        "selectedDuration": 9.302000045776367,
+        "selected_duration_word": 1091884286,
+        "active_one_shot_count": 1,
+        "registered_start_OPD": 25527480,
+        "returned_dialogue_pair_raw": [
+          4369,
+          8738
+        ],
+        "substage": "retained_kind5_child",
+        "phase1_callback_eligible": true,
+        "limits": "State2 binds a live full-generation child. Phase1 precedes callback dispatch; returned pair is raw and may already be retired. Neither proves visible subtitle, active dialogue entry or fresh elapsed age. selectedDuration is never elapsed age."
+      },
+      "read_bytes": 384
+    },
+    {
+      "case": "no_child_is_diagnostic",
+      "passed": true,
+      "error": null,
+      "result": {
+        "child_pair": [
+          4294967295,
+          4294967295
+        ],
+        "state": 0,
+        "attempted": 0,
+        "execution_observed": false,
+        "substage": "no_retained_child"
+      },
+      "read_bytes": 24
+    },
+    {
+      "case": "pending_does_not_claim_child",
+      "passed": true,
+      "error": null,
+      "result": {
+        "child_pair": [
+          4294967295,
+          4294967295
+        ],
+        "state": 1,
+        "attempted": 0,
+        "execution_observed": false,
+        "substage": "pending"
+      },
+      "read_bytes": 24
+    },
+    {
+      "case": "active_missing_pair",
+      "passed": true,
+      "error": "active F5 lacks its complete retained child pair",
+      "result": null,
+      "read_bytes": 12
+    },
+    {
+      "case": "full_pool_generation_replaced",
+      "passed": true,
+      "error": "created child full pool generation changed",
+      "result": null,
+      "read_bytes": 48
+    },
+    {
+      "case": "wrong_child_type",
+      "passed": true,
+      "error": "retained child is not exact landing0 event component",
+      "result": null,
+      "read_bytes": 64
+    },
+    {
+      "case": "foreign_definition",
+      "passed": true,
+      "error": "landing0 controller definition differs",
+      "result": null,
+      "read_bytes": 0
+    },
+    {
+      "case": "different_primary_media",
+      "passed": true,
+      "error": "landing0 one-shot kind/primary/alternate known fields differ",
+      "result": null,
+      "read_bytes": 152
+    },
+    {
+      "case": "wrong_callback",
+      "passed": true,
+      "error": "exact kind5 dialogue start callback is not registered",
+      "result": null,
+      "read_bytes": 192
+    },
+    {
+      "case": "null_event_node",
+      "passed": true,
+      "error": "landing0 runtime one-shot0 has no node",
+      "result": null,
+      "read_bytes": 164
+    },
+    {
+      "case": "nonfinite_selectedDuration",
+      "passed": true,
+      "error": "one-shot selectedDuration is not finite nonnegative",
+      "result": null,
+      "read_bytes": 168
+    },
+    {
+      "case": "foreign_active_extent",
+      "passed": true,
+      "error": "landing0 one-shot active count exceeds exact extent",
+      "result": null,
+      "read_bytes": 184
+    },
+    {
+      "case": "other_phase_does_not_claim_callback",
+      "passed": true,
+      "error": null,
+      "result": {
+        "child_pair": [
+          4660,
+          2856747015
+        ],
+        "state": 2,
+        "attempted": 1,
+        "execution_observed": false,
+        "child": {
+          "handle": 2856747015,
+          "slot": 889192616,
+          "counter": 5,
+          "fields": {
+            "8": 889192448,
+            "12": 24,
+            "16": 8192,
+            "24": 4,
+            "28": 24,
+            "32": 4294967295,
+            "36": 4294967295,
+            "48": 1073746484
+          },
+          "address": 822083584
+        },
+        "event": 855638016,
+        "event_phase_raw": 2,
+        "selectedDuration": 9.302000045776367,
+        "selected_duration_word": 1091884286,
+        "active_one_shot_count": 1,
+        "registered_start_OPD": 25527480,
+        "returned_dialogue_pair_raw": [
+          4369,
+          8738
+        ],
+        "substage": "retained_kind5_child",
+        "phase1_callback_eligible": false,
+        "limits": "State2 binds a live full-generation child. Phase1 precedes callback dispatch; returned pair is raw and may already be retired. Neither proves visible subtitle, active dialogue entry or fresh elapsed age. selectedDuration is never elapsed age."
+      },
+      "read_bytes": 384
+    },
+    {
+      "case": "late_child_generation_drift",
+      "passed": true,
+      "error": "native metadata changed during final reread",
+      "result": {
+        "child_pair": [
+          4660,
+          2856747015
+        ],
+        "state": 2,
+        "attempted": 1,
+        "execution_observed": false,
+        "child": {
+          "handle": 2856747015,
+          "slot": 889192616,
+          "counter": 5,
+          "fields": {
+            "8": 889192448,
+            "12": 24,
+            "16": 8192,
+            "24": 4,
+            "28": 24,
+            "32": 4294967295,
+            "36": 4294967295,
+            "48": 1073746484
+          },
+          "address": 822083584
+        },
+        "event": 855638016,
+        "event_phase_raw": 1,
+        "selectedDuration": 9.302000045776367,
+        "selected_duration_word": 1091884286,
+        "active_one_shot_count": 1,
+        "registered_start_OPD": 25527480,
+        "returned_dialogue_pair_raw": [
+          4369,
+          8738
+        ],
+        "substage": "retained_kind5_child",
+        "phase1_callback_eligible": true,
+        "limits": "State2 binds a live full-generation child. Phase1 precedes callback dispatch; returned pair is raw and may already be retired. Neither proves visible subtitle, active dialogue entry or fresh elapsed age. selectedDuration is never elapsed age."
+      },
+      "read_bytes": 384
+    }
+  ]
+}

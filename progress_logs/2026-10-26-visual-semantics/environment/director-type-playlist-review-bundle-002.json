@@ -1,0 +1,158 @@
+{
+  "trial": "director-types-002",
+  "canonical_case_id": "presentation::DirectorSelection.ActivityType=2889152536",
+  "parent_case_id": "presentation::DirectorSelection.ActivityType",
+  "source_ids": [
+    "sym_e4018355d74059e9b84404a6",
+    "sym_7ff2802b92be047360ba495a"
+  ],
+  "runtime_case_id": "ENV.DirectorSelection.StrikePlaylist.VanguardLegacy.NativeCardSelection.002",
+  "status": "proposed-verified-observational",
+  "claim": "The ordinary unlocked VANGUARD LEGACY / Strike Playlist / Level20 Easy card and green Launch are followed by the exact original client C2A216 category ac34f818, paired with native parent hash a80c8b92. This qualifies category/card selection correspondence, not functional playlist admission.",
+  "native_selection": {
+    "frame": 216,
+    "connection": 0,
+    "context": 103,
+    "frame_ts": 1793122416.792186,
+    "outer_payload_bytes": 28,
+    "outer_payload_sha256": "08179aff438efd4d63eed1a2f121ae3cdca39b6bac83688647dad3ef8ed51a59",
+    "subtype": 4,
+    "selection_raw_hex": "089297b2c00a1098f0d3e10a",
+    "ActivityHash": 2819394450,
+    "ActivityHash_hex": "a80c8b92",
+    "ActivityType": 2889152536,
+    "ActivityType_hex": "ac34f818",
+    "matching_response": null
+  },
+  "native_request_context": "main-15f5c73d-cc65-4708-97ae-659183ace8ee; conn0/context103; row3 client172.30.234.20",
+  "visual_sequence": [
+    "roster-001.png: own RPCS3_vzMFq3fIFZ ExoTitan40/300",
+    "vanguard-hover-002.png: STRIKE PLAYLIST / Select",
+    "playlist-hover-002.png: VANGUARD LEGACY / Strike Playlist / Level20Strike / Easy / Select",
+    "playlist-card-001.png: VANGUARD LEGACY / StrikePlaylist, green Launch",
+    "playlist-launch-hover-001.png: actual Launch hover",
+    "playlist-launch-result-001.png: Weasel after the one ordinary Launch"
+  ],
+  "source_fixture": "Read-only stopped presentation rewards-stabilized-002.sqlite SHA5950a336ad0b952764c0c2dce0e19f1954e40a6a865b8b37783fc61be1a4e480 copied byte-identically to owned director-types-002.sqlite. All prior reconciled quest replacement,42items and18activity awards retained; no claim of clean or newly earned state.",
+  "runtime": {
+    "server_binary_sha256": "dcf251a1c3f6d25590f24f067c2ebceafafebe9df61ae89effa3145f9393489f",
+    "custom_rpcs3_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+    "boot_elf_sha256": "81d64ef78f00cb3346afef16068c6dadb52600b842df04b4ccaece7f1eadee1c",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "ppu": "LLVM",
+    "spu": "LLVM",
+    "renderer": "Vulkan",
+    "account": "generated-destination",
+    "character": "generated-destination:titan-light8",
+    "character_key": "2000000011f35ec8",
+    "owned_rpcn_row": 3,
+    "only_controller": "environment"
+  },
+  "separate_functional_bug": {
+    "id": "ENV.BUG.PlaylistParentAdmission.002",
+    "summary": "The legal native parent is rejected before a concrete child/admission profile is selected.",
+    "actual_error": "unsupported strike activity 2819394450: world admission profile unavailable",
+    "source_boundary": "Session.handleDirector strike-profile guard, before towerDirector/matchmakingDirector. Requires exact selection lookup with Catalog and Mission; no diagnostic predicate instrumentation or patch.",
+    "response": "No matching-context C2B in the complete closed trace; actual native Weasel. No world/activity admission.",
+    "not_implemented": "No parent alias injection, fallback, type-only mutation, general playlist fix, new build or retry."
+  },
+  "limits": [
+    "No ActivityType-only contrast: selected ActivityHash a80c8b92 covaries with the category.",
+    "Parent-card identity/selection is observed. A child strike choice, matchmaking, mission start, reward, completion and playlist looping remain unsupported.",
+    "This result does not close Nightfall; it has a separate fresh fixture/trial.",
+    "NAS permission refusal and cursor helper nonconvergence are preparation/control evidence, not semantic outcomes."
+  ],
+  "cleanup": "Owned emulator155928 and server stopped. Original launcher bytes restored, source fixture and profile/RPCN configurations unchanged. Raw traces/images/logs retained. No direct model/clock/guest-memory write.",
+  "artifacts": [
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-002/server/traces-run-001/decrypted_bap.jsonl",
+      "relative_path": "server/traces-run-001/decrypted_bap.jsonl",
+      "bytes": 184685,
+      "sha256": "bad636dbc449da26fcea5cbd7b88041d915a93575aca56bd341c1c92ee2cfaef"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-002/server/native-selections-closed.json",
+      "relative_path": "server/native-selections-closed.json",
+      "bytes": 905,
+      "sha256": "2edb7d33ce76cb7c8921adca526dc9d5d4b1c50b610312106973ea1b65078353"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-002/server/server-stdout-closed.log",
+      "relative_path": "server/server-stdout-closed.log",
+      "bytes": 3890,
+      "sha256": "07d51c3777b2e66ef51ca079b140483f16b591c1bf0f196e35cdabcb6880cba1"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-002/server/parent-refusal-source-review.json",
+      "relative_path": "server/parent-refusal-source-review.json",
+      "bytes": 2353,
+      "sha256": "57c2610d453f622cfcbb4800b730aa30c2704c1aae59338f17633da2d2165396"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-002/setup/receipt.json",
+      "relative_path": "setup/receipt.json",
+      "bytes": 10554,
+      "sha256": "da93b409e5958d4f076913baef499c5b1fd84e22df86d02284f43ae50fd610e2"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-002/setup/closed-receipt.json",
+      "relative_path": "setup/closed-receipt.json",
+      "bytes": 951,
+      "sha256": "b5e42436b687d646f9cc2d1512ba2d9237fd6614d8c523cf47ff494b435d8371"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-002/setup/restoration-receipt.json",
+      "relative_path": "setup/restoration-receipt.json",
+      "bytes": 231,
+      "sha256": "ad39049882f60ec4eab885f0c053d2470d1cd37509bae047de18bdd8de58a6ad"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-002/setup/launch-refusal-001.json",
+      "relative_path": "setup/launch-refusal-001.json",
+      "bytes": 396,
+      "sha256": "c63e2a7fc31975b7222de711008205a3b99af1561358f45ac606a2d292ba61e9"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-002/client/runtime-preflight.json",
+      "relative_path": "client/runtime-preflight.json",
+      "bytes": 672,
+      "sha256": "4f5fafc40897fd4ab1ce85fb600f5b93ad534d3366185eb995a3f4749d20ac8c"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-002/client/roster-001.png",
+      "relative_path": "client/roster-001.png",
+      "bytes": 722014,
+      "sha256": "83b12697d7bccf34a019d2e04663f5908a178c2658cddfeff696e8bdf890dbb4"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-002/client/vanguard-hover-002.png",
+      "relative_path": "client/vanguard-hover-002.png",
+      "bytes": 1263362,
+      "sha256": "34d6b5ecd07a1c166b8dbdcc320979bb6f5416875467e9b3ea2a78f4cf874785"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-002/client/playlist-hover-002.png",
+      "relative_path": "client/playlist-hover-002.png",
+      "bytes": 1197385,
+      "sha256": "c345c8c96cc5b5fb36008f6560364ba6d2df48e9a2e7367afbafabdca542d275"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-002/client/playlist-card-001.png",
+      "relative_path": "client/playlist-card-001.png",
+      "bytes": 933112,
+      "sha256": "6fa6fcb74fb1210cb22f296c8771c69b395ddd22215a16fc11821f6d90e82e98"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-002/client/playlist-launch-hover-001.png",
+      "relative_path": "client/playlist-launch-hover-001.png",
+      "bytes": 894749,
+      "sha256": "fde426a1ab30e05a8b4d7eade4d7a8e8f9cff42827d7cf3102bdf5f7b8ae0a15"
+    },
+    {
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/director-types-002/client/playlist-launch-result-001.png",
+      "relative_path": "client/playlist-launch-result-001.png",
+      "bytes": 37707,
+      "sha256": "3677830e820a359db586c14709d7754807779295be0438f1571e2ad48ddf2064"
+    }
+  ]
+}

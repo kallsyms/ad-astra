@@ -1,0 +1,59 @@
+{
+  "status": "exact62_N_to_I_root452",
+  "owner_before_sha256": "69e6af690dca68b25e0472e828538262705f4e9f8cdcf9358dade67e59bcb00b",
+  "owner_after_sha256": "35f6b2e2d1ec9b64b736bd93cca83929f9301325239d9db8f7faed6e01b455b2",
+  "field_index": 62,
+  "id": "go.bap.SquadMemberSelection.CandidateSet",
+  "source_id": "sym_25bde5ce21d7791fd5378917",
+  "review_id": "root-candidate-set007-visual-gap083",
+  "prior_row": {
+    "id": "go.bap.SquadMemberSelection.CandidateSet",
+    "source": {
+      "path": "v2/internal/bap/squad_sensor_state.go",
+      "line": 38
+    },
+    "type": "SquadMemberSelection",
+    "field": "CandidateSet",
+    "go_type": "int8",
+    "group": "f1.population",
+    "schema": "808015e1",
+    "native_visual_status": "not_run_current_task",
+    "source_claim_status": "qualified_native_signed_member_array_selector",
+    "claimed_meaning": "Signed selector0/1/2 chooses one of three weighted authored member-alternative arrays. \u22121 indexes before those arrays; first-category reservedzero behavior is not a universal safe/disabled/random/default sentinel.",
+    "scenario": "squad_candidates",
+    "effect_kind": "allocation",
+    "units": "-1..2",
+    "lifetime": "retained sparse authority",
+    "consumer": "native 0020de90/00247530",
+    "ast_id": "sym_25bde5ce21d7791fd5378917",
+    "prior_candidate_set_source_assessment": {
+      "source_claim_status": "reviewed_production_name",
+      "claimed_meaning": "Selects one of three authored alternative member arrays; -1 sentinel meaning requires observation."
+    },
+    "source_contract_status": "qualified_native_signed_member_array_selector",
+    "source_contract": {
+      "review_id": "root-squad-candidate-set001",
+      "root_scope_review": "inventory/root-scope-adjudications.jsonl:2476",
+      "classification": "lane",
+      "status": "accepted-source-only",
+      "dynamic_status": null,
+      "scope": "The signed selector chooses one of three authored weighted member-alternative arrays for each category:0/1/2 address headers at category-record+4/+c/+14. This qualifies the CandidateSet name as a source/native selection role; visible selected-member correspondence remains untested.",
+      "minus1_contract": "No dedicated\u22121 guard precedes the count load. Sign extension and8-byte indexing place its count at category-record\u22124 and pointer at category-record+0. For first category in the validated authored format, count aliases reservedzero and skips. Later categories alias the preceding record and have no qualified safe/disabled/random/default semantics.",
+      "production_risk_review": "Requested current production use review found no ordinary typed\u22121 emitter. Mission route validation admits0..2, ambient policy requires0, other direct producers use0/1. No current production bug demonstrated; codec retained.",
+      "evidence": "infrastructure/squad-candidate-set001/proposal001.json",
+      "native_visual_status_unchanged": true,
+      "limits": [
+        "Source-only field naming contract; lane classification and not_run visual status remain. No new visual selection or per-array/content coverage.",
+        "No enum-value visual acceptance, allocation/no-allocation intervention, new runtime or raw-domain matrix. Do not broaden parent/member aliases.",
+        "Candidate arrays are weighted member/placement alternatives, not desired counts or spatial-region selection. No SpawnSeed equivalence or actor identity inference.",
+        "First-category\u22121 behavior follows the validated header layout; it is not a universal sentinel contract, global safe index or native behavioral promise.",
+        "Opaque replay and externally authored invalid contexts are outside the current typed-producer risk conclusion. No absence of broader downstream effects is claimed.",
+        "No source, encoding, production validation, case/source IDs, owner, ledger or master changed during this audit."
+      ]
+    }
+  },
+  "all387_siblings_ids_top_sections_counts_enums_held": true,
+  "field74_root444_and_fields161_164_root451_held": true,
+  "positive_grade_or_classification_transfer": false,
+  "next_view_plan_unchanged": true
+}

@@ -1,0 +1,198 @@
+"""Offline memory-fixture guards only; never instantiate a real PINE client."""
+
+import importlib.util
+from importlib.machinery import SourceFileLoader
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+
+path = Path(sys.argv[1])
+sys.argv = [sys.argv[0]]
+spec = importlib.util.spec_from_loader("cinematic203_reader", SourceFileLoader("cinematic203_reader", str(path)))
+reader = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(reader)
+
+
+class Memory:
+    def __init__(self):
+        self.bytes = {}
+
+    def put(self, address, value, size=4):
+        for index, byte in enumerate(value.to_bytes(size, "big")):
+            self.bytes[address + index] = byte
+
+    def read(self, kind, address):
+        size = {"read8": 1, "read16": 2, "read32": 4, "read64": 8}[kind]
+        return int.from_bytes(bytes(self.bytes.get(address + index, 0) for index in range(size)), "big")
+
+    def read_many(self, requests):
+        return [self.read(kind, address) for kind, address in requests]
+
+    def query_string(self, name):
+        return {"uuid": reader.UUID, "id": "NPUB31202", "game-version": "01.24"}[name]
+
+    def status(self):
+        return {"status": "running"}
+
+
+def fixture(high_assets=False):
+    memory = Memory()
+    asset_f6, asset_provider, asset_metadata = ((0x723D9530, 0x7255F660, 0x72400000)
+                                               if high_assets else
+                                               (0x40000000, 0x41000000, 0x42000000))
+    for address, word in reader.CODE.items():
+        memory.put(address, word)
+    memory.put(reader.POOL, 0x20000000)
+    memory.put(0x20000000, 0x21000000)
+
+    def resource(handle, resolved):
+        index = reader.bucket(handle)
+        table = 0x21000000 + index * 64
+        data = 0x30000000 + index * 0x10000
+        memory.put(table + 0x10, data)
+        memory.put(table + 0x30, 64)
+        memory.put(table + 0x34, 0xFFFFFFFF)
+        slot = data + (handle & 0x1FFF) * 64
+        memory.put(slot + 8, (slot - resolved) & 0xFFFFFFFF)
+
+    resource(0x80C3E01B, asset_f6)
+    resource(0x80C3E02E, asset_provider)
+    resource(0x80AA9A07, asset_metadata)
+    resource(0x00002001, 0x43000000)
+    resource(0x00002002, 0x44000000)
+    resource(0x00002003, 0x45000000)
+    memory.put(asset_f6, 749)
+    memory.put(asset_f6 + 0x220, 0x80C3E01B)
+    memory.put(asset_f6 + 0x228, 0x80802286)
+    memory.put(asset_provider, 39932)
+    memory.put(asset_provider + 25364, 0x80C3E02E)
+    memory.put(asset_provider + 25364 + 8, 0x80802B63)
+    memory.put(asset_metadata, 512)
+    memory.put(asset_metadata + 8, 0x80800957)
+    memory.put(reader.CURRENT_MANAGER, 0x22000000)
+    memory.put(0x22000000 + 0x110C, 17)
+    memory.put(reader.FILM_MANAGER, 0x23000000)
+    memory.put(0x23000000 + 0x1350, 1)
+    memory.put(0x018C0090, 0x1106E4C3)
+    memory.put(0x018C0094, 0x01366890)
+    memory.put(0x018C0098, 38)
+    values = [0x80C3E02E, 25440, 0x80AA9A07, 0x2001, 0, 0x1106E4C3]
+    for index, value in enumerate(values):
+        memory.put(0x23000000 + 0x1354 + 8 + index * 4, value)
+    memory.put(asset_metadata + 0xC, 29)
+    memory.put(asset_metadata + 0x10, 0x10)
+    for offset, opd in reader.PAIRS.items():
+        memory.put(asset_metadata + 0x10 + offset, opd)
+        memory.put(asset_metadata + 0x10 + offset + 4, 0)
+    memory.put(0x43000000, 0x80C3E02E)
+    memory.put(0x43000004, 25364)
+    memory.put(0x43000000 + 0x28, 0)
+    memory.put(0x43000000 + 0x21, 255, 1)
+    memory.put(asset_provider + 25364 + 0x30, 0x99E41606)
+    memory.put(asset_f6 + 0x220 + 0x44, 0x99E41606)
+    memory.put(0x44000000, 0x80C3E01B)
+    memory.put(0x44000004, 0x220)
+    memory.put(0x44000000 + 0x104, 0x2003)
+    memory.put(0x45000000, 0x5C6751F4)
+    memory.put(0x45000004, 6 << 24)
+    memory.put(0x4500000C, 0x8080254D)
+    memory.put(0x44000000 + 0x108, 123)
+    memory.put(0x44000000 + 0x10C, 2)
+    memory.put(0x44000000 + 0x110, 1, 1)
+    memory.put(0x44000000 + 0x1DC, 1, 1)
+    sensor = {"key": "5c6751f4", "variant": 6, "index": 0, "auth_schema": "8080254d",
+              "initial_pending": False, "resource_address": 0x44000000, "sensor_address": 0x45000000, "resource_handle": 0x2002}
+    return memory, sensor
+
+
+class Guards(unittest.TestCase):
+    def qualify(self, memory, sensor):
+        with patch.object(reader, "process_identity", return_value=(123, 456)), patch.object(reader, "catalog", return_value={"sensors": [sensor]}):
+            return reader.qualify(memory, (123, 456), 123)
+
+    def test_high_asset_domain_requires_exact_source_headers(self):
+        memory, sensor = fixture(high_assets=True)
+        result = self.qualify(memory, sensor)
+        self.assertEqual(result["F6_definition"], 0x723D9530 + 0x220)
+        self.assertEqual(len(result["asset_bounds"]), 3)
+        for address, value in [(0x723D9530, 748), (0x723D9530 + 0x228, 0x80802287),
+                               (0x7255F660, 39928), (0x7255F660 + 25364, 0x80C3E02F),
+                               (0x72400000, 508), (0x72400008, 0x80800958)]:
+            with self.subTest(address=address):
+                memory, sensor = fixture(high_assets=True)
+                memory.put(address, value)
+                with self.assertRaises(RuntimeError):
+                    self.qualify(memory, sensor)
+        for value in (0, 0xFFFF, 0xBFFFFE00, 0xFFFFFFFF, 0x723D9531):
+            with self.subTest(pointer=value), self.assertRaises(RuntimeError):
+                reader.pointer(value)
+
+    def test_positive_configured_and_direct_predicate(self):
+        memory, sensor = fixture()
+        result = self.qualify(memory, sensor)
+        self.assertEqual(result["predicted_branch"], "configured-transition")
+        self.assertEqual(result["selected"]["receiver"], 0x43000000)
+        memory.put(0x43000000 + 0x20, 1, 1)
+        self.assertEqual(self.qualify(memory, sensor)["predicted_branch"], "direct-request")
+
+    def test_native_signed_asset_bucket(self):
+        self.assertEqual(reader.bucket(0x2001), 1)
+        self.assertEqual(reader.bucket(0x80C3E01B), 1567)
+
+    def test_refusals(self):
+        changes = {
+            "current": (0x22000000 + 0x110C, 16, 4),
+            "activation": (0x44000000 + 0x108, 124, 4),
+            "Unknown08": (0x44000000 + 0x110, 0, 1),
+            "local_flag": (0x44000000 + 0x1DC, 0, 1),
+            "wrong_OPD": (0x42000000 + 0x10 + 0x48, 0x01857C58, 4),
+            "relative": (0x42000000 + 0x10, 0x20, 4),
+            "definition": (0x41000000 + 25364 + 0x30, 1, 4),
+            "class": (0x018C0090, 1, 4),
+            "too_many_films": (0x23000000 + 0x1350, 33, 4),
+            "not_busy": (0x43000000 + 0x28, 0xFFFFFFFF, 4),
+            "sensor_binding": (0x44000000 + 0x104, 0xFFFFFFFF, 4),
+        }
+        for label, (address, value, size) in changes.items():
+            with self.subTest(label=label):
+                memory, sensor = fixture()
+                memory.put(address, value, size)
+                with self.assertRaises(RuntimeError):
+                    self.qualify(memory, sensor)
+
+    def test_final_identity_drift(self):
+        changes = {
+            "manager_datum": (0x23000000 + 0x1354 + 20, 0x2222, 4),
+            "activation": (0x44000000 + 0x108, 124, 4),
+            "F6_definition": (0x44000004, 0x224, 4),
+            "receiver_definition": (0x43000004, 25368, 4),
+            "metadata_pair": (0x42000000 + 0x10 + 0x48, 0, 4),
+        }
+        for label, change in changes.items():
+            with self.subTest(label=label):
+                memory, sensor = fixture()
+                original_read = memory.read
+                reads = [0]
+                def changing_read(kind, address):
+                    if address == reader.CURRENT_MANAGER:
+                        reads[0] += 1
+                        if reads[0] == 2:
+                            memory.put(*change)
+                    return original_read(kind, address)
+                memory.read = changing_read
+                with self.assertRaisesRegex(RuntimeError, "identity changed"):
+                    self.qualify(memory, sensor)
+
+    def test_resource_link_changed(self):
+        memory, _ = fixture()
+        resources = reader.Resources(memory, {})
+        self.assertEqual(resources.resolve(0x80C3E01B), 0x40000000)
+        memory.put(resources.links[0]["slot"] + 8, 0)
+        with self.assertRaises(RuntimeError):
+            resources.verify()
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

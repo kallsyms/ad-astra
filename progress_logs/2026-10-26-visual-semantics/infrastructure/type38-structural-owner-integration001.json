@@ -1,0 +1,67 @@
+{
+  "id": "type38-structural-owner-integration001",
+  "created_utc": "2026-10-31T18:53:47.673615+00:00",
+  "approval": "Root approved exact source-contract classification; no visual result ledger acceptance.",
+  "evidence": "actors/type38-structural-contract-execution001-proposal.json",
+  "five_source_roles": [
+    {
+      "pointer": "actors/inventory.json#/fields/22",
+      "source_id": "sym_cbf2e59d517f6e0ff6e3e163",
+      "case_id": "actors::go.bap.ActorCommand.Key"
+    },
+    {
+      "pointer": "actors/inventory.json#/fields/23",
+      "source_id": "sym_97ecd29a393574aff3af7f12",
+      "case_id": "actors::go.bap.ActorCommand.Value"
+    },
+    {
+      "pointer": "actors/inventory.json#/fields/24",
+      "source_id": "sym_6f4e6b8a86447f7a5b08c322",
+      "case_id": "actors::go.bap.ActorReferenceCommand.Schema"
+    },
+    {
+      "pointer": "actors/inventory.json#/fields/40",
+      "source_id": "sym_514668046b5bb6db995acf59",
+      "case_id": "actors::go.bap.ActorEmptyValue.Schema"
+    },
+    {
+      "pointer": "actors/inventory.json#/fields/41",
+      "source_id": "sym_4a5f8da94ad508ebe487a759",
+      "case_id": "actors::go.bap.ActorQuantizedValue.Code"
+    }
+  ],
+  "ten_format_only_cases": [
+    "enum.ActorCommandKeySchema.0",
+    "enum.ActorCommandKeySchema.1",
+    "enum.ActorCommandKeySchema.2",
+    "enum.ActorCommandKeySchema.3",
+    "enum.ActorCommandKeySchema.4",
+    "enum.ActorCommandKeySchema.5",
+    "enum.ActorCommandKeySchema.8",
+    "enum.ActorCommandValueSchema.0",
+    "enum.ActorCommandValueSchema.1",
+    "enum.ActorCommandValueSchema.2"
+  ],
+  "three_action_cases_remaining_lane": [
+    "enum.ActorCommandKeySchema.6",
+    "enum.ActorCommandKeySchema.7",
+    "enum.ActorCommandKeySchema.9"
+  ],
+  "changed_owner_row_count": 18,
+  "owner_before_sha256": "f83d8e472ee7a6acd915152623cd8fa59006f56d0783eb9b973346df09939a2b",
+  "owner_after_sha256": "cdeada4bd71c2d48475d680d40cfa0af5df3f7055e3270382dbb565db2479f80",
+  "source_adjudication_proposal": "infrastructure/type38-source-only-adjudication-proposal001.jsonl",
+  "source_adjudication_proposal_sha256": "337c5bbf5f559c4daa33da63b9299e18d37b15b1f7e13af29cbba6b96fa2ecc9",
+  "validation": {
+    "exact_deep_comparison": "18 targeted rows changed; every other row and parent value unchanged.",
+    "visual_dynamic_results": "All existing status/result values unchanged; all 18 remain not-run.",
+    "reference_fields": "Both actual Reference fields unchanged.",
+    "existing_merge_helpers": "15 structural cases map to supporting-container/not-run; 3 action cases map to lane/not-run.",
+    "builders": "Not run; pending next meaningful batch.",
+    "root_files": "No root ledger or adjudication file edited."
+  },
+  "limits": [
+    "Actual production-writer execution and independent complete native schema decode only; no client runtime or visible action assertion.",
+    "Toggle, Argument and Performance action behavior remains open; Reference target resolution and quantized units remain open."
+  ]
+}

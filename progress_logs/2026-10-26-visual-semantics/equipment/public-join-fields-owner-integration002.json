@@ -1,0 +1,58 @@
+{
+  "id": "equipment.public_join_fields_owner_integration002",
+  "created_utc": "2026-10-31T06:26:13.354193+00:00",
+  "root_reviews": [
+    262,
+    263
+  ],
+  "owner_file": "progress_logs/2026-10-26-visual-semantics/presentation/inventory.json",
+  "selected_rows": {
+    "fields": [
+      {
+        "index": 152,
+        "case_id": "presentation::JoinPolicy.FriendSlots",
+        "source_id": "sym_84b11e57e4580d018955b257",
+        "root_review": 263
+      },
+      {
+        "index": 154,
+        "case_id": "presentation::JoinPolicy.BlockingFlags",
+        "source_id": "sym_aeb82c427533878f5bda1bc4",
+        "root_review": 262
+      }
+    ],
+    "enum_values": [
+      {
+        "index": 125,
+        "id": "JoinPolicy.BlockingFlags=0",
+        "root_review": 262
+      },
+      {
+        "index": 126,
+        "id": "JoinPolicy.BlockingFlags=1",
+        "source_id": "sym_e2f35827d80786cd424fced3",
+        "root_review": 262
+      }
+    ]
+  },
+  "before_sha256": "bf8be84cc5d1ab19ad965e4a3d414bfcc9689ddeea2b9ba05bc6c3d91dc2b965",
+  "after_sha256": "f6fa6682b1cf430d444653fa9aaffe322058500744786ce75a4528f836ac9b53",
+  "exact_selected_rows_only": true,
+  "unselected_rows_and_top_level_values_unchanged": true,
+  "frozen_case_source_ids_and_codec_metadata_preserved": true,
+  "no_new_enum_alias_or_forwarding_acceptance": true,
+  "current_name_association": {
+    "path": "infrastructure/session-member-slots-name-provenance001.json",
+    "sha256": "6ca408fcb4ba4690511f9e23985c153dddb2942921e999cdb42b5928666b6e8a",
+    "scope": "Current spelling is associated with existing frozen source IDs; no census or source-case expansion."
+  },
+  "result": "equipment/publicslots001/fields002/result002.json",
+  "master_regeneration": false,
+  "runtime": "No additional trial; prior restoration and shutdown preserved.",
+  "checks": [
+    "JSON parsed",
+    "all unselected rows and top-level values equal",
+    "frozen identifiers/codec metadata equal",
+    "git diff --check passed"
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "id": "actor116-root422-owner-integration114",
+  "inventory": "progress_logs/2026-10-26-visual-semantics/actors/inventory.json",
+  "before_sha256": "9f0155073bd80ad2ae07cb97e30eab057e8b8fc77bf35452e870c5c1a19492a3",
+  "after_sha256": "ee1e6898e9c282b87f9616ed641a2e942b62719d84944874ce2805f7bacb61d8",
+  "exact_changed_rows": [
+    116
+  ],
+  "review_id": "root-f4-channel2-immediate112",
+  "review_line": 422,
+  "prior_row": {
+    "id": "go.bap.ObjectArgumentFields.Channel2ImmediateRevision",
+    "source": {
+      "path": "v2/internal/bap/sensor_object_initialization.go",
+      "line": 125
+    },
+    "type": "ObjectArgumentFields",
+    "field": "Channel2ImmediateRevision",
+    "go_type": "int32",
+    "group": "f4.object_arguments",
+    "schema": "8080279a",
+    "native_visual_status": "not_run_current_task",
+    "source_claim_status": "reviewed_production_name",
+    "claimed_meaning": "Matching newly accepted revision copies target directly to current instead of interpolation.",
+    "scenario": "f4_channels",
+    "effect_kind": "indirect_lifecycle",
+    "units": "signed32",
+    "lifetime": "one bound device channel",
+    "consumer": "native 005bbea4/005ba408; notes/static-encounter-reconstruction.md",
+    "ast_id": "sym_1d477fefe74cdda766a894f0"
+  },
+  "new_row": {
+    "id": "go.bap.ObjectArgumentFields.Channel2ImmediateRevision",
+    "source": {
+      "path": "v2/internal/bap/sensor_object_initialization.go",
+      "line": 125
+    },
+    "type": "ObjectArgumentFields",
+    "field": "Channel2ImmediateRevision",
+    "go_type": "int32",
+    "group": "f4.object_arguments",
+    "schema": "8080279a",
+    "native_visual_status": "verified-causal",
+    "source_claim_status": "reviewed_production_name",
+    "claimed_meaning": "A newer independent immediate-revision counter selects copying the fresh channel2 target directly to physical current instead of normal interpolation. It need not equal the target revision number. Actual visible speed depends on the authored device.",
+    "scenario": "f4_channels",
+    "effect_kind": "indirect_lifecycle",
+    "units": "signed32",
+    "lifetime": "one bound device channel",
+    "consumer": "native 005bbea4/005ba408; notes/static-encounter-reconstruction.md",
+    "ast_id": "sym_1d477fefe74cdda766a894f0",
+    "prior_unlinked_canonical_status": {
+      "native_visual_status": "not_run_current_task",
+      "claimed_meaning": "Matching newly accepted revision copies target directly to current instead of interpolation."
+    },
+    "coordinator_status": "verified-causal",
+    "result": "verified-causal",
+    "coordinator_review_id": "root-f4-channel2-immediate112",
+    "accepted_scope": "Exact Cayde car-b top door9d6d5f70:4:46, physical80cc0f04/4b4/808025e3. Newer independent ImmediateRevision bypasses physical current interpolation under fresh target revision; associated foreground grille closes visibly faster. No claim of zero visual latency.",
+    "current_trial_status": "root_accepted_scoped",
+    "latest_evidence": "f4-immediate001/actual-proof112.json",
+    "current_trial_limit": "Root422: exact Cayde car-b topdoor only. Normal61 intermediate samples/endpoint+2.100s versus first-appliedImmediate current0 at+0.109s with0 intermediate samples; visibly faster foreground grille. Independent counters and2vs4 target revisions are disclosed. Normal/return15s image-review gate failed; later unused Immediate/restore continued under fresh guards in its own continuous clip364s later. Captured target/current1 restored with appliedImmediate1 intentionally retained under stale incoming0. No zero visual latency, uninterrupted combined clip, collision/global polarity, adjacentchannels/F22aliases or earned progress.",
+    "canonical_result_link": {
+      "canonical_case_id": "actors::go.bap.ObjectArgumentFields.Channel2ImmediateRevision",
+      "review_id": "root-f4-channel2-immediate112",
+      "root_result_review": "inventory/root-result-reviews.jsonl:422",
+      "grade": "verified-causal",
+      "verified_scope": "Exact Cayde car-b top door9d6d5f70:4:46, physical80cc0f04/4b4/808025e3. Newer independent ImmediateRevision bypasses physical current interpolation under fresh target revision; associated foreground grille closes visibly faster. No claim of zero visual latency.",
+      "covered_source_ids": [
+        "sym_1d477fefe74cdda766a894f0"
+      ],
+      "not_claimed": [
+        "Normal/return clip stopped on15s human/image gate; preserve that refusal.",
+        "Root authorized later unused Immediate/restore only, under fresh guards and its own continuous baseline/treatment/restoration clip.",
+        "Separate normal vsImmediate intervals, no uninterrupted single original across both clips.",
+        "Revisions2vs4 cochange as required by signed-newer gate. Native appliedImmediate1 intentionally persists under stale incoming0 restoration.",
+        "No position, vitality, renderer, device memory, definition speed, collision or mission/reward writes. Camera-only aid restored.",
+        "Frame timestamps align same-host X11 input clock and encoded video PTS, not exact native scanout time.",
+        "Only field116 proposed; no other ObjectArgumentFields channels, F22 wrapper aliases, generations, device collision, otherdoors or global endpoint polarity.",
+        "Required fresh target revisions2vs4 are disclosed covariate; target1\u21920 and source/identity/companions/pose are matched.",
+        "Closed foreground grille is partly cropped at its edges; this proves visible movement/speed in this framing, not every mesh part or isolated renderer cause."
+      ],
+      "evidence": [
+        "actors/f4-immediate001/actual-proof112.json"
+      ],
+      "evidence_pins": [
+        {
+          "path": "actors/f4-immediate001/actual-proof112.json",
+          "sha256": "586034e0d27c8e5f55dad86705c50e7738f467ba23095f6078c0bcf92999d741"
+        }
+      ],
+      "raw_sample_pins": [
+        {
+          "host": "a7950x",
+          "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/f4-immediate001/evidence/door-actual001/samples.jsonl",
+          "sha256": "c5ac99df36f9bfffbc3caa9152f8628fb05d729cd4e259ff29a6b54367d95fb2"
+        },
+        {
+          "host": "a7950x",
+          "path": "/home/nickgregory/d1-visual-semantics-20261026/actors/f4-immediate001/evidence/door-continued104/samples.jsonl",
+          "sha256": "6b6fa947c84d24b57e70767c9b61fb1cc449e7e55da2b77f59114e3b1364e9b7"
+        }
+      ],
+      "new_visual_experiments": 1,
+      "integration_kind": "exact root422 runtime acceptance; only field116"
+    }
+  },
+  "all_sibling_rows_sections_ids_deep_held": true,
+  "runtime_or_source_change": false,
+  "inventory_lease_released": true
+}

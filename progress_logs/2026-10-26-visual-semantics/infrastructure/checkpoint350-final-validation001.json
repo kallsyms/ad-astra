@@ -1,0 +1,116 @@
+{
+  "id": "checkpoint350-final-validation001",
+  "status": "passed",
+  "created_utc": "2026-11-01T06:39:40.434342+00:00",
+  "builders": [
+    {
+      "path": "infrastructure/checkpoint350-builder1.log",
+      "bytes": 11942,
+      "sha256": "d587c04b7c1b58227575182ffaaa99bffbe83acfd2c61350a84416e96d4e91b4"
+    },
+    {
+      "path": "infrastructure/checkpoint350-builder2.log",
+      "bytes": 2986,
+      "sha256": "270e3f375cf028a91e0cfd755cae5686480352052210501f1d87f3ba68e9f5ce"
+    },
+    {
+      "path": "infrastructure/checkpoint350-builder3.log",
+      "bytes": 56,
+      "sha256": "3bae0b92dab2bd5441020f654ff3afcc5e7d65fb236dca890b560d84309be722"
+    },
+    {
+      "path": "infrastructure/checkpoint350-builder4.log",
+      "bytes": 641,
+      "sha256": "c0c435e0a5e09af60ff9c34861bd114b90429739ceb691953bc9869eb2538f4a"
+    }
+  ],
+  "focused_test_command": "python3 -m unittest tools.tests.test_merge_visual_semantics_inventory tools.tests.test_story_routes tools.tests.test_capture_presentation_timeline tools.tests.test_sensor_schema_arrays",
+  "focused_tests": 65,
+  "focused_test_log": {
+    "path": "infrastructure/checkpoint350-focused-tests.log",
+    "bytes": 165,
+    "sha256": "db417ee91b6e83c3ad4a7eb0c2878be24006a72eca33cbc60752d2d3fd2da9e9"
+  },
+  "validation": {
+    "four_builders": "passed once each",
+    "focused_merger_tests": 40,
+    "focused_parser_tests": 25,
+    "source_inputs_verified": 61,
+    "prior_immutable_hashes_checked": 182,
+    "builder_inputs_verified": [
+      {
+        "path": "tools/merge_visual_semantics_inventory.py",
+        "sha256": "8ab584e1e97866a09b21e46f49bc4712685f4feac4a839ec98db867aeaf46119"
+      },
+      {
+        "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/build_trial_families.py",
+        "sha256": "a7f43f9474608e854b9e554c006d05bd6557d0936de4049f5db0ec519cca392e"
+      },
+      {
+        "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/build_next_consumer_queue.py",
+        "sha256": "019dbe4c691f0f929fd7c7957178090c4bc9495c9724751da59be559583b7951"
+      },
+      {
+        "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/build_remaining_native_consumers.py",
+        "sha256": "71be1b857c07120523947fdf614c2f0b3dc2f3edebdf1605fe6e79e8d9d07e36"
+      }
+    ],
+    "new_case_rows": 0,
+    "removed_case_rows": 0,
+    "existing_case_status_changes": [
+      [
+        "identity::identity.public.class",
+        "inconclusive",
+        "verified-observational"
+      ],
+      [
+        "actors::go.bap.ActorToggleCommand.NameHash",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "actors::go.bap.ActorToggleCommand.Enabled",
+        "not-run",
+        "verified-observational"
+      ],
+      [
+        "actors::enum.ActorCommandKeySchema.6",
+        "not-run",
+        "verified-observational"
+      ]
+    ],
+    "existing_case_rows_changed": 11,
+    "changed_existing_case_ids": [
+      "identity::identity.public.class",
+      "identity::identity.roster.capacity",
+      "equipment::sym_ee405677a244a0ad542abcc4",
+      "environment::ENV.FIELD.PerformanceCommand.State",
+      "environment::ENV.FIELD.PerformanceInitialState.State",
+      "environment::ENV.FIELD.SelectedActivityDelta.WallTime",
+      "actors::go.bap.ActorToggleCommand.NameHash",
+      "actors::go.bap.ActorToggleCommand.Enabled",
+      "actors::go.bap.SquadMemberSelection.CandidateSet",
+      "actors::enum.ActorCommandKeySchema.6",
+      "presentation::SelectedActivityDelta.WallTime"
+    ],
+    "root311_absent_active_source_scopes": true,
+    "root314_Account_only": true,
+    "root316_OnlineID_only": true,
+    "root350_CompactClass_exact_source_only": true,
+    "same338_register_and281_role_rows": true,
+    "fixed8599_and3235_held": true,
+    "all_prior_positive_case_statuses_and_scopes_preserved": true,
+    "CandidateSet_lane_and_native_not_run_held": true,
+    "WallTime_not_run_held": true,
+    "Unknown60_nativeI_DBpolicyO_separate": true,
+    "FeatureColor050_excluded": true,
+    "ENV056_no_visual_or_denominator_change": true,
+    "no_runtime_media_rehash_or_Go_execution": true,
+    "full_Go_CI": "Not claimed."
+  },
+  "checkpoint": {
+    "path": "infrastructure/checkpoint-refresh-350.json",
+    "bytes": 62962,
+    "sha256": "8a5f30fcc11b6401de1ac5bc43407c588c07e86d6f109319929025dd81b895d9"
+  }
+}

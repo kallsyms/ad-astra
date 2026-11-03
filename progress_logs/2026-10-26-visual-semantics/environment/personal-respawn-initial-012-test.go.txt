@@ -1,0 +1,301 @@
+// Private initial-path tests; never installed in serving source.
+package bap
+
+import (
+	"bytes"
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"io"
+	"net"
+	"testing"
+	"time"
+)
+
+// Original008 frame525 with only the independently decoded WorldServerTime
+// bits zeroed. The observed full body and native spans are in source-011.
+const environmentPersonalRespawnInitialOriginalHex = "c00000000000000010000002d01010101010101010101010101010101010101010100fefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefe1c97547dcc18a14d994666a8938fc04021bb4241c241c24241c040404040404040407805f750602010dda060606060606060202020202020202010b3c96d301000008039c3505c0400002234998697010000083f6557c9c040000220472771400000000000000000180a37f80808080808080808080808080808080808080808080808080808080808080808080808080808080811c9dc580a37fff7fffffffe1e3f4dfe3eff3edefdfedb0dfb5dfe8e1eee7e1f280808080808080808080808080808080808080"
+
+type environmentPersonalRespawnInitialConn struct {
+	net.Conn
+	bytes.Buffer
+	address net.Addr
+	fail    bool
+}
+
+func (c *environmentPersonalRespawnInitialConn) RemoteAddr() net.Addr { return c.address }
+func (c *environmentPersonalRespawnInitialConn) Write(p []byte) (int, error) {
+	if c.fail {
+		return len(p) / 2, io.ErrClosedPipe
+	}
+	return c.Buffer.Write(p)
+}
+func (c *environmentPersonalRespawnInitialConn) Read(p []byte) (int, error) {
+	return c.Buffer.Read(p)
+}
+func (*environmentPersonalRespawnInitialConn) SetWriteDeadline(time.Time) error { return nil }
+
+func environmentPersonalRespawnInitialInput(t *testing.T, caseID string, seconds float32, timestamp uint64) (*Session, *selectedAccountCore, []byte) {
+	t.Helper()
+	body, err := hex.DecodeString(environmentPersonalRespawnInitialOriginalHex)
+	if err != nil {
+		t.Fatal(err)
+	}
+	globals, err := ParseGlobalActivityState(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	globals.WorldServerTime = timestamp
+	definition, err := activityGlobalDefinition(restorationActivity)
+	if err != nil {
+		t.Fatal(err)
+	}
+	token := [8]byte{7: 9}
+	connection := &environmentPersonalRespawnInitialConn{address: &net.TCPAddr{IP: net.ParseIP("172.30.234.20"), Port: 43210}}
+	session := &Session{id: "initial-respawn-test", role: "activity", conn: connection,
+		serviceToken: token, outbound: make(chan outboundBatch, 1),
+		cryptoReady: true, crypto: newSessionCryptoFromPlaintext(sessionPlaintext())}
+	core := &selectedAccountCore{Catalog: "restoration", Role: SelectedAccountPrimaryStream,
+		Selection: restorationActivity, Globals: globals, Definition: definition,
+		PlayerCharacterKey: 0x200000000ef35ec8, MissionSeed: 9,
+		Join: SelectedAccountJoin{ServiceToken: 9, Identity: SelectedAccountJoinIdentity{
+			AccountKey: 0x4000000007bad13f, CharacterKey: 0x200000000ef35ec8,
+			ConnectionIdentity: 17, HardwareID: [8]byte{1, 2, 3, 4}}},
+		VisitedScenes: make(map[int32]bool), VisitedSensors: make(map[StorySensorKey]bool)}
+	// This is the ordinary preparation immediately preceding the new hook.
+	if _, err := core.admissionSensorRecords(); err != nil {
+		t.Fatal(err)
+	}
+	data, err := json.Marshal(environmentPersonalRespawnInitialFixture{CaseID: caseID, Seconds: seconds,
+		MinOriginalTime: 1793205800, MaxOriginalTime: 1793206400})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return session, core, data
+}
+
+func environmentPersonalRespawnInitialAssert(t *testing.T, body, original []byte, seconds float32) {
+	t.Helper()
+	state, err := ParseGlobalActivityState(body)
+	if err != nil || len(state.Variables) != 7 {
+		t.Fatal("first/repeated S01 lacks exactly one additional variable", err)
+	}
+	variable := state.Variables[6]
+	if variable.Key != environmentPersonalRespawnKey || variable.Value == nil ||
+		variable.Value.Schema != activityVariableReal || variable.Value.Real != seconds {
+		t.Fatal("first/repeated S01 has wrong normal value", variable)
+	}
+	state.Variables = state.Variables[:6]
+	held, err := state.Marshal()
+	if err != nil || !bytes.Equal(held, original) {
+		t.Fatal("initial publication changed an original sibling", err)
+	}
+}
+
+// The hook input is the original native fixture. The remaining path is the
+// real ordinary initial publisher -> queue -> re-Marshal/encrypt -> transport.
+// Unlike008, both core.Globals and the ordinary cached S01 hold the new value.
+func TestEnvironmentPersonalRespawnInitialQueuedWriter(t *testing.T) {
+	for index, trial := range []struct {
+		name    string
+		seconds float32
+	}{
+		{"ENV-NORMAL-RESPAWN-COLD012-A1", 3},
+		{"ENV-NORMAL-RESPAWN-COLD012-B7", 7},
+		{"ENV-NORMAL-RESPAWN-COLD012-A2", 3},
+	} {
+		t.Run(trial.name, func(t *testing.T) {
+			session, core, data := environmentPersonalRespawnInitialInput(t, trial.name, trial.seconds, 1793205819+uint64(index)*100)
+			original, err := core.Globals.Marshal()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := applyEnvironmentPersonalRespawnInitialData(session, core, data, time.Unix(1793205820, 0)); err != nil {
+				t.Fatal(err)
+			}
+			session.selectedCore, session.selectedCoreOwned = core, true
+			rows, err := session.publishSelectedAccountCoreLocked(session.serviceToken)
+			if err != nil || len(rows) == 0 || rows[0].RowKind != SAGlobalActivityState {
+				t.Fatal("ordinary first publication failed", err)
+			}
+			prepared, err := core.Globals.Marshal()
+			if err != nil {
+				t.Fatal(err)
+			}
+			connection := session.conn.(*environmentPersonalRespawnInitialConn)
+			clientCrypto := newTestClientCrypto()
+			for pass := range 3 {
+				if pass > 0 {
+					rows = []SelectedAccountResponse{session.towerBubble.generatedResponse(session.serviceToken, SAGlobalActivityState, session.towerBubble.global)}
+				}
+				ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+				done := make(chan error, 1)
+				go func() { done <- session.sendSelectedAccountResponsesAndWait(ctx, rows) }()
+				batch := nextStoryBatch(t, ctx, session)
+				if err := finishStoryBatch(session, batch); err != nil {
+					cancel()
+					t.Fatal(err)
+				}
+				if err := <-done; err != nil {
+					cancel()
+					t.Fatal(err)
+				}
+				cancel()
+				for _, message := range batch.messages {
+					plain := readEncrypted(t, connection, &clientCrypto)
+					if plain.ID != message.msgID || !bytes.Equal(plain.Payload, message.payload) {
+						t.Fatal("actual transport differs from ordinary writer payload")
+					}
+				}
+				if connection.Len() != 0 {
+					t.Fatal("unexpected transport bytes")
+				}
+				row, err := ParseSelectedAccountResponse(batch.messages[0].payload)
+				if err != nil || row.RowKind != SAGlobalActivityState || !bytes.Equal(row.Body, prepared) {
+					t.Fatal("ordinary queued writer changed initial/repeated S01", err)
+				}
+				environmentPersonalRespawnInitialAssert(t, row.Body, original, trial.seconds)
+				if !bytes.Equal(session.towerBubble.global, prepared) || core.MissionSeed != 9 {
+					t.Fatal("prepared cache or original seed changed")
+				}
+				if pass == 0 {
+					t.Logf("cold initial-writer %s original=%s prepared=%s", trial.name, hex.EncodeToString(original), hex.EncodeToString(row.Body))
+				}
+			}
+			// An ordinary retransmitted C03 keeps the already prepared core.
+			join, err := core.Join.Marshal()
+			if err != nil {
+				t.Fatal(err)
+			}
+			request := NewSelectedAccountRequest(session.serviceToken, SAJoinRequest, join, 0)
+			repeat, err := session.admitSelectedAccountCore(t.Context(), request, restorationActivity)
+			if err != nil || len(repeat) != 2 || session.selectedCore != core {
+				t.Fatal("retransmitted join reapplied initialization", err)
+			}
+			held, err := core.Globals.Marshal()
+			if err != nil || !bytes.Equal(held, prepared) {
+				t.Fatal("retransmitted join changed prepared globals", err)
+			}
+		})
+	}
+}
+
+func TestEnvironmentPersonalRespawnInitialRefusalKeepsOriginal(t *testing.T) {
+	tests := []struct {
+		name   string
+		change func(*Session, *selectedAccountCore, *[]byte)
+	}{
+		{"foreign-socket", func(s *Session, _ *selectedAccountCore, _ *[]byte) {
+			s.conn.(*environmentPersonalRespawnInitialConn).address = &net.TCPAddr{IP: net.ParseIP("172.30.235.20"), Port: 43210}
+		}},
+		{"wrong-account", func(_ *Session, c *selectedAccountCore, _ *[]byte) {
+			c.Join.Identity.AccountKey++
+		}},
+		{"wrong-character", func(_ *Session, c *selectedAccountCore, _ *[]byte) {
+			c.PlayerCharacterKey++
+		}},
+		{"wrong-join-character", func(_ *Session, c *selectedAccountCore, _ *[]byte) {
+			c.Join.Identity.CharacterKey++
+		}},
+		{"empty-hardware", func(_ *Session, c *selectedAccountCore, _ *[]byte) {
+			c.Join.Identity.HardwareID = [8]byte{}
+		}},
+		{"zero-token", func(_ *Session, c *selectedAccountCore, _ *[]byte) {
+			c.Join.ServiceToken = 0
+		}},
+		{"wrong-token", func(s *Session, _ *selectedAccountCore, _ *[]byte) {
+			s.serviceToken[0]++
+		}},
+		{"existing-core", func(s *Session, c *selectedAccountCore, _ *[]byte) {
+			s.selectedCore = c
+		}},
+		{"closed", func(s *Session, _ *selectedAccountCore, _ *[]byte) {
+			s.closed.Store(true)
+		}},
+		{"main-role", func(s *Session, _ *selectedAccountCore, _ *[]byte) {
+			s.role = "main"
+		}},
+		{"catalog", func(_ *Session, c *selectedAccountCore, _ *[]byte) {
+			c.Catalog = "guardian"
+		}},
+		{"published", func(_ *Session, c *selectedAccountCore, _ *[]byte) {
+			c.Published = true
+		}},
+		{"initialized", func(_ *Session, c *selectedAccountCore, _ *[]byte) {
+			c.ClientSceneInitialized = true
+		}},
+		{"resumed", func(_ *Session, c *selectedAccountCore, _ *[]byte) {
+			c.ResumedMission = true
+		}},
+		{"pending", func(_ *Session, c *selectedAccountCore, _ *[]byte) {
+			c.MissionPublishing = true
+		}},
+		{"sibling", func(_ *Session, c *selectedAccountCore, _ *[]byte) {
+			c.Globals.VariableStateHash++
+		}},
+		{"checkpoint", func(_ *Session, c *selectedAccountCore, _ *[]byte) {
+			c.Globals.Descriptor.CheckpointOrdinal = 0
+		}},
+		{"already-key", func(_ *Session, c *selectedAccountCore, _ *[]byte) {
+			c.Globals.Variables[0].Key = environmentPersonalRespawnKey
+		}},
+		{"stale-time", func(_ *Session, c *selectedAccountCore, _ *[]byte) {
+			c.Globals.WorldServerTime = 1
+		}},
+		{"unknown-field", func(_ *Session, _ *selectedAccountCore, p *[]byte) {
+			*p = append((*p)[:len(*p)-1], []byte(",\"hash\":1}")...)
+		}},
+		{"trailing", func(_ *Session, _ *selectedAccountCore, p *[]byte) {
+			*p = append(*p, []byte("{}")...)
+		}},
+		{"case-value", func(_ *Session, _ *selectedAccountCore, p *[]byte) {
+			*p = bytes.Replace(*p, []byte("\"seconds\":3"), []byte("\"seconds\":7"), 1)
+		}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			session, core, data := environmentPersonalRespawnInitialInput(t, "ENV-NORMAL-RESPAWN-COLD012-A1", 3, 1793205819)
+			test.change(session, core, &data)
+			before, err := core.Globals.Marshal()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := applyEnvironmentPersonalRespawnInitialData(session, core, data, time.Unix(1793205820, 0)); err == nil {
+				t.Fatal("invalid initial fixture accepted")
+			}
+			after, err := core.Globals.Marshal()
+			if err != nil || !bytes.Equal(before, after) {
+				t.Fatal("refusal changed globals", err)
+			}
+		})
+	}
+}
+
+func TestEnvironmentPersonalRespawnInitialUnrelatedStaysOrdinary(t *testing.T) {
+	for _, role := range []SelectedAccountStreamRole{SelectedAccountPrimaryStream, SelectedAccountCurrentWorldStream, SelectedAccountTargetWorldStream} {
+		for _, restoration := range []bool{false, true} {
+			if restoration && role == SelectedAccountPrimaryStream {
+				continue
+			}
+			session, core, _ := environmentPersonalRespawnInitialInput(t, "unused", 0, 1793205819)
+			core.Role = role
+			if !restoration {
+				core.Selection = towerActivity
+			}
+			before, err := core.Globals.Marshal()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := applyEnvironmentPersonalRespawnInitialData(session, core, []byte("malformed"), time.Time{}); err != nil {
+				t.Fatal(err)
+			}
+			if err := applyEnvironmentPersonalRespawnInitial(session, core); err != nil {
+				t.Fatal(err)
+			}
+			after, err := core.Globals.Marshal()
+			if err != nil || !bytes.Equal(before, after) {
+				t.Fatal("unrelated admission changed", err)
+			}
+		}
+	}
+}

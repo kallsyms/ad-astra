@@ -1,0 +1,551 @@
+--- BASE/v2/internal/bap/resource_state.go
++++ PRIVATE/v2/internal/bap/resource_state.go
+@@ -422,7 +422,11 @@
+ }
+ 
+ func (s WorldCharacterState) Marshal() ([]byte, error) {
+-	body, err := buildGameplayEquipmentBody(s.Investment.Items, s.Investment.Character.Class)
++	return visualWeaponPatternTrial.world(s)
++}
++
++func (s WorldCharacterState) marshalWithWeaponPatternControl(control *visualWeaponPatternControl) ([]byte, error) {
++	body, err := buildGameplayEquipmentBodyWithPatternControl(s.Investment.Items, control, s.Investment.Character.Class)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+--- BASE/v2/internal/bap/equipment_projection.go
++++ PRIVATE/v2/internal/bap/equipment_projection.go
+@@ -186,6 +186,10 @@
+ // Its field3.6 is twenty sparse gameplay equipment records8080183c. Inventory
+ // membership alone does not update these world-facing key/kind pairs.
+ func buildGameplayEquipmentBody(items []db.Item, classes ...string) ([]byte, error) {
++	return buildGameplayEquipmentBodyWithPatternControl(items, nil, classes...)
++}
++
++func buildGameplayEquipmentBodyWithPatternControl(items []db.Item, control *visualWeaponPatternControl, classes ...string) ([]byte, error) {
+ 	slots := map[int]equipmentRecord{}
+ 	for _, item := range items {
+ 		slot, ok := rosterEquipmentSlots[item.Bucket]
+@@ -208,6 +212,17 @@
+ 			return nil, err
+ 		}
+ 		slots[slot] = v
++	}
++	if control != nil {
++		primary, ok := slots[6]
++		if !ok {
++			return nil, fmt.Errorf("fixed Primary slot is absent")
++		}
++		projected, err := control.record(primary)
++		if err != nil {
++			return nil, err
++		}
++		slots[6] = projected
+ 	}
+ 	var w SchemaBitWriter
+ 	for range 3 {
+--- BASE/v2/internal/bap/visual_weapon_pattern_fixture.go
++++ PRIVATE/v2/internal/bap/visual_weapon_pattern_fixture.go
+@@ -0,0 +1,254 @@
++package bap
++
++// Private diagnostic source copy only. The ordinary typed World builder
++// remains responsible for every field; this is not a public mutation API.
++
++import (
++	"bytes"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"io"
++	"os"
++	"path/filepath"
++	"reflect"
++	"sync"
++	"time"
++
++	"github.com/kallsyms/ad-astra/v2/internal/db"
++	"github.com/kallsyms/ad-astra/v2/internal/investment"
++)
++
++const (
++	visualWeaponPatternCase         = "eq-world-weapon-pattern-001"
++	visualWeaponPatternCharacter    = "200000000ef35ec8"
++	visualWeaponPatternItem         = "60000019d4484597"
++	visualWeaponPatternOrdinarySHA  = "9fb7649c6dcda3df7a51d27c8e7ae83a93af43b9d1d8791bc3dc00607128d4a9"
++	visualWeaponPatternAlternateSHA = "6ed46dfd6b38c001d3941a7dfb56180be6b04c4b912d62b920354ff7a0424b78"
++)
++
++type visualWeaponPatternRequest struct {
++	CaseID            string `json:"case_id"`
++	Leg               string `json:"leg"`
++	Pattern           int    `json:"pattern"`
++	DeadlineUnixMilli int64  `json:"deadline_unix_milli"`
++}
++
++type visualWeaponPatternProbe struct {
++	requestPath string
++	journalRoot string
++	once        sync.Once
++	request     visualWeaponPatternRequest
++	requestHash string
++	inactive    bool
++	loadErr     error
++	mu          sync.Mutex
++	recorded    map[[32]byte]bool
++}
++
++type visualWeaponPatternControl struct {
++	pattern int
++}
++
++var visualWeaponPatternTrial = &visualWeaponPatternProbe{
++	requestPath: "/run/server/visual-probe/equipment-world-weapon-pattern.json",
++	journalRoot: "/run/evidence/cases/eq-world-weapon-pattern-001",
++}
++
++func visualWeaponPatternSHA(raw []byte) string {
++	digest := sha256.Sum256(raw)
++	return hex.EncodeToString(digest[:])
++}
++
++func parseVisualWeaponPatternRequest(raw []byte, now time.Time) (visualWeaponPatternRequest, error) {
++	var request visualWeaponPatternRequest
++	if len(raw) > 4096 {
++		return request, fmt.Errorf("weapon-pattern request exceeds bound")
++	}
++	decoder := json.NewDecoder(bytes.NewReader(raw))
++	decoder.DisallowUnknownFields()
++	if err := decoder.Decode(&request); err != nil {
++		return request, err
++	}
++	if err := decoder.Decode(new(any)); err != io.EOF {
++		return request, fmt.Errorf("weapon-pattern request has trailing data")
++	}
++	want, ok := map[string]int{"A": 5, "B": 8, "A2": 5}[request.Leg]
++	if request.CaseID != visualWeaponPatternCase || !ok || request.Pattern != want {
++		return request, fmt.Errorf("exact weapon-pattern case/leg/value required")
++	}
++	remaining := request.DeadlineUnixMilli - now.UnixMilli()
++	if remaining <= 0 || remaining > int64((30*time.Minute)/time.Millisecond) {
++		return request, fmt.Errorf("weapon-pattern deadline outside bound")
++	}
++	return request, nil
++}
++
++func visualWeaponPatternExpectedTalent() investment.TalentState {
++	return investment.TalentState{
++		ItemLevel: 2, RequiredLevel: 2, QualityLevel: 5,
++		Grid: 279, Progression: -1, Nodes: [36]byte{1},
++		Abilities: [5][3]int8{
++			{-1, -1, -1}, {-1, -1, -1}, {-1, -1, -1},
++			{-1, -1, -1}, {-1, -1, -1},
++		},
++	}
++}
++
++func (probe *visualWeaponPatternProbe) prepare(s WorldCharacterState) (*visualWeaponPatternControl, error) {
++	c := s.Investment.Character
++	if c.RuntimeKeyHex != visualWeaponPatternCharacter {
++		return nil, nil
++	}
++	probe.once.Do(func() {
++		raw, err := os.ReadFile(probe.requestPath)
++		if os.IsNotExist(err) {
++			probe.inactive = true
++			return
++		}
++		if err != nil {
++			probe.loadErr = err
++			return
++		}
++		probe.request, probe.loadErr = parseVisualWeaponPatternRequest(raw, time.Now())
++		probe.requestHash = visualWeaponPatternSHA(raw)
++	})
++	if probe.inactive {
++		return nil, nil
++	}
++	if probe.loadErr != nil {
++		return nil, fmt.Errorf("weapon-pattern request refused: %w", probe.loadErr)
++	}
++	raw, err := os.ReadFile(probe.requestPath)
++	if err != nil || visualWeaponPatternSHA(raw) != probe.requestHash {
++		return nil, fmt.Errorf("immutable weapon-pattern request changed")
++	}
++	if time.Now().UnixMilli() >= probe.request.DeadlineUnixMilli {
++		return nil, fmt.Errorf("weapon-pattern request expired")
++	}
++	if c.ID != "titan-light8" || c.AccountID != "local-account" || c.Class != "titan" ||
++		c.Level != 20 || c.Light != 1 {
++		return nil, fmt.Errorf("exact owned weapon-pattern character required")
++	}
++	primaries := 0
++	for _, item := range s.Investment.Items {
++		if item.Bucket != "primary" || item.Container != "equipped" {
++			continue
++		}
++		primaries++
++		if item.RuntimeKeyHex != visualWeaponPatternItem || item.OwnerAccountID != c.AccountID ||
++			item.CharacterID != c.ID || item.RawBAPKind != 0x8e17 || item.PublicHash != 727840013 ||
++			item.PowerLevel != 2 || item.StackCount != 1 {
++			return nil, fmt.Errorf("exact owned equipped Marshal required")
++		}
++	}
++	matchedTalents := 0
++	for _, talent := range s.Talents {
++		if talent.RuntimeKeyHex == visualWeaponPatternItem {
++			if talent.State != visualWeaponPatternExpectedTalent() {
++				return nil, fmt.Errorf("complete held Marshal talent state differs")
++			}
++			matchedTalents++
++		}
++	}
++	if primaries != 1 || matchedTalents != 1 {
++		return nil, fmt.Errorf("sole Primary and talent membership required")
++	}
++	return &visualWeaponPatternControl{pattern: probe.request.Pattern}, nil
++}
++
++func (control *visualWeaponPatternControl) record(ordinary equipmentRecord) (equipmentRecord, error) {
++	if control == nil {
++		return ordinary, nil
++	}
++	if ordinary.key != 0x60000019d4484597 || ordinary.kind != 0x8e17 ||
++		ordinary.pattern != 5 || ordinary.arrangement != 2339 ||
++		!reflect.DeepEqual(ordinary.dyes, []db.ItemDye{{Channel: 5, Color: 6010}, {Channel: 6, Color: 6011}}) {
++		return equipmentRecord{}, fmt.Errorf("exact ordinary Primary equipment record required")
++	}
++	if control.pattern != 5 && control.pattern != 8 {
++		return equipmentRecord{}, fmt.Errorf("only the fixed native patterns are allowed")
++	}
++	ordinary.pattern = control.pattern
++	return ordinary, nil
++}
++
++func (probe *visualWeaponPatternProbe) world(s WorldCharacterState) ([]byte, error) {
++	control, err := probe.prepare(s)
++	if err != nil {
++		return nil, err
++	}
++	ordinary, err := s.marshalWithWeaponPatternControl(nil)
++	if err != nil || control == nil {
++		return ordinary, err
++	}
++	// This full native body guard holds every other World input, including all
++	// three weapon-stat vectors, equipment/art/palettes and ability/perk fields.
++	if visualWeaponPatternSHA(ordinary) != visualWeaponPatternOrdinarySHA {
++		return nil, fmt.Errorf("complete ordinary World differs from the pinned fixture")
++	}
++	body, err := s.marshalWithWeaponPatternControl(control)
++	if err != nil {
++		return nil, err
++	}
++	want := visualWeaponPatternOrdinarySHA
++	if probe.request.Leg == "B" {
++		want = visualWeaponPatternAlternateSHA
++	}
++	if visualWeaponPatternSHA(body) != want {
++		return nil, fmt.Errorf("typed World differs from the independent native oracle")
++	}
++	if err := probe.recordBuilderOutput(body); err != nil {
++		return nil, err
++	}
++	return body, nil
++}
++
++func (probe *visualWeaponPatternProbe) recordBuilderOutput(body []byte) error {
++	probe.mu.Lock()
++	defer probe.mu.Unlock()
++	digest := sha256.Sum256(body)
++	if probe.recorded[digest] {
++		return nil
++	}
++	// Local construction only. Ordinary original server traffic and guarded
++	// native observations must independently qualify publication/application.
++	record := map[string]any{
++		"status": "builder_output_only", "case_id": visualWeaponPatternCase,
++		"leg": probe.request.Leg, "request_sha256": probe.requestHash,
++		"character_key": visualWeaponPatternCharacter, "item_key": visualWeaponPatternItem,
++		"baseline_pattern": 5, "projected_pattern": probe.request.Pattern,
++		"ordinary_world_sha256": visualWeaponPatternOrdinarySHA,
++		"world_body_sha256":     hex.EncodeToString(digest[:]), "world_body_bytes": len(body),
++		"item_database_commit": false, "delivery_claimed": false,
++	}
++	raw, err := json.Marshal(record)
++	if err != nil {
++		return err
++	}
++	path := filepath.Join(probe.journalRoot, probe.request.Leg, "builder.jsonl")
++	file, err := os.OpenFile(path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
++	if err != nil {
++		return fmt.Errorf("weapon-pattern builder journal: %w", err)
++	}
++	written, writeErr := file.Write(append(raw, '\n'))
++	if writeErr == nil && written != len(raw)+1 {
++		writeErr = io.ErrShortWrite
++	}
++	if writeErr == nil {
++		writeErr = file.Sync()
++	}
++	closeErr := file.Close()
++	if writeErr != nil {
++		return writeErr
++	}
++	if closeErr != nil {
++		return closeErr
++	}
++	if probe.recorded == nil {
++		probe.recorded = map[[32]byte]bool{}
++	}
++	probe.recorded[digest] = true
++	return nil
++}
+--- BASE/v2/internal/bap/visual_weapon_pattern_fixture_test.go
++++ PRIVATE/v2/internal/bap/visual_weapon_pattern_fixture_test.go
+@@ -0,0 +1,245 @@
++package bap
++
++import (
++	"bytes"
++	"encoding/hex"
++	"encoding/json"
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++	"time"
++
++	"github.com/kallsyms/ad-astra/internal/bapwire"
++	"github.com/kallsyms/ad-astra/v2/internal/db"
++)
++
++func visualWeaponPatternFixture(t *testing.T) WorldCharacterState {
++	t.Helper()
++	raw, err := os.ReadFile("testdata/visual_weapon_pattern_context.json")
++	if err != nil || visualWeaponPatternSHA(raw) != "8a8ce6db209e5031da2ffca949c9f7946e10ee23c82d2299c8b215ae79c97c7d" {
++		t.Fatalf("original typed context differs: %v", err)
++	}
++	var context struct {
++		Character    db.Character         `json:"character"`
++		Items        []db.Item            `json:"items"`
++		Talents      []db.ItemTalentState `json:"talents"`
++		Progressions [][3]int32           `json:"progressions"`
++	}
++	if err := json.Unmarshal(raw, &context); err != nil {
++		t.Fatal(err)
++	}
++	state := WorldCharacterState{Investment: CharacterInvestmentState{
++		Character: context.Character, Items: context.Items,
++	}, Talents: context.Talents}
++	for _, values := range context.Progressions {
++		state.Investment.Progressions = append(state.Investment.Progressions,
++			CharacterProgression{Values: values, DefinitionIndex: -1})
++	}
++	appearance, err := db.CharacterAppearance(context.Character.AppearanceJSON)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if appearance != nil {
++		decoded, err := bapwire.DecodeAppearance(appearance)
++		if err != nil {
++			t.Fatal(err)
++		}
++		state.Investment.Appearance = &decoded
++	}
++	return state
++}
++
++func visualWeaponPatternTestProbe(t *testing.T, leg string) *visualWeaponPatternProbe {
++	t.Helper()
++	dir := t.TempDir()
++	if err := os.Mkdir(filepath.Join(dir, leg), 0700); err != nil {
++		t.Fatal(err)
++	}
++	pattern := 5
++	if leg == "B" {
++		pattern = 8
++	}
++	request := visualWeaponPatternRequest{CaseID: visualWeaponPatternCase, Leg: leg,
++		Pattern: pattern, DeadlineUnixMilli: time.Now().Add(20 * time.Minute).UnixMilli()}
++	raw, err := json.Marshal(request)
++	if err != nil {
++		t.Fatal(err)
++	}
++	path := filepath.Join(dir, "request.json")
++	if err := os.WriteFile(path, raw, 0600); err != nil {
++		t.Fatal(err)
++	}
++	return &visualWeaponPatternProbe{requestPath: path, journalRoot: dir}
++}
++
++func TestVisualWeaponPatternRequestBounds(t *testing.T) {
++	now := time.UnixMilli(1000)
++	for _, raw := range []string{
++		`{"case_id":"other","leg":"A","pattern":5,"deadline_unix_milli":2000}`,
++		`{"case_id":"eq-world-weapon-pattern-001","leg":"B","pattern":5,"deadline_unix_milli":2000}`,
++		`{"case_id":"eq-world-weapon-pattern-001","leg":"A","pattern":5,"deadline_unix_milli":2000,"field":"other"}`,
++		`{"case_id":"eq-world-weapon-pattern-001","leg":"A","pattern":5,"deadline_unix_milli":1000}`,
++		`{"case_id":"eq-world-weapon-pattern-001","leg":"A","pattern":5,"deadline_unix_milli":2000}{}`,
++	} {
++		if _, err := parseVisualWeaponPatternRequest([]byte(raw), now); err == nil {
++			t.Fatal("unreviewed request accepted")
++		}
++	}
++}
++
++func TestVisualWeaponPatternCompleteNativeOracleAndRestore(t *testing.T) {
++	state := visualWeaponPatternFixture(t)
++	before, err := json.Marshal(state)
++	if err != nil {
++		t.Fatal(err)
++	}
++	original, err := os.ReadFile("testdata/visual_weapon_pattern_world.body")
++	if err != nil || visualWeaponPatternSHA(original) != visualWeaponPatternOrdinarySHA {
++		t.Fatalf("original native World fixture differs: %v", err)
++	}
++	ordinary, err := state.marshalWithWeaponPatternControl(nil)
++	if err != nil || !bytes.Equal(ordinary, original) {
++		t.Fatalf("ordinary typed World differs from captured original: %v", err)
++	}
++	var outputs [][]byte
++	for _, leg := range []string{"A", "B", "A2"} {
++		probe := visualWeaponPatternTestProbe(t, leg)
++		body, err := probe.world(state)
++		if err != nil {
++			t.Fatalf("leg %s: %v", leg, err)
++		}
++		want := visualWeaponPatternOrdinarySHA
++		if leg == "B" {
++			want = visualWeaponPatternAlternateSHA
++		}
++		if visualWeaponPatternSHA(body) != want {
++			t.Fatal("typed output differs from independent pristine-native oracle")
++		}
++		journal, err := os.ReadFile(filepath.Join(probe.journalRoot, leg, "builder.jsonl"))
++		if err != nil || !bytes.Contains(journal, []byte(`"status":"builder_output_only"`)) {
++			t.Fatalf("construction-only provenance missing: %v", err)
++		}
++		outputs = append(outputs, body)
++	}
++	if !bytes.Equal(outputs[0], outputs[2]) || len(outputs[0]) != len(outputs[1]) {
++		t.Fatal("full World extent or exact A2 restoration failed")
++	}
++	var bits []int
++	for bit := range len(outputs[0]) * 8 {
++		if (outputs[0][bit/8]^outputs[1][bit/8])&(1<<uint(7-bit%8)) != 0 {
++			bits = append(bits, bit)
++		}
++	}
++	if !reflect.DeepEqual(bits, []int{5209, 5210, 5212}) {
++		t.Fatalf("unexpected native scalar bits: %v", bits)
++	}
++	after, err := json.Marshal(state)
++	if err != nil || !bytes.Equal(before, after) {
++		t.Fatal("source character/item/talent state mutated")
++	}
++}
++
++func TestVisualWeaponPatternWrongSourceRefusesOutput(t *testing.T) {
++	for _, label := range []string{"character", "owner", "item", "talent", "other World field", "duplicate Primary"} {
++		t.Run(label, func(t *testing.T) {
++			state := visualWeaponPatternFixture(t)
++			switch label {
++			case "character":
++				state.Investment.Character.AccountID = "other"
++			case "owner", "item", "duplicate Primary":
++				for i, item := range state.Investment.Items {
++					if item.RuntimeKeyHex != visualWeaponPatternItem {
++						continue
++					}
++					if label == "owner" {
++						state.Investment.Items[i].OwnerAccountID = "other"
++					} else if label == "item" {
++						state.Investment.Items[i].PowerLevel++
++					} else {
++						state.Investment.Items = append(state.Investment.Items, item)
++					}
++					break
++				}
++			case "talent":
++				for i, talent := range state.Talents {
++					if talent.RuntimeKeyHex == visualWeaponPatternItem {
++						state.Talents[i].State.RequiredLevel++
++					}
++				}
++			case "other World field":
++				state.Investment.Character.Gender = "feminine"
++			}
++			body, err := visualWeaponPatternTestProbe(t, "B").world(state)
++			if err == nil || body != nil {
++				t.Fatal("changed source returned publishable output")
++			}
++		})
++	}
++}
++
++func TestVisualWeaponPatternOrdinaryAndImmutableRequest(t *testing.T) {
++	state := visualWeaponPatternFixture(t)
++	ordinary, err := state.marshalWithWeaponPatternControl(nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	missing := &visualWeaponPatternProbe{requestPath: filepath.Join(t.TempDir(), "absent")}
++	actual, err := missing.world(state)
++	if err != nil || !bytes.Equal(actual, ordinary) {
++		t.Fatal("missing request changed ordinary behavior")
++	}
++	probe := visualWeaponPatternTestProbe(t, "A")
++	if _, err := probe.world(state); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(probe.requestPath, []byte(`{}`), 0600); err != nil {
++		t.Fatal(err)
++	}
++	if out, err := probe.world(state); err == nil || out != nil {
++		t.Fatal("changed immutable phase accepted")
++	}
++}
++
++func TestVisualWeaponPatternJournalFailureStopsOutput(t *testing.T) {
++	probe := visualWeaponPatternTestProbe(t, "B")
++	blocker := filepath.Join(probe.journalRoot, "blocker")
++	if err := os.WriteFile(blocker, []byte("held"), 0600); err != nil {
++		t.Fatal(err)
++	}
++	probe.journalRoot = blocker
++	if body, err := probe.world(visualWeaponPatternFixture(t)); err == nil || body != nil || len(probe.recorded) != 0 {
++		t.Fatal("journal failure returned output or recorded success")
++	}
++}
++
++func TestVisualWeaponPatternEmitWholeOutputs(t *testing.T) {
++	directory := os.Getenv("VISUAL_WEAPON_PATTERN_OUTPUT")
++	if directory == "" {
++		return
++	}
++	if err := os.Mkdir(directory, 0700); err != nil {
++		t.Fatal(err)
++	}
++	state := visualWeaponPatternFixture(t)
++	// The unchanged stored_inventory.go constructor uses this metadata and
++	// absent-selector tuple for a nonquest weapon, then applies saved talents.
++	itemState := RuntimeItemState{Key: 0x60000019d4484597, RawKind: 0x8e17,
++		MetadataState: 1, Talents: visualWeaponPatternExpectedTalent()}
++	for i := range itemState.ObjectiveSelectors {
++		itemState.ObjectiveSelectors[i] = -1
++	}
++	item := BuildRuntimeItemState(itemState)
++	for _, leg := range []string{"A", "B", "A2"} {
++		body, err := visualWeaponPatternTestProbe(t, leg).world(state)
++		if err != nil {
++			t.Fatal(err)
++		}
++		for suffix, raw := range map[string][]byte{".world.bin": body, ".item.bin": item} {
++			if err := os.WriteFile(filepath.Join(directory, leg+suffix), raw, 0600); err != nil {
++				t.Fatal(err)
++			}
++		}
++		t.Logf("native %s World=%s item=%s", leg, visualWeaponPatternSHA(body), hex.EncodeToString(item))
++	}
++}

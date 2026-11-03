@@ -1,0 +1,2664 @@
+{
+  "created_utc": "2026-11-02T05:49:20.124358+00:00",
+  "status": "bounded source-only constructor caller edge; received root5 semantic reader remains unresolved",
+  "source_id": "sym_50c78ad58f59ea5207e005e3",
+  "current_symbol": "bap.RuntimeItemState.ValueSelectors",
+  "legacy_json_key": "objectiveSelectors",
+  "pristine_elf": {
+    "path": ".d1/ps3-capture/EBOOT.1.24.ca.elf",
+    "size": 26181096,
+    "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8"
+  },
+  "method": {
+    "mapping": "shared ElfLookup.offset_for_va over elf_ppc_refs.parse_sections; both range endpoints checked for contiguous mapping",
+    "decoder": "Capstone PPC64 big-endian 5.0.7",
+    "reference_scope": "all allocated executable section direct opcode-18 branches to exact 00c40688; allocated big-endian32 address words; not indirect call recovery or whole-program dataflow"
+  },
+  "constructor_target": "00c40688",
+  "exact_direct_callers": [
+    {
+      "va": "008219cc",
+      "link": true,
+      "absolute": false,
+      "word": "4841ecbd"
+    },
+    {
+      "va": "00c43964",
+      "link": true,
+      "absolute": false,
+      "word": "4bffcd25"
+    },
+    {
+      "va": "00c44674",
+      "link": true,
+      "absolute": false,
+      "word": "4bffc015"
+    },
+    {
+      "va": "00c486d4",
+      "link": true,
+      "absolute": false,
+      "word": "4bff7fb5"
+    },
+    {
+      "va": "00c5f060",
+      "link": true,
+      "absolute": false,
+      "word": "4bfe1629"
+    }
+  ],
+  "allocated_be32_constructor_address_references": [],
+  "qualified_edges": [
+    "00821980..008219cc constructs a small recipe at r1+130 from an installed raw kind and passes output r1+200 to 00c40688. 00821c2c..00821c6c copies exactly eight signed-width16 words from that locally constructed item+78 to caller record+78; the adjacent loop copies eight32 words from local item+88 to destination+88. This is a concrete local construction/forwarding read, not a semantic interpretation of a received vector.",
+    "00c43964 and 00c486d4 pass output records obtained through preceding interface calls; recipe fields come from local/default or installed recipe records. Both then call 00c41b68 with that same output. No received item+78 input is established in these windows.",
+    "00c44674 passes an interface-supplied output record with a local small recipe and literal-zero r4 talent parameter. Its following calls use the constructed record; no downstream root5 getter is qualified.",
+    "00c5eea0..00c5f080 resolves a selected installed entry by signed index, constructs a small recipe using that entry raw kind and override fields, and forwards the caller output argument r7 as r29 to 00c40688. No received root5 vector is supplied to the constructor in this function.",
+    "The complete 00c41b68..00c41c20 post-constructor function writes only output+10 byte and output+8 owner key under its installed-record predicates. It neither reads nor overwrites item+78."
+  ],
+  "missing_dependency": "An exact received item+78/root5 semantic consumer or exact lifetime/overwrite join to a visible recipient remains missing. Positive local construction/forwarding does not close it.",
+  "limits": [
+    "No proof that all root5 values are unused, ignored, overwritten, equivalent to root6, or globally limited to these direct callers.",
+    "No new runtime, wire publication, item/DB/profile mutation, Go build, UI trial, native grade, source classification change or case creation.",
+    "Pristine source bytes only; current boot-byte equality for these new caller windows was not checked. The retained002 canonical/boot comparison remains limited to its two original default-writer windows.",
+    "No class/history/Channel/material or ActivityCompleted028 inference."
+  ],
+  "pins": [
+    {
+      "path": "tools/elf_ppc_refs.py",
+      "size": 6535,
+      "sha256": "e9d757b9211f58b0e89d05ca862d38d362db6f55fb51eb1110c854433fa488b0"
+    },
+    {
+      "path": "tools/analyze_selected_account_state_rows.py",
+      "size": 37487,
+      "sha256": "4996d9c32a6dbfecc910510a6538ceb968e0e09a7cd89f05d89e9f9f6c3e45e9"
+    },
+    {
+      "path": "tools/disasm_ppc_elf.py",
+      "size": 2027,
+      "sha256": "e70d5be6d8f66769af96e366fa86d16934510336eaaf11a815dc60aca5a9d2e2"
+    },
+    {
+      "path": "v2/internal/bap/item_state.go",
+      "size": 4135,
+      "sha256": "62f6556d4b94d5156717ae1276e03bd175e500bef6b736f02d80e67ced663099"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/re-quest-objectives-001/selector-default-writer-followup-002.json",
+      "size": 3053,
+      "sha256": "a2940a264eff53297818f793cbb067f8a680d284128d33f9a16d5c8d1838adba"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/re-quest-objectives-001/selector-merge-reader-boundary-003.json",
+      "size": 6249,
+      "sha256": "ec8e989b40f93d626aa35165e52d4ecc946a9ffc1daa173f9db4e46be6b4ddb0"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/re-quest-objectives-001/selector-computed-route-boundary-004.json",
+      "size": 5706,
+      "sha256": "fbdf5b64faeb7180f6821f452e53737f76480c45d7cc4ecdf8b8eff519fdc364"
+    }
+  ],
+  "windows": [
+    {
+      "name": "stack_recipe_to_stack_item",
+      "start_va": "008218f0",
+      "stop_va_exclusive": "008219d8",
+      "file_offset": 8460528,
+      "length": 232,
+      "sha256": "908587e0867fb15545c334bebed70a071574eb317d1cc83be718ed9b70eae349",
+      "instructions": [
+        {
+          "va": "008218f0",
+          "word": "2c050005",
+          "instruction": "cmpwi r5, 5"
+        },
+        {
+          "va": "008218f4",
+          "word": "408203ac",
+          "instruction": "bne 0x821ca0"
+        },
+        {
+          "va": "008218f8",
+          "word": "4ba81039",
+          "instruction": "bl 0x2a2930"
+        },
+        {
+          "va": "008218fc",
+          "word": "a0b4002e",
+          "instruction": "lhz r5, 0x2e(r20)"
+        },
+        {
+          "va": "00821900",
+          "word": "60640000",
+          "instruction": "ori r4, r3, 0"
+        },
+        {
+          "va": "00821904",
+          "word": "306104d0",
+          "instruction": "addic r3, r1, 0x4d0"
+        },
+        {
+          "va": "00821908",
+          "word": "7ca50734",
+          "instruction": "extsh r5, r5"
+        },
+        {
+          "va": "0082190c",
+          "word": "4ba84079",
+          "instruction": "bl 0x2a5984"
+        },
+        {
+          "va": "00821910",
+          "word": "806104d0",
+          "instruction": "lwz r3, 0x4d0(r1)"
+        },
+        {
+          "va": "00821914",
+          "word": "2c030000",
+          "instruction": "cmpwi r3, 0"
+        },
+        {
+          "va": "00821918",
+          "word": "41820388",
+          "instruction": "beq 0x821ca0"
+        },
+        {
+          "va": "0082191c",
+          "word": "82e104d4",
+          "instruction": "lwz r23, 0x4d4(r1)"
+        },
+        {
+          "va": "00821920",
+          "word": "2c170000",
+          "instruction": "cmpwi r23, 0"
+        },
+        {
+          "va": "00821924",
+          "word": "4182037c",
+          "instruction": "beq 0x821ca0"
+        },
+        {
+          "va": "00821928",
+          "word": "8077001c",
+          "instruction": "lwz r3, 0x1c(r23)"
+        },
+        {
+          "va": "0082192c",
+          "word": "2c030000",
+          "instruction": "cmpwi r3, 0"
+        },
+        {
+          "va": "00821930",
+          "word": "41820370",
+          "instruction": "beq 0x821ca0"
+        },
+        {
+          "va": "00821934",
+          "word": "80770020",
+          "instruction": "lwz r3, 0x20(r23)"
+        },
+        {
+          "va": "00821938",
+          "word": "7ef71814",
+          "instruction": "addc r23, r23, r3"
+        },
+        {
+          "va": "0082193c",
+          "word": "4ba80ff5",
+          "instruction": "bl 0x2a2930"
+        },
+        {
+          "va": "00821940",
+          "word": "7af70020",
+          "instruction": "clrldi r23, r23, 0x20"
+        },
+        {
+          "va": "00821944",
+          "word": "60640000",
+          "instruction": "ori r4, r3, 0"
+        },
+        {
+          "va": "00821948",
+          "word": "306104d8",
+          "instruction": "addic r3, r1, 0x4d8"
+        },
+        {
+          "va": "0082194c",
+          "word": "a0b70030",
+          "instruction": "lhz r5, 0x30(r23)"
+        },
+        {
+          "va": "00821950",
+          "word": "7ca50734",
+          "instruction": "extsh r5, r5"
+        },
+        {
+          "va": "00821954",
+          "word": "4ba83459",
+          "instruction": "bl 0x2a4dac"
+        },
+        {
+          "va": "00821958",
+          "word": "806104d8",
+          "instruction": "lwz r3, 0x4d8(r1)"
+        },
+        {
+          "va": "0082195c",
+          "word": "2c030000",
+          "instruction": "cmpwi r3, 0"
+        },
+        {
+          "va": "00821960",
+          "word": "41820340",
+          "instruction": "beq 0x821ca0"
+        },
+        {
+          "va": "00821964",
+          "word": "806104dc",
+          "instruction": "lwz r3, 0x4dc(r1)"
+        },
+        {
+          "va": "00821968",
+          "word": "2c030000",
+          "instruction": "cmpwi r3, 0"
+        },
+        {
+          "va": "0082196c",
+          "word": "41820334",
+          "instruction": "beq 0x821ca0"
+        },
+        {
+          "va": "00821970",
+          "word": "38600004",
+          "instruction": "li r3, 4"
+        },
+        {
+          "va": "00821974",
+          "word": "4ba8670d",
+          "instruction": "bl 0x2a8080"
+        },
+        {
+          "va": "00821978",
+          "word": "2c030000",
+          "instruction": "cmpwi r3, 0"
+        },
+        {
+          "va": "0082197c",
+          "word": "41820324",
+          "instruction": "beq 0x821ca0"
+        },
+        {
+          "va": "00821980",
+          "word": "38800000",
+          "instruction": "li r4, 0"
+        },
+        {
+          "va": "00821984",
+          "word": "30a104a4",
+          "instruction": "addic r5, r1, 0x4a4"
+        },
+        {
+          "va": "00821988",
+          "word": "f8810130",
+          "instruction": "std r4, 0x130(r1)"
+        },
+        {
+          "va": "0082198c",
+          "word": "f8810138",
+          "instruction": "std r4, 0x138(r1)"
+        },
+        {
+          "va": "00821990",
+          "word": "f8810140",
+          "instruction": "std r4, 0x140(r1)"
+        },
+        {
+          "va": "00821994",
+          "word": "f8810148",
+          "instruction": "std r4, 0x148(r1)"
+        },
+        {
+          "va": "00821998",
+          "word": "f8810150",
+          "instruction": "std r4, 0x150(r1)"
+        },
+        {
+          "va": "0082199c",
+          "word": "a0970030",
+          "instruction": "lhz r4, 0x30(r23)"
+        },
+        {
+          "va": "008219a0",
+          "word": "80c104d8",
+          "instruction": "lwz r6, 0x4d8(r1)"
+        },
+        {
+          "va": "008219a4",
+          "word": "b0810130",
+          "instruction": "sth r4, 0x130(r1)"
+        },
+        {
+          "va": "008219a8",
+          "word": "93e104a4",
+          "instruction": "stw r31, 0x4a4(r1)"
+        },
+        {
+          "va": "008219ac",
+          "word": "90a10140",
+          "instruction": "stw r5, 0x140(r1)"
+        },
+        {
+          "va": "008219b0",
+          "word": "88860043",
+          "instruction": "lbz r4, 0x43(r6)"
+        },
+        {
+          "va": "008219b4",
+          "word": "2c040000",
+          "instruction": "cmpwi r4, 0"
+        },
+        {
+          "va": "008219b8",
+          "word": "41820008",
+          "instruction": "beq 0x8219c0"
+        },
+        {
+          "va": "008219bc",
+          "word": "fb010138",
+          "instruction": "std r24, 0x138(r1)"
+        },
+        {
+          "va": "008219c0",
+          "word": "60640000",
+          "instruction": "ori r4, r3, 0"
+        },
+        {
+          "va": "008219c4",
+          "word": "30610130",
+          "instruction": "addic r3, r1, 0x130"
+        },
+        {
+          "va": "008219c8",
+          "word": "30a10200",
+          "instruction": "addic r5, r1, 0x200"
+        },
+        {
+          "va": "008219cc",
+          "word": "4841ecbd",
+          "instruction": "bl 0xc40688"
+        },
+        {
+          "va": "008219d0",
+          "word": "2c030000",
+          "instruction": "cmpwi r3, 0"
+        },
+        {
+          "va": "008219d4",
+          "word": "418202cc",
+          "instruction": "beq 0x821ca0"
+        }
+      ]
+    },
+    {
+      "name": "local_item_copy_including_root5_and_root6",
+      "start_va": "00821aec",
+      "stop_va_exclusive": "00821ca0",
+      "file_offset": 8461036,
+      "length": 436,
+      "sha256": "6db72a420589db233277aa3605a6258bbe3216a9a5070fd599dec1db2ad91d0b",
+      "instructions": [
+        {
+          "va": "00821aec",
+          "word": "63bf0000",
+          "instruction": "ori r31, r29, 0"
+        },
+        {
+          "va": "00821af0",
+          "word": "2c120000",
+          "instruction": "cmpwi r18, 0"
+        },
+        {
+          "va": "00821af4",
+          "word": "418203b4",
+          "instruction": "beq 0x821ea8"
+        },
+        {
+          "va": "00821af8",
+          "word": "e8c10200",
+          "instruction": "ld r6, 0x200(r1)"
+        },
+        {
+          "va": "00821afc",
+          "word": "63630000",
+          "instruction": "ori r3, r27, 0"
+        },
+        {
+          "va": "00821b00",
+          "word": "30810208",
+          "instruction": "addic r4, r1, 0x208"
+        },
+        {
+          "va": "00821b04",
+          "word": "38a00009",
+          "instruction": "li r5, 9"
+        },
+        {
+          "va": "00821b08",
+          "word": "f8d20000",
+          "instruction": "std r6, 0(r18)"
+        },
+        {
+          "va": "00821b0c",
+          "word": "4817c875",
+          "instruction": "bl 0x99e380"
+        },
+        {
+          "va": "00821b10",
+          "word": "63430000",
+          "instruction": "ori r3, r26, 0"
+        },
+        {
+          "va": "00821b14",
+          "word": "30810218",
+          "instruction": "addic r4, r1, 0x218"
+        },
+        {
+          "va": "00821b18",
+          "word": "38a0000a",
+          "instruction": "li r5, 0xa"
+        },
+        {
+          "va": "00821b1c",
+          "word": "4817c865",
+          "instruction": "bl 0x99e380"
+        },
+        {
+          "va": "00821b20",
+          "word": "a0610224",
+          "instruction": "lhz r3, 0x224(r1)"
+        },
+        {
+          "va": "00821b24",
+          "word": "61fb0000",
+          "instruction": "ori r27, r15, 0"
+        },
+        {
+          "va": "00821b28",
+          "word": "b0720024",
+          "instruction": "sth r3, 0x24(r18)"
+        },
+        {
+          "va": "00821b2c",
+          "word": "80610228",
+          "instruction": "lwz r3, 0x228(r1)"
+        },
+        {
+          "va": "00821b30",
+          "word": "90720028",
+          "instruction": "stw r3, 0x28(r18)"
+        },
+        {
+          "va": "00821b34",
+          "word": "8061022c",
+          "instruction": "lwz r3, 0x22c(r1)"
+        },
+        {
+          "va": "00821b38",
+          "word": "9072002c",
+          "instruction": "stw r3, 0x2c(r18)"
+        },
+        {
+          "va": "00821b3c",
+          "word": "80610230",
+          "instruction": "lwz r3, 0x230(r1)"
+        },
+        {
+          "va": "00821b40",
+          "word": "90720030",
+          "instruction": "stw r3, 0x30(r18)"
+        },
+        {
+          "va": "00821b44",
+          "word": "a0610234",
+          "instruction": "lhz r3, 0x234(r1)"
+        },
+        {
+          "va": "00821b48",
+          "word": "b0720034",
+          "instruction": "sth r3, 0x34(r18)"
+        },
+        {
+          "va": "00821b4c",
+          "word": "88610238",
+          "instruction": "lbz r3, 0x238(r1)"
+        },
+        {
+          "va": "00821b50",
+          "word": "88810239",
+          "instruction": "lbz r4, 0x239(r1)"
+        },
+        {
+          "va": "00821b54",
+          "word": "88a1023a",
+          "instruction": "lbz r5, 0x23a(r1)"
+        },
+        {
+          "va": "00821b58",
+          "word": "88c1023b",
+          "instruction": "lbz r6, 0x23b(r1)"
+        },
+        {
+          "va": "00821b5c",
+          "word": "98720038",
+          "instruction": "stb r3, 0x38(r18)"
+        },
+        {
+          "va": "00821b60",
+          "word": "98920039",
+          "instruction": "stb r4, 0x39(r18)"
+        },
+        {
+          "va": "00821b64",
+          "word": "98b2003a",
+          "instruction": "stb r5, 0x3a(r18)"
+        },
+        {
+          "va": "00821b68",
+          "word": "98d2003b",
+          "instruction": "stb r6, 0x3b(r18)"
+        },
+        {
+          "va": "00821b6c",
+          "word": "8861023c",
+          "instruction": "lbz r3, 0x23c(r1)"
+        },
+        {
+          "va": "00821b70",
+          "word": "8881023d",
+          "instruction": "lbz r4, 0x23d(r1)"
+        },
+        {
+          "va": "00821b74",
+          "word": "88a1023e",
+          "instruction": "lbz r5, 0x23e(r1)"
+        },
+        {
+          "va": "00821b78",
+          "word": "88c1023f",
+          "instruction": "lbz r6, 0x23f(r1)"
+        },
+        {
+          "va": "00821b7c",
+          "word": "9872003c",
+          "instruction": "stb r3, 0x3c(r18)"
+        },
+        {
+          "va": "00821b80",
+          "word": "9892003d",
+          "instruction": "stb r4, 0x3d(r18)"
+        },
+        {
+          "va": "00821b84",
+          "word": "98b2003e",
+          "instruction": "stb r5, 0x3e(r18)"
+        },
+        {
+          "va": "00821b88",
+          "word": "98d2003f",
+          "instruction": "stb r6, 0x3f(r18)"
+        },
+        {
+          "va": "00821b8c",
+          "word": "88610240",
+          "instruction": "lbz r3, 0x240(r1)"
+        },
+        {
+          "va": "00821b90",
+          "word": "88810241",
+          "instruction": "lbz r4, 0x241(r1)"
+        },
+        {
+          "va": "00821b94",
+          "word": "88a10242",
+          "instruction": "lbz r5, 0x242(r1)"
+        },
+        {
+          "va": "00821b98",
+          "word": "88c10243",
+          "instruction": "lbz r6, 0x243(r1)"
+        },
+        {
+          "va": "00821b9c",
+          "word": "98720040",
+          "instruction": "stb r3, 0x40(r18)"
+        },
+        {
+          "va": "00821ba0",
+          "word": "98920041",
+          "instruction": "stb r4, 0x41(r18)"
+        },
+        {
+          "va": "00821ba4",
+          "word": "98b20042",
+          "instruction": "stb r5, 0x42(r18)"
+        },
+        {
+          "va": "00821ba8",
+          "word": "98d20043",
+          "instruction": "stb r6, 0x43(r18)"
+        },
+        {
+          "va": "00821bac",
+          "word": "38800012",
+          "instruction": "li r4, 0x12"
+        },
+        {
+          "va": "00821bb0",
+          "word": "88610244",
+          "instruction": "lbz r3, 0x244(r1)"
+        },
+        {
+          "va": "00821bb4",
+          "word": "88a10245",
+          "instruction": "lbz r5, 0x245(r1)"
+        },
+        {
+          "va": "00821bb8",
+          "word": "88c10246",
+          "instruction": "lbz r6, 0x246(r1)"
+        },
+        {
+          "va": "00821bbc",
+          "word": "7c8903a6",
+          "instruction": "mtctr r4"
+        },
+        {
+          "va": "00821bc0",
+          "word": "98720044",
+          "instruction": "stb r3, 0x44(r18)"
+        },
+        {
+          "va": "00821bc4",
+          "word": "98b20045",
+          "instruction": "stb r5, 0x45(r18)"
+        },
+        {
+          "va": "00821bc8",
+          "word": "98d20046",
+          "instruction": "stb r6, 0x46(r18)"
+        },
+        {
+          "va": "00821bcc",
+          "word": "a0610248",
+          "instruction": "lhz r3, 0x248(r1)"
+        },
+        {
+          "va": "00821bd0",
+          "word": "b0720048",
+          "instruction": "sth r3, 0x48(r18)"
+        },
+        {
+          "va": "00821bd4",
+          "word": "88a1026e",
+          "instruction": "lbz r5, 0x26e(r1)"
+        },
+        {
+          "va": "00821bd8",
+          "word": "88e1026f",
+          "instruction": "lbz r7, 0x26f(r1)"
+        },
+        {
+          "va": "00821bdc",
+          "word": "89010270",
+          "instruction": "lbz r8, 0x270(r1)"
+        },
+        {
+          "va": "00821be0",
+          "word": "89210271",
+          "instruction": "lbz r9, 0x271(r1)"
+        },
+        {
+          "va": "00821be4",
+          "word": "89410272",
+          "instruction": "lbz r10, 0x272(r1)"
+        },
+        {
+          "va": "00821be8",
+          "word": "89610273",
+          "instruction": "lbz r11, 0x273(r1)"
+        },
+        {
+          "va": "00821bec",
+          "word": "89810274",
+          "instruction": "lbz r12, 0x274(r1)"
+        },
+        {
+          "va": "00821bf0",
+          "word": "8be10275",
+          "instruction": "lbz r31, 0x275(r1)"
+        },
+        {
+          "va": "00821bf4",
+          "word": "8b410276",
+          "instruction": "lbz r26, 0x276(r1)"
+        },
+        {
+          "va": "00821bf8",
+          "word": "7c7b0814",
+          "instruction": "addc r3, r27, r1"
+        },
+        {
+          "va": "00821bfc",
+          "word": "7cdbc814",
+          "instruction": "addc r6, r27, r25"
+        },
+        {
+          "va": "00821c00",
+          "word": "78630020",
+          "instruction": "clrldi r3, r3, 0x20"
+        },
+        {
+          "va": "00821c04",
+          "word": "7c9b9014",
+          "instruction": "addc r4, r27, r18"
+        },
+        {
+          "va": "00821c08",
+          "word": "78c60020",
+          "instruction": "clrldi r6, r6, 0x20"
+        },
+        {
+          "va": "00821c0c",
+          "word": "337b0002",
+          "instruction": "addic r27, r27, 2"
+        },
+        {
+          "va": "00821c10",
+          "word": "8b03024a",
+          "instruction": "lbz r24, 0x24a(r3)"
+        },
+        {
+          "va": "00821c14",
+          "word": "7f7b07b4",
+          "instruction": "extsw r27, r27"
+        },
+        {
+          "va": "00821c18",
+          "word": "8863024b",
+          "instruction": "lbz r3, 0x24b(r3)"
+        },
+        {
+          "va": "00821c1c",
+          "word": "9b04004a",
+          "instruction": "stb r24, 0x4a(r4)"
+        },
+        {
+          "va": "00821c20",
+          "word": "98660001",
+          "instruction": "stb r3, 1(r6)"
+        },
+        {
+          "va": "00821c24",
+          "word": "4200ffd4",
+          "instruction": "bdnz 0x821bf8"
+        },
+        {
+          "va": "00821c28",
+          "word": "98b2006e",
+          "instruction": "stb r5, 0x6e(r18)"
+        },
+        {
+          "va": "00821c2c",
+          "word": "38600008",
+          "instruction": "li r3, 8"
+        },
+        {
+          "va": "00821c30",
+          "word": "98f2006f",
+          "instruction": "stb r7, 0x6f(r18)"
+        },
+        {
+          "va": "00821c34",
+          "word": "62450000",
+          "instruction": "ori r5, r18, 0"
+        },
+        {
+          "va": "00821c38",
+          "word": "99120070",
+          "instruction": "stb r8, 0x70(r18)"
+        },
+        {
+          "va": "00821c3c",
+          "word": "7c6903a6",
+          "instruction": "mtctr r3"
+        },
+        {
+          "va": "00821c40",
+          "word": "99320071",
+          "instruction": "stb r9, 0x71(r18)"
+        },
+        {
+          "va": "00821c44",
+          "word": "60270000",
+          "instruction": "ori r7, r1, 0"
+        },
+        {
+          "va": "00821c48",
+          "word": "99520072",
+          "instruction": "stb r10, 0x72(r18)"
+        },
+        {
+          "va": "00821c4c",
+          "word": "99720073",
+          "instruction": "stb r11, 0x73(r18)"
+        },
+        {
+          "va": "00821c50",
+          "word": "99920074",
+          "instruction": "stb r12, 0x74(r18)"
+        },
+        {
+          "va": "00821c54",
+          "word": "9bf20075",
+          "instruction": "stb r31, 0x75(r18)"
+        },
+        {
+          "va": "00821c58",
+          "word": "9b520076",
+          "instruction": "stb r26, 0x76(r18)"
+        },
+        {
+          "va": "00821c5c",
+          "word": "a0670278",
+          "instruction": "lhz r3, 0x278(r7)"
+        },
+        {
+          "va": "00821c60",
+          "word": "30e70002",
+          "instruction": "addic r7, r7, 2"
+        },
+        {
+          "va": "00821c64",
+          "word": "b0650078",
+          "instruction": "sth r3, 0x78(r5)"
+        },
+        {
+          "va": "00821c68",
+          "word": "30a50002",
+          "instruction": "addic r5, r5, 2"
+        },
+        {
+          "va": "00821c6c",
+          "word": "4200fff0",
+          "instruction": "bdnz 0x821c5c"
+        },
+        {
+          "va": "00821c70",
+          "word": "60250000",
+          "instruction": "ori r5, r1, 0"
+        },
+        {
+          "va": "00821c74",
+          "word": "62470000",
+          "instruction": "ori r7, r18, 0"
+        },
+        {
+          "va": "00821c78",
+          "word": "80650288",
+          "instruction": "lwz r3, 0x288(r5)"
+        },
+        {
+          "va": "00821c7c",
+          "word": "31ef0001",
+          "instruction": "addic r15, r15, 1"
+        },
+        {
+          "va": "00821c80",
+          "word": "63bf0000",
+          "instruction": "ori r31, r29, 0"
+        },
+        {
+          "va": "00821c84",
+          "word": "90670088",
+          "instruction": "stw r3, 0x88(r7)"
+        },
+        {
+          "va": "00821c88",
+          "word": "280f0008",
+          "instruction": "cmplwi r15, 8"
+        },
+        {
+          "va": "00821c8c",
+          "word": "30a50004",
+          "instruction": "addic r5, r5, 4"
+        },
+        {
+          "va": "00821c90",
+          "word": "30e70004",
+          "instruction": "addic r7, r7, 4"
+        },
+        {
+          "va": "00821c94",
+          "word": "4180ffe4",
+          "instruction": "blt 0x821c78"
+        },
+        {
+          "va": "00821c98",
+          "word": "2c1f0000",
+          "instruction": "cmpwi r31, 0"
+        },
+        {
+          "va": "00821c9c",
+          "word": "4082020c",
+          "instruction": "bne 0x821ea8"
+        }
+      ]
+    },
+    {
+      "name": "allocated_output_recipe",
+      "start_va": "00c43880",
+      "stop_va_exclusive": "00c43990",
+      "file_offset": 12793984,
+      "length": 272,
+      "sha256": "cee08de73897de73ba4eebacc5d5dbfa192e0851e7c7217a75da65504413626f",
+      "instructions": [
+        {
+          "va": "00c43880",
+          "word": "3c8001c6",
+          "instruction": "lis r4, 0x1c6"
+        },
+        {
+          "va": "00c43884",
+          "word": "63a30000",
+          "instruction": "ori r3, r29, 0"
+        },
+        {
+          "va": "00c43888",
+          "word": "30841fb8",
+          "instruction": "addic r4, r4, 0x1fb8"
+        },
+        {
+          "va": "00c4388c",
+          "word": "38a00020",
+          "instruction": "li r5, 0x20"
+        },
+        {
+          "va": "00c43890",
+          "word": "4bd5aaf1",
+          "instruction": "bl 0x99e380"
+        },
+        {
+          "va": "00c43894",
+          "word": "a07c0000",
+          "instruction": "lhz r3, 0(r28)"
+        },
+        {
+          "va": "00c43898",
+          "word": "809c0004",
+          "instruction": "lwz r4, 4(r28)"
+        },
+        {
+          "va": "00c4389c",
+          "word": "b07d0000",
+          "instruction": "sth r3, 0(r29)"
+        },
+        {
+          "va": "00c438a0",
+          "word": "887b0043",
+          "instruction": "lbz r3, 0x43(r27)"
+        },
+        {
+          "va": "00c438a4",
+          "word": "909d0010",
+          "instruction": "stw r4, 0x10(r29)"
+        },
+        {
+          "va": "00c438a8",
+          "word": "2c030000",
+          "instruction": "cmpwi r3, 0"
+        },
+        {
+          "va": "00c438ac",
+          "word": "4082000c",
+          "instruction": "bne 0xc438b8"
+        },
+        {
+          "va": "00c438b0",
+          "word": "3b200001",
+          "instruction": "li r25, 1"
+        },
+        {
+          "va": "00c438b4",
+          "word": "480000d4",
+          "instruction": "b 0xc43988"
+        },
+        {
+          "va": "00c438b8",
+          "word": "809a0000",
+          "instruction": "lwz r4, 0(r26)"
+        },
+        {
+          "va": "00c438bc",
+          "word": "63430000",
+          "instruction": "ori r3, r26, 0"
+        },
+        {
+          "va": "00c438c0",
+          "word": "80840050",
+          "instruction": "lwz r4, 0x50(r4)"
+        },
+        {
+          "va": "00c438c4",
+          "word": "80840000",
+          "instruction": "lwz r4, 0(r4)"
+        },
+        {
+          "va": "00c438c8",
+          "word": "7c8903a6",
+          "instruction": "mtctr r4"
+        },
+        {
+          "va": "00c438cc",
+          "word": "4e9e0421",
+          "instruction": "bdnzctrl"
+        },
+        {
+          "va": "00c438d0",
+          "word": "80bf0000",
+          "instruction": "lwz r5, 0(r31)"
+        },
+        {
+          "va": "00c438d4",
+          "word": "60640000",
+          "instruction": "ori r4, r3, 0"
+        },
+        {
+          "va": "00c438d8",
+          "word": "63e30000",
+          "instruction": "ori r3, r31, 0"
+        },
+        {
+          "va": "00c438dc",
+          "word": "80a50000",
+          "instruction": "lwz r5, 0(r5)"
+        },
+        {
+          "va": "00c438e0",
+          "word": "80a50000",
+          "instruction": "lwz r5, 0(r5)"
+        },
+        {
+          "va": "00c438e4",
+          "word": "7ca903a6",
+          "instruction": "mtctr r5"
+        },
+        {
+          "va": "00c438e8",
+          "word": "4e9e0421",
+          "instruction": "bdnzctrl"
+        },
+        {
+          "va": "00c438ec",
+          "word": "607f0000",
+          "instruction": "ori r31, r3, 0"
+        },
+        {
+          "va": "00c438f0",
+          "word": "2c1f0000",
+          "instruction": "cmpwi r31, 0"
+        },
+        {
+          "va": "00c438f4",
+          "word": "41820090",
+          "instruction": "beq 0xc43984"
+        },
+        {
+          "va": "00c438f8",
+          "word": "38600000",
+          "instruction": "li r3, 0"
+        },
+        {
+          "va": "00c438fc",
+          "word": "e89f0000",
+          "instruction": "ld r4, 0(r31)"
+        },
+        {
+          "va": "00c43900",
+          "word": "f89d0008",
+          "instruction": "std r4, 8(r29)"
+        },
+        {
+          "va": "00c43904",
+          "word": "f8610090",
+          "instruction": "std r3, 0x90(r1)"
+        },
+        {
+          "va": "00c43908",
+          "word": "f86100a0",
+          "instruction": "std r3, 0xa0(r1)"
+        },
+        {
+          "va": "00c4390c",
+          "word": "f86100a8",
+          "instruction": "std r3, 0xa8(r1)"
+        },
+        {
+          "va": "00c43910",
+          "word": "f86100b0",
+          "instruction": "std r3, 0xb0(r1)"
+        },
+        {
+          "va": "00c43914",
+          "word": "a07d0000",
+          "instruction": "lhz r3, 0(r29)"
+        },
+        {
+          "va": "00c43918",
+          "word": "80ba0000",
+          "instruction": "lwz r5, 0(r26)"
+        },
+        {
+          "va": "00c4391c",
+          "word": "b0610090",
+          "instruction": "sth r3, 0x90(r1)"
+        },
+        {
+          "va": "00c43920",
+          "word": "f8810098",
+          "instruction": "std r4, 0x98(r1)"
+        },
+        {
+          "va": "00c43924",
+          "word": "63430000",
+          "instruction": "ori r3, r26, 0"
+        },
+        {
+          "va": "00c43928",
+          "word": "80850044",
+          "instruction": "lwz r4, 0x44(r5)"
+        },
+        {
+          "va": "00c4392c",
+          "word": "80840000",
+          "instruction": "lwz r4, 0(r4)"
+        },
+        {
+          "va": "00c43930",
+          "word": "7c8903a6",
+          "instruction": "mtctr r4"
+        },
+        {
+          "va": "00c43934",
+          "word": "4e9e0421",
+          "instruction": "bdnzctrl"
+        },
+        {
+          "va": "00c43938",
+          "word": "306349d8",
+          "instruction": "addic r3, r3, 0x49d8"
+        },
+        {
+          "va": "00c4393c",
+          "word": "309c0028",
+          "instruction": "addic r4, r28, 0x28"
+        },
+        {
+          "va": "00c43940",
+          "word": "30dc0030",
+          "instruction": "addic r6, r28, 0x30"
+        },
+        {
+          "va": "00c43944",
+          "word": "30fc002c",
+          "instruction": "addic r7, r28, 0x2c"
+        },
+        {
+          "va": "00c43948",
+          "word": "906100a0",
+          "instruction": "stw r3, 0xa0(r1)"
+        },
+        {
+          "va": "00c4394c",
+          "word": "63e50000",
+          "instruction": "ori r5, r31, 0"
+        },
+        {
+          "va": "00c43950",
+          "word": "30610090",
+          "instruction": "addic r3, r1, 0x90"
+        },
+        {
+          "va": "00c43954",
+          "word": "908100a4",
+          "instruction": "stw r4, 0xa4(r1)"
+        },
+        {
+          "va": "00c43958",
+          "word": "90c100a8",
+          "instruction": "stw r6, 0xa8(r1)"
+        },
+        {
+          "va": "00c4395c",
+          "word": "63440000",
+          "instruction": "ori r4, r26, 0"
+        },
+        {
+          "va": "00c43960",
+          "word": "90e100b0",
+          "instruction": "stw r7, 0xb0(r1)"
+        },
+        {
+          "va": "00c43964",
+          "word": "4bffcd25",
+          "instruction": "bl 0xc40688"
+        },
+        {
+          "va": "00c43968",
+          "word": "2c030000",
+          "instruction": "cmpwi r3, 0"
+        },
+        {
+          "va": "00c4396c",
+          "word": "41820018",
+          "instruction": "beq 0xc43984"
+        },
+        {
+          "va": "00c43970",
+          "word": "63630000",
+          "instruction": "ori r3, r27, 0"
+        },
+        {
+          "va": "00c43974",
+          "word": "63440000",
+          "instruction": "ori r4, r26, 0"
+        },
+        {
+          "va": "00c43978",
+          "word": "63e50000",
+          "instruction": "ori r5, r31, 0"
+        },
+        {
+          "va": "00c4397c",
+          "word": "4bffe1ed",
+          "instruction": "bl 0xc41b68"
+        },
+        {
+          "va": "00c43980",
+          "word": "3b200001",
+          "instruction": "li r25, 1"
+        },
+        {
+          "va": "00c43984",
+          "word": "93fe0000",
+          "instruction": "stw r31, 0(r30)"
+        },
+        {
+          "va": "00c43988",
+          "word": "63230000",
+          "instruction": "ori r3, r25, 0"
+        },
+        {
+          "va": "00c4398c",
+          "word": "38210120",
+          "instruction": "addi r1, r1, 0x120"
+        }
+      ]
+    },
+    {
+      "name": "allocated_output_zero_talent_parameter",
+      "start_va": "00c445b0",
+      "stop_va_exclusive": "00c446b8",
+      "file_offset": 12797360,
+      "length": 264,
+      "sha256": "3c0240d1da8e906fda162e8c67fb9fa60f91328c4d86fdeed448aab2e3650fc8",
+      "instructions": [
+        {
+          "va": "00c445b0",
+          "word": "2c110000",
+          "instruction": "cmpwi r17, 0"
+        },
+        {
+          "va": "00c445b4",
+          "word": "41820150",
+          "instruction": "beq 0xc44704"
+        },
+        {
+          "va": "00c445b8",
+          "word": "807b000c",
+          "instruction": "lwz r3, 0xc(r27)"
+        },
+        {
+          "va": "00c445bc",
+          "word": "2c030000",
+          "instruction": "cmpwi r3, 0"
+        },
+        {
+          "va": "00c445c0",
+          "word": "41820128",
+          "instruction": "beq 0xc446e8"
+        },
+        {
+          "va": "00c445c4",
+          "word": "621d0000",
+          "instruction": "ori r29, r16, 0"
+        },
+        {
+          "va": "00c445c8",
+          "word": "63be0000",
+          "instruction": "ori r30, r29, 0"
+        },
+        {
+          "va": "00c445cc",
+          "word": "4b586129",
+          "instruction": "bl 0x1ca6f4"
+        },
+        {
+          "va": "00c445d0",
+          "word": "60640000",
+          "instruction": "ori r4, r3, 0"
+        },
+        {
+          "va": "00c445d4",
+          "word": "306102b0",
+          "instruction": "addic r3, r1, 0x2b0"
+        },
+        {
+          "va": "00c445d8",
+          "word": "80a40000",
+          "instruction": "lwz r5, 0(r4)"
+        },
+        {
+          "va": "00c445dc",
+          "word": "80a5003c",
+          "instruction": "lwz r5, 0x3c(r5)"
+        },
+        {
+          "va": "00c445e0",
+          "word": "80a50000",
+          "instruction": "lwz r5, 0(r5)"
+        },
+        {
+          "va": "00c445e4",
+          "word": "7ca903a6",
+          "instruction": "mtctr r5"
+        },
+        {
+          "va": "00c445e8",
+          "word": "4e9e0421",
+          "instruction": "bdnzctrl"
+        },
+        {
+          "va": "00c445ec",
+          "word": "80b90000",
+          "instruction": "lwz r5, 0(r25)"
+        },
+        {
+          "va": "00c445f0",
+          "word": "808102b0",
+          "instruction": "lwz r4, 0x2b0(r1)"
+        },
+        {
+          "va": "00c445f4",
+          "word": "63230000",
+          "instruction": "ori r3, r25, 0"
+        },
+        {
+          "va": "00c445f8",
+          "word": "908102ac",
+          "instruction": "stw r4, 0x2ac(r1)"
+        },
+        {
+          "va": "00c445fc",
+          "word": "62a40000",
+          "instruction": "ori r4, r21, 0"
+        },
+        {
+          "va": "00c44600",
+          "word": "80a50000",
+          "instruction": "lwz r5, 0(r5)"
+        },
+        {
+          "va": "00c44604",
+          "word": "80a50000",
+          "instruction": "lwz r5, 0(r5)"
+        },
+        {
+          "va": "00c44608",
+          "word": "7ca903a6",
+          "instruction": "mtctr r5"
+        },
+        {
+          "va": "00c4460c",
+          "word": "4e9e0421",
+          "instruction": "bdnzctrl"
+        },
+        {
+          "va": "00c44610",
+          "word": "607f0000",
+          "instruction": "ori r31, r3, 0"
+        },
+        {
+          "va": "00c44614",
+          "word": "2c1f0000",
+          "instruction": "cmpwi r31, 0"
+        },
+        {
+          "va": "00c44618",
+          "word": "418200ac",
+          "instruction": "beq 0xc446c4"
+        },
+        {
+          "va": "00c4461c",
+          "word": "fa8102d8",
+          "instruction": "std r20, 0x2d8(r1)"
+        },
+        {
+          "va": "00c44620",
+          "word": "32810090",
+          "instruction": "addic r20, r1, 0x90"
+        },
+        {
+          "va": "00c44624",
+          "word": "a07b0010",
+          "instruction": "lhz r3, 0x10(r27)"
+        },
+        {
+          "va": "00c44628",
+          "word": "38800001",
+          "instruction": "li r4, 1"
+        },
+        {
+          "va": "00c4462c",
+          "word": "62850000",
+          "instruction": "ori r5, r20, 0"
+        },
+        {
+          "va": "00c44630",
+          "word": "7c630734",
+          "instruction": "extsh r3, r3"
+        },
+        {
+          "va": "00c44634",
+          "word": "4bff9481",
+          "instruction": "bl 0xc3dab4"
+        },
+        {
+          "va": "00c44638",
+          "word": "38c00000",
+          "instruction": "li r6, 0"
+        },
+        {
+          "va": "00c4463c",
+          "word": "e8ff0000",
+          "instruction": "ld r7, 0(r31)"
+        },
+        {
+          "va": "00c44640",
+          "word": "310102ac",
+          "instruction": "addic r8, r1, 0x2ac"
+        },
+        {
+          "va": "00c44644",
+          "word": "f8e10098",
+          "instruction": "std r7, 0x98(r1)"
+        },
+        {
+          "va": "00c44648",
+          "word": "306100b0",
+          "instruction": "addic r3, r1, 0xb0"
+        },
+        {
+          "va": "00c4464c",
+          "word": "f8c100b0",
+          "instruction": "std r6, 0xb0(r1)"
+        },
+        {
+          "va": "00c44650",
+          "word": "f8c100c0",
+          "instruction": "std r6, 0xc0(r1)"
+        },
+        {
+          "va": "00c44654",
+          "word": "38800000",
+          "instruction": "li r4, 0"
+        },
+        {
+          "va": "00c44658",
+          "word": "f8c100c8",
+          "instruction": "std r6, 0xc8(r1)"
+        },
+        {
+          "va": "00c4465c",
+          "word": "63e50000",
+          "instruction": "ori r5, r31, 0"
+        },
+        {
+          "va": "00c44660",
+          "word": "f8c100d0",
+          "instruction": "std r6, 0xd0(r1)"
+        },
+        {
+          "va": "00c44664",
+          "word": "a0db0010",
+          "instruction": "lhz r6, 0x10(r27)"
+        },
+        {
+          "va": "00c44668",
+          "word": "f8e100b8",
+          "instruction": "std r7, 0xb8(r1)"
+        },
+        {
+          "va": "00c4466c",
+          "word": "b0c100b0",
+          "instruction": "sth r6, 0xb0(r1)"
+        },
+        {
+          "va": "00c44670",
+          "word": "910100c0",
+          "instruction": "stw r8, 0xc0(r1)"
+        },
+        {
+          "va": "00c44674",
+          "word": "4bffc015",
+          "instruction": "bl 0xc40688"
+        },
+        {
+          "va": "00c44678",
+          "word": "63430000",
+          "instruction": "ori r3, r26, 0"
+        },
+        {
+          "va": "00c4467c",
+          "word": "62840000",
+          "instruction": "ori r4, r20, 0"
+        },
+        {
+          "va": "00c44680",
+          "word": "30e102b4",
+          "instruction": "addic r7, r1, 0x2b4"
+        },
+        {
+          "va": "00c44684",
+          "word": "63850000",
+          "instruction": "ori r5, r28, 0"
+        },
+        {
+          "va": "00c44688",
+          "word": "38c00004",
+          "instruction": "li r6, 4"
+        },
+        {
+          "va": "00c4468c",
+          "word": "4bff9a79",
+          "instruction": "bl 0xc3e104"
+        },
+        {
+          "va": "00c44690",
+          "word": "2c030000",
+          "instruction": "cmpwi r3, 0"
+        },
+        {
+          "va": "00c44694",
+          "word": "ea8102d8",
+          "instruction": "ld r20, 0x2d8(r1)"
+        },
+        {
+          "va": "00c44698",
+          "word": "41820024",
+          "instruction": "beq 0xc446bc"
+        },
+        {
+          "va": "00c4469c",
+          "word": "30c10090",
+          "instruction": "addic r6, r1, 0x90"
+        },
+        {
+          "va": "00c446a0",
+          "word": "63430000",
+          "instruction": "ori r3, r26, 0"
+        },
+        {
+          "va": "00c446a4",
+          "word": "62c40000",
+          "instruction": "ori r4, r22, 0"
+        },
+        {
+          "va": "00c446a8",
+          "word": "62e50000",
+          "instruction": "ori r5, r23, 0"
+        },
+        {
+          "va": "00c446ac",
+          "word": "63870000",
+          "instruction": "ori r7, r28, 0"
+        },
+        {
+          "va": "00c446b0",
+          "word": "4bffab15",
+          "instruction": "bl 0xc3f1c4"
+        },
+        {
+          "va": "00c446b4",
+          "word": "629d0000",
+          "instruction": "ori r29, r20, 0"
+        }
+      ]
+    },
+    {
+      "name": "allocated_output_with_recipe_overrides",
+      "start_va": "00c4867c",
+      "stop_va_exclusive": "00c486f8",
+      "file_offset": 12813948,
+      "length": 124,
+      "sha256": "67f7db19be4eee10c044ef061abfc8703de048a77f83a734debab77aa6a9c978",
+      "instructions": [
+        {
+          "va": "00c4867c",
+          "word": "38a00000",
+          "instruction": "li r5, 0"
+        },
+        {
+          "va": "00c48680",
+          "word": "e9170000",
+          "instruction": "ld r8, 0(r23)"
+        },
+        {
+          "va": "00c48684",
+          "word": "30d00038",
+          "instruction": "addic r6, r16, 0x38"
+        },
+        {
+          "va": "00c48688",
+          "word": "e9410fd8",
+          "instruction": "ld r10, 0xfd8(r1)"
+        },
+        {
+          "va": "00c4868c",
+          "word": "30f00040",
+          "instruction": "addic r7, r16, 0x40"
+        },
+        {
+          "va": "00c48690",
+          "word": "f9010078",
+          "instruction": "std r8, 0x78(r1)"
+        },
+        {
+          "va": "00c48694",
+          "word": "3130003c",
+          "instruction": "addic r9, r16, 0x3c"
+        },
+        {
+          "va": "00c48698",
+          "word": "f8a100b0",
+          "instruction": "std r5, 0xb0(r1)"
+        },
+        {
+          "va": "00c4869c",
+          "word": "314a49d8",
+          "instruction": "addic r10, r10, 0x49d8"
+        },
+        {
+          "va": "00c486a0",
+          "word": "f8a100c0",
+          "instruction": "std r5, 0xc0(r1)"
+        },
+        {
+          "va": "00c486a4",
+          "word": "306100b0",
+          "instruction": "addic r3, r1, 0xb0"
+        },
+        {
+          "va": "00c486a8",
+          "word": "f8a100c8",
+          "instruction": "std r5, 0xc8(r1)"
+        },
+        {
+          "va": "00c486ac",
+          "word": "63e40000",
+          "instruction": "ori r4, r31, 0"
+        },
+        {
+          "va": "00c486b0",
+          "word": "a1610070",
+          "instruction": "lhz r11, 0x70(r1)"
+        },
+        {
+          "va": "00c486b4",
+          "word": "f8a100d0",
+          "instruction": "std r5, 0xd0(r1)"
+        },
+        {
+          "va": "00c486b8",
+          "word": "b16100b0",
+          "instruction": "sth r11, 0xb0(r1)"
+        },
+        {
+          "va": "00c486bc",
+          "word": "62e50000",
+          "instruction": "ori r5, r23, 0"
+        },
+        {
+          "va": "00c486c0",
+          "word": "f90100b8",
+          "instruction": "std r8, 0xb8(r1)"
+        },
+        {
+          "va": "00c486c4",
+          "word": "914100c0",
+          "instruction": "stw r10, 0xc0(r1)"
+        },
+        {
+          "va": "00c486c8",
+          "word": "90c100c4",
+          "instruction": "stw r6, 0xc4(r1)"
+        },
+        {
+          "va": "00c486cc",
+          "word": "90e100d0",
+          "instruction": "stw r7, 0xd0(r1)"
+        },
+        {
+          "va": "00c486d0",
+          "word": "912100c8",
+          "instruction": "stw r9, 0xc8(r1)"
+        },
+        {
+          "va": "00c486d4",
+          "word": "4bff7fb5",
+          "instruction": "bl 0xc40688"
+        },
+        {
+          "va": "00c486d8",
+          "word": "2c030000",
+          "instruction": "cmpwi r3, 0"
+        },
+        {
+          "va": "00c486dc",
+          "word": "4182019c",
+          "instruction": "beq 0xc48878"
+        },
+        {
+          "va": "00c486e0",
+          "word": "63a30000",
+          "instruction": "ori r3, r29, 0"
+        },
+        {
+          "va": "00c486e4",
+          "word": "63e40000",
+          "instruction": "ori r4, r31, 0"
+        },
+        {
+          "va": "00c486e8",
+          "word": "62e50000",
+          "instruction": "ori r5, r23, 0"
+        },
+        {
+          "va": "00c486ec",
+          "word": "4bff947d",
+          "instruction": "bl 0xc41b68"
+        },
+        {
+          "va": "00c486f0",
+          "word": "80730044",
+          "instruction": "lwz r3, 0x44(r19)"
+        },
+        {
+          "va": "00c486f4",
+          "word": "90770028",
+          "instruction": "stw r3, 0x28(r23)"
+        }
+      ]
+    },
+    {
+      "name": "indexed_definition_recipe_to_caller_output",
+      "start_va": "00c5eea0",
+      "stop_va_exclusive": "00c5f080",
+      "file_offset": 12906144,
+      "length": 480,
+      "sha256": "6e25d5ae2c2fe06183d1f8b1fd104d2265b5ede040486ea109612df1a4fcb625",
+      "instructions": [
+        {
+          "va": "00c5eea0",
+          "word": "7c0802a6",
+          "instruction": "mflr r0"
+        },
+        {
+          "va": "00c5eea4",
+          "word": "48139b5d",
+          "instruction": "bl 0xd98a00"
+        },
+        {
+          "va": "00c5eea8",
+          "word": "f821ff11",
+          "instruction": "stdu r1, -0xf0(r1)"
+        },
+        {
+          "va": "00c5eeac",
+          "word": "f8010100",
+          "instruction": "std r0, 0x100(r1)"
+        },
+        {
+          "va": "00c5eeb0",
+          "word": "60990000",
+          "instruction": "ori r25, r4, 0"
+        },
+        {
+          "va": "00c5eeb4",
+          "word": "607b0000",
+          "instruction": "ori r27, r3, 0"
+        },
+        {
+          "va": "00c5eeb8",
+          "word": "7cb80734",
+          "instruction": "extsh r24, r5"
+        },
+        {
+          "va": "00c5eebc",
+          "word": "60fd0000",
+          "instruction": "ori r29, r7, 0"
+        },
+        {
+          "va": "00c5eec0",
+          "word": "60dc0000",
+          "instruction": "ori r28, r6, 0"
+        },
+        {
+          "va": "00c5eec4",
+          "word": "8079001c",
+          "instruction": "lwz r3, 0x1c(r25)"
+        },
+        {
+          "va": "00c5eec8",
+          "word": "3b400000",
+          "instruction": "li r26, 0"
+        },
+        {
+          "va": "00c5eecc",
+          "word": "7c181840",
+          "instruction": "cmplw r24, r3"
+        },
+        {
+          "va": "00c5eed0",
+          "word": "408001a0",
+          "instruction": "bge 0xc5f070"
+        },
+        {
+          "va": "00c5eed4",
+          "word": "7b1726e4",
+          "instruction": "sldi r23, r24, 4"
+        },
+        {
+          "va": "00c5eed8",
+          "word": "80990020",
+          "instruction": "lwz r4, 0x20(r25)"
+        },
+        {
+          "va": "00c5eedc",
+          "word": "7c78b814",
+          "instruction": "addc r3, r24, r23"
+        },
+        {
+          "va": "00c5eee0",
+          "word": "7fd92014",
+          "instruction": "addc r30, r25, r4"
+        },
+        {
+          "va": "00c5eee4",
+          "word": "78631764",
+          "instruction": "sldi r3, r3, 2"
+        },
+        {
+          "va": "00c5eee8",
+          "word": "7ef71814",
+          "instruction": "addc r23, r23, r3"
+        },
+        {
+          "va": "00c5eeec",
+          "word": "7fdeb814",
+          "instruction": "addc r30, r30, r23"
+        },
+        {
+          "va": "00c5eef0",
+          "word": "4b56c931",
+          "instruction": "bl 0x1cb820"
+        },
+        {
+          "va": "00c5eef4",
+          "word": "80830000",
+          "instruction": "lwz r4, 0(r3)"
+        },
+        {
+          "va": "00c5eef8",
+          "word": "7bdf0020",
+          "instruction": "clrldi r31, r30, 0x20"
+        },
+        {
+          "va": "00c5eefc",
+          "word": "80a401fc",
+          "instruction": "lwz r5, 0x1fc(r4)"
+        },
+        {
+          "va": "00c5ef00",
+          "word": "a09f0058",
+          "instruction": "lhz r4, 0x58(r31)"
+        },
+        {
+          "va": "00c5ef04",
+          "word": "7c840734",
+          "instruction": "extsh r4, r4"
+        },
+        {
+          "va": "00c5ef08",
+          "word": "80a50000",
+          "instruction": "lwz r5, 0(r5)"
+        },
+        {
+          "va": "00c5ef0c",
+          "word": "7ca903a6",
+          "instruction": "mtctr r5"
+        },
+        {
+          "va": "00c5ef10",
+          "word": "4e9e0421",
+          "instruction": "bdnzctrl"
+        },
+        {
+          "va": "00c5ef14",
+          "word": "2c030000",
+          "instruction": "cmpwi r3, 0"
+        },
+        {
+          "va": "00c5ef18",
+          "word": "907c0000",
+          "instruction": "stw r3, 0(r28)"
+        },
+        {
+          "va": "00c5ef1c",
+          "word": "41820154",
+          "instruction": "beq 0xc5f070"
+        },
+        {
+          "va": "00c5ef20",
+          "word": "809b0000",
+          "instruction": "lwz r4, 0(r27)"
+        },
+        {
+          "va": "00c5ef24",
+          "word": "62f60000",
+          "instruction": "ori r22, r23, 0"
+        },
+        {
+          "va": "00c5ef28",
+          "word": "63630000",
+          "instruction": "ori r3, r27, 0"
+        },
+        {
+          "va": "00c5ef2c",
+          "word": "80840008",
+          "instruction": "lwz r4, 8(r4)"
+        },
+        {
+          "va": "00c5ef30",
+          "word": "80840000",
+          "instruction": "lwz r4, 0(r4)"
+        },
+        {
+          "va": "00c5ef34",
+          "word": "7c8903a6",
+          "instruction": "mtctr r4"
+        },
+        {
+          "va": "00c5ef38",
+          "word": "4e9e0421",
+          "instruction": "bdnzctrl"
+        },
+        {
+          "va": "00c5ef3c",
+          "word": "809b0000",
+          "instruction": "lwz r4, 0(r27)"
+        },
+        {
+          "va": "00c5ef40",
+          "word": "60770000",
+          "instruction": "ori r23, r3, 0"
+        },
+        {
+          "va": "00c5ef44",
+          "word": "63630000",
+          "instruction": "ori r3, r27, 0"
+        },
+        {
+          "va": "00c5ef48",
+          "word": "8084000c",
+          "instruction": "lwz r4, 0xc(r4)"
+        },
+        {
+          "va": "00c5ef4c",
+          "word": "80840000",
+          "instruction": "lwz r4, 0(r4)"
+        },
+        {
+          "va": "00c5ef50",
+          "word": "7c8903a6",
+          "instruction": "mtctr r4"
+        },
+        {
+          "va": "00c5ef54",
+          "word": "4e9e0421",
+          "instruction": "bdnzctrl"
+        },
+        {
+          "va": "00c5ef58",
+          "word": "62e40000",
+          "instruction": "ori r4, r23, 0"
+        },
+        {
+          "va": "00c5ef5c",
+          "word": "4bfd82b1",
+          "instruction": "bl 0xc3720c"
+        },
+        {
+          "va": "00c5ef60",
+          "word": "80990020",
+          "instruction": "lwz r4, 0x20(r25)"
+        },
+        {
+          "va": "00c5ef64",
+          "word": "7c992014",
+          "instruction": "addc r4, r25, r4"
+        },
+        {
+          "va": "00c5ef68",
+          "word": "7c84b014",
+          "instruction": "addc r4, r4, r22"
+        },
+        {
+          "va": "00c5ef6c",
+          "word": "78870020",
+          "instruction": "clrldi r7, r4, 0x20"
+        },
+        {
+          "va": "00c5ef70",
+          "word": "80e70060",
+          "instruction": "lwz r7, 0x60(r7)"
+        },
+        {
+          "va": "00c5ef74",
+          "word": "2c070000",
+          "instruction": "cmpwi r7, 0"
+        },
+        {
+          "va": "00c5ef78",
+          "word": "41820008",
+          "instruction": "beq 0xc5ef80"
+        },
+        {
+          "va": "00c5ef7c",
+          "word": "4800007c",
+          "instruction": "b 0xc5eff8"
+        },
+        {
+          "va": "00c5ef80",
+          "word": "30976a10",
+          "instruction": "addic r4, r23, 0x6a10"
+        },
+        {
+          "va": "00c5ef84",
+          "word": "63470000",
+          "instruction": "ori r7, r26, 0"
+        },
+        {
+          "va": "00c5ef88",
+          "word": "2c040000",
+          "instruction": "cmpwi r4, 0"
+        },
+        {
+          "va": "00c5ef8c",
+          "word": "41820018",
+          "instruction": "beq 0xc5efa4"
+        },
+        {
+          "va": "00c5ef90",
+          "word": "81176b98",
+          "instruction": "lwz r8, 0x6b98(r23)"
+        },
+        {
+          "va": "00c5ef94",
+          "word": "2c08ffff",
+          "instruction": "cmpwi r8, -1"
+        },
+        {
+          "va": "00c5ef98",
+          "word": "4182000c",
+          "instruction": "beq 0xc5efa4"
+        },
+        {
+          "va": "00c5ef9c",
+          "word": "61070000",
+          "instruction": "ori r7, r8, 0"
+        },
+        {
+          "va": "00c5efa0",
+          "word": "48000058",
+          "instruction": "b 0xc5eff8"
+        },
+        {
+          "va": "00c5efa4",
+          "word": "8119000c",
+          "instruction": "lwz r8, 0xc(r25)"
+        },
+        {
+          "va": "00c5efa8",
+          "word": "2c080000",
+          "instruction": "cmpwi r8, 0"
+        },
+        {
+          "va": "00c5efac",
+          "word": "4081004c",
+          "instruction": "ble 0xc5eff8"
+        },
+        {
+          "va": "00c5efb0",
+          "word": "3c800132",
+          "instruction": "lis r4, 0x132"
+        },
+        {
+          "va": "00c5efb4",
+          "word": "7d0607b4",
+          "instruction": "extsw r6, r8"
+        },
+        {
+          "va": "00c5efb8",
+          "word": "e884cd50",
+          "instruction": "ld r4, -0x32b0(r4)"
+        },
+        {
+          "va": "00c5efbc",
+          "word": "e8630000",
+          "instruction": "ld r3, 0(r3)"
+        },
+        {
+          "va": "00c5efc0",
+          "word": "7c841892",
+          "instruction": "mulhd r4, r4, r3"
+        },
+        {
+          "va": "00c5efc4",
+          "word": "80b90010",
+          "instruction": "lwz r5, 0x10(r25)"
+        },
+        {
+          "va": "00c5efc8",
+          "word": "7c641814",
+          "instruction": "addc r3, r4, r3"
+        },
+        {
+          "va": "00c5efcc",
+          "word": "7ca707b4",
+          "instruction": "extsw r7, r5"
+        },
+        {
+          "va": "00c5efd0",
+          "word": "7c632e74",
+          "instruction": "sradi r3, r3, 5"
+        },
+        {
+          "va": "00c5efd4",
+          "word": "63050000",
+          "instruction": "ori r5, r24, 0"
+        },
+        {
+          "va": "00c5efd8",
+          "word": "78640fe0",
+          "instruction": "rldicl r4, r3, 1, 0x3f"
+        },
+        {
+          "va": "00c5efdc",
+          "word": "7c632014",
+          "instruction": "addc r3, r3, r4"
+        },
+        {
+          "va": "00c5efe0",
+          "word": "80990004",
+          "instruction": "lwz r4, 4(r25)"
+        },
+        {
+          "va": "00c5efe4",
+          "word": "7c633814",
+          "instruction": "addc r3, r3, r7"
+        },
+        {
+          "va": "00c5efe8",
+          "word": "7c8407b4",
+          "instruction": "extsw r4, r4"
+        },
+        {
+          "va": "00c5efec",
+          "word": "7c6333d2",
+          "instruction": "divd r3, r3, r6"
+        },
+        {
+          "va": "00c5eff0",
+          "word": "4801a219",
+          "instruction": "bl 0xc79208"
+        },
+        {
+          "va": "00c5eff4",
+          "word": "60670000",
+          "instruction": "ori r7, r3, 0"
+        },
+        {
+          "va": "00c5eff8",
+          "word": "38800000",
+          "instruction": "li r4, 0"
+        },
+        {
+          "va": "00c5effc",
+          "word": "90e10098",
+          "instruction": "stw r7, 0x98(r1)"
+        },
+        {
+          "va": "00c5f000",
+          "word": "30610070",
+          "instruction": "addic r3, r1, 0x70"
+        },
+        {
+          "va": "00c5f004",
+          "word": "f8810070",
+          "instruction": "std r4, 0x70(r1)"
+        },
+        {
+          "va": "00c5f008",
+          "word": "f8810078",
+          "instruction": "std r4, 0x78(r1)"
+        },
+        {
+          "va": "00c5f00c",
+          "word": "f8810080",
+          "instruction": "std r4, 0x80(r1)"
+        },
+        {
+          "va": "00c5f010",
+          "word": "f8810088",
+          "instruction": "std r4, 0x88(r1)"
+        },
+        {
+          "va": "00c5f014",
+          "word": "f8810090",
+          "instruction": "std r4, 0x90(r1)"
+        },
+        {
+          "va": "00c5f018",
+          "word": "809c0000",
+          "instruction": "lwz r4, 0(r28)"
+        },
+        {
+          "va": "00c5f01c",
+          "word": "a0bf0058",
+          "instruction": "lhz r5, 0x58(r31)"
+        },
+        {
+          "va": "00c5f020",
+          "word": "b0a10070",
+          "instruction": "sth r5, 0x70(r1)"
+        },
+        {
+          "va": "00c5f024",
+          "word": "88840043",
+          "instruction": "lbz r4, 0x43(r4)"
+        },
+        {
+          "va": "00c5f028",
+          "word": "2c040000",
+          "instruction": "cmpwi r4, 0"
+        },
+        {
+          "va": "00c5f02c",
+          "word": "41820014",
+          "instruction": "beq 0xc5f040"
+        },
+        {
+          "va": "00c5f030",
+          "word": "3c80001b",
+          "instruction": "lis r4, 0x1b"
+        },
+        {
+          "va": "00c5f034",
+          "word": "38843a78",
+          "instruction": "addi r4, r4, 0x3a78"
+        },
+        {
+          "va": "00c5f038",
+          "word": "e8840000",
+          "instruction": "ld r4, 0(r4)"
+        },
+        {
+          "va": "00c5f03c",
+          "word": "f8810078",
+          "instruction": "std r4, 0x78(r1)"
+        },
+        {
+          "va": "00c5f040",
+          "word": "30810098",
+          "instruction": "addic r4, r1, 0x98"
+        },
+        {
+          "va": "00c5f044",
+          "word": "30be0044",
+          "instruction": "addic r5, r30, 0x44"
+        },
+        {
+          "va": "00c5f048",
+          "word": "30de0048",
+          "instruction": "addic r6, r30, 0x48"
+        },
+        {
+          "va": "00c5f04c",
+          "word": "90810080",
+          "instruction": "stw r4, 0x80(r1)"
+        },
+        {
+          "va": "00c5f050",
+          "word": "90a10084",
+          "instruction": "stw r5, 0x84(r1)"
+        },
+        {
+          "va": "00c5f054",
+          "word": "63640000",
+          "instruction": "ori r4, r27, 0"
+        },
+        {
+          "va": "00c5f058",
+          "word": "63a50000",
+          "instruction": "ori r5, r29, 0"
+        },
+        {
+          "va": "00c5f05c",
+          "word": "90c1008c",
+          "instruction": "stw r6, 0x8c(r1)"
+        },
+        {
+          "va": "00c5f060",
+          "word": "4bfe1629",
+          "instruction": "bl 0xc40688"
+        },
+        {
+          "va": "00c5f064",
+          "word": "2c030000",
+          "instruction": "cmpwi r3, 0"
+        },
+        {
+          "va": "00c5f068",
+          "word": "41820008",
+          "instruction": "beq 0xc5f070"
+        },
+        {
+          "va": "00c5f06c",
+          "word": "3b400001",
+          "instruction": "li r26, 1"
+        },
+        {
+          "va": "00c5f070",
+          "word": "63430000",
+          "instruction": "ori r3, r26, 0"
+        },
+        {
+          "va": "00c5f074",
+          "word": "382100f0",
+          "instruction": "addi r1, r1, 0xf0"
+        },
+        {
+          "va": "00c5f078",
+          "word": "481399d8",
+          "instruction": "b 0xd98a50"
+        },
+        {
+          "va": "00c5f07c",
+          "word": "60000000",
+          "instruction": "nop"
+        }
+      ]
+    },
+    {
+      "name": "post_constructor_flag_and_owner_key",
+      "start_va": "00c41b68",
+      "stop_va_exclusive": "00c41c20",
+      "file_offset": 12786536,
+      "length": 184,
+      "sha256": "7961130b8855b15476cdf1f097cbd3d7be52a1de4a3c0aac9f88d2555f467170",
+      "instructions": [
+        {
+          "va": "00c41b68",
+          "word": "7c0802a6",
+          "instruction": "mflr r0"
+        },
+        {
+          "va": "00c41b6c",
+          "word": "48156eb9",
+          "instruction": "bl 0xd98a24"
+        },
+        {
+          "va": "00c41b70",
+          "word": "f821ff81",
+          "instruction": "stdu r1, -0x80(r1)"
+        },
+        {
+          "va": "00c41b74",
+          "word": "f8010090",
+          "instruction": "std r0, 0x90(r1)"
+        },
+        {
+          "va": "00c41b78",
+          "word": "60670000",
+          "instruction": "ori r7, r3, 0"
+        },
+        {
+          "va": "00c41b7c",
+          "word": "60830000",
+          "instruction": "ori r3, r4, 0"
+        },
+        {
+          "va": "00c41b80",
+          "word": "60bf0000",
+          "instruction": "ori r31, r5, 0"
+        },
+        {
+          "va": "00c41b84",
+          "word": "38800000",
+          "instruction": "li r4, 0"
+        },
+        {
+          "va": "00c41b88",
+          "word": "80c70008",
+          "instruction": "lwz r6, 8(r7)"
+        },
+        {
+          "va": "00c41b8c",
+          "word": "2c060000",
+          "instruction": "cmpwi r6, 0"
+        },
+        {
+          "va": "00c41b90",
+          "word": "4182000c",
+          "instruction": "beq 0xc41b9c"
+        },
+        {
+          "va": "00c41b94",
+          "word": "7c873014",
+          "instruction": "addc r4, r7, r6"
+        },
+        {
+          "va": "00c41b98",
+          "word": "30840008",
+          "instruction": "addic r4, r4, 8"
+        },
+        {
+          "va": "00c41b9c",
+          "word": "78840020",
+          "instruction": "clrldi r4, r4, 0x20"
+        },
+        {
+          "va": "00c41ba0",
+          "word": "2c040000",
+          "instruction": "cmpwi r4, 0"
+        },
+        {
+          "va": "00c41ba4",
+          "word": "41820074",
+          "instruction": "beq 0xc41c18"
+        },
+        {
+          "va": "00c41ba8",
+          "word": "88a40000",
+          "instruction": "lbz r5, 0(r4)"
+        },
+        {
+          "va": "00c41bac",
+          "word": "7ca50774",
+          "instruction": "extsb r5, r5"
+        },
+        {
+          "va": "00c41bb0",
+          "word": "2c050000",
+          "instruction": "cmpwi r5, 0"
+        },
+        {
+          "va": "00c41bb4",
+          "word": "40820064",
+          "instruction": "bne 0xc41c18"
+        },
+        {
+          "va": "00c41bb8",
+          "word": "38a00001",
+          "instruction": "li r5, 1"
+        },
+        {
+          "va": "00c41bbc",
+          "word": "98bf0010",
+          "instruction": "stb r5, 0x10(r31)"
+        },
+        {
+          "va": "00c41bc0",
+          "word": "88840001",
+          "instruction": "lbz r4, 1(r4)"
+        },
+        {
+          "va": "00c41bc4",
+          "word": "7c840774",
+          "instruction": "extsb r4, r4"
+        },
+        {
+          "va": "00c41bc8",
+          "word": "2c040000",
+          "instruction": "cmpwi r4, 0"
+        },
+        {
+          "va": "00c41bcc",
+          "word": "40820024",
+          "instruction": "bne 0xc41bf0"
+        },
+        {
+          "va": "00c41bd0",
+          "word": "80830000",
+          "instruction": "lwz r4, 0(r3)"
+        },
+        {
+          "va": "00c41bd4",
+          "word": "80840008",
+          "instruction": "lwz r4, 8(r4)"
+        },
+        {
+          "va": "00c41bd8",
+          "word": "80840000",
+          "instruction": "lwz r4, 0(r4)"
+        },
+        {
+          "va": "00c41bdc",
+          "word": "7c8903a6",
+          "instruction": "mtctr r4"
+        },
+        {
+          "va": "00c41be0",
+          "word": "4e9e0421",
+          "instruction": "bdnzctrl"
+        },
+        {
+          "va": "00c41be4",
+          "word": "e8630000",
+          "instruction": "ld r3, 0(r3)"
+        },
+        {
+          "va": "00c41be8",
+          "word": "f87f0008",
+          "instruction": "std r3, 8(r31)"
+        },
+        {
+          "va": "00c41bec",
+          "word": "4800002c",
+          "instruction": "b 0xc41c18"
+        },
+        {
+          "va": "00c41bf0",
+          "word": "3084ffff",
+          "instruction": "addic r4, r4, -1"
+        },
+        {
+          "va": "00c41bf4",
+          "word": "2c040000",
+          "instruction": "cmpwi r4, 0"
+        },
+        {
+          "va": "00c41bf8",
+          "word": "40820020",
+          "instruction": "bne 0xc41c18"
+        },
+        {
+          "va": "00c41bfc",
+          "word": "80830000",
+          "instruction": "lwz r4, 0(r3)"
+        },
+        {
+          "va": "00c41c00",
+          "word": "80840004",
+          "instruction": "lwz r4, 4(r4)"
+        },
+        {
+          "va": "00c41c04",
+          "word": "80840000",
+          "instruction": "lwz r4, 0(r4)"
+        },
+        {
+          "va": "00c41c08",
+          "word": "7c8903a6",
+          "instruction": "mtctr r4"
+        },
+        {
+          "va": "00c41c0c",
+          "word": "4e9e0421",
+          "instruction": "bdnzctrl"
+        },
+        {
+          "va": "00c41c10",
+          "word": "e8630000",
+          "instruction": "ld r3, 0(r3)"
+        },
+        {
+          "va": "00c41c14",
+          "word": "f87f0008",
+          "instruction": "std r3, 8(r31)"
+        },
+        {
+          "va": "00c41c18",
+          "word": "38210080",
+          "instruction": "addi r1, r1, 0x80"
+        },
+        {
+          "va": "00c41c1c",
+          "word": "48156e6c",
+          "instruction": "b 0xd98a88"
+        }
+      ]
+    }
+  ]
+}

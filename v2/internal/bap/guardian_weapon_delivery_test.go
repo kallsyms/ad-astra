@@ -1,14 +1,23 @@
 package bap
 
 import (
+	"bytes"
 	"context"
+	"crypto/sha256"
+	_ "embed"
+	"encoding/hex"
+	"encoding/json"
 	"fmt"
+	"strconv"
 	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
+
+//go:embed testdata/guardian-first-weapon-retail.json
+var guardianFirstWeaponRetailFixture []byte
 
 func TestGuardianWeaponGrantKeepsIdentityAndRetriesPublication(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -42,6 +51,7 @@ func TestGuardianWeaponGrantKeepsIdentityAndRetriesPublication(t *testing.T) {
 	s.crypto = newSessionCryptoFromPlaintext(sessionPlaintext())
 	var fail atomic.Bool
 	fail.Store(true)
+	published := make(chan outboundMessage, 16)
 	go func() {
 		for {
 			select {
@@ -49,6 +59,10 @@ func TestGuardianWeaponGrantKeepsIdentityAndRetriesPublication(t *testing.T) {
 				var err error
 				if fail.Load() {
 					err = fmt.Errorf("injected investment write failure")
+				} else {
+					for _, message := range batch.messages {
+						published <- message
+					}
 				}
 				if batch.done != nil {
 					batch.done <- err
@@ -91,6 +105,11 @@ func TestGuardianWeaponGrantKeepsIdentityAndRetriesPublication(t *testing.T) {
 	if s.selectedCore.Guardian.weaponDeliveryPending || !s.restorationSent["guardian-weapon-granted"] {
 		t.Fatal("successful retry did not acknowledge pickup")
 	}
+	assertGuardianFreshWeaponMatchesRetail(t, ctx, published, weaponKey)
+	stored, err := main.server.Store.ItemByRuntimeKey(ctx, weaponKey)
+	if err != nil || stored.PowerLevel != 5 {
+		t.Fatal("native creation recipe changed the independent stored power", stored.PowerLevel, err)
+	}
 	if err := s.retryGuardianWeapon(ctx, req); err != nil {
 		t.Fatal(err)
 	}
@@ -101,5 +120,53 @@ func TestGuardianWeaponGrantKeepsIdentityAndRetriesPublication(t *testing.T) {
 	showcase, err := main.server.Store.ItemByRuntimeKey(ctx, showcaseKey)
 	if err != nil || showcase.RawBAPKind != 0x88ad || showcase.PublicHash != 0xe7fb8eef {
 		t.Fatal("grant changed unrelated showcase item", err)
+	}
+}
+
+func assertGuardianFreshWeaponMatchesRetail(t *testing.T, ctx context.Context, published <-chan outboundMessage, weaponKey string) {
+	t.Helper()
+	// Hardware 20260528-235922 frame1202: complete 80801732 first acquisition.
+	// The fixture also supplies the historical metadata; pin its independent
+	// bytes so changing a template cannot silently change this expected recipe.
+	var fixture struct {
+		BodyHex string `json:"body_hex"`
+	}
+	if err := json.Unmarshal(guardianFirstWeaponRetailFixture, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	body, err := hex.DecodeString(fixture.BodyHex)
+	if err != nil || fmt.Sprintf("%x", sha256.Sum256(body)) != "4c48a2e11bbf90560bfe5b6c24ae33eabd309b3cf5f1eff1853da2aae4abcc3a" {
+		t.Fatal("independent retail first-weapon body changed")
+	}
+	expected, err := DecodeRuntimeItemState(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key, err := strconv.ParseUint(weaponKey, 16, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	expected.Key = key
+	for {
+		select {
+		case message := <-published:
+			if message.msgID != 0x7b {
+				continue
+			}
+			list, err := ParseResourceListPayload(message.payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			actual, ok := findResourceChild(list, runtimeItemChildToken, key)
+			if !ok {
+				continue
+			}
+			if !bytes.Equal(actual.Body, BuildRuntimeItemState(expected)) {
+				t.Fatal("fresh grant differs from the complete retail item after identity normalization")
+			}
+			return
+		case <-ctx.Done():
+			t.Fatal("no successful fresh weapon publication", ctx.Err())
+		}
 	}
 }

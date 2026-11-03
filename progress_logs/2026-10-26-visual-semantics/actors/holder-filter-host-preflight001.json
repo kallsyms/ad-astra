@@ -1,0 +1,92 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "case": "actual exported writer shapes control/null/restore/cleanup",
+      "passed": true,
+      "events": [
+        [
+          "fresh-positive-qualified"
+        ],
+        [
+          "capture-original",
+          "capture",
+          null
+        ],
+        [
+          "A-reference-control",
+          "publish",
+          false
+        ],
+        [
+          "B-null-filter",
+          "publish",
+          true
+        ],
+        [
+          "C-reference-restored",
+          "publish",
+          false
+        ],
+        [
+          "cleanup-authored-original",
+          "restore",
+          null
+        ]
+      ]
+    },
+    {
+      "case": "uncertain write no resend",
+      "passed": true,
+      "events": [
+        [
+          "fresh-positive-qualified"
+        ],
+        [
+          "capture-original",
+          "capture",
+          null
+        ],
+        [
+          "A-reference-control",
+          "publish",
+          false
+        ],
+        [
+          "B-null-filter",
+          "publish",
+          true
+        ]
+      ]
+    },
+    {
+      "case": "native cache original/null mapping and held padding",
+      "passed": true
+    },
+    {
+      "case": "Targets change refuses with raw cache",
+      "passed": true
+    },
+    {
+      "case": "Unknown04 change refuses with raw cache",
+      "passed": true
+    },
+    {
+      "case": "foreign reference refuses with raw cache",
+      "passed": true
+    },
+    {
+      "case": "dirty byte domain refuses with raw cache",
+      "passed": true
+    },
+    {
+      "case": "allowed reference-copy pending marker is not source identity",
+      "passed": true
+    }
+  ],
+  "actual_writer_fixture": "holder-filter-actual-api-json001.json",
+  "writer_fixture_sha256": "1186d8f1a12e4d158ee8ecb9b91f99cb93233b7f66fe84f1746ec667eb2f20ae",
+  "host_sha256": "3d581f3409246196e923dd4f65e0e1e16bf3b100bb683be72d047369a002be4c",
+  "reader_sha256": "ccac8e80739d9a7c4ac42ca94cbf07977d3056bb3b2511b852b46a36401ad2bb",
+  "limits": "Pure actual-receipt sequence replay and explicitly synthetic native memory cases; no live native/visual acceptance."
+}

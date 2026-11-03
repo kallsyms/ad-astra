@@ -1,0 +1,59 @@
+section= va=0x10230 range=0x5bade8:0x5baed0
+0x005bade8: 7c0802a6  mflr r0
+0x005badec: 487ddc31  bl 0xd98a1c
+0x005badf0: f821ff01  stdu r1, -0x100(r1)
+0x005badf4: f8010110  std r0, 0x110(r1)
+0x005badf8: 609e0000  ori r30, r4, 0
+0x005badfc: 38a00000  li r5, 0
+0x005bae00: 60bf0000  ori r31, r5, 0
+0x005bae04: c03e0084  lfs f1, 0x84(r30)
+0x005bae08: 888300bc  lbz r4, 0xbc(r3)
+0x005bae0c: c0430010  lfs f2, 0x10(r3)
+0x005bae10: 7c840774  extsb r4, r4
+0x005bae14: fc820800  fcmpu cr1, f2, f1
+0x005bae18: 3084ffff  addic r4, r4, -1
+0x005bae1c: 7c860034  cntlzw r6, r4
+0x005bae20: 54c6dffe  rlwinm r6, r6, 0x1b, 0x1f, 0x1f
+0x005bae24: 40850008  ble cr1, 0x5bae2c
+0x005bae28: 38a00001  li r5, 1
+0x005bae2c: 7c062800  cmpw r6, r5
+0x005bae30: 41820244  beq 0x5bb074
+0x005bae34: 33a30110  addic r29, r3, 0x110
+0x005bae38: 40850124  ble cr1, 0x5baf5c
+0x005bae3c: 38800001  li r4, 1
+0x005bae40: 80a300dc  lwz r5, 0xdc(r3)
+0x005bae44: 988300bc  stb r4, 0xbc(r3)
+0x005bae48: 30850001  addic r4, r5, 1
+0x005bae4c: 2c040000  cmpwi r4, 0
+0x005bae50: 41820064  beq 0x5baeb4
+0x005bae54: 3cc00189  lis r6, 0x189
+0x005bae58: 7ca46e70  srawi r4, r5, 0xd
+0x005bae5c: 54a504fe  clrlwi r5, r5, 0x13
+0x005bae60: 548774be  srwi r7, r4, 0x12
+0x005bae64: 80c66d50  lwz r6, 0x6d50(r6)
+0x005bae68: 60e703ff  ori r7, r7, 0x3ff
+0x005bae6c: 7ce42038  and r4, r7, r4
+0x005bae70: 54843032  slwi r4, r4, 6
+0x005bae74: 80c60000  lwz r6, 0(r6)
+0x005bae78: 806300e0  lwz r3, 0xe0(r3)
+0x005bae7c: 7c862014  addc r4, r6, r4
+0x005bae80: 78840020  clrldi r4, r4, 0x20
+0x005bae84: 80c40030  lwz r6, 0x30(r4)
+0x005bae88: 7ca531d6  mullw r5, r5, r6
+0x005bae8c: 80c40010  lwz r6, 0x10(r4)
+0x005bae90: 80840034  lwz r4, 0x34(r4)
+0x005bae94: 7ca62814  addc r5, r6, r5
+0x005bae98: 78a60020  clrldi r6, r5, 0x20
+0x005bae9c: 80c60008  lwz r6, 8(r6)
+0x005baea0: 7cc42038  and r4, r6, r4
+0x005baea4: 7c842810  subfc r4, r4, r5
+0x005baea8: 7c641814  addc r3, r4, r3
+0x005baeac: 78630020  clrldi r3, r3, 0x20
+0x005baeb0: 4bc3764d  bl 0x1f24fc
+0x005baeb4: 887e00c0  lbz r3, 0xc0(r30)
+0x005baeb8: 2c030000  cmpwi r3, 0
+0x005baebc: 418201b8  beq 0x5bb074
+0x005baec0: 38800003  li r4, 3
+0x005baec4: 3061007c  addic r3, r1, 0x7c
+0x005baec8: 93e10078  stw r31, 0x78(r1)
+0x005baecc: 7c8903a6  mtctr r4

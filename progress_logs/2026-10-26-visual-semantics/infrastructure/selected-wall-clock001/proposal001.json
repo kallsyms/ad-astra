@@ -1,0 +1,140 @@
+{
+  "id": "selected-wall-clock-source-contract001",
+  "status": "proposed-source-only",
+  "source_id": "sym_818923a282628423f89b3805",
+  "symbol": "SelectedActivityDelta.WallTime",
+  "owner_pointer": "presentation/inventory.json#/fields/126",
+  "proposed_classification": "supporting-state",
+  "source_contract_status": "qualified_selected_resource_wall_clock_snapshot",
+  "proposed_dynamic_status": "not_run unchanged",
+  "scope": "Retain WallTime as the selected-resource server wall-clock snapshot. Exact current producer samples Unix seconds, truncates them to uint32 and zero-extends to the optionalu64 scalar in selected80801714 field14. Independent original retail periodic snapshots correspond to packet Unix seconds, and a native selected-resource reader copies that exact scalar into its local model. This is a source/transport snapshot naming role, not a visible clock result.",
+  "current_source_chain": [
+    "Registry.sessionResourceClocks(at) constructs Unix:uint32(at.Unix()); fallback resourceClockDelta uses exactly the same conversion.",
+    "resourceClockDelta assigns WallTime:resourcePointer(uint64(ticks.Unix)). It also supplies independent ActivityTimes.UnixTime; equality of origin is not equality of native consumers.",
+    "SelectedActivityDelta.Marshal field14 writes outer presence, nested scalar presence+64 raw bits, and absent ancillary timestamp metadata. Nil omits the field.",
+    "selectedSessionResourceMessages wraps this body as parentInvestment/type4, selected tokeneb4b8439 and owned character key; ownedResourceMessages preserves ordinary resource sequence/serialization. sendResourceClock uses ordinary enqueue."
+  ],
+  "native_contract": {
+    "schemas": "80801743 wrapper\u219280801714 field14 at+6a00\u219280801724 optionalu64+0; optional ancillary80801982 at+8 is separate.",
+    "reader": "00489674 calls002aee1c; returned resource pointer also supplies activity selector+29a0 and flag+29b8. With selector!=-1 and the flag clear,004896a4 loadsu64+6a00 and004896b0 stores it to local model+3d0.",
+    "not_qualified": "No unit/epoch conversion occurs in this raw copy. The client epoch reconstruction, subsequent local-model arithmetic and final recipient were not established by this bounded audit."
+  },
+  "retained_originals": [
+    {
+      "frame_order": 403,
+      "capture_unix_timestamp": 1780038057.296214,
+      "capture_whole_second": 1780038057,
+      "resource_parent_type": 4,
+      "resource_parent_key": "4000000007bad13f",
+      "token": "eb4b8439",
+      "child_key": "200000000ef35ec8",
+      "whole_packet_bytes": 22712,
+      "whole_packet_sha256": "525288587663ff17d7520771bd18e58dcc0a346b3b7b22a39b6db9d3ad07b62a",
+      "selected_body_bytes": 20416,
+      "selected_body_sha256": "193098268ce19eb0fa207ef01852721697f461f5cc4e5fb2b394e4c3bc71faa2",
+      "complete_decoded_body_bits": 163324,
+      "zero_padding_bits": 4,
+      "field14_raw_u64": 1780037492,
+      "separate_metadata": [
+        {
+          "offset": "0",
+          "present": true,
+          "value": 32767
+        },
+        {
+          "offset": "4",
+          "present": true,
+          "value": 2147483647
+        }
+      ],
+      "equals_capture_whole_second": false
+    },
+    {
+      "frame_order": 441,
+      "capture_unix_timestamp": 1780038064.668548,
+      "capture_whole_second": 1780038064,
+      "resource_parent_type": 4,
+      "resource_parent_key": "4000000007bad13f",
+      "token": "eb4b8439",
+      "child_key": "200000000ef35ec8",
+      "whole_packet_bytes": 89,
+      "whole_packet_sha256": "e49c409bbf97daaea6bcd3ba31ded69221194e41ba636518920c18955597a7b4",
+      "selected_body_bytes": 48,
+      "selected_body_sha256": "699b80b0838262e5a8e3c107f194dabd080ad7be41adc51347d9f3f0c8ae5572",
+      "complete_decoded_body_bits": 381,
+      "zero_padding_bits": 3,
+      "field14_raw_u64": 1780038064,
+      "separate_metadata": null,
+      "equals_capture_whole_second": true
+    },
+    {
+      "frame_order": 520,
+      "capture_unix_timestamp": 1780038070.10208,
+      "capture_whole_second": 1780038070,
+      "resource_parent_type": 4,
+      "resource_parent_key": "4000000007bad13f",
+      "token": "eb4b8439",
+      "child_key": "200000000ef35ec8",
+      "whole_packet_bytes": 89,
+      "whole_packet_sha256": "ffc6f0379a6c049ea26badb191e749febc460efc627b6ad542dd42e0c3248a26",
+      "selected_body_bytes": 48,
+      "selected_body_sha256": "0de2d3611ec8f11ba50587f5c10aa45208167387f7d9f99083ea06262b964b5b",
+      "complete_decoded_body_bits": 381,
+      "zero_padding_bits": 3,
+      "field14_raw_u64": 1780038070,
+      "separate_metadata": null,
+      "equals_capture_whole_second": true
+    }
+  ],
+  "initial_snapshot_limit": "Frame403 contains1780037492, older than receipt1780038057.296214. Frames441/520 contain1780038064/1780038070, equal to floor(packet Unix timestamp). Do not convert correspondence into universal receipt-time equality.",
+  "naming_recommendation": "Keep WallTime for the independently known server wall-clock sample. Document the current uint32 source limit and separate unknown client reconstruction/application. No offset-neutral rename is justified for the server-source name.",
+  "limits": [
+    "Source-only protocol snapshot contract; no new visual acceptance, runtime or field intervention.",
+    "No client-recovered epoch/units arithmetic, renderer, daylight, Results TIME, countdown, global time or other clock inheritance.",
+    "Retained retail timing correspondence is not proof that every initial/cached timestamp equals capture time. Initial403 explicitly differs.",
+    "Only the u64 leaf is bound. Ancillary signed16/signed32 timestamp metadata, its sentinel values and semantics are excluded.",
+    "Current producer is bounded by uint32 Unix seconds before u64 transport; no unrestrictedu64 epoch-domain guarantee.",
+    "Exact native reader source is conditional; no proof that a particular current private frame exercised that native call or loaded a visible widget.",
+    "No global non-use or absence of downstream effects. Source-defined naming role does not establish those effects.",
+    "Fixed source/case IDs and original not_run status held; no expansion, experiment count or master rebuild."
+  ],
+  "current_source_pins": [
+    {
+      "path": "internal/bapwire/resource_lifecycle.go",
+      "bytes": 12314,
+      "sha256": "d349bddeeded4d78e85bbe17560dc704589723f6caf4bcc7694e1082f7a0ec18"
+    },
+    {
+      "path": "v2/internal/bap/activity_resource_state.go",
+      "bytes": 16670,
+      "sha256": "db8c01fa5a3832fca8f7fd0d558931f58662fd8a28e3b1641d50ebb457e99976"
+    },
+    {
+      "path": "v2/internal/bap/server.go",
+      "bytes": 74608,
+      "sha256": "019bbd0b1ddeb9973014dedc38fd9f79a6f173f52ae0e67a0d3f39ab443fb8f5"
+    },
+    {
+      "path": "v2/internal/bap/resource_lifecycle.go",
+      "bytes": 4438,
+      "sha256": "d394014588dcc152e9e6fd33f6483a92780f8f4fad31cf00999b9aadc2046ca5"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/selected-wall-clock001/decode_wall_clock001.py",
+      "bytes": 5793,
+      "sha256": "88a46dbd821c3390779094ec2b58231d609337b6dbaf802e790ab5632f257c0b"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/selected-wall-clock001/native-and-retained001.json",
+      "bytes": 6143,
+      "sha256": "35fc130925d3b44611d46c2ab9c285c9bd2e6d62fa532f11652c4b796d9f23d7"
+    }
+  ],
+  "prior_boundary": "environment/incoming-availability-review.jsonl:5 and environment/retained-target-proposals-005.json retain the exact same occurrence and forbid clock-domain inheritance; no reverse alias or new ENV source ID.",
+  "validation": "Executed independent pristine-native-descriptor full decode of all three selected bodies and zero padding; no Go or unchanged-code suite rerun.",
+  "production_source_changed": false,
+  "owner_or_ledger_changed": false,
+  "runtime": false
+}

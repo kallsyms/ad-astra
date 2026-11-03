@@ -1,0 +1,245 @@
+{
+  "created_utc": "2026-10-27T23:52:36.142151+00:00",
+  "proposal_file": "infrastructure/retained-target-proposals-005.jsonl",
+  "proposal_sha256": "523972d16d61040449079936a404a97a97436d3e9d99564e7ff971dac7525765",
+  "counts": {
+    "exact_case_ids": 51,
+    "source_or_content_routing_rows_no_extra_native_field": 33,
+    "retained_native_index_or_slot_values": 18,
+    "slot_values_with_exact_scoped_existing_witness": 4,
+    "slot_values_without_scoped_witness_here": 12,
+    "named_native_stat_values_pending": 2,
+    "decision_groups": 6
+  },
+  "decision_groups": {
+    "BucketHash": {
+      "role": "public_content_bucket_identity_routing_to_native_layout",
+      "zero_additional_native_field": true,
+      "trace": [
+        "BucketHashes maps23 public content hashes to source names; import BucketName selects DB bucket and InventoryLayout. characterReferenceBucket/InventoryLayout supplies native reference interval. Public hashes are not extra native enum words in equipment/reference serialization.",
+        "Keep native layout Index/Start/Capacity/Shared, item kind/key/count/order/flags and equipped-slot meanings separate. Content catalogue entries are separately indexed; temporary disabled/FIFO metadata is not an equipped slot or a visual pass."
+      ],
+      "source_evidence": [
+        "v2/internal/investment/api_items.go:14-17,86-120",
+        "v2/internal/investment/import_buckets.go:9-34",
+        "v2/internal/db/import.go:180-235",
+        "v2/internal/db/import_references.go:78-137,161-170"
+      ],
+      "children": [
+        "equipment::sym_65b7b8086ea9a72a4980462a",
+        "equipment::sym_b94a3c5359a82f3c31a8e88a",
+        "equipment::sym_45f8a409029ba3f56e7fc857",
+        "equipment::sym_9a6cf153835cce0bb9c3a8f2"
+      ]
+    },
+    "BucketAlias": {
+      "role": "explicit_source_bucket_spelling_normalization",
+      "zero_additional_native_field": true,
+      "trace": [
+        "BucketHash explicitly maps materials\u2192material, consumables\u2192consumable and class_ability\u2192subclass. This is not global string equivalence.",
+        "characterReferenceBucket normalizes class_ability to subclass inventory; APIMutate additionally requires the known subclass definition before active equip normalization. rosterEquipmentSlots has no second class_ability slot. Preserve actual inventory/equipment child fields."
+      ],
+      "source_evidence": [
+        "v2/internal/investment/api_items.go:103-115",
+        "v2/internal/db/import_references.go:161-170",
+        "v2/internal/db/api.go:75-97",
+        "v2/internal/bap/roster_equipment.go:10-18"
+      ],
+      "children": [
+        "equipment::sym_65b7b8086ea9a72a4980462a"
+      ]
+    },
+    "VaultBucket": {
+      "role": "public_content_vault_category_to_shared_reference_interval",
+      "zero_additional_native_field": true,
+      "trace": [
+        "VaultBuckets lists three public content hashes. VaultBucketHash routes three weapon buckets, six armor buckets and the default general group to distinct InventoryLayout entries.",
+        "DB capacity/import and buildStoredAccountReferences use Start/Capacity for native shared references; category names/hashes are not a transmitted three-value vault enum. Existing Primary/Chest count1 native actions do not verify General or all content/bucket contexts."
+      ],
+      "source_evidence": [
+        "v2/internal/investment/import_buckets.go:36-59",
+        "v2/internal/db/api.go:120-139",
+        "v2/internal/db/import_references.go:139-158",
+        "v2/internal/bap/import_account.go:15-46"
+      ],
+      "children": [
+        "equipment::sym_b94a3c5359a82f3c31a8e88a",
+        "equipment::sym_45f8a409029ba3f56e7fc857",
+        "equipment::sym_9a6cf153835cce0bb9c3a8f2"
+      ]
+    },
+    "ClassType.itemEligibility": {
+      "role": "item_class_predicate_domain_not_extra_native_item_class_word",
+      "zero_additional_native_field": true,
+      "trace": [
+        "itemEquipEligibility compares APIItemDefinition.ClassType with ClassAny or the actual parsed playable class; rejection is a public API/server gate. equipmentRecord writes key/kind/pattern/arrangement/dyes, not this item restriction integer.",
+        "ClassAny3 is item eligibility only; ParseClass and character import admit playable0..2. The same source constants may feed separately inventoried native identity paths; no character-Class/widget witness transfers to this policy. Keep the actual predicate/installed item-definition selector; no per-class eligibility pass."
+      ],
+      "source_evidence": [
+        "v2/internal/investment/character.go:3-13,65-73",
+        "v2/internal/db/equip_eligibility.go:79-85",
+        "v2/internal/db/import.go:41,108",
+        "v2/internal/bap/equipment_record.go:17-53"
+      ],
+      "children": [
+        "equipment::sym_26260a865f5aed9bc0ca78d4"
+      ]
+    },
+    "EquippedSlot": {
+      "role": "distinct_named_native_equipment_array_position",
+      "zero_additional_native_field": false,
+      "trace": [
+        "rosterEquipmentSlots explicitly maps16named positions0..15 in the20record native808045d9/8080183c vector. writeRosterEquipment uses exactly owned/equipped items and independent key-zero vehicle defaults. buildGameplayEquipmentBody uses the same map for its separate World vector.",
+        "Source forwarding across vectors does not prove preview/world sensitivity or every slot/gear asset. Four exact existing enum source-ID witnesses are attached below;12other named values remain pending. No unnamed16..19 expansion or general field promotion."
+      ],
+      "source_evidence": [
+        "v2/internal/bap/roster_equipment.go:10-64",
+        "v2/internal/bap/equipment_projection.go:186-240",
+        "v2/internal/bap/equipment_record.go:10-66"
+      ],
+      "children": [
+        "equipment::sym_41ea5fcad9374958d6da491a"
+      ]
+    },
+    "NativeStat.Index": {
+      "role": "distinct_installed_native_stat_index_value_retained",
+      "zero_additional_native_field": false,
+      "trace": [
+        "Installed80a5e209 stat table records bind0\u21922391494160 Light/STAT_LIGHT and11\u2192368428387 Attack/STAT_DAMAGE through actual native indexed lookup. BaseWeaponStats omits0 per-weapon and replaces11 with saved PowerLevel.",
+        "projectStoredWorldMetadata separately emits aggregate Character.Light at character-stat0 and signed8-index/signed32-value weapon vectors. Installed labels/source/cache do not prove visible effects. Aggregate Light, per-weapon Light, mixed-origin DBPower, raw Attack, creation/quality tooltip and actual damage remain separate. Current Attack runtime is not preempted."
+      ],
+      "source_evidence": [
+        "v2/internal/investment/weapon_stats.go:8-12,40-54",
+        "v2/internal/bap/stored_metadata.go:115-125,154-188",
+        "progress_logs/2026-10-26-visual-semantics/equipment/re-world-stats-001/source-review.json",
+        "progress_logs/2026-10-26-visual-semantics/equipment/re-world-stats-001/root-source-review.json"
+      ],
+      "children": [
+        "equipment::sym_59512c22bbdc830d1c547b71",
+        "equipment::sym_36ee15f22b9b20ae7093b56e",
+        "equipment::sym_740f0587d487b8f58b0bee47"
+      ]
+    }
+  },
+  "case_ids": [
+    "equipment::eqenum_61c508a4862d6f46b042",
+    "equipment::eqenum_4d96345c3b45a4743be7",
+    "equipment::eqenum_fc118de589daf76f21e2",
+    "equipment::eqenum_95ab141d7d97b8ceb400",
+    "equipment::eqenum_3eabedc925589cae6b2c",
+    "equipment::eqenum_fc8b40545dfa32ef120b",
+    "equipment::eqenum_72d93e9d14f77c923c5a",
+    "equipment::eqenum_aec555d22084f84bfd51",
+    "equipment::eqenum_175d8a8288a67f552cdf",
+    "equipment::eqenum_fe7dd9794f7f1f4ced32",
+    "equipment::eqenum_3ea2a45b673c5d6e29b8",
+    "equipment::eqenum_79ceff7cad5066faa8e2",
+    "equipment::eqenum_70e354dedc302c5dd216",
+    "equipment::eqenum_650e930533582854b721",
+    "equipment::eqenum_4cf2b7d9bcea3ec481cc",
+    "equipment::eqenum_56451ab49acb160eb7c8",
+    "equipment::eqenum_2fdb7eba56054955a4d2",
+    "equipment::eqenum_00ddcb0d9ca107343153",
+    "equipment::eqenum_ee87899c85bb9d7b2319",
+    "equipment::eqenum_a8917471e7ba742bc5c9",
+    "equipment::eqenum_119c6e608e9bb750ffbd",
+    "equipment::eqenum_666b0d7b9a7a67e48303",
+    "equipment::eqenum_46f0e73d504d1f3769e0",
+    "equipment::eqenum_12d68ff8b22adc2d4d8e",
+    "equipment::eqenum_5c6fabd7b6084d7e3da2",
+    "equipment::eqenum_a90553acd7cab6d9239f",
+    "equipment::eqenum_4cb8215578244eda339a",
+    "equipment::eqenum_fbcb7debdffb6d2df2cc",
+    "equipment::eqenum_01fc634d987d560bf905",
+    "equipment::eqenum_c9e7dd495b3b96d54ca1",
+    "equipment::eqenum_f2cd9898570c7ae18679",
+    "equipment::eqenum_78e55b4ac89bea2d68ab",
+    "equipment::eqenum_94a6b5b5a3f6921a0af1",
+    "equipment::eqenum_a340e8e041bf2abe9ca0",
+    "equipment::eqenum_ae9b9a705c7da284b489",
+    "equipment::eqenum_a902370a3f4311ee57ab",
+    "equipment::eqenum_817f1f2a30a3dd4bb870",
+    "equipment::eqenum_5f4c4fb94540edb301c4",
+    "equipment::eqenum_aad14494768e0dcb61a7",
+    "equipment::eqenum_122dd0b739de1b3908b5",
+    "equipment::eqenum_9b77f6d56c45c5b61f06",
+    "equipment::eqenum_a3eb43057f797fae69d3",
+    "equipment::eqenum_22d1d033242500237066",
+    "equipment::eqenum_210facc7c928577a1bfa",
+    "equipment::eqenum_301a5f3ef62bb1f0fb04",
+    "equipment::eqenum_6cc12171b93a5c77fb37",
+    "equipment::eqenum_5510e2d8f2d9c9ef5d06",
+    "equipment::eqenum_8aeff5e682f112de940d",
+    "equipment::eqenum_720ef03abccaa1b439f0",
+    "equipment::eqenum_81ef41f318df386b9656",
+    "equipment::eqenum_73f50b69d5bb2f5ff013"
+  ],
+  "source_files": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/re-world-stats-001/root-source-review.json",
+      "sha256": "6a9e9ad83e79fbf06ab610530a0e9f4f79d2c12f6ffd31654befa526641e5488"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/equipment/re-world-stats-001/source-review.json",
+      "sha256": "23d6f09b4f39a07c5c0479a4d499168adf303e9fd39e32d78eb40198749bd8f5"
+    },
+    {
+      "path": "v2/internal/bap/equipment_projection.go",
+      "sha256": "96f7f8b0d5409d727e844e5754eae9340a0946f192b2d3b4aaf15b8b47deb988"
+    },
+    {
+      "path": "v2/internal/bap/equipment_record.go",
+      "sha256": "e0d92f5f031e3d01b0a671e54c5b505bfb2c8b0f918194cea5fd8d123c8cea3e"
+    },
+    {
+      "path": "v2/internal/bap/import_account.go",
+      "sha256": "dbde591b94c83f14f71f0483f96c2028a1731005915a12ef0b64f1f23c01eac8"
+    },
+    {
+      "path": "v2/internal/bap/roster_equipment.go",
+      "sha256": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506"
+    },
+    {
+      "path": "v2/internal/bap/stored_metadata.go",
+      "sha256": "4c8e6a4cc78f82ef0452ede52db6384d174d7264ba465fb3d8ed89068a0c0dd1"
+    },
+    {
+      "path": "v2/internal/db/api.go",
+      "sha256": "c318c5d4a252a542e38376502d02e9f7500b21028886be7657ad1d442f87f131"
+    },
+    {
+      "path": "v2/internal/db/equip_eligibility.go",
+      "sha256": "4d5baf039e25a29ca4d5b7efd2a6b574d16afcbcb5e3437584c29e4aba10744f"
+    },
+    {
+      "path": "v2/internal/db/import.go",
+      "sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab"
+    },
+    {
+      "path": "v2/internal/db/import_references.go",
+      "sha256": "ee8882d5d87463f03c3ce34beaf7537ac1ea908f59df40e1bce744b53b2223a4"
+    },
+    {
+      "path": "v2/internal/investment/api_items.go",
+      "sha256": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1"
+    },
+    {
+      "path": "v2/internal/investment/character.go",
+      "sha256": "0da1860e93ccb8ead2055f71d921f6676467c8b27242ca52638f74a33aff4444"
+    },
+    {
+      "path": "v2/internal/investment/import_buckets.go",
+      "sha256": "cdd337396b16580a1960558267d6556db2edd370b9ba11089605c1ebb05e2ace"
+    },
+    {
+      "path": "v2/internal/investment/weapon_stats.go",
+      "sha256": "372bf9a0e1696806cdc7c5523390d05de324274635775cb6b8b43c248c7e4fcb"
+    }
+  ],
+  "limits": [
+    "Only exact source/content routing relationships have zero additional native field accounting; classifications/statuses unchanged.",
+    "All16native equipment slots and2named stat indices remain explicit. Four scoped slot witnesses do not cover other positions, gear assets or preview/World consumers.",
+    "Public content hashes are separate from named-field completeness and native layout/slot ordinals.",
+    "No aliases inferred from shared names/types/equal values; supporting native child IDs are not aliases."
+  ]
+}

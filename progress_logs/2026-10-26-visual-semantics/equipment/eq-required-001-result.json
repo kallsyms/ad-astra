@@ -1,0 +1,203 @@
+{
+  "case_id": "equipment.native.item.required_level",
+  "experiment_id": "eq-required-001",
+  "result": "verified_qualified_causal",
+  "semantic_cases": [
+    {
+      "id": "equipment.native.item.required_level",
+      "source_ids": [
+        "sym_71b9b6cf2797df663e359f62"
+      ],
+      "claim": "Only equip-required level changed. At characterLevel2,RequiresLevel3 is red and native Equip action absent;Cross leaves DB unchanged. Existing API EquipItem rejects character level too low. Restore1 re-enables Equip;real nativeCross succeeds.",
+      "result": "qualified_causal",
+      "limit": "Same native Khvostov context and listed values only;no global stat formula/domain,damage scaling,rarity or import-alias claim"
+    }
+  ],
+  "source_ids": [
+    "sym_71b9b6cf2797df663e359f62"
+  ],
+  "source_symbol": "investment.TalentState.RequiredLevel",
+  "controlled_values_A_B_A2": [
+    1,
+    3,
+    1
+  ],
+  "native_attack_A_B_A2": [
+    5,
+    5,
+    5
+  ],
+  "wire": "signed32 biased0x80000000 at80801732.2.1",
+  "definition": {
+    "key": "60000019d4579372",
+    "raw_kind": 36366,
+    "public_hash": 481987224,
+    "name": "KHVOSTOV 7G-02",
+    "container_during_scalar_contrast": "backpack"
+  },
+  "character": {
+    "id": "titan-light8",
+    "level": 2,
+    "light": 1
+  },
+  "source_digest": "c3faedefcc58f0a0f5ae0cef5f372ff08af4d67a7598bc02b76adf0d3bbd1659",
+  "runtime_sha256": "fe2b034f1315a1bb62523b91cf4f9fd8d81fdee1e04b03eca78029840087a12a",
+  "private_binary_sha256": "f40c003a0daf440e32fcbfad958cab11d549bf76e6755e0f4b7ddf81a8fc0333",
+  "fixture_manifest_sha256": "b37fcc24182d4d3cd984de5eac0ca5e7fb66abd5b125e9358d6a403a9fa2566f",
+  "assists": [
+    "Requested unquotedRendererNull parsed YAMLnull;effective backendCubeb remained fixed across A/B;no disabled-audio/audible/recovery-cause claim"
+  ],
+  "input_changes": [
+    {
+      "path": "/requiredLevel",
+      "before": 1,
+      "after": 3
+    }
+  ],
+  "native_baseline": {
+    "frame_order": 165,
+    "context": 74,
+    "frame_ts": 1793065251.7117853,
+    "parent_type": 4,
+    "parent_key": "4000000007bad13f",
+    "sequence": 65,
+    "flags": 0,
+    "token": "0eb6ac38",
+    "key": "60000019d4579372",
+    "body_sha256": "4c48a2e11bbf90560bfe5b6c24ae33eabd309b3cf5f1eff1853da2aae4abcc3a",
+    "bits_consumed": 1238,
+    "body_bits": 1240,
+    "levels": {
+      "base": 1,
+      "required": 1,
+      "quality": 0
+    }
+  },
+  "native_publications": [
+    {
+      "frame_order": 169,
+      "context": 76,
+      "frame_ts": 1793065254.2121477,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 66,
+      "flags": 0,
+      "token": "0eb6ac38",
+      "key": "60000019d4579372",
+      "body_sha256": "83a2d65ec43634dbf1a1a1ecccf67ac31d8dfa5436f66114524057a48c362d31",
+      "bits_consumed": 1238,
+      "body_bits": 1240,
+      "levels": {
+        "base": 1,
+        "required": 3,
+        "quality": 0
+      },
+      "case_id": "eq-required-001-publish-B",
+      "encoded_changes_from_previous": [
+        {
+          "path": "/2/1",
+          "before": 2147483649,
+          "after": 2147483651
+        }
+      ]
+    },
+    {
+      "frame_order": 195,
+      "context": 87,
+      "frame_ts": 1793065312.7127407,
+      "parent_type": 4,
+      "parent_key": "4000000007bad13f",
+      "sequence": 67,
+      "flags": 0,
+      "token": "0eb6ac38",
+      "key": "60000019d4579372",
+      "body_sha256": "4c48a2e11bbf90560bfe5b6c24ae33eabd309b3cf5f1eff1853da2aae4abcc3a",
+      "bits_consumed": 1238,
+      "body_bits": 1240,
+      "levels": {
+        "base": 1,
+        "required": 1,
+        "quality": 0
+      },
+      "case_id": "eq-required-001-restore-A2",
+      "encoded_changes_from_previous": [
+        {
+          "path": "/2/1",
+          "before": 2147483651,
+          "after": 2147483649
+        }
+      ]
+    }
+  ],
+  "complete_investment_A_equals_A2": true,
+  "screenshots": [
+    {
+      "path": "client/75-quality-A2-restored.png",
+      "sha256": "d43ee4dcc287d5a02413202666b56537fa785ee3074ff72380bb293dc56b8f5a"
+    },
+    {
+      "path": "client/77-required-B-hover.png",
+      "sha256": "37cb182246e944b7c637495f440da1d9b3c27820c73a9b54c0828e3683863f95"
+    },
+    {
+      "path": "client/78-required-B-after-Cross.png",
+      "sha256": "b5216e3413ee9069fb5187b662bda08a1e92c9d11c39629ef773ca754dd1e416"
+    },
+    {
+      "path": "client/79-required-A2-restored.png",
+      "sha256": "97c3bc283deed22899cc34d2f06365c8c73a7995dfb869c43d8c7b32e473eb10"
+    }
+  ],
+  "evidence": "cases/eq-required-001/scalar-evidence.json",
+  "limits": [
+    "DisplayedAttack is a client-derived output,not equality with base/quality/storedPower",
+    "No damage/ammo firing claim;Magazine25 is visible definition/UI association only",
+    "All unrelated field/enum values remain pending",
+    "Appearance is clean in this current restart but no graphics-fix cause inferred"
+  ],
+  "behavior": {
+    "blocked_native_Cross_0_12s_DB_unchanged": true,
+    "API_rejection_DB_unchanged": true,
+    "native_equip_requests_while_required3": [],
+    "API_error": "character level is too low for this item",
+    "API_db_committed": false,
+    "API_publication_completed": false,
+    "API_receipt_status": "publication_error_state_may_be_uncertain",
+    "API_status_limit": "framework conservatively labels nonnil-result errors uncertain;flagsfalse and independent consistent snapshots show this guard rejection made no DB mutation",
+    "positive_native_requests_after_restore": [
+      {
+        "kind": "bap_frame",
+        "direction": "client_to_server",
+        "frame_kind": 1,
+        "id": 10,
+        "context": 131,
+        "payload_hex": "019360000019d457937200",
+        "frame_ts": 1793065521.8055804,
+        "frame_order": 286,
+        "conn_index": 0,
+        "frame_offset": 286
+      }
+    ],
+    "positive_equipped_primary": [
+      {
+        "character_id": "titan-light8",
+        "bucket": "primary",
+        "item_id": "60000019d4579372",
+        "created_at": "2026-10-26T23:51:46.610866144Z",
+        "updated_at": "2026-10-27T01:45:21.806185421Z"
+      }
+    ]
+  },
+  "frozen_trace": {
+    "path": "cases/eq-scalar-bundle-001/decrypted_bap.jsonl",
+    "sha256": "828de5bfdfbf3c16da8508abcf6e843febf2341c43dd3cc55305a356b1e2b003",
+    "bytes": 473636
+  },
+  "historical_assistance_labels_before_dated_correction": [
+    "Audio.RendererNull heldfixed;no audio claim",
+    "private typed scalar prepare/publish/restore;not earned item progression"
+  ],
+  "provenance_addenda": [
+    "audio-provenance-correction-2026-10-26.json"
+  ]
+}

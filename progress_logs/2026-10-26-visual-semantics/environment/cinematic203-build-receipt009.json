@@ -1,0 +1,61 @@
+{
+  "status": "offline source/check/native-proof/build passed;runtime not-run",
+  "source_base_manifest": "5c8f46943dca718b1cf15c5f64c350ab27526015f6bde6a0dd4cf486826b7bcc",
+  "source_final_manifest": "93ebc486af7421e613215bddd5f42290e7f0e0a564e96f48dd5c73d0e68dfa82",
+  "source_files": 3503,
+  "source_unchanged": true,
+  "source_root": "epyc2:/tmp/d1-visual-semantics-20261026/environment-cinematic203-source",
+  "full_evidence": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/cinematic203-build008-inputs",
+  "independent_review": "identity/cinematic203-final008-independent-review001.json",
+  "independent_review_sha256": "683eb483c22375f60bdc11390b70ac4dced8e882297439cd11cbe53f02e017b9",
+  "focused": {
+    "pass_events": 27,
+    "top_level": 9
+  },
+  "unchanged_HeroReturn": {
+    "pass_events": 6
+  },
+  "native": {
+    "schema": "8080254d",
+    "record_bits": 297,
+    "control_identical": true,
+    "terminal_changes": [
+      "Phase2\u21923",
+      "Unknown08true\u2192false"
+    ],
+    "changed_bits": [
+      65,
+      66
+    ]
+  },
+  "binary": {
+    "binary": "/home/nickgregory/d1-visual-semantics-20261026/environment/bin/d1-v2-server-environment-cinematic203-v008",
+    "binary_bytes": 162676981,
+    "binary_sha256": "584128583f624c6c86bc191182412de6d2794aedca49bb82e43ebc49aefc47f8"
+  },
+  "receipts": [
+    {
+      "path": "cinematic203-source-copy008.json",
+      "sha256": "c6d6bb89a78ed8cba9ced0227c4fa89c312bec00d73b142c8ba0bbf56bcac00a"
+    },
+    {
+      "path": "cinematic203-apply-receipt008.json",
+      "sha256": "fdb97f119de839da59228b3170682a683b3da731e0e0054013fbf16dc00aa764"
+    },
+    {
+      "path": "cinematic203-checks009.json",
+      "sha256": "9e51961a574131d4610cc5f834324e8c1843ef83109220b28e2a5c815a477420"
+    },
+    {
+      "path": "cinematic203-pristine-proof009.json",
+      "sha256": "580306c255c97d531b2d948c3af8e07d769582ee72a8a76f2275301b8a896db4"
+    },
+    {
+      "path": "cinematic203-build009.json",
+      "sha256": "a822f2ed11a06a6000cbdb931838db88cee15698df38f8a05d546dc5548a2dbc"
+    }
+  ],
+  "history": "Initial focused008 had one overbroad registry-contention test failure; only that test body changed for009 to target actual validateMissionPublication rather than earlier ordinary frame preparation. Full serving008 source unchanged. Initial logs/source retained.",
+  "slot": "2CPU/-p2 slot released to infrastructure",
+  "runtime_gate": "No native-reader/setup preflight yet; no boot/profile/DB/control changes. Actor0043950B window respected. No semantic result or canonical/ledger promotion."
+}

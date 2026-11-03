@@ -1,0 +1,61 @@
+{
+  "id": "root-world-member-ready-source001",
+  "source_id": "sym_969f9ff1da102cd7533dcbc5",
+  "case_id": "environment::ENV.FIELD.bubbleMember.Ready",
+  "owner_row": 66,
+  "proposal_kind": "exact-native-consumer-source-contract",
+  "proposed_classification": "lane",
+  "proposed_runtime_status": "not-run",
+  "name_assessment": "Ready is consistent with requested-world availability/local fallback permission. Keep the name; this is not a player readiness or already-rendered-avatar flag.",
+  "prior_accepted_source_role": "root-scope-adjudications.jsonl infra-source-assoc004-sym_969f9ff1da102cd7533dcbc5 establishes the Go stage3/4 and Current-member producer. This proposal adds the actual native requested-member consumer without changing that scope.",
+  "native_contract": [
+    "Native member80800c6f has nested80800e4a at+08; its required Boolean at+11 is the Go Ready bit. Requested-member cache outer+490 therefore carries it at+4a9.",
+    "00351df0 updates that full0xd8 cache only from a received membership row matching outer requested Index+138 and the selected group-generation byte at outer+1d0.",
+    "00354acc first requires0071aba4=false and outer+81=0. Controller status5 uses a separate fallback before testing Ready. At00354bf0, Ready=true calls00340930(2), clears scheduler flag08 and schedules flag20.",
+    "Ready=false is not a universal prohibition: Owner2 has a timed fallback; controller status0 has another path; statuses2/3 can schedule flag40; both20 and40 can reach003542cc subject to earlier scheduler latches.",
+    "003542cc conditionally configures native domain1/bank1: inactive slot, external mode not8/10, and primary internal state6 are distinct prerequisites. No equivalence to BAP Peer.Role or C15 State is claimed.",
+    "The additional bounded00340d50 predicate returns signed input>=4. Therefore status1, Owner!=2 and Ready=false leave this particular fallback scheduler waiting rather than scheduling20/40; status1 with Ready=true takes20. The status value has no recovered symbolic label here."
+  ],
+  "existing_runtime_limit": "Queen20 normal/reset wire histories differ in the target Ready bit and world-service outcome, but did not bracket outer+81,0071aba4/controller status or actual scheduling/creation execution. They are not a controlled Ready causal witness. Existing root248 reset/control acceptance is distinct.",
+  "minimum_sensitive_contrast": {
+    "status": "conditional plan only; no GPU lease, private publisher, reader or runtime requested by this source artifact",
+    "natural_boundary": "A normal requested-world acquisition, before the requested world has been created. Reuse an existing authorized fixture/acquisition path and queued whole-membership writer rather than reset an already-rendered scene.",
+    "before_any_treatment": [
+      "Bracket actual requested member Index/group-generation/Owner/Ready and full source membership identity.",
+      "Require0071aba4=false, outer+81=0, phase+89<7, completion latch+80=0, controller status1, Owner!=2, flag08 active and no earlier scheduler latch/20/40.",
+      "Bracket mapped primary state6, inactive target native domain1/bank1, external mode not8/10, with pointer/allocation/count guards and actual ordinary feedback. Refuse if these conditions are absent; do not manufacture them."
+    ],
+    "comparison": "Under that qualified waiting context, publish only the requested member Ready false\u2192true with all membership identities, generations and companions held. Require whole-written receipt, exact applied+4a9, actual20 scheduling/normal descriptor or scene creation, continued normal feedback and visible load/owned-avatar progression. A separate matched ordinary acquisition provides the positive control; do not claim a within-lifetime reversal after world creation.",
+    "limits": "If the controller naturally takes status5, Owner2 timed fallback or flag40, this proposed contrast is insensitive and must not be presented as a Ready effect. No blind false/true trial or extra boot solely to find this context."
+  },
+  "owner_integration_if_accepted": {
+    "only_row": "ENV.FIELD.bubbleMember.Ready",
+    "add": "exact native requested-world availability/fallback source contract and evidence; preserve prior producer contract",
+    "hold": [
+      "historical AST/source ID",
+      "field/type/codec/Boolean values",
+      "lane classification",
+      "runtime not-run and actionable visual obligation",
+      "all siblings, counts and enum claims"
+    ]
+  },
+  "new_experiments": 0,
+  "production_changes": false,
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/world-member-ready001/native-verification002.json",
+      "bytes": 2427,
+      "sha256": "6e882d1a4ffccc904fc504bd67c8e386c0855fa5c6ef2ab50bea7168496ba835"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/world-member-ready001/verify-source001.py",
+      "bytes": 5541,
+      "sha256": "41ab31493a1247952d658d45558720a2779838a830af99dbf639520155f1f3d0"
+    },
+    {
+      "path": "v2/internal/bap/bubble.go",
+      "bytes": 17669,
+      "sha256": "8864fc6930870db71e3e856569c237d50a9e4aed831161d4b6eece3bcf1ea6a5"
+    }
+  ]
+}

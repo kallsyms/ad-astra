@@ -1,0 +1,76 @@
+{
+  "current_string_pair": {
+    "container_sha256": "3515f61ec568bd9a17c6f62257e74bf5c2f3ea99fc1c6d1450ef7627107e0e5b",
+    "english_sha256": "749970ebe43457afd5b779042aa5ffbd4e9df4a1df98f1ede7d064c2aecad580",
+    "count": 320
+  },
+  "definition_sha256": "f1fd664a62157517a98d480fabaf40b26ea1e27211a9a746ad9957d0ab5093c3",
+  "selected_rows": [
+    {
+      "slot": 4,
+      "label_hash": "8f6f8162",
+      "text": "Precision Kill Ratio",
+      "format": 4,
+      "group": 1,
+      "raw_offset": 688,
+      "raw_hex": "8f6f8162811c9dc5811c9dc504010500811c9dc5"
+    },
+    {
+      "slot": 10,
+      "label_hash": "d0c749b3",
+      "text": "Primary Weapon Kills",
+      "format": 0,
+      "group": 1,
+      "raw_offset": 808,
+      "raw_hex": "d0c749b3811c9dc5811c9dc500010500811c9dc5"
+    },
+    {
+      "slot": 11,
+      "label_hash": "3ae1f134",
+      "text": "Primary Weapon Kill Ratio",
+      "format": 4,
+      "group": 255,
+      "raw_offset": 828,
+      "raw_hex": "3ae1f134811c9dc5811c9dc504ff0500811c9dc5"
+    }
+  ],
+  "basic_columns": {
+    "config_count": 1,
+    "key": "811c9dc5",
+    "stat_indices": [
+      0,
+      18,
+      22
+    ],
+    "raw_hex": "811c9dc500000003001216000000000000000000000000000000000000000000"
+  },
+  "id": "statistic11-installed-source424",
+  "provenance": {
+    "native_snapshot": {
+      "host": "epyc2",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-primary-002/probe/definition-A-ready.json",
+      "bytes": 8512,
+      "sha256": "6fcde124f19f3351d6df4676e22c1606df43693f50952259ee963676b18cd3ea"
+    },
+    "definition": {
+      "host": "epyc2",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/P05-summary-recipient-source003/definitions/80aa3d87_ref-8080099c_type-10_subtype-00.bin",
+      "sha256": "f1fd664a62157517a98d480fabaf40b26ea1e27211a9a746ad9957d0ab5093c3"
+    },
+    "strings": "P15-selected-configuration-source001.json::text pins the same1360B container3515f61e\u2026e0e5b and16240B English749970eb\u2026d580. Both actual byte hashes rechecked before decode_bank; no stale314-string bank used.",
+    "decoder": "tools/client_error_catalog.py::decode_bank;320 exact hash/string combinations."
+  },
+  "native_package_limit": "All12 header words and23 known descriptor rows equal the retained native snapshot. Config bodies were not sampled live; current config selection remains the prior P22 source/packet/visible inference, not a full resource/revision identity claim.",
+  "native_snapshot_comparison": {
+    "all12_header_words_equal": true,
+    "all23_descriptor_known_fields_equal": true,
+    "fields_per_row": [
+      "label_hash",
+      "alternate_hash",
+      "auxiliary_hash",
+      "format_raw",
+      "group_raw"
+    ],
+    "limits": "Snapshot omits descriptor trailing bytes; no whole20-byte row/revision identity claim."
+  }
+}

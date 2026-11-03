@@ -1,0 +1,46 @@
+package main
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+
+	"github.com/kallsyms/ad-astra/v2/internal/bap"
+)
+
+// One-off compatibility witness: identical literal legacy JSON exercises the
+// actual old/new package codecs without mirroring renamed Go identifiers.
+func main() {
+	inputs := []string{
+		`{}`,
+		`{"Epoch":255,"Phase":-1,"Counter":-2147483648,"GoalPhase":-1,"Goal":{"Unknown00":255,"Index":-1,"Hash":4294967295}}`,
+		`{"Epoch":3,"Phase":4,"Counter":2147483647,"GoalPhase":2,"Goal":{"Unknown00":1,"Index":16,"Hash":2166136261}}`,
+		`{"Epoch":3,"Phase":2,"Counter":9000,"GoalPhase":0,"Goal":{"Unknown00":1,"Index":0,"Hash":2166136261}}`,
+	}
+	for _, input := range inputs {
+		var value bap.MembershipLoadState
+		if err := json.Unmarshal([]byte(input), &value); err != nil {
+			panic(err)
+		}
+		wire := value.Marshal()
+		parsed, err := bap.ParseMembershipLoadState(wire)
+		if err != nil {
+			panic(err)
+		}
+		legacyJSON, err := json.Marshal(parsed)
+		if err != nil {
+			panic(err)
+		}
+		row := struct {
+			Input      string          `json:"input"`
+			Wire       string          `json:"wire_hex"`
+			Reencoded  string          `json:"reencoded_hex"`
+			LegacyJSON json.RawMessage `json:"legacy_json"`
+		}{input, hex.EncodeToString(wire), hex.EncodeToString(parsed.Marshal()), legacyJSON}
+		encoded, err := json.Marshal(row)
+		if err != nil {
+			panic(err)
+		}
+		fmt.Println(string(encoded))
+	}
+}

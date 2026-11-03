@@ -1,0 +1,46 @@
+{
+  "id": "environment.actor_axis_argv004_independent_review001",
+  "created_utc": "2026-10-29T11:16:12.542462+00:00",
+  "status": "CLEAR narrow axis token-joining source/tool correction; no field result",
+  "source_files": {
+    "environment/ownerteam-corridor-pulses003.py.txt": "229037a4d5eefb1cb2a9638069ebafe6d1de5b8f1215faba820366d5cf81000b",
+    "actors/ownerteam_corridor_pulses_actor004.py": "9b34f47c497bc6807fe5c3be55ad15c27ad1e5618b7a49599ddb27147cc0d81b",
+    "actors/capture-filter-axis-argv004.diff": "b9f85fd7675cd8e506ba07100a80c116b4ca0425973a90e5d408f9f1abd596af",
+    "actors/run_moon_ownerteam_continuation003.py": "695cbd7cc933dd661184779a70a9cf0b0e4d14019ebaf9a0aa6f04cb593239ff",
+    "actors/run_moon_ownerteam_continuation004.py": "cceeccb2eee81cb0c3cf8c225b90ff5c86b90d15828f412a721ea99554da4d26",
+    "environment/ownerteam-corridor-pulses003-test.py.txt": "94bcf70064fcbb9e810447e1d89f0bffc9adc5da2444fb66efc9632951a60412"
+  },
+  "delta": "Actor pulse004 is byte-identical to original ENV003 except joining x/y option and same computed repr with equals. No formula, numeric value, timing, neutral/finally ordering, geometry, owner or physics guard changes. Callback004 makes the same axis join plus only003-to004 receipt/output namespaces.",
+  "runtime_proof": {
+    "runtime": "Python3.10.12 from exact cached image e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+    "helper_sha256": "0ef804451985ddab58be4d691ea3b61445161706192a96f77de1a514a5816d1e",
+    "five_existing_ordering_refusal_controls": "PASS unchanged original test source bound to actor004; no new harness",
+    "parser_cases": 14,
+    "cases": "Both axes: normal-.65, actualnegative exponent, small positive/negative exponents, fixed\u00b1.12 and0; explicit lx/ly/rx/ry128 ttl1500 neutral also passes.",
+    "full_actual003_argv": "Original split fails2; joined same actual x/y repr preserves exact float.hex and duration.18.",
+    "x_hex": "-0x1.0c327593afeddp-16",
+    "y_hex": "-0x1.4ccccccb1c87dp-1",
+    "proofs": {
+      "ownerteam-axis-runtime-check001.json": "a89e5859a946a88c1129806871799a21d852af59ed7291988ffb7c30e4d06e4b",
+      "ownerteam-axis-actual003-runtime-check002.json": "fa14f619ffc4b76e29e93db044712d1f65468966b127afa74732fd8ae57109fd"
+    },
+    "actual_fixture": "ownerteam-actual003-axis-argv-fixture001.json",
+    "actual_fixture_sha256": "509384bc66d235dcb63b663f9234ec10f6eb5ed577f9dcf765fc698510af81db"
+  },
+  "wrapper_scan": {
+    "scope": [
+      "ENV continuation004",
+      "ENV observer003",
+      "active actor continuation004",
+      "closed historical ENV001/002 only for same argv pattern"
+    ],
+    "finding": "Shared ENV continuation/observer construct no controller argv. Active actor look axes now joined. Historical fixed decimal-.3/\u00b1.12 split forms parse in actual runtime, but historical files remain unchanged; no additional computed split float axis remains in reviewed active wrappers."
+  },
+  "provenance_correction": "Earlier ENV parser check used localPython3.14.4 despite matching helper bytes, and did not exercise runtime3.10 argparse behavior. Actor011 explicitly retains a separate failed cross-platform libm bit-equality expectation; this proof preserves actual recorded repr, not cross-platform recomputation.",
+  "offline_precheck_refusal": "First exact-fixture check used an incorrect expected fixture hash and correctly refused before parser execution. Both remote initial stdout/stderr are retained; check002 uses actual fixture509384bc...81db and passes. No original or helper source changed.",
+  "limits": [
+    "No RPCS3/game/profile/controller/server actions; only read-only same-image network-none/no-GPU parser container.",
+    "No serving/protocol/build change, field pass, status/ledger/master edit, runtime ownership or numeric/timing-domain claim.",
+    "New outer healthy-preservation branch is outside this narrow review; actor/parent owns that branch and any runtime decision."
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "status": "Captured predicates match; original probe count accessor was invalid before begin",
+  "target_command": 7094,
+  "index_packets": [
+    {
+      "command": 7090,
+      "raw": "18000000",
+      "first": 0,
+      "count": 25
+    },
+    {
+      "command": 7091,
+      "raw": "ff000019",
+      "first": 25,
+      "count": 256
+    },
+    {
+      "command": 7092,
+      "raw": "ff000119",
+      "first": 281,
+      "count": 256
+    },
+    {
+      "command": 7093,
+      "raw": "b7000219",
+      "first": 537,
+      "count": 184
+    }
+  ],
+  "predicates": [
+    {
+      "predicate": "shader raw address masked to31bits",
+      "actual": 232169921,
+      "expected": 232169921,
+      "matches": true
+    },
+    {
+      "predicate": "index_array_address decoded low29bits",
+      "actual": 95045966,
+      "expected": 95045966,
+      "matches": true
+    },
+    {
+      "predicate": "index DMA raw",
+      "actual": 16,
+      "expected": 16,
+      "matches": true
+    },
+    {
+      "predicate": "input mask raw",
+      "actual": 16653,
+      "expected": 16653,
+      "matches": true
+    },
+    {
+      "predicate": "attribute0 format raw",
+      "actual": 3094,
+      "expected": 3094,
+      "matches": true
+    },
+    {
+      "predicate": "attribute2 format raw",
+      "actual": 4118,
+      "expected": 4118,
+      "matches": true
+    },
+    {
+      "predicate": "attribute3 format raw",
+      "actual": 4164,
+      "expected": 4164,
+      "matches": true
+    },
+    {
+      "predicate": "attribute8 format raw",
+      "actual": 3137,
+      "expected": 3137,
+      "matches": true
+    },
+    {
+      "predicate": "attribute14 format raw",
+      "actual": 4161,
+      "expected": 4161,
+      "matches": true
+    },
+    {
+      "predicate": "restart enable raw",
+      "actual": 1,
+      "expected": 1,
+      "matches": true
+    },
+    {
+      "predicate": "restart index raw",
+      "actual": 65535,
+      "expected": 65535,
+      "matches": true
+    },
+    {
+      "predicate": "current draw primitive before end",
+      "actual": 6,
+      "expected": 6,
+      "matches": true
+    },
+    {
+      "predicate": "merged range first",
+      "actual": 0,
+      "expected": 0,
+      "matches": true
+    },
+    {
+      "predicate": "merged range count",
+      "actual": 721,
+      "expected": 721,
+      "matches": true
+    },
+    {
+      "predicate": "merged range pass_count",
+      "actual": 1,
+      "expected": 1,
+      "matches": true
+    },
+    {
+      "predicate": "color-a DMA FRAME_BUFFER",
+      "actual": 4276944896,
+      "expected": 4276944896,
+      "matches": true
+    },
+    {
+      "predicate": "color-a local base+offset",
+      "actual": 3465412608,
+      "expected": 3465412608,
+      "matches": true
+    },
+    {
+      "predicate": "color-b DMA FRAME_BUFFER",
+      "actual": 4276944896,
+      "expected": 4276944896,
+      "matches": true
+    },
+    {
+      "predicate": "color-b local base+offset",
+      "actual": 3454074880,
+      "expected": 3454074880,
+      "matches": true
+    },
+    {
+      "predicate": "depth DMA FRAME_BUFFER",
+      "actual": 4276944896,
+      "expected": 4276944896,
+      "matches": true
+    },
+    {
+      "predicate": "depth local base+offset",
+      "actual": 3477078016,
+      "expected": 3477078016,
+      "matches": true
+    },
+    {
+      "predicate": "clip width",
+      "actual": 1024,
+      "expected": 1024,
+      "matches": true
+    },
+    {
+      "predicate": "clip height",
+      "actual": 624,
+      "expected": 624,
+      "matches": true
+    },
+    {
+      "predicate": "surface targets A+B raw",
+      "actual": 19,
+      "expected": 19,
+      "matches": true
+    },
+    {
+      "predicate": "decoded fragment location",
+      "actual": 0,
+      "expected": 0,
+      "matches": true
+    },
+    {
+      "predicate": "decoded fragment offset",
+      "actual": 232169920,
+      "expected": 232169920,
+      "matches": true
+    }
+  ],
+  "all_captured_predicates_match": true,
+  "runtime014_failure": {
+    "fatal": "Verification failed in draw_call.hpp:302 draw_clause::get_range",
+    "reason": "compile() sets current_range_index=~0u. get_elements_count calls get_range. The probe ran before the existing VKGSRender::end draw_call.begin at base line1346.",
+    "correction": "Inspect a deep local clause copy after copy.begin; cache count/first/pass values. Do not alter the renderer's original begin/draw sequence."
+  },
+  "unmeasured": [
+    "Actual Vulkan image/surface handles, native formats, extent and sample count were not observed.",
+    "Clip registers and transformed RSX addresses do not prove the allocated Vulkan image extent.",
+    "The unarmed displayed replay was black; no original-frame equivalence is established."
+  ],
+  "source": {
+    "parser_sha256": "0f69308b6736fb5e443c58a596ec950e7f16ed519cbc687d8e079b281b975506",
+    "packet_reconstructor_sha256": "50985b4516c3568b3d5d39f2d22c37c9e6a507ca8379195e0640f3f00908f586",
+    "capture": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/hair-rsx001/capture.rrc.gz",
+    "command_count": 47592,
+    "native_base": "/tmp/d1-visual-semantics-20261026/rpcn34/source"
+  }
+}

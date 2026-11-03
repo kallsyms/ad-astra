@@ -1,0 +1,126 @@
+{
+  "id": "joining-player-npid-name-provenance002",
+  "created_utc": "2026-10-31T23:06:05.254073+00:00",
+  "scope": "Root-approved narrow compatibility-preserving field-name correction. Source-only network identity role; no display-name visual result, runtime trial or frozen universe expansion.",
+  "source_proof": {
+    "path": "infrastructure/joining-player-npid-source-proposal001.json",
+    "sha256": "9bb19226c09255dabbddb60a52f8d44359fd7e2d86339f0f0214c4a242122317"
+  },
+  "frozen_census": {
+    "declarations": 8599,
+    "source_id": "sym_40036386047c73553fd44832",
+    "canonical_case": "presentation::JoiningPlayer.Name",
+    "historical_symbol": "JoiningPlayer.Name",
+    "current_symbol": "JoiningPlayer.NPID",
+    "file": "internal/worldwire/connection.go",
+    "legacy_JSON_key": "Name",
+    "new_source_IDs": 0
+  },
+  "source_changes": [
+    {
+      "path": "internal/worldwire/connection.go",
+      "sha256": "eecc38d42af554fc30cbc731102da052aed335b528576d09bd3f9b3b8710acff"
+    },
+    {
+      "path": "internal/worldwire/control.go",
+      "sha256": "c3ace0fdebddb748c078aecbd5fa32a2c1b363906808319ac2eadee2992d3f89"
+    },
+    {
+      "path": "internal/worldwire/joining_player_test.go",
+      "sha256": "1d82c3b85bd0be310aed56d4c49d46f708a9970116550573e2a1890299b1390e"
+    }
+  ],
+  "compatibility": "One [36]byte field with json:\"Name\". Native raw288-bit position and bit ordering stay identical. No second field, copied historical receipts or private raw identity values.",
+  "validation": {
+    "command": [
+      "/usr/bin/go",
+      "test",
+      "-json",
+      "-count=1",
+      "-p",
+      "2",
+      "./internal/worldwire",
+      "./internal/bitstream"
+    ],
+    "source_root": "/tmp/d1-joining-player-npid001/source",
+    "source_files": 12,
+    "source_manifest_sha256": "2d53ba08a657a0280348dfb45acf9d7a2836606575bc9815a61262883ee74a84",
+    "returncode": 0,
+    "seconds": 0.438,
+    "GOMAXPROCS": 2,
+    "tests_passed": 13,
+    "packages_passed": [
+      "github.com/kallsyms/ad-astra/internal/worldwire",
+      "github.com/kallsyms/ad-astra/internal/bitstream"
+    ],
+    "test_log_sha256": "31ebfa95b300fd322b3e6c5251733ebebd82ff88215647f965c0084ee26a5554",
+    "focused_identity_tests": [
+      "TestJoiningPlayerLegacyJSONIdentity",
+      "TestJoiningPlayerNativeIdentityFixture"
+    ]
+  },
+  "current_package_dependency_manifest": [
+    {
+      "path": "go.mod",
+      "bytes": 2829,
+      "sha256": "2df60de3dadefac2c91812ae0fe37e63fcce1f30748bd2deef61134cc18d6e7b"
+    },
+    {
+      "path": "go.sum",
+      "bytes": 25264,
+      "sha256": "4bc38a42eaa95319e1ef2bb337a2361768b50bd71d882be5cafe17c910aede69"
+    },
+    {
+      "path": "internal/worldwire/channel.go",
+      "bytes": 10215,
+      "sha256": "d3a5134672aaeba4f931bd482ef091d1e612f3196ae773db0692164fd1e5a675"
+    },
+    {
+      "path": "internal/worldwire/connection.go",
+      "bytes": 5101,
+      "sha256": "eecc38d42af554fc30cbc731102da052aed335b528576d09bd3f9b3b8710acff"
+    },
+    {
+      "path": "internal/worldwire/control.go",
+      "bytes": 12102,
+      "sha256": "c3ace0fdebddb748c078aecbd5fa32a2c1b363906808319ac2eadee2992d3f89"
+    },
+    {
+      "path": "internal/worldwire/control_test.go",
+      "bytes": 3800,
+      "sha256": "4f513e3751cd00e248da5e494d6d2b3be6850310e93905d5099fe9418460e518"
+    },
+    {
+      "path": "internal/worldwire/joining_player_test.go",
+      "bytes": 2616,
+      "sha256": "1d82c3b85bd0be310aed56d4c49d46f708a9970116550573e2a1890299b1390e"
+    },
+    {
+      "path": "internal/worldwire/peer_record.go",
+      "bytes": 2143,
+      "sha256": "5345280d76d89ce888a29e87dcced5bb0fa07b30f890c0a667d341a113184246"
+    },
+    {
+      "path": "internal/worldwire/probe.go",
+      "bytes": 4829,
+      "sha256": "a4871bf32d26b9ca16945190e99b752ada01785f86e4ce63eef08f7000a32207"
+    },
+    {
+      "path": "internal/bitstream/bits.go",
+      "bytes": 472,
+      "sha256": "91d974722c3a0604c64024d15304976ddfe45cbeaca33d3cf2cf8dd42e26e3f2"
+    },
+    {
+      "path": "internal/bitstream/schema.go",
+      "bytes": 2931,
+      "sha256": "b85c1236fcbc7847676a8df0cc2cccda97bdb6f0ceb21a697c16d012271ccec3"
+    },
+    {
+      "path": "internal/bitstream/schema_test.go",
+      "bytes": 1064,
+      "sha256": "ee652337ce97dbb902824f3d75befaa044e298d86702a2b96f751ce00bfdcbc1"
+    }
+  ],
+  "dependency_scope": "All exact current Go files of worldwire/bitstream plus go.mod/go.sum (12 files/73366B) verified identical on EPYC; these packages import no other local packages. Not a whole-tree or full-CI pass.",
+  "source_reader_scope": "Native identity codec and sceNpUtilCmpNpIdInOrder import binding only. Does not bind account/contact/Director display text, UI sorting or every same-size buffer."
+}

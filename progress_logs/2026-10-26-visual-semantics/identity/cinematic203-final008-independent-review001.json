@@ -1,0 +1,38 @@
+{
+  "date": "2026-10-28",
+  "status": "final narrow source review clear; no remaining material finding",
+  "previous_reviews": [
+    "cinematic203-plan006-independent-review001.json",
+    "cinematic203-plan007-independent-review001.json"
+  ],
+  "reviewed_delta": {
+    "publisher_diff": "../environment/cinematic203-stop-publisher-007-to-008.diff",
+    "publisher_diff_sha256": "d2f82d899f2df3a643cdb3aff96afd914bef5f647c3909a49a430af67a25c7cf",
+    "entry_diff": "../environment/cinematic203-diagnostic-entry-007-to-008.diff",
+    "entry_diff_sha256": "692e87990dd0a5ba086b325f176425d7e4105ddf7dbf7170262353205a22e5f1",
+    "publisher_sha256": "42abed482c0f7fd58151f68227c46f3ef7984eb24fe88a73610b055c59610eaf",
+    "entry_sha256": "2c59440060fd6c746cdda8cc4a4e3d36d29985883dff1be97a7fa446093007e0",
+    "corrected009_test_sha256": "caf4509949679d87b0e0f443a373270ba6b94e69985b87c377fef40f71e4e0c2",
+    "source_manifest_sha256": "93ebc486af7421e613215bddd5f42290e7f0e0a564e96f48dd5c73d0e68dfa82"
+  },
+  "resolution": [
+    "The private one-main helper uses Registry.mu.TryRLock and returns a hard scope error on contention. While holding that lock it reads only the registry map, immutable role/source/mode fields and atomic closed flags; it never takes a session lock. Thus the Session.mu-held final guard no longer waits for Registry.mu.",
+    "The helper preserves the exact sole live known-local main requirement. Entry uses the same helper. The serving diff adds no production locking/authentication change and leaves the accepted live-activity claim binding and per-publication permit cancellation intact.",
+    "Corrected test009 queues the ordinary control publication, holds Registry.Lock and calls actual validateMissionPublication, which itself holds Session.mu and is the final validator invoked by writeMessages. It bounds refusal to one second and returns the error through the original batch.done; private scope blocks without a transport write.",
+    "The initial008 full-writeMessages contention test could block in legitimate earlier frame preparation outside Session.mu. That failure is preserved as test-placement history. Corrected009 targets the lock boundary under review; it is not described as executing all frame-preparation/transport code while Registry.Lock is held. Separate positive/failure tests use the ordinary queued writer path."
+  ],
+  "existing_check_review": {
+    "evidence": "cinematic203-final008-source-checks001.json",
+    "evidence_sha256": "35b8c8898aff87bf54cdeae12ca9a8d291184a4301d5c9bb2bcb6084f3cac681",
+    "qualification": "Independently rehashed the two actual serving files and corrected actual test file against the3503-path manifest, and verified original check/log hashes and package pass events. No full baseline rehash or new test execution by this reviewer.",
+    "focused": "Existing focused009: exit0,27 pass events including9 top-level tests, zero fail events. Includes current entry/departure, full typed writer, drift/arrays, partial failure, both timeout cases and final-validator contention.",
+    "unchanged": "Existing unchanged-hero-return009: exit0,6 top-level pass events, zero fail events. Includes normal admission/owned retirement and failed-retirement whole-receipt behavior.",
+    "toolchain": "ENV recorded Go1.26.3,GOMAXPROCS2,-p2; both check commands use count1. No build/runtime in that check receipt."
+  },
+  "limits": {
+    "auth_mode": "Root-approved isolated local-auth diagnostic fixture; no strict RPCN mapping prerequisite or authentication claim added.",
+    "semantics": "Original combined Phase/Unknown08, synthetic203 entry, source-only native mapping and visual stop/drain limits remain. This code review adds no visual acceptance or earned-completion result.",
+    "remaining_work": "Actual native-output proof, build/deployment and runtime readiness remain the owner's separately tracked gates. This review does not claim they occurred.",
+    "reviewer_actions": "Read-only source/log inspection and identity review sidecars only. No build, test execution, runtime, source/owner/root status edit or shared lease."
+  }
+}

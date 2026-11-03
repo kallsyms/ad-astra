@@ -1,0 +1,53 @@
+{
+  "table_count": 58,
+  "paths": {
+    "source": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/holder-targets001/runtime001/fixture/source.sqlite",
+      "sha256": "380c4073acf966154d2d75dba9fe03954526415df6143dc7d362aca8ba3ef0ab"
+    },
+    "prepared": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/holder-targets001/runtime001/fixture/actor-volume-inside001.sqlite",
+      "sha256": "72e4c80c1852012e2cc026eb1684955c991c841e2ecc07a98d4ca67dc2609fb3"
+    },
+    "settled_before": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/holder-targets001/runtime001/evidence/case001/DB-settled-before.sqlite",
+      "sha256": "98f1ba56ebfc7a2249cbfaa733d6e31f46b5d7d39584a56b5e600205b4cbf36b"
+    },
+    "final": {
+      "path": "/home/nickgregory/d1-visual-semantics-20261026/equipment/holder-targets001/runtime001/evidence/case001/DB-final.sqlite",
+      "sha256": "36d5ea78098ce6141179961c93894ba595520eefeacd25384a914b7744f399aa"
+    }
+  },
+  "measured_changed_tables": [
+    "activity_sessions",
+    "game_event_receipts",
+    "game_events",
+    "game_instances"
+  ],
+  "pre_measurement_admission_changed_tables": [
+    "account_preferences",
+    "accounts",
+    "activity_awards",
+    "activity_checkpoints",
+    "activity_sessions",
+    "game_event_receipts",
+    "game_events",
+    "game_instances",
+    "login_session_keys",
+    "login_sessions",
+    "resource_sequences"
+  ],
+  "held_tables": [
+    "items",
+    "item_talent_state",
+    "character_equipment",
+    "reward_progressions",
+    "accounts",
+    "characters",
+    "account_offers"
+  ],
+  "all_schemas_equal": true,
+  "integrity": "ok",
+  "foreign_key_issues": 0,
+  "limit": "Prepared source and settled measured baseline distinguished; ordinary admission and session/sequence rows are not claimed byte-equal."
+}

@@ -1,0 +1,57 @@
+{
+  "programs": [],
+  "stream_groups": [],
+  "streams": [
+    {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "r_frame_rate": "30/1"
+    }
+  ],
+  "format": {
+    "duration": "50.000000",
+    "size": "10187772"
+  },
+  "video_private_relative": "environment/spawn-slice019/runtime-B3/evidence/client/ordinary019-B3.mkv",
+  "video_sha256": "bfa9b60768836e98381b01b39ac59faf1a56967b881129da5bc9e6d30aa20c98",
+  "frame45_sha256": "f30c4367a664ae9d2c5fd0914aed7002f9a736e5917b7aeedadb72e8ef90f084",
+  "frame_scope": "Unannotated decoded original clip frame45s; native recipient/source separate. No local bulk clip copy.",
+  "recording_start": {
+    "host_pid": 1804396,
+    "time": 1793562374.053604,
+    "argv": [
+      "docker",
+      "exec",
+      "d1-environment-spawn-slice019-B3-client",
+      "ffmpeg",
+      "-hide_banner",
+      "-nostdin",
+      "-y",
+      "-thread_queue_size",
+      "1024",
+      "-f",
+      "x11grab",
+      "-framerate",
+      "30",
+      "-video_size",
+      "1280x720",
+      "-i",
+      ":99.0",
+      "-t",
+      "50",
+      "-c:v",
+      "libx264",
+      "-preset",
+      "veryfast",
+      "-threads",
+      "2",
+      "-crf",
+      "20",
+      "-pix_fmt",
+      "yuv420p",
+      "-an",
+      "/run/evidence/client/ordinary019-B3.mkv"
+    ]
+  }
+}

@@ -1,0 +1,898 @@
+{
+  "experiment_id": "P01-MAP-MODE3-006",
+  "status": "root_accepted_scoped_causal",
+  "canonical_case_id": "presentation::ObjectiveWaypoint.MapBubble",
+  "runtime_case_id": "presentation::runtime.waypoint.map_mode3",
+  "source_id": "sym_ef05b08b4df872d7f652aa51",
+  "claim": "In this authored mode3 Moon Warsat waypoint, map2/current-map1 mismatch shows the center white shield marker; map1 match removes it; capturedmap2 restores it. Scope only this owned marker and exact mode3/current-map pair.",
+  "sequence": [
+    "captured original map1",
+    "disclosed positive preparation map2",
+    "measured map2\u21921\u2192captured2",
+    "separate captured-original1 cleanup"
+  ],
+  "source": {
+    "header": [
+      "80d5e2b8",
+      "00000464",
+      "80802993"
+    ],
+    "effective_mode": 3,
+    "kind": 8,
+    "objective": "25211add:32:0",
+    "target": "25211add:4:41",
+    "filter": "25211add:33:222"
+  },
+  "scope": {
+    "session_id": "activity-9b97ee76-a81a-4cd9-b792-7e2f908b3024",
+    "activity_id": "moon-patrol-b4591e0129999e5cde52b53a73184a56",
+    "character_key_hex": "2000000021f35ec8",
+    "connection": 2,
+    "epoch": 0,
+    "occurrence": 1,
+    "object_generation": 1,
+    "group": 0,
+    "hardware_sha256": "4f8901fe62c2c338d8bc7bb017982378f2b4feaca70ace89f5380b66a49e28cd",
+    "original_deadline": 1793161570265,
+    "current": {
+      "frame": 223,
+      "reference": {
+        "ordinal": 8,
+        "hash": 2166136261,
+        "index": 8,
+        "kind": 1,
+        "mode": 0
+      }
+    }
+  },
+  "trace": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-waypoint-mode3-006/decrypted_bap.jsonl",
+    "bytes": 366242,
+    "sha256": "22ab9e00338a36d70f3c036ea29e6245de3715b0831928fb39412453eea8da19"
+  },
+  "native_wire": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-waypoint-mode3-006/actual-native006.json",
+    "bytes": 417191,
+    "sha256": "60d539cd0e13be86639c2cf2b7e74d19de25fa8e2aa822cfd9e74891d45561b0",
+    "joins": [
+      {
+        "case": "P01-MAP-MODE3-006-positive-prep-map2",
+        "frame": 371,
+        "map": 2,
+        "bits": 3160,
+        "delta": {
+          "/40/0/40/c": [
+            {
+              "present": true,
+              "value": 2147483649
+            },
+            {
+              "present": true,
+              "value": 2147483650
+            }
+          ]
+        },
+        "writer_finished": 1793161513505
+      },
+      {
+        "case": "P01-MAP-MODE3-006-B-map1",
+        "frame": 375,
+        "map": 1,
+        "bits": 3160,
+        "delta": {
+          "/40/0/40/c": [
+            {
+              "present": true,
+              "value": 2147483650
+            },
+            {
+              "present": true,
+              "value": 2147483649
+            }
+          ]
+        },
+        "writer_finished": 1793161515756
+      },
+      {
+        "case": "P01-MAP-MODE3-006-A2-captured-map2",
+        "frame": 378,
+        "map": 2,
+        "bits": 3160,
+        "delta": {
+          "/40/0/40/c": [
+            {
+              "present": true,
+              "value": 2147483649
+            },
+            {
+              "present": true,
+              "value": 2147483650
+            }
+          ]
+        },
+        "writer_finished": 1793161517756
+      },
+      {
+        "case": "P01-MAP-MODE3-006-cleanup-captured-original1",
+        "frame": 384,
+        "map": 1,
+        "bits": 3160,
+        "delta": {
+          "/40/0/40/c": [
+            {
+              "present": true,
+              "value": 2147483650
+            },
+            {
+              "present": true,
+              "value": 2147483649
+            }
+          ]
+        },
+        "writer_finished": 1793161519756
+      }
+    ]
+  },
+  "captures": [
+    {
+      "kind": "capture",
+      "time_unix": 1793161515.6512542,
+      "label": "A-map2",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P01-MAP-MODE3-006-A-map2.png",
+      "sha256": "b5f1427aa1c5f311e560debe032e1e206cca0e58c5dc0293c77259861b1572e8",
+      "capture_started_unix": 1793161514.303262,
+      "capture_finished_unix": 1793161515.651233,
+      "file_mtime_unix": 1793161515.5280385,
+      "immutable_path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-waypoint-mode3-006/client-originals/P01-MAP-MODE3-006-A-map2.png"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793161517.7053642,
+      "label": "B-map1",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P01-MAP-MODE3-006-B-map1.png",
+      "sha256": "9b5018cd7cad1cb04c8cbfafb666b6449044924754b03c086849861b22d2a686",
+      "capture_started_unix": 1793161516.4574034,
+      "capture_finished_unix": 1793161517.7053294,
+      "file_mtime_unix": 1793161517.616025,
+      "immutable_path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-waypoint-mode3-006/client-originals/P01-MAP-MODE3-006-B-map1.png"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793161519.6061327,
+      "label": "A2-captured-map2",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P01-MAP-MODE3-006-A2-captured-map2.png",
+      "sha256": "0d8a4671f6f9687e19a5aa759a49c1556f1a76d98870bf03b17d63605fc13731",
+      "capture_started_unix": 1793161518.3516543,
+      "capture_finished_unix": 1793161519.6061053,
+      "file_mtime_unix": 1793161519.5200129,
+      "immutable_path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-waypoint-mode3-006/client-originals/P01-MAP-MODE3-006-A2-captured-map2.png"
+    }
+  ],
+  "native_brackets": [
+    {
+      "label": "original-map1",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-waypoint-mode3-006/client-originals/P01-MAP-MODE3-006-original-map1-native.json",
+      "started_unix": 1793161512.3904195,
+      "finished_unix": 1793161513.0036328,
+      "process_lifetime": {
+        "process": [
+          138221,
+          1082667864
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "owner": 1308327940
+      },
+      "player_binding": {
+        "mapping": "60005d40",
+        "players": "60163880",
+        "row": 0,
+        "address": "60163880",
+        "group": 0,
+        "character": "2000000021f35ec8",
+        "hardware_sha256": "4f8901fe62c2c338d8bc7bb017982378f2b4feaca70ace89f5380b66a49e28cd"
+      },
+      "actor_before": {
+        "address": 1613424272,
+        "position": [
+          -296.3849792480469,
+          -348.9715270996094,
+          -0.8066091537475586
+        ],
+        "head_position": [
+          -296.3849792480469,
+          -348.9715270996094,
+          0.8433908224105835
+        ],
+        "quaternion": [
+          -0.0,
+          -0.0,
+          -0.9482675194740295,
+          0.31747230887413025
+        ],
+        "camera": {
+          "address": 812553232,
+          "director": 812551024,
+          "player_index": 0,
+          "camera_mode": 4,
+          "position": [
+            -296.3849792480469,
+            -348.9715270996094,
+            0.8433908224105835
+          ],
+          "velocity": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "forward": [
+            -0.08223851025104523,
+            -0.9966064691543579,
+            -0.0035292422398924828
+          ],
+          "up": [
+            -0.00027410872280597687,
+            -0.003518618643283844,
+            0.9999938011169434
+          ]
+        },
+        "angles_address": 812184968,
+        "angles": [
+          4.630000114440918,
+          0.0
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+      },
+      "actor_after": {
+        "address": 1613424272,
+        "position": [
+          -296.3849792480469,
+          -348.9715270996094,
+          -0.8066091537475586
+        ],
+        "head_position": [
+          -296.3849792480469,
+          -348.9715270996094,
+          0.8433908224105835
+        ],
+        "quaternion": [
+          -0.0,
+          -0.0,
+          -0.9482675194740295,
+          0.31747230887413025
+        ],
+        "camera": {
+          "address": 812553232,
+          "director": 812551024,
+          "player_index": 0,
+          "camera_mode": 4,
+          "position": [
+            -296.3849792480469,
+            -348.9715270996094,
+            0.8433908224105835
+          ],
+          "velocity": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "forward": [
+            -0.08260124921798706,
+            -0.9965795874595642,
+            -0.0024690788704901934
+          ],
+          "up": [
+            -0.00026751411496661603,
+            -0.002455372828990221,
+            0.9999969601631165
+          ]
+        },
+        "angles_address": 812184968,
+        "angles": [
+          4.630000114440918,
+          0.0
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+      },
+      "mode": 3,
+      "map": 1,
+      "current_map": 1,
+      "match": 1,
+      "candidate_count": 0,
+      "selected": false,
+      "ui_count": 0,
+      "target": {
+        "key": "25211add",
+        "variant": 4,
+        "index": 41,
+        "definition": "80d5e3bc",
+        "resource_address": 1618996256,
+        "sensor_address": 1621878832,
+        "entity_handle": "3cfb8005",
+        "entity_address": 1613424320,
+        "entity_flags": "0009d020",
+        "position": [
+          -297.29290771484375,
+          -359.6213073730469,
+          -0.5
+        ],
+        "rotation_quaternion": [
+          -0.11507556587457657,
+          -0.04766586050391197,
+          -0.9166847467422485,
+          0.3797032833099365
+        ],
+        "safe_player_landing": false,
+        "sensed_generation": 1,
+        "sensed_has_live_entity": true,
+        "sensed_selected_placement": 0,
+        "sensed_used_placements": [
+          1,
+          0
+        ],
+        "combat_destruction_proven": false
+      }
+    },
+    {
+      "label": "A-map2",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-waypoint-mode3-006/client-originals/P01-MAP-MODE3-006-A-map2-native.json",
+      "started_unix": 1793161514.0344255,
+      "finished_unix": 1793161514.0672584,
+      "process_lifetime": {
+        "process": [
+          138221,
+          1082667864
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "owner": 1308327940
+      },
+      "player_binding": {
+        "mapping": "60005d40",
+        "players": "60163880",
+        "row": 0,
+        "address": "60163880",
+        "group": 0,
+        "character": "2000000021f35ec8",
+        "hardware_sha256": "4f8901fe62c2c338d8bc7bb017982378f2b4feaca70ace89f5380b66a49e28cd"
+      },
+      "actor_before": {
+        "address": 1613424272,
+        "position": [
+          -296.3849792480469,
+          -348.9715270996094,
+          -0.8066091537475586
+        ],
+        "head_position": [
+          -296.3849792480469,
+          -348.9715270996094,
+          0.8433908224105835
+        ],
+        "quaternion": [
+          -0.0,
+          -0.0,
+          -0.9482675194740295,
+          0.31747230887413025
+        ],
+        "camera": {
+          "address": 812553232,
+          "director": 812551024,
+          "player_index": 0,
+          "camera_mode": 4,
+          "position": [
+            -296.3849792480469,
+            -348.9715270996094,
+            0.8433908224105835
+          ],
+          "velocity": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "forward": [
+            -0.08217549324035645,
+            -0.9966033101081848,
+            0.005387820303440094
+          ],
+          "up": [
+            0.0006318115629255772,
+            0.005354008171707392,
+            0.9999854564666748
+          ]
+        },
+        "angles_address": 812184968,
+        "angles": [
+          4.630000114440918,
+          0.0
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+      },
+      "actor_after": {
+        "address": 1613424272,
+        "position": [
+          -296.3849792480469,
+          -348.9715270996094,
+          -0.8066091537475586
+        ],
+        "head_position": [
+          -296.3849792480469,
+          -348.9715270996094,
+          0.8433908224105835
+        ],
+        "quaternion": [
+          -0.0,
+          -0.0,
+          -0.9482675194740295,
+          0.31747230887413025
+        ],
+        "camera": {
+          "address": 812553232,
+          "director": 812551024,
+          "player_index": 0,
+          "camera_mode": 4,
+          "position": [
+            -296.3849792480469,
+            -348.9715270996094,
+            0.8433908224105835
+          ],
+          "velocity": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "forward": [
+            -0.08217549324035645,
+            -0.9966033101081848,
+            0.005387820303440094
+          ],
+          "up": [
+            0.0006318115629255772,
+            0.005354008171707392,
+            0.9999854564666748
+          ]
+        },
+        "angles_address": 812184968,
+        "angles": [
+          4.630000114440918,
+          0.0
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+      },
+      "mode": 3,
+      "map": 2,
+      "current_map": 1,
+      "match": 0,
+      "candidate_count": 1,
+      "selected": true,
+      "ui_count": 1,
+      "target": {
+        "key": "25211add",
+        "variant": 4,
+        "index": 41,
+        "definition": "80d5e3bc",
+        "resource_address": 1618996256,
+        "sensor_address": 1621878832,
+        "entity_handle": "3cfb8005",
+        "entity_address": 1613424320,
+        "entity_flags": "0009d020",
+        "position": [
+          -297.29290771484375,
+          -359.6213073730469,
+          -0.5
+        ],
+        "rotation_quaternion": [
+          -0.11507556587457657,
+          -0.04766586050391197,
+          -0.9166847467422485,
+          0.3797032833099365
+        ],
+        "safe_player_landing": false,
+        "sensed_generation": 1,
+        "sensed_has_live_entity": true,
+        "sensed_selected_placement": 0,
+        "sensed_used_placements": [
+          1,
+          0
+        ],
+        "combat_destruction_proven": false
+      }
+    },
+    {
+      "label": "B-map1",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-waypoint-mode3-006/client-originals/P01-MAP-MODE3-006-B-map1-native.json",
+      "started_unix": 1793161516.276813,
+      "finished_unix": 1793161516.3053753,
+      "process_lifetime": {
+        "process": [
+          138221,
+          1082667864
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "owner": 1308327940
+      },
+      "player_binding": {
+        "mapping": "60005d40",
+        "players": "60163880",
+        "row": 0,
+        "address": "60163880",
+        "group": 0,
+        "character": "2000000021f35ec8",
+        "hardware_sha256": "4f8901fe62c2c338d8bc7bb017982378f2b4feaca70ace89f5380b66a49e28cd"
+      },
+      "actor_before": {
+        "address": 1613424272,
+        "position": [
+          -296.3849792480469,
+          -348.9715270996094,
+          -0.8066091537475586
+        ],
+        "head_position": [
+          -296.3849792480469,
+          -348.9715270996094,
+          0.8433908224105835
+        ],
+        "quaternion": [
+          -0.0,
+          -0.0,
+          -0.9482675194740295,
+          0.31747230887413025
+        ],
+        "camera": {
+          "address": 812553232,
+          "director": 812551024,
+          "player_index": 0,
+          "camera_mode": 4,
+          "position": [
+            -296.3849792480469,
+            -348.9715270996094,
+            0.8433908224105835
+          ],
+          "velocity": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "forward": [
+            -0.08160465210676193,
+            -0.9966542720794678,
+            -0.004576525650918484
+          ],
+          "up": [
+            0.0012190897250548005,
+            -0.004691652487963438,
+            0.9999881982803345
+          ]
+        },
+        "angles_address": 812184968,
+        "angles": [
+          4.630000114440918,
+          0.0
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+      },
+      "actor_after": {
+        "address": 1613424272,
+        "position": [
+          -296.3849792480469,
+          -348.9715270996094,
+          -0.8066091537475586
+        ],
+        "head_position": [
+          -296.3849792480469,
+          -348.9715270996094,
+          0.8433908224105835
+        ],
+        "quaternion": [
+          -0.0,
+          -0.0,
+          -0.9482675194740295,
+          0.31747230887413025
+        ],
+        "camera": {
+          "address": 812553232,
+          "director": 812551024,
+          "player_index": 0,
+          "camera_mode": 4,
+          "position": [
+            -296.3849792480469,
+            -348.9715270996094,
+            0.8433908224105835
+          ],
+          "velocity": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "forward": [
+            -0.0806201919913292,
+            -0.9967232942581177,
+            -0.00656127231195569
+          ],
+          "up": [
+            0.0006433986709453166,
+            -0.006634737830609083,
+            0.9999777674674988
+          ]
+        },
+        "angles_address": 812184968,
+        "angles": [
+          4.630000114440918,
+          0.0
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+      },
+      "mode": 3,
+      "map": 1,
+      "current_map": 1,
+      "match": 1,
+      "candidate_count": 0,
+      "selected": false,
+      "ui_count": 0,
+      "target": {
+        "key": "25211add",
+        "variant": 4,
+        "index": 41,
+        "definition": "80d5e3bc",
+        "resource_address": 1618996256,
+        "sensor_address": 1621878832,
+        "entity_handle": "3cfb8005",
+        "entity_address": 1613424320,
+        "entity_flags": "0009d020",
+        "position": [
+          -297.29290771484375,
+          -359.6213073730469,
+          -0.5
+        ],
+        "rotation_quaternion": [
+          -0.11507556587457657,
+          -0.04766586050391197,
+          -0.9166847467422485,
+          0.3797032833099365
+        ],
+        "safe_player_landing": false,
+        "sensed_generation": 1,
+        "sensed_has_live_entity": true,
+        "sensed_selected_placement": 0,
+        "sensed_used_placements": [
+          1,
+          0
+        ],
+        "combat_destruction_proven": false
+      }
+    },
+    {
+      "label": "A2-captured-map2",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-waypoint-mode3-006/client-originals/P01-MAP-MODE3-006-A2-captured-map2-native.json",
+      "started_unix": 1793161518.2052593,
+      "finished_unix": 1793161518.2364464,
+      "process_lifetime": {
+        "process": [
+          138221,
+          1082667864
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+        "owner": 1308327940
+      },
+      "player_binding": {
+        "mapping": "60005d40",
+        "players": "60163880",
+        "row": 0,
+        "address": "60163880",
+        "group": 0,
+        "character": "2000000021f35ec8",
+        "hardware_sha256": "4f8901fe62c2c338d8bc7bb017982378f2b4feaca70ace89f5380b66a49e28cd"
+      },
+      "actor_before": {
+        "address": 1613424272,
+        "position": [
+          -296.3849792480469,
+          -348.9715270996094,
+          -0.8066091537475586
+        ],
+        "head_position": [
+          -296.3849792480469,
+          -348.9715270996094,
+          0.8433908224105835
+        ],
+        "quaternion": [
+          -0.0,
+          -0.0,
+          -0.9482675194740295,
+          0.31747230887413025
+        ],
+        "camera": {
+          "address": 812553232,
+          "director": 812551024,
+          "player_index": 0,
+          "camera_mode": 4,
+          "position": [
+            -296.3849792480469,
+            -348.9715270996094,
+            0.8433908224105835
+          ],
+          "velocity": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "forward": [
+            -0.08252087235450745,
+            -0.9965564012527466,
+            0.008107810281217098
+          ],
+          "up": [
+            0.0006104106432758272,
+            0.008085014298558235,
+            0.9999671578407288
+          ]
+        },
+        "angles_address": 812184968,
+        "angles": [
+          4.630000114440918,
+          0.0
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+      },
+      "actor_after": {
+        "address": 1613424272,
+        "position": [
+          -296.3849792480469,
+          -348.9715270996094,
+          -0.8066091537475586
+        ],
+        "head_position": [
+          -296.3849792480469,
+          -348.9715270996094,
+          0.8433908224105835
+        ],
+        "quaternion": [
+          -0.0,
+          -0.0,
+          -0.9482675194740295,
+          0.31747230887413025
+        ],
+        "camera": {
+          "address": 812553232,
+          "director": 812551024,
+          "player_index": 0,
+          "camera_mode": 4,
+          "position": [
+            -296.3849792480469,
+            -348.9715270996094,
+            0.8433908224105835
+          ],
+          "velocity": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "forward": [
+            -0.08252087235450745,
+            -0.9965564012527466,
+            0.008107810281217098
+          ],
+          "up": [
+            0.0006104106432758272,
+            0.008085014298558235,
+            0.9999671578407288
+          ]
+        },
+        "angles_address": 812184968,
+        "angles": [
+          4.630000114440918,
+          0.0
+        ],
+        "uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a"
+      },
+      "mode": 3,
+      "map": 2,
+      "current_map": 1,
+      "match": 0,
+      "candidate_count": 1,
+      "selected": true,
+      "ui_count": 1,
+      "target": {
+        "key": "25211add",
+        "variant": 4,
+        "index": 41,
+        "definition": "80d5e3bc",
+        "resource_address": 1618996256,
+        "sensor_address": 1621878832,
+        "entity_handle": "3cfb8005",
+        "entity_address": 1613424320,
+        "entity_flags": "0009d020",
+        "position": [
+          -297.29290771484375,
+          -359.6213073730469,
+          -0.5
+        ],
+        "rotation_quaternion": [
+          -0.11507556587457657,
+          -0.04766586050391197,
+          -0.9166847467422485,
+          0.3797032833099365
+        ],
+        "safe_player_landing": false,
+        "sensed_generation": 1,
+        "sensed_has_live_entity": true,
+        "sensed_selected_placement": 0,
+        "sensed_used_placements": [
+          1,
+          0
+        ],
+        "combat_destruction_proven": false
+      }
+    }
+  ],
+  "request_timings": [
+    {
+      "kind": "request_finished",
+      "time_unix": 1793161513.2775831,
+      "case_id": "P01-MAP-MODE3-006-capture",
+      "status": "observed",
+      "started_unix_milli": 1793161513255,
+      "finished_unix_milli": 1793161513256
+    },
+    {
+      "kind": "request_finished",
+      "time_unix": 1793161513.580631,
+      "case_id": "P01-MAP-MODE3-006-positive-prep-map2",
+      "status": "written",
+      "started_unix_milli": 1793161513504,
+      "finished_unix_milli": 1793161513505
+    },
+    {
+      "kind": "request_finished",
+      "time_unix": 1793161515.855976,
+      "case_id": "P01-MAP-MODE3-006-B-map1",
+      "status": "written",
+      "started_unix_milli": 1793161515755,
+      "finished_unix_milli": 1793161515756
+    },
+    {
+      "kind": "request_finished",
+      "time_unix": 1793161517.8113055,
+      "case_id": "P01-MAP-MODE3-006-A2-captured-map2",
+      "status": "written",
+      "started_unix_milli": 1793161517754,
+      "finished_unix_milli": 1793161517756
+    },
+    {
+      "kind": "request_finished",
+      "time_unix": 1793161519.816594,
+      "case_id": "P01-MAP-MODE3-006-cleanup-captured-original1",
+      "status": "written",
+      "started_unix_milli": 1793161519755,
+      "finished_unix_milli": 1793161519756
+    }
+  ],
+  "batch_closed": {
+    "kind": "batch_closed",
+    "time_unix": 1793161519.8169386,
+    "failure": null,
+    "known_written_map": 1,
+    "explicit_original_cleanup": true,
+    "uncertain_send": false,
+    "elapsed_seconds": 7.6147661209106445,
+    "semantic_status": "Pending independent original packets/images; native candidate change alone is not a visual pass."
+  },
+  "closure": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-waypoint-mode3-006/closure006.json",
+    "sha256": "86c1ac625119f21189d9502a98fc8fa7735324766128ff3a76b89824b8d0a749",
+    "normal_profile_launchers_DB_unchanged": true,
+    "normal_endpoint_restored": "172.30.235.10",
+    "native_server_stopped": true,
+    "exact_private_request_disabled": true
+  },
+  "preparation": "Same qualified single-tenant historical40/300 Moon fixture; ordinary Director launch; known guarded11mNorth safe-floor hop and bounded90s vitality refresh disclosed/held; ordinary NavModeSelect once; no Ghost/approach/earned event/completion/reward claim.",
+  "covariates": "UI timer55\u219253\u219252, Ghost/hand/sparkles and JOINED PUBLIC EVENT banner animate/fade; other patrol markers remain. Exact full nativeF32 bodies differ only MapBubble; ordinary visible timer extrapolates held timer state. No whole-screen equality claim.",
+  "prior005": "Closed reader representation prerequisite failure: map2 preparation then explicitoriginal1cleanup; no measuredB/A2 or visual claim. P01-mode3-005-failure006-correction.json retains exact JSONlist/native tuple regression.",
+  "limits": [
+    "No Position/Source/Kind or other modes promotion. Root178mode0 inconclusive retained separately.",
+    "No player slot mapping, completion/reward or public event eligibility generalization.",
+    "No natural marker/title/announcement causal inference from incidental animation."
+  ],
+  "root_review": {
+    "number": 180,
+    "evidence": "waypoint-map-mode3-root-independent-review006.json",
+    "scope": "Exact authoredMoon mode3/nullSource currentmap1, firstMap2\u21921\u21922 changes owned center white shield present\u2192absent\u2192present. Separateoriginal1 cleanup native confirmed; root178mode0 inconclusive retained."
+  }
+}

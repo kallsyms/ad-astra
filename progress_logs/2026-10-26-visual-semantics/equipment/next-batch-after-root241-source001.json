@@ -1,0 +1,321 @@
+{
+  "id": "equipment-next-batch-after-root241-source001",
+  "created_utc": "2026-10-29T13:47:15.821625+00:00",
+  "stage": "read-only source/evidence proposals; no inventory/status/master/ledger edits",
+  "recommendation": "Review these three existing-evidence associations before scheduling any further runtime. No new UI session is needed for the proposed observational scopes.",
+  "candidates": [
+    {
+      "priority": 1,
+      "symbol": "TalentState.Abilities",
+      "source_id": "sym_dd38f0cc1e4b13bc093f2d00",
+      "canonical_id": "equipment::sym_dd38f0cc1e4b13bc093f2d00",
+      "proposed_scope": "Observational selected node/step/ability triple associated with the actually selected Flashbang/Pulse ordinary UI and normal World resolution. No isolated Abilities causality.",
+      "actual_sequence": {
+        "item_key": "60000019d42416a9",
+        "Abilities_slot0": [
+          [
+            15,
+            0,
+            0
+          ],
+          [
+            16,
+            0,
+            0
+          ],
+          [
+            15,
+            0,
+            0
+          ]
+        ],
+        "item_native_schemas": "80801846 talent within complete155B/1238bit+2zero item",
+        "forward_item_frames": [
+          32,
+          140
+        ],
+        "reverse_item_frames": [
+          34,
+          142
+        ],
+        "exact_native_changed_path": "/4/value/1/value/0/0/value/0/value/0/0/value",
+        "encoded_values": [
+          143,
+          144,
+          143
+        ],
+        "signed_bias": "byte XOR0x80",
+        "final_item_A_exact_sha256": "d0092383db5d0355ce7d1f9ed2f6913c328417e26abe23a293e975e8dc2456fc"
+      },
+      "reader_writer_chain": [
+        "db/talent_upgrades.go153-235 ordinary switch resolves installed same-set target;218 writes selected [node,step,ability] and clears old declared selection.",
+        "bap/item_state.go107-111 emits all5x3 signed8 entries; parser57-60 reverses bias.",
+        "investment/talents.go118-155 ActiveAbilityPatterns explicitly reads state.Abilities, confirms active Nodes and authored pair, then resolves installed pattern.",
+        "bap/stored_metadata.go106-110 publishes these resolved patterns only for equipped items."
+      ],
+      "visible_recipients": {
+        "forward": [
+          "028-flashbang.png selected/boundL2",
+          "030-pulse-offer.png actualXSwap",
+          "032-pulse-after.png selectedPulse"
+        ],
+        "reverse": [
+          "029-pulse-baseline.png",
+          "031-flashbang-swap-offer.png",
+          "111-after-input.png selectedFlashbang"
+        ]
+      },
+      "evidence": [
+        "presentation/ability-patterns-switch-runtime001-result.json",
+        "presentation/ability-patterns-switch-runtime002-result.json",
+        "identity/subclass-switch239-cross-lifetime-independent-review002.json"
+      ],
+      "original_traces": [
+        {
+          "root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/ability-patterns-switch239-runtime001",
+          "path": "evidence/server/traces/decrypted_bap.jsonl",
+          "sha256": "8f6d230f25975f94fa126f4b6afe10724d1ba7fad0a25e377814acab83149d31"
+        },
+        {
+          "root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/ability-patterns-switch239-runtime002",
+          "path": "evidence/server/traces/decrypted_bap.jsonl",
+          "sha256": "977260d8c0cf72e2b7597ab5dfbd56c9fdc4e722efb242a641162aac8b7d94d0"
+        }
+      ],
+      "decoder": "identity/subclass-switch239-reverse-native-review002.json and each runtime evidence/native/complete-original-decode001/receipt.json",
+      "precise_limit": "Nodes15/16 cochange and World passive208 compacts/restores. Exact reachedB restart, not uninterrupted same-lifeABA. Old eq-selected-grenade-001 item-only gameplay inconclusive remains unchanged; no new throw or catalogue causality.",
+      "next_action": "Independent source/packet association review of this exact named field; reuse existing originals."
+    },
+    {
+      "priority": 2,
+      "symbol": "ItemVisualDefinition.DefaultDyes",
+      "source_id": "sym_b1399e5a905b7bf45ec82dfc",
+      "canonical_id": "equipment::sym_b1399e5a905b7bf45ec82dfc",
+      "proposed_scope": "Observational definition-default palette supplier for the held Scoutmail under Default Shader A/A2 in the already-qualified ordinary shader reversal; no isolated DefaultDyes intervention.",
+      "actual_supplier": {
+        "item_key": "60000019d457a789",
+        "kind": 32979,
+        "public_hash": 248874959,
+        "name": "Scoutmail",
+        "arrangement": 197,
+        "default_dyes": [
+          {
+            "channel_hash": 662199250,
+            "channel": 0,
+            "dye_hash": 2549587629,
+            "color": 567
+          },
+          {
+            "channel_hash": 1367384683,
+            "channel": 1,
+            "dye_hash": 1494434220,
+            "color": 568
+          },
+          {
+            "channel_hash": 218592586,
+            "channel": 2,
+            "dye_hash": 2209987377,
+            "color": 569
+          }
+        ],
+        "Scoutmail_locked_and_custom_dyes": [],
+        "Default_Shader_kind": 36208,
+        "Default_Shader_all_three_dye_lists": [],
+        "all_item_visual_state_rows_A_B_A2": 0
+      },
+      "source_chain": [
+        "investment/api_items.go34 DefaultDyes is definition data; current api_items.json exactly matches frozen shader source hash01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96.",
+        "bap/equipment_dyes.go13-48 starts with DefaultDyes, overlays shader CustomDyes only on existing channels, then instance dyes, then LockedDyes. EmptyDefaultShader+noinstance+noLockedDyes therefore leaves only Scoutmail defaults.",
+        "investment/customization.go20-46 maps public hashes to first native channel/palette indices.",
+        "bap/equipment_record.go23 resolves dyes into native8080183c; write calls writeEquipmentDyes; roster_equipment.go63 serializes six optional signed8 channel/signed16 palette pairs."
+      ],
+      "snapshots": [
+        {
+          "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/shader-block-001/cases/eq-shader-001/A20.json",
+          "sha256": "2e738e0d433542865c17ab1abf9a27ae2ef53400c284686707beb725a9fd8d85"
+        },
+        {
+          "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/shader-block-001/cases/eq-shader-001/B20.json",
+          "sha256": "c51aa7356c2a30428ed88a1d9e39b68c3fb353d3a0e58b67d20b4fe808470d14"
+        },
+        {
+          "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/shader-block-001/cases/eq-shader-001/A2-qualified-20.json",
+          "sha256": "97d0f5c1f148c69b3a0c2fc90d72ab15a9350e0805622090fe2b78ae7d757ec3"
+        }
+      ],
+      "native_sequence": {
+        "World_frames": [
+          1396,
+          1899,
+          1957
+        ],
+        "chest_slot": 3,
+        "same_key_kind_arrangement": true,
+        "channels": [
+          0,
+          1,
+          2
+        ],
+        "palettes": [
+          [
+            567,
+            568,
+            569
+          ],
+          [
+            3805,
+            3806,
+            3807
+          ],
+          [
+            567,
+            568,
+            569
+          ]
+        ],
+        "six_pair_tail": "three absent(-1,-1) pairs held",
+        "actions": [
+          {
+            "request": 1898,
+            "context": 929,
+            "payload": "019360000019d457b33100",
+            "ACK": 1901
+          },
+          {
+            "request": 1956,
+            "context": 957,
+            "payload": "019360000019d42416ae00",
+            "ACK": 1959
+          }
+        ]
+      },
+      "evidence": [
+        "equipment/eq-shader-001-result.json",
+        "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/shader-block-001/cases/eq-shader-001/shader-evidence.json"
+      ],
+      "derived_evidence_sha256": "2ba518a99fb4dcb83822d141c9661120b6afa12376b9aa8412d68e18224ab50a",
+      "original_trace": {
+        "path": "a3950x:/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-004/shader-block-001/cases/eq-shader-001/frozen-bap.jsonl",
+        "sha256": "ffc96c450f356fa1b473b15c87f25aca38cca14b16b46a41b94a92126e56c411"
+      },
+      "originals": [
+        {
+          "path": "client/201-shader-Character-open/002-wait.png",
+          "sha256": "3b486e469ac6807cdfd404d31543966e1087a507dfcfaa67245530bd61dc56a9"
+        },
+        {
+          "path": "client/209-Chatterwhite-qualified-hover/002-wait.png",
+          "sha256": "4e4257dad92e23377873817fa96b4ec6fce2d0006e7812a26c38e503dff2a323"
+        },
+        {
+          "path": "client/210-Chatterwhite-native-equip/002-wait.png",
+          "sha256": "d15156a962e64ca09494fd0d423d83531e7673c4d2aaf1d9997f1369a8166d59"
+        },
+        {
+          "path": "client/215-shader-B-refresh-open/002-wait.png",
+          "sha256": "11200f4a1fd7d576d672d3313eedfd9eb7e325571bfd3973e8928397911cbeac"
+        },
+        {
+          "path": "client/217-DefaultShader-reversal-hover/006-wait.png",
+          "sha256": "71d7edccfff3b2e3452a13e7965fd384873b1f53c4fa62e138f6bdd064167158"
+        },
+        {
+          "path": "client/218-DefaultShader-native-reversal/002-wait.png",
+          "sha256": "cb1f4b72c8351c4dc3fde71c7ddce187b2c9f39cff9ddd5003864fd01d719c0f"
+        }
+      ],
+      "precise_limit": "No root139 fallback inference: that later test used explicit equal-default instance overrides. No ItemDye.Channel acceptance, legal palette interchangeability, per-channel material region, all armor/default lists or isolated default mutation. This reuses an observed default\u2192Chatterwhite\u2192default composition result.",
+      "next_action": "Independent full native/source/fallback review; no new shader equip or live override."
+    },
+    {
+      "priority": 3,
+      "symbol": "db.TalentNodeUpgradeRequest.SwitchOnly",
+      "source_id": "sym_fc61281288eecbc7acd77db3",
+      "canonical_id": "equipment::sym_fc61281288eecbc7acd77db3",
+      "proposed_scope": "Ordinary observational request-mode/action association: actual native0322 Swap is derived into SwitchOnly=true and selects the committed switch path. This is a server route/control field, not a separately transmitted bool or isolated bool contrast.",
+      "prior_role_review": "inventory/root-scope-adjudications.jsonl:2143 retains this exact lane case source-only; old relic-only wording predates the reviewed ordinary subclass implementation.",
+      "source_chain": [
+        "bap/talent_upgrade.go14-15 names0321 upgrade and0322 switch;39-58 chooses token and sets DB SwitchOnly=(token==0322).",
+        "db/talent_upgrades.go28 declares bool;101-106 dispatches it to switchSubclassTalentTx; frozen ordinary build e4608d8d\u2026e95b4 and Root241 source review bind runtime.",
+        "Both actual native requests and matching success ACK/publications are retained in ordinary switch originals."
+      ],
+      "actual_requests": [
+        {
+          "frame": 138,
+          "context": 64,
+          "payload_hex": "032260000019d42416a99000",
+          "node": 16,
+          "switch_only": true,
+          "outcome": "talent-node-selected"
+        },
+        {
+          "frame": 140,
+          "context": 65,
+          "payload_hex": "032260000019d42416a98f00",
+          "node": 15,
+          "switch_only": true,
+          "outcome": "talent-node-selected"
+        }
+      ],
+      "closed_DB": {
+        "path": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/ability-patterns-switch239-runtime002/evidence/native/reverse-after.sqlite",
+        "sha256": "ba8ecb2358f1b4f36ddc95e90d9441cfa1277ec2144d90ed1710a975bc558f20",
+        "receipt_table": "item_talent_upgrades",
+        "forward_request_id": "main-95531095-f053-40d5-a37e-eb006e60b95b/64",
+        "reverse_request_id": "main-8bb3c873-27d2-40a2-b08b-9b2207c3aad3/65",
+        "both_request_json_switch_only": true,
+        "both_definition_version": "ps3-1.24-free-talent-switch-v1"
+      },
+      "evidence": [
+        "presentation/ability-patterns-switch-runtime001-result.json",
+        "presentation/ability-patterns-switch-runtime002-result.json",
+        "identity/subclass-switch239-cross-lifetime-independent-review002.json"
+      ],
+      "precise_limit": "Do not promote new policy declarations or every0321/0322 branch. Prior purchase row omits false, but no fresh false visual contrast is claimed here. Same first-stall/restart limits as Root241.",
+      "next_action": "Independent root request-mode observational review, or retain source-only routing role if root judges no separate visible-field result appropriate; do not boot merely to flip this derived bool."
+    }
+  ],
+  "excluded_repeats": [
+    "Rolls128",
+    "XPcurrent22",
+    "PassivePerks240",
+    "AbilityPatterns241",
+    "Grid/Progression/RawKind/referenceKind accepted controls"
+  ],
+  "not_ready_for_new_runtime": [
+    {
+      "field": "ItemDye.Channel",
+      "gap": "No distinct sensitive material region and a palette legal for both candidate channels; root139 changes Color with channel held. Do not repeat insensitive Character-menu tests."
+    },
+    {
+      "field": "RuntimeItemState.ObjectiveSelectors/root5",
+      "gap": "Historical root6 progress UI does not establish transmitted root5 selector\u2192widget; no newly grounded recipient."
+    },
+    {
+      "field": "CharacterProgression.Values",
+      "gap": "Root220 had unchanged Rahool UI; exact authored widget\u2192selected slot13/curve126 binding remains unresolved."
+    }
+  ],
+  "current_source_sha256": {
+    "v2/internal/bap/talent_upgrade.go": "243bbb1efa97d7e2789ee11eafdae6c38cf632aece726e40e8ee76a8709fb06d",
+    "v2/internal/db/talent_upgrades.go": "93de91e42f92d7d60e73b6c59866d6da023103b81793a53f62995242ef5f86c1",
+    "v2/internal/investment/talents.go": "9ed93ce1448cfaf6f12a533a69a5970bbae07f241d0f210ef6b67721e94966d6",
+    "v2/internal/bap/item_state.go": "800ff91ddf59248c8de78c67f0020c2359373afb8d378b40d21a361aa984c4b4",
+    "v2/internal/bap/stored_metadata.go": "4c8e6a4cc78f82ef0452ede52db6384d174d7264ba465fb3d8ed89068a0c0dd1",
+    "v2/internal/bap/equipment_dyes.go": "076898ceb3705154432ab01feb65df9ac26df290723bc746035d7b783f5b06b4",
+    "v2/internal/bap/equipment_record.go": "e0d92f5f031e3d01b0a671e54c5b505bfb2c8b0f918194cea5fd8d123c8cea3e",
+    "v2/internal/bap/roster_equipment.go": "d76d207c3022a82573db6764adbc1e5b85c1a3fb82137dc4752d4b2a6dd36506",
+    "v2/internal/investment/api_items.go": "832b1bbf64a1e31f427454565ec10e0dd148723f1fc9b1442db47a1c95e48ff1",
+    "v2/internal/investment/api_items.json": "01cf37bec3ae4acaa00e46b8488668eb8604bcd003aefa31b719ba27f1cadd96",
+    "v2/internal/investment/customization.go": "a4d5932f057182be1876702d0c40db4accf57ad367b5e2f3378c3a046972e135",
+    "v2/internal/investment/customization.json": "4d7acad8520e70363f230db7854b0779c4fd1966cee3e123d08d7d59d810bb32"
+  },
+  "immutable_evidence_receipts": {
+    "presentation/ability-patterns-switch-runtime001-result.json": "476b9b96b3c03119c178614b4414e203f2d0fcaf05e51f09bff02a85161b7d52",
+    "presentation/ability-patterns-switch-runtime002-result.json": "748eb23f9b6a67260f9c9538789f2464eb69491eefe1a89d7905fb197a689d87",
+    "identity/subclass-switch239-cross-lifetime-independent-review002.json": "fdfdaf77236c7e5ee99403fbe60cdf85826f8653839d9abf123145d7ffd82674",
+    "equipment/eq-shader-001-result.json": "0da2ccbe0692f166ca8060e0ac744f381d303cedba96d253fff86ff10e62e951"
+  },
+  "no_status_edits": true,
+  "no_runtime_build_controller_or_asset_traversal": true
+}

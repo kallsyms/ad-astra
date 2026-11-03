@@ -1,0 +1,108 @@
+{
+  "id": "environment-historical-scope-owner-integration037",
+  "created_unix": 1793579887,
+  "root_review": "root-environment-historical-claim-scope036",
+  "root_review_location": "inventory/root-scope-adjudications.jsonl:2592",
+  "root_review_raw_line_sha256": "56dce1954bf115efdeb442a18e089d4a3b23bd46b4ddd3ec01f6ebddc67691e9",
+  "registry": {
+    "path": "environment/runtime-semantic-cases.json",
+    "before_sha256": "17a4aedf06fe10c07d12137deb021d05b68a21528cb31767bdb945651dc92b1d",
+    "after_sha256": "e54a94cb642f7a2c86ee5883bb1741389a36d4ea192968762c228820eb4ef50d",
+    "changed_paths": [
+      "/cases/0/current_obligation_relation",
+      "/cases/4/current_obligation_relation",
+      "/cases/7/current_obligation_relation"
+    ],
+    "original_rows": {
+      "0": {
+        "id": "environment::runtime.WorldServerTime.hot_retained_copy",
+        "source_ids": [
+          "sym_84a28a5c78c27d1ccbdb05b4"
+        ],
+        "claim": "In one existing Tower Current24 lifetime, eleven guarded S01 hot controls and reversions update the actual selected-account native retained u64 to the exact transmitted value. Only the timestamp bit span changes; camera, root, seed, instance identity and controller offsets remain fixed.",
+        "runtime_status": "inconclusive",
+        "evidence": [
+          "clock-native-review.md",
+          "clock-wire-proof.json",
+          "clock-aba-first.json",
+          "clock-large-contrasts.json",
+          "clock-evidence-hashes.json",
+          "native-server-time-reader/consumer-proof.md"
+        ],
+        "limit": "Retained delivery is established. Daylight, renderer consumption, fresh initialization and a wire-to-native-clock conversion remain unresolved. The nighttime view lacks a visible sun and has intermittent raster artifacts. Two intermittent native current-clock samples do not establish a paired conversion. The failed v2 pretransport attempt is excluded. Subsequent static review recovers an absolute server-time estimate and normalized repeating-phase caller, whose actual period and visible binding remain unresolved. The hot trial does not independently measure those returned values.",
+        "parent_semantic_id": "ENV.FIELD.GlobalActivityState.WorldServerTime"
+      },
+      "4": {
+        "id": "environment::runtime.PerformanceSensorState.Command.tower_optional",
+        "source_ids": [
+          "sym_e8809919ed0fc484cb5ccb02"
+        ],
+        "claim": "The guarded existing Tower F40 command is omitted with Arguments[] held fixed, producing the actual7-bit S05 record, followed by original103-bit command resend.",
+        "runtime_status": "inconclusive",
+        "evidence": [
+          "tower-f40-review.md",
+          "tower-f40-wire-controls.json",
+          "tower-f40-evidence-hashes.json",
+          "tower-f40-contact.jpg"
+        ],
+        "limit": "No native command clear/retention meaning or visible actor binding is established. An omitted optional update is not a demonstrated clear operation; generation acceptance is unknown.",
+        "parent_semantic_id": "ENV.FIELD.PerformanceSensorState.Command",
+        "root_review_id": "root-environment-f40-command-004"
+      },
+      "7": {
+        "id": "environment::runtime.CinematicSensorState.Phase.guardian_first_movie_2_3",
+        "source_ids": [
+          "sym_af98ef02db303ee152b98662",
+          "sym_d2aae37f50ab7400a5501498",
+          "sym_206a4c8ed8ec727b8fdd9182"
+        ],
+        "claim": "In one native-qualified first Guardian movie, same-character normalization is disclosed setup; measured actual F6 control2 to treatment3 changes only Phase at native offset4/record bit65, retaining activation96. Authored imagery continues changing for the bounded post-treatment interval, with no native Ended/Retired before owned teardown.",
+        "runtime_status": "inconclusive",
+        "parent_semantic_id": "ENV.FIELD.CinematicSensorState.Phase",
+        "related_semantic_ids": [
+          "ENV.ENUM.CinematicPhase.CinematicPlaying",
+          "ENV.ENUM.CinematicPhase.CinematicStopping"
+        ],
+        "evidence": [
+          "guardian-006-native-phase-proof.json",
+          "guardian-006-native-reader.py.txt",
+          "guardian-006-contact.jpg",
+          "guardian-006-closure-receipt.json",
+          "guardian-006-automation-summary.json",
+          "guardian-006-review.md"
+        ],
+        "limit": "The 17.6-second original clip and 8.8 seconds of post-treatment client traffic establish scoped continuation following emission, not an immediate-stop or universal phase meaning. Native retained F6 phase/camera pointer was not read; playable-camera discovery correctly refused. Unknown08=true and the one-character vector are held. Normal source Ended handling changes Unknown08 as well as Phase, so this single-field contrast must not be equated with that compound protocol transition. No Playing restore/repetition, lifetime-phase or completion claim. Prior Guardian003 positive play/retire observation remains separate.",
+        "root_review_id": "root-environment-cinematic006-phase3"
+      }
+    },
+    "all_original_properties_siblings_top_sections_statuses_IDs_counts_held": true
+  },
+  "source_changes": [
+    {
+      "path": "v2/internal/bap/sensor_commands.go",
+      "before_sha256": "312789635fd16ece10c3082593411082714735fb63a56a953a778a9983ea0105",
+      "after_sha256": "027c20cb0edaefacf57325cb4e6fe3d5b25c3b599c8ed2f78041ef6a7c6975e6"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/current_obligation_relations.py",
+      "before_sha256": "5da00065ed1d15030bc9ef8c63608b030619a019b9be5a410c780dee1b02bc77",
+      "after_sha256": "e323bf53887a0568a49790d4339a2600feeac8ec41930ccba81bf510c58445f9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/test_remaining_native_consumers.py",
+      "before_sha256": "0700c678c6972727e29fbc78f893ff9e1b4b053848aad0e65d90e3734829d0a5",
+      "after_sha256": "7eaae70be5f7b963444df3851183fadb4fb2f5e1d859874a020c46cc67817a83"
+    }
+  ],
+  "source_diff": "environment/next-receivers030/environment-scope-loader-comment037.diff",
+  "source_diff_sha256": "0dacd81162cbacb822a9057fa362fcd0fc525fb0759fdb9d44f458ead4d6de58",
+  "comment_only_Go_change": true,
+  "loader_change": "Only explicit environment runtime cases input; current-row traversal and strict guards untouched. Test fixtures add empty fifth input/count only.",
+  "original036_proposal_sha256_preserved": "37c2066082d821ac4c4dd8ce9389028d5428bec0714c40a4b43db9f445f347a8",
+  "new_native_grades": 0,
+  "new_experiments": 0,
+  "new_cases": 0,
+  "aggregate_rebuild_run": false,
+  "validation_pending": "Existing three behavior tests and actual five-input load follow; result will be appended separately.",
+  "lease": "Exact environment runtime0/4/7 metadata and source comment/loader/test ownership only; no environment/inventory.json write."
+}

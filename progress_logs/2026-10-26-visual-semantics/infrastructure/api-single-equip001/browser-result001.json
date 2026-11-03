@@ -1,0 +1,758 @@
+{
+  "passed": true,
+  "command": [
+    "go",
+    "test",
+    "-overlay",
+    "/tmp/d1-api-single-equip001/overlay.json",
+    "-p",
+    "2",
+    "./v2/internal/accountservice",
+    "-run",
+    "^TestAPISingleEquipRecipient001$",
+    "-count=1",
+    "-timeout=5m",
+    "-v"
+  ],
+  "scope": "Actual production web Equip button invokes real authenticated single EquipItem; refreshed equipped zone and complete stored item payload restore. No native claim.",
+  "browser_version": "153.0.8010.12",
+  "phases": [
+    {
+      "phase": "01-baseline",
+      "screenshot": "01-baseline.png",
+      "sha256": "9b860b7f3456fcdb09db2273f282afa63a0b2296c7bf5d03865ad8215716673f",
+      "actual_api_items": [
+        {
+          "bindStatus": 0,
+          "bucketHash": 1498876634,
+          "canEquip": true,
+          "cannotEquipReason": 0,
+          "damageType": 0,
+          "dyes": [],
+          "equipRequiredLevel": 0,
+          "isEquipped": true,
+          "isLocked": false,
+          "itemHash": 119482464,
+          "itemInstanceId": "6917810502617792524",
+          "itemLevel": 1,
+          "location": 1,
+          "locked": false,
+          "nodes": [
+            {
+              "isActivated": false,
+              "nodeHash": 0,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": true,
+              "nodeHash": 1,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 2,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 3,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 4,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 5,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 6,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 7,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 8,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 9,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": true,
+              "nodeHash": 10,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 11,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 12,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 13,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 14,
+              "stepIndex": 0
+            }
+          ],
+          "objectives": [],
+          "primaryStat": {
+            "maximumValue": 0,
+            "statHash": 368428387,
+            "value": 0
+          },
+          "progression": {
+            "currentProgress": 0,
+            "dailyProgress": 0,
+            "progressionHash": 2657402687,
+            "weeklyProgress": 0
+          },
+          "qualityLevel": 0,
+          "stackSize": 1,
+          "state": 0,
+          "stats": [],
+          "talentGridHash": 766545875,
+          "transferStatus": 0,
+          "useCustomDyes": false
+        },
+        {
+          "bindStatus": 0,
+          "bucketHash": 1498876634,
+          "canEquip": true,
+          "cannotEquipReason": 0,
+          "damageType": 0,
+          "dyes": [],
+          "equipRequiredLevel": 0,
+          "isEquipped": false,
+          "isLocked": false,
+          "itemHash": 34013768,
+          "itemInstanceId": "6917810502617792525",
+          "itemLevel": 1,
+          "location": 1,
+          "locked": false,
+          "nodes": [
+            {
+              "isActivated": false,
+              "nodeHash": 0,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 1,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 2,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 3,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 4,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 5,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 6,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 7,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 8,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 9,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 10,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 11,
+              "stepIndex": 0
+            }
+          ],
+          "objectives": [],
+          "primaryStat": {
+            "maximumValue": 0,
+            "statHash": 368428387,
+            "value": 0
+          },
+          "progression": {
+            "currentProgress": 0,
+            "dailyProgress": 0,
+            "progressionHash": 1327609045,
+            "weeklyProgress": 0
+          },
+          "qualityLevel": 0,
+          "stackSize": 1,
+          "state": 0,
+          "stats": [],
+          "talentGridHash": 3537590230,
+          "transferStatus": 0,
+          "useCustomDyes": false
+        }
+      ]
+    },
+    {
+      "phase": "02-single-equipped",
+      "screenshot": "02-single-equipped.png",
+      "sha256": "fe86af275025b7465ecf448bf2f2db857fb1a8421407c83869a4f837de1d66de",
+      "actual_api_items": [
+        {
+          "bindStatus": 0,
+          "bucketHash": 1498876634,
+          "canEquip": true,
+          "cannotEquipReason": 0,
+          "damageType": 0,
+          "dyes": [],
+          "equipRequiredLevel": 0,
+          "isEquipped": false,
+          "isLocked": false,
+          "itemHash": 119482464,
+          "itemInstanceId": "6917810502617792524",
+          "itemLevel": 1,
+          "location": 1,
+          "locked": false,
+          "nodes": [
+            {
+              "isActivated": false,
+              "nodeHash": 0,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": true,
+              "nodeHash": 1,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 2,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 3,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 4,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 5,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 6,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 7,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 8,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 9,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": true,
+              "nodeHash": 10,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 11,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 12,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 13,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 14,
+              "stepIndex": 0
+            }
+          ],
+          "objectives": [],
+          "primaryStat": {
+            "maximumValue": 0,
+            "statHash": 368428387,
+            "value": 0
+          },
+          "progression": {
+            "currentProgress": 0,
+            "dailyProgress": 0,
+            "progressionHash": 2657402687,
+            "weeklyProgress": 0
+          },
+          "qualityLevel": 0,
+          "stackSize": 1,
+          "state": 0,
+          "stats": [],
+          "talentGridHash": 766545875,
+          "transferStatus": 0,
+          "useCustomDyes": false
+        },
+        {
+          "bindStatus": 0,
+          "bucketHash": 1498876634,
+          "canEquip": true,
+          "cannotEquipReason": 0,
+          "damageType": 0,
+          "dyes": [],
+          "equipRequiredLevel": 0,
+          "isEquipped": true,
+          "isLocked": false,
+          "itemHash": 34013768,
+          "itemInstanceId": "6917810502617792525",
+          "itemLevel": 1,
+          "location": 1,
+          "locked": false,
+          "nodes": [
+            {
+              "isActivated": false,
+              "nodeHash": 0,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 1,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 2,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 3,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 4,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 5,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 6,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 7,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 8,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 9,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 10,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 11,
+              "stepIndex": 0
+            }
+          ],
+          "objectives": [],
+          "primaryStat": {
+            "maximumValue": 0,
+            "statHash": 368428387,
+            "value": 0
+          },
+          "progression": {
+            "currentProgress": 0,
+            "dailyProgress": 0,
+            "progressionHash": 1327609045,
+            "weeklyProgress": 0
+          },
+          "qualityLevel": 0,
+          "stackSize": 1,
+          "state": 0,
+          "stats": [],
+          "talentGridHash": 3537590230,
+          "transferStatus": 0,
+          "useCustomDyes": false
+        }
+      ]
+    },
+    {
+      "phase": "03-restored",
+      "screenshot": "03-restored.png",
+      "sha256": "4df6642674affd49be16ccda11ebfd4a908095e925314ef482a0d8322d3f7c41",
+      "actual_api_items": [
+        {
+          "bindStatus": 0,
+          "bucketHash": 1498876634,
+          "canEquip": true,
+          "cannotEquipReason": 0,
+          "damageType": 0,
+          "dyes": [],
+          "equipRequiredLevel": 0,
+          "isEquipped": true,
+          "isLocked": false,
+          "itemHash": 119482464,
+          "itemInstanceId": "6917810502617792524",
+          "itemLevel": 1,
+          "location": 1,
+          "locked": false,
+          "nodes": [
+            {
+              "isActivated": false,
+              "nodeHash": 0,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": true,
+              "nodeHash": 1,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 2,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 3,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 4,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 5,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 6,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 7,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 8,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 9,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": true,
+              "nodeHash": 10,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 11,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 12,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 13,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 14,
+              "stepIndex": 0
+            }
+          ],
+          "objectives": [],
+          "primaryStat": {
+            "maximumValue": 0,
+            "statHash": 368428387,
+            "value": 0
+          },
+          "progression": {
+            "currentProgress": 0,
+            "dailyProgress": 0,
+            "progressionHash": 2657402687,
+            "weeklyProgress": 0
+          },
+          "qualityLevel": 0,
+          "stackSize": 1,
+          "state": 0,
+          "stats": [],
+          "talentGridHash": 766545875,
+          "transferStatus": 0,
+          "useCustomDyes": false
+        },
+        {
+          "bindStatus": 0,
+          "bucketHash": 1498876634,
+          "canEquip": true,
+          "cannotEquipReason": 0,
+          "damageType": 0,
+          "dyes": [],
+          "equipRequiredLevel": 0,
+          "isEquipped": false,
+          "isLocked": false,
+          "itemHash": 34013768,
+          "itemInstanceId": "6917810502617792525",
+          "itemLevel": 1,
+          "location": 1,
+          "locked": false,
+          "nodes": [
+            {
+              "isActivated": false,
+              "nodeHash": 0,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 1,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 2,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 3,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 4,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 5,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 6,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 7,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 8,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 9,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 10,
+              "stepIndex": 0
+            },
+            {
+              "isActivated": false,
+              "nodeHash": 11,
+              "stepIndex": 0
+            }
+          ],
+          "objectives": [],
+          "primaryStat": {
+            "maximumValue": 0,
+            "statHash": 368428387,
+            "value": 0
+          },
+          "progression": {
+            "currentProgress": 0,
+            "dailyProgress": 0,
+            "progressionHash": 1327609045,
+            "weeklyProgress": 0
+          },
+          "qualityLevel": 0,
+          "stackSize": 1,
+          "state": 0,
+          "stats": [],
+          "talentGridHash": 3537590230,
+          "transferStatus": 0,
+          "useCustomDyes": false
+        }
+      ]
+    }
+  ],
+  "mutations": [
+    {
+      "path": "/D1/Platform/Destiny/EquipItem/",
+      "request": {
+        "membershipType": 2,
+        "itemId": "6917810502617792525",
+        "characterId": "2305843009464534600"
+      },
+      "status": 200,
+      "response": {
+        "ErrorCode": 1,
+        "ErrorStatus": "Success",
+        "Message": "Ok",
+        "MessageData": {},
+        "Response": 0,
+        "ThrottleSeconds": 0
+      }
+    },
+    {
+      "path": "/D1/Platform/Destiny/EquipItem/",
+      "request": {
+        "membershipType": 2,
+        "itemId": "6917810502617792524",
+        "characterId": "2305843009464534600"
+      },
+      "status": 200,
+      "response": {
+        "ErrorCode": 1,
+        "ErrorStatus": "Success",
+        "Message": "Ok",
+        "MessageData": {},
+        "Response": 0,
+        "ThrottleSeconds": 0
+      }
+    }
+  ],
+  "identity_namespaces": {
+    "character": {
+      "id": "character-200000000ef38648",
+      "publicId": "2305843009464534600",
+      "runtimeKey": "200000000ef38648"
+    },
+    "items": {
+      "hardLight": {
+        "runtimeKey": "600100000000000c",
+        "publicId": "6917810502617792524",
+        "publicHash": 119482464,
+        "rawKind": 34840
+      },
+      "herRevenge": {
+        "runtimeKey": "600100000000000d",
+        "publicId": "6917810502617792525",
+        "publicHash": 34013768,
+        "rawKind": 38374
+      }
+    }
+  },
+  "served_assets": [
+    {
+      "name": "inventory.js",
+      "sha256": "e81c07523afab69d33dee7b69075bfb624611af0383d6ea7580b2291a59988e8"
+    },
+    {
+      "name": "inventory-api.mjs",
+      "sha256": "549391ab69472a9a2a05c312b046604aae910113de089fef7e3b20cab5be3da3"
+    },
+    {
+      "name": "inventory-model.mjs",
+      "sha256": "ffad96272e0dd521a70eeaf61aa759e7be3126e23482a920aeb9d1ec785a14f2"
+    }
+  ],
+  "page_errors": [],
+  "blocked_external_images": [
+    "/common/destiny_content/icons/010bc67d1da717f0143647a5dbe85f42.jpg",
+    "/common/destiny_content/icons/18de4d9a91d824bc67ea6941d4d18cc0.jpg",
+    "/common/destiny_content/icons/2ab920f8c8a071217227a821dfe9d0ea.jpg",
+    "/common/destiny_content/icons/2cf39a104d882ce05160fa7dd8627eb6.jpg",
+    "/common/destiny_content/icons/30b94c9718865895dba9824f2addc318.jpg",
+    "/common/destiny_content/icons/3e0b919ea55d420156cdf384b66a7f8a.jpg",
+    "/common/destiny_content/icons/522098ce74d4b63581b1cc7623ed3d07.jpg",
+    "/common/destiny_content/icons/5b503f30ffed95cb2bd52a101bfcb40c.jpg",
+    "/common/destiny_content/icons/709e8aa330d642f5f72a8ad1d87c752a.jpg",
+    "/common/destiny_content/icons/9b31c79b6c0a7111d4abed8f8462b57d.jpg",
+    "/common/destiny_content/icons/a054074a1ea02f9660152d6177b3e3e2.jpg",
+    "/common/destiny_content/icons/db71dd2dba9516772d28dcc661f74a89.jpg",
+    "/common/destiny_content/icons/e24700ee03f4c0bcc81e952102782c16.jpg",
+    "/common/destiny_content/icons/e33724eae8d2bb5e7aabb9d1079b2ac3.jpg"
+  ],
+  "fixture_exit_code": 0
+}

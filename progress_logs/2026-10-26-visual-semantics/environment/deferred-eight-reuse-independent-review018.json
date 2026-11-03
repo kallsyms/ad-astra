@@ -1,0 +1,129 @@
+{
+  "date": "2026-10-30",
+  "status": "exact_eight_reuse_bindings_supported_at_original_scopes",
+  "reviewed": "environment/deferred-eight-reuse-proposal018.json",
+  "conclusion": "No mapping error found. All eight existing case IDs bind exact source IDs already explicitly covered by the cited root reviews, with matching proposed strengths: five scoped causal bindings and three observational endpoint/lifecycle bindings. This review supports reuse only; root remains the adjudicator and no inventory, ledger, master, source IDs or trial counts are changed.",
+  "per_case_checks": [
+    {
+      "case_id": "environment::ENV.FIELD.ActivityLifetimeState.SpawnPointName",
+      "source_id": "sym_1a1a2fbc002a4d14e881091a",
+      "strength_ceiling": "verified-causal",
+      "existing_root_rows": [
+        129
+      ],
+      "explicit_source_coverage_in_every_cited_review": true
+    },
+    {
+      "case_id": "environment::ENV.ENUM.ActivityLifetimePhase.ActivityLifetimeCinematic",
+      "source_id": "sym_ac5b4e61de14efcce614f3d3",
+      "strength_ceiling": "verified-observational",
+      "existing_root_rows": [
+        56
+      ],
+      "explicit_source_coverage_in_every_cited_review": true
+    },
+    {
+      "case_id": "presentation::ActivitySelection.Activated=False",
+      "source_id": "sym_d80618c5468ed2ce5688167d",
+      "strength_ceiling": "verified-observational",
+      "existing_root_rows": [
+        217
+      ],
+      "explicit_source_coverage_in_every_cited_review": true
+    },
+    {
+      "case_id": "presentation::ActivitySelection.Activated=True",
+      "source_id": "sym_d80618c5468ed2ce5688167d",
+      "strength_ceiling": "verified-observational",
+      "existing_root_rows": [
+        217
+      ],
+      "explicit_source_coverage_in_every_cited_review": true
+    },
+    {
+      "case_id": "equipment::eqenum_d0863d5ec9bb0b4864e0",
+      "source_id": "sym_8779531f9f3a233df6bc8ba9",
+      "strength_ceiling": "verified-causal",
+      "existing_root_rows": [
+        62,
+        93,
+        126,
+        127
+      ],
+      "explicit_source_coverage_in_every_cited_review": true
+    },
+    {
+      "case_id": "equipment::eqenum_875b3c6664e3f902f879",
+      "source_id": "sym_fb8f8ca1d1c9aea20884ca21",
+      "strength_ceiling": "verified-causal",
+      "existing_root_rows": [
+        62,
+        93,
+        126,
+        127
+      ],
+      "explicit_source_coverage_in_every_cited_review": true
+    },
+    {
+      "case_id": "equipment::eqenum_d857c4faef818baecce5",
+      "source_id": "sym_317f63194c13e23681a75838",
+      "strength_ceiling": "verified-causal",
+      "existing_root_rows": [
+        62,
+        93,
+        126,
+        127
+      ],
+      "explicit_source_coverage_in_every_cited_review": true
+    },
+    {
+      "case_id": "equipment::eqenum_f1c42f4cbdfd58248673",
+      "source_id": "sym_79f01a6cd63491a80a97c938",
+      "strength_ceiling": "verified-causal",
+      "existing_root_rows": [
+        62,
+        93,
+        126,
+        127
+      ],
+      "explicit_source_coverage_in_every_cited_review": true
+    }
+  ],
+  "mapping_checks": {
+    "SpawnPointName": "Root129 qualifies frozen uint32 sym_1a1a2fbc002a4d14e881091a as authored group selection73253222->0c76999d->73253222 in normal15/checkpoint4/phaseindex4/map4/Current32 with SpawnOverrideSlice32 held. Complete F16 native+4cc is the sole changed field and A1/A2 effective records/landing restore. Existing provenance maps this exact frozen identity to current SpawnGroupName sym_2924... with legacy JSON tag retained; keep the old case/source ID and no additional alias/source count.",
+    "ActivityLifetimeCinematic": "Frozen AST declares typed ActivityLifetimePhase4; source codec writes Phase+1 in four bits. Root56 explicitly covers sym_ac5b4e61de14efcce614f3d3 at fresh Guardian003 Phase4/movie intervals and Phase3/playable after retirements. Observational only; no isolated lifetime command. This is distinct from F6 CinematicPhase Retired4 or Playing2 and from InitialLoad policy values.",
+    "ActivatedFalse_True": "Both synthetic Boolean-alternative rows bind the one existing bool field sym_d80618c5468ed2ce5688167d, not separate Go enum declarations. Root217 complete historical selected202false->376true holds City162/level1 and changes only tuplefield6; source predicate qualifies rising-edge successor attempt under local identity/authored eligibility. False is the baseline edge role, True the post-edge role. Neither endpoint establishes general inactive/active/ready semantics or an independent second experiment.",
+    "HistoryFalse_True": "Frozen AST declares native HistoryFalse1/HistoryTrue3 and typed legacy constants LegacyHistoryFalse3/LegacyHistoryTrue7. Current character_history.go preserves these declarations and NativeHistoryFromLegacyProbe(value>>1), with unlock_flags overriding native_history through StoredCharacterHistory. Root62/93/126/127 each explicitly covers all four exact source IDs and complete native3/1/3 plus original UI A/B/A controls at selected sources609/613/614/616. Reuse is for those encoded endpoint roles in the demonstrated projection/consumer chain, not a newly asserted direct native_history storage intervention."
+  },
+  "required_preserved_limits": [
+    "Spawn A2 uses the disclosed current-week fixture metadata rebase: effective F16 bytes restore while fixture metadata is not byte-identical. No point coordinates, within-group selection, SpawnOverrideSlice, respawn or earned progress coverage.",
+    "Guardian003 only: preserve observational strength, both native movie-retirement joins, no Guardian002 promotion, causal phase claim, other lifetimes, audio/skip or frame-precise latency.",
+    "Activated retains historical custom build, limited movie identity, local-identity and authored-eligibility boundaries; no falling-edge behavior or equivalence between descriptor short0, selected Tower1 and HeroReturn203.",
+    "Legacy storage3 projects native1(false); legacy7 projects native3(true). Presence tagging is separate; legacy3 is never identified with native3. All eight legacy inputs remain distinct in storage, even when projection pairs coincide.",
+    "Discovery shader causal evidence is prepared level20, not the earlier level2/item-reference-cochange. Vehicle does not prove summoning, and Heavy/Special do not prove firing.",
+    "Special A2 follows the disclosed Porcupine/new-main-stream boundary: exact full body restores, but this is not uninterrupted same-stream A/B/A and the error cause remains unresolved.",
+    "Do not close broad equipment.history.native_values or equipment.history.legacy_encoding domains. Native0/2, other legacy inputs, arbitrary consumers, AccountHistory/OfferHistory/global RuntimeUnlockFlag.Status and storage-precedence interventions remain outside scope."
+  ],
+  "accounting": "Eight existing case bindings, seven distinct existing source IDs because the two Activated alternatives share one. No automatic new distinct-source qualification, denominator expansion, source renaming or experiment count. Original root accepted strengths and not_claimed clauses remain authoritative.",
+  "validation": "Read the exact cited root-review rows56/62/93/126/127/129/217, frozen AST declarations, source projection/encoding, spawn revision mapping and retained review summaries. Assertions checked every proposed source ID against every cited root row, proposed strength equality and unique case IDs. No runtime, new tests, native RE or media hashing.",
+  "proposal_sha256": "7003fd937f052da478b9cf850dbfa860f25a7a9c45d9e3826c5369e3373adec8",
+  "root_review_row_sha256": {
+    "56": "fca82fb9b2c19210d3e34ce12b21aebe906ef2c63cb171c949344170c5a2ea66",
+    "62": "bbbed3adf97a548308b9aa23f43de36eb1adc5e4582ddc3aa655ccf549c6d76e",
+    "93": "ef986da87e4a96fff174027af4ae5f799559f891c90dbb4bb057839ddaf66e5a",
+    "126": "33f8a16a8757e106546c10eb9b5331fe3f3e2986ef0a13ccf17b4e35afb7c34f",
+    "127": "2fdf3e9d5d43e77479e9ac7386350d436cd6d66ca85515513ef5ceb9c31ef6cb",
+    "129": "f78fab5ef8cd43613750a60a8030013005f56845d69e3d7371a3f712f038e23b",
+    "217": "7d2dc79c8382cd6a9c8f080bf57760abc959c656933388354478327d3036d56f"
+  },
+  "small_input_sha256": {
+    "progress_logs/2026-10-26-visual-semantics/environment/spawn-group-source-revision-provenance.json": "7638439e50be59db8a53ef7e8b198f6f93d7874c33979ef039421a2856e2d6c6",
+    "progress_logs/2026-10-26-visual-semantics/environment/spawn-group-root-review-bundle.json": "5fd43a783df792a2310f236a6c8e94bb07ddf108f9b316b593b095e395e0c22b",
+    "progress_logs/2026-10-26-visual-semantics/presentation/P05-activated-root-independent-review001.json": "4b8833f6863fb1c98645006df194a3fcd2920202b8527073a20f39733326b03c",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/activated-existing-source-join003.json": "f1441d33ccf5b3fac95f8efe538dab46dbb47f2d98427d4ec793d1e30ecc736f",
+    "progress_logs/2026-10-26-visual-semantics/infrastructure/deferred-exact-bindings-feasibility-after257001.json": "6284aedb0f23170fabc64e71b97f2a3bb37b1dccf6634e076fa93ad543052201",
+    "v2/internal/investment/character_history.go": "9fff2bc1ee31093f730beb0da9e56ea3702045a2af23d112d76f8093dd5b257a",
+    "v2/internal/bap/activity_admission_state.go": "050b599a0ea9e3b4e694468c2130819a28273dcd4958098aac65aeabe19ada08",
+    "internal/bapwire/resource_lifecycle.go": "f8563889fae83347b52a6f40177be07b12e4394d705afc1e80e650ba9b7ed8a6"
+  }
+}

@@ -207,16 +207,14 @@ def discover_actor_address(client):
                 and abs(values[7] - 1) < 0.001
                 and max(abs(a-b) for a,b in zip(values[4:7], root)) < 0.05):
             candidates.append(table + offset + 0x90)
-    if len(candidates) != 1:
-        address = referenced_player_transform(client, players + camera["player_index"] * 0xA4C)
-        if candidates and address not in candidates:
-            raise RuntimeError("coincident transforms do not include the referenced player")
-        # Validate quaternion, nearby head, executable and the same owner
-        # references. Another live entity can share the player's position;
-        # agreement between both player references disambiguates that case.
-        actor_snapshot(client, address)
-        return address
-    return candidates[0]
+    address = referenced_player_transform(client, players + camera["player_index"] * 0xA4C)
+    if candidates and address not in candidates:
+        raise RuntimeError("nearby transforms do not include the referenced player")
+    # Even one positional match can be a teammate near a stale camera/head
+    # position after relocation. Always require the independently referenced
+    # player, then validate its transform and the existing nearby-head limits.
+    actor_snapshot(client, address)
+    return address
 
 
 def discover_physics_component(client, observed):
@@ -353,6 +351,65 @@ def physics_snapshot(client, observed, component):
     }
 
 
+def observe_actor_motion(client, component, expected_owner):
+    """Read an explicitly owned body without asserting relocation readiness.
+
+    Discover the component once while stationary. Each observation then takes
+    fresh actor poses around the body read and brackets its full ownership and
+    pointer tuple. Moving history is diagnostic; the relocation helper above
+    deliberately retains its stationary checks.
+    """
+    if component % 16 or not 0x60000000 <= component < 0x70000000:
+        raise ValueError("physics component must be aligned in the entity arena")
+    lifetime, address = relocation_lifetime(client)
+    if lifetime["owner"] != expected_owner:
+        raise PhysicsOwnerMismatch("observed player full generation changed")
+    before = actor_snapshot(client, address)
+    requests = [("read32", a) for a in (
+        0x01A1D9E8, 0x01A1D9EC, component + 0x1C,
+        component + 0xF8, component + 0x14C)]
+    header = client.read_many(requests)
+    table, stride, owner, bodies, index = header
+    if (stride != 0xC0 or owner != expected_owner or
+            table + (owner & 0x1FFF) * stride + 0x90 != address):
+        raise PhysicsOwnerMismatch("physics component full owner differs")
+    if index >= 256 or not 0x30000000 <= bodies < 0x40000000:
+        raise RuntimeError("invalid rigid-body table")
+    slot = bodies + index * 0x40 + 0x20
+    if not 0x30000000 <= slot <= 0x40000000 - 4:
+        raise RuntimeError("invalid rigid-body table slot")
+    body = client.read("read32", slot)
+    if body % 16 or not 0x30000000 <= body <= 0x40000000 - 0x170:
+        raise RuntimeError("invalid rigid-body pointer")
+    offsets = (0x120, 0x130, 0x140, 0x160)
+    words = client.read_many([("read32", body + offset + i * 4)
+                              for offset in offsets for i in range(4)])
+    values = [struct.unpack(">f", struct.pack(">I", word))[0] for word in words]
+    if not all(math.isfinite(value) for value in values):
+        raise RuntimeError("non-finite physics state")
+    vectors, quat = [values[i:i + 4] for i in (0, 4, 8)], values[12:]
+    if abs(sum(v * v for v in quat) - 1) > 0.01:
+        raise RuntimeError("invalid physics orientation")
+    after = actor_snapshot(client, address)
+    if client.read_many(requests) != header or client.read("read32", slot) != body:
+        raise PhysicsOwnerMismatch("physics component or body changed during observation")
+    _, final_address = relocation_lifetime(client, expected=lifetime)
+    if final_address != address:
+        raise ActorRootMismatch("player root relocated during observation")
+    # The body sample must lie within the fresh actor-position bracket. A
+    # curved/fast motion that escapes this small envelope is unavailable data,
+    # rather than evidence that the player's body disappeared.
+    coherent = all(min(a, b) - 0.05 <= value <= max(a, b) + 0.05
+                   for a, b, value in zip(before["position"], after["position"], vectors[0][:3]))
+    after["physics"] = {"component": component, "body": body, "owner": owner,
+                        "positions": vectors, "quaternion": quat}
+    after["motion_observation"] = {"coherent": coherent,
+                                   "root_before": before["position"],
+                                   "root_after": after["position"],
+                                   "relocation_eligible": False}
+    return after
+
+
 def relocation_lifetime(client, *, observed=None, expected=None):
     """Read-only process and full owner-generation guard for auto verification."""
     from rpcs3_assist_probe import process_identity
@@ -436,6 +493,18 @@ def relocation_readback(client, address, component, *, auto_address,
 def actor(args):
     from rpcs3ctl import PineClient
 
+    if getattr(args, "observe_motion", False):
+        component = getattr(args, "physics_component", None)
+        owner = getattr(args, "expect_owner", None)
+        if (args.position is not None or args.angles is not None or
+                args.address != "auto" or not isinstance(component, int) or
+                owner is None or not 0 < owner < 0xFFFFFFFF):
+            raise ValueError("motion observation requires an explicit component/full owner and forbids writes")
+        result = observe_actor_motion(PineClient(args.ipc_port), component, owner)
+        print(json.dumps(result))
+        return 0
+    if getattr(args, "expect_owner", None) is not None:
+        raise ValueError("--expect-owner is only supported with --observe-motion")
     client = PineClient(args.ipc_port)
     auto_address = args.address == "auto"
     component = getattr(args, "physics_component", None)
@@ -726,6 +795,10 @@ def configure(sub):
         type=lambda x: x if x == "auto" else int(x, 0),
         help="Use auto on Linux to discover the live player component, or an explicit observed address; ownership is validated",
     )
+    root.add_argument("--observe-motion", action="store_true",
+                      help="Read-only moving telemetry using an explicit component and full owner; never establishes relocation readiness")
+    root.add_argument("--expect-owner", type=lambda value: int(value, 0),
+                      help="Full owner generation from the prior stationary component discovery")
     root.add_argument("--position", nargs=3, type=float)
     root.add_argument(
         "--allow-unverified-position",

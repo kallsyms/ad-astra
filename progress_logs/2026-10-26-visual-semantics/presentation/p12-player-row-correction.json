@@ -1,0 +1,11 @@
+{
+  "status": "staged_no_action",
+  "before_sha256": "c183230cec51d8d32ad623c533272842d0acbc2862953072423a5cfb20e01eb9",
+  "after_sha256": "a428e0cd9e5c3527560861fc64cf8e8524e5a63df212554269bc4f77b8188e3f",
+  "diff_sha256": "6f32203ae3e4eba2b8a90a446bd83ae2fabd5031f769946342862bfb6f1c61f1",
+  "diff_lines": 52,
+  "cause": "Actor entity row and native player row are distinct registries; only the latter contains the player datum at+4c.",
+  "qualified_existing_source": "P07-read-native.py:59-72",
+  "live_readonly_fact": "P12-001-correct-player-join-facts.json",
+  "guard_change": "Replace invalid base with exact existing full owner\u2192native player row\u2192character/player datum join; all previous process/owner/cache/vitality guards retained."
+}

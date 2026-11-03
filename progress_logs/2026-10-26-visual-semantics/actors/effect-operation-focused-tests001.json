@@ -1,0 +1,25 @@
+{
+  "command": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "./v2/internal/bap",
+    "-run",
+    "^TestVisualEffectOperation",
+    "-count=1",
+    "-timeout=90s",
+    "-v"
+  ],
+  "source": "/tmp/d1-visual-semantics-20261026/actors-effect-operation-source",
+  "exit_code": 0,
+  "seconds": 50.63681576400995,
+  "source_unchanged": true,
+  "log_sha256": "2c6706f031ecb477cd10f868ee4c93b6cf739b8a8024073e8d3e9e4017b2ef95",
+  "GOTOOLCHAIN": "go1.26.3",
+  "GOMAXPROCS": "2",
+  "GOCACHE": "/home/nickgregory/.cache/go-build",
+  "GOTMPDIR": "/tmp/d1-visual-semantics-20261026/actors-effect-operation-go-tmp",
+  "independent_review": "equipment/effect-operation-independent-review001.json",
+  "runtime_started": false
+}

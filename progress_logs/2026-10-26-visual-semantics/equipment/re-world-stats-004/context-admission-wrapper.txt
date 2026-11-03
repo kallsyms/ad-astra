@@ -1,0 +1,17 @@
+005c9ff0 7c0802a6 mflr     r0
+005c9ff4 487cea31 bl       0xd98a24
+005c9ff8 f821ff81 stdu     r1, -0x80(r1)
+005c9ffc f8010090 std      r0, 0x90(r1)
+005ca000 607f0000 ori      r31, r3, 0
+005ca004 4bf20911 bl       0x4ea914
+005ca008 63e30000 ori      r3, r31, 0
+005ca00c 4bf22ee9 bl       0x4ecef4
+005ca010 807f0094 lwz      r3, 0x94(r31)
+005ca014 2c03ffff cmpwi    r3, -1
+005ca018 41820014 beq      0x5ca02c
+005ca01c 307f0110 addic    r3, r31, 0x110
+005ca020 4bf3147d bl       0x4fb49c
+005ca024 307f0020 addic    r3, r31, 0x20
+005ca028 4bf31475 bl       0x4fb49c
+005ca02c 38210080 addi     r1, r1, 0x80
+005ca030 487cea58 b        0xd98a88

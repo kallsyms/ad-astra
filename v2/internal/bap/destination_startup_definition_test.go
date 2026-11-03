@@ -13,18 +13,18 @@ func TestConfiguredDestinationStartupOptInUsesNormalHandshake(t *testing.T) {
 	session, request, ctx := startupSession(t, moonDarkBeyondActivity, 0x2000000123456789)
 	attachStartupPublisherForTest(session)
 	startup := session.selectedCore.Startup
-	if startup == nil || startup.definition == nil || startup.Complete || startup.Cinematic.Phase != CinematicIdle {
+	if startup == nil || startup.definition == nil || startup.Complete || startup.Cinematic.Revision != cinematicInitialRevision {
 		t.Fatal("opt-in startup bypassed initial pending cinematic")
 	}
 	startupPlayer(t, session, request, 1, true, true)
-	if startup.Cinematic.Phase != CinematicIdle {
+	if startup.Cinematic.Revision != cinematicInitialRevision {
 		t.Fatal("player readiness bypassed committed initial load")
 	}
 	initial := session.selectedCore.Load.Goal
 	startupLoad(t, session, request, ctx, 3, initial)
 	startupLoad(t, session, request, ctx, 0, initial)
 	startupPlayer(t, session, request, 2, true, true)
-	if startup.Cinematic.Phase != CinematicPlaying || startup.Complete {
+	if startup.Cinematic.Revision != cinematicStartRevision || startup.Complete {
 		t.Fatal("opt-in did not start the authored intro through normal feedback")
 	}
 	if _, err := session.destinationCoreIncident(cinematicRequest(t, request, IncidentCinematicRetired, 3,

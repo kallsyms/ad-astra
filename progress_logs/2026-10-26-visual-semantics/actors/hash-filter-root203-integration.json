@@ -1,0 +1,28 @@
+{
+  "scope": "Root203 exact Hash field/source/owner integration; comment-only production change.",
+  "review": "hash-filter-root-independent-review001.json",
+  "changed_files": {
+    "v2/internal/bap/mission_control_sensors.go": {
+      "before_sha256": "6af8dbe876afd9efdd1884f328ce7df2582dfedc5b0ebf6d9c3ef89234b0586c",
+      "after_sha256": "29a885b952ca9ccd1fa8447587d4bf8d6e685b730818d750eeefc6302b6184fd"
+    },
+    "notes/mission-player-interaction-state.md": {
+      "before_sha256": "2ba6ceea242e77cdd051b2b0147670ea96a2acac4233194b0992381d82709ba8",
+      "after_sha256": "92159f1d472167aec62df034470e4650d35c687ca8aa676636c3a378a242c031"
+    }
+  },
+  "go_non_comment_lines_equal": true,
+  "checks": [
+    "gofmt",
+    "git diff --check",
+    "JSON parse and unique runtime IDs"
+  ],
+  "JSON_files": [
+    "inventory.json",
+    "runtime-semantic-cases.json",
+    "remaining-native-consumers-001.json",
+    "remaining-readiness-after-root203.json",
+    "hash-filter-token-result001.json"
+  ],
+  "runtime": "Stopped/restored; GPU handed to ENV. No new trial."
+}

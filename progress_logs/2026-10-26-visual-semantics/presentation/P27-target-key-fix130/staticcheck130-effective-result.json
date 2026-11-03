@@ -1,0 +1,19 @@
+{
+  "label": "staticcheck130-effective",
+  "argv": [
+    "go",
+    "run",
+    "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+    "./..."
+  ],
+  "cwd": "/tmp/d1-presentation-resource-details032/production073",
+  "env": {
+    "GOMAXPROCS": "2",
+    "GOFLAGS": "-p=2 -overlay=/tmp/d1-presentation-resource-details032/target-key130/overlay130.json"
+  },
+  "start_unix": 1793528723.6020296,
+  "end_unix": 1793528824.1760442,
+  "exit_code": 0,
+  "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60",
+  "supersedes": "initial staticcheck130 passed overlay to go run compiler only; staticcheck child package loader needs GOFLAGS overlay. Initial receipt does not qualify130."
+}

@@ -1,0 +1,119 @@
+{
+  "status": "exact source branch check; no live behavior result",
+  "source_contract_sha256": "bd9b2ecca9113a95721bf6a7efca6eac49a7f72fcd3582cfa1b9b5f0a15c702b",
+  "receiver": "00c84020",
+  "receiver_sha256": "013f05f6112b59d2ec77732b8f77e129720f1d8730f00e543362598ce0a55a54",
+  "exact_words": {
+    "00c84020": "7c0802a6",
+    "00c84024": "481149f9",
+    "00c84028": "f821ff71",
+    "00c8402c": "f80100a0",
+    "00c84030": "609f0000",
+    "00c84034": "607e0000",
+    "00c84038": "33be0020",
+    "00c8403c": "887f0004",
+    "00c84040": "2c030000",
+    "00c84044": "41820074",
+    "00c84048": "c05e0190",
+    "00c8404c": "c03e0184",
+    "00c84050": "ec820824",
+    "00c84054": "c0650004",
+    "00c84058": "fc032000",
+    "00c8405c": "4cc01382",
+    "00c84060": "4186003c",
+    "00c84064": "ec4100f2",
+    "00c84068": "63a30000",
+    "00c8406c": "ec220824",
+    "00c84070": "d05e0190",
+    "00c84074": "4b70bd45",
+    "00c84078": "c05e0190",
+    "00c8407c": "c03e0184",
+    "00c84080": "fc020800",
+    "00c84084": "4cc01382",
+    "00c84088": "41860014",
+    "00c8408c": "63c30000",
+    "00c84090": "4bfffba1",
+    "00c84094": "c05e0190",
+    "00c84098": "c03e0184",
+    "00c8409c": "fc020800",
+    "00c840a0": "4cc11382",
+    "00c840a4": "41860020",
+    "00c840a8": "63a30000",
+    "00c840ac": "38800001",
+    "00c840b0": "4b70b615",
+    "00c840b4": "48000010",
+    "00c840b8": "63a30000",
+    "00c840bc": "38800000",
+    "00c840c0": "4b70b605",
+    "00c840c4": "807f0000",
+    "00c840c8": "809e0188",
+    "00c840cc": "7c032000",
+    "00c840d0": "4081004c",
+    "00c840d4": "3c800004",
+    "00c840d8": "38a00000",
+    "00c840dc": "3884bf20",
+    "00c840e0": "63a30000",
+    "00c840e4": "c0240000",
+    "00c840e8": "90be0190",
+    "00c840ec": "4b70bccd",
+    "00c840f0": "809f0000",
+    "00c840f4": "88bf0004",
+    "00c840f8": "63a30000",
+    "00c840fc": "909e0188",
+    "00c84100": "60a40000",
+    "00c84104": "4b70b5c1",
+    "00c84108": "807e001c",
+    "00c8410c": "2c03ffff",
+    "00c84110": "4182000c",
+    "00c84114": "807e0014",
+    "00c84118": "4b563215",
+    "00c8411c": "38210090",
+    "00c84120": "4811494c"
+  },
+  "same_revision_false_path": [
+    {
+      "address": "00c8403c",
+      "word": "887f0004",
+      "meaning": "Load authority Enabled byte at r31 + 4."
+    },
+    {
+      "address": "00c84040",
+      "word": "2c030000",
+      "meaning": "Compare Enabled with zero."
+    },
+    {
+      "address": "00c84044",
+      "word": "41820074",
+      "meaning": "If false, branch by signed relative displacement +0x74 to 00c840b8."
+    },
+    {
+      "address": "00c840b8",
+      "word": "63a30000",
+      "meaning": "Pass the physical embedded interaction base (r29 = physical + 0x20) as r3."
+    },
+    {
+      "address": "00c840bc",
+      "word": "38800000",
+      "meaning": "Pass false as r4."
+    },
+    {
+      "address": "00c840c0",
+      "word": "4b70b605",
+      "meaning": "Call generic interaction Enabled setter 0038f6c4."
+    }
+  ],
+  "same_revision_true_path": "When authority Enabled is true and progress remains below duration, 00c840ac loads true and 00c840b0 calls the same setter. Duration/normalized-time reconciliation in that branch remains held by the zero-progress fixture; no scan completion is performed.",
+  "separate_revision_path": "Only after the same-revision enable/disable handling, 00c840c4 loads authority RestartRevision and 00c840c8 loads physical +0x188. Signed cmpw at 00c840cc and ble at 00c840d0 skip the reset branch unless the authority revision is strictly newer.",
+  "preflight_correction": "An initial quick scan placed the false branch destination four bytes too late. The exact PPC displacement targets 00c840b8, including the false setter. No runtime or serving code was changed; the reversible same-revision plan is retained.",
+  "ghidra_query": "ghost-link-enabled-branch-query001.log",
+  "ghidra_query_sha256": "c1658cd5c514377e70fea7c81844ae12c233b8df5e56a5f37cc74d3eb52571fc",
+  "ghidra_limits": [
+    "00c84020 has no existing function in the shared read-only project.",
+    "00c83780 decompilation stops at a register-save thunk.",
+    "No function creation, no-return annotation change, analysis or project mutation was performed. Conclusions use exact original PPC words and the independently pinned setter source."
+  ],
+  "limits": [
+    "This is static source qualification, not evidence of prompt visibility.",
+    "Completed scans, negative/lower/newer revisions and other scanners remain outside the proposed Enabled contrast."
+  ]
+}

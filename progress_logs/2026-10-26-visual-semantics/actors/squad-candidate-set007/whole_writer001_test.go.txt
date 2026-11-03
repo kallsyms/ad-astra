@@ -1,0 +1,69 @@
+package bap
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"testing"
+)
+
+func TestCandidateSet007CompleteS05Writer(t *testing.T) {
+	commands := missionPopulationCommands(crotasEndFinaleRegistry,
+		missionPopulation{"sq_knights_cleaver_left", 1, 4, 8, 5})
+	if len(commands) != 1 {
+		t.Fatal("expected one exact authored squad command")
+	}
+	baseline := commands[0].State.(SquadSensorState)
+	baseline.Generation = resourcePointer(uint32(7))
+	baseline.SpawnSeed = resourcePointer(uint32(0))
+	key := StorySensorKey{crotasEndFinaleRegistry, 1, 31}
+	type output struct {
+		CandidateSet int8             `json:"candidate_set"`
+		Authority    SquadSensorState `json:"authority"`
+		WholeS05Hex  string           `json:"whole_s05_hex"`
+		RecordHex    string           `json:"record_hex"`
+		RecordBits   int              `json:"record_bits"`
+	}
+	var outputs []output
+	seenBodies := make(map[string]bool)
+	for _, value := range []int8{0, 1, 2} {
+		state := baseline
+		state.MemberSelection = &SquadMemberSelection{CandidateSet: value}
+		record, err := state.record(false)
+		if err != nil {
+			t.Fatal(value, err)
+		}
+		body, err := marshalSensorUpdates(map[StorySensorKey]initialSensorRecord{key: record})
+		if err != nil {
+			t.Fatal(value, err)
+		}
+		parsed, err := parseSensorInitializationRecords(body)
+		if err != nil || parsed.Header.StreamStart || len(parsed.Records) != 1 ||
+			parsed.Records[0].Key != key || parsed.Records[0].Bits != record.Bits {
+			t.Fatal("ordinary complete S05 framing differs", value, err)
+		}
+		bodyHex := hex.EncodeToString(body)
+		if seenBodies[bodyHex] {
+			t.Fatal("distinct selector values collapsed to the same whole body", value)
+		}
+		seenBodies[bodyHex] = true
+		outputs = append(outputs, output{value, state, bodyHex,
+			hex.EncodeToString(record.Data), record.Bits})
+	}
+	invalid := baseline
+	invalid.MemberSelection = &SquadMemberSelection{CandidateSet: 3}
+	if _, err := invalid.record(false); err == nil {
+		t.Fatal("nonexistent fourth array accepted by typed writer")
+	}
+	path := os.Getenv("CANDIDATE007_OUTPUT")
+	if path == "" {
+		t.Fatal("independent native decoder output path required")
+	}
+	data, err := json.MarshalIndent(outputs, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, append(data, '\n'), 0600); err != nil {
+		t.Fatal(err)
+	}
+}

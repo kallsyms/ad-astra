@@ -1,0 +1,76 @@
+{
+  "review_id": "root-equipment-selected-reference-kind001",
+  "reviewer": "root",
+  "lane": "equipment",
+  "case_ids": [
+    "equipment::sym_cc658870137f6645614229d3"
+  ],
+  "covered_source_ids": [
+    "sym_cc658870137f6645614229d3"
+  ],
+  "status": "verified-causal",
+  "acceptance_scope": "Sole selected-reference slot93 Kind8e0e\u21928e17\u21928e0e changes carried tooltip name/flavor/icon Khvostov\u2192Marshal-A\u2192Khvostov, and removes/restores stat/magazine section and Equip cue while child RawKind remains8e0e. Scoped item-reference presentation.",
+  "evidence": [
+    "equipment/selected-reference-kind-root-independent-review001.json",
+    "equipment/re-selected-reference-kind-001/build-receipt001.json",
+    "equipment/re-selected-reference-kind-001/private-overlay001.diff"
+  ],
+  "independent_review": [
+    "Root viewed and hash-verified original A/B/A2-settled002 images: named tooltip/flavor/drawer icon change and restore; RequireLevel1/Attack5 remain. B has no stat/magazine section or Equip cue, both restore in A2. Different tooltip placement/avatar pose are excluded.",
+    "Root independently decoded all actual selected publications through pristine80801743. Measured104/117/132 bodies are205B and contain exactly one present scalar /0/3/1/93/0/0, Kind36366\u219236375\u219236366; header/key/meta/other slots absent. A2 whole payload equals A.",
+    "Root independently decoded sole original target item44: complete155B SHA4c48a2e11bbf90560bfe5b6c24ae33eabd309b3cf5f1eff1853da2aae4abcc3a, RawKind36366. World60 and selected44/53/65/70/88 all precede measuredA; no companion publication during treatment.",
+    "Root compared all59 tables across original four measured DB snapshots with integrity/FK checks; only activity_sessions/resource_sequences vary. Inventory/talents/equipped references/currencies held. No equip/use/purchase behavior claimed.",
+    "Root rehashed133 immutable archive originals totaling47640733bytes, including setup-only failed first trial. Actual measured closure/restoration records native60 gone, both owned containers stopped and exact five globals restored."
+  ],
+  "not_claimed": [
+    "B deliberately disagrees between selected reference and child RawKind; diagnostic contrast is not a valid retail item conversion or gameplay compatibility test.",
+    "No firing/magazine-capacity/stat-units/purchase/all-kind semantics or adjacent fields/aliases promoted.",
+    "RawKind root208 and reference Kind here identify different observed presentation effects; neither establishes the entire item/UI consumer graph.",
+    "First trial stalled at character selection before any field request; unchanged fresh second trial supplies all measured evidence. No semantic negative result from setup failure."
+  ],
+  "archive": {
+    "host": "a3950x",
+    "root": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/equipment/trial-029/selected-reference-kind001",
+    "manifest_sha256": "3f38593a07248d0fced949eaff45669f16d12514c3de519606a6b4ddd3c93a73",
+    "verified_files": 133,
+    "verified_bytes": 47640733
+  },
+  "root_native_review": {
+    "target_delta": [
+      [
+        "/0/3/1/93/0/0",
+        36366,
+        36375
+      ]
+    ],
+    "measured_frames": [
+      104,
+      117,
+      132
+    ],
+    "A2_exact_payload": true,
+    "only_present_leaf": [
+      [
+        "/0/3/1/93/0/0",
+        36366
+      ]
+    ],
+    "all_selected_frames": [
+      44,
+      53,
+      65,
+      70,
+      88,
+      104,
+      117,
+      132
+    ],
+    "held_item_frames": [
+      44
+    ],
+    "world_frames": [
+      60
+    ],
+    "trace_sha256": "395d1a93af8c77545992658dcbc6daeb4ba08613c0b911b8471f687fd62b30a3"
+  }
+}

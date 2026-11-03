@@ -1,0 +1,88 @@
+{
+  "scope": "Read-only inventory of remaining real producer origins. No new field acceptance or additional production correction.",
+  "shared_fallback": "grantItemWithPoliciesTx still sets ItemLevel=PowerLevel when NativeCreation is omitted; saved same-kind item_talent_state is never replaced.",
+  "rows": [
+    {
+      "path": "v2/internal/bap/guardian.go",
+      "caller": "deliverGuardianWeapon",
+      "origin": "storedPower5 plus explicit capture-backed NativeCreation1/1/0",
+      "assessment": "Only corrected and independently whole-native compared recipe in this patch",
+      "source_sha256": "cfe4907db26f1e4600c821c7b537ab204180eb9f5305b3d5b56bd2433a9d12d3"
+    },
+    {
+      "path": "v2/internal/db/store.go",
+      "caller": "createCharacterTx / starterLoadoutTemplates",
+      "origin": "Every starter template currently omits PowerLevel, so zero falls through to native creation0/required0/quality0",
+      "assessment": "Concrete next recipe audit: retained Titan Lightmail1/1/0 already contradicts a universal0/0 default; compare complete class/bucket starter records and actual CreateCharacter output before a separate correction",
+      "source_sha256": "bc4118e5e8a5de891b36f14c3f9ff61d0d5468a37f85add2a15263c68add75d9"
+    },
+    {
+      "path": "v2/internal/db/vendor_purchases.go",
+      "caller": "purchaseEngramAttempt -> backpackGrant",
+      "origin": "character.Level",
+      "assessment": "Declared preservation policy, not recovered retail drop/creation derivation; unchanged and still unqualified as a global Power conversion",
+      "source_sha256": "9f4712dd6207da56363495cc67fe411be4177c313211ba6ab111a6685708ff27"
+    },
+    {
+      "path": "v2/internal/db/quest_rewards.go",
+      "caller": "claimQuestStepTx -> backpackGrant / applyQuestRewardTalentsTx",
+      "origin": "Authored reward ItemLevel; optional RequiredLevel/QualityLevel applied separately",
+      "assessment": "Recipe-driven native creation origin already explicit; no generalized change here",
+      "source_sha256": "aaed1f1e5212a44920a94364c5703d83af2cb19e2202bbab61b430a6afc4018d"
+    },
+    {
+      "path": "v2/internal/db/quest_purchases.go",
+      "caller": "quest purchase -> backpackGrant / applyQuestRewardTalentsTx",
+      "origin": "Authored policy.Item.ItemLevel; optional required/quality separately",
+      "assessment": "Recipe-driven origin; unchanged",
+      "source_sha256": "97d318746d8d6cf32170483400902adf9add8ef416fae49d3ebd2ddd3b1eece5"
+    },
+    {
+      "path": "v2/internal/db/stack_awards.go",
+      "caller": "grantStacksTx",
+      "origin": "StackAward.PowerLevel supplied by its caller",
+      "assessment": "Retains caller domain; unchanged",
+      "source_sha256": "60c4247cb0630c9d19e68966cf0aea05d2bf3cfa246759f239c26592cb3f3e21"
+    },
+    {
+      "path": "v2/internal/bap/collectible_awards.go",
+      "caller": "gold-chest discovery equipment reward",
+      "origin": "character.Level for equippable definition, otherwise0",
+      "assessment": "Historical preservation policy, not retail creation recipe; unchanged",
+      "source_sha256": "605a224a31b705a5f0c90616ff35219ba9e43c3a8a165f6c649aef0089fcd5b9"
+    },
+    {
+      "path": "v2/internal/bap/crotas_end_rewards.go",
+      "caller": "weekly Crota reward equipment",
+      "origin": "character.Level for equippable definition, otherwise0",
+      "assessment": "Explicitly unrecovered retail raid power policy; unchanged",
+      "source_sha256": "c3fdb6726bdd4728a91f8e9f655ea91aaffde9772d870426d36d5482618474c4"
+    },
+    {
+      "path": "v2/internal/db/api.go",
+      "caller": "APIMutate split-stack creation",
+      "origin": "Copies source stored power; whole-item transfers retain identity/state",
+      "assessment": "No new split-stack native recipe qualification; unchanged",
+      "source_sha256": "10e7cebdd07d4b7b62b3676f8cf9da204f815851ac72b0c14e063ccdcac8d172"
+    },
+    {
+      "path": "v2/internal/db/import.go",
+      "caller": "provider import",
+      "origin": "PrimaryStat supplies stored power; importTalents separately preserves native creation/required/quality",
+      "assessment": "Independent domains; preserved saved talents override fallback",
+      "source_sha256": "1d333f9b05e2f07dc2cf70332d9e42f5e237acaf90d8c438d435bb9b1fc4b4ab"
+    },
+    {
+      "path": "v2/internal/db/demo_inventory.go",
+      "caller": "explicit demo materialization",
+      "origin": "Copied native TalentState.ItemLevel; exact source TalentState stored afterward",
+      "assessment": "Diagnostic fixture origin, not earned reward policy; unchanged",
+      "source_sha256": "307f91041afad278db43cfa3b1d036b32f6970ffc51acfa62c27c1901a508ce8"
+    }
+  ],
+  "limits": [
+    "Only Guardian fresh recipe is independently corrected here",
+    "No universal required=creation/character-level rule",
+    "No Attack/Defense formula or all-equipment recipe claim"
+  ]
+}

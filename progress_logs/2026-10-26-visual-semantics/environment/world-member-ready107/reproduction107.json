@@ -1,0 +1,94 @@
+{
+  "status": "PASS complete pristine-schema decoder and explicit partial-update reconstruction",
+  "source_trace_sha256": "8d637841eed41a37b1137baf192c949a671d304781647411bcfa742002179594",
+  "records": [
+    {
+      "schema": "ready107-trigger-v1",
+      "group_selector": 0,
+      "requested_index": 32,
+      "generation": 5,
+      "member_slot": 0,
+      "member_owner": 1,
+      "member_group": 0,
+      "ready": true,
+      "requested": {
+        "Ordinal": 32,
+        "Hash": 4003078032,
+        "Index": 32,
+        "Kind": 1,
+        "Mode": 0
+      },
+      "frame_order": 613,
+      "connection": 1,
+      "unix": 1792276376.0051756,
+      "membership_payload_sha256": "53251624545f6096c6bd5c11c1aa86f83c76045b35873e8631b494c3f4917ea4",
+      "trace_prefix_sha256": "3aaf07c08e7a29ff8af438a5c4d2c6f80252983ff69e7f9a5adee00ab82331d7",
+      "prefix_bytes": 454966,
+      "decoded_memberships": 16,
+      "complete_bits_with_padding": 14064,
+      "padding_zero_bits": 2,
+      "caller_required": "Complete C03/account/character/group ownership join remains the owning trial's existing guard; this CPU decoder does not infer it."
+    },
+    {
+      "schema": "ready107-trigger-v1",
+      "group_selector": 0,
+      "requested_index": 32,
+      "generation": 6,
+      "member_slot": 0,
+      "member_owner": 1,
+      "member_group": 0,
+      "ready": false,
+      "requested": {
+        "Ordinal": 32,
+        "Hash": 4003078032,
+        "Index": 32,
+        "Kind": 1,
+        "Mode": 0
+      },
+      "frame_order": 1749,
+      "connection": 1,
+      "unix": 1792276667.5829527,
+      "membership_payload_sha256": "afa17be32e962e0aaa5feea6ace0492fba75dd39ca8205575a0c40607b8629f7",
+      "trace_prefix_sha256": "2a863188cdc03d11674813d0db8f4866406c57f82327d987f2895410c8f97338",
+      "prefix_bytes": 1031103,
+      "decoded_memberships": 27,
+      "complete_bits_with_padding": 15160,
+      "padding_zero_bits": 6,
+      "caller_required": "Complete C03/account/character/group ownership join remains the owning trial's existing guard; this CPU decoder does not infer it."
+    },
+    {
+      "schema": "ready107-trigger-v1",
+      "group_selector": 0,
+      "requested_index": 32,
+      "generation": 6,
+      "member_slot": 0,
+      "member_owner": 1,
+      "member_group": 0,
+      "ready": false,
+      "requested": {
+        "Ordinal": 32,
+        "Hash": 4003078032,
+        "Index": 32,
+        "Kind": 1,
+        "Mode": 0
+      },
+      "frame_order": 1761,
+      "connection": 1,
+      "unix": 1792276672.6544907,
+      "membership_payload_sha256": "a36d3511727702f8abb6d36bd9896fb9e607f1f34a3d0327cb07175786a11a84",
+      "trace_prefix_sha256": "b1e8a6037a41334c5c40fef7a63a30e84a63b1c9fb059b869843f756a3056d12",
+      "prefix_bytes": 1041720,
+      "decoded_memberships": 29,
+      "complete_bits_with_padding": 15160,
+      "padding_zero_bits": 6,
+      "caller_required": "Complete C03/account/character/group ownership join remains the owning trial's existing guard; this CPU decoder does not infer it."
+    }
+  ],
+  "runtime": false,
+  "limit": "These stale historical records cannot trigger107 live reads. They preserve different generations/initial-vs-reset context and contain no native gate bracket, isolated Ready causality or Mode meaning.",
+  "decoder_pins": {
+    "offline_schema_record.py": "341f7465ce933da2cbe20e713bcdcf42c52bd7709c2a14cee40a8233cd0efbcb",
+    "decode_bap_schema_bits.py": "b8f5bc2a7f3701f8cc2cde7ce2a2172d552c30e09ba7ecc2a273e435c48cf3ad",
+    "resolve_bap7b_descriptors.py": "0ae4aea71378232742e86fffeede8dcd18998bc8706dd9ef8dd820044af151f5"
+  }
+}

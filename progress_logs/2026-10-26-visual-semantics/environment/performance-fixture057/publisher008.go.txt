@@ -1,0 +1,162 @@
+package bap
+
+// Private once-command adapter. Native actor, player and physical readiness are
+// independently required by the frozen entrypoint before the first publish.
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"math"
+	"reflect"
+	"strings"
+)
+
+func performance057Request(request visualSemanticsProbeRequest) error {
+	if !strings.HasPrefix(request.CaseID, "ENV-PERFORMANCE057-") || request.Scope != "activity" ||
+		request.Domain != "performance" || request.Catalog != "queens-ransom" ||
+		request.Registry != queensRansomTop || request.Family != 40 || request.SensorName != "boss_capture_performance" ||
+		len(request.SetupState) != 0 || len(request.Parameters) != 0 {
+		return fmt.Errorf("Performance057 requires its exact private activity/controller request")
+	}
+	switch request.Action {
+	case "inspect", "capture":
+		if request.Field != "" || len(request.Value) != 0 {
+			return fmt.Errorf("read-only request cannot contain a field value")
+		}
+	case "publish":
+		if request.Field != "/Command" {
+			return fmt.Errorf("only the existing authored whole command is permitted")
+		}
+		var command PerformanceCommand
+		if err := visualProbeDecode(request.Value, &command); err != nil {
+			return err
+		}
+		if command.Task != 0xd5b8056c || command.State != 0x9a5f60c9 || command.Generation <= 0 {
+			return fmt.Errorf("only the retained Skolas escape Task/State command is permitted")
+		}
+	default:
+		return fmt.Errorf("Performance057 permits inspect, capture and one authored publication only")
+	}
+	return nil
+}
+
+// Admission remains valid while this exact command owns MissionPublishing.
+// The guard below checks its complete prepared authority at the writer; the
+// outer capture path separately rejects another publication already in flight.
+func performance057PlayerReady(session *Session, core *selectedAccountCore) bool {
+	if core == nil || core.Role != SelectedAccountPrimaryStream || !core.Published ||
+		!core.ClientSceneInitialized || core.PeerWithdrawn || core.Story == nil || !core.Story.Started {
+		return false
+	}
+	wire := session.restorationWire()
+	if wire.current == nil || wire.pendingScene != nil || wire.handoff && !wire.purgeReceived {
+		return false
+	}
+	player := core.Senses[core.primaryPlayerSensorKey()]
+	return player.Sequence > 0 && player.LoadEpoch == wire.sensorEpoch && player.PlayerState != nil &&
+		player.PlayerState.Core.ContentOrdinal == 24 && player.PlayerState.Core.Ready() && player.PlayerState.Core.Started()
+}
+
+// Every caller holds the owning Session.mu. A received native actor-generation
+// seed is identity evidence only; it does not replace the external native
+// entity/template/liveness and player-physics qualification.
+func performance057Scope(session *Session, core *selectedAccountCore, requireActor bool) (json.RawMessage, error) {
+	if session == nil || session.server == nil || session.server.RequireAuthentication ||
+		session.authenticatedAccountID != "" || session.registryAccountID() != "pair-leader" ||
+		len(session.server.LocalAccountBindings) != 1 || session.server.LocalAccountBindings["172.30.233.20"] != "pair-leader" ||
+		connectionHost(session.remote) != "172.30.233.20" || core == nil || session.selectedCore != core || !session.selectedCoreOwned ||
+		core.Catalog != "queens-ransom" || core.Selection != queensRansomSelection ||
+		core.Role != SelectedAccountPrimaryStream || session.resourceJoinRole != SelectedAccountPrimaryStream ||
+		session.resourceJoinGeneration == 0 || session.resourceJoin == nil ||
+		core.Join.Identity.AccountKey != 0x400000001abad13f || core.Join.Identity.CharacterKey != 0x2000000021f35ec8 ||
+		session.resourceJoin.Identity != core.Join.Identity || session.resourceJoin.ServiceToken != core.Join.ServiceToken ||
+		core.Globals.InsertionPoint != 192 || core.Definition.InitialInsertion != 192 || core.Load.GoalPhase != 0 ||
+		core.Publication.loadPending() || !performance057PlayerReady(session, core) {
+		return nil, errStoryPublicationScope
+	}
+	wire := session.restorationWire()
+	if wire.current.Index != 192 || wire.current.Ordinal != 192 {
+		return nil, errStoryPublicationScope
+	}
+	if core.PlayerSenseOwners[core.primaryPlayerSensorKey()] != 0x2000000021f35ec8 {
+		return nil, errStoryPublicationScope
+	}
+	life, ok := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	if !ok || life.Phase != ActivityLifetimePlaying || life.PhaseIndex != 4 ||
+		life.PhaseHash != queensRansomPhases[4] || life.MapBubble != 24 {
+		return nil, errStoryPublicationScope
+	}
+	actor, ok := core.MissionAuthority[performance057Actor].(ActorSensorState)
+	if !ok || !actor.Enabled || actor.Generation == nil || *actor.Generation == 0 {
+		return nil, errStoryPublicationScope
+	}
+	if requireActor {
+		proof, received := core.actorGenerationProofs[performance057Actor]
+		if !received || proof.Generation != *actor.Generation || proof.AuthorityGeneration != *actor.Generation {
+			return nil, fmt.Errorf("Performance057 lacks this allocation's received native identity")
+		}
+	}
+	return json.Marshal(actor)
+}
+
+type performance057Guard struct {
+	Baseline          visualProbeBaseline
+	ExpectedActorSHA  [32]byte
+	ExpectedStateSHA  [32]byte
+	PreparedStateSHA  [32]byte
+	preparedValidated *bool
+}
+
+func newPerformance057Guard(baseline visualProbeBaseline, currentJSON []byte, desired missionSensorState) (performance057Guard, error) {
+	if baseline.Key != performance057Sensor || !bytes.Equal(baseline.State, currentJSON) || len(baseline.ActorState) == 0 {
+		return performance057Guard{}, fmt.Errorf("Performance057 requires its complete unchanged capture")
+	}
+	var before PerformanceSensorState
+	if err := visualProbeDecode(currentJSON, &before); err != nil {
+		return performance057Guard{}, err
+	}
+	after, ok := desired.(PerformanceSensorState)
+	if !ok || before.Command == nil || before.Command.Task != EmptyDefinitionHash || before.Command.State != EmptyDefinitionHash ||
+		before.Command.Generation <= 0 || before.Command.Generation == math.MaxInt32 ||
+		before.Arguments == nil || len(*before.Arguments) != 0 || !reflect.DeepEqual(before.Arguments, after.Arguments) ||
+		after.Command == nil || after.Command.Task != 0xd5b8056c || after.Command.State != 0x9a5f60c9 ||
+		after.Command.Generation != before.Command.Generation+1 {
+		return performance057Guard{}, fmt.Errorf("Performance057 requires one new authored command over an idle baseline")
+	}
+	scratch := selectedAccountCore{Catalog: "queens-ransom", MissionAuthority: map[StorySensorKey]missionSensorState{baseline.Key: before}}
+	_, prepared, err := scratch.applyMissionSensorCommand(baseline.Key, after, false, 0)
+	if err != nil {
+		return performance057Guard{}, err
+	}
+	normalized, err := json.Marshal(prepared.Retained)
+	if err != nil {
+		return performance057Guard{}, err
+	}
+	validated := false
+	return performance057Guard{Baseline: baseline, ExpectedActorSHA: sha256.Sum256(baseline.ActorState),
+		ExpectedStateSHA: sha256.Sum256(currentJSON), PreparedStateSHA: sha256.Sum256(normalized), preparedValidated: &validated}, nil
+}
+
+func (guard performance057Guard) validateStoryPublication(session *Session, core *selectedAccountCore) error {
+	if err := (visualProbePublicationGuard{Baseline: guard.Baseline}).validateStoryPublication(session, core); err != nil {
+		return err
+	}
+	actor, err := performance057Scope(session, core, true)
+	if err != nil || sha256.Sum256(actor) != guard.ExpectedActorSHA {
+		return errStoryPublicationScope
+	}
+	current, err := json.Marshal(core.MissionAuthority[guard.Baseline.Key])
+	expected := guard.ExpectedStateSHA
+	if guard.preparedValidated != nil && *guard.preparedValidated {
+		expected = guard.PreparedStateSHA
+	}
+	if err != nil || sha256.Sum256(current) != expected {
+		return errStoryPublicationScope
+	}
+	if guard.preparedValidated != nil {
+		*guard.preparedValidated = true
+	}
+	return nil
+}

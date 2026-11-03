@@ -1,0 +1,266 @@
+{
+  "case_id": "P02-short-clamp-010",
+  "status": "verified_causal_scoped; root review pending",
+  "semantic_ids": [
+    "ActivityTimerState.MinElapsedTicks",
+    "ActivityTimerState.MaxElapsedTicks",
+    "ActivityTimerState.ElapsedTicks"
+  ],
+  "ast_ids": [
+    "sym_30738c33624a49100a95e725",
+    "sym_62934eb4b377fe6c75a85b57",
+    "sym_b32fcd61fcc776046980ab55"
+  ],
+  "binary_sha256": "a63e1acdce3561e0127170ee72deda093389ef2ca792d233c95435862440567e",
+  "session": "activity-788f2146-5571-4f6a-a182-6f76e80fdcda",
+  "current": {
+    "Ordinal": 56,
+    "Hash": 782826392,
+    "Index": 56,
+    "Kind": 1,
+    "Mode": 0
+  },
+  "epoch": 0,
+  "scope": "Direct F32 objective Timer, Running=true, Rate=0, RemainingTicks1200, ShowTimer=true; each display treatment changes one bound or Elapsed reference. Other timer families/lifecycle policies remain untested.",
+  "baseline": {
+    "Running": true,
+    "Rate": 0,
+    "RemainingTicks": 1200,
+    "ElapsedTicks": 500,
+    "MinElapsedTicks": 0,
+    "MaxElapsedTicks": 2400
+  },
+  "visible_contrasts": [
+    {
+      "field": "ElapsedTicks",
+      "values": [
+        500,
+        0,
+        500
+      ],
+      "fixed_max": 2400,
+      "displays": [
+        "2:00",
+        "2:00",
+        "2:00"
+      ],
+      "result": "qualified no-effect in-range control; elapsed reference cancels"
+    },
+    {
+      "field": "MaxElapsedTicks",
+      "values": [
+        2400,
+        100,
+        2400
+      ],
+      "displays": [
+        "2:00",
+        "2:40",
+        "2:00"
+      ]
+    },
+    {
+      "field": "MinElapsedTicks",
+      "values": [
+        0,
+        1000,
+        0
+      ],
+      "displays": [
+        "2:00",
+        "1:10",
+        "2:00"
+      ]
+    },
+    {
+      "field": "ElapsedTicks",
+      "values": [
+        500,
+        0,
+        500
+      ],
+      "fixed_max": 100,
+      "displays": [
+        "2:40",
+        "2:00",
+        "2:40"
+      ],
+      "result": "independent causal elapsed contrast when maximum bound engages"
+    }
+  ],
+  "model": "For Running=true: currentElapsed=clamp(ElapsedTicks+ceil((now-SampleTick)*Rate),MinElapsedTicks,MaxElapsedTicks); remaining=RemainingTicks-(currentElapsed-ElapsedTicks). Running=false reads stored RemainingTicks. Values are scene ticks,100ms in this fixture.",
+  "native_wire": {
+    "file": "presentation/P02-clamp010-actual-native-deltas.json",
+    "sha256": "6a980771552641f3bd3411d8ef0029fee8120586477f677cb95a7dd316888566",
+    "frames": [
+      555,
+      581,
+      589,
+      601,
+      608,
+      620,
+      631,
+      637,
+      650,
+      661,
+      673
+    ],
+    "sole_field_deltas": true,
+    "first_block_exact_record_restores": [
+      555,
+      589,
+      608,
+      631
+    ],
+    "bounded_exact_record_restore": [
+      637,
+      661
+    ],
+    "last_cleanup_frame": 673,
+    "last_cleanup": "only ShowTimer=true\u2192false relative to bounded baseline",
+    "source_snapshots": {
+      "P02-clamp010-connection-000.bap.jsonl": "5f135724216f570fb2fd6a12a3ab3dd74f23794afbe3f0a828185c4ec93d8214",
+      "P02-clamp010-connection-001.bap.jsonl": "f90bd4bed4587a3f13f379d6bc97a9a692cb0a3313c7d8a4e18ebf81a5a360fe",
+      "P02-clamp010-connection-002.bap.jsonl": "14d401b047e742f334ecd70b13772885c804c89256d8cde81046cbbaf7b6017b"
+    }
+  },
+  "movement": {
+    "walk_metres": 1.145547404544078,
+    "jump_height_metres": 1.3838958740234375,
+    "owned_pose_stable": true
+  },
+  "frames": [
+    {
+      "kind": "capture",
+      "time_unix": 1793073131.4782207,
+      "case_id": "P02-short-clamp-010",
+      "stage": "qualification-A",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-short-clamp-010.qualification-A.png",
+      "sha256": "3c55bc295c17b2c7f358fe14302332ad6ddf9c793e6bebb4b81d9a11149895e5",
+      "capture_started_unix": 1793073130.3103426,
+      "file_completion_unix": 1793073131.3519084,
+      "visual_status": "pending_offline_review",
+      "displayed_time": "2:00"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793073134.930287,
+      "case_id": "P02-short-clamp-010-BElapsed0",
+      "stage": "changed",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-short-clamp-010-BElapsed0.changed.png",
+      "sha256": "59dc25daff65cf351c45f0b53a91a4f4f9d7516085ce6fe3d5936a1d917fb92a",
+      "capture_started_unix": 1793073133.794159,
+      "file_completion_unix": 1793073134.8198862,
+      "visual_status": "pending_offline_review",
+      "displayed_time": "2:00"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793073138.5270061,
+      "case_id": "P02-short-clamp-010-AafterElapsed0",
+      "stage": "restored",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-short-clamp-010-AafterElapsed0.restored.png",
+      "sha256": "51c1fc073380a70b0c1cf1778ea18f127354539d0260a9f933e9cbaa850d968d",
+      "capture_started_unix": 1793073137.225124,
+      "file_completion_unix": 1793073138.4198632,
+      "visual_status": "pending_offline_review",
+      "displayed_time": "2:00"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793073141.9390001,
+      "case_id": "P02-short-clamp-010-BMax100",
+      "stage": "changed",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-short-clamp-010-BMax100.changed.png",
+      "sha256": "3f463a81b7f93d260ff18d4769c98179514072e5793685c4713418edbc8f9df8",
+      "capture_started_unix": 1793073140.6847255,
+      "file_completion_unix": 1793073141.8278413,
+      "visual_status": "pending_offline_review",
+      "displayed_time": "2:40"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793073145.5008893,
+      "case_id": "P02-short-clamp-010-AafterMax100",
+      "stage": "restored",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-short-clamp-010-AafterMax100.restored.png",
+      "sha256": "f6d83c97ee0f5b753f32adf045cf4170952fc4346b2668f4ee24246bef673467",
+      "capture_started_unix": 1793073144.2385287,
+      "file_completion_unix": 1793073145.3838186,
+      "visual_status": "pending_offline_review",
+      "displayed_time": "2:00"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793073149.0483854,
+      "case_id": "P02-short-clamp-010-BMin1000",
+      "stage": "changed",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-short-clamp-010-BMin1000.changed.png",
+      "sha256": "3744b9a72a673c1d79703e903d6ab348c180a4d6c2ed6ccb990cf7ed8306f434",
+      "capture_started_unix": 1793073147.8064606,
+      "file_completion_unix": 1793073148.943796,
+      "visual_status": "pending_offline_review",
+      "displayed_time": "1:10"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793073152.5299356,
+      "case_id": "P02-short-clamp-010-AafterMin1000",
+      "stage": "restored",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-short-clamp-010-AafterMin1000.restored.png",
+      "sha256": "dd4120c42f30a371b512f04e4295f9a54de6406daad4e847032e95b594c2b5df",
+      "capture_started_unix": 1793073151.2221181,
+      "file_completion_unix": 1793073152.4317734,
+      "visual_status": "pending_offline_review",
+      "displayed_time": "2:00"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793073156.1795485,
+      "case_id": "P02-short-clamp-010",
+      "stage": "bounded-A",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-short-clamp-010.bounded-A.png",
+      "sha256": "3630758a8c7cc9f2fc9f01bdf3765323e290e7fb5bc4129031441e774e8e6790",
+      "capture_started_unix": 1793073155.002879,
+      "file_completion_unix": 1793073156.07575,
+      "visual_status": "pending_offline_review",
+      "displayed_time": "2:40"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793073159.701012,
+      "case_id": "P02-short-clamp-010-bounded-BElapsed0",
+      "stage": "changed",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-short-clamp-010-bounded-BElapsed0.changed.png",
+      "sha256": "0254bd9035eb81489a55dd7f597cdea68bef3b4e1401d0d246c7d58e8774d34f",
+      "capture_started_unix": 1793073158.4798722,
+      "file_completion_unix": 1793073159.5877278,
+      "visual_status": "pending_offline_review",
+      "displayed_time": "2:00"
+    },
+    {
+      "kind": "capture",
+      "time_unix": 1793073163.2004597,
+      "case_id": "P02-short-clamp-010-bounded-AElapsed500",
+      "stage": "restored",
+      "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client/P02-short-clamp-010-bounded-AElapsed500.restored.png",
+      "sha256": "7ea860186525dc9a81401771299afbb72e0d42308c8ba5aeb1fd6fa842b12bd9",
+      "capture_started_unix": 1793073162.0385032,
+      "file_completion_unix": 1793073163.1117053,
+      "visual_status": "pending_offline_review",
+      "displayed_time": "2:40"
+    }
+  ],
+  "original_media_root": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/client",
+  "evidence": [
+    "presentation/P02-clamp010-batch.jsonl",
+    "presentation/P02-clamp010-receipts.jsonl",
+    "presentation/clamp-short-batch.py.tmpl",
+    "presentation/announcement-clamp-010-preparation.json"
+  ],
+  "limits": [
+    "Some mid-batch frames have the known bright color artifact; all reported digits are legible in original pixels.",
+    "This is an isolated display fixture; no earned mission progression or deadline-policy validation is claimed."
+  ],
+  "teardown": "all writes completed, explicit hide completed; owned RPCS3 and server stopped by finally; server Running=false independently checked"
+}

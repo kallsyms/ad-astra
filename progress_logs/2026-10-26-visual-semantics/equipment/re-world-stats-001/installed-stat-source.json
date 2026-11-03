@@ -1,0 +1,192 @@
+{
+  "source_rows": [
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-inner-globals-001/80a58001_ref-80801750_type-10_subtype-00.bin",
+      "bytes": 696,
+      "sha256": "ceedf8ac2e084ab103791cf37fcfd617c534c48aa706f99fafc9dc82a5be91df"
+    },
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-inner-globals-001/80a5e209_ref-808017ec_type-10_subtype-00.bin",
+      "bytes": 2224,
+      "sha256": "0349bfc70a63977d9ef9faa2de902a7a192cf54ad4f41ef6b42a6c743ed52f39"
+    },
+    {
+      "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/equipment-inner-globals-001/80a5f237_ref-80801950_type-10_subtype-00.bin",
+      "bytes": 1568,
+      "sha256": "f33adbe9174f9ee9f6c0365db53582cfbdc8c4f51ee6e2d98d474c6bf2a50c22"
+    }
+  ],
+  "inner_root_fields": {
+    "0x54": "80a5f237",
+    "0x20c": "80a5e209"
+  },
+  "global_stat_selector": {
+    "getter_return_raw_offset": 8,
+    "native_field": "0xc4",
+    "raw_offset": 204,
+    "value": 11
+  },
+  "stat_table": {
+    "getter_return_raw_offset": 4,
+    "array_header_raw_offset": 16,
+    "first_record_raw_offset": 32,
+    "record_stride": 12,
+    "count": 36,
+    "records": [
+      {
+        "index": 0,
+        "raw_offset": 32,
+        "words": [
+          2391494160,
+          0,
+          428
+        ]
+      },
+      {
+        "index": 11,
+        "raw_offset": 164,
+        "words": [
+          368428387,
+          33554432,
+          1892
+        ]
+      }
+    ]
+  },
+  "attack_curve": {
+    "native_type": "8080173d",
+    "raw_offset": 2064,
+    "point_type": "808046ea",
+    "pairs_output_then_input": [
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        20,
+        100
+      ],
+      [
+        40,
+        200
+      ],
+      [
+        45,
+        250
+      ],
+      [
+        50,
+        300
+      ],
+      [
+        60,
+        400
+      ],
+      [
+        70,
+        550
+      ],
+      [
+        80,
+        700
+      ]
+    ],
+    "array_header_raw_offset": 2096,
+    "first_element_raw_offset": 2112,
+    "header_words": [
+      9,
+      "808046ea",
+      0,
+      0
+    ],
+    "element_stride_bytes": 8
+  },
+  "public_manifest": {
+    "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/public-manifest/world.content",
+    "sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+    "stat_definitions": [
+      {
+        "statHash": 2391494160,
+        "statName": "Light",
+        "statDescription": "Light increases your level, increasing the damage your abilities deal against higher-level enemies.",
+        "icon": "/common/destiny_content/icons/54c1a8a4eae51729191ad888059f71bd.png",
+        "statIdentifier": "STAT_LIGHT",
+        "aggregationType": 0,
+        "hasComputedBlock": true,
+        "interpolate": false,
+        "hash": 2391494160,
+        "index": 0,
+        "redacted": false
+      },
+      {
+        "statHash": 368428387,
+        "statName": "Attack",
+        "statDescription": "Higher Attack allows your weapons to damage higher-level opponents.",
+        "icon": "/img/misc/missing_icon.png",
+        "statIdentifier": "STAT_DAMAGE",
+        "aggregationType": 2,
+        "hasComputedBlock": true,
+        "interpolate": false,
+        "hash": 368428387,
+        "index": 0,
+        "redacted": false
+      }
+    ]
+  },
+  "derived_examples": [
+    {
+      "raw_attack_input": 1,
+      "internal_curve_output": 0.0,
+      "materialized_output_after_outer_clamp": 9.999999747378752e-05
+    },
+    {
+      "raw_attack_input": 3,
+      "internal_curve_output": 0.0,
+      "materialized_output_after_outer_clamp": 9.999999747378752e-05
+    },
+    {
+      "raw_attack_input": 5,
+      "internal_curve_output": 1.0,
+      "materialized_output_after_outer_clamp": 1.0
+    },
+    {
+      "raw_attack_input": 100,
+      "internal_curve_output": 20.0,
+      "materialized_output_after_outer_clamp": 20.0
+    },
+    {
+      "raw_attack_input": 200,
+      "internal_curve_output": 40.0,
+      "materialized_output_after_outer_clamp": 40.0
+    },
+    {
+      "raw_attack_input": 335,
+      "internal_curve_output": 53.5,
+      "materialized_output_after_outer_clamp": 53.5
+    },
+    {
+      "raw_attack_input": 700,
+      "internal_curve_output": 80.0,
+      "materialized_output_after_outer_clamp": 80.0
+    }
+  ],
+  "derived_examples_policy": "Computed from the exact installed integer pairs, with orientation/endpoint handling independently established by native0109dbd8 and linear interpolation00bf2020. Static calculations only; no native runtime or visible outcome.",
+  "outer_stat_curve_clamp": {
+    "function": "00c50ca0",
+    "default_constant": {
+      "address": "002dc6f0",
+      "bits": "00000000",
+      "value": 0.0
+    },
+    "minimum_constant": {
+      "address": "002dc6f4",
+      "bits": "38d1b717",
+      "value": 9.999999747378752e-05
+    },
+    "stage": "0109dbd8 curve output is clamped to this outer minimum before storage at materialized object+318. Curve output0 is distinct from post-clamp output\u22480.0001."
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "/usr/bin/go",
+    "test",
+    "-p",
+    "2",
+    "-overlay",
+    "/tmp/d1-crota-toggle001/tail-fix001/overlay002.json",
+    "-exec",
+    "/tmp/d1-crota-toggle001/tail-fix001/run-tests002.sh",
+    "./v2/internal/bap",
+    "-run",
+    "^(TestDeparted|TestTowerChangeCharacter|TestPrimaryTowerService)",
+    "-count=1",
+    "-v"
+  ],
+  "cwd": "/tmp/d1-general-vault-take001/combined-source003",
+  "runtime_fixture_cwd": "/tmp/d1-crota-toggle001/tail-fix001/runtime002/v2/internal/bap",
+  "env": {
+    "GOMAXPROCS": "2",
+    "ENVIRONMENT_SHARED_FIXTURE_DB": "/home/nickgregory/d1-visual-semantics-20261026/shared-tower/trial-001/server/initial-shared-fixture.sqlite"
+  },
+  "started_unix": 1793490079.4424458,
+  "finished_unix": 1793490094.6740766,
+  "exit_code": 0,
+  "overlay_sha256": "0cdbd127c64c243c2f7bf679a1f4c07998c11c49a9ab44e96531d22def15e8d3",
+  "manifest_sha256": "48ef218ff0ad0c709917b08025208d018f6fcfc435a11caef3f7e5e35d52328b",
+  "fixture_closure": "Exact retained Tower runtime-fixtures001 closure plus current package testdata; no base source mutation"
+}

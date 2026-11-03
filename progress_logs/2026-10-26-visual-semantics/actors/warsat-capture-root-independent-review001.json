@@ -1,0 +1,250 @@
+{
+  "reviewer": "root",
+  "results": [
+    {
+      "review_id": "root-actors-capture-fraction-history001",
+      "reviewer": "root",
+      "lane": "actors",
+      "case_ids": [
+        "actors::go.bap.ObjectCaptureSense.FractionCode"
+      ],
+      "covered_source_ids": [
+        "sym_172b2fbaae7ff9770e43d88e"
+      ],
+      "status": "verified-observational",
+      "acceptance_scope": "Historical capture feedback reports the same native clock associated with readable Warsat progress 3/8/13. Fractions 0.031296/0.079259/0.129815 fall within the reported code 1/2/2 bins.",
+      "evidence": [
+        "actors/warsat-capture-historical-review.json",
+        "actors/warsat-capture-root-independent-review001.json"
+      ],
+      "independent_review": [
+        "Verified 10 original artifact hashes, including the 733331-byte trace and seven original PNGs.",
+        "Viewed both held Deploy Ghost frames and the Transmatting WARSAT 3/8/13 frames; original rendering artifacts remain visible.",
+        "Independently decoded 13 target S05 records (12 with authority) and 18 complete C06 packets against pristine ELF schemas. HoldReset/reset revision changes from true/2 to false/3; feedback progresses from 0 to 1, 2 and later bins.",
+        "Verified 18 instruction-window hashes against the pristine ELF; reviewed the current capture codec and seven native clock observations with stable ownership.",
+        "The HUD reads the native clock. FractionCode reports a quantized version of it; it is not the HUD input."
+      ],
+      "not_claimed": [
+        "Historical October 15 observations; no current-build replay or claim that the entire historical server source is unchanged.",
+        "Sequential native reads and screenshots are not atomic. Interior codes represent bins, not exact percentages.",
+        "No code-15 completion, reward, isolated revision comparator, filter, owner-domain or end-to-end gameplay claim.",
+        "No FractionCode-to-HUD causality. In the first two views, F32 Completed is 6/13 while visible progress is 3/8."
+      ]
+    },
+    {
+      "review_id": "root-actors-capture-reset-history001",
+      "reviewer": "root",
+      "lane": "actors",
+      "case_ids": [
+        "actors::go.bap.ObjectCaptureArgument.HoldReset",
+        "actors::go.bap.ObjectCaptureArgument.ResetRevision"
+      ],
+      "covered_source_ids": [
+        "sym_48e9707c3217e36d7e8ed67f",
+        "sym_a1e9d427ec0e528809123b1b"
+      ],
+      "status": "verified-observational",
+      "acceptance_scope": "Historical joint Ghost-start transition: HoldReset true/reset revision 2 retains fraction zero with one contact; false/revision 3 accompanies native and visible progress.",
+      "evidence": [
+        "actors/warsat-capture-historical-review.json",
+        "actors/warsat-capture-root-independent-review001.json"
+      ],
+      "independent_review": [
+        "Verified 10 original artifact hashes, including the 733331-byte trace and seven original PNGs.",
+        "Viewed both held Deploy Ghost frames and the Transmatting WARSAT 3/8/13 frames; original rendering artifacts remain visible.",
+        "Independently decoded 13 target S05 records (12 with authority) and 18 complete C06 packets against pristine ELF schemas. HoldReset/reset revision changes from true/2 to false/3; feedback progresses from 0 to 1, 2 and later bins.",
+        "Verified 18 instruction-window hashes against the pristine ELF; reviewed the current capture codec and seven native clock observations with stable ownership.",
+        "The HUD reads the native clock. FractionCode reports a quantized version of it; it is not the HUD input."
+      ],
+      "not_claimed": [
+        "Historical October 15 observations; no current-build replay or claim that the entire historical server source is unchanged.",
+        "Sequential native reads and screenshots are not atomic. Interior codes represent bins, not exact percentages.",
+        "No code-15 completion, reward, isolated revision comparator, filter, owner-domain or end-to-end gameplay claim.",
+        "HoldReset, ResetRevision, interaction argument and source policy change together. No isolated Boolean or signed newer-revision behavior.",
+        "Revision stays 1 and the F33 filter index stays 222. No live filter-index-17 claim or general Revision echo-schema acceptance."
+      ]
+    }
+  ],
+  "original_trace_sha256": "fc62b2619249827be8680ad86ad9568737f0fac9c6ddeb0f7a8988f5ec074b74",
+  "original_bundle": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/bundles/historical-warsat-capture001",
+  "native_review": {
+    "s05": [
+      {
+        "frame": 272,
+        "revision": 0,
+        "reset": 0,
+        "held": true
+      },
+      {
+        "frame": 382,
+        "revision": 1,
+        "reset": 2,
+        "held": true
+      },
+      {
+        "frame": 500,
+        "revision": 1,
+        "reset": 3,
+        "held": false
+      },
+      {
+        "frame": 565,
+        "revision": 1,
+        "reset": 3,
+        "held": false
+      },
+      {
+        "frame": 665,
+        "revision": 1,
+        "reset": 3,
+        "held": false
+      },
+      {
+        "frame": 744,
+        "revision": 1,
+        "reset": 3,
+        "held": false
+      },
+      {
+        "frame": 828,
+        "revision": 1,
+        "reset": 3,
+        "held": false
+      },
+      {
+        "frame": 913,
+        "revision": 1,
+        "reset": 3,
+        "held": false
+      },
+      {
+        "frame": 994,
+        "revision": 1,
+        "reset": 3,
+        "held": false
+      },
+      {
+        "frame": 1073,
+        "revision": 1,
+        "reset": 3,
+        "held": false
+      },
+      {
+        "frame": 1115,
+        "revision": 1,
+        "reset": 2,
+        "held": true
+      },
+      {
+        "frame": 1139,
+        "revision": 1,
+        "reset": 2,
+        "held": true
+      }
+    ],
+    "c06": [
+      {
+        "frame": 387,
+        "held": true,
+        "reset": 2,
+        "code": 0
+      },
+      {
+        "frame": 499,
+        "held": true,
+        "reset": 2,
+        "code": 0
+      },
+      {
+        "frame": 502,
+        "held": false,
+        "reset": 3,
+        "code": 1
+      },
+      {
+        "frame": 564,
+        "held": false,
+        "reset": 3,
+        "code": 2
+      },
+      {
+        "frame": 632,
+        "held": false,
+        "reset": 3,
+        "code": 3
+      },
+      {
+        "frame": 664,
+        "held": false,
+        "reset": 3,
+        "code": 4
+      },
+      {
+        "frame": 707,
+        "held": false,
+        "reset": 3,
+        "code": 5
+      },
+      {
+        "frame": 743,
+        "held": false,
+        "reset": 3,
+        "code": 6
+      },
+      {
+        "frame": 790,
+        "held": false,
+        "reset": 3,
+        "code": 7
+      },
+      {
+        "frame": 827,
+        "held": false,
+        "reset": 3,
+        "code": 8
+      },
+      {
+        "frame": 876,
+        "held": false,
+        "reset": 3,
+        "code": 9
+      },
+      {
+        "frame": 912,
+        "held": false,
+        "reset": 3,
+        "code": 10
+      },
+      {
+        "frame": 960,
+        "held": false,
+        "reset": 3,
+        "code": 11
+      },
+      {
+        "frame": 993,
+        "held": false,
+        "reset": 3,
+        "code": 12
+      },
+      {
+        "frame": 1036,
+        "held": false,
+        "reset": 3,
+        "code": 13
+      },
+      {
+        "frame": 1072,
+        "held": false,
+        "reset": 3,
+        "code": 14
+      },
+      {
+        "frame": 1114,
+        "held": false,
+        "reset": 3,
+        "code": 0
+      }
+    ]
+  }
+}

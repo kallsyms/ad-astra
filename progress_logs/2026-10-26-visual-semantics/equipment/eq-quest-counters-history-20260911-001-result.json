@@ -1,0 +1,388 @@
+{
+  "experiment_id": "eq-quest-counters-history-20260911-001",
+  "case_id": "equipment.native.quest.objective_counters_historical",
+  "status": "pending_root_review",
+  "proposed_status": "verified-causal",
+  "source_ids": [
+    "sym_26da0141fb4d8a47a9041dbd"
+  ],
+  "source_associations_only": [
+    "sym_44ce067cae0a854e53585300"
+  ],
+  "unsupported_promotion": [
+    "sym_50c78ad58f59ea5207e005e3"
+  ],
+  "claim": "In this historical Essential Elements menu, same-key runtime root6 counter values 1/0 and 2/50 visibly display Materials Gathered 1/10 and 2/10, and Arc Ability Kills 0% and 10%. The latter 2/50 update contains only root6; all root5 entries were previously -1. A later original root6-only delta resets both values to zero.",
+  "historical_context": {
+    "date": "2026-09-11",
+    "game_uuid": "PPU-16bfd19e9cba9a54ef537362c565c6b22e70b07a",
+    "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "character_key": "200000000ef35ec8",
+    "runtime_key": "60000019d457b1a9",
+    "raw_kind": "0x9738",
+    "public_hash": 1670349057,
+    "visible_quest": "Essential Elements",
+    "native_selected_reference_slot": 282,
+    "main_connection": 0,
+    "server_launch": ".d1/bin/d1-v2-spinmetal-probe-g",
+    "server_revision_limit": "Exact historical binary/source hash is not retained. The archived raw probe scripts, original body bytes, original trace and images are retained; this is not current-projector behavior proof."
+  },
+  "original_archive": {
+    "host": "a3950x",
+    "path": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/infrastructure/spinmetal-history-20260911-001",
+    "trace": {
+      "path": "traces/decrypted_bap.jsonl",
+      "bytes": 2222731,
+      "mtime_ns": 1789194304444489205,
+      "sha256": "b43f977d002734ed386de0b661bd08100c9e9665aaf1b089dea5fe5a6848f652"
+    },
+    "archive_manifest_sha256": "df7ac82d461e58b4034ee8b7eb95e68fa47246fede1ff695ab6b19eb8edff56d",
+    "receipt": "infrastructure/spinmetal-history-receipt.json"
+  },
+  "exact_publications": [
+    {
+      "frame_order": 1294,
+      "conn_index": 0,
+      "frame_ts": 1789193345.561954,
+      "sequence": 373,
+      "parent": 4,
+      "parent_key": "4000000007bad13f",
+      "token": "0eb6ac38",
+      "child_key": "60000019d457b1a9",
+      "body_sha256": "5648ac4d1dd3d3e635ddd2102449ee1b6e84fcf53e5414a956a483f1f4a89c8d",
+      "root5_logical": [
+        447,
+        448,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "root6_logical": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "consumed_bits": 391,
+      "remaining_padding_bits": 1
+    },
+    {
+      "frame_order": 1411,
+      "conn_index": 0,
+      "frame_ts": 1789193390.2592351,
+      "sequence": 374,
+      "parent": 4,
+      "parent_key": "4000000007bad13f",
+      "token": "0eb6ac38",
+      "child_key": "60000019d457b1a9",
+      "body_sha256": "dd6e3720a19929581466c07d53f8225977ee0c2d813cdaa180d2764781f237a0",
+      "root5_logical": [
+        447,
+        448,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "root6_logical": [
+        2,
+        50,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "consumed_bits": 391,
+      "remaining_padding_bits": 1
+    },
+    {
+      "frame_order": 1511,
+      "conn_index": 0,
+      "frame_ts": 1789193431.066276,
+      "sequence": 375,
+      "parent": 4,
+      "parent_key": "4000000007bad13f",
+      "token": "0eb6ac38",
+      "child_key": "60000019d457b1a9",
+      "body_sha256": "5252257cdb80a3d40b34a6c6bb33fd52a1d2e1555f9d7c91351ef50482628f5d",
+      "root5_logical": [
+        447,
+        448,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "root6_logical": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "consumed_bits": 391,
+      "remaining_padding_bits": 1
+    },
+    {
+      "frame_order": 3333,
+      "conn_index": 0,
+      "frame_ts": 1789194049.174098,
+      "sequence": 377,
+      "parent": 4,
+      "parent_key": "4000000007bad13f",
+      "token": "0eb6ac38",
+      "child_key": "60000019d457b1a9",
+      "body_sha256": "0ed8ab655f4c1ce9b629d7555379658edf22074ddd0980a4637a5fbbaecf5ab5",
+      "root5_logical": [
+        448,
+        447,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "root6_logical": [
+        50,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "consumed_bits": 391,
+      "remaining_padding_bits": 1
+    },
+    {
+      "frame_order": 3688,
+      "conn_index": 0,
+      "frame_ts": 1789194190.962121,
+      "sequence": 378,
+      "parent": 4,
+      "parent_key": "4000000007bad13f",
+      "token": "0eb6ac38",
+      "child_key": "60000019d457b1a9",
+      "body_sha256": "f5d8faa49ceeb801d0fd191931ddd152dfca2cbf317158869925df34fa65fa33",
+      "root5_logical": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "root6_logical": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "consumed_bits": 391,
+      "remaining_padding_bits": 1
+    },
+    {
+      "frame_order": 3735,
+      "conn_index": 0,
+      "frame_ts": 1789194209.029561,
+      "sequence": 379,
+      "parent": 4,
+      "parent_key": "4000000007bad13f",
+      "token": "0eb6ac38",
+      "child_key": "60000019d457b1a9",
+      "body_sha256": "2a1877d80f5e5962a489d51258785ddd2b7af2414de0417560415216d08b2ccd",
+      "root5_logical": null,
+      "root6_logical": [
+        2,
+        50,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "consumed_bits": 263,
+      "remaining_padding_bits": 1
+    },
+    {
+      "frame_order": 3974,
+      "conn_index": 0,
+      "frame_ts": 1789194304.1333492,
+      "sequence": 380,
+      "parent": 4,
+      "parent_key": "4000000007bad13f",
+      "token": "0eb6ac38",
+      "child_key": "60000019d457b1a9",
+      "body_sha256": "76c30bfa9c9f93fd5103a830c8303a725de1dd125142883768ca36b6af7171be",
+      "root5_logical": null,
+      "root6_logical": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "consumed_bits": 263,
+      "remaining_padding_bits": 1
+    }
+  ],
+  "initial_selected_reference": {
+    "frame_order": 1125,
+    "child_key": "200000000ef35ec8",
+    "body_hex": "1c000000940000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000cb9c580000067515ec6a580000011000000000000000000000000000000000000000000000000000",
+    "body_sha256": "3d0c191e291d6b46e1ea09db28647edc719dd586f899aca113fb4e2d3b78e43d",
+    "consumed_bits": 1764,
+    "remaining_padding_bits": 4,
+    "native_reference_revision": {
+      "offset": "0",
+      "present": true,
+      "value": 2147483666
+    },
+    "native_nonempty_references": [
+      {
+        "index": 282,
+        "fields": [
+          {
+            "offset": "0",
+            "present": true,
+            "value": 38712
+          },
+          {
+            "offset": "8",
+            "present": true,
+            "value": 6917529138577781161
+          },
+          {
+            "offset": "10",
+            "present": false,
+            "value": null
+          },
+          {
+            "offset": "14",
+            "present": true,
+            "value": 2147483665
+          },
+          {
+            "offset": "18",
+            "present": false,
+            "value": null
+          }
+        ]
+      }
+    ]
+  },
+  "wire_contract": {
+    "native_schema": "80801732",
+    "root6": "Eight ordered signed32 values biased by 0x80000000. The root6-only form has six absent field bits, one presence bit, 256 value bits and one zero pad bit: 263 meaningful bits / 33 bytes.",
+    "root5": "Eight signed16 values biased by 0x8000; left absent by the root6-only update.",
+    "control_sequence": "Frame 3688 writes all root5 entries -1 with values 1/0; frame 3735 writes only root6=2/50; frame 3974 writes only root6=0/0. Other six counter values remain zero.",
+    "independent_native_decode": "re-quest-objectives-001/historical-native-publications.json; exact current ELF descriptors, all seven control deltas fully consumed with one zero padding bit."
+  },
+  "definition": {
+    "catalog": "v2/internal/investment/quest_objectives.json",
+    "catalog_sha256": "3a55de686295e546fdcea059bb7f5622f8acd68b2aa700c5381a91044d5e3a4e",
+    "installed_row": "80a62e20_ref-80801806_type-10_subtype-00.bin",
+    "installed_row_sha256": "12a3c61509d5a265f976b0dca907679af2de5f1c1b187a16a5e5dfc1523d9a19",
+    "public_manifest_sha256": "3ce3f398ff6f5b209e7690565bdfd6859f7dbb1e1ea3754dcd70984a3a4ee262",
+    "objectives": [
+      {
+        "public_hash": 2634200877,
+        "target": 10,
+        "value_selector": 447
+      },
+      {
+        "public_hash": 2392690548,
+        "target": 500,
+        "value_selector": 448
+      }
+    ]
+  },
+  "screenshots": [
+    {
+      "repo_path": "captures/rpcs3/analysis/20260911-collection/quest-materials-before.png",
+      "archive_path": "essential-before.png",
+      "sha256": "e750dc10debbcd6cec5c16862967db23c4c78807e8954f9eff0ef717d8a334fc",
+      "bytes": 374627,
+      "claim": "Initial visible 0/10 and 0%.",
+      "archive_mtime_ns": 1789193336670086527
+    },
+    {
+      "repo_path": "captures/rpcs3/analysis/20260911-collection/quest-materials-one.png",
+      "archive_path": "essential-probe447.png",
+      "sha256": "f5b250c65802d1fa8caacd1ebc3fc2ad3210a10124de85eae74c89e31635f927",
+      "bytes": 373054,
+      "claim": "After sequence 373, 1/10 and 0%.",
+      "archive_mtime_ns": 1789193349527203419
+    },
+    {
+      "repo_path": "captures/rpcs3/analysis/20260911-collection/quest-materials-two-arc-ten.png",
+      "archive_path": "essential-probe-two.png",
+      "sha256": "d49f497187955f9e3e4c55cc6d2616640564a140bddb08681d8e12fb318eb31e",
+      "bytes": 374278,
+      "claim": "After sequence 374, 2/10 and 10%.",
+      "archive_mtime_ns": 1789193394267246434
+    },
+    {
+      "repo_path": "captures/rpcs3/analysis/20260911-collection/quest-swapped-selector-control.png",
+      "archive_path": "essential-swapped.png",
+      "sha256": "fd296e8a8375c74c274b93f7fefe1c6a5855d22143e23d75aed8e5e2dcbde32e",
+      "bytes": 375407,
+      "claim": "After sequence 377, 10/10 and 0%; swapping root5 plus values does not preserve the earlier display.",
+      "archive_mtime_ns": 1789194143284411476
+    },
+    {
+      "repo_path": "captures/rpcs3/analysis/20260911-collection/quest-unset-selector-control.png",
+      "archive_path": "essential-unset-selectors.png",
+      "sha256": "ab7d507c62a3b3c46b63fecc1115b0d69864828307003046b4907b4be679deb8",
+      "bytes": 376144,
+      "claim": "After sequence 378, 1/10 and 0% with all root5 entries -1.",
+      "archive_mtime_ns": 1789194194938952565
+    },
+    {
+      "repo_path": "captures/rpcs3/analysis/20260911-collection/quest-values-only-control.png",
+      "archive_path": "essential-values-only.png",
+      "sha256": "5083fb1fadc6e8093ac90aded1e22b5fa8ebde3e261c37292674582893d31966",
+      "bytes": 372976,
+      "claim": "After sequence 379, 2/10 and 10% with root5 absent from this delta.",
+      "archive_mtime_ns": 1789194229067750101
+    }
+  ],
+  "static_reader_contract": "re-quest-objectives-001/native-reader-contract.json",
+  "limits": [
+    "Historical nonpersistent raw projection, not an earned harvest/kill/reward or current DB handler test. The physical Spinmetal harvest in this run left progress at zero.",
+    "The quest was re-added after captured main state replaced its seeded reference; the selected-reference frame 1125 independently binds the visible quest key/kind.",
+    "The initial 155-byte runtime body is not fully consumed by the current native reader. Do not infer a complete valid full-item baseline from it. All measured control deltas decode completely.",
+    "No final screenshot after zero-reset sequence 380 is retained; reset publication is proven by original bytes, while earlier 0/10 and 0% images are supporting visual controls. No full A/B/A UI-equality claim.",
+    "The two array members change together. This establishes the ordered counter vector in this two-objective context, not arbitrary per-objective definitions or every rounding boundary.",
+    "RuntimeItemState.ObjectiveSelectors/root5 remains unresolved outside this bounded insensitive journal context. The installed-definition lookup is a distinct source path, not proof of transmitted root5 semantics.",
+    "QuestObjectiveChange.Value and persistence wrappers are source associations only; the historical raw control bypassed those producers."
+  ]
+}

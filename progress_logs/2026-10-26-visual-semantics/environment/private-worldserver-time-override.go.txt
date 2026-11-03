@@ -1,0 +1,91 @@
+// Private isolated trial source only. Never install in the production tree.
+package bap
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"log/slog"
+	"os"
+)
+
+type environmentTrialWorldTimeFixture struct {
+	Case                     string  `json:"case"`
+	ServiceTokenSHA256       string  `json:"service_token_sha256"`
+	ExpectedActivityIndex    int16   `json:"expected_activity_index"`
+	ExpectedInsertionPoint   int32   `json:"expected_insertion_point"`
+	ExpectedResourceChecksum uint32  `json:"expected_resource_checksum"`
+	ExpectedCachedWorldTime  uint64  `json:"expected_cached_world_time"`
+	WorldServerTime          *uint64 `json:"world_server_time"`
+}
+
+func environmentTrialWorldTimeOverride(response SelectedAccountResponse) SelectedAccountResponse {
+	if response.RowKind != SAGlobalActivityState {
+		return response
+	}
+	data, err := os.ReadFile("/run/server/environment-world-time.json")
+	if os.IsNotExist(err) {
+		return response
+	}
+	if err != nil {
+		panic(fmt.Errorf("private environment fixture: %w", err))
+	}
+	return environmentTrialApplyWorldTimeFixture(response, data)
+}
+
+func environmentTrialApplyWorldTimeFixture(response SelectedAccountResponse, data []byte) SelectedAccountResponse {
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	var fixture environmentTrialWorldTimeFixture
+	if err := decoder.Decode(&fixture); err != nil {
+		panic(fmt.Errorf("private environment fixture decode: %w", err))
+	}
+	var trailing any
+	if err := decoder.Decode(&trailing); err != io.EOF {
+		panic("private environment fixture has trailing data")
+	}
+	if fixture.Case == "" {
+		panic("private environment fixture requires a case label")
+	}
+	if token, err := hex.DecodeString(fixture.ServiceTokenSHA256); err != nil || len(token) != sha256.Size {
+		panic("private environment fixture requires a service-token digest")
+	}
+	serviceDigest := sha256.Sum256(response.ServiceToken[:])
+	if hex.EncodeToString(serviceDigest[:]) != fixture.ServiceTokenSHA256 {
+		return response
+	}
+	state, err := ParseGlobalActivityState(response.Body)
+	if err != nil {
+		panic(fmt.Errorf("private environment S01 decode: %w", err))
+	}
+	if state.ActiveActivityIndex != fixture.ExpectedActivityIndex ||
+		state.InsertionPoint != fixture.ExpectedInsertionPoint ||
+		state.ResourceChecksum != fixture.ExpectedResourceChecksum ||
+		state.WorldServerTime != fixture.ExpectedCachedWorldTime {
+		panic("private environment target stream changed activity, scene or cached time")
+	}
+	canonical, err := state.Marshal()
+	if err != nil || !bytes.Equal(canonical, response.Body) {
+		panic("private environment S01 failed unchanged byte roundtrip")
+	}
+	originalTime := state.WorldServerTime
+	if fixture.WorldServerTime != nil {
+		state.WorldServerTime = *fixture.WorldServerTime
+	}
+	response.Body, err = state.Marshal()
+	if err != nil {
+		panic(fmt.Errorf("private environment S01 encode: %w", err))
+	}
+	digest := sha256.Sum256(response.Body)
+	slog.Info("private environment world-time wire control",
+		"case", fixture.Case,
+		"response_context", response.Context,
+		"cached_input_unix_seconds", originalTime,
+		"wire_unix_seconds", state.WorldServerTime,
+		"body_sha256", hex.EncodeToString(digest[:]),
+		"core_snapshot_mutated", false)
+	return response
+}

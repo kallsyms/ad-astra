@@ -1,0 +1,98 @@
+{
+  "status": "proposed historical observational association; no status or classification edit",
+  "canonical_case_id": "ENV.ENUM.ActivityLifetimePhase.ActivityLifetimeCountdown",
+  "source_id": "sym_cf8e34062f764095a6255edc",
+  "field_case_id": "ENV.FIELD.ActivityLifetimeState.Phase",
+  "field_source_id": "sym_9f22cca9e5b904af826f73cd",
+  "original_trace": {
+    "host": "epyc2",
+    "path": "/home/nickgregory/d1-dreadnaught-20261009/server/traces/decrypted_bap.jsonl",
+    "bytes": 6652797,
+    "sha256": "17c666671a752385d1a31f22dfaf2c3951ddb631911ded73ccdafa1ef517df3c",
+    "frozen_copy": "/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/countdown-phase6-source-001/original-decrypted_bap.jsonl"
+  },
+  "original_image": {
+    "path": "captures/rpcs3/analysis/20261010-cerberus-completion/mission-complete.png",
+    "bytes": 595752,
+    "sha256": "d805906c7f4c04021dddfe4abbd6413445d2de54c51a07ccd8cd80e6eae112c3",
+    "observed": "MISSION COMPLETE / CERBERUS VAE III / MISSION END: / Seconds remaining: 27",
+    "capture_timestamp": "not independently retained; do not infer an exact time from counter27"
+  },
+  "original_receipt": {
+    "path": "captures/rpcs3/analysis/20261010-cerberus-completion/native-completion-rewards-orbit.json",
+    "sha256": "0e577d3ae7694b095c6b90701fdbabf4bd33a074d51a91ae07a07e4e3c7534d7",
+    "scope": "Historical assisted ordinary Cerberus completion, exact earned continuation, old source/binary/custom client; no current serving-revision or isolated Phase-only claim."
+  },
+  "provenance": {
+    "runtime_patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json",
+    "historical_server_sha256": "ad59a3ecdb6517a44ae78b2269b37177512ea1c99c1f22f7f15c2c376670ff4a",
+    "historical_source_manifest_sha256": "1b369b36be23b80f327b1d818f384fbf8fe662f28f5367d524bd7de0357f7c4d",
+    "decode_elf": "/mnt/srv/tmp/d1-visual-semantics-20261026/infrastructure/re-source/EBOOT.1.24.ca.elf",
+    "decode_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8"
+  },
+  "native": {
+    "local_exact_window": "environment/countdown6-original-native-window-001.json",
+    "window_sha256": "990bfce579741ad098635f9a8919b5ad47192fceecbd36992777cbe84ea8c5cf",
+    "all_record_audit": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/countdown-phase6-source-001/native-lifetime-timer-all-records.json",
+    "all_record_audit_sha256": "38b915d70033807558efc98bc051c3e6bbe3b1a776d2bbe4a3d8b512213dc2e4",
+    "reader": "environment/countdown6-native-reader-001.py",
+    "reader_sha256": "61e848228cb76ba36114e630b23eb0c8c7f306fe32776531c1dea4d2e7c5d98a",
+    "record_count_all": 39,
+    "exact_extent": true,
+    "events": [
+      {
+        "frame": 17137,
+        "time": 1791637319.3113132,
+        "family": 16,
+        "bits": 341,
+        "phase": 6,
+        "phase_index": 6,
+        "phase_hash": "811c9dc5",
+        "map_bubble": -1
+      },
+      {
+        "frame": 17139,
+        "time": 1791637319.3115237,
+        "family": 17,
+        "bits": 228,
+        "running": true,
+        "min_elapsed": 0,
+        "max_elapsed": 300,
+        "elapsed": 0,
+        "remaining": 300,
+        "sample_tick": 73565,
+        "rate": 1
+      },
+      {
+        "frame": 17182,
+        "time": 1791637349.2873573,
+        "family": 17,
+        "bits": 228,
+        "running": true,
+        "min_elapsed": 0,
+        "max_elapsed": 0,
+        "elapsed": 0,
+        "remaining": 0,
+        "sample_tick": 73865,
+        "rate": 1
+      },
+      {
+        "frame": 17182,
+        "time": 1791637349.2873573,
+        "family": 16,
+        "bits": 341,
+        "phase": 7,
+        "phase_index": 6,
+        "phase_hash": "811c9dc5",
+        "map_bubble": -1
+      }
+    ],
+    "timer_publication_interval_seconds": 29.975833654403687
+  },
+  "limits": [
+    "Same-run historical image association, not an independently timed PNG/native-event join.",
+    "F16 changes Phase, PhaseIndex, PhaseHash and MapBubble relative to prior Playing state; positive F17 changes in the same terminal sequence. No Phase-only causality.",
+    "No independent timer Running/Rate/duration/extension meaning, earned-state, retail presentation parity or current generated-server verification.",
+    "No runtime, guest memory write, build, canonical status edit or root acceptance requested by this receipt alone."
+  ]
+}

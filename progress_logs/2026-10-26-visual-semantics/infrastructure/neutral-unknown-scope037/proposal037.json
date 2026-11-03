@@ -1,0 +1,163 @@
+{
+  "id": "neutral-unknown-scope037-exact-four-declarations",
+  "proposal_kind": "current-native-meaning-scope-correction-only",
+  "review_owner": "environment",
+  "rows": [
+    {
+      "owner_row": 9,
+      "case_id": "environment::ENV.FIELD.GlobalActivityState.Valid",
+      "source_id": "sym_1f2371ad7d63565fab02c7ab",
+      "frozen_symbol": "GlobalActivityState.Valid",
+      "current_symbol": "GlobalActivityState.Unknown60",
+      "legacy_json_name": "Valid",
+      "prior_classification": "lane",
+      "proposed_classification": "unknown",
+      "status": "not-run",
+      "dynamic_status": null,
+      "native_status": "N",
+      "reason": "Required Boolean at S01+60. Current Unknown60 explicitly replaces unsupported Valid semantics; bounded constructor/getter/copy evidence does not identify a validity or visible-effect predicate.",
+      "source_evidence": "infrastructure/global-valid-name001/naming-proposal003.json",
+      "source_evidence_sha256": "b341ef58d82a9e9f29d23311ab7930e58183f134b446e900113cfa1d2f849898",
+      "specific_source_facts_held": "Required Boolean at S01+60/tail80800cc5+0, current Go name Unknown60 with legacy JSON Valid. Representation/default/serialized bits are held; native decision meaning remains unresolved.",
+      "prior_owner_disposition": "visual-candidate"
+    },
+    {
+      "owner_row": 11,
+      "case_id": "environment::ENV.FIELD.GlobalActivityState.VariableStateHash",
+      "source_id": "sym_28e52471475b322641df5a52",
+      "frozen_symbol": "GlobalActivityState.VariableStateHash",
+      "current_symbol": "GlobalActivityState.Unknown518",
+      "legacy_json_name": "VariableStateHash",
+      "prior_classification": "lane",
+      "proposed_classification": "unknown",
+      "status": "not-run",
+      "dynamic_status": null,
+      "native_status": "N",
+      "reason": "Required32-bit operand at S01+518 with constructor811c9dc5. Current Unknown518 explicitly leaves meaning unresolved; no variable-map hash algorithm/change predicate is established.",
+      "source_evidence": "infrastructure/variable-state-hash032/result-proposal032.json",
+      "source_evidence_sha256": "4c591fb1f00e93b7b35877b37e4b80d119d1a7a23bdc26847415f389bbbaedb6",
+      "specific_source_facts_held": "Required32-bit operand at native S01+518/tail+4b8. Native constructor and current server default are811c9dc5; current Go Unknown518 preserves legacy JSON VariableStateHash and every wire bit. No algorithm, map-change predicate or visible meaning is established.",
+      "prior_owner_disposition": "visual-candidate"
+    },
+    {
+      "owner_row": 67,
+      "case_id": "environment::ENV.FIELD.bubbleMember.Count",
+      "source_id": "sym_fb34711ff04f6b3913831c30",
+      "frozen_symbol": "bubbleMember.Count",
+      "current_symbol": "bubbleMember.Unknown20",
+      "legacy_json_name": "Count",
+      "prior_classification": "lane",
+      "proposed_classification": "unknown",
+      "status": "not-run",
+      "dynamic_status": null,
+      "native_status": "N",
+      "reason": "Required20-bit member+20. Current Unknown20 preserves server group-bit policy but no native group/player/member bit-index domain, population count or independent visible meaning.",
+      "source_evidence": "infrastructure/member-unknown20-name001/naming-proposal003.json",
+      "source_evidence_sha256": "105e0fb8a3fd6e8c75a2d4e6d9ffdc01b683d456911d537a4a0d283ce701ccac",
+      "specific_source_facts_held": "Required unsigned20-bit native member+20, current Go Unknown20 with legacy JSON Count. The current server populates local-group membership bits; the native bit-index domain and independent visible effect remain unresolved.",
+      "prior_owner_disposition": "supporting-state"
+    },
+    {
+      "owner_row": 126,
+      "case_id": "environment::ENV.FIELD.CinematicSensorState.Unknown00",
+      "source_id": "sym_d948757fb9df7e36c986a73a",
+      "frozen_symbol": "CinematicSensorState.Unknown00",
+      "current_symbol": "CinematicSensorState.Unknown00",
+      "legacy_json_name": "Unknown00",
+      "prior_classification": "lane",
+      "proposed_classification": "unknown",
+      "status": "not-run",
+      "dynamic_status": null,
+      "native_status": "N",
+      "reason": "Required signed32 F6 authority+0. Unknown00 remains explicit; current tick sampling and retained header-minus-one correlation are source/wire facts, not a native playback-age decision or visible-clock meaning.",
+      "source_evidence": "environment/cinematic-revision048/native-source048.json",
+      "source_evidence_sha256": "63ec6b16bff0c66db442f8a721f9086537f49a766892162e4ffab5705e9102a8",
+      "specific_source_facts_held": "startCinematic may sample its supplied clock; bindCinematicPublications freezes publication-1 on start, retains on stop and clears on retirement. Two Guardian captures contain eight starts with that header correspondence. Preserve these facts and all accepted F6 Revision/flag/Source/Team results.",
+      "prior_owner_disposition": "specific-consumer-claim"
+    }
+  ],
+  "decision": "Classify exactly these current explicit unresolved-offset declarations as unknown. They no longer assert a named native visible meaning to validate. This does not assert no effect, unusedness, correct default or native correctness.",
+  "cinematic_counter_caveat": {
+    "known": "startCinematic may sample its supplied clock; bindCinematicPublications freezes publication-1 on start, retains on stop and clears on retirement. Two Guardian captures contain eight starts with that header correspondence. Preserve these facts and all accepted F6 Revision/flag/Source/Team results.",
+    "native_boundary": "The already-qualified048 constructor/update/start/poll paths copy authority+0, but their demonstrated decisions concern changed Revision+4, playback flags and eligibility. They do not establish a native age/clock use for Unknown00. Any untraced indirect use remains possible.",
+    "canonical_raw_spans_rechecked": 7,
+    "no_f5_transfer": "Separate F5 StartTick elapsed-time consumer does not qualify F6 Unknown00."
+  },
+  "targeted_read_only_projection": {
+    "cases_before": 3235,
+    "cases_after": 3235,
+    "IDs_statuses_order_and_all_non_scope_case_fields_held": true,
+    "changed_exactly_four_classifications_and_eligibility_bits": true,
+    "eligible_before": 800,
+    "eligible_after_if_only_this_patch": 796,
+    "generated_files_written": false,
+    "aggregate_builders_run": false,
+    "eligible_count_includes_verified_cases": true,
+    "eligible_pending_before": 224,
+    "eligible_pending_after_if_only_this_patch": 220,
+    "pending_definition": "dynamic_eligible_candidate true and status not-run or inconclusive"
+  },
+  "explicit_exclusions": [
+    "Known ReferenceIndex/ReferenceHash roles remain lane and are not in this proposal.",
+    "MembershipLoadState.Counter and other generic counters are not reclassified.",
+    "No other unknown-looking declaration, enum, array element, raw value or alias is included."
+  ],
+  "integration_if_accepted": {
+    "owner_file": "environment/inventory.json",
+    "exact_production_field_rows": [
+      9,
+      11,
+      67,
+      126
+    ],
+    "current_scope": "unknown",
+    "preserve": [
+      "runtime not-run/N and all native status totals",
+      "frozen case/source IDs, names, types, encoding/defaults/JSON/wire",
+      "all prior source contracts/naming/compatibility/capture history",
+      "server group-bit policy and cinematic clock-correspondence facts",
+      "all siblings/top-level sections/counts"
+    ],
+    "root_scope": "Append exact unknown classification decisions superseding only these historical named-eligibility claims; root owns aggregate refresh."
+  },
+  "pins": [
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/inventory.json",
+      "sha256": "7016aa4b41146b19fc7a4b259abf13ca75b7e6a4912149f9cd604814d8c7fda9"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/inventory/master-cases.jsonl",
+      "sha256": "858658826a281cbbdf568f386e422dd7b5e7beec87e2dfc313c15f8eaaff317c"
+    },
+    {
+      "path": "v2/internal/bap/global_activity_state.go",
+      "sha256": "37e91217ec96de0ff406a65d4e704729839a6365a16f6cadc987c90c38b6569a"
+    },
+    {
+      "path": "v2/internal/bap/bubble.go",
+      "sha256": "82824bbc2ca65e84de590dea568463bd2bbf1e66a2ed2da5249ca95fc5979081"
+    },
+    {
+      "path": "v2/internal/bap/activity_admission_state.go",
+      "sha256": "575d8c6265e42d4587654901874b1179e935061d7d94ce8f2ab7dcd3627500b9"
+    },
+    {
+      "path": "v2/internal/bap/cinematic_lifecycle.go",
+      "sha256": "cb1e6676a0ee7a88d6ad06cb2f97c14cad685abfbfa64d739da2a33a3ee42998"
+    },
+    {
+      "path": "v2/internal/bap/mission_world_publication.go",
+      "sha256": "b1c1a4f000d05b7a4be7cbc583fa0cd0570b4ff7337617883106ed3db4cd7250"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/environment/cinematic-revision048/native-source048.json",
+      "sha256": "63ec6b16bff0c66db442f8a721f9086537f49a766892162e4ffab5705e9102a8"
+    },
+    {
+      "path": "tools/merge_visual_semantics_inventory.py",
+      "sha256": "8ab584e1e97866a09b21e46f49bc4712685f4feac4a839ec98db867aeaf46119"
+    }
+  ],
+  "no_runtime_Go_source_or_inventory_write": true,
+  "no_new_cases_or_experiments": true
+}

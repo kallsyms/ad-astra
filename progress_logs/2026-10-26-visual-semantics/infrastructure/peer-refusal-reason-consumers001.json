@@ -1,0 +1,152 @@
+{
+  "created_utc": "2026-10-31T21:10:41.524808+00:00",
+  "native_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "method": "Read-only finite native instructions/data from the qualified ELF. No Ghidra/project edits, runtime calls, heap scans, controls or media rehash.",
+  "id": "peer-refusal-reason-consumers001",
+  "status": "source-qualified transport contracts; final failure-UI mapping unqualified",
+  "fields": [
+    {
+      "source_id": "sym_8d32882d713ab9e6120e4531",
+      "case_id": "presentation::ConnectRefuse.Reason",
+      "owner_pointer": "presentation/inventory.json#/fields/595",
+      "wire_bits": 3,
+      "native_field": "+8 u32",
+      "consumer": "008cf734 table01350b30[6]\u2192008cfc24\u21920089a28c; after endpoint/current-generation gates, jump table013492f0 selects close00941624(3,1) for0/4/5 or recovery00899f64 for1/2/3/6.7 no action.",
+      "limits": "Transport recovery/close selector. No symbolic names for individual values or error-widget mapping."
+    },
+    {
+      "source_id": "sym_b61b6bbe4cd63e366ee74711",
+      "case_id": "presentation::ConnectClosed.Reason",
+      "owner_pointer": "presentation/inventory.json#/fields/596",
+      "wire_bits": 5,
+      "native_field": "+8 u32",
+      "consumer": "008cf734 table01350b30[8]\u2192008cfc38\u21920089a43c; after endpoint/current-recipient-generation gates,+8 passes to00941624(reason,2). Native closes phase and stores reason at+17cc; both generations invalidated.",
+      "accepted_native_domain": "008c9290 reads5 bits but008c92ec..9300 accepts0\u2264reason<14 only.",
+      "current_Go_gap": "WriteTo bounded(...,5) and ParsePeerControlPacket only enforce encoded width, allowing14..31 despite native enum validation. No behavior change made in this receipt.",
+      "limits": "Stored transport close cause; no proven UI message or equal numeric namespace with other Reason fields."
+    },
+    {
+      "source_id": "sym_83e665e33463a7e23efba3d7",
+      "case_id": "presentation::JoinRefuse.Reason",
+      "owner_pointer": "presentation/inventory.json#/fields/597",
+      "wire_bits": 6,
+      "native_field": "+10 u32",
+      "consumer": "008cf734 table01350b30[13]\u2192008cf9b0: resolve destination session905d50, match current join operation901960 where present, require current peer901bc4; then+10\u219200901ce8. In controller mode2 with eligible peer,30/31 take distinct retry-state branches; other reasons store atcontroller+902c and call008f97ec.",
+      "producer": "008cf1b0 constructs kind13 reason4 when no matching joinable controller.00900a54 validates joining-player references and can return21 for zero valid references; prior headless request violated this structural contract.",
+      "limits": "Exact admitted transaction/control path, not a fabricated joining player or a recovered localized error label.30/31 remain unlabelled numbers, not new enum names."
+    }
+  ],
+  "native_spans": [
+    {
+      "start": "008c8f08",
+      "stop_exclusive": "008c9074",
+      "bytes": 364,
+      "raw_hex": "7c0802a6484cfb15f821ff81f8010090607e000060bf000038600040809e002880df00007c6418102c0300204180002c807e001ce8be0020308400203063002078a507c67ca53378909e0028907e001cf8be00204800001860c4000063c3000038a00020483257bd809e00283860004080df00047c6418102c0300204180002c807e001ce8be0020308400203063002078a507c67ca53378909e0028907e001cf8be00204800001860c4000063c3000038a000204832576d809e00283860004083ff00087c6418102c0300034180002c30640003809e001ce8be0020907e00283064000378a41f247c84fb78907e001cf89e00204800001463c3000063e4000038a000034832571d38210080484cfa707c0802a6484cfa05f821ff81f801009060bf0000607e000038800020483260a1907f000063c300003880002048326091907f000463c300003880000348326081907f000863c30000483252097c6300345463dffe38210080484cfa14",
+      "sha256": "dfb9b38d774121edb1b787c8f96993aef9a946da188dc504afdfef03960ad147"
+    },
+    {
+      "start": "008c9180",
+      "stop_exclusive": "008c930c",
+      "bytes": 396,
+      "raw_hex": "7c0802a6484cf89df821ff81f8010090607e000060bf000038600040809e002880df00007c6418102c0300204180002c807e001ce8be0020308400203063002078a507c67ca53378909e0028907e001cf8be00204800001860c4000063c3000038a0002048325545809e00283860004080df00047c6418102c0300204180002c807e001ce8be0020308400203063002078a507c67ca53378909e0028907e001cf8be00204800001860c4000063c3000038a00020483254f5809e00283860004083ff00087c6418102c0300054180002c30640005809e001ce8be0020907e00283064000578a42ea47c84fb78907e001cf89e00204800001463c3000063e4000038a00005483254a538210080484cf7f87c0802a6484cf78df821ff81f801009060bf0000607e00003880002048325e29907f000063c300003880002048325e19907f000463c300003880000548325e09907f000863c3000048324f9160640000386000002c0400004082001c809f00082c84000e2c0400004c402342418200083860000138210080484cf77c",
+      "sha256": "b84065005194a1d1e09c1e99e7778e101c52f8cebac90419ee2576f357f8368e"
+    },
+    {
+      "start": "008ccd50",
+      "stop_exclusive": "008cce40",
+      "bytes": 240,
+      "raw_hex": "7c0802a6484cbccdf821ff81f8010090607f000060be000038a0004063c4000038c0000048321b39309e000863e3000038a0004038c0000048321b2538600040809f002880be00107c6418102c0300064180002c30640006809f001ce8df002030840006907f002878c336647c632b78909f001cf87f00204800001460a4000063e3000038a000064832195138210080484cbca47c0802a6484cbc39f821ff81f801009060bf0000607e000063e4000038a0004048322c1563c30000309f000838a0004048322c0563c3000038800006483222b5907f001063c300004832143d7c6300345463dffe38210080484cbc48",
+      "sha256": "1d56f06057f59aa84be1be446fbb3f33396bb1745f136019f3df7be0b6e6e485"
+    },
+    {
+      "start": "008cf734",
+      "stop_exclusive": "008cf774",
+      "bytes": 64,
+      "raw_hex": "7c0802a6484c92d9f821fec1f8010150611b0000609c0000607d000028060029418105183c60013578c4176430630b307c8407b47c63202e7c6903a64e800420",
+      "sha256": "12340474204c466d8d1d406d6d927321ee5a980debedaa2e8679bb5bbada53c2"
+    },
+    {
+      "start": "01350b30",
+      "stop_exclusive": "01350b68",
+      "bytes": 56,
+      "raw_hex": "008cf774008cf7a4008cf7a8008cf7bc008cf7fc008cf810008cfc24008cfc6c008cfc38008cf824008cf968008cfc6c008cf99c008cf9b0",
+      "sha256": "ead19e7b6df9c19725048f8e741f9809aab85c2de28e88da3f9445bf257df540"
+    },
+    {
+      "start": "008cf9b0",
+      "stop_exclusive": "008cfa44",
+      "bytes": 148,
+      "raw_hex": "63640000807d00144803639938800000607d00002c1d0000f8810070418202a063a300003081007048031f892c03000041820014e87b0008e88100707c2418004082027c63a3000063840000480321c92c0300004182001c80bb001063a30000638400007ca507b4480322d14800025063a3000063840000480324d52c0300004182023c63a3000063840000480325e54800022c",
+      "sha256": "20b8d6eed1e402eb74962c955a07c724ac6a30287997be580fcb6cc15576b089"
+    },
+    {
+      "start": "008cfc24",
+      "stop_exclusive": "008cfc4c",
+      "bytes": 40,
+      "raw_hex": "6384000063650000807d00104bfca65d4800003863840000807d0010636500004bfca7f948000024",
+      "sha256": "bebc0f35d62a621b95de542ec8987f1716c4b7eb3cdbec48c18ca9bdca693ed7"
+    },
+    {
+      "start": "0089a398",
+      "stop_exclusive": "0089a43c",
+      "bytes": 164,
+      "raw_hex": "a07c00122c1d00007c630734306300027c6500342c83000054a5dffe41820080807d17c82f0300052c0300024c5a0b4241820060807d17c0809f00007c0320004082005c83ff0008281f0006418100503c60013557e4103a306392f07c8407b47c63202e7c6903a64e80042063a300003880000338a00001480a72154800002063c3000063a400004bfffb45480000104186000c63a30000480a6c4d382100d0484fe61c",
+      "sha256": "dbdcc081c76421bb2297c9c71297567411e3666df27cf2ccf6118241d78898b0"
+    },
+    {
+      "start": "013492f0",
+      "stop_exclusive": "0134930c",
+      "bytes": 28,
+      "raw_hex": "0089a4040089a4180089a4180089a4180089a4040089a4040089a418",
+      "sha256": "a3d962e12fa88f1636011c857f3a04d280297622193729b40d51c19c25dc75c0"
+    },
+    {
+      "start": "0089a548",
+      "stop_exclusive": "0089a580",
+      "bytes": 56,
+      "raw_hex": "807f18202c03000240810028807f1818809d00007c03200040820018809d00086343000038a000027c8407b4480a70b1382100c0484fe4e0",
+      "sha256": "81d6179893882eebda45f9b1fcc1e94755359ce1079f34c5bab7c21ceb16426d"
+    },
+    {
+      "start": "00941750",
+      "stop_exclusive": "0094177c",
+      "bytes": 44,
+      "raw_hex": "807d17c82c0300024182000c38600002907d17c893dd17cc93fd17d0939d17c0939d17c4382100d0484572e4",
+      "sha256": "cb699d63e7b795a8282beae368913368b36adeb8c0d93a84d6321ff9bc9039ed"
+    },
+    {
+      "start": "00901ce8",
+      "stop_exclusive": "00901efc",
+      "bytes": 532,
+      "raw_hex": "7c0802a648496d21f821ff41f80100d03cc00000607e000060c3846860bb00003b800001609f00003ba000007c7e182e2c030002408201d84bf94c113c80000080be03f030630fa0608684707ca407b47cbe302e7ca507b44bf99829607a000080da17c82c060000418201a42c0600014182019c3b20ffff63a600002c19ffff4182000830d9000160d900002c1900124080017c7f83c830809a18587c8318382c0300004182005c7b2326e47b2417647c6320147c7a181478660020306100708086185c80a6186080e61864810618689081007090a1007463e4000090e1007838a000009101007c80c6186c90c100804b83288d2c0300004182ff8048000014333900012c1900124180ff8c480001003c6000002c1b001e606384687c7e182e2c8300024082005c408600583c6001a23083d6708863d6702c030000e8640008408200084b8047ed3c8000003ca000003cc0000060848fc060a58fc860c68fc97c7e212a7fbe29ae7fbe31ae4bf94add30630fa063e400004bf99c01480000902c1b001f408200704086006c3c60000060638fc07c7e182a2c23ffff418200103c60000060638fc97f9e19ae3c6001a23083d6708863d6702c030000e8640008408200084b80476d3c8000003ca0000060848fc060a58fc87c7e212a7f9e29ae4bf94a6930630fa063e400004bf99b8d4800001c3c600000388000006065902c63c300007f7e292e4bff78fd382100c048496b64",
+      "sha256": "5d31bf08a377e9a05854339b458444fa1ce68558aa9f26a89a6864f733c48d7e"
+    },
+    {
+      "start": "008cf1dc",
+      "stop_exclusive": "008cf310",
+      "bytes": 308,
+      "raw_hex": "807d0014309f001048036b6d2c030000418200643c800000608684687cc3302e2f8600072c0600064c42f3822c8600092f0600084182000c419a00084086001463c4000063e500004803e1fd480000e42806000a418100203c60013554c4103a30630b007c8407b47c63202e7c6903a64e80042030610070546307be2c0300004182001438600000f8610070f8610080480000203860000638c00000602700007c6903a690c7007030e700044200fff8889f00103860000488bf001138c0001888ff0012891f00139881007098a1007198e1007263c400009901007330e1007088bf0014891f0015893f0016895f001798a1007499010075e91f001838a0000d9921007699410077f9010078811d000c90610080610300004bfff5c9807d000c4bfff46d807d001063c400004bfcba25382100b0",
+      "sha256": "18cd6942a5f488d49ab79e008a241cc166768e4cbacee7bc64fc53bea1732a0b"
+    }
+  ],
+  "existing_evidence": [
+    {
+      "path": "captures/ps3/analysis/peer-parity-20260929/native-control.txt",
+      "sha256": "e6e1b4249bdbcaff10555c10fdf61d2dbec5aa4973f90d1278bb44887f633216",
+      "bytes": 11209
+    },
+    {
+      "path": "captures/ps3/analysis/peer-parity-20260929/native-startup.txt",
+      "sha256": "0959135bc915f593eddd79f80bfbeddbc9994ff20ab09318c310d56e1dd7cb7a",
+      "bytes": 3137
+    },
+    {
+      "path": "captures/rpcs3/analysis/20260928-remaining-review/transport-outbound-proof.json",
+      "sha256": "ec87e30e65598d46d0cf440d293d30bd86d5825e71fdfcd0f5dccecf68cdea69",
+      "bytes": 2246
+    }
+  ],
+  "retained_runtime_limit": "Earlier authenticated native replies show refusal2/21 in actual control exchanges, not a field-specific visual/error-label intervention. Existing fixture plaintexts2/4 independently decode in internal/worldwire/control_test.go. No new runtime/capture.",
+  "proposal": "Source-qualify the three generic Reason names as typed transport-disposition selectors while preserving not-run visual status and explicit final-presentation gap. Do not create obligations for every unlabelled encodable number. Root review/inventory integration not performed by this receipt."
+}

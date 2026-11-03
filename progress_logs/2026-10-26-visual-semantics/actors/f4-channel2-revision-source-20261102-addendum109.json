@@ -1,0 +1,12 @@
+{
+  "date": "2026-11-02",
+  "status": "Dated source-only correction; old evidence/statuses unchanged",
+  "old_path": "progress_logs/2026-10-26-visual-semantics/actors/f4-channel2-revision-source-check.json",
+  "old_sha256": "63e4cd351273ee4ecafc9bcf7f028871ca6bdb64ae7e2dc5aec672a7f67344d3",
+  "supersedes_only": "native_source.separate_immediate_revision clause claiming earlier channelchanges affect the later setter immediateflag",
+  "finding": "CanonicalPPC distinguishes r27 shared any-change from r26/r24 own per-channel setter flags. Each incomingImmediate is compared signed to that channel retainedImmediate. Only its own greater value makes its target setter immediate in the same dispatch; no equality with TargetRevision and no cross-channel carry. A separate shared dirty notification can depend on any channel.",
+  "proof": "infrastructure/actor-object-arguments109/source109.json",
+  "proof_sha256": "87367743d209a2b616e9875d7cf68ecd6edc9e9378d4aa6f73c35d5b42c85126",
+  "result_limit": "Root150/422 and all old dynamic results held companions; they remain correctly scoped. No old trial rewritten or new field/runtime grade.",
+  "current": "notes/device-motion.md and sensor_object_initialization.go comment clarify the corrected rule; executable lines byte-identical."
+}

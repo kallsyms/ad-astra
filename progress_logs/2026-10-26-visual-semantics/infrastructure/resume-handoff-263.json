@@ -1,0 +1,118 @@
+{
+  "id": "infrastructure.resume_handoff263",
+  "created_utc": "2026-10-31T06:30:27.495432+00:00",
+  "accepted_checkpoint": 263,
+  "root_review_statuses": {
+    "verified-causal": 145,
+    "verified-observational": 87,
+    "inconclusive": 31
+  },
+  "priorities": "infrastructure/next-consumer-priorities-263.json",
+  "runtime_and_lease_authority": "../resume-handoff-current.json",
+  "new_reviewed_results": [
+    {
+      "root_review": 258,
+      "review_id": "root-exact-binding-reuse018-verified-causal",
+      "status": "verified-causal",
+      "case_ids": [
+        "environment::ENV.FIELD.ActivityLifetimeState.SpawnPointName",
+        "equipment::eqenum_d0863d5ec9bb0b4864e0",
+        "equipment::eqenum_875b3c6664e3f902f879",
+        "equipment::eqenum_d857c4faef818baecce5",
+        "equipment::eqenum_f1c42f4cbdfd58248673"
+      ],
+      "covered_source_ids": [
+        "sym_1a1a2fbc002a4d14e881091a",
+        "sym_317f63194c13e23681a75838",
+        "sym_79f01a6cd63491a80a97c938",
+        "sym_8779531f9f3a233df6bc8ba9",
+        "sym_fb8f8ca1d1c9aea20884ca21"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-263.jsonl#line258"
+    },
+    {
+      "root_review": 259,
+      "review_id": "root-exact-binding-reuse018-verified-observational",
+      "status": "verified-observational",
+      "case_ids": [
+        "environment::ENV.ENUM.ActivityLifetimePhase.ActivityLifetimeCinematic",
+        "presentation::ActivitySelection.Activated=False",
+        "presentation::ActivitySelection.Activated=True"
+      ],
+      "covered_source_ids": [
+        "sym_ac5b4e61de14efcce614f3d3",
+        "sym_d80618c5468ed2ce5688167d"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-263.jsonl#line259"
+    },
+    {
+      "root_review": 260,
+      "review_id": "root-f39-explicit-start003-inconclusive",
+      "status": "inconclusive",
+      "case_ids": [
+        "presentation::NewUserExperienceState.Entries"
+      ],
+      "covered_source_ids": [
+        "sym_256eb4fbb0205aa95061dcdf"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-263.jsonl#line260"
+    },
+    {
+      "root_review": 261,
+      "review_id": "root-publicslots001-no-visible-effect",
+      "status": "inconclusive",
+      "case_ids": [
+        "presentation::JoinPolicy.PublicSlots"
+      ],
+      "covered_source_ids": [
+        "sym_8e45cc98f7ea2c169be7c575"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-263.jsonl#line261"
+    },
+    {
+      "root_review": 262,
+      "review_id": "root-join-blockingflags002-causal",
+      "status": "verified-causal",
+      "case_ids": [
+        "presentation::JoinPolicy.BlockingFlags",
+        "presentation::JoinPolicy.BlockingFlags=0",
+        "presentation::JoinPolicy.BlockingFlags=1"
+      ],
+      "covered_source_ids": [
+        "sym_aeb82c427533878f5bda1bc4",
+        "sym_e2f35827d80786cd424fced3"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-263.jsonl#line262"
+    },
+    {
+      "root_review": 263,
+      "review_id": "root-session-member-slots002-causal",
+      "status": "verified-causal",
+      "case_ids": [
+        "presentation::JoinPolicy.FriendSlots"
+      ],
+      "covered_source_ids": [
+        "sym_84b11e57e4580d018955b257"
+      ],
+      "scope_and_limits": "infrastructure/root-result-reviews-prefix-263.jsonl#line263"
+    }
+  ],
+  "current_assignments": [],
+  "all_owned_runtimes_closed": true,
+  "source_name_association": [
+    {
+      "path": "infrastructure/session-member-slots-name-provenance001.json",
+      "bytes": 5874,
+      "sha256": "6ca408fcb4ba4690511f9e23985c153dddb2942921e999cdb42b5928666b6e8a"
+    },
+    {
+      "path": "infrastructure/session-member-slots-name-provenance002.json",
+      "bytes": 1075,
+      "sha256": "5d34693e18a310e6334f365063e450c8a59bd0b6d55929dda83aca6951bdc891"
+    }
+  ],
+  "limits": [
+    "F39 and PublicSlots applied but remain inconclusive in their actual consumers. Negative attempts are retained.",
+    "SessionMemberSlots describes the native target-identity session-membership selector, not RPCN friendship. Value1 JoinBlockedMatchmaking names client presentation, not actual backend matchmaking. Other capacities/bits/contexts remain unverified."
+  ]
+}

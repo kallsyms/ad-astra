@@ -1,0 +1,54 @@
+=== RUN   TestDoorAuditCurrentStateInitialOpenAlternateRouteAndCloseBehind
+=== RUN   TestDoorAuditCurrentStateInitialOpenAlternateRouteAndCloseBehind/initial-open
+=== RUN   TestDoorAuditCurrentStateInitialOpenAlternateRouteAndCloseBehind/alternate-route
+=== RUN   TestDoorAuditCurrentStateInitialOpenAlternateRouteAndCloseBehind/close-overwrites-open-history
+=== RUN   TestDoorAuditCurrentStateInitialOpenAlternateRouteAndCloseBehind/closes-behind-entry
+--- PASS: TestDoorAuditCurrentStateInitialOpenAlternateRouteAndCloseBehind (0.00s)
+    --- PASS: TestDoorAuditCurrentStateInitialOpenAlternateRouteAndCloseBehind/initial-open (0.00s)
+    --- PASS: TestDoorAuditCurrentStateInitialOpenAlternateRouteAndCloseBehind/alternate-route (0.00s)
+    --- PASS: TestDoorAuditCurrentStateInitialOpenAlternateRouteAndCloseBehind/close-overwrites-open-history (0.00s)
+    --- PASS: TestDoorAuditCurrentStateInitialOpenAlternateRouteAndCloseBehind/closes-behind-entry (0.00s)
+=== RUN   TestDoorTrackerDoesNotOpenFromEarnedFlagWithoutCommand
+--- PASS: TestDoorTrackerDoesNotOpenFromEarnedFlagWithoutCommand (0.00s)
+=== RUN   TestDoorAuditUnknownInputsAndMissingCoverageRemainUnresolved
+=== RUN   TestDoorAuditUnknownInputsAndMissingCoverageRemainUnresolved/unknown-current-state
+=== RUN   TestDoorAuditUnknownInputsAndMissingCoverageRemainUnresolved/no-effect-is-not-open-pass
+=== RUN   TestDoorAuditUnknownInputsAndMissingCoverageRemainUnresolved/one-pass-does-not-cover-other-gate
+--- PASS: TestDoorAuditUnknownInputsAndMissingCoverageRemainUnresolved (0.00s)
+    --- PASS: TestDoorAuditUnknownInputsAndMissingCoverageRemainUnresolved/unknown-current-state (0.00s)
+    --- PASS: TestDoorAuditUnknownInputsAndMissingCoverageRemainUnresolved/no-effect-is-not-open-pass (0.00s)
+    --- PASS: TestDoorAuditUnknownInputsAndMissingCoverageRemainUnresolved/one-pass-does-not-cover-other-gate (0.00s)
+=== RUN   TestDoorTrackerPreservesReentryAndScopesCheckpointEligibility
+--- PASS: TestDoorTrackerPreservesReentryAndScopesCheckpointEligibility (0.00s)
+=== RUN   TestEffectiveRetryOutsideReviewedPhaseCannotReuseAuthority
+--- PASS: TestEffectiveRetryOutsideReviewedPhaseCannotReuseAuthority (0.00s)
+=== RUN   TestCurrentBlackGardenMappingRejectsMusicAndActorRecovery
+    audit_test.go:263: historical wildcard: music/garden falsely opened valley gate; current explicit mapping keeps it closed
+--- PASS: TestCurrentBlackGardenMappingRejectsMusicAndActorRecovery (0.01s)
+=== RUN   TestDefinitionValidationRejectsObsoleteCommandName
+--- PASS: TestDefinitionValidationRejectsObsoleteCommandName (0.00s)
+=== RUN   TestRegicideCohortRetirementCannotPublishDoorRestore
+--- PASS: TestRegicideCohortRetirementCannotPublishDoorRestore (0.01s)
+=== RUN   TestUnscopedCheckpointCannotReuseHistoricalOpenAsCurrentAuthority
+--- PASS: TestUnscopedCheckpointCannotReuseHistoricalOpenAsCurrentAuthority (0.00s)
+=== RUN   TestDevilsRouteProducerUsesNextEpochRatherThanCurrentSensorEpoch
+--- PASS: TestDevilsRouteProducerUsesNextEpochRatherThanCurrentSensorEpoch (0.00s)
+=== RUN   TestShadowActualScriptCircularGateMutation
+--- PASS: TestShadowActualScriptCircularGateMutation (0.13s)
+=== RUN   TestWarmindUpstreamClearSeparatesReducedFixtureFromEarnedEntry
+    audit_test.go:498: actual Warmind script accepts both synthetic terminal inputs; independent door audit rejects omitted upstream clear and accepts earned release
+--- PASS: TestWarmindUpstreamClearSeparatesReducedFixtureFromEarnedEntry (0.03s)
+=== RUN   TestShrineMissingWisdomPublicationRemainsUnknown
+--- PASS: TestShrineMissingWisdomPublicationRemainsUnknown (0.04s)
+=== RUN   TestContractProvenanceAndGeometryIdentity
+--- PASS: TestContractProvenanceAndGeometryIdentity (0.00s)
+=== RUN   TestGeometryModelSourceMutationInvalidatesReport
+--- PASS: TestGeometryModelSourceMutationInvalidatesReport (0.00s)
+=== RUN   TestReviewedRosterContractCoverageAndFingerprints
+--- PASS: TestReviewedRosterContractCoverageAndFingerprints (0.22s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/missiondoors	0.442s
+=== RUN   TestAdapterOwnedFilmRequiresExactCanonicalInertCityDefinition
+--- PASS: TestAdapterOwnedFilmRequiresExactCanonicalInertCityDefinition (0.00s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/cmd/mission-door-audit	0.183s

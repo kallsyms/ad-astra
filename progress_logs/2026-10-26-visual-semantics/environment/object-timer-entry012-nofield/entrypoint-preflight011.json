@@ -1,0 +1,32 @@
+{
+  "start": 1793412449.8086433,
+  "end": 1793412450.405527,
+  "argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--name",
+    "d1-visual-semantics-environment-timer-entry011-offline",
+    "--cpus",
+    "1",
+    "--network",
+    "none",
+    "--mount",
+    "type=bind,src=/mnt/nas/srv/tmp/d1-visual-semantics-20261026/environment/trial-001/object-timer006,dst=/run/evidence/object-timer006",
+    "--mount",
+    "type=bind,src=/tmp/d1-visual-semantics-20261026/source/tools,dst=/run/tools,readonly",
+    "--mount",
+    "type=bind,src=/home/nickgregory/d1-visual-semantics-20261026/environment/nvidia-cold013/client/rpcs3/RPCS3.log,dst=/run/client/rpcs3/RPCS3.log,readonly",
+    "--entrypoint",
+    "python3",
+    "sha256:e88baa9144f352c44072cc0a2cb5d119f65dee9f46f10140ae2b92e43b6ef328",
+    "/run/evidence/object-timer006/setup/object-timer-entry011.py",
+    "preflight"
+  ],
+  "exit_code": 0,
+  "stdout": "{\"preflight\": true, \"native_started\": false, \"imports\": true, \"exact_binary\": \"4db12baef9ba7375810146bf684684523c52a9a04dc279fb72b0670cc8e8c7e0\", \"known_floor\": [-618.5614013671875, 795.8711547851562, -1133.8280029296875], \"outputs\": {\"effective_uid\": 0, \"output_directories\": [\"/run/evidence/object-timer006/setup\", \"/run/evidence/object-timer006/client\", \"/run/evidence/object-timer006/server\", \"/run/evidence/object-timer006/native011\", \"/run/evidence/object-timer006/display\"], \"runtime_log\": \"/run/client/rpcs3/RPCS3.log\", \"runtime_log_required\": true}}\n",
+  "stderr": "",
+  "source_sha256": "ee4cf6cdde2717e72894ddcd998a91fa75cb718b0f2c1e3a4d8f58f02110c25f",
+  "environment_sha256": "49bdf0871d7cca5e40147d6c1af36158f1d4f8506aa30461874ac3adc81429db",
+  "caller_tests_sha256": "6107a596e49a7e0f056c889cb678f8f4031e733ede1920aa3d2f5a480e2fbce0"
+}

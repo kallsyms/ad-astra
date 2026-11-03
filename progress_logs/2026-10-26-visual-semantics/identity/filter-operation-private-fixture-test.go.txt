@@ -1,0 +1,220 @@
+package bap
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"reflect"
+	"testing"
+	"time"
+)
+
+func visualFilterOperationTestInput(t *testing.T) (visualSemanticsProbeRequest, visualProbeBaseline, visualFilterOperationSnapshot) {
+	t.Helper()
+	request, baseline, _ := visualPlayerTokensTestInput(t, []uint32{visualFilterOperationToken})
+	baseline.Key, baseline.Domain = visualFilterOperationKey, "player_filter_operation"
+	current, err := visualFilterOperationCurrent(baseline.Core, baseline.Key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseline.State, err = json.Marshal(current)
+	if err != nil {
+		t.Fatal(err)
+	}
+	request.Action, request.Domain = "setup", baseline.Domain
+	request.Registry, request.Family, request.SensorName = baseline.Key.Key, 33, visualFilterOperationName
+	request.Field, request.Value = "", nil
+	return request, baseline, current
+}
+
+func visualFilterOperationWrite(t *testing.T, baseline visualProbeBaseline, command storySensorCommand, stage, expectedHex string, expectedBits int) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- baseline.Activity.projectStoryCommands(ctx, stage, []storySensorCommand{command}) }()
+	batch := nextStoryBatch(t, ctx, baseline.Session)
+	rows := feedbackBatchRows(t, batch)
+	if len(rows) != 1 || rows[0].RowKind != SASensorAuthUpdate {
+		t.Fatal("filter command did not emit one complete S05 response")
+	}
+	parsed, err := parseSensorInitializationRecords(rows[0].Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var target *initialSensorRecord
+	for _, row := range parsed.Records {
+		if row.Key == baseline.Key {
+			if target != nil {
+				t.Fatal("duplicate filter publication")
+			}
+			record := row.initialSensorRecord
+			target = &record
+		} else if row.Key.Variant != 15 {
+			t.Fatalf("filter update emitted an uncontrolled record: %+v", row.Key)
+		}
+	}
+	// These bytes come from the separately retained ELF NativeSchemaReader
+	// fixtures, not a second invocation of the Go encoder under test.
+	if target == nil || target.Bits != expectedBits || hex.EncodeToString(target.Data) != expectedHex {
+		t.Fatalf("actual outgoing filter differs from native fixture: %+v", target)
+	}
+	guard := command.PublicationGuard.(*visualFilterOperationPublicationGuard)
+	if !guard.BeforeChecked {
+		t.Fatal("projector omitted the precommit guard")
+	}
+	connection := baseline.Session.conn.(*storyPartialWriteConn)
+	writes := connection.writes
+	if err := finishStoryBatch(baseline.Session, batch); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-done; err != nil || connection.writes <= writes || !baseline.Activity.storyApplied[stage] {
+		t.Fatal("guarded whole-write acknowledgement missing", err)
+	}
+	if err := command.PublicationGuard.validateStoryPublication(baseline.Session, baseline.Core); err != nil {
+		t.Fatal("post-write guard rejected the exact committed filter", err)
+	}
+	if !reflect.DeepEqual(baseline.Core.MissionAuthority[baseline.Key], command.State) {
+		t.Fatal("retained filter differs from actual written state")
+	}
+	t.Logf("FILTER_OPERATION_WRITER stage=%s body_hex=%s record_hex=%s bits=%d actual_writes=%d",
+		stage, hex.EncodeToString(rows[0].Body), expectedHex, expectedBits, connection.writes-writes)
+}
+
+func TestVisualFilterOperationActualWriterNativeFixturesAndOriginalRestore(t *testing.T) {
+	request, baseline, current := visualFilterOperationTestInput(t)
+	originalPlayer := current.Retained
+	originalConsole := append(json.RawMessage(nil), current.Console...)
+	for index, leg := range []struct {
+		action, field, value, expected string
+		bits                           int
+	}{
+		{"setup", "", "", "cb010012a48e22851ee020023c90", 108},
+		{"publish", "/Operation", "0", "cb010012a48e22851ee020023c90", 108},
+		{"publish", "/Operation", "1", "cb010012a48e22851ee020023ca0", 108},
+		{"publish", "/Operation", "0", "cb010012a48e22851ee020023c90", 108},
+		{"restore", "", "", "c7010012a48e22851e80", 73},
+	} {
+		var err error
+		current, err = visualFilterOperationCurrent(baseline.Core, baseline.Key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		request.Action, request.Field, request.Value = leg.action, leg.field, json.RawMessage(leg.value)
+		command, err := visualFilterOperationCommand(request, baseline, current)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if command.Family != 33 || command.PlayerTokens != nil || command.Restart || command.ActorArguments != nil || command.DeviceTargets != nil {
+			t.Fatal("adapter crossed its typed F33-only scope")
+		}
+		visualFilterOperationWrite(t, baseline, command, fmt.Sprintf("operation-leg-%d", index), leg.expected, leg.bits)
+		after, err := visualFilterOperationCurrent(baseline.Core, baseline.Key)
+		if err != nil || !reflect.DeepEqual(after.Retained, originalPlayer) || !reflect.DeepEqual(after.Console, originalConsole) {
+			t.Fatal("F33 publication changed the held player or console", err)
+		}
+	}
+}
+
+func TestVisualFilterOperationRejectsUncontrolledTransitions(t *testing.T) {
+	for _, edit := range []func(*visualSemanticsProbeRequest, *visualFilterOperationSnapshot){
+		func(r *visualSemanticsProbeRequest, _ *visualFilterOperationSnapshot) {
+			r.Parameters = json.RawMessage("{}")
+		},
+		func(r *visualSemanticsProbeRequest, _ *visualFilterOperationSnapshot) {
+			r.SetupState = json.RawMessage("{}")
+		},
+		func(r *visualSemanticsProbeRequest, _ *visualFilterOperationSnapshot) {
+			r.Action, r.Field, r.Value = "publish", "/Operation", json.RawMessage("0")
+		},
+		func(_ *visualSemanticsProbeRequest, s *visualFilterOperationSnapshot) { s.Effective.Team++ },
+		func(_ *visualSemanticsProbeRequest, s *visualFilterOperationSnapshot) {
+			s.Console = json.RawMessage("{}")
+		},
+	} {
+		request, baseline, current := visualFilterOperationTestInput(t)
+		edit(&request, &current)
+		if _, err := visualFilterOperationCommand(request, baseline, current); err == nil {
+			t.Fatal("uncontrolled setup/player/console transition accepted")
+		}
+	}
+	for _, value := range []string{"-1", "2", "null", "true", "{}", "[0]", "0 1"} {
+		request, baseline, current := visualFilterOperationTestInput(t)
+		current.Original, current.Operation = false, ObjectFilterInclude
+		current.Filter, _ = json.Marshal(visualFilterOperationState(false, ObjectFilterInclude))
+		request.Action, request.Field, request.Value = "publish", "/Operation", json.RawMessage(value)
+		if _, err := visualFilterOperationCommand(request, baseline, current); err == nil {
+			t.Fatal("unqualified operation accepted", value)
+		}
+	}
+}
+
+func TestVisualFilterOperationQueuedGuardRejectsInPlacePlayerDrift(t *testing.T) {
+	request, baseline, current := visualFilterOperationTestInput(t)
+	command, err := visualFilterOperationCommand(request, baseline, current)
+	if err != nil {
+		t.Fatal(err)
+	}
+	guard := command.PublicationGuard.(*visualFilterOperationPublicationGuard)
+	if err := guard.validateStoryPublication(baseline.Session, baseline.Core); err != nil {
+		t.Fatal(err)
+	}
+	baseline.Core.MissionAuthority[baseline.Key] = command.State
+	if err := guard.validateStoryPublication(baseline.Session, baseline.Core); err != nil {
+		t.Fatal(err)
+	}
+	playerKey := baseline.Core.primaryPlayerSensorKey()
+	player := baseline.Core.MissionAuthority[playerKey].(missionPlayerState)
+	player.ObjectTokens[0] ^= 1
+	if err := guard.validateStoryPublication(baseline.Session, baseline.Core); err == nil {
+		t.Fatal("queued writer accepted an in-place held token mutation")
+	}
+	player.ObjectTokens[0] ^= 1
+	baseline.Core.MissionAuthority[baseline.Key] = visualFilterOperationState(false, ObjectFilterExclude)
+	if err := guard.validateStoryPublication(baseline.Session, baseline.Core); err == nil {
+		t.Fatal("queued writer accepted another filter operation")
+	}
+	baseline.Core.MissionAuthority[baseline.Key] = command.State
+	guard.Deadline = time.Now().UnixMilli() - 1
+	if err := guard.validateStoryPublication(baseline.Session, baseline.Core); err == nil {
+		t.Fatal("queued writer accepted expired request")
+	}
+}
+
+func TestVisualFilterOperationQueuedScopeFailureRetainsUncertainResult(t *testing.T) {
+	request, baseline, _ := visualFilterOperationTestInput(t)
+	request.CaseID, request.BaselineID = "queued-scope-refusal", "original-filter"
+	fixture := &visualProbeFixture{Baselines: map[string]visualProbeBaseline{request.BaselineID: baseline}}
+	type outcome struct {
+		result any
+		err    error
+	}
+	done := make(chan outcome, 1)
+	baseline.Activity.mu.Lock()
+	defer baseline.Activity.mu.Unlock()
+	baseline.Session.mu.Lock()
+	go func() {
+		result, err := fixture.applyFilterOperationLocked(request, baseline.Activity, baseline.Session, baseline.Core, map[string]any{})
+		done <- outcome{result, err}
+	}()
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	batch := nextStoryBatch(t, ctx, baseline.Session)
+	connection := baseline.Session.conn.(*storyPartialWriteConn)
+	writes := connection.writes
+	baseline.Session.mu.Lock()
+	baseline.Session.resourceJoinGeneration++
+	baseline.Session.mu.Unlock()
+	if err := finishStoryBatch(baseline.Session, batch); err == nil {
+		t.Fatal("actual queued writer accepted changed admission ownership")
+	}
+	result := <-done
+	if result.err == nil || result.result == nil || connection.writes != writes {
+		t.Fatal("queued failure lost uncertainty or wrote stale bytes", result.err)
+	}
+	if !reflect.DeepEqual(baseline.Core.MissionAuthority[baseline.Key], visualFilterOperationState(false, ObjectFilterInclude)) {
+		t.Fatal("fixture no longer exercises the already-committed uncertain-state case")
+	}
+	t.Log("FILTER_OPERATION_QUEUED_REFUSAL no_bytes=true state_committed=true result_non_nil=true; inspect before recovery")
+}

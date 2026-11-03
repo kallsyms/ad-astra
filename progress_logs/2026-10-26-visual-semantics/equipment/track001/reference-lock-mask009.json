@@ -1,0 +1,74 @@
+{
+  "status": "source_only_projection_mask_proposed",
+  "case_id": "equipment::sym_46eb2edc08da08b592b3e0cc",
+  "source_id": "sym_46eb2edc08da08b592b3e0cc",
+  "owner_pointer": "equipment/inventory.json#/declarations/52",
+  "name": "bap.inventoryReferenceLocked",
+  "classification": "supporting-projection-mask",
+  "contract": "Typed int32 alias of investment.ItemStateLocked=1<<0: numeric mask1 for selected inventory reference Meta2 bit0. inventoryReferenceFlags clears/sets only that bit from canonical items.Locked. Native0196 validates against this mask, selects SetLockState only for that single known-bit change, then publishes canonical state. This is a mask/alias source contract, not another independent wire field.",
+  "exact_source_refs": [
+    "import_account.go94 alias and inventoryReferenceFlags",
+    "resource_state.go238 storedReferenceEntries projection",
+    "item_state_flags.go70 knownmask and79 single-bit branch",
+    "investment/character.go132 shared mask1<<0",
+    "api_inventory_test.go97 existing independent-flags preservation invariant"
+  ],
+  "retained_endpoint": "Root308 root-native-item-lock008 exact owned Marshal-A nativeflags0/1/0 and padlock reopen/reselection; accepted three other declarations/aliases stay separate. No new Lock UI or automatic C/O grade for declaration52.",
+  "compiled_identity": "008 deployed literal1 and current shared typed alias are byte-value-equivalent; existing focused00416top/50withsubtests checks that refactor. No new Go run or wholefile/currentserver equivalence claim.",
+  "current_source_pins": [
+    {
+      "path": "v2/internal/bap/import_account.go",
+      "bytes": 3624,
+      "sha256": "762e31b398d344dcfc088e07c55f829f6ad7cd8009c959cdc1400a7230ce08cc"
+    },
+    {
+      "path": "v2/internal/bap/item_state_flags.go",
+      "bytes": 3768,
+      "sha256": "4702717bbfd486ad9dc2e1f590db88094dcd47ef14231173e7ceaddf7375fd2c"
+    },
+    {
+      "path": "v2/internal/bap/resource_state.go",
+      "bytes": 14588,
+      "sha256": "47883c016abd953948d8b5c0d4779e67b6d8e3d3f3f257d0b6f34f7add95c2ee"
+    },
+    {
+      "path": "v2/internal/investment/character.go",
+      "bytes": 2901,
+      "sha256": "0da1860e93ccb8ead2055f71d921f6676467c8b27242ca52638f74a33aff4444"
+    },
+    {
+      "path": "v2/internal/bap/api_inventory_test.go",
+      "bytes": 2910,
+      "sha256": "fbe11e07862adc5054e4268d94c5b18f4f441d7da48d80f00e50259119a1d5ca"
+    }
+  ],
+  "evidence_pins": [
+    {
+      "path": "equipment/track001/locked-existing-associations008.json",
+      "bytes": 3211,
+      "sha256": "c5adf30e5b9343a62b70fc822c1e8940950b85f479a7a26ca0ca1fbe18ad450a"
+    },
+    {
+      "path": "equipment/track001/native-proof008.json",
+      "bytes": 13068,
+      "sha256": "dfa51681b3237bb9ff10bd1d564bb2842d334316c3526d27ff593951038d0e02"
+    },
+    {
+      "path": "equipment/track001/current-source-after004.json",
+      "bytes": 736,
+      "sha256": "98f465cbd9486ba7e9b5d9850544b82966d537355ad84d0dfc97b9b3c8b4bcb7"
+    },
+    {
+      "path": "equipment/track001/focused004.json",
+      "bytes": 754,
+      "sha256": "8bea9c13757d293c9a9e2e7b3f9152e13ea095720e1d66a3cf6bd5207545a62f"
+    }
+  ],
+  "visual_status": "N/current_run/assessment/claims/limits held; source-only supporting-projection-mask metadata proposed.",
+  "limits": [
+    "Exact alias for numericmask1/bitindex0; not native bitindex1/Trackedmask2, generalflags or history enums.",
+    "No new runtime/test/media, independent scalar causality, broader item-target policy or source-case promotion.",
+    "Root308 actual Lock intervention and current helper semantics support the source contract; the existing accepted locked fields retain their own scopes.",
+    "ValueSelectors rename and later unrelated enclosing-file changes do not turn this into wholefile byteidentity."
+  ]
+}

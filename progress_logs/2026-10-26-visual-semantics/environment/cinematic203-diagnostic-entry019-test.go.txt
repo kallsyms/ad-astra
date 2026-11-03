@@ -1,0 +1,125 @@
+package bap
+
+import (
+	"encoding/json"
+	"os"
+	"testing"
+	"time"
+)
+
+func environmentHeroReturnEntryTestContext(t *testing.T) (*Session, string) {
+	t.Helper()
+	return environmentHeroReturnChainMain(t)
+}
+
+func TestEnvironmentHeroReturnEntryRetryDoesNotReenterAfterDeparture(t *testing.T) {
+	session, path := environmentHeroReturnEntryTestContext(t)
+	selection, launchContext, err := environmentHeroReturnDirectorEntryAt(t.Context(), session, 42, towerActivity, path)
+	if err != nil || selection != heroReturnSelection || launchContext != 42 {
+		t.Fatal("owned diagnostic entry was refused", selection, launchContext, err)
+	}
+	if err := session.selectMissionInstance(t.Context(), true, launchContext, selection); err != nil {
+		t.Fatal(err)
+	}
+	if err := environmentHeroReturnEntryCommitted(session, selection, launchContext); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := session.resourceActivity.selectActivity(selection); err != nil {
+		t.Fatal(err)
+	}
+	original := session.activity
+	resource, err := activityResourceDefinition(selection)
+	definition, definitionErr := activityGlobalDefinition(selection)
+	if err != nil || definitionErr != nil || resource.ActivityIndex != 203 || definition.InitialInsertion != 17 ||
+		definition.PrimaryChecksum != 0xa3198561 || definition.WorldChecksum != 0xd56dca6e || original.kind != heroReturnCatalog {
+		t.Fatal("remap did not select the complete authored203 definition", resource, definition, err, definitionErr)
+	}
+	selection, launchContext, err = environmentHeroReturnDirectorEntryAt(t.Context(), session, 99, towerActivity, path)
+	if err != nil || selection != heroReturnSelection || launchContext != 42 {
+		t.Fatal("same live activity lost its retry identity", selection, launchContext, err)
+	}
+	if err := session.selectMissionInstance(t.Context(), true, launchContext, selection); err != nil || session.activity != original {
+		t.Fatal("same live retry created another mission", err)
+	}
+	if err := environmentHeroReturnEntryCommitted(session, selection, launchContext); err != nil {
+		t.Fatal(err)
+	}
+	var before int
+	if err := session.server.Store.DB().QueryRow("SELECT count(*) FROM game_instances").Scan(&before); err != nil {
+		t.Fatal(err)
+	}
+	if err := session.selectMissionInstance(t.Context(), false, 100, DirectorSelection{}); err != nil {
+		t.Fatal(err)
+	}
+	if session.activity != nil || !original.retired {
+		t.Fatal("ordinary departure did not detach/retire the first fixture")
+	}
+	if _, _, err := environmentHeroReturnDirectorEntryAt(t.Context(), session, 101, towerActivity, path); err == nil {
+		t.Fatal("same marker reentered203 after ordinary departure")
+	}
+	var after int
+	if err := session.server.Store.DB().QueryRow("SELECT count(*) FROM game_instances").Scan(&after); err != nil || after != before {
+		t.Fatal("refused reentry created a second mission", before, after, err)
+	}
+}
+
+func TestEnvironmentHeroReturnEntryRejectsUnboundExpiredAndClosedClaims(t *testing.T) {
+	for _, condition := range []string{"unbound", "expired", "closed"} {
+		t.Run(condition, func(t *testing.T) {
+			session, path := environmentHeroReturnEntryTestContext(t)
+			var expiry time.Time
+			if condition == "expired" {
+				expiry = time.Now().Add(2 * time.Second)
+				request := environmentHeroReturnEntryRequest{CaseID: environmentHeroReturnPrefix + "entry", ExpectedMainSessionID: session.id,
+					DeadlineUnixMilli: expiry.UnixMilli()}
+				blob, err := json.Marshal(request)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(path, blob, 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			selection, launchContext, err := environmentHeroReturnDirectorEntryAt(t.Context(), session, 42, towerActivity, path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if condition != "unbound" {
+				if err := session.selectMissionInstance(t.Context(), true, launchContext, selection); err != nil {
+					t.Fatal(err)
+				}
+				if err := environmentHeroReturnEntryCommitted(session, selection, launchContext); err != nil {
+					t.Fatal(err)
+				}
+				_, _ = session.resourceActivity.selectActivity(selection)
+			}
+			if condition == "expired" {
+				// Keep the exact original marker/digest while its deadline expires.
+				time.Sleep(time.Until(expiry.Add(10 * time.Millisecond)))
+			}
+			if condition == "closed" {
+				session.closed.Store(true)
+			}
+			if _, _, err := environmentHeroReturnDirectorEntryAt(t.Context(), session, 43, towerActivity, path); err == nil {
+				t.Fatal("unsafe cached entry claim remained eligible", condition)
+			}
+		})
+	}
+}
+
+func TestEnvironmentHeroReturnEntryLeavesUnrelatedSelectionsOrdinary(t *testing.T) {
+	session, path := environmentHeroReturnEntryTestContext(t)
+	for _, selection := range []DirectorSelection{DirectorSelection{}, restorationActivity, heroReturnSelection} {
+		got, launch, err := environmentHeroReturnDirectorEntryAt(t.Context(), session, 42, selection, path)
+		if err != nil || got != selection || launch != 42 {
+			t.Fatal("private marker altered an unrelated selection", selection, got, launch, err)
+		}
+	}
+	if got, launch, err := environmentHeroReturnDirectorEntryAt(t.Context(), session, 42, towerActivity, path+"-absent"); err != nil || got != towerActivity || launch != 42 {
+		t.Fatal("absent marker altered ordinary Tower", got, launch, err)
+	}
+	session.id += "-foreign"
+	if got, launch, err := environmentHeroReturnDirectorEntryAt(t.Context(), session, 42, towerActivity, path); err != nil || got != towerActivity || launch != 42 {
+		t.Fatal("another main session inherited the private marker", got, launch, err)
+	}
+}

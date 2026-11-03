@@ -72,7 +72,7 @@ ORDER BY runtime_key_hex`, accountID, characterID, award.ItemHash, definition.Ra
 			}
 			quantity := min(remaining, definition.MaxStack)
 			item := GrantItemInput{OwnerAccountID: accountID, CharacterID: characterID, RuntimeKeyHex: fmt.Sprintf("%016x", key), PublicHash: int64(definition.Hash), RawBAPKind: int(definition.RawKind), Name: definition.Name, Bucket: investment.BucketName(definition.BucketHash), Container: "backpack", StackCount: quantity, PowerLevel: award.PowerLevel}
-			if err := grantItemWithPoliciesTx(ctx, tx, item, now, false, false); err != nil {
+			if err := grantItemWithPoliciesTx(ctx, tx, item, now, false, false, grantDeliveryImmediate); err != nil {
 				return err
 			}
 			remaining -= quantity

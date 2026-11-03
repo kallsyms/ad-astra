@@ -22,6 +22,7 @@ HELPERS = r'''
 var offlineSeedTrace struct {
     sync.Mutex
     instances map[*Instance]int
+    events map[*Instance]int
     file *os.File
     bytes int
     truncated bool
@@ -53,9 +54,11 @@ func offlineSeedWrite(record map[string]any) {
     }
     row, err := json.Marshal(record)
     if err != nil { panic(err) }
-    if offlineSeedTrace.bytes + len(row) + 1 > 64 << 20 {
+    limit, err := strconv.Atoi(os.Getenv("D1_OFFLINE_SEED_LIMIT_BYTES"))
+    if err != nil || limit <= 0 { panic("positive offline trace byte limit required") }
+    if offlineSeedTrace.bytes + len(row) + 1 > limit {
         offlineSeedTrace.truncated = true
-        _, _ = offlineSeedTrace.file.WriteString("{\"kind\":\"truncated\",\"limit_bytes\":67108864}\n")
+        _, _ = fmt.Fprintf(offlineSeedTrace.file, "{\"kind\":\"truncated\",\"limit_bytes\":%d}\n", limit)
         return
     }
     row = append(row, '\n')
@@ -67,6 +70,7 @@ func offlineSeedOpen(instance *Instance, definition Definition) {
     offlineSeedTrace.Lock()
     defer offlineSeedTrace.Unlock()
     if offlineSeedTrace.instances == nil { offlineSeedTrace.instances = map[*Instance]int{} }
+    if offlineSeedTrace.events == nil { offlineSeedTrace.events = map[*Instance]int{} }
     ordinal := len(offlineSeedTrace.instances) + 1
     offlineSeedTrace.instances[instance] = ordinal
     offlineSeedWrite(map[string]any{"kind":"open", "token":ordinal,
@@ -81,25 +85,60 @@ func offlineSeedDispatch(instance *Instance, event Event, before int, err error)
     state, marshalErr := json.Marshal(instance.snapshot.State)
     if marshalErr != nil { panic(marshalErr) }
     sum := sha256.Sum256(state)
+    snapshot, marshalErr := json.Marshal(instance.snapshot)
+    if marshalErr != nil { panic(marshalErr) }
+    snapshotSum := sha256.Sum256(snapshot)
     errorText := ""
     if err != nil { errorText = err.Error() }
     offlineSeedWrite(map[string]any{"kind":"event", "token":offlineSeedTrace.instances[instance],
         "test":offlineSeedTestName(), "event":event, "error":errorText,
         "phase":instance.snapshot.State["phase"], "completed":instance.snapshot.State["completed"],
-        "state_sha256":hex.EncodeToString(sum[:]), "commands":commands})
+        "state_sha256":hex.EncodeToString(sum[:]), "snapshot_sha256":hex.EncodeToString(snapshotSum[:]), "commands":commands})
+    offlineSeedTrace.events[instance]++
+}
+
+type offlineSeedDrainAttempt struct {
+    Command Command `json:"command"`
+    Error string `json:"error"`
+}
+
+func offlineSeedOperation(instance *Instance, kind, source string, attempts []offlineSeedDrainAttempt, err error) {
+    offlineSeedTrace.Lock()
+    defer offlineSeedTrace.Unlock()
+    // An automatic migration during Open precedes the observed instance. Its
+    // resulting restored snapshot remains ineligible as a cold seed.
+    token := offlineSeedTrace.instances[instance]
+    if token == 0 { return }
+    snapshot, marshalErr := json.Marshal(instance.snapshot)
+    if marshalErr != nil { panic(marshalErr) }
+    sum := sha256.Sum256(snapshot)
+    errorText := ""
+    if err != nil { errorText = err.Error() }
+    offlineSeedWrite(map[string]any{"kind":kind, "token":token,
+        "before_event":offlineSeedTrace.events[instance], "source":source,
+        "attempts":attempts, "error":errorText, "snapshot_sha256":hex.EncodeToString(sum[:])})
 }
 '''
 
 
 def instrument_runtime(source: str) -> str:
     replacements = [
-        ('"math"\n', '"math"\n\t"os"\n\t"runtime"\n\t"strings"\n'),
+        ('"math"\n', '"math"\n\t"os"\n\t"runtime"\n\t"strconv"\n\t"strings"\n'),
         ('\treturn i, nil\n}\nfunc (i *Instance) bind()',
          '\tofflineSeedOpen(i, definition)\n\treturn i, nil\n}\nfunc (i *Instance) bind()'),
         ('func (i *Instance) Dispatch(ctx context.Context, event Event) error {',
          'func (i *Instance) Dispatch(ctx context.Context, event Event) (dispatchError error) {'),
         ('func (i *Instance) Dispatch(ctx context.Context, event Event) (dispatchError error) {\n\ti.mu.Lock()\n\tdefer i.mu.Unlock()',
          'func (i *Instance) Dispatch(ctx context.Context, event Event) (dispatchError error) {\n\ti.mu.Lock()\n\tdefer i.mu.Unlock()\n\ttracePending := len(i.snapshot.Pending)\n\tdefer func() { offlineSeedDispatch(i, event, tracePending, dispatchError) }()'),
+        ('func (i *Instance) Drain(ctx context.Context, apply func(Command) error) error {\n\ti.mu.Lock()\n\tdefer i.mu.Unlock()',
+         'func (i *Instance) Drain(ctx context.Context, apply func(Command) error) (drainError error) {\n\ti.mu.Lock()\n\tdefer i.mu.Unlock()\n'
+         '\tvar traceAttempts []offlineSeedDrainAttempt\n\toriginalApply := apply\n'
+         '\tapply = func(command Command) error {\n\t\terr := originalApply(command)\n\t\terrorText := ""\n\t\tif err != nil { errorText = err.Error() }\n'
+         '\t\ttraceAttempts = append(traceAttempts, offlineSeedDrainAttempt{Command:command, Error:errorText})\n\t\treturn err\n\t}\n'
+         '\tdefer func() { offlineSeedOperation(i, "drain", "", traceAttempts, drainError) }()'),
+        ('func (i *Instance) Reload(ctx context.Context, source string) error {\n\ti.mu.Lock()\n\tdefer i.mu.Unlock()',
+         'func (i *Instance) Reload(ctx context.Context, source string) (reloadError error) {\n\ti.mu.Lock()\n\tdefer i.mu.Unlock()\n'
+         '\tdefer func() { offlineSeedOperation(i, "reload", source, nil, reloadError) }()'),
     ]
     for old, new in replacements:
         if source.count(old) != 1:
@@ -108,7 +147,9 @@ def instrument_runtime(source: str) -> str:
     return source + HELPERS
 
 
-def collect(repo: Path, output: Path, timeout: int) -> dict:
+def collect(repo: Path, output: Path, timeout: int, trace_limit_mib: int = 256) -> dict:
+    if not 1 <= trace_limit_mib <= 1024:
+        raise ValueError("trace limit must be 1..1024 MiB")
     output.mkdir(parents=True, exist_ok=True)
     trace_path = output / "domain-seeds.jsonl"
     if trace_path.exists():
@@ -123,7 +164,8 @@ def collect(repo: Path, output: Path, timeout: int) -> dict:
         overlay.write_text(json.dumps({"Replace": {str(runtime_path): str(instrumented)}}))
         command = ["go", "test", "-overlay", str(overlay), "./v2/internal/game",
                    "-json", "-count=1", f"-timeout={timeout}s"]
-        environment = dict(os.environ, D1_OFFLINE_SEED_TRACE=str(trace_path))
+        environment = dict(os.environ, D1_OFFLINE_SEED_TRACE=str(trace_path),
+                           D1_OFFLINE_SEED_LIMIT_BYTES=str(trace_limit_mib << 20))
         with (output / "go-test.jsonl").open("w") as test_output:
             try:
                 completed = subprocess.run(command, cwd=repo, env=environment, stdout=test_output,
@@ -140,23 +182,31 @@ def collect(repo: Path, output: Path, timeout: int) -> dict:
         if event.get("Action") in ("pass", "fail", "skip") and event.get("Test"):
             outcomes[event["Test"]] = event["Action"]
     truncated = False
-    opens = events = errors = 0
+    opens = events = errors = operation_errors = 0
+    operations: dict[str, int] = {}
     if trace_path.exists():
         for line in trace_path.read_text().splitlines():
             row = json.loads(line)
             opens += row["kind"] == "open"
             events += row["kind"] == "event"
-            errors += bool(row.get("error"))
+            errors += row["kind"] == "event" and bool(row.get("error"))
+            operation_errors += row["kind"] in ("drain", "reload") and bool(row.get("error"))
             truncated |= row["kind"] == "truncated"
+            if row["kind"] in ("drain", "reload"):
+                operations[row["kind"]] = operations.get(row["kind"], 0) + 1
     manifest = {
         "scope": "existing synthetic game tests; no client/map feasibility established",
+        "format_version": 2,
+        "observed_operations": ["open", "dispatch", "drain", "reload"],
         "runtime_sha256": hashlib.sha256(original.encode()).hexdigest(),
         "collector_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "command": ["go", "test", "-overlay", "<generated read-only overlay>",
                     "./v2/internal/game", "-json", "-count=1", f"-timeout={timeout}s"],
-        "return_code": return_code, "trace_limit_bytes": 64 << 20,
+        "return_code": return_code, "trace_limit_bytes": trace_limit_mib << 20,
         "truncated": truncated, "opens": opens, "events": events,
+        "operations": operations,
         "expected_or_unexpected_dispatch_errors": errors, "test_outcomes": outcomes,
+        "expected_or_unexpected_operation_errors": operation_errors,
         "trace_sha256": hashlib.sha256(trace_path.read_bytes()).hexdigest() if trace_path.exists() else None,
     }
     (output / "collection.json").write_text(json.dumps(manifest, indent=2) + "\n")
@@ -167,14 +217,18 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--timeout", type=int, default=300)
+    parser.add_argument("--trace-limit-mib", type=int, default=256,
+                        help="bounded trace size in MiB (default: 256)")
     args = parser.parse_args()
     if not 1 <= args.timeout <= 300:
         parser.error("--timeout must be 1..300 seconds")
+    if not 1 <= args.trace_limit_mib <= 1024:
+        parser.error("--trace-limit-mib must be 1..1024 MiB")
     repo = Path(__file__).resolve().parents[1]
-    manifest = collect(repo, args.output_dir.resolve(), args.timeout)
+    manifest = collect(repo, args.output_dir.resolve(), args.timeout, args.trace_limit_mib)
     print(json.dumps({key: manifest[key] for key in
                       ("return_code", "truncated", "opens", "events", "expected_or_unexpected_dispatch_errors")}))
-    raise SystemExit(manifest["return_code"])
+    raise SystemExit(manifest["return_code"] or int(manifest["truncated"]))
 
 
 if __name__ == "__main__":

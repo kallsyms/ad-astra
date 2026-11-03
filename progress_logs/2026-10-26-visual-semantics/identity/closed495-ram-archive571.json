@@ -1,0 +1,60 @@
+{
+  "id": "closed495-ram-archive571",
+  "date": "2026-11-02",
+  "scope": "Archive and reclaim only the closed identity pair495 owned RAM after both independently verified successor clone releases. No runtime, source, case, status or grade change.",
+  "source": "a7950x:/dev/shm/d1-public-inspect495",
+  "alias_removed": "/run/user/1000/d1-public-inspect495",
+  "archive": {
+    "host": "epyc2",
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/paired-public-inspect495/closed571/runtime571.tar.gz",
+    "bytes": 1369416424,
+    "sha256": "f56994480ba278598f374a19c50b80abe7df27098a208200ff85d64d81813e92",
+    "member_prefix": "d1-public-inspect495/",
+    "verified_members": 29536,
+    "verified_regular_files": 29129,
+    "regular_file_logical_bytes": 1857979176,
+    "all_archived_member_bytes_modes_and_symlink_targets_equal": true,
+    "source_after_all_regular_file_hashes_equal": true,
+    "excluded_closed_runtime_sockets": [
+      "subject/tmp/.X11-unix/X99",
+      "subject/tmp/runtime-root/rpcs3.sock"
+    ]
+  },
+  "private_manifest": {
+    "host": "epyc2",
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/identity/paired-public-inspect495/closed571/manifest571.private.json",
+    "bytes": 11691647,
+    "sha256": "10aa6cc01465c280c33027f012fb1b2a8924156d18f06e9c67c347387cf8c4ee"
+  },
+  "nas_verification_receipt": {
+    "relative_path": "closed571/archive571.json",
+    "bytes": 487,
+    "sha256": "ec243b8c616d329ac255d27ef6039f32b386e7463d00c8f411ccdf69bde5849e"
+  },
+  "reclaim": {
+    "remote_receipt": "a7950x:/home/nickgregory/d1-visual-semantics-20261026/identity/paired-public-inspect495/reclaim571.json",
+    "nas_copy": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/identity/paired-public-inspect495/closed571/reclaim571.json",
+    "receipt_bytes": 724,
+    "receipt_sha256": "df5cab2b4315ff427239542d02a3f60ef90141501d57f4fc54e6b6b278c1b7d9",
+    "fresh_all_member_hashes_and_member_set_matched": true,
+    "active_process_fd_map_references": [],
+    "running_container_mounts": [],
+    "source_tree_absent": true,
+    "removed_regular_file_logical_bytes": 1857979176,
+    "shm_free_before": 28295704576,
+    "shm_free_after": 30246969344,
+    "capacity_limit": "Whole /dev/shm counter samples include concurrent successor activity; they do not establish an exact net reclaimed delta."
+  },
+  "holder": {
+    "pid": 1187872,
+    "start_ticks": 182159542,
+    "command": "python3 -u -",
+    "guard": "Exact command and start ticks checked immediately before SIGTERM.",
+    "absent_after_sigterm": true
+  },
+  "limits": [
+    "The earlier verified actual563 archive remains the authority for the final closed trace, stdout and DB mirrors reclaimed separately in568.",
+    "Stopped container inspections, persistent working DB and input/source records remain at the original pair495 root. Shared immutable game assets and successor private profiles remain untouched.",
+    "The archive contains private runtime profile state and remains on the private NAS; no private bulk is tracked in this repository."
+  ]
+}

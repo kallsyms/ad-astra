@@ -1,0 +1,55 @@
+{
+  "source_manifest_sha256": "f8d4d63b9cb516f8d3cb65734a9b445e588fba783dc83bfe5cc4db5b34994d2b",
+  "source_files": 2568,
+  "all_source_bytes_held_after": true,
+  "GOMAXPROCS": 2,
+  "jobs": [
+    {
+      "label": "focused032",
+      "command": [
+        "go",
+        "test",
+        "-p",
+        "2",
+        "-count=1",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestGlobalActivityUnknown518LegacyJSONAndNativeBits|TestGlobalActivityReferenceHashLegacyJSONAndNativeBits|TestGlobalActivityUnknown60LegacyJSONAndNativeBits|TestRaidAdmissionKeepsActivityAndScenarioIdentitiesDistinct|TestActivityGlobalsUseInvestmentHistoryTruthAndOverlayPrecedence)$"
+      ],
+      "exit_code": 0,
+      "seconds": 48.243,
+      "log": "/tmp/d1-variable-state-hash032/focused032.log",
+      "sha256": "41227807f3091e2d937d71f12462a92c7841e3e85cb5722524b2692d08a073ac"
+    },
+    {
+      "label": "staticcheck032",
+      "command": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./v2/internal/bap"
+      ],
+      "exit_code": 0,
+      "seconds": 88.469,
+      "log": "/tmp/d1-variable-state-hash032/staticcheck032.log",
+      "sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+    }
+  ],
+  "external_fixture_links": [
+    {
+      "path": "/tmp/d1-variable-state-hash032/source032/testdata",
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/testdata"
+    },
+    {
+      "path": "/tmp/d1-variable-state-hash032/source032/captures",
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/captures"
+    },
+    {
+      "path": "/tmp/d1-variable-state-hash032/source032/progress_logs",
+      "target": "/home/nickgregory/d1-env-cinematic-revision048-migration/progress_logs"
+    }
+  ],
+  "server_build": false,
+  "runtime": false
+}

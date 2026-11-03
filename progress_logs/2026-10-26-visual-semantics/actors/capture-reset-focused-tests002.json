@@ -1,0 +1,25 @@
+{
+  "command": [
+    "go",
+    "test",
+    "-p",
+    "2",
+    "./v2/internal/bap",
+    "-run",
+    "^TestVisualPublicCapture",
+    "-count=1",
+    "-v",
+    "-timeout",
+    "90s"
+  ],
+  "source": "/tmp/d1-visual-semantics-20261026/actors-capture-source",
+  "exit_code": 0,
+  "seconds": 43.526630878448486,
+  "log": "/mnt/nas/srv/tmp/d1-visual-semantics-20261026/actors/trial-001/source/private-public-capture001/focused-tests001.log",
+  "log_sha256": "13723bd453941c9ddf75395f37149a7539bbd5a2ea9a684665cb5a45b99da400",
+  "GOTOOLCHAIN": "go1.26.3",
+  "GOMAXPROCS": 2,
+  "GOTMPDIR": "/tmp/d1-visual-semantics-20261026/actors-capture-gotmp",
+  "serving_build": false,
+  "runtime_started": false
+}

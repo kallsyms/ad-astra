@@ -1,0 +1,265 @@
+{
+  "review": {
+    "review_id": "root-presentation-natural-vitals001",
+    "reviewer": "root",
+    "lane": "presentation",
+    "case_ids": [
+      "presentation::rpcs3_vitals.snapshot.health",
+      "presentation::rpcs3_vitals.snapshot.shield",
+      "presentation::P12-OBS-health-001",
+      "presentation::P12-OBS-shield-001"
+    ],
+    "status": "verified-observational",
+    "covered_source_ids": [
+      "pyc_3894bb2146a5dda9c2d75630",
+      "sym_2553b2b37c231315ae3afb79",
+      "pyc_8199ce851a47664c1ccb653c",
+      "sym_f51a40368b3e4bb5960dcf6d"
+    ],
+    "acceptance_scope": "Same owned Moon guardian natural single-grenade damage/regeneration: cache health and shield correspond to staged red then white HUD recovery. Both currents change; maxima held.",
+    "source_coverage_limit": "Observed association only, not independent cache-scalar intervention, exact pixel-to-value mapping, maximum-field effect or final renderer getter.",
+    "evidence": [
+      "presentation/p12-result.json",
+      "presentation/p12-root-independent-review.json"
+    ],
+    "independent_review": [
+      "Verified original manifest07c63a59d29dc67c7654443f7d7fa88dfef80189bc70be1d54919cc4aa4209ef and all15 downloaded episode artifacts against its hashes.",
+      "Viewed allsix original PNGs. Baseline and after01 show full-state/pre-hit scene; after03 flash obscures HUD; after06 tiny red bar; after09 larger red bar; after15 full white bar.",
+      "Independently joined114 native samples to image acquisition brackets. Same process/owner/resource/component/limits/cache mapping throughout; health85\u21929.999999\u219285, shield65\u21920\u219265; maxima85/65 fixed.",
+      "after06 health10\u201327.7083 while shield0; after09 health83.4896\u201385 while shield0\u20136.77083; after15 bothfull. after01 acquisition straddles hit and is not an exact post-hit snapshot.",
+      "Reviewed corrected existing player-pool join, single L2 command and closure; wrong actor-row reader refused before action. No memory writes/assists."
+    ],
+    "not_claimed": [
+      "Four maximum-field source IDs held as baselines only, not promoted.",
+      "Damage fractions stay[1,1,.88235295,.88235295] as cache regenerates; they are not observed instantaneous remaining-health fractions.",
+      "No exact sub-frame capture timestamp, independent scalar causality or final native HUD getter.",
+      "No earned mission/reward claim; historical prepared character disclosed; owned runtime stopped and preserved baseline restored."
+    ]
+  },
+  "original_frame_joins": [
+    {
+      "image": "baseline",
+      "bracket": {
+        "path": "/run/evidence/client/P12-001-episode/baseline.png",
+        "start_unix": 1793114426.659676,
+        "end_unix": 1793114427.7901895,
+        "sha256": "21c0f00cd884cbc2a3e439919d689bf53d59ebea25835ec4fe3e5fb493748e9d"
+      },
+      "samples": 5,
+      "cache_ranges": {
+        "health": [
+          85.0,
+          85.0
+        ],
+        "shield": [
+          65.0,
+          65.0
+        ]
+      },
+      "damage_fractions": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "image": "after-01",
+      "bracket": {
+        "path": "/run/evidence/client/P12-001-episode/after-01.png",
+        "start_unix": 1793114429.0778415,
+        "end_unix": 1793114430.2582443,
+        "sha256": "78116f38fb5ef3eec7310a696d7ddfa4097bdc895e9e24bb0efbdc909cb18bef"
+      },
+      "samples": 6,
+      "cache_ranges": {
+        "health": [
+          9.999999046325684,
+          85.0
+        ],
+        "shield": [
+          0.0,
+          65.0
+        ]
+      },
+      "damage_fractions": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.8823529481887817,
+          0.8823529481887817
+        ]
+      ]
+    },
+    {
+      "image": "after-03",
+      "bracket": {
+        "path": "/run/evidence/client/P12-001-episode/after-03.png",
+        "start_unix": 1793114431.0778158,
+        "end_unix": 1793114431.6832836,
+        "sha256": "48be566652ce93996fd21807967a7b715c85718fac8d4c18b2ba9edb1c28a573"
+      },
+      "samples": 3,
+      "cache_ranges": {
+        "health": [
+          9.999999046325684,
+          9.999999046325684
+        ],
+        "shield": [
+          0.0,
+          0.0
+        ]
+      },
+      "damage_fractions": [
+        [
+          1.0,
+          1.0,
+          0.8823529481887817,
+          0.8823529481887817
+        ],
+        [
+          1.0,
+          1.0,
+          0.8823529481887817,
+          0.8823529481887817
+        ]
+      ]
+    },
+    {
+      "image": "after-06",
+      "bracket": {
+        "path": "/run/evidence/client/P12-001-episode/after-06.png",
+        "start_unix": 1793114434.077977,
+        "end_unix": 1793114435.0497763,
+        "sha256": "101838437da974aeb8b8c445de88a89c32f895b587e500a0529a9bd1d78b6158"
+      },
+      "samples": 5,
+      "cache_ranges": {
+        "health": [
+          9.999999046325684,
+          27.708330154418945
+        ],
+        "shield": [
+          0.0,
+          0.0
+        ]
+      },
+      "damage_fractions": [
+        [
+          1.0,
+          1.0,
+          0.8823529481887817,
+          0.8823529481887817
+        ],
+        [
+          1.0,
+          1.0,
+          0.8823529481887817,
+          0.8823529481887817
+        ]
+      ]
+    },
+    {
+      "image": "after-09",
+      "bracket": {
+        "path": "/run/evidence/client/P12-001-episode/after-09.png",
+        "start_unix": 1793114437.07776,
+        "end_unix": 1793114438.2530413,
+        "sha256": "6a0e95d486a1f33228b53fb9e05e1ccb9b62789aaaae2c807816d177b1fc028c"
+      },
+      "samples": 6,
+      "cache_ranges": {
+        "health": [
+          83.4896469116211,
+          85.0
+        ],
+        "shield": [
+          0.0,
+          6.770832538604736
+        ]
+      },
+      "damage_fractions": [
+        [
+          1.0,
+          1.0,
+          0.8823529481887817,
+          0.8823529481887817
+        ],
+        [
+          1.0,
+          1.0,
+          0.8823529481887817,
+          0.8823529481887817
+        ]
+      ]
+    },
+    {
+      "image": "after-15",
+      "bracket": {
+        "path": "/run/evidence/client/P12-001-episode/after-15.png",
+        "start_unix": 1793114443.0779655,
+        "end_unix": 1793114444.1583736,
+        "sha256": "72332c35a379e291fe02b0147ccc9282ddc6a3b214547e68dfa591a4db3f1c3a"
+      },
+      "samples": 5,
+      "cache_ranges": {
+        "health": [
+          85.0,
+          85.0
+        ],
+        "shield": [
+          65.0,
+          65.0
+        ]
+      },
+      "damage_fractions": [
+        [
+          1.0,
+          1.0,
+          0.8823529481887817,
+          0.8823529481887817
+        ],
+        [
+          1.0,
+          1.0,
+          0.8823529481887817,
+          0.8823529481887817
+        ]
+      ]
+    }
+  ],
+  "independent_artifact_review": {
+    "verified": [
+      "client-originals/P12-001-episode/after-01.json",
+      "client-originals/P12-001-episode/outcome.json",
+      "client-originals/P12-001-episode/after-01.png",
+      "client-originals/P12-001-episode/after-15.png",
+      "client-originals/P12-001-episode/baseline.png",
+      "client-originals/P12-001-episode/after-03.png",
+      "client-originals/P12-001-episode/after-06.png",
+      "client-originals/P12-001-episode/after-06.json",
+      "client-originals/P12-001-episode/after-09.png",
+      "client-originals/P12-001-episode/after-09.json",
+      "client-originals/P12-001-episode/baseline.json",
+      "client-originals/P12-001-episode/native-samples.jsonl",
+      "client-originals/P12-001-episode/after-03.json",
+      "client-originals/P12-001-episode/after-15.json",
+      "client-originals/P12-001-episode/initial.json"
+    ],
+    "frames": []
+  }
+}

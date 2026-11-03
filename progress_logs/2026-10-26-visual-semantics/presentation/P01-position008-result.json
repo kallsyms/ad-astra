@@ -1,0 +1,105 @@
+{
+  "experiment_id": "P01-POSITION-QUAL-008",
+  "canonical_case_id": "presentation::ObjectiveWaypoint.Position",
+  "source_ids": [
+    "sym_f0d9dcf0ed04c2f6762af959"
+  ],
+  "result": "not_run",
+  "dynamic_result": "not_run",
+  "qualification_result": "inconclusive",
+  "claim": "No Position field trial. Exact read-only alias prerequisite refused before Target preparation or capture.",
+  "failed_predicate": "Correct1200a031 registry, group1, initialized placement span count26/start0 excludes authored61index46. Missing is not treated as initialized empty.",
+  "native_reader_error": {
+    "kind": "native_reader_refused",
+    "time_unix": 1793163512.6715791,
+    "label": "original-qualified",
+    "command": [
+      "python3",
+      "/tmp/P01-position008-reader.py",
+      "--admission",
+      "/tmp/P01-position008-admission.json",
+      "--definition-helper",
+      "/tmp/P01-position008-definition.py",
+      "--alias-helper",
+      "/tmp/P01-position008-alias.py",
+      "--expected-target",
+      "original",
+      "--position",
+      "A",
+      "--output",
+      "/run/evidence/client/P01-POSITION-008-original-qualified-native.json"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/tmp/P01-position008-reader.py\", line 239, in <module>\n    main()\n  File \"/tmp/P01-position008-reader.py\", line 205, in main\n    alias_before = alias_helper.empty_alias(client)\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/P01-position008-alias.py\", line 51, in empty_alias\n    raise ValueError(f'authored61:46 outside initialized span count={count}, start={start}, group={group}')\nValueError: authored61:46 outside initialized span count=26, start=0, group=1\n"
+  },
+  "source_context": {
+    "activity": "restoration-1b437795dd3526703f8aee3d3536ea67",
+    "catalog": "restoration",
+    "character_key": "2000000011f35ec8",
+    "current": {
+      "Ordinal": 56,
+      "Hash": 782826392,
+      "Index": 56,
+      "Kind": 1,
+      "Mode": 0
+    },
+    "epoch": 0,
+    "generation": 1,
+    "occurrence": 1,
+    "response_context": 52,
+    "selection": {
+      "ActivityHash": 3120351939,
+      "ActivityType": 1686739444
+    },
+    "sensor_clock": {
+      "Sequence": 418,
+      "At": "2026-10-28T04:57:43.107292015Z",
+      "Frame": 0
+    },
+    "sensor_sequence": 418,
+    "session_id": "activity-a083fed9-cbde-43c2-91a3-7873ac0038b0",
+    "tick_interval_milliseconds": 100,
+    "retained_state_count": 28,
+    "full_states_pointer": "epyc2:/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-waypoint-position-008/probe/receipts.jsonl"
+  },
+  "requests": [
+    {
+      "case_id": "P01-POSITION-008-inspect",
+      "action": "inspect",
+      "status": "observed",
+      "start": 1793163506141,
+      "end": 1793163506141
+    }
+  ],
+  "batch_closed": {
+    "kind": "batch_closed",
+    "time_unix": 1793163512.6717908,
+    "failure": "RuntimeError('exact alias/marker prerequisite refused: Traceback (most recent call last):\\n  File \"/tmp/P01-position008-reader.py\", line 239, in <module>\\n    main()\\n  File \"/tmp/P01-position008-reader.py\", line 205, in main\\n    alias_before = alias_helper.empty_alias(client)\\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/tmp/P01-position008-alias.py\", line 51, in empty_alias\\n    raise ValueError(f\\'authored61:46 outside initialized span count={count}, start={start}, group={group}\\')\\nValueError: authored61:46 outside initialized span count=26, start=0, group=1\\n')",
+    "target_prepared": false,
+    "positive_restored": false,
+    "full_original_restored": false,
+    "uncertain_send": false,
+    "semantic_status": "Original packets/images decide Position only; disclosed Target preparation is separate."
+  },
+  "trace": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-waypoint-position-008/decrypted_bap.jsonl",
+    "bytes": 377257,
+    "sha256": "e4b984bfd0126c244aeb5e929ab4fafdf718b7a4a8763e99c36aad063ec95879"
+  },
+  "manifest": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-waypoint-position-008/sealed-manifest008.json",
+    "sha256": "aa0943e837b67e7627865199a95223ba4b9fbc2788b72ffcac39d37f14aa5359"
+  },
+  "closure": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/presentation/trial-001/server/closed-waypoint-position-008/closure008.json",
+    "sha256": "1b9cbc2668736b185f356d349f9cb8876ba735cd903df85d436ea03e0f40fdbd",
+    "normal_hashes_restored": true,
+    "native_server_stopped": true,
+    "request_disabled": true
+  },
+  "no_Target_or_Position_mutation": true,
+  "no_negative_effect_inference": true,
+  "next_gate": "Initialized samecatalog alias in a source-qualified context or a distinct grounded consumer; no bound relaxation/dangling reference/whole-mission replay.",
+  "patch_manifest": "progress_logs/patch_manifests/rpcs3/EBOOT.1.24.signon8443.signedmanifest.elf.patches.json"
+}

@@ -1,0 +1,57 @@
+{
+  "id": "saber-scalar-offline-preflight004",
+  "supersedes": "offline-preflight003.json only for the explicit late-value classification/control; earlier run retained",
+  "argv": [
+    "/opt/homebrew/opt/python@3.14/bin/python3.14",
+    "-m",
+    "unittest",
+    "test_read_scalar002",
+    "test_native_reader001",
+    "test_call_scalar001",
+    "-v"
+  ],
+  "cwd": "/Users/nickgregory/dev/d1/progress_logs/2026-10-26-visual-semantics/actors/saber-retained-scalar002",
+  "started_unix": 1793525314.940723,
+  "finished_unix": 1793525316.224649,
+  "exit_code": 0,
+  "log_sha256": "c6d48d7c237f20d487fd0b95cb3b6e24b96088488b6e28ee57fc882c768c4b52",
+  "checks": 21,
+  "files": [
+    {
+      "path": "read_scalar002.py",
+      "bytes": 4747,
+      "sha256": "897de6496fee226d68f6aaec7170a39a3832f48e68316a40b74dc8488148ea33"
+    },
+    {
+      "path": "test_read_scalar002.py",
+      "bytes": 4651,
+      "sha256": "09c75080ce73ac9b31df887ba6a6df738c09488295d3296a1335f61ee9776d39"
+    },
+    {
+      "path": "native_reader001.py",
+      "bytes": 13665,
+      "sha256": "6bfc6f33109f0a1912d19151294f7fe308da4c3017b97193fe8974b7eb9f7748"
+    },
+    {
+      "path": "test_native_reader001.py",
+      "bytes": 5078,
+      "sha256": "bac3fb7997e73b8d1ecfa84ab5d51c0f651f53844264fa4046aa1d477c2b38bd"
+    },
+    {
+      "path": "call_scalar001.py",
+      "bytes": 12541,
+      "sha256": "db2dec505ec2955e683d3512a7e7277b89be8ded0d48705620193dbc517e79b4"
+    },
+    {
+      "path": "test_call_scalar001.py",
+      "bytes": 13678,
+      "sha256": "e18520e2c6379007b3e61a28cdcc47cbb07e173d0630220c803c0687c6cf2b37"
+    }
+  ],
+  "limits": [
+    "Synthetic memory/controller fixtures and filesystem/tool-output adapters exercise actual reader/caller paths, not a live native scalar endpoint.",
+    "The framing control uses the retained original 308-bit F2 payload and verifies whole-S05 connection/epoch/sequence/unique-record selection.",
+    "Late values are retained separately and do not qualify the preregistered half-second immediacy bound.",
+    "No RPCS3/server/native/GPU action or scalar/visible-phase acceptance."
+  ]
+}

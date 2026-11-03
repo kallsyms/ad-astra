@@ -71,14 +71,14 @@ type checkpointScenePolicy struct {
 	Registry        uint32
 	EntryPhaseIndex int32
 	// Optional authored spawn-point group. Zero preserves the activity default.
-	SpawnPointName uint32
+	SpawnGroupName uint32 `json:"SpawnPointName"`
 }
 
 // The lifetime controller constrains native spawn selection to this named
 // group in the current slice. The client still chooses a safe authored point.
 func (p checkpointScenePolicy) applySpawnOverride(life *ActivityLifetimeState) {
-	if p.SpawnPointName != 0 && p.SpawnPointName != EmptyDefinitionHash {
-		life.SpawnOverrideSlice, life.SpawnPointName = p.Index, p.SpawnPointName
+	if p.SpawnGroupName != 0 && p.SpawnGroupName != EmptyDefinitionHash {
+		life.SpawnOverrideSlice, life.SpawnGroupName = p.Index, p.SpawnGroupName
 	}
 }
 

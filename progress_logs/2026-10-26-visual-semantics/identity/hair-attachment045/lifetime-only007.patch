@@ -1,0 +1,69 @@
+--- before-lifetime-guard/VKDraw.cpp
++++ after-lifetime-guard/VKDraw.cpp
+@@ -1310,6 +1310,21 @@
+ 	std::vector<hair_attachment_readback> hair_readbacks;
+ 	fs::file hair_probe_metadata;
+ 
++	bool hair_probe_buffers_retired = false;
++	auto hair_probe_retire = [&]()
++	{
++		if (!hair_probe_buffers_retired && !hair_readbacks.empty())
++		{
++			flush_command_queue(true);
++			hair_probe_buffers_retired = true;
++		}
++	};
++	struct hair_attachment_retirement_guard
++	{
++		decltype(hair_probe_retire)& retire;
++		~hair_attachment_retirement_guard() { retire(); }
++	} hair_retirement_guard{hair_probe_retire};
++
+ 	auto hair_probe_record = [&](const std::string& line)
+ 	{
+ 		if (hair_probe_metadata)
+@@ -1383,6 +1398,11 @@
+ 			VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
+ 			VK_BUFFER_USAGE_TRANSFER_DST_BIT, 0, VMM_ALLOCATION_POOL_UNDEFINED);
+ 
++		// Own the buffer before any GPU command can reference it. The outer
++		// retirement guard also runs if later allocation or draw work throws.
++		hair_readbacks.emplace_back(std::move(row));
++		auto& queued = hair_readbacks.back();
++
+ 		VkBufferImageCopy region{};
+ 		region.bufferRowLength = image->width();
+ 		region.imageSubresource = {aspect, 0, 0, 1};
+@@ -1390,13 +1410,13 @@
+ 		image->push_layout(*m_current_command_buffer, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+ 		if (aspect == VK_IMAGE_ASPECT_COLOR_BIT)
+ 		{
+-			vk::copy_image_to_buffer(*m_current_command_buffer, image, row.buffer.get(), region);
++			vk::copy_image_to_buffer(*m_current_command_buffer, image, queued.buffer.get(), region);
+ 		}
+ 		else
+ 		{
+ 			// Preserve native aspect bytes; do not repack them into the RSX memory layout.
+ 			vkCmdCopyImageToBuffer(*m_current_command_buffer, image->value, image->current_layout,
+-				row.buffer->value, 1, &region);
++				queued.buffer->value, 1, &region);
+ 		}
+ 		image->pop_layout(*m_current_command_buffer);
+ 		hair_probe_total_bytes += utils::align(bytes, 0x100000);
+@@ -1405,7 +1425,6 @@
+ 			phase, name, surface->base_addr, reinterpret_cast<usz>(image),
+ 			static_cast<u32>(image->format()), aspect, image->width(), image->height(),
+ 			image->width(), surface->rsx_pitch, bpp, static_cast<u32>(bytes)));
+-		hair_readbacks.emplace_back(std::move(row));
+ 		return true;
+ 	};
+ 
+@@ -1586,7 +1605,7 @@
+ 		bool complete = hair_probe_queued && hair_probe_queue_phase("post");
+ 		// Also retire partially queued copies after a refusal before releasing
+ 		// their buffers. There is deliberately no pre-draw flush.
+-		flush_command_queue(true);
++		hair_probe_retire();
+ 		for (auto& row : hair_readbacks)
+ 		{
+ 			const auto* data = static_cast<const u8*>(row.buffer->map(0, row.bytes));

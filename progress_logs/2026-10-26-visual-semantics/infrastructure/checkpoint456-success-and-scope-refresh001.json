@@ -1,0 +1,50 @@
+{
+  "id": "checkpoint456-success-and-scope-refresh001",
+  "created_utc": "2026-11-02T19:04:25.912626+00:00",
+  "root_reviews": [
+    455,
+    456
+  ],
+  "source_scopes": [
+    "ValueSelectors039",
+    "typed-argument-branches075"
+  ],
+  "case_only_scopes": [
+    "historical-environment102",
+    "appearance041",
+    "history-dye042"
+  ],
+  "changes": [
+    {
+      "case_id": "actors::go.bap.ActorRouteState.Operation",
+      "before": "not-run",
+      "after": "inconclusive"
+    },
+    {
+      "case_id": "presentation::publicEventPhase=success",
+      "before": "not-run",
+      "after": "verified-observational"
+    }
+  ],
+  "counts": {
+    "verified-observational": 466,
+    "verified-causal": 275,
+    "not-run": 2474,
+    "inconclusive": 20,
+    "eligible_pending_rows": 75
+  },
+  "refresh_checks": {
+    "case_ids_held": 3235,
+    "frozen_declarations": 8599,
+    "master_input_hashes": 62,
+    "historical_overlays": 20,
+    "merger_tests": 55,
+    "loader_tests": 3,
+    "diff_check": "PASS"
+  },
+  "limits": [
+    "New optional case-only ledger changes eligibility, never statuses or shared source classifications.",
+    "An initially incomplete appearance AST set was rejected before output; corrected complete sets retain the initial draft IDs and explanation.",
+    "Warsat success is composite earned O; route placement remains I. All other source scopes add no visual grades."
+  ]
+}

@@ -1,0 +1,202 @@
+--- source090/v2/internal/bap/dread_patrol.go
++++ source098b/v2/internal/bap/dread_patrol.go
+@@ -257,7 +257,7 @@
+ 			}
+ 			if phase == "race" {
+ 				charge, _ := state["raceCharge"].(float64)
+-				objective.Completed, objective.Required = resourcePointer(int32(charge)), resourcePointer(int32(game.DreadPatrolRaceTarget))
++				objective.Completed, objective.Required = resourcePointer(int32(charge)), resourcePointer(int32(dreadPolicy098RaceTargetFor(dreadPolicy086Selected)))
+ 			}
+ 		}
+ 		commands = append(commands, storySensorCommand{Role: 1, Registry: dreadPatrolMission, Name: row.Name, Family: 32, State: objective})
+--- source090/v2/internal/bap/dread_policy086.go
++++ source098b/v2/internal/bap/dread_policy086.go
+@@ -34,7 +34,8 @@
+ 	case "decay0":
+ 		before, after = "decayPerSecond:2.25", "decayPerSecond:0"
+ 	case "target20":
+-		before, after = "raceTarget:100", "raceTarget:20"
++		before = fmt.Sprintf("raceTarget:%d", game.DreadPatrolRaceTarget)
++		after = fmt.Sprintf("raceTarget:%d", dreadPolicy098RaceTargetFor(name))
+ 	default:
+ 		return game.Definition{}, fmt.Errorf("unsupported private Dread policy leg %q", name)
+ 	}
+@@ -52,3 +53,12 @@
+ 	}
+ 	return definition
+ }
++
++// The private cold target leg shares one value between reducer and objective.
++// Production defaults and all other private legs retain the normal target100.
++func dreadPolicy098RaceTargetFor(name string) int {
++	if name == "target20" {
++		return 20
++	}
++	return game.DreadPatrolRaceTarget
++}
+--- source090/v2/internal/bap/dread_target098_test.go
++++ source098b/v2/internal/bap/dread_target098_test.go
+@@ -0,0 +1,163 @@
++package bap
++
++import (
++	"fmt"
++	"math"
++	"testing"
++
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++// Generated reducer inputs test the shared private target contract. They do not
++// substitute for real native admission, beacon interaction, or a live pickup.
++func TestDreadTarget098PublishedRequiredMatchesCompletionThreshold(t *testing.T) {
++	for _, name := range []string{"baseline", "target20"} {
++		t.Run(name, func(t *testing.T) {
++			previous := dreadPolicy086Selected
++			dreadPolicy086Selected = name
++			t.Cleanup(func() { dreadPolicy086Selected = previous })
++			definition, err := dreadPolicy086DefinitionFor(name)
++			if err != nil {
++				t.Fatal(err)
++			}
++			spec := dreadPatrolSpec()
++			spec.Definition = func() game.Definition { return definition }
++			trial := newEarnedCheckpointTrial(t, dreadPatrolDefinition(), spec)
++			trial.send("strike.scene.ready", map[string]any{"id": "hull"})
++			beacon := func(name string) {
++				trial.send("strike.object", map[string]any{"name": name, "generation": 1, "authorityGeneration": 1,
++					"hasLiveEntity": true, "authorityInteractionRevision": 1, "authorityInteractionActive": false,
++					"interactionRevision": 1, "interactionActive": true})
++			}
++			beacon("beacon0")
++			trial.send("dread-patrol.scout", map[string]any{"name": "scout", "count": 1,
++				"revision": trial.runtime.Snapshot().State["scoutRevision"], "atUnixMilli": 100000})
++			state := trial.runtime.Snapshot().State
++			trial.send("dread-patrol.timer.elapsed", map[string]any{"revision": state["timerRevision"],
++				"deadline": state["scoutDeadline"], "atUnixMilli": 100000 + game.DreadPatrolScoutDurationMillis})
++			trial.send("strike.scene.ready", map[string]any{"id": "mausoleum"})
++			beacon("beacon1")
++			state = trial.runtime.Snapshot().State
++			if state["phase"] != "race" || state["raceCharge"] != float64(0) {
++				t.Fatal("generated ordinary prerequisites did not arm a fresh race", state)
++			}
++			expected := int32(100)
++			if name == "target20" {
++				expected = 20
++			}
++			found := false
++			for _, command := range dreadPatrolObjective(state) {
++				if command.Family != 32 || command.Name != "race_wall_phase.quest_deadflower_race._player_objective" {
++					continue
++				}
++				objective := command.State.(PlayerObjectiveState)
++				record, err := objective.record(false)
++				if err != nil {
++					t.Fatal(err)
++				}
++				decoded, err := dreadTarget098DecodeObjective(record, PlayerObjectiveState{})
++				if err != nil || decoded.Required == nil || decoded.Completed == nil || *decoded.Required != expected || *decoded.Completed != 0 || decoded.Phase != 3 {
++					t.Fatal("normal whole objective serializer differs from the private reducer target", decoded, err)
++				}
++				found = true
++			}
++			if !found {
++				t.Fatal("named race objective was not projected")
++			}
++			trial.send("strike.trigger", map[string]any{"name": "race-normal-7", "atUnixMilli": 120000})
++			state = trial.runtime.Snapshot().State
++			if expected == 20 {
++				if state["raceComplete"] != true || state["raceCharge"] != float64(20) || state["phase"] != "plant2" {
++					t.Fatal("one normal30 contact did not complete/clamp at the published20 target", state)
++				}
++			} else if state["raceComplete"] != false || state["raceCharge"] != float64(30) || state["phase"] != "race" {
++				t.Fatal("baseline100 target changed", state)
++			}
++		})
++	}
++	if _, err := dreadPolicy086DefinitionFor("unknown"); err == nil {
++		t.Fatal("private target wiring accepted an unsupported leg")
++	}
++}
++
++// Exact existing startupAuditObjective oracle, locally named because the unrelated
++// offlineaudit suite has stale Cinematic.Phase references in this frozen base.
++func dreadTarget098DecodeObjective(record initialSensorRecord, state PlayerObjectiveState) (PlayerObjectiveState, error) {
++	r := newBubbleReader(record.Data)
++	r.bit()
++	if !r.bit() {
++		if r.err != nil || r.Position != record.Bits {
++			return state, fmt.Errorf("invalid absent objective authority")
++		}
++		return state, nil
++	}
++	if r.bit() {
++		state.Phase = int8(r.u(3)) - 1
++	}
++	reference := func() *SensorReference { return resourcePointer(readSensorReference(r)) }
++	integer := func() *int32 { return resourcePointer(int32(uint32(r.u(32)) ^ 0x80000000)) }
++	float := func() *float32 { return resourcePointer(math.Float32frombits(uint32(r.u(32)))) }
++	if r.bit() {
++		state.Unknown04 = reference()
++	}
++	if r.bit() {
++		state.Unknown0C = integer()
++	}
++	if r.bit() {
++		timer := ActivityTimerState{Running: r.bit()}
++		timer.MinElapsedTicks, timer.MaxElapsedTicks, timer.ElapsedTicks = *integer(), *integer(), *integer()
++		timer.RemainingTicks, timer.SampleTick, timer.Rate = *integer(), *integer(), *float()
++		state.Timer = &timer
++	}
++	if r.bit() {
++		state.ShowTimer = resourcePointer(r.bit())
++	}
++	if r.bit() {
++		state.Completed = integer()
++	}
++	if r.bit() {
++		state.Required = integer()
++	}
++	if r.bit() {
++		state.ProgressSource = reference()
++	}
++	if r.bit() {
++		points := emptyObjectiveWaypoints()
++		for i := range points {
++			point := &points[i]
++			point.Kind, point.Unknown01 = int8(r.u(5))-1, int8(r.u(3))-1
++			point.Source = *reference()
++			point.MapBubble = *integer()
++			for axis := range point.Position {
++				point.Position[axis] = *float()
++			}
++			point.Target = *reference()
++		}
++		state.Waypoints = &points
++	}
++	if r.bit() {
++		state.PlayerMask = resourcePointer(ObjectivePlayerMask(*integer()))
++	}
++	if r.bit() {
++		state.ObjectiveCount = integer()
++	}
++	if r.bit() {
++		state.Unknown2C8 = float()
++	}
++	if r.bit() {
++		state.Unknown2CC = resourcePointer(r.u(64))
++	}
++	if r.bit() {
++		state.Unknown2D4 = reference()
++	}
++	if r.bit() {
++		state.Unknown2DC = float()
++	}
++	if r.bit() {
++		state.Unknown2E0 = resourcePointer(uint32(r.u(32)))
++	}
++	if r.err != nil || r.Position != record.Bits || !r.padding() {
++		return state, fmt.Errorf("invalid objective authority extent: %d/%d: %v", r.Position, record.Bits, r.err)
++	}
++	return state, nil
++}

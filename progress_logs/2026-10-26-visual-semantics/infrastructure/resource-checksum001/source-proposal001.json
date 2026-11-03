@@ -1,0 +1,64 @@
+{
+  "id": "resource-checksum-source-proposal001",
+  "time_unix": 1793537868.5184069,
+  "exact_source": {
+    "case_id": "environment::ENV.FIELD.GlobalActivityState.ResourceChecksum",
+    "source_id": "sym_fa1105ba60a0ac7114adf52d",
+    "owner_inventory": "environment/inventory.json",
+    "row": 8,
+    "current_name": "ResourceChecksum",
+    "source": "v2/internal/bap/global_activity_state.go"
+  },
+  "proposal": {
+    "source_role": "supporting resource compatibility/validation",
+    "name_retained": true,
+    "rename": false,
+    "runtime_status": "not-run (unchanged)",
+    "authored_visual_parameter": false
+  },
+  "scope": "S01+5c is an unbiased required32-bit checksum word. For a resolved activity asset, native00272a78 compares it with the asset's role-specific header word at+8+4*role, and reports activity checksum mismatch/code5 on inequality.",
+  "representation": {
+    "schema": "80800b8f",
+    "root": "0118f5ac",
+    "field_index": 8,
+    "native_offset": "5c",
+    "native_type": 9,
+    "wire_bits": 32,
+    "has_presence": false,
+    "server_type": "uint32"
+  },
+  "producer": "ActivityGlobalDefinition.State selects PrimaryChecksum for primary stream and WorldChecksum otherwise. This producer correspondence is distinct from the newly qualified native validation sink.",
+  "native_use": {
+    "getter": "001da240 returns activity-client core+50b0;00272ad8 reads the resulting state+5c.",
+    "asset": "00272ab4..2b18 resolves the supplied non--1 asset handle through the ordinary resource table and reads header+8+4*(selected account+10). Role0 selects+8; role1 selects+c. No new general labels for other role values.",
+    "comparison": "00272b1c cmpw followed by bne; match clears native byte+df8 and returns true. Mismatch calls the supplied error handler with code5, zero second argument, and literal string012e4350='activity checksum mismatch', then returns false.",
+    "sentinel": "Asset handle-1 bypasses comparison, sets native byte+df8=1 and returns true. The wider meaning of that bookkeeping byte is not named here.",
+    "downstream": "Both examined callers00335f88 and0033c93c skip that role's bubble reconciliation and notification on a false validation return. Other commit roles/guards remain independent."
+  },
+  "limits": [
+    "No CRC, cryptographic hash, checksum calculation or collision guarantee is established; the examined sink performs equality only.",
+    "This proves a compatibility/validation recipient, not an independently authored lighting, seed, scene or spawn parameter.",
+    "No no-visible-effect or globally-unused claim. A failed validation can affect loading; no new rendered error or causal gameplay experiment is claimed.",
+    "No acceptance of PrimaryChecksum/WorldChecksum aliases, VariableStateHash, Valid, other global fields or all assets.",
+    "No deliberately invalid-checksum runtime is proposed or required for the naming contract.",
+    "No production source/test edits, Go job, emulator/GPU lease, owner inventory, ledger, denominator or master change."
+  ],
+  "pins": [
+    {
+      "path": "v2/internal/bap/global_activity_state.go",
+      "sha256": "d714adeab5fbfa0770f8aed451d45dbf70b5b29e03bd6e5ce91ce5dd89412edb"
+    },
+    {
+      "path": "v2/internal/bap/activity_global_definition.go",
+      "sha256": "c0aee94a205ce90013492cee0785ece936c60eb97c8ee633232b6d8c4482db21"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/resource-checksum001/native-proof001.json",
+      "sha256": "6274d3c00b8302121df7b30f2cec22fe00d089830eda1558b569a4c21c0663d6"
+    },
+    {
+      "path": "progress_logs/2026-10-26-visual-semantics/infrastructure/resource-checksum001/source-proof001.py",
+      "sha256": "61b07295a9995e1e66e8d37eb8d847ca6bb823c198412d9b5ce92ee0aae3b440"
+    }
+  ]
+}
